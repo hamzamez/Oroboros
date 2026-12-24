@@ -52,7 +52,11 @@ func TestNoFalseClaimIsProven(t *testing.T) {
 	_, ofStores := acceptedOf(t, randclaim.Stored, from, n/2, true)
 	_, ofMarks := acceptedOf(t, randclaim.Marks, from, n/2, true)
 	t.Logf("%d false claims, %d of either arm of a choice, %d of a function that is given, %d of tables made by calls, %d of an export's result and %d of a buffer after loops, from seed %d", asked, ofArms, ofGiven, ofCalls, ofExports, ofStores, from)
-	t.Logf("and %d of tables of truth values", ofMarks)
+	_, ofChosen := acceptedOf(t, randclaim.Chosen, from, n/2, true)
+	t.Logf("and %d of tables of truth values, and %d of variants that hold tables", ofMarks, ofChosen)
+	if ofChosen < int(n)/6 {
+		t.Errorf("only %d of %d programs state a false claim of a variant", ofChosen, n/2)
+	}
 	if ofMarks < int(n)/6 {
 		t.Errorf("only %d of %d programs state a false claim of a table of truth values", ofMarks, n/2)
 	}
@@ -80,6 +84,8 @@ func TestTheSearchFindsAFalseClaim(t *testing.T) {
 		{"an export's claim is not asked", &eval.PlantExportClaimUnasked, []int64{3, 10, 33}, randclaim.Exported}, // the bug that shipped
 		{"a loop's writes said to be apart, unproven", &ir.PlantFootprintUnproven, []int64{17, 27, 37}, randclaim.Stored},
 		{"a rule's truth value that of any index", &ir.PlantTruthOfAnyIndex, []int64{8, 10, 30}, randclaim.Marks},
+		{"the table of a slot no arm chose is empty", &ir.PlantUnchosenSaid, []int64{0, 1, 4}, randclaim.Chosen},
+		{"a table nobody makes has a length that is none", &ir.PlantTableOfNobody, []int64{39, 43, 60}, randclaim.Chosen},
 	} {
 		drawn := c.drawn
 		if drawn == nil {

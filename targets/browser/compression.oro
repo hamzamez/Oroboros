@@ -1,0 +1,19 @@
+module browser/CompressionFormat {
+    pub fn brotli() (browser.CompressionFormat) pure { host expr "\"brotli\"" }
+    pub fn deflate() (browser.CompressionFormat) pure { host expr "\"deflate\"" }
+    pub fn deflate_raw() (browser.CompressionFormat) pure { host expr "\"deflate-raw\"" }
+    pub fn gzip() (browser.CompressionFormat) pure { host expr "\"gzip\"" }
+}
+
+module browser/CompressionStream {
+    pub fn new(format ∈ browser.CompressionFormat) (browser.CompressionStream) { host expr "new CompressionStream(${format})" }
+    pub fn readable(self ∈ browser.CompressionStream) (browser.ReadableStream) { host expr "${self}.readable" }
+    pub fn writable(self ∈ browser.CompressionStream) (browser.WritableStream) { host expr "${self}.writable" }
+}
+
+module browser/DecompressionStream {
+    pub fn new(format ∈ browser.CompressionFormat) (browser.DecompressionStream) { host expr "new DecompressionStream(${format})" }
+    pub fn readable(self ∈ browser.DecompressionStream) (browser.ReadableStream) { host expr "${self}.readable" }
+    pub fn writable(self ∈ browser.DecompressionStream) (browser.WritableStream) { host expr "${self}.writable" }
+}
+

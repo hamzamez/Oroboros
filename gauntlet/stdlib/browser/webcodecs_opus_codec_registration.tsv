@@ -1,0 +1,8 @@
+OpusBitstreamFormat	enum OpusBitstreamFormat { "opus", "ogg" };	type OpusBitstreamFormat = "ogg" | "opus";
+OpusEncoderConfig	dictionary OpusEncoderConfig {};	interface OpusEncoderConfig {
+OpusEncoderConfig.format	OpusBitstreamFormat format = "opus";	format?: OpusBitstreamFormat;
+OpusEncoderConfig.frameDuration	unsigned long long frameDuration = 20000;	frameDuration?: number;
+OpusEncoderConfig.complexity	unsigned long complexity;	complexity?: number;
+OpusEncoderConfig.packetlossperc	unsigned long packetlossperc = 0;	packetlossperc?: number;
+OpusEncoderConfig.useinbandfec	boolean useinbandfec = false;	useinbandfec?: boolean;
+OpusEncoderConfig.usedtx	boolean usedtx = false;	usedtx?: boolean;

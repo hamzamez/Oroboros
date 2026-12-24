@@ -1,0 +1,526 @@
+module browser/CanvasDirection {
+    pub fn ltr() (browser.CanvasDirection) pure { host expr "\"ltr\"" }
+    pub fn rtl() (browser.CanvasDirection) pure { host expr "\"rtl\"" }
+    pub fn inherit() (browser.CanvasDirection) pure { host expr "\"inherit\"" }
+}
+
+module browser/CanvasFillRule {
+    pub fn nonzero() (browser.CanvasFillRule) pure { host expr "\"nonzero\"" }
+    pub fn evenodd() (browser.CanvasFillRule) pure { host expr "\"evenodd\"" }
+}
+
+module browser/CanvasFontKerning {
+    pub fn auto() (browser.CanvasFontKerning) pure { host expr "\"auto\"" }
+    pub fn normal() (browser.CanvasFontKerning) pure { host expr "\"normal\"" }
+    pub fn none() (browser.CanvasFontKerning) pure { host expr "\"none\"" }
+}
+
+module browser/CanvasFontStretch {
+    pub fn ultra_condensed() (browser.CanvasFontStretch) pure { host expr "\"ultra-condensed\"" }
+    pub fn extra_condensed() (browser.CanvasFontStretch) pure { host expr "\"extra-condensed\"" }
+    pub fn condensed() (browser.CanvasFontStretch) pure { host expr "\"condensed\"" }
+    pub fn semi_condensed() (browser.CanvasFontStretch) pure { host expr "\"semi-condensed\"" }
+    pub fn normal() (browser.CanvasFontStretch) pure { host expr "\"normal\"" }
+    pub fn semi_expanded() (browser.CanvasFontStretch) pure { host expr "\"semi-expanded\"" }
+    pub fn expanded() (browser.CanvasFontStretch) pure { host expr "\"expanded\"" }
+    pub fn extra_expanded() (browser.CanvasFontStretch) pure { host expr "\"extra-expanded\"" }
+    pub fn ultra_expanded() (browser.CanvasFontStretch) pure { host expr "\"ultra-expanded\"" }
+}
+
+module browser/CanvasFontVariantCaps {
+    pub fn normal() (browser.CanvasFontVariantCaps) pure { host expr "\"normal\"" }
+    pub fn small_caps() (browser.CanvasFontVariantCaps) pure { host expr "\"small-caps\"" }
+    pub fn all_small_caps() (browser.CanvasFontVariantCaps) pure { host expr "\"all-small-caps\"" }
+    pub fn petite_caps() (browser.CanvasFontVariantCaps) pure { host expr "\"petite-caps\"" }
+    pub fn all_petite_caps() (browser.CanvasFontVariantCaps) pure { host expr "\"all-petite-caps\"" }
+    pub fn unicase() (browser.CanvasFontVariantCaps) pure { host expr "\"unicase\"" }
+    pub fn titling_caps() (browser.CanvasFontVariantCaps) pure { host expr "\"titling-caps\"" }
+}
+
+module browser/CanvasGradient {
+    pub fn addColorStop(self ∈ browser.CanvasGradient, offset ∈ F64, color ∈ String) () { host stmt "${self}.addColorStop(${offset}, ${color})" }
+}
+
+module browser/CanvasLineCap {
+    pub fn butt() (browser.CanvasLineCap) pure { host expr "\"butt\"" }
+    pub fn round() (browser.CanvasLineCap) pure { host expr "\"round\"" }
+    pub fn square() (browser.CanvasLineCap) pure { host expr "\"square\"" }
+}
+
+module browser/CanvasLineJoin {
+    pub fn round() (browser.CanvasLineJoin) pure { host expr "\"round\"" }
+    pub fn bevel() (browser.CanvasLineJoin) pure { host expr "\"bevel\"" }
+    pub fn miter() (browser.CanvasLineJoin) pure { host expr "\"miter\"" }
+}
+
+module browser/CanvasPattern {
+    pub fn setTransform(self ∈ browser.CanvasPattern) () { host stmt "${self}.setTransform()" }
+    pub fn setTransform1(self ∈ browser.CanvasPattern, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setTransform(${transform})" }
+}
+
+module browser/CanvasRenderingContext2D {
+    pub fn canvas(self ∈ browser.CanvasRenderingContext2D) (browser.HTMLCanvasElement) { host expr "${self}.canvas" }
+    pub fn getContextAttributes(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasRenderingContext2DSettings) { host expr "${self}.getContextAttributes()" }
+    pub fn save(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.save()" }
+    pub fn restore(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.restore()" }
+    pub fn reset(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.reset()" }
+    pub fn isContextLost(self ∈ browser.CanvasRenderingContext2D) (Bool) { host expr "${self}.isContextLost()" }
+    pub fn scale(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.scale(${x}, ${y})" }
+    pub fn rotate(self ∈ browser.CanvasRenderingContext2D, angle ∈ F64) () { host stmt "${self}.rotate(${angle})" }
+    pub fn translate(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.translate(${x}, ${y})" }
+    pub fn transform(self ∈ browser.CanvasRenderingContext2D, a ∈ F64, b ∈ F64, c ∈ F64, d ∈ F64, e ∈ F64, f ∈ F64) () { host stmt "${self}.transform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
+    pub fn getTransform(self ∈ browser.CanvasRenderingContext2D) (browser.DOMMatrix) { host expr "${self}.getTransform()" }
+    pub fn setTransform6(self ∈ browser.CanvasRenderingContext2D, a ∈ F64, b ∈ F64, c ∈ F64, d ∈ F64, e ∈ F64, f ∈ F64) () { host stmt "${self}.setTransform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
+    pub fn setTransform(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.setTransform()" }
+    pub fn setTransform1(self ∈ browser.CanvasRenderingContext2D, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setTransform(${transform})" }
+    pub fn resetTransform(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.resetTransform()" }
+    pub fn globalAlpha(self ∈ browser.CanvasRenderingContext2D) (F64) { host expr "${self}.globalAlpha" }
+    pub fn set_globalAlpha(self ∈ browser.CanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.globalAlpha = ${value}" }
+    pub fn globalCompositeOperation(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.globalCompositeOperation" }
+    pub fn set_globalCompositeOperation(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.globalCompositeOperation = ${value}" }
+    pub fn imageSmoothingEnabled(self ∈ browser.CanvasRenderingContext2D) (Bool) { host expr "${self}.imageSmoothingEnabled" }
+    pub fn set_imageSmoothingEnabled(self ∈ browser.CanvasRenderingContext2D, value ∈ Bool) () { host stmt "${self}.imageSmoothingEnabled = ${value}" }
+    pub fn imageSmoothingQuality(self ∈ browser.CanvasRenderingContext2D) (browser.ImageSmoothingQuality) { host expr "${self}.imageSmoothingQuality" }
+    pub fn set_imageSmoothingQuality(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.ImageSmoothingQuality) () { host stmt "${self}.imageSmoothingQuality = ${value}" }
+    pub fn strokeStyle(self ∈ browser.CanvasRenderingContext2D) (browser.Value) { host expr "${self}.strokeStyle" }
+    pub fn set_strokeStyle(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn set_strokeStyle_CanvasGradient(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn set_strokeStyle_CanvasPattern(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn fillStyle(self ∈ browser.CanvasRenderingContext2D) (browser.Value) { host expr "${self}.fillStyle" }
+    pub fn set_fillStyle(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn set_fillStyle_CanvasGradient(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn set_fillStyle_CanvasPattern(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn createLinearGradient(self ∈ browser.CanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, x1 ∈ F64, y1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createLinearGradient(${x0}, ${y0}, ${x1}, ${y1})" }
+    pub fn createRadialGradient(self ∈ browser.CanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, r0 ∈ F64, x1 ∈ F64, y1 ∈ F64, r1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createRadialGradient(${x0}, ${y0}, ${r0}, ${x1}, ${y1}, ${r1})" }
+    pub fn createConicGradient(self ∈ browser.CanvasRenderingContext2D, startAngle ∈ F64, x ∈ F64, y ∈ F64) (browser.CanvasGradient) { host expr "${self}.createConicGradient(${startAngle}, ${x}, ${y})" }
+    pub fn createPattern(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLVideoElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLCanvasElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_ImageBitmap(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.ImageBitmap, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_OffscreenCanvas(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_VideoFrame(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.VideoFrame, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn shadowOffsetX(self ∈ browser.CanvasRenderingContext2D) (F64) { host expr "${self}.shadowOffsetX" }
+    pub fn set_shadowOffsetX(self ∈ browser.CanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.shadowOffsetX = ${value}" }
+    pub fn shadowOffsetY(self ∈ browser.CanvasRenderingContext2D) (F64) { host expr "${self}.shadowOffsetY" }
+    pub fn set_shadowOffsetY(self ∈ browser.CanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.shadowOffsetY = ${value}" }
+    pub fn shadowBlur(self ∈ browser.CanvasRenderingContext2D) (F64) { host expr "${self}.shadowBlur" }
+    pub fn set_shadowBlur(self ∈ browser.CanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.shadowBlur = ${value}" }
+    pub fn shadowColor(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.shadowColor" }
+    pub fn set_shadowColor(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.shadowColor = ${value}" }
+    pub fn filter(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.filter" }
+    pub fn set_filter(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.filter = ${value}" }
+    pub fn clearRect(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.clearRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn fillRect(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.fillRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn strokeRect(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.strokeRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn beginPath(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.beginPath()" }
+    pub fn fill(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.fill()" }
+    pub fn fill1(self ∈ browser.CanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${fillRule})" }
+    pub fn fill1_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.fill(${path})" }
+    pub fn fill2(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${path}, ${fillRule})" }
+    pub fn stroke(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.stroke()" }
+    pub fn stroke1(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.stroke(${path})" }
+    pub fn clip(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.clip()" }
+    pub fn clip1(self ∈ browser.CanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${fillRule})" }
+    pub fn clip1_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.clip(${path})" }
+    pub fn clip2(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${path}, ${fillRule})" }
+    pub fn isPointInPath(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInPath(${x}, ${y})" }
+    pub fn isPointInPath3(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${x}, ${y}, ${fillRule})" }
+    pub fn isPointInPath3_Path2D(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y})" }
+    pub fn isPointInPath4(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ F64, y ∈ F64, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y}, ${fillRule})" }
+    pub fn isPointInStroke(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInStroke(${x}, ${y})" }
+    pub fn isPointInStroke3(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInStroke(${path}, ${x}, ${y})" }
+    pub fn drawFocusIfNeeded(self ∈ browser.CanvasRenderingContext2D, element ∈ browser.Element) () { host stmt "${self}.drawFocusIfNeeded(${element})" }
+    pub fn drawFocusIfNeeded2(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, element ∈ browser.Element) () { host stmt "${self}.drawFocusIfNeeded(${path}, ${element})" }
+    pub fn fillText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64) () { host stmt "${self}.fillText(${text}, ${x}, ${y})" }
+    pub fn fillText4(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64, maxWidth ∈ F64) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn strokeText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64) () { host stmt "${self}.strokeText(${text}, ${x}, ${y})" }
+    pub fn strokeText4(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64, maxWidth ∈ F64) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn measureText(self ∈ browser.CanvasRenderingContext2D, text ∈ String) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
+    pub fn drawImage(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_HTMLVideoElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_HTMLCanvasElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_ImageBitmap(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.ImageBitmap, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_OffscreenCanvas(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_VideoFrame(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.VideoFrame, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage5(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_HTMLVideoElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_HTMLCanvasElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_ImageBitmap(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.ImageBitmap, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_OffscreenCanvas(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_VideoFrame(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.VideoFrame, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_HTMLVideoElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_HTMLCanvasElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_ImageBitmap(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.ImageBitmap, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_OffscreenCanvas(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_VideoFrame(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.VideoFrame, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn createImageData2(self ∈ browser.CanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.ImageData) { host expr "${self}.createImageData(${sw}, ${sh})" }
+    pub fn createImageData3(self ∈ browser.CanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) { host expr "${self}.createImageData(${sw}, ${sh}, ${settings})" }
+    pub fn createImageData(self ∈ browser.CanvasRenderingContext2D, imageData ∈ browser.ImageData) (browser.ImageData) { host expr "${self}.createImageData(${imageData})" }
+    pub fn getImageData(self ∈ browser.CanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.ImageData) { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh})" }
+    pub fn getImageData5(self ∈ browser.CanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh}, ${settings})" }
+    pub fn putImageData(self ∈ browser.CanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy})" }
+    pub fn putImageData7(self ∈ browser.CanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1, dirtyX ∈ -2^31..2^31-1, dirtyY ∈ -2^31..2^31-1, dirtyWidth ∈ -2^31..2^31-1, dirtyHeight ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy}, ${dirtyX}, ${dirtyY}, ${dirtyWidth}, ${dirtyHeight})" }
+    pub fn lineWidth(self ∈ browser.CanvasRenderingContext2D) (F64) { host expr "${self}.lineWidth" }
+    pub fn set_lineWidth(self ∈ browser.CanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.lineWidth = ${value}" }
+    pub fn lineCap(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasLineCap) { host expr "${self}.lineCap" }
+    pub fn set_lineCap(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasLineCap) () { host stmt "${self}.lineCap = ${value}" }
+    pub fn lineJoin(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasLineJoin) { host expr "${self}.lineJoin" }
+    pub fn set_lineJoin(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasLineJoin) () { host stmt "${self}.lineJoin = ${value}" }
+    pub fn miterLimit(self ∈ browser.CanvasRenderingContext2D) (F64) { host expr "${self}.miterLimit" }
+    pub fn set_miterLimit(self ∈ browser.CanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.miterLimit = ${value}" }
+    pub fn setLineDash(self ∈ browser.CanvasRenderingContext2D, segments ∈ Array(F64)) () ensure segments' == segments && segments' ↦ _ { host stmt "${self}.setLineDash(${segments})" }
+    pub fn getLineDash(self ∈ browser.CanvasRenderingContext2D) (r ∈ Array(F64)) ensure r ↦ _ { host expr "${self}.getLineDash()" }
+    pub fn lineDashOffset(self ∈ browser.CanvasRenderingContext2D) (F64) { host expr "${self}.lineDashOffset" }
+    pub fn set_lineDashOffset(self ∈ browser.CanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.lineDashOffset = ${value}" }
+    pub fn lang(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn font(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.font" }
+    pub fn set_font(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.font = ${value}" }
+    pub fn textAlign(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasTextAlign) { host expr "${self}.textAlign" }
+    pub fn set_textAlign(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasTextAlign) () { host stmt "${self}.textAlign = ${value}" }
+    pub fn textBaseline(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasTextBaseline) { host expr "${self}.textBaseline" }
+    pub fn set_textBaseline(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasTextBaseline) () { host stmt "${self}.textBaseline = ${value}" }
+    pub fn direction(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasDirection) { host expr "${self}.direction" }
+    pub fn set_direction(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasDirection) () { host stmt "${self}.direction = ${value}" }
+    pub fn letterSpacing(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.letterSpacing" }
+    pub fn set_letterSpacing(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.letterSpacing = ${value}" }
+    pub fn fontKerning(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasFontKerning) { host expr "${self}.fontKerning" }
+    pub fn set_fontKerning(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasFontKerning) () { host stmt "${self}.fontKerning = ${value}" }
+    pub fn fontStretch(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasFontStretch) { host expr "${self}.fontStretch" }
+    pub fn set_fontStretch(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasFontStretch) () { host stmt "${self}.fontStretch = ${value}" }
+    pub fn fontVariantCaps(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasFontVariantCaps) { host expr "${self}.fontVariantCaps" }
+    pub fn set_fontVariantCaps(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasFontVariantCaps) () { host stmt "${self}.fontVariantCaps = ${value}" }
+    pub fn textRendering(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasTextRendering) { host expr "${self}.textRendering" }
+    pub fn set_textRendering(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasTextRendering) () { host stmt "${self}.textRendering = ${value}" }
+    pub fn wordSpacing(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.wordSpacing" }
+    pub fn set_wordSpacing(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.wordSpacing = ${value}" }
+    pub fn closePath(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.closePath()" }
+    pub fn moveTo(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.moveTo(${x}, ${y})" }
+    pub fn lineTo(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.lineTo(${x}, ${y})" }
+    pub fn quadraticCurveTo(self ∈ browser.CanvasRenderingContext2D, cpx ∈ F64, cpy ∈ F64, x ∈ F64, y ∈ F64) () { host stmt "${self}.quadraticCurveTo(${cpx}, ${cpy}, ${x}, ${y})" }
+    pub fn bezierCurveTo(self ∈ browser.CanvasRenderingContext2D, cp1x ∈ F64, cp1y ∈ F64, cp2x ∈ F64, cp2y ∈ F64, x ∈ F64, y ∈ F64) () { host stmt "${self}.bezierCurveTo(${cp1x}, ${cp1y}, ${cp2x}, ${cp2y}, ${x}, ${y})" }
+    pub fn arcTo(self ∈ browser.CanvasRenderingContext2D, x1 ∈ F64, y1 ∈ F64, x2 ∈ F64, y2 ∈ F64, radius ∈ F64) () { host stmt "${self}.arcTo(${x1}, ${y1}, ${x2}, ${y2}, ${radius})" }
+    pub fn rect(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.rect(${x}, ${y}, ${w}, ${h})" }
+    pub fn roundRect(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn roundRect5(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ F64) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_DOMPointInit(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_F64s(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ Array(F64)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_DOMPointInits(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn arc(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, radius ∈ F64, startAngle ∈ F64, endAngle ∈ F64) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle})" }
+    pub fn arc6(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, radius ∈ F64, startAngle ∈ F64, endAngle ∈ F64, counterclockwise ∈ Bool) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn ellipse(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, radiusX ∈ F64, radiusY ∈ F64, rotation ∈ F64, startAngle ∈ F64, endAngle ∈ F64) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle})" }
+    pub fn ellipse8(self ∈ browser.CanvasRenderingContext2D, x ∈ F64, y ∈ F64, radiusX ∈ F64, radiusY ∈ F64, rotation ∈ F64, startAngle ∈ F64, endAngle ∈ F64, counterclockwise ∈ Bool) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+}
+
+module browser/CanvasRenderingContext2DSettings {
+    pub fn new() (browser.CanvasRenderingContext2DSettings) { host expr "({})" }
+    pub fn alpha(self ∈ browser.CanvasRenderingContext2DSettings) (Option(Bool)) { host expr "(${self}.alpha ?? null)" }
+    pub fn set_alpha(self ∈ browser.CanvasRenderingContext2DSettings, value ∈ Bool) () { host stmt "${self}.alpha = ${value}" }
+    pub fn desynchronized(self ∈ browser.CanvasRenderingContext2DSettings) (Option(Bool)) { host expr "(${self}.desynchronized ?? null)" }
+    pub fn set_desynchronized(self ∈ browser.CanvasRenderingContext2DSettings, value ∈ Bool) () { host stmt "${self}.desynchronized = ${value}" }
+    pub fn colorSpace(self ∈ browser.CanvasRenderingContext2DSettings) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.CanvasRenderingContext2DSettings, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.colorSpace = ${value}" }
+    pub fn willReadFrequently(self ∈ browser.CanvasRenderingContext2DSettings) (Option(Bool)) { host expr "(${self}.willReadFrequently ?? null)" }
+    pub fn set_willReadFrequently(self ∈ browser.CanvasRenderingContext2DSettings, value ∈ Bool) () { host stmt "${self}.willReadFrequently = ${value}" }
+}
+
+module browser/CanvasTextAlign {
+    pub fn start() (browser.CanvasTextAlign) pure { host expr "\"start\"" }
+    pub fn end() (browser.CanvasTextAlign) pure { host expr "\"end\"" }
+    pub fn left() (browser.CanvasTextAlign) pure { host expr "\"left\"" }
+    pub fn right() (browser.CanvasTextAlign) pure { host expr "\"right\"" }
+    pub fn center() (browser.CanvasTextAlign) pure { host expr "\"center\"" }
+}
+
+module browser/CanvasTextBaseline {
+    pub fn top() (browser.CanvasTextBaseline) pure { host expr "\"top\"" }
+    pub fn hanging() (browser.CanvasTextBaseline) pure { host expr "\"hanging\"" }
+    pub fn middle() (browser.CanvasTextBaseline) pure { host expr "\"middle\"" }
+    pub fn alphabetic() (browser.CanvasTextBaseline) pure { host expr "\"alphabetic\"" }
+    pub fn ideographic() (browser.CanvasTextBaseline) pure { host expr "\"ideographic\"" }
+    pub fn bottom() (browser.CanvasTextBaseline) pure { host expr "\"bottom\"" }
+}
+
+module browser/CanvasTextRendering {
+    pub fn auto() (browser.CanvasTextRendering) pure { host expr "\"auto\"" }
+    pub fn optimizeSpeed() (browser.CanvasTextRendering) pure { host expr "\"optimizeSpeed\"" }
+    pub fn optimizeLegibility() (browser.CanvasTextRendering) pure { host expr "\"optimizeLegibility\"" }
+    pub fn geometricPrecision() (browser.CanvasTextRendering) pure { host expr "\"geometricPrecision\"" }
+}
+
+module browser/ImageBitmap {
+    pub fn width(self ∈ browser.ImageBitmap) (0..2^32-1) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.ImageBitmap) (0..2^32-1) { host expr "${self}.height" }
+    pub fn close(self ∈ browser.ImageBitmap) () { host stmt "${self}.close()" }
+}
+
+module browser/ImageBitmapOptions {
+    pub fn new() (browser.ImageBitmapOptions) { host expr "({})" }
+    pub fn imageOrientation(self ∈ browser.ImageBitmapOptions) (Option(browser.ImageOrientation)) { host expr "(${self}.imageOrientation ?? null)" }
+    pub fn set_imageOrientation(self ∈ browser.ImageBitmapOptions, value ∈ browser.ImageOrientation) () { host stmt "${self}.imageOrientation = ${value}" }
+    pub fn premultiplyAlpha(self ∈ browser.ImageBitmapOptions) (Option(browser.PremultiplyAlpha)) { host expr "(${self}.premultiplyAlpha ?? null)" }
+    pub fn set_premultiplyAlpha(self ∈ browser.ImageBitmapOptions, value ∈ browser.PremultiplyAlpha) () { host stmt "${self}.premultiplyAlpha = ${value}" }
+    pub fn colorSpaceConversion(self ∈ browser.ImageBitmapOptions) (Option(browser.ColorSpaceConversion)) { host expr "(${self}.colorSpaceConversion ?? null)" }
+    pub fn set_colorSpaceConversion(self ∈ browser.ImageBitmapOptions, value ∈ browser.ColorSpaceConversion) () { host stmt "${self}.colorSpaceConversion = ${value}" }
+    pub fn resizeWidth(self ∈ browser.ImageBitmapOptions) (Option(0..2^32-1)) { host expr "(${self}.resizeWidth ?? null)" }
+    pub fn set_resizeWidth(self ∈ browser.ImageBitmapOptions, value ∈ 0..2^32-1) () { host stmt "${self}.resizeWidth = ${value}" }
+    pub fn resizeHeight(self ∈ browser.ImageBitmapOptions) (Option(0..2^32-1)) { host expr "(${self}.resizeHeight ?? null)" }
+    pub fn set_resizeHeight(self ∈ browser.ImageBitmapOptions, value ∈ 0..2^32-1) () { host stmt "${self}.resizeHeight = ${value}" }
+    pub fn resizeQuality(self ∈ browser.ImageBitmapOptions) (Option(browser.ResizeQuality)) { host expr "(${self}.resizeQuality ?? null)" }
+    pub fn set_resizeQuality(self ∈ browser.ImageBitmapOptions, value ∈ browser.ResizeQuality) () { host stmt "${self}.resizeQuality = ${value}" }
+}
+
+module browser/ImageBitmapRenderingContext {
+    pub fn canvas(self ∈ browser.ImageBitmapRenderingContext) (browser.Value) { host expr "${self}.canvas" }
+    pub fn transferFromImageBitmap(self ∈ browser.ImageBitmapRenderingContext, bitmap ∈ browser.ImageBitmap) () { host stmt "${self}.transferFromImageBitmap(${bitmap})" }
+    pub fn transferFromImageBitmap_null(self ∈ browser.ImageBitmapRenderingContext) () { host stmt "${self}.transferFromImageBitmap(null)" }
+}
+
+module browser/ImageBitmapRenderingContextSettings {
+    pub fn new() (browser.ImageBitmapRenderingContextSettings) { host expr "({})" }
+    pub fn alpha(self ∈ browser.ImageBitmapRenderingContextSettings) (Option(Bool)) { host expr "(${self}.alpha ?? null)" }
+    pub fn set_alpha(self ∈ browser.ImageBitmapRenderingContextSettings, value ∈ Bool) () { host stmt "${self}.alpha = ${value}" }
+}
+
+module browser/ImageData {
+    pub fn new(sw ∈ 0..2^32-1, sh ∈ 0..2^32-1) (browser.ImageData) { host expr "new ImageData(${sw}, ${sh})" }
+    pub fn new3(sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) { host expr "new ImageData(${sw}, ${sh}, ${settings})" }
+    pub fn new_Ints(data ∈ Array(0..255), sw ∈ 0..2^32-1) (browser.ImageData) { host expr "new ImageData(${data}, ${sw})" }
+    pub fn new3_Ints(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1) (browser.ImageData) { host expr "new ImageData(${data}, ${sw}, ${sh})" }
+    pub fn new4(data ∈ Array(0..255), sw ∈ 0..2^32-1, sh ∈ 0..2^32-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) { host expr "new ImageData(${data}, ${sw}, ${sh}, ${settings})" }
+    pub fn width(self ∈ browser.ImageData) (0..2^32-1) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.ImageData) (0..2^32-1) { host expr "${self}.height" }
+    pub fn data(self ∈ browser.ImageData) (browser.Value) { host expr "${self}.data" }
+    pub fn colorSpace(self ∈ browser.ImageData) (browser.PredefinedColorSpace) { host expr "${self}.colorSpace" }
+}
+
+module browser/ImageDataPixelFormat {
+    pub fn rgba_unorm8() (browser.ImageDataPixelFormat) pure { host expr "\"rgba-unorm8\"" }
+    pub fn rgba_float16() (browser.ImageDataPixelFormat) pure { host expr "\"rgba-float16\"" }
+}
+
+module browser/ImageDataSettings {
+    pub fn new() (browser.ImageDataSettings) { host expr "({})" }
+    pub fn colorSpace(self ∈ browser.ImageDataSettings) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.ImageDataSettings, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.colorSpace = ${value}" }
+    pub fn pixelFormat(self ∈ browser.ImageDataSettings) (Option(browser.ImageDataPixelFormat)) { host expr "(${self}.pixelFormat ?? null)" }
+    pub fn set_pixelFormat(self ∈ browser.ImageDataSettings, value ∈ browser.ImageDataPixelFormat) () { host stmt "${self}.pixelFormat = ${value}" }
+}
+
+module browser/OffscreenCanvas {
+    pub fn new(width ∈ 0..2^53-1, height ∈ 0..2^53-1) (browser.OffscreenCanvas) { host expr "new OffscreenCanvas(${width}, ${height})" }
+    pub fn width(self ∈ browser.OffscreenCanvas) (0..2^53-1) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.OffscreenCanvas, value ∈ 0..2^53-1) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.OffscreenCanvas) (0..2^53-1) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.OffscreenCanvas, value ∈ 0..2^53-1) () { host stmt "${self}.height = ${value}" }
+    pub fn getContext(self ∈ browser.OffscreenCanvas, contextId ∈ browser.OffscreenRenderingContextId) (Option(browser.Value)) { host expr "${self}.getContext(${contextId})" }
+    pub fn getContext2(self ∈ browser.OffscreenCanvas, contextId ∈ browser.OffscreenRenderingContextId, options ∈ browser.Value) (Option(browser.Value)) { host expr "${self}.getContext(${contextId}, ${options})" }
+    pub fn transferToImageBitmap(self ∈ browser.OffscreenCanvas) (browser.ImageBitmap) { host expr "${self}.transferToImageBitmap()" }
+    pub fn convertToBlob(self ∈ browser.OffscreenCanvas) (browser.Promise(browser.Blob)) { host expr "${self}.convertToBlob()" }
+    pub fn convertToBlob1(self ∈ browser.OffscreenCanvas, options ∈ browser.ImageEncodeOptions) (browser.Promise(browser.Blob)) { host expr "${self}.convertToBlob(${options})" }
+    pub fn set_oncontextlost(self ∈ browser.OffscreenCanvas, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncontextlost = ${value}" }
+    pub fn set_oncontextlost_null(self ∈ browser.OffscreenCanvas) () { host stmt "${self}.oncontextlost = null" }
+    pub fn set_oncontextrestored(self ∈ browser.OffscreenCanvas, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncontextrestored = ${value}" }
+    pub fn set_oncontextrestored_null(self ∈ browser.OffscreenCanvas) () { host stmt "${self}.oncontextrestored = null" }
+}
+
+module browser/OffscreenCanvasRenderingContext2D {
+    pub fn canvas(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.OffscreenCanvas) { host expr "${self}.canvas" }
+    pub fn save(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.save()" }
+    pub fn restore(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.restore()" }
+    pub fn reset(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.reset()" }
+    pub fn isContextLost(self ∈ browser.OffscreenCanvasRenderingContext2D) (Bool) { host expr "${self}.isContextLost()" }
+    pub fn scale(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.scale(${x}, ${y})" }
+    pub fn rotate(self ∈ browser.OffscreenCanvasRenderingContext2D, angle ∈ F64) () { host stmt "${self}.rotate(${angle})" }
+    pub fn translate(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.translate(${x}, ${y})" }
+    pub fn transform(self ∈ browser.OffscreenCanvasRenderingContext2D, a ∈ F64, b ∈ F64, c ∈ F64, d ∈ F64, e ∈ F64, f ∈ F64) () { host stmt "${self}.transform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
+    pub fn getTransform(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.DOMMatrix) { host expr "${self}.getTransform()" }
+    pub fn setTransform6(self ∈ browser.OffscreenCanvasRenderingContext2D, a ∈ F64, b ∈ F64, c ∈ F64, d ∈ F64, e ∈ F64, f ∈ F64) () { host stmt "${self}.setTransform(${a}, ${b}, ${c}, ${d}, ${e}, ${f})" }
+    pub fn setTransform(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.setTransform()" }
+    pub fn setTransform1(self ∈ browser.OffscreenCanvasRenderingContext2D, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setTransform(${transform})" }
+    pub fn resetTransform(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.resetTransform()" }
+    pub fn globalAlpha(self ∈ browser.OffscreenCanvasRenderingContext2D) (F64) { host expr "${self}.globalAlpha" }
+    pub fn set_globalAlpha(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.globalAlpha = ${value}" }
+    pub fn globalCompositeOperation(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.globalCompositeOperation" }
+    pub fn set_globalCompositeOperation(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.globalCompositeOperation = ${value}" }
+    pub fn imageSmoothingEnabled(self ∈ browser.OffscreenCanvasRenderingContext2D) (Bool) { host expr "${self}.imageSmoothingEnabled" }
+    pub fn set_imageSmoothingEnabled(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ Bool) () { host stmt "${self}.imageSmoothingEnabled = ${value}" }
+    pub fn imageSmoothingQuality(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.ImageSmoothingQuality) { host expr "${self}.imageSmoothingQuality" }
+    pub fn set_imageSmoothingQuality(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.ImageSmoothingQuality) () { host stmt "${self}.imageSmoothingQuality = ${value}" }
+    pub fn strokeStyle(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.Value) { host expr "${self}.strokeStyle" }
+    pub fn set_strokeStyle(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn set_strokeStyle_CanvasGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn set_strokeStyle_CanvasPattern(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn fillStyle(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.Value) { host expr "${self}.fillStyle" }
+    pub fn set_fillStyle(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn set_fillStyle_CanvasGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn set_fillStyle_CanvasPattern(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn createLinearGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, x1 ∈ F64, y1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createLinearGradient(${x0}, ${y0}, ${x1}, ${y1})" }
+    pub fn createRadialGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, r0 ∈ F64, x1 ∈ F64, y1 ∈ F64, r1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createRadialGradient(${x0}, ${y0}, ${r0}, ${x1}, ${y1}, ${r1})" }
+    pub fn createConicGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, startAngle ∈ F64, x ∈ F64, y ∈ F64) (browser.CanvasGradient) { host expr "${self}.createConicGradient(${startAngle}, ${x}, ${y})" }
+    pub fn createPattern(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLVideoElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLCanvasElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_ImageBitmap(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.ImageBitmap, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_OffscreenCanvas(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_VideoFrame(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.VideoFrame, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn shadowOffsetX(self ∈ browser.OffscreenCanvasRenderingContext2D) (F64) { host expr "${self}.shadowOffsetX" }
+    pub fn set_shadowOffsetX(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.shadowOffsetX = ${value}" }
+    pub fn shadowOffsetY(self ∈ browser.OffscreenCanvasRenderingContext2D) (F64) { host expr "${self}.shadowOffsetY" }
+    pub fn set_shadowOffsetY(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.shadowOffsetY = ${value}" }
+    pub fn shadowBlur(self ∈ browser.OffscreenCanvasRenderingContext2D) (F64) { host expr "${self}.shadowBlur" }
+    pub fn set_shadowBlur(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.shadowBlur = ${value}" }
+    pub fn shadowColor(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.shadowColor" }
+    pub fn set_shadowColor(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.shadowColor = ${value}" }
+    pub fn filter(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.filter" }
+    pub fn set_filter(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.filter = ${value}" }
+    pub fn clearRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.clearRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn fillRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.fillRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn strokeRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.strokeRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn beginPath(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.beginPath()" }
+    pub fn fill(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.fill()" }
+    pub fn fill1(self ∈ browser.OffscreenCanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${fillRule})" }
+    pub fn fill1_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.fill(${path})" }
+    pub fn fill2(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.fill(${path}, ${fillRule})" }
+    pub fn stroke(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.stroke()" }
+    pub fn stroke1(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.stroke(${path})" }
+    pub fn clip(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.clip()" }
+    pub fn clip1(self ∈ browser.OffscreenCanvasRenderingContext2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${fillRule})" }
+    pub fn clip1_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D) () { host stmt "${self}.clip(${path})" }
+    pub fn clip2(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, fillRule ∈ browser.CanvasFillRule) () { host stmt "${self}.clip(${path}, ${fillRule})" }
+    pub fn isPointInPath(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInPath(${x}, ${y})" }
+    pub fn isPointInPath3(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${x}, ${y}, ${fillRule})" }
+    pub fn isPointInPath3_Path2D(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y})" }
+    pub fn isPointInPath4(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ F64, y ∈ F64, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y}, ${fillRule})" }
+    pub fn isPointInStroke(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInStroke(${x}, ${y})" }
+    pub fn isPointInStroke3(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ F64, y ∈ F64) (Bool) { host expr "${self}.isPointInStroke(${path}, ${x}, ${y})" }
+    pub fn fillText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64) () { host stmt "${self}.fillText(${text}, ${x}, ${y})" }
+    pub fn fillText4(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64, maxWidth ∈ F64) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn strokeText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64) () { host stmt "${self}.strokeText(${text}, ${x}, ${y})" }
+    pub fn strokeText4(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ F64, y ∈ F64, maxWidth ∈ F64) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn measureText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
+    pub fn drawImage(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_HTMLVideoElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_HTMLCanvasElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_ImageBitmap(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.ImageBitmap, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_OffscreenCanvas(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage_VideoFrame(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.VideoFrame, dx ∈ F64, dy ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
+    pub fn drawImage5(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_HTMLVideoElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_HTMLCanvasElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_ImageBitmap(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.ImageBitmap, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_OffscreenCanvas(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage5_VideoFrame(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.VideoFrame, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_HTMLVideoElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_HTMLCanvasElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_ImageBitmap(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.ImageBitmap, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_OffscreenCanvas(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn drawImage9_VideoFrame(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.VideoFrame, sx ∈ F64, sy ∈ F64, sw ∈ F64, sh ∈ F64, dx ∈ F64, dy ∈ F64, dw ∈ F64, dh ∈ F64) () { host stmt "${self}.drawImage(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${dx}, ${dy}, ${dw}, ${dh})" }
+    pub fn createImageData2(self ∈ browser.OffscreenCanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.ImageData) { host expr "${self}.createImageData(${sw}, ${sh})" }
+    pub fn createImageData3(self ∈ browser.OffscreenCanvasRenderingContext2D, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) { host expr "${self}.createImageData(${sw}, ${sh}, ${settings})" }
+    pub fn createImageData(self ∈ browser.OffscreenCanvasRenderingContext2D, imageData ∈ browser.ImageData) (browser.ImageData) { host expr "${self}.createImageData(${imageData})" }
+    pub fn getImageData(self ∈ browser.OffscreenCanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1) (browser.ImageData) { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh})" }
+    pub fn getImageData5(self ∈ browser.OffscreenCanvasRenderingContext2D, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, settings ∈ browser.ImageDataSettings) (browser.ImageData) { host expr "${self}.getImageData(${sx}, ${sy}, ${sw}, ${sh}, ${settings})" }
+    pub fn putImageData(self ∈ browser.OffscreenCanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy})" }
+    pub fn putImageData7(self ∈ browser.OffscreenCanvasRenderingContext2D, imageData ∈ browser.ImageData, dx ∈ -2^31..2^31-1, dy ∈ -2^31..2^31-1, dirtyX ∈ -2^31..2^31-1, dirtyY ∈ -2^31..2^31-1, dirtyWidth ∈ -2^31..2^31-1, dirtyHeight ∈ -2^31..2^31-1) () { host stmt "${self}.putImageData(${imageData}, ${dx}, ${dy}, ${dirtyX}, ${dirtyY}, ${dirtyWidth}, ${dirtyHeight})" }
+    pub fn lineWidth(self ∈ browser.OffscreenCanvasRenderingContext2D) (F64) { host expr "${self}.lineWidth" }
+    pub fn set_lineWidth(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.lineWidth = ${value}" }
+    pub fn lineCap(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasLineCap) { host expr "${self}.lineCap" }
+    pub fn set_lineCap(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasLineCap) () { host stmt "${self}.lineCap = ${value}" }
+    pub fn lineJoin(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasLineJoin) { host expr "${self}.lineJoin" }
+    pub fn set_lineJoin(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasLineJoin) () { host stmt "${self}.lineJoin = ${value}" }
+    pub fn miterLimit(self ∈ browser.OffscreenCanvasRenderingContext2D) (F64) { host expr "${self}.miterLimit" }
+    pub fn set_miterLimit(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.miterLimit = ${value}" }
+    pub fn setLineDash(self ∈ browser.OffscreenCanvasRenderingContext2D, segments ∈ Array(F64)) () ensure segments' == segments && segments' ↦ _ { host stmt "${self}.setLineDash(${segments})" }
+    pub fn getLineDash(self ∈ browser.OffscreenCanvasRenderingContext2D) (r ∈ Array(F64)) ensure r ↦ _ { host expr "${self}.getLineDash()" }
+    pub fn lineDashOffset(self ∈ browser.OffscreenCanvasRenderingContext2D) (F64) { host expr "${self}.lineDashOffset" }
+    pub fn set_lineDashOffset(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ F64) () { host stmt "${self}.lineDashOffset = ${value}" }
+    pub fn lang(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn font(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.font" }
+    pub fn set_font(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.font = ${value}" }
+    pub fn textAlign(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasTextAlign) { host expr "${self}.textAlign" }
+    pub fn set_textAlign(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasTextAlign) () { host stmt "${self}.textAlign = ${value}" }
+    pub fn textBaseline(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasTextBaseline) { host expr "${self}.textBaseline" }
+    pub fn set_textBaseline(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasTextBaseline) () { host stmt "${self}.textBaseline = ${value}" }
+    pub fn direction(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasDirection) { host expr "${self}.direction" }
+    pub fn set_direction(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasDirection) () { host stmt "${self}.direction = ${value}" }
+    pub fn letterSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.letterSpacing" }
+    pub fn set_letterSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.letterSpacing = ${value}" }
+    pub fn fontKerning(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasFontKerning) { host expr "${self}.fontKerning" }
+    pub fn set_fontKerning(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasFontKerning) () { host stmt "${self}.fontKerning = ${value}" }
+    pub fn fontStretch(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasFontStretch) { host expr "${self}.fontStretch" }
+    pub fn set_fontStretch(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasFontStretch) () { host stmt "${self}.fontStretch = ${value}" }
+    pub fn fontVariantCaps(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasFontVariantCaps) { host expr "${self}.fontVariantCaps" }
+    pub fn set_fontVariantCaps(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasFontVariantCaps) () { host stmt "${self}.fontVariantCaps = ${value}" }
+    pub fn textRendering(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasTextRendering) { host expr "${self}.textRendering" }
+    pub fn set_textRendering(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasTextRendering) () { host stmt "${self}.textRendering = ${value}" }
+    pub fn wordSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.wordSpacing" }
+    pub fn set_wordSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.wordSpacing = ${value}" }
+    pub fn closePath(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.closePath()" }
+    pub fn moveTo(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.moveTo(${x}, ${y})" }
+    pub fn lineTo(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.lineTo(${x}, ${y})" }
+    pub fn quadraticCurveTo(self ∈ browser.OffscreenCanvasRenderingContext2D, cpx ∈ F64, cpy ∈ F64, x ∈ F64, y ∈ F64) () { host stmt "${self}.quadraticCurveTo(${cpx}, ${cpy}, ${x}, ${y})" }
+    pub fn bezierCurveTo(self ∈ browser.OffscreenCanvasRenderingContext2D, cp1x ∈ F64, cp1y ∈ F64, cp2x ∈ F64, cp2y ∈ F64, x ∈ F64, y ∈ F64) () { host stmt "${self}.bezierCurveTo(${cp1x}, ${cp1y}, ${cp2x}, ${cp2y}, ${x}, ${y})" }
+    pub fn arcTo(self ∈ browser.OffscreenCanvasRenderingContext2D, x1 ∈ F64, y1 ∈ F64, x2 ∈ F64, y2 ∈ F64, radius ∈ F64) () { host stmt "${self}.arcTo(${x1}, ${y1}, ${x2}, ${y2}, ${radius})" }
+    pub fn rect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.rect(${x}, ${y}, ${w}, ${h})" }
+    pub fn roundRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn roundRect5(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ F64) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_DOMPointInit(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_F64s(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ Array(F64)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_DOMPointInits(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn arc(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, radius ∈ F64, startAngle ∈ F64, endAngle ∈ F64) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle})" }
+    pub fn arc6(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, radius ∈ F64, startAngle ∈ F64, endAngle ∈ F64, counterclockwise ∈ Bool) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn ellipse(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, radiusX ∈ F64, radiusY ∈ F64, rotation ∈ F64, startAngle ∈ F64, endAngle ∈ F64) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle})" }
+    pub fn ellipse8(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ F64, y ∈ F64, radiusX ∈ F64, radiusY ∈ F64, rotation ∈ F64, startAngle ∈ F64, endAngle ∈ F64, counterclockwise ∈ Bool) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+}
+
+module browser/Path2D {
+    pub fn new() (browser.Path2D) { host expr "new Path2D()" }
+    pub fn new1(path ∈ browser.Path2D) (browser.Path2D) { host expr "new Path2D(${path})" }
+    pub fn new1_String(path ∈ String) (browser.Path2D) { host expr "new Path2D(${path})" }
+    pub fn addPath(self ∈ browser.Path2D, path ∈ browser.Path2D) () { host stmt "${self}.addPath(${path})" }
+    pub fn addPath2(self ∈ browser.Path2D, path ∈ browser.Path2D, transform ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.addPath(${path}, ${transform})" }
+    pub fn closePath(self ∈ browser.Path2D) () { host stmt "${self}.closePath()" }
+    pub fn moveTo(self ∈ browser.Path2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.moveTo(${x}, ${y})" }
+    pub fn lineTo(self ∈ browser.Path2D, x ∈ F64, y ∈ F64) () { host stmt "${self}.lineTo(${x}, ${y})" }
+    pub fn quadraticCurveTo(self ∈ browser.Path2D, cpx ∈ F64, cpy ∈ F64, x ∈ F64, y ∈ F64) () { host stmt "${self}.quadraticCurveTo(${cpx}, ${cpy}, ${x}, ${y})" }
+    pub fn bezierCurveTo(self ∈ browser.Path2D, cp1x ∈ F64, cp1y ∈ F64, cp2x ∈ F64, cp2y ∈ F64, x ∈ F64, y ∈ F64) () { host stmt "${self}.bezierCurveTo(${cp1x}, ${cp1y}, ${cp2x}, ${cp2y}, ${x}, ${y})" }
+    pub fn arcTo(self ∈ browser.Path2D, x1 ∈ F64, y1 ∈ F64, x2 ∈ F64, y2 ∈ F64, radius ∈ F64) () { host stmt "${self}.arcTo(${x1}, ${y1}, ${x2}, ${y2}, ${radius})" }
+    pub fn rect(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.rect(${x}, ${y}, ${w}, ${h})" }
+    pub fn roundRect(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h})" }
+    pub fn roundRect5(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ F64) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_DOMPointInit(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ browser.DOMPointInit) () { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_F64s(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ Array(F64)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn roundRect5_DOMPointInits(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, w ∈ F64, h ∈ F64, radii ∈ Array(browser.DOMPointInit)) () ensure radii' == radii && radii' ↦ _ { host stmt "${self}.roundRect(${x}, ${y}, ${w}, ${h}, ${radii})" }
+    pub fn arc(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, radius ∈ F64, startAngle ∈ F64, endAngle ∈ F64) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle})" }
+    pub fn arc6(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, radius ∈ F64, startAngle ∈ F64, endAngle ∈ F64, counterclockwise ∈ Bool) () { host stmt "${self}.arc(${x}, ${y}, ${radius}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+    pub fn ellipse(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, radiusX ∈ F64, radiusY ∈ F64, rotation ∈ F64, startAngle ∈ F64, endAngle ∈ F64) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle})" }
+    pub fn ellipse8(self ∈ browser.Path2D, x ∈ F64, y ∈ F64, radiusX ∈ F64, radiusY ∈ F64, rotation ∈ F64, startAngle ∈ F64, endAngle ∈ F64, counterclockwise ∈ Bool) () { host stmt "${self}.ellipse(${x}, ${y}, ${radiusX}, ${radiusY}, ${rotation}, ${startAngle}, ${endAngle}, ${counterclockwise})" }
+}
+
+module browser/TextMetrics {
+    pub fn width(self ∈ browser.TextMetrics) (F64) { host expr "${self}.width" }
+    pub fn actualBoundingBoxLeft(self ∈ browser.TextMetrics) (F64) { host expr "${self}.actualBoundingBoxLeft" }
+    pub fn actualBoundingBoxRight(self ∈ browser.TextMetrics) (F64) { host expr "${self}.actualBoundingBoxRight" }
+    pub fn fontBoundingBoxAscent(self ∈ browser.TextMetrics) (F64) { host expr "${self}.fontBoundingBoxAscent" }
+    pub fn fontBoundingBoxDescent(self ∈ browser.TextMetrics) (F64) { host expr "${self}.fontBoundingBoxDescent" }
+    pub fn actualBoundingBoxAscent(self ∈ browser.TextMetrics) (F64) { host expr "${self}.actualBoundingBoxAscent" }
+    pub fn actualBoundingBoxDescent(self ∈ browser.TextMetrics) (F64) { host expr "${self}.actualBoundingBoxDescent" }
+    pub fn emHeightAscent(self ∈ browser.TextMetrics) (F64) { host expr "${self}.emHeightAscent" }
+    pub fn emHeightDescent(self ∈ browser.TextMetrics) (F64) { host expr "${self}.emHeightDescent" }
+    pub fn hangingBaseline(self ∈ browser.TextMetrics) (F64) { host expr "${self}.hangingBaseline" }
+    pub fn alphabeticBaseline(self ∈ browser.TextMetrics) (F64) { host expr "${self}.alphabeticBaseline" }
+    pub fn ideographicBaseline(self ∈ browser.TextMetrics) (F64) { host expr "${self}.ideographicBaseline" }
+}
+

@@ -1,0 +1,12 @@
+module browser/ContentVisibilityAutoStateChangeEvent {
+    pub fn new(type ∈ String) (browser.ContentVisibilityAutoStateChangeEvent) { host expr "new ContentVisibilityAutoStateChangeEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.ContentVisibilityAutoStateChangeEventInit) (browser.ContentVisibilityAutoStateChangeEvent) { host expr "new ContentVisibilityAutoStateChangeEvent(${type}, ${eventInitDict})" }
+    pub fn skipped(self ∈ browser.ContentVisibilityAutoStateChangeEvent) (Bool) { host expr "${self}.skipped" }
+}
+
+module browser/ContentVisibilityAutoStateChangeEventInit {
+    pub fn new() (browser.ContentVisibilityAutoStateChangeEventInit) { host expr "({})" }
+    pub fn skipped(self ∈ browser.ContentVisibilityAutoStateChangeEventInit) (Option(Bool)) { host expr "(${self}.skipped ?? null)" }
+    pub fn set_skipped(self ∈ browser.ContentVisibilityAutoStateChangeEventInit, value ∈ Bool) () { host stmt "${self}.skipped = ${value}" }
+}
+

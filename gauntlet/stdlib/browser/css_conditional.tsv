@@ -1,0 +1,5 @@
+CSSConditionRule	interface CSSConditionRule : CSSGroupingRule {};	interface CSSConditionRule extends CSSGroupingRule {
+CSSConditionRule.conditionText	readonly attribute CSSOMString conditionText;	readonly conditionText: string;
+CSSMediaRule	interface CSSMediaRule : CSSConditionRule {};	interface CSSMediaRule extends CSSConditionRule {
+CSSMediaRule.media	readonly attribute MediaList media;	get media(): MediaList; ┃ set media(mediaText: string);
+CSSSupportsRule	interface CSSSupportsRule : CSSConditionRule {};	interface CSSSupportsRule extends CSSConditionRule {

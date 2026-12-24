@@ -1,0 +1,46 @@
+module browser/GetComposedRangesOptions {
+    pub fn new() (browser.GetComposedRangesOptions) { host expr "({})" }
+    pub fn shadowRoots(self ∈ browser.GetComposedRangesOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
+    pub fn set_shadowRoots(self ∈ browser.GetComposedRangesOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shadowRoots = ${value}" }
+}
+
+module browser/Selection {
+    pub fn anchorNode(self ∈ browser.Selection) (Option(browser.Node)) { host expr "${self}.anchorNode" }
+    pub fn anchorOffset(self ∈ browser.Selection) (0..2^32-1) { host expr "${self}.anchorOffset" }
+    pub fn focusNode(self ∈ browser.Selection) (Option(browser.Node)) { host expr "${self}.focusNode" }
+    pub fn focusOffset(self ∈ browser.Selection) (0..2^32-1) { host expr "${self}.focusOffset" }
+    pub fn isCollapsed(self ∈ browser.Selection) (Bool) { host expr "${self}.isCollapsed" }
+    pub fn rangeCount(self ∈ browser.Selection) (0..2^32-1) { host expr "${self}.rangeCount" }
+    pub fn type(self ∈ browser.Selection) (String) { host expr "${self}.type" }
+    pub fn direction(self ∈ browser.Selection) (String) { host expr "${self}.direction" }
+    pub fn getRangeAt(self ∈ browser.Selection, index ∈ 0..2^32-1) (browser.Range) { host expr "${self}.getRangeAt(${index})" }
+    pub fn addRange(self ∈ browser.Selection, range ∈ browser.Range) () { host stmt "${self}.addRange(${range})" }
+    pub fn removeRange(self ∈ browser.Selection, range ∈ browser.Range) () { host stmt "${self}.removeRange(${range})" }
+    pub fn removeAllRanges(self ∈ browser.Selection) () { host stmt "${self}.removeAllRanges()" }
+    pub fn empty(self ∈ browser.Selection) () { host stmt "${self}.empty()" }
+    pub fn getComposedRanges(self ∈ browser.Selection) (r ∈ Array(browser.StaticRange)) ensure r ↦ _ { host expr "${self}.getComposedRanges()" }
+    pub fn getComposedRanges1(self ∈ browser.Selection, options ∈ browser.GetComposedRangesOptions) (r ∈ Array(browser.StaticRange)) ensure r ↦ _ { host expr "${self}.getComposedRanges(${options})" }
+    pub fn collapse(self ∈ browser.Selection, node ∈ browser.Node) () { host stmt "${self}.collapse(${node})" }
+    pub fn collapse_null(self ∈ browser.Selection) () { host stmt "${self}.collapse(null)" }
+    pub fn collapse2(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1) () { host stmt "${self}.collapse(${node}, ${offset})" }
+    pub fn collapse2_null(self ∈ browser.Selection, offset ∈ 0..2^32-1) () { host stmt "${self}.collapse(null, ${offset})" }
+    pub fn setPosition(self ∈ browser.Selection, node ∈ browser.Node) () { host stmt "${self}.setPosition(${node})" }
+    pub fn setPosition_null(self ∈ browser.Selection) () { host stmt "${self}.setPosition(null)" }
+    pub fn setPosition2(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1) () { host stmt "${self}.setPosition(${node}, ${offset})" }
+    pub fn setPosition2_null(self ∈ browser.Selection, offset ∈ 0..2^32-1) () { host stmt "${self}.setPosition(null, ${offset})" }
+    pub fn collapseToStart(self ∈ browser.Selection) () { host stmt "${self}.collapseToStart()" }
+    pub fn collapseToEnd(self ∈ browser.Selection) () { host stmt "${self}.collapseToEnd()" }
+    pub fn extend(self ∈ browser.Selection, node ∈ browser.Node) () { host stmt "${self}.extend(${node})" }
+    pub fn extend2(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1) () { host stmt "${self}.extend(${node}, ${offset})" }
+    pub fn setBaseAndExtent(self ∈ browser.Selection, anchorNode ∈ browser.Node, anchorOffset ∈ 0..2^32-1, focusNode ∈ browser.Node, focusOffset ∈ 0..2^32-1) () { host stmt "${self}.setBaseAndExtent(${anchorNode}, ${anchorOffset}, ${focusNode}, ${focusOffset})" }
+    pub fn selectAllChildren(self ∈ browser.Selection, node ∈ browser.Node) () { host stmt "${self}.selectAllChildren(${node})" }
+    pub fn modify(self ∈ browser.Selection) () { host stmt "${self}.modify()" }
+    pub fn modify1(self ∈ browser.Selection, alter ∈ String) () { host stmt "${self}.modify(${alter})" }
+    pub fn modify2(self ∈ browser.Selection, alter ∈ String, direction ∈ String) () { host stmt "${self}.modify(${alter}, ${direction})" }
+    pub fn modify3(self ∈ browser.Selection, alter ∈ String, direction ∈ String, granularity ∈ String) () { host stmt "${self}.modify(${alter}, ${direction}, ${granularity})" }
+    pub fn deleteFromDocument(self ∈ browser.Selection) () { host stmt "${self}.deleteFromDocument()" }
+    pub fn containsNode(self ∈ browser.Selection, node ∈ browser.Node) (Bool) { host expr "${self}.containsNode(${node})" }
+    pub fn containsNode2(self ∈ browser.Selection, node ∈ browser.Node, allowPartialContainment ∈ Bool) (Bool) { host expr "${self}.containsNode(${node}, ${allowPartialContainment})" }
+    pub fn toString(self ∈ browser.Selection) (String) { host expr "${self}.toString()" }
+}
+

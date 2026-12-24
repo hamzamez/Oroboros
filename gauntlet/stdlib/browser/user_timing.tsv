@@ -1,0 +1,13 @@
+PerformanceMark	interface PerformanceMark : PerformanceEntry {};	interface PerformanceMark extends PerformanceEntry {
+PerformanceMark.new	constructor(DOMString markName, optional PerformanceMarkOptions markOptions = {});	new(markName: string, markOptions?: PerformanceMarkOptions): PerformanceMark;
+PerformanceMark.detail	readonly attribute any detail;	readonly detail: any;
+PerformanceMarkOptions	dictionary PerformanceMarkOptions {};	interface PerformanceMarkOptions {
+PerformanceMarkOptions.detail	any detail;	detail?: any;
+PerformanceMarkOptions.startTime	DOMHighResTimeStamp startTime;	startTime?: DOMHighResTimeStamp;
+PerformanceMeasure	interface PerformanceMeasure : PerformanceEntry {};	interface PerformanceMeasure extends PerformanceEntry {
+PerformanceMeasure.detail	readonly attribute any detail;	readonly detail: any;
+PerformanceMeasureOptions	dictionary PerformanceMeasureOptions {};	interface PerformanceMeasureOptions {
+PerformanceMeasureOptions.detail	any detail;	detail?: any;
+PerformanceMeasureOptions.start	(DOMString or DOMHighResTimeStamp) start;	start?: string | DOMHighResTimeStamp;
+PerformanceMeasureOptions.duration	DOMHighResTimeStamp duration;	duration?: DOMHighResTimeStamp;
+PerformanceMeasureOptions.end	(DOMString or DOMHighResTimeStamp) end;	end?: string | DOMHighResTimeStamp;

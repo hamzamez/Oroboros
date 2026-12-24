@@ -1,0 +1,9 @@
+PermissionDescriptor	dictionary PermissionDescriptor {};	interface PermissionDescriptor {
+PermissionDescriptor.name	required DOMString name;	name: PermissionName;
+PermissionState	enum PermissionState { "granted", "denied", "prompt" };	type PermissionState = "denied" | "granted" | "prompt";
+PermissionStatus	interface PermissionStatus : EventTarget {};	interface PermissionStatus extends EventTarget {
+PermissionStatus.state	readonly attribute PermissionState state;	readonly state: PermissionState;
+PermissionStatus.name	readonly attribute DOMString name;	readonly name: string;
+PermissionStatus.onchange	attribute EventHandler onchange;	onchange: ((this: PermissionStatus, ev: Event) => any) | null;
+Permissions	interface Permissions {};	interface Permissions {
+Permissions.query	Promise<PermissionStatus> query(object permissionDesc);	query(permissionDesc: PermissionDescriptor): Promise<PermissionStatus>;

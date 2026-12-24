@@ -1,0 +1,115 @@
+AesCbcParams	dictionary AesCbcParams : Algorithm {};	interface AesCbcParams extends Algorithm {
+AesCbcParams.iv	required BufferSource iv;	iv: BufferSource;
+AesCtrParams	dictionary AesCtrParams : Algorithm {};	interface AesCtrParams extends Algorithm {
+AesCtrParams.counter	required BufferSource counter;	counter: BufferSource;
+AesCtrParams.length	required [EnforceRange] octet length;	length: number;
+AesDerivedKeyParams	dictionary AesDerivedKeyParams : Algorithm {};	interface AesDerivedKeyParams extends Algorithm {
+AesDerivedKeyParams.length	required [EnforceRange] unsigned short length;	length: number;
+AesGcmParams	dictionary AesGcmParams : Algorithm {};	interface AesGcmParams extends Algorithm {
+AesGcmParams.iv	required BufferSource iv;	iv: BufferSource;
+AesGcmParams.additionalData	BufferSource additionalData;	additionalData?: BufferSource;
+AesGcmParams.tagLength	octet tagLength;	tagLength?: number;
+AesKeyAlgorithm	dictionary AesKeyAlgorithm : KeyAlgorithm {};	interface AesKeyAlgorithm extends KeyAlgorithm {
+AesKeyAlgorithm.length	required [EnforceRange] unsigned short length;	length: number;
+AesKeyGenParams	dictionary AesKeyGenParams : Algorithm {};	interface AesKeyGenParams extends Algorithm {
+AesKeyGenParams.length	required [EnforceRange] unsigned short length;	length: number;
+Algorithm	dictionary Algorithm {};	interface Algorithm {
+Algorithm.name	required DOMString name;	name: string;
+AlgorithmIdentifier	typedef (object or DOMString) AlgorithmIdentifier;	type AlgorithmIdentifier = Algorithm | string;
+BigInteger	typedef Uint8Array BigInteger;	type BigInteger = Uint8Array<ArrayBuffer>;
+Crypto	interface Crypto {};	interface Crypto {
+Crypto.subtle	readonly attribute SubtleCrypto subtle;	readonly subtle: SubtleCrypto;
+Crypto.getRandomValues	ArrayBufferView getRandomValues(ArrayBufferView array);	getRandomValues<T extends Exclude<BufferSource, ArrayBuffer>>(array: T): T;
+Crypto.randomUUID	DOMString randomUUID();	randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
+CryptoKey	interface CryptoKey {};	interface CryptoKey {
+CryptoKey.type	readonly attribute KeyType type;	readonly type: KeyType;
+CryptoKey.extractable	readonly attribute boolean extractable;	readonly extractable: boolean;
+CryptoKey.algorithm	readonly attribute object algorithm;	readonly algorithm: KeyAlgorithm;
+CryptoKey.usages	readonly attribute object usages;	readonly usages: KeyUsage[];
+CryptoKeyPair	dictionary CryptoKeyPair {};	interface CryptoKeyPair {
+CryptoKeyPair.publicKey	CryptoKey publicKey;	publicKey: CryptoKey;
+CryptoKeyPair.privateKey	CryptoKey privateKey;	privateKey: CryptoKey;
+EcKeyAlgorithm	dictionary EcKeyAlgorithm : KeyAlgorithm {};	interface EcKeyAlgorithm extends KeyAlgorithm {
+EcKeyAlgorithm.namedCurve	required NamedCurve namedCurve;	namedCurve: NamedCurve;
+EcKeyGenParams	dictionary EcKeyGenParams : Algorithm {};	interface EcKeyGenParams extends Algorithm {
+EcKeyGenParams.namedCurve	required NamedCurve namedCurve;	namedCurve: NamedCurve;
+EcKeyImportParams	dictionary EcKeyImportParams : Algorithm {};	interface EcKeyImportParams extends Algorithm {
+EcKeyImportParams.namedCurve	required NamedCurve namedCurve;	namedCurve: NamedCurve;
+EcdhKeyDeriveParams	dictionary EcdhKeyDeriveParams : Algorithm {};	interface EcdhKeyDeriveParams extends Algorithm {
+EcdhKeyDeriveParams.public	required CryptoKey public;	public: CryptoKey;
+EcdsaParams	dictionary EcdsaParams : Algorithm {};	interface EcdsaParams extends Algorithm {
+EcdsaParams.hash	required HashAlgorithmIdentifier hash;	hash: HashAlgorithmIdentifier;
+HashAlgorithmIdentifier	typedef AlgorithmIdentifier HashAlgorithmIdentifier;	type HashAlgorithmIdentifier = AlgorithmIdentifier;
+HkdfParams	dictionary HkdfParams : Algorithm {};	interface HkdfParams extends Algorithm {
+HkdfParams.hash	required HashAlgorithmIdentifier hash;	hash: HashAlgorithmIdentifier;
+HkdfParams.salt	required BufferSource salt;	salt: BufferSource;
+HkdfParams.info	required BufferSource info;	info: BufferSource;
+HmacImportParams	dictionary HmacImportParams : Algorithm {};	interface HmacImportParams extends Algorithm {
+HmacImportParams.hash	required HashAlgorithmIdentifier hash;	hash: HashAlgorithmIdentifier;
+HmacImportParams.length	unsigned long length;	length?: number;
+HmacKeyAlgorithm	dictionary HmacKeyAlgorithm : KeyAlgorithm {};	interface HmacKeyAlgorithm extends KeyAlgorithm {
+HmacKeyAlgorithm.hash	required KeyAlgorithm hash;	hash: KeyAlgorithm;
+HmacKeyAlgorithm.length	required [EnforceRange] unsigned long length;	length: number;
+HmacKeyGenParams	dictionary HmacKeyGenParams : Algorithm {};	interface HmacKeyGenParams extends Algorithm {
+HmacKeyGenParams.hash	required HashAlgorithmIdentifier hash;	hash: HashAlgorithmIdentifier;
+HmacKeyGenParams.length	unsigned long length;	length?: number;
+JsonWebKey	dictionary JsonWebKey {};	interface JsonWebKey {
+JsonWebKey.kty	DOMString kty;	kty?: string;
+JsonWebKey.use	DOMString use;	use?: string;
+JsonWebKey.key_ops	sequence<DOMString> key_ops;	key_ops?: string[];
+JsonWebKey.alg	DOMString alg;	alg?: string;
+JsonWebKey.ext	boolean ext;	ext?: boolean;
+JsonWebKey.crv	DOMString crv;	crv?: string;
+JsonWebKey.x	DOMString x;	x?: string;
+JsonWebKey.y	DOMString y;	y?: string;
+JsonWebKey.d	DOMString d;	d?: string;
+JsonWebKey.n	DOMString n;	n?: string;
+JsonWebKey.e	DOMString e;	e?: string;
+JsonWebKey.p	DOMString p;	p?: string;
+JsonWebKey.q	DOMString q;	q?: string;
+JsonWebKey.dp	DOMString dp;	dp?: string;
+JsonWebKey.dq	DOMString dq;	dq?: string;
+JsonWebKey.qi	DOMString qi;	qi?: string;
+JsonWebKey.oth	sequence<RsaOtherPrimesInfo> oth;	oth?: RsaOtherPrimesInfo[];
+JsonWebKey.k	DOMString k;	k?: string;
+KeyAlgorithm	dictionary KeyAlgorithm {};	interface KeyAlgorithm {
+KeyAlgorithm.name	required DOMString name;	name: string;
+KeyType	enum KeyType { "public", "private", "secret" };	type KeyType = "private" | "public" | "secret";
+NamedCurve	typedef DOMString NamedCurve;	type NamedCurve = string;
+Pbkdf2Params	dictionary Pbkdf2Params : Algorithm {};	interface Pbkdf2Params extends Algorithm {
+Pbkdf2Params.salt	required BufferSource salt;	salt: BufferSource;
+Pbkdf2Params.iterations	required [EnforceRange] unsigned long iterations;	iterations: number;
+Pbkdf2Params.hash	required HashAlgorithmIdentifier hash;	hash: HashAlgorithmIdentifier;
+RsaHashedImportParams	dictionary RsaHashedImportParams : Algorithm {};	interface RsaHashedImportParams extends Algorithm {
+RsaHashedImportParams.hash	required HashAlgorithmIdentifier hash;	hash: HashAlgorithmIdentifier;
+RsaHashedKeyAlgorithm	dictionary RsaHashedKeyAlgorithm : RsaKeyAlgorithm {};	interface RsaHashedKeyAlgorithm extends RsaKeyAlgorithm {
+RsaHashedKeyAlgorithm.hash	required KeyAlgorithm hash;	hash: KeyAlgorithm;
+RsaHashedKeyGenParams	dictionary RsaHashedKeyGenParams : RsaKeyGenParams {};	interface RsaHashedKeyGenParams extends RsaKeyGenParams {
+RsaHashedKeyGenParams.hash	required HashAlgorithmIdentifier hash;	hash: HashAlgorithmIdentifier;
+RsaKeyAlgorithm	dictionary RsaKeyAlgorithm : KeyAlgorithm {};	interface RsaKeyAlgorithm extends KeyAlgorithm {
+RsaKeyAlgorithm.modulusLength	required [EnforceRange] unsigned long modulusLength;	modulusLength: number;
+RsaKeyAlgorithm.publicExponent	required BigInteger publicExponent;	publicExponent: BigInteger;
+RsaKeyGenParams	dictionary RsaKeyGenParams : Algorithm {};	interface RsaKeyGenParams extends Algorithm {
+RsaKeyGenParams.modulusLength	required [EnforceRange] unsigned long modulusLength;	modulusLength: number;
+RsaKeyGenParams.publicExponent	required BigInteger publicExponent;	publicExponent: BigInteger;
+RsaOaepParams	dictionary RsaOaepParams : Algorithm {};	interface RsaOaepParams extends Algorithm {
+RsaOaepParams.label	BufferSource label;	label?: BufferSource;
+RsaOtherPrimesInfo	dictionary RsaOtherPrimesInfo {};	interface RsaOtherPrimesInfo {
+RsaOtherPrimesInfo.r	DOMString r;	r?: string;
+RsaOtherPrimesInfo.d	DOMString d;	d?: string;
+RsaOtherPrimesInfo.t	DOMString t;	t?: string;
+RsaPssParams	dictionary RsaPssParams : Algorithm {};	interface RsaPssParams extends Algorithm {
+RsaPssParams.saltLength	required [EnforceRange] unsigned long saltLength;	saltLength: number;
+SubtleCrypto	interface SubtleCrypto {};	interface SubtleCrypto {
+SubtleCrypto.encrypt	Promise<ArrayBuffer> encrypt(AlgorithmIdentifier algorithm, CryptoKey key, BufferSource data);	encrypt(algorithm: AlgorithmIdentifier | RsaOaepParams | AesCtrParams | AesCbcParams | AesGcmParams, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
+SubtleCrypto.decrypt	Promise<ArrayBuffer> decrypt(AlgorithmIdentifier algorithm, CryptoKey key, BufferSource data);	decrypt(algorithm: AlgorithmIdentifier | RsaOaepParams | AesCtrParams | AesCbcParams | AesGcmParams, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
+SubtleCrypto.sign	Promise<ArrayBuffer> sign(AlgorithmIdentifier algorithm, CryptoKey key, BufferSource data);	sign(algorithm: AlgorithmIdentifier | RsaPssParams | EcdsaParams, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
+SubtleCrypto.verify	Promise<boolean> verify(AlgorithmIdentifier algorithm, CryptoKey key, BufferSource signature, BufferSource data);	verify(algorithm: AlgorithmIdentifier | RsaPssParams | EcdsaParams, key: CryptoKey, signature: BufferSource, data: BufferSource): Promise<boolean>;
+SubtleCrypto.digest	Promise<ArrayBuffer> digest(AlgorithmIdentifier algorithm, BufferSource data);	digest(algorithm: AlgorithmIdentifier, data: BufferSource): Promise<ArrayBuffer>;
+SubtleCrypto.generateKey	Promise<(CryptoKey or CryptoKeyPair)> generateKey(AlgorithmIdentifier algorithm, boolean extractable, sequence<KeyUsage> keyUsages);	generateKey(algorithm: "Ed25519" | { name: "Ed25519" }, extractable: boolean, keyUsages: ReadonlyArray<"sign" | "verify">): Promise<CryptoKeyPair>; ┃ generateKey(algorithm: "X25519" | { name: "X25519" }, extractable: boolean, keyUsages: ReadonlyArray<"deriveBits" | "deriveKey">): Promise<CryptoKeyPair>; ┃ generateKey(algorithm: RsaHashedKeyGenParams | EcKeyGenParams, extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKeyPair>; ┃ generateKey(algorithm: AesKeyGenParams | HmacKeyGenParams | Pbkdf2Params, extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>; ┃ generateKey(algorithm: AlgorithmIdentifier, extractable: boolean, keyUsages: KeyUsage[]): Promise<CryptoKeyPair | CryptoKey>; ┃ generateKey(algorithm: "Ed25519" | { name: "Ed25519" }, extractable: boolean, keyUsages: ReadonlyArray<"sign" | "verify">): Promise<CryptoKeyPair>; ┃ generateKey(algorithm: "X25519" | { name: "X25519" }, extractable: boolean, keyUsages: ReadonlyArray<"deriveBits" | "deriveKey">): Promise<CryptoKeyPair>; ┃ generateKey(algorithm: RsaHashedKeyGenParams | EcKeyGenParams, extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKeyPair>; ┃ generateKey(algorithm: AesKeyGenParams | HmacKeyGenParams | Pbkdf2Params, extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>; ┃ generateKey(algorithm: AlgorithmIdentifier, extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<CryptoKeyPair | CryptoKey>;
+SubtleCrypto.deriveKey	Promise<CryptoKey> deriveKey(AlgorithmIdentifier algorithm, CryptoKey baseKey, AlgorithmIdentifier derivedKeyType, boolean extractable, sequence<KeyUsage> keyUsages);	deriveKey(algorithm: AlgorithmIdentifier | EcdhKeyDeriveParams | HkdfParams | Pbkdf2Params, baseKey: CryptoKey, derivedKeyType: AlgorithmIdentifier | AesDerivedKeyParams | HmacImportParams | HkdfParams | Pbkdf2Params, extractable: boolean, keyUsages: KeyUsage[]): Promise<CryptoKey>; ┃ deriveKey(algorithm: AlgorithmIdentifier | EcdhKeyDeriveParams | HkdfParams | Pbkdf2Params, baseKey: CryptoKey, derivedKeyType: AlgorithmIdentifier | AesDerivedKeyParams | HmacImportParams | HkdfParams | Pbkdf2Params, extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<CryptoKey>;
+SubtleCrypto.deriveBits	Promise<ArrayBuffer> deriveBits(AlgorithmIdentifier algorithm, CryptoKey baseKey, optional [EnforceRange] unsigned long? length = null);	deriveBits(algorithm: AlgorithmIdentifier | EcdhKeyDeriveParams | HkdfParams | Pbkdf2Params, baseKey: CryptoKey, length?: number | null): Promise<ArrayBuffer>;
+SubtleCrypto.importKey	Promise<CryptoKey> importKey(KeyFormat format, (BufferSource or JsonWebKey) keyData, AlgorithmIdentifier algorithm, boolean extractable, sequence<KeyUsage> keyUsages);	importKey(format: "jwk", keyData: JsonWebKey, algorithm: AlgorithmIdentifier | RsaHashedImportParams | EcKeyImportParams | HmacImportParams | AesKeyAlgorithm, extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>; ┃ importKey(format: Exclude<KeyFormat, "jwk">, keyData: BufferSource, algorithm: AlgorithmIdentifier | RsaHashedImportParams | EcKeyImportParams | HmacImportParams | AesKeyAlgorithm, extractable: boolean, keyUsages: KeyUsage[]): Promise<CryptoKey>; ┃ importKey(format: "jwk", keyData: JsonWebKey, algorithm: AlgorithmIdentifier | RsaHashedImportParams | EcKeyImportParams | HmacImportParams | AesKeyAlgorithm, extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>; ┃ importKey(format: Exclude<KeyFormat, "jwk">, keyData: BufferSource, algorithm: AlgorithmIdentifier | RsaHashedImportParams | EcKeyImportParams | HmacImportParams | AesKeyAlgorithm, extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<CryptoKey>;
+SubtleCrypto.exportKey	Promise<(ArrayBuffer or JsonWebKey)> exportKey(KeyFormat format, CryptoKey key);	exportKey(format: "jwk", key: CryptoKey): Promise<JsonWebKey>; ┃ exportKey(format: Exclude<KeyFormat, "jwk">, key: CryptoKey): Promise<ArrayBuffer>; ┃ exportKey(format: KeyFormat, key: CryptoKey): Promise<ArrayBuffer | JsonWebKey>;
+SubtleCrypto.wrapKey	Promise<ArrayBuffer> wrapKey(KeyFormat format, CryptoKey key, CryptoKey wrappingKey, AlgorithmIdentifier wrapAlgorithm);	wrapKey(format: KeyFormat, key: CryptoKey, wrappingKey: CryptoKey, wrapAlgorithm: AlgorithmIdentifier | RsaOaepParams | AesCtrParams | AesCbcParams | AesGcmParams): Promise<ArrayBuffer>;
+SubtleCrypto.unwrapKey	Promise<CryptoKey> unwrapKey(KeyFormat format, BufferSource wrappedKey, CryptoKey unwrappingKey, AlgorithmIdentifier unwrapAlgorithm, AlgorithmIdentifier unwrappedKeyAlgorithm, boolean extractable, sequence<KeyUsage> keyUsages);	unwrapKey(format: KeyFormat, wrappedKey: BufferSource, unwrappingKey: CryptoKey, unwrapAlgorithm: AlgorithmIdentifier | RsaOaepParams | AesCtrParams | AesCbcParams | AesGcmParams, unwrappedKeyAlgorithm: AlgorithmIdentifier | RsaHashedImportParams | EcKeyImportParams | HmacImportParams | AesKeyAlgorithm, extractable: boolean, keyUsages: KeyUsage[]): Promise<CryptoKey>; ┃ unwrapKey(format: KeyFormat, wrappedKey: BufferSource, unwrappingKey: CryptoKey, unwrapAlgorithm: AlgorithmIdentifier | RsaOaepParams | AesCtrParams | AesCbcParams | AesGcmParams, unwrappedKeyAlgorithm: AlgorithmIdentifier | RsaHashedImportParams | EcKeyImportParams | HmacImportParams | AesKeyAlgorithm, extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<CryptoKey>;

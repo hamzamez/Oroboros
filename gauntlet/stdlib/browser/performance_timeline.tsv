@@ -1,0 +1,22 @@
+PerformanceEntry	interface PerformanceEntry {};	interface PerformanceEntry {
+PerformanceEntry.name	readonly attribute DOMString name;	readonly name: string;
+PerformanceEntry.entryType	readonly attribute DOMString entryType;	readonly entryType: string;
+PerformanceEntry.startTime	readonly attribute DOMHighResTimeStamp startTime;	readonly startTime: DOMHighResTimeStamp;
+PerformanceEntry.duration	readonly attribute DOMHighResTimeStamp duration;	readonly duration: DOMHighResTimeStamp;
+PerformanceEntry.toJSON	object toJSON();	toJSON(): any;
+PerformanceEntryList	typedef sequence<PerformanceEntry> PerformanceEntryList;	type PerformanceEntryList = PerformanceEntry[];
+PerformanceObserver	interface PerformanceObserver {};	interface PerformanceObserver {
+PerformanceObserver.new	constructor(PerformanceObserverCallback callback);	new(callback: PerformanceObserverCallback): PerformanceObserver;
+PerformanceObserver.observe	undefined observe(optional PerformanceObserverInit options = {});	observe(options?: PerformanceObserverInit): void;
+PerformanceObserver.disconnect	undefined disconnect();	disconnect(): void;
+PerformanceObserver.takeRecords	PerformanceEntryList takeRecords();	takeRecords(): PerformanceEntryList;
+PerformanceObserver.supportedEntryTypes	static readonly attribute FrozenArray<DOMString> supportedEntryTypes;	readonly supportedEntryTypes: ReadonlyArray<string>;
+PerformanceObserverCallback	callback PerformanceObserverCallback = undefined (PerformanceObserverEntryList entries, PerformanceObserver observer, optional PerformanceObserverCallbackOptions options = {});	interface PerformanceObserverCallback {
+PerformanceObserverEntryList	interface PerformanceObserverEntryList {};	interface PerformanceObserverEntryList {
+PerformanceObserverEntryList.getEntries	PerformanceEntryList getEntries();	getEntries(): PerformanceEntryList;
+PerformanceObserverEntryList.getEntriesByType	PerformanceEntryList getEntriesByType(DOMString type);	getEntriesByType(type: "mark"): PerformanceMark[]; ┃ getEntriesByType(type: "measure"): PerformanceMeasure[]; ┃ getEntriesByType(type: "resource"): PerformanceResourceTiming[]; ┃ getEntriesByType(type: string): PerformanceEntryList;
+PerformanceObserverEntryList.getEntriesByName	PerformanceEntryList getEntriesByName(DOMString name, optional DOMString type);	getEntriesByName(name: string, type: "mark"): PerformanceMark[]; ┃ getEntriesByName(name: string, type: "measure"): PerformanceMeasure[]; ┃ getEntriesByName(name: string, type: "resource"): PerformanceResourceTiming[]; ┃ getEntriesByName(name: string, type?: string): PerformanceEntryList;
+PerformanceObserverInit	dictionary PerformanceObserverInit {};	interface PerformanceObserverInit {
+PerformanceObserverInit.entryTypes	sequence<DOMString> entryTypes;	entryTypes?: string[];
+PerformanceObserverInit.type	DOMString type;	type?: string;
+PerformanceObserverInit.buffered	boolean buffered;	buffered?: boolean;

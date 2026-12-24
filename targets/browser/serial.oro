@@ -1,0 +1,103 @@
+module browser/FlowControlType {
+    pub fn none() (browser.FlowControlType) pure { host expr "\"none\"" }
+    pub fn hardware() (browser.FlowControlType) pure { host expr "\"hardware\"" }
+}
+
+module browser/ParityType {
+    pub fn none() (browser.ParityType) pure { host expr "\"none\"" }
+    pub fn even() (browser.ParityType) pure { host expr "\"even\"" }
+    pub fn odd() (browser.ParityType) pure { host expr "\"odd\"" }
+}
+
+module browser/Serial {
+    pub fn getPorts(self ∈ browser.Serial) (browser.Promise(Array(browser.SerialPort))) { host expr "${self}.getPorts()" }
+    pub fn requestPort(self ∈ browser.Serial) (browser.Promise(browser.SerialPort)) { host expr "${self}.requestPort()" }
+    pub fn requestPort1(self ∈ browser.Serial, options ∈ browser.SerialPortRequestOptions) (browser.Promise(browser.SerialPort)) { host expr "${self}.requestPort(${options})" }
+}
+
+module browser/SerialInputSignals {
+    pub fn new(dataCarrierDetect ∈ Bool, clearToSend ∈ Bool, ringIndicator ∈ Bool, dataSetReady ∈ Bool) (browser.SerialInputSignals) { host expr "({ dataCarrierDetect: ${dataCarrierDetect}, clearToSend: ${clearToSend}, ringIndicator: ${ringIndicator}, dataSetReady: ${dataSetReady} })" }
+    pub fn dataCarrierDetect(self ∈ browser.SerialInputSignals) (Bool) { host expr "${self}.dataCarrierDetect" }
+    pub fn set_dataCarrierDetect(self ∈ browser.SerialInputSignals, value ∈ Bool) () { host stmt "${self}.dataCarrierDetect = ${value}" }
+    pub fn clearToSend(self ∈ browser.SerialInputSignals) (Bool) { host expr "${self}.clearToSend" }
+    pub fn set_clearToSend(self ∈ browser.SerialInputSignals, value ∈ Bool) () { host stmt "${self}.clearToSend = ${value}" }
+    pub fn ringIndicator(self ∈ browser.SerialInputSignals) (Bool) { host expr "${self}.ringIndicator" }
+    pub fn set_ringIndicator(self ∈ browser.SerialInputSignals, value ∈ Bool) () { host stmt "${self}.ringIndicator = ${value}" }
+    pub fn dataSetReady(self ∈ browser.SerialInputSignals) (Bool) { host expr "${self}.dataSetReady" }
+    pub fn set_dataSetReady(self ∈ browser.SerialInputSignals, value ∈ Bool) () { host stmt "${self}.dataSetReady = ${value}" }
+}
+
+module browser/SerialOptions {
+    pub fn new(baudRate ∈ 0..2^32-1) (browser.SerialOptions) { host expr "({ baudRate: ${baudRate} })" }
+    pub fn baudRate(self ∈ browser.SerialOptions) (0..2^32-1) { host expr "${self}.baudRate" }
+    pub fn set_baudRate(self ∈ browser.SerialOptions, value ∈ 0..2^32-1) () { host stmt "${self}.baudRate = ${value}" }
+    pub fn dataBits(self ∈ browser.SerialOptions) (Option(0..255)) { host expr "(${self}.dataBits ?? null)" }
+    pub fn set_dataBits(self ∈ browser.SerialOptions, value ∈ 0..255) () { host stmt "${self}.dataBits = ${value}" }
+    pub fn stopBits(self ∈ browser.SerialOptions) (Option(0..255)) { host expr "(${self}.stopBits ?? null)" }
+    pub fn set_stopBits(self ∈ browser.SerialOptions, value ∈ 0..255) () { host stmt "${self}.stopBits = ${value}" }
+    pub fn parity(self ∈ browser.SerialOptions) (Option(browser.ParityType)) { host expr "(${self}.parity ?? null)" }
+    pub fn set_parity(self ∈ browser.SerialOptions, value ∈ browser.ParityType) () { host stmt "${self}.parity = ${value}" }
+    pub fn bufferSize(self ∈ browser.SerialOptions) (Option(0..2^32-1)) { host expr "(${self}.bufferSize ?? null)" }
+    pub fn set_bufferSize(self ∈ browser.SerialOptions, value ∈ 0..2^32-1) () { host stmt "${self}.bufferSize = ${value}" }
+    pub fn flowControl(self ∈ browser.SerialOptions) (Option(browser.FlowControlType)) { host expr "(${self}.flowControl ?? null)" }
+    pub fn set_flowControl(self ∈ browser.SerialOptions, value ∈ browser.FlowControlType) () { host stmt "${self}.flowControl = ${value}" }
+}
+
+module browser/SerialOutputSignals {
+    pub fn new() (browser.SerialOutputSignals) { host expr "({})" }
+    pub fn dataTerminalReady(self ∈ browser.SerialOutputSignals) (Option(Bool)) { host expr "(${self}.dataTerminalReady ?? null)" }
+    pub fn set_dataTerminalReady(self ∈ browser.SerialOutputSignals, value ∈ Bool) () { host stmt "${self}.dataTerminalReady = ${value}" }
+    pub fn requestToSend(self ∈ browser.SerialOutputSignals) (Option(Bool)) { host expr "(${self}.requestToSend ?? null)" }
+    pub fn set_requestToSend(self ∈ browser.SerialOutputSignals, value ∈ Bool) () { host stmt "${self}.requestToSend = ${value}" }
+    pub fn break(self ∈ browser.SerialOutputSignals) (Option(Bool)) { host expr "(${self}.break ?? null)" }
+    pub fn set_break(self ∈ browser.SerialOutputSignals, value ∈ Bool) () { host stmt "${self}.break = ${value}" }
+}
+
+module browser/SerialPort {
+    pub fn set_onconnect(self ∈ browser.SerialPort, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onconnect = ${value}" }
+    pub fn set_onconnect_null(self ∈ browser.SerialPort) () { host stmt "${self}.onconnect = null" }
+    pub fn set_ondisconnect(self ∈ browser.SerialPort, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondisconnect = ${value}" }
+    pub fn set_ondisconnect_null(self ∈ browser.SerialPort) () { host stmt "${self}.ondisconnect = null" }
+    pub fn connected(self ∈ browser.SerialPort) (Bool) { host expr "${self}.connected" }
+    pub fn readable(self ∈ browser.SerialPort) (Option(browser.ReadableStream)) { host expr "${self}.readable" }
+    pub fn writable(self ∈ browser.SerialPort) (Option(browser.WritableStream)) { host expr "${self}.writable" }
+    pub fn getInfo(self ∈ browser.SerialPort) (browser.SerialPortInfo) { host expr "${self}.getInfo()" }
+    pub fn open(self ∈ browser.SerialPort, options ∈ browser.SerialOptions) (browser.Promise(browser.Value)) { host expr "${self}.open(${options})" }
+    pub fn setSignals(self ∈ browser.SerialPort) (browser.Promise(browser.Value)) { host expr "${self}.setSignals()" }
+    pub fn setSignals1(self ∈ browser.SerialPort, signals ∈ browser.SerialOutputSignals) (browser.Promise(browser.Value)) { host expr "${self}.setSignals(${signals})" }
+    pub fn getSignals(self ∈ browser.SerialPort) (browser.Promise(browser.SerialInputSignals)) { host expr "${self}.getSignals()" }
+    pub fn close(self ∈ browser.SerialPort) (browser.Promise(browser.Value)) { host expr "${self}.close()" }
+    pub fn forget(self ∈ browser.SerialPort) (browser.Promise(browser.Value)) { host expr "${self}.forget()" }
+}
+
+module browser/SerialPortFilter {
+    pub fn new() (browser.SerialPortFilter) { host expr "({})" }
+    pub fn usbVendorId(self ∈ browser.SerialPortFilter) (Option(0..65535)) { host expr "(${self}.usbVendorId ?? null)" }
+    pub fn set_usbVendorId(self ∈ browser.SerialPortFilter, value ∈ 0..65535) () { host stmt "${self}.usbVendorId = ${value}" }
+    pub fn usbProductId(self ∈ browser.SerialPortFilter) (Option(0..65535)) { host expr "(${self}.usbProductId ?? null)" }
+    pub fn set_usbProductId(self ∈ browser.SerialPortFilter, value ∈ 0..65535) () { host stmt "${self}.usbProductId = ${value}" }
+    pub fn bluetoothServiceClassId(self ∈ browser.SerialPortFilter) (Option(browser.Value)) { host expr "(${self}.bluetoothServiceClassId ?? null)" }
+    pub fn set_bluetoothServiceClassId(self ∈ browser.SerialPortFilter, value ∈ String) () { host stmt "${self}.bluetoothServiceClassId = ${value}" }
+    pub fn set_bluetoothServiceClassId_Int(self ∈ browser.SerialPortFilter, value ∈ 0..2^32-1) () { host stmt "${self}.bluetoothServiceClassId = ${value}" }
+}
+
+module browser/SerialPortInfo {
+    pub fn new() (browser.SerialPortInfo) { host expr "({})" }
+    pub fn usbVendorId(self ∈ browser.SerialPortInfo) (Option(0..65535)) { host expr "(${self}.usbVendorId ?? null)" }
+    pub fn set_usbVendorId(self ∈ browser.SerialPortInfo, value ∈ 0..65535) () { host stmt "${self}.usbVendorId = ${value}" }
+    pub fn usbProductId(self ∈ browser.SerialPortInfo) (Option(0..65535)) { host expr "(${self}.usbProductId ?? null)" }
+    pub fn set_usbProductId(self ∈ browser.SerialPortInfo, value ∈ 0..65535) () { host stmt "${self}.usbProductId = ${value}" }
+    pub fn bluetoothServiceClassId(self ∈ browser.SerialPortInfo) (Option(browser.Value)) { host expr "(${self}.bluetoothServiceClassId ?? null)" }
+    pub fn set_bluetoothServiceClassId(self ∈ browser.SerialPortInfo, value ∈ String) () { host stmt "${self}.bluetoothServiceClassId = ${value}" }
+    pub fn set_bluetoothServiceClassId_Int(self ∈ browser.SerialPortInfo, value ∈ 0..2^32-1) () { host stmt "${self}.bluetoothServiceClassId = ${value}" }
+}
+
+module browser/SerialPortRequestOptions {
+    pub fn new() (browser.SerialPortRequestOptions) { host expr "({})" }
+    pub fn filters(self ∈ browser.SerialPortRequestOptions) (r ∈ Option(Array(browser.SerialPortFilter))) ensure r ↦ _ { host expr "(${self}.filters ?? null)" }
+    pub fn set_filters(self ∈ browser.SerialPortRequestOptions, value ∈ Array(browser.SerialPortFilter)) () ensure value' == value && value' ↦ _ { host stmt "${self}.filters = ${value}" }
+    pub fn allowedBluetoothServiceClassIds(self ∈ browser.SerialPortRequestOptions) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.allowedBluetoothServiceClassIds ?? null)" }
+    pub fn set_allowedBluetoothServiceClassIds(self ∈ browser.SerialPortRequestOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.allowedBluetoothServiceClassIds = ${value}" }
+    pub fn set_allowedBluetoothServiceClassIds_Ints(self ∈ browser.SerialPortRequestOptions, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.allowedBluetoothServiceClassIds = ${value}" }
+}
+

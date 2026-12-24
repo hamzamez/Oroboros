@@ -1,0 +1,11 @@
+module browser/AriaNotificationOptions {
+    pub fn new() (browser.AriaNotificationOptions) { host expr "({})" }
+    pub fn priority(self ∈ browser.AriaNotificationOptions) (Option(browser.AriaNotifyPriority)) { host expr "(${self}.priority ?? null)" }
+    pub fn set_priority(self ∈ browser.AriaNotificationOptions, value ∈ browser.AriaNotifyPriority) () { host stmt "${self}.priority = ${value}" }
+}
+
+module browser/AriaNotifyPriority {
+    pub fn normal() (browser.AriaNotifyPriority) pure { host expr "\"normal\"" }
+    pub fn high() (browser.AriaNotifyPriority) pure { host expr "\"high\"" }
+}
+

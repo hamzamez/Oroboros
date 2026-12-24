@@ -1,0 +1,1 @@
+NDEFMessageSource	typedef (DOMString or BufferSource or NDEFMessageInit) NDEFMessageSource;	

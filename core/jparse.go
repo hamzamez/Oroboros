@@ -373,6 +373,8 @@ type Imports struct {
 	files map[string]*importedFile
 	// Without are the target's files the load leaves out, which its program does not mention (emit/loadpart.go)
 	Without map[string]bool
+	// Cut are the modules it leaves out of the target's files that are modules side by side, by file (emit/loadpart.go)
+	Cut map[string]map[string]bool
 }
 
 type rootAt struct {

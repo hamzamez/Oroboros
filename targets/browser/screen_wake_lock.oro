@@ -1,0 +1,17 @@
+module browser/WakeLock {
+    pub fn request(self ∈ browser.WakeLock) (browser.Promise(browser.WakeLockSentinel)) { host expr "${self}.request()" }
+    pub fn request1(self ∈ browser.WakeLock, type ∈ browser.WakeLockType) (browser.Promise(browser.WakeLockSentinel)) { host expr "${self}.request(${type})" }
+}
+
+module browser/WakeLockSentinel {
+    pub fn released(self ∈ browser.WakeLockSentinel) (Bool) { host expr "${self}.released" }
+    pub fn type(self ∈ browser.WakeLockSentinel) (browser.WakeLockType) { host expr "${self}.type" }
+    pub fn release(self ∈ browser.WakeLockSentinel) (browser.Promise(browser.Value)) { host expr "${self}.release()" }
+    pub fn set_onrelease(self ∈ browser.WakeLockSentinel, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onrelease = ${value}" }
+    pub fn set_onrelease_null(self ∈ browser.WakeLockSentinel) () { host stmt "${self}.onrelease = null" }
+}
+
+module browser/WakeLockType {
+    pub fn screen() (browser.WakeLockType) pure { host expr "\"screen\"" }
+}
+

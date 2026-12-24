@@ -1,0 +1,20 @@
+DOMHighResTimeStamp	typedef double DOMHighResTimeStamp;	type DOMHighResTimeStamp = number;
+EpochTimeStamp	typedef unsigned long long EpochTimeStamp;	type EpochTimeStamp = number;
+Performance	interface Performance : EventTarget {};	interface Performance extends EventTarget {
+Performance.eventCounts	readonly attribute EventCounts eventCounts;	readonly eventCounts: EventCounts;
+Performance.interactionCount	readonly attribute unsigned long long interactionCount;	readonly interactionCount: number;
+Performance.now	DOMHighResTimeStamp now();	now(): DOMHighResTimeStamp;
+Performance.timeOrigin	readonly attribute DOMHighResTimeStamp timeOrigin;	readonly timeOrigin: DOMHighResTimeStamp;
+Performance.toJSON	object toJSON();	toJSON(): any;
+Performance.timing	readonly attribute PerformanceTiming timing;	readonly timing: PerformanceTiming;
+Performance.navigation	readonly attribute PerformanceNavigation navigation;	readonly navigation: PerformanceNavigation;
+Performance.getEntries	PerformanceEntryList getEntries();	getEntries(): PerformanceEntryList;
+Performance.getEntriesByType	PerformanceEntryList getEntriesByType(DOMString type);	getEntriesByType(type: "mark"): PerformanceMark[]; ┃ getEntriesByType(type: "measure"): PerformanceMeasure[]; ┃ getEntriesByType(type: "resource"): PerformanceResourceTiming[]; ┃ getEntriesByType(type: string): PerformanceEntryList;
+Performance.getEntriesByName	PerformanceEntryList getEntriesByName(DOMString name, optional DOMString type);	getEntriesByName(name: string, type: "mark"): PerformanceMark[]; ┃ getEntriesByName(name: string, type: "measure"): PerformanceMeasure[]; ┃ getEntriesByName(name: string, type: "resource"): PerformanceResourceTiming[]; ┃ getEntriesByName(name: string, type?: string): PerformanceEntryList;
+Performance.clearResourceTimings	undefined clearResourceTimings();	clearResourceTimings(): void;
+Performance.setResourceTimingBufferSize	undefined setResourceTimingBufferSize(unsigned long maxSize);	setResourceTimingBufferSize(maxSize: number): void;
+Performance.onresourcetimingbufferfull	attribute EventHandler onresourcetimingbufferfull;	onresourcetimingbufferfull: ((this: Performance, ev: Event) => any) | null;
+Performance.mark	PerformanceMark mark(DOMString markName, optional PerformanceMarkOptions markOptions = {});	mark(markName: string, markOptions?: PerformanceMarkOptions): PerformanceMark;
+Performance.clearMarks	undefined clearMarks(optional DOMString markName);	clearMarks(markName?: string): void;
+Performance.measure	PerformanceMeasure measure(DOMString measureName, optional (DOMString or PerformanceMeasureOptions) startOrMeasureOptions = {}, optional DOMString endMark);	measure(measureName: string, startOrMeasureOptions?: string | PerformanceMeasureOptions, endMark?: string): PerformanceMeasure;
+Performance.clearMeasures	undefined clearMeasures(optional DOMString measureName);	clearMeasures(measureName?: string): void;

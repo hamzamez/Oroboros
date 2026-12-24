@@ -1,0 +1,2 @@
+CSSStringSource	typedef (DOMString or ReadableStream) CSSStringSource;	
+CSSToken	typedef (DOMString or CSSStyleValue or CSSParserValue) CSSToken;	

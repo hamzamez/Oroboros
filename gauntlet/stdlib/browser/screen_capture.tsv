@@ -1,0 +1,4 @@
+DisplayCaptureSurfaceType	enum DisplayCaptureSurfaceType { "monitor", "window", "browser" };	type DisplayCaptureSurfaceType = "browser" | "monitor" | "window";
+DisplayMediaStreamOptions	dictionary DisplayMediaStreamOptions {};	interface DisplayMediaStreamOptions {
+DisplayMediaStreamOptions.video	(boolean or MediaTrackConstraints) video = true;	video?: boolean | MediaTrackConstraints;
+DisplayMediaStreamOptions.audio	(boolean or MediaTrackConstraints) audio = false;	audio?: boolean | MediaTrackConstraints;

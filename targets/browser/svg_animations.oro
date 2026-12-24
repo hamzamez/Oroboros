@@ -1,0 +1,17 @@
+module browser/SVGAnimationElement {
+    pub fn targetElement(self ∈ browser.SVGAnimationElement) (Option(browser.SVGElement)) { host expr "${self}.targetElement" }
+    pub fn getStartTime(self ∈ browser.SVGAnimationElement) (F64) { host expr "${self}.getStartTime()" }
+    pub fn getCurrentTime(self ∈ browser.SVGAnimationElement) (F64) { host expr "${self}.getCurrentTime()" }
+    pub fn getSimpleDuration(self ∈ browser.SVGAnimationElement) (F64) { host expr "${self}.getSimpleDuration()" }
+    pub fn beginElement(self ∈ browser.SVGAnimationElement) () { host stmt "${self}.beginElement()" }
+    pub fn beginElementAt(self ∈ browser.SVGAnimationElement, offset ∈ F64) () { host stmt "${self}.beginElementAt(${offset})" }
+    pub fn endElement(self ∈ browser.SVGAnimationElement) () { host stmt "${self}.endElement()" }
+    pub fn endElementAt(self ∈ browser.SVGAnimationElement, offset ∈ F64) () { host stmt "${self}.endElementAt(${offset})" }
+    pub fn requiredExtensions(self ∈ browser.SVGAnimationElement) (browser.SVGStringList) { host expr "${self}.requiredExtensions" }
+    pub fn systemLanguage(self ∈ browser.SVGAnimationElement) (browser.SVGStringList) { host expr "${self}.systemLanguage" }
+}
+
+module browser/SVGMPathElement {
+    pub fn href(self ∈ browser.SVGMPathElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+

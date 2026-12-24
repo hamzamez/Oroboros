@@ -1,0 +1,124 @@
+ByteLengthQueuingStrategy	interface ByteLengthQueuingStrategy {};	interface ByteLengthQueuingStrategy extends QueuingStrategy<ArrayBufferView> {
+ByteLengthQueuingStrategy.new	constructor(QueuingStrategyInit init);	new(init: QueuingStrategyInit): ByteLengthQueuingStrategy;
+ByteLengthQueuingStrategy.highWaterMark	readonly attribute unrestricted double highWaterMark;	readonly highWaterMark: number;
+ByteLengthQueuingStrategy.size	readonly attribute Function size;	readonly size: QueuingStrategySize<ArrayBufferView>;
+CountQueuingStrategy	interface CountQueuingStrategy {};	interface CountQueuingStrategy extends QueuingStrategy {
+CountQueuingStrategy.new	constructor(QueuingStrategyInit init);	new(init: QueuingStrategyInit): CountQueuingStrategy;
+CountQueuingStrategy.highWaterMark	readonly attribute unrestricted double highWaterMark;	readonly highWaterMark: number;
+CountQueuingStrategy.size	readonly attribute Function size;	readonly size: QueuingStrategySize;
+QueuingStrategy	dictionary QueuingStrategy {};	interface QueuingStrategy<T = any> {
+QueuingStrategy.highWaterMark	unrestricted double highWaterMark;	highWaterMark?: number;
+QueuingStrategy.size	QueuingStrategySize size;	size?: QueuingStrategySize<T>;
+QueuingStrategyInit	dictionary QueuingStrategyInit {};	interface QueuingStrategyInit {
+QueuingStrategyInit.highWaterMark	required unrestricted double highWaterMark;	highWaterMark: number;
+QueuingStrategySize	callback QueuingStrategySize = unrestricted double (any chunk);	interface QueuingStrategySize<T = any> {
+ReadableByteStreamController	interface ReadableByteStreamController {};	interface ReadableByteStreamController {
+ReadableByteStreamController.byobRequest	readonly attribute ReadableStreamBYOBRequest? byobRequest;	readonly byobRequest: ReadableStreamBYOBRequest | null;
+ReadableByteStreamController.desiredSize	readonly attribute unrestricted double? desiredSize;	readonly desiredSize: number | null;
+ReadableByteStreamController.close	undefined close();	close(): void;
+ReadableByteStreamController.enqueue	undefined enqueue(ArrayBufferView chunk);	enqueue(chunk: ArrayBufferView<ArrayBuffer>): void;
+ReadableByteStreamController.error	undefined error(optional any e);	error(e?: any): void;
+ReadableStream	interface ReadableStream {};	interface ReadableStream<R = any> {
+ReadableStream.new	constructor(optional object underlyingSource, optional QueuingStrategy strategy = {});	new(underlyingSource: UnderlyingByteSource, strategy?: { highWaterMark?: number }): ReadableStream<Uint8Array<ArrayBuffer>>; ┃ new<R = any>(underlyingSource: UnderlyingDefaultSource<R>, strategy?: QueuingStrategy<R>): ReadableStream<R>; ┃ new<R = any>(underlyingSource?: UnderlyingSource<R>, strategy?: QueuingStrategy<R>): ReadableStream<R>;
+ReadableStream.from	static ReadableStream from(async_sequence<any> asyncIterable);	from(asyncIterable: AsyncIterable<any> | Iterable<any>): ReadableStream;
+ReadableStream.locked	readonly attribute boolean locked;	readonly locked: boolean;
+ReadableStream.cancel	Promise<undefined> cancel(optional any reason);	cancel(reason?: any): Promise<void>;
+ReadableStream.getReader	ReadableStreamReader getReader(optional ReadableStreamGetReaderOptions options = {});	getReader(options: { mode: "byob" }): ReadableStreamBYOBReader; ┃ getReader(): ReadableStreamDefaultReader<R>; ┃ getReader(options?: ReadableStreamGetReaderOptions): ReadableStreamReader<R>;
+ReadableStream.pipeThrough	ReadableStream pipeThrough(ReadableWritablePair transform, optional StreamPipeOptions options = {});	pipeThrough<T>(transform: ReadableWritablePair<T, R>, options?: StreamPipeOptions): ReadableStream<T>;
+ReadableStream.pipeTo	Promise<undefined> pipeTo(WritableStream destination, optional StreamPipeOptions options = {});	pipeTo(destination: WritableStream<R>, options?: StreamPipeOptions): Promise<void>;
+ReadableStream.tee	sequence<ReadableStream> tee();	tee(): [ReadableStream<R>, ReadableStream<R>];
+ReadableStreamBYOBReader	interface ReadableStreamBYOBReader {};	interface ReadableStreamBYOBReader extends ReadableStreamGenericReader {
+ReadableStreamBYOBReader.new	constructor(ReadableStream stream);	new(stream: ReadableStream<Uint8Array<ArrayBuffer>>): ReadableStreamBYOBReader;
+ReadableStreamBYOBReader.read	Promise<ReadableStreamReadResult> read(ArrayBufferView view, optional ReadableStreamBYOBReaderReadOptions options = {});	read<T extends Exclude<BufferSource, ArrayBuffer>>(view: T, options?: ReadableStreamBYOBReaderReadOptions): Promise<ReadableStreamReadResult<T>>;
+ReadableStreamBYOBReader.releaseLock	undefined releaseLock();	releaseLock(): void;
+ReadableStreamBYOBReader.closed	readonly attribute Promise<undefined> closed;	readonly closed: Promise<void>;
+ReadableStreamBYOBReader.cancel	Promise<undefined> cancel(optional any reason);	cancel(reason?: any): Promise<void>;
+ReadableStreamBYOBReaderReadOptions	dictionary ReadableStreamBYOBReaderReadOptions {};	interface ReadableStreamBYOBReaderReadOptions {
+ReadableStreamBYOBReaderReadOptions.min	unsigned long long min = 1;	min?: number;
+ReadableStreamBYOBRequest	interface ReadableStreamBYOBRequest {};	interface ReadableStreamBYOBRequest {
+ReadableStreamBYOBRequest.view	readonly attribute Uint8Array? view;	readonly view: Uint8Array<ArrayBuffer> | null;
+ReadableStreamBYOBRequest.respond	undefined respond([EnforceRange] unsigned long long bytesWritten);	respond(bytesWritten: number): void;
+ReadableStreamBYOBRequest.respondWithNewView	undefined respondWithNewView(ArrayBufferView view);	respondWithNewView(view: ArrayBufferView<ArrayBuffer>): void;
+ReadableStreamController	typedef (ReadableStreamDefaultController or ReadableByteStreamController) ReadableStreamController;	type ReadableStreamController<T> = ReadableStreamDefaultController<T> | ReadableByteStreamController;
+ReadableStreamDefaultController	interface ReadableStreamDefaultController {};	interface ReadableStreamDefaultController<R = any> {
+ReadableStreamDefaultController.desiredSize	readonly attribute unrestricted double? desiredSize;	readonly desiredSize: number | null;
+ReadableStreamDefaultController.close	undefined close();	close(): void;
+ReadableStreamDefaultController.enqueue	undefined enqueue(optional any chunk);	enqueue(chunk: R): void;
+ReadableStreamDefaultController.error	undefined error(optional any e);	error(e?: any): void;
+ReadableStreamDefaultReader	interface ReadableStreamDefaultReader {};	interface ReadableStreamDefaultReader<R = any> extends ReadableStreamGenericReader {
+ReadableStreamDefaultReader.new	constructor(ReadableStream stream);	new<R = any>(stream: ReadableStream<R>): ReadableStreamDefaultReader<R>;
+ReadableStreamDefaultReader.read	Promise<ReadableStreamReadResult> read();	read(): Promise<ReadableStreamReadResult<R>>;
+ReadableStreamDefaultReader.releaseLock	undefined releaseLock();	releaseLock(): void;
+ReadableStreamDefaultReader.closed	readonly attribute Promise<undefined> closed;	readonly closed: Promise<void>;
+ReadableStreamDefaultReader.cancel	Promise<undefined> cancel(optional any reason);	cancel(reason?: any): Promise<void>;
+ReadableStreamGetReaderOptions	dictionary ReadableStreamGetReaderOptions {};	interface ReadableStreamGetReaderOptions {
+ReadableStreamGetReaderOptions.mode	ReadableStreamReaderMode mode;	mode?: ReadableStreamReaderMode;
+ReadableStreamIteratorOptions	dictionary ReadableStreamIteratorOptions {};	interface ReadableStreamIteratorOptions {
+ReadableStreamIteratorOptions.preventCancel	boolean preventCancel = false;	preventCancel?: boolean;
+ReadableStreamReader	typedef (ReadableStreamDefaultReader or ReadableStreamBYOBReader) ReadableStreamReader;	type ReadableStreamReader<T> = ReadableStreamDefaultReader<T> | ReadableStreamBYOBReader;
+ReadableStreamReaderMode	enum ReadableStreamReaderMode { "byob" };	type ReadableStreamReaderMode = "byob";
+ReadableStreamType	enum ReadableStreamType { "bytes" };	type ReadableStreamType = "bytes";
+ReadableWritablePair	dictionary ReadableWritablePair {};	interface ReadableWritablePair<R = any, W = any> {
+ReadableWritablePair.readable	required ReadableStream readable;	readable: ReadableStream<R>;
+ReadableWritablePair.writable	required WritableStream writable;	writable: WritableStream<W>;
+StreamPipeOptions	dictionary StreamPipeOptions {};	interface StreamPipeOptions {
+StreamPipeOptions.preventClose	boolean preventClose = false;	preventClose?: boolean;
+StreamPipeOptions.preventAbort	boolean preventAbort = false;	preventAbort?: boolean;
+StreamPipeOptions.preventCancel	boolean preventCancel = false;	preventCancel?: boolean;
+StreamPipeOptions.signal	AbortSignal signal;	signal?: AbortSignal;
+TransformStream	interface TransformStream {};	interface TransformStream<I = any, O = any> {
+TransformStream.new	constructor(optional object transformer, optional QueuingStrategy writableStrategy = {}, optional QueuingStrategy readableStrategy = {});	new<I = any, O = any>(transformer?: Transformer<I, O>, writableStrategy?: QueuingStrategy<I>, readableStrategy?: QueuingStrategy<O>): TransformStream<I, O>;
+TransformStream.readable	readonly attribute ReadableStream readable;	readonly readable: ReadableStream<O>;
+TransformStream.writable	readonly attribute WritableStream writable;	readonly writable: WritableStream<I>;
+TransformStreamDefaultController	interface TransformStreamDefaultController {};	interface TransformStreamDefaultController<O = any> {
+TransformStreamDefaultController.desiredSize	readonly attribute unrestricted double? desiredSize;	readonly desiredSize: number | null;
+TransformStreamDefaultController.enqueue	undefined enqueue(optional any chunk);	enqueue(chunk: O): void;
+TransformStreamDefaultController.error	undefined error(optional any reason);	error(reason?: any): void;
+TransformStreamDefaultController.terminate	undefined terminate();	terminate(): void;
+Transformer	dictionary Transformer {};	interface Transformer<I = any, O = any> {
+Transformer.start	TransformerStartCallback start;	start?: TransformerStartCallback<O>;
+Transformer.transform	TransformerTransformCallback transform;	transform?: TransformerTransformCallback<I, O>;
+Transformer.flush	TransformerFlushCallback flush;	flush?: TransformerFlushCallback<O>;
+Transformer.readableType	any readableType;	readableType?: undefined;
+Transformer.writableType	any writableType;	writableType?: undefined;
+TransformerCancelCallback	callback TransformerCancelCallback = Promise<undefined> (any reason);	
+TransformerFlushCallback	callback TransformerFlushCallback = Promise<undefined> (TransformStreamDefaultController controller);	interface TransformerFlushCallback<O> {
+TransformerStartCallback	callback TransformerStartCallback = any (TransformStreamDefaultController controller);	interface TransformerStartCallback<O> {
+TransformerTransformCallback	callback TransformerTransformCallback = Promise<undefined> (any chunk, TransformStreamDefaultController controller);	interface TransformerTransformCallback<I, O> {
+UnderlyingSink	dictionary UnderlyingSink {};	interface UnderlyingSink<W = any> {
+UnderlyingSink.start	UnderlyingSinkStartCallback start;	start?: UnderlyingSinkStartCallback;
+UnderlyingSink.write	UnderlyingSinkWriteCallback write;	write?: UnderlyingSinkWriteCallback<W>;
+UnderlyingSink.close	UnderlyingSinkCloseCallback close;	close?: UnderlyingSinkCloseCallback;
+UnderlyingSink.abort	UnderlyingSinkAbortCallback abort;	abort?: UnderlyingSinkAbortCallback;
+UnderlyingSink.type	any type;	type?: undefined;
+UnderlyingSinkAbortCallback	callback UnderlyingSinkAbortCallback = Promise<undefined> (optional any reason);	interface UnderlyingSinkAbortCallback {
+UnderlyingSinkCloseCallback	callback UnderlyingSinkCloseCallback = Promise<undefined> ();	interface UnderlyingSinkCloseCallback {
+UnderlyingSinkStartCallback	callback UnderlyingSinkStartCallback = any (WritableStreamDefaultController controller);	interface UnderlyingSinkStartCallback {
+UnderlyingSinkWriteCallback	callback UnderlyingSinkWriteCallback = Promise<undefined> (any chunk, WritableStreamDefaultController controller);	interface UnderlyingSinkWriteCallback<W> {
+UnderlyingSource	dictionary UnderlyingSource {};	interface UnderlyingSource<R = any> {
+UnderlyingSource.start	UnderlyingSourceStartCallback start;	start?: UnderlyingSourceStartCallback<R>;
+UnderlyingSource.pull	UnderlyingSourcePullCallback pull;	pull?: UnderlyingSourcePullCallback<R>;
+UnderlyingSource.cancel	UnderlyingSourceCancelCallback cancel;	cancel?: UnderlyingSourceCancelCallback;
+UnderlyingSource.type	ReadableStreamType type;	type?: ReadableStreamType;
+UnderlyingSource.autoAllocateChunkSize	unsigned long long autoAllocateChunkSize;	autoAllocateChunkSize?: number;
+UnderlyingSourceCancelCallback	callback UnderlyingSourceCancelCallback = Promise<undefined> (optional any reason);	interface UnderlyingSourceCancelCallback {
+UnderlyingSourcePullCallback	callback UnderlyingSourcePullCallback = Promise<undefined> (ReadableStreamController controller);	interface UnderlyingSourcePullCallback<R> {
+UnderlyingSourceStartCallback	callback UnderlyingSourceStartCallback = any (ReadableStreamController controller);	interface UnderlyingSourceStartCallback<R> {
+WritableStream	interface WritableStream {};	interface WritableStream<W = any> {
+WritableStream.new	constructor(optional object underlyingSink, optional QueuingStrategy strategy = {});	new<W = any>(underlyingSink?: UnderlyingSink<W>, strategy?: QueuingStrategy<W>): WritableStream<W>;
+WritableStream.locked	readonly attribute boolean locked;	readonly locked: boolean;
+WritableStream.abort	Promise<undefined> abort(optional any reason);	abort(reason?: any): Promise<void>;
+WritableStream.close	Promise<undefined> close();	close(): Promise<void>;
+WritableStream.getWriter	WritableStreamDefaultWriter getWriter();	getWriter(): WritableStreamDefaultWriter<W>;
+WritableStreamDefaultController	interface WritableStreamDefaultController {};	interface WritableStreamDefaultController {
+WritableStreamDefaultController.signal	readonly attribute AbortSignal signal;	readonly signal: AbortSignal;
+WritableStreamDefaultController.error	undefined error(optional any e);	error(e?: any): void;
+WritableStreamDefaultWriter	interface WritableStreamDefaultWriter {};	interface WritableStreamDefaultWriter<W = any> {
+WritableStreamDefaultWriter.new	constructor(WritableStream stream);	new<W = any>(stream: WritableStream<W>): WritableStreamDefaultWriter<W>;
+WritableStreamDefaultWriter.closed	readonly attribute Promise<undefined> closed;	readonly closed: Promise<void>;
+WritableStreamDefaultWriter.desiredSize	readonly attribute unrestricted double? desiredSize;	readonly desiredSize: number | null;
+WritableStreamDefaultWriter.ready	readonly attribute Promise<undefined> ready;	readonly ready: Promise<void>;
+WritableStreamDefaultWriter.abort	Promise<undefined> abort(optional any reason);	abort(reason?: any): Promise<void>;
+WritableStreamDefaultWriter.close	Promise<undefined> close();	close(): Promise<void>;
+WritableStreamDefaultWriter.releaseLock	undefined releaseLock();	releaseLock(): void;
+WritableStreamDefaultWriter.write	Promise<undefined> write(optional any chunk);	write(chunk: W): Promise<void>;

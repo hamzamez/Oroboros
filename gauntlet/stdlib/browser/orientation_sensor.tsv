@@ -1,0 +1,1 @@
+RotationMatrixType	typedef (Float32Array or Float64Array or DOMMatrix) RotationMatrixType;	

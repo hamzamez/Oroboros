@@ -1,0 +1,3 @@
+LoginStatus	enum LoginStatus { "logged-in", "logged-out" };	type LoginStatus = "logged-in" | "logged-out";
+NavigatorLogin	interface NavigatorLogin {};	interface NavigatorLogin {
+NavigatorLogin.setStatus	Promise<undefined> setStatus(LoginStatus status);	setStatus(status: LoginStatus): Promise<void>;

@@ -1,0 +1,25 @@
+IntersectionObserver	interface IntersectionObserver {};	interface IntersectionObserver {
+IntersectionObserver.new	constructor(IntersectionObserverCallback callback, optional IntersectionObserverInit options = {});	new(callback: IntersectionObserverCallback, options?: IntersectionObserverInit): IntersectionObserver;
+IntersectionObserver.root	readonly attribute (Element or Document)? root;	readonly root: Element | Document | null;
+IntersectionObserver.rootMargin	readonly attribute DOMString rootMargin;	readonly rootMargin: string;
+IntersectionObserver.scrollMargin	readonly attribute DOMString scrollMargin;	readonly scrollMargin: string;
+IntersectionObserver.thresholds	readonly attribute FrozenArray<double> thresholds;	readonly thresholds: ReadonlyArray<number>;
+IntersectionObserver.observe	undefined observe(Element target);	observe(target: Element): void;
+IntersectionObserver.unobserve	undefined unobserve(Element target);	unobserve(target: Element): void;
+IntersectionObserver.disconnect	undefined disconnect();	disconnect(): void;
+IntersectionObserver.takeRecords	sequence<IntersectionObserverEntry> takeRecords();	takeRecords(): IntersectionObserverEntry[];
+IntersectionObserverCallback	callback IntersectionObserverCallback = undefined (sequence<IntersectionObserverEntry> entries, IntersectionObserver observer);	interface IntersectionObserverCallback {
+IntersectionObserverEntry	interface IntersectionObserverEntry {};	interface IntersectionObserverEntry {
+IntersectionObserverEntry.new	constructor(IntersectionObserverEntryInit intersectionObserverEntryInit);	new(): IntersectionObserverEntry;
+IntersectionObserverEntry.time	readonly attribute DOMHighResTimeStamp time;	readonly time: DOMHighResTimeStamp;
+IntersectionObserverEntry.rootBounds	readonly attribute DOMRectReadOnly? rootBounds;	readonly rootBounds: DOMRectReadOnly | null;
+IntersectionObserverEntry.boundingClientRect	readonly attribute DOMRectReadOnly boundingClientRect;	readonly boundingClientRect: DOMRectReadOnly;
+IntersectionObserverEntry.intersectionRect	readonly attribute DOMRectReadOnly intersectionRect;	readonly intersectionRect: DOMRectReadOnly;
+IntersectionObserverEntry.isIntersecting	readonly attribute boolean isIntersecting;	readonly isIntersecting: boolean;
+IntersectionObserverEntry.intersectionRatio	readonly attribute double intersectionRatio;	readonly intersectionRatio: number;
+IntersectionObserverEntry.target	readonly attribute Element target;	readonly target: Element;
+IntersectionObserverInit	dictionary IntersectionObserverInit {};	interface IntersectionObserverInit {
+IntersectionObserverInit.root	(Element or Document)? root = null;	root?: Element | Document | null;
+IntersectionObserverInit.rootMargin	DOMString rootMargin = "0px";	rootMargin?: string;
+IntersectionObserverInit.scrollMargin	DOMString scrollMargin = "0px";	scrollMargin?: string;
+IntersectionObserverInit.threshold	(double or sequence<double>) threshold = 0;	threshold?: number | number[];

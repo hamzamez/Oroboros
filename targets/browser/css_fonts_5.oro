@@ -1,0 +1,45 @@
+module browser/CSSFontFaceDescriptors {
+    pub fn src(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.src" }
+    pub fn set_src(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn fontFamily(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.fontFamily" }
+    pub fn set_fontFamily(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.fontFamily = ${value}" }
+    pub fn font_family(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.font-family" }
+    pub fn set_font_family(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.font-family = ${value}" }
+    pub fn fontStyle(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.fontStyle" }
+    pub fn set_fontStyle(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.fontStyle = ${value}" }
+    pub fn font_style(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.font-style" }
+    pub fn set_font_style(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.font-style = ${value}" }
+    pub fn fontWeight(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.fontWeight" }
+    pub fn set_fontWeight(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.fontWeight = ${value}" }
+    pub fn font_weight(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.font-weight" }
+    pub fn set_font_weight(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.font-weight = ${value}" }
+    pub fn fontStretch(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.fontStretch" }
+    pub fn set_fontStretch(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.fontStretch = ${value}" }
+    pub fn font_stretch(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.font-stretch" }
+    pub fn set_font_stretch(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.font-stretch = ${value}" }
+    pub fn fontWidth(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.fontWidth" }
+    pub fn set_fontWidth(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.fontWidth = ${value}" }
+    pub fn font_width(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.font-width" }
+    pub fn set_font_width(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.font-width = ${value}" }
+    pub fn sizeAdjust(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.sizeAdjust" }
+    pub fn set_sizeAdjust(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.sizeAdjust = ${value}" }
+    pub fn size_adjust(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.size-adjust" }
+    pub fn set_size_adjust(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.size-adjust = ${value}" }
+    pub fn unicodeRange(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.unicodeRange" }
+    pub fn set_unicodeRange(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.unicodeRange = ${value}" }
+    pub fn unicode_range(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.unicode-range" }
+    pub fn set_unicode_range(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.unicode-range = ${value}" }
+    pub fn fontFeatureSettings(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.fontFeatureSettings" }
+    pub fn set_fontFeatureSettings(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.fontFeatureSettings = ${value}" }
+    pub fn font_feature_settings(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.font-feature-settings" }
+    pub fn set_font_feature_settings(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.font-feature-settings = ${value}" }
+    pub fn fontDisplay(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.fontDisplay" }
+    pub fn set_fontDisplay(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.fontDisplay = ${value}" }
+    pub fn font_display(self ∈ browser.CSSFontFaceDescriptors) (String) { host expr "${self}.font-display" }
+    pub fn set_font_display(self ∈ browser.CSSFontFaceDescriptors, value ∈ String) () { host stmt "${self}.font-display = ${value}" }
+}
+
+module browser/CSSFontFaceRule {
+    pub fn style(self ∈ browser.CSSFontFaceRule) (browser.CSSFontFaceDescriptors) { host expr "${self}.style" }
+}
+

@@ -1,0 +1,5 @@
+FullscreenKeyboardLock	enum FullscreenKeyboardLock { "browser", "none" };	type FullscreenKeyboardLock = "browser" | "none";
+FullscreenNavigationUI	enum FullscreenNavigationUI { "auto", "show", "hide" };	type FullscreenNavigationUI = "auto" | "hide" | "show";
+FullscreenOptions	dictionary FullscreenOptions {};	interface FullscreenOptions {
+FullscreenOptions.keyboardLock	FullscreenKeyboardLock keyboardLock = "none";	keyboardLock?: FullscreenKeyboardLock;
+FullscreenOptions.navigationUI	FullscreenNavigationUI navigationUI = "auto";	navigationUI?: FullscreenNavigationUI;

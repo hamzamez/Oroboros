@@ -1,0 +1,250 @@
+module browser/SpeechGrammar {
+    pub fn src(self ∈ browser.SpeechGrammar) (String) { host expr "${self}.src" }
+    pub fn set_src(self ∈ browser.SpeechGrammar, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn weight(self ∈ browser.SpeechGrammar) (F64) { host expr "${self}.weight" }
+    pub fn set_weight(self ∈ browser.SpeechGrammar, value ∈ F64) () { host stmt "${self}.weight = ${value}" }
+}
+
+module browser/SpeechGrammarList {
+    pub fn new() (browser.SpeechGrammarList) { host expr "new SpeechGrammarList()" }
+    pub fn length(self ∈ browser.SpeechGrammarList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn item(self ∈ browser.SpeechGrammarList, index ∈ 0..2^32-1) (Option(browser.SpeechGrammar)) { host expr "${self}.item(${index})" }
+    pub fn addFromString(self ∈ browser.SpeechGrammarList, string ∈ String) () { host stmt "${self}.addFromString(${string})" }
+    pub fn addFromString2(self ∈ browser.SpeechGrammarList, string ∈ String, weight ∈ F64) () { host stmt "${self}.addFromString(${string}, ${weight})" }
+}
+
+module browser/SpeechRecognition {
+    pub fn new() (browser.SpeechRecognition) { host expr "new SpeechRecognition()" }
+    pub fn grammars(self ∈ browser.SpeechRecognition) (browser.SpeechGrammarList) { host expr "${self}.grammars" }
+    pub fn set_grammars(self ∈ browser.SpeechRecognition, value ∈ browser.SpeechGrammarList) () { host stmt "${self}.grammars = ${value}" }
+    pub fn lang(self ∈ browser.SpeechRecognition) (String) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.SpeechRecognition, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn continuous(self ∈ browser.SpeechRecognition) (Bool) { host expr "${self}.continuous" }
+    pub fn set_continuous(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.continuous = ${value}" }
+    pub fn interimResults(self ∈ browser.SpeechRecognition) (Bool) { host expr "${self}.interimResults" }
+    pub fn set_interimResults(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.interimResults = ${value}" }
+    pub fn unspokenPunctuation(self ∈ browser.SpeechRecognition) (Bool) { host expr "${self}.unspokenPunctuation" }
+    pub fn set_unspokenPunctuation(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.unspokenPunctuation = ${value}" }
+    pub fn maxAlternatives(self ∈ browser.SpeechRecognition) (0..2^32-1) { host expr "${self}.maxAlternatives" }
+    pub fn set_maxAlternatives(self ∈ browser.SpeechRecognition, value ∈ 0..2^32-1) () { host stmt "${self}.maxAlternatives = ${value}" }
+    pub fn processLocally(self ∈ browser.SpeechRecognition) (Bool) { host expr "${self}.processLocally" }
+    pub fn set_processLocally(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.processLocally = ${value}" }
+    pub fn phrases(self ∈ browser.SpeechRecognition) (Array(browser.SpeechRecognitionPhrase)) { host expr "${self}.phrases" }
+    pub fn set_phrases(self ∈ browser.SpeechRecognition, value ∈ Array(browser.SpeechRecognitionPhrase)) () ensure value' == value && value' ↦ _ { host stmt "${self}.phrases = ${value}" }
+    pub fn start(self ∈ browser.SpeechRecognition) () { host stmt "${self}.start()" }
+    pub fn start1(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack) () { host stmt "${self}.start(${audioTrack})" }
+    pub fn stop(self ∈ browser.SpeechRecognition) () { host stmt "${self}.stop()" }
+    pub fn abort(self ∈ browser.SpeechRecognition) () { host stmt "${self}.abort()" }
+    pub fn available(options ∈ browser.SpeechRecognitionOptions) (browser.Promise(browser.SpeechRecognitionAvailabilityStatus)) { host expr "SpeechRecognition.available(${options})" }
+    pub fn install(options ∈ browser.SpeechRecognitionOptions) (browser.Promise(Bool)) { host expr "SpeechRecognition.install(${options})" }
+    pub fn set_onaudiostart(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onaudiostart = ${value}" }
+    pub fn set_onaudiostart_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onaudiostart = null" }
+    pub fn set_onsoundstart(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsoundstart = ${value}" }
+    pub fn set_onsoundstart_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onsoundstart = null" }
+    pub fn set_onspeechstart(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onspeechstart = ${value}" }
+    pub fn set_onspeechstart_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onspeechstart = null" }
+    pub fn set_onspeechend(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onspeechend = ${value}" }
+    pub fn set_onspeechend_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onspeechend = null" }
+    pub fn set_onsoundend(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsoundend = ${value}" }
+    pub fn set_onsoundend_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onsoundend = null" }
+    pub fn set_onaudioend(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onaudioend = ${value}" }
+    pub fn set_onaudioend_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onaudioend = null" }
+    pub fn set_onresult(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.SpeechRecognitionEvent) () ordered) () { host stmt "${self}.onresult = ${value}" }
+    pub fn set_onresult_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onresult = null" }
+    pub fn set_onnomatch(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.SpeechRecognitionEvent) () ordered) () { host stmt "${self}.onnomatch = ${value}" }
+    pub fn set_onnomatch_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onnomatch = null" }
+    pub fn set_onerror(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.SpeechRecognitionErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onerror = null" }
+    pub fn set_onstart(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstart = ${value}" }
+    pub fn set_onstart_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onstart = null" }
+    pub fn set_onend(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onend = ${value}" }
+    pub fn set_onend_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onend = null" }
+}
+
+module browser/SpeechRecognitionAlternative {
+    pub fn transcript(self ∈ browser.SpeechRecognitionAlternative) (String) { host expr "${self}.transcript" }
+    pub fn confidence(self ∈ browser.SpeechRecognitionAlternative) (F64) { host expr "${self}.confidence" }
+}
+
+module browser/SpeechRecognitionAvailabilityStatus {
+    pub fn unavailable() (browser.SpeechRecognitionAvailabilityStatus) pure { host expr "\"unavailable\"" }
+    pub fn downloadable() (browser.SpeechRecognitionAvailabilityStatus) pure { host expr "\"downloadable\"" }
+    pub fn downloading() (browser.SpeechRecognitionAvailabilityStatus) pure { host expr "\"downloading\"" }
+    pub fn available() (browser.SpeechRecognitionAvailabilityStatus) pure { host expr "\"available\"" }
+}
+
+module browser/SpeechRecognitionErrorCode {
+    pub fn no_speech() (browser.SpeechRecognitionErrorCode) pure { host expr "\"no-speech\"" }
+    pub fn aborted() (browser.SpeechRecognitionErrorCode) pure { host expr "\"aborted\"" }
+    pub fn audio_capture() (browser.SpeechRecognitionErrorCode) pure { host expr "\"audio-capture\"" }
+    pub fn network() (browser.SpeechRecognitionErrorCode) pure { host expr "\"network\"" }
+    pub fn not_allowed() (browser.SpeechRecognitionErrorCode) pure { host expr "\"not-allowed\"" }
+    pub fn service_not_allowed() (browser.SpeechRecognitionErrorCode) pure { host expr "\"service-not-allowed\"" }
+    pub fn language_not_supported() (browser.SpeechRecognitionErrorCode) pure { host expr "\"language-not-supported\"" }
+    pub fn phrases_not_supported() (browser.SpeechRecognitionErrorCode) pure { host expr "\"phrases-not-supported\"" }
+}
+
+module browser/SpeechRecognitionErrorEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionErrorEventInit) (browser.SpeechRecognitionErrorEvent) { host expr "new SpeechRecognitionErrorEvent(${type}, ${eventInitDict})" }
+    pub fn error(self ∈ browser.SpeechRecognitionErrorEvent) (browser.SpeechRecognitionErrorCode) { host expr "${self}.error" }
+    pub fn message(self ∈ browser.SpeechRecognitionErrorEvent) (String) { host expr "${self}.message" }
+}
+
+module browser/SpeechRecognitionErrorEventInit {
+    pub fn new(error ∈ browser.SpeechRecognitionErrorCode) (browser.SpeechRecognitionErrorEventInit) { host expr "({ error: ${error} })" }
+    pub fn error(self ∈ browser.SpeechRecognitionErrorEventInit) (browser.SpeechRecognitionErrorCode) { host expr "${self}.error" }
+    pub fn set_error(self ∈ browser.SpeechRecognitionErrorEventInit, value ∈ browser.SpeechRecognitionErrorCode) () { host stmt "${self}.error = ${value}" }
+    pub fn message(self ∈ browser.SpeechRecognitionErrorEventInit) (Option(String)) { host expr "(${self}.message ?? null)" }
+    pub fn set_message(self ∈ browser.SpeechRecognitionErrorEventInit, value ∈ String) () { host stmt "${self}.message = ${value}" }
+}
+
+module browser/SpeechRecognitionEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionEventInit) (browser.SpeechRecognitionEvent) { host expr "new SpeechRecognitionEvent(${type}, ${eventInitDict})" }
+    pub fn resultIndex(self ∈ browser.SpeechRecognitionEvent) (0..2^32-1) { host expr "${self}.resultIndex" }
+    pub fn results(self ∈ browser.SpeechRecognitionEvent) (browser.SpeechRecognitionResultList) { host expr "${self}.results" }
+}
+
+module browser/SpeechRecognitionEventInit {
+    pub fn new(results ∈ browser.SpeechRecognitionResultList) (browser.SpeechRecognitionEventInit) { host expr "({ results: ${results} })" }
+    pub fn resultIndex(self ∈ browser.SpeechRecognitionEventInit) (Option(0..2^32-1)) { host expr "(${self}.resultIndex ?? null)" }
+    pub fn set_resultIndex(self ∈ browser.SpeechRecognitionEventInit, value ∈ 0..2^32-1) () { host stmt "${self}.resultIndex = ${value}" }
+    pub fn results(self ∈ browser.SpeechRecognitionEventInit) (browser.SpeechRecognitionResultList) { host expr "${self}.results" }
+    pub fn set_results(self ∈ browser.SpeechRecognitionEventInit, value ∈ browser.SpeechRecognitionResultList) () { host stmt "${self}.results = ${value}" }
+}
+
+module browser/SpeechRecognitionOptions {
+    pub fn new(langs ∈ Array(String)) (browser.SpeechRecognitionOptions) { host expr "({ langs: ${langs} })" }
+    pub fn langs(self ∈ browser.SpeechRecognitionOptions) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.langs" }
+    pub fn set_langs(self ∈ browser.SpeechRecognitionOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.langs = ${value}" }
+    pub fn processLocally(self ∈ browser.SpeechRecognitionOptions) (Option(Bool)) { host expr "(${self}.processLocally ?? null)" }
+    pub fn set_processLocally(self ∈ browser.SpeechRecognitionOptions, value ∈ Bool) () { host stmt "${self}.processLocally = ${value}" }
+    pub fn quality(self ∈ browser.SpeechRecognitionOptions) (Option(browser.SpeechRecognitionQuality)) { host expr "(${self}.quality ?? null)" }
+    pub fn set_quality(self ∈ browser.SpeechRecognitionOptions, value ∈ browser.SpeechRecognitionQuality) () { host stmt "${self}.quality = ${value}" }
+}
+
+module browser/SpeechRecognitionPhrase {
+    pub fn new(phrase ∈ String) (browser.SpeechRecognitionPhrase) { host expr "new SpeechRecognitionPhrase(${phrase})" }
+    pub fn new2(phrase ∈ String, boost ∈ F64) (browser.SpeechRecognitionPhrase) { host expr "new SpeechRecognitionPhrase(${phrase}, ${boost})" }
+    pub fn phrase(self ∈ browser.SpeechRecognitionPhrase) (String) { host expr "${self}.phrase" }
+    pub fn boost(self ∈ browser.SpeechRecognitionPhrase) (F64) { host expr "${self}.boost" }
+}
+
+module browser/SpeechRecognitionQuality {
+    pub fn command() (browser.SpeechRecognitionQuality) pure { host expr "\"command\"" }
+    pub fn dictation() (browser.SpeechRecognitionQuality) pure { host expr "\"dictation\"" }
+    pub fn conversation() (browser.SpeechRecognitionQuality) pure { host expr "\"conversation\"" }
+}
+
+module browser/SpeechRecognitionResult {
+    pub fn length(self ∈ browser.SpeechRecognitionResult) (0..2^32-1) { host expr "${self}.length" }
+    pub fn item(self ∈ browser.SpeechRecognitionResult, index ∈ 0..2^32-1) (Option(browser.SpeechRecognitionAlternative)) { host expr "${self}.item(${index})" }
+    pub fn isFinal(self ∈ browser.SpeechRecognitionResult) (Bool) { host expr "${self}.isFinal" }
+}
+
+module browser/SpeechRecognitionResultList {
+    pub fn length(self ∈ browser.SpeechRecognitionResultList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn item(self ∈ browser.SpeechRecognitionResultList, index ∈ 0..2^32-1) (Option(browser.SpeechRecognitionResult)) { host expr "${self}.item(${index})" }
+}
+
+module browser/SpeechSynthesis {
+    pub fn pending(self ∈ browser.SpeechSynthesis) (Bool) { host expr "${self}.pending" }
+    pub fn speaking(self ∈ browser.SpeechSynthesis) (Bool) { host expr "${self}.speaking" }
+    pub fn paused(self ∈ browser.SpeechSynthesis) (Bool) { host expr "${self}.paused" }
+    pub fn set_onvoiceschanged(self ∈ browser.SpeechSynthesis, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onvoiceschanged = ${value}" }
+    pub fn set_onvoiceschanged_null(self ∈ browser.SpeechSynthesis) () { host stmt "${self}.onvoiceschanged = null" }
+    pub fn speak(self ∈ browser.SpeechSynthesis, utterance ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.speak(${utterance})" }
+    pub fn cancel(self ∈ browser.SpeechSynthesis) () { host stmt "${self}.cancel()" }
+    pub fn pause(self ∈ browser.SpeechSynthesis) () { host stmt "${self}.pause()" }
+    pub fn resume(self ∈ browser.SpeechSynthesis) () { host stmt "${self}.resume()" }
+    pub fn getVoices(self ∈ browser.SpeechSynthesis) (r ∈ Array(browser.SpeechSynthesisVoice)) ensure r ↦ _ { host expr "${self}.getVoices()" }
+}
+
+module browser/SpeechSynthesisErrorCode {
+    pub fn canceled() (browser.SpeechSynthesisErrorCode) pure { host expr "\"canceled\"" }
+    pub fn interrupted() (browser.SpeechSynthesisErrorCode) pure { host expr "\"interrupted\"" }
+    pub fn audio_busy() (browser.SpeechSynthesisErrorCode) pure { host expr "\"audio-busy\"" }
+    pub fn audio_hardware() (browser.SpeechSynthesisErrorCode) pure { host expr "\"audio-hardware\"" }
+    pub fn network() (browser.SpeechSynthesisErrorCode) pure { host expr "\"network\"" }
+    pub fn synthesis_unavailable() (browser.SpeechSynthesisErrorCode) pure { host expr "\"synthesis-unavailable\"" }
+    pub fn synthesis_failed() (browser.SpeechSynthesisErrorCode) pure { host expr "\"synthesis-failed\"" }
+    pub fn language_unavailable() (browser.SpeechSynthesisErrorCode) pure { host expr "\"language-unavailable\"" }
+    pub fn voice_unavailable() (browser.SpeechSynthesisErrorCode) pure { host expr "\"voice-unavailable\"" }
+    pub fn text_too_long() (browser.SpeechSynthesisErrorCode) pure { host expr "\"text-too-long\"" }
+    pub fn invalid_argument() (browser.SpeechSynthesisErrorCode) pure { host expr "\"invalid-argument\"" }
+    pub fn not_allowed() (browser.SpeechSynthesisErrorCode) pure { host expr "\"not-allowed\"" }
+}
+
+module browser/SpeechSynthesisErrorEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechSynthesisErrorEventInit) (browser.SpeechSynthesisErrorEvent) { host expr "new SpeechSynthesisErrorEvent(${type}, ${eventInitDict})" }
+    pub fn error(self ∈ browser.SpeechSynthesisErrorEvent) (browser.SpeechSynthesisErrorCode) { host expr "${self}.error" }
+}
+
+module browser/SpeechSynthesisErrorEventInit {
+    pub fn new(error ∈ browser.SpeechSynthesisErrorCode, utterance ∈ browser.SpeechSynthesisUtterance) (browser.SpeechSynthesisErrorEventInit) { host expr "({ error: ${error}, utterance: ${utterance} })" }
+    pub fn error(self ∈ browser.SpeechSynthesisErrorEventInit) (browser.SpeechSynthesisErrorCode) { host expr "${self}.error" }
+    pub fn set_error(self ∈ browser.SpeechSynthesisErrorEventInit, value ∈ browser.SpeechSynthesisErrorCode) () { host stmt "${self}.error = ${value}" }
+}
+
+module browser/SpeechSynthesisEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechSynthesisEventInit) (browser.SpeechSynthesisEvent) { host expr "new SpeechSynthesisEvent(${type}, ${eventInitDict})" }
+    pub fn utterance(self ∈ browser.SpeechSynthesisEvent) (browser.SpeechSynthesisUtterance) { host expr "${self}.utterance" }
+    pub fn charIndex(self ∈ browser.SpeechSynthesisEvent) (0..2^32-1) { host expr "${self}.charIndex" }
+    pub fn charLength(self ∈ browser.SpeechSynthesisEvent) (0..2^32-1) { host expr "${self}.charLength" }
+    pub fn elapsedTime(self ∈ browser.SpeechSynthesisEvent) (F64) { host expr "${self}.elapsedTime" }
+    pub fn name(self ∈ browser.SpeechSynthesisEvent) (String) { host expr "${self}.name" }
+}
+
+module browser/SpeechSynthesisEventInit {
+    pub fn new(utterance ∈ browser.SpeechSynthesisUtterance) (browser.SpeechSynthesisEventInit) { host expr "({ utterance: ${utterance} })" }
+    pub fn utterance(self ∈ browser.SpeechSynthesisEventInit) (browser.SpeechSynthesisUtterance) { host expr "${self}.utterance" }
+    pub fn set_utterance(self ∈ browser.SpeechSynthesisEventInit, value ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.utterance = ${value}" }
+    pub fn charIndex(self ∈ browser.SpeechSynthesisEventInit) (Option(0..2^32-1)) { host expr "(${self}.charIndex ?? null)" }
+    pub fn set_charIndex(self ∈ browser.SpeechSynthesisEventInit, value ∈ 0..2^32-1) () { host stmt "${self}.charIndex = ${value}" }
+    pub fn charLength(self ∈ browser.SpeechSynthesisEventInit) (Option(0..2^32-1)) { host expr "(${self}.charLength ?? null)" }
+    pub fn set_charLength(self ∈ browser.SpeechSynthesisEventInit, value ∈ 0..2^32-1) () { host stmt "${self}.charLength = ${value}" }
+    pub fn elapsedTime(self ∈ browser.SpeechSynthesisEventInit) (Option(F64)) { host expr "(${self}.elapsedTime ?? null)" }
+    pub fn set_elapsedTime(self ∈ browser.SpeechSynthesisEventInit, value ∈ F64) () { host stmt "${self}.elapsedTime = ${value}" }
+    pub fn name(self ∈ browser.SpeechSynthesisEventInit) (Option(String)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.SpeechSynthesisEventInit, value ∈ String) () { host stmt "${self}.name = ${value}" }
+}
+
+module browser/SpeechSynthesisUtterance {
+    pub fn new() (browser.SpeechSynthesisUtterance) { host expr "new SpeechSynthesisUtterance()" }
+    pub fn new1(text ∈ String) (browser.SpeechSynthesisUtterance) { host expr "new SpeechSynthesisUtterance(${text})" }
+    pub fn text(self ∈ browser.SpeechSynthesisUtterance) (String) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.SpeechSynthesisUtterance, value ∈ String) () { host stmt "${self}.text = ${value}" }
+    pub fn lang(self ∈ browser.SpeechSynthesisUtterance) (String) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.SpeechSynthesisUtterance, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn voice(self ∈ browser.SpeechSynthesisUtterance) (Option(browser.SpeechSynthesisVoice)) { host expr "${self}.voice" }
+    pub fn set_voice(self ∈ browser.SpeechSynthesisUtterance, value ∈ browser.SpeechSynthesisVoice) () { host stmt "${self}.voice = ${value}" }
+    pub fn set_voice_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.voice = null" }
+    pub fn volume(self ∈ browser.SpeechSynthesisUtterance) (F64) { host expr "${self}.volume" }
+    pub fn set_volume(self ∈ browser.SpeechSynthesisUtterance, value ∈ F64) () { host stmt "${self}.volume = ${value}" }
+    pub fn rate(self ∈ browser.SpeechSynthesisUtterance) (F64) { host expr "${self}.rate" }
+    pub fn set_rate(self ∈ browser.SpeechSynthesisUtterance, value ∈ F64) () { host stmt "${self}.rate = ${value}" }
+    pub fn pitch(self ∈ browser.SpeechSynthesisUtterance) (F64) { host expr "${self}.pitch" }
+    pub fn set_pitch(self ∈ browser.SpeechSynthesisUtterance, value ∈ F64) () { host stmt "${self}.pitch = ${value}" }
+    pub fn set_onstart(self ∈ browser.SpeechSynthesisUtterance, value ∈ fn(ev ∈ browser.SpeechSynthesisEvent) () ordered) () { host stmt "${self}.onstart = ${value}" }
+    pub fn set_onstart_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.onstart = null" }
+    pub fn set_onend(self ∈ browser.SpeechSynthesisUtterance, value ∈ fn(ev ∈ browser.SpeechSynthesisEvent) () ordered) () { host stmt "${self}.onend = ${value}" }
+    pub fn set_onend_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.onend = null" }
+    pub fn set_onerror(self ∈ browser.SpeechSynthesisUtterance, value ∈ fn(ev ∈ browser.SpeechSynthesisErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.onerror = null" }
+    pub fn set_onpause(self ∈ browser.SpeechSynthesisUtterance, value ∈ fn(ev ∈ browser.SpeechSynthesisEvent) () ordered) () { host stmt "${self}.onpause = ${value}" }
+    pub fn set_onpause_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.onpause = null" }
+    pub fn set_onresume(self ∈ browser.SpeechSynthesisUtterance, value ∈ fn(ev ∈ browser.SpeechSynthesisEvent) () ordered) () { host stmt "${self}.onresume = ${value}" }
+    pub fn set_onresume_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.onresume = null" }
+    pub fn set_onmark(self ∈ browser.SpeechSynthesisUtterance, value ∈ fn(ev ∈ browser.SpeechSynthesisEvent) () ordered) () { host stmt "${self}.onmark = ${value}" }
+    pub fn set_onmark_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.onmark = null" }
+    pub fn set_onboundary(self ∈ browser.SpeechSynthesisUtterance, value ∈ fn(ev ∈ browser.SpeechSynthesisEvent) () ordered) () { host stmt "${self}.onboundary = ${value}" }
+    pub fn set_onboundary_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.onboundary = null" }
+}
+
+module browser/SpeechSynthesisVoice {
+    pub fn voiceURI(self ∈ browser.SpeechSynthesisVoice) (String) { host expr "${self}.voiceURI" }
+    pub fn name(self ∈ browser.SpeechSynthesisVoice) (String) { host expr "${self}.name" }
+    pub fn lang(self ∈ browser.SpeechSynthesisVoice) (String) { host expr "${self}.lang" }
+    pub fn localService(self ∈ browser.SpeechSynthesisVoice) (Bool) { host expr "${self}.localService" }
+    pub fn default(self ∈ browser.SpeechSynthesisVoice) (Bool) { host expr "${self}.default" }
+}
+

@@ -1,0 +1,19 @@
+module browser/CSSPropertyRule {
+    pub fn name(self ∈ browser.CSSPropertyRule) (String) { host expr "${self}.name" }
+    pub fn syntax(self ∈ browser.CSSPropertyRule) (String) { host expr "${self}.syntax" }
+    pub fn inherits(self ∈ browser.CSSPropertyRule) (Bool) { host expr "${self}.inherits" }
+    pub fn initialValue(self ∈ browser.CSSPropertyRule) (Option(String)) { host expr "${self}.initialValue" }
+}
+
+module browser/PropertyDefinition {
+    pub fn new(name ∈ String) (browser.PropertyDefinition) { host expr "({ name: ${name} })" }
+    pub fn name(self ∈ browser.PropertyDefinition) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.PropertyDefinition, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn syntax(self ∈ browser.PropertyDefinition) (Option(String)) { host expr "(${self}.syntax ?? null)" }
+    pub fn set_syntax(self ∈ browser.PropertyDefinition, value ∈ String) () { host stmt "${self}.syntax = ${value}" }
+    pub fn inherits(self ∈ browser.PropertyDefinition) (Option(Bool)) { host expr "(${self}.inherits ?? null)" }
+    pub fn set_inherits(self ∈ browser.PropertyDefinition, value ∈ Bool) () { host stmt "${self}.inherits = ${value}" }
+    pub fn initialValue(self ∈ browser.PropertyDefinition) (Option(String)) { host expr "(${self}.initialValue ?? null)" }
+    pub fn set_initialValue(self ∈ browser.PropertyDefinition, value ∈ String) () { host stmt "${self}.initialValue = ${value}" }
+}
+

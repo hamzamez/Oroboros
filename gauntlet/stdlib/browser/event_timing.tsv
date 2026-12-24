@@ -1,0 +1,9 @@
+EventCounts	interface EventCounts {};	interface EventCounts {
+EventCounts.maplike	readonly maplike<DOMString, unsigned long long>;	forEach(callbackfn: (value: number, key: string, parent: EventCounts) => void, thisArg?: any): void;
+PerformanceEventTiming	interface PerformanceEventTiming : PerformanceEntry {};	interface PerformanceEventTiming extends PerformanceEntry {
+PerformanceEventTiming.processingStart	readonly attribute DOMHighResTimeStamp processingStart;	readonly processingStart: DOMHighResTimeStamp;
+PerformanceEventTiming.processingEnd	readonly attribute DOMHighResTimeStamp processingEnd;	readonly processingEnd: DOMHighResTimeStamp;
+PerformanceEventTiming.cancelable	readonly attribute boolean cancelable;	readonly cancelable: boolean;
+PerformanceEventTiming.target	readonly attribute Node? target;	readonly target: Node | null;
+PerformanceEventTiming.interactionId	readonly attribute unsigned long long interactionId;	readonly interactionId: number;
+PerformanceEventTiming.toJSON	object toJSON();	toJSON(): any;

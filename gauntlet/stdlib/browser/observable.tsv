@@ -1,0 +1,10 @@
+CatchCallback	callback CatchCallback = any (any value);	
+Mapper	callback Mapper = any (any value, unsigned long long index);	
+ObservableInspectorAbortHandler	callback ObservableInspectorAbortHandler = undefined (any value);	
+ObservableInspectorUnion	typedef (ObservableSubscriptionCallback or ObservableInspector) ObservableInspectorUnion;	
+ObservableSubscriptionCallback	callback ObservableSubscriptionCallback = undefined (any value);	
+ObserverUnion	typedef (ObservableSubscriptionCallback or SubscriptionObserver) ObserverUnion;	
+Predicate	callback Predicate = boolean (any value, unsigned long long index);	
+Reducer	callback Reducer = any (any accumulator, any currentValue, unsigned long long index);	
+SubscribeCallback	callback SubscribeCallback = undefined (Subscriber subscriber);	
+Visitor	callback Visitor = undefined (any value, unsigned long long index);	

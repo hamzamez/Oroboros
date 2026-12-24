@@ -1,0 +1,10 @@
+RemotePlayback	interface RemotePlayback : EventTarget {};	interface RemotePlayback extends EventTarget {
+RemotePlayback.watchAvailability	Promise<long> watchAvailability(RemotePlaybackAvailabilityCallback callback);	watchAvailability(callback: RemotePlaybackAvailabilityCallback): Promise<number>;
+RemotePlayback.cancelWatchAvailability	Promise<undefined> cancelWatchAvailability(optional long id);	cancelWatchAvailability(id?: number): Promise<void>;
+RemotePlayback.state	readonly attribute RemotePlaybackState state;	readonly state: RemotePlaybackState;
+RemotePlayback.onconnecting	attribute EventHandler onconnecting;	onconnecting: ((this: RemotePlayback, ev: Event) => any) | null;
+RemotePlayback.onconnect	attribute EventHandler onconnect;	onconnect: ((this: RemotePlayback, ev: Event) => any) | null;
+RemotePlayback.ondisconnect	attribute EventHandler ondisconnect;	ondisconnect: ((this: RemotePlayback, ev: Event) => any) | null;
+RemotePlayback.prompt	Promise<undefined> prompt();	prompt(): Promise<void>;
+RemotePlaybackAvailabilityCallback	callback RemotePlaybackAvailabilityCallback = undefined (boolean available);	interface RemotePlaybackAvailabilityCallback {
+RemotePlaybackState	enum RemotePlaybackState { "connecting", "connected", "disconnected" };	type RemotePlaybackState = "connected" | "connecting" | "disconnected";

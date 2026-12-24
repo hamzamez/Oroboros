@@ -1,0 +1,84 @@
+module browser/AlignSetting {
+    pub fn start() (browser.AlignSetting) pure { host expr "\"start\"" }
+    pub fn center() (browser.AlignSetting) pure { host expr "\"center\"" }
+    pub fn end() (browser.AlignSetting) pure { host expr "\"end\"" }
+    pub fn left() (browser.AlignSetting) pure { host expr "\"left\"" }
+    pub fn right() (browser.AlignSetting) pure { host expr "\"right\"" }
+}
+
+module browser/AutoKeyword {
+    pub fn auto() (browser.AutoKeyword) pure { host expr "\"auto\"" }
+}
+
+module browser/DirectionSetting {
+    pub fn empty() (browser.DirectionSetting) pure { host expr "\"\"" }
+    pub fn rl() (browser.DirectionSetting) pure { host expr "\"rl\"" }
+    pub fn lr() (browser.DirectionSetting) pure { host expr "\"lr\"" }
+}
+
+module browser/LineAlignSetting {
+    pub fn start() (browser.LineAlignSetting) pure { host expr "\"start\"" }
+    pub fn center() (browser.LineAlignSetting) pure { host expr "\"center\"" }
+    pub fn end() (browser.LineAlignSetting) pure { host expr "\"end\"" }
+}
+
+module browser/PositionAlignSetting {
+    pub fn line_left() (browser.PositionAlignSetting) pure { host expr "\"line-left\"" }
+    pub fn center() (browser.PositionAlignSetting) pure { host expr "\"center\"" }
+    pub fn line_right() (browser.PositionAlignSetting) pure { host expr "\"line-right\"" }
+    pub fn auto() (browser.PositionAlignSetting) pure { host expr "\"auto\"" }
+}
+
+module browser/ScrollSetting {
+    pub fn empty() (browser.ScrollSetting) pure { host expr "\"\"" }
+    pub fn up() (browser.ScrollSetting) pure { host expr "\"up\"" }
+}
+
+module browser/VTTCue {
+    pub fn new(startTime ∈ F64, endTime ∈ F64, text ∈ String) (browser.VTTCue) { host expr "new VTTCue(${startTime}, ${endTime}, ${text})" }
+    pub fn region(self ∈ browser.VTTCue) (Option(browser.VTTRegion)) { host expr "${self}.region" }
+    pub fn set_region(self ∈ browser.VTTCue, value ∈ browser.VTTRegion) () { host stmt "${self}.region = ${value}" }
+    pub fn set_region_null(self ∈ browser.VTTCue) () { host stmt "${self}.region = null" }
+    pub fn vertical(self ∈ browser.VTTCue) (browser.DirectionSetting) { host expr "${self}.vertical" }
+    pub fn set_vertical(self ∈ browser.VTTCue, value ∈ browser.DirectionSetting) () { host stmt "${self}.vertical = ${value}" }
+    pub fn snapToLines(self ∈ browser.VTTCue) (Bool) { host expr "${self}.snapToLines" }
+    pub fn set_snapToLines(self ∈ browser.VTTCue, value ∈ Bool) () { host stmt "${self}.snapToLines = ${value}" }
+    pub fn line(self ∈ browser.VTTCue) (browser.Value) { host expr "${self}.line" }
+    pub fn set_line(self ∈ browser.VTTCue, value ∈ F64) () { host stmt "${self}.line = ${value}" }
+    pub fn set_line_AutoKeyword(self ∈ browser.VTTCue, value ∈ browser.AutoKeyword) () { host stmt "${self}.line = ${value}" }
+    pub fn lineAlign(self ∈ browser.VTTCue) (browser.LineAlignSetting) { host expr "${self}.lineAlign" }
+    pub fn set_lineAlign(self ∈ browser.VTTCue, value ∈ browser.LineAlignSetting) () { host stmt "${self}.lineAlign = ${value}" }
+    pub fn position(self ∈ browser.VTTCue) (browser.Value) { host expr "${self}.position" }
+    pub fn set_position(self ∈ browser.VTTCue, value ∈ F64) () { host stmt "${self}.position = ${value}" }
+    pub fn set_position_AutoKeyword(self ∈ browser.VTTCue, value ∈ browser.AutoKeyword) () { host stmt "${self}.position = ${value}" }
+    pub fn positionAlign(self ∈ browser.VTTCue) (browser.PositionAlignSetting) { host expr "${self}.positionAlign" }
+    pub fn set_positionAlign(self ∈ browser.VTTCue, value ∈ browser.PositionAlignSetting) () { host stmt "${self}.positionAlign = ${value}" }
+    pub fn size(self ∈ browser.VTTCue) (F64) { host expr "${self}.size" }
+    pub fn set_size(self ∈ browser.VTTCue, value ∈ F64) () { host stmt "${self}.size = ${value}" }
+    pub fn align(self ∈ browser.VTTCue) (browser.AlignSetting) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.VTTCue, value ∈ browser.AlignSetting) () { host stmt "${self}.align = ${value}" }
+    pub fn text(self ∈ browser.VTTCue) (String) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.VTTCue, value ∈ String) () { host stmt "${self}.text = ${value}" }
+    pub fn getCueAsHTML(self ∈ browser.VTTCue) (browser.DocumentFragment) { host expr "${self}.getCueAsHTML()" }
+}
+
+module browser/VTTRegion {
+    pub fn new() (browser.VTTRegion) { host expr "new VTTRegion()" }
+    pub fn id(self ∈ browser.VTTRegion) (String) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.VTTRegion, value ∈ String) () { host stmt "${self}.id = ${value}" }
+    pub fn width(self ∈ browser.VTTRegion) (F64) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.VTTRegion, value ∈ F64) () { host stmt "${self}.width = ${value}" }
+    pub fn lines(self ∈ browser.VTTRegion) (0..2^32-1) { host expr "${self}.lines" }
+    pub fn set_lines(self ∈ browser.VTTRegion, value ∈ 0..2^32-1) () { host stmt "${self}.lines = ${value}" }
+    pub fn regionAnchorX(self ∈ browser.VTTRegion) (F64) { host expr "${self}.regionAnchorX" }
+    pub fn set_regionAnchorX(self ∈ browser.VTTRegion, value ∈ F64) () { host stmt "${self}.regionAnchorX = ${value}" }
+    pub fn regionAnchorY(self ∈ browser.VTTRegion) (F64) { host expr "${self}.regionAnchorY" }
+    pub fn set_regionAnchorY(self ∈ browser.VTTRegion, value ∈ F64) () { host stmt "${self}.regionAnchorY = ${value}" }
+    pub fn viewportAnchorX(self ∈ browser.VTTRegion) (F64) { host expr "${self}.viewportAnchorX" }
+    pub fn set_viewportAnchorX(self ∈ browser.VTTRegion, value ∈ F64) () { host stmt "${self}.viewportAnchorX = ${value}" }
+    pub fn viewportAnchorY(self ∈ browser.VTTRegion) (F64) { host expr "${self}.viewportAnchorY" }
+    pub fn set_viewportAnchorY(self ∈ browser.VTTRegion, value ∈ F64) () { host stmt "${self}.viewportAnchorY = ${value}" }
+    pub fn scroll(self ∈ browser.VTTRegion) (browser.ScrollSetting) { host expr "${self}.scroll" }
+    pub fn set_scroll(self ∈ browser.VTTRegion, value ∈ browser.ScrollSetting) () { host stmt "${self}.scroll = ${value}" }
+}
+

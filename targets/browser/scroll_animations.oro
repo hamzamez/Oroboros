@@ -1,0 +1,42 @@
+module browser/ScrollAxis {
+    pub fn block() (browser.ScrollAxis) pure { host expr "\"block\"" }
+    pub fn inline() (browser.ScrollAxis) pure { host expr "\"inline\"" }
+    pub fn x() (browser.ScrollAxis) pure { host expr "\"x\"" }
+    pub fn y() (browser.ScrollAxis) pure { host expr "\"y\"" }
+}
+
+module browser/ScrollTimeline {
+    pub fn new() (browser.ScrollTimeline) { host expr "new ScrollTimeline()" }
+    pub fn new1(options ∈ browser.ScrollTimelineOptions) (browser.ScrollTimeline) { host expr "new ScrollTimeline(${options})" }
+    pub fn source(self ∈ browser.ScrollTimeline) (Option(browser.Element)) { host expr "${self}.source" }
+    pub fn axis(self ∈ browser.ScrollTimeline) (browser.ScrollAxis) { host expr "${self}.axis" }
+}
+
+module browser/ScrollTimelineOptions {
+    pub fn new() (browser.ScrollTimelineOptions) { host expr "({})" }
+    pub fn source(self ∈ browser.ScrollTimelineOptions) (Option(browser.Element)) { host expr "(${self}.source ?? null)" }
+    pub fn set_source(self ∈ browser.ScrollTimelineOptions, value ∈ browser.Element) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_null(self ∈ browser.ScrollTimelineOptions) () { host stmt "${self}.source = null" }
+    pub fn axis(self ∈ browser.ScrollTimelineOptions) (Option(browser.ScrollAxis)) { host expr "(${self}.axis ?? null)" }
+    pub fn set_axis(self ∈ browser.ScrollTimelineOptions, value ∈ browser.ScrollAxis) () { host stmt "${self}.axis = ${value}" }
+}
+
+module browser/ViewTimeline {
+    pub fn new(options ∈ browser.ViewTimelineOptions) (browser.ViewTimeline) { host expr "new ViewTimeline(${options})" }
+    pub fn subject(self ∈ browser.ViewTimeline) (browser.Element) { host expr "${self}.subject" }
+    pub fn startOffset(self ∈ browser.ViewTimeline) (browser.CSSNumericValue) { host expr "${self}.startOffset" }
+    pub fn endOffset(self ∈ browser.ViewTimeline) (browser.CSSNumericValue) { host expr "${self}.endOffset" }
+}
+
+module browser/ViewTimelineOptions {
+    pub fn new(subject ∈ browser.Element) (browser.ViewTimelineOptions) { host expr "({ subject: ${subject} })" }
+    pub fn subject(self ∈ browser.ViewTimelineOptions) (browser.Element) { host expr "${self}.subject" }
+    pub fn set_subject(self ∈ browser.ViewTimelineOptions, value ∈ browser.Element) () { host stmt "${self}.subject = ${value}" }
+    pub fn axis(self ∈ browser.ViewTimelineOptions) (Option(browser.ScrollAxis)) { host expr "(${self}.axis ?? null)" }
+    pub fn set_axis(self ∈ browser.ViewTimelineOptions, value ∈ browser.ScrollAxis) () { host stmt "${self}.axis = ${value}" }
+    pub fn inset(self ∈ browser.ViewTimelineOptions) (Option(browser.Value)) { host expr "(${self}.inset ?? null)" }
+    pub fn set_inset(self ∈ browser.ViewTimelineOptions, value ∈ String) () { host stmt "${self}.inset = ${value}" }
+    pub fn set_inset_CSSNumericValues(self ∈ browser.ViewTimelineOptions, value ∈ Array(browser.CSSNumericValue)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inset = ${value}" }
+    pub fn set_inset_CSSKeywordValues(self ∈ browser.ViewTimelineOptions, value ∈ Array(browser.CSSKeywordValue)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inset = ${value}" }
+}
+

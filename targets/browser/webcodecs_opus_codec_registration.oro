@@ -1,0 +1,21 @@
+module browser/OpusBitstreamFormat {
+    pub fn opus() (browser.OpusBitstreamFormat) pure { host expr "\"opus\"" }
+    pub fn ogg() (browser.OpusBitstreamFormat) pure { host expr "\"ogg\"" }
+}
+
+module browser/OpusEncoderConfig {
+    pub fn new() (browser.OpusEncoderConfig) { host expr "({})" }
+    pub fn format(self ∈ browser.OpusEncoderConfig) (Option(browser.OpusBitstreamFormat)) { host expr "(${self}.format ?? null)" }
+    pub fn set_format(self ∈ browser.OpusEncoderConfig, value ∈ browser.OpusBitstreamFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn frameDuration(self ∈ browser.OpusEncoderConfig) (Option(0..2^53-1)) { host expr "(${self}.frameDuration ?? null)" }
+    pub fn set_frameDuration(self ∈ browser.OpusEncoderConfig, value ∈ 0..2^53-1) () { host stmt "${self}.frameDuration = ${value}" }
+    pub fn complexity(self ∈ browser.OpusEncoderConfig) (Option(0..2^32-1)) { host expr "(${self}.complexity ?? null)" }
+    pub fn set_complexity(self ∈ browser.OpusEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.complexity = ${value}" }
+    pub fn packetlossperc(self ∈ browser.OpusEncoderConfig) (Option(0..2^32-1)) { host expr "(${self}.packetlossperc ?? null)" }
+    pub fn set_packetlossperc(self ∈ browser.OpusEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.packetlossperc = ${value}" }
+    pub fn useinbandfec(self ∈ browser.OpusEncoderConfig) (Option(Bool)) { host expr "(${self}.useinbandfec ?? null)" }
+    pub fn set_useinbandfec(self ∈ browser.OpusEncoderConfig, value ∈ Bool) () { host stmt "${self}.useinbandfec = ${value}" }
+    pub fn usedtx(self ∈ browser.OpusEncoderConfig) (Option(Bool)) { host expr "(${self}.usedtx ?? null)" }
+    pub fn set_usedtx(self ∈ browser.OpusEncoderConfig, value ∈ Bool) () { host stmt "${self}.usedtx = ${value}" }
+}
+

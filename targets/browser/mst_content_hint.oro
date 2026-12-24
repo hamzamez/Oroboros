@@ -1,0 +1,7 @@
+module browser/RTCDegradationPreference {
+    pub fn maintain_framerate() (browser.RTCDegradationPreference) pure { host expr "\"maintain-framerate\"" }
+    pub fn maintain_resolution() (browser.RTCDegradationPreference) pure { host expr "\"maintain-resolution\"" }
+    pub fn balanced() (browser.RTCDegradationPreference) pure { host expr "\"balanced\"" }
+    pub fn maintain_framerate_and_resolution() (browser.RTCDegradationPreference) pure { host expr "\"maintain-framerate-and-resolution\"" }
+}
+

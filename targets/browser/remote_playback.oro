@@ -1,0 +1,20 @@
+module browser/RemotePlayback {
+    pub fn watchAvailability(self ∈ browser.RemotePlayback, callback ∈ browser.RemotePlaybackAvailabilityCallback) (browser.Promise(-2^31..2^31-1)) { host expr "${self}.watchAvailability(${callback})" }
+    pub fn cancelWatchAvailability(self ∈ browser.RemotePlayback) (browser.Promise(browser.Value)) { host expr "${self}.cancelWatchAvailability()" }
+    pub fn cancelWatchAvailability1(self ∈ browser.RemotePlayback, id ∈ -2^31..2^31-1) (browser.Promise(browser.Value)) { host expr "${self}.cancelWatchAvailability(${id})" }
+    pub fn state(self ∈ browser.RemotePlayback) (browser.RemotePlaybackState) { host expr "${self}.state" }
+    pub fn set_onconnecting(self ∈ browser.RemotePlayback, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onconnecting = ${value}" }
+    pub fn set_onconnecting_null(self ∈ browser.RemotePlayback) () { host stmt "${self}.onconnecting = null" }
+    pub fn set_onconnect(self ∈ browser.RemotePlayback, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onconnect = ${value}" }
+    pub fn set_onconnect_null(self ∈ browser.RemotePlayback) () { host stmt "${self}.onconnect = null" }
+    pub fn set_ondisconnect(self ∈ browser.RemotePlayback, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondisconnect = ${value}" }
+    pub fn set_ondisconnect_null(self ∈ browser.RemotePlayback) () { host stmt "${self}.ondisconnect = null" }
+    pub fn prompt(self ∈ browser.RemotePlayback) (browser.Promise(browser.Value)) { host expr "${self}.prompt()" }
+}
+
+module browser/RemotePlaybackState {
+    pub fn connecting() (browser.RemotePlaybackState) pure { host expr "\"connecting\"" }
+    pub fn connected() (browser.RemotePlaybackState) pure { host expr "\"connected\"" }
+    pub fn disconnected() (browser.RemotePlaybackState) pure { host expr "\"disconnected\"" }
+}
+

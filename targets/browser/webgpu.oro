@@ -1,0 +1,1456 @@
+module browser/GPU {
+    pub fn requestAdapter(self ∈ browser.GPU) (browser.Promise(browser.Value)) { host expr "${self}.requestAdapter()" }
+    pub fn requestAdapter1(self ∈ browser.GPU, options ∈ browser.GPURequestAdapterOptions) (browser.Promise(browser.Value)) { host expr "${self}.requestAdapter(${options})" }
+    pub fn getPreferredCanvasFormat(self ∈ browser.GPU) (browser.GPUTextureFormat) { host expr "${self}.getPreferredCanvasFormat()" }
+    pub fn wgslLanguageFeatures(self ∈ browser.GPU) (browser.WGSLLanguageFeatures) { host expr "${self}.wgslLanguageFeatures" }
+}
+
+module browser/GPUAdapter {
+    pub fn features(self ∈ browser.GPUAdapter) (browser.GPUSupportedFeatures) { host expr "${self}.features" }
+    pub fn limits(self ∈ browser.GPUAdapter) (browser.GPUSupportedLimits) { host expr "${self}.limits" }
+    pub fn info(self ∈ browser.GPUAdapter) (browser.GPUAdapterInfo) { host expr "${self}.info" }
+    pub fn requestDevice(self ∈ browser.GPUAdapter) (browser.Promise(browser.GPUDevice)) { host expr "${self}.requestDevice()" }
+    pub fn requestDevice1(self ∈ browser.GPUAdapter, descriptor ∈ browser.GPUDeviceDescriptor) (browser.Promise(browser.GPUDevice)) { host expr "${self}.requestDevice(${descriptor})" }
+}
+
+module browser/GPUAdapterInfo {
+    pub fn vendor(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.vendor" }
+    pub fn architecture(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.architecture" }
+    pub fn device(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.device" }
+    pub fn description(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.description" }
+    pub fn subgroupMinSize(self ∈ browser.GPUAdapterInfo) (0..2^32-1) { host expr "${self}.subgroupMinSize" }
+    pub fn subgroupMaxSize(self ∈ browser.GPUAdapterInfo) (0..2^32-1) { host expr "${self}.subgroupMaxSize" }
+    pub fn isFallbackAdapter(self ∈ browser.GPUAdapterInfo) (Bool) { host expr "${self}.isFallbackAdapter" }
+}
+
+module browser/GPUAddressMode {
+    pub fn clamp_to_edge() (browser.GPUAddressMode) pure { host expr "\"clamp-to-edge\"" }
+    pub fn repeat() (browser.GPUAddressMode) pure { host expr "\"repeat\"" }
+    pub fn mirror_repeat() (browser.GPUAddressMode) pure { host expr "\"mirror-repeat\"" }
+}
+
+module browser/GPUAutoLayoutMode {
+    pub fn auto() (browser.GPUAutoLayoutMode) pure { host expr "\"auto\"" }
+}
+
+module browser/GPUBindGroup {
+    pub fn label(self ∈ browser.GPUBindGroup) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUBindGroup, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUBindGroupDescriptor {
+    pub fn new(layout ∈ browser.GPUBindGroupLayout, entries ∈ Array(browser.GPUBindGroupEntry)) (browser.GPUBindGroupDescriptor) { host expr "({ layout: ${layout}, entries: ${entries} })" }
+    pub fn layout(self ∈ browser.GPUBindGroupDescriptor) (browser.GPUBindGroupLayout) { host expr "${self}.layout" }
+    pub fn set_layout(self ∈ browser.GPUBindGroupDescriptor, value ∈ browser.GPUBindGroupLayout) () { host stmt "${self}.layout = ${value}" }
+    pub fn entries(self ∈ browser.GPUBindGroupDescriptor) (r ∈ Array(browser.GPUBindGroupEntry)) ensure r ↦ _ { host expr "${self}.entries" }
+    pub fn set_entries(self ∈ browser.GPUBindGroupDescriptor, value ∈ Array(browser.GPUBindGroupEntry)) () ensure value' == value && value' ↦ _ { host stmt "${self}.entries = ${value}" }
+}
+
+module browser/GPUBindGroupEntry {
+    pub fn new(binding ∈ 0..2^32-1, resource ∈ browser.GPUSampler) (browser.GPUBindGroupEntry) { host expr "({ binding: ${binding}, resource: ${resource} })" }
+    pub fn binding(self ∈ browser.GPUBindGroupEntry) (0..2^32-1) { host expr "${self}.binding" }
+    pub fn set_binding(self ∈ browser.GPUBindGroupEntry, value ∈ 0..2^32-1) () { host stmt "${self}.binding = ${value}" }
+    pub fn resource(self ∈ browser.GPUBindGroupEntry) (browser.Value) { host expr "${self}.resource" }
+    pub fn set_resource(self ∈ browser.GPUBindGroupEntry, value ∈ browser.GPUSampler) () { host stmt "${self}.resource = ${value}" }
+    pub fn set_resource_GPUTexture(self ∈ browser.GPUBindGroupEntry, value ∈ browser.GPUTexture) () { host stmt "${self}.resource = ${value}" }
+    pub fn set_resource_GPUTextureView(self ∈ browser.GPUBindGroupEntry, value ∈ browser.GPUTextureView) () { host stmt "${self}.resource = ${value}" }
+    pub fn set_resource_GPUBuffer(self ∈ browser.GPUBindGroupEntry, value ∈ browser.GPUBuffer) () { host stmt "${self}.resource = ${value}" }
+    pub fn set_resource_GPUBufferBinding(self ∈ browser.GPUBindGroupEntry, value ∈ browser.GPUBufferBinding) () { host stmt "${self}.resource = ${value}" }
+    pub fn set_resource_GPUExternalTexture(self ∈ browser.GPUBindGroupEntry, value ∈ browser.GPUExternalTexture) () { host stmt "${self}.resource = ${value}" }
+}
+
+module browser/GPUBindGroupLayout {
+    pub fn label(self ∈ browser.GPUBindGroupLayout) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUBindGroupLayout, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUBindGroupLayoutDescriptor {
+    pub fn new(entries ∈ Array(browser.GPUBindGroupLayoutEntry)) (browser.GPUBindGroupLayoutDescriptor) { host expr "({ entries: ${entries} })" }
+    pub fn entries(self ∈ browser.GPUBindGroupLayoutDescriptor) (r ∈ Array(browser.GPUBindGroupLayoutEntry)) ensure r ↦ _ { host expr "${self}.entries" }
+    pub fn set_entries(self ∈ browser.GPUBindGroupLayoutDescriptor, value ∈ Array(browser.GPUBindGroupLayoutEntry)) () ensure value' == value && value' ↦ _ { host stmt "${self}.entries = ${value}" }
+}
+
+module browser/GPUBindGroupLayoutEntry {
+    pub fn new(binding ∈ 0..2^32-1, visibility ∈ 0..2^32-1) (browser.GPUBindGroupLayoutEntry) { host expr "({ binding: ${binding}, visibility: ${visibility} })" }
+    pub fn binding(self ∈ browser.GPUBindGroupLayoutEntry) (0..2^32-1) { host expr "${self}.binding" }
+    pub fn set_binding(self ∈ browser.GPUBindGroupLayoutEntry, value ∈ 0..2^32-1) () { host stmt "${self}.binding = ${value}" }
+    pub fn visibility(self ∈ browser.GPUBindGroupLayoutEntry) (0..2^32-1) { host expr "${self}.visibility" }
+    pub fn set_visibility(self ∈ browser.GPUBindGroupLayoutEntry, value ∈ 0..2^32-1) () { host stmt "${self}.visibility = ${value}" }
+    pub fn buffer(self ∈ browser.GPUBindGroupLayoutEntry) (Option(browser.GPUBufferBindingLayout)) { host expr "(${self}.buffer ?? null)" }
+    pub fn set_buffer(self ∈ browser.GPUBindGroupLayoutEntry, value ∈ browser.GPUBufferBindingLayout) () { host stmt "${self}.buffer = ${value}" }
+    pub fn sampler(self ∈ browser.GPUBindGroupLayoutEntry) (Option(browser.GPUSamplerBindingLayout)) { host expr "(${self}.sampler ?? null)" }
+    pub fn set_sampler(self ∈ browser.GPUBindGroupLayoutEntry, value ∈ browser.GPUSamplerBindingLayout) () { host stmt "${self}.sampler = ${value}" }
+    pub fn texture(self ∈ browser.GPUBindGroupLayoutEntry) (Option(browser.GPUTextureBindingLayout)) { host expr "(${self}.texture ?? null)" }
+    pub fn set_texture(self ∈ browser.GPUBindGroupLayoutEntry, value ∈ browser.GPUTextureBindingLayout) () { host stmt "${self}.texture = ${value}" }
+    pub fn storageTexture(self ∈ browser.GPUBindGroupLayoutEntry) (Option(browser.GPUStorageTextureBindingLayout)) { host expr "(${self}.storageTexture ?? null)" }
+    pub fn set_storageTexture(self ∈ browser.GPUBindGroupLayoutEntry, value ∈ browser.GPUStorageTextureBindingLayout) () { host stmt "${self}.storageTexture = ${value}" }
+    pub fn externalTexture(self ∈ browser.GPUBindGroupLayoutEntry) (Option(browser.GPUExternalTextureBindingLayout)) { host expr "(${self}.externalTexture ?? null)" }
+    pub fn set_externalTexture(self ∈ browser.GPUBindGroupLayoutEntry, value ∈ browser.GPUExternalTextureBindingLayout) () { host stmt "${self}.externalTexture = ${value}" }
+}
+
+module browser/GPUBlendComponent {
+    pub fn new() (browser.GPUBlendComponent) { host expr "({})" }
+    pub fn operation(self ∈ browser.GPUBlendComponent) (Option(browser.GPUBlendOperation)) { host expr "(${self}.operation ?? null)" }
+    pub fn set_operation(self ∈ browser.GPUBlendComponent, value ∈ browser.GPUBlendOperation) () { host stmt "${self}.operation = ${value}" }
+    pub fn srcFactor(self ∈ browser.GPUBlendComponent) (Option(browser.GPUBlendFactor)) { host expr "(${self}.srcFactor ?? null)" }
+    pub fn set_srcFactor(self ∈ browser.GPUBlendComponent, value ∈ browser.GPUBlendFactor) () { host stmt "${self}.srcFactor = ${value}" }
+    pub fn dstFactor(self ∈ browser.GPUBlendComponent) (Option(browser.GPUBlendFactor)) { host expr "(${self}.dstFactor ?? null)" }
+    pub fn set_dstFactor(self ∈ browser.GPUBlendComponent, value ∈ browser.GPUBlendFactor) () { host stmt "${self}.dstFactor = ${value}" }
+}
+
+module browser/GPUBlendFactor {
+    pub fn zero() (browser.GPUBlendFactor) pure { host expr "\"zero\"" }
+    pub fn one() (browser.GPUBlendFactor) pure { host expr "\"one\"" }
+    pub fn src() (browser.GPUBlendFactor) pure { host expr "\"src\"" }
+    pub fn one_minus_src() (browser.GPUBlendFactor) pure { host expr "\"one-minus-src\"" }
+    pub fn src_alpha() (browser.GPUBlendFactor) pure { host expr "\"src-alpha\"" }
+    pub fn one_minus_src_alpha() (browser.GPUBlendFactor) pure { host expr "\"one-minus-src-alpha\"" }
+    pub fn dst() (browser.GPUBlendFactor) pure { host expr "\"dst\"" }
+    pub fn one_minus_dst() (browser.GPUBlendFactor) pure { host expr "\"one-minus-dst\"" }
+    pub fn dst_alpha() (browser.GPUBlendFactor) pure { host expr "\"dst-alpha\"" }
+    pub fn one_minus_dst_alpha() (browser.GPUBlendFactor) pure { host expr "\"one-minus-dst-alpha\"" }
+    pub fn src_alpha_saturated() (browser.GPUBlendFactor) pure { host expr "\"src-alpha-saturated\"" }
+    pub fn constant() (browser.GPUBlendFactor) pure { host expr "\"constant\"" }
+    pub fn one_minus_constant() (browser.GPUBlendFactor) pure { host expr "\"one-minus-constant\"" }
+    pub fn src1() (browser.GPUBlendFactor) pure { host expr "\"src1\"" }
+    pub fn one_minus_src1() (browser.GPUBlendFactor) pure { host expr "\"one-minus-src1\"" }
+    pub fn src1_alpha() (browser.GPUBlendFactor) pure { host expr "\"src1-alpha\"" }
+    pub fn one_minus_src1_alpha() (browser.GPUBlendFactor) pure { host expr "\"one-minus-src1-alpha\"" }
+}
+
+module browser/GPUBlendOperation {
+    pub fn add() (browser.GPUBlendOperation) pure { host expr "\"add\"" }
+    pub fn subtract() (browser.GPUBlendOperation) pure { host expr "\"subtract\"" }
+    pub fn reverse_subtract() (browser.GPUBlendOperation) pure { host expr "\"reverse-subtract\"" }
+    pub fn min() (browser.GPUBlendOperation) pure { host expr "\"min\"" }
+    pub fn max() (browser.GPUBlendOperation) pure { host expr "\"max\"" }
+}
+
+module browser/GPUBlendState {
+    pub fn new(color ∈ browser.GPUBlendComponent, alpha ∈ browser.GPUBlendComponent) (browser.GPUBlendState) { host expr "({ color: ${color}, alpha: ${alpha} })" }
+    pub fn color(self ∈ browser.GPUBlendState) (browser.GPUBlendComponent) { host expr "${self}.color" }
+    pub fn set_color(self ∈ browser.GPUBlendState, value ∈ browser.GPUBlendComponent) () { host stmt "${self}.color = ${value}" }
+    pub fn alpha(self ∈ browser.GPUBlendState) (browser.GPUBlendComponent) { host expr "${self}.alpha" }
+    pub fn set_alpha(self ∈ browser.GPUBlendState, value ∈ browser.GPUBlendComponent) () { host stmt "${self}.alpha = ${value}" }
+}
+
+module browser/GPUBuffer {
+    pub fn size(self ∈ browser.GPUBuffer) (0..2^53-1) { host expr "${self}.size" }
+    pub fn usage(self ∈ browser.GPUBuffer) (0..2^32-1) { host expr "${self}.usage" }
+    pub fn mapState(self ∈ browser.GPUBuffer) (browser.GPUBufferMapState) { host expr "${self}.mapState" }
+    pub fn mapAsync(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode})" }
+    pub fn mapAsync2(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1, offset ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode}, ${offset})" }
+    pub fn mapAsync3(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode}, ${offset}, ${size})" }
+    pub fn getMappedRange(self ∈ browser.GPUBuffer) (browser.ArrayBuffer) { host expr "${self}.getMappedRange()" }
+    pub fn getMappedRange1(self ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) (browser.ArrayBuffer) { host expr "${self}.getMappedRange(${offset})" }
+    pub fn getMappedRange2(self ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) (browser.ArrayBuffer) { host expr "${self}.getMappedRange(${offset}, ${size})" }
+    pub fn unmap(self ∈ browser.GPUBuffer) () { host stmt "${self}.unmap()" }
+    pub fn destroy(self ∈ browser.GPUBuffer) () { host stmt "${self}.destroy()" }
+    pub fn label(self ∈ browser.GPUBuffer) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUBuffer, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUBufferBinding {
+    pub fn new(buffer ∈ browser.GPUBuffer) (browser.GPUBufferBinding) { host expr "({ buffer: ${buffer} })" }
+    pub fn buffer(self ∈ browser.GPUBufferBinding) (browser.GPUBuffer) { host expr "${self}.buffer" }
+    pub fn set_buffer(self ∈ browser.GPUBufferBinding, value ∈ browser.GPUBuffer) () { host stmt "${self}.buffer = ${value}" }
+    pub fn offset(self ∈ browser.GPUBufferBinding) (Option(0..2^53-1)) { host expr "(${self}.offset ?? null)" }
+    pub fn set_offset(self ∈ browser.GPUBufferBinding, value ∈ 0..2^53-1) () { host stmt "${self}.offset = ${value}" }
+    pub fn size(self ∈ browser.GPUBufferBinding) (Option(0..2^53-1)) { host expr "(${self}.size ?? null)" }
+    pub fn set_size(self ∈ browser.GPUBufferBinding, value ∈ 0..2^53-1) () { host stmt "${self}.size = ${value}" }
+}
+
+module browser/GPUBufferBindingLayout {
+    pub fn new() (browser.GPUBufferBindingLayout) { host expr "({})" }
+    pub fn type(self ∈ browser.GPUBufferBindingLayout) (Option(browser.GPUBufferBindingType)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.GPUBufferBindingLayout, value ∈ browser.GPUBufferBindingType) () { host stmt "${self}.type = ${value}" }
+    pub fn hasDynamicOffset(self ∈ browser.GPUBufferBindingLayout) (Option(Bool)) { host expr "(${self}.hasDynamicOffset ?? null)" }
+    pub fn set_hasDynamicOffset(self ∈ browser.GPUBufferBindingLayout, value ∈ Bool) () { host stmt "${self}.hasDynamicOffset = ${value}" }
+    pub fn minBindingSize(self ∈ browser.GPUBufferBindingLayout) (Option(0..2^53-1)) { host expr "(${self}.minBindingSize ?? null)" }
+    pub fn set_minBindingSize(self ∈ browser.GPUBufferBindingLayout, value ∈ 0..2^53-1) () { host stmt "${self}.minBindingSize = ${value}" }
+}
+
+module browser/GPUBufferBindingType {
+    pub fn uniform() (browser.GPUBufferBindingType) pure { host expr "\"uniform\"" }
+    pub fn storage() (browser.GPUBufferBindingType) pure { host expr "\"storage\"" }
+    pub fn read_only_storage() (browser.GPUBufferBindingType) pure { host expr "\"read-only-storage\"" }
+}
+
+module browser/GPUBufferDescriptor {
+    pub fn new(size ∈ 0..2^53-1, usage ∈ 0..2^32-1) (browser.GPUBufferDescriptor) { host expr "({ size: ${size}, usage: ${usage} })" }
+    pub fn size(self ∈ browser.GPUBufferDescriptor) (0..2^53-1) { host expr "${self}.size" }
+    pub fn set_size(self ∈ browser.GPUBufferDescriptor, value ∈ 0..2^53-1) () { host stmt "${self}.size = ${value}" }
+    pub fn usage(self ∈ browser.GPUBufferDescriptor) (0..2^32-1) { host expr "${self}.usage" }
+    pub fn set_usage(self ∈ browser.GPUBufferDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.usage = ${value}" }
+    pub fn mappedAtCreation(self ∈ browser.GPUBufferDescriptor) (Option(Bool)) { host expr "(${self}.mappedAtCreation ?? null)" }
+    pub fn set_mappedAtCreation(self ∈ browser.GPUBufferDescriptor, value ∈ Bool) () { host stmt "${self}.mappedAtCreation = ${value}" }
+}
+
+module browser/GPUBufferMapState {
+    pub fn unmapped() (browser.GPUBufferMapState) pure { host expr "\"unmapped\"" }
+    pub fn pending() (browser.GPUBufferMapState) pure { host expr "\"pending\"" }
+    pub fn mapped() (browser.GPUBufferMapState) pure { host expr "\"mapped\"" }
+}
+
+module browser/GPUBufferUsage {
+    pub fn MAP_READ() (0x0001..0x0001) pure { host expr "GPUBufferUsage.MAP_READ" }
+    pub fn MAP_WRITE() (0x0002..0x0002) pure { host expr "GPUBufferUsage.MAP_WRITE" }
+    pub fn COPY_SRC() (0x0004..0x0004) pure { host expr "GPUBufferUsage.COPY_SRC" }
+    pub fn COPY_DST() (0x0008..0x0008) pure { host expr "GPUBufferUsage.COPY_DST" }
+    pub fn INDEX() (0x0010..0x0010) pure { host expr "GPUBufferUsage.INDEX" }
+    pub fn VERTEX() (0x0020..0x0020) pure { host expr "GPUBufferUsage.VERTEX" }
+    pub fn UNIFORM() (0x0040..0x0040) pure { host expr "GPUBufferUsage.UNIFORM" }
+    pub fn STORAGE() (0x0080..0x0080) pure { host expr "GPUBufferUsage.STORAGE" }
+    pub fn INDIRECT() (0x0100..0x0100) pure { host expr "GPUBufferUsage.INDIRECT" }
+    pub fn QUERY_RESOLVE() (0x0200..0x0200) pure { host expr "GPUBufferUsage.QUERY_RESOLVE" }
+}
+
+module browser/GPUCanvasAlphaMode {
+    pub fn opaque() (browser.GPUCanvasAlphaMode) pure { host expr "\"opaque\"" }
+    pub fn premultiplied() (browser.GPUCanvasAlphaMode) pure { host expr "\"premultiplied\"" }
+}
+
+module browser/GPUCanvasConfiguration {
+    pub fn new(device ∈ browser.GPUDevice, format ∈ browser.GPUTextureFormat) (browser.GPUCanvasConfiguration) { host expr "({ device: ${device}, format: ${format} })" }
+    pub fn device(self ∈ browser.GPUCanvasConfiguration) (browser.GPUDevice) { host expr "${self}.device" }
+    pub fn set_device(self ∈ browser.GPUCanvasConfiguration, value ∈ browser.GPUDevice) () { host stmt "${self}.device = ${value}" }
+    pub fn format(self ∈ browser.GPUCanvasConfiguration) (browser.GPUTextureFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.GPUCanvasConfiguration, value ∈ browser.GPUTextureFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn usage(self ∈ browser.GPUCanvasConfiguration) (Option(0..2^32-1)) { host expr "(${self}.usage ?? null)" }
+    pub fn set_usage(self ∈ browser.GPUCanvasConfiguration, value ∈ 0..2^32-1) () { host stmt "${self}.usage = ${value}" }
+    pub fn viewFormats(self ∈ browser.GPUCanvasConfiguration) (r ∈ Option(Array(browser.GPUTextureFormat))) ensure r ↦ _ { host expr "(${self}.viewFormats ?? null)" }
+    pub fn set_viewFormats(self ∈ browser.GPUCanvasConfiguration, value ∈ Array(browser.GPUTextureFormat)) () ensure value' == value && value' ↦ _ { host stmt "${self}.viewFormats = ${value}" }
+    pub fn colorSpace(self ∈ browser.GPUCanvasConfiguration) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.GPUCanvasConfiguration, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.colorSpace = ${value}" }
+    // toneMapping: CanvasToneMapping is in no two engines
+    // set_toneMapping: CanvasToneMapping is in no two engines
+    pub fn alphaMode(self ∈ browser.GPUCanvasConfiguration) (Option(browser.GPUCanvasAlphaMode)) { host expr "(${self}.alphaMode ?? null)" }
+    pub fn set_alphaMode(self ∈ browser.GPUCanvasConfiguration, value ∈ browser.GPUCanvasAlphaMode) () { host stmt "${self}.alphaMode = ${value}" }
+}
+
+module browser/GPUCanvasContext {
+    pub fn canvas(self ∈ browser.GPUCanvasContext) (browser.Value) { host expr "${self}.canvas" }
+    pub fn configure(self ∈ browser.GPUCanvasContext, configuration ∈ browser.GPUCanvasConfiguration) () { host stmt "${self}.configure(${configuration})" }
+    pub fn unconfigure(self ∈ browser.GPUCanvasContext) () { host stmt "${self}.unconfigure()" }
+    pub fn getConfiguration(self ∈ browser.GPUCanvasContext) (Option(browser.GPUCanvasConfiguration)) { host expr "${self}.getConfiguration()" }
+    pub fn getCurrentTexture(self ∈ browser.GPUCanvasContext) (browser.GPUTexture) { host expr "${self}.getCurrentTexture()" }
+}
+
+module browser/GPUColorDict {
+    pub fn new(r ∈ F64, g ∈ F64, b ∈ F64, a ∈ F64) (browser.GPUColorDict) { host expr "({ r: ${r}, g: ${g}, b: ${b}, a: ${a} })" }
+    pub fn r(self ∈ browser.GPUColorDict) (F64) { host expr "${self}.r" }
+    pub fn set_r(self ∈ browser.GPUColorDict, value ∈ F64) () { host stmt "${self}.r = ${value}" }
+    pub fn g(self ∈ browser.GPUColorDict) (F64) { host expr "${self}.g" }
+    pub fn set_g(self ∈ browser.GPUColorDict, value ∈ F64) () { host stmt "${self}.g = ${value}" }
+    pub fn b(self ∈ browser.GPUColorDict) (F64) { host expr "${self}.b" }
+    pub fn set_b(self ∈ browser.GPUColorDict, value ∈ F64) () { host stmt "${self}.b = ${value}" }
+    pub fn a(self ∈ browser.GPUColorDict) (F64) { host expr "${self}.a" }
+    pub fn set_a(self ∈ browser.GPUColorDict, value ∈ F64) () { host stmt "${self}.a = ${value}" }
+}
+
+module browser/GPUColorTargetState {
+    pub fn new(format ∈ browser.GPUTextureFormat) (browser.GPUColorTargetState) { host expr "({ format: ${format} })" }
+    pub fn format(self ∈ browser.GPUColorTargetState) (browser.GPUTextureFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.GPUColorTargetState, value ∈ browser.GPUTextureFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn blend(self ∈ browser.GPUColorTargetState) (Option(browser.GPUBlendState)) { host expr "(${self}.blend ?? null)" }
+    pub fn set_blend(self ∈ browser.GPUColorTargetState, value ∈ browser.GPUBlendState) () { host stmt "${self}.blend = ${value}" }
+    pub fn writeMask(self ∈ browser.GPUColorTargetState) (Option(0..2^32-1)) { host expr "(${self}.writeMask ?? null)" }
+    pub fn set_writeMask(self ∈ browser.GPUColorTargetState, value ∈ 0..2^32-1) () { host stmt "${self}.writeMask = ${value}" }
+}
+
+module browser/GPUColorWrite {
+    pub fn RED() (0x1..0x1) pure { host expr "GPUColorWrite.RED" }
+    pub fn GREEN() (0x2..0x2) pure { host expr "GPUColorWrite.GREEN" }
+    pub fn BLUE() (0x4..0x4) pure { host expr "GPUColorWrite.BLUE" }
+    pub fn ALPHA() (0x8..0x8) pure { host expr "GPUColorWrite.ALPHA" }
+    pub fn ALL() (0xF..0xF) pure { host expr "GPUColorWrite.ALL" }
+}
+
+module browser/GPUCommandBuffer {
+    pub fn label(self ∈ browser.GPUCommandBuffer) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUCommandBuffer, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUCommandBufferDescriptor {
+    pub fn new() (browser.GPUCommandBufferDescriptor) { host expr "({})" }
+}
+
+module browser/GPUCommandEncoder {
+    pub fn beginRenderPass(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPURenderPassDescriptor) (browser.GPURenderPassEncoder) { host expr "${self}.beginRenderPass(${descriptor})" }
+    pub fn beginComputePass(self ∈ browser.GPUCommandEncoder) (browser.GPUComputePassEncoder) { host expr "${self}.beginComputePass()" }
+    pub fn beginComputePass1(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUComputePassDescriptor) (browser.GPUComputePassEncoder) { host expr "${self}.beginComputePass(${descriptor})" }
+    pub fn copyBufferToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, destination ∈ browser.GPUBuffer) () { host stmt "${self}.copyBufferToBuffer(${source}, ${destination})" }
+    pub fn copyBufferToBuffer3(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, destination ∈ browser.GPUBuffer, size ∈ 0..2^53-1) () { host stmt "${self}.copyBufferToBuffer(${source}, ${destination}, ${size})" }
+    pub fn copyBufferToBuffer4(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, sourceOffset ∈ 0..2^53-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1) () { host stmt "${self}.copyBufferToBuffer(${source}, ${sourceOffset}, ${destination}, ${destinationOffset})" }
+    pub fn copyBufferToBuffer5(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, sourceOffset ∈ 0..2^53-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.copyBufferToBuffer(${source}, ${sourceOffset}, ${destination}, ${destinationOffset}, ${size})" }
+    pub fn copyBufferToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyBufferInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyBufferToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyBufferToTexture_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyBufferInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyBufferToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyTextureToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyBufferInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToBuffer(${source}, ${destination}, ${copySize})" }
+    pub fn copyTextureToBuffer_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyBufferInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyTextureToBuffer(${source}, ${destination}, ${copySize})" }
+    pub fn copyTextureToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyTextureToTexture_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyTextureToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn clearBuffer(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer) () { host stmt "${self}.clearBuffer(${buffer})" }
+    pub fn clearBuffer2(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) () { host stmt "${self}.clearBuffer(${buffer}, ${offset})" }
+    pub fn clearBuffer3(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.clearBuffer(${buffer}, ${offset}, ${size})" }
+    pub fn resolveQuerySet(self ∈ browser.GPUCommandEncoder, querySet ∈ browser.GPUQuerySet, firstQuery ∈ 0..2^32-1, queryCount ∈ 0..2^32-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1) () { host stmt "${self}.resolveQuerySet(${querySet}, ${firstQuery}, ${queryCount}, ${destination}, ${destinationOffset})" }
+    pub fn finish(self ∈ browser.GPUCommandEncoder) (browser.GPUCommandBuffer) { host expr "${self}.finish()" }
+    pub fn finish1(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUCommandBufferDescriptor) (browser.GPUCommandBuffer) { host expr "${self}.finish(${descriptor})" }
+    pub fn label(self ∈ browser.GPUCommandEncoder) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUCommandEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPUCommandEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn popDebugGroup(self ∈ browser.GPUCommandEncoder) () { host stmt "${self}.popDebugGroup()" }
+    pub fn insertDebugMarker(self ∈ browser.GPUCommandEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+}
+
+module browser/GPUCommandEncoderDescriptor {
+    pub fn new() (browser.GPUCommandEncoderDescriptor) { host expr "({})" }
+}
+
+module browser/GPUCompareFunction {
+    pub fn never() (browser.GPUCompareFunction) pure { host expr "\"never\"" }
+    pub fn less() (browser.GPUCompareFunction) pure { host expr "\"less\"" }
+    pub fn equal() (browser.GPUCompareFunction) pure { host expr "\"equal\"" }
+    pub fn less_equal() (browser.GPUCompareFunction) pure { host expr "\"less-equal\"" }
+    pub fn greater() (browser.GPUCompareFunction) pure { host expr "\"greater\"" }
+    pub fn not_equal() (browser.GPUCompareFunction) pure { host expr "\"not-equal\"" }
+    pub fn greater_equal() (browser.GPUCompareFunction) pure { host expr "\"greater-equal\"" }
+    pub fn always() (browser.GPUCompareFunction) pure { host expr "\"always\"" }
+}
+
+module browser/GPUCompilationInfo {
+    pub fn messages(self ∈ browser.GPUCompilationInfo) (Array(browser.GPUCompilationMessage)) { host expr "${self}.messages" }
+}
+
+module browser/GPUCompilationMessage {
+    pub fn message(self ∈ browser.GPUCompilationMessage) (String) { host expr "${self}.message" }
+    pub fn type(self ∈ browser.GPUCompilationMessage) (browser.GPUCompilationMessageType) { host expr "${self}.type" }
+    pub fn lineNum(self ∈ browser.GPUCompilationMessage) (0..2^53-1) { host expr "${self}.lineNum" }
+    pub fn linePos(self ∈ browser.GPUCompilationMessage) (0..2^53-1) { host expr "${self}.linePos" }
+    pub fn offset(self ∈ browser.GPUCompilationMessage) (0..2^53-1) { host expr "${self}.offset" }
+    pub fn length(self ∈ browser.GPUCompilationMessage) (0..2^53-1) { host expr "${self}.length" }
+}
+
+module browser/GPUCompilationMessageType {
+    pub fn error() (browser.GPUCompilationMessageType) pure { host expr "\"error\"" }
+    pub fn warning() (browser.GPUCompilationMessageType) pure { host expr "\"warning\"" }
+    pub fn info() (browser.GPUCompilationMessageType) pure { host expr "\"info\"" }
+}
+
+module browser/GPUComputePassDescriptor {
+    pub fn new() (browser.GPUComputePassDescriptor) { host expr "({})" }
+    pub fn timestampWrites(self ∈ browser.GPUComputePassDescriptor) (Option(browser.GPUComputePassTimestampWrites)) { host expr "(${self}.timestampWrites ?? null)" }
+    pub fn set_timestampWrites(self ∈ browser.GPUComputePassDescriptor, value ∈ browser.GPUComputePassTimestampWrites) () { host stmt "${self}.timestampWrites = ${value}" }
+}
+
+module browser/GPUComputePassEncoder {
+    pub fn setPipeline(self ∈ browser.GPUComputePassEncoder, pipeline ∈ browser.GPUComputePipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
+    pub fn dispatchWorkgroups(self ∈ browser.GPUComputePassEncoder, workgroupCountX ∈ 0..2^32-1) () { host stmt "${self}.dispatchWorkgroups(${workgroupCountX})" }
+    pub fn dispatchWorkgroups2(self ∈ browser.GPUComputePassEncoder, workgroupCountX ∈ 0..2^32-1, workgroupCountY ∈ 0..2^32-1) () { host stmt "${self}.dispatchWorkgroups(${workgroupCountX}, ${workgroupCountY})" }
+    pub fn dispatchWorkgroups3(self ∈ browser.GPUComputePassEncoder, workgroupCountX ∈ 0..2^32-1, workgroupCountY ∈ 0..2^32-1, workgroupCountZ ∈ 0..2^32-1) () { host stmt "${self}.dispatchWorkgroups(${workgroupCountX}, ${workgroupCountY}, ${workgroupCountZ})" }
+    pub fn dispatchWorkgroupsIndirect(self ∈ browser.GPUComputePassEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.dispatchWorkgroupsIndirect(${indirectBuffer}, ${indirectOffset})" }
+    pub fn end(self ∈ browser.GPUComputePassEncoder) () { host stmt "${self}.end()" }
+    pub fn label(self ∈ browser.GPUComputePassEncoder) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUComputePassEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPUComputePassEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn popDebugGroup(self ∈ browser.GPUComputePassEncoder) () { host stmt "${self}.popDebugGroup()" }
+    pub fn insertDebugMarker(self ∈ browser.GPUComputePassEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+    pub fn setBindGroup(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup})" }
+    pub fn setBindGroup_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null)" }
+    pub fn setBindGroup3(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
+    pub fn setBindGroup3_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
+    pub fn setBindGroup5(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setBindGroup5_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+}
+
+module browser/GPUComputePassTimestampWrites {
+    pub fn new(querySet ∈ browser.GPUQuerySet) (browser.GPUComputePassTimestampWrites) { host expr "({ querySet: ${querySet} })" }
+    pub fn querySet(self ∈ browser.GPUComputePassTimestampWrites) (browser.GPUQuerySet) { host expr "${self}.querySet" }
+    pub fn set_querySet(self ∈ browser.GPUComputePassTimestampWrites, value ∈ browser.GPUQuerySet) () { host stmt "${self}.querySet = ${value}" }
+    pub fn beginningOfPassWriteIndex(self ∈ browser.GPUComputePassTimestampWrites) (Option(0..2^32-1)) { host expr "(${self}.beginningOfPassWriteIndex ?? null)" }
+    pub fn set_beginningOfPassWriteIndex(self ∈ browser.GPUComputePassTimestampWrites, value ∈ 0..2^32-1) () { host stmt "${self}.beginningOfPassWriteIndex = ${value}" }
+    pub fn endOfPassWriteIndex(self ∈ browser.GPUComputePassTimestampWrites) (Option(0..2^32-1)) { host expr "(${self}.endOfPassWriteIndex ?? null)" }
+    pub fn set_endOfPassWriteIndex(self ∈ browser.GPUComputePassTimestampWrites, value ∈ 0..2^32-1) () { host stmt "${self}.endOfPassWriteIndex = ${value}" }
+}
+
+module browser/GPUComputePipeline {
+    pub fn label(self ∈ browser.GPUComputePipeline) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUComputePipeline, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn getBindGroupLayout(self ∈ browser.GPUComputePipeline, index ∈ 0..2^32-1) (browser.GPUBindGroupLayout) { host expr "${self}.getBindGroupLayout(${index})" }
+}
+
+module browser/GPUComputePipelineDescriptor {
+    pub fn new(compute ∈ browser.GPUProgrammableStage, layout ∈ browser.GPUPipelineLayout) (browser.GPUComputePipelineDescriptor) { host expr "({ compute: ${compute}, layout: ${layout} })" }
+    pub fn compute(self ∈ browser.GPUComputePipelineDescriptor) (browser.GPUProgrammableStage) { host expr "${self}.compute" }
+    pub fn set_compute(self ∈ browser.GPUComputePipelineDescriptor, value ∈ browser.GPUProgrammableStage) () { host stmt "${self}.compute = ${value}" }
+}
+
+module browser/GPUCopyExternalImageDestInfo {
+    pub fn new(texture ∈ browser.GPUTexture) (browser.GPUCopyExternalImageDestInfo) { host expr "({ texture: ${texture} })" }
+    pub fn colorSpace(self ∈ browser.GPUCopyExternalImageDestInfo) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.GPUCopyExternalImageDestInfo, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.colorSpace = ${value}" }
+    pub fn premultipliedAlpha(self ∈ browser.GPUCopyExternalImageDestInfo) (Option(Bool)) { host expr "(${self}.premultipliedAlpha ?? null)" }
+    pub fn set_premultipliedAlpha(self ∈ browser.GPUCopyExternalImageDestInfo, value ∈ Bool) () { host stmt "${self}.premultipliedAlpha = ${value}" }
+}
+
+module browser/GPUCopyExternalImageSourceInfo {
+    pub fn new(source ∈ browser.ImageBitmap) (browser.GPUCopyExternalImageSourceInfo) { host expr "({ source: ${source} })" }
+    pub fn source(self ∈ browser.GPUCopyExternalImageSourceInfo) (browser.Value) { host expr "${self}.source" }
+    pub fn set_source(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.ImageBitmap) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_ImageData(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.ImageData) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_HTMLImageElement(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.HTMLImageElement) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_HTMLVideoElement(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.HTMLVideoElement) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_VideoFrame(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.VideoFrame) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_HTMLCanvasElement(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.HTMLCanvasElement) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_OffscreenCanvas(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.OffscreenCanvas) () { host stmt "${self}.source = ${value}" }
+    pub fn origin(self ∈ browser.GPUCopyExternalImageSourceInfo) (Option(browser.Value)) { host expr "(${self}.origin ?? null)" }
+    pub fn set_origin(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.origin = ${value}" }
+    pub fn set_origin_GPUOrigin2DDict(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.GPUOrigin2DDict) () { host stmt "${self}.origin = ${value}" }
+    pub fn flipY(self ∈ browser.GPUCopyExternalImageSourceInfo) (Option(Bool)) { host expr "(${self}.flipY ?? null)" }
+    pub fn set_flipY(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ Bool) () { host stmt "${self}.flipY = ${value}" }
+}
+
+module browser/GPUCullMode {
+    pub fn none() (browser.GPUCullMode) pure { host expr "\"none\"" }
+    pub fn front() (browser.GPUCullMode) pure { host expr "\"front\"" }
+    pub fn back() (browser.GPUCullMode) pure { host expr "\"back\"" }
+}
+
+module browser/GPUDepthStencilState {
+    pub fn new(format ∈ browser.GPUTextureFormat) (browser.GPUDepthStencilState) { host expr "({ format: ${format} })" }
+    pub fn format(self ∈ browser.GPUDepthStencilState) (browser.GPUTextureFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.GPUDepthStencilState, value ∈ browser.GPUTextureFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn depthWriteEnabled(self ∈ browser.GPUDepthStencilState) (Option(Bool)) { host expr "(${self}.depthWriteEnabled ?? null)" }
+    pub fn set_depthWriteEnabled(self ∈ browser.GPUDepthStencilState, value ∈ Bool) () { host stmt "${self}.depthWriteEnabled = ${value}" }
+    pub fn depthCompare(self ∈ browser.GPUDepthStencilState) (Option(browser.GPUCompareFunction)) { host expr "(${self}.depthCompare ?? null)" }
+    pub fn set_depthCompare(self ∈ browser.GPUDepthStencilState, value ∈ browser.GPUCompareFunction) () { host stmt "${self}.depthCompare = ${value}" }
+    pub fn stencilFront(self ∈ browser.GPUDepthStencilState) (Option(browser.GPUStencilFaceState)) { host expr "(${self}.stencilFront ?? null)" }
+    pub fn set_stencilFront(self ∈ browser.GPUDepthStencilState, value ∈ browser.GPUStencilFaceState) () { host stmt "${self}.stencilFront = ${value}" }
+    pub fn stencilBack(self ∈ browser.GPUDepthStencilState) (Option(browser.GPUStencilFaceState)) { host expr "(${self}.stencilBack ?? null)" }
+    pub fn set_stencilBack(self ∈ browser.GPUDepthStencilState, value ∈ browser.GPUStencilFaceState) () { host stmt "${self}.stencilBack = ${value}" }
+    pub fn stencilReadMask(self ∈ browser.GPUDepthStencilState) (Option(0..2^32-1)) { host expr "(${self}.stencilReadMask ?? null)" }
+    pub fn set_stencilReadMask(self ∈ browser.GPUDepthStencilState, value ∈ 0..2^32-1) () { host stmt "${self}.stencilReadMask = ${value}" }
+    pub fn stencilWriteMask(self ∈ browser.GPUDepthStencilState) (Option(0..2^32-1)) { host expr "(${self}.stencilWriteMask ?? null)" }
+    pub fn set_stencilWriteMask(self ∈ browser.GPUDepthStencilState, value ∈ 0..2^32-1) () { host stmt "${self}.stencilWriteMask = ${value}" }
+    pub fn depthBias(self ∈ browser.GPUDepthStencilState) (Option(-2^31..2^31-1)) { host expr "(${self}.depthBias ?? null)" }
+    pub fn set_depthBias(self ∈ browser.GPUDepthStencilState, value ∈ -2^31..2^31-1) () { host stmt "${self}.depthBias = ${value}" }
+    pub fn depthBiasSlopeScale(self ∈ browser.GPUDepthStencilState) (Option(F64)) { host expr "(${self}.depthBiasSlopeScale ?? null)" }
+    pub fn set_depthBiasSlopeScale(self ∈ browser.GPUDepthStencilState, value ∈ F64) () { host stmt "${self}.depthBiasSlopeScale = ${value}" }
+    pub fn depthBiasClamp(self ∈ browser.GPUDepthStencilState) (Option(F64)) { host expr "(${self}.depthBiasClamp ?? null)" }
+    pub fn set_depthBiasClamp(self ∈ browser.GPUDepthStencilState, value ∈ F64) () { host stmt "${self}.depthBiasClamp = ${value}" }
+}
+
+module browser/GPUDevice {
+    pub fn features(self ∈ browser.GPUDevice) (browser.GPUSupportedFeatures) { host expr "${self}.features" }
+    pub fn limits(self ∈ browser.GPUDevice) (browser.GPUSupportedLimits) { host expr "${self}.limits" }
+    pub fn adapterInfo(self ∈ browser.GPUDevice) (browser.GPUAdapterInfo) { host expr "${self}.adapterInfo" }
+    pub fn queue(self ∈ browser.GPUDevice) (browser.GPUQueue) { host expr "${self}.queue" }
+    pub fn destroy(self ∈ browser.GPUDevice) () { host stmt "${self}.destroy()" }
+    pub fn createBuffer(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBufferDescriptor) (browser.GPUBuffer) { host expr "${self}.createBuffer(${descriptor})" }
+    pub fn createTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUTextureDescriptor) (browser.GPUTexture) { host expr "${self}.createTexture(${descriptor})" }
+    pub fn createSampler(self ∈ browser.GPUDevice) (browser.GPUSampler) { host expr "${self}.createSampler()" }
+    pub fn createSampler1(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUSamplerDescriptor) (browser.GPUSampler) { host expr "${self}.createSampler(${descriptor})" }
+    pub fn importExternalTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUExternalTextureDescriptor) (browser.GPUExternalTexture) { host expr "${self}.importExternalTexture(${descriptor})" }
+    pub fn createBindGroupLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupLayoutDescriptor) (browser.GPUBindGroupLayout) { host expr "${self}.createBindGroupLayout(${descriptor})" }
+    pub fn createPipelineLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUPipelineLayoutDescriptor) (browser.GPUPipelineLayout) { host expr "${self}.createPipelineLayout(${descriptor})" }
+    pub fn createBindGroup(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupDescriptor) (browser.GPUBindGroup) { host expr "${self}.createBindGroup(${descriptor})" }
+    pub fn createShaderModule(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUShaderModuleDescriptor) (browser.GPUShaderModule) { host expr "${self}.createShaderModule(${descriptor})" }
+    pub fn createComputePipeline(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUComputePipelineDescriptor) (browser.GPUComputePipeline) { host expr "${self}.createComputePipeline(${descriptor})" }
+    pub fn createRenderPipeline(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (browser.GPURenderPipeline) { host expr "${self}.createRenderPipeline(${descriptor})" }
+    pub fn createComputePipelineAsync(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUComputePipelineDescriptor) (browser.Promise(browser.GPUComputePipeline)) { host expr "${self}.createComputePipelineAsync(${descriptor})" }
+    pub fn createRenderPipelineAsync(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (browser.Promise(browser.GPURenderPipeline)) { host expr "${self}.createRenderPipelineAsync(${descriptor})" }
+    pub fn createCommandEncoder(self ∈ browser.GPUDevice) (browser.GPUCommandEncoder) { host expr "${self}.createCommandEncoder()" }
+    pub fn createCommandEncoder1(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUCommandEncoderDescriptor) (browser.GPUCommandEncoder) { host expr "${self}.createCommandEncoder(${descriptor})" }
+    pub fn createRenderBundleEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderBundleEncoderDescriptor) (browser.GPURenderBundleEncoder) { host expr "${self}.createRenderBundleEncoder(${descriptor})" }
+    pub fn createQuerySet(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUQuerySetDescriptor) (browser.GPUQuerySet) { host expr "${self}.createQuerySet(${descriptor})" }
+    pub fn lost(self ∈ browser.GPUDevice) (browser.Promise(browser.GPUDeviceLostInfo)) { host expr "${self}.lost" }
+    pub fn pushErrorScope(self ∈ browser.GPUDevice, filter ∈ browser.GPUErrorFilter) () { host stmt "${self}.pushErrorScope(${filter})" }
+    pub fn popErrorScope(self ∈ browser.GPUDevice) (browser.Promise(browser.Value)) { host expr "${self}.popErrorScope()" }
+    pub fn set_onuncapturederror(self ∈ browser.GPUDevice, value ∈ fn(ev ∈ browser.GPUUncapturedErrorEvent) () ordered) () { host stmt "${self}.onuncapturederror = ${value}" }
+    pub fn set_onuncapturederror_null(self ∈ browser.GPUDevice) () { host stmt "${self}.onuncapturederror = null" }
+    pub fn label(self ∈ browser.GPUDevice) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUDevice, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUDeviceDescriptor {
+    pub fn new() (browser.GPUDeviceDescriptor) { host expr "({})" }
+    pub fn requiredFeatures(self ∈ browser.GPUDeviceDescriptor) (r ∈ Option(Array(browser.GPUFeatureName))) ensure r ↦ _ { host expr "(${self}.requiredFeatures ?? null)" }
+    pub fn set_requiredFeatures(self ∈ browser.GPUDeviceDescriptor, value ∈ Array(browser.GPUFeatureName)) () ensure value' == value && value' ↦ _ { host stmt "${self}.requiredFeatures = ${value}" }
+    pub fn requiredLimits(self ∈ browser.GPUDeviceDescriptor) (Option(browser.Record)) { host expr "(${self}.requiredLimits ?? null)" }
+    pub fn set_requiredLimits(self ∈ browser.GPUDeviceDescriptor, value ∈ browser.Record) () { host stmt "${self}.requiredLimits = ${value}" }
+    pub fn defaultQueue(self ∈ browser.GPUDeviceDescriptor) (Option(browser.GPUQueueDescriptor)) { host expr "(${self}.defaultQueue ?? null)" }
+    pub fn set_defaultQueue(self ∈ browser.GPUDeviceDescriptor, value ∈ browser.GPUQueueDescriptor) () { host stmt "${self}.defaultQueue = ${value}" }
+}
+
+module browser/GPUDeviceLostInfo {
+    pub fn reason(self ∈ browser.GPUDeviceLostInfo) (browser.GPUDeviceLostReason) { host expr "${self}.reason" }
+    pub fn message(self ∈ browser.GPUDeviceLostInfo) (String) { host expr "${self}.message" }
+}
+
+module browser/GPUDeviceLostReason {
+    pub fn unknown() (browser.GPUDeviceLostReason) pure { host expr "\"unknown\"" }
+    pub fn destroyed() (browser.GPUDeviceLostReason) pure { host expr "\"destroyed\"" }
+}
+
+module browser/GPUError {
+    pub fn message(self ∈ browser.GPUError) (String) { host expr "${self}.message" }
+}
+
+module browser/GPUErrorFilter {
+    pub fn validation() (browser.GPUErrorFilter) pure { host expr "\"validation\"" }
+    pub fn out_of_memory() (browser.GPUErrorFilter) pure { host expr "\"out-of-memory\"" }
+    pub fn internal() (browser.GPUErrorFilter) pure { host expr "\"internal\"" }
+}
+
+module browser/GPUExtent3DDict {
+    pub fn new(width ∈ 0..2^32-1) (browser.GPUExtent3DDict) { host expr "({ width: ${width} })" }
+    pub fn width(self ∈ browser.GPUExtent3DDict) (0..2^32-1) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.GPUExtent3DDict, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.GPUExtent3DDict) (Option(0..2^32-1)) { host expr "(${self}.height ?? null)" }
+    pub fn set_height(self ∈ browser.GPUExtent3DDict, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
+    pub fn depthOrArrayLayers(self ∈ browser.GPUExtent3DDict) (Option(0..2^32-1)) { host expr "(${self}.depthOrArrayLayers ?? null)" }
+    pub fn set_depthOrArrayLayers(self ∈ browser.GPUExtent3DDict, value ∈ 0..2^32-1) () { host stmt "${self}.depthOrArrayLayers = ${value}" }
+}
+
+module browser/GPUExternalTexture {
+    pub fn label(self ∈ browser.GPUExternalTexture) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUExternalTexture, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUExternalTextureBindingLayout {
+    pub fn new() (browser.GPUExternalTextureBindingLayout) { host expr "({})" }
+}
+
+module browser/GPUExternalTextureDescriptor {
+    pub fn new(source ∈ browser.HTMLVideoElement) (browser.GPUExternalTextureDescriptor) { host expr "({ source: ${source} })" }
+    pub fn source(self ∈ browser.GPUExternalTextureDescriptor) (browser.Value) { host expr "${self}.source" }
+    pub fn set_source(self ∈ browser.GPUExternalTextureDescriptor, value ∈ browser.HTMLVideoElement) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source_VideoFrame(self ∈ browser.GPUExternalTextureDescriptor, value ∈ browser.VideoFrame) () { host stmt "${self}.source = ${value}" }
+    pub fn colorSpace(self ∈ browser.GPUExternalTextureDescriptor) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.GPUExternalTextureDescriptor, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.colorSpace = ${value}" }
+}
+
+module browser/GPUFeatureName {
+    pub fn core_features_and_limits() (browser.GPUFeatureName) pure { host expr "\"core-features-and-limits\"" }
+    pub fn depth_clip_control() (browser.GPUFeatureName) pure { host expr "\"depth-clip-control\"" }
+    pub fn depth32float_stencil8() (browser.GPUFeatureName) pure { host expr "\"depth32float-stencil8\"" }
+    pub fn texture_compression_bc() (browser.GPUFeatureName) pure { host expr "\"texture-compression-bc\"" }
+    pub fn texture_compression_bc_sliced_3d() (browser.GPUFeatureName) pure { host expr "\"texture-compression-bc-sliced-3d\"" }
+    pub fn texture_compression_etc2() (browser.GPUFeatureName) pure { host expr "\"texture-compression-etc2\"" }
+    pub fn texture_compression_astc() (browser.GPUFeatureName) pure { host expr "\"texture-compression-astc\"" }
+    pub fn texture_compression_astc_sliced_3d() (browser.GPUFeatureName) pure { host expr "\"texture-compression-astc-sliced-3d\"" }
+    pub fn timestamp_query() (browser.GPUFeatureName) pure { host expr "\"timestamp-query\"" }
+    pub fn indirect_first_instance() (browser.GPUFeatureName) pure { host expr "\"indirect-first-instance\"" }
+    pub fn shader_f16() (browser.GPUFeatureName) pure { host expr "\"shader-f16\"" }
+    pub fn rg11b10ufloat_renderable() (browser.GPUFeatureName) pure { host expr "\"rg11b10ufloat-renderable\"" }
+    pub fn bgra8unorm_storage() (browser.GPUFeatureName) pure { host expr "\"bgra8unorm-storage\"" }
+    pub fn float32_filterable() (browser.GPUFeatureName) pure { host expr "\"float32-filterable\"" }
+    pub fn float32_blendable() (browser.GPUFeatureName) pure { host expr "\"float32-blendable\"" }
+    pub fn clip_distances() (browser.GPUFeatureName) pure { host expr "\"clip-distances\"" }
+    pub fn dual_source_blending() (browser.GPUFeatureName) pure { host expr "\"dual-source-blending\"" }
+    pub fn subgroups() (browser.GPUFeatureName) pure { host expr "\"subgroups\"" }
+    pub fn texture_formats_tier1() (browser.GPUFeatureName) pure { host expr "\"texture-formats-tier1\"" }
+    pub fn texture_formats_tier2() (browser.GPUFeatureName) pure { host expr "\"texture-formats-tier2\"" }
+    pub fn primitive_index() (browser.GPUFeatureName) pure { host expr "\"primitive-index\"" }
+    pub fn texture_component_swizzle() (browser.GPUFeatureName) pure { host expr "\"texture-component-swizzle\"" }
+    pub fn subgroup_size_control() (browser.GPUFeatureName) pure { host expr "\"subgroup-size-control\"" }
+    pub fn texture_compression_unaligned() (browser.GPUFeatureName) pure { host expr "\"texture-compression-unaligned\"" }
+    pub fn atomic_vec2u_min_max() (browser.GPUFeatureName) pure { host expr "\"atomic-vec2u-min-max\"" }
+}
+
+module browser/GPUFilterMode {
+    pub fn nearest() (browser.GPUFilterMode) pure { host expr "\"nearest\"" }
+    pub fn linear() (browser.GPUFilterMode) pure { host expr "\"linear\"" }
+}
+
+module browser/GPUFragmentState {
+    pub fn new(targets ∈ Array(browser.Value), `module` ∈ browser.GPUShaderModule) (browser.GPUFragmentState) { host expr "({ targets: ${targets}, module: ${module} })" }
+    pub fn targets(self ∈ browser.GPUFragmentState) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.targets" }
+    pub fn set_targets(self ∈ browser.GPUFragmentState, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.targets = ${value}" }
+}
+
+module browser/GPUFrontFace {
+    pub fn ccw() (browser.GPUFrontFace) pure { host expr "\"ccw\"" }
+    pub fn cw() (browser.GPUFrontFace) pure { host expr "\"cw\"" }
+}
+
+module browser/GPUIndexFormat {
+    pub fn uint16() (browser.GPUIndexFormat) pure { host expr "\"uint16\"" }
+    pub fn uint32() (browser.GPUIndexFormat) pure { host expr "\"uint32\"" }
+}
+
+module browser/GPUInternalError {
+    pub fn new(message ∈ String) (browser.GPUInternalError) { host expr "new GPUInternalError(${message})" }
+}
+
+module browser/GPULoadOp {
+    pub fn load() (browser.GPULoadOp) pure { host expr "\"load\"" }
+    pub fn clear() (browser.GPULoadOp) pure { host expr "\"clear\"" }
+}
+
+module browser/GPUMapMode {
+    pub fn READ() (0x0001..0x0001) pure { host expr "GPUMapMode.READ" }
+    pub fn WRITE() (0x0002..0x0002) pure { host expr "GPUMapMode.WRITE" }
+}
+
+module browser/GPUMipmapFilterMode {
+    pub fn nearest() (browser.GPUMipmapFilterMode) pure { host expr "\"nearest\"" }
+    pub fn linear() (browser.GPUMipmapFilterMode) pure { host expr "\"linear\"" }
+}
+
+module browser/GPUMultisampleState {
+    pub fn new() (browser.GPUMultisampleState) { host expr "({})" }
+    pub fn count(self ∈ browser.GPUMultisampleState) (Option(0..2^32-1)) { host expr "(${self}.count ?? null)" }
+    pub fn set_count(self ∈ browser.GPUMultisampleState, value ∈ 0..2^32-1) () { host stmt "${self}.count = ${value}" }
+    pub fn mask(self ∈ browser.GPUMultisampleState) (Option(0..2^32-1)) { host expr "(${self}.mask ?? null)" }
+    pub fn set_mask(self ∈ browser.GPUMultisampleState, value ∈ 0..2^32-1) () { host stmt "${self}.mask = ${value}" }
+    pub fn alphaToCoverageEnabled(self ∈ browser.GPUMultisampleState) (Option(Bool)) { host expr "(${self}.alphaToCoverageEnabled ?? null)" }
+    pub fn set_alphaToCoverageEnabled(self ∈ browser.GPUMultisampleState, value ∈ Bool) () { host stmt "${self}.alphaToCoverageEnabled = ${value}" }
+}
+
+module browser/GPUObjectDescriptorBase {
+    pub fn new() (browser.GPUObjectDescriptorBase) { host expr "({})" }
+    pub fn label(self ∈ browser.GPUObjectDescriptorBase) (Option(String)) { host expr "(${self}.label ?? null)" }
+    pub fn set_label(self ∈ browser.GPUObjectDescriptorBase, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUOrigin2DDict {
+    pub fn new() (browser.GPUOrigin2DDict) { host expr "({})" }
+    pub fn x(self ∈ browser.GPUOrigin2DDict) (Option(0..2^32-1)) { host expr "(${self}.x ?? null)" }
+    pub fn set_x(self ∈ browser.GPUOrigin2DDict, value ∈ 0..2^32-1) () { host stmt "${self}.x = ${value}" }
+    pub fn y(self ∈ browser.GPUOrigin2DDict) (Option(0..2^32-1)) { host expr "(${self}.y ?? null)" }
+    pub fn set_y(self ∈ browser.GPUOrigin2DDict, value ∈ 0..2^32-1) () { host stmt "${self}.y = ${value}" }
+}
+
+module browser/GPUOrigin3DDict {
+    pub fn new() (browser.GPUOrigin3DDict) { host expr "({})" }
+    pub fn x(self ∈ browser.GPUOrigin3DDict) (Option(0..2^32-1)) { host expr "(${self}.x ?? null)" }
+    pub fn set_x(self ∈ browser.GPUOrigin3DDict, value ∈ 0..2^32-1) () { host stmt "${self}.x = ${value}" }
+    pub fn y(self ∈ browser.GPUOrigin3DDict) (Option(0..2^32-1)) { host expr "(${self}.y ?? null)" }
+    pub fn set_y(self ∈ browser.GPUOrigin3DDict, value ∈ 0..2^32-1) () { host stmt "${self}.y = ${value}" }
+    pub fn z(self ∈ browser.GPUOrigin3DDict) (Option(0..2^32-1)) { host expr "(${self}.z ?? null)" }
+    pub fn set_z(self ∈ browser.GPUOrigin3DDict, value ∈ 0..2^32-1) () { host stmt "${self}.z = ${value}" }
+}
+
+module browser/GPUOutOfMemoryError {
+    pub fn new(message ∈ String) (browser.GPUOutOfMemoryError) { host expr "new GPUOutOfMemoryError(${message})" }
+}
+
+module browser/GPUPipelineDescriptorBase {
+    pub fn new(layout ∈ browser.GPUPipelineLayout) (browser.GPUPipelineDescriptorBase) { host expr "({ layout: ${layout} })" }
+    pub fn layout(self ∈ browser.GPUPipelineDescriptorBase) (browser.Value) { host expr "${self}.layout" }
+    pub fn set_layout(self ∈ browser.GPUPipelineDescriptorBase, value ∈ browser.GPUPipelineLayout) () { host stmt "${self}.layout = ${value}" }
+    pub fn set_layout_GPUAutoLayoutMode(self ∈ browser.GPUPipelineDescriptorBase, value ∈ browser.GPUAutoLayoutMode) () { host stmt "${self}.layout = ${value}" }
+}
+
+module browser/GPUPipelineError {
+    pub fn new(message ∈ String) (browser.GPUPipelineError) { host expr "new GPUPipelineError(${message})" }
+    pub fn new2(message ∈ String, options ∈ browser.GPUPipelineErrorInit) (browser.GPUPipelineError) { host expr "new GPUPipelineError(${message}, ${options})" }
+    pub fn reason(self ∈ browser.GPUPipelineError) (browser.GPUPipelineErrorReason) { host expr "${self}.reason" }
+}
+
+module browser/GPUPipelineErrorInit {
+    pub fn new(reason ∈ browser.GPUPipelineErrorReason) (browser.GPUPipelineErrorInit) { host expr "({ reason: ${reason} })" }
+    pub fn reason(self ∈ browser.GPUPipelineErrorInit) (browser.GPUPipelineErrorReason) { host expr "${self}.reason" }
+    pub fn set_reason(self ∈ browser.GPUPipelineErrorInit, value ∈ browser.GPUPipelineErrorReason) () { host stmt "${self}.reason = ${value}" }
+}
+
+module browser/GPUPipelineErrorReason {
+    pub fn validation() (browser.GPUPipelineErrorReason) pure { host expr "\"validation\"" }
+    pub fn internal() (browser.GPUPipelineErrorReason) pure { host expr "\"internal\"" }
+}
+
+module browser/GPUPipelineLayout {
+    pub fn label(self ∈ browser.GPUPipelineLayout) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUPipelineLayout, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUPipelineLayoutDescriptor {
+    pub fn new(bindGroupLayouts ∈ Array(browser.Value)) (browser.GPUPipelineLayoutDescriptor) { host expr "({ bindGroupLayouts: ${bindGroupLayouts} })" }
+    pub fn bindGroupLayouts(self ∈ browser.GPUPipelineLayoutDescriptor) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.bindGroupLayouts" }
+    pub fn set_bindGroupLayouts(self ∈ browser.GPUPipelineLayoutDescriptor, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.bindGroupLayouts = ${value}" }
+    pub fn immediateSize(self ∈ browser.GPUPipelineLayoutDescriptor) (Option(0..2^32-1)) { host expr "(${self}.immediateSize ?? null)" }
+    pub fn set_immediateSize(self ∈ browser.GPUPipelineLayoutDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.immediateSize = ${value}" }
+}
+
+module browser/GPUPowerPreference {
+    pub fn low_power() (browser.GPUPowerPreference) pure { host expr "\"low-power\"" }
+    pub fn high_performance() (browser.GPUPowerPreference) pure { host expr "\"high-performance\"" }
+}
+
+module browser/GPUPrimitiveState {
+    pub fn new() (browser.GPUPrimitiveState) { host expr "({})" }
+    pub fn topology(self ∈ browser.GPUPrimitiveState) (Option(browser.GPUPrimitiveTopology)) { host expr "(${self}.topology ?? null)" }
+    pub fn set_topology(self ∈ browser.GPUPrimitiveState, value ∈ browser.GPUPrimitiveTopology) () { host stmt "${self}.topology = ${value}" }
+    pub fn stripIndexFormat(self ∈ browser.GPUPrimitiveState) (Option(browser.GPUIndexFormat)) { host expr "(${self}.stripIndexFormat ?? null)" }
+    pub fn set_stripIndexFormat(self ∈ browser.GPUPrimitiveState, value ∈ browser.GPUIndexFormat) () { host stmt "${self}.stripIndexFormat = ${value}" }
+    pub fn frontFace(self ∈ browser.GPUPrimitiveState) (Option(browser.GPUFrontFace)) { host expr "(${self}.frontFace ?? null)" }
+    pub fn set_frontFace(self ∈ browser.GPUPrimitiveState, value ∈ browser.GPUFrontFace) () { host stmt "${self}.frontFace = ${value}" }
+    pub fn cullMode(self ∈ browser.GPUPrimitiveState) (Option(browser.GPUCullMode)) { host expr "(${self}.cullMode ?? null)" }
+    pub fn set_cullMode(self ∈ browser.GPUPrimitiveState, value ∈ browser.GPUCullMode) () { host stmt "${self}.cullMode = ${value}" }
+    pub fn unclippedDepth(self ∈ browser.GPUPrimitiveState) (Option(Bool)) { host expr "(${self}.unclippedDepth ?? null)" }
+    pub fn set_unclippedDepth(self ∈ browser.GPUPrimitiveState, value ∈ Bool) () { host stmt "${self}.unclippedDepth = ${value}" }
+}
+
+module browser/GPUPrimitiveTopology {
+    pub fn point_list() (browser.GPUPrimitiveTopology) pure { host expr "\"point-list\"" }
+    pub fn line_list() (browser.GPUPrimitiveTopology) pure { host expr "\"line-list\"" }
+    pub fn line_strip() (browser.GPUPrimitiveTopology) pure { host expr "\"line-strip\"" }
+    pub fn triangle_list() (browser.GPUPrimitiveTopology) pure { host expr "\"triangle-list\"" }
+    pub fn triangle_strip() (browser.GPUPrimitiveTopology) pure { host expr "\"triangle-strip\"" }
+}
+
+module browser/GPUProgrammableStage {
+    pub fn new(`module` ∈ browser.GPUShaderModule) (browser.GPUProgrammableStage) { host expr "({ module: ${module} })" }
+    pub fn `module`(self ∈ browser.GPUProgrammableStage) (browser.GPUShaderModule) { host expr "${self}.module" }
+    pub fn set_module(self ∈ browser.GPUProgrammableStage, value ∈ browser.GPUShaderModule) () { host stmt "${self}.module = ${value}" }
+    pub fn entryPoint(self ∈ browser.GPUProgrammableStage) (Option(String)) { host expr "(${self}.entryPoint ?? null)" }
+    pub fn set_entryPoint(self ∈ browser.GPUProgrammableStage, value ∈ String) () { host stmt "${self}.entryPoint = ${value}" }
+    pub fn constants(self ∈ browser.GPUProgrammableStage) (Option(browser.Record)) { host expr "(${self}.constants ?? null)" }
+    pub fn set_constants(self ∈ browser.GPUProgrammableStage, value ∈ browser.Record) () { host stmt "${self}.constants = ${value}" }
+}
+
+module browser/GPUQuerySet {
+    pub fn destroy(self ∈ browser.GPUQuerySet) () { host stmt "${self}.destroy()" }
+    pub fn type(self ∈ browser.GPUQuerySet) (browser.GPUQueryType) { host expr "${self}.type" }
+    pub fn count(self ∈ browser.GPUQuerySet) (0..2^32-1) { host expr "${self}.count" }
+    pub fn label(self ∈ browser.GPUQuerySet) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUQuerySet, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUQuerySetDescriptor {
+    pub fn new(type ∈ browser.GPUQueryType, count ∈ 0..2^32-1) (browser.GPUQuerySetDescriptor) { host expr "({ type: ${type}, count: ${count} })" }
+    pub fn type(self ∈ browser.GPUQuerySetDescriptor) (browser.GPUQueryType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.GPUQuerySetDescriptor, value ∈ browser.GPUQueryType) () { host stmt "${self}.type = ${value}" }
+    pub fn count(self ∈ browser.GPUQuerySetDescriptor) (0..2^32-1) { host expr "${self}.count" }
+    pub fn set_count(self ∈ browser.GPUQuerySetDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.count = ${value}" }
+}
+
+module browser/GPUQueryType {
+    pub fn occlusion() (browser.GPUQueryType) pure { host expr "\"occlusion\"" }
+    pub fn timestamp() (browser.GPUQueryType) pure { host expr "\"timestamp\"" }
+}
+
+module browser/GPUQueue {
+    pub fn submit(self ∈ browser.GPUQueue, commandBuffers ∈ Array(browser.GPUCommandBuffer)) () ensure commandBuffers' == commandBuffers && commandBuffers' ↦ _ { host stmt "${self}.submit(${commandBuffers})" }
+    pub fn onSubmittedWorkDone(self ∈ browser.GPUQueue) (browser.Promise(browser.Value)) { host expr "${self}.onSubmittedWorkDone()" }
+    pub fn writeBuffer(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255)) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data})" }
+    pub fn writeBuffer4(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255), dataOffset ∈ 0..2^53-1) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data}, ${dataOffset})" }
+    pub fn writeBuffer5(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255), dataOffset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data}, ${dataOffset}, ${size})" }
+    pub fn writeTexture(self ∈ browser.GPUQueue, destination ∈ browser.GPUTexelCopyTextureInfo, data ∈ Array(0..255), dataLayout ∈ browser.GPUTexelCopyBufferLayout, size ∈ Array(0..2^32-1)) () ensure size' == size && size' ↦ _ { host stmt "${self}.writeTexture(${destination}, ${data}, ${dataLayout}, ${size})" }
+    pub fn writeTexture_GPUExtent3DDict(self ∈ browser.GPUQueue, destination ∈ browser.GPUTexelCopyTextureInfo, data ∈ Array(0..255), dataLayout ∈ browser.GPUTexelCopyBufferLayout, size ∈ browser.GPUExtent3DDict) () { host stmt "${self}.writeTexture(${destination}, ${data}, ${dataLayout}, ${size})" }
+    pub fn copyExternalImageToTexture(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyExternalImageToTexture_GPUExtent3DDict(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn label(self ∈ browser.GPUQueue) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUQueue, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUQueueDescriptor {
+    pub fn new() (browser.GPUQueueDescriptor) { host expr "({})" }
+}
+
+module browser/GPURenderBundle {
+    pub fn label(self ∈ browser.GPURenderBundle) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPURenderBundle, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPURenderBundleDescriptor {
+    pub fn new() (browser.GPURenderBundleDescriptor) { host expr "({})" }
+}
+
+module browser/GPURenderBundleEncoder {
+    pub fn finish(self ∈ browser.GPURenderBundleEncoder) (browser.GPURenderBundle) { host expr "${self}.finish()" }
+    pub fn finish1(self ∈ browser.GPURenderBundleEncoder, descriptor ∈ browser.GPURenderBundleDescriptor) (browser.GPURenderBundle) { host expr "${self}.finish(${descriptor})" }
+    pub fn label(self ∈ browser.GPURenderBundleEncoder) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPURenderBundleEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPURenderBundleEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn popDebugGroup(self ∈ browser.GPURenderBundleEncoder) () { host stmt "${self}.popDebugGroup()" }
+    pub fn insertDebugMarker(self ∈ browser.GPURenderBundleEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+    pub fn setBindGroup(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup})" }
+    pub fn setBindGroup_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null)" }
+    pub fn setBindGroup3(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
+    pub fn setBindGroup3_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
+    pub fn setBindGroup5(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setBindGroup5_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setPipeline(self ∈ browser.GPURenderBundleEncoder, pipeline ∈ browser.GPURenderPipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
+    pub fn setIndexBuffer(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat})" }
+    pub fn setIndexBuffer3(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset})" }
+    pub fn setIndexBuffer4(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
+    pub fn setVertexBuffer(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer})" }
+    pub fn setVertexBuffer_null(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1) () { host stmt "${self}.setVertexBuffer(${slot}, null)" }
+    pub fn setVertexBuffer3(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset})" }
+    pub fn setVertexBuffer3_null(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset})" }
+    pub fn setVertexBuffer4(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
+    pub fn setVertexBuffer4_null(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset}, ${size})" }
+    pub fn draw(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount})" }
+    pub fn draw2(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount})" }
+    pub fn draw3(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex})" }
+    pub fn draw4(self ∈ browser.GPURenderBundleEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex}, ${firstInstance})" }
+    pub fn drawIndexed(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount})" }
+    pub fn drawIndexed2(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount})" }
+    pub fn drawIndexed3(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex})" }
+    pub fn drawIndexed4(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex})" }
+    pub fn drawIndexed5(self ∈ browser.GPURenderBundleEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex}, ${firstInstance})" }
+    pub fn drawIndirect(self ∈ browser.GPURenderBundleEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndirect(${indirectBuffer}, ${indirectOffset})" }
+    pub fn drawIndexedIndirect(self ∈ browser.GPURenderBundleEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndexedIndirect(${indirectBuffer}, ${indirectOffset})" }
+}
+
+module browser/GPURenderBundleEncoderDescriptor {
+    pub fn new(colorFormats ∈ Array(browser.Value)) (browser.GPURenderBundleEncoderDescriptor) { host expr "({ colorFormats: ${colorFormats} })" }
+    pub fn depthReadOnly(self ∈ browser.GPURenderBundleEncoderDescriptor) (Option(Bool)) { host expr "(${self}.depthReadOnly ?? null)" }
+    pub fn set_depthReadOnly(self ∈ browser.GPURenderBundleEncoderDescriptor, value ∈ Bool) () { host stmt "${self}.depthReadOnly = ${value}" }
+    pub fn stencilReadOnly(self ∈ browser.GPURenderBundleEncoderDescriptor) (Option(Bool)) { host expr "(${self}.stencilReadOnly ?? null)" }
+    pub fn set_stencilReadOnly(self ∈ browser.GPURenderBundleEncoderDescriptor, value ∈ Bool) () { host stmt "${self}.stencilReadOnly = ${value}" }
+}
+
+module browser/GPURenderPassColorAttachment {
+    pub fn new(view ∈ browser.GPUTexture, loadOp ∈ browser.GPULoadOp, storeOp ∈ browser.GPUStoreOp) (browser.GPURenderPassColorAttachment) { host expr "({ view: ${view}, loadOp: ${loadOp}, storeOp: ${storeOp} })" }
+    pub fn view(self ∈ browser.GPURenderPassColorAttachment) (browser.Value) { host expr "${self}.view" }
+    pub fn set_view(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUTexture) () { host stmt "${self}.view = ${value}" }
+    pub fn set_view_GPUTextureView(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUTextureView) () { host stmt "${self}.view = ${value}" }
+    pub fn depthSlice(self ∈ browser.GPURenderPassColorAttachment) (Option(0..2^32-1)) { host expr "(${self}.depthSlice ?? null)" }
+    pub fn set_depthSlice(self ∈ browser.GPURenderPassColorAttachment, value ∈ 0..2^32-1) () { host stmt "${self}.depthSlice = ${value}" }
+    pub fn resolveTarget(self ∈ browser.GPURenderPassColorAttachment) (Option(browser.Value)) { host expr "(${self}.resolveTarget ?? null)" }
+    pub fn set_resolveTarget(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUTexture) () { host stmt "${self}.resolveTarget = ${value}" }
+    pub fn set_resolveTarget_GPUTextureView(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUTextureView) () { host stmt "${self}.resolveTarget = ${value}" }
+    pub fn clearValue(self ∈ browser.GPURenderPassColorAttachment) (Option(browser.Value)) { host expr "(${self}.clearValue ?? null)" }
+    pub fn set_clearValue(self ∈ browser.GPURenderPassColorAttachment, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.clearValue = ${value}" }
+    pub fn set_clearValue_GPUColorDict(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUColorDict) () { host stmt "${self}.clearValue = ${value}" }
+    pub fn loadOp(self ∈ browser.GPURenderPassColorAttachment) (browser.GPULoadOp) { host expr "${self}.loadOp" }
+    pub fn set_loadOp(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPULoadOp) () { host stmt "${self}.loadOp = ${value}" }
+    pub fn storeOp(self ∈ browser.GPURenderPassColorAttachment) (browser.GPUStoreOp) { host expr "${self}.storeOp" }
+    pub fn set_storeOp(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUStoreOp) () { host stmt "${self}.storeOp = ${value}" }
+}
+
+module browser/GPURenderPassDepthStencilAttachment {
+    pub fn new(view ∈ browser.GPUTexture) (browser.GPURenderPassDepthStencilAttachment) { host expr "({ view: ${view} })" }
+    pub fn view(self ∈ browser.GPURenderPassDepthStencilAttachment) (browser.Value) { host expr "${self}.view" }
+    pub fn set_view(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ browser.GPUTexture) () { host stmt "${self}.view = ${value}" }
+    pub fn set_view_GPUTextureView(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ browser.GPUTextureView) () { host stmt "${self}.view = ${value}" }
+    pub fn depthClearValue(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(F64)) { host expr "(${self}.depthClearValue ?? null)" }
+    pub fn set_depthClearValue(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ F64) () { host stmt "${self}.depthClearValue = ${value}" }
+    pub fn depthLoadOp(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(browser.GPULoadOp)) { host expr "(${self}.depthLoadOp ?? null)" }
+    pub fn set_depthLoadOp(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ browser.GPULoadOp) () { host stmt "${self}.depthLoadOp = ${value}" }
+    pub fn depthStoreOp(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(browser.GPUStoreOp)) { host expr "(${self}.depthStoreOp ?? null)" }
+    pub fn set_depthStoreOp(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ browser.GPUStoreOp) () { host stmt "${self}.depthStoreOp = ${value}" }
+    pub fn depthReadOnly(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(Bool)) { host expr "(${self}.depthReadOnly ?? null)" }
+    pub fn set_depthReadOnly(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ Bool) () { host stmt "${self}.depthReadOnly = ${value}" }
+    pub fn stencilClearValue(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(0..2^32-1)) { host expr "(${self}.stencilClearValue ?? null)" }
+    pub fn set_stencilClearValue(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ 0..2^32-1) () { host stmt "${self}.stencilClearValue = ${value}" }
+    pub fn stencilLoadOp(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(browser.GPULoadOp)) { host expr "(${self}.stencilLoadOp ?? null)" }
+    pub fn set_stencilLoadOp(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ browser.GPULoadOp) () { host stmt "${self}.stencilLoadOp = ${value}" }
+    pub fn stencilStoreOp(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(browser.GPUStoreOp)) { host expr "(${self}.stencilStoreOp ?? null)" }
+    pub fn set_stencilStoreOp(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ browser.GPUStoreOp) () { host stmt "${self}.stencilStoreOp = ${value}" }
+    pub fn stencilReadOnly(self ∈ browser.GPURenderPassDepthStencilAttachment) (Option(Bool)) { host expr "(${self}.stencilReadOnly ?? null)" }
+    pub fn set_stencilReadOnly(self ∈ browser.GPURenderPassDepthStencilAttachment, value ∈ Bool) () { host stmt "${self}.stencilReadOnly = ${value}" }
+}
+
+module browser/GPURenderPassDescriptor {
+    pub fn new(colorAttachments ∈ Array(browser.Value)) (browser.GPURenderPassDescriptor) { host expr "({ colorAttachments: ${colorAttachments} })" }
+    pub fn colorAttachments(self ∈ browser.GPURenderPassDescriptor) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.colorAttachments" }
+    pub fn set_colorAttachments(self ∈ browser.GPURenderPassDescriptor, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.colorAttachments = ${value}" }
+    pub fn depthStencilAttachment(self ∈ browser.GPURenderPassDescriptor) (Option(browser.GPURenderPassDepthStencilAttachment)) { host expr "(${self}.depthStencilAttachment ?? null)" }
+    pub fn set_depthStencilAttachment(self ∈ browser.GPURenderPassDescriptor, value ∈ browser.GPURenderPassDepthStencilAttachment) () { host stmt "${self}.depthStencilAttachment = ${value}" }
+    pub fn occlusionQuerySet(self ∈ browser.GPURenderPassDescriptor) (Option(browser.GPUQuerySet)) { host expr "(${self}.occlusionQuerySet ?? null)" }
+    pub fn set_occlusionQuerySet(self ∈ browser.GPURenderPassDescriptor, value ∈ browser.GPUQuerySet) () { host stmt "${self}.occlusionQuerySet = ${value}" }
+    pub fn timestampWrites(self ∈ browser.GPURenderPassDescriptor) (Option(browser.GPURenderPassTimestampWrites)) { host expr "(${self}.timestampWrites ?? null)" }
+    pub fn set_timestampWrites(self ∈ browser.GPURenderPassDescriptor, value ∈ browser.GPURenderPassTimestampWrites) () { host stmt "${self}.timestampWrites = ${value}" }
+    pub fn maxDrawCount(self ∈ browser.GPURenderPassDescriptor) (Option(0..2^53-1)) { host expr "(${self}.maxDrawCount ?? null)" }
+    pub fn set_maxDrawCount(self ∈ browser.GPURenderPassDescriptor, value ∈ 0..2^53-1) () { host stmt "${self}.maxDrawCount = ${value}" }
+}
+
+module browser/GPURenderPassEncoder {
+    pub fn setViewport(self ∈ browser.GPURenderPassEncoder, x ∈ F64, y ∈ F64, width ∈ F64, height ∈ F64, minDepth ∈ F64, maxDepth ∈ F64) () { host stmt "${self}.setViewport(${x}, ${y}, ${width}, ${height}, ${minDepth}, ${maxDepth})" }
+    pub fn setScissorRect(self ∈ browser.GPURenderPassEncoder, x ∈ 0..2^32-1, y ∈ 0..2^32-1, width ∈ 0..2^32-1, height ∈ 0..2^32-1) () { host stmt "${self}.setScissorRect(${x}, ${y}, ${width}, ${height})" }
+    pub fn setBlendConstant(self ∈ browser.GPURenderPassEncoder, color ∈ Array(F64)) () ensure color' == color && color' ↦ _ { host stmt "${self}.setBlendConstant(${color})" }
+    pub fn setBlendConstant_GPUColorDict(self ∈ browser.GPURenderPassEncoder, color ∈ browser.GPUColorDict) () { host stmt "${self}.setBlendConstant(${color})" }
+    pub fn setStencilReference(self ∈ browser.GPURenderPassEncoder, reference ∈ 0..2^32-1) () { host stmt "${self}.setStencilReference(${reference})" }
+    pub fn beginOcclusionQuery(self ∈ browser.GPURenderPassEncoder, queryIndex ∈ 0..2^32-1) () { host stmt "${self}.beginOcclusionQuery(${queryIndex})" }
+    pub fn endOcclusionQuery(self ∈ browser.GPURenderPassEncoder) () { host stmt "${self}.endOcclusionQuery()" }
+    pub fn executeBundles(self ∈ browser.GPURenderPassEncoder, bundles ∈ Array(browser.GPURenderBundle)) () ensure bundles' == bundles && bundles' ↦ _ { host stmt "${self}.executeBundles(${bundles})" }
+    pub fn end(self ∈ browser.GPURenderPassEncoder) () { host stmt "${self}.end()" }
+    pub fn label(self ∈ browser.GPURenderPassEncoder) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPURenderPassEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPURenderPassEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn popDebugGroup(self ∈ browser.GPURenderPassEncoder) () { host stmt "${self}.popDebugGroup()" }
+    pub fn insertDebugMarker(self ∈ browser.GPURenderPassEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+    pub fn setBindGroup(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup})" }
+    pub fn setBindGroup_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null)" }
+    pub fn setBindGroup3(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
+    pub fn setBindGroup3_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1)) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
+    pub fn setBindGroup5(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setBindGroup5_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setPipeline(self ∈ browser.GPURenderPassEncoder, pipeline ∈ browser.GPURenderPipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
+    pub fn setIndexBuffer(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat})" }
+    pub fn setIndexBuffer3(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset})" }
+    pub fn setIndexBuffer4(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
+    pub fn setVertexBuffer(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer})" }
+    pub fn setVertexBuffer_null(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1) () { host stmt "${self}.setVertexBuffer(${slot}, null)" }
+    pub fn setVertexBuffer3(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset})" }
+    pub fn setVertexBuffer3_null(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset})" }
+    pub fn setVertexBuffer4(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
+    pub fn setVertexBuffer4_null(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, offset ∈ 0..2^53-1, size ∈ 0..2^53-1) () { host stmt "${self}.setVertexBuffer(${slot}, null, ${offset}, ${size})" }
+    pub fn draw(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount})" }
+    pub fn draw2(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount})" }
+    pub fn draw3(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex})" }
+    pub fn draw4(self ∈ browser.GPURenderPassEncoder, vertexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstVertex ∈ 0..2^32-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.draw(${vertexCount}, ${instanceCount}, ${firstVertex}, ${firstInstance})" }
+    pub fn drawIndexed(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount})" }
+    pub fn drawIndexed2(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount})" }
+    pub fn drawIndexed3(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex})" }
+    pub fn drawIndexed4(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex})" }
+    pub fn drawIndexed5(self ∈ browser.GPURenderPassEncoder, indexCount ∈ 0..2^32-1, instanceCount ∈ 0..2^32-1, firstIndex ∈ 0..2^32-1, baseVertex ∈ -2^31..2^31-1, firstInstance ∈ 0..2^32-1) () { host stmt "${self}.drawIndexed(${indexCount}, ${instanceCount}, ${firstIndex}, ${baseVertex}, ${firstInstance})" }
+    pub fn drawIndirect(self ∈ browser.GPURenderPassEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndirect(${indirectBuffer}, ${indirectOffset})" }
+    pub fn drawIndexedIndirect(self ∈ browser.GPURenderPassEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.drawIndexedIndirect(${indirectBuffer}, ${indirectOffset})" }
+}
+
+module browser/GPURenderPassLayout {
+    pub fn new(colorFormats ∈ Array(browser.Value)) (browser.GPURenderPassLayout) { host expr "({ colorFormats: ${colorFormats} })" }
+    pub fn colorFormats(self ∈ browser.GPURenderPassLayout) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.colorFormats" }
+    pub fn set_colorFormats(self ∈ browser.GPURenderPassLayout, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.colorFormats = ${value}" }
+    pub fn depthStencilFormat(self ∈ browser.GPURenderPassLayout) (Option(browser.GPUTextureFormat)) { host expr "(${self}.depthStencilFormat ?? null)" }
+    pub fn set_depthStencilFormat(self ∈ browser.GPURenderPassLayout, value ∈ browser.GPUTextureFormat) () { host stmt "${self}.depthStencilFormat = ${value}" }
+    pub fn sampleCount(self ∈ browser.GPURenderPassLayout) (Option(0..2^32-1)) { host expr "(${self}.sampleCount ?? null)" }
+    pub fn set_sampleCount(self ∈ browser.GPURenderPassLayout, value ∈ 0..2^32-1) () { host stmt "${self}.sampleCount = ${value}" }
+}
+
+module browser/GPURenderPassTimestampWrites {
+    pub fn new(querySet ∈ browser.GPUQuerySet) (browser.GPURenderPassTimestampWrites) { host expr "({ querySet: ${querySet} })" }
+    pub fn querySet(self ∈ browser.GPURenderPassTimestampWrites) (browser.GPUQuerySet) { host expr "${self}.querySet" }
+    pub fn set_querySet(self ∈ browser.GPURenderPassTimestampWrites, value ∈ browser.GPUQuerySet) () { host stmt "${self}.querySet = ${value}" }
+    pub fn beginningOfPassWriteIndex(self ∈ browser.GPURenderPassTimestampWrites) (Option(0..2^32-1)) { host expr "(${self}.beginningOfPassWriteIndex ?? null)" }
+    pub fn set_beginningOfPassWriteIndex(self ∈ browser.GPURenderPassTimestampWrites, value ∈ 0..2^32-1) () { host stmt "${self}.beginningOfPassWriteIndex = ${value}" }
+    pub fn endOfPassWriteIndex(self ∈ browser.GPURenderPassTimestampWrites) (Option(0..2^32-1)) { host expr "(${self}.endOfPassWriteIndex ?? null)" }
+    pub fn set_endOfPassWriteIndex(self ∈ browser.GPURenderPassTimestampWrites, value ∈ 0..2^32-1) () { host stmt "${self}.endOfPassWriteIndex = ${value}" }
+}
+
+module browser/GPURenderPipeline {
+    pub fn label(self ∈ browser.GPURenderPipeline) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPURenderPipeline, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn getBindGroupLayout(self ∈ browser.GPURenderPipeline, index ∈ 0..2^32-1) (browser.GPUBindGroupLayout) { host expr "${self}.getBindGroupLayout(${index})" }
+}
+
+module browser/GPURenderPipelineDescriptor {
+    pub fn new(vertex ∈ browser.GPUVertexState, layout ∈ browser.GPUPipelineLayout) (browser.GPURenderPipelineDescriptor) { host expr "({ vertex: ${vertex}, layout: ${layout} })" }
+    pub fn vertex(self ∈ browser.GPURenderPipelineDescriptor) (browser.GPUVertexState) { host expr "${self}.vertex" }
+    pub fn set_vertex(self ∈ browser.GPURenderPipelineDescriptor, value ∈ browser.GPUVertexState) () { host stmt "${self}.vertex = ${value}" }
+    pub fn primitive(self ∈ browser.GPURenderPipelineDescriptor) (Option(browser.GPUPrimitiveState)) { host expr "(${self}.primitive ?? null)" }
+    pub fn set_primitive(self ∈ browser.GPURenderPipelineDescriptor, value ∈ browser.GPUPrimitiveState) () { host stmt "${self}.primitive = ${value}" }
+    pub fn depthStencil(self ∈ browser.GPURenderPipelineDescriptor) (Option(browser.GPUDepthStencilState)) { host expr "(${self}.depthStencil ?? null)" }
+    pub fn set_depthStencil(self ∈ browser.GPURenderPipelineDescriptor, value ∈ browser.GPUDepthStencilState) () { host stmt "${self}.depthStencil = ${value}" }
+    pub fn multisample(self ∈ browser.GPURenderPipelineDescriptor) (Option(browser.GPUMultisampleState)) { host expr "(${self}.multisample ?? null)" }
+    pub fn set_multisample(self ∈ browser.GPURenderPipelineDescriptor, value ∈ browser.GPUMultisampleState) () { host stmt "${self}.multisample = ${value}" }
+    pub fn fragment(self ∈ browser.GPURenderPipelineDescriptor) (Option(browser.GPUFragmentState)) { host expr "(${self}.fragment ?? null)" }
+    pub fn set_fragment(self ∈ browser.GPURenderPipelineDescriptor, value ∈ browser.GPUFragmentState) () { host stmt "${self}.fragment = ${value}" }
+}
+
+module browser/GPURequestAdapterOptions {
+    pub fn new() (browser.GPURequestAdapterOptions) { host expr "({})" }
+    pub fn featureLevel(self ∈ browser.GPURequestAdapterOptions) (Option(String)) { host expr "(${self}.featureLevel ?? null)" }
+    pub fn set_featureLevel(self ∈ browser.GPURequestAdapterOptions, value ∈ String) () { host stmt "${self}.featureLevel = ${value}" }
+    pub fn powerPreference(self ∈ browser.GPURequestAdapterOptions) (Option(browser.GPUPowerPreference)) { host expr "(${self}.powerPreference ?? null)" }
+    pub fn set_powerPreference(self ∈ browser.GPURequestAdapterOptions, value ∈ browser.GPUPowerPreference) () { host stmt "${self}.powerPreference = ${value}" }
+    pub fn forceFallbackAdapter(self ∈ browser.GPURequestAdapterOptions) (Option(Bool)) { host expr "(${self}.forceFallbackAdapter ?? null)" }
+    pub fn set_forceFallbackAdapter(self ∈ browser.GPURequestAdapterOptions, value ∈ Bool) () { host stmt "${self}.forceFallbackAdapter = ${value}" }
+    pub fn xrCompatible(self ∈ browser.GPURequestAdapterOptions) (Option(Bool)) { host expr "(${self}.xrCompatible ?? null)" }
+    pub fn set_xrCompatible(self ∈ browser.GPURequestAdapterOptions, value ∈ Bool) () { host stmt "${self}.xrCompatible = ${value}" }
+}
+
+module browser/GPUSampler {
+    pub fn label(self ∈ browser.GPUSampler) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUSampler, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUSamplerBindingLayout {
+    pub fn new() (browser.GPUSamplerBindingLayout) { host expr "({})" }
+    pub fn type(self ∈ browser.GPUSamplerBindingLayout) (Option(browser.GPUSamplerBindingType)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.GPUSamplerBindingLayout, value ∈ browser.GPUSamplerBindingType) () { host stmt "${self}.type = ${value}" }
+}
+
+module browser/GPUSamplerBindingType {
+    pub fn filtering() (browser.GPUSamplerBindingType) pure { host expr "\"filtering\"" }
+    pub fn non_filtering() (browser.GPUSamplerBindingType) pure { host expr "\"non-filtering\"" }
+    pub fn comparison() (browser.GPUSamplerBindingType) pure { host expr "\"comparison\"" }
+}
+
+module browser/GPUSamplerDescriptor {
+    pub fn new() (browser.GPUSamplerDescriptor) { host expr "({})" }
+    pub fn addressModeU(self ∈ browser.GPUSamplerDescriptor) (Option(browser.GPUAddressMode)) { host expr "(${self}.addressModeU ?? null)" }
+    pub fn set_addressModeU(self ∈ browser.GPUSamplerDescriptor, value ∈ browser.GPUAddressMode) () { host stmt "${self}.addressModeU = ${value}" }
+    pub fn addressModeV(self ∈ browser.GPUSamplerDescriptor) (Option(browser.GPUAddressMode)) { host expr "(${self}.addressModeV ?? null)" }
+    pub fn set_addressModeV(self ∈ browser.GPUSamplerDescriptor, value ∈ browser.GPUAddressMode) () { host stmt "${self}.addressModeV = ${value}" }
+    pub fn addressModeW(self ∈ browser.GPUSamplerDescriptor) (Option(browser.GPUAddressMode)) { host expr "(${self}.addressModeW ?? null)" }
+    pub fn set_addressModeW(self ∈ browser.GPUSamplerDescriptor, value ∈ browser.GPUAddressMode) () { host stmt "${self}.addressModeW = ${value}" }
+    pub fn magFilter(self ∈ browser.GPUSamplerDescriptor) (Option(browser.GPUFilterMode)) { host expr "(${self}.magFilter ?? null)" }
+    pub fn set_magFilter(self ∈ browser.GPUSamplerDescriptor, value ∈ browser.GPUFilterMode) () { host stmt "${self}.magFilter = ${value}" }
+    pub fn minFilter(self ∈ browser.GPUSamplerDescriptor) (Option(browser.GPUFilterMode)) { host expr "(${self}.minFilter ?? null)" }
+    pub fn set_minFilter(self ∈ browser.GPUSamplerDescriptor, value ∈ browser.GPUFilterMode) () { host stmt "${self}.minFilter = ${value}" }
+    pub fn mipmapFilter(self ∈ browser.GPUSamplerDescriptor) (Option(browser.GPUMipmapFilterMode)) { host expr "(${self}.mipmapFilter ?? null)" }
+    pub fn set_mipmapFilter(self ∈ browser.GPUSamplerDescriptor, value ∈ browser.GPUMipmapFilterMode) () { host stmt "${self}.mipmapFilter = ${value}" }
+    pub fn lodMinClamp(self ∈ browser.GPUSamplerDescriptor) (Option(F64)) { host expr "(${self}.lodMinClamp ?? null)" }
+    pub fn set_lodMinClamp(self ∈ browser.GPUSamplerDescriptor, value ∈ F64) () { host stmt "${self}.lodMinClamp = ${value}" }
+    pub fn lodMaxClamp(self ∈ browser.GPUSamplerDescriptor) (Option(F64)) { host expr "(${self}.lodMaxClamp ?? null)" }
+    pub fn set_lodMaxClamp(self ∈ browser.GPUSamplerDescriptor, value ∈ F64) () { host stmt "${self}.lodMaxClamp = ${value}" }
+    pub fn compare(self ∈ browser.GPUSamplerDescriptor) (Option(browser.GPUCompareFunction)) { host expr "(${self}.compare ?? null)" }
+    pub fn set_compare(self ∈ browser.GPUSamplerDescriptor, value ∈ browser.GPUCompareFunction) () { host stmt "${self}.compare = ${value}" }
+    pub fn maxAnisotropy(self ∈ browser.GPUSamplerDescriptor) (Option(0..65535)) { host expr "(${self}.maxAnisotropy ?? null)" }
+    pub fn set_maxAnisotropy(self ∈ browser.GPUSamplerDescriptor, value ∈ 0..65535) () { host stmt "${self}.maxAnisotropy = ${value}" }
+}
+
+module browser/GPUShaderModule {
+    pub fn getCompilationInfo(self ∈ browser.GPUShaderModule) (browser.Promise(browser.GPUCompilationInfo)) { host expr "${self}.getCompilationInfo()" }
+    pub fn label(self ∈ browser.GPUShaderModule) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUShaderModule, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUShaderModuleCompilationHint {
+    pub fn new(entryPoint ∈ String) (browser.GPUShaderModuleCompilationHint) { host expr "({ entryPoint: ${entryPoint} })" }
+    pub fn entryPoint(self ∈ browser.GPUShaderModuleCompilationHint) (String) { host expr "${self}.entryPoint" }
+    pub fn set_entryPoint(self ∈ browser.GPUShaderModuleCompilationHint, value ∈ String) () { host stmt "${self}.entryPoint = ${value}" }
+    pub fn layout(self ∈ browser.GPUShaderModuleCompilationHint) (Option(browser.Value)) { host expr "(${self}.layout ?? null)" }
+    pub fn set_layout(self ∈ browser.GPUShaderModuleCompilationHint, value ∈ browser.GPUPipelineLayout) () { host stmt "${self}.layout = ${value}" }
+    pub fn set_layout_GPUAutoLayoutMode(self ∈ browser.GPUShaderModuleCompilationHint, value ∈ browser.GPUAutoLayoutMode) () { host stmt "${self}.layout = ${value}" }
+}
+
+module browser/GPUShaderModuleDescriptor {
+    pub fn new(code ∈ String) (browser.GPUShaderModuleDescriptor) { host expr "({ code: ${code} })" }
+    pub fn code(self ∈ browser.GPUShaderModuleDescriptor) (String) { host expr "${self}.code" }
+    pub fn set_code(self ∈ browser.GPUShaderModuleDescriptor, value ∈ String) () { host stmt "${self}.code = ${value}" }
+    pub fn compilationHints(self ∈ browser.GPUShaderModuleDescriptor) (r ∈ Option(Array(browser.GPUShaderModuleCompilationHint))) ensure r ↦ _ { host expr "(${self}.compilationHints ?? null)" }
+    pub fn set_compilationHints(self ∈ browser.GPUShaderModuleDescriptor, value ∈ Array(browser.GPUShaderModuleCompilationHint)) () ensure value' == value && value' ↦ _ { host stmt "${self}.compilationHints = ${value}" }
+}
+
+module browser/GPUShaderStage {
+    pub fn VERTEX() (0x1..0x1) pure { host expr "GPUShaderStage.VERTEX" }
+    pub fn FRAGMENT() (0x2..0x2) pure { host expr "GPUShaderStage.FRAGMENT" }
+    pub fn COMPUTE() (0x4..0x4) pure { host expr "GPUShaderStage.COMPUTE" }
+}
+
+module browser/GPUStencilFaceState {
+    pub fn new() (browser.GPUStencilFaceState) { host expr "({})" }
+    pub fn compare(self ∈ browser.GPUStencilFaceState) (Option(browser.GPUCompareFunction)) { host expr "(${self}.compare ?? null)" }
+    pub fn set_compare(self ∈ browser.GPUStencilFaceState, value ∈ browser.GPUCompareFunction) () { host stmt "${self}.compare = ${value}" }
+    pub fn failOp(self ∈ browser.GPUStencilFaceState) (Option(browser.GPUStencilOperation)) { host expr "(${self}.failOp ?? null)" }
+    pub fn set_failOp(self ∈ browser.GPUStencilFaceState, value ∈ browser.GPUStencilOperation) () { host stmt "${self}.failOp = ${value}" }
+    pub fn depthFailOp(self ∈ browser.GPUStencilFaceState) (Option(browser.GPUStencilOperation)) { host expr "(${self}.depthFailOp ?? null)" }
+    pub fn set_depthFailOp(self ∈ browser.GPUStencilFaceState, value ∈ browser.GPUStencilOperation) () { host stmt "${self}.depthFailOp = ${value}" }
+    pub fn passOp(self ∈ browser.GPUStencilFaceState) (Option(browser.GPUStencilOperation)) { host expr "(${self}.passOp ?? null)" }
+    pub fn set_passOp(self ∈ browser.GPUStencilFaceState, value ∈ browser.GPUStencilOperation) () { host stmt "${self}.passOp = ${value}" }
+}
+
+module browser/GPUStencilOperation {
+    pub fn keep() (browser.GPUStencilOperation) pure { host expr "\"keep\"" }
+    pub fn zero() (browser.GPUStencilOperation) pure { host expr "\"zero\"" }
+    pub fn replace() (browser.GPUStencilOperation) pure { host expr "\"replace\"" }
+    pub fn invert() (browser.GPUStencilOperation) pure { host expr "\"invert\"" }
+    pub fn increment_clamp() (browser.GPUStencilOperation) pure { host expr "\"increment-clamp\"" }
+    pub fn decrement_clamp() (browser.GPUStencilOperation) pure { host expr "\"decrement-clamp\"" }
+    pub fn increment_wrap() (browser.GPUStencilOperation) pure { host expr "\"increment-wrap\"" }
+    pub fn decrement_wrap() (browser.GPUStencilOperation) pure { host expr "\"decrement-wrap\"" }
+}
+
+module browser/GPUStorageTextureAccess {
+    pub fn write_only() (browser.GPUStorageTextureAccess) pure { host expr "\"write-only\"" }
+    pub fn read_only() (browser.GPUStorageTextureAccess) pure { host expr "\"read-only\"" }
+    pub fn read_write() (browser.GPUStorageTextureAccess) pure { host expr "\"read-write\"" }
+}
+
+module browser/GPUStorageTextureBindingLayout {
+    pub fn new(format ∈ browser.GPUTextureFormat) (browser.GPUStorageTextureBindingLayout) { host expr "({ format: ${format} })" }
+    pub fn access(self ∈ browser.GPUStorageTextureBindingLayout) (Option(browser.GPUStorageTextureAccess)) { host expr "(${self}.access ?? null)" }
+    pub fn set_access(self ∈ browser.GPUStorageTextureBindingLayout, value ∈ browser.GPUStorageTextureAccess) () { host stmt "${self}.access = ${value}" }
+    pub fn format(self ∈ browser.GPUStorageTextureBindingLayout) (browser.GPUTextureFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.GPUStorageTextureBindingLayout, value ∈ browser.GPUTextureFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn viewDimension(self ∈ browser.GPUStorageTextureBindingLayout) (Option(browser.GPUTextureViewDimension)) { host expr "(${self}.viewDimension ?? null)" }
+    pub fn set_viewDimension(self ∈ browser.GPUStorageTextureBindingLayout, value ∈ browser.GPUTextureViewDimension) () { host stmt "${self}.viewDimension = ${value}" }
+}
+
+module browser/GPUStoreOp {
+    pub fn store() (browser.GPUStoreOp) pure { host expr "\"store\"" }
+    pub fn discard() (browser.GPUStoreOp) pure { host expr "\"discard\"" }
+}
+
+module browser/GPUSupportedFeatures {
+    pub fn forEach(self ∈ browser.GPUSupportedFeatures, callback ∈ fn(value ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.GPUSupportedFeatures) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.GPUSupportedFeatures) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.GPUSupportedFeatures, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+}
+
+module browser/GPUSupportedLimits {
+    pub fn maxTextureDimension1D(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxTextureDimension1D" }
+    pub fn maxTextureDimension2D(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxTextureDimension2D" }
+    pub fn maxTextureDimension3D(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxTextureDimension3D" }
+    pub fn maxTextureArrayLayers(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxTextureArrayLayers" }
+    pub fn maxBindGroups(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxBindGroups" }
+    pub fn maxBindGroupsPlusVertexBuffers(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxBindGroupsPlusVertexBuffers" }
+    pub fn maxBindingsPerBindGroup(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxBindingsPerBindGroup" }
+    pub fn maxDynamicUniformBuffersPerPipelineLayout(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxDynamicUniformBuffersPerPipelineLayout" }
+    pub fn maxDynamicStorageBuffersPerPipelineLayout(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxDynamicStorageBuffersPerPipelineLayout" }
+    pub fn maxSampledTexturesPerShaderStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxSampledTexturesPerShaderStage" }
+    pub fn maxSamplersPerShaderStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxSamplersPerShaderStage" }
+    pub fn maxStorageBuffersPerShaderStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxStorageBuffersPerShaderStage" }
+    pub fn maxStorageBuffersInVertexStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxStorageBuffersInVertexStage" }
+    pub fn maxStorageBuffersInFragmentStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxStorageBuffersInFragmentStage" }
+    pub fn maxStorageTexturesPerShaderStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxStorageTexturesPerShaderStage" }
+    pub fn maxStorageTexturesInVertexStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxStorageTexturesInVertexStage" }
+    pub fn maxStorageTexturesInFragmentStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxStorageTexturesInFragmentStage" }
+    pub fn maxUniformBuffersPerShaderStage(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxUniformBuffersPerShaderStage" }
+    pub fn maxUniformBufferBindingSize(self ∈ browser.GPUSupportedLimits) (0..2^53-1) { host expr "${self}.maxUniformBufferBindingSize" }
+    pub fn maxStorageBufferBindingSize(self ∈ browser.GPUSupportedLimits) (0..2^53-1) { host expr "${self}.maxStorageBufferBindingSize" }
+    pub fn minUniformBufferOffsetAlignment(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.minUniformBufferOffsetAlignment" }
+    pub fn minStorageBufferOffsetAlignment(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.minStorageBufferOffsetAlignment" }
+    pub fn maxVertexBuffers(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxVertexBuffers" }
+    pub fn maxBufferSize(self ∈ browser.GPUSupportedLimits) (0..2^53-1) { host expr "${self}.maxBufferSize" }
+    pub fn maxVertexAttributes(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxVertexAttributes" }
+    pub fn maxVertexBufferArrayStride(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxVertexBufferArrayStride" }
+    pub fn maxInterStageShaderVariables(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxInterStageShaderVariables" }
+    pub fn maxColorAttachments(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxColorAttachments" }
+    pub fn maxColorAttachmentBytesPerSample(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxColorAttachmentBytesPerSample" }
+    pub fn maxComputeWorkgroupStorageSize(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxComputeWorkgroupStorageSize" }
+    pub fn maxComputeInvocationsPerWorkgroup(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxComputeInvocationsPerWorkgroup" }
+    pub fn maxComputeWorkgroupSizeX(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxComputeWorkgroupSizeX" }
+    pub fn maxComputeWorkgroupSizeY(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxComputeWorkgroupSizeY" }
+    pub fn maxComputeWorkgroupSizeZ(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxComputeWorkgroupSizeZ" }
+    pub fn maxComputeWorkgroupsPerDimension(self ∈ browser.GPUSupportedLimits) (0..2^32-1) { host expr "${self}.maxComputeWorkgroupsPerDimension" }
+}
+
+module browser/GPUTexelCopyBufferInfo {
+    pub fn new(buffer ∈ browser.GPUBuffer) (browser.GPUTexelCopyBufferInfo) { host expr "({ buffer: ${buffer} })" }
+    pub fn buffer(self ∈ browser.GPUTexelCopyBufferInfo) (browser.GPUBuffer) { host expr "${self}.buffer" }
+    pub fn set_buffer(self ∈ browser.GPUTexelCopyBufferInfo, value ∈ browser.GPUBuffer) () { host stmt "${self}.buffer = ${value}" }
+}
+
+module browser/GPUTexelCopyBufferLayout {
+    pub fn new() (browser.GPUTexelCopyBufferLayout) { host expr "({})" }
+    pub fn offset(self ∈ browser.GPUTexelCopyBufferLayout) (Option(0..2^53-1)) { host expr "(${self}.offset ?? null)" }
+    pub fn set_offset(self ∈ browser.GPUTexelCopyBufferLayout, value ∈ 0..2^53-1) () { host stmt "${self}.offset = ${value}" }
+    pub fn bytesPerRow(self ∈ browser.GPUTexelCopyBufferLayout) (Option(0..2^32-1)) { host expr "(${self}.bytesPerRow ?? null)" }
+    pub fn set_bytesPerRow(self ∈ browser.GPUTexelCopyBufferLayout, value ∈ 0..2^32-1) () { host stmt "${self}.bytesPerRow = ${value}" }
+    pub fn rowsPerImage(self ∈ browser.GPUTexelCopyBufferLayout) (Option(0..2^32-1)) { host expr "(${self}.rowsPerImage ?? null)" }
+    pub fn set_rowsPerImage(self ∈ browser.GPUTexelCopyBufferLayout, value ∈ 0..2^32-1) () { host stmt "${self}.rowsPerImage = ${value}" }
+}
+
+module browser/GPUTexelCopyTextureInfo {
+    pub fn new(texture ∈ browser.GPUTexture) (browser.GPUTexelCopyTextureInfo) { host expr "({ texture: ${texture} })" }
+    pub fn texture(self ∈ browser.GPUTexelCopyTextureInfo) (browser.GPUTexture) { host expr "${self}.texture" }
+    pub fn set_texture(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ browser.GPUTexture) () { host stmt "${self}.texture = ${value}" }
+    pub fn mipLevel(self ∈ browser.GPUTexelCopyTextureInfo) (Option(0..2^32-1)) { host expr "(${self}.mipLevel ?? null)" }
+    pub fn set_mipLevel(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ 0..2^32-1) () { host stmt "${self}.mipLevel = ${value}" }
+    pub fn origin(self ∈ browser.GPUTexelCopyTextureInfo) (Option(browser.Value)) { host expr "(${self}.origin ?? null)" }
+    pub fn set_origin(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.origin = ${value}" }
+    pub fn set_origin_GPUOrigin3DDict(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ browser.GPUOrigin3DDict) () { host stmt "${self}.origin = ${value}" }
+    pub fn aspect(self ∈ browser.GPUTexelCopyTextureInfo) (Option(browser.GPUTextureAspect)) { host expr "(${self}.aspect ?? null)" }
+    pub fn set_aspect(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ browser.GPUTextureAspect) () { host stmt "${self}.aspect = ${value}" }
+}
+
+module browser/GPUTexture {
+    pub fn createView(self ∈ browser.GPUTexture) (browser.GPUTextureView) { host expr "${self}.createView()" }
+    pub fn createView1(self ∈ browser.GPUTexture, descriptor ∈ browser.GPUTextureViewDescriptor) (browser.GPUTextureView) { host expr "${self}.createView(${descriptor})" }
+    pub fn destroy(self ∈ browser.GPUTexture) () { host stmt "${self}.destroy()" }
+    pub fn width(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.height" }
+    pub fn depthOrArrayLayers(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.depthOrArrayLayers" }
+    pub fn mipLevelCount(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.mipLevelCount" }
+    pub fn sampleCount(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.sampleCount" }
+    pub fn dimension(self ∈ browser.GPUTexture) (browser.GPUTextureDimension) { host expr "${self}.dimension" }
+    pub fn format(self ∈ browser.GPUTexture) (browser.GPUTextureFormat) { host expr "${self}.format" }
+    pub fn usage(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.usage" }
+    pub fn label(self ∈ browser.GPUTexture) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUTexture, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUTextureAspect {
+    pub fn all() (browser.GPUTextureAspect) pure { host expr "\"all\"" }
+    pub fn stencil_only() (browser.GPUTextureAspect) pure { host expr "\"stencil-only\"" }
+    pub fn depth_only() (browser.GPUTextureAspect) pure { host expr "\"depth-only\"" }
+}
+
+module browser/GPUTextureBindingLayout {
+    pub fn new() (browser.GPUTextureBindingLayout) { host expr "({})" }
+    pub fn sampleType(self ∈ browser.GPUTextureBindingLayout) (Option(browser.GPUTextureSampleType)) { host expr "(${self}.sampleType ?? null)" }
+    pub fn set_sampleType(self ∈ browser.GPUTextureBindingLayout, value ∈ browser.GPUTextureSampleType) () { host stmt "${self}.sampleType = ${value}" }
+    pub fn viewDimension(self ∈ browser.GPUTextureBindingLayout) (Option(browser.GPUTextureViewDimension)) { host expr "(${self}.viewDimension ?? null)" }
+    pub fn set_viewDimension(self ∈ browser.GPUTextureBindingLayout, value ∈ browser.GPUTextureViewDimension) () { host stmt "${self}.viewDimension = ${value}" }
+    pub fn multisampled(self ∈ browser.GPUTextureBindingLayout) (Option(Bool)) { host expr "(${self}.multisampled ?? null)" }
+    pub fn set_multisampled(self ∈ browser.GPUTextureBindingLayout, value ∈ Bool) () { host stmt "${self}.multisampled = ${value}" }
+}
+
+module browser/GPUTextureDescriptor {
+    pub fn new(size ∈ Array(0..2^32-1), format ∈ browser.GPUTextureFormat, usage ∈ 0..2^32-1) (browser.GPUTextureDescriptor) { host expr "({ size: ${size}, format: ${format}, usage: ${usage} })" }
+    pub fn size(self ∈ browser.GPUTextureDescriptor) (browser.Value) { host expr "${self}.size" }
+    pub fn set_size(self ∈ browser.GPUTextureDescriptor, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.size = ${value}" }
+    pub fn set_size_GPUExtent3DDict(self ∈ browser.GPUTextureDescriptor, value ∈ browser.GPUExtent3DDict) () { host stmt "${self}.size = ${value}" }
+    pub fn mipLevelCount(self ∈ browser.GPUTextureDescriptor) (Option(0..2^32-1)) { host expr "(${self}.mipLevelCount ?? null)" }
+    pub fn set_mipLevelCount(self ∈ browser.GPUTextureDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.mipLevelCount = ${value}" }
+    pub fn sampleCount(self ∈ browser.GPUTextureDescriptor) (Option(0..2^32-1)) { host expr "(${self}.sampleCount ?? null)" }
+    pub fn set_sampleCount(self ∈ browser.GPUTextureDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.sampleCount = ${value}" }
+    pub fn dimension(self ∈ browser.GPUTextureDescriptor) (Option(browser.GPUTextureDimension)) { host expr "(${self}.dimension ?? null)" }
+    pub fn set_dimension(self ∈ browser.GPUTextureDescriptor, value ∈ browser.GPUTextureDimension) () { host stmt "${self}.dimension = ${value}" }
+    pub fn format(self ∈ browser.GPUTextureDescriptor) (browser.GPUTextureFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.GPUTextureDescriptor, value ∈ browser.GPUTextureFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn usage(self ∈ browser.GPUTextureDescriptor) (0..2^32-1) { host expr "${self}.usage" }
+    pub fn set_usage(self ∈ browser.GPUTextureDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.usage = ${value}" }
+    pub fn viewFormats(self ∈ browser.GPUTextureDescriptor) (r ∈ Option(Array(browser.GPUTextureFormat))) ensure r ↦ _ { host expr "(${self}.viewFormats ?? null)" }
+    pub fn set_viewFormats(self ∈ browser.GPUTextureDescriptor, value ∈ Array(browser.GPUTextureFormat)) () ensure value' == value && value' ↦ _ { host stmt "${self}.viewFormats = ${value}" }
+}
+
+module browser/GPUTextureDimension {
+    pub fn `-1d`() (browser.GPUTextureDimension) pure { host expr "\"1d\"" }
+    pub fn `-2d`() (browser.GPUTextureDimension) pure { host expr "\"2d\"" }
+    pub fn `-3d`() (browser.GPUTextureDimension) pure { host expr "\"3d\"" }
+}
+
+module browser/GPUTextureFormat {
+    pub fn r8unorm() (browser.GPUTextureFormat) pure { host expr "\"r8unorm\"" }
+    pub fn r8snorm() (browser.GPUTextureFormat) pure { host expr "\"r8snorm\"" }
+    pub fn r8uint() (browser.GPUTextureFormat) pure { host expr "\"r8uint\"" }
+    pub fn r8sint() (browser.GPUTextureFormat) pure { host expr "\"r8sint\"" }
+    pub fn r16unorm() (browser.GPUTextureFormat) pure { host expr "\"r16unorm\"" }
+    pub fn r16snorm() (browser.GPUTextureFormat) pure { host expr "\"r16snorm\"" }
+    pub fn r16uint() (browser.GPUTextureFormat) pure { host expr "\"r16uint\"" }
+    pub fn r16sint() (browser.GPUTextureFormat) pure { host expr "\"r16sint\"" }
+    pub fn r16float() (browser.GPUTextureFormat) pure { host expr "\"r16float\"" }
+    pub fn rg8unorm() (browser.GPUTextureFormat) pure { host expr "\"rg8unorm\"" }
+    pub fn rg8snorm() (browser.GPUTextureFormat) pure { host expr "\"rg8snorm\"" }
+    pub fn rg8uint() (browser.GPUTextureFormat) pure { host expr "\"rg8uint\"" }
+    pub fn rg8sint() (browser.GPUTextureFormat) pure { host expr "\"rg8sint\"" }
+    pub fn r32uint() (browser.GPUTextureFormat) pure { host expr "\"r32uint\"" }
+    pub fn r32sint() (browser.GPUTextureFormat) pure { host expr "\"r32sint\"" }
+    pub fn r32float() (browser.GPUTextureFormat) pure { host expr "\"r32float\"" }
+    pub fn rg16unorm() (browser.GPUTextureFormat) pure { host expr "\"rg16unorm\"" }
+    pub fn rg16snorm() (browser.GPUTextureFormat) pure { host expr "\"rg16snorm\"" }
+    pub fn rg16uint() (browser.GPUTextureFormat) pure { host expr "\"rg16uint\"" }
+    pub fn rg16sint() (browser.GPUTextureFormat) pure { host expr "\"rg16sint\"" }
+    pub fn rg16float() (browser.GPUTextureFormat) pure { host expr "\"rg16float\"" }
+    pub fn rgba8unorm() (browser.GPUTextureFormat) pure { host expr "\"rgba8unorm\"" }
+    pub fn rgba8unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"rgba8unorm-srgb\"" }
+    pub fn rgba8snorm() (browser.GPUTextureFormat) pure { host expr "\"rgba8snorm\"" }
+    pub fn rgba8uint() (browser.GPUTextureFormat) pure { host expr "\"rgba8uint\"" }
+    pub fn rgba8sint() (browser.GPUTextureFormat) pure { host expr "\"rgba8sint\"" }
+    pub fn bgra8unorm() (browser.GPUTextureFormat) pure { host expr "\"bgra8unorm\"" }
+    pub fn bgra8unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"bgra8unorm-srgb\"" }
+    pub fn rgb9e5ufloat() (browser.GPUTextureFormat) pure { host expr "\"rgb9e5ufloat\"" }
+    pub fn rgb10a2uint() (browser.GPUTextureFormat) pure { host expr "\"rgb10a2uint\"" }
+    pub fn rgb10a2unorm() (browser.GPUTextureFormat) pure { host expr "\"rgb10a2unorm\"" }
+    pub fn rg11b10ufloat() (browser.GPUTextureFormat) pure { host expr "\"rg11b10ufloat\"" }
+    pub fn rg32uint() (browser.GPUTextureFormat) pure { host expr "\"rg32uint\"" }
+    pub fn rg32sint() (browser.GPUTextureFormat) pure { host expr "\"rg32sint\"" }
+    pub fn rg32float() (browser.GPUTextureFormat) pure { host expr "\"rg32float\"" }
+    pub fn rgba16unorm() (browser.GPUTextureFormat) pure { host expr "\"rgba16unorm\"" }
+    pub fn rgba16snorm() (browser.GPUTextureFormat) pure { host expr "\"rgba16snorm\"" }
+    pub fn rgba16uint() (browser.GPUTextureFormat) pure { host expr "\"rgba16uint\"" }
+    pub fn rgba16sint() (browser.GPUTextureFormat) pure { host expr "\"rgba16sint\"" }
+    pub fn rgba16float() (browser.GPUTextureFormat) pure { host expr "\"rgba16float\"" }
+    pub fn rgba32uint() (browser.GPUTextureFormat) pure { host expr "\"rgba32uint\"" }
+    pub fn rgba32sint() (browser.GPUTextureFormat) pure { host expr "\"rgba32sint\"" }
+    pub fn rgba32float() (browser.GPUTextureFormat) pure { host expr "\"rgba32float\"" }
+    pub fn stencil8() (browser.GPUTextureFormat) pure { host expr "\"stencil8\"" }
+    pub fn depth16unorm() (browser.GPUTextureFormat) pure { host expr "\"depth16unorm\"" }
+    pub fn depth24plus() (browser.GPUTextureFormat) pure { host expr "\"depth24plus\"" }
+    pub fn depth24plus_stencil8() (browser.GPUTextureFormat) pure { host expr "\"depth24plus-stencil8\"" }
+    pub fn depth32float() (browser.GPUTextureFormat) pure { host expr "\"depth32float\"" }
+    pub fn depth32float_stencil8() (browser.GPUTextureFormat) pure { host expr "\"depth32float-stencil8\"" }
+    pub fn bc1_rgba_unorm() (browser.GPUTextureFormat) pure { host expr "\"bc1-rgba-unorm\"" }
+    pub fn bc1_rgba_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"bc1-rgba-unorm-srgb\"" }
+    pub fn bc2_rgba_unorm() (browser.GPUTextureFormat) pure { host expr "\"bc2-rgba-unorm\"" }
+    pub fn bc2_rgba_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"bc2-rgba-unorm-srgb\"" }
+    pub fn bc3_rgba_unorm() (browser.GPUTextureFormat) pure { host expr "\"bc3-rgba-unorm\"" }
+    pub fn bc3_rgba_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"bc3-rgba-unorm-srgb\"" }
+    pub fn bc4_r_unorm() (browser.GPUTextureFormat) pure { host expr "\"bc4-r-unorm\"" }
+    pub fn bc4_r_snorm() (browser.GPUTextureFormat) pure { host expr "\"bc4-r-snorm\"" }
+    pub fn bc5_rg_unorm() (browser.GPUTextureFormat) pure { host expr "\"bc5-rg-unorm\"" }
+    pub fn bc5_rg_snorm() (browser.GPUTextureFormat) pure { host expr "\"bc5-rg-snorm\"" }
+    pub fn bc6h_rgb_ufloat() (browser.GPUTextureFormat) pure { host expr "\"bc6h-rgb-ufloat\"" }
+    pub fn bc6h_rgb_float() (browser.GPUTextureFormat) pure { host expr "\"bc6h-rgb-float\"" }
+    pub fn bc7_rgba_unorm() (browser.GPUTextureFormat) pure { host expr "\"bc7-rgba-unorm\"" }
+    pub fn bc7_rgba_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"bc7-rgba-unorm-srgb\"" }
+    pub fn etc2_rgb8unorm() (browser.GPUTextureFormat) pure { host expr "\"etc2-rgb8unorm\"" }
+    pub fn etc2_rgb8unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"etc2-rgb8unorm-srgb\"" }
+    pub fn etc2_rgb8a1unorm() (browser.GPUTextureFormat) pure { host expr "\"etc2-rgb8a1unorm\"" }
+    pub fn etc2_rgb8a1unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"etc2-rgb8a1unorm-srgb\"" }
+    pub fn etc2_rgba8unorm() (browser.GPUTextureFormat) pure { host expr "\"etc2-rgba8unorm\"" }
+    pub fn etc2_rgba8unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"etc2-rgba8unorm-srgb\"" }
+    pub fn eac_r11unorm() (browser.GPUTextureFormat) pure { host expr "\"eac-r11unorm\"" }
+    pub fn eac_r11snorm() (browser.GPUTextureFormat) pure { host expr "\"eac-r11snorm\"" }
+    pub fn eac_rg11unorm() (browser.GPUTextureFormat) pure { host expr "\"eac-rg11unorm\"" }
+    pub fn eac_rg11snorm() (browser.GPUTextureFormat) pure { host expr "\"eac-rg11snorm\"" }
+    pub fn astc_4x4_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-4x4-unorm\"" }
+    pub fn astc_4x4_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-4x4-unorm-srgb\"" }
+    pub fn astc_5x4_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-5x4-unorm\"" }
+    pub fn astc_5x4_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-5x4-unorm-srgb\"" }
+    pub fn astc_5x5_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-5x5-unorm\"" }
+    pub fn astc_5x5_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-5x5-unorm-srgb\"" }
+    pub fn astc_6x5_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-6x5-unorm\"" }
+    pub fn astc_6x5_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-6x5-unorm-srgb\"" }
+    pub fn astc_6x6_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-6x6-unorm\"" }
+    pub fn astc_6x6_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-6x6-unorm-srgb\"" }
+    pub fn astc_8x5_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-8x5-unorm\"" }
+    pub fn astc_8x5_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-8x5-unorm-srgb\"" }
+    pub fn astc_8x6_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-8x6-unorm\"" }
+    pub fn astc_8x6_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-8x6-unorm-srgb\"" }
+    pub fn astc_8x8_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-8x8-unorm\"" }
+    pub fn astc_8x8_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-8x8-unorm-srgb\"" }
+    pub fn astc_10x5_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-10x5-unorm\"" }
+    pub fn astc_10x5_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-10x5-unorm-srgb\"" }
+    pub fn astc_10x6_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-10x6-unorm\"" }
+    pub fn astc_10x6_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-10x6-unorm-srgb\"" }
+    pub fn astc_10x8_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-10x8-unorm\"" }
+    pub fn astc_10x8_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-10x8-unorm-srgb\"" }
+    pub fn astc_10x10_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-10x10-unorm\"" }
+    pub fn astc_10x10_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-10x10-unorm-srgb\"" }
+    pub fn astc_12x10_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-12x10-unorm\"" }
+    pub fn astc_12x10_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-12x10-unorm-srgb\"" }
+    pub fn astc_12x12_unorm() (browser.GPUTextureFormat) pure { host expr "\"astc-12x12-unorm\"" }
+    pub fn astc_12x12_unorm_srgb() (browser.GPUTextureFormat) pure { host expr "\"astc-12x12-unorm-srgb\"" }
+}
+
+module browser/GPUTextureSampleType {
+    pub fn float() (browser.GPUTextureSampleType) pure { host expr "\"float\"" }
+    pub fn unfilterable_float() (browser.GPUTextureSampleType) pure { host expr "\"unfilterable-float\"" }
+    pub fn depth() (browser.GPUTextureSampleType) pure { host expr "\"depth\"" }
+    pub fn sint() (browser.GPUTextureSampleType) pure { host expr "\"sint\"" }
+    pub fn uint() (browser.GPUTextureSampleType) pure { host expr "\"uint\"" }
+}
+
+module browser/GPUTextureUsage {
+    pub fn COPY_SRC() (0x01..0x01) pure { host expr "GPUTextureUsage.COPY_SRC" }
+    pub fn COPY_DST() (0x02..0x02) pure { host expr "GPUTextureUsage.COPY_DST" }
+    pub fn TEXTURE_BINDING() (0x04..0x04) pure { host expr "GPUTextureUsage.TEXTURE_BINDING" }
+    pub fn STORAGE_BINDING() (0x08..0x08) pure { host expr "GPUTextureUsage.STORAGE_BINDING" }
+    pub fn RENDER_ATTACHMENT() (0x10..0x10) pure { host expr "GPUTextureUsage.RENDER_ATTACHMENT" }
+    pub fn TRANSIENT_ATTACHMENT() (0x20..0x20) pure { host expr "GPUTextureUsage.TRANSIENT_ATTACHMENT" }
+}
+
+module browser/GPUTextureView {
+    pub fn label(self ∈ browser.GPUTextureView) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.GPUTextureView, value ∈ String) () { host stmt "${self}.label = ${value}" }
+}
+
+module browser/GPUTextureViewDescriptor {
+    pub fn new() (browser.GPUTextureViewDescriptor) { host expr "({})" }
+    pub fn format(self ∈ browser.GPUTextureViewDescriptor) (Option(browser.GPUTextureFormat)) { host expr "(${self}.format ?? null)" }
+    pub fn set_format(self ∈ browser.GPUTextureViewDescriptor, value ∈ browser.GPUTextureFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn dimension(self ∈ browser.GPUTextureViewDescriptor) (Option(browser.GPUTextureViewDimension)) { host expr "(${self}.dimension ?? null)" }
+    pub fn set_dimension(self ∈ browser.GPUTextureViewDescriptor, value ∈ browser.GPUTextureViewDimension) () { host stmt "${self}.dimension = ${value}" }
+    pub fn usage(self ∈ browser.GPUTextureViewDescriptor) (Option(0..2^32-1)) { host expr "(${self}.usage ?? null)" }
+    pub fn set_usage(self ∈ browser.GPUTextureViewDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.usage = ${value}" }
+    pub fn aspect(self ∈ browser.GPUTextureViewDescriptor) (Option(browser.GPUTextureAspect)) { host expr "(${self}.aspect ?? null)" }
+    pub fn set_aspect(self ∈ browser.GPUTextureViewDescriptor, value ∈ browser.GPUTextureAspect) () { host stmt "${self}.aspect = ${value}" }
+    pub fn baseMipLevel(self ∈ browser.GPUTextureViewDescriptor) (Option(0..2^32-1)) { host expr "(${self}.baseMipLevel ?? null)" }
+    pub fn set_baseMipLevel(self ∈ browser.GPUTextureViewDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.baseMipLevel = ${value}" }
+    pub fn mipLevelCount(self ∈ browser.GPUTextureViewDescriptor) (Option(0..2^32-1)) { host expr "(${self}.mipLevelCount ?? null)" }
+    pub fn set_mipLevelCount(self ∈ browser.GPUTextureViewDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.mipLevelCount = ${value}" }
+    pub fn baseArrayLayer(self ∈ browser.GPUTextureViewDescriptor) (Option(0..2^32-1)) { host expr "(${self}.baseArrayLayer ?? null)" }
+    pub fn set_baseArrayLayer(self ∈ browser.GPUTextureViewDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.baseArrayLayer = ${value}" }
+    pub fn arrayLayerCount(self ∈ browser.GPUTextureViewDescriptor) (Option(0..2^32-1)) { host expr "(${self}.arrayLayerCount ?? null)" }
+    pub fn set_arrayLayerCount(self ∈ browser.GPUTextureViewDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.arrayLayerCount = ${value}" }
+    pub fn swizzle(self ∈ browser.GPUTextureViewDescriptor) (Option(String)) { host expr "(${self}.swizzle ?? null)" }
+    pub fn set_swizzle(self ∈ browser.GPUTextureViewDescriptor, value ∈ String) () { host stmt "${self}.swizzle = ${value}" }
+}
+
+module browser/GPUTextureViewDimension {
+    pub fn `-1d`() (browser.GPUTextureViewDimension) pure { host expr "\"1d\"" }
+    pub fn `-2d`() (browser.GPUTextureViewDimension) pure { host expr "\"2d\"" }
+    pub fn `-2d-array`() (browser.GPUTextureViewDimension) pure { host expr "\"2d-array\"" }
+    pub fn cube() (browser.GPUTextureViewDimension) pure { host expr "\"cube\"" }
+    pub fn cube_array() (browser.GPUTextureViewDimension) pure { host expr "\"cube-array\"" }
+    pub fn `-3d`() (browser.GPUTextureViewDimension) pure { host expr "\"3d\"" }
+}
+
+module browser/GPUUncapturedErrorEvent {
+    pub fn new(type ∈ String, gpuUncapturedErrorEventInitDict ∈ browser.GPUUncapturedErrorEventInit) (browser.GPUUncapturedErrorEvent) { host expr "new GPUUncapturedErrorEvent(${type}, ${gpuUncapturedErrorEventInitDict})" }
+    pub fn error(self ∈ browser.GPUUncapturedErrorEvent) (browser.GPUError) { host expr "${self}.error" }
+}
+
+module browser/GPUUncapturedErrorEventInit {
+    pub fn new(error ∈ browser.GPUError) (browser.GPUUncapturedErrorEventInit) { host expr "({ error: ${error} })" }
+    pub fn error(self ∈ browser.GPUUncapturedErrorEventInit) (browser.GPUError) { host expr "${self}.error" }
+    pub fn set_error(self ∈ browser.GPUUncapturedErrorEventInit, value ∈ browser.GPUError) () { host stmt "${self}.error = ${value}" }
+}
+
+module browser/GPUValidationError {
+    pub fn new(message ∈ String) (browser.GPUValidationError) { host expr "new GPUValidationError(${message})" }
+}
+
+module browser/GPUVertexAttribute {
+    pub fn new(format ∈ browser.GPUVertexFormat, offset ∈ 0..2^53-1, shaderLocation ∈ 0..2^32-1) (browser.GPUVertexAttribute) { host expr "({ format: ${format}, offset: ${offset}, shaderLocation: ${shaderLocation} })" }
+    pub fn format(self ∈ browser.GPUVertexAttribute) (browser.GPUVertexFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.GPUVertexAttribute, value ∈ browser.GPUVertexFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn offset(self ∈ browser.GPUVertexAttribute) (0..2^53-1) { host expr "${self}.offset" }
+    pub fn set_offset(self ∈ browser.GPUVertexAttribute, value ∈ 0..2^53-1) () { host stmt "${self}.offset = ${value}" }
+    pub fn shaderLocation(self ∈ browser.GPUVertexAttribute) (0..2^32-1) { host expr "${self}.shaderLocation" }
+    pub fn set_shaderLocation(self ∈ browser.GPUVertexAttribute, value ∈ 0..2^32-1) () { host stmt "${self}.shaderLocation = ${value}" }
+}
+
+module browser/GPUVertexBufferLayout {
+    pub fn new(arrayStride ∈ 0..2^53-1, attributes ∈ Array(browser.GPUVertexAttribute)) (browser.GPUVertexBufferLayout) { host expr "({ arrayStride: ${arrayStride}, attributes: ${attributes} })" }
+    pub fn arrayStride(self ∈ browser.GPUVertexBufferLayout) (0..2^53-1) { host expr "${self}.arrayStride" }
+    pub fn set_arrayStride(self ∈ browser.GPUVertexBufferLayout, value ∈ 0..2^53-1) () { host stmt "${self}.arrayStride = ${value}" }
+    pub fn stepMode(self ∈ browser.GPUVertexBufferLayout) (Option(browser.GPUVertexStepMode)) { host expr "(${self}.stepMode ?? null)" }
+    pub fn set_stepMode(self ∈ browser.GPUVertexBufferLayout, value ∈ browser.GPUVertexStepMode) () { host stmt "${self}.stepMode = ${value}" }
+    pub fn attributes(self ∈ browser.GPUVertexBufferLayout) (r ∈ Array(browser.GPUVertexAttribute)) ensure r ↦ _ { host expr "${self}.attributes" }
+    pub fn set_attributes(self ∈ browser.GPUVertexBufferLayout, value ∈ Array(browser.GPUVertexAttribute)) () ensure value' == value && value' ↦ _ { host stmt "${self}.attributes = ${value}" }
+}
+
+module browser/GPUVertexFormat {
+    pub fn uint8() (browser.GPUVertexFormat) pure { host expr "\"uint8\"" }
+    pub fn uint8x2() (browser.GPUVertexFormat) pure { host expr "\"uint8x2\"" }
+    pub fn uint8x4() (browser.GPUVertexFormat) pure { host expr "\"uint8x4\"" }
+    pub fn sint8() (browser.GPUVertexFormat) pure { host expr "\"sint8\"" }
+    pub fn sint8x2() (browser.GPUVertexFormat) pure { host expr "\"sint8x2\"" }
+    pub fn sint8x4() (browser.GPUVertexFormat) pure { host expr "\"sint8x4\"" }
+    pub fn unorm8() (browser.GPUVertexFormat) pure { host expr "\"unorm8\"" }
+    pub fn unorm8x2() (browser.GPUVertexFormat) pure { host expr "\"unorm8x2\"" }
+    pub fn unorm8x4() (browser.GPUVertexFormat) pure { host expr "\"unorm8x4\"" }
+    pub fn snorm8() (browser.GPUVertexFormat) pure { host expr "\"snorm8\"" }
+    pub fn snorm8x2() (browser.GPUVertexFormat) pure { host expr "\"snorm8x2\"" }
+    pub fn snorm8x4() (browser.GPUVertexFormat) pure { host expr "\"snorm8x4\"" }
+    pub fn uint16() (browser.GPUVertexFormat) pure { host expr "\"uint16\"" }
+    pub fn uint16x2() (browser.GPUVertexFormat) pure { host expr "\"uint16x2\"" }
+    pub fn uint16x4() (browser.GPUVertexFormat) pure { host expr "\"uint16x4\"" }
+    pub fn sint16() (browser.GPUVertexFormat) pure { host expr "\"sint16\"" }
+    pub fn sint16x2() (browser.GPUVertexFormat) pure { host expr "\"sint16x2\"" }
+    pub fn sint16x4() (browser.GPUVertexFormat) pure { host expr "\"sint16x4\"" }
+    pub fn unorm16() (browser.GPUVertexFormat) pure { host expr "\"unorm16\"" }
+    pub fn unorm16x2() (browser.GPUVertexFormat) pure { host expr "\"unorm16x2\"" }
+    pub fn unorm16x4() (browser.GPUVertexFormat) pure { host expr "\"unorm16x4\"" }
+    pub fn snorm16() (browser.GPUVertexFormat) pure { host expr "\"snorm16\"" }
+    pub fn snorm16x2() (browser.GPUVertexFormat) pure { host expr "\"snorm16x2\"" }
+    pub fn snorm16x4() (browser.GPUVertexFormat) pure { host expr "\"snorm16x4\"" }
+    pub fn float16() (browser.GPUVertexFormat) pure { host expr "\"float16\"" }
+    pub fn float16x2() (browser.GPUVertexFormat) pure { host expr "\"float16x2\"" }
+    pub fn float16x4() (browser.GPUVertexFormat) pure { host expr "\"float16x4\"" }
+    pub fn float32() (browser.GPUVertexFormat) pure { host expr "\"float32\"" }
+    pub fn float32x2() (browser.GPUVertexFormat) pure { host expr "\"float32x2\"" }
+    pub fn float32x3() (browser.GPUVertexFormat) pure { host expr "\"float32x3\"" }
+    pub fn float32x4() (browser.GPUVertexFormat) pure { host expr "\"float32x4\"" }
+    pub fn uint32() (browser.GPUVertexFormat) pure { host expr "\"uint32\"" }
+    pub fn uint32x2() (browser.GPUVertexFormat) pure { host expr "\"uint32x2\"" }
+    pub fn uint32x3() (browser.GPUVertexFormat) pure { host expr "\"uint32x3\"" }
+    pub fn uint32x4() (browser.GPUVertexFormat) pure { host expr "\"uint32x4\"" }
+    pub fn sint32() (browser.GPUVertexFormat) pure { host expr "\"sint32\"" }
+    pub fn sint32x2() (browser.GPUVertexFormat) pure { host expr "\"sint32x2\"" }
+    pub fn sint32x3() (browser.GPUVertexFormat) pure { host expr "\"sint32x3\"" }
+    pub fn sint32x4() (browser.GPUVertexFormat) pure { host expr "\"sint32x4\"" }
+    pub fn unorm10_10_10_2() (browser.GPUVertexFormat) pure { host expr "\"unorm10-10-10-2\"" }
+    pub fn unorm8x4_bgra() (browser.GPUVertexFormat) pure { host expr "\"unorm8x4-bgra\"" }
+    pub fn snorm10_10_10_2() (browser.GPUVertexFormat) pure { host expr "\"snorm10-10-10-2\"" }
+}
+
+module browser/GPUVertexState {
+    pub fn new(`module` ∈ browser.GPUShaderModule) (browser.GPUVertexState) { host expr "({ module: ${module} })" }
+    pub fn buffers(self ∈ browser.GPUVertexState) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.buffers ?? null)" }
+    pub fn set_buffers(self ∈ browser.GPUVertexState, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.buffers = ${value}" }
+}
+
+module browser/GPUVertexStepMode {
+    pub fn vertex() (browser.GPUVertexStepMode) pure { host expr "\"vertex\"" }
+    pub fn instance() (browser.GPUVertexStepMode) pure { host expr "\"instance\"" }
+}
+
+module browser/WGSLLanguageFeatures {
+    pub fn forEach(self ∈ browser.WGSLLanguageFeatures, callback ∈ fn(value ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.WGSLLanguageFeatures) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.WGSLLanguageFeatures) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.WGSLLanguageFeatures, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+}
+

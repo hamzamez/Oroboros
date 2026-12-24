@@ -1,0 +1,157 @@
+ConstrainBoolean	typedef (boolean or ConstrainBooleanParameters) ConstrainBoolean;	type ConstrainBoolean = boolean | ConstrainBooleanParameters;
+ConstrainBooleanOrDOMString	typedef (boolean or DOMString or ConstrainBooleanOrDOMStringParameters) ConstrainBooleanOrDOMString;	type ConstrainBooleanOrDOMString = boolean | string | ConstrainBooleanOrDOMStringParameters;
+ConstrainBooleanOrDOMStringParameters	dictionary ConstrainBooleanOrDOMStringParameters {};	interface ConstrainBooleanOrDOMStringParameters {
+ConstrainBooleanOrDOMStringParameters.exact	(boolean or DOMString) exact;	exact?: boolean | string;
+ConstrainBooleanOrDOMStringParameters.ideal	(boolean or DOMString) ideal;	ideal?: boolean | string;
+ConstrainBooleanParameters	dictionary ConstrainBooleanParameters {};	interface ConstrainBooleanParameters {
+ConstrainBooleanParameters.exact	boolean exact;	exact?: boolean;
+ConstrainBooleanParameters.ideal	boolean ideal;	ideal?: boolean;
+ConstrainDOMString	typedef (DOMString or sequence<DOMString> or ConstrainDOMStringParameters) ConstrainDOMString;	type ConstrainDOMString = string | string[] | ConstrainDOMStringParameters;
+ConstrainDOMStringParameters	dictionary ConstrainDOMStringParameters {};	interface ConstrainDOMStringParameters {
+ConstrainDOMStringParameters.exact	(DOMString or sequence<DOMString>) exact;	exact?: string | string[];
+ConstrainDOMStringParameters.ideal	(DOMString or sequence<DOMString>) ideal;	ideal?: string | string[];
+ConstrainDouble	typedef (double or ConstrainDoubleRange) ConstrainDouble;	type ConstrainDouble = number | ConstrainDoubleRange;
+ConstrainDoubleRange	dictionary ConstrainDoubleRange : DoubleRange {};	interface ConstrainDoubleRange extends DoubleRange {
+ConstrainDoubleRange.exact	double exact;	exact?: number;
+ConstrainDoubleRange.ideal	double ideal;	ideal?: number;
+ConstrainULong	typedef ([Clamp] unsigned long or ConstrainULongRange) ConstrainULong;	type ConstrainULong = number | ConstrainULongRange;
+ConstrainULongRange	dictionary ConstrainULongRange : ULongRange {};	interface ConstrainULongRange extends ULongRange {
+ConstrainULongRange.exact	unsigned long exact;	exact?: number;
+ConstrainULongRange.ideal	unsigned long ideal;	ideal?: number;
+DoubleRange	dictionary DoubleRange {};	interface DoubleRange {
+DoubleRange.max	double max;	max?: number;
+DoubleRange.min	double min;	min?: number;
+InputDeviceInfo	interface InputDeviceInfo : MediaDeviceInfo {};	interface InputDeviceInfo extends MediaDeviceInfo {
+InputDeviceInfo.getCapabilities	MediaTrackCapabilities getCapabilities();	getCapabilities(): MediaTrackCapabilities;
+MediaDeviceInfo	interface MediaDeviceInfo {};	interface MediaDeviceInfo {
+MediaDeviceInfo.deviceId	readonly attribute DOMString deviceId;	readonly deviceId: string;
+MediaDeviceInfo.kind	readonly attribute MediaDeviceKind kind;	readonly kind: MediaDeviceKind;
+MediaDeviceInfo.label	readonly attribute DOMString label;	readonly label: string;
+MediaDeviceInfo.groupId	readonly attribute DOMString groupId;	readonly groupId: string;
+MediaDeviceInfo.toJSON	object toJSON();	toJSON(): any;
+MediaDeviceKind	enum MediaDeviceKind { "audioinput", "audiooutput", "videoinput" };	type MediaDeviceKind = "audioinput" | "audiooutput" | "videoinput";
+MediaDevices	interface MediaDevices : EventTarget {};	interface MediaDevices extends EventTarget {
+MediaDevices.ondevicechange	attribute EventHandler ondevicechange;	ondevicechange: ((this: MediaDevices, ev: Event) => any) | null;
+MediaDevices.enumerateDevices	Promise<sequence<MediaDeviceInfo>> enumerateDevices();	enumerateDevices(): Promise<MediaDeviceInfo[]>;
+MediaDevices.getSupportedConstraints	MediaTrackSupportedConstraints getSupportedConstraints();	getSupportedConstraints(): MediaTrackSupportedConstraints;
+MediaDevices.getUserMedia	Promise<MediaStream> getUserMedia(optional MediaStreamConstraints constraints = {});	getUserMedia(constraints?: MediaStreamConstraints): Promise<MediaStream>;
+MediaDevices.getDisplayMedia	Promise<MediaStream> getDisplayMedia(optional DisplayMediaStreamOptions options = {});	getDisplayMedia(options?: DisplayMediaStreamOptions): Promise<MediaStream>;
+MediaStream	interface MediaStream : EventTarget {};	interface MediaStream extends EventTarget {
+MediaStream.new	constructor();	new(): MediaStream; ┃ new(stream: MediaStream): MediaStream; ┃ new(tracks: MediaStreamTrack[]): MediaStream;
+MediaStream.new	constructor(MediaStream stream);	new(): MediaStream; ┃ new(stream: MediaStream): MediaStream; ┃ new(tracks: MediaStreamTrack[]): MediaStream;
+MediaStream.new	constructor(sequence<MediaStreamTrack> tracks);	new(): MediaStream; ┃ new(stream: MediaStream): MediaStream; ┃ new(tracks: MediaStreamTrack[]): MediaStream;
+MediaStream.id	readonly attribute DOMString id;	readonly id: string;
+MediaStream.getAudioTracks	sequence<MediaStreamTrack> getAudioTracks();	getAudioTracks(): MediaStreamTrack[];
+MediaStream.getVideoTracks	sequence<MediaStreamTrack> getVideoTracks();	getVideoTracks(): MediaStreamTrack[];
+MediaStream.getTracks	sequence<MediaStreamTrack> getTracks();	getTracks(): MediaStreamTrack[];
+MediaStream.getTrackById	MediaStreamTrack? getTrackById(DOMString trackId);	getTrackById(trackId: string): MediaStreamTrack | null;
+MediaStream.addTrack	undefined addTrack(MediaStreamTrack track);	addTrack(track: MediaStreamTrack): void;
+MediaStream.removeTrack	undefined removeTrack(MediaStreamTrack track);	removeTrack(track: MediaStreamTrack): void;
+MediaStream.clone	MediaStream clone();	clone(): MediaStream;
+MediaStream.active	readonly attribute boolean active;	readonly active: boolean;
+MediaStream.onaddtrack	attribute EventHandler onaddtrack;	onaddtrack: ((this: MediaStream, ev: MediaStreamTrackEvent) => any) | null;
+MediaStream.onremovetrack	attribute EventHandler onremovetrack;	onremovetrack: ((this: MediaStream, ev: MediaStreamTrackEvent) => any) | null;
+MediaStreamConstraints	dictionary MediaStreamConstraints {};	interface MediaStreamConstraints {
+MediaStreamConstraints.video	(boolean or MediaTrackConstraints) video = false;	video?: boolean | MediaTrackConstraints;
+MediaStreamConstraints.audio	(boolean or MediaTrackConstraints) audio = false;	audio?: boolean | MediaTrackConstraints;
+MediaStreamConstraints.preferCurrentTab	boolean preferCurrentTab = false;	preferCurrentTab?: boolean;
+MediaStreamConstraints.peerIdentity	DOMString peerIdentity;	peerIdentity?: string;
+MediaStreamTrack	interface MediaStreamTrack : EventTarget {};	interface MediaStreamTrack extends EventTarget {
+MediaStreamTrack.kind	readonly attribute DOMString kind;	readonly kind: string;
+MediaStreamTrack.id	readonly attribute DOMString id;	readonly id: string;
+MediaStreamTrack.label	readonly attribute DOMString label;	readonly label: string;
+MediaStreamTrack.enabled	attribute boolean enabled;	enabled: boolean;
+MediaStreamTrack.muted	readonly attribute boolean muted;	readonly muted: boolean;
+MediaStreamTrack.onmute	attribute EventHandler onmute;	onmute: ((this: MediaStreamTrack, ev: Event) => any) | null;
+MediaStreamTrack.onunmute	attribute EventHandler onunmute;	onunmute: ((this: MediaStreamTrack, ev: Event) => any) | null;
+MediaStreamTrack.readyState	readonly attribute MediaStreamTrackState readyState;	readonly readyState: MediaStreamTrackState;
+MediaStreamTrack.onended	attribute EventHandler onended;	onended: ((this: MediaStreamTrack, ev: Event) => any) | null;
+MediaStreamTrack.clone	MediaStreamTrack clone();	clone(): MediaStreamTrack;
+MediaStreamTrack.stop	undefined stop();	stop(): void;
+MediaStreamTrack.getCapabilities	MediaTrackCapabilities getCapabilities();	getCapabilities(): MediaTrackCapabilities;
+MediaStreamTrack.getConstraints	MediaTrackConstraints getConstraints();	getConstraints(): MediaTrackConstraints;
+MediaStreamTrack.getSettings	MediaTrackSettings getSettings();	getSettings(): MediaTrackSettings;
+MediaStreamTrack.applyConstraints	Promise<undefined> applyConstraints(optional MediaTrackConstraints constraints = {});	applyConstraints(constraints?: MediaTrackConstraints): Promise<void>;
+MediaStreamTrack.contentHint	attribute DOMString contentHint;	contentHint: string;
+MediaStreamTrackEvent	interface MediaStreamTrackEvent : Event {};	interface MediaStreamTrackEvent extends Event {
+MediaStreamTrackEvent.new	constructor(DOMString type, MediaStreamTrackEventInit eventInitDict);	new(type: string, eventInitDict: MediaStreamTrackEventInit): MediaStreamTrackEvent;
+MediaStreamTrackEvent.track	readonly attribute MediaStreamTrack track;	readonly track: MediaStreamTrack;
+MediaStreamTrackEventInit	dictionary MediaStreamTrackEventInit : EventInit {};	interface MediaStreamTrackEventInit extends EventInit {
+MediaStreamTrackEventInit.track	required MediaStreamTrack track;	track: MediaStreamTrack;
+MediaStreamTrackState	enum MediaStreamTrackState { "live", "ended" };	type MediaStreamTrackState = "ended" | "live";
+MediaTrackCapabilities	dictionary MediaTrackCapabilities {};	interface MediaTrackCapabilities {
+MediaTrackCapabilities.width	ULongRange width;	width?: ULongRange;
+MediaTrackCapabilities.height	ULongRange height;	height?: ULongRange;
+MediaTrackCapabilities.aspectRatio	DoubleRange aspectRatio;	aspectRatio?: DoubleRange;
+MediaTrackCapabilities.frameRate	DoubleRange frameRate;	frameRate?: DoubleRange;
+MediaTrackCapabilities.facingMode	sequence<DOMString> facingMode;	facingMode?: string[];
+MediaTrackCapabilities.sampleRate	ULongRange sampleRate;	sampleRate?: ULongRange;
+MediaTrackCapabilities.sampleSize	ULongRange sampleSize;	sampleSize?: ULongRange;
+MediaTrackCapabilities.echoCancellation	sequence<(boolean or DOMString)> echoCancellation;	echoCancellation?: (boolean | string)[];
+MediaTrackCapabilities.autoGainControl	sequence<boolean> autoGainControl;	autoGainControl?: boolean[];
+MediaTrackCapabilities.noiseSuppression	sequence<boolean> noiseSuppression;	noiseSuppression?: boolean[];
+MediaTrackCapabilities.channelCount	ULongRange channelCount;	channelCount?: ULongRange;
+MediaTrackCapabilities.deviceId	DOMString deviceId;	deviceId?: string;
+MediaTrackCapabilities.groupId	DOMString groupId;	groupId?: string;
+MediaTrackCapabilities.backgroundBlur	sequence<boolean> backgroundBlur;	backgroundBlur?: boolean[];
+MediaTrackCapabilities.displaySurface	DOMString displaySurface;	displaySurface?: string;
+MediaTrackConstraintSet	dictionary MediaTrackConstraintSet {};	interface MediaTrackConstraintSet {
+MediaTrackConstraintSet.width	ConstrainULong width;	width?: ConstrainULong;
+MediaTrackConstraintSet.height	ConstrainULong height;	height?: ConstrainULong;
+MediaTrackConstraintSet.aspectRatio	ConstrainDouble aspectRatio;	aspectRatio?: ConstrainDouble;
+MediaTrackConstraintSet.frameRate	ConstrainDouble frameRate;	frameRate?: ConstrainDouble;
+MediaTrackConstraintSet.facingMode	ConstrainDOMString facingMode;	facingMode?: ConstrainDOMString;
+MediaTrackConstraintSet.sampleRate	ConstrainULong sampleRate;	sampleRate?: ConstrainULong;
+MediaTrackConstraintSet.sampleSize	ConstrainULong sampleSize;	sampleSize?: ConstrainULong;
+MediaTrackConstraintSet.echoCancellation	ConstrainBooleanOrDOMString echoCancellation;	echoCancellation?: ConstrainBooleanOrDOMString;
+MediaTrackConstraintSet.autoGainControl	ConstrainBoolean autoGainControl;	autoGainControl?: ConstrainBoolean;
+MediaTrackConstraintSet.noiseSuppression	ConstrainBoolean noiseSuppression;	noiseSuppression?: ConstrainBoolean;
+MediaTrackConstraintSet.channelCount	ConstrainULong channelCount;	channelCount?: ConstrainULong;
+MediaTrackConstraintSet.deviceId	ConstrainDOMString deviceId;	deviceId?: ConstrainDOMString;
+MediaTrackConstraintSet.groupId	ConstrainDOMString groupId;	groupId?: ConstrainDOMString;
+MediaTrackConstraintSet.backgroundBlur	ConstrainBoolean backgroundBlur;	backgroundBlur?: ConstrainBoolean;
+MediaTrackConstraintSet.displaySurface	ConstrainDOMString displaySurface;	displaySurface?: ConstrainDOMString;
+MediaTrackConstraints	dictionary MediaTrackConstraints : MediaTrackConstraintSet {};	interface MediaTrackConstraints extends MediaTrackConstraintSet {
+MediaTrackConstraints.advanced	sequence<MediaTrackConstraintSet> advanced;	advanced?: MediaTrackConstraintSet[];
+MediaTrackSettings	dictionary MediaTrackSettings {};	interface MediaTrackSettings {
+MediaTrackSettings.whiteBalanceMode	DOMString whiteBalanceMode;	whiteBalanceMode?: string;
+MediaTrackSettings.zoom	double zoom;	zoom?: number;
+MediaTrackSettings.torch	boolean torch;	torch?: boolean;
+MediaTrackSettings.width	unsigned long width;	width?: number;
+MediaTrackSettings.height	unsigned long height;	height?: number;
+MediaTrackSettings.aspectRatio	double aspectRatio;	aspectRatio?: number;
+MediaTrackSettings.frameRate	double frameRate;	frameRate?: number;
+MediaTrackSettings.facingMode	DOMString facingMode;	facingMode?: string;
+MediaTrackSettings.sampleRate	unsigned long sampleRate;	sampleRate?: number;
+MediaTrackSettings.sampleSize	unsigned long sampleSize;	sampleSize?: number;
+MediaTrackSettings.echoCancellation	(boolean or DOMString) echoCancellation;	echoCancellation?: boolean | string;
+MediaTrackSettings.autoGainControl	boolean autoGainControl;	autoGainControl?: boolean;
+MediaTrackSettings.noiseSuppression	boolean noiseSuppression;	noiseSuppression?: boolean;
+MediaTrackSettings.channelCount	unsigned long channelCount;	channelCount?: number;
+MediaTrackSettings.deviceId	DOMString deviceId;	deviceId?: string;
+MediaTrackSettings.groupId	DOMString groupId;	groupId?: string;
+MediaTrackSettings.backgroundBlur	boolean backgroundBlur;	backgroundBlur?: boolean;
+MediaTrackSettings.displaySurface	DOMString displaySurface;	displaySurface?: string;
+MediaTrackSupportedConstraints	dictionary MediaTrackSupportedConstraints {};	interface MediaTrackSupportedConstraints {
+MediaTrackSupportedConstraints.width	boolean width = true;	width?: boolean;
+MediaTrackSupportedConstraints.height	boolean height = true;	height?: boolean;
+MediaTrackSupportedConstraints.aspectRatio	boolean aspectRatio = true;	aspectRatio?: boolean;
+MediaTrackSupportedConstraints.frameRate	boolean frameRate = true;	frameRate?: boolean;
+MediaTrackSupportedConstraints.facingMode	boolean facingMode = true;	facingMode?: boolean;
+MediaTrackSupportedConstraints.sampleRate	boolean sampleRate = true;	sampleRate?: boolean;
+MediaTrackSupportedConstraints.sampleSize	boolean sampleSize = true;	sampleSize?: boolean;
+MediaTrackSupportedConstraints.echoCancellation	boolean echoCancellation = true;	echoCancellation?: boolean;
+MediaTrackSupportedConstraints.autoGainControl	boolean autoGainControl = true;	autoGainControl?: boolean;
+MediaTrackSupportedConstraints.noiseSuppression	boolean noiseSuppression = true;	noiseSuppression?: boolean;
+MediaTrackSupportedConstraints.channelCount	boolean channelCount = true;	channelCount?: boolean;
+MediaTrackSupportedConstraints.deviceId	boolean deviceId = true;	deviceId?: boolean;
+MediaTrackSupportedConstraints.groupId	boolean groupId = true;	groupId?: boolean;
+MediaTrackSupportedConstraints.backgroundBlur	boolean backgroundBlur = true;	backgroundBlur?: boolean;
+MediaTrackSupportedConstraints.displaySurface	boolean displaySurface = true;	displaySurface?: boolean;
+OverconstrainedError	interface OverconstrainedError : DOMException {};	interface OverconstrainedError extends DOMException {
+OverconstrainedError.new	constructor(DOMString constraint, optional DOMString message = "");	new(constraint: string, message?: string): OverconstrainedError;
+OverconstrainedError.constraint	readonly attribute DOMString constraint;	readonly constraint: string;
+ULongRange	dictionary ULongRange {};	interface ULongRange {
+ULongRange.max	unsigned long max;	max?: number;
+ULongRange.min	unsigned long min;	min?: number;
+VideoFacingModeEnum	enum VideoFacingModeEnum { "user", "environment", "left", "right" };	type VideoFacingModeEnum = "environment" | "left" | "right" | "user";

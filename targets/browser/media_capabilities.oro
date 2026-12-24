@@ -1,0 +1,139 @@
+module browser/AudioConfiguration {
+    pub fn new(contentType ∈ String) (browser.AudioConfiguration) { host expr "({ contentType: ${contentType} })" }
+    pub fn contentType(self ∈ browser.AudioConfiguration) (String) { host expr "${self}.contentType" }
+    pub fn set_contentType(self ∈ browser.AudioConfiguration, value ∈ String) () { host stmt "${self}.contentType = ${value}" }
+    pub fn channels(self ∈ browser.AudioConfiguration) (Option(String)) { host expr "(${self}.channels ?? null)" }
+    pub fn set_channels(self ∈ browser.AudioConfiguration, value ∈ String) () { host stmt "${self}.channels = ${value}" }
+    pub fn bitrate(self ∈ browser.AudioConfiguration) (Option(0..2^53-1)) { host expr "(${self}.bitrate ?? null)" }
+    pub fn set_bitrate(self ∈ browser.AudioConfiguration, value ∈ 0..2^53-1) () { host stmt "${self}.bitrate = ${value}" }
+    pub fn samplerate(self ∈ browser.AudioConfiguration) (Option(0..2^32-1)) { host expr "(${self}.samplerate ?? null)" }
+    pub fn set_samplerate(self ∈ browser.AudioConfiguration, value ∈ 0..2^32-1) () { host stmt "${self}.samplerate = ${value}" }
+    pub fn spatialRendering(self ∈ browser.AudioConfiguration) (Option(Bool)) { host expr "(${self}.spatialRendering ?? null)" }
+    pub fn set_spatialRendering(self ∈ browser.AudioConfiguration, value ∈ Bool) () { host stmt "${self}.spatialRendering = ${value}" }
+}
+
+module browser/ColorGamut {
+    pub fn srgb() (browser.ColorGamut) pure { host expr "\"srgb\"" }
+    pub fn p3() (browser.ColorGamut) pure { host expr "\"p3\"" }
+    pub fn rec2020() (browser.ColorGamut) pure { host expr "\"rec2020\"" }
+}
+
+module browser/HdrMetadataType {
+    pub fn smpteSt2086() (browser.HdrMetadataType) pure { host expr "\"smpteSt2086\"" }
+    pub fn smpteSt2094_10() (browser.HdrMetadataType) pure { host expr "\"smpteSt2094-10\"" }
+    pub fn smpteSt2094_40() (browser.HdrMetadataType) pure { host expr "\"smpteSt2094-40\"" }
+}
+
+module browser/KeySystemTrackConfiguration {
+    pub fn new() (browser.KeySystemTrackConfiguration) { host expr "({})" }
+    pub fn robustness(self ∈ browser.KeySystemTrackConfiguration) (Option(String)) { host expr "(${self}.robustness ?? null)" }
+    pub fn set_robustness(self ∈ browser.KeySystemTrackConfiguration, value ∈ String) () { host stmt "${self}.robustness = ${value}" }
+}
+
+module browser/MediaCapabilities {
+    pub fn decodingInfo(self ∈ browser.MediaCapabilities, configuration ∈ browser.MediaDecodingConfiguration) (browser.Promise(browser.MediaCapabilitiesDecodingInfo)) { host expr "${self}.decodingInfo(${configuration})" }
+    pub fn encodingInfo(self ∈ browser.MediaCapabilities, configuration ∈ browser.MediaEncodingConfiguration) (browser.Promise(browser.MediaCapabilitiesEncodingInfo)) { host expr "${self}.encodingInfo(${configuration})" }
+}
+
+module browser/MediaCapabilitiesDecodingInfo {
+    pub fn new(keySystemAccess ∈ browser.MediaKeySystemAccess, configuration ∈ browser.MediaDecodingConfiguration, supported ∈ Bool, smooth ∈ Bool, powerEfficient ∈ Bool) (browser.MediaCapabilitiesDecodingInfo) { host expr "({ keySystemAccess: ${keySystemAccess}, configuration: ${configuration}, supported: ${supported}, smooth: ${smooth}, powerEfficient: ${powerEfficient} })" }
+    pub fn keySystemAccess(self ∈ browser.MediaCapabilitiesDecodingInfo) (Option(browser.MediaKeySystemAccess)) { host expr "${self}.keySystemAccess" }
+    pub fn set_keySystemAccess(self ∈ browser.MediaCapabilitiesDecodingInfo, value ∈ browser.MediaKeySystemAccess) () { host stmt "${self}.keySystemAccess = ${value}" }
+    pub fn set_keySystemAccess_null(self ∈ browser.MediaCapabilitiesDecodingInfo) () { host stmt "${self}.keySystemAccess = null" }
+}
+
+module browser/MediaCapabilitiesEncodingInfo {
+    pub fn new(configuration ∈ browser.MediaEncodingConfiguration, supported ∈ Bool, smooth ∈ Bool, powerEfficient ∈ Bool) (browser.MediaCapabilitiesEncodingInfo) { host expr "({ configuration: ${configuration}, supported: ${supported}, smooth: ${smooth}, powerEfficient: ${powerEfficient} })" }
+}
+
+module browser/MediaCapabilitiesInfo {
+    pub fn new(supported ∈ Bool, smooth ∈ Bool, powerEfficient ∈ Bool) (browser.MediaCapabilitiesInfo) { host expr "({ supported: ${supported}, smooth: ${smooth}, powerEfficient: ${powerEfficient} })" }
+    pub fn supported(self ∈ browser.MediaCapabilitiesInfo) (Bool) { host expr "${self}.supported" }
+    pub fn set_supported(self ∈ browser.MediaCapabilitiesInfo, value ∈ Bool) () { host stmt "${self}.supported = ${value}" }
+    pub fn smooth(self ∈ browser.MediaCapabilitiesInfo) (Bool) { host expr "${self}.smooth" }
+    pub fn set_smooth(self ∈ browser.MediaCapabilitiesInfo, value ∈ Bool) () { host stmt "${self}.smooth = ${value}" }
+    pub fn powerEfficient(self ∈ browser.MediaCapabilitiesInfo) (Bool) { host expr "${self}.powerEfficient" }
+    pub fn set_powerEfficient(self ∈ browser.MediaCapabilitiesInfo, value ∈ Bool) () { host stmt "${self}.powerEfficient = ${value}" }
+}
+
+module browser/MediaCapabilitiesKeySystemConfiguration {
+    pub fn new(keySystem ∈ String) (browser.MediaCapabilitiesKeySystemConfiguration) { host expr "({ keySystem: ${keySystem} })" }
+    pub fn keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (String) { host expr "${self}.keySystem" }
+    pub fn set_keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ String) () { host stmt "${self}.keySystem = ${value}" }
+    pub fn initDataType(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(String)) { host expr "(${self}.initDataType ?? null)" }
+    pub fn set_initDataType(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ String) () { host stmt "${self}.initDataType = ${value}" }
+    pub fn distinctiveIdentifier(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.MediaKeysRequirement)) { host expr "(${self}.distinctiveIdentifier ?? null)" }
+    pub fn set_distinctiveIdentifier(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.MediaKeysRequirement) () { host stmt "${self}.distinctiveIdentifier = ${value}" }
+    pub fn persistentState(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.MediaKeysRequirement)) { host expr "(${self}.persistentState ?? null)" }
+    pub fn set_persistentState(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.MediaKeysRequirement) () { host stmt "${self}.persistentState = ${value}" }
+    pub fn sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.sessionTypes ?? null)" }
+    pub fn set_sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.sessionTypes = ${value}" }
+    pub fn audio(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.KeySystemTrackConfiguration)) { host expr "(${self}.audio ?? null)" }
+    pub fn set_audio(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.KeySystemTrackConfiguration) () { host stmt "${self}.audio = ${value}" }
+    pub fn video(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.KeySystemTrackConfiguration)) { host expr "(${self}.video ?? null)" }
+    pub fn set_video(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.KeySystemTrackConfiguration) () { host stmt "${self}.video = ${value}" }
+}
+
+module browser/MediaConfiguration {
+    pub fn new() (browser.MediaConfiguration) { host expr "({})" }
+    pub fn video(self ∈ browser.MediaConfiguration) (Option(browser.VideoConfiguration)) { host expr "(${self}.video ?? null)" }
+    pub fn set_video(self ∈ browser.MediaConfiguration, value ∈ browser.VideoConfiguration) () { host stmt "${self}.video = ${value}" }
+    pub fn audio(self ∈ browser.MediaConfiguration) (Option(browser.AudioConfiguration)) { host expr "(${self}.audio ?? null)" }
+    pub fn set_audio(self ∈ browser.MediaConfiguration, value ∈ browser.AudioConfiguration) () { host stmt "${self}.audio = ${value}" }
+}
+
+module browser/MediaDecodingConfiguration {
+    pub fn new(type ∈ browser.MediaDecodingType) (browser.MediaDecodingConfiguration) { host expr "({ type: ${type} })" }
+    pub fn type(self ∈ browser.MediaDecodingConfiguration) (browser.MediaDecodingType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.MediaDecodingConfiguration, value ∈ browser.MediaDecodingType) () { host stmt "${self}.type = ${value}" }
+    pub fn keySystemConfiguration(self ∈ browser.MediaDecodingConfiguration) (Option(browser.MediaCapabilitiesKeySystemConfiguration)) { host expr "(${self}.keySystemConfiguration ?? null)" }
+    pub fn set_keySystemConfiguration(self ∈ browser.MediaDecodingConfiguration, value ∈ browser.MediaCapabilitiesKeySystemConfiguration) () { host stmt "${self}.keySystemConfiguration = ${value}" }
+}
+
+module browser/MediaDecodingType {
+    pub fn file() (browser.MediaDecodingType) pure { host expr "\"file\"" }
+    pub fn media_source() (browser.MediaDecodingType) pure { host expr "\"media-source\"" }
+    pub fn webrtc() (browser.MediaDecodingType) pure { host expr "\"webrtc\"" }
+}
+
+module browser/MediaEncodingConfiguration {
+    pub fn new(type ∈ browser.MediaEncodingType) (browser.MediaEncodingConfiguration) { host expr "({ type: ${type} })" }
+    pub fn type(self ∈ browser.MediaEncodingConfiguration) (browser.MediaEncodingType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.MediaEncodingConfiguration, value ∈ browser.MediaEncodingType) () { host stmt "${self}.type = ${value}" }
+}
+
+module browser/MediaEncodingType {
+    pub fn record() (browser.MediaEncodingType) pure { host expr "\"record\"" }
+    pub fn webrtc() (browser.MediaEncodingType) pure { host expr "\"webrtc\"" }
+}
+
+module browser/TransferFunction {
+    pub fn srgb() (browser.TransferFunction) pure { host expr "\"srgb\"" }
+    pub fn pq() (browser.TransferFunction) pure { host expr "\"pq\"" }
+    pub fn hlg() (browser.TransferFunction) pure { host expr "\"hlg\"" }
+}
+
+module browser/VideoConfiguration {
+    pub fn new(contentType ∈ String, width ∈ 0..2^32-1, height ∈ 0..2^32-1, bitrate ∈ 0..2^53-1, framerate ∈ F64) (browser.VideoConfiguration) { host expr "({ contentType: ${contentType}, width: ${width}, height: ${height}, bitrate: ${bitrate}, framerate: ${framerate} })" }
+    pub fn contentType(self ∈ browser.VideoConfiguration) (String) { host expr "${self}.contentType" }
+    pub fn set_contentType(self ∈ browser.VideoConfiguration, value ∈ String) () { host stmt "${self}.contentType = ${value}" }
+    pub fn width(self ∈ browser.VideoConfiguration) (0..2^32-1) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.VideoConfiguration, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.VideoConfiguration) (0..2^32-1) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.VideoConfiguration, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
+    pub fn bitrate(self ∈ browser.VideoConfiguration) (0..2^53-1) { host expr "${self}.bitrate" }
+    pub fn set_bitrate(self ∈ browser.VideoConfiguration, value ∈ 0..2^53-1) () { host stmt "${self}.bitrate = ${value}" }
+    pub fn framerate(self ∈ browser.VideoConfiguration) (F64) { host expr "${self}.framerate" }
+    pub fn set_framerate(self ∈ browser.VideoConfiguration, value ∈ F64) () { host stmt "${self}.framerate = ${value}" }
+    pub fn hasAlphaChannel(self ∈ browser.VideoConfiguration) (Option(Bool)) { host expr "(${self}.hasAlphaChannel ?? null)" }
+    pub fn set_hasAlphaChannel(self ∈ browser.VideoConfiguration, value ∈ Bool) () { host stmt "${self}.hasAlphaChannel = ${value}" }
+    pub fn hdrMetadataType(self ∈ browser.VideoConfiguration) (Option(browser.HdrMetadataType)) { host expr "(${self}.hdrMetadataType ?? null)" }
+    pub fn set_hdrMetadataType(self ∈ browser.VideoConfiguration, value ∈ browser.HdrMetadataType) () { host stmt "${self}.hdrMetadataType = ${value}" }
+    pub fn colorGamut(self ∈ browser.VideoConfiguration) (Option(browser.ColorGamut)) { host expr "(${self}.colorGamut ?? null)" }
+    pub fn set_colorGamut(self ∈ browser.VideoConfiguration, value ∈ browser.ColorGamut) () { host stmt "${self}.colorGamut = ${value}" }
+    pub fn transferFunction(self ∈ browser.VideoConfiguration) (Option(browser.TransferFunction)) { host expr "(${self}.transferFunction ?? null)" }
+    pub fn set_transferFunction(self ∈ browser.VideoConfiguration, value ∈ browser.TransferFunction) () { host stmt "${self}.transferFunction = ${value}" }
+    pub fn scalabilityMode(self ∈ browser.VideoConfiguration) (Option(String)) { host expr "(${self}.scalabilityMode ?? null)" }
+    pub fn set_scalabilityMode(self ∈ browser.VideoConfiguration, value ∈ String) () { host stmt "${self}.scalabilityMode = ${value}" }
+}
+

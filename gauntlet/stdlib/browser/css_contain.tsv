@@ -1,0 +1,5 @@
+ContentVisibilityAutoStateChangeEvent	interface ContentVisibilityAutoStateChangeEvent : Event {};	interface ContentVisibilityAutoStateChangeEvent extends Event {
+ContentVisibilityAutoStateChangeEvent.new	constructor(DOMString type, optional ContentVisibilityAutoStateChangeEventInit eventInitDict = {});	new(type: string, eventInitDict?: ContentVisibilityAutoStateChangeEventInit): ContentVisibilityAutoStateChangeEvent;
+ContentVisibilityAutoStateChangeEvent.skipped	readonly attribute boolean skipped;	readonly skipped: boolean;
+ContentVisibilityAutoStateChangeEventInit	dictionary ContentVisibilityAutoStateChangeEventInit : EventInit {};	interface ContentVisibilityAutoStateChangeEventInit extends EventInit {
+ContentVisibilityAutoStateChangeEventInit.skipped	boolean skipped = false;	skipped?: boolean;

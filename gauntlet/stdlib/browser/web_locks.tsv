@@ -1,0 +1,21 @@
+Lock	interface Lock {};	interface Lock {
+Lock.name	readonly attribute DOMString name;	readonly name: string;
+Lock.mode	readonly attribute LockMode mode;	readonly mode: LockMode;
+LockGrantedCallback	callback LockGrantedCallback = Promise<any> (Lock? lock);	interface LockGrantedCallback<T> {
+LockInfo	dictionary LockInfo {};	interface LockInfo {
+LockInfo.name	DOMString name;	name?: string;
+LockInfo.mode	LockMode mode;	mode?: LockMode;
+LockInfo.clientId	DOMString clientId;	clientId?: string;
+LockManager	interface LockManager {};	interface LockManager {
+LockManager.request	Promise<any> request(DOMString name, LockGrantedCallback callback);	request<T>(name: string, callback: LockGrantedCallback<T>): Promise<Awaited<T>>; ┃ request<T>(name: string, options: LockOptions, callback: LockGrantedCallback<T>): Promise<Awaited<T>>;
+LockManager.request	Promise<any> request(DOMString name, LockOptions options, LockGrantedCallback callback);	request<T>(name: string, callback: LockGrantedCallback<T>): Promise<Awaited<T>>; ┃ request<T>(name: string, options: LockOptions, callback: LockGrantedCallback<T>): Promise<Awaited<T>>;
+LockManager.query	Promise<LockManagerSnapshot> query();	query(): Promise<LockManagerSnapshot>;
+LockManagerSnapshot	dictionary LockManagerSnapshot {};	interface LockManagerSnapshot {
+LockManagerSnapshot.held	sequence<LockInfo> held;	held?: LockInfo[];
+LockManagerSnapshot.pending	sequence<LockInfo> pending;	pending?: LockInfo[];
+LockMode	enum LockMode { "shared", "exclusive" };	type LockMode = "exclusive" | "shared";
+LockOptions	dictionary LockOptions {};	interface LockOptions {
+LockOptions.mode	LockMode mode = "exclusive";	mode?: LockMode;
+LockOptions.ifAvailable	boolean ifAvailable = false;	ifAvailable?: boolean;
+LockOptions.steal	boolean steal = false;	steal?: boolean;
+LockOptions.signal	AbortSignal signal;	signal?: AbortSignal;

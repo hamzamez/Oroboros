@@ -1,0 +1,14 @@
+module browser/CSSContainerCondition {
+    pub fn new(name ∈ String, query ∈ String) (browser.CSSContainerCondition) { host expr "({ name: ${name}, query: ${query} })" }
+    pub fn name(self ∈ browser.CSSContainerCondition) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.CSSContainerCondition, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn query(self ∈ browser.CSSContainerCondition) (String) { host expr "${self}.query" }
+    pub fn set_query(self ∈ browser.CSSContainerCondition, value ∈ String) () { host stmt "${self}.query = ${value}" }
+}
+
+module browser/CSSContainerRule {
+    pub fn containerName(self ∈ browser.CSSContainerRule) (String) { host expr "${self}.containerName" }
+    pub fn containerQuery(self ∈ browser.CSSContainerRule) (String) { host expr "${self}.containerQuery" }
+    pub fn conditions(self ∈ browser.CSSContainerRule) (Array(browser.CSSContainerCondition)) { host expr "${self}.conditions" }
+}
+

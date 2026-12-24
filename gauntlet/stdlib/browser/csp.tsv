@@ -1,0 +1,28 @@
+SecurityPolicyViolationEvent	interface SecurityPolicyViolationEvent : Event {};	interface SecurityPolicyViolationEvent extends Event {
+SecurityPolicyViolationEvent.new	constructor(DOMString type, optional SecurityPolicyViolationEventInit eventInitDict = {});	new(type: string, eventInitDict?: SecurityPolicyViolationEventInit): SecurityPolicyViolationEvent;
+SecurityPolicyViolationEvent.documentURI	readonly attribute USVString documentURI;	readonly documentURI: string;
+SecurityPolicyViolationEvent.referrer	readonly attribute USVString referrer;	readonly referrer: string;
+SecurityPolicyViolationEvent.blockedURI	readonly attribute USVString blockedURI;	readonly blockedURI: string;
+SecurityPolicyViolationEvent.effectiveDirective	readonly attribute DOMString effectiveDirective;	readonly effectiveDirective: string;
+SecurityPolicyViolationEvent.violatedDirective	readonly attribute DOMString violatedDirective;	readonly violatedDirective: string;
+SecurityPolicyViolationEvent.originalPolicy	readonly attribute DOMString originalPolicy;	readonly originalPolicy: string;
+SecurityPolicyViolationEvent.sourceFile	readonly attribute USVString sourceFile;	readonly sourceFile: string;
+SecurityPolicyViolationEvent.sample	readonly attribute DOMString sample;	readonly sample: string;
+SecurityPolicyViolationEvent.disposition	readonly attribute SecurityPolicyViolationEventDisposition disposition;	readonly disposition: SecurityPolicyViolationEventDisposition;
+SecurityPolicyViolationEvent.statusCode	readonly attribute unsigned short statusCode;	readonly statusCode: number;
+SecurityPolicyViolationEvent.lineNumber	readonly attribute unsigned long lineNumber;	readonly lineNumber: number;
+SecurityPolicyViolationEvent.columnNumber	readonly attribute unsigned long columnNumber;	readonly columnNumber: number;
+SecurityPolicyViolationEventDisposition	enum SecurityPolicyViolationEventDisposition { "enforce", "report" };	type SecurityPolicyViolationEventDisposition = "enforce" | "report";
+SecurityPolicyViolationEventInit	dictionary SecurityPolicyViolationEventInit : EventInit {};	interface SecurityPolicyViolationEventInit extends EventInit {
+SecurityPolicyViolationEventInit.documentURI	USVString documentURI = "";	documentURI?: string;
+SecurityPolicyViolationEventInit.referrer	USVString referrer = "";	referrer?: string;
+SecurityPolicyViolationEventInit.blockedURI	USVString blockedURI = "";	blockedURI?: string;
+SecurityPolicyViolationEventInit.violatedDirective	DOMString violatedDirective = "";	violatedDirective?: string;
+SecurityPolicyViolationEventInit.effectiveDirective	DOMString effectiveDirective = "";	effectiveDirective?: string;
+SecurityPolicyViolationEventInit.originalPolicy	DOMString originalPolicy = "";	originalPolicy?: string;
+SecurityPolicyViolationEventInit.sourceFile	USVString sourceFile = "";	sourceFile?: string;
+SecurityPolicyViolationEventInit.sample	DOMString sample = "";	sample?: string;
+SecurityPolicyViolationEventInit.disposition	SecurityPolicyViolationEventDisposition disposition = "enforce";	disposition?: SecurityPolicyViolationEventDisposition;
+SecurityPolicyViolationEventInit.statusCode	unsigned short statusCode = 0;	statusCode?: number;
+SecurityPolicyViolationEventInit.lineNumber	unsigned long lineNumber = 0;	lineNumber?: number;
+SecurityPolicyViolationEventInit.columnNumber	unsigned long columnNumber = 0;	columnNumber?: number;

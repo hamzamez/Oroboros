@@ -1,0 +1,5 @@
+CreateHTMLCallback	callback CreateHTMLCallback = DOMString? (DOMString input, any... arguments);	
+CreateParserOptionsCallback	callback CreateParserOptionsCallback = SetHTMLUnsafeOptions? (SetHTMLUnsafeOptions options, any... arguments);	
+CreateScriptCallback	callback CreateScriptCallback = DOMString? (DOMString input, any... arguments);	
+CreateScriptURLCallback	callback CreateScriptURLCallback = USVString? (DOMString input, any... arguments);	
+TrustedType	typedef (TrustedHTML or TrustedScript or TrustedScriptURL) TrustedType;	

@@ -1,0 +1,5 @@
+module browser/WEBGL_lose_context {
+    pub fn loseContext(self ∈ browser.WEBGL_lose_context) () { host stmt "${self}.loseContext()" }
+    pub fn restoreContext(self ∈ browser.WEBGL_lose_context) () { host stmt "${self}.restoreContext()" }
+}
+

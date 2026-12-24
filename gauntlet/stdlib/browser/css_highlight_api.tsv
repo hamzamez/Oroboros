@@ -1,0 +1,14 @@
+Highlight	interface Highlight {};	interface Highlight {
+Highlight.new	constructor(AbstractRange... initialRanges);	new(...initialRanges: AbstractRange[]): Highlight;
+Highlight.setlike	setlike<AbstractRange>;	forEach(callbackfn: (value: AbstractRange, key: AbstractRange, parent: Highlight) => void, thisArg?: any): void;
+Highlight.priority	attribute long priority;	priority: number;
+Highlight.type	attribute HighlightType type;	type: HighlightType;
+HighlightHitResult	dictionary HighlightHitResult {};	interface HighlightHitResult {
+HighlightHitResult.highlight	Highlight highlight;	highlight?: Highlight;
+HighlightHitResult.ranges	sequence<AbstractRange> ranges;	ranges?: AbstractRange[];
+HighlightRegistry	interface HighlightRegistry {};	interface HighlightRegistry {
+HighlightRegistry.maplike	maplike<DOMString, Highlight>;	forEach(callbackfn: (value: Highlight, key: string, parent: HighlightRegistry) => void, thisArg?: any): void;
+HighlightRegistry.highlightsFromPoint	sequence<HighlightHitResult> highlightsFromPoint(float x, float y, optional HighlightsFromPointOptions options = {});	highlightsFromPoint(x: number, y: number, options?: HighlightsFromPointOptions): HighlightHitResult[];
+HighlightType	enum HighlightType { "highlight", "spelling-error", "grammar-error" };	type HighlightType = "grammar-error" | "highlight" | "spelling-error";
+HighlightsFromPointOptions	dictionary HighlightsFromPointOptions {};	interface HighlightsFromPointOptions {
+HighlightsFromPointOptions.shadowRoots	sequence<ShadowRoot> shadowRoots = [];	shadowRoots?: ShadowRoot[];

@@ -42,15 +42,119 @@ func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Targe
 // it, and the first program of integers of any size on each is 9.5 s where the next is 1.8 s.
 const partWorth = 256 << 10
 
-// sizeOf is the files' sizes together.
+// sizeOf is the files' sizes together, and the modules'.
 func sizeOf(files []string) (n int64) {
-	for _, p := range files {
-		if i, err := os.Stat(p); err == nil {
-			n += i.Size()
+	blocks := map[string]map[string]string{}
+	for _, f := range files {
+		p, m, block := strings.Cut(f, blockOf)
+		if !block {
+			if i, err := os.Stat(p); err == nil {
+				n += i.Size()
+			}
+			continue
 		}
+		if blocks[p] == nil {
+			b, _ := os.ReadFile(p)
+			blocks[p] = sideBySide(string(b))
+		}
+		n += int64(len(blocks[p][m]))
 	}
 	return n
 }
+
+// A FILE OF MODULES SIDE BY SIDE IS READ MODULE BY MODULE (browser-2026-12-24). A standard of the web is a file of many interfaces, `module browser/Element { … }` after `module browser/Attr { … }`, each
+// said in whole paths and none inside another, so each is a unit of its own as a file of one module is; what they share, the sets and the axioms of `browser`, is in a file always read. What an
+// interface takes from one above it (ADR 0268 item 4) it needs: `axiom Element ⊆ Node` in the module browser is an edge browser/Element → browser/Node.
+
+// blockOf stands between a file and a module of it left out, no character of a path.
+const blockOf = "|"
+
+// sideBySide are the texts of the modules a file declares, where it is modules side by side, each a child of one that no slash is in; nil where it is not.
+func sideBySide(text string) map[string]string {
+	var out map[string]string
+	at, start := "", 0
+	end := func(i int) {
+		if at != "" {
+			out[at] += text[start:i]
+		}
+	}
+	i := 0
+	for l := range strings.Lines(text) {
+		if m, ok := marginModule(l); ok {
+			if strings.Count(m, "/") != 1 {
+				return nil
+			}
+			if out == nil {
+				out = map[string]string{}
+			}
+			end(i)
+			at, start = m, i
+		} else if strings.HasPrefix(l, "axiom ") {
+			return nil
+		}
+		i += len(l)
+	}
+	end(i)
+	if len(out) < 2 {
+		return nil
+	}
+	return out
+}
+
+// marginModule is the module a line at the margin opens.
+func marginModule(l string) (string, bool) {
+	l = strings.TrimPrefix(l, "pub ")
+	if !strings.HasPrefix(l, "module ") {
+		return "", false
+	}
+	f := strings.Fields(l)
+	return strings.Trim(f[1], "`{"), true
+}
+
+// withoutBlocks is a file's text with the modules cut left empty, each line in its place.
+func withoutBlocks(text string, cut map[string]bool) string {
+	var b strings.Builder
+	in := false
+	for l := range strings.Lines(text) {
+		if m, ok := marginModule(l); ok {
+			in = cut[m]
+		}
+		if in {
+			b.WriteString("\n")
+		} else {
+			b.WriteString(l)
+		}
+	}
+	return b.String()
+}
+
+// aboves are the edges browser/Element → browser/Node of the axioms a file's modules at its margin say of their own sets.
+func aboves(text string, up map[string][]string) {
+	at := ""
+	for l := range strings.Lines(text) {
+		if m, ok := marginModule(l); ok {
+			at = m
+			continue
+		}
+		t := strings.TrimPrefix(strings.TrimSpace(l), "pub ")
+		if at == "" || !strings.HasPrefix(t, "axiom ") {
+			continue
+		}
+		sub, ups, ok := strings.Cut(strings.TrimPrefix(t, "axiom "), "⊆")
+		if !ok {
+			continue
+		}
+		path := func(n string) string {
+			return at + "/" + strings.TrimPrefix(strings.TrimSpace(n), at+".")
+		}
+		for _, u := range strings.Split(ups, "∩") {
+			up[path(sub)] = append(up[path(sub)], path(u))
+		}
+	}
+}
+
+// PlantAboveUnread leaves out the modules an axiom takes from (TestAFileOfModulesIsReadModuleByModule).
+var PlantAboveUnread bool
 
 // PlantPartNotClosed leaves out what only a file of the target mentions (TestAPartThatIsNotClosedIsSeen).
 var PlantPartNotClosed bool
@@ -111,7 +215,8 @@ var PlantCompilerUnread bool
 
 // partFile is a file of the target that is modules alone, and the paths its text has.
 type partFile struct {
-	path     string
+	modules  []string // a whole file's, each left out with it
+	path     string   // and blockOf, and the module, where it is one of a file's
 	mentions []string
 }
 
@@ -120,6 +225,7 @@ func unmentioned(src, name string, dirs, libDirs []string) []string {
 	owner := map[string][]*partFile{} // a module's path to its files, of every layer
 	var apart []*partFile
 	var said []string // of the files always read
+	up := map[string][]string{}
 	file := func(p string) {
 		b, err := os.ReadFile(p)
 		if err != nil {
@@ -129,9 +235,17 @@ func unmentioned(src, name string, dirs, libDirs []string) []string {
 		ms, only := modulesAlone(text)
 		if !only {
 			said = append(said, mentions(text)...)
+			aboves(text, up)
 			return
 		}
-		f := &partFile{p, mentions(text)}
+		if blocks := sideBySide(text); blocks != nil {
+			for m, t := range blocks {
+				f := &partFile{path: p + blockOf + m, mentions: mentions(t)}
+				apart, owner[m] = append(apart, f), append(owner[m], f)
+			}
+			return
+		}
+		f := &partFile{modules: ms, path: p, mentions: mentions(text)}
 		apart = append(apart, f)
 		for _, m := range ms {
 			owner[m] = append(owner[m], f)
@@ -178,6 +292,9 @@ func unmentioned(src, name string, dirs, libDirs []string) []string {
 			continue
 		}
 		asked[p] = true
+		if !PlantAboveUnread {
+			said = append(said, up[p]...)
+		}
 		for { // its module's, or the module it is a child of: `go/bufio/Reader` is go/bufio's
 			for _, f := range owner[p] {
 				if !kept[f] {
@@ -187,8 +304,9 @@ func unmentioned(src, name string, dirs, libDirs []string) []string {
 					}
 				}
 			}
+			// and those it is inside of, whose sets it says by a bare name (`Swap` of go/math/rand in go/math/rand/v2)
 			i := strings.LastIndexByte(p, '/')
-			if i < 0 || len(owner[p]) > 0 {
+			if i < 0 || len(owner[p]) > 0 && PlantOutsideUnread {
 				break
 			}
 			p = p[:i]
@@ -198,11 +316,17 @@ func unmentioned(src, name string, dirs, libDirs []string) []string {
 	for _, f := range apart {
 		if !kept[f] {
 			out = append(out, f.path)
+			for _, m := range f.modules {
+				out = append(out, f.path+blockOf+m)
+			}
 		}
 	}
 	sort.Strings(out)
 	return out
 }
+
+// PlantOutsideUnread leaves out a module's enclosing ones, as before: a program of go/math/rand/v2 alone was refused, naming Swap (TestAPartThatIsNotClosedIsSeen).
+var PlantOutsideUnread bool
 
 // PlantPartOfItsOwnName reads what the target's own files mention and nothing of what it glues (TestAPartThatIsNotClosedIsSeen).
 var PlantPartOfItsOwnName bool

@@ -1,0 +1,60 @@
+module browser/TextDecodeOptions {
+    pub fn new() (browser.TextDecodeOptions) { host expr "({})" }
+    pub fn stream(self ∈ browser.TextDecodeOptions) (Option(Bool)) { host expr "(${self}.stream ?? null)" }
+    pub fn set_stream(self ∈ browser.TextDecodeOptions, value ∈ Bool) () { host stmt "${self}.stream = ${value}" }
+}
+
+module browser/TextDecoder {
+    pub fn new() (browser.TextDecoder) { host expr "new TextDecoder()" }
+    pub fn new1(label ∈ String) (browser.TextDecoder) { host expr "new TextDecoder(${label})" }
+    pub fn new2(label ∈ String, options ∈ browser.TextDecoderOptions) (browser.TextDecoder) { host expr "new TextDecoder(${label}, ${options})" }
+    pub fn decode(self ∈ browser.TextDecoder) (String) { host expr "${self}.decode()" }
+    pub fn decode1(self ∈ browser.TextDecoder, input ∈ Array(0..255)) (String) { host expr "${self}.decode(${input})" }
+    pub fn decode2(self ∈ browser.TextDecoder, input ∈ Array(0..255), options ∈ browser.TextDecodeOptions) (String) { host expr "${self}.decode(${input}, ${options})" }
+    pub fn encoding(self ∈ browser.TextDecoder) (String) { host expr "${self}.encoding" }
+    pub fn fatal(self ∈ browser.TextDecoder) (Bool) { host expr "${self}.fatal" }
+    pub fn ignoreBOM(self ∈ browser.TextDecoder) (Bool) { host expr "${self}.ignoreBOM" }
+}
+
+module browser/TextDecoderOptions {
+    pub fn new() (browser.TextDecoderOptions) { host expr "({})" }
+    pub fn fatal(self ∈ browser.TextDecoderOptions) (Option(Bool)) { host expr "(${self}.fatal ?? null)" }
+    pub fn set_fatal(self ∈ browser.TextDecoderOptions, value ∈ Bool) () { host stmt "${self}.fatal = ${value}" }
+    pub fn ignoreBOM(self ∈ browser.TextDecoderOptions) (Option(Bool)) { host expr "(${self}.ignoreBOM ?? null)" }
+    pub fn set_ignoreBOM(self ∈ browser.TextDecoderOptions, value ∈ Bool) () { host stmt "${self}.ignoreBOM = ${value}" }
+}
+
+module browser/TextDecoderStream {
+    pub fn new() (browser.TextDecoderStream) { host expr "new TextDecoderStream()" }
+    pub fn new1(label ∈ String) (browser.TextDecoderStream) { host expr "new TextDecoderStream(${label})" }
+    pub fn new2(label ∈ String, options ∈ browser.TextDecoderOptions) (browser.TextDecoderStream) { host expr "new TextDecoderStream(${label}, ${options})" }
+    pub fn encoding(self ∈ browser.TextDecoderStream) (String) { host expr "${self}.encoding" }
+    pub fn fatal(self ∈ browser.TextDecoderStream) (Bool) { host expr "${self}.fatal" }
+    pub fn ignoreBOM(self ∈ browser.TextDecoderStream) (Bool) { host expr "${self}.ignoreBOM" }
+    pub fn readable(self ∈ browser.TextDecoderStream) (browser.ReadableStream) { host expr "${self}.readable" }
+    pub fn writable(self ∈ browser.TextDecoderStream) (browser.WritableStream) { host expr "${self}.writable" }
+}
+
+module browser/TextEncoder {
+    pub fn new() (browser.TextEncoder) { host expr "new TextEncoder()" }
+    pub fn encode(self ∈ browser.TextEncoder) (Array(0..255)) { host expr "${self}.encode()" }
+    pub fn encode1(self ∈ browser.TextEncoder, input ∈ String) (Array(0..255)) { host expr "${self}.encode(${input})" }
+    pub fn encodeInto(self ∈ browser.TextEncoder, source ∈ String, destination ∈ Array(0..255)) (browser.TextEncoderEncodeIntoResult) { host expr "${self}.encodeInto(${source}, ${destination})" }
+    pub fn encoding(self ∈ browser.TextEncoder) (String) { host expr "${self}.encoding" }
+}
+
+module browser/TextEncoderEncodeIntoResult {
+    pub fn new() (browser.TextEncoderEncodeIntoResult) { host expr "({})" }
+    pub fn read(self ∈ browser.TextEncoderEncodeIntoResult) (Option(0..2^53-1)) { host expr "(${self}.read ?? null)" }
+    pub fn set_read(self ∈ browser.TextEncoderEncodeIntoResult, value ∈ 0..2^53-1) () { host stmt "${self}.read = ${value}" }
+    pub fn written(self ∈ browser.TextEncoderEncodeIntoResult) (Option(0..2^53-1)) { host expr "(${self}.written ?? null)" }
+    pub fn set_written(self ∈ browser.TextEncoderEncodeIntoResult, value ∈ 0..2^53-1) () { host stmt "${self}.written = ${value}" }
+}
+
+module browser/TextEncoderStream {
+    pub fn new() (browser.TextEncoderStream) { host expr "new TextEncoderStream()" }
+    pub fn encoding(self ∈ browser.TextEncoderStream) (String) { host expr "${self}.encoding" }
+    pub fn readable(self ∈ browser.TextEncoderStream) (browser.ReadableStream) { host expr "${self}.readable" }
+    pub fn writable(self ∈ browser.TextEncoderStream) (browser.WritableStream) { host expr "${self}.writable" }
+}
+

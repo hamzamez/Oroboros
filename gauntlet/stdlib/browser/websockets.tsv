@@ -1,0 +1,28 @@
+BinaryType	enum BinaryType { "blob", "arraybuffer" };	type BinaryType = "arraybuffer" | "blob";
+CloseEvent	interface CloseEvent : Event {};	interface CloseEvent extends Event {
+CloseEvent.new	constructor(DOMString type, optional CloseEventInit eventInitDict = {});	new(type: string, eventInitDict?: CloseEventInit): CloseEvent;
+CloseEvent.wasClean	readonly attribute boolean wasClean;	readonly wasClean: boolean;
+CloseEvent.code	readonly attribute unsigned short code;	readonly code: number;
+CloseEvent.reason	readonly attribute USVString reason;	readonly reason: string;
+CloseEventInit	dictionary CloseEventInit : EventInit {};	interface CloseEventInit extends EventInit {
+CloseEventInit.wasClean	boolean wasClean = false;	wasClean?: boolean;
+CloseEventInit.code	unsigned short code = 0;	code?: number;
+CloseEventInit.reason	USVString reason = "";	reason?: string;
+WebSocket	interface WebSocket : EventTarget {};	interface WebSocket extends EventTarget {
+WebSocket.new	constructor(USVString url, optional (DOMString or sequence<DOMString>) protocols = []);	new(url: string | URL, protocols?: string | string[]): WebSocket;
+WebSocket.url	readonly attribute USVString url;	readonly url: string;
+WebSocket.CONNECTING	const unsigned short CONNECTING = 0;	readonly CONNECTING: 0;
+WebSocket.OPEN	const unsigned short OPEN = 1;	readonly OPEN: 1;
+WebSocket.CLOSING	const unsigned short CLOSING = 2;	readonly CLOSING: 2;
+WebSocket.CLOSED	const unsigned short CLOSED = 3;	readonly CLOSED: 3;
+WebSocket.readyState	readonly attribute unsigned short readyState;	readonly readyState: 0 | 1 | 2 | 3;
+WebSocket.bufferedAmount	readonly attribute unsigned long long bufferedAmount;	readonly bufferedAmount: number;
+WebSocket.onopen	attribute EventHandler onopen;	onopen: ((this: WebSocket, ev: Event) => any) | null;
+WebSocket.onerror	attribute EventHandler onerror;	onerror: ((this: WebSocket, ev: Event) => any) | null;
+WebSocket.onclose	attribute EventHandler onclose;	onclose: ((this: WebSocket, ev: CloseEvent) => any) | null;
+WebSocket.extensions	readonly attribute DOMString extensions;	readonly extensions: string;
+WebSocket.protocol	readonly attribute DOMString protocol;	readonly protocol: string;
+WebSocket.close	undefined close(optional [Clamp] unsigned short code, optional USVString reason);	close(code?: number, reason?: string): void;
+WebSocket.onmessage	attribute EventHandler onmessage;	onmessage: ((this: WebSocket, ev: MessageEvent) => any) | null;
+WebSocket.binaryType	attribute BinaryType binaryType;	binaryType: BinaryType;
+WebSocket.send	undefined send((BufferSource or Blob or USVString) data);	send(data: BufferSource | Blob | string): void;

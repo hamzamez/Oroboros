@@ -1,0 +1,32 @@
+CryptoKeyID	typedef (SmallCryptoKeyID or bigint) CryptoKeyID;	
+RTCEncodedAudioFrame	interface RTCEncodedAudioFrame {};	interface RTCEncodedAudioFrame {
+RTCEncodedAudioFrame.new	constructor(RTCEncodedAudioFrame originalFrame, optional RTCEncodedAudioFrameOptions options = {});	new(): RTCEncodedAudioFrame;
+RTCEncodedAudioFrame.data	attribute ArrayBuffer data;	data: ArrayBuffer;
+RTCEncodedAudioFrame.getMetadata	RTCEncodedAudioFrameMetadata getMetadata();	getMetadata(): RTCEncodedAudioFrameMetadata;
+RTCEncodedAudioFrameMetadata	dictionary RTCEncodedAudioFrameMetadata : RTCEncodedFrameMetadata {};	interface RTCEncodedAudioFrameMetadata extends RTCEncodedFrameMetadata {
+RTCEncodedAudioFrameMetadata.sequenceNumber	short sequenceNumber;	sequenceNumber?: number;
+RTCEncodedFrameMetadata	dictionary RTCEncodedFrameMetadata {};	interface RTCEncodedFrameMetadata {
+RTCEncodedFrameMetadata.synchronizationSource	unsigned long synchronizationSource;	synchronizationSource?: number;
+RTCEncodedFrameMetadata.payloadType	octet payloadType;	payloadType?: number;
+RTCEncodedFrameMetadata.contributingSources	sequence<unsigned long> contributingSources;	contributingSources?: number[];
+RTCEncodedFrameMetadata.rtpTimestamp	unsigned long rtpTimestamp;	rtpTimestamp?: number;
+RTCEncodedFrameMetadata.mimeType	DOMString mimeType;	mimeType?: string;
+RTCEncodedVideoFrame	interface RTCEncodedVideoFrame {};	interface RTCEncodedVideoFrame {
+RTCEncodedVideoFrame.new	constructor(RTCEncodedVideoFrame originalFrame, optional RTCEncodedVideoFrameOptions options = {});	new(): RTCEncodedVideoFrame;
+RTCEncodedVideoFrame.type	readonly attribute EncodedVideoChunkType type;	readonly type: EncodedVideoChunkType;
+RTCEncodedVideoFrame.data	attribute ArrayBuffer data;	data: ArrayBuffer;
+RTCEncodedVideoFrame.getMetadata	RTCEncodedVideoFrameMetadata getMetadata();	getMetadata(): RTCEncodedVideoFrameMetadata;
+RTCEncodedVideoFrameMetadata	dictionary RTCEncodedVideoFrameMetadata : RTCEncodedFrameMetadata {};	interface RTCEncodedVideoFrameMetadata extends RTCEncodedFrameMetadata {
+RTCEncodedVideoFrameMetadata.frameId	unsigned long long frameId;	frameId?: number;
+RTCEncodedVideoFrameMetadata.dependencies	sequence<unsigned long long> dependencies;	dependencies?: number[];
+RTCEncodedVideoFrameMetadata.width	unsigned short width;	width?: number;
+RTCEncodedVideoFrameMetadata.height	unsigned short height;	height?: number;
+RTCEncodedVideoFrameMetadata.spatialIndex	unsigned long spatialIndex;	spatialIndex?: number;
+RTCEncodedVideoFrameMetadata.temporalIndex	unsigned long temporalIndex;	temporalIndex?: number;
+RTCEncodedVideoFrameMetadata.timestamp	long long timestamp;	timestamp?: number;
+RTCRtpReceiverTransform	typedef (RTCRtpSFrameDecryptor or RTCRtpScriptTransform) RTCRtpReceiverTransform;	type RTCRtpReceiverTransform = RTCRtpScriptTransform;
+RTCRtpScriptTransform	interface RTCRtpScriptTransform {};	interface RTCRtpScriptTransform {
+RTCRtpScriptTransform.new	constructor(WorkerOrWorkerAndParameters workerOrWorkerAndParameters, optional any options, optional sequence<object> transfer);	new(workerOrWorkerAndParameters: Worker, options?: any, transfer?: any[]): RTCRtpScriptTransform;
+RTCRtpSenderTransform	typedef (RTCRtpSFrameEncryptor or RTCRtpScriptTransform) RTCRtpSenderTransform;	type RTCRtpSenderTransform = RTCRtpScriptTransform;
+SmallCryptoKeyID	typedef [EnforceRange] unsigned long long SmallCryptoKeyID;	
+WorkerOrWorkerAndParameters	typedef (Worker or WorkerAndParameters) WorkerOrWorkerAndParameters;	

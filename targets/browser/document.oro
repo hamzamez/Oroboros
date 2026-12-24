@@ -1,0 +1,386 @@
+module browser/document {
+    pub fn rootElement() (Option(browser.SVGSVGElement)) { host expr "document.rootElement" }
+    pub fn startViewTransition() (browser.ViewTransition) { host expr "document.startViewTransition()" }
+    pub fn startViewTransition1(callbackOptions ∈ browser.ViewTransitionUpdateCallback) (browser.ViewTransition) { host expr "document.startViewTransition(${callbackOptions})" }
+    pub fn startViewTransition1_StartViewTransitionOptions(callbackOptions ∈ browser.StartViewTransitionOptions) (browser.ViewTransition) { host expr "document.startViewTransition(${callbackOptions})" }
+    pub fn activeViewTransition() (Option(browser.ViewTransition)) { host expr "document.activeViewTransition" }
+    pub fn elementFromPoint(x ∈ F64, y ∈ F64) (Option(browser.Element)) { host expr "document.elementFromPoint(${x}, ${y})" }
+    pub fn elementsFromPoint(x ∈ F64, y ∈ F64) (r ∈ Array(browser.Element)) ensure r ↦ _ { host expr "document.elementsFromPoint(${x}, ${y})" }
+    pub fn caretPositionFromPoint(x ∈ F64, y ∈ F64) (Option(browser.CaretPosition)) { host expr "document.caretPositionFromPoint(${x}, ${y})" }
+    pub fn caretPositionFromPoint3(x ∈ F64, y ∈ F64, options ∈ browser.CaretPositionFromPointOptions) (Option(browser.CaretPosition)) { host expr "document.caretPositionFromPoint(${x}, ${y}, ${options})" }
+    pub fn scrollingElement() (Option(browser.Element)) { host expr "document.scrollingElement" }
+    pub fn new() (browser.Document) { host expr "new Document()" }
+    pub fn implementation() (browser.DOMImplementation) { host expr "document.implementation" }
+    pub fn URL() (String) { host expr "document.URL" }
+    pub fn documentURI() (String) { host expr "document.documentURI" }
+    pub fn compatMode() (String) { host expr "document.compatMode" }
+    pub fn characterSet() (String) { host expr "document.characterSet" }
+    pub fn charset() (String) { host expr "document.charset" }
+    pub fn inputEncoding() (String) { host expr "document.inputEncoding" }
+    pub fn contentType() (String) { host expr "document.contentType" }
+    pub fn doctype() (Option(browser.DocumentType)) { host expr "document.doctype" }
+    pub fn documentElement() (Option(browser.Element)) { host expr "document.documentElement" }
+    pub fn getElementsByTagName(qualifiedName ∈ String) (browser.HTMLCollection) { host expr "document.getElementsByTagName(${qualifiedName})" }
+    pub fn getElementsByTagNameNS(namespace ∈ String, localName ∈ String) (browser.HTMLCollection) { host expr "document.getElementsByTagNameNS(${namespace}, ${localName})" }
+    pub fn getElementsByTagNameNS_null(localName ∈ String) (browser.HTMLCollection) { host expr "document.getElementsByTagNameNS(null, ${localName})" }
+    pub fn getElementsByClassName(classNames ∈ String) (browser.HTMLCollection) { host expr "document.getElementsByClassName(${classNames})" }
+    pub fn createElement(localName ∈ String) (browser.Element) { host expr "document.createElement(${localName})" }
+    pub fn createElement2(localName ∈ String, options ∈ String) (browser.Element) { host expr "document.createElement(${localName}, ${options})" }
+    pub fn createElement2_ElementCreationOptions(localName ∈ String, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "document.createElement(${localName}, ${options})" }
+    pub fn createElementNS(namespace ∈ String, qualifiedName ∈ String) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName})" }
+    pub fn createElementNS_null(qualifiedName ∈ String) (browser.Element) { host expr "document.createElementNS(null, ${qualifiedName})" }
+    pub fn createElementNS3(namespace ∈ String, qualifiedName ∈ String, options ∈ String) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
+    pub fn createElementNS3_null(qualifiedName ∈ String, options ∈ String) (browser.Element) { host expr "document.createElementNS(null, ${qualifiedName}, ${options})" }
+    pub fn createElementNS3_ElementCreationOptions(namespace ∈ String, qualifiedName ∈ String, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
+    pub fn createDocumentFragment() (browser.DocumentFragment) { host expr "document.createDocumentFragment()" }
+    pub fn createTextNode(data ∈ String) (browser.Text) { host expr "document.createTextNode(${data})" }
+    pub fn createCDATASection(data ∈ String) (browser.CDATASection) { host expr "document.createCDATASection(${data})" }
+    pub fn createComment(data ∈ String) (browser.Comment) { host expr "document.createComment(${data})" }
+    pub fn createProcessingInstruction(target ∈ String, data ∈ String) (browser.ProcessingInstruction) { host expr "document.createProcessingInstruction(${target}, ${data})" }
+    pub fn importNode(node ∈ browser.Node) (browser.Node) { host expr "document.importNode(${node})" }
+    pub fn importNode2(node ∈ browser.Node, options ∈ Bool) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
+    pub fn importNode2_ImportNodeOptions(node ∈ browser.Node, options ∈ browser.ImportNodeOptions) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
+    pub fn adoptNode(node ∈ browser.Node) (browser.Node) { host expr "document.adoptNode(${node})" }
+    pub fn createAttribute(localName ∈ String) (browser.Attr) { host expr "document.createAttribute(${localName})" }
+    pub fn createAttributeNS(namespace ∈ String, qualifiedName ∈ String) (browser.Attr) { host expr "document.createAttributeNS(${namespace}, ${qualifiedName})" }
+    pub fn createAttributeNS_null(qualifiedName ∈ String) (browser.Attr) { host expr "document.createAttributeNS(null, ${qualifiedName})" }
+    pub fn createEvent(interface ∈ String) (browser.Event) { host expr "document.createEvent(${interface})" }
+    pub fn createRange() (browser.Range) { host expr "document.createRange()" }
+    pub fn createNodeIterator(root ∈ browser.Node) (browser.NodeIterator) { host expr "document.createNodeIterator(${root})" }
+    pub fn createNodeIterator2(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow})" }
+    pub fn createNodeIterator3(root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, ${filter})" }
+    pub fn createNodeIterator3_Int(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, null)" }
+    pub fn createTreeWalker(root ∈ browser.Node) (browser.TreeWalker) { host expr "document.createTreeWalker(${root})" }
+    pub fn createTreeWalker2(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow})" }
+    pub fn createTreeWalker3(root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, ${filter})" }
+    pub fn createTreeWalker3_Int(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, null)" }
+    pub fn fullscreenEnabled() (Bool) { host expr "document.fullscreenEnabled" }
+    pub fn fullscreen() (Bool) { host expr "document.fullscreen" }
+    pub fn exitFullscreen() (browser.Promise(browser.Value)) { host expr "document.exitFullscreen()" }
+    pub fn set_onfullscreenchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onfullscreenchange = ${value}" }
+    pub fn set_onfullscreenchange_null() () { host stmt "document.onfullscreenchange = null" }
+    pub fn set_onfullscreenerror(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onfullscreenerror = ${value}" }
+    pub fn set_onfullscreenerror_null() () { host stmt "document.onfullscreenerror = null" }
+    pub fn parseHTMLUnsafe(html ∈ String) (browser.Document) { host expr "Document.parseHTMLUnsafe(${html})" }
+    pub fn parseHTMLUnsafe2(html ∈ String, options ∈ browser.ParseHTMLUnsafeOptions) (browser.Document) { host expr "Document.parseHTMLUnsafe(${html}, ${options})" }
+    pub fn parseHTML(html ∈ String) (browser.Document) { host expr "Document.parseHTML(${html})" }
+    pub fn parseHTML2(html ∈ String, options ∈ browser.SetHTMLOptions) (browser.Document) { host expr "Document.parseHTML(${html}, ${options})" }
+    pub fn location() (Option(browser.Location)) { host expr "document.location" }
+    pub fn domain() (String) { host expr "document.domain" }
+    pub fn set_domain(value ∈ String) () { host stmt "document.domain = ${value}" }
+    pub fn referrer() (String) { host expr "document.referrer" }
+    pub fn cookie() (String) { host expr "document.cookie" }
+    pub fn set_cookie(value ∈ String) () { host stmt "document.cookie = ${value}" }
+    pub fn lastModified() (String) { host expr "document.lastModified" }
+    pub fn readyState() (browser.DocumentReadyState) { host expr "document.readyState" }
+    pub fn title() (String) { host expr "document.title" }
+    pub fn set_title(value ∈ String) () { host stmt "document.title = ${value}" }
+    pub fn dir() (String) { host expr "document.dir" }
+    pub fn set_dir(value ∈ String) () { host stmt "document.dir = ${value}" }
+    pub fn body() (Option(browser.HTMLElement)) { host expr "document.body" }
+    pub fn set_body(value ∈ browser.HTMLElement) () { host stmt "document.body = ${value}" }
+    pub fn set_body_null() () { host stmt "document.body = null" }
+    pub fn head() (Option(browser.HTMLHeadElement)) { host expr "document.head" }
+    pub fn images() (browser.HTMLCollection) { host expr "document.images" }
+    pub fn embeds() (browser.HTMLCollection) { host expr "document.embeds" }
+    pub fn plugins() (browser.HTMLCollection) { host expr "document.plugins" }
+    pub fn links() (browser.HTMLCollection) { host expr "document.links" }
+    pub fn forms() (browser.HTMLCollection) { host expr "document.forms" }
+    pub fn scripts() (browser.HTMLCollection) { host expr "document.scripts" }
+    pub fn getElementsByName(elementName ∈ String) (browser.NodeList) { host expr "document.getElementsByName(${elementName})" }
+    pub fn currentScript() (Option(browser.Value)) { host expr "document.currentScript" }
+    pub fn open() (browser.Document) { host expr "document.open()" }
+    pub fn open1(unused1 ∈ String) (browser.Document) { host expr "document.open(${unused1})" }
+    pub fn open2(unused1 ∈ String, unused2 ∈ String) (browser.Document) { host expr "document.open(${unused1}, ${unused2})" }
+    pub fn open3(url ∈ String, name ∈ String, features ∈ String) (Option(browser.Window)) { host expr "document.open(${url}, ${name}, ${features})" }
+    pub fn close() () { host stmt "document.close()" }
+    pub fn write(text ∈ Array(String)) () variadic ensure text' == text && text' ↦ _ { host stmt "document.write(...${text})" }
+    pub fn writeln(text ∈ Array(String)) () variadic ensure text' == text && text' ↦ _ { host stmt "document.writeln(...${text})" }
+    pub fn defaultView() (Option(browser.Window)) { host expr "document.defaultView" }
+    pub fn hasFocus() (Bool) { host expr "document.hasFocus()" }
+    pub fn designMode() (String) { host expr "document.designMode" }
+    pub fn set_designMode(value ∈ String) () { host stmt "document.designMode = ${value}" }
+    pub fn execCommand(commandId ∈ String) (Bool) { host expr "document.execCommand(${commandId})" }
+    pub fn execCommand2(commandId ∈ String, showUI ∈ Bool) (Bool) { host expr "document.execCommand(${commandId}, ${showUI})" }
+    pub fn execCommand3(commandId ∈ String, showUI ∈ Bool, value ∈ String) (Bool) { host expr "document.execCommand(${commandId}, ${showUI}, ${value})" }
+    pub fn queryCommandEnabled(commandId ∈ String) (Bool) { host expr "document.queryCommandEnabled(${commandId})" }
+    pub fn queryCommandIndeterm(commandId ∈ String) (Bool) { host expr "document.queryCommandIndeterm(${commandId})" }
+    pub fn queryCommandState(commandId ∈ String) (Bool) { host expr "document.queryCommandState(${commandId})" }
+    pub fn queryCommandSupported(commandId ∈ String) (Bool) { host expr "document.queryCommandSupported(${commandId})" }
+    pub fn queryCommandValue(commandId ∈ String) (String) { host expr "document.queryCommandValue(${commandId})" }
+    pub fn hidden() (Bool) { host expr "document.hidden" }
+    pub fn visibilityState() (browser.DocumentVisibilityState) { host expr "document.visibilityState" }
+    pub fn set_onreadystatechange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onreadystatechange = ${value}" }
+    pub fn set_onreadystatechange_null() () { host stmt "document.onreadystatechange = null" }
+    pub fn set_onvisibilitychange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onvisibilitychange = ${value}" }
+    pub fn set_onvisibilitychange_null() () { host stmt "document.onvisibilitychange = null" }
+    pub fn fgColor() (String) { host expr "document.fgColor" }
+    pub fn set_fgColor(value ∈ String) () { host stmt "document.fgColor = ${value}" }
+    pub fn linkColor() (String) { host expr "document.linkColor" }
+    pub fn set_linkColor(value ∈ String) () { host stmt "document.linkColor = ${value}" }
+    pub fn vlinkColor() (String) { host expr "document.vlinkColor" }
+    pub fn set_vlinkColor(value ∈ String) () { host stmt "document.vlinkColor = ${value}" }
+    pub fn alinkColor() (String) { host expr "document.alinkColor" }
+    pub fn set_alinkColor(value ∈ String) () { host stmt "document.alinkColor = ${value}" }
+    pub fn bgColor() (String) { host expr "document.bgColor" }
+    pub fn set_bgColor(value ∈ String) () { host stmt "document.bgColor = ${value}" }
+    pub fn anchors() (browser.HTMLCollection) { host expr "document.anchors" }
+    pub fn applets() (browser.HTMLCollection) { host expr "document.applets" }
+    pub fn clear() () { host stmt "document.clear()" }
+    pub fn captureEvents() () { host stmt "document.captureEvents()" }
+    pub fn releaseEvents() () { host stmt "document.releaseEvents()" }
+    pub fn all() (browser.HTMLAllCollection) { host expr "document.all" }
+    pub fn pictureInPictureEnabled() (Bool) { host expr "document.pictureInPictureEnabled" }
+    pub fn exitPictureInPicture() (browser.Promise(browser.Value)) { host expr "document.exitPictureInPicture()" }
+    pub fn set_onpointerlockchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onpointerlockchange = ${value}" }
+    pub fn set_onpointerlockchange_null() () { host stmt "document.onpointerlockchange = null" }
+    pub fn set_onpointerlockerror(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onpointerlockerror = ${value}" }
+    pub fn set_onpointerlockerror_null() () { host stmt "document.onpointerlockerror = null" }
+    pub fn exitPointerLock() () { host stmt "document.exitPointerLock()" }
+    pub fn fragmentDirective() (browser.FragmentDirective) { host expr "document.fragmentDirective" }
+    pub fn getSelection() (Option(browser.Selection)) { host expr "document.getSelection()" }
+    pub fn hasStorageAccess() (browser.Promise(Bool)) { host expr "document.hasStorageAccess()" }
+    pub fn requestStorageAccess() (browser.Promise(browser.Value)) { host expr "document.requestStorageAccess()" }
+    pub fn timeline() (browser.DocumentTimeline) { host expr "document.timeline" }
+    pub fn fonts() (browser.FontFaceSet) { host expr "document.fonts" }
+    pub fn getElementById(elementId ∈ String) (Option(browser.Element)) { host expr "document.getElementById(${elementId})" }
+    pub fn styleSheets() (browser.StyleSheetList) { host expr "document.styleSheets" }
+    pub fn adoptedStyleSheets() (Array(browser.CSSStyleSheet)) { host expr "document.adoptedStyleSheets" }
+    pub fn set_adoptedStyleSheets(value ∈ Array(browser.CSSStyleSheet)) () ensure value' == value && value' ↦ _ { host stmt "document.adoptedStyleSheets = ${value}" }
+    pub fn customElementRegistry() (Option(browser.CustomElementRegistry)) { host expr "document.customElementRegistry" }
+    pub fn fullscreenElement() (Option(browser.Element)) { host expr "document.fullscreenElement" }
+    pub fn activeElement() (Option(browser.Element)) { host expr "document.activeElement" }
+    pub fn pictureInPictureElement() (Option(browser.Element)) { host expr "document.pictureInPictureElement" }
+    pub fn pointerLockElement() (Option(browser.Element)) { host expr "document.pointerLockElement" }
+    pub fn getAnimations() (r ∈ Array(browser.Animation)) ensure r ↦ _ { host expr "document.getAnimations()" }
+    pub fn children() (browser.HTMLCollection) { host expr "document.children" }
+    pub fn firstElementChild() (Option(browser.Element)) { host expr "document.firstElementChild" }
+    pub fn lastElementChild() (Option(browser.Element)) { host expr "document.lastElementChild" }
+    pub fn childElementCount() (0..2^32-1) { host expr "document.childElementCount" }
+    pub fn prepend(nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.prepend(...${nodes})" }
+    pub fn prepend_Strings(nodes ∈ Array(String)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.prepend(...${nodes})" }
+    pub fn append(nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.append(...${nodes})" }
+    pub fn append_Strings(nodes ∈ Array(String)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.append(...${nodes})" }
+    pub fn replaceChildren(nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.replaceChildren(...${nodes})" }
+    pub fn replaceChildren_Strings(nodes ∈ Array(String)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.replaceChildren(...${nodes})" }
+    pub fn moveBefore(node ∈ browser.Node, child ∈ browser.Node) () { host stmt "document.moveBefore(${node}, ${child})" }
+    pub fn moveBefore_null(node ∈ browser.Node) () { host stmt "document.moveBefore(${node}, null)" }
+    pub fn querySelector(selectors ∈ String) (Option(browser.Element)) { host expr "document.querySelector(${selectors})" }
+    pub fn querySelectorAll(selectors ∈ String) (browser.NodeList) { host expr "document.querySelectorAll(${selectors})" }
+    pub fn createExpression(expression ∈ String) (browser.XPathExpression) { host expr "document.createExpression(${expression})" }
+    pub fn createExpression2(expression ∈ String, resolver ∈ browser.XPathNSResolver) (browser.XPathExpression) { host expr "document.createExpression(${expression}, ${resolver})" }
+    pub fn createExpression2_null(expression ∈ String) (browser.XPathExpression) { host expr "document.createExpression(${expression}, null)" }
+    pub fn createNSResolver(nodeResolver ∈ browser.Node) (browser.Node) { host expr "document.createNSResolver(${nodeResolver})" }
+    pub fn evaluate(expression ∈ String, contextNode ∈ browser.Node) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode})" }
+    pub fn evaluate3(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver})" }
+    pub fn evaluate3_null(expression ∈ String, contextNode ∈ browser.Node) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode}, null)" }
+    pub fn evaluate4(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type})" }
+    pub fn evaluate4_null(expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode}, null, ${type})" }
+    pub fn evaluate5(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535, result ∈ browser.XPathResult) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, ${result})" }
+    pub fn evaluate5_null(expression ∈ String, contextNode ∈ browser.Node, type ∈ 0..65535, result ∈ browser.XPathResult) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode}, null, ${type}, ${result})" }
+    pub fn evaluate5_XPathNSResolver(expression ∈ String, contextNode ∈ browser.Node, resolver ∈ browser.XPathNSResolver, type ∈ 0..65535) (browser.XPathResult) { host expr "document.evaluate(${expression}, ${contextNode}, ${resolver}, ${type}, null)" }
+    pub fn set_onanimationstart(value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "document.onanimationstart = ${value}" }
+    pub fn set_onanimationstart_null() () { host stmt "document.onanimationstart = null" }
+    pub fn set_onanimationiteration(value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "document.onanimationiteration = ${value}" }
+    pub fn set_onanimationiteration_null() () { host stmt "document.onanimationiteration = null" }
+    pub fn set_onanimationend(value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "document.onanimationend = ${value}" }
+    pub fn set_onanimationend_null() () { host stmt "document.onanimationend = null" }
+    pub fn set_onanimationcancel(value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "document.onanimationcancel = ${value}" }
+    pub fn set_onanimationcancel_null() () { host stmt "document.onanimationcancel = null" }
+    pub fn set_ontransitionrun(value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "document.ontransitionrun = ${value}" }
+    pub fn set_ontransitionrun_null() () { host stmt "document.ontransitionrun = null" }
+    pub fn set_ontransitionstart(value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "document.ontransitionstart = ${value}" }
+    pub fn set_ontransitionstart_null() () { host stmt "document.ontransitionstart = null" }
+    pub fn set_ontransitionend(value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "document.ontransitionend = ${value}" }
+    pub fn set_ontransitionend_null() () { host stmt "document.ontransitionend = null" }
+    pub fn set_ontransitioncancel(value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "document.ontransitioncancel = ${value}" }
+    pub fn set_ontransitioncancel_null() () { host stmt "document.ontransitioncancel = null" }
+    pub fn set_onabort(value ∈ fn(ev ∈ browser.UIEvent) () ordered) () { host stmt "document.onabort = ${value}" }
+    pub fn set_onabort_null() () { host stmt "document.onabort = null" }
+    pub fn set_onauxclick(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onauxclick = ${value}" }
+    pub fn set_onauxclick_null() () { host stmt "document.onauxclick = null" }
+    pub fn set_onbeforeinput(value ∈ fn(ev ∈ browser.InputEvent) () ordered) () { host stmt "document.onbeforeinput = ${value}" }
+    pub fn set_onbeforeinput_null() () { host stmt "document.onbeforeinput = null" }
+    pub fn set_onbeforematch(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onbeforematch = ${value}" }
+    pub fn set_onbeforematch_null() () { host stmt "document.onbeforematch = null" }
+    pub fn set_onbeforetoggle(value ∈ fn(ev ∈ browser.ToggleEvent) () ordered) () { host stmt "document.onbeforetoggle = ${value}" }
+    pub fn set_onbeforetoggle_null() () { host stmt "document.onbeforetoggle = null" }
+    pub fn set_onblur(value ∈ fn(ev ∈ browser.FocusEvent) () ordered) () { host stmt "document.onblur = ${value}" }
+    pub fn set_onblur_null() () { host stmt "document.onblur = null" }
+    pub fn set_oncancel(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.oncancel = ${value}" }
+    pub fn set_oncancel_null() () { host stmt "document.oncancel = null" }
+    pub fn set_oncanplay(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.oncanplay = ${value}" }
+    pub fn set_oncanplay_null() () { host stmt "document.oncanplay = null" }
+    pub fn set_oncanplaythrough(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.oncanplaythrough = ${value}" }
+    pub fn set_oncanplaythrough_null() () { host stmt "document.oncanplaythrough = null" }
+    pub fn set_onchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onchange = ${value}" }
+    pub fn set_onchange_null() () { host stmt "document.onchange = null" }
+    pub fn set_onclick(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onclick = ${value}" }
+    pub fn set_onclick_null() () { host stmt "document.onclick = null" }
+    pub fn set_onclose(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onclose = ${value}" }
+    pub fn set_onclose_null() () { host stmt "document.onclose = null" }
+    pub fn set_oncommand(value ∈ fn(ev ∈ browser.CommandEvent) () ordered) () { host stmt "document.oncommand = ${value}" }
+    pub fn set_oncommand_null() () { host stmt "document.oncommand = null" }
+    pub fn set_oncontextlost(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.oncontextlost = ${value}" }
+    pub fn set_oncontextlost_null() () { host stmt "document.oncontextlost = null" }
+    pub fn set_oncontextmenu(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.oncontextmenu = ${value}" }
+    pub fn set_oncontextmenu_null() () { host stmt "document.oncontextmenu = null" }
+    pub fn set_oncontextrestored(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.oncontextrestored = ${value}" }
+    pub fn set_oncontextrestored_null() () { host stmt "document.oncontextrestored = null" }
+    pub fn set_oncopy(value ∈ fn(ev ∈ browser.ClipboardEvent) () ordered) () { host stmt "document.oncopy = ${value}" }
+    pub fn set_oncopy_null() () { host stmt "document.oncopy = null" }
+    pub fn set_oncuechange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.oncuechange = ${value}" }
+    pub fn set_oncuechange_null() () { host stmt "document.oncuechange = null" }
+    pub fn set_oncut(value ∈ fn(ev ∈ browser.ClipboardEvent) () ordered) () { host stmt "document.oncut = ${value}" }
+    pub fn set_oncut_null() () { host stmt "document.oncut = null" }
+    pub fn set_ondblclick(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.ondblclick = ${value}" }
+    pub fn set_ondblclick_null() () { host stmt "document.ondblclick = null" }
+    pub fn set_ondrag(value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "document.ondrag = ${value}" }
+    pub fn set_ondrag_null() () { host stmt "document.ondrag = null" }
+    pub fn set_ondragend(value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "document.ondragend = ${value}" }
+    pub fn set_ondragend_null() () { host stmt "document.ondragend = null" }
+    pub fn set_ondragenter(value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "document.ondragenter = ${value}" }
+    pub fn set_ondragenter_null() () { host stmt "document.ondragenter = null" }
+    pub fn set_ondragleave(value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "document.ondragleave = ${value}" }
+    pub fn set_ondragleave_null() () { host stmt "document.ondragleave = null" }
+    pub fn set_ondragover(value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "document.ondragover = ${value}" }
+    pub fn set_ondragover_null() () { host stmt "document.ondragover = null" }
+    pub fn set_ondragstart(value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "document.ondragstart = ${value}" }
+    pub fn set_ondragstart_null() () { host stmt "document.ondragstart = null" }
+    pub fn set_ondrop(value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "document.ondrop = ${value}" }
+    pub fn set_ondrop_null() () { host stmt "document.ondrop = null" }
+    pub fn set_ondurationchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.ondurationchange = ${value}" }
+    pub fn set_ondurationchange_null() () { host stmt "document.ondurationchange = null" }
+    pub fn set_onemptied(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onemptied = ${value}" }
+    pub fn set_onemptied_null() () { host stmt "document.onemptied = null" }
+    pub fn set_onended(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onended = ${value}" }
+    pub fn set_onended_null() () { host stmt "document.onended = null" }
+    pub fn set_onerror(value ∈ browser.OnErrorEventHandlerNonNull) () { host stmt "document.onerror = ${value}" }
+    pub fn set_onerror_null() () { host stmt "document.onerror = null" }
+    pub fn set_onfocus(value ∈ fn(ev ∈ browser.FocusEvent) () ordered) () { host stmt "document.onfocus = ${value}" }
+    pub fn set_onfocus_null() () { host stmt "document.onfocus = null" }
+    pub fn set_onformdata(value ∈ fn(ev ∈ browser.FormDataEvent) () ordered) () { host stmt "document.onformdata = ${value}" }
+    pub fn set_onformdata_null() () { host stmt "document.onformdata = null" }
+    pub fn set_oninput(value ∈ fn(ev ∈ browser.InputEvent) () ordered) () { host stmt "document.oninput = ${value}" }
+    pub fn set_oninput_null() () { host stmt "document.oninput = null" }
+    pub fn set_oninvalid(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.oninvalid = ${value}" }
+    pub fn set_oninvalid_null() () { host stmt "document.oninvalid = null" }
+    pub fn set_onkeydown(value ∈ fn(ev ∈ browser.KeyboardEvent) () ordered) () { host stmt "document.onkeydown = ${value}" }
+    pub fn set_onkeydown_null() () { host stmt "document.onkeydown = null" }
+    pub fn set_onkeypress(value ∈ fn(ev ∈ browser.KeyboardEvent) () ordered) () { host stmt "document.onkeypress = ${value}" }
+    pub fn set_onkeypress_null() () { host stmt "document.onkeypress = null" }
+    pub fn set_onkeyup(value ∈ fn(ev ∈ browser.KeyboardEvent) () ordered) () { host stmt "document.onkeyup = ${value}" }
+    pub fn set_onkeyup_null() () { host stmt "document.onkeyup = null" }
+    pub fn set_onload(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onload = ${value}" }
+    pub fn set_onload_null() () { host stmt "document.onload = null" }
+    pub fn set_onloadeddata(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onloadeddata = ${value}" }
+    pub fn set_onloadeddata_null() () { host stmt "document.onloadeddata = null" }
+    pub fn set_onloadedmetadata(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onloadedmetadata = ${value}" }
+    pub fn set_onloadedmetadata_null() () { host stmt "document.onloadedmetadata = null" }
+    pub fn set_onloadstart(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onloadstart = ${value}" }
+    pub fn set_onloadstart_null() () { host stmt "document.onloadstart = null" }
+    pub fn set_onmousedown(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.onmousedown = ${value}" }
+    pub fn set_onmousedown_null() () { host stmt "document.onmousedown = null" }
+    pub fn set_onmouseenter(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.onmouseenter = ${value}" }
+    pub fn set_onmouseenter_null() () { host stmt "document.onmouseenter = null" }
+    pub fn set_onmouseleave(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.onmouseleave = ${value}" }
+    pub fn set_onmouseleave_null() () { host stmt "document.onmouseleave = null" }
+    pub fn set_onmousemove(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.onmousemove = ${value}" }
+    pub fn set_onmousemove_null() () { host stmt "document.onmousemove = null" }
+    pub fn set_onmouseout(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.onmouseout = ${value}" }
+    pub fn set_onmouseout_null() () { host stmt "document.onmouseout = null" }
+    pub fn set_onmouseover(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.onmouseover = ${value}" }
+    pub fn set_onmouseover_null() () { host stmt "document.onmouseover = null" }
+    pub fn set_onmouseup(value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "document.onmouseup = ${value}" }
+    pub fn set_onmouseup_null() () { host stmt "document.onmouseup = null" }
+    pub fn set_onpaste(value ∈ fn(ev ∈ browser.ClipboardEvent) () ordered) () { host stmt "document.onpaste = ${value}" }
+    pub fn set_onpaste_null() () { host stmt "document.onpaste = null" }
+    pub fn set_onpause(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onpause = ${value}" }
+    pub fn set_onpause_null() () { host stmt "document.onpause = null" }
+    pub fn set_onplay(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onplay = ${value}" }
+    pub fn set_onplay_null() () { host stmt "document.onplay = null" }
+    pub fn set_onplaying(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onplaying = ${value}" }
+    pub fn set_onplaying_null() () { host stmt "document.onplaying = null" }
+    pub fn set_onprogress(value ∈ fn(ev ∈ browser.ProgressEvent) () ordered) () { host stmt "document.onprogress = ${value}" }
+    pub fn set_onprogress_null() () { host stmt "document.onprogress = null" }
+    pub fn set_onratechange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onratechange = ${value}" }
+    pub fn set_onratechange_null() () { host stmt "document.onratechange = null" }
+    pub fn set_onreset(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onreset = ${value}" }
+    pub fn set_onreset_null() () { host stmt "document.onreset = null" }
+    pub fn set_onresize(value ∈ fn(ev ∈ browser.UIEvent) () ordered) () { host stmt "document.onresize = ${value}" }
+    pub fn set_onresize_null() () { host stmt "document.onresize = null" }
+    pub fn set_onscroll(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onscroll = ${value}" }
+    pub fn set_onscroll_null() () { host stmt "document.onscroll = null" }
+    pub fn set_onscrollend(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onscrollend = ${value}" }
+    pub fn set_onscrollend_null() () { host stmt "document.onscrollend = null" }
+    pub fn set_onsecuritypolicyviolation(value ∈ fn(ev ∈ browser.SecurityPolicyViolationEvent) () ordered) () { host stmt "document.onsecuritypolicyviolation = ${value}" }
+    pub fn set_onsecuritypolicyviolation_null() () { host stmt "document.onsecuritypolicyviolation = null" }
+    pub fn set_onseeked(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onseeked = ${value}" }
+    pub fn set_onseeked_null() () { host stmt "document.onseeked = null" }
+    pub fn set_onseeking(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onseeking = ${value}" }
+    pub fn set_onseeking_null() () { host stmt "document.onseeking = null" }
+    pub fn set_onselect(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onselect = ${value}" }
+    pub fn set_onselect_null() () { host stmt "document.onselect = null" }
+    pub fn set_onslotchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onslotchange = ${value}" }
+    pub fn set_onslotchange_null() () { host stmt "document.onslotchange = null" }
+    pub fn set_onstalled(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onstalled = ${value}" }
+    pub fn set_onstalled_null() () { host stmt "document.onstalled = null" }
+    pub fn set_onsubmit(value ∈ fn(ev ∈ browser.SubmitEvent) () ordered) () { host stmt "document.onsubmit = ${value}" }
+    pub fn set_onsubmit_null() () { host stmt "document.onsubmit = null" }
+    pub fn set_onsuspend(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onsuspend = ${value}" }
+    pub fn set_onsuspend_null() () { host stmt "document.onsuspend = null" }
+    pub fn set_ontimeupdate(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.ontimeupdate = ${value}" }
+    pub fn set_ontimeupdate_null() () { host stmt "document.ontimeupdate = null" }
+    pub fn set_ontoggle(value ∈ fn(ev ∈ browser.ToggleEvent) () ordered) () { host stmt "document.ontoggle = ${value}" }
+    pub fn set_ontoggle_null() () { host stmt "document.ontoggle = null" }
+    pub fn set_onvolumechange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onvolumechange = ${value}" }
+    pub fn set_onvolumechange_null() () { host stmt "document.onvolumechange = null" }
+    pub fn set_onwaiting(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onwaiting = ${value}" }
+    pub fn set_onwaiting_null() () { host stmt "document.onwaiting = null" }
+    pub fn set_onwebkitanimationend(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onwebkitanimationend = ${value}" }
+    pub fn set_onwebkitanimationend_null() () { host stmt "document.onwebkitanimationend = null" }
+    pub fn set_onwebkitanimationiteration(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onwebkitanimationiteration = ${value}" }
+    pub fn set_onwebkitanimationiteration_null() () { host stmt "document.onwebkitanimationiteration = null" }
+    pub fn set_onwebkitanimationstart(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onwebkitanimationstart = ${value}" }
+    pub fn set_onwebkitanimationstart_null() () { host stmt "document.onwebkitanimationstart = null" }
+    pub fn set_onwebkittransitionend(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onwebkittransitionend = ${value}" }
+    pub fn set_onwebkittransitionend_null() () { host stmt "document.onwebkittransitionend = null" }
+    pub fn set_onwheel(value ∈ fn(ev ∈ browser.WheelEvent) () ordered) () { host stmt "document.onwheel = ${value}" }
+    pub fn set_onwheel_null() () { host stmt "document.onwheel = null" }
+    pub fn set_onpointerover(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointerover = ${value}" }
+    pub fn set_onpointerover_null() () { host stmt "document.onpointerover = null" }
+    pub fn set_onpointerenter(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointerenter = ${value}" }
+    pub fn set_onpointerenter_null() () { host stmt "document.onpointerenter = null" }
+    pub fn set_onpointerdown(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointerdown = ${value}" }
+    pub fn set_onpointerdown_null() () { host stmt "document.onpointerdown = null" }
+    pub fn set_onpointermove(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointermove = ${value}" }
+    pub fn set_onpointermove_null() () { host stmt "document.onpointermove = null" }
+    pub fn set_onpointerrawupdate(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onpointerrawupdate = ${value}" }
+    pub fn set_onpointerrawupdate_null() () { host stmt "document.onpointerrawupdate = null" }
+    pub fn set_onpointerup(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointerup = ${value}" }
+    pub fn set_onpointerup_null() () { host stmt "document.onpointerup = null" }
+    pub fn set_onpointercancel(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointercancel = ${value}" }
+    pub fn set_onpointercancel_null() () { host stmt "document.onpointercancel = null" }
+    pub fn set_onpointerout(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointerout = ${value}" }
+    pub fn set_onpointerout_null() () { host stmt "document.onpointerout = null" }
+    pub fn set_onpointerleave(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onpointerleave = ${value}" }
+    pub fn set_onpointerleave_null() () { host stmt "document.onpointerleave = null" }
+    pub fn set_ongotpointercapture(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.ongotpointercapture = ${value}" }
+    pub fn set_ongotpointercapture_null() () { host stmt "document.ongotpointercapture = null" }
+    pub fn set_onlostpointercapture(value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "document.onlostpointercapture = ${value}" }
+    pub fn set_onlostpointercapture_null() () { host stmt "document.onlostpointercapture = null" }
+    pub fn set_onselectstart(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onselectstart = ${value}" }
+    pub fn set_onselectstart_null() () { host stmt "document.onselectstart = null" }
+    pub fn set_onselectionchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onselectionchange = ${value}" }
+    pub fn set_onselectionchange_null() () { host stmt "document.onselectionchange = null" }
+    pub fn set_ontouchstart(value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "document.ontouchstart = ${value}" }
+    pub fn set_ontouchstart_null() () { host stmt "document.ontouchstart = null" }
+    pub fn set_ontouchend(value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "document.ontouchend = ${value}" }
+    pub fn set_ontouchend_null() () { host stmt "document.ontouchend = null" }
+    pub fn set_ontouchmove(value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "document.ontouchmove = ${value}" }
+    pub fn set_ontouchmove_null() () { host stmt "document.ontouchmove = null" }
+    pub fn set_ontouchcancel(value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "document.ontouchcancel = ${value}" }
+    pub fn set_ontouchcancel_null() () { host stmt "document.ontouchcancel = null" }
+    pub fn ariaNotify(announcement ∈ String) () { host stmt "document.ariaNotify(${announcement})" }
+    pub fn ariaNotify2(announcement ∈ String, options ∈ browser.AriaNotificationOptions) () { host stmt "document.ariaNotify(${announcement}, ${options})" }
+}

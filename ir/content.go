@@ -163,7 +163,7 @@ func (q *query) members() {
 		if !q.read[key] {
 			q.read[key] = true
 			x.vars[key] = &pvar{v: -1, free: true}
-			q.said(t, presburger.Implies(is, presburger.And(append(boundsOf(x.elements(t), v), presburger.Ge(k.Add(lo, -1)), presburger.Ge(hi.Add(k, -1).Add(presburger.Const(1), -1)))...)))
+			q.said(t, presburger.Implies(is, presburger.And(append(ofTable(x.elements(t), v), presburger.Ge(k.Add(lo, -1)), presburger.Ge(hi.Add(k, -1).Add(presburger.Const(1), -1)))...)))
 		}
 		// WHAT IS KNOWN OF t BY HOW IT WAS MADE: a member of set(t, i, w) is w, or t's at another place; of a table written out, the one written there.
 		var not []*presburger.Formula // the member is no element so far, k = i for a store at i
@@ -812,8 +812,12 @@ func (q *query) defined(r *read) {
 		if x.f.spared[s] {
 			say(eq(x.read(s.Args[0], r.i)))
 		}
-	case ONew, OZero:
+	case ONew:
 		say(eq(presburger.Const(0)))
+	case OZero:
+		if PlantUnchosenSaid {
+			say(eq(presburger.Const(0)))
+		}
 	case OArray:
 		if len(s.Args) == 0 || len(s.Args) > 32 || !holds(s.Args[0]) {
 			return
@@ -848,7 +852,7 @@ func (q *query) defined(r *read) {
 		x.exits(s, func(e *Region, _ *Region) {
 			p := presburger.Prop(exitName(s, n))
 			n++
-			if k := x.nth[r.t]; k < len(e.Args) {
+			if k := x.nth[r.t]; k < len(e.Args) && !x.unchosen(e.Args[k]) {
 				say(presburger.Or(presburger.Not(p), eq(x.read(e.Args[k], r.i))))
 			}
 		})

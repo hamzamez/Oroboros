@@ -1,0 +1,113 @@
+module browser/CaretPosition {
+    pub fn offsetNode(self ∈ browser.CaretPosition) (browser.Node) { host expr "${self}.offsetNode" }
+    pub fn offset(self ∈ browser.CaretPosition) (0..2^32-1) { host expr "${self}.offset" }
+    pub fn getClientRect(self ∈ browser.CaretPosition) (Option(browser.DOMRect)) { host expr "${self}.getClientRect()" }
+}
+
+module browser/CaretPositionFromPointOptions {
+    pub fn new() (browser.CaretPositionFromPointOptions) { host expr "({})" }
+    pub fn shadowRoots(self ∈ browser.CaretPositionFromPointOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
+    pub fn set_shadowRoots(self ∈ browser.CaretPositionFromPointOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shadowRoots = ${value}" }
+}
+
+module browser/CheckVisibilityOptions {
+    pub fn new() (browser.CheckVisibilityOptions) { host expr "({})" }
+    pub fn checkOpacity(self ∈ browser.CheckVisibilityOptions) (Option(Bool)) { host expr "(${self}.checkOpacity ?? null)" }
+    pub fn set_checkOpacity(self ∈ browser.CheckVisibilityOptions, value ∈ Bool) () { host stmt "${self}.checkOpacity = ${value}" }
+    pub fn checkVisibilityCSS(self ∈ browser.CheckVisibilityOptions) (Option(Bool)) { host expr "(${self}.checkVisibilityCSS ?? null)" }
+    pub fn set_checkVisibilityCSS(self ∈ browser.CheckVisibilityOptions, value ∈ Bool) () { host stmt "${self}.checkVisibilityCSS = ${value}" }
+    pub fn contentVisibilityAuto(self ∈ browser.CheckVisibilityOptions) (Option(Bool)) { host expr "(${self}.contentVisibilityAuto ?? null)" }
+    pub fn set_contentVisibilityAuto(self ∈ browser.CheckVisibilityOptions, value ∈ Bool) () { host stmt "${self}.contentVisibilityAuto = ${value}" }
+    pub fn opacityProperty(self ∈ browser.CheckVisibilityOptions) (Option(Bool)) { host expr "(${self}.opacityProperty ?? null)" }
+    pub fn set_opacityProperty(self ∈ browser.CheckVisibilityOptions, value ∈ Bool) () { host stmt "${self}.opacityProperty = ${value}" }
+    pub fn visibilityProperty(self ∈ browser.CheckVisibilityOptions) (Option(Bool)) { host expr "(${self}.visibilityProperty ?? null)" }
+    pub fn set_visibilityProperty(self ∈ browser.CheckVisibilityOptions, value ∈ Bool) () { host stmt "${self}.visibilityProperty = ${value}" }
+}
+
+module browser/MediaQueryList {
+    pub fn media(self ∈ browser.MediaQueryList) (String) { host expr "${self}.media" }
+    pub fn matches(self ∈ browser.MediaQueryList) (Bool) { host expr "${self}.matches" }
+    pub fn addListener(self ∈ browser.MediaQueryList, callback ∈ browser.EventListener) () { host stmt "${self}.addListener(${callback})" }
+    pub fn addListener_null(self ∈ browser.MediaQueryList) () { host stmt "${self}.addListener(null)" }
+    pub fn removeListener(self ∈ browser.MediaQueryList, callback ∈ browser.EventListener) () { host stmt "${self}.removeListener(${callback})" }
+    pub fn removeListener_null(self ∈ browser.MediaQueryList) () { host stmt "${self}.removeListener(null)" }
+    pub fn set_onchange(self ∈ browser.MediaQueryList, value ∈ fn(ev ∈ browser.MediaQueryListEvent) () ordered) () { host stmt "${self}.onchange = ${value}" }
+    pub fn set_onchange_null(self ∈ browser.MediaQueryList) () { host stmt "${self}.onchange = null" }
+}
+
+module browser/MediaQueryListEvent {
+    pub fn new(type ∈ String) (browser.MediaQueryListEvent) { host expr "new MediaQueryListEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.MediaQueryListEventInit) (browser.MediaQueryListEvent) { host expr "new MediaQueryListEvent(${type}, ${eventInitDict})" }
+    pub fn media(self ∈ browser.MediaQueryListEvent) (String) { host expr "${self}.media" }
+    pub fn matches(self ∈ browser.MediaQueryListEvent) (Bool) { host expr "${self}.matches" }
+}
+
+module browser/MediaQueryListEventInit {
+    pub fn new() (browser.MediaQueryListEventInit) { host expr "({})" }
+    pub fn media(self ∈ browser.MediaQueryListEventInit) (Option(String)) { host expr "(${self}.media ?? null)" }
+    pub fn set_media(self ∈ browser.MediaQueryListEventInit, value ∈ String) () { host stmt "${self}.media = ${value}" }
+    pub fn matches(self ∈ browser.MediaQueryListEventInit) (Option(Bool)) { host expr "(${self}.matches ?? null)" }
+    pub fn set_matches(self ∈ browser.MediaQueryListEventInit, value ∈ Bool) () { host stmt "${self}.matches = ${value}" }
+}
+
+module browser/Screen {
+    pub fn availWidth(self ∈ browser.Screen) (-2^31..2^31-1) { host expr "${self}.availWidth" }
+    pub fn availHeight(self ∈ browser.Screen) (-2^31..2^31-1) { host expr "${self}.availHeight" }
+    pub fn width(self ∈ browser.Screen) (-2^31..2^31-1) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.Screen) (-2^31..2^31-1) { host expr "${self}.height" }
+    pub fn colorDepth(self ∈ browser.Screen) (0..2^32-1) { host expr "${self}.colorDepth" }
+    pub fn pixelDepth(self ∈ browser.Screen) (0..2^32-1) { host expr "${self}.pixelDepth" }
+    pub fn orientation(self ∈ browser.Screen) (browser.ScreenOrientation) { host expr "${self}.orientation" }
+}
+
+module browser/ScrollBehavior {
+    pub fn auto() (browser.ScrollBehavior) pure { host expr "\"auto\"" }
+    pub fn instant() (browser.ScrollBehavior) pure { host expr "\"instant\"" }
+    pub fn smooth() (browser.ScrollBehavior) pure { host expr "\"smooth\"" }
+}
+
+module browser/ScrollIntoViewOptions {
+    pub fn new() (browser.ScrollIntoViewOptions) { host expr "({})" }
+    pub fn block(self ∈ browser.ScrollIntoViewOptions) (Option(browser.ScrollLogicalPosition)) { host expr "(${self}.block ?? null)" }
+    pub fn set_block(self ∈ browser.ScrollIntoViewOptions, value ∈ browser.ScrollLogicalPosition) () { host stmt "${self}.block = ${value}" }
+    pub fn inline(self ∈ browser.ScrollIntoViewOptions) (Option(browser.ScrollLogicalPosition)) { host expr "(${self}.inline ?? null)" }
+    pub fn set_inline(self ∈ browser.ScrollIntoViewOptions, value ∈ browser.ScrollLogicalPosition) () { host stmt "${self}.inline = ${value}" }
+}
+
+module browser/ScrollLogicalPosition {
+    pub fn start() (browser.ScrollLogicalPosition) pure { host expr "\"start\"" }
+    pub fn center() (browser.ScrollLogicalPosition) pure { host expr "\"center\"" }
+    pub fn end() (browser.ScrollLogicalPosition) pure { host expr "\"end\"" }
+    pub fn nearest() (browser.ScrollLogicalPosition) pure { host expr "\"nearest\"" }
+}
+
+module browser/ScrollOptions {
+    pub fn new() (browser.ScrollOptions) { host expr "({})" }
+    pub fn behavior(self ∈ browser.ScrollOptions) (Option(browser.ScrollBehavior)) { host expr "(${self}.behavior ?? null)" }
+    pub fn set_behavior(self ∈ browser.ScrollOptions, value ∈ browser.ScrollBehavior) () { host stmt "${self}.behavior = ${value}" }
+}
+
+module browser/ScrollToOptions {
+    pub fn new() (browser.ScrollToOptions) { host expr "({})" }
+    pub fn left(self ∈ browser.ScrollToOptions) (Option(F64)) { host expr "(${self}.left ?? null)" }
+    pub fn set_left(self ∈ browser.ScrollToOptions, value ∈ F64) () { host stmt "${self}.left = ${value}" }
+    pub fn top(self ∈ browser.ScrollToOptions) (Option(F64)) { host expr "(${self}.top ?? null)" }
+    pub fn set_top(self ∈ browser.ScrollToOptions, value ∈ F64) () { host stmt "${self}.top = ${value}" }
+}
+
+module browser/VisualViewport {
+    pub fn offsetLeft(self ∈ browser.VisualViewport) (F64) { host expr "${self}.offsetLeft" }
+    pub fn offsetTop(self ∈ browser.VisualViewport) (F64) { host expr "${self}.offsetTop" }
+    pub fn pageLeft(self ∈ browser.VisualViewport) (F64) { host expr "${self}.pageLeft" }
+    pub fn pageTop(self ∈ browser.VisualViewport) (F64) { host expr "${self}.pageTop" }
+    pub fn width(self ∈ browser.VisualViewport) (F64) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.VisualViewport) (F64) { host expr "${self}.height" }
+    pub fn scale(self ∈ browser.VisualViewport) (F64) { host expr "${self}.scale" }
+    pub fn set_onresize(self ∈ browser.VisualViewport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onresize = ${value}" }
+    pub fn set_onresize_null(self ∈ browser.VisualViewport) () { host stmt "${self}.onresize = null" }
+    pub fn set_onscroll(self ∈ browser.VisualViewport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onscroll = ${value}" }
+    pub fn set_onscroll_null(self ∈ browser.VisualViewport) () { host stmt "${self}.onscroll = null" }
+    pub fn set_onscrollend(self ∈ browser.VisualViewport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onscrollend = ${value}" }
+    pub fn set_onscrollend_null(self ∈ browser.VisualViewport) () { host stmt "${self}.onscrollend = null" }
+}
+

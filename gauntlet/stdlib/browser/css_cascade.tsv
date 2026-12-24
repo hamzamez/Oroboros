@@ -1,0 +1,4 @@
+CSSLayerBlockRule	interface CSSLayerBlockRule : CSSGroupingRule {};	interface CSSLayerBlockRule extends CSSGroupingRule {
+CSSLayerBlockRule.name	readonly attribute CSSOMString name;	readonly name: string;
+CSSLayerStatementRule	interface CSSLayerStatementRule : CSSRule {};	interface CSSLayerStatementRule extends CSSRule {
+CSSLayerStatementRule.nameList	readonly attribute FrozenArray<CSSOMString> nameList;	readonly nameList: ReadonlyArray<string>;

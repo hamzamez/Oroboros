@@ -1,0 +1,31 @@
+TextDecodeOptions	dictionary TextDecodeOptions {};	interface TextDecodeOptions {
+TextDecodeOptions.stream	boolean stream = false;	stream?: boolean;
+TextDecoder	interface TextDecoder {};	interface TextDecoder extends TextDecoderCommon {
+TextDecoder.new	constructor(optional DOMString label = "utf-8", optional TextDecoderOptions options = {});	new(label?: string, options?: TextDecoderOptions): TextDecoder;
+TextDecoder.decode	USVString decode(optional AllowSharedBufferSource input, optional TextDecodeOptions options = {});	decode(input?: AllowSharedBufferSource, options?: TextDecodeOptions): string;
+TextDecoder.encoding	readonly attribute DOMString encoding;	readonly encoding: string;
+TextDecoder.fatal	readonly attribute boolean fatal;	readonly fatal: boolean;
+TextDecoder.ignoreBOM	readonly attribute boolean ignoreBOM;	readonly ignoreBOM: boolean;
+TextDecoderOptions	dictionary TextDecoderOptions {};	interface TextDecoderOptions {
+TextDecoderOptions.fatal	boolean fatal = false;	fatal?: boolean;
+TextDecoderOptions.ignoreBOM	boolean ignoreBOM = false;	ignoreBOM?: boolean;
+TextDecoderStream	interface TextDecoderStream {};	interface TextDecoderStream extends GenericTransformStream, TextDecoderCommon {
+TextDecoderStream.new	constructor(optional DOMString label = "utf-8", optional TextDecoderOptions options = {});	new(label?: string, options?: TextDecoderOptions): TextDecoderStream;
+TextDecoderStream.encoding	readonly attribute DOMString encoding;	readonly encoding: string;
+TextDecoderStream.fatal	readonly attribute boolean fatal;	readonly fatal: boolean;
+TextDecoderStream.ignoreBOM	readonly attribute boolean ignoreBOM;	readonly ignoreBOM: boolean;
+TextDecoderStream.readable	readonly attribute ReadableStream readable;	readonly readable: ReadableStream<string>;
+TextDecoderStream.writable	readonly attribute WritableStream writable;	readonly writable: WritableStream<BufferSource>;
+TextEncoder	interface TextEncoder {};	interface TextEncoder extends TextEncoderCommon {
+TextEncoder.new	constructor();	new(): TextEncoder;
+TextEncoder.encode	Uint8Array encode(optional USVString input = "");	encode(input?: string): Uint8Array<ArrayBuffer>;
+TextEncoder.encodeInto	TextEncoderEncodeIntoResult encodeInto(USVString source, [AllowShared] Uint8Array destination);	encodeInto(source: string, destination: Uint8Array<ArrayBufferLike>): TextEncoderEncodeIntoResult;
+TextEncoder.encoding	readonly attribute DOMString encoding;	readonly encoding: string;
+TextEncoderEncodeIntoResult	dictionary TextEncoderEncodeIntoResult {};	interface TextEncoderEncodeIntoResult {
+TextEncoderEncodeIntoResult.read	unsigned long long read;	read: number;
+TextEncoderEncodeIntoResult.written	unsigned long long written;	written: number;
+TextEncoderStream	interface TextEncoderStream {};	interface TextEncoderStream extends GenericTransformStream, TextEncoderCommon {
+TextEncoderStream.new	constructor();	new(): TextEncoderStream;
+TextEncoderStream.encoding	readonly attribute DOMString encoding;	readonly encoding: string;
+TextEncoderStream.readable	readonly attribute ReadableStream readable;	readonly readable: ReadableStream<Uint8Array<ArrayBuffer>>;
+TextEncoderStream.writable	readonly attribute WritableStream writable;	readonly writable: WritableStream<string>;

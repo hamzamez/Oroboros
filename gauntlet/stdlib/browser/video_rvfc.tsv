@@ -1,0 +1,12 @@
+VideoFrameCallbackMetadata	dictionary VideoFrameCallbackMetadata {};	interface VideoFrameCallbackMetadata {
+VideoFrameCallbackMetadata.presentationTime	required DOMHighResTimeStamp presentationTime;	presentationTime: DOMHighResTimeStamp;
+VideoFrameCallbackMetadata.expectedDisplayTime	required DOMHighResTimeStamp expectedDisplayTime;	expectedDisplayTime: DOMHighResTimeStamp;
+VideoFrameCallbackMetadata.width	required unsigned long width;	width: number;
+VideoFrameCallbackMetadata.height	required unsigned long height;	height: number;
+VideoFrameCallbackMetadata.mediaTime	required double mediaTime;	mediaTime: number;
+VideoFrameCallbackMetadata.presentedFrames	required unsigned long presentedFrames;	presentedFrames: number;
+VideoFrameCallbackMetadata.processingDuration	double processingDuration;	processingDuration?: number;
+VideoFrameCallbackMetadata.captureTime	DOMHighResTimeStamp captureTime;	captureTime?: DOMHighResTimeStamp;
+VideoFrameCallbackMetadata.receiveTime	DOMHighResTimeStamp receiveTime;	receiveTime?: DOMHighResTimeStamp;
+VideoFrameCallbackMetadata.rtpTimestamp	unsigned long rtpTimestamp;	rtpTimestamp?: number;
+VideoFrameRequestCallback	callback VideoFrameRequestCallback = undefined (DOMHighResTimeStamp now, VideoFrameCallbackMetadata metadata);	interface VideoFrameRequestCallback {

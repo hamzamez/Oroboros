@@ -1,0 +1,4 @@
+module browser/WEBGL_draw_buffers {
+    pub fn drawBuffersWEBGL(self ∈ browser.WEBGL_draw_buffers, buffers ∈ Array(0..2^32-1)) () ensure buffers' == buffers && buffers' ↦ _ { host stmt "${self}.drawBuffersWEBGL(${buffers})" }
+}
+

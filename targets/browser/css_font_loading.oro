@@ -1,0 +1,104 @@
+module browser/FontFace {
+    pub fn new(family ∈ String, source ∈ String) (browser.FontFace) { host expr "new FontFace(${family}, ${source})" }
+    pub fn new_Ints(family ∈ String, source ∈ Array(0..255)) (browser.FontFace) { host expr "new FontFace(${family}, ${source})" }
+    pub fn new3(family ∈ String, source ∈ String, descriptors ∈ browser.FontFaceDescriptors) (browser.FontFace) { host expr "new FontFace(${family}, ${source}, ${descriptors})" }
+    pub fn new3_Ints(family ∈ String, source ∈ Array(0..255), descriptors ∈ browser.FontFaceDescriptors) (browser.FontFace) { host expr "new FontFace(${family}, ${source}, ${descriptors})" }
+    pub fn family(self ∈ browser.FontFace) (String) { host expr "${self}.family" }
+    pub fn set_family(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.family = ${value}" }
+    pub fn style(self ∈ browser.FontFace) (String) { host expr "${self}.style" }
+    pub fn set_style(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.style = ${value}" }
+    pub fn weight(self ∈ browser.FontFace) (String) { host expr "${self}.weight" }
+    pub fn set_weight(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.weight = ${value}" }
+    pub fn unicodeRange(self ∈ browser.FontFace) (String) { host expr "${self}.unicodeRange" }
+    pub fn set_unicodeRange(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.unicodeRange = ${value}" }
+    pub fn variant(self ∈ browser.FontFace) (String) { host expr "${self}.variant" }
+    pub fn set_variant(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.variant = ${value}" }
+    pub fn featureSettings(self ∈ browser.FontFace) (String) { host expr "${self}.featureSettings" }
+    pub fn set_featureSettings(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.featureSettings = ${value}" }
+    pub fn variationSettings(self ∈ browser.FontFace) (String) { host expr "${self}.variationSettings" }
+    pub fn set_variationSettings(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.variationSettings = ${value}" }
+    pub fn display(self ∈ browser.FontFace) (String) { host expr "${self}.display" }
+    pub fn set_display(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.display = ${value}" }
+    pub fn ascentOverride(self ∈ browser.FontFace) (String) { host expr "${self}.ascentOverride" }
+    pub fn set_ascentOverride(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.ascentOverride = ${value}" }
+    pub fn descentOverride(self ∈ browser.FontFace) (String) { host expr "${self}.descentOverride" }
+    pub fn set_descentOverride(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.descentOverride = ${value}" }
+    pub fn lineGapOverride(self ∈ browser.FontFace) (String) { host expr "${self}.lineGapOverride" }
+    pub fn set_lineGapOverride(self ∈ browser.FontFace, value ∈ String) () { host stmt "${self}.lineGapOverride = ${value}" }
+    pub fn status(self ∈ browser.FontFace) (browser.FontFaceLoadStatus) { host expr "${self}.status" }
+    pub fn load(self ∈ browser.FontFace) (browser.Promise(browser.FontFace)) { host expr "${self}.load()" }
+    pub fn loaded(self ∈ browser.FontFace) (browser.Promise(browser.FontFace)) { host expr "${self}.loaded" }
+}
+
+module browser/FontFaceDescriptors {
+    pub fn new() (browser.FontFaceDescriptors) { host expr "({})" }
+    pub fn style(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.style ?? null)" }
+    pub fn set_style(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.style = ${value}" }
+    pub fn weight(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.weight ?? null)" }
+    pub fn set_weight(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.weight = ${value}" }
+    pub fn width(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.width ?? null)" }
+    pub fn set_width(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.width = ${value}" }
+    pub fn stretch(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.stretch ?? null)" }
+    pub fn set_stretch(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.stretch = ${value}" }
+    pub fn unicodeRange(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.unicodeRange ?? null)" }
+    pub fn set_unicodeRange(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.unicodeRange = ${value}" }
+    pub fn featureSettings(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.featureSettings ?? null)" }
+    pub fn set_featureSettings(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.featureSettings = ${value}" }
+    pub fn variationSettings(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.variationSettings ?? null)" }
+    pub fn set_variationSettings(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.variationSettings = ${value}" }
+    pub fn display(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.display ?? null)" }
+    pub fn set_display(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.display = ${value}" }
+    pub fn ascentOverride(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.ascentOverride ?? null)" }
+    pub fn set_ascentOverride(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.ascentOverride = ${value}" }
+    pub fn descentOverride(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.descentOverride ?? null)" }
+    pub fn set_descentOverride(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.descentOverride = ${value}" }
+    pub fn lineGapOverride(self ∈ browser.FontFaceDescriptors) (Option(String)) { host expr "(${self}.lineGapOverride ?? null)" }
+    pub fn set_lineGapOverride(self ∈ browser.FontFaceDescriptors, value ∈ String) () { host stmt "${self}.lineGapOverride = ${value}" }
+}
+
+module browser/FontFaceLoadStatus {
+    pub fn unloaded() (browser.FontFaceLoadStatus) pure { host expr "\"unloaded\"" }
+    pub fn loading() (browser.FontFaceLoadStatus) pure { host expr "\"loading\"" }
+    pub fn loaded() (browser.FontFaceLoadStatus) pure { host expr "\"loaded\"" }
+    pub fn error() (browser.FontFaceLoadStatus) pure { host expr "\"error\"" }
+}
+
+module browser/FontFaceSet {
+    pub fn forEach(self ∈ browser.FontFaceSet, callback ∈ fn(value ∈ browser.FontFace) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.FontFaceSet) (r ∈ Array(browser.FontFace)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.FontFaceSet) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.FontFaceSet, key ∈ browser.FontFace) (Bool) { host expr "${self}.has(${key})" }
+    pub fn add(self ∈ browser.FontFaceSet, value ∈ browser.FontFace) () { host stmt "${self}.add(${value})" }
+    pub fn delete(self ∈ browser.FontFaceSet, key ∈ browser.FontFace) (Bool) { host expr "${self}.delete(${key})" }
+    pub fn clear(self ∈ browser.FontFaceSet) () { host stmt "${self}.clear()" }
+    pub fn set_onloading(self ∈ browser.FontFaceSet, value ∈ fn(ev ∈ browser.FontFaceSetLoadEvent) () ordered) () { host stmt "${self}.onloading = ${value}" }
+    pub fn set_onloading_null(self ∈ browser.FontFaceSet) () { host stmt "${self}.onloading = null" }
+    pub fn set_onloadingdone(self ∈ browser.FontFaceSet, value ∈ fn(ev ∈ browser.FontFaceSetLoadEvent) () ordered) () { host stmt "${self}.onloadingdone = ${value}" }
+    pub fn set_onloadingdone_null(self ∈ browser.FontFaceSet) () { host stmt "${self}.onloadingdone = null" }
+    pub fn set_onloadingerror(self ∈ browser.FontFaceSet, value ∈ fn(ev ∈ browser.FontFaceSetLoadEvent) () ordered) () { host stmt "${self}.onloadingerror = ${value}" }
+    pub fn set_onloadingerror_null(self ∈ browser.FontFaceSet) () { host stmt "${self}.onloadingerror = null" }
+    pub fn load(self ∈ browser.FontFaceSet, font ∈ String) (browser.Promise(Array(browser.FontFace))) { host expr "${self}.load(${font})" }
+    pub fn load2(self ∈ browser.FontFaceSet, font ∈ String, text ∈ String) (browser.Promise(Array(browser.FontFace))) { host expr "${self}.load(${font}, ${text})" }
+    pub fn check(self ∈ browser.FontFaceSet, font ∈ String) (Bool) { host expr "${self}.check(${font})" }
+    pub fn check2(self ∈ browser.FontFaceSet, font ∈ String, text ∈ String) (Bool) { host expr "${self}.check(${font}, ${text})" }
+    pub fn ready(self ∈ browser.FontFaceSet) (browser.Promise(browser.FontFaceSet)) { host expr "${self}.ready" }
+    pub fn status(self ∈ browser.FontFaceSet) (browser.FontFaceSetLoadStatus) { host expr "${self}.status" }
+}
+
+module browser/FontFaceSetLoadEvent {
+    pub fn new(type ∈ String) (browser.FontFaceSetLoadEvent) { host expr "new FontFaceSetLoadEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.FontFaceSetLoadEventInit) (browser.FontFaceSetLoadEvent) { host expr "new FontFaceSetLoadEvent(${type}, ${eventInitDict})" }
+    pub fn fontfaces(self ∈ browser.FontFaceSetLoadEvent) (Array(browser.FontFace)) { host expr "${self}.fontfaces" }
+}
+
+module browser/FontFaceSetLoadEventInit {
+    pub fn new() (browser.FontFaceSetLoadEventInit) { host expr "({})" }
+    pub fn fontfaces(self ∈ browser.FontFaceSetLoadEventInit) (r ∈ Option(Array(browser.FontFace))) ensure r ↦ _ { host expr "(${self}.fontfaces ?? null)" }
+    pub fn set_fontfaces(self ∈ browser.FontFaceSetLoadEventInit, value ∈ Array(browser.FontFace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.fontfaces = ${value}" }
+}
+
+module browser/FontFaceSetLoadStatus {
+    pub fn loading() (browser.FontFaceSetLoadStatus) pure { host expr "\"loading\"" }
+    pub fn loaded() (browser.FontFaceSetLoadStatus) pure { host expr "\"loaded\"" }
+}
+

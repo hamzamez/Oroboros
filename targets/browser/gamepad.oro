@@ -1,0 +1,68 @@
+module browser/Gamepad {
+    pub fn id(self ∈ browser.Gamepad) (String) { host expr "${self}.id" }
+    pub fn index(self ∈ browser.Gamepad) (-2^31..2^31-1) { host expr "${self}.index" }
+    pub fn connected(self ∈ browser.Gamepad) (Bool) { host expr "${self}.connected" }
+    pub fn timestamp(self ∈ browser.Gamepad) (F64) { host expr "${self}.timestamp" }
+    pub fn mapping(self ∈ browser.Gamepad) (browser.GamepadMappingType) { host expr "${self}.mapping" }
+    pub fn axes(self ∈ browser.Gamepad) (Array(F64)) { host expr "${self}.axes" }
+    pub fn buttons(self ∈ browser.Gamepad) (Array(browser.GamepadButton)) { host expr "${self}.buttons" }
+    pub fn vibrationActuator(self ∈ browser.Gamepad) (browser.GamepadHapticActuator) { host expr "${self}.vibrationActuator" }
+}
+
+module browser/GamepadButton {
+    pub fn pressed(self ∈ browser.GamepadButton) (Bool) { host expr "${self}.pressed" }
+    pub fn touched(self ∈ browser.GamepadButton) (Bool) { host expr "${self}.touched" }
+    pub fn value(self ∈ browser.GamepadButton) (F64) { host expr "${self}.value" }
+}
+
+module browser/GamepadEffectParameters {
+    pub fn new() (browser.GamepadEffectParameters) { host expr "({})" }
+    pub fn duration(self ∈ browser.GamepadEffectParameters) (Option(0..2^53-1)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.GamepadEffectParameters, value ∈ 0..2^53-1) () { host stmt "${self}.duration = ${value}" }
+    pub fn startDelay(self ∈ browser.GamepadEffectParameters) (Option(0..2^53-1)) { host expr "(${self}.startDelay ?? null)" }
+    pub fn set_startDelay(self ∈ browser.GamepadEffectParameters, value ∈ 0..2^53-1) () { host stmt "${self}.startDelay = ${value}" }
+    pub fn strongMagnitude(self ∈ browser.GamepadEffectParameters) (Option(F64)) { host expr "(${self}.strongMagnitude ?? null)" }
+    pub fn set_strongMagnitude(self ∈ browser.GamepadEffectParameters, value ∈ F64) () { host stmt "${self}.strongMagnitude = ${value}" }
+    pub fn weakMagnitude(self ∈ browser.GamepadEffectParameters) (Option(F64)) { host expr "(${self}.weakMagnitude ?? null)" }
+    pub fn set_weakMagnitude(self ∈ browser.GamepadEffectParameters, value ∈ F64) () { host stmt "${self}.weakMagnitude = ${value}" }
+    pub fn leftTrigger(self ∈ browser.GamepadEffectParameters) (Option(F64)) { host expr "(${self}.leftTrigger ?? null)" }
+    pub fn set_leftTrigger(self ∈ browser.GamepadEffectParameters, value ∈ F64) () { host stmt "${self}.leftTrigger = ${value}" }
+    pub fn rightTrigger(self ∈ browser.GamepadEffectParameters) (Option(F64)) { host expr "(${self}.rightTrigger ?? null)" }
+    pub fn set_rightTrigger(self ∈ browser.GamepadEffectParameters, value ∈ F64) () { host stmt "${self}.rightTrigger = ${value}" }
+}
+
+module browser/GamepadEvent {
+    pub fn new(type ∈ String) (browser.GamepadEvent) { host expr "new GamepadEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.GamepadEventInit) (browser.GamepadEvent) { host expr "new GamepadEvent(${type}, ${eventInitDict})" }
+    pub fn gamepad(self ∈ browser.GamepadEvent) (browser.Gamepad) { host expr "${self}.gamepad" }
+}
+
+module browser/GamepadEventInit {
+    pub fn new() (browser.GamepadEventInit) { host expr "({})" }
+    pub fn gamepad(self ∈ browser.GamepadEventInit) (Option(browser.Gamepad)) { host expr "(${self}.gamepad ?? null)" }
+    pub fn set_gamepad(self ∈ browser.GamepadEventInit, value ∈ browser.Gamepad) () { host stmt "${self}.gamepad = ${value}" }
+    pub fn set_gamepad_null(self ∈ browser.GamepadEventInit) () { host stmt "${self}.gamepad = null" }
+}
+
+module browser/GamepadHapticActuator {
+    pub fn playEffect(self ∈ browser.GamepadHapticActuator, type ∈ browser.GamepadHapticEffectType) (browser.Promise(browser.GamepadHapticsResult)) { host expr "${self}.playEffect(${type})" }
+    pub fn playEffect2(self ∈ browser.GamepadHapticActuator, type ∈ browser.GamepadHapticEffectType, params ∈ browser.GamepadEffectParameters) (browser.Promise(browser.GamepadHapticsResult)) { host expr "${self}.playEffect(${type}, ${params})" }
+    pub fn reset(self ∈ browser.GamepadHapticActuator) (browser.Promise(browser.GamepadHapticsResult)) { host expr "${self}.reset()" }
+}
+
+module browser/GamepadHapticEffectType {
+    pub fn dual_rumble() (browser.GamepadHapticEffectType) pure { host expr "\"dual-rumble\"" }
+    pub fn trigger_rumble() (browser.GamepadHapticEffectType) pure { host expr "\"trigger-rumble\"" }
+}
+
+module browser/GamepadHapticsResult {
+    pub fn complete() (browser.GamepadHapticsResult) pure { host expr "\"complete\"" }
+    pub fn preempted() (browser.GamepadHapticsResult) pure { host expr "\"preempted\"" }
+}
+
+module browser/GamepadMappingType {
+    pub fn empty() (browser.GamepadMappingType) pure { host expr "\"\"" }
+    pub fn standard() (browser.GamepadMappingType) pure { host expr "\"standard\"" }
+    pub fn xr_standard() (browser.GamepadMappingType) pure { host expr "\"xr-standard\"" }
+}
+

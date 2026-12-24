@@ -1,0 +1,25 @@
+Scheduler	interface Scheduler {};	interface Scheduler {
+Scheduler.postTask	Promise<any> postTask(SchedulerPostTaskCallback callback, optional SchedulerPostTaskOptions options = {});	postTask<T = any>(callback: SchedulerPostTaskCallback<T>, options?: SchedulerPostTaskOptions): Promise<T>;
+Scheduler.yield	Promise<undefined> yield();	yield(): Promise<void>;
+SchedulerPostTaskCallback	callback SchedulerPostTaskCallback = any ();	interface SchedulerPostTaskCallback<T = any> {
+SchedulerPostTaskOptions	dictionary SchedulerPostTaskOptions {};	interface SchedulerPostTaskOptions {
+SchedulerPostTaskOptions.signal	AbortSignal signal;	signal?: AbortSignal;
+SchedulerPostTaskOptions.priority	TaskPriority priority;	priority?: TaskPriority;
+SchedulerPostTaskOptions.delay	unsigned long long delay = 0;	delay?: number;
+TaskController	interface TaskController : AbortController {};	interface TaskController extends AbortController {
+TaskController.new	constructor(optional TaskControllerInit init = {});	new(init?: TaskControllerInit): TaskController;
+TaskController.setPriority	undefined setPriority(TaskPriority priority);	setPriority(priority: TaskPriority): void;
+TaskControllerInit	dictionary TaskControllerInit {};	interface TaskControllerInit {
+TaskControllerInit.priority	TaskPriority priority = "user-visible";	priority?: TaskPriority;
+TaskPriority	enum TaskPriority { "user-blocking", "user-visible", "background" };	type TaskPriority = "background" | "user-blocking" | "user-visible";
+TaskPriorityChangeEvent	interface TaskPriorityChangeEvent : Event {};	interface TaskPriorityChangeEvent extends Event {
+TaskPriorityChangeEvent.new	constructor(DOMString type, TaskPriorityChangeEventInit priorityChangeEventInitDict);	new(type: string, priorityChangeEventInitDict: TaskPriorityChangeEventInit): TaskPriorityChangeEvent;
+TaskPriorityChangeEvent.previousPriority	readonly attribute TaskPriority previousPriority;	readonly previousPriority: TaskPriority;
+TaskPriorityChangeEventInit	dictionary TaskPriorityChangeEventInit : EventInit {};	interface TaskPriorityChangeEventInit extends EventInit {
+TaskPriorityChangeEventInit.previousPriority	required TaskPriority previousPriority;	previousPriority: TaskPriority;
+TaskSignal	interface TaskSignal : AbortSignal {};	interface TaskSignal extends AbortSignal {
+TaskSignal.any	static TaskSignal any(sequence<AbortSignal> signals, optional TaskSignalAnyInit init = {});	any(signals: AbortSignal[], init?: TaskSignalAnyInit): TaskSignal;
+TaskSignal.priority	readonly attribute TaskPriority priority;	readonly priority: TaskPriority;
+TaskSignal.onprioritychange	attribute EventHandler onprioritychange;	onprioritychange: ((this: TaskSignal, ev: TaskPriorityChangeEvent) => any) | null;
+TaskSignalAnyInit	dictionary TaskSignalAnyInit {};	interface TaskSignalAnyInit {
+TaskSignalAnyInit.priority	(TaskPriority or TaskSignal) priority = "user-visible";	priority?: TaskPriority | TaskSignal;

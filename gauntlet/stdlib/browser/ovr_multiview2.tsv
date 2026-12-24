@@ -1,0 +1,2 @@
+OVR_multiview2	interface OVR_multiview2 {};	interface OVR_multiview2 {
+OVR_multiview2.framebufferTextureMultiviewOVR	undefined framebufferTextureMultiviewOVR(GLenum target, GLenum attachment, WebGLTexture? texture, GLint level, GLint baseViewIndex, GLsizei numViews);	framebufferTextureMultiviewOVR(target: GLenum, attachment: GLenum, texture: WebGLTexture | null, level: GLint, baseViewIndex: GLint, numViews: GLsizei): void;

@@ -1,0 +1,60 @@
+module browser/Scheduler {
+    pub fn postTask(self ∈ browser.Scheduler, callback ∈ browser.SchedulerPostTaskCallback) (browser.Promise(browser.Value)) { host expr "${self}.postTask(${callback})" }
+    pub fn postTask2(self ∈ browser.Scheduler, callback ∈ browser.SchedulerPostTaskCallback, options ∈ browser.SchedulerPostTaskOptions) (browser.Promise(browser.Value)) { host expr "${self}.postTask(${callback}, ${options})" }
+    pub fn yield(self ∈ browser.Scheduler) (browser.Promise(browser.Value)) { host expr "${self}.yield()" }
+}
+
+module browser/SchedulerPostTaskOptions {
+    pub fn new() (browser.SchedulerPostTaskOptions) { host expr "({})" }
+    pub fn signal(self ∈ browser.SchedulerPostTaskOptions) (Option(browser.AbortSignal)) { host expr "(${self}.signal ?? null)" }
+    pub fn set_signal(self ∈ browser.SchedulerPostTaskOptions, value ∈ browser.AbortSignal) () { host stmt "${self}.signal = ${value}" }
+    pub fn priority(self ∈ browser.SchedulerPostTaskOptions) (Option(browser.TaskPriority)) { host expr "(${self}.priority ?? null)" }
+    pub fn set_priority(self ∈ browser.SchedulerPostTaskOptions, value ∈ browser.TaskPriority) () { host stmt "${self}.priority = ${value}" }
+    pub fn delay(self ∈ browser.SchedulerPostTaskOptions) (Option(0..2^53-1)) { host expr "(${self}.delay ?? null)" }
+    pub fn set_delay(self ∈ browser.SchedulerPostTaskOptions, value ∈ 0..2^53-1) () { host stmt "${self}.delay = ${value}" }
+}
+
+module browser/TaskController {
+    pub fn new() (browser.TaskController) { host expr "new TaskController()" }
+    pub fn new1(init ∈ browser.TaskControllerInit) (browser.TaskController) { host expr "new TaskController(${init})" }
+    pub fn setPriority(self ∈ browser.TaskController, priority ∈ browser.TaskPriority) () { host stmt "${self}.setPriority(${priority})" }
+}
+
+module browser/TaskControllerInit {
+    pub fn new() (browser.TaskControllerInit) { host expr "({})" }
+    pub fn priority(self ∈ browser.TaskControllerInit) (Option(browser.TaskPriority)) { host expr "(${self}.priority ?? null)" }
+    pub fn set_priority(self ∈ browser.TaskControllerInit, value ∈ browser.TaskPriority) () { host stmt "${self}.priority = ${value}" }
+}
+
+module browser/TaskPriority {
+    pub fn user_blocking() (browser.TaskPriority) pure { host expr "\"user-blocking\"" }
+    pub fn user_visible() (browser.TaskPriority) pure { host expr "\"user-visible\"" }
+    pub fn background() (browser.TaskPriority) pure { host expr "\"background\"" }
+}
+
+module browser/TaskPriorityChangeEvent {
+    pub fn new(type ∈ String, priorityChangeEventInitDict ∈ browser.TaskPriorityChangeEventInit) (browser.TaskPriorityChangeEvent) { host expr "new TaskPriorityChangeEvent(${type}, ${priorityChangeEventInitDict})" }
+    pub fn previousPriority(self ∈ browser.TaskPriorityChangeEvent) (browser.TaskPriority) { host expr "${self}.previousPriority" }
+}
+
+module browser/TaskPriorityChangeEventInit {
+    pub fn new(previousPriority ∈ browser.TaskPriority) (browser.TaskPriorityChangeEventInit) { host expr "({ previousPriority: ${previousPriority} })" }
+    pub fn previousPriority(self ∈ browser.TaskPriorityChangeEventInit) (browser.TaskPriority) { host expr "${self}.previousPriority" }
+    pub fn set_previousPriority(self ∈ browser.TaskPriorityChangeEventInit, value ∈ browser.TaskPriority) () { host stmt "${self}.previousPriority = ${value}" }
+}
+
+module browser/TaskSignal {
+    pub fn any(signals ∈ Array(browser.AbortSignal)) (browser.TaskSignal) ensure signals' == signals && signals' ↦ _ { host expr "TaskSignal.any(${signals})" }
+    pub fn any2(signals ∈ Array(browser.AbortSignal), init ∈ browser.TaskSignalAnyInit) (browser.TaskSignal) ensure signals' == signals && signals' ↦ _ { host expr "TaskSignal.any(${signals}, ${init})" }
+    pub fn priority(self ∈ browser.TaskSignal) (browser.TaskPriority) { host expr "${self}.priority" }
+    pub fn set_onprioritychange(self ∈ browser.TaskSignal, value ∈ fn(ev ∈ browser.TaskPriorityChangeEvent) () ordered) () { host stmt "${self}.onprioritychange = ${value}" }
+    pub fn set_onprioritychange_null(self ∈ browser.TaskSignal) () { host stmt "${self}.onprioritychange = null" }
+}
+
+module browser/TaskSignalAnyInit {
+    pub fn new() (browser.TaskSignalAnyInit) { host expr "({})" }
+    pub fn priority(self ∈ browser.TaskSignalAnyInit) (Option(browser.Value)) { host expr "(${self}.priority ?? null)" }
+    pub fn set_priority(self ∈ browser.TaskSignalAnyInit, value ∈ browser.TaskPriority) () { host stmt "${self}.priority = ${value}" }
+    pub fn set_priority_TaskSignal(self ∈ browser.TaskSignalAnyInit, value ∈ browser.TaskSignal) () { host stmt "${self}.priority = ${value}" }
+}
+

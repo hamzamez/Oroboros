@@ -1,0 +1,14 @@
+DocumentPictureInPicture	interface DocumentPictureInPicture : EventTarget {};	interface DocumentPictureInPicture extends EventTarget {
+DocumentPictureInPicture.requestWindow	Promise<Window> requestWindow(optional DocumentPictureInPictureOptions options = {});	requestWindow(options?: DocumentPictureInPictureOptions): Promise<Window>;
+DocumentPictureInPicture.window	readonly attribute Window window;	readonly window: Window;
+DocumentPictureInPicture.onenter	attribute EventHandler onenter;	onenter: ((this: DocumentPictureInPicture, ev: DocumentPictureInPictureEvent) => any) | null;
+DocumentPictureInPictureEvent	interface DocumentPictureInPictureEvent : Event {};	interface DocumentPictureInPictureEvent extends Event {
+DocumentPictureInPictureEvent.new	constructor(DOMString type, DocumentPictureInPictureEventInit eventInitDict);	new(type: string, eventInitDict: DocumentPictureInPictureEventInit): DocumentPictureInPictureEvent;
+DocumentPictureInPictureEvent.window	readonly attribute Window window;	readonly window: Window;
+DocumentPictureInPictureEventInit	dictionary DocumentPictureInPictureEventInit : EventInit {};	interface DocumentPictureInPictureEventInit extends EventInit {
+DocumentPictureInPictureEventInit.window	required Window window;	window: Window;
+DocumentPictureInPictureOptions	dictionary DocumentPictureInPictureOptions {};	interface DocumentPictureInPictureOptions {
+DocumentPictureInPictureOptions.width	unsigned long long width = 0;	width?: number;
+DocumentPictureInPictureOptions.height	unsigned long long height = 0;	height?: number;
+DocumentPictureInPictureOptions.disallowReturnToOpener	boolean disallowReturnToOpener = false;	disallowReturnToOpener?: boolean;
+DocumentPictureInPictureOptions.preferInitialWindowPlacement	boolean preferInitialWindowPlacement = false;	preferInitialWindowPlacement?: boolean;

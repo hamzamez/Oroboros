@@ -1,0 +1,2 @@
+Megabit	typedef unrestricted double Megabit;	
+Millisecond	typedef unsigned long long Millisecond;	

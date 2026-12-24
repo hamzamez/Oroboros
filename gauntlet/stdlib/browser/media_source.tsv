@@ -1,0 +1,40 @@
+AppendMode	enum AppendMode { "segments", "sequence" };	type AppendMode = "segments" | "sequence";
+EndOfStreamError	enum EndOfStreamError { "network", "decode" };	type EndOfStreamError = "decode" | "network";
+MediaSource	interface MediaSource : EventTarget {};	interface MediaSource extends EventTarget {
+MediaSource.new	constructor();	new(): MediaSource;
+MediaSource.sourceBuffers	readonly attribute SourceBufferList sourceBuffers;	readonly sourceBuffers: SourceBufferList;
+MediaSource.activeSourceBuffers	readonly attribute SourceBufferList activeSourceBuffers;	readonly activeSourceBuffers: SourceBufferList;
+MediaSource.readyState	readonly attribute ReadyState readyState;	readonly readyState: ReadyState;
+MediaSource.duration	attribute unrestricted double duration;	duration: number;
+MediaSource.onsourceopen	attribute EventHandler onsourceopen;	onsourceopen: ((this: MediaSource, ev: Event) => any) | null;
+MediaSource.onsourceended	attribute EventHandler onsourceended;	onsourceended: ((this: MediaSource, ev: Event) => any) | null;
+MediaSource.onsourceclose	attribute EventHandler onsourceclose;	onsourceclose: ((this: MediaSource, ev: Event) => any) | null;
+MediaSource.canConstructInDedicatedWorker	static readonly attribute boolean canConstructInDedicatedWorker;	readonly canConstructInDedicatedWorker: boolean;
+MediaSource.addSourceBuffer	SourceBuffer addSourceBuffer(DOMString type);	addSourceBuffer(type: string): SourceBuffer;
+MediaSource.removeSourceBuffer	undefined removeSourceBuffer(SourceBuffer sourceBuffer);	removeSourceBuffer(sourceBuffer: SourceBuffer): void;
+MediaSource.endOfStream	undefined endOfStream(optional EndOfStreamError error);	endOfStream(error?: EndOfStreamError): void;
+MediaSource.setLiveSeekableRange	undefined setLiveSeekableRange(double start, double end);	setLiveSeekableRange(start: number, end: number): void;
+MediaSource.clearLiveSeekableRange	undefined clearLiveSeekableRange();	clearLiveSeekableRange(): void;
+MediaSource.isTypeSupported	static boolean isTypeSupported(DOMString type);	isTypeSupported(type: string): boolean;
+MediaSourceHandle	interface MediaSourceHandle {};	interface MediaSourceHandle {
+ReadyState	enum ReadyState { "closed", "open", "ended" };	type ReadyState = "closed" | "ended" | "open";
+SourceBuffer	interface SourceBuffer : EventTarget {};	interface SourceBuffer extends EventTarget {
+SourceBuffer.mode	attribute AppendMode mode;	mode: AppendMode;
+SourceBuffer.updating	readonly attribute boolean updating;	readonly updating: boolean;
+SourceBuffer.buffered	readonly attribute TimeRanges buffered;	readonly buffered: TimeRanges;
+SourceBuffer.timestampOffset	attribute double timestampOffset;	timestampOffset: number;
+SourceBuffer.appendWindowStart	attribute double appendWindowStart;	appendWindowStart: number;
+SourceBuffer.appendWindowEnd	attribute unrestricted double appendWindowEnd;	appendWindowEnd: number;
+SourceBuffer.onupdatestart	attribute EventHandler onupdatestart;	onupdatestart: ((this: SourceBuffer, ev: Event) => any) | null;
+SourceBuffer.onupdate	attribute EventHandler onupdate;	onupdate: ((this: SourceBuffer, ev: Event) => any) | null;
+SourceBuffer.onupdateend	attribute EventHandler onupdateend;	onupdateend: ((this: SourceBuffer, ev: Event) => any) | null;
+SourceBuffer.onerror	attribute EventHandler onerror;	onerror: ((this: SourceBuffer, ev: Event) => any) | null;
+SourceBuffer.onabort	attribute EventHandler onabort;	onabort: ((this: SourceBuffer, ev: Event) => any) | null;
+SourceBuffer.appendBuffer	undefined appendBuffer(BufferSource data);	appendBuffer(data: BufferSource): void;
+SourceBuffer.abort	undefined abort();	abort(): void;
+SourceBuffer.changeType	undefined changeType(DOMString type);	changeType(type: string): void;
+SourceBuffer.remove	undefined remove(double start, unrestricted double end);	remove(start: number, end: number): void;
+SourceBufferList	interface SourceBufferList : EventTarget {};	interface SourceBufferList extends EventTarget {
+SourceBufferList.length	readonly attribute unsigned long length;	readonly length: number;
+SourceBufferList.onaddsourcebuffer	attribute EventHandler onaddsourcebuffer;	onaddsourcebuffer: ((this: SourceBufferList, ev: Event) => any) | null;
+SourceBufferList.onremovesourcebuffer	attribute EventHandler onremovesourcebuffer;	onremovesourcebuffer: ((this: SourceBufferList, ev: Event) => any) | null;

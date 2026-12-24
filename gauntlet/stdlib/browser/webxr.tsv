@@ -1,0 +1,2 @@
+XRFrameRequestCallback	callback XRFrameRequestCallback = undefined (DOMHighResTimeStamp time, XRFrame frame);	
+XRWebGLRenderingContext	typedef (WebGLRenderingContext or WebGL2RenderingContext) XRWebGLRenderingContext;	

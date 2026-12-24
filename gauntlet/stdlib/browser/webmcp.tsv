@@ -1,0 +1,1 @@
+ToolExecuteCallback	callback ToolExecuteCallback = Promise<any> (object inputObject, ToolExecuteCallbackOptions options);	

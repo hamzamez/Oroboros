@@ -427,7 +427,10 @@ func (m Member) Text() string {
 		}
 		return s + ";"
 	case "iterable", "maplike", "setlike", "async_iterable":
-		s := m.Kind + "<"
+		s := pre + m.Kind + "<"
+		if m.Readonly {
+			s = "readonly " + s
+		}
 		if m.Key != nil {
 			s += m.Key.String() + ", "
 		}

@@ -1,0 +1,745 @@
+module browser/RTCAnswerOptions {
+    pub fn new() (browser.RTCAnswerOptions) { host expr "({})" }
+}
+
+module browser/RTCBundlePolicy {
+    pub fn balanced() (browser.RTCBundlePolicy) pure { host expr "\"balanced\"" }
+    pub fn max_compat() (browser.RTCBundlePolicy) pure { host expr "\"max-compat\"" }
+    pub fn max_bundle() (browser.RTCBundlePolicy) pure { host expr "\"max-bundle\"" }
+}
+
+module browser/RTCCertificate {
+    pub fn expires(self ∈ browser.RTCCertificate) (0..2^53-1) { host expr "${self}.expires" }
+    pub fn getFingerprints(self ∈ browser.RTCCertificate) (r ∈ Array(browser.RTCDtlsFingerprint)) ensure r ↦ _ { host expr "${self}.getFingerprints()" }
+}
+
+module browser/RTCCertificateExpiration {
+    pub fn new() (browser.RTCCertificateExpiration) { host expr "({})" }
+    pub fn expires(self ∈ browser.RTCCertificateExpiration) (Option(0..2^53-1)) { host expr "(${self}.expires ?? null)" }
+    pub fn set_expires(self ∈ browser.RTCCertificateExpiration, value ∈ 0..2^53-1) () { host stmt "${self}.expires = ${value}" }
+}
+
+module browser/RTCConfiguration {
+    pub fn new() (browser.RTCConfiguration) { host expr "({})" }
+    pub fn alwaysNegotiateDataChannels(self ∈ browser.RTCConfiguration) (Option(Bool)) { host expr "(${self}.alwaysNegotiateDataChannels ?? null)" }
+    pub fn set_alwaysNegotiateDataChannels(self ∈ browser.RTCConfiguration, value ∈ Bool) () { host stmt "${self}.alwaysNegotiateDataChannels = ${value}" }
+    pub fn iceServers(self ∈ browser.RTCConfiguration) (r ∈ Option(Array(browser.RTCIceServer))) ensure r ↦ _ { host expr "(${self}.iceServers ?? null)" }
+    pub fn set_iceServers(self ∈ browser.RTCConfiguration, value ∈ Array(browser.RTCIceServer)) () ensure value' == value && value' ↦ _ { host stmt "${self}.iceServers = ${value}" }
+    pub fn iceTransportPolicy(self ∈ browser.RTCConfiguration) (Option(browser.RTCIceTransportPolicy)) { host expr "(${self}.iceTransportPolicy ?? null)" }
+    pub fn set_iceTransportPolicy(self ∈ browser.RTCConfiguration, value ∈ browser.RTCIceTransportPolicy) () { host stmt "${self}.iceTransportPolicy = ${value}" }
+    pub fn bundlePolicy(self ∈ browser.RTCConfiguration) (Option(browser.RTCBundlePolicy)) { host expr "(${self}.bundlePolicy ?? null)" }
+    pub fn set_bundlePolicy(self ∈ browser.RTCConfiguration, value ∈ browser.RTCBundlePolicy) () { host stmt "${self}.bundlePolicy = ${value}" }
+    pub fn rtcpMuxPolicy(self ∈ browser.RTCConfiguration) (Option(browser.RTCRtcpMuxPolicy)) { host expr "(${self}.rtcpMuxPolicy ?? null)" }
+    pub fn set_rtcpMuxPolicy(self ∈ browser.RTCConfiguration, value ∈ browser.RTCRtcpMuxPolicy) () { host stmt "${self}.rtcpMuxPolicy = ${value}" }
+    pub fn certificates(self ∈ browser.RTCConfiguration) (r ∈ Option(Array(browser.RTCCertificate))) ensure r ↦ _ { host expr "(${self}.certificates ?? null)" }
+    pub fn set_certificates(self ∈ browser.RTCConfiguration, value ∈ Array(browser.RTCCertificate)) () ensure value' == value && value' ↦ _ { host stmt "${self}.certificates = ${value}" }
+    pub fn iceCandidatePoolSize(self ∈ browser.RTCConfiguration) (Option(0..255)) { host expr "(${self}.iceCandidatePoolSize ?? null)" }
+    pub fn set_iceCandidatePoolSize(self ∈ browser.RTCConfiguration, value ∈ 0..255) () { host stmt "${self}.iceCandidatePoolSize = ${value}" }
+}
+
+module browser/RTCDTMFSender {
+    pub fn insertDTMF(self ∈ browser.RTCDTMFSender, tones ∈ String) () { host stmt "${self}.insertDTMF(${tones})" }
+    pub fn insertDTMF2(self ∈ browser.RTCDTMFSender, tones ∈ String, duration ∈ 0..2^32-1) () { host stmt "${self}.insertDTMF(${tones}, ${duration})" }
+    pub fn insertDTMF3(self ∈ browser.RTCDTMFSender, tones ∈ String, duration ∈ 0..2^32-1, interToneGap ∈ 0..2^32-1) () { host stmt "${self}.insertDTMF(${tones}, ${duration}, ${interToneGap})" }
+    pub fn set_ontonechange(self ∈ browser.RTCDTMFSender, value ∈ fn(ev ∈ browser.RTCDTMFToneChangeEvent) () ordered) () { host stmt "${self}.ontonechange = ${value}" }
+    pub fn set_ontonechange_null(self ∈ browser.RTCDTMFSender) () { host stmt "${self}.ontonechange = null" }
+    pub fn canInsertDTMF(self ∈ browser.RTCDTMFSender) (Bool) { host expr "${self}.canInsertDTMF" }
+    pub fn toneBuffer(self ∈ browser.RTCDTMFSender) (String) { host expr "${self}.toneBuffer" }
+}
+
+module browser/RTCDTMFToneChangeEvent {
+    pub fn new(type ∈ String) (browser.RTCDTMFToneChangeEvent) { host expr "new RTCDTMFToneChangeEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.RTCDTMFToneChangeEventInit) (browser.RTCDTMFToneChangeEvent) { host expr "new RTCDTMFToneChangeEvent(${type}, ${eventInitDict})" }
+    pub fn tone(self ∈ browser.RTCDTMFToneChangeEvent) (String) { host expr "${self}.tone" }
+}
+
+module browser/RTCDTMFToneChangeEventInit {
+    pub fn new() (browser.RTCDTMFToneChangeEventInit) { host expr "({})" }
+    pub fn tone(self ∈ browser.RTCDTMFToneChangeEventInit) (Option(String)) { host expr "(${self}.tone ?? null)" }
+    pub fn set_tone(self ∈ browser.RTCDTMFToneChangeEventInit, value ∈ String) () { host stmt "${self}.tone = ${value}" }
+}
+
+module browser/RTCDataChannel {
+    pub fn label(self ∈ browser.RTCDataChannel) (String) { host expr "${self}.label" }
+    pub fn ordered(self ∈ browser.RTCDataChannel) (Bool) { host expr "${self}.ordered" }
+    pub fn maxPacketLifeTime(self ∈ browser.RTCDataChannel) (Option(0..65535)) { host expr "${self}.maxPacketLifeTime" }
+    pub fn maxRetransmits(self ∈ browser.RTCDataChannel) (Option(0..65535)) { host expr "${self}.maxRetransmits" }
+    pub fn protocol(self ∈ browser.RTCDataChannel) (String) { host expr "${self}.protocol" }
+    pub fn negotiated(self ∈ browser.RTCDataChannel) (Bool) { host expr "${self}.negotiated" }
+    pub fn id(self ∈ browser.RTCDataChannel) (Option(0..65535)) { host expr "${self}.id" }
+    pub fn readyState(self ∈ browser.RTCDataChannel) (browser.RTCDataChannelState) { host expr "${self}.readyState" }
+    pub fn bufferedAmount(self ∈ browser.RTCDataChannel) (0..2^32-1) { host expr "${self}.bufferedAmount" }
+    pub fn bufferedAmountLowThreshold(self ∈ browser.RTCDataChannel) (0..2^32-1) { host expr "${self}.bufferedAmountLowThreshold" }
+    pub fn set_bufferedAmountLowThreshold(self ∈ browser.RTCDataChannel, value ∈ 0..2^32-1) () { host stmt "${self}.bufferedAmountLowThreshold = ${value}" }
+    pub fn set_onopen(self ∈ browser.RTCDataChannel, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onopen = ${value}" }
+    pub fn set_onopen_null(self ∈ browser.RTCDataChannel) () { host stmt "${self}.onopen = null" }
+    pub fn set_onbufferedamountlow(self ∈ browser.RTCDataChannel, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onbufferedamountlow = ${value}" }
+    pub fn set_onbufferedamountlow_null(self ∈ browser.RTCDataChannel) () { host stmt "${self}.onbufferedamountlow = null" }
+    pub fn set_onerror(self ∈ browser.RTCDataChannel, value ∈ fn(ev ∈ browser.RTCErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.RTCDataChannel) () { host stmt "${self}.onerror = null" }
+    pub fn set_onclosing(self ∈ browser.RTCDataChannel, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclosing = ${value}" }
+    pub fn set_onclosing_null(self ∈ browser.RTCDataChannel) () { host stmt "${self}.onclosing = null" }
+    pub fn set_onclose(self ∈ browser.RTCDataChannel, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclose = ${value}" }
+    pub fn set_onclose_null(self ∈ browser.RTCDataChannel) () { host stmt "${self}.onclose = null" }
+    pub fn close(self ∈ browser.RTCDataChannel) () { host stmt "${self}.close()" }
+    pub fn set_onmessage(self ∈ browser.RTCDataChannel, value ∈ fn(ev ∈ browser.MessageEvent) () ordered) () { host stmt "${self}.onmessage = ${value}" }
+    pub fn set_onmessage_null(self ∈ browser.RTCDataChannel) () { host stmt "${self}.onmessage = null" }
+    pub fn binaryType(self ∈ browser.RTCDataChannel) (browser.BinaryType) { host expr "${self}.binaryType" }
+    pub fn set_binaryType(self ∈ browser.RTCDataChannel, value ∈ browser.BinaryType) () { host stmt "${self}.binaryType = ${value}" }
+    pub fn send(self ∈ browser.RTCDataChannel, data ∈ String) () { host stmt "${self}.send(${data})" }
+    pub fn send_Blob(self ∈ browser.RTCDataChannel, data ∈ browser.Blob) () { host stmt "${self}.send(${data})" }
+    pub fn send_ArrayBuffer(self ∈ browser.RTCDataChannel, data ∈ browser.ArrayBuffer) () { host stmt "${self}.send(${data})" }
+    pub fn send_Ints(self ∈ browser.RTCDataChannel, data ∈ Array(0..255)) () { host stmt "${self}.send(${data})" }
+}
+
+module browser/RTCDataChannelEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.RTCDataChannelEventInit) (browser.RTCDataChannelEvent) { host expr "new RTCDataChannelEvent(${type}, ${eventInitDict})" }
+    pub fn channel(self ∈ browser.RTCDataChannelEvent) (browser.RTCDataChannel) { host expr "${self}.channel" }
+}
+
+module browser/RTCDataChannelEventInit {
+    pub fn new(channel ∈ browser.RTCDataChannel) (browser.RTCDataChannelEventInit) { host expr "({ channel: ${channel} })" }
+    pub fn channel(self ∈ browser.RTCDataChannelEventInit) (browser.RTCDataChannel) { host expr "${self}.channel" }
+    pub fn set_channel(self ∈ browser.RTCDataChannelEventInit, value ∈ browser.RTCDataChannel) () { host stmt "${self}.channel = ${value}" }
+}
+
+module browser/RTCDataChannelInit {
+    pub fn new() (browser.RTCDataChannelInit) { host expr "({})" }
+    pub fn ordered(self ∈ browser.RTCDataChannelInit) (Option(Bool)) { host expr "(${self}.ordered ?? null)" }
+    pub fn set_ordered(self ∈ browser.RTCDataChannelInit, value ∈ Bool) () { host stmt "${self}.ordered = ${value}" }
+    pub fn maxPacketLifeTime(self ∈ browser.RTCDataChannelInit) (Option(0..65535)) { host expr "(${self}.maxPacketLifeTime ?? null)" }
+    pub fn set_maxPacketLifeTime(self ∈ browser.RTCDataChannelInit, value ∈ 0..65535) () { host stmt "${self}.maxPacketLifeTime = ${value}" }
+    pub fn maxRetransmits(self ∈ browser.RTCDataChannelInit) (Option(0..65535)) { host expr "(${self}.maxRetransmits ?? null)" }
+    pub fn set_maxRetransmits(self ∈ browser.RTCDataChannelInit, value ∈ 0..65535) () { host stmt "${self}.maxRetransmits = ${value}" }
+    pub fn protocol(self ∈ browser.RTCDataChannelInit) (Option(String)) { host expr "(${self}.protocol ?? null)" }
+    pub fn set_protocol(self ∈ browser.RTCDataChannelInit, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
+    pub fn negotiated(self ∈ browser.RTCDataChannelInit) (Option(Bool)) { host expr "(${self}.negotiated ?? null)" }
+    pub fn set_negotiated(self ∈ browser.RTCDataChannelInit, value ∈ Bool) () { host stmt "${self}.negotiated = ${value}" }
+    pub fn id(self ∈ browser.RTCDataChannelInit) (Option(0..65535)) { host expr "(${self}.id ?? null)" }
+    pub fn set_id(self ∈ browser.RTCDataChannelInit, value ∈ 0..65535) () { host stmt "${self}.id = ${value}" }
+}
+
+module browser/RTCDataChannelState {
+    pub fn connecting() (browser.RTCDataChannelState) pure { host expr "\"connecting\"" }
+    pub fn open() (browser.RTCDataChannelState) pure { host expr "\"open\"" }
+    pub fn closing() (browser.RTCDataChannelState) pure { host expr "\"closing\"" }
+    pub fn closed() (browser.RTCDataChannelState) pure { host expr "\"closed\"" }
+}
+
+module browser/RTCDtlsFingerprint {
+    pub fn new() (browser.RTCDtlsFingerprint) { host expr "({})" }
+    pub fn algorithm(self ∈ browser.RTCDtlsFingerprint) (Option(String)) { host expr "(${self}.algorithm ?? null)" }
+    pub fn set_algorithm(self ∈ browser.RTCDtlsFingerprint, value ∈ String) () { host stmt "${self}.algorithm = ${value}" }
+    pub fn value(self ∈ browser.RTCDtlsFingerprint) (Option(String)) { host expr "(${self}.value ?? null)" }
+    pub fn set_value(self ∈ browser.RTCDtlsFingerprint, value ∈ String) () { host stmt "${self}.value = ${value}" }
+}
+
+module browser/RTCDtlsTransport {
+    pub fn iceTransport(self ∈ browser.RTCDtlsTransport) (browser.RTCIceTransport) { host expr "${self}.iceTransport" }
+    pub fn state(self ∈ browser.RTCDtlsTransport) (browser.RTCDtlsTransportState) { host expr "${self}.state" }
+    pub fn getRemoteCertificates(self ∈ browser.RTCDtlsTransport) (r ∈ Array(browser.ArrayBuffer)) ensure r ↦ _ { host expr "${self}.getRemoteCertificates()" }
+    pub fn set_onstatechange(self ∈ browser.RTCDtlsTransport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
+    pub fn set_onstatechange_null(self ∈ browser.RTCDtlsTransport) () { host stmt "${self}.onstatechange = null" }
+    pub fn set_onerror(self ∈ browser.RTCDtlsTransport, value ∈ fn(ev ∈ browser.RTCErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.RTCDtlsTransport) () { host stmt "${self}.onerror = null" }
+}
+
+module browser/RTCDtlsTransportState {
+    pub fn new() (browser.RTCDtlsTransportState) pure { host expr "\"new\"" }
+    pub fn connecting() (browser.RTCDtlsTransportState) pure { host expr "\"connecting\"" }
+    pub fn connected() (browser.RTCDtlsTransportState) pure { host expr "\"connected\"" }
+    pub fn closed() (browser.RTCDtlsTransportState) pure { host expr "\"closed\"" }
+    pub fn failed() (browser.RTCDtlsTransportState) pure { host expr "\"failed\"" }
+}
+
+module browser/RTCError {
+    pub fn new(init ∈ browser.RTCErrorInit) (browser.RTCError) { host expr "new RTCError(${init})" }
+    pub fn new2(init ∈ browser.RTCErrorInit, message ∈ String) (browser.RTCError) { host expr "new RTCError(${init}, ${message})" }
+    pub fn errorDetail(self ∈ browser.RTCError) (browser.RTCErrorDetailType) { host expr "${self}.errorDetail" }
+    pub fn sdpLineNumber(self ∈ browser.RTCError) (Option(-2^31..2^31-1)) { host expr "${self}.sdpLineNumber" }
+    pub fn sctpCauseCode(self ∈ browser.RTCError) (Option(-2^31..2^31-1)) { host expr "${self}.sctpCauseCode" }
+    pub fn receivedAlert(self ∈ browser.RTCError) (Option(0..2^32-1)) { host expr "${self}.receivedAlert" }
+    pub fn sentAlert(self ∈ browser.RTCError) (Option(0..2^32-1)) { host expr "${self}.sentAlert" }
+}
+
+module browser/RTCErrorDetailType {
+    pub fn data_channel_failure() (browser.RTCErrorDetailType) pure { host expr "\"data-channel-failure\"" }
+    pub fn dtls_failure() (browser.RTCErrorDetailType) pure { host expr "\"dtls-failure\"" }
+    pub fn fingerprint_failure() (browser.RTCErrorDetailType) pure { host expr "\"fingerprint-failure\"" }
+    pub fn sctp_failure() (browser.RTCErrorDetailType) pure { host expr "\"sctp-failure\"" }
+    pub fn sdp_syntax_error() (browser.RTCErrorDetailType) pure { host expr "\"sdp-syntax-error\"" }
+    pub fn hardware_encoder_not_available() (browser.RTCErrorDetailType) pure { host expr "\"hardware-encoder-not-available\"" }
+    pub fn hardware_encoder_error() (browser.RTCErrorDetailType) pure { host expr "\"hardware-encoder-error\"" }
+}
+
+module browser/RTCErrorEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.RTCErrorEventInit) (browser.RTCErrorEvent) { host expr "new RTCErrorEvent(${type}, ${eventInitDict})" }
+    pub fn error(self ∈ browser.RTCErrorEvent) (browser.RTCError) { host expr "${self}.error" }
+}
+
+module browser/RTCErrorEventInit {
+    pub fn new(error ∈ browser.RTCError) (browser.RTCErrorEventInit) { host expr "({ error: ${error} })" }
+    pub fn error(self ∈ browser.RTCErrorEventInit) (browser.RTCError) { host expr "${self}.error" }
+    pub fn set_error(self ∈ browser.RTCErrorEventInit, value ∈ browser.RTCError) () { host stmt "${self}.error = ${value}" }
+}
+
+module browser/RTCErrorInit {
+    pub fn new(errorDetail ∈ browser.RTCErrorDetailType) (browser.RTCErrorInit) { host expr "({ errorDetail: ${errorDetail} })" }
+    pub fn httpRequestStatusCode(self ∈ browser.RTCErrorInit) (Option(-2^31..2^31-1)) { host expr "(${self}.httpRequestStatusCode ?? null)" }
+    pub fn set_httpRequestStatusCode(self ∈ browser.RTCErrorInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.httpRequestStatusCode = ${value}" }
+    pub fn errorDetail(self ∈ browser.RTCErrorInit) (browser.RTCErrorDetailType) { host expr "${self}.errorDetail" }
+    pub fn set_errorDetail(self ∈ browser.RTCErrorInit, value ∈ browser.RTCErrorDetailType) () { host stmt "${self}.errorDetail = ${value}" }
+    pub fn sdpLineNumber(self ∈ browser.RTCErrorInit) (Option(-2^31..2^31-1)) { host expr "(${self}.sdpLineNumber ?? null)" }
+    pub fn set_sdpLineNumber(self ∈ browser.RTCErrorInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.sdpLineNumber = ${value}" }
+    pub fn sctpCauseCode(self ∈ browser.RTCErrorInit) (Option(-2^31..2^31-1)) { host expr "(${self}.sctpCauseCode ?? null)" }
+    pub fn set_sctpCauseCode(self ∈ browser.RTCErrorInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.sctpCauseCode = ${value}" }
+    pub fn receivedAlert(self ∈ browser.RTCErrorInit) (Option(0..2^32-1)) { host expr "(${self}.receivedAlert ?? null)" }
+    pub fn set_receivedAlert(self ∈ browser.RTCErrorInit, value ∈ 0..2^32-1) () { host stmt "${self}.receivedAlert = ${value}" }
+    pub fn sentAlert(self ∈ browser.RTCErrorInit) (Option(0..2^32-1)) { host expr "(${self}.sentAlert ?? null)" }
+    pub fn set_sentAlert(self ∈ browser.RTCErrorInit, value ∈ 0..2^32-1) () { host stmt "${self}.sentAlert = ${value}" }
+}
+
+module browser/RTCIceCandidate {
+    pub fn new() (browser.RTCIceCandidate) { host expr "new RTCIceCandidate()" }
+    pub fn new1(candidateInitDict ∈ browser.RTCLocalIceCandidateInit) (browser.RTCIceCandidate) { host expr "new RTCIceCandidate(${candidateInitDict})" }
+    pub fn candidate(self ∈ browser.RTCIceCandidate) (String) { host expr "${self}.candidate" }
+    pub fn sdpMid(self ∈ browser.RTCIceCandidate) (Option(String)) { host expr "${self}.sdpMid" }
+    pub fn sdpMLineIndex(self ∈ browser.RTCIceCandidate) (Option(0..65535)) { host expr "${self}.sdpMLineIndex" }
+    pub fn foundation(self ∈ browser.RTCIceCandidate) (Option(String)) { host expr "${self}.foundation" }
+    pub fn component(self ∈ browser.RTCIceCandidate) (Option(browser.RTCIceComponent)) { host expr "${self}.component" }
+    pub fn priority(self ∈ browser.RTCIceCandidate) (Option(0..2^32-1)) { host expr "${self}.priority" }
+    pub fn address(self ∈ browser.RTCIceCandidate) (Option(String)) { host expr "${self}.address" }
+    pub fn protocol(self ∈ browser.RTCIceCandidate) (Option(browser.RTCIceProtocol)) { host expr "${self}.protocol" }
+    pub fn port(self ∈ browser.RTCIceCandidate) (Option(0..65535)) { host expr "${self}.port" }
+    pub fn type(self ∈ browser.RTCIceCandidate) (Option(browser.RTCIceCandidateType)) { host expr "${self}.type" }
+    pub fn tcpType(self ∈ browser.RTCIceCandidate) (Option(browser.RTCIceTcpCandidateType)) { host expr "${self}.tcpType" }
+    pub fn relatedAddress(self ∈ browser.RTCIceCandidate) (Option(String)) { host expr "${self}.relatedAddress" }
+    pub fn relatedPort(self ∈ browser.RTCIceCandidate) (Option(0..65535)) { host expr "${self}.relatedPort" }
+    pub fn usernameFragment(self ∈ browser.RTCIceCandidate) (Option(String)) { host expr "${self}.usernameFragment" }
+    pub fn toJSON(self ∈ browser.RTCIceCandidate) (browser.RTCIceCandidateInit) { host expr "${self}.toJSON()" }
+}
+
+module browser/RTCIceCandidateInit {
+    pub fn new() (browser.RTCIceCandidateInit) { host expr "({})" }
+    pub fn candidate(self ∈ browser.RTCIceCandidateInit) (Option(String)) { host expr "(${self}.candidate ?? null)" }
+    pub fn set_candidate(self ∈ browser.RTCIceCandidateInit, value ∈ String) () { host stmt "${self}.candidate = ${value}" }
+    pub fn sdpMid(self ∈ browser.RTCIceCandidateInit) (Option(String)) { host expr "(${self}.sdpMid ?? null)" }
+    pub fn set_sdpMid(self ∈ browser.RTCIceCandidateInit, value ∈ String) () { host stmt "${self}.sdpMid = ${value}" }
+    pub fn set_sdpMid_null(self ∈ browser.RTCIceCandidateInit) () { host stmt "${self}.sdpMid = null" }
+    pub fn sdpMLineIndex(self ∈ browser.RTCIceCandidateInit) (Option(0..65535)) { host expr "(${self}.sdpMLineIndex ?? null)" }
+    pub fn set_sdpMLineIndex(self ∈ browser.RTCIceCandidateInit, value ∈ 0..65535) () { host stmt "${self}.sdpMLineIndex = ${value}" }
+    pub fn set_sdpMLineIndex_null(self ∈ browser.RTCIceCandidateInit) () { host stmt "${self}.sdpMLineIndex = null" }
+    pub fn usernameFragment(self ∈ browser.RTCIceCandidateInit) (Option(String)) { host expr "(${self}.usernameFragment ?? null)" }
+    pub fn set_usernameFragment(self ∈ browser.RTCIceCandidateInit, value ∈ String) () { host stmt "${self}.usernameFragment = ${value}" }
+    pub fn set_usernameFragment_null(self ∈ browser.RTCIceCandidateInit) () { host stmt "${self}.usernameFragment = null" }
+}
+
+module browser/RTCIceCandidatePair {
+    pub fn local(self ∈ browser.RTCIceCandidatePair) (browser.RTCIceCandidate) { host expr "${self}.local" }
+    pub fn remote(self ∈ browser.RTCIceCandidatePair) (browser.RTCIceCandidate) { host expr "${self}.remote" }
+}
+
+module browser/RTCIceCandidateType {
+    pub fn host() (browser.RTCIceCandidateType) pure { host expr "\"host\"" }
+    pub fn srflx() (browser.RTCIceCandidateType) pure { host expr "\"srflx\"" }
+    pub fn prflx() (browser.RTCIceCandidateType) pure { host expr "\"prflx\"" }
+    pub fn relay() (browser.RTCIceCandidateType) pure { host expr "\"relay\"" }
+}
+
+module browser/RTCIceComponent {
+    pub fn rtp() (browser.RTCIceComponent) pure { host expr "\"rtp\"" }
+    pub fn rtcp() (browser.RTCIceComponent) pure { host expr "\"rtcp\"" }
+}
+
+module browser/RTCIceConnectionState {
+    pub fn closed() (browser.RTCIceConnectionState) pure { host expr "\"closed\"" }
+    pub fn failed() (browser.RTCIceConnectionState) pure { host expr "\"failed\"" }
+    pub fn disconnected() (browser.RTCIceConnectionState) pure { host expr "\"disconnected\"" }
+    pub fn new() (browser.RTCIceConnectionState) pure { host expr "\"new\"" }
+    pub fn checking() (browser.RTCIceConnectionState) pure { host expr "\"checking\"" }
+    pub fn completed() (browser.RTCIceConnectionState) pure { host expr "\"completed\"" }
+    pub fn connected() (browser.RTCIceConnectionState) pure { host expr "\"connected\"" }
+}
+
+module browser/RTCIceGathererState {
+    pub fn new() (browser.RTCIceGathererState) pure { host expr "\"new\"" }
+    pub fn gathering() (browser.RTCIceGathererState) pure { host expr "\"gathering\"" }
+    pub fn complete() (browser.RTCIceGathererState) pure { host expr "\"complete\"" }
+}
+
+module browser/RTCIceGatheringState {
+    pub fn new() (browser.RTCIceGatheringState) pure { host expr "\"new\"" }
+    pub fn gathering() (browser.RTCIceGatheringState) pure { host expr "\"gathering\"" }
+    pub fn complete() (browser.RTCIceGatheringState) pure { host expr "\"complete\"" }
+}
+
+module browser/RTCIceProtocol {
+    pub fn udp() (browser.RTCIceProtocol) pure { host expr "\"udp\"" }
+    pub fn tcp() (browser.RTCIceProtocol) pure { host expr "\"tcp\"" }
+}
+
+module browser/RTCIceRole {
+    pub fn unknown() (browser.RTCIceRole) pure { host expr "\"unknown\"" }
+    pub fn controlling() (browser.RTCIceRole) pure { host expr "\"controlling\"" }
+    pub fn controlled() (browser.RTCIceRole) pure { host expr "\"controlled\"" }
+}
+
+module browser/RTCIceServer {
+    pub fn new(urls ∈ String) (browser.RTCIceServer) { host expr "({ urls: ${urls} })" }
+    pub fn urls(self ∈ browser.RTCIceServer) (browser.Value) { host expr "${self}.urls" }
+    pub fn set_urls(self ∈ browser.RTCIceServer, value ∈ String) () { host stmt "${self}.urls = ${value}" }
+    pub fn set_urls_Strings(self ∈ browser.RTCIceServer, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.urls = ${value}" }
+    pub fn username(self ∈ browser.RTCIceServer) (Option(String)) { host expr "(${self}.username ?? null)" }
+    pub fn set_username(self ∈ browser.RTCIceServer, value ∈ String) () { host stmt "${self}.username = ${value}" }
+    pub fn credential(self ∈ browser.RTCIceServer) (Option(String)) { host expr "(${self}.credential ?? null)" }
+    pub fn set_credential(self ∈ browser.RTCIceServer, value ∈ String) () { host stmt "${self}.credential = ${value}" }
+}
+
+module browser/RTCIceTcpCandidateType {
+    pub fn active() (browser.RTCIceTcpCandidateType) pure { host expr "\"active\"" }
+    pub fn passive() (browser.RTCIceTcpCandidateType) pure { host expr "\"passive\"" }
+    pub fn so() (browser.RTCIceTcpCandidateType) pure { host expr "\"so\"" }
+}
+
+module browser/RTCIceTransport {
+    pub fn new() (browser.RTCIceTransport) { host expr "new RTCIceTransport()" }
+    pub fn role(self ∈ browser.RTCIceTransport) (browser.RTCIceRole) { host expr "${self}.role" }
+    pub fn state(self ∈ browser.RTCIceTransport) (browser.RTCIceTransportState) { host expr "${self}.state" }
+    pub fn gatheringState(self ∈ browser.RTCIceTransport) (browser.RTCIceGathererState) { host expr "${self}.gatheringState" }
+    pub fn getSelectedCandidatePair(self ∈ browser.RTCIceTransport) (Option(browser.RTCIceCandidatePair)) { host expr "${self}.getSelectedCandidatePair()" }
+    pub fn set_onstatechange(self ∈ browser.RTCIceTransport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
+    pub fn set_onstatechange_null(self ∈ browser.RTCIceTransport) () { host stmt "${self}.onstatechange = null" }
+    pub fn set_ongatheringstatechange(self ∈ browser.RTCIceTransport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ongatheringstatechange = ${value}" }
+    pub fn set_ongatheringstatechange_null(self ∈ browser.RTCIceTransport) () { host stmt "${self}.ongatheringstatechange = null" }
+    pub fn set_onselectedcandidatepairchange(self ∈ browser.RTCIceTransport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onselectedcandidatepairchange = ${value}" }
+    pub fn set_onselectedcandidatepairchange_null(self ∈ browser.RTCIceTransport) () { host stmt "${self}.onselectedcandidatepairchange = null" }
+}
+
+module browser/RTCIceTransportPolicy {
+    pub fn relay() (browser.RTCIceTransportPolicy) pure { host expr "\"relay\"" }
+    pub fn all() (browser.RTCIceTransportPolicy) pure { host expr "\"all\"" }
+}
+
+module browser/RTCIceTransportState {
+    pub fn closed() (browser.RTCIceTransportState) pure { host expr "\"closed\"" }
+    pub fn failed() (browser.RTCIceTransportState) pure { host expr "\"failed\"" }
+    pub fn disconnected() (browser.RTCIceTransportState) pure { host expr "\"disconnected\"" }
+    pub fn new() (browser.RTCIceTransportState) pure { host expr "\"new\"" }
+    pub fn checking() (browser.RTCIceTransportState) pure { host expr "\"checking\"" }
+    pub fn completed() (browser.RTCIceTransportState) pure { host expr "\"completed\"" }
+    pub fn connected() (browser.RTCIceTransportState) pure { host expr "\"connected\"" }
+}
+
+module browser/RTCLocalIceCandidateInit {
+    pub fn new() (browser.RTCLocalIceCandidateInit) { host expr "({})" }
+}
+
+module browser/RTCLocalSessionDescriptionInit {
+    pub fn new() (browser.RTCLocalSessionDescriptionInit) { host expr "({})" }
+    pub fn type(self ∈ browser.RTCLocalSessionDescriptionInit) (Option(browser.RTCSdpType)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.RTCLocalSessionDescriptionInit, value ∈ browser.RTCSdpType) () { host stmt "${self}.type = ${value}" }
+    pub fn sdp(self ∈ browser.RTCLocalSessionDescriptionInit) (Option(String)) { host expr "(${self}.sdp ?? null)" }
+    pub fn set_sdp(self ∈ browser.RTCLocalSessionDescriptionInit, value ∈ String) () { host stmt "${self}.sdp = ${value}" }
+}
+
+module browser/RTCOfferAnswerOptions {
+    pub fn new() (browser.RTCOfferAnswerOptions) { host expr "({})" }
+}
+
+module browser/RTCOfferOptions {
+    pub fn new() (browser.RTCOfferOptions) { host expr "({})" }
+    pub fn iceRestart(self ∈ browser.RTCOfferOptions) (Option(Bool)) { host expr "(${self}.iceRestart ?? null)" }
+    pub fn set_iceRestart(self ∈ browser.RTCOfferOptions, value ∈ Bool) () { host stmt "${self}.iceRestart = ${value}" }
+    pub fn offerToReceiveAudio(self ∈ browser.RTCOfferOptions) (Option(Bool)) { host expr "(${self}.offerToReceiveAudio ?? null)" }
+    pub fn set_offerToReceiveAudio(self ∈ browser.RTCOfferOptions, value ∈ Bool) () { host stmt "${self}.offerToReceiveAudio = ${value}" }
+    pub fn offerToReceiveVideo(self ∈ browser.RTCOfferOptions) (Option(Bool)) { host expr "(${self}.offerToReceiveVideo ?? null)" }
+    pub fn set_offerToReceiveVideo(self ∈ browser.RTCOfferOptions, value ∈ Bool) () { host stmt "${self}.offerToReceiveVideo = ${value}" }
+}
+
+module browser/RTCPeerConnection {
+    pub fn new() (browser.RTCPeerConnection) { host expr "new RTCPeerConnection()" }
+    pub fn new1(configuration ∈ browser.RTCConfiguration) (browser.RTCPeerConnection) { host expr "new RTCPeerConnection(${configuration})" }
+    pub fn createOffer(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createOffer()" }
+    pub fn createOffer1(self ∈ browser.RTCPeerConnection, options ∈ browser.RTCOfferOptions) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createOffer(${options})" }
+    pub fn createOffer2(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.createOffer(${successCallback}, ${failureCallback})" }
+    pub fn createOffer3(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback, options ∈ browser.RTCOfferOptions) (browser.Promise(browser.Value)) { host expr "${self}.createOffer(${successCallback}, ${failureCallback}, ${options})" }
+    pub fn createAnswer(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createAnswer()" }
+    pub fn createAnswer1(self ∈ browser.RTCPeerConnection, options ∈ browser.RTCAnswerOptions) (browser.Promise(browser.RTCSessionDescriptionInit)) { host expr "${self}.createAnswer(${options})" }
+    pub fn createAnswer2(self ∈ browser.RTCPeerConnection, successCallback ∈ browser.RTCSessionDescriptionCallback, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.createAnswer(${successCallback}, ${failureCallback})" }
+    pub fn setLocalDescription(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.Value)) { host expr "${self}.setLocalDescription()" }
+    pub fn setLocalDescription1(self ∈ browser.RTCPeerConnection, description ∈ browser.RTCLocalSessionDescriptionInit) (browser.Promise(browser.Value)) { host expr "${self}.setLocalDescription(${description})" }
+    pub fn setLocalDescription3(self ∈ browser.RTCPeerConnection, description ∈ browser.RTCLocalSessionDescriptionInit, successCallback ∈ browser.VoidFunction, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.setLocalDescription(${description}, ${successCallback}, ${failureCallback})" }
+    pub fn localDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.localDescription" }
+    pub fn currentLocalDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.currentLocalDescription" }
+    pub fn pendingLocalDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.pendingLocalDescription" }
+    pub fn setRemoteDescription(self ∈ browser.RTCPeerConnection, description ∈ browser.RTCSessionDescriptionInit) (browser.Promise(browser.Value)) { host expr "${self}.setRemoteDescription(${description})" }
+    pub fn setRemoteDescription3(self ∈ browser.RTCPeerConnection, description ∈ browser.RTCSessionDescriptionInit, successCallback ∈ browser.VoidFunction, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.setRemoteDescription(${description}, ${successCallback}, ${failureCallback})" }
+    pub fn remoteDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.remoteDescription" }
+    pub fn currentRemoteDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.currentRemoteDescription" }
+    pub fn pendingRemoteDescription(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSessionDescription)) { host expr "${self}.pendingRemoteDescription" }
+    pub fn addIceCandidate(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.Value)) { host expr "${self}.addIceCandidate()" }
+    pub fn addIceCandidate1(self ∈ browser.RTCPeerConnection, candidate ∈ browser.RTCIceCandidateInit) (browser.Promise(browser.Value)) { host expr "${self}.addIceCandidate(${candidate})" }
+    pub fn addIceCandidate3(self ∈ browser.RTCPeerConnection, candidate ∈ browser.RTCIceCandidateInit, successCallback ∈ browser.VoidFunction, failureCallback ∈ browser.RTCPeerConnectionErrorCallback) (browser.Promise(browser.Value)) { host expr "${self}.addIceCandidate(${candidate}, ${successCallback}, ${failureCallback})" }
+    pub fn signalingState(self ∈ browser.RTCPeerConnection) (browser.RTCSignalingState) { host expr "${self}.signalingState" }
+    pub fn iceGatheringState(self ∈ browser.RTCPeerConnection) (browser.RTCIceGatheringState) { host expr "${self}.iceGatheringState" }
+    pub fn iceConnectionState(self ∈ browser.RTCPeerConnection) (browser.RTCIceConnectionState) { host expr "${self}.iceConnectionState" }
+    pub fn connectionState(self ∈ browser.RTCPeerConnection) (browser.RTCPeerConnectionState) { host expr "${self}.connectionState" }
+    pub fn canTrickleIceCandidates(self ∈ browser.RTCPeerConnection) (Option(Bool)) { host expr "${self}.canTrickleIceCandidates" }
+    pub fn restartIce(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.restartIce()" }
+    pub fn getConfiguration(self ∈ browser.RTCPeerConnection) (browser.RTCConfiguration) { host expr "${self}.getConfiguration()" }
+    pub fn setConfiguration(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.setConfiguration()" }
+    pub fn setConfiguration1(self ∈ browser.RTCPeerConnection, configuration ∈ browser.RTCConfiguration) () { host stmt "${self}.setConfiguration(${configuration})" }
+    pub fn close(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.close()" }
+    pub fn set_onnegotiationneeded(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onnegotiationneeded = ${value}" }
+    pub fn set_onnegotiationneeded_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.onnegotiationneeded = null" }
+    pub fn set_onicecandidate(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCPeerConnectionIceEvent) () ordered) () { host stmt "${self}.onicecandidate = ${value}" }
+    pub fn set_onicecandidate_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.onicecandidate = null" }
+    pub fn set_onicecandidateerror(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCPeerConnectionIceErrorEvent) () ordered) () { host stmt "${self}.onicecandidateerror = ${value}" }
+    pub fn set_onicecandidateerror_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.onicecandidateerror = null" }
+    pub fn set_onsignalingstatechange(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsignalingstatechange = ${value}" }
+    pub fn set_onsignalingstatechange_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.onsignalingstatechange = null" }
+    pub fn set_oniceconnectionstatechange(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oniceconnectionstatechange = ${value}" }
+    pub fn set_oniceconnectionstatechange_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.oniceconnectionstatechange = null" }
+    pub fn set_onicegatheringstatechange(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onicegatheringstatechange = ${value}" }
+    pub fn set_onicegatheringstatechange_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.onicegatheringstatechange = null" }
+    pub fn set_onconnectionstatechange(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onconnectionstatechange = ${value}" }
+    pub fn set_onconnectionstatechange_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.onconnectionstatechange = null" }
+    pub fn generateCertificate(keygenAlgorithm ∈ browser.Value) (browser.Promise(browser.RTCCertificate)) { host expr "RTCPeerConnection.generateCertificate(${keygenAlgorithm})" }
+    pub fn generateCertificate_String(keygenAlgorithm ∈ String) (browser.Promise(browser.RTCCertificate)) { host expr "RTCPeerConnection.generateCertificate(${keygenAlgorithm})" }
+    pub fn getSenders(self ∈ browser.RTCPeerConnection) (r ∈ Array(browser.RTCRtpSender)) ensure r ↦ _ { host expr "${self}.getSenders()" }
+    pub fn getReceivers(self ∈ browser.RTCPeerConnection) (r ∈ Array(browser.RTCRtpReceiver)) ensure r ↦ _ { host expr "${self}.getReceivers()" }
+    pub fn getTransceivers(self ∈ browser.RTCPeerConnection) (r ∈ Array(browser.RTCRtpTransceiver)) ensure r ↦ _ { host expr "${self}.getTransceivers()" }
+    pub fn addTrack(self ∈ browser.RTCPeerConnection, track ∈ browser.MediaStreamTrack, streams ∈ Array(browser.MediaStream)) (browser.RTCRtpSender) variadic ensure streams' == streams && streams' ↦ _ { host expr "${self}.addTrack(${track}, ...${streams})" }
+    pub fn removeTrack(self ∈ browser.RTCPeerConnection, sender ∈ browser.RTCRtpSender) () { host stmt "${self}.removeTrack(${sender})" }
+    pub fn addTransceiver(self ∈ browser.RTCPeerConnection, trackOrKind ∈ browser.MediaStreamTrack) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind})" }
+    pub fn addTransceiver_String(self ∈ browser.RTCPeerConnection, trackOrKind ∈ String) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind})" }
+    pub fn addTransceiver2(self ∈ browser.RTCPeerConnection, trackOrKind ∈ browser.MediaStreamTrack, init ∈ browser.RTCRtpTransceiverInit) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
+    pub fn addTransceiver2_String(self ∈ browser.RTCPeerConnection, trackOrKind ∈ String, init ∈ browser.RTCRtpTransceiverInit) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
+    pub fn set_ontrack(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCTrackEvent) () ordered) () { host stmt "${self}.ontrack = ${value}" }
+    pub fn set_ontrack_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.ontrack = null" }
+    pub fn sctp(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSctpTransport)) { host expr "${self}.sctp" }
+    pub fn createDataChannel(self ∈ browser.RTCPeerConnection, label ∈ String) (browser.RTCDataChannel) { host expr "${self}.createDataChannel(${label})" }
+    pub fn createDataChannel2(self ∈ browser.RTCPeerConnection, label ∈ String, dataChannelDict ∈ browser.RTCDataChannelInit) (browser.RTCDataChannel) { host expr "${self}.createDataChannel(${label}, ${dataChannelDict})" }
+    pub fn set_ondatachannel(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCDataChannelEvent) () ordered) () { host stmt "${self}.ondatachannel = ${value}" }
+    pub fn set_ondatachannel_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.ondatachannel = null" }
+    pub fn getStats(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats()" }
+    pub fn getStats1(self ∈ browser.RTCPeerConnection, selector ∈ browser.MediaStreamTrack) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats(${selector})" }
+    pub fn getStats1_null(self ∈ browser.RTCPeerConnection) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats(null)" }
+}
+
+module browser/RTCPeerConnectionIceErrorEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.RTCPeerConnectionIceErrorEventInit) (browser.RTCPeerConnectionIceErrorEvent) { host expr "new RTCPeerConnectionIceErrorEvent(${type}, ${eventInitDict})" }
+    pub fn address(self ∈ browser.RTCPeerConnectionIceErrorEvent) (Option(String)) { host expr "${self}.address" }
+    pub fn port(self ∈ browser.RTCPeerConnectionIceErrorEvent) (Option(0..65535)) { host expr "${self}.port" }
+    pub fn url(self ∈ browser.RTCPeerConnectionIceErrorEvent) (String) { host expr "${self}.url" }
+    pub fn errorCode(self ∈ browser.RTCPeerConnectionIceErrorEvent) (0..65535) { host expr "${self}.errorCode" }
+    pub fn errorText(self ∈ browser.RTCPeerConnectionIceErrorEvent) (String) { host expr "${self}.errorText" }
+}
+
+module browser/RTCPeerConnectionIceErrorEventInit {
+    pub fn new(errorCode ∈ 0..65535) (browser.RTCPeerConnectionIceErrorEventInit) { host expr "({ errorCode: ${errorCode} })" }
+    pub fn address(self ∈ browser.RTCPeerConnectionIceErrorEventInit) (Option(String)) { host expr "(${self}.address ?? null)" }
+    pub fn set_address(self ∈ browser.RTCPeerConnectionIceErrorEventInit, value ∈ String) () { host stmt "${self}.address = ${value}" }
+    pub fn set_address_null(self ∈ browser.RTCPeerConnectionIceErrorEventInit) () { host stmt "${self}.address = null" }
+    pub fn port(self ∈ browser.RTCPeerConnectionIceErrorEventInit) (Option(0..65535)) { host expr "(${self}.port ?? null)" }
+    pub fn set_port(self ∈ browser.RTCPeerConnectionIceErrorEventInit, value ∈ 0..65535) () { host stmt "${self}.port = ${value}" }
+    pub fn set_port_null(self ∈ browser.RTCPeerConnectionIceErrorEventInit) () { host stmt "${self}.port = null" }
+    pub fn url(self ∈ browser.RTCPeerConnectionIceErrorEventInit) (Option(String)) { host expr "(${self}.url ?? null)" }
+    pub fn set_url(self ∈ browser.RTCPeerConnectionIceErrorEventInit, value ∈ String) () { host stmt "${self}.url = ${value}" }
+    pub fn errorCode(self ∈ browser.RTCPeerConnectionIceErrorEventInit) (0..65535) { host expr "${self}.errorCode" }
+    pub fn set_errorCode(self ∈ browser.RTCPeerConnectionIceErrorEventInit, value ∈ 0..65535) () { host stmt "${self}.errorCode = ${value}" }
+    pub fn errorText(self ∈ browser.RTCPeerConnectionIceErrorEventInit) (Option(String)) { host expr "(${self}.errorText ?? null)" }
+    pub fn set_errorText(self ∈ browser.RTCPeerConnectionIceErrorEventInit, value ∈ String) () { host stmt "${self}.errorText = ${value}" }
+}
+
+module browser/RTCPeerConnectionIceEvent {
+    pub fn new(type ∈ String) (browser.RTCPeerConnectionIceEvent) { host expr "new RTCPeerConnectionIceEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.RTCPeerConnectionIceEventInit) (browser.RTCPeerConnectionIceEvent) { host expr "new RTCPeerConnectionIceEvent(${type}, ${eventInitDict})" }
+    pub fn candidate(self ∈ browser.RTCPeerConnectionIceEvent) (Option(browser.RTCIceCandidate)) { host expr "${self}.candidate" }
+}
+
+module browser/RTCPeerConnectionIceEventInit {
+    pub fn new() (browser.RTCPeerConnectionIceEventInit) { host expr "({})" }
+    pub fn candidate(self ∈ browser.RTCPeerConnectionIceEventInit) (Option(browser.RTCIceCandidate)) { host expr "(${self}.candidate ?? null)" }
+    pub fn set_candidate(self ∈ browser.RTCPeerConnectionIceEventInit, value ∈ browser.RTCIceCandidate) () { host stmt "${self}.candidate = ${value}" }
+    pub fn set_candidate_null(self ∈ browser.RTCPeerConnectionIceEventInit) () { host stmt "${self}.candidate = null" }
+}
+
+module browser/RTCPeerConnectionState {
+    pub fn closed() (browser.RTCPeerConnectionState) pure { host expr "\"closed\"" }
+    pub fn failed() (browser.RTCPeerConnectionState) pure { host expr "\"failed\"" }
+    pub fn disconnected() (browser.RTCPeerConnectionState) pure { host expr "\"disconnected\"" }
+    pub fn new() (browser.RTCPeerConnectionState) pure { host expr "\"new\"" }
+    pub fn connecting() (browser.RTCPeerConnectionState) pure { host expr "\"connecting\"" }
+    pub fn connected() (browser.RTCPeerConnectionState) pure { host expr "\"connected\"" }
+}
+
+module browser/RTCRtcpMuxPolicy {
+    pub fn require() (browser.RTCRtcpMuxPolicy) pure { host expr "\"require\"" }
+}
+
+module browser/RTCRtcpParameters {
+    pub fn new() (browser.RTCRtcpParameters) { host expr "({})" }
+    pub fn cname(self ∈ browser.RTCRtcpParameters) (Option(String)) { host expr "(${self}.cname ?? null)" }
+    pub fn set_cname(self ∈ browser.RTCRtcpParameters, value ∈ String) () { host stmt "${self}.cname = ${value}" }
+    pub fn reducedSize(self ∈ browser.RTCRtcpParameters) (Option(Bool)) { host expr "(${self}.reducedSize ?? null)" }
+    pub fn set_reducedSize(self ∈ browser.RTCRtcpParameters, value ∈ Bool) () { host stmt "${self}.reducedSize = ${value}" }
+}
+
+module browser/RTCRtpCapabilities {
+    pub fn new(codecs ∈ Array(browser.RTCRtpCodec), headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionCapability)) (browser.RTCRtpCapabilities) { host expr "({ codecs: ${codecs}, headerExtensions: ${headerExtensions} })" }
+    pub fn codecs(self ∈ browser.RTCRtpCapabilities) (r ∈ Array(browser.RTCRtpCodec)) ensure r ↦ _ { host expr "${self}.codecs" }
+    pub fn set_codecs(self ∈ browser.RTCRtpCapabilities, value ∈ Array(browser.RTCRtpCodec)) () ensure value' == value && value' ↦ _ { host stmt "${self}.codecs = ${value}" }
+    pub fn headerExtensions(self ∈ browser.RTCRtpCapabilities) (r ∈ Array(browser.RTCRtpHeaderExtensionCapability)) ensure r ↦ _ { host expr "${self}.headerExtensions" }
+    pub fn set_headerExtensions(self ∈ browser.RTCRtpCapabilities, value ∈ Array(browser.RTCRtpHeaderExtensionCapability)) () ensure value' == value && value' ↦ _ { host stmt "${self}.headerExtensions = ${value}" }
+}
+
+module browser/RTCRtpCodec {
+    pub fn new(mimeType ∈ String, clockRate ∈ 0..2^32-1) (browser.RTCRtpCodec) { host expr "({ mimeType: ${mimeType}, clockRate: ${clockRate} })" }
+    pub fn mimeType(self ∈ browser.RTCRtpCodec) (String) { host expr "${self}.mimeType" }
+    pub fn set_mimeType(self ∈ browser.RTCRtpCodec, value ∈ String) () { host stmt "${self}.mimeType = ${value}" }
+    pub fn clockRate(self ∈ browser.RTCRtpCodec) (0..2^32-1) { host expr "${self}.clockRate" }
+    pub fn set_clockRate(self ∈ browser.RTCRtpCodec, value ∈ 0..2^32-1) () { host stmt "${self}.clockRate = ${value}" }
+    pub fn channels(self ∈ browser.RTCRtpCodec) (Option(0..65535)) { host expr "(${self}.channels ?? null)" }
+    pub fn set_channels(self ∈ browser.RTCRtpCodec, value ∈ 0..65535) () { host stmt "${self}.channels = ${value}" }
+    pub fn sdpFmtpLine(self ∈ browser.RTCRtpCodec) (Option(String)) { host expr "(${self}.sdpFmtpLine ?? null)" }
+    pub fn set_sdpFmtpLine(self ∈ browser.RTCRtpCodec, value ∈ String) () { host stmt "${self}.sdpFmtpLine = ${value}" }
+}
+
+module browser/RTCRtpCodecParameters {
+    pub fn new(payloadType ∈ 0..255, mimeType ∈ String, clockRate ∈ 0..2^32-1) (browser.RTCRtpCodecParameters) { host expr "({ payloadType: ${payloadType}, mimeType: ${mimeType}, clockRate: ${clockRate} })" }
+    pub fn payloadType(self ∈ browser.RTCRtpCodecParameters) (0..255) { host expr "${self}.payloadType" }
+    pub fn set_payloadType(self ∈ browser.RTCRtpCodecParameters, value ∈ 0..255) () { host stmt "${self}.payloadType = ${value}" }
+}
+
+module browser/RTCRtpCodingParameters {
+    pub fn new() (browser.RTCRtpCodingParameters) { host expr "({})" }
+    pub fn rid(self ∈ browser.RTCRtpCodingParameters) (Option(String)) { host expr "(${self}.rid ?? null)" }
+    pub fn set_rid(self ∈ browser.RTCRtpCodingParameters, value ∈ String) () { host stmt "${self}.rid = ${value}" }
+}
+
+module browser/RTCRtpContributingSource {
+    pub fn new(timestamp ∈ F64, source ∈ 0..2^32-1, rtpTimestamp ∈ 0..2^32-1) (browser.RTCRtpContributingSource) { host expr "({ timestamp: ${timestamp}, source: ${source}, rtpTimestamp: ${rtpTimestamp} })" }
+    pub fn timestamp(self ∈ browser.RTCRtpContributingSource) (F64) { host expr "${self}.timestamp" }
+    pub fn set_timestamp(self ∈ browser.RTCRtpContributingSource, value ∈ F64) () { host stmt "${self}.timestamp = ${value}" }
+    pub fn source(self ∈ browser.RTCRtpContributingSource) (0..2^32-1) { host expr "${self}.source" }
+    pub fn set_source(self ∈ browser.RTCRtpContributingSource, value ∈ 0..2^32-1) () { host stmt "${self}.source = ${value}" }
+    pub fn audioLevel(self ∈ browser.RTCRtpContributingSource) (Option(F64)) { host expr "(${self}.audioLevel ?? null)" }
+    pub fn set_audioLevel(self ∈ browser.RTCRtpContributingSource, value ∈ F64) () { host stmt "${self}.audioLevel = ${value}" }
+    pub fn rtpTimestamp(self ∈ browser.RTCRtpContributingSource) (0..2^32-1) { host expr "${self}.rtpTimestamp" }
+    pub fn set_rtpTimestamp(self ∈ browser.RTCRtpContributingSource, value ∈ 0..2^32-1) () { host stmt "${self}.rtpTimestamp = ${value}" }
+}
+
+module browser/RTCRtpEncodingParameters {
+    pub fn new() (browser.RTCRtpEncodingParameters) { host expr "({})" }
+    pub fn priority(self ∈ browser.RTCRtpEncodingParameters) (Option(browser.RTCPriorityType)) { host expr "(${self}.priority ?? null)" }
+    pub fn set_priority(self ∈ browser.RTCRtpEncodingParameters, value ∈ browser.RTCPriorityType) () { host stmt "${self}.priority = ${value}" }
+    pub fn networkPriority(self ∈ browser.RTCRtpEncodingParameters) (Option(browser.RTCPriorityType)) { host expr "(${self}.networkPriority ?? null)" }
+    pub fn set_networkPriority(self ∈ browser.RTCRtpEncodingParameters, value ∈ browser.RTCPriorityType) () { host stmt "${self}.networkPriority = ${value}" }
+    pub fn active(self ∈ browser.RTCRtpEncodingParameters) (Option(Bool)) { host expr "(${self}.active ?? null)" }
+    pub fn set_active(self ∈ browser.RTCRtpEncodingParameters, value ∈ Bool) () { host stmt "${self}.active = ${value}" }
+    pub fn maxBitrate(self ∈ browser.RTCRtpEncodingParameters) (Option(0..2^32-1)) { host expr "(${self}.maxBitrate ?? null)" }
+    pub fn set_maxBitrate(self ∈ browser.RTCRtpEncodingParameters, value ∈ 0..2^32-1) () { host stmt "${self}.maxBitrate = ${value}" }
+    pub fn maxFramerate(self ∈ browser.RTCRtpEncodingParameters) (Option(F64)) { host expr "(${self}.maxFramerate ?? null)" }
+    pub fn set_maxFramerate(self ∈ browser.RTCRtpEncodingParameters, value ∈ F64) () { host stmt "${self}.maxFramerate = ${value}" }
+    pub fn scaleResolutionDownBy(self ∈ browser.RTCRtpEncodingParameters) (Option(F64)) { host expr "(${self}.scaleResolutionDownBy ?? null)" }
+    pub fn set_scaleResolutionDownBy(self ∈ browser.RTCRtpEncodingParameters, value ∈ F64) () { host stmt "${self}.scaleResolutionDownBy = ${value}" }
+}
+
+module browser/RTCRtpHeaderExtensionCapability {
+    pub fn new(direction ∈ browser.RTCRtpTransceiverDirection, uri ∈ String) (browser.RTCRtpHeaderExtensionCapability) { host expr "({ direction: ${direction}, uri: ${uri} })" }
+    pub fn uri(self ∈ browser.RTCRtpHeaderExtensionCapability) (String) { host expr "${self}.uri" }
+    pub fn set_uri(self ∈ browser.RTCRtpHeaderExtensionCapability, value ∈ String) () { host stmt "${self}.uri = ${value}" }
+}
+
+module browser/RTCRtpHeaderExtensionParameters {
+    pub fn new(uri ∈ String, id ∈ 0..65535) (browser.RTCRtpHeaderExtensionParameters) { host expr "({ uri: ${uri}, id: ${id} })" }
+    pub fn uri(self ∈ browser.RTCRtpHeaderExtensionParameters) (String) { host expr "${self}.uri" }
+    pub fn set_uri(self ∈ browser.RTCRtpHeaderExtensionParameters, value ∈ String) () { host stmt "${self}.uri = ${value}" }
+    pub fn id(self ∈ browser.RTCRtpHeaderExtensionParameters) (0..65535) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.RTCRtpHeaderExtensionParameters, value ∈ 0..65535) () { host stmt "${self}.id = ${value}" }
+    pub fn encrypted(self ∈ browser.RTCRtpHeaderExtensionParameters) (Option(Bool)) { host expr "(${self}.encrypted ?? null)" }
+    pub fn set_encrypted(self ∈ browser.RTCRtpHeaderExtensionParameters, value ∈ Bool) () { host stmt "${self}.encrypted = ${value}" }
+}
+
+module browser/RTCRtpParameters {
+    pub fn new(headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpParameters) { host expr "({ headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
+    pub fn headerExtensions(self ∈ browser.RTCRtpParameters) (r ∈ Array(browser.RTCRtpHeaderExtensionParameters)) ensure r ↦ _ { host expr "${self}.headerExtensions" }
+    pub fn set_headerExtensions(self ∈ browser.RTCRtpParameters, value ∈ Array(browser.RTCRtpHeaderExtensionParameters)) () ensure value' == value && value' ↦ _ { host stmt "${self}.headerExtensions = ${value}" }
+    pub fn rtcp(self ∈ browser.RTCRtpParameters) (browser.RTCRtcpParameters) { host expr "${self}.rtcp" }
+    pub fn set_rtcp(self ∈ browser.RTCRtpParameters, value ∈ browser.RTCRtcpParameters) () { host stmt "${self}.rtcp = ${value}" }
+    pub fn codecs(self ∈ browser.RTCRtpParameters) (r ∈ Array(browser.RTCRtpCodecParameters)) ensure r ↦ _ { host expr "${self}.codecs" }
+    pub fn set_codecs(self ∈ browser.RTCRtpParameters, value ∈ Array(browser.RTCRtpCodecParameters)) () ensure value' == value && value' ↦ _ { host stmt "${self}.codecs = ${value}" }
+}
+
+module browser/RTCRtpReceiveParameters {
+    pub fn new(headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpReceiveParameters) { host expr "({ headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
+}
+
+module browser/RTCRtpReceiver {
+    pub fn transform(self ∈ browser.RTCRtpReceiver) (Option(browser.Value)) { host expr "${self}.transform" }
+    pub fn set_transform(self ∈ browser.RTCRtpReceiver, value ∈ browser.RTCRtpScriptTransform) () { host stmt "${self}.transform = ${value}" }
+    pub fn set_transform_null(self ∈ browser.RTCRtpReceiver) () { host stmt "${self}.transform = null" }
+    pub fn track(self ∈ browser.RTCRtpReceiver) (browser.MediaStreamTrack) { host expr "${self}.track" }
+    pub fn transport(self ∈ browser.RTCRtpReceiver) (Option(browser.RTCDtlsTransport)) { host expr "${self}.transport" }
+    pub fn getCapabilities(kind ∈ String) (Option(browser.RTCRtpCapabilities)) { host expr "RTCRtpReceiver.getCapabilities(${kind})" }
+    pub fn getParameters(self ∈ browser.RTCRtpReceiver) (browser.RTCRtpReceiveParameters) { host expr "${self}.getParameters()" }
+    pub fn getContributingSources(self ∈ browser.RTCRtpReceiver) (r ∈ Array(browser.RTCRtpContributingSource)) ensure r ↦ _ { host expr "${self}.getContributingSources()" }
+    pub fn getSynchronizationSources(self ∈ browser.RTCRtpReceiver) (r ∈ Array(browser.RTCRtpSynchronizationSource)) ensure r ↦ _ { host expr "${self}.getSynchronizationSources()" }
+    pub fn getStats(self ∈ browser.RTCRtpReceiver) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats()" }
+    pub fn jitterBufferTarget(self ∈ browser.RTCRtpReceiver) (Option(F64)) { host expr "${self}.jitterBufferTarget" }
+    pub fn set_jitterBufferTarget(self ∈ browser.RTCRtpReceiver, value ∈ F64) () { host stmt "${self}.jitterBufferTarget = ${value}" }
+    pub fn set_jitterBufferTarget_null(self ∈ browser.RTCRtpReceiver) () { host stmt "${self}.jitterBufferTarget = null" }
+}
+
+module browser/RTCRtpSendParameters {
+    pub fn new(transactionId ∈ String, encodings ∈ Array(browser.RTCRtpEncodingParameters), headerExtensions ∈ Array(browser.RTCRtpHeaderExtensionParameters), rtcp ∈ browser.RTCRtcpParameters, codecs ∈ Array(browser.RTCRtpCodecParameters)) (browser.RTCRtpSendParameters) { host expr "({ transactionId: ${transactionId}, encodings: ${encodings}, headerExtensions: ${headerExtensions}, rtcp: ${rtcp}, codecs: ${codecs} })" }
+    pub fn degradationPreference(self ∈ browser.RTCRtpSendParameters) (Option(browser.RTCDegradationPreference)) { host expr "(${self}.degradationPreference ?? null)" }
+    pub fn set_degradationPreference(self ∈ browser.RTCRtpSendParameters, value ∈ browser.RTCDegradationPreference) () { host stmt "${self}.degradationPreference = ${value}" }
+    pub fn transactionId(self ∈ browser.RTCRtpSendParameters) (String) { host expr "${self}.transactionId" }
+    pub fn set_transactionId(self ∈ browser.RTCRtpSendParameters, value ∈ String) () { host stmt "${self}.transactionId = ${value}" }
+    pub fn encodings(self ∈ browser.RTCRtpSendParameters) (r ∈ Array(browser.RTCRtpEncodingParameters)) ensure r ↦ _ { host expr "${self}.encodings" }
+    pub fn set_encodings(self ∈ browser.RTCRtpSendParameters, value ∈ Array(browser.RTCRtpEncodingParameters)) () ensure value' == value && value' ↦ _ { host stmt "${self}.encodings = ${value}" }
+}
+
+module browser/RTCRtpSender {
+    pub fn transform(self ∈ browser.RTCRtpSender) (Option(browser.Value)) { host expr "${self}.transform" }
+    pub fn set_transform(self ∈ browser.RTCRtpSender, value ∈ browser.RTCRtpScriptTransform) () { host stmt "${self}.transform = ${value}" }
+    pub fn set_transform_null(self ∈ browser.RTCRtpSender) () { host stmt "${self}.transform = null" }
+    pub fn track(self ∈ browser.RTCRtpSender) (Option(browser.MediaStreamTrack)) { host expr "${self}.track" }
+    pub fn transport(self ∈ browser.RTCRtpSender) (Option(browser.RTCDtlsTransport)) { host expr "${self}.transport" }
+    pub fn getCapabilities(kind ∈ String) (Option(browser.RTCRtpCapabilities)) { host expr "RTCRtpSender.getCapabilities(${kind})" }
+    pub fn setParameters(self ∈ browser.RTCRtpSender, parameters ∈ browser.RTCRtpSendParameters) (browser.Promise(browser.Value)) { host expr "${self}.setParameters(${parameters})" }
+    pub fn setParameters2(self ∈ browser.RTCRtpSender, parameters ∈ browser.RTCRtpSendParameters, setParameterOptions ∈ browser.RTCSetParameterOptions) (browser.Promise(browser.Value)) { host expr "${self}.setParameters(${parameters}, ${setParameterOptions})" }
+    pub fn getParameters(self ∈ browser.RTCRtpSender) (browser.RTCRtpSendParameters) { host expr "${self}.getParameters()" }
+    pub fn replaceTrack(self ∈ browser.RTCRtpSender, withTrack ∈ browser.MediaStreamTrack) (browser.Promise(browser.Value)) { host expr "${self}.replaceTrack(${withTrack})" }
+    pub fn replaceTrack_null(self ∈ browser.RTCRtpSender) (browser.Promise(browser.Value)) { host expr "${self}.replaceTrack(null)" }
+    pub fn setStreams(self ∈ browser.RTCRtpSender, streams ∈ Array(browser.MediaStream)) () variadic ensure streams' == streams && streams' ↦ _ { host stmt "${self}.setStreams(...${streams})" }
+    pub fn getStats(self ∈ browser.RTCRtpSender) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats()" }
+    pub fn dtmf(self ∈ browser.RTCRtpSender) (Option(browser.RTCDTMFSender)) { host expr "${self}.dtmf" }
+}
+
+module browser/RTCRtpSynchronizationSource {
+    pub fn new(timestamp ∈ F64, source ∈ 0..2^32-1, rtpTimestamp ∈ 0..2^32-1) (browser.RTCRtpSynchronizationSource) { host expr "({ timestamp: ${timestamp}, source: ${source}, rtpTimestamp: ${rtpTimestamp} })" }
+}
+
+module browser/RTCRtpTransceiver {
+    pub fn mid(self ∈ browser.RTCRtpTransceiver) (Option(String)) { host expr "${self}.mid" }
+    pub fn sender(self ∈ browser.RTCRtpTransceiver) (browser.RTCRtpSender) { host expr "${self}.sender" }
+    pub fn receiver(self ∈ browser.RTCRtpTransceiver) (browser.RTCRtpReceiver) { host expr "${self}.receiver" }
+    pub fn direction(self ∈ browser.RTCRtpTransceiver) (browser.RTCRtpTransceiverDirection) { host expr "${self}.direction" }
+    pub fn set_direction(self ∈ browser.RTCRtpTransceiver, value ∈ browser.RTCRtpTransceiverDirection) () { host stmt "${self}.direction = ${value}" }
+    pub fn currentDirection(self ∈ browser.RTCRtpTransceiver) (Option(browser.RTCRtpTransceiverDirection)) { host expr "${self}.currentDirection" }
+    pub fn stop(self ∈ browser.RTCRtpTransceiver) () { host stmt "${self}.stop()" }
+    pub fn setCodecPreferences(self ∈ browser.RTCRtpTransceiver, codecs ∈ Array(browser.RTCRtpCodec)) () ensure codecs' == codecs && codecs' ↦ _ { host stmt "${self}.setCodecPreferences(${codecs})" }
+}
+
+module browser/RTCRtpTransceiverDirection {
+    pub fn sendrecv() (browser.RTCRtpTransceiverDirection) pure { host expr "\"sendrecv\"" }
+    pub fn sendonly() (browser.RTCRtpTransceiverDirection) pure { host expr "\"sendonly\"" }
+    pub fn recvonly() (browser.RTCRtpTransceiverDirection) pure { host expr "\"recvonly\"" }
+    pub fn inactive() (browser.RTCRtpTransceiverDirection) pure { host expr "\"inactive\"" }
+    pub fn stopped() (browser.RTCRtpTransceiverDirection) pure { host expr "\"stopped\"" }
+}
+
+module browser/RTCRtpTransceiverInit {
+    pub fn new() (browser.RTCRtpTransceiverInit) { host expr "({})" }
+    pub fn direction(self ∈ browser.RTCRtpTransceiverInit) (Option(browser.RTCRtpTransceiverDirection)) { host expr "(${self}.direction ?? null)" }
+    pub fn set_direction(self ∈ browser.RTCRtpTransceiverInit, value ∈ browser.RTCRtpTransceiverDirection) () { host stmt "${self}.direction = ${value}" }
+    pub fn streams(self ∈ browser.RTCRtpTransceiverInit) (r ∈ Option(Array(browser.MediaStream))) ensure r ↦ _ { host expr "(${self}.streams ?? null)" }
+    pub fn set_streams(self ∈ browser.RTCRtpTransceiverInit, value ∈ Array(browser.MediaStream)) () ensure value' == value && value' ↦ _ { host stmt "${self}.streams = ${value}" }
+    pub fn sendEncodings(self ∈ browser.RTCRtpTransceiverInit) (r ∈ Option(Array(browser.RTCRtpEncodingParameters))) ensure r ↦ _ { host expr "(${self}.sendEncodings ?? null)" }
+    pub fn set_sendEncodings(self ∈ browser.RTCRtpTransceiverInit, value ∈ Array(browser.RTCRtpEncodingParameters)) () ensure value' == value && value' ↦ _ { host stmt "${self}.sendEncodings = ${value}" }
+}
+
+module browser/RTCSctpTransport {
+    pub fn transport(self ∈ browser.RTCSctpTransport) (browser.RTCDtlsTransport) { host expr "${self}.transport" }
+    pub fn state(self ∈ browser.RTCSctpTransport) (browser.RTCSctpTransportState) { host expr "${self}.state" }
+    pub fn maxMessageSize(self ∈ browser.RTCSctpTransport) (Option(F64)) { host expr "${self}.maxMessageSize" }
+    pub fn maxChannels(self ∈ browser.RTCSctpTransport) (Option(0..65535)) { host expr "${self}.maxChannels" }
+    pub fn set_onstatechange(self ∈ browser.RTCSctpTransport, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
+    pub fn set_onstatechange_null(self ∈ browser.RTCSctpTransport) () { host stmt "${self}.onstatechange = null" }
+}
+
+module browser/RTCSctpTransportState {
+    pub fn connecting() (browser.RTCSctpTransportState) pure { host expr "\"connecting\"" }
+    pub fn connected() (browser.RTCSctpTransportState) pure { host expr "\"connected\"" }
+    pub fn closed() (browser.RTCSctpTransportState) pure { host expr "\"closed\"" }
+}
+
+module browser/RTCSdpType {
+    pub fn offer() (browser.RTCSdpType) pure { host expr "\"offer\"" }
+    pub fn pranswer() (browser.RTCSdpType) pure { host expr "\"pranswer\"" }
+    pub fn answer() (browser.RTCSdpType) pure { host expr "\"answer\"" }
+    pub fn rollback() (browser.RTCSdpType) pure { host expr "\"rollback\"" }
+}
+
+module browser/RTCSessionDescription {
+    pub fn new(descriptionInitDict ∈ browser.RTCSessionDescriptionInit) (browser.RTCSessionDescription) { host expr "new RTCSessionDescription(${descriptionInitDict})" }
+    pub fn type(self ∈ browser.RTCSessionDescription) (browser.RTCSdpType) { host expr "${self}.type" }
+    pub fn sdp(self ∈ browser.RTCSessionDescription) (String) { host expr "${self}.sdp" }
+    pub fn toJSON(self ∈ browser.RTCSessionDescription) (browser.RTCSessionDescriptionInit) { host expr "${self}.toJSON()" }
+}
+
+module browser/RTCSessionDescriptionInit {
+    pub fn new(type ∈ browser.RTCSdpType) (browser.RTCSessionDescriptionInit) { host expr "({ type: ${type} })" }
+    pub fn type(self ∈ browser.RTCSessionDescriptionInit) (browser.RTCSdpType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.RTCSessionDescriptionInit, value ∈ browser.RTCSdpType) () { host stmt "${self}.type = ${value}" }
+    pub fn sdp(self ∈ browser.RTCSessionDescriptionInit) (Option(String)) { host expr "(${self}.sdp ?? null)" }
+    pub fn set_sdp(self ∈ browser.RTCSessionDescriptionInit, value ∈ String) () { host stmt "${self}.sdp = ${value}" }
+}
+
+module browser/RTCSetParameterOptions {
+    pub fn new() (browser.RTCSetParameterOptions) { host expr "({})" }
+    pub fn encodingOptions(self ∈ browser.RTCSetParameterOptions) (r ∈ Option(Array(browser.RTCEncodingOptions))) ensure r ↦ _ { host expr "(${self}.encodingOptions ?? null)" }
+    pub fn set_encodingOptions(self ∈ browser.RTCSetParameterOptions, value ∈ Array(browser.RTCEncodingOptions)) () ensure value' == value && value' ↦ _ { host stmt "${self}.encodingOptions = ${value}" }
+}
+
+module browser/RTCSignalingState {
+    pub fn stable() (browser.RTCSignalingState) pure { host expr "\"stable\"" }
+    pub fn have_local_offer() (browser.RTCSignalingState) pure { host expr "\"have-local-offer\"" }
+    pub fn have_remote_offer() (browser.RTCSignalingState) pure { host expr "\"have-remote-offer\"" }
+    pub fn have_local_pranswer() (browser.RTCSignalingState) pure { host expr "\"have-local-pranswer\"" }
+    pub fn have_remote_pranswer() (browser.RTCSignalingState) pure { host expr "\"have-remote-pranswer\"" }
+    pub fn closed() (browser.RTCSignalingState) pure { host expr "\"closed\"" }
+}
+
+module browser/RTCStats {
+    pub fn new(timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCStats) { host expr "({ timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn timestamp(self ∈ browser.RTCStats) (F64) { host expr "${self}.timestamp" }
+    pub fn set_timestamp(self ∈ browser.RTCStats, value ∈ F64) () { host stmt "${self}.timestamp = ${value}" }
+    pub fn type(self ∈ browser.RTCStats) (browser.RTCStatsType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.RTCStats, value ∈ browser.RTCStatsType) () { host stmt "${self}.type = ${value}" }
+    pub fn id(self ∈ browser.RTCStats) (String) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.RTCStats, value ∈ String) () { host stmt "${self}.id = ${value}" }
+}
+
+module browser/RTCStatsReport {
+    pub fn keys(self ∈ browser.RTCStatsReport) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.RTCStatsReport, callback ∈ fn(value ∈ browser.Value, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.RTCStatsReport) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.RTCStatsReport) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.RTCStatsReport, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.RTCStatsReport, key ∈ String) (Option(browser.Value)) { host expr "(${self}.get(${key}) ?? null)" }
+}
+
+module browser/RTCTrackEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.RTCTrackEventInit) (browser.RTCTrackEvent) { host expr "new RTCTrackEvent(${type}, ${eventInitDict})" }
+    pub fn receiver(self ∈ browser.RTCTrackEvent) (browser.RTCRtpReceiver) { host expr "${self}.receiver" }
+    pub fn track(self ∈ browser.RTCTrackEvent) (browser.MediaStreamTrack) { host expr "${self}.track" }
+    pub fn streams(self ∈ browser.RTCTrackEvent) (Array(browser.MediaStream)) { host expr "${self}.streams" }
+    pub fn transceiver(self ∈ browser.RTCTrackEvent) (browser.RTCRtpTransceiver) { host expr "${self}.transceiver" }
+}
+
+module browser/RTCTrackEventInit {
+    pub fn new(receiver ∈ browser.RTCRtpReceiver, track ∈ browser.MediaStreamTrack, transceiver ∈ browser.RTCRtpTransceiver) (browser.RTCTrackEventInit) { host expr "({ receiver: ${receiver}, track: ${track}, transceiver: ${transceiver} })" }
+    pub fn receiver(self ∈ browser.RTCTrackEventInit) (browser.RTCRtpReceiver) { host expr "${self}.receiver" }
+    pub fn set_receiver(self ∈ browser.RTCTrackEventInit, value ∈ browser.RTCRtpReceiver) () { host stmt "${self}.receiver = ${value}" }
+    pub fn track(self ∈ browser.RTCTrackEventInit) (browser.MediaStreamTrack) { host expr "${self}.track" }
+    pub fn set_track(self ∈ browser.RTCTrackEventInit, value ∈ browser.MediaStreamTrack) () { host stmt "${self}.track = ${value}" }
+    pub fn streams(self ∈ browser.RTCTrackEventInit) (r ∈ Option(Array(browser.MediaStream))) ensure r ↦ _ { host expr "(${self}.streams ?? null)" }
+    pub fn set_streams(self ∈ browser.RTCTrackEventInit, value ∈ Array(browser.MediaStream)) () ensure value' == value && value' ↦ _ { host stmt "${self}.streams = ${value}" }
+    pub fn transceiver(self ∈ browser.RTCTrackEventInit) (browser.RTCRtpTransceiver) { host expr "${self}.transceiver" }
+    pub fn set_transceiver(self ∈ browser.RTCTrackEventInit, value ∈ browser.RTCRtpTransceiver) () { host stmt "${self}.transceiver = ${value}" }
+}
+

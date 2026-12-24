@@ -79,6 +79,9 @@ module go/strings {
 
 `use go/strings/Reader as r` and `r.Len(x)` is Go's `x.Len()`.
 
+**A file of such modules side by side is read module by module** (`emit/loadpart.go`): a standard of the web is one file, `module browser/Node { … }` after `module browser/Attr { … }`, each said by its whole path, and a program loads
+those it mentions, those above them by an axiom, and those they are inside of. So a target may hold thousands and a small page still compiles in 0.4 s.
+
 ### 3.4 Names
 
 - **A name with a module** is an alias of a `use` and a member, `strings.ToUpper`, or a path written out, `` `go/strings`.ToUpper ``.

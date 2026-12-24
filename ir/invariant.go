@@ -319,7 +319,7 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 		}
 	}
 	for k, p := range body.Params {
-		if isSized(x.f.Types[p]) && x.lroot(p) == p && k < len(s.Args) {
+		if isSized(x.f.Types[p]) && x.lroot(p) == p && k < len(s.Args) && !x.unchosen(s.Args[k]) {
 			n, z := x.length(p), x.length(s.Args[k])
 			add(n.Add(z, -1), true)
 			if !isTable(x.f.Types[p]) { // a map gains at most as fast as what moves

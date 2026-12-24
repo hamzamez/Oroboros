@@ -86,6 +86,9 @@ Go's `error` is 1 + E: nil is the 1, absence, written in the type's own values. 
 repr error niche host expr "%s == nil"
 ```
 
+**JavaScript's `null` is the 1 of every set.** Its values carry what they are, so one test serves all: `repr Any niche host expr "%s === null"`, said once of the set above every other, is the niche of a set that states none of its own
+(`emit/absent.go`), and `Option(browser.Element)` and `Option(String)` are each the host's own value or null.
+
 So a host's (T, error) is T × (1 + E), and a declaration whose result is a sum with one constructor besides its success, that one's payload E, means
 the host's pair composed with the retraction
 

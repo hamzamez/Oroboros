@@ -1,0 +1,15 @@
+CSSViewTransitionRule	interface CSSViewTransitionRule : CSSRule {};	interface CSSViewTransitionRule extends CSSRule {
+CSSViewTransitionRule.navigation	readonly attribute CSSOMString navigation;	readonly navigation: string;
+CSSViewTransitionRule.types	readonly attribute FrozenArray<CSSOMString> types;	readonly types: ReadonlyArray<string>;
+StartViewTransitionOptions	dictionary StartViewTransitionOptions {};	interface StartViewTransitionOptions {
+StartViewTransitionOptions.update	ViewTransitionUpdateCallback? update = null;	update?: ViewTransitionUpdateCallback | null;
+StartViewTransitionOptions.types	sequence<DOMString>? types = null;	types?: string[] | null;
+ViewTransition	interface ViewTransition {};	interface ViewTransition {
+ViewTransition.updateCallbackDone	readonly attribute Promise<undefined> updateCallbackDone;	readonly updateCallbackDone: Promise<void>;
+ViewTransition.ready	readonly attribute Promise<undefined> ready;	readonly ready: Promise<void>;
+ViewTransition.finished	readonly attribute Promise<undefined> finished;	readonly finished: Promise<void>;
+ViewTransition.skipTransition	undefined skipTransition();	skipTransition(): void;
+ViewTransition.types	readonly attribute ViewTransitionTypeSet types;	readonly types: ViewTransitionTypeSet;
+ViewTransitionTypeSet	interface ViewTransitionTypeSet {};	interface ViewTransitionTypeSet {
+ViewTransitionTypeSet.setlike	setlike<DOMString>;	forEach(callbackfn: (value: string, key: string, parent: ViewTransitionTypeSet) => void, thisArg?: any): void;
+ViewTransitionUpdateCallback	callback ViewTransitionUpdateCallback = Promise<any> ();	interface ViewTransitionUpdateCallback {

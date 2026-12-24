@@ -1,0 +1,6 @@
+module browser/SVGPathElement {
+    pub fn pathLength(self ∈ browser.SVGPathElement) (browser.SVGAnimatedNumber) { host expr "${self}.pathLength" }
+    pub fn getTotalLength(self ∈ browser.SVGPathElement) (F64) { host expr "${self}.getTotalLength()" }
+    pub fn getPointAtLength(self ∈ browser.SVGPathElement, distance ∈ F64) (browser.DOMPoint) { host expr "${self}.getPointAtLength(${distance})" }
+}
+

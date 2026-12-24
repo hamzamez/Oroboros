@@ -1,0 +1,12 @@
+CSSCounterStyleRule	interface CSSCounterStyleRule : CSSRule {};	interface CSSCounterStyleRule extends CSSRule {
+CSSCounterStyleRule.name	attribute CSSOMString name;	name: string;
+CSSCounterStyleRule.system	attribute CSSOMString system;	system: string;
+CSSCounterStyleRule.symbols	attribute CSSOMString symbols;	symbols: string;
+CSSCounterStyleRule.additiveSymbols	attribute CSSOMString additiveSymbols;	additiveSymbols: string;
+CSSCounterStyleRule.negative	attribute CSSOMString negative;	negative: string;
+CSSCounterStyleRule.prefix	attribute CSSOMString prefix;	prefix: string;
+CSSCounterStyleRule.suffix	attribute CSSOMString suffix;	suffix: string;
+CSSCounterStyleRule.range	attribute CSSOMString range;	range: string;
+CSSCounterStyleRule.pad	attribute CSSOMString pad;	pad: string;
+CSSCounterStyleRule.speakAs	attribute CSSOMString speakAs;	speakAs: string;
+CSSCounterStyleRule.fallback	attribute CSSOMString fallback;	fallback: string;

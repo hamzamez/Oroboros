@@ -1,0 +1,17 @@
+SVGAnimateElement	interface SVGAnimateElement : SVGAnimationElement {};	interface SVGAnimateElement extends SVGAnimationElement {
+SVGAnimateMotionElement	interface SVGAnimateMotionElement : SVGAnimationElement {};	interface SVGAnimateMotionElement extends SVGAnimationElement {
+SVGAnimateTransformElement	interface SVGAnimateTransformElement : SVGAnimationElement {};	interface SVGAnimateTransformElement extends SVGAnimationElement {
+SVGAnimationElement	interface SVGAnimationElement : SVGElement {};	interface SVGAnimationElement extends SVGElement, SVGTests {
+SVGAnimationElement.targetElement	readonly attribute SVGElement? targetElement;	readonly targetElement: SVGElement | null;
+SVGAnimationElement.getStartTime	float getStartTime();	getStartTime(): number;
+SVGAnimationElement.getCurrentTime	float getCurrentTime();	getCurrentTime(): number;
+SVGAnimationElement.getSimpleDuration	float getSimpleDuration();	getSimpleDuration(): number;
+SVGAnimationElement.beginElement	undefined beginElement();	beginElement(): void;
+SVGAnimationElement.beginElementAt	undefined beginElementAt(float offset);	beginElementAt(offset: number): void;
+SVGAnimationElement.endElement	undefined endElement();	endElement(): void;
+SVGAnimationElement.endElementAt	undefined endElementAt(float offset);	endElementAt(offset: number): void;
+SVGAnimationElement.requiredExtensions	readonly attribute SVGStringList requiredExtensions;	readonly requiredExtensions: SVGStringList;
+SVGAnimationElement.systemLanguage	readonly attribute SVGStringList systemLanguage;	readonly systemLanguage: SVGStringList;
+SVGMPathElement	interface SVGMPathElement : SVGElement {};	interface SVGMPathElement extends SVGElement, SVGURIReference {
+SVGMPathElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGSetElement	interface SVGSetElement : SVGAnimationElement {};	interface SVGSetElement extends SVGAnimationElement {

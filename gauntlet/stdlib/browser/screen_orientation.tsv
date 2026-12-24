@@ -1,0 +1,8 @@
+OrientationLockType	enum OrientationLockType { "any", "natural", "landscape", "portrait", "portrait-primary", "portrait-secondary", "landscape-primary", "landscape-secondary" };	type OrientationLockType = "any" | "landscape" | "landscape-primary" | "landscape-secondary" | "natural" | "portrait" | "portrait-primary" | "portrait-secondary";
+OrientationType	enum OrientationType { "portrait-primary", "portrait-secondary", "landscape-primary", "landscape-secondary" };	type OrientationType = "landscape-primary" | "landscape-secondary" | "portrait-primary" | "portrait-secondary";
+ScreenOrientation	interface ScreenOrientation : EventTarget {};	interface ScreenOrientation extends EventTarget {
+ScreenOrientation.lock	Promise<undefined> lock(OrientationLockType orientation);	lock(orientation: OrientationLockType): Promise<void>;
+ScreenOrientation.unlock	undefined unlock();	unlock(): void;
+ScreenOrientation.type	readonly attribute OrientationType type;	readonly type: OrientationType;
+ScreenOrientation.angle	readonly attribute unsigned short angle;	readonly angle: number;
+ScreenOrientation.onchange	attribute EventHandler onchange;	onchange: ((this: ScreenOrientation, ev: Event) => any) | null;

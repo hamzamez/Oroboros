@@ -1,0 +1,78 @@
+module browser/GetNotificationOptions {
+    pub fn new() (browser.GetNotificationOptions) { host expr "({})" }
+    pub fn tag(self ∈ browser.GetNotificationOptions) (Option(String)) { host expr "(${self}.tag ?? null)" }
+    pub fn set_tag(self ∈ browser.GetNotificationOptions, value ∈ String) () { host stmt "${self}.tag = ${value}" }
+}
+
+module browser/Notification {
+    pub fn new(title ∈ String) (browser.Notification) { host expr "new Notification(${title})" }
+    pub fn new2(title ∈ String, options ∈ browser.NotificationOptions) (browser.Notification) { host expr "new Notification(${title}, ${options})" }
+    pub fn permission() (browser.NotificationPermission) { host expr "Notification.permission" }
+    pub fn requestPermission() (browser.Promise(browser.NotificationPermission)) { host expr "Notification.requestPermission()" }
+    pub fn requestPermission1(deprecatedCallback ∈ browser.NotificationPermissionCallback) (browser.Promise(browser.NotificationPermission)) { host expr "Notification.requestPermission(${deprecatedCallback})" }
+    pub fn maxActions() (0..2^32-1) { host expr "Notification.maxActions" }
+    pub fn set_onclick(self ∈ browser.Notification, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclick = ${value}" }
+    pub fn set_onclick_null(self ∈ browser.Notification) () { host stmt "${self}.onclick = null" }
+    pub fn set_onshow(self ∈ browser.Notification, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onshow = ${value}" }
+    pub fn set_onshow_null(self ∈ browser.Notification) () { host stmt "${self}.onshow = null" }
+    pub fn set_onerror(self ∈ browser.Notification, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.Notification) () { host stmt "${self}.onerror = null" }
+    pub fn set_onclose(self ∈ browser.Notification, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclose = ${value}" }
+    pub fn set_onclose_null(self ∈ browser.Notification) () { host stmt "${self}.onclose = null" }
+    pub fn title(self ∈ browser.Notification) (String) { host expr "${self}.title" }
+    pub fn dir(self ∈ browser.Notification) (browser.NotificationDirection) { host expr "${self}.dir" }
+    pub fn lang(self ∈ browser.Notification) (String) { host expr "${self}.lang" }
+    pub fn body(self ∈ browser.Notification) (String) { host expr "${self}.body" }
+    pub fn navigate(self ∈ browser.Notification) (String) { host expr "${self}.navigate" }
+    pub fn tag(self ∈ browser.Notification) (String) { host expr "${self}.tag" }
+    pub fn icon(self ∈ browser.Notification) (String) { host expr "${self}.icon" }
+    pub fn silent(self ∈ browser.Notification) (Option(Bool)) { host expr "${self}.silent" }
+    pub fn requireInteraction(self ∈ browser.Notification) (Bool) { host expr "${self}.requireInteraction" }
+    pub fn data(self ∈ browser.Notification) (browser.Value) { host expr "${self}.data" }
+    pub fn actions(self ∈ browser.Notification) (Array(browser.NotificationAction)) { host expr "${self}.actions" }
+    pub fn close(self ∈ browser.Notification) () { host stmt "${self}.close()" }
+}
+
+module browser/NotificationAction {
+    pub fn new(action ∈ String, title ∈ String) (browser.NotificationAction) { host expr "({ action: ${action}, title: ${title} })" }
+    pub fn action(self ∈ browser.NotificationAction) (String) { host expr "${self}.action" }
+    pub fn set_action(self ∈ browser.NotificationAction, value ∈ String) () { host stmt "${self}.action = ${value}" }
+    pub fn title(self ∈ browser.NotificationAction) (String) { host expr "${self}.title" }
+    pub fn set_title(self ∈ browser.NotificationAction, value ∈ String) () { host stmt "${self}.title = ${value}" }
+}
+
+module browser/NotificationDirection {
+    pub fn auto() (browser.NotificationDirection) pure { host expr "\"auto\"" }
+    pub fn ltr() (browser.NotificationDirection) pure { host expr "\"ltr\"" }
+    pub fn rtl() (browser.NotificationDirection) pure { host expr "\"rtl\"" }
+}
+
+module browser/NotificationOptions {
+    pub fn new() (browser.NotificationOptions) { host expr "({})" }
+    pub fn dir(self ∈ browser.NotificationOptions) (Option(browser.NotificationDirection)) { host expr "(${self}.dir ?? null)" }
+    pub fn set_dir(self ∈ browser.NotificationOptions, value ∈ browser.NotificationDirection) () { host stmt "${self}.dir = ${value}" }
+    pub fn lang(self ∈ browser.NotificationOptions) (Option(String)) { host expr "(${self}.lang ?? null)" }
+    pub fn set_lang(self ∈ browser.NotificationOptions, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn body(self ∈ browser.NotificationOptions) (Option(String)) { host expr "(${self}.body ?? null)" }
+    pub fn set_body(self ∈ browser.NotificationOptions, value ∈ String) () { host stmt "${self}.body = ${value}" }
+    pub fn tag(self ∈ browser.NotificationOptions) (Option(String)) { host expr "(${self}.tag ?? null)" }
+    pub fn set_tag(self ∈ browser.NotificationOptions, value ∈ String) () { host stmt "${self}.tag = ${value}" }
+    pub fn icon(self ∈ browser.NotificationOptions) (Option(String)) { host expr "(${self}.icon ?? null)" }
+    pub fn set_icon(self ∈ browser.NotificationOptions, value ∈ String) () { host stmt "${self}.icon = ${value}" }
+    pub fn badge(self ∈ browser.NotificationOptions) (Option(String)) { host expr "(${self}.badge ?? null)" }
+    pub fn set_badge(self ∈ browser.NotificationOptions, value ∈ String) () { host stmt "${self}.badge = ${value}" }
+    pub fn silent(self ∈ browser.NotificationOptions) (Option(Bool)) { host expr "(${self}.silent ?? null)" }
+    pub fn set_silent(self ∈ browser.NotificationOptions, value ∈ Bool) () { host stmt "${self}.silent = ${value}" }
+    pub fn set_silent_null(self ∈ browser.NotificationOptions) () { host stmt "${self}.silent = null" }
+    pub fn requireInteraction(self ∈ browser.NotificationOptions) (Option(Bool)) { host expr "(${self}.requireInteraction ?? null)" }
+    pub fn set_requireInteraction(self ∈ browser.NotificationOptions, value ∈ Bool) () { host stmt "${self}.requireInteraction = ${value}" }
+    pub fn data(self ∈ browser.NotificationOptions) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
+    pub fn set_data(self ∈ browser.NotificationOptions, value ∈ browser.Value) () { host stmt "${self}.data = ${value}" }
+}
+
+module browser/NotificationPermission {
+    pub fn default() (browser.NotificationPermission) pure { host expr "\"default\"" }
+    pub fn denied() (browser.NotificationPermission) pure { host expr "\"denied\"" }
+    pub fn granted() (browser.NotificationPermission) pure { host expr "\"granted\"" }
+}
+

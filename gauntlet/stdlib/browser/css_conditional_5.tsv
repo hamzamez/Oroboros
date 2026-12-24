@@ -1,0 +1,7 @@
+CSSContainerCondition	dictionary CSSContainerCondition {};	interface CSSContainerCondition {
+CSSContainerCondition.name	required CSSOMString name;	name: string;
+CSSContainerCondition.query	required CSSOMString query;	query: string;
+CSSContainerRule	interface CSSContainerRule : CSSConditionRule {};	interface CSSContainerRule extends CSSConditionRule {
+CSSContainerRule.containerName	readonly attribute CSSOMString containerName;	readonly containerName: string;
+CSSContainerRule.containerQuery	readonly attribute CSSOMString containerQuery;	readonly containerQuery: string;
+CSSContainerRule.conditions	readonly attribute FrozenArray<CSSContainerCondition> conditions;	readonly conditions: ReadonlyArray<CSSContainerCondition>;

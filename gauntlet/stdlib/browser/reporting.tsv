@@ -1,0 +1,15 @@
+Report	dictionary Report {};	interface Report {
+Report.type	DOMString type;	type?: string;
+Report.url	DOMString url;	url?: string;
+Report.body	ReportBody? body;	body?: ReportBody | null;
+ReportBody	dictionary ReportBody {};	interface ReportBody {
+ReportList	typedef sequence<Report> ReportList;	type ReportList = Report[];
+ReportingObserver	interface ReportingObserver {};	interface ReportingObserver {
+ReportingObserver.new	constructor(ReportingObserverCallback callback, optional ReportingObserverOptions options = {});	new(callback: ReportingObserverCallback, options?: ReportingObserverOptions): ReportingObserver;
+ReportingObserver.observe	undefined observe();	observe(): void;
+ReportingObserver.disconnect	undefined disconnect();	disconnect(): void;
+ReportingObserver.takeRecords	ReportList takeRecords();	takeRecords(): ReportList;
+ReportingObserverCallback	callback ReportingObserverCallback = undefined (sequence<Report> reports, ReportingObserver observer);	interface ReportingObserverCallback {
+ReportingObserverOptions	dictionary ReportingObserverOptions {};	interface ReportingObserverOptions {
+ReportingObserverOptions.types	sequence<DOMString> types;	types?: string[];
+ReportingObserverOptions.buffered	boolean buffered = false;	buffered?: boolean;

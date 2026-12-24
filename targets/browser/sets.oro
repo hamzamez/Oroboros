@@ -1,0 +1,2646 @@
+axiom Any ⊆ browser.Value
+module browser {
+    // VALUE is what the standards call any: whatever a page can hold. Each set is below it, and a member of it is asked what it is: an interface's by its prototype, as.
+    pub set Value = host "any"
+    pub fn as(T ⊆ browser.Value) {
+        fn(x ∈ browser.Value) (Option(T)) pure { host expr "((x) => x instanceof ${T} ? x : null)(${x})" }
+    }
+    pub set Promise(T) = host "Promise<${T}>"
+    pub set Record = host "object"
+    pub set ArrayBuffer = host "ArrayBuffer"
+    pub set SharedArrayBuffer = host "SharedArrayBuffer"
+    pub set DataView = host "DataView"
+    module Promise {
+        pub fn then(T ⊆ browser.Value) {
+            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) ()) () { host stmt "${self}.then(${onFulfilled})" }
+        }
+        pub fn then2(T ⊆ browser.Value) {
+            fn(self ∈ browser.Promise(T), onFulfilled ∈ fn(value ∈ T) (), onRejected ∈ fn(reason ∈ browser.Value) ()) () { host stmt "${self}.then(${onFulfilled}, ${onRejected})" }
+        }
+    }
+    pub set ANGLE_instanced_arrays = host "ANGLE_instanced_arrays"
+    pub set AacBitstreamFormat = host "AacBitstreamFormat"
+    pub fn eq_AacBitstreamFormat(a ∈ AacBitstreamFormat, b ∈ AacBitstreamFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AacEncoderConfig = host "AacEncoderConfig"
+    pub set AbortController = host "AbortController"
+    pub set AbortSignal = host "AbortSignal"
+    pub set AbstractRange = host "AbstractRange"
+    pub set AddEventListenerOptions = host "AddEventListenerOptions"
+    pub set AddressErrors = host "AddressErrors"
+    pub set AesCbcParams = host "AesCbcParams"
+    pub set AesCtrParams = host "AesCtrParams"
+    pub set AesDerivedKeyParams = host "AesDerivedKeyParams"
+    pub set AesGcmParams = host "AesGcmParams"
+    pub set AesKeyAlgorithm = host "AesKeyAlgorithm"
+    pub set AesKeyGenParams = host "AesKeyGenParams"
+    pub set AlarmListener = fn(alarm ∈ browser.Value) () ordered
+    pub set Algorithm = host "Algorithm"
+    pub set AlignSetting = host "AlignSetting"
+    pub fn eq_AlignSetting(a ∈ AlignSetting, b ∈ AlignSetting) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AllAcceptedCredentialsOptions = host "AllAcceptedCredentialsOptions"
+    pub set AlphaOption = host "AlphaOption"
+    pub fn eq_AlphaOption(a ∈ AlphaOption, b ∈ AlphaOption) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AnalyserNode = host "AnalyserNode"
+    pub set AnalyserOptions = host "AnalyserOptions"
+    pub set Animation = host "Animation"
+    pub set AnimationEffect = host "AnimationEffect"
+    pub set AnimationEvent = host "AnimationEvent"
+    pub set AnimationEventInit = host "AnimationEventInit"
+    pub set AnimationPlayState = host "AnimationPlayState"
+    pub fn eq_AnimationPlayState(a ∈ AnimationPlayState, b ∈ AnimationPlayState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AnimationPlaybackEvent = host "AnimationPlaybackEvent"
+    pub set AnimationPlaybackEventInit = host "AnimationPlaybackEventInit"
+    pub set AnimationReplaceState = host "AnimationReplaceState"
+    pub fn eq_AnimationReplaceState(a ∈ AnimationReplaceState, b ∈ AnimationReplaceState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AnimationTimeline = host "AnimationTimeline"
+    pub set AnimatorInstanceConstructor = fn(options ∈ browser.Value, state ∈ browser.Value) () ordered
+    pub set AppendMode = host "AppendMode"
+    pub fn eq_AppendMode(a ∈ AppendMode, b ∈ AppendMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AriaNotificationOptions = host "AriaNotificationOptions"
+    pub set AriaNotifyPriority = host "AriaNotifyPriority"
+    pub fn eq_AriaNotifyPriority(a ∈ AriaNotifyPriority, b ∈ AriaNotifyPriority) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AssignedNodesOptions = host "AssignedNodesOptions"
+    pub set AttestationConveyancePreference = host "AttestationConveyancePreference"
+    pub fn eq_AttestationConveyancePreference(a ∈ AttestationConveyancePreference, b ∈ AttestationConveyancePreference) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Attr = host "Attr"
+    pub set AudioBuffer = host "AudioBuffer"
+    pub set AudioBufferOptions = host "AudioBufferOptions"
+    pub set AudioBufferSourceNode = host "AudioBufferSourceNode"
+    pub set AudioBufferSourceOptions = host "AudioBufferSourceOptions"
+    pub set AudioConfiguration = host "AudioConfiguration"
+    pub set AudioContext = host "AudioContext"
+    pub set AudioContextLatencyCategory = host "AudioContextLatencyCategory"
+    pub fn eq_AudioContextLatencyCategory(a ∈ AudioContextLatencyCategory, b ∈ AudioContextLatencyCategory) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AudioContextOptions = host "AudioContextOptions"
+    pub set AudioContextState = host "AudioContextState"
+    pub fn eq_AudioContextState(a ∈ AudioContextState, b ∈ AudioContextState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AudioData = host "AudioData"
+    pub set AudioDataCopyToOptions = host "AudioDataCopyToOptions"
+    pub set AudioDataInit = host "AudioDataInit"
+    pub set AudioDataOutputCallback = fn(output ∈ browser.AudioData) () ordered
+    pub set AudioDecoder = host "AudioDecoder"
+    pub set AudioDecoderConfig = host "AudioDecoderConfig"
+    pub set AudioDecoderInit = host "AudioDecoderInit"
+    pub set AudioDecoderSupport = host "AudioDecoderSupport"
+    pub set AudioDestinationNode = host "AudioDestinationNode"
+    pub set AudioEncoder = host "AudioEncoder"
+    pub set AudioEncoderConfig = host "AudioEncoderConfig"
+    pub set AudioEncoderInit = host "AudioEncoderInit"
+    pub set AudioEncoderSupport = host "AudioEncoderSupport"
+    pub set AudioListener = host "AudioListener"
+    pub set AudioNode = host "AudioNode"
+    pub set AudioNodeOptions = host "AudioNodeOptions"
+    pub set AudioParam = host "AudioParam"
+    pub set AudioParamMap = host "AudioParamMap"
+    pub set AudioProcessingEvent = host "AudioProcessingEvent"
+    pub set AudioProcessingEventInit = host "AudioProcessingEventInit"
+    pub set AudioSampleFormat = host "AudioSampleFormat"
+    pub fn eq_AudioSampleFormat(a ∈ AudioSampleFormat, b ∈ AudioSampleFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AudioScheduledSourceNode = host "AudioScheduledSourceNode"
+    pub set AudioTimestamp = host "AudioTimestamp"
+    pub set AudioWorklet = host "AudioWorklet"
+    pub set AudioWorkletNode = host "AudioWorkletNode"
+    pub set AudioWorkletNodeOptions = host "AudioWorkletNodeOptions"
+    pub set AudioWorkletProcessCallback = fn(inputs ∈ Array(Array(Array(F64))), outputs ∈ Array(Array(Array(F64))), parameters ∈ browser.Value) (Bool) ordered
+    // AudioWorkletProcessorConstructor: AudioWorkletProcessor is in no two engines
+    pub set AuthenticationExtensionsClientInputs = host "AuthenticationExtensionsClientInputs"
+    pub set AuthenticationExtensionsClientInputsJSON = host "AuthenticationExtensionsClientInputsJSON"
+    pub set AuthenticationExtensionsClientOutputs = host "AuthenticationExtensionsClientOutputs"
+    pub set AuthenticationExtensionsClientOutputsJSON = host "AuthenticationExtensionsClientOutputsJSON"
+    pub set AuthenticationExtensionsLargeBlobInputs = host "AuthenticationExtensionsLargeBlobInputs"
+    pub set AuthenticationExtensionsLargeBlobInputsJSON = host "AuthenticationExtensionsLargeBlobInputsJSON"
+    pub set AuthenticationExtensionsLargeBlobOutputs = host "AuthenticationExtensionsLargeBlobOutputs"
+    pub set AuthenticationExtensionsLargeBlobOutputsJSON = host "AuthenticationExtensionsLargeBlobOutputsJSON"
+    pub set AuthenticationExtensionsPRFInputs = host "AuthenticationExtensionsPRFInputs"
+    pub set AuthenticationExtensionsPRFInputsJSON = host "AuthenticationExtensionsPRFInputsJSON"
+    pub set AuthenticationExtensionsPRFOutputs = host "AuthenticationExtensionsPRFOutputs"
+    pub set AuthenticationExtensionsPRFOutputsJSON = host "AuthenticationExtensionsPRFOutputsJSON"
+    pub set AuthenticationExtensionsPRFValues = host "AuthenticationExtensionsPRFValues"
+    pub set AuthenticationExtensionsPRFValuesJSON = host "AuthenticationExtensionsPRFValuesJSON"
+    pub set AuthenticationResponseJSON = host "AuthenticationResponseJSON"
+    pub set AuthenticatorAssertionResponse = host "AuthenticatorAssertionResponse"
+    pub set AuthenticatorAssertionResponseJSON = host "AuthenticatorAssertionResponseJSON"
+    pub set AuthenticatorAttachment = host "AuthenticatorAttachment"
+    pub fn eq_AuthenticatorAttachment(a ∈ AuthenticatorAttachment, b ∈ AuthenticatorAttachment) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AuthenticatorAttestationResponse = host "AuthenticatorAttestationResponse"
+    pub set AuthenticatorAttestationResponseJSON = host "AuthenticatorAttestationResponseJSON"
+    pub set AuthenticatorResponse = host "AuthenticatorResponse"
+    pub set AuthenticatorSelectionCriteria = host "AuthenticatorSelectionCriteria"
+    pub set AuthenticatorTransport = host "AuthenticatorTransport"
+    pub fn eq_AuthenticatorTransport(a ∈ AuthenticatorTransport, b ∈ AuthenticatorTransport) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AutoKeyword = host "AutoKeyword"
+    pub fn eq_AutoKeyword(a ∈ AutoKeyword, b ∈ AutoKeyword) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AutomationRate = host "AutomationRate"
+    pub fn eq_AutomationRate(a ∈ AutomationRate, b ∈ AutomationRate) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AvcBitstreamFormat = host "AvcBitstreamFormat"
+    pub fn eq_AvcBitstreamFormat(a ∈ AvcBitstreamFormat, b ∈ AvcBitstreamFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set AvcEncoderConfig = host "AvcEncoderConfig"
+    pub set BarProp = host "BarProp"
+    pub set BaseAudioContext = host "BaseAudioContext"
+    pub set BeforeUnloadEvent = host "BeforeUnloadEvent"
+    pub set BinaryType = host "BinaryType"
+    pub fn eq_BinaryType(a ∈ BinaryType, b ∈ BinaryType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set BiquadFilterNode = host "BiquadFilterNode"
+    pub set BiquadFilterOptions = host "BiquadFilterOptions"
+    pub set BiquadFilterType = host "BiquadFilterType"
+    pub fn eq_BiquadFilterType(a ∈ BiquadFilterType, b ∈ BiquadFilterType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set BitrateMode = host "BitrateMode"
+    pub fn eq_BitrateMode(a ∈ BitrateMode, b ∈ BitrateMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Blob = host "Blob"
+    pub set BlobCallback = fn(blob ∈ Option(browser.Blob)) () ordered
+    pub set BlobEvent = host "BlobEvent"
+    pub set BlobEventInit = host "BlobEventInit"
+    pub set BlobPropertyBag = host "BlobPropertyBag"
+    pub set BroadcastChannel = host "BroadcastChannel"
+    pub set ByteLengthQueuingStrategy = host "ByteLengthQueuingStrategy"
+    pub set CDATASection = host "CDATASection"
+    pub set CSSAnimation = host "CSSAnimation"
+    pub set CSSConditionRule = host "CSSConditionRule"
+    pub set CSSContainerCondition = host "CSSContainerCondition"
+    pub set CSSContainerRule = host "CSSContainerRule"
+    pub set CSSCounterStyleRule = host "CSSCounterStyleRule"
+    pub set CSSFontFaceDescriptors = host "CSSFontFaceDescriptors"
+    pub set CSSFontFaceRule = host "CSSFontFaceRule"
+    pub set CSSFontFeatureValuesRule = host "CSSFontFeatureValuesRule"
+    pub set CSSFontPaletteValuesRule = host "CSSFontPaletteValuesRule"
+    pub set CSSGroupingRule = host "CSSGroupingRule"
+    pub set CSSImageValue = host "CSSImageValue"
+    pub set CSSImportRule = host "CSSImportRule"
+    pub set CSSKeyframeRule = host "CSSKeyframeRule"
+    pub set CSSKeyframesRule = host "CSSKeyframesRule"
+    pub set CSSKeywordValue = host "CSSKeywordValue"
+    pub set CSSLayerBlockRule = host "CSSLayerBlockRule"
+    pub set CSSLayerStatementRule = host "CSSLayerStatementRule"
+    pub set CSSMathClamp = host "CSSMathClamp"
+    pub set CSSMathInvert = host "CSSMathInvert"
+    pub set CSSMathMax = host "CSSMathMax"
+    pub set CSSMathMin = host "CSSMathMin"
+    pub set CSSMathNegate = host "CSSMathNegate"
+    pub set CSSMathOperator = host "CSSMathOperator"
+    pub fn eq_CSSMathOperator(a ∈ CSSMathOperator, b ∈ CSSMathOperator) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CSSMathProduct = host "CSSMathProduct"
+    pub set CSSMathSum = host "CSSMathSum"
+    pub set CSSMathValue = host "CSSMathValue"
+    pub set CSSMatrixComponent = host "CSSMatrixComponent"
+    pub set CSSMatrixComponentOptions = host "CSSMatrixComponentOptions"
+    pub set CSSMediaRule = host "CSSMediaRule"
+    pub set CSSNamespaceRule = host "CSSNamespaceRule"
+    pub set CSSNestedDeclarations = host "CSSNestedDeclarations"
+    pub set CSSNumericArray = host "CSSNumericArray"
+    pub set CSSNumericBaseType = host "CSSNumericBaseType"
+    pub fn eq_CSSNumericBaseType(a ∈ CSSNumericBaseType, b ∈ CSSNumericBaseType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CSSNumericType = host "CSSNumericType"
+    pub set CSSNumericValue = host "CSSNumericValue"
+    pub set CSSPageDescriptors = host "CSSPageDescriptors"
+    pub set CSSPageRule = host "CSSPageRule"
+    pub set CSSPerspective = host "CSSPerspective"
+    pub set CSSPositionTryDescriptors = host "CSSPositionTryDescriptors"
+    pub set CSSPositionTryRule = host "CSSPositionTryRule"
+    pub set CSSPropertyRule = host "CSSPropertyRule"
+    pub set CSSRotate = host "CSSRotate"
+    pub set CSSRule = host "CSSRule"
+    pub set CSSRuleList = host "CSSRuleList"
+    pub set CSSScale = host "CSSScale"
+    pub set CSSScopeRule = host "CSSScopeRule"
+    pub set CSSSkew = host "CSSSkew"
+    pub set CSSSkewX = host "CSSSkewX"
+    pub set CSSSkewY = host "CSSSkewY"
+    pub set CSSStartingStyleRule = host "CSSStartingStyleRule"
+    pub set CSSStyleDeclaration = host "CSSStyleDeclaration"
+    pub set CSSStyleProperties = host "CSSStyleProperties"
+    pub set CSSStyleRule = host "CSSStyleRule"
+    pub set CSSStyleSheet = host "CSSStyleSheet"
+    pub set CSSStyleSheetInit = host "CSSStyleSheetInit"
+    pub set CSSStyleValue = host "CSSStyleValue"
+    pub set CSSSupportsRule = host "CSSSupportsRule"
+    pub set CSSTransformComponent = host "CSSTransformComponent"
+    pub set CSSTransformValue = host "CSSTransformValue"
+    pub set CSSTransition = host "CSSTransition"
+    pub set CSSTranslate = host "CSSTranslate"
+    pub set CSSUnitValue = host "CSSUnitValue"
+    pub set CSSUnparsedValue = host "CSSUnparsedValue"
+    pub set CSSVariableReferenceValue = host "CSSVariableReferenceValue"
+    pub set CSSViewTransitionRule = host "CSSViewTransitionRule"
+    pub set Cache = host "Cache"
+    pub set CacheQueryOptions = host "CacheQueryOptions"
+    pub set CacheStorage = host "CacheStorage"
+    pub set CanPlayTypeResult = host "CanPlayTypeResult"
+    pub fn eq_CanPlayTypeResult(a ∈ CanPlayTypeResult, b ∈ CanPlayTypeResult) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasCaptureMediaStreamTrack = host "CanvasCaptureMediaStreamTrack"
+    pub set CanvasDirection = host "CanvasDirection"
+    pub fn eq_CanvasDirection(a ∈ CanvasDirection, b ∈ CanvasDirection) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasFillRule = host "CanvasFillRule"
+    pub fn eq_CanvasFillRule(a ∈ CanvasFillRule, b ∈ CanvasFillRule) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasFontKerning = host "CanvasFontKerning"
+    pub fn eq_CanvasFontKerning(a ∈ CanvasFontKerning, b ∈ CanvasFontKerning) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasFontStretch = host "CanvasFontStretch"
+    pub fn eq_CanvasFontStretch(a ∈ CanvasFontStretch, b ∈ CanvasFontStretch) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasFontVariantCaps = host "CanvasFontVariantCaps"
+    pub fn eq_CanvasFontVariantCaps(a ∈ CanvasFontVariantCaps, b ∈ CanvasFontVariantCaps) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasGradient = host "CanvasGradient"
+    pub set CanvasLineCap = host "CanvasLineCap"
+    pub fn eq_CanvasLineCap(a ∈ CanvasLineCap, b ∈ CanvasLineCap) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasLineJoin = host "CanvasLineJoin"
+    pub fn eq_CanvasLineJoin(a ∈ CanvasLineJoin, b ∈ CanvasLineJoin) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasPattern = host "CanvasPattern"
+    pub set CanvasRenderingContext2D = host "CanvasRenderingContext2D"
+    pub set CanvasRenderingContext2DSettings = host "CanvasRenderingContext2DSettings"
+    pub set CanvasTextAlign = host "CanvasTextAlign"
+    pub fn eq_CanvasTextAlign(a ∈ CanvasTextAlign, b ∈ CanvasTextAlign) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasTextBaseline = host "CanvasTextBaseline"
+    pub fn eq_CanvasTextBaseline(a ∈ CanvasTextBaseline, b ∈ CanvasTextBaseline) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CanvasTextRendering = host "CanvasTextRendering"
+    pub fn eq_CanvasTextRendering(a ∈ CanvasTextRendering, b ∈ CanvasTextRendering) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CaretPosition = host "CaretPosition"
+    pub set CaretPositionFromPointOptions = host "CaretPositionFromPointOptions"
+    pub set CatchCallback = fn(value ∈ browser.Value) () ordered
+    pub set ChannelCountMode = host "ChannelCountMode"
+    pub fn eq_ChannelCountMode(a ∈ ChannelCountMode, b ∈ ChannelCountMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ChannelInterpretation = host "ChannelInterpretation"
+    pub fn eq_ChannelInterpretation(a ∈ ChannelInterpretation, b ∈ ChannelInterpretation) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ChannelMergerNode = host "ChannelMergerNode"
+    pub set ChannelMergerOptions = host "ChannelMergerOptions"
+    pub set ChannelSplitterNode = host "ChannelSplitterNode"
+    pub set ChannelSplitterOptions = host "ChannelSplitterOptions"
+    pub set CharacterData = host "CharacterData"
+    pub set CheckVisibilityOptions = host "CheckVisibilityOptions"
+    pub set ClientQueryOptions = host "ClientQueryOptions"
+    pub set Clipboard = host "Clipboard"
+    pub set ClipboardEvent = host "ClipboardEvent"
+    pub set ClipboardEventInit = host "ClipboardEventInit"
+    pub set ClipboardItem = host "ClipboardItem"
+    pub set ClipboardItemOptions = host "ClipboardItemOptions"
+    pub set CloseEvent = host "CloseEvent"
+    pub set CloseEventInit = host "CloseEventInit"
+    pub set CloseWatcher = host "CloseWatcher"
+    pub set CloseWatcherOptions = host "CloseWatcherOptions"
+    pub set CodecState = host "CodecState"
+    pub fn eq_CodecState(a ∈ CodecState, b ∈ CodecState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ColorGamut = host "ColorGamut"
+    pub fn eq_ColorGamut(a ∈ ColorGamut, b ∈ ColorGamut) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ColorSpaceConversion = host "ColorSpaceConversion"
+    pub fn eq_ColorSpaceConversion(a ∈ ColorSpaceConversion, b ∈ ColorSpaceConversion) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CommandEvent = host "CommandEvent"
+    pub set CommandEventInit = host "CommandEventInit"
+    pub set Comment = host "Comment"
+    pub set CompositeOperation = host "CompositeOperation"
+    pub fn eq_CompositeOperation(a ∈ CompositeOperation, b ∈ CompositeOperation) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CompositeOperationOrAuto = host "CompositeOperationOrAuto"
+    pub fn eq_CompositeOperationOrAuto(a ∈ CompositeOperationOrAuto, b ∈ CompositeOperationOrAuto) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CompositionEvent = host "CompositionEvent"
+    pub set CompositionEventInit = host "CompositionEventInit"
+    pub set CompressionFormat = host "CompressionFormat"
+    pub fn eq_CompressionFormat(a ∈ CompressionFormat, b ∈ CompressionFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CompressionStream = host "CompressionStream"
+    pub set ComputedEffectTiming = host "ComputedEffectTiming"
+    pub set ConstantSourceNode = host "ConstantSourceNode"
+    pub set ConstantSourceOptions = host "ConstantSourceOptions"
+    pub set ConstrainBooleanOrDOMStringParameters = host "ConstrainBooleanOrDOMStringParameters"
+    pub set ConstrainBooleanParameters = host "ConstrainBooleanParameters"
+    pub set ConstrainDOMStringParameters = host "ConstrainDOMStringParameters"
+    pub set ConstrainDoubleRange = host "ConstrainDoubleRange"
+    pub set ConstrainULongRange = host "ConstrainULongRange"
+    pub set ContentVisibilityAutoStateChangeEvent = host "ContentVisibilityAutoStateChangeEvent"
+    pub set ContentVisibilityAutoStateChangeEventInit = host "ContentVisibilityAutoStateChangeEventInit"
+    pub set ConvolverNode = host "ConvolverNode"
+    pub set ConvolverOptions = host "ConvolverOptions"
+    pub set CookieChangeEvent = host "CookieChangeEvent"
+    pub set CookieChangeEventInit = host "CookieChangeEventInit"
+    pub set CookieInit = host "CookieInit"
+    pub set CookieListItem = host "CookieListItem"
+    pub set CookieSameSite = host "CookieSameSite"
+    pub fn eq_CookieSameSite(a ∈ CookieSameSite, b ∈ CookieSameSite) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CookieStore = host "CookieStore"
+    pub set CookieStoreDeleteOptions = host "CookieStoreDeleteOptions"
+    pub set CookieStoreGetOptions = host "CookieStoreGetOptions"
+    pub set CookieStoreManager = host "CookieStoreManager"
+    pub set CountQueuingStrategy = host "CountQueuingStrategy"
+    pub set CreateHTMLCallback = fn(input ∈ String) (Option(String)) ordered
+    pub set CreateMonitorCallback = fn(monitor ∈ browser.Value) () ordered
+    pub set CreateParserOptionsCallback = fn(options ∈ browser.SetHTMLUnsafeOptions) (Option(browser.SetHTMLUnsafeOptions)) ordered
+    pub set CreateScriptCallback = fn(input ∈ String) (Option(String)) ordered
+    pub set CreateScriptURLCallback = fn(input ∈ String) (Option(String)) ordered
+    pub set Credential = host "Credential"
+    pub set CredentialCreationOptions = host "CredentialCreationOptions"
+    pub set CredentialMediationRequirement = host "CredentialMediationRequirement"
+    pub fn eq_CredentialMediationRequirement(a ∈ CredentialMediationRequirement, b ∈ CredentialMediationRequirement) (Bool) pure { host expr "${a} === ${b}" }
+    pub set CredentialPropertiesOutput = host "CredentialPropertiesOutput"
+    pub set CredentialRequestOptions = host "CredentialRequestOptions"
+    pub set CredentialsContainer = host "CredentialsContainer"
+    pub set Crypto = host "Crypto"
+    pub set CryptoKey = host "CryptoKey"
+    pub set CryptoKeyPair = host "CryptoKeyPair"
+    pub set CurrentUserDetailsOptions = host "CurrentUserDetailsOptions"
+    pub set CustomElementConstructor = fn() (browser.HTMLElement) ordered
+    pub set CustomElementRegistry = host "CustomElementRegistry"
+    pub set CustomEvent = host "CustomEvent"
+    pub set CustomEventInit = host "CustomEventInit"
+    pub set CustomStateSet = host "CustomStateSet"
+    pub set DOMException = host "DOMException"
+    pub set DOMImplementation = host "DOMImplementation"
+    pub set DOMMatrix = host "DOMMatrix"
+    pub set DOMMatrix2DInit = host "DOMMatrix2DInit"
+    pub set DOMMatrixInit = host "DOMMatrixInit"
+    pub set DOMMatrixReadOnly = host "DOMMatrixReadOnly"
+    pub set DOMParser = host "DOMParser"
+    pub set DOMParserSupportedType = host "DOMParserSupportedType"
+    pub fn eq_DOMParserSupportedType(a ∈ DOMParserSupportedType, b ∈ DOMParserSupportedType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set DOMPoint = host "DOMPoint"
+    pub set DOMPointInit = host "DOMPointInit"
+    pub set DOMPointReadOnly = host "DOMPointReadOnly"
+    pub set DOMQuad = host "DOMQuad"
+    pub set DOMQuadInit = host "DOMQuadInit"
+    pub set DOMRect = host "DOMRect"
+    pub set DOMRectInit = host "DOMRectInit"
+    pub set DOMRectList = host "DOMRectList"
+    pub set DOMRectReadOnly = host "DOMRectReadOnly"
+    pub set DOMStringList = host "DOMStringList"
+    pub set DOMStringMap = host "DOMStringMap"
+    pub set DOMTokenList = host "DOMTokenList"
+    pub set DataTransfer = host "DataTransfer"
+    pub set DataTransferItem = host "DataTransferItem"
+    pub set DataTransferItemList = host "DataTransferItemList"
+    pub set DecodeErrorCallback = fn(error ∈ browser.DOMException) () ordered
+    pub set DecodeSuccessCallback = fn(decodedData ∈ browser.AudioBuffer) () ordered
+    pub set DecompressionStream = host "DecompressionStream"
+    pub set DelayNode = host "DelayNode"
+    pub set DelayOptions = host "DelayOptions"
+    pub set DeviceMotionEvent = host "DeviceMotionEvent"
+    pub set DeviceMotionEventAcceleration = host "DeviceMotionEventAcceleration"
+    pub set DeviceMotionEventAccelerationInit = host "DeviceMotionEventAccelerationInit"
+    pub set DeviceMotionEventInit = host "DeviceMotionEventInit"
+    pub set DeviceMotionEventRotationRate = host "DeviceMotionEventRotationRate"
+    pub set DeviceMotionEventRotationRateInit = host "DeviceMotionEventRotationRateInit"
+    pub set DeviceOrientationEvent = host "DeviceOrientationEvent"
+    pub set DeviceOrientationEventInit = host "DeviceOrientationEventInit"
+    pub set DigitalCredential = host "DigitalCredential"
+    pub set DigitalCredentialPresentationProtocol = host "DigitalCredentialPresentationProtocol"
+    pub fn eq_DigitalCredentialPresentationProtocol(a ∈ DigitalCredentialPresentationProtocol, b ∈ DigitalCredentialPresentationProtocol) (Bool) pure { host expr "${a} === ${b}" }
+    pub set DirectionSetting = host "DirectionSetting"
+    pub fn eq_DirectionSetting(a ∈ DirectionSetting, b ∈ DirectionSetting) (Bool) pure { host expr "${a} === ${b}" }
+    pub set DisplayCaptureSurfaceType = host "DisplayCaptureSurfaceType"
+    pub fn eq_DisplayCaptureSurfaceType(a ∈ DisplayCaptureSurfaceType, b ∈ DisplayCaptureSurfaceType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set DisplayMediaStreamOptions = host "DisplayMediaStreamOptions"
+    pub set DistanceModelType = host "DistanceModelType"
+    pub fn eq_DistanceModelType(a ∈ DistanceModelType, b ∈ DistanceModelType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Document = host "Document"
+    pub set DocumentFragment = host "DocumentFragment"
+    pub set DocumentPictureInPicture = host "DocumentPictureInPicture"
+    pub set DocumentPictureInPictureEvent = host "DocumentPictureInPictureEvent"
+    pub set DocumentPictureInPictureEventInit = host "DocumentPictureInPictureEventInit"
+    pub set DocumentPictureInPictureOptions = host "DocumentPictureInPictureOptions"
+    pub set DocumentReadyState = host "DocumentReadyState"
+    pub fn eq_DocumentReadyState(a ∈ DocumentReadyState, b ∈ DocumentReadyState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set DocumentTimeline = host "DocumentTimeline"
+    pub set DocumentTimelineOptions = host "DocumentTimelineOptions"
+    pub set DocumentType = host "DocumentType"
+    pub set DocumentVisibilityState = host "DocumentVisibilityState"
+    pub fn eq_DocumentVisibilityState(a ∈ DocumentVisibilityState, b ∈ DocumentVisibilityState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set DoubleRange = host "DoubleRange"
+    pub set DragEvent = host "DragEvent"
+    pub set DragEventInit = host "DragEventInit"
+    pub set DynamicsCompressorNode = host "DynamicsCompressorNode"
+    pub set DynamicsCompressorOptions = host "DynamicsCompressorOptions"
+    pub set EXT_blend_minmax = host "EXT_blend_minmax"
+    pub set EXT_clip_control = host "EXT_clip_control"
+    pub set EXT_color_buffer_float = host "EXT_color_buffer_float"
+    pub set EXT_color_buffer_half_float = host "EXT_color_buffer_half_float"
+    pub set EXT_float_blend = host "EXT_float_blend"
+    pub set EXT_frag_depth = host "EXT_frag_depth"
+    pub set EXT_polygon_offset_clamp = host "EXT_polygon_offset_clamp"
+    pub set EXT_sRGB = host "EXT_sRGB"
+    pub set EXT_shader_texture_lod = host "EXT_shader_texture_lod"
+    pub set EXT_texture_compression_bptc = host "EXT_texture_compression_bptc"
+    pub set EXT_texture_compression_rgtc = host "EXT_texture_compression_rgtc"
+    pub set EXT_texture_filter_anisotropic = host "EXT_texture_filter_anisotropic"
+    pub set EXT_texture_mirror_clamp_to_edge = host "EXT_texture_mirror_clamp_to_edge"
+    pub set EXT_texture_norm16 = host "EXT_texture_norm16"
+    pub set EcKeyAlgorithm = host "EcKeyAlgorithm"
+    pub set EcKeyGenParams = host "EcKeyGenParams"
+    pub set EcKeyImportParams = host "EcKeyImportParams"
+    pub set EcdhKeyDeriveParams = host "EcdhKeyDeriveParams"
+    pub set EcdsaParams = host "EcdsaParams"
+    pub set EffectCallback = fn(progress ∈ Option(F64), currentTarget ∈ browser.Value, animation ∈ browser.Animation) () ordered
+    pub set EffectTiming = host "EffectTiming"
+    pub set Element = host "Element"
+    pub set ElementCreationOptions = host "ElementCreationOptions"
+    pub set ElementDefinitionOptions = host "ElementDefinitionOptions"
+    pub set ElementInternals = host "ElementInternals"
+    pub set EncodedAudioChunk = host "EncodedAudioChunk"
+    pub set EncodedAudioChunkInit = host "EncodedAudioChunkInit"
+    pub set EncodedAudioChunkMetadata = host "EncodedAudioChunkMetadata"
+    pub set EncodedAudioChunkOutputCallback = fn(output ∈ browser.EncodedAudioChunk, metadata ∈ browser.EncodedAudioChunkMetadata) () ordered
+    pub set EncodedAudioChunkType = host "EncodedAudioChunkType"
+    pub fn eq_EncodedAudioChunkType(a ∈ EncodedAudioChunkType, b ∈ EncodedAudioChunkType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set EncodedVideoChunk = host "EncodedVideoChunk"
+    pub set EncodedVideoChunkInit = host "EncodedVideoChunkInit"
+    pub set EncodedVideoChunkMetadata = host "EncodedVideoChunkMetadata"
+    pub set EncodedVideoChunkOutputCallback = fn(chunk ∈ browser.EncodedVideoChunk, metadata ∈ browser.EncodedVideoChunkMetadata) () ordered
+    pub set EncodedVideoChunkType = host "EncodedVideoChunkType"
+    pub fn eq_EncodedVideoChunkType(a ∈ EncodedVideoChunkType, b ∈ EncodedVideoChunkType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set EndOfStreamError = host "EndOfStreamError"
+    pub fn eq_EndOfStreamError(a ∈ EndOfStreamError, b ∈ EndOfStreamError) (Bool) pure { host expr "${a} === ${b}" }
+    pub set EndingType = host "EndingType"
+    pub fn eq_EndingType(a ∈ EndingType, b ∈ EndingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ErrorCallback = fn(err ∈ browser.DOMException) () ordered
+    pub set ErrorEvent = host "ErrorEvent"
+    pub set ErrorEventInit = host "ErrorEventInit"
+    pub set Event = host "Event"
+    pub set EventCounts = host "EventCounts"
+    pub set EventHandlerNonNull = fn(event ∈ browser.Event) () ordered
+    pub set EventInit = host "EventInit"
+    pub set EventListener = fn(event ∈ browser.Event) () ordered
+    pub set EventListenerOptions = host "EventListenerOptions"
+    pub set EventModifierInit = host "EventModifierInit"
+    pub set EventSource = host "EventSource"
+    pub set EventSourceInit = host "EventSourceInit"
+    pub set EventTarget = host "EventTarget"
+    pub set External = host "External"
+    pub set File = host "File"
+    pub set FileCallback = fn(file ∈ browser.File) () ordered
+    pub set FileList = host "FileList"
+    pub set FilePropertyBag = host "FilePropertyBag"
+    pub set FileReader = host "FileReader"
+    pub set FileSystem = host "FileSystem"
+    pub set FileSystemCreateWritableOptions = host "FileSystemCreateWritableOptions"
+    pub set FileSystemDirectoryEntry = host "FileSystemDirectoryEntry"
+    pub set FileSystemDirectoryHandle = host "FileSystemDirectoryHandle"
+    pub set FileSystemDirectoryReader = host "FileSystemDirectoryReader"
+    pub set FileSystemEntriesCallback = fn(entries ∈ Array(browser.FileSystemEntry)) () ordered
+    pub set FileSystemEntry = host "FileSystemEntry"
+    pub set FileSystemEntryCallback = fn(entry ∈ browser.FileSystemEntry) () ordered
+    pub set FileSystemFileEntry = host "FileSystemFileEntry"
+    pub set FileSystemFileHandle = host "FileSystemFileHandle"
+    pub set FileSystemFlags = host "FileSystemFlags"
+    pub set FileSystemGetDirectoryOptions = host "FileSystemGetDirectoryOptions"
+    pub set FileSystemGetFileOptions = host "FileSystemGetFileOptions"
+    pub set FileSystemHandle = host "FileSystemHandle"
+    pub set FileSystemHandleKind = host "FileSystemHandleKind"
+    pub fn eq_FileSystemHandleKind(a ∈ FileSystemHandleKind, b ∈ FileSystemHandleKind) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FileSystemRemoveOptions = host "FileSystemRemoveOptions"
+    pub set FileSystemWritableFileStream = host "FileSystemWritableFileStream"
+    pub set FillLightMode = host "FillLightMode"
+    pub fn eq_FillLightMode(a ∈ FillLightMode, b ∈ FillLightMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FillMode = host "FillMode"
+    pub fn eq_FillMode(a ∈ FillMode, b ∈ FillMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FlowControlType = host "FlowControlType"
+    pub fn eq_FlowControlType(a ∈ FlowControlType, b ∈ FlowControlType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FocusEvent = host "FocusEvent"
+    pub set FocusEventInit = host "FocusEventInit"
+    pub set FocusOptions = host "FocusOptions"
+    pub set FontFace = host "FontFace"
+    pub set FontFaceDescriptors = host "FontFaceDescriptors"
+    pub set FontFaceLoadStatus = host "FontFaceLoadStatus"
+    pub fn eq_FontFaceLoadStatus(a ∈ FontFaceLoadStatus, b ∈ FontFaceLoadStatus) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FontFaceSet = host "FontFaceSet"
+    pub set FontFaceSetLoadEvent = host "FontFaceSetLoadEvent"
+    pub set FontFaceSetLoadEventInit = host "FontFaceSetLoadEventInit"
+    pub set FontFaceSetLoadStatus = host "FontFaceSetLoadStatus"
+    pub fn eq_FontFaceSetLoadStatus(a ∈ FontFaceSetLoadStatus, b ∈ FontFaceSetLoadStatus) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FormData = host "FormData"
+    pub set FormDataEvent = host "FormDataEvent"
+    pub set FormDataEventInit = host "FormDataEventInit"
+    pub set FragmentDirective = host "FragmentDirective"
+    pub set FrameRequestCallback = fn(time ∈ F64) () ordered
+    pub set FullscreenKeyboardLock = host "FullscreenKeyboardLock"
+    pub fn eq_FullscreenKeyboardLock(a ∈ FullscreenKeyboardLock, b ∈ FullscreenKeyboardLock) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FullscreenNavigationUI = host "FullscreenNavigationUI"
+    pub fn eq_FullscreenNavigationUI(a ∈ FullscreenNavigationUI, b ∈ FullscreenNavigationUI) (Bool) pure { host expr "${a} === ${b}" }
+    pub set FullscreenOptions = host "FullscreenOptions"
+    pub set Function = fn() () ordered
+    pub set FunctionStringCallback = fn(data ∈ String) () ordered
+    pub set GPU = host "GPU"
+    pub set GPUAdapter = host "GPUAdapter"
+    pub set GPUAdapterInfo = host "GPUAdapterInfo"
+    pub set GPUAddressMode = host "GPUAddressMode"
+    pub fn eq_GPUAddressMode(a ∈ GPUAddressMode, b ∈ GPUAddressMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUAutoLayoutMode = host "GPUAutoLayoutMode"
+    pub fn eq_GPUAutoLayoutMode(a ∈ GPUAutoLayoutMode, b ∈ GPUAutoLayoutMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUBindGroup = host "GPUBindGroup"
+    pub set GPUBindGroupDescriptor = host "GPUBindGroupDescriptor"
+    pub set GPUBindGroupEntry = host "GPUBindGroupEntry"
+    pub set GPUBindGroupLayout = host "GPUBindGroupLayout"
+    pub set GPUBindGroupLayoutDescriptor = host "GPUBindGroupLayoutDescriptor"
+    pub set GPUBindGroupLayoutEntry = host "GPUBindGroupLayoutEntry"
+    pub set GPUBlendComponent = host "GPUBlendComponent"
+    pub set GPUBlendFactor = host "GPUBlendFactor"
+    pub fn eq_GPUBlendFactor(a ∈ GPUBlendFactor, b ∈ GPUBlendFactor) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUBlendOperation = host "GPUBlendOperation"
+    pub fn eq_GPUBlendOperation(a ∈ GPUBlendOperation, b ∈ GPUBlendOperation) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUBlendState = host "GPUBlendState"
+    pub set GPUBuffer = host "GPUBuffer"
+    pub set GPUBufferBinding = host "GPUBufferBinding"
+    pub set GPUBufferBindingLayout = host "GPUBufferBindingLayout"
+    pub set GPUBufferBindingType = host "GPUBufferBindingType"
+    pub fn eq_GPUBufferBindingType(a ∈ GPUBufferBindingType, b ∈ GPUBufferBindingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUBufferDescriptor = host "GPUBufferDescriptor"
+    pub set GPUBufferMapState = host "GPUBufferMapState"
+    pub fn eq_GPUBufferMapState(a ∈ GPUBufferMapState, b ∈ GPUBufferMapState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUCanvasAlphaMode = host "GPUCanvasAlphaMode"
+    pub fn eq_GPUCanvasAlphaMode(a ∈ GPUCanvasAlphaMode, b ∈ GPUCanvasAlphaMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUCanvasConfiguration = host "GPUCanvasConfiguration"
+    pub set GPUCanvasContext = host "GPUCanvasContext"
+    pub set GPUColorDict = host "GPUColorDict"
+    pub set GPUColorTargetState = host "GPUColorTargetState"
+    pub set GPUCommandBuffer = host "GPUCommandBuffer"
+    pub set GPUCommandBufferDescriptor = host "GPUCommandBufferDescriptor"
+    pub set GPUCommandEncoder = host "GPUCommandEncoder"
+    pub set GPUCommandEncoderDescriptor = host "GPUCommandEncoderDescriptor"
+    pub set GPUCompareFunction = host "GPUCompareFunction"
+    pub fn eq_GPUCompareFunction(a ∈ GPUCompareFunction, b ∈ GPUCompareFunction) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUCompilationInfo = host "GPUCompilationInfo"
+    pub set GPUCompilationMessage = host "GPUCompilationMessage"
+    pub set GPUCompilationMessageType = host "GPUCompilationMessageType"
+    pub fn eq_GPUCompilationMessageType(a ∈ GPUCompilationMessageType, b ∈ GPUCompilationMessageType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUComputePassDescriptor = host "GPUComputePassDescriptor"
+    pub set GPUComputePassEncoder = host "GPUComputePassEncoder"
+    pub set GPUComputePassTimestampWrites = host "GPUComputePassTimestampWrites"
+    pub set GPUComputePipeline = host "GPUComputePipeline"
+    pub set GPUComputePipelineDescriptor = host "GPUComputePipelineDescriptor"
+    pub set GPUCopyExternalImageDestInfo = host "GPUCopyExternalImageDestInfo"
+    pub set GPUCopyExternalImageSourceInfo = host "GPUCopyExternalImageSourceInfo"
+    pub set GPUCullMode = host "GPUCullMode"
+    pub fn eq_GPUCullMode(a ∈ GPUCullMode, b ∈ GPUCullMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUDepthStencilState = host "GPUDepthStencilState"
+    pub set GPUDevice = host "GPUDevice"
+    pub set GPUDeviceDescriptor = host "GPUDeviceDescriptor"
+    pub set GPUDeviceLostInfo = host "GPUDeviceLostInfo"
+    pub set GPUDeviceLostReason = host "GPUDeviceLostReason"
+    pub fn eq_GPUDeviceLostReason(a ∈ GPUDeviceLostReason, b ∈ GPUDeviceLostReason) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUError = host "GPUError"
+    pub set GPUErrorFilter = host "GPUErrorFilter"
+    pub fn eq_GPUErrorFilter(a ∈ GPUErrorFilter, b ∈ GPUErrorFilter) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUExtent3DDict = host "GPUExtent3DDict"
+    pub set GPUExternalTexture = host "GPUExternalTexture"
+    pub set GPUExternalTextureBindingLayout = host "GPUExternalTextureBindingLayout"
+    pub set GPUExternalTextureDescriptor = host "GPUExternalTextureDescriptor"
+    pub set GPUFeatureName = host "GPUFeatureName"
+    pub fn eq_GPUFeatureName(a ∈ GPUFeatureName, b ∈ GPUFeatureName) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUFilterMode = host "GPUFilterMode"
+    pub fn eq_GPUFilterMode(a ∈ GPUFilterMode, b ∈ GPUFilterMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUFragmentState = host "GPUFragmentState"
+    pub set GPUFrontFace = host "GPUFrontFace"
+    pub fn eq_GPUFrontFace(a ∈ GPUFrontFace, b ∈ GPUFrontFace) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUIndexFormat = host "GPUIndexFormat"
+    pub fn eq_GPUIndexFormat(a ∈ GPUIndexFormat, b ∈ GPUIndexFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUInternalError = host "GPUInternalError"
+    pub set GPULoadOp = host "GPULoadOp"
+    pub fn eq_GPULoadOp(a ∈ GPULoadOp, b ∈ GPULoadOp) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUMipmapFilterMode = host "GPUMipmapFilterMode"
+    pub fn eq_GPUMipmapFilterMode(a ∈ GPUMipmapFilterMode, b ∈ GPUMipmapFilterMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUMultisampleState = host "GPUMultisampleState"
+    pub set GPUObjectDescriptorBase = host "GPUObjectDescriptorBase"
+    pub set GPUOrigin2DDict = host "GPUOrigin2DDict"
+    pub set GPUOrigin3DDict = host "GPUOrigin3DDict"
+    pub set GPUOutOfMemoryError = host "GPUOutOfMemoryError"
+    pub set GPUPipelineDescriptorBase = host "GPUPipelineDescriptorBase"
+    pub set GPUPipelineError = host "GPUPipelineError"
+    pub set GPUPipelineErrorInit = host "GPUPipelineErrorInit"
+    pub set GPUPipelineErrorReason = host "GPUPipelineErrorReason"
+    pub fn eq_GPUPipelineErrorReason(a ∈ GPUPipelineErrorReason, b ∈ GPUPipelineErrorReason) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUPipelineLayout = host "GPUPipelineLayout"
+    pub set GPUPipelineLayoutDescriptor = host "GPUPipelineLayoutDescriptor"
+    pub set GPUPowerPreference = host "GPUPowerPreference"
+    pub fn eq_GPUPowerPreference(a ∈ GPUPowerPreference, b ∈ GPUPowerPreference) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUPrimitiveState = host "GPUPrimitiveState"
+    pub set GPUPrimitiveTopology = host "GPUPrimitiveTopology"
+    pub fn eq_GPUPrimitiveTopology(a ∈ GPUPrimitiveTopology, b ∈ GPUPrimitiveTopology) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUProgrammableStage = host "GPUProgrammableStage"
+    pub set GPUQuerySet = host "GPUQuerySet"
+    pub set GPUQuerySetDescriptor = host "GPUQuerySetDescriptor"
+    pub set GPUQueryType = host "GPUQueryType"
+    pub fn eq_GPUQueryType(a ∈ GPUQueryType, b ∈ GPUQueryType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUQueue = host "GPUQueue"
+    pub set GPUQueueDescriptor = host "GPUQueueDescriptor"
+    pub set GPURenderBundle = host "GPURenderBundle"
+    pub set GPURenderBundleDescriptor = host "GPURenderBundleDescriptor"
+    pub set GPURenderBundleEncoder = host "GPURenderBundleEncoder"
+    pub set GPURenderBundleEncoderDescriptor = host "GPURenderBundleEncoderDescriptor"
+    pub set GPURenderPassColorAttachment = host "GPURenderPassColorAttachment"
+    pub set GPURenderPassDepthStencilAttachment = host "GPURenderPassDepthStencilAttachment"
+    pub set GPURenderPassDescriptor = host "GPURenderPassDescriptor"
+    pub set GPURenderPassEncoder = host "GPURenderPassEncoder"
+    pub set GPURenderPassLayout = host "GPURenderPassLayout"
+    pub set GPURenderPassTimestampWrites = host "GPURenderPassTimestampWrites"
+    pub set GPURenderPipeline = host "GPURenderPipeline"
+    pub set GPURenderPipelineDescriptor = host "GPURenderPipelineDescriptor"
+    pub set GPURequestAdapterOptions = host "GPURequestAdapterOptions"
+    pub set GPUSampler = host "GPUSampler"
+    pub set GPUSamplerBindingLayout = host "GPUSamplerBindingLayout"
+    pub set GPUSamplerBindingType = host "GPUSamplerBindingType"
+    pub fn eq_GPUSamplerBindingType(a ∈ GPUSamplerBindingType, b ∈ GPUSamplerBindingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUSamplerDescriptor = host "GPUSamplerDescriptor"
+    pub set GPUShaderModule = host "GPUShaderModule"
+    pub set GPUShaderModuleCompilationHint = host "GPUShaderModuleCompilationHint"
+    pub set GPUShaderModuleDescriptor = host "GPUShaderModuleDescriptor"
+    pub set GPUStencilFaceState = host "GPUStencilFaceState"
+    pub set GPUStencilOperation = host "GPUStencilOperation"
+    pub fn eq_GPUStencilOperation(a ∈ GPUStencilOperation, b ∈ GPUStencilOperation) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUStorageTextureAccess = host "GPUStorageTextureAccess"
+    pub fn eq_GPUStorageTextureAccess(a ∈ GPUStorageTextureAccess, b ∈ GPUStorageTextureAccess) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUStorageTextureBindingLayout = host "GPUStorageTextureBindingLayout"
+    pub set GPUStoreOp = host "GPUStoreOp"
+    pub fn eq_GPUStoreOp(a ∈ GPUStoreOp, b ∈ GPUStoreOp) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUSupportedFeatures = host "GPUSupportedFeatures"
+    pub set GPUSupportedLimits = host "GPUSupportedLimits"
+    pub set GPUTexelCopyBufferInfo = host "GPUTexelCopyBufferInfo"
+    pub set GPUTexelCopyBufferLayout = host "GPUTexelCopyBufferLayout"
+    pub set GPUTexelCopyTextureInfo = host "GPUTexelCopyTextureInfo"
+    pub set GPUTexture = host "GPUTexture"
+    pub set GPUTextureAspect = host "GPUTextureAspect"
+    pub fn eq_GPUTextureAspect(a ∈ GPUTextureAspect, b ∈ GPUTextureAspect) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUTextureBindingLayout = host "GPUTextureBindingLayout"
+    pub set GPUTextureDescriptor = host "GPUTextureDescriptor"
+    pub set GPUTextureDimension = host "GPUTextureDimension"
+    pub fn eq_GPUTextureDimension(a ∈ GPUTextureDimension, b ∈ GPUTextureDimension) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUTextureFormat = host "GPUTextureFormat"
+    pub fn eq_GPUTextureFormat(a ∈ GPUTextureFormat, b ∈ GPUTextureFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUTextureSampleType = host "GPUTextureSampleType"
+    pub fn eq_GPUTextureSampleType(a ∈ GPUTextureSampleType, b ∈ GPUTextureSampleType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUTextureView = host "GPUTextureView"
+    pub set GPUTextureViewDescriptor = host "GPUTextureViewDescriptor"
+    pub set GPUTextureViewDimension = host "GPUTextureViewDimension"
+    pub fn eq_GPUTextureViewDimension(a ∈ GPUTextureViewDimension, b ∈ GPUTextureViewDimension) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUUncapturedErrorEvent = host "GPUUncapturedErrorEvent"
+    pub set GPUUncapturedErrorEventInit = host "GPUUncapturedErrorEventInit"
+    pub set GPUValidationError = host "GPUValidationError"
+    pub set GPUVertexAttribute = host "GPUVertexAttribute"
+    pub set GPUVertexBufferLayout = host "GPUVertexBufferLayout"
+    pub set GPUVertexFormat = host "GPUVertexFormat"
+    pub fn eq_GPUVertexFormat(a ∈ GPUVertexFormat, b ∈ GPUVertexFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GPUVertexState = host "GPUVertexState"
+    pub set GPUVertexStepMode = host "GPUVertexStepMode"
+    pub fn eq_GPUVertexStepMode(a ∈ GPUVertexStepMode, b ∈ GPUVertexStepMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GainNode = host "GainNode"
+    pub set GainOptions = host "GainOptions"
+    pub set Gamepad = host "Gamepad"
+    pub set GamepadButton = host "GamepadButton"
+    pub set GamepadEffectParameters = host "GamepadEffectParameters"
+    pub set GamepadEvent = host "GamepadEvent"
+    pub set GamepadEventInit = host "GamepadEventInit"
+    pub set GamepadHapticActuator = host "GamepadHapticActuator"
+    pub set GamepadHapticEffectType = host "GamepadHapticEffectType"
+    pub fn eq_GamepadHapticEffectType(a ∈ GamepadHapticEffectType, b ∈ GamepadHapticEffectType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GamepadHapticsResult = host "GamepadHapticsResult"
+    pub fn eq_GamepadHapticsResult(a ∈ GamepadHapticsResult, b ∈ GamepadHapticsResult) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GamepadMappingType = host "GamepadMappingType"
+    pub fn eq_GamepadMappingType(a ∈ GamepadMappingType, b ∈ GamepadMappingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set GenerateAssertionCallback = fn(contents ∈ String, origin ∈ String, options ∈ browser.Value) (browser.Promise(browser.Value)) ordered
+    pub set Geolocation = host "Geolocation"
+    pub set GeolocationCoordinates = host "GeolocationCoordinates"
+    pub set GeolocationPosition = host "GeolocationPosition"
+    pub set GeolocationPositionError = host "GeolocationPositionError"
+    pub set GetAnimationsOptions = host "GetAnimationsOptions"
+    pub set GetComposedRangesOptions = host "GetComposedRangesOptions"
+    pub set GetHTMLOptions = host "GetHTMLOptions"
+    pub set GetNotificationOptions = host "GetNotificationOptions"
+    pub set GetRootNodeOptions = host "GetRootNodeOptions"
+    pub set HTMLAllCollection = host "HTMLAllCollection"
+    pub set HTMLAnchorElement = host "HTMLAnchorElement"
+    pub set HTMLAreaElement = host "HTMLAreaElement"
+    pub set HTMLAudioElement = host "HTMLAudioElement"
+    pub set HTMLBRElement = host "HTMLBRElement"
+    pub set HTMLBaseElement = host "HTMLBaseElement"
+    pub set HTMLBodyElement = host "HTMLBodyElement"
+    pub set HTMLButtonElement = host "HTMLButtonElement"
+    pub set HTMLCanvasElement = host "HTMLCanvasElement"
+    pub set HTMLCollection = host "HTMLCollection"
+    pub set HTMLDListElement = host "HTMLDListElement"
+    pub set HTMLDataElement = host "HTMLDataElement"
+    pub set HTMLDataListElement = host "HTMLDataListElement"
+    pub set HTMLDetailsElement = host "HTMLDetailsElement"
+    pub set HTMLDialogElement = host "HTMLDialogElement"
+    pub set HTMLDirectoryElement = host "HTMLDirectoryElement"
+    pub set HTMLDivElement = host "HTMLDivElement"
+    pub set HTMLElement = host "HTMLElement"
+    pub set HTMLEmbedElement = host "HTMLEmbedElement"
+    pub set HTMLFieldSetElement = host "HTMLFieldSetElement"
+    pub set HTMLFontElement = host "HTMLFontElement"
+    pub set HTMLFormControlsCollection = host "HTMLFormControlsCollection"
+    pub set HTMLFormElement = host "HTMLFormElement"
+    pub set HTMLFrameElement = host "HTMLFrameElement"
+    pub set HTMLFrameSetElement = host "HTMLFrameSetElement"
+    pub set HTMLHRElement = host "HTMLHRElement"
+    pub set HTMLHeadElement = host "HTMLHeadElement"
+    pub set HTMLHeadingElement = host "HTMLHeadingElement"
+    pub set HTMLHtmlElement = host "HTMLHtmlElement"
+    pub set HTMLIFrameElement = host "HTMLIFrameElement"
+    pub set HTMLImageElement = host "HTMLImageElement"
+    pub set HTMLInputElement = host "HTMLInputElement"
+    pub set HTMLLIElement = host "HTMLLIElement"
+    pub set HTMLLabelElement = host "HTMLLabelElement"
+    pub set HTMLLegendElement = host "HTMLLegendElement"
+    pub set HTMLLinkElement = host "HTMLLinkElement"
+    pub set HTMLMapElement = host "HTMLMapElement"
+    pub set HTMLMarqueeElement = host "HTMLMarqueeElement"
+    pub set HTMLMediaElement = host "HTMLMediaElement"
+    pub set HTMLMenuElement = host "HTMLMenuElement"
+    pub set HTMLMetaElement = host "HTMLMetaElement"
+    pub set HTMLMeterElement = host "HTMLMeterElement"
+    pub set HTMLModElement = host "HTMLModElement"
+    pub set HTMLOListElement = host "HTMLOListElement"
+    pub set HTMLObjectElement = host "HTMLObjectElement"
+    pub set HTMLOptGroupElement = host "HTMLOptGroupElement"
+    pub set HTMLOptionElement = host "HTMLOptionElement"
+    pub set HTMLOptionsCollection = host "HTMLOptionsCollection"
+    pub set HTMLOutputElement = host "HTMLOutputElement"
+    pub set HTMLParagraphElement = host "HTMLParagraphElement"
+    pub set HTMLParamElement = host "HTMLParamElement"
+    pub set HTMLPictureElement = host "HTMLPictureElement"
+    pub set HTMLPreElement = host "HTMLPreElement"
+    pub set HTMLProgressElement = host "HTMLProgressElement"
+    pub set HTMLQuoteElement = host "HTMLQuoteElement"
+    pub set HTMLScriptElement = host "HTMLScriptElement"
+    pub set HTMLSelectElement = host "HTMLSelectElement"
+    pub set HTMLSelectedContentElement = host "HTMLSelectedContentElement"
+    pub set HTMLSlotElement = host "HTMLSlotElement"
+    pub set HTMLSourceElement = host "HTMLSourceElement"
+    pub set HTMLSpanElement = host "HTMLSpanElement"
+    pub set HTMLStyleElement = host "HTMLStyleElement"
+    pub set HTMLTableCaptionElement = host "HTMLTableCaptionElement"
+    pub set HTMLTableCellElement = host "HTMLTableCellElement"
+    pub set HTMLTableColElement = host "HTMLTableColElement"
+    pub set HTMLTableElement = host "HTMLTableElement"
+    pub set HTMLTableRowElement = host "HTMLTableRowElement"
+    pub set HTMLTableSectionElement = host "HTMLTableSectionElement"
+    pub set HTMLTemplateElement = host "HTMLTemplateElement"
+    pub set HTMLTextAreaElement = host "HTMLTextAreaElement"
+    pub set HTMLTimeElement = host "HTMLTimeElement"
+    pub set HTMLTitleElement = host "HTMLTitleElement"
+    pub set HTMLTrackElement = host "HTMLTrackElement"
+    pub set HTMLUListElement = host "HTMLUListElement"
+    pub set HTMLUnknownElement = host "HTMLUnknownElement"
+    pub set HTMLVideoElement = host "HTMLVideoElement"
+    pub set HardwareAcceleration = host "HardwareAcceleration"
+    pub fn eq_HardwareAcceleration(a ∈ HardwareAcceleration, b ∈ HardwareAcceleration) (Bool) pure { host expr "${a} === ${b}" }
+    pub set HashChangeEvent = host "HashChangeEvent"
+    pub set HashChangeEventInit = host "HashChangeEventInit"
+    pub set HdrMetadataType = host "HdrMetadataType"
+    pub fn eq_HdrMetadataType(a ∈ HdrMetadataType, b ∈ HdrMetadataType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Headers = host "Headers"
+    pub set Highlight = host "Highlight"
+    pub set HighlightHitResult = host "HighlightHitResult"
+    pub set HighlightRegistry = host "HighlightRegistry"
+    pub set HighlightType = host "HighlightType"
+    pub fn eq_HighlightType(a ∈ HighlightType, b ∈ HighlightType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set HighlightsFromPointOptions = host "HighlightsFromPointOptions"
+    pub set History = host "History"
+    pub set HkdfParams = host "HkdfParams"
+    pub set HmacImportParams = host "HmacImportParams"
+    pub set HmacKeyAlgorithm = host "HmacKeyAlgorithm"
+    pub set HmacKeyGenParams = host "HmacKeyGenParams"
+    pub set IDBCursor = host "IDBCursor"
+    pub set IDBCursorDirection = host "IDBCursorDirection"
+    pub fn eq_IDBCursorDirection(a ∈ IDBCursorDirection, b ∈ IDBCursorDirection) (Bool) pure { host expr "${a} === ${b}" }
+    pub set IDBCursorWithValue = host "IDBCursorWithValue"
+    pub set IDBDatabase = host "IDBDatabase"
+    pub set IDBDatabaseInfo = host "IDBDatabaseInfo"
+    pub set IDBFactory = host "IDBFactory"
+    pub set IDBGetAllOptions = host "IDBGetAllOptions"
+    pub set IDBIndex = host "IDBIndex"
+    pub set IDBIndexParameters = host "IDBIndexParameters"
+    pub set IDBKeyRange = host "IDBKeyRange"
+    pub set IDBObjectStore = host "IDBObjectStore"
+    pub set IDBObjectStoreParameters = host "IDBObjectStoreParameters"
+    pub set IDBOpenDBRequest = host "IDBOpenDBRequest"
+    pub set IDBRecord = host "IDBRecord"
+    pub set IDBRequest = host "IDBRequest"
+    pub set IDBRequestReadyState = host "IDBRequestReadyState"
+    pub fn eq_IDBRequestReadyState(a ∈ IDBRequestReadyState, b ∈ IDBRequestReadyState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set IDBTransaction = host "IDBTransaction"
+    pub set IDBTransactionDurability = host "IDBTransactionDurability"
+    pub fn eq_IDBTransactionDurability(a ∈ IDBTransactionDurability, b ∈ IDBTransactionDurability) (Bool) pure { host expr "${a} === ${b}" }
+    pub set IDBTransactionMode = host "IDBTransactionMode"
+    pub fn eq_IDBTransactionMode(a ∈ IDBTransactionMode, b ∈ IDBTransactionMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set IDBTransactionOptions = host "IDBTransactionOptions"
+    pub set IDBVersionChangeEvent = host "IDBVersionChangeEvent"
+    pub set IDBVersionChangeEventInit = host "IDBVersionChangeEventInit"
+    pub set IIRFilterNode = host "IIRFilterNode"
+    pub set IIRFilterOptions = host "IIRFilterOptions"
+    pub set IdleDeadline = host "IdleDeadline"
+    pub set IdleRequestCallback = fn(deadline ∈ browser.IdleDeadline) () ordered
+    pub set IdleRequestOptions = host "IdleRequestOptions"
+    pub set ImageBitmap = host "ImageBitmap"
+    pub set ImageBitmapOptions = host "ImageBitmapOptions"
+    pub set ImageBitmapRenderingContext = host "ImageBitmapRenderingContext"
+    pub set ImageBitmapRenderingContextSettings = host "ImageBitmapRenderingContextSettings"
+    pub set ImageCapture = host "ImageCapture"
+    pub set ImageData = host "ImageData"
+    pub set ImageDataPixelFormat = host "ImageDataPixelFormat"
+    pub fn eq_ImageDataPixelFormat(a ∈ ImageDataPixelFormat, b ∈ ImageDataPixelFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ImageDataSettings = host "ImageDataSettings"
+    pub set ImageDecodeOptions = host "ImageDecodeOptions"
+    pub set ImageDecodeResult = host "ImageDecodeResult"
+    pub set ImageDecoder = host "ImageDecoder"
+    pub set ImageDecoderInit = host "ImageDecoderInit"
+    pub set ImageEncodeOptions = host "ImageEncodeOptions"
+    pub set ImageOrientation = host "ImageOrientation"
+    pub fn eq_ImageOrientation(a ∈ ImageOrientation, b ∈ ImageOrientation) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ImageSmoothingQuality = host "ImageSmoothingQuality"
+    pub fn eq_ImageSmoothingQuality(a ∈ ImageSmoothingQuality, b ∈ ImageSmoothingQuality) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ImageTrack = host "ImageTrack"
+    pub set ImageTrackList = host "ImageTrackList"
+    pub set ImportNodeOptions = host "ImportNodeOptions"
+    pub set InputDeviceInfo = host "InputDeviceInfo"
+    pub set InputEvent = host "InputEvent"
+    pub set InputEventInit = host "InputEventInit"
+    pub set IntersectionObserver = host "IntersectionObserver"
+    pub set IntersectionObserverCallback = fn(entries ∈ Array(browser.IntersectionObserverEntry), observer ∈ browser.IntersectionObserver) () ordered
+    pub set IntersectionObserverEntry = host "IntersectionObserverEntry"
+    pub set IntersectionObserverInit = host "IntersectionObserverInit"
+    pub set IterationCompositeOperation = host "IterationCompositeOperation"
+    pub fn eq_IterationCompositeOperation(a ∈ IterationCompositeOperation, b ∈ IterationCompositeOperation) (Bool) pure { host expr "${a} === ${b}" }
+    pub set JsonWebKey = host "JsonWebKey"
+    pub set KHR_parallel_shader_compile = host "KHR_parallel_shader_compile"
+    pub set KeyAlgorithm = host "KeyAlgorithm"
+    pub set KeyFormat = host "KeyFormat"
+    pub fn eq_KeyFormat(a ∈ KeyFormat, b ∈ KeyFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set KeySystemTrackConfiguration = host "KeySystemTrackConfiguration"
+    pub set KeyType = host "KeyType"
+    pub fn eq_KeyType(a ∈ KeyType, b ∈ KeyType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set KeyUsage = host "KeyUsage"
+    pub fn eq_KeyUsage(a ∈ KeyUsage, b ∈ KeyUsage) (Bool) pure { host expr "${a} === ${b}" }
+    pub set KeyboardEvent = host "KeyboardEvent"
+    pub set KeyboardEventInit = host "KeyboardEventInit"
+    pub set KeyframeAnimationOptions = host "KeyframeAnimationOptions"
+    pub set KeyframeEffect = host "KeyframeEffect"
+    pub set KeyframeEffectOptions = host "KeyframeEffectOptions"
+    pub set LargestContentfulPaint = host "LargestContentfulPaint"
+    pub set LatencyMode = host "LatencyMode"
+    pub fn eq_LatencyMode(a ∈ LatencyMode, b ∈ LatencyMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set LaunchConsumer = fn(params ∈ browser.Value) () ordered
+    pub set LineAlignSetting = host "LineAlignSetting"
+    pub fn eq_LineAlignSetting(a ∈ LineAlignSetting, b ∈ LineAlignSetting) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Location = host "Location"
+    pub set Lock = host "Lock"
+    pub set LockGrantedCallback = fn(lock ∈ Option(browser.Lock)) (browser.Promise(browser.Value)) ordered
+    pub set LockInfo = host "LockInfo"
+    pub set LockManager = host "LockManager"
+    pub set LockManagerSnapshot = host "LockManagerSnapshot"
+    pub set LockMode = host "LockMode"
+    pub fn eq_LockMode(a ∈ LockMode, b ∈ LockMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set LockOptions = host "LockOptions"
+    pub set LoginStatus = host "LoginStatus"
+    pub fn eq_LoginStatus(a ∈ LoginStatus, b ∈ LoginStatus) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MIDIAccess = host "MIDIAccess"
+    pub set MIDIConnectionEvent = host "MIDIConnectionEvent"
+    pub set MIDIConnectionEventInit = host "MIDIConnectionEventInit"
+    pub set MIDIInput = host "MIDIInput"
+    pub set MIDIInputMap = host "MIDIInputMap"
+    pub set MIDIMessageEvent = host "MIDIMessageEvent"
+    pub set MIDIMessageEventInit = host "MIDIMessageEventInit"
+    pub set MIDIOptions = host "MIDIOptions"
+    pub set MIDIOutput = host "MIDIOutput"
+    pub set MIDIOutputMap = host "MIDIOutputMap"
+    pub set MIDIPort = host "MIDIPort"
+    pub set MIDIPortConnectionState = host "MIDIPortConnectionState"
+    pub fn eq_MIDIPortConnectionState(a ∈ MIDIPortConnectionState, b ∈ MIDIPortConnectionState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MIDIPortDeviceState = host "MIDIPortDeviceState"
+    pub fn eq_MIDIPortDeviceState(a ∈ MIDIPortDeviceState, b ∈ MIDIPortDeviceState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MIDIPortType = host "MIDIPortType"
+    pub fn eq_MIDIPortType(a ∈ MIDIPortType, b ∈ MIDIPortType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Mapper = fn(value ∈ browser.Value, index ∈ 0..2^53-1) () ordered
+    pub set MathMLElement = host "MathMLElement"
+    pub set MediaCapabilities = host "MediaCapabilities"
+    pub set MediaCapabilitiesDecodingInfo = host "MediaCapabilitiesDecodingInfo"
+    pub set MediaCapabilitiesEncodingInfo = host "MediaCapabilitiesEncodingInfo"
+    pub set MediaCapabilitiesInfo = host "MediaCapabilitiesInfo"
+    pub set MediaCapabilitiesKeySystemConfiguration = host "MediaCapabilitiesKeySystemConfiguration"
+    pub set MediaConfiguration = host "MediaConfiguration"
+    pub set MediaDecodingConfiguration = host "MediaDecodingConfiguration"
+    pub set MediaDecodingType = host "MediaDecodingType"
+    pub fn eq_MediaDecodingType(a ∈ MediaDecodingType, b ∈ MediaDecodingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaDeviceInfo = host "MediaDeviceInfo"
+    pub set MediaDeviceKind = host "MediaDeviceKind"
+    pub fn eq_MediaDeviceKind(a ∈ MediaDeviceKind, b ∈ MediaDeviceKind) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaDevices = host "MediaDevices"
+    pub set MediaElementAudioSourceNode = host "MediaElementAudioSourceNode"
+    pub set MediaElementAudioSourceOptions = host "MediaElementAudioSourceOptions"
+    pub set MediaEncodingConfiguration = host "MediaEncodingConfiguration"
+    pub set MediaEncodingType = host "MediaEncodingType"
+    pub fn eq_MediaEncodingType(a ∈ MediaEncodingType, b ∈ MediaEncodingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaEncryptedEvent = host "MediaEncryptedEvent"
+    pub set MediaEncryptedEventInit = host "MediaEncryptedEventInit"
+    pub set MediaError = host "MediaError"
+    pub set MediaImage = host "MediaImage"
+    pub set MediaKeyMessageEvent = host "MediaKeyMessageEvent"
+    pub set MediaKeyMessageEventInit = host "MediaKeyMessageEventInit"
+    pub set MediaKeyMessageType = host "MediaKeyMessageType"
+    pub fn eq_MediaKeyMessageType(a ∈ MediaKeyMessageType, b ∈ MediaKeyMessageType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaKeySession = host "MediaKeySession"
+    pub set MediaKeySessionClosedReason = host "MediaKeySessionClosedReason"
+    pub fn eq_MediaKeySessionClosedReason(a ∈ MediaKeySessionClosedReason, b ∈ MediaKeySessionClosedReason) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaKeySessionType = host "MediaKeySessionType"
+    pub fn eq_MediaKeySessionType(a ∈ MediaKeySessionType, b ∈ MediaKeySessionType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaKeyStatus = host "MediaKeyStatus"
+    pub fn eq_MediaKeyStatus(a ∈ MediaKeyStatus, b ∈ MediaKeyStatus) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaKeyStatusMap = host "MediaKeyStatusMap"
+    pub set MediaKeySystemAccess = host "MediaKeySystemAccess"
+    pub set MediaKeySystemConfiguration = host "MediaKeySystemConfiguration"
+    pub set MediaKeySystemMediaCapability = host "MediaKeySystemMediaCapability"
+    pub set MediaKeys = host "MediaKeys"
+    pub set MediaKeysPolicy = host "MediaKeysPolicy"
+    pub set MediaKeysRequirement = host "MediaKeysRequirement"
+    pub fn eq_MediaKeysRequirement(a ∈ MediaKeysRequirement, b ∈ MediaKeysRequirement) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaList = host "MediaList"
+    pub set MediaMetadata = host "MediaMetadata"
+    pub set MediaMetadataInit = host "MediaMetadataInit"
+    pub set MediaPositionState = host "MediaPositionState"
+    pub set MediaQueryList = host "MediaQueryList"
+    pub set MediaQueryListEvent = host "MediaQueryListEvent"
+    pub set MediaQueryListEventInit = host "MediaQueryListEventInit"
+    pub set MediaRecorder = host "MediaRecorder"
+    pub set MediaRecorderOptions = host "MediaRecorderOptions"
+    pub set MediaSession = host "MediaSession"
+    pub set MediaSessionAction = host "MediaSessionAction"
+    pub fn eq_MediaSessionAction(a ∈ MediaSessionAction, b ∈ MediaSessionAction) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaSessionActionDetails = host "MediaSessionActionDetails"
+    pub set MediaSessionActionHandler = fn(details ∈ browser.MediaSessionActionDetails) () ordered
+    pub set MediaSessionPlaybackState = host "MediaSessionPlaybackState"
+    pub fn eq_MediaSessionPlaybackState(a ∈ MediaSessionPlaybackState, b ∈ MediaSessionPlaybackState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaSettingsRange = host "MediaSettingsRange"
+    pub set MediaSource = host "MediaSource"
+    pub set MediaSourceHandle = host "MediaSourceHandle"
+    pub set MediaStream = host "MediaStream"
+    pub set MediaStreamAudioDestinationNode = host "MediaStreamAudioDestinationNode"
+    pub set MediaStreamAudioSourceNode = host "MediaStreamAudioSourceNode"
+    pub set MediaStreamAudioSourceOptions = host "MediaStreamAudioSourceOptions"
+    pub set MediaStreamConstraints = host "MediaStreamConstraints"
+    pub set MediaStreamTrack = host "MediaStreamTrack"
+    pub set MediaStreamTrackEvent = host "MediaStreamTrackEvent"
+    pub set MediaStreamTrackEventInit = host "MediaStreamTrackEventInit"
+    pub set MediaStreamTrackState = host "MediaStreamTrackState"
+    pub fn eq_MediaStreamTrackState(a ∈ MediaStreamTrackState, b ∈ MediaStreamTrackState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set MediaTrackCapabilities = host "MediaTrackCapabilities"
+    pub set MediaTrackConstraintSet = host "MediaTrackConstraintSet"
+    pub set MediaTrackConstraints = host "MediaTrackConstraints"
+    pub set MediaTrackSettings = host "MediaTrackSettings"
+    pub set MediaTrackSupportedConstraints = host "MediaTrackSupportedConstraints"
+    pub set MessageChannel = host "MessageChannel"
+    pub set MessageEvent = host "MessageEvent"
+    pub set MessageEventInit = host "MessageEventInit"
+    pub set MessagePort = host "MessagePort"
+    pub set MimeType = host "MimeType"
+    pub set MimeTypeArray = host "MimeTypeArray"
+    pub set MouseEvent = host "MouseEvent"
+    pub set MouseEventInit = host "MouseEventInit"
+    pub set MultiCacheQueryOptions = host "MultiCacheQueryOptions"
+    pub set MutationCallback = fn(mutations ∈ Array(browser.MutationRecord), observer ∈ browser.MutationObserver) () ordered
+    pub set MutationObserver = host "MutationObserver"
+    pub set MutationObserverInit = host "MutationObserverInit"
+    pub set MutationRecord = host "MutationRecord"
+    pub set NamedNodeMap = host "NamedNodeMap"
+    pub set NavigateEvent = host "NavigateEvent"
+    pub set NavigateEventInit = host "NavigateEventInit"
+    pub set Navigation = host "Navigation"
+    pub set NavigationActivation = host "NavigationActivation"
+    pub set NavigationCurrentEntryChangeEvent = host "NavigationCurrentEntryChangeEvent"
+    pub set NavigationCurrentEntryChangeEventInit = host "NavigationCurrentEntryChangeEventInit"
+    pub set NavigationDestination = host "NavigationDestination"
+    pub set NavigationFocusReset = host "NavigationFocusReset"
+    pub fn eq_NavigationFocusReset(a ∈ NavigationFocusReset, b ∈ NavigationFocusReset) (Bool) pure { host expr "${a} === ${b}" }
+    pub set NavigationHistoryBehavior = host "NavigationHistoryBehavior"
+    pub fn eq_NavigationHistoryBehavior(a ∈ NavigationHistoryBehavior, b ∈ NavigationHistoryBehavior) (Bool) pure { host expr "${a} === ${b}" }
+    pub set NavigationHistoryEntry = host "NavigationHistoryEntry"
+    pub set NavigationInterceptHandler = fn() (browser.Promise(browser.Value)) ordered
+    pub set NavigationInterceptOptions = host "NavigationInterceptOptions"
+    pub set NavigationNavigateOptions = host "NavigationNavigateOptions"
+    pub set NavigationOptions = host "NavigationOptions"
+    pub set NavigationPrecommitController = host "NavigationPrecommitController"
+    pub set NavigationPrecommitHandler = fn(controller ∈ browser.NavigationPrecommitController) (browser.Promise(browser.Value)) ordered
+    pub set NavigationPreloadManager = host "NavigationPreloadManager"
+    pub set NavigationPreloadState = host "NavigationPreloadState"
+    pub set NavigationReloadOptions = host "NavigationReloadOptions"
+    pub set NavigationResult = host "NavigationResult"
+    pub set NavigationScrollBehavior = host "NavigationScrollBehavior"
+    pub fn eq_NavigationScrollBehavior(a ∈ NavigationScrollBehavior, b ∈ NavigationScrollBehavior) (Bool) pure { host expr "${a} === ${b}" }
+    pub set NavigationTimingType = host "NavigationTimingType"
+    pub fn eq_NavigationTimingType(a ∈ NavigationTimingType, b ∈ NavigationTimingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set NavigationTransition = host "NavigationTransition"
+    pub set NavigationType = host "NavigationType"
+    pub fn eq_NavigationType(a ∈ NavigationType, b ∈ NavigationType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set NavigationUpdateCurrentEntryOptions = host "NavigationUpdateCurrentEntryOptions"
+    pub set Navigator = host "Navigator"
+    pub set NavigatorLogin = host "NavigatorLogin"
+    pub set Node = host "Node"
+    pub set NodeFilter = fn(node ∈ browser.Node) (0..65535) ordered
+    pub set NodeIterator = host "NodeIterator"
+    pub set NodeList = host "NodeList"
+    pub set Notification = host "Notification"
+    pub set NotificationAction = host "NotificationAction"
+    pub set NotificationDirection = host "NotificationDirection"
+    pub fn eq_NotificationDirection(a ∈ NotificationDirection, b ∈ NotificationDirection) (Bool) pure { host expr "${a} === ${b}" }
+    pub set NotificationOptions = host "NotificationOptions"
+    pub set NotificationPermission = host "NotificationPermission"
+    pub fn eq_NotificationPermission(a ∈ NotificationPermission, b ∈ NotificationPermission) (Bool) pure { host expr "${a} === ${b}" }
+    pub set NotificationPermissionCallback = fn(permission ∈ browser.NotificationPermission) () ordered
+    pub set OES_draw_buffers_indexed = host "OES_draw_buffers_indexed"
+    pub set OES_element_index_uint = host "OES_element_index_uint"
+    pub set OES_fbo_render_mipmap = host "OES_fbo_render_mipmap"
+    pub set OES_standard_derivatives = host "OES_standard_derivatives"
+    pub set OES_texture_float = host "OES_texture_float"
+    pub set OES_texture_float_linear = host "OES_texture_float_linear"
+    pub set OES_texture_half_float = host "OES_texture_half_float"
+    pub set OES_texture_half_float_linear = host "OES_texture_half_float_linear"
+    pub set OES_vertex_array_object = host "OES_vertex_array_object"
+    pub set OVR_multiview2 = host "OVR_multiview2"
+    pub set ObservableInspectorAbortHandler = fn(value ∈ browser.Value) () ordered
+    pub set ObservableSubscriptionCallback = fn(value ∈ browser.Value) () ordered
+    pub set OfflineAudioCompletionEvent = host "OfflineAudioCompletionEvent"
+    pub set OfflineAudioCompletionEventInit = host "OfflineAudioCompletionEventInit"
+    pub set OfflineAudioContext = host "OfflineAudioContext"
+    pub set OfflineAudioContextOptions = host "OfflineAudioContextOptions"
+    pub set OffscreenCanvas = host "OffscreenCanvas"
+    pub set OffscreenCanvasRenderingContext2D = host "OffscreenCanvasRenderingContext2D"
+    pub set OffscreenRenderingContextId = host "OffscreenRenderingContextId"
+    pub fn eq_OffscreenRenderingContextId(a ∈ OffscreenRenderingContextId, b ∈ OffscreenRenderingContextId) (Bool) pure { host expr "${a} === ${b}" }
+    pub set OnBeforeUnloadEventHandlerNonNull = fn(event ∈ browser.Event) (Option(String)) ordered
+    pub set OnErrorEventHandlerNonNull = fn(event ∈ browser.Value, source ∈ String, lineno ∈ 0..2^32-1, colno ∈ 0..2^32-1, error ∈ browser.Value) () ordered
+    pub set OptionalEffectTiming = host "OptionalEffectTiming"
+    pub set OpusBitstreamFormat = host "OpusBitstreamFormat"
+    pub fn eq_OpusBitstreamFormat(a ∈ OpusBitstreamFormat, b ∈ OpusBitstreamFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set OpusEncoderConfig = host "OpusEncoderConfig"
+    pub set OrientationLockType = host "OrientationLockType"
+    pub fn eq_OrientationLockType(a ∈ OrientationLockType, b ∈ OrientationLockType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set OrientationType = host "OrientationType"
+    pub fn eq_OrientationType(a ∈ OrientationType, b ∈ OrientationType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Origin = host "Origin"
+    pub set OscillatorNode = host "OscillatorNode"
+    pub set OscillatorOptions = host "OscillatorOptions"
+    pub set OscillatorType = host "OscillatorType"
+    pub fn eq_OscillatorType(a ∈ OscillatorType, b ∈ OscillatorType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set OverSampleType = host "OverSampleType"
+    pub fn eq_OverSampleType(a ∈ OverSampleType, b ∈ OverSampleType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set OverconstrainedError = host "OverconstrainedError"
+    pub set PageRevealEvent = host "PageRevealEvent"
+    pub set PageRevealEventInit = host "PageRevealEventInit"
+    pub set PageSwapEvent = host "PageSwapEvent"
+    pub set PageSwapEventInit = host "PageSwapEventInit"
+    pub set PageTransitionEvent = host "PageTransitionEvent"
+    pub set PageTransitionEventInit = host "PageTransitionEventInit"
+    pub set PannerNode = host "PannerNode"
+    pub set PannerOptions = host "PannerOptions"
+    pub set PanningModelType = host "PanningModelType"
+    pub fn eq_PanningModelType(a ∈ PanningModelType, b ∈ PanningModelType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ParityType = host "ParityType"
+    pub fn eq_ParityType(a ∈ ParityType, b ∈ ParityType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ParseHTMLUnsafeOptions = host "ParseHTMLUnsafeOptions"
+    pub set Path2D = host "Path2D"
+    pub set PayerErrors = host "PayerErrors"
+    pub set PaymentComplete = host "PaymentComplete"
+    pub fn eq_PaymentComplete(a ∈ PaymentComplete, b ∈ PaymentComplete) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PaymentCurrencyAmount = host "PaymentCurrencyAmount"
+    pub set PaymentDetailsBase = host "PaymentDetailsBase"
+    pub set PaymentDetailsInit = host "PaymentDetailsInit"
+    pub set PaymentDetailsModifier = host "PaymentDetailsModifier"
+    pub set PaymentDetailsUpdate = host "PaymentDetailsUpdate"
+    pub set PaymentItem = host "PaymentItem"
+    pub set PaymentMethodChangeEvent = host "PaymentMethodChangeEvent"
+    pub set PaymentMethodChangeEventInit = host "PaymentMethodChangeEventInit"
+    pub set PaymentMethodData = host "PaymentMethodData"
+    pub set PaymentOptions = host "PaymentOptions"
+    pub set PaymentRequest = host "PaymentRequest"
+    pub set PaymentRequestUpdateEvent = host "PaymentRequestUpdateEvent"
+    pub set PaymentRequestUpdateEventInit = host "PaymentRequestUpdateEventInit"
+    pub set PaymentResponse = host "PaymentResponse"
+    pub set PaymentShippingOption = host "PaymentShippingOption"
+    pub set PaymentShippingType = host "PaymentShippingType"
+    pub fn eq_PaymentShippingType(a ∈ PaymentShippingType, b ∈ PaymentShippingType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PaymentValidationErrors = host "PaymentValidationErrors"
+    pub set Pbkdf2Params = host "Pbkdf2Params"
+    pub set Performance = host "Performance"
+    pub set PerformanceEntry = host "PerformanceEntry"
+    pub set PerformanceEventTiming = host "PerformanceEventTiming"
+    pub set PerformanceMark = host "PerformanceMark"
+    pub set PerformanceMarkOptions = host "PerformanceMarkOptions"
+    pub set PerformanceMeasure = host "PerformanceMeasure"
+    pub set PerformanceMeasureOptions = host "PerformanceMeasureOptions"
+    pub set PerformanceNavigation = host "PerformanceNavigation"
+    pub set PerformanceNavigationTiming = host "PerformanceNavigationTiming"
+    pub set PerformanceObserver = host "PerformanceObserver"
+    pub set PerformanceObserverCallback = fn(entries ∈ browser.PerformanceObserverEntryList, observer ∈ browser.PerformanceObserver, options ∈ browser.Value) () ordered
+    pub set PerformanceObserverEntryList = host "PerformanceObserverEntryList"
+    pub set PerformanceObserverInit = host "PerformanceObserverInit"
+    pub set PerformancePaintTiming = host "PerformancePaintTiming"
+    pub set PerformanceResourceTiming = host "PerformanceResourceTiming"
+    pub set PerformanceServerTiming = host "PerformanceServerTiming"
+    pub set PerformanceTiming = host "PerformanceTiming"
+    pub set PeriodicWave = host "PeriodicWave"
+    pub set PeriodicWaveConstraints = host "PeriodicWaveConstraints"
+    pub set PeriodicWaveOptions = host "PeriodicWaveOptions"
+    pub set PermissionDescriptor = host "PermissionDescriptor"
+    pub set PermissionState = host "PermissionState"
+    pub fn eq_PermissionState(a ∈ PermissionState, b ∈ PermissionState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PermissionStatus = host "PermissionStatus"
+    pub set Permissions = host "Permissions"
+    pub set PhotoCapabilities = host "PhotoCapabilities"
+    pub set PhotoSettings = host "PhotoSettings"
+    pub set PictureInPictureEvent = host "PictureInPictureEvent"
+    pub set PictureInPictureEventInit = host "PictureInPictureEventInit"
+    pub set PictureInPictureWindow = host "PictureInPictureWindow"
+    pub set PlaneLayout = host "PlaneLayout"
+    pub set PlaybackDirection = host "PlaybackDirection"
+    pub fn eq_PlaybackDirection(a ∈ PlaybackDirection, b ∈ PlaybackDirection) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Plugin = host "Plugin"
+    pub set PluginArray = host "PluginArray"
+    pub set PointerEvent = host "PointerEvent"
+    pub set PointerEventInit = host "PointerEventInit"
+    pub set PointerLockOptions = host "PointerLockOptions"
+    pub set PopStateEvent = host "PopStateEvent"
+    pub set PopStateEventInit = host "PopStateEventInit"
+    pub set PositionAlignSetting = host "PositionAlignSetting"
+    pub fn eq_PositionAlignSetting(a ∈ PositionAlignSetting, b ∈ PositionAlignSetting) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PositionCallback = fn(position ∈ browser.GeolocationPosition) () ordered
+    pub set PositionErrorCallback = fn(positionError ∈ browser.GeolocationPositionError) () ordered
+    pub set PositionOptions = host "PositionOptions"
+    pub set PredefinedColorSpace = host "PredefinedColorSpace"
+    pub fn eq_PredefinedColorSpace(a ∈ PredefinedColorSpace, b ∈ PredefinedColorSpace) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Predicate = fn(value ∈ browser.Value, index ∈ 0..2^53-1) (Bool) ordered
+    pub set PremultiplyAlpha = host "PremultiplyAlpha"
+    pub fn eq_PremultiplyAlpha(a ∈ PremultiplyAlpha, b ∈ PremultiplyAlpha) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PresentationStyle = host "PresentationStyle"
+    pub fn eq_PresentationStyle(a ∈ PresentationStyle, b ∈ PresentationStyle) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PressureUpdateCallback = fn(changes ∈ browser.Value, observer ∈ browser.Value) () ordered
+    pub set ProcessingInstruction = host "ProcessingInstruction"
+    pub set ProgressEvent = host "ProgressEvent"
+    pub set ProgressEventInit = host "ProgressEventInit"
+    pub set PromiseRejectionEvent = host "PromiseRejectionEvent"
+    pub set PromiseRejectionEventInit = host "PromiseRejectionEventInit"
+    pub set PropertyDefinition = host "PropertyDefinition"
+    pub set PublicKeyCredential = host "PublicKeyCredential"
+    pub set PublicKeyCredentialCreationOptions = host "PublicKeyCredentialCreationOptions"
+    pub set PublicKeyCredentialCreationOptionsJSON = host "PublicKeyCredentialCreationOptionsJSON"
+    pub set PublicKeyCredentialDescriptor = host "PublicKeyCredentialDescriptor"
+    pub set PublicKeyCredentialDescriptorJSON = host "PublicKeyCredentialDescriptorJSON"
+    pub set PublicKeyCredentialEntity = host "PublicKeyCredentialEntity"
+    pub set PublicKeyCredentialParameters = host "PublicKeyCredentialParameters"
+    pub set PublicKeyCredentialRequestOptions = host "PublicKeyCredentialRequestOptions"
+    pub set PublicKeyCredentialRequestOptionsJSON = host "PublicKeyCredentialRequestOptionsJSON"
+    pub set PublicKeyCredentialRpEntity = host "PublicKeyCredentialRpEntity"
+    pub set PublicKeyCredentialType = host "PublicKeyCredentialType"
+    pub fn eq_PublicKeyCredentialType(a ∈ PublicKeyCredentialType, b ∈ PublicKeyCredentialType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PublicKeyCredentialUserEntity = host "PublicKeyCredentialUserEntity"
+    pub set PublicKeyCredentialUserEntityJSON = host "PublicKeyCredentialUserEntityJSON"
+    pub set PushEncryptionKeyName = host "PushEncryptionKeyName"
+    pub fn eq_PushEncryptionKeyName(a ∈ PushEncryptionKeyName, b ∈ PushEncryptionKeyName) (Bool) pure { host expr "${a} === ${b}" }
+    pub set PushManager = host "PushManager"
+    pub set PushSubscription = host "PushSubscription"
+    pub set PushSubscriptionJSON = host "PushSubscriptionJSON"
+    pub set PushSubscriptionKeys = host "PushSubscriptionKeys"
+    pub set PushSubscriptionOptions = host "PushSubscriptionOptions"
+    pub set PushSubscriptionOptionsInit = host "PushSubscriptionOptionsInit"
+    pub set QueuingStrategy = host "QueuingStrategy"
+    pub set QueuingStrategyInit = host "QueuingStrategyInit"
+    pub set QueuingStrategySize = fn(chunk ∈ browser.Value) (F64) ordered
+    pub set RTCAnswerOptions = host "RTCAnswerOptions"
+    pub set RTCBundlePolicy = host "RTCBundlePolicy"
+    pub fn eq_RTCBundlePolicy(a ∈ RTCBundlePolicy, b ∈ RTCBundlePolicy) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCCertificate = host "RTCCertificate"
+    pub set RTCCertificateExpiration = host "RTCCertificateExpiration"
+    pub set RTCConfiguration = host "RTCConfiguration"
+    pub set RTCDTMFSender = host "RTCDTMFSender"
+    pub set RTCDTMFToneChangeEvent = host "RTCDTMFToneChangeEvent"
+    pub set RTCDTMFToneChangeEventInit = host "RTCDTMFToneChangeEventInit"
+    pub set RTCDataChannel = host "RTCDataChannel"
+    pub set RTCDataChannelEvent = host "RTCDataChannelEvent"
+    pub set RTCDataChannelEventInit = host "RTCDataChannelEventInit"
+    pub set RTCDataChannelInit = host "RTCDataChannelInit"
+    pub set RTCDataChannelState = host "RTCDataChannelState"
+    pub fn eq_RTCDataChannelState(a ∈ RTCDataChannelState, b ∈ RTCDataChannelState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCDegradationPreference = host "RTCDegradationPreference"
+    pub fn eq_RTCDegradationPreference(a ∈ RTCDegradationPreference, b ∈ RTCDegradationPreference) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCDtlsFingerprint = host "RTCDtlsFingerprint"
+    pub set RTCDtlsRole = host "RTCDtlsRole"
+    pub fn eq_RTCDtlsRole(a ∈ RTCDtlsRole, b ∈ RTCDtlsRole) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCDtlsTransport = host "RTCDtlsTransport"
+    pub set RTCDtlsTransportState = host "RTCDtlsTransportState"
+    pub fn eq_RTCDtlsTransportState(a ∈ RTCDtlsTransportState, b ∈ RTCDtlsTransportState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCEncodedAudioFrame = host "RTCEncodedAudioFrame"
+    pub set RTCEncodedAudioFrameMetadata = host "RTCEncodedAudioFrameMetadata"
+    pub set RTCEncodedFrameMetadata = host "RTCEncodedFrameMetadata"
+    pub set RTCEncodedVideoFrame = host "RTCEncodedVideoFrame"
+    pub set RTCEncodedVideoFrameMetadata = host "RTCEncodedVideoFrameMetadata"
+    pub set RTCEncodingOptions = host "RTCEncodingOptions"
+    pub set RTCError = host "RTCError"
+    pub set RTCErrorDetailType = host "RTCErrorDetailType"
+    pub fn eq_RTCErrorDetailType(a ∈ RTCErrorDetailType, b ∈ RTCErrorDetailType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCErrorEvent = host "RTCErrorEvent"
+    pub set RTCErrorEventInit = host "RTCErrorEventInit"
+    pub set RTCErrorInit = host "RTCErrorInit"
+    pub set RTCIceCandidate = host "RTCIceCandidate"
+    pub set RTCIceCandidateInit = host "RTCIceCandidateInit"
+    pub set RTCIceCandidatePair = host "RTCIceCandidatePair"
+    pub set RTCIceCandidatePairStats = host "RTCIceCandidatePairStats"
+    pub set RTCIceCandidateType = host "RTCIceCandidateType"
+    pub fn eq_RTCIceCandidateType(a ∈ RTCIceCandidateType, b ∈ RTCIceCandidateType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceComponent = host "RTCIceComponent"
+    pub fn eq_RTCIceComponent(a ∈ RTCIceComponent, b ∈ RTCIceComponent) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceConnectionState = host "RTCIceConnectionState"
+    pub fn eq_RTCIceConnectionState(a ∈ RTCIceConnectionState, b ∈ RTCIceConnectionState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceGathererState = host "RTCIceGathererState"
+    pub fn eq_RTCIceGathererState(a ∈ RTCIceGathererState, b ∈ RTCIceGathererState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceGatheringState = host "RTCIceGatheringState"
+    pub fn eq_RTCIceGatheringState(a ∈ RTCIceGatheringState, b ∈ RTCIceGatheringState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceProtocol = host "RTCIceProtocol"
+    pub fn eq_RTCIceProtocol(a ∈ RTCIceProtocol, b ∈ RTCIceProtocol) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceRole = host "RTCIceRole"
+    pub fn eq_RTCIceRole(a ∈ RTCIceRole, b ∈ RTCIceRole) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceServer = host "RTCIceServer"
+    pub set RTCIceTcpCandidateType = host "RTCIceTcpCandidateType"
+    pub fn eq_RTCIceTcpCandidateType(a ∈ RTCIceTcpCandidateType, b ∈ RTCIceTcpCandidateType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceTransport = host "RTCIceTransport"
+    pub set RTCIceTransportPolicy = host "RTCIceTransportPolicy"
+    pub fn eq_RTCIceTransportPolicy(a ∈ RTCIceTransportPolicy, b ∈ RTCIceTransportPolicy) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCIceTransportState = host "RTCIceTransportState"
+    pub fn eq_RTCIceTransportState(a ∈ RTCIceTransportState, b ∈ RTCIceTransportState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCInboundRtpStreamStats = host "RTCInboundRtpStreamStats"
+    pub set RTCLocalIceCandidateInit = host "RTCLocalIceCandidateInit"
+    pub set RTCLocalSessionDescriptionInit = host "RTCLocalSessionDescriptionInit"
+    pub set RTCOfferAnswerOptions = host "RTCOfferAnswerOptions"
+    pub set RTCOfferOptions = host "RTCOfferOptions"
+    pub set RTCOutboundRtpStreamStats = host "RTCOutboundRtpStreamStats"
+    pub set RTCPeerConnection = host "RTCPeerConnection"
+    pub set RTCPeerConnectionErrorCallback = fn(error ∈ browser.DOMException) () ordered
+    pub set RTCPeerConnectionIceErrorEvent = host "RTCPeerConnectionIceErrorEvent"
+    pub set RTCPeerConnectionIceErrorEventInit = host "RTCPeerConnectionIceErrorEventInit"
+    pub set RTCPeerConnectionIceEvent = host "RTCPeerConnectionIceEvent"
+    pub set RTCPeerConnectionIceEventInit = host "RTCPeerConnectionIceEventInit"
+    pub set RTCPeerConnectionState = host "RTCPeerConnectionState"
+    pub fn eq_RTCPeerConnectionState(a ∈ RTCPeerConnectionState, b ∈ RTCPeerConnectionState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCPriorityType = host "RTCPriorityType"
+    pub fn eq_RTCPriorityType(a ∈ RTCPriorityType, b ∈ RTCPriorityType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCQualityLimitationReason = host "RTCQualityLimitationReason"
+    pub fn eq_RTCQualityLimitationReason(a ∈ RTCQualityLimitationReason, b ∈ RTCQualityLimitationReason) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCReceivedRtpStreamStats = host "RTCReceivedRtpStreamStats"
+    pub set RTCRtcpMuxPolicy = host "RTCRtcpMuxPolicy"
+    pub fn eq_RTCRtcpMuxPolicy(a ∈ RTCRtcpMuxPolicy, b ∈ RTCRtcpMuxPolicy) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCRtcpParameters = host "RTCRtcpParameters"
+    pub set RTCRtpCapabilities = host "RTCRtpCapabilities"
+    pub set RTCRtpCodec = host "RTCRtpCodec"
+    pub set RTCRtpCodecParameters = host "RTCRtpCodecParameters"
+    pub set RTCRtpCodingParameters = host "RTCRtpCodingParameters"
+    pub set RTCRtpContributingSource = host "RTCRtpContributingSource"
+    pub set RTCRtpEncodingParameters = host "RTCRtpEncodingParameters"
+    pub set RTCRtpHeaderExtensionCapability = host "RTCRtpHeaderExtensionCapability"
+    pub set RTCRtpHeaderExtensionParameters = host "RTCRtpHeaderExtensionParameters"
+    pub set RTCRtpParameters = host "RTCRtpParameters"
+    pub set RTCRtpReceiveParameters = host "RTCRtpReceiveParameters"
+    pub set RTCRtpReceiver = host "RTCRtpReceiver"
+    pub set RTCRtpScriptTransform = host "RTCRtpScriptTransform"
+    pub set RTCRtpSendParameters = host "RTCRtpSendParameters"
+    pub set RTCRtpSender = host "RTCRtpSender"
+    pub set RTCRtpStreamStats = host "RTCRtpStreamStats"
+    pub set RTCRtpSynchronizationSource = host "RTCRtpSynchronizationSource"
+    pub set RTCRtpTransceiver = host "RTCRtpTransceiver"
+    pub set RTCRtpTransceiverDirection = host "RTCRtpTransceiverDirection"
+    pub fn eq_RTCRtpTransceiverDirection(a ∈ RTCRtpTransceiverDirection, b ∈ RTCRtpTransceiverDirection) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCRtpTransceiverInit = host "RTCRtpTransceiverInit"
+    pub set RTCSctpTransport = host "RTCSctpTransport"
+    pub set RTCSctpTransportState = host "RTCSctpTransportState"
+    pub fn eq_RTCSctpTransportState(a ∈ RTCSctpTransportState, b ∈ RTCSctpTransportState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCSdpType = host "RTCSdpType"
+    pub fn eq_RTCSdpType(a ∈ RTCSdpType, b ∈ RTCSdpType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCSentRtpStreamStats = host "RTCSentRtpStreamStats"
+    pub set RTCSessionDescription = host "RTCSessionDescription"
+    pub set RTCSessionDescriptionCallback = fn(description ∈ browser.RTCSessionDescriptionInit) () ordered
+    pub set RTCSessionDescriptionInit = host "RTCSessionDescriptionInit"
+    pub set RTCSetParameterOptions = host "RTCSetParameterOptions"
+    pub set RTCSignalingState = host "RTCSignalingState"
+    pub fn eq_RTCSignalingState(a ∈ RTCSignalingState, b ∈ RTCSignalingState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCStats = host "RTCStats"
+    pub set RTCStatsIceCandidatePairState = host "RTCStatsIceCandidatePairState"
+    pub fn eq_RTCStatsIceCandidatePairState(a ∈ RTCStatsIceCandidatePairState, b ∈ RTCStatsIceCandidatePairState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCStatsReport = host "RTCStatsReport"
+    pub set RTCStatsType = host "RTCStatsType"
+    pub fn eq_RTCStatsType(a ∈ RTCStatsType, b ∈ RTCStatsType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RTCTrackEvent = host "RTCTrackEvent"
+    pub set RTCTrackEventInit = host "RTCTrackEventInit"
+    pub set RTCTransportStats = host "RTCTransportStats"
+    pub set RadioNodeList = host "RadioNodeList"
+    pub set Range = host "Range"
+    pub set ReadableByteStreamController = host "ReadableByteStreamController"
+    pub set ReadableStream = host "ReadableStream"
+    pub set ReadableStreamBYOBReader = host "ReadableStreamBYOBReader"
+    pub set ReadableStreamBYOBReaderReadOptions = host "ReadableStreamBYOBReaderReadOptions"
+    pub set ReadableStreamBYOBRequest = host "ReadableStreamBYOBRequest"
+    pub set ReadableStreamDefaultController = host "ReadableStreamDefaultController"
+    pub set ReadableStreamDefaultReader = host "ReadableStreamDefaultReader"
+    pub set ReadableStreamGetReaderOptions = host "ReadableStreamGetReaderOptions"
+    pub set ReadableStreamIteratorOptions = host "ReadableStreamIteratorOptions"
+    pub set ReadableStreamReaderMode = host "ReadableStreamReaderMode"
+    pub fn eq_ReadableStreamReaderMode(a ∈ ReadableStreamReaderMode, b ∈ ReadableStreamReaderMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ReadableStreamType = host "ReadableStreamType"
+    pub fn eq_ReadableStreamType(a ∈ ReadableStreamType, b ∈ ReadableStreamType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ReadableWritablePair = host "ReadableWritablePair"
+    pub set ReadyState = host "ReadyState"
+    pub fn eq_ReadyState(a ∈ ReadyState, b ∈ ReadyState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RecordingState = host "RecordingState"
+    pub fn eq_RecordingState(a ∈ RecordingState, b ∈ RecordingState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RedEyeReduction = host "RedEyeReduction"
+    pub fn eq_RedEyeReduction(a ∈ RedEyeReduction, b ∈ RedEyeReduction) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Reducer = fn(accumulator ∈ browser.Value, currentValue ∈ browser.Value, index ∈ 0..2^53-1) () ordered
+    pub set ReferrerPolicy = host "ReferrerPolicy"
+    pub fn eq_ReferrerPolicy(a ∈ ReferrerPolicy, b ∈ ReferrerPolicy) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RefillCallback = fn() (browser.Promise(browser.Value)) ordered
+    pub set RegistrationOptions = host "RegistrationOptions"
+    pub set RegistrationResponseJSON = host "RegistrationResponseJSON"
+    pub set RemotePlayback = host "RemotePlayback"
+    pub set RemotePlaybackAvailabilityCallback = fn(available ∈ Bool) () ordered
+    pub set RemotePlaybackState = host "RemotePlaybackState"
+    pub fn eq_RemotePlaybackState(a ∈ RemotePlaybackState, b ∈ RemotePlaybackState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Report = host "Report"
+    pub set ReportBody = host "ReportBody"
+    pub set ReportingObserver = host "ReportingObserver"
+    pub set ReportingObserverCallback = fn(reports ∈ Array(browser.Report), observer ∈ browser.ReportingObserver) () ordered
+    pub set ReportingObserverOptions = host "ReportingObserverOptions"
+    pub set Request = host "Request"
+    pub set RequestCache = host "RequestCache"
+    pub fn eq_RequestCache(a ∈ RequestCache, b ∈ RequestCache) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RequestCredentials = host "RequestCredentials"
+    pub fn eq_RequestCredentials(a ∈ RequestCredentials, b ∈ RequestCredentials) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RequestDestination = host "RequestDestination"
+    pub fn eq_RequestDestination(a ∈ RequestDestination, b ∈ RequestDestination) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RequestInit = host "RequestInit"
+    pub set RequestMode = host "RequestMode"
+    pub fn eq_RequestMode(a ∈ RequestMode, b ∈ RequestMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RequestPriority = host "RequestPriority"
+    pub fn eq_RequestPriority(a ∈ RequestPriority, b ∈ RequestPriority) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RequestRedirect = host "RequestRedirect"
+    pub fn eq_RequestRedirect(a ∈ RequestRedirect, b ∈ RequestRedirect) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ResidentKeyRequirement = host "ResidentKeyRequirement"
+    pub fn eq_ResidentKeyRequirement(a ∈ ResidentKeyRequirement, b ∈ ResidentKeyRequirement) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ResizeObserver = host "ResizeObserver"
+    pub set ResizeObserverBoxOptions = host "ResizeObserverBoxOptions"
+    pub fn eq_ResizeObserverBoxOptions(a ∈ ResizeObserverBoxOptions, b ∈ ResizeObserverBoxOptions) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ResizeObserverCallback = fn(entries ∈ Array(browser.ResizeObserverEntry), observer ∈ browser.ResizeObserver) () ordered
+    pub set ResizeObserverEntry = host "ResizeObserverEntry"
+    pub set ResizeObserverOptions = host "ResizeObserverOptions"
+    pub set ResizeObserverSize = host "ResizeObserverSize"
+    pub set ResizeQuality = host "ResizeQuality"
+    pub fn eq_ResizeQuality(a ∈ ResizeQuality, b ∈ ResizeQuality) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Response = host "Response"
+    pub set ResponseInit = host "ResponseInit"
+    pub set ResponseType = host "ResponseType"
+    pub fn eq_ResponseType(a ∈ ResponseType, b ∈ ResponseType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set RsaHashedImportParams = host "RsaHashedImportParams"
+    pub set RsaHashedKeyAlgorithm = host "RsaHashedKeyAlgorithm"
+    pub set RsaHashedKeyGenParams = host "RsaHashedKeyGenParams"
+    pub set RsaKeyAlgorithm = host "RsaKeyAlgorithm"
+    pub set RsaKeyGenParams = host "RsaKeyGenParams"
+    pub set RsaOaepParams = host "RsaOaepParams"
+    pub set RsaOtherPrimesInfo = host "RsaOtherPrimesInfo"
+    pub set RsaPssParams = host "RsaPssParams"
+    pub set SVGAElement = host "SVGAElement"
+    pub set SVGAngle = host "SVGAngle"
+    pub set SVGAnimateElement = host "SVGAnimateElement"
+    pub set SVGAnimateMotionElement = host "SVGAnimateMotionElement"
+    pub set SVGAnimateTransformElement = host "SVGAnimateTransformElement"
+    pub set SVGAnimatedAngle = host "SVGAnimatedAngle"
+    pub set SVGAnimatedBoolean = host "SVGAnimatedBoolean"
+    pub set SVGAnimatedEnumeration = host "SVGAnimatedEnumeration"
+    pub set SVGAnimatedInteger = host "SVGAnimatedInteger"
+    pub set SVGAnimatedLength = host "SVGAnimatedLength"
+    pub set SVGAnimatedLengthList = host "SVGAnimatedLengthList"
+    pub set SVGAnimatedNumber = host "SVGAnimatedNumber"
+    pub set SVGAnimatedNumberList = host "SVGAnimatedNumberList"
+    pub set SVGAnimatedPreserveAspectRatio = host "SVGAnimatedPreserveAspectRatio"
+    pub set SVGAnimatedRect = host "SVGAnimatedRect"
+    pub set SVGAnimatedString = host "SVGAnimatedString"
+    pub set SVGAnimatedTransformList = host "SVGAnimatedTransformList"
+    pub set SVGAnimationElement = host "SVGAnimationElement"
+    pub set SVGBoundingBoxOptions = host "SVGBoundingBoxOptions"
+    pub set SVGCircleElement = host "SVGCircleElement"
+    pub set SVGClipPathElement = host "SVGClipPathElement"
+    pub set SVGComponentTransferFunctionElement = host "SVGComponentTransferFunctionElement"
+    pub set SVGDefsElement = host "SVGDefsElement"
+    pub set SVGDescElement = host "SVGDescElement"
+    pub set SVGElement = host "SVGElement"
+    pub set SVGEllipseElement = host "SVGEllipseElement"
+    pub set SVGFEBlendElement = host "SVGFEBlendElement"
+    pub set SVGFEColorMatrixElement = host "SVGFEColorMatrixElement"
+    pub set SVGFEComponentTransferElement = host "SVGFEComponentTransferElement"
+    pub set SVGFECompositeElement = host "SVGFECompositeElement"
+    pub set SVGFEConvolveMatrixElement = host "SVGFEConvolveMatrixElement"
+    pub set SVGFEDiffuseLightingElement = host "SVGFEDiffuseLightingElement"
+    pub set SVGFEDisplacementMapElement = host "SVGFEDisplacementMapElement"
+    pub set SVGFEDistantLightElement = host "SVGFEDistantLightElement"
+    pub set SVGFEDropShadowElement = host "SVGFEDropShadowElement"
+    pub set SVGFEFloodElement = host "SVGFEFloodElement"
+    pub set SVGFEFuncAElement = host "SVGFEFuncAElement"
+    pub set SVGFEFuncBElement = host "SVGFEFuncBElement"
+    pub set SVGFEFuncGElement = host "SVGFEFuncGElement"
+    pub set SVGFEFuncRElement = host "SVGFEFuncRElement"
+    pub set SVGFEGaussianBlurElement = host "SVGFEGaussianBlurElement"
+    pub set SVGFEImageElement = host "SVGFEImageElement"
+    pub set SVGFEMergeElement = host "SVGFEMergeElement"
+    pub set SVGFEMergeNodeElement = host "SVGFEMergeNodeElement"
+    pub set SVGFEMorphologyElement = host "SVGFEMorphologyElement"
+    pub set SVGFEOffsetElement = host "SVGFEOffsetElement"
+    pub set SVGFEPointLightElement = host "SVGFEPointLightElement"
+    pub set SVGFESpecularLightingElement = host "SVGFESpecularLightingElement"
+    pub set SVGFESpotLightElement = host "SVGFESpotLightElement"
+    pub set SVGFETileElement = host "SVGFETileElement"
+    pub set SVGFETurbulenceElement = host "SVGFETurbulenceElement"
+    pub set SVGFilterElement = host "SVGFilterElement"
+    pub set SVGForeignObjectElement = host "SVGForeignObjectElement"
+    pub set SVGGElement = host "SVGGElement"
+    pub set SVGGeometryElement = host "SVGGeometryElement"
+    pub set SVGGradientElement = host "SVGGradientElement"
+    pub set SVGGraphicsElement = host "SVGGraphicsElement"
+    pub set SVGImageElement = host "SVGImageElement"
+    pub set SVGLength = host "SVGLength"
+    pub set SVGLengthList = host "SVGLengthList"
+    pub set SVGLineElement = host "SVGLineElement"
+    pub set SVGLinearGradientElement = host "SVGLinearGradientElement"
+    pub set SVGMPathElement = host "SVGMPathElement"
+    pub set SVGMarkerElement = host "SVGMarkerElement"
+    pub set SVGMaskElement = host "SVGMaskElement"
+    pub set SVGMetadataElement = host "SVGMetadataElement"
+    pub set SVGNumber = host "SVGNumber"
+    pub set SVGNumberList = host "SVGNumberList"
+    pub set SVGPathElement = host "SVGPathElement"
+    pub set SVGPatternElement = host "SVGPatternElement"
+    pub set SVGPointList = host "SVGPointList"
+    pub set SVGPolygonElement = host "SVGPolygonElement"
+    pub set SVGPolylineElement = host "SVGPolylineElement"
+    pub set SVGPreserveAspectRatio = host "SVGPreserveAspectRatio"
+    pub set SVGRadialGradientElement = host "SVGRadialGradientElement"
+    pub set SVGRectElement = host "SVGRectElement"
+    pub set SVGSVGElement = host "SVGSVGElement"
+    pub set SVGScriptElement = host "SVGScriptElement"
+    pub set SVGSetElement = host "SVGSetElement"
+    pub set SVGStopElement = host "SVGStopElement"
+    pub set SVGStringList = host "SVGStringList"
+    pub set SVGStyleElement = host "SVGStyleElement"
+    pub set SVGSwitchElement = host "SVGSwitchElement"
+    pub set SVGSymbolElement = host "SVGSymbolElement"
+    pub set SVGTSpanElement = host "SVGTSpanElement"
+    pub set SVGTextContentElement = host "SVGTextContentElement"
+    pub set SVGTextElement = host "SVGTextElement"
+    pub set SVGTextPathElement = host "SVGTextPathElement"
+    pub set SVGTextPositioningElement = host "SVGTextPositioningElement"
+    pub set SVGTitleElement = host "SVGTitleElement"
+    pub set SVGTransform = host "SVGTransform"
+    pub set SVGTransformList = host "SVGTransformList"
+    pub set SVGUnitTypes = host "SVGUnitTypes"
+    pub set SVGUseElement = host "SVGUseElement"
+    pub set SVGViewElement = host "SVGViewElement"
+    pub set Sanitizer = host "Sanitizer"
+    pub set SanitizerAttributeNamespace = host "SanitizerAttributeNamespace"
+    pub set SanitizerConfig = host "SanitizerConfig"
+    pub set SanitizerElementNamespace = host "SanitizerElementNamespace"
+    pub set SanitizerElementNamespaceWithAttributes = host "SanitizerElementNamespaceWithAttributes"
+    pub set SanitizerPresets = host "SanitizerPresets"
+    pub fn eq_SanitizerPresets(a ∈ SanitizerPresets, b ∈ SanitizerPresets) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SanitizerProcessingInstruction = host "SanitizerProcessingInstruction"
+    pub set Scheduler = host "Scheduler"
+    pub set SchedulerPostTaskCallback = fn() () ordered
+    pub set SchedulerPostTaskOptions = host "SchedulerPostTaskOptions"
+    pub set Screen = host "Screen"
+    pub set ScreenOrientation = host "ScreenOrientation"
+    pub set ScriptProcessorNode = host "ScriptProcessorNode"
+    pub set ScrollAxis = host "ScrollAxis"
+    pub fn eq_ScrollAxis(a ∈ ScrollAxis, b ∈ ScrollAxis) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ScrollBehavior = host "ScrollBehavior"
+    pub fn eq_ScrollBehavior(a ∈ ScrollBehavior, b ∈ ScrollBehavior) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ScrollIntoViewOptions = host "ScrollIntoViewOptions"
+    pub set ScrollLogicalPosition = host "ScrollLogicalPosition"
+    pub fn eq_ScrollLogicalPosition(a ∈ ScrollLogicalPosition, b ∈ ScrollLogicalPosition) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ScrollOptions = host "ScrollOptions"
+    pub set ScrollRestoration = host "ScrollRestoration"
+    pub fn eq_ScrollRestoration(a ∈ ScrollRestoration, b ∈ ScrollRestoration) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ScrollSetting = host "ScrollSetting"
+    pub fn eq_ScrollSetting(a ∈ ScrollSetting, b ∈ ScrollSetting) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ScrollTimeline = host "ScrollTimeline"
+    pub set ScrollTimelineOptions = host "ScrollTimelineOptions"
+    pub set ScrollToOptions = host "ScrollToOptions"
+    pub set SecurityPolicyViolationEvent = host "SecurityPolicyViolationEvent"
+    pub set SecurityPolicyViolationEventDisposition = host "SecurityPolicyViolationEventDisposition"
+    pub fn eq_SecurityPolicyViolationEventDisposition(a ∈ SecurityPolicyViolationEventDisposition, b ∈ SecurityPolicyViolationEventDisposition) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SecurityPolicyViolationEventInit = host "SecurityPolicyViolationEventInit"
+    pub set Selection = host "Selection"
+    pub set SelectionMode = host "SelectionMode"
+    pub fn eq_SelectionMode(a ∈ SelectionMode, b ∈ SelectionMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Serial = host "Serial"
+    pub set SerialInputSignals = host "SerialInputSignals"
+    pub set SerialOptions = host "SerialOptions"
+    pub set SerialOutputSignals = host "SerialOutputSignals"
+    pub set SerialPort = host "SerialPort"
+    pub set SerialPortFilter = host "SerialPortFilter"
+    pub set SerialPortInfo = host "SerialPortInfo"
+    pub set SerialPortRequestOptions = host "SerialPortRequestOptions"
+    pub set ServiceWorker = host "ServiceWorker"
+    pub set ServiceWorkerContainer = host "ServiceWorkerContainer"
+    pub set ServiceWorkerRegistration = host "ServiceWorkerRegistration"
+    pub set ServiceWorkerState = host "ServiceWorkerState"
+    pub fn eq_ServiceWorkerState(a ∈ ServiceWorkerState, b ∈ ServiceWorkerState) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ServiceWorkerUpdateViaCache = host "ServiceWorkerUpdateViaCache"
+    pub fn eq_ServiceWorkerUpdateViaCache(a ∈ ServiceWorkerUpdateViaCache, b ∈ ServiceWorkerUpdateViaCache) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SetHTMLOptions = host "SetHTMLOptions"
+    pub set SetHTMLUnsafeOptions = host "SetHTMLUnsafeOptions"
+    pub set ShadowRoot = host "ShadowRoot"
+    pub set ShadowRootInit = host "ShadowRootInit"
+    pub set ShadowRootMode = host "ShadowRootMode"
+    pub fn eq_ShadowRootMode(a ∈ ShadowRootMode, b ∈ ShadowRootMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ShareData = host "ShareData"
+    pub set SharedWorker = host "SharedWorker"
+    pub set ShowPopoverOptions = host "ShowPopoverOptions"
+    pub set SlotAssignmentMode = host "SlotAssignmentMode"
+    pub fn eq_SlotAssignmentMode(a ∈ SlotAssignmentMode, b ∈ SlotAssignmentMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SourceBuffer = host "SourceBuffer"
+    pub set SourceBufferList = host "SourceBufferList"
+    pub set SpeechGrammar = host "SpeechGrammar"
+    pub set SpeechGrammarList = host "SpeechGrammarList"
+    pub set SpeechRecognition = host "SpeechRecognition"
+    pub set SpeechRecognitionAlternative = host "SpeechRecognitionAlternative"
+    pub set SpeechRecognitionAvailabilityStatus = host "SpeechRecognitionAvailabilityStatus"
+    pub fn eq_SpeechRecognitionAvailabilityStatus(a ∈ SpeechRecognitionAvailabilityStatus, b ∈ SpeechRecognitionAvailabilityStatus) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SpeechRecognitionErrorCode = host "SpeechRecognitionErrorCode"
+    pub fn eq_SpeechRecognitionErrorCode(a ∈ SpeechRecognitionErrorCode, b ∈ SpeechRecognitionErrorCode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SpeechRecognitionErrorEvent = host "SpeechRecognitionErrorEvent"
+    pub set SpeechRecognitionErrorEventInit = host "SpeechRecognitionErrorEventInit"
+    pub set SpeechRecognitionEvent = host "SpeechRecognitionEvent"
+    pub set SpeechRecognitionEventInit = host "SpeechRecognitionEventInit"
+    pub set SpeechRecognitionOptions = host "SpeechRecognitionOptions"
+    pub set SpeechRecognitionPhrase = host "SpeechRecognitionPhrase"
+    pub set SpeechRecognitionQuality = host "SpeechRecognitionQuality"
+    pub fn eq_SpeechRecognitionQuality(a ∈ SpeechRecognitionQuality, b ∈ SpeechRecognitionQuality) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SpeechRecognitionResult = host "SpeechRecognitionResult"
+    pub set SpeechRecognitionResultList = host "SpeechRecognitionResultList"
+    pub set SpeechSynthesis = host "SpeechSynthesis"
+    pub set SpeechSynthesisErrorCode = host "SpeechSynthesisErrorCode"
+    pub fn eq_SpeechSynthesisErrorCode(a ∈ SpeechSynthesisErrorCode, b ∈ SpeechSynthesisErrorCode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set SpeechSynthesisErrorEvent = host "SpeechSynthesisErrorEvent"
+    pub set SpeechSynthesisErrorEventInit = host "SpeechSynthesisErrorEventInit"
+    pub set SpeechSynthesisEvent = host "SpeechSynthesisEvent"
+    pub set SpeechSynthesisEventInit = host "SpeechSynthesisEventInit"
+    pub set SpeechSynthesisUtterance = host "SpeechSynthesisUtterance"
+    pub set SpeechSynthesisVoice = host "SpeechSynthesisVoice"
+    pub set StartViewTransitionOptions = host "StartViewTransitionOptions"
+    pub set StaticRange = host "StaticRange"
+    pub set StaticRangeInit = host "StaticRangeInit"
+    pub set StereoPannerNode = host "StereoPannerNode"
+    pub set StereoPannerOptions = host "StereoPannerOptions"
+    pub set Storage = host "Storage"
+    pub set StorageEstimate = host "StorageEstimate"
+    pub set StorageEvent = host "StorageEvent"
+    pub set StorageEventInit = host "StorageEventInit"
+    pub set StorageManager = host "StorageManager"
+    pub set StreamPipeOptions = host "StreamPipeOptions"
+    pub set StructuredSerializeOptions = host "StructuredSerializeOptions"
+    pub set StylePropertyMap = host "StylePropertyMap"
+    pub set StylePropertyMapReadOnly = host "StylePropertyMapReadOnly"
+    pub set StyleSheet = host "StyleSheet"
+    pub set StyleSheetList = host "StyleSheetList"
+    pub set SubmitEvent = host "SubmitEvent"
+    pub set SubmitEventInit = host "SubmitEventInit"
+    pub set SubscribeCallback = fn(subscriber ∈ browser.Value) () ordered
+    pub set SubtleCrypto = host "SubtleCrypto"
+    pub set SvcOutputMetadata = host "SvcOutputMetadata"
+    pub set TaskController = host "TaskController"
+    pub set TaskControllerInit = host "TaskControllerInit"
+    pub set TaskPriority = host "TaskPriority"
+    pub fn eq_TaskPriority(a ∈ TaskPriority, b ∈ TaskPriority) (Bool) pure { host expr "${a} === ${b}" }
+    pub set TaskPriorityChangeEvent = host "TaskPriorityChangeEvent"
+    pub set TaskPriorityChangeEventInit = host "TaskPriorityChangeEventInit"
+    pub set TaskSignal = host "TaskSignal"
+    pub set TaskSignalAnyInit = host "TaskSignalAnyInit"
+    pub set Text = host "Text"
+    pub set TextDecodeOptions = host "TextDecodeOptions"
+    pub set TextDecoder = host "TextDecoder"
+    pub set TextDecoderOptions = host "TextDecoderOptions"
+    pub set TextDecoderStream = host "TextDecoderStream"
+    pub set TextEncoder = host "TextEncoder"
+    pub set TextEncoderEncodeIntoResult = host "TextEncoderEncodeIntoResult"
+    pub set TextEncoderStream = host "TextEncoderStream"
+    pub set TextEvent = host "TextEvent"
+    pub set TextMetrics = host "TextMetrics"
+    pub set TextTrack = host "TextTrack"
+    pub set TextTrackCue = host "TextTrackCue"
+    pub set TextTrackCueList = host "TextTrackCueList"
+    pub set TextTrackKind = host "TextTrackKind"
+    pub fn eq_TextTrackKind(a ∈ TextTrackKind, b ∈ TextTrackKind) (Bool) pure { host expr "${a} === ${b}" }
+    pub set TextTrackList = host "TextTrackList"
+    pub set TextTrackMode = host "TextTrackMode"
+    pub fn eq_TextTrackMode(a ∈ TextTrackMode, b ∈ TextTrackMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set TimeRanges = host "TimeRanges"
+    pub set TimelineRangeOffset = host "TimelineRangeOffset"
+    pub set ToggleEvent = host "ToggleEvent"
+    pub set ToggleEventInit = host "ToggleEventInit"
+    pub set TogglePopoverOptions = host "TogglePopoverOptions"
+    pub set ToolExecuteCallback = fn(inputObject ∈ browser.Value, options ∈ browser.Value) (browser.Promise(browser.Value)) ordered
+    pub set Touch = host "Touch"
+    pub set TouchEvent = host "TouchEvent"
+    pub set TouchEventInit = host "TouchEventInit"
+    pub set TouchInit = host "TouchInit"
+    pub set TouchList = host "TouchList"
+    pub set TouchType = host "TouchType"
+    pub fn eq_TouchType(a ∈ TouchType, b ∈ TouchType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set TrackEvent = host "TrackEvent"
+    pub set TrackEventInit = host "TrackEventInit"
+    pub set TransferFunction = host "TransferFunction"
+    pub fn eq_TransferFunction(a ∈ TransferFunction, b ∈ TransferFunction) (Bool) pure { host expr "${a} === ${b}" }
+    pub set TransformStream = host "TransformStream"
+    pub set TransformStreamDefaultController = host "TransformStreamDefaultController"
+    pub set Transformer = host "Transformer"
+    pub set TransformerCancelCallback = fn(reason ∈ browser.Value) (browser.Promise(browser.Value)) ordered
+    pub set TransformerFlushCallback = fn(controller ∈ browser.TransformStreamDefaultController) (browser.Promise(browser.Value)) ordered
+    pub set TransformerStartCallback = fn(controller ∈ browser.TransformStreamDefaultController) () ordered
+    pub set TransformerTransformCallback = fn(chunk ∈ browser.Value, controller ∈ browser.TransformStreamDefaultController) (browser.Promise(browser.Value)) ordered
+    pub set TransitionEvent = host "TransitionEvent"
+    pub set TransitionEventInit = host "TransitionEventInit"
+    pub set TreeWalker = host "TreeWalker"
+    pub set UIEvent = host "UIEvent"
+    pub set UIEventInit = host "UIEventInit"
+    pub set ULongRange = host "ULongRange"
+    pub set URL = host "URL"
+    pub set URLPattern = host "URLPattern"
+    pub set URLPatternComponentResult = host "URLPatternComponentResult"
+    pub set URLPatternInit = host "URLPatternInit"
+    pub set URLPatternOptions = host "URLPatternOptions"
+    pub set URLPatternResult = host "URLPatternResult"
+    pub set URLSearchParams = host "URLSearchParams"
+    pub set UnderlyingSink = host "UnderlyingSink"
+    pub set UnderlyingSinkAbortCallback = fn(reason ∈ browser.Value) (browser.Promise(browser.Value)) ordered
+    pub set UnderlyingSinkCloseCallback = fn() (browser.Promise(browser.Value)) ordered
+    pub set UnderlyingSinkStartCallback = fn(controller ∈ browser.WritableStreamDefaultController) () ordered
+    pub set UnderlyingSinkWriteCallback = fn(chunk ∈ browser.Value, controller ∈ browser.WritableStreamDefaultController) (browser.Promise(browser.Value)) ordered
+    pub set UnderlyingSource = host "UnderlyingSource"
+    pub set UnderlyingSourceCancelCallback = fn(reason ∈ browser.Value) (browser.Promise(browser.Value)) ordered
+    pub set UnderlyingSourcePullCallback = fn(controller ∈ browser.Value) (browser.Promise(browser.Value)) ordered
+    pub set UnderlyingSourceStartCallback = fn(controller ∈ browser.Value) () ordered
+    pub set UnknownCredentialOptions = host "UnknownCredentialOptions"
+    pub set UserActivation = host "UserActivation"
+    pub set UserVerificationRequirement = host "UserVerificationRequirement"
+    pub fn eq_UserVerificationRequirement(a ∈ UserVerificationRequirement, b ∈ UserVerificationRequirement) (Bool) pure { host expr "${a} === ${b}" }
+    pub set VTTCue = host "VTTCue"
+    pub set VTTRegion = host "VTTRegion"
+    pub set ValidateAssertionCallback = fn(assertion ∈ String, origin ∈ String) (browser.Promise(browser.Value)) ordered
+    pub set ValidityState = host "ValidityState"
+    pub set ValidityStateFlags = host "ValidityStateFlags"
+    pub set VideoColorPrimaries = host "VideoColorPrimaries"
+    pub fn eq_VideoColorPrimaries(a ∈ VideoColorPrimaries, b ∈ VideoColorPrimaries) (Bool) pure { host expr "${a} === ${b}" }
+    pub set VideoColorSpace = host "VideoColorSpace"
+    pub set VideoColorSpaceInit = host "VideoColorSpaceInit"
+    pub set VideoConfiguration = host "VideoConfiguration"
+    pub set VideoDecoder = host "VideoDecoder"
+    pub set VideoDecoderConfig = host "VideoDecoderConfig"
+    pub set VideoDecoderInit = host "VideoDecoderInit"
+    pub set VideoDecoderSupport = host "VideoDecoderSupport"
+    pub set VideoEncoder = host "VideoEncoder"
+    pub set VideoEncoderBitrateMode = host "VideoEncoderBitrateMode"
+    pub fn eq_VideoEncoderBitrateMode(a ∈ VideoEncoderBitrateMode, b ∈ VideoEncoderBitrateMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set VideoEncoderConfig = host "VideoEncoderConfig"
+    pub set VideoEncoderEncodeOptions = host "VideoEncoderEncodeOptions"
+    pub set VideoEncoderEncodeOptionsForAvc = host "VideoEncoderEncodeOptionsForAvc"
+    pub set VideoEncoderInit = host "VideoEncoderInit"
+    pub set VideoEncoderSupport = host "VideoEncoderSupport"
+    pub set VideoFacingModeEnum = host "VideoFacingModeEnum"
+    pub fn eq_VideoFacingModeEnum(a ∈ VideoFacingModeEnum, b ∈ VideoFacingModeEnum) (Bool) pure { host expr "${a} === ${b}" }
+    pub set VideoFrame = host "VideoFrame"
+    pub set VideoFrameBufferInit = host "VideoFrameBufferInit"
+    pub set VideoFrameCallbackMetadata = host "VideoFrameCallbackMetadata"
+    pub set VideoFrameCopyToOptions = host "VideoFrameCopyToOptions"
+    pub set VideoFrameInit = host "VideoFrameInit"
+    pub set VideoFrameOutputCallback = fn(output ∈ browser.VideoFrame) () ordered
+    pub set VideoFrameRequestCallback = fn(now ∈ F64, metadata ∈ browser.VideoFrameCallbackMetadata) () ordered
+    pub set VideoMatrixCoefficients = host "VideoMatrixCoefficients"
+    pub fn eq_VideoMatrixCoefficients(a ∈ VideoMatrixCoefficients, b ∈ VideoMatrixCoefficients) (Bool) pure { host expr "${a} === ${b}" }
+    pub set VideoPixelFormat = host "VideoPixelFormat"
+    pub fn eq_VideoPixelFormat(a ∈ VideoPixelFormat, b ∈ VideoPixelFormat) (Bool) pure { host expr "${a} === ${b}" }
+    pub set VideoPlaybackQuality = host "VideoPlaybackQuality"
+    pub set VideoTransferCharacteristics = host "VideoTransferCharacteristics"
+    pub fn eq_VideoTransferCharacteristics(a ∈ VideoTransferCharacteristics, b ∈ VideoTransferCharacteristics) (Bool) pure { host expr "${a} === ${b}" }
+    pub set ViewTimeline = host "ViewTimeline"
+    pub set ViewTimelineOptions = host "ViewTimelineOptions"
+    pub set ViewTransition = host "ViewTransition"
+    pub set ViewTransitionTypeSet = host "ViewTransitionTypeSet"
+    pub set ViewTransitionUpdateCallback = fn() (browser.Promise(browser.Value)) ordered
+    pub set Visitor = fn(value ∈ browser.Value, index ∈ 0..2^53-1) () ordered
+    pub set VisualViewport = host "VisualViewport"
+    pub set VoidFunction = fn() () ordered
+    pub set WEBGL_color_buffer_float = host "WEBGL_color_buffer_float"
+    pub set WEBGL_compressed_texture_astc = host "WEBGL_compressed_texture_astc"
+    pub set WEBGL_compressed_texture_etc = host "WEBGL_compressed_texture_etc"
+    pub set WEBGL_compressed_texture_etc1 = host "WEBGL_compressed_texture_etc1"
+    pub set WEBGL_compressed_texture_pvrtc = host "WEBGL_compressed_texture_pvrtc"
+    pub set WEBGL_compressed_texture_s3tc = host "WEBGL_compressed_texture_s3tc"
+    pub set WEBGL_compressed_texture_s3tc_srgb = host "WEBGL_compressed_texture_s3tc_srgb"
+    pub set WEBGL_debug_renderer_info = host "WEBGL_debug_renderer_info"
+    pub set WEBGL_debug_shaders = host "WEBGL_debug_shaders"
+    pub set WEBGL_depth_texture = host "WEBGL_depth_texture"
+    pub set WEBGL_draw_buffers = host "WEBGL_draw_buffers"
+    pub set WEBGL_lose_context = host "WEBGL_lose_context"
+    pub set WEBGL_multi_draw = host "WEBGL_multi_draw"
+    pub set WGSLLanguageFeatures = host "WGSLLanguageFeatures"
+    pub set WakeLock = host "WakeLock"
+    pub set WakeLockSentinel = host "WakeLockSentinel"
+    pub set WakeLockType = host "WakeLockType"
+    pub fn eq_WakeLockType(a ∈ WakeLockType, b ∈ WakeLockType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set WaveShaperNode = host "WaveShaperNode"
+    pub set WaveShaperOptions = host "WaveShaperOptions"
+    pub set WebCodecsErrorCallback = fn(error ∈ browser.DOMException) () ordered
+    pub set WebGL2RenderingContext = host "WebGL2RenderingContext"
+    pub set WebGLActiveInfo = host "WebGLActiveInfo"
+    pub set WebGLBuffer = host "WebGLBuffer"
+    pub set WebGLContextAttributes = host "WebGLContextAttributes"
+    pub set WebGLContextEvent = host "WebGLContextEvent"
+    pub set WebGLContextEventInit = host "WebGLContextEventInit"
+    pub set WebGLFramebuffer = host "WebGLFramebuffer"
+    pub set WebGLPowerPreference = host "WebGLPowerPreference"
+    pub fn eq_WebGLPowerPreference(a ∈ WebGLPowerPreference, b ∈ WebGLPowerPreference) (Bool) pure { host expr "${a} === ${b}" }
+    pub set WebGLProgram = host "WebGLProgram"
+    pub set WebGLQuery = host "WebGLQuery"
+    pub set WebGLRenderbuffer = host "WebGLRenderbuffer"
+    pub set WebGLRenderingContext = host "WebGLRenderingContext"
+    pub set WebGLSampler = host "WebGLSampler"
+    pub set WebGLShader = host "WebGLShader"
+    pub set WebGLShaderPrecisionFormat = host "WebGLShaderPrecisionFormat"
+    pub set WebGLSync = host "WebGLSync"
+    pub set WebGLTexture = host "WebGLTexture"
+    pub set WebGLTransformFeedback = host "WebGLTransformFeedback"
+    pub set WebGLUniformLocation = host "WebGLUniformLocation"
+    pub set WebGLVertexArrayObject = host "WebGLVertexArrayObject"
+    pub set WebGLVertexArrayObjectOES = host "WebGLVertexArrayObjectOES"
+    pub set WebSocket = host "WebSocket"
+    pub set WebTransport = host "WebTransport"
+    pub set WebTransportBidirectionalStream = host "WebTransportBidirectionalStream"
+    pub set WebTransportCloseInfo = host "WebTransportCloseInfo"
+    pub set WebTransportCongestionControl = host "WebTransportCongestionControl"
+    pub fn eq_WebTransportCongestionControl(a ∈ WebTransportCongestionControl, b ∈ WebTransportCongestionControl) (Bool) pure { host expr "${a} === ${b}" }
+    pub set WebTransportConnectionStats = host "WebTransportConnectionStats"
+    pub set WebTransportDatagramDuplexStream = host "WebTransportDatagramDuplexStream"
+    pub set WebTransportDatagramStats = host "WebTransportDatagramStats"
+    pub set WebTransportDatagramsWritable = host "WebTransportDatagramsWritable"
+    pub set WebTransportError = host "WebTransportError"
+    pub set WebTransportErrorOptions = host "WebTransportErrorOptions"
+    pub set WebTransportErrorSource = host "WebTransportErrorSource"
+    pub fn eq_WebTransportErrorSource(a ∈ WebTransportErrorSource, b ∈ WebTransportErrorSource) (Bool) pure { host expr "${a} === ${b}" }
+    pub set WebTransportHash = host "WebTransportHash"
+    pub set WebTransportOptions = host "WebTransportOptions"
+    pub set WebTransportReceiveStream = host "WebTransportReceiveStream"
+    pub set WebTransportReceiveStreamStats = host "WebTransportReceiveStreamStats"
+    pub set WebTransportReliabilityMode = host "WebTransportReliabilityMode"
+    pub fn eq_WebTransportReliabilityMode(a ∈ WebTransportReliabilityMode, b ∈ WebTransportReliabilityMode) (Bool) pure { host expr "${a} === ${b}" }
+    pub set WebTransportSendGroup = host "WebTransportSendGroup"
+    pub set WebTransportSendOptions = host "WebTransportSendOptions"
+    pub set WebTransportSendStream = host "WebTransportSendStream"
+    pub set WebTransportSendStreamOptions = host "WebTransportSendStreamOptions"
+    pub set WebTransportSendStreamStats = host "WebTransportSendStreamStats"
+    pub set WheelEvent = host "WheelEvent"
+    pub set WheelEventInit = host "WheelEventInit"
+    pub set Window = host "Window"
+    pub set WindowPostMessageOptions = host "WindowPostMessageOptions"
+    pub set Worker = host "Worker"
+    pub set WorkerOptions = host "WorkerOptions"
+    pub set WorkerType = host "WorkerType"
+    pub fn eq_WorkerType(a ∈ WorkerType, b ∈ WorkerType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set Worklet = host "Worklet"
+    pub set WorkletOptions = host "WorkletOptions"
+    pub set WritableStream = host "WritableStream"
+    pub set WritableStreamDefaultController = host "WritableStreamDefaultController"
+    pub set WritableStreamDefaultWriter = host "WritableStreamDefaultWriter"
+    pub set WriteCommandType = host "WriteCommandType"
+    pub fn eq_WriteCommandType(a ∈ WriteCommandType, b ∈ WriteCommandType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set WriteParams = host "WriteParams"
+    pub set XMLDocument = host "XMLDocument"
+    pub set XMLHttpRequest = host "XMLHttpRequest"
+    pub set XMLHttpRequestEventTarget = host "XMLHttpRequestEventTarget"
+    pub set XMLHttpRequestResponseType = host "XMLHttpRequestResponseType"
+    pub fn eq_XMLHttpRequestResponseType(a ∈ XMLHttpRequestResponseType, b ∈ XMLHttpRequestResponseType) (Bool) pure { host expr "${a} === ${b}" }
+    pub set XMLHttpRequestUpload = host "XMLHttpRequestUpload"
+    pub set XMLSerializer = host "XMLSerializer"
+    pub set XPathEvaluator = host "XPathEvaluator"
+    pub set XPathExpression = host "XPathExpression"
+    pub set XPathNSResolver = fn(prefix ∈ Option(String)) (Option(String)) ordered
+    pub set XPathResult = host "XPathResult"
+    pub set XRFrameRequestCallback = fn(time ∈ F64, frame ∈ browser.Value) () ordered
+    pub set XSLTProcessor = host "XSLTProcessor"
+    axiom AacBitstreamFormat ⊆ String
+    axiom AbortSignal ⊆ EventTarget
+    axiom AddEventListenerOptions ⊆ EventListenerOptions
+    axiom AesCbcParams ⊆ Algorithm
+    axiom AesCtrParams ⊆ Algorithm
+    axiom AesDerivedKeyParams ⊆ Algorithm
+    axiom AesGcmParams ⊆ Algorithm
+    axiom AesKeyAlgorithm ⊆ KeyAlgorithm
+    axiom AesKeyGenParams ⊆ Algorithm
+    axiom AlignSetting ⊆ String
+    axiom AlphaOption ⊆ String
+    axiom AnalyserNode ⊆ AudioNode
+    axiom AnalyserOptions ⊆ AudioNodeOptions
+    axiom Animation ⊆ EventTarget
+    axiom AnimationEvent ⊆ Event
+    axiom AnimationEventInit ⊆ EventInit
+    axiom AnimationPlayState ⊆ String
+    axiom AnimationPlaybackEvent ⊆ Event
+    axiom AnimationPlaybackEventInit ⊆ EventInit
+    axiom AnimationReplaceState ⊆ String
+    axiom AppendMode ⊆ String
+    axiom AriaNotifyPriority ⊆ String
+    axiom AttestationConveyancePreference ⊆ String
+    axiom Attr ⊆ Node
+    axiom AudioBufferSourceNode ⊆ AudioScheduledSourceNode
+    axiom AudioContext ⊆ BaseAudioContext
+    axiom AudioContextLatencyCategory ⊆ String
+    axiom AudioContextState ⊆ String
+    axiom AudioDecoder ⊆ EventTarget
+    axiom AudioDestinationNode ⊆ AudioNode
+    axiom AudioEncoder ⊆ EventTarget
+    axiom AudioNode ⊆ EventTarget
+    axiom AudioProcessingEvent ⊆ Event
+    axiom AudioProcessingEventInit ⊆ EventInit
+    axiom AudioSampleFormat ⊆ String
+    axiom AudioScheduledSourceNode ⊆ AudioNode
+    axiom AudioWorklet ⊆ Worklet
+    axiom AudioWorkletNode ⊆ AudioNode
+    axiom AudioWorkletNodeOptions ⊆ AudioNodeOptions
+    axiom AuthenticatorAssertionResponse ⊆ AuthenticatorResponse
+    axiom AuthenticatorAttachment ⊆ String
+    axiom AuthenticatorAttestationResponse ⊆ AuthenticatorResponse
+    axiom AuthenticatorTransport ⊆ String
+    axiom AutoKeyword ⊆ String
+    axiom AutomationRate ⊆ String
+    axiom AvcBitstreamFormat ⊆ String
+    axiom BaseAudioContext ⊆ EventTarget
+    axiom BeforeUnloadEvent ⊆ Event
+    axiom BinaryType ⊆ String
+    axiom BiquadFilterNode ⊆ AudioNode
+    axiom BiquadFilterOptions ⊆ AudioNodeOptions
+    axiom BiquadFilterType ⊆ String
+    axiom BitrateMode ⊆ String
+    axiom BlobEvent ⊆ Event
+    axiom BlobEventInit ⊆ EventInit
+    axiom BroadcastChannel ⊆ EventTarget
+    axiom CDATASection ⊆ Text
+    axiom CSSAnimation ⊆ Animation
+    axiom CSSConditionRule ⊆ CSSGroupingRule
+    axiom CSSContainerRule ⊆ CSSConditionRule
+    axiom CSSCounterStyleRule ⊆ CSSRule
+    axiom CSSFontFaceDescriptors ⊆ CSSStyleDeclaration
+    axiom CSSFontFaceRule ⊆ CSSRule
+    axiom CSSFontFeatureValuesRule ⊆ CSSRule
+    axiom CSSFontPaletteValuesRule ⊆ CSSRule
+    axiom CSSGroupingRule ⊆ CSSRule
+    axiom CSSImageValue ⊆ CSSStyleValue
+    axiom CSSImportRule ⊆ CSSRule
+    axiom CSSKeyframeRule ⊆ CSSRule
+    axiom CSSKeyframesRule ⊆ CSSRule
+    axiom CSSKeywordValue ⊆ CSSStyleValue
+    axiom CSSLayerBlockRule ⊆ CSSGroupingRule
+    axiom CSSLayerStatementRule ⊆ CSSRule
+    axiom CSSMathClamp ⊆ CSSMathValue
+    axiom CSSMathInvert ⊆ CSSMathValue
+    axiom CSSMathMax ⊆ CSSMathValue
+    axiom CSSMathMin ⊆ CSSMathValue
+    axiom CSSMathNegate ⊆ CSSMathValue
+    axiom CSSMathOperator ⊆ String
+    axiom CSSMathProduct ⊆ CSSMathValue
+    axiom CSSMathSum ⊆ CSSMathValue
+    axiom CSSMathValue ⊆ CSSNumericValue
+    axiom CSSMatrixComponent ⊆ CSSTransformComponent
+    axiom CSSMediaRule ⊆ CSSConditionRule
+    axiom CSSNamespaceRule ⊆ CSSRule
+    axiom CSSNestedDeclarations ⊆ CSSRule
+    axiom CSSNumericBaseType ⊆ String
+    axiom CSSNumericValue ⊆ CSSStyleValue
+    axiom CSSPageDescriptors ⊆ CSSStyleDeclaration
+    axiom CSSPageRule ⊆ CSSGroupingRule
+    axiom CSSPerspective ⊆ CSSTransformComponent
+    axiom CSSPositionTryDescriptors ⊆ CSSStyleDeclaration
+    axiom CSSPositionTryRule ⊆ CSSRule
+    axiom CSSPropertyRule ⊆ CSSRule
+    axiom CSSRotate ⊆ CSSTransformComponent
+    axiom CSSScale ⊆ CSSTransformComponent
+    axiom CSSScopeRule ⊆ CSSGroupingRule
+    axiom CSSSkew ⊆ CSSTransformComponent
+    axiom CSSSkewX ⊆ CSSTransformComponent
+    axiom CSSSkewY ⊆ CSSTransformComponent
+    axiom CSSStartingStyleRule ⊆ CSSGroupingRule
+    axiom CSSStyleProperties ⊆ CSSStyleDeclaration
+    axiom CSSStyleRule ⊆ CSSGroupingRule
+    axiom CSSStyleSheet ⊆ StyleSheet
+    axiom CSSSupportsRule ⊆ CSSConditionRule
+    axiom CSSTransformValue ⊆ CSSStyleValue
+    axiom CSSTransition ⊆ Animation
+    axiom CSSTranslate ⊆ CSSTransformComponent
+    axiom CSSUnitValue ⊆ CSSNumericValue
+    axiom CSSUnparsedValue ⊆ CSSStyleValue
+    axiom CSSViewTransitionRule ⊆ CSSRule
+    axiom CanPlayTypeResult ⊆ String
+    axiom CanvasCaptureMediaStreamTrack ⊆ MediaStreamTrack
+    axiom CanvasDirection ⊆ String
+    axiom CanvasFillRule ⊆ String
+    axiom CanvasFontKerning ⊆ String
+    axiom CanvasFontStretch ⊆ String
+    axiom CanvasFontVariantCaps ⊆ String
+    axiom CanvasLineCap ⊆ String
+    axiom CanvasLineJoin ⊆ String
+    axiom CanvasTextAlign ⊆ String
+    axiom CanvasTextBaseline ⊆ String
+    axiom CanvasTextRendering ⊆ String
+    axiom ChannelCountMode ⊆ String
+    axiom ChannelInterpretation ⊆ String
+    axiom ChannelMergerNode ⊆ AudioNode
+    axiom ChannelMergerOptions ⊆ AudioNodeOptions
+    axiom ChannelSplitterNode ⊆ AudioNode
+    axiom ChannelSplitterOptions ⊆ AudioNodeOptions
+    axiom CharacterData ⊆ Node
+    axiom Clipboard ⊆ EventTarget
+    axiom ClipboardEvent ⊆ Event
+    axiom ClipboardEventInit ⊆ EventInit
+    axiom CloseEvent ⊆ Event
+    axiom CloseEventInit ⊆ EventInit
+    axiom CloseWatcher ⊆ EventTarget
+    axiom CodecState ⊆ String
+    axiom ColorGamut ⊆ String
+    axiom ColorSpaceConversion ⊆ String
+    axiom CommandEvent ⊆ Event
+    axiom CommandEventInit ⊆ EventInit
+    axiom Comment ⊆ CharacterData
+    axiom CompositeOperation ⊆ String
+    axiom CompositeOperationOrAuto ⊆ String
+    axiom CompositionEvent ⊆ UIEvent
+    axiom CompositionEventInit ⊆ UIEventInit
+    axiom CompressionFormat ⊆ String
+    axiom ComputedEffectTiming ⊆ EffectTiming
+    axiom ConstantSourceNode ⊆ AudioScheduledSourceNode
+    axiom ConstrainDoubleRange ⊆ DoubleRange
+    axiom ConstrainULongRange ⊆ ULongRange
+    axiom ContentVisibilityAutoStateChangeEvent ⊆ Event
+    axiom ContentVisibilityAutoStateChangeEventInit ⊆ EventInit
+    axiom ConvolverNode ⊆ AudioNode
+    axiom ConvolverOptions ⊆ AudioNodeOptions
+    axiom CookieChangeEvent ⊆ Event
+    axiom CookieChangeEventInit ⊆ EventInit
+    axiom CookieSameSite ⊆ String
+    axiom CookieStore ⊆ EventTarget
+    axiom CredentialMediationRequirement ⊆ String
+    axiom CustomEvent ⊆ Event
+    axiom CustomEventInit ⊆ EventInit
+    axiom DOMMatrix ⊆ DOMMatrixReadOnly
+    axiom DOMMatrixInit ⊆ DOMMatrix2DInit
+    axiom DOMParserSupportedType ⊆ String
+    axiom DOMPoint ⊆ DOMPointReadOnly
+    axiom DOMRect ⊆ DOMRectReadOnly
+    axiom DelayNode ⊆ AudioNode
+    axiom DelayOptions ⊆ AudioNodeOptions
+    axiom DeviceMotionEvent ⊆ Event
+    axiom DeviceMotionEventInit ⊆ EventInit
+    axiom DeviceOrientationEvent ⊆ Event
+    axiom DeviceOrientationEventInit ⊆ EventInit
+    axiom DigitalCredential ⊆ Credential
+    axiom DigitalCredentialPresentationProtocol ⊆ String
+    axiom DirectionSetting ⊆ String
+    axiom DisplayCaptureSurfaceType ⊆ String
+    axiom DistanceModelType ⊆ String
+    axiom Document ⊆ Node
+    axiom DocumentFragment ⊆ Node
+    axiom DocumentPictureInPicture ⊆ EventTarget
+    axiom DocumentPictureInPictureEvent ⊆ Event
+    axiom DocumentPictureInPictureEventInit ⊆ EventInit
+    axiom DocumentReadyState ⊆ String
+    axiom DocumentTimeline ⊆ AnimationTimeline
+    axiom DocumentType ⊆ Node
+    axiom DocumentVisibilityState ⊆ String
+    axiom DragEvent ⊆ MouseEvent
+    axiom DragEventInit ⊆ MouseEventInit
+    axiom DynamicsCompressorNode ⊆ AudioNode
+    axiom DynamicsCompressorOptions ⊆ AudioNodeOptions
+    axiom EcKeyAlgorithm ⊆ KeyAlgorithm
+    axiom EcKeyGenParams ⊆ Algorithm
+    axiom EcKeyImportParams ⊆ Algorithm
+    axiom EcdhKeyDeriveParams ⊆ Algorithm
+    axiom EcdsaParams ⊆ Algorithm
+    axiom Element ⊆ Node
+    axiom EncodedAudioChunkType ⊆ String
+    axiom EncodedVideoChunkType ⊆ String
+    axiom EndOfStreamError ⊆ String
+    axiom EndingType ⊆ String
+    axiom ErrorEvent ⊆ Event
+    axiom ErrorEventInit ⊆ EventInit
+    axiom EventModifierInit ⊆ UIEventInit
+    axiom EventSource ⊆ EventTarget
+    axiom File ⊆ Blob
+    axiom FilePropertyBag ⊆ BlobPropertyBag
+    axiom FileReader ⊆ EventTarget
+    axiom FileSystemDirectoryEntry ⊆ FileSystemEntry
+    axiom FileSystemDirectoryHandle ⊆ FileSystemHandle
+    axiom FileSystemFileEntry ⊆ FileSystemEntry
+    axiom FileSystemFileHandle ⊆ FileSystemHandle
+    axiom FileSystemHandleKind ⊆ String
+    axiom FileSystemWritableFileStream ⊆ WritableStream
+    axiom FillLightMode ⊆ String
+    axiom FillMode ⊆ String
+    axiom FlowControlType ⊆ String
+    axiom FocusEvent ⊆ UIEvent
+    axiom FocusEventInit ⊆ UIEventInit
+    axiom FontFaceLoadStatus ⊆ String
+    axiom FontFaceSet ⊆ EventTarget
+    axiom FontFaceSetLoadEvent ⊆ Event
+    axiom FontFaceSetLoadEventInit ⊆ EventInit
+    axiom FontFaceSetLoadStatus ⊆ String
+    axiom FormDataEvent ⊆ Event
+    axiom FormDataEventInit ⊆ EventInit
+    axiom FullscreenKeyboardLock ⊆ String
+    axiom FullscreenNavigationUI ⊆ String
+    axiom GPUAddressMode ⊆ String
+    axiom GPUAutoLayoutMode ⊆ String
+    axiom GPUBindGroupDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUBindGroupLayoutDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUBlendFactor ⊆ String
+    axiom GPUBlendOperation ⊆ String
+    axiom GPUBufferBindingType ⊆ String
+    axiom GPUBufferDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUBufferMapState ⊆ String
+    axiom GPUCanvasAlphaMode ⊆ String
+    axiom GPUCommandBufferDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUCommandEncoderDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUCompareFunction ⊆ String
+    axiom GPUCompilationMessageType ⊆ String
+    axiom GPUComputePassDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUComputePipelineDescriptor ⊆ GPUPipelineDescriptorBase
+    axiom GPUCopyExternalImageDestInfo ⊆ GPUTexelCopyTextureInfo
+    axiom GPUCullMode ⊆ String
+    axiom GPUDevice ⊆ EventTarget
+    axiom GPUDeviceDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUDeviceLostReason ⊆ String
+    axiom GPUErrorFilter ⊆ String
+    axiom GPUExternalTextureDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUFeatureName ⊆ String
+    axiom GPUFilterMode ⊆ String
+    axiom GPUFragmentState ⊆ GPUProgrammableStage
+    axiom GPUFrontFace ⊆ String
+    axiom GPUIndexFormat ⊆ String
+    axiom GPUInternalError ⊆ GPUError
+    axiom GPULoadOp ⊆ String
+    axiom GPUMipmapFilterMode ⊆ String
+    axiom GPUOutOfMemoryError ⊆ GPUError
+    axiom GPUPipelineDescriptorBase ⊆ GPUObjectDescriptorBase
+    axiom GPUPipelineError ⊆ DOMException
+    axiom GPUPipelineErrorReason ⊆ String
+    axiom GPUPipelineLayoutDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUPowerPreference ⊆ String
+    axiom GPUPrimitiveTopology ⊆ String
+    axiom GPUQuerySetDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUQueryType ⊆ String
+    axiom GPUQueueDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPURenderBundleDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPURenderBundleEncoderDescriptor ⊆ GPURenderPassLayout
+    axiom GPURenderPassDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPURenderPassLayout ⊆ GPUObjectDescriptorBase
+    axiom GPURenderPipelineDescriptor ⊆ GPUPipelineDescriptorBase
+    axiom GPUSamplerBindingType ⊆ String
+    axiom GPUSamplerDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUShaderModuleDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUStencilOperation ⊆ String
+    axiom GPUStorageTextureAccess ⊆ String
+    axiom GPUStoreOp ⊆ String
+    axiom GPUTexelCopyBufferInfo ⊆ GPUTexelCopyBufferLayout
+    axiom GPUTextureAspect ⊆ String
+    axiom GPUTextureDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUTextureDimension ⊆ String
+    axiom GPUTextureFormat ⊆ String
+    axiom GPUTextureSampleType ⊆ String
+    axiom GPUTextureViewDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUTextureViewDimension ⊆ String
+    axiom GPUUncapturedErrorEvent ⊆ Event
+    axiom GPUUncapturedErrorEventInit ⊆ EventInit
+    axiom GPUValidationError ⊆ GPUError
+    axiom GPUVertexFormat ⊆ String
+    axiom GPUVertexState ⊆ GPUProgrammableStage
+    axiom GPUVertexStepMode ⊆ String
+    axiom GainNode ⊆ AudioNode
+    axiom GainOptions ⊆ AudioNodeOptions
+    axiom GamepadEvent ⊆ Event
+    axiom GamepadEventInit ⊆ EventInit
+    axiom GamepadHapticEffectType ⊆ String
+    axiom GamepadHapticsResult ⊆ String
+    axiom GamepadMappingType ⊆ String
+    axiom HTMLAnchorElement ⊆ HTMLElement
+    axiom HTMLAreaElement ⊆ HTMLElement
+    axiom HTMLAudioElement ⊆ HTMLMediaElement
+    axiom HTMLBRElement ⊆ HTMLElement
+    axiom HTMLBaseElement ⊆ HTMLElement
+    axiom HTMLBodyElement ⊆ HTMLElement
+    axiom HTMLButtonElement ⊆ HTMLElement
+    axiom HTMLCanvasElement ⊆ HTMLElement
+    axiom HTMLDListElement ⊆ HTMLElement
+    axiom HTMLDataElement ⊆ HTMLElement
+    axiom HTMLDataListElement ⊆ HTMLElement
+    axiom HTMLDetailsElement ⊆ HTMLElement
+    axiom HTMLDialogElement ⊆ HTMLElement
+    axiom HTMLDirectoryElement ⊆ HTMLElement
+    axiom HTMLDivElement ⊆ HTMLElement
+    axiom HTMLElement ⊆ Element
+    axiom HTMLEmbedElement ⊆ HTMLElement
+    axiom HTMLFieldSetElement ⊆ HTMLElement
+    axiom HTMLFontElement ⊆ HTMLElement
+    axiom HTMLFormControlsCollection ⊆ HTMLCollection
+    axiom HTMLFormElement ⊆ HTMLElement
+    axiom HTMLFrameElement ⊆ HTMLElement
+    axiom HTMLFrameSetElement ⊆ HTMLElement
+    axiom HTMLHRElement ⊆ HTMLElement
+    axiom HTMLHeadElement ⊆ HTMLElement
+    axiom HTMLHeadingElement ⊆ HTMLElement
+    axiom HTMLHtmlElement ⊆ HTMLElement
+    axiom HTMLIFrameElement ⊆ HTMLElement
+    axiom HTMLImageElement ⊆ HTMLElement
+    axiom HTMLInputElement ⊆ HTMLElement
+    axiom HTMLLIElement ⊆ HTMLElement
+    axiom HTMLLabelElement ⊆ HTMLElement
+    axiom HTMLLegendElement ⊆ HTMLElement
+    axiom HTMLLinkElement ⊆ HTMLElement
+    axiom HTMLMapElement ⊆ HTMLElement
+    axiom HTMLMarqueeElement ⊆ HTMLElement
+    axiom HTMLMediaElement ⊆ HTMLElement
+    axiom HTMLMenuElement ⊆ HTMLElement
+    axiom HTMLMetaElement ⊆ HTMLElement
+    axiom HTMLMeterElement ⊆ HTMLElement
+    axiom HTMLModElement ⊆ HTMLElement
+    axiom HTMLOListElement ⊆ HTMLElement
+    axiom HTMLObjectElement ⊆ HTMLElement
+    axiom HTMLOptGroupElement ⊆ HTMLElement
+    axiom HTMLOptionElement ⊆ HTMLElement
+    axiom HTMLOptionsCollection ⊆ HTMLCollection
+    axiom HTMLOutputElement ⊆ HTMLElement
+    axiom HTMLParagraphElement ⊆ HTMLElement
+    axiom HTMLParamElement ⊆ HTMLElement
+    axiom HTMLPictureElement ⊆ HTMLElement
+    axiom HTMLPreElement ⊆ HTMLElement
+    axiom HTMLProgressElement ⊆ HTMLElement
+    axiom HTMLQuoteElement ⊆ HTMLElement
+    axiom HTMLScriptElement ⊆ HTMLElement
+    axiom HTMLSelectElement ⊆ HTMLElement
+    axiom HTMLSelectedContentElement ⊆ HTMLElement
+    axiom HTMLSlotElement ⊆ HTMLElement
+    axiom HTMLSourceElement ⊆ HTMLElement
+    axiom HTMLSpanElement ⊆ HTMLElement
+    axiom HTMLStyleElement ⊆ HTMLElement
+    axiom HTMLTableCaptionElement ⊆ HTMLElement
+    axiom HTMLTableCellElement ⊆ HTMLElement
+    axiom HTMLTableColElement ⊆ HTMLElement
+    axiom HTMLTableElement ⊆ HTMLElement
+    axiom HTMLTableRowElement ⊆ HTMLElement
+    axiom HTMLTableSectionElement ⊆ HTMLElement
+    axiom HTMLTemplateElement ⊆ HTMLElement
+    axiom HTMLTextAreaElement ⊆ HTMLElement
+    axiom HTMLTimeElement ⊆ HTMLElement
+    axiom HTMLTitleElement ⊆ HTMLElement
+    axiom HTMLTrackElement ⊆ HTMLElement
+    axiom HTMLUListElement ⊆ HTMLElement
+    axiom HTMLUnknownElement ⊆ HTMLElement
+    axiom HTMLVideoElement ⊆ HTMLMediaElement
+    axiom HardwareAcceleration ⊆ String
+    axiom HashChangeEvent ⊆ Event
+    axiom HashChangeEventInit ⊆ EventInit
+    axiom HdrMetadataType ⊆ String
+    axiom HighlightType ⊆ String
+    axiom HkdfParams ⊆ Algorithm
+    axiom HmacImportParams ⊆ Algorithm
+    axiom HmacKeyAlgorithm ⊆ KeyAlgorithm
+    axiom HmacKeyGenParams ⊆ Algorithm
+    axiom IDBCursorDirection ⊆ String
+    axiom IDBCursorWithValue ⊆ IDBCursor
+    axiom IDBDatabase ⊆ EventTarget
+    axiom IDBOpenDBRequest ⊆ IDBRequest
+    axiom IDBRequest ⊆ EventTarget
+    axiom IDBRequestReadyState ⊆ String
+    axiom IDBTransaction ⊆ EventTarget
+    axiom IDBTransactionDurability ⊆ String
+    axiom IDBTransactionMode ⊆ String
+    axiom IDBVersionChangeEvent ⊆ Event
+    axiom IDBVersionChangeEventInit ⊆ EventInit
+    axiom IIRFilterNode ⊆ AudioNode
+    axiom IIRFilterOptions ⊆ AudioNodeOptions
+    axiom ImageDataPixelFormat ⊆ String
+    axiom ImageOrientation ⊆ String
+    axiom ImageSmoothingQuality ⊆ String
+    axiom InputDeviceInfo ⊆ MediaDeviceInfo
+    axiom InputEvent ⊆ UIEvent
+    axiom InputEventInit ⊆ UIEventInit
+    axiom IterationCompositeOperation ⊆ String
+    axiom KeyFormat ⊆ String
+    axiom KeyType ⊆ String
+    axiom KeyUsage ⊆ String
+    axiom KeyboardEvent ⊆ UIEvent
+    axiom KeyboardEventInit ⊆ EventModifierInit
+    axiom KeyframeAnimationOptions ⊆ KeyframeEffectOptions
+    axiom KeyframeEffect ⊆ AnimationEffect
+    axiom KeyframeEffectOptions ⊆ EffectTiming
+    axiom LargestContentfulPaint ⊆ PerformanceEntry
+    axiom LatencyMode ⊆ String
+    axiom LineAlignSetting ⊆ String
+    axiom LockMode ⊆ String
+    axiom LoginStatus ⊆ String
+    axiom MIDIAccess ⊆ EventTarget
+    axiom MIDIConnectionEvent ⊆ Event
+    axiom MIDIConnectionEventInit ⊆ EventInit
+    axiom MIDIInput ⊆ MIDIPort
+    axiom MIDIMessageEvent ⊆ Event
+    axiom MIDIMessageEventInit ⊆ EventInit
+    axiom MIDIOutput ⊆ MIDIPort
+    axiom MIDIPort ⊆ EventTarget
+    axiom MIDIPortConnectionState ⊆ String
+    axiom MIDIPortDeviceState ⊆ String
+    axiom MIDIPortType ⊆ String
+    axiom MathMLElement ⊆ Element
+    axiom MediaCapabilitiesDecodingInfo ⊆ MediaCapabilitiesInfo
+    axiom MediaCapabilitiesEncodingInfo ⊆ MediaCapabilitiesInfo
+    axiom MediaDecodingConfiguration ⊆ MediaConfiguration
+    axiom MediaDecodingType ⊆ String
+    axiom MediaDeviceKind ⊆ String
+    axiom MediaDevices ⊆ EventTarget
+    axiom MediaElementAudioSourceNode ⊆ AudioNode
+    axiom MediaEncodingConfiguration ⊆ MediaConfiguration
+    axiom MediaEncodingType ⊆ String
+    axiom MediaEncryptedEvent ⊆ Event
+    axiom MediaEncryptedEventInit ⊆ EventInit
+    axiom MediaKeyMessageEvent ⊆ Event
+    axiom MediaKeyMessageEventInit ⊆ EventInit
+    axiom MediaKeyMessageType ⊆ String
+    axiom MediaKeySession ⊆ EventTarget
+    axiom MediaKeySessionClosedReason ⊆ String
+    axiom MediaKeySessionType ⊆ String
+    axiom MediaKeyStatus ⊆ String
+    axiom MediaKeysRequirement ⊆ String
+    axiom MediaQueryList ⊆ EventTarget
+    axiom MediaQueryListEvent ⊆ Event
+    axiom MediaQueryListEventInit ⊆ EventInit
+    axiom MediaRecorder ⊆ EventTarget
+    axiom MediaSessionAction ⊆ String
+    axiom MediaSessionPlaybackState ⊆ String
+    axiom MediaSource ⊆ EventTarget
+    axiom MediaStream ⊆ EventTarget
+    axiom MediaStreamAudioDestinationNode ⊆ AudioNode
+    axiom MediaStreamAudioSourceNode ⊆ AudioNode
+    axiom MediaStreamTrack ⊆ EventTarget
+    axiom MediaStreamTrackEvent ⊆ Event
+    axiom MediaStreamTrackEventInit ⊆ EventInit
+    axiom MediaStreamTrackState ⊆ String
+    axiom MediaTrackConstraints ⊆ MediaTrackConstraintSet
+    axiom MessageEvent ⊆ Event
+    axiom MessageEventInit ⊆ EventInit
+    axiom MessagePort ⊆ EventTarget
+    axiom MouseEvent ⊆ UIEvent
+    axiom MouseEventInit ⊆ EventModifierInit
+    axiom MultiCacheQueryOptions ⊆ CacheQueryOptions
+    axiom NavigateEvent ⊆ Event
+    axiom NavigateEventInit ⊆ EventInit
+    axiom Navigation ⊆ EventTarget
+    axiom NavigationCurrentEntryChangeEvent ⊆ Event
+    axiom NavigationCurrentEntryChangeEventInit ⊆ EventInit
+    axiom NavigationFocusReset ⊆ String
+    axiom NavigationHistoryBehavior ⊆ String
+    axiom NavigationHistoryEntry ⊆ EventTarget
+    axiom NavigationNavigateOptions ⊆ NavigationOptions
+    axiom NavigationReloadOptions ⊆ NavigationOptions
+    axiom NavigationScrollBehavior ⊆ String
+    axiom NavigationTimingType ⊆ String
+    axiom NavigationType ⊆ String
+    axiom Node ⊆ EventTarget
+    axiom Notification ⊆ EventTarget
+    axiom NotificationDirection ⊆ String
+    axiom NotificationPermission ⊆ String
+    axiom OfflineAudioCompletionEvent ⊆ Event
+    axiom OfflineAudioCompletionEventInit ⊆ EventInit
+    axiom OfflineAudioContext ⊆ BaseAudioContext
+    axiom OffscreenCanvas ⊆ EventTarget
+    axiom OffscreenRenderingContextId ⊆ String
+    axiom OpusBitstreamFormat ⊆ String
+    axiom OrientationLockType ⊆ String
+    axiom OrientationType ⊆ String
+    axiom OscillatorNode ⊆ AudioScheduledSourceNode
+    axiom OscillatorOptions ⊆ AudioNodeOptions
+    axiom OscillatorType ⊆ String
+    axiom OverSampleType ⊆ String
+    axiom OverconstrainedError ⊆ DOMException
+    axiom PageRevealEvent ⊆ Event
+    axiom PageRevealEventInit ⊆ EventInit
+    axiom PageSwapEvent ⊆ Event
+    axiom PageSwapEventInit ⊆ EventInit
+    axiom PageTransitionEvent ⊆ Event
+    axiom PageTransitionEventInit ⊆ EventInit
+    axiom PannerNode ⊆ AudioNode
+    axiom PannerOptions ⊆ AudioNodeOptions
+    axiom PanningModelType ⊆ String
+    axiom ParityType ⊆ String
+    axiom PaymentComplete ⊆ String
+    axiom PaymentDetailsInit ⊆ PaymentDetailsBase
+    axiom PaymentDetailsUpdate ⊆ PaymentDetailsBase
+    axiom PaymentMethodChangeEvent ⊆ PaymentRequestUpdateEvent
+    axiom PaymentMethodChangeEventInit ⊆ PaymentRequestUpdateEventInit
+    axiom PaymentRequest ⊆ EventTarget
+    axiom PaymentRequestUpdateEvent ⊆ Event
+    axiom PaymentRequestUpdateEventInit ⊆ EventInit
+    axiom PaymentResponse ⊆ EventTarget
+    axiom PaymentShippingType ⊆ String
+    axiom Pbkdf2Params ⊆ Algorithm
+    axiom Performance ⊆ EventTarget
+    axiom PerformanceEventTiming ⊆ PerformanceEntry
+    axiom PerformanceMark ⊆ PerformanceEntry
+    axiom PerformanceMeasure ⊆ PerformanceEntry
+    axiom PerformanceNavigationTiming ⊆ PerformanceResourceTiming
+    axiom PerformancePaintTiming ⊆ PerformanceEntry
+    axiom PerformanceResourceTiming ⊆ PerformanceEntry
+    axiom PeriodicWaveOptions ⊆ PeriodicWaveConstraints
+    axiom PermissionState ⊆ String
+    axiom PermissionStatus ⊆ EventTarget
+    axiom PictureInPictureEvent ⊆ Event
+    axiom PictureInPictureEventInit ⊆ EventInit
+    axiom PictureInPictureWindow ⊆ EventTarget
+    axiom PlaybackDirection ⊆ String
+    axiom PointerEvent ⊆ MouseEvent
+    axiom PointerEventInit ⊆ MouseEventInit
+    axiom PopStateEvent ⊆ Event
+    axiom PopStateEventInit ⊆ EventInit
+    axiom PositionAlignSetting ⊆ String
+    axiom PredefinedColorSpace ⊆ String
+    axiom PremultiplyAlpha ⊆ String
+    axiom PresentationStyle ⊆ String
+    axiom ProcessingInstruction ⊆ CharacterData
+    axiom ProgressEvent ⊆ Event
+    axiom ProgressEventInit ⊆ EventInit
+    axiom PromiseRejectionEvent ⊆ Event
+    axiom PromiseRejectionEventInit ⊆ EventInit
+    axiom PublicKeyCredential ⊆ Credential
+    axiom PublicKeyCredentialRpEntity ⊆ PublicKeyCredentialEntity
+    axiom PublicKeyCredentialType ⊆ String
+    axiom PublicKeyCredentialUserEntity ⊆ PublicKeyCredentialEntity
+    axiom PushEncryptionKeyName ⊆ String
+    axiom RTCAnswerOptions ⊆ RTCOfferAnswerOptions
+    axiom RTCBundlePolicy ⊆ String
+    axiom RTCDTMFSender ⊆ EventTarget
+    axiom RTCDTMFToneChangeEvent ⊆ Event
+    axiom RTCDTMFToneChangeEventInit ⊆ EventInit
+    axiom RTCDataChannel ⊆ EventTarget
+    axiom RTCDataChannelEvent ⊆ Event
+    axiom RTCDataChannelEventInit ⊆ EventInit
+    axiom RTCDataChannelState ⊆ String
+    axiom RTCDegradationPreference ⊆ String
+    axiom RTCDtlsRole ⊆ String
+    axiom RTCDtlsTransport ⊆ EventTarget
+    axiom RTCDtlsTransportState ⊆ String
+    axiom RTCEncodedAudioFrameMetadata ⊆ RTCEncodedFrameMetadata
+    axiom RTCEncodedVideoFrameMetadata ⊆ RTCEncodedFrameMetadata
+    axiom RTCError ⊆ DOMException
+    axiom RTCErrorDetailType ⊆ String
+    axiom RTCErrorEvent ⊆ Event
+    axiom RTCErrorEventInit ⊆ EventInit
+    axiom RTCIceCandidatePairStats ⊆ RTCStats
+    axiom RTCIceCandidateType ⊆ String
+    axiom RTCIceComponent ⊆ String
+    axiom RTCIceConnectionState ⊆ String
+    axiom RTCIceGathererState ⊆ String
+    axiom RTCIceGatheringState ⊆ String
+    axiom RTCIceProtocol ⊆ String
+    axiom RTCIceRole ⊆ String
+    axiom RTCIceTcpCandidateType ⊆ String
+    axiom RTCIceTransport ⊆ EventTarget
+    axiom RTCIceTransportPolicy ⊆ String
+    axiom RTCIceTransportState ⊆ String
+    axiom RTCInboundRtpStreamStats ⊆ RTCReceivedRtpStreamStats
+    axiom RTCLocalIceCandidateInit ⊆ RTCIceCandidateInit
+    axiom RTCOfferOptions ⊆ RTCOfferAnswerOptions
+    axiom RTCOutboundRtpStreamStats ⊆ RTCSentRtpStreamStats
+    axiom RTCPeerConnection ⊆ EventTarget
+    axiom RTCPeerConnectionIceErrorEvent ⊆ Event
+    axiom RTCPeerConnectionIceErrorEventInit ⊆ EventInit
+    axiom RTCPeerConnectionIceEvent ⊆ Event
+    axiom RTCPeerConnectionIceEventInit ⊆ EventInit
+    axiom RTCPeerConnectionState ⊆ String
+    axiom RTCPriorityType ⊆ String
+    axiom RTCQualityLimitationReason ⊆ String
+    axiom RTCReceivedRtpStreamStats ⊆ RTCRtpStreamStats
+    axiom RTCRtcpMuxPolicy ⊆ String
+    axiom RTCRtpCodecParameters ⊆ RTCRtpCodec
+    axiom RTCRtpEncodingParameters ⊆ RTCRtpCodingParameters
+    axiom RTCRtpReceiveParameters ⊆ RTCRtpParameters
+    axiom RTCRtpSendParameters ⊆ RTCRtpParameters
+    axiom RTCRtpStreamStats ⊆ RTCStats
+    axiom RTCRtpSynchronizationSource ⊆ RTCRtpContributingSource
+    axiom RTCRtpTransceiverDirection ⊆ String
+    axiom RTCSctpTransport ⊆ EventTarget
+    axiom RTCSctpTransportState ⊆ String
+    axiom RTCSdpType ⊆ String
+    axiom RTCSentRtpStreamStats ⊆ RTCRtpStreamStats
+    axiom RTCSignalingState ⊆ String
+    axiom RTCStatsIceCandidatePairState ⊆ String
+    axiom RTCStatsType ⊆ String
+    axiom RTCTrackEvent ⊆ Event
+    axiom RTCTrackEventInit ⊆ EventInit
+    axiom RTCTransportStats ⊆ RTCStats
+    axiom RadioNodeList ⊆ NodeList
+    axiom ReadableStreamReaderMode ⊆ String
+    axiom ReadableStreamType ⊆ String
+    axiom ReadyState ⊆ String
+    axiom RecordingState ⊆ String
+    axiom RedEyeReduction ⊆ String
+    axiom ReferrerPolicy ⊆ String
+    axiom RemotePlayback ⊆ EventTarget
+    axiom RemotePlaybackState ⊆ String
+    axiom RequestCache ⊆ String
+    axiom RequestCredentials ⊆ String
+    axiom RequestDestination ⊆ String
+    axiom RequestMode ⊆ String
+    axiom RequestPriority ⊆ String
+    axiom RequestRedirect ⊆ String
+    axiom ResidentKeyRequirement ⊆ String
+    axiom ResizeObserverBoxOptions ⊆ String
+    axiom ResizeQuality ⊆ String
+    axiom ResponseType ⊆ String
+    axiom RsaHashedImportParams ⊆ Algorithm
+    axiom RsaHashedKeyAlgorithm ⊆ RsaKeyAlgorithm
+    axiom RsaHashedKeyGenParams ⊆ RsaKeyGenParams
+    axiom RsaKeyAlgorithm ⊆ KeyAlgorithm
+    axiom RsaKeyGenParams ⊆ Algorithm
+    axiom RsaOaepParams ⊆ Algorithm
+    axiom RsaPssParams ⊆ Algorithm
+    axiom SVGAElement ⊆ SVGGraphicsElement
+    axiom SVGAnimateElement ⊆ SVGAnimationElement
+    axiom SVGAnimateMotionElement ⊆ SVGAnimationElement
+    axiom SVGAnimateTransformElement ⊆ SVGAnimationElement
+    axiom SVGAnimationElement ⊆ SVGElement
+    axiom SVGCircleElement ⊆ SVGGeometryElement
+    axiom SVGClipPathElement ⊆ SVGElement
+    axiom SVGComponentTransferFunctionElement ⊆ SVGElement
+    axiom SVGDefsElement ⊆ SVGGraphicsElement
+    axiom SVGDescElement ⊆ SVGElement
+    axiom SVGElement ⊆ Element
+    axiom SVGEllipseElement ⊆ SVGGeometryElement
+    axiom SVGFEBlendElement ⊆ SVGElement
+    axiom SVGFEColorMatrixElement ⊆ SVGElement
+    axiom SVGFEComponentTransferElement ⊆ SVGElement
+    axiom SVGFECompositeElement ⊆ SVGElement
+    axiom SVGFEConvolveMatrixElement ⊆ SVGElement
+    axiom SVGFEDiffuseLightingElement ⊆ SVGElement
+    axiom SVGFEDisplacementMapElement ⊆ SVGElement
+    axiom SVGFEDistantLightElement ⊆ SVGElement
+    axiom SVGFEDropShadowElement ⊆ SVGElement
+    axiom SVGFEFloodElement ⊆ SVGElement
+    axiom SVGFEFuncAElement ⊆ SVGComponentTransferFunctionElement
+    axiom SVGFEFuncBElement ⊆ SVGComponentTransferFunctionElement
+    axiom SVGFEFuncGElement ⊆ SVGComponentTransferFunctionElement
+    axiom SVGFEFuncRElement ⊆ SVGComponentTransferFunctionElement
+    axiom SVGFEGaussianBlurElement ⊆ SVGElement
+    axiom SVGFEImageElement ⊆ SVGElement
+    axiom SVGFEMergeElement ⊆ SVGElement
+    axiom SVGFEMergeNodeElement ⊆ SVGElement
+    axiom SVGFEMorphologyElement ⊆ SVGElement
+    axiom SVGFEOffsetElement ⊆ SVGElement
+    axiom SVGFEPointLightElement ⊆ SVGElement
+    axiom SVGFESpecularLightingElement ⊆ SVGElement
+    axiom SVGFESpotLightElement ⊆ SVGElement
+    axiom SVGFETileElement ⊆ SVGElement
+    axiom SVGFETurbulenceElement ⊆ SVGElement
+    axiom SVGFilterElement ⊆ SVGElement
+    axiom SVGForeignObjectElement ⊆ SVGGraphicsElement
+    axiom SVGGElement ⊆ SVGGraphicsElement
+    axiom SVGGeometryElement ⊆ SVGGraphicsElement
+    axiom SVGGradientElement ⊆ SVGElement
+    axiom SVGGraphicsElement ⊆ SVGElement
+    axiom SVGImageElement ⊆ SVGGraphicsElement
+    axiom SVGLineElement ⊆ SVGGeometryElement
+    axiom SVGLinearGradientElement ⊆ SVGGradientElement
+    axiom SVGMPathElement ⊆ SVGElement
+    axiom SVGMarkerElement ⊆ SVGElement
+    axiom SVGMaskElement ⊆ SVGElement
+    axiom SVGMetadataElement ⊆ SVGElement
+    axiom SVGPathElement ⊆ SVGGeometryElement
+    axiom SVGPatternElement ⊆ SVGElement
+    axiom SVGPolygonElement ⊆ SVGGeometryElement
+    axiom SVGPolylineElement ⊆ SVGGeometryElement
+    axiom SVGRadialGradientElement ⊆ SVGGradientElement
+    axiom SVGRectElement ⊆ SVGGeometryElement
+    axiom SVGSVGElement ⊆ SVGGraphicsElement
+    axiom SVGScriptElement ⊆ SVGElement
+    axiom SVGSetElement ⊆ SVGAnimationElement
+    axiom SVGStopElement ⊆ SVGElement
+    axiom SVGStyleElement ⊆ SVGElement
+    axiom SVGSwitchElement ⊆ SVGGraphicsElement
+    axiom SVGSymbolElement ⊆ SVGGraphicsElement
+    axiom SVGTSpanElement ⊆ SVGTextPositioningElement
+    axiom SVGTextContentElement ⊆ SVGGraphicsElement
+    axiom SVGTextElement ⊆ SVGTextPositioningElement
+    axiom SVGTextPathElement ⊆ SVGTextContentElement
+    axiom SVGTextPositioningElement ⊆ SVGTextContentElement
+    axiom SVGTitleElement ⊆ SVGElement
+    axiom SVGUseElement ⊆ SVGGraphicsElement
+    axiom SVGViewElement ⊆ SVGElement
+    axiom SanitizerElementNamespaceWithAttributes ⊆ SanitizerElementNamespace
+    axiom SanitizerPresets ⊆ String
+    axiom ScreenOrientation ⊆ EventTarget
+    axiom ScriptProcessorNode ⊆ AudioNode
+    axiom ScrollAxis ⊆ String
+    axiom ScrollBehavior ⊆ String
+    axiom ScrollIntoViewOptions ⊆ ScrollOptions
+    axiom ScrollLogicalPosition ⊆ String
+    axiom ScrollRestoration ⊆ String
+    axiom ScrollSetting ⊆ String
+    axiom ScrollTimeline ⊆ AnimationTimeline
+    axiom ScrollToOptions ⊆ ScrollOptions
+    axiom SecurityPolicyViolationEvent ⊆ Event
+    axiom SecurityPolicyViolationEventDisposition ⊆ String
+    axiom SecurityPolicyViolationEventInit ⊆ EventInit
+    axiom SelectionMode ⊆ String
+    axiom Serial ⊆ EventTarget
+    axiom SerialPort ⊆ EventTarget
+    axiom ServiceWorker ⊆ EventTarget
+    axiom ServiceWorkerContainer ⊆ EventTarget
+    axiom ServiceWorkerRegistration ⊆ EventTarget
+    axiom ServiceWorkerState ⊆ String
+    axiom ServiceWorkerUpdateViaCache ⊆ String
+    axiom ShadowRoot ⊆ DocumentFragment
+    axiom ShadowRootMode ⊆ String
+    axiom SharedWorker ⊆ EventTarget
+    axiom SlotAssignmentMode ⊆ String
+    axiom SourceBuffer ⊆ EventTarget
+    axiom SourceBufferList ⊆ EventTarget
+    axiom SpeechRecognition ⊆ EventTarget
+    axiom SpeechRecognitionAvailabilityStatus ⊆ String
+    axiom SpeechRecognitionErrorCode ⊆ String
+    axiom SpeechRecognitionErrorEvent ⊆ Event
+    axiom SpeechRecognitionErrorEventInit ⊆ EventInit
+    axiom SpeechRecognitionEvent ⊆ Event
+    axiom SpeechRecognitionEventInit ⊆ EventInit
+    axiom SpeechRecognitionQuality ⊆ String
+    axiom SpeechSynthesis ⊆ EventTarget
+    axiom SpeechSynthesisErrorCode ⊆ String
+    axiom SpeechSynthesisErrorEvent ⊆ SpeechSynthesisEvent
+    axiom SpeechSynthesisErrorEventInit ⊆ SpeechSynthesisEventInit
+    axiom SpeechSynthesisEvent ⊆ Event
+    axiom SpeechSynthesisEventInit ⊆ EventInit
+    axiom SpeechSynthesisUtterance ⊆ EventTarget
+    axiom StereoPannerNode ⊆ AudioNode
+    axiom StereoPannerOptions ⊆ AudioNodeOptions
+    axiom StorageEvent ⊆ Event
+    axiom StorageEventInit ⊆ EventInit
+    axiom StylePropertyMap ⊆ StylePropertyMapReadOnly
+    axiom SubmitEvent ⊆ Event
+    axiom SubmitEventInit ⊆ EventInit
+    axiom TaskController ⊆ AbortController
+    axiom TaskPriority ⊆ String
+    axiom TaskPriorityChangeEvent ⊆ Event
+    axiom TaskPriorityChangeEventInit ⊆ EventInit
+    axiom TaskSignal ⊆ AbortSignal
+    axiom Text ⊆ CharacterData
+    axiom TextEvent ⊆ UIEvent
+    axiom TextTrack ⊆ EventTarget
+    axiom TextTrackCue ⊆ EventTarget
+    axiom TextTrackKind ⊆ String
+    axiom TextTrackList ⊆ EventTarget
+    axiom TextTrackMode ⊆ String
+    axiom ToggleEvent ⊆ Event
+    axiom ToggleEventInit ⊆ EventInit
+    axiom TogglePopoverOptions ⊆ ShowPopoverOptions
+    axiom TouchEvent ⊆ UIEvent
+    axiom TouchEventInit ⊆ EventModifierInit
+    axiom TouchType ⊆ String
+    axiom TrackEvent ⊆ Event
+    axiom TrackEventInit ⊆ EventInit
+    axiom TransferFunction ⊆ String
+    axiom TransitionEvent ⊆ Event
+    axiom TransitionEventInit ⊆ EventInit
+    axiom UIEvent ⊆ Event
+    axiom UIEventInit ⊆ EventInit
+    axiom UserVerificationRequirement ⊆ String
+    axiom VTTCue ⊆ TextTrackCue
+    axiom VideoColorPrimaries ⊆ String
+    axiom VideoDecoder ⊆ EventTarget
+    axiom VideoEncoder ⊆ EventTarget
+    axiom VideoEncoderBitrateMode ⊆ String
+    axiom VideoFacingModeEnum ⊆ String
+    axiom VideoMatrixCoefficients ⊆ String
+    axiom VideoPixelFormat ⊆ String
+    axiom VideoTransferCharacteristics ⊆ String
+    axiom ViewTimeline ⊆ ScrollTimeline
+    axiom VisualViewport ⊆ EventTarget
+    axiom WakeLockSentinel ⊆ EventTarget
+    axiom WakeLockType ⊆ String
+    axiom WaveShaperNode ⊆ AudioNode
+    axiom WaveShaperOptions ⊆ AudioNodeOptions
+    axiom WebGLContextEvent ⊆ Event
+    axiom WebGLContextEventInit ⊆ EventInit
+    axiom WebGLPowerPreference ⊆ String
+    axiom WebSocket ⊆ EventTarget
+    axiom WebTransportCongestionControl ⊆ String
+    axiom WebTransportDatagramsWritable ⊆ WritableStream
+    axiom WebTransportError ⊆ DOMException
+    axiom WebTransportErrorSource ⊆ String
+    axiom WebTransportReceiveStream ⊆ ReadableStream
+    axiom WebTransportReliabilityMode ⊆ String
+    axiom WebTransportSendStream ⊆ WritableStream
+    axiom WebTransportSendStreamOptions ⊆ WebTransportSendOptions
+    axiom WheelEvent ⊆ MouseEvent
+    axiom WheelEventInit ⊆ MouseEventInit
+    axiom Window ⊆ EventTarget
+    axiom WindowPostMessageOptions ⊆ StructuredSerializeOptions
+    axiom Worker ⊆ EventTarget
+    axiom WorkerType ⊆ String
+    axiom WriteCommandType ⊆ String
+    axiom XMLDocument ⊆ Document
+    axiom XMLHttpRequest ⊆ XMLHttpRequestEventTarget
+    axiom XMLHttpRequestEventTarget ⊆ EventTarget
+    axiom XMLHttpRequestResponseType ⊆ String
+    axiom XMLHttpRequestUpload ⊆ XMLHttpRequestEventTarget
+}

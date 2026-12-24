@@ -1,0 +1,52 @@
+AudioConfiguration	dictionary AudioConfiguration {};	interface AudioConfiguration {
+AudioConfiguration.contentType	required DOMString contentType;	contentType: string;
+AudioConfiguration.channels	DOMString channels;	channels?: string;
+AudioConfiguration.bitrate	unsigned long long bitrate;	bitrate?: number;
+AudioConfiguration.samplerate	unsigned long samplerate;	samplerate?: number;
+AudioConfiguration.spatialRendering	boolean spatialRendering;	spatialRendering?: boolean;
+ColorGamut	enum ColorGamut { "srgb", "p3", "rec2020" };	type ColorGamut = "p3" | "rec2020" | "srgb";
+HdrMetadataType	enum HdrMetadataType { "smpteSt2086", "smpteSt2094-10", "smpteSt2094-40" };	type HdrMetadataType = "smpteSt2086" | "smpteSt2094-10" | "smpteSt2094-40";
+KeySystemTrackConfiguration	dictionary KeySystemTrackConfiguration {};	interface KeySystemTrackConfiguration {
+KeySystemTrackConfiguration.robustness	DOMString robustness = "";	robustness?: string;
+MediaCapabilities	interface MediaCapabilities {};	interface MediaCapabilities {
+MediaCapabilities.decodingInfo	Promise<MediaCapabilitiesDecodingInfo> decodingInfo(MediaDecodingConfiguration configuration);	decodingInfo(configuration: MediaDecodingConfiguration): Promise<MediaCapabilitiesDecodingInfo>;
+MediaCapabilities.encodingInfo	Promise<MediaCapabilitiesEncodingInfo> encodingInfo(MediaEncodingConfiguration configuration);	encodingInfo(configuration: MediaEncodingConfiguration): Promise<MediaCapabilitiesEncodingInfo>;
+MediaCapabilitiesDecodingInfo	dictionary MediaCapabilitiesDecodingInfo : MediaCapabilitiesInfo {};	interface MediaCapabilitiesDecodingInfo extends MediaCapabilitiesInfo {
+MediaCapabilitiesDecodingInfo.keySystemAccess	required MediaKeySystemAccess? keySystemAccess;	keySystemAccess: MediaKeySystemAccess | null;
+MediaCapabilitiesDecodingInfo.configuration	required MediaDecodingConfiguration configuration;	-
+MediaCapabilitiesEncodingInfo	dictionary MediaCapabilitiesEncodingInfo : MediaCapabilitiesInfo {};	interface MediaCapabilitiesEncodingInfo extends MediaCapabilitiesInfo {
+MediaCapabilitiesEncodingInfo.configuration	required MediaEncodingConfiguration configuration;	-
+MediaCapabilitiesInfo	dictionary MediaCapabilitiesInfo {};	interface MediaCapabilitiesInfo {
+MediaCapabilitiesInfo.supported	required boolean supported;	supported: boolean;
+MediaCapabilitiesInfo.smooth	required boolean smooth;	smooth: boolean;
+MediaCapabilitiesInfo.powerEfficient	required boolean powerEfficient;	powerEfficient: boolean;
+MediaCapabilitiesKeySystemConfiguration	dictionary MediaCapabilitiesKeySystemConfiguration {};	interface MediaCapabilitiesKeySystemConfiguration {
+MediaCapabilitiesKeySystemConfiguration.keySystem	required DOMString keySystem;	keySystem: string;
+MediaCapabilitiesKeySystemConfiguration.initDataType	DOMString initDataType = "";	initDataType?: string;
+MediaCapabilitiesKeySystemConfiguration.distinctiveIdentifier	MediaKeysRequirement distinctiveIdentifier = "optional";	distinctiveIdentifier?: MediaKeysRequirement;
+MediaCapabilitiesKeySystemConfiguration.persistentState	MediaKeysRequirement persistentState = "optional";	persistentState?: MediaKeysRequirement;
+MediaCapabilitiesKeySystemConfiguration.sessionTypes	sequence<DOMString> sessionTypes;	sessionTypes?: string[];
+MediaCapabilitiesKeySystemConfiguration.audio	KeySystemTrackConfiguration audio;	audio?: KeySystemTrackConfiguration;
+MediaCapabilitiesKeySystemConfiguration.video	KeySystemTrackConfiguration video;	video?: KeySystemTrackConfiguration;
+MediaConfiguration	dictionary MediaConfiguration {};	interface MediaConfiguration {
+MediaConfiguration.video	VideoConfiguration video;	video?: VideoConfiguration;
+MediaConfiguration.audio	AudioConfiguration audio;	audio?: AudioConfiguration;
+MediaDecodingConfiguration	dictionary MediaDecodingConfiguration : MediaConfiguration {};	interface MediaDecodingConfiguration extends MediaConfiguration {
+MediaDecodingConfiguration.type	required MediaDecodingType type;	type: MediaDecodingType;
+MediaDecodingConfiguration.keySystemConfiguration	MediaCapabilitiesKeySystemConfiguration keySystemConfiguration;	keySystemConfiguration?: MediaCapabilitiesKeySystemConfiguration;
+MediaDecodingType	enum MediaDecodingType { "file", "media-source", "webrtc" };	type MediaDecodingType = "file" | "media-source" | "webrtc";
+MediaEncodingConfiguration	dictionary MediaEncodingConfiguration : MediaConfiguration {};	interface MediaEncodingConfiguration extends MediaConfiguration {
+MediaEncodingConfiguration.type	required MediaEncodingType type;	type: MediaEncodingType;
+MediaEncodingType	enum MediaEncodingType { "record", "webrtc" };	type MediaEncodingType = "record" | "webrtc";
+TransferFunction	enum TransferFunction { "srgb", "pq", "hlg" };	type TransferFunction = "hlg" | "pq" | "srgb";
+VideoConfiguration	dictionary VideoConfiguration {};	interface VideoConfiguration {
+VideoConfiguration.contentType	required DOMString contentType;	contentType: string;
+VideoConfiguration.width	required unsigned long width;	width: number;
+VideoConfiguration.height	required unsigned long height;	height: number;
+VideoConfiguration.bitrate	required unsigned long long bitrate;	bitrate: number;
+VideoConfiguration.framerate	required double framerate;	framerate: number;
+VideoConfiguration.hasAlphaChannel	boolean hasAlphaChannel;	hasAlphaChannel?: boolean;
+VideoConfiguration.hdrMetadataType	HdrMetadataType hdrMetadataType;	hdrMetadataType?: HdrMetadataType;
+VideoConfiguration.colorGamut	ColorGamut colorGamut;	colorGamut?: ColorGamut;
+VideoConfiguration.transferFunction	TransferFunction transferFunction;	transferFunction?: TransferFunction;
+VideoConfiguration.scalabilityMode	DOMString scalabilityMode;	scalabilityMode?: string;

@@ -1,0 +1,27 @@
+module browser/OrientationLockType {
+    pub fn any() (browser.OrientationLockType) pure { host expr "\"any\"" }
+    pub fn natural() (browser.OrientationLockType) pure { host expr "\"natural\"" }
+    pub fn landscape() (browser.OrientationLockType) pure { host expr "\"landscape\"" }
+    pub fn portrait() (browser.OrientationLockType) pure { host expr "\"portrait\"" }
+    pub fn portrait_primary() (browser.OrientationLockType) pure { host expr "\"portrait-primary\"" }
+    pub fn portrait_secondary() (browser.OrientationLockType) pure { host expr "\"portrait-secondary\"" }
+    pub fn landscape_primary() (browser.OrientationLockType) pure { host expr "\"landscape-primary\"" }
+    pub fn landscape_secondary() (browser.OrientationLockType) pure { host expr "\"landscape-secondary\"" }
+}
+
+module browser/OrientationType {
+    pub fn portrait_primary() (browser.OrientationType) pure { host expr "\"portrait-primary\"" }
+    pub fn portrait_secondary() (browser.OrientationType) pure { host expr "\"portrait-secondary\"" }
+    pub fn landscape_primary() (browser.OrientationType) pure { host expr "\"landscape-primary\"" }
+    pub fn landscape_secondary() (browser.OrientationType) pure { host expr "\"landscape-secondary\"" }
+}
+
+module browser/ScreenOrientation {
+    pub fn lock(self ∈ browser.ScreenOrientation, orientation ∈ browser.OrientationLockType) (browser.Promise(browser.Value)) { host expr "${self}.lock(${orientation})" }
+    pub fn unlock(self ∈ browser.ScreenOrientation) () { host stmt "${self}.unlock()" }
+    pub fn type(self ∈ browser.ScreenOrientation) (browser.OrientationType) { host expr "${self}.type" }
+    pub fn angle(self ∈ browser.ScreenOrientation) (0..65535) { host expr "${self}.angle" }
+    pub fn set_onchange(self ∈ browser.ScreenOrientation, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onchange = ${value}" }
+    pub fn set_onchange_null(self ∈ browser.ScreenOrientation) () { host stmt "${self}.onchange = null" }
+}
+

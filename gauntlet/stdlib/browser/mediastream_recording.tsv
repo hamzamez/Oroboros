@@ -1,0 +1,33 @@
+BitrateMode	enum BitrateMode { "constant", "variable" };	type BitrateMode = "constant" | "variable";
+BlobEvent	interface BlobEvent : Event {};	interface BlobEvent extends Event {
+BlobEvent.new	constructor(DOMString type, BlobEventInit eventInitDict);	new(type: string, eventInitDict: BlobEventInit): BlobEvent;
+BlobEvent.data	readonly attribute Blob data;	readonly data: Blob;
+BlobEvent.timecode	readonly attribute DOMHighResTimeStamp timecode;	readonly timecode: DOMHighResTimeStamp;
+BlobEventInit	dictionary BlobEventInit : EventInit {};	interface BlobEventInit extends EventInit {
+BlobEventInit.data	required Blob data;	data: Blob;
+BlobEventInit.timecode	DOMHighResTimeStamp timecode;	timecode?: DOMHighResTimeStamp;
+MediaRecorder	interface MediaRecorder : EventTarget {};	interface MediaRecorder extends EventTarget {
+MediaRecorder.new	constructor(MediaStream stream, optional MediaRecorderOptions options = {});	new(stream: MediaStream, options?: MediaRecorderOptions): MediaRecorder;
+MediaRecorder.stream	readonly attribute MediaStream stream;	readonly stream: MediaStream;
+MediaRecorder.mimeType	readonly attribute DOMString mimeType;	readonly mimeType: string;
+MediaRecorder.state	readonly attribute RecordingState state;	readonly state: RecordingState;
+MediaRecorder.onstart	attribute EventHandler onstart;	onstart: ((this: MediaRecorder, ev: Event) => any) | null;
+MediaRecorder.onstop	attribute EventHandler onstop;	onstop: ((this: MediaRecorder, ev: Event) => any) | null;
+MediaRecorder.ondataavailable	attribute EventHandler ondataavailable;	ondataavailable: ((this: MediaRecorder, ev: BlobEvent) => any) | null;
+MediaRecorder.onpause	attribute EventHandler onpause;	onpause: ((this: MediaRecorder, ev: Event) => any) | null;
+MediaRecorder.onresume	attribute EventHandler onresume;	onresume: ((this: MediaRecorder, ev: Event) => any) | null;
+MediaRecorder.onerror	attribute EventHandler onerror;	onerror: ((this: MediaRecorder, ev: ErrorEvent) => any) | null;
+MediaRecorder.videoBitsPerSecond	readonly attribute unsigned long videoBitsPerSecond;	readonly videoBitsPerSecond: number;
+MediaRecorder.audioBitsPerSecond	readonly attribute unsigned long audioBitsPerSecond;	readonly audioBitsPerSecond: number;
+MediaRecorder.start	undefined start(optional unsigned long timeslice);	start(timeslice?: number): void;
+MediaRecorder.stop	undefined stop();	stop(): void;
+MediaRecorder.pause	undefined pause();	pause(): void;
+MediaRecorder.resume	undefined resume();	resume(): void;
+MediaRecorder.requestData	undefined requestData();	requestData(): void;
+MediaRecorder.isTypeSupported	static boolean isTypeSupported(DOMString type);	isTypeSupported(type: string): boolean;
+MediaRecorderOptions	dictionary MediaRecorderOptions {};	interface MediaRecorderOptions {
+MediaRecorderOptions.mimeType	DOMString mimeType = "";	mimeType?: string;
+MediaRecorderOptions.audioBitsPerSecond	unsigned long audioBitsPerSecond;	audioBitsPerSecond?: number;
+MediaRecorderOptions.videoBitsPerSecond	unsigned long videoBitsPerSecond;	videoBitsPerSecond?: number;
+MediaRecorderOptions.bitsPerSecond	unsigned long bitsPerSecond;	bitsPerSecond?: number;
+RecordingState	enum RecordingState { "inactive", "recording", "paused" };	type RecordingState = "inactive" | "paused" | "recording";

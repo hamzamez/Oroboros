@@ -1,0 +1,13 @@
+# Where the two accounts differ of a member, which is right, and why (webidl/agree.go).
+DeviceOrientationEvent.requestPermission	WebIDL	the parameter is newer than TypeScript's line, and one given to a function that reads none is not read
+Document.createElement	WebIDL	the text is an old way to say an element's `is`, which the standard keeps and TypeScript leaves out
+Document.body	WebIDL	TypeScript asks for an element; null is taken, and throws as any element that is no body does
+HTMLElement.hidden	WebIDL	a number and a null are taken as a truth value, which TypeScript leaves out
+HTMLScriptElement.textContent	WebIDL	null is taken as the empty text, which TypeScript leaves out
+MouseEvent.initMouseEvent	WebIDL	the view may be null, which TypeScript leaves out
+OfflineAudioContext.startRendering	WebIDL	the parameter is newer than TypeScript's line, and one given to a function that reads none is not read
+OfflineAudioContextOptions.length	WebIDL	null is taken where the context has another length, newer than TypeScript's line
+ProcessingInstruction.new	WebIDL	the constructor is newer than TypeScript's line, and throws in an engine without it
+RTCEncodedAudioFrame.new	WebIDL	TypeScript has no line for the parameters
+RTCEncodedVideoFrame.new	WebIDL	TypeScript has no line for the parameters
+SubtleCrypto.importKey	WebIDL	TypeScript splits the format from the key it goes with; a format given another's key is refused by the promise

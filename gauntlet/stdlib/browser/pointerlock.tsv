@@ -1,0 +1,2 @@
+PointerLockOptions	dictionary PointerLockOptions {};	interface PointerLockOptions {
+PointerLockOptions.unadjustedMovement	boolean unadjustedMovement = false;	unadjustedMovement?: boolean;

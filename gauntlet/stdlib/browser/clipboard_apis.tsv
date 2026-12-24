@@ -1,0 +1,21 @@
+Clipboard	interface Clipboard : EventTarget {};	interface Clipboard extends EventTarget {
+Clipboard.read	Promise<ClipboardItems> read(optional ClipboardUnsanitizedFormats formats = {});	read(): Promise<ClipboardItems>;
+Clipboard.readText	Promise<DOMString> readText();	readText(): Promise<string>;
+Clipboard.write	Promise<undefined> write(ClipboardItems data);	write(data: ClipboardItems): Promise<void>;
+Clipboard.writeText	Promise<undefined> writeText(DOMString data);	writeText(data: string): Promise<void>;
+ClipboardEvent	interface ClipboardEvent : Event {};	interface ClipboardEvent extends Event {
+ClipboardEvent.new	constructor(DOMString type, optional ClipboardEventInit eventInitDict = {});	new(type: string, eventInitDict?: ClipboardEventInit): ClipboardEvent;
+ClipboardEvent.clipboardData	readonly attribute DataTransfer? clipboardData;	readonly clipboardData: DataTransfer | null;
+ClipboardEventInit	dictionary ClipboardEventInit : EventInit {};	interface ClipboardEventInit extends EventInit {
+ClipboardEventInit.clipboardData	DataTransfer? clipboardData = null;	clipboardData?: DataTransfer | null;
+ClipboardItem	interface ClipboardItem {};	interface ClipboardItem {
+ClipboardItem.new	constructor(record<DOMString, ClipboardItemData> items, optional ClipboardItemOptions options = {});	new(items: Record<string, string | Blob | PromiseLike<string | Blob>>, options?: ClipboardItemOptions): ClipboardItem;
+ClipboardItem.presentationStyle	readonly attribute PresentationStyle presentationStyle;	readonly presentationStyle: PresentationStyle;
+ClipboardItem.types	readonly attribute FrozenArray<DOMString> types;	readonly types: ReadonlyArray<string>;
+ClipboardItem.getType	Promise<Blob> getType(DOMString type);	getType(type: string): Promise<Blob>;
+ClipboardItem.supports	static boolean supports(DOMString type);	supports(type: string): boolean;
+ClipboardItemData	typedef Promise<(DOMString or Blob)> ClipboardItemData;	type ClipboardItemData = Promise<string | Blob>;
+ClipboardItemOptions	dictionary ClipboardItemOptions {};	interface ClipboardItemOptions {
+ClipboardItemOptions.presentationStyle	PresentationStyle presentationStyle = "unspecified";	presentationStyle?: PresentationStyle;
+ClipboardItems	typedef sequence<ClipboardItem> ClipboardItems;	type ClipboardItems = ClipboardItem[];
+PresentationStyle	enum PresentationStyle { "unspecified", "inline", "attachment" };	type PresentationStyle = "attachment" | "inline" | "unspecified";

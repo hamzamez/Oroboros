@@ -1,0 +1,4 @@
+PerformancePaintTiming	interface PerformancePaintTiming : PerformanceEntry {};	interface PerformancePaintTiming extends PerformanceEntry, PaintTimingMixin {
+PerformancePaintTiming.toJSON	object toJSON();	toJSON(): any;
+PerformancePaintTiming.paintTime	readonly attribute DOMHighResTimeStamp paintTime;	readonly paintTime: DOMHighResTimeStamp;
+PerformancePaintTiming.presentationTime	readonly attribute DOMHighResTimeStamp? presentationTime;	readonly presentationTime: DOMHighResTimeStamp | null;

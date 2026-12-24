@@ -1,0 +1,11 @@
+module browser/IdleDeadline {
+    pub fn timeRemaining(self ∈ browser.IdleDeadline) (F64) { host expr "${self}.timeRemaining()" }
+    pub fn didTimeout(self ∈ browser.IdleDeadline) (Bool) { host expr "${self}.didTimeout" }
+}
+
+module browser/IdleRequestOptions {
+    pub fn new() (browser.IdleRequestOptions) { host expr "({})" }
+    pub fn timeout(self ∈ browser.IdleRequestOptions) (Option(0..2^32-1)) { host expr "(${self}.timeout ?? null)" }
+    pub fn set_timeout(self ∈ browser.IdleRequestOptions, value ∈ 0..2^32-1) () { host stmt "${self}.timeout = ${value}" }
+}
+

@@ -1,0 +1,3 @@
+AacBitstreamFormat	enum AacBitstreamFormat { "aac", "adts" };	type AacBitstreamFormat = "aac" | "adts";
+AacEncoderConfig	dictionary AacEncoderConfig {};	interface AacEncoderConfig {
+AacEncoderConfig.format	AacBitstreamFormat format = "aac";	format?: AacBitstreamFormat;

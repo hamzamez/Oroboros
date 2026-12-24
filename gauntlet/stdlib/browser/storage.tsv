@@ -1,0 +1,8 @@
+StorageEstimate	dictionary StorageEstimate {};	interface StorageEstimate {
+StorageEstimate.usage	unsigned long long usage;	usage?: number;
+StorageEstimate.quota	unsigned long long quota;	quota?: number;
+StorageManager	interface StorageManager {};	interface StorageManager {
+StorageManager.getDirectory	Promise<FileSystemDirectoryHandle> getDirectory();	getDirectory(): Promise<FileSystemDirectoryHandle>;
+StorageManager.persisted	Promise<boolean> persisted();	persisted(): Promise<boolean>;
+StorageManager.persist	Promise<boolean> persist();	persist(): Promise<boolean>;
+StorageManager.estimate	Promise<StorageEstimate> estimate();	estimate(): Promise<StorageEstimate>;

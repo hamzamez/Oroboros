@@ -1,0 +1,32 @@
+module browser/PerformanceMark {
+    pub fn new(markName ∈ String) (browser.PerformanceMark) { host expr "new PerformanceMark(${markName})" }
+    pub fn new2(markName ∈ String, markOptions ∈ browser.PerformanceMarkOptions) (browser.PerformanceMark) { host expr "new PerformanceMark(${markName}, ${markOptions})" }
+    pub fn detail(self ∈ browser.PerformanceMark) (browser.Value) { host expr "${self}.detail" }
+}
+
+module browser/PerformanceMarkOptions {
+    pub fn new() (browser.PerformanceMarkOptions) { host expr "({})" }
+    pub fn detail(self ∈ browser.PerformanceMarkOptions) (Option(browser.Value)) { host expr "(${self}.detail ?? null)" }
+    pub fn set_detail(self ∈ browser.PerformanceMarkOptions, value ∈ browser.Value) () { host stmt "${self}.detail = ${value}" }
+    pub fn startTime(self ∈ browser.PerformanceMarkOptions) (Option(F64)) { host expr "(${self}.startTime ?? null)" }
+    pub fn set_startTime(self ∈ browser.PerformanceMarkOptions, value ∈ F64) () { host stmt "${self}.startTime = ${value}" }
+}
+
+module browser/PerformanceMeasure {
+    pub fn detail(self ∈ browser.PerformanceMeasure) (browser.Value) { host expr "${self}.detail" }
+}
+
+module browser/PerformanceMeasureOptions {
+    pub fn new() (browser.PerformanceMeasureOptions) { host expr "({})" }
+    pub fn detail(self ∈ browser.PerformanceMeasureOptions) (Option(browser.Value)) { host expr "(${self}.detail ?? null)" }
+    pub fn set_detail(self ∈ browser.PerformanceMeasureOptions, value ∈ browser.Value) () { host stmt "${self}.detail = ${value}" }
+    pub fn start(self ∈ browser.PerformanceMeasureOptions) (Option(browser.Value)) { host expr "(${self}.start ?? null)" }
+    pub fn set_start(self ∈ browser.PerformanceMeasureOptions, value ∈ String) () { host stmt "${self}.start = ${value}" }
+    pub fn set_start_F64(self ∈ browser.PerformanceMeasureOptions, value ∈ F64) () { host stmt "${self}.start = ${value}" }
+    pub fn duration(self ∈ browser.PerformanceMeasureOptions) (Option(F64)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.PerformanceMeasureOptions, value ∈ F64) () { host stmt "${self}.duration = ${value}" }
+    pub fn end(self ∈ browser.PerformanceMeasureOptions) (Option(browser.Value)) { host expr "(${self}.end ?? null)" }
+    pub fn set_end(self ∈ browser.PerformanceMeasureOptions, value ∈ String) () { host stmt "${self}.end = ${value}" }
+    pub fn set_end_F64(self ∈ browser.PerformanceMeasureOptions, value ∈ F64) () { host stmt "${self}.end = ${value}" }
+}
+

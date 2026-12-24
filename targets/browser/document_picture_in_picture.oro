@@ -1,0 +1,31 @@
+module browser/DocumentPictureInPicture {
+    pub fn requestWindow(self ∈ browser.DocumentPictureInPicture) (browser.Promise(browser.Window)) { host expr "${self}.requestWindow()" }
+    pub fn requestWindow1(self ∈ browser.DocumentPictureInPicture, options ∈ browser.DocumentPictureInPictureOptions) (browser.Promise(browser.Window)) { host expr "${self}.requestWindow(${options})" }
+    pub fn window(self ∈ browser.DocumentPictureInPicture) (browser.Window) { host expr "${self}.window" }
+    pub fn set_onenter(self ∈ browser.DocumentPictureInPicture, value ∈ fn(ev ∈ browser.DocumentPictureInPictureEvent) () ordered) () { host stmt "${self}.onenter = ${value}" }
+    pub fn set_onenter_null(self ∈ browser.DocumentPictureInPicture) () { host stmt "${self}.onenter = null" }
+}
+
+module browser/DocumentPictureInPictureEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.DocumentPictureInPictureEventInit) (browser.DocumentPictureInPictureEvent) { host expr "new DocumentPictureInPictureEvent(${type}, ${eventInitDict})" }
+    pub fn window(self ∈ browser.DocumentPictureInPictureEvent) (browser.Window) { host expr "${self}.window" }
+}
+
+module browser/DocumentPictureInPictureEventInit {
+    pub fn new(window ∈ browser.Window) (browser.DocumentPictureInPictureEventInit) { host expr "({ window: ${window} })" }
+    pub fn window(self ∈ browser.DocumentPictureInPictureEventInit) (browser.Window) { host expr "${self}.window" }
+    pub fn set_window(self ∈ browser.DocumentPictureInPictureEventInit, value ∈ browser.Window) () { host stmt "${self}.window = ${value}" }
+}
+
+module browser/DocumentPictureInPictureOptions {
+    pub fn new() (browser.DocumentPictureInPictureOptions) { host expr "({})" }
+    pub fn width(self ∈ browser.DocumentPictureInPictureOptions) (Option(0..2^53-1)) { host expr "(${self}.width ?? null)" }
+    pub fn set_width(self ∈ browser.DocumentPictureInPictureOptions, value ∈ 0..2^53-1) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.DocumentPictureInPictureOptions) (Option(0..2^53-1)) { host expr "(${self}.height ?? null)" }
+    pub fn set_height(self ∈ browser.DocumentPictureInPictureOptions, value ∈ 0..2^53-1) () { host stmt "${self}.height = ${value}" }
+    pub fn disallowReturnToOpener(self ∈ browser.DocumentPictureInPictureOptions) (Option(Bool)) { host expr "(${self}.disallowReturnToOpener ?? null)" }
+    pub fn set_disallowReturnToOpener(self ∈ browser.DocumentPictureInPictureOptions, value ∈ Bool) () { host stmt "${self}.disallowReturnToOpener = ${value}" }
+    pub fn preferInitialWindowPlacement(self ∈ browser.DocumentPictureInPictureOptions) (Option(Bool)) { host expr "(${self}.preferInitialWindowPlacement ?? null)" }
+    pub fn set_preferInitialWindowPlacement(self ∈ browser.DocumentPictureInPictureOptions, value ∈ Bool) () { host stmt "${self}.preferInitialWindowPlacement = ${value}" }
+}
+

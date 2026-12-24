@@ -1,0 +1,4 @@
+module browser/CSSNestedDeclarations {
+    pub fn style(self ∈ browser.CSSNestedDeclarations) (browser.CSSStyleProperties) { host expr "${self}.style" }
+}
+

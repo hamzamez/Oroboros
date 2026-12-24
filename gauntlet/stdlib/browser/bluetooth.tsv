@@ -1,0 +1,4 @@
+BluetoothCharacteristicUUID	typedef (DOMString or unsigned long) BluetoothCharacteristicUUID;	
+BluetoothDescriptorUUID	typedef (DOMString or unsigned long) BluetoothDescriptorUUID;	
+BluetoothServiceUUID	typedef (DOMString or unsigned long) BluetoothServiceUUID;	type BluetoothServiceUUID = string | number;
+UUID	typedef DOMString UUID;	

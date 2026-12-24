@@ -1,0 +1,2 @@
+CSSNestedDeclarations	interface CSSNestedDeclarations : CSSRule {};	interface CSSNestedDeclarations extends CSSRule {
+CSSNestedDeclarations.style	readonly attribute CSSStyleProperties style;	get style(): CSSStyleDeclaration; ┃ set style(cssText: string);

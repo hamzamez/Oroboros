@@ -1,0 +1,699 @@
+module browser/AnalyserNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.AnalyserNode) { host expr "new AnalyserNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.AnalyserOptions) (browser.AnalyserNode) { host expr "new AnalyserNode(${context}, ${options})" }
+    pub fn getFloatFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64)) () { host stmt "${self}.getFloatFrequencyData(new Float32Array(${array}))" }
+    pub fn getByteFrequencyData(self ∈ browser.AnalyserNode, `array` ∈ Array(0..255)) () { host stmt "${self}.getByteFrequencyData(${array})" }
+    pub fn getFloatTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(F64)) () { host stmt "${self}.getFloatTimeDomainData(new Float32Array(${array}))" }
+    pub fn getByteTimeDomainData(self ∈ browser.AnalyserNode, `array` ∈ Array(0..255)) () { host stmt "${self}.getByteTimeDomainData(${array})" }
+    pub fn fftSize(self ∈ browser.AnalyserNode) (0..2^32-1) { host expr "${self}.fftSize" }
+    pub fn set_fftSize(self ∈ browser.AnalyserNode, value ∈ 0..2^32-1) () { host stmt "${self}.fftSize = ${value}" }
+    pub fn frequencyBinCount(self ∈ browser.AnalyserNode) (0..2^32-1) { host expr "${self}.frequencyBinCount" }
+    pub fn minDecibels(self ∈ browser.AnalyserNode) (F64) { host expr "${self}.minDecibels" }
+    pub fn set_minDecibels(self ∈ browser.AnalyserNode, value ∈ F64) () { host stmt "${self}.minDecibels = ${value}" }
+    pub fn maxDecibels(self ∈ browser.AnalyserNode) (F64) { host expr "${self}.maxDecibels" }
+    pub fn set_maxDecibels(self ∈ browser.AnalyserNode, value ∈ F64) () { host stmt "${self}.maxDecibels = ${value}" }
+    pub fn smoothingTimeConstant(self ∈ browser.AnalyserNode) (F64) { host expr "${self}.smoothingTimeConstant" }
+    pub fn set_smoothingTimeConstant(self ∈ browser.AnalyserNode, value ∈ F64) () { host stmt "${self}.smoothingTimeConstant = ${value}" }
+}
+
+module browser/AnalyserOptions {
+    pub fn new() (browser.AnalyserOptions) { host expr "({})" }
+    pub fn fftSize(self ∈ browser.AnalyserOptions) (Option(0..2^32-1)) { host expr "(${self}.fftSize ?? null)" }
+    pub fn set_fftSize(self ∈ browser.AnalyserOptions, value ∈ 0..2^32-1) () { host stmt "${self}.fftSize = ${value}" }
+    pub fn maxDecibels(self ∈ browser.AnalyserOptions) (Option(F64)) { host expr "(${self}.maxDecibels ?? null)" }
+    pub fn set_maxDecibels(self ∈ browser.AnalyserOptions, value ∈ F64) () { host stmt "${self}.maxDecibels = ${value}" }
+    pub fn minDecibels(self ∈ browser.AnalyserOptions) (Option(F64)) { host expr "(${self}.minDecibels ?? null)" }
+    pub fn set_minDecibels(self ∈ browser.AnalyserOptions, value ∈ F64) () { host stmt "${self}.minDecibels = ${value}" }
+    pub fn smoothingTimeConstant(self ∈ browser.AnalyserOptions) (Option(F64)) { host expr "(${self}.smoothingTimeConstant ?? null)" }
+    pub fn set_smoothingTimeConstant(self ∈ browser.AnalyserOptions, value ∈ F64) () { host stmt "${self}.smoothingTimeConstant = ${value}" }
+}
+
+module browser/AudioBuffer {
+    pub fn new(options ∈ browser.AudioBufferOptions) (browser.AudioBuffer) { host expr "new AudioBuffer(${options})" }
+    pub fn sampleRate(self ∈ browser.AudioBuffer) (F64) { host expr "${self}.sampleRate" }
+    pub fn length(self ∈ browser.AudioBuffer) (0..2^32-1) { host expr "${self}.length" }
+    pub fn duration(self ∈ browser.AudioBuffer) (F64) { host expr "${self}.duration" }
+    pub fn numberOfChannels(self ∈ browser.AudioBuffer) (0..2^32-1) { host expr "${self}.numberOfChannels" }
+    pub fn getChannelData(self ∈ browser.AudioBuffer, channel ∈ 0..2^32-1) (Array(F64)) { host expr "${self}.getChannelData(${channel})" }
+    pub fn copyFromChannel(self ∈ browser.AudioBuffer, destination ∈ Array(F64), channelNumber ∈ 0..2^32-1) () { host stmt "${self}.copyFromChannel(new Float32Array(${destination}), ${channelNumber})" }
+    pub fn copyFromChannel3(self ∈ browser.AudioBuffer, destination ∈ Array(F64), channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () { host stmt "${self}.copyFromChannel(new Float32Array(${destination}), ${channelNumber}, ${bufferOffset})" }
+    pub fn copyToChannel(self ∈ browser.AudioBuffer, source ∈ Array(F64), channelNumber ∈ 0..2^32-1) () { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber})" }
+    pub fn copyToChannel3(self ∈ browser.AudioBuffer, source ∈ Array(F64), channelNumber ∈ 0..2^32-1, bufferOffset ∈ 0..2^32-1) () { host stmt "${self}.copyToChannel(new Float32Array(${source}), ${channelNumber}, ${bufferOffset})" }
+}
+
+module browser/AudioBufferOptions {
+    pub fn new(length ∈ 0..2^32-1, sampleRate ∈ F64) (browser.AudioBufferOptions) { host expr "({ length: ${length}, sampleRate: ${sampleRate} })" }
+    pub fn numberOfChannels(self ∈ browser.AudioBufferOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfChannels ?? null)" }
+    pub fn set_numberOfChannels(self ∈ browser.AudioBufferOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfChannels = ${value}" }
+    pub fn length(self ∈ browser.AudioBufferOptions) (0..2^32-1) { host expr "${self}.length" }
+    pub fn set_length(self ∈ browser.AudioBufferOptions, value ∈ 0..2^32-1) () { host stmt "${self}.length = ${value}" }
+    pub fn sampleRate(self ∈ browser.AudioBufferOptions) (F64) { host expr "${self}.sampleRate" }
+    pub fn set_sampleRate(self ∈ browser.AudioBufferOptions, value ∈ F64) () { host stmt "${self}.sampleRate = ${value}" }
+}
+
+module browser/AudioBufferSourceNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.AudioBufferSourceNode) { host expr "new AudioBufferSourceNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.AudioBufferSourceOptions) (browser.AudioBufferSourceNode) { host expr "new AudioBufferSourceNode(${context}, ${options})" }
+    pub fn buffer(self ∈ browser.AudioBufferSourceNode) (Option(browser.AudioBuffer)) { host expr "${self}.buffer" }
+    pub fn set_buffer(self ∈ browser.AudioBufferSourceNode, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
+    pub fn set_buffer_null(self ∈ browser.AudioBufferSourceNode) () { host stmt "${self}.buffer = null" }
+    pub fn playbackRate(self ∈ browser.AudioBufferSourceNode) (browser.AudioParam) { host expr "${self}.playbackRate" }
+    pub fn detune(self ∈ browser.AudioBufferSourceNode) (browser.AudioParam) { host expr "${self}.detune" }
+    pub fn `loop`(self ∈ browser.AudioBufferSourceNode) (Bool) { host expr "${self}.loop" }
+    pub fn set_loop(self ∈ browser.AudioBufferSourceNode, value ∈ Bool) () { host stmt "${self}.loop = ${value}" }
+    pub fn loopStart(self ∈ browser.AudioBufferSourceNode) (F64) { host expr "${self}.loopStart" }
+    pub fn set_loopStart(self ∈ browser.AudioBufferSourceNode, value ∈ F64) () { host stmt "${self}.loopStart = ${value}" }
+    pub fn loopEnd(self ∈ browser.AudioBufferSourceNode) (F64) { host expr "${self}.loopEnd" }
+    pub fn set_loopEnd(self ∈ browser.AudioBufferSourceNode, value ∈ F64) () { host stmt "${self}.loopEnd = ${value}" }
+    pub fn start(self ∈ browser.AudioBufferSourceNode) () { host stmt "${self}.start()" }
+    pub fn start1(self ∈ browser.AudioBufferSourceNode, when ∈ F64) () { host stmt "${self}.start(${when})" }
+    pub fn start2(self ∈ browser.AudioBufferSourceNode, when ∈ F64, offset ∈ F64) () { host stmt "${self}.start(${when}, ${offset})" }
+    pub fn start3(self ∈ browser.AudioBufferSourceNode, when ∈ F64, offset ∈ F64, duration ∈ F64) () { host stmt "${self}.start(${when}, ${offset}, ${duration})" }
+}
+
+module browser/AudioBufferSourceOptions {
+    pub fn new() (browser.AudioBufferSourceOptions) { host expr "({})" }
+    pub fn buffer(self ∈ browser.AudioBufferSourceOptions) (Option(browser.AudioBuffer)) { host expr "(${self}.buffer ?? null)" }
+    pub fn set_buffer(self ∈ browser.AudioBufferSourceOptions, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
+    pub fn set_buffer_null(self ∈ browser.AudioBufferSourceOptions) () { host stmt "${self}.buffer = null" }
+    pub fn detune(self ∈ browser.AudioBufferSourceOptions) (Option(F64)) { host expr "(${self}.detune ?? null)" }
+    pub fn set_detune(self ∈ browser.AudioBufferSourceOptions, value ∈ F64) () { host stmt "${self}.detune = ${value}" }
+    pub fn `loop`(self ∈ browser.AudioBufferSourceOptions) (Option(Bool)) { host expr "(${self}.loop ?? null)" }
+    pub fn set_loop(self ∈ browser.AudioBufferSourceOptions, value ∈ Bool) () { host stmt "${self}.loop = ${value}" }
+    pub fn loopEnd(self ∈ browser.AudioBufferSourceOptions) (Option(F64)) { host expr "(${self}.loopEnd ?? null)" }
+    pub fn set_loopEnd(self ∈ browser.AudioBufferSourceOptions, value ∈ F64) () { host stmt "${self}.loopEnd = ${value}" }
+    pub fn loopStart(self ∈ browser.AudioBufferSourceOptions) (Option(F64)) { host expr "(${self}.loopStart ?? null)" }
+    pub fn set_loopStart(self ∈ browser.AudioBufferSourceOptions, value ∈ F64) () { host stmt "${self}.loopStart = ${value}" }
+    pub fn playbackRate(self ∈ browser.AudioBufferSourceOptions) (Option(F64)) { host expr "(${self}.playbackRate ?? null)" }
+    pub fn set_playbackRate(self ∈ browser.AudioBufferSourceOptions, value ∈ F64) () { host stmt "${self}.playbackRate = ${value}" }
+}
+
+module browser/AudioContext {
+    pub fn new() (browser.AudioContext) { host expr "new AudioContext()" }
+    pub fn new1(contextOptions ∈ browser.AudioContextOptions) (browser.AudioContext) { host expr "new AudioContext(${contextOptions})" }
+    pub fn baseLatency(self ∈ browser.AudioContext) (F64) { host expr "${self}.baseLatency" }
+    pub fn outputLatency(self ∈ browser.AudioContext) (F64) { host expr "${self}.outputLatency" }
+    pub fn getOutputTimestamp(self ∈ browser.AudioContext) (browser.AudioTimestamp) { host expr "${self}.getOutputTimestamp()" }
+    pub fn resume(self ∈ browser.AudioContext) (browser.Promise(browser.Value)) { host expr "${self}.resume()" }
+    pub fn suspend(self ∈ browser.AudioContext) (browser.Promise(browser.Value)) { host expr "${self}.suspend()" }
+    pub fn close(self ∈ browser.AudioContext) (browser.Promise(browser.Value)) { host expr "${self}.close()" }
+    pub fn createMediaElementSource(self ∈ browser.AudioContext, mediaElement ∈ browser.HTMLMediaElement) (browser.MediaElementAudioSourceNode) { host expr "${self}.createMediaElementSource(${mediaElement})" }
+    pub fn createMediaStreamSource(self ∈ browser.AudioContext, mediaStream ∈ browser.MediaStream) (browser.MediaStreamAudioSourceNode) { host expr "${self}.createMediaStreamSource(${mediaStream})" }
+    pub fn createMediaStreamDestination(self ∈ browser.AudioContext) (browser.MediaStreamAudioDestinationNode) { host expr "${self}.createMediaStreamDestination()" }
+}
+
+module browser/AudioContextLatencyCategory {
+    pub fn balanced() (browser.AudioContextLatencyCategory) pure { host expr "\"balanced\"" }
+    pub fn interactive() (browser.AudioContextLatencyCategory) pure { host expr "\"interactive\"" }
+    pub fn playback() (browser.AudioContextLatencyCategory) pure { host expr "\"playback\"" }
+}
+
+module browser/AudioContextOptions {
+    pub fn new() (browser.AudioContextOptions) { host expr "({})" }
+    pub fn latencyHint(self ∈ browser.AudioContextOptions) (Option(browser.Value)) { host expr "(${self}.latencyHint ?? null)" }
+    pub fn set_latencyHint(self ∈ browser.AudioContextOptions, value ∈ browser.AudioContextLatencyCategory) () { host stmt "${self}.latencyHint = ${value}" }
+    pub fn set_latencyHint_F64(self ∈ browser.AudioContextOptions, value ∈ F64) () { host stmt "${self}.latencyHint = ${value}" }
+    pub fn sampleRate(self ∈ browser.AudioContextOptions) (Option(F64)) { host expr "(${self}.sampleRate ?? null)" }
+    pub fn set_sampleRate(self ∈ browser.AudioContextOptions, value ∈ F64) () { host stmt "${self}.sampleRate = ${value}" }
+}
+
+module browser/AudioContextState {
+    pub fn suspended() (browser.AudioContextState) pure { host expr "\"suspended\"" }
+    pub fn running() (browser.AudioContextState) pure { host expr "\"running\"" }
+    pub fn closed() (browser.AudioContextState) pure { host expr "\"closed\"" }
+    pub fn interrupted() (browser.AudioContextState) pure { host expr "\"interrupted\"" }
+}
+
+module browser/AudioDestinationNode {
+    pub fn maxChannelCount(self ∈ browser.AudioDestinationNode) (0..2^32-1) { host expr "${self}.maxChannelCount" }
+}
+
+module browser/AudioListener {
+    pub fn positionX(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.positionX" }
+    pub fn positionY(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.positionY" }
+    pub fn positionZ(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.positionZ" }
+    pub fn forwardX(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.forwardX" }
+    pub fn forwardY(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.forwardY" }
+    pub fn forwardZ(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.forwardZ" }
+    pub fn upX(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.upX" }
+    pub fn upY(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.upY" }
+    pub fn upZ(self ∈ browser.AudioListener) (browser.AudioParam) { host expr "${self}.upZ" }
+    pub fn setPosition(self ∈ browser.AudioListener, x ∈ F64, y ∈ F64, z ∈ F64) () { host stmt "${self}.setPosition(${x}, ${y}, ${z})" }
+    pub fn setOrientation(self ∈ browser.AudioListener, x ∈ F64, y ∈ F64, z ∈ F64, xUp ∈ F64, yUp ∈ F64, zUp ∈ F64) () { host stmt "${self}.setOrientation(${x}, ${y}, ${z}, ${xUp}, ${yUp}, ${zUp})" }
+}
+
+module browser/AudioNode {
+    pub fn connect(self ∈ browser.AudioNode, destinationNode ∈ browser.AudioNode) (browser.AudioNode) { host expr "${self}.connect(${destinationNode})" }
+    pub fn connect2(self ∈ browser.AudioNode, destinationNode ∈ browser.AudioNode, output ∈ 0..2^32-1) (browser.AudioNode) { host expr "${self}.connect(${destinationNode}, ${output})" }
+    pub fn connect3(self ∈ browser.AudioNode, destinationNode ∈ browser.AudioNode, output ∈ 0..2^32-1, input ∈ 0..2^32-1) (browser.AudioNode) { host expr "${self}.connect(${destinationNode}, ${output}, ${input})" }
+    pub fn connect_AudioParam(self ∈ browser.AudioNode, destinationParam ∈ browser.AudioParam) () { host stmt "${self}.connect(${destinationParam})" }
+    pub fn connect2_AudioParam(self ∈ browser.AudioNode, destinationParam ∈ browser.AudioParam, output ∈ 0..2^32-1) () { host stmt "${self}.connect(${destinationParam}, ${output})" }
+    pub fn disconnect(self ∈ browser.AudioNode) () { host stmt "${self}.disconnect()" }
+    pub fn disconnect1(self ∈ browser.AudioNode, output ∈ 0..2^32-1) () { host stmt "${self}.disconnect(${output})" }
+    pub fn disconnect1_AudioNode(self ∈ browser.AudioNode, destinationNode ∈ browser.AudioNode) () { host stmt "${self}.disconnect(${destinationNode})" }
+    pub fn disconnect2(self ∈ browser.AudioNode, destinationNode ∈ browser.AudioNode, output ∈ 0..2^32-1) () { host stmt "${self}.disconnect(${destinationNode}, ${output})" }
+    pub fn disconnect3(self ∈ browser.AudioNode, destinationNode ∈ browser.AudioNode, output ∈ 0..2^32-1, input ∈ 0..2^32-1) () { host stmt "${self}.disconnect(${destinationNode}, ${output}, ${input})" }
+    pub fn disconnect1_AudioParam(self ∈ browser.AudioNode, destinationParam ∈ browser.AudioParam) () { host stmt "${self}.disconnect(${destinationParam})" }
+    pub fn disconnect2_AudioParam(self ∈ browser.AudioNode, destinationParam ∈ browser.AudioParam, output ∈ 0..2^32-1) () { host stmt "${self}.disconnect(${destinationParam}, ${output})" }
+    pub fn context(self ∈ browser.AudioNode) (browser.BaseAudioContext) { host expr "${self}.context" }
+    pub fn numberOfInputs(self ∈ browser.AudioNode) (0..2^32-1) { host expr "${self}.numberOfInputs" }
+    pub fn numberOfOutputs(self ∈ browser.AudioNode) (0..2^32-1) { host expr "${self}.numberOfOutputs" }
+    pub fn channelCount(self ∈ browser.AudioNode) (0..2^32-1) { host expr "${self}.channelCount" }
+    pub fn set_channelCount(self ∈ browser.AudioNode, value ∈ 0..2^32-1) () { host stmt "${self}.channelCount = ${value}" }
+    pub fn channelCountMode(self ∈ browser.AudioNode) (browser.ChannelCountMode) { host expr "${self}.channelCountMode" }
+    pub fn set_channelCountMode(self ∈ browser.AudioNode, value ∈ browser.ChannelCountMode) () { host stmt "${self}.channelCountMode = ${value}" }
+    pub fn channelInterpretation(self ∈ browser.AudioNode) (browser.ChannelInterpretation) { host expr "${self}.channelInterpretation" }
+    pub fn set_channelInterpretation(self ∈ browser.AudioNode, value ∈ browser.ChannelInterpretation) () { host stmt "${self}.channelInterpretation = ${value}" }
+}
+
+module browser/AudioNodeOptions {
+    pub fn new() (browser.AudioNodeOptions) { host expr "({})" }
+    pub fn channelCount(self ∈ browser.AudioNodeOptions) (Option(0..2^32-1)) { host expr "(${self}.channelCount ?? null)" }
+    pub fn set_channelCount(self ∈ browser.AudioNodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.channelCount = ${value}" }
+    pub fn channelCountMode(self ∈ browser.AudioNodeOptions) (Option(browser.ChannelCountMode)) { host expr "(${self}.channelCountMode ?? null)" }
+    pub fn set_channelCountMode(self ∈ browser.AudioNodeOptions, value ∈ browser.ChannelCountMode) () { host stmt "${self}.channelCountMode = ${value}" }
+    pub fn channelInterpretation(self ∈ browser.AudioNodeOptions) (Option(browser.ChannelInterpretation)) { host expr "(${self}.channelInterpretation ?? null)" }
+    pub fn set_channelInterpretation(self ∈ browser.AudioNodeOptions, value ∈ browser.ChannelInterpretation) () { host stmt "${self}.channelInterpretation = ${value}" }
+}
+
+module browser/AudioParam {
+    pub fn value(self ∈ browser.AudioParam) (F64) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.AudioParam, value ∈ F64) () { host stmt "${self}.value = ${value}" }
+    pub fn automationRate(self ∈ browser.AudioParam) (browser.AutomationRate) { host expr "${self}.automationRate" }
+    pub fn set_automationRate(self ∈ browser.AudioParam, value ∈ browser.AutomationRate) () { host stmt "${self}.automationRate = ${value}" }
+    pub fn defaultValue(self ∈ browser.AudioParam) (F64) { host expr "${self}.defaultValue" }
+    pub fn minValue(self ∈ browser.AudioParam) (F64) { host expr "${self}.minValue" }
+    pub fn maxValue(self ∈ browser.AudioParam) (F64) { host expr "${self}.maxValue" }
+    pub fn setValueAtTime(self ∈ browser.AudioParam, value ∈ F64, startTime ∈ F64) (browser.AudioParam) { host expr "${self}.setValueAtTime(${value}, ${startTime})" }
+    pub fn linearRampToValueAtTime(self ∈ browser.AudioParam, value ∈ F64, endTime ∈ F64) (browser.AudioParam) { host expr "${self}.linearRampToValueAtTime(${value}, ${endTime})" }
+    pub fn exponentialRampToValueAtTime(self ∈ browser.AudioParam, value ∈ F64, endTime ∈ F64) (browser.AudioParam) { host expr "${self}.exponentialRampToValueAtTime(${value}, ${endTime})" }
+    pub fn setTargetAtTime(self ∈ browser.AudioParam, target ∈ F64, startTime ∈ F64, timeConstant ∈ F64) (browser.AudioParam) { host expr "${self}.setTargetAtTime(${target}, ${startTime}, ${timeConstant})" }
+    pub fn setValueCurveAtTime(self ∈ browser.AudioParam, values ∈ Array(F64), startTime ∈ F64, duration ∈ F64) (browser.AudioParam) ensure values' == values && values' ↦ _ { host expr "${self}.setValueCurveAtTime(${values}, ${startTime}, ${duration})" }
+    pub fn cancelScheduledValues(self ∈ browser.AudioParam, cancelTime ∈ F64) (browser.AudioParam) { host expr "${self}.cancelScheduledValues(${cancelTime})" }
+    pub fn cancelAndHoldAtTime(self ∈ browser.AudioParam, cancelTime ∈ F64) (browser.AudioParam) { host expr "${self}.cancelAndHoldAtTime(${cancelTime})" }
+}
+
+module browser/AudioParamMap {
+    pub fn keys(self ∈ browser.AudioParamMap) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.AudioParamMap, callback ∈ fn(value ∈ browser.AudioParam, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.AudioParamMap) (r ∈ Array(browser.AudioParam)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.AudioParamMap) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.AudioParamMap, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.AudioParamMap, key ∈ String) (Option(browser.AudioParam)) { host expr "(${self}.get(${key}) ?? null)" }
+}
+
+module browser/AudioProcessingEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.AudioProcessingEventInit) (browser.AudioProcessingEvent) { host expr "new AudioProcessingEvent(${type}, ${eventInitDict})" }
+    pub fn playbackTime(self ∈ browser.AudioProcessingEvent) (F64) { host expr "${self}.playbackTime" }
+    pub fn inputBuffer(self ∈ browser.AudioProcessingEvent) (browser.AudioBuffer) { host expr "${self}.inputBuffer" }
+    pub fn outputBuffer(self ∈ browser.AudioProcessingEvent) (browser.AudioBuffer) { host expr "${self}.outputBuffer" }
+}
+
+module browser/AudioProcessingEventInit {
+    pub fn new(playbackTime ∈ F64, inputBuffer ∈ browser.AudioBuffer, outputBuffer ∈ browser.AudioBuffer) (browser.AudioProcessingEventInit) { host expr "({ playbackTime: ${playbackTime}, inputBuffer: ${inputBuffer}, outputBuffer: ${outputBuffer} })" }
+    pub fn playbackTime(self ∈ browser.AudioProcessingEventInit) (F64) { host expr "${self}.playbackTime" }
+    pub fn set_playbackTime(self ∈ browser.AudioProcessingEventInit, value ∈ F64) () { host stmt "${self}.playbackTime = ${value}" }
+    pub fn inputBuffer(self ∈ browser.AudioProcessingEventInit) (browser.AudioBuffer) { host expr "${self}.inputBuffer" }
+    pub fn set_inputBuffer(self ∈ browser.AudioProcessingEventInit, value ∈ browser.AudioBuffer) () { host stmt "${self}.inputBuffer = ${value}" }
+    pub fn outputBuffer(self ∈ browser.AudioProcessingEventInit) (browser.AudioBuffer) { host expr "${self}.outputBuffer" }
+    pub fn set_outputBuffer(self ∈ browser.AudioProcessingEventInit, value ∈ browser.AudioBuffer) () { host stmt "${self}.outputBuffer = ${value}" }
+}
+
+module browser/AudioScheduledSourceNode {
+    pub fn set_onended(self ∈ browser.AudioScheduledSourceNode, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onended = ${value}" }
+    pub fn set_onended_null(self ∈ browser.AudioScheduledSourceNode) () { host stmt "${self}.onended = null" }
+    pub fn start(self ∈ browser.AudioScheduledSourceNode) () { host stmt "${self}.start()" }
+    pub fn start1(self ∈ browser.AudioScheduledSourceNode, when ∈ F64) () { host stmt "${self}.start(${when})" }
+    pub fn stop(self ∈ browser.AudioScheduledSourceNode) () { host stmt "${self}.stop()" }
+    pub fn stop1(self ∈ browser.AudioScheduledSourceNode, when ∈ F64) () { host stmt "${self}.stop(${when})" }
+}
+
+module browser/AudioTimestamp {
+    pub fn new() (browser.AudioTimestamp) { host expr "({})" }
+    pub fn contextTime(self ∈ browser.AudioTimestamp) (Option(F64)) { host expr "(${self}.contextTime ?? null)" }
+    pub fn set_contextTime(self ∈ browser.AudioTimestamp, value ∈ F64) () { host stmt "${self}.contextTime = ${value}" }
+    pub fn performanceTime(self ∈ browser.AudioTimestamp) (Option(F64)) { host expr "(${self}.performanceTime ?? null)" }
+    pub fn set_performanceTime(self ∈ browser.AudioTimestamp, value ∈ F64) () { host stmt "${self}.performanceTime = ${value}" }
+}
+
+module browser/AudioWorkletNode {
+    pub fn new(context ∈ browser.BaseAudioContext, name ∈ String) (browser.AudioWorkletNode) { host expr "new AudioWorkletNode(${context}, ${name})" }
+    pub fn new3(context ∈ browser.BaseAudioContext, name ∈ String, options ∈ browser.AudioWorkletNodeOptions) (browser.AudioWorkletNode) { host expr "new AudioWorkletNode(${context}, ${name}, ${options})" }
+    pub fn parameters(self ∈ browser.AudioWorkletNode) (browser.AudioParamMap) { host expr "${self}.parameters" }
+    pub fn port(self ∈ browser.AudioWorkletNode) (browser.MessagePort) { host expr "${self}.port" }
+    pub fn set_onprocessorerror(self ∈ browser.AudioWorkletNode, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onprocessorerror = ${value}" }
+    pub fn set_onprocessorerror_null(self ∈ browser.AudioWorkletNode) () { host stmt "${self}.onprocessorerror = null" }
+}
+
+module browser/AudioWorkletNodeOptions {
+    pub fn new() (browser.AudioWorkletNodeOptions) { host expr "({})" }
+    pub fn numberOfInputs(self ∈ browser.AudioWorkletNodeOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfInputs ?? null)" }
+    pub fn set_numberOfInputs(self ∈ browser.AudioWorkletNodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfInputs = ${value}" }
+    pub fn numberOfOutputs(self ∈ browser.AudioWorkletNodeOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfOutputs ?? null)" }
+    pub fn set_numberOfOutputs(self ∈ browser.AudioWorkletNodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfOutputs = ${value}" }
+    pub fn outputChannelCount(self ∈ browser.AudioWorkletNodeOptions) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "(${self}.outputChannelCount ?? null)" }
+    pub fn set_outputChannelCount(self ∈ browser.AudioWorkletNodeOptions, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.outputChannelCount = ${value}" }
+    pub fn parameterData(self ∈ browser.AudioWorkletNodeOptions) (Option(browser.Record)) { host expr "(${self}.parameterData ?? null)" }
+    pub fn set_parameterData(self ∈ browser.AudioWorkletNodeOptions, value ∈ browser.Record) () { host stmt "${self}.parameterData = ${value}" }
+    pub fn processorOptions(self ∈ browser.AudioWorkletNodeOptions) (Option(browser.Value)) { host expr "(${self}.processorOptions ?? null)" }
+    pub fn set_processorOptions(self ∈ browser.AudioWorkletNodeOptions, value ∈ browser.Value) () { host stmt "${self}.processorOptions = ${value}" }
+}
+
+module browser/AutomationRate {
+    pub fn a_rate() (browser.AutomationRate) pure { host expr "\"a-rate\"" }
+    pub fn k_rate() (browser.AutomationRate) pure { host expr "\"k-rate\"" }
+}
+
+module browser/BaseAudioContext {
+    pub fn destination(self ∈ browser.BaseAudioContext) (browser.AudioDestinationNode) { host expr "${self}.destination" }
+    pub fn sampleRate(self ∈ browser.BaseAudioContext) (F64) { host expr "${self}.sampleRate" }
+    pub fn currentTime(self ∈ browser.BaseAudioContext) (F64) { host expr "${self}.currentTime" }
+    pub fn listener(self ∈ browser.BaseAudioContext) (browser.AudioListener) { host expr "${self}.listener" }
+    pub fn state(self ∈ browser.BaseAudioContext) (browser.AudioContextState) { host expr "${self}.state" }
+    pub fn audioWorklet(self ∈ browser.BaseAudioContext) (browser.AudioWorklet) { host expr "${self}.audioWorklet" }
+    pub fn set_onstatechange(self ∈ browser.BaseAudioContext, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
+    pub fn set_onstatechange_null(self ∈ browser.BaseAudioContext) () { host stmt "${self}.onstatechange = null" }
+    pub fn createAnalyser(self ∈ browser.BaseAudioContext) (browser.AnalyserNode) { host expr "${self}.createAnalyser()" }
+    pub fn createBiquadFilter(self ∈ browser.BaseAudioContext) (browser.BiquadFilterNode) { host expr "${self}.createBiquadFilter()" }
+    pub fn createBuffer(self ∈ browser.BaseAudioContext, numberOfChannels ∈ 0..2^32-1, length ∈ 0..2^32-1, sampleRate ∈ F64) (browser.AudioBuffer) { host expr "${self}.createBuffer(${numberOfChannels}, ${length}, ${sampleRate})" }
+    pub fn createBufferSource(self ∈ browser.BaseAudioContext) (browser.AudioBufferSourceNode) { host expr "${self}.createBufferSource()" }
+    pub fn createChannelMerger(self ∈ browser.BaseAudioContext) (browser.ChannelMergerNode) { host expr "${self}.createChannelMerger()" }
+    pub fn createChannelMerger1(self ∈ browser.BaseAudioContext, numberOfInputs ∈ 0..2^32-1) (browser.ChannelMergerNode) { host expr "${self}.createChannelMerger(${numberOfInputs})" }
+    pub fn createChannelSplitter(self ∈ browser.BaseAudioContext) (browser.ChannelSplitterNode) { host expr "${self}.createChannelSplitter()" }
+    pub fn createChannelSplitter1(self ∈ browser.BaseAudioContext, numberOfOutputs ∈ 0..2^32-1) (browser.ChannelSplitterNode) { host expr "${self}.createChannelSplitter(${numberOfOutputs})" }
+    pub fn createConstantSource(self ∈ browser.BaseAudioContext) (browser.ConstantSourceNode) { host expr "${self}.createConstantSource()" }
+    pub fn createConvolver(self ∈ browser.BaseAudioContext) (browser.ConvolverNode) { host expr "${self}.createConvolver()" }
+    pub fn createDelay(self ∈ browser.BaseAudioContext) (browser.DelayNode) { host expr "${self}.createDelay()" }
+    pub fn createDelay1(self ∈ browser.BaseAudioContext, maxDelayTime ∈ F64) (browser.DelayNode) { host expr "${self}.createDelay(${maxDelayTime})" }
+    pub fn createDynamicsCompressor(self ∈ browser.BaseAudioContext) (browser.DynamicsCompressorNode) { host expr "${self}.createDynamicsCompressor()" }
+    pub fn createGain(self ∈ browser.BaseAudioContext) (browser.GainNode) { host expr "${self}.createGain()" }
+    pub fn createIIRFilter(self ∈ browser.BaseAudioContext, feedforward ∈ Array(F64), feedback ∈ Array(F64)) (browser.IIRFilterNode) ensure feedforward' == feedforward && feedforward' ↦ _ && feedback' == feedback && feedback' ↦ _ { host expr "${self}.createIIRFilter(${feedforward}, ${feedback})" }
+    pub fn createOscillator(self ∈ browser.BaseAudioContext) (browser.OscillatorNode) { host expr "${self}.createOscillator()" }
+    pub fn createPanner(self ∈ browser.BaseAudioContext) (browser.PannerNode) { host expr "${self}.createPanner()" }
+    pub fn createPeriodicWave(self ∈ browser.BaseAudioContext, real ∈ Array(F64), imag ∈ Array(F64)) (browser.PeriodicWave) ensure real' == real && real' ↦ _ && imag' == imag && imag' ↦ _ { host expr "${self}.createPeriodicWave(${real}, ${imag})" }
+    pub fn createPeriodicWave3(self ∈ browser.BaseAudioContext, real ∈ Array(F64), imag ∈ Array(F64), constraints ∈ browser.PeriodicWaveConstraints) (browser.PeriodicWave) ensure real' == real && real' ↦ _ && imag' == imag && imag' ↦ _ { host expr "${self}.createPeriodicWave(${real}, ${imag}, ${constraints})" }
+    pub fn createScriptProcessor(self ∈ browser.BaseAudioContext) (browser.ScriptProcessorNode) { host expr "${self}.createScriptProcessor()" }
+    pub fn createScriptProcessor1(self ∈ browser.BaseAudioContext, bufferSize ∈ 0..2^32-1) (browser.ScriptProcessorNode) { host expr "${self}.createScriptProcessor(${bufferSize})" }
+    pub fn createScriptProcessor2(self ∈ browser.BaseAudioContext, bufferSize ∈ 0..2^32-1, numberOfInputChannels ∈ 0..2^32-1) (browser.ScriptProcessorNode) { host expr "${self}.createScriptProcessor(${bufferSize}, ${numberOfInputChannels})" }
+    pub fn createScriptProcessor3(self ∈ browser.BaseAudioContext, bufferSize ∈ 0..2^32-1, numberOfInputChannels ∈ 0..2^32-1, numberOfOutputChannels ∈ 0..2^32-1) (browser.ScriptProcessorNode) { host expr "${self}.createScriptProcessor(${bufferSize}, ${numberOfInputChannels}, ${numberOfOutputChannels})" }
+    pub fn createStereoPanner(self ∈ browser.BaseAudioContext) (browser.StereoPannerNode) { host expr "${self}.createStereoPanner()" }
+    pub fn createWaveShaper(self ∈ browser.BaseAudioContext) (browser.WaveShaperNode) { host expr "${self}.createWaveShaper()" }
+    pub fn decodeAudioData(self ∈ browser.BaseAudioContext, audioData ∈ browser.ArrayBuffer) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.decodeAudioData(${audioData})" }
+    pub fn decodeAudioData2(self ∈ browser.BaseAudioContext, audioData ∈ browser.ArrayBuffer, successCallback ∈ browser.DecodeSuccessCallback) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.decodeAudioData(${audioData}, ${successCallback})" }
+    pub fn decodeAudioData2_null(self ∈ browser.BaseAudioContext, audioData ∈ browser.ArrayBuffer) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.decodeAudioData(${audioData}, null)" }
+    pub fn decodeAudioData3(self ∈ browser.BaseAudioContext, audioData ∈ browser.ArrayBuffer, successCallback ∈ browser.DecodeSuccessCallback, errorCallback ∈ browser.DecodeErrorCallback) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.decodeAudioData(${audioData}, ${successCallback}, ${errorCallback})" }
+    pub fn decodeAudioData3_null(self ∈ browser.BaseAudioContext, audioData ∈ browser.ArrayBuffer, errorCallback ∈ browser.DecodeErrorCallback) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.decodeAudioData(${audioData}, null, ${errorCallback})" }
+    pub fn decodeAudioData3_DecodeSuccessCallback(self ∈ browser.BaseAudioContext, audioData ∈ browser.ArrayBuffer, successCallback ∈ browser.DecodeSuccessCallback) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.decodeAudioData(${audioData}, ${successCallback}, null)" }
+}
+
+module browser/BiquadFilterNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.BiquadFilterNode) { host expr "new BiquadFilterNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.BiquadFilterOptions) (browser.BiquadFilterNode) { host expr "new BiquadFilterNode(${context}, ${options})" }
+    pub fn type(self ∈ browser.BiquadFilterNode) (browser.BiquadFilterType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.BiquadFilterNode, value ∈ browser.BiquadFilterType) () { host stmt "${self}.type = ${value}" }
+    pub fn frequency(self ∈ browser.BiquadFilterNode) (browser.AudioParam) { host expr "${self}.frequency" }
+    pub fn detune(self ∈ browser.BiquadFilterNode) (browser.AudioParam) { host expr "${self}.detune" }
+    pub fn Q(self ∈ browser.BiquadFilterNode) (browser.AudioParam) { host expr "${self}.Q" }
+    pub fn gain(self ∈ browser.BiquadFilterNode) (browser.AudioParam) { host expr "${self}.gain" }
+    pub fn getFrequencyResponse(self ∈ browser.BiquadFilterNode, frequencyHz ∈ Array(F64), magResponse ∈ Array(F64), phaseResponse ∈ Array(F64)) () { host stmt "${self}.getFrequencyResponse(new Float32Array(${frequencyHz}), new Float32Array(${magResponse}), new Float32Array(${phaseResponse}))" }
+}
+
+module browser/BiquadFilterOptions {
+    pub fn new() (browser.BiquadFilterOptions) { host expr "({})" }
+    pub fn type(self ∈ browser.BiquadFilterOptions) (Option(browser.BiquadFilterType)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.BiquadFilterOptions, value ∈ browser.BiquadFilterType) () { host stmt "${self}.type = ${value}" }
+    pub fn Q(self ∈ browser.BiquadFilterOptions) (Option(F64)) { host expr "(${self}.Q ?? null)" }
+    pub fn set_Q(self ∈ browser.BiquadFilterOptions, value ∈ F64) () { host stmt "${self}.Q = ${value}" }
+    pub fn detune(self ∈ browser.BiquadFilterOptions) (Option(F64)) { host expr "(${self}.detune ?? null)" }
+    pub fn set_detune(self ∈ browser.BiquadFilterOptions, value ∈ F64) () { host stmt "${self}.detune = ${value}" }
+    pub fn frequency(self ∈ browser.BiquadFilterOptions) (Option(F64)) { host expr "(${self}.frequency ?? null)" }
+    pub fn set_frequency(self ∈ browser.BiquadFilterOptions, value ∈ F64) () { host stmt "${self}.frequency = ${value}" }
+    pub fn gain(self ∈ browser.BiquadFilterOptions) (Option(F64)) { host expr "(${self}.gain ?? null)" }
+    pub fn set_gain(self ∈ browser.BiquadFilterOptions, value ∈ F64) () { host stmt "${self}.gain = ${value}" }
+}
+
+module browser/BiquadFilterType {
+    pub fn lowpass() (browser.BiquadFilterType) pure { host expr "\"lowpass\"" }
+    pub fn highpass() (browser.BiquadFilterType) pure { host expr "\"highpass\"" }
+    pub fn bandpass() (browser.BiquadFilterType) pure { host expr "\"bandpass\"" }
+    pub fn lowshelf() (browser.BiquadFilterType) pure { host expr "\"lowshelf\"" }
+    pub fn highshelf() (browser.BiquadFilterType) pure { host expr "\"highshelf\"" }
+    pub fn peaking() (browser.BiquadFilterType) pure { host expr "\"peaking\"" }
+    pub fn notch() (browser.BiquadFilterType) pure { host expr "\"notch\"" }
+    pub fn allpass() (browser.BiquadFilterType) pure { host expr "\"allpass\"" }
+}
+
+module browser/ChannelCountMode {
+    pub fn max() (browser.ChannelCountMode) pure { host expr "\"max\"" }
+    pub fn clamped_max() (browser.ChannelCountMode) pure { host expr "\"clamped-max\"" }
+    pub fn explicit() (browser.ChannelCountMode) pure { host expr "\"explicit\"" }
+}
+
+module browser/ChannelInterpretation {
+    pub fn speakers() (browser.ChannelInterpretation) pure { host expr "\"speakers\"" }
+    pub fn discrete() (browser.ChannelInterpretation) pure { host expr "\"discrete\"" }
+}
+
+module browser/ChannelMergerNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.ChannelMergerNode) { host expr "new ChannelMergerNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.ChannelMergerOptions) (browser.ChannelMergerNode) { host expr "new ChannelMergerNode(${context}, ${options})" }
+}
+
+module browser/ChannelMergerOptions {
+    pub fn new() (browser.ChannelMergerOptions) { host expr "({})" }
+    pub fn numberOfInputs(self ∈ browser.ChannelMergerOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfInputs ?? null)" }
+    pub fn set_numberOfInputs(self ∈ browser.ChannelMergerOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfInputs = ${value}" }
+}
+
+module browser/ChannelSplitterNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.ChannelSplitterNode) { host expr "new ChannelSplitterNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.ChannelSplitterOptions) (browser.ChannelSplitterNode) { host expr "new ChannelSplitterNode(${context}, ${options})" }
+}
+
+module browser/ChannelSplitterOptions {
+    pub fn new() (browser.ChannelSplitterOptions) { host expr "({})" }
+    pub fn numberOfOutputs(self ∈ browser.ChannelSplitterOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfOutputs ?? null)" }
+    pub fn set_numberOfOutputs(self ∈ browser.ChannelSplitterOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfOutputs = ${value}" }
+}
+
+module browser/ConstantSourceNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.ConstantSourceNode) { host expr "new ConstantSourceNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.ConstantSourceOptions) (browser.ConstantSourceNode) { host expr "new ConstantSourceNode(${context}, ${options})" }
+    pub fn offset(self ∈ browser.ConstantSourceNode) (browser.AudioParam) { host expr "${self}.offset" }
+}
+
+module browser/ConstantSourceOptions {
+    pub fn new() (browser.ConstantSourceOptions) { host expr "({})" }
+    pub fn offset(self ∈ browser.ConstantSourceOptions) (Option(F64)) { host expr "(${self}.offset ?? null)" }
+    pub fn set_offset(self ∈ browser.ConstantSourceOptions, value ∈ F64) () { host stmt "${self}.offset = ${value}" }
+}
+
+module browser/ConvolverNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.ConvolverNode) { host expr "new ConvolverNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.ConvolverOptions) (browser.ConvolverNode) { host expr "new ConvolverNode(${context}, ${options})" }
+    pub fn buffer(self ∈ browser.ConvolverNode) (Option(browser.AudioBuffer)) { host expr "${self}.buffer" }
+    pub fn set_buffer(self ∈ browser.ConvolverNode, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
+    pub fn set_buffer_null(self ∈ browser.ConvolverNode) () { host stmt "${self}.buffer = null" }
+    pub fn normalize(self ∈ browser.ConvolverNode) (Bool) { host expr "${self}.normalize" }
+    pub fn set_normalize(self ∈ browser.ConvolverNode, value ∈ Bool) () { host stmt "${self}.normalize = ${value}" }
+}
+
+module browser/ConvolverOptions {
+    pub fn new() (browser.ConvolverOptions) { host expr "({})" }
+    pub fn buffer(self ∈ browser.ConvolverOptions) (Option(browser.AudioBuffer)) { host expr "(${self}.buffer ?? null)" }
+    pub fn set_buffer(self ∈ browser.ConvolverOptions, value ∈ browser.AudioBuffer) () { host stmt "${self}.buffer = ${value}" }
+    pub fn set_buffer_null(self ∈ browser.ConvolverOptions) () { host stmt "${self}.buffer = null" }
+    pub fn disableNormalization(self ∈ browser.ConvolverOptions) (Option(Bool)) { host expr "(${self}.disableNormalization ?? null)" }
+    pub fn set_disableNormalization(self ∈ browser.ConvolverOptions, value ∈ Bool) () { host stmt "${self}.disableNormalization = ${value}" }
+}
+
+module browser/DelayNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.DelayNode) { host expr "new DelayNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.DelayOptions) (browser.DelayNode) { host expr "new DelayNode(${context}, ${options})" }
+    pub fn delayTime(self ∈ browser.DelayNode) (browser.AudioParam) { host expr "${self}.delayTime" }
+}
+
+module browser/DelayOptions {
+    pub fn new() (browser.DelayOptions) { host expr "({})" }
+    pub fn maxDelayTime(self ∈ browser.DelayOptions) (Option(F64)) { host expr "(${self}.maxDelayTime ?? null)" }
+    pub fn set_maxDelayTime(self ∈ browser.DelayOptions, value ∈ F64) () { host stmt "${self}.maxDelayTime = ${value}" }
+    pub fn delayTime(self ∈ browser.DelayOptions) (Option(F64)) { host expr "(${self}.delayTime ?? null)" }
+    pub fn set_delayTime(self ∈ browser.DelayOptions, value ∈ F64) () { host stmt "${self}.delayTime = ${value}" }
+}
+
+module browser/DistanceModelType {
+    pub fn linear() (browser.DistanceModelType) pure { host expr "\"linear\"" }
+    pub fn inverse() (browser.DistanceModelType) pure { host expr "\"inverse\"" }
+    pub fn exponential() (browser.DistanceModelType) pure { host expr "\"exponential\"" }
+}
+
+module browser/DynamicsCompressorNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.DynamicsCompressorNode) { host expr "new DynamicsCompressorNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.DynamicsCompressorOptions) (browser.DynamicsCompressorNode) { host expr "new DynamicsCompressorNode(${context}, ${options})" }
+    pub fn threshold(self ∈ browser.DynamicsCompressorNode) (browser.AudioParam) { host expr "${self}.threshold" }
+    pub fn knee(self ∈ browser.DynamicsCompressorNode) (browser.AudioParam) { host expr "${self}.knee" }
+    pub fn ratio(self ∈ browser.DynamicsCompressorNode) (browser.AudioParam) { host expr "${self}.ratio" }
+    pub fn reduction(self ∈ browser.DynamicsCompressorNode) (F64) { host expr "${self}.reduction" }
+    pub fn attack(self ∈ browser.DynamicsCompressorNode) (browser.AudioParam) { host expr "${self}.attack" }
+    pub fn release(self ∈ browser.DynamicsCompressorNode) (browser.AudioParam) { host expr "${self}.release" }
+}
+
+module browser/DynamicsCompressorOptions {
+    pub fn new() (browser.DynamicsCompressorOptions) { host expr "({})" }
+    pub fn attack(self ∈ browser.DynamicsCompressorOptions) (Option(F64)) { host expr "(${self}.attack ?? null)" }
+    pub fn set_attack(self ∈ browser.DynamicsCompressorOptions, value ∈ F64) () { host stmt "${self}.attack = ${value}" }
+    pub fn knee(self ∈ browser.DynamicsCompressorOptions) (Option(F64)) { host expr "(${self}.knee ?? null)" }
+    pub fn set_knee(self ∈ browser.DynamicsCompressorOptions, value ∈ F64) () { host stmt "${self}.knee = ${value}" }
+    pub fn ratio(self ∈ browser.DynamicsCompressorOptions) (Option(F64)) { host expr "(${self}.ratio ?? null)" }
+    pub fn set_ratio(self ∈ browser.DynamicsCompressorOptions, value ∈ F64) () { host stmt "${self}.ratio = ${value}" }
+    pub fn release(self ∈ browser.DynamicsCompressorOptions) (Option(F64)) { host expr "(${self}.release ?? null)" }
+    pub fn set_release(self ∈ browser.DynamicsCompressorOptions, value ∈ F64) () { host stmt "${self}.release = ${value}" }
+    pub fn threshold(self ∈ browser.DynamicsCompressorOptions) (Option(F64)) { host expr "(${self}.threshold ?? null)" }
+    pub fn set_threshold(self ∈ browser.DynamicsCompressorOptions, value ∈ F64) () { host stmt "${self}.threshold = ${value}" }
+}
+
+module browser/GainNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.GainNode) { host expr "new GainNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.GainOptions) (browser.GainNode) { host expr "new GainNode(${context}, ${options})" }
+    pub fn gain(self ∈ browser.GainNode) (browser.AudioParam) { host expr "${self}.gain" }
+}
+
+module browser/GainOptions {
+    pub fn new() (browser.GainOptions) { host expr "({})" }
+    pub fn gain(self ∈ browser.GainOptions) (Option(F64)) { host expr "(${self}.gain ?? null)" }
+    pub fn set_gain(self ∈ browser.GainOptions, value ∈ F64) () { host stmt "${self}.gain = ${value}" }
+}
+
+module browser/IIRFilterNode {
+    pub fn new(context ∈ browser.BaseAudioContext, options ∈ browser.IIRFilterOptions) (browser.IIRFilterNode) { host expr "new IIRFilterNode(${context}, ${options})" }
+    pub fn getFrequencyResponse(self ∈ browser.IIRFilterNode, frequencyHz ∈ Array(F64), magResponse ∈ Array(F64), phaseResponse ∈ Array(F64)) () { host stmt "${self}.getFrequencyResponse(new Float32Array(${frequencyHz}), new Float32Array(${magResponse}), new Float32Array(${phaseResponse}))" }
+}
+
+module browser/IIRFilterOptions {
+    pub fn new(feedforward ∈ Array(F64), feedback ∈ Array(F64)) (browser.IIRFilterOptions) { host expr "({ feedforward: ${feedforward}, feedback: ${feedback} })" }
+    pub fn feedforward(self ∈ browser.IIRFilterOptions) (r ∈ Array(F64)) ensure r ↦ _ { host expr "${self}.feedforward" }
+    pub fn set_feedforward(self ∈ browser.IIRFilterOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.feedforward = ${value}" }
+    pub fn feedback(self ∈ browser.IIRFilterOptions) (r ∈ Array(F64)) ensure r ↦ _ { host expr "${self}.feedback" }
+    pub fn set_feedback(self ∈ browser.IIRFilterOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.feedback = ${value}" }
+}
+
+module browser/MediaElementAudioSourceNode {
+    pub fn new(context ∈ browser.AudioContext, options ∈ browser.MediaElementAudioSourceOptions) (browser.MediaElementAudioSourceNode) { host expr "new MediaElementAudioSourceNode(${context}, ${options})" }
+    pub fn mediaElement(self ∈ browser.MediaElementAudioSourceNode) (browser.HTMLMediaElement) { host expr "${self}.mediaElement" }
+}
+
+module browser/MediaElementAudioSourceOptions {
+    pub fn new(mediaElement ∈ browser.HTMLMediaElement) (browser.MediaElementAudioSourceOptions) { host expr "({ mediaElement: ${mediaElement} })" }
+    pub fn mediaElement(self ∈ browser.MediaElementAudioSourceOptions) (browser.HTMLMediaElement) { host expr "${self}.mediaElement" }
+    pub fn set_mediaElement(self ∈ browser.MediaElementAudioSourceOptions, value ∈ browser.HTMLMediaElement) () { host stmt "${self}.mediaElement = ${value}" }
+}
+
+module browser/MediaStreamAudioDestinationNode {
+    pub fn new(context ∈ browser.AudioContext) (browser.MediaStreamAudioDestinationNode) { host expr "new MediaStreamAudioDestinationNode(${context})" }
+    pub fn new2(context ∈ browser.AudioContext, options ∈ browser.AudioNodeOptions) (browser.MediaStreamAudioDestinationNode) { host expr "new MediaStreamAudioDestinationNode(${context}, ${options})" }
+    pub fn stream(self ∈ browser.MediaStreamAudioDestinationNode) (browser.MediaStream) { host expr "${self}.stream" }
+}
+
+module browser/MediaStreamAudioSourceNode {
+    pub fn new(context ∈ browser.AudioContext, options ∈ browser.MediaStreamAudioSourceOptions) (browser.MediaStreamAudioSourceNode) { host expr "new MediaStreamAudioSourceNode(${context}, ${options})" }
+    pub fn mediaStream(self ∈ browser.MediaStreamAudioSourceNode) (browser.MediaStream) { host expr "${self}.mediaStream" }
+}
+
+module browser/MediaStreamAudioSourceOptions {
+    pub fn new(mediaStream ∈ browser.MediaStream) (browser.MediaStreamAudioSourceOptions) { host expr "({ mediaStream: ${mediaStream} })" }
+    pub fn mediaStream(self ∈ browser.MediaStreamAudioSourceOptions) (browser.MediaStream) { host expr "${self}.mediaStream" }
+    pub fn set_mediaStream(self ∈ browser.MediaStreamAudioSourceOptions, value ∈ browser.MediaStream) () { host stmt "${self}.mediaStream = ${value}" }
+}
+
+module browser/OfflineAudioCompletionEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.OfflineAudioCompletionEventInit) (browser.OfflineAudioCompletionEvent) { host expr "new OfflineAudioCompletionEvent(${type}, ${eventInitDict})" }
+    pub fn renderedBuffer(self ∈ browser.OfflineAudioCompletionEvent) (browser.AudioBuffer) { host expr "${self}.renderedBuffer" }
+}
+
+module browser/OfflineAudioCompletionEventInit {
+    pub fn new(renderedBuffer ∈ browser.AudioBuffer) (browser.OfflineAudioCompletionEventInit) { host expr "({ renderedBuffer: ${renderedBuffer} })" }
+    pub fn renderedBuffer(self ∈ browser.OfflineAudioCompletionEventInit) (browser.AudioBuffer) { host expr "${self}.renderedBuffer" }
+    pub fn set_renderedBuffer(self ∈ browser.OfflineAudioCompletionEventInit, value ∈ browser.AudioBuffer) () { host stmt "${self}.renderedBuffer = ${value}" }
+}
+
+module browser/OfflineAudioContext {
+    pub fn new(contextOptions ∈ browser.OfflineAudioContextOptions) (browser.OfflineAudioContext) { host expr "new OfflineAudioContext(${contextOptions})" }
+    pub fn new3(numberOfChannels ∈ 0..2^32-1, length ∈ 0..2^32-1, sampleRate ∈ F64) (browser.OfflineAudioContext) { host expr "new OfflineAudioContext(${numberOfChannels}, ${length}, ${sampleRate})" }
+    pub fn startRendering(self ∈ browser.OfflineAudioContext) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.startRendering()" }
+    pub fn startRendering1(self ∈ browser.OfflineAudioContext, chunkSize ∈ 0..2^32-1) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.startRendering(${chunkSize})" }
+    pub fn startRendering1_null(self ∈ browser.OfflineAudioContext) (browser.Promise(browser.AudioBuffer)) { host expr "${self}.startRendering(null)" }
+    pub fn resume(self ∈ browser.OfflineAudioContext) (browser.Promise(browser.Value)) { host expr "${self}.resume()" }
+    pub fn suspend(self ∈ browser.OfflineAudioContext, suspendTime ∈ F64) (browser.Promise(browser.Value)) { host expr "${self}.suspend(${suspendTime})" }
+    pub fn length(self ∈ browser.OfflineAudioContext) (Option(0..2^32-1)) { host expr "${self}.length" }
+    pub fn set_oncomplete(self ∈ browser.OfflineAudioContext, value ∈ fn(ev ∈ browser.OfflineAudioCompletionEvent) () ordered) () { host stmt "${self}.oncomplete = ${value}" }
+    pub fn set_oncomplete_null(self ∈ browser.OfflineAudioContext) () { host stmt "${self}.oncomplete = null" }
+}
+
+module browser/OfflineAudioContextOptions {
+    pub fn new(sampleRate ∈ F64) (browser.OfflineAudioContextOptions) { host expr "({ sampleRate: ${sampleRate} })" }
+    pub fn numberOfChannels(self ∈ browser.OfflineAudioContextOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfChannels ?? null)" }
+    pub fn set_numberOfChannels(self ∈ browser.OfflineAudioContextOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfChannels = ${value}" }
+    pub fn length(self ∈ browser.OfflineAudioContextOptions) (Option(0..2^32-1)) { host expr "(${self}.length ?? null)" }
+    pub fn set_length(self ∈ browser.OfflineAudioContextOptions, value ∈ 0..2^32-1) () { host stmt "${self}.length = ${value}" }
+    pub fn set_length_null(self ∈ browser.OfflineAudioContextOptions) () { host stmt "${self}.length = null" }
+    pub fn sampleRate(self ∈ browser.OfflineAudioContextOptions) (F64) { host expr "${self}.sampleRate" }
+    pub fn set_sampleRate(self ∈ browser.OfflineAudioContextOptions, value ∈ F64) () { host stmt "${self}.sampleRate = ${value}" }
+}
+
+module browser/OscillatorNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.OscillatorNode) { host expr "new OscillatorNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.OscillatorOptions) (browser.OscillatorNode) { host expr "new OscillatorNode(${context}, ${options})" }
+    pub fn type(self ∈ browser.OscillatorNode) (browser.OscillatorType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.OscillatorNode, value ∈ browser.OscillatorType) () { host stmt "${self}.type = ${value}" }
+    pub fn frequency(self ∈ browser.OscillatorNode) (browser.AudioParam) { host expr "${self}.frequency" }
+    pub fn detune(self ∈ browser.OscillatorNode) (browser.AudioParam) { host expr "${self}.detune" }
+    pub fn setPeriodicWave(self ∈ browser.OscillatorNode, periodicWave ∈ browser.PeriodicWave) () { host stmt "${self}.setPeriodicWave(${periodicWave})" }
+}
+
+module browser/OscillatorOptions {
+    pub fn new() (browser.OscillatorOptions) { host expr "({})" }
+    pub fn type(self ∈ browser.OscillatorOptions) (Option(browser.OscillatorType)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.OscillatorOptions, value ∈ browser.OscillatorType) () { host stmt "${self}.type = ${value}" }
+    pub fn frequency(self ∈ browser.OscillatorOptions) (Option(F64)) { host expr "(${self}.frequency ?? null)" }
+    pub fn set_frequency(self ∈ browser.OscillatorOptions, value ∈ F64) () { host stmt "${self}.frequency = ${value}" }
+    pub fn detune(self ∈ browser.OscillatorOptions) (Option(F64)) { host expr "(${self}.detune ?? null)" }
+    pub fn set_detune(self ∈ browser.OscillatorOptions, value ∈ F64) () { host stmt "${self}.detune = ${value}" }
+    pub fn periodicWave(self ∈ browser.OscillatorOptions) (Option(browser.PeriodicWave)) { host expr "(${self}.periodicWave ?? null)" }
+    pub fn set_periodicWave(self ∈ browser.OscillatorOptions, value ∈ browser.PeriodicWave) () { host stmt "${self}.periodicWave = ${value}" }
+}
+
+module browser/OscillatorType {
+    pub fn sine() (browser.OscillatorType) pure { host expr "\"sine\"" }
+    pub fn square() (browser.OscillatorType) pure { host expr "\"square\"" }
+    pub fn sawtooth() (browser.OscillatorType) pure { host expr "\"sawtooth\"" }
+    pub fn triangle() (browser.OscillatorType) pure { host expr "\"triangle\"" }
+    pub fn custom() (browser.OscillatorType) pure { host expr "\"custom\"" }
+}
+
+module browser/OverSampleType {
+    pub fn none() (browser.OverSampleType) pure { host expr "\"none\"" }
+    pub fn `-2x`() (browser.OverSampleType) pure { host expr "\"2x\"" }
+    pub fn `-4x`() (browser.OverSampleType) pure { host expr "\"4x\"" }
+}
+
+module browser/PannerNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.PannerNode) { host expr "new PannerNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.PannerOptions) (browser.PannerNode) { host expr "new PannerNode(${context}, ${options})" }
+    pub fn panningModel(self ∈ browser.PannerNode) (browser.PanningModelType) { host expr "${self}.panningModel" }
+    pub fn set_panningModel(self ∈ browser.PannerNode, value ∈ browser.PanningModelType) () { host stmt "${self}.panningModel = ${value}" }
+    pub fn positionX(self ∈ browser.PannerNode) (browser.AudioParam) { host expr "${self}.positionX" }
+    pub fn positionY(self ∈ browser.PannerNode) (browser.AudioParam) { host expr "${self}.positionY" }
+    pub fn positionZ(self ∈ browser.PannerNode) (browser.AudioParam) { host expr "${self}.positionZ" }
+    pub fn orientationX(self ∈ browser.PannerNode) (browser.AudioParam) { host expr "${self}.orientationX" }
+    pub fn orientationY(self ∈ browser.PannerNode) (browser.AudioParam) { host expr "${self}.orientationY" }
+    pub fn orientationZ(self ∈ browser.PannerNode) (browser.AudioParam) { host expr "${self}.orientationZ" }
+    pub fn distanceModel(self ∈ browser.PannerNode) (browser.DistanceModelType) { host expr "${self}.distanceModel" }
+    pub fn set_distanceModel(self ∈ browser.PannerNode, value ∈ browser.DistanceModelType) () { host stmt "${self}.distanceModel = ${value}" }
+    pub fn refDistance(self ∈ browser.PannerNode) (F64) { host expr "${self}.refDistance" }
+    pub fn set_refDistance(self ∈ browser.PannerNode, value ∈ F64) () { host stmt "${self}.refDistance = ${value}" }
+    pub fn maxDistance(self ∈ browser.PannerNode) (F64) { host expr "${self}.maxDistance" }
+    pub fn set_maxDistance(self ∈ browser.PannerNode, value ∈ F64) () { host stmt "${self}.maxDistance = ${value}" }
+    pub fn rolloffFactor(self ∈ browser.PannerNode) (F64) { host expr "${self}.rolloffFactor" }
+    pub fn set_rolloffFactor(self ∈ browser.PannerNode, value ∈ F64) () { host stmt "${self}.rolloffFactor = ${value}" }
+    pub fn coneInnerAngle(self ∈ browser.PannerNode) (F64) { host expr "${self}.coneInnerAngle" }
+    pub fn set_coneInnerAngle(self ∈ browser.PannerNode, value ∈ F64) () { host stmt "${self}.coneInnerAngle = ${value}" }
+    pub fn coneOuterAngle(self ∈ browser.PannerNode) (F64) { host expr "${self}.coneOuterAngle" }
+    pub fn set_coneOuterAngle(self ∈ browser.PannerNode, value ∈ F64) () { host stmt "${self}.coneOuterAngle = ${value}" }
+    pub fn coneOuterGain(self ∈ browser.PannerNode) (F64) { host expr "${self}.coneOuterGain" }
+    pub fn set_coneOuterGain(self ∈ browser.PannerNode, value ∈ F64) () { host stmt "${self}.coneOuterGain = ${value}" }
+    pub fn setPosition(self ∈ browser.PannerNode, x ∈ F64, y ∈ F64, z ∈ F64) () { host stmt "${self}.setPosition(${x}, ${y}, ${z})" }
+    pub fn setOrientation(self ∈ browser.PannerNode, x ∈ F64, y ∈ F64, z ∈ F64) () { host stmt "${self}.setOrientation(${x}, ${y}, ${z})" }
+}
+
+module browser/PannerOptions {
+    pub fn new() (browser.PannerOptions) { host expr "({})" }
+    pub fn panningModel(self ∈ browser.PannerOptions) (Option(browser.PanningModelType)) { host expr "(${self}.panningModel ?? null)" }
+    pub fn set_panningModel(self ∈ browser.PannerOptions, value ∈ browser.PanningModelType) () { host stmt "${self}.panningModel = ${value}" }
+    pub fn distanceModel(self ∈ browser.PannerOptions) (Option(browser.DistanceModelType)) { host expr "(${self}.distanceModel ?? null)" }
+    pub fn set_distanceModel(self ∈ browser.PannerOptions, value ∈ browser.DistanceModelType) () { host stmt "${self}.distanceModel = ${value}" }
+    pub fn positionX(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.positionX ?? null)" }
+    pub fn set_positionX(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.positionX = ${value}" }
+    pub fn positionY(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.positionY ?? null)" }
+    pub fn set_positionY(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.positionY = ${value}" }
+    pub fn positionZ(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.positionZ ?? null)" }
+    pub fn set_positionZ(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.positionZ = ${value}" }
+    pub fn orientationX(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.orientationX ?? null)" }
+    pub fn set_orientationX(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.orientationX = ${value}" }
+    pub fn orientationY(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.orientationY ?? null)" }
+    pub fn set_orientationY(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.orientationY = ${value}" }
+    pub fn orientationZ(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.orientationZ ?? null)" }
+    pub fn set_orientationZ(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.orientationZ = ${value}" }
+    pub fn refDistance(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.refDistance ?? null)" }
+    pub fn set_refDistance(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.refDistance = ${value}" }
+    pub fn maxDistance(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.maxDistance ?? null)" }
+    pub fn set_maxDistance(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.maxDistance = ${value}" }
+    pub fn rolloffFactor(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.rolloffFactor ?? null)" }
+    pub fn set_rolloffFactor(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.rolloffFactor = ${value}" }
+    pub fn coneInnerAngle(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.coneInnerAngle ?? null)" }
+    pub fn set_coneInnerAngle(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.coneInnerAngle = ${value}" }
+    pub fn coneOuterAngle(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.coneOuterAngle ?? null)" }
+    pub fn set_coneOuterAngle(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.coneOuterAngle = ${value}" }
+    pub fn coneOuterGain(self ∈ browser.PannerOptions) (Option(F64)) { host expr "(${self}.coneOuterGain ?? null)" }
+    pub fn set_coneOuterGain(self ∈ browser.PannerOptions, value ∈ F64) () { host stmt "${self}.coneOuterGain = ${value}" }
+}
+
+module browser/PanningModelType {
+    pub fn equalpower() (browser.PanningModelType) pure { host expr "\"equalpower\"" }
+    pub fn HRTF() (browser.PanningModelType) pure { host expr "\"HRTF\"" }
+}
+
+module browser/PeriodicWave {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.PeriodicWave) { host expr "new PeriodicWave(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.PeriodicWaveOptions) (browser.PeriodicWave) { host expr "new PeriodicWave(${context}, ${options})" }
+}
+
+module browser/PeriodicWaveConstraints {
+    pub fn new() (browser.PeriodicWaveConstraints) { host expr "({})" }
+    pub fn disableNormalization(self ∈ browser.PeriodicWaveConstraints) (Option(Bool)) { host expr "(${self}.disableNormalization ?? null)" }
+    pub fn set_disableNormalization(self ∈ browser.PeriodicWaveConstraints, value ∈ Bool) () { host stmt "${self}.disableNormalization = ${value}" }
+}
+
+module browser/PeriodicWaveOptions {
+    pub fn new() (browser.PeriodicWaveOptions) { host expr "({})" }
+    pub fn real(self ∈ browser.PeriodicWaveOptions) (r ∈ Option(Array(F64))) ensure r ↦ _ { host expr "(${self}.real ?? null)" }
+    pub fn set_real(self ∈ browser.PeriodicWaveOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.real = ${value}" }
+    pub fn imag(self ∈ browser.PeriodicWaveOptions) (r ∈ Option(Array(F64))) ensure r ↦ _ { host expr "(${self}.imag ?? null)" }
+    pub fn set_imag(self ∈ browser.PeriodicWaveOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.imag = ${value}" }
+}
+
+module browser/ScriptProcessorNode {
+    pub fn set_onaudioprocess(self ∈ browser.ScriptProcessorNode, value ∈ fn(ev ∈ browser.AudioProcessingEvent) () ordered) () { host stmt "${self}.onaudioprocess = ${value}" }
+    pub fn set_onaudioprocess_null(self ∈ browser.ScriptProcessorNode) () { host stmt "${self}.onaudioprocess = null" }
+    pub fn bufferSize(self ∈ browser.ScriptProcessorNode) (-2^31..2^31-1) { host expr "${self}.bufferSize" }
+}
+
+module browser/StereoPannerNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.StereoPannerNode) { host expr "new StereoPannerNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.StereoPannerOptions) (browser.StereoPannerNode) { host expr "new StereoPannerNode(${context}, ${options})" }
+    pub fn pan(self ∈ browser.StereoPannerNode) (browser.AudioParam) { host expr "${self}.pan" }
+}
+
+module browser/StereoPannerOptions {
+    pub fn new() (browser.StereoPannerOptions) { host expr "({})" }
+    pub fn pan(self ∈ browser.StereoPannerOptions) (Option(F64)) { host expr "(${self}.pan ?? null)" }
+    pub fn set_pan(self ∈ browser.StereoPannerOptions, value ∈ F64) () { host stmt "${self}.pan = ${value}" }
+}
+
+module browser/WaveShaperNode {
+    pub fn new(context ∈ browser.BaseAudioContext) (browser.WaveShaperNode) { host expr "new WaveShaperNode(${context})" }
+    pub fn new2(context ∈ browser.BaseAudioContext, options ∈ browser.WaveShaperOptions) (browser.WaveShaperNode) { host expr "new WaveShaperNode(${context}, ${options})" }
+    pub fn curve(self ∈ browser.WaveShaperNode) (Option(Array(F64))) { host expr "${self}.curve" }
+    pub fn set_curve(self ∈ browser.WaveShaperNode, value ∈ Array(F64)) () { host stmt "${self}.curve = new Float32Array(${value})" }
+    pub fn set_curve_null(self ∈ browser.WaveShaperNode) () { host stmt "${self}.curve = null" }
+    pub fn oversample(self ∈ browser.WaveShaperNode) (browser.OverSampleType) { host expr "${self}.oversample" }
+    pub fn set_oversample(self ∈ browser.WaveShaperNode, value ∈ browser.OverSampleType) () { host stmt "${self}.oversample = ${value}" }
+}
+
+module browser/WaveShaperOptions {
+    pub fn new() (browser.WaveShaperOptions) { host expr "({})" }
+    pub fn curve(self ∈ browser.WaveShaperOptions) (r ∈ Option(Array(F64))) ensure r ↦ _ { host expr "(${self}.curve ?? null)" }
+    pub fn set_curve(self ∈ browser.WaveShaperOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.curve = ${value}" }
+    pub fn oversample(self ∈ browser.WaveShaperOptions) (Option(browser.OverSampleType)) { host expr "(${self}.oversample ?? null)" }
+    pub fn set_oversample(self ∈ browser.WaveShaperOptions, value ∈ browser.OverSampleType) () { host stmt "${self}.oversample = ${value}" }
+}
+

@@ -1,0 +1,604 @@
+module browser/AlphaOption {
+    pub fn keep() (browser.AlphaOption) pure { host expr "\"keep\"" }
+    pub fn discard() (browser.AlphaOption) pure { host expr "\"discard\"" }
+}
+
+module browser/AudioData {
+    pub fn new(init ∈ browser.AudioDataInit) (browser.AudioData) { host expr "new AudioData(${init})" }
+    pub fn format(self ∈ browser.AudioData) (Option(browser.AudioSampleFormat)) { host expr "${self}.format" }
+    pub fn sampleRate(self ∈ browser.AudioData) (F64) { host expr "${self}.sampleRate" }
+    pub fn numberOfFrames(self ∈ browser.AudioData) (0..2^32-1) { host expr "${self}.numberOfFrames" }
+    pub fn numberOfChannels(self ∈ browser.AudioData) (0..2^32-1) { host expr "${self}.numberOfChannels" }
+    pub fn duration(self ∈ browser.AudioData) (0..2^53-1) { host expr "${self}.duration" }
+    pub fn timestamp(self ∈ browser.AudioData) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn allocationSize(self ∈ browser.AudioData, options ∈ browser.AudioDataCopyToOptions) (0..2^32-1) { host expr "${self}.allocationSize(${options})" }
+    pub fn copyTo(self ∈ browser.AudioData, destination ∈ Array(0..255), options ∈ browser.AudioDataCopyToOptions) () { host stmt "${self}.copyTo(${destination}, ${options})" }
+    pub fn clone(self ∈ browser.AudioData) (browser.AudioData) { host expr "${self}.clone()" }
+    pub fn close(self ∈ browser.AudioData) () { host stmt "${self}.close()" }
+}
+
+module browser/AudioDataCopyToOptions {
+    pub fn new(planeIndex ∈ 0..2^32-1) (browser.AudioDataCopyToOptions) { host expr "({ planeIndex: ${planeIndex} })" }
+    pub fn planeIndex(self ∈ browser.AudioDataCopyToOptions) (0..2^32-1) { host expr "${self}.planeIndex" }
+    pub fn set_planeIndex(self ∈ browser.AudioDataCopyToOptions, value ∈ 0..2^32-1) () { host stmt "${self}.planeIndex = ${value}" }
+    pub fn frameOffset(self ∈ browser.AudioDataCopyToOptions) (Option(0..2^32-1)) { host expr "(${self}.frameOffset ?? null)" }
+    pub fn set_frameOffset(self ∈ browser.AudioDataCopyToOptions, value ∈ 0..2^32-1) () { host stmt "${self}.frameOffset = ${value}" }
+    pub fn frameCount(self ∈ browser.AudioDataCopyToOptions) (Option(0..2^32-1)) { host expr "(${self}.frameCount ?? null)" }
+    pub fn set_frameCount(self ∈ browser.AudioDataCopyToOptions, value ∈ 0..2^32-1) () { host stmt "${self}.frameCount = ${value}" }
+    pub fn format(self ∈ browser.AudioDataCopyToOptions) (Option(browser.AudioSampleFormat)) { host expr "(${self}.format ?? null)" }
+    pub fn set_format(self ∈ browser.AudioDataCopyToOptions, value ∈ browser.AudioSampleFormat) () { host stmt "${self}.format = ${value}" }
+}
+
+module browser/AudioDataInit {
+    pub fn new(format ∈ browser.AudioSampleFormat, sampleRate ∈ F64, numberOfFrames ∈ 0..2^32-1, numberOfChannels ∈ 0..2^32-1, timestamp ∈ -2^53+1..2^53-1, data ∈ Array(0..255)) (browser.AudioDataInit) { host expr "({ format: ${format}, sampleRate: ${sampleRate}, numberOfFrames: ${numberOfFrames}, numberOfChannels: ${numberOfChannels}, timestamp: ${timestamp}, data: ${data} })" }
+    pub fn format(self ∈ browser.AudioDataInit) (browser.AudioSampleFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.AudioDataInit, value ∈ browser.AudioSampleFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn sampleRate(self ∈ browser.AudioDataInit) (F64) { host expr "${self}.sampleRate" }
+    pub fn set_sampleRate(self ∈ browser.AudioDataInit, value ∈ F64) () { host stmt "${self}.sampleRate = ${value}" }
+    pub fn numberOfFrames(self ∈ browser.AudioDataInit) (0..2^32-1) { host expr "${self}.numberOfFrames" }
+    pub fn set_numberOfFrames(self ∈ browser.AudioDataInit, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfFrames = ${value}" }
+    pub fn numberOfChannels(self ∈ browser.AudioDataInit) (0..2^32-1) { host expr "${self}.numberOfChannels" }
+    pub fn set_numberOfChannels(self ∈ browser.AudioDataInit, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfChannels = ${value}" }
+    pub fn timestamp(self ∈ browser.AudioDataInit) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn set_timestamp(self ∈ browser.AudioDataInit, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.timestamp = ${value}" }
+    pub fn data(self ∈ browser.AudioDataInit) (browser.Value) { host expr "${self}.data" }
+    pub fn set_data(self ∈ browser.AudioDataInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
+    pub fn transfer(self ∈ browser.AudioDataInit) (r ∈ Option(Array(browser.ArrayBuffer))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
+    pub fn set_transfer(self ∈ browser.AudioDataInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value && value' ↦ _ { host stmt "${self}.transfer = ${value}" }
+}
+
+module browser/AudioDecoder {
+    pub fn new(init ∈ browser.AudioDecoderInit) (browser.AudioDecoder) { host expr "new AudioDecoder(${init})" }
+    pub fn state(self ∈ browser.AudioDecoder) (browser.CodecState) { host expr "${self}.state" }
+    pub fn decodeQueueSize(self ∈ browser.AudioDecoder) (0..2^32-1) { host expr "${self}.decodeQueueSize" }
+    pub fn set_ondequeue(self ∈ browser.AudioDecoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
+    pub fn set_ondequeue_null(self ∈ browser.AudioDecoder) () { host stmt "${self}.ondequeue = null" }
+    pub fn configure(self ∈ browser.AudioDecoder, config ∈ browser.AudioDecoderConfig) () { host stmt "${self}.configure(${config})" }
+    pub fn decode(self ∈ browser.AudioDecoder, chunk ∈ browser.EncodedAudioChunk) () { host stmt "${self}.decode(${chunk})" }
+    pub fn flush(self ∈ browser.AudioDecoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
+    pub fn reset(self ∈ browser.AudioDecoder) () { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.AudioDecoder) () { host stmt "${self}.close()" }
+    pub fn isConfigSupported(config ∈ browser.AudioDecoderConfig) (browser.Promise(browser.AudioDecoderSupport)) { host expr "AudioDecoder.isConfigSupported(${config})" }
+}
+
+module browser/AudioDecoderConfig {
+    pub fn new(codec ∈ String, sampleRate ∈ 0..2^32-1, numberOfChannels ∈ 0..2^32-1) (browser.AudioDecoderConfig) { host expr "({ codec: ${codec}, sampleRate: ${sampleRate}, numberOfChannels: ${numberOfChannels} })" }
+    pub fn codec(self ∈ browser.AudioDecoderConfig) (String) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.AudioDecoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn sampleRate(self ∈ browser.AudioDecoderConfig) (0..2^32-1) { host expr "${self}.sampleRate" }
+    pub fn set_sampleRate(self ∈ browser.AudioDecoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.sampleRate = ${value}" }
+    pub fn numberOfChannels(self ∈ browser.AudioDecoderConfig) (0..2^32-1) { host expr "${self}.numberOfChannels" }
+    pub fn set_numberOfChannels(self ∈ browser.AudioDecoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfChannels = ${value}" }
+    pub fn description(self ∈ browser.AudioDecoderConfig) (Option(browser.Value)) { host expr "(${self}.description ?? null)" }
+    pub fn set_description(self ∈ browser.AudioDecoderConfig, value ∈ Array(0..255)) () { host stmt "${self}.description = ${value}" }
+}
+
+module browser/AudioDecoderInit {
+    pub fn new(output ∈ browser.AudioDataOutputCallback, error ∈ browser.WebCodecsErrorCallback) (browser.AudioDecoderInit) { host expr "({ output: ${output}, error: ${error} })" }
+    // output: a function as an answer
+    pub fn set_output(self ∈ browser.AudioDecoderInit, value ∈ browser.AudioDataOutputCallback) () { host stmt "${self}.output = ${value}" }
+    // error: a function as an answer
+    pub fn set_error(self ∈ browser.AudioDecoderInit, value ∈ browser.WebCodecsErrorCallback) () { host stmt "${self}.error = ${value}" }
+}
+
+module browser/AudioDecoderSupport {
+    pub fn new() (browser.AudioDecoderSupport) { host expr "({})" }
+    pub fn supported(self ∈ browser.AudioDecoderSupport) (Option(Bool)) { host expr "(${self}.supported ?? null)" }
+    pub fn set_supported(self ∈ browser.AudioDecoderSupport, value ∈ Bool) () { host stmt "${self}.supported = ${value}" }
+    pub fn config(self ∈ browser.AudioDecoderSupport) (Option(browser.AudioDecoderConfig)) { host expr "(${self}.config ?? null)" }
+    pub fn set_config(self ∈ browser.AudioDecoderSupport, value ∈ browser.AudioDecoderConfig) () { host stmt "${self}.config = ${value}" }
+}
+
+module browser/AudioEncoder {
+    pub fn new(init ∈ browser.AudioEncoderInit) (browser.AudioEncoder) { host expr "new AudioEncoder(${init})" }
+    pub fn state(self ∈ browser.AudioEncoder) (browser.CodecState) { host expr "${self}.state" }
+    pub fn encodeQueueSize(self ∈ browser.AudioEncoder) (0..2^32-1) { host expr "${self}.encodeQueueSize" }
+    pub fn set_ondequeue(self ∈ browser.AudioEncoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
+    pub fn set_ondequeue_null(self ∈ browser.AudioEncoder) () { host stmt "${self}.ondequeue = null" }
+    pub fn configure(self ∈ browser.AudioEncoder, config ∈ browser.AudioEncoderConfig) () { host stmt "${self}.configure(${config})" }
+    pub fn encode(self ∈ browser.AudioEncoder, data ∈ browser.AudioData) () { host stmt "${self}.encode(${data})" }
+    pub fn flush(self ∈ browser.AudioEncoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
+    pub fn reset(self ∈ browser.AudioEncoder) () { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.AudioEncoder) () { host stmt "${self}.close()" }
+    pub fn isConfigSupported(config ∈ browser.AudioEncoderConfig) (browser.Promise(browser.AudioEncoderSupport)) { host expr "AudioEncoder.isConfigSupported(${config})" }
+}
+
+module browser/AudioEncoderConfig {
+    pub fn new(codec ∈ String, sampleRate ∈ 0..2^32-1, numberOfChannels ∈ 0..2^32-1) (browser.AudioEncoderConfig) { host expr "({ codec: ${codec}, sampleRate: ${sampleRate}, numberOfChannels: ${numberOfChannels} })" }
+    pub fn aac(self ∈ browser.AudioEncoderConfig) (Option(browser.AacEncoderConfig)) { host expr "(${self}.aac ?? null)" }
+    pub fn set_aac(self ∈ browser.AudioEncoderConfig, value ∈ browser.AacEncoderConfig) () { host stmt "${self}.aac = ${value}" }
+    pub fn opus(self ∈ browser.AudioEncoderConfig) (Option(browser.OpusEncoderConfig)) { host expr "(${self}.opus ?? null)" }
+    pub fn set_opus(self ∈ browser.AudioEncoderConfig, value ∈ browser.OpusEncoderConfig) () { host stmt "${self}.opus = ${value}" }
+    pub fn codec(self ∈ browser.AudioEncoderConfig) (String) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.AudioEncoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn sampleRate(self ∈ browser.AudioEncoderConfig) (0..2^32-1) { host expr "${self}.sampleRate" }
+    pub fn set_sampleRate(self ∈ browser.AudioEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.sampleRate = ${value}" }
+    pub fn numberOfChannels(self ∈ browser.AudioEncoderConfig) (0..2^32-1) { host expr "${self}.numberOfChannels" }
+    pub fn set_numberOfChannels(self ∈ browser.AudioEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfChannels = ${value}" }
+    pub fn bitrate(self ∈ browser.AudioEncoderConfig) (Option(0..2^53-1)) { host expr "(${self}.bitrate ?? null)" }
+    pub fn set_bitrate(self ∈ browser.AudioEncoderConfig, value ∈ 0..2^53-1) () { host stmt "${self}.bitrate = ${value}" }
+    pub fn bitrateMode(self ∈ browser.AudioEncoderConfig) (Option(browser.BitrateMode)) { host expr "(${self}.bitrateMode ?? null)" }
+    pub fn set_bitrateMode(self ∈ browser.AudioEncoderConfig, value ∈ browser.BitrateMode) () { host stmt "${self}.bitrateMode = ${value}" }
+}
+
+module browser/AudioEncoderInit {
+    pub fn new(output ∈ browser.EncodedAudioChunkOutputCallback, error ∈ browser.WebCodecsErrorCallback) (browser.AudioEncoderInit) { host expr "({ output: ${output}, error: ${error} })" }
+    // output: a function as an answer
+    pub fn set_output(self ∈ browser.AudioEncoderInit, value ∈ browser.EncodedAudioChunkOutputCallback) () { host stmt "${self}.output = ${value}" }
+    // error: a function as an answer
+    pub fn set_error(self ∈ browser.AudioEncoderInit, value ∈ browser.WebCodecsErrorCallback) () { host stmt "${self}.error = ${value}" }
+}
+
+module browser/AudioEncoderSupport {
+    pub fn new() (browser.AudioEncoderSupport) { host expr "({})" }
+    pub fn supported(self ∈ browser.AudioEncoderSupport) (Option(Bool)) { host expr "(${self}.supported ?? null)" }
+    pub fn set_supported(self ∈ browser.AudioEncoderSupport, value ∈ Bool) () { host stmt "${self}.supported = ${value}" }
+    pub fn config(self ∈ browser.AudioEncoderSupport) (Option(browser.AudioEncoderConfig)) { host expr "(${self}.config ?? null)" }
+    pub fn set_config(self ∈ browser.AudioEncoderSupport, value ∈ browser.AudioEncoderConfig) () { host stmt "${self}.config = ${value}" }
+}
+
+module browser/AudioSampleFormat {
+    pub fn u8() (browser.AudioSampleFormat) pure { host expr "\"u8\"" }
+    pub fn s16() (browser.AudioSampleFormat) pure { host expr "\"s16\"" }
+    pub fn s32() (browser.AudioSampleFormat) pure { host expr "\"s32\"" }
+    pub fn f32() (browser.AudioSampleFormat) pure { host expr "\"f32\"" }
+    pub fn u8_planar() (browser.AudioSampleFormat) pure { host expr "\"u8-planar\"" }
+    pub fn s16_planar() (browser.AudioSampleFormat) pure { host expr "\"s16-planar\"" }
+    pub fn s32_planar() (browser.AudioSampleFormat) pure { host expr "\"s32-planar\"" }
+    pub fn f32_planar() (browser.AudioSampleFormat) pure { host expr "\"f32-planar\"" }
+}
+
+module browser/CodecState {
+    pub fn unconfigured() (browser.CodecState) pure { host expr "\"unconfigured\"" }
+    pub fn configured() (browser.CodecState) pure { host expr "\"configured\"" }
+    pub fn closed() (browser.CodecState) pure { host expr "\"closed\"" }
+}
+
+module browser/EncodedAudioChunk {
+    pub fn new(init ∈ browser.EncodedAudioChunkInit) (browser.EncodedAudioChunk) { host expr "new EncodedAudioChunk(${init})" }
+    pub fn type(self ∈ browser.EncodedAudioChunk) (browser.EncodedAudioChunkType) { host expr "${self}.type" }
+    pub fn timestamp(self ∈ browser.EncodedAudioChunk) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn duration(self ∈ browser.EncodedAudioChunk) (Option(0..2^53-1)) { host expr "${self}.duration" }
+    pub fn byteLength(self ∈ browser.EncodedAudioChunk) (0..2^32-1) { host expr "${self}.byteLength" }
+    pub fn copyTo(self ∈ browser.EncodedAudioChunk, destination ∈ Array(0..255)) () { host stmt "${self}.copyTo(${destination})" }
+}
+
+module browser/EncodedAudioChunkInit {
+    pub fn new(type ∈ browser.EncodedAudioChunkType, timestamp ∈ -2^53+1..2^53-1, data ∈ Array(0..255)) (browser.EncodedAudioChunkInit) { host expr "({ type: ${type}, timestamp: ${timestamp}, data: ${data} })" }
+    pub fn type(self ∈ browser.EncodedAudioChunkInit) (browser.EncodedAudioChunkType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.EncodedAudioChunkInit, value ∈ browser.EncodedAudioChunkType) () { host stmt "${self}.type = ${value}" }
+    pub fn timestamp(self ∈ browser.EncodedAudioChunkInit) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn set_timestamp(self ∈ browser.EncodedAudioChunkInit, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.timestamp = ${value}" }
+    pub fn duration(self ∈ browser.EncodedAudioChunkInit) (Option(0..2^53-1)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.EncodedAudioChunkInit, value ∈ 0..2^53-1) () { host stmt "${self}.duration = ${value}" }
+    pub fn data(self ∈ browser.EncodedAudioChunkInit) (browser.Value) { host expr "${self}.data" }
+    pub fn set_data(self ∈ browser.EncodedAudioChunkInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
+    pub fn transfer(self ∈ browser.EncodedAudioChunkInit) (r ∈ Option(Array(browser.ArrayBuffer))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
+    pub fn set_transfer(self ∈ browser.EncodedAudioChunkInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value && value' ↦ _ { host stmt "${self}.transfer = ${value}" }
+}
+
+module browser/EncodedAudioChunkMetadata {
+    pub fn new() (browser.EncodedAudioChunkMetadata) { host expr "({})" }
+    pub fn decoderConfig(self ∈ browser.EncodedAudioChunkMetadata) (Option(browser.AudioDecoderConfig)) { host expr "(${self}.decoderConfig ?? null)" }
+    pub fn set_decoderConfig(self ∈ browser.EncodedAudioChunkMetadata, value ∈ browser.AudioDecoderConfig) () { host stmt "${self}.decoderConfig = ${value}" }
+}
+
+module browser/EncodedAudioChunkType {
+    pub fn key() (browser.EncodedAudioChunkType) pure { host expr "\"key\"" }
+    pub fn delta() (browser.EncodedAudioChunkType) pure { host expr "\"delta\"" }
+}
+
+module browser/EncodedVideoChunk {
+    pub fn new(init ∈ browser.EncodedVideoChunkInit) (browser.EncodedVideoChunk) { host expr "new EncodedVideoChunk(${init})" }
+    pub fn type(self ∈ browser.EncodedVideoChunk) (browser.EncodedVideoChunkType) { host expr "${self}.type" }
+    pub fn timestamp(self ∈ browser.EncodedVideoChunk) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn duration(self ∈ browser.EncodedVideoChunk) (Option(0..2^53-1)) { host expr "${self}.duration" }
+    pub fn byteLength(self ∈ browser.EncodedVideoChunk) (0..2^32-1) { host expr "${self}.byteLength" }
+    pub fn copyTo(self ∈ browser.EncodedVideoChunk, destination ∈ Array(0..255)) () { host stmt "${self}.copyTo(${destination})" }
+}
+
+module browser/EncodedVideoChunkInit {
+    pub fn new(type ∈ browser.EncodedVideoChunkType, timestamp ∈ -2^53+1..2^53-1, data ∈ Array(0..255)) (browser.EncodedVideoChunkInit) { host expr "({ type: ${type}, timestamp: ${timestamp}, data: ${data} })" }
+    pub fn type(self ∈ browser.EncodedVideoChunkInit) (browser.EncodedVideoChunkType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.EncodedVideoChunkInit, value ∈ browser.EncodedVideoChunkType) () { host stmt "${self}.type = ${value}" }
+    pub fn timestamp(self ∈ browser.EncodedVideoChunkInit) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn set_timestamp(self ∈ browser.EncodedVideoChunkInit, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.timestamp = ${value}" }
+    pub fn duration(self ∈ browser.EncodedVideoChunkInit) (Option(0..2^53-1)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.EncodedVideoChunkInit, value ∈ 0..2^53-1) () { host stmt "${self}.duration = ${value}" }
+    pub fn data(self ∈ browser.EncodedVideoChunkInit) (browser.Value) { host expr "${self}.data" }
+    pub fn set_data(self ∈ browser.EncodedVideoChunkInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
+}
+
+module browser/EncodedVideoChunkMetadata {
+    pub fn new() (browser.EncodedVideoChunkMetadata) { host expr "({})" }
+    pub fn decoderConfig(self ∈ browser.EncodedVideoChunkMetadata) (Option(browser.VideoDecoderConfig)) { host expr "(${self}.decoderConfig ?? null)" }
+    pub fn set_decoderConfig(self ∈ browser.EncodedVideoChunkMetadata, value ∈ browser.VideoDecoderConfig) () { host stmt "${self}.decoderConfig = ${value}" }
+    pub fn svc(self ∈ browser.EncodedVideoChunkMetadata) (Option(browser.SvcOutputMetadata)) { host expr "(${self}.svc ?? null)" }
+    pub fn set_svc(self ∈ browser.EncodedVideoChunkMetadata, value ∈ browser.SvcOutputMetadata) () { host stmt "${self}.svc = ${value}" }
+}
+
+module browser/EncodedVideoChunkType {
+    pub fn key() (browser.EncodedVideoChunkType) pure { host expr "\"key\"" }
+    pub fn delta() (browser.EncodedVideoChunkType) pure { host expr "\"delta\"" }
+}
+
+module browser/HardwareAcceleration {
+    pub fn no_preference() (browser.HardwareAcceleration) pure { host expr "\"no-preference\"" }
+    pub fn prefer_hardware() (browser.HardwareAcceleration) pure { host expr "\"prefer-hardware\"" }
+    pub fn prefer_software() (browser.HardwareAcceleration) pure { host expr "\"prefer-software\"" }
+}
+
+module browser/ImageDecodeOptions {
+    pub fn new() (browser.ImageDecodeOptions) { host expr "({})" }
+    pub fn frameIndex(self ∈ browser.ImageDecodeOptions) (Option(0..2^32-1)) { host expr "(${self}.frameIndex ?? null)" }
+    pub fn set_frameIndex(self ∈ browser.ImageDecodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.frameIndex = ${value}" }
+    pub fn completeFramesOnly(self ∈ browser.ImageDecodeOptions) (Option(Bool)) { host expr "(${self}.completeFramesOnly ?? null)" }
+    pub fn set_completeFramesOnly(self ∈ browser.ImageDecodeOptions, value ∈ Bool) () { host stmt "${self}.completeFramesOnly = ${value}" }
+}
+
+module browser/ImageDecodeResult {
+    pub fn new(image ∈ browser.VideoFrame, complete ∈ Bool) (browser.ImageDecodeResult) { host expr "({ image: ${image}, complete: ${complete} })" }
+    pub fn image(self ∈ browser.ImageDecodeResult) (browser.VideoFrame) { host expr "${self}.image" }
+    pub fn set_image(self ∈ browser.ImageDecodeResult, value ∈ browser.VideoFrame) () { host stmt "${self}.image = ${value}" }
+    pub fn complete(self ∈ browser.ImageDecodeResult) (Bool) { host expr "${self}.complete" }
+    pub fn set_complete(self ∈ browser.ImageDecodeResult, value ∈ Bool) () { host stmt "${self}.complete = ${value}" }
+}
+
+module browser/ImageDecoder {
+    pub fn new(init ∈ browser.ImageDecoderInit) (browser.ImageDecoder) { host expr "new ImageDecoder(${init})" }
+    pub fn type(self ∈ browser.ImageDecoder) (String) { host expr "${self}.type" }
+    pub fn complete(self ∈ browser.ImageDecoder) (Bool) { host expr "${self}.complete" }
+    pub fn completed(self ∈ browser.ImageDecoder) (browser.Promise(browser.Value)) { host expr "${self}.completed" }
+    pub fn tracks(self ∈ browser.ImageDecoder) (browser.ImageTrackList) { host expr "${self}.tracks" }
+    pub fn decode(self ∈ browser.ImageDecoder) (browser.Promise(browser.ImageDecodeResult)) { host expr "${self}.decode()" }
+    pub fn decode1(self ∈ browser.ImageDecoder, options ∈ browser.ImageDecodeOptions) (browser.Promise(browser.ImageDecodeResult)) { host expr "${self}.decode(${options})" }
+    pub fn reset(self ∈ browser.ImageDecoder) () { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.ImageDecoder) () { host stmt "${self}.close()" }
+    pub fn isTypeSupported(type ∈ String) (browser.Promise(Bool)) { host expr "ImageDecoder.isTypeSupported(${type})" }
+}
+
+module browser/ImageDecoderInit {
+    pub fn new(type ∈ String, data ∈ Array(0..255)) (browser.ImageDecoderInit) { host expr "({ type: ${type}, data: ${data} })" }
+    pub fn type(self ∈ browser.ImageDecoderInit) (String) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.ImageDecoderInit, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn data(self ∈ browser.ImageDecoderInit) (browser.Value) { host expr "${self}.data" }
+    pub fn set_data(self ∈ browser.ImageDecoderInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
+    pub fn set_data_ReadableStream(self ∈ browser.ImageDecoderInit, value ∈ browser.ReadableStream) () { host stmt "${self}.data = ${value}" }
+    pub fn colorSpaceConversion(self ∈ browser.ImageDecoderInit) (Option(browser.ColorSpaceConversion)) { host expr "(${self}.colorSpaceConversion ?? null)" }
+    pub fn set_colorSpaceConversion(self ∈ browser.ImageDecoderInit, value ∈ browser.ColorSpaceConversion) () { host stmt "${self}.colorSpaceConversion = ${value}" }
+    pub fn desiredWidth(self ∈ browser.ImageDecoderInit) (Option(0..2^32-1)) { host expr "(${self}.desiredWidth ?? null)" }
+    pub fn set_desiredWidth(self ∈ browser.ImageDecoderInit, value ∈ 0..2^32-1) () { host stmt "${self}.desiredWidth = ${value}" }
+    pub fn desiredHeight(self ∈ browser.ImageDecoderInit) (Option(0..2^32-1)) { host expr "(${self}.desiredHeight ?? null)" }
+    pub fn set_desiredHeight(self ∈ browser.ImageDecoderInit, value ∈ 0..2^32-1) () { host stmt "${self}.desiredHeight = ${value}" }
+    pub fn preferAnimation(self ∈ browser.ImageDecoderInit) (Option(Bool)) { host expr "(${self}.preferAnimation ?? null)" }
+    pub fn set_preferAnimation(self ∈ browser.ImageDecoderInit, value ∈ Bool) () { host stmt "${self}.preferAnimation = ${value}" }
+    pub fn transfer(self ∈ browser.ImageDecoderInit) (r ∈ Option(Array(browser.ArrayBuffer))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
+    pub fn set_transfer(self ∈ browser.ImageDecoderInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value && value' ↦ _ { host stmt "${self}.transfer = ${value}" }
+}
+
+module browser/ImageTrack {
+    pub fn animated(self ∈ browser.ImageTrack) (Bool) { host expr "${self}.animated" }
+    pub fn frameCount(self ∈ browser.ImageTrack) (0..2^32-1) { host expr "${self}.frameCount" }
+    pub fn repetitionCount(self ∈ browser.ImageTrack) (F64) { host expr "${self}.repetitionCount" }
+    pub fn selected(self ∈ browser.ImageTrack) (Bool) { host expr "${self}.selected" }
+    pub fn set_selected(self ∈ browser.ImageTrack, value ∈ Bool) () { host stmt "${self}.selected = ${value}" }
+}
+
+module browser/ImageTrackList {
+    pub fn ready(self ∈ browser.ImageTrackList) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
+    pub fn length(self ∈ browser.ImageTrackList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn selectedIndex(self ∈ browser.ImageTrackList) (-2^31..2^31-1) { host expr "${self}.selectedIndex" }
+    pub fn selectedTrack(self ∈ browser.ImageTrackList) (Option(browser.ImageTrack)) { host expr "${self}.selectedTrack" }
+}
+
+module browser/LatencyMode {
+    pub fn quality() (browser.LatencyMode) pure { host expr "\"quality\"" }
+    pub fn realtime() (browser.LatencyMode) pure { host expr "\"realtime\"" }
+}
+
+module browser/PlaneLayout {
+    pub fn new(offset ∈ 0..2^32-1, stride ∈ 0..2^32-1) (browser.PlaneLayout) { host expr "({ offset: ${offset}, stride: ${stride} })" }
+    pub fn offset(self ∈ browser.PlaneLayout) (0..2^32-1) { host expr "${self}.offset" }
+    pub fn set_offset(self ∈ browser.PlaneLayout, value ∈ 0..2^32-1) () { host stmt "${self}.offset = ${value}" }
+    pub fn stride(self ∈ browser.PlaneLayout) (0..2^32-1) { host expr "${self}.stride" }
+    pub fn set_stride(self ∈ browser.PlaneLayout, value ∈ 0..2^32-1) () { host stmt "${self}.stride = ${value}" }
+}
+
+module browser/SvcOutputMetadata {
+    pub fn new() (browser.SvcOutputMetadata) { host expr "({})" }
+    pub fn temporalLayerId(self ∈ browser.SvcOutputMetadata) (Option(0..2^32-1)) { host expr "(${self}.temporalLayerId ?? null)" }
+    pub fn set_temporalLayerId(self ∈ browser.SvcOutputMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.temporalLayerId = ${value}" }
+}
+
+module browser/VideoColorPrimaries {
+    pub fn bt709() (browser.VideoColorPrimaries) pure { host expr "\"bt709\"" }
+    pub fn bt470bg() (browser.VideoColorPrimaries) pure { host expr "\"bt470bg\"" }
+    pub fn smpte170m() (browser.VideoColorPrimaries) pure { host expr "\"smpte170m\"" }
+    pub fn bt2020() (browser.VideoColorPrimaries) pure { host expr "\"bt2020\"" }
+    pub fn smpte432() (browser.VideoColorPrimaries) pure { host expr "\"smpte432\"" }
+}
+
+module browser/VideoColorSpace {
+    pub fn new() (browser.VideoColorSpace) { host expr "new VideoColorSpace()" }
+    pub fn new1(init ∈ browser.VideoColorSpaceInit) (browser.VideoColorSpace) { host expr "new VideoColorSpace(${init})" }
+    pub fn primaries(self ∈ browser.VideoColorSpace) (Option(browser.VideoColorPrimaries)) { host expr "${self}.primaries" }
+    pub fn transfer(self ∈ browser.VideoColorSpace) (Option(browser.VideoTransferCharacteristics)) { host expr "${self}.transfer" }
+    pub fn matrix(self ∈ browser.VideoColorSpace) (Option(browser.VideoMatrixCoefficients)) { host expr "${self}.matrix" }
+    pub fn fullRange(self ∈ browser.VideoColorSpace) (Option(Bool)) { host expr "${self}.fullRange" }
+    pub fn toJSON(self ∈ browser.VideoColorSpace) (browser.VideoColorSpaceInit) { host expr "${self}.toJSON()" }
+}
+
+module browser/VideoColorSpaceInit {
+    pub fn new() (browser.VideoColorSpaceInit) { host expr "({})" }
+    pub fn primaries(self ∈ browser.VideoColorSpaceInit) (Option(browser.VideoColorPrimaries)) { host expr "(${self}.primaries ?? null)" }
+    pub fn set_primaries(self ∈ browser.VideoColorSpaceInit, value ∈ browser.VideoColorPrimaries) () { host stmt "${self}.primaries = ${value}" }
+    pub fn set_primaries_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.primaries = null" }
+    pub fn transfer(self ∈ browser.VideoColorSpaceInit) (Option(browser.VideoTransferCharacteristics)) { host expr "(${self}.transfer ?? null)" }
+    pub fn set_transfer(self ∈ browser.VideoColorSpaceInit, value ∈ browser.VideoTransferCharacteristics) () { host stmt "${self}.transfer = ${value}" }
+    pub fn set_transfer_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.transfer = null" }
+    pub fn matrix(self ∈ browser.VideoColorSpaceInit) (Option(browser.VideoMatrixCoefficients)) { host expr "(${self}.matrix ?? null)" }
+    pub fn set_matrix(self ∈ browser.VideoColorSpaceInit, value ∈ browser.VideoMatrixCoefficients) () { host stmt "${self}.matrix = ${value}" }
+    pub fn set_matrix_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.matrix = null" }
+    pub fn fullRange(self ∈ browser.VideoColorSpaceInit) (Option(Bool)) { host expr "(${self}.fullRange ?? null)" }
+    pub fn set_fullRange(self ∈ browser.VideoColorSpaceInit, value ∈ Bool) () { host stmt "${self}.fullRange = ${value}" }
+    pub fn set_fullRange_null(self ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.fullRange = null" }
+}
+
+module browser/VideoDecoder {
+    pub fn new(init ∈ browser.VideoDecoderInit) (browser.VideoDecoder) { host expr "new VideoDecoder(${init})" }
+    pub fn state(self ∈ browser.VideoDecoder) (browser.CodecState) { host expr "${self}.state" }
+    pub fn decodeQueueSize(self ∈ browser.VideoDecoder) (0..2^32-1) { host expr "${self}.decodeQueueSize" }
+    pub fn set_ondequeue(self ∈ browser.VideoDecoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
+    pub fn set_ondequeue_null(self ∈ browser.VideoDecoder) () { host stmt "${self}.ondequeue = null" }
+    pub fn configure(self ∈ browser.VideoDecoder, config ∈ browser.VideoDecoderConfig) () { host stmt "${self}.configure(${config})" }
+    pub fn decode(self ∈ browser.VideoDecoder, chunk ∈ browser.EncodedVideoChunk) () { host stmt "${self}.decode(${chunk})" }
+    pub fn flush(self ∈ browser.VideoDecoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
+    pub fn reset(self ∈ browser.VideoDecoder) () { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.VideoDecoder) () { host stmt "${self}.close()" }
+    pub fn isConfigSupported(config ∈ browser.VideoDecoderConfig) (browser.Promise(browser.VideoDecoderSupport)) { host expr "VideoDecoder.isConfigSupported(${config})" }
+}
+
+module browser/VideoDecoderConfig {
+    pub fn new(codec ∈ String) (browser.VideoDecoderConfig) { host expr "({ codec: ${codec} })" }
+    pub fn codec(self ∈ browser.VideoDecoderConfig) (String) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.VideoDecoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn description(self ∈ browser.VideoDecoderConfig) (Option(browser.Value)) { host expr "(${self}.description ?? null)" }
+    pub fn set_description(self ∈ browser.VideoDecoderConfig, value ∈ Array(0..255)) () { host stmt "${self}.description = ${value}" }
+    pub fn codedWidth(self ∈ browser.VideoDecoderConfig) (Option(0..2^32-1)) { host expr "(${self}.codedWidth ?? null)" }
+    pub fn set_codedWidth(self ∈ browser.VideoDecoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.codedWidth = ${value}" }
+    pub fn codedHeight(self ∈ browser.VideoDecoderConfig) (Option(0..2^32-1)) { host expr "(${self}.codedHeight ?? null)" }
+    pub fn set_codedHeight(self ∈ browser.VideoDecoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.codedHeight = ${value}" }
+    pub fn displayAspectWidth(self ∈ browser.VideoDecoderConfig) (Option(0..2^32-1)) { host expr "(${self}.displayAspectWidth ?? null)" }
+    pub fn set_displayAspectWidth(self ∈ browser.VideoDecoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.displayAspectWidth = ${value}" }
+    pub fn displayAspectHeight(self ∈ browser.VideoDecoderConfig) (Option(0..2^32-1)) { host expr "(${self}.displayAspectHeight ?? null)" }
+    pub fn set_displayAspectHeight(self ∈ browser.VideoDecoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.displayAspectHeight = ${value}" }
+    pub fn colorSpace(self ∈ browser.VideoDecoderConfig) (Option(browser.VideoColorSpaceInit)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.VideoDecoderConfig, value ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.colorSpace = ${value}" }
+    pub fn hardwareAcceleration(self ∈ browser.VideoDecoderConfig) (Option(browser.HardwareAcceleration)) { host expr "(${self}.hardwareAcceleration ?? null)" }
+    pub fn set_hardwareAcceleration(self ∈ browser.VideoDecoderConfig, value ∈ browser.HardwareAcceleration) () { host stmt "${self}.hardwareAcceleration = ${value}" }
+    pub fn optimizeForLatency(self ∈ browser.VideoDecoderConfig) (Option(Bool)) { host expr "(${self}.optimizeForLatency ?? null)" }
+    pub fn set_optimizeForLatency(self ∈ browser.VideoDecoderConfig, value ∈ Bool) () { host stmt "${self}.optimizeForLatency = ${value}" }
+}
+
+module browser/VideoDecoderInit {
+    pub fn new(output ∈ browser.VideoFrameOutputCallback, error ∈ browser.WebCodecsErrorCallback) (browser.VideoDecoderInit) { host expr "({ output: ${output}, error: ${error} })" }
+    // output: a function as an answer
+    pub fn set_output(self ∈ browser.VideoDecoderInit, value ∈ browser.VideoFrameOutputCallback) () { host stmt "${self}.output = ${value}" }
+    // error: a function as an answer
+    pub fn set_error(self ∈ browser.VideoDecoderInit, value ∈ browser.WebCodecsErrorCallback) () { host stmt "${self}.error = ${value}" }
+}
+
+module browser/VideoDecoderSupport {
+    pub fn new() (browser.VideoDecoderSupport) { host expr "({})" }
+    pub fn supported(self ∈ browser.VideoDecoderSupport) (Option(Bool)) { host expr "(${self}.supported ?? null)" }
+    pub fn set_supported(self ∈ browser.VideoDecoderSupport, value ∈ Bool) () { host stmt "${self}.supported = ${value}" }
+    pub fn config(self ∈ browser.VideoDecoderSupport) (Option(browser.VideoDecoderConfig)) { host expr "(${self}.config ?? null)" }
+    pub fn set_config(self ∈ browser.VideoDecoderSupport, value ∈ browser.VideoDecoderConfig) () { host stmt "${self}.config = ${value}" }
+}
+
+module browser/VideoEncoder {
+    pub fn new(init ∈ browser.VideoEncoderInit) (browser.VideoEncoder) { host expr "new VideoEncoder(${init})" }
+    pub fn state(self ∈ browser.VideoEncoder) (browser.CodecState) { host expr "${self}.state" }
+    pub fn encodeQueueSize(self ∈ browser.VideoEncoder) (0..2^32-1) { host expr "${self}.encodeQueueSize" }
+    pub fn set_ondequeue(self ∈ browser.VideoEncoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
+    pub fn set_ondequeue_null(self ∈ browser.VideoEncoder) () { host stmt "${self}.ondequeue = null" }
+    pub fn configure(self ∈ browser.VideoEncoder, config ∈ browser.VideoEncoderConfig) () { host stmt "${self}.configure(${config})" }
+    pub fn encode(self ∈ browser.VideoEncoder, frame ∈ browser.VideoFrame) () { host stmt "${self}.encode(${frame})" }
+    pub fn encode2(self ∈ browser.VideoEncoder, frame ∈ browser.VideoFrame, options ∈ browser.VideoEncoderEncodeOptions) () { host stmt "${self}.encode(${frame}, ${options})" }
+    pub fn flush(self ∈ browser.VideoEncoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
+    pub fn reset(self ∈ browser.VideoEncoder) () { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.VideoEncoder) () { host stmt "${self}.close()" }
+    pub fn isConfigSupported(config ∈ browser.VideoEncoderConfig) (browser.Promise(browser.VideoEncoderSupport)) { host expr "VideoEncoder.isConfigSupported(${config})" }
+}
+
+module browser/VideoEncoderBitrateMode {
+    pub fn constant() (browser.VideoEncoderBitrateMode) pure { host expr "\"constant\"" }
+    pub fn variable() (browser.VideoEncoderBitrateMode) pure { host expr "\"variable\"" }
+    pub fn quantizer() (browser.VideoEncoderBitrateMode) pure { host expr "\"quantizer\"" }
+}
+
+module browser/VideoEncoderConfig {
+    pub fn new(codec ∈ String, width ∈ 0..2^32-1, height ∈ 0..2^32-1) (browser.VideoEncoderConfig) { host expr "({ codec: ${codec}, width: ${width}, height: ${height} })" }
+    pub fn avc(self ∈ browser.VideoEncoderConfig) (Option(browser.AvcEncoderConfig)) { host expr "(${self}.avc ?? null)" }
+    pub fn set_avc(self ∈ browser.VideoEncoderConfig, value ∈ browser.AvcEncoderConfig) () { host stmt "${self}.avc = ${value}" }
+    pub fn codec(self ∈ browser.VideoEncoderConfig) (String) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.VideoEncoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn width(self ∈ browser.VideoEncoderConfig) (0..2^32-1) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.VideoEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.VideoEncoderConfig) (0..2^32-1) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.VideoEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
+    pub fn displayWidth(self ∈ browser.VideoEncoderConfig) (Option(0..2^32-1)) { host expr "(${self}.displayWidth ?? null)" }
+    pub fn set_displayWidth(self ∈ browser.VideoEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.displayWidth = ${value}" }
+    pub fn displayHeight(self ∈ browser.VideoEncoderConfig) (Option(0..2^32-1)) { host expr "(${self}.displayHeight ?? null)" }
+    pub fn set_displayHeight(self ∈ browser.VideoEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.displayHeight = ${value}" }
+    pub fn bitrate(self ∈ browser.VideoEncoderConfig) (Option(0..2^53-1)) { host expr "(${self}.bitrate ?? null)" }
+    pub fn set_bitrate(self ∈ browser.VideoEncoderConfig, value ∈ 0..2^53-1) () { host stmt "${self}.bitrate = ${value}" }
+    pub fn framerate(self ∈ browser.VideoEncoderConfig) (Option(F64)) { host expr "(${self}.framerate ?? null)" }
+    pub fn set_framerate(self ∈ browser.VideoEncoderConfig, value ∈ F64) () { host stmt "${self}.framerate = ${value}" }
+    pub fn hardwareAcceleration(self ∈ browser.VideoEncoderConfig) (Option(browser.HardwareAcceleration)) { host expr "(${self}.hardwareAcceleration ?? null)" }
+    pub fn set_hardwareAcceleration(self ∈ browser.VideoEncoderConfig, value ∈ browser.HardwareAcceleration) () { host stmt "${self}.hardwareAcceleration = ${value}" }
+    pub fn alpha(self ∈ browser.VideoEncoderConfig) (Option(browser.AlphaOption)) { host expr "(${self}.alpha ?? null)" }
+    pub fn set_alpha(self ∈ browser.VideoEncoderConfig, value ∈ browser.AlphaOption) () { host stmt "${self}.alpha = ${value}" }
+    pub fn scalabilityMode(self ∈ browser.VideoEncoderConfig) (Option(String)) { host expr "(${self}.scalabilityMode ?? null)" }
+    pub fn set_scalabilityMode(self ∈ browser.VideoEncoderConfig, value ∈ String) () { host stmt "${self}.scalabilityMode = ${value}" }
+    pub fn bitrateMode(self ∈ browser.VideoEncoderConfig) (Option(browser.VideoEncoderBitrateMode)) { host expr "(${self}.bitrateMode ?? null)" }
+    pub fn set_bitrateMode(self ∈ browser.VideoEncoderConfig, value ∈ browser.VideoEncoderBitrateMode) () { host stmt "${self}.bitrateMode = ${value}" }
+    pub fn latencyMode(self ∈ browser.VideoEncoderConfig) (Option(browser.LatencyMode)) { host expr "(${self}.latencyMode ?? null)" }
+    pub fn set_latencyMode(self ∈ browser.VideoEncoderConfig, value ∈ browser.LatencyMode) () { host stmt "${self}.latencyMode = ${value}" }
+    pub fn contentHint(self ∈ browser.VideoEncoderConfig) (Option(String)) { host expr "(${self}.contentHint ?? null)" }
+    pub fn set_contentHint(self ∈ browser.VideoEncoderConfig, value ∈ String) () { host stmt "${self}.contentHint = ${value}" }
+}
+
+module browser/VideoEncoderEncodeOptions {
+    pub fn new() (browser.VideoEncoderEncodeOptions) { host expr "({})" }
+    pub fn avc(self ∈ browser.VideoEncoderEncodeOptions) (Option(browser.VideoEncoderEncodeOptionsForAvc)) { host expr "(${self}.avc ?? null)" }
+    pub fn set_avc(self ∈ browser.VideoEncoderEncodeOptions, value ∈ browser.VideoEncoderEncodeOptionsForAvc) () { host stmt "${self}.avc = ${value}" }
+    pub fn keyFrame(self ∈ browser.VideoEncoderEncodeOptions) (Option(Bool)) { host expr "(${self}.keyFrame ?? null)" }
+    pub fn set_keyFrame(self ∈ browser.VideoEncoderEncodeOptions, value ∈ Bool) () { host stmt "${self}.keyFrame = ${value}" }
+}
+
+module browser/VideoEncoderInit {
+    pub fn new(output ∈ browser.EncodedVideoChunkOutputCallback, error ∈ browser.WebCodecsErrorCallback) (browser.VideoEncoderInit) { host expr "({ output: ${output}, error: ${error} })" }
+    // output: a function as an answer
+    pub fn set_output(self ∈ browser.VideoEncoderInit, value ∈ browser.EncodedVideoChunkOutputCallback) () { host stmt "${self}.output = ${value}" }
+    // error: a function as an answer
+    pub fn set_error(self ∈ browser.VideoEncoderInit, value ∈ browser.WebCodecsErrorCallback) () { host stmt "${self}.error = ${value}" }
+}
+
+module browser/VideoEncoderSupport {
+    pub fn new() (browser.VideoEncoderSupport) { host expr "({})" }
+    pub fn supported(self ∈ browser.VideoEncoderSupport) (Option(Bool)) { host expr "(${self}.supported ?? null)" }
+    pub fn set_supported(self ∈ browser.VideoEncoderSupport, value ∈ Bool) () { host stmt "${self}.supported = ${value}" }
+    pub fn config(self ∈ browser.VideoEncoderSupport) (Option(browser.VideoEncoderConfig)) { host expr "(${self}.config ?? null)" }
+    pub fn set_config(self ∈ browser.VideoEncoderSupport, value ∈ browser.VideoEncoderConfig) () { host stmt "${self}.config = ${value}" }
+}
+
+module browser/VideoFrame {
+    pub fn new(image ∈ browser.HTMLImageElement) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
+    pub fn new_SVGImageElement(image ∈ browser.SVGImageElement) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
+    pub fn new_HTMLVideoElement(image ∈ browser.HTMLVideoElement) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
+    pub fn new_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
+    pub fn new_ImageBitmap(image ∈ browser.ImageBitmap) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
+    pub fn new_OffscreenCanvas(image ∈ browser.OffscreenCanvas) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
+    pub fn new_VideoFrame(image ∈ browser.VideoFrame) (browser.VideoFrame) { host expr "new VideoFrame(${image})" }
+    pub fn new2(image ∈ browser.HTMLImageElement, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new2_SVGImageElement(image ∈ browser.SVGImageElement, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new2_HTMLVideoElement(image ∈ browser.HTMLVideoElement, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new2_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new2_ImageBitmap(image ∈ browser.ImageBitmap, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new2_OffscreenCanvas(image ∈ browser.OffscreenCanvas, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new2_VideoFrame(image ∈ browser.VideoFrame, init ∈ browser.VideoFrameInit) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new2_Ints(data ∈ Array(0..255), init ∈ browser.VideoFrameBufferInit) (browser.VideoFrame) { host expr "new VideoFrame(${data}, ${init})" }
+    pub fn format(self ∈ browser.VideoFrame) (Option(browser.VideoPixelFormat)) { host expr "${self}.format" }
+    pub fn codedWidth(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.codedWidth" }
+    pub fn codedHeight(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.codedHeight" }
+    pub fn codedRect(self ∈ browser.VideoFrame) (Option(browser.DOMRectReadOnly)) { host expr "${self}.codedRect" }
+    pub fn visibleRect(self ∈ browser.VideoFrame) (Option(browser.DOMRectReadOnly)) { host expr "${self}.visibleRect" }
+    pub fn displayWidth(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.displayWidth" }
+    pub fn displayHeight(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.displayHeight" }
+    pub fn duration(self ∈ browser.VideoFrame) (Option(0..2^53-1)) { host expr "${self}.duration" }
+    pub fn timestamp(self ∈ browser.VideoFrame) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn colorSpace(self ∈ browser.VideoFrame) (browser.VideoColorSpace) { host expr "${self}.colorSpace" }
+    pub fn allocationSize(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.allocationSize()" }
+    pub fn allocationSize1(self ∈ browser.VideoFrame, options ∈ browser.VideoFrameCopyToOptions) (0..2^32-1) { host expr "${self}.allocationSize(${options})" }
+    pub fn copyTo(self ∈ browser.VideoFrame, destination ∈ Array(0..255)) (browser.Promise(Array(browser.PlaneLayout))) { host expr "${self}.copyTo(${destination})" }
+    pub fn copyTo2(self ∈ browser.VideoFrame, destination ∈ Array(0..255), options ∈ browser.VideoFrameCopyToOptions) (browser.Promise(Array(browser.PlaneLayout))) { host expr "${self}.copyTo(${destination}, ${options})" }
+    pub fn clone(self ∈ browser.VideoFrame) (browser.VideoFrame) { host expr "${self}.clone()" }
+    pub fn close(self ∈ browser.VideoFrame) () { host stmt "${self}.close()" }
+}
+
+module browser/VideoFrameBufferInit {
+    pub fn new(format ∈ browser.VideoPixelFormat, codedWidth ∈ 0..2^32-1, codedHeight ∈ 0..2^32-1, timestamp ∈ -2^53+1..2^53-1) (browser.VideoFrameBufferInit) { host expr "({ format: ${format}, codedWidth: ${codedWidth}, codedHeight: ${codedHeight}, timestamp: ${timestamp} })" }
+    pub fn format(self ∈ browser.VideoFrameBufferInit) (browser.VideoPixelFormat) { host expr "${self}.format" }
+    pub fn set_format(self ∈ browser.VideoFrameBufferInit, value ∈ browser.VideoPixelFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn codedWidth(self ∈ browser.VideoFrameBufferInit) (0..2^32-1) { host expr "${self}.codedWidth" }
+    pub fn set_codedWidth(self ∈ browser.VideoFrameBufferInit, value ∈ 0..2^32-1) () { host stmt "${self}.codedWidth = ${value}" }
+    pub fn codedHeight(self ∈ browser.VideoFrameBufferInit) (0..2^32-1) { host expr "${self}.codedHeight" }
+    pub fn set_codedHeight(self ∈ browser.VideoFrameBufferInit, value ∈ 0..2^32-1) () { host stmt "${self}.codedHeight = ${value}" }
+    pub fn timestamp(self ∈ browser.VideoFrameBufferInit) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
+    pub fn set_timestamp(self ∈ browser.VideoFrameBufferInit, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.timestamp = ${value}" }
+    pub fn duration(self ∈ browser.VideoFrameBufferInit) (Option(0..2^53-1)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.VideoFrameBufferInit, value ∈ 0..2^53-1) () { host stmt "${self}.duration = ${value}" }
+    pub fn layout(self ∈ browser.VideoFrameBufferInit) (r ∈ Option(Array(browser.PlaneLayout))) ensure r ↦ _ { host expr "(${self}.layout ?? null)" }
+    pub fn set_layout(self ∈ browser.VideoFrameBufferInit, value ∈ Array(browser.PlaneLayout)) () ensure value' == value && value' ↦ _ { host stmt "${self}.layout = ${value}" }
+    pub fn visibleRect(self ∈ browser.VideoFrameBufferInit) (Option(browser.DOMRectInit)) { host expr "(${self}.visibleRect ?? null)" }
+    pub fn set_visibleRect(self ∈ browser.VideoFrameBufferInit, value ∈ browser.DOMRectInit) () { host stmt "${self}.visibleRect = ${value}" }
+    pub fn displayWidth(self ∈ browser.VideoFrameBufferInit) (Option(0..2^32-1)) { host expr "(${self}.displayWidth ?? null)" }
+    pub fn set_displayWidth(self ∈ browser.VideoFrameBufferInit, value ∈ 0..2^32-1) () { host stmt "${self}.displayWidth = ${value}" }
+    pub fn displayHeight(self ∈ browser.VideoFrameBufferInit) (Option(0..2^32-1)) { host expr "(${self}.displayHeight ?? null)" }
+    pub fn set_displayHeight(self ∈ browser.VideoFrameBufferInit, value ∈ 0..2^32-1) () { host stmt "${self}.displayHeight = ${value}" }
+    pub fn colorSpace(self ∈ browser.VideoFrameBufferInit) (Option(browser.VideoColorSpaceInit)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.VideoFrameBufferInit, value ∈ browser.VideoColorSpaceInit) () { host stmt "${self}.colorSpace = ${value}" }
+}
+
+module browser/VideoFrameCopyToOptions {
+    pub fn new() (browser.VideoFrameCopyToOptions) { host expr "({})" }
+    pub fn rect(self ∈ browser.VideoFrameCopyToOptions) (Option(browser.DOMRectInit)) { host expr "(${self}.rect ?? null)" }
+    pub fn set_rect(self ∈ browser.VideoFrameCopyToOptions, value ∈ browser.DOMRectInit) () { host stmt "${self}.rect = ${value}" }
+    pub fn layout(self ∈ browser.VideoFrameCopyToOptions) (r ∈ Option(Array(browser.PlaneLayout))) ensure r ↦ _ { host expr "(${self}.layout ?? null)" }
+    pub fn set_layout(self ∈ browser.VideoFrameCopyToOptions, value ∈ Array(browser.PlaneLayout)) () ensure value' == value && value' ↦ _ { host stmt "${self}.layout = ${value}" }
+    pub fn format(self ∈ browser.VideoFrameCopyToOptions) (Option(browser.VideoPixelFormat)) { host expr "(${self}.format ?? null)" }
+    pub fn set_format(self ∈ browser.VideoFrameCopyToOptions, value ∈ browser.VideoPixelFormat) () { host stmt "${self}.format = ${value}" }
+    pub fn colorSpace(self ∈ browser.VideoFrameCopyToOptions) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }
+    pub fn set_colorSpace(self ∈ browser.VideoFrameCopyToOptions, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.colorSpace = ${value}" }
+}
+
+module browser/VideoFrameInit {
+    pub fn new() (browser.VideoFrameInit) { host expr "({})" }
+    pub fn duration(self ∈ browser.VideoFrameInit) (Option(0..2^53-1)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.VideoFrameInit, value ∈ 0..2^53-1) () { host stmt "${self}.duration = ${value}" }
+    pub fn timestamp(self ∈ browser.VideoFrameInit) (Option(-2^53+1..2^53-1)) { host expr "(${self}.timestamp ?? null)" }
+    pub fn set_timestamp(self ∈ browser.VideoFrameInit, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.timestamp = ${value}" }
+    pub fn alpha(self ∈ browser.VideoFrameInit) (Option(browser.AlphaOption)) { host expr "(${self}.alpha ?? null)" }
+    pub fn set_alpha(self ∈ browser.VideoFrameInit, value ∈ browser.AlphaOption) () { host stmt "${self}.alpha = ${value}" }
+    pub fn visibleRect(self ∈ browser.VideoFrameInit) (Option(browser.DOMRectInit)) { host expr "(${self}.visibleRect ?? null)" }
+    pub fn set_visibleRect(self ∈ browser.VideoFrameInit, value ∈ browser.DOMRectInit) () { host stmt "${self}.visibleRect = ${value}" }
+    pub fn displayWidth(self ∈ browser.VideoFrameInit) (Option(0..2^32-1)) { host expr "(${self}.displayWidth ?? null)" }
+    pub fn set_displayWidth(self ∈ browser.VideoFrameInit, value ∈ 0..2^32-1) () { host stmt "${self}.displayWidth = ${value}" }
+    pub fn displayHeight(self ∈ browser.VideoFrameInit) (Option(0..2^32-1)) { host expr "(${self}.displayHeight ?? null)" }
+    pub fn set_displayHeight(self ∈ browser.VideoFrameInit, value ∈ 0..2^32-1) () { host stmt "${self}.displayHeight = ${value}" }
+}
+
+module browser/VideoMatrixCoefficients {
+    pub fn rgb() (browser.VideoMatrixCoefficients) pure { host expr "\"rgb\"" }
+    pub fn bt709() (browser.VideoMatrixCoefficients) pure { host expr "\"bt709\"" }
+    pub fn bt470bg() (browser.VideoMatrixCoefficients) pure { host expr "\"bt470bg\"" }
+    pub fn smpte170m() (browser.VideoMatrixCoefficients) pure { host expr "\"smpte170m\"" }
+    pub fn bt2020_ncl() (browser.VideoMatrixCoefficients) pure { host expr "\"bt2020-ncl\"" }
+}
+
+module browser/VideoPixelFormat {
+    pub fn I420() (browser.VideoPixelFormat) pure { host expr "\"I420\"" }
+    pub fn I420P10() (browser.VideoPixelFormat) pure { host expr "\"I420P10\"" }
+    pub fn I420P12() (browser.VideoPixelFormat) pure { host expr "\"I420P12\"" }
+    pub fn I420A() (browser.VideoPixelFormat) pure { host expr "\"I420A\"" }
+    pub fn I420AP10() (browser.VideoPixelFormat) pure { host expr "\"I420AP10\"" }
+    pub fn I420AP12() (browser.VideoPixelFormat) pure { host expr "\"I420AP12\"" }
+    pub fn I422() (browser.VideoPixelFormat) pure { host expr "\"I422\"" }
+    pub fn I422P10() (browser.VideoPixelFormat) pure { host expr "\"I422P10\"" }
+    pub fn I422P12() (browser.VideoPixelFormat) pure { host expr "\"I422P12\"" }
+    pub fn I422A() (browser.VideoPixelFormat) pure { host expr "\"I422A\"" }
+    pub fn I422AP10() (browser.VideoPixelFormat) pure { host expr "\"I422AP10\"" }
+    pub fn I422AP12() (browser.VideoPixelFormat) pure { host expr "\"I422AP12\"" }
+    pub fn I444() (browser.VideoPixelFormat) pure { host expr "\"I444\"" }
+    pub fn I444P10() (browser.VideoPixelFormat) pure { host expr "\"I444P10\"" }
+    pub fn I444P12() (browser.VideoPixelFormat) pure { host expr "\"I444P12\"" }
+    pub fn I444A() (browser.VideoPixelFormat) pure { host expr "\"I444A\"" }
+    pub fn I444AP10() (browser.VideoPixelFormat) pure { host expr "\"I444AP10\"" }
+    pub fn I444AP12() (browser.VideoPixelFormat) pure { host expr "\"I444AP12\"" }
+    pub fn NV12() (browser.VideoPixelFormat) pure { host expr "\"NV12\"" }
+    pub fn RGBA() (browser.VideoPixelFormat) pure { host expr "\"RGBA\"" }
+    pub fn RGBX() (browser.VideoPixelFormat) pure { host expr "\"RGBX\"" }
+    pub fn BGRA() (browser.VideoPixelFormat) pure { host expr "\"BGRA\"" }
+    pub fn BGRX() (browser.VideoPixelFormat) pure { host expr "\"BGRX\"" }
+}
+
+module browser/VideoTransferCharacteristics {
+    pub fn bt709() (browser.VideoTransferCharacteristics) pure { host expr "\"bt709\"" }
+    pub fn smpte170m() (browser.VideoTransferCharacteristics) pure { host expr "\"smpte170m\"" }
+    pub fn iec61966_2_1() (browser.VideoTransferCharacteristics) pure { host expr "\"iec61966-2-1\"" }
+    pub fn linear() (browser.VideoTransferCharacteristics) pure { host expr "\"linear\"" }
+    pub fn pq() (browser.VideoTransferCharacteristics) pure { host expr "\"pq\"" }
+    pub fn hlg() (browser.VideoTransferCharacteristics) pure { host expr "\"hlg\"" }
+}
+

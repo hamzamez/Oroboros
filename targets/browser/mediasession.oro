@@ -1,0 +1,97 @@
+module browser/MediaImage {
+    pub fn new(src ∈ String) (browser.MediaImage) { host expr "({ src: ${src} })" }
+    pub fn src(self ∈ browser.MediaImage) (String) { host expr "${self}.src" }
+    pub fn set_src(self ∈ browser.MediaImage, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn sizes(self ∈ browser.MediaImage) (Option(String)) { host expr "(${self}.sizes ?? null)" }
+    pub fn set_sizes(self ∈ browser.MediaImage, value ∈ String) () { host stmt "${self}.sizes = ${value}" }
+    pub fn type(self ∈ browser.MediaImage) (Option(String)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.MediaImage, value ∈ String) () { host stmt "${self}.type = ${value}" }
+}
+
+module browser/MediaMetadata {
+    pub fn new() (browser.MediaMetadata) { host expr "new MediaMetadata()" }
+    pub fn new1(init ∈ browser.MediaMetadataInit) (browser.MediaMetadata) { host expr "new MediaMetadata(${init})" }
+    pub fn title(self ∈ browser.MediaMetadata) (String) { host expr "${self}.title" }
+    pub fn set_title(self ∈ browser.MediaMetadata, value ∈ String) () { host stmt "${self}.title = ${value}" }
+    pub fn artist(self ∈ browser.MediaMetadata) (String) { host expr "${self}.artist" }
+    pub fn set_artist(self ∈ browser.MediaMetadata, value ∈ String) () { host stmt "${self}.artist = ${value}" }
+    pub fn album(self ∈ browser.MediaMetadata) (String) { host expr "${self}.album" }
+    pub fn set_album(self ∈ browser.MediaMetadata, value ∈ String) () { host stmt "${self}.album = ${value}" }
+    pub fn artwork(self ∈ browser.MediaMetadata) (Array(browser.Value)) { host expr "${self}.artwork" }
+    pub fn set_artwork(self ∈ browser.MediaMetadata, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.artwork = ${value}" }
+}
+
+module browser/MediaMetadataInit {
+    pub fn new() (browser.MediaMetadataInit) { host expr "({})" }
+    pub fn title(self ∈ browser.MediaMetadataInit) (Option(String)) { host expr "(${self}.title ?? null)" }
+    pub fn set_title(self ∈ browser.MediaMetadataInit, value ∈ String) () { host stmt "${self}.title = ${value}" }
+    pub fn artist(self ∈ browser.MediaMetadataInit) (Option(String)) { host expr "(${self}.artist ?? null)" }
+    pub fn set_artist(self ∈ browser.MediaMetadataInit, value ∈ String) () { host stmt "${self}.artist = ${value}" }
+    pub fn album(self ∈ browser.MediaMetadataInit) (Option(String)) { host expr "(${self}.album ?? null)" }
+    pub fn set_album(self ∈ browser.MediaMetadataInit, value ∈ String) () { host stmt "${self}.album = ${value}" }
+    pub fn artwork(self ∈ browser.MediaMetadataInit) (r ∈ Option(Array(browser.MediaImage))) ensure r ↦ _ { host expr "(${self}.artwork ?? null)" }
+    pub fn set_artwork(self ∈ browser.MediaMetadataInit, value ∈ Array(browser.MediaImage)) () ensure value' == value && value' ↦ _ { host stmt "${self}.artwork = ${value}" }
+}
+
+module browser/MediaPositionState {
+    pub fn new() (browser.MediaPositionState) { host expr "({})" }
+    pub fn duration(self ∈ browser.MediaPositionState) (Option(F64)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.MediaPositionState, value ∈ F64) () { host stmt "${self}.duration = ${value}" }
+    pub fn playbackRate(self ∈ browser.MediaPositionState) (Option(F64)) { host expr "(${self}.playbackRate ?? null)" }
+    pub fn set_playbackRate(self ∈ browser.MediaPositionState, value ∈ F64) () { host stmt "${self}.playbackRate = ${value}" }
+    pub fn position(self ∈ browser.MediaPositionState) (Option(F64)) { host expr "(${self}.position ?? null)" }
+    pub fn set_position(self ∈ browser.MediaPositionState, value ∈ F64) () { host stmt "${self}.position = ${value}" }
+}
+
+module browser/MediaSession {
+    pub fn metadata(self ∈ browser.MediaSession) (Option(browser.MediaMetadata)) { host expr "${self}.metadata" }
+    pub fn set_metadata(self ∈ browser.MediaSession, value ∈ browser.MediaMetadata) () { host stmt "${self}.metadata = ${value}" }
+    pub fn set_metadata_null(self ∈ browser.MediaSession) () { host stmt "${self}.metadata = null" }
+    pub fn playbackState(self ∈ browser.MediaSession) (browser.MediaSessionPlaybackState) { host expr "${self}.playbackState" }
+    pub fn set_playbackState(self ∈ browser.MediaSession, value ∈ browser.MediaSessionPlaybackState) () { host stmt "${self}.playbackState = ${value}" }
+    pub fn setActionHandler(self ∈ browser.MediaSession, action ∈ browser.MediaSessionAction, handler ∈ browser.MediaSessionActionHandler) () { host stmt "${self}.setActionHandler(${action}, ${handler})" }
+    pub fn setActionHandler_null(self ∈ browser.MediaSession, action ∈ browser.MediaSessionAction) () { host stmt "${self}.setActionHandler(${action}, null)" }
+    pub fn setPositionState(self ∈ browser.MediaSession) () { host stmt "${self}.setPositionState()" }
+    pub fn setPositionState1(self ∈ browser.MediaSession, state ∈ browser.MediaPositionState) () { host stmt "${self}.setPositionState(${state})" }
+    pub fn setMicrophoneActive(self ∈ browser.MediaSession, active ∈ Bool) (browser.Promise(browser.Value)) { host expr "${self}.setMicrophoneActive(${active})" }
+    pub fn setCameraActive(self ∈ browser.MediaSession, active ∈ Bool) (browser.Promise(browser.Value)) { host expr "${self}.setCameraActive(${active})" }
+}
+
+module browser/MediaSessionAction {
+    pub fn play() (browser.MediaSessionAction) pure { host expr "\"play\"" }
+    pub fn pause() (browser.MediaSessionAction) pure { host expr "\"pause\"" }
+    pub fn seekbackward() (browser.MediaSessionAction) pure { host expr "\"seekbackward\"" }
+    pub fn seekforward() (browser.MediaSessionAction) pure { host expr "\"seekforward\"" }
+    pub fn previoustrack() (browser.MediaSessionAction) pure { host expr "\"previoustrack\"" }
+    pub fn nexttrack() (browser.MediaSessionAction) pure { host expr "\"nexttrack\"" }
+    pub fn skipad() (browser.MediaSessionAction) pure { host expr "\"skipad\"" }
+    pub fn stop() (browser.MediaSessionAction) pure { host expr "\"stop\"" }
+    pub fn seekto() (browser.MediaSessionAction) pure { host expr "\"seekto\"" }
+    pub fn togglemicrophone() (browser.MediaSessionAction) pure { host expr "\"togglemicrophone\"" }
+    pub fn togglecamera() (browser.MediaSessionAction) pure { host expr "\"togglecamera\"" }
+    pub fn togglescreenshare() (browser.MediaSessionAction) pure { host expr "\"togglescreenshare\"" }
+    pub fn hangup() (browser.MediaSessionAction) pure { host expr "\"hangup\"" }
+    pub fn previousslide() (browser.MediaSessionAction) pure { host expr "\"previousslide\"" }
+    pub fn nextslide() (browser.MediaSessionAction) pure { host expr "\"nextslide\"" }
+    pub fn enterpictureinpicture() (browser.MediaSessionAction) pure { host expr "\"enterpictureinpicture\"" }
+    pub fn voiceactivity() (browser.MediaSessionAction) pure { host expr "\"voiceactivity\"" }
+}
+
+module browser/MediaSessionActionDetails {
+    pub fn new(action ∈ browser.MediaSessionAction) (browser.MediaSessionActionDetails) { host expr "({ action: ${action} })" }
+    pub fn action(self ∈ browser.MediaSessionActionDetails) (browser.MediaSessionAction) { host expr "${self}.action" }
+    pub fn set_action(self ∈ browser.MediaSessionActionDetails, value ∈ browser.MediaSessionAction) () { host stmt "${self}.action = ${value}" }
+    pub fn seekOffset(self ∈ browser.MediaSessionActionDetails) (Option(F64)) { host expr "(${self}.seekOffset ?? null)" }
+    pub fn set_seekOffset(self ∈ browser.MediaSessionActionDetails, value ∈ F64) () { host stmt "${self}.seekOffset = ${value}" }
+    pub fn seekTime(self ∈ browser.MediaSessionActionDetails) (Option(F64)) { host expr "(${self}.seekTime ?? null)" }
+    pub fn set_seekTime(self ∈ browser.MediaSessionActionDetails, value ∈ F64) () { host stmt "${self}.seekTime = ${value}" }
+    pub fn fastSeek(self ∈ browser.MediaSessionActionDetails) (Option(Bool)) { host expr "(${self}.fastSeek ?? null)" }
+    pub fn set_fastSeek(self ∈ browser.MediaSessionActionDetails, value ∈ Bool) () { host stmt "${self}.fastSeek = ${value}" }
+}
+
+module browser/MediaSessionPlaybackState {
+    pub fn none() (browser.MediaSessionPlaybackState) pure { host expr "\"none\"" }
+    pub fn paused() (browser.MediaSessionPlaybackState) pure { host expr "\"paused\"" }
+    pub fn playing() (browser.MediaSessionPlaybackState) pure { host expr "\"playing\"" }
+}
+

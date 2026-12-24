@@ -1,0 +1,5 @@
+VideoPlaybackQuality	interface VideoPlaybackQuality {};	interface VideoPlaybackQuality {
+VideoPlaybackQuality.creationTime	readonly attribute DOMHighResTimeStamp creationTime;	readonly creationTime: DOMHighResTimeStamp;
+VideoPlaybackQuality.droppedVideoFrames	readonly attribute unsigned long droppedVideoFrames;	readonly droppedVideoFrames: number;
+VideoPlaybackQuality.totalVideoFrames	readonly attribute unsigned long totalVideoFrames;	readonly totalVideoFrames: number;
+VideoPlaybackQuality.corruptedVideoFrames	readonly attribute unsigned long corruptedVideoFrames;	readonly corruptedVideoFrames: number;

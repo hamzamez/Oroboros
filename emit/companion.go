@@ -65,7 +65,7 @@ func (tg *Target) expandCompanions() error {
 	var expand func(ty string)
 	expand = func(ty string) {
 		mod, ok := companionOf(ty)
-		if !ok || state[ty] != 0 { // two sets each in the other are one set, and each gives the other what it has when it is read
+		if !ok || tg.cut[mod] || state[ty] != 0 { // two sets each in the other are one set, and each gives the other what it has when it is read
 			return
 		}
 		state[ty] = open

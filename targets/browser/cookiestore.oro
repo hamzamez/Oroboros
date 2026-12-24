@@ -1,0 +1,91 @@
+module browser/CookieChangeEvent {
+    pub fn new(type ∈ String) (browser.CookieChangeEvent) { host expr "new CookieChangeEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.CookieChangeEventInit) (browser.CookieChangeEvent) { host expr "new CookieChangeEvent(${type}, ${eventInitDict})" }
+    pub fn changed(self ∈ browser.CookieChangeEvent) (Array(browser.CookieListItem)) { host expr "${self}.changed" }
+    pub fn deleted(self ∈ browser.CookieChangeEvent) (Array(browser.CookieListItem)) { host expr "${self}.deleted" }
+}
+
+module browser/CookieChangeEventInit {
+    pub fn new() (browser.CookieChangeEventInit) { host expr "({})" }
+    pub fn changed(self ∈ browser.CookieChangeEventInit) (r ∈ Option(Array(browser.CookieListItem))) ensure r ↦ _ { host expr "(${self}.changed ?? null)" }
+    pub fn set_changed(self ∈ browser.CookieChangeEventInit, value ∈ Array(browser.CookieListItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.changed = ${value}" }
+    pub fn deleted(self ∈ browser.CookieChangeEventInit) (r ∈ Option(Array(browser.CookieListItem))) ensure r ↦ _ { host expr "(${self}.deleted ?? null)" }
+    pub fn set_deleted(self ∈ browser.CookieChangeEventInit, value ∈ Array(browser.CookieListItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.deleted = ${value}" }
+}
+
+module browser/CookieInit {
+    pub fn new(name ∈ String, value ∈ String) (browser.CookieInit) { host expr "({ name: ${name}, value: ${value} })" }
+    pub fn name(self ∈ browser.CookieInit) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.CookieInit, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn value(self ∈ browser.CookieInit) (String) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.CookieInit, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn expires(self ∈ browser.CookieInit) (Option(F64)) { host expr "(${self}.expires ?? null)" }
+    pub fn set_expires(self ∈ browser.CookieInit, value ∈ F64) () { host stmt "${self}.expires = ${value}" }
+    pub fn set_expires_null(self ∈ browser.CookieInit) () { host stmt "${self}.expires = null" }
+    pub fn domain(self ∈ browser.CookieInit) (Option(String)) { host expr "(${self}.domain ?? null)" }
+    pub fn set_domain(self ∈ browser.CookieInit, value ∈ String) () { host stmt "${self}.domain = ${value}" }
+    pub fn set_domain_null(self ∈ browser.CookieInit) () { host stmt "${self}.domain = null" }
+    pub fn path(self ∈ browser.CookieInit) (Option(String)) { host expr "(${self}.path ?? null)" }
+    pub fn set_path(self ∈ browser.CookieInit, value ∈ String) () { host stmt "${self}.path = ${value}" }
+    pub fn sameSite(self ∈ browser.CookieInit) (Option(browser.CookieSameSite)) { host expr "(${self}.sameSite ?? null)" }
+    pub fn set_sameSite(self ∈ browser.CookieInit, value ∈ browser.CookieSameSite) () { host stmt "${self}.sameSite = ${value}" }
+    pub fn partitioned(self ∈ browser.CookieInit) (Option(Bool)) { host expr "(${self}.partitioned ?? null)" }
+    pub fn set_partitioned(self ∈ browser.CookieInit, value ∈ Bool) () { host stmt "${self}.partitioned = ${value}" }
+}
+
+module browser/CookieListItem {
+    pub fn new() (browser.CookieListItem) { host expr "({})" }
+    pub fn name(self ∈ browser.CookieListItem) (Option(String)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.CookieListItem, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn value(self ∈ browser.CookieListItem) (Option(String)) { host expr "(${self}.value ?? null)" }
+    pub fn set_value(self ∈ browser.CookieListItem, value ∈ String) () { host stmt "${self}.value = ${value}" }
+}
+
+module browser/CookieSameSite {
+    pub fn strict() (browser.CookieSameSite) pure { host expr "\"strict\"" }
+    pub fn lax() (browser.CookieSameSite) pure { host expr "\"lax\"" }
+    pub fn none() (browser.CookieSameSite) pure { host expr "\"none\"" }
+}
+
+module browser/CookieStore {
+    pub fn get1(self ∈ browser.CookieStore, name ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.get(${name})" }
+    pub fn get(self ∈ browser.CookieStore) (browser.Promise(browser.Value)) { host expr "${self}.get()" }
+    pub fn get1_CookieStoreGetOptions(self ∈ browser.CookieStore, options ∈ browser.CookieStoreGetOptions) (browser.Promise(browser.Value)) { host expr "${self}.get(${options})" }
+    pub fn getAll1(self ∈ browser.CookieStore, name ∈ String) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll(${name})" }
+    pub fn getAll(self ∈ browser.CookieStore) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll()" }
+    pub fn getAll1_CookieStoreGetOptions(self ∈ browser.CookieStore, options ∈ browser.CookieStoreGetOptions) (browser.Promise(Array(browser.CookieListItem))) { host expr "${self}.getAll(${options})" }
+    pub fn set2(self ∈ browser.CookieStore, name ∈ String, value ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.set(${name}, ${value})" }
+    pub fn `set`(self ∈ browser.CookieStore, options ∈ browser.CookieInit) (browser.Promise(browser.Value)) { host expr "${self}.set(${options})" }
+    pub fn delete(self ∈ browser.CookieStore, name ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.delete(${name})" }
+    pub fn delete_CookieStoreDeleteOptions(self ∈ browser.CookieStore, options ∈ browser.CookieStoreDeleteOptions) (browser.Promise(browser.Value)) { host expr "${self}.delete(${options})" }
+    pub fn set_onchange(self ∈ browser.CookieStore, value ∈ fn(ev ∈ browser.CookieChangeEvent) () ordered) () { host stmt "${self}.onchange = ${value}" }
+    pub fn set_onchange_null(self ∈ browser.CookieStore) () { host stmt "${self}.onchange = null" }
+}
+
+module browser/CookieStoreDeleteOptions {
+    pub fn new(name ∈ String) (browser.CookieStoreDeleteOptions) { host expr "({ name: ${name} })" }
+    pub fn name(self ∈ browser.CookieStoreDeleteOptions) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.CookieStoreDeleteOptions, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn domain(self ∈ browser.CookieStoreDeleteOptions) (Option(String)) { host expr "(${self}.domain ?? null)" }
+    pub fn set_domain(self ∈ browser.CookieStoreDeleteOptions, value ∈ String) () { host stmt "${self}.domain = ${value}" }
+    pub fn set_domain_null(self ∈ browser.CookieStoreDeleteOptions) () { host stmt "${self}.domain = null" }
+    pub fn path(self ∈ browser.CookieStoreDeleteOptions) (Option(String)) { host expr "(${self}.path ?? null)" }
+    pub fn set_path(self ∈ browser.CookieStoreDeleteOptions, value ∈ String) () { host stmt "${self}.path = ${value}" }
+    pub fn partitioned(self ∈ browser.CookieStoreDeleteOptions) (Option(Bool)) { host expr "(${self}.partitioned ?? null)" }
+    pub fn set_partitioned(self ∈ browser.CookieStoreDeleteOptions, value ∈ Bool) () { host stmt "${self}.partitioned = ${value}" }
+}
+
+module browser/CookieStoreGetOptions {
+    pub fn new() (browser.CookieStoreGetOptions) { host expr "({})" }
+    pub fn name(self ∈ browser.CookieStoreGetOptions) (Option(String)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.CookieStoreGetOptions, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn url(self ∈ browser.CookieStoreGetOptions) (Option(String)) { host expr "(${self}.url ?? null)" }
+    pub fn set_url(self ∈ browser.CookieStoreGetOptions, value ∈ String) () { host stmt "${self}.url = ${value}" }
+}
+
+module browser/CookieStoreManager {
+    pub fn subscribe(self ∈ browser.CookieStoreManager, subscriptions ∈ Array(browser.CookieStoreGetOptions)) (browser.Promise(browser.Value)) ensure subscriptions' == subscriptions && subscriptions' ↦ _ { host expr "${self}.subscribe(${subscriptions})" }
+    pub fn getSubscriptions(self ∈ browser.CookieStoreManager) (browser.Promise(Array(browser.CookieStoreGetOptions))) { host expr "${self}.getSubscriptions()" }
+    pub fn unsubscribe(self ∈ browser.CookieStoreManager, subscriptions ∈ Array(browser.CookieStoreGetOptions)) (browser.Promise(browser.Value)) ensure subscriptions' == subscriptions && subscriptions' ↦ _ { host expr "${self}.unsubscribe(${subscriptions})" }
+}
+

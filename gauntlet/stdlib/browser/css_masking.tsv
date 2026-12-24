@@ -1,0 +1,10 @@
+SVGClipPathElement	interface SVGClipPathElement : SVGElement {};	interface SVGClipPathElement extends SVGElement {
+SVGClipPathElement.clipPathUnits	readonly attribute SVGAnimatedEnumeration clipPathUnits;	readonly clipPathUnits: SVGAnimatedEnumeration;
+SVGClipPathElement.transform	readonly attribute SVGAnimatedTransformList transform;	readonly transform: SVGAnimatedTransformList;
+SVGMaskElement	interface SVGMaskElement : SVGElement {};	interface SVGMaskElement extends SVGElement {
+SVGMaskElement.maskUnits	readonly attribute SVGAnimatedEnumeration maskUnits;	readonly maskUnits: SVGAnimatedEnumeration;
+SVGMaskElement.maskContentUnits	readonly attribute SVGAnimatedEnumeration maskContentUnits;	readonly maskContentUnits: SVGAnimatedEnumeration;
+SVGMaskElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGMaskElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGMaskElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGMaskElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;

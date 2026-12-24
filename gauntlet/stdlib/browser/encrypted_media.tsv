@@ -1,0 +1,58 @@
+MediaEncryptedEvent	interface MediaEncryptedEvent : Event {};	interface MediaEncryptedEvent extends Event {
+MediaEncryptedEvent.new	constructor(DOMString type, optional MediaEncryptedEventInit eventInitDict = {});	new(type: string, eventInitDict?: MediaEncryptedEventInit): MediaEncryptedEvent;
+MediaEncryptedEvent.initDataType	readonly attribute DOMString initDataType;	readonly initDataType: string;
+MediaEncryptedEvent.initData	readonly attribute ArrayBuffer? initData;	readonly initData: ArrayBuffer | null;
+MediaEncryptedEventInit	dictionary MediaEncryptedEventInit : EventInit {};	interface MediaEncryptedEventInit extends EventInit {
+MediaEncryptedEventInit.initDataType	DOMString initDataType = "";	initDataType?: string;
+MediaEncryptedEventInit.initData	ArrayBuffer? initData = null;	initData?: ArrayBuffer | null;
+MediaKeyMessageEvent	interface MediaKeyMessageEvent : Event {};	interface MediaKeyMessageEvent extends Event {
+MediaKeyMessageEvent.new	constructor(DOMString type, MediaKeyMessageEventInit eventInitDict);	new(type: string, eventInitDict: MediaKeyMessageEventInit): MediaKeyMessageEvent;
+MediaKeyMessageEvent.messageType	readonly attribute MediaKeyMessageType messageType;	readonly messageType: MediaKeyMessageType;
+MediaKeyMessageEvent.message	readonly attribute ArrayBuffer message;	readonly message: ArrayBuffer;
+MediaKeyMessageEventInit	dictionary MediaKeyMessageEventInit : EventInit {};	interface MediaKeyMessageEventInit extends EventInit {
+MediaKeyMessageEventInit.messageType	required MediaKeyMessageType messageType;	messageType: MediaKeyMessageType;
+MediaKeyMessageEventInit.message	required ArrayBuffer message;	message: ArrayBuffer;
+MediaKeyMessageType	enum MediaKeyMessageType { "license-request", "license-renewal", "license-release", "individualization-request" };	type MediaKeyMessageType = "individualization-request" | "license-release" | "license-renewal" | "license-request";
+MediaKeySession	interface MediaKeySession : EventTarget {};	interface MediaKeySession extends EventTarget {
+MediaKeySession.sessionId	readonly attribute DOMString sessionId;	readonly sessionId: string;
+MediaKeySession.expiration	readonly attribute unrestricted double expiration;	readonly expiration: number;
+MediaKeySession.closed	readonly attribute Promise<MediaKeySessionClosedReason> closed;	readonly closed: Promise<MediaKeySessionClosedReason>;
+MediaKeySession.keyStatuses	readonly attribute MediaKeyStatusMap keyStatuses;	readonly keyStatuses: MediaKeyStatusMap;
+MediaKeySession.onkeystatuseschange	attribute EventHandler onkeystatuseschange;	onkeystatuseschange: ((this: MediaKeySession, ev: Event) => any) | null;
+MediaKeySession.onmessage	attribute EventHandler onmessage;	onmessage: ((this: MediaKeySession, ev: MediaKeyMessageEvent) => any) | null;
+MediaKeySession.generateRequest	Promise<undefined> generateRequest(DOMString initDataType, BufferSource initData);	generateRequest(initDataType: string, initData: BufferSource): Promise<void>;
+MediaKeySession.load	Promise<boolean> load(DOMString sessionId);	load(sessionId: string): Promise<boolean>;
+MediaKeySession.update	Promise<undefined> update(BufferSource response);	update(response: BufferSource): Promise<void>;
+MediaKeySession.close	Promise<undefined> close();	close(): Promise<void>;
+MediaKeySession.remove	Promise<undefined> remove();	remove(): Promise<void>;
+MediaKeySessionClosedReason	enum MediaKeySessionClosedReason { "internal-error", "closed-by-application", "release-acknowledged", "hardware-context-reset", "resource-evicted" };	type MediaKeySessionClosedReason = "closed-by-application" | "hardware-context-reset" | "internal-error" | "release-acknowledged" | "resource-evicted";
+MediaKeySessionType	enum MediaKeySessionType { "temporary", "persistent-license" };	type MediaKeySessionType = "persistent-license" | "temporary";
+MediaKeyStatus	enum MediaKeyStatus { "usable", "expired", "released", "output-restricted", "output-downscaled", "usable-in-future", "status-pending", "internal-error" };	type MediaKeyStatus = "expired" | "internal-error" | "output-downscaled" | "output-restricted" | "released" | "status-pending" | "usable" | "usable-in-future";
+MediaKeyStatusMap	interface MediaKeyStatusMap {};	interface MediaKeyStatusMap {
+MediaKeyStatusMap.iterable	iterable<BufferSource, MediaKeyStatus>;	forEach(callbackfn: (value: MediaKeyStatus, key: BufferSource, parent: MediaKeyStatusMap) => void, thisArg?: any): void;
+MediaKeyStatusMap.size	readonly attribute unsigned long size;	readonly size: number;
+MediaKeyStatusMap.has	boolean has(BufferSource keyId);	has(keyId: BufferSource): boolean;
+MediaKeyStatusMap.get	(MediaKeyStatus or undefined) get(BufferSource keyId);	get(keyId: BufferSource): MediaKeyStatus | undefined;
+MediaKeySystemAccess	interface MediaKeySystemAccess {};	interface MediaKeySystemAccess {
+MediaKeySystemAccess.keySystem	readonly attribute DOMString keySystem;	readonly keySystem: string;
+MediaKeySystemAccess.getConfiguration	MediaKeySystemConfiguration getConfiguration();	getConfiguration(): MediaKeySystemConfiguration;
+MediaKeySystemAccess.createMediaKeys	Promise<MediaKeys> createMediaKeys();	createMediaKeys(): Promise<MediaKeys>;
+MediaKeySystemConfiguration	dictionary MediaKeySystemConfiguration {};	interface MediaKeySystemConfiguration {
+MediaKeySystemConfiguration.label	DOMString label = "";	label?: string;
+MediaKeySystemConfiguration.initDataTypes	sequence<DOMString> initDataTypes = [];	initDataTypes?: string[];
+MediaKeySystemConfiguration.audioCapabilities	sequence<MediaKeySystemMediaCapability> audioCapabilities = [];	audioCapabilities?: MediaKeySystemMediaCapability[];
+MediaKeySystemConfiguration.videoCapabilities	sequence<MediaKeySystemMediaCapability> videoCapabilities = [];	videoCapabilities?: MediaKeySystemMediaCapability[];
+MediaKeySystemConfiguration.distinctiveIdentifier	MediaKeysRequirement distinctiveIdentifier = "optional";	distinctiveIdentifier?: MediaKeysRequirement;
+MediaKeySystemConfiguration.persistentState	MediaKeysRequirement persistentState = "optional";	persistentState?: MediaKeysRequirement;
+MediaKeySystemConfiguration.sessionTypes	sequence<DOMString> sessionTypes;	sessionTypes?: string[];
+MediaKeySystemMediaCapability	dictionary MediaKeySystemMediaCapability {};	interface MediaKeySystemMediaCapability {
+MediaKeySystemMediaCapability.contentType	DOMString contentType = "";	contentType?: string;
+MediaKeySystemMediaCapability.encryptionScheme	DOMString? encryptionScheme = null;	encryptionScheme?: string | null;
+MediaKeySystemMediaCapability.robustness	DOMString robustness = "";	robustness?: string;
+MediaKeys	interface MediaKeys {};	interface MediaKeys {
+MediaKeys.createSession	MediaKeySession createSession(optional MediaKeySessionType sessionType = "temporary");	createSession(sessionType?: MediaKeySessionType): MediaKeySession;
+MediaKeys.getStatusForPolicy	Promise<MediaKeyStatus> getStatusForPolicy(optional MediaKeysPolicy policy = {});	getStatusForPolicy(policy?: MediaKeysPolicy): Promise<MediaKeyStatus>;
+MediaKeys.setServerCertificate	Promise<boolean> setServerCertificate(BufferSource serverCertificate);	setServerCertificate(serverCertificate: BufferSource): Promise<boolean>;
+MediaKeysPolicy	dictionary MediaKeysPolicy {};	interface MediaKeysPolicy {
+MediaKeysPolicy.minHdcpVersion	DOMString minHdcpVersion;	minHdcpVersion?: string;
+MediaKeysRequirement	enum MediaKeysRequirement { "required", "optional", "not-allowed" };	type MediaKeysRequirement = "not-allowed" | "optional" | "required";

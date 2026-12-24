@@ -1,0 +1,9 @@
+module browser/LoginStatus {
+    pub fn logged_in() (browser.LoginStatus) pure { host expr "\"logged-in\"" }
+    pub fn logged_out() (browser.LoginStatus) pure { host expr "\"logged-out\"" }
+}
+
+module browser/NavigatorLogin {
+    pub fn setStatus(self ∈ browser.NavigatorLogin, status ∈ browser.LoginStatus) (browser.Promise(browser.Value)) { host expr "${self}.setStatus(${status})" }
+}
+

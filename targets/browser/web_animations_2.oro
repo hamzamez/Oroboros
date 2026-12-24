@@ -1,0 +1,33 @@
+module browser/AnimationPlaybackEvent {
+    pub fn new(type ∈ String) (browser.AnimationPlaybackEvent) { host expr "new AnimationPlaybackEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.AnimationPlaybackEventInit) (browser.AnimationPlaybackEvent) { host expr "new AnimationPlaybackEvent(${type}, ${eventInitDict})" }
+    pub fn currentTime(self ∈ browser.AnimationPlaybackEvent) (Option(browser.Value)) { host expr "${self}.currentTime" }
+    pub fn timelineTime(self ∈ browser.AnimationPlaybackEvent) (Option(browser.Value)) { host expr "${self}.timelineTime" }
+}
+
+module browser/AnimationPlaybackEventInit {
+    pub fn new() (browser.AnimationPlaybackEventInit) { host expr "({})" }
+    pub fn currentTime(self ∈ browser.AnimationPlaybackEventInit) (Option(browser.Value)) { host expr "(${self}.currentTime ?? null)" }
+    pub fn set_currentTime(self ∈ browser.AnimationPlaybackEventInit, value ∈ F64) () { host stmt "${self}.currentTime = ${value}" }
+    pub fn set_currentTime_CSSNumericValue(self ∈ browser.AnimationPlaybackEventInit, value ∈ browser.CSSNumericValue) () { host stmt "${self}.currentTime = ${value}" }
+    pub fn set_currentTime_null(self ∈ browser.AnimationPlaybackEventInit) () { host stmt "${self}.currentTime = null" }
+    pub fn timelineTime(self ∈ browser.AnimationPlaybackEventInit) (Option(browser.Value)) { host expr "(${self}.timelineTime ?? null)" }
+    pub fn set_timelineTime(self ∈ browser.AnimationPlaybackEventInit, value ∈ F64) () { host stmt "${self}.timelineTime = ${value}" }
+    pub fn set_timelineTime_CSSNumericValue(self ∈ browser.AnimationPlaybackEventInit, value ∈ browser.CSSNumericValue) () { host stmt "${self}.timelineTime = ${value}" }
+    pub fn set_timelineTime_null(self ∈ browser.AnimationPlaybackEventInit) () { host stmt "${self}.timelineTime = null" }
+}
+
+module browser/IterationCompositeOperation {
+    pub fn replace() (browser.IterationCompositeOperation) pure { host expr "\"replace\"" }
+    pub fn accumulate() (browser.IterationCompositeOperation) pure { host expr "\"accumulate\"" }
+}
+
+module browser/TimelineRangeOffset {
+    pub fn new() (browser.TimelineRangeOffset) { host expr "({})" }
+    pub fn rangeName(self ∈ browser.TimelineRangeOffset) (Option(String)) { host expr "(${self}.rangeName ?? null)" }
+    pub fn set_rangeName(self ∈ browser.TimelineRangeOffset, value ∈ String) () { host stmt "${self}.rangeName = ${value}" }
+    pub fn set_rangeName_null(self ∈ browser.TimelineRangeOffset) () { host stmt "${self}.rangeName = null" }
+    pub fn offset(self ∈ browser.TimelineRangeOffset) (Option(browser.CSSNumericValue)) { host expr "(${self}.offset ?? null)" }
+    pub fn set_offset(self ∈ browser.TimelineRangeOffset, value ∈ browser.CSSNumericValue) () { host stmt "${self}.offset = ${value}" }
+}
+

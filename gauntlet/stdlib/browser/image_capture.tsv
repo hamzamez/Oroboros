@@ -1,0 +1,24 @@
+ConstrainPoint2D	typedef (sequence<Point2D> or ConstrainPoint2DParameters) ConstrainPoint2D;	
+FillLightMode	enum FillLightMode { "auto", "off", "flash" };	type FillLightMode = "auto" | "flash" | "off";
+ImageCapture	interface ImageCapture {};	interface ImageCapture {
+ImageCapture.new	constructor(MediaStreamTrack videoTrack);	new(videoTrack: MediaStreamTrack): ImageCapture;
+ImageCapture.takePhoto	Promise<Blob> takePhoto(optional PhotoSettings photoSettings = {});	takePhoto(photoSettings?: PhotoSettings): Promise<Blob>;
+ImageCapture.getPhotoCapabilities	Promise<PhotoCapabilities> getPhotoCapabilities();	getPhotoCapabilities(): Promise<PhotoCapabilities>;
+ImageCapture.getPhotoSettings	Promise<PhotoSettings> getPhotoSettings();	getPhotoSettings(): Promise<PhotoSettings>;
+ImageCapture.grabFrame	Promise<ImageBitmap> grabFrame();	grabFrame(): Promise<ImageBitmap>;
+ImageCapture.track	readonly attribute MediaStreamTrack track;	readonly track: MediaStreamTrack;
+MediaSettingsRange	dictionary MediaSettingsRange {};	interface MediaSettingsRange {
+MediaSettingsRange.max	double max;	max?: number;
+MediaSettingsRange.min	double min;	min?: number;
+MediaSettingsRange.step	double step;	step?: number;
+PhotoCapabilities	dictionary PhotoCapabilities {};	interface PhotoCapabilities {
+PhotoCapabilities.redEyeReduction	RedEyeReduction redEyeReduction;	redEyeReduction?: RedEyeReduction;
+PhotoCapabilities.imageHeight	MediaSettingsRange imageHeight;	imageHeight?: MediaSettingsRange;
+PhotoCapabilities.imageWidth	MediaSettingsRange imageWidth;	imageWidth?: MediaSettingsRange;
+PhotoCapabilities.fillLightMode	sequence<FillLightMode> fillLightMode;	fillLightMode?: FillLightMode[];
+PhotoSettings	dictionary PhotoSettings {};	interface PhotoSettings {
+PhotoSettings.fillLightMode	FillLightMode fillLightMode;	fillLightMode?: FillLightMode;
+PhotoSettings.imageHeight	double imageHeight;	imageHeight?: number;
+PhotoSettings.imageWidth	double imageWidth;	imageWidth?: number;
+PhotoSettings.redEyeReduction	boolean redEyeReduction;	redEyeReduction?: boolean;
+RedEyeReduction	enum RedEyeReduction { "never", "always", "controllable" };	type RedEyeReduction = "always" | "controllable" | "never";

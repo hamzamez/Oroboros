@@ -1,0 +1,4 @@
+MLDataTypeList	typedef sequence<MLOperandDataType> MLDataTypeList;	
+MLNamedOperands	typedef record<USVString, MLOperand> MLNamedOperands;	
+MLNamedTensors	typedef record<USVString, MLTensor> MLNamedTensors;	
+MLNumber	typedef (bigint or unrestricted double) MLNumber;	

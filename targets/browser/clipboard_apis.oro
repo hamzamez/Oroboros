@@ -1,0 +1,41 @@
+module browser/Clipboard {
+    pub fn read(self ∈ browser.Clipboard) (browser.Promise(Array(browser.ClipboardItem))) { host expr "${self}.read()" }
+    pub fn readText(self ∈ browser.Clipboard) (browser.Promise(String)) { host expr "${self}.readText()" }
+    pub fn write(self ∈ browser.Clipboard, data ∈ Array(browser.ClipboardItem)) (browser.Promise(browser.Value)) ensure data' == data && data' ↦ _ { host expr "${self}.write(${data})" }
+    pub fn writeText(self ∈ browser.Clipboard, data ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.writeText(${data})" }
+}
+
+module browser/ClipboardEvent {
+    pub fn new(type ∈ String) (browser.ClipboardEvent) { host expr "new ClipboardEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.ClipboardEventInit) (browser.ClipboardEvent) { host expr "new ClipboardEvent(${type}, ${eventInitDict})" }
+    pub fn clipboardData(self ∈ browser.ClipboardEvent) (Option(browser.DataTransfer)) { host expr "${self}.clipboardData" }
+}
+
+module browser/ClipboardEventInit {
+    pub fn new() (browser.ClipboardEventInit) { host expr "({})" }
+    pub fn clipboardData(self ∈ browser.ClipboardEventInit) (Option(browser.DataTransfer)) { host expr "(${self}.clipboardData ?? null)" }
+    pub fn set_clipboardData(self ∈ browser.ClipboardEventInit, value ∈ browser.DataTransfer) () { host stmt "${self}.clipboardData = ${value}" }
+    pub fn set_clipboardData_null(self ∈ browser.ClipboardEventInit) () { host stmt "${self}.clipboardData = null" }
+}
+
+module browser/ClipboardItem {
+    pub fn new(items ∈ browser.Record) (browser.ClipboardItem) { host expr "new ClipboardItem(${items})" }
+    pub fn new2(items ∈ browser.Record, options ∈ browser.ClipboardItemOptions) (browser.ClipboardItem) { host expr "new ClipboardItem(${items}, ${options})" }
+    pub fn presentationStyle(self ∈ browser.ClipboardItem) (browser.PresentationStyle) { host expr "${self}.presentationStyle" }
+    pub fn types(self ∈ browser.ClipboardItem) (Array(String)) { host expr "${self}.types" }
+    pub fn getType(self ∈ browser.ClipboardItem, type ∈ String) (browser.Promise(browser.Blob)) { host expr "${self}.getType(${type})" }
+    pub fn supports(type ∈ String) (Bool) { host expr "ClipboardItem.supports(${type})" }
+}
+
+module browser/ClipboardItemOptions {
+    pub fn new() (browser.ClipboardItemOptions) { host expr "({})" }
+    pub fn presentationStyle(self ∈ browser.ClipboardItemOptions) (Option(browser.PresentationStyle)) { host expr "(${self}.presentationStyle ?? null)" }
+    pub fn set_presentationStyle(self ∈ browser.ClipboardItemOptions, value ∈ browser.PresentationStyle) () { host stmt "${self}.presentationStyle = ${value}" }
+}
+
+module browser/PresentationStyle {
+    pub fn unspecified() (browser.PresentationStyle) pure { host expr "\"unspecified\"" }
+    pub fn inline() (browser.PresentationStyle) pure { host expr "\"inline\"" }
+    pub fn attachment() (browser.PresentationStyle) pure { host expr "\"attachment\"" }
+}
+

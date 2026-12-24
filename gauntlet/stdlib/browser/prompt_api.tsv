@@ -1,0 +1,4 @@
+LanguageModelMessageValue	typedef (ImageBitmapSource or AudioBuffer or BufferSource or DOMString or LanguageModelToolCall or LanguageModelToolResponse) LanguageModelMessageValue;	
+LanguageModelPrompt	typedef (sequence<LanguageModelMessage> or DOMString) LanguageModelPrompt;	
+LanguageModelPromptResult	typedef (DOMString or sequence<LanguageModelMessageContent>) LanguageModelPromptResult;	
+LanguageModelToolResponse	typedef (LanguageModelToolSuccess or LanguageModelToolError) LanguageModelToolResponse;	

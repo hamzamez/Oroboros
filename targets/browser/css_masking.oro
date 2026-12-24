@@ -1,0 +1,14 @@
+module browser/SVGClipPathElement {
+    pub fn clipPathUnits(self ∈ browser.SVGClipPathElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.clipPathUnits" }
+    pub fn transform(self ∈ browser.SVGClipPathElement) (browser.SVGAnimatedTransformList) { host expr "${self}.transform" }
+}
+
+module browser/SVGMaskElement {
+    pub fn maskUnits(self ∈ browser.SVGMaskElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.maskUnits" }
+    pub fn maskContentUnits(self ∈ browser.SVGMaskElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.maskContentUnits" }
+    pub fn x(self ∈ browser.SVGMaskElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGMaskElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGMaskElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGMaskElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+}
+

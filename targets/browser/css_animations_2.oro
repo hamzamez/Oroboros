@@ -1,0 +1,4 @@
+module browser/CSSAnimation {
+    pub fn animationName(self ∈ browser.CSSAnimation) (String) { host expr "${self}.animationName" }
+}
+

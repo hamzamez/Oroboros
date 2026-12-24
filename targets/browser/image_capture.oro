@@ -1,0 +1,56 @@
+module browser/FillLightMode {
+    pub fn auto() (browser.FillLightMode) pure { host expr "\"auto\"" }
+    pub fn off() (browser.FillLightMode) pure { host expr "\"off\"" }
+    pub fn flash() (browser.FillLightMode) pure { host expr "\"flash\"" }
+}
+
+module browser/ImageCapture {
+    pub fn new(videoTrack ∈ browser.MediaStreamTrack) (browser.ImageCapture) { host expr "new ImageCapture(${videoTrack})" }
+    pub fn takePhoto(self ∈ browser.ImageCapture) (browser.Promise(browser.Blob)) { host expr "${self}.takePhoto()" }
+    pub fn takePhoto1(self ∈ browser.ImageCapture, photoSettings ∈ browser.PhotoSettings) (browser.Promise(browser.Blob)) { host expr "${self}.takePhoto(${photoSettings})" }
+    pub fn getPhotoCapabilities(self ∈ browser.ImageCapture) (browser.Promise(browser.PhotoCapabilities)) { host expr "${self}.getPhotoCapabilities()" }
+    pub fn getPhotoSettings(self ∈ browser.ImageCapture) (browser.Promise(browser.PhotoSettings)) { host expr "${self}.getPhotoSettings()" }
+    pub fn grabFrame(self ∈ browser.ImageCapture) (browser.Promise(browser.ImageBitmap)) { host expr "${self}.grabFrame()" }
+    pub fn track(self ∈ browser.ImageCapture) (browser.MediaStreamTrack) { host expr "${self}.track" }
+}
+
+module browser/MediaSettingsRange {
+    pub fn new() (browser.MediaSettingsRange) { host expr "({})" }
+    pub fn max(self ∈ browser.MediaSettingsRange) (Option(F64)) { host expr "(${self}.max ?? null)" }
+    pub fn set_max(self ∈ browser.MediaSettingsRange, value ∈ F64) () { host stmt "${self}.max = ${value}" }
+    pub fn min(self ∈ browser.MediaSettingsRange) (Option(F64)) { host expr "(${self}.min ?? null)" }
+    pub fn set_min(self ∈ browser.MediaSettingsRange, value ∈ F64) () { host stmt "${self}.min = ${value}" }
+    pub fn step(self ∈ browser.MediaSettingsRange) (Option(F64)) { host expr "(${self}.step ?? null)" }
+    pub fn set_step(self ∈ browser.MediaSettingsRange, value ∈ F64) () { host stmt "${self}.step = ${value}" }
+}
+
+module browser/PhotoCapabilities {
+    pub fn new() (browser.PhotoCapabilities) { host expr "({})" }
+    pub fn redEyeReduction(self ∈ browser.PhotoCapabilities) (Option(browser.RedEyeReduction)) { host expr "(${self}.redEyeReduction ?? null)" }
+    pub fn set_redEyeReduction(self ∈ browser.PhotoCapabilities, value ∈ browser.RedEyeReduction) () { host stmt "${self}.redEyeReduction = ${value}" }
+    pub fn imageHeight(self ∈ browser.PhotoCapabilities) (Option(browser.MediaSettingsRange)) { host expr "(${self}.imageHeight ?? null)" }
+    pub fn set_imageHeight(self ∈ browser.PhotoCapabilities, value ∈ browser.MediaSettingsRange) () { host stmt "${self}.imageHeight = ${value}" }
+    pub fn imageWidth(self ∈ browser.PhotoCapabilities) (Option(browser.MediaSettingsRange)) { host expr "(${self}.imageWidth ?? null)" }
+    pub fn set_imageWidth(self ∈ browser.PhotoCapabilities, value ∈ browser.MediaSettingsRange) () { host stmt "${self}.imageWidth = ${value}" }
+    pub fn fillLightMode(self ∈ browser.PhotoCapabilities) (r ∈ Option(Array(browser.FillLightMode))) ensure r ↦ _ { host expr "(${self}.fillLightMode ?? null)" }
+    pub fn set_fillLightMode(self ∈ browser.PhotoCapabilities, value ∈ Array(browser.FillLightMode)) () ensure value' == value && value' ↦ _ { host stmt "${self}.fillLightMode = ${value}" }
+}
+
+module browser/PhotoSettings {
+    pub fn new() (browser.PhotoSettings) { host expr "({})" }
+    pub fn fillLightMode(self ∈ browser.PhotoSettings) (Option(browser.FillLightMode)) { host expr "(${self}.fillLightMode ?? null)" }
+    pub fn set_fillLightMode(self ∈ browser.PhotoSettings, value ∈ browser.FillLightMode) () { host stmt "${self}.fillLightMode = ${value}" }
+    pub fn imageHeight(self ∈ browser.PhotoSettings) (Option(F64)) { host expr "(${self}.imageHeight ?? null)" }
+    pub fn set_imageHeight(self ∈ browser.PhotoSettings, value ∈ F64) () { host stmt "${self}.imageHeight = ${value}" }
+    pub fn imageWidth(self ∈ browser.PhotoSettings) (Option(F64)) { host expr "(${self}.imageWidth ?? null)" }
+    pub fn set_imageWidth(self ∈ browser.PhotoSettings, value ∈ F64) () { host stmt "${self}.imageWidth = ${value}" }
+    pub fn redEyeReduction(self ∈ browser.PhotoSettings) (Option(Bool)) { host expr "(${self}.redEyeReduction ?? null)" }
+    pub fn set_redEyeReduction(self ∈ browser.PhotoSettings, value ∈ Bool) () { host stmt "${self}.redEyeReduction = ${value}" }
+}
+
+module browser/RedEyeReduction {
+    pub fn never() (browser.RedEyeReduction) pure { host expr "\"never\"" }
+    pub fn always() (browser.RedEyeReduction) pure { host expr "\"always\"" }
+    pub fn controllable() (browser.RedEyeReduction) pure { host expr "\"controllable\"" }
+}
+

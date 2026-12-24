@@ -1,0 +1,31 @@
+URL	interface URL {};	interface URL {
+URL.createObjectURL	static DOMString createObjectURL((Blob or MediaSource) obj);	createObjectURL(obj: Blob | MediaSource): string;
+URL.revokeObjectURL	static undefined revokeObjectURL(DOMString url);	revokeObjectURL(url: string): void;
+URL.new	constructor(USVString url, optional USVString base);	new(url: string | URL, base?: string | URL): URL;
+URL.parse	static URL? parse(USVString url, optional USVString base);	parse(url: string | URL, base?: string | URL): URL | null;
+URL.canParse	static boolean canParse(USVString url, optional USVString base);	canParse(url: string | URL, base?: string | URL): boolean;
+URL.href	attribute USVString href;	href: string;
+URL.origin	readonly attribute USVString origin;	readonly origin: string;
+URL.protocol	attribute USVString protocol;	protocol: string;
+URL.username	attribute USVString username;	username: string;
+URL.password	attribute USVString password;	password: string;
+URL.host	attribute USVString host;	host: string;
+URL.hostname	attribute USVString hostname;	hostname: string;
+URL.port	attribute USVString port;	port: string;
+URL.pathname	attribute USVString pathname;	pathname: string;
+URL.search	attribute USVString search;	search: string;
+URL.searchParams	readonly attribute URLSearchParams searchParams;	readonly searchParams: URLSearchParams;
+URL.hash	attribute USVString hash;	hash: string;
+URL.toJSON	USVString toJSON();	toJSON(): string;
+URLSearchParams	interface URLSearchParams {};	interface URLSearchParams {
+URLSearchParams.new	constructor(optional (sequence<sequence<USVString>> or record<USVString, USVString> or USVString) init = "");	new(init?: string[][] | Record<string, string> | string | URLSearchParams): URLSearchParams;
+URLSearchParams.size	readonly attribute unsigned long size;	readonly size: number;
+URLSearchParams.append	undefined append(USVString name, USVString value);	append(name: string, value: string): void;
+URLSearchParams.delete	undefined delete(USVString name, optional USVString value);	delete(name: string, value?: string): void;
+URLSearchParams.get	USVString? get(USVString name);	get(name: string): string | null;
+URLSearchParams.getAll	sequence<USVString> getAll(USVString name);	getAll(name: string): string[];
+URLSearchParams.has	boolean has(USVString name, optional USVString value);	has(name: string, value?: string): boolean;
+URLSearchParams.set	undefined set(USVString name, USVString value);	set(name: string, value: string): void;
+URLSearchParams.sort	undefined sort();	sort(): void;
+URLSearchParams.iterable	iterable<USVString, USVString>;	forEach(callbackfn: (value: string, key: string, parent: URLSearchParams) => void, thisArg?: any): void;
+URLSearchParams.toString	DOMString toString();	toString(): string;

@@ -1,0 +1,202 @@
+module browser/Headers {
+    pub fn new() (browser.Headers) { host expr "new Headers()" }
+    pub fn new1(init ∈ Array(Array(String))) (browser.Headers) ensure init' == init && init' ↦ _ { host expr "new Headers(${init})" }
+    pub fn new1_Record(init ∈ browser.Record) (browser.Headers) { host expr "new Headers(${init})" }
+    pub fn append(self ∈ browser.Headers, name ∈ String, value ∈ String) () { host stmt "${self}.append(${name}, ${value})" }
+    pub fn delete(self ∈ browser.Headers, name ∈ String) () { host stmt "${self}.delete(${name})" }
+    pub fn get(self ∈ browser.Headers, name ∈ String) (Option(String)) { host expr "${self}.get(${name})" }
+    pub fn getSetCookie(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getSetCookie()" }
+    pub fn has(self ∈ browser.Headers, name ∈ String) (Bool) { host expr "${self}.has(${name})" }
+    pub fn `set`(self ∈ browser.Headers, name ∈ String, value ∈ String) () { host stmt "${self}.set(${name}, ${value})" }
+    pub fn keys(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.Headers, callback ∈ fn(value ∈ String, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.Headers) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+}
+
+module browser/Request {
+    pub fn new(input ∈ browser.Request) (browser.Request) { host expr "new Request(${input})" }
+    pub fn new_String(input ∈ String) (browser.Request) { host expr "new Request(${input})" }
+    pub fn new2(input ∈ browser.Request, init ∈ browser.RequestInit) (browser.Request) { host expr "new Request(${input}, ${init})" }
+    pub fn new2_String(input ∈ String, init ∈ browser.RequestInit) (browser.Request) { host expr "new Request(${input}, ${init})" }
+    pub fn method(self ∈ browser.Request) (String) { host expr "${self}.method" }
+    pub fn url(self ∈ browser.Request) (String) { host expr "${self}.url" }
+    pub fn headers(self ∈ browser.Request) (browser.Headers) { host expr "${self}.headers" }
+    pub fn destination(self ∈ browser.Request) (browser.RequestDestination) { host expr "${self}.destination" }
+    pub fn referrer(self ∈ browser.Request) (String) { host expr "${self}.referrer" }
+    pub fn referrerPolicy(self ∈ browser.Request) (browser.ReferrerPolicy) { host expr "${self}.referrerPolicy" }
+    pub fn mode(self ∈ browser.Request) (browser.RequestMode) { host expr "${self}.mode" }
+    pub fn credentials(self ∈ browser.Request) (browser.RequestCredentials) { host expr "${self}.credentials" }
+    pub fn cache(self ∈ browser.Request) (browser.RequestCache) { host expr "${self}.cache" }
+    pub fn redirect(self ∈ browser.Request) (browser.RequestRedirect) { host expr "${self}.redirect" }
+    pub fn integrity(self ∈ browser.Request) (String) { host expr "${self}.integrity" }
+    pub fn keepalive(self ∈ browser.Request) (Bool) { host expr "${self}.keepalive" }
+    pub fn signal(self ∈ browser.Request) (browser.AbortSignal) { host expr "${self}.signal" }
+    pub fn clone(self ∈ browser.Request) (browser.Request) { host expr "${self}.clone()" }
+    pub fn body(self ∈ browser.Request) (Option(browser.ReadableStream)) { host expr "${self}.body" }
+    pub fn bodyUsed(self ∈ browser.Request) (Bool) { host expr "${self}.bodyUsed" }
+    pub fn arrayBuffer(self ∈ browser.Request) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.arrayBuffer()" }
+    pub fn blob(self ∈ browser.Request) (browser.Promise(browser.Blob)) { host expr "${self}.blob()" }
+    pub fn bytes(self ∈ browser.Request) (browser.Promise(Array(0..255))) { host expr "${self}.bytes()" }
+    pub fn formData(self ∈ browser.Request) (browser.Promise(browser.FormData)) { host expr "${self}.formData()" }
+    pub fn json(self ∈ browser.Request) (browser.Promise(browser.Value)) { host expr "${self}.json()" }
+    pub fn text(self ∈ browser.Request) (browser.Promise(String)) { host expr "${self}.text()" }
+}
+
+module browser/RequestCache {
+    pub fn default() (browser.RequestCache) pure { host expr "\"default\"" }
+    pub fn no_store() (browser.RequestCache) pure { host expr "\"no-store\"" }
+    pub fn reload() (browser.RequestCache) pure { host expr "\"reload\"" }
+    pub fn no_cache() (browser.RequestCache) pure { host expr "\"no-cache\"" }
+    pub fn force_cache() (browser.RequestCache) pure { host expr "\"force-cache\"" }
+    pub fn only_if_cached() (browser.RequestCache) pure { host expr "\"only-if-cached\"" }
+}
+
+module browser/RequestCredentials {
+    pub fn omit() (browser.RequestCredentials) pure { host expr "\"omit\"" }
+    pub fn same_origin() (browser.RequestCredentials) pure { host expr "\"same-origin\"" }
+    pub fn include() (browser.RequestCredentials) pure { host expr "\"include\"" }
+}
+
+module browser/RequestDestination {
+    pub fn empty() (browser.RequestDestination) pure { host expr "\"\"" }
+    pub fn audio() (browser.RequestDestination) pure { host expr "\"audio\"" }
+    pub fn audioworklet() (browser.RequestDestination) pure { host expr "\"audioworklet\"" }
+    pub fn document() (browser.RequestDestination) pure { host expr "\"document\"" }
+    pub fn embed() (browser.RequestDestination) pure { host expr "\"embed\"" }
+    pub fn font() (browser.RequestDestination) pure { host expr "\"font\"" }
+    pub fn frame() (browser.RequestDestination) pure { host expr "\"frame\"" }
+    pub fn iframe() (browser.RequestDestination) pure { host expr "\"iframe\"" }
+    pub fn image() (browser.RequestDestination) pure { host expr "\"image\"" }
+    pub fn json() (browser.RequestDestination) pure { host expr "\"json\"" }
+    pub fn manifest() (browser.RequestDestination) pure { host expr "\"manifest\"" }
+    pub fn object() (browser.RequestDestination) pure { host expr "\"object\"" }
+    pub fn paintworklet() (browser.RequestDestination) pure { host expr "\"paintworklet\"" }
+    pub fn report() (browser.RequestDestination) pure { host expr "\"report\"" }
+    pub fn script() (browser.RequestDestination) pure { host expr "\"script\"" }
+    pub fn sharedworker() (browser.RequestDestination) pure { host expr "\"sharedworker\"" }
+    pub fn style() (browser.RequestDestination) pure { host expr "\"style\"" }
+    pub fn text() (browser.RequestDestination) pure { host expr "\"text\"" }
+    pub fn track() (browser.RequestDestination) pure { host expr "\"track\"" }
+    pub fn video() (browser.RequestDestination) pure { host expr "\"video\"" }
+    pub fn worker() (browser.RequestDestination) pure { host expr "\"worker\"" }
+    pub fn xslt() (browser.RequestDestination) pure { host expr "\"xslt\"" }
+}
+
+module browser/RequestInit {
+    pub fn new() (browser.RequestInit) { host expr "({})" }
+    pub fn method(self ∈ browser.RequestInit) (Option(String)) { host expr "(${self}.method ?? null)" }
+    pub fn set_method(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.method = ${value}" }
+    pub fn headers(self ∈ browser.RequestInit) (Option(browser.Value)) { host expr "(${self}.headers ?? null)" }
+    pub fn set_headers(self ∈ browser.RequestInit, value ∈ Array(Array(String))) () ensure value' == value && value' ↦ _ { host stmt "${self}.headers = ${value}" }
+    pub fn set_headers_Record(self ∈ browser.RequestInit, value ∈ browser.Record) () { host stmt "${self}.headers = ${value}" }
+    pub fn body(self ∈ browser.RequestInit) (Option(browser.Value)) { host expr "(${self}.body ?? null)" }
+    pub fn set_body(self ∈ browser.RequestInit, value ∈ browser.ReadableStream) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_Blob(self ∈ browser.RequestInit, value ∈ browser.Blob) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_Ints(self ∈ browser.RequestInit, value ∈ Array(0..255)) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_FormData(self ∈ browser.RequestInit, value ∈ browser.FormData) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_URLSearchParams(self ∈ browser.RequestInit, value ∈ browser.URLSearchParams) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_String(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_null(self ∈ browser.RequestInit) () { host stmt "${self}.body = null" }
+    pub fn referrer(self ∈ browser.RequestInit) (Option(String)) { host expr "(${self}.referrer ?? null)" }
+    pub fn set_referrer(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.referrer = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.RequestInit) (Option(browser.ReferrerPolicy)) { host expr "(${self}.referrerPolicy ?? null)" }
+    pub fn set_referrerPolicy(self ∈ browser.RequestInit, value ∈ browser.ReferrerPolicy) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn mode(self ∈ browser.RequestInit) (Option(browser.RequestMode)) { host expr "(${self}.mode ?? null)" }
+    pub fn set_mode(self ∈ browser.RequestInit, value ∈ browser.RequestMode) () { host stmt "${self}.mode = ${value}" }
+    pub fn credentials(self ∈ browser.RequestInit) (Option(browser.RequestCredentials)) { host expr "(${self}.credentials ?? null)" }
+    pub fn set_credentials(self ∈ browser.RequestInit, value ∈ browser.RequestCredentials) () { host stmt "${self}.credentials = ${value}" }
+    pub fn cache(self ∈ browser.RequestInit) (Option(browser.RequestCache)) { host expr "(${self}.cache ?? null)" }
+    pub fn set_cache(self ∈ browser.RequestInit, value ∈ browser.RequestCache) () { host stmt "${self}.cache = ${value}" }
+    pub fn redirect(self ∈ browser.RequestInit) (Option(browser.RequestRedirect)) { host expr "(${self}.redirect ?? null)" }
+    pub fn set_redirect(self ∈ browser.RequestInit, value ∈ browser.RequestRedirect) () { host stmt "${self}.redirect = ${value}" }
+    pub fn integrity(self ∈ browser.RequestInit) (Option(String)) { host expr "(${self}.integrity ?? null)" }
+    pub fn set_integrity(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.integrity = ${value}" }
+    pub fn keepalive(self ∈ browser.RequestInit) (Option(Bool)) { host expr "(${self}.keepalive ?? null)" }
+    pub fn set_keepalive(self ∈ browser.RequestInit, value ∈ Bool) () { host stmt "${self}.keepalive = ${value}" }
+    pub fn signal(self ∈ browser.RequestInit) (Option(browser.AbortSignal)) { host expr "(${self}.signal ?? null)" }
+    pub fn set_signal(self ∈ browser.RequestInit, value ∈ browser.AbortSignal) () { host stmt "${self}.signal = ${value}" }
+    pub fn set_signal_null(self ∈ browser.RequestInit) () { host stmt "${self}.signal = null" }
+    pub fn priority(self ∈ browser.RequestInit) (Option(browser.RequestPriority)) { host expr "(${self}.priority ?? null)" }
+    pub fn set_priority(self ∈ browser.RequestInit, value ∈ browser.RequestPriority) () { host stmt "${self}.priority = ${value}" }
+    pub fn window(self ∈ browser.RequestInit) (Option(browser.Value)) { host expr "(${self}.window ?? null)" }
+    pub fn set_window(self ∈ browser.RequestInit, value ∈ browser.Value) () { host stmt "${self}.window = ${value}" }
+}
+
+module browser/RequestMode {
+    pub fn navigate() (browser.RequestMode) pure { host expr "\"navigate\"" }
+    pub fn same_origin() (browser.RequestMode) pure { host expr "\"same-origin\"" }
+    pub fn no_cors() (browser.RequestMode) pure { host expr "\"no-cors\"" }
+    pub fn cors() (browser.RequestMode) pure { host expr "\"cors\"" }
+}
+
+module browser/RequestPriority {
+    pub fn high() (browser.RequestPriority) pure { host expr "\"high\"" }
+    pub fn low() (browser.RequestPriority) pure { host expr "\"low\"" }
+    pub fn auto() (browser.RequestPriority) pure { host expr "\"auto\"" }
+}
+
+module browser/RequestRedirect {
+    pub fn follow() (browser.RequestRedirect) pure { host expr "\"follow\"" }
+    pub fn error() (browser.RequestRedirect) pure { host expr "\"error\"" }
+    pub fn manual() (browser.RequestRedirect) pure { host expr "\"manual\"" }
+}
+
+module browser/Response {
+    pub fn new() (browser.Response) { host expr "new Response()" }
+    pub fn new1(body ∈ browser.ReadableStream) (browser.Response) { host expr "new Response(${body})" }
+    pub fn new1_Blob(body ∈ browser.Blob) (browser.Response) { host expr "new Response(${body})" }
+    pub fn new1_Ints(body ∈ Array(0..255)) (browser.Response) { host expr "new Response(${body})" }
+    pub fn new1_FormData(body ∈ browser.FormData) (browser.Response) { host expr "new Response(${body})" }
+    pub fn new1_URLSearchParams(body ∈ browser.URLSearchParams) (browser.Response) { host expr "new Response(${body})" }
+    pub fn new1_String(body ∈ String) (browser.Response) { host expr "new Response(${body})" }
+    pub fn new1_null() (browser.Response) { host expr "new Response(null)" }
+    pub fn new2(body ∈ browser.ReadableStream, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new2_Blob(body ∈ browser.Blob, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new2_Ints(body ∈ Array(0..255), init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new2_FormData(body ∈ browser.FormData, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new2_URLSearchParams(body ∈ browser.URLSearchParams, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new2_String(body ∈ String, init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new2_null(init ∈ browser.ResponseInit) (browser.Response) { host expr "new Response(null, ${init})" }
+    pub fn error() (browser.Response) { host expr "Response.error()" }
+    pub fn redirect(url ∈ String) (browser.Response) { host expr "Response.redirect(${url})" }
+    pub fn redirect2(url ∈ String, status ∈ 0..65535) (browser.Response) { host expr "Response.redirect(${url}, ${status})" }
+    pub fn json_static(data ∈ browser.Value) (browser.Response) { host expr "Response.json(${data})" }
+    pub fn json2_static(data ∈ browser.Value, init ∈ browser.ResponseInit) (browser.Response) { host expr "Response.json(${data}, ${init})" }
+    pub fn type(self ∈ browser.Response) (browser.ResponseType) { host expr "${self}.type" }
+    pub fn url(self ∈ browser.Response) (String) { host expr "${self}.url" }
+    pub fn redirected(self ∈ browser.Response) (Bool) { host expr "${self}.redirected" }
+    pub fn status(self ∈ browser.Response) (0..65535) { host expr "${self}.status" }
+    pub fn ok(self ∈ browser.Response) (Bool) { host expr "${self}.ok" }
+    pub fn statusText(self ∈ browser.Response) (String) { host expr "${self}.statusText" }
+    pub fn headers(self ∈ browser.Response) (browser.Headers) { host expr "${self}.headers" }
+    pub fn clone(self ∈ browser.Response) (browser.Response) { host expr "${self}.clone()" }
+    pub fn body(self ∈ browser.Response) (Option(browser.ReadableStream)) { host expr "${self}.body" }
+    pub fn bodyUsed(self ∈ browser.Response) (Bool) { host expr "${self}.bodyUsed" }
+    pub fn arrayBuffer(self ∈ browser.Response) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.arrayBuffer()" }
+    pub fn blob(self ∈ browser.Response) (browser.Promise(browser.Blob)) { host expr "${self}.blob()" }
+    pub fn bytes(self ∈ browser.Response) (browser.Promise(Array(0..255))) { host expr "${self}.bytes()" }
+    pub fn formData(self ∈ browser.Response) (browser.Promise(browser.FormData)) { host expr "${self}.formData()" }
+    pub fn json(self ∈ browser.Response) (browser.Promise(browser.Value)) { host expr "${self}.json()" }
+    pub fn text(self ∈ browser.Response) (browser.Promise(String)) { host expr "${self}.text()" }
+}
+
+module browser/ResponseInit {
+    pub fn new() (browser.ResponseInit) { host expr "({})" }
+    pub fn status(self ∈ browser.ResponseInit) (Option(0..65535)) { host expr "(${self}.status ?? null)" }
+    pub fn set_status(self ∈ browser.ResponseInit, value ∈ 0..65535) () { host stmt "${self}.status = ${value}" }
+    pub fn statusText(self ∈ browser.ResponseInit) (Option(String)) { host expr "(${self}.statusText ?? null)" }
+    pub fn set_statusText(self ∈ browser.ResponseInit, value ∈ String) () { host stmt "${self}.statusText = ${value}" }
+    pub fn headers(self ∈ browser.ResponseInit) (Option(browser.Value)) { host expr "(${self}.headers ?? null)" }
+    pub fn set_headers(self ∈ browser.ResponseInit, value ∈ Array(Array(String))) () ensure value' == value && value' ↦ _ { host stmt "${self}.headers = ${value}" }
+    pub fn set_headers_Record(self ∈ browser.ResponseInit, value ∈ browser.Record) () { host stmt "${self}.headers = ${value}" }
+}
+
+module browser/ResponseType {
+    pub fn basic() (browser.ResponseType) pure { host expr "\"basic\"" }
+    pub fn cors() (browser.ResponseType) pure { host expr "\"cors\"" }
+    pub fn default() (browser.ResponseType) pure { host expr "\"default\"" }
+    pub fn error() (browser.ResponseType) pure { host expr "\"error\"" }
+    pub fn opaque() (browser.ResponseType) pure { host expr "\"opaque\"" }
+    pub fn opaqueredirect() (browser.ResponseType) pure { host expr "\"opaqueredirect\"" }
+}
+

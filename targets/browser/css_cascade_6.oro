@@ -1,0 +1,5 @@
+module browser/CSSScopeRule {
+    pub fn start(self ∈ browser.CSSScopeRule) (Option(String)) { host expr "${self}.start" }
+    pub fn end(self ∈ browser.CSSScopeRule) (Option(String)) { host expr "${self}.end" }
+}
+

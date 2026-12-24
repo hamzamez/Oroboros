@@ -1,0 +1,47 @@
+Touch	interface Touch {};	interface Touch {
+Touch.new	constructor(TouchInit touchInitDict);	new(touchInitDict: TouchInit): Touch;
+Touch.identifier	readonly attribute long identifier;	readonly identifier: number;
+Touch.target	readonly attribute EventTarget target;	readonly target: EventTarget;
+Touch.screenX	readonly attribute double screenX;	readonly screenX: number;
+Touch.screenY	readonly attribute double screenY;	readonly screenY: number;
+Touch.clientX	readonly attribute double clientX;	readonly clientX: number;
+Touch.clientY	readonly attribute double clientY;	readonly clientY: number;
+Touch.pageX	readonly attribute double pageX;	readonly pageX: number;
+Touch.pageY	readonly attribute double pageY;	readonly pageY: number;
+Touch.radiusX	readonly attribute float radiusX;	readonly radiusX: number;
+Touch.radiusY	readonly attribute float radiusY;	readonly radiusY: number;
+Touch.rotationAngle	readonly attribute float rotationAngle;	readonly rotationAngle: number;
+Touch.force	readonly attribute float force;	readonly force: number;
+TouchEvent	interface TouchEvent : UIEvent {};	interface TouchEvent extends UIEvent {
+TouchEvent.new	constructor(DOMString type, optional TouchEventInit eventInitDict = {});	new(type: string, eventInitDict?: TouchEventInit): TouchEvent;
+TouchEvent.touches	readonly attribute TouchList touches;	readonly touches: TouchList;
+TouchEvent.targetTouches	readonly attribute TouchList targetTouches;	readonly targetTouches: TouchList;
+TouchEvent.changedTouches	readonly attribute TouchList changedTouches;	readonly changedTouches: TouchList;
+TouchEvent.altKey	readonly attribute boolean altKey;	readonly altKey: boolean;
+TouchEvent.metaKey	readonly attribute boolean metaKey;	readonly metaKey: boolean;
+TouchEvent.ctrlKey	readonly attribute boolean ctrlKey;	readonly ctrlKey: boolean;
+TouchEvent.shiftKey	readonly attribute boolean shiftKey;	readonly shiftKey: boolean;
+TouchEventInit	dictionary TouchEventInit : EventModifierInit {};	interface TouchEventInit extends EventModifierInit {
+TouchEventInit.touches	sequence<Touch> touches = [];	touches?: Touch[];
+TouchEventInit.targetTouches	sequence<Touch> targetTouches = [];	targetTouches?: Touch[];
+TouchEventInit.changedTouches	sequence<Touch> changedTouches = [];	changedTouches?: Touch[];
+TouchInit	dictionary TouchInit {};	interface TouchInit {
+TouchInit.identifier	required long identifier;	identifier: number;
+TouchInit.target	required EventTarget target;	target: EventTarget;
+TouchInit.clientX	double clientX = 0;	clientX?: number;
+TouchInit.clientY	double clientY = 0;	clientY?: number;
+TouchInit.screenX	double screenX = 0;	screenX?: number;
+TouchInit.screenY	double screenY = 0;	screenY?: number;
+TouchInit.pageX	double pageX = 0;	pageX?: number;
+TouchInit.pageY	double pageY = 0;	pageY?: number;
+TouchInit.radiusX	float radiusX = 0;	radiusX?: number;
+TouchInit.radiusY	float radiusY = 0;	radiusY?: number;
+TouchInit.rotationAngle	float rotationAngle = 0;	rotationAngle?: number;
+TouchInit.force	float force = 0;	force?: number;
+TouchInit.altitudeAngle	double altitudeAngle = 0;	altitudeAngle?: number;
+TouchInit.azimuthAngle	double azimuthAngle = 0;	azimuthAngle?: number;
+TouchInit.touchType	TouchType touchType = "direct";	touchType?: TouchType;
+TouchList	interface TouchList {};	interface TouchList {
+TouchList.length	readonly attribute unsigned long length;	readonly length: number;
+TouchList.item	Touch? item(unsigned long index);	item(index: number): Touch | null;
+TouchType	enum TouchType { "direct", "stylus" };	type TouchType = "direct" | "stylus";

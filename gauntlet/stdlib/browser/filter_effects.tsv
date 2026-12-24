@@ -1,0 +1,260 @@
+SVGComponentTransferFunctionElement	interface SVGComponentTransferFunctionElement : SVGElement {};	interface SVGComponentTransferFunctionElement extends SVGElement {
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN	const unsigned short SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN = 0;	readonly SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: 0;
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY	const unsigned short SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY = 1;	readonly SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: 1;
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_TABLE	const unsigned short SVG_FECOMPONENTTRANSFER_TYPE_TABLE = 2;	readonly SVG_FECOMPONENTTRANSFER_TYPE_TABLE: 2;
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE	const unsigned short SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE = 3;	readonly SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: 3;
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_LINEAR	const unsigned short SVG_FECOMPONENTTRANSFER_TYPE_LINEAR = 4;	readonly SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: 4;
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_GAMMA	const unsigned short SVG_FECOMPONENTTRANSFER_TYPE_GAMMA = 5;	readonly SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: 5;
+SVGComponentTransferFunctionElement.type	readonly attribute SVGAnimatedEnumeration type;	readonly type: SVGAnimatedEnumeration;
+SVGComponentTransferFunctionElement.tableValues	readonly attribute SVGAnimatedNumberList tableValues;	readonly tableValues: SVGAnimatedNumberList;
+SVGComponentTransferFunctionElement.slope	readonly attribute SVGAnimatedNumber slope;	readonly slope: SVGAnimatedNumber;
+SVGComponentTransferFunctionElement.intercept	readonly attribute SVGAnimatedNumber intercept;	readonly intercept: SVGAnimatedNumber;
+SVGComponentTransferFunctionElement.amplitude	readonly attribute SVGAnimatedNumber amplitude;	readonly amplitude: SVGAnimatedNumber;
+SVGComponentTransferFunctionElement.exponent	readonly attribute SVGAnimatedNumber exponent;	readonly exponent: SVGAnimatedNumber;
+SVGComponentTransferFunctionElement.offset	readonly attribute SVGAnimatedNumber offset;	readonly offset: SVGAnimatedNumber;
+SVGFEBlendElement	interface SVGFEBlendElement : SVGElement {};	interface SVGFEBlendElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEBlendElement.SVG_FEBLEND_MODE_UNKNOWN	const unsigned short SVG_FEBLEND_MODE_UNKNOWN = 0;	readonly SVG_FEBLEND_MODE_UNKNOWN: 0;
+SVGFEBlendElement.SVG_FEBLEND_MODE_NORMAL	const unsigned short SVG_FEBLEND_MODE_NORMAL = 1;	readonly SVG_FEBLEND_MODE_NORMAL: 1;
+SVGFEBlendElement.SVG_FEBLEND_MODE_MULTIPLY	const unsigned short SVG_FEBLEND_MODE_MULTIPLY = 2;	readonly SVG_FEBLEND_MODE_MULTIPLY: 2;
+SVGFEBlendElement.SVG_FEBLEND_MODE_SCREEN	const unsigned short SVG_FEBLEND_MODE_SCREEN = 3;	readonly SVG_FEBLEND_MODE_SCREEN: 3;
+SVGFEBlendElement.SVG_FEBLEND_MODE_DARKEN	const unsigned short SVG_FEBLEND_MODE_DARKEN = 4;	readonly SVG_FEBLEND_MODE_DARKEN: 4;
+SVGFEBlendElement.SVG_FEBLEND_MODE_LIGHTEN	const unsigned short SVG_FEBLEND_MODE_LIGHTEN = 5;	readonly SVG_FEBLEND_MODE_LIGHTEN: 5;
+SVGFEBlendElement.SVG_FEBLEND_MODE_OVERLAY	const unsigned short SVG_FEBLEND_MODE_OVERLAY = 6;	readonly SVG_FEBLEND_MODE_OVERLAY: 6;
+SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR_DODGE	const unsigned short SVG_FEBLEND_MODE_COLOR_DODGE = 7;	readonly SVG_FEBLEND_MODE_COLOR_DODGE: 7;
+SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR_BURN	const unsigned short SVG_FEBLEND_MODE_COLOR_BURN = 8;	readonly SVG_FEBLEND_MODE_COLOR_BURN: 8;
+SVGFEBlendElement.SVG_FEBLEND_MODE_HARD_LIGHT	const unsigned short SVG_FEBLEND_MODE_HARD_LIGHT = 9;	readonly SVG_FEBLEND_MODE_HARD_LIGHT: 9;
+SVGFEBlendElement.SVG_FEBLEND_MODE_SOFT_LIGHT	const unsigned short SVG_FEBLEND_MODE_SOFT_LIGHT = 10;	readonly SVG_FEBLEND_MODE_SOFT_LIGHT: 10;
+SVGFEBlendElement.SVG_FEBLEND_MODE_DIFFERENCE	const unsigned short SVG_FEBLEND_MODE_DIFFERENCE = 11;	readonly SVG_FEBLEND_MODE_DIFFERENCE: 11;
+SVGFEBlendElement.SVG_FEBLEND_MODE_EXCLUSION	const unsigned short SVG_FEBLEND_MODE_EXCLUSION = 12;	readonly SVG_FEBLEND_MODE_EXCLUSION: 12;
+SVGFEBlendElement.SVG_FEBLEND_MODE_HUE	const unsigned short SVG_FEBLEND_MODE_HUE = 13;	readonly SVG_FEBLEND_MODE_HUE: 13;
+SVGFEBlendElement.SVG_FEBLEND_MODE_SATURATION	const unsigned short SVG_FEBLEND_MODE_SATURATION = 14;	readonly SVG_FEBLEND_MODE_SATURATION: 14;
+SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR	const unsigned short SVG_FEBLEND_MODE_COLOR = 15;	readonly SVG_FEBLEND_MODE_COLOR: 15;
+SVGFEBlendElement.SVG_FEBLEND_MODE_LUMINOSITY	const unsigned short SVG_FEBLEND_MODE_LUMINOSITY = 16;	readonly SVG_FEBLEND_MODE_LUMINOSITY: 16;
+SVGFEBlendElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEBlendElement.in2	readonly attribute SVGAnimatedString in2;	readonly in2: SVGAnimatedString;
+SVGFEBlendElement.mode	readonly attribute SVGAnimatedEnumeration mode;	readonly mode: SVGAnimatedEnumeration;
+SVGFEBlendElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEBlendElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEBlendElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEBlendElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEBlendElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEColorMatrixElement	interface SVGFEColorMatrixElement : SVGElement {};	interface SVGFEColorMatrixElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_UNKNOWN	const unsigned short SVG_FECOLORMATRIX_TYPE_UNKNOWN = 0;	readonly SVG_FECOLORMATRIX_TYPE_UNKNOWN: 0;
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_MATRIX	const unsigned short SVG_FECOLORMATRIX_TYPE_MATRIX = 1;	readonly SVG_FECOLORMATRIX_TYPE_MATRIX: 1;
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_SATURATE	const unsigned short SVG_FECOLORMATRIX_TYPE_SATURATE = 2;	readonly SVG_FECOLORMATRIX_TYPE_SATURATE: 2;
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_HUEROTATE	const unsigned short SVG_FECOLORMATRIX_TYPE_HUEROTATE = 3;	readonly SVG_FECOLORMATRIX_TYPE_HUEROTATE: 3;
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA	const unsigned short SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA = 4;	readonly SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: 4;
+SVGFEColorMatrixElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEColorMatrixElement.type	readonly attribute SVGAnimatedEnumeration type;	readonly type: SVGAnimatedEnumeration;
+SVGFEColorMatrixElement.values	readonly attribute SVGAnimatedNumberList values;	readonly values: SVGAnimatedNumberList;
+SVGFEColorMatrixElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEColorMatrixElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEColorMatrixElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEColorMatrixElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEColorMatrixElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEComponentTransferElement	interface SVGFEComponentTransferElement : SVGElement {};	interface SVGFEComponentTransferElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEComponentTransferElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEComponentTransferElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEComponentTransferElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEComponentTransferElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEComponentTransferElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEComponentTransferElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFECompositeElement	interface SVGFECompositeElement : SVGElement {};	interface SVGFECompositeElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_UNKNOWN	const unsigned short SVG_FECOMPOSITE_OPERATOR_UNKNOWN = 0;	readonly SVG_FECOMPOSITE_OPERATOR_UNKNOWN: 0;
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_OVER	const unsigned short SVG_FECOMPOSITE_OPERATOR_OVER = 1;	readonly SVG_FECOMPOSITE_OPERATOR_OVER: 1;
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_IN	const unsigned short SVG_FECOMPOSITE_OPERATOR_IN = 2;	readonly SVG_FECOMPOSITE_OPERATOR_IN: 2;
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_OUT	const unsigned short SVG_FECOMPOSITE_OPERATOR_OUT = 3;	readonly SVG_FECOMPOSITE_OPERATOR_OUT: 3;
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_ATOP	const unsigned short SVG_FECOMPOSITE_OPERATOR_ATOP = 4;	readonly SVG_FECOMPOSITE_OPERATOR_ATOP: 4;
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_XOR	const unsigned short SVG_FECOMPOSITE_OPERATOR_XOR = 5;	readonly SVG_FECOMPOSITE_OPERATOR_XOR: 5;
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_ARITHMETIC	const unsigned short SVG_FECOMPOSITE_OPERATOR_ARITHMETIC = 6;	readonly SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: 6;
+SVGFECompositeElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFECompositeElement.in2	readonly attribute SVGAnimatedString in2;	readonly in2: SVGAnimatedString;
+SVGFECompositeElement.operator	readonly attribute SVGAnimatedEnumeration operator;	readonly operator: SVGAnimatedEnumeration;
+SVGFECompositeElement.k1	readonly attribute SVGAnimatedNumber k1;	readonly k1: SVGAnimatedNumber;
+SVGFECompositeElement.k2	readonly attribute SVGAnimatedNumber k2;	readonly k2: SVGAnimatedNumber;
+SVGFECompositeElement.k3	readonly attribute SVGAnimatedNumber k3;	readonly k3: SVGAnimatedNumber;
+SVGFECompositeElement.k4	readonly attribute SVGAnimatedNumber k4;	readonly k4: SVGAnimatedNumber;
+SVGFECompositeElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFECompositeElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFECompositeElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFECompositeElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFECompositeElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEConvolveMatrixElement	interface SVGFEConvolveMatrixElement : SVGElement {};	interface SVGFEConvolveMatrixElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEConvolveMatrixElement.SVG_EDGEMODE_UNKNOWN	const unsigned short SVG_EDGEMODE_UNKNOWN = 0;	readonly SVG_EDGEMODE_UNKNOWN: 0;
+SVGFEConvolveMatrixElement.SVG_EDGEMODE_DUPLICATE	const unsigned short SVG_EDGEMODE_DUPLICATE = 1;	readonly SVG_EDGEMODE_DUPLICATE: 1;
+SVGFEConvolveMatrixElement.SVG_EDGEMODE_WRAP	const unsigned short SVG_EDGEMODE_WRAP = 2;	readonly SVG_EDGEMODE_WRAP: 2;
+SVGFEConvolveMatrixElement.SVG_EDGEMODE_NONE	const unsigned short SVG_EDGEMODE_NONE = 3;	readonly SVG_EDGEMODE_NONE: 3;
+SVGFEConvolveMatrixElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEConvolveMatrixElement.orderX	readonly attribute SVGAnimatedInteger orderX;	readonly orderX: SVGAnimatedInteger;
+SVGFEConvolveMatrixElement.orderY	readonly attribute SVGAnimatedInteger orderY;	readonly orderY: SVGAnimatedInteger;
+SVGFEConvolveMatrixElement.kernelMatrix	readonly attribute SVGAnimatedNumberList kernelMatrix;	readonly kernelMatrix: SVGAnimatedNumberList;
+SVGFEConvolveMatrixElement.divisor	readonly attribute SVGAnimatedNumber divisor;	readonly divisor: SVGAnimatedNumber;
+SVGFEConvolveMatrixElement.bias	readonly attribute SVGAnimatedNumber bias;	readonly bias: SVGAnimatedNumber;
+SVGFEConvolveMatrixElement.targetX	readonly attribute SVGAnimatedInteger targetX;	readonly targetX: SVGAnimatedInteger;
+SVGFEConvolveMatrixElement.targetY	readonly attribute SVGAnimatedInteger targetY;	readonly targetY: SVGAnimatedInteger;
+SVGFEConvolveMatrixElement.edgeMode	readonly attribute SVGAnimatedEnumeration edgeMode;	readonly edgeMode: SVGAnimatedEnumeration;
+SVGFEConvolveMatrixElement.kernelUnitLengthX	readonly attribute SVGAnimatedNumber kernelUnitLengthX;	readonly kernelUnitLengthX: SVGAnimatedNumber;
+SVGFEConvolveMatrixElement.kernelUnitLengthY	readonly attribute SVGAnimatedNumber kernelUnitLengthY;	readonly kernelUnitLengthY: SVGAnimatedNumber;
+SVGFEConvolveMatrixElement.preserveAlpha	readonly attribute SVGAnimatedBoolean preserveAlpha;	readonly preserveAlpha: SVGAnimatedBoolean;
+SVGFEConvolveMatrixElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEConvolveMatrixElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEConvolveMatrixElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEConvolveMatrixElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEConvolveMatrixElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEDiffuseLightingElement	interface SVGFEDiffuseLightingElement : SVGElement {};	interface SVGFEDiffuseLightingElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEDiffuseLightingElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEDiffuseLightingElement.surfaceScale	readonly attribute SVGAnimatedNumber surfaceScale;	readonly surfaceScale: SVGAnimatedNumber;
+SVGFEDiffuseLightingElement.diffuseConstant	readonly attribute SVGAnimatedNumber diffuseConstant;	readonly diffuseConstant: SVGAnimatedNumber;
+SVGFEDiffuseLightingElement.kernelUnitLengthX	readonly attribute SVGAnimatedNumber kernelUnitLengthX;	readonly kernelUnitLengthX: SVGAnimatedNumber;
+SVGFEDiffuseLightingElement.kernelUnitLengthY	readonly attribute SVGAnimatedNumber kernelUnitLengthY;	readonly kernelUnitLengthY: SVGAnimatedNumber;
+SVGFEDiffuseLightingElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEDiffuseLightingElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEDiffuseLightingElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEDiffuseLightingElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEDiffuseLightingElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEDisplacementMapElement	interface SVGFEDisplacementMapElement : SVGElement {};	interface SVGFEDisplacementMapElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEDisplacementMapElement.SVG_CHANNEL_UNKNOWN	const unsigned short SVG_CHANNEL_UNKNOWN = 0;	readonly SVG_CHANNEL_UNKNOWN: 0;
+SVGFEDisplacementMapElement.SVG_CHANNEL_R	const unsigned short SVG_CHANNEL_R = 1;	readonly SVG_CHANNEL_R: 1;
+SVGFEDisplacementMapElement.SVG_CHANNEL_G	const unsigned short SVG_CHANNEL_G = 2;	readonly SVG_CHANNEL_G: 2;
+SVGFEDisplacementMapElement.SVG_CHANNEL_B	const unsigned short SVG_CHANNEL_B = 3;	readonly SVG_CHANNEL_B: 3;
+SVGFEDisplacementMapElement.SVG_CHANNEL_A	const unsigned short SVG_CHANNEL_A = 4;	readonly SVG_CHANNEL_A: 4;
+SVGFEDisplacementMapElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEDisplacementMapElement.in2	readonly attribute SVGAnimatedString in2;	readonly in2: SVGAnimatedString;
+SVGFEDisplacementMapElement.scale	readonly attribute SVGAnimatedNumber scale;	readonly scale: SVGAnimatedNumber;
+SVGFEDisplacementMapElement.xChannelSelector	readonly attribute SVGAnimatedEnumeration xChannelSelector;	readonly xChannelSelector: SVGAnimatedEnumeration;
+SVGFEDisplacementMapElement.yChannelSelector	readonly attribute SVGAnimatedEnumeration yChannelSelector;	readonly yChannelSelector: SVGAnimatedEnumeration;
+SVGFEDisplacementMapElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEDisplacementMapElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEDisplacementMapElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEDisplacementMapElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEDisplacementMapElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEDistantLightElement	interface SVGFEDistantLightElement : SVGElement {};	interface SVGFEDistantLightElement extends SVGElement {
+SVGFEDistantLightElement.azimuth	readonly attribute SVGAnimatedNumber azimuth;	readonly azimuth: SVGAnimatedNumber;
+SVGFEDistantLightElement.elevation	readonly attribute SVGAnimatedNumber elevation;	readonly elevation: SVGAnimatedNumber;
+SVGFEDropShadowElement	interface SVGFEDropShadowElement : SVGElement {};	interface SVGFEDropShadowElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEDropShadowElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEDropShadowElement.dx	readonly attribute SVGAnimatedNumber dx;	readonly dx: SVGAnimatedNumber;
+SVGFEDropShadowElement.dy	readonly attribute SVGAnimatedNumber dy;	readonly dy: SVGAnimatedNumber;
+SVGFEDropShadowElement.stdDeviationX	readonly attribute SVGAnimatedNumber stdDeviationX;	readonly stdDeviationX: SVGAnimatedNumber;
+SVGFEDropShadowElement.stdDeviationY	readonly attribute SVGAnimatedNumber stdDeviationY;	readonly stdDeviationY: SVGAnimatedNumber;
+SVGFEDropShadowElement.setStdDeviation	undefined setStdDeviation(float stdDeviationX, float stdDeviationY);	setStdDeviation(stdDeviationX: number, stdDeviationY: number): void;
+SVGFEDropShadowElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEDropShadowElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEDropShadowElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEDropShadowElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEDropShadowElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEFloodElement	interface SVGFEFloodElement : SVGElement {};	interface SVGFEFloodElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEFloodElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEFloodElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEFloodElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEFloodElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEFloodElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEFuncAElement	interface SVGFEFuncAElement : SVGComponentTransferFunctionElement {};	interface SVGFEFuncAElement extends SVGComponentTransferFunctionElement {
+SVGFEFuncBElement	interface SVGFEFuncBElement : SVGComponentTransferFunctionElement {};	interface SVGFEFuncBElement extends SVGComponentTransferFunctionElement {
+SVGFEFuncGElement	interface SVGFEFuncGElement : SVGComponentTransferFunctionElement {};	interface SVGFEFuncGElement extends SVGComponentTransferFunctionElement {
+SVGFEFuncRElement	interface SVGFEFuncRElement : SVGComponentTransferFunctionElement {};	interface SVGFEFuncRElement extends SVGComponentTransferFunctionElement {
+SVGFEGaussianBlurElement	interface SVGFEGaussianBlurElement : SVGElement {};	interface SVGFEGaussianBlurElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEGaussianBlurElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEGaussianBlurElement.stdDeviationX	readonly attribute SVGAnimatedNumber stdDeviationX;	readonly stdDeviationX: SVGAnimatedNumber;
+SVGFEGaussianBlurElement.stdDeviationY	readonly attribute SVGAnimatedNumber stdDeviationY;	readonly stdDeviationY: SVGAnimatedNumber;
+SVGFEGaussianBlurElement.setStdDeviation	undefined setStdDeviation(float stdDeviationX, float stdDeviationY);	setStdDeviation(stdDeviationX: number, stdDeviationY: number): void;
+SVGFEGaussianBlurElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEGaussianBlurElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEGaussianBlurElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEGaussianBlurElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEGaussianBlurElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEImageElement	interface SVGFEImageElement : SVGElement {};	interface SVGFEImageElement extends SVGElement, SVGFilterPrimitiveStandardAttributes, SVGURIReference {
+SVGFEImageElement.preserveAspectRatio	readonly attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio;	readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+SVGFEImageElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEImageElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEImageElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEImageElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEImageElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEImageElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGFEMergeElement	interface SVGFEMergeElement : SVGElement {};	interface SVGFEMergeElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEMergeElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEMergeElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEMergeElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEMergeElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEMergeElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEMergeNodeElement	interface SVGFEMergeNodeElement : SVGElement {};	interface SVGFEMergeNodeElement extends SVGElement {
+SVGFEMergeNodeElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEMorphologyElement	interface SVGFEMorphologyElement : SVGElement {};	interface SVGFEMorphologyElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_UNKNOWN	const unsigned short SVG_MORPHOLOGY_OPERATOR_UNKNOWN = 0;	readonly SVG_MORPHOLOGY_OPERATOR_UNKNOWN: 0;
+SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_ERODE	const unsigned short SVG_MORPHOLOGY_OPERATOR_ERODE = 1;	readonly SVG_MORPHOLOGY_OPERATOR_ERODE: 1;
+SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_DILATE	const unsigned short SVG_MORPHOLOGY_OPERATOR_DILATE = 2;	readonly SVG_MORPHOLOGY_OPERATOR_DILATE: 2;
+SVGFEMorphologyElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEMorphologyElement.operator	readonly attribute SVGAnimatedEnumeration operator;	readonly operator: SVGAnimatedEnumeration;
+SVGFEMorphologyElement.radiusX	readonly attribute SVGAnimatedNumber radiusX;	readonly radiusX: SVGAnimatedNumber;
+SVGFEMorphologyElement.radiusY	readonly attribute SVGAnimatedNumber radiusY;	readonly radiusY: SVGAnimatedNumber;
+SVGFEMorphologyElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEMorphologyElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEMorphologyElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEMorphologyElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEMorphologyElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEOffsetElement	interface SVGFEOffsetElement : SVGElement {};	interface SVGFEOffsetElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFEOffsetElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFEOffsetElement.dx	readonly attribute SVGAnimatedNumber dx;	readonly dx: SVGAnimatedNumber;
+SVGFEOffsetElement.dy	readonly attribute SVGAnimatedNumber dy;	readonly dy: SVGAnimatedNumber;
+SVGFEOffsetElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFEOffsetElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFEOffsetElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFEOffsetElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFEOffsetElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFEPointLightElement	interface SVGFEPointLightElement : SVGElement {};	interface SVGFEPointLightElement extends SVGElement {
+SVGFEPointLightElement.x	readonly attribute SVGAnimatedNumber x;	readonly x: SVGAnimatedNumber;
+SVGFEPointLightElement.y	readonly attribute SVGAnimatedNumber y;	readonly y: SVGAnimatedNumber;
+SVGFEPointLightElement.z	readonly attribute SVGAnimatedNumber z;	readonly z: SVGAnimatedNumber;
+SVGFESpecularLightingElement	interface SVGFESpecularLightingElement : SVGElement {};	interface SVGFESpecularLightingElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFESpecularLightingElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFESpecularLightingElement.surfaceScale	readonly attribute SVGAnimatedNumber surfaceScale;	readonly surfaceScale: SVGAnimatedNumber;
+SVGFESpecularLightingElement.specularConstant	readonly attribute SVGAnimatedNumber specularConstant;	readonly specularConstant: SVGAnimatedNumber;
+SVGFESpecularLightingElement.specularExponent	readonly attribute SVGAnimatedNumber specularExponent;	readonly specularExponent: SVGAnimatedNumber;
+SVGFESpecularLightingElement.kernelUnitLengthX	readonly attribute SVGAnimatedNumber kernelUnitLengthX;	readonly kernelUnitLengthX: SVGAnimatedNumber;
+SVGFESpecularLightingElement.kernelUnitLengthY	readonly attribute SVGAnimatedNumber kernelUnitLengthY;	readonly kernelUnitLengthY: SVGAnimatedNumber;
+SVGFESpecularLightingElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFESpecularLightingElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFESpecularLightingElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFESpecularLightingElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFESpecularLightingElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFESpotLightElement	interface SVGFESpotLightElement : SVGElement {};	interface SVGFESpotLightElement extends SVGElement {
+SVGFESpotLightElement.x	readonly attribute SVGAnimatedNumber x;	readonly x: SVGAnimatedNumber;
+SVGFESpotLightElement.y	readonly attribute SVGAnimatedNumber y;	readonly y: SVGAnimatedNumber;
+SVGFESpotLightElement.z	readonly attribute SVGAnimatedNumber z;	readonly z: SVGAnimatedNumber;
+SVGFESpotLightElement.pointsAtX	readonly attribute SVGAnimatedNumber pointsAtX;	readonly pointsAtX: SVGAnimatedNumber;
+SVGFESpotLightElement.pointsAtY	readonly attribute SVGAnimatedNumber pointsAtY;	readonly pointsAtY: SVGAnimatedNumber;
+SVGFESpotLightElement.pointsAtZ	readonly attribute SVGAnimatedNumber pointsAtZ;	readonly pointsAtZ: SVGAnimatedNumber;
+SVGFESpotLightElement.specularExponent	readonly attribute SVGAnimatedNumber specularExponent;	readonly specularExponent: SVGAnimatedNumber;
+SVGFESpotLightElement.limitingConeAngle	readonly attribute SVGAnimatedNumber limitingConeAngle;	readonly limitingConeAngle: SVGAnimatedNumber;
+SVGFETileElement	interface SVGFETileElement : SVGElement {};	interface SVGFETileElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFETileElement.in1	readonly attribute SVGAnimatedString in1;	readonly in1: SVGAnimatedString;
+SVGFETileElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFETileElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFETileElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFETileElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFETileElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFETurbulenceElement	interface SVGFETurbulenceElement : SVGElement {};	interface SVGFETurbulenceElement extends SVGElement, SVGFilterPrimitiveStandardAttributes {
+SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_UNKNOWN	const unsigned short SVG_TURBULENCE_TYPE_UNKNOWN = 0;	readonly SVG_TURBULENCE_TYPE_UNKNOWN: 0;
+SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_FRACTALNOISE	const unsigned short SVG_TURBULENCE_TYPE_FRACTALNOISE = 1;	readonly SVG_TURBULENCE_TYPE_FRACTALNOISE: 1;
+SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_TURBULENCE	const unsigned short SVG_TURBULENCE_TYPE_TURBULENCE = 2;	readonly SVG_TURBULENCE_TYPE_TURBULENCE: 2;
+SVGFETurbulenceElement.SVG_STITCHTYPE_UNKNOWN	const unsigned short SVG_STITCHTYPE_UNKNOWN = 0;	readonly SVG_STITCHTYPE_UNKNOWN: 0;
+SVGFETurbulenceElement.SVG_STITCHTYPE_STITCH	const unsigned short SVG_STITCHTYPE_STITCH = 1;	readonly SVG_STITCHTYPE_STITCH: 1;
+SVGFETurbulenceElement.SVG_STITCHTYPE_NOSTITCH	const unsigned short SVG_STITCHTYPE_NOSTITCH = 2;	readonly SVG_STITCHTYPE_NOSTITCH: 2;
+SVGFETurbulenceElement.baseFrequencyX	readonly attribute SVGAnimatedNumber baseFrequencyX;	readonly baseFrequencyX: SVGAnimatedNumber;
+SVGFETurbulenceElement.baseFrequencyY	readonly attribute SVGAnimatedNumber baseFrequencyY;	readonly baseFrequencyY: SVGAnimatedNumber;
+SVGFETurbulenceElement.numOctaves	readonly attribute SVGAnimatedInteger numOctaves;	readonly numOctaves: SVGAnimatedInteger;
+SVGFETurbulenceElement.seed	readonly attribute SVGAnimatedNumber seed;	readonly seed: SVGAnimatedNumber;
+SVGFETurbulenceElement.stitchTiles	readonly attribute SVGAnimatedEnumeration stitchTiles;	readonly stitchTiles: SVGAnimatedEnumeration;
+SVGFETurbulenceElement.type	readonly attribute SVGAnimatedEnumeration type;	readonly type: SVGAnimatedEnumeration;
+SVGFETurbulenceElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFETurbulenceElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFETurbulenceElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFETurbulenceElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGFETurbulenceElement.result	readonly attribute SVGAnimatedString result;	readonly result: SVGAnimatedString;
+SVGFilterElement	interface SVGFilterElement : SVGElement {};	interface SVGFilterElement extends SVGElement {
+SVGFilterElement.filterUnits	readonly attribute SVGAnimatedEnumeration filterUnits;	readonly filterUnits: SVGAnimatedEnumeration;
+SVGFilterElement.primitiveUnits	readonly attribute SVGAnimatedEnumeration primitiveUnits;	readonly primitiveUnits: SVGAnimatedEnumeration;
+SVGFilterElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGFilterElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGFilterElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGFilterElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;

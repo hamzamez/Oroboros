@@ -1,0 +1,3 @@
+CanvasCaptureMediaStreamTrack	interface CanvasCaptureMediaStreamTrack : MediaStreamTrack {};	interface CanvasCaptureMediaStreamTrack extends MediaStreamTrack {
+CanvasCaptureMediaStreamTrack.canvas	readonly attribute HTMLCanvasElement canvas;	readonly canvas: HTMLCanvasElement;
+CanvasCaptureMediaStreamTrack.requestFrame	undefined requestFrame();	requestFrame(): void;

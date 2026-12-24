@@ -1,0 +1,330 @@
+RTCAnswerOptions	dictionary RTCAnswerOptions : RTCOfferAnswerOptions {};	interface RTCAnswerOptions extends RTCOfferAnswerOptions {
+RTCBundlePolicy	enum RTCBundlePolicy { "balanced", "max-compat", "max-bundle" };	type RTCBundlePolicy = "balanced" | "max-bundle" | "max-compat";
+RTCCertificate	interface RTCCertificate {};	interface RTCCertificate {
+RTCCertificate.expires	readonly attribute EpochTimeStamp expires;	readonly expires: EpochTimeStamp;
+RTCCertificate.getFingerprints	sequence<RTCDtlsFingerprint> getFingerprints();	getFingerprints(): RTCDtlsFingerprint[];
+RTCCertificateExpiration	dictionary RTCCertificateExpiration {};	interface RTCCertificateExpiration {
+RTCCertificateExpiration.expires	unsigned long long expires;	expires?: number;
+RTCConfiguration	dictionary RTCConfiguration {};	interface RTCConfiguration {
+RTCConfiguration.alwaysNegotiateDataChannels	boolean alwaysNegotiateDataChannels = false;	alwaysNegotiateDataChannels?: boolean;
+RTCConfiguration.iceServers	sequence<RTCIceServer> iceServers = [];	iceServers?: RTCIceServer[];
+RTCConfiguration.iceTransportPolicy	RTCIceTransportPolicy iceTransportPolicy = "all";	iceTransportPolicy?: RTCIceTransportPolicy;
+RTCConfiguration.bundlePolicy	RTCBundlePolicy bundlePolicy = "balanced";	bundlePolicy?: RTCBundlePolicy;
+RTCConfiguration.rtcpMuxPolicy	RTCRtcpMuxPolicy rtcpMuxPolicy = "require";	rtcpMuxPolicy?: RTCRtcpMuxPolicy;
+RTCConfiguration.certificates	sequence<RTCCertificate> certificates = [];	certificates?: RTCCertificate[];
+RTCConfiguration.iceCandidatePoolSize	octet iceCandidatePoolSize = 0;	iceCandidatePoolSize?: number;
+RTCDTMFSender	interface RTCDTMFSender : EventTarget {};	interface RTCDTMFSender extends EventTarget {
+RTCDTMFSender.insertDTMF	undefined insertDTMF(DOMString tones, optional unsigned long duration = 100, optional unsigned long interToneGap = 70);	insertDTMF(tones: string, duration?: number, interToneGap?: number): void;
+RTCDTMFSender.ontonechange	attribute EventHandler ontonechange;	ontonechange: ((this: RTCDTMFSender, ev: RTCDTMFToneChangeEvent) => any) | null;
+RTCDTMFSender.canInsertDTMF	readonly attribute boolean canInsertDTMF;	readonly canInsertDTMF: boolean;
+RTCDTMFSender.toneBuffer	readonly attribute DOMString toneBuffer;	readonly toneBuffer: string;
+RTCDTMFToneChangeEvent	interface RTCDTMFToneChangeEvent : Event {};	interface RTCDTMFToneChangeEvent extends Event {
+RTCDTMFToneChangeEvent.new	constructor(DOMString type, optional RTCDTMFToneChangeEventInit eventInitDict = {});	new(type: string, eventInitDict?: RTCDTMFToneChangeEventInit): RTCDTMFToneChangeEvent;
+RTCDTMFToneChangeEvent.tone	readonly attribute DOMString tone;	readonly tone: string;
+RTCDTMFToneChangeEventInit	dictionary RTCDTMFToneChangeEventInit : EventInit {};	interface RTCDTMFToneChangeEventInit extends EventInit {
+RTCDTMFToneChangeEventInit.tone	DOMString tone = "";	tone?: string;
+RTCDataChannel	interface RTCDataChannel : EventTarget {};	interface RTCDataChannel extends EventTarget {
+RTCDataChannel.label	readonly attribute USVString label;	readonly label: string;
+RTCDataChannel.ordered	readonly attribute boolean ordered;	readonly ordered: boolean;
+RTCDataChannel.maxPacketLifeTime	readonly attribute unsigned short? maxPacketLifeTime;	readonly maxPacketLifeTime: number | null;
+RTCDataChannel.maxRetransmits	readonly attribute unsigned short? maxRetransmits;	readonly maxRetransmits: number | null;
+RTCDataChannel.protocol	readonly attribute USVString protocol;	readonly protocol: string;
+RTCDataChannel.negotiated	readonly attribute boolean negotiated;	readonly negotiated: boolean;
+RTCDataChannel.id	readonly attribute unsigned short? id;	readonly id: number | null;
+RTCDataChannel.readyState	readonly attribute RTCDataChannelState readyState;	readonly readyState: RTCDataChannelState;
+RTCDataChannel.bufferedAmount	readonly attribute unsigned long bufferedAmount;	readonly bufferedAmount: number;
+RTCDataChannel.bufferedAmountLowThreshold	attribute unsigned long bufferedAmountLowThreshold;	bufferedAmountLowThreshold: number;
+RTCDataChannel.onopen	attribute EventHandler onopen;	onopen: ((this: RTCDataChannel, ev: Event) => any) | null;
+RTCDataChannel.onbufferedamountlow	attribute EventHandler onbufferedamountlow;	onbufferedamountlow: ((this: RTCDataChannel, ev: Event) => any) | null;
+RTCDataChannel.onerror	attribute EventHandler onerror;	onerror: ((this: RTCDataChannel, ev: RTCErrorEvent) => any) | null;
+RTCDataChannel.onclosing	attribute EventHandler onclosing;	onclosing: ((this: RTCDataChannel, ev: Event) => any) | null;
+RTCDataChannel.onclose	attribute EventHandler onclose;	onclose: ((this: RTCDataChannel, ev: Event) => any) | null;
+RTCDataChannel.close	undefined close();	close(): void;
+RTCDataChannel.onmessage	attribute EventHandler onmessage;	onmessage: ((this: RTCDataChannel, ev: MessageEvent) => any) | null;
+RTCDataChannel.binaryType	attribute BinaryType binaryType;	binaryType: BinaryType;
+RTCDataChannel.send	undefined send(USVString data);	send(data: string): void; ┃ send(data: Blob): void; ┃ send(data: ArrayBuffer): void; ┃ send(data: ArrayBufferView<ArrayBuffer>): void;
+RTCDataChannel.send	undefined send(Blob data);	send(data: string): void; ┃ send(data: Blob): void; ┃ send(data: ArrayBuffer): void; ┃ send(data: ArrayBufferView<ArrayBuffer>): void;
+RTCDataChannel.send	undefined send(ArrayBuffer data);	send(data: string): void; ┃ send(data: Blob): void; ┃ send(data: ArrayBuffer): void; ┃ send(data: ArrayBufferView<ArrayBuffer>): void;
+RTCDataChannel.send	undefined send(ArrayBufferView data);	send(data: string): void; ┃ send(data: Blob): void; ┃ send(data: ArrayBuffer): void; ┃ send(data: ArrayBufferView<ArrayBuffer>): void;
+RTCDataChannelEvent	interface RTCDataChannelEvent : Event {};	interface RTCDataChannelEvent extends Event {
+RTCDataChannelEvent.new	constructor(DOMString type, RTCDataChannelEventInit eventInitDict);	new(type: string, eventInitDict: RTCDataChannelEventInit): RTCDataChannelEvent;
+RTCDataChannelEvent.channel	readonly attribute RTCDataChannel channel;	readonly channel: RTCDataChannel;
+RTCDataChannelEventInit	dictionary RTCDataChannelEventInit : EventInit {};	interface RTCDataChannelEventInit extends EventInit {
+RTCDataChannelEventInit.channel	required RTCDataChannel channel;	channel: RTCDataChannel;
+RTCDataChannelInit	dictionary RTCDataChannelInit {};	interface RTCDataChannelInit {
+RTCDataChannelInit.ordered	boolean ordered = true;	ordered?: boolean;
+RTCDataChannelInit.maxPacketLifeTime	unsigned short maxPacketLifeTime;	maxPacketLifeTime?: number;
+RTCDataChannelInit.maxRetransmits	unsigned short maxRetransmits;	maxRetransmits?: number;
+RTCDataChannelInit.protocol	USVString protocol = "";	protocol?: string;
+RTCDataChannelInit.negotiated	boolean negotiated = false;	negotiated?: boolean;
+RTCDataChannelInit.id	unsigned short id;	id?: number;
+RTCDataChannelState	enum RTCDataChannelState { "connecting", "open", "closing", "closed" };	type RTCDataChannelState = "closed" | "closing" | "connecting" | "open";
+RTCDtlsFingerprint	dictionary RTCDtlsFingerprint {};	interface RTCDtlsFingerprint {
+RTCDtlsFingerprint.algorithm	DOMString algorithm;	algorithm?: string;
+RTCDtlsFingerprint.value	DOMString value;	value?: string;
+RTCDtlsTransport	interface RTCDtlsTransport : EventTarget {};	interface RTCDtlsTransport extends EventTarget {
+RTCDtlsTransport.iceTransport	readonly attribute RTCIceTransport iceTransport;	readonly iceTransport: RTCIceTransport;
+RTCDtlsTransport.state	readonly attribute RTCDtlsTransportState state;	readonly state: RTCDtlsTransportState;
+RTCDtlsTransport.getRemoteCertificates	sequence<ArrayBuffer> getRemoteCertificates();	getRemoteCertificates(): ArrayBuffer[];
+RTCDtlsTransport.onstatechange	attribute EventHandler onstatechange;	onstatechange: ((this: RTCDtlsTransport, ev: Event) => any) | null;
+RTCDtlsTransport.onerror	attribute EventHandler onerror;	onerror: ((this: RTCDtlsTransport, ev: RTCErrorEvent) => any) | null;
+RTCDtlsTransportState	enum RTCDtlsTransportState { "new", "connecting", "connected", "closed", "failed" };	type RTCDtlsTransportState = "closed" | "connected" | "connecting" | "failed" | "new";
+RTCError	interface RTCError : DOMException {};	interface RTCError extends DOMException {
+RTCError.new	constructor(RTCErrorInit init, optional DOMString message = "");	new(init: RTCErrorInit, message?: string): RTCError;
+RTCError.errorDetail	readonly attribute RTCErrorDetailType errorDetail;	readonly errorDetail: RTCErrorDetailType;
+RTCError.sdpLineNumber	readonly attribute long? sdpLineNumber;	readonly sdpLineNumber: number | null;
+RTCError.sctpCauseCode	readonly attribute long? sctpCauseCode;	readonly sctpCauseCode: number | null;
+RTCError.receivedAlert	readonly attribute unsigned long? receivedAlert;	readonly receivedAlert: number | null;
+RTCError.sentAlert	readonly attribute unsigned long? sentAlert;	readonly sentAlert: number | null;
+RTCErrorDetailType	enum RTCErrorDetailType { "data-channel-failure", "dtls-failure", "fingerprint-failure", "sctp-failure", "sdp-syntax-error", "hardware-encoder-not-available", "hardware-encoder-error" };	type RTCErrorDetailType = "data-channel-failure" | "dtls-failure" | "fingerprint-failure" | "hardware-encoder-error" | "hardware-encoder-not-available" | "sctp-failure" | "sdp-syntax-error";
+RTCErrorEvent	interface RTCErrorEvent : Event {};	interface RTCErrorEvent extends Event {
+RTCErrorEvent.new	constructor(DOMString type, RTCErrorEventInit eventInitDict);	new(type: string, eventInitDict: RTCErrorEventInit): RTCErrorEvent;
+RTCErrorEvent.error	readonly attribute RTCError error;	readonly error: RTCError;
+RTCErrorEventInit	dictionary RTCErrorEventInit : EventInit {};	interface RTCErrorEventInit extends EventInit {
+RTCErrorEventInit.error	required RTCError error;	error: RTCError;
+RTCErrorInit	dictionary RTCErrorInit {};	interface RTCErrorInit {
+RTCErrorInit.httpRequestStatusCode	long httpRequestStatusCode;	httpRequestStatusCode?: number;
+RTCErrorInit.errorDetail	required RTCErrorDetailType errorDetail;	errorDetail: RTCErrorDetailType;
+RTCErrorInit.sdpLineNumber	long sdpLineNumber;	sdpLineNumber?: number;
+RTCErrorInit.sctpCauseCode	long sctpCauseCode;	sctpCauseCode?: number;
+RTCErrorInit.receivedAlert	unsigned long receivedAlert;	receivedAlert?: number;
+RTCErrorInit.sentAlert	unsigned long sentAlert;	sentAlert?: number;
+RTCIceCandidate	interface RTCIceCandidate {};	interface RTCIceCandidate {
+RTCIceCandidate.new	constructor(optional RTCLocalIceCandidateInit candidateInitDict = {});	new(candidateInitDict?: RTCLocalIceCandidateInit): RTCIceCandidate;
+RTCIceCandidate.candidate	readonly attribute DOMString candidate;	readonly candidate: string;
+RTCIceCandidate.sdpMid	readonly attribute DOMString? sdpMid;	readonly sdpMid: string | null;
+RTCIceCandidate.sdpMLineIndex	readonly attribute unsigned short? sdpMLineIndex;	readonly sdpMLineIndex: number | null;
+RTCIceCandidate.foundation	readonly attribute DOMString? foundation;	readonly foundation: string | null;
+RTCIceCandidate.component	readonly attribute RTCIceComponent? component;	readonly component: RTCIceComponent | null;
+RTCIceCandidate.priority	readonly attribute unsigned long? priority;	readonly priority: number | null;
+RTCIceCandidate.address	readonly attribute DOMString? address;	readonly address: string | null;
+RTCIceCandidate.protocol	readonly attribute RTCIceProtocol? protocol;	readonly protocol: RTCIceProtocol | null;
+RTCIceCandidate.port	readonly attribute unsigned short? port;	readonly port: number | null;
+RTCIceCandidate.type	readonly attribute RTCIceCandidateType? type;	readonly type: RTCIceCandidateType | null;
+RTCIceCandidate.tcpType	readonly attribute RTCIceTcpCandidateType? tcpType;	readonly tcpType: RTCIceTcpCandidateType | null;
+RTCIceCandidate.relatedAddress	readonly attribute DOMString? relatedAddress;	readonly relatedAddress: string | null;
+RTCIceCandidate.relatedPort	readonly attribute unsigned short? relatedPort;	readonly relatedPort: number | null;
+RTCIceCandidate.usernameFragment	readonly attribute DOMString? usernameFragment;	readonly usernameFragment: string | null;
+RTCIceCandidate.toJSON	RTCIceCandidateInit toJSON();	toJSON(): RTCIceCandidateInit;
+RTCIceCandidateInit	dictionary RTCIceCandidateInit {};	interface RTCIceCandidateInit {
+RTCIceCandidateInit.candidate	DOMString candidate = "";	candidate?: string;
+RTCIceCandidateInit.sdpMid	DOMString? sdpMid = null;	sdpMid?: string | null;
+RTCIceCandidateInit.sdpMLineIndex	unsigned short? sdpMLineIndex = null;	sdpMLineIndex?: number | null;
+RTCIceCandidateInit.usernameFragment	DOMString? usernameFragment = null;	usernameFragment?: string | null;
+RTCIceCandidatePair	interface RTCIceCandidatePair {};	interface RTCIceCandidatePair {
+RTCIceCandidatePair.local	readonly attribute RTCIceCandidate local;	local: RTCIceCandidate;
+RTCIceCandidatePair.remote	readonly attribute RTCIceCandidate remote;	remote: RTCIceCandidate;
+RTCIceCandidateType	enum RTCIceCandidateType { "host", "srflx", "prflx", "relay" };	type RTCIceCandidateType = "host" | "prflx" | "relay" | "srflx";
+RTCIceComponent	enum RTCIceComponent { "rtp", "rtcp" };	type RTCIceComponent = "rtcp" | "rtp";
+RTCIceConnectionState	enum RTCIceConnectionState { "closed", "failed", "disconnected", "new", "checking", "completed", "connected" };	type RTCIceConnectionState = "checking" | "closed" | "completed" | "connected" | "disconnected" | "failed" | "new";
+RTCIceGathererState	enum RTCIceGathererState { "new", "gathering", "complete" };	type RTCIceGathererState = "complete" | "gathering" | "new";
+RTCIceGatheringState	enum RTCIceGatheringState { "new", "gathering", "complete" };	type RTCIceGatheringState = "complete" | "gathering" | "new";
+RTCIceProtocol	enum RTCIceProtocol { "udp", "tcp" };	type RTCIceProtocol = "tcp" | "udp";
+RTCIceRole	enum RTCIceRole { "unknown", "controlling", "controlled" };	type RTCIceRole = "controlled" | "controlling" | "unknown";
+RTCIceServer	dictionary RTCIceServer {};	interface RTCIceServer {
+RTCIceServer.urls	required (USVString or sequence<USVString>) urls;	urls: string | string[];
+RTCIceServer.username	DOMString username;	username?: string;
+RTCIceServer.credential	DOMString credential;	credential?: string;
+RTCIceTcpCandidateType	enum RTCIceTcpCandidateType { "active", "passive", "so" };	type RTCIceTcpCandidateType = "active" | "passive" | "so";
+RTCIceTransport	interface RTCIceTransport : EventTarget {};	interface RTCIceTransport extends EventTarget {
+RTCIceTransport.new	constructor();	new(): RTCIceTransport;
+RTCIceTransport.role	readonly attribute RTCIceRole role;	readonly role: RTCIceRole;
+RTCIceTransport.state	readonly attribute RTCIceTransportState state;	readonly state: RTCIceTransportState;
+RTCIceTransport.gatheringState	readonly attribute RTCIceGathererState gatheringState;	readonly gatheringState: RTCIceGathererState;
+RTCIceTransport.getSelectedCandidatePair	RTCIceCandidatePair? getSelectedCandidatePair();	getSelectedCandidatePair(): RTCIceCandidatePair | null;
+RTCIceTransport.onstatechange	attribute EventHandler onstatechange;	onstatechange: ((this: RTCIceTransport, ev: Event) => any) | null;
+RTCIceTransport.ongatheringstatechange	attribute EventHandler ongatheringstatechange;	ongatheringstatechange: ((this: RTCIceTransport, ev: Event) => any) | null;
+RTCIceTransport.onselectedcandidatepairchange	attribute EventHandler onselectedcandidatepairchange;	onselectedcandidatepairchange: ((this: RTCIceTransport, ev: Event) => any) | null;
+RTCIceTransportPolicy	enum RTCIceTransportPolicy { "relay", "all" };	type RTCIceTransportPolicy = "all" | "relay";
+RTCIceTransportState	enum RTCIceTransportState { "closed", "failed", "disconnected", "new", "checking", "completed", "connected" };	type RTCIceTransportState = "checking" | "closed" | "completed" | "connected" | "disconnected" | "failed" | "new";
+RTCLocalIceCandidateInit	dictionary RTCLocalIceCandidateInit : RTCIceCandidateInit {};	interface RTCLocalIceCandidateInit extends RTCIceCandidateInit {
+RTCLocalSessionDescriptionInit	dictionary RTCLocalSessionDescriptionInit {};	interface RTCLocalSessionDescriptionInit {
+RTCLocalSessionDescriptionInit.type	RTCSdpType type;	type?: RTCSdpType;
+RTCLocalSessionDescriptionInit.sdp	DOMString sdp = "";	sdp?: string;
+RTCOfferAnswerOptions	dictionary RTCOfferAnswerOptions {};	interface RTCOfferAnswerOptions {
+RTCOfferOptions	dictionary RTCOfferOptions : RTCOfferAnswerOptions {};	interface RTCOfferOptions extends RTCOfferAnswerOptions {
+RTCOfferOptions.iceRestart	boolean iceRestart = false;	iceRestart?: boolean;
+RTCOfferOptions.offerToReceiveAudio	boolean offerToReceiveAudio;	offerToReceiveAudio?: boolean;
+RTCOfferOptions.offerToReceiveVideo	boolean offerToReceiveVideo;	offerToReceiveVideo?: boolean;
+RTCPeerConnection	interface RTCPeerConnection : EventTarget {};	interface RTCPeerConnection extends EventTarget {
+RTCPeerConnection.new	constructor(optional RTCConfiguration configuration = {});	new(configuration?: RTCConfiguration): RTCPeerConnection;
+RTCPeerConnection.createOffer	Promise<RTCSessionDescriptionInit> createOffer(optional RTCOfferOptions options = {});	createOffer(options?: RTCOfferOptions): Promise<RTCSessionDescriptionInit>; ┃ createOffer(successCallback: RTCSessionDescriptionCallback, failureCallback: RTCPeerConnectionErrorCallback, options?: RTCOfferOptions): Promise<void>;
+RTCPeerConnection.createOffer	Promise<undefined> createOffer(RTCSessionDescriptionCallback successCallback, RTCPeerConnectionErrorCallback failureCallback, optional RTCOfferOptions options = {});	createOffer(options?: RTCOfferOptions): Promise<RTCSessionDescriptionInit>; ┃ createOffer(successCallback: RTCSessionDescriptionCallback, failureCallback: RTCPeerConnectionErrorCallback, options?: RTCOfferOptions): Promise<void>;
+RTCPeerConnection.createAnswer	Promise<RTCSessionDescriptionInit> createAnswer(optional RTCAnswerOptions options = {});	createAnswer(options?: RTCAnswerOptions): Promise<RTCSessionDescriptionInit>; ┃ createAnswer(successCallback: RTCSessionDescriptionCallback, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.createAnswer	Promise<undefined> createAnswer(RTCSessionDescriptionCallback successCallback, RTCPeerConnectionErrorCallback failureCallback);	createAnswer(options?: RTCAnswerOptions): Promise<RTCSessionDescriptionInit>; ┃ createAnswer(successCallback: RTCSessionDescriptionCallback, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.setLocalDescription	Promise<undefined> setLocalDescription(optional RTCLocalSessionDescriptionInit description = {});	setLocalDescription(description?: RTCLocalSessionDescriptionInit): Promise<void>; ┃ setLocalDescription(description: RTCLocalSessionDescriptionInit, successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.setLocalDescription	Promise<undefined> setLocalDescription(RTCLocalSessionDescriptionInit description, VoidFunction successCallback, RTCPeerConnectionErrorCallback failureCallback);	setLocalDescription(description?: RTCLocalSessionDescriptionInit): Promise<void>; ┃ setLocalDescription(description: RTCLocalSessionDescriptionInit, successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.localDescription	readonly attribute RTCSessionDescription? localDescription;	readonly localDescription: RTCSessionDescription | null;
+RTCPeerConnection.currentLocalDescription	readonly attribute RTCSessionDescription? currentLocalDescription;	readonly currentLocalDescription: RTCSessionDescription | null;
+RTCPeerConnection.pendingLocalDescription	readonly attribute RTCSessionDescription? pendingLocalDescription;	readonly pendingLocalDescription: RTCSessionDescription | null;
+RTCPeerConnection.setRemoteDescription	Promise<undefined> setRemoteDescription(RTCSessionDescriptionInit description);	setRemoteDescription(description: RTCSessionDescriptionInit): Promise<void>; ┃ setRemoteDescription(description: RTCSessionDescriptionInit, successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.setRemoteDescription	Promise<undefined> setRemoteDescription(RTCSessionDescriptionInit description, VoidFunction successCallback, RTCPeerConnectionErrorCallback failureCallback);	setRemoteDescription(description: RTCSessionDescriptionInit): Promise<void>; ┃ setRemoteDescription(description: RTCSessionDescriptionInit, successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.remoteDescription	readonly attribute RTCSessionDescription? remoteDescription;	readonly remoteDescription: RTCSessionDescription | null;
+RTCPeerConnection.currentRemoteDescription	readonly attribute RTCSessionDescription? currentRemoteDescription;	readonly currentRemoteDescription: RTCSessionDescription | null;
+RTCPeerConnection.pendingRemoteDescription	readonly attribute RTCSessionDescription? pendingRemoteDescription;	readonly pendingRemoteDescription: RTCSessionDescription | null;
+RTCPeerConnection.addIceCandidate	Promise<undefined> addIceCandidate(optional RTCIceCandidateInit candidate = {});	addIceCandidate(candidate?: RTCIceCandidateInit | null): Promise<void>; ┃ addIceCandidate(candidate: RTCIceCandidateInit | null, successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.addIceCandidate	Promise<undefined> addIceCandidate(RTCIceCandidateInit candidate, VoidFunction successCallback, RTCPeerConnectionErrorCallback failureCallback);	addIceCandidate(candidate?: RTCIceCandidateInit | null): Promise<void>; ┃ addIceCandidate(candidate: RTCIceCandidateInit | null, successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+RTCPeerConnection.signalingState	readonly attribute RTCSignalingState signalingState;	readonly signalingState: RTCSignalingState;
+RTCPeerConnection.iceGatheringState	readonly attribute RTCIceGatheringState iceGatheringState;	readonly iceGatheringState: RTCIceGatheringState;
+RTCPeerConnection.iceConnectionState	readonly attribute RTCIceConnectionState iceConnectionState;	readonly iceConnectionState: RTCIceConnectionState;
+RTCPeerConnection.connectionState	readonly attribute RTCPeerConnectionState connectionState;	readonly connectionState: RTCPeerConnectionState;
+RTCPeerConnection.canTrickleIceCandidates	readonly attribute boolean? canTrickleIceCandidates;	readonly canTrickleIceCandidates: boolean | null;
+RTCPeerConnection.restartIce	undefined restartIce();	restartIce(): void;
+RTCPeerConnection.getConfiguration	RTCConfiguration getConfiguration();	getConfiguration(): RTCConfiguration;
+RTCPeerConnection.setConfiguration	undefined setConfiguration(optional RTCConfiguration configuration = {});	setConfiguration(configuration?: RTCConfiguration): void;
+RTCPeerConnection.close	undefined close();	close(): void;
+RTCPeerConnection.onnegotiationneeded	attribute EventHandler onnegotiationneeded;	onnegotiationneeded: ((this: RTCPeerConnection, ev: Event) => any) | null;
+RTCPeerConnection.onicecandidate	attribute EventHandler onicecandidate;	onicecandidate: ((this: RTCPeerConnection, ev: RTCPeerConnectionIceEvent) => any) | null;
+RTCPeerConnection.onicecandidateerror	attribute EventHandler onicecandidateerror;	onicecandidateerror: ((this: RTCPeerConnection, ev: RTCPeerConnectionIceErrorEvent) => any) | null;
+RTCPeerConnection.onsignalingstatechange	attribute EventHandler onsignalingstatechange;	onsignalingstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null;
+RTCPeerConnection.oniceconnectionstatechange	attribute EventHandler oniceconnectionstatechange;	oniceconnectionstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null;
+RTCPeerConnection.onicegatheringstatechange	attribute EventHandler onicegatheringstatechange;	onicegatheringstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null;
+RTCPeerConnection.onconnectionstatechange	attribute EventHandler onconnectionstatechange;	onconnectionstatechange: ((this: RTCPeerConnection, ev: Event) => any) | null;
+RTCPeerConnection.generateCertificate	static Promise<RTCCertificate> generateCertificate(AlgorithmIdentifier keygenAlgorithm);	generateCertificate(keygenAlgorithm: AlgorithmIdentifier): Promise<RTCCertificate>;
+RTCPeerConnection.getSenders	sequence<RTCRtpSender> getSenders();	getSenders(): RTCRtpSender[];
+RTCPeerConnection.getReceivers	sequence<RTCRtpReceiver> getReceivers();	getReceivers(): RTCRtpReceiver[];
+RTCPeerConnection.getTransceivers	sequence<RTCRtpTransceiver> getTransceivers();	getTransceivers(): RTCRtpTransceiver[];
+RTCPeerConnection.addTrack	RTCRtpSender addTrack(MediaStreamTrack track, MediaStream... streams);	addTrack(track: MediaStreamTrack, ...streams: MediaStream[]): RTCRtpSender;
+RTCPeerConnection.removeTrack	undefined removeTrack(RTCRtpSender sender);	removeTrack(sender: RTCRtpSender): void;
+RTCPeerConnection.addTransceiver	RTCRtpTransceiver addTransceiver((MediaStreamTrack or DOMString) trackOrKind, optional RTCRtpTransceiverInit init = {});	addTransceiver(trackOrKind: MediaStreamTrack | string, init?: RTCRtpTransceiverInit): RTCRtpTransceiver;
+RTCPeerConnection.ontrack	attribute EventHandler ontrack;	ontrack: ((this: RTCPeerConnection, ev: RTCTrackEvent) => any) | null;
+RTCPeerConnection.sctp	readonly attribute RTCSctpTransport? sctp;	readonly sctp: RTCSctpTransport | null;
+RTCPeerConnection.createDataChannel	RTCDataChannel createDataChannel(USVString label, optional RTCDataChannelInit dataChannelDict = {});	createDataChannel(label: string, dataChannelDict?: RTCDataChannelInit): RTCDataChannel;
+RTCPeerConnection.ondatachannel	attribute EventHandler ondatachannel;	ondatachannel: ((this: RTCPeerConnection, ev: RTCDataChannelEvent) => any) | null;
+RTCPeerConnection.getStats	Promise<RTCStatsReport> getStats(optional MediaStreamTrack? selector = null);	getStats(selector?: MediaStreamTrack | null): Promise<RTCStatsReport>;
+RTCPeerConnectionErrorCallback	callback RTCPeerConnectionErrorCallback = undefined (DOMException error);	interface RTCPeerConnectionErrorCallback {
+RTCPeerConnectionIceErrorEvent	interface RTCPeerConnectionIceErrorEvent : Event {};	interface RTCPeerConnectionIceErrorEvent extends Event {
+RTCPeerConnectionIceErrorEvent.new	constructor(DOMString type, RTCPeerConnectionIceErrorEventInit eventInitDict);	new(type: string, eventInitDict: RTCPeerConnectionIceErrorEventInit): RTCPeerConnectionIceErrorEvent;
+RTCPeerConnectionIceErrorEvent.address	readonly attribute DOMString? address;	readonly address: string | null;
+RTCPeerConnectionIceErrorEvent.port	readonly attribute unsigned short? port;	readonly port: number | null;
+RTCPeerConnectionIceErrorEvent.url	readonly attribute USVString url;	readonly url: string;
+RTCPeerConnectionIceErrorEvent.errorCode	readonly attribute unsigned short errorCode;	readonly errorCode: number;
+RTCPeerConnectionIceErrorEvent.errorText	readonly attribute USVString errorText;	readonly errorText: string;
+RTCPeerConnectionIceErrorEventInit	dictionary RTCPeerConnectionIceErrorEventInit : EventInit {};	interface RTCPeerConnectionIceErrorEventInit extends EventInit {
+RTCPeerConnectionIceErrorEventInit.address	DOMString? address;	address?: string | null;
+RTCPeerConnectionIceErrorEventInit.port	unsigned short? port;	port?: number | null;
+RTCPeerConnectionIceErrorEventInit.url	USVString url;	url?: string;
+RTCPeerConnectionIceErrorEventInit.errorCode	required unsigned short errorCode;	errorCode: number;
+RTCPeerConnectionIceErrorEventInit.errorText	USVString errorText;	errorText?: string;
+RTCPeerConnectionIceEvent	interface RTCPeerConnectionIceEvent : Event {};	interface RTCPeerConnectionIceEvent extends Event {
+RTCPeerConnectionIceEvent.new	constructor(DOMString type, optional RTCPeerConnectionIceEventInit eventInitDict = {});	new(type: string, eventInitDict?: RTCPeerConnectionIceEventInit): RTCPeerConnectionIceEvent;
+RTCPeerConnectionIceEvent.candidate	readonly attribute RTCIceCandidate? candidate;	readonly candidate: RTCIceCandidate | null;
+RTCPeerConnectionIceEventInit	dictionary RTCPeerConnectionIceEventInit : EventInit {};	interface RTCPeerConnectionIceEventInit extends EventInit {
+RTCPeerConnectionIceEventInit.candidate	RTCIceCandidate? candidate;	candidate?: RTCIceCandidate | null;
+RTCPeerConnectionState	enum RTCPeerConnectionState { "closed", "failed", "disconnected", "new", "connecting", "connected" };	type RTCPeerConnectionState = "closed" | "connected" | "connecting" | "disconnected" | "failed" | "new";
+RTCRtcpMuxPolicy	enum RTCRtcpMuxPolicy { "require" };	type RTCRtcpMuxPolicy = "require";
+RTCRtcpParameters	dictionary RTCRtcpParameters {};	interface RTCRtcpParameters {
+RTCRtcpParameters.cname	DOMString cname;	cname?: string;
+RTCRtcpParameters.reducedSize	boolean reducedSize;	reducedSize?: boolean;
+RTCRtpCapabilities	dictionary RTCRtpCapabilities {};	interface RTCRtpCapabilities {
+RTCRtpCapabilities.codecs	required sequence<RTCRtpCodec> codecs;	codecs: RTCRtpCodec[];
+RTCRtpCapabilities.headerExtensions	required sequence<RTCRtpHeaderExtensionCapability> headerExtensions;	headerExtensions: RTCRtpHeaderExtensionCapability[];
+RTCRtpCodec	dictionary RTCRtpCodec {};	interface RTCRtpCodec {
+RTCRtpCodec.mimeType	required DOMString mimeType;	mimeType: string;
+RTCRtpCodec.clockRate	required unsigned long clockRate;	clockRate: number;
+RTCRtpCodec.channels	unsigned short channels;	channels?: number;
+RTCRtpCodec.sdpFmtpLine	DOMString sdpFmtpLine;	sdpFmtpLine?: string;
+RTCRtpCodecParameters	dictionary RTCRtpCodecParameters : RTCRtpCodec {};	interface RTCRtpCodecParameters extends RTCRtpCodec {
+RTCRtpCodecParameters.payloadType	required octet payloadType;	payloadType: number;
+RTCRtpCodingParameters	dictionary RTCRtpCodingParameters {};	interface RTCRtpCodingParameters {
+RTCRtpCodingParameters.rid	DOMString rid;	rid?: string;
+RTCRtpContributingSource	dictionary RTCRtpContributingSource {};	interface RTCRtpContributingSource {
+RTCRtpContributingSource.timestamp	required DOMHighResTimeStamp timestamp;	timestamp: DOMHighResTimeStamp;
+RTCRtpContributingSource.source	required unsigned long source;	source: number;
+RTCRtpContributingSource.audioLevel	double audioLevel;	audioLevel?: number;
+RTCRtpContributingSource.rtpTimestamp	required unsigned long rtpTimestamp;	rtpTimestamp: number;
+RTCRtpEncodingParameters	dictionary RTCRtpEncodingParameters : RTCRtpCodingParameters {};	interface RTCRtpEncodingParameters extends RTCRtpCodingParameters {
+RTCRtpEncodingParameters.priority	RTCPriorityType priority = "low";	priority?: RTCPriorityType;
+RTCRtpEncodingParameters.networkPriority	RTCPriorityType networkPriority;	networkPriority?: RTCPriorityType;
+RTCRtpEncodingParameters.active	boolean active = true;	active?: boolean;
+RTCRtpEncodingParameters.maxBitrate	unsigned long maxBitrate;	maxBitrate?: number;
+RTCRtpEncodingParameters.maxFramerate	double maxFramerate;	maxFramerate?: number;
+RTCRtpEncodingParameters.scaleResolutionDownBy	double scaleResolutionDownBy;	scaleResolutionDownBy?: number;
+RTCRtpHeaderExtensionCapability	dictionary RTCRtpHeaderExtensionCapability {};	interface RTCRtpHeaderExtensionCapability {
+RTCRtpHeaderExtensionCapability.direction	required RTCRtpTransceiverDirection direction;	-
+RTCRtpHeaderExtensionCapability.uri	required DOMString uri;	uri: string;
+RTCRtpHeaderExtensionParameters	dictionary RTCRtpHeaderExtensionParameters {};	interface RTCRtpHeaderExtensionParameters {
+RTCRtpHeaderExtensionParameters.uri	required DOMString uri;	uri: string;
+RTCRtpHeaderExtensionParameters.id	required unsigned short id;	id: number;
+RTCRtpHeaderExtensionParameters.encrypted	boolean encrypted = false;	encrypted?: boolean;
+RTCRtpParameters	dictionary RTCRtpParameters {};	interface RTCRtpParameters {
+RTCRtpParameters.headerExtensions	required sequence<RTCRtpHeaderExtensionParameters> headerExtensions;	headerExtensions: RTCRtpHeaderExtensionParameters[];
+RTCRtpParameters.rtcp	required RTCRtcpParameters rtcp;	rtcp: RTCRtcpParameters;
+RTCRtpParameters.codecs	required sequence<RTCRtpCodecParameters> codecs;	codecs: RTCRtpCodecParameters[];
+RTCRtpReceiveParameters	dictionary RTCRtpReceiveParameters : RTCRtpParameters {};	interface RTCRtpReceiveParameters extends RTCRtpParameters {
+RTCRtpReceiver	interface RTCRtpReceiver {};	interface RTCRtpReceiver {
+RTCRtpReceiver.transform	attribute RTCRtpReceiverTransform? transform;	transform: RTCRtpReceiverTransform | null;
+RTCRtpReceiver.track	readonly attribute MediaStreamTrack track;	readonly track: MediaStreamTrack;
+RTCRtpReceiver.transport	readonly attribute RTCDtlsTransport? transport;	readonly transport: RTCDtlsTransport | null;
+RTCRtpReceiver.getCapabilities	static RTCRtpCapabilities? getCapabilities(DOMString kind);	getCapabilities(kind: string): RTCRtpCapabilities | null;
+RTCRtpReceiver.getParameters	RTCRtpReceiveParameters getParameters();	getParameters(): RTCRtpReceiveParameters;
+RTCRtpReceiver.getContributingSources	sequence<RTCRtpContributingSource> getContributingSources();	getContributingSources(): RTCRtpContributingSource[];
+RTCRtpReceiver.getSynchronizationSources	sequence<RTCRtpSynchronizationSource> getSynchronizationSources();	getSynchronizationSources(): RTCRtpSynchronizationSource[];
+RTCRtpReceiver.getStats	Promise<RTCStatsReport> getStats();	getStats(): Promise<RTCStatsReport>;
+RTCRtpReceiver.jitterBufferTarget	attribute DOMHighResTimeStamp? jitterBufferTarget;	jitterBufferTarget: DOMHighResTimeStamp | null;
+RTCRtpSendParameters	dictionary RTCRtpSendParameters : RTCRtpParameters {};	interface RTCRtpSendParameters extends RTCRtpParameters {
+RTCRtpSendParameters.degradationPreference	RTCDegradationPreference degradationPreference;	degradationPreference?: RTCDegradationPreference;
+RTCRtpSendParameters.transactionId	required DOMString transactionId;	transactionId: string;
+RTCRtpSendParameters.encodings	required sequence<RTCRtpEncodingParameters> encodings;	encodings: RTCRtpEncodingParameters[];
+RTCRtpSender	interface RTCRtpSender {};	interface RTCRtpSender {
+RTCRtpSender.transform	attribute RTCRtpSenderTransform? transform;	transform: RTCRtpSenderTransform | null;
+RTCRtpSender.track	readonly attribute MediaStreamTrack? track;	readonly track: MediaStreamTrack | null;
+RTCRtpSender.transport	readonly attribute RTCDtlsTransport? transport;	readonly transport: RTCDtlsTransport | null;
+RTCRtpSender.getCapabilities	static RTCRtpCapabilities? getCapabilities(DOMString kind);	getCapabilities(kind: string): RTCRtpCapabilities | null;
+RTCRtpSender.setParameters	Promise<undefined> setParameters(RTCRtpSendParameters parameters, optional RTCSetParameterOptions setParameterOptions = {});	setParameters(parameters: RTCRtpSendParameters, setParameterOptions?: RTCSetParameterOptions): Promise<void>;
+RTCRtpSender.getParameters	RTCRtpSendParameters getParameters();	getParameters(): RTCRtpSendParameters;
+RTCRtpSender.replaceTrack	Promise<undefined> replaceTrack(MediaStreamTrack? withTrack);	replaceTrack(withTrack: MediaStreamTrack | null): Promise<void>;
+RTCRtpSender.setStreams	undefined setStreams(MediaStream... streams);	setStreams(...streams: MediaStream[]): void;
+RTCRtpSender.getStats	Promise<RTCStatsReport> getStats();	getStats(): Promise<RTCStatsReport>;
+RTCRtpSender.dtmf	readonly attribute RTCDTMFSender? dtmf;	readonly dtmf: RTCDTMFSender | null;
+RTCRtpSynchronizationSource	dictionary RTCRtpSynchronizationSource : RTCRtpContributingSource {};	interface RTCRtpSynchronizationSource extends RTCRtpContributingSource {
+RTCRtpTransceiver	interface RTCRtpTransceiver {};	interface RTCRtpTransceiver {
+RTCRtpTransceiver.mid	readonly attribute DOMString? mid;	readonly mid: string | null;
+RTCRtpTransceiver.sender	readonly attribute RTCRtpSender sender;	readonly sender: RTCRtpSender;
+RTCRtpTransceiver.receiver	readonly attribute RTCRtpReceiver receiver;	readonly receiver: RTCRtpReceiver;
+RTCRtpTransceiver.direction	attribute RTCRtpTransceiverDirection direction;	direction: RTCRtpTransceiverDirection;
+RTCRtpTransceiver.currentDirection	readonly attribute RTCRtpTransceiverDirection? currentDirection;	readonly currentDirection: RTCRtpTransceiverDirection | null;
+RTCRtpTransceiver.stop	undefined stop();	stop(): void;
+RTCRtpTransceiver.setCodecPreferences	undefined setCodecPreferences(sequence<RTCRtpCodec> codecs);	setCodecPreferences(codecs: RTCRtpCodec[]): void; ┃ setCodecPreferences(codecs: Iterable<RTCRtpCodec>): void;
+RTCRtpTransceiverDirection	enum RTCRtpTransceiverDirection { "sendrecv", "sendonly", "recvonly", "inactive", "stopped" };	type RTCRtpTransceiverDirection = "inactive" | "recvonly" | "sendonly" | "sendrecv" | "stopped";
+RTCRtpTransceiverInit	dictionary RTCRtpTransceiverInit {};	interface RTCRtpTransceiverInit {
+RTCRtpTransceiverInit.direction	RTCRtpTransceiverDirection direction = "sendrecv";	direction?: RTCRtpTransceiverDirection;
+RTCRtpTransceiverInit.streams	sequence<MediaStream> streams = [];	streams?: MediaStream[];
+RTCRtpTransceiverInit.sendEncodings	sequence<RTCRtpEncodingParameters> sendEncodings = [];	sendEncodings?: RTCRtpEncodingParameters[];
+RTCSctpTransport	interface RTCSctpTransport : EventTarget {};	interface RTCSctpTransport extends EventTarget {
+RTCSctpTransport.transport	readonly attribute RTCDtlsTransport transport;	readonly transport: RTCDtlsTransport;
+RTCSctpTransport.state	readonly attribute RTCSctpTransportState state;	readonly state: RTCSctpTransportState;
+RTCSctpTransport.maxMessageSize	readonly attribute unrestricted double? maxMessageSize;	readonly maxMessageSize: number;
+RTCSctpTransport.maxChannels	readonly attribute unsigned short? maxChannels;	readonly maxChannels: number | null;
+RTCSctpTransport.onstatechange	attribute EventHandler onstatechange;	onstatechange: ((this: RTCSctpTransport, ev: Event) => any) | null;
+RTCSctpTransportState	enum RTCSctpTransportState { "connecting", "connected", "closed" };	type RTCSctpTransportState = "closed" | "connected" | "connecting";
+RTCSdpType	enum RTCSdpType { "offer", "pranswer", "answer", "rollback" };	type RTCSdpType = "answer" | "offer" | "pranswer" | "rollback";
+RTCSessionDescription	interface RTCSessionDescription {};	interface RTCSessionDescription {
+RTCSessionDescription.new	constructor(RTCSessionDescriptionInit descriptionInitDict);	new(descriptionInitDict: RTCSessionDescriptionInit): RTCSessionDescription;
+RTCSessionDescription.type	readonly attribute RTCSdpType type;	readonly type: RTCSdpType;
+RTCSessionDescription.sdp	readonly attribute DOMString sdp;	readonly sdp: string;
+RTCSessionDescription.toJSON	RTCSessionDescriptionInit toJSON();	toJSON(): RTCSessionDescriptionInit;
+RTCSessionDescriptionCallback	callback RTCSessionDescriptionCallback = undefined (RTCSessionDescriptionInit description);	interface RTCSessionDescriptionCallback {
+RTCSessionDescriptionInit	dictionary RTCSessionDescriptionInit {};	interface RTCSessionDescriptionInit {
+RTCSessionDescriptionInit.type	required RTCSdpType type;	type: RTCSdpType;
+RTCSessionDescriptionInit.sdp	DOMString sdp = "";	sdp?: string;
+RTCSetParameterOptions	dictionary RTCSetParameterOptions {};	interface RTCSetParameterOptions {
+RTCSetParameterOptions.encodingOptions	sequence<RTCEncodingOptions> encodingOptions = [];	encodingOptions?: RTCEncodingOptions[];
+RTCSignalingState	enum RTCSignalingState { "stable", "have-local-offer", "have-remote-offer", "have-local-pranswer", "have-remote-pranswer", "closed" };	type RTCSignalingState = "closed" | "have-local-offer" | "have-local-pranswer" | "have-remote-offer" | "have-remote-pranswer" | "stable";
+RTCStats	dictionary RTCStats {};	interface RTCStats {
+RTCStats.timestamp	required DOMHighResTimeStamp timestamp;	timestamp: DOMHighResTimeStamp;
+RTCStats.type	required RTCStatsType type;	type: RTCStatsType;
+RTCStats.id	required DOMString id;	id: string;
+RTCStatsReport	interface RTCStatsReport {};	interface RTCStatsReport {
+RTCStatsReport.maplike	readonly maplike<DOMString, object>;	forEach(callbackfn: (value: any, key: string, parent: RTCStatsReport) => void, thisArg?: any): void;
+RTCTrackEvent	interface RTCTrackEvent : Event {};	interface RTCTrackEvent extends Event {
+RTCTrackEvent.new	constructor(DOMString type, RTCTrackEventInit eventInitDict);	new(type: string, eventInitDict: RTCTrackEventInit): RTCTrackEvent;
+RTCTrackEvent.receiver	readonly attribute RTCRtpReceiver receiver;	readonly receiver: RTCRtpReceiver;
+RTCTrackEvent.track	readonly attribute MediaStreamTrack track;	readonly track: MediaStreamTrack;
+RTCTrackEvent.streams	readonly attribute FrozenArray<MediaStream> streams;	readonly streams: ReadonlyArray<MediaStream>;
+RTCTrackEvent.transceiver	readonly attribute RTCRtpTransceiver transceiver;	readonly transceiver: RTCRtpTransceiver;
+RTCTrackEventInit	dictionary RTCTrackEventInit : EventInit {};	interface RTCTrackEventInit extends EventInit {
+RTCTrackEventInit.receiver	required RTCRtpReceiver receiver;	receiver: RTCRtpReceiver;
+RTCTrackEventInit.track	required MediaStreamTrack track;	track: MediaStreamTrack;
+RTCTrackEventInit.streams	sequence<MediaStream> streams = [];	streams?: MediaStream[];
+RTCTrackEventInit.transceiver	required RTCRtpTransceiver transceiver;	transceiver: RTCRtpTransceiver;

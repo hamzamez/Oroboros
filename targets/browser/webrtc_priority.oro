@@ -1,0 +1,7 @@
+module browser/RTCPriorityType {
+    pub fn very_low() (browser.RTCPriorityType) pure { host expr "\"very-low\"" }
+    pub fn low() (browser.RTCPriorityType) pure { host expr "\"low\"" }
+    pub fn medium() (browser.RTCPriorityType) pure { host expr "\"medium\"" }
+    pub fn high() (browser.RTCPriorityType) pure { host expr "\"high\"" }
+}
+

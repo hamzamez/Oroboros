@@ -1,0 +1,79 @@
+CompositionEvent	interface CompositionEvent : UIEvent {};	interface CompositionEvent extends UIEvent {
+CompositionEvent.new	constructor(DOMString type, optional CompositionEventInit eventInitDict = {});	new(type: string, eventInitDict?: CompositionEventInit): CompositionEvent;
+CompositionEvent.data	readonly attribute USVString data;	readonly data: string;
+CompositionEvent.initCompositionEvent	undefined initCompositionEvent(DOMString typeArg, optional boolean bubblesArg = false, optional boolean cancelableArg = false, optional WindowProxy? viewArg = null, optional DOMString dataArg = "");	initCompositionEvent(typeArg: string, bubblesArg?: boolean, cancelableArg?: boolean, viewArg?: WindowProxy | null, dataArg?: string): void;
+CompositionEventInit	dictionary CompositionEventInit : UIEventInit {};	interface CompositionEventInit extends UIEventInit {
+CompositionEventInit.data	DOMString data = "";	data?: string;
+EventModifierInit	dictionary EventModifierInit : UIEventInit {};	interface EventModifierInit extends UIEventInit {
+EventModifierInit.ctrlKey	boolean ctrlKey = false;	ctrlKey?: boolean;
+EventModifierInit.shiftKey	boolean shiftKey = false;	shiftKey?: boolean;
+EventModifierInit.altKey	boolean altKey = false;	altKey?: boolean;
+EventModifierInit.metaKey	boolean metaKey = false;	metaKey?: boolean;
+EventModifierInit.modifierAltGraph	boolean modifierAltGraph = false;	modifierAltGraph?: boolean;
+EventModifierInit.modifierCapsLock	boolean modifierCapsLock = false;	modifierCapsLock?: boolean;
+EventModifierInit.modifierFn	boolean modifierFn = false;	modifierFn?: boolean;
+EventModifierInit.modifierFnLock	boolean modifierFnLock = false;	modifierFnLock?: boolean;
+EventModifierInit.modifierHyper	boolean modifierHyper = false;	modifierHyper?: boolean;
+EventModifierInit.modifierNumLock	boolean modifierNumLock = false;	modifierNumLock?: boolean;
+EventModifierInit.modifierScrollLock	boolean modifierScrollLock = false;	modifierScrollLock?: boolean;
+EventModifierInit.modifierSuper	boolean modifierSuper = false;	modifierSuper?: boolean;
+EventModifierInit.modifierSymbol	boolean modifierSymbol = false;	modifierSymbol?: boolean;
+EventModifierInit.modifierSymbolLock	boolean modifierSymbolLock = false;	modifierSymbolLock?: boolean;
+FocusEvent	interface FocusEvent : UIEvent {};	interface FocusEvent extends UIEvent {
+FocusEvent.new	constructor(DOMString type, optional FocusEventInit eventInitDict = {});	new(type: string, eventInitDict?: FocusEventInit): FocusEvent;
+FocusEvent.relatedTarget	readonly attribute EventTarget? relatedTarget;	readonly relatedTarget: EventTarget | null;
+FocusEventInit	dictionary FocusEventInit : UIEventInit {};	interface FocusEventInit extends UIEventInit {
+FocusEventInit.relatedTarget	EventTarget? relatedTarget = null;	relatedTarget?: EventTarget | null;
+InputEvent	interface InputEvent : UIEvent {};	interface InputEvent extends UIEvent {
+InputEvent.dataTransfer	readonly attribute DataTransfer? dataTransfer;	readonly dataTransfer: DataTransfer | null;
+InputEvent.getTargetRanges	sequence<StaticRange> getTargetRanges();	getTargetRanges(): StaticRange[];
+InputEvent.new	constructor(DOMString type, optional InputEventInit eventInitDict = {});	new(type: string, eventInitDict?: InputEventInit): InputEvent;
+InputEvent.data	readonly attribute USVString? data;	readonly data: string | null;
+InputEvent.isComposing	readonly attribute boolean isComposing;	readonly isComposing: boolean;
+InputEvent.inputType	readonly attribute DOMString inputType;	readonly inputType: string;
+InputEventInit	dictionary InputEventInit : UIEventInit {};	interface InputEventInit extends UIEventInit {
+InputEventInit.dataTransfer	DataTransfer? dataTransfer = null;	dataTransfer?: DataTransfer | null;
+InputEventInit.targetRanges	sequence<StaticRange> targetRanges = [];	targetRanges?: StaticRange[];
+InputEventInit.data	DOMString? data = null;	data?: string | null;
+InputEventInit.isComposing	boolean isComposing = false;	isComposing?: boolean;
+InputEventInit.inputType	DOMString inputType = "";	inputType?: string;
+KeyboardEvent	interface KeyboardEvent : UIEvent {};	interface KeyboardEvent extends UIEvent {
+KeyboardEvent.new	constructor(DOMString type, optional KeyboardEventInit eventInitDict = {});	new(type: string, eventInitDict?: KeyboardEventInit): KeyboardEvent;
+KeyboardEvent.DOM_KEY_LOCATION_STANDARD	const unsigned long DOM_KEY_LOCATION_STANDARD = 0x00;	readonly DOM_KEY_LOCATION_STANDARD: 0x00;
+KeyboardEvent.DOM_KEY_LOCATION_LEFT	const unsigned long DOM_KEY_LOCATION_LEFT = 0x01;	readonly DOM_KEY_LOCATION_LEFT: 0x01;
+KeyboardEvent.DOM_KEY_LOCATION_RIGHT	const unsigned long DOM_KEY_LOCATION_RIGHT = 0x02;	readonly DOM_KEY_LOCATION_RIGHT: 0x02;
+KeyboardEvent.DOM_KEY_LOCATION_NUMPAD	const unsigned long DOM_KEY_LOCATION_NUMPAD = 0x03;	readonly DOM_KEY_LOCATION_NUMPAD: 0x03;
+KeyboardEvent.key	readonly attribute DOMString key;	readonly key: string;
+KeyboardEvent.code	readonly attribute DOMString code;	readonly code: string;
+KeyboardEvent.location	readonly attribute unsigned long location;	readonly location: number;
+KeyboardEvent.ctrlKey	readonly attribute boolean ctrlKey;	readonly ctrlKey: boolean;
+KeyboardEvent.shiftKey	readonly attribute boolean shiftKey;	readonly shiftKey: boolean;
+KeyboardEvent.altKey	readonly attribute boolean altKey;	readonly altKey: boolean;
+KeyboardEvent.metaKey	readonly attribute boolean metaKey;	readonly metaKey: boolean;
+KeyboardEvent.repeat	readonly attribute boolean repeat;	readonly repeat: boolean;
+KeyboardEvent.isComposing	readonly attribute boolean isComposing;	readonly isComposing: boolean;
+KeyboardEvent.getModifierState	boolean getModifierState(DOMString keyArg);	getModifierState(keyArg: string): boolean;
+KeyboardEvent.initKeyboardEvent	undefined initKeyboardEvent(DOMString typeArg, optional boolean bubblesArg = false, optional boolean cancelableArg = false, optional Window? viewArg = null, optional DOMString keyArg = "", optional unsigned long locationArg = 0, optional boolean ctrlKey = false, optional boolean altKey = false, optional boolean shiftKey = false, optional boolean metaKey = false);	initKeyboardEvent(typeArg: string, bubblesArg?: boolean, cancelableArg?: boolean, viewArg?: Window | null, keyArg?: string, locationArg?: number, ctrlKey?: boolean, altKey?: boolean, shiftKey?: boolean, metaKey?: boolean): void;
+KeyboardEvent.charCode	readonly attribute unsigned long charCode;	readonly charCode: number;
+KeyboardEvent.keyCode	readonly attribute unsigned long keyCode;	readonly keyCode: number;
+KeyboardEventInit	dictionary KeyboardEventInit : EventModifierInit {};	interface KeyboardEventInit extends EventModifierInit {
+KeyboardEventInit.key	DOMString key = "";	key?: string;
+KeyboardEventInit.code	DOMString code = "";	code?: string;
+KeyboardEventInit.location	unsigned long location = 0;	location?: number;
+KeyboardEventInit.repeat	boolean repeat = false;	repeat?: boolean;
+KeyboardEventInit.isComposing	boolean isComposing = false;	isComposing?: boolean;
+KeyboardEventInit.charCode	unsigned long charCode = 0;	charCode?: number;
+KeyboardEventInit.keyCode	unsigned long keyCode = 0;	keyCode?: number;
+TextEvent	interface TextEvent : UIEvent {};	interface TextEvent extends UIEvent {
+TextEvent.data	readonly attribute DOMString data;	readonly data: string;
+TextEvent.initTextEvent	undefined initTextEvent(DOMString type, optional boolean bubbles = false, optional boolean cancelable = false, optional Window? view = null, optional DOMString data = "undefined");	initTextEvent(type: string, bubbles?: boolean, cancelable?: boolean, view?: Window | null, data?: string): void;
+UIEvent	interface UIEvent : Event {};	interface UIEvent extends Event {
+UIEvent.new	constructor(DOMString type, optional UIEventInit eventInitDict = {});	new(type: string, eventInitDict?: UIEventInit): UIEvent;
+UIEvent.view	readonly attribute Window? view;	readonly view: Window | null;
+UIEvent.detail	readonly attribute long detail;	readonly detail: number;
+UIEvent.initUIEvent	undefined initUIEvent(DOMString typeArg, optional boolean bubblesArg = false, optional boolean cancelableArg = false, optional Window? viewArg = null, optional long detailArg = 0);	initUIEvent(typeArg: string, bubblesArg?: boolean, cancelableArg?: boolean, viewArg?: Window | null, detailArg?: number): void;
+UIEvent.which	readonly attribute unsigned long which;	readonly which: number;
+UIEventInit	dictionary UIEventInit : EventInit {};	interface UIEventInit extends EventInit {
+UIEventInit.view	Window? view = null;	view?: Window | null;
+UIEventInit.detail	long detail = 0;	detail?: number;
+UIEventInit.which	unsigned long which = 0;	which?: number;

@@ -1,0 +1,7 @@
+CSSFontFeatureValuesRule	interface CSSFontFeatureValuesRule : CSSRule {};	interface CSSFontFeatureValuesRule extends CSSRule {
+CSSFontFeatureValuesRule.fontFamily	attribute CSSOMString fontFamily;	fontFamily: string;
+CSSFontPaletteValuesRule	interface CSSFontPaletteValuesRule : CSSRule {};	interface CSSFontPaletteValuesRule extends CSSRule {
+CSSFontPaletteValuesRule.name	readonly attribute CSSOMString name;	readonly name: string;
+CSSFontPaletteValuesRule.fontFamily	readonly attribute CSSOMString fontFamily;	readonly fontFamily: string;
+CSSFontPaletteValuesRule.basePalette	readonly attribute CSSOMString basePalette;	readonly basePalette: string;
+CSSFontPaletteValuesRule.overrideColors	readonly attribute CSSOMString overrideColors;	readonly overrideColors: string;

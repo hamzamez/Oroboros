@@ -1,0 +1,19 @@
+module browser/FullscreenKeyboardLock {
+    pub fn browser() (browser.FullscreenKeyboardLock) pure { host expr "\"browser\"" }
+    pub fn none() (browser.FullscreenKeyboardLock) pure { host expr "\"none\"" }
+}
+
+module browser/FullscreenNavigationUI {
+    pub fn auto() (browser.FullscreenNavigationUI) pure { host expr "\"auto\"" }
+    pub fn show() (browser.FullscreenNavigationUI) pure { host expr "\"show\"" }
+    pub fn hide() (browser.FullscreenNavigationUI) pure { host expr "\"hide\"" }
+}
+
+module browser/FullscreenOptions {
+    pub fn new() (browser.FullscreenOptions) { host expr "({})" }
+    pub fn keyboardLock(self ∈ browser.FullscreenOptions) (Option(browser.FullscreenKeyboardLock)) { host expr "(${self}.keyboardLock ?? null)" }
+    pub fn set_keyboardLock(self ∈ browser.FullscreenOptions, value ∈ browser.FullscreenKeyboardLock) () { host stmt "${self}.keyboardLock = ${value}" }
+    pub fn navigationUI(self ∈ browser.FullscreenOptions) (Option(browser.FullscreenNavigationUI)) { host expr "(${self}.navigationUI ?? null)" }
+    pub fn set_navigationUI(self ∈ browser.FullscreenOptions, value ∈ browser.FullscreenNavigationUI) () { host stmt "${self}.navigationUI = ${value}" }
+}
+

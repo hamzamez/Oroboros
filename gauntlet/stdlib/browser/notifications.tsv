@@ -1,0 +1,39 @@
+GetNotificationOptions	dictionary GetNotificationOptions {};	interface GetNotificationOptions {
+GetNotificationOptions.tag	DOMString tag = "";	tag?: string;
+Notification	interface Notification : EventTarget {};	interface Notification extends EventTarget {
+Notification.new	constructor(DOMString title, optional NotificationOptions options = {});	new(title: string, options?: NotificationOptions): Notification;
+Notification.permission	static readonly attribute NotificationPermission permission;	readonly permission: NotificationPermission;
+Notification.requestPermission	static Promise<NotificationPermission> requestPermission(optional NotificationPermissionCallback deprecatedCallback);	requestPermission(deprecatedCallback?: NotificationPermissionCallback): Promise<NotificationPermission>;
+Notification.maxActions	static readonly attribute unsigned long maxActions;	readonly maxActions: number;
+Notification.onclick	attribute EventHandler onclick;	onclick: ((this: Notification, ev: Event) => any) | null;
+Notification.onshow	attribute EventHandler onshow;	onshow: ((this: Notification, ev: Event) => any) | null;
+Notification.onerror	attribute EventHandler onerror;	onerror: ((this: Notification, ev: Event) => any) | null;
+Notification.onclose	attribute EventHandler onclose;	onclose: ((this: Notification, ev: Event) => any) | null;
+Notification.title	readonly attribute DOMString title;	readonly title: string;
+Notification.dir	readonly attribute NotificationDirection dir;	readonly dir: NotificationDirection;
+Notification.lang	readonly attribute DOMString lang;	readonly lang: string;
+Notification.body	readonly attribute DOMString body;	readonly body: string;
+Notification.navigate	readonly attribute USVString navigate;	readonly navigate: string;
+Notification.tag	readonly attribute DOMString tag;	readonly tag: string;
+Notification.icon	readonly attribute USVString icon;	readonly icon: string;
+Notification.silent	readonly attribute boolean? silent;	readonly silent: boolean | null;
+Notification.requireInteraction	readonly attribute boolean requireInteraction;	readonly requireInteraction: boolean;
+Notification.data	readonly attribute any data;	readonly data: any;
+Notification.actions	readonly attribute FrozenArray<NotificationAction> actions;	readonly actions: ReadonlyArray<NotificationAction>;
+Notification.close	undefined close();	close(): void;
+NotificationAction	dictionary NotificationAction {};	interface NotificationAction {
+NotificationAction.action	required DOMString action;	action: string;
+NotificationAction.title	required DOMString title;	title: string;
+NotificationDirection	enum NotificationDirection { "auto", "ltr", "rtl" };	type NotificationDirection = "auto" | "ltr" | "rtl";
+NotificationOptions	dictionary NotificationOptions {};	interface NotificationOptions {
+NotificationOptions.dir	NotificationDirection dir = "auto";	dir?: NotificationDirection;
+NotificationOptions.lang	DOMString lang = "";	lang?: string;
+NotificationOptions.body	DOMString body = "";	body?: string;
+NotificationOptions.tag	DOMString tag = "";	tag?: string;
+NotificationOptions.icon	USVString icon;	icon?: string;
+NotificationOptions.badge	USVString badge;	badge?: string;
+NotificationOptions.silent	boolean? silent = null;	silent?: boolean | null;
+NotificationOptions.requireInteraction	boolean requireInteraction = false;	requireInteraction?: boolean;
+NotificationOptions.data	any data = null;	data?: any;
+NotificationPermission	enum NotificationPermission { "default", "denied", "granted" };	type NotificationPermission = "default" | "denied" | "granted";
+NotificationPermissionCallback	callback NotificationPermissionCallback = undefined (NotificationPermission permission);	interface NotificationPermissionCallback {

@@ -1,0 +1,17 @@
+ScrollAxis	enum ScrollAxis { "block", "inline", "x", "y" };	type ScrollAxis = "block" | "inline" | "x" | "y";
+ScrollTimeline	interface ScrollTimeline : AnimationTimeline {};	interface ScrollTimeline extends AnimationTimeline {
+ScrollTimeline.new	constructor(optional ScrollTimelineOptions options = {});	new(options?: ScrollTimelineOptions): ScrollTimeline;
+ScrollTimeline.source	readonly attribute Element? source;	readonly source: Element | null;
+ScrollTimeline.axis	readonly attribute ScrollAxis axis;	readonly axis: ScrollAxis;
+ScrollTimelineOptions	dictionary ScrollTimelineOptions {};	interface ScrollTimelineOptions {
+ScrollTimelineOptions.source	Element? source;	source?: Element | null;
+ScrollTimelineOptions.axis	ScrollAxis axis = "block";	axis?: ScrollAxis;
+ViewTimeline	interface ViewTimeline : ScrollTimeline {};	interface ViewTimeline extends ScrollTimeline {
+ViewTimeline.new	constructor(ViewTimelineOptions options);	new(options: ViewTimelineOptions): ViewTimeline;
+ViewTimeline.subject	readonly attribute Element subject;	readonly subject: Element;
+ViewTimeline.startOffset	readonly attribute CSSNumericValue startOffset;	readonly startOffset: CSSNumericValue;
+ViewTimeline.endOffset	readonly attribute CSSNumericValue endOffset;	readonly endOffset: CSSNumericValue;
+ViewTimelineOptions	dictionary ViewTimelineOptions {};	interface ViewTimelineOptions {
+ViewTimelineOptions.subject	required Element subject;	subject: Element;
+ViewTimelineOptions.axis	ScrollAxis axis = "block";	axis?: ScrollAxis;
+ViewTimelineOptions.inset	(DOMString or sequence<(CSSNumericValue or CSSKeywordValue)>) inset = "auto";	inset?: string | (CSSNumericValue | CSSKeywordValue)[];

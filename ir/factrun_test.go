@@ -68,7 +68,7 @@ func (e *evalAt) name(n string) *big.Int {
 	}
 	if r := e.x.reads[n]; r != nil {
 		i, t := e.lin(r.i), of(r.t)
-		if i == nil || t == nil || !t.tab || !i.IsInt64() || i.Int64() < 0 || i.Int64() >= int64(len(t.arr)) {
+		if i == nil || t == nil || !t.tab || t.none || !i.IsInt64() || i.Int64() < 0 || i.Int64() >= int64(len(t.arr)) {
 			return nil
 		}
 		return t.arr[i.Int64()]
@@ -112,7 +112,7 @@ func (e *evalAt) name(n string) *big.Int {
 		case c == nil:
 		case n[0] == 'v':
 			return c.i
-		case n[0] == 'n' && c.tab:
+		case n[0] == 'n' && c.tab && !c.none:
 			return big.NewInt(int64(len(c.arr)))
 		}
 	}
@@ -301,7 +301,7 @@ func propAt(p *Prop, args []V, env []cval, at map[string]int64) fact3 {
 			}
 			return nil
 		case ELen:
-			if e.L.K == EArg && env[args[e.L.I]].tab {
+			if e.L.K == EArg && env[args[e.L.I]].tab && !env[args[e.L.I]].none {
 				return big.NewInt(int64(len(tab(e.L))))
 			}
 			return nil

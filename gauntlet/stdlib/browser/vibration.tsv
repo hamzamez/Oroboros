@@ -1,0 +1,1 @@
+VibratePattern	typedef (unsigned long or sequence<unsigned long>) VibratePattern;	type VibratePattern = number | number[];

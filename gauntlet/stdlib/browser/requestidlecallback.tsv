@@ -1,0 +1,6 @@
+IdleDeadline	interface IdleDeadline {};	interface IdleDeadline {
+IdleDeadline.timeRemaining	DOMHighResTimeStamp timeRemaining();	timeRemaining(): DOMHighResTimeStamp;
+IdleDeadline.didTimeout	readonly attribute boolean didTimeout;	readonly didTimeout: boolean;
+IdleRequestCallback	callback IdleRequestCallback = undefined (IdleDeadline deadline);	interface IdleRequestCallback {
+IdleRequestOptions	dictionary IdleRequestOptions {};	interface IdleRequestOptions {
+IdleRequestOptions.timeout	unsigned long timeout = 0;	timeout?: number;

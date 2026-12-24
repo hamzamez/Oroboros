@@ -1,0 +1,6 @@
+module browser/PerformancePaintTiming {
+    pub fn toJSON(self ∈ browser.PerformancePaintTiming) (browser.Value) { host expr "${self}.toJSON()" }
+    pub fn paintTime(self ∈ browser.PerformancePaintTiming) (F64) { host expr "${self}.paintTime" }
+    pub fn presentationTime(self ∈ browser.PerformancePaintTiming) (Option(F64)) { host expr "${self}.presentationTime" }
+}
+

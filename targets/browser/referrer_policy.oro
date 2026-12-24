@@ -1,0 +1,12 @@
+module browser/ReferrerPolicy {
+    pub fn empty() (browser.ReferrerPolicy) pure { host expr "\"\"" }
+    pub fn no_referrer() (browser.ReferrerPolicy) pure { host expr "\"no-referrer\"" }
+    pub fn no_referrer_when_downgrade() (browser.ReferrerPolicy) pure { host expr "\"no-referrer-when-downgrade\"" }
+    pub fn same_origin() (browser.ReferrerPolicy) pure { host expr "\"same-origin\"" }
+    pub fn origin() (browser.ReferrerPolicy) pure { host expr "\"origin\"" }
+    pub fn strict_origin() (browser.ReferrerPolicy) pure { host expr "\"strict-origin\"" }
+    pub fn origin_when_cross_origin() (browser.ReferrerPolicy) pure { host expr "\"origin-when-cross-origin\"" }
+    pub fn strict_origin_when_cross_origin() (browser.ReferrerPolicy) pure { host expr "\"strict-origin-when-cross-origin\"" }
+    pub fn unsafe_url() (browser.ReferrerPolicy) pure { host expr "\"unsafe-url\"" }
+}
+

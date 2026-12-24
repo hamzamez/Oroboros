@@ -1,0 +1,8 @@
+OES_draw_buffers_indexed	interface OES_draw_buffers_indexed {};	interface OES_draw_buffers_indexed {
+OES_draw_buffers_indexed.enableiOES	undefined enableiOES(GLenum target, GLuint index);	enableiOES(target: GLenum, index: GLuint): void;
+OES_draw_buffers_indexed.disableiOES	undefined disableiOES(GLenum target, GLuint index);	disableiOES(target: GLenum, index: GLuint): void;
+OES_draw_buffers_indexed.blendEquationiOES	undefined blendEquationiOES(GLuint buf, GLenum mode);	blendEquationiOES(buf: GLuint, mode: GLenum): void;
+OES_draw_buffers_indexed.blendEquationSeparateiOES	undefined blendEquationSeparateiOES(GLuint buf, GLenum modeRGB, GLenum modeAlpha);	blendEquationSeparateiOES(buf: GLuint, modeRGB: GLenum, modeAlpha: GLenum): void;
+OES_draw_buffers_indexed.blendFunciOES	undefined blendFunciOES(GLuint buf, GLenum src, GLenum dst);	blendFunciOES(buf: GLuint, src: GLenum, dst: GLenum): void;
+OES_draw_buffers_indexed.blendFuncSeparateiOES	undefined blendFuncSeparateiOES(GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha);	blendFuncSeparateiOES(buf: GLuint, srcRGB: GLenum, dstRGB: GLenum, srcAlpha: GLenum, dstAlpha: GLenum): void;
+OES_draw_buffers_indexed.colorMaskiOES	undefined colorMaskiOES(GLuint buf, GLboolean r, GLboolean g, GLboolean b, GLboolean a);	colorMaskiOES(buf: GLuint, r: GLboolean, g: GLboolean, b: GLboolean, a: GLboolean): void;

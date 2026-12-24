@@ -1,0 +1,22 @@
+module browser/TransitionEvent {
+    pub fn animation(self ∈ browser.TransitionEvent) (Option(browser.CSSTransition)) { host expr "${self}.animation" }
+    pub fn new(type ∈ String) (browser.TransitionEvent) { host expr "new TransitionEvent(${type})" }
+    pub fn new2(type ∈ String, transitionEventInitDict ∈ browser.TransitionEventInit) (browser.TransitionEvent) { host expr "new TransitionEvent(${type}, ${transitionEventInitDict})" }
+    pub fn propertyName(self ∈ browser.TransitionEvent) (String) { host expr "${self}.propertyName" }
+    pub fn elapsedTime(self ∈ browser.TransitionEvent) (F64) { host expr "${self}.elapsedTime" }
+    pub fn pseudoElement(self ∈ browser.TransitionEvent) (String) { host expr "${self}.pseudoElement" }
+}
+
+module browser/TransitionEventInit {
+    pub fn new() (browser.TransitionEventInit) { host expr "({})" }
+    pub fn animation(self ∈ browser.TransitionEventInit) (Option(browser.CSSTransition)) { host expr "(${self}.animation ?? null)" }
+    pub fn set_animation(self ∈ browser.TransitionEventInit, value ∈ browser.CSSTransition) () { host stmt "${self}.animation = ${value}" }
+    pub fn set_animation_null(self ∈ browser.TransitionEventInit) () { host stmt "${self}.animation = null" }
+    pub fn propertyName(self ∈ browser.TransitionEventInit) (Option(String)) { host expr "(${self}.propertyName ?? null)" }
+    pub fn set_propertyName(self ∈ browser.TransitionEventInit, value ∈ String) () { host stmt "${self}.propertyName = ${value}" }
+    pub fn elapsedTime(self ∈ browser.TransitionEventInit) (Option(F64)) { host expr "(${self}.elapsedTime ?? null)" }
+    pub fn set_elapsedTime(self ∈ browser.TransitionEventInit, value ∈ F64) () { host stmt "${self}.elapsedTime = ${value}" }
+    pub fn pseudoElement(self ∈ browser.TransitionEventInit) (Option(String)) { host expr "(${self}.pseudoElement ?? null)" }
+    pub fn set_pseudoElement(self ∈ browser.TransitionEventInit, value ∈ String) () { host stmt "${self}.pseudoElement = ${value}" }
+}
+

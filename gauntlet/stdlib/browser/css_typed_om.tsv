@@ -1,0 +1,135 @@
+CSSColorAngle	typedef (CSSNumberish or CSSKeywordish) CSSColorAngle;	
+CSSColorNumber	typedef (CSSNumberish or CSSKeywordish) CSSColorNumber;	
+CSSColorPercent	typedef (CSSNumberish or CSSKeywordish) CSSColorPercent;	
+CSSColorRGBComp	typedef (CSSNumberish or CSSKeywordish) CSSColorRGBComp;	
+CSSImageValue	interface CSSImageValue : CSSStyleValue {};	interface CSSImageValue extends CSSStyleValue {
+CSSKeywordValue	interface CSSKeywordValue : CSSStyleValue {};	interface CSSKeywordValue extends CSSStyleValue {
+CSSKeywordValue.new	constructor(USVString value);	new(value: string): CSSKeywordValue;
+CSSKeywordValue.value	attribute USVString value;	value: string;
+CSSKeywordish	typedef (DOMString or CSSKeywordValue) CSSKeywordish;	type CSSKeywordish = string | CSSKeywordValue;
+CSSMathClamp	interface CSSMathClamp : CSSMathValue {};	interface CSSMathClamp extends CSSMathValue {
+CSSMathClamp.new	constructor(CSSNumberish lower, CSSNumberish value, CSSNumberish upper);	new(lower: CSSNumberish, value: CSSNumberish, upper: CSSNumberish): CSSMathClamp;
+CSSMathClamp.lower	readonly attribute CSSNumericValue lower;	readonly lower: CSSNumericValue;
+CSSMathClamp.value	readonly attribute CSSNumericValue value;	readonly value: CSSNumericValue;
+CSSMathClamp.upper	readonly attribute CSSNumericValue upper;	readonly upper: CSSNumericValue;
+CSSMathInvert	interface CSSMathInvert : CSSMathValue {};	interface CSSMathInvert extends CSSMathValue {
+CSSMathInvert.new	constructor(CSSNumberish arg);	new(arg: CSSNumberish): CSSMathInvert;
+CSSMathInvert.value	readonly attribute CSSNumericValue value;	readonly value: CSSNumericValue;
+CSSMathMax	interface CSSMathMax : CSSMathValue {};	interface CSSMathMax extends CSSMathValue {
+CSSMathMax.new	constructor(CSSNumberish... args);	new(...args: CSSNumberish[]): CSSMathMax;
+CSSMathMax.values	readonly attribute CSSNumericArray values;	readonly values: CSSNumericArray;
+CSSMathMin	interface CSSMathMin : CSSMathValue {};	interface CSSMathMin extends CSSMathValue {
+CSSMathMin.new	constructor(CSSNumberish... args);	new(...args: CSSNumberish[]): CSSMathMin;
+CSSMathMin.values	readonly attribute CSSNumericArray values;	readonly values: CSSNumericArray;
+CSSMathNegate	interface CSSMathNegate : CSSMathValue {};	interface CSSMathNegate extends CSSMathValue {
+CSSMathNegate.new	constructor(CSSNumberish arg);	new(arg: CSSNumberish): CSSMathNegate;
+CSSMathNegate.value	readonly attribute CSSNumericValue value;	readonly value: CSSNumericValue;
+CSSMathOperator	enum CSSMathOperator { "sum", "product", "negate", "invert", "min", "max", "clamp" };	type CSSMathOperator = "clamp" | "invert" | "max" | "min" | "negate" | "product" | "sum";
+CSSMathProduct	interface CSSMathProduct : CSSMathValue {};	interface CSSMathProduct extends CSSMathValue {
+CSSMathProduct.new	constructor(CSSNumberish... args);	new(...args: CSSNumberish[]): CSSMathProduct;
+CSSMathProduct.values	readonly attribute CSSNumericArray values;	readonly values: CSSNumericArray;
+CSSMathSum	interface CSSMathSum : CSSMathValue {};	interface CSSMathSum extends CSSMathValue {
+CSSMathSum.new	constructor(CSSNumberish... args);	new(...args: CSSNumberish[]): CSSMathSum;
+CSSMathSum.values	readonly attribute CSSNumericArray values;	readonly values: CSSNumericArray;
+CSSMathValue	interface CSSMathValue : CSSNumericValue {};	interface CSSMathValue extends CSSNumericValue {
+CSSMathValue.operator	readonly attribute CSSMathOperator operator;	readonly operator: CSSMathOperator;
+CSSMatrixComponent	interface CSSMatrixComponent : CSSTransformComponent {};	interface CSSMatrixComponent extends CSSTransformComponent {
+CSSMatrixComponent.new	constructor(DOMMatrixReadOnly matrix, optional CSSMatrixComponentOptions options = {});	new(matrix: DOMMatrixReadOnly, options?: CSSMatrixComponentOptions): CSSMatrixComponent;
+CSSMatrixComponent.matrix	attribute DOMMatrix matrix;	matrix: DOMMatrix;
+CSSMatrixComponentOptions	dictionary CSSMatrixComponentOptions {};	interface CSSMatrixComponentOptions {
+CSSMatrixComponentOptions.is2D	boolean is2D;	is2D?: boolean;
+CSSNumberish	typedef (double or CSSNumericValue) CSSNumberish;	type CSSNumberish = number | CSSNumericValue;
+CSSNumericArray	interface CSSNumericArray {};	interface CSSNumericArray {
+CSSNumericArray.iterable	iterable<CSSNumericValue>;	forEach(callbackfn: (value: CSSNumericValue, key: number, parent: CSSNumericArray) => void, thisArg?: any): void;
+CSSNumericArray.length	readonly attribute unsigned long length;	readonly length: number;
+CSSNumericBaseType	enum CSSNumericBaseType { "length", "angle", "time", "frequency", "resolution", "flex", "percent" };	type CSSNumericBaseType = "angle" | "flex" | "frequency" | "length" | "percent" | "resolution" | "time";
+CSSNumericType	dictionary CSSNumericType {};	interface CSSNumericType {
+CSSNumericType.length	long length;	length?: number;
+CSSNumericType.angle	long angle;	angle?: number;
+CSSNumericType.time	long time;	time?: number;
+CSSNumericType.frequency	long frequency;	frequency?: number;
+CSSNumericType.resolution	long resolution;	resolution?: number;
+CSSNumericType.flex	long flex;	flex?: number;
+CSSNumericType.percent	long percent;	percent?: number;
+CSSNumericType.percentHint	CSSNumericBaseType percentHint;	percentHint?: CSSNumericBaseType;
+CSSNumericValue	interface CSSNumericValue : CSSStyleValue {};	interface CSSNumericValue extends CSSStyleValue {
+CSSNumericValue.add	CSSNumericValue add(CSSNumberish... values);	add(...values: CSSNumberish[]): CSSNumericValue;
+CSSNumericValue.sub	CSSNumericValue sub(CSSNumberish... values);	sub(...values: CSSNumberish[]): CSSNumericValue;
+CSSNumericValue.mul	CSSNumericValue mul(CSSNumberish... values);	mul(...values: CSSNumberish[]): CSSNumericValue;
+CSSNumericValue.div	CSSNumericValue div(CSSNumberish... values);	div(...values: CSSNumberish[]): CSSNumericValue;
+CSSNumericValue.min	CSSNumericValue min(CSSNumberish... values);	min(...values: CSSNumberish[]): CSSNumericValue;
+CSSNumericValue.max	CSSNumericValue max(CSSNumberish... values);	max(...values: CSSNumberish[]): CSSNumericValue;
+CSSNumericValue.equals	boolean equals(CSSNumberish... value);	equals(...value: CSSNumberish[]): boolean;
+CSSNumericValue.to	CSSUnitValue to(USVString unit);	to(unit: string): CSSUnitValue;
+CSSNumericValue.toSum	CSSMathSum toSum(USVString... units);	toSum(...units: string[]): CSSMathSum;
+CSSNumericValue.type	CSSNumericType type();	type(): CSSNumericType;
+CSSNumericValue.parse	static CSSNumericValue parse(USVString cssText);	parse(cssText: string): CSSNumericValue;
+CSSPerspective	interface CSSPerspective : CSSTransformComponent {};	interface CSSPerspective extends CSSTransformComponent {
+CSSPerspective.new	constructor(CSSPerspectiveValue length);	new(length: CSSPerspectiveValue): CSSPerspective;
+CSSPerspective.length	attribute CSSPerspectiveValue length;	length: CSSPerspectiveValue;
+CSSPerspectiveValue	typedef (CSSNumericValue or CSSKeywordish) CSSPerspectiveValue;	type CSSPerspectiveValue = CSSNumericValue | CSSKeywordish;
+CSSRotate	interface CSSRotate : CSSTransformComponent {};	interface CSSRotate extends CSSTransformComponent {
+CSSRotate.new	constructor(CSSNumericValue angle);	new(angle: CSSNumericValue): CSSRotate; ┃ new(x: CSSNumberish, y: CSSNumberish, z: CSSNumberish, angle: CSSNumericValue): CSSRotate;
+CSSRotate.new	constructor(CSSNumberish x, CSSNumberish y, CSSNumberish z, CSSNumericValue angle);	new(angle: CSSNumericValue): CSSRotate; ┃ new(x: CSSNumberish, y: CSSNumberish, z: CSSNumberish, angle: CSSNumericValue): CSSRotate;
+CSSRotate.x	attribute CSSNumberish x;	x: CSSNumberish;
+CSSRotate.y	attribute CSSNumberish y;	y: CSSNumberish;
+CSSRotate.z	attribute CSSNumberish z;	z: CSSNumberish;
+CSSRotate.angle	attribute CSSNumericValue angle;	angle: CSSNumericValue;
+CSSScale	interface CSSScale : CSSTransformComponent {};	interface CSSScale extends CSSTransformComponent {
+CSSScale.new	constructor(CSSNumberish x, CSSNumberish y, optional CSSNumberish z);	new(x: CSSNumberish, y: CSSNumberish, z?: CSSNumberish): CSSScale;
+CSSScale.x	attribute CSSNumberish x;	x: CSSNumberish;
+CSSScale.y	attribute CSSNumberish y;	y: CSSNumberish;
+CSSScale.z	attribute CSSNumberish z;	z: CSSNumberish;
+CSSSkew	interface CSSSkew : CSSTransformComponent {};	interface CSSSkew extends CSSTransformComponent {
+CSSSkew.new	constructor(CSSNumericValue ax, CSSNumericValue ay);	new(ax: CSSNumericValue, ay: CSSNumericValue): CSSSkew;
+CSSSkew.ax	attribute CSSNumericValue ax;	ax: CSSNumericValue;
+CSSSkew.ay	attribute CSSNumericValue ay;	ay: CSSNumericValue;
+CSSSkewX	interface CSSSkewX : CSSTransformComponent {};	interface CSSSkewX extends CSSTransformComponent {
+CSSSkewX.new	constructor(CSSNumericValue ax);	new(ax: CSSNumericValue): CSSSkewX;
+CSSSkewX.ax	attribute CSSNumericValue ax;	ax: CSSNumericValue;
+CSSSkewY	interface CSSSkewY : CSSTransformComponent {};	interface CSSSkewY extends CSSTransformComponent {
+CSSSkewY.new	constructor(CSSNumericValue ay);	new(ay: CSSNumericValue): CSSSkewY;
+CSSSkewY.ay	attribute CSSNumericValue ay;	ay: CSSNumericValue;
+CSSStyleValue	interface CSSStyleValue {};	interface CSSStyleValue {
+CSSStyleValue.toString	DOMString toString();	toString(): string;
+CSSStyleValue.parse	static CSSStyleValue parse(USVString property, USVString cssText);	parse(property: string, cssText: string): CSSStyleValue;
+CSSStyleValue.parseAll	static sequence<CSSStyleValue> parseAll(USVString property, USVString cssText);	parseAll(property: string, cssText: string): CSSStyleValue[];
+CSSTransformComponent	interface CSSTransformComponent {};	interface CSSTransformComponent {
+CSSTransformComponent.toString	DOMString toString();	toString(): string;
+CSSTransformComponent.is2D	attribute boolean is2D;	is2D: boolean;
+CSSTransformComponent.toMatrix	DOMMatrix toMatrix();	toMatrix(): DOMMatrix;
+CSSTransformValue	interface CSSTransformValue : CSSStyleValue {};	interface CSSTransformValue extends CSSStyleValue {
+CSSTransformValue.new	constructor(sequence<CSSTransformComponent> transforms);	new(transforms: CSSTransformComponent[]): CSSTransformValue;
+CSSTransformValue.iterable	iterable<CSSTransformComponent>;	forEach(callbackfn: (value: CSSTransformComponent, key: number, parent: CSSTransformValue) => void, thisArg?: any): void;
+CSSTransformValue.length	readonly attribute unsigned long length;	readonly length: number;
+CSSTransformValue.is2D	readonly attribute boolean is2D;	readonly is2D: boolean;
+CSSTransformValue.toMatrix	DOMMatrix toMatrix();	toMatrix(): DOMMatrix;
+CSSTranslate	interface CSSTranslate : CSSTransformComponent {};	interface CSSTranslate extends CSSTransformComponent {
+CSSTranslate.new	constructor(CSSNumericValue x, CSSNumericValue y, optional CSSNumericValue z);	new(x: CSSNumericValue, y: CSSNumericValue, z?: CSSNumericValue): CSSTranslate;
+CSSTranslate.x	attribute CSSNumericValue x;	x: CSSNumericValue;
+CSSTranslate.y	attribute CSSNumericValue y;	y: CSSNumericValue;
+CSSTranslate.z	attribute CSSNumericValue z;	z: CSSNumericValue;
+CSSUnitValue	interface CSSUnitValue : CSSNumericValue {};	interface CSSUnitValue extends CSSNumericValue {
+CSSUnitValue.new	constructor(double value, USVString unit);	new(value: number, unit: string): CSSUnitValue;
+CSSUnitValue.value	attribute double value;	value: number;
+CSSUnitValue.unit	readonly attribute USVString unit;	readonly unit: string;
+CSSUnparsedSegment	typedef (USVString or CSSVariableReferenceValue) CSSUnparsedSegment;	type CSSUnparsedSegment = string | CSSVariableReferenceValue;
+CSSUnparsedValue	interface CSSUnparsedValue : CSSStyleValue {};	interface CSSUnparsedValue extends CSSStyleValue {
+CSSUnparsedValue.new	constructor(sequence<CSSUnparsedSegment> members);	new(members: CSSUnparsedSegment[]): CSSUnparsedValue;
+CSSUnparsedValue.iterable	iterable<CSSUnparsedSegment>;	forEach(callbackfn: (value: CSSUnparsedSegment, key: number, parent: CSSUnparsedValue) => void, thisArg?: any): void;
+CSSUnparsedValue.length	readonly attribute unsigned long length;	readonly length: number;
+CSSVariableReferenceValue	interface CSSVariableReferenceValue {};	interface CSSVariableReferenceValue {
+CSSVariableReferenceValue.new	constructor(USVString variable, optional CSSUnparsedValue? fallback = null);	new(variable: string, fallback?: CSSUnparsedValue | null): CSSVariableReferenceValue;
+CSSVariableReferenceValue.variable	attribute USVString variable;	variable: string;
+CSSVariableReferenceValue.fallback	readonly attribute CSSUnparsedValue? fallback;	readonly fallback: CSSUnparsedValue | null;
+StylePropertyMap	interface StylePropertyMap : StylePropertyMapReadOnly {};	interface StylePropertyMap extends StylePropertyMapReadOnly {
+StylePropertyMap.set	undefined set(USVString property, (CSSStyleValue or USVString)... values);	set(property: string, ...values: (CSSStyleValue | string)[]): void;
+StylePropertyMap.append	undefined append(USVString property, (CSSStyleValue or USVString)... values);	append(property: string, ...values: (CSSStyleValue | string)[]): void;
+StylePropertyMap.delete	undefined delete(USVString property);	delete(property: string): void;
+StylePropertyMap.clear	undefined clear();	clear(): void;
+StylePropertyMapReadOnly	interface StylePropertyMapReadOnly {};	interface StylePropertyMapReadOnly {
+StylePropertyMapReadOnly.iterable	iterable<USVString, sequence<CSSStyleValue>>;	forEach(callbackfn: (value: CSSStyleValue[], key: string, parent: StylePropertyMapReadOnly) => void, thisArg?: any): void;
+StylePropertyMapReadOnly.get	(undefined or CSSStyleValue) get(USVString property);	get(property: string): undefined | CSSStyleValue;
+StylePropertyMapReadOnly.getAll	sequence<CSSStyleValue> getAll(USVString property);	getAll(property: string): CSSStyleValue[];
+StylePropertyMapReadOnly.has	boolean has(USVString property);	has(property: string): boolean;
+StylePropertyMapReadOnly.size	readonly attribute unsigned long size;	readonly size: number;

@@ -1,0 +1,11 @@
+TransitionEvent	interface TransitionEvent : Event {};	interface TransitionEvent extends Event {
+TransitionEvent.animation	readonly attribute CSSTransition? animation;	readonly animation: CSSTransition | null;
+TransitionEvent.new	constructor(CSSOMString type, optional TransitionEventInit transitionEventInitDict = {});	new(type: string, transitionEventInitDict?: TransitionEventInit): TransitionEvent;
+TransitionEvent.propertyName	readonly attribute CSSOMString propertyName;	readonly propertyName: string;
+TransitionEvent.elapsedTime	readonly attribute double elapsedTime;	readonly elapsedTime: number;
+TransitionEvent.pseudoElement	readonly attribute CSSOMString pseudoElement;	readonly pseudoElement: string;
+TransitionEventInit	dictionary TransitionEventInit : EventInit {};	interface TransitionEventInit extends EventInit {
+TransitionEventInit.animation	CSSTransition? animation = null;	animation?: CSSTransition | null;
+TransitionEventInit.propertyName	CSSOMString propertyName = "";	propertyName?: string;
+TransitionEventInit.elapsedTime	double elapsedTime = 0.0;	elapsedTime?: number;
+TransitionEventInit.pseudoElement	CSSOMString pseudoElement = "";	pseudoElement?: string;

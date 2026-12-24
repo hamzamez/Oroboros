@@ -12,11 +12,13 @@ type TS struct {
 	Statics map[string]map[string][]string // of its constructor's value: `new`, a static, a constant
 	Extends map[string][]string
 	Globals map[string][]string // a function or a variable of the page's own
+	Named   map[string]string   // each name it declares, with the line that does, an alias whole
 }
 
 var (
 	tsHead   = regexp.MustCompile(`^interface (\w+)(?:<[^{]*>)?(?: extends ([^{]+))? \{(\})?$`)
 	tsVar    = regexp.MustCompile(`^declare var (\w+): \{$`)
+	tsName   = regexp.MustCompile(`^(?:type|interface|declare namespace) (\w+)\b`)
 	tsAlone  = regexp.MustCompile(`^declare (?:var|function) (\w+)(.*;)$`)
 	tsMember = regexp.MustCompile(`^(?:readonly )?(?:get |set )?(?:"([^"]+)"|(\w+))\??[(<:]`)
 	tsArgs   = regexp.MustCompile(`<[^<>]*>`)
@@ -24,10 +26,13 @@ var (
 
 // ReadTS reads index.d.ts, whose every member is a line four spaces in.
 func ReadTS(text string) *TS {
-	t := &TS{Members: map[string]map[string][]string{}, Statics: map[string]map[string][]string{}, Extends: map[string][]string{}, Globals: map[string][]string{}}
+	t := &TS{Members: map[string]map[string][]string{}, Statics: map[string]map[string][]string{}, Extends: map[string][]string{}, Globals: map[string][]string{}, Named: map[string]string{}}
 	var into map[string][]string
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimRight(line, "\r")
+		if m := tsName.FindStringSubmatch(line); m != nil && t.Named[m[1]] == "" {
+			t.Named[m[1]] = line
+		}
 		if m := tsHead.FindStringSubmatch(line); m != nil {
 			if t.Members[m[1]] == nil {
 				t.Members[m[1]] = map[string][]string{}

@@ -1,0 +1,31 @@
+Gamepad	interface Gamepad {};	interface Gamepad {
+Gamepad.id	readonly attribute DOMString id;	readonly id: string;
+Gamepad.index	readonly attribute long index;	readonly index: number;
+Gamepad.connected	readonly attribute boolean connected;	readonly connected: boolean;
+Gamepad.timestamp	readonly attribute DOMHighResTimeStamp timestamp;	readonly timestamp: DOMHighResTimeStamp;
+Gamepad.mapping	readonly attribute GamepadMappingType mapping;	readonly mapping: GamepadMappingType;
+Gamepad.axes	readonly attribute FrozenArray<double> axes;	readonly axes: ReadonlyArray<number>;
+Gamepad.buttons	readonly attribute FrozenArray<GamepadButton> buttons;	readonly buttons: ReadonlyArray<GamepadButton>;
+Gamepad.vibrationActuator	readonly attribute GamepadHapticActuator vibrationActuator;	readonly vibrationActuator: GamepadHapticActuator;
+GamepadButton	interface GamepadButton {};	interface GamepadButton {
+GamepadButton.pressed	readonly attribute boolean pressed;	readonly pressed: boolean;
+GamepadButton.touched	readonly attribute boolean touched;	readonly touched: boolean;
+GamepadButton.value	readonly attribute double value;	readonly value: number;
+GamepadEffectParameters	dictionary GamepadEffectParameters {};	interface GamepadEffectParameters {
+GamepadEffectParameters.duration	unsigned long long duration = 0;	duration?: number;
+GamepadEffectParameters.startDelay	unsigned long long startDelay = 0;	startDelay?: number;
+GamepadEffectParameters.strongMagnitude	double strongMagnitude = 0.0;	strongMagnitude?: number;
+GamepadEffectParameters.weakMagnitude	double weakMagnitude = 0.0;	weakMagnitude?: number;
+GamepadEffectParameters.leftTrigger	double leftTrigger = 0.0;	leftTrigger?: number;
+GamepadEffectParameters.rightTrigger	double rightTrigger = 0.0;	rightTrigger?: number;
+GamepadEvent	interface GamepadEvent : Event {};	interface GamepadEvent extends Event {
+GamepadEvent.new	constructor(DOMString type, optional GamepadEventInit eventInitDict = {});	new(type: string, eventInitDict?: GamepadEventInit): GamepadEvent;
+GamepadEvent.gamepad	readonly attribute Gamepad gamepad;	readonly gamepad: Gamepad;
+GamepadEventInit	dictionary GamepadEventInit : EventInit {};	interface GamepadEventInit extends EventInit {
+GamepadEventInit.gamepad	Gamepad? gamepad = null;	gamepad?: Gamepad | null;
+GamepadHapticActuator	interface GamepadHapticActuator {};	interface GamepadHapticActuator {
+GamepadHapticActuator.playEffect	Promise<GamepadHapticsResult> playEffect(GamepadHapticEffectType type, optional GamepadEffectParameters params = {});	playEffect(type: GamepadHapticEffectType, params?: GamepadEffectParameters): Promise<GamepadHapticsResult>;
+GamepadHapticActuator.reset	Promise<GamepadHapticsResult> reset();	reset(): Promise<GamepadHapticsResult>;
+GamepadHapticEffectType	enum GamepadHapticEffectType { "dual-rumble", "trigger-rumble" };	type GamepadHapticEffectType = "dual-rumble" | "trigger-rumble";
+GamepadHapticsResult	enum GamepadHapticsResult { "complete", "preempted" };	type GamepadHapticsResult = "complete" | "preempted";
+GamepadMappingType	enum GamepadMappingType { "", "standard", "xr-standard" };	type GamepadMappingType = "" | "standard" | "xr-standard";

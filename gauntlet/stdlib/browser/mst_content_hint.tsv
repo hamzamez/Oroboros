@@ -1,0 +1,1 @@
+RTCDegradationPreference	enum RTCDegradationPreference { "maintain-framerate", "maintain-resolution", "balanced", "maintain-framerate-and-resolution" };	type RTCDegradationPreference = "balanced" | "maintain-framerate" | "maintain-resolution";

@@ -1,0 +1,27 @@
+PerformanceResourceTiming	interface PerformanceResourceTiming : PerformanceEntry {};	interface PerformanceResourceTiming extends PerformanceEntry {
+PerformanceResourceTiming.initiatorType	readonly attribute DOMString initiatorType;	readonly initiatorType: string;
+PerformanceResourceTiming.deliveryType	readonly attribute DOMString deliveryType;	readonly deliveryType: string;
+PerformanceResourceTiming.nextHopProtocol	readonly attribute ByteString nextHopProtocol;	readonly nextHopProtocol: string;
+PerformanceResourceTiming.workerStart	readonly attribute DOMHighResTimeStamp workerStart;	readonly workerStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.redirectStart	readonly attribute DOMHighResTimeStamp redirectStart;	readonly redirectStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.redirectEnd	readonly attribute DOMHighResTimeStamp redirectEnd;	readonly redirectEnd: DOMHighResTimeStamp;
+PerformanceResourceTiming.fetchStart	readonly attribute DOMHighResTimeStamp fetchStart;	readonly fetchStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.domainLookupStart	readonly attribute DOMHighResTimeStamp domainLookupStart;	readonly domainLookupStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.domainLookupEnd	readonly attribute DOMHighResTimeStamp domainLookupEnd;	readonly domainLookupEnd: DOMHighResTimeStamp;
+PerformanceResourceTiming.connectStart	readonly attribute DOMHighResTimeStamp connectStart;	readonly connectStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.connectEnd	readonly attribute DOMHighResTimeStamp connectEnd;	readonly connectEnd: DOMHighResTimeStamp;
+PerformanceResourceTiming.secureConnectionStart	readonly attribute DOMHighResTimeStamp secureConnectionStart;	readonly secureConnectionStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.requestStart	readonly attribute DOMHighResTimeStamp requestStart;	readonly requestStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.finalResponseHeadersStart	readonly attribute DOMHighResTimeStamp finalResponseHeadersStart;	readonly finalResponseHeadersStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.firstInterimResponseStart	readonly attribute DOMHighResTimeStamp firstInterimResponseStart;	readonly firstInterimResponseStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.responseStart	readonly attribute DOMHighResTimeStamp responseStart;	readonly responseStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.responseEnd	readonly attribute DOMHighResTimeStamp responseEnd;	readonly responseEnd: DOMHighResTimeStamp;
+PerformanceResourceTiming.workerRouterEvaluationStart	readonly attribute DOMHighResTimeStamp workerRouterEvaluationStart;	readonly workerRouterEvaluationStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.workerCacheLookupStart	readonly attribute DOMHighResTimeStamp workerCacheLookupStart;	readonly workerCacheLookupStart: DOMHighResTimeStamp;
+PerformanceResourceTiming.transferSize	readonly attribute unsigned long long transferSize;	readonly transferSize: number;
+PerformanceResourceTiming.encodedBodySize	readonly attribute unsigned long long encodedBodySize;	readonly encodedBodySize: number;
+PerformanceResourceTiming.decodedBodySize	readonly attribute unsigned long long decodedBodySize;	readonly decodedBodySize: number;
+PerformanceResourceTiming.responseStatus	readonly attribute unsigned short responseStatus;	readonly responseStatus: number;
+PerformanceResourceTiming.contentType	readonly attribute DOMString contentType;	readonly contentType: string;
+PerformanceResourceTiming.toJSON	object toJSON();	toJSON(): any;
+PerformanceResourceTiming.serverTiming	readonly attribute FrozenArray<PerformanceServerTiming> serverTiming;	readonly serverTiming: ReadonlyArray<PerformanceServerTiming>;

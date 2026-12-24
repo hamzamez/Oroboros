@@ -1,0 +1,59 @@
+module browser/RTCEncodedAudioFrame {
+    pub fn new(originalFrame ∈ browser.RTCEncodedAudioFrame) (browser.RTCEncodedAudioFrame) { host expr "new RTCEncodedAudioFrame(${originalFrame})" }
+    pub fn data(self ∈ browser.RTCEncodedAudioFrame) (browser.ArrayBuffer) { host expr "${self}.data" }
+    pub fn set_data(self ∈ browser.RTCEncodedAudioFrame, value ∈ browser.ArrayBuffer) () { host stmt "${self}.data = ${value}" }
+    pub fn getMetadata(self ∈ browser.RTCEncodedAudioFrame) (browser.RTCEncodedAudioFrameMetadata) { host expr "${self}.getMetadata()" }
+}
+
+module browser/RTCEncodedAudioFrameMetadata {
+    pub fn new() (browser.RTCEncodedAudioFrameMetadata) { host expr "({})" }
+    pub fn sequenceNumber(self ∈ browser.RTCEncodedAudioFrameMetadata) (Option(-32768..32767)) { host expr "(${self}.sequenceNumber ?? null)" }
+    pub fn set_sequenceNumber(self ∈ browser.RTCEncodedAudioFrameMetadata, value ∈ -32768..32767) () { host stmt "${self}.sequenceNumber = ${value}" }
+}
+
+module browser/RTCEncodedFrameMetadata {
+    pub fn new() (browser.RTCEncodedFrameMetadata) { host expr "({})" }
+    pub fn synchronizationSource(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.synchronizationSource ?? null)" }
+    pub fn set_synchronizationSource(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.synchronizationSource = ${value}" }
+    pub fn payloadType(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..255)) { host expr "(${self}.payloadType ?? null)" }
+    pub fn set_payloadType(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..255) () { host stmt "${self}.payloadType = ${value}" }
+    pub fn contributingSources(self ∈ browser.RTCEncodedFrameMetadata) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "(${self}.contributingSources ?? null)" }
+    pub fn set_contributingSources(self ∈ browser.RTCEncodedFrameMetadata, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.contributingSources = ${value}" }
+    pub fn rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.rtpTimestamp ?? null)" }
+    pub fn set_rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.rtpTimestamp = ${value}" }
+    pub fn mimeType(self ∈ browser.RTCEncodedFrameMetadata) (Option(String)) { host expr "(${self}.mimeType ?? null)" }
+    pub fn set_mimeType(self ∈ browser.RTCEncodedFrameMetadata, value ∈ String) () { host stmt "${self}.mimeType = ${value}" }
+}
+
+module browser/RTCEncodedVideoFrame {
+    pub fn new(originalFrame ∈ browser.RTCEncodedVideoFrame) (browser.RTCEncodedVideoFrame) { host expr "new RTCEncodedVideoFrame(${originalFrame})" }
+    pub fn type(self ∈ browser.RTCEncodedVideoFrame) (browser.EncodedVideoChunkType) { host expr "${self}.type" }
+    pub fn data(self ∈ browser.RTCEncodedVideoFrame) (browser.ArrayBuffer) { host expr "${self}.data" }
+    pub fn set_data(self ∈ browser.RTCEncodedVideoFrame, value ∈ browser.ArrayBuffer) () { host stmt "${self}.data = ${value}" }
+    pub fn getMetadata(self ∈ browser.RTCEncodedVideoFrame) (browser.RTCEncodedVideoFrameMetadata) { host expr "${self}.getMetadata()" }
+}
+
+module browser/RTCEncodedVideoFrameMetadata {
+    pub fn new() (browser.RTCEncodedVideoFrameMetadata) { host expr "({})" }
+    pub fn frameId(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..2^53-1)) { host expr "(${self}.frameId ?? null)" }
+    pub fn set_frameId(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..2^53-1) () { host stmt "${self}.frameId = ${value}" }
+    pub fn dependencies(self ∈ browser.RTCEncodedVideoFrameMetadata) (r ∈ Option(Array(0..2^53-1))) ensure r ↦ _ { host expr "(${self}.dependencies ?? null)" }
+    pub fn set_dependencies(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ Array(0..2^53-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.dependencies = ${value}" }
+    pub fn width(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..65535)) { host expr "(${self}.width ?? null)" }
+    pub fn set_width(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..65535) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..65535)) { host expr "(${self}.height ?? null)" }
+    pub fn set_height(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..65535) () { host stmt "${self}.height = ${value}" }
+    pub fn spatialIndex(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.spatialIndex ?? null)" }
+    pub fn set_spatialIndex(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.spatialIndex = ${value}" }
+    pub fn temporalIndex(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.temporalIndex ?? null)" }
+    pub fn set_temporalIndex(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.temporalIndex = ${value}" }
+    pub fn timestamp(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(-2^53+1..2^53-1)) { host expr "(${self}.timestamp ?? null)" }
+    pub fn set_timestamp(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.timestamp = ${value}" }
+}
+
+module browser/RTCRtpScriptTransform {
+    pub fn new(workerOrWorkerAndParameters ∈ browser.Worker) (browser.RTCRtpScriptTransform) { host expr "new RTCRtpScriptTransform(${workerOrWorkerAndParameters})" }
+    pub fn new2(workerOrWorkerAndParameters ∈ browser.Worker, options ∈ browser.Value) (browser.RTCRtpScriptTransform) { host expr "new RTCRtpScriptTransform(${workerOrWorkerAndParameters}, ${options})" }
+    pub fn new3(workerOrWorkerAndParameters ∈ browser.Worker, options ∈ browser.Value, transfer ∈ Array(browser.Value)) (browser.RTCRtpScriptTransform) ensure transfer' == transfer && transfer' ↦ _ { host expr "new RTCRtpScriptTransform(${workerOrWorkerAndParameters}, ${options}, ${transfer})" }
+}
+

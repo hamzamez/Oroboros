@@ -1,0 +1,44 @@
+NavigationTimingType	enum NavigationTimingType { "navigate", "reload", "back_forward" };	type NavigationTimingType = "back_forward" | "navigate" | "reload";
+PerformanceNavigation	interface PerformanceNavigation {};	interface PerformanceNavigation {
+PerformanceNavigation.TYPE_NAVIGATE	const unsigned short TYPE_NAVIGATE = 0;	readonly TYPE_NAVIGATE: 0;
+PerformanceNavigation.TYPE_RELOAD	const unsigned short TYPE_RELOAD = 1;	readonly TYPE_RELOAD: 1;
+PerformanceNavigation.TYPE_BACK_FORWARD	const unsigned short TYPE_BACK_FORWARD = 2;	readonly TYPE_BACK_FORWARD: 2;
+PerformanceNavigation.TYPE_RESERVED	const unsigned short TYPE_RESERVED = 255;	readonly TYPE_RESERVED: 255;
+PerformanceNavigation.type	readonly attribute unsigned short type;	readonly type: number;
+PerformanceNavigation.redirectCount	readonly attribute unsigned short redirectCount;	readonly redirectCount: number;
+PerformanceNavigation.toJSON	object toJSON();	toJSON(): any;
+PerformanceNavigationTiming	interface PerformanceNavigationTiming : PerformanceResourceTiming {};	interface PerformanceNavigationTiming extends PerformanceResourceTiming {
+PerformanceNavigationTiming.unloadEventStart	readonly attribute DOMHighResTimeStamp unloadEventStart;	readonly unloadEventStart: DOMHighResTimeStamp;
+PerformanceNavigationTiming.unloadEventEnd	readonly attribute DOMHighResTimeStamp unloadEventEnd;	readonly unloadEventEnd: DOMHighResTimeStamp;
+PerformanceNavigationTiming.domInteractive	readonly attribute DOMHighResTimeStamp domInteractive;	readonly domInteractive: DOMHighResTimeStamp;
+PerformanceNavigationTiming.domContentLoadedEventStart	readonly attribute DOMHighResTimeStamp domContentLoadedEventStart;	readonly domContentLoadedEventStart: DOMHighResTimeStamp;
+PerformanceNavigationTiming.domContentLoadedEventEnd	readonly attribute DOMHighResTimeStamp domContentLoadedEventEnd;	readonly domContentLoadedEventEnd: DOMHighResTimeStamp;
+PerformanceNavigationTiming.domComplete	readonly attribute DOMHighResTimeStamp domComplete;	readonly domComplete: DOMHighResTimeStamp;
+PerformanceNavigationTiming.loadEventStart	readonly attribute DOMHighResTimeStamp loadEventStart;	readonly loadEventStart: DOMHighResTimeStamp;
+PerformanceNavigationTiming.loadEventEnd	readonly attribute DOMHighResTimeStamp loadEventEnd;	readonly loadEventEnd: DOMHighResTimeStamp;
+PerformanceNavigationTiming.type	readonly attribute NavigationTimingType type;	readonly type: NavigationTimingType;
+PerformanceNavigationTiming.redirectCount	readonly attribute unsigned short redirectCount;	readonly redirectCount: number;
+PerformanceNavigationTiming.toJSON	object toJSON();	toJSON(): any;
+PerformanceTiming	interface PerformanceTiming {};	interface PerformanceTiming {
+PerformanceTiming.navigationStart	readonly attribute unsigned long long navigationStart;	readonly navigationStart: number;
+PerformanceTiming.unloadEventStart	readonly attribute unsigned long long unloadEventStart;	readonly unloadEventStart: number;
+PerformanceTiming.unloadEventEnd	readonly attribute unsigned long long unloadEventEnd;	readonly unloadEventEnd: number;
+PerformanceTiming.redirectStart	readonly attribute unsigned long long redirectStart;	readonly redirectStart: number;
+PerformanceTiming.redirectEnd	readonly attribute unsigned long long redirectEnd;	readonly redirectEnd: number;
+PerformanceTiming.fetchStart	readonly attribute unsigned long long fetchStart;	readonly fetchStart: number;
+PerformanceTiming.domainLookupStart	readonly attribute unsigned long long domainLookupStart;	readonly domainLookupStart: number;
+PerformanceTiming.domainLookupEnd	readonly attribute unsigned long long domainLookupEnd;	readonly domainLookupEnd: number;
+PerformanceTiming.connectStart	readonly attribute unsigned long long connectStart;	readonly connectStart: number;
+PerformanceTiming.connectEnd	readonly attribute unsigned long long connectEnd;	readonly connectEnd: number;
+PerformanceTiming.secureConnectionStart	readonly attribute unsigned long long secureConnectionStart;	readonly secureConnectionStart: number;
+PerformanceTiming.requestStart	readonly attribute unsigned long long requestStart;	readonly requestStart: number;
+PerformanceTiming.responseStart	readonly attribute unsigned long long responseStart;	readonly responseStart: number;
+PerformanceTiming.responseEnd	readonly attribute unsigned long long responseEnd;	readonly responseEnd: number;
+PerformanceTiming.domLoading	readonly attribute unsigned long long domLoading;	readonly domLoading: number;
+PerformanceTiming.domInteractive	readonly attribute unsigned long long domInteractive;	readonly domInteractive: number;
+PerformanceTiming.domContentLoadedEventStart	readonly attribute unsigned long long domContentLoadedEventStart;	readonly domContentLoadedEventStart: number;
+PerformanceTiming.domContentLoadedEventEnd	readonly attribute unsigned long long domContentLoadedEventEnd;	readonly domContentLoadedEventEnd: number;
+PerformanceTiming.domComplete	readonly attribute unsigned long long domComplete;	readonly domComplete: number;
+PerformanceTiming.loadEventStart	readonly attribute unsigned long long loadEventStart;	readonly loadEventStart: number;
+PerformanceTiming.loadEventEnd	readonly attribute unsigned long long loadEventEnd;	readonly loadEventEnd: number;
+PerformanceTiming.toJSON	object toJSON();	toJSON(): any;

@@ -1,0 +1,49 @@
+module browser/Highlight {
+    pub fn new(initialRanges ∈ Array(browser.AbstractRange)) (browser.Highlight) variadic ensure initialRanges' == initialRanges && initialRanges' ↦ _ { host expr "new Highlight(...${initialRanges})" }
+    pub fn forEach(self ∈ browser.Highlight, callback ∈ fn(value ∈ browser.AbstractRange) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.Highlight) (r ∈ Array(browser.AbstractRange)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.Highlight) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.Highlight, key ∈ browser.AbstractRange) (Bool) { host expr "${self}.has(${key})" }
+    pub fn add(self ∈ browser.Highlight, value ∈ browser.AbstractRange) () { host stmt "${self}.add(${value})" }
+    pub fn delete(self ∈ browser.Highlight, key ∈ browser.AbstractRange) (Bool) { host expr "${self}.delete(${key})" }
+    pub fn clear(self ∈ browser.Highlight) () { host stmt "${self}.clear()" }
+    pub fn priority(self ∈ browser.Highlight) (-2^31..2^31-1) { host expr "${self}.priority" }
+    pub fn set_priority(self ∈ browser.Highlight, value ∈ -2^31..2^31-1) () { host stmt "${self}.priority = ${value}" }
+    pub fn type(self ∈ browser.Highlight) (browser.HighlightType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.Highlight, value ∈ browser.HighlightType) () { host stmt "${self}.type = ${value}" }
+}
+
+module browser/HighlightHitResult {
+    pub fn new() (browser.HighlightHitResult) { host expr "({})" }
+    pub fn highlight(self ∈ browser.HighlightHitResult) (Option(browser.Highlight)) { host expr "(${self}.highlight ?? null)" }
+    pub fn set_highlight(self ∈ browser.HighlightHitResult, value ∈ browser.Highlight) () { host stmt "${self}.highlight = ${value}" }
+    pub fn ranges(self ∈ browser.HighlightHitResult) (r ∈ Option(Array(browser.AbstractRange))) ensure r ↦ _ { host expr "(${self}.ranges ?? null)" }
+    pub fn set_ranges(self ∈ browser.HighlightHitResult, value ∈ Array(browser.AbstractRange)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ranges = ${value}" }
+}
+
+module browser/HighlightRegistry {
+    pub fn keys(self ∈ browser.HighlightRegistry) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.HighlightRegistry, callback ∈ fn(value ∈ browser.Highlight, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.HighlightRegistry) (r ∈ Array(browser.Highlight)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.HighlightRegistry) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.HighlightRegistry, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.HighlightRegistry, key ∈ String) (Option(browser.Highlight)) { host expr "(${self}.get(${key}) ?? null)" }
+    pub fn set(self ∈ browser.HighlightRegistry, key ∈ String, value ∈ browser.Highlight) () { host stmt "${self}.set(${key}, ${value})" }
+    pub fn delete(self ∈ browser.HighlightRegistry, key ∈ String) (Bool) { host expr "${self}.delete(${key})" }
+    pub fn clear(self ∈ browser.HighlightRegistry) () { host stmt "${self}.clear()" }
+    pub fn highlightsFromPoint(self ∈ browser.HighlightRegistry, x ∈ F64, y ∈ F64) (r ∈ Array(browser.HighlightHitResult)) ensure r ↦ _ { host expr "${self}.highlightsFromPoint(${x}, ${y})" }
+    pub fn highlightsFromPoint3(self ∈ browser.HighlightRegistry, x ∈ F64, y ∈ F64, options ∈ browser.HighlightsFromPointOptions) (r ∈ Array(browser.HighlightHitResult)) ensure r ↦ _ { host expr "${self}.highlightsFromPoint(${x}, ${y}, ${options})" }
+}
+
+module browser/HighlightType {
+    pub fn highlight() (browser.HighlightType) pure { host expr "\"highlight\"" }
+    pub fn spelling_error() (browser.HighlightType) pure { host expr "\"spelling-error\"" }
+    pub fn grammar_error() (browser.HighlightType) pure { host expr "\"grammar-error\"" }
+}
+
+module browser/HighlightsFromPointOptions {
+    pub fn new() (browser.HighlightsFromPointOptions) { host expr "({})" }
+    pub fn shadowRoots(self ∈ browser.HighlightsFromPointOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
+    pub fn set_shadowRoots(self ∈ browser.HighlightsFromPointOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shadowRoots = ${value}" }
+}
+

@@ -1,0 +1,1071 @@
+module browser/WebGL2RenderingContext {
+    pub fn DEPTH_BUFFER_BIT() (0x00000100..0x00000100) pure { host expr "WebGL2RenderingContext.DEPTH_BUFFER_BIT" }
+    pub fn STENCIL_BUFFER_BIT() (0x00000400..0x00000400) pure { host expr "WebGL2RenderingContext.STENCIL_BUFFER_BIT" }
+    pub fn COLOR_BUFFER_BIT() (0x00004000..0x00004000) pure { host expr "WebGL2RenderingContext.COLOR_BUFFER_BIT" }
+    pub fn POINTS() (0x0000..0x0000) pure { host expr "WebGL2RenderingContext.POINTS" }
+    pub fn LINES() (0x0001..0x0001) pure { host expr "WebGL2RenderingContext.LINES" }
+    pub fn LINE_LOOP() (0x0002..0x0002) pure { host expr "WebGL2RenderingContext.LINE_LOOP" }
+    pub fn LINE_STRIP() (0x0003..0x0003) pure { host expr "WebGL2RenderingContext.LINE_STRIP" }
+    pub fn TRIANGLES() (0x0004..0x0004) pure { host expr "WebGL2RenderingContext.TRIANGLES" }
+    pub fn TRIANGLE_STRIP() (0x0005..0x0005) pure { host expr "WebGL2RenderingContext.TRIANGLE_STRIP" }
+    pub fn TRIANGLE_FAN() (0x0006..0x0006) pure { host expr "WebGL2RenderingContext.TRIANGLE_FAN" }
+    pub fn ZERO() (0..0) pure { host expr "WebGL2RenderingContext.ZERO" }
+    pub fn ONE() (1..1) pure { host expr "WebGL2RenderingContext.ONE" }
+    pub fn SRC_COLOR() (0x0300..0x0300) pure { host expr "WebGL2RenderingContext.SRC_COLOR" }
+    pub fn ONE_MINUS_SRC_COLOR() (0x0301..0x0301) pure { host expr "WebGL2RenderingContext.ONE_MINUS_SRC_COLOR" }
+    pub fn SRC_ALPHA() (0x0302..0x0302) pure { host expr "WebGL2RenderingContext.SRC_ALPHA" }
+    pub fn ONE_MINUS_SRC_ALPHA() (0x0303..0x0303) pure { host expr "WebGL2RenderingContext.ONE_MINUS_SRC_ALPHA" }
+    pub fn DST_ALPHA() (0x0304..0x0304) pure { host expr "WebGL2RenderingContext.DST_ALPHA" }
+    pub fn ONE_MINUS_DST_ALPHA() (0x0305..0x0305) pure { host expr "WebGL2RenderingContext.ONE_MINUS_DST_ALPHA" }
+    pub fn DST_COLOR() (0x0306..0x0306) pure { host expr "WebGL2RenderingContext.DST_COLOR" }
+    pub fn ONE_MINUS_DST_COLOR() (0x0307..0x0307) pure { host expr "WebGL2RenderingContext.ONE_MINUS_DST_COLOR" }
+    pub fn SRC_ALPHA_SATURATE() (0x0308..0x0308) pure { host expr "WebGL2RenderingContext.SRC_ALPHA_SATURATE" }
+    pub fn FUNC_ADD() (0x8006..0x8006) pure { host expr "WebGL2RenderingContext.FUNC_ADD" }
+    pub fn BLEND_EQUATION() (0x8009..0x8009) pure { host expr "WebGL2RenderingContext.BLEND_EQUATION" }
+    pub fn BLEND_EQUATION_RGB() (0x8009..0x8009) pure { host expr "WebGL2RenderingContext.BLEND_EQUATION_RGB" }
+    pub fn BLEND_EQUATION_ALPHA() (0x883D..0x883D) pure { host expr "WebGL2RenderingContext.BLEND_EQUATION_ALPHA" }
+    pub fn FUNC_SUBTRACT() (0x800A..0x800A) pure { host expr "WebGL2RenderingContext.FUNC_SUBTRACT" }
+    pub fn FUNC_REVERSE_SUBTRACT() (0x800B..0x800B) pure { host expr "WebGL2RenderingContext.FUNC_REVERSE_SUBTRACT" }
+    pub fn BLEND_DST_RGB() (0x80C8..0x80C8) pure { host expr "WebGL2RenderingContext.BLEND_DST_RGB" }
+    pub fn BLEND_SRC_RGB() (0x80C9..0x80C9) pure { host expr "WebGL2RenderingContext.BLEND_SRC_RGB" }
+    pub fn BLEND_DST_ALPHA() (0x80CA..0x80CA) pure { host expr "WebGL2RenderingContext.BLEND_DST_ALPHA" }
+    pub fn BLEND_SRC_ALPHA() (0x80CB..0x80CB) pure { host expr "WebGL2RenderingContext.BLEND_SRC_ALPHA" }
+    pub fn CONSTANT_COLOR() (0x8001..0x8001) pure { host expr "WebGL2RenderingContext.CONSTANT_COLOR" }
+    pub fn ONE_MINUS_CONSTANT_COLOR() (0x8002..0x8002) pure { host expr "WebGL2RenderingContext.ONE_MINUS_CONSTANT_COLOR" }
+    pub fn CONSTANT_ALPHA() (0x8003..0x8003) pure { host expr "WebGL2RenderingContext.CONSTANT_ALPHA" }
+    pub fn ONE_MINUS_CONSTANT_ALPHA() (0x8004..0x8004) pure { host expr "WebGL2RenderingContext.ONE_MINUS_CONSTANT_ALPHA" }
+    pub fn BLEND_COLOR() (0x8005..0x8005) pure { host expr "WebGL2RenderingContext.BLEND_COLOR" }
+    pub fn ARRAY_BUFFER() (0x8892..0x8892) pure { host expr "WebGL2RenderingContext.ARRAY_BUFFER" }
+    pub fn ELEMENT_ARRAY_BUFFER() (0x8893..0x8893) pure { host expr "WebGL2RenderingContext.ELEMENT_ARRAY_BUFFER" }
+    pub fn ARRAY_BUFFER_BINDING() (0x8894..0x8894) pure { host expr "WebGL2RenderingContext.ARRAY_BUFFER_BINDING" }
+    pub fn ELEMENT_ARRAY_BUFFER_BINDING() (0x8895..0x8895) pure { host expr "WebGL2RenderingContext.ELEMENT_ARRAY_BUFFER_BINDING" }
+    pub fn STREAM_DRAW() (0x88E0..0x88E0) pure { host expr "WebGL2RenderingContext.STREAM_DRAW" }
+    pub fn STATIC_DRAW() (0x88E4..0x88E4) pure { host expr "WebGL2RenderingContext.STATIC_DRAW" }
+    pub fn DYNAMIC_DRAW() (0x88E8..0x88E8) pure { host expr "WebGL2RenderingContext.DYNAMIC_DRAW" }
+    pub fn BUFFER_SIZE() (0x8764..0x8764) pure { host expr "WebGL2RenderingContext.BUFFER_SIZE" }
+    pub fn BUFFER_USAGE() (0x8765..0x8765) pure { host expr "WebGL2RenderingContext.BUFFER_USAGE" }
+    pub fn CURRENT_VERTEX_ATTRIB() (0x8626..0x8626) pure { host expr "WebGL2RenderingContext.CURRENT_VERTEX_ATTRIB" }
+    pub fn FRONT() (0x0404..0x0404) pure { host expr "WebGL2RenderingContext.FRONT" }
+    pub fn BACK() (0x0405..0x0405) pure { host expr "WebGL2RenderingContext.BACK" }
+    pub fn FRONT_AND_BACK() (0x0408..0x0408) pure { host expr "WebGL2RenderingContext.FRONT_AND_BACK" }
+    pub fn CULL_FACE() (0x0B44..0x0B44) pure { host expr "WebGL2RenderingContext.CULL_FACE" }
+    pub fn BLEND() (0x0BE2..0x0BE2) pure { host expr "WebGL2RenderingContext.BLEND" }
+    pub fn DITHER() (0x0BD0..0x0BD0) pure { host expr "WebGL2RenderingContext.DITHER" }
+    pub fn STENCIL_TEST() (0x0B90..0x0B90) pure { host expr "WebGL2RenderingContext.STENCIL_TEST" }
+    pub fn DEPTH_TEST() (0x0B71..0x0B71) pure { host expr "WebGL2RenderingContext.DEPTH_TEST" }
+    pub fn SCISSOR_TEST() (0x0C11..0x0C11) pure { host expr "WebGL2RenderingContext.SCISSOR_TEST" }
+    pub fn POLYGON_OFFSET_FILL() (0x8037..0x8037) pure { host expr "WebGL2RenderingContext.POLYGON_OFFSET_FILL" }
+    pub fn SAMPLE_ALPHA_TO_COVERAGE() (0x809E..0x809E) pure { host expr "WebGL2RenderingContext.SAMPLE_ALPHA_TO_COVERAGE" }
+    pub fn SAMPLE_COVERAGE() (0x80A0..0x80A0) pure { host expr "WebGL2RenderingContext.SAMPLE_COVERAGE" }
+    pub fn NO_ERROR() (0..0) pure { host expr "WebGL2RenderingContext.NO_ERROR" }
+    pub fn INVALID_ENUM() (0x0500..0x0500) pure { host expr "WebGL2RenderingContext.INVALID_ENUM" }
+    pub fn INVALID_VALUE() (0x0501..0x0501) pure { host expr "WebGL2RenderingContext.INVALID_VALUE" }
+    pub fn INVALID_OPERATION() (0x0502..0x0502) pure { host expr "WebGL2RenderingContext.INVALID_OPERATION" }
+    pub fn OUT_OF_MEMORY() (0x0505..0x0505) pure { host expr "WebGL2RenderingContext.OUT_OF_MEMORY" }
+    pub fn CW() (0x0900..0x0900) pure { host expr "WebGL2RenderingContext.CW" }
+    pub fn CCW() (0x0901..0x0901) pure { host expr "WebGL2RenderingContext.CCW" }
+    pub fn LINE_WIDTH() (0x0B21..0x0B21) pure { host expr "WebGL2RenderingContext.LINE_WIDTH" }
+    pub fn ALIASED_POINT_SIZE_RANGE() (0x846D..0x846D) pure { host expr "WebGL2RenderingContext.ALIASED_POINT_SIZE_RANGE" }
+    pub fn ALIASED_LINE_WIDTH_RANGE() (0x846E..0x846E) pure { host expr "WebGL2RenderingContext.ALIASED_LINE_WIDTH_RANGE" }
+    pub fn CULL_FACE_MODE() (0x0B45..0x0B45) pure { host expr "WebGL2RenderingContext.CULL_FACE_MODE" }
+    pub fn FRONT_FACE() (0x0B46..0x0B46) pure { host expr "WebGL2RenderingContext.FRONT_FACE" }
+    pub fn DEPTH_RANGE() (0x0B70..0x0B70) pure { host expr "WebGL2RenderingContext.DEPTH_RANGE" }
+    pub fn DEPTH_WRITEMASK() (0x0B72..0x0B72) pure { host expr "WebGL2RenderingContext.DEPTH_WRITEMASK" }
+    pub fn DEPTH_CLEAR_VALUE() (0x0B73..0x0B73) pure { host expr "WebGL2RenderingContext.DEPTH_CLEAR_VALUE" }
+    pub fn DEPTH_FUNC() (0x0B74..0x0B74) pure { host expr "WebGL2RenderingContext.DEPTH_FUNC" }
+    pub fn STENCIL_CLEAR_VALUE() (0x0B91..0x0B91) pure { host expr "WebGL2RenderingContext.STENCIL_CLEAR_VALUE" }
+    pub fn STENCIL_FUNC() (0x0B92..0x0B92) pure { host expr "WebGL2RenderingContext.STENCIL_FUNC" }
+    pub fn STENCIL_FAIL() (0x0B94..0x0B94) pure { host expr "WebGL2RenderingContext.STENCIL_FAIL" }
+    pub fn STENCIL_PASS_DEPTH_FAIL() (0x0B95..0x0B95) pure { host expr "WebGL2RenderingContext.STENCIL_PASS_DEPTH_FAIL" }
+    pub fn STENCIL_PASS_DEPTH_PASS() (0x0B96..0x0B96) pure { host expr "WebGL2RenderingContext.STENCIL_PASS_DEPTH_PASS" }
+    pub fn STENCIL_REF() (0x0B97..0x0B97) pure { host expr "WebGL2RenderingContext.STENCIL_REF" }
+    pub fn STENCIL_VALUE_MASK() (0x0B93..0x0B93) pure { host expr "WebGL2RenderingContext.STENCIL_VALUE_MASK" }
+    pub fn STENCIL_WRITEMASK() (0x0B98..0x0B98) pure { host expr "WebGL2RenderingContext.STENCIL_WRITEMASK" }
+    pub fn STENCIL_BACK_FUNC() (0x8800..0x8800) pure { host expr "WebGL2RenderingContext.STENCIL_BACK_FUNC" }
+    pub fn STENCIL_BACK_FAIL() (0x8801..0x8801) pure { host expr "WebGL2RenderingContext.STENCIL_BACK_FAIL" }
+    pub fn STENCIL_BACK_PASS_DEPTH_FAIL() (0x8802..0x8802) pure { host expr "WebGL2RenderingContext.STENCIL_BACK_PASS_DEPTH_FAIL" }
+    pub fn STENCIL_BACK_PASS_DEPTH_PASS() (0x8803..0x8803) pure { host expr "WebGL2RenderingContext.STENCIL_BACK_PASS_DEPTH_PASS" }
+    pub fn STENCIL_BACK_REF() (0x8CA3..0x8CA3) pure { host expr "WebGL2RenderingContext.STENCIL_BACK_REF" }
+    pub fn STENCIL_BACK_VALUE_MASK() (0x8CA4..0x8CA4) pure { host expr "WebGL2RenderingContext.STENCIL_BACK_VALUE_MASK" }
+    pub fn STENCIL_BACK_WRITEMASK() (0x8CA5..0x8CA5) pure { host expr "WebGL2RenderingContext.STENCIL_BACK_WRITEMASK" }
+    pub fn VIEWPORT() (0x0BA2..0x0BA2) pure { host expr "WebGL2RenderingContext.VIEWPORT" }
+    pub fn SCISSOR_BOX() (0x0C10..0x0C10) pure { host expr "WebGL2RenderingContext.SCISSOR_BOX" }
+    pub fn COLOR_CLEAR_VALUE() (0x0C22..0x0C22) pure { host expr "WebGL2RenderingContext.COLOR_CLEAR_VALUE" }
+    pub fn COLOR_WRITEMASK() (0x0C23..0x0C23) pure { host expr "WebGL2RenderingContext.COLOR_WRITEMASK" }
+    pub fn UNPACK_ALIGNMENT() (0x0CF5..0x0CF5) pure { host expr "WebGL2RenderingContext.UNPACK_ALIGNMENT" }
+    pub fn PACK_ALIGNMENT() (0x0D05..0x0D05) pure { host expr "WebGL2RenderingContext.PACK_ALIGNMENT" }
+    pub fn MAX_TEXTURE_SIZE() (0x0D33..0x0D33) pure { host expr "WebGL2RenderingContext.MAX_TEXTURE_SIZE" }
+    pub fn MAX_VIEWPORT_DIMS() (0x0D3A..0x0D3A) pure { host expr "WebGL2RenderingContext.MAX_VIEWPORT_DIMS" }
+    pub fn SUBPIXEL_BITS() (0x0D50..0x0D50) pure { host expr "WebGL2RenderingContext.SUBPIXEL_BITS" }
+    pub fn RED_BITS() (0x0D52..0x0D52) pure { host expr "WebGL2RenderingContext.RED_BITS" }
+    pub fn GREEN_BITS() (0x0D53..0x0D53) pure { host expr "WebGL2RenderingContext.GREEN_BITS" }
+    pub fn BLUE_BITS() (0x0D54..0x0D54) pure { host expr "WebGL2RenderingContext.BLUE_BITS" }
+    pub fn ALPHA_BITS() (0x0D55..0x0D55) pure { host expr "WebGL2RenderingContext.ALPHA_BITS" }
+    pub fn DEPTH_BITS() (0x0D56..0x0D56) pure { host expr "WebGL2RenderingContext.DEPTH_BITS" }
+    pub fn STENCIL_BITS() (0x0D57..0x0D57) pure { host expr "WebGL2RenderingContext.STENCIL_BITS" }
+    pub fn POLYGON_OFFSET_UNITS() (0x2A00..0x2A00) pure { host expr "WebGL2RenderingContext.POLYGON_OFFSET_UNITS" }
+    pub fn POLYGON_OFFSET_FACTOR() (0x8038..0x8038) pure { host expr "WebGL2RenderingContext.POLYGON_OFFSET_FACTOR" }
+    pub fn TEXTURE_BINDING_2D() (0x8069..0x8069) pure { host expr "WebGL2RenderingContext.TEXTURE_BINDING_2D" }
+    pub fn SAMPLE_BUFFERS() (0x80A8..0x80A8) pure { host expr "WebGL2RenderingContext.SAMPLE_BUFFERS" }
+    pub fn SAMPLES() (0x80A9..0x80A9) pure { host expr "WebGL2RenderingContext.SAMPLES" }
+    pub fn SAMPLE_COVERAGE_VALUE() (0x80AA..0x80AA) pure { host expr "WebGL2RenderingContext.SAMPLE_COVERAGE_VALUE" }
+    pub fn SAMPLE_COVERAGE_INVERT() (0x80AB..0x80AB) pure { host expr "WebGL2RenderingContext.SAMPLE_COVERAGE_INVERT" }
+    pub fn COMPRESSED_TEXTURE_FORMATS() (0x86A3..0x86A3) pure { host expr "WebGL2RenderingContext.COMPRESSED_TEXTURE_FORMATS" }
+    pub fn DONT_CARE() (0x1100..0x1100) pure { host expr "WebGL2RenderingContext.DONT_CARE" }
+    pub fn FASTEST() (0x1101..0x1101) pure { host expr "WebGL2RenderingContext.FASTEST" }
+    pub fn NICEST() (0x1102..0x1102) pure { host expr "WebGL2RenderingContext.NICEST" }
+    pub fn GENERATE_MIPMAP_HINT() (0x8192..0x8192) pure { host expr "WebGL2RenderingContext.GENERATE_MIPMAP_HINT" }
+    pub fn BYTE() (0x1400..0x1400) pure { host expr "WebGL2RenderingContext.BYTE" }
+    pub fn UNSIGNED_BYTE() (0x1401..0x1401) pure { host expr "WebGL2RenderingContext.UNSIGNED_BYTE" }
+    pub fn SHORT() (0x1402..0x1402) pure { host expr "WebGL2RenderingContext.SHORT" }
+    pub fn UNSIGNED_SHORT() (0x1403..0x1403) pure { host expr "WebGL2RenderingContext.UNSIGNED_SHORT" }
+    pub fn INT() (0x1404..0x1404) pure { host expr "WebGL2RenderingContext.INT" }
+    pub fn UNSIGNED_INT() (0x1405..0x1405) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT" }
+    pub fn FLOAT() (0x1406..0x1406) pure { host expr "WebGL2RenderingContext.FLOAT" }
+    pub fn DEPTH_COMPONENT() (0x1902..0x1902) pure { host expr "WebGL2RenderingContext.DEPTH_COMPONENT" }
+    pub fn ALPHA() (0x1906..0x1906) pure { host expr "WebGL2RenderingContext.ALPHA" }
+    pub fn RGB() (0x1907..0x1907) pure { host expr "WebGL2RenderingContext.RGB" }
+    pub fn RGBA() (0x1908..0x1908) pure { host expr "WebGL2RenderingContext.RGBA" }
+    pub fn LUMINANCE() (0x1909..0x1909) pure { host expr "WebGL2RenderingContext.LUMINANCE" }
+    pub fn LUMINANCE_ALPHA() (0x190A..0x190A) pure { host expr "WebGL2RenderingContext.LUMINANCE_ALPHA" }
+    pub fn UNSIGNED_SHORT_4_4_4_4() (0x8033..0x8033) pure { host expr "WebGL2RenderingContext.UNSIGNED_SHORT_4_4_4_4" }
+    pub fn UNSIGNED_SHORT_5_5_5_1() (0x8034..0x8034) pure { host expr "WebGL2RenderingContext.UNSIGNED_SHORT_5_5_5_1" }
+    pub fn UNSIGNED_SHORT_5_6_5() (0x8363..0x8363) pure { host expr "WebGL2RenderingContext.UNSIGNED_SHORT_5_6_5" }
+    pub fn FRAGMENT_SHADER() (0x8B30..0x8B30) pure { host expr "WebGL2RenderingContext.FRAGMENT_SHADER" }
+    pub fn VERTEX_SHADER() (0x8B31..0x8B31) pure { host expr "WebGL2RenderingContext.VERTEX_SHADER" }
+    pub fn MAX_VERTEX_ATTRIBS() (0x8869..0x8869) pure { host expr "WebGL2RenderingContext.MAX_VERTEX_ATTRIBS" }
+    pub fn MAX_VERTEX_UNIFORM_VECTORS() (0x8DFB..0x8DFB) pure { host expr "WebGL2RenderingContext.MAX_VERTEX_UNIFORM_VECTORS" }
+    pub fn MAX_VARYING_VECTORS() (0x8DFC..0x8DFC) pure { host expr "WebGL2RenderingContext.MAX_VARYING_VECTORS" }
+    pub fn MAX_COMBINED_TEXTURE_IMAGE_UNITS() (0x8B4D..0x8B4D) pure { host expr "WebGL2RenderingContext.MAX_COMBINED_TEXTURE_IMAGE_UNITS" }
+    pub fn MAX_VERTEX_TEXTURE_IMAGE_UNITS() (0x8B4C..0x8B4C) pure { host expr "WebGL2RenderingContext.MAX_VERTEX_TEXTURE_IMAGE_UNITS" }
+    pub fn MAX_TEXTURE_IMAGE_UNITS() (0x8872..0x8872) pure { host expr "WebGL2RenderingContext.MAX_TEXTURE_IMAGE_UNITS" }
+    pub fn MAX_FRAGMENT_UNIFORM_VECTORS() (0x8DFD..0x8DFD) pure { host expr "WebGL2RenderingContext.MAX_FRAGMENT_UNIFORM_VECTORS" }
+    pub fn SHADER_TYPE() (0x8B4F..0x8B4F) pure { host expr "WebGL2RenderingContext.SHADER_TYPE" }
+    pub fn DELETE_STATUS() (0x8B80..0x8B80) pure { host expr "WebGL2RenderingContext.DELETE_STATUS" }
+    pub fn LINK_STATUS() (0x8B82..0x8B82) pure { host expr "WebGL2RenderingContext.LINK_STATUS" }
+    pub fn VALIDATE_STATUS() (0x8B83..0x8B83) pure { host expr "WebGL2RenderingContext.VALIDATE_STATUS" }
+    pub fn ATTACHED_SHADERS() (0x8B85..0x8B85) pure { host expr "WebGL2RenderingContext.ATTACHED_SHADERS" }
+    pub fn ACTIVE_UNIFORMS() (0x8B86..0x8B86) pure { host expr "WebGL2RenderingContext.ACTIVE_UNIFORMS" }
+    pub fn ACTIVE_ATTRIBUTES() (0x8B89..0x8B89) pure { host expr "WebGL2RenderingContext.ACTIVE_ATTRIBUTES" }
+    pub fn SHADING_LANGUAGE_VERSION() (0x8B8C..0x8B8C) pure { host expr "WebGL2RenderingContext.SHADING_LANGUAGE_VERSION" }
+    pub fn CURRENT_PROGRAM() (0x8B8D..0x8B8D) pure { host expr "WebGL2RenderingContext.CURRENT_PROGRAM" }
+    pub fn NEVER() (0x0200..0x0200) pure { host expr "WebGL2RenderingContext.NEVER" }
+    pub fn LESS() (0x0201..0x0201) pure { host expr "WebGL2RenderingContext.LESS" }
+    pub fn EQUAL() (0x0202..0x0202) pure { host expr "WebGL2RenderingContext.EQUAL" }
+    pub fn LEQUAL() (0x0203..0x0203) pure { host expr "WebGL2RenderingContext.LEQUAL" }
+    pub fn GREATER() (0x0204..0x0204) pure { host expr "WebGL2RenderingContext.GREATER" }
+    pub fn NOTEQUAL() (0x0205..0x0205) pure { host expr "WebGL2RenderingContext.NOTEQUAL" }
+    pub fn GEQUAL() (0x0206..0x0206) pure { host expr "WebGL2RenderingContext.GEQUAL" }
+    pub fn ALWAYS() (0x0207..0x0207) pure { host expr "WebGL2RenderingContext.ALWAYS" }
+    pub fn KEEP() (0x1E00..0x1E00) pure { host expr "WebGL2RenderingContext.KEEP" }
+    pub fn REPLACE() (0x1E01..0x1E01) pure { host expr "WebGL2RenderingContext.REPLACE" }
+    pub fn INCR() (0x1E02..0x1E02) pure { host expr "WebGL2RenderingContext.INCR" }
+    pub fn DECR() (0x1E03..0x1E03) pure { host expr "WebGL2RenderingContext.DECR" }
+    pub fn INVERT() (0x150A..0x150A) pure { host expr "WebGL2RenderingContext.INVERT" }
+    pub fn INCR_WRAP() (0x8507..0x8507) pure { host expr "WebGL2RenderingContext.INCR_WRAP" }
+    pub fn DECR_WRAP() (0x8508..0x8508) pure { host expr "WebGL2RenderingContext.DECR_WRAP" }
+    pub fn VENDOR() (0x1F00..0x1F00) pure { host expr "WebGL2RenderingContext.VENDOR" }
+    pub fn RENDERER() (0x1F01..0x1F01) pure { host expr "WebGL2RenderingContext.RENDERER" }
+    pub fn VERSION() (0x1F02..0x1F02) pure { host expr "WebGL2RenderingContext.VERSION" }
+    pub fn NEAREST() (0x2600..0x2600) pure { host expr "WebGL2RenderingContext.NEAREST" }
+    pub fn LINEAR() (0x2601..0x2601) pure { host expr "WebGL2RenderingContext.LINEAR" }
+    pub fn NEAREST_MIPMAP_NEAREST() (0x2700..0x2700) pure { host expr "WebGL2RenderingContext.NEAREST_MIPMAP_NEAREST" }
+    pub fn LINEAR_MIPMAP_NEAREST() (0x2701..0x2701) pure { host expr "WebGL2RenderingContext.LINEAR_MIPMAP_NEAREST" }
+    pub fn NEAREST_MIPMAP_LINEAR() (0x2702..0x2702) pure { host expr "WebGL2RenderingContext.NEAREST_MIPMAP_LINEAR" }
+    pub fn LINEAR_MIPMAP_LINEAR() (0x2703..0x2703) pure { host expr "WebGL2RenderingContext.LINEAR_MIPMAP_LINEAR" }
+    pub fn TEXTURE_MAG_FILTER() (0x2800..0x2800) pure { host expr "WebGL2RenderingContext.TEXTURE_MAG_FILTER" }
+    pub fn TEXTURE_MIN_FILTER() (0x2801..0x2801) pure { host expr "WebGL2RenderingContext.TEXTURE_MIN_FILTER" }
+    pub fn TEXTURE_WRAP_S() (0x2802..0x2802) pure { host expr "WebGL2RenderingContext.TEXTURE_WRAP_S" }
+    pub fn TEXTURE_WRAP_T() (0x2803..0x2803) pure { host expr "WebGL2RenderingContext.TEXTURE_WRAP_T" }
+    pub fn TEXTURE_2D() (0x0DE1..0x0DE1) pure { host expr "WebGL2RenderingContext.TEXTURE_2D" }
+    pub fn TEXTURE() (0x1702..0x1702) pure { host expr "WebGL2RenderingContext.TEXTURE" }
+    pub fn TEXTURE_CUBE_MAP() (0x8513..0x8513) pure { host expr "WebGL2RenderingContext.TEXTURE_CUBE_MAP" }
+    pub fn TEXTURE_BINDING_CUBE_MAP() (0x8514..0x8514) pure { host expr "WebGL2RenderingContext.TEXTURE_BINDING_CUBE_MAP" }
+    pub fn TEXTURE_CUBE_MAP_POSITIVE_X() (0x8515..0x8515) pure { host expr "WebGL2RenderingContext.TEXTURE_CUBE_MAP_POSITIVE_X" }
+    pub fn TEXTURE_CUBE_MAP_NEGATIVE_X() (0x8516..0x8516) pure { host expr "WebGL2RenderingContext.TEXTURE_CUBE_MAP_NEGATIVE_X" }
+    pub fn TEXTURE_CUBE_MAP_POSITIVE_Y() (0x8517..0x8517) pure { host expr "WebGL2RenderingContext.TEXTURE_CUBE_MAP_POSITIVE_Y" }
+    pub fn TEXTURE_CUBE_MAP_NEGATIVE_Y() (0x8518..0x8518) pure { host expr "WebGL2RenderingContext.TEXTURE_CUBE_MAP_NEGATIVE_Y" }
+    pub fn TEXTURE_CUBE_MAP_POSITIVE_Z() (0x8519..0x8519) pure { host expr "WebGL2RenderingContext.TEXTURE_CUBE_MAP_POSITIVE_Z" }
+    pub fn TEXTURE_CUBE_MAP_NEGATIVE_Z() (0x851A..0x851A) pure { host expr "WebGL2RenderingContext.TEXTURE_CUBE_MAP_NEGATIVE_Z" }
+    pub fn MAX_CUBE_MAP_TEXTURE_SIZE() (0x851C..0x851C) pure { host expr "WebGL2RenderingContext.MAX_CUBE_MAP_TEXTURE_SIZE" }
+    pub fn TEXTURE0() (0x84C0..0x84C0) pure { host expr "WebGL2RenderingContext.TEXTURE0" }
+    pub fn TEXTURE1() (0x84C1..0x84C1) pure { host expr "WebGL2RenderingContext.TEXTURE1" }
+    pub fn TEXTURE2() (0x84C2..0x84C2) pure { host expr "WebGL2RenderingContext.TEXTURE2" }
+    pub fn TEXTURE3() (0x84C3..0x84C3) pure { host expr "WebGL2RenderingContext.TEXTURE3" }
+    pub fn TEXTURE4() (0x84C4..0x84C4) pure { host expr "WebGL2RenderingContext.TEXTURE4" }
+    pub fn TEXTURE5() (0x84C5..0x84C5) pure { host expr "WebGL2RenderingContext.TEXTURE5" }
+    pub fn TEXTURE6() (0x84C6..0x84C6) pure { host expr "WebGL2RenderingContext.TEXTURE6" }
+    pub fn TEXTURE7() (0x84C7..0x84C7) pure { host expr "WebGL2RenderingContext.TEXTURE7" }
+    pub fn TEXTURE8() (0x84C8..0x84C8) pure { host expr "WebGL2RenderingContext.TEXTURE8" }
+    pub fn TEXTURE9() (0x84C9..0x84C9) pure { host expr "WebGL2RenderingContext.TEXTURE9" }
+    pub fn TEXTURE10() (0x84CA..0x84CA) pure { host expr "WebGL2RenderingContext.TEXTURE10" }
+    pub fn TEXTURE11() (0x84CB..0x84CB) pure { host expr "WebGL2RenderingContext.TEXTURE11" }
+    pub fn TEXTURE12() (0x84CC..0x84CC) pure { host expr "WebGL2RenderingContext.TEXTURE12" }
+    pub fn TEXTURE13() (0x84CD..0x84CD) pure { host expr "WebGL2RenderingContext.TEXTURE13" }
+    pub fn TEXTURE14() (0x84CE..0x84CE) pure { host expr "WebGL2RenderingContext.TEXTURE14" }
+    pub fn TEXTURE15() (0x84CF..0x84CF) pure { host expr "WebGL2RenderingContext.TEXTURE15" }
+    pub fn TEXTURE16() (0x84D0..0x84D0) pure { host expr "WebGL2RenderingContext.TEXTURE16" }
+    pub fn TEXTURE17() (0x84D1..0x84D1) pure { host expr "WebGL2RenderingContext.TEXTURE17" }
+    pub fn TEXTURE18() (0x84D2..0x84D2) pure { host expr "WebGL2RenderingContext.TEXTURE18" }
+    pub fn TEXTURE19() (0x84D3..0x84D3) pure { host expr "WebGL2RenderingContext.TEXTURE19" }
+    pub fn TEXTURE20() (0x84D4..0x84D4) pure { host expr "WebGL2RenderingContext.TEXTURE20" }
+    pub fn TEXTURE21() (0x84D5..0x84D5) pure { host expr "WebGL2RenderingContext.TEXTURE21" }
+    pub fn TEXTURE22() (0x84D6..0x84D6) pure { host expr "WebGL2RenderingContext.TEXTURE22" }
+    pub fn TEXTURE23() (0x84D7..0x84D7) pure { host expr "WebGL2RenderingContext.TEXTURE23" }
+    pub fn TEXTURE24() (0x84D8..0x84D8) pure { host expr "WebGL2RenderingContext.TEXTURE24" }
+    pub fn TEXTURE25() (0x84D9..0x84D9) pure { host expr "WebGL2RenderingContext.TEXTURE25" }
+    pub fn TEXTURE26() (0x84DA..0x84DA) pure { host expr "WebGL2RenderingContext.TEXTURE26" }
+    pub fn TEXTURE27() (0x84DB..0x84DB) pure { host expr "WebGL2RenderingContext.TEXTURE27" }
+    pub fn TEXTURE28() (0x84DC..0x84DC) pure { host expr "WebGL2RenderingContext.TEXTURE28" }
+    pub fn TEXTURE29() (0x84DD..0x84DD) pure { host expr "WebGL2RenderingContext.TEXTURE29" }
+    pub fn TEXTURE30() (0x84DE..0x84DE) pure { host expr "WebGL2RenderingContext.TEXTURE30" }
+    pub fn TEXTURE31() (0x84DF..0x84DF) pure { host expr "WebGL2RenderingContext.TEXTURE31" }
+    pub fn ACTIVE_TEXTURE() (0x84E0..0x84E0) pure { host expr "WebGL2RenderingContext.ACTIVE_TEXTURE" }
+    pub fn REPEAT() (0x2901..0x2901) pure { host expr "WebGL2RenderingContext.REPEAT" }
+    pub fn CLAMP_TO_EDGE() (0x812F..0x812F) pure { host expr "WebGL2RenderingContext.CLAMP_TO_EDGE" }
+    pub fn MIRRORED_REPEAT() (0x8370..0x8370) pure { host expr "WebGL2RenderingContext.MIRRORED_REPEAT" }
+    pub fn FLOAT_VEC2() (0x8B50..0x8B50) pure { host expr "WebGL2RenderingContext.FLOAT_VEC2" }
+    pub fn FLOAT_VEC3() (0x8B51..0x8B51) pure { host expr "WebGL2RenderingContext.FLOAT_VEC3" }
+    pub fn FLOAT_VEC4() (0x8B52..0x8B52) pure { host expr "WebGL2RenderingContext.FLOAT_VEC4" }
+    pub fn INT_VEC2() (0x8B53..0x8B53) pure { host expr "WebGL2RenderingContext.INT_VEC2" }
+    pub fn INT_VEC3() (0x8B54..0x8B54) pure { host expr "WebGL2RenderingContext.INT_VEC3" }
+    pub fn INT_VEC4() (0x8B55..0x8B55) pure { host expr "WebGL2RenderingContext.INT_VEC4" }
+    pub fn BOOL() (0x8B56..0x8B56) pure { host expr "WebGL2RenderingContext.BOOL" }
+    pub fn BOOL_VEC2() (0x8B57..0x8B57) pure { host expr "WebGL2RenderingContext.BOOL_VEC2" }
+    pub fn BOOL_VEC3() (0x8B58..0x8B58) pure { host expr "WebGL2RenderingContext.BOOL_VEC3" }
+    pub fn BOOL_VEC4() (0x8B59..0x8B59) pure { host expr "WebGL2RenderingContext.BOOL_VEC4" }
+    pub fn FLOAT_MAT2() (0x8B5A..0x8B5A) pure { host expr "WebGL2RenderingContext.FLOAT_MAT2" }
+    pub fn FLOAT_MAT3() (0x8B5B..0x8B5B) pure { host expr "WebGL2RenderingContext.FLOAT_MAT3" }
+    pub fn FLOAT_MAT4() (0x8B5C..0x8B5C) pure { host expr "WebGL2RenderingContext.FLOAT_MAT4" }
+    pub fn SAMPLER_2D() (0x8B5E..0x8B5E) pure { host expr "WebGL2RenderingContext.SAMPLER_2D" }
+    pub fn SAMPLER_CUBE() (0x8B60..0x8B60) pure { host expr "WebGL2RenderingContext.SAMPLER_CUBE" }
+    pub fn VERTEX_ATTRIB_ARRAY_ENABLED() (0x8622..0x8622) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_ENABLED" }
+    pub fn VERTEX_ATTRIB_ARRAY_SIZE() (0x8623..0x8623) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_SIZE" }
+    pub fn VERTEX_ATTRIB_ARRAY_STRIDE() (0x8624..0x8624) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_STRIDE" }
+    pub fn VERTEX_ATTRIB_ARRAY_TYPE() (0x8625..0x8625) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_TYPE" }
+    pub fn VERTEX_ATTRIB_ARRAY_NORMALIZED() (0x886A..0x886A) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_NORMALIZED" }
+    pub fn VERTEX_ATTRIB_ARRAY_POINTER() (0x8645..0x8645) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_POINTER" }
+    pub fn VERTEX_ATTRIB_ARRAY_BUFFER_BINDING() (0x889F..0x889F) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING" }
+    pub fn IMPLEMENTATION_COLOR_READ_TYPE() (0x8B9A..0x8B9A) pure { host expr "WebGL2RenderingContext.IMPLEMENTATION_COLOR_READ_TYPE" }
+    pub fn IMPLEMENTATION_COLOR_READ_FORMAT() (0x8B9B..0x8B9B) pure { host expr "WebGL2RenderingContext.IMPLEMENTATION_COLOR_READ_FORMAT" }
+    pub fn COMPILE_STATUS() (0x8B81..0x8B81) pure { host expr "WebGL2RenderingContext.COMPILE_STATUS" }
+    pub fn LOW_FLOAT() (0x8DF0..0x8DF0) pure { host expr "WebGL2RenderingContext.LOW_FLOAT" }
+    pub fn MEDIUM_FLOAT() (0x8DF1..0x8DF1) pure { host expr "WebGL2RenderingContext.MEDIUM_FLOAT" }
+    pub fn HIGH_FLOAT() (0x8DF2..0x8DF2) pure { host expr "WebGL2RenderingContext.HIGH_FLOAT" }
+    pub fn LOW_INT() (0x8DF3..0x8DF3) pure { host expr "WebGL2RenderingContext.LOW_INT" }
+    pub fn MEDIUM_INT() (0x8DF4..0x8DF4) pure { host expr "WebGL2RenderingContext.MEDIUM_INT" }
+    pub fn HIGH_INT() (0x8DF5..0x8DF5) pure { host expr "WebGL2RenderingContext.HIGH_INT" }
+    pub fn FRAMEBUFFER() (0x8D40..0x8D40) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER" }
+    pub fn RENDERBUFFER() (0x8D41..0x8D41) pure { host expr "WebGL2RenderingContext.RENDERBUFFER" }
+    pub fn RGBA4() (0x8056..0x8056) pure { host expr "WebGL2RenderingContext.RGBA4" }
+    pub fn RGB5_A1() (0x8057..0x8057) pure { host expr "WebGL2RenderingContext.RGB5_A1" }
+    pub fn RGBA8() (0x8058..0x8058) pure { host expr "WebGL2RenderingContext.RGBA8" }
+    pub fn RGB565() (0x8D62..0x8D62) pure { host expr "WebGL2RenderingContext.RGB565" }
+    pub fn DEPTH_COMPONENT16() (0x81A5..0x81A5) pure { host expr "WebGL2RenderingContext.DEPTH_COMPONENT16" }
+    pub fn STENCIL_INDEX8() (0x8D48..0x8D48) pure { host expr "WebGL2RenderingContext.STENCIL_INDEX8" }
+    pub fn DEPTH_STENCIL() (0x84F9..0x84F9) pure { host expr "WebGL2RenderingContext.DEPTH_STENCIL" }
+    pub fn RENDERBUFFER_WIDTH() (0x8D42..0x8D42) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_WIDTH" }
+    pub fn RENDERBUFFER_HEIGHT() (0x8D43..0x8D43) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_HEIGHT" }
+    pub fn RENDERBUFFER_INTERNAL_FORMAT() (0x8D44..0x8D44) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_INTERNAL_FORMAT" }
+    pub fn RENDERBUFFER_RED_SIZE() (0x8D50..0x8D50) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_RED_SIZE" }
+    pub fn RENDERBUFFER_GREEN_SIZE() (0x8D51..0x8D51) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_GREEN_SIZE" }
+    pub fn RENDERBUFFER_BLUE_SIZE() (0x8D52..0x8D52) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_BLUE_SIZE" }
+    pub fn RENDERBUFFER_ALPHA_SIZE() (0x8D53..0x8D53) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_ALPHA_SIZE" }
+    pub fn RENDERBUFFER_DEPTH_SIZE() (0x8D54..0x8D54) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_DEPTH_SIZE" }
+    pub fn RENDERBUFFER_STENCIL_SIZE() (0x8D55..0x8D55) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_STENCIL_SIZE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE() (0x8CD0..0x8CD0) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_OBJECT_NAME() (0x8CD1..0x8CD1) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_OBJECT_NAME" }
+    pub fn FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL() (0x8CD2..0x8CD2) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL" }
+    pub fn FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE() (0x8CD3..0x8CD3) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE" }
+    pub fn COLOR_ATTACHMENT0() (0x8CE0..0x8CE0) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT0" }
+    pub fn DEPTH_ATTACHMENT() (0x8D00..0x8D00) pure { host expr "WebGL2RenderingContext.DEPTH_ATTACHMENT" }
+    pub fn STENCIL_ATTACHMENT() (0x8D20..0x8D20) pure { host expr "WebGL2RenderingContext.STENCIL_ATTACHMENT" }
+    pub fn DEPTH_STENCIL_ATTACHMENT() (0x821A..0x821A) pure { host expr "WebGL2RenderingContext.DEPTH_STENCIL_ATTACHMENT" }
+    pub fn NONE() (0..0) pure { host expr "WebGL2RenderingContext.NONE" }
+    pub fn FRAMEBUFFER_COMPLETE() (0x8CD5..0x8CD5) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_COMPLETE" }
+    pub fn FRAMEBUFFER_INCOMPLETE_ATTACHMENT() (0x8CD6..0x8CD6) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_INCOMPLETE_ATTACHMENT" }
+    pub fn FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT() (0x8CD7..0x8CD7) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT" }
+    pub fn FRAMEBUFFER_INCOMPLETE_DIMENSIONS() (0x8CD9..0x8CD9) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_INCOMPLETE_DIMENSIONS" }
+    pub fn FRAMEBUFFER_UNSUPPORTED() (0x8CDD..0x8CDD) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_UNSUPPORTED" }
+    pub fn FRAMEBUFFER_BINDING() (0x8CA6..0x8CA6) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_BINDING" }
+    pub fn RENDERBUFFER_BINDING() (0x8CA7..0x8CA7) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_BINDING" }
+    pub fn MAX_RENDERBUFFER_SIZE() (0x84E8..0x84E8) pure { host expr "WebGL2RenderingContext.MAX_RENDERBUFFER_SIZE" }
+    pub fn INVALID_FRAMEBUFFER_OPERATION() (0x0506..0x0506) pure { host expr "WebGL2RenderingContext.INVALID_FRAMEBUFFER_OPERATION" }
+    pub fn UNPACK_FLIP_Y_WEBGL() (0x9240..0x9240) pure { host expr "WebGL2RenderingContext.UNPACK_FLIP_Y_WEBGL" }
+    pub fn UNPACK_PREMULTIPLY_ALPHA_WEBGL() (0x9241..0x9241) pure { host expr "WebGL2RenderingContext.UNPACK_PREMULTIPLY_ALPHA_WEBGL" }
+    pub fn CONTEXT_LOST_WEBGL() (0x9242..0x9242) pure { host expr "WebGL2RenderingContext.CONTEXT_LOST_WEBGL" }
+    pub fn UNPACK_COLORSPACE_CONVERSION_WEBGL() (0x9243..0x9243) pure { host expr "WebGL2RenderingContext.UNPACK_COLORSPACE_CONVERSION_WEBGL" }
+    pub fn BROWSER_DEFAULT_WEBGL() (0x9244..0x9244) pure { host expr "WebGL2RenderingContext.BROWSER_DEFAULT_WEBGL" }
+    pub fn canvas(self ∈ browser.WebGL2RenderingContext) (browser.Value) { host expr "${self}.canvas" }
+    pub fn drawingBufferWidth(self ∈ browser.WebGL2RenderingContext) (-2^31..2^31-1) { host expr "${self}.drawingBufferWidth" }
+    pub fn drawingBufferHeight(self ∈ browser.WebGL2RenderingContext) (-2^31..2^31-1) { host expr "${self}.drawingBufferHeight" }
+    pub fn drawingBufferColorSpace(self ∈ browser.WebGL2RenderingContext) (browser.PredefinedColorSpace) { host expr "${self}.drawingBufferColorSpace" }
+    pub fn set_drawingBufferColorSpace(self ∈ browser.WebGL2RenderingContext, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.drawingBufferColorSpace = ${value}" }
+    pub fn unpackColorSpace(self ∈ browser.WebGL2RenderingContext) (browser.PredefinedColorSpace) { host expr "${self}.unpackColorSpace" }
+    pub fn set_unpackColorSpace(self ∈ browser.WebGL2RenderingContext, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.unpackColorSpace = ${value}" }
+    pub fn getContextAttributes(self ∈ browser.WebGL2RenderingContext) (Option(browser.WebGLContextAttributes)) { host expr "${self}.getContextAttributes()" }
+    pub fn isContextLost(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isContextLost()" }
+    pub fn getSupportedExtensions(self ∈ browser.WebGL2RenderingContext) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "${self}.getSupportedExtensions()" }
+    pub fn getExtension(self ∈ browser.WebGL2RenderingContext, name ∈ String) (Option(browser.Value)) { host expr "${self}.getExtension(${name})" }
+    pub fn activeTexture(self ∈ browser.WebGL2RenderingContext, texture ∈ 0..2^32-1) () { host stmt "${self}.activeTexture(${texture})" }
+    pub fn attachShader(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, shader ∈ browser.WebGLShader) () { host stmt "${self}.attachShader(${program}, ${shader})" }
+    pub fn bindAttribLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1, name ∈ String) () { host stmt "${self}.bindAttribLocation(${program}, ${index}, ${name})" }
+    pub fn bindBuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, buffer ∈ browser.WebGLBuffer) () { host stmt "${self}.bindBuffer(${target}, ${buffer})" }
+    pub fn bindBuffer_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindBuffer(${target}, null)" }
+    pub fn bindFramebuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, framebuffer ∈ browser.WebGLFramebuffer) () { host stmt "${self}.bindFramebuffer(${target}, ${framebuffer})" }
+    pub fn bindFramebuffer_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindFramebuffer(${target}, null)" }
+    pub fn bindRenderbuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, renderbuffer ∈ browser.WebGLRenderbuffer) () { host stmt "${self}.bindRenderbuffer(${target}, ${renderbuffer})" }
+    pub fn bindRenderbuffer_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindRenderbuffer(${target}, null)" }
+    pub fn bindTexture(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, texture ∈ browser.WebGLTexture) () { host stmt "${self}.bindTexture(${target}, ${texture})" }
+    pub fn bindTexture_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindTexture(${target}, null)" }
+    pub fn blendColor(self ∈ browser.WebGL2RenderingContext, red ∈ F64, green ∈ F64, blue ∈ F64, alpha ∈ F64) () { host stmt "${self}.blendColor(${red}, ${green}, ${blue}, ${alpha})" }
+    pub fn blendEquation(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1) () { host stmt "${self}.blendEquation(${mode})" }
+    pub fn blendEquationSeparate(self ∈ browser.WebGL2RenderingContext, modeRGB ∈ 0..2^32-1, modeAlpha ∈ 0..2^32-1) () { host stmt "${self}.blendEquationSeparate(${modeRGB}, ${modeAlpha})" }
+    pub fn blendFunc(self ∈ browser.WebGL2RenderingContext, sfactor ∈ 0..2^32-1, dfactor ∈ 0..2^32-1) () { host stmt "${self}.blendFunc(${sfactor}, ${dfactor})" }
+    pub fn blendFuncSeparate(self ∈ browser.WebGL2RenderingContext, srcRGB ∈ 0..2^32-1, dstRGB ∈ 0..2^32-1, srcAlpha ∈ 0..2^32-1, dstAlpha ∈ 0..2^32-1) () { host stmt "${self}.blendFuncSeparate(${srcRGB}, ${dstRGB}, ${srcAlpha}, ${dstAlpha})" }
+    pub fn checkFramebufferStatus(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.checkFramebufferStatus(${target})" }
+    pub fn clear(self ∈ browser.WebGL2RenderingContext, mask ∈ 0..2^32-1) () { host stmt "${self}.clear(${mask})" }
+    pub fn clearColor(self ∈ browser.WebGL2RenderingContext, red ∈ F64, green ∈ F64, blue ∈ F64, alpha ∈ F64) () { host stmt "${self}.clearColor(${red}, ${green}, ${blue}, ${alpha})" }
+    pub fn clearDepth(self ∈ browser.WebGL2RenderingContext, depth ∈ F64) () { host stmt "${self}.clearDepth(${depth})" }
+    pub fn clearStencil(self ∈ browser.WebGL2RenderingContext, s ∈ -2^31..2^31-1) () { host stmt "${self}.clearStencil(${s})" }
+    pub fn colorMask(self ∈ browser.WebGL2RenderingContext, red ∈ Bool, green ∈ Bool, blue ∈ Bool, alpha ∈ Bool) () { host stmt "${self}.colorMask(${red}, ${green}, ${blue}, ${alpha})" }
+    pub fn compileShader(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) () { host stmt "${self}.compileShader(${shader})" }
+    pub fn copyTexImage2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1) () { host stmt "${self}.copyTexImage2D(${target}, ${level}, ${internalformat}, ${x}, ${y}, ${width}, ${height}, ${border})" }
+    pub fn copyTexSubImage2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.copyTexSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${x}, ${y}, ${width}, ${height})" }
+    pub fn createBuffer(self ∈ browser.WebGL2RenderingContext) (browser.WebGLBuffer) { host expr "${self}.createBuffer()" }
+    pub fn createFramebuffer(self ∈ browser.WebGL2RenderingContext) (browser.WebGLFramebuffer) { host expr "${self}.createFramebuffer()" }
+    pub fn createProgram(self ∈ browser.WebGL2RenderingContext) (browser.WebGLProgram) { host expr "${self}.createProgram()" }
+    pub fn createRenderbuffer(self ∈ browser.WebGL2RenderingContext) (browser.WebGLRenderbuffer) { host expr "${self}.createRenderbuffer()" }
+    pub fn createShader(self ∈ browser.WebGL2RenderingContext, type ∈ 0..2^32-1) (Option(browser.WebGLShader)) { host expr "${self}.createShader(${type})" }
+    pub fn createTexture(self ∈ browser.WebGL2RenderingContext) (browser.WebGLTexture) { host expr "${self}.createTexture()" }
+    pub fn cullFace(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1) () { host stmt "${self}.cullFace(${mode})" }
+    pub fn deleteBuffer(self ∈ browser.WebGL2RenderingContext, buffer ∈ browser.WebGLBuffer) () { host stmt "${self}.deleteBuffer(${buffer})" }
+    pub fn deleteBuffer_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteBuffer(null)" }
+    pub fn deleteFramebuffer(self ∈ browser.WebGL2RenderingContext, framebuffer ∈ browser.WebGLFramebuffer) () { host stmt "${self}.deleteFramebuffer(${framebuffer})" }
+    pub fn deleteFramebuffer_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteFramebuffer(null)" }
+    pub fn deleteProgram(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.deleteProgram(${program})" }
+    pub fn deleteProgram_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteProgram(null)" }
+    pub fn deleteRenderbuffer(self ∈ browser.WebGL2RenderingContext, renderbuffer ∈ browser.WebGLRenderbuffer) () { host stmt "${self}.deleteRenderbuffer(${renderbuffer})" }
+    pub fn deleteRenderbuffer_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteRenderbuffer(null)" }
+    pub fn deleteShader(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) () { host stmt "${self}.deleteShader(${shader})" }
+    pub fn deleteShader_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteShader(null)" }
+    pub fn deleteTexture(self ∈ browser.WebGL2RenderingContext, texture ∈ browser.WebGLTexture) () { host stmt "${self}.deleteTexture(${texture})" }
+    pub fn deleteTexture_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteTexture(null)" }
+    pub fn depthFunc(self ∈ browser.WebGL2RenderingContext, func ∈ 0..2^32-1) () { host stmt "${self}.depthFunc(${func})" }
+    pub fn depthMask(self ∈ browser.WebGL2RenderingContext, flag ∈ Bool) () { host stmt "${self}.depthMask(${flag})" }
+    pub fn depthRange(self ∈ browser.WebGL2RenderingContext, zNear ∈ F64, zFar ∈ F64) () { host stmt "${self}.depthRange(${zNear}, ${zFar})" }
+    pub fn detachShader(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, shader ∈ browser.WebGLShader) () { host stmt "${self}.detachShader(${program}, ${shader})" }
+    pub fn disable(self ∈ browser.WebGL2RenderingContext, cap ∈ 0..2^32-1) () { host stmt "${self}.disable(${cap})" }
+    pub fn disableVertexAttribArray(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1) () { host stmt "${self}.disableVertexAttribArray(${index})" }
+    pub fn drawArrays(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1, first ∈ -2^31..2^31-1, count ∈ -2^31..2^31-1) () { host stmt "${self}.drawArrays(${mode}, ${first}, ${count})" }
+    pub fn drawElements(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1, count ∈ -2^31..2^31-1, type ∈ 0..2^32-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.drawElements(${mode}, ${count}, ${type}, ${offset})" }
+    pub fn enable(self ∈ browser.WebGL2RenderingContext, cap ∈ 0..2^32-1) () { host stmt "${self}.enable(${cap})" }
+    pub fn enableVertexAttribArray(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1) () { host stmt "${self}.enableVertexAttribArray(${index})" }
+    pub fn finish(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.finish()" }
+    pub fn flush(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.flush()" }
+    pub fn framebufferRenderbuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, renderbuffertarget ∈ 0..2^32-1, renderbuffer ∈ browser.WebGLRenderbuffer) () { host stmt "${self}.framebufferRenderbuffer(${target}, ${attachment}, ${renderbuffertarget}, ${renderbuffer})" }
+    pub fn framebufferRenderbuffer_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, renderbuffertarget ∈ 0..2^32-1) () { host stmt "${self}.framebufferRenderbuffer(${target}, ${attachment}, ${renderbuffertarget}, null)" }
+    pub fn framebufferTexture2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, textarget ∈ 0..2^32-1, texture ∈ browser.WebGLTexture, level ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTexture2D(${target}, ${attachment}, ${textarget}, ${texture}, ${level})" }
+    pub fn framebufferTexture2D_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, textarget ∈ 0..2^32-1, level ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTexture2D(${target}, ${attachment}, ${textarget}, null, ${level})" }
+    pub fn frontFace(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1) () { host stmt "${self}.frontFace(${mode})" }
+    pub fn generateMipmap(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.generateMipmap(${target})" }
+    pub fn getActiveAttrib(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1) (Option(browser.WebGLActiveInfo)) { host expr "${self}.getActiveAttrib(${program}, ${index})" }
+    pub fn getActiveUniform(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1) (Option(browser.WebGLActiveInfo)) { host expr "${self}.getActiveUniform(${program}, ${index})" }
+    pub fn getAttachedShaders(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) (r ∈ Option(Array(browser.WebGLShader))) ensure r ↦ _ { host expr "${self}.getAttachedShaders(${program})" }
+    pub fn getAttribLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ String) (-2^31..2^31-1) { host expr "${self}.getAttribLocation(${program}, ${name})" }
+    pub fn getBufferParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getBufferParameter(${target}, ${pname})" }
+    pub fn getParameter(self ∈ browser.WebGL2RenderingContext, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getParameter(${pname})" }
+    pub fn getError(self ∈ browser.WebGL2RenderingContext) (0..2^32-1) { host expr "${self}.getError()" }
+    pub fn getFramebufferAttachmentParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getFramebufferAttachmentParameter(${target}, ${attachment}, ${pname})" }
+    pub fn getProgramParameter(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getProgramParameter(${program}, ${pname})" }
+    pub fn getProgramInfoLog(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) (Option(String)) { host expr "${self}.getProgramInfoLog(${program})" }
+    pub fn getRenderbufferParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getRenderbufferParameter(${target}, ${pname})" }
+    pub fn getShaderParameter(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getShaderParameter(${shader}, ${pname})" }
+    pub fn getShaderPrecisionFormat(self ∈ browser.WebGL2RenderingContext, shadertype ∈ 0..2^32-1, precisiontype ∈ 0..2^32-1) (Option(browser.WebGLShaderPrecisionFormat)) { host expr "${self}.getShaderPrecisionFormat(${shadertype}, ${precisiontype})" }
+    pub fn getShaderInfoLog(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) (Option(String)) { host expr "${self}.getShaderInfoLog(${shader})" }
+    pub fn getShaderSource(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) (Option(String)) { host expr "${self}.getShaderSource(${shader})" }
+    pub fn getTexParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getTexParameter(${target}, ${pname})" }
+    pub fn getUniform(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, location ∈ browser.WebGLUniformLocation) (browser.Value) { host expr "${self}.getUniform(${program}, ${location})" }
+    pub fn getUniformLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ String) (Option(browser.WebGLUniformLocation)) { host expr "${self}.getUniformLocation(${program}, ${name})" }
+    pub fn getVertexAttrib(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getVertexAttrib(${index}, ${pname})" }
+    pub fn getVertexAttribOffset(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, pname ∈ 0..2^32-1) (-2^53+1..2^53-1) { host expr "${self}.getVertexAttribOffset(${index}, ${pname})" }
+    pub fn hint(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, mode ∈ 0..2^32-1) () { host stmt "${self}.hint(${target}, ${mode})" }
+    pub fn isBuffer(self ∈ browser.WebGL2RenderingContext, buffer ∈ browser.WebGLBuffer) (Bool) { host expr "${self}.isBuffer(${buffer})" }
+    pub fn isBuffer_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isBuffer(null)" }
+    pub fn isEnabled(self ∈ browser.WebGL2RenderingContext, cap ∈ 0..2^32-1) (Bool) { host expr "${self}.isEnabled(${cap})" }
+    pub fn isFramebuffer(self ∈ browser.WebGL2RenderingContext, framebuffer ∈ browser.WebGLFramebuffer) (Bool) { host expr "${self}.isFramebuffer(${framebuffer})" }
+    pub fn isFramebuffer_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isFramebuffer(null)" }
+    pub fn isProgram(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) (Bool) { host expr "${self}.isProgram(${program})" }
+    pub fn isProgram_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isProgram(null)" }
+    pub fn isRenderbuffer(self ∈ browser.WebGL2RenderingContext, renderbuffer ∈ browser.WebGLRenderbuffer) (Bool) { host expr "${self}.isRenderbuffer(${renderbuffer})" }
+    pub fn isRenderbuffer_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isRenderbuffer(null)" }
+    pub fn isShader(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) (Bool) { host expr "${self}.isShader(${shader})" }
+    pub fn isShader_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isShader(null)" }
+    pub fn isTexture(self ∈ browser.WebGL2RenderingContext, texture ∈ browser.WebGLTexture) (Bool) { host expr "${self}.isTexture(${texture})" }
+    pub fn isTexture_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isTexture(null)" }
+    pub fn lineWidth(self ∈ browser.WebGL2RenderingContext, width ∈ F64) () { host stmt "${self}.lineWidth(${width})" }
+    pub fn linkProgram(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.linkProgram(${program})" }
+    pub fn pixelStorei(self ∈ browser.WebGL2RenderingContext, pname ∈ 0..2^32-1, param ∈ -2^31..2^31-1) () { host stmt "${self}.pixelStorei(${pname}, ${param})" }
+    pub fn polygonOffset(self ∈ browser.WebGL2RenderingContext, factor ∈ F64, units ∈ F64) () { host stmt "${self}.polygonOffset(${factor}, ${units})" }
+    pub fn renderbufferStorage(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.renderbufferStorage(${target}, ${internalformat}, ${width}, ${height})" }
+    pub fn sampleCoverage(self ∈ browser.WebGL2RenderingContext, value ∈ F64, invert ∈ Bool) () { host stmt "${self}.sampleCoverage(${value}, ${invert})" }
+    pub fn scissor(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.scissor(${x}, ${y}, ${width}, ${height})" }
+    pub fn shaderSource(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader, source ∈ String) () { host stmt "${self}.shaderSource(${shader}, ${source})" }
+    pub fn stencilFunc(self ∈ browser.WebGL2RenderingContext, func ∈ 0..2^32-1, ref ∈ -2^31..2^31-1, mask ∈ 0..2^32-1) () { host stmt "${self}.stencilFunc(${func}, ${ref}, ${mask})" }
+    pub fn stencilFuncSeparate(self ∈ browser.WebGL2RenderingContext, face ∈ 0..2^32-1, func ∈ 0..2^32-1, ref ∈ -2^31..2^31-1, mask ∈ 0..2^32-1) () { host stmt "${self}.stencilFuncSeparate(${face}, ${func}, ${ref}, ${mask})" }
+    pub fn stencilMask(self ∈ browser.WebGL2RenderingContext, mask ∈ 0..2^32-1) () { host stmt "${self}.stencilMask(${mask})" }
+    pub fn stencilMaskSeparate(self ∈ browser.WebGL2RenderingContext, face ∈ 0..2^32-1, mask ∈ 0..2^32-1) () { host stmt "${self}.stencilMaskSeparate(${face}, ${mask})" }
+    pub fn stencilOp(self ∈ browser.WebGL2RenderingContext, fail ∈ 0..2^32-1, zfail ∈ 0..2^32-1, zpass ∈ 0..2^32-1) () { host stmt "${self}.stencilOp(${fail}, ${zfail}, ${zpass})" }
+    pub fn stencilOpSeparate(self ∈ browser.WebGL2RenderingContext, face ∈ 0..2^32-1, fail ∈ 0..2^32-1, zfail ∈ 0..2^32-1, zpass ∈ 0..2^32-1) () { host stmt "${self}.stencilOpSeparate(${face}, ${fail}, ${zfail}, ${zpass})" }
+    pub fn texParameterf(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1, param ∈ F64) () { host stmt "${self}.texParameterf(${target}, ${pname}, ${param})" }
+    pub fn texParameteri(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1, param ∈ -2^31..2^31-1) () { host stmt "${self}.texParameteri(${target}, ${pname}, ${param})" }
+    pub fn uniform1f(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ F64) () { host stmt "${self}.uniform1f(${location}, ${x})" }
+    pub fn uniform1f_null(self ∈ browser.WebGL2RenderingContext, x ∈ F64) () { host stmt "${self}.uniform1f(null, ${x})" }
+    pub fn uniform2f(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ F64, y ∈ F64) () { host stmt "${self}.uniform2f(${location}, ${x}, ${y})" }
+    pub fn uniform2f_null(self ∈ browser.WebGL2RenderingContext, x ∈ F64, y ∈ F64) () { host stmt "${self}.uniform2f(null, ${x}, ${y})" }
+    pub fn uniform3f(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ F64, y ∈ F64, z ∈ F64) () { host stmt "${self}.uniform3f(${location}, ${x}, ${y}, ${z})" }
+    pub fn uniform3f_null(self ∈ browser.WebGL2RenderingContext, x ∈ F64, y ∈ F64, z ∈ F64) () { host stmt "${self}.uniform3f(null, ${x}, ${y}, ${z})" }
+    pub fn uniform4f(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ F64, y ∈ F64, z ∈ F64, w ∈ F64) () { host stmt "${self}.uniform4f(${location}, ${x}, ${y}, ${z}, ${w})" }
+    pub fn uniform4f_null(self ∈ browser.WebGL2RenderingContext, x ∈ F64, y ∈ F64, z ∈ F64, w ∈ F64) () { host stmt "${self}.uniform4f(null, ${x}, ${y}, ${z}, ${w})" }
+    pub fn uniform1i(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1) () { host stmt "${self}.uniform1i(${location}, ${x})" }
+    pub fn uniform1i_null(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1) () { host stmt "${self}.uniform1i(null, ${x})" }
+    pub fn uniform2i(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1) () { host stmt "${self}.uniform2i(${location}, ${x}, ${y})" }
+    pub fn uniform2i_null(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1) () { host stmt "${self}.uniform2i(null, ${x}, ${y})" }
+    pub fn uniform3i(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1) () { host stmt "${self}.uniform3i(${location}, ${x}, ${y}, ${z})" }
+    pub fn uniform3i_null(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1) () { host stmt "${self}.uniform3i(null, ${x}, ${y}, ${z})" }
+    pub fn uniform4i(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1, w ∈ -2^31..2^31-1) () { host stmt "${self}.uniform4i(${location}, ${x}, ${y}, ${z}, ${w})" }
+    pub fn uniform4i_null(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1, w ∈ -2^31..2^31-1) () { host stmt "${self}.uniform4i(null, ${x}, ${y}, ${z}, ${w})" }
+    pub fn useProgram(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.useProgram(${program})" }
+    pub fn useProgram_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.useProgram(null)" }
+    pub fn validateProgram(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) () { host stmt "${self}.validateProgram(${program})" }
+    pub fn vertexAttrib1f(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, x ∈ F64) () { host stmt "${self}.vertexAttrib1f(${index}, ${x})" }
+    pub fn vertexAttrib2f(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, x ∈ F64, y ∈ F64) () { host stmt "${self}.vertexAttrib2f(${index}, ${x}, ${y})" }
+    pub fn vertexAttrib3f(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, x ∈ F64, y ∈ F64, z ∈ F64) () { host stmt "${self}.vertexAttrib3f(${index}, ${x}, ${y}, ${z})" }
+    pub fn vertexAttrib4f(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, x ∈ F64, y ∈ F64, z ∈ F64, w ∈ F64) () { host stmt "${self}.vertexAttrib4f(${index}, ${x}, ${y}, ${z}, ${w})" }
+    pub fn vertexAttrib1fv(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () { host stmt "${self}.vertexAttrib1fv(${index}, new Float32Array(${values}))" }
+    pub fn vertexAttrib1fv_F64s(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () ensure values' == values && values' ↦ _ { host stmt "${self}.vertexAttrib1fv(${index}, ${values})" }
+    pub fn vertexAttrib2fv(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () { host stmt "${self}.vertexAttrib2fv(${index}, new Float32Array(${values}))" }
+    pub fn vertexAttrib2fv_F64s(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () ensure values' == values && values' ↦ _ { host stmt "${self}.vertexAttrib2fv(${index}, ${values})" }
+    pub fn vertexAttrib3fv(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () { host stmt "${self}.vertexAttrib3fv(${index}, new Float32Array(${values}))" }
+    pub fn vertexAttrib3fv_F64s(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () ensure values' == values && values' ↦ _ { host stmt "${self}.vertexAttrib3fv(${index}, ${values})" }
+    pub fn vertexAttrib4fv(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () { host stmt "${self}.vertexAttrib4fv(${index}, new Float32Array(${values}))" }
+    pub fn vertexAttrib4fv_F64s(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(F64)) () ensure values' == values && values' ↦ _ { host stmt "${self}.vertexAttrib4fv(${index}, ${values})" }
+    pub fn vertexAttribPointer(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, size ∈ -2^31..2^31-1, type ∈ 0..2^32-1, normalized ∈ Bool, stride ∈ -2^31..2^31-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.vertexAttribPointer(${index}, ${size}, ${type}, ${normalized}, ${stride}, ${offset})" }
+    pub fn viewport(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.viewport(${x}, ${y}, ${width}, ${height})" }
+    pub fn READ_BUFFER() (0x0C02..0x0C02) pure { host expr "WebGL2RenderingContext.READ_BUFFER" }
+    pub fn UNPACK_ROW_LENGTH() (0x0CF2..0x0CF2) pure { host expr "WebGL2RenderingContext.UNPACK_ROW_LENGTH" }
+    pub fn UNPACK_SKIP_ROWS() (0x0CF3..0x0CF3) pure { host expr "WebGL2RenderingContext.UNPACK_SKIP_ROWS" }
+    pub fn UNPACK_SKIP_PIXELS() (0x0CF4..0x0CF4) pure { host expr "WebGL2RenderingContext.UNPACK_SKIP_PIXELS" }
+    pub fn PACK_ROW_LENGTH() (0x0D02..0x0D02) pure { host expr "WebGL2RenderingContext.PACK_ROW_LENGTH" }
+    pub fn PACK_SKIP_ROWS() (0x0D03..0x0D03) pure { host expr "WebGL2RenderingContext.PACK_SKIP_ROWS" }
+    pub fn PACK_SKIP_PIXELS() (0x0D04..0x0D04) pure { host expr "WebGL2RenderingContext.PACK_SKIP_PIXELS" }
+    pub fn COLOR() (0x1800..0x1800) pure { host expr "WebGL2RenderingContext.COLOR" }
+    pub fn DEPTH() (0x1801..0x1801) pure { host expr "WebGL2RenderingContext.DEPTH" }
+    pub fn STENCIL() (0x1802..0x1802) pure { host expr "WebGL2RenderingContext.STENCIL" }
+    pub fn RED() (0x1903..0x1903) pure { host expr "WebGL2RenderingContext.RED" }
+    pub fn RGB8() (0x8051..0x8051) pure { host expr "WebGL2RenderingContext.RGB8" }
+    pub fn RGB10_A2() (0x8059..0x8059) pure { host expr "WebGL2RenderingContext.RGB10_A2" }
+    pub fn TEXTURE_BINDING_3D() (0x806A..0x806A) pure { host expr "WebGL2RenderingContext.TEXTURE_BINDING_3D" }
+    pub fn UNPACK_SKIP_IMAGES() (0x806D..0x806D) pure { host expr "WebGL2RenderingContext.UNPACK_SKIP_IMAGES" }
+    pub fn UNPACK_IMAGE_HEIGHT() (0x806E..0x806E) pure { host expr "WebGL2RenderingContext.UNPACK_IMAGE_HEIGHT" }
+    pub fn TEXTURE_3D() (0x806F..0x806F) pure { host expr "WebGL2RenderingContext.TEXTURE_3D" }
+    pub fn TEXTURE_WRAP_R() (0x8072..0x8072) pure { host expr "WebGL2RenderingContext.TEXTURE_WRAP_R" }
+    pub fn MAX_3D_TEXTURE_SIZE() (0x8073..0x8073) pure { host expr "WebGL2RenderingContext.MAX_3D_TEXTURE_SIZE" }
+    pub fn UNSIGNED_INT_2_10_10_10_REV() (0x8368..0x8368) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_2_10_10_10_REV" }
+    pub fn MAX_ELEMENTS_VERTICES() (0x80E8..0x80E8) pure { host expr "WebGL2RenderingContext.MAX_ELEMENTS_VERTICES" }
+    pub fn MAX_ELEMENTS_INDICES() (0x80E9..0x80E9) pure { host expr "WebGL2RenderingContext.MAX_ELEMENTS_INDICES" }
+    pub fn TEXTURE_MIN_LOD() (0x813A..0x813A) pure { host expr "WebGL2RenderingContext.TEXTURE_MIN_LOD" }
+    pub fn TEXTURE_MAX_LOD() (0x813B..0x813B) pure { host expr "WebGL2RenderingContext.TEXTURE_MAX_LOD" }
+    pub fn TEXTURE_BASE_LEVEL() (0x813C..0x813C) pure { host expr "WebGL2RenderingContext.TEXTURE_BASE_LEVEL" }
+    pub fn TEXTURE_MAX_LEVEL() (0x813D..0x813D) pure { host expr "WebGL2RenderingContext.TEXTURE_MAX_LEVEL" }
+    pub fn MIN() (0x8007..0x8007) pure { host expr "WebGL2RenderingContext.MIN" }
+    pub fn MAX() (0x8008..0x8008) pure { host expr "WebGL2RenderingContext.MAX" }
+    pub fn DEPTH_COMPONENT24() (0x81A6..0x81A6) pure { host expr "WebGL2RenderingContext.DEPTH_COMPONENT24" }
+    pub fn MAX_TEXTURE_LOD_BIAS() (0x84FD..0x84FD) pure { host expr "WebGL2RenderingContext.MAX_TEXTURE_LOD_BIAS" }
+    pub fn TEXTURE_COMPARE_MODE() (0x884C..0x884C) pure { host expr "WebGL2RenderingContext.TEXTURE_COMPARE_MODE" }
+    pub fn TEXTURE_COMPARE_FUNC() (0x884D..0x884D) pure { host expr "WebGL2RenderingContext.TEXTURE_COMPARE_FUNC" }
+    pub fn CURRENT_QUERY() (0x8865..0x8865) pure { host expr "WebGL2RenderingContext.CURRENT_QUERY" }
+    pub fn QUERY_RESULT() (0x8866..0x8866) pure { host expr "WebGL2RenderingContext.QUERY_RESULT" }
+    pub fn QUERY_RESULT_AVAILABLE() (0x8867..0x8867) pure { host expr "WebGL2RenderingContext.QUERY_RESULT_AVAILABLE" }
+    pub fn STREAM_READ() (0x88E1..0x88E1) pure { host expr "WebGL2RenderingContext.STREAM_READ" }
+    pub fn STREAM_COPY() (0x88E2..0x88E2) pure { host expr "WebGL2RenderingContext.STREAM_COPY" }
+    pub fn STATIC_READ() (0x88E5..0x88E5) pure { host expr "WebGL2RenderingContext.STATIC_READ" }
+    pub fn STATIC_COPY() (0x88E6..0x88E6) pure { host expr "WebGL2RenderingContext.STATIC_COPY" }
+    pub fn DYNAMIC_READ() (0x88E9..0x88E9) pure { host expr "WebGL2RenderingContext.DYNAMIC_READ" }
+    pub fn DYNAMIC_COPY() (0x88EA..0x88EA) pure { host expr "WebGL2RenderingContext.DYNAMIC_COPY" }
+    pub fn MAX_DRAW_BUFFERS() (0x8824..0x8824) pure { host expr "WebGL2RenderingContext.MAX_DRAW_BUFFERS" }
+    pub fn DRAW_BUFFER0() (0x8825..0x8825) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER0" }
+    pub fn DRAW_BUFFER1() (0x8826..0x8826) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER1" }
+    pub fn DRAW_BUFFER2() (0x8827..0x8827) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER2" }
+    pub fn DRAW_BUFFER3() (0x8828..0x8828) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER3" }
+    pub fn DRAW_BUFFER4() (0x8829..0x8829) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER4" }
+    pub fn DRAW_BUFFER5() (0x882A..0x882A) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER5" }
+    pub fn DRAW_BUFFER6() (0x882B..0x882B) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER6" }
+    pub fn DRAW_BUFFER7() (0x882C..0x882C) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER7" }
+    pub fn DRAW_BUFFER8() (0x882D..0x882D) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER8" }
+    pub fn DRAW_BUFFER9() (0x882E..0x882E) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER9" }
+    pub fn DRAW_BUFFER10() (0x882F..0x882F) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER10" }
+    pub fn DRAW_BUFFER11() (0x8830..0x8830) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER11" }
+    pub fn DRAW_BUFFER12() (0x8831..0x8831) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER12" }
+    pub fn DRAW_BUFFER13() (0x8832..0x8832) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER13" }
+    pub fn DRAW_BUFFER14() (0x8833..0x8833) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER14" }
+    pub fn DRAW_BUFFER15() (0x8834..0x8834) pure { host expr "WebGL2RenderingContext.DRAW_BUFFER15" }
+    pub fn MAX_FRAGMENT_UNIFORM_COMPONENTS() (0x8B49..0x8B49) pure { host expr "WebGL2RenderingContext.MAX_FRAGMENT_UNIFORM_COMPONENTS" }
+    pub fn MAX_VERTEX_UNIFORM_COMPONENTS() (0x8B4A..0x8B4A) pure { host expr "WebGL2RenderingContext.MAX_VERTEX_UNIFORM_COMPONENTS" }
+    pub fn SAMPLER_3D() (0x8B5F..0x8B5F) pure { host expr "WebGL2RenderingContext.SAMPLER_3D" }
+    pub fn SAMPLER_2D_SHADOW() (0x8B62..0x8B62) pure { host expr "WebGL2RenderingContext.SAMPLER_2D_SHADOW" }
+    pub fn FRAGMENT_SHADER_DERIVATIVE_HINT() (0x8B8B..0x8B8B) pure { host expr "WebGL2RenderingContext.FRAGMENT_SHADER_DERIVATIVE_HINT" }
+    pub fn PIXEL_PACK_BUFFER() (0x88EB..0x88EB) pure { host expr "WebGL2RenderingContext.PIXEL_PACK_BUFFER" }
+    pub fn PIXEL_UNPACK_BUFFER() (0x88EC..0x88EC) pure { host expr "WebGL2RenderingContext.PIXEL_UNPACK_BUFFER" }
+    pub fn PIXEL_PACK_BUFFER_BINDING() (0x88ED..0x88ED) pure { host expr "WebGL2RenderingContext.PIXEL_PACK_BUFFER_BINDING" }
+    pub fn PIXEL_UNPACK_BUFFER_BINDING() (0x88EF..0x88EF) pure { host expr "WebGL2RenderingContext.PIXEL_UNPACK_BUFFER_BINDING" }
+    pub fn FLOAT_MAT2x3() (0x8B65..0x8B65) pure { host expr "WebGL2RenderingContext.FLOAT_MAT2x3" }
+    pub fn FLOAT_MAT2x4() (0x8B66..0x8B66) pure { host expr "WebGL2RenderingContext.FLOAT_MAT2x4" }
+    pub fn FLOAT_MAT3x2() (0x8B67..0x8B67) pure { host expr "WebGL2RenderingContext.FLOAT_MAT3x2" }
+    pub fn FLOAT_MAT3x4() (0x8B68..0x8B68) pure { host expr "WebGL2RenderingContext.FLOAT_MAT3x4" }
+    pub fn FLOAT_MAT4x2() (0x8B69..0x8B69) pure { host expr "WebGL2RenderingContext.FLOAT_MAT4x2" }
+    pub fn FLOAT_MAT4x3() (0x8B6A..0x8B6A) pure { host expr "WebGL2RenderingContext.FLOAT_MAT4x3" }
+    pub fn SRGB() (0x8C40..0x8C40) pure { host expr "WebGL2RenderingContext.SRGB" }
+    pub fn SRGB8() (0x8C41..0x8C41) pure { host expr "WebGL2RenderingContext.SRGB8" }
+    pub fn SRGB8_ALPHA8() (0x8C43..0x8C43) pure { host expr "WebGL2RenderingContext.SRGB8_ALPHA8" }
+    pub fn COMPARE_REF_TO_TEXTURE() (0x884E..0x884E) pure { host expr "WebGL2RenderingContext.COMPARE_REF_TO_TEXTURE" }
+    pub fn RGBA32F() (0x8814..0x8814) pure { host expr "WebGL2RenderingContext.RGBA32F" }
+    pub fn RGB32F() (0x8815..0x8815) pure { host expr "WebGL2RenderingContext.RGB32F" }
+    pub fn RGBA16F() (0x881A..0x881A) pure { host expr "WebGL2RenderingContext.RGBA16F" }
+    pub fn RGB16F() (0x881B..0x881B) pure { host expr "WebGL2RenderingContext.RGB16F" }
+    pub fn VERTEX_ATTRIB_ARRAY_INTEGER() (0x88FD..0x88FD) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_INTEGER" }
+    pub fn MAX_ARRAY_TEXTURE_LAYERS() (0x88FF..0x88FF) pure { host expr "WebGL2RenderingContext.MAX_ARRAY_TEXTURE_LAYERS" }
+    pub fn MIN_PROGRAM_TEXEL_OFFSET() (0x8904..0x8904) pure { host expr "WebGL2RenderingContext.MIN_PROGRAM_TEXEL_OFFSET" }
+    pub fn MAX_PROGRAM_TEXEL_OFFSET() (0x8905..0x8905) pure { host expr "WebGL2RenderingContext.MAX_PROGRAM_TEXEL_OFFSET" }
+    pub fn MAX_VARYING_COMPONENTS() (0x8B4B..0x8B4B) pure { host expr "WebGL2RenderingContext.MAX_VARYING_COMPONENTS" }
+    pub fn TEXTURE_2D_ARRAY() (0x8C1A..0x8C1A) pure { host expr "WebGL2RenderingContext.TEXTURE_2D_ARRAY" }
+    pub fn TEXTURE_BINDING_2D_ARRAY() (0x8C1D..0x8C1D) pure { host expr "WebGL2RenderingContext.TEXTURE_BINDING_2D_ARRAY" }
+    pub fn R11F_G11F_B10F() (0x8C3A..0x8C3A) pure { host expr "WebGL2RenderingContext.R11F_G11F_B10F" }
+    pub fn UNSIGNED_INT_10F_11F_11F_REV() (0x8C3B..0x8C3B) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_10F_11F_11F_REV" }
+    pub fn RGB9_E5() (0x8C3D..0x8C3D) pure { host expr "WebGL2RenderingContext.RGB9_E5" }
+    pub fn UNSIGNED_INT_5_9_9_9_REV() (0x8C3E..0x8C3E) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_5_9_9_9_REV" }
+    pub fn TRANSFORM_FEEDBACK_BUFFER_MODE() (0x8C7F..0x8C7F) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_BUFFER_MODE" }
+    pub fn MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS() (0x8C80..0x8C80) pure { host expr "WebGL2RenderingContext.MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS" }
+    pub fn TRANSFORM_FEEDBACK_VARYINGS() (0x8C83..0x8C83) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_VARYINGS" }
+    pub fn TRANSFORM_FEEDBACK_BUFFER_START() (0x8C84..0x8C84) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_BUFFER_START" }
+    pub fn TRANSFORM_FEEDBACK_BUFFER_SIZE() (0x8C85..0x8C85) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_BUFFER_SIZE" }
+    pub fn TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN() (0x8C88..0x8C88) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN" }
+    pub fn RASTERIZER_DISCARD() (0x8C89..0x8C89) pure { host expr "WebGL2RenderingContext.RASTERIZER_DISCARD" }
+    pub fn MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS() (0x8C8A..0x8C8A) pure { host expr "WebGL2RenderingContext.MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS" }
+    pub fn MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS() (0x8C8B..0x8C8B) pure { host expr "WebGL2RenderingContext.MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS" }
+    pub fn INTERLEAVED_ATTRIBS() (0x8C8C..0x8C8C) pure { host expr "WebGL2RenderingContext.INTERLEAVED_ATTRIBS" }
+    pub fn SEPARATE_ATTRIBS() (0x8C8D..0x8C8D) pure { host expr "WebGL2RenderingContext.SEPARATE_ATTRIBS" }
+    pub fn TRANSFORM_FEEDBACK_BUFFER() (0x8C8E..0x8C8E) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_BUFFER" }
+    pub fn TRANSFORM_FEEDBACK_BUFFER_BINDING() (0x8C8F..0x8C8F) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_BUFFER_BINDING" }
+    pub fn RGBA32UI() (0x8D70..0x8D70) pure { host expr "WebGL2RenderingContext.RGBA32UI" }
+    pub fn RGB32UI() (0x8D71..0x8D71) pure { host expr "WebGL2RenderingContext.RGB32UI" }
+    pub fn RGBA16UI() (0x8D76..0x8D76) pure { host expr "WebGL2RenderingContext.RGBA16UI" }
+    pub fn RGB16UI() (0x8D77..0x8D77) pure { host expr "WebGL2RenderingContext.RGB16UI" }
+    pub fn RGBA8UI() (0x8D7C..0x8D7C) pure { host expr "WebGL2RenderingContext.RGBA8UI" }
+    pub fn RGB8UI() (0x8D7D..0x8D7D) pure { host expr "WebGL2RenderingContext.RGB8UI" }
+    pub fn RGBA32I() (0x8D82..0x8D82) pure { host expr "WebGL2RenderingContext.RGBA32I" }
+    pub fn RGB32I() (0x8D83..0x8D83) pure { host expr "WebGL2RenderingContext.RGB32I" }
+    pub fn RGBA16I() (0x8D88..0x8D88) pure { host expr "WebGL2RenderingContext.RGBA16I" }
+    pub fn RGB16I() (0x8D89..0x8D89) pure { host expr "WebGL2RenderingContext.RGB16I" }
+    pub fn RGBA8I() (0x8D8E..0x8D8E) pure { host expr "WebGL2RenderingContext.RGBA8I" }
+    pub fn RGB8I() (0x8D8F..0x8D8F) pure { host expr "WebGL2RenderingContext.RGB8I" }
+    pub fn RED_INTEGER() (0x8D94..0x8D94) pure { host expr "WebGL2RenderingContext.RED_INTEGER" }
+    pub fn RGB_INTEGER() (0x8D98..0x8D98) pure { host expr "WebGL2RenderingContext.RGB_INTEGER" }
+    pub fn RGBA_INTEGER() (0x8D99..0x8D99) pure { host expr "WebGL2RenderingContext.RGBA_INTEGER" }
+    pub fn SAMPLER_2D_ARRAY() (0x8DC1..0x8DC1) pure { host expr "WebGL2RenderingContext.SAMPLER_2D_ARRAY" }
+    pub fn SAMPLER_2D_ARRAY_SHADOW() (0x8DC4..0x8DC4) pure { host expr "WebGL2RenderingContext.SAMPLER_2D_ARRAY_SHADOW" }
+    pub fn SAMPLER_CUBE_SHADOW() (0x8DC5..0x8DC5) pure { host expr "WebGL2RenderingContext.SAMPLER_CUBE_SHADOW" }
+    pub fn UNSIGNED_INT_VEC2() (0x8DC6..0x8DC6) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_VEC2" }
+    pub fn UNSIGNED_INT_VEC3() (0x8DC7..0x8DC7) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_VEC3" }
+    pub fn UNSIGNED_INT_VEC4() (0x8DC8..0x8DC8) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_VEC4" }
+    pub fn INT_SAMPLER_2D() (0x8DCA..0x8DCA) pure { host expr "WebGL2RenderingContext.INT_SAMPLER_2D" }
+    pub fn INT_SAMPLER_3D() (0x8DCB..0x8DCB) pure { host expr "WebGL2RenderingContext.INT_SAMPLER_3D" }
+    pub fn INT_SAMPLER_CUBE() (0x8DCC..0x8DCC) pure { host expr "WebGL2RenderingContext.INT_SAMPLER_CUBE" }
+    pub fn INT_SAMPLER_2D_ARRAY() (0x8DCF..0x8DCF) pure { host expr "WebGL2RenderingContext.INT_SAMPLER_2D_ARRAY" }
+    pub fn UNSIGNED_INT_SAMPLER_2D() (0x8DD2..0x8DD2) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_SAMPLER_2D" }
+    pub fn UNSIGNED_INT_SAMPLER_3D() (0x8DD3..0x8DD3) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_SAMPLER_3D" }
+    pub fn UNSIGNED_INT_SAMPLER_CUBE() (0x8DD4..0x8DD4) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_SAMPLER_CUBE" }
+    pub fn UNSIGNED_INT_SAMPLER_2D_ARRAY() (0x8DD7..0x8DD7) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_SAMPLER_2D_ARRAY" }
+    pub fn DEPTH_COMPONENT32F() (0x8CAC..0x8CAC) pure { host expr "WebGL2RenderingContext.DEPTH_COMPONENT32F" }
+    pub fn DEPTH32F_STENCIL8() (0x8CAD..0x8CAD) pure { host expr "WebGL2RenderingContext.DEPTH32F_STENCIL8" }
+    pub fn FLOAT_32_UNSIGNED_INT_24_8_REV() (0x8DAD..0x8DAD) pure { host expr "WebGL2RenderingContext.FLOAT_32_UNSIGNED_INT_24_8_REV" }
+    pub fn FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING() (0x8210..0x8210) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING" }
+    pub fn FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE() (0x8211..0x8211) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_RED_SIZE() (0x8212..0x8212) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_RED_SIZE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_GREEN_SIZE() (0x8213..0x8213) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_GREEN_SIZE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_BLUE_SIZE() (0x8214..0x8214) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_BLUE_SIZE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE() (0x8215..0x8215) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE() (0x8216..0x8216) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE" }
+    pub fn FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE() (0x8217..0x8217) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE" }
+    pub fn FRAMEBUFFER_DEFAULT() (0x8218..0x8218) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_DEFAULT" }
+    pub fn UNSIGNED_INT_24_8() (0x84FA..0x84FA) pure { host expr "WebGL2RenderingContext.UNSIGNED_INT_24_8" }
+    pub fn DEPTH24_STENCIL8() (0x88F0..0x88F0) pure { host expr "WebGL2RenderingContext.DEPTH24_STENCIL8" }
+    pub fn UNSIGNED_NORMALIZED() (0x8C17..0x8C17) pure { host expr "WebGL2RenderingContext.UNSIGNED_NORMALIZED" }
+    pub fn DRAW_FRAMEBUFFER_BINDING() (0x8CA6..0x8CA6) pure { host expr "WebGL2RenderingContext.DRAW_FRAMEBUFFER_BINDING" }
+    pub fn READ_FRAMEBUFFER() (0x8CA8..0x8CA8) pure { host expr "WebGL2RenderingContext.READ_FRAMEBUFFER" }
+    pub fn DRAW_FRAMEBUFFER() (0x8CA9..0x8CA9) pure { host expr "WebGL2RenderingContext.DRAW_FRAMEBUFFER" }
+    pub fn READ_FRAMEBUFFER_BINDING() (0x8CAA..0x8CAA) pure { host expr "WebGL2RenderingContext.READ_FRAMEBUFFER_BINDING" }
+    pub fn RENDERBUFFER_SAMPLES() (0x8CAB..0x8CAB) pure { host expr "WebGL2RenderingContext.RENDERBUFFER_SAMPLES" }
+    pub fn FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER() (0x8CD4..0x8CD4) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER" }
+    pub fn MAX_COLOR_ATTACHMENTS() (0x8CDF..0x8CDF) pure { host expr "WebGL2RenderingContext.MAX_COLOR_ATTACHMENTS" }
+    pub fn COLOR_ATTACHMENT1() (0x8CE1..0x8CE1) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT1" }
+    pub fn COLOR_ATTACHMENT2() (0x8CE2..0x8CE2) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT2" }
+    pub fn COLOR_ATTACHMENT3() (0x8CE3..0x8CE3) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT3" }
+    pub fn COLOR_ATTACHMENT4() (0x8CE4..0x8CE4) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT4" }
+    pub fn COLOR_ATTACHMENT5() (0x8CE5..0x8CE5) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT5" }
+    pub fn COLOR_ATTACHMENT6() (0x8CE6..0x8CE6) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT6" }
+    pub fn COLOR_ATTACHMENT7() (0x8CE7..0x8CE7) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT7" }
+    pub fn COLOR_ATTACHMENT8() (0x8CE8..0x8CE8) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT8" }
+    pub fn COLOR_ATTACHMENT9() (0x8CE9..0x8CE9) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT9" }
+    pub fn COLOR_ATTACHMENT10() (0x8CEA..0x8CEA) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT10" }
+    pub fn COLOR_ATTACHMENT11() (0x8CEB..0x8CEB) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT11" }
+    pub fn COLOR_ATTACHMENT12() (0x8CEC..0x8CEC) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT12" }
+    pub fn COLOR_ATTACHMENT13() (0x8CED..0x8CED) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT13" }
+    pub fn COLOR_ATTACHMENT14() (0x8CEE..0x8CEE) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT14" }
+    pub fn COLOR_ATTACHMENT15() (0x8CEF..0x8CEF) pure { host expr "WebGL2RenderingContext.COLOR_ATTACHMENT15" }
+    pub fn FRAMEBUFFER_INCOMPLETE_MULTISAMPLE() (0x8D56..0x8D56) pure { host expr "WebGL2RenderingContext.FRAMEBUFFER_INCOMPLETE_MULTISAMPLE" }
+    pub fn MAX_SAMPLES() (0x8D57..0x8D57) pure { host expr "WebGL2RenderingContext.MAX_SAMPLES" }
+    pub fn HALF_FLOAT() (0x140B..0x140B) pure { host expr "WebGL2RenderingContext.HALF_FLOAT" }
+    pub fn RG() (0x8227..0x8227) pure { host expr "WebGL2RenderingContext.RG" }
+    pub fn RG_INTEGER() (0x8228..0x8228) pure { host expr "WebGL2RenderingContext.RG_INTEGER" }
+    pub fn R8() (0x8229..0x8229) pure { host expr "WebGL2RenderingContext.R8" }
+    pub fn RG8() (0x822B..0x822B) pure { host expr "WebGL2RenderingContext.RG8" }
+    pub fn R16F() (0x822D..0x822D) pure { host expr "WebGL2RenderingContext.R16F" }
+    pub fn R32F() (0x822E..0x822E) pure { host expr "WebGL2RenderingContext.R32F" }
+    pub fn RG16F() (0x822F..0x822F) pure { host expr "WebGL2RenderingContext.RG16F" }
+    pub fn RG32F() (0x8230..0x8230) pure { host expr "WebGL2RenderingContext.RG32F" }
+    pub fn R8I() (0x8231..0x8231) pure { host expr "WebGL2RenderingContext.R8I" }
+    pub fn R8UI() (0x8232..0x8232) pure { host expr "WebGL2RenderingContext.R8UI" }
+    pub fn R16I() (0x8233..0x8233) pure { host expr "WebGL2RenderingContext.R16I" }
+    pub fn R16UI() (0x8234..0x8234) pure { host expr "WebGL2RenderingContext.R16UI" }
+    pub fn R32I() (0x8235..0x8235) pure { host expr "WebGL2RenderingContext.R32I" }
+    pub fn R32UI() (0x8236..0x8236) pure { host expr "WebGL2RenderingContext.R32UI" }
+    pub fn RG8I() (0x8237..0x8237) pure { host expr "WebGL2RenderingContext.RG8I" }
+    pub fn RG8UI() (0x8238..0x8238) pure { host expr "WebGL2RenderingContext.RG8UI" }
+    pub fn RG16I() (0x8239..0x8239) pure { host expr "WebGL2RenderingContext.RG16I" }
+    pub fn RG16UI() (0x823A..0x823A) pure { host expr "WebGL2RenderingContext.RG16UI" }
+    pub fn RG32I() (0x823B..0x823B) pure { host expr "WebGL2RenderingContext.RG32I" }
+    pub fn RG32UI() (0x823C..0x823C) pure { host expr "WebGL2RenderingContext.RG32UI" }
+    pub fn VERTEX_ARRAY_BINDING() (0x85B5..0x85B5) pure { host expr "WebGL2RenderingContext.VERTEX_ARRAY_BINDING" }
+    pub fn R8_SNORM() (0x8F94..0x8F94) pure { host expr "WebGL2RenderingContext.R8_SNORM" }
+    pub fn RG8_SNORM() (0x8F95..0x8F95) pure { host expr "WebGL2RenderingContext.RG8_SNORM" }
+    pub fn RGB8_SNORM() (0x8F96..0x8F96) pure { host expr "WebGL2RenderingContext.RGB8_SNORM" }
+    pub fn RGBA8_SNORM() (0x8F97..0x8F97) pure { host expr "WebGL2RenderingContext.RGBA8_SNORM" }
+    pub fn SIGNED_NORMALIZED() (0x8F9C..0x8F9C) pure { host expr "WebGL2RenderingContext.SIGNED_NORMALIZED" }
+    pub fn COPY_READ_BUFFER() (0x8F36..0x8F36) pure { host expr "WebGL2RenderingContext.COPY_READ_BUFFER" }
+    pub fn COPY_WRITE_BUFFER() (0x8F37..0x8F37) pure { host expr "WebGL2RenderingContext.COPY_WRITE_BUFFER" }
+    pub fn COPY_READ_BUFFER_BINDING() (0x8F36..0x8F36) pure { host expr "WebGL2RenderingContext.COPY_READ_BUFFER_BINDING" }
+    pub fn COPY_WRITE_BUFFER_BINDING() (0x8F37..0x8F37) pure { host expr "WebGL2RenderingContext.COPY_WRITE_BUFFER_BINDING" }
+    pub fn UNIFORM_BUFFER() (0x8A11..0x8A11) pure { host expr "WebGL2RenderingContext.UNIFORM_BUFFER" }
+    pub fn UNIFORM_BUFFER_BINDING() (0x8A28..0x8A28) pure { host expr "WebGL2RenderingContext.UNIFORM_BUFFER_BINDING" }
+    pub fn UNIFORM_BUFFER_START() (0x8A29..0x8A29) pure { host expr "WebGL2RenderingContext.UNIFORM_BUFFER_START" }
+    pub fn UNIFORM_BUFFER_SIZE() (0x8A2A..0x8A2A) pure { host expr "WebGL2RenderingContext.UNIFORM_BUFFER_SIZE" }
+    pub fn MAX_VERTEX_UNIFORM_BLOCKS() (0x8A2B..0x8A2B) pure { host expr "WebGL2RenderingContext.MAX_VERTEX_UNIFORM_BLOCKS" }
+    pub fn MAX_FRAGMENT_UNIFORM_BLOCKS() (0x8A2D..0x8A2D) pure { host expr "WebGL2RenderingContext.MAX_FRAGMENT_UNIFORM_BLOCKS" }
+    pub fn MAX_COMBINED_UNIFORM_BLOCKS() (0x8A2E..0x8A2E) pure { host expr "WebGL2RenderingContext.MAX_COMBINED_UNIFORM_BLOCKS" }
+    pub fn MAX_UNIFORM_BUFFER_BINDINGS() (0x8A2F..0x8A2F) pure { host expr "WebGL2RenderingContext.MAX_UNIFORM_BUFFER_BINDINGS" }
+    pub fn MAX_UNIFORM_BLOCK_SIZE() (0x8A30..0x8A30) pure { host expr "WebGL2RenderingContext.MAX_UNIFORM_BLOCK_SIZE" }
+    pub fn MAX_COMBINED_VERTEX_UNIFORM_COMPONENTS() (0x8A31..0x8A31) pure { host expr "WebGL2RenderingContext.MAX_COMBINED_VERTEX_UNIFORM_COMPONENTS" }
+    pub fn MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS() (0x8A33..0x8A33) pure { host expr "WebGL2RenderingContext.MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS" }
+    pub fn UNIFORM_BUFFER_OFFSET_ALIGNMENT() (0x8A34..0x8A34) pure { host expr "WebGL2RenderingContext.UNIFORM_BUFFER_OFFSET_ALIGNMENT" }
+    pub fn ACTIVE_UNIFORM_BLOCKS() (0x8A36..0x8A36) pure { host expr "WebGL2RenderingContext.ACTIVE_UNIFORM_BLOCKS" }
+    pub fn UNIFORM_TYPE() (0x8A37..0x8A37) pure { host expr "WebGL2RenderingContext.UNIFORM_TYPE" }
+    pub fn UNIFORM_SIZE() (0x8A38..0x8A38) pure { host expr "WebGL2RenderingContext.UNIFORM_SIZE" }
+    pub fn UNIFORM_BLOCK_INDEX() (0x8A3A..0x8A3A) pure { host expr "WebGL2RenderingContext.UNIFORM_BLOCK_INDEX" }
+    pub fn UNIFORM_OFFSET() (0x8A3B..0x8A3B) pure { host expr "WebGL2RenderingContext.UNIFORM_OFFSET" }
+    pub fn UNIFORM_ARRAY_STRIDE() (0x8A3C..0x8A3C) pure { host expr "WebGL2RenderingContext.UNIFORM_ARRAY_STRIDE" }
+    pub fn UNIFORM_MATRIX_STRIDE() (0x8A3D..0x8A3D) pure { host expr "WebGL2RenderingContext.UNIFORM_MATRIX_STRIDE" }
+    pub fn UNIFORM_IS_ROW_MAJOR() (0x8A3E..0x8A3E) pure { host expr "WebGL2RenderingContext.UNIFORM_IS_ROW_MAJOR" }
+    pub fn UNIFORM_BLOCK_BINDING() (0x8A3F..0x8A3F) pure { host expr "WebGL2RenderingContext.UNIFORM_BLOCK_BINDING" }
+    pub fn UNIFORM_BLOCK_DATA_SIZE() (0x8A40..0x8A40) pure { host expr "WebGL2RenderingContext.UNIFORM_BLOCK_DATA_SIZE" }
+    pub fn UNIFORM_BLOCK_ACTIVE_UNIFORMS() (0x8A42..0x8A42) pure { host expr "WebGL2RenderingContext.UNIFORM_BLOCK_ACTIVE_UNIFORMS" }
+    pub fn UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES() (0x8A43..0x8A43) pure { host expr "WebGL2RenderingContext.UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES" }
+    pub fn UNIFORM_BLOCK_REFERENCED_BY_VERTEX_SHADER() (0x8A44..0x8A44) pure { host expr "WebGL2RenderingContext.UNIFORM_BLOCK_REFERENCED_BY_VERTEX_SHADER" }
+    pub fn UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER() (0x8A46..0x8A46) pure { host expr "WebGL2RenderingContext.UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER" }
+    pub fn INVALID_INDEX() (0xFFFFFFFF..0xFFFFFFFF) pure { host expr "WebGL2RenderingContext.INVALID_INDEX" }
+    pub fn MAX_VERTEX_OUTPUT_COMPONENTS() (0x9122..0x9122) pure { host expr "WebGL2RenderingContext.MAX_VERTEX_OUTPUT_COMPONENTS" }
+    pub fn MAX_FRAGMENT_INPUT_COMPONENTS() (0x9125..0x9125) pure { host expr "WebGL2RenderingContext.MAX_FRAGMENT_INPUT_COMPONENTS" }
+    pub fn MAX_SERVER_WAIT_TIMEOUT() (0x9111..0x9111) pure { host expr "WebGL2RenderingContext.MAX_SERVER_WAIT_TIMEOUT" }
+    pub fn OBJECT_TYPE() (0x9112..0x9112) pure { host expr "WebGL2RenderingContext.OBJECT_TYPE" }
+    pub fn SYNC_CONDITION() (0x9113..0x9113) pure { host expr "WebGL2RenderingContext.SYNC_CONDITION" }
+    pub fn SYNC_STATUS() (0x9114..0x9114) pure { host expr "WebGL2RenderingContext.SYNC_STATUS" }
+    pub fn SYNC_FLAGS() (0x9115..0x9115) pure { host expr "WebGL2RenderingContext.SYNC_FLAGS" }
+    pub fn SYNC_FENCE() (0x9116..0x9116) pure { host expr "WebGL2RenderingContext.SYNC_FENCE" }
+    pub fn SYNC_GPU_COMMANDS_COMPLETE() (0x9117..0x9117) pure { host expr "WebGL2RenderingContext.SYNC_GPU_COMMANDS_COMPLETE" }
+    pub fn UNSIGNALED() (0x9118..0x9118) pure { host expr "WebGL2RenderingContext.UNSIGNALED" }
+    pub fn SIGNALED() (0x9119..0x9119) pure { host expr "WebGL2RenderingContext.SIGNALED" }
+    pub fn ALREADY_SIGNALED() (0x911A..0x911A) pure { host expr "WebGL2RenderingContext.ALREADY_SIGNALED" }
+    pub fn TIMEOUT_EXPIRED() (0x911B..0x911B) pure { host expr "WebGL2RenderingContext.TIMEOUT_EXPIRED" }
+    pub fn CONDITION_SATISFIED() (0x911C..0x911C) pure { host expr "WebGL2RenderingContext.CONDITION_SATISFIED" }
+    pub fn WAIT_FAILED() (0x911D..0x911D) pure { host expr "WebGL2RenderingContext.WAIT_FAILED" }
+    pub fn SYNC_FLUSH_COMMANDS_BIT() (0x00000001..0x00000001) pure { host expr "WebGL2RenderingContext.SYNC_FLUSH_COMMANDS_BIT" }
+    pub fn VERTEX_ATTRIB_ARRAY_DIVISOR() (0x88FE..0x88FE) pure { host expr "WebGL2RenderingContext.VERTEX_ATTRIB_ARRAY_DIVISOR" }
+    pub fn ANY_SAMPLES_PASSED() (0x8C2F..0x8C2F) pure { host expr "WebGL2RenderingContext.ANY_SAMPLES_PASSED" }
+    pub fn ANY_SAMPLES_PASSED_CONSERVATIVE() (0x8D6A..0x8D6A) pure { host expr "WebGL2RenderingContext.ANY_SAMPLES_PASSED_CONSERVATIVE" }
+    pub fn SAMPLER_BINDING() (0x8919..0x8919) pure { host expr "WebGL2RenderingContext.SAMPLER_BINDING" }
+    pub fn RGB10_A2UI() (0x906F..0x906F) pure { host expr "WebGL2RenderingContext.RGB10_A2UI" }
+    pub fn INT_2_10_10_10_REV() (0x8D9F..0x8D9F) pure { host expr "WebGL2RenderingContext.INT_2_10_10_10_REV" }
+    pub fn TRANSFORM_FEEDBACK() (0x8E22..0x8E22) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK" }
+    pub fn TRANSFORM_FEEDBACK_PAUSED() (0x8E23..0x8E23) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_PAUSED" }
+    pub fn TRANSFORM_FEEDBACK_ACTIVE() (0x8E24..0x8E24) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_ACTIVE" }
+    pub fn TRANSFORM_FEEDBACK_BINDING() (0x8E25..0x8E25) pure { host expr "WebGL2RenderingContext.TRANSFORM_FEEDBACK_BINDING" }
+    pub fn TEXTURE_IMMUTABLE_FORMAT() (0x912F..0x912F) pure { host expr "WebGL2RenderingContext.TEXTURE_IMMUTABLE_FORMAT" }
+    pub fn MAX_ELEMENT_INDEX() (0x8D6B..0x8D6B) pure { host expr "WebGL2RenderingContext.MAX_ELEMENT_INDEX" }
+    pub fn TEXTURE_IMMUTABLE_LEVELS() (0x82DF..0x82DF) pure { host expr "WebGL2RenderingContext.TEXTURE_IMMUTABLE_LEVELS" }
+    pub fn TIMEOUT_IGNORED() (-1..-1) pure { host expr "WebGL2RenderingContext.TIMEOUT_IGNORED" }
+    pub fn MAX_CLIENT_WAIT_TIMEOUT_WEBGL() (0x9247..0x9247) pure { host expr "WebGL2RenderingContext.MAX_CLIENT_WAIT_TIMEOUT_WEBGL" }
+    pub fn copyBufferSubData(self ∈ browser.WebGL2RenderingContext, readTarget ∈ 0..2^32-1, writeTarget ∈ 0..2^32-1, readOffset ∈ -2^53+1..2^53-1, writeOffset ∈ -2^53+1..2^53-1, size ∈ -2^53+1..2^53-1) () { host stmt "${self}.copyBufferSubData(${readTarget}, ${writeTarget}, ${readOffset}, ${writeOffset}, ${size})" }
+    pub fn getBufferSubData(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, srcByteOffset ∈ -2^53+1..2^53-1, dstBuffer ∈ Array(0..255)) () { host stmt "${self}.getBufferSubData(${target}, ${srcByteOffset}, ${dstBuffer})" }
+    pub fn getBufferSubData4(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, srcByteOffset ∈ -2^53+1..2^53-1, dstBuffer ∈ Array(0..255), dstOffset ∈ 0..2^53-1) () { host stmt "${self}.getBufferSubData(${target}, ${srcByteOffset}, ${dstBuffer}, ${dstOffset})" }
+    pub fn getBufferSubData5(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, srcByteOffset ∈ -2^53+1..2^53-1, dstBuffer ∈ Array(0..255), dstOffset ∈ 0..2^53-1, length ∈ 0..2^32-1) () { host stmt "${self}.getBufferSubData(${target}, ${srcByteOffset}, ${dstBuffer}, ${dstOffset}, ${length})" }
+    pub fn blitFramebuffer(self ∈ browser.WebGL2RenderingContext, srcX0 ∈ -2^31..2^31-1, srcY0 ∈ -2^31..2^31-1, srcX1 ∈ -2^31..2^31-1, srcY1 ∈ -2^31..2^31-1, dstX0 ∈ -2^31..2^31-1, dstY0 ∈ -2^31..2^31-1, dstX1 ∈ -2^31..2^31-1, dstY1 ∈ -2^31..2^31-1, mask ∈ 0..2^32-1, filter ∈ 0..2^32-1) () { host stmt "${self}.blitFramebuffer(${srcX0}, ${srcY0}, ${srcX1}, ${srcY1}, ${dstX0}, ${dstY0}, ${dstX1}, ${dstY1}, ${mask}, ${filter})" }
+    pub fn framebufferTextureLayer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, texture ∈ browser.WebGLTexture, level ∈ -2^31..2^31-1, layer ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTextureLayer(${target}, ${attachment}, ${texture}, ${level}, ${layer})" }
+    pub fn framebufferTextureLayer_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, level ∈ -2^31..2^31-1, layer ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTextureLayer(${target}, ${attachment}, null, ${level}, ${layer})" }
+    pub fn invalidateFramebuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachments ∈ Array(0..2^32-1)) () ensure attachments' == attachments && attachments' ↦ _ { host stmt "${self}.invalidateFramebuffer(${target}, ${attachments})" }
+    pub fn invalidateSubFramebuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachments ∈ Array(0..2^32-1), x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () ensure attachments' == attachments && attachments' ↦ _ { host stmt "${self}.invalidateSubFramebuffer(${target}, ${attachments}, ${x}, ${y}, ${width}, ${height})" }
+    pub fn readBuffer(self ∈ browser.WebGL2RenderingContext, src ∈ 0..2^32-1) () { host stmt "${self}.readBuffer(${src})" }
+    pub fn getInternalformatParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, internalformat ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getInternalformatParameter(${target}, ${internalformat}, ${pname})" }
+    pub fn renderbufferStorageMultisample(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, samples ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.renderbufferStorageMultisample(${target}, ${samples}, ${internalformat}, ${width}, ${height})" }
+    pub fn texStorage2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, levels ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.texStorage2D(${target}, ${levels}, ${internalformat}, ${width}, ${height})" }
+    pub fn texStorage3D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, levels ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1) () { host stmt "${self}.texStorage3D(${target}, ${levels}, ${internalformat}, ${width}, ${height}, ${depth})" }
+    pub fn texImage3D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, pboOffset ∈ -2^53+1..2^53-1) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${pboOffset})" }
+    pub fn texImage3D_ImageBitmap(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageBitmap) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage3D_ImageData(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageData) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage3D_HTMLImageElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLImageElement) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage3D_HTMLCanvasElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLCanvasElement) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage3D_HTMLVideoElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLVideoElement) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage3D_OffscreenCanvas(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.OffscreenCanvas) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage3D_VideoFrame(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.VideoFrame) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage3D_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, srcData ∈ Array(0..255)) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${srcData})" }
+    pub fn texImage3D_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, null)" }
+    pub fn texImage3D11(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.texImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${format}, ${type}, ${srcData}, ${srcOffset})" }
+    pub fn texSubImage3D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, pboOffset ∈ -2^53+1..2^53-1) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${pboOffset})" }
+    pub fn texSubImage3D_ImageBitmap(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageBitmap) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage3D_ImageData(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageData) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage3D_HTMLImageElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLImageElement) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage3D_HTMLCanvasElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLCanvasElement) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage3D_HTMLVideoElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLVideoElement) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage3D_OffscreenCanvas(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.OffscreenCanvas) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage3D_VideoFrame(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.VideoFrame) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage3D_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, srcData ∈ Array(0..255)) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${srcData})" }
+    pub fn texSubImage3D_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, null)" }
+    pub fn texSubImage3D12(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, ${srcData}, ${srcOffset})" }
+    pub fn texSubImage3D12_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, srcOffset ∈ 0..2^53-1) () { host stmt "${self}.texSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${type}, null, ${srcOffset})" }
+    pub fn copyTexSubImage3D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.copyTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${x}, ${y}, ${width}, ${height})" }
+    pub fn compressedTexImage3D9(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, imageSize ∈ -2^31..2^31-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.compressedTexImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${imageSize}, ${offset})" }
+    pub fn compressedTexImage3D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, srcData ∈ Array(0..255)) () { host stmt "${self}.compressedTexImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${srcData})" }
+    pub fn compressedTexImage3D9_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.compressedTexImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${srcData}, ${srcOffset})" }
+    pub fn compressedTexImage3D10(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1, srcLengthOverride ∈ 0..2^32-1) () { host stmt "${self}.compressedTexImage3D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${depth}, ${border}, ${srcData}, ${srcOffset}, ${srcLengthOverride})" }
+    pub fn compressedTexSubImage3D11(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, imageSize ∈ -2^31..2^31-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.compressedTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${imageSize}, ${offset})" }
+    pub fn compressedTexSubImage3D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255)) () { host stmt "${self}.compressedTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${srcData})" }
+    pub fn compressedTexSubImage3D11_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.compressedTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${srcData}, ${srcOffset})" }
+    pub fn compressedTexSubImage3D12(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1, srcLengthOverride ∈ 0..2^32-1) () { host stmt "${self}.compressedTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${srcData}, ${srcOffset}, ${srcLengthOverride})" }
+    pub fn getFragDataLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ String) (-2^31..2^31-1) { host expr "${self}.getFragDataLocation(${program}, ${name})" }
+    pub fn uniform1ui(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, v0 ∈ 0..2^32-1) () { host stmt "${self}.uniform1ui(${location}, ${v0})" }
+    pub fn uniform1ui_null(self ∈ browser.WebGL2RenderingContext, v0 ∈ 0..2^32-1) () { host stmt "${self}.uniform1ui(null, ${v0})" }
+    pub fn uniform2ui(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, v0 ∈ 0..2^32-1, v1 ∈ 0..2^32-1) () { host stmt "${self}.uniform2ui(${location}, ${v0}, ${v1})" }
+    pub fn uniform2ui_null(self ∈ browser.WebGL2RenderingContext, v0 ∈ 0..2^32-1, v1 ∈ 0..2^32-1) () { host stmt "${self}.uniform2ui(null, ${v0}, ${v1})" }
+    pub fn uniform3ui(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, v0 ∈ 0..2^32-1, v1 ∈ 0..2^32-1, v2 ∈ 0..2^32-1) () { host stmt "${self}.uniform3ui(${location}, ${v0}, ${v1}, ${v2})" }
+    pub fn uniform3ui_null(self ∈ browser.WebGL2RenderingContext, v0 ∈ 0..2^32-1, v1 ∈ 0..2^32-1, v2 ∈ 0..2^32-1) () { host stmt "${self}.uniform3ui(null, ${v0}, ${v1}, ${v2})" }
+    pub fn uniform4ui(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, v0 ∈ 0..2^32-1, v1 ∈ 0..2^32-1, v2 ∈ 0..2^32-1, v3 ∈ 0..2^32-1) () { host stmt "${self}.uniform4ui(${location}, ${v0}, ${v1}, ${v2}, ${v3})" }
+    pub fn uniform4ui_null(self ∈ browser.WebGL2RenderingContext, v0 ∈ 0..2^32-1, v1 ∈ 0..2^32-1, v2 ∈ 0..2^32-1, v3 ∈ 0..2^32-1) () { host stmt "${self}.uniform4ui(null, ${v0}, ${v1}, ${v2}, ${v3})" }
+    pub fn uniform1uiv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform1uiv(${location}, ${data})" }
+    pub fn uniform1uiv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform1uiv(null, ${data})" }
+    pub fn uniform1uiv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform1uiv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform1uiv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform1uiv(null, ${data}, ${srcOffset})" }
+    pub fn uniform1uiv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform1uiv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform1uiv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform1uiv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform2uiv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform2uiv(${location}, ${data})" }
+    pub fn uniform2uiv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform2uiv(null, ${data})" }
+    pub fn uniform2uiv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform2uiv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform2uiv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform2uiv(null, ${data}, ${srcOffset})" }
+    pub fn uniform2uiv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform2uiv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform2uiv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform2uiv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform3uiv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform3uiv(${location}, ${data})" }
+    pub fn uniform3uiv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform3uiv(null, ${data})" }
+    pub fn uniform3uiv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform3uiv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform3uiv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform3uiv(null, ${data}, ${srcOffset})" }
+    pub fn uniform3uiv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform3uiv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform3uiv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform3uiv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform4uiv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform4uiv(${location}, ${data})" }
+    pub fn uniform4uiv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1)) () { host stmt "${self}.uniform4uiv(null, ${data})" }
+    pub fn uniform4uiv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform4uiv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform4uiv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform4uiv(null, ${data}, ${srcOffset})" }
+    pub fn uniform4uiv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform4uiv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform4uiv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform4uiv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3x2fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix3x2fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix3x2fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix3x2fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix3x2fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3x2fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix3x2fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix3x2fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix3x2fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix3x2fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix3x2fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3x2fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix3x2fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix3x2fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3x2fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix3x2fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3x2fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3x2fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4x2fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix4x2fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix4x2fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix4x2fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix4x2fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4x2fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix4x2fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix4x2fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix4x2fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix4x2fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix4x2fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4x2fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix4x2fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix4x2fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4x2fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix4x2fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4x2fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4x2fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2x3fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix2x3fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix2x3fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix2x3fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix2x3fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2x3fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix2x3fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix2x3fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix2x3fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix2x3fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix2x3fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2x3fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix2x3fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix2x3fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2x3fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix2x3fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2x3fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2x3fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4x3fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix4x3fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix4x3fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix4x3fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix4x3fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4x3fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix4x3fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix4x3fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix4x3fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix4x3fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix4x3fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4x3fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix4x3fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix4x3fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4x3fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix4x3fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4x3fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4x3fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2x4fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix2x4fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix2x4fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix2x4fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix2x4fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2x4fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix2x4fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix2x4fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix2x4fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix2x4fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix2x4fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2x4fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix2x4fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix2x4fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2x4fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix2x4fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2x4fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2x4fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3x4fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix3x4fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix3x4fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix3x4fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix3x4fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3x4fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix3x4fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix3x4fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix3x4fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix3x4fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix3x4fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3x4fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix3x4fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix3x4fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3x4fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix3x4fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3x4fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3x4fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn vertexAttribI4i(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, z ∈ -2^31..2^31-1, w ∈ -2^31..2^31-1) () { host stmt "${self}.vertexAttribI4i(${index}, ${x}, ${y}, ${z}, ${w})" }
+    pub fn vertexAttribI4iv(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.vertexAttribI4iv(${index}, ${values})" }
+    pub fn vertexAttribI4ui(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, x ∈ 0..2^32-1, y ∈ 0..2^32-1, z ∈ 0..2^32-1, w ∈ 0..2^32-1) () { host stmt "${self}.vertexAttribI4ui(${index}, ${x}, ${y}, ${z}, ${w})" }
+    pub fn vertexAttribI4uiv(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, values ∈ Array(0..2^32-1)) () { host stmt "${self}.vertexAttribI4uiv(${index}, ${values})" }
+    pub fn vertexAttribIPointer(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, size ∈ -2^31..2^31-1, type ∈ 0..2^32-1, stride ∈ -2^31..2^31-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.vertexAttribIPointer(${index}, ${size}, ${type}, ${stride}, ${offset})" }
+    pub fn vertexAttribDivisor(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, divisor ∈ 0..2^32-1) () { host stmt "${self}.vertexAttribDivisor(${index}, ${divisor})" }
+    pub fn drawArraysInstanced(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1, first ∈ -2^31..2^31-1, count ∈ -2^31..2^31-1, instanceCount ∈ -2^31..2^31-1) () { host stmt "${self}.drawArraysInstanced(${mode}, ${first}, ${count}, ${instanceCount})" }
+    pub fn drawElementsInstanced(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1, count ∈ -2^31..2^31-1, type ∈ 0..2^32-1, offset ∈ -2^53+1..2^53-1, instanceCount ∈ -2^31..2^31-1) () { host stmt "${self}.drawElementsInstanced(${mode}, ${count}, ${type}, ${offset}, ${instanceCount})" }
+    pub fn drawRangeElements(self ∈ browser.WebGL2RenderingContext, mode ∈ 0..2^32-1, start ∈ 0..2^32-1, end ∈ 0..2^32-1, count ∈ -2^31..2^31-1, type ∈ 0..2^32-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.drawRangeElements(${mode}, ${start}, ${end}, ${count}, ${type}, ${offset})" }
+    pub fn drawBuffers(self ∈ browser.WebGL2RenderingContext, buffers ∈ Array(0..2^32-1)) () ensure buffers' == buffers && buffers' ↦ _ { host stmt "${self}.drawBuffers(${buffers})" }
+    pub fn clearBufferfv(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(F64)) () { host stmt "${self}.clearBufferfv(${buffer}, ${drawbuffer}, new Float32Array(${values}))" }
+    pub fn clearBufferfv_F64s(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(F64)) () ensure values' == values && values' ↦ _ { host stmt "${self}.clearBufferfv(${buffer}, ${drawbuffer}, ${values})" }
+    pub fn clearBufferfv4(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.clearBufferfv(${buffer}, ${drawbuffer}, new Float32Array(${values}), ${srcOffset})" }
+    pub fn clearBufferfv4_Int(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure values' == values && values' ↦ _ { host stmt "${self}.clearBufferfv(${buffer}, ${drawbuffer}, ${values}, ${srcOffset})" }
+    pub fn clearBufferiv(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.clearBufferiv(${buffer}, ${drawbuffer}, ${values})" }
+    pub fn clearBufferiv4(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.clearBufferiv(${buffer}, ${drawbuffer}, ${values}, ${srcOffset})" }
+    pub fn clearBufferuiv(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(0..2^32-1)) () { host stmt "${self}.clearBufferuiv(${buffer}, ${drawbuffer}, ${values})" }
+    pub fn clearBufferuiv4(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, values ∈ Array(0..2^32-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.clearBufferuiv(${buffer}, ${drawbuffer}, ${values}, ${srcOffset})" }
+    pub fn clearBufferfi(self ∈ browser.WebGL2RenderingContext, buffer ∈ 0..2^32-1, drawbuffer ∈ -2^31..2^31-1, depth ∈ F64, stencil ∈ -2^31..2^31-1) () { host stmt "${self}.clearBufferfi(${buffer}, ${drawbuffer}, ${depth}, ${stencil})" }
+    pub fn createQuery(self ∈ browser.WebGL2RenderingContext) (browser.WebGLQuery) { host expr "${self}.createQuery()" }
+    pub fn deleteQuery(self ∈ browser.WebGL2RenderingContext, query ∈ browser.WebGLQuery) () { host stmt "${self}.deleteQuery(${query})" }
+    pub fn deleteQuery_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteQuery(null)" }
+    pub fn isQuery(self ∈ browser.WebGL2RenderingContext, query ∈ browser.WebGLQuery) (Bool) { host expr "${self}.isQuery(${query})" }
+    pub fn isQuery_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isQuery(null)" }
+    pub fn beginQuery(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, query ∈ browser.WebGLQuery) () { host stmt "${self}.beginQuery(${target}, ${query})" }
+    pub fn endQuery(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.endQuery(${target})" }
+    pub fn getQuery(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1) (Option(browser.WebGLQuery)) { host expr "${self}.getQuery(${target}, ${pname})" }
+    pub fn getQueryParameter(self ∈ browser.WebGL2RenderingContext, query ∈ browser.WebGLQuery, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getQueryParameter(${query}, ${pname})" }
+    pub fn createSampler(self ∈ browser.WebGL2RenderingContext) (browser.WebGLSampler) { host expr "${self}.createSampler()" }
+    pub fn deleteSampler(self ∈ browser.WebGL2RenderingContext, sampler ∈ browser.WebGLSampler) () { host stmt "${self}.deleteSampler(${sampler})" }
+    pub fn deleteSampler_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteSampler(null)" }
+    pub fn isSampler(self ∈ browser.WebGL2RenderingContext, sampler ∈ browser.WebGLSampler) (Bool) { host expr "${self}.isSampler(${sampler})" }
+    pub fn isSampler_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isSampler(null)" }
+    pub fn bindSampler(self ∈ browser.WebGL2RenderingContext, unit ∈ 0..2^32-1, sampler ∈ browser.WebGLSampler) () { host stmt "${self}.bindSampler(${unit}, ${sampler})" }
+    pub fn bindSampler_null(self ∈ browser.WebGL2RenderingContext, unit ∈ 0..2^32-1) () { host stmt "${self}.bindSampler(${unit}, null)" }
+    pub fn samplerParameteri(self ∈ browser.WebGL2RenderingContext, sampler ∈ browser.WebGLSampler, pname ∈ 0..2^32-1, param ∈ -2^31..2^31-1) () { host stmt "${self}.samplerParameteri(${sampler}, ${pname}, ${param})" }
+    pub fn samplerParameterf(self ∈ browser.WebGL2RenderingContext, sampler ∈ browser.WebGLSampler, pname ∈ 0..2^32-1, param ∈ F64) () { host stmt "${self}.samplerParameterf(${sampler}, ${pname}, ${param})" }
+    pub fn getSamplerParameter(self ∈ browser.WebGL2RenderingContext, sampler ∈ browser.WebGLSampler, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getSamplerParameter(${sampler}, ${pname})" }
+    pub fn fenceSync(self ∈ browser.WebGL2RenderingContext, condition ∈ 0..2^32-1, flags ∈ 0..2^32-1) (Option(browser.WebGLSync)) { host expr "${self}.fenceSync(${condition}, ${flags})" }
+    pub fn isSync(self ∈ browser.WebGL2RenderingContext, sync ∈ browser.WebGLSync) (Bool) { host expr "${self}.isSync(${sync})" }
+    pub fn isSync_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isSync(null)" }
+    pub fn deleteSync(self ∈ browser.WebGL2RenderingContext, sync ∈ browser.WebGLSync) () { host stmt "${self}.deleteSync(${sync})" }
+    pub fn deleteSync_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteSync(null)" }
+    pub fn clientWaitSync(self ∈ browser.WebGL2RenderingContext, sync ∈ browser.WebGLSync, flags ∈ 0..2^32-1, timeout ∈ 0..2^53-1) (0..2^32-1) { host expr "${self}.clientWaitSync(${sync}, ${flags}, ${timeout})" }
+    pub fn waitSync(self ∈ browser.WebGL2RenderingContext, sync ∈ browser.WebGLSync, flags ∈ 0..2^32-1, timeout ∈ -2^53+1..2^53-1) () { host stmt "${self}.waitSync(${sync}, ${flags}, ${timeout})" }
+    pub fn getSyncParameter(self ∈ browser.WebGL2RenderingContext, sync ∈ browser.WebGLSync, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getSyncParameter(${sync}, ${pname})" }
+    pub fn createTransformFeedback(self ∈ browser.WebGL2RenderingContext) (browser.WebGLTransformFeedback) { host expr "${self}.createTransformFeedback()" }
+    pub fn deleteTransformFeedback(self ∈ browser.WebGL2RenderingContext, tf ∈ browser.WebGLTransformFeedback) () { host stmt "${self}.deleteTransformFeedback(${tf})" }
+    pub fn deleteTransformFeedback_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteTransformFeedback(null)" }
+    pub fn isTransformFeedback(self ∈ browser.WebGL2RenderingContext, tf ∈ browser.WebGLTransformFeedback) (Bool) { host expr "${self}.isTransformFeedback(${tf})" }
+    pub fn isTransformFeedback_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isTransformFeedback(null)" }
+    pub fn bindTransformFeedback(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, tf ∈ browser.WebGLTransformFeedback) () { host stmt "${self}.bindTransformFeedback(${target}, ${tf})" }
+    pub fn bindTransformFeedback_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindTransformFeedback(${target}, null)" }
+    pub fn beginTransformFeedback(self ∈ browser.WebGL2RenderingContext, primitiveMode ∈ 0..2^32-1) () { host stmt "${self}.beginTransformFeedback(${primitiveMode})" }
+    pub fn endTransformFeedback(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.endTransformFeedback()" }
+    pub fn transformFeedbackVaryings(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, varyings ∈ Array(String), bufferMode ∈ 0..2^32-1) () ensure varyings' == varyings && varyings' ↦ _ { host stmt "${self}.transformFeedbackVaryings(${program}, ${varyings}, ${bufferMode})" }
+    pub fn getTransformFeedbackVarying(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1) (Option(browser.WebGLActiveInfo)) { host expr "${self}.getTransformFeedbackVarying(${program}, ${index})" }
+    pub fn pauseTransformFeedback(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.pauseTransformFeedback()" }
+    pub fn resumeTransformFeedback(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.resumeTransformFeedback()" }
+    pub fn bindBufferBase(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1, buffer ∈ browser.WebGLBuffer) () { host stmt "${self}.bindBufferBase(${target}, ${index}, ${buffer})" }
+    pub fn bindBufferBase_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1) () { host stmt "${self}.bindBufferBase(${target}, ${index}, null)" }
+    pub fn bindBufferRange(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1, buffer ∈ browser.WebGLBuffer, offset ∈ -2^53+1..2^53-1, size ∈ -2^53+1..2^53-1) () { host stmt "${self}.bindBufferRange(${target}, ${index}, ${buffer}, ${offset}, ${size})" }
+    pub fn bindBufferRange_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1, offset ∈ -2^53+1..2^53-1, size ∈ -2^53+1..2^53-1) () { host stmt "${self}.bindBufferRange(${target}, ${index}, null, ${offset}, ${size})" }
+    pub fn getIndexedParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getIndexedParameter(${target}, ${index})" }
+    pub fn getUniformIndices(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformNames ∈ Array(String)) (r ∈ Option(Array(0..2^32-1))) ensure uniformNames' == uniformNames && uniformNames' ↦ _ && r ↦ _ { host expr "${self}.getUniformIndices(${program}, ${uniformNames})" }
+    pub fn getActiveUniforms(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformIndices ∈ Array(0..2^32-1), pname ∈ 0..2^32-1) (browser.Value) ensure uniformIndices' == uniformIndices && uniformIndices' ↦ _ { host expr "${self}.getActiveUniforms(${program}, ${uniformIndices}, ${pname})" }
+    pub fn getUniformBlockIndex(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockName ∈ String) (0..2^32-1) { host expr "${self}.getUniformBlockIndex(${program}, ${uniformBlockName})" }
+    pub fn getActiveUniformBlockParameter(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockIndex ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getActiveUniformBlockParameter(${program}, ${uniformBlockIndex}, ${pname})" }
+    pub fn getActiveUniformBlockName(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockIndex ∈ 0..2^32-1) (Option(String)) { host expr "${self}.getActiveUniformBlockName(${program}, ${uniformBlockIndex})" }
+    pub fn uniformBlockBinding(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockIndex ∈ 0..2^32-1, uniformBlockBinding ∈ 0..2^32-1) () { host stmt "${self}.uniformBlockBinding(${program}, ${uniformBlockIndex}, ${uniformBlockBinding})" }
+    pub fn createVertexArray(self ∈ browser.WebGL2RenderingContext) (browser.WebGLVertexArrayObject) { host expr "${self}.createVertexArray()" }
+    pub fn deleteVertexArray(self ∈ browser.WebGL2RenderingContext, vertexArray ∈ browser.WebGLVertexArrayObject) () { host stmt "${self}.deleteVertexArray(${vertexArray})" }
+    pub fn deleteVertexArray_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.deleteVertexArray(null)" }
+    pub fn isVertexArray(self ∈ browser.WebGL2RenderingContext, vertexArray ∈ browser.WebGLVertexArrayObject) (Bool) { host expr "${self}.isVertexArray(${vertexArray})" }
+    pub fn isVertexArray_null(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isVertexArray(null)" }
+    pub fn bindVertexArray(self ∈ browser.WebGL2RenderingContext, `array` ∈ browser.WebGLVertexArrayObject) () { host stmt "${self}.bindVertexArray(${array})" }
+    pub fn bindVertexArray_null(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.bindVertexArray(null)" }
+    pub fn bufferData(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, size ∈ -2^53+1..2^53-1, usage ∈ 0..2^32-1) () { host stmt "${self}.bufferData(${target}, ${size}, ${usage})" }
+    pub fn bufferData_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, srcData ∈ Array(0..255), usage ∈ 0..2^32-1) () { host stmt "${self}.bufferData(${target}, ${srcData}, ${usage})" }
+    pub fn bufferData_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, usage ∈ 0..2^32-1) () { host stmt "${self}.bufferData(${target}, null, ${usage})" }
+    pub fn bufferData4(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, srcData ∈ Array(0..255), usage ∈ 0..2^32-1, srcOffset ∈ 0..2^53-1) () { host stmt "${self}.bufferData(${target}, ${srcData}, ${usage}, ${srcOffset})" }
+    pub fn bufferData5(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, srcData ∈ Array(0..255), usage ∈ 0..2^32-1, srcOffset ∈ 0..2^53-1, length ∈ 0..2^32-1) () { host stmt "${self}.bufferData(${target}, ${srcData}, ${usage}, ${srcOffset}, ${length})" }
+    pub fn bufferSubData(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, dstByteOffset ∈ -2^53+1..2^53-1, srcData ∈ Array(0..255)) () { host stmt "${self}.bufferSubData(${target}, ${dstByteOffset}, ${srcData})" }
+    pub fn bufferSubData4(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, dstByteOffset ∈ -2^53+1..2^53-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.bufferSubData(${target}, ${dstByteOffset}, ${srcData}, ${srcOffset})" }
+    pub fn bufferSubData5(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, dstByteOffset ∈ -2^53+1..2^53-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1, length ∈ 0..2^32-1) () { host stmt "${self}.bufferSubData(${target}, ${dstByteOffset}, ${srcData}, ${srcOffset}, ${length})" }
+    pub fn texImage2D9(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, pixels ∈ Array(0..255)) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${pixels})" }
+    pub fn texImage2D9_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, null)" }
+    pub fn texImage2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageBitmap) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D_Int(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageData) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D_Int_Int(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLImageElement) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D_Int_Int_HTMLCanvasElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLCanvasElement) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D_Int_Int_HTMLVideoElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLVideoElement) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D_Int_Int_OffscreenCanvas(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.OffscreenCanvas) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D_Int_Int_VideoFrame(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.VideoFrame) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D9_Int(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, pboOffset ∈ -2^53+1..2^53-1) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${pboOffset})" }
+    pub fn texImage2D9_ImageBitmap(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageBitmap) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D9_ImageData(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageData) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D9_HTMLImageElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLImageElement) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D9_HTMLCanvasElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLCanvasElement) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D9_HTMLVideoElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLVideoElement) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D9_OffscreenCanvas(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.OffscreenCanvas) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D9_VideoFrame(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.VideoFrame) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${source})" }
+    pub fn texImage2D10(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.texImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${format}, ${type}, ${srcData}, ${srcOffset})" }
+    pub fn texSubImage2D9(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, pixels ∈ Array(0..255)) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${pixels})" }
+    pub fn texSubImage2D9_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, null)" }
+    pub fn texSubImage2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageBitmap) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D_Int(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageData) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D_Int_Int(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLImageElement) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D_Int_Int_HTMLCanvasElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLCanvasElement) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D_Int_Int_HTMLVideoElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLVideoElement) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D_Int_Int_OffscreenCanvas(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.OffscreenCanvas) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D_Int_Int_VideoFrame(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.VideoFrame) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D9_Int(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, pboOffset ∈ -2^53+1..2^53-1) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${pboOffset})" }
+    pub fn texSubImage2D9_ImageBitmap(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageBitmap) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D9_ImageData(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.ImageData) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D9_HTMLImageElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLImageElement) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D9_HTMLCanvasElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLCanvasElement) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D9_HTMLVideoElement(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.HTMLVideoElement) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D9_OffscreenCanvas(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.OffscreenCanvas) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D9_VideoFrame(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, source ∈ browser.VideoFrame) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${source})" }
+    pub fn texSubImage2D10(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.texSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${type}, ${srcData}, ${srcOffset})" }
+    pub fn compressedTexImage2D8(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, imageSize ∈ -2^31..2^31-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.compressedTexImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${imageSize}, ${offset})" }
+    pub fn compressedTexImage2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, srcData ∈ Array(0..255)) () { host stmt "${self}.compressedTexImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${srcData})" }
+    pub fn compressedTexImage2D8_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.compressedTexImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${srcData}, ${srcOffset})" }
+    pub fn compressedTexImage2D9(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, border ∈ -2^31..2^31-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1, srcLengthOverride ∈ 0..2^32-1) () { host stmt "${self}.compressedTexImage2D(${target}, ${level}, ${internalformat}, ${width}, ${height}, ${border}, ${srcData}, ${srcOffset}, ${srcLengthOverride})" }
+    pub fn compressedTexSubImage2D9(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, imageSize ∈ -2^31..2^31-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.compressedTexSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${imageSize}, ${offset})" }
+    pub fn compressedTexSubImage2D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255)) () { host stmt "${self}.compressedTexSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${srcData})" }
+    pub fn compressedTexSubImage2D9_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.compressedTexSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${srcData}, ${srcOffset})" }
+    pub fn compressedTexSubImage2D10(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1, srcLengthOverride ∈ 0..2^32-1) () { host stmt "${self}.compressedTexSubImage2D(${target}, ${level}, ${xoffset}, ${yoffset}, ${width}, ${height}, ${format}, ${srcData}, ${srcOffset}, ${srcLengthOverride})" }
+    pub fn uniform1fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () { host stmt "${self}.uniform1fv(${location}, new Float32Array(${data}))" }
+    pub fn uniform1fv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64)) () { host stmt "${self}.uniform1fv(null, new Float32Array(${data}))" }
+    pub fn uniform1fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform1fv(${location}, ${data})" }
+    pub fn uniform1fv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform1fv(${location}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform1fv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform1fv(null, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform1fv3_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform1fv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform1fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform1fv(${location}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform1fv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform1fv(null, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform1fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform1fv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform2fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () { host stmt "${self}.uniform2fv(${location}, new Float32Array(${data}))" }
+    pub fn uniform2fv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64)) () { host stmt "${self}.uniform2fv(null, new Float32Array(${data}))" }
+    pub fn uniform2fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform2fv(${location}, ${data})" }
+    pub fn uniform2fv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform2fv(${location}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform2fv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform2fv(null, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform2fv3_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform2fv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform2fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform2fv(${location}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform2fv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform2fv(null, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform2fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform2fv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform3fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () { host stmt "${self}.uniform3fv(${location}, new Float32Array(${data}))" }
+    pub fn uniform3fv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64)) () { host stmt "${self}.uniform3fv(null, new Float32Array(${data}))" }
+    pub fn uniform3fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform3fv(${location}, ${data})" }
+    pub fn uniform3fv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform3fv(${location}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform3fv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform3fv(null, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform3fv3_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform3fv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform3fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform3fv(${location}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform3fv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform3fv(null, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform3fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform3fv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform4fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () { host stmt "${self}.uniform4fv(${location}, new Float32Array(${data}))" }
+    pub fn uniform4fv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64)) () { host stmt "${self}.uniform4fv(null, new Float32Array(${data}))" }
+    pub fn uniform4fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform4fv(${location}, ${data})" }
+    pub fn uniform4fv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform4fv(${location}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform4fv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform4fv(null, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniform4fv3_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform4fv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform4fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform4fv(${location}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform4fv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform4fv(null, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniform4fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniform4fv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform1iv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform1iv(${location}, ${data})" }
+    pub fn uniform1iv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform1iv(null, ${data})" }
+    pub fn uniform1iv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform1iv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform1iv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform1iv(null, ${data}, ${srcOffset})" }
+    pub fn uniform1iv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform1iv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform1iv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform1iv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform2iv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform2iv(${location}, ${data})" }
+    pub fn uniform2iv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform2iv(null, ${data})" }
+    pub fn uniform2iv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform2iv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform2iv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform2iv(null, ${data}, ${srcOffset})" }
+    pub fn uniform2iv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform2iv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform2iv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform2iv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform3iv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform3iv(${location}, ${data})" }
+    pub fn uniform3iv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform3iv(null, ${data})" }
+    pub fn uniform3iv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform3iv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform3iv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform3iv(null, ${data}, ${srcOffset})" }
+    pub fn uniform3iv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform3iv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform3iv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform3iv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform4iv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform4iv(${location}, ${data})" }
+    pub fn uniform4iv_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1)) () { host stmt "${self}.uniform4iv(null, ${data})" }
+    pub fn uniform4iv3(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform4iv(${location}, ${data}, ${srcOffset})" }
+    pub fn uniform4iv3_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniform4iv(null, ${data}, ${srcOffset})" }
+    pub fn uniform4iv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform4iv(${location}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniform4iv4_null(self ∈ browser.WebGL2RenderingContext, data ∈ Array(-2^31..2^31-1), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniform4iv(null, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix2fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix2fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix2fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix2fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix2fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix2fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix2fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix2fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix2fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix2fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix2fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix3fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix3fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix3fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix3fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix3fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix3fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix3fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix3fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix3fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix3fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix3fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4fv(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix4fv_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64)) () { host stmt "${self}.uniformMatrix4fv(null, ${transpose}, new Float32Array(${data}))" }
+    pub fn uniformMatrix4fv_F64s(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64)) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, ${data})" }
+    pub fn uniformMatrix4fv4(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix4fv4_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.uniformMatrix4fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset})" }
+    pub fn uniformMatrix4fv4_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, ${data}, ${srcOffset})" }
+    pub fn uniformMatrix4fv5(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4fv5_null(self ∈ browser.WebGL2RenderingContext, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () { host stmt "${self}.uniformMatrix4fv(null, ${transpose}, new Float32Array(${data}), ${srcOffset}, ${srcLength})" }
+    pub fn uniformMatrix4fv5_Int(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, transpose ∈ Bool, data ∈ Array(F64), srcOffset ∈ 0..2^53-1, srcLength ∈ 0..2^32-1) () ensure data' == data && data' ↦ _ { host stmt "${self}.uniformMatrix4fv(${location}, ${transpose}, ${data}, ${srcOffset}, ${srcLength})" }
+    pub fn readPixels(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, dstData ∈ Array(0..255)) () { host stmt "${self}.readPixels(${x}, ${y}, ${width}, ${height}, ${format}, ${type}, ${dstData})" }
+    pub fn readPixels_null(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1) () { host stmt "${self}.readPixels(${x}, ${y}, ${width}, ${height}, ${format}, ${type}, null)" }
+    pub fn readPixels_Int(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, offset ∈ -2^53+1..2^53-1) () { host stmt "${self}.readPixels(${x}, ${y}, ${width}, ${height}, ${format}, ${type}, ${offset})" }
+    pub fn readPixels8(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, format ∈ 0..2^32-1, type ∈ 0..2^32-1, dstData ∈ Array(0..255), dstOffset ∈ 0..2^53-1) () { host stmt "${self}.readPixels(${x}, ${y}, ${width}, ${height}, ${format}, ${type}, ${dstData}, ${dstOffset})" }
+}
+

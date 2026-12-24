@@ -1,0 +1,29 @@
+Geolocation	interface Geolocation {};	interface Geolocation {
+Geolocation.getCurrentPosition	undefined getCurrentPosition(PositionCallback successCallback, optional PositionErrorCallback? errorCallback = null, optional PositionOptions options = {});	getCurrentPosition(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: PositionOptions): void;
+Geolocation.watchPosition	long watchPosition(PositionCallback successCallback, optional PositionErrorCallback? errorCallback = null, optional PositionOptions options = {});	watchPosition(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: PositionOptions): number;
+Geolocation.clearWatch	undefined clearWatch(long watchId);	clearWatch(watchId: number): void;
+GeolocationCoordinates	interface GeolocationCoordinates {};	interface GeolocationCoordinates {
+GeolocationCoordinates.accuracy	readonly attribute double accuracy;	readonly accuracy: number;
+GeolocationCoordinates.latitude	readonly attribute double latitude;	readonly latitude: number;
+GeolocationCoordinates.longitude	readonly attribute double longitude;	readonly longitude: number;
+GeolocationCoordinates.altitude	readonly attribute double? altitude;	readonly altitude: number | null;
+GeolocationCoordinates.altitudeAccuracy	readonly attribute double? altitudeAccuracy;	readonly altitudeAccuracy: number | null;
+GeolocationCoordinates.heading	readonly attribute double? heading;	readonly heading: number | null;
+GeolocationCoordinates.speed	readonly attribute double? speed;	readonly speed: number | null;
+GeolocationCoordinates.toJSON	object toJSON();	toJSON(): any;
+GeolocationPosition	interface GeolocationPosition {};	interface GeolocationPosition {
+GeolocationPosition.coords	readonly attribute GeolocationCoordinates coords;	readonly coords: GeolocationCoordinates;
+GeolocationPosition.timestamp	readonly attribute EpochTimeStamp timestamp;	readonly timestamp: EpochTimeStamp;
+GeolocationPosition.toJSON	object toJSON();	toJSON(): any;
+GeolocationPositionError	interface GeolocationPositionError {};	interface GeolocationPositionError {
+GeolocationPositionError.PERMISSION_DENIED	const unsigned short PERMISSION_DENIED = 1;	readonly PERMISSION_DENIED: 1;
+GeolocationPositionError.POSITION_UNAVAILABLE	const unsigned short POSITION_UNAVAILABLE = 2;	readonly POSITION_UNAVAILABLE: 2;
+GeolocationPositionError.TIMEOUT	const unsigned short TIMEOUT = 3;	readonly TIMEOUT: 3;
+GeolocationPositionError.code	readonly attribute unsigned short code;	readonly code: number;
+GeolocationPositionError.message	readonly attribute DOMString message;	readonly message: string;
+PositionCallback	callback PositionCallback = undefined (GeolocationPosition position);	interface PositionCallback {
+PositionErrorCallback	callback PositionErrorCallback = undefined (GeolocationPositionError positionError);	interface PositionErrorCallback {
+PositionOptions	dictionary PositionOptions {};	interface PositionOptions {
+PositionOptions.enableHighAccuracy	boolean enableHighAccuracy = false;	enableHighAccuracy?: boolean;
+PositionOptions.timeout	unsigned long timeout = 0xFFFFFFFF;	timeout?: number;
+PositionOptions.maximumAge	unsigned long maximumAge = 0;	maximumAge?: number;

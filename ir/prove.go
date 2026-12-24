@@ -384,6 +384,17 @@ var PlantCallKeepsLength bool
 // TestAnArmOfUnknownLengthDecidesNothing).
 var PlantArmLengthUnchecked bool
 
+// unchosen says a is the table of a slot its constructor did not choose (Theorem R, data.md §5.5.5), WHICH NO PATH READS AND OF WHICH NOTHING IS SAID. The join it goes to has the facts of the arms that chose the slot, a table of
+// three numbers where one arm gave that: they are the reader's, who has asked the tag, and are false of the empty table that stands there. The prover said both, the slot's length 3 and, in the arm that did not choose it, 0, so that
+// arm was come to by nobody and what the other did was proven of every path: `case s { 'dot -> 0; 'data(t) -> len(t) }` was 3 (unchosen-2026-12-24, a wrong answer from 2026-12-01).
+func (x *prover) unchosen(a V) bool {
+	d := x.def[a]
+	return d != nil && d.Op == OZero && !PlantUnchosenSaid
+}
+
+// PlantUnchosenSaid says of such a table that it is empty, as before (TestASlotNoArmChoseIsNothing).
+var PlantUnchosenSaid bool
+
 // lengths finds the tables of one length: a store's, and a loop's where each turn keeps it.
 func (x *prover) lengths() {
 	own := map[V]bool{}
@@ -533,6 +544,19 @@ func boundsOf(i iv, t presburger.Lin) []*presburger.Formula {
 	}
 	return out
 }
+
+// ofTable is what the intervals say of a table's length or of an element. NO LENGTH AND NO ELEMENT IS SAID OF A TABLE NOBODY MAKES: where no arm that chose a slot is ever come to, its facts are those of no table, an interval with nothing
+// in it, and the slot stands where others are come to. Said as a bound it was false there, and everything followed of a program whose `if m < 0 { 'tab(…) } else { 'dot }` had an m of 0..3 (unchosen, found by randclaim.Chosen).
+// A value at a point nothing reaches is refused by its way there and not by its length.
+func ofTable(i iv, l presburger.Lin) []*presburger.Formula {
+	if i.bot && !PlantTableOfNobody {
+		return nil
+	}
+	return boundsOf(i, l)
+}
+
+// PlantTableOfNobody says it, as before (TestASlotNoArmChoseIsNothing).
+var PlantTableOfNobody bool
 
 // v is the variable of that name, made by its first mention.
 func (x *prover) variable(name string, home *Region, make func(l presburger.Lin) []*presburger.Formula) presburger.Lin {
@@ -1266,14 +1290,17 @@ func (x *prover) length(t V) presburger.Lin {
 				return x.compound("n"+x.valueName(r), []presburger.Lin{x.length(s.Args[0]), x.lin(s.Args[1])}, func(l presburger.Lin) []*presburger.Formula {
 					out := []*presburger.Formula{presburger.Ge(l)}
 					if f.hasLn {
-						out = append(out, boundsOf(f.ln, l)...)
+						out = append(out, ofTable(f.ln, l)...)
 					}
 					return out
 				})
 			}
 		case OZero:
-			if isTable(x.f.Types[r]) {
+			if PlantUnchosenSaid && isTable(x.f.Types[r]) {
 				return presburger.Const(0)
+			}
+			if !PlantUnchosenSaid {
+				return x.variable(fmt.Sprintf("n%d", r), x.home[r], func(l presburger.Lin) []*presburger.Formula { return []*presburger.Formula{presburger.Ge(l)} })
 			}
 		}
 	}
@@ -1281,7 +1308,7 @@ func (x *prover) length(t V) presburger.Lin {
 	l := x.variable(n, x.home[r], func(l presburger.Lin) []*presburger.Formula {
 		out := []*presburger.Formula{presburger.Ge(l)}
 		if f := x.fact(r); f.hasLn {
-			out = append(out, boundsOf(f.ln, l)...)
+			out = append(out, ofTable(f.ln, l)...)
 		}
 		return out
 	})
@@ -1307,7 +1334,7 @@ func (x *prover) innerRange(e *Expr, args []V, l presburger.Lin) []*presburger.F
 		k++
 	}
 	if f := x.fact(v); n == k && holdsTables(x.tg, x.f, v) && f.hasEl && !f.el.bot {
-		return boundsOf(f.el, l)
+		return ofTable(f.el, l)
 	}
 	return nil
 }
@@ -1379,9 +1406,9 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 			return []*presburger.Formula{presburger.Ge(l), presburger.Ge(presburger.Const(1).Add(l, -1))}
 		}
 		if e := x.fact(t); e.hasEl && !e.el.bot {
-			out = append(out, boundsOf(e.el, l)...)
+			out = append(out, ofTable(e.el, l)...)
 			if c, ok := e.columnAt(i, x.width(t)); ok {
-				out = append(out, boundsOf(c, l)...)
+				out = append(out, ofTable(c, l)...)
 			}
 		}
 		return out
@@ -2178,7 +2205,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 			q.depth = depth + 1
 			end := x.place[r].Past(len(r.Stmts) - 1)
 			for k, v := range s.Res {
-				if k >= len(r.Args) {
+				if k >= len(r.Args) || x.unchosen(r.Args[k]) {
 					continue
 				}
 				switch {

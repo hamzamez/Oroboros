@@ -1,0 +1,4 @@
+module browser/CSSTransition {
+    pub fn transitionProperty(self ∈ browser.CSSTransition) (String) { host expr "${self}.transitionProperty" }
+}
+

@@ -1,0 +1,6 @@
+OES_vertex_array_object	interface OES_vertex_array_object {};	interface OES_vertex_array_object {
+OES_vertex_array_object.createVertexArrayOES	WebGLVertexArrayObjectOES createVertexArrayOES();	createVertexArrayOES(): WebGLVertexArrayObjectOES;
+OES_vertex_array_object.deleteVertexArrayOES	undefined deleteVertexArrayOES(WebGLVertexArrayObjectOES? arrayObject);	deleteVertexArrayOES(arrayObject: WebGLVertexArrayObjectOES | null): void;
+OES_vertex_array_object.isVertexArrayOES	GLboolean isVertexArrayOES(WebGLVertexArrayObjectOES? arrayObject);	isVertexArrayOES(arrayObject: WebGLVertexArrayObjectOES | null): GLboolean;
+OES_vertex_array_object.bindVertexArrayOES	undefined bindVertexArrayOES(WebGLVertexArrayObjectOES? arrayObject);	bindVertexArrayOES(arrayObject: WebGLVertexArrayObjectOES | null): void;
+WebGLVertexArrayObjectOES	interface WebGLVertexArrayObjectOES : WebGLObject {};	interface WebGLVertexArrayObjectOES {

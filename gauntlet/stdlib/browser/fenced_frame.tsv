@@ -1,0 +1,2 @@
+ReportEventType	typedef (FenceEvent or DOMString) ReportEventType;	
+UrnOrConfig	typedef (USVString or FencedFrameConfig) UrnOrConfig;	

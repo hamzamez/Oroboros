@@ -1,0 +1,1 @@
+SecurePaymentConfirmationCapabilities	typedef record<DOMString, boolean> SecurePaymentConfirmationCapabilities;	

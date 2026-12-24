@@ -1,0 +1,128 @@
+IDBCursor	interface IDBCursor {};	interface IDBCursor {
+IDBCursor.source	readonly attribute (IDBObjectStore or IDBIndex) source;	readonly source: IDBObjectStore | IDBIndex;
+IDBCursor.direction	readonly attribute IDBCursorDirection direction;	readonly direction: IDBCursorDirection;
+IDBCursor.key	readonly attribute any key;	readonly key: IDBValidKey;
+IDBCursor.primaryKey	readonly attribute any primaryKey;	readonly primaryKey: IDBValidKey;
+IDBCursor.request	readonly attribute IDBRequest request;	readonly request: IDBRequest;
+IDBCursor.advance	undefined advance([EnforceRange] unsigned long count);	advance(count: number): void;
+IDBCursor.continue	undefined continue(optional any key);	continue(key?: IDBValidKey): void;
+IDBCursor.continuePrimaryKey	undefined continuePrimaryKey(any key, any primaryKey);	continuePrimaryKey(key: IDBValidKey, primaryKey: IDBValidKey): void;
+IDBCursor.update	IDBRequest update(any value);	update(value: any): IDBRequest<IDBValidKey>;
+IDBCursor.delete	IDBRequest delete();	delete(): IDBRequest<undefined>;
+IDBCursorDirection	enum IDBCursorDirection { "next", "nextunique", "prev", "prevunique" };	type IDBCursorDirection = "next" | "nextunique" | "prev" | "prevunique";
+IDBCursorWithValue	interface IDBCursorWithValue : IDBCursor {};	interface IDBCursorWithValue extends IDBCursor {
+IDBCursorWithValue.value	readonly attribute any value;	readonly value: any;
+IDBDatabase	interface IDBDatabase : EventTarget {};	interface IDBDatabase extends EventTarget {
+IDBDatabase.name	readonly attribute DOMString name;	readonly name: string;
+IDBDatabase.version	readonly attribute unsigned long long version;	readonly version: number;
+IDBDatabase.objectStoreNames	readonly attribute DOMStringList objectStoreNames;	readonly objectStoreNames: DOMStringList;
+IDBDatabase.transaction	IDBTransaction transaction((DOMString or sequence<DOMString>) storeNames, optional IDBTransactionMode mode = "readonly", optional IDBTransactionOptions options = {});	transaction(storeNames: string | string[], mode?: IDBTransactionMode, options?: IDBTransactionOptions): IDBTransaction; ┃ transaction(storeNames: string | Iterable<string>, mode?: IDBTransactionMode, options?: IDBTransactionOptions): IDBTransaction;
+IDBDatabase.close	undefined close();	close(): void;
+IDBDatabase.createObjectStore	IDBObjectStore createObjectStore(DOMString name, optional IDBObjectStoreParameters options = {});	createObjectStore(name: string, options?: IDBObjectStoreParameters): IDBObjectStore;
+IDBDatabase.deleteObjectStore	undefined deleteObjectStore(DOMString name);	deleteObjectStore(name: string): void;
+IDBDatabase.onabort	attribute EventHandler onabort;	onabort: ((this: IDBDatabase, ev: Event) => any) | null;
+IDBDatabase.onclose	attribute EventHandler onclose;	onclose: ((this: IDBDatabase, ev: Event) => any) | null;
+IDBDatabase.onerror	attribute EventHandler onerror;	onerror: ((this: IDBDatabase, ev: Event) => any) | null;
+IDBDatabase.onversionchange	attribute EventHandler onversionchange;	onversionchange: ((this: IDBDatabase, ev: IDBVersionChangeEvent) => any) | null;
+IDBDatabaseInfo	dictionary IDBDatabaseInfo {};	interface IDBDatabaseInfo {
+IDBDatabaseInfo.name	DOMString name;	name?: string;
+IDBDatabaseInfo.version	unsigned long long version;	version?: number;
+IDBFactory	interface IDBFactory {};	interface IDBFactory {
+IDBFactory.open	IDBOpenDBRequest open(DOMString name, optional [EnforceRange] unsigned long long version);	open(name: string, version?: number): IDBOpenDBRequest;
+IDBFactory.deleteDatabase	IDBOpenDBRequest deleteDatabase(DOMString name);	deleteDatabase(name: string): IDBOpenDBRequest;
+IDBFactory.databases	Promise<sequence<IDBDatabaseInfo>> databases();	databases(): Promise<IDBDatabaseInfo[]>;
+IDBFactory.cmp	short cmp(any first, any second);	cmp(first: any, second: any): number;
+IDBGetAllOptions	dictionary IDBGetAllOptions {};	interface IDBGetAllOptions {
+IDBGetAllOptions.query	any query = null;	query?: any;
+IDBGetAllOptions.count	unsigned long count;	count?: number;
+IDBGetAllOptions.direction	IDBCursorDirection direction = "next";	direction?: IDBCursorDirection;
+IDBIndex	interface IDBIndex {};	interface IDBIndex {
+IDBIndex.name	attribute DOMString name;	name: string;
+IDBIndex.objectStore	readonly attribute IDBObjectStore objectStore;	readonly objectStore: IDBObjectStore;
+IDBIndex.keyPath	readonly attribute any keyPath;	readonly keyPath: string | string[];
+IDBIndex.multiEntry	readonly attribute boolean multiEntry;	readonly multiEntry: boolean;
+IDBIndex.unique	readonly attribute boolean unique;	readonly unique: boolean;
+IDBIndex.get	IDBRequest get(any query);	get(query: IDBValidKey | IDBKeyRange): IDBRequest<any>;
+IDBIndex.getKey	IDBRequest getKey(any query);	getKey(query: IDBValidKey | IDBKeyRange): IDBRequest<IDBValidKey | undefined>;
+IDBIndex.getAll	IDBRequest getAll(optional any queryOrOptions, optional [EnforceRange] unsigned long count);	getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<any[]>;
+IDBIndex.getAllKeys	IDBRequest getAllKeys(optional any queryOrOptions, optional [EnforceRange] unsigned long count);	getAllKeys(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<IDBValidKey[]>;
+IDBIndex.getAllRecords	IDBRequest getAllRecords(optional IDBGetAllOptions options = {});	getAllRecords(options?: IDBGetAllOptions): IDBRequest;
+IDBIndex.count	IDBRequest count(optional any query);	count(query?: IDBValidKey | IDBKeyRange): IDBRequest<number>;
+IDBIndex.openCursor	IDBRequest openCursor(optional any query, optional IDBCursorDirection direction = "next");	openCursor(query?: IDBValidKey | IDBKeyRange | null, direction?: IDBCursorDirection): IDBRequest<IDBCursorWithValue | null>;
+IDBIndex.openKeyCursor	IDBRequest openKeyCursor(optional any query, optional IDBCursorDirection direction = "next");	openKeyCursor(query?: IDBValidKey | IDBKeyRange | null, direction?: IDBCursorDirection): IDBRequest<IDBCursor | null>;
+IDBIndexParameters	dictionary IDBIndexParameters {};	interface IDBIndexParameters {
+IDBIndexParameters.unique	boolean unique = false;	unique?: boolean;
+IDBIndexParameters.multiEntry	boolean multiEntry = false;	multiEntry?: boolean;
+IDBKeyRange	interface IDBKeyRange {};	interface IDBKeyRange {
+IDBKeyRange.lower	readonly attribute any lower;	readonly lower: any;
+IDBKeyRange.upper	readonly attribute any upper;	readonly upper: any;
+IDBKeyRange.lowerOpen	readonly attribute boolean lowerOpen;	readonly lowerOpen: boolean;
+IDBKeyRange.upperOpen	readonly attribute boolean upperOpen;	readonly upperOpen: boolean;
+IDBKeyRange.only	static IDBKeyRange only(any value);	only(value: any): IDBKeyRange;
+IDBKeyRange.lowerBound	static IDBKeyRange lowerBound(any lower, optional boolean open = false);	lowerBound(lower: any, open?: boolean): IDBKeyRange;
+IDBKeyRange.upperBound	static IDBKeyRange upperBound(any upper, optional boolean open = false);	upperBound(upper: any, open?: boolean): IDBKeyRange;
+IDBKeyRange.bound	static IDBKeyRange bound(any lower, any upper, optional boolean lowerOpen = false, optional boolean upperOpen = false);	bound(lower: any, upper: any, lowerOpen?: boolean, upperOpen?: boolean): IDBKeyRange;
+IDBKeyRange.includes	boolean includes(any key);	includes(key: any): boolean;
+IDBObjectStore	interface IDBObjectStore {};	interface IDBObjectStore {
+IDBObjectStore.name	attribute DOMString name;	name: string;
+IDBObjectStore.keyPath	readonly attribute any keyPath;	readonly keyPath: string | string[] | null;
+IDBObjectStore.indexNames	readonly attribute DOMStringList indexNames;	readonly indexNames: DOMStringList;
+IDBObjectStore.transaction	readonly attribute IDBTransaction transaction;	readonly transaction: IDBTransaction;
+IDBObjectStore.autoIncrement	readonly attribute boolean autoIncrement;	readonly autoIncrement: boolean;
+IDBObjectStore.put	IDBRequest put(any value, optional any key);	put(value: any, key?: IDBValidKey): IDBRequest<IDBValidKey>;
+IDBObjectStore.add	IDBRequest add(any value, optional any key);	add(value: any, key?: IDBValidKey): IDBRequest<IDBValidKey>;
+IDBObjectStore.delete	IDBRequest delete(any query);	delete(query: IDBValidKey | IDBKeyRange): IDBRequest<undefined>;
+IDBObjectStore.clear	IDBRequest clear();	clear(): IDBRequest<undefined>;
+IDBObjectStore.get	IDBRequest get(any query);	get(query: IDBValidKey | IDBKeyRange): IDBRequest<any>;
+IDBObjectStore.getKey	IDBRequest getKey(any query);	getKey(query: IDBValidKey | IDBKeyRange): IDBRequest<IDBValidKey | undefined>;
+IDBObjectStore.getAll	IDBRequest getAll(optional any queryOrOptions, optional [EnforceRange] unsigned long count);	getAll(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<any[]>;
+IDBObjectStore.getAllKeys	IDBRequest getAllKeys(optional any queryOrOptions, optional [EnforceRange] unsigned long count);	getAllKeys(queryOrOptions?: IDBValidKey | IDBKeyRange | null, count?: number): IDBRequest<IDBValidKey[]>;
+IDBObjectStore.getAllRecords	IDBRequest getAllRecords(optional IDBGetAllOptions options = {});	getAllRecords(options?: IDBGetAllOptions): IDBRequest;
+IDBObjectStore.count	IDBRequest count(optional any query);	count(query?: IDBValidKey | IDBKeyRange): IDBRequest<number>;
+IDBObjectStore.openCursor	IDBRequest openCursor(optional any query, optional IDBCursorDirection direction = "next");	openCursor(query?: IDBValidKey | IDBKeyRange | null, direction?: IDBCursorDirection): IDBRequest<IDBCursorWithValue | null>;
+IDBObjectStore.openKeyCursor	IDBRequest openKeyCursor(optional any query, optional IDBCursorDirection direction = "next");	openKeyCursor(query?: IDBValidKey | IDBKeyRange | null, direction?: IDBCursorDirection): IDBRequest<IDBCursor | null>;
+IDBObjectStore.index	IDBIndex index(DOMString name);	index(name: string): IDBIndex;
+IDBObjectStore.createIndex	IDBIndex createIndex(DOMString name, (DOMString or sequence<DOMString>) keyPath, optional IDBIndexParameters options = {});	createIndex(name: string, keyPath: string | string[], options?: IDBIndexParameters): IDBIndex; ┃ createIndex(name: string, keyPath: string | Iterable<string>, options?: IDBIndexParameters): IDBIndex;
+IDBObjectStore.deleteIndex	undefined deleteIndex(DOMString name);	deleteIndex(name: string): void;
+IDBObjectStoreParameters	dictionary IDBObjectStoreParameters {};	interface IDBObjectStoreParameters {
+IDBObjectStoreParameters.keyPath	(DOMString or sequence<DOMString>)? keyPath = null;	keyPath?: string | string[] | null;
+IDBObjectStoreParameters.autoIncrement	boolean autoIncrement = false;	autoIncrement?: boolean;
+IDBOpenDBRequest	interface IDBOpenDBRequest : IDBRequest {};	interface IDBOpenDBRequest extends IDBRequest<IDBDatabase> {
+IDBOpenDBRequest.onblocked	attribute EventHandler onblocked;	onblocked: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => any) | null;
+IDBOpenDBRequest.onupgradeneeded	attribute EventHandler onupgradeneeded;	onupgradeneeded: ((this: IDBOpenDBRequest, ev: IDBVersionChangeEvent) => any) | null;
+IDBRecord	interface IDBRecord {};	interface IDBRecord {
+IDBRecord.key	readonly attribute any key;	readonly key: any;
+IDBRecord.primaryKey	readonly attribute any primaryKey;	readonly primaryKey: any;
+IDBRecord.value	readonly attribute any value;	readonly value: any;
+IDBRequest	interface IDBRequest : EventTarget {};	interface IDBRequest<T = any> extends EventTarget {
+IDBRequest.result	readonly attribute any result;	readonly result: T;
+IDBRequest.error	readonly attribute DOMException? error;	readonly error: DOMException | null;
+IDBRequest.source	readonly attribute (IDBObjectStore or IDBIndex or IDBCursor)? source;	readonly source: IDBObjectStore | IDBIndex | IDBCursor;
+IDBRequest.transaction	readonly attribute IDBTransaction? transaction;	readonly transaction: IDBTransaction | null;
+IDBRequest.readyState	readonly attribute IDBRequestReadyState readyState;	readonly readyState: IDBRequestReadyState;
+IDBRequest.onsuccess	attribute EventHandler onsuccess;	onsuccess: ((this: IDBRequest<T>, ev: Event) => any) | null;
+IDBRequest.onerror	attribute EventHandler onerror;	onerror: ((this: IDBRequest<T>, ev: Event) => any) | null;
+IDBRequestReadyState	enum IDBRequestReadyState { "pending", "done" };	type IDBRequestReadyState = "done" | "pending";
+IDBTransaction	interface IDBTransaction : EventTarget {};	interface IDBTransaction extends EventTarget {
+IDBTransaction.objectStoreNames	readonly attribute DOMStringList objectStoreNames;	readonly objectStoreNames: DOMStringList;
+IDBTransaction.mode	readonly attribute IDBTransactionMode mode;	readonly mode: IDBTransactionMode;
+IDBTransaction.durability	readonly attribute IDBTransactionDurability durability;	readonly durability: IDBTransactionDurability;
+IDBTransaction.db	readonly attribute IDBDatabase db;	readonly db: IDBDatabase;
+IDBTransaction.error	readonly attribute DOMException? error;	readonly error: DOMException | null;
+IDBTransaction.objectStore	IDBObjectStore objectStore(DOMString name);	objectStore(name: string): IDBObjectStore;
+IDBTransaction.commit	undefined commit();	commit(): void;
+IDBTransaction.abort	undefined abort();	abort(): void;
+IDBTransaction.onabort	attribute EventHandler onabort;	onabort: ((this: IDBTransaction, ev: Event) => any) | null;
+IDBTransaction.oncomplete	attribute EventHandler oncomplete;	oncomplete: ((this: IDBTransaction, ev: Event) => any) | null;
+IDBTransaction.onerror	attribute EventHandler onerror;	onerror: ((this: IDBTransaction, ev: Event) => any) | null;
+IDBTransactionDurability	enum IDBTransactionDurability { "default", "strict", "relaxed" };	type IDBTransactionDurability = "default" | "relaxed" | "strict";
+IDBTransactionMode	enum IDBTransactionMode { "readonly", "readwrite", "versionchange" };	type IDBTransactionMode = "readonly" | "readwrite" | "versionchange";
+IDBTransactionOptions	dictionary IDBTransactionOptions {};	interface IDBTransactionOptions {
+IDBTransactionOptions.durability	IDBTransactionDurability durability = "default";	durability?: IDBTransactionDurability;
+IDBVersionChangeEvent	interface IDBVersionChangeEvent : Event {};	interface IDBVersionChangeEvent extends Event {
+IDBVersionChangeEvent.new	constructor(DOMString type, optional IDBVersionChangeEventInit eventInitDict = {});	new(type: string, eventInitDict?: IDBVersionChangeEventInit): IDBVersionChangeEvent;
+IDBVersionChangeEvent.oldVersion	readonly attribute unsigned long long oldVersion;	readonly oldVersion: number;
+IDBVersionChangeEvent.newVersion	readonly attribute unsigned long long? newVersion;	readonly newVersion: number | null;
+IDBVersionChangeEventInit	dictionary IDBVersionChangeEventInit : EventInit {};	interface IDBVersionChangeEventInit extends EventInit {
+IDBVersionChangeEventInit.oldVersion	unsigned long long oldVersion = 0;	oldVersion?: number;
+IDBVersionChangeEventInit.newVersion	unsigned long long? newVersion = null;	newVersion?: number | null;

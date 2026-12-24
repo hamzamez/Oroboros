@@ -1,0 +1,18 @@
+module browser/EventCounts {
+    pub fn keys(self ∈ browser.EventCounts) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.EventCounts, callback ∈ fn(value ∈ 0..2^53-1, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.EventCounts) (r ∈ Array(0..2^53-1)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.EventCounts) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.EventCounts, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.EventCounts, key ∈ String) (Option(0..2^53-1)) { host expr "(${self}.get(${key}) ?? null)" }
+}
+
+module browser/PerformanceEventTiming {
+    pub fn processingStart(self ∈ browser.PerformanceEventTiming) (F64) { host expr "${self}.processingStart" }
+    pub fn processingEnd(self ∈ browser.PerformanceEventTiming) (F64) { host expr "${self}.processingEnd" }
+    pub fn cancelable(self ∈ browser.PerformanceEventTiming) (Bool) { host expr "${self}.cancelable" }
+    pub fn target(self ∈ browser.PerformanceEventTiming) (Option(browser.Node)) { host expr "${self}.target" }
+    pub fn interactionId(self ∈ browser.PerformanceEventTiming) (0..2^53-1) { host expr "${self}.interactionId" }
+    pub fn toJSON(self ∈ browser.PerformanceEventTiming) (browser.Value) { host expr "${self}.toJSON()" }
+}
+

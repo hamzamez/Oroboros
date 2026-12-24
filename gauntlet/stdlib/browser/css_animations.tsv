@@ -1,0 +1,21 @@
+AnimationEvent	interface AnimationEvent : Event {};	interface AnimationEvent extends Event {
+AnimationEvent.animation	readonly attribute CSSAnimation? animation;	readonly animation: CSSAnimation | null;
+AnimationEvent.new	constructor(CSSOMString type, optional AnimationEventInit animationEventInitDict = {});	new(type: string, animationEventInitDict?: AnimationEventInit): AnimationEvent;
+AnimationEvent.animationName	readonly attribute CSSOMString animationName;	readonly animationName: string;
+AnimationEvent.elapsedTime	readonly attribute double elapsedTime;	readonly elapsedTime: number;
+AnimationEvent.pseudoElement	readonly attribute CSSOMString pseudoElement;	readonly pseudoElement: string;
+AnimationEventInit	dictionary AnimationEventInit : EventInit {};	interface AnimationEventInit extends EventInit {
+AnimationEventInit.animation	CSSAnimation? animation = null;	animation?: CSSAnimation | null;
+AnimationEventInit.animationName	CSSOMString animationName = "";	animationName?: string;
+AnimationEventInit.elapsedTime	double elapsedTime = 0.0;	elapsedTime?: number;
+AnimationEventInit.pseudoElement	CSSOMString pseudoElement = "";	pseudoElement?: string;
+CSSKeyframeRule	interface CSSKeyframeRule : CSSRule {};	interface CSSKeyframeRule extends CSSRule {
+CSSKeyframeRule.keyText	attribute CSSOMString keyText;	keyText: string;
+CSSKeyframeRule.style	readonly attribute CSSStyleProperties style;	get style(): CSSStyleDeclaration; ┃ set style(cssText: string);
+CSSKeyframesRule	interface CSSKeyframesRule : CSSRule {};	interface CSSKeyframesRule extends CSSRule {
+CSSKeyframesRule.name	attribute CSSOMString name;	name: string;
+CSSKeyframesRule.cssRules	readonly attribute CSSRuleList cssRules;	readonly cssRules: CSSRuleList;
+CSSKeyframesRule.length	readonly attribute unsigned long length;	readonly length: number;
+CSSKeyframesRule.appendRule	undefined appendRule(CSSOMString rule);	appendRule(rule: string): void;
+CSSKeyframesRule.deleteRule	undefined deleteRule(CSSOMString select);	deleteRule(select: string): void;
+CSSKeyframesRule.findRule	CSSKeyframeRule? findRule(CSSOMString select);	findRule(select: string): CSSKeyframeRule | null;

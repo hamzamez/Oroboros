@@ -1,0 +1,33 @@
+module browser/CSSViewTransitionRule {
+    pub fn navigation(self ∈ browser.CSSViewTransitionRule) (String) { host expr "${self}.navigation" }
+    pub fn types(self ∈ browser.CSSViewTransitionRule) (Array(String)) { host expr "${self}.types" }
+}
+
+module browser/StartViewTransitionOptions {
+    pub fn new() (browser.StartViewTransitionOptions) { host expr "({})" }
+    // update: a function as an answer
+    pub fn set_update(self ∈ browser.StartViewTransitionOptions, value ∈ browser.ViewTransitionUpdateCallback) () { host stmt "${self}.update = ${value}" }
+    pub fn set_update_null(self ∈ browser.StartViewTransitionOptions) () { host stmt "${self}.update = null" }
+    pub fn types(self ∈ browser.StartViewTransitionOptions) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.types ?? null)" }
+    pub fn set_types(self ∈ browser.StartViewTransitionOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.types = ${value}" }
+    pub fn set_types_null(self ∈ browser.StartViewTransitionOptions) () { host stmt "${self}.types = null" }
+}
+
+module browser/ViewTransition {
+    pub fn updateCallbackDone(self ∈ browser.ViewTransition) (browser.Promise(browser.Value)) { host expr "${self}.updateCallbackDone" }
+    pub fn ready(self ∈ browser.ViewTransition) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
+    pub fn finished(self ∈ browser.ViewTransition) (browser.Promise(browser.Value)) { host expr "${self}.finished" }
+    pub fn skipTransition(self ∈ browser.ViewTransition) () { host stmt "${self}.skipTransition()" }
+    pub fn types(self ∈ browser.ViewTransition) (browser.ViewTransitionTypeSet) { host expr "${self}.types" }
+}
+
+module browser/ViewTransitionTypeSet {
+    pub fn forEach(self ∈ browser.ViewTransitionTypeSet, callback ∈ fn(value ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.ViewTransitionTypeSet) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.ViewTransitionTypeSet) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.ViewTransitionTypeSet, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn add(self ∈ browser.ViewTransitionTypeSet, value ∈ String) () { host stmt "${self}.add(${value})" }
+    pub fn delete(self ∈ browser.ViewTransitionTypeSet, key ∈ String) (Bool) { host expr "${self}.delete(${key})" }
+    pub fn clear(self ∈ browser.ViewTransitionTypeSet) () { host stmt "${self}.clear()" }
+}
+

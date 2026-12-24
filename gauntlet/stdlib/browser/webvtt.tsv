@@ -1,0 +1,30 @@
+AlignSetting	enum AlignSetting { "start", "center", "end", "left", "right" };	type AlignSetting = "center" | "end" | "left" | "right" | "start";
+AutoKeyword	enum AutoKeyword { "auto" };	type AutoKeyword = "auto";
+DirectionSetting	enum DirectionSetting { "", "rl", "lr" };	type DirectionSetting = "" | "lr" | "rl";
+LineAlignSetting	enum LineAlignSetting { "start", "center", "end" };	type LineAlignSetting = "center" | "end" | "start";
+LineAndPositionSetting	typedef (double or AutoKeyword) LineAndPositionSetting;	type LineAndPositionSetting = number | AutoKeyword;
+PositionAlignSetting	enum PositionAlignSetting { "line-left", "center", "line-right", "auto" };	type PositionAlignSetting = "auto" | "center" | "line-left" | "line-right";
+ScrollSetting	enum ScrollSetting { "", "up" };	type ScrollSetting = "" | "up";
+VTTCue	interface VTTCue : TextTrackCue {};	interface VTTCue extends TextTrackCue {
+VTTCue.new	constructor(double startTime, unrestricted double endTime, DOMString text);	new(startTime: number, endTime: number, text: string): VTTCue;
+VTTCue.region	attribute VTTRegion? region;	region: VTTRegion | null;
+VTTCue.vertical	attribute DirectionSetting vertical;	vertical: DirectionSetting;
+VTTCue.snapToLines	attribute boolean snapToLines;	snapToLines: boolean;
+VTTCue.line	attribute LineAndPositionSetting line;	line: LineAndPositionSetting;
+VTTCue.lineAlign	attribute LineAlignSetting lineAlign;	lineAlign: LineAlignSetting;
+VTTCue.position	attribute LineAndPositionSetting position;	position: LineAndPositionSetting;
+VTTCue.positionAlign	attribute PositionAlignSetting positionAlign;	positionAlign: PositionAlignSetting;
+VTTCue.size	attribute double size;	size: number;
+VTTCue.align	attribute AlignSetting align;	align: AlignSetting;
+VTTCue.text	attribute DOMString text;	text: string;
+VTTCue.getCueAsHTML	DocumentFragment getCueAsHTML();	getCueAsHTML(): DocumentFragment;
+VTTRegion	interface VTTRegion {};	interface VTTRegion {
+VTTRegion.new	constructor();	new(): VTTRegion;
+VTTRegion.id	attribute DOMString id;	id: string;
+VTTRegion.width	attribute double width;	width: number;
+VTTRegion.lines	attribute unsigned long lines;	lines: number;
+VTTRegion.regionAnchorX	attribute double regionAnchorX;	regionAnchorX: number;
+VTTRegion.regionAnchorY	attribute double regionAnchorY;	regionAnchorY: number;
+VTTRegion.viewportAnchorX	attribute double viewportAnchorX;	viewportAnchorX: number;
+VTTRegion.viewportAnchorY	attribute double viewportAnchorY;	viewportAnchorY: number;
+VTTRegion.scroll	attribute ScrollSetting scroll;	scroll: ScrollSetting;

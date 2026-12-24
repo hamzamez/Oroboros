@@ -1,0 +1,55 @@
+CaretPosition	interface CaretPosition {};	interface CaretPosition {
+CaretPosition.offsetNode	readonly attribute Node offsetNode;	readonly offsetNode: Node;
+CaretPosition.offset	readonly attribute unsigned long offset;	readonly offset: number;
+CaretPosition.getClientRect	DOMRect? getClientRect();	getClientRect(): DOMRect | null;
+CaretPositionFromPointOptions	dictionary CaretPositionFromPointOptions {};	interface CaretPositionFromPointOptions {
+CaretPositionFromPointOptions.shadowRoots	sequence<ShadowRoot> shadowRoots = [];	shadowRoots?: ShadowRoot[];
+CheckVisibilityOptions	dictionary CheckVisibilityOptions {};	interface CheckVisibilityOptions {
+CheckVisibilityOptions.checkOpacity	boolean checkOpacity = false;	checkOpacity?: boolean;
+CheckVisibilityOptions.checkVisibilityCSS	boolean checkVisibilityCSS = false;	checkVisibilityCSS?: boolean;
+CheckVisibilityOptions.contentVisibilityAuto	boolean contentVisibilityAuto = false;	contentVisibilityAuto?: boolean;
+CheckVisibilityOptions.opacityProperty	boolean opacityProperty = false;	opacityProperty?: boolean;
+CheckVisibilityOptions.visibilityProperty	boolean visibilityProperty = false;	visibilityProperty?: boolean;
+GeometryNode	typedef (Text or Element or CSSPseudoElement or Document) GeometryNode;	
+MediaQueryList	interface MediaQueryList : EventTarget {};	interface MediaQueryList extends EventTarget {
+MediaQueryList.media	readonly attribute CSSOMString media;	readonly media: string;
+MediaQueryList.matches	readonly attribute boolean matches;	readonly matches: boolean;
+MediaQueryList.addListener	undefined addListener(EventListener? callback);	addListener(callback: ((this: MediaQueryList, ev: MediaQueryListEvent) => any) | null): void;
+MediaQueryList.removeListener	undefined removeListener(EventListener? callback);	removeListener(callback: ((this: MediaQueryList, ev: MediaQueryListEvent) => any) | null): void;
+MediaQueryList.onchange	attribute EventHandler onchange;	onchange: ((this: MediaQueryList, ev: MediaQueryListEvent) => any) | null;
+MediaQueryListEvent	interface MediaQueryListEvent : Event {};	interface MediaQueryListEvent extends Event {
+MediaQueryListEvent.new	constructor(CSSOMString type, optional MediaQueryListEventInit eventInitDict = {});	new(type: string, eventInitDict?: MediaQueryListEventInit): MediaQueryListEvent;
+MediaQueryListEvent.media	readonly attribute CSSOMString media;	readonly media: string;
+MediaQueryListEvent.matches	readonly attribute boolean matches;	readonly matches: boolean;
+MediaQueryListEventInit	dictionary MediaQueryListEventInit : EventInit {};	interface MediaQueryListEventInit extends EventInit {
+MediaQueryListEventInit.media	CSSOMString media = "";	media?: string;
+MediaQueryListEventInit.matches	boolean matches = false;	matches?: boolean;
+Screen	interface Screen {};	interface Screen {
+Screen.availWidth	readonly attribute long availWidth;	readonly availWidth: number;
+Screen.availHeight	readonly attribute long availHeight;	readonly availHeight: number;
+Screen.width	readonly attribute long width;	readonly width: number;
+Screen.height	readonly attribute long height;	readonly height: number;
+Screen.colorDepth	readonly attribute unsigned long colorDepth;	readonly colorDepth: number;
+Screen.pixelDepth	readonly attribute unsigned long pixelDepth;	readonly pixelDepth: number;
+Screen.orientation	readonly attribute ScreenOrientation orientation;	readonly orientation: ScreenOrientation;
+ScrollBehavior	enum ScrollBehavior { "auto", "instant", "smooth" };	type ScrollBehavior = "auto" | "instant" | "smooth";
+ScrollIntoViewOptions	dictionary ScrollIntoViewOptions : ScrollOptions {};	interface ScrollIntoViewOptions extends ScrollOptions {
+ScrollIntoViewOptions.block	ScrollLogicalPosition block = "start";	block?: ScrollLogicalPosition;
+ScrollIntoViewOptions.inline	ScrollLogicalPosition inline = "nearest";	inline?: ScrollLogicalPosition;
+ScrollLogicalPosition	enum ScrollLogicalPosition { "start", "center", "end", "nearest" };	type ScrollLogicalPosition = "center" | "end" | "nearest" | "start";
+ScrollOptions	dictionary ScrollOptions {};	interface ScrollOptions {
+ScrollOptions.behavior	ScrollBehavior behavior = "auto";	behavior?: ScrollBehavior;
+ScrollToOptions	dictionary ScrollToOptions : ScrollOptions {};	interface ScrollToOptions extends ScrollOptions {
+ScrollToOptions.left	unrestricted double left;	left?: number;
+ScrollToOptions.top	unrestricted double top;	top?: number;
+VisualViewport	interface VisualViewport : EventTarget {};	interface VisualViewport extends EventTarget {
+VisualViewport.offsetLeft	readonly attribute double offsetLeft;	readonly offsetLeft: number;
+VisualViewport.offsetTop	readonly attribute double offsetTop;	readonly offsetTop: number;
+VisualViewport.pageLeft	readonly attribute double pageLeft;	readonly pageLeft: number;
+VisualViewport.pageTop	readonly attribute double pageTop;	readonly pageTop: number;
+VisualViewport.width	readonly attribute double width;	readonly width: number;
+VisualViewport.height	readonly attribute double height;	readonly height: number;
+VisualViewport.scale	readonly attribute double scale;	readonly scale: number;
+VisualViewport.onresize	attribute EventHandler onresize;	onresize: ((this: VisualViewport, ev: Event) => any) | null;
+VisualViewport.onscroll	attribute EventHandler onscroll;	onscroll: ((this: VisualViewport, ev: Event) => any) | null;
+VisualViewport.onscrollend	attribute EventHandler onscrollend;	onscrollend: ((this: VisualViewport, ev: Event) => any) | null;

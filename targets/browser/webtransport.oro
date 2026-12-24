@@ -1,0 +1,202 @@
+module browser/WebTransport {
+    pub fn new(url ∈ String) (browser.WebTransport) { host expr "new WebTransport(${url})" }
+    pub fn new2(url ∈ String, options ∈ browser.WebTransportOptions) (browser.WebTransport) { host expr "new WebTransport(${url}, ${options})" }
+    pub fn getStats(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportConnectionStats)) { host expr "${self}.getStats()" }
+    pub fn ready(self ∈ browser.WebTransport) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
+    pub fn reliability(self ∈ browser.WebTransport) (browser.WebTransportReliabilityMode) { host expr "${self}.reliability" }
+    pub fn congestionControl(self ∈ browser.WebTransport) (browser.WebTransportCongestionControl) { host expr "${self}.congestionControl" }
+    pub fn anticipatedConcurrentIncomingUnidirectionalStreams(self ∈ browser.WebTransport) (Option(0..65535)) { host expr "${self}.anticipatedConcurrentIncomingUnidirectionalStreams" }
+    pub fn set_anticipatedConcurrentIncomingUnidirectionalStreams(self ∈ browser.WebTransport, value ∈ 0..65535) () { host stmt "${self}.anticipatedConcurrentIncomingUnidirectionalStreams = ${value}" }
+    pub fn set_anticipatedConcurrentIncomingUnidirectionalStreams_null(self ∈ browser.WebTransport) () { host stmt "${self}.anticipatedConcurrentIncomingUnidirectionalStreams = null" }
+    pub fn anticipatedConcurrentIncomingBidirectionalStreams(self ∈ browser.WebTransport) (Option(0..65535)) { host expr "${self}.anticipatedConcurrentIncomingBidirectionalStreams" }
+    pub fn set_anticipatedConcurrentIncomingBidirectionalStreams(self ∈ browser.WebTransport, value ∈ 0..65535) () { host stmt "${self}.anticipatedConcurrentIncomingBidirectionalStreams = ${value}" }
+    pub fn set_anticipatedConcurrentIncomingBidirectionalStreams_null(self ∈ browser.WebTransport) () { host stmt "${self}.anticipatedConcurrentIncomingBidirectionalStreams = null" }
+    pub fn responseHeaders(self ∈ browser.WebTransport) (Option(browser.Headers)) { host expr "${self}.responseHeaders" }
+    pub fn protocol(self ∈ browser.WebTransport) (String) { host expr "${self}.protocol" }
+    pub fn closed(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportCloseInfo)) { host expr "${self}.closed" }
+    pub fn draining(self ∈ browser.WebTransport) (browser.Promise(browser.Value)) { host expr "${self}.draining" }
+    pub fn close(self ∈ browser.WebTransport) () { host stmt "${self}.close()" }
+    pub fn close1(self ∈ browser.WebTransport, closeInfo ∈ browser.WebTransportCloseInfo) () { host stmt "${self}.close(${closeInfo})" }
+    pub fn datagrams(self ∈ browser.WebTransport) (browser.WebTransportDatagramDuplexStream) { host expr "${self}.datagrams" }
+    pub fn createBidirectionalStream(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportBidirectionalStream)) { host expr "${self}.createBidirectionalStream()" }
+    pub fn createBidirectionalStream1(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions) (browser.Promise(browser.WebTransportBidirectionalStream)) { host expr "${self}.createBidirectionalStream(${options})" }
+    pub fn incomingBidirectionalStreams(self ∈ browser.WebTransport) (browser.ReadableStream) { host expr "${self}.incomingBidirectionalStreams" }
+    pub fn createUnidirectionalStream(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportSendStream)) { host expr "${self}.createUnidirectionalStream()" }
+    pub fn createUnidirectionalStream1(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions) (browser.Promise(browser.WebTransportSendStream)) { host expr "${self}.createUnidirectionalStream(${options})" }
+    pub fn incomingUnidirectionalStreams(self ∈ browser.WebTransport) (browser.ReadableStream) { host expr "${self}.incomingUnidirectionalStreams" }
+    pub fn createSendGroup(self ∈ browser.WebTransport) (browser.WebTransportSendGroup) { host expr "${self}.createSendGroup()" }
+    pub fn supportsReliableOnly() (Bool) { host expr "WebTransport.supportsReliableOnly" }
+}
+
+module browser/WebTransportBidirectionalStream {
+    pub fn readable(self ∈ browser.WebTransportBidirectionalStream) (browser.WebTransportReceiveStream) { host expr "${self}.readable" }
+    pub fn writable(self ∈ browser.WebTransportBidirectionalStream) (browser.WebTransportSendStream) { host expr "${self}.writable" }
+}
+
+module browser/WebTransportCloseInfo {
+    pub fn new() (browser.WebTransportCloseInfo) { host expr "({})" }
+    pub fn closeCode(self ∈ browser.WebTransportCloseInfo) (Option(0..2^32-1)) { host expr "(${self}.closeCode ?? null)" }
+    pub fn set_closeCode(self ∈ browser.WebTransportCloseInfo, value ∈ 0..2^32-1) () { host stmt "${self}.closeCode = ${value}" }
+    pub fn reason(self ∈ browser.WebTransportCloseInfo) (Option(String)) { host expr "(${self}.reason ?? null)" }
+    pub fn set_reason(self ∈ browser.WebTransportCloseInfo, value ∈ String) () { host stmt "${self}.reason = ${value}" }
+}
+
+module browser/WebTransportCongestionControl {
+    pub fn default() (browser.WebTransportCongestionControl) pure { host expr "\"default\"" }
+    pub fn throughput() (browser.WebTransportCongestionControl) pure { host expr "\"throughput\"" }
+    pub fn low_latency() (browser.WebTransportCongestionControl) pure { host expr "\"low-latency\"" }
+}
+
+module browser/WebTransportConnectionStats {
+    pub fn new(datagrams ∈ browser.WebTransportDatagramStats) (browser.WebTransportConnectionStats) { host expr "({ datagrams: ${datagrams} })" }
+    pub fn packetsSent(self ∈ browser.WebTransportConnectionStats) (Option(0..2^53-1)) { host expr "(${self}.packetsSent ?? null)" }
+    pub fn set_packetsSent(self ∈ browser.WebTransportConnectionStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsSent = ${value}" }
+    pub fn packetsLost(self ∈ browser.WebTransportConnectionStats) (Option(0..2^53-1)) { host expr "(${self}.packetsLost ?? null)" }
+    pub fn set_packetsLost(self ∈ browser.WebTransportConnectionStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsLost = ${value}" }
+    pub fn bytesReceived(self ∈ browser.WebTransportConnectionStats) (Option(0..2^53-1)) { host expr "(${self}.bytesReceived ?? null)" }
+    pub fn set_bytesReceived(self ∈ browser.WebTransportConnectionStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesReceived = ${value}" }
+    pub fn packetsReceived(self ∈ browser.WebTransportConnectionStats) (Option(0..2^53-1)) { host expr "(${self}.packetsReceived ?? null)" }
+    pub fn set_packetsReceived(self ∈ browser.WebTransportConnectionStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsReceived = ${value}" }
+    pub fn smoothedRtt(self ∈ browser.WebTransportConnectionStats) (Option(F64)) { host expr "(${self}.smoothedRtt ?? null)" }
+    pub fn set_smoothedRtt(self ∈ browser.WebTransportConnectionStats, value ∈ F64) () { host stmt "${self}.smoothedRtt = ${value}" }
+    pub fn rttVariation(self ∈ browser.WebTransportConnectionStats) (Option(F64)) { host expr "(${self}.rttVariation ?? null)" }
+    pub fn set_rttVariation(self ∈ browser.WebTransportConnectionStats, value ∈ F64) () { host stmt "${self}.rttVariation = ${value}" }
+    pub fn minRtt(self ∈ browser.WebTransportConnectionStats) (Option(F64)) { host expr "(${self}.minRtt ?? null)" }
+    pub fn set_minRtt(self ∈ browser.WebTransportConnectionStats, value ∈ F64) () { host stmt "${self}.minRtt = ${value}" }
+    pub fn datagrams(self ∈ browser.WebTransportConnectionStats) (browser.WebTransportDatagramStats) { host expr "${self}.datagrams" }
+    pub fn set_datagrams(self ∈ browser.WebTransportConnectionStats, value ∈ browser.WebTransportDatagramStats) () { host stmt "${self}.datagrams = ${value}" }
+}
+
+module browser/WebTransportDatagramDuplexStream {
+    pub fn createWritable(self ∈ browser.WebTransportDatagramDuplexStream) (browser.WebTransportDatagramsWritable) { host expr "${self}.createWritable()" }
+    pub fn createWritable1(self ∈ browser.WebTransportDatagramDuplexStream, options ∈ browser.WebTransportSendOptions) (browser.WebTransportDatagramsWritable) { host expr "${self}.createWritable(${options})" }
+    pub fn readable(self ∈ browser.WebTransportDatagramDuplexStream) (browser.ReadableStream) { host expr "${self}.readable" }
+    pub fn maxDatagramSize(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.maxDatagramSize" }
+    pub fn incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(F64)) { host expr "${self}.incomingMaxAge" }
+    pub fn set_incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ F64) () { host stmt "${self}.incomingMaxAge = ${value}" }
+    pub fn set_incomingMaxAge_null(self ∈ browser.WebTransportDatagramDuplexStream) () { host stmt "${self}.incomingMaxAge = null" }
+    pub fn outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(F64)) { host expr "${self}.outgoingMaxAge" }
+    pub fn set_outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ F64) () { host stmt "${self}.outgoingMaxAge = ${value}" }
+    pub fn incomingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.incomingMaxBufferedDatagrams" }
+    pub fn set_incomingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ 0..2^32-1) () { host stmt "${self}.incomingMaxBufferedDatagrams = ${value}" }
+    pub fn outgoingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.outgoingMaxBufferedDatagrams" }
+    pub fn set_outgoingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ 0..2^32-1) () { host stmt "${self}.outgoingMaxBufferedDatagrams = ${value}" }
+}
+
+module browser/WebTransportDatagramStats {
+    pub fn new() (browser.WebTransportDatagramStats) { host expr "({})" }
+    pub fn droppedIncoming(self ∈ browser.WebTransportDatagramStats) (Option(0..2^53-1)) { host expr "(${self}.droppedIncoming ?? null)" }
+    pub fn set_droppedIncoming(self ∈ browser.WebTransportDatagramStats, value ∈ 0..2^53-1) () { host stmt "${self}.droppedIncoming = ${value}" }
+    pub fn expiredOutgoing(self ∈ browser.WebTransportDatagramStats) (Option(0..2^53-1)) { host expr "(${self}.expiredOutgoing ?? null)" }
+    pub fn set_expiredOutgoing(self ∈ browser.WebTransportDatagramStats, value ∈ 0..2^53-1) () { host stmt "${self}.expiredOutgoing = ${value}" }
+    pub fn lostOutgoing(self ∈ browser.WebTransportDatagramStats) (Option(0..2^53-1)) { host expr "(${self}.lostOutgoing ?? null)" }
+    pub fn set_lostOutgoing(self ∈ browser.WebTransportDatagramStats, value ∈ 0..2^53-1) () { host stmt "${self}.lostOutgoing = ${value}" }
+}
+
+module browser/WebTransportDatagramsWritable {
+    pub fn sendGroup(self ∈ browser.WebTransportDatagramsWritable) (Option(browser.WebTransportSendGroup)) { host expr "${self}.sendGroup" }
+    pub fn set_sendGroup(self ∈ browser.WebTransportDatagramsWritable, value ∈ browser.WebTransportSendGroup) () { host stmt "${self}.sendGroup = ${value}" }
+    pub fn set_sendGroup_null(self ∈ browser.WebTransportDatagramsWritable) () { host stmt "${self}.sendGroup = null" }
+    pub fn sendOrder(self ∈ browser.WebTransportDatagramsWritable) (-2^53+1..2^53-1) { host expr "${self}.sendOrder" }
+    pub fn set_sendOrder(self ∈ browser.WebTransportDatagramsWritable, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.sendOrder = ${value}" }
+}
+
+module browser/WebTransportError {
+    pub fn new() (browser.WebTransportError) { host expr "new WebTransportError()" }
+    pub fn new1(message ∈ String) (browser.WebTransportError) { host expr "new WebTransportError(${message})" }
+    pub fn new2(message ∈ String, options ∈ browser.WebTransportErrorOptions) (browser.WebTransportError) { host expr "new WebTransportError(${message}, ${options})" }
+    pub fn source(self ∈ browser.WebTransportError) (browser.WebTransportErrorSource) { host expr "${self}.source" }
+    pub fn streamErrorCode(self ∈ browser.WebTransportError) (Option(0..2^32-1)) { host expr "${self}.streamErrorCode" }
+}
+
+module browser/WebTransportErrorOptions {
+    pub fn new() (browser.WebTransportErrorOptions) { host expr "({})" }
+    pub fn source(self ∈ browser.WebTransportErrorOptions) (Option(browser.WebTransportErrorSource)) { host expr "(${self}.source ?? null)" }
+    pub fn set_source(self ∈ browser.WebTransportErrorOptions, value ∈ browser.WebTransportErrorSource) () { host stmt "${self}.source = ${value}" }
+    pub fn streamErrorCode(self ∈ browser.WebTransportErrorOptions) (Option(0..2^32-1)) { host expr "(${self}.streamErrorCode ?? null)" }
+    pub fn set_streamErrorCode(self ∈ browser.WebTransportErrorOptions, value ∈ 0..2^32-1) () { host stmt "${self}.streamErrorCode = ${value}" }
+    pub fn set_streamErrorCode_null(self ∈ browser.WebTransportErrorOptions) () { host stmt "${self}.streamErrorCode = null" }
+}
+
+module browser/WebTransportErrorSource {
+    pub fn stream() (browser.WebTransportErrorSource) pure { host expr "\"stream\"" }
+    pub fn session() (browser.WebTransportErrorSource) pure { host expr "\"session\"" }
+}
+
+module browser/WebTransportHash {
+    pub fn new(algorithm ∈ String, value ∈ Array(0..255)) (browser.WebTransportHash) { host expr "({ algorithm: ${algorithm}, value: ${value} })" }
+    pub fn algorithm(self ∈ browser.WebTransportHash) (String) { host expr "${self}.algorithm" }
+    pub fn set_algorithm(self ∈ browser.WebTransportHash, value ∈ String) () { host stmt "${self}.algorithm = ${value}" }
+    pub fn value(self ∈ browser.WebTransportHash) (browser.Value) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.WebTransportHash, value ∈ Array(0..255)) () { host stmt "${self}.value = ${value}" }
+}
+
+module browser/WebTransportOptions {
+    pub fn new() (browser.WebTransportOptions) { host expr "({})" }
+    pub fn allowPooling(self ∈ browser.WebTransportOptions) (Option(Bool)) { host expr "(${self}.allowPooling ?? null)" }
+    pub fn set_allowPooling(self ∈ browser.WebTransportOptions, value ∈ Bool) () { host stmt "${self}.allowPooling = ${value}" }
+    pub fn requireUnreliable(self ∈ browser.WebTransportOptions) (Option(Bool)) { host expr "(${self}.requireUnreliable ?? null)" }
+    pub fn set_requireUnreliable(self ∈ browser.WebTransportOptions, value ∈ Bool) () { host stmt "${self}.requireUnreliable = ${value}" }
+    pub fn serverCertificateHashes(self ∈ browser.WebTransportOptions) (r ∈ Option(Array(browser.WebTransportHash))) ensure r ↦ _ { host expr "(${self}.serverCertificateHashes ?? null)" }
+    pub fn set_serverCertificateHashes(self ∈ browser.WebTransportOptions, value ∈ Array(browser.WebTransportHash)) () ensure value' == value && value' ↦ _ { host stmt "${self}.serverCertificateHashes = ${value}" }
+    pub fn congestionControl(self ∈ browser.WebTransportOptions) (Option(browser.WebTransportCongestionControl)) { host expr "(${self}.congestionControl ?? null)" }
+    pub fn set_congestionControl(self ∈ browser.WebTransportOptions, value ∈ browser.WebTransportCongestionControl) () { host stmt "${self}.congestionControl = ${value}" }
+    pub fn protocols(self ∈ browser.WebTransportOptions) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.protocols ?? null)" }
+    pub fn set_protocols(self ∈ browser.WebTransportOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.protocols = ${value}" }
+}
+
+module browser/WebTransportReceiveStream {
+    pub fn getStats(self ∈ browser.WebTransportReceiveStream) (browser.Promise(browser.WebTransportReceiveStreamStats)) { host expr "${self}.getStats()" }
+}
+
+module browser/WebTransportReceiveStreamStats {
+    pub fn new() (browser.WebTransportReceiveStreamStats) { host expr "({})" }
+    pub fn bytesReceived(self ∈ browser.WebTransportReceiveStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesReceived ?? null)" }
+    pub fn set_bytesReceived(self ∈ browser.WebTransportReceiveStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesReceived = ${value}" }
+    pub fn bytesRead(self ∈ browser.WebTransportReceiveStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesRead ?? null)" }
+    pub fn set_bytesRead(self ∈ browser.WebTransportReceiveStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesRead = ${value}" }
+}
+
+module browser/WebTransportReliabilityMode {
+    pub fn pending() (browser.WebTransportReliabilityMode) pure { host expr "\"pending\"" }
+    pub fn reliable_only() (browser.WebTransportReliabilityMode) pure { host expr "\"reliable-only\"" }
+    pub fn supports_unreliable() (browser.WebTransportReliabilityMode) pure { host expr "\"supports-unreliable\"" }
+}
+
+module browser/WebTransportSendGroup {
+    pub fn getStats(self ∈ browser.WebTransportSendGroup) (browser.Promise(browser.WebTransportSendStreamStats)) { host expr "${self}.getStats()" }
+}
+
+module browser/WebTransportSendOptions {
+    pub fn new() (browser.WebTransportSendOptions) { host expr "({})" }
+    pub fn sendGroup(self ∈ browser.WebTransportSendOptions) (Option(browser.WebTransportSendGroup)) { host expr "(${self}.sendGroup ?? null)" }
+    pub fn set_sendGroup(self ∈ browser.WebTransportSendOptions, value ∈ browser.WebTransportSendGroup) () { host stmt "${self}.sendGroup = ${value}" }
+    pub fn set_sendGroup_null(self ∈ browser.WebTransportSendOptions) () { host stmt "${self}.sendGroup = null" }
+    pub fn sendOrder(self ∈ browser.WebTransportSendOptions) (Option(-2^53+1..2^53-1)) { host expr "(${self}.sendOrder ?? null)" }
+    pub fn set_sendOrder(self ∈ browser.WebTransportSendOptions, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.sendOrder = ${value}" }
+}
+
+module browser/WebTransportSendStream {
+    pub fn sendGroup(self ∈ browser.WebTransportSendStream) (Option(browser.WebTransportSendGroup)) { host expr "${self}.sendGroup" }
+    pub fn set_sendGroup(self ∈ browser.WebTransportSendStream, value ∈ browser.WebTransportSendGroup) () { host stmt "${self}.sendGroup = ${value}" }
+    pub fn set_sendGroup_null(self ∈ browser.WebTransportSendStream) () { host stmt "${self}.sendGroup = null" }
+    pub fn sendOrder(self ∈ browser.WebTransportSendStream) (-2^53+1..2^53-1) { host expr "${self}.sendOrder" }
+    pub fn set_sendOrder(self ∈ browser.WebTransportSendStream, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.sendOrder = ${value}" }
+    pub fn getStats(self ∈ browser.WebTransportSendStream) (browser.Promise(browser.WebTransportSendStreamStats)) { host expr "${self}.getStats()" }
+    // getWriter: WebTransportWriter is in no two engines
+}
+
+module browser/WebTransportSendStreamOptions {
+    pub fn new() (browser.WebTransportSendStreamOptions) { host expr "({})" }
+}
+
+module browser/WebTransportSendStreamStats {
+    pub fn new() (browser.WebTransportSendStreamStats) { host expr "({})" }
+    pub fn bytesWritten(self ∈ browser.WebTransportSendStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesWritten ?? null)" }
+    pub fn set_bytesWritten(self ∈ browser.WebTransportSendStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesWritten = ${value}" }
+    pub fn bytesSent(self ∈ browser.WebTransportSendStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesSent ?? null)" }
+    pub fn set_bytesSent(self ∈ browser.WebTransportSendStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesSent = ${value}" }
+    pub fn bytesAcknowledged(self ∈ browser.WebTransportSendStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesAcknowledged ?? null)" }
+    pub fn set_bytesAcknowledged(self ∈ browser.WebTransportSendStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesAcknowledged = ${value}" }
+}
+

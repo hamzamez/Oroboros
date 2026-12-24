@@ -1,0 +1,8 @@
+module browser/CSSConditionRule {
+    pub fn conditionText(self ∈ browser.CSSConditionRule) (String) { host expr "${self}.conditionText" }
+}
+
+module browser/CSSMediaRule {
+    pub fn media(self ∈ browser.CSSMediaRule) (browser.MediaList) { host expr "${self}.media" }
+}
+

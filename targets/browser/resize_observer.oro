@@ -1,0 +1,33 @@
+module browser/ResizeObserver {
+    pub fn new(callback ∈ browser.ResizeObserverCallback) (browser.ResizeObserver) { host expr "new ResizeObserver(${callback})" }
+    pub fn observe(self ∈ browser.ResizeObserver, target ∈ browser.Element) () { host stmt "${self}.observe(${target})" }
+    pub fn observe2(self ∈ browser.ResizeObserver, target ∈ browser.Element, options ∈ browser.ResizeObserverOptions) () { host stmt "${self}.observe(${target}, ${options})" }
+    pub fn unobserve(self ∈ browser.ResizeObserver, target ∈ browser.Element) () { host stmt "${self}.unobserve(${target})" }
+    pub fn disconnect(self ∈ browser.ResizeObserver) () { host stmt "${self}.disconnect()" }
+}
+
+module browser/ResizeObserverBoxOptions {
+    pub fn border_box() (browser.ResizeObserverBoxOptions) pure { host expr "\"border-box\"" }
+    pub fn content_box() (browser.ResizeObserverBoxOptions) pure { host expr "\"content-box\"" }
+    pub fn device_pixel_content_box() (browser.ResizeObserverBoxOptions) pure { host expr "\"device-pixel-content-box\"" }
+}
+
+module browser/ResizeObserverEntry {
+    pub fn target(self ∈ browser.ResizeObserverEntry) (browser.Element) { host expr "${self}.target" }
+    pub fn contentRect(self ∈ browser.ResizeObserverEntry) (browser.DOMRectReadOnly) { host expr "${self}.contentRect" }
+    pub fn borderBoxSize(self ∈ browser.ResizeObserverEntry) (Array(browser.ResizeObserverSize)) { host expr "${self}.borderBoxSize" }
+    pub fn contentBoxSize(self ∈ browser.ResizeObserverEntry) (Array(browser.ResizeObserverSize)) { host expr "${self}.contentBoxSize" }
+    pub fn devicePixelContentBoxSize(self ∈ browser.ResizeObserverEntry) (Array(browser.ResizeObserverSize)) { host expr "${self}.devicePixelContentBoxSize" }
+}
+
+module browser/ResizeObserverOptions {
+    pub fn new() (browser.ResizeObserverOptions) { host expr "({})" }
+    pub fn box(self ∈ browser.ResizeObserverOptions) (Option(browser.ResizeObserverBoxOptions)) { host expr "(${self}.box ?? null)" }
+    pub fn set_box(self ∈ browser.ResizeObserverOptions, value ∈ browser.ResizeObserverBoxOptions) () { host stmt "${self}.box = ${value}" }
+}
+
+module browser/ResizeObserverSize {
+    pub fn inlineSize(self ∈ browser.ResizeObserverSize) (F64) { host expr "${self}.inlineSize" }
+    pub fn blockSize(self ∈ browser.ResizeObserverSize) (F64) { host expr "${self}.blockSize" }
+}
+

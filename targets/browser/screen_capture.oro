@@ -1,0 +1,16 @@
+module browser/DisplayCaptureSurfaceType {
+    pub fn monitor() (browser.DisplayCaptureSurfaceType) pure { host expr "\"monitor\"" }
+    pub fn window() (browser.DisplayCaptureSurfaceType) pure { host expr "\"window\"" }
+    pub fn browser() (browser.DisplayCaptureSurfaceType) pure { host expr "\"browser\"" }
+}
+
+module browser/DisplayMediaStreamOptions {
+    pub fn new() (browser.DisplayMediaStreamOptions) { host expr "({})" }
+    pub fn video(self ∈ browser.DisplayMediaStreamOptions) (Option(browser.Value)) { host expr "(${self}.video ?? null)" }
+    pub fn set_video(self ∈ browser.DisplayMediaStreamOptions, value ∈ Bool) () { host stmt "${self}.video = ${value}" }
+    pub fn set_video_MediaTrackConstraints(self ∈ browser.DisplayMediaStreamOptions, value ∈ browser.MediaTrackConstraints) () { host stmt "${self}.video = ${value}" }
+    pub fn audio(self ∈ browser.DisplayMediaStreamOptions) (Option(browser.Value)) { host expr "(${self}.audio ?? null)" }
+    pub fn set_audio(self ∈ browser.DisplayMediaStreamOptions, value ∈ Bool) () { host stmt "${self}.audio = ${value}" }
+    pub fn set_audio_MediaTrackConstraints(self ∈ browser.DisplayMediaStreamOptions, value ∈ browser.MediaTrackConstraints) () { host stmt "${self}.audio = ${value}" }
+}
+

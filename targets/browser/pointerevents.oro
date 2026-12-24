@@ -1,0 +1,154 @@
+module browser/MouseEvent {
+    pub fn pageX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.pageX" }
+    pub fn pageY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.pageY" }
+    pub fn x(self ∈ browser.MouseEvent) (F64) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.MouseEvent) (F64) { host expr "${self}.y" }
+    pub fn offsetX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.offsetX" }
+    pub fn offsetY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.offsetY" }
+    pub fn new(type ∈ String) (browser.MouseEvent) { host expr "new MouseEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.MouseEventInit) (browser.MouseEvent) { host expr "new MouseEvent(${type}, ${eventInitDict})" }
+    pub fn screenX(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.screenX" }
+    pub fn screenY(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.screenY" }
+    pub fn clientX(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.clientX" }
+    pub fn clientY(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.clientY" }
+    pub fn layerX(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.layerX" }
+    pub fn layerY(self ∈ browser.MouseEvent) (-2^31..2^31-1) { host expr "${self}.layerY" }
+    pub fn ctrlKey(self ∈ browser.MouseEvent) (Bool) { host expr "${self}.ctrlKey" }
+    pub fn shiftKey(self ∈ browser.MouseEvent) (Bool) { host expr "${self}.shiftKey" }
+    pub fn altKey(self ∈ browser.MouseEvent) (Bool) { host expr "${self}.altKey" }
+    pub fn metaKey(self ∈ browser.MouseEvent) (Bool) { host expr "${self}.metaKey" }
+    pub fn button(self ∈ browser.MouseEvent) (-32768..32767) { host expr "${self}.button" }
+    pub fn buttons(self ∈ browser.MouseEvent) (0..65535) { host expr "${self}.buttons" }
+    pub fn relatedTarget(self ∈ browser.MouseEvent) (Option(browser.EventTarget)) { host expr "${self}.relatedTarget" }
+    pub fn getModifierState(self ∈ browser.MouseEvent, keyArg ∈ String) (Bool) { host expr "${self}.getModifierState(${keyArg})" }
+    pub fn initMouseEvent(self ∈ browser.MouseEvent, typeArg ∈ String) () { host stmt "${self}.initMouseEvent(${typeArg})" }
+    pub fn initMouseEvent2(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg})" }
+    pub fn initMouseEvent3(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg})" }
+    pub fn initMouseEvent4(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg})" }
+    pub fn initMouseEvent4_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null)" }
+    pub fn initMouseEvent5(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg})" }
+    pub fn initMouseEvent5_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg})" }
+    pub fn initMouseEvent6(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg})" }
+    pub fn initMouseEvent6_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg})" }
+    pub fn initMouseEvent7(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg})" }
+    pub fn initMouseEvent7_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg})" }
+    pub fn initMouseEvent8(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg})" }
+    pub fn initMouseEvent8_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg})" }
+    pub fn initMouseEvent9(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg})" }
+    pub fn initMouseEvent9_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg})" }
+    pub fn initMouseEvent10(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg})" }
+    pub fn initMouseEvent10_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg})" }
+    pub fn initMouseEvent11(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg})" }
+    pub fn initMouseEvent11_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg})" }
+    pub fn initMouseEvent12(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg})" }
+    pub fn initMouseEvent12_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg})" }
+    pub fn initMouseEvent13(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg})" }
+    pub fn initMouseEvent13_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg})" }
+    pub fn initMouseEvent14(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool, buttonArg ∈ -32768..32767) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg})" }
+    pub fn initMouseEvent14_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool, buttonArg ∈ -32768..32767) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg})" }
+    pub fn initMouseEvent15(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool, buttonArg ∈ -32768..32767, relatedTargetArg ∈ browser.EventTarget) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, ${relatedTargetArg})" }
+    pub fn initMouseEvent15_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool, buttonArg ∈ -32768..32767, relatedTargetArg ∈ browser.EventTarget) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, ${relatedTargetArg})" }
+    pub fn initMouseEvent15_Bool_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool, buttonArg ∈ -32768..32767) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, null)" }
+    pub fn movementX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.movementX" }
+    pub fn movementY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.movementY" }
+}
+
+module browser/MouseEventInit {
+    pub fn new() (browser.MouseEventInit) { host expr "({})" }
+    pub fn screenX(self ∈ browser.MouseEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.screenX ?? null)" }
+    pub fn set_screenX(self ∈ browser.MouseEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.screenX = ${value}" }
+    pub fn screenY(self ∈ browser.MouseEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.screenY ?? null)" }
+    pub fn set_screenY(self ∈ browser.MouseEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.screenY = ${value}" }
+    pub fn clientX(self ∈ browser.MouseEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.clientX ?? null)" }
+    pub fn set_clientX(self ∈ browser.MouseEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.clientX = ${value}" }
+    pub fn clientY(self ∈ browser.MouseEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.clientY ?? null)" }
+    pub fn set_clientY(self ∈ browser.MouseEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.clientY = ${value}" }
+    pub fn button(self ∈ browser.MouseEventInit) (Option(-32768..32767)) { host expr "(${self}.button ?? null)" }
+    pub fn set_button(self ∈ browser.MouseEventInit, value ∈ -32768..32767) () { host stmt "${self}.button = ${value}" }
+    pub fn buttons(self ∈ browser.MouseEventInit) (Option(0..65535)) { host expr "(${self}.buttons ?? null)" }
+    pub fn set_buttons(self ∈ browser.MouseEventInit, value ∈ 0..65535) () { host stmt "${self}.buttons = ${value}" }
+    pub fn relatedTarget(self ∈ browser.MouseEventInit) (Option(browser.EventTarget)) { host expr "(${self}.relatedTarget ?? null)" }
+    pub fn set_relatedTarget(self ∈ browser.MouseEventInit, value ∈ browser.EventTarget) () { host stmt "${self}.relatedTarget = ${value}" }
+    pub fn set_relatedTarget_null(self ∈ browser.MouseEventInit) () { host stmt "${self}.relatedTarget = null" }
+    pub fn movementX(self ∈ browser.MouseEventInit) (Option(F64)) { host expr "(${self}.movementX ?? null)" }
+    pub fn set_movementX(self ∈ browser.MouseEventInit, value ∈ F64) () { host stmt "${self}.movementX = ${value}" }
+    pub fn movementY(self ∈ browser.MouseEventInit) (Option(F64)) { host expr "(${self}.movementY ?? null)" }
+    pub fn set_movementY(self ∈ browser.MouseEventInit, value ∈ F64) () { host stmt "${self}.movementY = ${value}" }
+}
+
+module browser/PointerEvent {
+    pub fn new(type ∈ String) (browser.PointerEvent) { host expr "new PointerEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.PointerEventInit) (browser.PointerEvent) { host expr "new PointerEvent(${type}, ${eventInitDict})" }
+    pub fn pointerId(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.pointerId" }
+    pub fn width(self ∈ browser.PointerEvent) (F64) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.PointerEvent) (F64) { host expr "${self}.height" }
+    pub fn pressure(self ∈ browser.PointerEvent) (F64) { host expr "${self}.pressure" }
+    pub fn tangentialPressure(self ∈ browser.PointerEvent) (F64) { host expr "${self}.tangentialPressure" }
+    pub fn tiltX(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.tiltX" }
+    pub fn tiltY(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.tiltY" }
+    pub fn twist(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.twist" }
+    pub fn altitudeAngle(self ∈ browser.PointerEvent) (F64) { host expr "${self}.altitudeAngle" }
+    pub fn azimuthAngle(self ∈ browser.PointerEvent) (F64) { host expr "${self}.azimuthAngle" }
+    pub fn pointerType(self ∈ browser.PointerEvent) (String) { host expr "${self}.pointerType" }
+    pub fn isPrimary(self ∈ browser.PointerEvent) (Bool) { host expr "${self}.isPrimary" }
+    pub fn persistentDeviceId(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.persistentDeviceId" }
+    pub fn getCoalescedEvents(self ∈ browser.PointerEvent) (r ∈ Array(browser.PointerEvent)) ensure r ↦ _ { host expr "${self}.getCoalescedEvents()" }
+    pub fn getPredictedEvents(self ∈ browser.PointerEvent) (r ∈ Array(browser.PointerEvent)) ensure r ↦ _ { host expr "${self}.getPredictedEvents()" }
+}
+
+module browser/PointerEventInit {
+    pub fn new() (browser.PointerEventInit) { host expr "({})" }
+    pub fn pointerId(self ∈ browser.PointerEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.pointerId ?? null)" }
+    pub fn set_pointerId(self ∈ browser.PointerEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.pointerId = ${value}" }
+    pub fn width(self ∈ browser.PointerEventInit) (Option(F64)) { host expr "(${self}.width ?? null)" }
+    pub fn set_width(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.PointerEventInit) (Option(F64)) { host expr "(${self}.height ?? null)" }
+    pub fn set_height(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.height = ${value}" }
+    pub fn pressure(self ∈ browser.PointerEventInit) (Option(F64)) { host expr "(${self}.pressure ?? null)" }
+    pub fn set_pressure(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.pressure = ${value}" }
+    pub fn tangentialPressure(self ∈ browser.PointerEventInit) (Option(F64)) { host expr "(${self}.tangentialPressure ?? null)" }
+    pub fn set_tangentialPressure(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.tangentialPressure = ${value}" }
+    pub fn tiltX(self ∈ browser.PointerEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.tiltX ?? null)" }
+    pub fn set_tiltX(self ∈ browser.PointerEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.tiltX = ${value}" }
+    pub fn tiltY(self ∈ browser.PointerEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.tiltY ?? null)" }
+    pub fn set_tiltY(self ∈ browser.PointerEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.tiltY = ${value}" }
+    pub fn twist(self ∈ browser.PointerEventInit) (Option(-2^31..2^31-1)) { host expr "(${self}.twist ?? null)" }
+    pub fn set_twist(self ∈ browser.PointerEventInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.twist = ${value}" }
+    pub fn altitudeAngle(self ∈ browser.PointerEventInit) (Option(F64)) { host expr "(${self}.altitudeAngle ?? null)" }
+    pub fn set_altitudeAngle(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.altitudeAngle = ${value}" }
+    pub fn azimuthAngle(self ∈ browser.PointerEventInit) (Option(F64)) { host expr "(${self}.azimuthAngle ?? null)" }
+    pub fn set_azimuthAngle(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.azimuthAngle = ${value}" }
+    pub fn pointerType(self ∈ browser.PointerEventInit) (Option(String)) { host expr "(${self}.pointerType ?? null)" }
+    pub fn set_pointerType(self ∈ browser.PointerEventInit, value ∈ String) () { host stmt "${self}.pointerType = ${value}" }
+    pub fn isPrimary(self ∈ browser.PointerEventInit) (Option(Bool)) { host expr "(${self}.isPrimary ?? null)" }
+    pub fn set_isPrimary(self ∈ browser.PointerEventInit, value ∈ Bool) () { host stmt "${self}.isPrimary = ${value}" }
+    pub fn coalescedEvents(self ∈ browser.PointerEventInit) (r ∈ Option(Array(browser.PointerEvent))) ensure r ↦ _ { host expr "(${self}.coalescedEvents ?? null)" }
+    pub fn set_coalescedEvents(self ∈ browser.PointerEventInit, value ∈ Array(browser.PointerEvent)) () ensure value' == value && value' ↦ _ { host stmt "${self}.coalescedEvents = ${value}" }
+    pub fn predictedEvents(self ∈ browser.PointerEventInit) (r ∈ Option(Array(browser.PointerEvent))) ensure r ↦ _ { host expr "(${self}.predictedEvents ?? null)" }
+    pub fn set_predictedEvents(self ∈ browser.PointerEventInit, value ∈ Array(browser.PointerEvent)) () ensure value' == value && value' ↦ _ { host stmt "${self}.predictedEvents = ${value}" }
+}
+
+module browser/WheelEvent {
+    pub fn new(type ∈ String) (browser.WheelEvent) { host expr "new WheelEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.WheelEventInit) (browser.WheelEvent) { host expr "new WheelEvent(${type}, ${eventInitDict})" }
+    pub fn DOM_DELTA_PIXEL() (0x00..0x00) pure { host expr "WheelEvent.DOM_DELTA_PIXEL" }
+    pub fn DOM_DELTA_LINE() (0x01..0x01) pure { host expr "WheelEvent.DOM_DELTA_LINE" }
+    pub fn DOM_DELTA_PAGE() (0x02..0x02) pure { host expr "WheelEvent.DOM_DELTA_PAGE" }
+    pub fn deltaX(self ∈ browser.WheelEvent) (F64) { host expr "${self}.deltaX" }
+    pub fn deltaY(self ∈ browser.WheelEvent) (F64) { host expr "${self}.deltaY" }
+    pub fn deltaZ(self ∈ browser.WheelEvent) (F64) { host expr "${self}.deltaZ" }
+    pub fn deltaMode(self ∈ browser.WheelEvent) (0..2^32-1) { host expr "${self}.deltaMode" }
+}
+
+module browser/WheelEventInit {
+    pub fn new() (browser.WheelEventInit) { host expr "({})" }
+    pub fn deltaX(self ∈ browser.WheelEventInit) (Option(F64)) { host expr "(${self}.deltaX ?? null)" }
+    pub fn set_deltaX(self ∈ browser.WheelEventInit, value ∈ F64) () { host stmt "${self}.deltaX = ${value}" }
+    pub fn deltaY(self ∈ browser.WheelEventInit) (Option(F64)) { host expr "(${self}.deltaY ?? null)" }
+    pub fn set_deltaY(self ∈ browser.WheelEventInit, value ∈ F64) () { host stmt "${self}.deltaY = ${value}" }
+    pub fn deltaZ(self ∈ browser.WheelEventInit) (Option(F64)) { host expr "(${self}.deltaZ ?? null)" }
+    pub fn set_deltaZ(self ∈ browser.WheelEventInit, value ∈ F64) () { host stmt "${self}.deltaZ = ${value}" }
+    pub fn deltaMode(self ∈ browser.WheelEventInit) (Option(0..2^32-1)) { host expr "(${self}.deltaMode ?? null)" }
+    pub fn set_deltaMode(self ∈ browser.WheelEventInit, value ∈ 0..2^32-1) () { host stmt "${self}.deltaMode = ${value}" }
+}
+

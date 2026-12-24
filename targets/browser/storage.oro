@@ -1,0 +1,15 @@
+module browser/StorageEstimate {
+    pub fn new() (browser.StorageEstimate) { host expr "({})" }
+    pub fn usage(self ∈ browser.StorageEstimate) (Option(0..2^53-1)) { host expr "(${self}.usage ?? null)" }
+    pub fn set_usage(self ∈ browser.StorageEstimate, value ∈ 0..2^53-1) () { host stmt "${self}.usage = ${value}" }
+    pub fn quota(self ∈ browser.StorageEstimate) (Option(0..2^53-1)) { host expr "(${self}.quota ?? null)" }
+    pub fn set_quota(self ∈ browser.StorageEstimate, value ∈ 0..2^53-1) () { host stmt "${self}.quota = ${value}" }
+}
+
+module browser/StorageManager {
+    pub fn getDirectory(self ∈ browser.StorageManager) (browser.Promise(browser.FileSystemDirectoryHandle)) { host expr "${self}.getDirectory()" }
+    pub fn persisted(self ∈ browser.StorageManager) (browser.Promise(Bool)) { host expr "${self}.persisted()" }
+    pub fn persist(self ∈ browser.StorageManager) (browser.Promise(Bool)) { host expr "${self}.persist()" }
+    pub fn estimate(self ∈ browser.StorageManager) (browser.Promise(browser.StorageEstimate)) { host expr "${self}.estimate()" }
+}
+

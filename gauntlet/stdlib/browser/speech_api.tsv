@@ -1,0 +1,120 @@
+SpeechGrammar	interface SpeechGrammar {};	interface SpeechGrammar {
+SpeechGrammar.src	attribute DOMString src;	src: string;
+SpeechGrammar.weight	attribute float weight;	weight: number;
+SpeechGrammarList	interface SpeechGrammarList {};	interface SpeechGrammarList {
+SpeechGrammarList.new	constructor();	new(): SpeechGrammarList;
+SpeechGrammarList.length	readonly attribute unsigned long length;	readonly length: number;
+SpeechGrammarList.item	SpeechGrammar? item(unsigned long index);	item(index: number): SpeechGrammar | null;
+SpeechGrammarList.addFromString	undefined addFromString(DOMString string, optional float weight = 1.0);	addFromString(string: string, weight?: number): void;
+SpeechRecognition	interface SpeechRecognition : EventTarget {};	interface SpeechRecognition extends EventTarget {
+SpeechRecognition.new	constructor();	new(): SpeechRecognition;
+SpeechRecognition.grammars	attribute SpeechGrammarList grammars;	grammars: SpeechGrammarList;
+SpeechRecognition.lang	attribute DOMString lang;	lang: string;
+SpeechRecognition.continuous	attribute boolean continuous;	continuous: boolean;
+SpeechRecognition.interimResults	attribute boolean interimResults;	interimResults: boolean;
+SpeechRecognition.unspokenPunctuation	attribute boolean unspokenPunctuation;	unspokenPunctuation: boolean;
+SpeechRecognition.maxAlternatives	attribute unsigned long maxAlternatives;	maxAlternatives: number;
+SpeechRecognition.processLocally	attribute boolean processLocally;	processLocally: boolean;
+SpeechRecognition.phrases	attribute ObservableArray<SpeechRecognitionPhrase> phrases;	phrases: SpeechRecognitionPhrase[];
+SpeechRecognition.start	undefined start();	start(): void; ┃ start(audioTrack: MediaStreamTrack): void;
+SpeechRecognition.start	undefined start(MediaStreamTrack audioTrack);	start(): void; ┃ start(audioTrack: MediaStreamTrack): void;
+SpeechRecognition.stop	undefined stop();	stop(): void;
+SpeechRecognition.abort	undefined abort();	abort(): void;
+SpeechRecognition.available	static Promise<SpeechRecognitionAvailabilityStatus> available(SpeechRecognitionOptions options);	available(options: SpeechRecognitionOptions): Promise<SpeechRecognitionAvailabilityStatus>;
+SpeechRecognition.install	static Promise<boolean> install(SpeechRecognitionOptions options);	install(options: SpeechRecognitionOptions): Promise<boolean>;
+SpeechRecognition.onaudiostart	attribute EventHandler onaudiostart;	onaudiostart: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognition.onsoundstart	attribute EventHandler onsoundstart;	onsoundstart: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognition.onspeechstart	attribute EventHandler onspeechstart;	onspeechstart: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognition.onspeechend	attribute EventHandler onspeechend;	onspeechend: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognition.onsoundend	attribute EventHandler onsoundend;	onsoundend: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognition.onaudioend	attribute EventHandler onaudioend;	onaudioend: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognition.onresult	attribute EventHandler onresult;	onresult: ((this: SpeechRecognition, ev: SpeechRecognitionEvent) => any) | null;
+SpeechRecognition.onnomatch	attribute EventHandler onnomatch;	onnomatch: ((this: SpeechRecognition, ev: SpeechRecognitionEvent) => any) | null;
+SpeechRecognition.onerror	attribute EventHandler onerror;	onerror: ((this: SpeechRecognition, ev: SpeechRecognitionErrorEvent) => any) | null;
+SpeechRecognition.onstart	attribute EventHandler onstart;	onstart: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognition.onend	attribute EventHandler onend;	onend: ((this: SpeechRecognition, ev: Event) => any) | null;
+SpeechRecognitionAlternative	interface SpeechRecognitionAlternative {};	interface SpeechRecognitionAlternative {
+SpeechRecognitionAlternative.transcript	readonly attribute DOMString transcript;	readonly transcript: string;
+SpeechRecognitionAlternative.confidence	readonly attribute float confidence;	readonly confidence: number;
+SpeechRecognitionAvailabilityStatus	enum SpeechRecognitionAvailabilityStatus { "unavailable", "downloadable", "downloading", "available" };	type SpeechRecognitionAvailabilityStatus = "available" | "downloadable" | "downloading" | "unavailable";
+SpeechRecognitionErrorCode	enum SpeechRecognitionErrorCode { "no-speech", "aborted", "audio-capture", "network", "not-allowed", "service-not-allowed", "language-not-supported", "phrases-not-supported" };	type SpeechRecognitionErrorCode = "aborted" | "audio-capture" | "language-not-supported" | "network" | "no-speech" | "not-allowed" | "phrases-not-supported" | "service-not-allowed";
+SpeechRecognitionErrorEvent	interface SpeechRecognitionErrorEvent : Event {};	interface SpeechRecognitionErrorEvent extends Event {
+SpeechRecognitionErrorEvent.new	constructor(DOMString type, SpeechRecognitionErrorEventInit eventInitDict);	new(type: string, eventInitDict: SpeechRecognitionErrorEventInit): SpeechRecognitionErrorEvent;
+SpeechRecognitionErrorEvent.error	readonly attribute SpeechRecognitionErrorCode error;	readonly error: SpeechRecognitionErrorCode;
+SpeechRecognitionErrorEvent.message	readonly attribute DOMString message;	readonly message: string;
+SpeechRecognitionErrorEventInit	dictionary SpeechRecognitionErrorEventInit : EventInit {};	interface SpeechRecognitionErrorEventInit extends EventInit {
+SpeechRecognitionErrorEventInit.error	required SpeechRecognitionErrorCode error;	error: SpeechRecognitionErrorCode;
+SpeechRecognitionErrorEventInit.message	DOMString message = "";	message?: string;
+SpeechRecognitionEvent	interface SpeechRecognitionEvent : Event {};	interface SpeechRecognitionEvent extends Event {
+SpeechRecognitionEvent.new	constructor(DOMString type, SpeechRecognitionEventInit eventInitDict);	new(type: string, eventInitDict: SpeechRecognitionEventInit): SpeechRecognitionEvent;
+SpeechRecognitionEvent.resultIndex	readonly attribute unsigned long resultIndex;	readonly resultIndex: number;
+SpeechRecognitionEvent.results	readonly attribute SpeechRecognitionResultList results;	readonly results: SpeechRecognitionResultList;
+SpeechRecognitionEventInit	dictionary SpeechRecognitionEventInit : EventInit {};	interface SpeechRecognitionEventInit extends EventInit {
+SpeechRecognitionEventInit.resultIndex	unsigned long resultIndex = 0;	resultIndex?: number;
+SpeechRecognitionEventInit.results	required SpeechRecognitionResultList results;	results: SpeechRecognitionResultList;
+SpeechRecognitionOptions	dictionary SpeechRecognitionOptions {};	interface SpeechRecognitionOptions {
+SpeechRecognitionOptions.langs	required sequence<DOMString> langs;	langs: string[];
+SpeechRecognitionOptions.processLocally	boolean processLocally = false;	processLocally?: boolean;
+SpeechRecognitionOptions.quality	SpeechRecognitionQuality quality = "command";	quality?: SpeechRecognitionQuality;
+SpeechRecognitionPhrase	interface SpeechRecognitionPhrase {};	interface SpeechRecognitionPhrase {
+SpeechRecognitionPhrase.new	constructor(DOMString phrase, optional float boost = 1.0);	new(phrase: string, boost?: number): SpeechRecognitionPhrase;
+SpeechRecognitionPhrase.phrase	readonly attribute DOMString phrase;	readonly phrase: string;
+SpeechRecognitionPhrase.boost	readonly attribute float boost;	readonly boost: number;
+SpeechRecognitionQuality	enum SpeechRecognitionQuality { "command", "dictation", "conversation" };	type SpeechRecognitionQuality = "command" | "conversation" | "dictation";
+SpeechRecognitionResult	interface SpeechRecognitionResult {};	interface SpeechRecognitionResult {
+SpeechRecognitionResult.length	readonly attribute unsigned long length;	readonly length: number;
+SpeechRecognitionResult.item	SpeechRecognitionAlternative? item(unsigned long index);	item(index: number): SpeechRecognitionAlternative | null;
+SpeechRecognitionResult.isFinal	readonly attribute boolean isFinal;	readonly isFinal: boolean;
+SpeechRecognitionResultList	interface SpeechRecognitionResultList {};	interface SpeechRecognitionResultList {
+SpeechRecognitionResultList.length	readonly attribute unsigned long length;	readonly length: number;
+SpeechRecognitionResultList.item	SpeechRecognitionResult? item(unsigned long index);	item(index: number): SpeechRecognitionResult | null;
+SpeechSynthesis	interface SpeechSynthesis : EventTarget {};	interface SpeechSynthesis extends EventTarget {
+SpeechSynthesis.pending	readonly attribute boolean pending;	readonly pending: boolean;
+SpeechSynthesis.speaking	readonly attribute boolean speaking;	readonly speaking: boolean;
+SpeechSynthesis.paused	readonly attribute boolean paused;	readonly paused: boolean;
+SpeechSynthesis.onvoiceschanged	attribute EventHandler onvoiceschanged;	onvoiceschanged: ((this: SpeechSynthesis, ev: Event) => any) | null;
+SpeechSynthesis.speak	undefined speak(SpeechSynthesisUtterance utterance);	speak(utterance: SpeechSynthesisUtterance): void;
+SpeechSynthesis.cancel	undefined cancel();	cancel(): void;
+SpeechSynthesis.pause	undefined pause();	pause(): void;
+SpeechSynthesis.resume	undefined resume();	resume(): void;
+SpeechSynthesis.getVoices	sequence<SpeechSynthesisVoice> getVoices();	getVoices(): SpeechSynthesisVoice[];
+SpeechSynthesisErrorCode	enum SpeechSynthesisErrorCode { "canceled", "interrupted", "audio-busy", "audio-hardware", "network", "synthesis-unavailable", "synthesis-failed", "language-unavailable", "voice-unavailable", "text-too-long", "invalid-argument", "not-allowed" };	type SpeechSynthesisErrorCode = "audio-busy" | "audio-hardware" | "canceled" | "interrupted" | "invalid-argument" | "language-unavailable" | "network" | "not-allowed" | "synthesis-failed" | "synthesis-unavailable" | "text-too-long" | "voice-unavailable";
+SpeechSynthesisErrorEvent	interface SpeechSynthesisErrorEvent : SpeechSynthesisEvent {};	interface SpeechSynthesisErrorEvent extends SpeechSynthesisEvent {
+SpeechSynthesisErrorEvent.new	constructor(DOMString type, SpeechSynthesisErrorEventInit eventInitDict);	new(type: string, eventInitDict: SpeechSynthesisErrorEventInit): SpeechSynthesisErrorEvent;
+SpeechSynthesisErrorEvent.error	readonly attribute SpeechSynthesisErrorCode error;	readonly error: SpeechSynthesisErrorCode;
+SpeechSynthesisErrorEventInit	dictionary SpeechSynthesisErrorEventInit : SpeechSynthesisEventInit {};	interface SpeechSynthesisErrorEventInit extends SpeechSynthesisEventInit {
+SpeechSynthesisErrorEventInit.error	required SpeechSynthesisErrorCode error;	error: SpeechSynthesisErrorCode;
+SpeechSynthesisEvent	interface SpeechSynthesisEvent : Event {};	interface SpeechSynthesisEvent extends Event {
+SpeechSynthesisEvent.new	constructor(DOMString type, SpeechSynthesisEventInit eventInitDict);	new(type: string, eventInitDict: SpeechSynthesisEventInit): SpeechSynthesisEvent;
+SpeechSynthesisEvent.utterance	readonly attribute SpeechSynthesisUtterance utterance;	readonly utterance: SpeechSynthesisUtterance;
+SpeechSynthesisEvent.charIndex	readonly attribute unsigned long charIndex;	readonly charIndex: number;
+SpeechSynthesisEvent.charLength	readonly attribute unsigned long charLength;	readonly charLength: number;
+SpeechSynthesisEvent.elapsedTime	readonly attribute float elapsedTime;	readonly elapsedTime: number;
+SpeechSynthesisEvent.name	readonly attribute DOMString name;	readonly name: string;
+SpeechSynthesisEventInit	dictionary SpeechSynthesisEventInit : EventInit {};	interface SpeechSynthesisEventInit extends EventInit {
+SpeechSynthesisEventInit.utterance	required SpeechSynthesisUtterance utterance;	utterance: SpeechSynthesisUtterance;
+SpeechSynthesisEventInit.charIndex	unsigned long charIndex = 0;	charIndex?: number;
+SpeechSynthesisEventInit.charLength	unsigned long charLength = 0;	charLength?: number;
+SpeechSynthesisEventInit.elapsedTime	float elapsedTime = 0;	elapsedTime?: number;
+SpeechSynthesisEventInit.name	DOMString name = "";	name?: string;
+SpeechSynthesisUtterance	interface SpeechSynthesisUtterance : EventTarget {};	interface SpeechSynthesisUtterance extends EventTarget {
+SpeechSynthesisUtterance.new	constructor(optional DOMString text);	new(text?: string): SpeechSynthesisUtterance;
+SpeechSynthesisUtterance.text	attribute DOMString text;	text: string;
+SpeechSynthesisUtterance.lang	attribute DOMString lang;	lang: string;
+SpeechSynthesisUtterance.voice	attribute SpeechSynthesisVoice? voice;	voice: SpeechSynthesisVoice | null;
+SpeechSynthesisUtterance.volume	attribute float volume;	volume: number;
+SpeechSynthesisUtterance.rate	attribute float rate;	rate: number;
+SpeechSynthesisUtterance.pitch	attribute float pitch;	pitch: number;
+SpeechSynthesisUtterance.onstart	attribute EventHandler onstart;	onstart: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null;
+SpeechSynthesisUtterance.onend	attribute EventHandler onend;	onend: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null;
+SpeechSynthesisUtterance.onerror	attribute EventHandler onerror;	onerror: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisErrorEvent) => any) | null;
+SpeechSynthesisUtterance.onpause	attribute EventHandler onpause;	onpause: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null;
+SpeechSynthesisUtterance.onresume	attribute EventHandler onresume;	onresume: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null;
+SpeechSynthesisUtterance.onmark	attribute EventHandler onmark;	onmark: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null;
+SpeechSynthesisUtterance.onboundary	attribute EventHandler onboundary;	onboundary: ((this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) => any) | null;
+SpeechSynthesisVoice	interface SpeechSynthesisVoice {};	interface SpeechSynthesisVoice {
+SpeechSynthesisVoice.voiceURI	readonly attribute DOMString voiceURI;	readonly voiceURI: string;
+SpeechSynthesisVoice.name	readonly attribute DOMString name;	readonly name: string;
+SpeechSynthesisVoice.lang	readonly attribute DOMString lang;	readonly lang: string;
+SpeechSynthesisVoice.localService	readonly attribute boolean localService;	readonly localService: boolean;
+SpeechSynthesisVoice.default	readonly attribute boolean default;	readonly default: boolean;

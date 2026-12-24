@@ -1,0 +1,9 @@
+PictureInPictureEvent	interface PictureInPictureEvent : Event {};	interface PictureInPictureEvent extends Event {
+PictureInPictureEvent.new	constructor(DOMString type, PictureInPictureEventInit eventInitDict);	new(type: string, eventInitDict: PictureInPictureEventInit): PictureInPictureEvent;
+PictureInPictureEvent.pictureInPictureWindow	readonly attribute PictureInPictureWindow pictureInPictureWindow;	readonly pictureInPictureWindow: PictureInPictureWindow;
+PictureInPictureEventInit	dictionary PictureInPictureEventInit : EventInit {};	interface PictureInPictureEventInit extends EventInit {
+PictureInPictureEventInit.pictureInPictureWindow	required PictureInPictureWindow pictureInPictureWindow;	pictureInPictureWindow: PictureInPictureWindow;
+PictureInPictureWindow	interface PictureInPictureWindow : EventTarget {};	interface PictureInPictureWindow extends EventTarget {
+PictureInPictureWindow.width	readonly attribute long width;	readonly width: number;
+PictureInPictureWindow.height	readonly attribute long height;	readonly height: number;
+PictureInPictureWindow.onresize	attribute EventHandler onresize;	onresize: ((this: PictureInPictureWindow, ev: Event) => any) | null;

@@ -2,6 +2,7 @@ package webidl
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -47,7 +48,25 @@ var prims = map[string]Set{
 var arrays = map[string]string{"Uint8Array": "octet", "Uint8ClampedArray": "octet", "Int8Array": "byte", "Uint16Array": "unsigned short", "Int16Array": "short",
 	"Uint32Array": "unsigned long", "Int32Array": "long", "Float32Array": "float", "Float64Array": "float"}
 
+// formerly are the names the page has of what is written once, a LegacyWindowAlias.
+var formerly = map[string]string{"SVGPoint": "DOMPoint", "SVGRect": "DOMRect", "SVGMatrix": "DOMMatrix", "WebKitCSSMatrix": "DOMMatrix", "webkitURL": "URL"}
+
 func table(e Set) Set { return Set{J: "Array(" + e.J + ")", Ours: "array " + e.Ours, Tag: e.Tag + "s"} }
+
+// given are the arms of a parameter: each set it may be of, and null where it may be that, written in the call and no parameter of ours. A value that may be absent is so a case of the
+// program's, `'some(s) -> set_x(e, s); 'none -> set_x_null(e)`, and one that is there is given as it is.
+func (d *IDL) given(t Type, known Known) ([]Set, string) {
+	ss, why := d.Of(t, true, known)
+	null := false
+	for i := range ss {
+		null = null || ss[i].Null
+		ss[i].Null = false
+	}
+	if null {
+		ss = append(ss, Set{Ours: "null", Tag: "null", Wrap: "null"})
+	}
+	return ss, why
+}
 
 // Known says a name is declared: the generator's, of an interface that both standards have.
 type Known func(name string) bool
@@ -77,10 +96,22 @@ func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
 		if len(out) > 0 {
 			why = ""
 		}
+		slices.SortStableFunc(out, func(a, b Set) int { // a function before a text to be read as one, setTimeout's
+			switch {
+			case a.Fn && !b.Fn:
+				return -1
+			case b.Fn && !a.Fn:
+				return 1
+			}
+			return 0
+		})
 		return out, why
 	}
 	if s, ok := prims[t.Name]; ok {
 		return one(s)
+	}
+	if n, ok := formerly[t.Name]; ok {
+		t.Name = n
 	}
 	switch t.Name {
 	case "double", "unrestricted double", "unrestricted float":
@@ -112,9 +143,12 @@ func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
 		}
 		var out []Set
 		for _, e := range es {
-			if e.Null || e.Fn {
-				why = "a list of what may be null"
+			if e.Fn {
+				why = "a list of functions"
 				continue
+			}
+			if e.Null { // a list some of whose elements may be null is one of values
+				e = prims["any"]
 			}
 			s := table(e)
 			s.Copied, s.New, s.Null = in, !in && t.Name == "sequence", t.Nullable
@@ -134,7 +168,7 @@ func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
 	}
 	def := d.Defs[t.Name]
 	if def == nil {
-		return nil, t.Name + " is of no standard read"
+		return nil, t.Name + " is in no two engines"
 	}
 	if def.Kind == "typedef" {
 		u := def.Type
@@ -179,9 +213,6 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 	}
 	result := func(c *Call, t Type) bool {
 		ss, why := d.Of(t, false, known)
-		if why == "" && ss[0].Null && strings.HasPrefix(ss[0].Ours, "array ") {
-			why = "a list that may be null"
-		}
 		if why != "" {
 			c.Why = why
 			return false
@@ -205,7 +236,7 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 		if m.Readonly {
 			return out
 		}
-		ss, why := d.Of(m.Type, true, known)
+		ss, why := d.given(m.Type, known)
 		if why != "" {
 			return append(out, Call{Name: "set_" + m.Name, Why: why})
 		}
@@ -222,32 +253,16 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 	used := map[string]bool{}
 	least := -1
 	for _, m := range ms {
-		var need int
-		for _, p := range m.Params {
-			if !p.Optional && !p.Variadic {
-				need++
-			}
-		}
-		if least < 0 || need < least {
-			least = need
+		if n := sizesOf(m)[0]; least < 0 || n < least {
+			least = n
 		}
 	}
 	for _, m := range ms {
-		need := 0
-		for _, p := range m.Params {
-			if !p.Optional {
-				need++
-			}
-		}
-		sizes := []int{need}
-		if need < len(m.Params) {
-			sizes = append(sizes, len(m.Params))
-		}
-		for _, size := range sizes {
+		for i, size := range sizesOf(m) {
 			alts := [][]Set{nil}
 			why := ""
 			for _, p := range m.Params[:size] {
-				ss, w := d.Of(p.Type, true, known)
+				ss, w := d.given(p.Type, known)
 				if w != "" {
 					why = w
 					break
@@ -259,8 +274,13 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 							continue
 						}
 						if p.Variadic {
-							s = table(s)
-							s.Copied = true
+							if s.J == "" {
+								continue
+							}
+							w := table(s)
+							w.Copied = true
+							next = append(next, append(append([]Set(nil), a...), w))
+							continue
 						}
 						next = append(next, append(append([]Set(nil), a...), s))
 					}
@@ -272,7 +292,9 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 				base = "new"
 			}
 			if why != "" {
-				out = append(out, Call{Name: base, Why: why})
+				if i == 0 { // where the call is said with fewer, what it cannot be given is left out
+					out = append(out, Call{Name: base, Why: why})
+				}
 				continue
 			}
 			for _, sets := range alts {
@@ -310,6 +332,23 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 				out = append(out, c)
 			}
 		}
+	}
+	return out
+}
+
+// sizesOf are the counts of arguments a member is called with: those it needs, and each more it may have. Where all but a list are needed, with the list alone.
+func sizesOf(m Member) (out []int) {
+	need, n := 0, len(m.Params)
+	for _, p := range m.Params {
+		if !p.Optional && !p.Variadic {
+			need++
+		}
+	}
+	if n > 0 && m.Params[n-1].Variadic && need == n-1 {
+		return []int{n}
+	}
+	for i := need; i <= n; i++ {
+		out = append(out, i)
 	}
 	return out
 }

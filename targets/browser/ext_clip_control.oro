@@ -1,0 +1,4 @@
+module browser/EXT_clip_control {
+    pub fn clipControlEXT(self ∈ browser.EXT_clip_control, origin ∈ 0..2^32-1, depth ∈ 0..2^32-1) () { host stmt "${self}.clipControlEXT(${origin}, ${depth})" }
+}
+

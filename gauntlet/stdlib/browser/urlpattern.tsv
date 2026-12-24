@@ -1,0 +1,41 @@
+URLPattern	interface URLPattern {};	interface URLPattern {
+URLPattern.new	constructor(URLPatternInput input, USVString baseURL, optional URLPatternOptions options = {});	new(input: URLPatternInput, baseURL: string | URL, options?: URLPatternOptions): URLPattern; ┃ new(input?: URLPatternInput, options?: URLPatternOptions): URLPattern;
+URLPattern.new	constructor(optional URLPatternInput input = {}, optional URLPatternOptions options = {});	new(input: URLPatternInput, baseURL: string | URL, options?: URLPatternOptions): URLPattern; ┃ new(input?: URLPatternInput, options?: URLPatternOptions): URLPattern;
+URLPattern.test	boolean test(optional URLPatternInput input = {}, optional USVString baseURL);	test(input?: URLPatternInput, baseURL?: string | URL): boolean;
+URLPattern.exec	URLPatternResult? exec(optional URLPatternInput input = {}, optional USVString baseURL);	exec(input?: URLPatternInput, baseURL?: string | URL): URLPatternResult | null;
+URLPattern.protocol	readonly attribute USVString protocol;	readonly protocol: string;
+URLPattern.username	readonly attribute USVString username;	readonly username: string;
+URLPattern.password	readonly attribute USVString password;	readonly password: string;
+URLPattern.hostname	readonly attribute USVString hostname;	readonly hostname: string;
+URLPattern.port	readonly attribute USVString port;	readonly port: string;
+URLPattern.pathname	readonly attribute USVString pathname;	readonly pathname: string;
+URLPattern.search	readonly attribute USVString search;	readonly search: string;
+URLPattern.hash	readonly attribute USVString hash;	readonly hash: string;
+URLPattern.hasRegExpGroups	readonly attribute boolean hasRegExpGroups;	readonly hasRegExpGroups: boolean;
+URLPatternCompatible	typedef (USVString or URLPatternInit or URLPattern) URLPatternCompatible;	
+URLPatternComponentResult	dictionary URLPatternComponentResult {};	interface URLPatternComponentResult {
+URLPatternComponentResult.input	USVString input;	input: string;
+URLPatternComponentResult.groups	record<USVString, (USVString or undefined)> groups;	groups: Record<string, string | undefined>;
+URLPatternInit	dictionary URLPatternInit {};	interface URLPatternInit {
+URLPatternInit.protocol	USVString protocol;	protocol?: string;
+URLPatternInit.username	USVString username;	username?: string;
+URLPatternInit.password	USVString password;	password?: string;
+URLPatternInit.hostname	USVString hostname;	hostname?: string;
+URLPatternInit.port	USVString port;	port?: string;
+URLPatternInit.pathname	USVString pathname;	pathname?: string;
+URLPatternInit.search	USVString search;	search?: string;
+URLPatternInit.hash	USVString hash;	hash?: string;
+URLPatternInit.baseURL	USVString baseURL;	baseURL?: string;
+URLPatternInput	typedef (USVString or URLPatternInit) URLPatternInput;	type URLPatternInput = string | URLPatternInit;
+URLPatternOptions	dictionary URLPatternOptions {};	interface URLPatternOptions {
+URLPatternOptions.ignoreCase	boolean ignoreCase = false;	ignoreCase?: boolean;
+URLPatternResult	dictionary URLPatternResult {};	interface URLPatternResult {
+URLPatternResult.inputs	sequence<URLPatternInput> inputs;	inputs: URLPatternInput[];
+URLPatternResult.protocol	URLPatternComponentResult protocol;	protocol: URLPatternComponentResult;
+URLPatternResult.username	URLPatternComponentResult username;	username: URLPatternComponentResult;
+URLPatternResult.password	URLPatternComponentResult password;	password: URLPatternComponentResult;
+URLPatternResult.hostname	URLPatternComponentResult hostname;	hostname: URLPatternComponentResult;
+URLPatternResult.port	URLPatternComponentResult port;	port: URLPatternComponentResult;
+URLPatternResult.pathname	URLPatternComponentResult pathname;	pathname: URLPatternComponentResult;
+URLPatternResult.search	URLPatternComponentResult search;	search: URLPatternComponentResult;
+URLPatternResult.hash	URLPatternComponentResult hash;	hash: URLPatternComponentResult;

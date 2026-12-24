@@ -1,0 +1,3 @@
+CSSStartingStyleRule	interface CSSStartingStyleRule : CSSGroupingRule {};	interface CSSStartingStyleRule extends CSSGroupingRule {
+CSSTransition	interface CSSTransition : Animation {};	interface CSSTransition extends Animation {
+CSSTransition.transitionProperty	readonly attribute CSSOMString transitionProperty;	readonly transitionProperty: string;

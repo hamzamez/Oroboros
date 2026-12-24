@@ -1,0 +1,519 @@
+SVGAElement	interface SVGAElement : SVGGraphicsElement {};	interface SVGAElement extends SVGGraphicsElement, HyperlinkElementUtils, SVGURIReference {
+SVGAElement.target	readonly attribute SVGAnimatedString target;	readonly target: SVGAnimatedString;
+SVGAElement.download	attribute DOMString download;	download: string;
+SVGAElement.ping	attribute USVString ping;	ping: string;
+SVGAElement.rel	attribute DOMString rel;	rel: string;
+SVGAElement.relList	readonly attribute DOMTokenList relList;	get relList(): DOMTokenList; ┃ set relList(value: string);
+SVGAElement.referrerPolicy	attribute DOMString referrerPolicy;	referrerPolicy: string;
+SVGAElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGAElement.origin	readonly attribute USVString origin;	readonly origin: string;
+SVGAElement.protocol	attribute USVString protocol;	protocol: string;
+SVGAElement.username	attribute USVString username;	username: string;
+SVGAElement.password	attribute USVString password;	password: string;
+SVGAElement.host	attribute USVString host;	host: string;
+SVGAElement.hostname	attribute USVString hostname;	hostname: string;
+SVGAElement.port	attribute USVString port;	port: string;
+SVGAElement.pathname	attribute USVString pathname;	pathname: string;
+SVGAElement.search	attribute USVString search;	search: string;
+SVGAElement.hash	attribute USVString hash;	hash: string;
+SVGAElement.hreflang	attribute DOMString hreflang;	hreflang: string;
+SVGAElement.type	attribute DOMString type;	type: string;
+SVGAngle	interface SVGAngle {};	interface SVGAngle {
+SVGAngle.SVG_ANGLETYPE_UNKNOWN	const unsigned short SVG_ANGLETYPE_UNKNOWN = 0;	readonly SVG_ANGLETYPE_UNKNOWN: 0;
+SVGAngle.SVG_ANGLETYPE_UNSPECIFIED	const unsigned short SVG_ANGLETYPE_UNSPECIFIED = 1;	readonly SVG_ANGLETYPE_UNSPECIFIED: 1;
+SVGAngle.SVG_ANGLETYPE_DEG	const unsigned short SVG_ANGLETYPE_DEG = 2;	readonly SVG_ANGLETYPE_DEG: 2;
+SVGAngle.SVG_ANGLETYPE_RAD	const unsigned short SVG_ANGLETYPE_RAD = 3;	readonly SVG_ANGLETYPE_RAD: 3;
+SVGAngle.SVG_ANGLETYPE_GRAD	const unsigned short SVG_ANGLETYPE_GRAD = 4;	readonly SVG_ANGLETYPE_GRAD: 4;
+SVGAngle.unitType	readonly attribute unsigned short unitType;	readonly unitType: number;
+SVGAngle.value	attribute float value;	value: number;
+SVGAngle.valueInSpecifiedUnits	attribute float valueInSpecifiedUnits;	valueInSpecifiedUnits: number;
+SVGAngle.valueAsString	attribute DOMString valueAsString;	valueAsString: string;
+SVGAngle.newValueSpecifiedUnits	undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits);	newValueSpecifiedUnits(unitType: number, valueInSpecifiedUnits: number): void;
+SVGAngle.convertToSpecifiedUnits	undefined convertToSpecifiedUnits(unsigned short unitType);	convertToSpecifiedUnits(unitType: number): void;
+SVGAnimatedAngle	interface SVGAnimatedAngle {};	interface SVGAnimatedAngle {
+SVGAnimatedAngle.baseVal	readonly attribute SVGAngle baseVal;	readonly baseVal: SVGAngle;
+SVGAnimatedAngle.animVal	readonly attribute SVGAngle animVal;	readonly animVal: SVGAngle;
+SVGAnimatedBoolean	interface SVGAnimatedBoolean {};	interface SVGAnimatedBoolean {
+SVGAnimatedBoolean.baseVal	attribute boolean baseVal;	baseVal: boolean;
+SVGAnimatedBoolean.animVal	readonly attribute boolean animVal;	readonly animVal: boolean;
+SVGAnimatedEnumeration	interface SVGAnimatedEnumeration {};	interface SVGAnimatedEnumeration {
+SVGAnimatedEnumeration.baseVal	attribute unsigned short baseVal;	baseVal: number;
+SVGAnimatedEnumeration.animVal	readonly attribute unsigned short animVal;	readonly animVal: number;
+SVGAnimatedInteger	interface SVGAnimatedInteger {};	interface SVGAnimatedInteger {
+SVGAnimatedInteger.baseVal	attribute long baseVal;	baseVal: number;
+SVGAnimatedInteger.animVal	readonly attribute long animVal;	readonly animVal: number;
+SVGAnimatedLength	interface SVGAnimatedLength {};	interface SVGAnimatedLength {
+SVGAnimatedLength.baseVal	readonly attribute SVGLength baseVal;	readonly baseVal: SVGLength;
+SVGAnimatedLength.animVal	readonly attribute SVGLength animVal;	readonly animVal: SVGLength;
+SVGAnimatedLengthList	interface SVGAnimatedLengthList {};	interface SVGAnimatedLengthList {
+SVGAnimatedLengthList.baseVal	readonly attribute SVGLengthList baseVal;	readonly baseVal: SVGLengthList;
+SVGAnimatedLengthList.animVal	readonly attribute SVGLengthList animVal;	readonly animVal: SVGLengthList;
+SVGAnimatedNumber	interface SVGAnimatedNumber {};	interface SVGAnimatedNumber {
+SVGAnimatedNumber.baseVal	attribute float baseVal;	baseVal: number;
+SVGAnimatedNumber.animVal	readonly attribute float animVal;	readonly animVal: number;
+SVGAnimatedNumberList	interface SVGAnimatedNumberList {};	interface SVGAnimatedNumberList {
+SVGAnimatedNumberList.baseVal	readonly attribute SVGNumberList baseVal;	readonly baseVal: SVGNumberList;
+SVGAnimatedNumberList.animVal	readonly attribute SVGNumberList animVal;	readonly animVal: SVGNumberList;
+SVGAnimatedPreserveAspectRatio	interface SVGAnimatedPreserveAspectRatio {};	interface SVGAnimatedPreserveAspectRatio {
+SVGAnimatedPreserveAspectRatio.baseVal	readonly attribute SVGPreserveAspectRatio baseVal;	readonly baseVal: SVGPreserveAspectRatio;
+SVGAnimatedPreserveAspectRatio.animVal	readonly attribute SVGPreserveAspectRatio animVal;	readonly animVal: SVGPreserveAspectRatio;
+SVGAnimatedRect	interface SVGAnimatedRect {};	interface SVGAnimatedRect {
+SVGAnimatedRect.baseVal	readonly attribute SVGRect baseVal;	readonly baseVal: SVGRect;
+SVGAnimatedRect.animVal	readonly attribute SVGRect animVal;	readonly animVal: SVGRect;
+SVGAnimatedString	interface SVGAnimatedString {};	interface SVGAnimatedString {
+SVGAnimatedString.baseVal	attribute (DOMString or TrustedScriptURL) baseVal;	baseVal: string;
+SVGAnimatedString.animVal	readonly attribute DOMString animVal;	readonly animVal: string;
+SVGAnimatedTransformList	interface SVGAnimatedTransformList {};	interface SVGAnimatedTransformList {
+SVGAnimatedTransformList.baseVal	readonly attribute SVGTransformList baseVal;	readonly baseVal: SVGTransformList;
+SVGAnimatedTransformList.animVal	readonly attribute SVGTransformList animVal;	readonly animVal: SVGTransformList;
+SVGBoundingBoxOptions	dictionary SVGBoundingBoxOptions {};	interface SVGBoundingBoxOptions {
+SVGBoundingBoxOptions.fill	boolean fill = true;	fill?: boolean;
+SVGBoundingBoxOptions.stroke	boolean stroke = false;	stroke?: boolean;
+SVGBoundingBoxOptions.markers	boolean markers = false;	markers?: boolean;
+SVGBoundingBoxOptions.clipped	boolean clipped = false;	clipped?: boolean;
+SVGCircleElement	interface SVGCircleElement : SVGGeometryElement {};	interface SVGCircleElement extends SVGGeometryElement {
+SVGCircleElement.cx	readonly attribute SVGAnimatedLength cx;	readonly cx: SVGAnimatedLength;
+SVGCircleElement.cy	readonly attribute SVGAnimatedLength cy;	readonly cy: SVGAnimatedLength;
+SVGCircleElement.r	readonly attribute SVGAnimatedLength r;	readonly r: SVGAnimatedLength;
+SVGDefsElement	interface SVGDefsElement : SVGGraphicsElement {};	interface SVGDefsElement extends SVGGraphicsElement {
+SVGDescElement	interface SVGDescElement : SVGElement {};	interface SVGDescElement extends SVGElement {
+SVGElement	interface SVGElement : Element {};	interface SVGElement extends Element, ElementCSSInlineStyle, GlobalEventHandlers, HTMLOrSVGElement, HTMLOrSVGOrMathMLElement {
+SVGElement.className	readonly attribute SVGAnimatedString className;	readonly className: any;
+SVGElement.ownerSVGElement	readonly attribute SVGSVGElement? ownerSVGElement;	readonly ownerSVGElement: SVGSVGElement | null;
+SVGElement.viewportElement	readonly attribute SVGElement? viewportElement;	readonly viewportElement: SVGElement | null;
+SVGElement.onanimationstart	attribute EventHandler onanimationstart;	onanimationstart: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+SVGElement.onanimationiteration	attribute EventHandler onanimationiteration;	onanimationiteration: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+SVGElement.onanimationend	attribute EventHandler onanimationend;	onanimationend: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+SVGElement.onanimationcancel	attribute EventHandler onanimationcancel;	onanimationcancel: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+SVGElement.ontransitionrun	attribute EventHandler ontransitionrun;	ontransitionrun: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+SVGElement.ontransitionstart	attribute EventHandler ontransitionstart;	ontransitionstart: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+SVGElement.ontransitionend	attribute EventHandler ontransitionend;	ontransitionend: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+SVGElement.ontransitioncancel	attribute EventHandler ontransitioncancel;	ontransitioncancel: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+SVGElement.onabort	attribute EventHandler onabort;	onabort: ((this: GlobalEventHandlers, ev: UIEvent) => any) | null;
+SVGElement.onauxclick	attribute EventHandler onauxclick;	onauxclick: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onbeforeinput	attribute EventHandler onbeforeinput;	onbeforeinput: ((this: GlobalEventHandlers, ev: InputEvent) => any) | null;
+SVGElement.onbeforematch	attribute EventHandler onbeforematch;	onbeforematch: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onbeforetoggle	attribute EventHandler onbeforetoggle;	onbeforetoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => any) | null;
+SVGElement.onblur	attribute EventHandler onblur;	onblur: ((this: GlobalEventHandlers, ev: FocusEvent) => any) | null;
+SVGElement.oncancel	attribute EventHandler oncancel;	oncancel: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.oncanplay	attribute EventHandler oncanplay;	oncanplay: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.oncanplaythrough	attribute EventHandler oncanplaythrough;	oncanplaythrough: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onchange	attribute EventHandler onchange;	onchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onclick	attribute EventHandler onclick;	onclick: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onclose	attribute EventHandler onclose;	onclose: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.oncommand	attribute EventHandler oncommand;	oncommand: ((this: GlobalEventHandlers, ev: CommandEvent) => any) | null;
+SVGElement.oncontextlost	attribute EventHandler oncontextlost;	oncontextlost: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.oncontextmenu	attribute EventHandler oncontextmenu;	oncontextmenu: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.oncontextrestored	attribute EventHandler oncontextrestored;	oncontextrestored: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.oncopy	attribute EventHandler oncopy;	oncopy: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null;
+SVGElement.oncuechange	attribute EventHandler oncuechange;	oncuechange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.oncut	attribute EventHandler oncut;	oncut: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null;
+SVGElement.ondblclick	attribute EventHandler ondblclick;	ondblclick: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.ondrag	attribute EventHandler ondrag;	ondrag: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+SVGElement.ondragend	attribute EventHandler ondragend;	ondragend: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+SVGElement.ondragenter	attribute EventHandler ondragenter;	ondragenter: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+SVGElement.ondragleave	attribute EventHandler ondragleave;	ondragleave: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+SVGElement.ondragover	attribute EventHandler ondragover;	ondragover: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+SVGElement.ondragstart	attribute EventHandler ondragstart;	ondragstart: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+SVGElement.ondrop	attribute EventHandler ondrop;	ondrop: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+SVGElement.ondurationchange	attribute EventHandler ondurationchange;	ondurationchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onemptied	attribute EventHandler onemptied;	onemptied: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onended	attribute EventHandler onended;	onended: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onerror	attribute OnErrorEventHandler onerror;	onerror: OnErrorEventHandler;
+SVGElement.onfocus	attribute EventHandler onfocus;	onfocus: ((this: GlobalEventHandlers, ev: FocusEvent) => any) | null;
+SVGElement.onformdata	attribute EventHandler onformdata;	onformdata: ((this: GlobalEventHandlers, ev: FormDataEvent) => any) | null;
+SVGElement.oninput	attribute EventHandler oninput;	oninput: ((this: GlobalEventHandlers, ev: InputEvent) => any) | null;
+SVGElement.oninvalid	attribute EventHandler oninvalid;	oninvalid: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onkeydown	attribute EventHandler onkeydown;	onkeydown: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null;
+SVGElement.onkeypress	attribute EventHandler onkeypress;	onkeypress: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null;
+SVGElement.onkeyup	attribute EventHandler onkeyup;	onkeyup: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null;
+SVGElement.onload	attribute EventHandler onload;	onload: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onloadeddata	attribute EventHandler onloadeddata;	onloadeddata: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onloadedmetadata	attribute EventHandler onloadedmetadata;	onloadedmetadata: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onloadstart	attribute EventHandler onloadstart;	onloadstart: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onmousedown	attribute EventHandler onmousedown;	onmousedown: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.onmouseenter	attribute EventHandler onmouseenter;	onmouseenter: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.onmouseleave	attribute EventHandler onmouseleave;	onmouseleave: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.onmousemove	attribute EventHandler onmousemove;	onmousemove: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.onmouseout	attribute EventHandler onmouseout;	onmouseout: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.onmouseover	attribute EventHandler onmouseover;	onmouseover: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.onmouseup	attribute EventHandler onmouseup;	onmouseup: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+SVGElement.onpaste	attribute EventHandler onpaste;	onpaste: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null;
+SVGElement.onpause	attribute EventHandler onpause;	onpause: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onplay	attribute EventHandler onplay;	onplay: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onplaying	attribute EventHandler onplaying;	onplaying: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onprogress	attribute EventHandler onprogress;	onprogress: ((this: GlobalEventHandlers, ev: ProgressEvent) => any) | null;
+SVGElement.onratechange	attribute EventHandler onratechange;	onratechange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onreset	attribute EventHandler onreset;	onreset: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onresize	attribute EventHandler onresize;	onresize: ((this: GlobalEventHandlers, ev: UIEvent) => any) | null;
+SVGElement.onscroll	attribute EventHandler onscroll;	onscroll: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onscrollend	attribute EventHandler onscrollend;	onscrollend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onsecuritypolicyviolation	attribute EventHandler onsecuritypolicyviolation;	onsecuritypolicyviolation: ((this: GlobalEventHandlers, ev: SecurityPolicyViolationEvent) => any) | null;
+SVGElement.onseeked	attribute EventHandler onseeked;	onseeked: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onseeking	attribute EventHandler onseeking;	onseeking: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onselect	attribute EventHandler onselect;	onselect: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onslotchange	attribute EventHandler onslotchange;	onslotchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onstalled	attribute EventHandler onstalled;	onstalled: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onsubmit	attribute EventHandler onsubmit;	onsubmit: ((this: GlobalEventHandlers, ev: SubmitEvent) => any) | null;
+SVGElement.onsuspend	attribute EventHandler onsuspend;	onsuspend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.ontimeupdate	attribute EventHandler ontimeupdate;	ontimeupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.ontoggle	attribute EventHandler ontoggle;	ontoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => any) | null;
+SVGElement.onvolumechange	attribute EventHandler onvolumechange;	onvolumechange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onwaiting	attribute EventHandler onwaiting;	onwaiting: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onwebkitanimationend	attribute EventHandler onwebkitanimationend;	onwebkitanimationend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onwebkitanimationiteration	attribute EventHandler onwebkitanimationiteration;	onwebkitanimationiteration: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onwebkitanimationstart	attribute EventHandler onwebkitanimationstart;	onwebkitanimationstart: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onwebkittransitionend	attribute EventHandler onwebkittransitionend;	onwebkittransitionend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onwheel	attribute EventHandler onwheel;	onwheel: ((this: GlobalEventHandlers, ev: WheelEvent) => any) | null;
+SVGElement.onpointerover	attribute EventHandler onpointerover;	onpointerover: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onpointerenter	attribute EventHandler onpointerenter;	onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onpointerdown	attribute EventHandler onpointerdown;	onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onpointermove	attribute EventHandler onpointermove;	onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onpointerrawupdate	attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onpointerup	attribute EventHandler onpointerup;	onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onpointercancel	attribute EventHandler onpointercancel;	onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onpointerout	attribute EventHandler onpointerout;	onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onpointerleave	attribute EventHandler onpointerleave;	onpointerleave: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.ongotpointercapture	attribute EventHandler ongotpointercapture;	ongotpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onlostpointercapture	attribute EventHandler onlostpointercapture;	onlostpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+SVGElement.onselectstart	attribute EventHandler onselectstart;	onselectstart: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onselectionchange	attribute EventHandler onselectionchange;	onselectionchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.ontouchstart	attribute EventHandler ontouchstart;	ontouchstart?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+SVGElement.ontouchend	attribute EventHandler ontouchend;	ontouchend?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+SVGElement.ontouchmove	attribute EventHandler ontouchmove;	ontouchmove?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+SVGElement.ontouchcancel	attribute EventHandler ontouchcancel;	ontouchcancel?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+SVGElement.dataset	readonly attribute DOMStringMap dataset;	readonly dataset: DOMStringMap;
+SVGElement.nonce	attribute DOMString nonce;	nonce: string;
+SVGElement.autofocus	attribute boolean autofocus;	autofocus: boolean;
+SVGElement.tabIndex	attribute long tabIndex;	tabIndex: number;
+SVGElement.focus	undefined focus(optional FocusOptions options = {});	focus(options?: FocusOptions): void;
+SVGElement.blur	undefined blur();	blur(): void;
+SVGElement.attributeStyleMap	readonly attribute StylePropertyMap attributeStyleMap;	readonly attributeStyleMap: StylePropertyMap;
+SVGElement.style	readonly attribute CSSStyleProperties style;	get style(): CSSStyleDeclaration; ┃ set style(cssText: string);
+SVGEllipseElement	interface SVGEllipseElement : SVGGeometryElement {};	interface SVGEllipseElement extends SVGGeometryElement {
+SVGEllipseElement.cx	readonly attribute SVGAnimatedLength cx;	readonly cx: SVGAnimatedLength;
+SVGEllipseElement.cy	readonly attribute SVGAnimatedLength cy;	readonly cy: SVGAnimatedLength;
+SVGEllipseElement.rx	readonly attribute SVGAnimatedLength rx;	readonly rx: SVGAnimatedLength;
+SVGEllipseElement.ry	readonly attribute SVGAnimatedLength ry;	readonly ry: SVGAnimatedLength;
+SVGForeignObjectElement	interface SVGForeignObjectElement : SVGGraphicsElement {};	interface SVGForeignObjectElement extends SVGGraphicsElement {
+SVGForeignObjectElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGForeignObjectElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGForeignObjectElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGForeignObjectElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGGElement	interface SVGGElement : SVGGraphicsElement {};	interface SVGGElement extends SVGGraphicsElement {
+SVGGeometryElement	interface SVGGeometryElement : SVGGraphicsElement {};	interface SVGGeometryElement extends SVGGraphicsElement {
+SVGGeometryElement.pathLength	readonly attribute SVGAnimatedNumber pathLength;	readonly pathLength: SVGAnimatedNumber;
+SVGGeometryElement.isPointInFill	boolean isPointInFill(optional DOMPointInit point = {});	isPointInFill(point?: DOMPointInit): boolean;
+SVGGeometryElement.isPointInStroke	boolean isPointInStroke(optional DOMPointInit point = {});	isPointInStroke(point?: DOMPointInit): boolean;
+SVGGeometryElement.getTotalLength	float getTotalLength();	getTotalLength(): number;
+SVGGeometryElement.getPointAtLength	SVGPoint getPointAtLength(float distance);	getPointAtLength(distance: number): SVGPoint;
+SVGGradientElement	interface SVGGradientElement : SVGElement {};	interface SVGGradientElement extends SVGElement, SVGURIReference {
+SVGGradientElement.SVG_SPREADMETHOD_UNKNOWN	const unsigned short SVG_SPREADMETHOD_UNKNOWN = 0;	readonly SVG_SPREADMETHOD_UNKNOWN: 0;
+SVGGradientElement.SVG_SPREADMETHOD_PAD	const unsigned short SVG_SPREADMETHOD_PAD = 1;	readonly SVG_SPREADMETHOD_PAD: 1;
+SVGGradientElement.SVG_SPREADMETHOD_REFLECT	const unsigned short SVG_SPREADMETHOD_REFLECT = 2;	readonly SVG_SPREADMETHOD_REFLECT: 2;
+SVGGradientElement.SVG_SPREADMETHOD_REPEAT	const unsigned short SVG_SPREADMETHOD_REPEAT = 3;	readonly SVG_SPREADMETHOD_REPEAT: 3;
+SVGGradientElement.gradientUnits	readonly attribute SVGAnimatedEnumeration gradientUnits;	readonly gradientUnits: SVGAnimatedEnumeration;
+SVGGradientElement.gradientTransform	readonly attribute SVGAnimatedTransformList gradientTransform;	readonly gradientTransform: SVGAnimatedTransformList;
+SVGGradientElement.spreadMethod	readonly attribute SVGAnimatedEnumeration spreadMethod;	readonly spreadMethod: SVGAnimatedEnumeration;
+SVGGradientElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGGraphicsElement	interface SVGGraphicsElement : SVGElement {};	interface SVGGraphicsElement extends SVGElement, SVGTests {
+SVGGraphicsElement.transform	readonly attribute SVGAnimatedTransformList transform;	readonly transform: SVGAnimatedTransformList;
+SVGGraphicsElement.getBBox	SVGRect getBBox(optional SVGBoundingBoxOptions options = {});	getBBox(options?: SVGBoundingBoxOptions): SVGRect;
+SVGGraphicsElement.getCTM	SVGMatrix? getCTM();	getCTM(): SVGMatrix | null;
+SVGGraphicsElement.getScreenCTM	SVGMatrix? getScreenCTM();	getScreenCTM(): SVGMatrix | null;
+SVGGraphicsElement.requiredExtensions	readonly attribute SVGStringList requiredExtensions;	readonly requiredExtensions: SVGStringList;
+SVGGraphicsElement.systemLanguage	readonly attribute SVGStringList systemLanguage;	readonly systemLanguage: SVGStringList;
+SVGImageElement	interface SVGImageElement : SVGGraphicsElement {};	interface SVGImageElement extends SVGGraphicsElement, SVGURIReference {
+SVGImageElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGImageElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGImageElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGImageElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGImageElement.preserveAspectRatio	readonly attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio;	readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+SVGImageElement.crossOrigin	attribute DOMString? crossOrigin;	crossOrigin: string | null;
+SVGImageElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGLength	interface SVGLength {};	interface SVGLength {
+SVGLength.SVG_LENGTHTYPE_UNKNOWN	const unsigned short SVG_LENGTHTYPE_UNKNOWN = 0;	readonly SVG_LENGTHTYPE_UNKNOWN: 0;
+SVGLength.SVG_LENGTHTYPE_NUMBER	const unsigned short SVG_LENGTHTYPE_NUMBER = 1;	readonly SVG_LENGTHTYPE_NUMBER: 1;
+SVGLength.SVG_LENGTHTYPE_PERCENTAGE	const unsigned short SVG_LENGTHTYPE_PERCENTAGE = 2;	readonly SVG_LENGTHTYPE_PERCENTAGE: 2;
+SVGLength.SVG_LENGTHTYPE_EMS	const unsigned short SVG_LENGTHTYPE_EMS = 3;	readonly SVG_LENGTHTYPE_EMS: 3;
+SVGLength.SVG_LENGTHTYPE_EXS	const unsigned short SVG_LENGTHTYPE_EXS = 4;	readonly SVG_LENGTHTYPE_EXS: 4;
+SVGLength.SVG_LENGTHTYPE_PX	const unsigned short SVG_LENGTHTYPE_PX = 5;	readonly SVG_LENGTHTYPE_PX: 5;
+SVGLength.SVG_LENGTHTYPE_CM	const unsigned short SVG_LENGTHTYPE_CM = 6;	readonly SVG_LENGTHTYPE_CM: 6;
+SVGLength.SVG_LENGTHTYPE_MM	const unsigned short SVG_LENGTHTYPE_MM = 7;	readonly SVG_LENGTHTYPE_MM: 7;
+SVGLength.SVG_LENGTHTYPE_IN	const unsigned short SVG_LENGTHTYPE_IN = 8;	readonly SVG_LENGTHTYPE_IN: 8;
+SVGLength.SVG_LENGTHTYPE_PT	const unsigned short SVG_LENGTHTYPE_PT = 9;	readonly SVG_LENGTHTYPE_PT: 9;
+SVGLength.SVG_LENGTHTYPE_PC	const unsigned short SVG_LENGTHTYPE_PC = 10;	readonly SVG_LENGTHTYPE_PC: 10;
+SVGLength.unitType	readonly attribute unsigned short unitType;	readonly unitType: number;
+SVGLength.value	attribute float value;	value: number;
+SVGLength.valueInSpecifiedUnits	attribute float valueInSpecifiedUnits;	valueInSpecifiedUnits: number;
+SVGLength.valueAsString	attribute DOMString valueAsString;	valueAsString: string;
+SVGLength.newValueSpecifiedUnits	undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits);	newValueSpecifiedUnits(unitType: number, valueInSpecifiedUnits: number): void;
+SVGLength.convertToSpecifiedUnits	undefined convertToSpecifiedUnits(unsigned short unitType);	convertToSpecifiedUnits(unitType: number): void;
+SVGLengthList	interface SVGLengthList {};	interface SVGLengthList {
+SVGLengthList.length	readonly attribute unsigned long length;	readonly length: number;
+SVGLengthList.numberOfItems	readonly attribute unsigned long numberOfItems;	readonly numberOfItems: number;
+SVGLengthList.clear	undefined clear();	clear(): void;
+SVGLengthList.initialize	SVGLength initialize(SVGLength newItem);	initialize(newItem: SVGLength): SVGLength;
+SVGLengthList.getItem	SVGLength getItem(unsigned long index);	getItem(index: number): SVGLength;
+SVGLengthList.insertItemBefore	SVGLength insertItemBefore(SVGLength newItem, unsigned long index);	insertItemBefore(newItem: SVGLength, index: number): SVGLength;
+SVGLengthList.replaceItem	SVGLength replaceItem(SVGLength newItem, unsigned long index);	replaceItem(newItem: SVGLength, index: number): SVGLength;
+SVGLengthList.removeItem	SVGLength removeItem(unsigned long index);	removeItem(index: number): SVGLength;
+SVGLengthList.appendItem	SVGLength appendItem(SVGLength newItem);	appendItem(newItem: SVGLength): SVGLength;
+SVGLineElement	interface SVGLineElement : SVGGeometryElement {};	interface SVGLineElement extends SVGGeometryElement {
+SVGLineElement.x1	readonly attribute SVGAnimatedLength x1;	readonly x1: SVGAnimatedLength;
+SVGLineElement.y1	readonly attribute SVGAnimatedLength y1;	readonly y1: SVGAnimatedLength;
+SVGLineElement.x2	readonly attribute SVGAnimatedLength x2;	readonly x2: SVGAnimatedLength;
+SVGLineElement.y2	readonly attribute SVGAnimatedLength y2;	readonly y2: SVGAnimatedLength;
+SVGLinearGradientElement	interface SVGLinearGradientElement : SVGGradientElement {};	interface SVGLinearGradientElement extends SVGGradientElement {
+SVGLinearGradientElement.x1	readonly attribute SVGAnimatedLength x1;	readonly x1: SVGAnimatedLength;
+SVGLinearGradientElement.y1	readonly attribute SVGAnimatedLength y1;	readonly y1: SVGAnimatedLength;
+SVGLinearGradientElement.x2	readonly attribute SVGAnimatedLength x2;	readonly x2: SVGAnimatedLength;
+SVGLinearGradientElement.y2	readonly attribute SVGAnimatedLength y2;	readonly y2: SVGAnimatedLength;
+SVGMarkerElement	interface SVGMarkerElement : SVGElement {};	interface SVGMarkerElement extends SVGElement, SVGFitToViewBox {
+SVGMarkerElement.SVG_MARKERUNITS_UNKNOWN	const unsigned short SVG_MARKERUNITS_UNKNOWN = 0;	readonly SVG_MARKERUNITS_UNKNOWN: 0;
+SVGMarkerElement.SVG_MARKERUNITS_USERSPACEONUSE	const unsigned short SVG_MARKERUNITS_USERSPACEONUSE = 1;	readonly SVG_MARKERUNITS_USERSPACEONUSE: 1;
+SVGMarkerElement.SVG_MARKERUNITS_STROKEWIDTH	const unsigned short SVG_MARKERUNITS_STROKEWIDTH = 2;	readonly SVG_MARKERUNITS_STROKEWIDTH: 2;
+SVGMarkerElement.SVG_MARKER_ORIENT_UNKNOWN	const unsigned short SVG_MARKER_ORIENT_UNKNOWN = 0;	readonly SVG_MARKER_ORIENT_UNKNOWN: 0;
+SVGMarkerElement.SVG_MARKER_ORIENT_AUTO	const unsigned short SVG_MARKER_ORIENT_AUTO = 1;	readonly SVG_MARKER_ORIENT_AUTO: 1;
+SVGMarkerElement.SVG_MARKER_ORIENT_ANGLE	const unsigned short SVG_MARKER_ORIENT_ANGLE = 2;	readonly SVG_MARKER_ORIENT_ANGLE: 2;
+SVGMarkerElement.SVG_MARKER_ORIENT_AUTO_START_REVERSE	const unsigned short SVG_MARKER_ORIENT_AUTO_START_REVERSE = 3;	readonly SVG_MARKER_ORIENT_AUTO_START_REVERSE: 3;
+SVGMarkerElement.refX	readonly attribute SVGAnimatedLength refX;	readonly refX: SVGAnimatedLength;
+SVGMarkerElement.refY	readonly attribute SVGAnimatedLength refY;	readonly refY: SVGAnimatedLength;
+SVGMarkerElement.markerUnits	readonly attribute SVGAnimatedEnumeration markerUnits;	readonly markerUnits: SVGAnimatedEnumeration;
+SVGMarkerElement.markerWidth	readonly attribute SVGAnimatedLength markerWidth;	readonly markerWidth: SVGAnimatedLength;
+SVGMarkerElement.markerHeight	readonly attribute SVGAnimatedLength markerHeight;	readonly markerHeight: SVGAnimatedLength;
+SVGMarkerElement.orientType	readonly attribute SVGAnimatedEnumeration orientType;	readonly orientType: SVGAnimatedEnumeration;
+SVGMarkerElement.orientAngle	readonly attribute SVGAnimatedAngle orientAngle;	readonly orientAngle: SVGAnimatedAngle;
+SVGMarkerElement.setOrientToAuto	undefined setOrientToAuto();	setOrientToAuto(): void;
+SVGMarkerElement.setOrientToAngle	undefined setOrientToAngle(SVGAngle angle);	setOrientToAngle(angle: SVGAngle): void;
+SVGMarkerElement.viewBox	readonly attribute SVGAnimatedRect viewBox;	readonly viewBox: SVGAnimatedRect;
+SVGMarkerElement.preserveAspectRatio	readonly attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio;	readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+SVGMetadataElement	interface SVGMetadataElement : SVGElement {};	interface SVGMetadataElement extends SVGElement {
+SVGNumber	interface SVGNumber {};	interface SVGNumber {
+SVGNumber.value	attribute float value;	value: number;
+SVGNumberList	interface SVGNumberList {};	interface SVGNumberList {
+SVGNumberList.length	readonly attribute unsigned long length;	readonly length: number;
+SVGNumberList.numberOfItems	readonly attribute unsigned long numberOfItems;	readonly numberOfItems: number;
+SVGNumberList.clear	undefined clear();	clear(): void;
+SVGNumberList.initialize	SVGNumber initialize(SVGNumber newItem);	initialize(newItem: SVGNumber): SVGNumber;
+SVGNumberList.getItem	SVGNumber getItem(unsigned long index);	getItem(index: number): SVGNumber;
+SVGNumberList.insertItemBefore	SVGNumber insertItemBefore(SVGNumber newItem, unsigned long index);	insertItemBefore(newItem: SVGNumber, index: number): SVGNumber;
+SVGNumberList.replaceItem	SVGNumber replaceItem(SVGNumber newItem, unsigned long index);	replaceItem(newItem: SVGNumber, index: number): SVGNumber;
+SVGNumberList.removeItem	SVGNumber removeItem(unsigned long index);	removeItem(index: number): SVGNumber;
+SVGNumberList.appendItem	SVGNumber appendItem(SVGNumber newItem);	appendItem(newItem: SVGNumber): SVGNumber;
+SVGPatternElement	interface SVGPatternElement : SVGElement {};	interface SVGPatternElement extends SVGElement, SVGFitToViewBox, SVGURIReference {
+SVGPatternElement.patternUnits	readonly attribute SVGAnimatedEnumeration patternUnits;	readonly patternUnits: SVGAnimatedEnumeration;
+SVGPatternElement.patternContentUnits	readonly attribute SVGAnimatedEnumeration patternContentUnits;	readonly patternContentUnits: SVGAnimatedEnumeration;
+SVGPatternElement.patternTransform	readonly attribute SVGAnimatedTransformList patternTransform;	readonly patternTransform: SVGAnimatedTransformList;
+SVGPatternElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGPatternElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGPatternElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGPatternElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGPatternElement.viewBox	readonly attribute SVGAnimatedRect viewBox;	readonly viewBox: SVGAnimatedRect;
+SVGPatternElement.preserveAspectRatio	readonly attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio;	readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+SVGPatternElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGPointList	interface SVGPointList {};	interface SVGPointList {
+SVGPointList.length	readonly attribute unsigned long length;	readonly length: number;
+SVGPointList.numberOfItems	readonly attribute unsigned long numberOfItems;	readonly numberOfItems: number;
+SVGPointList.clear	undefined clear();	clear(): void;
+SVGPointList.initialize	SVGPoint initialize(SVGPoint newItem);	initialize(newItem: SVGPoint): SVGPoint;
+SVGPointList.getItem	SVGPoint getItem(unsigned long index);	getItem(index: number): SVGPoint;
+SVGPointList.insertItemBefore	SVGPoint insertItemBefore(SVGPoint newItem, unsigned long index);	insertItemBefore(newItem: SVGPoint, index: number): SVGPoint;
+SVGPointList.replaceItem	SVGPoint replaceItem(SVGPoint newItem, unsigned long index);	replaceItem(newItem: SVGPoint, index: number): SVGPoint;
+SVGPointList.removeItem	SVGPoint removeItem(unsigned long index);	removeItem(index: number): SVGPoint;
+SVGPointList.appendItem	SVGPoint appendItem(SVGPoint newItem);	appendItem(newItem: SVGPoint): SVGPoint;
+SVGPolygonElement	interface SVGPolygonElement : SVGGeometryElement {};	interface SVGPolygonElement extends SVGGeometryElement, SVGAnimatedPoints {
+SVGPolygonElement.points	readonly attribute SVGPointList points;	readonly points: SVGPointList;
+SVGPolygonElement.animatedPoints	readonly attribute SVGPointList animatedPoints;	readonly animatedPoints: SVGPointList;
+SVGPolylineElement	interface SVGPolylineElement : SVGGeometryElement {};	interface SVGPolylineElement extends SVGGeometryElement, SVGAnimatedPoints {
+SVGPolylineElement.points	readonly attribute SVGPointList points;	readonly points: SVGPointList;
+SVGPolylineElement.animatedPoints	readonly attribute SVGPointList animatedPoints;	readonly animatedPoints: SVGPointList;
+SVGPreserveAspectRatio	interface SVGPreserveAspectRatio {};	interface SVGPreserveAspectRatio {
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_UNKNOWN	const unsigned short SVG_PRESERVEASPECTRATIO_UNKNOWN = 0;	readonly SVG_PRESERVEASPECTRATIO_UNKNOWN: 0;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_NONE	const unsigned short SVG_PRESERVEASPECTRATIO_NONE = 1;	readonly SVG_PRESERVEASPECTRATIO_NONE: 1;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMIN	const unsigned short SVG_PRESERVEASPECTRATIO_XMINYMIN = 2;	readonly SVG_PRESERVEASPECTRATIO_XMINYMIN: 2;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMIN	const unsigned short SVG_PRESERVEASPECTRATIO_XMIDYMIN = 3;	readonly SVG_PRESERVEASPECTRATIO_XMIDYMIN: 3;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMIN	const unsigned short SVG_PRESERVEASPECTRATIO_XMAXYMIN = 4;	readonly SVG_PRESERVEASPECTRATIO_XMAXYMIN: 4;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMID	const unsigned short SVG_PRESERVEASPECTRATIO_XMINYMID = 5;	readonly SVG_PRESERVEASPECTRATIO_XMINYMID: 5;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMID	const unsigned short SVG_PRESERVEASPECTRATIO_XMIDYMID = 6;	readonly SVG_PRESERVEASPECTRATIO_XMIDYMID: 6;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMID	const unsigned short SVG_PRESERVEASPECTRATIO_XMAXYMID = 7;	readonly SVG_PRESERVEASPECTRATIO_XMAXYMID: 7;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMAX	const unsigned short SVG_PRESERVEASPECTRATIO_XMINYMAX = 8;	readonly SVG_PRESERVEASPECTRATIO_XMINYMAX: 8;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMAX	const unsigned short SVG_PRESERVEASPECTRATIO_XMIDYMAX = 9;	readonly SVG_PRESERVEASPECTRATIO_XMIDYMAX: 9;
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMAX	const unsigned short SVG_PRESERVEASPECTRATIO_XMAXYMAX = 10;	readonly SVG_PRESERVEASPECTRATIO_XMAXYMAX: 10;
+SVGPreserveAspectRatio.SVG_MEETORSLICE_UNKNOWN	const unsigned short SVG_MEETORSLICE_UNKNOWN = 0;	readonly SVG_MEETORSLICE_UNKNOWN: 0;
+SVGPreserveAspectRatio.SVG_MEETORSLICE_MEET	const unsigned short SVG_MEETORSLICE_MEET = 1;	readonly SVG_MEETORSLICE_MEET: 1;
+SVGPreserveAspectRatio.SVG_MEETORSLICE_SLICE	const unsigned short SVG_MEETORSLICE_SLICE = 2;	readonly SVG_MEETORSLICE_SLICE: 2;
+SVGPreserveAspectRatio.align	attribute unsigned short align;	align: number;
+SVGPreserveAspectRatio.meetOrSlice	attribute unsigned short meetOrSlice;	meetOrSlice: number;
+SVGRadialGradientElement	interface SVGRadialGradientElement : SVGGradientElement {};	interface SVGRadialGradientElement extends SVGGradientElement {
+SVGRadialGradientElement.cx	readonly attribute SVGAnimatedLength cx;	readonly cx: SVGAnimatedLength;
+SVGRadialGradientElement.cy	readonly attribute SVGAnimatedLength cy;	readonly cy: SVGAnimatedLength;
+SVGRadialGradientElement.r	readonly attribute SVGAnimatedLength r;	readonly r: SVGAnimatedLength;
+SVGRadialGradientElement.fx	readonly attribute SVGAnimatedLength fx;	readonly fx: SVGAnimatedLength;
+SVGRadialGradientElement.fy	readonly attribute SVGAnimatedLength fy;	readonly fy: SVGAnimatedLength;
+SVGRadialGradientElement.fr	readonly attribute SVGAnimatedLength fr;	readonly fr: SVGAnimatedLength;
+SVGRectElement	interface SVGRectElement : SVGGeometryElement {};	interface SVGRectElement extends SVGGeometryElement {
+SVGRectElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGRectElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGRectElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGRectElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGRectElement.rx	readonly attribute SVGAnimatedLength rx;	readonly rx: SVGAnimatedLength;
+SVGRectElement.ry	readonly attribute SVGAnimatedLength ry;	readonly ry: SVGAnimatedLength;
+SVGSVGElement	interface SVGSVGElement : SVGGraphicsElement {};	interface SVGSVGElement extends SVGGraphicsElement, SVGFitToViewBox, WindowEventHandlers {
+SVGSVGElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGSVGElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGSVGElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGSVGElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGSVGElement.currentScale	attribute float currentScale;	currentScale: number;
+SVGSVGElement.currentTranslate	readonly attribute SVGPoint currentTranslate;	readonly currentTranslate: SVGPoint;
+SVGSVGElement.getIntersectionList	NodeList getIntersectionList(SVGRect rect, SVGElement? referenceElement);	getIntersectionList(rect: SVGRect, referenceElement: SVGElement | null): NodeListOf<SVGCircleElement | SVGEllipseElement | SVGImageElement | SVGLineElement | SVGPathElement | SVGPolygonElement | SVGPolylineElement | SVGRectElement | SVGTextElement | SVGUseElement>;
+SVGSVGElement.getEnclosureList	NodeList getEnclosureList(SVGRect rect, SVGElement? referenceElement);	getEnclosureList(rect: SVGRect, referenceElement: SVGElement | null): NodeListOf<SVGCircleElement | SVGEllipseElement | SVGImageElement | SVGLineElement | SVGPathElement | SVGPolygonElement | SVGPolylineElement | SVGRectElement | SVGTextElement | SVGUseElement>;
+SVGSVGElement.checkIntersection	boolean checkIntersection(SVGElement element, SVGRect rect);	checkIntersection(element: SVGElement, rect: SVGRect): boolean;
+SVGSVGElement.checkEnclosure	boolean checkEnclosure(SVGElement element, SVGRect rect);	checkEnclosure(element: SVGElement, rect: SVGRect): boolean;
+SVGSVGElement.deselectAll	undefined deselectAll();	deselectAll(): void;
+SVGSVGElement.createSVGNumber	SVGNumber createSVGNumber();	createSVGNumber(): SVGNumber;
+SVGSVGElement.createSVGLength	SVGLength createSVGLength();	createSVGLength(): SVGLength;
+SVGSVGElement.createSVGAngle	SVGAngle createSVGAngle();	createSVGAngle(): SVGAngle;
+SVGSVGElement.createSVGPoint	SVGPoint createSVGPoint();	createSVGPoint(): SVGPoint;
+SVGSVGElement.createSVGMatrix	SVGMatrix createSVGMatrix();	createSVGMatrix(): SVGMatrix;
+SVGSVGElement.createSVGRect	SVGRect createSVGRect();	createSVGRect(): SVGRect;
+SVGSVGElement.createSVGTransform	SVGTransform createSVGTransform();	createSVGTransform(): SVGTransform;
+SVGSVGElement.createSVGTransformFromMatrix	SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {});	createSVGTransformFromMatrix(matrix?: DOMMatrix2DInit): SVGTransform;
+SVGSVGElement.getElementById	Element? getElementById(DOMString elementId);	getElementById(elementId: string): Element | null;
+SVGSVGElement.suspendRedraw	unsigned long suspendRedraw(unsigned long maxWaitMilliseconds);	suspendRedraw(maxWaitMilliseconds: number): number;
+SVGSVGElement.unsuspendRedraw	undefined unsuspendRedraw(unsigned long suspendHandleID);	unsuspendRedraw(suspendHandleID: number): void;
+SVGSVGElement.unsuspendRedrawAll	undefined unsuspendRedrawAll();	unsuspendRedrawAll(): void;
+SVGSVGElement.forceRedraw	undefined forceRedraw();	forceRedraw(): void;
+SVGSVGElement.pauseAnimations	undefined pauseAnimations();	pauseAnimations(): void;
+SVGSVGElement.unpauseAnimations	undefined unpauseAnimations();	unpauseAnimations(): void;
+SVGSVGElement.animationsPaused	boolean animationsPaused();	animationsPaused(): boolean;
+SVGSVGElement.getCurrentTime	float getCurrentTime();	getCurrentTime(): number;
+SVGSVGElement.setCurrentTime	undefined setCurrentTime(float seconds);	setCurrentTime(seconds: number): void;
+SVGSVGElement.viewBox	readonly attribute SVGAnimatedRect viewBox;	readonly viewBox: SVGAnimatedRect;
+SVGSVGElement.preserveAspectRatio	readonly attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio;	readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+SVGSVGElement.ongamepadconnected	attribute EventHandler ongamepadconnected;	ongamepadconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => any) | null;
+SVGSVGElement.ongamepaddisconnected	attribute EventHandler ongamepaddisconnected;	ongamepaddisconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => any) | null;
+SVGSVGElement.onafterprint	attribute EventHandler onafterprint;	onafterprint: ((this: WindowEventHandlers, ev: Event) => any) | null;
+SVGSVGElement.onbeforeprint	attribute EventHandler onbeforeprint;	onbeforeprint: ((this: WindowEventHandlers, ev: Event) => any) | null;
+SVGSVGElement.onbeforeunload	attribute OnBeforeUnloadEventHandler onbeforeunload;	onbeforeunload: ((this: WindowEventHandlers, ev: BeforeUnloadEvent) => any) | null;
+SVGSVGElement.onhashchange	attribute EventHandler onhashchange;	onhashchange: ((this: WindowEventHandlers, ev: HashChangeEvent) => any) | null;
+SVGSVGElement.onlanguagechange	attribute EventHandler onlanguagechange;	onlanguagechange: ((this: WindowEventHandlers, ev: Event) => any) | null;
+SVGSVGElement.onmessage	attribute EventHandler onmessage;	onmessage: ((this: WindowEventHandlers, ev: MessageEvent) => any) | null;
+SVGSVGElement.onmessageerror	attribute EventHandler onmessageerror;	onmessageerror: ((this: WindowEventHandlers, ev: MessageEvent) => any) | null;
+SVGSVGElement.onoffline	attribute EventHandler onoffline;	onoffline: ((this: WindowEventHandlers, ev: Event) => any) | null;
+SVGSVGElement.ononline	attribute EventHandler ononline;	ononline: ((this: WindowEventHandlers, ev: Event) => any) | null;
+SVGSVGElement.onpagehide	attribute EventHandler onpagehide;	onpagehide: ((this: WindowEventHandlers, ev: PageTransitionEvent) => any) | null;
+SVGSVGElement.onpagereveal	attribute EventHandler onpagereveal;	onpagereveal: ((this: WindowEventHandlers, ev: PageRevealEvent) => any) | null;
+SVGSVGElement.onpageshow	attribute EventHandler onpageshow;	onpageshow: ((this: WindowEventHandlers, ev: PageTransitionEvent) => any) | null;
+SVGSVGElement.onpageswap	attribute EventHandler onpageswap;	onpageswap: ((this: WindowEventHandlers, ev: PageSwapEvent) => any) | null;
+SVGSVGElement.onpopstate	attribute EventHandler onpopstate;	onpopstate: ((this: WindowEventHandlers, ev: PopStateEvent) => any) | null;
+SVGSVGElement.onrejectionhandled	attribute EventHandler onrejectionhandled;	onrejectionhandled: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null;
+SVGSVGElement.onstorage	attribute EventHandler onstorage;	onstorage: ((this: WindowEventHandlers, ev: StorageEvent) => any) | null;
+SVGSVGElement.onunhandledrejection	attribute EventHandler onunhandledrejection;	onunhandledrejection: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null;
+SVGSVGElement.onunload	attribute EventHandler onunload;	onunload: ((this: WindowEventHandlers, ev: Event) => any) | null;
+SVGScriptElement	interface SVGScriptElement : SVGElement {};	interface SVGScriptElement extends SVGElement, SVGURIReference {
+SVGScriptElement.type	attribute DOMString type;	type: string;
+SVGScriptElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGStopElement	interface SVGStopElement : SVGElement {};	interface SVGStopElement extends SVGElement {
+SVGStopElement.offset	readonly attribute SVGAnimatedNumber offset;	readonly offset: SVGAnimatedNumber;
+SVGStringList	interface SVGStringList {};	interface SVGStringList {
+SVGStringList.length	readonly attribute unsigned long length;	readonly length: number;
+SVGStringList.numberOfItems	readonly attribute unsigned long numberOfItems;	readonly numberOfItems: number;
+SVGStringList.clear	undefined clear();	clear(): void;
+SVGStringList.initialize	DOMString initialize(DOMString newItem);	initialize(newItem: string): string;
+SVGStringList.getItem	DOMString getItem(unsigned long index);	getItem(index: number): string;
+SVGStringList.insertItemBefore	DOMString insertItemBefore(DOMString newItem, unsigned long index);	insertItemBefore(newItem: string, index: number): string;
+SVGStringList.replaceItem	DOMString replaceItem(DOMString newItem, unsigned long index);	replaceItem(newItem: string, index: number): string;
+SVGStringList.removeItem	DOMString removeItem(unsigned long index);	removeItem(index: number): string;
+SVGStringList.appendItem	DOMString appendItem(DOMString newItem);	appendItem(newItem: string): string;
+SVGStyleElement	interface SVGStyleElement : SVGElement {};	interface SVGStyleElement extends SVGElement, LinkStyle {
+SVGStyleElement.type	attribute DOMString type;	type: string;
+SVGStyleElement.media	attribute DOMString media;	media: string;
+SVGStyleElement.title	attribute DOMString title;	title: string;
+SVGStyleElement.disabled	attribute boolean disabled;	disabled: boolean;
+SVGStyleElement.sheet	readonly attribute CSSStyleSheet? sheet;	readonly sheet: CSSStyleSheet | null;
+SVGSwitchElement	interface SVGSwitchElement : SVGGraphicsElement {};	interface SVGSwitchElement extends SVGGraphicsElement {
+SVGSymbolElement	interface SVGSymbolElement : SVGGraphicsElement {};	interface SVGSymbolElement extends SVGElement, SVGFitToViewBox {
+SVGSymbolElement.viewBox	readonly attribute SVGAnimatedRect viewBox;	readonly viewBox: SVGAnimatedRect;
+SVGSymbolElement.preserveAspectRatio	readonly attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio;	readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+SVGTSpanElement	interface SVGTSpanElement : SVGTextPositioningElement {};	interface SVGTSpanElement extends SVGTextPositioningElement {
+SVGTextContentElement	interface SVGTextContentElement : SVGGraphicsElement {};	interface SVGTextContentElement extends SVGGraphicsElement {
+SVGTextContentElement.LENGTHADJUST_UNKNOWN	const unsigned short LENGTHADJUST_UNKNOWN = 0;	readonly LENGTHADJUST_UNKNOWN: 0;
+SVGTextContentElement.LENGTHADJUST_SPACING	const unsigned short LENGTHADJUST_SPACING = 1;	readonly LENGTHADJUST_SPACING: 1;
+SVGTextContentElement.LENGTHADJUST_SPACINGANDGLYPHS	const unsigned short LENGTHADJUST_SPACINGANDGLYPHS = 2;	readonly LENGTHADJUST_SPACINGANDGLYPHS: 2;
+SVGTextContentElement.textLength	readonly attribute SVGAnimatedLength textLength;	readonly textLength: SVGAnimatedLength;
+SVGTextContentElement.lengthAdjust	readonly attribute SVGAnimatedEnumeration lengthAdjust;	readonly lengthAdjust: SVGAnimatedEnumeration;
+SVGTextContentElement.getNumberOfChars	long getNumberOfChars();	getNumberOfChars(): number;
+SVGTextContentElement.getComputedTextLength	float getComputedTextLength();	getComputedTextLength(): number;
+SVGTextContentElement.getSubStringLength	float getSubStringLength(unsigned long charnum, unsigned long nchars);	getSubStringLength(charnum: number, nchars: number): number;
+SVGTextContentElement.getStartPositionOfChar	SVGPoint getStartPositionOfChar(unsigned long charnum);	getStartPositionOfChar(charnum: number): SVGPoint;
+SVGTextContentElement.getEndPositionOfChar	SVGPoint getEndPositionOfChar(unsigned long charnum);	getEndPositionOfChar(charnum: number): SVGPoint;
+SVGTextContentElement.getExtentOfChar	SVGRect getExtentOfChar(unsigned long charnum);	getExtentOfChar(charnum: number): SVGRect;
+SVGTextContentElement.getRotationOfChar	float getRotationOfChar(unsigned long charnum);	getRotationOfChar(charnum: number): number;
+SVGTextContentElement.getCharNumAtPosition	long getCharNumAtPosition(optional DOMPointInit point = {});	getCharNumAtPosition(point?: DOMPointInit): number;
+SVGTextContentElement.selectSubString	undefined selectSubString(unsigned long charnum, unsigned long nchars);	selectSubString(charnum: number, nchars: number): void;
+SVGTextElement	interface SVGTextElement : SVGTextPositioningElement {};	interface SVGTextElement extends SVGTextPositioningElement {
+SVGTextPathElement	interface SVGTextPathElement : SVGTextContentElement {};	interface SVGTextPathElement extends SVGTextContentElement, SVGURIReference {
+SVGTextPathElement.TEXTPATH_METHODTYPE_UNKNOWN	const unsigned short TEXTPATH_METHODTYPE_UNKNOWN = 0;	readonly TEXTPATH_METHODTYPE_UNKNOWN: 0;
+SVGTextPathElement.TEXTPATH_METHODTYPE_ALIGN	const unsigned short TEXTPATH_METHODTYPE_ALIGN = 1;	readonly TEXTPATH_METHODTYPE_ALIGN: 1;
+SVGTextPathElement.TEXTPATH_METHODTYPE_STRETCH	const unsigned short TEXTPATH_METHODTYPE_STRETCH = 2;	readonly TEXTPATH_METHODTYPE_STRETCH: 2;
+SVGTextPathElement.TEXTPATH_SPACINGTYPE_UNKNOWN	const unsigned short TEXTPATH_SPACINGTYPE_UNKNOWN = 0;	readonly TEXTPATH_SPACINGTYPE_UNKNOWN: 0;
+SVGTextPathElement.TEXTPATH_SPACINGTYPE_AUTO	const unsigned short TEXTPATH_SPACINGTYPE_AUTO = 1;	readonly TEXTPATH_SPACINGTYPE_AUTO: 1;
+SVGTextPathElement.TEXTPATH_SPACINGTYPE_EXACT	const unsigned short TEXTPATH_SPACINGTYPE_EXACT = 2;	readonly TEXTPATH_SPACINGTYPE_EXACT: 2;
+SVGTextPathElement.TEXTPATH_SIDETYPE_UNKNOWN	const unsigned short TEXTPATH_SIDETYPE_UNKNOWN = 0;	readonly TEXTPATH_SIDETYPE_UNKNOWN: 0;
+SVGTextPathElement.TEXTPATH_SIDETYPE_LEFT	const unsigned short TEXTPATH_SIDETYPE_LEFT = 1;	readonly TEXTPATH_SIDETYPE_LEFT: 1;
+SVGTextPathElement.TEXTPATH_SIDETYPE_RIGHT	const unsigned short TEXTPATH_SIDETYPE_RIGHT = 2;	readonly TEXTPATH_SIDETYPE_RIGHT: 2;
+SVGTextPathElement.startOffset	readonly attribute SVGAnimatedLength startOffset;	readonly startOffset: SVGAnimatedLength;
+SVGTextPathElement.method	readonly attribute SVGAnimatedEnumeration method;	readonly method: SVGAnimatedEnumeration;
+SVGTextPathElement.spacing	readonly attribute SVGAnimatedEnumeration spacing;	readonly spacing: SVGAnimatedEnumeration;
+SVGTextPathElement.side	readonly attribute SVGAnimatedEnumeration side;	readonly side: SVGAnimatedEnumeration;
+SVGTextPathElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGTextPositioningElement	interface SVGTextPositioningElement : SVGTextContentElement {};	interface SVGTextPositioningElement extends SVGTextContentElement {
+SVGTextPositioningElement.x	readonly attribute SVGAnimatedLengthList x;	readonly x: SVGAnimatedLengthList;
+SVGTextPositioningElement.y	readonly attribute SVGAnimatedLengthList y;	readonly y: SVGAnimatedLengthList;
+SVGTextPositioningElement.dx	readonly attribute SVGAnimatedLengthList dx;	readonly dx: SVGAnimatedLengthList;
+SVGTextPositioningElement.dy	readonly attribute SVGAnimatedLengthList dy;	readonly dy: SVGAnimatedLengthList;
+SVGTextPositioningElement.rotate	readonly attribute SVGAnimatedNumberList rotate;	readonly rotate: SVGAnimatedNumberList;
+SVGTitleElement	interface SVGTitleElement : SVGElement {};	interface SVGTitleElement extends SVGElement {
+SVGTransform	interface SVGTransform {};	interface SVGTransform {
+SVGTransform.SVG_TRANSFORM_UNKNOWN	const unsigned short SVG_TRANSFORM_UNKNOWN = 0;	readonly SVG_TRANSFORM_UNKNOWN: 0;
+SVGTransform.SVG_TRANSFORM_MATRIX	const unsigned short SVG_TRANSFORM_MATRIX = 1;	readonly SVG_TRANSFORM_MATRIX: 1;
+SVGTransform.SVG_TRANSFORM_TRANSLATE	const unsigned short SVG_TRANSFORM_TRANSLATE = 2;	readonly SVG_TRANSFORM_TRANSLATE: 2;
+SVGTransform.SVG_TRANSFORM_SCALE	const unsigned short SVG_TRANSFORM_SCALE = 3;	readonly SVG_TRANSFORM_SCALE: 3;
+SVGTransform.SVG_TRANSFORM_ROTATE	const unsigned short SVG_TRANSFORM_ROTATE = 4;	readonly SVG_TRANSFORM_ROTATE: 4;
+SVGTransform.SVG_TRANSFORM_SKEWX	const unsigned short SVG_TRANSFORM_SKEWX = 5;	readonly SVG_TRANSFORM_SKEWX: 5;
+SVGTransform.SVG_TRANSFORM_SKEWY	const unsigned short SVG_TRANSFORM_SKEWY = 6;	readonly SVG_TRANSFORM_SKEWY: 6;
+SVGTransform.type	readonly attribute unsigned short type;	readonly type: number;
+SVGTransform.matrix	readonly attribute SVGMatrix matrix;	readonly matrix: SVGMatrix;
+SVGTransform.angle	readonly attribute float angle;	readonly angle: number;
+SVGTransform.setMatrix	undefined setMatrix(optional DOMMatrix2DInit matrix = {});	setMatrix(matrix?: DOMMatrix2DInit): void;
+SVGTransform.setTranslate	undefined setTranslate(float tx, float ty);	setTranslate(tx: number, ty: number): void;
+SVGTransform.setScale	undefined setScale(float sx, float sy);	setScale(sx: number, sy: number): void;
+SVGTransform.setRotate	undefined setRotate(float angle, float cx, float cy);	setRotate(angle: number, cx: number, cy: number): void;
+SVGTransform.setSkewX	undefined setSkewX(float angle);	setSkewX(angle: number): void;
+SVGTransform.setSkewY	undefined setSkewY(float angle);	setSkewY(angle: number): void;
+SVGTransformList	interface SVGTransformList {};	interface SVGTransformList {
+SVGTransformList.length	readonly attribute unsigned long length;	readonly length: number;
+SVGTransformList.numberOfItems	readonly attribute unsigned long numberOfItems;	readonly numberOfItems: number;
+SVGTransformList.clear	undefined clear();	clear(): void;
+SVGTransformList.initialize	SVGTransform initialize(SVGTransform newItem);	initialize(newItem: SVGTransform): SVGTransform;
+SVGTransformList.getItem	SVGTransform getItem(unsigned long index);	getItem(index: number): SVGTransform;
+SVGTransformList.insertItemBefore	SVGTransform insertItemBefore(SVGTransform newItem, unsigned long index);	insertItemBefore(newItem: SVGTransform, index: number): SVGTransform;
+SVGTransformList.replaceItem	SVGTransform replaceItem(SVGTransform newItem, unsigned long index);	replaceItem(newItem: SVGTransform, index: number): SVGTransform;
+SVGTransformList.removeItem	SVGTransform removeItem(unsigned long index);	removeItem(index: number): SVGTransform;
+SVGTransformList.appendItem	SVGTransform appendItem(SVGTransform newItem);	appendItem(newItem: SVGTransform): SVGTransform;
+SVGTransformList.createSVGTransformFromMatrix	SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {});	createSVGTransformFromMatrix(matrix?: DOMMatrix2DInit): SVGTransform;
+SVGTransformList.consolidate	SVGTransform? consolidate();	consolidate(): SVGTransform | null;
+SVGUnitTypes	interface SVGUnitTypes {};	interface SVGUnitTypes {
+SVGUnitTypes.SVG_UNIT_TYPE_UNKNOWN	const unsigned short SVG_UNIT_TYPE_UNKNOWN = 0;	readonly SVG_UNIT_TYPE_UNKNOWN: 0;
+SVGUnitTypes.SVG_UNIT_TYPE_USERSPACEONUSE	const unsigned short SVG_UNIT_TYPE_USERSPACEONUSE = 1;	readonly SVG_UNIT_TYPE_USERSPACEONUSE: 1;
+SVGUnitTypes.SVG_UNIT_TYPE_OBJECTBOUNDINGBOX	const unsigned short SVG_UNIT_TYPE_OBJECTBOUNDINGBOX = 2;	readonly SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: 2;
+SVGUseElement	interface SVGUseElement : SVGGraphicsElement {};	interface SVGUseElement extends SVGGraphicsElement, SVGURIReference {
+SVGUseElement.x	readonly attribute SVGAnimatedLength x;	readonly x: SVGAnimatedLength;
+SVGUseElement.y	readonly attribute SVGAnimatedLength y;	readonly y: SVGAnimatedLength;
+SVGUseElement.width	readonly attribute SVGAnimatedLength width;	readonly width: SVGAnimatedLength;
+SVGUseElement.height	readonly attribute SVGAnimatedLength height;	readonly height: SVGAnimatedLength;
+SVGUseElement.href	readonly attribute SVGAnimatedString href;	readonly href: SVGAnimatedString;
+SVGViewElement	interface SVGViewElement : SVGElement {};	interface SVGViewElement extends SVGElement, SVGFitToViewBox {
+SVGViewElement.viewBox	readonly attribute SVGAnimatedRect viewBox;	readonly viewBox: SVGAnimatedRect;
+SVGViewElement.preserveAspectRatio	readonly attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio;	readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;

@@ -1,0 +1,83 @@
+module browser/FileSystemCreateWritableOptions {
+    pub fn new() (browser.FileSystemCreateWritableOptions) { host expr "({})" }
+    pub fn keepExistingData(self ∈ browser.FileSystemCreateWritableOptions) (Option(Bool)) { host expr "(${self}.keepExistingData ?? null)" }
+    pub fn set_keepExistingData(self ∈ browser.FileSystemCreateWritableOptions, value ∈ Bool) () { host stmt "${self}.keepExistingData = ${value}" }
+}
+
+module browser/FileSystemDirectoryHandle {
+    pub fn getFileHandle(self ∈ browser.FileSystemDirectoryHandle, name ∈ String) (browser.Promise(browser.FileSystemFileHandle)) { host expr "${self}.getFileHandle(${name})" }
+    pub fn getFileHandle2(self ∈ browser.FileSystemDirectoryHandle, name ∈ String, options ∈ browser.FileSystemGetFileOptions) (browser.Promise(browser.FileSystemFileHandle)) { host expr "${self}.getFileHandle(${name}, ${options})" }
+    pub fn getDirectoryHandle(self ∈ browser.FileSystemDirectoryHandle, name ∈ String) (browser.Promise(browser.FileSystemDirectoryHandle)) { host expr "${self}.getDirectoryHandle(${name})" }
+    pub fn getDirectoryHandle2(self ∈ browser.FileSystemDirectoryHandle, name ∈ String, options ∈ browser.FileSystemGetDirectoryOptions) (browser.Promise(browser.FileSystemDirectoryHandle)) { host expr "${self}.getDirectoryHandle(${name}, ${options})" }
+    pub fn removeEntry(self ∈ browser.FileSystemDirectoryHandle, name ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.removeEntry(${name})" }
+    pub fn removeEntry2(self ∈ browser.FileSystemDirectoryHandle, name ∈ String, options ∈ browser.FileSystemRemoveOptions) (browser.Promise(browser.Value)) { host expr "${self}.removeEntry(${name}, ${options})" }
+    pub fn resolve(self ∈ browser.FileSystemDirectoryHandle, possibleDescendant ∈ browser.FileSystemHandle) (browser.Promise(browser.Value)) { host expr "${self}.resolve(${possibleDescendant})" }
+}
+
+module browser/FileSystemFileHandle {
+    pub fn getFile(self ∈ browser.FileSystemFileHandle) (browser.Promise(browser.File)) { host expr "${self}.getFile()" }
+    pub fn createWritable(self ∈ browser.FileSystemFileHandle) (browser.Promise(browser.FileSystemWritableFileStream)) { host expr "${self}.createWritable()" }
+    pub fn createWritable1(self ∈ browser.FileSystemFileHandle, options ∈ browser.FileSystemCreateWritableOptions) (browser.Promise(browser.FileSystemWritableFileStream)) { host expr "${self}.createWritable(${options})" }
+}
+
+module browser/FileSystemGetDirectoryOptions {
+    pub fn new() (browser.FileSystemGetDirectoryOptions) { host expr "({})" }
+    pub fn create(self ∈ browser.FileSystemGetDirectoryOptions) (Option(Bool)) { host expr "(${self}.create ?? null)" }
+    pub fn set_create(self ∈ browser.FileSystemGetDirectoryOptions, value ∈ Bool) () { host stmt "${self}.create = ${value}" }
+}
+
+module browser/FileSystemGetFileOptions {
+    pub fn new() (browser.FileSystemGetFileOptions) { host expr "({})" }
+    pub fn create(self ∈ browser.FileSystemGetFileOptions) (Option(Bool)) { host expr "(${self}.create ?? null)" }
+    pub fn set_create(self ∈ browser.FileSystemGetFileOptions, value ∈ Bool) () { host stmt "${self}.create = ${value}" }
+}
+
+module browser/FileSystemHandle {
+    pub fn kind(self ∈ browser.FileSystemHandle) (browser.FileSystemHandleKind) { host expr "${self}.kind" }
+    pub fn name(self ∈ browser.FileSystemHandle) (String) { host expr "${self}.name" }
+    pub fn isSameEntry(self ∈ browser.FileSystemHandle, other ∈ browser.FileSystemHandle) (browser.Promise(Bool)) { host expr "${self}.isSameEntry(${other})" }
+}
+
+module browser/FileSystemHandleKind {
+    pub fn file() (browser.FileSystemHandleKind) pure { host expr "\"file\"" }
+    pub fn directory() (browser.FileSystemHandleKind) pure { host expr "\"directory\"" }
+}
+
+module browser/FileSystemRemoveOptions {
+    pub fn new() (browser.FileSystemRemoveOptions) { host expr "({})" }
+    pub fn recursive(self ∈ browser.FileSystemRemoveOptions) (Option(Bool)) { host expr "(${self}.recursive ?? null)" }
+    pub fn set_recursive(self ∈ browser.FileSystemRemoveOptions, value ∈ Bool) () { host stmt "${self}.recursive = ${value}" }
+}
+
+module browser/FileSystemWritableFileStream {
+    pub fn write(self ∈ browser.FileSystemWritableFileStream, data ∈ Array(0..255)) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
+    pub fn write_Blob(self ∈ browser.FileSystemWritableFileStream, data ∈ browser.Blob) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
+    pub fn write_String(self ∈ browser.FileSystemWritableFileStream, data ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
+    pub fn write_WriteParams(self ∈ browser.FileSystemWritableFileStream, data ∈ browser.WriteParams) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
+    pub fn seek(self ∈ browser.FileSystemWritableFileStream, position ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.seek(${position})" }
+    pub fn truncate(self ∈ browser.FileSystemWritableFileStream, size ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.truncate(${size})" }
+}
+
+module browser/WriteCommandType {
+    pub fn write() (browser.WriteCommandType) pure { host expr "\"write\"" }
+    pub fn seek() (browser.WriteCommandType) pure { host expr "\"seek\"" }
+    pub fn truncate() (browser.WriteCommandType) pure { host expr "\"truncate\"" }
+}
+
+module browser/WriteParams {
+    pub fn new(type ∈ browser.WriteCommandType) (browser.WriteParams) { host expr "({ type: ${type} })" }
+    pub fn type(self ∈ browser.WriteParams) (browser.WriteCommandType) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.WriteParams, value ∈ browser.WriteCommandType) () { host stmt "${self}.type = ${value}" }
+    pub fn size(self ∈ browser.WriteParams) (Option(0..2^53-1)) { host expr "(${self}.size ?? null)" }
+    pub fn set_size(self ∈ browser.WriteParams, value ∈ 0..2^53-1) () { host stmt "${self}.size = ${value}" }
+    pub fn set_size_null(self ∈ browser.WriteParams) () { host stmt "${self}.size = null" }
+    pub fn position(self ∈ browser.WriteParams) (Option(0..2^53-1)) { host expr "(${self}.position ?? null)" }
+    pub fn set_position(self ∈ browser.WriteParams, value ∈ 0..2^53-1) () { host stmt "${self}.position = ${value}" }
+    pub fn set_position_null(self ∈ browser.WriteParams) () { host stmt "${self}.position = null" }
+    pub fn data(self ∈ browser.WriteParams) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
+    pub fn set_data(self ∈ browser.WriteParams, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
+    pub fn set_data_Blob(self ∈ browser.WriteParams, value ∈ browser.Blob) () { host stmt "${self}.data = ${value}" }
+    pub fn set_data_String(self ∈ browser.WriteParams, value ∈ String) () { host stmt "${self}.data = ${value}" }
+    pub fn set_data_null(self ∈ browser.WriteParams) () { host stmt "${self}.data = null" }
+}
+

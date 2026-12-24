@@ -1,0 +1,2 @@
+CSSAnimation	interface CSSAnimation : Animation {};	interface CSSAnimation extends Animation {
+CSSAnimation.animationName	readonly attribute CSSOMString animationName;	readonly animationName: string;

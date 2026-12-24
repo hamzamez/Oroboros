@@ -1,0 +1,90 @@
+module browser/URLPattern {
+    pub fn new2(input ∈ String, baseURL ∈ String) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL})" }
+    pub fn new2_URLPatternInit(input ∈ browser.URLPatternInit, baseURL ∈ String) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL})" }
+    pub fn new3(input ∈ String, baseURL ∈ String, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL}, ${options})" }
+    pub fn new3_URLPatternInit(input ∈ browser.URLPatternInit, baseURL ∈ String, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${baseURL}, ${options})" }
+    pub fn new() (browser.URLPattern) { host expr "new URLPattern()" }
+    pub fn new1(input ∈ String) (browser.URLPattern) { host expr "new URLPattern(${input})" }
+    pub fn new1_URLPatternInit(input ∈ browser.URLPatternInit) (browser.URLPattern) { host expr "new URLPattern(${input})" }
+    pub fn new2_URLPatternOptions(input ∈ String, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${options})" }
+    pub fn new2_URLPatternInit_URLPatternOptions(input ∈ browser.URLPatternInit, options ∈ browser.URLPatternOptions) (browser.URLPattern) { host expr "new URLPattern(${input}, ${options})" }
+    pub fn test(self ∈ browser.URLPattern) (Bool) { host expr "${self}.test()" }
+    pub fn test1(self ∈ browser.URLPattern, input ∈ String) (Bool) { host expr "${self}.test(${input})" }
+    pub fn test1_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit) (Bool) { host expr "${self}.test(${input})" }
+    pub fn test2(self ∈ browser.URLPattern, input ∈ String, baseURL ∈ String) (Bool) { host expr "${self}.test(${input}, ${baseURL})" }
+    pub fn test2_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit, baseURL ∈ String) (Bool) { host expr "${self}.test(${input}, ${baseURL})" }
+    pub fn exec(self ∈ browser.URLPattern) (Option(browser.URLPatternResult)) { host expr "${self}.exec()" }
+    pub fn exec1(self ∈ browser.URLPattern, input ∈ String) (Option(browser.URLPatternResult)) { host expr "${self}.exec(${input})" }
+    pub fn exec1_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit) (Option(browser.URLPatternResult)) { host expr "${self}.exec(${input})" }
+    pub fn exec2(self ∈ browser.URLPattern, input ∈ String, baseURL ∈ String) (Option(browser.URLPatternResult)) { host expr "${self}.exec(${input}, ${baseURL})" }
+    pub fn exec2_URLPatternInit(self ∈ browser.URLPattern, input ∈ browser.URLPatternInit, baseURL ∈ String) (Option(browser.URLPatternResult)) { host expr "${self}.exec(${input}, ${baseURL})" }
+    pub fn protocol(self ∈ browser.URLPattern) (String) { host expr "${self}.protocol" }
+    pub fn username(self ∈ browser.URLPattern) (String) { host expr "${self}.username" }
+    pub fn password(self ∈ browser.URLPattern) (String) { host expr "${self}.password" }
+    pub fn hostname(self ∈ browser.URLPattern) (String) { host expr "${self}.hostname" }
+    pub fn port(self ∈ browser.URLPattern) (String) { host expr "${self}.port" }
+    pub fn pathname(self ∈ browser.URLPattern) (String) { host expr "${self}.pathname" }
+    pub fn search(self ∈ browser.URLPattern) (String) { host expr "${self}.search" }
+    pub fn hash(self ∈ browser.URLPattern) (String) { host expr "${self}.hash" }
+    pub fn hasRegExpGroups(self ∈ browser.URLPattern) (Bool) { host expr "${self}.hasRegExpGroups" }
+}
+
+module browser/URLPatternComponentResult {
+    pub fn new() (browser.URLPatternComponentResult) { host expr "({})" }
+    pub fn input(self ∈ browser.URLPatternComponentResult) (Option(String)) { host expr "(${self}.input ?? null)" }
+    pub fn set_input(self ∈ browser.URLPatternComponentResult, value ∈ String) () { host stmt "${self}.input = ${value}" }
+    pub fn groups(self ∈ browser.URLPatternComponentResult) (Option(browser.Record)) { host expr "(${self}.groups ?? null)" }
+    pub fn set_groups(self ∈ browser.URLPatternComponentResult, value ∈ browser.Record) () { host stmt "${self}.groups = ${value}" }
+}
+
+module browser/URLPatternInit {
+    pub fn new() (browser.URLPatternInit) { host expr "({})" }
+    pub fn protocol(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.protocol ?? null)" }
+    pub fn set_protocol(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
+    pub fn username(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.username ?? null)" }
+    pub fn set_username(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.username = ${value}" }
+    pub fn password(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.password ?? null)" }
+    pub fn set_password(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.password = ${value}" }
+    pub fn hostname(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.hostname ?? null)" }
+    pub fn set_hostname(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.hostname = ${value}" }
+    pub fn port(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.port ?? null)" }
+    pub fn set_port(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.port = ${value}" }
+    pub fn pathname(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.pathname ?? null)" }
+    pub fn set_pathname(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.pathname = ${value}" }
+    pub fn search(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.search ?? null)" }
+    pub fn set_search(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.search = ${value}" }
+    pub fn hash(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.hash ?? null)" }
+    pub fn set_hash(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.hash = ${value}" }
+    pub fn baseURL(self ∈ browser.URLPatternInit) (Option(String)) { host expr "(${self}.baseURL ?? null)" }
+    pub fn set_baseURL(self ∈ browser.URLPatternInit, value ∈ String) () { host stmt "${self}.baseURL = ${value}" }
+}
+
+module browser/URLPatternOptions {
+    pub fn new() (browser.URLPatternOptions) { host expr "({})" }
+    pub fn ignoreCase(self ∈ browser.URLPatternOptions) (Option(Bool)) { host expr "(${self}.ignoreCase ?? null)" }
+    pub fn set_ignoreCase(self ∈ browser.URLPatternOptions, value ∈ Bool) () { host stmt "${self}.ignoreCase = ${value}" }
+}
+
+module browser/URLPatternResult {
+    pub fn new() (browser.URLPatternResult) { host expr "({})" }
+    pub fn inputs(self ∈ browser.URLPatternResult) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.inputs ?? null)" }
+    pub fn set_inputs(self ∈ browser.URLPatternResult, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inputs = ${value}" }
+    pub fn set_inputs_URLPatternInits(self ∈ browser.URLPatternResult, value ∈ Array(browser.URLPatternInit)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inputs = ${value}" }
+    pub fn protocol(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.protocol ?? null)" }
+    pub fn set_protocol(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.protocol = ${value}" }
+    pub fn username(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.username ?? null)" }
+    pub fn set_username(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.username = ${value}" }
+    pub fn password(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.password ?? null)" }
+    pub fn set_password(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.password = ${value}" }
+    pub fn hostname(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.hostname ?? null)" }
+    pub fn set_hostname(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.hostname = ${value}" }
+    pub fn port(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.port ?? null)" }
+    pub fn set_port(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.port = ${value}" }
+    pub fn pathname(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.pathname ?? null)" }
+    pub fn set_pathname(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.pathname = ${value}" }
+    pub fn search(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.search ?? null)" }
+    pub fn set_search(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.search = ${value}" }
+    pub fn hash(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.hash ?? null)" }
+    pub fn set_hash(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.hash = ${value}" }
+}
+

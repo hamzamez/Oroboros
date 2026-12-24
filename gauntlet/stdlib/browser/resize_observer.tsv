@@ -1,0 +1,18 @@
+ResizeObserver	interface ResizeObserver {};	interface ResizeObserver {
+ResizeObserver.new	constructor(ResizeObserverCallback callback);	new(callback: ResizeObserverCallback): ResizeObserver;
+ResizeObserver.observe	undefined observe(Element target, optional ResizeObserverOptions options = {});	observe(target: Element, options?: ResizeObserverOptions): void;
+ResizeObserver.unobserve	undefined unobserve(Element target);	unobserve(target: Element): void;
+ResizeObserver.disconnect	undefined disconnect();	disconnect(): void;
+ResizeObserverBoxOptions	enum ResizeObserverBoxOptions { "border-box", "content-box", "device-pixel-content-box" };	type ResizeObserverBoxOptions = "border-box" | "content-box" | "device-pixel-content-box";
+ResizeObserverCallback	callback ResizeObserverCallback = undefined (sequence<ResizeObserverEntry> entries, ResizeObserver observer);	interface ResizeObserverCallback {
+ResizeObserverEntry	interface ResizeObserverEntry {};	interface ResizeObserverEntry {
+ResizeObserverEntry.target	readonly attribute Element target;	readonly target: Element;
+ResizeObserverEntry.contentRect	readonly attribute DOMRectReadOnly contentRect;	readonly contentRect: DOMRectReadOnly;
+ResizeObserverEntry.borderBoxSize	readonly attribute FrozenArray<ResizeObserverSize> borderBoxSize;	readonly borderBoxSize: ReadonlyArray<ResizeObserverSize>;
+ResizeObserverEntry.contentBoxSize	readonly attribute FrozenArray<ResizeObserverSize> contentBoxSize;	readonly contentBoxSize: ReadonlyArray<ResizeObserverSize>;
+ResizeObserverEntry.devicePixelContentBoxSize	readonly attribute FrozenArray<ResizeObserverSize> devicePixelContentBoxSize;	readonly devicePixelContentBoxSize: ReadonlyArray<ResizeObserverSize>;
+ResizeObserverOptions	dictionary ResizeObserverOptions {};	interface ResizeObserverOptions {
+ResizeObserverOptions.box	ResizeObserverBoxOptions box = "content-box";	box?: ResizeObserverBoxOptions;
+ResizeObserverSize	interface ResizeObserverSize {};	interface ResizeObserverSize {
+ResizeObserverSize.inlineSize	readonly attribute unrestricted double inlineSize;	readonly inlineSize: number;
+ResizeObserverSize.blockSize	readonly attribute unrestricted double blockSize;	readonly blockSize: number;

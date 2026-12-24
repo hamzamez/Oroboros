@@ -1,0 +1,5 @@
+module browser/OVR_multiview2 {
+    pub fn framebufferTextureMultiviewOVR(self ∈ browser.OVR_multiview2, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, texture ∈ browser.WebGLTexture, level ∈ -2^31..2^31-1, baseViewIndex ∈ -2^31..2^31-1, numViews ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTextureMultiviewOVR(${target}, ${attachment}, ${texture}, ${level}, ${baseViewIndex}, ${numViews})" }
+    pub fn framebufferTextureMultiviewOVR_null(self ∈ browser.OVR_multiview2, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, level ∈ -2^31..2^31-1, baseViewIndex ∈ -2^31..2^31-1, numViews ∈ -2^31..2^31-1) () { host stmt "${self}.framebufferTextureMultiviewOVR(${target}, ${attachment}, null, ${level}, ${baseViewIndex}, ${numViews})" }
+}
+

@@ -1,0 +1,34 @@
+module browser/DOMException {
+    pub fn new() (browser.DOMException) { host expr "new DOMException()" }
+    pub fn new1(message ∈ String) (browser.DOMException) { host expr "new DOMException(${message})" }
+    pub fn new2(message ∈ String, name ∈ String) (browser.DOMException) { host expr "new DOMException(${message}, ${name})" }
+    pub fn name(self ∈ browser.DOMException) (String) { host expr "${self}.name" }
+    pub fn message(self ∈ browser.DOMException) (String) { host expr "${self}.message" }
+    pub fn code(self ∈ browser.DOMException) (0..65535) { host expr "${self}.code" }
+    pub fn INDEX_SIZE_ERR() (1..1) pure { host expr "DOMException.INDEX_SIZE_ERR" }
+    pub fn DOMSTRING_SIZE_ERR() (2..2) pure { host expr "DOMException.DOMSTRING_SIZE_ERR" }
+    pub fn HIERARCHY_REQUEST_ERR() (3..3) pure { host expr "DOMException.HIERARCHY_REQUEST_ERR" }
+    pub fn WRONG_DOCUMENT_ERR() (4..4) pure { host expr "DOMException.WRONG_DOCUMENT_ERR" }
+    pub fn INVALID_CHARACTER_ERR() (5..5) pure { host expr "DOMException.INVALID_CHARACTER_ERR" }
+    pub fn NO_DATA_ALLOWED_ERR() (6..6) pure { host expr "DOMException.NO_DATA_ALLOWED_ERR" }
+    pub fn NO_MODIFICATION_ALLOWED_ERR() (7..7) pure { host expr "DOMException.NO_MODIFICATION_ALLOWED_ERR" }
+    pub fn NOT_FOUND_ERR() (8..8) pure { host expr "DOMException.NOT_FOUND_ERR" }
+    pub fn NOT_SUPPORTED_ERR() (9..9) pure { host expr "DOMException.NOT_SUPPORTED_ERR" }
+    pub fn INUSE_ATTRIBUTE_ERR() (10..10) pure { host expr "DOMException.INUSE_ATTRIBUTE_ERR" }
+    pub fn INVALID_STATE_ERR() (11..11) pure { host expr "DOMException.INVALID_STATE_ERR" }
+    pub fn SYNTAX_ERR() (12..12) pure { host expr "DOMException.SYNTAX_ERR" }
+    pub fn INVALID_MODIFICATION_ERR() (13..13) pure { host expr "DOMException.INVALID_MODIFICATION_ERR" }
+    pub fn NAMESPACE_ERR() (14..14) pure { host expr "DOMException.NAMESPACE_ERR" }
+    pub fn INVALID_ACCESS_ERR() (15..15) pure { host expr "DOMException.INVALID_ACCESS_ERR" }
+    pub fn VALIDATION_ERR() (16..16) pure { host expr "DOMException.VALIDATION_ERR" }
+    pub fn TYPE_MISMATCH_ERR() (17..17) pure { host expr "DOMException.TYPE_MISMATCH_ERR" }
+    pub fn SECURITY_ERR() (18..18) pure { host expr "DOMException.SECURITY_ERR" }
+    pub fn NETWORK_ERR() (19..19) pure { host expr "DOMException.NETWORK_ERR" }
+    pub fn ABORT_ERR() (20..20) pure { host expr "DOMException.ABORT_ERR" }
+    pub fn URL_MISMATCH_ERR() (21..21) pure { host expr "DOMException.URL_MISMATCH_ERR" }
+    pub fn QUOTA_EXCEEDED_ERR() (22..22) pure { host expr "DOMException.QUOTA_EXCEEDED_ERR" }
+    pub fn TIMEOUT_ERR() (23..23) pure { host expr "DOMException.TIMEOUT_ERR" }
+    pub fn INVALID_NODE_TYPE_ERR() (24..24) pure { host expr "DOMException.INVALID_NODE_TYPE_ERR" }
+    pub fn DATA_CLONE_ERR() (25..25) pure { host expr "DOMException.DATA_CLONE_ERR" }
+}
+

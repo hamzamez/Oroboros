@@ -25,6 +25,8 @@ type cval struct {
 	b   bool
 	arr []*big.Int // a table or a buffer
 	tab bool
+	// none says it is the table of a slot its constructor did not choose, which nothing reads: no fact is of it (prove.go, unchosen)
+	none bool
 	// where it is, in a run with storage (heaprun_test.go), and what a table of values with storage holds
 	at  *hcell
 	els []cval
@@ -131,7 +133,7 @@ func (in *interp) bind(v V, x cval) {
 				if !member(x.i, in.facts[v].v) {
 					in.off = contained(in.f, in.facts, map[V]*obs{v: {ints: []*big.Int{x.i}}})
 				}
-			case x.tab && in.asked[v] < 4: // a table's elements, and a loop makes one a round
+			case x.tab && !x.none && in.asked[v] < 4: // a table's elements, and a loop makes one a round
 				if in.asked == nil {
 					in.asked = map[V]int{}
 				}
@@ -380,7 +382,7 @@ func (in *interp) stmt(s *Stmt) {
 	case OZero:
 		if in.f != nil && int(s.Res[0]) < len(in.f.Types) && (strings.HasPrefix(in.f.Types[s.Res[0]], "array") ||
 			strings.HasPrefix(in.f.Types[s.Res[0]], "buffer")) {
-			one(cval{tab: true})
+			one(cval{tab: true, none: true})
 		} else {
 			one(intv(0))
 		}

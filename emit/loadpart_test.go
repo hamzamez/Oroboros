@@ -148,6 +148,9 @@ func partsOf(t *testing.T, target string, glues []string, least int) {
 		t.Fatalf("%d modules of %s's are files of modules alone: too few to ask", len(mods), target)
 	}
 	n, from, left := planted.Sample(len(mods)), os.Getpid(), 0
+	if len(mods) > 1000 { // the browser's, an interface each and all of one shape
+		n = min(n, 60)
+	}
 	for i := range n {
 		m := mods[(from+i*len(mods)/n)%len(mods)]
 		tg, out, err := load(m)
@@ -166,6 +169,39 @@ func partsOf(t *testing.T, target string, glues []string, least int) {
 	t.Logf("%d of %d modules asked, %d files left out of each", n, len(mods), left/max(n, 1))
 }
 
+// A FILE OF MODULES SIDE BY SIDE IS READ MODULE BY MODULE (browser-2026-12-24): a page that writes a node's text loads the interfaces above it and not the standard's others, each as the whole target has it. Planted: what an axiom takes from is left out with the rest.
+func TestAFileOfModulesIsReadModuleByModule(t *testing.T) {
+	load, differ := partLoader(t, "browser")
+	tg, out, err := load("browser/HTMLInputElement")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bad := differ(tg); len(bad) > 0 {
+		t.Errorf("%d entries are not the whole's: %.900s", len(bad), strings.Join(bad[:min(len(bad), 6)], ", "))
+	}
+	for _, n := range []string{"browser/HTMLInputElement.value", "browser/HTMLInputElement.set-textContent"} {
+		if _, ok := tg.Prims.Get(n); !ok {
+			t.Errorf("%s is not there", n)
+		}
+	}
+	if _, ok := tg.Prims.Get("browser/HTMLCanvasElement.width"); ok || len(out) < 1000 {
+		t.Errorf("%d modules are left out, and HTMLCanvasElement's %v", len(out), !ok)
+	}
+	if text := withoutBlocks("module a/B {\n    x\n}\nmodule a/C {\n    y\n}\n", map[string]bool{"a/B": true}); text != "\n\n\nmodule a/C {\n    y\n}\n" {
+		t.Errorf("a module left out leaves the lines of the others: %q", text)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantAboveUnread = true
+	defer func() { PlantAboveUnread = false }()
+	if tg, _, err := load("browser/HTMLInputElement"); err == nil && len(differ(tg)) == 0 {
+		if _, ok := tg.Prims.Get("browser/HTMLInputElement.set-textContent"); ok {
+			t.Error("PlantAboveUnread: an input still has a node's text, so the test cannot fail")
+		}
+	}
+}
+
 func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 	if !planted.Due(t) {
 		t.Skip("the faults are planted at a merge and at night")
@@ -180,6 +216,15 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 		t.Error("PlantPartNotClosed: go/net/http is still the whole at its names, so the test beside this one cannot fail")
 	}
 	PlantPartNotClosed = false
+
+	if _, _, err := load("go/math/rand/v2"); err != nil {
+		t.Errorf("go/math/rand/v2, which says a set of go/math/rand's by its bare name: %v", err)
+	}
+	PlantOutsideUnread = true
+	if _, _, err := load("go/math/rand/v2"); err == nil {
+		t.Error("PlantOutsideUnread: go/math/rand/v2 still loads, so what it is inside of is not asked")
+	}
+	PlantOutsideUnread = false
 
 	// a target's module that only a module of the target it glues mentions, as win32's do windows' basetsd
 	dir := t.TempDir()
@@ -196,7 +241,9 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 	}
 	out := func() (names []string) {
 		for _, p := range unmentioned(filepath.Join(dir, "p.oro"), "a", []string{filepath.Join(dir, "targets")}, nil) {
-			names = append(names, filepath.Base(p))
+			if !strings.Contains(p, blockOf) {
+				names = append(names, filepath.Base(p))
+			}
 		}
 		return names
 	}

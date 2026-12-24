@@ -1,0 +1,6 @@
+module browser/RTCEncodingOptions {
+    pub fn new() (browser.RTCEncodingOptions) { host expr "({})" }
+    pub fn keyFrame(self ∈ browser.RTCEncodingOptions) (Option(Bool)) { host expr "(${self}.keyFrame ?? null)" }
+    pub fn set_keyFrame(self ∈ browser.RTCEncodingOptions, value ∈ Bool) () { host stmt "${self}.keyFrame = ${value}" }
+}
+

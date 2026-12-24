@@ -1,0 +1,10 @@
+LargestContentfulPaint	interface LargestContentfulPaint : PerformanceEntry {};	interface LargestContentfulPaint extends PerformanceEntry, PaintTimingMixin {
+LargestContentfulPaint.loadTime	readonly attribute DOMHighResTimeStamp loadTime;	readonly loadTime: DOMHighResTimeStamp;
+LargestContentfulPaint.renderTime	readonly attribute DOMHighResTimeStamp renderTime;	readonly renderTime: DOMHighResTimeStamp;
+LargestContentfulPaint.size	readonly attribute unsigned long size;	readonly size: number;
+LargestContentfulPaint.id	readonly attribute DOMString id;	readonly id: string;
+LargestContentfulPaint.url	readonly attribute DOMString url;	readonly url: string;
+LargestContentfulPaint.element	readonly attribute Element? element;	readonly element: Element | null;
+LargestContentfulPaint.toJSON	object toJSON();	toJSON(): any;
+LargestContentfulPaint.paintTime	readonly attribute DOMHighResTimeStamp paintTime;	readonly paintTime: DOMHighResTimeStamp;
+LargestContentfulPaint.presentationTime	readonly attribute DOMHighResTimeStamp? presentationTime;	readonly presentationTime: DOMHighResTimeStamp | null;

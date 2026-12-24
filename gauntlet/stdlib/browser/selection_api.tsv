@@ -1,0 +1,28 @@
+GetComposedRangesOptions	dictionary GetComposedRangesOptions {};	interface GetComposedRangesOptions {
+GetComposedRangesOptions.shadowRoots	sequence<ShadowRoot> shadowRoots = [];	shadowRoots?: ShadowRoot[];
+Selection	interface Selection {};	interface Selection {
+Selection.anchorNode	readonly attribute Node? anchorNode;	readonly anchorNode: Node | null;
+Selection.anchorOffset	readonly attribute unsigned long anchorOffset;	readonly anchorOffset: number;
+Selection.focusNode	readonly attribute Node? focusNode;	readonly focusNode: Node | null;
+Selection.focusOffset	readonly attribute unsigned long focusOffset;	readonly focusOffset: number;
+Selection.isCollapsed	readonly attribute boolean isCollapsed;	readonly isCollapsed: boolean;
+Selection.rangeCount	readonly attribute unsigned long rangeCount;	readonly rangeCount: number;
+Selection.type	readonly attribute DOMString type;	readonly type: string;
+Selection.direction	readonly attribute DOMString direction;	readonly direction: string;
+Selection.getRangeAt	Range getRangeAt(unsigned long index);	getRangeAt(index: number): Range;
+Selection.addRange	undefined addRange(Range range);	addRange(range: Range): void;
+Selection.removeRange	undefined removeRange(Range range);	removeRange(range: Range): void;
+Selection.removeAllRanges	undefined removeAllRanges();	removeAllRanges(): void;
+Selection.empty	undefined empty();	empty(): void;
+Selection.getComposedRanges	sequence<StaticRange> getComposedRanges(optional GetComposedRangesOptions options = {});	getComposedRanges(options?: GetComposedRangesOptions): StaticRange[];
+Selection.collapse	undefined collapse(Node? node, optional unsigned long offset = 0);	collapse(node: Node | null, offset?: number): void;
+Selection.setPosition	undefined setPosition(Node? node, optional unsigned long offset = 0);	setPosition(node: Node | null, offset?: number): void;
+Selection.collapseToStart	undefined collapseToStart();	collapseToStart(): void;
+Selection.collapseToEnd	undefined collapseToEnd();	collapseToEnd(): void;
+Selection.extend	undefined extend(Node node, optional unsigned long offset = 0);	extend(node: Node, offset?: number): void;
+Selection.setBaseAndExtent	undefined setBaseAndExtent(Node anchorNode, unsigned long anchorOffset, Node focusNode, unsigned long focusOffset);	setBaseAndExtent(anchorNode: Node, anchorOffset: number, focusNode: Node, focusOffset: number): void;
+Selection.selectAllChildren	undefined selectAllChildren(Node node);	selectAllChildren(node: Node): void;
+Selection.modify	undefined modify(optional DOMString alter, optional DOMString direction, optional DOMString granularity);	modify(alter?: string, direction?: string, granularity?: string): void;
+Selection.deleteFromDocument	undefined deleteFromDocument();	deleteFromDocument(): void;
+Selection.containsNode	boolean containsNode(Node node, optional boolean allowPartialContainment = false);	containsNode(node: Node, allowPartialContainment?: boolean): boolean;
+Selection.toString	DOMString toString();	toString(): string;

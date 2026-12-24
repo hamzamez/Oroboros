@@ -235,3 +235,7 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   of it, and `Value.SetUint` at the first element of that field of `reflect.ValueOf` of the struct: t was `$b`. The struct was made by a call that says it keeps the table, and the writer was given a Value got
   from the struct: a table inside a host's object is reached by a writer nothing related to it. *Who owns a storage*. Closed in the declarations: no function of `reflect` writes an element of a slice where it
   lies, a setter gives the place a new slice.
+- **a claim proven because an empty slot had two lengths** done ([unchosen](../gauntlet/results/unchosen-2026-12-24.md)), in main since 2026-12-01, on every target, found by running what the prover takes as known: `s = if n == 3 { 'data(array { n, 2, 3 }) } else { 'dot }; case s { 'dot -> 0;
+  'data(t) -> len(t) }` was proven to be 3, and is 0. The slot for the table is empty where `'dot` was made; the intervals gave it the length of the arm that chose it, the prover the length 0, and from both the arm that made `'dot` was come to by nobody. *Where a fact holds*: said of a value no one
+  reads, by two rules that did not agree on what it is. Its search, which had drawn no variant that holds a table, then found the other half: where the arm that would choose the slot is
+  come to by nobody, `if m < 0 { 'tab(…) } else { 'dot }` with m in 0..3, the slot's length was said to be in no interval at all, and any claim was proven.

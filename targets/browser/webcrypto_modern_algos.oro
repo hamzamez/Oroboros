@@ -1,0 +1,26 @@
+module browser/KeyFormat {
+    pub fn raw_public() (browser.KeyFormat) pure { host expr "\"raw-public\"" }
+    pub fn raw_private() (browser.KeyFormat) pure { host expr "\"raw-private\"" }
+    pub fn raw_seed() (browser.KeyFormat) pure { host expr "\"raw-seed\"" }
+    pub fn raw_secret() (browser.KeyFormat) pure { host expr "\"raw-secret\"" }
+    pub fn raw() (browser.KeyFormat) pure { host expr "\"raw\"" }
+    pub fn spki() (browser.KeyFormat) pure { host expr "\"spki\"" }
+    pub fn pkcs8() (browser.KeyFormat) pure { host expr "\"pkcs8\"" }
+    pub fn jwk() (browser.KeyFormat) pure { host expr "\"jwk\"" }
+}
+
+module browser/KeyUsage {
+    pub fn encrypt() (browser.KeyUsage) pure { host expr "\"encrypt\"" }
+    pub fn decrypt() (browser.KeyUsage) pure { host expr "\"decrypt\"" }
+    pub fn sign() (browser.KeyUsage) pure { host expr "\"sign\"" }
+    pub fn verify() (browser.KeyUsage) pure { host expr "\"verify\"" }
+    pub fn deriveKey() (browser.KeyUsage) pure { host expr "\"deriveKey\"" }
+    pub fn deriveBits() (browser.KeyUsage) pure { host expr "\"deriveBits\"" }
+    pub fn wrapKey() (browser.KeyUsage) pure { host expr "\"wrapKey\"" }
+    pub fn unwrapKey() (browser.KeyUsage) pure { host expr "\"unwrapKey\"" }
+    pub fn encapsulateKey() (browser.KeyUsage) pure { host expr "\"encapsulateKey\"" }
+    pub fn encapsulateBits() (browser.KeyUsage) pure { host expr "\"encapsulateBits\"" }
+    pub fn decapsulateKey() (browser.KeyUsage) pure { host expr "\"decapsulateKey\"" }
+    pub fn decapsulateBits() (browser.KeyUsage) pure { host expr "\"decapsulateBits\"" }
+}
+

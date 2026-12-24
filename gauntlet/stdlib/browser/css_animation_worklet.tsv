@@ -1,0 +1,1 @@
+AnimatorInstanceConstructor	callback AnimatorInstanceConstructor = any (any options, optional any state);	

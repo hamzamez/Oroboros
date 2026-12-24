@@ -1,0 +1,789 @@
+module browser/SVGAElement {
+    pub fn target(self ∈ browser.SVGAElement) (browser.SVGAnimatedString) { host expr "${self}.target" }
+    pub fn download(self ∈ browser.SVGAElement) (String) { host expr "${self}.download" }
+    pub fn set_download(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.download = ${value}" }
+    pub fn ping(self ∈ browser.SVGAElement) (String) { host expr "${self}.ping" }
+    pub fn set_ping(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.ping = ${value}" }
+    pub fn rel(self ∈ browser.SVGAElement) (String) { host expr "${self}.rel" }
+    pub fn set_rel(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.rel = ${value}" }
+    pub fn relList(self ∈ browser.SVGAElement) (browser.DOMTokenList) { host expr "${self}.relList" }
+    pub fn referrerPolicy(self ∈ browser.SVGAElement) (String) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn href(self ∈ browser.SVGAElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+    pub fn origin(self ∈ browser.SVGAElement) (String) { host expr "${self}.origin" }
+    pub fn protocol(self ∈ browser.SVGAElement) (String) { host expr "${self}.protocol" }
+    pub fn set_protocol(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
+    pub fn username(self ∈ browser.SVGAElement) (String) { host expr "${self}.username" }
+    pub fn set_username(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.username = ${value}" }
+    pub fn password(self ∈ browser.SVGAElement) (String) { host expr "${self}.password" }
+    pub fn set_password(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.password = ${value}" }
+    pub fn host(self ∈ browser.SVGAElement) (String) { host expr "${self}.host" }
+    pub fn set_host(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.host = ${value}" }
+    pub fn hostname(self ∈ browser.SVGAElement) (String) { host expr "${self}.hostname" }
+    pub fn set_hostname(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.hostname = ${value}" }
+    pub fn port(self ∈ browser.SVGAElement) (String) { host expr "${self}.port" }
+    pub fn set_port(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.port = ${value}" }
+    pub fn pathname(self ∈ browser.SVGAElement) (String) { host expr "${self}.pathname" }
+    pub fn set_pathname(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.pathname = ${value}" }
+    pub fn search(self ∈ browser.SVGAElement) (String) { host expr "${self}.search" }
+    pub fn set_search(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.search = ${value}" }
+    pub fn hash(self ∈ browser.SVGAElement) (String) { host expr "${self}.hash" }
+    pub fn set_hash(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.hash = ${value}" }
+    pub fn hreflang(self ∈ browser.SVGAElement) (String) { host expr "${self}.hreflang" }
+    pub fn set_hreflang(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.hreflang = ${value}" }
+    pub fn type(self ∈ browser.SVGAElement) (String) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+}
+
+module browser/SVGAngle {
+    pub fn SVG_ANGLETYPE_UNKNOWN() (0..0) pure { host expr "SVGAngle.SVG_ANGLETYPE_UNKNOWN" }
+    pub fn SVG_ANGLETYPE_UNSPECIFIED() (1..1) pure { host expr "SVGAngle.SVG_ANGLETYPE_UNSPECIFIED" }
+    pub fn SVG_ANGLETYPE_DEG() (2..2) pure { host expr "SVGAngle.SVG_ANGLETYPE_DEG" }
+    pub fn SVG_ANGLETYPE_RAD() (3..3) pure { host expr "SVGAngle.SVG_ANGLETYPE_RAD" }
+    pub fn SVG_ANGLETYPE_GRAD() (4..4) pure { host expr "SVGAngle.SVG_ANGLETYPE_GRAD" }
+    pub fn unitType(self ∈ browser.SVGAngle) (0..65535) { host expr "${self}.unitType" }
+    pub fn value(self ∈ browser.SVGAngle) (F64) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.SVGAngle, value ∈ F64) () { host stmt "${self}.value = ${value}" }
+    pub fn valueInSpecifiedUnits(self ∈ browser.SVGAngle) (F64) { host expr "${self}.valueInSpecifiedUnits" }
+    pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGAngle, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
+    pub fn valueAsString(self ∈ browser.SVGAngle) (String) { host expr "${self}.valueAsString" }
+    pub fn set_valueAsString(self ∈ browser.SVGAngle, value ∈ String) () { host stmt "${self}.valueAsString = ${value}" }
+    pub fn newValueSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
+    pub fn convertToSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
+}
+
+module browser/SVGAnimatedAngle {
+    pub fn baseVal(self ∈ browser.SVGAnimatedAngle) (browser.SVGAngle) { host expr "${self}.baseVal" }
+    pub fn animVal(self ∈ browser.SVGAnimatedAngle) (browser.SVGAngle) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedBoolean {
+    pub fn baseVal(self ∈ browser.SVGAnimatedBoolean) (Bool) { host expr "${self}.baseVal" }
+    pub fn set_baseVal(self ∈ browser.SVGAnimatedBoolean, value ∈ Bool) () { host stmt "${self}.baseVal = ${value}" }
+    pub fn animVal(self ∈ browser.SVGAnimatedBoolean) (Bool) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedEnumeration {
+    pub fn baseVal(self ∈ browser.SVGAnimatedEnumeration) (0..65535) { host expr "${self}.baseVal" }
+    pub fn set_baseVal(self ∈ browser.SVGAnimatedEnumeration, value ∈ 0..65535) () { host stmt "${self}.baseVal = ${value}" }
+    pub fn animVal(self ∈ browser.SVGAnimatedEnumeration) (0..65535) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedInteger {
+    pub fn baseVal(self ∈ browser.SVGAnimatedInteger) (-2^31..2^31-1) { host expr "${self}.baseVal" }
+    pub fn set_baseVal(self ∈ browser.SVGAnimatedInteger, value ∈ -2^31..2^31-1) () { host stmt "${self}.baseVal = ${value}" }
+    pub fn animVal(self ∈ browser.SVGAnimatedInteger) (-2^31..2^31-1) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedLength {
+    pub fn baseVal(self ∈ browser.SVGAnimatedLength) (browser.SVGLength) { host expr "${self}.baseVal" }
+    pub fn animVal(self ∈ browser.SVGAnimatedLength) (browser.SVGLength) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedLengthList {
+    pub fn baseVal(self ∈ browser.SVGAnimatedLengthList) (browser.SVGLengthList) { host expr "${self}.baseVal" }
+    pub fn animVal(self ∈ browser.SVGAnimatedLengthList) (browser.SVGLengthList) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedNumber {
+    pub fn baseVal(self ∈ browser.SVGAnimatedNumber) (F64) { host expr "${self}.baseVal" }
+    pub fn set_baseVal(self ∈ browser.SVGAnimatedNumber, value ∈ F64) () { host stmt "${self}.baseVal = ${value}" }
+    pub fn animVal(self ∈ browser.SVGAnimatedNumber) (F64) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedNumberList {
+    pub fn baseVal(self ∈ browser.SVGAnimatedNumberList) (browser.SVGNumberList) { host expr "${self}.baseVal" }
+    pub fn animVal(self ∈ browser.SVGAnimatedNumberList) (browser.SVGNumberList) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedPreserveAspectRatio {
+    pub fn baseVal(self ∈ browser.SVGAnimatedPreserveAspectRatio) (browser.SVGPreserveAspectRatio) { host expr "${self}.baseVal" }
+    pub fn animVal(self ∈ browser.SVGAnimatedPreserveAspectRatio) (browser.SVGPreserveAspectRatio) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedRect {
+    pub fn baseVal(self ∈ browser.SVGAnimatedRect) (browser.DOMRect) { host expr "${self}.baseVal" }
+    pub fn animVal(self ∈ browser.SVGAnimatedRect) (browser.DOMRect) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedString {
+    pub fn baseVal(self ∈ browser.SVGAnimatedString) (browser.Value) { host expr "${self}.baseVal" }
+    pub fn set_baseVal(self ∈ browser.SVGAnimatedString, value ∈ String) () { host stmt "${self}.baseVal = ${value}" }
+    pub fn animVal(self ∈ browser.SVGAnimatedString) (String) { host expr "${self}.animVal" }
+}
+
+module browser/SVGAnimatedTransformList {
+    pub fn baseVal(self ∈ browser.SVGAnimatedTransformList) (browser.SVGTransformList) { host expr "${self}.baseVal" }
+    pub fn animVal(self ∈ browser.SVGAnimatedTransformList) (browser.SVGTransformList) { host expr "${self}.animVal" }
+}
+
+module browser/SVGBoundingBoxOptions {
+    pub fn new() (browser.SVGBoundingBoxOptions) { host expr "({})" }
+    pub fn fill(self ∈ browser.SVGBoundingBoxOptions) (Option(Bool)) { host expr "(${self}.fill ?? null)" }
+    pub fn set_fill(self ∈ browser.SVGBoundingBoxOptions, value ∈ Bool) () { host stmt "${self}.fill = ${value}" }
+    pub fn stroke(self ∈ browser.SVGBoundingBoxOptions) (Option(Bool)) { host expr "(${self}.stroke ?? null)" }
+    pub fn set_stroke(self ∈ browser.SVGBoundingBoxOptions, value ∈ Bool) () { host stmt "${self}.stroke = ${value}" }
+    pub fn markers(self ∈ browser.SVGBoundingBoxOptions) (Option(Bool)) { host expr "(${self}.markers ?? null)" }
+    pub fn set_markers(self ∈ browser.SVGBoundingBoxOptions, value ∈ Bool) () { host stmt "${self}.markers = ${value}" }
+    pub fn clipped(self ∈ browser.SVGBoundingBoxOptions) (Option(Bool)) { host expr "(${self}.clipped ?? null)" }
+    pub fn set_clipped(self ∈ browser.SVGBoundingBoxOptions, value ∈ Bool) () { host stmt "${self}.clipped = ${value}" }
+}
+
+module browser/SVGCircleElement {
+    pub fn cx(self ∈ browser.SVGCircleElement) (browser.SVGAnimatedLength) { host expr "${self}.cx" }
+    pub fn cy(self ∈ browser.SVGCircleElement) (browser.SVGAnimatedLength) { host expr "${self}.cy" }
+    pub fn r(self ∈ browser.SVGCircleElement) (browser.SVGAnimatedLength) { host expr "${self}.r" }
+}
+
+module browser/SVGElement {
+    pub fn className_SVGAnimatedString(self ∈ browser.SVGElement) (browser.SVGAnimatedString) { host expr "${self}.className" }
+    pub fn ownerSVGElement(self ∈ browser.SVGElement) (Option(browser.SVGSVGElement)) { host expr "${self}.ownerSVGElement" }
+    pub fn viewportElement(self ∈ browser.SVGElement) (Option(browser.SVGElement)) { host expr "${self}.viewportElement" }
+    pub fn set_onanimationstart(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationstart = ${value}" }
+    pub fn set_onanimationstart_null(self ∈ browser.SVGElement) () { host stmt "${self}.onanimationstart = null" }
+    pub fn set_onanimationiteration(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationiteration = ${value}" }
+    pub fn set_onanimationiteration_null(self ∈ browser.SVGElement) () { host stmt "${self}.onanimationiteration = null" }
+    pub fn set_onanimationend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationend = ${value}" }
+    pub fn set_onanimationend_null(self ∈ browser.SVGElement) () { host stmt "${self}.onanimationend = null" }
+    pub fn set_onanimationcancel(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.AnimationEvent) () ordered) () { host stmt "${self}.onanimationcancel = ${value}" }
+    pub fn set_onanimationcancel_null(self ∈ browser.SVGElement) () { host stmt "${self}.onanimationcancel = null" }
+    pub fn set_ontransitionrun(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "${self}.ontransitionrun = ${value}" }
+    pub fn set_ontransitionrun_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontransitionrun = null" }
+    pub fn set_ontransitionstart(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "${self}.ontransitionstart = ${value}" }
+    pub fn set_ontransitionstart_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontransitionstart = null" }
+    pub fn set_ontransitionend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "${self}.ontransitionend = ${value}" }
+    pub fn set_ontransitionend_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontransitionend = null" }
+    pub fn set_ontransitioncancel(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TransitionEvent) () ordered) () { host stmt "${self}.ontransitioncancel = ${value}" }
+    pub fn set_ontransitioncancel_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontransitioncancel = null" }
+    pub fn set_onabort(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.UIEvent) () ordered) () { host stmt "${self}.onabort = ${value}" }
+    pub fn set_onabort_null(self ∈ browser.SVGElement) () { host stmt "${self}.onabort = null" }
+    pub fn set_onauxclick(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onauxclick = ${value}" }
+    pub fn set_onauxclick_null(self ∈ browser.SVGElement) () { host stmt "${self}.onauxclick = null" }
+    pub fn set_onbeforeinput(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.InputEvent) () ordered) () { host stmt "${self}.onbeforeinput = ${value}" }
+    pub fn set_onbeforeinput_null(self ∈ browser.SVGElement) () { host stmt "${self}.onbeforeinput = null" }
+    pub fn set_onbeforematch(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onbeforematch = ${value}" }
+    pub fn set_onbeforematch_null(self ∈ browser.SVGElement) () { host stmt "${self}.onbeforematch = null" }
+    pub fn set_onbeforetoggle(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.ToggleEvent) () ordered) () { host stmt "${self}.onbeforetoggle = ${value}" }
+    pub fn set_onbeforetoggle_null(self ∈ browser.SVGElement) () { host stmt "${self}.onbeforetoggle = null" }
+    pub fn set_onblur(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.FocusEvent) () ordered) () { host stmt "${self}.onblur = ${value}" }
+    pub fn set_onblur_null(self ∈ browser.SVGElement) () { host stmt "${self}.onblur = null" }
+    pub fn set_oncancel(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncancel = ${value}" }
+    pub fn set_oncancel_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncancel = null" }
+    pub fn set_oncanplay(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncanplay = ${value}" }
+    pub fn set_oncanplay_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncanplay = null" }
+    pub fn set_oncanplaythrough(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncanplaythrough = ${value}" }
+    pub fn set_oncanplaythrough_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncanplaythrough = null" }
+    pub fn set_onchange(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onchange = ${value}" }
+    pub fn set_onchange_null(self ∈ browser.SVGElement) () { host stmt "${self}.onchange = null" }
+    pub fn set_onclick(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onclick = ${value}" }
+    pub fn set_onclick_null(self ∈ browser.SVGElement) () { host stmt "${self}.onclick = null" }
+    pub fn set_onclose(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclose = ${value}" }
+    pub fn set_onclose_null(self ∈ browser.SVGElement) () { host stmt "${self}.onclose = null" }
+    pub fn set_oncommand(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.CommandEvent) () ordered) () { host stmt "${self}.oncommand = ${value}" }
+    pub fn set_oncommand_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncommand = null" }
+    pub fn set_oncontextlost(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncontextlost = ${value}" }
+    pub fn set_oncontextlost_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncontextlost = null" }
+    pub fn set_oncontextmenu(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.oncontextmenu = ${value}" }
+    pub fn set_oncontextmenu_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncontextmenu = null" }
+    pub fn set_oncontextrestored(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncontextrestored = ${value}" }
+    pub fn set_oncontextrestored_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncontextrestored = null" }
+    pub fn set_oncopy(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.ClipboardEvent) () ordered) () { host stmt "${self}.oncopy = ${value}" }
+    pub fn set_oncopy_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncopy = null" }
+    pub fn set_oncuechange(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncuechange = ${value}" }
+    pub fn set_oncuechange_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncuechange = null" }
+    pub fn set_oncut(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.ClipboardEvent) () ordered) () { host stmt "${self}.oncut = ${value}" }
+    pub fn set_oncut_null(self ∈ browser.SVGElement) () { host stmt "${self}.oncut = null" }
+    pub fn set_ondblclick(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.ondblclick = ${value}" }
+    pub fn set_ondblclick_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondblclick = null" }
+    pub fn set_ondrag(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "${self}.ondrag = ${value}" }
+    pub fn set_ondrag_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondrag = null" }
+    pub fn set_ondragend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "${self}.ondragend = ${value}" }
+    pub fn set_ondragend_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondragend = null" }
+    pub fn set_ondragenter(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "${self}.ondragenter = ${value}" }
+    pub fn set_ondragenter_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondragenter = null" }
+    pub fn set_ondragleave(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "${self}.ondragleave = ${value}" }
+    pub fn set_ondragleave_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondragleave = null" }
+    pub fn set_ondragover(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "${self}.ondragover = ${value}" }
+    pub fn set_ondragover_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondragover = null" }
+    pub fn set_ondragstart(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "${self}.ondragstart = ${value}" }
+    pub fn set_ondragstart_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondragstart = null" }
+    pub fn set_ondrop(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.DragEvent) () ordered) () { host stmt "${self}.ondrop = ${value}" }
+    pub fn set_ondrop_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondrop = null" }
+    pub fn set_ondurationchange(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondurationchange = ${value}" }
+    pub fn set_ondurationchange_null(self ∈ browser.SVGElement) () { host stmt "${self}.ondurationchange = null" }
+    pub fn set_onemptied(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onemptied = ${value}" }
+    pub fn set_onemptied_null(self ∈ browser.SVGElement) () { host stmt "${self}.onemptied = null" }
+    pub fn set_onended(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onended = ${value}" }
+    pub fn set_onended_null(self ∈ browser.SVGElement) () { host stmt "${self}.onended = null" }
+    pub fn set_onerror(self ∈ browser.SVGElement, value ∈ browser.OnErrorEventHandlerNonNull) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.SVGElement) () { host stmt "${self}.onerror = null" }
+    pub fn set_onfocus(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.FocusEvent) () ordered) () { host stmt "${self}.onfocus = ${value}" }
+    pub fn set_onfocus_null(self ∈ browser.SVGElement) () { host stmt "${self}.onfocus = null" }
+    pub fn set_onformdata(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.FormDataEvent) () ordered) () { host stmt "${self}.onformdata = ${value}" }
+    pub fn set_onformdata_null(self ∈ browser.SVGElement) () { host stmt "${self}.onformdata = null" }
+    pub fn set_oninput(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.InputEvent) () ordered) () { host stmt "${self}.oninput = ${value}" }
+    pub fn set_oninput_null(self ∈ browser.SVGElement) () { host stmt "${self}.oninput = null" }
+    pub fn set_oninvalid(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oninvalid = ${value}" }
+    pub fn set_oninvalid_null(self ∈ browser.SVGElement) () { host stmt "${self}.oninvalid = null" }
+    pub fn set_onkeydown(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.KeyboardEvent) () ordered) () { host stmt "${self}.onkeydown = ${value}" }
+    pub fn set_onkeydown_null(self ∈ browser.SVGElement) () { host stmt "${self}.onkeydown = null" }
+    pub fn set_onkeypress(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.KeyboardEvent) () ordered) () { host stmt "${self}.onkeypress = ${value}" }
+    pub fn set_onkeypress_null(self ∈ browser.SVGElement) () { host stmt "${self}.onkeypress = null" }
+    pub fn set_onkeyup(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.KeyboardEvent) () ordered) () { host stmt "${self}.onkeyup = ${value}" }
+    pub fn set_onkeyup_null(self ∈ browser.SVGElement) () { host stmt "${self}.onkeyup = null" }
+    pub fn set_onload(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onload = ${value}" }
+    pub fn set_onload_null(self ∈ browser.SVGElement) () { host stmt "${self}.onload = null" }
+    pub fn set_onloadeddata(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onloadeddata = ${value}" }
+    pub fn set_onloadeddata_null(self ∈ browser.SVGElement) () { host stmt "${self}.onloadeddata = null" }
+    pub fn set_onloadedmetadata(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onloadedmetadata = ${value}" }
+    pub fn set_onloadedmetadata_null(self ∈ browser.SVGElement) () { host stmt "${self}.onloadedmetadata = null" }
+    pub fn set_onloadstart(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onloadstart = ${value}" }
+    pub fn set_onloadstart_null(self ∈ browser.SVGElement) () { host stmt "${self}.onloadstart = null" }
+    pub fn set_onmousedown(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.onmousedown = ${value}" }
+    pub fn set_onmousedown_null(self ∈ browser.SVGElement) () { host stmt "${self}.onmousedown = null" }
+    pub fn set_onmouseenter(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.onmouseenter = ${value}" }
+    pub fn set_onmouseenter_null(self ∈ browser.SVGElement) () { host stmt "${self}.onmouseenter = null" }
+    pub fn set_onmouseleave(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.onmouseleave = ${value}" }
+    pub fn set_onmouseleave_null(self ∈ browser.SVGElement) () { host stmt "${self}.onmouseleave = null" }
+    pub fn set_onmousemove(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.onmousemove = ${value}" }
+    pub fn set_onmousemove_null(self ∈ browser.SVGElement) () { host stmt "${self}.onmousemove = null" }
+    pub fn set_onmouseout(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.onmouseout = ${value}" }
+    pub fn set_onmouseout_null(self ∈ browser.SVGElement) () { host stmt "${self}.onmouseout = null" }
+    pub fn set_onmouseover(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.onmouseover = ${value}" }
+    pub fn set_onmouseover_null(self ∈ browser.SVGElement) () { host stmt "${self}.onmouseover = null" }
+    pub fn set_onmouseup(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.MouseEvent) () ordered) () { host stmt "${self}.onmouseup = ${value}" }
+    pub fn set_onmouseup_null(self ∈ browser.SVGElement) () { host stmt "${self}.onmouseup = null" }
+    pub fn set_onpaste(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.ClipboardEvent) () ordered) () { host stmt "${self}.onpaste = ${value}" }
+    pub fn set_onpaste_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpaste = null" }
+    pub fn set_onpause(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onpause = ${value}" }
+    pub fn set_onpause_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpause = null" }
+    pub fn set_onplay(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onplay = ${value}" }
+    pub fn set_onplay_null(self ∈ browser.SVGElement) () { host stmt "${self}.onplay = null" }
+    pub fn set_onplaying(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onplaying = ${value}" }
+    pub fn set_onplaying_null(self ∈ browser.SVGElement) () { host stmt "${self}.onplaying = null" }
+    pub fn set_onprogress(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.ProgressEvent) () ordered) () { host stmt "${self}.onprogress = ${value}" }
+    pub fn set_onprogress_null(self ∈ browser.SVGElement) () { host stmt "${self}.onprogress = null" }
+    pub fn set_onratechange(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onratechange = ${value}" }
+    pub fn set_onratechange_null(self ∈ browser.SVGElement) () { host stmt "${self}.onratechange = null" }
+    pub fn set_onreset(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onreset = ${value}" }
+    pub fn set_onreset_null(self ∈ browser.SVGElement) () { host stmt "${self}.onreset = null" }
+    pub fn set_onresize(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.UIEvent) () ordered) () { host stmt "${self}.onresize = ${value}" }
+    pub fn set_onresize_null(self ∈ browser.SVGElement) () { host stmt "${self}.onresize = null" }
+    pub fn set_onscroll(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onscroll = ${value}" }
+    pub fn set_onscroll_null(self ∈ browser.SVGElement) () { host stmt "${self}.onscroll = null" }
+    pub fn set_onscrollend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onscrollend = ${value}" }
+    pub fn set_onscrollend_null(self ∈ browser.SVGElement) () { host stmt "${self}.onscrollend = null" }
+    pub fn set_onsecuritypolicyviolation(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.SecurityPolicyViolationEvent) () ordered) () { host stmt "${self}.onsecuritypolicyviolation = ${value}" }
+    pub fn set_onsecuritypolicyviolation_null(self ∈ browser.SVGElement) () { host stmt "${self}.onsecuritypolicyviolation = null" }
+    pub fn set_onseeked(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onseeked = ${value}" }
+    pub fn set_onseeked_null(self ∈ browser.SVGElement) () { host stmt "${self}.onseeked = null" }
+    pub fn set_onseeking(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onseeking = ${value}" }
+    pub fn set_onseeking_null(self ∈ browser.SVGElement) () { host stmt "${self}.onseeking = null" }
+    pub fn set_onselect(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onselect = ${value}" }
+    pub fn set_onselect_null(self ∈ browser.SVGElement) () { host stmt "${self}.onselect = null" }
+    pub fn set_onslotchange(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onslotchange = ${value}" }
+    pub fn set_onslotchange_null(self ∈ browser.SVGElement) () { host stmt "${self}.onslotchange = null" }
+    pub fn set_onstalled(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstalled = ${value}" }
+    pub fn set_onstalled_null(self ∈ browser.SVGElement) () { host stmt "${self}.onstalled = null" }
+    pub fn set_onsubmit(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.SubmitEvent) () ordered) () { host stmt "${self}.onsubmit = ${value}" }
+    pub fn set_onsubmit_null(self ∈ browser.SVGElement) () { host stmt "${self}.onsubmit = null" }
+    pub fn set_onsuspend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsuspend = ${value}" }
+    pub fn set_onsuspend_null(self ∈ browser.SVGElement) () { host stmt "${self}.onsuspend = null" }
+    pub fn set_ontimeupdate(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ontimeupdate = ${value}" }
+    pub fn set_ontimeupdate_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontimeupdate = null" }
+    pub fn set_ontoggle(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.ToggleEvent) () ordered) () { host stmt "${self}.ontoggle = ${value}" }
+    pub fn set_ontoggle_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontoggle = null" }
+    pub fn set_onvolumechange(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onvolumechange = ${value}" }
+    pub fn set_onvolumechange_null(self ∈ browser.SVGElement) () { host stmt "${self}.onvolumechange = null" }
+    pub fn set_onwaiting(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onwaiting = ${value}" }
+    pub fn set_onwaiting_null(self ∈ browser.SVGElement) () { host stmt "${self}.onwaiting = null" }
+    pub fn set_onwebkitanimationend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onwebkitanimationend = ${value}" }
+    pub fn set_onwebkitanimationend_null(self ∈ browser.SVGElement) () { host stmt "${self}.onwebkitanimationend = null" }
+    pub fn set_onwebkitanimationiteration(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onwebkitanimationiteration = ${value}" }
+    pub fn set_onwebkitanimationiteration_null(self ∈ browser.SVGElement) () { host stmt "${self}.onwebkitanimationiteration = null" }
+    pub fn set_onwebkitanimationstart(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onwebkitanimationstart = ${value}" }
+    pub fn set_onwebkitanimationstart_null(self ∈ browser.SVGElement) () { host stmt "${self}.onwebkitanimationstart = null" }
+    pub fn set_onwebkittransitionend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onwebkittransitionend = ${value}" }
+    pub fn set_onwebkittransitionend_null(self ∈ browser.SVGElement) () { host stmt "${self}.onwebkittransitionend = null" }
+    pub fn set_onwheel(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.WheelEvent) () ordered) () { host stmt "${self}.onwheel = ${value}" }
+    pub fn set_onwheel_null(self ∈ browser.SVGElement) () { host stmt "${self}.onwheel = null" }
+    pub fn set_onpointerover(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointerover = ${value}" }
+    pub fn set_onpointerover_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointerover = null" }
+    pub fn set_onpointerenter(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointerenter = ${value}" }
+    pub fn set_onpointerenter_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointerenter = null" }
+    pub fn set_onpointerdown(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointerdown = ${value}" }
+    pub fn set_onpointerdown_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointerdown = null" }
+    pub fn set_onpointermove(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointermove = ${value}" }
+    pub fn set_onpointermove_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointermove = null" }
+    pub fn set_onpointerrawupdate(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onpointerrawupdate = ${value}" }
+    pub fn set_onpointerrawupdate_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointerrawupdate = null" }
+    pub fn set_onpointerup(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointerup = ${value}" }
+    pub fn set_onpointerup_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointerup = null" }
+    pub fn set_onpointercancel(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointercancel = ${value}" }
+    pub fn set_onpointercancel_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointercancel = null" }
+    pub fn set_onpointerout(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointerout = ${value}" }
+    pub fn set_onpointerout_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointerout = null" }
+    pub fn set_onpointerleave(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onpointerleave = ${value}" }
+    pub fn set_onpointerleave_null(self ∈ browser.SVGElement) () { host stmt "${self}.onpointerleave = null" }
+    pub fn set_ongotpointercapture(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.ongotpointercapture = ${value}" }
+    pub fn set_ongotpointercapture_null(self ∈ browser.SVGElement) () { host stmt "${self}.ongotpointercapture = null" }
+    pub fn set_onlostpointercapture(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.PointerEvent) () ordered) () { host stmt "${self}.onlostpointercapture = ${value}" }
+    pub fn set_onlostpointercapture_null(self ∈ browser.SVGElement) () { host stmt "${self}.onlostpointercapture = null" }
+    pub fn set_onselectstart(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onselectstart = ${value}" }
+    pub fn set_onselectstart_null(self ∈ browser.SVGElement) () { host stmt "${self}.onselectstart = null" }
+    pub fn set_onselectionchange(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onselectionchange = ${value}" }
+    pub fn set_onselectionchange_null(self ∈ browser.SVGElement) () { host stmt "${self}.onselectionchange = null" }
+    pub fn set_ontouchstart(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "${self}.ontouchstart = ${value}" }
+    pub fn set_ontouchstart_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontouchstart = null" }
+    pub fn set_ontouchend(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "${self}.ontouchend = ${value}" }
+    pub fn set_ontouchend_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontouchend = null" }
+    pub fn set_ontouchmove(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "${self}.ontouchmove = ${value}" }
+    pub fn set_ontouchmove_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontouchmove = null" }
+    pub fn set_ontouchcancel(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "${self}.ontouchcancel = ${value}" }
+    pub fn set_ontouchcancel_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontouchcancel = null" }
+    pub fn dataset(self ∈ browser.SVGElement) (browser.DOMStringMap) { host expr "${self}.dataset" }
+    pub fn nonce(self ∈ browser.SVGElement) (String) { host expr "${self}.nonce" }
+    pub fn set_nonce(self ∈ browser.SVGElement, value ∈ String) () { host stmt "${self}.nonce = ${value}" }
+    pub fn autofocus(self ∈ browser.SVGElement) (Bool) { host expr "${self}.autofocus" }
+    pub fn set_autofocus(self ∈ browser.SVGElement, value ∈ Bool) () { host stmt "${self}.autofocus = ${value}" }
+    pub fn tabIndex(self ∈ browser.SVGElement) (-2^31..2^31-1) { host expr "${self}.tabIndex" }
+    pub fn set_tabIndex(self ∈ browser.SVGElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.tabIndex = ${value}" }
+    pub fn focus(self ∈ browser.SVGElement) () { host stmt "${self}.focus()" }
+    pub fn focus1(self ∈ browser.SVGElement, options ∈ browser.FocusOptions) () { host stmt "${self}.focus(${options})" }
+    pub fn blur(self ∈ browser.SVGElement) () { host stmt "${self}.blur()" }
+    pub fn attributeStyleMap(self ∈ browser.SVGElement) (browser.StylePropertyMap) { host expr "${self}.attributeStyleMap" }
+    pub fn style(self ∈ browser.SVGElement) (browser.CSSStyleProperties) { host expr "${self}.style" }
+}
+
+module browser/SVGEllipseElement {
+    pub fn cx(self ∈ browser.SVGEllipseElement) (browser.SVGAnimatedLength) { host expr "${self}.cx" }
+    pub fn cy(self ∈ browser.SVGEllipseElement) (browser.SVGAnimatedLength) { host expr "${self}.cy" }
+    pub fn rx(self ∈ browser.SVGEllipseElement) (browser.SVGAnimatedLength) { host expr "${self}.rx" }
+    pub fn ry(self ∈ browser.SVGEllipseElement) (browser.SVGAnimatedLength) { host expr "${self}.ry" }
+}
+
+module browser/SVGForeignObjectElement {
+    pub fn x(self ∈ browser.SVGForeignObjectElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGForeignObjectElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGForeignObjectElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGForeignObjectElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+}
+
+module browser/SVGGeometryElement {
+    pub fn pathLength(self ∈ browser.SVGGeometryElement) (browser.SVGAnimatedNumber) { host expr "${self}.pathLength" }
+    pub fn isPointInFill(self ∈ browser.SVGGeometryElement) (Bool) { host expr "${self}.isPointInFill()" }
+    pub fn isPointInFill1(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit) (Bool) { host expr "${self}.isPointInFill(${point})" }
+    pub fn isPointInStroke(self ∈ browser.SVGGeometryElement) (Bool) { host expr "${self}.isPointInStroke()" }
+    pub fn isPointInStroke1(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit) (Bool) { host expr "${self}.isPointInStroke(${point})" }
+    pub fn getTotalLength(self ∈ browser.SVGGeometryElement) (F64) { host expr "${self}.getTotalLength()" }
+    pub fn getPointAtLength(self ∈ browser.SVGGeometryElement, distance ∈ F64) (browser.DOMPoint) { host expr "${self}.getPointAtLength(${distance})" }
+}
+
+module browser/SVGGradientElement {
+    pub fn SVG_SPREADMETHOD_UNKNOWN() (0..0) pure { host expr "SVGGradientElement.SVG_SPREADMETHOD_UNKNOWN" }
+    pub fn SVG_SPREADMETHOD_PAD() (1..1) pure { host expr "SVGGradientElement.SVG_SPREADMETHOD_PAD" }
+    pub fn SVG_SPREADMETHOD_REFLECT() (2..2) pure { host expr "SVGGradientElement.SVG_SPREADMETHOD_REFLECT" }
+    pub fn SVG_SPREADMETHOD_REPEAT() (3..3) pure { host expr "SVGGradientElement.SVG_SPREADMETHOD_REPEAT" }
+    pub fn gradientUnits(self ∈ browser.SVGGradientElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.gradientUnits" }
+    pub fn gradientTransform(self ∈ browser.SVGGradientElement) (browser.SVGAnimatedTransformList) { host expr "${self}.gradientTransform" }
+    pub fn spreadMethod(self ∈ browser.SVGGradientElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.spreadMethod" }
+    pub fn href(self ∈ browser.SVGGradientElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+
+module browser/SVGGraphicsElement {
+    pub fn transform(self ∈ browser.SVGGraphicsElement) (browser.SVGAnimatedTransformList) { host expr "${self}.transform" }
+    pub fn getBBox(self ∈ browser.SVGGraphicsElement) (browser.DOMRect) { host expr "${self}.getBBox()" }
+    pub fn getBBox1(self ∈ browser.SVGGraphicsElement, options ∈ browser.SVGBoundingBoxOptions) (browser.DOMRect) { host expr "${self}.getBBox(${options})" }
+    pub fn getCTM(self ∈ browser.SVGGraphicsElement) (Option(browser.DOMMatrix)) { host expr "${self}.getCTM()" }
+    pub fn getScreenCTM(self ∈ browser.SVGGraphicsElement) (Option(browser.DOMMatrix)) { host expr "${self}.getScreenCTM()" }
+    pub fn requiredExtensions(self ∈ browser.SVGGraphicsElement) (browser.SVGStringList) { host expr "${self}.requiredExtensions" }
+    pub fn systemLanguage(self ∈ browser.SVGGraphicsElement) (browser.SVGStringList) { host expr "${self}.systemLanguage" }
+}
+
+module browser/SVGImageElement {
+    pub fn x(self ∈ browser.SVGImageElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGImageElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGImageElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGImageElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn preserveAspectRatio(self ∈ browser.SVGImageElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
+    pub fn crossOrigin(self ∈ browser.SVGImageElement) (Option(String)) { host expr "${self}.crossOrigin" }
+    pub fn set_crossOrigin(self ∈ browser.SVGImageElement, value ∈ String) () { host stmt "${self}.crossOrigin = ${value}" }
+    pub fn set_crossOrigin_null(self ∈ browser.SVGImageElement) () { host stmt "${self}.crossOrigin = null" }
+    pub fn href(self ∈ browser.SVGImageElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+
+module browser/SVGLength {
+    pub fn SVG_LENGTHTYPE_UNKNOWN() (0..0) pure { host expr "SVGLength.SVG_LENGTHTYPE_UNKNOWN" }
+    pub fn SVG_LENGTHTYPE_NUMBER() (1..1) pure { host expr "SVGLength.SVG_LENGTHTYPE_NUMBER" }
+    pub fn SVG_LENGTHTYPE_PERCENTAGE() (2..2) pure { host expr "SVGLength.SVG_LENGTHTYPE_PERCENTAGE" }
+    pub fn SVG_LENGTHTYPE_EMS() (3..3) pure { host expr "SVGLength.SVG_LENGTHTYPE_EMS" }
+    pub fn SVG_LENGTHTYPE_EXS() (4..4) pure { host expr "SVGLength.SVG_LENGTHTYPE_EXS" }
+    pub fn SVG_LENGTHTYPE_PX() (5..5) pure { host expr "SVGLength.SVG_LENGTHTYPE_PX" }
+    pub fn SVG_LENGTHTYPE_CM() (6..6) pure { host expr "SVGLength.SVG_LENGTHTYPE_CM" }
+    pub fn SVG_LENGTHTYPE_MM() (7..7) pure { host expr "SVGLength.SVG_LENGTHTYPE_MM" }
+    pub fn SVG_LENGTHTYPE_IN() (8..8) pure { host expr "SVGLength.SVG_LENGTHTYPE_IN" }
+    pub fn SVG_LENGTHTYPE_PT() (9..9) pure { host expr "SVGLength.SVG_LENGTHTYPE_PT" }
+    pub fn SVG_LENGTHTYPE_PC() (10..10) pure { host expr "SVGLength.SVG_LENGTHTYPE_PC" }
+    pub fn unitType(self ∈ browser.SVGLength) (0..65535) { host expr "${self}.unitType" }
+    pub fn value(self ∈ browser.SVGLength) (F64) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.SVGLength, value ∈ F64) () { host stmt "${self}.value = ${value}" }
+    pub fn valueInSpecifiedUnits(self ∈ browser.SVGLength) (F64) { host expr "${self}.valueInSpecifiedUnits" }
+    pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGLength, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
+    pub fn valueAsString(self ∈ browser.SVGLength) (String) { host expr "${self}.valueAsString" }
+    pub fn set_valueAsString(self ∈ browser.SVGLength, value ∈ String) () { host stmt "${self}.valueAsString = ${value}" }
+    pub fn newValueSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
+    pub fn convertToSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
+}
+
+module browser/SVGLengthList {
+    pub fn length(self ∈ browser.SVGLengthList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn numberOfItems(self ∈ browser.SVGLengthList) (0..2^32-1) { host expr "${self}.numberOfItems" }
+    pub fn clear(self ∈ browser.SVGLengthList) () { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength) (browser.SVGLength) { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGLengthList, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGLengthList, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength) (browser.SVGLength) { host expr "${self}.appendItem(${newItem})" }
+}
+
+module browser/SVGLineElement {
+    pub fn x1(self ∈ browser.SVGLineElement) (browser.SVGAnimatedLength) { host expr "${self}.x1" }
+    pub fn y1(self ∈ browser.SVGLineElement) (browser.SVGAnimatedLength) { host expr "${self}.y1" }
+    pub fn x2(self ∈ browser.SVGLineElement) (browser.SVGAnimatedLength) { host expr "${self}.x2" }
+    pub fn y2(self ∈ browser.SVGLineElement) (browser.SVGAnimatedLength) { host expr "${self}.y2" }
+}
+
+module browser/SVGLinearGradientElement {
+    pub fn x1(self ∈ browser.SVGLinearGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.x1" }
+    pub fn y1(self ∈ browser.SVGLinearGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.y1" }
+    pub fn x2(self ∈ browser.SVGLinearGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.x2" }
+    pub fn y2(self ∈ browser.SVGLinearGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.y2" }
+}
+
+module browser/SVGMarkerElement {
+    pub fn SVG_MARKERUNITS_UNKNOWN() (0..0) pure { host expr "SVGMarkerElement.SVG_MARKERUNITS_UNKNOWN" }
+    pub fn SVG_MARKERUNITS_USERSPACEONUSE() (1..1) pure { host expr "SVGMarkerElement.SVG_MARKERUNITS_USERSPACEONUSE" }
+    pub fn SVG_MARKERUNITS_STROKEWIDTH() (2..2) pure { host expr "SVGMarkerElement.SVG_MARKERUNITS_STROKEWIDTH" }
+    pub fn SVG_MARKER_ORIENT_UNKNOWN() (0..0) pure { host expr "SVGMarkerElement.SVG_MARKER_ORIENT_UNKNOWN" }
+    pub fn SVG_MARKER_ORIENT_AUTO() (1..1) pure { host expr "SVGMarkerElement.SVG_MARKER_ORIENT_AUTO" }
+    pub fn SVG_MARKER_ORIENT_ANGLE() (2..2) pure { host expr "SVGMarkerElement.SVG_MARKER_ORIENT_ANGLE" }
+    pub fn SVG_MARKER_ORIENT_AUTO_START_REVERSE() (3..3) pure { host expr "SVGMarkerElement.SVG_MARKER_ORIENT_AUTO_START_REVERSE" }
+    pub fn refX(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedLength) { host expr "${self}.refX" }
+    pub fn refY(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedLength) { host expr "${self}.refY" }
+    pub fn markerUnits(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.markerUnits" }
+    pub fn markerWidth(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedLength) { host expr "${self}.markerWidth" }
+    pub fn markerHeight(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedLength) { host expr "${self}.markerHeight" }
+    pub fn orientType(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.orientType" }
+    pub fn orientAngle(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedAngle) { host expr "${self}.orientAngle" }
+    pub fn setOrientToAuto(self ∈ browser.SVGMarkerElement) () { host stmt "${self}.setOrientToAuto()" }
+    pub fn setOrientToAngle(self ∈ browser.SVGMarkerElement, angle ∈ browser.SVGAngle) () { host stmt "${self}.setOrientToAngle(${angle})" }
+    pub fn viewBox(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedRect) { host expr "${self}.viewBox" }
+    pub fn preserveAspectRatio(self ∈ browser.SVGMarkerElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
+}
+
+module browser/SVGNumber {
+    pub fn value(self ∈ browser.SVGNumber) (F64) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.SVGNumber, value ∈ F64) () { host stmt "${self}.value = ${value}" }
+}
+
+module browser/SVGNumberList {
+    pub fn length(self ∈ browser.SVGNumberList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn numberOfItems(self ∈ browser.SVGNumberList) (0..2^32-1) { host expr "${self}.numberOfItems" }
+    pub fn clear(self ∈ browser.SVGNumberList) () { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber) (browser.SVGNumber) { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGNumberList, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGNumberList, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber) (browser.SVGNumber) { host expr "${self}.appendItem(${newItem})" }
+}
+
+module browser/SVGPatternElement {
+    pub fn patternUnits(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.patternUnits" }
+    pub fn patternContentUnits(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.patternContentUnits" }
+    pub fn patternTransform(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedTransformList) { host expr "${self}.patternTransform" }
+    pub fn x(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn viewBox(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedRect) { host expr "${self}.viewBox" }
+    pub fn preserveAspectRatio(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
+    pub fn href(self ∈ browser.SVGPatternElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+
+module browser/SVGPointList {
+    pub fn length(self ∈ browser.SVGPointList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn numberOfItems(self ∈ browser.SVGPointList) (0..2^32-1) { host expr "${self}.numberOfItems" }
+    pub fn clear(self ∈ browser.SVGPointList) () { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint) (browser.DOMPoint) { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGPointList, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGPointList, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint) (browser.DOMPoint) { host expr "${self}.appendItem(${newItem})" }
+}
+
+module browser/SVGPolygonElement {
+    pub fn points(self ∈ browser.SVGPolygonElement) (browser.SVGPointList) { host expr "${self}.points" }
+    pub fn animatedPoints(self ∈ browser.SVGPolygonElement) (browser.SVGPointList) { host expr "${self}.animatedPoints" }
+}
+
+module browser/SVGPolylineElement {
+    pub fn points(self ∈ browser.SVGPolylineElement) (browser.SVGPointList) { host expr "${self}.points" }
+    pub fn animatedPoints(self ∈ browser.SVGPolylineElement) (browser.SVGPointList) { host expr "${self}.animatedPoints" }
+}
+
+module browser/SVGPreserveAspectRatio {
+    pub fn SVG_PRESERVEASPECTRATIO_UNKNOWN() (0..0) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_UNKNOWN" }
+    pub fn SVG_PRESERVEASPECTRATIO_NONE() (1..1) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_NONE" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMINYMIN() (2..2) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMIN" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMIDYMIN() (3..3) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMIN" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMAXYMIN() (4..4) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMIN" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMINYMID() (5..5) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMID" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMIDYMID() (6..6) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMID" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMAXYMID() (7..7) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMID" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMINYMAX() (8..8) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMAX" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMIDYMAX() (9..9) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMAX" }
+    pub fn SVG_PRESERVEASPECTRATIO_XMAXYMAX() (10..10) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMAX" }
+    pub fn SVG_MEETORSLICE_UNKNOWN() (0..0) pure { host expr "SVGPreserveAspectRatio.SVG_MEETORSLICE_UNKNOWN" }
+    pub fn SVG_MEETORSLICE_MEET() (1..1) pure { host expr "SVGPreserveAspectRatio.SVG_MEETORSLICE_MEET" }
+    pub fn SVG_MEETORSLICE_SLICE() (2..2) pure { host expr "SVGPreserveAspectRatio.SVG_MEETORSLICE_SLICE" }
+    pub fn align(self ∈ browser.SVGPreserveAspectRatio) (0..65535) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.SVGPreserveAspectRatio, value ∈ 0..65535) () { host stmt "${self}.align = ${value}" }
+    pub fn meetOrSlice(self ∈ browser.SVGPreserveAspectRatio) (0..65535) { host expr "${self}.meetOrSlice" }
+    pub fn set_meetOrSlice(self ∈ browser.SVGPreserveAspectRatio, value ∈ 0..65535) () { host stmt "${self}.meetOrSlice = ${value}" }
+}
+
+module browser/SVGRadialGradientElement {
+    pub fn cx(self ∈ browser.SVGRadialGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.cx" }
+    pub fn cy(self ∈ browser.SVGRadialGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.cy" }
+    pub fn r(self ∈ browser.SVGRadialGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.r" }
+    pub fn fx(self ∈ browser.SVGRadialGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.fx" }
+    pub fn fy(self ∈ browser.SVGRadialGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.fy" }
+    pub fn fr(self ∈ browser.SVGRadialGradientElement) (browser.SVGAnimatedLength) { host expr "${self}.fr" }
+}
+
+module browser/SVGRectElement {
+    pub fn x(self ∈ browser.SVGRectElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGRectElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGRectElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGRectElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn rx(self ∈ browser.SVGRectElement) (browser.SVGAnimatedLength) { host expr "${self}.rx" }
+    pub fn ry(self ∈ browser.SVGRectElement) (browser.SVGAnimatedLength) { host expr "${self}.ry" }
+}
+
+module browser/SVGSVGElement {
+    pub fn x(self ∈ browser.SVGSVGElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGSVGElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGSVGElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGSVGElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn currentScale(self ∈ browser.SVGSVGElement) (F64) { host expr "${self}.currentScale" }
+    pub fn set_currentScale(self ∈ browser.SVGSVGElement, value ∈ F64) () { host stmt "${self}.currentScale = ${value}" }
+    pub fn currentTranslate(self ∈ browser.SVGSVGElement) (browser.DOMPoint) { host expr "${self}.currentTranslate" }
+    pub fn getIntersectionList(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect, referenceElement ∈ browser.SVGElement) (browser.NodeList) { host expr "${self}.getIntersectionList(${rect}, ${referenceElement})" }
+    pub fn getIntersectionList_null(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect) (browser.NodeList) { host expr "${self}.getIntersectionList(${rect}, null)" }
+    pub fn getEnclosureList(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect, referenceElement ∈ browser.SVGElement) (browser.NodeList) { host expr "${self}.getEnclosureList(${rect}, ${referenceElement})" }
+    pub fn getEnclosureList_null(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect) (browser.NodeList) { host expr "${self}.getEnclosureList(${rect}, null)" }
+    pub fn checkIntersection(self ∈ browser.SVGSVGElement, element ∈ browser.SVGElement, rect ∈ browser.DOMRect) (Bool) { host expr "${self}.checkIntersection(${element}, ${rect})" }
+    pub fn checkEnclosure(self ∈ browser.SVGSVGElement, element ∈ browser.SVGElement, rect ∈ browser.DOMRect) (Bool) { host expr "${self}.checkEnclosure(${element}, ${rect})" }
+    pub fn deselectAll(self ∈ browser.SVGSVGElement) () { host stmt "${self}.deselectAll()" }
+    pub fn createSVGNumber(self ∈ browser.SVGSVGElement) (browser.SVGNumber) { host expr "${self}.createSVGNumber()" }
+    pub fn createSVGLength(self ∈ browser.SVGSVGElement) (browser.SVGLength) { host expr "${self}.createSVGLength()" }
+    pub fn createSVGAngle(self ∈ browser.SVGSVGElement) (browser.SVGAngle) { host expr "${self}.createSVGAngle()" }
+    pub fn createSVGPoint(self ∈ browser.SVGSVGElement) (browser.DOMPoint) { host expr "${self}.createSVGPoint()" }
+    pub fn createSVGMatrix(self ∈ browser.SVGSVGElement) (browser.DOMMatrix) { host expr "${self}.createSVGMatrix()" }
+    pub fn createSVGRect(self ∈ browser.SVGSVGElement) (browser.DOMRect) { host expr "${self}.createSVGRect()" }
+    pub fn createSVGTransform(self ∈ browser.SVGSVGElement) (browser.SVGTransform) { host expr "${self}.createSVGTransform()" }
+    pub fn createSVGTransformFromMatrix(self ∈ browser.SVGSVGElement) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix()" }
+    pub fn createSVGTransformFromMatrix1(self ∈ browser.SVGSVGElement, matrix ∈ browser.DOMMatrix2DInit) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
+    pub fn getElementById(self ∈ browser.SVGSVGElement, elementId ∈ String) (Option(browser.Element)) { host expr "${self}.getElementById(${elementId})" }
+    pub fn suspendRedraw(self ∈ browser.SVGSVGElement, maxWaitMilliseconds ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.suspendRedraw(${maxWaitMilliseconds})" }
+    pub fn unsuspendRedraw(self ∈ browser.SVGSVGElement, suspendHandleID ∈ 0..2^32-1) () { host stmt "${self}.unsuspendRedraw(${suspendHandleID})" }
+    pub fn unsuspendRedrawAll(self ∈ browser.SVGSVGElement) () { host stmt "${self}.unsuspendRedrawAll()" }
+    pub fn forceRedraw(self ∈ browser.SVGSVGElement) () { host stmt "${self}.forceRedraw()" }
+    pub fn pauseAnimations(self ∈ browser.SVGSVGElement) () { host stmt "${self}.pauseAnimations()" }
+    pub fn unpauseAnimations(self ∈ browser.SVGSVGElement) () { host stmt "${self}.unpauseAnimations()" }
+    pub fn animationsPaused(self ∈ browser.SVGSVGElement) (Bool) { host expr "${self}.animationsPaused()" }
+    pub fn getCurrentTime(self ∈ browser.SVGSVGElement) (F64) { host expr "${self}.getCurrentTime()" }
+    pub fn setCurrentTime(self ∈ browser.SVGSVGElement, seconds ∈ F64) () { host stmt "${self}.setCurrentTime(${seconds})" }
+    pub fn viewBox(self ∈ browser.SVGSVGElement) (browser.SVGAnimatedRect) { host expr "${self}.viewBox" }
+    pub fn preserveAspectRatio(self ∈ browser.SVGSVGElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
+    pub fn set_ongamepadconnected(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.GamepadEvent) () ordered) () { host stmt "${self}.ongamepadconnected = ${value}" }
+    pub fn set_ongamepadconnected_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.ongamepadconnected = null" }
+    pub fn set_ongamepaddisconnected(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.GamepadEvent) () ordered) () { host stmt "${self}.ongamepaddisconnected = ${value}" }
+    pub fn set_ongamepaddisconnected_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.ongamepaddisconnected = null" }
+    pub fn set_onafterprint(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onafterprint = ${value}" }
+    pub fn set_onafterprint_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onafterprint = null" }
+    pub fn set_onbeforeprint(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onbeforeprint = ${value}" }
+    pub fn set_onbeforeprint_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onbeforeprint = null" }
+    pub fn set_onbeforeunload(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.BeforeUnloadEvent) () ordered) () { host stmt "${self}.onbeforeunload = ${value}" }
+    pub fn set_onbeforeunload_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onbeforeunload = null" }
+    pub fn set_onhashchange(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.HashChangeEvent) () ordered) () { host stmt "${self}.onhashchange = ${value}" }
+    pub fn set_onhashchange_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onhashchange = null" }
+    pub fn set_onlanguagechange(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onlanguagechange = ${value}" }
+    pub fn set_onlanguagechange_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onlanguagechange = null" }
+    pub fn set_onmessage(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.MessageEvent) () ordered) () { host stmt "${self}.onmessage = ${value}" }
+    pub fn set_onmessage_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onmessage = null" }
+    pub fn set_onmessageerror(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.MessageEvent) () ordered) () { host stmt "${self}.onmessageerror = ${value}" }
+    pub fn set_onmessageerror_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onmessageerror = null" }
+    pub fn set_onoffline(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onoffline = ${value}" }
+    pub fn set_onoffline_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onoffline = null" }
+    pub fn set_ononline(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ononline = ${value}" }
+    pub fn set_ononline_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.ononline = null" }
+    pub fn set_onpagehide(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.PageTransitionEvent) () ordered) () { host stmt "${self}.onpagehide = ${value}" }
+    pub fn set_onpagehide_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onpagehide = null" }
+    pub fn set_onpagereveal(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.PageRevealEvent) () ordered) () { host stmt "${self}.onpagereveal = ${value}" }
+    pub fn set_onpagereveal_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onpagereveal = null" }
+    pub fn set_onpageshow(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.PageTransitionEvent) () ordered) () { host stmt "${self}.onpageshow = ${value}" }
+    pub fn set_onpageshow_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onpageshow = null" }
+    pub fn set_onpageswap(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.PageSwapEvent) () ordered) () { host stmt "${self}.onpageswap = ${value}" }
+    pub fn set_onpageswap_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onpageswap = null" }
+    pub fn set_onpopstate(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.PopStateEvent) () ordered) () { host stmt "${self}.onpopstate = ${value}" }
+    pub fn set_onpopstate_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onpopstate = null" }
+    pub fn set_onrejectionhandled(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.PromiseRejectionEvent) () ordered) () { host stmt "${self}.onrejectionhandled = ${value}" }
+    pub fn set_onrejectionhandled_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onrejectionhandled = null" }
+    pub fn set_onstorage(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.StorageEvent) () ordered) () { host stmt "${self}.onstorage = ${value}" }
+    pub fn set_onstorage_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onstorage = null" }
+    pub fn set_onunhandledrejection(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.PromiseRejectionEvent) () ordered) () { host stmt "${self}.onunhandledrejection = ${value}" }
+    pub fn set_onunhandledrejection_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onunhandledrejection = null" }
+    pub fn set_onunload(self ∈ browser.SVGSVGElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onunload = ${value}" }
+    pub fn set_onunload_null(self ∈ browser.SVGSVGElement) () { host stmt "${self}.onunload = null" }
+}
+
+module browser/SVGScriptElement {
+    pub fn type(self ∈ browser.SVGScriptElement) (String) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.SVGScriptElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn href(self ∈ browser.SVGScriptElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+
+module browser/SVGStopElement {
+    pub fn offset(self ∈ browser.SVGStopElement) (browser.SVGAnimatedNumber) { host expr "${self}.offset" }
+}
+
+module browser/SVGStringList {
+    pub fn length(self ∈ browser.SVGStringList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn numberOfItems(self ∈ browser.SVGStringList) (0..2^32-1) { host expr "${self}.numberOfItems" }
+    pub fn clear(self ∈ browser.SVGStringList) () { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGStringList, newItem ∈ String) (String) { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (String) { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGStringList, newItem ∈ String, index ∈ 0..2^32-1) (String) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGStringList, newItem ∈ String, index ∈ 0..2^32-1) (String) { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (String) { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGStringList, newItem ∈ String) (String) { host expr "${self}.appendItem(${newItem})" }
+}
+
+module browser/SVGStyleElement {
+    pub fn type(self ∈ browser.SVGStyleElement) (String) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.SVGStyleElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn media(self ∈ browser.SVGStyleElement) (String) { host expr "${self}.media" }
+    pub fn set_media(self ∈ browser.SVGStyleElement, value ∈ String) () { host stmt "${self}.media = ${value}" }
+    pub fn title(self ∈ browser.SVGStyleElement) (String) { host expr "${self}.title" }
+    pub fn set_title(self ∈ browser.SVGStyleElement, value ∈ String) () { host stmt "${self}.title = ${value}" }
+    pub fn disabled(self ∈ browser.SVGStyleElement) (Bool) { host expr "${self}.disabled" }
+    pub fn set_disabled(self ∈ browser.SVGStyleElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
+    pub fn sheet(self ∈ browser.SVGStyleElement) (Option(browser.CSSStyleSheet)) { host expr "${self}.sheet" }
+}
+
+module browser/SVGSymbolElement {
+    pub fn viewBox(self ∈ browser.SVGSymbolElement) (browser.SVGAnimatedRect) { host expr "${self}.viewBox" }
+    pub fn preserveAspectRatio(self ∈ browser.SVGSymbolElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
+}
+
+module browser/SVGTextContentElement {
+    pub fn LENGTHADJUST_UNKNOWN() (0..0) pure { host expr "SVGTextContentElement.LENGTHADJUST_UNKNOWN" }
+    pub fn LENGTHADJUST_SPACING() (1..1) pure { host expr "SVGTextContentElement.LENGTHADJUST_SPACING" }
+    pub fn LENGTHADJUST_SPACINGANDGLYPHS() (2..2) pure { host expr "SVGTextContentElement.LENGTHADJUST_SPACINGANDGLYPHS" }
+    pub fn textLength(self ∈ browser.SVGTextContentElement) (browser.SVGAnimatedLength) { host expr "${self}.textLength" }
+    pub fn lengthAdjust(self ∈ browser.SVGTextContentElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.lengthAdjust" }
+    pub fn getNumberOfChars(self ∈ browser.SVGTextContentElement) (-2^31..2^31-1) { host expr "${self}.getNumberOfChars()" }
+    pub fn getComputedTextLength(self ∈ browser.SVGTextContentElement) (F64) { host expr "${self}.getComputedTextLength()" }
+    pub fn getSubStringLength(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1, nchars ∈ 0..2^32-1) (F64) { host expr "${self}.getSubStringLength(${charnum}, ${nchars})" }
+    pub fn getStartPositionOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.getStartPositionOfChar(${charnum})" }
+    pub fn getEndPositionOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.getEndPositionOfChar(${charnum})" }
+    pub fn getExtentOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMRect) { host expr "${self}.getExtentOfChar(${charnum})" }
+    pub fn getRotationOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (F64) { host expr "${self}.getRotationOfChar(${charnum})" }
+    pub fn getCharNumAtPosition(self ∈ browser.SVGTextContentElement) (-2^31..2^31-1) { host expr "${self}.getCharNumAtPosition()" }
+    pub fn getCharNumAtPosition1(self ∈ browser.SVGTextContentElement, point ∈ browser.DOMPointInit) (-2^31..2^31-1) { host expr "${self}.getCharNumAtPosition(${point})" }
+    pub fn selectSubString(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1, nchars ∈ 0..2^32-1) () { host stmt "${self}.selectSubString(${charnum}, ${nchars})" }
+}
+
+module browser/SVGTextPathElement {
+    pub fn TEXTPATH_METHODTYPE_UNKNOWN() (0..0) pure { host expr "SVGTextPathElement.TEXTPATH_METHODTYPE_UNKNOWN" }
+    pub fn TEXTPATH_METHODTYPE_ALIGN() (1..1) pure { host expr "SVGTextPathElement.TEXTPATH_METHODTYPE_ALIGN" }
+    pub fn TEXTPATH_METHODTYPE_STRETCH() (2..2) pure { host expr "SVGTextPathElement.TEXTPATH_METHODTYPE_STRETCH" }
+    pub fn TEXTPATH_SPACINGTYPE_UNKNOWN() (0..0) pure { host expr "SVGTextPathElement.TEXTPATH_SPACINGTYPE_UNKNOWN" }
+    pub fn TEXTPATH_SPACINGTYPE_AUTO() (1..1) pure { host expr "SVGTextPathElement.TEXTPATH_SPACINGTYPE_AUTO" }
+    pub fn TEXTPATH_SPACINGTYPE_EXACT() (2..2) pure { host expr "SVGTextPathElement.TEXTPATH_SPACINGTYPE_EXACT" }
+    pub fn TEXTPATH_SIDETYPE_UNKNOWN() (0..0) pure { host expr "SVGTextPathElement.TEXTPATH_SIDETYPE_UNKNOWN" }
+    pub fn TEXTPATH_SIDETYPE_LEFT() (1..1) pure { host expr "SVGTextPathElement.TEXTPATH_SIDETYPE_LEFT" }
+    pub fn TEXTPATH_SIDETYPE_RIGHT() (2..2) pure { host expr "SVGTextPathElement.TEXTPATH_SIDETYPE_RIGHT" }
+    pub fn startOffset(self ∈ browser.SVGTextPathElement) (browser.SVGAnimatedLength) { host expr "${self}.startOffset" }
+    pub fn method(self ∈ browser.SVGTextPathElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.method" }
+    pub fn spacing(self ∈ browser.SVGTextPathElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.spacing" }
+    pub fn side(self ∈ browser.SVGTextPathElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.side" }
+    pub fn href(self ∈ browser.SVGTextPathElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+
+module browser/SVGTextPositioningElement {
+    pub fn x(self ∈ browser.SVGTextPositioningElement) (browser.SVGAnimatedLengthList) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGTextPositioningElement) (browser.SVGAnimatedLengthList) { host expr "${self}.y" }
+    pub fn dx(self ∈ browser.SVGTextPositioningElement) (browser.SVGAnimatedLengthList) { host expr "${self}.dx" }
+    pub fn dy(self ∈ browser.SVGTextPositioningElement) (browser.SVGAnimatedLengthList) { host expr "${self}.dy" }
+    pub fn rotate(self ∈ browser.SVGTextPositioningElement) (browser.SVGAnimatedNumberList) { host expr "${self}.rotate" }
+}
+
+module browser/SVGTransform {
+    pub fn SVG_TRANSFORM_UNKNOWN() (0..0) pure { host expr "SVGTransform.SVG_TRANSFORM_UNKNOWN" }
+    pub fn SVG_TRANSFORM_MATRIX() (1..1) pure { host expr "SVGTransform.SVG_TRANSFORM_MATRIX" }
+    pub fn SVG_TRANSFORM_TRANSLATE() (2..2) pure { host expr "SVGTransform.SVG_TRANSFORM_TRANSLATE" }
+    pub fn SVG_TRANSFORM_SCALE() (3..3) pure { host expr "SVGTransform.SVG_TRANSFORM_SCALE" }
+    pub fn SVG_TRANSFORM_ROTATE() (4..4) pure { host expr "SVGTransform.SVG_TRANSFORM_ROTATE" }
+    pub fn SVG_TRANSFORM_SKEWX() (5..5) pure { host expr "SVGTransform.SVG_TRANSFORM_SKEWX" }
+    pub fn SVG_TRANSFORM_SKEWY() (6..6) pure { host expr "SVGTransform.SVG_TRANSFORM_SKEWY" }
+    pub fn type(self ∈ browser.SVGTransform) (0..65535) { host expr "${self}.type" }
+    pub fn matrix(self ∈ browser.SVGTransform) (browser.DOMMatrix) { host expr "${self}.matrix" }
+    pub fn angle(self ∈ browser.SVGTransform) (F64) { host expr "${self}.angle" }
+    pub fn setMatrix(self ∈ browser.SVGTransform) () { host stmt "${self}.setMatrix()" }
+    pub fn setMatrix1(self ∈ browser.SVGTransform, matrix ∈ browser.DOMMatrix2DInit) () { host stmt "${self}.setMatrix(${matrix})" }
+    pub fn setTranslate(self ∈ browser.SVGTransform, tx ∈ F64, ty ∈ F64) () { host stmt "${self}.setTranslate(${tx}, ${ty})" }
+    pub fn setScale(self ∈ browser.SVGTransform, sx ∈ F64, sy ∈ F64) () { host stmt "${self}.setScale(${sx}, ${sy})" }
+    pub fn setRotate(self ∈ browser.SVGTransform, angle ∈ F64, cx ∈ F64, cy ∈ F64) () { host stmt "${self}.setRotate(${angle}, ${cx}, ${cy})" }
+    pub fn setSkewX(self ∈ browser.SVGTransform, angle ∈ F64) () { host stmt "${self}.setSkewX(${angle})" }
+    pub fn setSkewY(self ∈ browser.SVGTransform, angle ∈ F64) () { host stmt "${self}.setSkewY(${angle})" }
+}
+
+module browser/SVGTransformList {
+    pub fn length(self ∈ browser.SVGTransformList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn numberOfItems(self ∈ browser.SVGTransformList) (0..2^32-1) { host expr "${self}.numberOfItems" }
+    pub fn clear(self ∈ browser.SVGTransformList) () { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform) (browser.SVGTransform) { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGTransformList, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGTransformList, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform) (browser.SVGTransform) { host expr "${self}.appendItem(${newItem})" }
+    pub fn createSVGTransformFromMatrix(self ∈ browser.SVGTransformList) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix()" }
+    pub fn createSVGTransformFromMatrix1(self ∈ browser.SVGTransformList, matrix ∈ browser.DOMMatrix2DInit) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
+    pub fn consolidate(self ∈ browser.SVGTransformList) (Option(browser.SVGTransform)) { host expr "${self}.consolidate()" }
+}
+
+module browser/SVGUnitTypes {
+    pub fn SVG_UNIT_TYPE_UNKNOWN() (0..0) pure { host expr "SVGUnitTypes.SVG_UNIT_TYPE_UNKNOWN" }
+    pub fn SVG_UNIT_TYPE_USERSPACEONUSE() (1..1) pure { host expr "SVGUnitTypes.SVG_UNIT_TYPE_USERSPACEONUSE" }
+    pub fn SVG_UNIT_TYPE_OBJECTBOUNDINGBOX() (2..2) pure { host expr "SVGUnitTypes.SVG_UNIT_TYPE_OBJECTBOUNDINGBOX" }
+}
+
+module browser/SVGUseElement {
+    pub fn x(self ∈ browser.SVGUseElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGUseElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGUseElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGUseElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn href(self ∈ browser.SVGUseElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+
+module browser/SVGViewElement {
+    pub fn viewBox(self ∈ browser.SVGViewElement) (browser.SVGAnimatedRect) { host expr "${self}.viewBox" }
+    pub fn preserveAspectRatio(self ∈ browser.SVGViewElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
+}
+

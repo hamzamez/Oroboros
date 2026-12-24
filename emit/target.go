@@ -301,6 +301,8 @@ type Target struct {
 
 	// part is whether files of the target that the program mentions nothing of were left out (loadpart.go)
 	part bool
+	// cut are the modules it left out one by one (loadpart.go): what stands above one gives it nothing, for no name of it is said
+	cut map[string]bool
 
 	// Interface is each target module's interface, the names it marks `pub` (ADR 0078, as every module's): a member
 	// not in it is the target's own, which its definitions use and no program may name (Hides). A module that marks
@@ -1476,9 +1478,17 @@ func loadLayersWithout(out0 []string, name string, dirs []string, libDirs ...[]s
 	var found []string
 	im := core.NewImports() // one load: its reader's imports memoized (core.Imports)
 	if len(out0) > 0 {
-		im.Without = map[string]bool{}
+		im.Without, im.Cut = map[string]bool{}, map[string]map[string]bool{}
 		for _, f := range out0 {
-			im.Without[f] = true
+			p, m, block := strings.Cut(f, blockOf)
+			switch {
+			case !block:
+				im.Without[f] = true
+			case im.Cut[p] == nil:
+				im.Cut[p] = map[string]bool{m: true}
+			default:
+				im.Cut[p][m] = true
+			}
 		}
 	}
 	for i, d := range dirs {
@@ -1592,6 +1602,14 @@ func loadLayersWithout(out0 []string, name string, dirs []string, libDirs ...[]s
 	}
 	out.ownLibs(dirs)
 	out.part = len(out0) > 0
+	for _, ms := range im.Cut {
+		for m := range ms {
+			if out.cut == nil {
+				out.cut = map[string]bool{}
+			}
+			out.cut[m] = true
+		}
+	}
 	if err := out.finish(func(err error) error { return err }); err != nil {
 		return nil, err
 	}
@@ -2363,6 +2381,9 @@ func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 	src, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
+	}
+	if cut := im.Cut[path]; len(cut) > 0 {
+		src = []byte(withoutBlocks(string(src), cut))
 	}
 	// K(ℕ*)'S PLANTED FAULTS are edits of its theory, read here as any target file is (natFaults, theorylibs-research)
 	if PlantNatBase64 && strings.HasSuffix(filepath.ToSlash(path), "windows32/model.oro") {

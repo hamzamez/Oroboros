@@ -1,0 +1,7 @@
+module browser/VideoPlaybackQuality {
+    pub fn creationTime(self ∈ browser.VideoPlaybackQuality) (F64) { host expr "${self}.creationTime" }
+    pub fn droppedVideoFrames(self ∈ browser.VideoPlaybackQuality) (0..2^32-1) { host expr "${self}.droppedVideoFrames" }
+    pub fn totalVideoFrames(self ∈ browser.VideoPlaybackQuality) (0..2^32-1) { host expr "${self}.totalVideoFrames" }
+    pub fn corruptedVideoFrames(self ∈ browser.VideoPlaybackQuality) (0..2^32-1) { host expr "${self}.corruptedVideoFrames" }
+}
+

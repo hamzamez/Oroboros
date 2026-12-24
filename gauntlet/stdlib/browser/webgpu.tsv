@@ -1,0 +1,572 @@
+GPU	interface GPU {};	interface GPU {
+GPU.requestAdapter	Promise<GPUAdapter?> requestAdapter(optional GPURequestAdapterOptions options = {});	requestAdapter(options?: GPURequestAdapterOptions): Promise<GPUAdapter | null>;
+GPU.getPreferredCanvasFormat	GPUTextureFormat getPreferredCanvasFormat();	getPreferredCanvasFormat(): GPUTextureFormat;
+GPU.wgslLanguageFeatures	readonly attribute WGSLLanguageFeatures wgslLanguageFeatures;	readonly wgslLanguageFeatures: WGSLLanguageFeatures;
+GPUAdapter	interface GPUAdapter {};	interface GPUAdapter {
+GPUAdapter.features	readonly attribute GPUSupportedFeatures features;	readonly features: GPUSupportedFeatures;
+GPUAdapter.limits	readonly attribute GPUSupportedLimits limits;	readonly limits: GPUSupportedLimits;
+GPUAdapter.info	readonly attribute GPUAdapterInfo info;	readonly info: GPUAdapterInfo;
+GPUAdapter.requestDevice	Promise<GPUDevice> requestDevice(optional GPUDeviceDescriptor descriptor = {});	requestDevice(descriptor?: GPUDeviceDescriptor): Promise<GPUDevice>;
+GPUAdapterInfo	interface GPUAdapterInfo {};	interface GPUAdapterInfo {
+GPUAdapterInfo.vendor	readonly attribute DOMString vendor;	readonly vendor: string;
+GPUAdapterInfo.architecture	readonly attribute DOMString architecture;	readonly architecture: string;
+GPUAdapterInfo.device	readonly attribute DOMString device;	readonly device: string;
+GPUAdapterInfo.description	readonly attribute DOMString description;	readonly description: string;
+GPUAdapterInfo.subgroupMinSize	readonly attribute unsigned long subgroupMinSize;	readonly subgroupMinSize: number;
+GPUAdapterInfo.subgroupMaxSize	readonly attribute unsigned long subgroupMaxSize;	readonly subgroupMaxSize: number;
+GPUAdapterInfo.isFallbackAdapter	readonly attribute boolean isFallbackAdapter;	readonly isFallbackAdapter: boolean;
+GPUAddressMode	enum GPUAddressMode { "clamp-to-edge", "repeat", "mirror-repeat" };	type GPUAddressMode = "clamp-to-edge" | "mirror-repeat" | "repeat";
+GPUAutoLayoutMode	enum GPUAutoLayoutMode { "auto" };	type GPUAutoLayoutMode = "auto";
+GPUBindGroup	interface GPUBindGroup {};	interface GPUBindGroup extends GPUObjectBase {
+GPUBindGroup.label	attribute USVString label;	label: string;
+GPUBindGroupDescriptor	dictionary GPUBindGroupDescriptor : GPUObjectDescriptorBase {};	interface GPUBindGroupDescriptor extends GPUObjectDescriptorBase {
+GPUBindGroupDescriptor.layout	required GPUBindGroupLayout layout;	layout: GPUBindGroupLayout;
+GPUBindGroupDescriptor.entries	required sequence<GPUBindGroupEntry> entries;	entries: GPUBindGroupEntry[];
+GPUBindGroupEntry	dictionary GPUBindGroupEntry {};	interface GPUBindGroupEntry {
+GPUBindGroupEntry.binding	required GPUIndex32 binding;	binding: GPUIndex32;
+GPUBindGroupEntry.resource	required GPUBindingResource resource;	resource: GPUBindingResource;
+GPUBindGroupLayout	interface GPUBindGroupLayout {};	interface GPUBindGroupLayout extends GPUObjectBase {
+GPUBindGroupLayout.label	attribute USVString label;	label: string;
+GPUBindGroupLayoutDescriptor	dictionary GPUBindGroupLayoutDescriptor : GPUObjectDescriptorBase {};	interface GPUBindGroupLayoutDescriptor extends GPUObjectDescriptorBase {
+GPUBindGroupLayoutDescriptor.entries	required sequence<GPUBindGroupLayoutEntry> entries;	entries: GPUBindGroupLayoutEntry[];
+GPUBindGroupLayoutEntry	dictionary GPUBindGroupLayoutEntry {};	interface GPUBindGroupLayoutEntry {
+GPUBindGroupLayoutEntry.binding	required GPUIndex32 binding;	binding: GPUIndex32;
+GPUBindGroupLayoutEntry.visibility	required GPUShaderStageFlags visibility;	visibility: GPUShaderStageFlags;
+GPUBindGroupLayoutEntry.buffer	GPUBufferBindingLayout buffer;	buffer?: GPUBufferBindingLayout;
+GPUBindGroupLayoutEntry.sampler	GPUSamplerBindingLayout sampler;	sampler?: GPUSamplerBindingLayout;
+GPUBindGroupLayoutEntry.texture	GPUTextureBindingLayout texture;	texture?: GPUTextureBindingLayout;
+GPUBindGroupLayoutEntry.storageTexture	GPUStorageTextureBindingLayout storageTexture;	storageTexture?: GPUStorageTextureBindingLayout;
+GPUBindGroupLayoutEntry.externalTexture	GPUExternalTextureBindingLayout externalTexture;	externalTexture?: GPUExternalTextureBindingLayout;
+GPUBindingResource	typedef (GPUSampler or GPUTexture or GPUTextureView or GPUBuffer or GPUBufferBinding or GPUExternalTexture) GPUBindingResource;	type GPUBindingResource = GPUSampler | GPUTexture | GPUTextureView | GPUBuffer | GPUBufferBinding | GPUExternalTexture;
+GPUBlendComponent	dictionary GPUBlendComponent {};	interface GPUBlendComponent {
+GPUBlendComponent.operation	GPUBlendOperation operation = "add";	operation?: GPUBlendOperation;
+GPUBlendComponent.srcFactor	GPUBlendFactor srcFactor = "one";	srcFactor?: GPUBlendFactor;
+GPUBlendComponent.dstFactor	GPUBlendFactor dstFactor = "zero";	dstFactor?: GPUBlendFactor;
+GPUBlendFactor	enum GPUBlendFactor { "zero", "one", "src", "one-minus-src", "src-alpha", "one-minus-src-alpha", "dst", "one-minus-dst", "dst-alpha", "one-minus-dst-alpha", "src-alpha-saturated", "constant", "one-minus-constant", "src1", "one-minus-src1", "src1-alpha", "one-minus-src1-alpha" };	type GPUBlendFactor = "constant" | "dst" | "dst-alpha" | "one" | "one-minus-constant" | "one-minus-dst" | "one-minus-dst-alpha" | "one-minus-src" | "one-minus-src-alpha" | "one-minus-src1" | "one-minus-src1-alpha" | "src" | "src-alpha" | "src-alpha-saturated" | "src1" | "src1-alpha" | "zero";
+GPUBlendOperation	enum GPUBlendOperation { "add", "subtract", "reverse-subtract", "min", "max" };	type GPUBlendOperation = "add" | "max" | "min" | "reverse-subtract" | "subtract";
+GPUBlendState	dictionary GPUBlendState {};	interface GPUBlendState {
+GPUBlendState.color	required GPUBlendComponent color;	color: GPUBlendComponent;
+GPUBlendState.alpha	required GPUBlendComponent alpha;	alpha: GPUBlendComponent;
+GPUBuffer	interface GPUBuffer {};	interface GPUBuffer extends GPUObjectBase {
+GPUBuffer.size	readonly attribute GPUSize64Out size;	readonly size: GPUSize64Out;
+GPUBuffer.usage	readonly attribute GPUFlagsConstant usage;	readonly usage: GPUFlagsConstant;
+GPUBuffer.mapState	readonly attribute GPUBufferMapState mapState;	readonly mapState: GPUBufferMapState;
+GPUBuffer.mapAsync	Promise<undefined> mapAsync(GPUMapModeFlags mode, optional GPUSize64 offset = 0, optional GPUSize64 size);	mapAsync(mode: GPUMapModeFlags, offset?: GPUSize64, size?: GPUSize64): Promise<void>;
+GPUBuffer.getMappedRange	ArrayBuffer getMappedRange(optional GPUSize64 offset = 0, optional GPUSize64 size);	getMappedRange(offset?: GPUSize64, size?: GPUSize64): ArrayBuffer;
+GPUBuffer.unmap	undefined unmap();	unmap(): void;
+GPUBuffer.destroy	undefined destroy();	destroy(): void;
+GPUBuffer.label	attribute USVString label;	label: string;
+GPUBufferBinding	dictionary GPUBufferBinding {};	interface GPUBufferBinding {
+GPUBufferBinding.buffer	required GPUBuffer buffer;	buffer: GPUBuffer;
+GPUBufferBinding.offset	GPUSize64 offset = 0;	offset?: GPUSize64;
+GPUBufferBinding.size	GPUSize64 size;	size?: GPUSize64;
+GPUBufferBindingLayout	dictionary GPUBufferBindingLayout {};	interface GPUBufferBindingLayout {
+GPUBufferBindingLayout.type	GPUBufferBindingType type = "uniform";	type?: GPUBufferBindingType;
+GPUBufferBindingLayout.hasDynamicOffset	boolean hasDynamicOffset = false;	hasDynamicOffset?: boolean;
+GPUBufferBindingLayout.minBindingSize	GPUSize64 minBindingSize = 0;	minBindingSize?: GPUSize64;
+GPUBufferBindingType	enum GPUBufferBindingType { "uniform", "storage", "read-only-storage" };	type GPUBufferBindingType = "read-only-storage" | "storage" | "uniform";
+GPUBufferDescriptor	dictionary GPUBufferDescriptor : GPUObjectDescriptorBase {};	interface GPUBufferDescriptor extends GPUObjectDescriptorBase {
+GPUBufferDescriptor.size	required GPUSize64 size;	size: GPUSize64;
+GPUBufferDescriptor.usage	required GPUBufferUsageFlags usage;	usage: GPUBufferUsageFlags;
+GPUBufferDescriptor.mappedAtCreation	boolean mappedAtCreation = false;	mappedAtCreation?: boolean;
+GPUBufferDynamicOffset	typedef [EnforceRange] unsigned long GPUBufferDynamicOffset;	type GPUBufferDynamicOffset = number;
+GPUBufferMapState	enum GPUBufferMapState { "unmapped", "pending", "mapped" };	type GPUBufferMapState = "mapped" | "pending" | "unmapped";
+GPUBufferUsage	namespace GPUBufferUsage {};	declare namespace GPUBufferUsage {
+GPUBufferUsage.MAP_READ	const GPUFlagsConstant MAP_READ = 0x0001;	namespace
+GPUBufferUsage.MAP_WRITE	const GPUFlagsConstant MAP_WRITE = 0x0002;	namespace
+GPUBufferUsage.COPY_SRC	const GPUFlagsConstant COPY_SRC = 0x0004;	namespace
+GPUBufferUsage.COPY_DST	const GPUFlagsConstant COPY_DST = 0x0008;	namespace
+GPUBufferUsage.INDEX	const GPUFlagsConstant INDEX = 0x0010;	namespace
+GPUBufferUsage.VERTEX	const GPUFlagsConstant VERTEX = 0x0020;	namespace
+GPUBufferUsage.UNIFORM	const GPUFlagsConstant UNIFORM = 0x0040;	namespace
+GPUBufferUsage.STORAGE	const GPUFlagsConstant STORAGE = 0x0080;	namespace
+GPUBufferUsage.INDIRECT	const GPUFlagsConstant INDIRECT = 0x0100;	namespace
+GPUBufferUsage.QUERY_RESOLVE	const GPUFlagsConstant QUERY_RESOLVE = 0x0200;	namespace
+GPUBufferUsageFlags	typedef [EnforceRange] unsigned long GPUBufferUsageFlags;	type GPUBufferUsageFlags = number;
+GPUCanvasAlphaMode	enum GPUCanvasAlphaMode { "opaque", "premultiplied" };	type GPUCanvasAlphaMode = "opaque" | "premultiplied";
+GPUCanvasConfiguration	dictionary GPUCanvasConfiguration {};	interface GPUCanvasConfiguration {
+GPUCanvasConfiguration.device	required GPUDevice device;	device: GPUDevice;
+GPUCanvasConfiguration.format	required GPUTextureFormat format;	format: GPUTextureFormat;
+GPUCanvasConfiguration.usage	GPUTextureUsageFlags usage = 0x10;	usage?: GPUTextureUsageFlags;
+GPUCanvasConfiguration.viewFormats	sequence<GPUTextureFormat> viewFormats = [];	viewFormats?: GPUTextureFormat[];
+GPUCanvasConfiguration.colorSpace	PredefinedColorSpace colorSpace = "srgb";	colorSpace?: PredefinedColorSpace;
+GPUCanvasConfiguration.toneMapping	CanvasToneMapping toneMapping = {};	toneMapping?: GPUCanvasToneMapping;
+GPUCanvasConfiguration.alphaMode	GPUCanvasAlphaMode alphaMode = "opaque";	alphaMode?: GPUCanvasAlphaMode;
+GPUCanvasContext	interface GPUCanvasContext {};	interface GPUCanvasContext {
+GPUCanvasContext.canvas	readonly attribute (HTMLCanvasElement or OffscreenCanvas) canvas;	readonly canvas: HTMLCanvasElement | OffscreenCanvas;
+GPUCanvasContext.configure	undefined configure(GPUCanvasConfiguration configuration);	configure(configuration: GPUCanvasConfiguration): void;
+GPUCanvasContext.unconfigure	undefined unconfigure();	unconfigure(): void;
+GPUCanvasContext.getConfiguration	GPUCanvasConfiguration? getConfiguration();	getConfiguration(): GPUCanvasConfiguration | null;
+GPUCanvasContext.getCurrentTexture	GPUTexture getCurrentTexture();	getCurrentTexture(): GPUTexture;
+GPUColor	typedef (sequence<double> or GPUColorDict) GPUColor;	type GPUColor = number[] | GPUColorDict;
+GPUColorDict	dictionary GPUColorDict {};	interface GPUColorDict {
+GPUColorDict.r	required double r;	r: number;
+GPUColorDict.g	required double g;	g: number;
+GPUColorDict.b	required double b;	b: number;
+GPUColorDict.a	required double a;	a: number;
+GPUColorTargetState	dictionary GPUColorTargetState {};	interface GPUColorTargetState {
+GPUColorTargetState.format	required GPUTextureFormat format;	format: GPUTextureFormat;
+GPUColorTargetState.blend	GPUBlendState blend;	blend?: GPUBlendState;
+GPUColorTargetState.writeMask	GPUColorWriteFlags writeMask = 0xF;	writeMask?: GPUColorWriteFlags;
+GPUColorWrite	namespace GPUColorWrite {};	declare namespace GPUColorWrite {
+GPUColorWrite.RED	const GPUFlagsConstant RED = 0x1;	namespace
+GPUColorWrite.GREEN	const GPUFlagsConstant GREEN = 0x2;	namespace
+GPUColorWrite.BLUE	const GPUFlagsConstant BLUE = 0x4;	namespace
+GPUColorWrite.ALPHA	const GPUFlagsConstant ALPHA = 0x8;	namespace
+GPUColorWrite.ALL	const GPUFlagsConstant ALL = 0xF;	namespace
+GPUColorWriteFlags	typedef [EnforceRange] unsigned long GPUColorWriteFlags;	type GPUColorWriteFlags = number;
+GPUCommandBuffer	interface GPUCommandBuffer {};	interface GPUCommandBuffer extends GPUObjectBase {
+GPUCommandBuffer.label	attribute USVString label;	label: string;
+GPUCommandBufferDescriptor	dictionary GPUCommandBufferDescriptor : GPUObjectDescriptorBase {};	interface GPUCommandBufferDescriptor extends GPUObjectDescriptorBase {
+GPUCommandEncoder	interface GPUCommandEncoder {};	interface GPUCommandEncoder extends GPUDebugCommandsMixin, GPUObjectBase {
+GPUCommandEncoder.beginRenderPass	GPURenderPassEncoder beginRenderPass(GPURenderPassDescriptor descriptor);	beginRenderPass(descriptor: GPURenderPassDescriptor): GPURenderPassEncoder;
+GPUCommandEncoder.beginComputePass	GPUComputePassEncoder beginComputePass(optional GPUComputePassDescriptor descriptor = {});	beginComputePass(descriptor?: GPUComputePassDescriptor): GPUComputePassEncoder;
+GPUCommandEncoder.copyBufferToBuffer	undefined copyBufferToBuffer(GPUBuffer source, GPUBuffer destination, optional GPUSize64 size);	copyBufferToBuffer(source: GPUBuffer, destination: GPUBuffer, size?: GPUSize64): void; ┃ copyBufferToBuffer(source: GPUBuffer, sourceOffset: GPUSize64, destination: GPUBuffer, destinationOffset: GPUSize64, size?: GPUSize64): void;
+GPUCommandEncoder.copyBufferToBuffer	undefined copyBufferToBuffer(GPUBuffer source, GPUSize64 sourceOffset, GPUBuffer destination, GPUSize64 destinationOffset, optional GPUSize64 size);	copyBufferToBuffer(source: GPUBuffer, destination: GPUBuffer, size?: GPUSize64): void; ┃ copyBufferToBuffer(source: GPUBuffer, sourceOffset: GPUSize64, destination: GPUBuffer, destinationOffset: GPUSize64, size?: GPUSize64): void;
+GPUCommandEncoder.copyBufferToTexture	undefined copyBufferToTexture(GPUTexelCopyBufferInfo source, GPUTexelCopyTextureInfo destination, GPUExtent3D copySize);	copyBufferToTexture(source: GPUTexelCopyBufferInfo, destination: GPUTexelCopyTextureInfo, copySize: GPUExtent3D): void; ┃ copyBufferToTexture(source: GPUTexelCopyBufferInfo, destination: GPUTexelCopyTextureInfo, copySize: Iterable<GPUIntegerCoordinate>): void;
+GPUCommandEncoder.copyTextureToBuffer	undefined copyTextureToBuffer(GPUTexelCopyTextureInfo source, GPUTexelCopyBufferInfo destination, GPUExtent3D copySize);	copyTextureToBuffer(source: GPUTexelCopyTextureInfo, destination: GPUTexelCopyBufferInfo, copySize: GPUExtent3D): void; ┃ copyTextureToBuffer(source: GPUTexelCopyTextureInfo, destination: GPUTexelCopyBufferInfo, copySize: Iterable<GPUIntegerCoordinate>): void;
+GPUCommandEncoder.copyTextureToTexture	undefined copyTextureToTexture(GPUTexelCopyTextureInfo source, GPUTexelCopyTextureInfo destination, GPUExtent3D copySize);	copyTextureToTexture(source: GPUTexelCopyTextureInfo, destination: GPUTexelCopyTextureInfo, copySize: GPUExtent3D): void; ┃ copyTextureToTexture(source: GPUTexelCopyTextureInfo, destination: GPUTexelCopyTextureInfo, copySize: Iterable<GPUIntegerCoordinate>): void;
+GPUCommandEncoder.clearBuffer	undefined clearBuffer(GPUBuffer buffer, optional GPUSize64 offset = 0, optional GPUSize64 size);	clearBuffer(buffer: GPUBuffer, offset?: GPUSize64, size?: GPUSize64): void;
+GPUCommandEncoder.resolveQuerySet	undefined resolveQuerySet(GPUQuerySet querySet, GPUSize32 firstQuery, GPUSize32 queryCount, GPUBuffer destination, GPUSize64 destinationOffset);	resolveQuerySet(querySet: GPUQuerySet, firstQuery: GPUSize32, queryCount: GPUSize32, destination: GPUBuffer, destinationOffset: GPUSize64): void;
+GPUCommandEncoder.finish	GPUCommandBuffer finish(optional GPUCommandBufferDescriptor descriptor = {});	finish(descriptor?: GPUCommandBufferDescriptor): GPUCommandBuffer;
+GPUCommandEncoder.label	attribute USVString label;	label: string;
+GPUCommandEncoder.pushDebugGroup	undefined pushDebugGroup(USVString groupLabel);	pushDebugGroup(groupLabel: string): void;
+GPUCommandEncoder.popDebugGroup	undefined popDebugGroup();	popDebugGroup(): void;
+GPUCommandEncoder.insertDebugMarker	undefined insertDebugMarker(USVString markerLabel);	insertDebugMarker(markerLabel: string): void;
+GPUCommandEncoderDescriptor	dictionary GPUCommandEncoderDescriptor : GPUObjectDescriptorBase {};	interface GPUCommandEncoderDescriptor extends GPUObjectDescriptorBase {
+GPUCompareFunction	enum GPUCompareFunction { "never", "less", "equal", "less-equal", "greater", "not-equal", "greater-equal", "always" };	type GPUCompareFunction = "always" | "equal" | "greater" | "greater-equal" | "less" | "less-equal" | "never" | "not-equal";
+GPUCompilationInfo	interface GPUCompilationInfo {};	interface GPUCompilationInfo {
+GPUCompilationInfo.messages	readonly attribute FrozenArray<GPUCompilationMessage> messages;	readonly messages: ReadonlyArray<GPUCompilationMessage>;
+GPUCompilationMessage	interface GPUCompilationMessage {};	interface GPUCompilationMessage {
+GPUCompilationMessage.message	readonly attribute DOMString message;	readonly message: string;
+GPUCompilationMessage.type	readonly attribute GPUCompilationMessageType type;	readonly type: GPUCompilationMessageType;
+GPUCompilationMessage.lineNum	readonly attribute unsigned long long lineNum;	readonly lineNum: number;
+GPUCompilationMessage.linePos	readonly attribute unsigned long long linePos;	readonly linePos: number;
+GPUCompilationMessage.offset	readonly attribute unsigned long long offset;	readonly offset: number;
+GPUCompilationMessage.length	readonly attribute unsigned long long length;	readonly length: number;
+GPUCompilationMessageType	enum GPUCompilationMessageType { "error", "warning", "info" };	type GPUCompilationMessageType = "error" | "info" | "warning";
+GPUComputePassDescriptor	dictionary GPUComputePassDescriptor : GPUObjectDescriptorBase {};	interface GPUComputePassDescriptor extends GPUObjectDescriptorBase {
+GPUComputePassDescriptor.timestampWrites	GPUComputePassTimestampWrites timestampWrites;	timestampWrites?: GPUComputePassTimestampWrites;
+GPUComputePassEncoder	interface GPUComputePassEncoder {};	interface GPUComputePassEncoder extends GPUBindingCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase {
+GPUComputePassEncoder.setPipeline	undefined setPipeline(GPUComputePipeline pipeline);	setPipeline(pipeline: GPUComputePipeline): void;
+GPUComputePassEncoder.dispatchWorkgroups	undefined dispatchWorkgroups(GPUSize32 workgroupCountX, optional GPUSize32 workgroupCountY = 1, optional GPUSize32 workgroupCountZ = 1);	dispatchWorkgroups(workgroupCountX: GPUSize32, workgroupCountY?: GPUSize32, workgroupCountZ?: GPUSize32): void;
+GPUComputePassEncoder.dispatchWorkgroupsIndirect	undefined dispatchWorkgroupsIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);	dispatchWorkgroupsIndirect(indirectBuffer: GPUBuffer, indirectOffset: GPUSize64): void;
+GPUComputePassEncoder.end	undefined end();	end(): void;
+GPUComputePassEncoder.label	attribute USVString label;	label: string;
+GPUComputePassEncoder.pushDebugGroup	undefined pushDebugGroup(USVString groupLabel);	pushDebugGroup(groupLabel: string): void;
+GPUComputePassEncoder.popDebugGroup	undefined popDebugGroup();	popDebugGroup(): void;
+GPUComputePassEncoder.insertDebugMarker	undefined insertDebugMarker(USVString markerLabel);	insertDebugMarker(markerLabel: string): void;
+GPUComputePassEncoder.setBindGroup	undefined setBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, optional sequence<GPUBufferDynamicOffset> dynamicOffsets = []);	setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: GPUBufferDynamicOffset[]): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsetsData: Uint32Array<ArrayBufferLike>, dynamicOffsetsDataStart: GPUSize64, dynamicOffsetsDataLength: GPUSize32): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: Iterable<GPUBufferDynamicOffset>): void;
+GPUComputePassEncoder.setBindGroup	undefined setBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, [AllowShared] Uint32Array dynamicOffsetsData, GPUSize64 dynamicOffsetsDataStart, GPUSize32 dynamicOffsetsDataLength);	setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: GPUBufferDynamicOffset[]): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsetsData: Uint32Array<ArrayBufferLike>, dynamicOffsetsDataStart: GPUSize64, dynamicOffsetsDataLength: GPUSize32): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: Iterable<GPUBufferDynamicOffset>): void;
+GPUComputePassTimestampWrites	dictionary GPUComputePassTimestampWrites {};	interface GPUComputePassTimestampWrites {
+GPUComputePassTimestampWrites.querySet	required GPUQuerySet querySet;	querySet: GPUQuerySet;
+GPUComputePassTimestampWrites.beginningOfPassWriteIndex	GPUSize32 beginningOfPassWriteIndex;	beginningOfPassWriteIndex?: GPUSize32;
+GPUComputePassTimestampWrites.endOfPassWriteIndex	GPUSize32 endOfPassWriteIndex;	endOfPassWriteIndex?: GPUSize32;
+GPUComputePipeline	interface GPUComputePipeline {};	interface GPUComputePipeline extends GPUObjectBase, GPUPipelineBase {
+GPUComputePipeline.label	attribute USVString label;	label: string;
+GPUComputePipeline.getBindGroupLayout	GPUBindGroupLayout getBindGroupLayout(unsigned long index);	getBindGroupLayout(index: number): GPUBindGroupLayout;
+GPUComputePipelineDescriptor	dictionary GPUComputePipelineDescriptor : GPUPipelineDescriptorBase {};	interface GPUComputePipelineDescriptor extends GPUPipelineDescriptorBase {
+GPUComputePipelineDescriptor.compute	required GPUProgrammableStage compute;	compute: GPUProgrammableStage;
+GPUCopyExternalImageDestInfo	dictionary GPUCopyExternalImageDestInfo : GPUTexelCopyTextureInfo {};	interface GPUCopyExternalImageDestInfo extends GPUTexelCopyTextureInfo {
+GPUCopyExternalImageDestInfo.colorSpace	PredefinedColorSpace colorSpace = "srgb";	colorSpace?: PredefinedColorSpace;
+GPUCopyExternalImageDestInfo.premultipliedAlpha	boolean premultipliedAlpha = false;	premultipliedAlpha?: boolean;
+GPUCopyExternalImageSource	typedef (ImageBitmap or ImageData or HTMLImageElement or HTMLVideoElement or VideoFrame or HTMLCanvasElement or OffscreenCanvas) GPUCopyExternalImageSource;	type GPUCopyExternalImageSource = ImageBitmap | ImageData | HTMLImageElement | HTMLVideoElement | VideoFrame | HTMLCanvasElement | OffscreenCanvas;
+GPUCopyExternalImageSourceInfo	dictionary GPUCopyExternalImageSourceInfo {};	interface GPUCopyExternalImageSourceInfo {
+GPUCopyExternalImageSourceInfo.source	required GPUCopyExternalImageSource source;	source: GPUCopyExternalImageSource;
+GPUCopyExternalImageSourceInfo.origin	GPUOrigin2D origin = {};	origin?: GPUOrigin2D;
+GPUCopyExternalImageSourceInfo.flipY	boolean flipY = false;	flipY?: boolean;
+GPUCullMode	enum GPUCullMode { "none", "front", "back" };	type GPUCullMode = "back" | "front" | "none";
+GPUDepthBias	typedef [EnforceRange] long GPUDepthBias;	type GPUDepthBias = number;
+GPUDepthStencilState	dictionary GPUDepthStencilState {};	interface GPUDepthStencilState {
+GPUDepthStencilState.format	required GPUTextureFormat format;	format: GPUTextureFormat;
+GPUDepthStencilState.depthWriteEnabled	boolean depthWriteEnabled;	depthWriteEnabled?: boolean;
+GPUDepthStencilState.depthCompare	GPUCompareFunction depthCompare;	depthCompare?: GPUCompareFunction;
+GPUDepthStencilState.stencilFront	GPUStencilFaceState stencilFront = {};	stencilFront?: GPUStencilFaceState;
+GPUDepthStencilState.stencilBack	GPUStencilFaceState stencilBack = {};	stencilBack?: GPUStencilFaceState;
+GPUDepthStencilState.stencilReadMask	GPUStencilValue stencilReadMask = 0xFFFFFFFF;	stencilReadMask?: GPUStencilValue;
+GPUDepthStencilState.stencilWriteMask	GPUStencilValue stencilWriteMask = 0xFFFFFFFF;	stencilWriteMask?: GPUStencilValue;
+GPUDepthStencilState.depthBias	GPUDepthBias depthBias = 0;	depthBias?: GPUDepthBias;
+GPUDepthStencilState.depthBiasSlopeScale	float depthBiasSlopeScale = 0;	depthBiasSlopeScale?: number;
+GPUDepthStencilState.depthBiasClamp	float depthBiasClamp = 0;	depthBiasClamp?: number;
+GPUDevice	interface GPUDevice : EventTarget {};	interface GPUDevice extends EventTarget, GPUObjectBase {
+GPUDevice.features	readonly attribute GPUSupportedFeatures features;	readonly features: GPUSupportedFeatures;
+GPUDevice.limits	readonly attribute GPUSupportedLimits limits;	readonly limits: GPUSupportedLimits;
+GPUDevice.adapterInfo	readonly attribute GPUAdapterInfo adapterInfo;	readonly adapterInfo: GPUAdapterInfo;
+GPUDevice.queue	readonly attribute GPUQueue queue;	readonly queue: GPUQueue;
+GPUDevice.destroy	undefined destroy();	destroy(): void;
+GPUDevice.createBuffer	GPUBuffer createBuffer(GPUBufferDescriptor descriptor);	createBuffer(descriptor: GPUBufferDescriptor): GPUBuffer;
+GPUDevice.createTexture	GPUTexture createTexture(GPUTextureDescriptor descriptor);	createTexture(descriptor: GPUTextureDescriptor): GPUTexture;
+GPUDevice.createSampler	GPUSampler createSampler(optional GPUSamplerDescriptor descriptor = {});	createSampler(descriptor?: GPUSamplerDescriptor): GPUSampler;
+GPUDevice.importExternalTexture	GPUExternalTexture importExternalTexture(GPUExternalTextureDescriptor descriptor);	importExternalTexture(descriptor: GPUExternalTextureDescriptor): GPUExternalTexture;
+GPUDevice.createBindGroupLayout	GPUBindGroupLayout createBindGroupLayout(GPUBindGroupLayoutDescriptor descriptor);	createBindGroupLayout(descriptor: GPUBindGroupLayoutDescriptor): GPUBindGroupLayout;
+GPUDevice.createPipelineLayout	GPUPipelineLayout createPipelineLayout(GPUPipelineLayoutDescriptor descriptor);	createPipelineLayout(descriptor: GPUPipelineLayoutDescriptor): GPUPipelineLayout;
+GPUDevice.createBindGroup	GPUBindGroup createBindGroup(GPUBindGroupDescriptor descriptor);	createBindGroup(descriptor: GPUBindGroupDescriptor): GPUBindGroup;
+GPUDevice.createShaderModule	GPUShaderModule createShaderModule(GPUShaderModuleDescriptor descriptor);	createShaderModule(descriptor: GPUShaderModuleDescriptor): GPUShaderModule;
+GPUDevice.createComputePipeline	GPUComputePipeline createComputePipeline(GPUComputePipelineDescriptor descriptor);	createComputePipeline(descriptor: GPUComputePipelineDescriptor): GPUComputePipeline;
+GPUDevice.createRenderPipeline	GPURenderPipeline createRenderPipeline(GPURenderPipelineDescriptor descriptor);	createRenderPipeline(descriptor: GPURenderPipelineDescriptor): GPURenderPipeline;
+GPUDevice.createComputePipelineAsync	Promise<GPUComputePipeline> createComputePipelineAsync(GPUComputePipelineDescriptor descriptor);	createComputePipelineAsync(descriptor: GPUComputePipelineDescriptor): Promise<GPUComputePipeline>;
+GPUDevice.createRenderPipelineAsync	Promise<GPURenderPipeline> createRenderPipelineAsync(GPURenderPipelineDescriptor descriptor);	createRenderPipelineAsync(descriptor: GPURenderPipelineDescriptor): Promise<GPURenderPipeline>;
+GPUDevice.createCommandEncoder	GPUCommandEncoder createCommandEncoder(optional GPUCommandEncoderDescriptor descriptor = {});	createCommandEncoder(descriptor?: GPUCommandEncoderDescriptor): GPUCommandEncoder;
+GPUDevice.createRenderBundleEncoder	GPURenderBundleEncoder createRenderBundleEncoder(GPURenderBundleEncoderDescriptor descriptor);	createRenderBundleEncoder(descriptor: GPURenderBundleEncoderDescriptor): GPURenderBundleEncoder;
+GPUDevice.createQuerySet	GPUQuerySet createQuerySet(GPUQuerySetDescriptor descriptor);	createQuerySet(descriptor: GPUQuerySetDescriptor): GPUQuerySet;
+GPUDevice.lost	readonly attribute Promise<GPUDeviceLostInfo> lost;	readonly lost: Promise<GPUDeviceLostInfo>;
+GPUDevice.pushErrorScope	undefined pushErrorScope(GPUErrorFilter filter);	pushErrorScope(filter: GPUErrorFilter): void;
+GPUDevice.popErrorScope	Promise<GPUError?> popErrorScope();	popErrorScope(): Promise<GPUError | null>;
+GPUDevice.onuncapturederror	attribute EventHandler onuncapturederror;	onuncapturederror: ((this: GPUDevice, ev: GPUUncapturedErrorEvent) => any) | null;
+GPUDevice.label	attribute USVString label;	label: string;
+GPUDeviceDescriptor	dictionary GPUDeviceDescriptor : GPUObjectDescriptorBase {};	interface GPUDeviceDescriptor extends GPUObjectDescriptorBase {
+GPUDeviceDescriptor.requiredFeatures	sequence<GPUFeatureName> requiredFeatures = [];	requiredFeatures?: GPUFeatureName[];
+GPUDeviceDescriptor.requiredLimits	record<DOMString, (GPUSize64 or undefined)> requiredLimits = {};	requiredLimits?: Record<string, GPUSize64 | undefined>;
+GPUDeviceDescriptor.defaultQueue	GPUQueueDescriptor defaultQueue = {};	defaultQueue?: GPUQueueDescriptor;
+GPUDeviceLostInfo	interface GPUDeviceLostInfo {};	interface GPUDeviceLostInfo {
+GPUDeviceLostInfo.reason	readonly attribute GPUDeviceLostReason reason;	readonly reason: GPUDeviceLostReason;
+GPUDeviceLostInfo.message	readonly attribute DOMString message;	readonly message: string;
+GPUDeviceLostReason	enum GPUDeviceLostReason { "unknown", "destroyed" };	type GPUDeviceLostReason = "destroyed" | "unknown";
+GPUError	interface GPUError {};	interface GPUError {
+GPUError.message	readonly attribute DOMString message;	readonly message: string;
+GPUErrorFilter	enum GPUErrorFilter { "validation", "out-of-memory", "internal" };	type GPUErrorFilter = "internal" | "out-of-memory" | "validation";
+GPUExtent3D	typedef (sequence<GPUIntegerCoordinate> or GPUExtent3DDict) GPUExtent3D;	type GPUExtent3D = GPUIntegerCoordinate[] | GPUExtent3DDict;
+GPUExtent3DDict	dictionary GPUExtent3DDict {};	interface GPUExtent3DDict {
+GPUExtent3DDict.width	required GPUIntegerCoordinate width;	width: GPUIntegerCoordinate;
+GPUExtent3DDict.height	GPUIntegerCoordinate height = 1;	height?: GPUIntegerCoordinate;
+GPUExtent3DDict.depthOrArrayLayers	GPUIntegerCoordinate depthOrArrayLayers = 1;	depthOrArrayLayers?: GPUIntegerCoordinate;
+GPUExternalTexture	interface GPUExternalTexture {};	interface GPUExternalTexture extends GPUObjectBase {
+GPUExternalTexture.label	attribute USVString label;	label: string;
+GPUExternalTextureBindingLayout	dictionary GPUExternalTextureBindingLayout {};	interface GPUExternalTextureBindingLayout {
+GPUExternalTextureDescriptor	dictionary GPUExternalTextureDescriptor : GPUObjectDescriptorBase {};	interface GPUExternalTextureDescriptor extends GPUObjectDescriptorBase {
+GPUExternalTextureDescriptor.source	required (HTMLVideoElement or VideoFrame) source;	source: HTMLVideoElement | VideoFrame;
+GPUExternalTextureDescriptor.colorSpace	PredefinedColorSpace colorSpace = "srgb";	colorSpace?: PredefinedColorSpace;
+GPUFeatureName	enum GPUFeatureName { "core-features-and-limits", "depth-clip-control", "depth32float-stencil8", "texture-compression-bc", "texture-compression-bc-sliced-3d", "texture-compression-etc2", "texture-compression-astc", "texture-compression-astc-sliced-3d", "timestamp-query", "indirect-first-instance", "shader-f16", "rg11b10ufloat-renderable", "bgra8unorm-storage", "float32-filterable", "float32-blendable", "clip-distances", "dual-source-blending", "subgroups", "texture-formats-tier1", "texture-formats-tier2", "primitive-index", "texture-component-swizzle", "subgroup-size-control", "texture-compression-unaligned", "atomic-vec2u-min-max" };	type GPUFeatureName = "bgra8unorm-storage" | "clip-distances" | "core-features-and-limits" | "depth-clip-control" | "depth32float-stencil8" | "dual-source-blending" | "float32-blendable" | "float32-filterable" | "indirect-first-instance" | "primitive-index" | "rg11b10ufloat-renderable" | "shader-f16" | "subgroups" | "texture-component-swizzle" | "texture-compression-astc" | "texture-compression-astc-sliced-3d" | "texture-compression-bc" | "texture-compression-bc-sliced-3d" | "texture-compression-etc2" | "texture-formats-tier1" | "texture-formats-tier2" | "timestamp-query";
+GPUFilterMode	enum GPUFilterMode { "nearest", "linear" };	type GPUFilterMode = "linear" | "nearest";
+GPUFlagsConstant	typedef unsigned long GPUFlagsConstant;	type GPUFlagsConstant = number;
+GPUFragmentState	dictionary GPUFragmentState : GPUProgrammableStage {};	interface GPUFragmentState extends GPUProgrammableStage {
+GPUFragmentState.targets	required sequence<GPUColorTargetState?> targets;	targets: (GPUColorTargetState | null)[];
+GPUFrontFace	enum GPUFrontFace { "ccw", "cw" };	type GPUFrontFace = "ccw" | "cw";
+GPUIndex32	typedef [EnforceRange] unsigned long GPUIndex32;	type GPUIndex32 = number;
+GPUIndexFormat	enum GPUIndexFormat { "uint16", "uint32" };	type GPUIndexFormat = "uint16" | "uint32";
+GPUIntegerCoordinate	typedef [EnforceRange] unsigned long GPUIntegerCoordinate;	type GPUIntegerCoordinate = number;
+GPUIntegerCoordinateOut	typedef unsigned long GPUIntegerCoordinateOut;	type GPUIntegerCoordinateOut = number;
+GPUInternalError	interface GPUInternalError : GPUError {};	interface GPUInternalError extends GPUError {
+GPUInternalError.new	constructor(DOMString message);	new(message: string): GPUInternalError;
+GPULoadOp	enum GPULoadOp { "load", "clear" };	type GPULoadOp = "clear" | "load";
+GPUMapMode	namespace GPUMapMode {};	declare namespace GPUMapMode {
+GPUMapMode.READ	const GPUFlagsConstant READ = 0x0001;	namespace
+GPUMapMode.WRITE	const GPUFlagsConstant WRITE = 0x0002;	namespace
+GPUMapModeFlags	typedef [EnforceRange] unsigned long GPUMapModeFlags;	type GPUMapModeFlags = number;
+GPUMipmapFilterMode	enum GPUMipmapFilterMode { "nearest", "linear" };	type GPUMipmapFilterMode = "linear" | "nearest";
+GPUMultisampleState	dictionary GPUMultisampleState {};	interface GPUMultisampleState {
+GPUMultisampleState.count	GPUSize32 count = 1;	count?: GPUSize32;
+GPUMultisampleState.mask	GPUSampleMask mask = 0xFFFFFFFF;	mask?: GPUSampleMask;
+GPUMultisampleState.alphaToCoverageEnabled	boolean alphaToCoverageEnabled = false;	alphaToCoverageEnabled?: boolean;
+GPUObjectDescriptorBase	dictionary GPUObjectDescriptorBase {};	interface GPUObjectDescriptorBase {
+GPUObjectDescriptorBase.label	USVString label = "";	label?: string;
+GPUOrigin2D	typedef (sequence<GPUIntegerCoordinate> or GPUOrigin2DDict) GPUOrigin2D;	type GPUOrigin2D = GPUIntegerCoordinate[] | GPUOrigin2DDict;
+GPUOrigin2DDict	dictionary GPUOrigin2DDict {};	interface GPUOrigin2DDict {
+GPUOrigin2DDict.x	GPUIntegerCoordinate x = 0;	x?: GPUIntegerCoordinate;
+GPUOrigin2DDict.y	GPUIntegerCoordinate y = 0;	y?: GPUIntegerCoordinate;
+GPUOrigin3D	typedef (sequence<GPUIntegerCoordinate> or GPUOrigin3DDict) GPUOrigin3D;	type GPUOrigin3D = GPUIntegerCoordinate[] | GPUOrigin3DDict;
+GPUOrigin3DDict	dictionary GPUOrigin3DDict {};	interface GPUOrigin3DDict {
+GPUOrigin3DDict.x	GPUIntegerCoordinate x = 0;	x?: GPUIntegerCoordinate;
+GPUOrigin3DDict.y	GPUIntegerCoordinate y = 0;	y?: GPUIntegerCoordinate;
+GPUOrigin3DDict.z	GPUIntegerCoordinate z = 0;	z?: GPUIntegerCoordinate;
+GPUOutOfMemoryError	interface GPUOutOfMemoryError : GPUError {};	interface GPUOutOfMemoryError extends GPUError {
+GPUOutOfMemoryError.new	constructor(DOMString message);	new(message: string): GPUOutOfMemoryError;
+GPUPipelineConstantValue	typedef double GPUPipelineConstantValue;	type GPUPipelineConstantValue = number;
+GPUPipelineDescriptorBase	dictionary GPUPipelineDescriptorBase : GPUObjectDescriptorBase {};	interface GPUPipelineDescriptorBase extends GPUObjectDescriptorBase {
+GPUPipelineDescriptorBase.layout	required (GPUPipelineLayout or GPUAutoLayoutMode) layout;	layout: GPUPipelineLayout | GPUAutoLayoutMode;
+GPUPipelineError	interface GPUPipelineError : DOMException {};	interface GPUPipelineError extends DOMException {
+GPUPipelineError.new	constructor(optional DOMString message = "", GPUPipelineErrorInit options);	new(message: string, options: GPUPipelineErrorInit): GPUPipelineError;
+GPUPipelineError.reason	readonly attribute GPUPipelineErrorReason reason;	readonly reason: GPUPipelineErrorReason;
+GPUPipelineErrorInit	dictionary GPUPipelineErrorInit {};	interface GPUPipelineErrorInit {
+GPUPipelineErrorInit.reason	required GPUPipelineErrorReason reason;	reason: GPUPipelineErrorReason;
+GPUPipelineErrorReason	enum GPUPipelineErrorReason { "validation", "internal" };	type GPUPipelineErrorReason = "internal" | "validation";
+GPUPipelineLayout	interface GPUPipelineLayout {};	interface GPUPipelineLayout extends GPUObjectBase {
+GPUPipelineLayout.label	attribute USVString label;	label: string;
+GPUPipelineLayoutDescriptor	dictionary GPUPipelineLayoutDescriptor : GPUObjectDescriptorBase {};	interface GPUPipelineLayoutDescriptor extends GPUObjectDescriptorBase {
+GPUPipelineLayoutDescriptor.bindGroupLayouts	required sequence<GPUBindGroupLayout?> bindGroupLayouts;	bindGroupLayouts: (GPUBindGroupLayout | null)[];
+GPUPipelineLayoutDescriptor.immediateSize	GPUSize32 immediateSize = 0;	immediateSize?: GPUSize32;
+GPUPowerPreference	enum GPUPowerPreference { "low-power", "high-performance" };	type GPUPowerPreference = "high-performance" | "low-power";
+GPUPrimitiveState	dictionary GPUPrimitiveState {};	interface GPUPrimitiveState {
+GPUPrimitiveState.topology	GPUPrimitiveTopology topology = "triangle-list";	topology?: GPUPrimitiveTopology;
+GPUPrimitiveState.stripIndexFormat	GPUIndexFormat stripIndexFormat;	stripIndexFormat?: GPUIndexFormat;
+GPUPrimitiveState.frontFace	GPUFrontFace frontFace = "ccw";	frontFace?: GPUFrontFace;
+GPUPrimitiveState.cullMode	GPUCullMode cullMode = "none";	cullMode?: GPUCullMode;
+GPUPrimitiveState.unclippedDepth	boolean unclippedDepth = false;	unclippedDepth?: boolean;
+GPUPrimitiveTopology	enum GPUPrimitiveTopology { "point-list", "line-list", "line-strip", "triangle-list", "triangle-strip" };	type GPUPrimitiveTopology = "line-list" | "line-strip" | "point-list" | "triangle-list" | "triangle-strip";
+GPUProgrammableStage	dictionary GPUProgrammableStage {};	interface GPUProgrammableStage {
+GPUProgrammableStage.module	required GPUShaderModule module;	module: GPUShaderModule;
+GPUProgrammableStage.entryPoint	USVString entryPoint;	entryPoint?: string;
+GPUProgrammableStage.constants	record<USVString, GPUPipelineConstantValue> constants = {};	constants?: Record<string, GPUPipelineConstantValue>;
+GPUQuerySet	interface GPUQuerySet {};	interface GPUQuerySet extends GPUObjectBase {
+GPUQuerySet.destroy	undefined destroy();	destroy(): void;
+GPUQuerySet.type	readonly attribute GPUQueryType type;	readonly type: GPUQueryType;
+GPUQuerySet.count	readonly attribute GPUSize32Out count;	readonly count: GPUSize32Out;
+GPUQuerySet.label	attribute USVString label;	label: string;
+GPUQuerySetDescriptor	dictionary GPUQuerySetDescriptor : GPUObjectDescriptorBase {};	interface GPUQuerySetDescriptor extends GPUObjectDescriptorBase {
+GPUQuerySetDescriptor.type	required GPUQueryType type;	type: GPUQueryType;
+GPUQuerySetDescriptor.count	required GPUSize32 count;	count: GPUSize32;
+GPUQueryType	enum GPUQueryType { "occlusion", "timestamp" };	type GPUQueryType = "occlusion" | "timestamp";
+GPUQueue	interface GPUQueue {};	interface GPUQueue extends GPUObjectBase {
+GPUQueue.submit	undefined submit(sequence<GPUCommandBuffer> commandBuffers);	submit(commandBuffers: GPUCommandBuffer[]): void; ┃ submit(commandBuffers: Iterable<GPUCommandBuffer>): void;
+GPUQueue.onSubmittedWorkDone	Promise<undefined> onSubmittedWorkDone();	onSubmittedWorkDone(): Promise<void>;
+GPUQueue.writeBuffer	undefined writeBuffer(GPUBuffer buffer, GPUSize64 bufferOffset, AllowSharedBufferSource data, optional GPUSize64 dataOffset = 0, optional GPUSize64 size);	writeBuffer(buffer: GPUBuffer, bufferOffset: GPUSize64, data: AllowSharedBufferSource, dataOffset?: GPUSize64, size?: GPUSize64): void;
+GPUQueue.writeTexture	undefined writeTexture(GPUTexelCopyTextureInfo destination, AllowSharedBufferSource data, GPUTexelCopyBufferLayout dataLayout, GPUExtent3D size);	writeTexture(destination: GPUTexelCopyTextureInfo, data: AllowSharedBufferSource, dataLayout: GPUTexelCopyBufferLayout, size: GPUExtent3D): void; ┃ writeTexture(destination: GPUTexelCopyTextureInfo, data: AllowSharedBufferSource, dataLayout: GPUTexelCopyBufferLayout, size: Iterable<GPUIntegerCoordinate>): void;
+GPUQueue.copyExternalImageToTexture	undefined copyExternalImageToTexture(GPUCopyExternalImageSourceInfo source, GPUCopyExternalImageDestInfo destination, GPUExtent3D copySize);	copyExternalImageToTexture(source: GPUCopyExternalImageSourceInfo, destination: GPUCopyExternalImageDestInfo, copySize: GPUExtent3D): void; ┃ copyExternalImageToTexture(source: GPUCopyExternalImageSourceInfo, destination: GPUCopyExternalImageDestInfo, copySize: Iterable<GPUIntegerCoordinate>): void;
+GPUQueue.label	attribute USVString label;	label: string;
+GPUQueueDescriptor	dictionary GPUQueueDescriptor : GPUObjectDescriptorBase {};	interface GPUQueueDescriptor extends GPUObjectDescriptorBase {
+GPURenderBundle	interface GPURenderBundle {};	interface GPURenderBundle extends GPUObjectBase {
+GPURenderBundle.label	attribute USVString label;	label: string;
+GPURenderBundleDescriptor	dictionary GPURenderBundleDescriptor : GPUObjectDescriptorBase {};	interface GPURenderBundleDescriptor extends GPUObjectDescriptorBase {
+GPURenderBundleEncoder	interface GPURenderBundleEncoder {};	interface GPURenderBundleEncoder extends GPUBindingCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase, GPURenderCommandsMixin {
+GPURenderBundleEncoder.finish	GPURenderBundle finish(optional GPURenderBundleDescriptor descriptor = {});	finish(descriptor?: GPURenderBundleDescriptor): GPURenderBundle;
+GPURenderBundleEncoder.label	attribute USVString label;	label: string;
+GPURenderBundleEncoder.pushDebugGroup	undefined pushDebugGroup(USVString groupLabel);	pushDebugGroup(groupLabel: string): void;
+GPURenderBundleEncoder.popDebugGroup	undefined popDebugGroup();	popDebugGroup(): void;
+GPURenderBundleEncoder.insertDebugMarker	undefined insertDebugMarker(USVString markerLabel);	insertDebugMarker(markerLabel: string): void;
+GPURenderBundleEncoder.setBindGroup	undefined setBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, optional sequence<GPUBufferDynamicOffset> dynamicOffsets = []);	setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: GPUBufferDynamicOffset[]): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsetsData: Uint32Array<ArrayBufferLike>, dynamicOffsetsDataStart: GPUSize64, dynamicOffsetsDataLength: GPUSize32): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: Iterable<GPUBufferDynamicOffset>): void;
+GPURenderBundleEncoder.setBindGroup	undefined setBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, [AllowShared] Uint32Array dynamicOffsetsData, GPUSize64 dynamicOffsetsDataStart, GPUSize32 dynamicOffsetsDataLength);	setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: GPUBufferDynamicOffset[]): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsetsData: Uint32Array<ArrayBufferLike>, dynamicOffsetsDataStart: GPUSize64, dynamicOffsetsDataLength: GPUSize32): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: Iterable<GPUBufferDynamicOffset>): void;
+GPURenderBundleEncoder.setPipeline	undefined setPipeline(GPURenderPipeline pipeline);	setPipeline(pipeline: GPURenderPipeline): void;
+GPURenderBundleEncoder.setIndexBuffer	undefined setIndexBuffer(GPUBuffer buffer, GPUIndexFormat indexFormat, optional GPUSize64 offset = 0, optional GPUSize64 size);	setIndexBuffer(buffer: GPUBuffer, indexFormat: GPUIndexFormat, offset?: GPUSize64, size?: GPUSize64): void;
+GPURenderBundleEncoder.setVertexBuffer	undefined setVertexBuffer(GPUIndex32 slot, GPUBuffer? buffer, optional GPUSize64 offset = 0, optional GPUSize64 size);	setVertexBuffer(slot: GPUIndex32, buffer: GPUBuffer | null, offset?: GPUSize64, size?: GPUSize64): void;
+GPURenderBundleEncoder.draw	undefined draw(GPUSize32 vertexCount, optional GPUSize32 instanceCount = 1, optional GPUSize32 firstVertex = 0, optional GPUSize32 firstInstance = 0);	draw(vertexCount: GPUSize32, instanceCount?: GPUSize32, firstVertex?: GPUSize32, firstInstance?: GPUSize32): void;
+GPURenderBundleEncoder.drawIndexed	undefined drawIndexed(GPUSize32 indexCount, optional GPUSize32 instanceCount = 1, optional GPUSize32 firstIndex = 0, optional GPUSignedOffset32 baseVertex = 0, optional GPUSize32 firstInstance = 0);	drawIndexed(indexCount: GPUSize32, instanceCount?: GPUSize32, firstIndex?: GPUSize32, baseVertex?: GPUSignedOffset32, firstInstance?: GPUSize32): void;
+GPURenderBundleEncoder.drawIndirect	undefined drawIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);	drawIndirect(indirectBuffer: GPUBuffer, indirectOffset: GPUSize64): void;
+GPURenderBundleEncoder.drawIndexedIndirect	undefined drawIndexedIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);	drawIndexedIndirect(indirectBuffer: GPUBuffer, indirectOffset: GPUSize64): void;
+GPURenderBundleEncoderDescriptor	dictionary GPURenderBundleEncoderDescriptor : GPURenderPassLayout {};	interface GPURenderBundleEncoderDescriptor extends GPURenderPassLayout {
+GPURenderBundleEncoderDescriptor.depthReadOnly	boolean depthReadOnly = false;	depthReadOnly?: boolean;
+GPURenderBundleEncoderDescriptor.stencilReadOnly	boolean stencilReadOnly = false;	stencilReadOnly?: boolean;
+GPURenderPassColorAttachment	dictionary GPURenderPassColorAttachment {};	interface GPURenderPassColorAttachment {
+GPURenderPassColorAttachment.view	required (GPUTexture or GPUTextureView) view;	view: GPUTexture | GPUTextureView;
+GPURenderPassColorAttachment.depthSlice	GPUIntegerCoordinate depthSlice;	depthSlice?: GPUIntegerCoordinate;
+GPURenderPassColorAttachment.resolveTarget	(GPUTexture or GPUTextureView) resolveTarget;	resolveTarget?: GPUTexture | GPUTextureView;
+GPURenderPassColorAttachment.clearValue	GPUColor clearValue;	clearValue?: GPUColor;
+GPURenderPassColorAttachment.loadOp	required GPULoadOp loadOp;	loadOp: GPULoadOp;
+GPURenderPassColorAttachment.storeOp	required GPUStoreOp storeOp;	storeOp: GPUStoreOp;
+GPURenderPassDepthStencilAttachment	dictionary GPURenderPassDepthStencilAttachment {};	interface GPURenderPassDepthStencilAttachment {
+GPURenderPassDepthStencilAttachment.view	required (GPUTexture or GPUTextureView) view;	view: GPUTexture | GPUTextureView;
+GPURenderPassDepthStencilAttachment.depthClearValue	float depthClearValue;	depthClearValue?: number;
+GPURenderPassDepthStencilAttachment.depthLoadOp	GPULoadOp depthLoadOp;	depthLoadOp?: GPULoadOp;
+GPURenderPassDepthStencilAttachment.depthStoreOp	GPUStoreOp depthStoreOp;	depthStoreOp?: GPUStoreOp;
+GPURenderPassDepthStencilAttachment.depthReadOnly	boolean depthReadOnly = false;	depthReadOnly?: boolean;
+GPURenderPassDepthStencilAttachment.stencilClearValue	GPUStencilValue stencilClearValue = 0;	stencilClearValue?: GPUStencilValue;
+GPURenderPassDepthStencilAttachment.stencilLoadOp	GPULoadOp stencilLoadOp;	stencilLoadOp?: GPULoadOp;
+GPURenderPassDepthStencilAttachment.stencilStoreOp	GPUStoreOp stencilStoreOp;	stencilStoreOp?: GPUStoreOp;
+GPURenderPassDepthStencilAttachment.stencilReadOnly	boolean stencilReadOnly = false;	stencilReadOnly?: boolean;
+GPURenderPassDescriptor	dictionary GPURenderPassDescriptor : GPUObjectDescriptorBase {};	interface GPURenderPassDescriptor extends GPUObjectDescriptorBase {
+GPURenderPassDescriptor.colorAttachments	required sequence<GPURenderPassColorAttachment?> colorAttachments;	colorAttachments: (GPURenderPassColorAttachment | null)[];
+GPURenderPassDescriptor.depthStencilAttachment	GPURenderPassDepthStencilAttachment depthStencilAttachment;	depthStencilAttachment?: GPURenderPassDepthStencilAttachment;
+GPURenderPassDescriptor.occlusionQuerySet	GPUQuerySet occlusionQuerySet;	occlusionQuerySet?: GPUQuerySet;
+GPURenderPassDescriptor.timestampWrites	GPURenderPassTimestampWrites timestampWrites;	timestampWrites?: GPURenderPassTimestampWrites;
+GPURenderPassDescriptor.maxDrawCount	GPUSize64 maxDrawCount = 50000000;	maxDrawCount?: GPUSize64;
+GPURenderPassEncoder	interface GPURenderPassEncoder {};	interface GPURenderPassEncoder extends GPUBindingCommandsMixin, GPUDebugCommandsMixin, GPUObjectBase, GPURenderCommandsMixin {
+GPURenderPassEncoder.setViewport	undefined setViewport(float x, float y, float width, float height, float minDepth, float maxDepth);	setViewport(x: number, y: number, width: number, height: number, minDepth: number, maxDepth: number): void;
+GPURenderPassEncoder.setScissorRect	undefined setScissorRect(GPUIntegerCoordinate x, GPUIntegerCoordinate y, GPUIntegerCoordinate width, GPUIntegerCoordinate height);	setScissorRect(x: GPUIntegerCoordinate, y: GPUIntegerCoordinate, width: GPUIntegerCoordinate, height: GPUIntegerCoordinate): void;
+GPURenderPassEncoder.setBlendConstant	undefined setBlendConstant(GPUColor color);	setBlendConstant(color: GPUColor): void; ┃ setBlendConstant(color: Iterable<number>): void;
+GPURenderPassEncoder.setStencilReference	undefined setStencilReference(GPUStencilValue reference);	setStencilReference(reference: GPUStencilValue): void;
+GPURenderPassEncoder.beginOcclusionQuery	undefined beginOcclusionQuery(GPUSize32 queryIndex);	beginOcclusionQuery(queryIndex: GPUSize32): void;
+GPURenderPassEncoder.endOcclusionQuery	undefined endOcclusionQuery();	endOcclusionQuery(): void;
+GPURenderPassEncoder.executeBundles	undefined executeBundles(sequence<GPURenderBundle> bundles);	executeBundles(bundles: GPURenderBundle[]): void; ┃ executeBundles(bundles: Iterable<GPURenderBundle>): void;
+GPURenderPassEncoder.end	undefined end();	end(): void;
+GPURenderPassEncoder.label	attribute USVString label;	label: string;
+GPURenderPassEncoder.pushDebugGroup	undefined pushDebugGroup(USVString groupLabel);	pushDebugGroup(groupLabel: string): void;
+GPURenderPassEncoder.popDebugGroup	undefined popDebugGroup();	popDebugGroup(): void;
+GPURenderPassEncoder.insertDebugMarker	undefined insertDebugMarker(USVString markerLabel);	insertDebugMarker(markerLabel: string): void;
+GPURenderPassEncoder.setBindGroup	undefined setBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, optional sequence<GPUBufferDynamicOffset> dynamicOffsets = []);	setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: GPUBufferDynamicOffset[]): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsetsData: Uint32Array<ArrayBufferLike>, dynamicOffsetsDataStart: GPUSize64, dynamicOffsetsDataLength: GPUSize32): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: Iterable<GPUBufferDynamicOffset>): void;
+GPURenderPassEncoder.setBindGroup	undefined setBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, [AllowShared] Uint32Array dynamicOffsetsData, GPUSize64 dynamicOffsetsDataStart, GPUSize32 dynamicOffsetsDataLength);	setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: GPUBufferDynamicOffset[]): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsetsData: Uint32Array<ArrayBufferLike>, dynamicOffsetsDataStart: GPUSize64, dynamicOffsetsDataLength: GPUSize32): void; ┃ setBindGroup(index: GPUIndex32, bindGroup: GPUBindGroup | null, dynamicOffsets?: Iterable<GPUBufferDynamicOffset>): void;
+GPURenderPassEncoder.setPipeline	undefined setPipeline(GPURenderPipeline pipeline);	setPipeline(pipeline: GPURenderPipeline): void;
+GPURenderPassEncoder.setIndexBuffer	undefined setIndexBuffer(GPUBuffer buffer, GPUIndexFormat indexFormat, optional GPUSize64 offset = 0, optional GPUSize64 size);	setIndexBuffer(buffer: GPUBuffer, indexFormat: GPUIndexFormat, offset?: GPUSize64, size?: GPUSize64): void;
+GPURenderPassEncoder.setVertexBuffer	undefined setVertexBuffer(GPUIndex32 slot, GPUBuffer? buffer, optional GPUSize64 offset = 0, optional GPUSize64 size);	setVertexBuffer(slot: GPUIndex32, buffer: GPUBuffer | null, offset?: GPUSize64, size?: GPUSize64): void;
+GPURenderPassEncoder.draw	undefined draw(GPUSize32 vertexCount, optional GPUSize32 instanceCount = 1, optional GPUSize32 firstVertex = 0, optional GPUSize32 firstInstance = 0);	draw(vertexCount: GPUSize32, instanceCount?: GPUSize32, firstVertex?: GPUSize32, firstInstance?: GPUSize32): void;
+GPURenderPassEncoder.drawIndexed	undefined drawIndexed(GPUSize32 indexCount, optional GPUSize32 instanceCount = 1, optional GPUSize32 firstIndex = 0, optional GPUSignedOffset32 baseVertex = 0, optional GPUSize32 firstInstance = 0);	drawIndexed(indexCount: GPUSize32, instanceCount?: GPUSize32, firstIndex?: GPUSize32, baseVertex?: GPUSignedOffset32, firstInstance?: GPUSize32): void;
+GPURenderPassEncoder.drawIndirect	undefined drawIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);	drawIndirect(indirectBuffer: GPUBuffer, indirectOffset: GPUSize64): void;
+GPURenderPassEncoder.drawIndexedIndirect	undefined drawIndexedIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset);	drawIndexedIndirect(indirectBuffer: GPUBuffer, indirectOffset: GPUSize64): void;
+GPURenderPassLayout	dictionary GPURenderPassLayout : GPUObjectDescriptorBase {};	interface GPURenderPassLayout extends GPUObjectDescriptorBase {
+GPURenderPassLayout.colorFormats	required sequence<GPUTextureFormat?> colorFormats;	colorFormats: (GPUTextureFormat | null)[];
+GPURenderPassLayout.depthStencilFormat	GPUTextureFormat depthStencilFormat;	depthStencilFormat?: GPUTextureFormat;
+GPURenderPassLayout.sampleCount	GPUSize32 sampleCount = 1;	sampleCount?: GPUSize32;
+GPURenderPassTimestampWrites	dictionary GPURenderPassTimestampWrites {};	interface GPURenderPassTimestampWrites {
+GPURenderPassTimestampWrites.querySet	required GPUQuerySet querySet;	querySet: GPUQuerySet;
+GPURenderPassTimestampWrites.beginningOfPassWriteIndex	GPUSize32 beginningOfPassWriteIndex;	beginningOfPassWriteIndex?: GPUSize32;
+GPURenderPassTimestampWrites.endOfPassWriteIndex	GPUSize32 endOfPassWriteIndex;	endOfPassWriteIndex?: GPUSize32;
+GPURenderPipeline	interface GPURenderPipeline {};	interface GPURenderPipeline extends GPUObjectBase, GPUPipelineBase {
+GPURenderPipeline.label	attribute USVString label;	label: string;
+GPURenderPipeline.getBindGroupLayout	GPUBindGroupLayout getBindGroupLayout(unsigned long index);	getBindGroupLayout(index: number): GPUBindGroupLayout;
+GPURenderPipelineDescriptor	dictionary GPURenderPipelineDescriptor : GPUPipelineDescriptorBase {};	interface GPURenderPipelineDescriptor extends GPUPipelineDescriptorBase {
+GPURenderPipelineDescriptor.vertex	required GPUVertexState vertex;	vertex: GPUVertexState;
+GPURenderPipelineDescriptor.primitive	GPUPrimitiveState primitive = {};	primitive?: GPUPrimitiveState;
+GPURenderPipelineDescriptor.depthStencil	GPUDepthStencilState depthStencil;	depthStencil?: GPUDepthStencilState;
+GPURenderPipelineDescriptor.multisample	GPUMultisampleState multisample = {};	multisample?: GPUMultisampleState;
+GPURenderPipelineDescriptor.fragment	GPUFragmentState fragment;	fragment?: GPUFragmentState;
+GPURequestAdapterOptions	dictionary GPURequestAdapterOptions {};	interface GPURequestAdapterOptions {
+GPURequestAdapterOptions.featureLevel	DOMString featureLevel = "core";	featureLevel?: string;
+GPURequestAdapterOptions.powerPreference	GPUPowerPreference powerPreference;	powerPreference?: GPUPowerPreference;
+GPURequestAdapterOptions.forceFallbackAdapter	boolean forceFallbackAdapter = false;	forceFallbackAdapter?: boolean;
+GPURequestAdapterOptions.xrCompatible	boolean xrCompatible = false;	xrCompatible?: boolean;
+GPUSampleMask	typedef [EnforceRange] unsigned long GPUSampleMask;	type GPUSampleMask = number;
+GPUSampler	interface GPUSampler {};	interface GPUSampler extends GPUObjectBase {
+GPUSampler.label	attribute USVString label;	label: string;
+GPUSamplerBindingLayout	dictionary GPUSamplerBindingLayout {};	interface GPUSamplerBindingLayout {
+GPUSamplerBindingLayout.type	GPUSamplerBindingType type = "filtering";	type?: GPUSamplerBindingType;
+GPUSamplerBindingType	enum GPUSamplerBindingType { "filtering", "non-filtering", "comparison" };	type GPUSamplerBindingType = "comparison" | "filtering" | "non-filtering";
+GPUSamplerDescriptor	dictionary GPUSamplerDescriptor : GPUObjectDescriptorBase {};	interface GPUSamplerDescriptor extends GPUObjectDescriptorBase {
+GPUSamplerDescriptor.addressModeU	GPUAddressMode addressModeU = "clamp-to-edge";	addressModeU?: GPUAddressMode;
+GPUSamplerDescriptor.addressModeV	GPUAddressMode addressModeV = "clamp-to-edge";	addressModeV?: GPUAddressMode;
+GPUSamplerDescriptor.addressModeW	GPUAddressMode addressModeW = "clamp-to-edge";	addressModeW?: GPUAddressMode;
+GPUSamplerDescriptor.magFilter	GPUFilterMode magFilter = "nearest";	magFilter?: GPUFilterMode;
+GPUSamplerDescriptor.minFilter	GPUFilterMode minFilter = "nearest";	minFilter?: GPUFilterMode;
+GPUSamplerDescriptor.mipmapFilter	GPUMipmapFilterMode mipmapFilter = "nearest";	mipmapFilter?: GPUMipmapFilterMode;
+GPUSamplerDescriptor.lodMinClamp	float lodMinClamp = 0;	lodMinClamp?: number;
+GPUSamplerDescriptor.lodMaxClamp	float lodMaxClamp = 32;	lodMaxClamp?: number;
+GPUSamplerDescriptor.compare	GPUCompareFunction compare;	compare?: GPUCompareFunction;
+GPUSamplerDescriptor.maxAnisotropy	unsigned short maxAnisotropy = 1;	maxAnisotropy?: number;
+GPUShaderModule	interface GPUShaderModule {};	interface GPUShaderModule extends GPUObjectBase {
+GPUShaderModule.getCompilationInfo	Promise<GPUCompilationInfo> getCompilationInfo();	getCompilationInfo(): Promise<GPUCompilationInfo>;
+GPUShaderModule.label	attribute USVString label;	label: string;
+GPUShaderModuleCompilationHint	dictionary GPUShaderModuleCompilationHint {};	interface GPUShaderModuleCompilationHint {
+GPUShaderModuleCompilationHint.entryPoint	required USVString entryPoint;	entryPoint: string;
+GPUShaderModuleCompilationHint.layout	(GPUPipelineLayout or GPUAutoLayoutMode) layout;	layout?: GPUPipelineLayout | GPUAutoLayoutMode;
+GPUShaderModuleDescriptor	dictionary GPUShaderModuleDescriptor : GPUObjectDescriptorBase {};	interface GPUShaderModuleDescriptor extends GPUObjectDescriptorBase {
+GPUShaderModuleDescriptor.code	required USVString code;	code: string;
+GPUShaderModuleDescriptor.compilationHints	sequence<GPUShaderModuleCompilationHint> compilationHints = [];	compilationHints?: GPUShaderModuleCompilationHint[];
+GPUShaderStage	namespace GPUShaderStage {};	declare namespace GPUShaderStage {
+GPUShaderStage.VERTEX	const GPUFlagsConstant VERTEX = 0x1;	namespace
+GPUShaderStage.FRAGMENT	const GPUFlagsConstant FRAGMENT = 0x2;	namespace
+GPUShaderStage.COMPUTE	const GPUFlagsConstant COMPUTE = 0x4;	namespace
+GPUShaderStageFlags	typedef [EnforceRange] unsigned long GPUShaderStageFlags;	type GPUShaderStageFlags = number;
+GPUSignedOffset32	typedef [EnforceRange] long GPUSignedOffset32;	type GPUSignedOffset32 = number;
+GPUSize32	typedef [EnforceRange] unsigned long GPUSize32;	type GPUSize32 = number;
+GPUSize32Out	typedef unsigned long GPUSize32Out;	type GPUSize32Out = number;
+GPUSize64	typedef [EnforceRange] unsigned long long GPUSize64;	type GPUSize64 = number;
+GPUSize64Out	typedef unsigned long long GPUSize64Out;	type GPUSize64Out = number;
+GPUStencilFaceState	dictionary GPUStencilFaceState {};	interface GPUStencilFaceState {
+GPUStencilFaceState.compare	GPUCompareFunction compare = "always";	compare?: GPUCompareFunction;
+GPUStencilFaceState.failOp	GPUStencilOperation failOp = "keep";	failOp?: GPUStencilOperation;
+GPUStencilFaceState.depthFailOp	GPUStencilOperation depthFailOp = "keep";	depthFailOp?: GPUStencilOperation;
+GPUStencilFaceState.passOp	GPUStencilOperation passOp = "keep";	passOp?: GPUStencilOperation;
+GPUStencilOperation	enum GPUStencilOperation { "keep", "zero", "replace", "invert", "increment-clamp", "decrement-clamp", "increment-wrap", "decrement-wrap" };	type GPUStencilOperation = "decrement-clamp" | "decrement-wrap" | "increment-clamp" | "increment-wrap" | "invert" | "keep" | "replace" | "zero";
+GPUStencilValue	typedef [EnforceRange] unsigned long GPUStencilValue;	type GPUStencilValue = number;
+GPUStorageTextureAccess	enum GPUStorageTextureAccess { "write-only", "read-only", "read-write" };	type GPUStorageTextureAccess = "read-only" | "read-write" | "write-only";
+GPUStorageTextureBindingLayout	dictionary GPUStorageTextureBindingLayout {};	interface GPUStorageTextureBindingLayout {
+GPUStorageTextureBindingLayout.access	GPUStorageTextureAccess access = "write-only";	access?: GPUStorageTextureAccess;
+GPUStorageTextureBindingLayout.format	required GPUTextureFormat format;	format: GPUTextureFormat;
+GPUStorageTextureBindingLayout.viewDimension	GPUTextureViewDimension viewDimension = "2d";	viewDimension?: GPUTextureViewDimension;
+GPUStoreOp	enum GPUStoreOp { "store", "discard" };	type GPUStoreOp = "discard" | "store";
+GPUSupportedFeatures	interface GPUSupportedFeatures {};	interface GPUSupportedFeatures {
+GPUSupportedFeatures.setlike	readonly setlike<DOMString>;	forEach(callbackfn: (value: string, key: string, parent: GPUSupportedFeatures) => void, thisArg?: any): void;
+GPUSupportedLimits	interface GPUSupportedLimits {};	interface GPUSupportedLimits {
+GPUSupportedLimits.maxTextureDimension1D	readonly attribute unsigned long maxTextureDimension1D;	readonly maxTextureDimension1D: number;
+GPUSupportedLimits.maxTextureDimension2D	readonly attribute unsigned long maxTextureDimension2D;	readonly maxTextureDimension2D: number;
+GPUSupportedLimits.maxTextureDimension3D	readonly attribute unsigned long maxTextureDimension3D;	readonly maxTextureDimension3D: number;
+GPUSupportedLimits.maxTextureArrayLayers	readonly attribute unsigned long maxTextureArrayLayers;	readonly maxTextureArrayLayers: number;
+GPUSupportedLimits.maxBindGroups	readonly attribute unsigned long maxBindGroups;	readonly maxBindGroups: number;
+GPUSupportedLimits.maxBindGroupsPlusVertexBuffers	readonly attribute unsigned long maxBindGroupsPlusVertexBuffers;	readonly maxBindGroupsPlusVertexBuffers: number;
+GPUSupportedLimits.maxBindingsPerBindGroup	readonly attribute unsigned long maxBindingsPerBindGroup;	readonly maxBindingsPerBindGroup: number;
+GPUSupportedLimits.maxDynamicUniformBuffersPerPipelineLayout	readonly attribute unsigned long maxDynamicUniformBuffersPerPipelineLayout;	readonly maxDynamicUniformBuffersPerPipelineLayout: number;
+GPUSupportedLimits.maxDynamicStorageBuffersPerPipelineLayout	readonly attribute unsigned long maxDynamicStorageBuffersPerPipelineLayout;	readonly maxDynamicStorageBuffersPerPipelineLayout: number;
+GPUSupportedLimits.maxSampledTexturesPerShaderStage	readonly attribute unsigned long maxSampledTexturesPerShaderStage;	readonly maxSampledTexturesPerShaderStage: number;
+GPUSupportedLimits.maxSamplersPerShaderStage	readonly attribute unsigned long maxSamplersPerShaderStage;	readonly maxSamplersPerShaderStage: number;
+GPUSupportedLimits.maxStorageBuffersPerShaderStage	readonly attribute unsigned long maxStorageBuffersPerShaderStage;	readonly maxStorageBuffersPerShaderStage: number;
+GPUSupportedLimits.maxStorageBuffersInVertexStage	readonly attribute unsigned long maxStorageBuffersInVertexStage;	readonly maxStorageBuffersInVertexStage: number;
+GPUSupportedLimits.maxStorageBuffersInFragmentStage	readonly attribute unsigned long maxStorageBuffersInFragmentStage;	readonly maxStorageBuffersInFragmentStage: number;
+GPUSupportedLimits.maxStorageTexturesPerShaderStage	readonly attribute unsigned long maxStorageTexturesPerShaderStage;	readonly maxStorageTexturesPerShaderStage: number;
+GPUSupportedLimits.maxStorageTexturesInVertexStage	readonly attribute unsigned long maxStorageTexturesInVertexStage;	readonly maxStorageTexturesInVertexStage: number;
+GPUSupportedLimits.maxStorageTexturesInFragmentStage	readonly attribute unsigned long maxStorageTexturesInFragmentStage;	readonly maxStorageTexturesInFragmentStage: number;
+GPUSupportedLimits.maxUniformBuffersPerShaderStage	readonly attribute unsigned long maxUniformBuffersPerShaderStage;	readonly maxUniformBuffersPerShaderStage: number;
+GPUSupportedLimits.maxUniformBufferBindingSize	readonly attribute unsigned long long maxUniformBufferBindingSize;	readonly maxUniformBufferBindingSize: number;
+GPUSupportedLimits.maxStorageBufferBindingSize	readonly attribute unsigned long long maxStorageBufferBindingSize;	readonly maxStorageBufferBindingSize: number;
+GPUSupportedLimits.minUniformBufferOffsetAlignment	readonly attribute unsigned long minUniformBufferOffsetAlignment;	readonly minUniformBufferOffsetAlignment: number;
+GPUSupportedLimits.minStorageBufferOffsetAlignment	readonly attribute unsigned long minStorageBufferOffsetAlignment;	readonly minStorageBufferOffsetAlignment: number;
+GPUSupportedLimits.maxVertexBuffers	readonly attribute unsigned long maxVertexBuffers;	readonly maxVertexBuffers: number;
+GPUSupportedLimits.maxBufferSize	readonly attribute unsigned long long maxBufferSize;	readonly maxBufferSize: number;
+GPUSupportedLimits.maxVertexAttributes	readonly attribute unsigned long maxVertexAttributes;	readonly maxVertexAttributes: number;
+GPUSupportedLimits.maxVertexBufferArrayStride	readonly attribute unsigned long maxVertexBufferArrayStride;	readonly maxVertexBufferArrayStride: number;
+GPUSupportedLimits.maxInterStageShaderVariables	readonly attribute unsigned long maxInterStageShaderVariables;	readonly maxInterStageShaderVariables: number;
+GPUSupportedLimits.maxColorAttachments	readonly attribute unsigned long maxColorAttachments;	readonly maxColorAttachments: number;
+GPUSupportedLimits.maxColorAttachmentBytesPerSample	readonly attribute unsigned long maxColorAttachmentBytesPerSample;	readonly maxColorAttachmentBytesPerSample: number;
+GPUSupportedLimits.maxComputeWorkgroupStorageSize	readonly attribute unsigned long maxComputeWorkgroupStorageSize;	readonly maxComputeWorkgroupStorageSize: number;
+GPUSupportedLimits.maxComputeInvocationsPerWorkgroup	readonly attribute unsigned long maxComputeInvocationsPerWorkgroup;	readonly maxComputeInvocationsPerWorkgroup: number;
+GPUSupportedLimits.maxComputeWorkgroupSizeX	readonly attribute unsigned long maxComputeWorkgroupSizeX;	readonly maxComputeWorkgroupSizeX: number;
+GPUSupportedLimits.maxComputeWorkgroupSizeY	readonly attribute unsigned long maxComputeWorkgroupSizeY;	readonly maxComputeWorkgroupSizeY: number;
+GPUSupportedLimits.maxComputeWorkgroupSizeZ	readonly attribute unsigned long maxComputeWorkgroupSizeZ;	readonly maxComputeWorkgroupSizeZ: number;
+GPUSupportedLimits.maxComputeWorkgroupsPerDimension	readonly attribute unsigned long maxComputeWorkgroupsPerDimension;	readonly maxComputeWorkgroupsPerDimension: number;
+GPUTexelCopyBufferInfo	dictionary GPUTexelCopyBufferInfo : GPUTexelCopyBufferLayout {};	interface GPUTexelCopyBufferInfo extends GPUTexelCopyBufferLayout {
+GPUTexelCopyBufferInfo.buffer	required GPUBuffer buffer;	buffer: GPUBuffer;
+GPUTexelCopyBufferLayout	dictionary GPUTexelCopyBufferLayout {};	interface GPUTexelCopyBufferLayout {
+GPUTexelCopyBufferLayout.offset	GPUSize64 offset = 0;	offset?: GPUSize64;
+GPUTexelCopyBufferLayout.bytesPerRow	GPUSize32 bytesPerRow;	bytesPerRow?: GPUSize32;
+GPUTexelCopyBufferLayout.rowsPerImage	GPUSize32 rowsPerImage;	rowsPerImage?: GPUSize32;
+GPUTexelCopyTextureInfo	dictionary GPUTexelCopyTextureInfo {};	interface GPUTexelCopyTextureInfo {
+GPUTexelCopyTextureInfo.texture	required GPUTexture texture;	texture: GPUTexture;
+GPUTexelCopyTextureInfo.mipLevel	GPUIntegerCoordinate mipLevel = 0;	mipLevel?: GPUIntegerCoordinate;
+GPUTexelCopyTextureInfo.origin	GPUOrigin3D origin = {};	origin?: GPUOrigin3D;
+GPUTexelCopyTextureInfo.aspect	GPUTextureAspect aspect = "all";	aspect?: GPUTextureAspect;
+GPUTexture	interface GPUTexture {};	interface GPUTexture extends GPUObjectBase {
+GPUTexture.createView	GPUTextureView createView(optional GPUTextureViewDescriptor descriptor = {});	createView(descriptor?: GPUTextureViewDescriptor): GPUTextureView;
+GPUTexture.destroy	undefined destroy();	destroy(): void;
+GPUTexture.width	readonly attribute GPUIntegerCoordinateOut width;	readonly width: GPUIntegerCoordinateOut;
+GPUTexture.height	readonly attribute GPUIntegerCoordinateOut height;	readonly height: GPUIntegerCoordinateOut;
+GPUTexture.depthOrArrayLayers	readonly attribute GPUIntegerCoordinateOut depthOrArrayLayers;	readonly depthOrArrayLayers: GPUIntegerCoordinateOut;
+GPUTexture.mipLevelCount	readonly attribute GPUIntegerCoordinateOut mipLevelCount;	readonly mipLevelCount: GPUIntegerCoordinateOut;
+GPUTexture.sampleCount	readonly attribute GPUSize32Out sampleCount;	readonly sampleCount: GPUSize32Out;
+GPUTexture.dimension	readonly attribute GPUTextureDimension dimension;	readonly dimension: GPUTextureDimension;
+GPUTexture.format	readonly attribute GPUTextureFormat format;	readonly format: GPUTextureFormat;
+GPUTexture.usage	readonly attribute GPUFlagsConstant usage;	readonly usage: GPUFlagsConstant;
+GPUTexture.label	attribute USVString label;	label: string;
+GPUTextureAspect	enum GPUTextureAspect { "all", "stencil-only", "depth-only" };	type GPUTextureAspect = "all" | "depth-only" | "stencil-only";
+GPUTextureBindingLayout	dictionary GPUTextureBindingLayout {};	interface GPUTextureBindingLayout {
+GPUTextureBindingLayout.sampleType	GPUTextureSampleType sampleType = "float";	sampleType?: GPUTextureSampleType;
+GPUTextureBindingLayout.viewDimension	GPUTextureViewDimension viewDimension = "2d";	viewDimension?: GPUTextureViewDimension;
+GPUTextureBindingLayout.multisampled	boolean multisampled = false;	multisampled?: boolean;
+GPUTextureDescriptor	dictionary GPUTextureDescriptor : GPUObjectDescriptorBase {};	interface GPUTextureDescriptor extends GPUObjectDescriptorBase {
+GPUTextureDescriptor.size	required GPUExtent3D size;	size: GPUExtent3D;
+GPUTextureDescriptor.mipLevelCount	GPUIntegerCoordinate mipLevelCount = 1;	mipLevelCount?: GPUIntegerCoordinate;
+GPUTextureDescriptor.sampleCount	GPUSize32 sampleCount = 1;	sampleCount?: GPUSize32;
+GPUTextureDescriptor.dimension	GPUTextureDimension dimension = "2d";	dimension?: GPUTextureDimension;
+GPUTextureDescriptor.format	required GPUTextureFormat format;	format: GPUTextureFormat;
+GPUTextureDescriptor.usage	required GPUTextureUsageFlags usage;	usage: GPUTextureUsageFlags;
+GPUTextureDescriptor.viewFormats	sequence<GPUTextureFormat> viewFormats = [];	viewFormats?: GPUTextureFormat[];
+GPUTextureDimension	enum GPUTextureDimension { "1d", "2d", "3d" };	type GPUTextureDimension = "1d" | "2d" | "3d";
+GPUTextureFormat	enum GPUTextureFormat { "r8unorm", "r8snorm", "r8uint", "r8sint", "r16unorm", "r16snorm", "r16uint", "r16sint", "r16float", "rg8unorm", "rg8snorm", "rg8uint", "rg8sint", "r32uint", "r32sint", "r32float", "rg16unorm", "rg16snorm", "rg16uint", "rg16sint", "rg16float", "rgba8unorm", "rgba8unorm-srgb", "rgba8snorm", "rgba8uint", "rgba8sint", "bgra8unorm", "bgra8unorm-srgb", "rgb9e5ufloat", "rgb10a2uint", "rgb10a2unorm", "rg11b10ufloat", "rg32uint", "rg32sint", "rg32float", "rgba16unorm", "rgba16snorm", "rgba16uint", "rgba16sint", "rgba16float", "rgba32uint", "rgba32sint", "rgba32float", "stencil8", "depth16unorm", "depth24plus", "depth24plus-stencil8", "depth32float", "depth32float-stencil8", "bc1-rgba-unorm", "bc1-rgba-unorm-srgb", "bc2-rgba-unorm", "bc2-rgba-unorm-srgb", "bc3-rgba-unorm", "bc3-rgba-unorm-srgb", "bc4-r-unorm", "bc4-r-snorm", "bc5-rg-unorm", "bc5-rg-snorm", "bc6h-rgb-ufloat", "bc6h-rgb-float", "bc7-rgba-unorm", "bc7-rgba-unorm-srgb", "etc2-rgb8unorm", "etc2-rgb8unorm-srgb", "etc2-rgb8a1unorm", "etc2-rgb8a1unorm-srgb", "etc2-rgba8unorm", "etc2-rgba8unorm-srgb", "eac-r11unorm", "eac-r11snorm", "eac-rg11unorm", "eac-rg11snorm", "astc-4x4-unorm", "astc-4x4-unorm-srgb", "astc-5x4-unorm", "astc-5x4-unorm-srgb", "astc-5x5-unorm", "astc-5x5-unorm-srgb", "astc-6x5-unorm", "astc-6x5-unorm-srgb", "astc-6x6-unorm", "astc-6x6-unorm-srgb", "astc-8x5-unorm", "astc-8x5-unorm-srgb", "astc-8x6-unorm", "astc-8x6-unorm-srgb", "astc-8x8-unorm", "astc-8x8-unorm-srgb", "astc-10x5-unorm", "astc-10x5-unorm-srgb", "astc-10x6-unorm", "astc-10x6-unorm-srgb", "astc-10x8-unorm", "astc-10x8-unorm-srgb", "astc-10x10-unorm", "astc-10x10-unorm-srgb", "astc-12x10-unorm", "astc-12x10-unorm-srgb", "astc-12x12-unorm", "astc-12x12-unorm-srgb" };	type GPUTextureFormat = "astc-10x10-unorm" | "astc-10x10-unorm-srgb" | "astc-10x5-unorm" | "astc-10x5-unorm-srgb" | "astc-10x6-unorm" | "astc-10x6-unorm-srgb" | "astc-10x8-unorm" | "astc-10x8-unorm-srgb" | "astc-12x10-unorm" | "astc-12x10-unorm-srgb" | "astc-12x12-unorm" | "astc-12x12-unorm-srgb" | "astc-4x4-unorm" | "astc-4x4-unorm-srgb" | "astc-5x4-unorm" | "astc-5x4-unorm-srgb" | "astc-5x5-unorm" | "astc-5x5-unorm-srgb" | "astc-6x5-unorm" | "astc-6x5-unorm-srgb" | "astc-6x6-unorm" | "astc-6x6-unorm-srgb" | "astc-8x5-unorm" | "astc-8x5-unorm-srgb" | "astc-8x6-unorm" | "astc-8x6-unorm-srgb" | "astc-8x8-unorm" | "astc-8x8-unorm-srgb" | "bc1-rgba-unorm" | "bc1-rgba-unorm-srgb" | "bc2-rgba-unorm" | "bc2-rgba-unorm-srgb" | "bc3-rgba-unorm" | "bc3-rgba-unorm-srgb" | "bc4-r-snorm" | "bc4-r-unorm" | "bc5-rg-snorm" | "bc5-rg-unorm" | "bc6h-rgb-float" | "bc6h-rgb-ufloat" | "bc7-rgba-unorm" | "bc7-rgba-unorm-srgb" | "bgra8unorm" | "bgra8unorm-srgb" | "depth16unorm" | "depth24plus" | "depth24plus-stencil8" | "depth32float" | "depth32float-stencil8" | "eac-r11snorm" | "eac-r11unorm" | "eac-rg11snorm" | "eac-rg11unorm" | "etc2-rgb8a1unorm" | "etc2-rgb8a1unorm-srgb" | "etc2-rgb8unorm" | "etc2-rgb8unorm-srgb" | "etc2-rgba8unorm" | "etc2-rgba8unorm-srgb" | "r16float" | "r16sint" | "r16snorm" | "r16uint" | "r16unorm" | "r32float" | "r32sint" | "r32uint" | "r8sint" | "r8snorm" | "r8uint" | "r8unorm" | "rg11b10ufloat" | "rg16float" | "rg16sint" | "rg16snorm" | "rg16uint" | "rg16unorm" | "rg32float" | "rg32sint" | "rg32uint" | "rg8sint" | "rg8snorm" | "rg8uint" | "rg8unorm" | "rgb10a2uint" | "rgb10a2unorm" | "rgb9e5ufloat" | "rgba16float" | "rgba16sint" | "rgba16snorm" | "rgba16uint" | "rgba16unorm" | "rgba32float" | "rgba32sint" | "rgba32uint" | "rgba8sint" | "rgba8snorm" | "rgba8uint" | "rgba8unorm" | "rgba8unorm-srgb" | "stencil8";
+GPUTextureSampleType	enum GPUTextureSampleType { "float", "unfilterable-float", "depth", "sint", "uint" };	type GPUTextureSampleType = "depth" | "float" | "sint" | "uint" | "unfilterable-float";
+GPUTextureUsage	namespace GPUTextureUsage {};	declare namespace GPUTextureUsage {
+GPUTextureUsage.COPY_SRC	const GPUFlagsConstant COPY_SRC = 0x01;	namespace
+GPUTextureUsage.COPY_DST	const GPUFlagsConstant COPY_DST = 0x02;	namespace
+GPUTextureUsage.TEXTURE_BINDING	const GPUFlagsConstant TEXTURE_BINDING = 0x04;	namespace
+GPUTextureUsage.STORAGE_BINDING	const GPUFlagsConstant STORAGE_BINDING = 0x08;	namespace
+GPUTextureUsage.RENDER_ATTACHMENT	const GPUFlagsConstant RENDER_ATTACHMENT = 0x10;	namespace
+GPUTextureUsage.TRANSIENT_ATTACHMENT	const GPUFlagsConstant TRANSIENT_ATTACHMENT = 0x20;	namespace
+GPUTextureUsageFlags	typedef [EnforceRange] unsigned long GPUTextureUsageFlags;	type GPUTextureUsageFlags = number;
+GPUTextureView	interface GPUTextureView {};	interface GPUTextureView extends GPUObjectBase {
+GPUTextureView.label	attribute USVString label;	label: string;
+GPUTextureViewDescriptor	dictionary GPUTextureViewDescriptor : GPUObjectDescriptorBase {};	interface GPUTextureViewDescriptor extends GPUObjectDescriptorBase {
+GPUTextureViewDescriptor.format	GPUTextureFormat format;	format?: GPUTextureFormat;
+GPUTextureViewDescriptor.dimension	GPUTextureViewDimension dimension;	dimension?: GPUTextureViewDimension;
+GPUTextureViewDescriptor.usage	GPUTextureUsageFlags usage = 0;	usage?: GPUTextureUsageFlags;
+GPUTextureViewDescriptor.aspect	GPUTextureAspect aspect = "all";	aspect?: GPUTextureAspect;
+GPUTextureViewDescriptor.baseMipLevel	GPUIntegerCoordinate baseMipLevel = 0;	baseMipLevel?: GPUIntegerCoordinate;
+GPUTextureViewDescriptor.mipLevelCount	GPUIntegerCoordinate mipLevelCount;	mipLevelCount?: GPUIntegerCoordinate;
+GPUTextureViewDescriptor.baseArrayLayer	GPUIntegerCoordinate baseArrayLayer = 0;	baseArrayLayer?: GPUIntegerCoordinate;
+GPUTextureViewDescriptor.arrayLayerCount	GPUIntegerCoordinate arrayLayerCount;	arrayLayerCount?: GPUIntegerCoordinate;
+GPUTextureViewDescriptor.swizzle	DOMString swizzle = "rgba";	swizzle?: string;
+GPUTextureViewDimension	enum GPUTextureViewDimension { "1d", "2d", "2d-array", "cube", "cube-array", "3d" };	type GPUTextureViewDimension = "1d" | "2d" | "2d-array" | "3d" | "cube" | "cube-array";
+GPUUncapturedErrorEvent	interface GPUUncapturedErrorEvent : Event {};	interface GPUUncapturedErrorEvent extends Event {
+GPUUncapturedErrorEvent.new	constructor(DOMString type, GPUUncapturedErrorEventInit gpuUncapturedErrorEventInitDict);	new(type: string, gpuUncapturedErrorEventInitDict: GPUUncapturedErrorEventInit): GPUUncapturedErrorEvent;
+GPUUncapturedErrorEvent.error	readonly attribute GPUError error;	readonly error: GPUError;
+GPUUncapturedErrorEventInit	dictionary GPUUncapturedErrorEventInit : EventInit {};	interface GPUUncapturedErrorEventInit extends EventInit {
+GPUUncapturedErrorEventInit.error	required GPUError error;	error: GPUError;
+GPUValidationError	interface GPUValidationError : GPUError {};	interface GPUValidationError extends GPUError {
+GPUValidationError.new	constructor(DOMString message);	new(message: string): GPUValidationError;
+GPUVertexAttribute	dictionary GPUVertexAttribute {};	interface GPUVertexAttribute {
+GPUVertexAttribute.format	required GPUVertexFormat format;	format: GPUVertexFormat;
+GPUVertexAttribute.offset	required GPUSize64 offset;	offset: GPUSize64;
+GPUVertexAttribute.shaderLocation	required GPUIndex32 shaderLocation;	shaderLocation: GPUIndex32;
+GPUVertexBufferLayout	dictionary GPUVertexBufferLayout {};	interface GPUVertexBufferLayout {
+GPUVertexBufferLayout.arrayStride	required GPUSize64 arrayStride;	arrayStride: GPUSize64;
+GPUVertexBufferLayout.stepMode	GPUVertexStepMode stepMode = "vertex";	stepMode?: GPUVertexStepMode;
+GPUVertexBufferLayout.attributes	required sequence<GPUVertexAttribute> attributes;	attributes: GPUVertexAttribute[];
+GPUVertexFormat	enum GPUVertexFormat { "uint8", "uint8x2", "uint8x4", "sint8", "sint8x2", "sint8x4", "unorm8", "unorm8x2", "unorm8x4", "snorm8", "snorm8x2", "snorm8x4", "uint16", "uint16x2", "uint16x4", "sint16", "sint16x2", "sint16x4", "unorm16", "unorm16x2", "unorm16x4", "snorm16", "snorm16x2", "snorm16x4", "float16", "float16x2", "float16x4", "float32", "float32x2", "float32x3", "float32x4", "uint32", "uint32x2", "uint32x3", "uint32x4", "sint32", "sint32x2", "sint32x3", "sint32x4", "unorm10-10-10-2", "unorm8x4-bgra", "snorm10-10-10-2" };	type GPUVertexFormat = "float16" | "float16x2" | "float16x4" | "float32" | "float32x2" | "float32x3" | "float32x4" | "sint16" | "sint16x2" | "sint16x4" | "sint32" | "sint32x2" | "sint32x3" | "sint32x4" | "sint8" | "sint8x2" | "sint8x4" | "snorm10-10-10-2" | "snorm16" | "snorm16x2" | "snorm16x4" | "snorm8" | "snorm8x2" | "snorm8x4" | "uint16" | "uint16x2" | "uint16x4" | "uint32" | "uint32x2" | "uint32x3" | "uint32x4" | "uint8" | "uint8x2" | "uint8x4" | "unorm10-10-10-2" | "unorm16" | "unorm16x2" | "unorm16x4" | "unorm8" | "unorm8x2" | "unorm8x4" | "unorm8x4-bgra";
+GPUVertexState	dictionary GPUVertexState : GPUProgrammableStage {};	interface GPUVertexState extends GPUProgrammableStage {
+GPUVertexState.buffers	sequence<GPUVertexBufferLayout?> buffers = [];	buffers?: (GPUVertexBufferLayout | null)[];
+GPUVertexStepMode	enum GPUVertexStepMode { "vertex", "instance" };	type GPUVertexStepMode = "instance" | "vertex";
+WGSLLanguageFeatures	interface WGSLLanguageFeatures {};	interface WGSLLanguageFeatures {
+WGSLLanguageFeatures.setlike	readonly setlike<DOMString>;	forEach(callbackfn: (value: string, key: string, parent: WGSLLanguageFeatures) => void, thisArg?: any): void;

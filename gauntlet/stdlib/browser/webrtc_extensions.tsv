@@ -1,0 +1,2 @@
+RTCEncodingOptions	dictionary RTCEncodingOptions {};	interface RTCEncodingOptions {
+RTCEncodingOptions.keyFrame	boolean keyFrame = false;	keyFrame?: boolean;

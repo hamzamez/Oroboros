@@ -1,0 +1,39 @@
+module browser/IntersectionObserver {
+    pub fn new(callback ∈ browser.IntersectionObserverCallback) (browser.IntersectionObserver) { host expr "new IntersectionObserver(${callback})" }
+    pub fn new2(callback ∈ browser.IntersectionObserverCallback, options ∈ browser.IntersectionObserverInit) (browser.IntersectionObserver) { host expr "new IntersectionObserver(${callback}, ${options})" }
+    pub fn root(self ∈ browser.IntersectionObserver) (Option(browser.Value)) { host expr "${self}.root" }
+    pub fn rootMargin(self ∈ browser.IntersectionObserver) (String) { host expr "${self}.rootMargin" }
+    pub fn scrollMargin(self ∈ browser.IntersectionObserver) (String) { host expr "${self}.scrollMargin" }
+    pub fn thresholds(self ∈ browser.IntersectionObserver) (Array(F64)) { host expr "${self}.thresholds" }
+    pub fn observe(self ∈ browser.IntersectionObserver, target ∈ browser.Element) () { host stmt "${self}.observe(${target})" }
+    pub fn unobserve(self ∈ browser.IntersectionObserver, target ∈ browser.Element) () { host stmt "${self}.unobserve(${target})" }
+    pub fn disconnect(self ∈ browser.IntersectionObserver) () { host stmt "${self}.disconnect()" }
+    pub fn takeRecords(self ∈ browser.IntersectionObserver) (r ∈ Array(browser.IntersectionObserverEntry)) ensure r ↦ _ { host expr "${self}.takeRecords()" }
+}
+
+module browser/IntersectionObserverEntry {
+    // new: IntersectionObserverEntryInit is in no two engines
+    pub fn time(self ∈ browser.IntersectionObserverEntry) (F64) { host expr "${self}.time" }
+    pub fn rootBounds(self ∈ browser.IntersectionObserverEntry) (Option(browser.DOMRectReadOnly)) { host expr "${self}.rootBounds" }
+    pub fn boundingClientRect(self ∈ browser.IntersectionObserverEntry) (browser.DOMRectReadOnly) { host expr "${self}.boundingClientRect" }
+    pub fn intersectionRect(self ∈ browser.IntersectionObserverEntry) (browser.DOMRectReadOnly) { host expr "${self}.intersectionRect" }
+    pub fn isIntersecting(self ∈ browser.IntersectionObserverEntry) (Bool) { host expr "${self}.isIntersecting" }
+    pub fn intersectionRatio(self ∈ browser.IntersectionObserverEntry) (F64) { host expr "${self}.intersectionRatio" }
+    pub fn target(self ∈ browser.IntersectionObserverEntry) (browser.Element) { host expr "${self}.target" }
+}
+
+module browser/IntersectionObserverInit {
+    pub fn new() (browser.IntersectionObserverInit) { host expr "({})" }
+    pub fn root(self ∈ browser.IntersectionObserverInit) (Option(browser.Value)) { host expr "(${self}.root ?? null)" }
+    pub fn set_root(self ∈ browser.IntersectionObserverInit, value ∈ browser.Element) () { host stmt "${self}.root = ${value}" }
+    pub fn set_root_Document(self ∈ browser.IntersectionObserverInit, value ∈ browser.Document) () { host stmt "${self}.root = ${value}" }
+    pub fn set_root_null(self ∈ browser.IntersectionObserverInit) () { host stmt "${self}.root = null" }
+    pub fn rootMargin(self ∈ browser.IntersectionObserverInit) (Option(String)) { host expr "(${self}.rootMargin ?? null)" }
+    pub fn set_rootMargin(self ∈ browser.IntersectionObserverInit, value ∈ String) () { host stmt "${self}.rootMargin = ${value}" }
+    pub fn scrollMargin(self ∈ browser.IntersectionObserverInit) (Option(String)) { host expr "(${self}.scrollMargin ?? null)" }
+    pub fn set_scrollMargin(self ∈ browser.IntersectionObserverInit, value ∈ String) () { host stmt "${self}.scrollMargin = ${value}" }
+    pub fn threshold(self ∈ browser.IntersectionObserverInit) (Option(browser.Value)) { host expr "(${self}.threshold ?? null)" }
+    pub fn set_threshold(self ∈ browser.IntersectionObserverInit, value ∈ F64) () { host stmt "${self}.threshold = ${value}" }
+    pub fn set_threshold_F64s(self ∈ browser.IntersectionObserverInit, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.threshold = ${value}" }
+}
+

@@ -1,0 +1,5 @@
+module browser/CanvasCaptureMediaStreamTrack {
+    pub fn canvas(self ∈ browser.CanvasCaptureMediaStreamTrack) (browser.HTMLCanvasElement) { host expr "${self}.canvas" }
+    pub fn requestFrame(self ∈ browser.CanvasCaptureMediaStreamTrack) () { host stmt "${self}.requestFrame()" }
+}
+

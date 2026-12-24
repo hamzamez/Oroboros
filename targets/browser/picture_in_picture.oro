@@ -1,0 +1,18 @@
+module browser/PictureInPictureEvent {
+    pub fn new(type ∈ String, eventInitDict ∈ browser.PictureInPictureEventInit) (browser.PictureInPictureEvent) { host expr "new PictureInPictureEvent(${type}, ${eventInitDict})" }
+    pub fn pictureInPictureWindow(self ∈ browser.PictureInPictureEvent) (browser.PictureInPictureWindow) { host expr "${self}.pictureInPictureWindow" }
+}
+
+module browser/PictureInPictureEventInit {
+    pub fn new(pictureInPictureWindow ∈ browser.PictureInPictureWindow) (browser.PictureInPictureEventInit) { host expr "({ pictureInPictureWindow: ${pictureInPictureWindow} })" }
+    pub fn pictureInPictureWindow(self ∈ browser.PictureInPictureEventInit) (browser.PictureInPictureWindow) { host expr "${self}.pictureInPictureWindow" }
+    pub fn set_pictureInPictureWindow(self ∈ browser.PictureInPictureEventInit, value ∈ browser.PictureInPictureWindow) () { host stmt "${self}.pictureInPictureWindow = ${value}" }
+}
+
+module browser/PictureInPictureWindow {
+    pub fn width(self ∈ browser.PictureInPictureWindow) (-2^31..2^31-1) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.PictureInPictureWindow) (-2^31..2^31-1) { host expr "${self}.height" }
+    pub fn set_onresize(self ∈ browser.PictureInPictureWindow, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onresize = ${value}" }
+    pub fn set_onresize_null(self ∈ browser.PictureInPictureWindow) () { host stmt "${self}.onresize = null" }
+}
+

@@ -1,0 +1,43 @@
+Blob	interface Blob {};	interface Blob {
+Blob.new	constructor(optional sequence<BlobPart> blobParts, optional BlobPropertyBag options = {});	new(blobParts?: BlobPart[], options?: BlobPropertyBag): Blob;
+Blob.size	readonly attribute unsigned long long size;	readonly size: number;
+Blob.type	readonly attribute DOMString type;	readonly type: string;
+Blob.slice	Blob slice(optional [Clamp] long long start, optional [Clamp] long long end, optional DOMString contentType);	slice(start?: number, end?: number, contentType?: string): Blob;
+Blob.stream	ReadableStream stream();	stream(): ReadableStream<Uint8Array<ArrayBuffer>>;
+Blob.text	Promise<USVString> text();	text(): Promise<string>;
+Blob.arrayBuffer	Promise<ArrayBuffer> arrayBuffer();	arrayBuffer(): Promise<ArrayBuffer>;
+Blob.bytes	Promise<Uint8Array> bytes();	bytes(): Promise<Uint8Array<ArrayBuffer>>;
+BlobPart	typedef (BufferSource or Blob or USVString) BlobPart;	type BlobPart = BufferSource | Blob | string;
+BlobPropertyBag	dictionary BlobPropertyBag {};	interface BlobPropertyBag {
+BlobPropertyBag.type	DOMString type = "";	type?: string;
+BlobPropertyBag.endings	EndingType endings = "transparent";	endings?: EndingType;
+EndingType	enum EndingType { "transparent", "native" };	type EndingType = "native" | "transparent";
+File	interface File : Blob {};	interface File extends Blob {
+File.new	constructor(sequence<BlobPart> fileBits, USVString fileName, optional FilePropertyBag options = {});	new(fileBits: BlobPart[], fileName: string, options?: FilePropertyBag): File;
+File.name	readonly attribute DOMString name;	readonly name: string;
+File.lastModified	readonly attribute long long lastModified;	readonly lastModified: number;
+File.webkitRelativePath	readonly attribute USVString webkitRelativePath;	readonly webkitRelativePath: string;
+FileList	interface FileList {};	interface FileList {
+FileList.item	File? item(unsigned long index);	item(index: number): File | null;
+FileList.length	readonly attribute unsigned long length;	readonly length: number;
+FilePropertyBag	dictionary FilePropertyBag : BlobPropertyBag {};	interface FilePropertyBag extends BlobPropertyBag {
+FilePropertyBag.lastModified	long long lastModified;	lastModified?: number;
+FileReader	interface FileReader : EventTarget {};	interface FileReader extends EventTarget {
+FileReader.new	constructor();	new(): FileReader;
+FileReader.readAsArrayBuffer	undefined readAsArrayBuffer(Blob blob);	readAsArrayBuffer(blob: Blob): void;
+FileReader.readAsBinaryString	undefined readAsBinaryString(Blob blob);	readAsBinaryString(blob: Blob): void;
+FileReader.readAsText	undefined readAsText(Blob blob, optional DOMString encoding);	readAsText(blob: Blob, encoding?: string): void;
+FileReader.readAsDataURL	undefined readAsDataURL(Blob blob);	readAsDataURL(blob: Blob): void;
+FileReader.abort	undefined abort();	abort(): void;
+FileReader.EMPTY	const unsigned short EMPTY = 0;	readonly EMPTY: 0;
+FileReader.LOADING	const unsigned short LOADING = 1;	readonly LOADING: 1;
+FileReader.DONE	const unsigned short DONE = 2;	readonly DONE: 2;
+FileReader.readyState	readonly attribute unsigned short readyState;	readonly readyState: 0 | 1 | 2;
+FileReader.result	readonly attribute (DOMString or ArrayBuffer)? result;	readonly result: string | ArrayBuffer | null;
+FileReader.error	readonly attribute DOMException? error;	readonly error: DOMException | null;
+FileReader.onloadstart	attribute EventHandler onloadstart;	onloadstart: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null;
+FileReader.onprogress	attribute EventHandler onprogress;	onprogress: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null;
+FileReader.onload	attribute EventHandler onload;	onload: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null;
+FileReader.onabort	attribute EventHandler onabort;	onabort: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null;
+FileReader.onerror	attribute EventHandler onerror;	onerror: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null;
+FileReader.onloadend	attribute EventHandler onloadend;	onloadend: ((this: FileReader, ev: ProgressEvent<FileReader>) => any) | null;

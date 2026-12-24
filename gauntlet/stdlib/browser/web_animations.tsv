@@ -1,0 +1,89 @@
+Animation	interface Animation : EventTarget {};	interface Animation extends EventTarget {
+Animation.startTime	attribute CSSNumberish? startTime;	startTime: CSSNumberish | null;
+Animation.currentTime	attribute CSSNumberish? currentTime;	currentTime: CSSNumberish | null;
+Animation.overallProgress	readonly attribute double? overallProgress;	readonly overallProgress: number | null;
+Animation.new	constructor(optional AnimationEffect? effect = null, optional AnimationTimeline? timeline);	new(effect?: AnimationEffect | null, timeline?: AnimationTimeline | null): Animation;
+Animation.id	attribute DOMString id;	id: string;
+Animation.effect	attribute AnimationEffect? effect;	effect: AnimationEffect | null;
+Animation.timeline	attribute AnimationTimeline? timeline;	timeline: AnimationTimeline | null;
+Animation.playbackRate	attribute double playbackRate;	playbackRate: number;
+Animation.playState	readonly attribute AnimationPlayState playState;	readonly playState: AnimationPlayState;
+Animation.replaceState	readonly attribute AnimationReplaceState replaceState;	readonly replaceState: AnimationReplaceState;
+Animation.pending	readonly attribute boolean pending;	readonly pending: boolean;
+Animation.ready	readonly attribute Promise<Animation> ready;	readonly ready: Promise<Animation>;
+Animation.finished	readonly attribute Promise<Animation> finished;	readonly finished: Promise<Animation>;
+Animation.onfinish	attribute EventHandler onfinish;	onfinish: ((this: Animation, ev: AnimationPlaybackEvent) => any) | null;
+Animation.oncancel	attribute EventHandler oncancel;	oncancel: ((this: Animation, ev: AnimationPlaybackEvent) => any) | null;
+Animation.onremove	attribute EventHandler onremove;	onremove: ((this: Animation, ev: AnimationPlaybackEvent) => any) | null;
+Animation.cancel	undefined cancel();	cancel(): void;
+Animation.finish	undefined finish();	finish(): void;
+Animation.play	undefined play();	play(): void;
+Animation.pause	undefined pause();	pause(): void;
+Animation.updatePlaybackRate	undefined updatePlaybackRate(double playbackRate);	updatePlaybackRate(playbackRate: number): void;
+Animation.reverse	undefined reverse();	reverse(): void;
+Animation.persist	undefined persist();	persist(): void;
+Animation.commitStyles	undefined commitStyles();	commitStyles(): void;
+AnimationEffect	interface AnimationEffect {};	interface AnimationEffect {
+AnimationEffect.getTiming	EffectTiming getTiming();	getTiming(): EffectTiming;
+AnimationEffect.getComputedTiming	ComputedEffectTiming getComputedTiming();	getComputedTiming(): ComputedEffectTiming;
+AnimationEffect.updateTiming	undefined updateTiming(optional OptionalEffectTiming timing = {});	updateTiming(timing?: OptionalEffectTiming): void;
+AnimationPlayState	enum AnimationPlayState { "idle", "running", "paused", "finished" };	type AnimationPlayState = "finished" | "idle" | "paused" | "running";
+AnimationReplaceState	enum AnimationReplaceState { "active", "removed", "persisted" };	type AnimationReplaceState = "active" | "persisted" | "removed";
+AnimationTimeline	interface AnimationTimeline {};	interface AnimationTimeline {
+AnimationTimeline.currentTime	readonly attribute CSSNumberish? currentTime;	readonly currentTime: CSSNumberish | null;
+AnimationTimeline.duration	readonly attribute CSSNumberish? duration;	readonly duration: CSSNumberish | null;
+CompositeOperation	enum CompositeOperation { "replace", "add", "accumulate" };	type CompositeOperation = "accumulate" | "add" | "replace";
+CompositeOperationOrAuto	enum CompositeOperationOrAuto { "replace", "add", "accumulate", "auto" };	type CompositeOperationOrAuto = "accumulate" | "add" | "auto" | "replace";
+ComputedEffectTiming	dictionary ComputedEffectTiming : EffectTiming {};	interface ComputedEffectTiming extends EffectTiming {
+ComputedEffectTiming.startTime	CSSNumberish startTime;	startTime?: CSSNumberish;
+ComputedEffectTiming.endTime	CSSNumberish endTime;	endTime?: CSSNumberish;
+ComputedEffectTiming.activeDuration	CSSNumberish activeDuration;	activeDuration?: CSSNumberish;
+ComputedEffectTiming.localTime	CSSNumberish? localTime;	localTime?: CSSNumberish | null;
+ComputedEffectTiming.progress	double? progress;	progress?: number | null;
+ComputedEffectTiming.currentIteration	unrestricted double? currentIteration;	currentIteration?: number | null;
+DocumentTimeline	interface DocumentTimeline : AnimationTimeline {};	interface DocumentTimeline extends AnimationTimeline {
+DocumentTimeline.new	constructor(optional DocumentTimelineOptions options = {});	new(options?: DocumentTimelineOptions): DocumentTimeline;
+DocumentTimelineOptions	dictionary DocumentTimelineOptions {};	interface DocumentTimelineOptions {
+DocumentTimelineOptions.originTime	DOMHighResTimeStamp originTime = 0;	originTime?: DOMHighResTimeStamp;
+EffectTiming	dictionary EffectTiming {};	interface EffectTiming {
+EffectTiming.delay	double delay;	delay?: number;
+EffectTiming.endDelay	double endDelay;	endDelay?: number;
+EffectTiming.playbackRate	double playbackRate = 1.0;	playbackRate?: number;
+EffectTiming.duration	(unrestricted double or CSSNumericValue or DOMString) duration = "auto";	duration?: number | CSSNumericValue | string;
+EffectTiming.fill	FillMode fill = "auto";	fill?: FillMode;
+EffectTiming.iterationStart	double iterationStart = 0.0;	iterationStart?: number;
+EffectTiming.iterations	unrestricted double iterations = 1.0;	iterations?: number;
+EffectTiming.direction	PlaybackDirection direction = "normal";	direction?: PlaybackDirection;
+EffectTiming.easing	DOMString easing = "linear";	easing?: string;
+FillMode	enum FillMode { "none", "forwards", "backwards", "both", "auto" };	type FillMode = "auto" | "backwards" | "both" | "forwards" | "none";
+GetAnimationsOptions	dictionary GetAnimationsOptions {};	interface GetAnimationsOptions {
+GetAnimationsOptions.subtree	boolean subtree = false;	subtree?: boolean;
+KeyframeAnimationOptions	dictionary KeyframeAnimationOptions : KeyframeEffectOptions {};	interface KeyframeAnimationOptions extends KeyframeEffectOptions {
+KeyframeAnimationOptions.rangeStart	(TimelineRangeOffset or CSSNumericValue or CSSKeywordValue or DOMString) rangeStart = "normal";	rangeStart?: TimelineRangeOffset | CSSNumericValue | CSSKeywordValue | string;
+KeyframeAnimationOptions.rangeEnd	(TimelineRangeOffset or CSSNumericValue or CSSKeywordValue or DOMString) rangeEnd = "normal";	rangeEnd?: TimelineRangeOffset | CSSNumericValue | CSSKeywordValue | string;
+KeyframeAnimationOptions.id	DOMString id = "";	id?: string;
+KeyframeAnimationOptions.timeline	AnimationTimeline? timeline;	timeline?: AnimationTimeline | null;
+KeyframeEffect	interface KeyframeEffect : AnimationEffect {};	interface KeyframeEffect extends AnimationEffect {
+KeyframeEffect.iterationComposite	attribute IterationCompositeOperation iterationComposite;	iterationComposite: IterationCompositeOperation;
+KeyframeEffect.new	constructor(Element? target, object? keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {});	new(target: Element | null, keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeEffectOptions): KeyframeEffect; ┃ new(source: KeyframeEffect): KeyframeEffect;
+KeyframeEffect.new	constructor(KeyframeEffect source);	new(target: Element | null, keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeEffectOptions): KeyframeEffect; ┃ new(source: KeyframeEffect): KeyframeEffect;
+KeyframeEffect.target	attribute Element? target;	target: Element | null;
+KeyframeEffect.pseudoElement	attribute CSSOMString? pseudoElement;	pseudoElement: string | null;
+KeyframeEffect.composite	attribute CompositeOperation composite;	composite: CompositeOperation;
+KeyframeEffect.getKeyframes	sequence<object> getKeyframes();	getKeyframes(): ComputedKeyframe[];
+KeyframeEffect.setKeyframes	undefined setKeyframes(object? keyframes);	setKeyframes(keyframes: Keyframe[] | PropertyIndexedKeyframes | null): void;
+KeyframeEffectOptions	dictionary KeyframeEffectOptions : EffectTiming {};	interface KeyframeEffectOptions extends EffectTiming {
+KeyframeEffectOptions.iterationComposite	IterationCompositeOperation iterationComposite = "replace";	iterationComposite?: IterationCompositeOperation;
+KeyframeEffectOptions.composite	CompositeOperation composite = "replace";	composite?: CompositeOperation;
+KeyframeEffectOptions.pseudoElement	CSSOMString? pseudoElement = null;	pseudoElement?: string | null;
+OptionalEffectTiming	dictionary OptionalEffectTiming {};	interface OptionalEffectTiming {
+OptionalEffectTiming.playbackRate	double playbackRate;	playbackRate?: number;
+OptionalEffectTiming.delay	double delay;	delay?: number;
+OptionalEffectTiming.endDelay	double endDelay;	endDelay?: number;
+OptionalEffectTiming.fill	FillMode fill;	fill?: FillMode;
+OptionalEffectTiming.iterationStart	double iterationStart;	iterationStart?: number;
+OptionalEffectTiming.iterations	unrestricted double iterations;	iterations?: number;
+OptionalEffectTiming.duration	(unrestricted double or DOMString) duration;	duration?: number | string;
+OptionalEffectTiming.direction	PlaybackDirection direction;	direction?: PlaybackDirection;
+OptionalEffectTiming.easing	DOMString easing;	easing?: string;
+PlaybackDirection	enum PlaybackDirection { "normal", "reverse", "alternate", "alternate-reverse" };	type PlaybackDirection = "alternate" | "alternate-reverse" | "normal" | "reverse";

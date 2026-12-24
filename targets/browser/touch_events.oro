@@ -1,0 +1,82 @@
+module browser/Touch {
+    pub fn new(touchInitDict ∈ browser.TouchInit) (browser.Touch) { host expr "new Touch(${touchInitDict})" }
+    pub fn identifier(self ∈ browser.Touch) (-2^31..2^31-1) { host expr "${self}.identifier" }
+    pub fn target(self ∈ browser.Touch) (browser.EventTarget) { host expr "${self}.target" }
+    pub fn screenX(self ∈ browser.Touch) (F64) { host expr "${self}.screenX" }
+    pub fn screenY(self ∈ browser.Touch) (F64) { host expr "${self}.screenY" }
+    pub fn clientX(self ∈ browser.Touch) (F64) { host expr "${self}.clientX" }
+    pub fn clientY(self ∈ browser.Touch) (F64) { host expr "${self}.clientY" }
+    pub fn pageX(self ∈ browser.Touch) (F64) { host expr "${self}.pageX" }
+    pub fn pageY(self ∈ browser.Touch) (F64) { host expr "${self}.pageY" }
+    pub fn radiusX(self ∈ browser.Touch) (F64) { host expr "${self}.radiusX" }
+    pub fn radiusY(self ∈ browser.Touch) (F64) { host expr "${self}.radiusY" }
+    pub fn rotationAngle(self ∈ browser.Touch) (F64) { host expr "${self}.rotationAngle" }
+    pub fn force(self ∈ browser.Touch) (F64) { host expr "${self}.force" }
+}
+
+module browser/TouchEvent {
+    pub fn new(type ∈ String) (browser.TouchEvent) { host expr "new TouchEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.TouchEventInit) (browser.TouchEvent) { host expr "new TouchEvent(${type}, ${eventInitDict})" }
+    pub fn touches(self ∈ browser.TouchEvent) (browser.TouchList) { host expr "${self}.touches" }
+    pub fn targetTouches(self ∈ browser.TouchEvent) (browser.TouchList) { host expr "${self}.targetTouches" }
+    pub fn changedTouches(self ∈ browser.TouchEvent) (browser.TouchList) { host expr "${self}.changedTouches" }
+    pub fn altKey(self ∈ browser.TouchEvent) (Bool) { host expr "${self}.altKey" }
+    pub fn metaKey(self ∈ browser.TouchEvent) (Bool) { host expr "${self}.metaKey" }
+    pub fn ctrlKey(self ∈ browser.TouchEvent) (Bool) { host expr "${self}.ctrlKey" }
+    pub fn shiftKey(self ∈ browser.TouchEvent) (Bool) { host expr "${self}.shiftKey" }
+}
+
+module browser/TouchEventInit {
+    pub fn new() (browser.TouchEventInit) { host expr "({})" }
+    pub fn touches(self ∈ browser.TouchEventInit) (r ∈ Option(Array(browser.Touch))) ensure r ↦ _ { host expr "(${self}.touches ?? null)" }
+    pub fn set_touches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value && value' ↦ _ { host stmt "${self}.touches = ${value}" }
+    pub fn targetTouches(self ∈ browser.TouchEventInit) (r ∈ Option(Array(browser.Touch))) ensure r ↦ _ { host expr "(${self}.targetTouches ?? null)" }
+    pub fn set_targetTouches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value && value' ↦ _ { host stmt "${self}.targetTouches = ${value}" }
+    pub fn changedTouches(self ∈ browser.TouchEventInit) (r ∈ Option(Array(browser.Touch))) ensure r ↦ _ { host expr "(${self}.changedTouches ?? null)" }
+    pub fn set_changedTouches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value && value' ↦ _ { host stmt "${self}.changedTouches = ${value}" }
+}
+
+module browser/TouchInit {
+    pub fn new(identifier ∈ -2^31..2^31-1, target ∈ browser.EventTarget) (browser.TouchInit) { host expr "({ identifier: ${identifier}, target: ${target} })" }
+    pub fn identifier(self ∈ browser.TouchInit) (-2^31..2^31-1) { host expr "${self}.identifier" }
+    pub fn set_identifier(self ∈ browser.TouchInit, value ∈ -2^31..2^31-1) () { host stmt "${self}.identifier = ${value}" }
+    pub fn target(self ∈ browser.TouchInit) (browser.EventTarget) { host expr "${self}.target" }
+    pub fn set_target(self ∈ browser.TouchInit, value ∈ browser.EventTarget) () { host stmt "${self}.target = ${value}" }
+    pub fn clientX(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.clientX ?? null)" }
+    pub fn set_clientX(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.clientX = ${value}" }
+    pub fn clientY(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.clientY ?? null)" }
+    pub fn set_clientY(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.clientY = ${value}" }
+    pub fn screenX(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.screenX ?? null)" }
+    pub fn set_screenX(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.screenX = ${value}" }
+    pub fn screenY(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.screenY ?? null)" }
+    pub fn set_screenY(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.screenY = ${value}" }
+    pub fn pageX(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.pageX ?? null)" }
+    pub fn set_pageX(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.pageX = ${value}" }
+    pub fn pageY(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.pageY ?? null)" }
+    pub fn set_pageY(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.pageY = ${value}" }
+    pub fn radiusX(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.radiusX ?? null)" }
+    pub fn set_radiusX(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.radiusX = ${value}" }
+    pub fn radiusY(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.radiusY ?? null)" }
+    pub fn set_radiusY(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.radiusY = ${value}" }
+    pub fn rotationAngle(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.rotationAngle ?? null)" }
+    pub fn set_rotationAngle(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.rotationAngle = ${value}" }
+    pub fn force(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.force ?? null)" }
+    pub fn set_force(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.force = ${value}" }
+    pub fn altitudeAngle(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.altitudeAngle ?? null)" }
+    pub fn set_altitudeAngle(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.altitudeAngle = ${value}" }
+    pub fn azimuthAngle(self ∈ browser.TouchInit) (Option(F64)) { host expr "(${self}.azimuthAngle ?? null)" }
+    pub fn set_azimuthAngle(self ∈ browser.TouchInit, value ∈ F64) () { host stmt "${self}.azimuthAngle = ${value}" }
+    pub fn touchType(self ∈ browser.TouchInit) (Option(browser.TouchType)) { host expr "(${self}.touchType ?? null)" }
+    pub fn set_touchType(self ∈ browser.TouchInit, value ∈ browser.TouchType) () { host stmt "${self}.touchType = ${value}" }
+}
+
+module browser/TouchList {
+    pub fn length(self ∈ browser.TouchList) (0..2^32-1) { host expr "${self}.length" }
+    pub fn item(self ∈ browser.TouchList, index ∈ 0..2^32-1) (Option(browser.Touch)) { host expr "${self}.item(${index})" }
+}
+
+module browser/TouchType {
+    pub fn direct() (browser.TouchType) pure { host expr "\"direct\"" }
+    pub fn stylus() (browser.TouchType) pure { host expr "\"stylus\"" }
+}
+

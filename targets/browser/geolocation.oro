@@ -1,0 +1,49 @@
+module browser/Geolocation {
+    pub fn getCurrentPosition(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) () { host stmt "${self}.getCurrentPosition(${successCallback})" }
+    pub fn getCurrentPosition2(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback) () { host stmt "${self}.getCurrentPosition(${successCallback}, ${errorCallback})" }
+    pub fn getCurrentPosition2_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) () { host stmt "${self}.getCurrentPosition(${successCallback}, null)" }
+    pub fn getCurrentPosition3(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback, options ∈ browser.PositionOptions) () { host stmt "${self}.getCurrentPosition(${successCallback}, ${errorCallback}, ${options})" }
+    pub fn getCurrentPosition3_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, options ∈ browser.PositionOptions) () { host stmt "${self}.getCurrentPosition(${successCallback}, null, ${options})" }
+    pub fn watchPosition(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback})" }
+    pub fn watchPosition2(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, ${errorCallback})" }
+    pub fn watchPosition2_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, null)" }
+    pub fn watchPosition3(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, errorCallback ∈ browser.PositionErrorCallback, options ∈ browser.PositionOptions) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, ${errorCallback}, ${options})" }
+    pub fn watchPosition3_null(self ∈ browser.Geolocation, successCallback ∈ browser.PositionCallback, options ∈ browser.PositionOptions) (-2^31..2^31-1) { host expr "${self}.watchPosition(${successCallback}, null, ${options})" }
+    pub fn clearWatch(self ∈ browser.Geolocation, watchId ∈ -2^31..2^31-1) () { host stmt "${self}.clearWatch(${watchId})" }
+}
+
+module browser/GeolocationCoordinates {
+    pub fn accuracy(self ∈ browser.GeolocationCoordinates) (F64) { host expr "${self}.accuracy" }
+    pub fn latitude(self ∈ browser.GeolocationCoordinates) (F64) { host expr "${self}.latitude" }
+    pub fn longitude(self ∈ browser.GeolocationCoordinates) (F64) { host expr "${self}.longitude" }
+    pub fn altitude(self ∈ browser.GeolocationCoordinates) (Option(F64)) { host expr "${self}.altitude" }
+    pub fn altitudeAccuracy(self ∈ browser.GeolocationCoordinates) (Option(F64)) { host expr "${self}.altitudeAccuracy" }
+    pub fn heading(self ∈ browser.GeolocationCoordinates) (Option(F64)) { host expr "${self}.heading" }
+    pub fn speed(self ∈ browser.GeolocationCoordinates) (Option(F64)) { host expr "${self}.speed" }
+    pub fn toJSON(self ∈ browser.GeolocationCoordinates) (browser.Value) { host expr "${self}.toJSON()" }
+}
+
+module browser/GeolocationPosition {
+    pub fn coords(self ∈ browser.GeolocationPosition) (browser.GeolocationCoordinates) { host expr "${self}.coords" }
+    pub fn timestamp(self ∈ browser.GeolocationPosition) (0..2^53-1) { host expr "${self}.timestamp" }
+    pub fn toJSON(self ∈ browser.GeolocationPosition) (browser.Value) { host expr "${self}.toJSON()" }
+}
+
+module browser/GeolocationPositionError {
+    pub fn PERMISSION_DENIED() (1..1) pure { host expr "GeolocationPositionError.PERMISSION_DENIED" }
+    pub fn POSITION_UNAVAILABLE() (2..2) pure { host expr "GeolocationPositionError.POSITION_UNAVAILABLE" }
+    pub fn TIMEOUT() (3..3) pure { host expr "GeolocationPositionError.TIMEOUT" }
+    pub fn code(self ∈ browser.GeolocationPositionError) (0..65535) { host expr "${self}.code" }
+    pub fn message(self ∈ browser.GeolocationPositionError) (String) { host expr "${self}.message" }
+}
+
+module browser/PositionOptions {
+    pub fn new() (browser.PositionOptions) { host expr "({})" }
+    pub fn enableHighAccuracy(self ∈ browser.PositionOptions) (Option(Bool)) { host expr "(${self}.enableHighAccuracy ?? null)" }
+    pub fn set_enableHighAccuracy(self ∈ browser.PositionOptions, value ∈ Bool) () { host stmt "${self}.enableHighAccuracy = ${value}" }
+    pub fn timeout(self ∈ browser.PositionOptions) (Option(0..2^32-1)) { host expr "(${self}.timeout ?? null)" }
+    pub fn set_timeout(self ∈ browser.PositionOptions, value ∈ 0..2^32-1) () { host stmt "${self}.timeout = ${value}" }
+    pub fn maximumAge(self ∈ browser.PositionOptions) (Option(0..2^32-1)) { host expr "(${self}.maximumAge ?? null)" }
+    pub fn set_maximumAge(self ∈ browser.PositionOptions, value ∈ 0..2^32-1) () { host stmt "${self}.maximumAge = ${value}" }
+}
+

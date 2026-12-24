@@ -1,0 +1,35 @@
+AllowSharedBufferSource	typedef (ArrayBuffer or SharedArrayBuffer or [AllowShared] ArrayBufferView) AllowSharedBufferSource;	type AllowSharedBufferSource = ArrayBufferLike | ArrayBufferView<ArrayBufferLike>;
+ArrayBufferView	typedef (Int8Array or Int16Array or Int32Array or Uint8Array or Uint16Array or Uint32Array or Uint8ClampedArray or BigInt64Array or BigUint64Array or Float16Array or Float32Array or Float64Array or DataView) ArrayBufferView;	
+BufferSource	typedef (ArrayBuffer or ArrayBufferView) BufferSource;	type BufferSource = ArrayBuffer | ArrayBufferView<ArrayBuffer>;
+DOMException	interface DOMException {};	interface DOMException extends Error {
+DOMException.new	constructor(optional DOMString message = "", optional DOMString name = "Error");	new(message?: string, name?: string): DOMException;
+DOMException.name	readonly attribute DOMString name;	readonly name: string;
+DOMException.message	readonly attribute DOMString message;	readonly message: string;
+DOMException.code	readonly attribute unsigned short code;	readonly code: number;
+DOMException.INDEX_SIZE_ERR	const unsigned short INDEX_SIZE_ERR = 1;	readonly INDEX_SIZE_ERR: 1;
+DOMException.DOMSTRING_SIZE_ERR	const unsigned short DOMSTRING_SIZE_ERR = 2;	readonly DOMSTRING_SIZE_ERR: 2;
+DOMException.HIERARCHY_REQUEST_ERR	const unsigned short HIERARCHY_REQUEST_ERR = 3;	readonly HIERARCHY_REQUEST_ERR: 3;
+DOMException.WRONG_DOCUMENT_ERR	const unsigned short WRONG_DOCUMENT_ERR = 4;	readonly WRONG_DOCUMENT_ERR: 4;
+DOMException.INVALID_CHARACTER_ERR	const unsigned short INVALID_CHARACTER_ERR = 5;	readonly INVALID_CHARACTER_ERR: 5;
+DOMException.NO_DATA_ALLOWED_ERR	const unsigned short NO_DATA_ALLOWED_ERR = 6;	readonly NO_DATA_ALLOWED_ERR: 6;
+DOMException.NO_MODIFICATION_ALLOWED_ERR	const unsigned short NO_MODIFICATION_ALLOWED_ERR = 7;	readonly NO_MODIFICATION_ALLOWED_ERR: 7;
+DOMException.NOT_FOUND_ERR	const unsigned short NOT_FOUND_ERR = 8;	readonly NOT_FOUND_ERR: 8;
+DOMException.NOT_SUPPORTED_ERR	const unsigned short NOT_SUPPORTED_ERR = 9;	readonly NOT_SUPPORTED_ERR: 9;
+DOMException.INUSE_ATTRIBUTE_ERR	const unsigned short INUSE_ATTRIBUTE_ERR = 10;	readonly INUSE_ATTRIBUTE_ERR: 10;
+DOMException.INVALID_STATE_ERR	const unsigned short INVALID_STATE_ERR = 11;	readonly INVALID_STATE_ERR: 11;
+DOMException.SYNTAX_ERR	const unsigned short SYNTAX_ERR = 12;	readonly SYNTAX_ERR: 12;
+DOMException.INVALID_MODIFICATION_ERR	const unsigned short INVALID_MODIFICATION_ERR = 13;	readonly INVALID_MODIFICATION_ERR: 13;
+DOMException.NAMESPACE_ERR	const unsigned short NAMESPACE_ERR = 14;	readonly NAMESPACE_ERR: 14;
+DOMException.INVALID_ACCESS_ERR	const unsigned short INVALID_ACCESS_ERR = 15;	readonly INVALID_ACCESS_ERR: 15;
+DOMException.VALIDATION_ERR	const unsigned short VALIDATION_ERR = 16;	readonly VALIDATION_ERR: 16;
+DOMException.TYPE_MISMATCH_ERR	const unsigned short TYPE_MISMATCH_ERR = 17;	readonly TYPE_MISMATCH_ERR: 17;
+DOMException.SECURITY_ERR	const unsigned short SECURITY_ERR = 18;	readonly SECURITY_ERR: 18;
+DOMException.NETWORK_ERR	const unsigned short NETWORK_ERR = 19;	readonly NETWORK_ERR: 19;
+DOMException.ABORT_ERR	const unsigned short ABORT_ERR = 20;	readonly ABORT_ERR: 20;
+DOMException.URL_MISMATCH_ERR	const unsigned short URL_MISMATCH_ERR = 21;	readonly URL_MISMATCH_ERR: 21;
+DOMException.QUOTA_EXCEEDED_ERR	const unsigned short QUOTA_EXCEEDED_ERR = 22;	readonly QUOTA_EXCEEDED_ERR: 22;
+DOMException.TIMEOUT_ERR	const unsigned short TIMEOUT_ERR = 23;	readonly TIMEOUT_ERR: 23;
+DOMException.INVALID_NODE_TYPE_ERR	const unsigned short INVALID_NODE_TYPE_ERR = 24;	readonly INVALID_NODE_TYPE_ERR: 24;
+DOMException.DATA_CLONE_ERR	const unsigned short DATA_CLONE_ERR = 25;	readonly DATA_CLONE_ERR: 25;
+Function	callback Function = any (any... arguments);	
+VoidFunction	callback VoidFunction = undefined ();	interface VoidFunction {

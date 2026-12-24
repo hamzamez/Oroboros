@@ -1,0 +1,9 @@
+AddressValue	typedef any AddressValue;	
+WebAssembly	namespace WebAssembly {};	declare namespace WebAssembly {
+WebAssembly.validate	boolean validate([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});	namespace
+WebAssembly.compile	Promise<Module> compile([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});	namespace
+WebAssembly.instantiate	Promise<WebAssemblyInstantiatedSource> instantiate([AllowResizable] AllowSharedBufferSource bytes, optional object importObject, optional WebAssemblyCompileOptions options = {});	namespace
+WebAssembly.instantiate	Promise<Instance> instantiate(Module moduleObject, optional object importObject);	namespace
+WebAssembly.JSTag	readonly attribute Tag JSTag;	namespace
+WebAssembly.compileStreaming	Promise<Module> compileStreaming(Promise<Response> source, optional WebAssemblyCompileOptions options = {});	namespace
+WebAssembly.instantiateStreaming	Promise<WebAssemblyInstantiatedSource> instantiateStreaming(Promise<Response> source, optional object importObject, optional WebAssemblyCompileOptions options = {});	namespace

@@ -1,0 +1,10 @@
+module browser/OES_draw_buffers_indexed {
+    pub fn enableiOES(self ∈ browser.OES_draw_buffers_indexed, target ∈ 0..2^32-1, index ∈ 0..2^32-1) () { host stmt "${self}.enableiOES(${target}, ${index})" }
+    pub fn disableiOES(self ∈ browser.OES_draw_buffers_indexed, target ∈ 0..2^32-1, index ∈ 0..2^32-1) () { host stmt "${self}.disableiOES(${target}, ${index})" }
+    pub fn blendEquationiOES(self ∈ browser.OES_draw_buffers_indexed, buf ∈ 0..2^32-1, mode ∈ 0..2^32-1) () { host stmt "${self}.blendEquationiOES(${buf}, ${mode})" }
+    pub fn blendEquationSeparateiOES(self ∈ browser.OES_draw_buffers_indexed, buf ∈ 0..2^32-1, modeRGB ∈ 0..2^32-1, modeAlpha ∈ 0..2^32-1) () { host stmt "${self}.blendEquationSeparateiOES(${buf}, ${modeRGB}, ${modeAlpha})" }
+    pub fn blendFunciOES(self ∈ browser.OES_draw_buffers_indexed, buf ∈ 0..2^32-1, src ∈ 0..2^32-1, dst ∈ 0..2^32-1) () { host stmt "${self}.blendFunciOES(${buf}, ${src}, ${dst})" }
+    pub fn blendFuncSeparateiOES(self ∈ browser.OES_draw_buffers_indexed, buf ∈ 0..2^32-1, srcRGB ∈ 0..2^32-1, dstRGB ∈ 0..2^32-1, srcAlpha ∈ 0..2^32-1, dstAlpha ∈ 0..2^32-1) () { host stmt "${self}.blendFuncSeparateiOES(${buf}, ${srcRGB}, ${dstRGB}, ${srcAlpha}, ${dstAlpha})" }
+    pub fn colorMaskiOES(self ∈ browser.OES_draw_buffers_indexed, buf ∈ 0..2^32-1, r ∈ Bool, g ∈ Bool, b ∈ Bool, a ∈ Bool) () { host stmt "${self}.colorMaskiOES(${buf}, ${r}, ${g}, ${b}, ${a})" }
+}
+

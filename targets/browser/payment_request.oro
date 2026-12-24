@@ -1,0 +1,213 @@
+module browser/AddressErrors {
+    pub fn new() (browser.AddressErrors) { host expr "({})" }
+    pub fn addressLine(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.addressLine ?? null)" }
+    pub fn set_addressLine(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.addressLine = ${value}" }
+    pub fn city(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.city ?? null)" }
+    pub fn set_city(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.city = ${value}" }
+    pub fn country(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.country ?? null)" }
+    pub fn set_country(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.country = ${value}" }
+    pub fn dependentLocality(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.dependentLocality ?? null)" }
+    pub fn set_dependentLocality(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.dependentLocality = ${value}" }
+    pub fn organization(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.organization ?? null)" }
+    pub fn set_organization(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.organization = ${value}" }
+    pub fn phone(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.phone ?? null)" }
+    pub fn set_phone(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.phone = ${value}" }
+    pub fn postalCode(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.postalCode ?? null)" }
+    pub fn set_postalCode(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.postalCode = ${value}" }
+    pub fn recipient(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.recipient ?? null)" }
+    pub fn set_recipient(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.recipient = ${value}" }
+    pub fn region(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.region ?? null)" }
+    pub fn set_region(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.region = ${value}" }
+    pub fn sortingCode(self ∈ browser.AddressErrors) (Option(String)) { host expr "(${self}.sortingCode ?? null)" }
+    pub fn set_sortingCode(self ∈ browser.AddressErrors, value ∈ String) () { host stmt "${self}.sortingCode = ${value}" }
+}
+
+module browser/PayerErrors {
+    pub fn new() (browser.PayerErrors) { host expr "({})" }
+    pub fn email(self ∈ browser.PayerErrors) (Option(String)) { host expr "(${self}.email ?? null)" }
+    pub fn set_email(self ∈ browser.PayerErrors, value ∈ String) () { host stmt "${self}.email = ${value}" }
+    pub fn name(self ∈ browser.PayerErrors) (Option(String)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.PayerErrors, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn phone(self ∈ browser.PayerErrors) (Option(String)) { host expr "(${self}.phone ?? null)" }
+    pub fn set_phone(self ∈ browser.PayerErrors, value ∈ String) () { host stmt "${self}.phone = ${value}" }
+}
+
+module browser/PaymentComplete {
+    pub fn fail() (browser.PaymentComplete) pure { host expr "\"fail\"" }
+    pub fn success() (browser.PaymentComplete) pure { host expr "\"success\"" }
+    pub fn unknown() (browser.PaymentComplete) pure { host expr "\"unknown\"" }
+}
+
+module browser/PaymentCurrencyAmount {
+    pub fn new(currency ∈ String, value ∈ String) (browser.PaymentCurrencyAmount) { host expr "({ currency: ${currency}, value: ${value} })" }
+    pub fn currency(self ∈ browser.PaymentCurrencyAmount) (String) { host expr "${self}.currency" }
+    pub fn set_currency(self ∈ browser.PaymentCurrencyAmount, value ∈ String) () { host stmt "${self}.currency = ${value}" }
+    pub fn value(self ∈ browser.PaymentCurrencyAmount) (String) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.PaymentCurrencyAmount, value ∈ String) () { host stmt "${self}.value = ${value}" }
+}
+
+module browser/PaymentDetailsBase {
+    pub fn new() (browser.PaymentDetailsBase) { host expr "({})" }
+    pub fn displayItems(self ∈ browser.PaymentDetailsBase) (r ∈ Option(Array(browser.PaymentItem))) ensure r ↦ _ { host expr "(${self}.displayItems ?? null)" }
+    pub fn set_displayItems(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.displayItems = ${value}" }
+    pub fn shippingOptions(self ∈ browser.PaymentDetailsBase) (r ∈ Option(Array(browser.PaymentShippingOption))) ensure r ↦ _ { host expr "(${self}.shippingOptions ?? null)" }
+    pub fn set_shippingOptions(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentShippingOption)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shippingOptions = ${value}" }
+    pub fn modifiers(self ∈ browser.PaymentDetailsBase) (r ∈ Option(Array(browser.PaymentDetailsModifier))) ensure r ↦ _ { host expr "(${self}.modifiers ?? null)" }
+    pub fn set_modifiers(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentDetailsModifier)) () ensure value' == value && value' ↦ _ { host stmt "${self}.modifiers = ${value}" }
+}
+
+module browser/PaymentDetailsInit {
+    pub fn new(total ∈ browser.PaymentItem) (browser.PaymentDetailsInit) { host expr "({ total: ${total} })" }
+    pub fn id(self ∈ browser.PaymentDetailsInit) (Option(String)) { host expr "(${self}.id ?? null)" }
+    pub fn set_id(self ∈ browser.PaymentDetailsInit, value ∈ String) () { host stmt "${self}.id = ${value}" }
+    pub fn total(self ∈ browser.PaymentDetailsInit) (browser.PaymentItem) { host expr "${self}.total" }
+    pub fn set_total(self ∈ browser.PaymentDetailsInit, value ∈ browser.PaymentItem) () { host stmt "${self}.total = ${value}" }
+}
+
+module browser/PaymentDetailsModifier {
+    pub fn new(supportedMethods ∈ String) (browser.PaymentDetailsModifier) { host expr "({ supportedMethods: ${supportedMethods} })" }
+    pub fn supportedMethods(self ∈ browser.PaymentDetailsModifier) (String) { host expr "${self}.supportedMethods" }
+    pub fn set_supportedMethods(self ∈ browser.PaymentDetailsModifier, value ∈ String) () { host stmt "${self}.supportedMethods = ${value}" }
+    pub fn total(self ∈ browser.PaymentDetailsModifier) (Option(browser.PaymentItem)) { host expr "(${self}.total ?? null)" }
+    pub fn set_total(self ∈ browser.PaymentDetailsModifier, value ∈ browser.PaymentItem) () { host stmt "${self}.total = ${value}" }
+    pub fn additionalDisplayItems(self ∈ browser.PaymentDetailsModifier) (r ∈ Option(Array(browser.PaymentItem))) ensure r ↦ _ { host expr "(${self}.additionalDisplayItems ?? null)" }
+    pub fn set_additionalDisplayItems(self ∈ browser.PaymentDetailsModifier, value ∈ Array(browser.PaymentItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.additionalDisplayItems = ${value}" }
+    pub fn data(self ∈ browser.PaymentDetailsModifier) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
+    pub fn set_data(self ∈ browser.PaymentDetailsModifier, value ∈ browser.Value) () { host stmt "${self}.data = ${value}" }
+}
+
+module browser/PaymentDetailsUpdate {
+    pub fn new() (browser.PaymentDetailsUpdate) { host expr "({})" }
+    pub fn error(self ∈ browser.PaymentDetailsUpdate) (Option(String)) { host expr "(${self}.error ?? null)" }
+    pub fn set_error(self ∈ browser.PaymentDetailsUpdate, value ∈ String) () { host stmt "${self}.error = ${value}" }
+    pub fn total(self ∈ browser.PaymentDetailsUpdate) (Option(browser.PaymentItem)) { host expr "(${self}.total ?? null)" }
+    pub fn set_total(self ∈ browser.PaymentDetailsUpdate, value ∈ browser.PaymentItem) () { host stmt "${self}.total = ${value}" }
+    pub fn shippingAddressErrors(self ∈ browser.PaymentDetailsUpdate) (Option(browser.AddressErrors)) { host expr "(${self}.shippingAddressErrors ?? null)" }
+    pub fn set_shippingAddressErrors(self ∈ browser.PaymentDetailsUpdate, value ∈ browser.AddressErrors) () { host stmt "${self}.shippingAddressErrors = ${value}" }
+    pub fn paymentMethodErrors(self ∈ browser.PaymentDetailsUpdate) (Option(browser.Value)) { host expr "(${self}.paymentMethodErrors ?? null)" }
+    pub fn set_paymentMethodErrors(self ∈ browser.PaymentDetailsUpdate, value ∈ browser.Value) () { host stmt "${self}.paymentMethodErrors = ${value}" }
+}
+
+module browser/PaymentItem {
+    pub fn new(label ∈ String, amount ∈ browser.PaymentCurrencyAmount) (browser.PaymentItem) { host expr "({ label: ${label}, amount: ${amount} })" }
+    pub fn label(self ∈ browser.PaymentItem) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.PaymentItem, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn amount(self ∈ browser.PaymentItem) (browser.PaymentCurrencyAmount) { host expr "${self}.amount" }
+    pub fn set_amount(self ∈ browser.PaymentItem, value ∈ browser.PaymentCurrencyAmount) () { host stmt "${self}.amount = ${value}" }
+    pub fn pending(self ∈ browser.PaymentItem) (Option(Bool)) { host expr "(${self}.pending ?? null)" }
+    pub fn set_pending(self ∈ browser.PaymentItem, value ∈ Bool) () { host stmt "${self}.pending = ${value}" }
+}
+
+module browser/PaymentMethodChangeEvent {
+    pub fn new(type ∈ String) (browser.PaymentMethodChangeEvent) { host expr "new PaymentMethodChangeEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.PaymentMethodChangeEventInit) (browser.PaymentMethodChangeEvent) { host expr "new PaymentMethodChangeEvent(${type}, ${eventInitDict})" }
+    pub fn methodName(self ∈ browser.PaymentMethodChangeEvent) (String) { host expr "${self}.methodName" }
+    pub fn methodDetails(self ∈ browser.PaymentMethodChangeEvent) (Option(browser.Value)) { host expr "${self}.methodDetails" }
+}
+
+module browser/PaymentMethodChangeEventInit {
+    pub fn new() (browser.PaymentMethodChangeEventInit) { host expr "({})" }
+    pub fn methodName(self ∈ browser.PaymentMethodChangeEventInit) (Option(String)) { host expr "(${self}.methodName ?? null)" }
+    pub fn set_methodName(self ∈ browser.PaymentMethodChangeEventInit, value ∈ String) () { host stmt "${self}.methodName = ${value}" }
+    pub fn methodDetails(self ∈ browser.PaymentMethodChangeEventInit) (Option(browser.Value)) { host expr "(${self}.methodDetails ?? null)" }
+    pub fn set_methodDetails(self ∈ browser.PaymentMethodChangeEventInit, value ∈ browser.Value) () { host stmt "${self}.methodDetails = ${value}" }
+    pub fn set_methodDetails_null(self ∈ browser.PaymentMethodChangeEventInit) () { host stmt "${self}.methodDetails = null" }
+}
+
+module browser/PaymentMethodData {
+    pub fn new(supportedMethods ∈ String) (browser.PaymentMethodData) { host expr "({ supportedMethods: ${supportedMethods} })" }
+    pub fn supportedMethods(self ∈ browser.PaymentMethodData) (String) { host expr "${self}.supportedMethods" }
+    pub fn set_supportedMethods(self ∈ browser.PaymentMethodData, value ∈ String) () { host stmt "${self}.supportedMethods = ${value}" }
+    pub fn data(self ∈ browser.PaymentMethodData) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
+    pub fn set_data(self ∈ browser.PaymentMethodData, value ∈ browser.Value) () { host stmt "${self}.data = ${value}" }
+}
+
+module browser/PaymentOptions {
+    pub fn new() (browser.PaymentOptions) { host expr "({})" }
+    pub fn requestPayerName(self ∈ browser.PaymentOptions) (Option(Bool)) { host expr "(${self}.requestPayerName ?? null)" }
+    pub fn set_requestPayerName(self ∈ browser.PaymentOptions, value ∈ Bool) () { host stmt "${self}.requestPayerName = ${value}" }
+    pub fn requestPayerEmail(self ∈ browser.PaymentOptions) (Option(Bool)) { host expr "(${self}.requestPayerEmail ?? null)" }
+    pub fn set_requestPayerEmail(self ∈ browser.PaymentOptions, value ∈ Bool) () { host stmt "${self}.requestPayerEmail = ${value}" }
+    pub fn requestPayerPhone(self ∈ browser.PaymentOptions) (Option(Bool)) { host expr "(${self}.requestPayerPhone ?? null)" }
+    pub fn set_requestPayerPhone(self ∈ browser.PaymentOptions, value ∈ Bool) () { host stmt "${self}.requestPayerPhone = ${value}" }
+    pub fn requestShipping(self ∈ browser.PaymentOptions) (Option(Bool)) { host expr "(${self}.requestShipping ?? null)" }
+    pub fn set_requestShipping(self ∈ browser.PaymentOptions, value ∈ Bool) () { host stmt "${self}.requestShipping = ${value}" }
+    pub fn shippingType(self ∈ browser.PaymentOptions) (Option(browser.PaymentShippingType)) { host expr "(${self}.shippingType ?? null)" }
+    pub fn set_shippingType(self ∈ browser.PaymentOptions, value ∈ browser.PaymentShippingType) () { host stmt "${self}.shippingType = ${value}" }
+}
+
+module browser/PaymentRequest {
+    pub fn new(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit) (browser.PaymentRequest) ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details})" }
+    pub fn new3(methodData ∈ Array(browser.PaymentMethodData), details ∈ browser.PaymentDetailsInit, options ∈ browser.PaymentOptions) (browser.PaymentRequest) ensure methodData' == methodData && methodData' ↦ _ { host expr "new PaymentRequest(${methodData}, ${details}, ${options})" }
+    pub fn show(self ∈ browser.PaymentRequest) (browser.Promise(browser.PaymentResponse)) { host expr "${self}.show()" }
+    pub fn show1(self ∈ browser.PaymentRequest, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate)) (browser.Promise(browser.PaymentResponse)) { host expr "${self}.show(${detailsPromise})" }
+    pub fn abort(self ∈ browser.PaymentRequest) (browser.Promise(browser.Value)) { host expr "${self}.abort()" }
+    pub fn canMakePayment(self ∈ browser.PaymentRequest) (browser.Promise(Bool)) { host expr "${self}.canMakePayment()" }
+    pub fn id(self ∈ browser.PaymentRequest) (String) { host expr "${self}.id" }
+    // shippingAddress: ContactAddress is in no two engines
+    pub fn shippingOption(self ∈ browser.PaymentRequest) (Option(String)) { host expr "${self}.shippingOption" }
+    pub fn shippingType(self ∈ browser.PaymentRequest) (Option(browser.PaymentShippingType)) { host expr "${self}.shippingType" }
+    pub fn set_onshippingaddresschange(self ∈ browser.PaymentRequest, value ∈ fn(ev ∈ browser.PaymentRequestUpdateEvent) () ordered) () { host stmt "${self}.onshippingaddresschange = ${value}" }
+    pub fn set_onshippingaddresschange_null(self ∈ browser.PaymentRequest) () { host stmt "${self}.onshippingaddresschange = null" }
+    pub fn set_onshippingoptionchange(self ∈ browser.PaymentRequest, value ∈ fn(ev ∈ browser.PaymentRequestUpdateEvent) () ordered) () { host stmt "${self}.onshippingoptionchange = ${value}" }
+    pub fn set_onshippingoptionchange_null(self ∈ browser.PaymentRequest) () { host stmt "${self}.onshippingoptionchange = null" }
+    pub fn set_onpaymentmethodchange(self ∈ browser.PaymentRequest, value ∈ fn(ev ∈ browser.PaymentMethodChangeEvent) () ordered) () { host stmt "${self}.onpaymentmethodchange = ${value}" }
+    pub fn set_onpaymentmethodchange_null(self ∈ browser.PaymentRequest) () { host stmt "${self}.onpaymentmethodchange = null" }
+}
+
+module browser/PaymentRequestUpdateEvent {
+    pub fn new(type ∈ String) (browser.PaymentRequestUpdateEvent) { host expr "new PaymentRequestUpdateEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.PaymentRequestUpdateEventInit) (browser.PaymentRequestUpdateEvent) { host expr "new PaymentRequestUpdateEvent(${type}, ${eventInitDict})" }
+    pub fn updateWith(self ∈ browser.PaymentRequestUpdateEvent, detailsPromise ∈ browser.Promise(browser.PaymentDetailsUpdate)) () { host stmt "${self}.updateWith(${detailsPromise})" }
+}
+
+module browser/PaymentRequestUpdateEventInit {
+    pub fn new() (browser.PaymentRequestUpdateEventInit) { host expr "({})" }
+}
+
+module browser/PaymentResponse {
+    pub fn toJSON(self ∈ browser.PaymentResponse) (browser.Value) { host expr "${self}.toJSON()" }
+    pub fn requestId(self ∈ browser.PaymentResponse) (String) { host expr "${self}.requestId" }
+    pub fn methodName(self ∈ browser.PaymentResponse) (String) { host expr "${self}.methodName" }
+    pub fn details(self ∈ browser.PaymentResponse) (browser.Value) { host expr "${self}.details" }
+    // shippingAddress: ContactAddress is in no two engines
+    pub fn shippingOption(self ∈ browser.PaymentResponse) (Option(String)) { host expr "${self}.shippingOption" }
+    pub fn payerName(self ∈ browser.PaymentResponse) (Option(String)) { host expr "${self}.payerName" }
+    pub fn payerEmail(self ∈ browser.PaymentResponse) (Option(String)) { host expr "${self}.payerEmail" }
+    pub fn payerPhone(self ∈ browser.PaymentResponse) (Option(String)) { host expr "${self}.payerPhone" }
+    pub fn complete(self ∈ browser.PaymentResponse) (browser.Promise(browser.Value)) { host expr "${self}.complete()" }
+    pub fn complete1(self ∈ browser.PaymentResponse, result ∈ browser.PaymentComplete) (browser.Promise(browser.Value)) { host expr "${self}.complete(${result})" }
+    pub fn retry(self ∈ browser.PaymentResponse) (browser.Promise(browser.Value)) { host expr "${self}.retry()" }
+    pub fn retry1(self ∈ browser.PaymentResponse, errorFields ∈ browser.PaymentValidationErrors) (browser.Promise(browser.Value)) { host expr "${self}.retry(${errorFields})" }
+    pub fn set_onpayerdetailchange(self ∈ browser.PaymentResponse, value ∈ fn(ev ∈ browser.PaymentRequestUpdateEvent) () ordered) () { host stmt "${self}.onpayerdetailchange = ${value}" }
+    pub fn set_onpayerdetailchange_null(self ∈ browser.PaymentResponse) () { host stmt "${self}.onpayerdetailchange = null" }
+}
+
+module browser/PaymentShippingOption {
+    pub fn new(id ∈ String, label ∈ String, amount ∈ browser.PaymentCurrencyAmount) (browser.PaymentShippingOption) { host expr "({ id: ${id}, label: ${label}, amount: ${amount} })" }
+    pub fn id(self ∈ browser.PaymentShippingOption) (String) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.PaymentShippingOption, value ∈ String) () { host stmt "${self}.id = ${value}" }
+    pub fn label(self ∈ browser.PaymentShippingOption) (String) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.PaymentShippingOption, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn amount(self ∈ browser.PaymentShippingOption) (browser.PaymentCurrencyAmount) { host expr "${self}.amount" }
+    pub fn set_amount(self ∈ browser.PaymentShippingOption, value ∈ browser.PaymentCurrencyAmount) () { host stmt "${self}.amount = ${value}" }
+    pub fn selected(self ∈ browser.PaymentShippingOption) (Option(Bool)) { host expr "(${self}.selected ?? null)" }
+    pub fn set_selected(self ∈ browser.PaymentShippingOption, value ∈ Bool) () { host stmt "${self}.selected = ${value}" }
+}
+
+module browser/PaymentShippingType {
+    pub fn shipping() (browser.PaymentShippingType) pure { host expr "\"shipping\"" }
+    pub fn delivery() (browser.PaymentShippingType) pure { host expr "\"delivery\"" }
+    pub fn pickup() (browser.PaymentShippingType) pure { host expr "\"pickup\"" }
+}
+
+module browser/PaymentValidationErrors {
+    pub fn new() (browser.PaymentValidationErrors) { host expr "({})" }
+    pub fn payer(self ∈ browser.PaymentValidationErrors) (Option(browser.PayerErrors)) { host expr "(${self}.payer ?? null)" }
+    pub fn set_payer(self ∈ browser.PaymentValidationErrors, value ∈ browser.PayerErrors) () { host stmt "${self}.payer = ${value}" }
+    pub fn shippingAddress(self ∈ browser.PaymentValidationErrors) (Option(browser.AddressErrors)) { host expr "(${self}.shippingAddress ?? null)" }
+    pub fn set_shippingAddress(self ∈ browser.PaymentValidationErrors, value ∈ browser.AddressErrors) () { host stmt "${self}.shippingAddress = ${value}" }
+    pub fn error(self ∈ browser.PaymentValidationErrors) (Option(String)) { host expr "(${self}.error ?? null)" }
+    pub fn set_error(self ∈ browser.PaymentValidationErrors, value ∈ String) () { host stmt "${self}.error = ${value}" }
+}
+

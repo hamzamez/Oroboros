@@ -1,0 +1,256 @@
+module browser/IDBCursor {
+    pub fn source(self ∈ browser.IDBCursor) (browser.Value) { host expr "${self}.source" }
+    pub fn direction(self ∈ browser.IDBCursor) (browser.IDBCursorDirection) { host expr "${self}.direction" }
+    pub fn key(self ∈ browser.IDBCursor) (browser.Value) { host expr "${self}.key" }
+    pub fn primaryKey(self ∈ browser.IDBCursor) (browser.Value) { host expr "${self}.primaryKey" }
+    pub fn request(self ∈ browser.IDBCursor) (browser.IDBRequest) { host expr "${self}.request" }
+    pub fn advance(self ∈ browser.IDBCursor, count ∈ 0..2^32-1) () { host stmt "${self}.advance(${count})" }
+    pub fn continue(self ∈ browser.IDBCursor) () { host stmt "${self}.continue()" }
+    pub fn continue1(self ∈ browser.IDBCursor, key ∈ browser.Value) () { host stmt "${self}.continue(${key})" }
+    pub fn continuePrimaryKey(self ∈ browser.IDBCursor, key ∈ browser.Value, primaryKey ∈ browser.Value) () { host stmt "${self}.continuePrimaryKey(${key}, ${primaryKey})" }
+    pub fn update(self ∈ browser.IDBCursor, value ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.update(${value})" }
+    pub fn delete(self ∈ browser.IDBCursor) (browser.IDBRequest) { host expr "${self}.delete()" }
+}
+
+module browser/IDBCursorDirection {
+    pub fn next() (browser.IDBCursorDirection) pure { host expr "\"next\"" }
+    pub fn nextunique() (browser.IDBCursorDirection) pure { host expr "\"nextunique\"" }
+    pub fn prev() (browser.IDBCursorDirection) pure { host expr "\"prev\"" }
+    pub fn prevunique() (browser.IDBCursorDirection) pure { host expr "\"prevunique\"" }
+}
+
+module browser/IDBCursorWithValue {
+    pub fn value(self ∈ browser.IDBCursorWithValue) (browser.Value) { host expr "${self}.value" }
+}
+
+module browser/IDBDatabase {
+    pub fn name(self ∈ browser.IDBDatabase) (String) { host expr "${self}.name" }
+    pub fn version(self ∈ browser.IDBDatabase) (0..2^53-1) { host expr "${self}.version" }
+    pub fn objectStoreNames(self ∈ browser.IDBDatabase) (browser.DOMStringList) { host expr "${self}.objectStoreNames" }
+    pub fn transaction(self ∈ browser.IDBDatabase, storeNames ∈ String) (browser.IDBTransaction) { host expr "${self}.transaction(${storeNames})" }
+    pub fn transaction_Strings(self ∈ browser.IDBDatabase, storeNames ∈ Array(String)) (browser.IDBTransaction) ensure storeNames' == storeNames && storeNames' ↦ _ { host expr "${self}.transaction(${storeNames})" }
+    pub fn transaction2(self ∈ browser.IDBDatabase, storeNames ∈ String, mode ∈ browser.IDBTransactionMode) (browser.IDBTransaction) { host expr "${self}.transaction(${storeNames}, ${mode})" }
+    pub fn transaction2_Strings(self ∈ browser.IDBDatabase, storeNames ∈ Array(String), mode ∈ browser.IDBTransactionMode) (browser.IDBTransaction) ensure storeNames' == storeNames && storeNames' ↦ _ { host expr "${self}.transaction(${storeNames}, ${mode})" }
+    pub fn transaction3(self ∈ browser.IDBDatabase, storeNames ∈ String, mode ∈ browser.IDBTransactionMode, options ∈ browser.IDBTransactionOptions) (browser.IDBTransaction) { host expr "${self}.transaction(${storeNames}, ${mode}, ${options})" }
+    pub fn transaction3_Strings(self ∈ browser.IDBDatabase, storeNames ∈ Array(String), mode ∈ browser.IDBTransactionMode, options ∈ browser.IDBTransactionOptions) (browser.IDBTransaction) ensure storeNames' == storeNames && storeNames' ↦ _ { host expr "${self}.transaction(${storeNames}, ${mode}, ${options})" }
+    pub fn close(self ∈ browser.IDBDatabase) () { host stmt "${self}.close()" }
+    pub fn createObjectStore(self ∈ browser.IDBDatabase, name ∈ String) (browser.IDBObjectStore) { host expr "${self}.createObjectStore(${name})" }
+    pub fn createObjectStore2(self ∈ browser.IDBDatabase, name ∈ String, options ∈ browser.IDBObjectStoreParameters) (browser.IDBObjectStore) { host expr "${self}.createObjectStore(${name}, ${options})" }
+    pub fn deleteObjectStore(self ∈ browser.IDBDatabase, name ∈ String) () { host stmt "${self}.deleteObjectStore(${name})" }
+    pub fn set_onabort(self ∈ browser.IDBDatabase, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onabort = ${value}" }
+    pub fn set_onabort_null(self ∈ browser.IDBDatabase) () { host stmt "${self}.onabort = null" }
+    pub fn set_onclose(self ∈ browser.IDBDatabase, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclose = ${value}" }
+    pub fn set_onclose_null(self ∈ browser.IDBDatabase) () { host stmt "${self}.onclose = null" }
+    pub fn set_onerror(self ∈ browser.IDBDatabase, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.IDBDatabase) () { host stmt "${self}.onerror = null" }
+    pub fn set_onversionchange(self ∈ browser.IDBDatabase, value ∈ fn(ev ∈ browser.IDBVersionChangeEvent) () ordered) () { host stmt "${self}.onversionchange = ${value}" }
+    pub fn set_onversionchange_null(self ∈ browser.IDBDatabase) () { host stmt "${self}.onversionchange = null" }
+}
+
+module browser/IDBDatabaseInfo {
+    pub fn new() (browser.IDBDatabaseInfo) { host expr "({})" }
+    pub fn name(self ∈ browser.IDBDatabaseInfo) (Option(String)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.IDBDatabaseInfo, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn version(self ∈ browser.IDBDatabaseInfo) (Option(0..2^53-1)) { host expr "(${self}.version ?? null)" }
+    pub fn set_version(self ∈ browser.IDBDatabaseInfo, value ∈ 0..2^53-1) () { host stmt "${self}.version = ${value}" }
+}
+
+module browser/IDBFactory {
+    pub fn open(self ∈ browser.IDBFactory, name ∈ String) (browser.IDBOpenDBRequest) { host expr "${self}.open(${name})" }
+    pub fn open2(self ∈ browser.IDBFactory, name ∈ String, version ∈ 0..2^53-1) (browser.IDBOpenDBRequest) { host expr "${self}.open(${name}, ${version})" }
+    pub fn deleteDatabase(self ∈ browser.IDBFactory, name ∈ String) (browser.IDBOpenDBRequest) { host expr "${self}.deleteDatabase(${name})" }
+    pub fn databases(self ∈ browser.IDBFactory) (browser.Promise(Array(browser.IDBDatabaseInfo))) { host expr "${self}.databases()" }
+    pub fn cmp(self ∈ browser.IDBFactory, first ∈ browser.Value, second ∈ browser.Value) (-32768..32767) { host expr "${self}.cmp(${first}, ${second})" }
+}
+
+module browser/IDBGetAllOptions {
+    pub fn new() (browser.IDBGetAllOptions) { host expr "({})" }
+    pub fn query(self ∈ browser.IDBGetAllOptions) (Option(browser.Value)) { host expr "(${self}.query ?? null)" }
+    pub fn set_query(self ∈ browser.IDBGetAllOptions, value ∈ browser.Value) () { host stmt "${self}.query = ${value}" }
+    pub fn count(self ∈ browser.IDBGetAllOptions) (Option(0..2^32-1)) { host expr "(${self}.count ?? null)" }
+    pub fn set_count(self ∈ browser.IDBGetAllOptions, value ∈ 0..2^32-1) () { host stmt "${self}.count = ${value}" }
+    pub fn direction(self ∈ browser.IDBGetAllOptions) (Option(browser.IDBCursorDirection)) { host expr "(${self}.direction ?? null)" }
+    pub fn set_direction(self ∈ browser.IDBGetAllOptions, value ∈ browser.IDBCursorDirection) () { host stmt "${self}.direction = ${value}" }
+}
+
+module browser/IDBIndex {
+    pub fn name(self ∈ browser.IDBIndex) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.IDBIndex, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn objectStore(self ∈ browser.IDBIndex) (browser.IDBObjectStore) { host expr "${self}.objectStore" }
+    pub fn keyPath(self ∈ browser.IDBIndex) (browser.Value) { host expr "${self}.keyPath" }
+    pub fn multiEntry(self ∈ browser.IDBIndex) (Bool) { host expr "${self}.multiEntry" }
+    pub fn unique(self ∈ browser.IDBIndex) (Bool) { host expr "${self}.unique" }
+    pub fn get(self ∈ browser.IDBIndex, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.get(${query})" }
+    pub fn getKey(self ∈ browser.IDBIndex, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.getKey(${query})" }
+    pub fn getAll(self ∈ browser.IDBIndex) (browser.IDBRequest) { host expr "${self}.getAll()" }
+    pub fn getAll1(self ∈ browser.IDBIndex, queryOrOptions ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.getAll(${queryOrOptions})" }
+    pub fn getAll2(self ∈ browser.IDBIndex, queryOrOptions ∈ browser.Value, count ∈ 0..2^32-1) (browser.IDBRequest) { host expr "${self}.getAll(${queryOrOptions}, ${count})" }
+    pub fn getAllKeys(self ∈ browser.IDBIndex) (browser.IDBRequest) { host expr "${self}.getAllKeys()" }
+    pub fn getAllKeys1(self ∈ browser.IDBIndex, queryOrOptions ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.getAllKeys(${queryOrOptions})" }
+    pub fn getAllKeys2(self ∈ browser.IDBIndex, queryOrOptions ∈ browser.Value, count ∈ 0..2^32-1) (browser.IDBRequest) { host expr "${self}.getAllKeys(${queryOrOptions}, ${count})" }
+    pub fn getAllRecords(self ∈ browser.IDBIndex) (browser.IDBRequest) { host expr "${self}.getAllRecords()" }
+    pub fn getAllRecords1(self ∈ browser.IDBIndex, options ∈ browser.IDBGetAllOptions) (browser.IDBRequest) { host expr "${self}.getAllRecords(${options})" }
+    pub fn count(self ∈ browser.IDBIndex) (browser.IDBRequest) { host expr "${self}.count()" }
+    pub fn count1(self ∈ browser.IDBIndex, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.count(${query})" }
+    pub fn openCursor(self ∈ browser.IDBIndex) (browser.IDBRequest) { host expr "${self}.openCursor()" }
+    pub fn openCursor1(self ∈ browser.IDBIndex, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.openCursor(${query})" }
+    pub fn openCursor2(self ∈ browser.IDBIndex, query ∈ browser.Value, direction ∈ browser.IDBCursorDirection) (browser.IDBRequest) { host expr "${self}.openCursor(${query}, ${direction})" }
+    pub fn openKeyCursor(self ∈ browser.IDBIndex) (browser.IDBRequest) { host expr "${self}.openKeyCursor()" }
+    pub fn openKeyCursor1(self ∈ browser.IDBIndex, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.openKeyCursor(${query})" }
+    pub fn openKeyCursor2(self ∈ browser.IDBIndex, query ∈ browser.Value, direction ∈ browser.IDBCursorDirection) (browser.IDBRequest) { host expr "${self}.openKeyCursor(${query}, ${direction})" }
+}
+
+module browser/IDBIndexParameters {
+    pub fn new() (browser.IDBIndexParameters) { host expr "({})" }
+    pub fn unique(self ∈ browser.IDBIndexParameters) (Option(Bool)) { host expr "(${self}.unique ?? null)" }
+    pub fn set_unique(self ∈ browser.IDBIndexParameters, value ∈ Bool) () { host stmt "${self}.unique = ${value}" }
+    pub fn multiEntry(self ∈ browser.IDBIndexParameters) (Option(Bool)) { host expr "(${self}.multiEntry ?? null)" }
+    pub fn set_multiEntry(self ∈ browser.IDBIndexParameters, value ∈ Bool) () { host stmt "${self}.multiEntry = ${value}" }
+}
+
+module browser/IDBKeyRange {
+    pub fn lower(self ∈ browser.IDBKeyRange) (browser.Value) { host expr "${self}.lower" }
+    pub fn upper(self ∈ browser.IDBKeyRange) (browser.Value) { host expr "${self}.upper" }
+    pub fn lowerOpen(self ∈ browser.IDBKeyRange) (Bool) { host expr "${self}.lowerOpen" }
+    pub fn upperOpen(self ∈ browser.IDBKeyRange) (Bool) { host expr "${self}.upperOpen" }
+    pub fn only(value ∈ browser.Value) (browser.IDBKeyRange) { host expr "IDBKeyRange.only(${value})" }
+    pub fn lowerBound(lower ∈ browser.Value) (browser.IDBKeyRange) { host expr "IDBKeyRange.lowerBound(${lower})" }
+    pub fn lowerBound2(lower ∈ browser.Value, open ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.lowerBound(${lower}, ${open})" }
+    pub fn upperBound(upper ∈ browser.Value) (browser.IDBKeyRange) { host expr "IDBKeyRange.upperBound(${upper})" }
+    pub fn upperBound2(upper ∈ browser.Value, open ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.upperBound(${upper}, ${open})" }
+    pub fn bound(lower ∈ browser.Value, upper ∈ browser.Value) (browser.IDBKeyRange) { host expr "IDBKeyRange.bound(${lower}, ${upper})" }
+    pub fn bound3(lower ∈ browser.Value, upper ∈ browser.Value, lowerOpen ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.bound(${lower}, ${upper}, ${lowerOpen})" }
+    pub fn bound4(lower ∈ browser.Value, upper ∈ browser.Value, lowerOpen ∈ Bool, upperOpen ∈ Bool) (browser.IDBKeyRange) { host expr "IDBKeyRange.bound(${lower}, ${upper}, ${lowerOpen}, ${upperOpen})" }
+    pub fn includes(self ∈ browser.IDBKeyRange, key ∈ browser.Value) (Bool) { host expr "${self}.includes(${key})" }
+}
+
+module browser/IDBObjectStore {
+    pub fn name(self ∈ browser.IDBObjectStore) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.IDBObjectStore, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn keyPath(self ∈ browser.IDBObjectStore) (browser.Value) { host expr "${self}.keyPath" }
+    pub fn indexNames(self ∈ browser.IDBObjectStore) (browser.DOMStringList) { host expr "${self}.indexNames" }
+    pub fn transaction(self ∈ browser.IDBObjectStore) (browser.IDBTransaction) { host expr "${self}.transaction" }
+    pub fn autoIncrement(self ∈ browser.IDBObjectStore) (Bool) { host expr "${self}.autoIncrement" }
+    pub fn put(self ∈ browser.IDBObjectStore, value ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.put(${value})" }
+    pub fn put2(self ∈ browser.IDBObjectStore, value ∈ browser.Value, key ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.put(${value}, ${key})" }
+    pub fn add(self ∈ browser.IDBObjectStore, value ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.add(${value})" }
+    pub fn add2(self ∈ browser.IDBObjectStore, value ∈ browser.Value, key ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.add(${value}, ${key})" }
+    pub fn delete(self ∈ browser.IDBObjectStore, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.delete(${query})" }
+    pub fn clear(self ∈ browser.IDBObjectStore) (browser.IDBRequest) { host expr "${self}.clear()" }
+    pub fn get(self ∈ browser.IDBObjectStore, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.get(${query})" }
+    pub fn getKey(self ∈ browser.IDBObjectStore, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.getKey(${query})" }
+    pub fn getAll(self ∈ browser.IDBObjectStore) (browser.IDBRequest) { host expr "${self}.getAll()" }
+    pub fn getAll1(self ∈ browser.IDBObjectStore, queryOrOptions ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.getAll(${queryOrOptions})" }
+    pub fn getAll2(self ∈ browser.IDBObjectStore, queryOrOptions ∈ browser.Value, count ∈ 0..2^32-1) (browser.IDBRequest) { host expr "${self}.getAll(${queryOrOptions}, ${count})" }
+    pub fn getAllKeys(self ∈ browser.IDBObjectStore) (browser.IDBRequest) { host expr "${self}.getAllKeys()" }
+    pub fn getAllKeys1(self ∈ browser.IDBObjectStore, queryOrOptions ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.getAllKeys(${queryOrOptions})" }
+    pub fn getAllKeys2(self ∈ browser.IDBObjectStore, queryOrOptions ∈ browser.Value, count ∈ 0..2^32-1) (browser.IDBRequest) { host expr "${self}.getAllKeys(${queryOrOptions}, ${count})" }
+    pub fn getAllRecords(self ∈ browser.IDBObjectStore) (browser.IDBRequest) { host expr "${self}.getAllRecords()" }
+    pub fn getAllRecords1(self ∈ browser.IDBObjectStore, options ∈ browser.IDBGetAllOptions) (browser.IDBRequest) { host expr "${self}.getAllRecords(${options})" }
+    pub fn count(self ∈ browser.IDBObjectStore) (browser.IDBRequest) { host expr "${self}.count()" }
+    pub fn count1(self ∈ browser.IDBObjectStore, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.count(${query})" }
+    pub fn openCursor(self ∈ browser.IDBObjectStore) (browser.IDBRequest) { host expr "${self}.openCursor()" }
+    pub fn openCursor1(self ∈ browser.IDBObjectStore, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.openCursor(${query})" }
+    pub fn openCursor2(self ∈ browser.IDBObjectStore, query ∈ browser.Value, direction ∈ browser.IDBCursorDirection) (browser.IDBRequest) { host expr "${self}.openCursor(${query}, ${direction})" }
+    pub fn openKeyCursor(self ∈ browser.IDBObjectStore) (browser.IDBRequest) { host expr "${self}.openKeyCursor()" }
+    pub fn openKeyCursor1(self ∈ browser.IDBObjectStore, query ∈ browser.Value) (browser.IDBRequest) { host expr "${self}.openKeyCursor(${query})" }
+    pub fn openKeyCursor2(self ∈ browser.IDBObjectStore, query ∈ browser.Value, direction ∈ browser.IDBCursorDirection) (browser.IDBRequest) { host expr "${self}.openKeyCursor(${query}, ${direction})" }
+    pub fn index(self ∈ browser.IDBObjectStore, name ∈ String) (browser.IDBIndex) { host expr "${self}.index(${name})" }
+    pub fn createIndex(self ∈ browser.IDBObjectStore, name ∈ String, keyPath ∈ String) (browser.IDBIndex) { host expr "${self}.createIndex(${name}, ${keyPath})" }
+    pub fn createIndex_Strings(self ∈ browser.IDBObjectStore, name ∈ String, keyPath ∈ Array(String)) (browser.IDBIndex) ensure keyPath' == keyPath && keyPath' ↦ _ { host expr "${self}.createIndex(${name}, ${keyPath})" }
+    pub fn createIndex3(self ∈ browser.IDBObjectStore, name ∈ String, keyPath ∈ String, options ∈ browser.IDBIndexParameters) (browser.IDBIndex) { host expr "${self}.createIndex(${name}, ${keyPath}, ${options})" }
+    pub fn createIndex3_Strings(self ∈ browser.IDBObjectStore, name ∈ String, keyPath ∈ Array(String), options ∈ browser.IDBIndexParameters) (browser.IDBIndex) ensure keyPath' == keyPath && keyPath' ↦ _ { host expr "${self}.createIndex(${name}, ${keyPath}, ${options})" }
+    pub fn deleteIndex(self ∈ browser.IDBObjectStore, name ∈ String) () { host stmt "${self}.deleteIndex(${name})" }
+}
+
+module browser/IDBObjectStoreParameters {
+    pub fn new() (browser.IDBObjectStoreParameters) { host expr "({})" }
+    pub fn keyPath(self ∈ browser.IDBObjectStoreParameters) (Option(browser.Value)) { host expr "(${self}.keyPath ?? null)" }
+    pub fn set_keyPath(self ∈ browser.IDBObjectStoreParameters, value ∈ String) () { host stmt "${self}.keyPath = ${value}" }
+    pub fn set_keyPath_Strings(self ∈ browser.IDBObjectStoreParameters, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.keyPath = ${value}" }
+    pub fn set_keyPath_null(self ∈ browser.IDBObjectStoreParameters) () { host stmt "${self}.keyPath = null" }
+    pub fn autoIncrement(self ∈ browser.IDBObjectStoreParameters) (Option(Bool)) { host expr "(${self}.autoIncrement ?? null)" }
+    pub fn set_autoIncrement(self ∈ browser.IDBObjectStoreParameters, value ∈ Bool) () { host stmt "${self}.autoIncrement = ${value}" }
+}
+
+module browser/IDBOpenDBRequest {
+    pub fn set_onblocked(self ∈ browser.IDBOpenDBRequest, value ∈ fn(ev ∈ browser.IDBVersionChangeEvent) () ordered) () { host stmt "${self}.onblocked = ${value}" }
+    pub fn set_onblocked_null(self ∈ browser.IDBOpenDBRequest) () { host stmt "${self}.onblocked = null" }
+    pub fn set_onupgradeneeded(self ∈ browser.IDBOpenDBRequest, value ∈ fn(ev ∈ browser.IDBVersionChangeEvent) () ordered) () { host stmt "${self}.onupgradeneeded = ${value}" }
+    pub fn set_onupgradeneeded_null(self ∈ browser.IDBOpenDBRequest) () { host stmt "${self}.onupgradeneeded = null" }
+}
+
+module browser/IDBRecord {
+    pub fn key(self ∈ browser.IDBRecord) (browser.Value) { host expr "${self}.key" }
+    pub fn primaryKey(self ∈ browser.IDBRecord) (browser.Value) { host expr "${self}.primaryKey" }
+    pub fn value(self ∈ browser.IDBRecord) (browser.Value) { host expr "${self}.value" }
+}
+
+module browser/IDBRequest {
+    pub fn result(self ∈ browser.IDBRequest) (browser.Value) { host expr "${self}.result" }
+    pub fn error(self ∈ browser.IDBRequest) (Option(browser.DOMException)) { host expr "${self}.error" }
+    pub fn source(self ∈ browser.IDBRequest) (Option(browser.Value)) { host expr "${self}.source" }
+    pub fn transaction(self ∈ browser.IDBRequest) (Option(browser.IDBTransaction)) { host expr "${self}.transaction" }
+    pub fn readyState(self ∈ browser.IDBRequest) (browser.IDBRequestReadyState) { host expr "${self}.readyState" }
+    pub fn set_onsuccess(self ∈ browser.IDBRequest, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsuccess = ${value}" }
+    pub fn set_onsuccess_null(self ∈ browser.IDBRequest) () { host stmt "${self}.onsuccess = null" }
+    pub fn set_onerror(self ∈ browser.IDBRequest, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.IDBRequest) () { host stmt "${self}.onerror = null" }
+}
+
+module browser/IDBRequestReadyState {
+    pub fn pending() (browser.IDBRequestReadyState) pure { host expr "\"pending\"" }
+    pub fn done() (browser.IDBRequestReadyState) pure { host expr "\"done\"" }
+}
+
+module browser/IDBTransaction {
+    pub fn objectStoreNames(self ∈ browser.IDBTransaction) (browser.DOMStringList) { host expr "${self}.objectStoreNames" }
+    pub fn mode(self ∈ browser.IDBTransaction) (browser.IDBTransactionMode) { host expr "${self}.mode" }
+    pub fn durability(self ∈ browser.IDBTransaction) (browser.IDBTransactionDurability) { host expr "${self}.durability" }
+    pub fn db(self ∈ browser.IDBTransaction) (browser.IDBDatabase) { host expr "${self}.db" }
+    pub fn error(self ∈ browser.IDBTransaction) (Option(browser.DOMException)) { host expr "${self}.error" }
+    pub fn objectStore(self ∈ browser.IDBTransaction, name ∈ String) (browser.IDBObjectStore) { host expr "${self}.objectStore(${name})" }
+    pub fn commit(self ∈ browser.IDBTransaction) () { host stmt "${self}.commit()" }
+    pub fn abort(self ∈ browser.IDBTransaction) () { host stmt "${self}.abort()" }
+    pub fn set_onabort(self ∈ browser.IDBTransaction, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onabort = ${value}" }
+    pub fn set_onabort_null(self ∈ browser.IDBTransaction) () { host stmt "${self}.onabort = null" }
+    pub fn set_oncomplete(self ∈ browser.IDBTransaction, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.oncomplete = ${value}" }
+    pub fn set_oncomplete_null(self ∈ browser.IDBTransaction) () { host stmt "${self}.oncomplete = null" }
+    pub fn set_onerror(self ∈ browser.IDBTransaction, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onerror = ${value}" }
+    pub fn set_onerror_null(self ∈ browser.IDBTransaction) () { host stmt "${self}.onerror = null" }
+}
+
+module browser/IDBTransactionDurability {
+    pub fn default() (browser.IDBTransactionDurability) pure { host expr "\"default\"" }
+    pub fn strict() (browser.IDBTransactionDurability) pure { host expr "\"strict\"" }
+    pub fn relaxed() (browser.IDBTransactionDurability) pure { host expr "\"relaxed\"" }
+}
+
+module browser/IDBTransactionMode {
+    pub fn readonly() (browser.IDBTransactionMode) pure { host expr "\"readonly\"" }
+    pub fn readwrite() (browser.IDBTransactionMode) pure { host expr "\"readwrite\"" }
+    pub fn versionchange() (browser.IDBTransactionMode) pure { host expr "\"versionchange\"" }
+}
+
+module browser/IDBTransactionOptions {
+    pub fn new() (browser.IDBTransactionOptions) { host expr "({})" }
+    pub fn durability(self ∈ browser.IDBTransactionOptions) (Option(browser.IDBTransactionDurability)) { host expr "(${self}.durability ?? null)" }
+    pub fn set_durability(self ∈ browser.IDBTransactionOptions, value ∈ browser.IDBTransactionDurability) () { host stmt "${self}.durability = ${value}" }
+}
+
+module browser/IDBVersionChangeEvent {
+    pub fn new(type ∈ String) (browser.IDBVersionChangeEvent) { host expr "new IDBVersionChangeEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.IDBVersionChangeEventInit) (browser.IDBVersionChangeEvent) { host expr "new IDBVersionChangeEvent(${type}, ${eventInitDict})" }
+    pub fn oldVersion(self ∈ browser.IDBVersionChangeEvent) (0..2^53-1) { host expr "${self}.oldVersion" }
+    pub fn newVersion(self ∈ browser.IDBVersionChangeEvent) (Option(0..2^53-1)) { host expr "${self}.newVersion" }
+}
+
+module browser/IDBVersionChangeEventInit {
+    pub fn new() (browser.IDBVersionChangeEventInit) { host expr "({})" }
+    pub fn oldVersion(self ∈ browser.IDBVersionChangeEventInit) (Option(0..2^53-1)) { host expr "(${self}.oldVersion ?? null)" }
+    pub fn set_oldVersion(self ∈ browser.IDBVersionChangeEventInit, value ∈ 0..2^53-1) () { host stmt "${self}.oldVersion = ${value}" }
+    pub fn newVersion(self ∈ browser.IDBVersionChangeEventInit) (Option(0..2^53-1)) { host expr "(${self}.newVersion ?? null)" }
+    pub fn set_newVersion(self ∈ browser.IDBVersionChangeEventInit, value ∈ 0..2^53-1) () { host stmt "${self}.newVersion = ${value}" }
+    pub fn set_newVersion_null(self ∈ browser.IDBVersionChangeEventInit) () { host stmt "${self}.newVersion = null" }
+}
+

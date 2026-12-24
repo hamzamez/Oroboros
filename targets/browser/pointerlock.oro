@@ -1,0 +1,6 @@
+module browser/PointerLockOptions {
+    pub fn new() (browser.PointerLockOptions) { host expr "({})" }
+    pub fn unadjustedMovement(self ∈ browser.PointerLockOptions) (Option(Bool)) { host expr "(${self}.unadjustedMovement ?? null)" }
+    pub fn set_unadjustedMovement(self ∈ browser.PointerLockOptions, value ∈ Bool) () { host stmt "${self}.unadjustedMovement = ${value}" }
+}
+

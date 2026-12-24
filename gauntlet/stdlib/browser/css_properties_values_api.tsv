@@ -1,0 +1,10 @@
+CSSPropertyRule	interface CSSPropertyRule : CSSRule {};	interface CSSPropertyRule extends CSSRule {
+CSSPropertyRule.name	readonly attribute CSSOMString name;	readonly name: string;
+CSSPropertyRule.syntax	readonly attribute CSSOMString syntax;	readonly syntax: string;
+CSSPropertyRule.inherits	readonly attribute boolean inherits;	readonly inherits: boolean;
+CSSPropertyRule.initialValue	readonly attribute CSSOMString? initialValue;	readonly initialValue: string | null;
+PropertyDefinition	dictionary PropertyDefinition {};	interface PropertyDefinition {
+PropertyDefinition.name	required DOMString name;	name: string;
+PropertyDefinition.syntax	DOMString syntax = "*";	syntax?: string;
+PropertyDefinition.inherits	boolean inherits = true;	inherits: boolean;
+PropertyDefinition.initialValue	DOMString initialValue;	initialValue?: string;

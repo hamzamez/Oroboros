@@ -1,0 +1,3 @@
+AriaNotificationOptions	dictionary AriaNotificationOptions {};	interface AriaNotificationOptions {
+AriaNotificationOptions.priority	AriaNotifyPriority priority = "normal";	priority?: AriaNotifyPriority;
+AriaNotifyPriority	enum AriaNotifyPriority { "normal", "high" };	type AriaNotifyPriority = "high" | "normal";

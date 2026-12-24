@@ -1,0 +1,44 @@
+FontFace	interface FontFace {};	interface FontFace {
+FontFace.new	constructor(CSSOMString family, (CSSOMString or BufferSource) source, optional FontFaceDescriptors descriptors = {});	new(family: string, source: string | BufferSource, descriptors?: FontFaceDescriptors): FontFace;
+FontFace.family	attribute CSSOMString family;	family: string;
+FontFace.style	attribute CSSOMString style;	style: string;
+FontFace.weight	attribute CSSOMString weight;	weight: string;
+FontFace.unicodeRange	attribute CSSOMString unicodeRange;	unicodeRange: string;
+FontFace.variant	attribute CSSOMString variant;	variant: string;
+FontFace.featureSettings	attribute CSSOMString featureSettings;	featureSettings: string;
+FontFace.variationSettings	attribute CSSOMString variationSettings;	variationSettings: string;
+FontFace.display	attribute CSSOMString display;	display: FontDisplay;
+FontFace.ascentOverride	attribute CSSOMString ascentOverride;	ascentOverride: string;
+FontFace.descentOverride	attribute CSSOMString descentOverride;	descentOverride: string;
+FontFace.lineGapOverride	attribute CSSOMString lineGapOverride;	lineGapOverride: string;
+FontFace.status	readonly attribute FontFaceLoadStatus status;	readonly status: FontFaceLoadStatus;
+FontFace.load	Promise<FontFace> load();	load(): Promise<FontFace>;
+FontFace.loaded	readonly attribute Promise<FontFace> loaded;	readonly loaded: Promise<FontFace>;
+FontFaceDescriptors	dictionary FontFaceDescriptors {};	interface FontFaceDescriptors {
+FontFaceDescriptors.style	CSSOMString style = "normal";	style?: string;
+FontFaceDescriptors.weight	CSSOMString weight = "normal";	weight?: string;
+FontFaceDescriptors.width	CSSOMString width;	width?: string;
+FontFaceDescriptors.stretch	CSSOMString stretch = "normal";	stretch?: string;
+FontFaceDescriptors.unicodeRange	CSSOMString unicodeRange = "U+0-10FFFF";	unicodeRange?: string;
+FontFaceDescriptors.featureSettings	CSSOMString featureSettings = "normal";	featureSettings?: string;
+FontFaceDescriptors.variationSettings	CSSOMString variationSettings = "normal";	variationSettings?: string;
+FontFaceDescriptors.display	CSSOMString display = "auto";	display?: FontDisplay;
+FontFaceDescriptors.ascentOverride	CSSOMString ascentOverride = "normal";	ascentOverride?: string;
+FontFaceDescriptors.descentOverride	CSSOMString descentOverride = "normal";	descentOverride?: string;
+FontFaceDescriptors.lineGapOverride	CSSOMString lineGapOverride = "normal";	lineGapOverride?: string;
+FontFaceLoadStatus	enum FontFaceLoadStatus { "unloaded", "loading", "loaded", "error" };	type FontFaceLoadStatus = "error" | "loaded" | "loading" | "unloaded";
+FontFaceSet	interface FontFaceSet : EventTarget {};	interface FontFaceSet extends EventTarget {
+FontFaceSet.setlike	setlike<FontFace>;	forEach(callbackfn: (value: FontFace, key: FontFace, parent: FontFaceSet) => void, thisArg?: any): void;
+FontFaceSet.onloading	attribute EventHandler onloading;	onloading: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null;
+FontFaceSet.onloadingdone	attribute EventHandler onloadingdone;	onloadingdone: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null;
+FontFaceSet.onloadingerror	attribute EventHandler onloadingerror;	onloadingerror: ((this: FontFaceSet, ev: FontFaceSetLoadEvent) => any) | null;
+FontFaceSet.load	Promise<sequence<FontFace>> load(CSSOMString font, optional CSSOMString text = " ");	load(font: string, text?: string): Promise<FontFace[]>;
+FontFaceSet.check	boolean check(CSSOMString font, optional CSSOMString text = " ");	check(font: string, text?: string): boolean;
+FontFaceSet.ready	readonly attribute Promise<FontFaceSet> ready;	readonly ready: Promise<FontFaceSet>;
+FontFaceSet.status	readonly attribute FontFaceSetLoadStatus status;	readonly status: FontFaceSetLoadStatus;
+FontFaceSetLoadEvent	interface FontFaceSetLoadEvent : Event {};	interface FontFaceSetLoadEvent extends Event {
+FontFaceSetLoadEvent.new	constructor(CSSOMString type, optional FontFaceSetLoadEventInit eventInitDict = {});	new(type: string, eventInitDict?: FontFaceSetLoadEventInit): FontFaceSetLoadEvent;
+FontFaceSetLoadEvent.fontfaces	readonly attribute FrozenArray<FontFace> fontfaces;	readonly fontfaces: ReadonlyArray<FontFace>;
+FontFaceSetLoadEventInit	dictionary FontFaceSetLoadEventInit : EventInit {};	interface FontFaceSetLoadEventInit extends EventInit {
+FontFaceSetLoadEventInit.fontfaces	sequence<FontFace> fontfaces = [];	fontfaces?: FontFace[];
+FontFaceSetLoadStatus	enum FontFaceSetLoadStatus { "loading", "loaded" };	type FontFaceSetLoadStatus = "loaded" | "loading";

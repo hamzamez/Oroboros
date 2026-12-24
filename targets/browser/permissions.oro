@@ -1,0 +1,23 @@
+module browser/PermissionDescriptor {
+    pub fn new(name ∈ String) (browser.PermissionDescriptor) { host expr "({ name: ${name} })" }
+    pub fn name(self ∈ browser.PermissionDescriptor) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.PermissionDescriptor, value ∈ String) () { host stmt "${self}.name = ${value}" }
+}
+
+module browser/PermissionState {
+    pub fn granted() (browser.PermissionState) pure { host expr "\"granted\"" }
+    pub fn denied() (browser.PermissionState) pure { host expr "\"denied\"" }
+    pub fn prompt() (browser.PermissionState) pure { host expr "\"prompt\"" }
+}
+
+module browser/PermissionStatus {
+    pub fn state(self ∈ browser.PermissionStatus) (browser.PermissionState) { host expr "${self}.state" }
+    pub fn name(self ∈ browser.PermissionStatus) (String) { host expr "${self}.name" }
+    pub fn set_onchange(self ∈ browser.PermissionStatus, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onchange = ${value}" }
+    pub fn set_onchange_null(self ∈ browser.PermissionStatus) () { host stmt "${self}.onchange = null" }
+}
+
+module browser/Permissions {
+    pub fn query(self ∈ browser.Permissions, permissionDesc ∈ browser.Value) (browser.Promise(browser.PermissionStatus)) { host expr "${self}.query(${permissionDesc})" }
+}
+

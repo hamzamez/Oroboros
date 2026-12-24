@@ -1,0 +1,3 @@
+CSSScopeRule	interface CSSScopeRule : CSSGroupingRule {};	interface CSSScopeRule extends CSSGroupingRule {
+CSSScopeRule.start	readonly attribute CSSOMString? start;	readonly start: string | null;
+CSSScopeRule.end	readonly attribute CSSOMString? end;	readonly end: string | null;

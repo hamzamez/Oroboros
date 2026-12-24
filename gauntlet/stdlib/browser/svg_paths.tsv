@@ -1,0 +1,4 @@
+SVGPathElement	interface SVGPathElement : SVGGeometryElement {};	interface SVGPathElement extends SVGGeometryElement {
+SVGPathElement.pathLength	readonly attribute SVGAnimatedNumber pathLength;	readonly pathLength: SVGAnimatedNumber;
+SVGPathElement.getTotalLength	float getTotalLength();	getTotalLength(): number;
+SVGPathElement.getPointAtLength	DOMPoint getPointAtLength(float distance);	getPointAtLength(distance: number): DOMPoint;

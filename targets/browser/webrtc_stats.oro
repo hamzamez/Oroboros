@@ -1,0 +1,318 @@
+module browser/RTCDtlsRole {
+    pub fn client() (browser.RTCDtlsRole) pure { host expr "\"client\"" }
+    pub fn server() (browser.RTCDtlsRole) pure { host expr "\"server\"" }
+    pub fn unknown() (browser.RTCDtlsRole) pure { host expr "\"unknown\"" }
+}
+
+module browser/RTCIceCandidatePairStats {
+    pub fn new(transportId ∈ String, localCandidateId ∈ String, remoteCandidateId ∈ String, state ∈ browser.RTCStatsIceCandidatePairState, timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCIceCandidatePairStats) { host expr "({ transportId: ${transportId}, localCandidateId: ${localCandidateId}, remoteCandidateId: ${remoteCandidateId}, state: ${state}, timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn transportId(self ∈ browser.RTCIceCandidatePairStats) (String) { host expr "${self}.transportId" }
+    pub fn set_transportId(self ∈ browser.RTCIceCandidatePairStats, value ∈ String) () { host stmt "${self}.transportId = ${value}" }
+    pub fn localCandidateId(self ∈ browser.RTCIceCandidatePairStats) (String) { host expr "${self}.localCandidateId" }
+    pub fn set_localCandidateId(self ∈ browser.RTCIceCandidatePairStats, value ∈ String) () { host stmt "${self}.localCandidateId = ${value}" }
+    pub fn remoteCandidateId(self ∈ browser.RTCIceCandidatePairStats) (String) { host expr "${self}.remoteCandidateId" }
+    pub fn set_remoteCandidateId(self ∈ browser.RTCIceCandidatePairStats, value ∈ String) () { host stmt "${self}.remoteCandidateId = ${value}" }
+    pub fn state(self ∈ browser.RTCIceCandidatePairStats) (browser.RTCStatsIceCandidatePairState) { host expr "${self}.state" }
+    pub fn set_state(self ∈ browser.RTCIceCandidatePairStats, value ∈ browser.RTCStatsIceCandidatePairState) () { host stmt "${self}.state = ${value}" }
+    pub fn nominated(self ∈ browser.RTCIceCandidatePairStats) (Option(Bool)) { host expr "(${self}.nominated ?? null)" }
+    pub fn set_nominated(self ∈ browser.RTCIceCandidatePairStats, value ∈ Bool) () { host stmt "${self}.nominated = ${value}" }
+    pub fn packetsSent(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.packetsSent ?? null)" }
+    pub fn set_packetsSent(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsSent = ${value}" }
+    pub fn packetsReceived(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.packetsReceived ?? null)" }
+    pub fn set_packetsReceived(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsReceived = ${value}" }
+    pub fn bytesSent(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.bytesSent ?? null)" }
+    pub fn set_bytesSent(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesSent = ${value}" }
+    pub fn bytesReceived(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.bytesReceived ?? null)" }
+    pub fn set_bytesReceived(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesReceived = ${value}" }
+    pub fn lastPacketSentTimestamp(self ∈ browser.RTCIceCandidatePairStats) (Option(F64)) { host expr "(${self}.lastPacketSentTimestamp ?? null)" }
+    pub fn set_lastPacketSentTimestamp(self ∈ browser.RTCIceCandidatePairStats, value ∈ F64) () { host stmt "${self}.lastPacketSentTimestamp = ${value}" }
+    pub fn lastPacketReceivedTimestamp(self ∈ browser.RTCIceCandidatePairStats) (Option(F64)) { host expr "(${self}.lastPacketReceivedTimestamp ?? null)" }
+    pub fn set_lastPacketReceivedTimestamp(self ∈ browser.RTCIceCandidatePairStats, value ∈ F64) () { host stmt "${self}.lastPacketReceivedTimestamp = ${value}" }
+    pub fn totalRoundTripTime(self ∈ browser.RTCIceCandidatePairStats) (Option(F64)) { host expr "(${self}.totalRoundTripTime ?? null)" }
+    pub fn set_totalRoundTripTime(self ∈ browser.RTCIceCandidatePairStats, value ∈ F64) () { host stmt "${self}.totalRoundTripTime = ${value}" }
+    pub fn currentRoundTripTime(self ∈ browser.RTCIceCandidatePairStats) (Option(F64)) { host expr "(${self}.currentRoundTripTime ?? null)" }
+    pub fn set_currentRoundTripTime(self ∈ browser.RTCIceCandidatePairStats, value ∈ F64) () { host stmt "${self}.currentRoundTripTime = ${value}" }
+    pub fn availableOutgoingBitrate(self ∈ browser.RTCIceCandidatePairStats) (Option(F64)) { host expr "(${self}.availableOutgoingBitrate ?? null)" }
+    pub fn set_availableOutgoingBitrate(self ∈ browser.RTCIceCandidatePairStats, value ∈ F64) () { host stmt "${self}.availableOutgoingBitrate = ${value}" }
+    pub fn availableIncomingBitrate(self ∈ browser.RTCIceCandidatePairStats) (Option(F64)) { host expr "(${self}.availableIncomingBitrate ?? null)" }
+    pub fn set_availableIncomingBitrate(self ∈ browser.RTCIceCandidatePairStats, value ∈ F64) () { host stmt "${self}.availableIncomingBitrate = ${value}" }
+    pub fn requestsReceived(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.requestsReceived ?? null)" }
+    pub fn set_requestsReceived(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.requestsReceived = ${value}" }
+    pub fn requestsSent(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.requestsSent ?? null)" }
+    pub fn set_requestsSent(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.requestsSent = ${value}" }
+    pub fn responsesReceived(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.responsesReceived ?? null)" }
+    pub fn set_responsesReceived(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.responsesReceived = ${value}" }
+    pub fn responsesSent(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.responsesSent ?? null)" }
+    pub fn set_responsesSent(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.responsesSent = ${value}" }
+    pub fn consentRequestsSent(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.consentRequestsSent ?? null)" }
+    pub fn set_consentRequestsSent(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.consentRequestsSent = ${value}" }
+    pub fn packetsDiscardedOnSend(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^32-1)) { host expr "(${self}.packetsDiscardedOnSend ?? null)" }
+    pub fn set_packetsDiscardedOnSend(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^32-1) () { host stmt "${self}.packetsDiscardedOnSend = ${value}" }
+    pub fn bytesDiscardedOnSend(self ∈ browser.RTCIceCandidatePairStats) (Option(0..2^53-1)) { host expr "(${self}.bytesDiscardedOnSend ?? null)" }
+    pub fn set_bytesDiscardedOnSend(self ∈ browser.RTCIceCandidatePairStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesDiscardedOnSend = ${value}" }
+}
+
+module browser/RTCInboundRtpStreamStats {
+    pub fn new(trackIdentifier ∈ String, ssrc ∈ 0..2^32-1, kind ∈ String, timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCInboundRtpStreamStats) { host expr "({ trackIdentifier: ${trackIdentifier}, ssrc: ${ssrc}, kind: ${kind}, timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn trackIdentifier(self ∈ browser.RTCInboundRtpStreamStats) (String) { host expr "${self}.trackIdentifier" }
+    pub fn set_trackIdentifier(self ∈ browser.RTCInboundRtpStreamStats, value ∈ String) () { host stmt "${self}.trackIdentifier = ${value}" }
+    pub fn mid(self ∈ browser.RTCInboundRtpStreamStats) (Option(String)) { host expr "(${self}.mid ?? null)" }
+    pub fn set_mid(self ∈ browser.RTCInboundRtpStreamStats, value ∈ String) () { host stmt "${self}.mid = ${value}" }
+    pub fn remoteId(self ∈ browser.RTCInboundRtpStreamStats) (Option(String)) { host expr "(${self}.remoteId ?? null)" }
+    pub fn set_remoteId(self ∈ browser.RTCInboundRtpStreamStats, value ∈ String) () { host stmt "${self}.remoteId = ${value}" }
+    pub fn framesDecoded(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.framesDecoded ?? null)" }
+    pub fn set_framesDecoded(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.framesDecoded = ${value}" }
+    pub fn keyFramesDecoded(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.keyFramesDecoded ?? null)" }
+    pub fn set_keyFramesDecoded(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.keyFramesDecoded = ${value}" }
+    pub fn framesRendered(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.framesRendered ?? null)" }
+    pub fn set_framesRendered(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.framesRendered = ${value}" }
+    pub fn framesDropped(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.framesDropped ?? null)" }
+    pub fn set_framesDropped(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.framesDropped = ${value}" }
+    pub fn frameWidth(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.frameWidth ?? null)" }
+    pub fn set_frameWidth(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.frameWidth = ${value}" }
+    pub fn frameHeight(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.frameHeight ?? null)" }
+    pub fn set_frameHeight(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.frameHeight = ${value}" }
+    pub fn framesPerSecond(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.framesPerSecond ?? null)" }
+    pub fn set_framesPerSecond(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.framesPerSecond = ${value}" }
+    pub fn qpSum(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.qpSum ?? null)" }
+    pub fn set_qpSum(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.qpSum = ${value}" }
+    pub fn totalDecodeTime(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalDecodeTime ?? null)" }
+    pub fn set_totalDecodeTime(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalDecodeTime = ${value}" }
+    pub fn totalInterFrameDelay(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalInterFrameDelay ?? null)" }
+    pub fn set_totalInterFrameDelay(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalInterFrameDelay = ${value}" }
+    pub fn totalSquaredInterFrameDelay(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalSquaredInterFrameDelay ?? null)" }
+    pub fn set_totalSquaredInterFrameDelay(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalSquaredInterFrameDelay = ${value}" }
+    pub fn pauseCount(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.pauseCount ?? null)" }
+    pub fn set_pauseCount(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.pauseCount = ${value}" }
+    pub fn totalPausesDuration(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalPausesDuration ?? null)" }
+    pub fn set_totalPausesDuration(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalPausesDuration = ${value}" }
+    pub fn freezeCount(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.freezeCount ?? null)" }
+    pub fn set_freezeCount(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.freezeCount = ${value}" }
+    pub fn totalFreezesDuration(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalFreezesDuration ?? null)" }
+    pub fn set_totalFreezesDuration(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalFreezesDuration = ${value}" }
+    pub fn lastPacketReceivedTimestamp(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.lastPacketReceivedTimestamp ?? null)" }
+    pub fn set_lastPacketReceivedTimestamp(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.lastPacketReceivedTimestamp = ${value}" }
+    pub fn headerBytesReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.headerBytesReceived ?? null)" }
+    pub fn set_headerBytesReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.headerBytesReceived = ${value}" }
+    pub fn packetsDiscarded(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.packetsDiscarded ?? null)" }
+    pub fn set_packetsDiscarded(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsDiscarded = ${value}" }
+    pub fn fecBytesReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.fecBytesReceived ?? null)" }
+    pub fn set_fecBytesReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.fecBytesReceived = ${value}" }
+    pub fn fecPacketsReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.fecPacketsReceived ?? null)" }
+    pub fn set_fecPacketsReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.fecPacketsReceived = ${value}" }
+    pub fn fecPacketsDiscarded(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.fecPacketsDiscarded ?? null)" }
+    pub fn set_fecPacketsDiscarded(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.fecPacketsDiscarded = ${value}" }
+    pub fn bytesReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesReceived ?? null)" }
+    pub fn set_bytesReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesReceived = ${value}" }
+    pub fn nackCount(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.nackCount ?? null)" }
+    pub fn set_nackCount(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.nackCount = ${value}" }
+    pub fn firCount(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.firCount ?? null)" }
+    pub fn set_firCount(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.firCount = ${value}" }
+    pub fn pliCount(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.pliCount ?? null)" }
+    pub fn set_pliCount(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.pliCount = ${value}" }
+    pub fn totalProcessingDelay(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalProcessingDelay ?? null)" }
+    pub fn set_totalProcessingDelay(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalProcessingDelay = ${value}" }
+    pub fn estimatedPlayoutTimestamp(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.estimatedPlayoutTimestamp ?? null)" }
+    pub fn set_estimatedPlayoutTimestamp(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.estimatedPlayoutTimestamp = ${value}" }
+    pub fn jitterBufferDelay(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.jitterBufferDelay ?? null)" }
+    pub fn set_jitterBufferDelay(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.jitterBufferDelay = ${value}" }
+    pub fn jitterBufferTargetDelay(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.jitterBufferTargetDelay ?? null)" }
+    pub fn set_jitterBufferTargetDelay(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.jitterBufferTargetDelay = ${value}" }
+    pub fn jitterBufferEmittedCount(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.jitterBufferEmittedCount ?? null)" }
+    pub fn set_jitterBufferEmittedCount(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.jitterBufferEmittedCount = ${value}" }
+    pub fn jitterBufferMinimumDelay(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.jitterBufferMinimumDelay ?? null)" }
+    pub fn set_jitterBufferMinimumDelay(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.jitterBufferMinimumDelay = ${value}" }
+    pub fn totalSamplesReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.totalSamplesReceived ?? null)" }
+    pub fn set_totalSamplesReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.totalSamplesReceived = ${value}" }
+    pub fn concealedSamples(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.concealedSamples ?? null)" }
+    pub fn set_concealedSamples(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.concealedSamples = ${value}" }
+    pub fn silentConcealedSamples(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.silentConcealedSamples ?? null)" }
+    pub fn set_silentConcealedSamples(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.silentConcealedSamples = ${value}" }
+    pub fn concealmentEvents(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.concealmentEvents ?? null)" }
+    pub fn set_concealmentEvents(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.concealmentEvents = ${value}" }
+    pub fn insertedSamplesForDeceleration(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.insertedSamplesForDeceleration ?? null)" }
+    pub fn set_insertedSamplesForDeceleration(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.insertedSamplesForDeceleration = ${value}" }
+    pub fn removedSamplesForAcceleration(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.removedSamplesForAcceleration ?? null)" }
+    pub fn set_removedSamplesForAcceleration(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.removedSamplesForAcceleration = ${value}" }
+    pub fn audioLevel(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.audioLevel ?? null)" }
+    pub fn set_audioLevel(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.audioLevel = ${value}" }
+    pub fn totalAudioEnergy(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalAudioEnergy ?? null)" }
+    pub fn set_totalAudioEnergy(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalAudioEnergy = ${value}" }
+    pub fn totalSamplesDuration(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalSamplesDuration ?? null)" }
+    pub fn set_totalSamplesDuration(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalSamplesDuration = ${value}" }
+    pub fn framesReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.framesReceived ?? null)" }
+    pub fn set_framesReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.framesReceived = ${value}" }
+    pub fn decoderImplementation(self ∈ browser.RTCInboundRtpStreamStats) (Option(String)) { host expr "(${self}.decoderImplementation ?? null)" }
+    pub fn set_decoderImplementation(self ∈ browser.RTCInboundRtpStreamStats, value ∈ String) () { host stmt "${self}.decoderImplementation = ${value}" }
+    pub fn playoutId(self ∈ browser.RTCInboundRtpStreamStats) (Option(String)) { host expr "(${self}.playoutId ?? null)" }
+    pub fn set_playoutId(self ∈ browser.RTCInboundRtpStreamStats, value ∈ String) () { host stmt "${self}.playoutId = ${value}" }
+    pub fn framesAssembledFromMultiplePackets(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.framesAssembledFromMultiplePackets ?? null)" }
+    pub fn set_framesAssembledFromMultiplePackets(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.framesAssembledFromMultiplePackets = ${value}" }
+    pub fn totalAssemblyTime(self ∈ browser.RTCInboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalAssemblyTime ?? null)" }
+    pub fn set_totalAssemblyTime(self ∈ browser.RTCInboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalAssemblyTime = ${value}" }
+    pub fn retransmittedPacketsReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.retransmittedPacketsReceived ?? null)" }
+    pub fn set_retransmittedPacketsReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.retransmittedPacketsReceived = ${value}" }
+    pub fn retransmittedBytesReceived(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.retransmittedBytesReceived ?? null)" }
+    pub fn set_retransmittedBytesReceived(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.retransmittedBytesReceived = ${value}" }
+    pub fn rtxSsrc(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.rtxSsrc ?? null)" }
+    pub fn set_rtxSsrc(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.rtxSsrc = ${value}" }
+    pub fn fecSsrc(self ∈ browser.RTCInboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.fecSsrc ?? null)" }
+    pub fn set_fecSsrc(self ∈ browser.RTCInboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.fecSsrc = ${value}" }
+}
+
+module browser/RTCOutboundRtpStreamStats {
+    pub fn new(ssrc ∈ 0..2^32-1, kind ∈ String, timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCOutboundRtpStreamStats) { host expr "({ ssrc: ${ssrc}, kind: ${kind}, timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn mid(self ∈ browser.RTCOutboundRtpStreamStats) (Option(String)) { host expr "(${self}.mid ?? null)" }
+    pub fn set_mid(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ String) () { host stmt "${self}.mid = ${value}" }
+    pub fn mediaSourceId(self ∈ browser.RTCOutboundRtpStreamStats) (Option(String)) { host expr "(${self}.mediaSourceId ?? null)" }
+    pub fn set_mediaSourceId(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ String) () { host stmt "${self}.mediaSourceId = ${value}" }
+    pub fn remoteId(self ∈ browser.RTCOutboundRtpStreamStats) (Option(String)) { host expr "(${self}.remoteId ?? null)" }
+    pub fn set_remoteId(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ String) () { host stmt "${self}.remoteId = ${value}" }
+    pub fn rid(self ∈ browser.RTCOutboundRtpStreamStats) (Option(String)) { host expr "(${self}.rid ?? null)" }
+    pub fn set_rid(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ String) () { host stmt "${self}.rid = ${value}" }
+    pub fn headerBytesSent(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.headerBytesSent ?? null)" }
+    pub fn set_headerBytesSent(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.headerBytesSent = ${value}" }
+    pub fn retransmittedPacketsSent(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.retransmittedPacketsSent ?? null)" }
+    pub fn set_retransmittedPacketsSent(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.retransmittedPacketsSent = ${value}" }
+    pub fn retransmittedBytesSent(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.retransmittedBytesSent ?? null)" }
+    pub fn set_retransmittedBytesSent(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.retransmittedBytesSent = ${value}" }
+    pub fn rtxSsrc(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.rtxSsrc ?? null)" }
+    pub fn set_rtxSsrc(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.rtxSsrc = ${value}" }
+    pub fn targetBitrate(self ∈ browser.RTCOutboundRtpStreamStats) (Option(F64)) { host expr "(${self}.targetBitrate ?? null)" }
+    pub fn set_targetBitrate(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.targetBitrate = ${value}" }
+    pub fn frameWidth(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.frameWidth ?? null)" }
+    pub fn set_frameWidth(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.frameWidth = ${value}" }
+    pub fn frameHeight(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.frameHeight ?? null)" }
+    pub fn set_frameHeight(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.frameHeight = ${value}" }
+    pub fn framesPerSecond(self ∈ browser.RTCOutboundRtpStreamStats) (Option(F64)) { host expr "(${self}.framesPerSecond ?? null)" }
+    pub fn set_framesPerSecond(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.framesPerSecond = ${value}" }
+    pub fn framesSent(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.framesSent ?? null)" }
+    pub fn set_framesSent(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.framesSent = ${value}" }
+    pub fn hugeFramesSent(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.hugeFramesSent ?? null)" }
+    pub fn set_hugeFramesSent(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.hugeFramesSent = ${value}" }
+    pub fn framesEncoded(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.framesEncoded ?? null)" }
+    pub fn set_framesEncoded(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.framesEncoded = ${value}" }
+    pub fn keyFramesEncoded(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.keyFramesEncoded ?? null)" }
+    pub fn set_keyFramesEncoded(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.keyFramesEncoded = ${value}" }
+    pub fn qpSum(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.qpSum ?? null)" }
+    pub fn set_qpSum(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.qpSum = ${value}" }
+    pub fn totalEncodeTime(self ∈ browser.RTCOutboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalEncodeTime ?? null)" }
+    pub fn set_totalEncodeTime(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalEncodeTime = ${value}" }
+    pub fn totalPacketSendDelay(self ∈ browser.RTCOutboundRtpStreamStats) (Option(F64)) { host expr "(${self}.totalPacketSendDelay ?? null)" }
+    pub fn set_totalPacketSendDelay(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ F64) () { host stmt "${self}.totalPacketSendDelay = ${value}" }
+    pub fn qualityLimitationReason(self ∈ browser.RTCOutboundRtpStreamStats) (Option(browser.RTCQualityLimitationReason)) { host expr "(${self}.qualityLimitationReason ?? null)" }
+    pub fn set_qualityLimitationReason(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ browser.RTCQualityLimitationReason) () { host stmt "${self}.qualityLimitationReason = ${value}" }
+    pub fn qualityLimitationDurations(self ∈ browser.RTCOutboundRtpStreamStats) (Option(browser.Record)) { host expr "(${self}.qualityLimitationDurations ?? null)" }
+    pub fn set_qualityLimitationDurations(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ browser.Record) () { host stmt "${self}.qualityLimitationDurations = ${value}" }
+    pub fn qualityLimitationResolutionChanges(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.qualityLimitationResolutionChanges ?? null)" }
+    pub fn set_qualityLimitationResolutionChanges(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.qualityLimitationResolutionChanges = ${value}" }
+    pub fn nackCount(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.nackCount ?? null)" }
+    pub fn set_nackCount(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.nackCount = ${value}" }
+    pub fn firCount(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.firCount ?? null)" }
+    pub fn set_firCount(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.firCount = ${value}" }
+    pub fn pliCount(self ∈ browser.RTCOutboundRtpStreamStats) (Option(0..2^32-1)) { host expr "(${self}.pliCount ?? null)" }
+    pub fn set_pliCount(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.pliCount = ${value}" }
+    pub fn active(self ∈ browser.RTCOutboundRtpStreamStats) (Option(Bool)) { host expr "(${self}.active ?? null)" }
+    pub fn set_active(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ Bool) () { host stmt "${self}.active = ${value}" }
+    pub fn scalabilityMode(self ∈ browser.RTCOutboundRtpStreamStats) (Option(String)) { host expr "(${self}.scalabilityMode ?? null)" }
+    pub fn set_scalabilityMode(self ∈ browser.RTCOutboundRtpStreamStats, value ∈ String) () { host stmt "${self}.scalabilityMode = ${value}" }
+}
+
+module browser/RTCQualityLimitationReason {
+    pub fn none() (browser.RTCQualityLimitationReason) pure { host expr "\"none\"" }
+    pub fn cpu() (browser.RTCQualityLimitationReason) pure { host expr "\"cpu\"" }
+    pub fn bandwidth() (browser.RTCQualityLimitationReason) pure { host expr "\"bandwidth\"" }
+    pub fn other() (browser.RTCQualityLimitationReason) pure { host expr "\"other\"" }
+}
+
+module browser/RTCReceivedRtpStreamStats {
+    pub fn new(ssrc ∈ 0..2^32-1, kind ∈ String, timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCReceivedRtpStreamStats) { host expr "({ ssrc: ${ssrc}, kind: ${kind}, timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn packetsReceived(self ∈ browser.RTCReceivedRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.packetsReceived ?? null)" }
+    pub fn set_packetsReceived(self ∈ browser.RTCReceivedRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsReceived = ${value}" }
+    pub fn packetsLost(self ∈ browser.RTCReceivedRtpStreamStats) (Option(-2^53+1..2^53-1)) { host expr "(${self}.packetsLost ?? null)" }
+    pub fn set_packetsLost(self ∈ browser.RTCReceivedRtpStreamStats, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.packetsLost = ${value}" }
+    pub fn jitter(self ∈ browser.RTCReceivedRtpStreamStats) (Option(F64)) { host expr "(${self}.jitter ?? null)" }
+    pub fn set_jitter(self ∈ browser.RTCReceivedRtpStreamStats, value ∈ F64) () { host stmt "${self}.jitter = ${value}" }
+}
+
+module browser/RTCRtpStreamStats {
+    pub fn new(ssrc ∈ 0..2^32-1, kind ∈ String, timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCRtpStreamStats) { host expr "({ ssrc: ${ssrc}, kind: ${kind}, timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn ssrc(self ∈ browser.RTCRtpStreamStats) (0..2^32-1) { host expr "${self}.ssrc" }
+    pub fn set_ssrc(self ∈ browser.RTCRtpStreamStats, value ∈ 0..2^32-1) () { host stmt "${self}.ssrc = ${value}" }
+    pub fn kind(self ∈ browser.RTCRtpStreamStats) (String) { host expr "${self}.kind" }
+    pub fn set_kind(self ∈ browser.RTCRtpStreamStats, value ∈ String) () { host stmt "${self}.kind = ${value}" }
+    pub fn transportId(self ∈ browser.RTCRtpStreamStats) (Option(String)) { host expr "(${self}.transportId ?? null)" }
+    pub fn set_transportId(self ∈ browser.RTCRtpStreamStats, value ∈ String) () { host stmt "${self}.transportId = ${value}" }
+    pub fn codecId(self ∈ browser.RTCRtpStreamStats) (Option(String)) { host expr "(${self}.codecId ?? null)" }
+    pub fn set_codecId(self ∈ browser.RTCRtpStreamStats, value ∈ String) () { host stmt "${self}.codecId = ${value}" }
+}
+
+module browser/RTCSentRtpStreamStats {
+    pub fn new(ssrc ∈ 0..2^32-1, kind ∈ String, timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCSentRtpStreamStats) { host expr "({ ssrc: ${ssrc}, kind: ${kind}, timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn packetsSent(self ∈ browser.RTCSentRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.packetsSent ?? null)" }
+    pub fn set_packetsSent(self ∈ browser.RTCSentRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsSent = ${value}" }
+    pub fn bytesSent(self ∈ browser.RTCSentRtpStreamStats) (Option(0..2^53-1)) { host expr "(${self}.bytesSent ?? null)" }
+    pub fn set_bytesSent(self ∈ browser.RTCSentRtpStreamStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesSent = ${value}" }
+}
+
+module browser/RTCStatsIceCandidatePairState {
+    pub fn frozen() (browser.RTCStatsIceCandidatePairState) pure { host expr "\"frozen\"" }
+    pub fn waiting() (browser.RTCStatsIceCandidatePairState) pure { host expr "\"waiting\"" }
+    pub fn in_progress() (browser.RTCStatsIceCandidatePairState) pure { host expr "\"in-progress\"" }
+    pub fn failed() (browser.RTCStatsIceCandidatePairState) pure { host expr "\"failed\"" }
+    pub fn succeeded() (browser.RTCStatsIceCandidatePairState) pure { host expr "\"succeeded\"" }
+}
+
+module browser/RTCStatsType {
+    pub fn codec() (browser.RTCStatsType) pure { host expr "\"codec\"" }
+    pub fn inbound_rtp() (browser.RTCStatsType) pure { host expr "\"inbound-rtp\"" }
+    pub fn outbound_rtp() (browser.RTCStatsType) pure { host expr "\"outbound-rtp\"" }
+    pub fn remote_inbound_rtp() (browser.RTCStatsType) pure { host expr "\"remote-inbound-rtp\"" }
+    pub fn remote_outbound_rtp() (browser.RTCStatsType) pure { host expr "\"remote-outbound-rtp\"" }
+    pub fn media_source() (browser.RTCStatsType) pure { host expr "\"media-source\"" }
+    pub fn media_playout() (browser.RTCStatsType) pure { host expr "\"media-playout\"" }
+    pub fn peer_connection() (browser.RTCStatsType) pure { host expr "\"peer-connection\"" }
+    pub fn data_channel() (browser.RTCStatsType) pure { host expr "\"data-channel\"" }
+    pub fn transport() (browser.RTCStatsType) pure { host expr "\"transport\"" }
+    pub fn candidate_pair() (browser.RTCStatsType) pure { host expr "\"candidate-pair\"" }
+    pub fn local_candidate() (browser.RTCStatsType) pure { host expr "\"local-candidate\"" }
+    pub fn remote_candidate() (browser.RTCStatsType) pure { host expr "\"remote-candidate\"" }
+    pub fn certificate() (browser.RTCStatsType) pure { host expr "\"certificate\"" }
+}
+
+module browser/RTCTransportStats {
+    pub fn new(dtlsState ∈ browser.RTCDtlsTransportState, timestamp ∈ F64, type ∈ browser.RTCStatsType, id ∈ String) (browser.RTCTransportStats) { host expr "({ dtlsState: ${dtlsState}, timestamp: ${timestamp}, type: ${type}, id: ${id} })" }
+    pub fn packetsSent(self ∈ browser.RTCTransportStats) (Option(0..2^53-1)) { host expr "(${self}.packetsSent ?? null)" }
+    pub fn set_packetsSent(self ∈ browser.RTCTransportStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsSent = ${value}" }
+    pub fn packetsReceived(self ∈ browser.RTCTransportStats) (Option(0..2^53-1)) { host expr "(${self}.packetsReceived ?? null)" }
+    pub fn set_packetsReceived(self ∈ browser.RTCTransportStats, value ∈ 0..2^53-1) () { host stmt "${self}.packetsReceived = ${value}" }
+    pub fn bytesSent(self ∈ browser.RTCTransportStats) (Option(0..2^53-1)) { host expr "(${self}.bytesSent ?? null)" }
+    pub fn set_bytesSent(self ∈ browser.RTCTransportStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesSent = ${value}" }
+    pub fn bytesReceived(self ∈ browser.RTCTransportStats) (Option(0..2^53-1)) { host expr "(${self}.bytesReceived ?? null)" }
+    pub fn set_bytesReceived(self ∈ browser.RTCTransportStats, value ∈ 0..2^53-1) () { host stmt "${self}.bytesReceived = ${value}" }
+    pub fn iceRole(self ∈ browser.RTCTransportStats) (Option(browser.RTCIceRole)) { host expr "(${self}.iceRole ?? null)" }
+    pub fn set_iceRole(self ∈ browser.RTCTransportStats, value ∈ browser.RTCIceRole) () { host stmt "${self}.iceRole = ${value}" }
+    pub fn iceLocalUsernameFragment(self ∈ browser.RTCTransportStats) (Option(String)) { host expr "(${self}.iceLocalUsernameFragment ?? null)" }
+    pub fn set_iceLocalUsernameFragment(self ∈ browser.RTCTransportStats, value ∈ String) () { host stmt "${self}.iceLocalUsernameFragment = ${value}" }
+    pub fn dtlsState(self ∈ browser.RTCTransportStats) (browser.RTCDtlsTransportState) { host expr "${self}.dtlsState" }
+    pub fn set_dtlsState(self ∈ browser.RTCTransportStats, value ∈ browser.RTCDtlsTransportState) () { host stmt "${self}.dtlsState = ${value}" }
+    pub fn iceState(self ∈ browser.RTCTransportStats) (Option(browser.RTCIceTransportState)) { host expr "(${self}.iceState ?? null)" }
+    pub fn set_iceState(self ∈ browser.RTCTransportStats, value ∈ browser.RTCIceTransportState) () { host stmt "${self}.iceState = ${value}" }
+    pub fn selectedCandidatePairId(self ∈ browser.RTCTransportStats) (Option(String)) { host expr "(${self}.selectedCandidatePairId ?? null)" }
+    pub fn set_selectedCandidatePairId(self ∈ browser.RTCTransportStats, value ∈ String) () { host stmt "${self}.selectedCandidatePairId = ${value}" }
+    pub fn localCertificateId(self ∈ browser.RTCTransportStats) (Option(String)) { host expr "(${self}.localCertificateId ?? null)" }
+    pub fn set_localCertificateId(self ∈ browser.RTCTransportStats, value ∈ String) () { host stmt "${self}.localCertificateId = ${value}" }
+    pub fn remoteCertificateId(self ∈ browser.RTCTransportStats) (Option(String)) { host expr "(${self}.remoteCertificateId ?? null)" }
+    pub fn set_remoteCertificateId(self ∈ browser.RTCTransportStats, value ∈ String) () { host stmt "${self}.remoteCertificateId = ${value}" }
+    pub fn tlsVersion(self ∈ browser.RTCTransportStats) (Option(String)) { host expr "(${self}.tlsVersion ?? null)" }
+    pub fn set_tlsVersion(self ∈ browser.RTCTransportStats, value ∈ String) () { host stmt "${self}.tlsVersion = ${value}" }
+    pub fn dtlsCipher(self ∈ browser.RTCTransportStats) (Option(String)) { host expr "(${self}.dtlsCipher ?? null)" }
+    pub fn set_dtlsCipher(self ∈ browser.RTCTransportStats, value ∈ String) () { host stmt "${self}.dtlsCipher = ${value}" }
+    pub fn dtlsRole(self ∈ browser.RTCTransportStats) (Option(browser.RTCDtlsRole)) { host expr "(${self}.dtlsRole ?? null)" }
+    pub fn set_dtlsRole(self ∈ browser.RTCTransportStats, value ∈ browser.RTCDtlsRole) () { host stmt "${self}.dtlsRole = ${value}" }
+    pub fn srtpCipher(self ∈ browser.RTCTransportStats) (Option(String)) { host expr "(${self}.srtpCipher ?? null)" }
+    pub fn set_srtpCipher(self ∈ browser.RTCTransportStats, value ∈ String) () { host stmt "${self}.srtpCipher = ${value}" }
+    pub fn selectedCandidatePairChanges(self ∈ browser.RTCTransportStats) (Option(0..2^32-1)) { host expr "(${self}.selectedCandidatePairChanges ?? null)" }
+    pub fn set_selectedCandidatePairChanges(self ∈ browser.RTCTransportStats, value ∈ 0..2^32-1) () { host stmt "${self}.selectedCandidatePairChanges = ${value}" }
+}
+

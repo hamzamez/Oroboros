@@ -1,0 +1,24 @@
+module browser/VideoFrameCallbackMetadata {
+    pub fn new(presentationTime ∈ F64, expectedDisplayTime ∈ F64, width ∈ 0..2^32-1, height ∈ 0..2^32-1, mediaTime ∈ F64, presentedFrames ∈ 0..2^32-1) (browser.VideoFrameCallbackMetadata) { host expr "({ presentationTime: ${presentationTime}, expectedDisplayTime: ${expectedDisplayTime}, width: ${width}, height: ${height}, mediaTime: ${mediaTime}, presentedFrames: ${presentedFrames} })" }
+    pub fn presentationTime(self ∈ browser.VideoFrameCallbackMetadata) (F64) { host expr "${self}.presentationTime" }
+    pub fn set_presentationTime(self ∈ browser.VideoFrameCallbackMetadata, value ∈ F64) () { host stmt "${self}.presentationTime = ${value}" }
+    pub fn expectedDisplayTime(self ∈ browser.VideoFrameCallbackMetadata) (F64) { host expr "${self}.expectedDisplayTime" }
+    pub fn set_expectedDisplayTime(self ∈ browser.VideoFrameCallbackMetadata, value ∈ F64) () { host stmt "${self}.expectedDisplayTime = ${value}" }
+    pub fn width(self ∈ browser.VideoFrameCallbackMetadata) (0..2^32-1) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.VideoFrameCallbackMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.VideoFrameCallbackMetadata) (0..2^32-1) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.VideoFrameCallbackMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
+    pub fn mediaTime(self ∈ browser.VideoFrameCallbackMetadata) (F64) { host expr "${self}.mediaTime" }
+    pub fn set_mediaTime(self ∈ browser.VideoFrameCallbackMetadata, value ∈ F64) () { host stmt "${self}.mediaTime = ${value}" }
+    pub fn presentedFrames(self ∈ browser.VideoFrameCallbackMetadata) (0..2^32-1) { host expr "${self}.presentedFrames" }
+    pub fn set_presentedFrames(self ∈ browser.VideoFrameCallbackMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.presentedFrames = ${value}" }
+    pub fn processingDuration(self ∈ browser.VideoFrameCallbackMetadata) (Option(F64)) { host expr "(${self}.processingDuration ?? null)" }
+    pub fn set_processingDuration(self ∈ browser.VideoFrameCallbackMetadata, value ∈ F64) () { host stmt "${self}.processingDuration = ${value}" }
+    pub fn captureTime(self ∈ browser.VideoFrameCallbackMetadata) (Option(F64)) { host expr "(${self}.captureTime ?? null)" }
+    pub fn set_captureTime(self ∈ browser.VideoFrameCallbackMetadata, value ∈ F64) () { host stmt "${self}.captureTime = ${value}" }
+    pub fn receiveTime(self ∈ browser.VideoFrameCallbackMetadata) (Option(F64)) { host expr "(${self}.receiveTime ?? null)" }
+    pub fn set_receiveTime(self ∈ browser.VideoFrameCallbackMetadata, value ∈ F64) () { host stmt "${self}.receiveTime = ${value}" }
+    pub fn rtpTimestamp(self ∈ browser.VideoFrameCallbackMetadata) (Option(0..2^32-1)) { host expr "(${self}.rtpTimestamp ?? null)" }
+    pub fn set_rtpTimestamp(self ∈ browser.VideoFrameCallbackMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.rtpTimestamp = ${value}" }
+}
+

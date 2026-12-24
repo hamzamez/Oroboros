@@ -1,0 +1,894 @@
+AssignedNodesOptions	dictionary AssignedNodesOptions {};	interface AssignedNodesOptions {
+AssignedNodesOptions.flatten	boolean flatten = false;	flatten?: boolean;
+BarProp	interface BarProp {};	interface BarProp {
+BarProp.visible	readonly attribute boolean visible;	readonly visible: boolean;
+BeforeUnloadEvent	interface BeforeUnloadEvent : Event {};	interface BeforeUnloadEvent extends Event {
+BeforeUnloadEvent.returnValue	attribute DOMString returnValue;	returnValue: any;
+BlobCallback	callback BlobCallback = undefined (Blob? blob);	interface BlobCallback {
+BroadcastChannel	interface BroadcastChannel : EventTarget {};	interface BroadcastChannel extends EventTarget {
+BroadcastChannel.new	constructor(DOMString name);	new(name: string): BroadcastChannel;
+BroadcastChannel.name	readonly attribute DOMString name;	readonly name: string;
+BroadcastChannel.postMessage	undefined postMessage(any message);	postMessage(message: any): void;
+BroadcastChannel.close	undefined close();	close(): void;
+BroadcastChannel.onmessage	attribute EventHandler onmessage;	onmessage: ((this: BroadcastChannel, ev: MessageEvent) => any) | null;
+BroadcastChannel.onmessageerror	attribute EventHandler onmessageerror;	onmessageerror: ((this: BroadcastChannel, ev: MessageEvent) => any) | null;
+CanPlayTypeResult	enum CanPlayTypeResult { "", "maybe", "probably" };	type CanPlayTypeResult = "" | "maybe" | "probably";
+CloseWatcher	interface CloseWatcher : EventTarget {};	interface CloseWatcher extends EventTarget {
+CloseWatcher.new	constructor(optional CloseWatcherOptions options = {});	new(options?: CloseWatcherOptions): CloseWatcher;
+CloseWatcher.requestClose	undefined requestClose();	requestClose(): void;
+CloseWatcher.close	undefined close();	close(): void;
+CloseWatcher.destroy	undefined destroy();	destroy(): void;
+CloseWatcher.oncancel	attribute EventHandler oncancel;	oncancel: ((this: CloseWatcher, ev: Event) => any) | null;
+CloseWatcher.onclose	attribute EventHandler onclose;	onclose: ((this: CloseWatcher, ev: Event) => any) | null;
+CloseWatcherOptions	dictionary CloseWatcherOptions {};	interface CloseWatcherOptions {
+CloseWatcherOptions.signal	AbortSignal signal;	signal?: AbortSignal;
+ColorSpaceConversion	enum ColorSpaceConversion { "none", "default" };	type ColorSpaceConversion = "default" | "none";
+CommandEvent	interface CommandEvent : Event {};	interface CommandEvent extends Event {
+CommandEvent.new	constructor(DOMString type, optional CommandEventInit eventInitDict = {});	new(type: string, eventInitDict?: CommandEventInit): CommandEvent;
+CommandEvent.source	readonly attribute Element? source;	readonly source: Element | null;
+CommandEvent.command	readonly attribute DOMString command;	readonly command: string;
+CommandEventInit	dictionary CommandEventInit : EventInit {};	interface CommandEventInit extends EventInit {
+CommandEventInit.source	Element? source = null;	source?: Element | null;
+CommandEventInit.command	DOMString command = "";	command?: string;
+CustomElementConstructor	callback CustomElementConstructor = HTMLElement ();	interface CustomElementConstructor {
+CustomElementRegistry	interface CustomElementRegistry {};	interface CustomElementRegistry {
+CustomElementRegistry.new	constructor();	new(): CustomElementRegistry;
+CustomElementRegistry.define	undefined define(DOMString name, CustomElementConstructor constructor, optional ElementDefinitionOptions options = {});	define(name: string, constructor: CustomElementConstructor, options?: ElementDefinitionOptions): void;
+CustomElementRegistry.get	(CustomElementConstructor or undefined) get(DOMString name);	get(name: string): CustomElementConstructor | undefined;
+CustomElementRegistry.getName	DOMString? getName(CustomElementConstructor constructor);	getName(constructor: CustomElementConstructor): string | null;
+CustomElementRegistry.whenDefined	Promise<CustomElementConstructor> whenDefined(DOMString name);	whenDefined(name: string): Promise<CustomElementConstructor>;
+CustomElementRegistry.upgrade	undefined upgrade(Node root);	upgrade(root: Node): void;
+CustomElementRegistry.initialize	undefined initialize(Node root);	initialize(root: Node): void;
+CustomStateSet	interface CustomStateSet {};	interface CustomStateSet {
+CustomStateSet.setlike	setlike<DOMString>;	forEach(callbackfn: (value: string, key: string, parent: CustomStateSet) => void, thisArg?: any): void;
+DOMParser	interface DOMParser {};	interface DOMParser {
+DOMParser.new	constructor();	new(): DOMParser;
+DOMParser.parseFromString	Document parseFromString((TrustedHTML or DOMString) string, DOMParserSupportedType type);	parseFromString(string: string, type: DOMParserSupportedType): Document;
+DOMParserSupportedType	enum DOMParserSupportedType { "text/html", "text/xml", "application/xml", "application/xhtml+xml", "image/svg+xml" };	type DOMParserSupportedType = "application/xhtml+xml" | "application/xml" | "image/svg+xml" | "text/html" | "text/xml";
+DOMStringList	interface DOMStringList {};	interface DOMStringList {
+DOMStringList.length	readonly attribute unsigned long length;	readonly length: number;
+DOMStringList.item	DOMString? item(unsigned long index);	item(index: number): string | null;
+DOMStringList.contains	boolean contains(DOMString string);	contains(string: string): boolean;
+DOMStringMap	interface DOMStringMap {};	interface DOMStringMap {
+DataTransfer	interface DataTransfer {};	interface DataTransfer {
+DataTransfer.new	constructor();	new(): DataTransfer;
+DataTransfer.dropEffect	attribute DOMString dropEffect;	dropEffect: "none" | "copy" | "link" | "move";
+DataTransfer.effectAllowed	attribute DOMString effectAllowed;	effectAllowed: "none" | "copy" | "copyLink" | "copyMove" | "link" | "linkMove" | "move" | "all" | "uninitialized";
+DataTransfer.items	readonly attribute DataTransferItemList items;	readonly items: DataTransferItemList;
+DataTransfer.setDragImage	undefined setDragImage(Element image, long x, long y);	setDragImage(image: Element, x: number, y: number): void;
+DataTransfer.types	readonly attribute FrozenArray<DOMString> types;	readonly types: ReadonlyArray<string>;
+DataTransfer.getData	DOMString getData(DOMString format);	getData(format: string): string;
+DataTransfer.setData	undefined setData(DOMString format, DOMString data);	setData(format: string, data: string): void;
+DataTransfer.clearData	undefined clearData(optional DOMString format);	clearData(format?: string): void;
+DataTransfer.files	readonly attribute FileList files;	readonly files: FileList;
+DataTransferItem	interface DataTransferItem {};	interface DataTransferItem {
+DataTransferItem.webkitGetAsEntry	FileSystemEntry? webkitGetAsEntry();	webkitGetAsEntry(): FileSystemEntry | null;
+DataTransferItem.kind	readonly attribute DOMString kind;	readonly kind: string;
+DataTransferItem.type	readonly attribute DOMString type;	readonly type: string;
+DataTransferItem.getAsString	undefined getAsString(FunctionStringCallback? callback);	getAsString(callback: FunctionStringCallback | null): void;
+DataTransferItem.getAsFile	File? getAsFile();	getAsFile(): File | null;
+DataTransferItemList	interface DataTransferItemList {};	interface DataTransferItemList {
+DataTransferItemList.length	readonly attribute unsigned long length;	readonly length: number;
+DataTransferItemList.add	DataTransferItem? add(DOMString data, DOMString type);	add(data: string, type: string): DataTransferItem | null; ┃ add(data: File): DataTransferItem | null;
+DataTransferItemList.add	DataTransferItem? add(File data);	add(data: string, type: string): DataTransferItem | null; ┃ add(data: File): DataTransferItem | null;
+DataTransferItemList.remove	undefined remove(unsigned long index);	remove(index: number): void;
+DataTransferItemList.clear	undefined clear();	clear(): void;
+DocumentReadyState	enum DocumentReadyState { "loading", "interactive", "complete" };	type DocumentReadyState = "complete" | "interactive" | "loading";
+DocumentVisibilityState	enum DocumentVisibilityState { "visible", "hidden" };	type DocumentVisibilityState = "hidden" | "visible";
+DragEvent	interface DragEvent : MouseEvent {};	interface DragEvent extends MouseEvent {
+DragEvent.new	constructor(DOMString type, optional DragEventInit eventInitDict = {});	new(type: string, eventInitDict?: DragEventInit): DragEvent;
+DragEvent.dataTransfer	readonly attribute DataTransfer? dataTransfer;	readonly dataTransfer: DataTransfer | null;
+DragEventInit	dictionary DragEventInit : MouseEventInit {};	interface DragEventInit extends MouseEventInit {
+DragEventInit.dataTransfer	DataTransfer? dataTransfer = null;	dataTransfer?: DataTransfer | null;
+ElementDefinitionOptions	dictionary ElementDefinitionOptions {};	interface ElementDefinitionOptions {
+ElementDefinitionOptions.extends	DOMString extends;	extends?: string;
+ElementInternals	interface ElementInternals {};	interface ElementInternals extends ARIAMixin {
+ElementInternals.shadowRoot	readonly attribute ShadowRoot? shadowRoot;	readonly shadowRoot: ShadowRoot | null;
+ElementInternals.setFormValue	undefined setFormValue((File or USVString or FormData)? value, optional (File or USVString or FormData)? state);	setFormValue(value: File | string | FormData | null, state?: File | string | FormData | null): void;
+ElementInternals.form	readonly attribute HTMLFormElement? form;	readonly form: HTMLFormElement | null;
+ElementInternals.setValidity	undefined setValidity(optional ValidityStateFlags flags = {}, optional DOMString message, optional HTMLElement anchor);	setValidity(flags?: ValidityStateFlags, message?: string, anchor?: HTMLElement): void;
+ElementInternals.willValidate	readonly attribute boolean willValidate;	readonly willValidate: boolean;
+ElementInternals.validity	readonly attribute ValidityState validity;	readonly validity: ValidityState;
+ElementInternals.validationMessage	readonly attribute DOMString validationMessage;	readonly validationMessage: string;
+ElementInternals.checkValidity	boolean checkValidity();	checkValidity(): boolean;
+ElementInternals.reportValidity	boolean reportValidity();	reportValidity(): boolean;
+ElementInternals.labels	readonly attribute NodeList labels;	readonly labels: NodeList;
+ElementInternals.states	readonly attribute CustomStateSet states;	readonly states: CustomStateSet;
+ElementInternals.role	attribute DOMString? role;	role: string | null;
+ElementInternals.ariaActiveDescendantElement	attribute Element? ariaActiveDescendantElement;	ariaActiveDescendantElement: Element | null;
+ElementInternals.ariaAtomic	attribute DOMString? ariaAtomic;	ariaAtomic: string | null;
+ElementInternals.ariaAutoComplete	attribute DOMString? ariaAutoComplete;	ariaAutoComplete: string | null;
+ElementInternals.ariaBrailleLabel	attribute DOMString? ariaBrailleLabel;	ariaBrailleLabel: string | null;
+ElementInternals.ariaBrailleRoleDescription	attribute DOMString? ariaBrailleRoleDescription;	ariaBrailleRoleDescription: string | null;
+ElementInternals.ariaBusy	attribute DOMString? ariaBusy;	ariaBusy: string | null;
+ElementInternals.ariaChecked	attribute DOMString? ariaChecked;	ariaChecked: string | null;
+ElementInternals.ariaColCount	attribute DOMString? ariaColCount;	ariaColCount: string | null;
+ElementInternals.ariaColIndex	attribute DOMString? ariaColIndex;	ariaColIndex: string | null;
+ElementInternals.ariaColIndexText	attribute DOMString? ariaColIndexText;	ariaColIndexText: string | null;
+ElementInternals.ariaColSpan	attribute DOMString? ariaColSpan;	ariaColSpan: string | null;
+ElementInternals.ariaControlsElements	attribute FrozenArray<Element>? ariaControlsElements;	ariaControlsElements: ReadonlyArray<Element> | null;
+ElementInternals.ariaCurrent	attribute DOMString? ariaCurrent;	ariaCurrent: string | null;
+ElementInternals.ariaDescribedByElements	attribute FrozenArray<Element>? ariaDescribedByElements;	ariaDescribedByElements: ReadonlyArray<Element> | null;
+ElementInternals.ariaDescription	attribute DOMString? ariaDescription;	ariaDescription: string | null;
+ElementInternals.ariaDetailsElements	attribute FrozenArray<Element>? ariaDetailsElements;	ariaDetailsElements: ReadonlyArray<Element> | null;
+ElementInternals.ariaDisabled	attribute DOMString? ariaDisabled;	ariaDisabled: string | null;
+ElementInternals.ariaErrorMessageElements	attribute FrozenArray<Element>? ariaErrorMessageElements;	ariaErrorMessageElements: ReadonlyArray<Element> | null;
+ElementInternals.ariaExpanded	attribute DOMString? ariaExpanded;	ariaExpanded: string | null;
+ElementInternals.ariaFlowToElements	attribute FrozenArray<Element>? ariaFlowToElements;	ariaFlowToElements: ReadonlyArray<Element> | null;
+ElementInternals.ariaHasPopup	attribute DOMString? ariaHasPopup;	ariaHasPopup: string | null;
+ElementInternals.ariaHidden	attribute DOMString? ariaHidden;	ariaHidden: string | null;
+ElementInternals.ariaInvalid	attribute DOMString? ariaInvalid;	ariaInvalid: string | null;
+ElementInternals.ariaKeyShortcuts	attribute DOMString? ariaKeyShortcuts;	ariaKeyShortcuts: string | null;
+ElementInternals.ariaLabel	attribute DOMString? ariaLabel;	ariaLabel: string | null;
+ElementInternals.ariaLabelledByElements	attribute FrozenArray<Element>? ariaLabelledByElements;	ariaLabelledByElements: ReadonlyArray<Element> | null;
+ElementInternals.ariaLevel	attribute DOMString? ariaLevel;	ariaLevel: string | null;
+ElementInternals.ariaLive	attribute DOMString? ariaLive;	ariaLive: string | null;
+ElementInternals.ariaModal	attribute DOMString? ariaModal;	ariaModal: string | null;
+ElementInternals.ariaMultiLine	attribute DOMString? ariaMultiLine;	ariaMultiLine: string | null;
+ElementInternals.ariaMultiSelectable	attribute DOMString? ariaMultiSelectable;	ariaMultiSelectable: string | null;
+ElementInternals.ariaOrientation	attribute DOMString? ariaOrientation;	ariaOrientation: string | null;
+ElementInternals.ariaOwnsElements	attribute FrozenArray<Element>? ariaOwnsElements;	ariaOwnsElements: ReadonlyArray<Element> | null;
+ElementInternals.ariaPlaceholder	attribute DOMString? ariaPlaceholder;	ariaPlaceholder: string | null;
+ElementInternals.ariaPosInSet	attribute DOMString? ariaPosInSet;	ariaPosInSet: string | null;
+ElementInternals.ariaPressed	attribute DOMString? ariaPressed;	ariaPressed: string | null;
+ElementInternals.ariaReadOnly	attribute DOMString? ariaReadOnly;	ariaReadOnly: string | null;
+ElementInternals.ariaRelevant	attribute DOMString? ariaRelevant;	ariaRelevant: string | null;
+ElementInternals.ariaRequired	attribute DOMString? ariaRequired;	ariaRequired: string | null;
+ElementInternals.ariaRoleDescription	attribute DOMString? ariaRoleDescription;	ariaRoleDescription: string | null;
+ElementInternals.ariaRowCount	attribute DOMString? ariaRowCount;	ariaRowCount: string | null;
+ElementInternals.ariaRowIndex	attribute DOMString? ariaRowIndex;	ariaRowIndex: string | null;
+ElementInternals.ariaRowIndexText	attribute DOMString? ariaRowIndexText;	ariaRowIndexText: string | null;
+ElementInternals.ariaRowSpan	attribute DOMString? ariaRowSpan;	ariaRowSpan: string | null;
+ElementInternals.ariaSelected	attribute DOMString? ariaSelected;	ariaSelected: string | null;
+ElementInternals.ariaSetSize	attribute DOMString? ariaSetSize;	ariaSetSize: string | null;
+ElementInternals.ariaSort	attribute DOMString? ariaSort;	ariaSort: string | null;
+ElementInternals.ariaValueMax	attribute DOMString? ariaValueMax;	ariaValueMax: string | null;
+ElementInternals.ariaValueMin	attribute DOMString? ariaValueMin;	ariaValueMin: string | null;
+ElementInternals.ariaValueNow	attribute DOMString? ariaValueNow;	ariaValueNow: string | null;
+ElementInternals.ariaValueText	attribute DOMString? ariaValueText;	ariaValueText: string | null;
+ErrorEvent	interface ErrorEvent : Event {};	interface ErrorEvent extends Event {
+ErrorEvent.new	constructor(DOMString type, optional ErrorEventInit eventInitDict = {});	new(type: string, eventInitDict?: ErrorEventInit): ErrorEvent;
+ErrorEvent.message	readonly attribute DOMString message;	readonly message: string;
+ErrorEvent.filename	readonly attribute USVString filename;	readonly filename: string;
+ErrorEvent.lineno	readonly attribute unsigned long lineno;	readonly lineno: number;
+ErrorEvent.colno	readonly attribute unsigned long colno;	readonly colno: number;
+ErrorEvent.error	readonly attribute any error;	readonly error: any;
+ErrorEventInit	dictionary ErrorEventInit : EventInit {};	interface ErrorEventInit extends EventInit {
+ErrorEventInit.message	DOMString message = "";	message?: string;
+ErrorEventInit.filename	USVString filename = "";	filename?: string;
+ErrorEventInit.lineno	unsigned long lineno = 0;	lineno?: number;
+ErrorEventInit.colno	unsigned long colno = 0;	colno?: number;
+ErrorEventInit.error	any error;	error?: any;
+EventHandler	typedef EventHandlerNonNull? EventHandler;	
+EventHandlerNonNull	callback EventHandlerNonNull = any (Event event);	
+EventSource	interface EventSource : EventTarget {};	interface EventSource extends EventTarget {
+EventSource.new	constructor(USVString url, optional EventSourceInit eventSourceInitDict = {});	new(url: string | URL, eventSourceInitDict?: EventSourceInit): EventSource;
+EventSource.url	readonly attribute USVString url;	readonly url: string;
+EventSource.withCredentials	readonly attribute boolean withCredentials;	readonly withCredentials: boolean;
+EventSource.CONNECTING	const unsigned short CONNECTING = 0;	readonly CONNECTING: 0;
+EventSource.OPEN	const unsigned short OPEN = 1;	readonly OPEN: 1;
+EventSource.CLOSED	const unsigned short CLOSED = 2;	readonly CLOSED: 2;
+EventSource.readyState	readonly attribute unsigned short readyState;	readonly readyState: number;
+EventSource.onopen	attribute EventHandler onopen;	onopen: ((this: EventSource, ev: Event) => any) | null;
+EventSource.onmessage	attribute EventHandler onmessage;	onmessage: ((this: EventSource, ev: MessageEvent) => any) | null;
+EventSource.onerror	attribute EventHandler onerror;	onerror: ((this: EventSource, ev: Event) => any) | null;
+EventSource.close	undefined close();	close(): void;
+EventSourceInit	dictionary EventSourceInit {};	interface EventSourceInit {
+EventSourceInit.withCredentials	boolean withCredentials = false;	withCredentials?: boolean;
+External	interface External {};	interface External {
+External.AddSearchProvider	undefined AddSearchProvider();	AddSearchProvider(): void;
+External.IsSearchProviderInstalled	undefined IsSearchProviderInstalled();	IsSearchProviderInstalled(): void;
+FocusOptions	dictionary FocusOptions {};	interface FocusOptions {
+FocusOptions.preventScroll	boolean preventScroll = false;	preventScroll?: boolean;
+FocusOptions.focusVisible	boolean focusVisible;	focusVisible?: boolean;
+FormDataEvent	interface FormDataEvent : Event {};	interface FormDataEvent extends Event {
+FormDataEvent.new	constructor(DOMString type, FormDataEventInit eventInitDict);	new(type: string, eventInitDict: FormDataEventInit): FormDataEvent;
+FormDataEvent.formData	readonly attribute FormData formData;	readonly formData: FormData;
+FormDataEventInit	dictionary FormDataEventInit : EventInit {};	interface FormDataEventInit extends EventInit {
+FormDataEventInit.formData	required FormData formData;	formData: FormData;
+FrameRequestCallback	callback FrameRequestCallback = undefined (DOMHighResTimeStamp time);	interface FrameRequestCallback {
+FunctionStringCallback	callback FunctionStringCallback = undefined (DOMString data);	interface FunctionStringCallback {
+GetHTMLOptions	dictionary GetHTMLOptions {};	interface GetHTMLOptions {
+GetHTMLOptions.serializableShadowRoots	boolean serializableShadowRoots = false;	serializableShadowRoots?: boolean;
+GetHTMLOptions.shadowRoots	sequence<ShadowRoot> shadowRoots = [];	shadowRoots?: ShadowRoot[];
+HTMLAllCollection	interface HTMLAllCollection {};	interface HTMLAllCollection {
+HTMLAllCollection.length	readonly attribute unsigned long length;	readonly length: number;
+HTMLAllCollection.namedItem	(HTMLCollection or Element)? namedItem(DOMString name);	namedItem(name: string): HTMLCollection | Element | null;
+HTMLAllCollection.item	(HTMLCollection or Element)? item(optional DOMString nameOrIndex);	item(nameOrIndex?: string): HTMLCollection | Element | null;
+HTMLFormControlsCollection	interface HTMLFormControlsCollection : HTMLCollection {};	interface HTMLFormControlsCollection extends HTMLCollectionBase {
+HTMLFormControlsCollection.namedItem	(RadioNodeList or Element)? namedItem(DOMString name);	namedItem(name: string): RadioNodeList | Element | null;
+HTMLOptionsCollection	interface HTMLOptionsCollection : HTMLCollection {};	interface HTMLOptionsCollection extends HTMLCollectionOf<HTMLOptionElement> {
+HTMLOptionsCollection.length	attribute unsigned long length;	length: number;
+HTMLOptionsCollection.add	undefined add((HTMLOptionElement or HTMLOptGroupElement) element, optional (HTMLElement or long)? before = null);	add(element: HTMLOptionElement | HTMLOptGroupElement, before?: HTMLElement | number | null): void;
+HTMLOptionsCollection.remove	undefined remove(long index);	remove(index: number): void;
+HTMLOptionsCollection.selectedIndex	attribute long selectedIndex;	selectedIndex: number;
+HashChangeEvent	interface HashChangeEvent : Event {};	interface HashChangeEvent extends Event {
+HashChangeEvent.new	constructor(DOMString type, optional HashChangeEventInit eventInitDict = {});	new(type: string, eventInitDict?: HashChangeEventInit): HashChangeEvent;
+HashChangeEvent.oldURL	readonly attribute USVString oldURL;	readonly oldURL: string;
+HashChangeEvent.newURL	readonly attribute USVString newURL;	readonly newURL: string;
+HashChangeEventInit	dictionary HashChangeEventInit : EventInit {};	interface HashChangeEventInit extends EventInit {
+HashChangeEventInit.oldURL	USVString oldURL = "";	oldURL?: string;
+HashChangeEventInit.newURL	USVString newURL = "";	newURL?: string;
+History	interface History {};	interface History {
+History.length	readonly attribute unsigned long length;	readonly length: number;
+History.scrollRestoration	attribute ScrollRestoration scrollRestoration;	scrollRestoration: ScrollRestoration;
+History.state	readonly attribute any state;	readonly state: any;
+History.go	undefined go(optional long delta = 0);	go(delta?: number): void;
+History.back	undefined back();	back(): void;
+History.forward	undefined forward();	forward(): void;
+History.pushState	undefined pushState(any data, DOMString unused, optional USVString? url = null);	pushState(data: any, unused: string, url?: string | URL | null): void;
+History.replaceState	undefined replaceState(any data, DOMString unused, optional USVString? url = null);	replaceState(data: any, unused: string, url?: string | URL | null): void;
+ImageEncodeOptions	dictionary ImageEncodeOptions {};	interface ImageEncodeOptions {
+ImageEncodeOptions.type	DOMString type = "image/png";	type?: string;
+ImageEncodeOptions.quality	unrestricted double quality;	quality?: number;
+ImageOrientation	enum ImageOrientation { "from-image", "flipY" };	type ImageOrientation = "flipY" | "from-image" | "none";
+ImageSmoothingQuality	enum ImageSmoothingQuality { "low", "medium", "high" };	type ImageSmoothingQuality = "high" | "low" | "medium";
+Location	interface Location {};	interface Location {
+Location.href	attribute USVString href;	href: string;
+Location.origin	readonly attribute USVString origin;	readonly origin: string;
+Location.protocol	attribute USVString protocol;	protocol: string;
+Location.host	attribute USVString host;	host: string;
+Location.hostname	attribute USVString hostname;	hostname: string;
+Location.port	attribute USVString port;	port: string;
+Location.pathname	attribute USVString pathname;	pathname: string;
+Location.search	attribute USVString search;	search: string;
+Location.hash	attribute USVString hash;	hash: string;
+Location.assign	undefined assign(USVString url);	assign(url: string | URL): void;
+Location.replace	undefined replace(USVString url);	replace(url: string | URL): void;
+Location.reload	undefined reload();	reload(): void;
+Location.ancestorOrigins	readonly attribute DOMStringList ancestorOrigins;	readonly ancestorOrigins: DOMStringList;
+MediaError	interface MediaError {};	interface MediaError {
+MediaError.MEDIA_ERR_ABORTED	const unsigned short MEDIA_ERR_ABORTED = 1;	readonly MEDIA_ERR_ABORTED: 1;
+MediaError.MEDIA_ERR_NETWORK	const unsigned short MEDIA_ERR_NETWORK = 2;	readonly MEDIA_ERR_NETWORK: 2;
+MediaError.MEDIA_ERR_DECODE	const unsigned short MEDIA_ERR_DECODE = 3;	readonly MEDIA_ERR_DECODE: 3;
+MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED	const unsigned short MEDIA_ERR_SRC_NOT_SUPPORTED = 4;	readonly MEDIA_ERR_SRC_NOT_SUPPORTED: 4;
+MediaError.code	readonly attribute unsigned short code;	readonly code: number;
+MediaError.message	readonly attribute DOMString message;	readonly message: string;
+MediaProvider	typedef (MediaStream or MediaSource or Blob) MediaProvider;	type MediaProvider = MediaStream | MediaSource | Blob;
+MessageChannel	interface MessageChannel {};	interface MessageChannel {
+MessageChannel.new	constructor();	new(): MessageChannel;
+MessageChannel.port1	readonly attribute MessagePort port1;	readonly port1: MessagePort;
+MessageChannel.port2	readonly attribute MessagePort port2;	readonly port2: MessagePort;
+MessageEvent	interface MessageEvent : Event {};	interface MessageEvent<T = any> extends Event {
+MessageEvent.new	constructor(DOMString type, optional MessageEventInit eventInitDict = {});	new<T>(type: string, eventInitDict?: MessageEventInit<T>): MessageEvent<T>;
+MessageEvent.data	readonly attribute any data;	readonly data: T;
+MessageEvent.origin	readonly attribute USVString origin;	readonly origin: string;
+MessageEvent.lastEventId	readonly attribute DOMString lastEventId;	readonly lastEventId: string;
+MessageEvent.source	readonly attribute MessageEventSource? source;	readonly source: MessageEventSource | null;
+MessageEvent.ports	readonly attribute FrozenArray<MessagePort> ports;	readonly ports: ReadonlyArray<MessagePort>;
+MessageEvent.initMessageEvent	undefined initMessageEvent(DOMString type, optional boolean bubbles = false, optional boolean cancelable = false, optional any data = null, optional USVString origin = "", optional DOMString lastEventId = "", optional MessageEventSource? source = null, optional sequence<MessagePort> ports = []);	initMessageEvent(type: string, bubbles?: boolean, cancelable?: boolean, data?: any, origin?: string, lastEventId?: string, source?: MessageEventSource | null, ports?: MessagePort[]): void; ┃ initMessageEvent(type: string, bubbles?: boolean, cancelable?: boolean, data?: any, origin?: string, lastEventId?: string, source?: MessageEventSource | null, ports?: Iterable<MessagePort>): void;
+MessageEventInit	dictionary MessageEventInit : EventInit {};	interface MessageEventInit<T = any> extends EventInit {
+MessageEventInit.data	any data = null;	data?: T;
+MessageEventInit.origin	USVString origin = "";	origin?: string;
+MessageEventInit.lastEventId	DOMString lastEventId = "";	lastEventId?: string;
+MessageEventInit.source	MessageEventSource? source = null;	source?: MessageEventSource | null;
+MessageEventInit.ports	sequence<MessagePort> ports = [];	ports?: MessagePort[];
+MessageEventSource	typedef (WindowProxy or MessagePort or ServiceWorker) MessageEventSource;	type MessageEventSource = WindowProxy | MessagePort | ServiceWorker;
+MessagePort	interface MessagePort : EventTarget {};	interface MessagePort extends EventTarget, MessageEventTarget<MessagePort> {
+MessagePort.postMessage	undefined postMessage(any message, sequence<object> transfer);	postMessage(message: any, transfer: Transferable[]): void; ┃ postMessage(message: any, options?: StructuredSerializeOptions): void;
+MessagePort.postMessage	undefined postMessage(any message, optional StructuredSerializeOptions options = {});	postMessage(message: any, transfer: Transferable[]): void; ┃ postMessage(message: any, options?: StructuredSerializeOptions): void;
+MessagePort.start	undefined start();	start(): void;
+MessagePort.close	undefined close();	close(): void;
+MessagePort.onmessage	attribute EventHandler onmessage;	onmessage: ((this: T, ev: MessageEvent) => any) | null;
+MessagePort.onmessageerror	attribute EventHandler onmessageerror;	onmessageerror: ((this: T, ev: MessageEvent) => any) | null;
+MimeType	interface MimeType {};	interface MimeType {
+MimeType.type	readonly attribute DOMString type;	readonly type: string;
+MimeType.description	readonly attribute DOMString description;	readonly description: string;
+MimeType.suffixes	readonly attribute DOMString suffixes;	readonly suffixes: string;
+MimeType.enabledPlugin	readonly attribute Plugin enabledPlugin;	readonly enabledPlugin: Plugin;
+MimeTypeArray	interface MimeTypeArray {};	interface MimeTypeArray {
+MimeTypeArray.length	readonly attribute unsigned long length;	readonly length: number;
+MimeTypeArray.item	MimeType? item(unsigned long index);	item(index: number): MimeType | null;
+MimeTypeArray.namedItem	MimeType? namedItem(DOMString name);	namedItem(name: string): MimeType | null;
+NavigateEvent	interface NavigateEvent : Event {};	interface NavigateEvent extends Event {
+NavigateEvent.new	constructor(DOMString type, NavigateEventInit eventInitDict);	new(type: string, eventInitDict: NavigateEventInit): NavigateEvent;
+NavigateEvent.navigationType	readonly attribute NavigationType navigationType;	readonly navigationType: NavigationType;
+NavigateEvent.destination	readonly attribute NavigationDestination destination;	readonly destination: NavigationDestination;
+NavigateEvent.canIntercept	readonly attribute boolean canIntercept;	readonly canIntercept: boolean;
+NavigateEvent.userInitiated	readonly attribute boolean userInitiated;	readonly userInitiated: boolean;
+NavigateEvent.hashChange	readonly attribute boolean hashChange;	readonly hashChange: boolean;
+NavigateEvent.signal	readonly attribute AbortSignal signal;	readonly signal: AbortSignal;
+NavigateEvent.formData	readonly attribute FormData? formData;	readonly formData: FormData | null;
+NavigateEvent.downloadRequest	readonly attribute DOMString? downloadRequest;	readonly downloadRequest: string | null;
+NavigateEvent.info	readonly attribute any info;	readonly info: any;
+NavigateEvent.hasUAVisualTransition	readonly attribute boolean hasUAVisualTransition;	readonly hasUAVisualTransition: boolean;
+NavigateEvent.sourceElement	readonly attribute Element? sourceElement;	readonly sourceElement: Element | null;
+NavigateEvent.intercept	undefined intercept(optional NavigationInterceptOptions options = {});	intercept(options?: NavigationInterceptOptions): void;
+NavigateEvent.scroll	undefined scroll();	scroll(): void;
+NavigateEventInit	dictionary NavigateEventInit : EventInit {};	interface NavigateEventInit extends EventInit {
+NavigateEventInit.navigationType	NavigationType navigationType = "push";	navigationType?: NavigationType;
+NavigateEventInit.destination	required NavigationDestination destination;	destination: NavigationDestination;
+NavigateEventInit.canIntercept	boolean canIntercept = false;	canIntercept?: boolean;
+NavigateEventInit.userInitiated	boolean userInitiated = false;	userInitiated?: boolean;
+NavigateEventInit.hashChange	boolean hashChange = false;	hashChange?: boolean;
+NavigateEventInit.signal	required AbortSignal signal;	signal: AbortSignal;
+NavigateEventInit.formData	FormData? formData = null;	formData?: FormData | null;
+NavigateEventInit.downloadRequest	DOMString? downloadRequest = null;	downloadRequest?: string | null;
+NavigateEventInit.info	any info;	info?: any;
+NavigateEventInit.hasUAVisualTransition	boolean hasUAVisualTransition = false;	hasUAVisualTransition?: boolean;
+NavigateEventInit.sourceElement	Element? sourceElement = null;	sourceElement?: Element | null;
+Navigation	interface Navigation : EventTarget {};	interface Navigation extends EventTarget {
+Navigation.entries	sequence<NavigationHistoryEntry> entries();	entries(): NavigationHistoryEntry[];
+Navigation.currentEntry	readonly attribute NavigationHistoryEntry? currentEntry;	readonly currentEntry: NavigationHistoryEntry | null;
+Navigation.updateCurrentEntry	undefined updateCurrentEntry(NavigationUpdateCurrentEntryOptions options);	updateCurrentEntry(options: NavigationUpdateCurrentEntryOptions): void;
+Navigation.transition	readonly attribute NavigationTransition? transition;	readonly transition: NavigationTransition | null;
+Navigation.activation	readonly attribute NavigationActivation? activation;	readonly activation: NavigationActivation | null;
+Navigation.canGoBack	readonly attribute boolean canGoBack;	readonly canGoBack: boolean;
+Navigation.canGoForward	readonly attribute boolean canGoForward;	readonly canGoForward: boolean;
+Navigation.navigate	NavigationResult navigate(USVString url, optional NavigationNavigateOptions options = {});	navigate(url: string | URL, options?: NavigationNavigateOptions): NavigationResult;
+Navigation.reload	NavigationResult reload(optional NavigationReloadOptions options = {});	reload(options?: NavigationReloadOptions): NavigationResult;
+Navigation.traverseTo	NavigationResult traverseTo(DOMString key, optional NavigationOptions options = {});	traverseTo(key: string, options?: NavigationOptions): NavigationResult;
+Navigation.back	NavigationResult back(optional NavigationOptions options = {});	back(options?: NavigationOptions): NavigationResult;
+Navigation.forward	NavigationResult forward(optional NavigationOptions options = {});	forward(options?: NavigationOptions): NavigationResult;
+Navigation.onnavigate	attribute EventHandler onnavigate;	onnavigate: ((this: Navigation, ev: NavigateEvent) => any) | null;
+Navigation.onnavigatesuccess	attribute EventHandler onnavigatesuccess;	onnavigatesuccess: ((this: Navigation, ev: Event) => any) | null;
+Navigation.onnavigateerror	attribute EventHandler onnavigateerror;	onnavigateerror: ((this: Navigation, ev: ErrorEvent) => any) | null;
+Navigation.oncurrententrychange	attribute EventHandler oncurrententrychange;	oncurrententrychange: ((this: Navigation, ev: NavigationCurrentEntryChangeEvent) => any) | null;
+NavigationActivation	interface NavigationActivation {};	interface NavigationActivation {
+NavigationActivation.from	readonly attribute NavigationHistoryEntry? from;	readonly from: NavigationHistoryEntry | null;
+NavigationActivation.entry	readonly attribute NavigationHistoryEntry entry;	readonly entry: NavigationHistoryEntry;
+NavigationActivation.navigationType	readonly attribute NavigationType navigationType;	readonly navigationType: NavigationType;
+NavigationCurrentEntryChangeEvent	interface NavigationCurrentEntryChangeEvent : Event {};	interface NavigationCurrentEntryChangeEvent extends Event {
+NavigationCurrentEntryChangeEvent.new	constructor(DOMString type, NavigationCurrentEntryChangeEventInit eventInitDict);	new(type: string, eventInitDict: NavigationCurrentEntryChangeEventInit): NavigationCurrentEntryChangeEvent;
+NavigationCurrentEntryChangeEvent.navigationType	readonly attribute NavigationType? navigationType;	readonly navigationType: NavigationType | null;
+NavigationCurrentEntryChangeEvent.from	readonly attribute NavigationHistoryEntry from;	readonly from: NavigationHistoryEntry;
+NavigationCurrentEntryChangeEventInit	dictionary NavigationCurrentEntryChangeEventInit : EventInit {};	interface NavigationCurrentEntryChangeEventInit extends EventInit {
+NavigationCurrentEntryChangeEventInit.navigationType	NavigationType? navigationType = null;	navigationType?: NavigationType | null;
+NavigationCurrentEntryChangeEventInit.from	required NavigationHistoryEntry from;	from: NavigationHistoryEntry;
+NavigationDestination	interface NavigationDestination {};	interface NavigationDestination {
+NavigationDestination.url	readonly attribute USVString url;	readonly url: string;
+NavigationDestination.key	readonly attribute DOMString key;	readonly key: string;
+NavigationDestination.id	readonly attribute DOMString id;	readonly id: string;
+NavigationDestination.index	readonly attribute long long index;	readonly index: number;
+NavigationDestination.sameDocument	readonly attribute boolean sameDocument;	readonly sameDocument: boolean;
+NavigationDestination.getState	any getState();	getState(): any;
+NavigationFocusReset	enum NavigationFocusReset { "after-transition", "manual" };	type NavigationFocusReset = "after-transition" | "manual";
+NavigationHistoryBehavior	enum NavigationHistoryBehavior { "auto", "push", "replace" };	type NavigationHistoryBehavior = "auto" | "push" | "replace";
+NavigationHistoryEntry	interface NavigationHistoryEntry : EventTarget {};	interface NavigationHistoryEntry extends EventTarget {
+NavigationHistoryEntry.url	readonly attribute USVString? url;	readonly url: string | null;
+NavigationHistoryEntry.key	readonly attribute DOMString key;	readonly key: string;
+NavigationHistoryEntry.id	readonly attribute DOMString id;	readonly id: string;
+NavigationHistoryEntry.index	readonly attribute long long index;	readonly index: number;
+NavigationHistoryEntry.sameDocument	readonly attribute boolean sameDocument;	readonly sameDocument: boolean;
+NavigationHistoryEntry.getState	any getState();	getState(): any;
+NavigationHistoryEntry.ondispose	attribute EventHandler ondispose;	ondispose: ((this: NavigationHistoryEntry, ev: Event) => any) | null;
+NavigationInterceptHandler	callback NavigationInterceptHandler = Promise<undefined> ();	interface NavigationInterceptHandler {
+NavigationInterceptOptions	dictionary NavigationInterceptOptions {};	interface NavigationInterceptOptions {
+NavigationInterceptOptions.precommitHandler	NavigationPrecommitHandler precommitHandler;	precommitHandler?: NavigationPrecommitHandler;
+NavigationInterceptOptions.handler	NavigationInterceptHandler handler;	handler?: NavigationInterceptHandler;
+NavigationInterceptOptions.focusReset	NavigationFocusReset focusReset;	focusReset?: NavigationFocusReset;
+NavigationInterceptOptions.scroll	NavigationScrollBehavior scroll;	scroll?: NavigationScrollBehavior;
+NavigationNavigateOptions	dictionary NavigationNavigateOptions : NavigationOptions {};	interface NavigationNavigateOptions extends NavigationOptions {
+NavigationNavigateOptions.state	any state;	state?: any;
+NavigationNavigateOptions.history	NavigationHistoryBehavior history = "auto";	history?: NavigationHistoryBehavior;
+NavigationOptions	dictionary NavigationOptions {};	interface NavigationOptions {
+NavigationOptions.info	any info;	info?: any;
+NavigationPrecommitController	interface NavigationPrecommitController {};	interface NavigationPrecommitController {
+NavigationPrecommitController.redirect	undefined redirect(USVString url, optional NavigationNavigateOptions options = {});	redirect(url: string | URL, options?: NavigationNavigateOptions): void;
+NavigationPrecommitController.addHandler	undefined addHandler(NavigationInterceptHandler handler);	addHandler(handler: NavigationInterceptHandler): void;
+NavigationPrecommitHandler	callback NavigationPrecommitHandler = Promise<undefined> (NavigationPrecommitController controller);	interface NavigationPrecommitHandler {
+NavigationReloadOptions	dictionary NavigationReloadOptions : NavigationOptions {};	interface NavigationReloadOptions extends NavigationOptions {
+NavigationReloadOptions.state	any state;	state?: any;
+NavigationResult	dictionary NavigationResult {};	interface NavigationResult {
+NavigationResult.committed	Promise<NavigationHistoryEntry> committed;	committed?: Promise<NavigationHistoryEntry>;
+NavigationResult.finished	Promise<NavigationHistoryEntry> finished;	finished?: Promise<NavigationHistoryEntry>;
+NavigationScrollBehavior	enum NavigationScrollBehavior { "after-transition", "manual" };	type NavigationScrollBehavior = "after-transition" | "manual";
+NavigationTransition	interface NavigationTransition {};	interface NavigationTransition {
+NavigationTransition.navigationType	readonly attribute NavigationType navigationType;	readonly navigationType: NavigationType;
+NavigationTransition.from	readonly attribute NavigationHistoryEntry from;	readonly from: NavigationHistoryEntry;
+NavigationTransition.committed	readonly attribute Promise<undefined> committed;	readonly committed: Promise<void>;
+NavigationTransition.finished	readonly attribute Promise<undefined> finished;	readonly finished: Promise<void>;
+NavigationType	enum NavigationType { "push", "replace", "reload", "traverse" };	type NavigationType = "push" | "reload" | "replace" | "traverse";
+NavigationUpdateCurrentEntryOptions	dictionary NavigationUpdateCurrentEntryOptions {};	interface NavigationUpdateCurrentEntryOptions {
+NavigationUpdateCurrentEntryOptions.state	required any state;	state: any;
+Navigator	interface Navigator {};	interface Navigator extends NavigatorAutomationInformation, NavigatorBadge, NavigatorConcurrentHardware, NavigatorContentUtils, NavigatorCookies, NavigatorGPU, NavigatorID, NavigatorLanguage, NavigatorLocks, NavigatorOnLine, NavigatorPlugins, NavigatorStorage {
+Navigator.sendBeacon	boolean sendBeacon(USVString url, optional BodyInit? data = null);	sendBeacon(url: string | URL, data?: BodyInit | null): boolean;
+Navigator.clipboard	readonly attribute Clipboard clipboard;	readonly clipboard: Clipboard;
+Navigator.credentials	readonly attribute CredentialsContainer credentials;	readonly credentials: CredentialsContainer;
+Navigator.requestMediaKeySystemAccess	Promise<MediaKeySystemAccess> requestMediaKeySystemAccess(DOMString keySystem, sequence<MediaKeySystemConfiguration> supportedConfigurations);	requestMediaKeySystemAccess(keySystem: string, supportedConfigurations: MediaKeySystemConfiguration[]): Promise<MediaKeySystemAccess>; ┃ requestMediaKeySystemAccess(keySystem: string, supportedConfigurations: Iterable<MediaKeySystemConfiguration>): Promise<MediaKeySystemAccess>;
+Navigator.getGamepads	sequence<Gamepad?> getGamepads();	getGamepads(): (Gamepad | null)[];
+Navigator.geolocation	readonly attribute Geolocation geolocation;	readonly geolocation: Geolocation;
+Navigator.userActivation	readonly attribute UserActivation userActivation;	readonly userActivation: UserActivation;
+Navigator.login	readonly attribute NavigatorLogin login;	readonly login: NavigatorLogin;
+Navigator.mediaCapabilities	readonly attribute MediaCapabilities mediaCapabilities;	readonly mediaCapabilities: MediaCapabilities;
+Navigator.mediaDevices	readonly attribute MediaDevices mediaDevices;	readonly mediaDevices: MediaDevices;
+Navigator.mediaSession	readonly attribute MediaSession mediaSession;	readonly mediaSession: MediaSession;
+Navigator.permissions	readonly attribute Permissions permissions;	readonly permissions: Permissions;
+Navigator.maxTouchPoints	readonly attribute long maxTouchPoints;	readonly maxTouchPoints: number;
+Navigator.wakeLock	readonly attribute WakeLock wakeLock;	readonly wakeLock: WakeLock;
+Navigator.serial	readonly attribute Serial serial;	readonly serial: Serial;
+Navigator.serviceWorker	readonly attribute ServiceWorkerContainer serviceWorker;	readonly serviceWorker: ServiceWorkerContainer;
+Navigator.vibrate	boolean vibrate(VibratePattern pattern);	vibrate(pattern: VibratePattern): boolean; ┃ vibrate(pattern: Iterable<number>): boolean;
+Navigator.share	Promise<undefined> share(optional ShareData data = {});	share(data?: ShareData): Promise<void>;
+Navigator.canShare	boolean canShare(optional ShareData data = {});	canShare(data?: ShareData): boolean;
+Navigator.requestMIDIAccess	Promise<MIDIAccess> requestMIDIAccess(optional MIDIOptions options = {});	requestMIDIAccess(options?: MIDIOptions): Promise<MIDIAccess>;
+Navigator.setAppBadge	Promise<undefined> setAppBadge(optional [EnforceRange] unsigned long long contents);	setAppBadge(contents?: number): Promise<void>;
+Navigator.clearAppBadge	Promise<undefined> clearAppBadge();	clearAppBadge(): Promise<void>;
+Navigator.appCodeName	readonly attribute DOMString appCodeName;	readonly appCodeName: string;
+Navigator.appName	readonly attribute DOMString appName;	readonly appName: string;
+Navigator.appVersion	readonly attribute DOMString appVersion;	readonly appVersion: string;
+Navigator.platform	readonly attribute DOMString platform;	readonly platform: string;
+Navigator.product	readonly attribute DOMString product;	readonly product: string;
+Navigator.productSub	readonly attribute DOMString productSub;	readonly productSub: string;
+Navigator.userAgent	readonly attribute DOMString userAgent;	readonly userAgent: string;
+Navigator.vendor	readonly attribute DOMString vendor;	readonly vendor: string;
+Navigator.vendorSub	readonly attribute DOMString vendorSub;	readonly vendorSub: string;
+Navigator.language	readonly attribute DOMString language;	readonly language: string;
+Navigator.languages	readonly attribute FrozenArray<DOMString> languages;	readonly languages: ReadonlyArray<string>;
+Navigator.onLine	readonly attribute boolean onLine;	readonly onLine: boolean;
+Navigator.registerProtocolHandler	undefined registerProtocolHandler(DOMString scheme, USVString url);	registerProtocolHandler(scheme: string, url: string | URL): void;
+Navigator.cookieEnabled	readonly attribute boolean cookieEnabled;	readonly cookieEnabled: boolean;
+Navigator.plugins	readonly attribute PluginArray plugins;	readonly plugins: PluginArray;
+Navigator.mimeTypes	readonly attribute MimeTypeArray mimeTypes;	readonly mimeTypes: MimeTypeArray;
+Navigator.javaEnabled	boolean javaEnabled();	javaEnabled(): boolean;
+Navigator.pdfViewerEnabled	readonly attribute boolean pdfViewerEnabled;	readonly pdfViewerEnabled: boolean;
+Navigator.hardwareConcurrency	readonly attribute unsigned long long hardwareConcurrency;	readonly hardwareConcurrency: number;
+Navigator.storage	readonly attribute StorageManager storage;	readonly storage: StorageManager;
+Navigator.locks	readonly attribute LockManager locks;	readonly locks: LockManager;
+Navigator.webdriver	readonly attribute boolean webdriver;	readonly webdriver: boolean;
+Navigator.gpu	readonly attribute GPU gpu;	readonly gpu: GPU;
+OffscreenRenderingContext	typedef (OffscreenCanvasRenderingContext2D or ImageBitmapRenderingContext or WebGLRenderingContext or WebGL2RenderingContext or GPUCanvasContext) OffscreenRenderingContext;	type OffscreenRenderingContext = OffscreenCanvasRenderingContext2D | ImageBitmapRenderingContext | WebGLRenderingContext | WebGL2RenderingContext | GPUCanvasContext;
+OffscreenRenderingContextId	enum OffscreenRenderingContextId { "2d", "bitmaprenderer", "webgl", "webgl2", "webgpu" };	type OffscreenRenderingContextId = "2d" | "bitmaprenderer" | "webgl" | "webgl2" | "webgpu";
+OnBeforeUnloadEventHandler	typedef OnBeforeUnloadEventHandlerNonNull? OnBeforeUnloadEventHandler;	type OnBeforeUnloadEventHandler = OnBeforeUnloadEventHandlerNonNull | null;
+OnBeforeUnloadEventHandlerNonNull	callback OnBeforeUnloadEventHandlerNonNull = DOMString? (Event event);	interface OnBeforeUnloadEventHandlerNonNull {
+OnErrorEventHandler	typedef OnErrorEventHandlerNonNull? OnErrorEventHandler;	type OnErrorEventHandler = OnErrorEventHandlerNonNull | null;
+OnErrorEventHandlerNonNull	callback OnErrorEventHandlerNonNull = any ((Event or DOMString) event, optional DOMString source, optional unsigned long lineno, optional unsigned long colno, optional any error);	interface OnErrorEventHandlerNonNull {
+Origin	interface Origin {};	interface Origin {
+Origin.new	constructor();	new(): Origin;
+Origin.from	static Origin from(any value);	from(value: any): Origin;
+Origin.opaque	readonly attribute boolean opaque;	readonly opaque: boolean;
+Origin.isSameOrigin	boolean isSameOrigin(Origin other);	isSameOrigin(other: Origin): boolean;
+Origin.isSameSite	boolean isSameSite(Origin other);	isSameSite(other: Origin): boolean;
+PageRevealEvent	interface PageRevealEvent : Event {};	interface PageRevealEvent extends Event {
+PageRevealEvent.new	constructor(DOMString type, optional PageRevealEventInit eventInitDict = {});	new(type: string, eventInitDict?: PageRevealEventInit): PageRevealEvent;
+PageRevealEvent.viewTransition	readonly attribute ViewTransition? viewTransition;	readonly viewTransition: ViewTransition | null;
+PageRevealEventInit	dictionary PageRevealEventInit : EventInit {};	interface PageRevealEventInit extends EventInit {
+PageRevealEventInit.viewTransition	ViewTransition? viewTransition = null;	viewTransition?: ViewTransition | null;
+PageSwapEvent	interface PageSwapEvent : Event {};	interface PageSwapEvent extends Event {
+PageSwapEvent.new	constructor(DOMString type, optional PageSwapEventInit eventInitDict = {});	new(type: string, eventInitDict?: PageSwapEventInit): PageSwapEvent;
+PageSwapEvent.activation	readonly attribute NavigationActivation? activation;	readonly activation: NavigationActivation | null;
+PageSwapEvent.viewTransition	readonly attribute ViewTransition? viewTransition;	readonly viewTransition: ViewTransition | null;
+PageSwapEventInit	dictionary PageSwapEventInit : EventInit {};	interface PageSwapEventInit extends EventInit {
+PageSwapEventInit.activation	NavigationActivation? activation = null;	activation?: NavigationActivation | null;
+PageSwapEventInit.viewTransition	ViewTransition? viewTransition = null;	viewTransition?: ViewTransition | null;
+PageTransitionEvent	interface PageTransitionEvent : Event {};	interface PageTransitionEvent extends Event {
+PageTransitionEvent.new	constructor(DOMString type, optional PageTransitionEventInit eventInitDict = {});	new(type: string, eventInitDict?: PageTransitionEventInit): PageTransitionEvent;
+PageTransitionEvent.persisted	readonly attribute boolean persisted;	readonly persisted: boolean;
+PageTransitionEventInit	dictionary PageTransitionEventInit : EventInit {};	interface PageTransitionEventInit extends EventInit {
+PageTransitionEventInit.persisted	boolean persisted = false;	persisted?: boolean;
+ParseHTMLUnsafeOptions	dictionary ParseHTMLUnsafeOptions {};	interface ParseHTMLUnsafeOptions {
+ParseHTMLUnsafeOptions.sanitizer	(Sanitizer or SanitizerConfig or SanitizerPresets) sanitizer;	sanitizer?: Sanitizer | SanitizerConfig | SanitizerPresets;
+Plugin	interface Plugin {};	interface Plugin {
+Plugin.name	readonly attribute DOMString name;	readonly name: string;
+Plugin.description	readonly attribute DOMString description;	readonly description: string;
+Plugin.filename	readonly attribute DOMString filename;	readonly filename: string;
+Plugin.length	readonly attribute unsigned long length;	readonly length: number;
+Plugin.item	MimeType? item(unsigned long index);	item(index: number): MimeType | null;
+Plugin.namedItem	MimeType? namedItem(DOMString name);	namedItem(name: string): MimeType | null;
+PluginArray	interface PluginArray {};	interface PluginArray {
+PluginArray.refresh	undefined refresh();	refresh(): void;
+PluginArray.length	readonly attribute unsigned long length;	readonly length: number;
+PluginArray.item	Plugin? item(unsigned long index);	item(index: number): Plugin | null;
+PluginArray.namedItem	Plugin? namedItem(DOMString name);	namedItem(name: string): Plugin | null;
+PopStateEvent	interface PopStateEvent : Event {};	interface PopStateEvent extends Event {
+PopStateEvent.new	constructor(DOMString type, optional PopStateEventInit eventInitDict = {});	new(type: string, eventInitDict?: PopStateEventInit): PopStateEvent;
+PopStateEvent.state	readonly attribute any state;	readonly state: any;
+PopStateEvent.hasUAVisualTransition	readonly attribute boolean hasUAVisualTransition;	readonly hasUAVisualTransition: boolean;
+PopStateEventInit	dictionary PopStateEventInit : EventInit {};	interface PopStateEventInit extends EventInit {
+PopStateEventInit.state	any state = null;	state?: any;
+PopStateEventInit.hasUAVisualTransition	boolean hasUAVisualTransition = false;	hasUAVisualTransition?: boolean;
+PredefinedColorSpace	enum PredefinedColorSpace { "srgb", "srgb-linear", "display-p3", "display-p3-linear" };	type PredefinedColorSpace = "display-p3" | "srgb";
+PremultiplyAlpha	enum PremultiplyAlpha { "none", "premultiply", "default" };	type PremultiplyAlpha = "default" | "none" | "premultiply";
+PromiseRejectionEvent	interface PromiseRejectionEvent : Event {};	interface PromiseRejectionEvent extends Event {
+PromiseRejectionEvent.new	constructor(DOMString type, PromiseRejectionEventInit eventInitDict);	new(type: string, eventInitDict: PromiseRejectionEventInit): PromiseRejectionEvent;
+PromiseRejectionEvent.promise	readonly attribute object promise;	readonly promise: Promise<any>;
+PromiseRejectionEvent.reason	readonly attribute any reason;	readonly reason: any;
+PromiseRejectionEventInit	dictionary PromiseRejectionEventInit : EventInit {};	interface PromiseRejectionEventInit extends EventInit {
+PromiseRejectionEventInit.promise	required object promise;	promise: Promise<any>;
+PromiseRejectionEventInit.reason	any reason;	reason?: any;
+RadioNodeList	interface RadioNodeList : NodeList {};	interface RadioNodeList extends NodeListOf<HTMLInputElement> {
+RadioNodeList.value	attribute DOMString value;	value: string;
+RenderingContext	typedef (CanvasRenderingContext2D or ImageBitmapRenderingContext or WebGLRenderingContext or WebGL2RenderingContext or GPUCanvasContext) RenderingContext;	type RenderingContext = CanvasRenderingContext2D | ImageBitmapRenderingContext | WebGLRenderingContext | WebGL2RenderingContext | GPUCanvasContext;
+ResizeQuality	enum ResizeQuality { "pixelated", "low", "medium", "high" };	type ResizeQuality = "high" | "low" | "medium" | "pixelated";
+Sanitizer	interface Sanitizer {};	interface Sanitizer {
+Sanitizer.new	constructor(optional (SanitizerConfig or SanitizerPresets) configuration = "default");	new(configuration?: SanitizerConfig | SanitizerPresets): Sanitizer;
+Sanitizer.get	SanitizerConfig get();	get(): SanitizerConfig;
+Sanitizer.allowElement	boolean allowElement(SanitizerElementWithAttributes element);	allowElement(element: SanitizerElementWithAttributes): boolean;
+Sanitizer.removeElement	boolean removeElement(SanitizerElement element);	removeElement(element: SanitizerElement): boolean;
+Sanitizer.replaceElementWithChildren	boolean replaceElementWithChildren(SanitizerElement element);	replaceElementWithChildren(element: SanitizerElement): boolean;
+Sanitizer.allowAttribute	boolean allowAttribute(SanitizerAttribute attribute);	allowAttribute(attribute: SanitizerAttribute): boolean;
+Sanitizer.removeAttribute	boolean removeAttribute(SanitizerAttribute attribute);	removeAttribute(attribute: SanitizerAttribute): boolean;
+Sanitizer.setComments	boolean setComments(boolean allow);	setComments(allow: boolean): boolean;
+Sanitizer.setDataAttributes	boolean setDataAttributes(boolean allow);	setDataAttributes(allow: boolean): boolean;
+Sanitizer.removeUnsafe	boolean removeUnsafe();	removeUnsafe(): boolean;
+SanitizerAttribute	typedef (DOMString or SanitizerAttributeNamespace) SanitizerAttribute;	type SanitizerAttribute = string | SanitizerAttributeNamespace;
+SanitizerAttributeNamespace	dictionary SanitizerAttributeNamespace {};	interface SanitizerAttributeNamespace {
+SanitizerAttributeNamespace.name	required DOMString name;	name: string;
+SanitizerAttributeNamespace.namespace	DOMString? namespace = null;	namespace?: string | null;
+SanitizerConfig	dictionary SanitizerConfig {};	interface SanitizerConfig {
+SanitizerConfig.elements	sequence<SanitizerElementWithAttributes> elements;	elements?: SanitizerElementWithAttributes[];
+SanitizerConfig.removeElements	sequence<SanitizerElement> removeElements;	removeElements?: SanitizerElement[];
+SanitizerConfig.replaceWithChildrenElements	sequence<SanitizerElement> replaceWithChildrenElements;	replaceWithChildrenElements?: SanitizerElement[];
+SanitizerConfig.processingInstructions	sequence<SanitizerPI> processingInstructions;	processingInstructions?: SanitizerPI[];
+SanitizerConfig.removeProcessingInstructions	sequence<SanitizerPI> removeProcessingInstructions;	removeProcessingInstructions?: SanitizerPI[];
+SanitizerConfig.attributes	sequence<SanitizerAttribute> attributes;	attributes?: SanitizerAttribute[];
+SanitizerConfig.removeAttributes	sequence<SanitizerAttribute> removeAttributes;	removeAttributes?: SanitizerAttribute[];
+SanitizerConfig.comments	boolean comments;	comments?: boolean;
+SanitizerConfig.dataAttributes	boolean dataAttributes;	dataAttributes?: boolean;
+SanitizerElement	typedef (DOMString or SanitizerElementNamespace) SanitizerElement;	type SanitizerElement = string | SanitizerElementNamespace;
+SanitizerElementNamespace	dictionary SanitizerElementNamespace {};	interface SanitizerElementNamespace {
+SanitizerElementNamespace.name	required DOMString name;	name: string;
+SanitizerElementNamespace.namespace	DOMString? namespace = "http://www.w3.org/1999/xhtml";	namespace?: string | null;
+SanitizerElementNamespaceWithAttributes	dictionary SanitizerElementNamespaceWithAttributes : SanitizerElementNamespace {};	interface SanitizerElementNamespaceWithAttributes extends SanitizerElementNamespace {
+SanitizerElementNamespaceWithAttributes.attributes	sequence<SanitizerAttribute> attributes;	attributes?: SanitizerAttribute[];
+SanitizerElementNamespaceWithAttributes.removeAttributes	sequence<SanitizerAttribute> removeAttributes;	removeAttributes?: SanitizerAttribute[];
+SanitizerElementWithAttributes	typedef (DOMString or SanitizerElementNamespaceWithAttributes) SanitizerElementWithAttributes;	type SanitizerElementWithAttributes = string | SanitizerElementNamespaceWithAttributes;
+SanitizerPI	typedef (DOMString or SanitizerProcessingInstruction) SanitizerPI;	type SanitizerPI = string | SanitizerProcessingInstruction;
+SanitizerPresets	enum SanitizerPresets { "default" };	type SanitizerPresets = "default";
+SanitizerProcessingInstruction	dictionary SanitizerProcessingInstruction {};	interface SanitizerProcessingInstruction {
+SanitizerProcessingInstruction.target	required DOMString target;	target: string;
+ScrollRestoration	enum ScrollRestoration { "auto", "manual" };	type ScrollRestoration = "auto" | "manual";
+SelectionMode	enum SelectionMode { "select", "start", "end", "preserve" };	type SelectionMode = "end" | "preserve" | "select" | "start";
+SetHTMLOptions	dictionary SetHTMLOptions {};	interface SetHTMLOptions {
+SetHTMLOptions.sanitizer	(Sanitizer or SanitizerConfig or SanitizerPresets) sanitizer = "default";	sanitizer?: Sanitizer | SanitizerConfig | SanitizerPresets;
+SetHTMLUnsafeOptions	dictionary SetHTMLUnsafeOptions {};	interface SetHTMLUnsafeOptions {
+SetHTMLUnsafeOptions.sanitizer	(Sanitizer or SanitizerConfig or SanitizerPresets) sanitizer;	sanitizer?: Sanitizer | SanitizerConfig | SanitizerPresets;
+SharedWorker	interface SharedWorker : EventTarget {};	interface SharedWorker extends EventTarget, AbstractWorker {
+SharedWorker.new	constructor((TrustedScriptURL or USVString) scriptURL, optional (DOMString or SharedWorkerOptions) options = {});	new(scriptURL: string | URL, options?: string | WorkerOptions): SharedWorker;
+SharedWorker.port	readonly attribute MessagePort port;	readonly port: MessagePort;
+SharedWorker.onerror	attribute EventHandler onerror;	onerror: ((this: AbstractWorker, ev: ErrorEvent) => any) | null;
+ShowPopoverOptions	dictionary ShowPopoverOptions {};	interface ShowPopoverOptions {
+ShowPopoverOptions.source	HTMLElement source;	source?: HTMLElement;
+Storage	interface Storage {};	interface Storage {
+Storage.length	readonly attribute unsigned long length;	readonly length: number;
+Storage.key	DOMString? key(unsigned long index);	key(index: number): string | null;
+Storage.getItem	DOMString? getItem(DOMString key);	getItem(key: string): string | null;
+Storage.setItem	undefined setItem(DOMString key, DOMString value);	setItem(key: string, value: string): void;
+Storage.removeItem	undefined removeItem(DOMString key);	removeItem(key: string): void;
+Storage.clear	undefined clear();	clear(): void;
+StorageEvent	interface StorageEvent : Event {};	interface StorageEvent extends Event {
+StorageEvent.new	constructor(DOMString type, optional StorageEventInit eventInitDict = {});	new(type: string, eventInitDict?: StorageEventInit): StorageEvent;
+StorageEvent.key	readonly attribute DOMString? key;	readonly key: string | null;
+StorageEvent.oldValue	readonly attribute DOMString? oldValue;	readonly oldValue: string | null;
+StorageEvent.newValue	readonly attribute DOMString? newValue;	readonly newValue: string | null;
+StorageEvent.url	readonly attribute USVString url;	readonly url: string;
+StorageEvent.storageArea	readonly attribute Storage? storageArea;	readonly storageArea: Storage | null;
+StorageEvent.initStorageEvent	undefined initStorageEvent(DOMString type, optional boolean bubbles = false, optional boolean cancelable = false, optional DOMString? key = null, optional DOMString? oldValue = null, optional DOMString? newValue = null, optional USVString url = "", optional Storage? storageArea = null);	initStorageEvent(type: string, bubbles?: boolean, cancelable?: boolean, key?: string | null, oldValue?: string | null, newValue?: string | null, url?: string | URL, storageArea?: Storage | null): void;
+StorageEventInit	dictionary StorageEventInit : EventInit {};	interface StorageEventInit extends EventInit {
+StorageEventInit.key	DOMString? key = null;	key?: string | null;
+StorageEventInit.oldValue	DOMString? oldValue = null;	oldValue?: string | null;
+StorageEventInit.newValue	DOMString? newValue = null;	newValue?: string | null;
+StorageEventInit.url	USVString url = "";	url?: string;
+StorageEventInit.storageArea	Storage? storageArea = null;	storageArea?: Storage | null;
+StructuredSerializeOptions	dictionary StructuredSerializeOptions {};	interface StructuredSerializeOptions {
+StructuredSerializeOptions.transfer	sequence<object> transfer = [];	transfer?: Transferable[];
+SubmitEvent	interface SubmitEvent : Event {};	interface SubmitEvent extends Event {
+SubmitEvent.new	constructor(DOMString type, optional SubmitEventInit eventInitDict = {});	new(type: string, eventInitDict?: SubmitEventInit): SubmitEvent;
+SubmitEvent.submitter	readonly attribute HTMLElement? submitter;	readonly submitter: HTMLElement | null;
+SubmitEventInit	dictionary SubmitEventInit : EventInit {};	interface SubmitEventInit extends EventInit {
+SubmitEventInit.submitter	HTMLElement? submitter = null;	submitter?: HTMLElement | null;
+TextTrack	interface TextTrack : EventTarget {};	interface TextTrack extends EventTarget {
+TextTrack.kind	readonly attribute TextTrackKind kind;	readonly kind: TextTrackKind;
+TextTrack.label	readonly attribute DOMString label;	readonly label: string;
+TextTrack.language	readonly attribute DOMString language;	readonly language: string;
+TextTrack.id	readonly attribute DOMString id;	readonly id: string;
+TextTrack.inBandMetadataTrackDispatchType	readonly attribute DOMString inBandMetadataTrackDispatchType;	readonly inBandMetadataTrackDispatchType: string;
+TextTrack.mode	attribute TextTrackMode mode;	mode: TextTrackMode;
+TextTrack.cues	readonly attribute TextTrackCueList? cues;	readonly cues: TextTrackCueList | null;
+TextTrack.activeCues	readonly attribute TextTrackCueList? activeCues;	readonly activeCues: TextTrackCueList | null;
+TextTrack.addCue	undefined addCue(TextTrackCue cue);	addCue(cue: TextTrackCue): void;
+TextTrack.removeCue	undefined removeCue(TextTrackCue cue);	removeCue(cue: TextTrackCue): void;
+TextTrack.oncuechange	attribute EventHandler oncuechange;	oncuechange: ((this: TextTrack, ev: Event) => any) | null;
+TextTrackCue	interface TextTrackCue : EventTarget {};	interface TextTrackCue extends EventTarget {
+TextTrackCue.track	readonly attribute TextTrack? track;	readonly track: TextTrack | null;
+TextTrackCue.id	attribute DOMString id;	id: string;
+TextTrackCue.startTime	attribute double startTime;	startTime: number;
+TextTrackCue.endTime	attribute unrestricted double endTime;	endTime: number;
+TextTrackCue.pauseOnExit	attribute boolean pauseOnExit;	pauseOnExit: boolean;
+TextTrackCue.onenter	attribute EventHandler onenter;	onenter: ((this: TextTrackCue, ev: Event) => any) | null;
+TextTrackCue.onexit	attribute EventHandler onexit;	onexit: ((this: TextTrackCue, ev: Event) => any) | null;
+TextTrackCueList	interface TextTrackCueList {};	interface TextTrackCueList {
+TextTrackCueList.length	readonly attribute unsigned long length;	readonly length: number;
+TextTrackCueList.getCueById	TextTrackCue? getCueById(DOMString id);	getCueById(id: string): TextTrackCue | null;
+TextTrackKind	enum TextTrackKind { "subtitles", "captions", "descriptions", "chapters", "metadata" };	type TextTrackKind = "captions" | "chapters" | "descriptions" | "metadata" | "subtitles";
+TextTrackList	interface TextTrackList : EventTarget {};	interface TextTrackList extends EventTarget {
+TextTrackList.length	readonly attribute unsigned long length;	readonly length: number;
+TextTrackList.getTrackById	TextTrack? getTrackById(DOMString id);	getTrackById(id: string): TextTrack | null;
+TextTrackList.onchange	attribute EventHandler onchange;	onchange: ((this: TextTrackList, ev: Event) => any) | null;
+TextTrackList.onaddtrack	attribute EventHandler onaddtrack;	onaddtrack: ((this: TextTrackList, ev: TrackEvent) => any) | null;
+TextTrackList.onremovetrack	attribute EventHandler onremovetrack;	onremovetrack: ((this: TextTrackList, ev: TrackEvent) => any) | null;
+TextTrackMode	enum TextTrackMode { "disabled", "hidden", "showing" };	type TextTrackMode = "disabled" | "hidden" | "showing";
+TimeRanges	interface TimeRanges {};	interface TimeRanges {
+TimeRanges.length	readonly attribute unsigned long length;	readonly length: number;
+TimeRanges.start	double start(unsigned long index);	start(index: number): number;
+TimeRanges.end	double end(unsigned long index);	end(index: number): number;
+TimerHandler	typedef (DOMString or Function or TrustedScript) TimerHandler;	type TimerHandler = string | Function;
+ToggleEvent	interface ToggleEvent : Event {};	interface ToggleEvent extends Event {
+ToggleEvent.new	constructor(DOMString type, optional ToggleEventInit eventInitDict = {});	new(type: string, eventInitDict?: ToggleEventInit): ToggleEvent;
+ToggleEvent.oldState	readonly attribute DOMString oldState;	readonly oldState: string;
+ToggleEvent.newState	readonly attribute DOMString newState;	readonly newState: string;
+ToggleEvent.source	readonly attribute Element? source;	readonly source: Element | null;
+ToggleEventInit	dictionary ToggleEventInit : EventInit {};	interface ToggleEventInit extends EventInit {
+ToggleEventInit.oldState	DOMString oldState = "";	oldState?: string;
+ToggleEventInit.newState	DOMString newState = "";	newState?: string;
+ToggleEventInit.source	Element? source = null;	source?: Element | null;
+TogglePopoverOptions	dictionary TogglePopoverOptions : ShowPopoverOptions {};	interface TogglePopoverOptions extends ShowPopoverOptions {
+TogglePopoverOptions.force	boolean force;	force?: boolean;
+TrackEvent	interface TrackEvent : Event {};	interface TrackEvent extends Event {
+TrackEvent.new	constructor(DOMString type, optional TrackEventInit eventInitDict = {});	new(type: string, eventInitDict?: TrackEventInit): TrackEvent;
+TrackEvent.track	readonly attribute (VideoTrack or AudioTrack or TextTrack)? track;	readonly track: TextTrack | null;
+TrackEventInit	dictionary TrackEventInit : EventInit {};	interface TrackEventInit extends EventInit {
+TrackEventInit.track	(VideoTrack or AudioTrack or TextTrack)? track = null;	track?: TextTrack | null;
+UserActivation	interface UserActivation {};	interface UserActivation {
+UserActivation.hasBeenActive	readonly attribute boolean hasBeenActive;	readonly hasBeenActive: boolean;
+UserActivation.isActive	readonly attribute boolean isActive;	readonly isActive: boolean;
+ValidityState	interface ValidityState {};	interface ValidityState {
+ValidityState.valueMissing	readonly attribute boolean valueMissing;	readonly valueMissing: boolean;
+ValidityState.typeMismatch	readonly attribute boolean typeMismatch;	readonly typeMismatch: boolean;
+ValidityState.patternMismatch	readonly attribute boolean patternMismatch;	readonly patternMismatch: boolean;
+ValidityState.tooLong	readonly attribute boolean tooLong;	readonly tooLong: boolean;
+ValidityState.tooShort	readonly attribute boolean tooShort;	readonly tooShort: boolean;
+ValidityState.rangeUnderflow	readonly attribute boolean rangeUnderflow;	readonly rangeUnderflow: boolean;
+ValidityState.rangeOverflow	readonly attribute boolean rangeOverflow;	readonly rangeOverflow: boolean;
+ValidityState.stepMismatch	readonly attribute boolean stepMismatch;	readonly stepMismatch: boolean;
+ValidityState.badInput	readonly attribute boolean badInput;	readonly badInput: boolean;
+ValidityState.customError	readonly attribute boolean customError;	readonly customError: boolean;
+ValidityState.valid	readonly attribute boolean valid;	readonly valid: boolean;
+ValidityStateFlags	dictionary ValidityStateFlags {};	interface ValidityStateFlags {
+ValidityStateFlags.valueMissing	boolean valueMissing = false;	valueMissing?: boolean;
+ValidityStateFlags.typeMismatch	boolean typeMismatch = false;	typeMismatch?: boolean;
+ValidityStateFlags.patternMismatch	boolean patternMismatch = false;	patternMismatch?: boolean;
+ValidityStateFlags.tooLong	boolean tooLong = false;	tooLong?: boolean;
+ValidityStateFlags.tooShort	boolean tooShort = false;	tooShort?: boolean;
+ValidityStateFlags.rangeUnderflow	boolean rangeUnderflow = false;	rangeUnderflow?: boolean;
+ValidityStateFlags.rangeOverflow	boolean rangeOverflow = false;	rangeOverflow?: boolean;
+ValidityStateFlags.stepMismatch	boolean stepMismatch = false;	stepMismatch?: boolean;
+ValidityStateFlags.badInput	boolean badInput = false;	badInput?: boolean;
+ValidityStateFlags.customError	boolean customError = false;	customError?: boolean;
+Window	interface Window : EventTarget {};	interface Window extends EventTarget, AnimationFrameProvider, GlobalEventHandlers, WindowEventHandlers, WindowLocalStorage, WindowOrWorkerGlobalScope, WindowSessionStorage {
+Window.orientation	readonly attribute short orientation;	readonly orientation: number;
+Window.onorientationchange	attribute EventHandler onorientationchange;	onorientationchange: ((this: Window, ev: Event) => any) | null;
+Window.cookieStore	readonly attribute CookieStore cookieStore;	readonly cookieStore: CookieStore;
+Window.matchMedia	MediaQueryList matchMedia(CSSOMString query);	matchMedia(query: string): MediaQueryList;
+Window.screen	readonly attribute Screen screen;	readonly screen: Screen;
+Window.visualViewport	readonly attribute VisualViewport? visualViewport;	readonly visualViewport: VisualViewport | null;
+Window.moveTo	undefined moveTo(long x, long y);	moveTo(x: number, y: number): void;
+Window.moveBy	undefined moveBy(long x, long y);	moveBy(x: number, y: number): void;
+Window.resizeTo	undefined resizeTo(long width, long height);	resizeTo(width: number, height: number): void;
+Window.resizeBy	undefined resizeBy(long x, long y);	resizeBy(x: number, y: number): void;
+Window.innerWidth	readonly attribute long innerWidth;	readonly innerWidth: number;
+Window.innerHeight	readonly attribute long innerHeight;	readonly innerHeight: number;
+Window.scrollX	readonly attribute double scrollX;	readonly scrollX: number;
+Window.pageXOffset	readonly attribute double pageXOffset;	readonly pageXOffset: number;
+Window.scrollY	readonly attribute double scrollY;	readonly scrollY: number;
+Window.pageYOffset	readonly attribute double pageYOffset;	readonly pageYOffset: number;
+Window.scroll	Promise<ScrollResult> scroll(optional ScrollToOptions options = {});	scroll(options?: ScrollToOptions): void; ┃ scroll(x: number, y: number): void;
+Window.scroll	Promise<ScrollResult> scroll(unrestricted double x, unrestricted double y);	scroll(options?: ScrollToOptions): void; ┃ scroll(x: number, y: number): void;
+Window.scrollTo	Promise<ScrollResult> scrollTo(optional ScrollToOptions options = {});	scrollTo(options?: ScrollToOptions): void; ┃ scrollTo(x: number, y: number): void;
+Window.scrollTo	Promise<ScrollResult> scrollTo(unrestricted double x, unrestricted double y);	scrollTo(options?: ScrollToOptions): void; ┃ scrollTo(x: number, y: number): void;
+Window.scrollBy	Promise<ScrollResult> scrollBy(optional ScrollToOptions options = {});	scrollBy(options?: ScrollToOptions): void; ┃ scrollBy(x: number, y: number): void;
+Window.scrollBy	Promise<ScrollResult> scrollBy(unrestricted double x, unrestricted double y);	scrollBy(options?: ScrollToOptions): void; ┃ scrollBy(x: number, y: number): void;
+Window.screenX	readonly attribute long screenX;	readonly screenX: number;
+Window.screenLeft	readonly attribute long screenLeft;	readonly screenLeft: number;
+Window.screenY	readonly attribute long screenY;	readonly screenY: number;
+Window.screenTop	readonly attribute long screenTop;	readonly screenTop: number;
+Window.outerWidth	readonly attribute long outerWidth;	readonly outerWidth: number;
+Window.outerHeight	readonly attribute long outerHeight;	readonly outerHeight: number;
+Window.devicePixelRatio	readonly attribute double devicePixelRatio;	readonly devicePixelRatio: number;
+Window.getComputedStyle	CSSStyleProperties getComputedStyle(Element elt, optional CSSOMString? pseudoElt);	getComputedStyle(elt: Element, pseudoElt?: string | null): CSSStyleDeclaration;
+Window.documentPictureInPicture	readonly attribute DocumentPictureInPicture documentPictureInPicture;	readonly documentPictureInPicture: DocumentPictureInPicture;
+Window.event	readonly attribute (Event or undefined) event;	readonly event: Event | undefined;
+Window.window	readonly attribute WindowProxy window;	readonly window: Window & typeof globalThis;
+Window.self	readonly attribute WindowProxy self;	readonly self: Window & typeof globalThis;
+Window.document	readonly attribute Document document;	readonly document: Document;
+Window.name	attribute DOMString name;	name: string;
+Window.location	readonly attribute Location location;	get location(): Location; ┃ set location(href: string);
+Window.history	readonly attribute History history;	readonly history: History;
+Window.navigation	readonly attribute Navigation navigation;	readonly navigation: Navigation;
+Window.customElements	readonly attribute CustomElementRegistry customElements;	readonly customElements: CustomElementRegistry;
+Window.locationbar	readonly attribute BarProp locationbar;	readonly locationbar: BarProp;
+Window.menubar	readonly attribute BarProp menubar;	readonly menubar: BarProp;
+Window.personalbar	readonly attribute BarProp personalbar;	readonly personalbar: BarProp;
+Window.scrollbars	readonly attribute BarProp scrollbars;	readonly scrollbars: BarProp;
+Window.statusbar	readonly attribute BarProp statusbar;	readonly statusbar: BarProp;
+Window.toolbar	readonly attribute BarProp toolbar;	readonly toolbar: BarProp;
+Window.status	attribute DOMString status;	status: string;
+Window.close	undefined close();	close(): void;
+Window.closed	readonly attribute boolean closed;	readonly closed: boolean;
+Window.stop	undefined stop();	stop(): void;
+Window.focus	undefined focus();	focus(): void;
+Window.blur	undefined blur();	blur(): void;
+Window.frames	readonly attribute WindowProxy frames;	readonly frames: WindowProxy;
+Window.length	readonly attribute unsigned long length;	readonly length: number;
+Window.top	readonly attribute WindowProxy? top;	readonly top: WindowProxy | null;
+Window.opener	attribute any opener;	opener: any;
+Window.parent	readonly attribute WindowProxy? parent;	readonly parent: WindowProxy;
+Window.frameElement	readonly attribute Element? frameElement;	readonly frameElement: Element | null;
+Window.open	WindowProxy? open(optional USVString url = "", optional DOMString target = "_blank", optional [LegacyNullToEmptyString] DOMString features = "");	open(url?: string | URL, target?: string, features?: string): WindowProxy | null;
+Window.navigator	readonly attribute Navigator navigator;	readonly navigator: Navigator;
+Window.clientInformation	readonly attribute Navigator clientInformation;	readonly clientInformation: Navigator;
+Window.originAgentCluster	readonly attribute boolean originAgentCluster;	readonly originAgentCluster: boolean;
+Window.alert	undefined alert();	alert(message?: any): void;
+Window.alert	undefined alert(DOMString message);	alert(message?: any): void;
+Window.confirm	boolean confirm(optional DOMString message = "");	confirm(message?: string): boolean;
+Window.prompt	DOMString? prompt(optional DOMString message = "", optional DOMString default = "");	prompt(message?: string, _default?: string): string | null;
+Window.print	undefined print();	print(): void;
+Window.postMessage	undefined postMessage(any message, USVString targetOrigin, optional sequence<object> transfer = []);	postMessage(message: any, targetOrigin: string, transfer?: Transferable[]): void; ┃ postMessage(message: any, options?: WindowPostMessageOptions): void;
+Window.postMessage	undefined postMessage(any message, optional WindowPostMessageOptions options = {});	postMessage(message: any, targetOrigin: string, transfer?: Transferable[]): void; ┃ postMessage(message: any, options?: WindowPostMessageOptions): void;
+Window.captureEvents	undefined captureEvents();	captureEvents(): void;
+Window.releaseEvents	undefined releaseEvents();	releaseEvents(): void;
+Window.external	readonly attribute External external;	readonly external: External;
+Window.ondeviceorientation	attribute EventHandler ondeviceorientation;	ondeviceorientation: ((this: Window, ev: DeviceOrientationEvent) => any) | null;
+Window.ondeviceorientationabsolute	attribute EventHandler ondeviceorientationabsolute;	ondeviceorientationabsolute: ((this: Window, ev: DeviceOrientationEvent) => any) | null;
+Window.ondevicemotion	attribute EventHandler ondevicemotion;	ondevicemotion: ((this: Window, ev: DeviceMotionEvent) => any) | null;
+Window.requestIdleCallback	unsigned long requestIdleCallback(IdleRequestCallback callback, optional IdleRequestOptions options = {});	requestIdleCallback(callback: IdleRequestCallback, options?: IdleRequestOptions): number;
+Window.cancelIdleCallback	undefined cancelIdleCallback(unsigned long handle);	cancelIdleCallback(handle: number): void;
+Window.getSelection	Selection? getSelection();	getSelection(): Selection | null;
+Window.speechSynthesis	readonly attribute SpeechSynthesis speechSynthesis;	readonly speechSynthesis: SpeechSynthesis;
+Window.onanimationstart	attribute EventHandler onanimationstart;	onanimationstart: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+Window.onanimationiteration	attribute EventHandler onanimationiteration;	onanimationiteration: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+Window.onanimationend	attribute EventHandler onanimationend;	onanimationend: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+Window.onanimationcancel	attribute EventHandler onanimationcancel;	onanimationcancel: ((this: GlobalEventHandlers, ev: AnimationEvent) => any) | null;
+Window.ontransitionrun	attribute EventHandler ontransitionrun;	ontransitionrun: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+Window.ontransitionstart	attribute EventHandler ontransitionstart;	ontransitionstart: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+Window.ontransitionend	attribute EventHandler ontransitionend;	ontransitionend: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+Window.ontransitioncancel	attribute EventHandler ontransitioncancel;	ontransitioncancel: ((this: GlobalEventHandlers, ev: TransitionEvent) => any) | null;
+Window.onabort	attribute EventHandler onabort;	onabort: ((this: GlobalEventHandlers, ev: UIEvent) => any) | null;
+Window.onauxclick	attribute EventHandler onauxclick;	onauxclick: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onbeforeinput	attribute EventHandler onbeforeinput;	onbeforeinput: ((this: GlobalEventHandlers, ev: InputEvent) => any) | null;
+Window.onbeforematch	attribute EventHandler onbeforematch;	onbeforematch: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onbeforetoggle	attribute EventHandler onbeforetoggle;	onbeforetoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => any) | null;
+Window.onblur	attribute EventHandler onblur;	onblur: ((this: GlobalEventHandlers, ev: FocusEvent) => any) | null;
+Window.oncancel	attribute EventHandler oncancel;	oncancel: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.oncanplay	attribute EventHandler oncanplay;	oncanplay: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.oncanplaythrough	attribute EventHandler oncanplaythrough;	oncanplaythrough: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onchange	attribute EventHandler onchange;	onchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onclick	attribute EventHandler onclick;	onclick: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onclose	attribute EventHandler onclose;	onclose: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.oncommand	attribute EventHandler oncommand;	oncommand: ((this: GlobalEventHandlers, ev: CommandEvent) => any) | null;
+Window.oncontextlost	attribute EventHandler oncontextlost;	oncontextlost: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.oncontextmenu	attribute EventHandler oncontextmenu;	oncontextmenu: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.oncontextrestored	attribute EventHandler oncontextrestored;	oncontextrestored: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.oncopy	attribute EventHandler oncopy;	oncopy: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null;
+Window.oncuechange	attribute EventHandler oncuechange;	oncuechange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.oncut	attribute EventHandler oncut;	oncut: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null;
+Window.ondblclick	attribute EventHandler ondblclick;	ondblclick: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.ondrag	attribute EventHandler ondrag;	ondrag: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+Window.ondragend	attribute EventHandler ondragend;	ondragend: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+Window.ondragenter	attribute EventHandler ondragenter;	ondragenter: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+Window.ondragleave	attribute EventHandler ondragleave;	ondragleave: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+Window.ondragover	attribute EventHandler ondragover;	ondragover: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+Window.ondragstart	attribute EventHandler ondragstart;	ondragstart: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+Window.ondrop	attribute EventHandler ondrop;	ondrop: ((this: GlobalEventHandlers, ev: DragEvent) => any) | null;
+Window.ondurationchange	attribute EventHandler ondurationchange;	ondurationchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onemptied	attribute EventHandler onemptied;	onemptied: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onended	attribute EventHandler onended;	onended: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onerror	attribute OnErrorEventHandler onerror;	onerror: OnErrorEventHandler;
+Window.onfocus	attribute EventHandler onfocus;	onfocus: ((this: GlobalEventHandlers, ev: FocusEvent) => any) | null;
+Window.onformdata	attribute EventHandler onformdata;	onformdata: ((this: GlobalEventHandlers, ev: FormDataEvent) => any) | null;
+Window.oninput	attribute EventHandler oninput;	oninput: ((this: GlobalEventHandlers, ev: InputEvent) => any) | null;
+Window.oninvalid	attribute EventHandler oninvalid;	oninvalid: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onkeydown	attribute EventHandler onkeydown;	onkeydown: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null;
+Window.onkeypress	attribute EventHandler onkeypress;	onkeypress: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null;
+Window.onkeyup	attribute EventHandler onkeyup;	onkeyup: ((this: GlobalEventHandlers, ev: KeyboardEvent) => any) | null;
+Window.onload	attribute EventHandler onload;	onload: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onloadeddata	attribute EventHandler onloadeddata;	onloadeddata: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onloadedmetadata	attribute EventHandler onloadedmetadata;	onloadedmetadata: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onloadstart	attribute EventHandler onloadstart;	onloadstart: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onmousedown	attribute EventHandler onmousedown;	onmousedown: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.onmouseenter	attribute EventHandler onmouseenter;	onmouseenter: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.onmouseleave	attribute EventHandler onmouseleave;	onmouseleave: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.onmousemove	attribute EventHandler onmousemove;	onmousemove: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.onmouseout	attribute EventHandler onmouseout;	onmouseout: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.onmouseover	attribute EventHandler onmouseover;	onmouseover: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.onmouseup	attribute EventHandler onmouseup;	onmouseup: ((this: GlobalEventHandlers, ev: MouseEvent) => any) | null;
+Window.onpaste	attribute EventHandler onpaste;	onpaste: ((this: GlobalEventHandlers, ev: ClipboardEvent) => any) | null;
+Window.onpause	attribute EventHandler onpause;	onpause: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onplay	attribute EventHandler onplay;	onplay: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onplaying	attribute EventHandler onplaying;	onplaying: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onprogress	attribute EventHandler onprogress;	onprogress: ((this: GlobalEventHandlers, ev: ProgressEvent) => any) | null;
+Window.onratechange	attribute EventHandler onratechange;	onratechange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onreset	attribute EventHandler onreset;	onreset: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onresize	attribute EventHandler onresize;	onresize: ((this: GlobalEventHandlers, ev: UIEvent) => any) | null;
+Window.onscroll	attribute EventHandler onscroll;	onscroll: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onscrollend	attribute EventHandler onscrollend;	onscrollend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onsecuritypolicyviolation	attribute EventHandler onsecuritypolicyviolation;	onsecuritypolicyviolation: ((this: GlobalEventHandlers, ev: SecurityPolicyViolationEvent) => any) | null;
+Window.onseeked	attribute EventHandler onseeked;	onseeked: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onseeking	attribute EventHandler onseeking;	onseeking: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onselect	attribute EventHandler onselect;	onselect: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onslotchange	attribute EventHandler onslotchange;	onslotchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onstalled	attribute EventHandler onstalled;	onstalled: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onsubmit	attribute EventHandler onsubmit;	onsubmit: ((this: GlobalEventHandlers, ev: SubmitEvent) => any) | null;
+Window.onsuspend	attribute EventHandler onsuspend;	onsuspend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.ontimeupdate	attribute EventHandler ontimeupdate;	ontimeupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.ontoggle	attribute EventHandler ontoggle;	ontoggle: ((this: GlobalEventHandlers, ev: ToggleEvent) => any) | null;
+Window.onvolumechange	attribute EventHandler onvolumechange;	onvolumechange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onwaiting	attribute EventHandler onwaiting;	onwaiting: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onwebkitanimationend	attribute EventHandler onwebkitanimationend;	onwebkitanimationend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onwebkitanimationiteration	attribute EventHandler onwebkitanimationiteration;	onwebkitanimationiteration: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onwebkitanimationstart	attribute EventHandler onwebkitanimationstart;	onwebkitanimationstart: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onwebkittransitionend	attribute EventHandler onwebkittransitionend;	onwebkittransitionend: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onwheel	attribute EventHandler onwheel;	onwheel: ((this: GlobalEventHandlers, ev: WheelEvent) => any) | null;
+Window.onpointerover	attribute EventHandler onpointerover;	onpointerover: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onpointerenter	attribute EventHandler onpointerenter;	onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onpointerdown	attribute EventHandler onpointerdown;	onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onpointermove	attribute EventHandler onpointermove;	onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onpointerrawupdate	attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onpointerup	attribute EventHandler onpointerup;	onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onpointercancel	attribute EventHandler onpointercancel;	onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onpointerout	attribute EventHandler onpointerout;	onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onpointerleave	attribute EventHandler onpointerleave;	onpointerleave: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.ongotpointercapture	attribute EventHandler ongotpointercapture;	ongotpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onlostpointercapture	attribute EventHandler onlostpointercapture;	onlostpointercapture: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
+Window.onselectstart	attribute EventHandler onselectstart;	onselectstart: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onselectionchange	attribute EventHandler onselectionchange;	onselectionchange: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.ontouchstart	attribute EventHandler ontouchstart;	ontouchstart?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+Window.ontouchend	attribute EventHandler ontouchend;	ontouchend?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+Window.ontouchmove	attribute EventHandler ontouchmove;	ontouchmove?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+Window.ontouchcancel	attribute EventHandler ontouchcancel;	ontouchcancel?: ((this: GlobalEventHandlers, ev: TouchEvent) => any) | null | undefined;
+Window.ongamepadconnected	attribute EventHandler ongamepadconnected;	ongamepadconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => any) | null;
+Window.ongamepaddisconnected	attribute EventHandler ongamepaddisconnected;	ongamepaddisconnected: ((this: WindowEventHandlers, ev: GamepadEvent) => any) | null;
+Window.onafterprint	attribute EventHandler onafterprint;	onafterprint: ((this: WindowEventHandlers, ev: Event) => any) | null;
+Window.onbeforeprint	attribute EventHandler onbeforeprint;	onbeforeprint: ((this: WindowEventHandlers, ev: Event) => any) | null;
+Window.onbeforeunload	attribute OnBeforeUnloadEventHandler onbeforeunload;	onbeforeunload: ((this: WindowEventHandlers, ev: BeforeUnloadEvent) => any) | null;
+Window.onhashchange	attribute EventHandler onhashchange;	onhashchange: ((this: WindowEventHandlers, ev: HashChangeEvent) => any) | null;
+Window.onlanguagechange	attribute EventHandler onlanguagechange;	onlanguagechange: ((this: WindowEventHandlers, ev: Event) => any) | null;
+Window.onmessage	attribute EventHandler onmessage;	onmessage: ((this: WindowEventHandlers, ev: MessageEvent) => any) | null;
+Window.onmessageerror	attribute EventHandler onmessageerror;	onmessageerror: ((this: WindowEventHandlers, ev: MessageEvent) => any) | null;
+Window.onoffline	attribute EventHandler onoffline;	onoffline: ((this: WindowEventHandlers, ev: Event) => any) | null;
+Window.ononline	attribute EventHandler ononline;	ononline: ((this: WindowEventHandlers, ev: Event) => any) | null;
+Window.onpagehide	attribute EventHandler onpagehide;	onpagehide: ((this: WindowEventHandlers, ev: PageTransitionEvent) => any) | null;
+Window.onpagereveal	attribute EventHandler onpagereveal;	onpagereveal: ((this: WindowEventHandlers, ev: PageRevealEvent) => any) | null;
+Window.onpageshow	attribute EventHandler onpageshow;	onpageshow: ((this: WindowEventHandlers, ev: PageTransitionEvent) => any) | null;
+Window.onpageswap	attribute EventHandler onpageswap;	onpageswap: ((this: WindowEventHandlers, ev: PageSwapEvent) => any) | null;
+Window.onpopstate	attribute EventHandler onpopstate;	onpopstate: ((this: WindowEventHandlers, ev: PopStateEvent) => any) | null;
+Window.onrejectionhandled	attribute EventHandler onrejectionhandled;	onrejectionhandled: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null;
+Window.onstorage	attribute EventHandler onstorage;	onstorage: ((this: WindowEventHandlers, ev: StorageEvent) => any) | null;
+Window.onunhandledrejection	attribute EventHandler onunhandledrejection;	onunhandledrejection: ((this: WindowEventHandlers, ev: PromiseRejectionEvent) => any) | null;
+Window.onunload	attribute EventHandler onunload;	onunload: ((this: WindowEventHandlers, ev: Event) => any) | null;
+Window.indexedDB	readonly attribute IDBFactory indexedDB;	readonly indexedDB: IDBFactory;
+Window.fetch	Promise<Response> fetch(RequestInfo input, optional RequestInit init = {});	fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+Window.performance	readonly attribute Performance performance;	readonly performance: Performance;
+Window.origin	readonly attribute USVString origin;	readonly origin: string;
+Window.isSecureContext	readonly attribute boolean isSecureContext;	readonly isSecureContext: boolean;
+Window.crossOriginIsolated	readonly attribute boolean crossOriginIsolated;	readonly crossOriginIsolated: boolean;
+Window.reportError	undefined reportError(any e);	reportError(e: any): void;
+Window.btoa	DOMString btoa(DOMString data);	btoa(data: string): string;
+Window.atob	ByteString atob(DOMString data);	atob(data: string): string;
+Window.setTimeout	long setTimeout(TimerHandler handler, optional long timeout = 0, any... arguments);	setTimeout(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
+Window.clearTimeout	undefined clearTimeout(optional long id = 0);	clearTimeout(id: number | undefined): void;
+Window.setInterval	long setInterval(TimerHandler handler, optional long timeout = 0, any... arguments);	setInterval(handler: TimerHandler, timeout?: number, ...arguments: any[]): number;
+Window.clearInterval	undefined clearInterval(optional long id = 0);	clearInterval(id: number | undefined): void;
+Window.queueMicrotask	undefined queueMicrotask(VoidFunction callback);	queueMicrotask(callback: VoidFunction): void;
+Window.createImageBitmap	Promise<ImageBitmap> createImageBitmap(ImageBitmapSource image, optional ImageBitmapOptions options = {});	createImageBitmap(image: ImageBitmapSource, options?: ImageBitmapOptions): Promise<ImageBitmap>; ┃ createImageBitmap(image: ImageBitmapSource, sx: number, sy: number, sw: number, sh: number, options?: ImageBitmapOptions): Promise<ImageBitmap>;
+Window.createImageBitmap	Promise<ImageBitmap> createImageBitmap(ImageBitmapSource image, long sx, long sy, long sw, long sh, optional ImageBitmapOptions options = {});	createImageBitmap(image: ImageBitmapSource, options?: ImageBitmapOptions): Promise<ImageBitmap>; ┃ createImageBitmap(image: ImageBitmapSource, sx: number, sy: number, sw: number, sh: number, options?: ImageBitmapOptions): Promise<ImageBitmap>;
+Window.structuredClone	any structuredClone(any value, optional StructuredSerializeOptions options = {});	structuredClone<T = any>(value: T, options?: StructuredSerializeOptions): T;
+Window.scheduler	readonly attribute Scheduler scheduler;	readonly scheduler: Scheduler;
+Window.caches	readonly attribute CacheStorage caches;	readonly caches: CacheStorage;
+Window.crypto	readonly attribute Crypto crypto;	readonly crypto: Crypto;
+Window.requestAnimationFrame	unsigned long requestAnimationFrame(FrameRequestCallback callback);	requestAnimationFrame(callback: FrameRequestCallback): number;
+Window.cancelAnimationFrame	undefined cancelAnimationFrame(unsigned long handle);	cancelAnimationFrame(handle: number): void;
+Window.sessionStorage	readonly attribute Storage sessionStorage;	readonly sessionStorage: Storage;
+Window.localStorage	readonly attribute Storage localStorage;	readonly localStorage: Storage;
+WindowPostMessageOptions	dictionary WindowPostMessageOptions : StructuredSerializeOptions {};	interface WindowPostMessageOptions extends StructuredSerializeOptions {
+WindowPostMessageOptions.targetOrigin	USVString targetOrigin = "/";	targetOrigin?: string;
+Worker	interface Worker : EventTarget {};	interface Worker extends EventTarget, AbstractWorker, MessageEventTarget<Worker> {
+Worker.new	constructor((TrustedScriptURL or USVString) scriptURL, optional WorkerOptions options = {});	new(scriptURL: string | URL, options?: WorkerOptions): Worker;
+Worker.terminate	undefined terminate();	terminate(): void;
+Worker.postMessage	undefined postMessage(any message, sequence<object> transfer);	postMessage(message: any, transfer: Transferable[]): void; ┃ postMessage(message: any, options?: StructuredSerializeOptions): void;
+Worker.postMessage	undefined postMessage(any message, optional StructuredSerializeOptions options = {});	postMessage(message: any, transfer: Transferable[]): void; ┃ postMessage(message: any, options?: StructuredSerializeOptions): void;
+Worker.onerror	attribute EventHandler onerror;	onerror: ((this: AbstractWorker, ev: ErrorEvent) => any) | null;
+Worker.onmessage	attribute EventHandler onmessage;	onmessage: ((this: T, ev: MessageEvent) => any) | null;
+Worker.onmessageerror	attribute EventHandler onmessageerror;	onmessageerror: ((this: T, ev: MessageEvent) => any) | null;
+WorkerOptions	dictionary WorkerOptions {};	interface WorkerOptions {
+WorkerOptions.name	DOMString name = "";	name?: string;
+WorkerOptions.type	WorkerType type = "classic";	type?: WorkerType;
+WorkerOptions.credentials	RequestCredentials credentials = "same-origin";	credentials?: RequestCredentials;
+WorkerType	enum WorkerType { "classic", "module" };	type WorkerType = "classic" | "module";
+Worklet	interface Worklet {};	interface Worklet {
+Worklet.addModule	Promise<undefined> addModule(USVString moduleURL, optional WorkletOptions options = {});	addModule(moduleURL: string | URL, options?: WorkletOptions): Promise<void>;
+WorkletOptions	dictionary WorkletOptions {};	interface WorkletOptions {
+WorkletOptions.credentials	RequestCredentials credentials = "same-origin";	credentials?: RequestCredentials;
+XMLSerializer	interface XMLSerializer {};	interface XMLSerializer {
+XMLSerializer.new	constructor();	new(): XMLSerializer;
+XMLSerializer.serializeToString	DOMString serializeToString(Node root);	serializeToString(root: Node): string;

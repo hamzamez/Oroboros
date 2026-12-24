@@ -1,0 +1,6 @@
+module browser/ANGLE_instanced_arrays {
+    pub fn drawArraysInstancedANGLE(self ∈ browser.ANGLE_instanced_arrays, mode ∈ 0..2^32-1, first ∈ -2^31..2^31-1, count ∈ -2^31..2^31-1, primcount ∈ -2^31..2^31-1) () { host stmt "${self}.drawArraysInstancedANGLE(${mode}, ${first}, ${count}, ${primcount})" }
+    pub fn drawElementsInstancedANGLE(self ∈ browser.ANGLE_instanced_arrays, mode ∈ 0..2^32-1, count ∈ -2^31..2^31-1, type ∈ 0..2^32-1, offset ∈ -2^53+1..2^53-1, primcount ∈ -2^31..2^31-1) () { host stmt "${self}.drawElementsInstancedANGLE(${mode}, ${count}, ${type}, ${offset}, ${primcount})" }
+    pub fn vertexAttribDivisorANGLE(self ∈ browser.ANGLE_instanced_arrays, index ∈ 0..2^32-1, divisor ∈ 0..2^32-1) () { host stmt "${self}.vertexAttribDivisorANGLE(${index}, ${divisor})" }
+}
+

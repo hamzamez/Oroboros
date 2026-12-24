@@ -1,0 +1,198 @@
+AllAcceptedCredentialsOptions	dictionary AllAcceptedCredentialsOptions {};	interface AllAcceptedCredentialsOptions {
+AllAcceptedCredentialsOptions.rpId	required DOMString rpId;	rpId: string;
+AllAcceptedCredentialsOptions.userId	required Base64URLString userId;	userId: Base64URLString;
+AllAcceptedCredentialsOptions.allAcceptedCredentialIds	required sequence<Base64URLString> allAcceptedCredentialIds;	allAcceptedCredentialIds: Base64URLString[];
+AttestationConveyancePreference	enum AttestationConveyancePreference { "none", "indirect", "direct", "enterprise" };	type AttestationConveyancePreference = "direct" | "enterprise" | "indirect" | "none";
+AuthenticationExtensionsClientInputs	dictionary AuthenticationExtensionsClientInputs {};	interface AuthenticationExtensionsClientInputs {
+AuthenticationExtensionsClientInputs.credentialProtectionPolicy	USVString credentialProtectionPolicy;	credentialProtectionPolicy?: string;
+AuthenticationExtensionsClientInputs.enforceCredentialProtectionPolicy	boolean enforceCredentialProtectionPolicy = false;	enforceCredentialProtectionPolicy?: boolean;
+AuthenticationExtensionsClientInputs.minPinLength	boolean minPinLength;	minPinLength?: boolean;
+AuthenticationExtensionsClientInputs.hmacCreateSecret	boolean hmacCreateSecret;	hmacCreateSecret?: boolean;
+AuthenticationExtensionsClientInputs.appid	DOMString appid;	appid?: string;
+AuthenticationExtensionsClientInputs.credProps	boolean credProps;	credProps?: boolean;
+AuthenticationExtensionsClientInputs.prf	AuthenticationExtensionsPRFInputs prf;	prf?: AuthenticationExtensionsPRFInputs;
+AuthenticationExtensionsClientInputs.largeBlob	AuthenticationExtensionsLargeBlobInputs largeBlob;	largeBlob?: AuthenticationExtensionsLargeBlobInputs;
+AuthenticationExtensionsClientInputsJSON	dictionary AuthenticationExtensionsClientInputsJSON {};	interface AuthenticationExtensionsClientInputsJSON {
+AuthenticationExtensionsClientInputsJSON.appid	DOMString appid;	appid?: string;
+AuthenticationExtensionsClientInputsJSON.credProps	boolean credProps;	credProps?: boolean;
+AuthenticationExtensionsClientInputsJSON.prf	AuthenticationExtensionsPRFInputsJSON prf;	prf?: AuthenticationExtensionsPRFInputsJSON;
+AuthenticationExtensionsClientInputsJSON.largeBlob	AuthenticationExtensionsLargeBlobInputsJSON largeBlob;	largeBlob?: AuthenticationExtensionsLargeBlobInputsJSON;
+AuthenticationExtensionsClientOutputs	dictionary AuthenticationExtensionsClientOutputs {};	interface AuthenticationExtensionsClientOutputs {
+AuthenticationExtensionsClientOutputs.hmacCreateSecret	boolean hmacCreateSecret;	hmacCreateSecret?: boolean;
+AuthenticationExtensionsClientOutputs.appid	boolean appid;	appid?: boolean;
+AuthenticationExtensionsClientOutputs.credProps	CredentialPropertiesOutput credProps;	credProps?: CredentialPropertiesOutput;
+AuthenticationExtensionsClientOutputs.prf	AuthenticationExtensionsPRFOutputs prf;	prf?: AuthenticationExtensionsPRFOutputs;
+AuthenticationExtensionsClientOutputs.largeBlob	AuthenticationExtensionsLargeBlobOutputs largeBlob;	largeBlob?: AuthenticationExtensionsLargeBlobOutputs;
+AuthenticationExtensionsClientOutputsJSON	dictionary AuthenticationExtensionsClientOutputsJSON {};	interface AuthenticationExtensionsClientOutputsJSON {
+AuthenticationExtensionsClientOutputsJSON.appid	boolean appid;	appid?: boolean;
+AuthenticationExtensionsClientOutputsJSON.credProps	CredentialPropertiesOutput credProps;	credProps?: CredentialPropertiesOutput;
+AuthenticationExtensionsClientOutputsJSON.prf	AuthenticationExtensionsPRFOutputsJSON prf;	prf?: AuthenticationExtensionsPRFOutputsJSON;
+AuthenticationExtensionsClientOutputsJSON.largeBlob	AuthenticationExtensionsLargeBlobOutputsJSON largeBlob;	largeBlob?: AuthenticationExtensionsLargeBlobOutputsJSON;
+AuthenticationExtensionsLargeBlobInputs	dictionary AuthenticationExtensionsLargeBlobInputs {};	interface AuthenticationExtensionsLargeBlobInputs {
+AuthenticationExtensionsLargeBlobInputs.support	DOMString support;	support?: string;
+AuthenticationExtensionsLargeBlobInputs.read	boolean read;	read?: boolean;
+AuthenticationExtensionsLargeBlobInputs.write	BufferSource write;	write?: BufferSource;
+AuthenticationExtensionsLargeBlobInputsJSON	dictionary AuthenticationExtensionsLargeBlobInputsJSON {};	interface AuthenticationExtensionsLargeBlobInputsJSON {
+AuthenticationExtensionsLargeBlobInputsJSON.support	DOMString support;	support?: string;
+AuthenticationExtensionsLargeBlobInputsJSON.read	boolean read;	read?: boolean;
+AuthenticationExtensionsLargeBlobInputsJSON.write	Base64URLString write;	write?: Base64URLString;
+AuthenticationExtensionsLargeBlobOutputs	dictionary AuthenticationExtensionsLargeBlobOutputs {};	interface AuthenticationExtensionsLargeBlobOutputs {
+AuthenticationExtensionsLargeBlobOutputs.supported	boolean supported;	supported?: boolean;
+AuthenticationExtensionsLargeBlobOutputs.blob	ArrayBuffer blob;	blob?: ArrayBuffer;
+AuthenticationExtensionsLargeBlobOutputs.written	boolean written;	written?: boolean;
+AuthenticationExtensionsLargeBlobOutputsJSON	dictionary AuthenticationExtensionsLargeBlobOutputsJSON {};	interface AuthenticationExtensionsLargeBlobOutputsJSON {
+AuthenticationExtensionsLargeBlobOutputsJSON.supported	boolean supported;	supported?: boolean;
+AuthenticationExtensionsLargeBlobOutputsJSON.blob	Base64URLString blob;	blob?: Base64URLString;
+AuthenticationExtensionsLargeBlobOutputsJSON.written	boolean written;	written?: boolean;
+AuthenticationExtensionsPRFInputs	dictionary AuthenticationExtensionsPRFInputs {};	interface AuthenticationExtensionsPRFInputs {
+AuthenticationExtensionsPRFInputs.eval	AuthenticationExtensionsPRFValues eval;	eval?: AuthenticationExtensionsPRFValues;
+AuthenticationExtensionsPRFInputs.evalByCredential	record<DOMString, AuthenticationExtensionsPRFValues> evalByCredential;	evalByCredential?: Record<string, AuthenticationExtensionsPRFValues>;
+AuthenticationExtensionsPRFInputsJSON	dictionary AuthenticationExtensionsPRFInputsJSON {};	interface AuthenticationExtensionsPRFInputsJSON {
+AuthenticationExtensionsPRFInputsJSON.eval	AuthenticationExtensionsPRFValuesJSON eval;	eval?: AuthenticationExtensionsPRFValuesJSON;
+AuthenticationExtensionsPRFInputsJSON.evalByCredential	record<DOMString, AuthenticationExtensionsPRFValuesJSON> evalByCredential;	evalByCredential?: Record<string, AuthenticationExtensionsPRFValuesJSON>;
+AuthenticationExtensionsPRFOutputs	dictionary AuthenticationExtensionsPRFOutputs {};	interface AuthenticationExtensionsPRFOutputs {
+AuthenticationExtensionsPRFOutputs.enabled	boolean enabled;	enabled?: boolean;
+AuthenticationExtensionsPRFOutputs.results	AuthenticationExtensionsPRFValues results;	results?: AuthenticationExtensionsPRFValues;
+AuthenticationExtensionsPRFOutputsJSON	dictionary AuthenticationExtensionsPRFOutputsJSON {};	interface AuthenticationExtensionsPRFOutputsJSON {
+AuthenticationExtensionsPRFOutputsJSON.enabled	boolean enabled;	enabled?: boolean;
+AuthenticationExtensionsPRFOutputsJSON.results	AuthenticationExtensionsPRFValuesJSON results;	results?: AuthenticationExtensionsPRFValuesJSON;
+AuthenticationExtensionsPRFValues	dictionary AuthenticationExtensionsPRFValues {};	interface AuthenticationExtensionsPRFValues {
+AuthenticationExtensionsPRFValues.first	required BufferSource first;	first: BufferSource;
+AuthenticationExtensionsPRFValues.second	BufferSource second;	second?: BufferSource;
+AuthenticationExtensionsPRFValuesJSON	dictionary AuthenticationExtensionsPRFValuesJSON {};	interface AuthenticationExtensionsPRFValuesJSON {
+AuthenticationExtensionsPRFValuesJSON.first	required Base64URLString first;	first: Base64URLString;
+AuthenticationExtensionsPRFValuesJSON.second	Base64URLString second;	second?: Base64URLString;
+AuthenticationResponseJSON	dictionary AuthenticationResponseJSON {};	interface AuthenticationResponseJSON {
+AuthenticationResponseJSON.id	required DOMString id;	id: string;
+AuthenticationResponseJSON.rawId	required Base64URLString rawId;	rawId: Base64URLString;
+AuthenticationResponseJSON.response	required AuthenticatorAssertionResponseJSON response;	response: AuthenticatorAssertionResponseJSON;
+AuthenticationResponseJSON.authenticatorAttachment	DOMString authenticatorAttachment;	authenticatorAttachment?: string;
+AuthenticationResponseJSON.clientExtensionResults	required AuthenticationExtensionsClientOutputsJSON clientExtensionResults;	clientExtensionResults: AuthenticationExtensionsClientOutputsJSON;
+AuthenticationResponseJSON.type	required DOMString type;	type: string;
+AuthenticatorAssertionResponse	interface AuthenticatorAssertionResponse : AuthenticatorResponse {};	interface AuthenticatorAssertionResponse extends AuthenticatorResponse {
+AuthenticatorAssertionResponse.authenticatorData	readonly attribute ArrayBuffer authenticatorData;	readonly authenticatorData: ArrayBuffer;
+AuthenticatorAssertionResponse.signature	readonly attribute ArrayBuffer signature;	readonly signature: ArrayBuffer;
+AuthenticatorAssertionResponse.userHandle	readonly attribute ArrayBuffer? userHandle;	readonly userHandle: ArrayBuffer | null;
+AuthenticatorAssertionResponseJSON	dictionary AuthenticatorAssertionResponseJSON {};	interface AuthenticatorAssertionResponseJSON {
+AuthenticatorAssertionResponseJSON.clientDataJSON	required Base64URLString clientDataJSON;	clientDataJSON: Base64URLString;
+AuthenticatorAssertionResponseJSON.authenticatorData	required Base64URLString authenticatorData;	authenticatorData: Base64URLString;
+AuthenticatorAssertionResponseJSON.signature	required Base64URLString signature;	signature: Base64URLString;
+AuthenticatorAssertionResponseJSON.userHandle	Base64URLString userHandle;	userHandle?: Base64URLString;
+AuthenticatorAttachment	enum AuthenticatorAttachment { "platform", "cross-platform" };	type AuthenticatorAttachment = "cross-platform" | "platform";
+AuthenticatorAttestationResponse	interface AuthenticatorAttestationResponse : AuthenticatorResponse {};	interface AuthenticatorAttestationResponse extends AuthenticatorResponse {
+AuthenticatorAttestationResponse.attestationObject	readonly attribute ArrayBuffer attestationObject;	readonly attestationObject: ArrayBuffer;
+AuthenticatorAttestationResponse.getTransports	sequence<DOMString> getTransports();	getTransports(): string[];
+AuthenticatorAttestationResponse.getAuthenticatorData	ArrayBuffer getAuthenticatorData();	getAuthenticatorData(): ArrayBuffer;
+AuthenticatorAttestationResponse.getPublicKey	ArrayBuffer? getPublicKey();	getPublicKey(): ArrayBuffer | null;
+AuthenticatorAttestationResponse.getPublicKeyAlgorithm	COSEAlgorithmIdentifier getPublicKeyAlgorithm();	getPublicKeyAlgorithm(): COSEAlgorithmIdentifier;
+AuthenticatorAttestationResponseJSON	dictionary AuthenticatorAttestationResponseJSON {};	interface AuthenticatorAttestationResponseJSON {
+AuthenticatorAttestationResponseJSON.clientDataJSON	required Base64URLString clientDataJSON;	clientDataJSON: Base64URLString;
+AuthenticatorAttestationResponseJSON.authenticatorData	required Base64URLString authenticatorData;	authenticatorData: Base64URLString;
+AuthenticatorAttestationResponseJSON.transports	required sequence<DOMString> transports;	transports: string[];
+AuthenticatorAttestationResponseJSON.publicKey	Base64URLString publicKey;	publicKey?: Base64URLString;
+AuthenticatorAttestationResponseJSON.publicKeyAlgorithm	required COSEAlgorithmIdentifier publicKeyAlgorithm;	publicKeyAlgorithm: COSEAlgorithmIdentifier;
+AuthenticatorAttestationResponseJSON.attestationObject	required Base64URLString attestationObject;	attestationObject: Base64URLString;
+AuthenticatorResponse	interface AuthenticatorResponse {};	interface AuthenticatorResponse {
+AuthenticatorResponse.clientDataJSON	readonly attribute ArrayBuffer clientDataJSON;	readonly clientDataJSON: ArrayBuffer;
+AuthenticatorSelectionCriteria	dictionary AuthenticatorSelectionCriteria {};	interface AuthenticatorSelectionCriteria {
+AuthenticatorSelectionCriteria.authenticatorAttachment	DOMString authenticatorAttachment;	authenticatorAttachment?: AuthenticatorAttachment;
+AuthenticatorSelectionCriteria.residentKey	DOMString residentKey;	residentKey?: ResidentKeyRequirement;
+AuthenticatorSelectionCriteria.requireResidentKey	boolean requireResidentKey = false;	requireResidentKey?: boolean;
+AuthenticatorSelectionCriteria.userVerification	DOMString userVerification = "preferred";	userVerification?: UserVerificationRequirement;
+AuthenticatorTransport	enum AuthenticatorTransport { "usb", "nfc", "ble", "smart-card", "hybrid", "internal" };	type AuthenticatorTransport = "ble" | "hybrid" | "internal" | "nfc" | "usb";
+Base64URLString	typedef DOMString Base64URLString;	type Base64URLString = string;
+COSEAlgorithmIdentifier	typedef long COSEAlgorithmIdentifier;	type COSEAlgorithmIdentifier = number;
+CredentialPropertiesOutput	dictionary CredentialPropertiesOutput {};	interface CredentialPropertiesOutput {
+CredentialPropertiesOutput.rk	boolean rk;	rk?: boolean;
+CurrentUserDetailsOptions	dictionary CurrentUserDetailsOptions {};	interface CurrentUserDetailsOptions {
+CurrentUserDetailsOptions.rpId	required DOMString rpId;	rpId: string;
+CurrentUserDetailsOptions.userId	required Base64URLString userId;	userId: Base64URLString;
+CurrentUserDetailsOptions.name	required DOMString name;	name: string;
+CurrentUserDetailsOptions.displayName	required DOMString displayName;	displayName: string;
+PublicKeyCredential	interface PublicKeyCredential : Credential {};	interface PublicKeyCredential extends Credential {
+PublicKeyCredential.rawId	readonly attribute ArrayBuffer rawId;	readonly rawId: ArrayBuffer;
+PublicKeyCredential.response	readonly attribute AuthenticatorResponse response;	readonly response: AuthenticatorResponse;
+PublicKeyCredential.authenticatorAttachment	readonly attribute DOMString? authenticatorAttachment;	readonly authenticatorAttachment: string | null;
+PublicKeyCredential.getClientExtensionResults	AuthenticationExtensionsClientOutputs getClientExtensionResults();	getClientExtensionResults(): AuthenticationExtensionsClientOutputs;
+PublicKeyCredential.isConditionalMediationAvailable	static Promise<boolean> isConditionalMediationAvailable();	isConditionalMediationAvailable(): Promise<boolean>;
+PublicKeyCredential.toJSON	PublicKeyCredentialJSON toJSON();	toJSON(): RegistrationResponseJSON | AuthenticationResponseJSON;
+PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable	static Promise<boolean> isUserVerifyingPlatformAuthenticatorAvailable();	isUserVerifyingPlatformAuthenticatorAvailable(): Promise<boolean>;
+PublicKeyCredential.getClientCapabilities	static Promise<PublicKeyCredentialClientCapabilities> getClientCapabilities();	getClientCapabilities(): Promise<PublicKeyCredentialClientCapabilities>;
+PublicKeyCredential.parseCreationOptionsFromJSON	static PublicKeyCredentialCreationOptions parseCreationOptionsFromJSON(PublicKeyCredentialCreationOptionsJSON options);	parseCreationOptionsFromJSON(options: PublicKeyCredentialCreationOptionsJSON): PublicKeyCredentialCreationOptions;
+PublicKeyCredential.parseRequestOptionsFromJSON	static PublicKeyCredentialRequestOptions parseRequestOptionsFromJSON(PublicKeyCredentialRequestOptionsJSON options);	parseRequestOptionsFromJSON(options: PublicKeyCredentialRequestOptionsJSON): PublicKeyCredentialRequestOptions;
+PublicKeyCredential.signalUnknownCredential	static Promise<undefined> signalUnknownCredential(UnknownCredentialOptions options);	signalUnknownCredential(options: UnknownCredentialOptions): Promise<void>;
+PublicKeyCredential.signalAllAcceptedCredentials	static Promise<undefined> signalAllAcceptedCredentials(AllAcceptedCredentialsOptions options);	signalAllAcceptedCredentials(options: AllAcceptedCredentialsOptions): Promise<void>;
+PublicKeyCredential.signalCurrentUserDetails	static Promise<undefined> signalCurrentUserDetails(CurrentUserDetailsOptions options);	signalCurrentUserDetails(options: CurrentUserDetailsOptions): Promise<void>;
+PublicKeyCredentialClientCapabilities	typedef record<DOMString, boolean> PublicKeyCredentialClientCapabilities;	type PublicKeyCredentialClientCapabilities = Record<string, boolean>;
+PublicKeyCredentialCreationOptions	dictionary PublicKeyCredentialCreationOptions {};	interface PublicKeyCredentialCreationOptions {
+PublicKeyCredentialCreationOptions.rp	required PublicKeyCredentialRpEntity rp;	rp: PublicKeyCredentialRpEntity;
+PublicKeyCredentialCreationOptions.user	required PublicKeyCredentialUserEntity user;	user: PublicKeyCredentialUserEntity;
+PublicKeyCredentialCreationOptions.challenge	required BufferSource challenge;	challenge: BufferSource;
+PublicKeyCredentialCreationOptions.pubKeyCredParams	required sequence<PublicKeyCredentialParameters> pubKeyCredParams;	pubKeyCredParams: PublicKeyCredentialParameters[];
+PublicKeyCredentialCreationOptions.timeout	unsigned long timeout;	timeout?: number;
+PublicKeyCredentialCreationOptions.excludeCredentials	sequence<PublicKeyCredentialDescriptor> excludeCredentials = [];	excludeCredentials?: PublicKeyCredentialDescriptor[];
+PublicKeyCredentialCreationOptions.authenticatorSelection	AuthenticatorSelectionCriteria authenticatorSelection;	authenticatorSelection?: AuthenticatorSelectionCriteria;
+PublicKeyCredentialCreationOptions.attestation	DOMString attestation = "none";	attestation?: AttestationConveyancePreference;
+PublicKeyCredentialCreationOptions.extensions	AuthenticationExtensionsClientInputs extensions;	extensions?: AuthenticationExtensionsClientInputs;
+PublicKeyCredentialCreationOptionsJSON	dictionary PublicKeyCredentialCreationOptionsJSON {};	interface PublicKeyCredentialCreationOptionsJSON {
+PublicKeyCredentialCreationOptionsJSON.rp	required PublicKeyCredentialRpEntity rp;	rp: PublicKeyCredentialRpEntity;
+PublicKeyCredentialCreationOptionsJSON.user	required PublicKeyCredentialUserEntityJSON user;	user: PublicKeyCredentialUserEntityJSON;
+PublicKeyCredentialCreationOptionsJSON.challenge	required Base64URLString challenge;	challenge: Base64URLString;
+PublicKeyCredentialCreationOptionsJSON.pubKeyCredParams	required sequence<PublicKeyCredentialParameters> pubKeyCredParams;	pubKeyCredParams: PublicKeyCredentialParameters[];
+PublicKeyCredentialCreationOptionsJSON.timeout	unsigned long timeout;	timeout?: number;
+PublicKeyCredentialCreationOptionsJSON.excludeCredentials	sequence<PublicKeyCredentialDescriptorJSON> excludeCredentials = [];	excludeCredentials?: PublicKeyCredentialDescriptorJSON[];
+PublicKeyCredentialCreationOptionsJSON.authenticatorSelection	AuthenticatorSelectionCriteria authenticatorSelection;	authenticatorSelection?: AuthenticatorSelectionCriteria;
+PublicKeyCredentialCreationOptionsJSON.hints	sequence<DOMString> hints = [];	hints?: string[];
+PublicKeyCredentialCreationOptionsJSON.attestation	DOMString attestation = "none";	attestation?: string;
+PublicKeyCredentialCreationOptionsJSON.extensions	AuthenticationExtensionsClientInputsJSON extensions;	extensions?: AuthenticationExtensionsClientInputsJSON;
+PublicKeyCredentialDescriptor	dictionary PublicKeyCredentialDescriptor {};	interface PublicKeyCredentialDescriptor {
+PublicKeyCredentialDescriptor.type	required DOMString type;	type: PublicKeyCredentialType;
+PublicKeyCredentialDescriptor.id	required BufferSource id;	id: BufferSource;
+PublicKeyCredentialDescriptor.transports	sequence<DOMString> transports;	transports?: AuthenticatorTransport[];
+PublicKeyCredentialDescriptorJSON	dictionary PublicKeyCredentialDescriptorJSON {};	interface PublicKeyCredentialDescriptorJSON {
+PublicKeyCredentialDescriptorJSON.type	required DOMString type;	type: string;
+PublicKeyCredentialDescriptorJSON.id	required Base64URLString id;	id: Base64URLString;
+PublicKeyCredentialDescriptorJSON.transports	sequence<DOMString> transports;	transports?: string[];
+PublicKeyCredentialEntity	dictionary PublicKeyCredentialEntity {};	interface PublicKeyCredentialEntity {
+PublicKeyCredentialEntity.name	required DOMString name;	name: string;
+PublicKeyCredentialJSON	typedef object PublicKeyCredentialJSON;	
+PublicKeyCredentialParameters	dictionary PublicKeyCredentialParameters {};	interface PublicKeyCredentialParameters {
+PublicKeyCredentialParameters.type	required DOMString type;	type: PublicKeyCredentialType;
+PublicKeyCredentialParameters.alg	required COSEAlgorithmIdentifier alg;	alg: COSEAlgorithmIdentifier;
+PublicKeyCredentialRequestOptions	dictionary PublicKeyCredentialRequestOptions {};	interface PublicKeyCredentialRequestOptions {
+PublicKeyCredentialRequestOptions.challenge	required BufferSource challenge;	challenge: BufferSource;
+PublicKeyCredentialRequestOptions.timeout	unsigned long timeout;	timeout?: number;
+PublicKeyCredentialRequestOptions.rpId	DOMString rpId;	rpId?: string;
+PublicKeyCredentialRequestOptions.allowCredentials	sequence<PublicKeyCredentialDescriptor> allowCredentials = [];	allowCredentials?: PublicKeyCredentialDescriptor[];
+PublicKeyCredentialRequestOptions.userVerification	DOMString userVerification = "preferred";	userVerification?: UserVerificationRequirement;
+PublicKeyCredentialRequestOptions.extensions	AuthenticationExtensionsClientInputs extensions;	extensions?: AuthenticationExtensionsClientInputs;
+PublicKeyCredentialRequestOptionsJSON	dictionary PublicKeyCredentialRequestOptionsJSON {};	interface PublicKeyCredentialRequestOptionsJSON {
+PublicKeyCredentialRequestOptionsJSON.challenge	required Base64URLString challenge;	challenge: Base64URLString;
+PublicKeyCredentialRequestOptionsJSON.timeout	unsigned long timeout;	timeout?: number;
+PublicKeyCredentialRequestOptionsJSON.rpId	DOMString rpId;	rpId?: string;
+PublicKeyCredentialRequestOptionsJSON.allowCredentials	sequence<PublicKeyCredentialDescriptorJSON> allowCredentials = [];	allowCredentials?: PublicKeyCredentialDescriptorJSON[];
+PublicKeyCredentialRequestOptionsJSON.userVerification	DOMString userVerification = "preferred";	userVerification?: string;
+PublicKeyCredentialRequestOptionsJSON.hints	sequence<DOMString> hints = [];	hints?: string[];
+PublicKeyCredentialRequestOptionsJSON.extensions	AuthenticationExtensionsClientInputsJSON extensions;	extensions?: AuthenticationExtensionsClientInputsJSON;
+PublicKeyCredentialRpEntity	dictionary PublicKeyCredentialRpEntity : PublicKeyCredentialEntity {};	interface PublicKeyCredentialRpEntity extends PublicKeyCredentialEntity {
+PublicKeyCredentialRpEntity.id	DOMString id;	id?: string;
+PublicKeyCredentialType	enum PublicKeyCredentialType { "public-key" };	type PublicKeyCredentialType = "public-key";
+PublicKeyCredentialUserEntity	dictionary PublicKeyCredentialUserEntity : PublicKeyCredentialEntity {};	interface PublicKeyCredentialUserEntity extends PublicKeyCredentialEntity {
+PublicKeyCredentialUserEntity.id	required BufferSource id;	id: BufferSource;
+PublicKeyCredentialUserEntity.displayName	required DOMString displayName;	displayName: string;
+PublicKeyCredentialUserEntityJSON	dictionary PublicKeyCredentialUserEntityJSON {};	interface PublicKeyCredentialUserEntityJSON {
+PublicKeyCredentialUserEntityJSON.id	required Base64URLString id;	id: Base64URLString;
+PublicKeyCredentialUserEntityJSON.name	required DOMString name;	name: string;
+PublicKeyCredentialUserEntityJSON.displayName	required DOMString displayName;	displayName: string;
+RegistrationResponseJSON	dictionary RegistrationResponseJSON {};	interface RegistrationResponseJSON {
+RegistrationResponseJSON.id	required DOMString id;	id: string;
+RegistrationResponseJSON.rawId	required Base64URLString rawId;	rawId: Base64URLString;
+RegistrationResponseJSON.response	required AuthenticatorAttestationResponseJSON response;	response: AuthenticatorAttestationResponseJSON;
+RegistrationResponseJSON.authenticatorAttachment	DOMString authenticatorAttachment;	authenticatorAttachment?: string;
+RegistrationResponseJSON.clientExtensionResults	required AuthenticationExtensionsClientOutputsJSON clientExtensionResults;	clientExtensionResults: AuthenticationExtensionsClientOutputsJSON;
+RegistrationResponseJSON.type	required DOMString type;	type: string;
+ResidentKeyRequirement	enum ResidentKeyRequirement { "discouraged", "preferred", "required" };	type ResidentKeyRequirement = "discouraged" | "preferred" | "required";
+UnknownCredentialOptions	dictionary UnknownCredentialOptions {};	interface UnknownCredentialOptions {
+UnknownCredentialOptions.rpId	required DOMString rpId;	rpId: string;
+UnknownCredentialOptions.credentialId	required Base64URLString credentialId;	credentialId: Base64URLString;
+UserVerificationRequirement	enum UserVerificationRequirement { "required", "preferred", "discouraged" };	type UserVerificationRequirement = "discouraged" | "preferred" | "required";

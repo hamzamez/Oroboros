@@ -1,0 +1,5 @@
+PerformanceServerTiming	interface PerformanceServerTiming {};	interface PerformanceServerTiming {
+PerformanceServerTiming.name	readonly attribute DOMString name;	readonly name: string;
+PerformanceServerTiming.duration	readonly attribute DOMHighResTimeStamp duration;	readonly duration: DOMHighResTimeStamp;
+PerformanceServerTiming.description	readonly attribute DOMString description;	readonly description: string;
+PerformanceServerTiming.toJSON	object toJSON();	toJSON(): any;

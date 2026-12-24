@@ -1,0 +1,5 @@
+ShareData	dictionary ShareData {};	interface ShareData {
+ShareData.files	sequence<File> files;	files?: File[];
+ShareData.title	USVString title;	title?: string;
+ShareData.text	USVString text;	text?: string;
+ShareData.url	USVString url;	url?: string;

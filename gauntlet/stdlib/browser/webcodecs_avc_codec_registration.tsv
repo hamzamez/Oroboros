@@ -1,0 +1,5 @@
+AvcBitstreamFormat	enum AvcBitstreamFormat { "annexb", "avc" };	type AvcBitstreamFormat = "annexb" | "avc";
+AvcEncoderConfig	dictionary AvcEncoderConfig {};	interface AvcEncoderConfig {
+AvcEncoderConfig.format	AvcBitstreamFormat format = "avc";	format?: AvcBitstreamFormat;
+VideoEncoderEncodeOptionsForAvc	dictionary VideoEncoderEncodeOptionsForAvc {};	interface VideoEncoderEncodeOptionsForAvc {
+VideoEncoderEncodeOptionsForAvc.quantizer	unsigned short? quantizer;	quantizer?: number | null;

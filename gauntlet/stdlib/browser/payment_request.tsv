@@ -1,0 +1,95 @@
+AddressErrors	dictionary AddressErrors {};	interface AddressErrors {
+AddressErrors.addressLine	DOMString addressLine;	addressLine?: string;
+AddressErrors.city	DOMString city;	city?: string;
+AddressErrors.country	DOMString country;	country?: string;
+AddressErrors.dependentLocality	DOMString dependentLocality;	dependentLocality?: string;
+AddressErrors.organization	DOMString organization;	organization?: string;
+AddressErrors.phone	DOMString phone;	phone?: string;
+AddressErrors.postalCode	DOMString postalCode;	postalCode?: string;
+AddressErrors.recipient	DOMString recipient;	recipient?: string;
+AddressErrors.region	DOMString region;	region?: string;
+AddressErrors.sortingCode	DOMString sortingCode;	sortingCode?: string;
+PayerErrors	dictionary PayerErrors {};	interface PayerErrors {
+PayerErrors.email	DOMString email;	email?: string;
+PayerErrors.name	DOMString name;	name?: string;
+PayerErrors.phone	DOMString phone;	phone?: string;
+PaymentComplete	enum PaymentComplete { "fail", "success", "unknown" };	type PaymentComplete = "fail" | "success" | "unknown";
+PaymentCurrencyAmount	dictionary PaymentCurrencyAmount {};	interface PaymentCurrencyAmount {
+PaymentCurrencyAmount.currency	required DOMString currency;	currency: string;
+PaymentCurrencyAmount.value	required DOMString value;	value: string;
+PaymentDetailsBase	dictionary PaymentDetailsBase {};	interface PaymentDetailsBase {
+PaymentDetailsBase.displayItems	sequence<PaymentItem> displayItems;	displayItems?: PaymentItem[];
+PaymentDetailsBase.shippingOptions	sequence<PaymentShippingOption> shippingOptions;	shippingOptions?: PaymentShippingOption[];
+PaymentDetailsBase.modifiers	sequence<PaymentDetailsModifier> modifiers;	modifiers?: PaymentDetailsModifier[];
+PaymentDetailsInit	dictionary PaymentDetailsInit : PaymentDetailsBase {};	interface PaymentDetailsInit extends PaymentDetailsBase {
+PaymentDetailsInit.id	DOMString id;	id?: string;
+PaymentDetailsInit.total	required PaymentItem total;	total: PaymentItem;
+PaymentDetailsModifier	dictionary PaymentDetailsModifier {};	interface PaymentDetailsModifier {
+PaymentDetailsModifier.supportedMethods	required DOMString supportedMethods;	supportedMethods: string;
+PaymentDetailsModifier.total	PaymentItem total;	total?: PaymentItem;
+PaymentDetailsModifier.additionalDisplayItems	sequence<PaymentItem> additionalDisplayItems;	additionalDisplayItems?: PaymentItem[];
+PaymentDetailsModifier.data	object data;	data?: any;
+PaymentDetailsUpdate	dictionary PaymentDetailsUpdate : PaymentDetailsBase {};	interface PaymentDetailsUpdate extends PaymentDetailsBase {
+PaymentDetailsUpdate.error	DOMString error;	error?: string;
+PaymentDetailsUpdate.total	PaymentItem total;	total?: PaymentItem;
+PaymentDetailsUpdate.shippingAddressErrors	AddressErrors shippingAddressErrors;	shippingAddressErrors?: AddressErrors;
+PaymentDetailsUpdate.paymentMethodErrors	object paymentMethodErrors;	paymentMethodErrors?: any;
+PaymentItem	dictionary PaymentItem {};	interface PaymentItem {
+PaymentItem.label	required DOMString label;	label: string;
+PaymentItem.amount	required PaymentCurrencyAmount amount;	amount: PaymentCurrencyAmount;
+PaymentItem.pending	boolean pending = false;	pending?: boolean;
+PaymentMethodChangeEvent	interface PaymentMethodChangeEvent : PaymentRequestUpdateEvent {};	interface PaymentMethodChangeEvent extends PaymentRequestUpdateEvent {
+PaymentMethodChangeEvent.new	constructor(DOMString type, optional PaymentMethodChangeEventInit eventInitDict = {});	new(type: string, eventInitDict?: PaymentMethodChangeEventInit): PaymentMethodChangeEvent;
+PaymentMethodChangeEvent.methodName	readonly attribute DOMString methodName;	readonly methodName: string;
+PaymentMethodChangeEvent.methodDetails	readonly attribute object? methodDetails;	readonly methodDetails: any;
+PaymentMethodChangeEventInit	dictionary PaymentMethodChangeEventInit : PaymentRequestUpdateEventInit {};	interface PaymentMethodChangeEventInit extends PaymentRequestUpdateEventInit {
+PaymentMethodChangeEventInit.methodName	DOMString methodName = "";	methodName?: string;
+PaymentMethodChangeEventInit.methodDetails	object? methodDetails = null;	methodDetails?: any;
+PaymentMethodData	dictionary PaymentMethodData {};	interface PaymentMethodData {
+PaymentMethodData.supportedMethods	required DOMString supportedMethods;	supportedMethods: string;
+PaymentMethodData.data	object data;	data?: any;
+PaymentOptions	dictionary PaymentOptions {};	interface PaymentOptions {
+PaymentOptions.requestPayerName	boolean requestPayerName = false;	requestPayerName?: boolean;
+PaymentOptions.requestPayerEmail	boolean requestPayerEmail = false;	requestPayerEmail?: boolean;
+PaymentOptions.requestPayerPhone	boolean requestPayerPhone = false;	requestPayerPhone?: boolean;
+PaymentOptions.requestShipping	boolean requestShipping = false;	requestShipping?: boolean;
+PaymentOptions.shippingType	PaymentShippingType shippingType = "shipping";	shippingType?: PaymentShippingType;
+PaymentRequest	interface PaymentRequest : EventTarget {};	interface PaymentRequest extends EventTarget {
+PaymentRequest.new	constructor(sequence<PaymentMethodData> methodData, PaymentDetailsInit details, optional PaymentOptions options = {});	new(methodData: PaymentMethodData[], details: PaymentDetailsInit, options?: PaymentOptions): PaymentRequest;
+PaymentRequest.show	Promise<PaymentResponse> show(optional Promise<PaymentDetailsUpdate> detailsPromise);	show(detailsPromise?: PaymentDetailsUpdate | PromiseLike<PaymentDetailsUpdate>): Promise<PaymentResponse>;
+PaymentRequest.abort	Promise<undefined> abort();	abort(): Promise<void>;
+PaymentRequest.canMakePayment	Promise<boolean> canMakePayment();	canMakePayment(): Promise<boolean>;
+PaymentRequest.id	readonly attribute DOMString id;	readonly id: string;
+PaymentRequest.shippingAddress	readonly attribute ContactAddress? shippingAddress;	readonly shippingAddress: PaymentAddress | null;
+PaymentRequest.shippingOption	readonly attribute DOMString? shippingOption;	readonly shippingOption: string | null;
+PaymentRequest.shippingType	readonly attribute PaymentShippingType? shippingType;	readonly shippingType: PaymentShippingType | null;
+PaymentRequest.onshippingaddresschange	attribute EventHandler onshippingaddresschange;	onshippingaddresschange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => any) | null;
+PaymentRequest.onshippingoptionchange	attribute EventHandler onshippingoptionchange;	onshippingoptionchange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => any) | null;
+PaymentRequest.onpaymentmethodchange	attribute EventHandler onpaymentmethodchange;	onpaymentmethodchange: ((this: PaymentRequest, ev: PaymentMethodChangeEvent) => any) | null;
+PaymentRequestUpdateEvent	interface PaymentRequestUpdateEvent : Event {};	interface PaymentRequestUpdateEvent extends Event {
+PaymentRequestUpdateEvent.new	constructor(DOMString type, optional PaymentRequestUpdateEventInit eventInitDict = {});	new(type: string, eventInitDict?: PaymentRequestUpdateEventInit): PaymentRequestUpdateEvent;
+PaymentRequestUpdateEvent.updateWith	undefined updateWith(Promise<PaymentDetailsUpdate> detailsPromise);	updateWith(detailsPromise: PaymentDetailsUpdate | PromiseLike<PaymentDetailsUpdate>): void;
+PaymentRequestUpdateEventInit	dictionary PaymentRequestUpdateEventInit : EventInit {};	interface PaymentRequestUpdateEventInit extends EventInit {
+PaymentResponse	interface PaymentResponse : EventTarget {};	interface PaymentResponse extends EventTarget {
+PaymentResponse.toJSON	object toJSON();	toJSON(): any;
+PaymentResponse.requestId	readonly attribute DOMString requestId;	readonly requestId: string;
+PaymentResponse.methodName	readonly attribute DOMString methodName;	readonly methodName: string;
+PaymentResponse.details	readonly attribute object details;	readonly details: any;
+PaymentResponse.shippingAddress	readonly attribute ContactAddress? shippingAddress;	readonly shippingAddress: PaymentAddress | null;
+PaymentResponse.shippingOption	readonly attribute DOMString? shippingOption;	readonly shippingOption: string | null;
+PaymentResponse.payerName	readonly attribute DOMString? payerName;	readonly payerName: string | null;
+PaymentResponse.payerEmail	readonly attribute DOMString? payerEmail;	readonly payerEmail: string | null;
+PaymentResponse.payerPhone	readonly attribute DOMString? payerPhone;	readonly payerPhone: string | null;
+PaymentResponse.complete	Promise<undefined> complete(optional PaymentComplete result = "unknown", optional PaymentCompleteDetails details = {});	complete(result?: PaymentComplete): Promise<void>;
+PaymentResponse.retry	Promise<undefined> retry(optional PaymentValidationErrors errorFields = {});	retry(errorFields?: PaymentValidationErrors): Promise<void>;
+PaymentResponse.onpayerdetailchange	attribute EventHandler onpayerdetailchange;	onpayerdetailchange: ((this: PaymentResponse, ev: PaymentRequestUpdateEvent) => any) | null;
+PaymentShippingOption	dictionary PaymentShippingOption {};	interface PaymentShippingOption {
+PaymentShippingOption.id	required DOMString id;	id: string;
+PaymentShippingOption.label	required DOMString label;	label: string;
+PaymentShippingOption.amount	required PaymentCurrencyAmount amount;	amount: PaymentCurrencyAmount;
+PaymentShippingOption.selected	boolean selected = false;	selected?: boolean;
+PaymentShippingType	enum PaymentShippingType { "shipping", "delivery", "pickup" };	type PaymentShippingType = "delivery" | "pickup" | "shipping";
+PaymentValidationErrors	dictionary PaymentValidationErrors {};	interface PaymentValidationErrors {
+PaymentValidationErrors.payer	PayerErrors payer;	payer?: PayerErrors;
+PaymentValidationErrors.shippingAddress	AddressErrors shippingAddress;	shippingAddress?: AddressErrors;
+PaymentValidationErrors.error	DOMString error;	error?: string;

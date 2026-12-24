@@ -1,0 +1,25 @@
+ErrorCallback	callback ErrorCallback = undefined (DOMException err);	interface ErrorCallback {
+FileCallback	callback FileCallback = undefined (File file);	interface FileCallback {
+FileSystem	interface FileSystem {};	interface FileSystem {
+FileSystem.name	readonly attribute USVString name;	readonly name: string;
+FileSystem.root	readonly attribute FileSystemDirectoryEntry root;	readonly root: FileSystemDirectoryEntry;
+FileSystemDirectoryEntry	interface FileSystemDirectoryEntry : FileSystemEntry {};	interface FileSystemDirectoryEntry extends FileSystemEntry {
+FileSystemDirectoryEntry.createReader	FileSystemDirectoryReader createReader();	createReader(): FileSystemDirectoryReader;
+FileSystemDirectoryEntry.getFile	undefined getFile(optional USVString? path, optional FileSystemFlags options = {}, optional FileSystemEntryCallback successCallback, optional ErrorCallback errorCallback);	getFile(path?: string | null, options?: FileSystemFlags, successCallback?: FileSystemEntryCallback, errorCallback?: ErrorCallback): void;
+FileSystemDirectoryEntry.getDirectory	undefined getDirectory(optional USVString? path, optional FileSystemFlags options = {}, optional FileSystemEntryCallback successCallback, optional ErrorCallback errorCallback);	getDirectory(path?: string | null, options?: FileSystemFlags, successCallback?: FileSystemEntryCallback, errorCallback?: ErrorCallback): void;
+FileSystemDirectoryReader	interface FileSystemDirectoryReader {};	interface FileSystemDirectoryReader {
+FileSystemDirectoryReader.readEntries	undefined readEntries(FileSystemEntriesCallback successCallback, optional ErrorCallback errorCallback);	readEntries(successCallback: FileSystemEntriesCallback, errorCallback?: ErrorCallback): void;
+FileSystemEntriesCallback	callback FileSystemEntriesCallback = undefined (sequence<FileSystemEntry> entries);	interface FileSystemEntriesCallback {
+FileSystemEntry	interface FileSystemEntry {};	interface FileSystemEntry {
+FileSystemEntry.isFile	readonly attribute boolean isFile;	readonly isFile: boolean;
+FileSystemEntry.isDirectory	readonly attribute boolean isDirectory;	readonly isDirectory: boolean;
+FileSystemEntry.name	readonly attribute USVString name;	readonly name: string;
+FileSystemEntry.fullPath	readonly attribute USVString fullPath;	readonly fullPath: string;
+FileSystemEntry.filesystem	readonly attribute FileSystem filesystem;	readonly filesystem: FileSystem;
+FileSystemEntry.getParent	undefined getParent(optional FileSystemEntryCallback successCallback, optional ErrorCallback errorCallback);	getParent(successCallback?: FileSystemEntryCallback, errorCallback?: ErrorCallback): void;
+FileSystemEntryCallback	callback FileSystemEntryCallback = undefined (FileSystemEntry entry);	interface FileSystemEntryCallback {
+FileSystemFileEntry	interface FileSystemFileEntry : FileSystemEntry {};	interface FileSystemFileEntry extends FileSystemEntry {
+FileSystemFileEntry.file	undefined file(FileCallback successCallback, optional ErrorCallback errorCallback);	file(successCallback: FileCallback, errorCallback?: ErrorCallback): void;
+FileSystemFlags	dictionary FileSystemFlags {};	interface FileSystemFlags {
+FileSystemFlags.create	boolean create = false;	create?: boolean;
+FileSystemFlags.exclusive	boolean exclusive = false;	exclusive?: boolean;

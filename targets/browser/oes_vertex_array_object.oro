@@ -1,0 +1,10 @@
+module browser/OES_vertex_array_object {
+    pub fn createVertexArrayOES(self ∈ browser.OES_vertex_array_object) (browser.WebGLVertexArrayObjectOES) { host expr "${self}.createVertexArrayOES()" }
+    pub fn deleteVertexArrayOES(self ∈ browser.OES_vertex_array_object, arrayObject ∈ browser.WebGLVertexArrayObjectOES) () { host stmt "${self}.deleteVertexArrayOES(${arrayObject})" }
+    pub fn deleteVertexArrayOES_null(self ∈ browser.OES_vertex_array_object) () { host stmt "${self}.deleteVertexArrayOES(null)" }
+    pub fn isVertexArrayOES(self ∈ browser.OES_vertex_array_object, arrayObject ∈ browser.WebGLVertexArrayObjectOES) (Bool) { host expr "${self}.isVertexArrayOES(${arrayObject})" }
+    pub fn isVertexArrayOES_null(self ∈ browser.OES_vertex_array_object) (Bool) { host expr "${self}.isVertexArrayOES(null)" }
+    pub fn bindVertexArrayOES(self ∈ browser.OES_vertex_array_object, arrayObject ∈ browser.WebGLVertexArrayObjectOES) () { host stmt "${self}.bindVertexArrayOES(${arrayObject})" }
+    pub fn bindVertexArrayOES_null(self ∈ browser.OES_vertex_array_object) () { host stmt "${self}.bindVertexArrayOES(null)" }
+}
+

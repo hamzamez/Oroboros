@@ -1,0 +1,2 @@
+WEBGL_compressed_texture_astc	interface WEBGL_compressed_texture_astc {};	interface WEBGL_compressed_texture_astc {
+WEBGL_compressed_texture_astc.getSupportedProfiles	sequence<DOMString> getSupportedProfiles();	getSupportedProfiles(): string[];

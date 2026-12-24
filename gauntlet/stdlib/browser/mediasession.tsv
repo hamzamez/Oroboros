@@ -1,0 +1,34 @@
+MediaImage	dictionary MediaImage {};	interface MediaImage {
+MediaImage.src	required USVString src;	src: string;
+MediaImage.sizes	DOMString sizes = "";	sizes?: string;
+MediaImage.type	DOMString type = "";	type?: string;
+MediaMetadata	interface MediaMetadata {};	interface MediaMetadata {
+MediaMetadata.new	constructor(optional MediaMetadataInit init = {});	new(init?: MediaMetadataInit): MediaMetadata;
+MediaMetadata.title	attribute DOMString title;	title: string;
+MediaMetadata.artist	attribute DOMString artist;	artist: string;
+MediaMetadata.album	attribute DOMString album;	album: string;
+MediaMetadata.artwork	attribute FrozenArray<object> artwork;	artwork: ReadonlyArray<MediaImage>;
+MediaMetadataInit	dictionary MediaMetadataInit {};	interface MediaMetadataInit {
+MediaMetadataInit.title	DOMString title = "";	title?: string;
+MediaMetadataInit.artist	DOMString artist = "";	artist?: string;
+MediaMetadataInit.album	DOMString album = "";	album?: string;
+MediaMetadataInit.artwork	sequence<MediaImage> artwork = [];	artwork?: MediaImage[];
+MediaPositionState	dictionary MediaPositionState {};	interface MediaPositionState {
+MediaPositionState.duration	unrestricted double duration;	duration?: number;
+MediaPositionState.playbackRate	double playbackRate;	playbackRate?: number;
+MediaPositionState.position	double position;	position?: number;
+MediaSession	interface MediaSession {};	interface MediaSession {
+MediaSession.metadata	attribute MediaMetadata? metadata;	metadata: MediaMetadata | null;
+MediaSession.playbackState	attribute MediaSessionPlaybackState playbackState;	playbackState: MediaSessionPlaybackState;
+MediaSession.setActionHandler	undefined setActionHandler(MediaSessionAction action, MediaSessionActionHandler? handler);	setActionHandler(action: MediaSessionAction, handler: MediaSessionActionHandler | null): void;
+MediaSession.setPositionState	undefined setPositionState(optional MediaPositionState state = {});	setPositionState(state?: MediaPositionState): void;
+MediaSession.setMicrophoneActive	Promise<undefined> setMicrophoneActive(boolean active);	setMicrophoneActive(active: boolean): Promise<void>;
+MediaSession.setCameraActive	Promise<undefined> setCameraActive(boolean active);	setCameraActive(active: boolean): Promise<void>;
+MediaSessionAction	enum MediaSessionAction { "play", "pause", "seekbackward", "seekforward", "previoustrack", "nexttrack", "skipad", "stop", "seekto", "togglemicrophone", "togglecamera", "togglescreenshare", "hangup", "previousslide", "nextslide", "enterpictureinpicture", "voiceactivity" };	type MediaSessionAction = "nexttrack" | "pause" | "play" | "previoustrack" | "seekbackward" | "seekforward" | "seekto" | "skipad" | "stop";
+MediaSessionActionDetails	dictionary MediaSessionActionDetails {};	interface MediaSessionActionDetails {
+MediaSessionActionDetails.action	required MediaSessionAction action;	action: MediaSessionAction;
+MediaSessionActionDetails.seekOffset	double seekOffset;	seekOffset?: number;
+MediaSessionActionDetails.seekTime	double seekTime;	seekTime?: number;
+MediaSessionActionDetails.fastSeek	boolean fastSeek;	fastSeek?: boolean;
+MediaSessionActionHandler	callback MediaSessionActionHandler = undefined (MediaSessionActionDetails details);	interface MediaSessionActionHandler {
+MediaSessionPlaybackState	enum MediaSessionPlaybackState { "none", "paused", "playing" };	type MediaSessionPlaybackState = "none" | "paused" | "playing";

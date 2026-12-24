@@ -1,0 +1,98 @@
+module browser/MIDIAccess {
+    pub fn inputs(self ∈ browser.MIDIAccess) (browser.MIDIInputMap) { host expr "${self}.inputs" }
+    pub fn outputs(self ∈ browser.MIDIAccess) (browser.MIDIOutputMap) { host expr "${self}.outputs" }
+    pub fn set_onstatechange(self ∈ browser.MIDIAccess, value ∈ fn(ev ∈ browser.MIDIConnectionEvent) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
+    pub fn set_onstatechange_null(self ∈ browser.MIDIAccess) () { host stmt "${self}.onstatechange = null" }
+    pub fn sysexEnabled(self ∈ browser.MIDIAccess) (Bool) { host expr "${self}.sysexEnabled" }
+}
+
+module browser/MIDIConnectionEvent {
+    pub fn new(type ∈ String) (browser.MIDIConnectionEvent) { host expr "new MIDIConnectionEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIConnectionEventInit) (browser.MIDIConnectionEvent) { host expr "new MIDIConnectionEvent(${type}, ${eventInitDict})" }
+    pub fn port(self ∈ browser.MIDIConnectionEvent) (Option(browser.MIDIPort)) { host expr "${self}.port" }
+}
+
+module browser/MIDIConnectionEventInit {
+    pub fn new() (browser.MIDIConnectionEventInit) { host expr "({})" }
+    pub fn port(self ∈ browser.MIDIConnectionEventInit) (Option(browser.MIDIPort)) { host expr "(${self}.port ?? null)" }
+    pub fn set_port(self ∈ browser.MIDIConnectionEventInit, value ∈ browser.MIDIPort) () { host stmt "${self}.port = ${value}" }
+}
+
+module browser/MIDIInput {
+    pub fn set_onmidimessage(self ∈ browser.MIDIInput, value ∈ fn(ev ∈ browser.MIDIMessageEvent) () ordered) () { host stmt "${self}.onmidimessage = ${value}" }
+    pub fn set_onmidimessage_null(self ∈ browser.MIDIInput) () { host stmt "${self}.onmidimessage = null" }
+}
+
+module browser/MIDIInputMap {
+    pub fn keys(self ∈ browser.MIDIInputMap) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.MIDIInputMap, callback ∈ fn(value ∈ browser.MIDIInput, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.MIDIInputMap) (r ∈ Array(browser.MIDIInput)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.MIDIInputMap) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.MIDIInputMap, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.MIDIInputMap, key ∈ String) (Option(browser.MIDIInput)) { host expr "(${self}.get(${key}) ?? null)" }
+}
+
+module browser/MIDIMessageEvent {
+    pub fn new(type ∈ String) (browser.MIDIMessageEvent) { host expr "new MIDIMessageEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIMessageEventInit) (browser.MIDIMessageEvent) { host expr "new MIDIMessageEvent(${type}, ${eventInitDict})" }
+    pub fn data(self ∈ browser.MIDIMessageEvent) (Option(Array(0..255))) { host expr "${self}.data" }
+}
+
+module browser/MIDIMessageEventInit {
+    pub fn new() (browser.MIDIMessageEventInit) { host expr "({})" }
+    pub fn data(self ∈ browser.MIDIMessageEventInit) (Option(Array(0..255))) { host expr "(${self}.data ?? null)" }
+    pub fn set_data(self ∈ browser.MIDIMessageEventInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
+}
+
+module browser/MIDIOptions {
+    pub fn new() (browser.MIDIOptions) { host expr "({})" }
+    pub fn sysex(self ∈ browser.MIDIOptions) (Option(Bool)) { host expr "(${self}.sysex ?? null)" }
+    pub fn set_sysex(self ∈ browser.MIDIOptions, value ∈ Bool) () { host stmt "${self}.sysex = ${value}" }
+    pub fn software(self ∈ browser.MIDIOptions) (Option(Bool)) { host expr "(${self}.software ?? null)" }
+    pub fn set_software(self ∈ browser.MIDIOptions, value ∈ Bool) () { host stmt "${self}.software = ${value}" }
+}
+
+module browser/MIDIOutput {
+    pub fn send(self ∈ browser.MIDIOutput, data ∈ Array(0..255)) () ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
+    pub fn send2(self ∈ browser.MIDIOutput, data ∈ Array(0..255), timestamp ∈ F64) () ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data}, ${timestamp})" }
+}
+
+module browser/MIDIOutputMap {
+    pub fn keys(self ∈ browser.MIDIOutputMap) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.MIDIOutputMap, callback ∈ fn(value ∈ browser.MIDIOutput, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.MIDIOutputMap) (r ∈ Array(browser.MIDIOutput)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn size(self ∈ browser.MIDIOutputMap) (0..2^32-1) { host expr "${self}.size" }
+    pub fn has(self ∈ browser.MIDIOutputMap, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.MIDIOutputMap, key ∈ String) (Option(browser.MIDIOutput)) { host expr "(${self}.get(${key}) ?? null)" }
+}
+
+module browser/MIDIPort {
+    pub fn id(self ∈ browser.MIDIPort) (String) { host expr "${self}.id" }
+    pub fn manufacturer(self ∈ browser.MIDIPort) (Option(String)) { host expr "${self}.manufacturer" }
+    pub fn name(self ∈ browser.MIDIPort) (Option(String)) { host expr "${self}.name" }
+    pub fn type(self ∈ browser.MIDIPort) (browser.MIDIPortType) { host expr "${self}.type" }
+    pub fn version(self ∈ browser.MIDIPort) (Option(String)) { host expr "${self}.version" }
+    pub fn state(self ∈ browser.MIDIPort) (browser.MIDIPortDeviceState) { host expr "${self}.state" }
+    pub fn connection(self ∈ browser.MIDIPort) (browser.MIDIPortConnectionState) { host expr "${self}.connection" }
+    pub fn set_onstatechange(self ∈ browser.MIDIPort, value ∈ fn(ev ∈ browser.MIDIConnectionEvent) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
+    pub fn set_onstatechange_null(self ∈ browser.MIDIPort) () { host stmt "${self}.onstatechange = null" }
+    pub fn open(self ∈ browser.MIDIPort) (browser.Promise(browser.MIDIPort)) { host expr "${self}.open()" }
+    pub fn close(self ∈ browser.MIDIPort) (browser.Promise(browser.MIDIPort)) { host expr "${self}.close()" }
+}
+
+module browser/MIDIPortConnectionState {
+    pub fn open() (browser.MIDIPortConnectionState) pure { host expr "\"open\"" }
+    pub fn closed() (browser.MIDIPortConnectionState) pure { host expr "\"closed\"" }
+    pub fn pending() (browser.MIDIPortConnectionState) pure { host expr "\"pending\"" }
+}
+
+module browser/MIDIPortDeviceState {
+    pub fn disconnected() (browser.MIDIPortDeviceState) pure { host expr "\"disconnected\"" }
+    pub fn connected() (browser.MIDIPortDeviceState) pure { host expr "\"connected\"" }
+}
+
+module browser/MIDIPortType {
+    pub fn input() (browser.MIDIPortType) pure { host expr "\"input\"" }
+    pub fn output() (browser.MIDIPortType) pure { host expr "\"output\"" }
+}
+

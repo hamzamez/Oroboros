@@ -1,0 +1,302 @@
+module browser/SVGComponentTransferFunctionElement {
+    pub fn SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN() (0..0) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN" }
+    pub fn SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY() (1..1) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY" }
+    pub fn SVG_FECOMPONENTTRANSFER_TYPE_TABLE() (2..2) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_TABLE" }
+    pub fn SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE() (3..3) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE" }
+    pub fn SVG_FECOMPONENTTRANSFER_TYPE_LINEAR() (4..4) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_LINEAR" }
+    pub fn SVG_FECOMPONENTTRANSFER_TYPE_GAMMA() (5..5) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_GAMMA" }
+    pub fn type(self ∈ browser.SVGComponentTransferFunctionElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.type" }
+    pub fn tableValues(self ∈ browser.SVGComponentTransferFunctionElement) (browser.SVGAnimatedNumberList) { host expr "${self}.tableValues" }
+    pub fn slope(self ∈ browser.SVGComponentTransferFunctionElement) (browser.SVGAnimatedNumber) { host expr "${self}.slope" }
+    pub fn intercept(self ∈ browser.SVGComponentTransferFunctionElement) (browser.SVGAnimatedNumber) { host expr "${self}.intercept" }
+    pub fn amplitude(self ∈ browser.SVGComponentTransferFunctionElement) (browser.SVGAnimatedNumber) { host expr "${self}.amplitude" }
+    pub fn exponent(self ∈ browser.SVGComponentTransferFunctionElement) (browser.SVGAnimatedNumber) { host expr "${self}.exponent" }
+    pub fn offset(self ∈ browser.SVGComponentTransferFunctionElement) (browser.SVGAnimatedNumber) { host expr "${self}.offset" }
+}
+
+module browser/SVGFEBlendElement {
+    pub fn SVG_FEBLEND_MODE_UNKNOWN() (0..0) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_UNKNOWN" }
+    pub fn SVG_FEBLEND_MODE_NORMAL() (1..1) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_NORMAL" }
+    pub fn SVG_FEBLEND_MODE_MULTIPLY() (2..2) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_MULTIPLY" }
+    pub fn SVG_FEBLEND_MODE_SCREEN() (3..3) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_SCREEN" }
+    pub fn SVG_FEBLEND_MODE_DARKEN() (4..4) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_DARKEN" }
+    pub fn SVG_FEBLEND_MODE_LIGHTEN() (5..5) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_LIGHTEN" }
+    pub fn SVG_FEBLEND_MODE_OVERLAY() (6..6) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_OVERLAY" }
+    pub fn SVG_FEBLEND_MODE_COLOR_DODGE() (7..7) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR_DODGE" }
+    pub fn SVG_FEBLEND_MODE_COLOR_BURN() (8..8) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR_BURN" }
+    pub fn SVG_FEBLEND_MODE_HARD_LIGHT() (9..9) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_HARD_LIGHT" }
+    pub fn SVG_FEBLEND_MODE_SOFT_LIGHT() (10..10) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_SOFT_LIGHT" }
+    pub fn SVG_FEBLEND_MODE_DIFFERENCE() (11..11) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_DIFFERENCE" }
+    pub fn SVG_FEBLEND_MODE_EXCLUSION() (12..12) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_EXCLUSION" }
+    pub fn SVG_FEBLEND_MODE_HUE() (13..13) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_HUE" }
+    pub fn SVG_FEBLEND_MODE_SATURATION() (14..14) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_SATURATION" }
+    pub fn SVG_FEBLEND_MODE_COLOR() (15..15) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR" }
+    pub fn SVG_FEBLEND_MODE_LUMINOSITY() (16..16) pure { host expr "SVGFEBlendElement.SVG_FEBLEND_MODE_LUMINOSITY" }
+    pub fn in1(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn in2(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedString) { host expr "${self}.in2" }
+    pub fn mode(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.mode" }
+    pub fn x(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEBlendElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEColorMatrixElement {
+    pub fn SVG_FECOLORMATRIX_TYPE_UNKNOWN() (0..0) pure { host expr "SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_UNKNOWN" }
+    pub fn SVG_FECOLORMATRIX_TYPE_MATRIX() (1..1) pure { host expr "SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_MATRIX" }
+    pub fn SVG_FECOLORMATRIX_TYPE_SATURATE() (2..2) pure { host expr "SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_SATURATE" }
+    pub fn SVG_FECOLORMATRIX_TYPE_HUEROTATE() (3..3) pure { host expr "SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_HUEROTATE" }
+    pub fn SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA() (4..4) pure { host expr "SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA" }
+    pub fn in1(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn type(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.type" }
+    pub fn values(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedNumberList) { host expr "${self}.values" }
+    pub fn x(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEColorMatrixElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEComponentTransferElement {
+    pub fn in1(self ∈ browser.SVGFEComponentTransferElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn x(self ∈ browser.SVGFEComponentTransferElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEComponentTransferElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEComponentTransferElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEComponentTransferElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEComponentTransferElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFECompositeElement {
+    pub fn SVG_FECOMPOSITE_OPERATOR_UNKNOWN() (0..0) pure { host expr "SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_UNKNOWN" }
+    pub fn SVG_FECOMPOSITE_OPERATOR_OVER() (1..1) pure { host expr "SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_OVER" }
+    pub fn SVG_FECOMPOSITE_OPERATOR_IN() (2..2) pure { host expr "SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_IN" }
+    pub fn SVG_FECOMPOSITE_OPERATOR_OUT() (3..3) pure { host expr "SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_OUT" }
+    pub fn SVG_FECOMPOSITE_OPERATOR_ATOP() (4..4) pure { host expr "SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_ATOP" }
+    pub fn SVG_FECOMPOSITE_OPERATOR_XOR() (5..5) pure { host expr "SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_XOR" }
+    pub fn SVG_FECOMPOSITE_OPERATOR_ARITHMETIC() (6..6) pure { host expr "SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_ARITHMETIC" }
+    pub fn in1(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn in2(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedString) { host expr "${self}.in2" }
+    pub fn operator(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.operator" }
+    pub fn k1(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedNumber) { host expr "${self}.k1" }
+    pub fn k2(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedNumber) { host expr "${self}.k2" }
+    pub fn k3(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedNumber) { host expr "${self}.k3" }
+    pub fn k4(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedNumber) { host expr "${self}.k4" }
+    pub fn x(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFECompositeElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEConvolveMatrixElement {
+    pub fn SVG_EDGEMODE_UNKNOWN() (0..0) pure { host expr "SVGFEConvolveMatrixElement.SVG_EDGEMODE_UNKNOWN" }
+    pub fn SVG_EDGEMODE_DUPLICATE() (1..1) pure { host expr "SVGFEConvolveMatrixElement.SVG_EDGEMODE_DUPLICATE" }
+    pub fn SVG_EDGEMODE_WRAP() (2..2) pure { host expr "SVGFEConvolveMatrixElement.SVG_EDGEMODE_WRAP" }
+    pub fn SVG_EDGEMODE_NONE() (3..3) pure { host expr "SVGFEConvolveMatrixElement.SVG_EDGEMODE_NONE" }
+    pub fn in1(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn orderX(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedInteger) { host expr "${self}.orderX" }
+    pub fn orderY(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedInteger) { host expr "${self}.orderY" }
+    pub fn kernelMatrix(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedNumberList) { host expr "${self}.kernelMatrix" }
+    pub fn divisor(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedNumber) { host expr "${self}.divisor" }
+    pub fn bias(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedNumber) { host expr "${self}.bias" }
+    pub fn targetX(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedInteger) { host expr "${self}.targetX" }
+    pub fn targetY(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedInteger) { host expr "${self}.targetY" }
+    pub fn edgeMode(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.edgeMode" }
+    pub fn kernelUnitLengthX(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedNumber) { host expr "${self}.kernelUnitLengthX" }
+    pub fn kernelUnitLengthY(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedNumber) { host expr "${self}.kernelUnitLengthY" }
+    pub fn preserveAlpha(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedBoolean) { host expr "${self}.preserveAlpha" }
+    pub fn x(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEConvolveMatrixElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEDiffuseLightingElement {
+    pub fn in1(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn surfaceScale(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.surfaceScale" }
+    pub fn diffuseConstant(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.diffuseConstant" }
+    pub fn kernelUnitLengthX(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.kernelUnitLengthX" }
+    pub fn kernelUnitLengthY(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.kernelUnitLengthY" }
+    pub fn x(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEDiffuseLightingElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEDisplacementMapElement {
+    pub fn SVG_CHANNEL_UNKNOWN() (0..0) pure { host expr "SVGFEDisplacementMapElement.SVG_CHANNEL_UNKNOWN" }
+    pub fn SVG_CHANNEL_R() (1..1) pure { host expr "SVGFEDisplacementMapElement.SVG_CHANNEL_R" }
+    pub fn SVG_CHANNEL_G() (2..2) pure { host expr "SVGFEDisplacementMapElement.SVG_CHANNEL_G" }
+    pub fn SVG_CHANNEL_B() (3..3) pure { host expr "SVGFEDisplacementMapElement.SVG_CHANNEL_B" }
+    pub fn SVG_CHANNEL_A() (4..4) pure { host expr "SVGFEDisplacementMapElement.SVG_CHANNEL_A" }
+    pub fn in1(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn in2(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedString) { host expr "${self}.in2" }
+    pub fn scale(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedNumber) { host expr "${self}.scale" }
+    pub fn xChannelSelector(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.xChannelSelector" }
+    pub fn yChannelSelector(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.yChannelSelector" }
+    pub fn x(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEDisplacementMapElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEDistantLightElement {
+    pub fn azimuth(self ∈ browser.SVGFEDistantLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.azimuth" }
+    pub fn elevation(self ∈ browser.SVGFEDistantLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.elevation" }
+}
+
+module browser/SVGFEDropShadowElement {
+    pub fn in1(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn dx(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedNumber) { host expr "${self}.dx" }
+    pub fn dy(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedNumber) { host expr "${self}.dy" }
+    pub fn stdDeviationX(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedNumber) { host expr "${self}.stdDeviationX" }
+    pub fn stdDeviationY(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedNumber) { host expr "${self}.stdDeviationY" }
+    pub fn setStdDeviation(self ∈ browser.SVGFEDropShadowElement, stdDeviationX ∈ F64, stdDeviationY ∈ F64) () { host stmt "${self}.setStdDeviation(${stdDeviationX}, ${stdDeviationY})" }
+    pub fn x(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEDropShadowElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEFloodElement {
+    pub fn x(self ∈ browser.SVGFEFloodElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEFloodElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEFloodElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEFloodElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEFloodElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEGaussianBlurElement {
+    pub fn in1(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn stdDeviationX(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedNumber) { host expr "${self}.stdDeviationX" }
+    pub fn stdDeviationY(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedNumber) { host expr "${self}.stdDeviationY" }
+    pub fn setStdDeviation(self ∈ browser.SVGFEGaussianBlurElement, stdDeviationX ∈ F64, stdDeviationY ∈ F64) () { host stmt "${self}.setStdDeviation(${stdDeviationX}, ${stdDeviationY})" }
+    pub fn x(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEGaussianBlurElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEImageElement {
+    pub fn preserveAspectRatio(self ∈ browser.SVGFEImageElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
+    pub fn x(self ∈ browser.SVGFEImageElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEImageElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEImageElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEImageElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEImageElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+    pub fn href(self ∈ browser.SVGFEImageElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
+}
+
+module browser/SVGFEMergeElement {
+    pub fn x(self ∈ browser.SVGFEMergeElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEMergeElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEMergeElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEMergeElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEMergeElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEMergeNodeElement {
+    pub fn in1(self ∈ browser.SVGFEMergeNodeElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+}
+
+module browser/SVGFEMorphologyElement {
+    pub fn SVG_MORPHOLOGY_OPERATOR_UNKNOWN() (0..0) pure { host expr "SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_UNKNOWN" }
+    pub fn SVG_MORPHOLOGY_OPERATOR_ERODE() (1..1) pure { host expr "SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_ERODE" }
+    pub fn SVG_MORPHOLOGY_OPERATOR_DILATE() (2..2) pure { host expr "SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_DILATE" }
+    pub fn in1(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn operator(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.operator" }
+    pub fn radiusX(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedNumber) { host expr "${self}.radiusX" }
+    pub fn radiusY(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedNumber) { host expr "${self}.radiusY" }
+    pub fn x(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEMorphologyElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEOffsetElement {
+    pub fn in1(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn dx(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedNumber) { host expr "${self}.dx" }
+    pub fn dy(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedNumber) { host expr "${self}.dy" }
+    pub fn x(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFEOffsetElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFEPointLightElement {
+    pub fn x(self ∈ browser.SVGFEPointLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFEPointLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.y" }
+    pub fn z(self ∈ browser.SVGFEPointLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.z" }
+}
+
+module browser/SVGFESpecularLightingElement {
+    pub fn in1(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn surfaceScale(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.surfaceScale" }
+    pub fn specularConstant(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.specularConstant" }
+    pub fn specularExponent(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.specularExponent" }
+    pub fn kernelUnitLengthX(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.kernelUnitLengthX" }
+    pub fn kernelUnitLengthY(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedNumber) { host expr "${self}.kernelUnitLengthY" }
+    pub fn x(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFESpecularLightingElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFESpotLightElement {
+    pub fn x(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.y" }
+    pub fn z(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.z" }
+    pub fn pointsAtX(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.pointsAtX" }
+    pub fn pointsAtY(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.pointsAtY" }
+    pub fn pointsAtZ(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.pointsAtZ" }
+    pub fn specularExponent(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.specularExponent" }
+    pub fn limitingConeAngle(self ∈ browser.SVGFESpotLightElement) (browser.SVGAnimatedNumber) { host expr "${self}.limitingConeAngle" }
+}
+
+module browser/SVGFETileElement {
+    pub fn in1(self ∈ browser.SVGFETileElement) (browser.SVGAnimatedString) { host expr "${self}.in1" }
+    pub fn x(self ∈ browser.SVGFETileElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFETileElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFETileElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFETileElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFETileElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFETurbulenceElement {
+    pub fn SVG_TURBULENCE_TYPE_UNKNOWN() (0..0) pure { host expr "SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_UNKNOWN" }
+    pub fn SVG_TURBULENCE_TYPE_FRACTALNOISE() (1..1) pure { host expr "SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_FRACTALNOISE" }
+    pub fn SVG_TURBULENCE_TYPE_TURBULENCE() (2..2) pure { host expr "SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_TURBULENCE" }
+    pub fn SVG_STITCHTYPE_UNKNOWN() (0..0) pure { host expr "SVGFETurbulenceElement.SVG_STITCHTYPE_UNKNOWN" }
+    pub fn SVG_STITCHTYPE_STITCH() (1..1) pure { host expr "SVGFETurbulenceElement.SVG_STITCHTYPE_STITCH" }
+    pub fn SVG_STITCHTYPE_NOSTITCH() (2..2) pure { host expr "SVGFETurbulenceElement.SVG_STITCHTYPE_NOSTITCH" }
+    pub fn baseFrequencyX(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedNumber) { host expr "${self}.baseFrequencyX" }
+    pub fn baseFrequencyY(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedNumber) { host expr "${self}.baseFrequencyY" }
+    pub fn numOctaves(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedInteger) { host expr "${self}.numOctaves" }
+    pub fn seed(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedNumber) { host expr "${self}.seed" }
+    pub fn stitchTiles(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.stitchTiles" }
+    pub fn type(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.type" }
+    pub fn x(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+    pub fn result(self ∈ browser.SVGFETurbulenceElement) (browser.SVGAnimatedString) { host expr "${self}.result" }
+}
+
+module browser/SVGFilterElement {
+    pub fn filterUnits(self ∈ browser.SVGFilterElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.filterUnits" }
+    pub fn primitiveUnits(self ∈ browser.SVGFilterElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.primitiveUnits" }
+    pub fn x(self ∈ browser.SVGFilterElement) (browser.SVGAnimatedLength) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.SVGFilterElement) (browser.SVGAnimatedLength) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.SVGFilterElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.SVGFilterElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
+}
+

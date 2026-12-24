@@ -1,0 +1,25 @@
+module browser/CSSCounterStyleRule {
+    pub fn name(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn system(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.system" }
+    pub fn set_system(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.system = ${value}" }
+    pub fn symbols(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.symbols" }
+    pub fn set_symbols(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.symbols = ${value}" }
+    pub fn additiveSymbols(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.additiveSymbols" }
+    pub fn set_additiveSymbols(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.additiveSymbols = ${value}" }
+    pub fn negative(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.negative" }
+    pub fn set_negative(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.negative = ${value}" }
+    pub fn prefix(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.prefix" }
+    pub fn set_prefix(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.prefix = ${value}" }
+    pub fn suffix(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.suffix" }
+    pub fn set_suffix(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.suffix = ${value}" }
+    pub fn range(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.range" }
+    pub fn set_range(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.range = ${value}" }
+    pub fn pad(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.pad" }
+    pub fn set_pad(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.pad = ${value}" }
+    pub fn speakAs(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.speakAs" }
+    pub fn set_speakAs(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.speakAs = ${value}" }
+    pub fn fallback(self ∈ browser.CSSCounterStyleRule) (String) { host expr "${self}.fallback" }
+    pub fn set_fallback(self ∈ browser.CSSCounterStyleRule, value ∈ String) () { host stmt "${self}.fallback = ${value}" }
+}
+

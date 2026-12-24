@@ -1,0 +1,273 @@
+AlphaOption	enum AlphaOption { "keep", "discard" };	type AlphaOption = "discard" | "keep";
+AudioData	interface AudioData {};	interface AudioData {
+AudioData.new	constructor(AudioDataInit init);	new(init: AudioDataInit): AudioData;
+AudioData.format	readonly attribute AudioSampleFormat? format;	readonly format: AudioSampleFormat | null;
+AudioData.sampleRate	readonly attribute float sampleRate;	readonly sampleRate: number;
+AudioData.numberOfFrames	readonly attribute unsigned long numberOfFrames;	readonly numberOfFrames: number;
+AudioData.numberOfChannels	readonly attribute unsigned long numberOfChannels;	readonly numberOfChannels: number;
+AudioData.duration	readonly attribute unsigned long long duration;	readonly duration: number;
+AudioData.timestamp	readonly attribute long long timestamp;	readonly timestamp: number;
+AudioData.allocationSize	unsigned long allocationSize(AudioDataCopyToOptions options);	allocationSize(options: AudioDataCopyToOptions): number;
+AudioData.copyTo	undefined copyTo(AllowSharedBufferSource destination, AudioDataCopyToOptions options);	copyTo(destination: AllowSharedBufferSource, options: AudioDataCopyToOptions): void;
+AudioData.clone	AudioData clone();	clone(): AudioData;
+AudioData.close	undefined close();	close(): void;
+AudioDataCopyToOptions	dictionary AudioDataCopyToOptions {};	interface AudioDataCopyToOptions {
+AudioDataCopyToOptions.planeIndex	required [EnforceRange] unsigned long planeIndex;	planeIndex: number;
+AudioDataCopyToOptions.frameOffset	unsigned long frameOffset = 0;	frameOffset?: number;
+AudioDataCopyToOptions.frameCount	unsigned long frameCount;	frameCount?: number;
+AudioDataCopyToOptions.format	AudioSampleFormat format;	format?: AudioSampleFormat;
+AudioDataInit	dictionary AudioDataInit {};	interface AudioDataInit {
+AudioDataInit.format	required AudioSampleFormat format;	format: AudioSampleFormat;
+AudioDataInit.sampleRate	required float sampleRate;	sampleRate: number;
+AudioDataInit.numberOfFrames	required [EnforceRange] unsigned long numberOfFrames;	numberOfFrames: number;
+AudioDataInit.numberOfChannels	required [EnforceRange] unsigned long numberOfChannels;	numberOfChannels: number;
+AudioDataInit.timestamp	required [EnforceRange] long long timestamp;	timestamp: number;
+AudioDataInit.data	required AllowSharedBufferSource data;	data: AllowSharedBufferSource;
+AudioDataInit.transfer	sequence<ArrayBuffer> transfer = [];	transfer?: ArrayBuffer[];
+AudioDataOutputCallback	callback AudioDataOutputCallback = undefined (AudioData output);	interface AudioDataOutputCallback {
+AudioDecoder	interface AudioDecoder : EventTarget {};	interface AudioDecoder extends EventTarget {
+AudioDecoder.new	constructor(AudioDecoderInit init);	new(init: AudioDecoderInit): AudioDecoder;
+AudioDecoder.state	readonly attribute CodecState state;	readonly state: CodecState;
+AudioDecoder.decodeQueueSize	readonly attribute unsigned long decodeQueueSize;	readonly decodeQueueSize: number;
+AudioDecoder.ondequeue	attribute EventHandler ondequeue;	ondequeue: ((this: AudioDecoder, ev: Event) => any) | null;
+AudioDecoder.configure	undefined configure(AudioDecoderConfig config);	configure(config: AudioDecoderConfig): void;
+AudioDecoder.decode	undefined decode(EncodedAudioChunk chunk);	decode(chunk: EncodedAudioChunk): void;
+AudioDecoder.flush	Promise<undefined> flush();	flush(): Promise<void>;
+AudioDecoder.reset	undefined reset();	reset(): void;
+AudioDecoder.close	undefined close();	close(): void;
+AudioDecoder.isConfigSupported	static Promise<AudioDecoderSupport> isConfigSupported(AudioDecoderConfig config);	isConfigSupported(config: AudioDecoderConfig): Promise<AudioDecoderSupport>;
+AudioDecoderConfig	dictionary AudioDecoderConfig {};	interface AudioDecoderConfig {
+AudioDecoderConfig.codec	required DOMString codec;	codec: string;
+AudioDecoderConfig.sampleRate	required [EnforceRange] unsigned long sampleRate;	sampleRate: number;
+AudioDecoderConfig.numberOfChannels	required [EnforceRange] unsigned long numberOfChannels;	numberOfChannels: number;
+AudioDecoderConfig.description	AllowSharedBufferSource description;	description?: AllowSharedBufferSource;
+AudioDecoderInit	dictionary AudioDecoderInit {};	interface AudioDecoderInit {
+AudioDecoderInit.output	required AudioDataOutputCallback output;	output: AudioDataOutputCallback;
+AudioDecoderInit.error	required WebCodecsErrorCallback error;	error: WebCodecsErrorCallback;
+AudioDecoderSupport	dictionary AudioDecoderSupport {};	interface AudioDecoderSupport {
+AudioDecoderSupport.supported	boolean supported;	supported?: boolean;
+AudioDecoderSupport.config	AudioDecoderConfig config;	config?: AudioDecoderConfig;
+AudioEncoder	interface AudioEncoder : EventTarget {};	interface AudioEncoder extends EventTarget {
+AudioEncoder.new	constructor(AudioEncoderInit init);	new(init: AudioEncoderInit): AudioEncoder;
+AudioEncoder.state	readonly attribute CodecState state;	readonly state: CodecState;
+AudioEncoder.encodeQueueSize	readonly attribute unsigned long encodeQueueSize;	readonly encodeQueueSize: number;
+AudioEncoder.ondequeue	attribute EventHandler ondequeue;	ondequeue: ((this: AudioEncoder, ev: Event) => any) | null;
+AudioEncoder.configure	undefined configure(AudioEncoderConfig config);	configure(config: AudioEncoderConfig): void;
+AudioEncoder.encode	undefined encode(AudioData data);	encode(data: AudioData): void;
+AudioEncoder.flush	Promise<undefined> flush();	flush(): Promise<void>;
+AudioEncoder.reset	undefined reset();	reset(): void;
+AudioEncoder.close	undefined close();	close(): void;
+AudioEncoder.isConfigSupported	static Promise<AudioEncoderSupport> isConfigSupported(AudioEncoderConfig config);	isConfigSupported(config: AudioEncoderConfig): Promise<AudioEncoderSupport>;
+AudioEncoderConfig	dictionary AudioEncoderConfig {};	interface AudioEncoderConfig {
+AudioEncoderConfig.aac	AacEncoderConfig aac;	aac?: AacEncoderConfig;
+AudioEncoderConfig.opus	OpusEncoderConfig opus;	opus?: OpusEncoderConfig;
+AudioEncoderConfig.codec	required DOMString codec;	codec: string;
+AudioEncoderConfig.sampleRate	required [EnforceRange] unsigned long sampleRate;	sampleRate: number;
+AudioEncoderConfig.numberOfChannels	required [EnforceRange] unsigned long numberOfChannels;	numberOfChannels: number;
+AudioEncoderConfig.bitrate	unsigned long long bitrate;	bitrate?: number;
+AudioEncoderConfig.bitrateMode	BitrateMode bitrateMode = "variable";	bitrateMode?: BitrateMode;
+AudioEncoderInit	dictionary AudioEncoderInit {};	interface AudioEncoderInit {
+AudioEncoderInit.output	required EncodedAudioChunkOutputCallback output;	output: EncodedAudioChunkOutputCallback;
+AudioEncoderInit.error	required WebCodecsErrorCallback error;	error: WebCodecsErrorCallback;
+AudioEncoderSupport	dictionary AudioEncoderSupport {};	interface AudioEncoderSupport {
+AudioEncoderSupport.supported	boolean supported;	supported?: boolean;
+AudioEncoderSupport.config	AudioEncoderConfig config;	config?: AudioEncoderConfig;
+AudioSampleFormat	enum AudioSampleFormat { "u8", "s16", "s32", "f32", "u8-planar", "s16-planar", "s32-planar", "f32-planar" };	type AudioSampleFormat = "f32" | "f32-planar" | "s16" | "s16-planar" | "s32" | "s32-planar" | "u8" | "u8-planar";
+CodecState	enum CodecState { "unconfigured", "configured", "closed" };	type CodecState = "closed" | "configured" | "unconfigured";
+EncodedAudioChunk	interface EncodedAudioChunk {};	interface EncodedAudioChunk {
+EncodedAudioChunk.new	constructor(EncodedAudioChunkInit init);	new(init: EncodedAudioChunkInit): EncodedAudioChunk;
+EncodedAudioChunk.type	readonly attribute EncodedAudioChunkType type;	readonly type: EncodedAudioChunkType;
+EncodedAudioChunk.timestamp	readonly attribute long long timestamp;	readonly timestamp: number;
+EncodedAudioChunk.duration	readonly attribute unsigned long long? duration;	readonly duration: number | null;
+EncodedAudioChunk.byteLength	readonly attribute unsigned long byteLength;	readonly byteLength: number;
+EncodedAudioChunk.copyTo	undefined copyTo(AllowSharedBufferSource destination);	copyTo(destination: AllowSharedBufferSource): void;
+EncodedAudioChunkInit	dictionary EncodedAudioChunkInit {};	interface EncodedAudioChunkInit {
+EncodedAudioChunkInit.type	required EncodedAudioChunkType type;	type: EncodedAudioChunkType;
+EncodedAudioChunkInit.timestamp	required [EnforceRange] long long timestamp;	timestamp: number;
+EncodedAudioChunkInit.duration	unsigned long long duration;	duration?: number;
+EncodedAudioChunkInit.data	required AllowSharedBufferSource data;	data: AllowSharedBufferSource;
+EncodedAudioChunkInit.transfer	sequence<ArrayBuffer> transfer = [];	transfer?: ArrayBuffer[];
+EncodedAudioChunkMetadata	dictionary EncodedAudioChunkMetadata {};	interface EncodedAudioChunkMetadata {
+EncodedAudioChunkMetadata.decoderConfig	AudioDecoderConfig decoderConfig;	decoderConfig?: AudioDecoderConfig;
+EncodedAudioChunkOutputCallback	callback EncodedAudioChunkOutputCallback = undefined (EncodedAudioChunk output, optional EncodedAudioChunkMetadata metadata = {});	interface EncodedAudioChunkOutputCallback {
+EncodedAudioChunkType	enum EncodedAudioChunkType { "key", "delta" };	type EncodedAudioChunkType = "delta" | "key";
+EncodedVideoChunk	interface EncodedVideoChunk {};	interface EncodedVideoChunk {
+EncodedVideoChunk.new	constructor(EncodedVideoChunkInit init);	new(init: EncodedVideoChunkInit): EncodedVideoChunk;
+EncodedVideoChunk.type	readonly attribute EncodedVideoChunkType type;	readonly type: EncodedVideoChunkType;
+EncodedVideoChunk.timestamp	readonly attribute long long timestamp;	readonly timestamp: number;
+EncodedVideoChunk.duration	readonly attribute unsigned long long? duration;	readonly duration: number | null;
+EncodedVideoChunk.byteLength	readonly attribute unsigned long byteLength;	readonly byteLength: number;
+EncodedVideoChunk.copyTo	undefined copyTo(AllowSharedBufferSource destination);	copyTo(destination: AllowSharedBufferSource): void;
+EncodedVideoChunkInit	dictionary EncodedVideoChunkInit {};	interface EncodedVideoChunkInit {
+EncodedVideoChunkInit.type	required EncodedVideoChunkType type;	type: EncodedVideoChunkType;
+EncodedVideoChunkInit.timestamp	required [EnforceRange] long long timestamp;	timestamp: number;
+EncodedVideoChunkInit.duration	unsigned long long duration;	duration?: number;
+EncodedVideoChunkInit.data	required AllowSharedBufferSource data;	data: AllowSharedBufferSource;
+EncodedVideoChunkMetadata	dictionary EncodedVideoChunkMetadata {};	interface EncodedVideoChunkMetadata {
+EncodedVideoChunkMetadata.decoderConfig	VideoDecoderConfig decoderConfig;	decoderConfig?: VideoDecoderConfig;
+EncodedVideoChunkMetadata.svc	SvcOutputMetadata svc;	svc?: SvcOutputMetadata;
+EncodedVideoChunkOutputCallback	callback EncodedVideoChunkOutputCallback = undefined (EncodedVideoChunk chunk, optional EncodedVideoChunkMetadata metadata = {});	interface EncodedVideoChunkOutputCallback {
+EncodedVideoChunkType	enum EncodedVideoChunkType { "key", "delta" };	type EncodedVideoChunkType = "delta" | "key";
+HardwareAcceleration	enum HardwareAcceleration { "no-preference", "prefer-hardware", "prefer-software" };	type HardwareAcceleration = "no-preference" | "prefer-hardware" | "prefer-software";
+ImageBufferSource	typedef (AllowSharedBufferSource or ReadableStream) ImageBufferSource;	type ImageBufferSource = AllowSharedBufferSource | ReadableStream;
+ImageDecodeOptions	dictionary ImageDecodeOptions {};	interface ImageDecodeOptions {
+ImageDecodeOptions.frameIndex	unsigned long frameIndex = 0;	frameIndex?: number;
+ImageDecodeOptions.completeFramesOnly	boolean completeFramesOnly = true;	completeFramesOnly?: boolean;
+ImageDecodeResult	dictionary ImageDecodeResult {};	interface ImageDecodeResult {
+ImageDecodeResult.image	required VideoFrame image;	image: VideoFrame;
+ImageDecodeResult.complete	required boolean complete;	complete: boolean;
+ImageDecoder	interface ImageDecoder {};	interface ImageDecoder {
+ImageDecoder.new	constructor(ImageDecoderInit init);	new(init: ImageDecoderInit): ImageDecoder;
+ImageDecoder.type	readonly attribute DOMString type;	readonly type: string;
+ImageDecoder.complete	readonly attribute boolean complete;	readonly complete: boolean;
+ImageDecoder.completed	readonly attribute Promise<undefined> completed;	readonly completed: Promise<void>;
+ImageDecoder.tracks	readonly attribute ImageTrackList tracks;	readonly tracks: ImageTrackList;
+ImageDecoder.decode	Promise<ImageDecodeResult> decode(optional ImageDecodeOptions options = {});	decode(options?: ImageDecodeOptions): Promise<ImageDecodeResult>;
+ImageDecoder.reset	undefined reset();	reset(): void;
+ImageDecoder.close	undefined close();	close(): void;
+ImageDecoder.isTypeSupported	static Promise<boolean> isTypeSupported(DOMString type);	isTypeSupported(type: string): Promise<boolean>;
+ImageDecoderInit	dictionary ImageDecoderInit {};	interface ImageDecoderInit {
+ImageDecoderInit.type	required DOMString type;	type: string;
+ImageDecoderInit.data	required ImageBufferSource data;	data: ImageBufferSource;
+ImageDecoderInit.colorSpaceConversion	ColorSpaceConversion colorSpaceConversion = "default";	colorSpaceConversion?: ColorSpaceConversion;
+ImageDecoderInit.desiredWidth	unsigned long desiredWidth;	desiredWidth?: number;
+ImageDecoderInit.desiredHeight	unsigned long desiredHeight;	desiredHeight?: number;
+ImageDecoderInit.preferAnimation	boolean preferAnimation;	preferAnimation?: boolean;
+ImageDecoderInit.transfer	sequence<ArrayBuffer> transfer = [];	transfer?: ArrayBuffer[];
+ImageTrack	interface ImageTrack {};	interface ImageTrack {
+ImageTrack.animated	readonly attribute boolean animated;	readonly animated: boolean;
+ImageTrack.frameCount	readonly attribute unsigned long frameCount;	readonly frameCount: number;
+ImageTrack.repetitionCount	readonly attribute unrestricted float repetitionCount;	readonly repetitionCount: number;
+ImageTrack.selected	attribute boolean selected;	selected: boolean;
+ImageTrackList	interface ImageTrackList {};	interface ImageTrackList {
+ImageTrackList.ready	readonly attribute Promise<undefined> ready;	readonly ready: Promise<void>;
+ImageTrackList.length	readonly attribute unsigned long length;	readonly length: number;
+ImageTrackList.selectedIndex	readonly attribute long selectedIndex;	readonly selectedIndex: number;
+ImageTrackList.selectedTrack	readonly attribute ImageTrack? selectedTrack;	readonly selectedTrack: ImageTrack | null;
+LatencyMode	enum LatencyMode { "quality", "realtime" };	type LatencyMode = "quality" | "realtime";
+PlaneLayout	dictionary PlaneLayout {};	interface PlaneLayout {
+PlaneLayout.offset	required [EnforceRange] unsigned long offset;	offset: number;
+PlaneLayout.stride	required [EnforceRange] unsigned long stride;	stride: number;
+SvcOutputMetadata	dictionary SvcOutputMetadata {};	interface SvcOutputMetadata {
+SvcOutputMetadata.temporalLayerId	unsigned long temporalLayerId;	temporalLayerId?: number;
+VideoColorPrimaries	enum VideoColorPrimaries { "bt709", "bt470bg", "smpte170m", "bt2020", "smpte432" };	type VideoColorPrimaries = "bt470bg" | "bt709" | "smpte170m";
+VideoColorSpace	interface VideoColorSpace {};	interface VideoColorSpace {
+VideoColorSpace.new	constructor(optional VideoColorSpaceInit init = {});	new(init?: VideoColorSpaceInit): VideoColorSpace;
+VideoColorSpace.primaries	readonly attribute VideoColorPrimaries? primaries;	readonly primaries: VideoColorPrimaries | null;
+VideoColorSpace.transfer	readonly attribute VideoTransferCharacteristics? transfer;	readonly transfer: VideoTransferCharacteristics | null;
+VideoColorSpace.matrix	readonly attribute VideoMatrixCoefficients? matrix;	readonly matrix: VideoMatrixCoefficients | null;
+VideoColorSpace.fullRange	readonly attribute boolean? fullRange;	readonly fullRange: boolean | null;
+VideoColorSpace.toJSON	VideoColorSpaceInit toJSON();	toJSON(): VideoColorSpaceInit;
+VideoColorSpaceInit	dictionary VideoColorSpaceInit {};	interface VideoColorSpaceInit {
+VideoColorSpaceInit.primaries	VideoColorPrimaries? primaries = null;	primaries?: VideoColorPrimaries | null;
+VideoColorSpaceInit.transfer	VideoTransferCharacteristics? transfer = null;	transfer?: VideoTransferCharacteristics | null;
+VideoColorSpaceInit.matrix	VideoMatrixCoefficients? matrix = null;	matrix?: VideoMatrixCoefficients | null;
+VideoColorSpaceInit.fullRange	boolean? fullRange = null;	fullRange?: boolean | null;
+VideoDecoder	interface VideoDecoder : EventTarget {};	interface VideoDecoder extends EventTarget {
+VideoDecoder.new	constructor(VideoDecoderInit init);	new(init: VideoDecoderInit): VideoDecoder;
+VideoDecoder.state	readonly attribute CodecState state;	readonly state: CodecState;
+VideoDecoder.decodeQueueSize	readonly attribute unsigned long decodeQueueSize;	readonly decodeQueueSize: number;
+VideoDecoder.ondequeue	attribute EventHandler ondequeue;	ondequeue: ((this: VideoDecoder, ev: Event) => any) | null;
+VideoDecoder.configure	undefined configure(VideoDecoderConfig config);	configure(config: VideoDecoderConfig): void;
+VideoDecoder.decode	undefined decode(EncodedVideoChunk chunk);	decode(chunk: EncodedVideoChunk): void;
+VideoDecoder.flush	Promise<undefined> flush();	flush(): Promise<void>;
+VideoDecoder.reset	undefined reset();	reset(): void;
+VideoDecoder.close	undefined close();	close(): void;
+VideoDecoder.isConfigSupported	static Promise<VideoDecoderSupport> isConfigSupported(VideoDecoderConfig config);	isConfigSupported(config: VideoDecoderConfig): Promise<VideoDecoderSupport>;
+VideoDecoderConfig	dictionary VideoDecoderConfig {};	interface VideoDecoderConfig {
+VideoDecoderConfig.codec	required DOMString codec;	codec: string;
+VideoDecoderConfig.description	AllowSharedBufferSource description;	description?: AllowSharedBufferSource;
+VideoDecoderConfig.codedWidth	unsigned long codedWidth;	codedWidth?: number;
+VideoDecoderConfig.codedHeight	unsigned long codedHeight;	codedHeight?: number;
+VideoDecoderConfig.displayAspectWidth	unsigned long displayAspectWidth;	displayAspectWidth?: number;
+VideoDecoderConfig.displayAspectHeight	unsigned long displayAspectHeight;	displayAspectHeight?: number;
+VideoDecoderConfig.colorSpace	VideoColorSpaceInit colorSpace;	colorSpace?: VideoColorSpaceInit;
+VideoDecoderConfig.hardwareAcceleration	HardwareAcceleration hardwareAcceleration = "no-preference";	hardwareAcceleration?: HardwareAcceleration;
+VideoDecoderConfig.optimizeForLatency	boolean optimizeForLatency = false;	optimizeForLatency?: boolean;
+VideoDecoderInit	dictionary VideoDecoderInit {};	interface VideoDecoderInit {
+VideoDecoderInit.output	required VideoFrameOutputCallback output;	output: VideoFrameOutputCallback;
+VideoDecoderInit.error	required WebCodecsErrorCallback error;	error: WebCodecsErrorCallback;
+VideoDecoderSupport	dictionary VideoDecoderSupport {};	interface VideoDecoderSupport {
+VideoDecoderSupport.supported	boolean supported;	supported?: boolean;
+VideoDecoderSupport.config	VideoDecoderConfig config;	config?: VideoDecoderConfig;
+VideoEncoder	interface VideoEncoder : EventTarget {};	interface VideoEncoder extends EventTarget {
+VideoEncoder.new	constructor(VideoEncoderInit init);	new(init: VideoEncoderInit): VideoEncoder;
+VideoEncoder.state	readonly attribute CodecState state;	readonly state: CodecState;
+VideoEncoder.encodeQueueSize	readonly attribute unsigned long encodeQueueSize;	readonly encodeQueueSize: number;
+VideoEncoder.ondequeue	attribute EventHandler ondequeue;	ondequeue: ((this: VideoEncoder, ev: Event) => any) | null;
+VideoEncoder.configure	undefined configure(VideoEncoderConfig config);	configure(config: VideoEncoderConfig): void;
+VideoEncoder.encode	undefined encode(VideoFrame frame, optional VideoEncoderEncodeOptions options = {});	encode(frame: VideoFrame, options?: VideoEncoderEncodeOptions): void;
+VideoEncoder.flush	Promise<undefined> flush();	flush(): Promise<void>;
+VideoEncoder.reset	undefined reset();	reset(): void;
+VideoEncoder.close	undefined close();	close(): void;
+VideoEncoder.isConfigSupported	static Promise<VideoEncoderSupport> isConfigSupported(VideoEncoderConfig config);	isConfigSupported(config: VideoEncoderConfig): Promise<VideoEncoderSupport>;
+VideoEncoderBitrateMode	enum VideoEncoderBitrateMode { "constant", "variable", "quantizer" };	type VideoEncoderBitrateMode = "constant" | "quantizer" | "variable";
+VideoEncoderConfig	dictionary VideoEncoderConfig {};	interface VideoEncoderConfig {
+VideoEncoderConfig.avc	AvcEncoderConfig avc;	avc?: AvcEncoderConfig;
+VideoEncoderConfig.codec	required DOMString codec;	codec: string;
+VideoEncoderConfig.width	required [EnforceRange] unsigned long width;	width: number;
+VideoEncoderConfig.height	required [EnforceRange] unsigned long height;	height: number;
+VideoEncoderConfig.displayWidth	unsigned long displayWidth;	displayWidth?: number;
+VideoEncoderConfig.displayHeight	unsigned long displayHeight;	displayHeight?: number;
+VideoEncoderConfig.bitrate	unsigned long long bitrate;	bitrate?: number;
+VideoEncoderConfig.framerate	double framerate;	framerate?: number;
+VideoEncoderConfig.hardwareAcceleration	HardwareAcceleration hardwareAcceleration = "no-preference";	hardwareAcceleration?: HardwareAcceleration;
+VideoEncoderConfig.alpha	AlphaOption alpha = "discard";	alpha?: AlphaOption;
+VideoEncoderConfig.scalabilityMode	DOMString scalabilityMode;	scalabilityMode?: string;
+VideoEncoderConfig.bitrateMode	VideoEncoderBitrateMode bitrateMode = "variable";	bitrateMode?: VideoEncoderBitrateMode;
+VideoEncoderConfig.latencyMode	LatencyMode latencyMode = "quality";	latencyMode?: LatencyMode;
+VideoEncoderConfig.contentHint	DOMString contentHint;	contentHint?: string;
+VideoEncoderEncodeOptions	dictionary VideoEncoderEncodeOptions {};	interface VideoEncoderEncodeOptions {
+VideoEncoderEncodeOptions.avc	VideoEncoderEncodeOptionsForAvc avc;	avc?: VideoEncoderEncodeOptionsForAvc;
+VideoEncoderEncodeOptions.keyFrame	boolean keyFrame = false;	keyFrame?: boolean;
+VideoEncoderInit	dictionary VideoEncoderInit {};	interface VideoEncoderInit {
+VideoEncoderInit.output	required EncodedVideoChunkOutputCallback output;	output: EncodedVideoChunkOutputCallback;
+VideoEncoderInit.error	required WebCodecsErrorCallback error;	error: WebCodecsErrorCallback;
+VideoEncoderSupport	dictionary VideoEncoderSupport {};	interface VideoEncoderSupport {
+VideoEncoderSupport.supported	boolean supported;	supported?: boolean;
+VideoEncoderSupport.config	VideoEncoderConfig config;	config?: VideoEncoderConfig;
+VideoFrame	interface VideoFrame {};	interface VideoFrame {
+VideoFrame.new	constructor(CanvasImageSource image, optional VideoFrameInit init = {});	new(image: CanvasImageSource, init?: VideoFrameInit): VideoFrame; ┃ new(data: AllowSharedBufferSource, init: VideoFrameBufferInit): VideoFrame;
+VideoFrame.new	constructor(AllowSharedBufferSource data, VideoFrameBufferInit init);	new(image: CanvasImageSource, init?: VideoFrameInit): VideoFrame; ┃ new(data: AllowSharedBufferSource, init: VideoFrameBufferInit): VideoFrame;
+VideoFrame.format	readonly attribute VideoPixelFormat? format;	readonly format: VideoPixelFormat | null;
+VideoFrame.codedWidth	readonly attribute unsigned long codedWidth;	readonly codedWidth: number;
+VideoFrame.codedHeight	readonly attribute unsigned long codedHeight;	readonly codedHeight: number;
+VideoFrame.codedRect	readonly attribute DOMRectReadOnly? codedRect;	readonly codedRect: DOMRectReadOnly | null;
+VideoFrame.visibleRect	readonly attribute DOMRectReadOnly? visibleRect;	readonly visibleRect: DOMRectReadOnly | null;
+VideoFrame.displayWidth	readonly attribute unsigned long displayWidth;	readonly displayWidth: number;
+VideoFrame.displayHeight	readonly attribute unsigned long displayHeight;	readonly displayHeight: number;
+VideoFrame.duration	readonly attribute unsigned long long? duration;	readonly duration: number | null;
+VideoFrame.timestamp	readonly attribute long long timestamp;	readonly timestamp: number;
+VideoFrame.colorSpace	readonly attribute VideoColorSpace colorSpace;	readonly colorSpace: VideoColorSpace;
+VideoFrame.allocationSize	unsigned long allocationSize(optional VideoFrameCopyToOptions options = {});	allocationSize(options?: VideoFrameCopyToOptions): number;
+VideoFrame.copyTo	Promise<sequence<PlaneLayout>> copyTo(AllowSharedBufferSource destination, optional VideoFrameCopyToOptions options = {});	copyTo(destination: AllowSharedBufferSource, options?: VideoFrameCopyToOptions): Promise<PlaneLayout[]>;
+VideoFrame.clone	VideoFrame clone();	clone(): VideoFrame;
+VideoFrame.close	undefined close();	close(): void;
+VideoFrameBufferInit	dictionary VideoFrameBufferInit {};	interface VideoFrameBufferInit {
+VideoFrameBufferInit.format	required VideoPixelFormat format;	format: VideoPixelFormat;
+VideoFrameBufferInit.codedWidth	required [EnforceRange] unsigned long codedWidth;	codedWidth: number;
+VideoFrameBufferInit.codedHeight	required [EnforceRange] unsigned long codedHeight;	codedHeight: number;
+VideoFrameBufferInit.timestamp	required [EnforceRange] long long timestamp;	timestamp: number;
+VideoFrameBufferInit.duration	unsigned long long duration;	duration?: number;
+VideoFrameBufferInit.layout	sequence<PlaneLayout> layout;	layout?: PlaneLayout[];
+VideoFrameBufferInit.visibleRect	DOMRectInit visibleRect;	visibleRect?: DOMRectInit;
+VideoFrameBufferInit.displayWidth	unsigned long displayWidth;	displayWidth?: number;
+VideoFrameBufferInit.displayHeight	unsigned long displayHeight;	displayHeight?: number;
+VideoFrameBufferInit.colorSpace	VideoColorSpaceInit colorSpace;	colorSpace?: VideoColorSpaceInit;
+VideoFrameCopyToOptions	dictionary VideoFrameCopyToOptions {};	interface VideoFrameCopyToOptions {
+VideoFrameCopyToOptions.rect	DOMRectInit rect;	rect?: DOMRectInit;
+VideoFrameCopyToOptions.layout	sequence<PlaneLayout> layout;	layout?: PlaneLayout[];
+VideoFrameCopyToOptions.format	VideoPixelFormat format;	format?: VideoPixelFormat;
+VideoFrameCopyToOptions.colorSpace	PredefinedColorSpace colorSpace;	colorSpace?: PredefinedColorSpace;
+VideoFrameInit	dictionary VideoFrameInit {};	interface VideoFrameInit {
+VideoFrameInit.duration	unsigned long long duration;	duration?: number;
+VideoFrameInit.timestamp	long long timestamp;	timestamp?: number;
+VideoFrameInit.alpha	AlphaOption alpha = "keep";	alpha?: AlphaOption;
+VideoFrameInit.visibleRect	DOMRectInit visibleRect;	visibleRect?: DOMRectInit;
+VideoFrameInit.displayWidth	unsigned long displayWidth;	displayWidth?: number;
+VideoFrameInit.displayHeight	unsigned long displayHeight;	displayHeight?: number;
+VideoFrameOutputCallback	callback VideoFrameOutputCallback = undefined (VideoFrame output);	interface VideoFrameOutputCallback {
+VideoMatrixCoefficients	enum VideoMatrixCoefficients { "rgb", "bt709", "bt470bg", "smpte170m", "bt2020-ncl" };	type VideoMatrixCoefficients = "bt470bg" | "bt709" | "rgb" | "smpte170m";
+VideoPixelFormat	enum VideoPixelFormat { "I420", "I420P10", "I420P12", "I420A", "I420AP10", "I420AP12", "I422", "I422P10", "I422P12", "I422A", "I422AP10", "I422AP12", "I444", "I444P10", "I444P12", "I444A", "I444AP10", "I444AP12", "NV12", "RGBA", "RGBX", "BGRA", "BGRX" };	type VideoPixelFormat = "BGRA" | "BGRX" | "I420" | "I420A" | "I422" | "I444" | "NV12" | "RGBA" | "RGBX";
+VideoTransferCharacteristics	enum VideoTransferCharacteristics { "bt709", "smpte170m", "iec61966-2-1", "linear", "pq", "hlg" };	type VideoTransferCharacteristics = "bt709" | "iec61966-2-1" | "smpte170m";
+WebCodecsErrorCallback	callback WebCodecsErrorCallback = undefined (DOMException error);	interface WebCodecsErrorCallback {

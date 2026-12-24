@@ -1,0 +1,12 @@
+AnimationPlaybackEvent	interface AnimationPlaybackEvent : Event {};	interface AnimationPlaybackEvent extends Event {
+AnimationPlaybackEvent.new	constructor(DOMString type, optional AnimationPlaybackEventInit eventInitDict = {});	new(type: string, eventInitDict?: AnimationPlaybackEventInit): AnimationPlaybackEvent;
+AnimationPlaybackEvent.currentTime	readonly attribute CSSNumberish? currentTime;	readonly currentTime: CSSNumberish | null;
+AnimationPlaybackEvent.timelineTime	readonly attribute CSSNumberish? timelineTime;	readonly timelineTime: CSSNumberish | null;
+AnimationPlaybackEventInit	dictionary AnimationPlaybackEventInit : EventInit {};	interface AnimationPlaybackEventInit extends EventInit {
+AnimationPlaybackEventInit.currentTime	CSSNumberish? currentTime = null;	currentTime?: CSSNumberish | null;
+AnimationPlaybackEventInit.timelineTime	CSSNumberish? timelineTime = null;	timelineTime?: CSSNumberish | null;
+EffectCallback	callback EffectCallback = undefined (double? progress, (Element or CSSPseudoElement) currentTarget, Animation animation);	
+IterationCompositeOperation	enum IterationCompositeOperation { "replace", "accumulate" };	type IterationCompositeOperation = "accumulate" | "replace";
+TimelineRangeOffset	dictionary TimelineRangeOffset {};	interface TimelineRangeOffset {
+TimelineRangeOffset.rangeName	CSSOMString? rangeName;	rangeName?: string | null;
+TimelineRangeOffset.offset	CSSNumericValue offset;	offset?: CSSNumericValue;

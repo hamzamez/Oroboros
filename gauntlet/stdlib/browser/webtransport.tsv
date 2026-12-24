@@ -1,0 +1,89 @@
+WebTransport	interface WebTransport {};	interface WebTransport {
+WebTransport.new	constructor(USVString url, optional WebTransportOptions options = {});	new(url: string | URL, options?: WebTransportOptions): WebTransport;
+WebTransport.getStats	Promise<WebTransportConnectionStats> getStats();	getStats(): Promise<WebTransportConnectionStats>;
+WebTransport.ready	readonly attribute Promise<undefined> ready;	readonly ready: Promise<void>;
+WebTransport.reliability	readonly attribute WebTransportReliabilityMode reliability;	readonly reliability: WebTransportReliabilityMode;
+WebTransport.congestionControl	readonly attribute WebTransportCongestionControl congestionControl;	readonly congestionControl: WebTransportCongestionControl;
+WebTransport.anticipatedConcurrentIncomingUnidirectionalStreams	attribute [EnforceRange] unsigned short? anticipatedConcurrentIncomingUnidirectionalStreams;	anticipatedConcurrentIncomingUnidirectionalStreams: number | null;
+WebTransport.anticipatedConcurrentIncomingBidirectionalStreams	attribute [EnforceRange] unsigned short? anticipatedConcurrentIncomingBidirectionalStreams;	anticipatedConcurrentIncomingBidirectionalStreams: number | null;
+WebTransport.responseHeaders	readonly attribute Headers? responseHeaders;	readonly responseHeaders: Headers | null;
+WebTransport.protocol	readonly attribute DOMString protocol;	readonly protocol: string;
+WebTransport.closed	readonly attribute Promise<WebTransportCloseInfo> closed;	readonly closed: Promise<WebTransportCloseInfo>;
+WebTransport.draining	readonly attribute Promise<undefined> draining;	readonly draining: Promise<void>;
+WebTransport.close	undefined close(optional WebTransportCloseInfo closeInfo = {});	close(closeInfo?: WebTransportCloseInfo): void;
+WebTransport.datagrams	readonly attribute WebTransportDatagramDuplexStream datagrams;	readonly datagrams: WebTransportDatagramDuplexStream;
+WebTransport.createBidirectionalStream	Promise<WebTransportBidirectionalStream> createBidirectionalStream(optional WebTransportSendStreamOptions options = {});	createBidirectionalStream(options?: WebTransportSendStreamOptions): Promise<WebTransportBidirectionalStream>;
+WebTransport.incomingBidirectionalStreams	readonly attribute ReadableStream incomingBidirectionalStreams;	readonly incomingBidirectionalStreams: ReadableStream;
+WebTransport.createUnidirectionalStream	Promise<WebTransportSendStream> createUnidirectionalStream(optional WebTransportSendStreamOptions options = {});	createUnidirectionalStream(options?: WebTransportSendStreamOptions): Promise<WritableStream>;
+WebTransport.incomingUnidirectionalStreams	readonly attribute ReadableStream incomingUnidirectionalStreams;	readonly incomingUnidirectionalStreams: ReadableStream;
+WebTransport.createSendGroup	WebTransportSendGroup createSendGroup();	createSendGroup(): WebTransportSendGroup;
+WebTransport.supportsReliableOnly	static readonly attribute boolean supportsReliableOnly;	readonly supportsReliableOnly: boolean;
+WebTransportBidirectionalStream	interface WebTransportBidirectionalStream {};	interface WebTransportBidirectionalStream {
+WebTransportBidirectionalStream.readable	readonly attribute WebTransportReceiveStream readable;	readonly readable: ReadableStream;
+WebTransportBidirectionalStream.writable	readonly attribute WebTransportSendStream writable;	readonly writable: WritableStream;
+WebTransportCloseInfo	dictionary WebTransportCloseInfo {};	interface WebTransportCloseInfo {
+WebTransportCloseInfo.closeCode	unsigned long closeCode = 0;	closeCode?: number;
+WebTransportCloseInfo.reason	USVString reason = "";	reason?: string;
+WebTransportCongestionControl	enum WebTransportCongestionControl { "default", "throughput", "low-latency" };	type WebTransportCongestionControl = "default" | "low-latency" | "throughput";
+WebTransportConnectionStats	dictionary WebTransportConnectionStats {};	interface WebTransportConnectionStats {
+WebTransportConnectionStats.packetsSent	unsigned long long packetsSent;	packetsSent?: number;
+WebTransportConnectionStats.packetsLost	unsigned long long packetsLost;	packetsLost?: number;
+WebTransportConnectionStats.bytesReceived	unsigned long long bytesReceived;	bytesReceived?: number;
+WebTransportConnectionStats.packetsReceived	unsigned long long packetsReceived;	packetsReceived?: number;
+WebTransportConnectionStats.smoothedRtt	DOMHighResTimeStamp smoothedRtt;	smoothedRtt?: DOMHighResTimeStamp;
+WebTransportConnectionStats.rttVariation	DOMHighResTimeStamp rttVariation;	rttVariation?: DOMHighResTimeStamp;
+WebTransportConnectionStats.minRtt	DOMHighResTimeStamp minRtt;	minRtt?: DOMHighResTimeStamp;
+WebTransportConnectionStats.datagrams	required WebTransportDatagramStats datagrams;	datagrams: WebTransportDatagramStats;
+WebTransportDatagramDuplexStream	interface WebTransportDatagramDuplexStream {};	interface WebTransportDatagramDuplexStream {
+WebTransportDatagramDuplexStream.createWritable	WebTransportDatagramsWritable createWritable(optional WebTransportSendOptions options = {});	createWritable(options?: WebTransportSendOptions): WebTransportDatagramsWritable;
+WebTransportDatagramDuplexStream.readable	readonly attribute ReadableStream readable;	readonly readable: ReadableStream;
+WebTransportDatagramDuplexStream.maxDatagramSize	readonly attribute unsigned long maxDatagramSize;	readonly maxDatagramSize: number;
+WebTransportDatagramDuplexStream.incomingMaxAge	attribute unrestricted double? incomingMaxAge;	incomingMaxAge: number | null;
+WebTransportDatagramDuplexStream.outgoingMaxAge	attribute unrestricted double outgoingMaxAge;	outgoingMaxAge: number | null;
+WebTransportDatagramDuplexStream.incomingMaxBufferedDatagrams	attribute unsigned long incomingMaxBufferedDatagrams;	incomingMaxBufferedDatagrams: number;
+WebTransportDatagramDuplexStream.outgoingMaxBufferedDatagrams	attribute unsigned long outgoingMaxBufferedDatagrams;	outgoingMaxBufferedDatagrams: number;
+WebTransportDatagramStats	dictionary WebTransportDatagramStats {};	interface WebTransportDatagramStats {
+WebTransportDatagramStats.droppedIncoming	unsigned long long droppedIncoming;	droppedIncoming?: number;
+WebTransportDatagramStats.expiredOutgoing	unsigned long long expiredOutgoing;	expiredOutgoing?: number;
+WebTransportDatagramStats.lostOutgoing	unsigned long long lostOutgoing;	lostOutgoing?: number;
+WebTransportDatagramsWritable	interface WebTransportDatagramsWritable : WritableStream {};	interface WebTransportDatagramsWritable extends WritableStream {
+WebTransportDatagramsWritable.sendGroup	attribute WebTransportSendGroup? sendGroup;	sendGroup: WebTransportSendGroup | null;
+WebTransportDatagramsWritable.sendOrder	attribute long long sendOrder;	sendOrder: number;
+WebTransportError	interface WebTransportError : DOMException {};	interface WebTransportError extends DOMException {
+WebTransportError.new	constructor(optional DOMString message = "", optional WebTransportErrorOptions options = {});	new(message?: string, options?: WebTransportErrorOptions): WebTransportError;
+WebTransportError.source	readonly attribute WebTransportErrorSource source;	readonly source: WebTransportErrorSource;
+WebTransportError.streamErrorCode	readonly attribute unsigned long? streamErrorCode;	readonly streamErrorCode: number | null;
+WebTransportErrorOptions	dictionary WebTransportErrorOptions {};	interface WebTransportErrorOptions {
+WebTransportErrorOptions.source	WebTransportErrorSource source = "stream";	source?: WebTransportErrorSource;
+WebTransportErrorOptions.streamErrorCode	unsigned long? streamErrorCode = null;	streamErrorCode?: number | null;
+WebTransportErrorSource	enum WebTransportErrorSource { "stream", "session" };	type WebTransportErrorSource = "session" | "stream";
+WebTransportHash	dictionary WebTransportHash {};	interface WebTransportHash {
+WebTransportHash.algorithm	required DOMString algorithm;	algorithm: string;
+WebTransportHash.value	required BufferSource value;	value: BufferSource;
+WebTransportOptions	dictionary WebTransportOptions {};	interface WebTransportOptions {
+WebTransportOptions.allowPooling	boolean allowPooling = false;	allowPooling?: boolean;
+WebTransportOptions.requireUnreliable	boolean requireUnreliable = false;	requireUnreliable?: boolean;
+WebTransportOptions.serverCertificateHashes	sequence<WebTransportHash> serverCertificateHashes = [];	serverCertificateHashes?: WebTransportHash[];
+WebTransportOptions.congestionControl	WebTransportCongestionControl congestionControl = "default";	congestionControl?: WebTransportCongestionControl;
+WebTransportOptions.protocols	sequence<DOMString> protocols = [];	protocols?: string[];
+WebTransportReceiveStream	interface WebTransportReceiveStream : ReadableStream {};	interface WebTransportReceiveStream extends ReadableStream {
+WebTransportReceiveStream.getStats	Promise<WebTransportReceiveStreamStats> getStats();	getStats(): Promise<WebTransportReceiveStreamStats>;
+WebTransportReceiveStreamStats	dictionary WebTransportReceiveStreamStats {};	interface WebTransportReceiveStreamStats {
+WebTransportReceiveStreamStats.bytesReceived	unsigned long long bytesReceived;	bytesReceived?: number;
+WebTransportReceiveStreamStats.bytesRead	unsigned long long bytesRead;	bytesRead?: number;
+WebTransportReliabilityMode	enum WebTransportReliabilityMode { "pending", "reliable-only", "supports-unreliable" };	type WebTransportReliabilityMode = "pending" | "reliable-only" | "supports-unreliable";
+WebTransportSendGroup	interface WebTransportSendGroup {};	interface WebTransportSendGroup {
+WebTransportSendGroup.getStats	Promise<WebTransportSendStreamStats> getStats();	getStats(): Promise<WebTransportSendStreamStats>;
+WebTransportSendOptions	dictionary WebTransportSendOptions {};	interface WebTransportSendOptions {
+WebTransportSendOptions.sendGroup	WebTransportSendGroup? sendGroup = null;	sendGroup?: WebTransportSendGroup | null;
+WebTransportSendOptions.sendOrder	long long sendOrder = 0;	sendOrder?: number;
+WebTransportSendStream	interface WebTransportSendStream : WritableStream {};	interface WebTransportSendStream extends WritableStream {
+WebTransportSendStream.sendGroup	attribute WebTransportSendGroup? sendGroup;	sendGroup: WebTransportSendGroup | null;
+WebTransportSendStream.sendOrder	attribute long long sendOrder;	sendOrder: number;
+WebTransportSendStream.getStats	Promise<WebTransportSendStreamStats> getStats();	getStats(): Promise<WebTransportSendStreamStats>;
+WebTransportSendStream.getWriter	WebTransportWriter getWriter();	getWriter(): WritableStreamDefaultWriter<W>;
+WebTransportSendStreamOptions	dictionary WebTransportSendStreamOptions : WebTransportSendOptions {};	interface WebTransportSendStreamOptions extends WebTransportSendOptions {
+WebTransportSendStreamStats	dictionary WebTransportSendStreamStats {};	interface WebTransportSendStreamStats {
+WebTransportSendStreamStats.bytesWritten	unsigned long long bytesWritten;	bytesWritten?: number;
+WebTransportSendStreamStats.bytesSent	unsigned long long bytesSent;	bytesSent?: number;
+WebTransportSendStreamStats.bytesAcknowledged	unsigned long long bytesAcknowledged;	bytesAcknowledged?: number;

@@ -1,0 +1,338 @@
+AnalyserNode	interface AnalyserNode : AudioNode {};	interface AnalyserNode extends AudioNode {
+AnalyserNode.new	constructor(BaseAudioContext context, optional AnalyserOptions options = {});	new(context: BaseAudioContext, options?: AnalyserOptions): AnalyserNode;
+AnalyserNode.getFloatFrequencyData	undefined getFloatFrequencyData(Float32Array array);	getFloatFrequencyData(array: Float32Array<ArrayBuffer>): void;
+AnalyserNode.getByteFrequencyData	undefined getByteFrequencyData(Uint8Array array);	getByteFrequencyData(array: Uint8Array<ArrayBuffer>): void;
+AnalyserNode.getFloatTimeDomainData	undefined getFloatTimeDomainData(Float32Array array);	getFloatTimeDomainData(array: Float32Array<ArrayBuffer>): void;
+AnalyserNode.getByteTimeDomainData	undefined getByteTimeDomainData(Uint8Array array);	getByteTimeDomainData(array: Uint8Array<ArrayBuffer>): void;
+AnalyserNode.fftSize	attribute unsigned long fftSize;	fftSize: number;
+AnalyserNode.frequencyBinCount	readonly attribute unsigned long frequencyBinCount;	readonly frequencyBinCount: number;
+AnalyserNode.minDecibels	attribute double minDecibels;	minDecibels: number;
+AnalyserNode.maxDecibels	attribute double maxDecibels;	maxDecibels: number;
+AnalyserNode.smoothingTimeConstant	attribute double smoothingTimeConstant;	smoothingTimeConstant: number;
+AnalyserOptions	dictionary AnalyserOptions : AudioNodeOptions {};	interface AnalyserOptions extends AudioNodeOptions {
+AnalyserOptions.fftSize	unsigned long fftSize = 2048;	fftSize?: number;
+AnalyserOptions.maxDecibels	double maxDecibels = -30;	maxDecibels?: number;
+AnalyserOptions.minDecibels	double minDecibels = -100;	minDecibels?: number;
+AnalyserOptions.smoothingTimeConstant	double smoothingTimeConstant = 0.8;	smoothingTimeConstant?: number;
+AudioBuffer	interface AudioBuffer {};	interface AudioBuffer {
+AudioBuffer.new	constructor(AudioBufferOptions options);	new(options: AudioBufferOptions): AudioBuffer;
+AudioBuffer.sampleRate	readonly attribute float sampleRate;	readonly sampleRate: number;
+AudioBuffer.length	readonly attribute unsigned long length;	readonly length: number;
+AudioBuffer.duration	readonly attribute double duration;	readonly duration: number;
+AudioBuffer.numberOfChannels	readonly attribute unsigned long numberOfChannels;	readonly numberOfChannels: number;
+AudioBuffer.getChannelData	Float32Array getChannelData(unsigned long channel);	getChannelData(channel: number): Float32Array<ArrayBuffer>;
+AudioBuffer.copyFromChannel	undefined copyFromChannel(Float32Array destination, unsigned long channelNumber, optional unsigned long bufferOffset = 0);	copyFromChannel(destination: Float32Array<ArrayBuffer>, channelNumber: number, bufferOffset?: number): void;
+AudioBuffer.copyToChannel	undefined copyToChannel(Float32Array source, unsigned long channelNumber, optional unsigned long bufferOffset = 0);	copyToChannel(source: Float32Array<ArrayBuffer>, channelNumber: number, bufferOffset?: number): void;
+AudioBufferOptions	dictionary AudioBufferOptions {};	interface AudioBufferOptions {
+AudioBufferOptions.numberOfChannels	unsigned long numberOfChannels = 1;	numberOfChannels?: number;
+AudioBufferOptions.length	required unsigned long length;	length: number;
+AudioBufferOptions.sampleRate	required float sampleRate;	sampleRate: number;
+AudioBufferSourceNode	interface AudioBufferSourceNode : AudioScheduledSourceNode {};	interface AudioBufferSourceNode extends AudioScheduledSourceNode {
+AudioBufferSourceNode.new	constructor(BaseAudioContext context, optional AudioBufferSourceOptions options = {});	new(context: BaseAudioContext, options?: AudioBufferSourceOptions): AudioBufferSourceNode;
+AudioBufferSourceNode.buffer	attribute AudioBuffer? buffer;	buffer: AudioBuffer | null;
+AudioBufferSourceNode.playbackRate	readonly attribute AudioParam playbackRate;	readonly playbackRate: AudioParam;
+AudioBufferSourceNode.detune	readonly attribute AudioParam detune;	readonly detune: AudioParam;
+AudioBufferSourceNode.loop	attribute boolean loop;	loop: boolean;
+AudioBufferSourceNode.loopStart	attribute double loopStart;	loopStart: number;
+AudioBufferSourceNode.loopEnd	attribute double loopEnd;	loopEnd: number;
+AudioBufferSourceNode.start	undefined start(optional double when = 0, optional double offset, optional double duration);	start(when?: number, offset?: number, duration?: number): void;
+AudioBufferSourceOptions	dictionary AudioBufferSourceOptions {};	interface AudioBufferSourceOptions {
+AudioBufferSourceOptions.buffer	AudioBuffer? buffer;	buffer?: AudioBuffer | null;
+AudioBufferSourceOptions.detune	float detune = 0;	detune?: number;
+AudioBufferSourceOptions.loop	boolean loop = false;	loop?: boolean;
+AudioBufferSourceOptions.loopEnd	double loopEnd = 0;	loopEnd?: number;
+AudioBufferSourceOptions.loopStart	double loopStart = 0;	loopStart?: number;
+AudioBufferSourceOptions.playbackRate	float playbackRate = 1;	playbackRate?: number;
+AudioContext	interface AudioContext : BaseAudioContext {};	interface AudioContext extends BaseAudioContext {
+AudioContext.new	constructor(optional AudioContextOptions contextOptions = {});	new(contextOptions?: AudioContextOptions): AudioContext;
+AudioContext.baseLatency	readonly attribute double baseLatency;	readonly baseLatency: number;
+AudioContext.outputLatency	readonly attribute double outputLatency;	readonly outputLatency: number;
+AudioContext.getOutputTimestamp	AudioTimestamp getOutputTimestamp();	getOutputTimestamp(): AudioTimestamp;
+AudioContext.resume	Promise<undefined> resume();	resume(): Promise<void>;
+AudioContext.suspend	Promise<undefined> suspend();	suspend(): Promise<void>;
+AudioContext.close	Promise<undefined> close();	close(): Promise<void>;
+AudioContext.createMediaElementSource	MediaElementAudioSourceNode createMediaElementSource(HTMLMediaElement mediaElement);	createMediaElementSource(mediaElement: HTMLMediaElement): MediaElementAudioSourceNode;
+AudioContext.createMediaStreamSource	MediaStreamAudioSourceNode createMediaStreamSource(MediaStream mediaStream);	createMediaStreamSource(mediaStream: MediaStream): MediaStreamAudioSourceNode;
+AudioContext.createMediaStreamDestination	MediaStreamAudioDestinationNode createMediaStreamDestination();	createMediaStreamDestination(): MediaStreamAudioDestinationNode;
+AudioContextLatencyCategory	enum AudioContextLatencyCategory { "balanced", "interactive", "playback" };	type AudioContextLatencyCategory = "balanced" | "interactive" | "playback";
+AudioContextOptions	dictionary AudioContextOptions {};	interface AudioContextOptions {
+AudioContextOptions.latencyHint	(AudioContextLatencyCategory or double) latencyHint = "interactive";	latencyHint?: AudioContextLatencyCategory | number;
+AudioContextOptions.sampleRate	float sampleRate;	sampleRate?: number;
+AudioContextState	enum AudioContextState { "suspended", "running", "closed", "interrupted" };	type AudioContextState = "closed" | "interrupted" | "running" | "suspended";
+AudioDestinationNode	interface AudioDestinationNode : AudioNode {};	interface AudioDestinationNode extends AudioNode {
+AudioDestinationNode.maxChannelCount	readonly attribute unsigned long maxChannelCount;	readonly maxChannelCount: number;
+AudioListener	interface AudioListener {};	interface AudioListener {
+AudioListener.positionX	readonly attribute AudioParam positionX;	readonly positionX: AudioParam;
+AudioListener.positionY	readonly attribute AudioParam positionY;	readonly positionY: AudioParam;
+AudioListener.positionZ	readonly attribute AudioParam positionZ;	readonly positionZ: AudioParam;
+AudioListener.forwardX	readonly attribute AudioParam forwardX;	readonly forwardX: AudioParam;
+AudioListener.forwardY	readonly attribute AudioParam forwardY;	readonly forwardY: AudioParam;
+AudioListener.forwardZ	readonly attribute AudioParam forwardZ;	readonly forwardZ: AudioParam;
+AudioListener.upX	readonly attribute AudioParam upX;	readonly upX: AudioParam;
+AudioListener.upY	readonly attribute AudioParam upY;	readonly upY: AudioParam;
+AudioListener.upZ	readonly attribute AudioParam upZ;	readonly upZ: AudioParam;
+AudioListener.setPosition	undefined setPosition(float x, float y, float z);	setPosition(x: number, y: number, z: number): void;
+AudioListener.setOrientation	undefined setOrientation(float x, float y, float z, float xUp, float yUp, float zUp);	setOrientation(x: number, y: number, z: number, xUp: number, yUp: number, zUp: number): void;
+AudioNode	interface AudioNode : EventTarget {};	interface AudioNode extends EventTarget {
+AudioNode.connect	AudioNode connect(AudioNode destinationNode, optional unsigned long output = 0, optional unsigned long input = 0);	connect(destinationNode: AudioNode, output?: number, input?: number): AudioNode; ┃ connect(destinationParam: AudioParam, output?: number): void;
+AudioNode.connect	undefined connect(AudioParam destinationParam, optional unsigned long output = 0);	connect(destinationNode: AudioNode, output?: number, input?: number): AudioNode; ┃ connect(destinationParam: AudioParam, output?: number): void;
+AudioNode.disconnect	undefined disconnect();	disconnect(): void; ┃ disconnect(output: number): void; ┃ disconnect(destinationNode: AudioNode): void; ┃ disconnect(destinationNode: AudioNode, output: number): void; ┃ disconnect(destinationNode: AudioNode, output: number, input: number): void; ┃ disconnect(destinationParam: AudioParam): void; ┃ disconnect(destinationParam: AudioParam, output: number): void;
+AudioNode.disconnect	undefined disconnect(unsigned long output);	disconnect(): void; ┃ disconnect(output: number): void; ┃ disconnect(destinationNode: AudioNode): void; ┃ disconnect(destinationNode: AudioNode, output: number): void; ┃ disconnect(destinationNode: AudioNode, output: number, input: number): void; ┃ disconnect(destinationParam: AudioParam): void; ┃ disconnect(destinationParam: AudioParam, output: number): void;
+AudioNode.disconnect	undefined disconnect(AudioNode destinationNode);	disconnect(): void; ┃ disconnect(output: number): void; ┃ disconnect(destinationNode: AudioNode): void; ┃ disconnect(destinationNode: AudioNode, output: number): void; ┃ disconnect(destinationNode: AudioNode, output: number, input: number): void; ┃ disconnect(destinationParam: AudioParam): void; ┃ disconnect(destinationParam: AudioParam, output: number): void;
+AudioNode.disconnect	undefined disconnect(AudioNode destinationNode, unsigned long output);	disconnect(): void; ┃ disconnect(output: number): void; ┃ disconnect(destinationNode: AudioNode): void; ┃ disconnect(destinationNode: AudioNode, output: number): void; ┃ disconnect(destinationNode: AudioNode, output: number, input: number): void; ┃ disconnect(destinationParam: AudioParam): void; ┃ disconnect(destinationParam: AudioParam, output: number): void;
+AudioNode.disconnect	undefined disconnect(AudioNode destinationNode, unsigned long output, unsigned long input);	disconnect(): void; ┃ disconnect(output: number): void; ┃ disconnect(destinationNode: AudioNode): void; ┃ disconnect(destinationNode: AudioNode, output: number): void; ┃ disconnect(destinationNode: AudioNode, output: number, input: number): void; ┃ disconnect(destinationParam: AudioParam): void; ┃ disconnect(destinationParam: AudioParam, output: number): void;
+AudioNode.disconnect	undefined disconnect(AudioParam destinationParam);	disconnect(): void; ┃ disconnect(output: number): void; ┃ disconnect(destinationNode: AudioNode): void; ┃ disconnect(destinationNode: AudioNode, output: number): void; ┃ disconnect(destinationNode: AudioNode, output: number, input: number): void; ┃ disconnect(destinationParam: AudioParam): void; ┃ disconnect(destinationParam: AudioParam, output: number): void;
+AudioNode.disconnect	undefined disconnect(AudioParam destinationParam, unsigned long output);	disconnect(): void; ┃ disconnect(output: number): void; ┃ disconnect(destinationNode: AudioNode): void; ┃ disconnect(destinationNode: AudioNode, output: number): void; ┃ disconnect(destinationNode: AudioNode, output: number, input: number): void; ┃ disconnect(destinationParam: AudioParam): void; ┃ disconnect(destinationParam: AudioParam, output: number): void;
+AudioNode.context	readonly attribute BaseAudioContext context;	readonly context: BaseAudioContext;
+AudioNode.numberOfInputs	readonly attribute unsigned long numberOfInputs;	readonly numberOfInputs: number;
+AudioNode.numberOfOutputs	readonly attribute unsigned long numberOfOutputs;	readonly numberOfOutputs: number;
+AudioNode.channelCount	attribute unsigned long channelCount;	channelCount: number;
+AudioNode.channelCountMode	attribute ChannelCountMode channelCountMode;	channelCountMode: ChannelCountMode;
+AudioNode.channelInterpretation	attribute ChannelInterpretation channelInterpretation;	channelInterpretation: ChannelInterpretation;
+AudioNodeOptions	dictionary AudioNodeOptions {};	interface AudioNodeOptions {
+AudioNodeOptions.channelCount	unsigned long channelCount;	channelCount?: number;
+AudioNodeOptions.channelCountMode	ChannelCountMode channelCountMode;	channelCountMode?: ChannelCountMode;
+AudioNodeOptions.channelInterpretation	ChannelInterpretation channelInterpretation;	channelInterpretation?: ChannelInterpretation;
+AudioParam	interface AudioParam {};	interface AudioParam {
+AudioParam.value	attribute float value;	value: number;
+AudioParam.automationRate	attribute AutomationRate automationRate;	automationRate: AutomationRate;
+AudioParam.defaultValue	readonly attribute float defaultValue;	readonly defaultValue: number;
+AudioParam.minValue	readonly attribute float minValue;	readonly minValue: number;
+AudioParam.maxValue	readonly attribute float maxValue;	readonly maxValue: number;
+AudioParam.setValueAtTime	AudioParam setValueAtTime(float value, double startTime);	setValueAtTime(value: number, startTime: number): AudioParam;
+AudioParam.linearRampToValueAtTime	AudioParam linearRampToValueAtTime(float value, double endTime);	linearRampToValueAtTime(value: number, endTime: number): AudioParam;
+AudioParam.exponentialRampToValueAtTime	AudioParam exponentialRampToValueAtTime(float value, double endTime);	exponentialRampToValueAtTime(value: number, endTime: number): AudioParam;
+AudioParam.setTargetAtTime	AudioParam setTargetAtTime(float target, double startTime, float timeConstant);	setTargetAtTime(target: number, startTime: number, timeConstant: number): AudioParam;
+AudioParam.setValueCurveAtTime	AudioParam setValueCurveAtTime(sequence<float> values, double startTime, double duration);	setValueCurveAtTime(values: number[] | Float32Array, startTime: number, duration: number): AudioParam; ┃ setValueCurveAtTime(values: Iterable<number>, startTime: number, duration: number): AudioParam;
+AudioParam.cancelScheduledValues	AudioParam cancelScheduledValues(double cancelTime);	cancelScheduledValues(cancelTime: number): AudioParam;
+AudioParam.cancelAndHoldAtTime	AudioParam cancelAndHoldAtTime(double cancelTime);	cancelAndHoldAtTime(cancelTime: number): AudioParam;
+AudioParamMap	interface AudioParamMap {};	interface AudioParamMap {
+AudioParamMap.maplike	readonly maplike<DOMString, AudioParam>;	forEach(callbackfn: (value: AudioParam, key: string, parent: AudioParamMap) => void, thisArg?: any): void;
+AudioProcessingEvent	interface AudioProcessingEvent : Event {};	interface AudioProcessingEvent extends Event {
+AudioProcessingEvent.new	constructor(DOMString type, AudioProcessingEventInit eventInitDict);	new(type: string, eventInitDict: AudioProcessingEventInit): AudioProcessingEvent;
+AudioProcessingEvent.playbackTime	readonly attribute double playbackTime;	readonly playbackTime: number;
+AudioProcessingEvent.inputBuffer	readonly attribute AudioBuffer inputBuffer;	readonly inputBuffer: AudioBuffer;
+AudioProcessingEvent.outputBuffer	readonly attribute AudioBuffer outputBuffer;	readonly outputBuffer: AudioBuffer;
+AudioProcessingEventInit	dictionary AudioProcessingEventInit : EventInit {};	interface AudioProcessingEventInit extends EventInit {
+AudioProcessingEventInit.playbackTime	required double playbackTime;	playbackTime: number;
+AudioProcessingEventInit.inputBuffer	required AudioBuffer inputBuffer;	inputBuffer: AudioBuffer;
+AudioProcessingEventInit.outputBuffer	required AudioBuffer outputBuffer;	outputBuffer: AudioBuffer;
+AudioScheduledSourceNode	interface AudioScheduledSourceNode : AudioNode {};	interface AudioScheduledSourceNode extends AudioNode {
+AudioScheduledSourceNode.onended	attribute EventHandler onended;	onended: ((this: AudioScheduledSourceNode, ev: Event) => any) | null;
+AudioScheduledSourceNode.start	undefined start(optional double when = 0);	start(when?: number): void;
+AudioScheduledSourceNode.stop	undefined stop(optional double when = 0);	stop(when?: number): void;
+AudioTimestamp	dictionary AudioTimestamp {};	interface AudioTimestamp {
+AudioTimestamp.contextTime	double contextTime;	contextTime?: number;
+AudioTimestamp.performanceTime	DOMHighResTimeStamp performanceTime;	performanceTime?: DOMHighResTimeStamp;
+AudioWorklet	interface AudioWorklet : Worklet {};	interface AudioWorklet extends Worklet {
+AudioWorkletNode	interface AudioWorkletNode : AudioNode {};	interface AudioWorkletNode extends AudioNode {
+AudioWorkletNode.new	constructor(BaseAudioContext context, DOMString name, optional AudioWorkletNodeOptions options = {});	new(context: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions): AudioWorkletNode;
+AudioWorkletNode.parameters	readonly attribute AudioParamMap parameters;	readonly parameters: AudioParamMap;
+AudioWorkletNode.port	readonly attribute MessagePort port;	readonly port: MessagePort;
+AudioWorkletNode.onprocessorerror	attribute EventHandler onprocessorerror;	onprocessorerror: ((this: AudioWorkletNode, ev: ErrorEvent) => any) | null;
+AudioWorkletNodeOptions	dictionary AudioWorkletNodeOptions : AudioNodeOptions {};	interface AudioWorkletNodeOptions extends AudioNodeOptions {
+AudioWorkletNodeOptions.numberOfInputs	unsigned long numberOfInputs = 1;	numberOfInputs?: number;
+AudioWorkletNodeOptions.numberOfOutputs	unsigned long numberOfOutputs = 1;	numberOfOutputs?: number;
+AudioWorkletNodeOptions.outputChannelCount	sequence<unsigned long> outputChannelCount;	outputChannelCount?: number[];
+AudioWorkletNodeOptions.parameterData	record<DOMString, double> parameterData;	parameterData?: Record<string, number>;
+AudioWorkletNodeOptions.processorOptions	object processorOptions;	processorOptions?: any;
+AudioWorkletProcessCallback	callback AudioWorkletProcessCallback = boolean (FrozenArray<FrozenArray<Float32Array>> inputs, FrozenArray<FrozenArray<Float32Array>> outputs, object parameters);	
+AudioWorkletProcessorConstructor	callback AudioWorkletProcessorConstructor = AudioWorkletProcessor (object options);	
+AutomationRate	enum AutomationRate { "a-rate", "k-rate" };	type AutomationRate = "a-rate" | "k-rate";
+BaseAudioContext	interface BaseAudioContext : EventTarget {};	interface BaseAudioContext extends EventTarget {
+BaseAudioContext.destination	readonly attribute AudioDestinationNode destination;	readonly destination: AudioDestinationNode;
+BaseAudioContext.sampleRate	readonly attribute float sampleRate;	readonly sampleRate: number;
+BaseAudioContext.currentTime	readonly attribute double currentTime;	readonly currentTime: number;
+BaseAudioContext.listener	readonly attribute AudioListener listener;	readonly listener: AudioListener;
+BaseAudioContext.state	readonly attribute AudioContextState state;	readonly state: AudioContextState;
+BaseAudioContext.audioWorklet	readonly attribute AudioWorklet audioWorklet;	readonly audioWorklet: AudioWorklet;
+BaseAudioContext.onstatechange	attribute EventHandler onstatechange;	onstatechange: ((this: BaseAudioContext, ev: Event) => any) | null;
+BaseAudioContext.createAnalyser	AnalyserNode createAnalyser();	createAnalyser(): AnalyserNode;
+BaseAudioContext.createBiquadFilter	BiquadFilterNode createBiquadFilter();	createBiquadFilter(): BiquadFilterNode;
+BaseAudioContext.createBuffer	AudioBuffer createBuffer(unsigned long numberOfChannels, unsigned long length, float sampleRate);	createBuffer(numberOfChannels: number, length: number, sampleRate: number): AudioBuffer;
+BaseAudioContext.createBufferSource	AudioBufferSourceNode createBufferSource();	createBufferSource(): AudioBufferSourceNode;
+BaseAudioContext.createChannelMerger	ChannelMergerNode createChannelMerger(optional unsigned long numberOfInputs = 6);	createChannelMerger(numberOfInputs?: number): ChannelMergerNode;
+BaseAudioContext.createChannelSplitter	ChannelSplitterNode createChannelSplitter(optional unsigned long numberOfOutputs = 6);	createChannelSplitter(numberOfOutputs?: number): ChannelSplitterNode;
+BaseAudioContext.createConstantSource	ConstantSourceNode createConstantSource();	createConstantSource(): ConstantSourceNode;
+BaseAudioContext.createConvolver	ConvolverNode createConvolver();	createConvolver(): ConvolverNode;
+BaseAudioContext.createDelay	DelayNode createDelay(optional double maxDelayTime = 1.0);	createDelay(maxDelayTime?: number): DelayNode;
+BaseAudioContext.createDynamicsCompressor	DynamicsCompressorNode createDynamicsCompressor();	createDynamicsCompressor(): DynamicsCompressorNode;
+BaseAudioContext.createGain	GainNode createGain();	createGain(): GainNode;
+BaseAudioContext.createIIRFilter	IIRFilterNode createIIRFilter(sequence<double> feedforward, sequence<double> feedback);	createIIRFilter(feedforward: number[], feedback: number[]): IIRFilterNode; ┃ createIIRFilter(feedforward: Iterable<number>, feedback: Iterable<number>): IIRFilterNode;
+BaseAudioContext.createOscillator	OscillatorNode createOscillator();	createOscillator(): OscillatorNode;
+BaseAudioContext.createPanner	PannerNode createPanner();	createPanner(): PannerNode;
+BaseAudioContext.createPeriodicWave	PeriodicWave createPeriodicWave(sequence<float> real, sequence<float> imag, optional PeriodicWaveConstraints constraints = {});	createPeriodicWave(real: number[] | Float32Array, imag: number[] | Float32Array, constraints?: PeriodicWaveConstraints): PeriodicWave; ┃ createPeriodicWave(real: Iterable<number>, imag: Iterable<number>, constraints?: PeriodicWaveConstraints): PeriodicWave;
+BaseAudioContext.createScriptProcessor	ScriptProcessorNode createScriptProcessor(optional unsigned long bufferSize = 0, optional unsigned long numberOfInputChannels = 2, optional unsigned long numberOfOutputChannels = 2);	createScriptProcessor(bufferSize?: number, numberOfInputChannels?: number, numberOfOutputChannels?: number): ScriptProcessorNode;
+BaseAudioContext.createStereoPanner	StereoPannerNode createStereoPanner();	createStereoPanner(): StereoPannerNode;
+BaseAudioContext.createWaveShaper	WaveShaperNode createWaveShaper();	createWaveShaper(): WaveShaperNode;
+BaseAudioContext.decodeAudioData	Promise<AudioBuffer> decodeAudioData(ArrayBuffer audioData, optional DecodeSuccessCallback? successCallback, optional DecodeErrorCallback? errorCallback);	decodeAudioData(audioData: ArrayBuffer, successCallback?: DecodeSuccessCallback | null, errorCallback?: DecodeErrorCallback | null): Promise<AudioBuffer>;
+BiquadFilterNode	interface BiquadFilterNode : AudioNode {};	interface BiquadFilterNode extends AudioNode {
+BiquadFilterNode.new	constructor(BaseAudioContext context, optional BiquadFilterOptions options = {});	new(context: BaseAudioContext, options?: BiquadFilterOptions): BiquadFilterNode;
+BiquadFilterNode.type	attribute BiquadFilterType type;	type: BiquadFilterType;
+BiquadFilterNode.frequency	readonly attribute AudioParam frequency;	readonly frequency: AudioParam;
+BiquadFilterNode.detune	readonly attribute AudioParam detune;	readonly detune: AudioParam;
+BiquadFilterNode.Q	readonly attribute AudioParam Q;	readonly Q: AudioParam;
+BiquadFilterNode.gain	readonly attribute AudioParam gain;	readonly gain: AudioParam;
+BiquadFilterNode.getFrequencyResponse	undefined getFrequencyResponse(Float32Array frequencyHz, Float32Array magResponse, Float32Array phaseResponse);	getFrequencyResponse(frequencyHz: Float32Array<ArrayBuffer>, magResponse: Float32Array<ArrayBuffer>, phaseResponse: Float32Array<ArrayBuffer>): void;
+BiquadFilterOptions	dictionary BiquadFilterOptions : AudioNodeOptions {};	interface BiquadFilterOptions extends AudioNodeOptions {
+BiquadFilterOptions.type	BiquadFilterType type = "lowpass";	type?: BiquadFilterType;
+BiquadFilterOptions.Q	float Q = 1;	Q?: number;
+BiquadFilterOptions.detune	float detune = 0;	detune?: number;
+BiquadFilterOptions.frequency	float frequency = 350;	frequency?: number;
+BiquadFilterOptions.gain	float gain = 0;	gain?: number;
+BiquadFilterType	enum BiquadFilterType { "lowpass", "highpass", "bandpass", "lowshelf", "highshelf", "peaking", "notch", "allpass" };	type BiquadFilterType = "allpass" | "bandpass" | "highpass" | "highshelf" | "lowpass" | "lowshelf" | "notch" | "peaking";
+ChannelCountMode	enum ChannelCountMode { "max", "clamped-max", "explicit" };	type ChannelCountMode = "clamped-max" | "explicit" | "max";
+ChannelInterpretation	enum ChannelInterpretation { "speakers", "discrete" };	type ChannelInterpretation = "discrete" | "speakers";
+ChannelMergerNode	interface ChannelMergerNode : AudioNode {};	interface ChannelMergerNode extends AudioNode {
+ChannelMergerNode.new	constructor(BaseAudioContext context, optional ChannelMergerOptions options = {});	new(context: BaseAudioContext, options?: ChannelMergerOptions): ChannelMergerNode;
+ChannelMergerOptions	dictionary ChannelMergerOptions : AudioNodeOptions {};	interface ChannelMergerOptions extends AudioNodeOptions {
+ChannelMergerOptions.numberOfInputs	unsigned long numberOfInputs = 6;	numberOfInputs?: number;
+ChannelSplitterNode	interface ChannelSplitterNode : AudioNode {};	interface ChannelSplitterNode extends AudioNode {
+ChannelSplitterNode.new	constructor(BaseAudioContext context, optional ChannelSplitterOptions options = {});	new(context: BaseAudioContext, options?: ChannelSplitterOptions): ChannelSplitterNode;
+ChannelSplitterOptions	dictionary ChannelSplitterOptions : AudioNodeOptions {};	interface ChannelSplitterOptions extends AudioNodeOptions {
+ChannelSplitterOptions.numberOfOutputs	unsigned long numberOfOutputs = 6;	numberOfOutputs?: number;
+ConstantSourceNode	interface ConstantSourceNode : AudioScheduledSourceNode {};	interface ConstantSourceNode extends AudioScheduledSourceNode {
+ConstantSourceNode.new	constructor(BaseAudioContext context, optional ConstantSourceOptions options = {});	new(context: BaseAudioContext, options?: ConstantSourceOptions): ConstantSourceNode;
+ConstantSourceNode.offset	readonly attribute AudioParam offset;	readonly offset: AudioParam;
+ConstantSourceOptions	dictionary ConstantSourceOptions {};	interface ConstantSourceOptions {
+ConstantSourceOptions.offset	float offset = 1;	offset?: number;
+ConvolverNode	interface ConvolverNode : AudioNode {};	interface ConvolverNode extends AudioNode {
+ConvolverNode.new	constructor(BaseAudioContext context, optional ConvolverOptions options = {});	new(context: BaseAudioContext, options?: ConvolverOptions): ConvolverNode;
+ConvolverNode.buffer	attribute AudioBuffer? buffer;	buffer: AudioBuffer | null;
+ConvolverNode.normalize	attribute boolean normalize;	normalize: boolean;
+ConvolverOptions	dictionary ConvolverOptions : AudioNodeOptions {};	interface ConvolverOptions extends AudioNodeOptions {
+ConvolverOptions.buffer	AudioBuffer? buffer;	buffer?: AudioBuffer | null;
+ConvolverOptions.disableNormalization	boolean disableNormalization = false;	disableNormalization?: boolean;
+DecodeErrorCallback	callback DecodeErrorCallback = undefined (DOMException error);	interface DecodeErrorCallback {
+DecodeSuccessCallback	callback DecodeSuccessCallback = undefined (AudioBuffer decodedData);	interface DecodeSuccessCallback {
+DelayNode	interface DelayNode : AudioNode {};	interface DelayNode extends AudioNode {
+DelayNode.new	constructor(BaseAudioContext context, optional DelayOptions options = {});	new(context: BaseAudioContext, options?: DelayOptions): DelayNode;
+DelayNode.delayTime	readonly attribute AudioParam delayTime;	readonly delayTime: AudioParam;
+DelayOptions	dictionary DelayOptions : AudioNodeOptions {};	interface DelayOptions extends AudioNodeOptions {
+DelayOptions.maxDelayTime	double maxDelayTime = 1;	maxDelayTime?: number;
+DelayOptions.delayTime	double delayTime = 0;	delayTime?: number;
+DistanceModelType	enum DistanceModelType { "linear", "inverse", "exponential" };	type DistanceModelType = "exponential" | "inverse" | "linear";
+DynamicsCompressorNode	interface DynamicsCompressorNode : AudioNode {};	interface DynamicsCompressorNode extends AudioNode {
+DynamicsCompressorNode.new	constructor(BaseAudioContext context, optional DynamicsCompressorOptions options = {});	new(context: BaseAudioContext, options?: DynamicsCompressorOptions): DynamicsCompressorNode;
+DynamicsCompressorNode.threshold	readonly attribute AudioParam threshold;	readonly threshold: AudioParam;
+DynamicsCompressorNode.knee	readonly attribute AudioParam knee;	readonly knee: AudioParam;
+DynamicsCompressorNode.ratio	readonly attribute AudioParam ratio;	readonly ratio: AudioParam;
+DynamicsCompressorNode.reduction	readonly attribute float reduction;	readonly reduction: number;
+DynamicsCompressorNode.attack	readonly attribute AudioParam attack;	readonly attack: AudioParam;
+DynamicsCompressorNode.release	readonly attribute AudioParam release;	readonly release: AudioParam;
+DynamicsCompressorOptions	dictionary DynamicsCompressorOptions : AudioNodeOptions {};	interface DynamicsCompressorOptions extends AudioNodeOptions {
+DynamicsCompressorOptions.attack	float attack = 0.003;	attack?: number;
+DynamicsCompressorOptions.knee	float knee = 30;	knee?: number;
+DynamicsCompressorOptions.ratio	float ratio = 12;	ratio?: number;
+DynamicsCompressorOptions.release	float release = 0.25;	release?: number;
+DynamicsCompressorOptions.threshold	float threshold = -24;	threshold?: number;
+GainNode	interface GainNode : AudioNode {};	interface GainNode extends AudioNode {
+GainNode.new	constructor(BaseAudioContext context, optional GainOptions options = {});	new(context: BaseAudioContext, options?: GainOptions): GainNode;
+GainNode.gain	readonly attribute AudioParam gain;	readonly gain: AudioParam;
+GainOptions	dictionary GainOptions : AudioNodeOptions {};	interface GainOptions extends AudioNodeOptions {
+GainOptions.gain	float gain = 1.0;	gain?: number;
+IIRFilterNode	interface IIRFilterNode : AudioNode {};	interface IIRFilterNode extends AudioNode {
+IIRFilterNode.new	constructor(BaseAudioContext context, IIRFilterOptions options);	new(context: BaseAudioContext, options: IIRFilterOptions): IIRFilterNode;
+IIRFilterNode.getFrequencyResponse	undefined getFrequencyResponse(Float32Array frequencyHz, Float32Array magResponse, Float32Array phaseResponse);	getFrequencyResponse(frequencyHz: Float32Array<ArrayBuffer>, magResponse: Float32Array<ArrayBuffer>, phaseResponse: Float32Array<ArrayBuffer>): void;
+IIRFilterOptions	dictionary IIRFilterOptions : AudioNodeOptions {};	interface IIRFilterOptions extends AudioNodeOptions {
+IIRFilterOptions.feedforward	required sequence<double> feedforward;	feedforward: number[];
+IIRFilterOptions.feedback	required sequence<double> feedback;	feedback: number[];
+MediaElementAudioSourceNode	interface MediaElementAudioSourceNode : AudioNode {};	interface MediaElementAudioSourceNode extends AudioNode {
+MediaElementAudioSourceNode.new	constructor(AudioContext context, MediaElementAudioSourceOptions options);	new(context: AudioContext, options: MediaElementAudioSourceOptions): MediaElementAudioSourceNode;
+MediaElementAudioSourceNode.mediaElement	readonly attribute HTMLMediaElement mediaElement;	readonly mediaElement: HTMLMediaElement;
+MediaElementAudioSourceOptions	dictionary MediaElementAudioSourceOptions {};	interface MediaElementAudioSourceOptions {
+MediaElementAudioSourceOptions.mediaElement	required HTMLMediaElement mediaElement;	mediaElement: HTMLMediaElement;
+MediaStreamAudioDestinationNode	interface MediaStreamAudioDestinationNode : AudioNode {};	interface MediaStreamAudioDestinationNode extends AudioNode {
+MediaStreamAudioDestinationNode.new	constructor(AudioContext context, optional AudioNodeOptions options = {});	new(context: AudioContext, options?: AudioNodeOptions): MediaStreamAudioDestinationNode;
+MediaStreamAudioDestinationNode.stream	readonly attribute MediaStream stream;	readonly stream: MediaStream;
+MediaStreamAudioSourceNode	interface MediaStreamAudioSourceNode : AudioNode {};	interface MediaStreamAudioSourceNode extends AudioNode {
+MediaStreamAudioSourceNode.new	constructor(AudioContext context, MediaStreamAudioSourceOptions options);	new(context: AudioContext, options: MediaStreamAudioSourceOptions): MediaStreamAudioSourceNode;
+MediaStreamAudioSourceNode.mediaStream	readonly attribute MediaStream mediaStream;	readonly mediaStream: MediaStream;
+MediaStreamAudioSourceOptions	dictionary MediaStreamAudioSourceOptions {};	interface MediaStreamAudioSourceOptions {
+MediaStreamAudioSourceOptions.mediaStream	required MediaStream mediaStream;	mediaStream: MediaStream;
+OfflineAudioCompletionEvent	interface OfflineAudioCompletionEvent : Event {};	interface OfflineAudioCompletionEvent extends Event {
+OfflineAudioCompletionEvent.new	constructor(DOMString type, OfflineAudioCompletionEventInit eventInitDict);	new(type: string, eventInitDict: OfflineAudioCompletionEventInit): OfflineAudioCompletionEvent;
+OfflineAudioCompletionEvent.renderedBuffer	readonly attribute AudioBuffer renderedBuffer;	readonly renderedBuffer: AudioBuffer;
+OfflineAudioCompletionEventInit	dictionary OfflineAudioCompletionEventInit : EventInit {};	interface OfflineAudioCompletionEventInit extends EventInit {
+OfflineAudioCompletionEventInit.renderedBuffer	required AudioBuffer renderedBuffer;	renderedBuffer: AudioBuffer;
+OfflineAudioContext	interface OfflineAudioContext : BaseAudioContext {};	interface OfflineAudioContext extends BaseAudioContext {
+OfflineAudioContext.new	constructor(OfflineAudioContextOptions contextOptions);	new(contextOptions: OfflineAudioContextOptions): OfflineAudioContext; ┃ new(numberOfChannels: number, length: number, sampleRate: number): OfflineAudioContext;
+OfflineAudioContext.new	constructor(unsigned long numberOfChannels, unsigned long length, float sampleRate);	new(contextOptions: OfflineAudioContextOptions): OfflineAudioContext; ┃ new(numberOfChannels: number, length: number, sampleRate: number): OfflineAudioContext;
+OfflineAudioContext.startRendering	Promise<AudioBuffer> startRendering(optional unsigned long? chunkSize = null);	startRendering(): Promise<AudioBuffer>;
+OfflineAudioContext.resume	Promise<undefined> resume();	resume(): Promise<void>;
+OfflineAudioContext.suspend	Promise<undefined> suspend(double suspendTime);	suspend(suspendTime: number): Promise<void>;
+OfflineAudioContext.length	readonly attribute unsigned long? length;	readonly length: number;
+OfflineAudioContext.oncomplete	attribute EventHandler oncomplete;	oncomplete: ((this: OfflineAudioContext, ev: OfflineAudioCompletionEvent) => any) | null;
+OfflineAudioContextOptions	dictionary OfflineAudioContextOptions {};	interface OfflineAudioContextOptions {
+OfflineAudioContextOptions.numberOfChannels	unsigned long numberOfChannels = 1;	numberOfChannels?: number;
+OfflineAudioContextOptions.length	unsigned long? length = null;	length: number;
+OfflineAudioContextOptions.sampleRate	required float sampleRate;	sampleRate: number;
+OscillatorNode	interface OscillatorNode : AudioScheduledSourceNode {};	interface OscillatorNode extends AudioScheduledSourceNode {
+OscillatorNode.new	constructor(BaseAudioContext context, optional OscillatorOptions options = {});	new(context: BaseAudioContext, options?: OscillatorOptions): OscillatorNode;
+OscillatorNode.type	attribute OscillatorType type;	type: OscillatorType;
+OscillatorNode.frequency	readonly attribute AudioParam frequency;	readonly frequency: AudioParam;
+OscillatorNode.detune	readonly attribute AudioParam detune;	readonly detune: AudioParam;
+OscillatorNode.setPeriodicWave	undefined setPeriodicWave(PeriodicWave periodicWave);	setPeriodicWave(periodicWave: PeriodicWave): void;
+OscillatorOptions	dictionary OscillatorOptions : AudioNodeOptions {};	interface OscillatorOptions extends AudioNodeOptions {
+OscillatorOptions.type	OscillatorType type = "sine";	type?: OscillatorType;
+OscillatorOptions.frequency	float frequency = 440;	frequency?: number;
+OscillatorOptions.detune	float detune = 0;	detune?: number;
+OscillatorOptions.periodicWave	PeriodicWave periodicWave;	periodicWave?: PeriodicWave;
+OscillatorType	enum OscillatorType { "sine", "square", "sawtooth", "triangle", "custom" };	type OscillatorType = "custom" | "sawtooth" | "sine" | "square" | "triangle";
+OverSampleType	enum OverSampleType { "none", "2x", "4x" };	type OverSampleType = "2x" | "4x" | "none";
+PannerNode	interface PannerNode : AudioNode {};	interface PannerNode extends AudioNode {
+PannerNode.new	constructor(BaseAudioContext context, optional PannerOptions options = {});	new(context: BaseAudioContext, options?: PannerOptions): PannerNode;
+PannerNode.panningModel	attribute PanningModelType panningModel;	panningModel: PanningModelType;
+PannerNode.positionX	readonly attribute AudioParam positionX;	readonly positionX: AudioParam;
+PannerNode.positionY	readonly attribute AudioParam positionY;	readonly positionY: AudioParam;
+PannerNode.positionZ	readonly attribute AudioParam positionZ;	readonly positionZ: AudioParam;
+PannerNode.orientationX	readonly attribute AudioParam orientationX;	readonly orientationX: AudioParam;
+PannerNode.orientationY	readonly attribute AudioParam orientationY;	readonly orientationY: AudioParam;
+PannerNode.orientationZ	readonly attribute AudioParam orientationZ;	readonly orientationZ: AudioParam;
+PannerNode.distanceModel	attribute DistanceModelType distanceModel;	distanceModel: DistanceModelType;
+PannerNode.refDistance	attribute double refDistance;	refDistance: number;
+PannerNode.maxDistance	attribute double maxDistance;	maxDistance: number;
+PannerNode.rolloffFactor	attribute double rolloffFactor;	rolloffFactor: number;
+PannerNode.coneInnerAngle	attribute double coneInnerAngle;	coneInnerAngle: number;
+PannerNode.coneOuterAngle	attribute double coneOuterAngle;	coneOuterAngle: number;
+PannerNode.coneOuterGain	attribute double coneOuterGain;	coneOuterGain: number;
+PannerNode.setPosition	undefined setPosition(float x, float y, float z);	setPosition(x: number, y: number, z: number): void;
+PannerNode.setOrientation	undefined setOrientation(float x, float y, float z);	setOrientation(x: number, y: number, z: number): void;
+PannerOptions	dictionary PannerOptions : AudioNodeOptions {};	interface PannerOptions extends AudioNodeOptions {
+PannerOptions.panningModel	PanningModelType panningModel = "equalpower";	panningModel?: PanningModelType;
+PannerOptions.distanceModel	DistanceModelType distanceModel = "inverse";	distanceModel?: DistanceModelType;
+PannerOptions.positionX	float positionX = 0;	positionX?: number;
+PannerOptions.positionY	float positionY = 0;	positionY?: number;
+PannerOptions.positionZ	float positionZ = 0;	positionZ?: number;
+PannerOptions.orientationX	float orientationX = 1;	orientationX?: number;
+PannerOptions.orientationY	float orientationY = 0;	orientationY?: number;
+PannerOptions.orientationZ	float orientationZ = 0;	orientationZ?: number;
+PannerOptions.refDistance	double refDistance = 1;	refDistance?: number;
+PannerOptions.maxDistance	double maxDistance = 10000;	maxDistance?: number;
+PannerOptions.rolloffFactor	double rolloffFactor = 1;	rolloffFactor?: number;
+PannerOptions.coneInnerAngle	double coneInnerAngle = 360;	coneInnerAngle?: number;
+PannerOptions.coneOuterAngle	double coneOuterAngle = 360;	coneOuterAngle?: number;
+PannerOptions.coneOuterGain	double coneOuterGain = 0;	coneOuterGain?: number;
+PanningModelType	enum PanningModelType { "equalpower", "HRTF" };	type PanningModelType = "HRTF" | "equalpower";
+PeriodicWave	interface PeriodicWave {};	interface PeriodicWave {
+PeriodicWave.new	constructor(BaseAudioContext context, optional PeriodicWaveOptions options = {});	new(context: BaseAudioContext, options?: PeriodicWaveOptions): PeriodicWave;
+PeriodicWaveConstraints	dictionary PeriodicWaveConstraints {};	interface PeriodicWaveConstraints {
+PeriodicWaveConstraints.disableNormalization	boolean disableNormalization = false;	disableNormalization?: boolean;
+PeriodicWaveOptions	dictionary PeriodicWaveOptions : PeriodicWaveConstraints {};	interface PeriodicWaveOptions extends PeriodicWaveConstraints {
+PeriodicWaveOptions.real	sequence<float> real;	real?: number[] | Float32Array;
+PeriodicWaveOptions.imag	sequence<float> imag;	imag?: number[] | Float32Array;
+ScriptProcessorNode	interface ScriptProcessorNode : AudioNode {};	interface ScriptProcessorNode extends AudioNode {
+ScriptProcessorNode.onaudioprocess	attribute EventHandler onaudioprocess;	onaudioprocess: ((this: ScriptProcessorNode, ev: AudioProcessingEvent) => any) | null;
+ScriptProcessorNode.bufferSize	readonly attribute long bufferSize;	readonly bufferSize: number;
+StereoPannerNode	interface StereoPannerNode : AudioNode {};	interface StereoPannerNode extends AudioNode {
+StereoPannerNode.new	constructor(BaseAudioContext context, optional StereoPannerOptions options = {});	new(context: BaseAudioContext, options?: StereoPannerOptions): StereoPannerNode;
+StereoPannerNode.pan	readonly attribute AudioParam pan;	readonly pan: AudioParam;
+StereoPannerOptions	dictionary StereoPannerOptions : AudioNodeOptions {};	interface StereoPannerOptions extends AudioNodeOptions {
+StereoPannerOptions.pan	float pan = 0;	pan?: number;
+WaveShaperNode	interface WaveShaperNode : AudioNode {};	interface WaveShaperNode extends AudioNode {
+WaveShaperNode.new	constructor(BaseAudioContext context, optional WaveShaperOptions options = {});	new(context: BaseAudioContext, options?: WaveShaperOptions): WaveShaperNode;
+WaveShaperNode.curve	attribute Float32Array? curve;	curve: Float32Array<ArrayBuffer> | null;
+WaveShaperNode.oversample	attribute OverSampleType oversample;	oversample: OverSampleType;
+WaveShaperOptions	dictionary WaveShaperOptions : AudioNodeOptions {};	interface WaveShaperOptions extends AudioNodeOptions {
+WaveShaperOptions.curve	sequence<float> curve;	curve?: number[] | Float32Array;
+WaveShaperOptions.oversample	OverSampleType oversample = "none";	oversample?: OverSampleType;

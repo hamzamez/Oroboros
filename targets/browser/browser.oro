@@ -1,9 +1,15 @@
 // THE BROWSER (ADR 0039, 0193): a layer over `js`, the language, declared by the
 // host's own names. NO PORTABILITY CLAIM.
 //
-// A global object is a module (browser/document), a method its interface's
-// (EventTarget.addEventListener(t, …)), a property a function of its object, its
-// write the setter JavaScript names `set x`. Each is checked against the standards'
-// WebIDL, against TypeScript's derivation from it, and against the browser itself.
+// Every name of the web that two engines have, 1,721 of them, a file a standard. The
+// sets and what is below what are in sets.oro, and an interface is a module of its
+// standard's file: a method its function (EventTarget.addEventListener(t, …)), a
+// property a function of its object, its write the setter `set_x`. A global object is
+// a module, browser/document and browser/window. How a line of a standard is a
+// declaration, and what each is checked against, is gauntlet/stdlib/browser/README.md.
+//
+// A handle is into what the host holds; a read and a write are the page's, in program
+// order (ADR 0010). A page runs one thing at a time, so a function it is given is
+// `ordered`, and is kept until something says it is not.
 glue js
 backend js

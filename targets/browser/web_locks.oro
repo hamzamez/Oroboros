@@ -1,0 +1,46 @@
+module browser/Lock {
+    pub fn name(self ∈ browser.Lock) (String) { host expr "${self}.name" }
+    pub fn mode(self ∈ browser.Lock) (browser.LockMode) { host expr "${self}.mode" }
+}
+
+module browser/LockInfo {
+    pub fn new() (browser.LockInfo) { host expr "({})" }
+    pub fn name(self ∈ browser.LockInfo) (Option(String)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.LockInfo, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn mode(self ∈ browser.LockInfo) (Option(browser.LockMode)) { host expr "(${self}.mode ?? null)" }
+    pub fn set_mode(self ∈ browser.LockInfo, value ∈ browser.LockMode) () { host stmt "${self}.mode = ${value}" }
+    pub fn clientId(self ∈ browser.LockInfo) (Option(String)) { host expr "(${self}.clientId ?? null)" }
+    pub fn set_clientId(self ∈ browser.LockInfo, value ∈ String) () { host stmt "${self}.clientId = ${value}" }
+}
+
+module browser/LockManager {
+    pub fn request(self ∈ browser.LockManager, name ∈ String, callback ∈ browser.LockGrantedCallback) (browser.Promise(browser.Value)) { host expr "${self}.request(${name}, ${callback})" }
+    pub fn request3(self ∈ browser.LockManager, name ∈ String, options ∈ browser.LockOptions, callback ∈ browser.LockGrantedCallback) (browser.Promise(browser.Value)) { host expr "${self}.request(${name}, ${options}, ${callback})" }
+    pub fn query(self ∈ browser.LockManager) (browser.Promise(browser.LockManagerSnapshot)) { host expr "${self}.query()" }
+}
+
+module browser/LockManagerSnapshot {
+    pub fn new() (browser.LockManagerSnapshot) { host expr "({})" }
+    pub fn held(self ∈ browser.LockManagerSnapshot) (r ∈ Option(Array(browser.LockInfo))) ensure r ↦ _ { host expr "(${self}.held ?? null)" }
+    pub fn set_held(self ∈ browser.LockManagerSnapshot, value ∈ Array(browser.LockInfo)) () ensure value' == value && value' ↦ _ { host stmt "${self}.held = ${value}" }
+    pub fn pending(self ∈ browser.LockManagerSnapshot) (r ∈ Option(Array(browser.LockInfo))) ensure r ↦ _ { host expr "(${self}.pending ?? null)" }
+    pub fn set_pending(self ∈ browser.LockManagerSnapshot, value ∈ Array(browser.LockInfo)) () ensure value' == value && value' ↦ _ { host stmt "${self}.pending = ${value}" }
+}
+
+module browser/LockMode {
+    pub fn shared() (browser.LockMode) pure { host expr "\"shared\"" }
+    pub fn exclusive() (browser.LockMode) pure { host expr "\"exclusive\"" }
+}
+
+module browser/LockOptions {
+    pub fn new() (browser.LockOptions) { host expr "({})" }
+    pub fn mode(self ∈ browser.LockOptions) (Option(browser.LockMode)) { host expr "(${self}.mode ?? null)" }
+    pub fn set_mode(self ∈ browser.LockOptions, value ∈ browser.LockMode) () { host stmt "${self}.mode = ${value}" }
+    pub fn ifAvailable(self ∈ browser.LockOptions) (Option(Bool)) { host expr "(${self}.ifAvailable ?? null)" }
+    pub fn set_ifAvailable(self ∈ browser.LockOptions, value ∈ Bool) () { host stmt "${self}.ifAvailable = ${value}" }
+    pub fn steal(self ∈ browser.LockOptions) (Option(Bool)) { host expr "(${self}.steal ?? null)" }
+    pub fn set_steal(self ∈ browser.LockOptions, value ∈ Bool) () { host stmt "${self}.steal = ${value}" }
+    pub fn signal(self ∈ browser.LockOptions) (Option(browser.AbortSignal)) { host expr "(${self}.signal ?? null)" }
+    pub fn set_signal(self ∈ browser.LockOptions, value ∈ browser.AbortSignal) () { host stmt "${self}.signal = ${value}" }
+}
+

@@ -1,0 +1,55 @@
+module browser/NavigationTimingType {
+    pub fn navigate() (browser.NavigationTimingType) pure { host expr "\"navigate\"" }
+    pub fn reload() (browser.NavigationTimingType) pure { host expr "\"reload\"" }
+    pub fn back_forward() (browser.NavigationTimingType) pure { host expr "\"back_forward\"" }
+}
+
+module browser/PerformanceNavigation {
+    pub fn TYPE_NAVIGATE() (0..0) pure { host expr "PerformanceNavigation.TYPE_NAVIGATE" }
+    pub fn TYPE_RELOAD() (1..1) pure { host expr "PerformanceNavigation.TYPE_RELOAD" }
+    pub fn TYPE_BACK_FORWARD() (2..2) pure { host expr "PerformanceNavigation.TYPE_BACK_FORWARD" }
+    pub fn TYPE_RESERVED() (255..255) pure { host expr "PerformanceNavigation.TYPE_RESERVED" }
+    pub fn type(self ∈ browser.PerformanceNavigation) (0..65535) { host expr "${self}.type" }
+    pub fn redirectCount(self ∈ browser.PerformanceNavigation) (0..65535) { host expr "${self}.redirectCount" }
+    pub fn toJSON(self ∈ browser.PerformanceNavigation) (browser.Value) { host expr "${self}.toJSON()" }
+}
+
+module browser/PerformanceNavigationTiming {
+    pub fn unloadEventStart(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.unloadEventStart" }
+    pub fn unloadEventEnd(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.unloadEventEnd" }
+    pub fn domInteractive(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.domInteractive" }
+    pub fn domContentLoadedEventStart(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.domContentLoadedEventStart" }
+    pub fn domContentLoadedEventEnd(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.domContentLoadedEventEnd" }
+    pub fn domComplete(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.domComplete" }
+    pub fn loadEventStart(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.loadEventStart" }
+    pub fn loadEventEnd(self ∈ browser.PerformanceNavigationTiming) (F64) { host expr "${self}.loadEventEnd" }
+    pub fn type(self ∈ browser.PerformanceNavigationTiming) (browser.NavigationTimingType) { host expr "${self}.type" }
+    pub fn redirectCount(self ∈ browser.PerformanceNavigationTiming) (0..65535) { host expr "${self}.redirectCount" }
+    pub fn toJSON(self ∈ browser.PerformanceNavigationTiming) (browser.Value) { host expr "${self}.toJSON()" }
+}
+
+module browser/PerformanceTiming {
+    pub fn navigationStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.navigationStart" }
+    pub fn unloadEventStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.unloadEventStart" }
+    pub fn unloadEventEnd(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.unloadEventEnd" }
+    pub fn redirectStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.redirectStart" }
+    pub fn redirectEnd(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.redirectEnd" }
+    pub fn fetchStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.fetchStart" }
+    pub fn domainLookupStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.domainLookupStart" }
+    pub fn domainLookupEnd(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.domainLookupEnd" }
+    pub fn connectStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.connectStart" }
+    pub fn connectEnd(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.connectEnd" }
+    pub fn secureConnectionStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.secureConnectionStart" }
+    pub fn requestStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.requestStart" }
+    pub fn responseStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.responseStart" }
+    pub fn responseEnd(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.responseEnd" }
+    pub fn domLoading(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.domLoading" }
+    pub fn domInteractive(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.domInteractive" }
+    pub fn domContentLoadedEventStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.domContentLoadedEventStart" }
+    pub fn domContentLoadedEventEnd(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.domContentLoadedEventEnd" }
+    pub fn domComplete(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.domComplete" }
+    pub fn loadEventStart(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.loadEventStart" }
+    pub fn loadEventEnd(self ∈ browser.PerformanceTiming) (0..2^53-1) { host expr "${self}.loadEventEnd" }
+    pub fn toJSON(self ∈ browser.PerformanceTiming) (browser.Value) { host expr "${self}.toJSON()" }
+}
+

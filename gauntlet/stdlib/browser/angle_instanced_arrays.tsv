@@ -1,0 +1,4 @@
+ANGLE_instanced_arrays	interface ANGLE_instanced_arrays {};	interface ANGLE_instanced_arrays {
+ANGLE_instanced_arrays.drawArraysInstancedANGLE	undefined drawArraysInstancedANGLE(GLenum mode, GLint first, GLsizei count, GLsizei primcount);	drawArraysInstancedANGLE(mode: GLenum, first: GLint, count: GLsizei, primcount: GLsizei): void;
+ANGLE_instanced_arrays.drawElementsInstancedANGLE	undefined drawElementsInstancedANGLE(GLenum mode, GLsizei count, GLenum type, GLintptr offset, GLsizei primcount);	drawElementsInstancedANGLE(mode: GLenum, count: GLsizei, type: GLenum, offset: GLintptr, primcount: GLsizei): void;
+ANGLE_instanced_arrays.vertexAttribDivisorANGLE	undefined vertexAttribDivisorANGLE(GLuint index, GLuint divisor);	vertexAttribDivisorANGLE(index: GLuint, divisor: GLuint): void;

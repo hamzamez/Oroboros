@@ -1,0 +1,9 @@
+CompressionFormat	enum CompressionFormat { "brotli", "deflate", "deflate-raw", "gzip" };	type CompressionFormat = "brotli" | "deflate" | "deflate-raw" | "gzip";
+CompressionStream	interface CompressionStream {};	interface CompressionStream extends GenericTransformStream {
+CompressionStream.new	constructor(CompressionFormat format);	new(format: CompressionFormat): CompressionStream;
+CompressionStream.readable	readonly attribute ReadableStream readable;	readonly readable: ReadableStream<Uint8Array<ArrayBuffer>>;
+CompressionStream.writable	readonly attribute WritableStream writable;	readonly writable: WritableStream<BufferSource>;
+DecompressionStream	interface DecompressionStream {};	interface DecompressionStream extends GenericTransformStream {
+DecompressionStream.new	constructor(CompressionFormat format);	new(format: CompressionFormat): DecompressionStream;
+DecompressionStream.readable	readonly attribute ReadableStream readable;	readonly readable: ReadableStream<Uint8Array<ArrayBuffer>>;
+DecompressionStream.writable	readonly attribute WritableStream writable;	readonly writable: WritableStream<BufferSource>;

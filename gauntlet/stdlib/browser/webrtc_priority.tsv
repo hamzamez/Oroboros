@@ -1,0 +1,1 @@
+RTCPriorityType	enum RTCPriorityType { "very-low", "low", "medium", "high" };	type RTCPriorityType = "high" | "low" | "medium" | "very-low";

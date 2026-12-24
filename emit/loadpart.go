@@ -28,7 +28,8 @@ import (
 // THE COMPILER IS A CLIENT OF THE TARGET TOO: it asks for llvm/isa's divq and adc by name, does with less where a target has none, and says nothing, so with that file left out three programs of 58 on windows were written another way and none was refused. What it names is mentioned by every
 // program (compilerMentions).
 //
-// A REFUSAL IS THE WHOLE TARGET'S. A message may say what else there is, and a program that is refused on a part is asked again of the whole (cmd/gen, cmd/build), so no program is refused for what was left out and no message changes.
+// A REFUSAL ON A PART IS THE WHOLE'S (partrefusal-2026-12-24). The part is closed: upward too, a set it has bringing every set that an axiom puts it in, wherever the axiom stands (above), so with A and C it has each B between them. What it says of D's names is then what the
+// whole says, a refusal as an acceptance. Only a target that does not load is asked again whole, since what is wrong with it may be in what is left out. ORO_PART asks every refusal again, and says where the two differ.
 
 // part is what a load reads of the target's folders: the files it leaves out, and of others the text it reads instead of the whole; base names what every program reads, the same for each. Nil is all of it.
 type part struct {
@@ -40,14 +41,14 @@ type part struct {
 	key     string
 }
 
-// LoadTargetFor is LoadTargetLayers restricted to what the program src mentions, or the whole, and whether anything was left out.
+// LoadTargetFor is LoadTargetLayers restricted to what the program src mentions, or the whole, and whether the whole is to be asked where the program is refused: where this load failed.
 func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Target, bool, error) {
 	var p *part
 	if !whole && !PlantLoadsWhole {
 		p = partFor(src, name, dirs, libDirs)
 	}
 	tg, err := loadLayers(p, name, dirs, libDirs)
-	return tg, p != nil, err
+	return tg, p != nil && (err != nil || os.Getenv("ORO_PART") != ""), err
 }
 
 // PartKey names the part of a target that src mentions, so that programs of one part share its load.
@@ -114,8 +115,8 @@ func PartRefused(src string, part, whole error) {
 // PlantLoadsWhole loads the whole target for every program, as before.
 var PlantLoadsWhole bool
 
-// PlantPartRefusalStands takes a refusal on a part for the program's (TestAProgramIsRefusedByTheWholeTarget).
-var PlantPartRefusalStands bool
+// PlantAboveElsewhereUnread leaves out an axiom of a set that stands in another module's file (TestAPartHasWhatIsBetween).
+var PlantAboveElsewhereUnread bool
 
 // fragmentText is a library file's text where it is a fragment, and whether it is. A load asks it of every file of a folder three times over (saysNothing, programMentions, libraryFragments), and a program at the top of a large folder read all of it each time;
 // a file is read once a process while its size and its time of writing stand, as a load is kept (loadKey).
@@ -398,6 +399,8 @@ type reached struct {
 	says    []func()           // what is left to follow
 	own     map[string]bool    // the words of the declarations kept from here on, nil for none
 	takers  []taker            // who takes each kind, of all the target
+	// elsewhere are, by a module, the axioms of its sets that stand in another's file
+	elsewhere map[string][]taker
 }
 
 func (r *reached) text(s string, in *modText) {
@@ -428,6 +431,11 @@ func (r *reached) keep(d *decl) {
 	d.kept = true
 	if r.own != nil {
 		r.own[d.name] = true
+	}
+	for _, t := range r.elsewhere[d.in.path] {
+		if t.kind == d.name {
+			r.says = append(r.says, func() { r.path(t.module) })
+		}
 	}
 	if !PlantPartNotClosed {
 		r.says = append(r.says, func() {
@@ -524,7 +532,7 @@ func (r *reached) follow() {
 
 // partFor is what src needs of the target's folders, nil where that is all of it.
 func partFor(src, name string, dirs, libDirs []string) *part {
-	r := &reached{owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
+	r := &reached{elsewhere: map[string][]taker{}, owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
 	base := sha256.New() // of what every program reads
 	var files []*partFile
 	var always []string
@@ -545,7 +553,15 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 					return nil
 				}
 				ms, takers, text := ix.modules(p, e)
-				r.takers = append(r.takers, takers...)
+				for _, t := range takers {
+					if t.above {
+						if !PlantAboveElsewhereUnread {
+							r.elsewhere[t.of] = append(r.elsewhere[t.of], t)
+						}
+						continue
+					}
+					r.takers = append(r.takers, t)
+				}
 				if len(ms) > 0 {
 					f := &partFile{path: p, mods: ms}
 					files = append(files, f)

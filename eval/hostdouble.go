@@ -27,7 +27,7 @@ func (e *ev) noHostObject(op string, as []Val) {
 		return
 	}
 	for i, a := range as {
-		if ty, ok := e.hostGiven(a); ok && ty != "" && !e.languagesOwn(ty) && !e.tg.Agrees(ty, "int") && !e.tg.Agrees(ty, core.F64Name) {
+		if ty, ok := e.hostGiven(a); ok && ty != "" && ty != "string" && core.ArrayElem(ty) == "" && !e.languagesOwn(ty) && !e.tg.Agrees(ty, "int") && !e.tg.Agrees(ty, core.F64Name) {
 			e.refuse("in argument %d of %s: %s is the host's %s, and a number is required here: only the host's functions read what the host made", i+1, core.ShowName(op), e.nameOf(a), core.ShowSet(ty))
 		}
 	}

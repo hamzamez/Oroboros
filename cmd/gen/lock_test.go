@@ -142,7 +142,8 @@ func TestWhatACallTakes(t *testing.T) {
 		{"pub fn close(t ∈ T) (Int) pure where t ↦ _ { host expr \"${t}.Len()\" import \"bytes\" }", "taking is an effect"},
 		{"pub fn close(t ∈ T) (Int) where t ↦ _ ensure t' ↦ _ { host expr \"${t}.Len()\" import \"bytes\" }", "gives it back"},
 	} {
-		if err := probe(kinds + "    " + c.decl + "\n}\n")("n"); err == nil || !strings.Contains(err.Error(), c.why) {
+		if err := probe(kinds + "    " + c.decl + "\n}\n")("P.close(n)"); err == nil || // a declaration a program names is read, and no other (ADR 0275)
+			!strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: want %q, got %v", c.decl, c.why, err)
 		}
 	}

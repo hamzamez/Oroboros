@@ -8,6 +8,7 @@ import "github.com/hamzamez/oroboros/core"
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":              &PlantATextIsAView,
+		"PlantAboveElsewhereUnread":      &PlantAboveElsewhereUnread,
 		"PlantAboveUnread":               &PlantAboveUnread,
 		"PlantAbsentUnchecked":           &PlantAbsentUnchecked,
 		"PlantAddressCovariant":          &PlantAddressCovariant,
@@ -111,7 +112,6 @@ func init() {
 		"PlantPartNotClosed":             &PlantPartNotClosed,
 		"PlantPartOfItsOwnName":          &PlantPartOfItsOwnName,
 		"PlantPartOutsideKey":            &PlantPartOutsideKey,
-		"PlantPartRefusalStands":         &PlantPartRefusalStands,
 		"PlantPartWithoutTakers":         &PlantPartWithoutTakers,
 		"PlantPastWordAccepted":          &PlantPastWordAccepted,
 		"PlantPayloadUnbound":            &PlantPayloadUnbound,

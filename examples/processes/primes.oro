@@ -1,0 +1,35 @@
+// THE PRIMES AS A CHAIN OF PROCESSES (Hoare, Communicating Sequential Processes, 1978 §6.1; McIlroy's sieve): each holds one prime, the first number it was sent, and sends on what that prime does not
+// divide, to the next of the chain, which it begins when it has something for it. No number of processes is written: there is one for each prime.
+use io
+use int
+
+set ToSieve = 'number(2..100000) ∪ 'end
+set ToMain  = 'prime(2..100000) ∪ 'done
+
+fn sieve(out ∈ Address(ToMain)) () receive ToSieve {
+    receive {
+        'end -> send(out, 'done)
+        'number(p) -> {
+            send(out, 'prime(p))
+            next = start(sieve(out))
+            loop {
+                receive {
+                    'number(n) -> { if n % p != 0 { send(next, 'number(n)) } else { () }; again() }
+                    'end -> send(next, 'end)
+                }
+            }
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    first = start(sieve(self))
+    loop n = 2 { n > 300 -> (); else -> { send(first, 'number(n)); again(n + 1) } }
+    send(first, 'end)
+    loop count = 0, last = 2 {
+        receive {
+            'prime(p) -> again((count + 1) % 1000, p)
+            'done     -> ignore(io.print_line(int.decimal(count) ++ " primes, the last " ++ int.decimal(last)))
+        }
+    }
+}

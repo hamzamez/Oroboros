@@ -231,7 +231,8 @@ func (e *ev) suspend(c App, en *env) (string, []Val) {
 		made.Takes = e.takesOf(call[0])
 	}
 	d := core.Fn(ps, core.App(call[0], call[1:]...))
-	key := made.Takes + "|" + strings.Join(l.s.tys, "|") + "|" + d.String()
+	text := d.String()
+	key := made.Takes + "|" + strings.Join(l.s.tys, "|") + "|" + text
 	if n, ok := e.prog.suspended[key]; ok {
 		return n, given
 	}
@@ -240,7 +241,7 @@ func (e *ev) suspend(c App, en *env) (string, []Val) {
 		base = e.fname
 	}
 	n := base + core.BegunSuffix + strconv.Itoa(len(e.prog.suspended)+1)
-	if len(e.prog.suspended) >= 1000 {
+	if e.prog.begunText += len(text); len(e.prog.suspended) >= 1000 || e.prog.begunText > 1<<20 { // each may be twice the last
 		e.refuse("`start(%s(…))`: a process begins one with a larger function, and that another, without end: a function given to a process that begins itself is one of finitely many (spec/processes.md §3)", startedName(fn))
 	}
 	if e.prog.suspended == nil {

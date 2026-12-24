@@ -674,6 +674,39 @@ fn writes(b ∈ Array(0..9) inout) () { b[0] := 1 }
 	}
 }
 
+// A PROCESS MAY BEGIN ANOTHER OF ITSELF: `start(f(x))` calls no f, so nothing is unfolded without end and ADR 0014's reason does not reach it. A call is refused as before, beside a start or through another's.
+func TestAProcessBeginsAnotherOfItself(t *testing.T) {
+	planted.Beside(t)
+	const link = `use go/fmt
+fn link(n ∈ 0..100, back ∈ Address(0..5050)) () receive 0..5050 {
+    if n == 0 { send(back, 0) } else { ignore(start(link(n - 1, self))); receive { s -> if s + n <= 5050 { send(back, s + n) } else { () } } }
+}
+export fn main() () receive 0..5050 { ignore(start(link(100, self))); receive { s -> fmt.Println(s) } }
+`
+	only(t, "a chain", runs(t, link, 20), "5050")
+	only(t, "each begins the other", runs(t, `use go/fmt
+fn even(n ∈ 0..50, to ∈ Address(Bool)) () { if n == 0 { send(to, true) } else { ignore(start(odd(n - 1, to))) } }
+fn odd(n ∈ 0..50, to ∈ Address(Bool)) () { if n == 0 { send(to, false) } else { ignore(start(even(n - 1, to))) } }
+export fn main() () receive Bool { ignore(start(even(37, self))); receive { b -> if b { fmt.Println(1) } else { fmt.Println(0) } } }
+`, 20), "0")
+	refused(t, "a call beside a start", strings.Replace(link, "send(back, 0)", "link(0, back)", 1), "link is recursive")
+	refused(t, "a call through what is begun with", `use go/fmt
+fn up(n ∈ 0..9) (0..9) { ignore(start(say(up(n)))); n }
+fn say(n ∈ 0..9) () { fmt.Println(n) }
+export fn main() () { ignore(up(1)) }
+`, "up")
+	refused(t, "a function larger each time", `use go/fmt
+fn more(f ∈ fn() ()) () { ignore(start(more(fn() { f(); f() }))) }
+export fn main() () { ignore(start(more(fn() { fmt.Println(1) }))) }
+`, "a larger function, and that another, without end")
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantBegunIsCalled = true
+	defer func() { core.PlantBegunIsCalled = false }()
+	refused(t, "planted, what is begun is called", link, "link is recursive")
+}
+
 // A PROCESS WAITS (ADR 0277): a wait is the identity of the meaning, so in the world its runs are those without it; made into one function, a process goes on in the order of the times, not before its own, and what it is sent meanwhile waits.
 func TestAProcessWaits(t *testing.T) {
 	planted.Beside(t)

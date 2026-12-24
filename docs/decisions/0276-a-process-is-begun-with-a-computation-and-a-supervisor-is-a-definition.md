@@ -14,6 +14,7 @@ A supervisor is given what it begins, and begins it again. `start(child())` was 
 3. **What it holds is of the set it is handed to.** `fn() { worker(n, p) }` hands n to a parameter of 0..100, so n ∈ 0..100 is owed where the process is begun, and known in it. It is the function's precondition said of what it holds.
 4. **Who receives is who runs.** A function given to another is called under that one's clause (0272), asked at the call; `receive` and `watch` written in a λ that is given away are refused, being of the writer's messages. `self` is a name its header binds, so in such a λ it is still the writer's address.
 5. **`supervise.keep(most, child)`** is a definition of the library, twelve lines of `start`, `watch`, `receive` and a count. Erlang's strategies are how it is nested: *one for one*, each child its own; *one for all*, a process that begins several, watches them and crashes where one does, each of them watching it; *rest for one*, a group of a child and the keep of the rest.
+6. **A process may begin another of itself** (hamza, 2026-12-24), or two each other: `fn sieve(out) { … start(sieve(out)) … }`. `start(f(x))` calls no f, so nothing is unfolded, and ADR 0014's reason, that a cycle of δ has no normal form, does not reach it. A call of itself is refused as it was. What does not end is a function given that is larger each time, one more definition each, and that is refused. How many processes there are is not bounded, as it is not for a `start` in a loop.
 
 ## Why not
 
@@ -21,7 +22,6 @@ A supervisor is given what it begins, and begins it again. `start(child())` was 
 - **A function value sent in a message**: it would need a representation, a code pointer and a record. Nothing asks for it: what is begun is known where it is begun, and staging makes one definition for each.
 - **`one_for_all` and `rest_for_one` as functions of the library**: each takes a list of functions of different kinds, and is three lines of the program's own.
 - **The count within a time**, Erlang's *intensity*: a run would then be a function of the clock. The count is of the keeper's life. Whoever wants the other has a keeper of keepers, or the clock.
-- **A process that begins another of itself**, `fn down(n) { … start(down(n - 1)) }`, is still refused as recursion. Nothing is unfolded there, so ADR 0014's reason does not reach it; it is set aside for hamza, with what bounds the number of processes.
 
 ## Consequences
 

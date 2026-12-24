@@ -15,11 +15,12 @@ import (
 func TestTheProgramsOfProcesses(t *testing.T) {
 	planted.Beside(t)
 	want := map[string]string{
-		"room":  "1 hello 2 hello 2 anyone?",
-		"total": "4340 and 20 lines lost",
-		"front": "twelve are answered read 14",
-		"group": "the sum is 10 begun 4 times",
-		"late":  "a: read in 20 c: read in 100 b: not in 300",
+		"room":   "1 hello 2 hello 2 anyone?",
+		"total":  "4340 and 20 lines lost",
+		"front":  "twelve are answered read 14",
+		"group":  "the sum is 10 begun 4 times",
+		"primes": "62 primes, the last 293",
+		"late":   "a: read in 20 c: read in 100 b: not in 300",
 	}
 	says := func(name, target string) (string, error) {
 		src, err := os.ReadFile(filepath.Join("..", "..", "examples", "processes", name+".oro"))

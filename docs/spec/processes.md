@@ -72,6 +72,7 @@ An address is in `Shared` whatever its M is.
 ```
 
 - `start` and `send` stand in any function; `receive`, `self` and `watch` only under a clause, and a call of a function with a clause only under the same one.
+- **A process may begin another of itself**, or two each other: `start(f(x))` calls no f, so no definition is in terms of itself there (0276 item 6, `examples/processes/primes.oro`). How many there are is bounded by nothing.
 - What `start` is given is **a call**, of a definition whose result is `()`†, or of a function. The arguments are computed by the process that starts it. **A function among them, or called, crosses as what it holds does**: each of those is in `Shared`, and of the set the function hands it to, `fn() { f(x) }` owing x ∈ S where it is started (0276). Its `self` is its writer's; a `receive` in it is refused, and a definition it calls is under the clause of who runs it. A function with no clause may be started: its address is in `Address(∅)`†, so it can be watched and be sent nothing.
 - A `receive` need not cover M. A message of M that no `receive` of the process has an arm for is reported by `oro check`†, since it would wait for ever.
 - A λ given to a host, and a function whose calls may overlap, are under no clause: a host's thread is no process of the program.

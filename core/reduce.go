@@ -1128,7 +1128,7 @@ func namesIt(t *Term, q string) bool {
 	if t.Kind == KName && t.Name == q {
 		return true
 	}
-	return slices.ContainsFunc(t.Kids, func(k *Term) bool { return namesIt(k, q) })
+	return slices.ContainsFunc(called(t), func(k *Term) bool { return namesIt(k, q) })
 }
 
 // CheckSpread refuses a module that defines the language's spread.
@@ -1828,7 +1828,7 @@ func (e *Env) reaches(from, target string, seen map[string]bool) bool {
 		case KInt, KDec, KStr, KBool:
 			return false
 		}
-		for _, k := range t.Kids {
+		for _, k := range called(t) {
 			if walk(k) {
 				return true
 			}
@@ -1837,6 +1837,28 @@ func (e *Env) reaches(from, target string, seen map[string]bool) bool {
 	}
 	return walk(body)
 }
+
+// called is the parts of t a run of it computes. `start(f(x…))` computes x… and does not call f: what is begun is its own process, a function of the program and never unfolded,
+// so a definition may begin another of itself, `fn down(n) { … start(down(n - 1)) … }`, and δ meets no cycle there (ADR 0014, 0276).
+func called(t *Term) []*Term {
+	if c := begun(t); c != nil && !PlantBegunIsCalled {
+		if c.Kids[0].Kind == KName {
+			return c.Kids[1:]
+		}
+	}
+	return t.Kids
+}
+
+// begun is the call a `start` is given, nil where t is no start of one.
+func begun(t *Term) *Term {
+	if t.Kind != KApp || len(t.Kids) != 2 || t.Kids[0].Kind != KName || t.Kids[0].Name != StartName || t.Kids[1].Kind != KApp {
+		return nil
+	}
+	return t.Kids[1]
+}
+
+// PlantBegunIsCalled takes what a process begins for what it calls, so a definition that begins another of itself is recursion (TestAProcessBeginsAnotherOfItself).
+var PlantBegunIsCalled bool
 
 // CheckDefs enforces the one restriction that makes δ safe without a side
 // condition of its own (effects.md §4). Unfolding copies a definition's body to

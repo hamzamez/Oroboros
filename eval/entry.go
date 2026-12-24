@@ -17,6 +17,7 @@ import (
 // Program is a program being staged for a target.
 type Program struct {
 	all       *refusals               // where every refusal is kept, of a program being asked for all of them (others.go)
+	begunText int                     // how much text those are
 	suspended map[string]string       // the definitions a started function is, by its text and what it holds (suspend.go)
 	reach     map[string]bool         // what the entry points name, themselves or through what they name (reached)
 	coded     map[string]bool         // the definitions a call of constants to which was code (ofConstants)

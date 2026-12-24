@@ -140,10 +140,11 @@ module llvm {
     // finiteness and a divisor not zero are the rounding's own obligations,
     // decided where the program writes it, so ±∞, NaN and −0 are never made.
     // The four are the target's own: called by a program, none owes that its result is finite.
-    fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "fadd ${a}, ${b:v}" }
-    fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "fsub ${a}, ${b:v}" }
-    fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "fmul ${a}, ${b:v}" }
-    fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "fdiv ${a}, ${b:v}" }
+    // (`_n`, on numbers: floating.oro has each instruction as it is, on every double.)
+    fn fadd_n(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "fadd ${a}, ${b:v}" }
+    fn fsub_n(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "fsub ${a}, ${b:v}" }
+    fn fmul_n(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "fmul ${a}, ${b:v}" }
+    fn fdiv_n(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "fdiv ${a}, ${b:v}" }
     // An integer within ±2⁵³ is a double, so `sitofp` of it is exact: its
     // rounding is itself.
     pub fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "sitofp ${n} to double" }

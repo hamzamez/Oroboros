@@ -1,0 +1,161 @@
+// Σ_LLVM'S FLOATING OPERATIONS, WHOLE (ADR 0291 item 7, ADR 0080 item 7; LangRef 23, "Binary Operations", "Conversion Operations",
+// "Other Operations", "Standard C/C++ Library Intrinsics", "Floating-Point Min/Max Intrinsics", "Floating-Point Test Intrinsics").
+// Declared by hand as they are: each is total on IEEE 754's values, NaN, ±∞ and −0 among them, so its sets are the host's, `llvm.double`
+// and `llvm.float`, which a number of F64 lies in and `num.of_double` leads back from. A conversion whose result may be poison takes a
+// number and says where it is defined.
+//
+//   (use llvm)   llvm.fadd(a, b)   llvm.sqrt(x)   llvm.sin_float(x)
+//
+// NAMES: LLVM's own, `llvm.sqrt.f64` being `llvm.sqrt`, and at `float` the name and `_float`.
+// A `float` is held as the double that it is (ADR 0291 item 5), so each operation at float narrows what it takes, exactly, and widens what
+// it gives; LLVM takes the pairs between two of them away.
+// THE C FUNCTION AN INTRINSIC BECOMES, where the triple has no instruction for it, is in its `import`, and is ucrtbase's: asked of clang on
+// x86-64, on its v3 level and on i686 (float-2026-12-24). How near its answer is to the real function's is the C library's, and nothing is claimed of it.
+//
+// NOT HERE, and why: `exp10`, `roundeven` and `sincospi`, which no C library of Windows has (`rint` is `roundeven` in the default rounding,
+// the only one a program runs in); `half`, `bfloat` and `fp128`, whose conversions are a C runtime's we do not link; the constrained
+// intrinsics, for another rounding or a trap that no program sets; the fast-math flags, under which an operation has no one value; `fcmp
+// true` and `fcmp false`, which are constants; the vectors' reductions.
+module llvm {
+    // ---- arithmetic: IEEE 754's, rounded to nearest. `frem` is C's fmod, exact, of the sign of a.
+    pub fn fadd(a ∈ double, b ∈ double) (double) pure { host expr "fadd ${a}, ${b:v}" }
+    pub fn fadd_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = fadd float %n0${#}, %n1${#}\n${r} = fpext float %m${#} to double" }
+    pub fn fsub(a ∈ double, b ∈ double) (double) pure { host expr "fsub ${a}, ${b:v}" }
+    pub fn fsub_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = fsub float %n0${#}, %n1${#}\n${r} = fpext float %m${#} to double" }
+    pub fn fmul(a ∈ double, b ∈ double) (double) pure { host expr "fmul ${a}, ${b:v}" }
+    pub fn fmul_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = fmul float %n0${#}, %n1${#}\n${r} = fpext float %m${#} to double" }
+    pub fn fdiv(a ∈ double, b ∈ double) (double) pure { host expr "fdiv ${a}, ${b:v}" }
+    pub fn fdiv_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = fdiv float %n0${#}, %n1${#}\n${r} = fpext float %m${#} to double" }
+    pub fn frem(a ∈ double, b ∈ double) (double) pure { host expr "frem ${a}, ${b:v}" import "declare dllimport double @fmod(double, double)" lib "ucrtbase" }
+    pub fn frem_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = frem float %n0${#}, %n1${#}\n${r} = fpext float %m${#} to double" import "declare dllimport float @fmodf(float, float)\ndeclare dllimport double @fmod(double, double)" lib "ucrtbase" }
+    pub fn fneg(x ∈ double) (double) pure { host expr "fneg ${x}" }
+    pub fn fneg_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = fneg float %n0${#}\n${r} = fpext float %m${#} to double" }
+    // `fma` is a·b + c rounded once; `fmuladd` is that or fmul and fadd, as is faster on the machine, so its value is the triple's.
+    pub fn fma(a ∈ double, b ∈ double, c ∈ double) (double) pure { host expr "call double @llvm.fma.f64(${a}, ${b}, ${c})" import "declare double @llvm.fma.f64(double, double, double)\ndeclare dllimport double @fma(double, double, double)" lib "ucrtbase" }
+    pub fn fma_float(a ∈ float, b ∈ float, c ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%n2${#} = fptrunc double ${c:v} to float\n%m${#} = call float @llvm.fma.f32(float %n0${#}, float %n1${#}, float %n2${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.fma.f32(float, float, float)\ndeclare dllimport float @fmaf(float, float, float)\ndeclare dllimport double @fma(double, double, double)" lib "ucrtbase" }
+    pub fn fmuladd(a ∈ double, b ∈ double, c ∈ double) (double) pure { host expr "call double @llvm.fmuladd.f64(${a}, ${b}, ${c})" import "declare double @llvm.fmuladd.f64(double, double, double)" }
+    pub fn fmuladd_float(a ∈ float, b ∈ float, c ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%n2${#} = fptrunc double ${c:v} to float\n%m${#} = call float @llvm.fmuladd.f32(float %n0${#}, float %n1${#}, float %n2${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.fmuladd.f32(float, float, float)" }
+    // ---- comparisons: `o` ordered, false where one is NaN; `u` unordered, true there.
+    pub fn fcmp_oeq(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp oeq ${a}, ${b:v}" }
+    pub fn fcmp_ogt(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp ogt ${a}, ${b:v}" }
+    pub fn fcmp_oge(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp oge ${a}, ${b:v}" }
+    pub fn fcmp_olt(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp olt ${a}, ${b:v}" }
+    pub fn fcmp_ole(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp ole ${a}, ${b:v}" }
+    pub fn fcmp_one(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp one ${a}, ${b:v}" }
+    pub fn fcmp_ord(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp ord ${a}, ${b:v}" }
+    pub fn fcmp_ueq(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp ueq ${a}, ${b:v}" }
+    pub fn fcmp_ugt(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp ugt ${a}, ${b:v}" }
+    pub fn fcmp_uge(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp uge ${a}, ${b:v}" }
+    pub fn fcmp_ult(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp ult ${a}, ${b:v}" }
+    pub fn fcmp_ule(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp ule ${a}, ${b:v}" }
+    pub fn fcmp_une(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp une ${a}, ${b:v}" }
+    pub fn fcmp_uno(a ∈ double, b ∈ double) (Bool) pure { host expr "fcmp uno ${a}, ${b:v}" }
+    // (at float a comparison is the double's: `fpext` keeps the order and NaN.)
+    // ---- conversions. A number's first: from an integer it is the nearest, once, and to one the part before the point, poison where that is past the integer's type.
+    pub fn sitofp(n ∈ Word) (r ∈ F64) pure ensure r == round(F64, n) { host expr "sitofp ${n} to double" }
+    pub fn uitofp(n ∈ 0..2^64-1) (r ∈ F64) pure ensure r == round(F64, n) { host expr "uitofp ${n} to double" }
+    pub fn sitofp_float(n ∈ Word) (r ∈ float(2, 24, -126, 127)) pure ensure r == round(float(2, 24, -126, 127), n) { host expr "%m${#} = sitofp ${n} to float\n${r} = fpext float %m${#} to double" }
+    pub fn uitofp_float(n ∈ 0..2^64-1) (r ∈ float(2, 24, -126, 127)) pure ensure r == round(float(2, 24, -126, 127), n) { host expr "%m${#} = uitofp ${n} to float\n${r} = fpext float %m${#} to double" }
+    pub fn fptosi(x ∈ F64) (r ∈ Word) pure where -2^63 <= x && x < 2^63 ensure -1 < x - r && x - r < 1 { host expr "fptosi ${x} to i64" }
+    pub fn fptoui(x ∈ F64) (r ∈ 0..2^64-1) pure where -1 < x && x < 2^64 ensure -1 < x - r && x - r < 1 { host expr "fptoui ${x} to i64" }
+    // the saturating ones are total: past an end, the end; NaN, 0.
+    pub fn fptosi_sat(x ∈ double) (Word) pure { host expr "call i64 @llvm.fptosi.sat.i64.f64(${x})" import "declare i64 @llvm.fptosi.sat.i64.f64(double)" }
+    pub fn fptoui_sat(x ∈ double) (0..2^64-1) pure { host expr "call i64 @llvm.fptoui.sat.i64.f64(${x})" import "declare i64 @llvm.fptoui.sat.i64.f64(double)" }
+    // between the two formats, and between a double or a float and its bits, IEEE 754's interchange format; a NaN's bits are the machine's to choose where it crosses.
+    pub fn fptrunc(x ∈ double) (r ∈ float) pure { host expr "%m${#} = fptrunc ${x} to float\n${r} = fpext float %m${#} to double" }
+    pub fn to_bits(x ∈ double) (0..2^64-1) pure { host expr "bitcast ${x} to i64" }
+    pub fn from_bits(b ∈ 0..2^64-1) (double) pure { host expr "bitcast ${b} to double" }
+    pub fn to_bits_float(x ∈ float) (r ∈ 0..2^32-1) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = bitcast float %n0${#} to i32\n${r} = zext i32 %m${#} to i64" }
+    pub fn from_bits_float(b ∈ 0..2^32-1) (r ∈ float) pure { host expr "%n${#} = trunc ${b} to i32\n%m${#} = bitcast i32 %n${#} to float\n${r} = fpext float %m${#} to double" }
+    // ---- the sign, and the smaller and the larger: `minnum` gives the number where one is NaN, `minimum` gives NaN and takes −0 below +0, `minimumnum` gives the number and takes −0 below +0.
+    pub fn fabs(x ∈ double) (double) pure { host expr "call double @llvm.fabs.f64(${x})" import "declare double @llvm.fabs.f64(double)" }
+    pub fn fabs_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.fabs.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.fabs.f32(float)" }
+    pub fn copysign(x ∈ double, sign ∈ double) (double) pure { host expr "call double @llvm.copysign.f64(${x}, ${sign})" import "declare double @llvm.copysign.f64(double, double)" }
+    pub fn copysign_float(x ∈ float, sign ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%n1${#} = fptrunc double ${sign:v} to float\n%m${#} = call float @llvm.copysign.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.copysign.f32(float, float)" }
+    pub fn minnum(a ∈ double, b ∈ double) (double) pure { host expr "call double @llvm.minnum.f64(${a}, ${b})" import "declare double @llvm.minnum.f64(double, double)" }
+    pub fn minnum_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = call float @llvm.minnum.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.minnum.f32(float, float)" }
+    pub fn maxnum(a ∈ double, b ∈ double) (double) pure { host expr "call double @llvm.maxnum.f64(${a}, ${b})" import "declare double @llvm.maxnum.f64(double, double)" }
+    pub fn maxnum_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = call float @llvm.maxnum.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.maxnum.f32(float, float)" }
+    pub fn minimum(a ∈ double, b ∈ double) (double) pure { host expr "call double @llvm.minimum.f64(${a}, ${b})" import "declare double @llvm.minimum.f64(double, double)" }
+    pub fn minimum_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = call float @llvm.minimum.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.minimum.f32(float, float)" }
+    pub fn maximum(a ∈ double, b ∈ double) (double) pure { host expr "call double @llvm.maximum.f64(${a}, ${b})" import "declare double @llvm.maximum.f64(double, double)" }
+    pub fn maximum_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = call float @llvm.maximum.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.maximum.f32(float, float)" }
+    pub fn minimumnum(a ∈ double, b ∈ double) (double) pure { host expr "call double @llvm.minimumnum.f64(${a}, ${b})" import "declare double @llvm.minimumnum.f64(double, double)" }
+    pub fn minimumnum_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = call float @llvm.minimumnum.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.minimumnum.f32(float, float)" }
+    pub fn maximumnum(a ∈ double, b ∈ double) (double) pure { host expr "call double @llvm.maximumnum.f64(${a}, ${b})" import "declare double @llvm.maximumnum.f64(double, double)" }
+    pub fn maximumnum_float(a ∈ float, b ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${a:v} to float\n%n1${#} = fptrunc double ${b:v} to float\n%m${#} = call float @llvm.maximumnum.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.maximumnum.f32(float, float)" }
+    // ---- to a whole number, as a double: down, up, toward 0, to the nearest even (`rint`, `nearbyint`, which is silent), and to the nearest away from 0 (`round`).
+    pub fn floor(x ∈ double) (double) pure { host expr "call double @llvm.floor.f64(${x})" import "declare double @llvm.floor.f64(double)\ndeclare dllimport double @floor(double)" lib "ucrtbase" }
+    pub fn floor_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.floor.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.floor.f32(float)\ndeclare dllimport float @floorf(float)\ndeclare dllimport double @floor(double)" lib "ucrtbase" }
+    pub fn ceil(x ∈ double) (double) pure { host expr "call double @llvm.ceil.f64(${x})" import "declare double @llvm.ceil.f64(double)\ndeclare dllimport double @ceil(double)" lib "ucrtbase" }
+    pub fn ceil_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.ceil.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.ceil.f32(float)\ndeclare dllimport float @ceilf(float)\ndeclare dllimport double @ceil(double)" lib "ucrtbase" }
+    pub fn trunc(x ∈ double) (double) pure { host expr "call double @llvm.trunc.f64(${x})" import "declare double @llvm.trunc.f64(double)\ndeclare dllimport double @trunc(double)" lib "ucrtbase" }
+    pub fn trunc_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.trunc.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.trunc.f32(float)\ndeclare dllimport float @truncf(float)\ndeclare dllimport double @trunc(double)" lib "ucrtbase" }
+    pub fn rint(x ∈ double) (double) pure { host expr "call double @llvm.rint.f64(${x})" import "declare double @llvm.rint.f64(double)\ndeclare dllimport double @rint(double)" lib "ucrtbase" }
+    pub fn rint_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.rint.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.rint.f32(float)\ndeclare dllimport float @rintf(float)\ndeclare dllimport double @rint(double)" lib "ucrtbase" }
+    pub fn nearbyint(x ∈ double) (double) pure { host expr "call double @llvm.nearbyint.f64(${x})" import "declare double @llvm.nearbyint.f64(double)\ndeclare dllimport double @nearbyint(double)" lib "ucrtbase" }
+    pub fn nearbyint_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.nearbyint.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.nearbyint.f32(float)\ndeclare dllimport float @nearbyintf(float)\ndeclare dllimport double @nearbyint(double)" lib "ucrtbase" }
+    pub fn round(x ∈ double) (double) pure { host expr "call double @llvm.round.f64(${x})" import "declare double @llvm.round.f64(double)\ndeclare dllimport double @round(double)" lib "ucrtbase" }
+    pub fn round_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.round.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.round.f32(float)\ndeclare dllimport float @roundf(float)\ndeclare dllimport double @round(double)" lib "ucrtbase" }
+    // ---- to the nearest integer, halves away from 0 and halves to even. Unspecified past the word, so a number inside it is asked.
+    pub fn llround(x ∈ F64) (r ∈ Word) pure where -2^63 <= x && x < 2^63 ensure -1 <= 2 * (x - r) && 2 * (x - r) <= 1 { host expr "call i64 @llvm.llround.i64.f64(${x})" import "declare i64 @llvm.llround.i64.f64(double)\ndeclare dllimport i64 @llround(double)" lib "ucrtbase" }
+    pub fn llrint(x ∈ F64) (r ∈ Word) pure where -2^63 <= x && x < 2^63 ensure -1 <= 2 * (x - r) && 2 * (x - r) <= 1 { host expr "call i64 @llvm.llrint.i64.f64(${x})" import "declare i64 @llvm.llrint.i64.f64(double)" }
+    // ---- C's functions. `sqrt` is IEEE 754's, rounded to nearest.
+    pub fn sqrt(x ∈ double) (double) pure { host expr "call double @llvm.sqrt.f64(${x})" import "declare double @llvm.sqrt.f64(double)" }
+    pub fn sqrt_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.sqrt.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.sqrt.f32(float)" }
+    pub fn sin(x ∈ double) (double) pure { host expr "call double @llvm.sin.f64(${x})" import "declare double @llvm.sin.f64(double)\ndeclare dllimport double @sin(double)" lib "ucrtbase" }
+    pub fn sin_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.sin.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.sin.f32(float)\ndeclare dllimport float @sinf(float)\ndeclare dllimport double @sin(double)" lib "ucrtbase" }
+    pub fn cos(x ∈ double) (double) pure { host expr "call double @llvm.cos.f64(${x})" import "declare double @llvm.cos.f64(double)\ndeclare dllimport double @cos(double)" lib "ucrtbase" }
+    pub fn cos_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.cos.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.cos.f32(float)\ndeclare dllimport float @cosf(float)\ndeclare dllimport double @cos(double)" lib "ucrtbase" }
+    pub fn tan(x ∈ double) (double) pure { host expr "call double @llvm.tan.f64(${x})" import "declare double @llvm.tan.f64(double)\ndeclare dllimport double @tan(double)" lib "ucrtbase" }
+    pub fn tan_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.tan.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.tan.f32(float)\ndeclare dllimport float @tanf(float)\ndeclare dllimport double @tan(double)" lib "ucrtbase" }
+    pub fn asin(x ∈ double) (double) pure { host expr "call double @llvm.asin.f64(${x})" import "declare double @llvm.asin.f64(double)\ndeclare dllimport double @asin(double)" lib "ucrtbase" }
+    pub fn asin_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.asin.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.asin.f32(float)\ndeclare dllimport float @asinf(float)\ndeclare dllimport double @asin(double)" lib "ucrtbase" }
+    pub fn acos(x ∈ double) (double) pure { host expr "call double @llvm.acos.f64(${x})" import "declare double @llvm.acos.f64(double)\ndeclare dllimport double @acos(double)" lib "ucrtbase" }
+    pub fn acos_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.acos.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.acos.f32(float)\ndeclare dllimport float @acosf(float)\ndeclare dllimport double @acos(double)" lib "ucrtbase" }
+    pub fn atan(x ∈ double) (double) pure { host expr "call double @llvm.atan.f64(${x})" import "declare double @llvm.atan.f64(double)\ndeclare dllimport double @atan(double)" lib "ucrtbase" }
+    pub fn atan_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.atan.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.atan.f32(float)\ndeclare dllimport float @atanf(float)\ndeclare dllimport double @atan(double)" lib "ucrtbase" }
+    pub fn sinh(x ∈ double) (double) pure { host expr "call double @llvm.sinh.f64(${x})" import "declare double @llvm.sinh.f64(double)\ndeclare dllimport double @sinh(double)" lib "ucrtbase" }
+    pub fn sinh_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.sinh.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.sinh.f32(float)\ndeclare dllimport float @sinhf(float)\ndeclare dllimport double @sinh(double)" lib "ucrtbase" }
+    pub fn cosh(x ∈ double) (double) pure { host expr "call double @llvm.cosh.f64(${x})" import "declare double @llvm.cosh.f64(double)\ndeclare dllimport double @cosh(double)" lib "ucrtbase" }
+    pub fn cosh_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.cosh.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.cosh.f32(float)\ndeclare dllimport float @coshf(float)\ndeclare dllimport double @cosh(double)" lib "ucrtbase" }
+    pub fn tanh(x ∈ double) (double) pure { host expr "call double @llvm.tanh.f64(${x})" import "declare double @llvm.tanh.f64(double)\ndeclare dllimport double @tanh(double)" lib "ucrtbase" }
+    pub fn tanh_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.tanh.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.tanh.f32(float)\ndeclare dllimport float @tanhf(float)\ndeclare dllimport double @tanh(double)" lib "ucrtbase" }
+    pub fn exp(x ∈ double) (double) pure { host expr "call double @llvm.exp.f64(${x})" import "declare double @llvm.exp.f64(double)\ndeclare dllimport double @exp(double)" lib "ucrtbase" }
+    pub fn exp_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.exp.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.exp.f32(float)\ndeclare dllimport float @expf(float)\ndeclare dllimport double @exp(double)" lib "ucrtbase" }
+    pub fn exp2(x ∈ double) (double) pure { host expr "call double @llvm.exp2.f64(${x})" import "declare double @llvm.exp2.f64(double)\ndeclare dllimport double @exp2(double)" lib "ucrtbase" }
+    pub fn exp2_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.exp2.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.exp2.f32(float)\ndeclare dllimport float @exp2f(float)\ndeclare dllimport double @exp2(double)" lib "ucrtbase" }
+    pub fn log(x ∈ double) (double) pure { host expr "call double @llvm.log.f64(${x})" import "declare double @llvm.log.f64(double)\ndeclare dllimport double @log(double)" lib "ucrtbase" }
+    pub fn log_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.log.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.log.f32(float)\ndeclare dllimport float @logf(float)\ndeclare dllimport double @log(double)" lib "ucrtbase" }
+    pub fn log10(x ∈ double) (double) pure { host expr "call double @llvm.log10.f64(${x})" import "declare double @llvm.log10.f64(double)\ndeclare dllimport double @log10(double)" lib "ucrtbase" }
+    pub fn log10_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.log10.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.log10.f32(float)\ndeclare dllimport float @log10f(float)\ndeclare dllimport double @log10(double)" lib "ucrtbase" }
+    pub fn log2(x ∈ double) (double) pure { host expr "call double @llvm.log2.f64(${x})" import "declare double @llvm.log2.f64(double)\ndeclare dllimport double @log2(double)" lib "ucrtbase" }
+    pub fn log2_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.log2.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.log2.f32(float)\ndeclare dllimport float @log2f(float)\ndeclare dllimport double @log2(double)" lib "ucrtbase" }
+    pub fn pow(x ∈ double, y ∈ double) (double) pure { host expr "call double @llvm.pow.f64(${x}, ${y})" import "declare double @llvm.pow.f64(double, double)\ndeclare dllimport double @pow(double, double)" lib "ucrtbase" }
+    pub fn pow_float(x ∈ float, y ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%n1${#} = fptrunc double ${y:v} to float\n%m${#} = call float @llvm.pow.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.pow.f32(float, float)\ndeclare dllimport float @powf(float, float)\ndeclare dllimport double @pow(double, double)" lib "ucrtbase" }
+    pub fn atan2(y ∈ double, x ∈ double) (double) pure { host expr "call double @llvm.atan2.f64(${y}, ${x})" import "declare double @llvm.atan2.f64(double, double)\ndeclare dllimport double @atan2(double, double)" lib "ucrtbase" }
+    pub fn atan2_float(y ∈ float, x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${y:v} to float\n%n1${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.atan2.f32(float %n0${#}, float %n1${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.atan2.f32(float, float)\ndeclare dllimport float @atan2f(float, float)\ndeclare dllimport double @atan2(double, double)" lib "ucrtbase" }
+    // xⁿ by products, in an order that is the triple's, and x·2ⁿ rounded once.
+    pub fn powi(x ∈ double, n ∈ -2^31..2^31-1) (r ∈ double) pure { host expr "%k${#} = trunc ${n} to i32\n${r} = call double @llvm.powi.f64.i32(${x}, i32 %k${#})" import "declare double @llvm.powi.f64.i32(double, i32)\ndeclare dllimport double @pow(double, double)" lib "ucrtbase" }
+    pub fn powi_float(x ∈ float, n ∈ -2^31..2^31-1) (r ∈ float) pure { host expr "%k${#} = trunc ${n} to i32\n%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.powi.f32.i32(float %n0${#}, i32 %k${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.powi.f32.i32(float, i32)\ndeclare dllimport double @pow(double, double)\ndeclare dllimport float @powf(float, float)" lib "ucrtbase" }
+    pub fn ldexp(x ∈ double, n ∈ -2^31..2^31-1) (r ∈ double) pure { host expr "%k${#} = trunc ${n} to i32\n${r} = call double @llvm.ldexp.f64.i32(${x}, i32 %k${#})" import "declare double @llvm.ldexp.f64.i32(double, i32)\ndeclare dllimport double @ldexp(double, i32)" lib "ucrtbase" }
+    pub fn ldexp_float(x ∈ float, n ∈ -2^31..2^31-1) (r ∈ float) pure { host expr "%k${#} = trunc ${n} to i32\n%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.ldexp.f32.i32(float %n0${#}, i32 %k${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.ldexp.f32.i32(float, i32)\ndeclare dllimport double @ldexp(double, i32)" lib "ucrtbase" }
+    // ---- two answers. x = part · 2^exponent with ½ ≤ |part| < 1; x = part + whole; the sine and the cosine.
+    pub fn frexp_part(x ∈ double) (r ∈ double) pure { host expr "%m${#} = call { double, i32 } @llvm.frexp.f64.i32(${x})\n${r} = extractvalue { double, i32 } %m${#}, 0" import "declare { double, i32 } @llvm.frexp.f64.i32(double)\ndeclare dllimport double @frexp(double, ptr)" lib "ucrtbase" }
+    pub fn frexp_exponent(x ∈ double) (r ∈ -2^31..2^31-1) pure { host expr "%m${#} = call { double, i32 } @llvm.frexp.f64.i32(${x})\n%k${#} = extractvalue { double, i32 } %m${#}, 1\n${r} = sext i32 %k${#} to i64" import "declare { double, i32 } @llvm.frexp.f64.i32(double)\ndeclare dllimport double @frexp(double, ptr)" lib "ucrtbase" }
+    pub fn modf(x ∈ double) (part ∈ double, whole ∈ double) pure { host expr "call { double, double } @llvm.modf.f64(${x})" import "declare { double, double } @llvm.modf.f64(double)\ndeclare dllimport double @modf(double, ptr)" lib "ucrtbase" }
+    pub fn sincos(x ∈ double) (sine ∈ double, cosine ∈ double) pure { host expr "call { double, double } @llvm.sincos.f64(${x})" import "declare { double, double } @llvm.sincos.f64(double)\ndeclare dllimport double @sin(double)\ndeclare dllimport double @cos(double)" lib "ucrtbase" }
+    // ---- what a value is: LLVM's `is.fpclass` at each of its ten classes, whose union is any test of it. A float's NaN, infinity, sign and zero are its double's.
+    pub fn is_signaling_nan(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 1)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_quiet_nan(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 2)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_negative_infinity(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 4)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_negative_normal(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 8)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_negative_subnormal(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 16)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_negative_zero(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 32)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_positive_zero(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 64)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_positive_subnormal(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 128)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_positive_normal(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 256)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn is_positive_infinity(x ∈ double) (Bool) pure { host expr "call i1 @llvm.is.fpclass.f64(${x}, i32 512)" import "declare i1 @llvm.is.fpclass.f64(double, i32 immarg)" }
+    pub fn canonicalize(x ∈ double) (double) pure { host expr "call double @llvm.canonicalize.f64(${x})" import "declare double @llvm.canonicalize.f64(double)" }
+    pub fn canonicalize_float(x ∈ float) (r ∈ float) pure { host expr "%n0${#} = fptrunc double ${x:v} to float\n%m${#} = call float @llvm.canonicalize.f32(float %n0${#})\n${r} = fpext float %m${#} to double" import "declare float @llvm.canonicalize.f32(float)" }
+}

@@ -1877,6 +1877,10 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	var f Val
 	if named {
 		f = e.callee(g.Name)
+		if n, ok := e.shorter(g.Name, f, len(t.Args)); ok {
+			g.Name = n
+			f = e.callee(n)
+		}
 	} else {
 		f = e.eval(t.F, en)
 	}
@@ -2077,6 +2081,30 @@ func (e *ev) callee(n string) Val {
 	}
 	return e.global(n)
 }
+
+// shorter is the host's function a call of n arguments is, where f takes more and its last may be left out (ADR 0280): the call's length says which it is.
+func (e *ev) shorter(name string, f Val, n int) (string, bool) {
+	takes := 0
+	switch f := f.(type) {
+	case glob:
+		p, _ := e.tg.Prims.Get(f.name)
+		takes = len(p.Args)
+	case clo: // one that fails, whose declaration is a definition over its raw call
+		takes = len(f.lam.Params)
+	}
+	if n >= takes || PlantArgumentsAllAsked {
+		return "", false
+	}
+	s := core.ShorterName(name, n)
+	if _, ok := e.tg.Prims.Get(s); ok {
+		return s, true
+	}
+	_, ok := e.p.Defs[s]
+	return s, ok
+}
+
+// PlantArgumentsAllAsked asks every argument of a call, as before (TestACallLeavesOutItsLastArguments).
+var PlantArgumentsAllAsked bool
 
 // borrowing says whether a definition's body is a scope of the places it is lent.
 func (e *ev) borrowing(f Val) bool {

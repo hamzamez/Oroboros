@@ -21,7 +21,7 @@ type HostDecl struct {
 	Outs                          []int    // a C call's out-results, cell parameters a caller omits (ADR 0131)
 	// Over are the callbacks whose parameters are a table's elements, by index, each claim parameter's table or −1 (`x ∈ elems(a)` in an arrow, ADR 0175), and CallsLen those whose count is at most a table's length.
 	Over, CallsLen map[int][]int
-	Body           *HostBody
+	Body  *HostBody
 }
 
 // StaticParam is one static parameter of a declaration: its name, and the set T when it ranges over T's subsets (`E ⊆ T`).

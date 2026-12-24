@@ -34,6 +34,8 @@ func ShowName(n string) string {
 	if i := strings.Index(n, "#seg"); i > 0 && strings.Trim(n[i+4:], "0123456789-") == "" && !PlantVariantNamed {
 		n = n[:i]
 	}
+	// and so is a call's that leaves arguments out (optional.go), `open~1`
+	n, _ = Shorter(n)
 	// AN INSTANCE IS ITS FAMILY APPLIED (emit/instance.go), as the program wrote it: `go.send#[int 0 9]` is go.send(0..9). PlantInstanceNamed.
 	if f, as, ok := SplitInstance(n); ok && !PlantInstanceNamed {
 		for i, a := range as {

@@ -495,6 +495,7 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		tables []string
 	}
 	var over, callsLen []overs
+	optional := -1 // the first parameter a call may leave out
 	for !p.is(")") {
 		n := p.name()
 		names = append(names, n)
@@ -545,6 +546,15 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		if p.is("over") {
 			return p.errorf("`over a` is j.md §2.4's arrow, the parameter's set: write " +
 				"`f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` (ADR 0175)")
+		}
+		// A PARAMETER A CALL MAY LEAVE OUT (ADR 0280), and every one after it
+		switch opt := p.is("optional") && !p.peek().nl && p.next().text != ""; {
+		case opt && mode != "":
+			return p.errorf("%s is lent, `inout`, and a call may not leave out what it lends: `optional` is of a value given (ADR 0280)", n)
+		case opt && optional < 0:
+			optional = len(names) - 1
+		case !opt && optional >= 0:
+			return p.errorf("%s stands after `%s`, which a call may leave out, so it is `optional` too: what is left out is the last of the arguments (ADR 0280)", n, names[optional])
 		}
 		d.Params = append(d.Params, Binder{n, p.setDatum(s, mode)})
 		if !p.accept(",") {
@@ -780,6 +790,9 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		break
 	}
 	if !p.is("{") { // an operation symbol (ADR 0093)
+		if optional >= 0 {
+			return p.errorf("%s has no body, and what a call leaves out is left out of the host's text (ADR 0280)", d.Name)
+		}
 		return nil
 	}
 	if err := p.expect("{"); err != nil {
@@ -794,6 +807,11 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		return p.errorf("%s", said)
 	}
 	d.Body = host
+	if optional >= 0 {
+		if err := p.fewer(d, names, statics, result, optional); err != nil {
+			return err
+		}
+	}
 	p.close()
 	return p.expect("}")
 }
@@ -938,6 +956,7 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 		if x := strayHole(tpl, params, statics, result, p.resultHoles); x != "" && !PlantStrayHoleKept {
 			return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", x, saidNames(params))
 		}
+		p.written = tpl
 		h.Template = positionalHoles(tpl, params, statics, result, p.x86, p.resultHoles)
 	}
 	for !p.is("}") && !p.lineEnds() {

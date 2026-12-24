@@ -75,11 +75,11 @@ module browser/WebTransportDatagramDuplexStream {
     pub fn createWritable1(self ∈ browser.WebTransportDatagramDuplexStream, options ∈ browser.WebTransportSendOptions) (browser.WebTransportDatagramsWritable) { host expr "${self}.createWritable(${options})" }
     pub fn readable(self ∈ browser.WebTransportDatagramDuplexStream) (browser.ReadableStream) { host expr "${self}.readable" }
     pub fn maxDatagramSize(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.maxDatagramSize" }
-    pub fn incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(F64)) { host expr "${self}.incomingMaxAge" }
-    pub fn set_incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ F64) () { host stmt "${self}.incomingMaxAge = ${value}" }
+    pub fn incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(js.number)) { host expr "${self}.incomingMaxAge" }
+    pub fn set_incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ js.number) () { host stmt "${self}.incomingMaxAge = ${value}" }
     pub fn set_incomingMaxAge_null(self ∈ browser.WebTransportDatagramDuplexStream) () { host stmt "${self}.incomingMaxAge = null" }
-    pub fn outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(F64)) { host expr "${self}.outgoingMaxAge" }
-    pub fn set_outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ F64) () { host stmt "${self}.outgoingMaxAge = ${value}" }
+    pub fn outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(js.number)) { host expr "${self}.outgoingMaxAge" }
+    pub fn set_outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ js.number) () { host stmt "${self}.outgoingMaxAge = ${value}" }
     pub fn incomingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.incomingMaxBufferedDatagrams" }
     pub fn set_incomingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ 0..2^32-1) () { host stmt "${self}.incomingMaxBufferedDatagrams = ${value}" }
     pub fn outgoingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.outgoingMaxBufferedDatagrams" }

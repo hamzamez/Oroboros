@@ -287,10 +287,10 @@ module go/database/sql {
     }
     module NullFloat64 {
         use result
-        pub fn Of(v ∈ F64, valid ∈ Bool) (NullFloat64) pure { host expr "sql.NullFloat64{Float64: ${v}, Valid: ${valid}}" import "database/sql" }
+        pub fn Of(v ∈ float64, valid ∈ Bool) (NullFloat64) pure { host expr "sql.NullFloat64{Float64: ${v}, Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullFloat64, error)) { host expr "func() (n sql.NullFloat64, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullFloat64) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
-        pub fn get(self ∈ NullFloat64) (Option(F64)) pure { host expr "${self}.Float64, ${self}.Valid" comma_ok }
+        pub fn get(self ∈ NullFloat64) (Option(float64)) pure { host expr "${self}.Float64, ${self}.Valid" comma_ok }
     }
     module NullInt16 {
         use result

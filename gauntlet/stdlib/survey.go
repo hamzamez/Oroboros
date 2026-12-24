@@ -137,7 +137,7 @@ var scalar = map[string]string{
 	"uint16":  jdecl.Range("0", "65535"),
 	"uint32":  jdecl.Range("0", "4294967295"),
 	"rune":    jdecl.Range("-2147483648", "2147483647"),
-	"float64": "F64", "float32": "F64",
+	"float64": "go.float64", "float32": "go.float64",
 	"error": "error",
 }
 

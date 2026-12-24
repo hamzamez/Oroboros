@@ -38,7 +38,7 @@ module go/go/constant {
     pub fn MakeInt64(x ∈ int64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeInt64(int64(${x}))" import "go/constant" }
     pub fn MakeUint64(x ∈ uint64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 3 { host expr "constant.MakeUint64(uint64(${x}))" import "go/constant" }
     // Unknown where x is not finite, and 0 where it is −0
-    pub fn MakeFloat64(x ∈ F64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 || `go/go/constant/Value`.Kind(r) == 4 { host expr "constant.MakeFloat64(${x})" import "go/constant" }
+    pub fn MakeFloat64(x ∈ float64) (r ∈ `go/go/constant`.Value) pure ensure `go/go/constant/Value`.Kind(r) == 0 || `go/go/constant/Value`.Kind(r) == 4 { host expr "constant.MakeFloat64(${x})" import "go/constant" }
     // a Go literal of the token INT, FLOAT, IMAG, CHAR or STRING; Unknown where it is not one
     pub fn MakeFromLiteral(lit ∈ bytestring, tok ∈ 5..9, zero ∈ uint64) (`go/go/constant`.Value) pure where zero == 0 { host expr "constant.MakeFromLiteral(${lit}, token.Token(${tok}), uint(${zero}))" import "go/constant" "go/token" }
     // BYTES is an integer's absolute value in base 256, the least digit first, and MAKEFROMBYTES its inverse on ℕ
@@ -72,11 +72,11 @@ module go/go/constant {
         host expr "constant.Uint64Val(${x})" import "go/constant" comma_ok
     }
     // the nearest double, and whether it is x
-    pub fn Float64Val(x ∈ `go/go/constant`.Value) (F64 × Bool) pure
+    pub fn Float64Val(x ∈ `go/go/constant`.Value) (float64 × Bool) pure
             where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 || `go/go/constant/Value`.Kind(x) == 4 {
         host expr "constant.Float64Val(${x})" import "go/constant"
     }
-    pub fn Float32Val(x ∈ `go/go/constant`.Value) (F64 × Bool) pure
+    pub fn Float32Val(x ∈ `go/go/constant`.Value) (float64 × Bool) pure
             where `go/go/constant/Value`.Kind(x) == 0 || `go/go/constant/Value`.Kind(x) == 3 || `go/go/constant/Value`.Kind(x) == 4 {
         host expr "func(x constant.Value) (float64, bool) { f, ok := constant.Float32Val(x); return float64(f), ok }(${x})" import "go/constant"
     }

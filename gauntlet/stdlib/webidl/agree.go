@@ -116,7 +116,7 @@ func (pg *Page) is(s Set, t string) bool {
 			return a == "string" || a[0] == '"' || a[0] == '`' || pg.Defs[a] != nil && pg.Defs[a].Kind == "enum"
 		case s.Ours == "bool":
 			return a == "boolean" || a == "true" || a == "false"
-		case s.Ours == "f64" || s.Ours == "const" || strings.HasPrefix(s.Ours, "int "):
+		case s.Ours == "f64" || s.Ours == "js.number" || s.Ours == "const" || strings.HasPrefix(s.Ours, "int "):
 			return a == "number" || a != "" && a[0] >= '-' && a[0] <= '9'
 		case s.Ours == "browser.Value":
 			return true

@@ -38,8 +38,8 @@ module browser/MediaMetadataInit {
 
 module browser/MediaPositionState {
     pub fn new() (browser.MediaPositionState) { host expr "({})" }
-    pub fn duration(self ∈ browser.MediaPositionState) (Option(F64)) { host expr "(${self}.duration ?? null)" }
-    pub fn set_duration(self ∈ browser.MediaPositionState, value ∈ F64) () { host stmt "${self}.duration = ${value}" }
+    pub fn duration(self ∈ browser.MediaPositionState) (Option(js.number)) { host expr "(${self}.duration ?? null)" }
+    pub fn set_duration(self ∈ browser.MediaPositionState, value ∈ js.number) () { host stmt "${self}.duration = ${value}" }
     pub fn playbackRate(self ∈ browser.MediaPositionState) (Option(F64)) { host expr "(${self}.playbackRate ?? null)" }
     pub fn set_playbackRate(self ∈ browser.MediaPositionState, value ∈ F64) () { host stmt "${self}.playbackRate = ${value}" }
     pub fn position(self ∈ browser.MediaPositionState) (Option(F64)) { host expr "(${self}.position ?? null)" }

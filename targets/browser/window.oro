@@ -19,13 +19,13 @@ module browser/window {
     pub fn pageYOffset() (F64) { host expr "window.pageYOffset" }
     pub fn scroll() () { host stmt "window.scroll()" }
     pub fn scroll1(options ∈ browser.ScrollToOptions) () { host stmt "window.scroll(${options})" }
-    pub fn scroll2(x ∈ F64, y ∈ F64) () { host stmt "window.scroll(${x}, ${y})" }
+    pub fn scroll2(x ∈ js.number, y ∈ js.number) () { host stmt "window.scroll(${x}, ${y})" }
     pub fn scrollTo() () { host stmt "window.scrollTo()" }
     pub fn scrollTo1(options ∈ browser.ScrollToOptions) () { host stmt "window.scrollTo(${options})" }
-    pub fn scrollTo2(x ∈ F64, y ∈ F64) () { host stmt "window.scrollTo(${x}, ${y})" }
+    pub fn scrollTo2(x ∈ js.number, y ∈ js.number) () { host stmt "window.scrollTo(${x}, ${y})" }
     pub fn scrollBy() () { host stmt "window.scrollBy()" }
     pub fn scrollBy1(options ∈ browser.ScrollToOptions) () { host stmt "window.scrollBy(${options})" }
-    pub fn scrollBy2(x ∈ F64, y ∈ F64) () { host stmt "window.scrollBy(${x}, ${y})" }
+    pub fn scrollBy2(x ∈ js.number, y ∈ js.number) () { host stmt "window.scrollBy(${x}, ${y})" }
     pub fn screenX() (-2^31..2^31-1) { host expr "window.screenX" }
     pub fn screenLeft() (-2^31..2^31-1) { host expr "window.screenLeft" }
     pub fn screenY() (-2^31..2^31-1) { host expr "window.screenY" }

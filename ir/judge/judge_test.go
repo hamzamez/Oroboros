@@ -171,3 +171,37 @@ func TestHowValuesAreToEachOther(t *testing.T) {
 		}
 	}
 }
+
+// A KEPT CELL IS WHAT IT IS GIVEN, by any of the program's writes, one after the read in the text too. THE PLANTED FAULT takes the first.
+func TestAKeptCellIsWhatItIsGiven(t *testing.T) {
+	ask := func(what, body, want string) {
+		t.Helper()
+		p, err := ir.Read("(ir 1 (target go) (stage P) (ops const call yield)\n(func f (params (%0 (int 0 9))) (results (int 0 9)) (region " + body + ")))")
+		if err != nil {
+			t.Fatalf("%s: %v", what, err)
+		}
+		r, got := judge.Read(p, host), ""
+		switch {
+		case len(r.Wrong) > 0:
+			got = "wrong"
+		case len(r.Owed) > 0:
+			got = "owed"
+		}
+		if got != want {
+			t.Errorf("%s: %q, and to be %q: %v %v", what, got, want, r.Owed, r.Wrong)
+		}
+	}
+	const first, more = `(val (%1 (int 4 4)) (const 4)) (val (%2 (int 4 4)) (call f~slot0~0~set %1)) `, ` (val (%4 (int 0 9)) (call f~slot0~0~set %0)) (yield %0)`
+	ask("a write", first+`(yield %2)`, "")
+	ask("a write, less than it is given", `(val (%2 (int 0 4)) (call f~slot0~0~set %0)) (yield %2)`, "owed")
+	ask("one write", first+`(val (%3 (int 4 4)) (call f~slot0~0~get )) (yield %3)`, "")
+	ask("two", first+`(val (%3 (int 0 9)) (call f~slot0~0~get ))`+more, "")
+	ask("two, and the first alone is said", first+`(val (%3 (int 4 4)) (call f~slot0~0~get ))`+more, "owed")
+	ask("another cell's", first+`(val (%3 (int 4 4)) (call f~slot1~0~get )) (yield %3)`, "owed")
+	if !planted.Due(t) {
+		return
+	}
+	judge.PlantCellFirstWrite = true
+	defer func() { judge.PlantCellFirstWrite = false }()
+	ask("two, the first taken for both", first+`(val (%3 (int 4 4)) (call f~slot0~0~get ))`+more, "")
+}

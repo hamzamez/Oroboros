@@ -39,11 +39,11 @@ module go/testing {
     pub fn Short() (Bool) { host expr "testing.Short()" import "testing" }
     pub fn Verbose() (Bool) { host expr "testing.Verbose()" import "testing" }
     pub fn CoverMode() (bytestring) pure { host expr "testing.CoverMode()" import "testing" }
-    pub fn Coverage() (F64) { host expr "testing.Coverage()" import "testing" }
+    pub fn Coverage() (float64) { host expr "testing.Coverage()" import "testing" }
     // "b.N is adjusted until the benchmark function lasts long enough to be timed reliably": one application after another
     pub fn Benchmark(f ∈ fn(b ∈ B) () ordered) (BenchmarkResult) ensure f' ↦ _ { host expr "testing.Benchmark(${f})" import "testing" }
     // "the function will first be run once as a warm-up"
-    pub fn AllocsPerRun(runs ∈ 1..2^31-1, f ∈ fn() () ordered) (F64) ensure f' ↦ _ { host expr "testing.AllocsPerRun(${runs}, ${f})" import "testing" }
+    pub fn AllocsPerRun(runs ∈ 1..2^31-1, f ∈ fn() () ordered) (float64) ensure f' ↦ _ { host expr "testing.AllocsPerRun(${runs}, ${f})" import "testing" }
     // the coverage tool's own, "not covered (yet) by the Go 1 compatibility guidelines"
     pub fn RegisterCover(c ∈ Cover) () { host stmt "testing.RegisterCover(${c})" import "testing" }
 
@@ -179,7 +179,7 @@ module go/testing {
         pub fn ResetTimer(self ∈ B) (B) { host stmt "${self}.ResetTimer()" }
         pub fn ReportAllocs(self ∈ B) (B) { host stmt "${self}.ReportAllocs()" }
         // Go panics on a unit that is empty or holds a space
-        pub fn ReportMetric(self ∈ B, n ∈ F64, unit ∈ bytestring) (B) { host stmt "${self}.ReportMetric(${n}, ${unit})" }
+        pub fn ReportMetric(self ∈ B, n ∈ float64, unit ∈ bytestring) (B) { host stmt "${self}.ReportMetric(${n}, ${unit})" }
         // the bytes one iteration reads, for a speed in MB/s
         pub fn SetBytes(self ∈ B, n ∈ -2^63..2^63-1) (B) { host stmt "${self}.SetBytes(int64(${n}))" }
         // below 1 it does nothing
@@ -244,7 +244,7 @@ module go/testing {
         pub fn MemString(self ∈ BenchmarkResult) (bytestring) pure { host expr "${self}.MemString()" }
     }
     module Metrics {
-        pub fn get(self ∈ Metrics, unit ∈ bytestring) (Option(F64)) pure { host expr "${self}[${unit}]" comma_ok }
+        pub fn get(self ∈ Metrics, unit ∈ bytestring) (Option(float64)) pure { host expr "${self}[${unit}]" comma_ok }
     }
     axiom T ⊆ `go/testing`.TB
     axiom B ⊆ `go/testing`.TB

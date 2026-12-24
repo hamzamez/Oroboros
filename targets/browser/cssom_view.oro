@@ -93,10 +93,10 @@ module browser/ScrollOptions {
 
 module browser/ScrollToOptions {
     pub fn new() (browser.ScrollToOptions) { host expr "({})" }
-    pub fn left(self ∈ browser.ScrollToOptions) (Option(F64)) { host expr "(${self}.left ?? null)" }
-    pub fn set_left(self ∈ browser.ScrollToOptions, value ∈ F64) () { host stmt "${self}.left = ${value}" }
-    pub fn top(self ∈ browser.ScrollToOptions) (Option(F64)) { host expr "(${self}.top ?? null)" }
-    pub fn set_top(self ∈ browser.ScrollToOptions, value ∈ F64) () { host stmt "${self}.top = ${value}" }
+    pub fn left(self ∈ browser.ScrollToOptions) (Option(js.number)) { host expr "(${self}.left ?? null)" }
+    pub fn set_left(self ∈ browser.ScrollToOptions, value ∈ js.number) () { host stmt "${self}.left = ${value}" }
+    pub fn top(self ∈ browser.ScrollToOptions) (Option(js.number)) { host expr "(${self}.top ?? null)" }
+    pub fn set_top(self ∈ browser.ScrollToOptions, value ∈ js.number) () { host stmt "${self}.top = ${value}" }
 }
 
 module browser/VisualViewport {

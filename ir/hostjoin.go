@@ -413,3 +413,24 @@ func unjoined(tg *emit.Target, s *slot) string {
 
 // PlantHostJoinFirst gives a join of two host types the first's, as before (TestAJoinOfTwoHostTypesIsAboveBoth).
 var PlantHostJoinFirst bool
+
+// readAsNumber says, in the program's words, that the language's operation reads a value the joins made the host's double (numbers.md §6.3): the evaluator refuses one that is the host's where it stands,
+// and one an arm, a round or an entry makes so is known only here.
+func readAsNumber(tg *emit.Target, f *Func) string {
+	said := ""
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if said != "" || !(s.Op.IsArith() || s.Op.IsCmp() || s.Op == OQuo || s.Op == ORound) {
+				continue
+			}
+			for _, a := range s.Args {
+				if ty := f.Types[a]; tg.IsHostDouble(ty) {
+					said = fmt.Sprintf("`%s`: a value here is the host's %s, by an arm of a choice, a loop's round or a table's entry. It may be NaN or an infinity, and is no number until it is read as one, `num.of_double`, before it is one of them",
+						srcOf(*s), core.ShowSet(ty))
+				}
+			}
+		}
+	})
+	return said
+}

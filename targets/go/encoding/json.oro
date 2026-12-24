@@ -126,7 +126,7 @@ module go/encoding/json {
         pub fn UnmarshalJSONFrom(self ∈ Number inout, dec ∈ `go/encoding/json/jsontext`.Decoder) (result.Result((), error)) { host expr "${self}.UnmarshalJSONFrom(${dec})" }
         pub fn String(self ∈ Number) (bytestring) pure { host expr "${self}.String()" import "encoding/json" }
         // "an error" where the literal is past the type's range, and the infinity then answered is not given
-        pub fn Float64(self ∈ Number) (result.Result(F64, error)) pure { host expr "${self}.Float64()" import "encoding/json" }
+        pub fn Float64(self ∈ Number) (result.Result(float64, error)) pure { host expr "${self}.Float64()" import "encoding/json" }
         pub fn MarshalJSONTo(self ∈ Number, enc ∈ `go/encoding/json/jsontext`.Encoder) (result.Result((), error)) { host expr "${self}.MarshalJSONTo(${enc})" import "encoding/json" }
         pub fn Int64(self ∈ Number) (result.Result(-2^63..2^63-1, error)) pure { host expr "${self}.Int64()" import "encoding/json" }
     }

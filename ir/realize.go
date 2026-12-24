@@ -137,7 +137,7 @@ func realizeOnly(tg *emit.Target, f *Func, only map[string]bool) (int, error) {
 			// THE FIRST REALIZES THE NAME AT ITS OWN SORT ONLY: an operation of N
 			// at F64 that no later realization's domain holds is not the word's
 			// operation, and printing it so would read a double as an integer.
-			if q, ok := tg.Prims.Get(names[0]); ok && !PlantSortFault && !sortsHold(f, q, s) {
+			if q, ok := tg.Prims.Get(names[0]); ok && !PlantSortFault && !sortsHold(tg, f, q, s) {
 				err = fmt.Errorf("%s on F64: no realization of target %s takes operands of that sort (ADR 0088; llvm.md §3b)",
 					opLanguageName(s.Op), tg.Name)
 				continue
@@ -374,7 +374,7 @@ var PlantSortFault = false
 // q: F64's are the values the IR types as doubles, and an integer set's are
 // the others. A set is a sort before it is a range (numbers.md §2): the
 // interval test below reads integers' facts, which a double has none of.
-func sortsHold(f *Func, q emit.Prim, s *Stmt) bool {
+func sortsHold(tg *emit.Target, f *Func, q emit.Prim, s *Stmt) bool {
 	if len(q.Args) != len(s.Args) {
 		return false
 	}
@@ -384,7 +384,7 @@ func sortsHold(f *Func, q emit.Prim, s *Stmt) bool {
 		if q.Args[k] == "any" && !PlantAnyNoSort {
 			continue
 		}
-		if (q.Args[k] == core.F64Name) != (f.Types[a] == core.F64Name) {
+		if (q.Args[k] == core.F64Name || tg.IsHostDouble(q.Args[k])) != (f.Types[a] == core.F64Name) { // the host's double holds F64, its order ℚ's there
 			return false
 		}
 	}
@@ -409,13 +409,13 @@ func narrowest(tg *emit.Target, f *Func, names []string, s *Stmt, fs []fact) str
 	best, bestW := "", (*big.Int)(nil)
 	for _, n := range names {
 		q, ok := tg.Prims.Get(n)
-		if !ok || !sortsHold(f, q, s) {
+		if !ok || !sortsHold(tg, f, q, s) {
 			continue
 		}
 		w := new(big.Int)
 		fits := true
 		for k, a := range s.Args {
-			if q.Args[k] == core.F64Name {
+			if q.Args[k] == core.F64Name || tg.IsHostDouble(q.Args[k]) {
 				continue
 			}
 			lo, hi := setEnds(tg, q.Args[k])

@@ -934,6 +934,7 @@ func (e *ev) prim(name string, as []Val) Val {
 			}
 			return e.zero(s.ty)
 		case core.QuoName:
+			e.noHostDouble(as...)
 			if v, ok := quotient(as[0], as[1]); ok {
 				return e.foldedOf(v, e.said_(name, as))
 			}
@@ -959,6 +960,9 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	if len(p.Static) > 0 {
 		return e.instance(name, p, as)
+	}
+	if languageOperator[name] {
+		e.noHostDouble(as...)
 	}
 	if len(as) == 2 && (name == "=" || name == "==") {
 		e.oneSet(as[0], as[1])
@@ -1039,13 +1043,8 @@ func (e *ev) prim(name string, as []Val) Val {
 	// converted, and one known when the program runs reached the verifier (golib's workers, browser-draw). PlantIntegerNoDouble.
 	if e.logic == nil && !e.cur.closed && p.Form != "" && !PlantIntegerNoDouble {
 		for i := range as {
-			if i < len(p.Args) && p.Args[i] == core.F64Name && e.sortOf(as[i]) == "int" {
-				switch as[i].(type) {
-				case lit, num: // converted as it is written
-				default:
-					as[i] = e.one(ir.Stmt{Op: ir.ORound, Type: core.F64Name, Name: core.RoundNearest, Args: []ir.V{e.atom(as[i])},
-						Src: core.App(core.Name(core.RoundName), core.Str(core.F64Name), e.said_("", []Val{as[i]}).Kids[1], core.Str(core.RoundNearest))})
-				}
+			if i < len(p.Args) {
+				as[i] = e.asDouble(as[i], p.Args[i])
 			}
 		}
 	}

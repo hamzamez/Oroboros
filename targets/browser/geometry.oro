@@ -8,145 +8,145 @@ module browser/DOMMatrix {
     use result
     pub fn new() (browser.DOMMatrix) { host expr "new DOMMatrix()" }
     pub fn new1(init ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "new DOMMatrix(${init})" }
-    pub fn new1_F64s(init ∈ Array(F64)) (browser.DOMMatrix) ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
+    pub fn new1_F64s(init ∈ Array(js.number)) (browser.DOMMatrix) ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
     pub fn fromMatrix() (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix()" }
     pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix(${other})" }
-    pub fn fromFloat32Array(array32 ∈ Array(F64)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat32Array(new Float32Array(${array32}))" }
-    pub fn fromFloat64Array(array64 ∈ Array(F64)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat64Array(new Float64Array(${array64}))" }
-    pub fn a(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.a" }
-    pub fn set_a(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.a = ${value}" }
-    pub fn b(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.b" }
-    pub fn set_b(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.b = ${value}" }
-    pub fn c(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.c" }
-    pub fn set_c(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.c = ${value}" }
-    pub fn d(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.d" }
-    pub fn set_d(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.d = ${value}" }
-    pub fn e(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.e" }
-    pub fn set_e(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.e = ${value}" }
-    pub fn f(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.f" }
-    pub fn set_f(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.f = ${value}" }
-    pub fn m11(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m11" }
-    pub fn set_m11(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m11 = ${value}" }
-    pub fn m12(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m12" }
-    pub fn set_m12(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m12 = ${value}" }
-    pub fn m13(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m13" }
-    pub fn set_m13(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m13 = ${value}" }
-    pub fn m14(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m14" }
-    pub fn set_m14(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m14 = ${value}" }
-    pub fn m21(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m21" }
-    pub fn set_m21(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m21 = ${value}" }
-    pub fn m22(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m22" }
-    pub fn set_m22(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m22 = ${value}" }
-    pub fn m23(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m23" }
-    pub fn set_m23(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m23 = ${value}" }
-    pub fn m24(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m24" }
-    pub fn set_m24(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m24 = ${value}" }
-    pub fn m31(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m31" }
-    pub fn set_m31(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m31 = ${value}" }
-    pub fn m32(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m32" }
-    pub fn set_m32(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m32 = ${value}" }
-    pub fn m33(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m33" }
-    pub fn set_m33(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m33 = ${value}" }
-    pub fn m34(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m34" }
-    pub fn set_m34(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m34 = ${value}" }
-    pub fn m41(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m41" }
-    pub fn set_m41(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m41 = ${value}" }
-    pub fn m42(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m42" }
-    pub fn set_m42(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m42 = ${value}" }
-    pub fn m43(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m43" }
-    pub fn set_m43(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m43 = ${value}" }
-    pub fn m44(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.m44" }
-    pub fn set_m44(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.m44 = ${value}" }
+    pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat32Array(new Float32Array(${array32}))" }
+    pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat64Array(new Float64Array(${array64}))" }
+    pub fn a(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.a" }
+    pub fn set_a(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.a = ${value}" }
+    pub fn b(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.b" }
+    pub fn set_b(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.b = ${value}" }
+    pub fn c(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.c" }
+    pub fn set_c(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.c = ${value}" }
+    pub fn d(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.d" }
+    pub fn set_d(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.d = ${value}" }
+    pub fn e(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.e" }
+    pub fn set_e(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.e = ${value}" }
+    pub fn f(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.f" }
+    pub fn set_f(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.f = ${value}" }
+    pub fn m11(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m11" }
+    pub fn set_m11(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m11 = ${value}" }
+    pub fn m12(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m12" }
+    pub fn set_m12(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m12 = ${value}" }
+    pub fn m13(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m13" }
+    pub fn set_m13(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m13 = ${value}" }
+    pub fn m14(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m14" }
+    pub fn set_m14(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m14 = ${value}" }
+    pub fn m21(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m21" }
+    pub fn set_m21(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m21 = ${value}" }
+    pub fn m22(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m22" }
+    pub fn set_m22(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m22 = ${value}" }
+    pub fn m23(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m23" }
+    pub fn set_m23(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m23 = ${value}" }
+    pub fn m24(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m24" }
+    pub fn set_m24(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m24 = ${value}" }
+    pub fn m31(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m31" }
+    pub fn set_m31(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m31 = ${value}" }
+    pub fn m32(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m32" }
+    pub fn set_m32(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m32 = ${value}" }
+    pub fn m33(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m33" }
+    pub fn set_m33(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m33 = ${value}" }
+    pub fn m34(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m34" }
+    pub fn set_m34(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m34 = ${value}" }
+    pub fn m41(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m41" }
+    pub fn set_m41(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m41 = ${value}" }
+    pub fn m42(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m42" }
+    pub fn set_m42(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m42 = ${value}" }
+    pub fn m43(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m43" }
+    pub fn set_m43(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m43 = ${value}" }
+    pub fn m44(self ∈ browser.DOMMatrix) (js.number) { host expr "${self}.m44" }
+    pub fn set_m44(self ∈ browser.DOMMatrix, value ∈ js.number) () { host stmt "${self}.m44 = ${value}" }
     pub fn multiplySelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.multiplySelf()" }
     pub fn multiplySelf1(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "${self}.multiplySelf(${other})" }
     pub fn preMultiplySelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.preMultiplySelf()" }
     pub fn preMultiplySelf1(self ∈ browser.DOMMatrix, other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "${self}.preMultiplySelf(${other})" }
     pub fn translateSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.translateSelf()" }
-    pub fn translateSelf1(self ∈ browser.DOMMatrix, tx ∈ F64) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx})" }
-    pub fn translateSelf2(self ∈ browser.DOMMatrix, tx ∈ F64, ty ∈ F64) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty})" }
-    pub fn translateSelf3(self ∈ browser.DOMMatrix, tx ∈ F64, ty ∈ F64, tz ∈ F64) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty}, ${tz})" }
+    pub fn translateSelf1(self ∈ browser.DOMMatrix, tx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx})" }
+    pub fn translateSelf2(self ∈ browser.DOMMatrix, tx ∈ js.number, ty ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty})" }
+    pub fn translateSelf3(self ∈ browser.DOMMatrix, tx ∈ js.number, ty ∈ js.number, tz ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translateSelf(${tx}, ${ty}, ${tz})" }
     pub fn scaleSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.scaleSelf()" }
-    pub fn scaleSelf1(self ∈ browser.DOMMatrix, scaleX ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX})" }
-    pub fn scaleSelf2(self ∈ browser.DOMMatrix, scaleX ∈ F64, scaleY ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY})" }
-    pub fn scaleSelf3(self ∈ browser.DOMMatrix, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ})" }
-    pub fn scaleSelf4(self ∈ browser.DOMMatrix, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64, originX ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX})" }
-    pub fn scaleSelf5(self ∈ browser.DOMMatrix, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64, originX ∈ F64, originY ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY})" }
-    pub fn scaleSelf6(self ∈ browser.DOMMatrix, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64, originX ∈ F64, originY ∈ F64, originZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
+    pub fn scaleSelf1(self ∈ browser.DOMMatrix, scaleX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX})" }
+    pub fn scaleSelf2(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY})" }
+    pub fn scaleSelf3(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ})" }
+    pub fn scaleSelf4(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX})" }
+    pub fn scaleSelf5(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY})" }
+    pub fn scaleSelf6(self ∈ browser.DOMMatrix, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleSelf(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
     pub fn scale3dSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.scale3dSelf()" }
-    pub fn scale3dSelf1(self ∈ browser.DOMMatrix, scale ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale})" }
-    pub fn scale3dSelf2(self ∈ browser.DOMMatrix, scale ∈ F64, originX ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX})" }
-    pub fn scale3dSelf3(self ∈ browser.DOMMatrix, scale ∈ F64, originX ∈ F64, originY ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY})" }
-    pub fn scale3dSelf4(self ∈ browser.DOMMatrix, scale ∈ F64, originX ∈ F64, originY ∈ F64, originZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY}, ${originZ})" }
+    pub fn scale3dSelf1(self ∈ browser.DOMMatrix, scale ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale})" }
+    pub fn scale3dSelf2(self ∈ browser.DOMMatrix, scale ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX})" }
+    pub fn scale3dSelf3(self ∈ browser.DOMMatrix, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY})" }
+    pub fn scale3dSelf4(self ∈ browser.DOMMatrix, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3dSelf(${scale}, ${originX}, ${originY}, ${originZ})" }
     pub fn rotateSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.rotateSelf()" }
-    pub fn rotateSelf1(self ∈ browser.DOMMatrix, rotX ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX})" }
-    pub fn rotateSelf2(self ∈ browser.DOMMatrix, rotX ∈ F64, rotY ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX}, ${rotY})" }
-    pub fn rotateSelf3(self ∈ browser.DOMMatrix, rotX ∈ F64, rotY ∈ F64, rotZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX}, ${rotY}, ${rotZ})" }
+    pub fn rotateSelf1(self ∈ browser.DOMMatrix, rotX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX})" }
+    pub fn rotateSelf2(self ∈ browser.DOMMatrix, rotX ∈ js.number, rotY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX}, ${rotY})" }
+    pub fn rotateSelf3(self ∈ browser.DOMMatrix, rotX ∈ js.number, rotY ∈ js.number, rotZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateSelf(${rotX}, ${rotY}, ${rotZ})" }
     pub fn rotateFromVectorSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf()" }
-    pub fn rotateFromVectorSelf1(self ∈ browser.DOMMatrix, x ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf(${x})" }
-    pub fn rotateFromVectorSelf2(self ∈ browser.DOMMatrix, x ∈ F64, y ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf(${x}, ${y})" }
+    pub fn rotateFromVectorSelf1(self ∈ browser.DOMMatrix, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf(${x})" }
+    pub fn rotateFromVectorSelf2(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVectorSelf(${x}, ${y})" }
     pub fn rotateAxisAngleSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf()" }
-    pub fn rotateAxisAngleSelf1(self ∈ browser.DOMMatrix, x ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x})" }
-    pub fn rotateAxisAngleSelf2(self ∈ browser.DOMMatrix, x ∈ F64, y ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y})" }
-    pub fn rotateAxisAngleSelf3(self ∈ browser.DOMMatrix, x ∈ F64, y ∈ F64, z ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y}, ${z})" }
-    pub fn rotateAxisAngleSelf4(self ∈ browser.DOMMatrix, x ∈ F64, y ∈ F64, z ∈ F64, angle ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y}, ${z}, ${angle})" }
+    pub fn rotateAxisAngleSelf1(self ∈ browser.DOMMatrix, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x})" }
+    pub fn rotateAxisAngleSelf2(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y})" }
+    pub fn rotateAxisAngleSelf3(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y}, ${z})" }
+    pub fn rotateAxisAngleSelf4(self ∈ browser.DOMMatrix, x ∈ js.number, y ∈ js.number, z ∈ js.number, angle ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngleSelf(${x}, ${y}, ${z}, ${angle})" }
     pub fn skewXSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.skewXSelf()" }
-    pub fn skewXSelf1(self ∈ browser.DOMMatrix, sx ∈ F64) (browser.DOMMatrix) { host expr "${self}.skewXSelf(${sx})" }
+    pub fn skewXSelf1(self ∈ browser.DOMMatrix, sx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewXSelf(${sx})" }
     pub fn skewYSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.skewYSelf()" }
-    pub fn skewYSelf1(self ∈ browser.DOMMatrix, sy ∈ F64) (browser.DOMMatrix) { host expr "${self}.skewYSelf(${sy})" }
+    pub fn skewYSelf1(self ∈ browser.DOMMatrix, sy ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewYSelf(${sy})" }
     pub fn invertSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.invertSelf()" }
     pub fn setMatrixValue(self ∈ browser.DOMMatrix, transformList ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.setMatrixValue(${transformList})" }
 }
 
 module browser/DOMMatrix2DInit {
     pub fn new() (browser.DOMMatrix2DInit) { host expr "({})" }
-    pub fn a(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.a ?? null)" }
-    pub fn set_a(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.a = ${value}" }
-    pub fn b(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.b ?? null)" }
-    pub fn set_b(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.b = ${value}" }
-    pub fn c(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.c ?? null)" }
-    pub fn set_c(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.c = ${value}" }
-    pub fn d(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.d ?? null)" }
-    pub fn set_d(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.d = ${value}" }
-    pub fn e(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.e ?? null)" }
-    pub fn set_e(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.e = ${value}" }
-    pub fn f(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.f ?? null)" }
-    pub fn set_f(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.f = ${value}" }
-    pub fn m11(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.m11 ?? null)" }
-    pub fn set_m11(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.m11 = ${value}" }
-    pub fn m12(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.m12 ?? null)" }
-    pub fn set_m12(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.m12 = ${value}" }
-    pub fn m21(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.m21 ?? null)" }
-    pub fn set_m21(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.m21 = ${value}" }
-    pub fn m22(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.m22 ?? null)" }
-    pub fn set_m22(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.m22 = ${value}" }
-    pub fn m41(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.m41 ?? null)" }
-    pub fn set_m41(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.m41 = ${value}" }
-    pub fn m42(self ∈ browser.DOMMatrix2DInit) (Option(F64)) { host expr "(${self}.m42 ?? null)" }
-    pub fn set_m42(self ∈ browser.DOMMatrix2DInit, value ∈ F64) () { host stmt "${self}.m42 = ${value}" }
+    pub fn a(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.a ?? null)" }
+    pub fn set_a(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.a = ${value}" }
+    pub fn b(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.b ?? null)" }
+    pub fn set_b(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.b = ${value}" }
+    pub fn c(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.c ?? null)" }
+    pub fn set_c(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.c = ${value}" }
+    pub fn d(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.d ?? null)" }
+    pub fn set_d(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.d = ${value}" }
+    pub fn e(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.e ?? null)" }
+    pub fn set_e(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.e = ${value}" }
+    pub fn f(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.f ?? null)" }
+    pub fn set_f(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.f = ${value}" }
+    pub fn m11(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.m11 ?? null)" }
+    pub fn set_m11(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.m11 = ${value}" }
+    pub fn m12(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.m12 ?? null)" }
+    pub fn set_m12(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.m12 = ${value}" }
+    pub fn m21(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.m21 ?? null)" }
+    pub fn set_m21(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.m21 = ${value}" }
+    pub fn m22(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.m22 ?? null)" }
+    pub fn set_m22(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.m22 = ${value}" }
+    pub fn m41(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.m41 ?? null)" }
+    pub fn set_m41(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.m41 = ${value}" }
+    pub fn m42(self ∈ browser.DOMMatrix2DInit) (Option(js.number)) { host expr "(${self}.m42 ?? null)" }
+    pub fn set_m42(self ∈ browser.DOMMatrix2DInit, value ∈ js.number) () { host stmt "${self}.m42 = ${value}" }
 }
 
 module browser/DOMMatrixInit {
     pub fn new() (browser.DOMMatrixInit) { host expr "({})" }
-    pub fn m13(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m13 ?? null)" }
-    pub fn set_m13(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m13 = ${value}" }
-    pub fn m14(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m14 ?? null)" }
-    pub fn set_m14(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m14 = ${value}" }
-    pub fn m23(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m23 ?? null)" }
-    pub fn set_m23(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m23 = ${value}" }
-    pub fn m24(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m24 ?? null)" }
-    pub fn set_m24(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m24 = ${value}" }
-    pub fn m31(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m31 ?? null)" }
-    pub fn set_m31(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m31 = ${value}" }
-    pub fn m32(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m32 ?? null)" }
-    pub fn set_m32(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m32 = ${value}" }
-    pub fn m33(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m33 ?? null)" }
-    pub fn set_m33(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m33 = ${value}" }
-    pub fn m34(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m34 ?? null)" }
-    pub fn set_m34(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m34 = ${value}" }
-    pub fn m43(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m43 ?? null)" }
-    pub fn set_m43(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m43 = ${value}" }
-    pub fn m44(self ∈ browser.DOMMatrixInit) (Option(F64)) { host expr "(${self}.m44 ?? null)" }
-    pub fn set_m44(self ∈ browser.DOMMatrixInit, value ∈ F64) () { host stmt "${self}.m44 = ${value}" }
+    pub fn m13(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m13 ?? null)" }
+    pub fn set_m13(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m13 = ${value}" }
+    pub fn m14(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m14 ?? null)" }
+    pub fn set_m14(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m14 = ${value}" }
+    pub fn m23(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m23 ?? null)" }
+    pub fn set_m23(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m23 = ${value}" }
+    pub fn m24(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m24 ?? null)" }
+    pub fn set_m24(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m24 = ${value}" }
+    pub fn m31(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m31 ?? null)" }
+    pub fn set_m31(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m31 = ${value}" }
+    pub fn m32(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m32 ?? null)" }
+    pub fn set_m32(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m32 = ${value}" }
+    pub fn m33(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m33 ?? null)" }
+    pub fn set_m33(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m33 = ${value}" }
+    pub fn m34(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m34 ?? null)" }
+    pub fn set_m34(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m34 = ${value}" }
+    pub fn m43(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m43 ?? null)" }
+    pub fn set_m43(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m43 = ${value}" }
+    pub fn m44(self ∈ browser.DOMMatrixInit) (Option(js.number)) { host expr "(${self}.m44 ?? null)" }
+    pub fn set_m44(self ∈ browser.DOMMatrixInit, value ∈ js.number) () { host stmt "${self}.m44 = ${value}" }
     pub fn is2D(self ∈ browser.DOMMatrixInit) (Option(Bool)) { host expr "(${self}.is2D ?? null)" }
     pub fn set_is2D(self ∈ browser.DOMMatrixInit, value ∈ Bool) () { host stmt "${self}.is2D = ${value}" }
 }
@@ -155,70 +155,70 @@ module browser/DOMMatrixReadOnly {
     use result
     pub fn new() (browser.DOMMatrixReadOnly) { host expr "new DOMMatrixReadOnly()" }
     pub fn new1(init ∈ String) (result.Result(browser.DOMMatrixReadOnly, js.Error)) throws { host expr "new DOMMatrixReadOnly(${init})" }
-    pub fn new1_F64s(init ∈ Array(F64)) (browser.DOMMatrixReadOnly) ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
+    pub fn new1_F64s(init ∈ Array(js.number)) (browser.DOMMatrixReadOnly) ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
     pub fn fromMatrix() (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix()" }
     pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }
-    pub fn fromFloat32Array(array32 ∈ Array(F64)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat32Array(new Float32Array(${array32}))" }
-    pub fn fromFloat64Array(array64 ∈ Array(F64)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat64Array(new Float64Array(${array64}))" }
-    pub fn a(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.a" }
-    pub fn b(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.b" }
-    pub fn c(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.c" }
-    pub fn d(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.d" }
-    pub fn e(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.e" }
-    pub fn f(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.f" }
-    pub fn m11(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m11" }
-    pub fn m12(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m12" }
-    pub fn m13(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m13" }
-    pub fn m14(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m14" }
-    pub fn m21(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m21" }
-    pub fn m22(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m22" }
-    pub fn m23(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m23" }
-    pub fn m24(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m24" }
-    pub fn m31(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m31" }
-    pub fn m32(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m32" }
-    pub fn m33(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m33" }
-    pub fn m34(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m34" }
-    pub fn m41(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m41" }
-    pub fn m42(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m42" }
-    pub fn m43(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m43" }
-    pub fn m44(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.m44" }
+    pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat32Array(new Float32Array(${array32}))" }
+    pub fn fromFloat64Array(array64 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat64Array(new Float64Array(${array64}))" }
+    pub fn a(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.a" }
+    pub fn b(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.b" }
+    pub fn c(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.c" }
+    pub fn d(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.d" }
+    pub fn e(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.e" }
+    pub fn f(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.f" }
+    pub fn m11(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m11" }
+    pub fn m12(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m12" }
+    pub fn m13(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m13" }
+    pub fn m14(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m14" }
+    pub fn m21(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m21" }
+    pub fn m22(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m22" }
+    pub fn m23(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m23" }
+    pub fn m24(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m24" }
+    pub fn m31(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m31" }
+    pub fn m32(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m32" }
+    pub fn m33(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m33" }
+    pub fn m34(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m34" }
+    pub fn m41(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m41" }
+    pub fn m42(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m42" }
+    pub fn m43(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m43" }
+    pub fn m44(self ∈ browser.DOMMatrixReadOnly) (js.number) { host expr "${self}.m44" }
     pub fn is2D(self ∈ browser.DOMMatrixReadOnly) (Bool) { host expr "${self}.is2D" }
     pub fn isIdentity(self ∈ browser.DOMMatrixReadOnly) (Bool) { host expr "${self}.isIdentity" }
     pub fn translate(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.translate()" }
-    pub fn translate1(self ∈ browser.DOMMatrixReadOnly, tx ∈ F64) (browser.DOMMatrix) { host expr "${self}.translate(${tx})" }
-    pub fn translate2(self ∈ browser.DOMMatrixReadOnly, tx ∈ F64, ty ∈ F64) (browser.DOMMatrix) { host expr "${self}.translate(${tx}, ${ty})" }
-    pub fn translate3(self ∈ browser.DOMMatrixReadOnly, tx ∈ F64, ty ∈ F64, tz ∈ F64) (browser.DOMMatrix) { host expr "${self}.translate(${tx}, ${ty}, ${tz})" }
+    pub fn translate1(self ∈ browser.DOMMatrixReadOnly, tx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translate(${tx})" }
+    pub fn translate2(self ∈ browser.DOMMatrixReadOnly, tx ∈ js.number, ty ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translate(${tx}, ${ty})" }
+    pub fn translate3(self ∈ browser.DOMMatrixReadOnly, tx ∈ js.number, ty ∈ js.number, tz ∈ js.number) (browser.DOMMatrix) { host expr "${self}.translate(${tx}, ${ty}, ${tz})" }
     pub fn scale(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.scale()" }
-    pub fn scale1(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX})" }
-    pub fn scale2(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64, scaleY ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY})" }
-    pub fn scale3(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ})" }
-    pub fn scale4(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64, originX ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX})" }
-    pub fn scale5(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64, originX ∈ F64, originY ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY})" }
-    pub fn scale6(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64, scaleY ∈ F64, scaleZ ∈ F64, originX ∈ F64, originY ∈ F64, originZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
+    pub fn scale1(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX})" }
+    pub fn scale2(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY})" }
+    pub fn scale3(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ})" }
+    pub fn scale4(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX})" }
+    pub fn scale5(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY})" }
+    pub fn scale6(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number, scaleZ ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale(${scaleX}, ${scaleY}, ${scaleZ}, ${originX}, ${originY}, ${originZ})" }
     pub fn scaleNonUniform(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform()" }
-    pub fn scaleNonUniform1(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform(${scaleX})" }
-    pub fn scaleNonUniform2(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ F64, scaleY ∈ F64) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform(${scaleX}, ${scaleY})" }
+    pub fn scaleNonUniform1(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform(${scaleX})" }
+    pub fn scaleNonUniform2(self ∈ browser.DOMMatrixReadOnly, scaleX ∈ js.number, scaleY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scaleNonUniform(${scaleX}, ${scaleY})" }
     pub fn scale3d(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.scale3d()" }
-    pub fn scale3d1(self ∈ browser.DOMMatrixReadOnly, scale ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale})" }
-    pub fn scale3d2(self ∈ browser.DOMMatrixReadOnly, scale ∈ F64, originX ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX})" }
-    pub fn scale3d3(self ∈ browser.DOMMatrixReadOnly, scale ∈ F64, originX ∈ F64, originY ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX}, ${originY})" }
-    pub fn scale3d4(self ∈ browser.DOMMatrixReadOnly, scale ∈ F64, originX ∈ F64, originY ∈ F64, originZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX}, ${originY}, ${originZ})" }
+    pub fn scale3d1(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale})" }
+    pub fn scale3d2(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number, originX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX})" }
+    pub fn scale3d3(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX}, ${originY})" }
+    pub fn scale3d4(self ∈ browser.DOMMatrixReadOnly, scale ∈ js.number, originX ∈ js.number, originY ∈ js.number, originZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.scale3d(${scale}, ${originX}, ${originY}, ${originZ})" }
     pub fn rotate(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.rotate()" }
-    pub fn rotate1(self ∈ browser.DOMMatrixReadOnly, rotX ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX})" }
-    pub fn rotate2(self ∈ browser.DOMMatrixReadOnly, rotX ∈ F64, rotY ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX}, ${rotY})" }
-    pub fn rotate3(self ∈ browser.DOMMatrixReadOnly, rotX ∈ F64, rotY ∈ F64, rotZ ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX}, ${rotY}, ${rotZ})" }
+    pub fn rotate1(self ∈ browser.DOMMatrixReadOnly, rotX ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX})" }
+    pub fn rotate2(self ∈ browser.DOMMatrixReadOnly, rotX ∈ js.number, rotY ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX}, ${rotY})" }
+    pub fn rotate3(self ∈ browser.DOMMatrixReadOnly, rotX ∈ js.number, rotY ∈ js.number, rotZ ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotate(${rotX}, ${rotY}, ${rotZ})" }
     pub fn rotateFromVector(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.rotateFromVector()" }
-    pub fn rotateFromVector1(self ∈ browser.DOMMatrixReadOnly, x ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateFromVector(${x})" }
-    pub fn rotateFromVector2(self ∈ browser.DOMMatrixReadOnly, x ∈ F64, y ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateFromVector(${x}, ${y})" }
+    pub fn rotateFromVector1(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVector(${x})" }
+    pub fn rotateFromVector2(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateFromVector(${x}, ${y})" }
     pub fn rotateAxisAngle(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle()" }
-    pub fn rotateAxisAngle1(self ∈ browser.DOMMatrixReadOnly, x ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x})" }
-    pub fn rotateAxisAngle2(self ∈ browser.DOMMatrixReadOnly, x ∈ F64, y ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y})" }
-    pub fn rotateAxisAngle3(self ∈ browser.DOMMatrixReadOnly, x ∈ F64, y ∈ F64, z ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z})" }
-    pub fn rotateAxisAngle4(self ∈ browser.DOMMatrixReadOnly, x ∈ F64, y ∈ F64, z ∈ F64, angle ∈ F64) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z}, ${angle})" }
+    pub fn rotateAxisAngle1(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x})" }
+    pub fn rotateAxisAngle2(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y})" }
+    pub fn rotateAxisAngle3(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z})" }
+    pub fn rotateAxisAngle4(self ∈ browser.DOMMatrixReadOnly, x ∈ js.number, y ∈ js.number, z ∈ js.number, angle ∈ js.number) (browser.DOMMatrix) { host expr "${self}.rotateAxisAngle(${x}, ${y}, ${z}, ${angle})" }
     pub fn skewX(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.skewX()" }
-    pub fn skewX1(self ∈ browser.DOMMatrixReadOnly, sx ∈ F64) (browser.DOMMatrix) { host expr "${self}.skewX(${sx})" }
+    pub fn skewX1(self ∈ browser.DOMMatrixReadOnly, sx ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewX(${sx})" }
     pub fn skewY(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.skewY()" }
-    pub fn skewY1(self ∈ browser.DOMMatrixReadOnly, sy ∈ F64) (browser.DOMMatrix) { host expr "${self}.skewY(${sy})" }
+    pub fn skewY1(self ∈ browser.DOMMatrixReadOnly, sy ∈ js.number) (browser.DOMMatrix) { host expr "${self}.skewY(${sy})" }
     pub fn multiply(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.multiply()" }
     pub fn multiply1(self ∈ browser.DOMMatrixReadOnly, other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "${self}.multiply(${other})" }
     pub fn flipX(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.flipX()" }
@@ -226,54 +226,54 @@ module browser/DOMMatrixReadOnly {
     pub fn inverse(self ∈ browser.DOMMatrixReadOnly) (browser.DOMMatrix) { host expr "${self}.inverse()" }
     pub fn transformPoint(self ∈ browser.DOMMatrixReadOnly) (browser.DOMPoint) { host expr "${self}.transformPoint()" }
     pub fn transformPoint1(self ∈ browser.DOMMatrixReadOnly, point ∈ browser.DOMPointInit) (browser.DOMPoint) { host expr "${self}.transformPoint(${point})" }
-    pub fn toFloat32Array(self ∈ browser.DOMMatrixReadOnly) (Array(F64)) { host expr "${self}.toFloat32Array()" }
-    pub fn toFloat64Array(self ∈ browser.DOMMatrixReadOnly) (Array(F64)) { host expr "${self}.toFloat64Array()" }
+    pub fn toFloat32Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat32Array()" }
+    pub fn toFloat64Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat64Array()" }
     pub fn toString(self ∈ browser.DOMMatrixReadOnly) (String) { host expr "${self}.toString()" }
     pub fn toJSON(self ∈ browser.DOMMatrixReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
 }
 
 module browser/DOMPoint {
     pub fn new() (browser.DOMPoint) { host expr "new DOMPoint()" }
-    pub fn new1(x ∈ F64) (browser.DOMPoint) { host expr "new DOMPoint(${x})" }
-    pub fn new2(x ∈ F64, y ∈ F64) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y})" }
-    pub fn new3(x ∈ F64, y ∈ F64, z ∈ F64) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y}, ${z})" }
-    pub fn new4(x ∈ F64, y ∈ F64, z ∈ F64, w ∈ F64) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y}, ${z}, ${w})" }
+    pub fn new1(x ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x})" }
+    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y})" }
+    pub fn new3(x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y}, ${z})" }
+    pub fn new4(x ∈ js.number, y ∈ js.number, z ∈ js.number, w ∈ js.number) (browser.DOMPoint) { host expr "new DOMPoint(${x}, ${y}, ${z}, ${w})" }
     pub fn fromPoint() (browser.DOMPoint) { host expr "DOMPoint.fromPoint()" }
     pub fn fromPoint1(other ∈ browser.DOMPointInit) (browser.DOMPoint) { host expr "DOMPoint.fromPoint(${other})" }
-    pub fn x(self ∈ browser.DOMPoint) (F64) { host expr "${self}.x" }
-    pub fn set_x(self ∈ browser.DOMPoint, value ∈ F64) () { host stmt "${self}.x = ${value}" }
-    pub fn y(self ∈ browser.DOMPoint) (F64) { host expr "${self}.y" }
-    pub fn set_y(self ∈ browser.DOMPoint, value ∈ F64) () { host stmt "${self}.y = ${value}" }
-    pub fn z(self ∈ browser.DOMPoint) (F64) { host expr "${self}.z" }
-    pub fn set_z(self ∈ browser.DOMPoint, value ∈ F64) () { host stmt "${self}.z = ${value}" }
-    pub fn w(self ∈ browser.DOMPoint) (F64) { host expr "${self}.w" }
-    pub fn set_w(self ∈ browser.DOMPoint, value ∈ F64) () { host stmt "${self}.w = ${value}" }
+    pub fn x(self ∈ browser.DOMPoint) (js.number) { host expr "${self}.x" }
+    pub fn set_x(self ∈ browser.DOMPoint, value ∈ js.number) () { host stmt "${self}.x = ${value}" }
+    pub fn y(self ∈ browser.DOMPoint) (js.number) { host expr "${self}.y" }
+    pub fn set_y(self ∈ browser.DOMPoint, value ∈ js.number) () { host stmt "${self}.y = ${value}" }
+    pub fn z(self ∈ browser.DOMPoint) (js.number) { host expr "${self}.z" }
+    pub fn set_z(self ∈ browser.DOMPoint, value ∈ js.number) () { host stmt "${self}.z = ${value}" }
+    pub fn w(self ∈ browser.DOMPoint) (js.number) { host expr "${self}.w" }
+    pub fn set_w(self ∈ browser.DOMPoint, value ∈ js.number) () { host stmt "${self}.w = ${value}" }
 }
 
 module browser/DOMPointInit {
     pub fn new() (browser.DOMPointInit) { host expr "({})" }
-    pub fn x(self ∈ browser.DOMPointInit) (Option(F64)) { host expr "(${self}.x ?? null)" }
-    pub fn set_x(self ∈ browser.DOMPointInit, value ∈ F64) () { host stmt "${self}.x = ${value}" }
-    pub fn y(self ∈ browser.DOMPointInit) (Option(F64)) { host expr "(${self}.y ?? null)" }
-    pub fn set_y(self ∈ browser.DOMPointInit, value ∈ F64) () { host stmt "${self}.y = ${value}" }
-    pub fn z(self ∈ browser.DOMPointInit) (Option(F64)) { host expr "(${self}.z ?? null)" }
-    pub fn set_z(self ∈ browser.DOMPointInit, value ∈ F64) () { host stmt "${self}.z = ${value}" }
-    pub fn w(self ∈ browser.DOMPointInit) (Option(F64)) { host expr "(${self}.w ?? null)" }
-    pub fn set_w(self ∈ browser.DOMPointInit, value ∈ F64) () { host stmt "${self}.w = ${value}" }
+    pub fn x(self ∈ browser.DOMPointInit) (Option(js.number)) { host expr "(${self}.x ?? null)" }
+    pub fn set_x(self ∈ browser.DOMPointInit, value ∈ js.number) () { host stmt "${self}.x = ${value}" }
+    pub fn y(self ∈ browser.DOMPointInit) (Option(js.number)) { host expr "(${self}.y ?? null)" }
+    pub fn set_y(self ∈ browser.DOMPointInit, value ∈ js.number) () { host stmt "${self}.y = ${value}" }
+    pub fn z(self ∈ browser.DOMPointInit) (Option(js.number)) { host expr "(${self}.z ?? null)" }
+    pub fn set_z(self ∈ browser.DOMPointInit, value ∈ js.number) () { host stmt "${self}.z = ${value}" }
+    pub fn w(self ∈ browser.DOMPointInit) (Option(js.number)) { host expr "(${self}.w ?? null)" }
+    pub fn set_w(self ∈ browser.DOMPointInit, value ∈ js.number) () { host stmt "${self}.w = ${value}" }
 }
 
 module browser/DOMPointReadOnly {
     pub fn new() (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly()" }
-    pub fn new1(x ∈ F64) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x})" }
-    pub fn new2(x ∈ F64, y ∈ F64) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y})" }
-    pub fn new3(x ∈ F64, y ∈ F64, z ∈ F64) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z})" }
-    pub fn new4(x ∈ F64, y ∈ F64, z ∈ F64, w ∈ F64) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z}, ${w})" }
+    pub fn new1(x ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x})" }
+    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y})" }
+    pub fn new3(x ∈ js.number, y ∈ js.number, z ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z})" }
+    pub fn new4(x ∈ js.number, y ∈ js.number, z ∈ js.number, w ∈ js.number) (browser.DOMPointReadOnly) { host expr "new DOMPointReadOnly(${x}, ${y}, ${z}, ${w})" }
     pub fn fromPoint() (browser.DOMPointReadOnly) { host expr "DOMPointReadOnly.fromPoint()" }
     pub fn fromPoint1(other ∈ browser.DOMPointInit) (browser.DOMPointReadOnly) { host expr "DOMPointReadOnly.fromPoint(${other})" }
-    pub fn x(self ∈ browser.DOMPointReadOnly) (F64) { host expr "${self}.x" }
-    pub fn y(self ∈ browser.DOMPointReadOnly) (F64) { host expr "${self}.y" }
-    pub fn z(self ∈ browser.DOMPointReadOnly) (F64) { host expr "${self}.z" }
-    pub fn w(self ∈ browser.DOMPointReadOnly) (F64) { host expr "${self}.w" }
+    pub fn x(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.y" }
+    pub fn z(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.z" }
+    pub fn w(self ∈ browser.DOMPointReadOnly) (js.number) { host expr "${self}.w" }
     pub fn matrixTransform(self ∈ browser.DOMPointReadOnly) (browser.DOMPoint) { host expr "${self}.matrixTransform()" }
     pub fn matrixTransform1(self ∈ browser.DOMPointReadOnly, matrix ∈ browser.DOMMatrixInit) (browser.DOMPoint) { host expr "${self}.matrixTransform(${matrix})" }
     pub fn toJSON(self ∈ browser.DOMPointReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
@@ -311,32 +311,32 @@ module browser/DOMQuadInit {
 
 module browser/DOMRect {
     pub fn new() (browser.DOMRect) { host expr "new DOMRect()" }
-    pub fn new1(x ∈ F64) (browser.DOMRect) { host expr "new DOMRect(${x})" }
-    pub fn new2(x ∈ F64, y ∈ F64) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y})" }
-    pub fn new3(x ∈ F64, y ∈ F64, width ∈ F64) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y}, ${width})" }
-    pub fn new4(x ∈ F64, y ∈ F64, width ∈ F64, height ∈ F64) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y}, ${width}, ${height})" }
+    pub fn new1(x ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x})" }
+    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y})" }
+    pub fn new3(x ∈ js.number, y ∈ js.number, width ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y}, ${width})" }
+    pub fn new4(x ∈ js.number, y ∈ js.number, width ∈ js.number, height ∈ js.number) (browser.DOMRect) { host expr "new DOMRect(${x}, ${y}, ${width}, ${height})" }
     pub fn fromRect() (browser.DOMRect) { host expr "DOMRect.fromRect()" }
     pub fn fromRect1(other ∈ browser.DOMRectInit) (browser.DOMRect) { host expr "DOMRect.fromRect(${other})" }
-    pub fn x(self ∈ browser.DOMRect) (F64) { host expr "${self}.x" }
-    pub fn set_x(self ∈ browser.DOMRect, value ∈ F64) () { host stmt "${self}.x = ${value}" }
-    pub fn y(self ∈ browser.DOMRect) (F64) { host expr "${self}.y" }
-    pub fn set_y(self ∈ browser.DOMRect, value ∈ F64) () { host stmt "${self}.y = ${value}" }
-    pub fn width(self ∈ browser.DOMRect) (F64) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.DOMRect, value ∈ F64) () { host stmt "${self}.width = ${value}" }
-    pub fn height(self ∈ browser.DOMRect) (F64) { host expr "${self}.height" }
-    pub fn set_height(self ∈ browser.DOMRect, value ∈ F64) () { host stmt "${self}.height = ${value}" }
+    pub fn x(self ∈ browser.DOMRect) (js.number) { host expr "${self}.x" }
+    pub fn set_x(self ∈ browser.DOMRect, value ∈ js.number) () { host stmt "${self}.x = ${value}" }
+    pub fn y(self ∈ browser.DOMRect) (js.number) { host expr "${self}.y" }
+    pub fn set_y(self ∈ browser.DOMRect, value ∈ js.number) () { host stmt "${self}.y = ${value}" }
+    pub fn width(self ∈ browser.DOMRect) (js.number) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.DOMRect, value ∈ js.number) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.DOMRect) (js.number) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.DOMRect, value ∈ js.number) () { host stmt "${self}.height = ${value}" }
 }
 
 module browser/DOMRectInit {
     pub fn new() (browser.DOMRectInit) { host expr "({})" }
-    pub fn x(self ∈ browser.DOMRectInit) (Option(F64)) { host expr "(${self}.x ?? null)" }
-    pub fn set_x(self ∈ browser.DOMRectInit, value ∈ F64) () { host stmt "${self}.x = ${value}" }
-    pub fn y(self ∈ browser.DOMRectInit) (Option(F64)) { host expr "(${self}.y ?? null)" }
-    pub fn set_y(self ∈ browser.DOMRectInit, value ∈ F64) () { host stmt "${self}.y = ${value}" }
-    pub fn width(self ∈ browser.DOMRectInit) (Option(F64)) { host expr "(${self}.width ?? null)" }
-    pub fn set_width(self ∈ browser.DOMRectInit, value ∈ F64) () { host stmt "${self}.width = ${value}" }
-    pub fn height(self ∈ browser.DOMRectInit) (Option(F64)) { host expr "(${self}.height ?? null)" }
-    pub fn set_height(self ∈ browser.DOMRectInit, value ∈ F64) () { host stmt "${self}.height = ${value}" }
+    pub fn x(self ∈ browser.DOMRectInit) (Option(js.number)) { host expr "(${self}.x ?? null)" }
+    pub fn set_x(self ∈ browser.DOMRectInit, value ∈ js.number) () { host stmt "${self}.x = ${value}" }
+    pub fn y(self ∈ browser.DOMRectInit) (Option(js.number)) { host expr "(${self}.y ?? null)" }
+    pub fn set_y(self ∈ browser.DOMRectInit, value ∈ js.number) () { host stmt "${self}.y = ${value}" }
+    pub fn width(self ∈ browser.DOMRectInit) (Option(js.number)) { host expr "(${self}.width ?? null)" }
+    pub fn set_width(self ∈ browser.DOMRectInit, value ∈ js.number) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.DOMRectInit) (Option(js.number)) { host expr "(${self}.height ?? null)" }
+    pub fn set_height(self ∈ browser.DOMRectInit, value ∈ js.number) () { host stmt "${self}.height = ${value}" }
 }
 
 module browser/DOMRectList {
@@ -346,20 +346,20 @@ module browser/DOMRectList {
 
 module browser/DOMRectReadOnly {
     pub fn new() (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly()" }
-    pub fn new1(x ∈ F64) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x})" }
-    pub fn new2(x ∈ F64, y ∈ F64) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y})" }
-    pub fn new3(x ∈ F64, y ∈ F64, width ∈ F64) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y}, ${width})" }
-    pub fn new4(x ∈ F64, y ∈ F64, width ∈ F64, height ∈ F64) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y}, ${width}, ${height})" }
+    pub fn new1(x ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x})" }
+    pub fn new2(x ∈ js.number, y ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y})" }
+    pub fn new3(x ∈ js.number, y ∈ js.number, width ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y}, ${width})" }
+    pub fn new4(x ∈ js.number, y ∈ js.number, width ∈ js.number, height ∈ js.number) (browser.DOMRectReadOnly) { host expr "new DOMRectReadOnly(${x}, ${y}, ${width}, ${height})" }
     pub fn fromRect() (browser.DOMRectReadOnly) { host expr "DOMRectReadOnly.fromRect()" }
     pub fn fromRect1(other ∈ browser.DOMRectInit) (browser.DOMRectReadOnly) { host expr "DOMRectReadOnly.fromRect(${other})" }
-    pub fn x(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.x" }
-    pub fn y(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.y" }
-    pub fn width(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.width" }
-    pub fn height(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.height" }
-    pub fn top(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.top" }
-    pub fn right(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.right" }
-    pub fn bottom(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.bottom" }
-    pub fn left(self ∈ browser.DOMRectReadOnly) (F64) { host expr "${self}.left" }
+    pub fn x(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.x" }
+    pub fn y(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.y" }
+    pub fn width(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.width" }
+    pub fn height(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.height" }
+    pub fn top(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.top" }
+    pub fn right(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.right" }
+    pub fn bottom(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.bottom" }
+    pub fn left(self ∈ browser.DOMRectReadOnly) (js.number) { host expr "${self}.left" }
     pub fn toJSON(self ∈ browser.DOMRectReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
 }
 

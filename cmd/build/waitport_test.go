@@ -46,18 +46,27 @@ func TestWaitportWaitsUnderOneDeadline(t *testing.T) {
 	if took := time.Since(begun); took < 300*time.Millisecond {
 		t.Errorf("none: it gave up after %v of 300 ms", took)
 	}
-	late := make(chan net.Listener, 1)
-	go func() {
-		time.Sleep(200 * time.Millisecond)
-		l, _ := net.Listen("tcp", addr)
-		late <- l
-	}()
-	out, errs, status := wait(addr, "10000")
-	if l := <-late; l != nil { // another process may have taken the port
+	// The port opens a while after the program is started, and on a machine that is busy the program itself may start later than that: it is then asked again, of a port that opens later.
+	for after := 200 * time.Millisecond; ; after *= 4 {
+		late := make(chan net.Listener, 1)
+		go func() {
+			time.Sleep(after)
+			l, _ := net.Listen("tcp", addr)
+			late <- l
+		}()
+		out, errs, status := wait(addr, "10000")
+		l := <-late
+		if l == nil { // another process has taken the port
+			break
+		}
 		l.Close()
+		if status == 0 && out == addr+" answered at try 1\n" && after < 3*time.Second {
+			continue
+		}
 		if status != 0 || !regexp.MustCompile(`answered at try ([2-9]|\d\d+)\n$`).MatchString(out) {
 			t.Errorf("late: status %d, %q and %q", status, out, errs)
 		}
+		break
 	}
 	for _, args := range [][]string{{}, {addr}, {addr, "soon"}, {addr, "-1"}, {addr, "4294967297"}} {
 		if _, errs, status := wait(args...); status != 2 || !strings.HasPrefix(errs, "usage:") {

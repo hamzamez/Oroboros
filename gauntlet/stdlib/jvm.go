@@ -121,8 +121,8 @@ var scalar = map[string]string{
 	"byte": jdecl.Range("-128", "127"), "java.lang.Byte": jdecl.Range("-128", "127"),
 	"char": jdecl.Range("0", "65535"), "java.lang.Character": jdecl.Range("0", "65535"),
 	"boolean": "Bool", "java.lang.Boolean": "Bool",
-	"double": "F64", "java.lang.Double": "F64",
-	"float": "F64", "java.lang.Float": "F64",
+	"double": "java.double", "java.lang.Double": "java.double",
+	"float": "java.double", "java.lang.Float": "java.double",
 	"java.lang.String": "String",
 }
 

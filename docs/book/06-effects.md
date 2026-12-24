@@ -116,7 +116,7 @@ fn h(a ∈ num, b ∈ num) (num) pure { host expr "h(${a}, ${b})" }
 ```oro
 fn shout(a ∈ num) (num) { host stmt "shout(${a})" }
 fn whisper(a ∈ num) (num) { host stmt "whisper(${a})" }
-fn tick() (num) { host stmt "tick()" }
+fn tick() (num) { host expr "tick()" }
 ```
 
 One word. `f` has `pure` and `shout` does not. A target is the list of operations the host

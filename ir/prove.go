@@ -525,10 +525,14 @@ func (x *prover) lroot(v V) V {
 }
 
 func (x *prover) fact(v V) fact {
-	if int(v) >= 0 && int(v) < len(x.f.facts) {
+	if int(v) >= 0 && int(v) < len(x.f.facts) && (PlantDoubleReadAsInteger || !ofDoubles(x.f.Types[v])) { // a double's interval is in its own unit
 		return x.f.facts[v]
 	}
 	return topFact
+}
+
+func ofDoubles(ty string) bool {
+	return ty == core.F64Name || strings.HasSuffix(ty, " "+core.F64Name)
 }
 
 func boundsOf(i iv, t presburger.Lin) []*presburger.Formula {
@@ -618,7 +622,11 @@ func (x *prover) lin(v V) presburger.Lin {
 	if s != nil {
 		switch s.Op {
 		case OConst:
-			if n := constOf(s.Lit); n != nil {
+			if x.f.Types[v] == core.F64Name && !PlantDoubleReadAsInteger {
+				if n, ok := dconst(s.Lit); ok {
+					return presburger.ConstBig(n)
+				}
+			} else if n := constOf(s.Lit); n != nil {
 				return presburger.ConstBig(n)
 			}
 		case OAdd, OSub, ONeg, OMul, ODiv, ORem, OMod, OAnd, OShl, OShr:
@@ -1469,6 +1477,9 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 			if isZ(x.f.Types[s.Args[0]]) && isZ(x.f.Types[s.Args[1]]) {
 				return compare(relName(s.Op), x.lin(s.Args[0]), x.lin(s.Args[1]))
 			}
+			if x.bothReal(s.Args[0], s.Args[1]) {
+				return compare(relName(s.Op), x.onLine(s.Args[0]), x.onLine(s.Args[1]))
+			}
 			if x.f.Types[s.Args[0]] == "bool" && (s.Op == OEq || s.Op == ONe) && depth < 6 {
 				e := presburger.Iff(x.truth(s.Args[0], depth+1), x.truth(s.Args[1], depth+1))
 				if s.Op == ONe {
@@ -2296,6 +2307,9 @@ func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.L
 		if no {
 			rel = relNot(rel)
 		}
+		if f, ok := x.realAtom(p.Rel, p.L, p.R, no, args, env); ok { // a number that is no integer (dgrid.go)
+			return f
+		}
 		return x.atom(rel, p.L, p.R, args, env)
 	}
 	if p.K == PSet { // a set of numbers is their pass's: what reaches here is not proven
@@ -2749,6 +2763,11 @@ func (x *prover) atom(rel string, l, r *Expr, args []V, env map[string]presburge
 	if f := x.same(rel, l, r, args, env); f != nil {
 		return f
 	}
+	return x.linear(rel, l, r, args, env)
+}
+
+// linear is a comparison of two terms' values.
+func (x *prover) linear(rel string, l, r *Expr, args []V, env map[string]presburger.Lin) *presburger.Formula {
 	var ds []*presburger.Formula
 	for _, a := range x.term(l, args, env) {
 		for _, b := range x.term(r, args, env) {

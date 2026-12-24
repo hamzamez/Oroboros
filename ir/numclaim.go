@@ -2,6 +2,7 @@ package ir
 
 import (
 	"math/big"
+	"slices"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -21,6 +22,9 @@ func (n *numbers) scaled(p *Prop, args []V) *Prop {
 	case PCmp:
 		k := big.NewInt(1)
 		if !n.denoms(p.L, args, k) || !n.denoms(p.R, args, k) {
+			if !n.reads(p.L, args) && !n.reads(p.R, args) { // of doubles alone: the prover's (dgrid.go)
+				return p
+			}
 			return &Prop{K: PBool, L: &Expr{K: ESym, X: "a claim of numbers"}}
 		}
 		if k.Cmp(bigOne) == 0 {
@@ -82,6 +86,14 @@ func (n *numbers) denoms(e *Expr, args []V, k *big.Int) bool {
 		}
 	}
 	return !n.numeric(e, args)
+}
+
+// reads is whether a term reads a number of N.
+func (n *numbers) reads(e *Expr, args []V) bool {
+	if e == nil {
+		return false
+	}
+	return e.K == EArg && n.isNum(args[e.I]) || n.reads(e.L, args) || n.reads(e.R, args) || slices.ContainsFunc(e.Args, func(a *Expr) bool { return n.reads(a, args) })
 }
 
 // numeric is whether a term reads a number.

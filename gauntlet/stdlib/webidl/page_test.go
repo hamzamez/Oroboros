@@ -16,7 +16,7 @@ func TestTheEvidenceIsTheWholeOfTheDraft(t *testing.T) {
 	for _, f := range fs {
 		if b, err := os.ReadFile(f); err != nil {
 			t.Fatal(err)
-		} else if n := strings.TrimSuffix(filepath.Base(f), ".tsv"); n != "prose" && n != "differs" {
+		} else if n := strings.TrimSuffix(filepath.Base(f), ".tsv"); !strings.HasPrefix(n, "prose") && n != "differs" {
 			rows[n] = string(b)
 		}
 	}

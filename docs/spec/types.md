@@ -261,10 +261,16 @@ unifying, each value that several values flow into (an `if`'s result, a loop's p
 a function's result) is raised to the join of its sources' types while one is strictly larger. Types
 only move up a finite order, so it ends. A source keeps its own type.
 
+**A table's element is such a value**: its entries flow into it, and what is stored, and a read is of it
+([hostdouble](../../gauntlet/results/hostdouble-2026-12-24.md)). So `array { s, h }[i]` of a `String` and a `go.bytestring` is a
+`go.bytestring`, as `if c { s } else { h }` is. A store makes another version of the table, whose element holds both; the one before
+it, a caller's perhaps, keeps its own, and a wider table is refused where the caller's is wanted. A map's values are held to the same.
+
 | rule | planted fault | caught by |
 |---|---|---|
 | the join is the larger | the smaller returned | `TestAConditionalJoinsAtTheLarger` |
 | the IR raises a function's result | the first yield's type kept | the same test |
+| a table's element holds its entries | its first entry's (`PlantElementFirst`) | `TestATablesElementHoldsItsEntries` |
 
 ### 3.3 The empty interface: a box every one-value type enters (2026-10-08)
 

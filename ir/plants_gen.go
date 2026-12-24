@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 745 planted faults, registered so that a memo can key on the active ones.
+// 746 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -162,6 +162,7 @@ func init() {
 		"PlantDoubleNoIfJoins":              &PlantDoubleNoIfJoins,
 		"PlantDoubleNoJoins":                &PlantDoubleNoJoins,
 		"PlantDoubleOutlined":               &PlantDoubleOutlined,
+		"PlantDoubleReadAsInteger":          &PlantDoubleReadAsInteger,
 		"PlantDoubleShiftsPrinted":          &PlantDoubleShiftsPrinted,
 		"PlantDoubleUnbounded":              &PlantDoubleUnbounded,
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
@@ -172,6 +173,7 @@ func init() {
 		"PlantEitherUnowned":                &PlantEitherUnowned,
 		"PlantElemFreshOrStep":              &PlantElemFreshOrStep,
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
+		"PlantElementFirst":                 &PlantElementFirst,
 		"PlantElementTop":                   &PlantElementTop,
 		"PlantElementUnowned":               &PlantElementUnowned,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
@@ -748,7 +750,6 @@ func init() {
 		"plantChainFault":                   &plantChainFault,
 		"plantFuseFault":                    &plantFuseFault,
 		"plantGaloisFault":                  &plantGaloisFault,
-		"plantHostFault":                    &plantHostFault,
 		"plantMulInfFault":                  &plantMulInfFault,
 		"plantResultDemandFault":            &plantResultDemandFault,
 		"plantZeroFillFault":                &plantZeroFillFault,

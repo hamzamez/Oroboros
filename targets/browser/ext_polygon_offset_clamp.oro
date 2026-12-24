@@ -1,4 +1,4 @@
 module browser/EXT_polygon_offset_clamp {
-    pub fn polygonOffsetClampEXT(self ∈ browser.EXT_polygon_offset_clamp, factor ∈ F64, units ∈ F64, clamp ∈ F64) () { host stmt "${self}.polygonOffsetClampEXT(${factor}, ${units}, ${clamp})" }
+    pub fn polygonOffsetClampEXT(self ∈ browser.EXT_polygon_offset_clamp, factor ∈ js.number, units ∈ js.number, clamp ∈ js.number) () { host stmt "${self}.polygonOffsetClampEXT(${factor}, ${units}, ${clamp})" }
 }
 

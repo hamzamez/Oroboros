@@ -218,11 +218,10 @@ func TestTheCounterInABrowser(t *testing.T) {
 		if err := os.WriteFile(p, []byte(strings.Replace(string(page), src, inline, 1)), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		b, err := program(chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(dir, "profile"),
-			"--dump-dom", "file:///"+filepath.ToSlash(p)).Output()
-		m := regexp.MustCompile(`<span id="count">([^<]*)</span>`).FindSubmatch(b)
-		if m == nil || string(m[1]) != want {
-			t.Errorf("clicked %s: %v, %s; want %s", clicks, err, m, want)
+		b := chromeOf(t, chrome, dir, "file:///"+filepath.ToSlash(p))
+		m := regexp.MustCompile(`<span id="count">([^<]*)</span>`).FindStringSubmatch(b)
+		if m == nil || m[1] != want {
+			t.Errorf("clicked %s: %s; want %s", clicks, m, want)
 		}
 	}
 	time.Sleep(500 * time.Millisecond) // Chrome's children let the profile go

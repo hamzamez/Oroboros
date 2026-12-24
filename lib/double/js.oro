@@ -3,4 +3,5 @@ provides js double/host {
     use js
 
     pub fn numeral(x ∈ F64) (String) { js.numeral(x) }
+    pub fn read(x) (Option(F64)) { if js.finite(x) { 'some(js.f64(x)) } else { 'none } }
 }

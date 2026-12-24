@@ -20,7 +20,7 @@ use result
 width = 200
 
 // a place on the page in whole pixels; a pointer may be between two of them
-fn whole(x ∈ F64) (-10^6..10^6) {
+fn whole(x ∈ js.number) (-10^6..10^6) {
     r = Math.round(x)
     if js.safe(r) { n = js.word_of(r); if -10^6 <= n && n <= 10^6 { n } else { 0 } } else { 0 }
 }

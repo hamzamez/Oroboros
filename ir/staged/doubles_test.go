@@ -135,32 +135,6 @@ func TestAnAccumulatorIsBoundedByItsTripCount(t *testing.T) {
 	t.Errorf("the planted fault (a product by 2 as a link) still refused the doubling: the test cannot see it")
 }
 
-// A HOST'S DOUBLE IS NOT AN ELEMENT OF F64 (numbers.md §6.3): Go's own `/`,
-// whose quotient by zero is ±∞ or NaN, may not stand where a rounding's
-// operand or N's order would read it; it may stand where the host's own
-// operations read it. Planted fault: the taint off, and 1 ÷ 0 reaches a
-// rounding.
-func TestAHostsDoubleIsNotF64(t *testing.T) {
-	refused := []string{
-		"use go\nexport fn f(a ∈ F64, b ∈ F64) (F64) { round(F64, go.`f/`(a, b) * 0.5) }\n",
-		"use go\nexport fn f(a ∈ F64, b ∈ F64) (Bool) { go.`f/`(a, b) < 1 }\n",
-	}
-	for _, src := range refused {
-		if _, err := staged(t, "go", src, nil); err == nil || !strings.Contains(err.Error(), "a host computed") {
-			t.Errorf("a host's double read by the language's numbers was not refused: %v\n%s", err, src)
-		}
-	}
-	tier2 := "use go\nexport fn f(a ∈ F64, b ∈ F64) (F64) { go.`f+`(go.`f/`(a, b), 1.0) }\n"
-	if _, err := staged(t, "go", tier2, nil); err != nil {
-		t.Errorf("a host's double kept to the host's operations was refused: %v", err)
-	}
-	defer core.SetPlant("ir.plantHostFault", true)()
-	if _, err := staged(t, "go", refused[0], nil); err == nil {
-		return
-	}
-	t.Errorf("the planted fault (no taint) still refused: the test cannot see it")
-}
-
 // THE SCOPE ROUNDS N'S OPERATIONS AND NO OTHERS (numbers.md §3): in round(F64)
 // { … } an index's `i + 1` is the integer it was, so it still indexes; a
 // numeral not in F64 is rounded; a rounding the program wrote inside is its

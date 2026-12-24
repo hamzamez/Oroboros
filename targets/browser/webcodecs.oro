@@ -292,7 +292,7 @@ module browser/ImageDecoderInit {
 module browser/ImageTrack {
     pub fn animated(self ∈ browser.ImageTrack) (Bool) { host expr "${self}.animated" }
     pub fn frameCount(self ∈ browser.ImageTrack) (0..2^32-1) { host expr "${self}.frameCount" }
-    pub fn repetitionCount(self ∈ browser.ImageTrack) (F64) { host expr "${self}.repetitionCount" }
+    pub fn repetitionCount(self ∈ browser.ImageTrack) (js.number) { host expr "${self}.repetitionCount" }
     pub fn selected(self ∈ browser.ImageTrack) (Bool) { host expr "${self}.selected" }
     pub fn set_selected(self ∈ browser.ImageTrack, value ∈ Bool) () { host stmt "${self}.selected = ${value}" }
 }

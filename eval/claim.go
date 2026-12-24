@@ -1045,16 +1045,11 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, e.tableOrKind(x), s, core.ShowSet(el))
 					}
 				// AN ENTRY IS ONE VALUE OF THE HOST'S ELEMENT TYPE (ADR 0190 item 4, ADR 0045): a tuple is several values and enters
-				// no host type, and a scalar enters the host's empty interface, Σ_T T, and otherwise only a host type that holds it.
-				// `fmt.Println((n, n))` had printed the pair's two components as two arguments, and `io.MultiWriter(7)` had printed
-				// `[]io.Writer{7}`, which Go refuses (emitstaged-2026-12-06). PlantEntryAnyValue lets them through.
+				// no host type; a scalar enters a host type that holds it, which hostsOwn asks. `fmt.Println((n, n))` had printed the pair's
+				// two components as two arguments (emitstaged-2026-12-06). PlantEntryAnyValue lets it through.
 				case "tuple":
 					if !PlantEntryAnyValue {
 						e.refuse("in argument %d of %s: in entry %d of a table: a tuple is several values, and %s is one host value", i+1, core.ShowName(name), k+1, core.ShowSet(el))
-					}
-				case "int", "bool", "string":
-					if !PlantEntryAnyValue && !e.tg.IsEmptyInterface(el) && !e.tg.Subsumes(s, el) {
-						e.refuse("in argument %d of %s: in entry %d of a table: %s is %s, but %s is required here", i+1, core.ShowName(name), k+1, e.showVal(x), e.setOfVal(x), core.ShowSet(el))
 					}
 				}
 			}
@@ -1750,7 +1745,7 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 // PlantModeTakesValue lets a moded parameter take a value, refused only where it is written (TestAModeIsKept).
 var PlantModeTakesValue bool
 
-// PlantEntryAnyValue lets a tuple, and a scalar, into any host element type, as before (TestEveryOneValueTypeEntersTheEmptyInterface).
+// PlantEntryAnyValue lets a tuple into any host element type, as before (TestAnEntryIsOneValueOfItsHostsType).
 var PlantEntryAnyValue bool
 
 // PlantWhereTablesUnmade decides a call's condition over a literal table as it is, which the logic cannot read (emit's

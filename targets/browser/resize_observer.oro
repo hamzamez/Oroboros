@@ -30,7 +30,7 @@ module browser/ResizeObserverOptions {
 }
 
 module browser/ResizeObserverSize {
-    pub fn inlineSize(self ∈ browser.ResizeObserverSize) (F64) { host expr "${self}.inlineSize" }
-    pub fn blockSize(self ∈ browser.ResizeObserverSize) (F64) { host expr "${self}.blockSize" }
+    pub fn inlineSize(self ∈ browser.ResizeObserverSize) (js.number) { host expr "${self}.inlineSize" }
+    pub fn blockSize(self ∈ browser.ResizeObserverSize) (js.number) { host expr "${self}.blockSize" }
 }
 

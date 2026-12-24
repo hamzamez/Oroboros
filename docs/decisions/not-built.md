@@ -103,7 +103,6 @@ and built; what remains is j.md's not-built column.
 |---|---|---|
 | [0082](0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) | fusion past 64 bits on JavaScript; decision procedures beyond intervals and digits (a bit operation is its digits' and `lib/hamming` proves the distance a metric by induction, 2026-12-22; BAPA for popcount, Büchi arithmetic, 𝔽₂-linear lemmas not) | **trigger**: "not built until a program asks" (item 7) |
 | [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) | exact interiors (a term of N held exactly and rounded once); `F(p, emin, emax)` as a set; `sqrt` and fma; the directed modes; `-checked` for a rounding | **trigger**: a correctly rounded sum or dot product, an exact geometric predicate; the cost of exact interiors is a **measurement** owed (a sum 2.96× scalar) |
-| [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md), numbers.md §6.3 | the host's double as its own type, every target's float declarations and the surveys' `float64 → F64` moved to it, and its decode, letting NaN in where a program asks (Java's and JavaScript's need an option of a double); `num.of_double` | **trigger**: a program reading a host's double into N (doubles-2026-11-01) |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | `float(b, …)`, decimal floats and a based literal | **trigger** |
 | numbers.md §6, §7 | F32; a rounding onto F64 of a decimal; the transcendentals (refused, "not built"); `f64 → int` (integers.md §13, not declared) | **trigger** each |
 | numbers.md §2, ADR 0061 | F64 defined in `lib/num.oro` as a set, {m·2^(e−p+1)}, its variable in an exponent (D(k, R) is, ADR 0229); N's subsets at the checker's boundaries (grids-2026-11-01) | **trigger** |
@@ -427,8 +426,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 
 - **numbers' exact interiors** (numbers.md §5), an optimization since the rational of any size holds one: a term of N held exactly and rounded once; trigger a
   correctly rounded sum or dot product, or an exact geometric predicate (floats-research §18);
-- **numbers' loose ends** (doubles-2026-11-01, grids-2026-11-01): the host's double as its own type
-  and `num.of_double`; N's subsets at the checker's boundaries; `F(p, emin, emax)` as a set a program
+- **numbers' loose ends** (doubles-2026-11-01, grids-2026-11-01): N's subsets at the checker's boundaries; `F(p, emin, emax)` as a set a program
   names; `sqrt` and fma as realizations, the directed modes, `-checked` for a rounding; F and D's
   definitions in `lib/num.oro` (ADR 0061's replacement sets); each its trigger in its result;
 - **Win32's strings, the rest of ADR 0091**: a C string from Win32 into a `String`, dec ∘ e_B,

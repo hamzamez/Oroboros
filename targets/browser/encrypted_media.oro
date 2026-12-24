@@ -40,7 +40,7 @@ module browser/MediaKeyMessageType {
 
 module browser/MediaKeySession {
     pub fn sessionId(self ∈ browser.MediaKeySession) (String) { host expr "${self}.sessionId" }
-    pub fn expiration(self ∈ browser.MediaKeySession) (F64) { host expr "${self}.expiration" }
+    pub fn expiration(self ∈ browser.MediaKeySession) (js.number) { host expr "${self}.expiration" }
     pub fn closed(self ∈ browser.MediaKeySession) (browser.Promise(browser.MediaKeySessionClosedReason)) { host expr "${self}.closed" }
     pub fn keyStatuses(self ∈ browser.MediaKeySession) (browser.MediaKeyStatusMap) { host expr "${self}.keyStatuses" }
     pub fn set_onkeystatuseschange(self ∈ browser.MediaKeySession, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onkeystatuseschange = ${value}" }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -84,7 +85,10 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 					if !ok || len(lam.Params) != len(m.defs[n].Params) {
 						continue
 					}
-					for j := range m.defs[n].Params {
+					for j, x := range m.defs[n].Params {
+						if slices.Contains(m.defs[n].Borrows, x) || lentCell(m.defs[n].Claim, j) {
+							continue // a cell lent: what it held is the caller's, asked where the cell is (cellOwes), and a body may write it unread
+						}
 						spec := u.ParamUsage(n, j).Relevant()
 						walk := everyPath(lam.Body, j, nil, nil)
 						params++
@@ -104,6 +108,19 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 		})
 	}
 	return disagree, params, programs
+}
+
+// lentCell is whether a header's parameter j is a cell lent, `x ∈ S inout`, whose set is `cell S`.
+func lentCell(c *core.Claim, j int) bool {
+	if c == nil || j >= len(c.Params) {
+		return false
+	}
+	a, ok := c.Params[j].Set.(*core.Apply)
+	if !ok {
+		return false
+	}
+	f, ok := a.Fn.(*core.Var)
+	return ok && f.Name == "cell"
 }
 
 // handedOn is whether a definition's parameter j is passed bare to a definition of the program somewhere in its body: there 𝒰

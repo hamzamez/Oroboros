@@ -49,6 +49,7 @@ repr -2^31..2^31-1 host "Int32Array"
 // one: an Array's `slice` is a copy.
 repr segment(narrow) host "${b}.subarray(${lo}, ${hi})"
 set F64 = host "number"
+axiom F64 ⊆ js.number
 set Bool = host "boolean"
 set String = host "string"
 set Any = host "any"

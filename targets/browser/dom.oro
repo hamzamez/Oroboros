@@ -566,17 +566,17 @@ module browser/Element {
     pub fn scrollIntoView1_ScrollIntoViewOptions(self ∈ browser.Element, arg ∈ browser.ScrollIntoViewOptions) () { host stmt "${self}.scrollIntoView(${arg})" }
     pub fn scroll(self ∈ browser.Element) () { host stmt "${self}.scroll()" }
     pub fn scroll1(self ∈ browser.Element, options ∈ browser.ScrollToOptions) () { host stmt "${self}.scroll(${options})" }
-    pub fn scroll2(self ∈ browser.Element, x ∈ F64, y ∈ F64) () { host stmt "${self}.scroll(${x}, ${y})" }
+    pub fn scroll2(self ∈ browser.Element, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.scroll(${x}, ${y})" }
     pub fn scrollTo(self ∈ browser.Element) () { host stmt "${self}.scrollTo()" }
     pub fn scrollTo1(self ∈ browser.Element, options ∈ browser.ScrollToOptions) () { host stmt "${self}.scrollTo(${options})" }
-    pub fn scrollTo2(self ∈ browser.Element, x ∈ F64, y ∈ F64) () { host stmt "${self}.scrollTo(${x}, ${y})" }
+    pub fn scrollTo2(self ∈ browser.Element, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.scrollTo(${x}, ${y})" }
     pub fn scrollBy(self ∈ browser.Element) () { host stmt "${self}.scrollBy()" }
     pub fn scrollBy1(self ∈ browser.Element, options ∈ browser.ScrollToOptions) () { host stmt "${self}.scrollBy(${options})" }
-    pub fn scrollBy2(self ∈ browser.Element, x ∈ F64, y ∈ F64) () { host stmt "${self}.scrollBy(${x}, ${y})" }
-    pub fn scrollTop(self ∈ browser.Element) (F64) { host expr "${self}.scrollTop" }
-    pub fn set_scrollTop(self ∈ browser.Element, value ∈ F64) () { host stmt "${self}.scrollTop = ${value}" }
-    pub fn scrollLeft(self ∈ browser.Element) (F64) { host expr "${self}.scrollLeft" }
-    pub fn set_scrollLeft(self ∈ browser.Element, value ∈ F64) () { host stmt "${self}.scrollLeft = ${value}" }
+    pub fn scrollBy2(self ∈ browser.Element, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.scrollBy(${x}, ${y})" }
+    pub fn scrollTop(self ∈ browser.Element) (js.number) { host expr "${self}.scrollTop" }
+    pub fn set_scrollTop(self ∈ browser.Element, value ∈ js.number) () { host stmt "${self}.scrollTop = ${value}" }
+    pub fn scrollLeft(self ∈ browser.Element) (js.number) { host expr "${self}.scrollLeft" }
+    pub fn set_scrollLeft(self ∈ browser.Element, value ∈ js.number) () { host stmt "${self}.scrollLeft = ${value}" }
     pub fn scrollWidth(self ∈ browser.Element) (-2^31..2^31-1) { host expr "${self}.scrollWidth" }
     pub fn scrollHeight(self ∈ browser.Element) (-2^31..2^31-1) { host expr "${self}.scrollHeight" }
     pub fn clientTop(self ∈ browser.Element) (-2^31..2^31-1) { host expr "${self}.clientTop" }
@@ -836,8 +836,8 @@ module browser/Element {
     pub fn ariaNotify2(self ∈ browser.Element, announcement ∈ String, options ∈ browser.AriaNotificationOptions) () { host stmt "${self}.ariaNotify(${announcement}, ${options})" }
     pub fn animate(self ∈ browser.Element, keyframes ∈ browser.Value) (browser.Animation) { host expr "${self}.animate(${keyframes})" }
     pub fn animate_null(self ∈ browser.Element) (browser.Animation) { host expr "${self}.animate(null)" }
-    pub fn animate2(self ∈ browser.Element, keyframes ∈ browser.Value, options ∈ F64) (browser.Animation) { host expr "${self}.animate(${keyframes}, ${options})" }
-    pub fn animate2_null(self ∈ browser.Element, options ∈ F64) (browser.Animation) { host expr "${self}.animate(null, ${options})" }
+    pub fn animate2(self ∈ browser.Element, keyframes ∈ browser.Value, options ∈ js.number) (browser.Animation) { host expr "${self}.animate(${keyframes}, ${options})" }
+    pub fn animate2_null(self ∈ browser.Element, options ∈ js.number) (browser.Animation) { host expr "${self}.animate(null, ${options})" }
     pub fn animate2_KeyframeAnimationOptions(self ∈ browser.Element, keyframes ∈ browser.Value, options ∈ browser.KeyframeAnimationOptions) (browser.Animation) { host expr "${self}.animate(${keyframes}, ${options})" }
     pub fn getAnimations(self ∈ browser.Element) (r ∈ Array(browser.Animation)) ensure r ↦ _ { host expr "${self}.getAnimations()" }
     pub fn getAnimations1(self ∈ browser.Element, options ∈ browser.GetAnimationsOptions) (r ∈ Array(browser.Animation)) ensure r ↦ _ { host expr "${self}.getAnimations(${options})" }
@@ -1233,7 +1233,7 @@ module browser/XPathResult {
     pub fn ANY_UNORDERED_NODE_TYPE() (8..8) pure { host expr "XPathResult.ANY_UNORDERED_NODE_TYPE" }
     pub fn FIRST_ORDERED_NODE_TYPE() (9..9) pure { host expr "XPathResult.FIRST_ORDERED_NODE_TYPE" }
     pub fn resultType(self ∈ browser.XPathResult) (0..65535) { host expr "${self}.resultType" }
-    pub fn numberValue(self ∈ browser.XPathResult) (F64) { host expr "${self}.numberValue" }
+    pub fn numberValue(self ∈ browser.XPathResult) (js.number) { host expr "${self}.numberValue" }
     pub fn stringValue(self ∈ browser.XPathResult) (String) { host expr "${self}.stringValue" }
     pub fn booleanValue(self ∈ browser.XPathResult) (Bool) { host expr "${self}.booleanValue" }
     pub fn singleNodeValue(self ∈ browser.XPathResult) (Option(browser.Node)) { host expr "${self}.singleNodeValue" }

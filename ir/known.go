@@ -167,6 +167,11 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 	})
 	seen := map[string]bool{}
 	var vs []value
+	for v := range goal { // a double's value here is at the grid's last place, and none a program writes
+		if x.ofReal(presburger.Var(v)) {
+			return ""
+		}
+	}
 	for _, v := range names {
 		if !goal[v] && !x.saidVars[v] && !PlantFalseAtUnprojected {
 			continue
@@ -257,13 +262,23 @@ func lowest(f *presburger.Formula) (map[string]presburger.Z, *big.Int) {
 }
 
 // sayFact is a linear atom in the program's notation, "" where it is no linear atom or a variable of it has no name.
-func (x *prover) sayFact(f *presburger.Formula) string {
+func (x *prover) sayFact(f *presburger.Formula) (said string) {
 	if f.Kind != presburger.FGe && f.Kind != presburger.FEq {
 		return ""
 	}
 	type term struct {
 		name string
 		c    presburger.Z
+	}
+	if x.ofReal(f.T) { // of doubles: said at its own unit, where it is one a program writes
+		g, strict, ok := offGrid(f)
+		if !ok {
+			return ""
+		}
+		f = g
+		if strict {
+			defer func() { said = strings.Replace(said, " <= ", " < ", 1) }()
+		}
 	}
 	var pos, neg []term
 	for _, xc := range f.T.Terms() {

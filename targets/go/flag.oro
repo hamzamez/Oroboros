@@ -85,7 +85,7 @@ module go/flag {
     pub fn Uint64(name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (Uint64Ptr) {
         host expr "flag.Uint64(${name}, uint64(${value}), ${usage})" import "flag"
     }
-    pub fn Float64(name ∈ bytestring, value ∈ F64, usage ∈ bytestring) (Float64Ptr) {
+    pub fn Float64(name ∈ bytestring, value ∈ float64, usage ∈ bytestring) (Float64Ptr) {
         host expr "flag.Float64(${name}, ${value}, ${usage})" import "flag"
     }
     pub fn String(name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (StringPtr) { host expr "flag.String(${name}, ${value}, ${usage})" import "flag" }
@@ -109,7 +109,7 @@ module go/flag {
     pub fn Int64Var(p ∈ Int64Ptr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) () { host stmt "flag.Int64Var(${p}, ${name}, int64(${value}), ${usage})" import "flag" }
     pub fn UintVar(p ∈ UintPtr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) () { host stmt "flag.UintVar(${p}, ${name}, uint(${value}), ${usage})" import "flag" }
     pub fn Uint64Var(p ∈ Uint64Ptr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) () { host stmt "flag.Uint64Var(${p}, ${name}, uint64(${value}), ${usage})" import "flag" }
-    pub fn Float64Var(p ∈ Float64Ptr, name ∈ bytestring, value ∈ F64, usage ∈ bytestring) () { host stmt "flag.Float64Var(${p}, ${name}, ${value}, ${usage})" import "flag" }
+    pub fn Float64Var(p ∈ Float64Ptr, name ∈ bytestring, value ∈ float64, usage ∈ bytestring) () { host stmt "flag.Float64Var(${p}, ${name}, ${value}, ${usage})" import "flag" }
     pub fn StringVar(p ∈ StringPtr, name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) () { host stmt "flag.StringVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
     pub fn DurationVar(p ∈ DurationPtr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) () { host stmt "flag.DurationVar(${p}, ${name}, time.Duration(${value}), ${usage})" import "flag" "time" }
     // a flag of a Value of Go's, which is kept: Parse calls its Set
@@ -134,7 +134,7 @@ module go/flag {
     pub fn Int64Value(p ∈ Int64Ptr) (-2^63..2^63-1) { host expr "*${p}" }
     pub fn UintValue(p ∈ UintPtr) (0..2^64-1) { host expr "uint64(*${p})" }
     pub fn Uint64Value(p ∈ Uint64Ptr) (0..2^64-1) { host expr "*${p}" }
-    pub fn Float64Value(p ∈ Float64Ptr) (F64) { host expr "*${p}" }
+    pub fn Float64Value(p ∈ Float64Ptr) (float64) { host expr "*${p}" }
     pub fn StringValue(p ∈ StringPtr) (bytestring) { host expr "*${p}" }
     pub fn DurationValue(p ∈ DurationPtr) (-2^63..2^63-1) { host expr "int64(*${p})" }
 
@@ -206,7 +206,7 @@ module go/flag {
         pub fn Uint64(self ∈ FlagSet, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (Uint64Ptr) {
             host expr "${self}.Uint64(${name}, uint64(${value}), ${usage})" import "flag"
         }
-        pub fn Float64(self ∈ FlagSet, name ∈ bytestring, value ∈ F64, usage ∈ bytestring) (Float64Ptr) {
+        pub fn Float64(self ∈ FlagSet, name ∈ bytestring, value ∈ float64, usage ∈ bytestring) (Float64Ptr) {
             host expr "${self}.Float64(${name}, ${value}, ${usage})" import "flag"
         }
         pub fn String(self ∈ FlagSet, name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (StringPtr) {
@@ -221,7 +221,7 @@ module go/flag {
         pub fn Int64Var(self ∈ FlagSet, p ∈ Int64Ptr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Int64Var(${p}, ${name}, int64(${value}), ${usage})" import "flag" }
         pub fn UintVar(self ∈ FlagSet, p ∈ UintPtr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.UintVar(${p}, ${name}, uint(${value}), ${usage})" import "flag" }
         pub fn Uint64Var(self ∈ FlagSet, p ∈ Uint64Ptr, name ∈ bytestring, value ∈ 0..2^64-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Uint64Var(${p}, ${name}, uint64(${value}), ${usage})" import "flag" }
-        pub fn Float64Var(self ∈ FlagSet, p ∈ Float64Ptr, name ∈ bytestring, value ∈ F64, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Float64Var(${p}, ${name}, ${value}, ${usage})" import "flag" }
+        pub fn Float64Var(self ∈ FlagSet, p ∈ Float64Ptr, name ∈ bytestring, value ∈ float64, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Float64Var(${p}, ${name}, ${value}, ${usage})" import "flag" }
         pub fn StringVar(self ∈ FlagSet, p ∈ StringPtr, name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (FlagSet) { host stmt "${self}.StringVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
         pub fn DurationVar(self ∈ FlagSet, p ∈ DurationPtr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (FlagSet) { host stmt "${self}.DurationVar(${p}, ${name}, time.Duration(${value}), ${usage})" import "flag" "time" }
         pub fn Var(self ∈ FlagSet, value ∈ `go/flag`.Value, name ∈ bytestring, usage ∈ bytestring) (FlagSet) { host stmt "${self}.Var(${value}, ${name}, ${usage})" import "flag" }

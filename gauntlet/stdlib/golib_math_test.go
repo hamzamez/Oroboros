@@ -57,7 +57,7 @@ func TestCmplxDeclaresGosFunctions(t *testing.T) {
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no source of math/cmplx: %v", err)
 	}
-	oro := map[string]string{"complex128": "go.complex128", "float64": "F64", "bool": "Bool"}
+	oro := map[string]string{"complex128": "go.complex128", "float64": "go.float64", "bool": "Bool"}
 	list := func(l *ast.FieldList) (names, sets []string) {
 		if l == nil {
 			return
@@ -120,7 +120,7 @@ func TestCmplxDeclaresGosFunctions(t *testing.T) {
 	for _, w := range wrong(src) {
 		t.Error(w)
 	}
-	for _, f := range [][2]string{{"fn Abs(x ∈ go.complex128)", "fn Abs(x ∈ F64)"}, {"(x ∈ go.complex128) (Bool)", "(x ∈ go.complex128) (F64)"}, {"cmplx.Sinh(", "cmplx.Sin("}, {"pub fn Cot(", "fn Cot("}} {
+	for _, f := range [][2]string{{"fn Abs(x ∈ go.complex128)", "fn Abs(x ∈ go.float64)"}, {"(x ∈ go.complex128) (Bool)", "(x ∈ go.complex128) (go.float64)"}, {"cmplx.Sinh(", "cmplx.Sin("}, {"pub fn Cot(", "fn Cot("}} {
 		if planted := strings.Replace(src, f[0], f[1], 1); planted == src || len(wrong(planted)) == 0 {
 			t.Errorf("planted: %q for %q is accepted", f[1], f[0])
 		}

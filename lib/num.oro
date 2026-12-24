@@ -12,6 +12,7 @@
 // target, exactly. ℤ is the grid of no places, so its numeral is int's, at every
 // size, and decimal(n, 0) is int.decimal(n).
 use int
+use double/host
 
 // pow10 is 10ᵏ, read from its graph.
 fn pow10(k ∈ 0..18) (1..10^18) {
@@ -83,3 +84,6 @@ pub fn sexagesimal(x, k ∈ 0..10) (String) {
     sign = if n < 0 { "-" } else { "" }
     if k == 0 { sign ++ sixties(a) } else { sign ++ sixties(a / p) ++ ";" ++ sixtieths(a % p, k) }
 }
+
+// of_double is a host's double as a number, where it is one: its own value, −0 as 0, and none at NaN and the infinities (numbers.md §6.3).
+pub fn of_double(x) (Option(F64)) { host.read(x) }

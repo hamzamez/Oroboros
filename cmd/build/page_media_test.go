@@ -68,13 +68,7 @@ fetch("/ended");
 	defer srv.Close()
 	chromes <- struct{}{}
 	defer func() { <-chromes }()
-	args := append([]string{"--headless=new", "--disable-gpu", "--no-first-run", "--mute-audio", "--use-fake-device-for-media-stream", "--user-data-dir=" + filepath.Join(dir, "profile")}, flags...)
-	b, err := program(chrome, append(args, "--dump-dom", srv.URL+"/")...).Output()
-	if err != nil {
-		t.Fatalf("Chrome: %v", err)
-	}
-	time.Sleep(500 * time.Millisecond) // Chrome's children let the profile go
-	s := string(b)
+	s := chromeOf(t, chrome, dir, srv.URL+"/", append([]string{"--mute-audio", "--use-fake-device-for-media-stream"}, flags...)...)
 	i := strings.LastIndex(s, "ZZ")
 	if i < 0 || strings.LastIndex(s[:i], "</script>") > strings.LastIndex(s[:i], "ZZ") {
 		t.Fatalf("the page came to no end:\n%s", s)

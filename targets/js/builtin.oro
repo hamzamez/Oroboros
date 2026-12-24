@@ -121,6 +121,21 @@ module js {
     // An integer of the word is a Number already, and is that double.
     pub fn fint(n ∈ Word) (r ∈ F64) pure ensure r == round(F64, n) { host expr "${n}" }
 
+    // ---- the host's double (numbers.md §6.3): NaN, the two infinities and two zeros beside F64's values. F64 ⊆ number is the target's own file's; the way back is `num.of_double`,
+    // of these two: whether it is an element of F64, and it as one.
+    pub set number = host "number"
+    axiom number ⊆ Shared
+    pub fn finite(x ∈ number) (Bool) pure { host expr "Number.isFinite(${x})" }
+    pub fn f64(x ∈ number) (F64) pure where js.finite(x) { host expr "${x}" }
+    pub fn `f+`(a ∈ number, b ∈ number) (number) pure { host expr "${a} + ${b}" }
+    pub fn f_(a ∈ number, b ∈ number) (number) pure { host expr "${a} - ${b}" }
+    pub fn `f*`(a ∈ number, b ∈ number) (number) pure { host expr "${a} * ${b}" }
+    pub fn `f/`(a ∈ number, b ∈ number) (number) pure { host expr "${a} / ${b}" }
+    pub fn `f<`(a ∈ number, b ∈ number) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `f<=`(a ∈ number, b ∈ number) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `f>`(a ∈ number, b ∈ number) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `f>=`(a ∈ number, b ∈ number) (Bool) pure { host expr "${a} >= ${b}" }
+
     pub fn `+`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} + ${b}" checked lang.add_exact }
     pub fn `-`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} - ${b}" checked lang.sub_exact }
     pub fn `*`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} * ${b}" checked lang.mul_exact }
@@ -128,8 +143,8 @@ module js {
     // (targets/js/terms.oro) over the operations below: χ_W on a double, W the
     // safe integers ±(2⁵³−1), and its partial inverse W ← F64, the identity on
     // the doubles χ_W holds of; 2ᵇ as a double; and the overflow into ∅.
-    pub fn safe(t ∈ F64) (Bool) pure { host expr "Number.isSafeInteger(${t})" }
-    pub fn word_of(t ∈ F64) (Word) pure where js.safe(t) { host expr "${t}" }
+    pub fn safe(t ∈ number) (Bool) pure { host expr "Number.isSafeInteger(${t})" }
+    pub fn word_of(t ∈ number) (Word) pure where js.safe(t) { host expr "${t}" }
     pub fn pow2(b ∈ Word) (F64) pure where b >= 0 { host expr "2 ** ${b}" }
     pub fn int_overflow() (∅) { host stmt "throw new RangeError(\"int overflow\")" }
     // A ZERO DIVISOR IS A PRECONDITION, NOT A BEHAVIOUR — integers.md §5 — and
@@ -307,7 +322,7 @@ module js {
     pub fn isFinite(a ∈ Any) (Bool) pure { host expr "Number.isFinite(${a})" }
     pub fn String(a ∈ Any) (String) pure { host expr "String(${a})" }
     // String at a number: its shortest digits in ECMA-262's notation (Number::toString), `"0"` for −0, a value F64 does not tell from 0
-    pub fn numeral(a ∈ F64) (String) pure { host expr "String(${a})" }
+    pub fn numeral(a ∈ number) (String) pure { host expr "String(${a})" }
     pub fn Number(a ∈ Any) (Any) pure { host expr "Number(${a})" }
     pub fn Boolean(a ∈ Any) (Bool) pure { host expr "Boolean(${a})" }
     pub fn structuredClone(a ∈ Any) (Any) ensure a' == a { host expr "structuredClone(${a})" }

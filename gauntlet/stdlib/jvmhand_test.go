@@ -195,6 +195,11 @@ func jvmSurveyTarget(t *testing.T, file string) (*emit.Target, error) {
 			return nil, err
 		}
 	}
+	// and the host's double, whose axiom java.oro states: its set is of the layer's module `java`
+	double := "module java {\n    pub set double = host \"double\"\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "double.oro"), []byte(double), 0o644); err != nil {
+		return nil, err
+	}
 	return emit.LoadTarget(dir)
 }
 

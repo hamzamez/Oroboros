@@ -211,7 +211,6 @@ func realizeDoubles(tg *emit.Target, f *Func) (*doubles, error) {
 	d.sweep()
 	d.residue()
 	d.literals()
-	d.hostDoubles()
 	if d.err != nil {
 		return nil, d.err
 	}
@@ -895,101 +894,6 @@ func (d *doubles) literals() {
 	})
 }
 
-// hostDoubles refuses a double a host computed where the language's numbers
-// read it. A host's double is IEEE's, NaN, ±∞ and −0 among its values (§6.3),
-// so it is not an element of F64 until decoded, and the decode is not built:
-// it may stand where a host's own operation reads it (Tier 2), and nowhere a
-// rounding's operand or N's order would give it a meaning it does not have.
-// The taint is the least fixed point of: a call's double that no realization
-// made, and what the dataflow carries it to (a π, an ascription, a read of a
-// table holding one, a store, a join).
-func (d *doubles) hostDoubles() {
-	host := map[V]bool{}
-	carries := func(v V) bool {
-		ty := d.f.Types[v]
-		return ty == core.F64Name || core.ArrayElem(ty) == core.F64Name
-	}
-	add := func(v V) bool {
-		if host[v] || !carries(v) {
-			return false
-		}
-		host[v] = true
-		return true
-	}
-	from := func(res []V, exits [][]V) bool {
-		changed := false
-		for _, e := range exits {
-			for j, a := range e {
-				if j < len(res) && host[a] {
-					changed = add(res[j]) || changed
-				}
-			}
-		}
-		return changed
-	}
-	for changed := true; changed; {
-		changed = false
-		d.f.Walk(func(r *Region) {
-			for _, pi := range r.Pis {
-				if host[pi.Of] {
-					changed = add(pi.V) || changed
-				}
-			}
-			for i := range r.Stmts {
-				s := &r.Stmts[i]
-				switch s.Op {
-				case OCall, OCellGet, ORead:
-					for _, v := range s.Res {
-						if d.calls[v] == nil {
-							changed = add(v) || changed
-						}
-					}
-				case OThe, ONeg, OIndex, ORestrict, OSet, OArray, OFreeze:
-					for _, a := range s.Args {
-						if host[a] && len(s.Res) == 1 {
-							changed = add(s.Res[0]) || changed
-						}
-					}
-				case OLoop:
-					body := s.Sub[0]
-					changed = from(body.Params, [][]V{s.Args}) || changed
-					changed = from(body.Params, exitsOf(body, TContinue)) || changed
-					changed = from(s.Res, exitsOf(body, TBreak)) || changed
-				case OIf, OTabulate:
-					for _, sub := range s.Sub {
-						changed = from(s.Res, exitsOf(sub, TYield)) || changed
-					}
-				}
-			}
-		})
-	}
-	if plantHostFault {
-		return
-	}
-	refuse := func(what string) {
-		d.fail("%s: %s reads a double a host computed: a host's double is IEEE's, NaN and ±∞ among its "+
-			"values, and not an element of F64 until decoded, which is not built (numbers.md §6.3); "+
-			"compute it with the language's numbers, or keep it to the host's own operations", d.f.Name, what)
-	}
-	for _, c := range d.calls {
-		for _, v := range c.args {
-			if host[v] {
-				refuse(c.what)
-				return
-			}
-		}
-	}
-	d.f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if s.Op.IsCmp() && (d.isDouble(s.Args[0]) || d.isDouble(s.Args[1])) && (host[s.Args[0]] || host[s.Args[1]]) {
-				refuse("the comparison " + srcOf(*s))
-				return
-			}
-		}
-	})
-}
-
 // ---------------------------------------------------------------- the domain
 
 // rv is an interval of reals whose ends are doubles, ±∞ for none; lo > hi is
@@ -1643,9 +1547,9 @@ func (a *dfacts) chain(v, p V, depth int) (beta float64, ok bool) {
 }
 
 // The planted faults of doubles_test.go: an inner rounding looked through by
-// the matcher (two roundings fused into one), a strict comparison kept strict
-// against ⌊q⌋, and the host's doubles untainted.
-var plantFuseFault, plantGaloisFault, plantHostFault = false, false, false
+// the matcher (two roundings fused into one), and a strict comparison kept strict
+// against ⌊q⌋.
+var plantFuseFault, plantGaloisFault = false, false
 
 // plantChainFault, for the planted fault: a product taken as a link whatever
 // its other factor, so x ← round(F64, x · 2) is bounded by nothing true.

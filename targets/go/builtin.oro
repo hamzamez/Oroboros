@@ -135,14 +135,14 @@ module go {
     pub fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "float64(${n})" }
 
     // ---- float arithmetic and order: IEEE 754 binary64.
-    pub fn `f+`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
-    pub fn f_(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} - ${b}" }
-    pub fn `f*`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
-    pub fn `f/`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} / ${b}" }
-    pub fn `f<`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} < ${b}" }
-    pub fn `f<=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} <= ${b}" }
-    pub fn `f>`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} > ${b}" }
-    pub fn `f>=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} >= ${b}" }
+    pub fn `f+`(a ∈ float64, b ∈ float64) (float64) pure { host expr "${a} + ${b}" }
+    pub fn f_(a ∈ float64, b ∈ float64) (float64) pure { host expr "${a} - ${b}" }
+    pub fn `f*`(a ∈ float64, b ∈ float64) (float64) pure { host expr "${a} * ${b}" }
+    pub fn `f/`(a ∈ float64, b ∈ float64) (float64) pure { host expr "${a} / ${b}" }
+    pub fn `f<`(a ∈ float64, b ∈ float64) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `f<=`(a ∈ float64, b ∈ float64) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `f>`(a ∈ float64, b ∈ float64) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `f>=`(a ∈ float64, b ∈ float64) (Bool) pure { host expr "${a} >= ${b}" }
 
     // ---- integer order, and Go's comparable ==. `any` stands where Go is
     // polymorphic over comparable types; on two errors == is identity.
@@ -190,8 +190,8 @@ module go {
     // zero, and outside int's range or at NaN it is implementation-defined in
     // Go; floats are outside the decided fragment, so that domain is named here
     // and not checked.
-    pub fn int_of_float64(x ∈ F64) (Word) pure { host expr "int(${x})" }
-    pub fn float64_of_int(n ∈ Word) (F64) pure { host expr "float64(${n})" }
+    pub fn int_of_float64(x ∈ float64) (Word) pure { host expr "int(${x})" }
+    pub fn float64_of_int(n ∈ Word) (float64) pure { host expr "float64(${n})" }
 
     // A TYPE WHOSE VALUES EVERY GOROUTINE MAY HOLD AT ONCE is `⊆ Shared` (ADR 0267), here and in its own package's file, on the
     // sentence of its documents that gauntlet/stdlib/shared-go.txt keeps.
@@ -199,6 +199,12 @@ module go {
     // go.oro as `(implements string go.bytestring)`, the identity on bytes.
     pub set bytestring = host "string"
     axiom bytestring ⊆ Shared
+    // ---- the host's double (numbers.md §6.3): NaN, the two infinities and two zeros beside F64's values. F64 ⊆ float64 is the target's own file's; the way back is `num.of_double`,
+    // of these two: whether it is an element of F64, and it as one.
+    pub set float64 = host "float64"
+    axiom float64 ⊆ Shared
+    pub fn finite(x ∈ float64) (Bool) pure { host expr "math.Abs(${x}) <= math.MaxFloat64" import "math" }
+    pub fn f64(x ∈ float64) (F64) pure where go.finite(x) { host expr "${x}" }
     // ---- Go's `any`, the empty interface ∃X. X (go.oro, and its
     // `(implements any go.Value)`): a box, and a type, as ours is not.
     pub set Value = host "any"
@@ -247,9 +253,9 @@ module go {
     // and imag(complex(a, b)) is b, NaN and ±Inf included. No complex number is the language's: no literal, no operator, and no equality claimed, since Go's `==` is
     // the parts', where NaN is not itself. Its functions are strconv's (its text) and math/cmplx's.
     pub set complex128 = host "complex128"
-    pub fn complex(re ∈ F64, im ∈ F64) (complex128) pure { host expr "complex(${re}, ${im})" }
-    pub fn real(z ∈ complex128) (F64) pure { host expr "real(${z})" }
-    pub fn imag(z ∈ complex128) (F64) pure { host expr "imag(${z})" }
+    pub fn complex(re ∈ float64, im ∈ float64) (complex128) pure { host expr "complex(${re}, ${im})" }
+    pub fn real(z ∈ complex128) (float64) pure { host expr "real(${z})" }
+    pub fn imag(z ∈ complex128) (float64) pure { host expr "imag(${z})" }
     // Go's own arithmetic of them, each a rounding of its parts, so none is a field's: no law of ℂ is claimed. No operand is refused: a quotient by 0 is an infinity or NaN
     pub fn `c+`(a ∈ complex128, b ∈ complex128) (complex128) pure { host expr "${a} + ${b}" }
     pub fn `c_`(a ∈ complex128, b ∈ complex128) (complex128) pure { host expr "${a} - ${b}" }

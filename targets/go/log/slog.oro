@@ -78,7 +78,7 @@ module go/log/slog {
     // ------------------------------------------------------------- the attributes
     pub fn Bool(key ∈ bytestring, value ∈ Bool) (`go/log/slog`.Attr) pure { host expr "slog.Bool(${key}, ${value})" import "log/slog" }
     pub fn Duration(key ∈ bytestring, value ∈ -2^63..2^63-1) (`go/log/slog`.Attr) pure { host expr "slog.Duration(${key}, time.Duration(${value}))" import "log/slog" "time" }
-    pub fn Float64(key ∈ bytestring, value ∈ F64) (`go/log/slog`.Attr) pure { host expr "slog.Float64(${key}, ${value})" import "log/slog" }
+    pub fn Float64(key ∈ bytestring, value ∈ float64) (`go/log/slog`.Attr) pure { host expr "slog.Float64(${key}, ${value})" import "log/slog" }
     pub fn Int(key ∈ bytestring, value ∈ Word) (`go/log/slog`.Attr) pure { host expr "slog.Int(${key}, ${value})" import "log/slog" }
     pub fn Int64(key ∈ bytestring, value ∈ -2^63..2^63-1) (`go/log/slog`.Attr) pure { host expr "slog.Int64(${key}, int64(${value}))" import "log/slog" }
     pub fn String(key ∈ bytestring, value ∈ bytestring) (`go/log/slog`.Attr) pure { host expr "slog.String(${key}, ${value})" import "log/slog" }
@@ -91,7 +91,7 @@ module go/log/slog {
 
     pub fn BoolValue(value ∈ Bool) (`go/log/slog`.Value) pure { host expr "slog.BoolValue(${value})" import "log/slog" }
     pub fn DurationValue(value ∈ -2^63..2^63-1) (`go/log/slog`.Value) pure { host expr "slog.DurationValue(time.Duration(${value}))" import "log/slog" "time" }
-    pub fn Float64Value(value ∈ F64) (`go/log/slog`.Value) pure { host expr "slog.Float64Value(${value})" import "log/slog" }
+    pub fn Float64Value(value ∈ float64) (`go/log/slog`.Value) pure { host expr "slog.Float64Value(${value})" import "log/slog" }
     pub fn IntValue(value ∈ Word) (`go/log/slog`.Value) pure { host expr "slog.IntValue(${value})" import "log/slog" }
     pub fn Int64Value(value ∈ -2^63..2^63-1) (`go/log/slog`.Value) pure { host expr "slog.Int64Value(int64(${value}))" import "log/slog" }
     pub fn StringValue(value ∈ bytestring) (`go/log/slog`.Value) pure { host expr "slog.StringValue(${value})" import "log/slog" }
@@ -271,7 +271,7 @@ module go/log/slog {
         pub fn Kind(self ∈ `go/log/slog`.Value) (0..9) pure { host expr "int(${self}.Kind())" import "log/slog" }
         pub fn Bool(self ∈ `go/log/slog`.Value) (Bool) pure where `go/log/slog/Value`.Kind(self) == 1 { host expr "${self}.Bool()" import "log/slog" }
         pub fn Duration(self ∈ `go/log/slog`.Value) (-2^63..2^63-1) pure where `go/log/slog/Value`.Kind(self) == 2 { host expr "int64(${self}.Duration())" import "log/slog" }
-        pub fn Float64(self ∈ `go/log/slog`.Value) (F64) pure where `go/log/slog/Value`.Kind(self) == 3 { host expr "${self}.Float64()" import "log/slog" }
+        pub fn Float64(self ∈ `go/log/slog`.Value) (float64) pure where `go/log/slog/Value`.Kind(self) == 3 { host expr "${self}.Float64()" import "log/slog" }
         pub fn Int64(self ∈ `go/log/slog`.Value) (-2^63..2^63-1) pure where `go/log/slog/Value`.Kind(self) == 4 { host expr "${self}.Int64()" import "log/slog" }
         pub fn Time(self ∈ `go/log/slog`.Value) (`go/time`.Time) pure where `go/log/slog/Value`.Kind(self) == 6 { host expr "${self}.Time()" import "log/slog" }
         pub fn Uint64(self ∈ `go/log/slog`.Value) (0..2^64-1) pure where `go/log/slog/Value`.Kind(self) == 7 { host expr "${self}.Uint64()" import "log/slog" }

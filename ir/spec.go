@@ -187,7 +187,7 @@ type Law struct {
 
 // lawMet records an application of a function with a law, but for one under a quantifier.
 func (x *prover) lawMet(n string, e *Expr, args []V, env map[string]presburger.Lin) {
-	if e.Law == nil || len(e.Args) != len(e.Law.Params) {
+	if e.Law == nil || len(e.Args) != len(e.Law.Params) || x.ofReals(e, args) {
 		return
 	}
 	for _, l := range env {
@@ -456,7 +456,7 @@ func (p *Prop) At(m map[string]*Expr) *Prop { return p.at(m) }
 // specMet records an application of a spec, its value l, at the depth its chain has reached; nothing where it is under a quantifier, whose
 // variable the equation would let out.
 func (x *prover) specMet(n string, e *Expr, args []V, env map[string]presburger.Lin) {
-	if e.Spec == nil || PlantSpecNoEquation {
+	if e.Spec == nil || PlantSpecNoEquation || x.ofReals(e, args) {
 		return
 	}
 	for _, l := range env {

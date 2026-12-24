@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
 // scriptClaims are what targets/js says of JavaScript's own library that a wrong word of it would make false: each program's text, and what ECMA-262 says it writes, worked out by hand.
@@ -113,14 +112,10 @@ onerror = m => { said.push("threw " + m); end() };
 	defer srv.Close()
 	chromes <- struct{}{}
 	defer func() { <-chromes }()
-	b, err := program(chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(dir, "profile"), "--virtual-time-budget=5000", "--dump-dom", srv.URL+"/").Output()
-	if err != nil {
-		t.Fatalf("Chrome: %v", err)
-	}
-	time.Sleep(500 * time.Millisecond) // Chrome's children let the profile go
-	_, s, ok := strings.Cut(string(b), `id="r">ZZ`)
+	page := chromeOf(t, chrome, dir, srv.URL+"/", "--virtual-time-budget=5000")
+	_, s, ok := strings.Cut(page, `id="r">ZZ`)
 	if s, _, _ = strings.Cut(s, "ZZ"); !ok {
-		t.Fatalf("the page came to no end:\n%s", b)
+		t.Fatalf("the page came to no end:\n%s", page)
 	}
 	s, err = url.PathUnescape(s)
 	if err != nil {

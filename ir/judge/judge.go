@@ -7,6 +7,7 @@ package judge
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
@@ -291,6 +292,7 @@ type reader struct {
 	prog   map[string]*ir.Func
 	gives  map[*ir.Func][]rng
 	after  func(func())
+	kept   map[string]rng     // what each cell a kept function holds is given, by its name
 	own    map[ir.V]rng       // what a statement gives of an `int` the text says no more of
 	mute   map[ir.V]bool      // what the text says a range of that is not asked yet, where what is below is foreseen
 	silent bool               // nothing is asked
@@ -937,6 +939,33 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 		if j.prog[s.Name] != nil {
 			return
 		}
+		// A CELL A KEPT FUNCTION HOLDS is written by `n~k~set`, which gives back what it is given, and read by `n~k~get`, which gives what some `set` of it was given: no other statement
+		// writes it. So a read is asked when every write of the program is known, as a call's result is. PlantCellFirstWrite.
+		if cell, ok := strings.CutSuffix(s.Name, "~set"); ok && strings.Contains(cell, "~slot") && len(s.Args) == 1 && len(s.Res) <= 1 {
+			if was, ok := j.kept[cell]; !j.silent && (!ok || !PlantCellFirstWrite) {
+				j.kept[cell] = arg(0)
+				if ok {
+					j.kept[cell] = hull(was, arg(0))
+				}
+			}
+			for _, v := range s.Res {
+				j.asks(what, v, arg(0))
+			}
+			return
+		}
+		if cell, ok := strings.CutSuffix(s.Name, "~get"); ok && strings.Contains(cell, "~slot") && len(s.Res) == 1 {
+			if says, isInt := said(j.f.Types[s.Res[0]]); isInt && !says.all() {
+				from, v := *j, s.Res[0]
+				j.after(func() {
+					has, ok := from.kept[cell]
+					if !ok {
+						has = rng{} // written by nothing here
+					}
+					from.tally("a kept cell", v, says, has, func() bool { return false })
+				})
+			}
+			return
+		}
 		of := j.calls(s.Name)
 		for k, v := range s.Res {
 			has := rng{}
@@ -1049,10 +1078,11 @@ func Read(p *ir.Program, host Host) Report {
 			gives[f] = append(gives[f], rng{none: true})
 		}
 	}
+	kept := map[string]rng{}
 	var last []func() // what a call's result is said to be, asked when every function is read
 	for _, f := range p.Funcs {
 		j := &reader{f: f, own: map[ir.V]rng{}, long: map[ir.V]rng{}, each: map[ir.V]rng{}, now: map[ir.V]rng{}, mute: map[ir.V]bool{}, def: map[ir.V]*ir.Stmt{}, name: map[ir.V]ir.V{}, may: map[ir.V]truth{}, ways: map[*ir.Stmt][]way{}, start: map[*ir.Stmt]int{}, out: &out,
-			host: host, where: fromOf(f), prog: prog, gives: gives, after: func(f func()) { last = append(last, f) }}
+			host: host, where: fromOf(f), prog: prog, gives: gives, kept: kept, after: func(f func()) { last = append(last, f) }}
 		j.within(func(xs []ir.V) { // what the function gives
 			for k, x := range xs {
 				if k < len(f.Results) {
@@ -1080,3 +1110,6 @@ func (o Owed) String() string {
 
 // PlantApartBeforeRelated judges a range apart wrong before the relations are asked, as before (TestAFlowNoRunTakesIsNoDenial).
 var PlantApartBeforeRelated bool
+
+// PlantCellFirstWrite takes a kept cell for what it is first given (TestAKeptCellIsWhatItIsGiven).
+var PlantCellFirstWrite bool

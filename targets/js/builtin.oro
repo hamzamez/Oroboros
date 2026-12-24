@@ -139,12 +139,16 @@ module js {
     pub fn `+`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} + ${b}" checked lang.add_exact }
     pub fn `-`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} - ${b}" checked lang.sub_exact }
     pub fn `*`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} * ${b}" checked lang.mul_exact }
+    // AN INTEGER HAS ONE ZERO. `-1 * 0` is -0 here, equal to 0 and another number to Math.atan2, 1 / x and console.log; `+ 0` makes it 0 and is every other number's identity (below, at idiv). A product of two that are proven no
+    // less than 0 is never -0, and is the plain one.
+    pub fn mul(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} * ${b} + 0" checked lang.mul_exact }
+    pub fn mul_nat(a ∈ 0..2^53-1, b ∈ 0..2^53-1) (Any) pure { host expr "${a} * ${b}" }
     // THE CHECKED FORMS (-checked, ADR 0019), the book's finding 93, are terms
     // (targets/js/terms.oro) over the operations below: χ_W on a double, W the
     // safe integers ±(2⁵³−1), and its partial inverse W ← F64, the identity on
     // the doubles χ_W holds of; 2ᵇ as a double; and the overflow into ∅.
     pub fn safe(t ∈ number) (Bool) pure { host expr "Number.isSafeInteger(${t})" }
-    pub fn word_of(t ∈ number) (Word) pure where js.safe(t) { host expr "${t}" }
+    pub fn word_of(t ∈ number) (Word) pure where js.safe(t) { host expr "${t} + 0" }
     pub fn pow2(b ∈ Word) (F64) pure where b >= 0 { host expr "2 ** ${b}" }
     pub fn int_overflow() (∅) { host stmt "throw new RangeError(\"int overflow\")" }
     // A ZERO DIVISOR IS A PRECONDITION, NOT A BEHAVIOUR — integers.md §5 — and

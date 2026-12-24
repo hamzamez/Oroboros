@@ -16,7 +16,7 @@ realize `<<` = js.shl wrap js.shl_wrap checked lang.shl_exact
 realize `>>` = js.sar, js.sar_s32, js.sar_u32
 realize `+` = js.`+` wrap js.add_wrap checked lang.add_exact
 realize `-` = js.`-` wrap js.sub_wrap checked lang.sub_exact
-realize `*` = js.`*` wrap js.mul_wrap checked lang.mul_exact
+realize `*` = js.mul, js.mul_nat wrap js.mul_wrap checked lang.mul_exact
 realize `/` = js.idiv
 realize `=` = js.`===`
 // ≠ = ¬ ∘ =, derived (ADR 0224)

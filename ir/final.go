@@ -257,6 +257,9 @@ func finalTypes(tg *emit.Target, f *Func) error {
 						k = joinConst(k, new(big.Int).SetUint64(d))
 					}
 					sources[s.Res[0]] = k
+					if ty := f.Types[s.Res[0]]; ty == NumeralType(tg) && !PlantNumeralNarrowed {
+						fix(s.Res[0], ty) // what it flows into is a numeral's table too, whatever these digits are
+					}
 				}
 			case OThe:
 				union(s.Res[0], s.Args[0])
@@ -1047,6 +1050,9 @@ func rangeSource(tg *emit.Target, ty string) tclass {
 	}
 	return tclass{sawAny: true} // not an integer table: nothing to narrow
 }
+
+// PlantNumeralNarrowed gives a choice of constant numerals the hull of their digits, which the constants themselves do not take: IR_P does not verify (TestAChoiceOfConstantNumerals).
+var PlantNumeralNarrowed bool
 
 // PlantSmallNumeralAWord reads a small constant held as its numeral as a word: its digits have no range, and windows32 refuses a cube's printing (TestACubeIsPrintedOnWindows).
 var PlantSmallNumeralAWord bool

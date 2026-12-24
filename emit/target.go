@@ -3569,17 +3569,21 @@ func parseRepr(f *core.Term, frag *Target, path string) error {
 	// THE EXCEPTION MONAD'S RUN (ADR 0222): `repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch …"`, the
 	// one natural transformation from a throwing call to the coproduct its declaration states
 	if subj.Kind == core.KName && subj.Name == "throws" {
+		key, dests := "throws", 2
+		if len(choice.Kids) == 3 && choice.Kids[1].Name == "stmt" { // a call of no value, T = 1: its error is all it gives
+			key, dests = "throws stmt", 1
+		}
 		if formWord(choice) != "host" || len(choice.Kids) != 3 || choice.Kids[2].Kind != core.KStr ||
-			!strings.Contains(choice.Kids[2].Str, "${call}") || !strings.Contains(choice.Kids[2].Str, "${r}0") || !strings.Contains(choice.Kids[2].Str, "${r}1") {
-			return bad(`repr throws host expr "…${r}0 = ${call}… ${r}1 …", the run of a throwing call into its value ${r}0 and its error ${r}1`)
+			!strings.Contains(choice.Kids[2].Str, "${call}") || !strings.Contains(choice.Kids[2].Str, "${r}0") || strings.Contains(choice.Kids[2].Str, "${r}1") != (dests == 2) {
+			return bad(`repr throws host expr "…${r}0 = ${call}… ${r}1 …", the run of a throwing call into its value ${r}0 and its error ${r}1, or repr throws host stmt "…${call}… ${r}0 …", of a call of no value into its error`)
 		}
 		if frag.Runs == nil {
 			frag.Runs = map[string]string{}
 		}
-		if _, dup := frag.Runs["throws"]; dup {
-			return fmt.Errorf("%s: a second `repr throws`", path)
+		if _, dup := frag.Runs[key]; dup {
+			return fmt.Errorf("%s: a second `repr throws host %s`", path, choice.Kids[1].Name)
 		}
-		frag.Runs["throws"] = choice.Kids[2].Str
+		frag.Runs[key] = choice.Kids[2].Str
 		return nil
 	}
 	// A NICHE: `(repr error (niche (host expr "%s == nil")))`. The host's type
@@ -4152,13 +4156,14 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 	// a nullary primitive writes `(none)`.
 	if k[1].Kind == core.KApp {
 		for _, a := range k[1].Kids {
+			a, named := core.ParamOf(a)
 			switch {
 			case a.Kind == core.KName:
 				if a.Name != "none" {
 					p.Args = append(p.Args, a.Name)
 					p.Names = append(p.Names, "")
 				}
-			case a.Kind == core.KApp && core.TypeName(a) != "":
+			case a.Kind == core.KApp && !named && core.TypeName(a) != "":
 				// A compound type, positional: `(array string)`.
 				p.Args = append(p.Args, core.TypeName(a))
 				p.Names = append(p.Names, "")

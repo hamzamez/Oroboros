@@ -4,3 +4,4 @@ Document.querySelector throws	document.querySelector("li[")	SyntaxError
 document.querySelector throws	document.querySelector("li[")	SyntaxError
 Document.querySelectorAll throws	document.querySelectorAll("li[")	SyntaxError
 document.querySelectorAll throws	document.querySelectorAll("li[")	SyntaxError
+Element.setAttribute throws	document.body.setAttribute("a b", "c")	InvalidCharacterError

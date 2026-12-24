@@ -34,11 +34,12 @@ func TestGate(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", src, err)
 		}
-		key := strings.Join(layers, ";") + "|" + filepath.Dir(src)
+		libs := []string{"../" + filepath.Dir(src), "../lib"}
+		key := strings.Join(layers, ";") + "|" + filepath.Dir(src) + "|" + emit.PartKey("../"+src, target, layers, libs)
 		if tg, ok := targets[key]; ok {
 			return tg
 		}
-		tg, err := emit.LoadTargetLayers(target, layers, []string{"../" + filepath.Dir(src), "../lib"})
+		tg, _, err := emit.LoadTargetFor(false, "../"+src, target, layers, libs)
 		if err != nil {
 			t.Fatalf("%s: %v", src, err)
 		}

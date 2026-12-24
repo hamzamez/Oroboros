@@ -343,7 +343,7 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 		if d.Pure && !h.Pure {
 			bad("%s is pure by its line", m)
 		}
-		say("answers", !h.Throws && (!same(result, append([]string{d.Result}, d.Results...)) || !same(h.Retract, d.Retract)))
+		say("answers", !h.Throws && !(writes && d.Result == "") && (!same(result, append([]string{d.Result}, d.Results...)) || !same(h.Retract, d.Retract)))
 		say("promises", writes || !same(h.Ensures, d.Ensures) || !same(h.New, d.New) || !same(h.Back, d.Back) || !same(h.Unwritten, d.Unwritten) || !same(h.Takes, d.Takes) || !same(h.Alone, d.Alone))
 	}
 	for sub, ups := range tg.Implements {

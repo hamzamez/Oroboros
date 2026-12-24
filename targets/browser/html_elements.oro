@@ -1,5 +1,4 @@
 module browser/HTMLAnchorElement {
-    pub fn new() (browser.HTMLAnchorElement) { host expr "new HTMLAnchorElement()" }
     pub fn download(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.download" }
     pub fn set_download(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.download = ${value}" }
     pub fn ping(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.ping" }
@@ -51,7 +50,6 @@ module browser/HTMLAnchorElement {
 }
 
 module browser/HTMLAreaElement {
-    pub fn new() (browser.HTMLAreaElement) { host expr "new HTMLAreaElement()" }
     pub fn alt(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.alt" }
     pub fn set_alt(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.alt = ${value}" }
     pub fn coords(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.coords" }
@@ -98,18 +96,12 @@ module browser/HTMLAreaElement {
     pub fn set_target(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.target = ${value}" }
 }
 
-module browser/HTMLAudioElement {
-    pub fn new() (browser.HTMLAudioElement) { host expr "new HTMLAudioElement()" }
-}
-
 module browser/HTMLBRElement {
-    pub fn new() (browser.HTMLBRElement) { host expr "new HTMLBRElement()" }
     pub fn clear(self ∈ browser.HTMLBRElement) (String) { host expr "${self}.clear" }
     pub fn set_clear(self ∈ browser.HTMLBRElement, value ∈ String) () { host stmt "${self}.clear = ${value}" }
 }
 
 module browser/HTMLBaseElement {
-    pub fn new() (browser.HTMLBaseElement) { host expr "new HTMLBaseElement()" }
     pub fn href(self ∈ browser.HTMLBaseElement) (String) { host expr "${self}.href" }
     pub fn set_href(self ∈ browser.HTMLBaseElement, value ∈ String) () { host stmt "${self}.href = ${value}" }
     pub fn target(self ∈ browser.HTMLBaseElement) (String) { host expr "${self}.target" }
@@ -119,7 +111,6 @@ module browser/HTMLBaseElement {
 module browser/HTMLBodyElement {
     pub fn set_onorientationchange(self ∈ browser.HTMLBodyElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null(self ∈ browser.HTMLBodyElement) () { host stmt "${self}.onorientationchange = null" }
-    pub fn new() (browser.HTMLBodyElement) { host expr "new HTMLBodyElement()" }
     pub fn text(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.text" }
     pub fn set_text(self ∈ browser.HTMLBodyElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
     pub fn link(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.link" }
@@ -175,7 +166,6 @@ module browser/HTMLBodyElement {
 }
 
 module browser/HTMLButtonElement {
-    pub fn new() (browser.HTMLButtonElement) { host expr "new HTMLButtonElement()" }
     pub fn command(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.command" }
     pub fn set_command(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.command = ${value}" }
     pub fn commandForElement(self ∈ browser.HTMLButtonElement) (Option(browser.Element)) { host expr "${self}.commandForElement" }
@@ -215,7 +205,6 @@ module browser/HTMLButtonElement {
 }
 
 module browser/HTMLCanvasElement {
-    pub fn new() (browser.HTMLCanvasElement) { host expr "new HTMLCanvasElement()" }
     pub fn width(self ∈ browser.HTMLCanvasElement) (0..2^32-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.HTMLCanvasElement, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.HTMLCanvasElement) (0..2^32-1) { host expr "${self}.height" }
@@ -234,24 +223,20 @@ module browser/HTMLCanvasElement {
 }
 
 module browser/HTMLDListElement {
-    pub fn new() (browser.HTMLDListElement) { host expr "new HTMLDListElement()" }
     pub fn compact(self ∈ browser.HTMLDListElement) (Bool) { host expr "${self}.compact" }
     pub fn set_compact(self ∈ browser.HTMLDListElement, value ∈ Bool) () { host stmt "${self}.compact = ${value}" }
 }
 
 module browser/HTMLDataElement {
-    pub fn new() (browser.HTMLDataElement) { host expr "new HTMLDataElement()" }
     pub fn value(self ∈ browser.HTMLDataElement) (String) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.HTMLDataElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
 }
 
 module browser/HTMLDataListElement {
-    pub fn new() (browser.HTMLDataListElement) { host expr "new HTMLDataListElement()" }
     pub fn options(self ∈ browser.HTMLDataListElement) (browser.HTMLCollection) { host expr "${self}.options" }
 }
 
 module browser/HTMLDetailsElement {
-    pub fn new() (browser.HTMLDetailsElement) { host expr "new HTMLDetailsElement()" }
     pub fn name(self ∈ browser.HTMLDetailsElement) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.HTMLDetailsElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn open(self ∈ browser.HTMLDetailsElement) (Bool) { host expr "${self}.open" }
@@ -259,7 +244,6 @@ module browser/HTMLDetailsElement {
 }
 
 module browser/HTMLDialogElement {
-    pub fn new() (browser.HTMLDialogElement) { host expr "new HTMLDialogElement()" }
     pub fn open(self ∈ browser.HTMLDialogElement) (Bool) { host expr "${self}.open" }
     pub fn set_open(self ∈ browser.HTMLDialogElement, value ∈ Bool) () { host stmt "${self}.open = ${value}" }
     pub fn returnValue(self ∈ browser.HTMLDialogElement) (String) { host expr "${self}.returnValue" }
@@ -275,13 +259,11 @@ module browser/HTMLDialogElement {
 }
 
 module browser/HTMLDirectoryElement {
-    pub fn new() (browser.HTMLDirectoryElement) { host expr "new HTMLDirectoryElement()" }
     pub fn compact(self ∈ browser.HTMLDirectoryElement) (Bool) { host expr "${self}.compact" }
     pub fn set_compact(self ∈ browser.HTMLDirectoryElement, value ∈ Bool) () { host stmt "${self}.compact = ${value}" }
 }
 
 module browser/HTMLDivElement {
-    pub fn new() (browser.HTMLDivElement) { host expr "new HTMLDivElement()" }
     pub fn align(self ∈ browser.HTMLDivElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLDivElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
 }
@@ -292,7 +274,6 @@ module browser/HTMLElement {
     pub fn offsetLeft(self ∈ browser.HTMLElement) (-2^31..2^31-1) { host expr "${self}.offsetLeft" }
     pub fn offsetWidth(self ∈ browser.HTMLElement) (-2^31..2^31-1) { host expr "${self}.offsetWidth" }
     pub fn offsetHeight(self ∈ browser.HTMLElement) (-2^31..2^31-1) { host expr "${self}.offsetHeight" }
-    pub fn new() (browser.HTMLElement) { host expr "new HTMLElement()" }
     pub fn title(self ∈ browser.HTMLElement) (String) { host expr "${self}.title" }
     pub fn set_title(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.title = ${value}" }
     pub fn lang(self ∈ browser.HTMLElement) (String) { host expr "${self}.lang" }
@@ -560,7 +541,6 @@ module browser/HTMLElement {
 }
 
 module browser/HTMLEmbedElement {
-    pub fn new() (browser.HTMLEmbedElement) { host expr "new HTMLEmbedElement()" }
     pub fn src(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.HTMLEmbedElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
     pub fn type(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.type" }
@@ -577,7 +557,6 @@ module browser/HTMLEmbedElement {
 }
 
 module browser/HTMLFieldSetElement {
-    pub fn new() (browser.HTMLFieldSetElement) { host expr "new HTMLFieldSetElement()" }
     pub fn disabled(self ∈ browser.HTMLFieldSetElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLFieldSetElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLFieldSetElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
@@ -594,7 +573,6 @@ module browser/HTMLFieldSetElement {
 }
 
 module browser/HTMLFontElement {
-    pub fn new() (browser.HTMLFontElement) { host expr "new HTMLFontElement()" }
     pub fn color(self ∈ browser.HTMLFontElement) (String) { host expr "${self}.color" }
     pub fn set_color(self ∈ browser.HTMLFontElement, value ∈ String) () { host stmt "${self}.color = ${value}" }
     pub fn face(self ∈ browser.HTMLFontElement) (String) { host expr "${self}.face" }
@@ -604,7 +582,6 @@ module browser/HTMLFontElement {
 }
 
 module browser/HTMLFormElement {
-    pub fn new() (browser.HTMLFormElement) { host expr "new HTMLFormElement()" }
     pub fn acceptCharset(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.acceptCharset" }
     pub fn set_acceptCharset(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.acceptCharset = ${value}" }
     pub fn action(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.action" }
@@ -638,7 +615,6 @@ module browser/HTMLFormElement {
 }
 
 module browser/HTMLFrameElement {
-    pub fn new() (browser.HTMLFrameElement) { host expr "new HTMLFrameElement()" }
     pub fn name(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn scrolling(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.scrolling" }
@@ -660,7 +636,6 @@ module browser/HTMLFrameElement {
 }
 
 module browser/HTMLFrameSetElement {
-    pub fn new() (browser.HTMLFrameSetElement) { host expr "new HTMLFrameSetElement()" }
     pub fn cols(self ∈ browser.HTMLFrameSetElement) (String) { host expr "${self}.cols" }
     pub fn set_cols(self ∈ browser.HTMLFrameSetElement, value ∈ String) () { host stmt "${self}.cols = ${value}" }
     pub fn rows(self ∈ browser.HTMLFrameSetElement) (String) { host expr "${self}.rows" }
@@ -708,7 +683,6 @@ module browser/HTMLFrameSetElement {
 }
 
 module browser/HTMLHRElement {
-    pub fn new() (browser.HTMLHRElement) { host expr "new HTMLHRElement()" }
     pub fn align(self ∈ browser.HTMLHRElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLHRElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
     pub fn color(self ∈ browser.HTMLHRElement) (String) { host expr "${self}.color" }
@@ -721,24 +695,17 @@ module browser/HTMLHRElement {
     pub fn set_width(self ∈ browser.HTMLHRElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
 }
 
-module browser/HTMLHeadElement {
-    pub fn new() (browser.HTMLHeadElement) { host expr "new HTMLHeadElement()" }
-}
-
 module browser/HTMLHeadingElement {
-    pub fn new() (browser.HTMLHeadingElement) { host expr "new HTMLHeadingElement()" }
     pub fn align(self ∈ browser.HTMLHeadingElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLHeadingElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLHtmlElement {
-    pub fn new() (browser.HTMLHtmlElement) { host expr "new HTMLHtmlElement()" }
     pub fn version(self ∈ browser.HTMLHtmlElement) (String) { host expr "${self}.version" }
     pub fn set_version(self ∈ browser.HTMLHtmlElement, value ∈ String) () { host stmt "${self}.version = ${value}" }
 }
 
 module browser/HTMLIFrameElement {
-    pub fn new() (browser.HTMLIFrameElement) { host expr "new HTMLIFrameElement()" }
     pub fn src(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
     pub fn srcdoc(self ∈ browser.HTMLIFrameElement) (browser.Value) { host expr "${self}.srcdoc" }
@@ -778,7 +745,6 @@ module browser/HTMLIFrameElement {
 module browser/HTMLImageElement {
     pub fn x(self ∈ browser.HTMLImageElement) (-2^31..2^31-1) { host expr "${self}.x" }
     pub fn y(self ∈ browser.HTMLImageElement) (-2^31..2^31-1) { host expr "${self}.y" }
-    pub fn new() (browser.HTMLImageElement) { host expr "new HTMLImageElement()" }
     pub fn alt(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.alt" }
     pub fn set_alt(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.alt = ${value}" }
     pub fn src(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.src" }
@@ -833,7 +799,6 @@ module browser/HTMLInputElement {
     pub fn webkitEntries(self ∈ browser.HTMLInputElement) (Array(browser.FileSystemEntry)) { host expr "${self}.webkitEntries" }
     pub fn capture(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.capture" }
     pub fn set_capture(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.capture = ${value}" }
-    pub fn new() (browser.HTMLInputElement) { host expr "new HTMLInputElement()" }
     pub fn accept(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.accept" }
     pub fn set_accept(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.accept = ${value}" }
     pub fn alt(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.alt" }
@@ -947,7 +912,6 @@ module browser/HTMLInputElement {
 }
 
 module browser/HTMLLIElement {
-    pub fn new() (browser.HTMLLIElement) { host expr "new HTMLLIElement()" }
     pub fn value(self ∈ browser.HTMLLIElement) (-2^31..2^31-1) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.HTMLLIElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.value = ${value}" }
     pub fn type(self ∈ browser.HTMLLIElement) (String) { host expr "${self}.type" }
@@ -955,7 +919,6 @@ module browser/HTMLLIElement {
 }
 
 module browser/HTMLLabelElement {
-    pub fn new() (browser.HTMLLabelElement) { host expr "new HTMLLabelElement()" }
     pub fn form(self ∈ browser.HTMLLabelElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
     pub fn htmlFor(self ∈ browser.HTMLLabelElement) (String) { host expr "${self}.htmlFor" }
     pub fn set_htmlFor(self ∈ browser.HTMLLabelElement, value ∈ String) () { host stmt "${self}.htmlFor = ${value}" }
@@ -963,14 +926,12 @@ module browser/HTMLLabelElement {
 }
 
 module browser/HTMLLegendElement {
-    pub fn new() (browser.HTMLLegendElement) { host expr "new HTMLLegendElement()" }
     pub fn form(self ∈ browser.HTMLLegendElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
     pub fn align(self ∈ browser.HTMLLegendElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLLegendElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLLinkElement {
-    pub fn new() (browser.HTMLLinkElement) { host expr "new HTMLLinkElement()" }
     pub fn href(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.href" }
     pub fn set_href(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.href = ${value}" }
     pub fn crossOrigin(self ∈ browser.HTMLLinkElement) (Option(String)) { host expr "${self}.crossOrigin" }
@@ -1011,14 +972,12 @@ module browser/HTMLLinkElement {
 }
 
 module browser/HTMLMapElement {
-    pub fn new() (browser.HTMLMapElement) { host expr "new HTMLMapElement()" }
     pub fn name(self ∈ browser.HTMLMapElement) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.HTMLMapElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn areas(self ∈ browser.HTMLMapElement) (browser.HTMLCollection) { host expr "${self}.areas" }
 }
 
 module browser/HTMLMarqueeElement {
-    pub fn new() (browser.HTMLMarqueeElement) { host expr "new HTMLMarqueeElement()" }
     pub fn behavior(self ∈ browser.HTMLMarqueeElement) (String) { host expr "${self}.behavior" }
     pub fn set_behavior(self ∈ browser.HTMLMarqueeElement, value ∈ String) () { host stmt "${self}.behavior = ${value}" }
     pub fn bgColor(self ∈ browser.HTMLMarqueeElement) (String) { host expr "${self}.bgColor" }
@@ -1123,13 +1082,11 @@ module browser/HTMLMediaElement {
 }
 
 module browser/HTMLMenuElement {
-    pub fn new() (browser.HTMLMenuElement) { host expr "new HTMLMenuElement()" }
     pub fn compact(self ∈ browser.HTMLMenuElement) (Bool) { host expr "${self}.compact" }
     pub fn set_compact(self ∈ browser.HTMLMenuElement, value ∈ Bool) () { host stmt "${self}.compact = ${value}" }
 }
 
 module browser/HTMLMetaElement {
-    pub fn new() (browser.HTMLMetaElement) { host expr "new HTMLMetaElement()" }
     pub fn name(self ∈ browser.HTMLMetaElement) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.HTMLMetaElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn httpEquiv(self ∈ browser.HTMLMetaElement) (String) { host expr "${self}.httpEquiv" }
@@ -1143,7 +1100,6 @@ module browser/HTMLMetaElement {
 }
 
 module browser/HTMLMeterElement {
-    pub fn new() (browser.HTMLMeterElement) { host expr "new HTMLMeterElement()" }
     pub fn value(self ∈ browser.HTMLMeterElement) (F64) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.HTMLMeterElement, value ∈ F64) () { host stmt "${self}.value = ${value}" }
     pub fn min(self ∈ browser.HTMLMeterElement) (F64) { host expr "${self}.min" }
@@ -1160,7 +1116,6 @@ module browser/HTMLMeterElement {
 }
 
 module browser/HTMLModElement {
-    pub fn new() (browser.HTMLModElement) { host expr "new HTMLModElement()" }
     pub fn cite(self ∈ browser.HTMLModElement) (String) { host expr "${self}.cite" }
     pub fn set_cite(self ∈ browser.HTMLModElement, value ∈ String) () { host stmt "${self}.cite = ${value}" }
     pub fn dateTime(self ∈ browser.HTMLModElement) (String) { host expr "${self}.dateTime" }
@@ -1168,7 +1123,6 @@ module browser/HTMLModElement {
 }
 
 module browser/HTMLOListElement {
-    pub fn new() (browser.HTMLOListElement) { host expr "new HTMLOListElement()" }
     pub fn reversed(self ∈ browser.HTMLOListElement) (Bool) { host expr "${self}.reversed" }
     pub fn set_reversed(self ∈ browser.HTMLOListElement, value ∈ Bool) () { host stmt "${self}.reversed = ${value}" }
     pub fn start(self ∈ browser.HTMLOListElement) (-2^31..2^31-1) { host expr "${self}.start" }
@@ -1180,7 +1134,6 @@ module browser/HTMLOListElement {
 }
 
 module browser/HTMLObjectElement {
-    pub fn new() (browser.HTMLObjectElement) { host expr "new HTMLObjectElement()" }
     pub fn data(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.data" }
     pub fn set_data(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.data = ${value}" }
     pub fn type(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.type" }
@@ -1226,7 +1179,6 @@ module browser/HTMLObjectElement {
 }
 
 module browser/HTMLOptGroupElement {
-    pub fn new() (browser.HTMLOptGroupElement) { host expr "new HTMLOptGroupElement()" }
     pub fn disabled(self ∈ browser.HTMLOptGroupElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLOptGroupElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn label(self ∈ browser.HTMLOptGroupElement) (String) { host expr "${self}.label" }
@@ -1234,7 +1186,6 @@ module browser/HTMLOptGroupElement {
 }
 
 module browser/HTMLOptionElement {
-    pub fn new() (browser.HTMLOptionElement) { host expr "new HTMLOptionElement()" }
     pub fn disabled(self ∈ browser.HTMLOptionElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLOptionElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLOptionElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
@@ -1252,7 +1203,6 @@ module browser/HTMLOptionElement {
 }
 
 module browser/HTMLOutputElement {
-    pub fn new() (browser.HTMLOutputElement) { host expr "new HTMLOutputElement()" }
     pub fn htmlFor(self ∈ browser.HTMLOutputElement) (browser.DOMTokenList) { host expr "${self}.htmlFor" }
     pub fn form(self ∈ browser.HTMLOutputElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
     pub fn name(self ∈ browser.HTMLOutputElement) (String) { host expr "${self}.name" }
@@ -1272,13 +1222,11 @@ module browser/HTMLOutputElement {
 }
 
 module browser/HTMLParagraphElement {
-    pub fn new() (browser.HTMLParagraphElement) { host expr "new HTMLParagraphElement()" }
     pub fn align(self ∈ browser.HTMLParagraphElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLParagraphElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLParamElement {
-    pub fn new() (browser.HTMLParamElement) { host expr "new HTMLParamElement()" }
     pub fn name(self ∈ browser.HTMLParamElement) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.HTMLParamElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn value(self ∈ browser.HTMLParamElement) (String) { host expr "${self}.value" }
@@ -1289,18 +1237,12 @@ module browser/HTMLParamElement {
     pub fn set_valueType(self ∈ browser.HTMLParamElement, value ∈ String) () { host stmt "${self}.valueType = ${value}" }
 }
 
-module browser/HTMLPictureElement {
-    pub fn new() (browser.HTMLPictureElement) { host expr "new HTMLPictureElement()" }
-}
-
 module browser/HTMLPreElement {
-    pub fn new() (browser.HTMLPreElement) { host expr "new HTMLPreElement()" }
     pub fn width(self ∈ browser.HTMLPreElement) (-2^31..2^31-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.HTMLPreElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.width = ${value}" }
 }
 
 module browser/HTMLProgressElement {
-    pub fn new() (browser.HTMLProgressElement) { host expr "new HTMLProgressElement()" }
     pub fn value(self ∈ browser.HTMLProgressElement) (F64) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.HTMLProgressElement, value ∈ F64) () { host stmt "${self}.value = ${value}" }
     pub fn max(self ∈ browser.HTMLProgressElement) (F64) { host expr "${self}.max" }
@@ -1310,13 +1252,11 @@ module browser/HTMLProgressElement {
 }
 
 module browser/HTMLQuoteElement {
-    pub fn new() (browser.HTMLQuoteElement) { host expr "new HTMLQuoteElement()" }
     pub fn cite(self ∈ browser.HTMLQuoteElement) (String) { host expr "${self}.cite" }
     pub fn set_cite(self ∈ browser.HTMLQuoteElement, value ∈ String) () { host stmt "${self}.cite = ${value}" }
 }
 
 module browser/HTMLScriptElement {
-    pub fn new() (browser.HTMLScriptElement) { host expr "new HTMLScriptElement()" }
     pub fn type(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.type" }
     pub fn set_type(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
     pub fn src(self ∈ browser.HTMLScriptElement) (browser.Value) { host expr "${self}.src" }
@@ -1354,7 +1294,6 @@ module browser/HTMLScriptElement {
 }
 
 module browser/HTMLSelectElement {
-    pub fn new() (browser.HTMLSelectElement) { host expr "new HTMLSelectElement()" }
     pub fn autocomplete(self ∈ browser.HTMLSelectElement) (String) { host expr "${self}.autocomplete" }
     pub fn set_autocomplete(self ∈ browser.HTMLSelectElement, value ∈ String) () { host stmt "${self}.autocomplete = ${value}" }
     pub fn disabled(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.disabled" }
@@ -1397,12 +1336,7 @@ module browser/HTMLSelectElement {
     pub fn labels(self ∈ browser.HTMLSelectElement) (browser.NodeList) { host expr "${self}.labels" }
 }
 
-module browser/HTMLSelectedContentElement {
-    pub fn new() (browser.HTMLSelectedContentElement) { host expr "new HTMLSelectedContentElement()" }
-}
-
 module browser/HTMLSlotElement {
-    pub fn new() (browser.HTMLSlotElement) { host expr "new HTMLSlotElement()" }
     pub fn name(self ∈ browser.HTMLSlotElement) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.HTMLSlotElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn assignedNodes(self ∈ browser.HTMLSlotElement) (r ∈ Array(browser.Node)) ensure r ↦ _ { host expr "${self}.assignedNodes()" }
@@ -1414,7 +1348,6 @@ module browser/HTMLSlotElement {
 }
 
 module browser/HTMLSourceElement {
-    pub fn new() (browser.HTMLSourceElement) { host expr "new HTMLSourceElement()" }
     pub fn src(self ∈ browser.HTMLSourceElement) (String) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.HTMLSourceElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
     pub fn type(self ∈ browser.HTMLSourceElement) (String) { host expr "${self}.type" }
@@ -1431,12 +1364,7 @@ module browser/HTMLSourceElement {
     pub fn set_height(self ∈ browser.HTMLSourceElement, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
 }
 
-module browser/HTMLSpanElement {
-    pub fn new() (browser.HTMLSpanElement) { host expr "new HTMLSpanElement()" }
-}
-
 module browser/HTMLStyleElement {
-    pub fn new() (browser.HTMLStyleElement) { host expr "new HTMLStyleElement()" }
     pub fn disabled(self ∈ browser.HTMLStyleElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLStyleElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn media(self ∈ browser.HTMLStyleElement) (String) { host expr "${self}.media" }
@@ -1448,13 +1376,11 @@ module browser/HTMLStyleElement {
 }
 
 module browser/HTMLTableCaptionElement {
-    pub fn new() (browser.HTMLTableCaptionElement) { host expr "new HTMLTableCaptionElement()" }
     pub fn align(self ∈ browser.HTMLTableCaptionElement) (String) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.HTMLTableCaptionElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLTableCellElement {
-    pub fn new() (browser.HTMLTableCellElement) { host expr "new HTMLTableCellElement()" }
     pub fn colSpan(self ∈ browser.HTMLTableCellElement) (0..2^32-1) { host expr "${self}.colSpan" }
     pub fn set_colSpan(self ∈ browser.HTMLTableCellElement, value ∈ 0..2^32-1) () { host stmt "${self}.colSpan = ${value}" }
     pub fn rowSpan(self ∈ browser.HTMLTableCellElement) (0..2^32-1) { host expr "${self}.rowSpan" }
@@ -1487,7 +1413,6 @@ module browser/HTMLTableCellElement {
 }
 
 module browser/HTMLTableColElement {
-    pub fn new() (browser.HTMLTableColElement) { host expr "new HTMLTableColElement()" }
     pub fn span(self ∈ browser.HTMLTableColElement) (0..2^32-1) { host expr "${self}.span" }
     pub fn set_span(self ∈ browser.HTMLTableColElement, value ∈ 0..2^32-1) () { host stmt "${self}.span = ${value}" }
     pub fn align(self ∈ browser.HTMLTableColElement) (String) { host expr "${self}.align" }
@@ -1503,7 +1428,6 @@ module browser/HTMLTableColElement {
 }
 
 module browser/HTMLTableElement {
-    pub fn new() (browser.HTMLTableElement) { host expr "new HTMLTableElement()" }
     pub fn caption(self ∈ browser.HTMLTableElement) (Option(browser.HTMLTableCaptionElement)) { host expr "${self}.caption" }
     pub fn set_caption(self ∈ browser.HTMLTableElement, value ∈ browser.HTMLTableCaptionElement) () { host stmt "${self}.caption = ${value}" }
     pub fn set_caption_null(self ∈ browser.HTMLTableElement) () { host stmt "${self}.caption = null" }
@@ -1546,7 +1470,6 @@ module browser/HTMLTableElement {
 }
 
 module browser/HTMLTableRowElement {
-    pub fn new() (browser.HTMLTableRowElement) { host expr "new HTMLTableRowElement()" }
     pub fn rowIndex(self ∈ browser.HTMLTableRowElement) (-2^31..2^31-1) { host expr "${self}.rowIndex" }
     pub fn sectionRowIndex(self ∈ browser.HTMLTableRowElement) (-2^31..2^31-1) { host expr "${self}.sectionRowIndex" }
     pub fn cells(self ∈ browser.HTMLTableRowElement) (browser.HTMLCollection) { host expr "${self}.cells" }
@@ -1566,7 +1489,6 @@ module browser/HTMLTableRowElement {
 }
 
 module browser/HTMLTableSectionElement {
-    pub fn new() (browser.HTMLTableSectionElement) { host expr "new HTMLTableSectionElement()" }
     pub fn rows(self ∈ browser.HTMLTableSectionElement) (browser.HTMLCollection) { host expr "${self}.rows" }
     pub fn insertRow(self ∈ browser.HTMLTableSectionElement) (browser.HTMLTableRowElement) { host expr "${self}.insertRow()" }
     pub fn insertRow1(self ∈ browser.HTMLTableSectionElement, index ∈ -2^31..2^31-1) (browser.HTMLTableRowElement) { host expr "${self}.insertRow(${index})" }
@@ -1582,7 +1504,6 @@ module browser/HTMLTableSectionElement {
 }
 
 module browser/HTMLTemplateElement {
-    pub fn new() (browser.HTMLTemplateElement) { host expr "new HTMLTemplateElement()" }
     pub fn content(self ∈ browser.HTMLTemplateElement) (browser.DocumentFragment) { host expr "${self}.content" }
     pub fn shadowRootMode(self ∈ browser.HTMLTemplateElement) (String) { host expr "${self}.shadowRootMode" }
     pub fn set_shadowRootMode(self ∈ browser.HTMLTemplateElement, value ∈ String) () { host stmt "${self}.shadowRootMode = ${value}" }
@@ -1599,7 +1520,6 @@ module browser/HTMLTemplateElement {
 }
 
 module browser/HTMLTextAreaElement {
-    pub fn new() (browser.HTMLTextAreaElement) { host expr "new HTMLTextAreaElement()" }
     pub fn autocomplete(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.autocomplete" }
     pub fn set_autocomplete(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.autocomplete = ${value}" }
     pub fn cols(self ∈ browser.HTMLTextAreaElement) (0..2^32-1) { host expr "${self}.cols" }
@@ -1653,19 +1573,16 @@ module browser/HTMLTextAreaElement {
 }
 
 module browser/HTMLTimeElement {
-    pub fn new() (browser.HTMLTimeElement) { host expr "new HTMLTimeElement()" }
     pub fn dateTime(self ∈ browser.HTMLTimeElement) (String) { host expr "${self}.dateTime" }
     pub fn set_dateTime(self ∈ browser.HTMLTimeElement, value ∈ String) () { host stmt "${self}.dateTime = ${value}" }
 }
 
 module browser/HTMLTitleElement {
-    pub fn new() (browser.HTMLTitleElement) { host expr "new HTMLTitleElement()" }
     pub fn text(self ∈ browser.HTMLTitleElement) (String) { host expr "${self}.text" }
     pub fn set_text(self ∈ browser.HTMLTitleElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
 }
 
 module browser/HTMLTrackElement {
-    pub fn new() (browser.HTMLTrackElement) { host expr "new HTMLTrackElement()" }
     pub fn kind(self ∈ browser.HTMLTrackElement) (String) { host expr "${self}.kind" }
     pub fn set_kind(self ∈ browser.HTMLTrackElement, value ∈ String) () { host stmt "${self}.kind = ${value}" }
     pub fn src(self ∈ browser.HTMLTrackElement) (String) { host expr "${self}.src" }
@@ -1685,7 +1602,6 @@ module browser/HTMLTrackElement {
 }
 
 module browser/HTMLUListElement {
-    pub fn new() (browser.HTMLUListElement) { host expr "new HTMLUListElement()" }
     pub fn compact(self ∈ browser.HTMLUListElement) (Bool) { host expr "${self}.compact" }
     pub fn set_compact(self ∈ browser.HTMLUListElement, value ∈ Bool) () { host stmt "${self}.compact = ${value}" }
     pub fn type(self ∈ browser.HTMLUListElement) (String) { host expr "${self}.type" }
@@ -1693,7 +1609,6 @@ module browser/HTMLUListElement {
 }
 
 module browser/HTMLVideoElement {
-    pub fn new() (browser.HTMLVideoElement) { host expr "new HTMLVideoElement()" }
     pub fn width(self ∈ browser.HTMLVideoElement) (0..2^32-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.HTMLVideoElement, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.HTMLVideoElement) (0..2^32-1) { host expr "${self}.height" }

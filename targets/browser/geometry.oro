@@ -5,7 +5,7 @@ module browser/DOMMatrix {
     pub fn fromMatrix() (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix()" }
     pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix(${other})" }
     pub fn fromFloat32Array(array32 ∈ Array(F64)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat32Array(new Float32Array(${array32}))" }
-    pub fn fromFloat64Array(array64 ∈ Array(F64)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat64Array(${array64})" }
+    pub fn fromFloat64Array(array64 ∈ Array(F64)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat64Array(new Float64Array(${array64}))" }
     pub fn a(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.a" }
     pub fn set_a(self ∈ browser.DOMMatrix, value ∈ F64) () { host stmt "${self}.a = ${value}" }
     pub fn b(self ∈ browser.DOMMatrix) (F64) { host expr "${self}.b" }
@@ -151,7 +151,7 @@ module browser/DOMMatrixReadOnly {
     pub fn fromMatrix() (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix()" }
     pub fn fromMatrix1(other ∈ browser.DOMMatrixInit) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }
     pub fn fromFloat32Array(array32 ∈ Array(F64)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat32Array(new Float32Array(${array32}))" }
-    pub fn fromFloat64Array(array64 ∈ Array(F64)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat64Array(${array64})" }
+    pub fn fromFloat64Array(array64 ∈ Array(F64)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat64Array(new Float64Array(${array64}))" }
     pub fn a(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.a" }
     pub fn b(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.b" }
     pub fn c(self ∈ browser.DOMMatrixReadOnly) (F64) { host expr "${self}.c" }

@@ -13,7 +13,7 @@ module windows/rpcdcep {
     pub fn I_RpcGetExtendedError() (r ∈ rpc.RPC_STATUS) { host expr call I_RpcGetExtendedError stdcall lib "rpcrt4" }
     pub fn I_RpcGetCurrentCallHandle() (r ∈ Option(rpcdce.RPC_BINDING_HANDLE)) { host expr call I_RpcGetCurrentCallHandle stdcall lib "rpcrt4" niche NULL }
     pub fn I_RpcBindingInqWireIdForSnego(Binding ∈ rpcdce.RPC_BINDING_HANDLE) (WireId ∈ minwindef.BYTE, r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingInqWireIdForSnego(Binding, &WireId) stdcall lib "rpcrt4" }
-    pub fn I_RpcNsBindingSetEntryNameA(Binding ∈ rpcdce.RPC_BINDING_HANDLE, EntryNameSyntax ∈ minwindef.DWORD, EntryName ∈ String) (r ∈ rpc.RPC_STATUS) where nulfree(EntryName) { host expr call I_RpcNsBindingSetEntryNameA stdcall lib "rpcrt4" }
+    pub fn I_RpcNsBindingSetEntryNameA(Binding ∈ rpcdce.RPC_BINDING_HANDLE, EntryNameSyntax ∈ minwindef.DWORD, EntryName ∈ String) (r ∈ rpc.RPC_STATUS) where nulfree(EntryName) ensure EntryName' ↦ _ { host expr call I_RpcNsBindingSetEntryNameA stdcall lib "rpcrt4" }
     pub fn I_RpcServerStartService(Protseq ∈ minwindef.WORD inout, Endpoint ∈ minwindef.WORD inout, IfSpec ∈ rpcdce.RPC_IF_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerStartService(&Protseq, &Endpoint, IfSpec) stdcall lib "rpcrt4" }
     pub fn I_RpcServerCheckClientRestriction(Context ∈ rpcdce.RPC_BINDING_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerCheckClientRestriction stdcall lib "rpcrt4" }
     pub fn I_RpcBindingCreateNP(ServerName ∈ minwindef.WORD inout, ServiceName ∈ minwindef.WORD inout, NetworkOptions ∈ minwindef.WORD inout) (Binding ∈ Option(rpcdce.RPC_BINDING_HANDLE), r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingCreateNP(&ServerName, &ServiceName, &NetworkOptions, &Binding) stdcall lib "rpcrt4" }

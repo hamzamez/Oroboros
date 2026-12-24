@@ -371,6 +371,13 @@ func (d *decl) draft() string {
 			}
 		}
 	}
+	for _, a := range d.m.claimsOf(full, "lends") { // and one table or text where a person settled that one (lends.tsv)
+		for _, p := range d.params {
+			if n, _, _ := strings.Cut(p, " ∈ "); slices.Contains(strings.Split(a, ","), n) && !slices.Contains(d.ensure, n+"' ↦ _") {
+				d.ensure = append(d.ensure, n+"' ↦ _")
+			}
+		}
+	}
 	for _, a := range d.m.claimsOf(full, "lent") { // and a handle lent is
 		i := d.param(a)
 		if i < 0 || d.cls[i].K != cHandle || d.dirs[i].Reserved {

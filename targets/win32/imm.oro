@@ -57,7 +57,7 @@ module windows/imm {
     pub fn ImmSetOpenStatus(a1 ∈ HIMC, a2 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call ImmSetOpenStatus stdcall lib "imm32" }
     pub fn ImmGetCompositionFontA(a1 ∈ HIMC) (lplf ∈ wingdi.LOGFONTA, r ∈ minwindef.BOOL) { host expr call ImmGetCompositionFontA(a1, &lplf) stdcall lib "imm32" }
     pub fn ImmSetCompositionFontA(a1 ∈ HIMC, lplf ∈ wingdi.LOGFONTA) (r ∈ minwindef.BOOL) { host expr call ImmSetCompositionFontA(a1, &lplf) stdcall lib "imm32" }
-    pub fn ImmGetConversionListA(a1 ∈ minwindef.HKL, a2 ∈ HIMC, lpSrc ∈ String, lpDst ∈ Array(0..255) inout, uFlag ∈ minwindef.UINT) (r ∈ minwindef.DWORD) where nulfree(lpSrc) && len(lpDst) <= 2^32-1 { host expr call ImmGetConversionListA(a1, a2, lpSrc, lpDst, len(lpDst), uFlag) stdcall lib "imm32" }
+    pub fn ImmGetConversionListA(a1 ∈ minwindef.HKL, a2 ∈ HIMC, lpSrc ∈ String, lpDst ∈ Array(0..255) inout, uFlag ∈ minwindef.UINT) (r ∈ minwindef.DWORD) where nulfree(lpSrc) && len(lpDst) <= 2^32-1 ensure lpSrc' ↦ _ { host expr call ImmGetConversionListA(a1, a2, lpSrc, lpDst, len(lpDst), uFlag) stdcall lib "imm32" }
     pub fn ImmNotifyIME(a1 ∈ HIMC, dwAction ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, dwValue ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmNotifyIME stdcall lib "imm32" }
     pub fn ImmGetStatusWindowPos(a1 ∈ HIMC) (lpptPos ∈ windef.POINT, r ∈ minwindef.BOOL) { host expr call ImmGetStatusWindowPos(a1, &lpptPos) stdcall lib "imm32" }
     pub fn ImmSetStatusWindowPos(a1 ∈ HIMC, lpptPos ∈ windef.POINT) (r ∈ minwindef.BOOL) { host expr call ImmSetStatusWindowPos(a1, &lpptPos) stdcall lib "imm32" }

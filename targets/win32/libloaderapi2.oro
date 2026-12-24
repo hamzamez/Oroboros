@@ -2,5 +2,5 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/libloaderapi2 {
     use windows/minwindef
-    pub fn QueryOptionalDelayLoadedAPI(hParentModule ∈ minwindef.HMODULE, lpDllName ∈ String, lpProcName ∈ String, Reserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpDllName) && nulfree(lpProcName) && Reserved == 0 { host expr call QueryOptionalDelayLoadedAPI stdcall lib "api-ms-win-core-libraryloader-l2-1-0" }
+    pub fn QueryOptionalDelayLoadedAPI(hParentModule ∈ minwindef.HMODULE, lpDllName ∈ String, lpProcName ∈ String, Reserved ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpDllName) && nulfree(lpProcName) && Reserved == 0 ensure lpDllName' ↦ _ && lpProcName' ↦ _ { host expr call QueryOptionalDelayLoadedAPI stdcall lib "api-ms-win-core-libraryloader-l2-1-0" }
 }

@@ -4,6 +4,6 @@ module windows/apiquery2 {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
-    pub fn IsApiSetImplemented(Contract ∈ String) (r ∈ minwindef.BOOL) where nulfree(Contract) { host expr call IsApiSetImplemented stdcall lib "api-ms-win-core-apiquery-l2-1-0" }
-    pub fn GetApiSetModuleBaseName(contractName ∈ String, bufferLength ∈ basetsd.UINT32, moduleBaseName ∈ Array(0..255) inout) (actualNameLength ∈ basetsd.UINT32, r ∈ winnt.HRESULT) where nulfree(contractName) && 2 * bufferLength <= len(moduleBaseName) { host expr call GetApiSetModuleBaseName(contractName, bufferLength, moduleBaseName, &actualNameLength) stdcall lib "api-ms-win-core-apiquery-l2-1-1" }
+    pub fn IsApiSetImplemented(Contract ∈ String) (r ∈ minwindef.BOOL) where nulfree(Contract) ensure Contract' ↦ _ { host expr call IsApiSetImplemented stdcall lib "api-ms-win-core-apiquery-l2-1-0" }
+    pub fn GetApiSetModuleBaseName(contractName ∈ String, bufferLength ∈ basetsd.UINT32, moduleBaseName ∈ Array(0..255) inout) (actualNameLength ∈ basetsd.UINT32, r ∈ winnt.HRESULT) where nulfree(contractName) && 2 * bufferLength <= len(moduleBaseName) ensure contractName' ↦ _ { host expr call GetApiSetModuleBaseName(contractName, bufferLength, moduleBaseName, &actualNameLength) stdcall lib "api-ms-win-core-apiquery-l2-1-1" }
 }

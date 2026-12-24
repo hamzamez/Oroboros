@@ -7,7 +7,7 @@ module windows/debugapi {
     use windows/winnt
     pub fn IsDebuggerPresent() (r ∈ minwindef.BOOL) { host expr call IsDebuggerPresent stdcall lib "kernel32" }
     pub fn DebugBreak() () { host stmt call DebugBreak stdcall lib "kernel32" }
-    pub fn OutputDebugStringA(lpOutputString ∈ String) () where nulfree(lpOutputString) { host stmt call OutputDebugStringA stdcall lib "kernel32" }
+    pub fn OutputDebugStringA(lpOutputString ∈ String) () where nulfree(lpOutputString) ensure lpOutputString' ↦ _ { host stmt call OutputDebugStringA stdcall lib "kernel32" }
     pub fn OutputDebugStringA_null() () { host stmt call OutputDebugStringA(NULL) stdcall lib "kernel32" }
     pub fn ContinueDebugEvent(dwProcessId ∈ minwindef.DWORD, dwThreadId ∈ minwindef.DWORD, dwContinueStatus ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ContinueDebugEvent stdcall lib "kernel32" }
     pub fn DebugActiveProcess(dwProcessId ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call DebugActiveProcess stdcall lib "kernel32" }

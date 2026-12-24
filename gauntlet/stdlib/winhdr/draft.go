@@ -194,6 +194,10 @@ func (m *Model) Unused() []Claim {
 	var out []Claim
 	for _, n := range sorted(m.claims) {
 		for _, c := range m.claims[n] {
+			mod, fn, _ := strings.Cut(c.Name, ".")
+			if h := m.Hand[mod]; c.Says == "lends" && h != nil && (h.Fns[fn] || h.Syms[fn]) {
+				continue // a person's declaration, which says it itself: win32lends_test.go holds the two together
+			}
 			if !m.Used[c.Name+" "+c.Says] {
 				out = append(out, c)
 			}
@@ -1054,7 +1058,42 @@ func ReadClaims(dir string) ([]Claim, error) {
 		}
 		all = append(all, cs...)
 	}
-	return all, nil
+	ls, err := ReadLends(filepath.Join(dir, "lends.tsv"))
+	for _, l := range ls {
+		if l.Verdict == "lends" {
+			all = append(all, Claim{l.Name, "lends", strings.Join(l.Params, ","), l.Why})
+		}
+	}
+	return all, err
+}
+
+// Lend is a row of lends.tsv: what a function does, once it has answered, with a table or a text it was given.
+type Lend struct {
+	Name    string // module.Function, as the header names it
+	Params  []string
+	Verdict string // lends, keeps, `keeps until G`, silent, before
+	Why     string // the rule's letter, or `page: ` and what it says
+	Where   string // the page read, or -
+}
+
+// ReadLends reads lends.tsv.
+func ReadLends(path string) ([]Lend, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var ls []Lend
+	for i, l := range strings.Split(string(b), "\n") {
+		if l == "" || l[0] == '#' {
+			continue
+		}
+		f := strings.Split(l, "\t")
+		if len(f) != 5 || slices.Contains(f, "") {
+			return nil, fmt.Errorf("%s:%d: a row is a function, its parameters, a verdict, why, and where: %q", path, i+1, l)
+		}
+		ls = append(ls, Lend{f[0], strings.Split(f[1], ","), f[2], f[3], f[4]})
+	}
+	return ls, nil
 }
 
 func readClaims(path string) ([]Claim, error) {

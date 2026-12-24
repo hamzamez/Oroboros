@@ -8,6 +8,7 @@
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
 | `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, and `prose_four.tsv` the fourth's |
+| `lends.tsv` | what a function keeps, once it has answered, of a table or a text it was given: a row a function, "What is lent" below |
 | `unlinked.tsv` | what a header declares and no import library has |
 | `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |
 
@@ -61,6 +62,31 @@ And since the fourth: `within P`, a text the host writes over with no size said:
 
 Four questions the header does not answer, each of which let the host read past what it was given until it was asked: is a record the first field of another in the SDK (`head`); does an integer hold an address (`address`); does another argument, a flag or a field, say that there is more (`where`, `size`); does a function write what its header says it reads (`is`: `FindMimeFromData` puts a zero over the last byte and takes it back, and a table that is a constant is in memory nobody may write).
 
+## What is lent
+
+A table or a text given to a function is taken to be kept by it, and never freed, unless its declaration says `P' ↦ _` ([ADR 0191](../../../docs/decisions/0191-what-a-call-is-lent-is-a-formula.md)). Nothing proves that sentence, and a false one frees memory Windows still reads, which is worse than a leak.
+So each has a row in `lends.tsv`, a function, its parameters, a verdict, why, and the page read; or a `back` in `prose*.tsv`, which says it of every table and text of the function and was written before this file. The verdicts:
+
+| | |
+|---|---|
+| `lends` | the call keeps nothing of it: the declaration says `P' ↦ _` |
+| `keeps until G` | it is Windows' until `G` |
+| `keeps` | it is Windows', or is no text at all, and the page says no end |
+| `silent` | looked at, and not settled: what is missing is said |
+| `before` | claimed by hand before this file, and not looked at again |
+
+Why it lends is what the function's own page says, `page: …`, or one of six rules. SAL says which way memory goes and not for how long, so it is no evidence; nor is a page that says nothing.
+
+- **A**, a text translated. A program gives `FA` a text, and Microsoft says that the ANSI function translates it to UTF-16 and goes on with that ([Working with Strings](https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings)). What is kept, if anything is, is of the translation. It is taken of the DLLs the test lists, of a function whose `FW` exists, and of its texts alone, no bytes given beside them.
+  Not of wininet, shlwapi, wldap32, dbghelp and tapi32, some of whose functions are not made so; and not of a parameter that may be something else than a text (`InsertMenuA`, `PlaySoundA`), nor of one the answer may point into (`CertStrToNameA`).
+- **C**, computed or looked up. The call reads what it is given and answers a value, or writes it in the caller's memory, and changes nothing that a later call reads: there is nowhere to keep an address and nobody to read it. A function that answers an address that may be in what it was given is not one.
+- **P**, in another place. What the call leaves behind is in the kernel, a file, a service or another machine, and an address of this process means nothing there ([Virtual Address Space](https://learn.microsoft.com/en-us/windows/win32/memory/virtual-address-space); [How RPC Works](https://learn.microsoft.com/en-us/windows/win32/rpc/how-rpc-works)). The row names the place and the page that says it is there. Not of a call that may be overlapped, which the kernel finishes later in this process's memory; nor of one that answers an object of a library inside the process, `OpenCluster`.
+- **G**, drawn at once. GDI gathers only the calls that answer a Boolean ([GdiSetBatchLimit](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit)), so one that answers a count has drawn when it answers, and what it leaves is pixels.
+- **NET**, the network management functions: what is sent is the caller's to allocate and to free ([Buffers](https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers)).
+- **COM**, its libraries' functions: what goes in is allocated and freed by the caller ([Memory Management Rules](https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules)).
+
+A rule is a judgement of a person about a family, and weaker than a sentence about the function: a row says which it has.
+
 ## Writing
 
 A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose.tsv`. Then
@@ -78,6 +104,7 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWin32sEvidenceIsTheSDKs`: the rows of functions and types are what the headers say.
 - `TestWin32sDraftsAreClangs`: on x86_64 and i686, clang gives each function the signature the loader reads in its declaration, each constant its value, each record its size, its alignment and its fields' offsets. clang reads the headers itself, and none of the generator's work.
 - `TestWin32DeclarationsAreTheirPrototypes` (`win32hand_test.go`): what a person wrote.
+- `TestWhatWin32IsLentHasItsEvidence` (`win32lends_test.go`): each `P' ↦ _` has its row or its `back`, each row its declaration, and each rule the premises the headers can show. That a function keeps nothing, no test shows.
 - `cmd/build/win32programs_test.go` and `win32four_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 
 ## Not read

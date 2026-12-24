@@ -10,9 +10,9 @@ module windows/msdelta {
     repr DELTA_HASH c(HashSize, HashValue[32])
     pub set DELTA_HEADER_INFO = record { FileTypeSet ∈ DELTA_FILE_TYPE, FileType ∈ DELTA_FILE_TYPE, Flags ∈ DELTA_FLAG_TYPE, TargetSize ∈ basetsd.SIZE_T, TargetFileTime ∈ minwindef.FILETIME, TargetHashAlgId ∈ wincrypt.ALG_ID, TargetHash ∈ DELTA_HASH }
     repr DELTA_HEADER_INFO c(FileTypeSet, FileType, Flags, TargetSize, TargetFileTime, TargetHashAlgId, TargetHash)
-    pub fn GetDeltaInfoA(lpDeltaName ∈ String) (lpHeaderInfo ∈ DELTA_HEADER_INFO, r ∈ minwindef.BOOL) where nulfree(lpDeltaName) { host expr call GetDeltaInfoA(lpDeltaName, &lpHeaderInfo) stdcall lib "msdelta" }
-    pub fn ApplyDeltaA(ApplyFlags ∈ DELTA_FLAG_TYPE, lpSourceName ∈ String, lpDeltaName ∈ String, lpTargetName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpSourceName) && nulfree(lpDeltaName) && nulfree(lpTargetName) { host expr call ApplyDeltaA stdcall lib "msdelta" }
-    pub fn GetDeltaSignatureA(FileTypeSet ∈ DELTA_FILE_TYPE, HashAlgId ∈ wincrypt.ALG_ID, lpSourceName ∈ String) (lpHash ∈ DELTA_HASH, r ∈ minwindef.BOOL) where nulfree(lpSourceName) { host expr call GetDeltaSignatureA(FileTypeSet, HashAlgId, lpSourceName, &lpHash) stdcall lib "msdelta" }
+    pub fn GetDeltaInfoA(lpDeltaName ∈ String) (lpHeaderInfo ∈ DELTA_HEADER_INFO, r ∈ minwindef.BOOL) where nulfree(lpDeltaName) ensure lpDeltaName' ↦ _ { host expr call GetDeltaInfoA(lpDeltaName, &lpHeaderInfo) stdcall lib "msdelta" }
+    pub fn ApplyDeltaA(ApplyFlags ∈ DELTA_FLAG_TYPE, lpSourceName ∈ String, lpDeltaName ∈ String, lpTargetName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpSourceName) && nulfree(lpDeltaName) && nulfree(lpTargetName) ensure lpSourceName' ↦ _ && lpDeltaName' ↦ _ && lpTargetName' ↦ _ { host expr call ApplyDeltaA stdcall lib "msdelta" }
+    pub fn GetDeltaSignatureA(FileTypeSet ∈ DELTA_FILE_TYPE, HashAlgId ∈ wincrypt.ALG_ID, lpSourceName ∈ String) (lpHash ∈ DELTA_HASH, r ∈ minwindef.BOOL) where nulfree(lpSourceName) ensure lpSourceName' ↦ _ { host expr call GetDeltaSignatureA(FileTypeSet, HashAlgId, lpSourceName, &lpHash) stdcall lib "msdelta" }
     pub DELTA_FILE_SIZE_LIMIT = 33554432
     pub DELTA_OPTIONS_SIZE_LIMIT = 134217728
     pub DELTA_FILE_TYPE_RAW = 1

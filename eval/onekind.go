@@ -118,6 +118,9 @@ func (e *ev) ofItsVariant(v Val, ty, where string) {
 			e.refuse("%s: %s is %s, but %s is required here", where, e.nameOf(v), e.armSaid(w), core.ShowSet(ty))
 		}
 	default:
+		if made, given := e.hostGiven(v); given && made != "" && !ir.PlantHeaderTakesAnyObject {
+			e.refuse("%s: %s is the host's %s, but %s is required here", where, e.nameOf(v), core.ShowSet(made), core.ShowSet(ty))
+		}
 		if e.sortOf(v) != "" && e.setOfVal(v) != "" {
 			e.refuse("%s: %s is %s, but %s is required here", where, e.nameOf(v), e.setOfVal(v), core.ShowSet(ty))
 		}

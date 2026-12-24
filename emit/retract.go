@@ -329,7 +329,7 @@ func (tg *Target) retract(q string) error {
 	if len(p.Static) > 0 {
 		value = core.Fn(staticNamesOf(p.Static), value)
 	}
-	tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "def", Name: local, Term: value})
+	tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "def", Name: local, Term: value, Made: true})
 	if len(p.Static) == 0 {
 		if tg.retracted == nil {
 			tg.retracted = map[string]retracted{}

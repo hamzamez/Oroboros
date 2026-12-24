@@ -3,12 +3,10 @@
 module windows/mrmresourceindexer {
     use windows/basetsd
     use windows/minwindef
-    use windows/winnt
     pub set MrmDumpType = -2^31..2^31-1
     pub set MrmPlatformVersion = -2^31..2^31-1
     pub set MrmResourceIndexerHandle = record { handle ∈ basetsd.ULONG_PTR }
     repr MrmResourceIndexerHandle c(handle)
-    pub fn MrmFreeMemory(data ∈ minwindef.BYTE inout) (r ∈ winnt.HRESULT) { host expr call MrmFreeMemory(&data) stdcall lib "mrmsupport" }
     pub MrmPlatformVersion_Default = 0
     pub MrmPlatformVersion_Windows10_0_0_0 = 17432576
     pub MrmPlatformVersion_Windows10_0_0_5 = 17432581
@@ -32,3 +30,4 @@ module windows/mrmresourceindexer {
 // left out, MrmResourceIndexerHandle by value, and it holds a pointer: MrmCreateResourceFile, MrmCreateResourceFileInMemory, MrmCreateResourceFileWithChecksum, MrmDestroyIndexerAndMessages, MrmIndexEmbeddedData, MrmIndexFile, MrmIndexFileAutoQualifiers, MrmIndexResourceContainerAutoQualifiers, MrmIndexString, MrmPeekResourceIndexerMessages
 // left out, UTF-16 text: MrmCreateConfig, MrmCreateResourceIndexer, MrmCreateResourceIndexerFromPreviousPriData, MrmCreateResourceIndexerFromPreviousPriFile, MrmCreateResourceIndexerFromPreviousSchemaData, MrmCreateResourceIndexerFromPreviousSchemaFile, MrmCreateResourceIndexerWithFlags, MrmDumpPriFile, MrmDumpPriFileInMemory, MrmGetPriFileContentChecksum
 // left out, a pointer whose direction the header does not say: MrmCreateConfigInMemory, MrmDumpPriDataInMemory
+// left out, bytes, and the header does not say how many: MrmFreeMemory

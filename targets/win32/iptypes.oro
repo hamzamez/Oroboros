@@ -1,0 +1,17 @@
+// iptypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/iptypes.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/iptypes {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    pub set FIXED_INFO_W2KSP1 = record { HostName ∈ Array(0..255), DomainName ∈ Array(0..255), CurrentDnsServer ∈ basetsd.ULONG_PTR, DnsServerList ∈ IP_ADDR_STRING, NodeType ∈ minwindef.UINT, ScopeId ∈ Array(0..255), EnableRouting ∈ minwindef.UINT, EnableProxy ∈ minwindef.UINT, EnableDns ∈ minwindef.UINT }
+    repr FIXED_INFO_W2KSP1 c(HostName[132], DomainName[132], CurrentDnsServer, DnsServerList, NodeType, ScopeId[260], EnableRouting, EnableProxy, EnableDns)
+    pub set IP_ADAPTER_INFO = record { Next ∈ basetsd.ULONG_PTR, ComboIndex ∈ minwindef.DWORD, AdapterName ∈ Array(0..255), Description ∈ Array(0..255), AddressLength ∈ minwindef.UINT, Address ∈ Array(0..255), Index ∈ minwindef.DWORD, Type ∈ minwindef.UINT, DhcpEnabled ∈ minwindef.UINT, CurrentIpAddress ∈ basetsd.ULONG_PTR, IpAddressList ∈ IP_ADDR_STRING, GatewayList ∈ IP_ADDR_STRING, DhcpServer ∈ IP_ADDR_STRING, HaveWins ∈ minwindef.BOOL, PrimaryWinsServer ∈ IP_ADDR_STRING, SecondaryWinsServer ∈ IP_ADDR_STRING, LeaseObtained ∈ winnt.LONGLONG, LeaseExpires ∈ winnt.LONGLONG }
+    repr IP_ADAPTER_INFO c(Next, ComboIndex, AdapterName[260], Description[132], AddressLength, Address[8], Index, Type, DhcpEnabled, CurrentIpAddress, IpAddressList, GatewayList, DhcpServer, HaveWins, PrimaryWinsServer, SecondaryWinsServer, LeaseObtained, LeaseExpires)
+    pub set IP_ADDRESS_STRING = record { String ∈ Array(0..255) }
+    repr IP_ADDRESS_STRING c(String[16])
+    pub set IP_ADDR_STRING = record { Next ∈ basetsd.ULONG_PTR, IpAddress ∈ IP_ADDRESS_STRING, IpMask ∈ IP_ADDRESS_STRING, Context ∈ minwindef.DWORD }
+    repr IP_ADDR_STRING c(Next, IpAddress, IpMask, Context)
+    pub set IP_PER_ADAPTER_INFO_W2KSP1 = record { AutoconfigEnabled ∈ minwindef.UINT, AutoconfigActive ∈ minwindef.UINT, CurrentDnsServer ∈ basetsd.ULONG_PTR, DnsServerList ∈ IP_ADDR_STRING }
+    repr IP_PER_ADAPTER_INFO_W2KSP1 c(AutoconfigEnabled, AutoconfigActive, CurrentDnsServer, DnsServerList)
+}

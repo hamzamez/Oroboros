@@ -6,6 +6,8 @@ module windows/perflib {
     use windows/minwinbase
     use windows/minwindef
     use windows/winnt
+    pub set PERF_COUNTERSET_INFO = record { CounterSetGuid ∈ guiddef.GUID, ProviderGuid ∈ guiddef.GUID, NumCounters ∈ minwindef.ULONG, InstanceType ∈ minwindef.ULONG }
+    repr PERF_COUNTERSET_INFO c(CounterSetGuid, ProviderGuid, NumCounters, InstanceType)
     pub set PERF_COUNTERSET_INSTANCE = record { CounterSetGuid ∈ guiddef.GUID, dwSize ∈ minwindef.ULONG, InstanceId ∈ minwindef.ULONG, InstanceNameOffset ∈ minwindef.ULONG, InstanceNameSize ∈ minwindef.ULONG }
     repr PERF_COUNTERSET_INSTANCE c(CounterSetGuid, dwSize, InstanceId, InstanceNameOffset, InstanceNameSize)
     pub set PERF_COUNTER_IDENTIFIER = record { CounterSetGuid ∈ guiddef.GUID, Status ∈ minwindef.ULONG, Size ∈ minwindef.ULONG, CounterId ∈ minwindef.ULONG, InstanceId ∈ minwindef.ULONG, Index ∈ minwindef.ULONG, Reserved ∈ minwindef.ULONG }

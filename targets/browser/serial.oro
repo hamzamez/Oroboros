@@ -1,3 +1,6 @@
+// SERIAL PORTS. The person picks the port, at a press of a button, and requestPort's Promise is refused
+// where they do not. An open port is two streams of bytes, `readable` and `writable`, each none while
+// it is closed or has failed. Everything refused is refused by a Promise.
 module browser/FlowControlType {
     pub fn none() (browser.FlowControlType) pure { host expr "\"none\"" }
     pub fn hardware() (browser.FlowControlType) pure { host expr "\"hardware\"" }

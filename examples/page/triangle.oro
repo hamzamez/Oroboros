@@ -1,0 +1,91 @@
+// One triangle in WebGL, and how many pixels it covers, read back from the picture. Its
+// corners are bytes, three of two coordinates each: a byte read as normalized is a number of
+// -1..1, a coordinate of the canvas. The page is triangle.html beside this file:
+//
+//   oro build -target=browser -o=triangle.mjs examples/page/triangle.oro
+use browser
+use browser/document
+use browser/HTMLCanvasElement
+use browser/Node
+use browser/WebGLRenderingContext as gl
+use js
+use result
+
+side = 64          // the canvas, triangle.html's
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// what the browser says of a program or a shader that is none
+fn why(l ∈ Option(String)) (String) {
+    case l { 'none -> "the context is lost"; 'some(s) -> s }
+}
+
+// A parameter that is a truth is given as a value.
+fn holds(v ∈ browser.Value) (Bool) { js.`===`(v, true) }
+
+fn shader(g ∈ browser.WebGLRenderingContext, kind ∈ 0..2^32-1, source ∈ String) (result.Result(browser.WebGLShader, String)) {
+    case gl.createShader(g, kind) {
+        'none -> result.'err("the context is lost")
+        'some(s) -> {
+            gl.shaderSource(g, s, source)
+            gl.compileShader(g, s)
+            if holds(gl.getShaderParameter(g, s, gl.COMPILE_STATUS())) { result.'ok(s) } else { result.'err(why(gl.getShaderInfoLog(g, s))) }
+        }
+    }
+}
+
+fn program(g ∈ browser.WebGLRenderingContext) (result.Result(browser.WebGLProgram, String)) {
+    try result.'ok(v) = shader(g, gl.VERTEX_SHADER(), "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }"),
+        result.'ok(f) = shader(g, gl.FRAGMENT_SHADER(), "precision mediump float; void main() { gl_FragColor = vec4(1.0, 0.5, 0.0, 1.0); }") {
+        p = gl.createProgram(g)
+        gl.attachShader(g, p, v)
+        gl.attachShader(g, p, f)
+        gl.linkProgram(g, p)
+        if holds(gl.getProgramParameter(g, p, gl.LINK_STATUS())) { result.'ok(p) } else { result.'err(why(gl.getProgramInfoLog(g, p))) }
+    }
+}
+
+fn draw(g ∈ browser.WebGLRenderingContext, p ∈ browser.WebGLProgram) () {
+    gl.bindBuffer(g, gl.ARRAY_BUFFER(), gl.createBuffer(g))
+    gl.bufferData_Ints(g, gl.ARRAY_BUFFER(), array { 129, 129, 127, 129, 129, 127 }, gl.STATIC_DRAW())
+    gl.useProgram(g, p)
+    at = gl.getAttribLocation(g, p, "at")
+    if at >= 0 {
+        gl.enableVertexAttribArray(g, at)
+        gl.vertexAttribPointer(g, at, 2, gl.BYTE(), true, 0, 0)
+    }
+    gl.clearColor(g, 0, 0, 0, 1)
+    gl.clear(g, gl.COLOR_BUFFER_BIT())
+    gl.drawArrays(g, gl.TRIANGLES(), 0, 3)
+}
+
+// how many pixels are not black
+fn covered(g ∈ browser.WebGLRenderingContext) (0..4096) {
+    var px := array { 0 : i ∈ 0..side*side*4-1 }
+    gl.readPixels(g, 0, 0, side, side, gl.RGBA(), gl.UNSIGNED_BYTE(), px)
+    loop i = 0, n = 0 {
+        i < side * side -> again(i + 1, if px[4 * i] > 0 { n + 1 } else { n })
+        else -> n
+    }
+}
+
+fn context(id ∈ String) (Option(browser.WebGLRenderingContext)) {
+    try 'some(e) = document.getElementById(id), 'some(c) = `browser.as`(browser.HTMLCanvasElement)(e), 'some(v) = HTMLCanvasElement.getContext(c, "webgl") {
+        `browser.as`(browser.WebGLRenderingContext)(v)
+    }
+}
+
+export fn main() {
+    case context("scene") {
+        'none -> say("why", "no WebGL here")
+        'some(g) -> case program(g) {
+            result.'err(s) -> say("why", s)
+            result.'ok(p) -> { draw(g, p); say("covered", decimal(covered(g))) }
+        }
+    }
+}

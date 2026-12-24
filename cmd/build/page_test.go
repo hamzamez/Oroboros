@@ -1,9 +1,11 @@
 package build
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -49,7 +51,7 @@ func inChrome(t *testing.T, name, script string, handle map[string]http.HandlerF
 	defer func() { <-chromes }()
 	b, err := program(chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(dir, "profile"),
 		"--virtual-time-budget=5000", "--dump-dom", srv.URL+"/").Output()
-	if err != nil {
+	if err != nil && !errors.Is(err, exec.ErrWaitDelay) { // Chrome ended well, and a child of its held the output a little longer: the page is whole
 		t.Fatalf("Chrome: %v", err)
 	}
 	time.Sleep(500 * time.Millisecond) // Chrome's children let the profile go

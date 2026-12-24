@@ -1,3 +1,6 @@
+// The files of a page's own, navigator.storage.getDirectory, and those a person opens: a handle names a file, getFile reads it as it is now, and what is
+// written by createWritable takes the file's place at close, whole or not at all. Everything is promised, and fails with NotFoundError, NotAllowedError
+// or QuotaExceededError.
 module browser/FileSystemCreateWritableOptions {
     pub fn new() (browser.FileSystemCreateWritableOptions) { host expr "({})" }
     pub fn keepExistingData(self ∈ browser.FileSystemCreateWritableOptions) (Option(Bool)) { host expr "(${self}.keepExistingData ?? null)" }
@@ -50,7 +53,7 @@ module browser/FileSystemRemoveOptions {
 }
 
 module browser/FileSystemWritableFileStream {
-    pub fn write(self ∈ browser.FileSystemWritableFileStream, data ∈ Array(0..255)) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
+    pub fn write(self ∈ browser.FileSystemWritableFileStream, data ∈ Array(0..255)) (browser.Promise(browser.Value)) ensure data' == data { host expr "${self}.write(${data})" }
     pub fn write_Blob(self ∈ browser.FileSystemWritableFileStream, data ∈ browser.Blob) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
     pub fn write_String(self ∈ browser.FileSystemWritableFileStream, data ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
     pub fn write_WriteParams(self ∈ browser.FileSystemWritableFileStream, data ∈ browser.WriteParams) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
@@ -75,7 +78,7 @@ module browser/WriteParams {
     pub fn set_position(self ∈ browser.WriteParams, value ∈ 0..2^53-1) () { host stmt "${self}.position = ${value}" }
     pub fn set_position_null(self ∈ browser.WriteParams) () { host stmt "${self}.position = null" }
     pub fn data(self ∈ browser.WriteParams) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
-    pub fn set_data(self ∈ browser.WriteParams, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
+    pub fn set_data(self ∈ browser.WriteParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.data = ${value}" }
     pub fn set_data_Blob(self ∈ browser.WriteParams, value ∈ browser.Blob) () { host stmt "${self}.data = ${value}" }
     pub fn set_data_String(self ∈ browser.WriteParams, value ∈ String) () { host stmt "${self}.data = ${value}" }
     pub fn set_data_null(self ∈ browser.WriteParams) () { host stmt "${self}.data = null" }

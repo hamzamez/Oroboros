@@ -1,13 +1,18 @@
+// Cryptography by the browser. A CryptoKey is a key and what it may be used for, and never changes: one that is not extractable cannot be read by the
+// page that uses it. Each call of SubtleCrypto promises its answer and copies the octets it is given before it answers, and an algorithm is a name or a
+// dictionary with its parameters. The laws: decrypt(a, k, encrypt(a, k, d)) = d; verify(a, k, sign(a, k, d), d). A wrong key, octets changed on the way
+// and an algorithm there is not are the promise's failure; verify answers false. digest, sign and encrypt answer an ArrayBuffer. getRandomValues fills
+// the table lent to it, 65,536 octets at most.
 module browser/AesCbcParams {
-    pub fn new(iv ∈ Array(0..255), name ∈ String) (browser.AesCbcParams) { host expr "({ iv: ${iv}, name: ${name} })" }
+    pub fn new(iv ∈ Array(0..255), name ∈ String) (browser.AesCbcParams) ensure iv' == iv { host expr "({ iv: ${iv}, name: ${name} })" }
     pub fn iv(self ∈ browser.AesCbcParams) (browser.Value) { host expr "${self}.iv" }
-    pub fn set_iv(self ∈ browser.AesCbcParams, value ∈ Array(0..255)) () { host stmt "${self}.iv = ${value}" }
+    pub fn set_iv(self ∈ browser.AesCbcParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.iv = ${value}" }
 }
 
 module browser/AesCtrParams {
-    pub fn new(counter ∈ Array(0..255), length ∈ 0..255, name ∈ String) (browser.AesCtrParams) { host expr "({ counter: ${counter}, length: ${length}, name: ${name} })" }
+    pub fn new(counter ∈ Array(0..255), length ∈ 0..255, name ∈ String) (browser.AesCtrParams) ensure counter' == counter { host expr "({ counter: ${counter}, length: ${length}, name: ${name} })" }
     pub fn counter(self ∈ browser.AesCtrParams) (browser.Value) { host expr "${self}.counter" }
-    pub fn set_counter(self ∈ browser.AesCtrParams, value ∈ Array(0..255)) () { host stmt "${self}.counter = ${value}" }
+    pub fn set_counter(self ∈ browser.AesCtrParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.counter = ${value}" }
     pub fn length(self ∈ browser.AesCtrParams) (0..255) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.AesCtrParams, value ∈ 0..255) () { host stmt "${self}.length = ${value}" }
 }
@@ -19,11 +24,11 @@ module browser/AesDerivedKeyParams {
 }
 
 module browser/AesGcmParams {
-    pub fn new(iv ∈ Array(0..255), name ∈ String) (browser.AesGcmParams) { host expr "({ iv: ${iv}, name: ${name} })" }
+    pub fn new(iv ∈ Array(0..255), name ∈ String) (browser.AesGcmParams) ensure iv' == iv { host expr "({ iv: ${iv}, name: ${name} })" }
     pub fn iv(self ∈ browser.AesGcmParams) (browser.Value) { host expr "${self}.iv" }
-    pub fn set_iv(self ∈ browser.AesGcmParams, value ∈ Array(0..255)) () { host stmt "${self}.iv = ${value}" }
+    pub fn set_iv(self ∈ browser.AesGcmParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.iv = ${value}" }
     pub fn additionalData(self ∈ browser.AesGcmParams) (Option(browser.Value)) { host expr "(${self}.additionalData ?? null)" }
-    pub fn set_additionalData(self ∈ browser.AesGcmParams, value ∈ Array(0..255)) () { host stmt "${self}.additionalData = ${value}" }
+    pub fn set_additionalData(self ∈ browser.AesGcmParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.additionalData = ${value}" }
     pub fn tagLength(self ∈ browser.AesGcmParams) (Option(0..255)) { host expr "(${self}.tagLength ?? null)" }
     pub fn set_tagLength(self ∈ browser.AesGcmParams, value ∈ 0..255) () { host stmt "${self}.tagLength = ${value}" }
 }
@@ -48,13 +53,13 @@ module browser/Algorithm {
 
 module browser/Crypto {
     pub fn subtle(self ∈ browser.Crypto) (browser.SubtleCrypto) { host expr "${self}.subtle" }
-    pub fn getRandomValues(self ∈ browser.Crypto, `array` ∈ Array(0..255)) (browser.Value) { host expr "${self}.getRandomValues(${array})" }
+    pub fn getRandomValues(self ∈ browser.Crypto, `array` ∈ Array(0..255) inout) (browser.Value) where len(`array`) <= 65536 ensure len(array') == len(`array`) && array' ↦ _ { host expr "${self}.getRandomValues(${array})" }
     pub fn randomUUID(self ∈ browser.Crypto) (String) { host expr "${self}.randomUUID()" }
 }
 
 module browser/CryptoKey {
-    pub fn type(self ∈ browser.CryptoKey) (browser.KeyType) { host expr "${self}.type" }
-    pub fn extractable(self ∈ browser.CryptoKey) (Bool) { host expr "${self}.extractable" }
+    pub fn type(self ∈ browser.CryptoKey) (browser.KeyType) pure { host expr "${self}.type" }
+    pub fn extractable(self ∈ browser.CryptoKey) (Bool) pure { host expr "${self}.extractable" }
     pub fn algorithm(self ∈ browser.CryptoKey) (browser.Value) { host expr "${self}.algorithm" }
     pub fn usages(self ∈ browser.CryptoKey) (browser.Value) { host expr "${self}.usages" }
 }
@@ -99,14 +104,14 @@ module browser/EcdsaParams {
 }
 
 module browser/HkdfParams {
-    pub fn new(hash ∈ browser.Value, salt ∈ Array(0..255), info ∈ Array(0..255), name ∈ String) (browser.HkdfParams) { host expr "({ hash: ${hash}, salt: ${salt}, info: ${info}, name: ${name} })" }
+    pub fn new(hash ∈ browser.Value, salt ∈ Array(0..255), info ∈ Array(0..255), name ∈ String) (browser.HkdfParams) ensure salt' == salt && info' == info { host expr "({ hash: ${hash}, salt: ${salt}, info: ${info}, name: ${name} })" }
     pub fn hash(self ∈ browser.HkdfParams) (browser.Value) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.HkdfParams, value ∈ browser.Value) () { host stmt "${self}.hash = ${value}" }
     pub fn set_hash_String(self ∈ browser.HkdfParams, value ∈ String) () { host stmt "${self}.hash = ${value}" }
     pub fn salt(self ∈ browser.HkdfParams) (browser.Value) { host expr "${self}.salt" }
-    pub fn set_salt(self ∈ browser.HkdfParams, value ∈ Array(0..255)) () { host stmt "${self}.salt = ${value}" }
+    pub fn set_salt(self ∈ browser.HkdfParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.salt = ${value}" }
     pub fn info(self ∈ browser.HkdfParams) (browser.Value) { host expr "${self}.info" }
-    pub fn set_info(self ∈ browser.HkdfParams, value ∈ Array(0..255)) () { host stmt "${self}.info = ${value}" }
+    pub fn set_info(self ∈ browser.HkdfParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.info = ${value}" }
 }
 
 module browser/HmacImportParams {
@@ -188,9 +193,9 @@ module browser/KeyType {
 }
 
 module browser/Pbkdf2Params {
-    pub fn new(salt ∈ Array(0..255), iterations ∈ 0..2^32-1, hash ∈ browser.Value, name ∈ String) (browser.Pbkdf2Params) { host expr "({ salt: ${salt}, iterations: ${iterations}, hash: ${hash}, name: ${name} })" }
+    pub fn new(salt ∈ Array(0..255), iterations ∈ 0..2^32-1, hash ∈ browser.Value, name ∈ String) (browser.Pbkdf2Params) ensure salt' == salt { host expr "({ salt: ${salt}, iterations: ${iterations}, hash: ${hash}, name: ${name} })" }
     pub fn salt(self ∈ browser.Pbkdf2Params) (browser.Value) { host expr "${self}.salt" }
-    pub fn set_salt(self ∈ browser.Pbkdf2Params, value ∈ Array(0..255)) () { host stmt "${self}.salt = ${value}" }
+    pub fn set_salt(self ∈ browser.Pbkdf2Params, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.salt = ${value}" }
     pub fn iterations(self ∈ browser.Pbkdf2Params) (0..2^32-1) { host expr "${self}.iterations" }
     pub fn set_iterations(self ∈ browser.Pbkdf2Params, value ∈ 0..2^32-1) () { host stmt "${self}.iterations = ${value}" }
     pub fn hash(self ∈ browser.Pbkdf2Params) (browser.Value) { host expr "${self}.hash" }
@@ -206,38 +211,38 @@ module browser/RsaHashedImportParams {
 }
 
 module browser/RsaHashedKeyAlgorithm {
-    pub fn new(hash ∈ browser.KeyAlgorithm, modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaHashedKeyAlgorithm) { host expr "({ hash: ${hash}, modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
+    pub fn new(hash ∈ browser.KeyAlgorithm, modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaHashedKeyAlgorithm) ensure publicExponent' == publicExponent { host expr "({ hash: ${hash}, modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
     pub fn hash(self ∈ browser.RsaHashedKeyAlgorithm) (browser.KeyAlgorithm) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.RsaHashedKeyAlgorithm, value ∈ browser.KeyAlgorithm) () { host stmt "${self}.hash = ${value}" }
 }
 
 module browser/RsaHashedKeyGenParams {
-    pub fn new(hash ∈ browser.Value, modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaHashedKeyGenParams) { host expr "({ hash: ${hash}, modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
+    pub fn new(hash ∈ browser.Value, modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaHashedKeyGenParams) ensure publicExponent' == publicExponent { host expr "({ hash: ${hash}, modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
     pub fn hash(self ∈ browser.RsaHashedKeyGenParams) (browser.Value) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.RsaHashedKeyGenParams, value ∈ browser.Value) () { host stmt "${self}.hash = ${value}" }
     pub fn set_hash_String(self ∈ browser.RsaHashedKeyGenParams, value ∈ String) () { host stmt "${self}.hash = ${value}" }
 }
 
 module browser/RsaKeyAlgorithm {
-    pub fn new(modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaKeyAlgorithm) { host expr "({ modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
+    pub fn new(modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaKeyAlgorithm) ensure publicExponent' == publicExponent { host expr "({ modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
     pub fn modulusLength(self ∈ browser.RsaKeyAlgorithm) (0..2^32-1) { host expr "${self}.modulusLength" }
     pub fn set_modulusLength(self ∈ browser.RsaKeyAlgorithm, value ∈ 0..2^32-1) () { host stmt "${self}.modulusLength = ${value}" }
     pub fn publicExponent(self ∈ browser.RsaKeyAlgorithm) (Array(0..255)) { host expr "${self}.publicExponent" }
-    pub fn set_publicExponent(self ∈ browser.RsaKeyAlgorithm, value ∈ Array(0..255)) () { host stmt "${self}.publicExponent = ${value}" }
+    pub fn set_publicExponent(self ∈ browser.RsaKeyAlgorithm, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.publicExponent = ${value}" }
 }
 
 module browser/RsaKeyGenParams {
-    pub fn new(modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaKeyGenParams) { host expr "({ modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
+    pub fn new(modulusLength ∈ 0..2^32-1, publicExponent ∈ Array(0..255), name ∈ String) (browser.RsaKeyGenParams) ensure publicExponent' == publicExponent { host expr "({ modulusLength: ${modulusLength}, publicExponent: ${publicExponent}, name: ${name} })" }
     pub fn modulusLength(self ∈ browser.RsaKeyGenParams) (0..2^32-1) { host expr "${self}.modulusLength" }
     pub fn set_modulusLength(self ∈ browser.RsaKeyGenParams, value ∈ 0..2^32-1) () { host stmt "${self}.modulusLength = ${value}" }
     pub fn publicExponent(self ∈ browser.RsaKeyGenParams) (Array(0..255)) { host expr "${self}.publicExponent" }
-    pub fn set_publicExponent(self ∈ browser.RsaKeyGenParams, value ∈ Array(0..255)) () { host stmt "${self}.publicExponent = ${value}" }
+    pub fn set_publicExponent(self ∈ browser.RsaKeyGenParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.publicExponent = ${value}" }
 }
 
 module browser/RsaOaepParams {
     pub fn new(name ∈ String) (browser.RsaOaepParams) { host expr "({ name: ${name} })" }
     pub fn label(self ∈ browser.RsaOaepParams) (Option(browser.Value)) { host expr "(${self}.label ?? null)" }
-    pub fn set_label(self ∈ browser.RsaOaepParams, value ∈ Array(0..255)) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.RsaOaepParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.label = ${value}" }
 }
 
 module browser/RsaOtherPrimesInfo {
@@ -257,16 +262,16 @@ module browser/RsaPssParams {
 }
 
 module browser/SubtleCrypto {
-    pub fn encrypt(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.encrypt(${algorithm}, ${key}, ${data})" }
+    pub fn encrypt(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) ensure data' == data && data' ↦ _ { host expr "${self}.encrypt(${algorithm}, ${key}, ${data})" }
     pub fn encrypt_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.encrypt(${algorithm}, ${key}, ${data})" }
-    pub fn decrypt(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.decrypt(${algorithm}, ${key}, ${data})" }
+    pub fn decrypt(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) ensure data' == data && data' ↦ _ { host expr "${self}.decrypt(${algorithm}, ${key}, ${data})" }
     pub fn decrypt_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.decrypt(${algorithm}, ${key}, ${data})" }
-    pub fn sign(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.sign(${algorithm}, ${key}, ${data})" }
-    pub fn sign_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.sign(${algorithm}, ${key}, ${data})" }
-    pub fn verify(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, signature ∈ Array(0..255), data ∈ Array(0..255)) (browser.Promise(Bool)) { host expr "${self}.verify(${algorithm}, ${key}, ${signature}, ${data})" }
-    pub fn verify_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, key ∈ browser.CryptoKey, signature ∈ Array(0..255), data ∈ Array(0..255)) (browser.Promise(Bool)) { host expr "${self}.verify(${algorithm}, ${key}, ${signature}, ${data})" }
-    pub fn digest(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.digest(${algorithm}, ${data})" }
-    pub fn digest_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.digest(${algorithm}, ${data})" }
+    pub fn sign(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) ensure data' == data && data' ↦ _ { host expr "${self}.sign(${algorithm}, ${key}, ${data})" }
+    pub fn sign_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, key ∈ browser.CryptoKey, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) ensure data' == data && data' ↦ _ { host expr "${self}.sign(${algorithm}, ${key}, ${data})" }
+    pub fn verify(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, key ∈ browser.CryptoKey, signature ∈ Array(0..255), data ∈ Array(0..255)) (browser.Promise(Bool)) ensure signature' == signature && signature' ↦ _ && data' == data && data' ↦ _ { host expr "${self}.verify(${algorithm}, ${key}, ${signature}, ${data})" }
+    pub fn verify_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, key ∈ browser.CryptoKey, signature ∈ Array(0..255), data ∈ Array(0..255)) (browser.Promise(Bool)) ensure signature' == signature && signature' ↦ _ && data' == data && data' ↦ _ { host expr "${self}.verify(${algorithm}, ${key}, ${signature}, ${data})" }
+    pub fn digest(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) ensure data' == data && data' ↦ _ { host expr "${self}.digest(${algorithm}, ${data})" }
+    pub fn digest_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, data ∈ Array(0..255)) (browser.Promise(browser.ArrayBuffer)) ensure data' == data && data' ↦ _ { host expr "${self}.digest(${algorithm}, ${data})" }
     pub fn generateKey(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.Value)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.generateKey(${algorithm}, ${extractable}, ${keyUsages})" }
     pub fn generateKey_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.Value)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.generateKey(${algorithm}, ${extractable}, ${keyUsages})" }
     pub fn deriveKey(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, baseKey ∈ browser.CryptoKey, derivedKeyType ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.deriveKey(${algorithm}, ${baseKey}, ${derivedKeyType}, ${extractable}, ${keyUsages})" }
@@ -277,14 +282,14 @@ module browser/SubtleCrypto {
     pub fn deriveBits3(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, baseKey ∈ browser.CryptoKey, length ∈ 0..2^32-1) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.deriveBits(${algorithm}, ${baseKey}, ${length})" }
     pub fn deriveBits3_String(self ∈ browser.SubtleCrypto, algorithm ∈ String, baseKey ∈ browser.CryptoKey, length ∈ 0..2^32-1) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.deriveBits(${algorithm}, ${baseKey}, ${length})" }
     pub fn deriveBits3_null(self ∈ browser.SubtleCrypto, algorithm ∈ browser.Value, baseKey ∈ browser.CryptoKey) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.deriveBits(${algorithm}, ${baseKey}, null)" }
-    pub fn importKey(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, keyData ∈ Array(0..255), algorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.importKey(${format}, ${keyData}, ${algorithm}, ${extractable}, ${keyUsages})" }
+    pub fn importKey(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, keyData ∈ Array(0..255), algorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ && keyData' == keyData && keyData' ↦ _ { host expr "${self}.importKey(${format}, ${keyData}, ${algorithm}, ${extractable}, ${keyUsages})" }
     pub fn importKey_JsonWebKey(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, keyData ∈ browser.JsonWebKey, algorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.importKey(${format}, ${keyData}, ${algorithm}, ${extractable}, ${keyUsages})" }
-    pub fn importKey_String(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, keyData ∈ Array(0..255), algorithm ∈ String, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.importKey(${format}, ${keyData}, ${algorithm}, ${extractable}, ${keyUsages})" }
+    pub fn importKey_String(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, keyData ∈ Array(0..255), algorithm ∈ String, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ && keyData' == keyData && keyData' ↦ _ { host expr "${self}.importKey(${format}, ${keyData}, ${algorithm}, ${extractable}, ${keyUsages})" }
     pub fn exportKey(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, key ∈ browser.CryptoKey) (browser.Promise(browser.Value)) { host expr "${self}.exportKey(${format}, ${key})" }
     pub fn wrapKey(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, key ∈ browser.CryptoKey, wrappingKey ∈ browser.CryptoKey, wrapAlgorithm ∈ browser.Value) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.wrapKey(${format}, ${key}, ${wrappingKey}, ${wrapAlgorithm})" }
     pub fn wrapKey_String(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, key ∈ browser.CryptoKey, wrappingKey ∈ browser.CryptoKey, wrapAlgorithm ∈ String) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.wrapKey(${format}, ${key}, ${wrappingKey}, ${wrapAlgorithm})" }
-    pub fn unwrapKey(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, wrappedKey ∈ Array(0..255), unwrappingKey ∈ browser.CryptoKey, unwrapAlgorithm ∈ browser.Value, unwrappedKeyAlgorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.unwrapKey(${format}, ${wrappedKey}, ${unwrappingKey}, ${unwrapAlgorithm}, ${unwrappedKeyAlgorithm}, ${extractable}, ${keyUsages})" }
-    pub fn unwrapKey_String(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, wrappedKey ∈ Array(0..255), unwrappingKey ∈ browser.CryptoKey, unwrapAlgorithm ∈ String, unwrappedKeyAlgorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.unwrapKey(${format}, ${wrappedKey}, ${unwrappingKey}, ${unwrapAlgorithm}, ${unwrappedKeyAlgorithm}, ${extractable}, ${keyUsages})" }
-    pub fn unwrapKey_String_KeyUsages(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, wrappedKey ∈ Array(0..255), unwrappingKey ∈ browser.CryptoKey, unwrapAlgorithm ∈ browser.Value, unwrappedKeyAlgorithm ∈ String, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ { host expr "${self}.unwrapKey(${format}, ${wrappedKey}, ${unwrappingKey}, ${unwrapAlgorithm}, ${unwrappedKeyAlgorithm}, ${extractable}, ${keyUsages})" }
+    pub fn unwrapKey(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, wrappedKey ∈ Array(0..255), unwrappingKey ∈ browser.CryptoKey, unwrapAlgorithm ∈ browser.Value, unwrappedKeyAlgorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ && wrappedKey' == wrappedKey && wrappedKey' ↦ _ { host expr "${self}.unwrapKey(${format}, ${wrappedKey}, ${unwrappingKey}, ${unwrapAlgorithm}, ${unwrappedKeyAlgorithm}, ${extractable}, ${keyUsages})" }
+    pub fn unwrapKey_String(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, wrappedKey ∈ Array(0..255), unwrappingKey ∈ browser.CryptoKey, unwrapAlgorithm ∈ String, unwrappedKeyAlgorithm ∈ browser.Value, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ && wrappedKey' == wrappedKey && wrappedKey' ↦ _ { host expr "${self}.unwrapKey(${format}, ${wrappedKey}, ${unwrappingKey}, ${unwrapAlgorithm}, ${unwrappedKeyAlgorithm}, ${extractable}, ${keyUsages})" }
+    pub fn unwrapKey_String_KeyUsages(self ∈ browser.SubtleCrypto, format ∈ browser.KeyFormat, wrappedKey ∈ Array(0..255), unwrappingKey ∈ browser.CryptoKey, unwrapAlgorithm ∈ browser.Value, unwrappedKeyAlgorithm ∈ String, extractable ∈ Bool, keyUsages ∈ Array(browser.KeyUsage)) (browser.Promise(browser.CryptoKey)) ensure keyUsages' == keyUsages && keyUsages' ↦ _ && wrappedKey' == wrappedKey && wrappedKey' ↦ _ { host expr "${self}.unwrapKey(${format}, ${wrappedKey}, ${unwrappingKey}, ${unwrapAlgorithm}, ${unwrappedKeyAlgorithm}, ${extractable}, ${keyUsages})" }
 }
 

@@ -80,7 +80,7 @@ module go/reflect {
         host expr "func(i any) reflect.Value { if t, ok := i.([][]int); ok { t = slices.Clone(t); for k := range t { t[k] = slices.Clone(t[k]) }; return reflect.ValueOf(t) }; v := reflect.ValueOf(i); if v.Kind() != reflect.Slice || v.IsNil() { return v }; c := reflect.MakeSlice(v.Type(), v.Len(), v.Len()); reflect.Copy(c, v); return c }(${i})" import "reflect" "slices"
     }
     // Not pure: what the two hold may be written between two calls
-    pub fn DeepEqual(x ∈ go.Value, y ∈ go.Value) (Bool) { host expr "reflect.DeepEqual(${x}, ${y})" import "reflect" }
+    pub fn DeepEqual(x ∈ go.Value, y ∈ go.Value) (Bool) ensure x' == x && y' == y { host expr "reflect.DeepEqual(${x}, ${y})" import "reflect" }
     // Go's type of a set the program names, TypeFor(time.Time)()
     pub fn TypeFor(T ⊆ Any) { fn() (`go/reflect`.Type) pure { host expr "reflect.TypeFor[${T}]()" import "reflect" } }
     // Interface, then go.as

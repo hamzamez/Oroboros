@@ -1,3 +1,7 @@
+// WEB MIDI. Ports in and out by their ids, each a stream of messages: one to three bytes, the first at
+// least 128, or a system exclusive one of any length, which must be asked for. A time given is the
+// page's clock, performance.now's, and 0 is now. A keyboard is pulled out whenever its owner likes, so
+// a send answers an error.
 module browser/MIDIAccess {
     pub fn inputs(self ∈ browser.MIDIAccess) (browser.MIDIInputMap) { host expr "${self}.inputs" }
     pub fn outputs(self ∈ browser.MIDIAccess) (browser.MIDIOutputMap) { host expr "${self}.outputs" }
@@ -53,8 +57,9 @@ module browser/MIDIOptions {
 }
 
 module browser/MIDIOutput {
-    pub fn send(self ∈ browser.MIDIOutput, data ∈ Array(0..255)) () ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
-    pub fn send2(self ∈ browser.MIDIOutput, data ∈ Array(0..255), timestamp ∈ F64) () ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data}, ${timestamp})" }
+    use result
+    pub fn send(self ∈ browser.MIDIOutput, data ∈ Array(0..255)) (result.Result((), js.Error)) throws ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
+    pub fn send2(self ∈ browser.MIDIOutput, data ∈ Array(0..255), timestamp ∈ F64) (result.Result((), js.Error)) throws ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data}, ${timestamp})" }
 }
 
 module browser/MIDIOutputMap {

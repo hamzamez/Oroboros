@@ -204,6 +204,12 @@ type Call struct {
 // A parameter that may be left out is left out in the call named for the member, and given in the one named with its count; an arm of a union, and an overload of the same count, by its set.
 func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 	m := ms[0]
+	if byIdentity[name+"."+m.Name] {
+		return []Call{{Name: m.Name, Why: "the host looks for the same function again, and a function of ours is its values: AddEventListenerOptions' signal and once take one away"}}
+	}
+	if len(fills[name+"."+m.Name]) > 1 {
+		return []Call{{Name: m.Name, Why: "it writes two tables, and a call that is lent two is not built (ADR 0070)"}}
+	}
 	at := self + "."
 	if m.Static || m.Kind == "const" {
 		at = name + "."
@@ -223,10 +229,10 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 	}
 	switch m.Kind {
 	case "const":
-		return []Call{{Name: m.Name, Res: Set{J: m.Value + ".." + m.Value, Ours: "const"}, Form: at + m.Name, Pure: true}}
+		return []Call{{Name: m.Name, Res: Set{J: m.Value + ".." + m.Value, Ours: "const"}, Form: member(at, m.Name), Pure: true}}
 	case "attribute":
 		var out []Call
-		get := Call{Name: m.Name, Form: at + m.Name}
+		get := Call{Name: m.Name, Form: member(at, m.Name)}
 		if at == "" {
 			get.Form = "window." + m.Name
 		}
@@ -307,7 +313,7 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 					}
 					args = append(args, a)
 				}
-				c.Form = at + m.Name + "(" + strings.Join(args, ", ") + ")"
+				c.Form = filled(name+"."+m.Name, member(at, m.Name)+"("+strings.Join(args, ", ")+")")
 				if m.Kind == "constructor" {
 					c.Form = "new " + name + "(" + strings.Join(args, ", ") + ")"
 					c.Res = Set{J: "browser." + name, Ours: "browser." + name}
@@ -355,6 +361,35 @@ func sizesOf(m Member) (out []int) {
 
 func same(out []Call, i int, s Set) bool {
 	return len(out) > 0 && len(out[0].Sets) > i && out[0].Sets[i].Ours == s.Ours
+}
+
+// byIdentity are the calls that ask for a function given before. A function of ours is what it answers, so two written alike are one and one given twice may be two; the host would find none.
+var byIdentity = map[string]bool{"EventTarget.removeEventListener": true, "MediaQueryList.removeListener": true}
+
+// fills are the parameters of 32-bit floats a call writes, by the standard's prose: no table of ours is a Float32Array, so the call is given one and what it wrote is put back.
+var fills = map[string][]string{"AnalyserNode.getFloatFrequencyData": {"array"}, "AnalyserNode.getFloatTimeDomainData": {"array"}, "AudioBuffer.copyFromChannel": {"destination"},
+	"BiquadFilterNode.getFrequencyResponse": {"magResponse", "phaseResponse"}, "IIRFilterNode.getFrequencyResponse": {"magResponse", "phaseResponse"}}
+
+func filled(m, form string) string {
+	before, after := "", ""
+	for i, p := range fills[m] {
+		v := fmt.Sprintf("$%d", i+1) // no name a program can have
+		form = strings.Replace(form, "new Float32Array(${"+p+"})", v, 1)
+		before += "const " + v + " = new Float32Array(${" + p + "}); "
+		after += "; " + v + ".forEach(($x, $i) => { ${" + p + "}[$i] = $x; })"
+	}
+	if before == "" {
+		return form
+	}
+	return "{ " + before + form + after + "; }"
+}
+
+// member is a member named after what it is read of; a name that is no JavaScript identifier, `font-family`, is written in brackets.
+func member(at, name string) string {
+	if strings.Contains(name, "-") {
+		return strings.TrimSuffix(at, ".") + "['" + name + "']"
+	}
+	return at + name
 }
 
 func wrap(s Set, name string) string {

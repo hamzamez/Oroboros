@@ -1167,7 +1167,7 @@ export fn blank() (String) { part("") }
 
 <!-- gen go docs/book/code/text/no-empty.oro -->
 ```
-oro: blank, line 3: part's `where` is false at a call: part requires "" != "", which does not hold
+oro: blank, line 3: part's `where` is false at a call: part requires s != "", which is false, with s = ""
 ```
 
 A piece built from a non-empty one, or read from a table whose every entry is non-empty, is

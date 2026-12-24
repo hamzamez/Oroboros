@@ -1,3 +1,5 @@
+// A filter is a graph of small operations on pictures, each an element (a blur, a sum, a matrix on colours) that names what it reads by in1 and what it gives by
+// result; the last is what is seen. The attributes are read here through baseVal, as in svg.oro; the graph itself is written as elements. Nothing throws.
 module browser/SVGComponentTransferFunctionElement {
     pub fn SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN() (0..0) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN" }
     pub fn SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY() (1..1) pure { host expr "SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY" }

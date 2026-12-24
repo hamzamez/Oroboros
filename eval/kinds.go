@@ -301,7 +301,7 @@ func (e *ev) labels(r rec, ty, where string) {
 // call's own.
 func (e *ev) shared(name string, p emit.Prim, as []Val, ts []Exp) {
 	for i, a := range as {
-		if i >= len(ts) || !e.tg.MayWrite(p, i) {
+		if i >= len(ts) || !e.tg.MayWriteGiven(p, i) {
 			continue
 		}
 		switch w := a.(type) {

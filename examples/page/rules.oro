@@ -1,0 +1,83 @@
+// A page's style changed by hand: a rule typed is a rule of a sheet of the program's own,
+// and the rules there are stand in a list, as the browser reads them; one that is clicked
+// is taken out. What is typed may be no rule: the browser then throws, and the page says
+// what, and the sheet is as it was.
+//
+//   oro build -target=browser -o=rules.mjs examples/page/rules.oro
+use browser
+use browser/CSSRule
+use browser/CSSRuleList
+use browser/CSSStyleSheet
+use browser/document
+use browser/Element
+use browser/Event
+use browser/EventTarget
+use browser/HTMLInputElement
+use browser/Node
+use js/Error
+use result
+
+fn at(id ∈ String, f ∈ fn(e ∈ browser.Element) ()) () {
+    case document.getElementById(id) { 'none -> (); 'some(e) -> f(e) }
+}
+
+// each rule, a line of the list that takes it out where it is clicked
+fn show(sheet ∈ browser.CSSStyleSheet, list ∈ browser.Element) () {
+    Node.set_textContent(list, "")
+    rules = CSSStyleSheet.cssRules(sheet)
+    n = CSSRuleList.length(rules)
+    loop k = 0 {
+        k >= n -> ()
+        else -> {
+            case CSSRuleList.item(rules, k) {
+                'none -> ()
+                'some(r) -> {
+                    line = document.createElement("li")
+                    Node.set_textContent(line, CSSRule.cssText(r))
+                    Element.append(list, line)
+                }
+            }
+            again(k + 1)
+        }
+    }
+}
+
+// which line of the list e is: how many stand before it
+fn place(e ∈ browser.Element) (0..2^32-1) {
+    loop before = Element.previousElementSibling(e), n = 0 {
+        n >= 2^32 - 1 -> n
+        else -> case before { 'none -> n; 'some(b) -> again(Element.previousElementSibling(b), n + 1) }
+    }
+}
+
+export fn main() {
+    sheet = CSSStyleSheet.new()
+    document.set_adoptedStyleSheets(array { sheet })
+    at("rules", fn(list) {
+        at("rule", fn(e) {
+            case `browser.as`(browser.HTMLInputElement)(e) {
+                'none -> ()
+                'some(box) -> EventTarget.addEventListener(box, "change", fn(_) {
+                    n = CSSRuleList.length(CSSStyleSheet.cssRules(sheet))
+                    case CSSStyleSheet.insertRule2(sheet, HTMLInputElement.value(box), n) {
+                        result.'ok(_) -> { HTMLInputElement.set_value(box, ""); at("why", fn(w) { Node.set_textContent(w, "") }) }
+                        result.'err(x) -> at("why", fn(w) { Node.set_textContent(w, Error.message(x)) })
+                    }
+                    show(sheet, list)
+                })
+            }
+        })
+        EventTarget.addEventListener(list, "click", fn(e) {
+            case Event.target(e) {
+                'none -> ()
+                'some(t) -> case `browser.as`(browser.HTMLLIElement)(t) {
+                    'none -> ()
+                    'some(line) -> {
+                        CSSStyleSheet.deleteRule(sheet, place(line))
+                        show(sheet, list)
+                    }
+                }
+            }
+        })
+    })
+}

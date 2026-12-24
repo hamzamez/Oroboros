@@ -1,3 +1,5 @@
+// A page's own marks and the times between them. measure of a mark there is not throws, and so does a mark named as one of the browser's own,
+// navigationStart; only a wrong program writes either.
 module browser/PerformanceMark {
     pub fn new(markName ∈ String) (browser.PerformanceMark) { host expr "new PerformanceMark(${markName})" }
     pub fn new2(markName ∈ String, markOptions ∈ browser.PerformanceMarkOptions) (browser.PerformanceMark) { host expr "new PerformanceMark(${markName}, ${markOptions})" }

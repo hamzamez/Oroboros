@@ -73,10 +73,10 @@ module go/encoding/json {
         host stmt "json.HTMLEscape(${dst}, ${src})" import "encoding/json"
     }
     // "Marshal returns the JSON encoding of v."
-    pub fn Marshal(v ∈ go.Value) (b ∈ result.Result(Array(0..255), error)) ensure v' ↦ _ && b ↦ _ {
+    pub fn Marshal(v ∈ go.Value) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && v' ↦ _ && b ↦ _ {
         host expr "json.Marshal(${v})" import "encoding/json"
     }
-    pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure v' ↦ _ && b ↦ _ {
+    pub fn MarshalIndent(v ∈ go.Value, prefix ∈ bytestring, indent ∈ bytestring) (b ∈ result.Result(Array(0..255), error)) ensure v' == v && v' ↦ _ && b ↦ _ {
         host expr "json.MarshalIndent(${v}, ${prefix}, ${indent})" import "encoding/json"
     }
     // "Unmarshal parses the JSON-encoded data and stores the result in the value pointed to by v." Nothing of data is kept: a text is made of it, a RawMessage is appended, and
@@ -114,7 +114,7 @@ module go/encoding/json {
     }
     module Encoder {
         use result
-        pub fn Encode(self ∈ Encoder, v ∈ go.Value) (result.Result((), error)) { host expr "${self}.Encode(${v})" import "encoding/json" }
+        pub fn Encode(self ∈ Encoder, v ∈ go.Value) (result.Result((), error)) ensure v' == v { host expr "${self}.Encode(${v})" import "encoding/json" }
         pub fn SetEscapeHTML(self ∈ Encoder, on ∈ Bool) (Encoder) { host stmt "${self}.SetEscapeHTML(${on})" import "encoding/json" }
         pub fn SetIndent(self ∈ Encoder, prefix ∈ bytestring, indent ∈ bytestring) (Encoder) {
             host stmt "${self}.SetIndent(${prefix}, ${indent})" import "encoding/json"

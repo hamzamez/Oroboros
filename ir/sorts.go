@@ -114,7 +114,7 @@ func objectsApart(tg *emit.Target, have, want string) bool {
 	}
 	_, _, h := tg.HostDiagonal(have)
 	_, _, w := tg.HostDiagonal(want)
-	return (h || w) && have != "" && want != "" && !tg.Agrees(have, want)
+	return (h || w) && have != "" && want != "" && want != "any" && !tg.Agrees(have, want)
 }
 
 // PlantHeaderTakesAnyObject gives a definition an object of whatever set the host made it at, as before (TestAHeadersSetIsAskedOfAnObject).

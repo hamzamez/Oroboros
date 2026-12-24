@@ -1,0 +1,100 @@
+// Tabs that the address knows: the one open is after the #, so a link opens it, the back key
+// goes to the one before, and what the page shows is a function of the address and of
+// nothing kept. The arrows go from tab to tab, round, and an element that reads the page
+// aloud is told which is open.
+//
+//   oro build -target=browser -o=tabs.mjs examples/page/tabs.oro
+use browser
+use browser/document
+use browser/Element
+use browser/Event
+use browser/EventTarget
+use browser/History
+use browser/HTMLElement
+use browser/KeyboardEvent
+use browser/Location
+use browser/NodeList
+use browser/window
+use result
+
+// f of each tab, an HTML element whose aria-controls names its panel
+fn each(f ∈ fn(tab ∈ browser.HTMLElement) ()) () {
+    case document.querySelectorAll("[role=tab]") {
+        result.'err(_) -> ()
+        result.'ok(tabs) -> NodeList.forEach(tabs, fn(t) {
+            case `browser.as`(browser.HTMLElement)(t) { 'none -> (); 'some(tab) -> f(tab) }
+        })
+    }
+}
+
+fn panel(tab ∈ browser.HTMLElement) (String) {
+    case Element.getAttribute(tab, "aria-controls") { 'none -> ""; 'some(id) -> id }
+}
+
+// the panel the address names, or the first where it names none of them
+fn open() () {
+    named = Location.hash(window.location())
+    var chosen := ""
+    each(fn(tab) {
+        if chosen == "" || "#" ++ panel(tab) == named { chosen := panel(tab) } else { () }
+    })
+    each(fn(tab) {
+        id = panel(tab)
+        is = id == chosen
+        Element.set_ariaSelected(tab, if is { "true" } else { "false" })
+        HTMLElement.set_tabIndex(tab, if is { 0 } else { -1 })
+        case document.getElementById(id) {
+            'none -> ()
+            'some(p) -> case `browser.as`(browser.HTMLElement)(p) { 'none -> (); 'some(shown) -> HTMLElement.set_hidden(shown, !is) }
+        }
+    })
+}
+
+fn go(tab ∈ browser.HTMLElement) () {
+    case History.pushState3(window.history(), "", "", "#" ++ panel(tab)) {
+        result.'ok(_) -> { open(); HTMLElement.focus(tab) }
+        result.'err(_) -> ()
+    }
+}
+
+// the tab `by` places after the one that is open, round
+fn turn(by ∈ -1..1) () {
+    case document.querySelectorAll("[role=tab]") {
+        result.'err(_) -> ()
+        result.'ok(tabs) -> {
+            n = NodeList.length(tabs)
+            if n > 0 {
+                at = loop k = 0 {
+                    k >= n -> 0
+                    else -> case NodeList.item(tabs, k) {
+                        'none -> again(k + 1)
+                        'some(t) -> case `browser.as`(browser.Element)(t) {
+                            'none -> again(k + 1)
+                            'some(e) -> if Element.ariaSelected(e) == 'some("true") { k } else { again(k + 1) }
+                        }
+                    }
+                }
+                next = (at + n + by) % n
+                case NodeList.item(tabs, next) {
+                    'none -> ()
+                    'some(t) -> case `browser.as`(browser.HTMLElement)(t) { 'none -> (); 'some(tab) -> go(tab) }
+                }
+            } else { () }
+        }
+    }
+}
+
+export fn main() {
+    each(fn(tab) {
+        EventTarget.addEventListener(tab, "click", fn(e) { Event.preventDefault(e); go(tab) })
+        HTMLElement.set_onkeydown(tab, fn(e) {
+            case {
+                KeyboardEvent.key(e) == "ArrowRight" -> turn(1)
+                KeyboardEvent.key(e) == "ArrowLeft" -> turn(-1)
+                else -> ()
+            }
+        })
+    })
+    window.set_onpopstate(fn(_) { open() })
+    open()
+}

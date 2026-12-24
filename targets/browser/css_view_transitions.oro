@@ -1,3 +1,6 @@
+// VIEW TRANSITIONS: a page changed from one look to another with the browser drawing the way between.
+// The function given writes the page, once, after this step has ended; what is before and
+// after it are drawn as pictures.
 module browser/CSSViewTransitionRule {
     pub fn navigation(self ∈ browser.CSSViewTransitionRule) (String) { host expr "${self}.navigation" }
     pub fn types(self ∈ browser.CSSViewTransitionRule) (Array(String)) { host expr "${self}.types" }

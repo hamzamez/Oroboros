@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Drawer</title>
+<style>
+body { margin: 0 }
+#drawer { position: fixed; top: 0; left: 0; width: 200px; height: 100vh; background: #dde }
+#handle { position: absolute; left: 200px; top: 0; width: 24px; height: 100%; background: #99b; touch-action: none; cursor: ew-resize }
+</style>
+<div id="drawer"><p>What the drawer holds.</p><div id="handle" tabindex="0" role="button" aria-label="the drawer"></div></div>
+<script type="module" src="drawer.mjs"></script>

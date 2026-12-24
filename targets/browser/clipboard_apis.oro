@@ -1,3 +1,7 @@
+// THE CLIPBOARD. Reading asks the person and writing needs a press of theirs just before; what is
+// refused is refused by the Promise, NotAllowedError, and what is not there by getType's, NotFoundError.
+// An item is one thing in several forms, each by its kind, "text/plain", "image/png"; one of no form at
+// all is not declared, a TypeError. `presentationStyle` is not every browser's: Chrome has it not.
 module browser/Clipboard {
     pub fn read(self ∈ browser.Clipboard) (browser.Promise(Array(browser.ClipboardItem))) { host expr "${self}.read()" }
     pub fn readText(self ∈ browser.Clipboard) (browser.Promise(String)) { host expr "${self}.readText()" }

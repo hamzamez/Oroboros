@@ -1,3 +1,6 @@
+// THE MEDIA SESSION: what the system shows of what a page plays, and the keyboard's and the phone's own
+// buttons, each a function the page gives. No two browsers have the same buttons, and one that has not
+// answers a TypeError, as does a position of a file whose duration is not known yet.
 module browser/MediaImage {
     pub fn new(src ∈ String) (browser.MediaImage) { host expr "({ src: ${src} })" }
     pub fn src(self ∈ browser.MediaImage) (String) { host expr "${self}.src" }
@@ -44,15 +47,16 @@ module browser/MediaPositionState {
 }
 
 module browser/MediaSession {
+    use result
     pub fn metadata(self ∈ browser.MediaSession) (Option(browser.MediaMetadata)) { host expr "${self}.metadata" }
     pub fn set_metadata(self ∈ browser.MediaSession, value ∈ browser.MediaMetadata) () { host stmt "${self}.metadata = ${value}" }
     pub fn set_metadata_null(self ∈ browser.MediaSession) () { host stmt "${self}.metadata = null" }
     pub fn playbackState(self ∈ browser.MediaSession) (browser.MediaSessionPlaybackState) { host expr "${self}.playbackState" }
     pub fn set_playbackState(self ∈ browser.MediaSession, value ∈ browser.MediaSessionPlaybackState) () { host stmt "${self}.playbackState = ${value}" }
-    pub fn setActionHandler(self ∈ browser.MediaSession, action ∈ browser.MediaSessionAction, handler ∈ browser.MediaSessionActionHandler) () { host stmt "${self}.setActionHandler(${action}, ${handler})" }
-    pub fn setActionHandler_null(self ∈ browser.MediaSession, action ∈ browser.MediaSessionAction) () { host stmt "${self}.setActionHandler(${action}, null)" }
+    pub fn setActionHandler(self ∈ browser.MediaSession, action ∈ browser.MediaSessionAction, handler ∈ browser.MediaSessionActionHandler) (result.Result((), js.Error)) throws { host stmt "${self}.setActionHandler(${action}, ${handler})" }
+    pub fn setActionHandler_null(self ∈ browser.MediaSession, action ∈ browser.MediaSessionAction) (result.Result((), js.Error)) throws { host stmt "${self}.setActionHandler(${action}, null)" }
     pub fn setPositionState(self ∈ browser.MediaSession) () { host stmt "${self}.setPositionState()" }
-    pub fn setPositionState1(self ∈ browser.MediaSession, state ∈ browser.MediaPositionState) () { host stmt "${self}.setPositionState(${state})" }
+    pub fn setPositionState1(self ∈ browser.MediaSession, state ∈ browser.MediaPositionState) (result.Result((), js.Error)) throws { host stmt "${self}.setPositionState(${state})" }
     pub fn setMicrophoneActive(self ∈ browser.MediaSession, active ∈ Bool) (browser.Promise(browser.Value)) { host expr "${self}.setMicrophoneActive(${active})" }
     pub fn setCameraActive(self ∈ browser.MediaSession, active ∈ Bool) (browser.Promise(browser.Value)) { host expr "${self}.setCameraActive(${active})" }
 }

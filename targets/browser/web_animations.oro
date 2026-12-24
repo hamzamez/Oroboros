@@ -1,3 +1,9 @@
+// WEB ANIMATIONS: an effect, a function from a time to a style, played against a clock. currentTime
+// is (the timeline's time - startTime) * playbackRate while it runs, `reverse` negates the
+// rate, and `finish` puts it at its end. `Element.animate` makes one and starts it.
+// - The key frames are a host value: an object the page's own JavaScript or JSON gives,
+//   `[{"opacity": 0}, {"opacity": 1}]`.
+// - Not said, being a wrong program's: a frame that is none, `finish` of what never ends.
 module browser/Animation {
     pub fn startTime(self ∈ browser.Animation) (Option(browser.Value)) { host expr "${self}.startTime" }
     pub fn set_startTime(self ∈ browser.Animation, value ∈ F64) () { host stmt "${self}.startTime = ${value}" }

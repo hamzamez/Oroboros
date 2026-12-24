@@ -1,3 +1,4 @@
+// What the person allowed a site: query promises a state, and its event says that it changed. A name there is not fails the promise.
 module browser/PermissionDescriptor {
     pub fn new(name ∈ String) (browser.PermissionDescriptor) { host expr "({ name: ${name} })" }
     pub fn name(self ∈ browser.PermissionDescriptor) (String) { host expr "${self}.name" }

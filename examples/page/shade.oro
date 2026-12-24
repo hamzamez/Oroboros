@@ -1,0 +1,88 @@
+// A picture that is a function of the point: a person writes a colour as an expression of
+// GLSL and sees it over the whole canvas, drawn by WebGL 2 as it is typed. The expression is
+// a text, so it may be none: the page then says what the browser's compiler says of it, and
+// keeps the last picture. No vertex is given: gl_VertexID counts 0, 1, 2, and the triangle of
+// (-1,-1), (3,-1), (-1,3) covers every point. The page is shade.html beside this file:
+//
+//   oro build -target=browser -o=shade.mjs examples/page/shade.oro
+use browser
+use browser/document
+use browser/EventTarget
+use browser/HTMLCanvasElement
+use browser/HTMLTextAreaElement
+use browser/Node
+use browser/WebGL2RenderingContext as gl
+use js
+use result
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// what the browser says of a program or a shader that is none
+fn why(l ∈ Option(String)) (String) {
+    case l { 'none -> "the context is lost"; 'some(s) -> s }
+}
+
+// A parameter that is a truth is given as a value.
+fn holds(v ∈ browser.Value) (Bool) { js.`===`(v, true) }
+
+fn shader(g ∈ browser.WebGL2RenderingContext, kind ∈ 0..2^32-1, source ∈ String) (result.Result(browser.WebGLShader, String)) {
+    case gl.createShader(g, kind) {
+        'none -> result.'err("the context is lost")
+        'some(s) -> {
+            gl.shaderSource(g, s, "#version 300 es\n" ++ source)
+            gl.compileShader(g, s)
+            if holds(gl.getShaderParameter(g, s, gl.COMPILE_STATUS())) { result.'ok(s) } else { result.'err(why(gl.getShaderInfoLog(g, s))) }
+        }
+    }
+}
+
+// The program whose picture the expression is.
+fn picture(g ∈ browser.WebGL2RenderingContext, colour ∈ String) (result.Result(browser.WebGLProgram, String)) {
+    try result.'ok(v) = shader(g, gl.VERTEX_SHADER(), "out vec2 p; void main() { p = vec2(gl_VertexID / 2, gl_VertexID % 2) * 2.0; gl_Position = vec4(p * 2.0 - 1.0, 0, 1); }"),
+        result.'ok(f) = shader(g, gl.FRAGMENT_SHADER(), "precision highp float; in vec2 p; out vec4 o; void main() { o = vec4(" ++ colour ++ ", 1); }") {
+        r = gl.createProgram(g)
+        gl.attachShader(g, r, v)
+        gl.attachShader(g, r, f)
+        gl.linkProgram(g, r)
+        if holds(gl.getProgramParameter(g, r, gl.LINK_STATUS())) { result.'ok(r) } else { result.'err(why(gl.getProgramInfoLog(g, r))) }
+    }
+}
+
+fn draw(g ∈ browser.WebGL2RenderingContext, colour ∈ String) () {
+    case picture(g, colour) {
+        result.'err(s) -> say("why", s)
+        result.'ok(r) -> {
+            gl.useProgram(g, r)
+            gl.drawArrays(g, gl.TRIANGLES(), 0, 3)
+            say("why", "")
+        }
+    }
+}
+
+fn context(id ∈ String) (Option(browser.WebGL2RenderingContext)) {
+    try 'some(e) = document.getElementById(id), 'some(c) = `browser.as`(browser.HTMLCanvasElement)(e), 'some(v) = HTMLCanvasElement.getContext(c, "webgl2") {
+        `browser.as`(browser.WebGL2RenderingContext)(v)
+    }
+}
+
+fn text(id ∈ String) (Option(browser.HTMLTextAreaElement)) {
+    try 'some(e) = document.getElementById(id) { `browser.as`(browser.HTMLTextAreaElement)(e) }
+}
+
+export fn main() {
+    case context("scene") {
+        'none -> say("why", "no WebGL 2 here")
+        'some(g) -> case text("colour") {
+            'none -> ()
+            'some(box) -> {
+                draw(g, HTMLTextAreaElement.value(box))
+                EventTarget.addEventListener(box, "input", fn(_) { draw(g, HTMLTextAreaElement.value(box)) })
+            }
+        }
+    }
+}

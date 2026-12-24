@@ -1,3 +1,5 @@
+// THE SCREEN AS A STREAM. getDisplayMedia is MediaDevices's: the person picks what is shown each time,
+// at a press of theirs, and may show no sound, so ask how many audio tracks came.
 module browser/DisplayCaptureSurfaceType {
     pub fn monitor() (browser.DisplayCaptureSurfaceType) pure { host expr "\"monitor\"" }
     pub fn window() (browser.DisplayCaptureSurfaceType) pure { host expr "\"window\"" }

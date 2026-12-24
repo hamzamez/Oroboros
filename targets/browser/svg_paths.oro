@@ -1,6 +1,10 @@
+// A path is a shape whose outline is a text of commands, its attribute d. The length and the point along it are as a shape's of svg.oro: a path that is empty has
+// length 0 and no point, so getPointAtLength throws there.
 module browser/SVGPathElement {
+    use result
+
     pub fn pathLength(self ∈ browser.SVGPathElement) (browser.SVGAnimatedNumber) { host expr "${self}.pathLength" }
     pub fn getTotalLength(self ∈ browser.SVGPathElement) (F64) { host expr "${self}.getTotalLength()" }
-    pub fn getPointAtLength(self ∈ browser.SVGPathElement, distance ∈ F64) (browser.DOMPoint) { host expr "${self}.getPointAtLength(${distance})" }
+    pub fn getPointAtLength(self ∈ browser.SVGPathElement, distance ∈ F64) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.getPointAtLength(${distance})" }
 }
 

@@ -1,3 +1,7 @@
+// WAI-ARIA: what an element is and how it stands, for one who does not see it: a role and states,
+// each an attribute whose text the standard lists, "true" and "false" as texts. Nothing said is
+// not "false": an element without aria-expanded does not open, one with "false" is shut. A text
+// that is none is taken and means nothing.
 module browser/AriaNotificationOptions {
     pub fn new() (browser.AriaNotificationOptions) { host expr "({})" }
     pub fn priority(self ∈ browser.AriaNotificationOptions) (Option(browser.AriaNotifyPriority)) { host expr "(${self}.priority ?? null)" }

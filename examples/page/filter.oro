@@ -1,0 +1,99 @@
+// A picture's pixels, read, changed and put back: the grey of them, their negative, or each
+// the mean of the nine around it, a blur, again at each press. The page is filter.html beside
+// this file:
+//
+//   oro build -target=browser -o=filter.mjs examples/page/filter.oro
+//
+// A pixel is four bytes, red, green, blue and how opaque it is, row after row.
+use browser
+use browser/CanvasRenderingContext2D as cx
+use browser/document
+use browser/EventTarget
+use browser/HTMLCanvasElement
+use browser/ImageData
+use browser/window
+use result
+
+most = 4096        // a picture's side
+
+fn min(x, y) { if x < y { x } else { y } }
+fn max(x, y) { if x < y { y } else { x } }
+
+// as bright as the eye has it, by television's weights
+fn grey(p ∈ Array(0..255), to ∈ Array(0..255) inout) () where len(to) == len(p) {
+    loop i = 0 {
+        i + 3 < len(p) -> {
+            y = (299 * p[i] + 587 * p[i + 1] + 114 * p[i + 2]) / 1000
+            to[i] := y
+            to[i + 1] := y
+            to[i + 2] := y
+            to[i + 3] := p[i + 3]
+            again(i + 4)
+        }
+        else -> ()
+    }
+}
+
+fn negative(p ∈ Array(0..255), to ∈ Array(0..255) inout) () where len(to) == len(p) {
+    loop i = 0 {
+        i < len(p) -> { to[i] := if i % 4 == 3 { p[i] } else { 255 - p[i] }; again(i + 1) }
+        else -> ()
+    }
+}
+
+// Past an edge the picture goes on as it is at the edge.
+fn blur(p ∈ Array(0..255), w ∈ 1..most, h ∈ 1..most, to ∈ Array(0..255) inout) () where len(p) == 4 * (w * h) && len(to) == len(p) {
+    loop y = 0, x = 0, k = 0 {
+        y == h -> ()
+        x == w -> again(y + 1, 0, 0)
+        k == 4 -> again(y, x + 1, 0)
+        else -> {
+            sum = loop j = 0, s = 0 {
+                j < 9 -> again(j + 1, s + p[4 * (w * max(0, min(h - 1, y + j / 3 - 1)) + max(0, min(w - 1, x + j % 3 - 1))) + k])
+                else -> s
+            }
+            to[4 * (w * y + x) + k] := (sum + 4) / 9
+            again(y, x, k + 1)
+        }
+    }
+}
+
+fn change(c ∈ browser.CanvasRenderingContext2D, wide ∈ 1..most, high ∈ 1..most, how ∈ String) () {
+    case cx.getImageData(c, 0, 0, wide, high) {
+        result.'err(_) -> ()      // a picture of another site is drawn and not read
+        result.'ok(d) -> case browser.bytes(ImageData.data(d)) {
+            'some(p) if len(p) == 4 * (wide * high) -> {
+                var to := array { 0 : i ∈ 0..len(p)-1 }
+                if how == "grey" { grey(p, to) } else if how == "negative" { negative(p, to) } else { blur(p, wide, high, to) }
+                cx.putImageData(c, ImageData.new3_Ints(to, wide, high), 0, 0)
+            }
+            else -> ()
+        }
+    }
+}
+
+// A button whose name is a change's makes it.
+fn button(c ∈ browser.CanvasRenderingContext2D, wide ∈ 1..most, high ∈ 1..most, how ∈ String) () {
+    case document.getElementById(how) {
+        'none -> ()
+        'some(b) -> EventTarget.addEventListener(b, "click", fn(_) { change(c, wide, high, how) })
+    }
+}
+
+fn start() (Option(())) {
+    try 'some(e) = document.getElementById("picture"), 'some(k) = `browser.as`(browser.HTMLCanvasElement)(e),
+        'some(v) = HTMLCanvasElement.getContext(k, "2d"), 'some(c) = `browser.as`(browser.CanvasRenderingContext2D)(v),
+        'some(i) = document.getElementById("photo"), 'some(photo) = `browser.as`(browser.HTMLImageElement)(i) {
+        (wide, high) = (HTMLCanvasElement.width(k), HTMLCanvasElement.height(k))
+        if 1 <= wide && wide <= most && 1 <= high && high <= most {
+            // The page is loaded when its pictures are. One that is broken cannot be drawn.
+            EventTarget.addEventListener(window.window(), "load", fn(_) { ignore(cx.drawImage5(c, photo, 0, 0, wide, high)) })
+            button(c, wide, high, "grey")
+            button(c, wide, high, "negative")
+            button(c, wide, high, "blur")
+        }
+        'some(())
+    }
+}
+
+export fn main() { ignore(start()) }

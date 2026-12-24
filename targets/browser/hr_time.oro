@@ -1,3 +1,4 @@
+// A clock that never goes back, in milliseconds from the page's start, a double: now is not pure. It is coarse on purpose, 5 to 100 microseconds.
 module browser/Performance {
     pub fn eventCounts(self ∈ browser.Performance) (browser.EventCounts) { host expr "${self}.eventCounts" }
     pub fn interactionCount(self ∈ browser.Performance) (0..2^53-1) { host expr "${self}.interactionCount" }

@@ -1,3 +1,5 @@
+// What a site shows outside its page, where the person allowed it: requestPermission asks, once. new of a site that may not shows nothing, and onerror
+// says so. On a telephone new throws, and the service worker's showNotification is the way.
 module browser/GetNotificationOptions {
     pub fn new() (browser.GetNotificationOptions) { host expr "({})" }
     pub fn tag(self ∈ browser.GetNotificationOptions) (Option(String)) { host expr "(${self}.tag ?? null)" }
@@ -29,7 +31,7 @@ module browser/Notification {
     pub fn silent(self ∈ browser.Notification) (Option(Bool)) { host expr "${self}.silent" }
     pub fn requireInteraction(self ∈ browser.Notification) (Bool) { host expr "${self}.requireInteraction" }
     pub fn data(self ∈ browser.Notification) (browser.Value) { host expr "${self}.data" }
-    pub fn actions(self ∈ browser.Notification) (Array(browser.NotificationAction)) { host expr "${self}.actions" }
+    pub fn actions(self ∈ browser.Notification) (r ∈ Array(browser.NotificationAction)) ensure r ↦ _ { host expr "${self}.actions" }
     pub fn close(self ∈ browser.Notification) () { host stmt "${self}.close()" }
 }
 

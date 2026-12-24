@@ -6,7 +6,12 @@
 //
 // This is the one place the source reads EXACTLY like the host, because a
 // namespace call and a qualified name have the same shape. Methods on values
-// do not — see array.oro.
+// do not — see methods.oro.
+
+// ECMA-262 §21.3. Each a function of a double onto a double, total: what no real number answers is NaN,
+// Math.sqrt(-1) and Math.log(-1), or an infinity, Math.log(0), and nothing throws. `round` takes a half
+// up and not away from nought, Math.round(-2.5) is -2. Two engines may differ in the last digits of
+// sin, exp, pow and their like: the standard fixes them to no bit.
 module js/Math {
     pub fn floor(a ∈ F64) (F64) pure { host expr "Math.floor(${a})" }
     pub fn ceil(a ∈ F64) (F64) pure { host expr "Math.ceil(${a})" }
@@ -35,12 +40,16 @@ module js/Math {
     pub fn random() (F64) { host expr "Math.random()" }
 }
 
+// ECMA-262 §25.5. parse after stringify is the value again where it is made of texts, finite numbers,
+// Booleans, null, lists and plain objects; of a number that is none, null.
 module js/JSON {
     use result
 
-    pub fn stringify(a ∈ Any) (String) pure { host expr "JSON.stringify(${a})" }
-    pub fn stringify2(a ∈ Any, b ∈ Any, c ∈ Any) (String) pure {
-        host expr "JSON.stringify(${a}, ${b}, ${c})"
+    // A value that holds itself, or an integer past the word, is a TypeError; what JSON has no word for, undefined or a
+    // function, is no text.
+    pub fn stringify(a ∈ Any) (result.Result(Option(String), js.Error)) throws ensure a' == a { host expr "JSON.stringify(${a}) ?? null" }
+    pub fn stringify2(a ∈ Any, b ∈ Any, c ∈ Any) (result.Result(Option(String), js.Error)) throws {
+        host expr "JSON.stringify(${a}, ${b}, ${c}) ?? null"
     }
     // a text that is no JSON throws a SyntaxError
     pub fn parse(a ∈ String) (result.Result(Any, js.Error)) throws { host expr "JSON.parse(${a})" }
@@ -51,21 +60,28 @@ module js/Error {
     pub fn message(self ∈ js.Error) (String) { host expr "${self}.message" }
 }
 
+// ECMA-262 §20.1. An object as a map of texts: its own names in the order they were given, those that
+// spell an index first. keys, values and entries each make a new list. `assign` and `freeze` answer the
+// object they were given. Not declared: null and undefined have no properties, and asked for them every
+// one here but `create` and `freeze` is a TypeError, as is `create` of what is no object.
 module js/Object {
-    pub fn keys(a ∈ Any) (Any) pure { host expr "Object.keys(${a})" }
-    pub fn values(a ∈ Any) (Any) pure { host expr "Object.values(${a})" }
-    pub fn entries(a ∈ Any) (Any) pure { host expr "Object.entries(${a})" }
+    pub fn keys(a ∈ Any) (r ∈ Array(String)) pure ensure r ↦ _ { host expr "Object.keys(${a})" }
+    pub fn values(a ∈ Any) (Any) { host expr "Object.values(${a})" }
+    pub fn entries(a ∈ Any) (Any) { host expr "Object.entries(${a})" }
     pub fn assign(a ∈ Any, b ∈ Any) (Any) { host stmt "Object.assign(${a}, ${b})" }
     pub fn freeze(a ∈ Any) (Any) { host stmt "Object.freeze(${a})" }
     pub fn create(a ∈ Any) (Any) { host expr "Object.create(${a})" }
     pub fn hasOwn(a ∈ Any, b ∈ String) (Bool) pure { host expr "Object.hasOwn(${a}, ${b})" }
 }
 
+// ECMA-262 §21.1. parseFloat reads the number a text begins with, past its spaces: NaN where there is
+// none, and "1.5kg" is 1.5. toFixed writes as many decimals as it is told, and a number from 10^21 on
+// with an exponent whatever it is told.
 module js/Number {
     pub fn isInteger(a ∈ Any) (Bool) pure { host expr "Number.isInteger(${a})" }
     pub fn isSafeInteger(a ∈ Any) (Bool) pure { host expr "Number.isSafeInteger(${a})" }
     pub fn parseFloat(a ∈ String) (F64) pure { host expr "Number.parseFloat(${a})" }
-    pub fn toFixed(a ∈ F64, b ∈ F64) (String) pure { host expr "${a}.toFixed(${b})" }
+    pub fn toFixed(a ∈ F64, b ∈ 0..100) (String) pure { host expr "${a}.toFixed(${b})" }
     pub fn `MAX_SAFE_INTEGER`() (F64) pure { host expr "Number.MAX_SAFE_INTEGER" }
     pub fn EPSILON() (F64) pure { host expr "Number.EPSILON" }
 }
@@ -74,14 +90,16 @@ module js/Number {
 // TestTheBrowsersDeclarationsAreItsInterfaces: `log(any... data)` a variadic, `log` and `log2` its members at one and two
 // arguments; `time(optional DOMString label)` given its label. Each returns `undefined`, the unit.
 module js/console {
-    pub fn log(a ∈ Any) () { host stmt "console.log(${a})" }
-    pub fn log2(a ∈ Any, b ∈ Any) () { host stmt "console.log(${a}, ${b})" }
-    pub fn error(a ∈ Any) () { host stmt "console.error(${a})" }
-    pub fn warn(a ∈ Any) () { host stmt "console.warn(${a})" }
+    pub fn log(a ∈ Any) () ensure a' == a { host stmt "console.log(${a})" }
+    pub fn log2(a ∈ Any, b ∈ Any) () ensure a' == a && b' == b { host stmt "console.log(${a}, ${b})" }
+    pub fn error(a ∈ Any) () ensure a' == a { host stmt "console.error(${a})" }
+    pub fn warn(a ∈ Any) () ensure a' == a { host stmt "console.warn(${a})" }
     pub fn time(a ∈ String) () { host stmt "console.time(${a})" }
     pub fn timeEnd(a ∈ String) () { host stmt "console.timeEnd(${a})" }
 }
 
+// ECMA-262 §21.4. The milliseconds since 1970 began, whole, by a clock that may be set back: time what
+// passes by performance.now.
 module js/Date {
-    pub fn now() (F64) { host expr "Date.now()" }
+    pub fn now() (-8640000000000000..8640000000000000) { host expr "Date.now()" }
 }

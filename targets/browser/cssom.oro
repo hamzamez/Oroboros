@@ -1,7 +1,19 @@
+// CSSOM: a style sheet as a list of rules, each with its text, and a rule as a finite map of
+// property names to texts. `insertRule(s, r, k)` puts r before the k-th and answers k,
+// `deleteRule(s, k)` is its inverse, and a rule's cssText is the browser's own spelling: what it
+// did not understand is gone. An element's `style` is its own map; getComputedStyle's is what
+// all the sheets come to, and is only read.
+// - A sheet of the program's own is CSSStyleSheet.new, put on the page by
+//   document.set_adoptedStyleSheets, which is given the whole list each time.
+// - setProperty throws nothing: a value that is none leaves the map as it was.
+// WHAT THROWS is a rule that is none, and a registered property's description. Not said: a
+// position past the end, the rules of a sheet of another origin, and `replace` of a sheet of the
+// page's own. CSS.escape makes of any text but "" a name that a selector may hold.
 module browser/CSS {
+    use result
     pub fn animationWorklet() (browser.Worklet) { host expr "CSS.animationWorklet" }
-    pub fn supports2(property ∈ String, value ∈ String) (Bool) { host expr "CSS.supports(${property}, ${value})" }
-    pub fn supports(conditionText ∈ String) (Bool) { host expr "CSS.supports(${conditionText})" }
+    pub fn supports2(property ∈ String, value ∈ String) (Bool) pure { host expr "CSS.supports(${property}, ${value})" }
+    pub fn supports(conditionText ∈ String) (Bool) pure { host expr "CSS.supports(${conditionText})" }
     pub fn highlights() (browser.HighlightRegistry) { host expr "CSS.highlights" }
     pub fn elementSources() (browser.Value) { host expr "CSS.elementSources" }
     pub fn layoutWorklet() (browser.Worklet) { host expr "CSS.layoutWorklet" }
@@ -18,7 +30,7 @@ module browser/CSS {
     pub fn parseValue(css ∈ String) (browser.Value) { host expr "CSS.parseValue(${css})" }
     pub fn parseValueList(css ∈ String) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "CSS.parseValueList(${css})" }
     pub fn parseCommaValueList(css ∈ String) (r ∈ Array(Array(browser.Value))) ensure r ↦ _ { host expr "CSS.parseCommaValueList(${css})" }
-    pub fn registerProperty(definition ∈ browser.PropertyDefinition) () { host stmt "CSS.registerProperty(${definition})" }
+    pub fn registerProperty(definition ∈ browser.PropertyDefinition) (result.Result((), js.Error)) throws { host stmt "CSS.registerProperty(${definition})" }
     pub fn number(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.number(${value})" }
     pub fn percent(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.percent(${value})" }
     pub fn cap(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.cap(${value})" }
@@ -82,13 +94,14 @@ module browser/CSS {
     pub fn dpcm(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.dpcm(${value})" }
     pub fn dppx(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.dppx(${value})" }
     pub fn fr(value ∈ F64) (browser.CSSUnitValue) { host expr "CSS.fr(${value})" }
-    pub fn escape(ident ∈ String) (String) { host expr "CSS.escape(${ident})" }
+    pub fn escape(ident ∈ String) (String) pure { host expr "CSS.escape(${ident})" }
 }
 
 module browser/CSSGroupingRule {
+    use result
     pub fn cssRules(self ∈ browser.CSSGroupingRule) (browser.CSSRuleList) { host expr "${self}.cssRules" }
-    pub fn insertRule(self ∈ browser.CSSGroupingRule, rule ∈ String) (0..2^32-1) { host expr "${self}.insertRule(${rule})" }
-    pub fn insertRule2(self ∈ browser.CSSGroupingRule, rule ∈ String, index ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.insertRule(${rule}, ${index})" }
+    pub fn insertRule(self ∈ browser.CSSGroupingRule, rule ∈ String) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.insertRule(${rule})" }
+    pub fn insertRule2(self ∈ browser.CSSGroupingRule, rule ∈ String, index ∈ 0..2^32-1) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.insertRule(${rule}, ${index})" }
     pub fn deleteRule(self ∈ browser.CSSGroupingRule, index ∈ 0..2^32-1) () { host stmt "${self}.deleteRule(${index})" }
 }
 
@@ -116,14 +129,14 @@ module browser/CSSPageDescriptors {
     pub fn set_marginBottom(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.marginBottom = ${value}" }
     pub fn marginLeft(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.marginLeft" }
     pub fn set_marginLeft(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.marginLeft = ${value}" }
-    pub fn margin_top(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-top" }
-    pub fn set_margin_top(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-top = ${value}" }
-    pub fn margin_right(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-right" }
-    pub fn set_margin_right(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-right = ${value}" }
-    pub fn margin_bottom(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-bottom" }
-    pub fn set_margin_bottom(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-bottom = ${value}" }
-    pub fn margin_left(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.margin-left" }
-    pub fn set_margin_left(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.margin-left = ${value}" }
+    pub fn margin_top(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-top']" }
+    pub fn set_margin_top(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-top'] = ${value}" }
+    pub fn margin_right(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-right']" }
+    pub fn set_margin_right(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-right'] = ${value}" }
+    pub fn margin_bottom(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-bottom']" }
+    pub fn set_margin_bottom(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-bottom'] = ${value}" }
+    pub fn margin_left(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}['margin-left']" }
+    pub fn set_margin_left(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}['margin-left'] = ${value}" }
     pub fn size(self ∈ browser.CSSPageDescriptors) (String) { host expr "${self}.size" }
     pub fn set_size(self ∈ browser.CSSPageDescriptors, value ∈ String) () { host stmt "${self}.size = ${value}" }
 }
@@ -186,20 +199,21 @@ module browser/CSSStyleRule {
 }
 
 module browser/CSSStyleSheet {
+    use result
     pub fn new() (browser.CSSStyleSheet) { host expr "new CSSStyleSheet()" }
     pub fn new1(options ∈ browser.CSSStyleSheetInit) (browser.CSSStyleSheet) { host expr "new CSSStyleSheet(${options})" }
     pub fn ownerRule(self ∈ browser.CSSStyleSheet) (Option(browser.CSSRule)) { host expr "${self}.ownerRule" }
     pub fn cssRules(self ∈ browser.CSSStyleSheet) (browser.CSSRuleList) { host expr "${self}.cssRules" }
-    pub fn insertRule(self ∈ browser.CSSStyleSheet, rule ∈ String) (0..2^32-1) { host expr "${self}.insertRule(${rule})" }
-    pub fn insertRule2(self ∈ browser.CSSStyleSheet, rule ∈ String, index ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.insertRule(${rule}, ${index})" }
+    pub fn insertRule(self ∈ browser.CSSStyleSheet, rule ∈ String) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.insertRule(${rule})" }
+    pub fn insertRule2(self ∈ browser.CSSStyleSheet, rule ∈ String, index ∈ 0..2^32-1) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.insertRule(${rule}, ${index})" }
     pub fn deleteRule(self ∈ browser.CSSStyleSheet, index ∈ 0..2^32-1) () { host stmt "${self}.deleteRule(${index})" }
     pub fn replace(self ∈ browser.CSSStyleSheet, text ∈ String) (browser.Promise(browser.CSSStyleSheet)) { host expr "${self}.replace(${text})" }
     pub fn replaceSync(self ∈ browser.CSSStyleSheet, text ∈ String) () { host stmt "${self}.replaceSync(${text})" }
     pub fn rules(self ∈ browser.CSSStyleSheet) (browser.CSSRuleList) { host expr "${self}.rules" }
     pub fn addRule(self ∈ browser.CSSStyleSheet) (-2^31..2^31-1) { host expr "${self}.addRule()" }
-    pub fn addRule1(self ∈ browser.CSSStyleSheet, selector ∈ String) (-2^31..2^31-1) { host expr "${self}.addRule(${selector})" }
-    pub fn addRule2(self ∈ browser.CSSStyleSheet, selector ∈ String, style ∈ String) (-2^31..2^31-1) { host expr "${self}.addRule(${selector}, ${style})" }
-    pub fn addRule3(self ∈ browser.CSSStyleSheet, selector ∈ String, style ∈ String, index ∈ 0..2^32-1) (-2^31..2^31-1) { host expr "${self}.addRule(${selector}, ${style}, ${index})" }
+    pub fn addRule1(self ∈ browser.CSSStyleSheet, selector ∈ String) (result.Result(-2^31..2^31-1, js.Error)) throws { host expr "${self}.addRule(${selector})" }
+    pub fn addRule2(self ∈ browser.CSSStyleSheet, selector ∈ String, style ∈ String) (result.Result(-2^31..2^31-1, js.Error)) throws { host expr "${self}.addRule(${selector}, ${style})" }
+    pub fn addRule3(self ∈ browser.CSSStyleSheet, selector ∈ String, style ∈ String, index ∈ 0..2^32-1) (result.Result(-2^31..2^31-1, js.Error)) throws { host expr "${self}.addRule(${selector}, ${style}, ${index})" }
     pub fn removeRule(self ∈ browser.CSSStyleSheet) () { host stmt "${self}.removeRule()" }
     pub fn removeRule1(self ∈ browser.CSSStyleSheet, index ∈ 0..2^32-1) () { host stmt "${self}.removeRule(${index})" }
 }

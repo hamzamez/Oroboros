@@ -1,3 +1,7 @@
+// CSS HIGHLIGHTS: ranges of a page painted without an element of their own. A Highlight is a set of
+// ranges, HighlightRegistry a finite map of names to them, CSS.highlights(), and the sheet says
+// how each name looks, `::highlight(name)`. The page's tree is not written, so nothing is cut
+// and nothing needs taking out: deleting the name is the whole of the inverse.
 module browser/Highlight {
     pub fn new(initialRanges ∈ Array(browser.AbstractRange)) (browser.Highlight) variadic ensure initialRanges' == initialRanges && initialRanges' ↦ _ { host expr "new Highlight(...${initialRanges})" }
     pub fn forEach(self ∈ browser.Highlight, callback ∈ fn(value ∈ browser.AbstractRange) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }

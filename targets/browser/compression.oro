@@ -1,3 +1,4 @@
+// Streams that compress and decompress, by a format's name: Blob.stream, pipeThrough, Response. Octets that are no such data fail the reading.
 module browser/CompressionFormat {
     pub fn brotli() (browser.CompressionFormat) pure { host expr "\"brotli\"" }
     pub fn deflate() (browser.CompressionFormat) pure { host expr "\"deflate\"" }

@@ -1,0 +1,93 @@
+// A metronome that keeps time. A page's timers come late, by a few thousandths of a second or by a
+// tenth, and an ear hears it; the sound card's clock does not. So the timer only looks ahead: forty
+// times a second it asks the sound's clock what time it is and hands over every beat that falls within
+// the next tenth of a second, each with the moment it is to sound.
+//
+// The k-th beat after the start s is at s + k·60000/p thousandths, p the beats a minute, each worked
+// out from the start and none from the beat before, so no error grows.
+use browser
+use browser/AudioContext
+use browser/AudioNode
+use browser/AudioParam
+use browser/AudioScheduledSourceNode
+use browser/BaseAudioContext
+use browser/EventTarget
+use browser/GainNode
+use browser/HTMLInputElement
+use browser/Node
+use browser/OscillatorNode
+use browser/document
+use browser/window
+use js
+use js/Math
+
+set Beats = record { on ∈ Bool, pace ∈ 30..240, start ∈ 0..2^40, next ∈ 0..2^30 }
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+// the integer a double is, where it is one of lo..hi, and lo where it is not
+fn whole(x ∈ F64, lo ∈ 0..2^40, hi ∈ 0..2^40) (0..2^40) {
+    if js.safe(x) { n = js.word_of(x); if lo <= n && n <= hi { n } else { lo } } else { lo }
+}
+
+// the sound's clock, in thousandths of a second
+fn now(c ∈ browser.AudioContext) (0..2^40) { whole(Math.floor(js.fmul(BaseAudioContext.currentTime(c), 1000)), 0, 2^40) }
+
+// a click of a twentieth of a second at the time `at`, falling from half as loud as may be to nothing
+fn sound(c ∈ browser.AudioContext, at ∈ 0..2^48, high ∈ Bool) () {
+    (t, end) = (round(F64, at ÷ 1000), round(F64, (at + 50) ÷ 1000))
+    o = BaseAudioContext.createOscillator(c)
+    g = BaseAudioContext.createGain(c)
+    AudioParam.set_value(OscillatorNode.frequency(o), if high { 1500 } else { 1000 })
+    ignore(AudioParam.setValueAtTime(GainNode.gain(g), 0.5, t))
+    ignore(AudioParam.exponentialRampToValueAtTime(GainNode.gain(g), round(F64, 0.001), end))
+    ignore(AudioNode.connect(o, g))
+    ignore(AudioNode.connect(g, BaseAudioContext.destination(c)))
+    AudioScheduledSourceNode.start1(o, t)
+    AudioScheduledSourceNode.stop1(o, end)
+}
+
+// the beats before the time t are handed over, eight at the most, every fourth a higher one
+fn ahead(c ∈ browser.AudioContext, b ∈ Beats inout, t ∈ 0..2^41) () {
+    was = b
+    if was.on {
+        n = loop k = was.next, i = 0 {
+            i < 8 && k < 2^30 -> {
+                at = was.start + k * 60000 / was.pace
+                if at < t { sound(c, at, k % 4 == 0); again(k + 1, i + 1) } else { k }
+            }
+            else -> k
+        }
+        b := was with { next : n }
+    } else { () }
+}
+
+// from the time t on, or off
+fn set_going(b ∈ Beats inout, on ∈ Bool, p ∈ 30..240, t ∈ 0..2^40) () { b := record { on : on, pace : p, start : t, next : 0 } }
+
+fn pace() (30..240) {
+    case document.getElementById("pace") {
+        'none -> 120
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) { 'none -> 120; 'some(box) -> { n = whole(HTMLInputElement.valueAsNumber(box), 0, 240); if n >= 30 { n } else { 120 } } }
+    }
+}
+
+export fn main() {
+    var b := record { on : false, pace : 120, start : 0, next : 0 }
+    c = AudioContext.new()
+    case document.getElementById("go") {
+        'none -> ()
+        'some(e) -> EventTarget.addEventListener(e, "click", fn(_) {
+            ignore(AudioContext.resume(c))
+            was = b
+            set_going(b, !was.on, pace(), now(c))
+            say("go", if was.on { "Start" } else { "Stop" })
+        })
+    }
+    ignore(window.setInterval2(fn() { ahead(c, b, now(c) + 100); is = b; say("beat", decimal(is.next)) }, 25))
+}

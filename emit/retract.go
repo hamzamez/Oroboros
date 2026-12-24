@@ -35,7 +35,6 @@ import (
 	"fmt"
 	"github.com/hamzamez/oroboros/tally"
 	"os"
-	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -704,20 +703,17 @@ var libReads tally.N
 // readLibModule reads the library module at path from the first library
 // directory that holds it, by its exact name.
 func (tg *Target) readLibModule(path string) libModule {
-	for _, d := range tg.OwnLibs {
-		file := filepath.Join(d, filepath.FromSlash(path)+".oro")
-		if !core.ExactFile(d, path+".oro") {
-			continue
-		}
-		b, err := os.ReadFile(file)
-		if err != nil {
-			continue
-		}
-		libReads.Inc()
-		forms, err := core.ReadModule(string(b), file, path)
-		return libModule{forms: forms, err: err, found: true}
+	file, ok := core.OnPath(tg.OwnLibs, path)
+	if !ok {
+		return libModule{}
 	}
-	return libModule{}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return libModule{err: err, found: true}
+	}
+	libReads.Inc()
+	forms, err := core.ReadModule(string(b), file, path)
+	return libModule{forms: forms, err: err, found: true}
 }
 
 // mentionsComponent reports whether a term names a component of a tuple result.

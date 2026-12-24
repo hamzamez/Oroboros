@@ -3,6 +3,7 @@
 module windows/tbs {
     use windows/basetsd
     use windows/minwindef
+    use windows/winnt
     pub set TBS_COMMAND_LOCALITY = 0..2^32-1
     pub set TBS_COMMAND_PRIORITY = 0..2^32-1
     pub set TBS_CONTEXT_PARAMS = record { version ∈ basetsd.UINT32 }
@@ -20,6 +21,7 @@ module windows/tbs {
     pub fn Tbsi_Get_OwnerAuth(hContext ∈ TBS_HCONTEXT, ownerauthType ∈ TBS_OWNERAUTH_TYPE, pOutputBuf ∈ Array(0..255) inout, pOutputBufLen ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pOutputBufLen <= len(pOutputBuf) { host expr call Tbsi_Get_OwnerAuth(hContext, ownerauthType, pOutputBuf, &pOutputBufLen) stdcall lib "tbs" }
     pub fn Tbsi_Get_OwnerAuth_null(hContext ∈ TBS_HCONTEXT, ownerauthType ∈ TBS_OWNERAUTH_TYPE, pOutputBufLen ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pOutputBufLen == 0 { host expr call Tbsi_Get_OwnerAuth(hContext, ownerauthType, NULL, &pOutputBufLen) stdcall lib "tbs" }
     pub fn Tbsi_Revoke_Attestation() (r ∈ TBS_RESULT) { host expr call Tbsi_Revoke_Attestation stdcall lib "tbs" }
+    pub fn GetDeviceIDString(pszWindowsAIK ∈ Option(ptr), cchWindowsAIK ∈ basetsd.UINT32) (pcchResult ∈ minwindef.UINT, pfProtectedByTPM ∈ minwindef.BOOL, r ∈ winnt.HRESULT) where cchWindowsAIK == 0 { host expr call GetDeviceIDString(pszWindowsAIK, cchWindowsAIK, &pcchResult, &pfProtectedByTPM) lib "tbs" }
     pub fn Tbsi_Create_Windows_Key(keyHandle ∈ TBS_HANDLE) (r ∈ TBS_RESULT) { host expr call Tbsi_Create_Windows_Key stdcall lib "tbs" }
     pub fn Tbsi_Get_TCG_Log_Ex(logType ∈ basetsd.UINT32, pbOutput ∈ Array(0..255) inout, pcbOutput ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pcbOutput <= len(pbOutput) { host expr call Tbsi_Get_TCG_Log_Ex(logType, pbOutput, &pcbOutput) stdcall lib "tbs" }
     pub fn Tbsi_Get_TCG_Log_Ex_null(logType ∈ basetsd.UINT32, pcbOutput ∈ minwindef.UINT inout) (r ∈ TBS_RESULT) where pcbOutput == 0 { host expr call Tbsi_Get_TCG_Log_Ex(logType, NULL, &pcbOutput) stdcall lib "tbs" }
@@ -62,7 +64,6 @@ module windows/tbs {
     pub TBS_TCGLOG_DRTM_BOOT = 4
     pub TBS_TCGLOG_DRTM_RESUME = 5
 }
-// left out, UTF-16 text: GetDeviceIDString
 // left out, a table whose length is known only after the call: Tbsi_Physical_Presence_Command
 // left out, an address answered through a pointer: Tbsi_Context_Create, Tbsi_Tpm_Vendor_Maintenance_Mode
 // left out, it is in several DLLs, dsound.dll and tbs.dll: GetDeviceID

@@ -13,7 +13,6 @@ module windows/tdh {
     pub set TDH_CONTEXT_TYPE = -2^31..2^31-1
     pub set TDH_HANDLE = winnt.HANDLE
     pub set TEMPLATE_FLAGS = -2^31..2^31-1
-    pub fn TdhCleanupPayloadEventFilterDescriptor(EventFilterDescriptor ∈ evntprov.EVENT_FILTER_DESCRIPTOR inout) (r ∈ TDHSTATUS) { host expr call TdhCleanupPayloadEventFilterDescriptor(&EventFilterDescriptor) stdcall lib "tdh" }
     pub fn TdhEnumerateProviders(pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhEnumerateProviders(pBuffer, &pBufferSize) stdcall lib "tdh" }
     pub fn TdhEnumerateProviders_null(pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize == 0 { host expr call TdhEnumerateProviders(NULL, &pBufferSize) stdcall lib "tdh" }
     pub fn TdhEnumerateProvidersForDecodingSource(filter ∈ DECODING_SOURCE, buffer ∈ Array(0..255) inout) (bufferRequired ∈ minwindef.ULONG, r ∈ TDHSTATUS) where len(buffer) <= 2^32-1 { host expr call TdhEnumerateProvidersForDecodingSource(filter, buffer, len(buffer), &bufferRequired) stdcall lib "tdh" }
@@ -25,8 +24,6 @@ module windows/tdh {
     pub fn TdhLoadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhLoadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
     pub fn TdhUnloadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhUnloadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
     pub fn TdhOpenDecodingHandle() (Handle ∈ Option(winnt.HANDLE), r ∈ TDHSTATUS) { host expr call TdhOpenDecodingHandle(&Handle) stdcall lib "tdh" }
-    pub fn TdhSetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT) (r ∈ TDHSTATUS) { host expr call TdhSetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
-    pub fn TdhGetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT inout) (r ∈ TDHSTATUS) { host expr call TdhGetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
     pub fn TdhCloseDecodingHandle(Handle ∈ TDH_HANDLE) (r ∈ TDHSTATUS) { host expr call TdhCloseDecodingHandle stdcall lib "tdh" }
     pub fn TdhEnumerateManifestProviderEvents(ProviderGuid ∈ guiddef.GUID, Buffer ∈ Array(0..255) inout, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhEnumerateManifestProviderEvents(&ProviderGuid, Buffer, &BufferSize) stdcall lib "tdh" }
     pub fn TdhEnumerateManifestProviderEvents_null(ProviderGuid ∈ guiddef.GUID, BufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where BufferSize == 0 { host expr call TdhEnumerateManifestProviderEvents(&ProviderGuid, NULL, &BufferSize) stdcall lib "tdh" }
@@ -164,8 +161,10 @@ module windows/tdh {
     pub TDH_CONTEXT_PDB_PATH = 4
     pub TDH_CONTEXT_MAXIMUM = 5
 }
+// left out, EVENT_FILTER_DESCRIPTOR: it holds an address, and a program has none to give: TdhCleanupPayloadEventFilterDescriptor
 // left out, EVENT_RECORD: it holds an address, and a program has none to give: TdhGetEventInformation, TdhGetEventMapInformation, TdhGetProperty, TdhGetPropertySize, TdhGetWppMessage, TdhGetWppProperty
 // left out, PAYLOAD_FILTER_PREDICATE: it holds an address, and a program has none to give: TdhCreatePayloadFilter
+// left out, TDH_CONTEXT: it holds an address, and a program has none to give: TdhGetDecodingParameter, TdhSetDecodingParameter
 // left out, TRACE_EVENT_INFO: its last field, EventPropertyInfoArray, is as long as the rest of it: TdhFormatProperty
 // left out, UTF-16 text: TdhLoadManifest, TdhLoadManifestFromBinary, TdhUnloadManifest
 // left out, a TDH_CONTEXT holds an address as a number: TdhEnumerateProviderFilters

@@ -125,6 +125,7 @@ module windows/winsock2 {
     pub fn WSAEnumNameSpaceProvidersA(lpdwBufferLength ∈ minwindef.DWORD inout, lpnspBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where lpdwBufferLength <= len(lpnspBuffer) { host expr call WSAEnumNameSpaceProvidersA(&lpdwBufferLength, lpnspBuffer) stdcall lib "ws2_32" }
     pub fn WSAEnumNameSpaceProvidersExA(lpdwBufferLength ∈ minwindef.DWORD inout, lpnspBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where lpdwBufferLength <= len(lpnspBuffer) { host expr call WSAEnumNameSpaceProvidersExA(&lpdwBufferLength, lpnspBuffer) stdcall lib "ws2_32" }
     pub fn WSAGetServiceClassNameByClassIdA(lpServiceClassId ∈ guiddef.GUID, lpszServiceClassName ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (r ∈ minwindef.INT) where lpdwBufferLength <= len(lpszServiceClassName) { host expr call WSAGetServiceClassNameByClassIdA(&lpServiceClassId, lpszServiceClassName, &lpdwBufferLength) stdcall lib "ws2_32" }
+    pub fn ProcessSocketNotifications(completionPort ∈ winnt.HANDLE, registrationCount ∈ basetsd.UINT32, registrationInfos ∈ Option(ptr), timeoutMs ∈ basetsd.UINT32, completionCount ∈ minwindef.ULONG, completionPortEntries ∈ Option(ptr)) (receivedEntryCount ∈ basetsd.UINT32, r ∈ minwindef.DWORD) where registrationCount == 0 && completionCount == 0 { host expr call ProcessSocketNotifications(completionPort, registrationCount, registrationInfos, timeoutMs, completionCount, completionPortEntries, &receivedEntryCount) stdcall lib "ws2_32" }
     pub INCL_WINSOCK_API_PROTOTYPES = 1
     pub INCL_WINSOCK_API_TYPEDEFS = 0
     pub WINSOCK_VERSION = 514
@@ -377,7 +378,6 @@ module windows/winsock2 {
 // left out, characters, and the header does not say where they end: WSAAsyncGetServByPort
 // left out, it answers an address: gethostbyaddr, gethostbyname, getprotobyname, getprotobynumber, getservbyname, getservbyport
 // left out, it is given a function, and SAL does not say until when the host calls it: WSASetBlockingHook
-// left out, it is in several DLLs, mswsock.dll and ws2_32.dll: ProcessSocketNotifications
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: WSAGetOverlappedResult
 // left out, memory the host writes after the call has answered: WSAAsyncGetHostByAddr, WSAAsyncGetHostByName, WSAAsyncGetProtoByName, WSAAsyncGetProtoByNumber, WSAAsyncGetServByName
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WSAAddressToStringW, WSAConnectByNameW, WSADuplicateSocketW, WSAEnumNameSpaceProvidersExW, WSAEnumNameSpaceProvidersW, WSAEnumProtocolsW, WSAGetServiceClassInfoW, WSAGetServiceClassNameByClassIdW, WSAInstallServiceClassW, WSALookupServiceBeginW, WSALookupServiceNextW, WSASetServiceW, WSASocketW, WSAStringToAddressW

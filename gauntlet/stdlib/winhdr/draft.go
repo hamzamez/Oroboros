@@ -531,6 +531,10 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 		c = &Rec{Fields: []Param{*f}}
 	}
 	for _, f := range c.Fields {
+		if m.address(tag, f.Name) {
+			addrs = true
+			continue
+		}
 		k := m.classOf(f.Type)
 		switch k.K {
 		case cPtr, cCOM:
@@ -552,6 +556,13 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 	return
 }
 
+// address says a person says that a field, an integer, holds an address.
+func (m *Model) address(tag, field string) bool {
+	k := m.classOf(&Type{K: KTag, Name: tag})
+	as := m.claimsOf(k.Mod+"."+k.Name, "address")
+	return slices.Contains(as, field)
+}
+
 // cellOf is how many bytes a value has that may be given as them: an integer's, or a record's whose layout both windows share. 0 for another.
 func (m *Model) cellOf(p class) int {
 	switch p.K {
@@ -560,6 +571,9 @@ func (m *Model) cellOf(p class) int {
 			return p.Size.S
 		}
 	case cRec:
+		if len(m.claimsOf(p.Mod+"."+p.Name, "address")) > 0 {
+			return 0
+		}
 		for _, says := range []string{"kept", "fixed", "head", "size"} {
 			if _, ok := m.claim(p.Mod+"."+p.Name, says); ok {
 				return 0
@@ -582,6 +596,9 @@ func (m *Model) mayPoint(tag string, deep int, all bool) bool {
 		k := m.classOf(f.Type)
 		for k.K == cArray && k.To != nil {
 			k = m.classOf(k.To)
+		}
+		if all && m.address(tag, f.Name) {
+			return true
 		}
 		switch k.K {
 		case cPtr, cCOM, cFunc, cHandle:

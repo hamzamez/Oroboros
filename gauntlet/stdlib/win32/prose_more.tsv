@@ -151,3 +151,61 @@ ras.RasEnumDevicesA	left	a count beside it says how many it is, which SAL does n
 ras.RasGetCountryInfoA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASCTRYINFOA, LPDWORD
 ras.RasGetAutodialAddressA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASAUTODIALENTRYA, LPDWORD, LPDWORD
 ras.RasSetAutodialAddressA	left	a count beside it says how many it is, which SAL does not tie to it	ras.h: LPRASAUTODIALENTRYA, DWORD, DWORD
+# Functions called back until the call answers, one after another.
+msacm.ACMDRIVERENUMCB	ctx	dwInstance	acmDriverEnum's page: a "value that is passed to the callback function along with ACM driver information"
+msacm.ACMDRIVERENUMCB	ordered		acmDriverEnum's page: it enumerates, "continuing until there are no more drivers or the callback function returns FALSE"
+msacm.acmDriverEnum	ctx	dwInstance fnCallback	its page: a "value that is passed to the callback function along with ACM driver information"
+msacm.acmDriverEnum	ended	fnCallback	its page: it enumerates "until there are no more drivers or the callback function returns FALSE", and answers then
+wingdi.LineDDA	left	its function answers nothing, and one a program lends to C answers an integer	wingdi.h: typedef void (CALLBACK* LINEDDAPROC)(int, int, LPARAM); the compiler refuses it, "its result is (), no C type"
+consoleapi.WriteConsoleA	is	lpBuffer _In_reads_bytes_(nNumberOfCharsToWrite)	its page: "an array of either char for WriteConsoleA or wchar_t for WriteConsoleW", as many as nNumberOfCharsToWrite
+winuser.QueryDisplayConfig	is	currentTopologyId _Reserved_	its page: "If the flags parameter value is not set to QDC_DATABASE_CURRENT, the currentTopologyId parameter value must be NULL"
+winuser.QueryDisplayConfig	where	flags / 4 % 2 == 0	its page: with QDC_DATABASE_CURRENT, 4, currentTopologyId must not be NULL
+winuser.SendInput	is	pInputs _In_reads_bytes_(cInputs*cbSize)	its page: an array of cInputs structures, and "If cbSize is not the size of an INPUT structure, the function fails"
+winuser.GetTouchInputInfo	is	pInputs _Out_writes_bytes_(cInputs*cbSize)	its page: cInputs structures, and "If cbSize is not the size of a single TOUCHINPUT structure, the function fails"
+usp10.ScriptGetLogicalWidths	is	piDx _Out_writes_(cChars)	its page: [out], "Pointer to an array of logical widths", where SAL says _In_reads_(cChars)
+wingdi.DISPLAYCONFIG_DEVICE_INFO_HEADER	head		DisplayConfigSetDeviceInfo's page: "The type and size of additional data … comes after the header structure"
+# Records whose size a program could say more of than there is: the field is the layout's, or the record is the head of more.
+evntrace.EVENT_INSTANCE_HEADER	head		its page: Size "must include the size of the EVENT_INSTANCE_HEADER structure, plus the size of any event-specific data appended to this structure"
+evntprov.EVENT_FILTER_DESCRIPTOR	address	Ptr	its page: "A pointer to the filter data for the filter type specified in the Type member"
+evntprov.EVENT_DATA_DESCRIPTOR	address	Ptr	evntprov.h: ULONGLONG Ptr, a pointer to the data, which EventDataDescCreate writes as a number
+ras.RASCREDENTIALSA	size	dwSize	RasSetCredentialsA's page: "set the dwSize member of the structure to sizeof(RASCREDENTIALS)"
+ras.RASDIALPARAMSA	size	dwSize	RasDialA's page: "The caller must set the RASDIALPARAMS structure's dwSize member to sizeof(RASDIALPARAMS)"
+ras.RAS_STATS	size	dwSize	its page: "Set this member to sizeof(RAS_STATS) before using the structure in a function call"
+rasdlg.RASDIALDLG	size	dwSize	RasDialDlgA's page: "The dwSize member of this structure must specify sizeof(RASDIALDLG)"
+profinfo.PROFILEINFOA	size	dwSize	its page: "The size of this structure, in bytes"
+icm.ENUMTYPEA	size	dwSize	its page: "The size of this structure in bytes"
+winnt.SECURITY_QUALITY_OF_SERVICE	size	Length	its page: "Specifies the size, in bytes, of this structure"
+tdh.TDH_CONTEXT	address	ParameterValue	its page: "Context value cast to a ULONGLONG … if the context type is TDH_CONTEXT_WPP_TMFFILE, the context value is a Unicode string"
+wingdi.CreateBrushIndirect	where	plbrush.lbStyle <= 3	LOGBRUSH's page: "If lbStyle is BS_DIBPATTERNPT, the lbHatch member contains a pointer to a packed DIB", 6; the styles to 3 hold no address
+wingdi.ExtCreatePen	where	plbrush.lbStyle <= 3	LOGBRUSH's page: "If lbStyle is BS_DIBPATTERNPT, the lbHatch member contains a pointer to a packed DIB", 6; the styles to 3 hold no address
+# A function that two libraries of the SDK give: the DLL its page's Requirements name.
+shlobj_core.SHGetFolderPathA	dll	shell32	its page: "DLL: Shell32.dll (version 5.0 or later)"
+wtsapi32.WTSRegisterSessionNotificationEx	dll	wtsapi32	its page: "DLL: Wtsapi32.dll"
+wtsapi32.WTSUnRegisterSessionNotificationEx	dll	wtsapi32	its page: "DLL: Wtsapi32.dll"
+mfapi.MFGetPlaneSize	dll	mfplat	its page: "DLL: Mfplat.dll"
+rpcdce.RpcIfIdVectorFree	dll	rpcrt4	its page: "DLL: Rpcrt4.dll"
+winsock2.ProcessSocketNotifications	dll	ws2_32	its page: "DLL: Ws2_32.dll"
+dhcpsapi.DhcpEnumClasses	dll	dhcpsapi	its page: "DLL: Dhcpsapi.dll"
+# Records the host reads past, since another begins with them: found by asking the SDK's headers which record is the first field of another.
+vfw.DrawDibBegin	where	lpbi.biBitCount >= 16 && lpbi.biCompression == 0 && lpbi.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.DrawDibProfileDisplay	where	lpbi.biBitCount >= 16 && lpbi.biCompression == 0 && lpbi.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.ICDrawBegin	where	lpbi.biBitCount >= 16 && lpbi.biCompression == 0 && lpbi.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.ICLocate	where	lpbiIn.biBitCount >= 16 && lpbiIn.biCompression == 0 && lpbiIn.biClrUsed == 0	BITMAPINFOHEADER's page: the header "may be followed by an array of palette entries or color masks"; with BI_RGB, 16 bits or more and no colors used there are none
+vfw.ICLocate	is	lpbiOut _Reserved_	its page: "an optional decompressed format"; given, its colors would follow it
+vfw.DrawDibDraw	is	lpbi _Reserved_	its page: "The color table for the DIB … follows the format"
+vfw.ICGetDisplayFormat	left	it answers a format whose colors may follow it, and its header says one	its page: "a buffer to return the decompressed format"
+processthreadsapi.CreateProcessA	where	dwCreationFlags / 524288 % 2 == 0	its page: under EXTENDED_STARTUPINFO_PRESENT, 0x80000, lpStartupInfo is a STARTUPINFOEX, a longer record
+processthreadsapi.CreateProcessAsUserA	where	dwCreationFlags / 524288 % 2 == 0	its page: under EXTENDED_STARTUPINFO_PRESENT, 0x80000, lpStartupInfo is a STARTUPINFOEX, a longer record
+winscard.SCardTransmit	where	pioSendPci.cbPciLength == 8	SCARD_IO_REQUEST's page: "Length, in bytes, of the SCARD_IO_REQUEST structure plus any following PCI-specific information", and none follows here
+winscard.SCardTransmit	is	pioRecvPci _Reserved_	its page: "This parameter can be NULL if no PCI is returned"; given, a buffer follows it
+slpublic.SL_ACTIVATION_INFO_HEADER	head		slpublic.h: SL_AD_ACTIVATION_INFO begins with it, and its type says which is given
+webservices.WS_URL	head		webservices.h: WS_HTTP_URL and others begin with it, and its one field says which is given
+webservices.WS_XML_TEXT	head		webservices.h: WS_XML_BOOL_TEXT and others begin with it, and its one field says which is given
+webservices.WS_XML_NODE	head		webservices.h: WS_XML_ELEMENT_NODE and others begin with it, and its one field says which is given
+webservices.WS_XML_READER_ENCODING	head		webservices.h: WS_XML_READER_TEXT_ENCODING and others begin with it, and its one field says which is given
+webservices.WS_XML_READER_INPUT	head		webservices.h: WS_XML_READER_BUFFER_INPUT and others begin with it, and its one field says which is given
+webservices.WS_XML_WRITER_ENCODING	head		webservices.h: WS_XML_WRITER_TEXT_ENCODING and others begin with it, and its one field says which is given
+webservices.WS_XML_WRITER_OUTPUT	head		webservices.h: WS_XML_WRITER_BUFFER_OUTPUT and others begin with it, and its one field says which is given
+webservices.WS_SECURITY_KEY_HANDLE	head		webservices.h: WS_RAW_SYMMETRIC_SECURITY_KEY_HANDLE and others begin with it, and its one field says which is given
+winhttp.WinHttpSendRequest	is	lpOptional _Reserved_	its page: "This buffer must remain available until the request handle is closed or the call to WinHttpReceiveResponse has completed"
+winhttp.WinHttpSendRequest	where	dwOptionalLength == 0	its page: "This buffer must remain available until the request handle is closed or the call to WinHttpReceiveResponse has completed"

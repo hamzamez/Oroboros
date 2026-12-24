@@ -1,0 +1,44 @@
+// A screen no one sees: a console's second buffer, a word written in it, a box of cells with their colors, and both read back.
+//
+//   oro run examples/win/screen.oro
+//
+// It is run in a console; where there is none it says so. The console shows its first buffer all the while.
+use llvm/str
+use win/print
+use windows/winnt
+use windows/handleapi
+use windows/consoleapi
+use windows/consoleapi2
+use windows/wincontypes
+
+fn told(what, n) { ignore(print.print_str(what ++ ": " ++ decimal(n))) }
+
+// a cell of a box of four by three: a letter from A, on a color from 16
+fn cell(k ∈ 0..47) (0..255) { case { k % 4 == 0 -> 65 + k / 4; k % 4 == 2 -> 16 + k / 4; else -> 0 } }
+
+fn at(x ∈ 0..100, y ∈ 0..100) { record { X : x, Y : y } }
+
+export fn main() {
+    case consoleapi2.CreateConsoleScreenBuffer(winnt.GENERIC_READ + winnt.GENERIC_WRITE, 0, 'none, 1) {
+        'none -> { ignore(print.print_str("no console")) }
+        'some(h) -> {
+            word = alloc(array { 111, 114, 111, 98, 111, 114, 111, 115 })
+            (n, _) = consoleapi.WriteConsoleA(h, word)
+            told("written", n)
+            (info, _) = consoleapi2.GetConsoleScreenBufferInfo(h)
+            told("the cursor's column", info.dwCursorPosition.X)
+            var line := array { 63 : _ ∈ 0..7 }
+            (m, _) = consoleapi2.ReadConsoleOutputCharacterA(h, line, at(0, 0))
+            if m == 8 && utf8_valid(line[0:8]) { ignore(print.print_str("read: " ++ str.text(line[0:8]))) } else { told("read", m) }
+            box = alloc(array { cell(k) : k ∈ 0..47 })
+            var where_ := record { Left : 2, Top : 1, Right : 5, Bottom : 3 }
+            told("a box written", consoleapi2.WriteConsoleOutputA(h, box, at(4, 3), at(0, 0), where_))
+            var back := array { 0 : _ ∈ 0..47 }
+            var from := record { Left : 2, Top : 1, Right : 5, Bottom : 3 }
+            told("a box read", consoleapi2.ReadConsoleOutputA(h, back, at(4, 3), at(0, 0), from))
+            told("its letters", loop k = 0, s = 0 { k >= 12 -> s; else -> again(k + 1, s + back[4 * k]) })
+            told("its colors", loop k = 0, s = 0 { k >= 12 -> s; else -> again(k + 1, s + back[4 * k + 2]) })
+            ignore(handleapi.CloseHandle(h))
+        }
+    }
+}

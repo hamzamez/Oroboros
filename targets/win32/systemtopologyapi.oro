@@ -5,6 +5,6 @@ module windows/systemtopologyapi {
     use windows/winnt
     pub fn GetNumaHighestNodeNumber() (HighestNodeNumber ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetNumaHighestNodeNumber(&HighestNodeNumber) stdcall lib "kernel32" }
     pub fn GetNumaNodeProcessorMaskEx(Node ∈ minwindef.USHORT) (ProcessorMask ∈ winnt.GROUP_AFFINITY, r ∈ minwindef.BOOL) { host expr call GetNumaNodeProcessorMaskEx(Node, &ProcessorMask) stdcall lib "kernel32" }
+    pub fn GetNumaNodeProcessorMask2(NodeNumber ∈ minwindef.USHORT, ProcessorMasks ∈ Option(ptr), ProcessorMaskCount ∈ minwindef.USHORT) (RequiredMaskCount ∈ minwindef.USHORT, r ∈ minwindef.BOOL) where ProcessorMaskCount == 0 { host expr call GetNumaNodeProcessorMask2(NodeNumber, ProcessorMasks, ProcessorMaskCount, &RequiredMaskCount) stdcall lib "kernel32" }
     pub fn GetNumaProximityNodeEx(ProximityId ∈ minwindef.ULONG) (NodeNumber ∈ minwindef.USHORT, r ∈ minwindef.BOOL) { host expr call GetNumaProximityNodeEx(ProximityId, &NodeNumber) stdcall lib "kernel32" }
 }
-// left out, a table of GROUP_AFFINITY, and a C table here is of bytes: GetNumaNodeProcessorMask2

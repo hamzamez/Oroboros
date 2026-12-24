@@ -16,6 +16,7 @@ module windows/ktmw32 {
     pub fn RollbackTransaction(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RollbackTransaction stdcall lib "ktmw32" }
     pub fn RollbackTransactionAsync(TransactionHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call RollbackTransactionAsync stdcall lib "ktmw32" }
     pub fn GetTransactionId(TransactionHandle ∈ winnt.HANDLE) (TransactionId ∈ guiddef.GUID, r ∈ minwindef.BOOL) { host expr call GetTransactionId(TransactionHandle, &TransactionId) stdcall lib "ktmw32" }
+    pub fn GetTransactionInformation(TransactionHandle ∈ winnt.HANDLE, Outcome ∈ Option(ptr), IsolationLevel ∈ Option(ptr), IsolationFlags ∈ Option(ptr), Timeout ∈ Option(ptr), BufferLength ∈ minwindef.DWORD, Description ∈ Option(ptr)) (r ∈ minwindef.BOOL) where BufferLength == 0 { host expr call GetTransactionInformation stdcall lib "ktmw32" }
     pub fn SetTransactionInformation(TransactionHandle ∈ winnt.HANDLE, IsolationLevel ∈ minwindef.DWORD, IsolationFlags ∈ minwindef.DWORD, Timeout ∈ minwindef.DWORD, Description ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetTransactionInformation stdcall lib "ktmw32" }
     pub fn OpenTransactionManagerById(TransactionManagerId ∈ guiddef.GUID, DesiredAccess ∈ winnt.ACCESS_MASK, OpenOptions ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) { host expr call OpenTransactionManagerById(&TransactionManagerId, DesiredAccess, OpenOptions) stdcall lib "ktmw32" niche -1 }
     pub fn RollforwardTransactionManager(TransactionManagerHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call RollforwardTransactionManager(TransactionManagerHandle, &TmVirtualClock) stdcall lib "ktmw32" }
@@ -49,5 +50,5 @@ module windows/ktmw32 {
     pub fn SinglePhaseReject(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SinglePhaseReject stdcall lib "ktmw32" }
     pub fn SinglePhaseReject_TmVirtualClock(EnlistmentHandle ∈ winnt.HANDLE, TmVirtualClock ∈ winnt.LARGE_INTEGER inout) (r ∈ minwindef.BOOL) { host expr call SinglePhaseReject(EnlistmentHandle, &TmVirtualClock) stdcall lib "ktmw32" }
 }
-// left out, UTF-16 text: CreateTransactionManager, GetTransactionInformation, OpenTransactionManager, RenameTransactionManager
+// left out, UTF-16 text: CreateTransactionManager, OpenTransactionManager, RenameTransactionManager
 // left out, the header says IN or OUT of it, and not that it is one: GetNotificationResourceManager, GetNotificationResourceManagerAsync

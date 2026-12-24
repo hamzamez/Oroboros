@@ -13,6 +13,7 @@ module windows/wldp {
     pub fn WldpGetLockdownPolicy(hostInformation ∈ Option(ptr), lockdownFlags ∈ minwindef.DWORD) (lockdownState ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WldpGetLockdownPolicy(hostInformation, &lockdownState, lockdownFlags) stdcall lib "wldp" }
     pub fn WldpSetDynamicCodeTrust(fileHandle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WldpSetDynamicCodeTrust stdcall lib "wldp" }
     pub fn WldpIsDynamicCodePolicyEnabled() (isEnabled ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call WldpIsDynamicCodePolicyEnabled(&isEnabled) stdcall lib "wldp" }
+    pub fn WldpQueryDeviceSecurityInformation(information ∈ Option(ptr), informationLength ∈ minwindef.DWORD) (returnLength ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where informationLength == 0 { host expr call WldpQueryDeviceSecurityInformation(information, informationLength, &returnLength) stdcall lib "wldp" }
     pub fn WldpCanExecuteFile(host_ ∈ guiddef.GUID, options ∈ WLDP_EXECUTION_EVALUATION_OPTIONS, fileHandle ∈ winnt.HANDLE, auditInfo ∈ Option(ptr)) (result ∈ WLDP_EXECUTION_POLICY, r ∈ winnt.HRESULT) { host expr call WldpCanExecuteFile(&host_, options, fileHandle, auditInfo, &result) stdcall lib "wldp" }
     pub fn WldpCanExecuteBuffer(host_ ∈ guiddef.GUID, options ∈ WLDP_EXECUTION_EVALUATION_OPTIONS, buffer ∈ Array(0..255), auditInfo ∈ Option(ptr)) (result ∈ WLDP_EXECUTION_POLICY, r ∈ winnt.HRESULT) where len(buffer) <= 2^32-1 ensure buffer' == buffer { host expr call WldpCanExecuteBuffer(&host_, options, buffer, len(buffer), auditInfo, &result) stdcall lib "wldp" }
     pub fn WldpCanExecuteFileFromDetachedSignature(host_ ∈ guiddef.GUID, options ∈ WLDP_EXECUTION_EVALUATION_OPTIONS, contentFileHandle ∈ winnt.HANDLE, signatureFileHandle ∈ winnt.HANDLE, auditInfo ∈ Option(ptr)) (result ∈ WLDP_EXECUTION_POLICY, r ∈ winnt.HRESULT) { host expr call WldpCanExecuteFileFromDetachedSignature(&host_, options, contentFileHandle, signatureFileHandle, auditInfo, &result) stdcall lib "wldp" }
@@ -90,4 +91,3 @@ module windows/wldp {
 // left out, UTF-16 text: WldpGetApplicationSettingBoolean, WldpGetApplicationSettingStringList, WldpGetApplicationSettingStringSet
 // left out, WLDP_HOST_INFORMATION: it holds an address, and a program has none to give: WldpIsClassInApprovedList
 // left out, a COM interface: WldpCanExecuteStream
-// left out, a table of WLDP_DEVICE_SECURITY_INFORMATION, and a C table here is of bytes: WldpQueryDeviceSecurityInformation

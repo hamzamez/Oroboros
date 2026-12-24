@@ -1,0 +1,36 @@
+// How many privileges this process has, and how many a token of it keeps that is made without them: all but one, the right to walk through folders.
+//
+//   oro run examples/win/lesser.oro
+//
+// Nothing runs under the lesser token; it is made, asked and closed.
+use win/print
+use windows/winnt
+use windows/securitybaseapi
+use windows/processthreadsapi
+use windows/handleapi
+
+// the first four bytes of a token's privileges say how many there are
+fn many(token) {
+    var b := array { 0 : _ ∈ 0..4095 }
+    (_, ok) = securitybaseapi.GetTokenInformation(token, winnt.TokenPrivileges, b)
+    if ok == 0 { 0 } else { b[0] + 256 * b[1] }
+}
+
+export fn main() {
+    (t, _) = processthreadsapi.OpenProcessToken(processthreadsapi.GetCurrentProcess(), winnt.TOKEN_QUERY + winnt.TOKEN_DUPLICATE)
+    case t {
+        'none -> ignore(print.print_str("no token"))
+        'some(token) -> {
+            ignore(print.print_str("this process: " ++ decimal(many(token))))
+            (u, _) = securitybaseapi.CreateRestrictedToken_null(token, winnt.DISABLE_MAX_PRIVILEGE, 0, 'none, 0, 0, 'none)
+            case u {
+                'none -> ignore(print.print_str("no lesser token"))
+                'some(lesser) -> {
+                    ignore(print.print_str("the lesser token: " ++ decimal(many(lesser))))
+                    ignore(handleapi.CloseHandle(lesser))
+                }
+            }
+            ignore(handleapi.CloseHandle(token))
+        }
+    }
+}

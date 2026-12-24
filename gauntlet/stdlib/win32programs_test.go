@@ -3,13 +3,17 @@
 package stdlib
 
 import (
+	"encoding/xml"
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"testing"
+	"unsafe"
 
 	"github.com/hamzamez/oroboros/cmd/build"
 )
@@ -84,8 +88,12 @@ func TestWhatWindowsSpells(t *testing.T) {
 // TestWhatWindowsAnswersOfANumber runs functions whose directions and counts a person read on their pages: each answer is reckoned here.
 func TestWhatWindowsAnswersOfANumber(t *testing.T) {
 	const m = 1<<31 - 1
+	var converters uint32 // ACM_METRIC_COUNT_DRIVERS, 1: the count itself, where the program is called with each
+	if r, _, _ := syscall.NewLazyDLL("msacm32.dll").NewProc("acmMetrics").Call(0, 1, uintptr(unsafe.Pointer(&converters))); r != 0 {
+		t.Fatalf("acmMetrics: %d", r)
+	}
 	lehmer := (1*0x7FFFFFED + 0x7FFFFFC3) % m // RtlUniform's, its page: D.H. Lehmer's of 1948
-	want := fmt.Sprintf("seconds since 1970: 1\nafter 1: %d\nalike to: 20\nhidden, alike to a zero-based count: 0\nshown, the last byte: 31\na color: %d\nbytes a second: %d\nhas a heap: 1\n", lehmer, 0x123456, 44100*1*8/8)
+	want := fmt.Sprintf("seconds since 1970: 1\nafter 1: %d\nalike to: 20\nhidden, alike to a zero-based count: 0\nshown, the last byte: 31\na color: %d\nbytes a second: %d\nconverters: %d\nbytes of a picture: %d\nletters of its folder: %d\nhas a heap: 1\n", lehmer, 0x123456, 44100*1*8/8, converters, 4*3*4, len(os.Getenv("SystemRoot")))
 	for _, target := range bothWindows {
 		if got := ranWin(t, "asked", target); got != want {
 			t.Errorf("%s: asked says\n%s\nand not\n%s", target, got, want)
@@ -116,6 +124,104 @@ func TestTheMachinesOwnAddressIsGos(t *testing.T) {
 	for _, target := range bothWindows {
 		if got := ranWin(t, "loopback", target); got != want {
 			t.Errorf("%s: loopback says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestAPictureIsItsDots puts a picture on a bitmap and reads it back: x over 16 columns, y over 12 rows and x·y sum to 12·T(15), 16·T(11) and T(15)·T(11), and each four times where it is drawn twice as large.
+func TestAPictureIsItsDots(t *testing.T) {
+	tri := func(n int) int { return n * (n + 1) / 2 }
+	b, g, r := 12*tri(15), 16*tri(11), tri(15)*tri(11)
+	want := fmt.Sprintf("rows set: 12\nrows read: 12\n  blue: %d\n  green: %d\n  red: %d\nrows drawn: 12\nrows read: 24\n  blue: %d\n  green: %d\n  red: %d\n", b, g, r, 4*b, 4*g, 4*r)
+	for _, target := range bothWindows {
+		if got := ranWin(t, "picture", target); got != want {
+			t.Errorf("%s: picture says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestAScreenGivesBackWhatIsWritten writes a console's second buffer, which no one sees, and reads it.
+func TestAScreenGivesBackWhatIsWritten(t *testing.T) {
+	want := fmt.Sprintf("written: 8\nthe cursor's column: 8\nread: oroboros\na box written: 1\na box read: 1\nits letters: %d\nits colors: %d\n", 12*'A'+66, 12*16+66)
+	for _, target := range bothWindows {
+		if got := ranWin(t, "screen", target); got == "no console\n" {
+			t.Skip("no console")
+		} else if got != want {
+			t.Errorf("%s: screen says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestTheDisplaysAreAsTheyAreLit holds the first display's picture, read out of the bytes QueryDisplayConfig fills, to what the screen's own device context says of its dots.
+func TestTheDisplaysAreAsTheyAreLit(t *testing.T) {
+	user, gdi := syscall.NewLazyDLL("user32.dll"), syscall.NewLazyDLL("gdi32.dll")
+	dc, _, _ := user.NewProc("GetDC").Call(0)
+	if dc == 0 {
+		t.Skip("no screen")
+	}
+	defer user.NewProc("ReleaseDC").Call(0, dc)
+	caps := gdi.NewProc("GetDeviceCaps")
+	w, _, _ := caps.Call(dc, 118) // DESKTOPHORZRES and DESKTOPVERTRES, wingdi.h: dots, whatever a process is told of its scale
+	h, _, _ := caps.Call(dc, 117)
+	want := fmt.Sprintf("a picture of %dx%d at 0,0\n", w, h)
+	for _, target := range bothWindows {
+		if got := ranWin(t, "displays", target); strings.HasPrefix(got, "no answer") {
+			t.Skip(got) // a session with no display of its own
+		} else if !strings.Contains(got, want) {
+			t.Errorf("%s: displays says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestWhatIsWellFormedIsGos asks Go's reader of XML of the same four texts; that an attribute is written once, a constraint of XML 1.0 (3.1), Go's reader does not ask, and it is asked here.
+func TestWhatIsWellFormedIsGos(t *testing.T) {
+	want := ""
+	for _, s := range []string{"<a><b c='1'>x</b></a>", "<a><b>x</a></b>", "<a>&amp;&#233;</a>", "<a c='1' c='2'/>"} {
+		says := "well-formed"
+		for d := xml.NewDecoder(strings.NewReader(s)); ; {
+			k, err := d.Token()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				says = "refused"
+				break
+			}
+			if e, ok := k.(xml.StartElement); ok {
+				seen := map[xml.Name]bool{}
+				for _, a := range e.Attr {
+					if seen[a.Name] {
+						says = "refused"
+					}
+					seen[a.Name] = true
+				}
+			}
+		}
+		want += s + ": " + says + "\n"
+	}
+	for _, target := range bothWindows {
+		if got := ranWin(t, "wellformed", target); got != want {
+			t.Errorf("%s: wellformed says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestALesserTokenKeepsOnePrivilege holds the count of a process's privileges to Go's own reading of its token; DISABLE_MAX_PRIVILEGE leaves one, SeChangeNotifyPrivilege.
+func TestALesserTokenKeepsOnePrivilege(t *testing.T) {
+	tok, err := syscall.OpenCurrentProcessToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tok.Close()
+	b := make([]byte, 4096)
+	var n uint32
+	if err := syscall.GetTokenInformation(tok, 3, &b[0], uint32(len(b)), &n); err != nil { // TokenPrivileges
+		t.Fatal(err)
+	}
+	want := fmt.Sprintf("this process: %d\nthe lesser token: 1\n", b[0])
+	for _, target := range bothWindows {
+		if got := ranWin(t, "lesser", target); got != want {
+			t.Errorf("%s: lesser says\n%s\nand not\n%s", target, got, want)
 		}
 	}
 }

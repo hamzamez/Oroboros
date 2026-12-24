@@ -5,6 +5,7 @@ module windows/wincodec {
     use windows/minwindef
     use windows/winnt
     pub set WICSectionAccessLevel = -2^31..2^31-1
+    pub fn WICMapGuidToShortName(guid ∈ guiddef.GUID, cchName ∈ minwindef.UINT, wzName ∈ Option(ptr)) (pcchActual ∈ minwindef.UINT, r ∈ winnt.HRESULT) where cchName == 0 { host expr call WICMapGuidToShortName(&guid, cchName, wzName, &pcchActual) stdcall lib "windowscodecs" }
 }
-// left out, UTF-16 text: WICMapGuidToShortName, WICMapSchemaToName, WICMapShortNameToGuid
+// left out, UTF-16 text: WICMapSchemaToName, WICMapShortNameToGuid
 // left out, a COM interface: WICConvertBitmapSource, WICCreateBitmapFromSection, WICCreateBitmapFromSectionEx

@@ -3,6 +3,6 @@
 module windows/profinfo {
     use windows/minwindef
     use windows/winnt
-    pub set PROFILEINFOA = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, lpUserName ∈ Option(String), lpProfilePath ∈ Option(String), lpDefaultPath ∈ Option(String), lpServerName ∈ Option(String), lpPolicyPath ∈ Option(String), hProfile ∈ Option(winnt.HANDLE) }
-    repr PROFILEINFOA c(dwSize, dwFlags, lpUserName, lpProfilePath, lpDefaultPath, lpServerName, lpPolicyPath, hProfile)
+    pub set PROFILEINFOA = record { dwFlags ∈ minwindef.DWORD, lpUserName ∈ Option(String), lpProfilePath ∈ Option(String), lpDefaultPath ∈ Option(String), lpServerName ∈ Option(String), lpPolicyPath ∈ Option(String), hProfile ∈ Option(winnt.HANDLE) }
+    repr PROFILEINFOA c(dwSize ∈ minwindef.DWORD = size, dwFlags, lpUserName, lpProfilePath, lpDefaultPath, lpServerName, lpPolicyPath, hProfile)
 }

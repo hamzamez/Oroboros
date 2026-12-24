@@ -1,0 +1,45 @@
+// A picture of the program's own, given to GDI and asked for again: sixteen dots by twelve, each its own color, put on a bitmap as they are, then drawn twice as large, and the colors added up.
+//
+//   oro run examples/win/picture.oro
+//
+// A dot is four bytes, blue, green, red and one unread, and the lowest row is the first.
+use win/print
+use windows/wingdi
+use windows/windowsx
+
+fn told(what, n) { ignore(print.print_str(what ++ ": " ++ decimal(n))) }
+
+// blue is the column, green the row, red their product
+fn dot(k ∈ 0..767) (0..255) {
+    x = k / 4 % 16
+    y = k / 64
+    case { k % 4 == 0 -> x; k % 4 == 1 -> y; k % 4 == 2 -> x * y; else -> 0 }
+}
+
+fn header(w ∈ 0..64, h ∈ 0..64) {
+    record { biWidth : w, biHeight : h, biPlanes : 1, biBitCount : 32, biCompression : 0, biSizeImage : 0, biXPelsPerMeter : 0, biYPelsPerMeter : 0, biClrUsed : 0, biClrImportant : 0 }
+}
+
+// the sum of every fourth byte, from the c-th
+fn sum(b ∈ Array(0..255), c ∈ 0..2) (0..4000000) { loop k = 0, s = 0 { k >= 3072 || 4 * k + c >= len(b) -> s; else -> again(k + 1, s + b[4 * k + c]) } }
+
+fn colors(b) { told("  blue", sum(b, 0)); told("  green", sum(b, 1)); told("  red", sum(b, 2)) }
+
+export fn main() {
+    expect 'some(dc) = wingdi.CreateCompatibleDC('none) else "picture: no device context"
+    expect 'some(small) = wingdi.CreateBitmap_null(16, 12, 1, 32) else "picture: no bitmap"
+    expect 'some(large) = wingdi.CreateBitmap_null(32, 24, 1, 32) else "picture: no bitmap"
+    dots = alloc(array { dot(k) : k ∈ 0..767 })
+    told("rows set", wingdi.SetDIBits('some(dc), small, 0, 12, dots, header(16, 12), 0))
+    var back := array { 0 : _ ∈ 0..767 }
+    var h := header(16, 12)
+    told("rows read", wingdi.GetDIBits(dc, small, 0, 12, back, h, 0))
+    colors(back)
+    old = windowsx.SelectBitmap(dc, large)
+    told("rows drawn", wingdi.StretchDIBits(dc, 0, 0, 32, 24, 0, 0, 16, 12, dots, header(16, 12), 0, wingdi.SRCCOPY))
+    case old { 'some(o) -> ignore(windowsx.SelectBitmap(dc, o)); 'none -> () }
+    var twice := array { 0 : _ ∈ 0..3071 }
+    var h2 := header(32, 24)
+    told("rows read", wingdi.GetDIBits(dc, large, 0, 24, twice, h2, 0))
+    colors(twice)
+}

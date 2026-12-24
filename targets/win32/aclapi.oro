@@ -13,11 +13,11 @@ module windows/aclapi {
     pub fn GetTrusteeTypeA(pTrustee ∈ Option(ptr)) (r ∈ accctrl.TRUSTEE_TYPE) { host expr call GetTrusteeTypeA stdcall lib "advapi32" }
     pub fn GetMultipleTrusteeOperationA(pTrustee ∈ Option(ptr)) (r ∈ accctrl.MULTIPLE_TRUSTEE_OPERATION) { host expr call GetMultipleTrusteeOperationA stdcall lib "advapi32" }
 }
-// left out, ACL: it is the head of a longer one, which the host reads past it: GetAuditedPermissionsFromAclA, GetEffectiveRightsFromAclA, GetExplicitEntriesFromAclA
-// left out, EXPLICIT_ACCESS_A: it holds an address, and a program has none to give: BuildExplicitAccessWithNameA, BuildImpersonateExplicitAccessWithNameA, BuildSecurityDescriptorA, SetEntriesInAclA
+// left out, ACL: it is the head of a longer one, which the host reads past it: GetAuditedPermissionsFromAclA, GetEffectiveRightsFromAclA, GetExplicitEntriesFromAclA, GetInheritanceSourceA
+// left out, EXPLICIT_ACCESS_A: it holds an address, and a program has none to give: BuildExplicitAccessWithNameA, BuildImpersonateExplicitAccessWithNameA
 // left out, INHERITED_FROMW: it holds an address, and a program has none to give: FreeInheritedFromArray
+// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: BuildSecurityDescriptorA
 // left out, TRUSTEE_A: it holds an address, and a program has none to give: BuildImpersonateTrusteeA, BuildTrusteeWithNameA, BuildTrusteeWithObjectsAndNameA, BuildTrusteeWithObjectsAndSidA, BuildTrusteeWithSidA, GetTrusteeFormA, GetTrusteeNameA
-// left out, a table of addresses: GetInheritanceSourceA
-// left out, an address answered through a pointer: LookupSecurityDescriptorPartsA
+// left out, an address answered through a pointer: LookupSecurityDescriptorPartsA, SetEntriesInAclA
 // left out, it answers an address: GetMultipleTrusteeA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): BuildExplicitAccessWithNameW, BuildImpersonateExplicitAccessWithNameW, BuildImpersonateTrusteeW, BuildSecurityDescriptorW, BuildTrusteeWithNameW, BuildTrusteeWithObjectsAndNameW, BuildTrusteeWithObjectsAndSidW, BuildTrusteeWithSidW, GetAuditedPermissionsFromAclW, GetEffectiveRightsFromAclW, GetExplicitEntriesFromAclW, GetInheritanceSourceW, GetMultipleTrusteeOperationW, GetMultipleTrusteeW, GetNamedSecurityInfoW, GetTrusteeFormW, GetTrusteeNameW, GetTrusteeTypeW, LookupSecurityDescriptorPartsW, SetEntriesInAclW, SetNamedSecurityInfoW, TreeResetNamedSecurityInfoW, TreeSetNamedSecurityInfoW

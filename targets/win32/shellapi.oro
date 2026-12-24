@@ -105,6 +105,7 @@ module windows/shellapi {
     pub fn SHLoadNonloadedIconOverlayIdentifiers() (r ∈ winnt.HRESULT) { host expr call SHLoadNonloadedIconOverlayIdentifiers stdcall lib "shell32" }
     pub fn IsLFNDriveA(pszPath ∈ String) (r ∈ minwindef.BOOL) where nulfree(pszPath) { host expr call IsLFNDriveA stdcall lib "shell32" }
     pub fn IsLFNDriveA_null() (r ∈ minwindef.BOOL) { host expr call IsLFNDriveA(NULL) stdcall lib "shell32" }
+    pub fn SHGetUnreadMailCountW(hKeyUser ∈ Option(minwindef.HKEY), pszMailAddress ∈ Option(ptr), pszShellExecuteCommand ∈ Option(ptr), cchShellExecuteCommand ∈ minwindef.INT) (pdwCount ∈ minwindef.DWORD, pFileTime ∈ minwindef.FILETIME, r ∈ winnt.HRESULT) where cchShellExecuteCommand == 0 { host expr call SHGetUnreadMailCountW(hKeyUser, pszMailAddress, &pdwCount, &pFileTime, pszShellExecuteCommand, cchShellExecuteCommand) stdcall lib "shell32" }
     pub fn SHTestTokenMembership(hToken ∈ Option(winnt.HANDLE), ulRID ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SHTestTokenMembership stdcall lib "shell32" }
     pub fn InitNetworkAddressControl() (r ∈ minwindef.BOOL) { host expr call InitNetworkAddressControl stdcall lib "shell32" }
     pub ABM_NEW = 0
@@ -398,7 +399,7 @@ module windows/shellapi {
 // left out, ASSOCIATIONELEMENT: it holds an address, and a program has none to give: AssocCreateForClasses
 // left out, SHCREATEPROCESSINFOW: it holds an address, and a program has none to give: SHCreateProcessAsUserW
 // left out, SHSTOCKICONINFO: its field szPath is an array of UTF-16, and only bytes are held inside a record: SHGetStockIconInfo
-// left out, UTF-16 text: CommandLineToArgvW, SHEnumerateUnreadMailAccountsW, SHEvaluateSystemCommandTemplate, SHGetDriveMedia, SHGetLocalizedName, SHGetUnreadMailCountW, SHIsFileAvailableOffline, SHRemoveLocalizedName, SHSetLocalizedName, SHSetUnreadMailCountW
+// left out, UTF-16 text: CommandLineToArgvW, SHEnumerateUnreadMailAccountsW, SHEvaluateSystemCommandTemplate, SHGetDriveMedia, SHGetLocalizedName, SHIsFileAvailableOffline, SHRemoveLocalizedName, SHSetLocalizedName, SHSetUnreadMailCountW
 // left out, an address answered through a pointer: SHGetImageList, SHGetPropertyStoreForWindow
 // left out, it takes any number of arguments: ShellMessageBoxA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DoEnvironmentSubstW, DragQueryFileW, ExtractAssociatedIconExW, ExtractAssociatedIconW, ExtractIconExW, ExtractIconW, FindExecutableW, IsLFNDriveW, SHEmptyRecycleBinW, SHFileOperationW, SHGetDiskFreeSpaceExW, SHGetFileInfoW, SHGetNewLinkInfoW, SHInvokePrinterCommandW, SHQueryRecycleBinW, ShellAboutW, ShellExecuteExW, ShellExecuteW, ShellMessageBoxW, Shell_NotifyIconW

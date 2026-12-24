@@ -29,6 +29,7 @@ module windows/memoryapi {
     pub fn SetSystemFileCacheSize(MinimumFileCacheSize ∈ basetsd.SIZE_T, MaximumFileCacheSize ∈ basetsd.SIZE_T, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetSystemFileCacheSize stdcall lib "kernel32" }
     pub fn CreateFileMappingFromApp(hFile ∈ winnt.HANDLE, SecurityAttributes ∈ Option(ptr), PageProtection ∈ minwindef.ULONG, MaximumSize ∈ basetsd.ULONG64, Name ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateFileMappingFromApp stdcall lib "kernel32" niche NULL }
     pub fn GetMemoryErrorHandlingCapabilities() (Capabilities ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetMemoryErrorHandlingCapabilities(&Capabilities) stdcall lib "kernel32" }
+    pub fn CreateFileMapping2(File ∈ winnt.HANDLE, SecurityAttributes ∈ Option(ptr), DesiredAccess ∈ minwindef.ULONG, PageProtection ∈ minwindef.ULONG, AllocationAttributes ∈ minwindef.ULONG, MaximumSize ∈ basetsd.ULONG64, Name ∈ Option(ptr), ExtendedParameters ∈ Option(ptr), ParameterCount ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) where ParameterCount == 0 { host expr call CreateFileMapping2 stdcall lib "api-ms-win-core-memory-l1-1-7" niche NULL }
     pub fn OpenDedicatedMemoryPartition(Partition ∈ winnt.HANDLE, DedicatedMemoryTypeId ∈ basetsd.ULONG64, DesiredAccess ∈ winnt.ACCESS_MASK, InheritHandle ∈ minwindef.BOOL) (r ∈ Option(winnt.HANDLE)) { host expr call OpenDedicatedMemoryPartition stdcall lib "api-ms-win-core-memory-l1-1-8" niche NULL }
     pub fn QueryPartitionInformation(Partition ∈ winnt.HANDLE, PartitionInformationClass ∈ WIN32_MEMORY_PARTITION_INFORMATION_CLASS, PartitionInformation ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(PartitionInformation) <= 2^32-1 { host expr call QueryPartitionInformation(Partition, PartitionInformationClass, PartitionInformation, len(PartitionInformation)) stdcall lib "api-ms-win-core-memory-l1-1-8" }
     pub fn GetMemoryNumaClosestInitiatorNode(TargetNodeNumber ∈ minwindef.ULONG) (InitiatorNodeNumber ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetMemoryNumaClosestInitiatorNode(TargetNodeNumber, &InitiatorNodeNumber) stdcall lib "api-ms-win-core-memory-l1-1-9" }
@@ -60,12 +61,11 @@ module windows/memoryapi {
     pub MemoryPartitionInfo = 0
     pub MemoryPartitionDedicatedMemoryInfo = 1
 }
-// left out, MEM_EXTENDED_PARAMETER: it holds an address, and a program has none to give: CreateFileMapping2, MapViewOfFile3, MapViewOfFile3FromApp, VirtualAlloc2, VirtualAlloc2FromApp
 // left out, SAL says _When_ of a pointer, and no more: VirtualFreeEx
 // left out, UTF-16 text: OpenFileMappingFromApp
 // left out, WIN32_MEMORY_RANGE_ENTRY: it holds an address, and a program has none to give: PrefetchVirtualMemory
 // left out, a pointer to what the header does not say: DiscardVirtualMemory, FlushViewOfFile, GetWriteWatch, MapUserPhysicalPages, OfferVirtualMemory, QueryVirtualMemoryInformation, ReadProcessMemory, ReclaimVirtualMemory, ResetWriteWatch, SetProcessValidCallTargets, SetProcessValidCallTargetsForMappedView, UnmapViewOfFile, UnmapViewOfFile2, UnmapViewOfFileEx, UnregisterBadMemoryNotification, VirtualLock, VirtualProtect, VirtualProtectEx, VirtualProtectFromApp, VirtualUnlock, VirtualUnlockEx, WriteProcessMemory
 // left out, a table of ULONG_PTR, and a C table here is of bytes: AllocateUserPhysicalPages, AllocateUserPhysicalPages2, AllocateUserPhysicalPagesNuma, FreeUserPhysicalPages
 // left out, an address answered through a pointer: GetMemoryNumaPerformanceInformation, RegisterBadMemoryNotification
-// left out, it answers an address: MapViewOfFile, MapViewOfFileEx, MapViewOfFileFromApp, MapViewOfFileNuma2, VirtualAllocEx, VirtualAllocExNuma, VirtualAllocFromApp
+// left out, it answers an address: MapViewOfFile, MapViewOfFile3, MapViewOfFile3FromApp, MapViewOfFileEx, MapViewOfFileFromApp, MapViewOfFileNuma2, VirtualAlloc2, VirtualAlloc2FromApp, VirtualAllocEx, VirtualAllocExNuma, VirtualAllocFromApp
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateFileMappingNumaW, CreateFileMappingW, OpenFileMappingW

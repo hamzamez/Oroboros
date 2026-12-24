@@ -5,13 +5,14 @@ module windows/msacm {
     use windows/minwindef
     use windows/mmeapi
     use windows/mmsyscom
-    pub set ACMDRIVERENUMCB = fn(hadid ∈ HACMDRIVERID, dwInstance ∈ basetsd.DWORD_PTR, fdwSupport ∈ minwindef.DWORD) (r ∈ minwindef.BOOL)
-    repr ACMDRIVERENUMCB c(hadid, dwInstance, fdwSupport) stdcall
+    pub set ACMDRIVERENUMCB = fn(hadid ∈ HACMDRIVERID, fdwSupport ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ordered
+    repr ACMDRIVERENUMCB c(hadid, ctx, fdwSupport) stdcall
     pub set HACMDRIVER = host "HACMDRIVER__*"
     pub set HACMDRIVERID = host "HACMDRIVERID__*"
     pub set HACMOBJ = host "HACMOBJ__*"
     pub set HACMSTREAM = host "HACMSTREAM__*"
     pub fn acmGetVersion() (r ∈ minwindef.DWORD) { host expr call acmGetVersion stdcall lib "msacm32" }
+    pub fn acmDriverEnum(fnCallback ∈ ACMDRIVERENUMCB, fdwEnum ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) ensure fnCallback' ↦ _ { host expr call acmDriverEnum(fnCallback, ctx(fnCallback), fdwEnum) stdcall lib "msacm32" }
     pub fn acmDriverID(hao ∈ HACMOBJ, fdwDriverID ∈ minwindef.DWORD) (phadid ∈ Option(HACMDRIVERID), r ∈ mmsyscom.MMRESULT) { host expr call acmDriverID(hao, &phadid, fdwDriverID) stdcall lib "msacm32" }
     pub fn acmDriverRemove(hadid ∈ HACMDRIVERID, fdwRemove ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverRemove stdcall lib "msacm32" }
     pub fn acmDriverOpen(hadid ∈ HACMDRIVERID, fdwOpen ∈ minwindef.DWORD) (phad ∈ Option(HACMDRIVER), r ∈ mmsyscom.MMRESULT) { host expr call acmDriverOpen(&phad, hadid, fdwOpen) stdcall lib "msacm32" }
@@ -153,5 +154,4 @@ module windows/msacm {
     pub ACM_STREAMCONVERTF_END = 32
 }
 // left out, a pointer whose direction the header does not say: acmDriverAddA, acmDriverDetailsA, acmFilterChooseA, acmFilterDetailsA, acmFilterEnumA, acmFilterTagDetailsA, acmFilterTagEnumA, acmFormatChooseA, acmFormatDetailsA, acmFormatEnumA, acmFormatTagDetailsA, acmFormatTagEnumA, acmMetrics, acmStreamConvert, acmStreamPrepareHeader, acmStreamUnprepareHeader
-// left out, it is given a function, and SAL does not say until when the host calls it: acmDriverEnum
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): acmDriverAddW, acmDriverDetailsW, acmFilterChooseW, acmFilterDetailsW, acmFilterEnumW, acmFilterTagDetailsW, acmFilterTagEnumW, acmFormatChooseW, acmFormatDetailsW, acmFormatEnumW, acmFormatTagDetailsW, acmFormatTagEnumW

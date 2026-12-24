@@ -32,6 +32,28 @@ type decl struct {
 
 	form string       // what a form's name has after the function's
 	gone map[int]bool // the tables a form leaves out, NULL where they stood
+	none map[int]bool // the tables no program can make, which may be NULL and whose count was to be their length
+}
+
+// unfold is a table that is NULL in every form, its count then a parameter and 0.
+type unfold int
+
+// parameters drafts each parameter, or answers the table whose count must be given for itself.
+func (d *decl) parameters() (t int) {
+	t = -1
+	defer func() {
+		if r := recover(); r != nil {
+			u, ok := r.(unfold)
+			if !ok {
+				panic(r)
+			}
+			t = int(u)
+		}
+	}()
+	for i := range d.cls {
+		d.parameter(i)
+	}
+	return
 }
 
 // Draft drafts every function. What it says is then in Files and Left.
@@ -86,11 +108,17 @@ const whyTwin = "the UTF-16 form of a function whose other form, A, is declared:
 // read takes the prototype apart.
 func (d *decl) read() {
 	x := d.m.fd[d.row.Name]
+	no := d.row.Facts["no"]
+	if ds, ok := strings.CutPrefix(no, "it is in several DLLs, "); ok { // a person says which, by its page
+		if a, ok := d.m.claim(d.mod+"."+d.row.Name, "dll"); ok && slices.Contains(strings.Split(ds, " and "), a+".dll") {
+			no = ""
+		}
+	}
 	switch {
 	case x == nil || x.Fn == nil:
 		out("its prototype is not read")
-	case d.row.Facts["no"] != "":
-		out("%s", d.row.Facts["no"])
+	case no != "":
+		out("%s", no)
 	case !identifier(d.mod):
 		out("its header's name is no module's")
 	case d.row.Facts["x86"] == "none":
@@ -235,8 +263,17 @@ func (d *decl) draft() string {
 	d.plain = true
 	ret := &d.fn.Result
 	rc := d.m.classOf(ret.Type)
-	for i := range d.cls {
-		d.parameter(i)
+	if t := d.parameters(); t >= 0 {
+		e := &decl{m: d.m, mod: d.mod, row: d.row, fn: d.fn, names: d.names, dirs: d.dirs, cls: d.cls, forced: d.forced, folded: map[int]int{}, form: d.form, gone: d.gone, none: map[int]bool{t: true}}
+		for k, of := range d.folded {
+			if of != t {
+				e.folded[k] = of
+			}
+		}
+		for i := range d.none {
+			e.none[i] = true
+		}
+		return e.draft()
 	}
 	// a result
 	res := "r"
@@ -579,6 +616,11 @@ func (d *decl) parameter(i int) {
 		out("memory the host writes after the call has answered")
 	}
 	null := func() {
+		if k := d.param(strings.Trim(dir.Count, "( )")); dir.Counted && (dir.In || d.none[i]) && k >= 0 && d.cls[k].K == cInt { // the host reads as many as the count says, and none is there
+			if zero := d.names[k] + " == 0"; !slices.Contains(d.where, zero) {
+				d.say("%s", zero)
+			}
+		}
 		d.add(n, "Option(ptr)")
 		d.arg(n)
 	}
@@ -643,10 +685,9 @@ func (d *decl) parameter(i int) {
 		if !dir.Opt || d.forced[i] {
 			out("%s", why)
 		}
-		for k, t := range d.folded { // its count is given for itself
+		for _, t := range d.folded { // its count is written already, as its length: again, the count a parameter
 			if t == i {
-				out("%s", why)
-				_ = k
+				panic(unfold(i))
 			}
 		}
 		d.params, d.args, d.where, d.ensure, d.outs, d.buffer = d.params[:np], d.args[:na], d.where[:nw], d.ensure[:ne], d.outs[:no], b
@@ -778,7 +819,7 @@ func (m *Model) callback(from string, c class) string {
 		var ps, order []string
 		for i, p := range c.Fn.Params {
 			n := or(binder(p.Name), fmt.Sprintf("a%d", i+1))
-			if p.Name == ctx && ctx != "" {
+			if ctx != "" && (p.Name == ctx || ctx == fmt.Sprintf("#%d", i+1)) {
 				order = append(order, "ctx")
 				continue
 			}
@@ -792,18 +833,27 @@ func (m *Model) callback(from string, c class) string {
 				out("%s is called with a pointer", c.Name)
 			}
 		}
-		k := m.classOf(c.Fn.Result.Type)
-		if k.K != cInt {
+		k, r := m.classOf(c.Fn.Result.Type), ""
+		switch k.K {
+		case cInt:
+			r = "r ∈ " + m.intSet(c.Mod, k)
+		case cVoid:
+			out("%s answers nothing, and a function a program lends to C answers an integer", c.Name)
+		default:
 			out("%s answers no integer", c.Name)
 		}
 		conv := ""
 		if c.Fn.Conv == "stdcall" {
 			conv = " stdcall"
 		}
+		inTurn := ""
+		if _, ok := m.claim(c.Mod+"."+c.Name, "ordered"); ok {
+			inTurn = " ordered"
+		}
 		if c.Fn.Variadic {
 			out("%s takes any number of arguments", c.Name)
 		}
-		text = "    pub set " + c.Name + " = fn(" + strings.Join(ps, ", ") + ") (r ∈ " + m.intSet(c.Mod, k) + ")\n    repr " + c.Name + " c(" + strings.Join(order, ", ") + ")" + conv + "\n"
+		text = "    pub set " + c.Name + " = fn(" + strings.Join(ps, ", ") + ") (" + r + ")" + inTurn + "\n    repr " + c.Name + " c(" + strings.Join(order, ", ") + ")" + conv + "\n"
 	})
 	if why != "" {
 		return why

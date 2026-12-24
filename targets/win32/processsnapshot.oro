@@ -15,6 +15,7 @@ module windows/processsnapshot {
     pub fn PssCaptureSnapshot(ProcessHandle ∈ winnt.HANDLE, CaptureFlags ∈ PSS_CAPTURE_FLAGS, ThreadContextFlags ∈ minwindef.DWORD) (SnapshotHandle ∈ Option(HPSS), r ∈ minwindef.DWORD) { host expr call PssCaptureSnapshot(ProcessHandle, CaptureFlags, ThreadContextFlags, &SnapshotHandle) stdcall lib "kernel32" }
     pub fn PssFreeSnapshot(ProcessHandle ∈ winnt.HANDLE, SnapshotHandle ∈ HPSS) (r ∈ minwindef.DWORD) { host expr call PssFreeSnapshot stdcall lib "kernel32" }
     pub fn PssQuerySnapshot(SnapshotHandle ∈ HPSS, InformationClass ∈ PSS_QUERY_INFORMATION_CLASS, Buffer ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(Buffer) <= 2^32-1 { host expr call PssQuerySnapshot(SnapshotHandle, InformationClass, Buffer, len(Buffer)) stdcall lib "kernel32" }
+    pub fn PssWalkSnapshot(SnapshotHandle ∈ HPSS, InformationClass ∈ PSS_WALK_INFORMATION_CLASS, WalkMarkerHandle ∈ HPSSWALK, Buffer ∈ Option(ptr), BufferLength ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where BufferLength == 0 { host expr call PssWalkSnapshot stdcall lib "kernel32" }
     pub fn PssDuplicateSnapshot(SourceProcessHandle ∈ winnt.HANDLE, SnapshotHandle ∈ HPSS, TargetProcessHandle ∈ winnt.HANDLE, Flags ∈ PSS_DUPLICATE_FLAGS) (TargetSnapshotHandle ∈ Option(HPSS), r ∈ minwindef.DWORD) { host expr call PssDuplicateSnapshot(SourceProcessHandle, SnapshotHandle, TargetProcessHandle, &TargetSnapshotHandle, Flags) stdcall lib "kernel32" }
     pub fn PssWalkMarkerCreate(Allocator ∈ Option(ptr)) (WalkMarkerHandle ∈ Option(HPSSWALK), r ∈ minwindef.DWORD) { host expr call PssWalkMarkerCreate(Allocator, &WalkMarkerHandle) stdcall lib "kernel32" }
     pub fn PssWalkMarkerFree(WalkMarkerHandle ∈ HPSSWALK) (r ∈ minwindef.DWORD) { host expr call PssWalkMarkerFree stdcall lib "kernel32" }
@@ -80,4 +81,3 @@ module windows/processsnapshot {
     pub PSS_THREAD_FLAGS_NONE = 0
     pub PSS_THREAD_FLAGS_TERMINATED = 1
 }
-// left out, a pointer to what the header does not say: PssWalkSnapshot

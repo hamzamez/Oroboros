@@ -140,6 +140,13 @@ module windows/winuser {
             where nulfree(lpchText) && cchText >= -1 && format % 131072 < 65536 ensure hdc' ↦ _ {
         host expr call DrawTextA(hdc, lpchText, cchText, &lprc, format) stdcall lib "user32"
     }
+    // the same, with tabs and margins of the program's, and how much of the text was drawn, which the host writes in the record though SAL says it only reads it ("uiLengthDrawn: Receives the number of characters processed by DrawTextEx")
+    pub set DRAWTEXTPARAMS = record { iTabLength ∈ minwindef.INT, iLeftMargin ∈ minwindef.INT, iRightMargin ∈ minwindef.INT, uiLengthDrawn ∈ minwindef.UINT }
+    repr DRAWTEXTPARAMS c(cbSize ∈ minwindef.UINT = size, iTabLength, iLeftMargin, iRightMargin, uiLengthDrawn)
+    pub fn DrawTextExA(hdc ∈ windef.HDC, lpchText ∈ String, cchText ∈ minwindef.INT, lprc ∈ windef.RECT inout, format ∈ minwindef.UINT, lpdtp ∈ DRAWTEXTPARAMS inout) (r ∈ minwindef.INT)
+            where nulfree(lpchText) && cchText >= -1 && format % 131072 < 65536 ensure hdc' ↦ _ {
+        host expr call DrawTextExA(hdc, lpchText, cchText, &lprc, format, &lpdtp) stdcall lib "user32"
+    }
     pub fn SetFocus(w ∈ Option(windef.HWND)) (r ∈ Option(windef.HWND)) { host expr call SetFocus stdcall lib "user32" niche NULL }
     pub fn InvalidateRect(w ∈ Option(windef.HWND), rc ∈ Option(ptr), e ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call InvalidateRect stdcall lib "user32" }
 
@@ -438,6 +445,8 @@ module windows/winuser {
     pub set TITLEBARINFO = record { rcTitleBar ∈ windef.RECT, rgstate ∈ Array(0..255) }
     repr TITLEBARINFO c(cbSize ∈ minwindef.DWORD = size, rcTitleBar, rgstate[24])
     pub set TOOLTIP_DISMISS_FLAGS = -2^31..2^31-1
+    pub set TOUCHINPUT = record { x ∈ winnt.LONG, y ∈ winnt.LONG, hSource ∈ Option(winnt.HANDLE), dwID ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, dwTime ∈ minwindef.DWORD, dwExtraInfo ∈ basetsd.ULONG_PTR, cxContact ∈ minwindef.DWORD, cyContact ∈ minwindef.DWORD }
+    repr TOUCHINPUT c(x, y, hSource, dwID, dwFlags, dwMask, dwTime, dwExtraInfo, cxContact, cyContact)
     pub set TOUCHPAD_ACTION = -2^31..2^31-1
     pub set TOUCH_HIT_TESTING_INPUT = record { pointerId ∈ basetsd.UINT32, point ∈ windef.POINT, boundingBox ∈ windef.RECT, nonOccludedBoundingBox ∈ windef.RECT, orientation ∈ basetsd.UINT32 }
     repr TOUCH_HIT_TESTING_INPUT c(pointerId, point, boundingBox, nonOccludedBoundingBox, orientation)
@@ -459,6 +468,7 @@ module windows/winuser {
     pub fn ActivateKeyboardLayout(hkl ∈ minwindef.HKL, Flags ∈ minwindef.UINT) (r ∈ Option(minwindef.HKL)) { host expr call ActivateKeyboardLayout stdcall lib "user32" niche NULL }
     pub fn UnloadKeyboardLayout(hkl ∈ minwindef.HKL) (r ∈ minwindef.BOOL) { host expr call UnloadKeyboardLayout stdcall lib "user32" }
     pub fn GetKeyboardLayoutNameA(pwszKLID ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pwszKLID) >= 9 { host expr call GetKeyboardLayoutNameA stdcall lib "user32" }
+    pub fn GetKeyboardLayoutList(nBuff ∈ minwindef.INT, lpList ∈ Option(ptr)) (r ∈ minwindef.INT) where nBuff == 0 { host expr call GetKeyboardLayoutList stdcall lib "user32" }
     pub fn GetKeyboardLayout(idThread ∈ minwindef.DWORD) (r ∈ Option(minwindef.HKL)) { host expr call GetKeyboardLayout stdcall lib "user32" niche NULL }
     pub fn CreateDesktopA(lpszDesktop ∈ String, dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ winnt.ACCESS_MASK, lpsa ∈ Option(ptr)) (r ∈ Option(windef.HDESK)) where nulfree(lpszDesktop) { host expr call CreateDesktopA(lpszDesktop, NULL, NULL, dwFlags, dwDesiredAccess, lpsa) stdcall lib "user32" niche NULL }
     pub fn CreateDesktopExA(lpszDesktop ∈ String, dwFlags ∈ minwindef.DWORD, dwDesiredAccess ∈ winnt.ACCESS_MASK, lpsa ∈ Option(ptr), ulHeapSize ∈ minwindef.ULONG) (r ∈ Option(windef.HDESK)) where nulfree(lpszDesktop) { host expr call CreateDesktopExA(lpszDesktop, NULL, NULL, dwFlags, dwDesiredAccess, lpsa, ulHeapSize, NULL) stdcall lib "user32" niche NULL }
@@ -612,6 +622,8 @@ module windows/winuser {
     pub fn VkKeyScanExA(ch ∈ winnt.CHAR, dwhkl ∈ minwindef.HKL) (r ∈ winnt.SHORT) { host expr call VkKeyScanExA stdcall lib "user32" }
     pub fn keybd_event(bVk ∈ minwindef.BYTE, bScan ∈ minwindef.BYTE, dwFlags ∈ minwindef.DWORD, dwExtraInfo ∈ basetsd.ULONG_PTR) () { host stmt call keybd_event stdcall lib "user32" }
     pub fn mouse_event(dwFlags ∈ minwindef.DWORD, dx ∈ minwindef.DWORD, dy ∈ minwindef.DWORD, dwData ∈ minwindef.DWORD, dwExtraInfo ∈ basetsd.ULONG_PTR) () { host stmt call mouse_event stdcall lib "user32" }
+    pub fn SendInput(cInputs ∈ minwindef.UINT, pInputs ∈ Array(0..255), cbSize ∈ minwindef.INT) (r ∈ minwindef.UINT) where cbSize >= 0 && cInputs * cbSize <= len(pInputs) ensure pInputs' == pInputs { host expr call SendInput stdcall lib "user32" }
+    pub fn GetTouchInputInfo(hTouchInput ∈ HTOUCHINPUT, cInputs ∈ minwindef.UINT, pInputs ∈ Array(0..255) inout, cbSize ∈ minwindef.INT) (r ∈ minwindef.BOOL) where cbSize >= 0 && cInputs * cbSize <= len(pInputs) { host expr call GetTouchInputInfo stdcall lib "user32" }
     pub fn CloseTouchInputHandle(hTouchInput ∈ HTOUCHINPUT) (r ∈ minwindef.BOOL) { host expr call CloseTouchInputHandle stdcall lib "user32" }
     pub fn RegisterTouchWindow(hwnd ∈ windef.HWND, ulFlags ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call RegisterTouchWindow stdcall lib "user32" }
     pub fn UnregisterTouchWindow(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call UnregisterTouchWindow stdcall lib "user32" }
@@ -660,6 +672,8 @@ module windows/winuser {
     pub fn GetCapture() (r ∈ Option(windef.HWND)) { host expr call GetCapture stdcall lib "user32" niche NULL }
     pub fn SetCapture(hWnd ∈ windef.HWND) (r ∈ Option(windef.HWND)) { host expr call SetCapture stdcall lib "user32" niche NULL }
     pub fn ReleaseCapture() (r ∈ minwindef.BOOL) { host expr call ReleaseCapture stdcall lib "user32" }
+    pub fn MsgWaitForMultipleObjects(nCount ∈ minwindef.DWORD, pHandles ∈ Option(ptr), fWaitAll ∈ minwindef.BOOL, dwMilliseconds ∈ minwindef.DWORD, dwWakeMask ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nCount == 0 { host expr call MsgWaitForMultipleObjects stdcall lib "user32" }
+    pub fn MsgWaitForMultipleObjectsEx(nCount ∈ minwindef.DWORD, pHandles ∈ Option(ptr), dwMilliseconds ∈ minwindef.DWORD, dwWakeMask ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nCount == 0 { host expr call MsgWaitForMultipleObjectsEx stdcall lib "user32" }
     pub fn SetTimer(hWnd ∈ Option(windef.HWND), nIDEvent ∈ basetsd.UINT_PTR, uElapse ∈ minwindef.UINT, lpTimerFunc ∈ Option(ptr)) (r ∈ basetsd.UINT_PTR) { host expr call SetTimer stdcall lib "user32" }
     pub fn SetCoalescableTimer(hWnd ∈ Option(windef.HWND), nIDEvent ∈ basetsd.UINT_PTR, uElapse ∈ minwindef.UINT, lpTimerFunc ∈ Option(ptr), uToleranceDelay ∈ minwindef.ULONG) (r ∈ basetsd.UINT_PTR) { host expr call SetCoalescableTimer stdcall lib "user32" }
     pub fn KillTimer(hWnd ∈ Option(windef.HWND), uIDEvent ∈ basetsd.UINT_PTR) (r ∈ minwindef.BOOL) { host expr call KillTimer stdcall lib "user32" }
@@ -870,6 +884,10 @@ module windows/winuser {
     pub fn TranslateMDISysAccel(hWndClient ∈ windef.HWND, lpMsg ∈ MSG) (r ∈ minwindef.BOOL) { host expr call TranslateMDISysAccel(hWndClient, &lpMsg) stdcall lib "user32" }
     pub fn ArrangeIconicWindows(hWnd ∈ windef.HWND) (r ∈ minwindef.UINT) { host expr call ArrangeIconicWindows stdcall lib "user32" }
     pub fn CreateMDIWindowA(lpClassName ∈ String, lpWindowName ∈ String, dwStyle ∈ minwindef.DWORD, X ∈ minwindef.INT, Y ∈ minwindef.INT, nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT, hWndParent ∈ Option(windef.HWND), hInstance ∈ Option(minwindef.HINSTANCE), lParam ∈ minwindef.LPARAM) (r ∈ Option(windef.HWND)) where nulfree(lpClassName) && nulfree(lpWindowName) { host expr call CreateMDIWindowA stdcall lib "user32" niche NULL }
+    pub fn TileWindows(hwndParent ∈ Option(windef.HWND), wHow ∈ minwindef.UINT, lpRect ∈ Option(ptr), cKids ∈ minwindef.UINT, lpKids ∈ Option(ptr)) (r ∈ minwindef.WORD) where cKids == 0 { host expr call TileWindows stdcall lib "user32" }
+    pub fn TileWindows_lpRect(hwndParent ∈ Option(windef.HWND), wHow ∈ minwindef.UINT, lpRect ∈ windef.RECT, cKids ∈ minwindef.UINT, lpKids ∈ Option(ptr)) (r ∈ minwindef.WORD) where cKids == 0 { host expr call TileWindows(hwndParent, wHow, &lpRect, cKids, lpKids) stdcall lib "user32" }
+    pub fn CascadeWindows(hwndParent ∈ Option(windef.HWND), wHow ∈ minwindef.UINT, lpRect ∈ Option(ptr), cKids ∈ minwindef.UINT, lpKids ∈ Option(ptr)) (r ∈ minwindef.WORD) where cKids == 0 { host expr call CascadeWindows stdcall lib "user32" }
+    pub fn CascadeWindows_lpRect(hwndParent ∈ Option(windef.HWND), wHow ∈ minwindef.UINT, lpRect ∈ windef.RECT, cKids ∈ minwindef.UINT, lpKids ∈ Option(ptr)) (r ∈ minwindef.WORD) where cKids == 0 { host expr call CascadeWindows(hwndParent, wHow, &lpRect, cKids, lpKids) stdcall lib "user32" }
     pub fn WinHelpA(hWndMain ∈ Option(windef.HWND), lpszHelp ∈ String, uCommand ∈ minwindef.UINT, dwData ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) where nulfree(lpszHelp) { host expr call WinHelpA stdcall lib "user32" }
     pub fn WinHelpA_null(hWndMain ∈ Option(windef.HWND), uCommand ∈ minwindef.UINT, dwData ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call WinHelpA(hWndMain, NULL, uCommand, dwData) stdcall lib "user32" }
     pub fn GetGuiResources(hProcess ∈ winnt.HANDLE, uiFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetGuiResources stdcall lib "user32" }
@@ -887,8 +905,7 @@ module windows/winuser {
     pub fn SetDisplayConfig_null_pathArray(numPathArrayElements ∈ basetsd.UINT32, numModeInfoArrayElements ∈ basetsd.UINT32, modeInfoArray ∈ Array(0..255), flags ∈ basetsd.UINT32) (r ∈ winnt.LONG) where numPathArrayElements == 0 && 64 * numModeInfoArrayElements <= len(modeInfoArray) ensure modeInfoArray' == modeInfoArray { host expr call SetDisplayConfig(numPathArrayElements, NULL, numModeInfoArrayElements, modeInfoArray, flags) stdcall lib "user32" }
     pub fn SetDisplayConfig_null_modeInfoArray(numPathArrayElements ∈ basetsd.UINT32, pathArray ∈ Array(0..255), numModeInfoArrayElements ∈ basetsd.UINT32, flags ∈ basetsd.UINT32) (r ∈ winnt.LONG) where 72 * numPathArrayElements <= len(pathArray) && numModeInfoArrayElements == 0 ensure pathArray' == pathArray { host expr call SetDisplayConfig(numPathArrayElements, pathArray, numModeInfoArrayElements, NULL, flags) stdcall lib "user32" }
     pub fn SetDisplayConfig_null_tables(numPathArrayElements ∈ basetsd.UINT32, numModeInfoArrayElements ∈ basetsd.UINT32, flags ∈ basetsd.UINT32) (r ∈ winnt.LONG) where numPathArrayElements == 0 && numModeInfoArrayElements == 0 { host expr call SetDisplayConfig(numPathArrayElements, NULL, numModeInfoArrayElements, NULL, flags) stdcall lib "user32" }
-    pub fn DisplayConfigGetDeviceInfo(requestPacket ∈ wingdi.DISPLAYCONFIG_DEVICE_INFO_HEADER inout) (r ∈ winnt.LONG) { host expr call DisplayConfigGetDeviceInfo(&requestPacket) stdcall lib "user32" }
-    pub fn DisplayConfigSetDeviceInfo(setPacket ∈ wingdi.DISPLAYCONFIG_DEVICE_INFO_HEADER) (r ∈ winnt.LONG) { host expr call DisplayConfigSetDeviceInfo(&setPacket) stdcall lib "user32" }
+    pub fn QueryDisplayConfig(flags ∈ basetsd.UINT32, numPathArrayElements ∈ basetsd.UINT32 inout, pathArray ∈ Array(0..255) inout, numModeInfoArrayElements ∈ basetsd.UINT32 inout, modeInfoArray ∈ Array(0..255) inout) (r ∈ winnt.LONG) where 72 * numPathArrayElements <= len(pathArray) && 64 * numModeInfoArrayElements <= len(modeInfoArray) && flags / 4 % 2 == 0 { host expr call QueryDisplayConfig(flags, &numPathArrayElements, pathArray, &numModeInfoArrayElements, modeInfoArray, NULL) stdcall lib "user32" }
     pub fn SystemParametersInfoA(uiAction ∈ minwindef.UINT, uiParam ∈ minwindef.UINT, pvParam ∈ Option(ptr), fWinIni ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call SystemParametersInfoA stdcall lib "user32" }
     pub fn SystemParametersInfoForDpi(uiAction ∈ minwindef.UINT, uiParam ∈ minwindef.UINT, pvParam ∈ Option(ptr), fWinIni ∈ minwindef.UINT, dpi ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call SystemParametersInfoForDpi stdcall lib "user32" }
     pub fn SoundSentry() (r ∈ minwindef.BOOL) { host expr call SoundSentry stdcall lib "user32" }
@@ -3925,26 +3942,24 @@ module windows/winuser {
     pub MSO_SIZE_BOTTOMRIGHT = 8
     pub MSO_MOVE = 9
 }
+// left out, DISPLAYCONFIG_DEVICE_INFO_HEADER: it is the head of a longer one, which the host reads past it: DisplayConfigGetDeviceInfo, DisplayConfigSetDeviceInfo
 // left out, MSGBOXPARAMSA: it holds an address, and a program has none to give: MessageBoxIndirectA
 // left out, POINTER_TOUCH_INFO: it holds an address, and a program has none to give: InjectTouchInput
 // left out, POINTER_TYPE_INFO: it holds an address, and a program has none to give: InjectSyntheticPointerInput
 // left out, RAWINPUTDEVICE: it holds an address, and a program has none to give: RegisterRawInputDevices
-// left out, SAL says _When_ of a pointer, and no more: DrawTextExA, QueryDisplayConfig
 // left out, UPDATELAYEREDWINDOWINFO: it holds an address, and a program has none to give: UpdateLayeredWindowIndirect
 // left out, UTF-16 text: InternalGetWindowText, ShutdownBlockReasonCreate, ToUnicode, ToUnicodeEx
 // left out, WNDCLASSEXA: it holds an address, and a program has none to give: RegisterClassExA
 // left out, a count written _Inexpressible_(strlen(pSrc) + 1): CharToOemA, OemToCharA
 // left out, a pointer to what the header does not say: CreateCursor, LoadMenuIndirectA, RegisterDeviceNotificationA
 // left out, a pointer whose direction the header does not say: ApplyWindowAction
-// left out, a table of INPUT, and a C table here is of bytes: SendInput
 // left out, a table of MOUSEMOVEPOINT, and a C table here is of bytes: GetMouseMovePointsEx
 // left out, a table of POINTER_DEVICE_INFO, and a C table here is of bytes: GetPointerDevice
 // left out, a table of POINTER_INFO, and a C table here is of bytes: GetPointerInfo
 // left out, a table of POINTER_PEN_INFO, and a C table here is of bytes: GetPointerPenInfo
 // left out, a table of POINTER_TOUCH_INFO, and a C table here is of bytes: GetPointerTouchInfo, GetPointerTouchpadInfo
-// left out, a table of TOUCHINPUT, and a C table here is of bytes: GetTouchInputInfo
 // left out, a table of addresses: DefRawInputProc
-// left out, a table of handles: CascadeWindows, GetKeyboardLayoutList, MsgWaitForMultipleObjects, MsgWaitForMultipleObjectsEx, SetAdditionalForegroundBoostProcesses, TileWindows
+// left out, a table of handles: SetAdditionalForegroundBoostProcesses
 // left out, it answers an address: CharNextA, CharNextExA, CharPrevA, CharPrevExA
 // left out, it is given a function, and SAL does not say until when the host calls it: CallWindowProcA, EnumDesktopsA, EnumPropsA, EnumPropsExA, EnumWindowStationsA, SendMessageCallbackA, SetWinEventHook, SetWindowsHookA, SetWindowsHookExA, UnhookWindowsHook
 // left out, it takes any number of arguments: wsprintfA

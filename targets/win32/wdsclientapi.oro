@@ -10,6 +10,7 @@ module windows/wdsclientapi {
     pub set WDS_CLI_IMAGE_TYPE = -2^31..2^31-1
     pub fn WdsCliClose(Handle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WdsCliClose stdcall lib "wdsclientapi" }
     pub fn WdsCliRegisterTrace(pfn ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call WdsCliRegisterTrace stdcall lib "wdsclientapi" }
+    pub fn WdsCliFreeStringArray(ppwszArray ∈ Option(ptr), ulCount ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) where ulCount == 0 { host expr call WdsCliFreeStringArray stdcall lib "wdsclientapi" }
     pub fn WdsCliFindFirstImage(hSession ∈ winnt.HANDLE) (phFindHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) { host expr call WdsCliFindFirstImage(hSession, &phFindHandle) stdcall lib "wdsclientapi" }
     pub fn WdsCliFindNextImage(Handle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call WdsCliFindNextImage stdcall lib "wdsclientapi" }
     pub fn WdsCliGetEnumerationFlags(Handle ∈ winnt.HANDLE) (pdwFlags ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WdsCliGetEnumerationFlags(Handle, &pdwFlags) stdcall lib "wdsclientapi" }
@@ -73,6 +74,5 @@ module windows/wdsclientapi {
     pub WDS_CLI_MSG_TEXT = 3
 }
 // left out, UTF-16 text: WdsCliCreateSession, WdsCliInitializeLog, WdsCliObtainDriverPackagesEx, WdsCliTransferFile, WdsCliTransferImage
-// left out, a table of addresses: WdsCliFreeStringArray
 // left out, an address answered through a pointer: WdsCliGetDriverQueryXml, WdsCliGetImageDescription, WdsCliGetImageFiles, WdsCliGetImageGroup, WdsCliGetImageHalName, WdsCliGetImageLanguage, WdsCliGetImageLanguages, WdsCliGetImageLastModifiedTime, WdsCliGetImageName, WdsCliGetImageNamespace, WdsCliGetImagePath, WdsCliGetImageVersion, WdsCliObtainDriverPackages
 // left out, it takes any number of arguments: WdsCliLog

@@ -108,6 +108,27 @@ module windows/wingdi {
     pub fn CreateBitmap(nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT, nPlanes ∈ minwindef.UINT, nBitCount ∈ minwindef.UINT, lpBits ∈ Array(0..255)) (r ∈ Option(windef.HBITMAP)) where nWidth >= 1 && nHeight >= 1 && (nWidth * nPlanes * nBitCount + 15) / 16 * 2 * nHeight <= len(lpBits) ensure lpBits' == lpBits { host expr call CreateBitmap stdcall lib "gdi32" niche NULL }
     pub fn CreateBitmap_null(nWidth ∈ minwindef.INT, nHeight ∈ minwindef.INT, nPlanes ∈ minwindef.UINT, nBitCount ∈ minwindef.UINT) (r ∈ Option(windef.HBITMAP)) { host expr call CreateBitmap(nWidth, nHeight, nPlanes, nBitCount, NULL) stdcall lib "gdi32" niche NULL }
 
+    // PIXELS, a picture of the program's own: four bytes each, blue, green, red and one unread, a row after another, the lowest row first where biHeight is above 0 and the highest where it is below.
+    // Their pages take any format, whose colors follow the header in one memory. Here a header stands alone, so it is of the one format with no colors after it: 32 bits, not compressed (BI_RGB, 0), biClrUsed 0, and `usage` DIB_RGB_COLORS, 0.
+    // A row is 4 · biWidth bytes, on a DWORD as the pages ask, and the bytes read or written are the rows the call counts; StretchDIBits counts none, and its table is the whole picture, biHeight of either sign.
+    pub fn GetDIBits(hdc ∈ windef.HDC, hbm ∈ windef.HBITMAP, start ∈ minwindef.UINT, cLines ∈ minwindef.UINT, lpvBits ∈ Array(0..255) inout, lpbmi ∈ BITMAPINFOHEADER inout, usage ∈ minwindef.UINT) (r ∈ minwindef.INT)
+        where usage == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * cLines <= len(lpvBits) ensure hdc' ↦ _ && hbm' ↦ _ {
+        host expr call GetDIBits(hdc, hbm, start, cLines, lpvBits, &lpbmi, usage) stdcall lib "gdi32"
+    }
+    pub fn SetDIBits(hdc ∈ Option(windef.HDC), hbm ∈ windef.HBITMAP, start ∈ minwindef.UINT, cLines ∈ minwindef.UINT, lpBits ∈ Array(0..255), lpbmi ∈ BITMAPINFOHEADER, ColorUse ∈ minwindef.UINT) (r ∈ minwindef.INT)
+        where ColorUse == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * cLines <= len(lpBits) ensure hdc' ↦ _ && hbm' ↦ _ && lpBits' == lpBits {
+        host expr call SetDIBits(hdc, hbm, start, cLines, lpBits, &lpbmi, ColorUse) stdcall lib "gdi32"
+    }
+    pub fn SetDIBitsToDevice(hdc ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, w ∈ minwindef.DWORD, h ∈ minwindef.DWORD, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, StartScan ∈ minwindef.UINT, cLines ∈ minwindef.UINT, lpvBits ∈ Array(0..255), lpbmi ∈ BITMAPINFOHEADER, ColorUse ∈ minwindef.UINT) (r ∈ minwindef.INT)
+        where ColorUse == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * cLines <= len(lpvBits) ensure hdc' ↦ _ && lpvBits' == lpvBits {
+        host expr call SetDIBitsToDevice(hdc, xDest, yDest, w, h, xSrc, ySrc, StartScan, cLines, lpvBits, &lpbmi, ColorUse) stdcall lib "gdi32"
+    }
+    pub fn StretchDIBits(hdc ∈ windef.HDC, xDest ∈ minwindef.INT, yDest ∈ minwindef.INT, DestWidth ∈ minwindef.INT, DestHeight ∈ minwindef.INT, xSrc ∈ minwindef.INT, ySrc ∈ minwindef.INT, SrcWidth ∈ minwindef.INT, SrcHeight ∈ minwindef.INT, lpBits ∈ Array(0..255), lpbmi ∈ BITMAPINFOHEADER, iUsage ∈ minwindef.UINT, rop ∈ minwindef.DWORD) (r ∈ minwindef.INT)
+        where iUsage == 0 && lpbmi.biBitCount == 32 && lpbmi.biCompression == 0 && lpbmi.biClrUsed == 0 && lpbmi.biWidth >= 0 && 4 * lpbmi.biWidth * lpbmi.biHeight <= len(lpBits) && 0 - len(lpBits) <= 4 * lpbmi.biWidth * lpbmi.biHeight ensure hdc' ↦ _ && lpBits' == lpBits {
+        host expr call StretchDIBits(hdc, xDest, yDest, DestWidth, DestHeight, xSrc, ySrc, SrcWidth, SrcHeight, lpBits, &lpbmi, iUsage, rop) stdcall lib "gdi32"
+    }
+
+
     // A REGION'S CALL ANSWERS WHAT THE REGION NOW IS, each page: ERROR 0, NULLREGION 1, SIMPLEREGION 2 or COMPLEXREGION 3.
     pub fn CombineRgn(hrgnDst ∈ Option(minwindef.HRGN), hrgnSrc1 ∈ Option(minwindef.HRGN), hrgnSrc2 ∈ Option(minwindef.HRGN), iMode ∈ minwindef.INT) (r ∈ minwindef.INT) ensure 0 <= r && r <= 3 { host expr call CombineRgn stdcall lib "gdi32" }
 }
@@ -140,9 +161,6 @@ module windows/wingdi {
     repr DEVMODEA c(dmDeviceName[32], dmSpecVersion, dmDriverVersion, dmSize ∈ minwindef.WORD = size, dmDriverExtra, dmFields, dmPosition, dmDisplayOrientation, dmDisplayFixedOutput, dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate, dmFormName[32], dmLogPixels, dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight)
     pub set DISPLAYCONFIG_2DREGION = record { cx ∈ basetsd.UINT32, cy ∈ basetsd.UINT32 }
     repr DISPLAYCONFIG_2DREGION c(cx, cy)
-    pub set DISPLAYCONFIG_DEVICE_INFO_HEADER = record { type ∈ DISPLAYCONFIG_DEVICE_INFO_TYPE, size_ ∈ basetsd.UINT32, adapterId ∈ winnt.LUID, id ∈ basetsd.UINT32 }
-    repr DISPLAYCONFIG_DEVICE_INFO_HEADER c(type, size_, adapterId, id)
-    pub set DISPLAYCONFIG_DEVICE_INFO_TYPE = -2^31..2^31-1
     pub set DISPLAYCONFIG_MODE_INFO = record { infoType ∈ DISPLAYCONFIG_MODE_INFO_TYPE, id ∈ basetsd.UINT32, adapterId ∈ winnt.LUID, targetVideoSignalInfo ∈ DISPLAYCONFIG_VIDEO_SIGNAL_INFO }
     repr DISPLAYCONFIG_MODE_INFO c(infoType, id, adapterId, targetVideoSignalInfo)
     pub set DISPLAYCONFIG_MODE_INFO_TYPE = -2^31..2^31-1
@@ -220,7 +238,7 @@ module windows/wingdi {
     pub fn CloseMetaFile(hdc ∈ windef.HDC) (r ∈ Option(minwindef.HMETAFILE)) { host expr call CloseMetaFile stdcall lib "gdi32" niche NULL }
     pub fn CopyMetaFileA(a1 ∈ minwindef.HMETAFILE, a2 ∈ String) (r ∈ Option(minwindef.HMETAFILE)) where nulfree(a2) { host expr call CopyMetaFileA stdcall lib "gdi32" niche NULL }
     pub fn CopyMetaFileA_null(a1 ∈ minwindef.HMETAFILE) (r ∈ Option(minwindef.HMETAFILE)) { host expr call CopyMetaFileA(a1, NULL) stdcall lib "gdi32" niche NULL }
-    pub fn CreateBrushIndirect(plbrush ∈ LOGBRUSH) (r ∈ Option(windef.HBRUSH)) { host expr call CreateBrushIndirect(&plbrush) stdcall lib "gdi32" niche NULL }
+    pub fn CreateBrushIndirect(plbrush ∈ LOGBRUSH) (r ∈ Option(windef.HBRUSH)) where plbrush.lbStyle <= 3 { host expr call CreateBrushIndirect(&plbrush) stdcall lib "gdi32" niche NULL }
     pub fn CreateDiscardableBitmap(hdc ∈ windef.HDC, cx ∈ minwindef.INT, cy ∈ minwindef.INT) (r ∈ Option(windef.HBITMAP)) ensure hdc' ↦ _ { host expr call CreateDiscardableBitmap stdcall lib "gdi32" niche NULL }
     pub fn CreateDCA(pwszDriver ∈ String, pwszDevice ∈ String, pszPort ∈ String, pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) where nulfree(pwszDriver) && nulfree(pwszDevice) && nulfree(pszPort) { host expr call CreateDCA stdcall lib "gdi32" niche NULL }
     pub fn CreateDCA_null(pdm ∈ Option(ptr)) (r ∈ Option(windef.HDC)) { host expr call CreateDCA(NULL, NULL, NULL, pdm) stdcall lib "gdi32" niche NULL }
@@ -427,8 +445,8 @@ module windows/wingdi {
     pub fn StrokeAndFillPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call StrokeAndFillPath stdcall lib "gdi32" }
     pub fn StrokePath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call StrokePath stdcall lib "gdi32" }
     pub fn WidenPath(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call WidenPath stdcall lib "gdi32" }
-    pub fn ExtCreatePen(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD, pstyle ∈ Array(0..255)) (r ∈ Option(windef.HPEN)) where 4 * cStyle <= len(pstyle) ensure pstyle' == pstyle { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, pstyle) stdcall lib "gdi32" niche NULL }
-    pub fn ExtCreatePen_null(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD) (r ∈ Option(windef.HPEN)) where cStyle == 0 { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, NULL) stdcall lib "gdi32" niche NULL }
+    pub fn ExtCreatePen(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD, pstyle ∈ Array(0..255)) (r ∈ Option(windef.HPEN)) where 4 * cStyle <= len(pstyle) && plbrush.lbStyle <= 3 ensure pstyle' == pstyle { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, pstyle) stdcall lib "gdi32" niche NULL }
+    pub fn ExtCreatePen_null(iPenStyle ∈ minwindef.DWORD, cWidth ∈ minwindef.DWORD, plbrush ∈ LOGBRUSH, cStyle ∈ minwindef.DWORD) (r ∈ Option(windef.HPEN)) where cStyle == 0 && plbrush.lbStyle <= 3 { host expr call ExtCreatePen(iPenStyle, cWidth, &plbrush, cStyle, NULL) stdcall lib "gdi32" niche NULL }
     pub fn GetArcDirection(hdc ∈ windef.HDC) (r ∈ minwindef.INT) ensure hdc' ↦ _ { host expr call GetArcDirection stdcall lib "gdi32" }
     pub fn ExtTextOutA(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ Option(ptr), lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Array(0..255)) (r ∈ minwindef.BOOL) where c <= len(lpString) && 4 * c <= len(lpDx) ensure lpString' == lpString && lpDx' == lpDx && hdc' ↦ _ { host expr call ExtTextOutA stdcall lib "gdi32" }
     pub fn ExtTextOutA_lprect(hdc ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, options ∈ minwindef.UINT, lprect ∈ windef.RECT, lpString ∈ Array(0..255), c ∈ minwindef.UINT, lpDx ∈ Array(0..255)) (r ∈ minwindef.BOOL) where c <= len(lpString) && 4 * c <= len(lpDx) ensure lpString' == lpString && lpDx' == lpDx && hdc' ↦ _ { host expr call ExtTextOutA(hdc, x, y, options, &lprect, lpString, c, lpDx) stdcall lib "gdi32" }
@@ -1993,21 +2011,21 @@ module windows/wingdi {
     pub DISPLAYCONFIG_ADVANCED_COLOR_MODE_HDR = 2
 }
 // left out, BITMAP: it holds an address, and a program has none to give: CreateBitmapIndirect
-// left out, BITMAPINFO: its last field, bmiColors, is as long as the rest of it: CreateDIBSection, StretchDIBits
+// left out, BITMAPINFO: its last field, bmiColors, is as long as the rest of it: CreateDIBSection
 // left out, CHARSETINFO: its field fs is a FONTSIGNATURE: its layout is one `repr` cannot say: TranslateCharsetInfo
 // left out, GCP_RESULTSA: it holds an address, and a program has none to give: GetCharacterPlacementA
 // left out, HANDLETABLE: it holds an address, and a program has none to give: PlayEnhMetaFileRecord, PlayMetaFileRecord
 // left out, POLYTEXTA: it holds an address, and a program has none to give: PolyTextOutA
-// left out, SAL says _At_ of a pointer, and no more: GetDIBits
 // left out, XFORM: its field eM11 is a floating-point number: CombineTransform, GetWorldTransform, SetWorldTransform
 // left out, a count beside it says how many it is, which SAL does not tie to it: wglSwapMultipleBuffers
 // left out, a count written _Inexpressible_(2 *sizeof(WORD) + plpal->palNumEntries *sizeof(PALETTEENTRY)): CreatePalette
 // left out, a floating-point number, which no C call takes here: AngleArc, GetMiterLimit, SetMiterLimit, wglUseFontOutlinesA
-// left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, GdiGradientFill, GradientFill, SetDIBits, SetDIBitsToDevice
+// left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, GdiGradientFill, GradientFill
 // left out, a pointer whose direction the header does not say: wglDescribeLayerPlane, wglGetLayerPaletteEntries
 // left out, a table of what is not read, and a C table here is of bytes: GetCharWidthFloatA
 // left out, it answers an address: wglGetProcAddress
-// left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontsA, EnumICMProfilesA, EnumMetaFile, EnumObjects, LineDDA, SetAbortProc
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontsA, EnumICMProfilesA, EnumMetaFile, EnumObjects, SetAbortProc
 // left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DeviceCapabilitiesA
+// left out, its function answers nothing, and one a program lends to C answers an integer: LineDDA
 // left out, its points are as many as its counts add to, and SAL says one: CreatePolyPolygonRgn, PolyPolygon, PolyPolyline
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddFontResourceExW, AddFontResourceW, CopyEnhMetaFileW, CopyMetaFileW, CreateColorSpaceW, CreateDCW, CreateEnhMetaFileW, CreateFontIndirectExW, CreateFontIndirectW, CreateFontW, CreateICW, CreateMetaFileW, CreateScalableFontResourceW, DeviceCapabilitiesW, EnumFontFamiliesExW, EnumFontFamiliesW, EnumFontsW, EnumICMProfilesW, ExtTextOutW, GetCharABCWidthsFloatW, GetCharABCWidthsW, GetCharWidth32W, GetCharWidthFloatW, GetCharWidthW, GetCharacterPlacementW, GetEnhMetaFileDescriptionW, GetEnhMetaFileW, GetGlyphIndicesW, GetGlyphOutlineW, GetICMProfileW, GetKerningPairsW, GetLogColorSpaceW, GetMetaFileW, GetObjectW, GetOutlineTextMetricsW, GetTextExtentExPointW, GetTextExtentPoint32W, GetTextExtentPointW, GetTextFaceW, GetTextMetricsW, PolyTextOutW, RemoveFontResourceExW, RemoveFontResourceW, ResetDCW, SetICMProfileW, StartDocW, TextOutW, UpdateICMRegKeyW, wglUseFontBitmapsW, wglUseFontOutlinesW

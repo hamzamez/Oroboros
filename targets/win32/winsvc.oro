@@ -70,10 +70,13 @@ module windows/winsvc {
     pub fn QueryServiceStatusEx_null(hService ∈ SC_HANDLE, InfoLevel ∈ SC_STATUS_TYPE, cbBufSize ∈ minwindef.DWORD) (pcbBytesNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where cbBufSize == 0 { host expr call QueryServiceStatusEx(hService, InfoLevel, NULL, cbBufSize, &pcbBytesNeeded) stdcall lib "advapi32" }
     pub fn SetServiceObjectSecurity(hService ∈ SC_HANDLE, dwSecurityInformation ∈ winnt.SECURITY_INFORMATION, lpSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR) (r ∈ minwindef.BOOL) ensure lpSecurityDescriptor' ↦ _ { host expr call SetServiceObjectSecurity stdcall lib "advapi32" }
     pub fn SetServiceStatus(hServiceStatus ∈ SERVICE_STATUS_HANDLE, lpServiceStatus ∈ SERVICE_STATUS) (r ∈ minwindef.BOOL) { host expr call SetServiceStatus(hServiceStatus, &lpServiceStatus) stdcall lib "advapi32" }
+    pub fn StartServiceA(hService ∈ SC_HANDLE, dwNumServiceArgs ∈ minwindef.DWORD, lpServiceArgVectors ∈ Option(ptr)) (r ∈ minwindef.BOOL) where dwNumServiceArgs == 0 { host expr call StartServiceA stdcall lib "advapi32" }
     pub fn UnlockServiceDatabase(ScLock ∈ SC_LOCK) (r ∈ minwindef.BOOL) { host expr call UnlockServiceDatabase stdcall lib "advapi32" }
     pub fn WaitServiceState(hService ∈ SC_HANDLE, dwNotify ∈ minwindef.DWORD, dwTimeout ∈ minwindef.DWORD, hCancelEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.DWORD) { host expr call WaitServiceState stdcall lib "advapi32" }
     pub fn GetServiceRegistryStateKey(ServiceStatusHandle ∈ SERVICE_STATUS_HANDLE, StateType ∈ SERVICE_REGISTRY_STATE_TYPE, AccessMask ∈ minwindef.DWORD) (ServiceStateKey ∈ Option(minwindef.HKEY), r ∈ minwindef.DWORD) { host expr call GetServiceRegistryStateKey(ServiceStatusHandle, StateType, AccessMask, &ServiceStateKey) stdcall lib "api-ms-win-service-core-l1-1-3" }
+    pub fn GetServiceDirectory(hServiceStatus ∈ SERVICE_STATUS_HANDLE, eDirectoryType ∈ SERVICE_DIRECTORY_TYPE, lpPathBuffer ∈ Option(ptr), cchPathBufferLength ∈ minwindef.DWORD) (lpcchRequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where cchPathBufferLength == 0 { host expr call GetServiceDirectory(hServiceStatus, eDirectoryType, lpPathBuffer, cchPathBufferLength, &lpcchRequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-4" }
     pub fn GetSharedServiceRegistryStateKey(ServiceHandle ∈ SC_HANDLE, StateType ∈ SERVICE_SHARED_REGISTRY_STATE_TYPE, AccessMask ∈ minwindef.DWORD) (ServiceStateKey ∈ Option(minwindef.HKEY), r ∈ minwindef.DWORD) { host expr call GetSharedServiceRegistryStateKey(ServiceHandle, StateType, AccessMask, &ServiceStateKey) stdcall lib "api-ms-win-service-core-l1-1-5" }
+    pub fn GetSharedServiceDirectory(ServiceHandle ∈ SC_HANDLE, DirectoryType ∈ SERVICE_SHARED_DIRECTORY_TYPE, PathBuffer ∈ Option(ptr), PathBufferLength ∈ minwindef.DWORD) (RequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where PathBufferLength == 0 { host expr call GetSharedServiceDirectory(ServiceHandle, DirectoryType, PathBuffer, PathBufferLength, &RequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-5" }
     pub SC_GROUP_IDENTIFIERW = 43
     pub SC_GROUP_IDENTIFIERA = 43
     pub SC_GROUP_IDENTIFIER = 43
@@ -255,9 +258,7 @@ module windows/winsvc {
 }
 // left out, SERVICE_NOTIFY_2A: it holds an address, and a program has none to give: NotifyServiceStatusChangeA
 // left out, SERVICE_TABLE_ENTRYA: it holds an address, and a program has none to give: StartServiceCtrlDispatcherA
-// left out, UTF-16 text: GetServiceDirectory, GetSharedServiceDirectory
 // left out, a pointer to what the header does not say: ControlServiceExA
-// left out, a table of addresses: StartServiceA
 // left out, an address answered through a pointer: QueryServiceDynamicInformation
 // left out, it is given a function, and SAL does not say until when the host calls it: RegisterServiceCtrlHandlerA, RegisterServiceCtrlHandlerExA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChangeServiceConfig2W, ChangeServiceConfigW, ControlServiceExW, CreateServiceW, EnumDependentServicesW, EnumServicesStatusExW, EnumServicesStatusW, GetServiceDisplayNameW, GetServiceKeyNameW, NotifyServiceStatusChangeW, OpenSCManagerW, OpenServiceW, QueryServiceConfig2W, QueryServiceConfigW, QueryServiceLockStatusW, RegisterServiceCtrlHandlerExW, RegisterServiceCtrlHandlerW, StartServiceCtrlDispatcherW, StartServiceW

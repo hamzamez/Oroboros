@@ -1,0 +1,35 @@
+// The displays that are lit: how many ways lead from a picture to a monitor, and the size and the place of each picture, in the display's own dots.
+//
+//   oro run examples/win/displays.oro
+//
+// A way is 72 bytes and a mode 64; a mode is of a picture where its first integer is 1, whose width, height, x and y are the integers at 16, 20, 28 and 32.
+use win/print
+use windows/winuser
+
+// four bytes, the lowest first
+fn at(b ∈ Array(0..255), k ∈ 0..65536) (0..4294967295) { if k + 3 < len(b) { b[k] + 256 * b[k + 1] + 65536 * b[k + 2] + 16777216 * b[k + 3] } else { 0 } }
+
+fn signed(n ∈ 0..4294967295) { decimal(if n >= 2147483648 { n - 4294967296 } else { n }) }
+
+export fn main() {
+    (np, nm, bad) = winuser.GetDisplayConfigBufferSizes(2)
+    if bad != 0 || np > 32 || nm > 96 { ignore(print.print_str("no answer: " ++ decimal(bad))) } else {
+        var paths := array { 0 : _ ∈ 0..2303 }
+        var modes := array { 0 : _ ∈ 0..6143 }
+        var n := np
+        var m := nm
+        no = winuser.QueryDisplayConfig(2, n, paths, m, modes)
+        if no != 0 { ignore(print.print_str("no answer: " ++ decimal(no))) } else {
+            ignore(print.print_str("ways: " ++ decimal(n)))
+            loop k = 0 {
+                k >= 96 || k >= m -> ()
+                else -> {
+                    if at(modes, 64 * k) == 1 {
+                        ignore(print.print_str("a picture of " ++ decimal(at(modes, 64 * k + 16)) ++ "x" ++ decimal(at(modes, 64 * k + 20)) ++ " at " ++ signed(at(modes, 64 * k + 28)) ++ "," ++ signed(at(modes, 64 * k + 32))))
+                    } else { () }
+                    again(k + 1)
+                }
+            }
+        }
+    }
+}

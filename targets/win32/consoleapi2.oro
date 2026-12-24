@@ -1,4 +1,20 @@
 // consoleapi2.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/consoleapi2.tsv.
+module windows/consoleapi2 {
+    use windows/minwindef
+    use windows/winnt
+    use windows/wincontypes
+
+    // A RECTANGLE OF THE SCREEN'S CELLS, each a CHAR_INFO: four bytes, the character's two, the first of them its byte in the console's code page, and its colors' two. The table is dwBufferSize.Y rows of dwBufferSize.X cells, and
+    // dwBufferCoord is the cell of it that the region's upper left is. SAL counts X * Y of them, a product of two fields of what is given by value.
+    pub fn WriteConsoleOutputA(hConsoleOutput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255), dwBufferSize ∈ wincontypes.COORD, dwBufferCoord ∈ wincontypes.COORD, lpWriteRegion ∈ wincontypes.SMALL_RECT inout) (r ∈ minwindef.BOOL)
+        where dwBufferSize.X >= 0 && dwBufferSize.Y >= 0 && dwBufferCoord.X >= 0 && dwBufferCoord.Y >= 0 && 4 * dwBufferSize.X * dwBufferSize.Y <= len(lpBuffer) ensure lpBuffer' == lpBuffer {
+        host expr call WriteConsoleOutputA(hConsoleOutput, lpBuffer, dwBufferSize, dwBufferCoord, &lpWriteRegion) stdcall lib "kernel32"
+    }
+    pub fn ReadConsoleOutputA(hConsoleOutput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, dwBufferSize ∈ wincontypes.COORD, dwBufferCoord ∈ wincontypes.COORD, lpReadRegion ∈ wincontypes.SMALL_RECT inout) (r ∈ minwindef.BOOL)
+        where dwBufferSize.X >= 0 && dwBufferSize.Y >= 0 && dwBufferCoord.X >= 0 && dwBufferCoord.Y >= 0 && 4 * dwBufferSize.X * dwBufferSize.Y <= len(lpBuffer) {
+        host expr call ReadConsoleOutputA(hConsoleOutput, lpBuffer, dwBufferSize, dwBufferCoord, &lpReadRegion) stdcall lib "kernel32"
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/consoleapi2 {
     use windows/minwindef
@@ -54,6 +70,5 @@ module windows/consoleapi2 {
     pub COMMON_LVB_UNDERSCORE = 32768
     pub COMMON_LVB_SBCSDBCS = 768
 }
-// left out, a count written dwBufferSize.X *dwBufferSize.Y: ReadConsoleOutputA, WriteConsoleOutputA
 // left out, it answers a struct by value: GetLargestConsoleWindowSize
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): FillConsoleOutputCharacterW, GetConsoleOriginalTitleW, GetConsoleTitleW, ReadConsoleOutputCharacterW, ReadConsoleOutputW, ScrollConsoleScreenBufferW, SetConsoleTitleW, WriteConsoleInputW, WriteConsoleOutputCharacterW, WriteConsoleOutputW

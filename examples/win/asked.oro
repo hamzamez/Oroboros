@@ -1,4 +1,4 @@
-// Small answers of Windows', each one a person can reckon: a time, a random number, two blocks compared, a secret hidden and shown, a color, a sound's format, and what a process holds.
+// Small answers of Windows', each one a person can reckon: a time, a random number, two blocks compared, a secret hidden and shown, a color, a sound's format, and what a process holds; and the sound converters there are, a function called with each.
 //
 //   oro run examples/win/asked.oro
 //
@@ -12,9 +12,14 @@ use windows/mmeapi
 use windows/msacm
 use windows/tlhelp32
 use windows/handleapi
+use windows/mfapi
+use windows/shlobj_core
 use windows/processthreadsapi
 
 fn told(what, n) { ignore(print.print_str(what ++ ": " ++ decimal(n))) }
+
+// the letters before a text's zero
+fn letters(b ∈ Array(0..255)) (0..1024) { loop k = 0 { k >= 1024 || k >= len(b) -> k; b[k] == 0 -> k; else -> again(k + 1) } }
 
 // the heaps a snapshot lists, up to a thousand
 fn heaps(snap) {
@@ -58,6 +63,16 @@ export fn main() {
     var less := record { wFormatTag : 1, nChannels : 1, nSamplesPerSec : 0, nAvgBytesPerSec : 0, nBlockAlign : 0, wBitsPerSample : 8, cbSize : 0 }
     bad = msacm.acmFormatSuggest('none, cd, less, 18, 720896)
     told("bytes a second", if bad == 0 { less.nAvgBytesPerSec } else { 0-bad })
+    var drivers := 0
+    ignore(msacm.acmDriverEnum(fn(id, support) { drivers := if drivers < 1000 { drivers + 1 } else { drivers }; 1 }, 0))
+    told("converters", drivers)
+    // a picture of 4 by 3 dots, 32 bits each, D3DFMT_X8R8G8B8
+    (plane, _) = mfapi.MFGetPlaneSize(22, 4, 3)
+    told("bytes of a picture", plane)
+    // where Windows is, CSIDL_WINDOWS
+    var home := array { 0 : _ ∈ 0..259 }
+    ignore(shlobj_core.SHGetFolderPathA(36, 'none, 0, home))
+    told("letters of its folder", letters(home))
     case tlhelp32.CreateToolhelp32Snapshot(1, processthreadsapi.GetCurrentProcessId()) {
         'none -> told("no snapshot", 0)
         'some(snap) -> {

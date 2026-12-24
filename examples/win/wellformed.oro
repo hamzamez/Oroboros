@@ -1,0 +1,37 @@
+// Which of four texts are well-formed XML, by the reader Windows has for web services: each read whole, or refused.
+//
+//   oro run examples/win/wellformed.oro
+//
+// The reader takes properties, a table of records that hold addresses. A program has none to give, so the table is NULL and its count 0.
+use llvm/str
+use win/print
+use windows/webservices
+
+fn read(reader, heap, text) {
+    bytes = str.utf8(text)
+    if len(bytes) > 65536 { ignore(print.print_str("too long")) } else {
+        (_, bad) = webservices.WsReadXmlBufferFromBytes(reader, 'none, 'none, 0, bytes, heap, 'none)
+        ignore(print.print_str(text ++ ": " ++ (if bad == 0 { "well-formed" } else { "refused" })))
+    }
+}
+
+export fn main() {
+    (h, _) = webservices.WsCreateHeap(65536, 1024, 'none, 0, 'none)
+    case h {
+        'none -> ignore(print.print_str("no heap"))
+        'some(heap) -> {
+            (x, _) = webservices.WsCreateReader('none, 0, 'none)
+            case x {
+                'none -> ignore(print.print_str("no reader"))
+                'some(reader) -> {
+                    read(reader, heap, "<a><b c='1'>x</b></a>")
+                    read(reader, heap, "<a><b>x</a></b>")
+                    read(reader, heap, "<a>&amp;&#233;</a>")
+                    read(reader, heap, "<a c='1' c='2'/>")
+                    webservices.WsFreeReader(reader)
+                }
+            }
+            webservices.WsFreeHeap(heap)
+        }
+    }
+}

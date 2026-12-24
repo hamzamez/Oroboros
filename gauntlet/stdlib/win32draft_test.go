@@ -156,6 +156,13 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"wingdi", "Polygon", "cpt >= 0 && 8 * cpt <= len(apt)", "IN or OUT of it, and not that it is one", "", "_In_reads_(cpt)", "IN"},
 		{"winevt", "EvtSetChannelConfigProperty", "one member of which is an address", "", "", "", ""},
 		{"winbase", "BuildCommDCBA", "lpDCB ∈ DCB", "", "", "", ""},
+		{"evntprov", "EventWrite", "UserDataCount == 0", "16 * UserDataCount <= len(UserData)", "evntprov.EVENT_DATA_DESCRIPTOR", "", ""},
+		{"winsvc", "StartServiceA", "dwNumServiceArgs == 0", "a table of addresses", "", "_In_reads_opt_(dwNumServiceArgs)", "_In_reads_(dwNumServiceArgs)"},
+		{"webservices", "WsWriteText", "the head of a longer one", "pub fn", "webservices.WS_XML_TEXT", "", ""},
+		{"processthreadsapi", "CreateProcessA", "dwCreationFlags / 524288 % 2 == 0", "pub fn", "processthreadsapi.CreateProcessA", "", ""},
+		{"tdh", "TdhSetDecodingParameter", "address", "pub fn", "tdh.TDH_CONTEXT", "", ""},
+		{"wingdi", "CreateBrushIndirect", "plbrush.lbStyle <= 3", "pub fn", "wingdi.CreateBrushIndirect", "", ""},
+		{"shlobj_core", "SHGetFolderPathA", "lib \"shell32\"", "in several DLLs", "shlobj_core.SHGetFolderPathA", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
 	faulty := drafted(t, func(r *winhdr.Row) {

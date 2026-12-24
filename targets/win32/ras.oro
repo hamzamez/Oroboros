@@ -8,20 +8,20 @@ module windows/ras {
     pub set HRASCONN = host "HRASCONN__*"
     pub set RASAPIVERSION = -2^31..2^31-1
     pub set RASCONNSTATE = -2^31..2^31-1
-    pub set RASCREDENTIALSA = record { dwSize ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, szUserName ∈ Array(0..255), szPassword ∈ Array(0..255), szDomain ∈ Array(0..255) }
-    repr RASCREDENTIALSA c(dwSize, dwMask, szUserName[257], szPassword[257], szDomain[16])
+    pub set RASCREDENTIALSA = record { dwMask ∈ minwindef.DWORD, szUserName ∈ Array(0..255), szPassword ∈ Array(0..255), szDomain ∈ Array(0..255) }
+    repr RASCREDENTIALSA c(dwSize ∈ minwindef.DWORD = size, dwMask, szUserName[257], szPassword[257], szDomain[16])
     pub set RASDEVSPECIFICINFO = record { dwSize ∈ minwindef.DWORD, pbDevSpecificInfo ∈ basetsd.ULONG_PTR }
     repr RASDEVSPECIFICINFO c(dwSize, pbDevSpecificInfo) pack(4)
     pub set RASDIALEXTENSIONS = record { dwSize ∈ minwindef.DWORD, dwfOptions ∈ minwindef.DWORD, hwndParent ∈ Option(windef.HWND), reserved ∈ basetsd.ULONG_PTR, reserved1 ∈ basetsd.ULONG_PTR, RasEapInfo ∈ RASEAPINFO, fSkipPppAuth ∈ minwindef.BOOL, RasDevSpecificInfo ∈ RASDEVSPECIFICINFO }
     repr RASDIALEXTENSIONS c(dwSize, dwfOptions, hwndParent, reserved, reserved1, RasEapInfo, fSkipPppAuth, RasDevSpecificInfo) pack(4)
-    pub set RASDIALPARAMSA = record { dwSize ∈ minwindef.DWORD, szEntryName ∈ Array(0..255), szPhoneNumber ∈ Array(0..255), szCallbackNumber ∈ Array(0..255), szUserName ∈ Array(0..255), szPassword ∈ Array(0..255), szDomain ∈ Array(0..255), dwSubEntry ∈ minwindef.DWORD, dwCallbackId ∈ basetsd.ULONG_PTR, dwIfIndex ∈ minwindef.DWORD, szEncPassword ∈ Option(String) }
-    repr RASDIALPARAMSA c(dwSize, szEntryName[257], szPhoneNumber[129], szCallbackNumber[129], szUserName[257], szPassword[257], szDomain[16], dwSubEntry, dwCallbackId, dwIfIndex, szEncPassword) pack(4)
+    pub set RASDIALPARAMSA = record { szEntryName ∈ Array(0..255), szPhoneNumber ∈ Array(0..255), szCallbackNumber ∈ Array(0..255), szUserName ∈ Array(0..255), szPassword ∈ Array(0..255), szDomain ∈ Array(0..255), dwSubEntry ∈ minwindef.DWORD, dwCallbackId ∈ basetsd.ULONG_PTR, dwIfIndex ∈ minwindef.DWORD, szEncPassword ∈ Option(String) }
+    repr RASDIALPARAMSA c(dwSize ∈ minwindef.DWORD = size, szEntryName[257], szPhoneNumber[129], szCallbackNumber[129], szUserName[257], szPassword[257], szDomain[16], dwSubEntry, dwCallbackId, dwIfIndex, szEncPassword) pack(4)
     pub set RASEAPINFO = record { dwSizeofEapInfo ∈ minwindef.DWORD, pbEapInfo ∈ basetsd.ULONG_PTR }
     repr RASEAPINFO c(dwSizeofEapInfo, pbEapInfo) pack(4)
     pub set RASPROJECTION = -2^31..2^31-1
     pub set RASPROJECTION_INFO_TYPE = -2^31..2^31-1
-    pub set RAS_STATS = record { dwSize ∈ minwindef.DWORD, dwBytesXmited ∈ minwindef.DWORD, dwBytesRcved ∈ minwindef.DWORD, dwFramesXmited ∈ minwindef.DWORD, dwFramesRcved ∈ minwindef.DWORD, dwCrcErr ∈ minwindef.DWORD, dwTimeoutErr ∈ minwindef.DWORD, dwAlignmentErr ∈ minwindef.DWORD, dwHardwareOverrunErr ∈ minwindef.DWORD, dwFramingErr ∈ minwindef.DWORD, dwBufferOverrunErr ∈ minwindef.DWORD, dwCompressionRatioIn ∈ minwindef.DWORD, dwCompressionRatioOut ∈ minwindef.DWORD, dwBps ∈ minwindef.DWORD, dwConnectDuration ∈ minwindef.DWORD }
-    repr RAS_STATS c(dwSize, dwBytesXmited, dwBytesRcved, dwFramesXmited, dwFramesRcved, dwCrcErr, dwTimeoutErr, dwAlignmentErr, dwHardwareOverrunErr, dwFramingErr, dwBufferOverrunErr, dwCompressionRatioIn, dwCompressionRatioOut, dwBps, dwConnectDuration)
+    pub set RAS_STATS = record { dwBytesXmited ∈ minwindef.DWORD, dwBytesRcved ∈ minwindef.DWORD, dwFramesXmited ∈ minwindef.DWORD, dwFramesRcved ∈ minwindef.DWORD, dwCrcErr ∈ minwindef.DWORD, dwTimeoutErr ∈ minwindef.DWORD, dwAlignmentErr ∈ minwindef.DWORD, dwHardwareOverrunErr ∈ minwindef.DWORD, dwFramingErr ∈ minwindef.DWORD, dwBufferOverrunErr ∈ minwindef.DWORD, dwCompressionRatioIn ∈ minwindef.DWORD, dwCompressionRatioOut ∈ minwindef.DWORD, dwBps ∈ minwindef.DWORD, dwConnectDuration ∈ minwindef.DWORD }
+    repr RAS_STATS c(dwSize ∈ minwindef.DWORD = size, dwBytesXmited, dwBytesRcved, dwFramesXmited, dwFramesRcved, dwCrcErr, dwTimeoutErr, dwAlignmentErr, dwHardwareOverrunErr, dwFramingErr, dwBufferOverrunErr, dwCompressionRatioIn, dwCompressionRatioOut, dwBps, dwConnectDuration)
     pub fn RasDialA(a1 ∈ Option(ptr), a2 ∈ String, a3 ∈ RASDIALPARAMSA, a4 ∈ minwindef.DWORD, a5 ∈ Option(ptr)) (a6 ∈ Option(HRASCONN), r ∈ minwindef.DWORD) where nulfree(a2) { host expr call RasDialA(a1, a2, &a3, a4, a5, &a6) stdcall lib "rasapi32" }
     pub fn RasDialA_null(a1 ∈ Option(ptr), a3 ∈ RASDIALPARAMSA, a4 ∈ minwindef.DWORD, a5 ∈ Option(ptr)) (a6 ∈ Option(HRASCONN), r ∈ minwindef.DWORD) { host expr call RasDialA(a1, NULL, &a3, a4, a5, &a6) stdcall lib "rasapi32" }
     pub fn RasGetErrorStringA(ResourceId ∈ minwindef.UINT, lpszString ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpszString) <= 2^32-1 { host expr call RasGetErrorStringA(ResourceId, lpszString, len(lpszString)) stdcall lib "rasapi32" }

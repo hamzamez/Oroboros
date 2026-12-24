@@ -196,6 +196,7 @@ module windows/fileapi {
     pub fn GetLongPathNameA(lpszShortPath ∈ String, lpszLongPath ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpszShortPath) && len(lpszLongPath) <= 2^32-1 ensure lpszShortPath' ↦ _ { host expr call GetLongPathNameA(lpszShortPath, lpszLongPath, len(lpszLongPath)) stdcall lib "kernel32" }
     pub fn GetLongPathNameA_null(lpszShortPath ∈ String, cchBuffer ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(lpszShortPath) && cchBuffer == 0 ensure lpszShortPath' ↦ _ { host expr call GetLongPathNameA(lpszShortPath, NULL, cchBuffer) stdcall lib "kernel32" }
     pub fn AreShortNamesEnabled(Handle ∈ winnt.HANDLE) (Enabled ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call AreShortNamesEnabled(Handle, &Enabled) stdcall lib "kernel32" }
+    pub fn GetVolumeInformationByHandleW(hFile ∈ winnt.HANDLE, lpVolumeNameBuffer ∈ Option(ptr), nVolumeNameSize ∈ minwindef.DWORD, lpFileSystemNameBuffer ∈ Option(ptr), nFileSystemNameSize ∈ minwindef.DWORD) (lpVolumeSerialNumber ∈ minwindef.DWORD, lpMaximumComponentLength ∈ minwindef.DWORD, lpFileSystemFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nVolumeNameSize == 0 && nFileSystemNameSize == 0 { host expr call GetVolumeInformationByHandleW(hFile, lpVolumeNameBuffer, nVolumeNameSize, &lpVolumeSerialNumber, &lpMaximumComponentLength, &lpFileSystemFlags, lpFileSystemNameBuffer, nFileSystemNameSize) stdcall lib "kernel32" }
     pub fn LocalFileTimeToFileTime(lpLocalFileTime ∈ minwindef.FILETIME) (lpFileTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call LocalFileTimeToFileTime(&lpLocalFileTime, &lpFileTime) stdcall lib "kernel32" }
     pub fn LockFile(hFile ∈ winnt.HANDLE, dwFileOffsetLow ∈ minwindef.DWORD, dwFileOffsetHigh ∈ minwindef.DWORD, nNumberOfBytesToLockLow ∈ minwindef.DWORD, nNumberOfBytesToLockHigh ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call LockFile stdcall lib "kernel32" }
     pub fn RemoveDirectoryA(lpPathName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpPathName) ensure lpPathName' ↦ _ { host expr call RemoveDirectoryA stdcall lib "kernel32" }
@@ -234,7 +235,7 @@ module windows/fileapi {
     pub DIRECTORY_FLAGS_NONE = 0
     pub DIRECTORY_FLAGS_DISALLOW_PATH_REDIRECTS = 1
 }
-// left out, UTF-16 text: CreateFile2, CreateFile3, FindFirstFileNameW, FindFirstStreamW, FindNextFileNameW, GetVolumeInformationByHandleW
+// left out, UTF-16 text: CreateFile2, CreateFile3, FindFirstFileNameW, FindFirstStreamW, FindNextFileNameW
 // left out, a count written sizeof(WIN32_FIND_STREAM_DATA): FindNextStreamW
 // left out, bytes, and the header does not say how many: SetFileIoOverlappedRange
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: LockFileEx, ReadFileEx, ReadFileScatter, UnlockFileEx, WriteFileEx, WriteFileGather

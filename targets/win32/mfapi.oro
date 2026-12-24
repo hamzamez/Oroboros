@@ -47,6 +47,7 @@ module windows/mfapi {
     pub fn MFAverageTimePerFrameToFrameRate(unAverageTimePerFrame ∈ basetsd.UINT64) (punNumerator ∈ basetsd.UINT32, punDenominator ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call MFAverageTimePerFrameToFrameRate(unAverageTimePerFrame, &punNumerator, &punDenominator) stdcall lib "mfplat" }
     pub fn MFGetStrideForBitmapInfoHeader(format ∈ minwindef.DWORD, dwWidth ∈ minwindef.DWORD) (pStride ∈ winnt.LONG, r ∈ winnt.HRESULT) { host expr call MFGetStrideForBitmapInfoHeader(format, dwWidth, &pStride) stdcall lib "mfplat" }
     pub fn MFIsFormatYUV(Format ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call MFIsFormatYUV stdcall lib "evr" }
+    pub fn MFGetPlaneSize(format ∈ minwindef.DWORD, dwWidth ∈ minwindef.DWORD, dwHeight ∈ minwindef.DWORD) (pdwPlaneSize ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call MFGetPlaneSize(format, dwWidth, dwHeight, &pdwPlaneSize) stdcall lib "mfplat" }
     pub fn MFllMulDiv(a ∈ winnt.LONGLONG, b ∈ winnt.LONGLONG, c ∈ winnt.LONGLONG, d ∈ winnt.LONGLONG) (r ∈ winnt.LONGLONG) { host expr call MFllMulDiv stdcall lib "mfplat" }
     pub fn MFGetContentProtectionSystemCLSID(guidProtectionSystemID ∈ guiddef.GUID) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call MFGetContentProtectionSystemCLSID(&guidProtectionSystemID, &pclsid) stdcall lib "mfplat" }
     pub MF_SDK_VERSION = 2
@@ -172,4 +173,3 @@ module windows/mfapi {
 // left out, an address answered through a pointer: MFCreate2DMediaBuffer, MFCreateAlignedMemoryBuffer, MFCreateAttributes, MFCreateAudioMediaType, MFCreateEventQueue, MFCreateMediaEvent, MFCreateMemoryBuffer, MFCreateSample, MFCreateTempFile, MFCreateVideoMediaTypeFromBitMapInfoHeader, MFCreateVideoMediaTypeFromBitMapInfoHeaderEx, MFCreateVideoMediaTypeFromSubtype, MFCreateVideoSampleAllocatorEx, MFGetPluginControl, MFTEnum, MFTEnum2, MFTEnumEx
 // left out, it answers an address: MFHeapAlloc
 // left out, it is given a function, and SAL does not say until when the host calls it: MFAddPeriodicCallback
-// left out, it is in several DLLs, evr.dll and mfplat.dll: MFGetPlaneSize

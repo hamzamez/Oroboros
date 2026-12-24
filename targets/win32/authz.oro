@@ -31,6 +31,7 @@ module windows/authz {
     pub fn AuthzModifySecurityAttributes(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, pOperations ∈ AUTHZ_SECURITY_ATTRIBUTE_OPERATION inout, pAttributes ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifySecurityAttributes(hAuthzClientContext, &pOperations, pAttributes) stdcall lib "authz" }
     pub fn AuthzModifyClaims(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, ClaimClass ∈ AUTHZ_CONTEXT_INFORMATION_CLASS, pClaimOperations ∈ AUTHZ_SECURITY_ATTRIBUTE_OPERATION inout, pClaims ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifyClaims(hAuthzClientContext, ClaimClass, &pClaimOperations, pClaims) stdcall lib "authz" }
     pub fn AuthzModifySids(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, SidClass ∈ AUTHZ_CONTEXT_INFORMATION_CLASS, pSidOperations ∈ AUTHZ_SID_OPERATION inout, pSids ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifySids(hAuthzClientContext, SidClass, &pSidOperations, pSids) stdcall lib "authz" }
+    pub fn AuthzSetAppContainerInformation(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, pAppContainerSid ∈ winnt.PSID, CapabilityCount ∈ minwindef.DWORD, pCapabilitySids ∈ Option(ptr)) (r ∈ minwindef.BOOL) where CapabilityCount == 0 { host expr call AuthzSetAppContainerInformation stdcall lib "authz" }
     pub fn AuthzFreeContext(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeContext stdcall lib "authz" }
     pub fn AuthzFreeAuditEvent(hAuditEvent ∈ AUTHZ_AUDIT_EVENT_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeAuditEvent stdcall lib "authz" }
     pub fn AuthzUnregisterCapChangeNotification(hCapChangeSubscription ∈ AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzUnregisterCapChangeNotification stdcall lib "authz" }
@@ -102,7 +103,6 @@ module windows/authz {
 // left out, AUTHZ_ACCESS_REQUEST: it holds an address, and a program has none to give: AuthzAccessCheck, AuthzCachedAccessCheck, AuthzEvaluateSacl, AuthzOpenObjectAudit
 // left out, AUTHZ_RPC_INIT_INFO_CLIENT: it holds an address, and a program has none to give: AuthzInitializeRemoteResourceManager
 // left out, AUTHZ_SOURCE_SCHEMA_REGISTRATION: it holds a union no one member of which says it whole: AuthzEnumerateSecurityEventSources, AuthzInstallSecurityEventSource
-// left out, SID_AND_ATTRIBUTES: it holds an address, and a program has none to give: AuthzSetAppContainerInformation
 // left out, UTF-16 text: AuthzRegisterSecurityEventSource, AuthzUninstallSecurityEventSource
 // left out, a count beside it says how many it is, which SAL does not tie to it: AuthzAddSidsToContext
 // left out, a handle of the program's written again through a pointer: AuthzUnregisterSecurityEventSource

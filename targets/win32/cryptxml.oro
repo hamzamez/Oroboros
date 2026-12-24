@@ -20,8 +20,11 @@ module windows/cryptxml {
     repr CRYPT_XML_KEY_VALUE c(dwType, P, Q, G, Y, J, Seed, Counter)
     pub set CRYPT_XML_STATUS = record { dwErrorStatus ∈ minwindef.DWORD, dwInfoStatus ∈ minwindef.DWORD }
     repr CRYPT_XML_STATUS c(cbSize ∈ minwindef.ULONG = size, dwErrorStatus, dwInfoStatus)
+    pub set CRYPT_XML_TRANSFORM_CHAIN_CONFIG = record { cTransformInfo ∈ minwindef.ULONG, rgpTransformInfo ∈ basetsd.ULONG_PTR }
+    repr CRYPT_XML_TRANSFORM_CHAIN_CONFIG c(cbSize ∈ minwindef.ULONG = size, cTransformInfo, rgpTransformInfo)
     pub set HCRYPTXML = host "HCRYPTXML__*"
     pub fn CryptXmlClose(hCryptXml ∈ HCRYPTXML) (r ∈ winnt.HRESULT) { host expr call CryptXmlClose stdcall lib "cryptxml" }
+    pub fn CryptXmlOpenToEncode(pConfig ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, wszId ∈ Option(ptr), rgProperty ∈ Option(ptr), cProperty ∈ minwindef.ULONG, pEncoded ∈ Option(ptr)) (phSignature ∈ Option(HCRYPTXML), r ∈ winnt.HRESULT) where cProperty == 0 { host expr call CryptXmlOpenToEncode(pConfig, dwFlags, wszId, rgProperty, cProperty, pEncoded, &phSignature) stdcall lib "cryptxml" }
     pub fn CryptXmlSetHMACSecret(hSignature ∈ HCRYPTXML, pbSecret ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pbSecret) <= 2^32-1 ensure pbSecret' == pbSecret { host expr call CryptXmlSetHMACSecret(hSignature, pbSecret, len(pbSecret)) stdcall lib "cryptxml" }
     pub fn CryptXmlVerifySignature(hSignature ∈ HCRYPTXML, hKey ∈ Option(bcrypt.BCRYPT_KEY_HANDLE), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CryptXmlVerifySignature stdcall lib "cryptxml" }
     pub fn CryptXmlGetStatus(hCryptXml ∈ HCRYPTXML) (pStatus ∈ CRYPT_XML_STATUS, r ∈ winnt.HRESULT) { host expr call CryptXmlGetStatus(hCryptXml, &pStatus) stdcall lib "cryptxml" }
@@ -115,9 +118,9 @@ module windows/cryptxml {
     pub CRYPT_XML_KEYINFO_SPEC_PARAM = 2
 }
 // left out, CRYPT_XML_ALGORITHM: it holds an address, and a program has none to give: CryptXmlCreateReference, CryptXmlGetAlgorithmInfo, CryptXmlSign
+// left out, CRYPT_XML_BLOB: it holds an address, and a program has none to give: CryptXmlAddObject, CryptXmlOpenToDecode
 // left out, CRYPT_XML_DATA_PROVIDER: it holds an address, and a program has none to give: CryptXmlDigestReference
 // left out, CRYPT_XML_KEY_VALUE: it holds a union one member of which is an address, and which one the host reads another field says: CryptXmlImportPublicKey
-// left out, CRYPT_XML_PROPERTY: it holds an address, and a program has none to give: CryptXmlAddObject, CryptXmlEncode, CryptXmlOpenToDecode, CryptXmlOpenToEncode
-// left out, a pointer to what the header does not say: CryptXmlFindAlgorithmInfo
+// left out, a pointer to what the header does not say: CryptXmlEncode, CryptXmlFindAlgorithmInfo
 // left out, an address answered through a pointer: CryptXmlGetDocContext, CryptXmlGetReference, CryptXmlGetSignature, CryptXmlGetTransforms
 // left out, it is given a function, and SAL does not say until when the host calls it: CryptXmlEnumAlgorithmInfo

@@ -22,6 +22,18 @@ EncodedVideoChunk.copyTo promises	(() => { const d = new Uint8Array([4, 5]), c =
 EncodedVideoChunk.duration pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.duration; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.duration })()	5 5
 EncodedVideoChunk.timestamp pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.timestamp; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.timestamp })()	3 3
 EncodedVideoChunk.type pure	(() => { const d = new Uint8Array(2), c = new EncodedVideoChunk({type: 'key', timestamp: 3, duration: 5, data: d}), was = c.type; d.fill(9); c.copyTo(new Uint8Array(2)); return was + ' ' + c.type })()	key key
+MediaRecorder.new2 throws	new MediaRecorder(new MediaStream(), {mimeType: 'video/xyz'})	NotSupportedError
+MediaRecorder.start throws	new MediaRecorder(new MediaStream()).start()	NotSupportedError
+MediaRecorder.start1 throws	new MediaRecorder(new MediaStream()).start(100)	NotSupportedError
+MediaSession.setActionHandler throws	navigator.mediaSession.setActionHandler('togglescreenshare', () => {})	TypeError
+MediaSession.setActionHandler_null throws	navigator.mediaSession.setActionHandler('togglescreenshare', null)	TypeError
+MediaSession.setPositionState1 throws	navigator.mediaSession.setPositionState({duration: document.createElement('audio').duration})	TypeError
+MediaSource.addSourceBuffer throws	new MediaSource().addSourceBuffer('video/xyz')	NotSupportedError
+SourceBuffer.appendBuffer throws	(async () => { const m = new MediaSource(), v = document.createElement('video'); v.src = URL.createObjectURL(m); await new Promise(r => m.onsourceopen = r); const b = m.addSourceBuffer('video/webm;codecs="vp8"'); m.removeSourceBuffer(b); b.appendBuffer(new Uint8Array(1)) })()	InvalidStateError
+SourceBuffer.changeType throws	(async () => { const m = new MediaSource(), v = document.createElement('video'); v.src = URL.createObjectURL(m); await new Promise(r => m.onsourceopen = r); const b = m.addSourceBuffer('video/webm;codecs="vp8"'); b.changeType('video/xyz') })()	NotSupportedError
+TimeRanges.end pure	(async () => { const a = new Audio('data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=='); await new Promise(r => { a.onloadedmetadata = r; a.onerror = r }); const t = a.seekable, was = t.end(0); a.src = ''; return was + ' ' + t.end(0) })()	0.001 0.001
+TimeRanges.length pure	(async () => { const a = new Audio('data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=='), none = a.seekable; await new Promise(r => { a.onloadedmetadata = r; a.onerror = r }); return none.length + ' ' + a.seekable.length })()	0 1
+TimeRanges.start pure	(async () => { const a = new Audio('data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=='); await new Promise(r => { a.onloadedmetadata = r; a.onerror = r }); const t = a.seekable, was = t.start(0); a.src = ''; return was + ' ' + t.start(0) })()	0 0
 VideoDecoder.decode throws	(() => { const d = new VideoDecoder({output() {}, error() {}}); d.configure({codec: 'vp8'}); d.decode(new EncodedVideoChunk({type: 'delta', timestamp: 0, data: new Uint8Array(9)})) })()	DataError
 VideoFrame.new throws	new VideoFrame(new Image())	InvalidStateError
 VideoFrame.new2 throws	new VideoFrame(new Image(), {timestamp: 0})	InvalidStateError

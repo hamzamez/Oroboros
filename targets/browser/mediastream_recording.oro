@@ -1,3 +1,10 @@
+// MEDIA RECORDING. A stream in, a file out, in pieces that are one file only put together in order. The
+// states are inactive, recording and paused; it ends at stop(), or when the stream's last track does.
+// With start1(r, ms) a piece comes each so many milliseconds, with start(r) one after the stop.
+//
+// What kind of file a browser writes is its own: ask isTypeSupported, and read `mimeType` once it runs.
+// start answers an error where the stream has nothing to record, a camera pulled out before it. Not
+// declared: pause, resume and requestData where it is inactive, start where it is not: ask `state`.
 module browser/BitrateMode {
     pub fn constant() (browser.BitrateMode) pure { host expr "\"constant\"" }
     pub fn variable() (browser.BitrateMode) pure { host expr "\"variable\"" }
@@ -18,8 +25,9 @@ module browser/BlobEventInit {
 }
 
 module browser/MediaRecorder {
+    use result
     pub fn new(stream ∈ browser.MediaStream) (browser.MediaRecorder) { host expr "new MediaRecorder(${stream})" }
-    pub fn new2(stream ∈ browser.MediaStream, options ∈ browser.MediaRecorderOptions) (browser.MediaRecorder) { host expr "new MediaRecorder(${stream}, ${options})" }
+    pub fn new2(stream ∈ browser.MediaStream, options ∈ browser.MediaRecorderOptions) (result.Result(browser.MediaRecorder, js.Error)) throws { host expr "new MediaRecorder(${stream}, ${options})" }
     pub fn stream(self ∈ browser.MediaRecorder) (browser.MediaStream) { host expr "${self}.stream" }
     pub fn mimeType(self ∈ browser.MediaRecorder) (String) { host expr "${self}.mimeType" }
     pub fn state(self ∈ browser.MediaRecorder) (browser.RecordingState) { host expr "${self}.state" }
@@ -37,8 +45,8 @@ module browser/MediaRecorder {
     pub fn set_onerror_null(self ∈ browser.MediaRecorder) () { host stmt "${self}.onerror = null" }
     pub fn videoBitsPerSecond(self ∈ browser.MediaRecorder) (0..2^32-1) { host expr "${self}.videoBitsPerSecond" }
     pub fn audioBitsPerSecond(self ∈ browser.MediaRecorder) (0..2^32-1) { host expr "${self}.audioBitsPerSecond" }
-    pub fn start(self ∈ browser.MediaRecorder) () { host stmt "${self}.start()" }
-    pub fn start1(self ∈ browser.MediaRecorder, timeslice ∈ 0..2^32-1) () { host stmt "${self}.start(${timeslice})" }
+    pub fn start(self ∈ browser.MediaRecorder) (result.Result((), js.Error)) throws { host stmt "${self}.start()" }
+    pub fn start1(self ∈ browser.MediaRecorder, timeslice ∈ 0..2^32-1) (result.Result((), js.Error)) throws { host stmt "${self}.start(${timeslice})" }
     pub fn stop(self ∈ browser.MediaRecorder) () { host stmt "${self}.stop()" }
     pub fn pause(self ∈ browser.MediaRecorder) () { host stmt "${self}.pause()" }
     pub fn resume(self ∈ browser.MediaRecorder) () { host stmt "${self}.resume()" }

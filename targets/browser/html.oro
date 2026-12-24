@@ -1213,6 +1213,9 @@ module browser/SubmitEventInit {
     pub fn set_submitter_null(self ∈ browser.SubmitEventInit) () { host stmt "${self}.submitter = null" }
 }
 
+// A track of text beside a film: cues, each an interval of its time. A track whose mode is "disabled"
+// is not read, and its `cues` are none. "cuechange" says that activeCues are others. What a list has at
+// i is not declared: `js.at(cues, i)`, asked by `browser.as` whether it is a VTTCue.
 module browser/TextTrack {
     pub fn kind(self ∈ browser.TextTrack) (browser.TextTrackKind) { host expr "${self}.kind" }
     pub fn label(self ∈ browser.TextTrack) (String) { host expr "${self}.label" }
@@ -1275,10 +1278,12 @@ module browser/TextTrackMode {
     pub fn showing() (browser.TextTrackMode) pure { host expr "\"showing\"" }
 }
 
+// Some of a film's time as intervals [start, end], apart and in order: what is buffered, played, or may
+// be gone to, as it was when it was asked for; ask again for what it is now.
 module browser/TimeRanges {
-    pub fn length(self ∈ browser.TimeRanges) (0..2^32-1) { host expr "${self}.length" }
-    pub fn start(self ∈ browser.TimeRanges, index ∈ 0..2^32-1) (F64) { host expr "${self}.start(${index})" }
-    pub fn end(self ∈ browser.TimeRanges, index ∈ 0..2^32-1) (F64) { host expr "${self}.end(${index})" }
+    pub fn length(self ∈ browser.TimeRanges) (0..2^32-1) pure { host expr "${self}.length" }
+    pub fn start(self ∈ browser.TimeRanges, index ∈ 0..2^32-1) (F64) pure where index < `browser/TimeRanges`.length(self) { host expr "${self}.start(${index})" }
+    pub fn end(self ∈ browser.TimeRanges, index ∈ 0..2^32-1) (F64) pure where index < `browser/TimeRanges`.length(self) { host expr "${self}.end(${index})" }
 }
 
 module browser/ToggleEvent {

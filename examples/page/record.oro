@@ -19,6 +19,8 @@ use browser/RecordingState
 use browser/URL
 use browser/document
 use browser/window
+use js/Error
+use result
 
 fn say(id ∈ String, s ∈ String) () {
     case document.getElementById(id) {
@@ -46,7 +48,7 @@ fn draw(g ∈ browser.CanvasRenderingContext2D, t ∈ 0..2^40) () {
     CanvasRenderingContext2D.set_fillStyle(g, "white")
     CanvasRenderingContext2D.fillRect(g, 0, 0, 160, 120)
     CanvasRenderingContext2D.set_fillStyle(g, "crimson")
-    CanvasRenderingContext2D.fillRect(g, round(F64, bounce(3 * t, 140)), round(F64, bounce(2 * t, 100)), 20, 20)
+    CanvasRenderingContext2D.fillRect(g, bounce(3 * t, 140), bounce(2 * t, 100), 20, 20)
 }
 
 fn keep(b ∈ browser.Blob) () {
@@ -67,8 +69,10 @@ fn press(r ∈ browser.MediaRecorder) () {
         MediaRecorder.stop(r)
         say("record", "Record")
     } else {
-        MediaRecorder.start(r)
-        say("record", "Stop")
+        case MediaRecorder.start(r) {
+            result.'ok(_) -> say("record", "Stop")
+            result.'err(e) -> say("state", "nothing to record: " ++ Error.name(e))
+        }
     }
 }
 
@@ -77,9 +81,13 @@ fn ready(c ∈ browser.HTMLCanvasElement) () {
     if m == "" { say("state", "this browser records nothing") } else {
         o = MediaRecorderOptions.new()
         MediaRecorderOptions.set_mimeType(o, m)
-        r = MediaRecorder.new2(HTMLCanvasElement.captureStream1(c, 25), o)
-        MediaRecorder.set_ondataavailable(r, fn(e) { keep(BlobEvent.data(e)) })
-        case document.getElementById("record") { 'none -> (); 'some(b) -> EventTarget.addEventListener(b, "click", fn(_) { press(r) }) }
+        case MediaRecorder.new2(HTMLCanvasElement.captureStream1(c, 25), o) {
+            result.'err(_) -> say("state", "this browser records nothing")
+            result.'ok(r) -> {
+                MediaRecorder.set_ondataavailable(r, fn(e) { keep(BlobEvent.data(e)) })
+                case document.getElementById("record") { 'none -> (); 'some(b) -> EventTarget.addEventListener(b, "click", fn(_) { press(r) }) }
+            }
+        }
     }
 }
 

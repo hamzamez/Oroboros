@@ -1,3 +1,7 @@
+// WEBVTT. A cue is an interval of a film's time and a text with marks, <i>, <v Anna>; getCueAsHTML is
+// the text without them, as a piece of a page. The file's reader is the browser's: a <track> fetches
+// and parses, and skips what is no cue. A cue's `line` and `position` are a number or "auto".
+// Not declared: a `position` or a `size` outside 0 to 100, which throws IndexSizeError.
 module browser/AlignSetting {
     pub fn start() (browser.AlignSetting) pure { host expr "\"start\"" }
     pub fn center() (browser.AlignSetting) pure { host expr "\"center\"" }

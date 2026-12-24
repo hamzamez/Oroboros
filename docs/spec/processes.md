@@ -35,10 +35,11 @@ export fn main() () receive Int {
 | `self` | a name the clause binds, in `Address(M)` | the process's own address |
 | `start(f(x))` | a function, whose argument is a call not made here; f or x may be a function | a new process that does f(x); its address |
 | `send(a, m)` | a function, answers `()` | m goes to the process of a. It never waits, and never fails |
+| `send(a, m, ms)` | the same, ms ∈ 0..2^31−1 | m goes to the process of a, to arrive no sooner than in ms thousandths of a second ([0286](../decisions/0286-a-message-may-be-sent-for-later.md)) |
 | `watch(a, m)` | a function, answers `()` | the caller is sent m when the process of a ends, or at once where it has |
 | `Address(M)` | a set | who may be sent an element of M |
 
-The library has two more, written over these: `clock.wait(ms)`, after which the process goes on, no sooner, by the one operation with a time, `idle`, a name `clock` alone has ([0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md)), with `clock.later(ms, act)`; and `supervise.keep(most, child)`, a process that begins another again where it crashes ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md)). A wait is the identity of §4: a process may be left alone at any step.
+The library has two more, written over these: `time.after(ms, a, m)`, which is `send(a, m, ms)`, beside the two clocks a program may read, `time.now()` and `time.unix()`; and `supervise.keep(most, child)`, a process that begins another again where it crashes ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md)). To wait is a message to oneself and a `receive`.
 
 ## 2. Sets
 
@@ -91,6 +92,7 @@ It begins with one process, `main`. One thing happens at a time:
 | *compute* | p has a step that is none of the below | p after it. An effect on the outside happens here |
 | *start* | p does `start(f(v))` | a new name q, doing f(v), none waiting; p has q |
 | *send* | p does `send(q, v)` | v at the end of ℒ(p, q), or nothing where q has ended; p has `()` |
+| *later* | p does `send(a, v, ms)`, a the name q | v at the end of a list of its own, ℒ of no process and q, so it arrives at any later step and in order with none. The world has no clock: that a run has it no sooner than its time, and two of one time as they were asked for, is the lowering's |
 | *arrive* | ℒ(p, q) begins with v | v is taken off it and put at the end of q's waiting |
 | *receive* | p does `receive { pᵢ -> eᵢ }` and v is the first waiting that some pᵢ matches | v out of the waiting; p goes on as eᵢ, for the first such i |
 | *watch* | p does `watch(q, m)` | (q, p, m) in 𝒲; where q has ended, m's message at the end of ℒ(q, p) instead |
@@ -115,7 +117,7 @@ What follows of it, and a program may rest on:
 
 By item 5 of §4 every fact of a process's own state stands across a `receive`: an invariant of its loop is proven as any loop's, and no proof mentions another process. A count that only grows, in a loop that never ends, has no bound: the program keeps it in a set, as `% 1000` does in §1, or claims one above the word.
 
-**What must end is a step**: what a process does from one `receive` to the next. A back edge that a `receive`, or a wait, stands before owes no descent; every other does. A loop may so run for ever, and no process keeps another from its turn for ever.
+**What must end is a step**: what a process does from one `receive` to the next. A back edge that a `receive` stands before owes no descent; every other does. A loop may so run for ever, and no process keeps another from its turn for ever.
 
 **What is reported, and refused by nothing**: a message no arm takes; a process nobody watches; two processes that each wait for the other, where the graph of who sends whom shows it; and whether the program has one answer, as `oro check` does today for calls that may overlap.
 

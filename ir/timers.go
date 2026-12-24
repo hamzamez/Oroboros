@@ -1,50 +1,59 @@
 package ir
 
-// THE CLOCK OF A PROGRAM OF PROCESSES (lib/clock.oro, ADR 0277). A process that waits stops as at a `receive`, for a message of the clock's, and leaves any other. Those that wait are in one table, a heap (Williams 1964): the i-th, when it is to go on and its
-// name, no later than the 2i+1-th and the 2i+2-th. Between two turns those whose time has come are sent the clock's message; and where nothing else is on its way the program itself waits, until the first.
+import "github.com/hamzamez/oroboros/emit"
+
+// A MESSAGE SENT FOR LATER, `send(a, m, ms)` (ADR 0286, docs/outside-research.md §8), as Go keeps its timers. The message is written down now, among those left (`keep`), and a table
+// has (when, order, its number) of each, a heap (Williams 1964): the i-th is no later than the 2i+1-th and the 2i+2-th, by when and then by which was asked for first. Between two turns
+// those whose time has come are sent, as any is; and where nothing else is on its way the program itself waits, until the first.
 //
-// Times are in microseconds of the target's clock that only goes on, since the program began. A process goes on not before its time, and as soon after as the turn it falls in ends.
+// Times are in microseconds of the target's clock that only goes on. A message arrives not before its time, and as soon after as the turn it falls in ends.
 
-const wokenKey = "#woken"
+// timerWords is the words of one: when, which it was, and the message's number.
+const timerWords = 3
 
-// PlantLastIsSoonest puts the last that waits first when the first has gone, whenever its time is, and PlantWokenByAny has any message end a wait (TestAProcessWaits).
-var PlantLastIsSoonest, PlantWokenByAny bool
+// PlantLastIsSoonest puts the last asked for first when the first has gone, whenever its time is, and PlantTimesAlone has two of one time go in no order (TestAMessageSentForLater).
+var PlantLastIsSoonest, PlantTimesAlone bool
 
-// sleep has the process go on after ms.
-func (w *world) sleep(t *doing, ms V) {
-	at := w.plus(w.op(OAdd, w.call("proc/clock.micros", w.origin), w.op(OMul, ms, w.num(1000))), 1) // one more, the clock's own being rounded down
-	n := w.op(ODiv, w.vec("size", word, w.timers), w.num(2))
-	w.push(word, w.timers, at, t.name)
-	i := w.loop([]V{n}, func(ps []V) {
-		w.branch(w.op(OEq, ps[0], w.zero(word)), func() { w.breaks(ps[0]) }, func() {
-			up := w.op(ODiv, w.op(OSub, ps[0], w.num(1)), w.num(2))
-			w.branch(w.op(OLe, w.timer(up, 0), at), func() { w.breaks(ps[0]) }, func() {
-				w.timed(ps[0], w.timer(up, 0), w.timer(up, 1))
-				w.continues(up)
+// later writes a message down for a time.
+func (w *world) later(p emit.Prim, args []V) {
+	ms := args[len(args)-1]
+	at := w.plus(w.op(OAdd, w.call("proc/clock.micros"), w.op(OMul, ms, w.num(1000))), 1) // one more, the clock's own being rounded down
+	w.asMessage(p, args[0], args[1:len(args)-1], func(vs map[string][]V) {
+		zero := w.zero(word)
+		n := w.keep(vs, zero)
+		which := w.vec("at", word, w.asked, zero)
+		w.vec("put", word, w.asked, zero, w.plus(which, 1))
+		own := []V{at, which, n}
+		i := w.many()
+		w.push(word, w.timers, own...)
+		up := w.loop([]V{i}, func(ps []V) {
+			w.branch(w.op(OEq, ps[0], zero), func() { w.breaks(ps[0]) }, func() {
+				up := w.op(ODiv, w.op(OSub, ps[0], w.num(1)), w.num(2))
+				w.branch(w.sooner(own, w.timer(up)), func() { w.timed(ps[0], w.timer(up)); w.continues(up) }, func() { w.breaks(ps[0]) })
 			})
 		})
+		w.timed(up[0], own)
 	})
-	w.timed(i[0], at, t.name)
 }
 
-// wakes sends the clock's message to each whose time has come, and waits where that is all there is to do.
-func (w *world) wakes() {
+// falls sends those whose time has come, and waits where that is all there is to do.
+func (w *world) falls() {
 	zero := w.zero(word)
 	none := func() V { return w.op(OEq, w.vec("size", word, w.timers), zero) }
 	w.either(none(), nil, func() []V { return nil }, func() []V {
 		w.loop(nil, func([]V) {
-			now := w.call("proc/clock.micros", w.origin)
+			now := w.call("proc/clock.micros")
 			w.loop(nil, func([]V) {
 				w.branch(none(), func() { w.breaks() }, func() {
-					w.branch(w.op(OGt, w.timer(zero, 0), now), func() { w.breaks() }, func() {
-						w.post(map[string][]V{word: {w.timer(zero, 1), w.num(int64(w.ctor[wokenKey]))}})
+					w.branch(w.op(OGt, w.timerPart(zero, 0), now), func() { w.breaks() }, func() {
+						w.sentNow(w.timerPart(zero, 2))
 						w.soonest()
 						w.continues()
 					})
 				})
 			})
 			w.branch(w.op(OGt, w.vec("size", word, w.next[word]), zero), func() { w.breaks() }, func() {
-				w.call("proc/clock.pause", w.op(OSub, w.timer(zero, 0), now)) // some wait, none having been sent anything, and the first is after now
+				w.call("proc/clock.pause", w.op(OSub, w.timerPart(zero, 0), now)) // there is one, nothing having been sent, and the first is after now
 				w.continues()
 			})
 		})
@@ -52,15 +61,34 @@ func (w *world) wakes() {
 	})
 }
 
+// sentNow puts the n-th of the messages written down at the end of what is sent, and frees its place.
+func (w *world) sentNow(n V) {
+	i := w.op(OSub, n, w.num(1))
+	vs := map[string][]V{}
+	for _, cl := range w.classes {
+		if w.msgs[cl] == 0 {
+			continue
+		}
+		b := w.offset(i, w.msgs[cl])
+		for j := range w.msgs[cl] {
+			vs[cl] = append(vs[cl], w.vec("at", cl, w.left[cl], w.plus(b, int64(j))))
+		}
+	}
+	w.post(vs)
+	zero := w.zero(word)
+	w.vec("put", word, w.links, i, w.vec("at", word, w.loose, zero))
+	w.vec("put", word, w.loose, zero, n)
+}
+
 // soonest takes the first of the heap out of it: the last is put where it goes down to.
 func (w *world) soonest() {
 	zero := w.zero(word)
-	last := w.op(OSub, w.op(ODiv, w.vec("size", word, w.timers), w.num(2)), w.num(1))
-	at, name := w.timer(last, 0), w.timer(last, 1)
-	w.vec("cut", word, w.timers, w.op(OMul, last, w.num(2)))
+	last := w.op(OSub, w.many(), w.num(1))
+	own := w.timer(last)
+	w.vec("cut", word, w.timers, w.op(OMul, last, w.num(timerWords)))
 	w.either(w.op(OEq, last, zero), nil, func() []V { return nil }, func() []V {
 		if PlantLastIsSoonest {
-			w.timed(zero, at, name)
+			w.timed(zero, own)
 			return nil
 		}
 		i := w.loop([]V{zero}, func(ps []V) {
@@ -68,28 +96,41 @@ func (w *world) soonest() {
 			w.branch(w.op(OGe, left, last), func() { w.breaks(ps[0]) }, func() {
 				right := w.plus(left, 1)
 				down := w.either(w.op(OGe, right, last), []string{word}, func() []V { return []V{left} }, func() []V {
-					return w.either(w.op(OLt, w.timer(right, 0), w.timer(left, 0)), []string{word}, func() []V { return []V{right} }, func() []V { return []V{left} })
+					return w.either(w.sooner(w.timer(right), w.timer(left)), []string{word}, func() []V { return []V{right} }, func() []V { return []V{left} })
 				})[0]
-				w.branch(w.op(OLe, at, w.timer(down, 0)), func() { w.breaks(ps[0]) }, func() {
-					w.timed(ps[0], w.timer(down, 0), w.timer(down, 1))
-					w.continues(down)
-				})
+				w.branch(w.sooner(w.timer(down), own), func() { w.timed(ps[0], w.timer(down)); w.continues(down) }, func() { w.breaks(ps[0]) })
 			})
 		})
-		w.timed(i[0], at, name)
+		w.timed(i[0], own)
 		return nil
 	})
 }
 
-// timer is the i-th's time, or its name.
-func (w *world) timer(i V, part int64) V {
-	return w.vec("at", word, w.timers, w.plus(w.op(OMul, i, w.num(2)), part))
+// sooner says a goes before b: its time is before, or is the same and it was asked for first.
+func (w *world) sooner(a, b []V) V {
+	if PlantTimesAlone {
+		return w.op(OLt, a[0], b[0])
+	}
+	return w.either(w.op(OEq, a[0], b[0]), []string{"bool"}, func() []V { return []V{w.op(OLt, a[1], b[1])} }, func() []V { return []V{w.op(OLt, a[0], b[0])} })[0]
 }
 
-func (w *world) timed(i, at, name V) {
-	b := w.op(OMul, i, w.num(2))
-	w.vec("put", word, w.timers, b, at)
-	w.vec("put", word, w.timers, w.plus(b, 1), name)
+// many is how many wait.
+func (w *world) many() V { return w.op(ODiv, w.vec("size", word, w.timers), w.num(timerWords)) }
+
+func (w *world) timerPart(i V, part int64) V {
+	return w.vec("at", word, w.timers, w.plus(w.op(OMul, i, w.num(timerWords)), part))
+}
+
+// timer is the i-th.
+func (w *world) timer(i V) []V {
+	return []V{w.timerPart(i, 0), w.timerPart(i, 1), w.timerPart(i, 2)}
+}
+
+func (w *world) timed(i V, own []V) {
+	b := w.op(OMul, i, w.num(timerWords))
+	for part, v := range own {
+		w.vec("put", word, w.timers, w.plus(b, int64(part)), v)
+	}
 }
 
 // loop writes a loop whose variables, of the word, begin at init; f writes its body, and it ends with breaks.

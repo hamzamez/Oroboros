@@ -12,6 +12,7 @@ module llvm/os {
     use windows/processthreadsapi
     use windows/profileapi
     use windows/synchapi
+    use windows/sysinfoapi
     use windows/winnt
 
     // A REGION OF b ZEROED BYTES, ONE ALLOCATOR (ADR 0244): the process heap, by
@@ -100,20 +101,28 @@ module llvm/os {
     pub fn exit(code ∈ 0..255) (∅) { processthreadsapi.ExitProcess(code) }
 
     // THE PERFORMANCE COUNTER, ten million ticks a second on every Windows since 2004, in microseconds: q/f seconds and the rest. Neither call fails since Windows XP; where
-    // the counter is none, or its seconds are more than 69,000 years, the program ends.
-    pub fn micros() (0..2^62) {
+    // the counter is none, or its seconds are more than 136 years, the program ends.
+    pub fn micros() (0..2^52-1) {
         (q, a) = profileapi.QueryPerformanceCounter()
         (f, b) = profileapi.QueryPerformanceFrequency()
         if 0 <= q && 1 <= f {
             s = llvm.udiv_nat(q, f)
             r = llvm.urem_nat(q, f)
-            if s < 2^41 && r < 2^40 {
+            if s < 2^32 && r < 2^40 {
                 rest = llvm.udiv_nat(r * 1000000, f)
                 if rest < 1000000 { s * 1000000 + rest } else { llvm.trap() }
             } else { llvm.trap() }
         } else { llvm.trap() }
     }
 
+    // The wall's clock: a FILETIME is tenths of a microsecond since 1601, and 1970 is 11,644,473,600 seconds after. Its high word is below 2^31 until the year 30828.
+    pub fn unix() (-(2^53)+1..2^53-1) {
+        t = sysinfoapi.GetSystemTimeAsFileTime()
+        if t.dwHighDateTime < 2^31 {
+            llvm.udiv_nat(t.dwHighDateTime * 2^32 + t.dwLowDateTime, 10000) - 11644473600000
+        } else { llvm.trap() }
+    }
+
     // Sleep counts thousandths, rounded up; a longer wait is made of more than one, since who waits asks the clock again.
-    pub fn pause(us ∈ 0..2^62) (Bool) { synchapi.Sleep(if us < 2^40 { llvm.udiv_nat(us, 1000) + 1 } else { 2^30 }); true }
+    pub fn pause(us ∈ 0..2^53-1) (Bool) { synchapi.Sleep(if us < 2^40 { llvm.udiv_nat(us, 1000) + 1 } else { 2^30 }); true }
 }

@@ -206,13 +206,10 @@ func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) (err er
 	}()
 	in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, quiet: true, whole: true, budget: budget}
 	var vecs [][]cval
-	var clock int64 // one that goes on by what is waited, and a microsecond each time it is read
+	var clock int64 // one that goes on by what is waited, and by nothing else, so two times asked for may be one
 	in.host = func(n string, args []cval) ([]cval, bool) {
 		switch n {
-		case "proc/clock.begin":
-			return []cval{intv(0)}, true
 		case "proc/clock.micros":
-			clock++
 			return []cval{intv(clock)}, true
 		case "proc/clock.pause":
 			clock += args[0].i.Int64()
@@ -297,7 +294,10 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 			p.w.watch = append(p.w.watch, x)
 		}
 		p.happens()
-	case core.WaitName:
+	case core.AfterName: // on its way by itself: when it arrives is the chooser's, and no other message is in order with it
+		if to := int(args[0].i.Int64()); p.w.procs[to].did != nil {
+			p.w.links = append(p.w.links, link{-1 - len(p.w.links), to, [][]cval{args[1 : len(args)-1]}})
+		}
 		p.happens()
 	case core.PassName:
 		panic(passed{})

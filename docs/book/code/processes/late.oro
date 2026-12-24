@@ -1,17 +1,16 @@
-use clock
-use io
 use int
+use io
+use time
 
 set ToAsker = 'page(String) ∪ 'late
 
 fn server(takes ∈ 0..10000, to ∈ Address(ToAsker)) () {
-    clock.wait(takes)
-    send(to, 'page("read in " ++ int.decimal(takes)))
+    time.after(takes, to, 'page("read in " ++ int.decimal(takes)))
 }
 
 fn asks(name ∈ String, takes ∈ 0..10000, patience ∈ 0..10000, screen ∈ Address(String)) () receive ToAsker {
     ignore(start(server(takes, self)))
-    clock.later(patience, fn() { send(self, 'late) })
+    time.after(patience, self, 'late)
     receive {
         'page(text) -> send(screen, name ++ ": " ++ text)
         'late       -> send(screen, name ++ ": not in " ++ int.decimal(patience))

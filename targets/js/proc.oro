@@ -11,11 +11,11 @@ module `proc/vec` {
     pub fn cut(T ⊆ Any) { fn(v ∈ Vec(T), n ∈ 0..2^53-1) () { host stmt "${v}.length = ${n}" } }
 }
 
-// The clock that only goes on, in microseconds since the page's own beginning, and the program's wait, which gives the page back until then (ir/timers.go). A page has no other: nothing
+// The time, as the library's `time` says it (lib/time.oro): two clocks, and the program's wait, which gives the page back until then (ir/timers.go). A page has no other: nothing
 // may stop it. So the program's function is `async`, and its answer a promise of it.
 module `proc/clock` {
     use js
-    pub fn begin() (0..0) { host expr "0" }
-    pub fn micros(o ∈ 0..0) (0..2^53-1) { host expr "Math.floor(performance.now() * 1000) + ${o}" }
+    pub fn micros() (0..2^52-1) { host expr "Math.floor(performance.now() * 1000)" }
+    pub fn unix() (-(2^53)+1..2^53-1) { host expr "Date.now()" }
     pub fn pause(us ∈ 0..2^53-1) () { host stmt "await new Promise((go) => setTimeout(go, Math.min(Math.ceil(${us} / 1000), 2147483647)))" }
 }

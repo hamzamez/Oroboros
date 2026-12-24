@@ -128,4 +128,6 @@ Read in Go 1.27.5's source, `time/sleep.go` and `runtime/time.go`. `AfterFunc(d,
 
 **What the outside still needs**: a click, a request, a function given to `AfterFunc` by a program that wants Go's own. There the pause has to be one a sender can end: on Go a lock and a signal, on windows a wait for an event with a time and not `Sleep`, on a page nothing more, since the page calls.
 
-**The order is then**: `now`; `time.after` on the heap that is there, and `idle` deleted with it, on every target at once; the outside by itself.
+**Built** ([0286](decisions/0286-a-message-may-be-sent-for-later.md)): `now` and `time.after`, the language's `send(a, m, ms)`. The outside is left.
+
+**The order was**: `now`; `time.after` on the heap that is there, and `idle` deleted with it, on every target at once; the outside by itself.

@@ -1,0 +1,7 @@
+// The time, as the library's `time` says it (lib/time.oro). nanoTime's beginning is any moment, before or after, and only a difference of two means something: so it is read from the
+// beginning of a stretch of 2^52 microseconds, 142 years, and goes back once at the end of one.
+module `proc/clock` {
+    use java
+    pub fn micros() (0..2^52-1) { host expr "Math.floorMod(Math.floorDiv(System.nanoTime(), 1000L), 1L << 52)" }
+    pub fn unix() (-(2^53)+1..2^53-1) { host expr "System.currentTimeMillis()" }
+}

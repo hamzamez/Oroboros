@@ -22,14 +22,13 @@ const (
 )
 
 type entry struct {
-	code  int // its number in the program, from 1
-	kind  entryKind
-	of    *procUnit
-	took  []V    // a receive's results
-	call  string // and its operation, whose primitive says how a message is held
-	woken bool   // stopped at for a time: it takes the clock's message, and no other
-	body  *Region
-	need  map[V]bool // the names of the process read in it or after it, that it does not make
+	code int // its number in the program, from 1
+	kind entryKind
+	of   *procUnit
+	took []V    // a receive's results
+	call string // and its operation, whose primitive says how a message is held
+	body *Region
+	need map[V]bool // the names of the process read in it or after it, that it does not make
 }
 
 type jumpKind uint8
@@ -81,7 +80,7 @@ func opOf(s *Stmt) (name, of string) {
 // stops says that a statement holds a place a piece ends at: a `receive`, a message left, and a crash, which is a jump out of the process and no exception (lowering-research §5). main's crash is the program's own.
 func (c *cutter) stops(u *procUnit, s *Stmt) bool {
 	switch n, _ := opOf(s); n {
-	case core.ReceiveName, core.PassName, core.WaitName:
+	case core.ReceiveName, core.PassName:
 		return true
 	}
 	if s.Op == OCall && s.Name == "abandon" {
@@ -144,12 +143,6 @@ func (c *cutter) rest(u *procUnit, r *Region, i int, k leaving) *Region {
 		case name == core.ReceiveName:
 			e := c.entry(u, receives)
 			e.took, e.call = s.Res, s.Name
-			e.body = c.rest(u, r, i+1, k)
-			return leave(&jump{how: stopAt, to: e})
-		case name == core.WaitName:
-			out.Stmts = append(out.Stmts, *s) // the time asked for, said to the clock
-			e := c.entry(u, receives)
-			e.woken, u.passes = true, true
 			e.body = c.rest(u, r, i+1, k)
 			return leave(&jump{how: stopAt, to: e})
 		case name == core.PassName:

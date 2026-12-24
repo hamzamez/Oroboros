@@ -1,0 +1,28 @@
+// time: what time it is, and a message for later (ADR 0286).
+//
+//   use time
+//   t = time.now(); work(); time.now() - t                      // how long it took, in thousandths of a second
+//   time.after(500, self, 'late)                                 // 'late comes to me, no sooner than in half a second
+//
+// THERE ARE TWO CLOCKS, and they have different laws. `now` and `micros` only go on: of two readings the later is not less, whatever else happens, and their beginning is any. A length of
+// time is a difference of two of them. `unix` is the wall's, thousandths of a second since 1970 began: two machines that agree on the time read the same, and a person may set it back. A date
+// is made of it, and no length is. Nothing else is known of any reading, so nothing more is claimed.
+use proc/clock
+
+// micros is millionths of a second, since a beginning of the target's own. A page reads it more coarsely, some hundred of them at a time.
+pub fn micros() (0..2^52-1) { clock.micros() }
+
+// now is thousandths of a second, of the same clock.
+pub fn now() (0..2^43-1) { clock.micros() / 1000 }
+
+// unix is thousandths of a second since 1970 began, UTC, by the clock on the wall, from 1601 to 9999: one set elsewhere is no clock of anyone's, and the program ends.
+FIRST = -11644473600000
+LAST  = 253402300799999
+pub fn unix() (FIRST..LAST) {
+    t = clock.unix()
+    if FIRST <= t && t <= LAST { t } else { abandon("the clock on the wall is set to no year from 1601 to 9999") }
+}
+
+// after sends m to a, to arrive no sooner than in ms. Nothing is stopped: who may be answered too late takes both messages, the answer and `'late`, and the first decides; the second is a
+// message as any other, for an arm or for none. Of two for one moment the one asked for first arrives first.
+pub fn after(ms ∈ 0..2^31-1, a, m) () { send(a, m, ms) }

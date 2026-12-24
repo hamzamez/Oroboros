@@ -282,7 +282,7 @@ func (p *printer) helped(text, name string) string {
 	if token.IsExported(name) { // an object's type (emit/object.go)
 		return regexp.MustCompile(`\b`+name+`\b`).ReplaceAllLiteralString(text, of)
 	}
-	return strings.ReplaceAll(text, name+"(", of+"(")
+	return strings.NewReplacer(name+"(", of+"(", name+"_", of+"_").Replace(text) // and what else its text declares, `micros_began`
 }
 
 // ofUnit names a declaration of the package's by its program.

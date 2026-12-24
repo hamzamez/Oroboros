@@ -1589,11 +1589,6 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		u.Name = w
 		return &u, nil
 	}
-	if t.Name == "idle" && m.Path == "clock" { // the library's clock is where the one operation with a time has its name (lib/clock.oro)
-		u := *t
-		u.Name = WaitName
-		return &u, nil
-	}
 	return t, nil // a primitive, or free
 }
 

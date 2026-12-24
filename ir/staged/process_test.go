@@ -741,50 +741,72 @@ export fn main() () { ignore(start(more(fn() { fmt.Println(1) }))) }
 	refused(t, "planted, what is begun is called", link, "link is recursive")
 }
 
-// A PROCESS WAITS (ADR 0277): a wait is the identity of the meaning, so in the world its runs are those without it; made into one function, a process goes on in the order of the times, not before its own, and what it is sent meanwhile waits.
-func TestAProcessWaits(t *testing.T) {
+// A MESSAGE SENT FOR LATER (ADR 0286): in the world it arrives at some time, in order with no other; made into one function, in the order of the times and not before its own, two of one time as they were asked for.
+func TestAMessageSentForLater(t *testing.T) {
 	planted.Beside(t)
-	const pre = "use go/fmt\nuse clock\nfn after(ms ∈ 0..9999, n ∈ 0..99, to ∈ Address(Int)) () { clock.wait(ms); send(to, n) }\n"
+	const pre = "use go/fmt\nuse time\n"
 	both := func(src string) (map[string]int, string) {
 		tg, u, fs := processes(t, src)
 		one := lowered(t, tg, u, fs)
 		return runs(t, src, 100), one
 	}
-	// the k-th waits (7k mod 11) hundredths of a second, so the k's come in the order of 7k mod 11
-	const eleven = pre + "export fn main() () receive Int { loop k = 0 { k >= 11 -> (); else -> { ignore(start(after(k * 7 % 11 * 10, k, self))); again(k + 1) } }\nloop n = 0 { n >= 11 -> (); else -> { receive { k -> fmt.Println(k) }; again(n + 1) } } }"
+	// the k-th in (7k mod 11) hundredths of a second, so the k's come in the order of 7k mod 11
+	const eleven = pre + "export fn main() () receive Int { me = self\nloop k = 0 { k >= 11 -> (); else -> { time.after(k * 7 % 11 * 10, me, k); again(k + 1) } }\nloop n = 0 { n >= 11 -> (); else -> { receive { k -> fmt.Println(k) }; again(n + 1) } } }"
 	const order = "0; 8; 5; 2; 10; 7; 4; 1; 9; 6; 3"
 	tg, u, fs := processes(t, eleven)
 	if got := lowered(t, tg, u, fs); got != order {
-		t.Errorf("eleven that wait go on as %s, want %s", got, order)
+		t.Errorf("eleven sent for later come as %s, want %s", got, order)
 	}
-	const two = pre + "export fn main() () receive Int { ignore(start(after(50, 1, self))); ignore(start(after(20, 2, self))); receive { k -> fmt.Println(k) } }"
+	same := strings.Replace(eleven, "k * 7 % 11 * 10", "20", 1)
+	const asked = "0; 1; 2; 3; 4; 5; 6; 7; 8; 9; 10"
+	tg, u, fs = processes(t, same)
+	if got := lowered(t, tg, u, fs); got != asked {
+		t.Errorf("eleven for one moment come as %s, want as they were asked for", got)
+	}
+	const two = pre + "export fn main() () receive Int { me = self\ntime.after(50, me, 1); time.after(20, me, 2); receive { k -> fmt.Println(k) } }"
 	in, one := both(two)
 	only(t, "in the world either comes first", in, "1", "2")
 	if one != "2" {
 		t.Errorf("the sooner is not first: %s", one)
 	}
-	const during = pre + "fn holds(to ∈ Address(Int)) () receive Int { clock.wait(30); fmt.Println(5); receive { n -> send(to, n) } }\nexport fn main() () receive Int { h = start(holds(self)); send(h, 7); receive { k -> fmt.Println(k) } }"
-	in, one = both(during)
-	only(t, "what is sent to one that waits stays", in, "5; 7")
-	const ever = pre + "fn beats(to ∈ Address(Int)) () { loop { clock.wait(1000); send(to, 1); again() } }\nexport fn main() () receive Int { ignore(start(beats(self))); receive { a -> receive { b -> { fmt.Println(a); fmt.Println(b) } } } }"
-	in, _ = both(ever)
-	only(t, "a loop whose rounds each wait has steps that end", in, "1; 1")
-	in, _ = both("use go/fmt\nuse clock\nexport fn main() () receive Int { me = self\nclock.later(20, fn() { send(me, 3) })\nreceive { k -> fmt.Println(k) } }")
-	only(t, "later", in, "3")
-	refused(t, "a time of no set", "use clock\nexport fn main() () { clock.wait(-1) }", "clock.wait's parameter ms is declared in 0..2^31-1, and a call passes -1")
+	const parts = pre + "set M = 'late(0..9) ∪ 'said(String, Int) ∪ 'no\nexport fn main() () receive M { me = self\ntime.after(20, me, 'said(\"a\", 4)); time.after(10, me, 'late(7)); send(me, 'no)\n" +
+		"receive { 'late(k) -> fmt.Println(k) }; receive { 'said(_, n) -> fmt.Println(n) }; receive { 'no -> fmt.Println(1) } }"
+	in, one = both(parts)
+	only(t, "what a message carries, and one left where it is meanwhile", in, "7; 4; 1")
+	if one != "7; 4; 1" {
+		t.Errorf("made into one function: %s", one)
+	}
+	const ever = pre + "export fn main() () receive 'tick ∪ 'no { me = self\ntime.after(1000, me, 'tick)\nloop n = 0 { receive { 'tick -> { time.after(1000, me, 'tick); fmt.Println(n); if n == 2 { () } else { again(n + 1) } } } } }"
+	in, one = both(strings.Replace(strings.Replace(ever, "receive 'tick ∪ 'no", "receive M", 1), pre, pre+"set M = 'tick ∪ 'no\n", 1))
+	only(t, "one that asks for the next", in, "0; 1; 2")
+	if one != "0; 1; 2" {
+		t.Errorf("one that asks for the next, made into one function: %s", one)
+	}
+	const dead = pre + "fn gone() () receive Int { () }\nexport fn main() () receive Int { me = self\ng = start(gone()); time.after(5, g, 1); time.after(9, me, 2); receive { k -> fmt.Println(k) } }"
+	in, one = both(dead)
+	only(t, "to one that has ended it is dropped", in, "2")
+	if one != "2" {
+		t.Errorf("to one that has ended, made into one function: %s", one)
+	}
+	refused(t, "a time of no set", pre+"export fn main() () receive Int { me = self\ntime.after(-1, me, 1) }", "time.after's parameter ms is declared in 0..2^31-1, and a call passes -1")
+	refused(t, "of a send that says one", pre+"export fn main() () receive Int { me = self\nsend(me, 1, -1) }", "send's parameter ms is declared in 0..2^31-1, and a call passes -1")
+	refused(t, "a time that is a text", pre+"export fn main() () receive Int { me = self\nsend(me, 1, \"a\") }", "in argument 3 of send")
+	refused(t, "four", pre+"export fn main() () receive Int { me = self\nsend(me, 1, 2, 3) }", "`send(a, m, ms)`; it is given 4 argument(s)")
+	refused(t, "a buffer of Go's, later", "use go/bytes\nset M = 'b(bytes.Buffer) ∪ 'no\nexport fn main() () receive M { me = self\nsend(me, 'b(bytes.NewBufferString(\"a\")), 5) }", "send gives another process a value, `go/bytes`.Buffer")
+	refused(t, "the word the clock's module had", "export fn main() { idle(4) }", "idle is not bound")
 	if !planted.Due(t) {
 		return
 	}
-	defer func() { ir.PlantLastIsSoonest, ir.PlantWokenByAny = false, false }()
+	defer func() { ir.PlantLastIsSoonest, ir.PlantTimesAlone = false, false }()
 	ir.PlantLastIsSoonest = true
 	tg, u, fs = processes(t, eleven)
 	if got := lowered(t, tg, u, fs); got == order {
 		t.Error("planted, the last put first, and the order is right still")
 	}
 	ir.PlantLastIsSoonest = false
-	ir.PlantWokenByAny = true
-	tg, u, fs = processes(t, during)
-	if got := lowered(t, tg, u, fs); got == "5; 7" {
-		t.Error("planted, any message ends a wait, and what was sent is there still")
+	ir.PlantTimesAlone = true
+	tg, u, fs = processes(t, same)
+	if got := lowered(t, tg, u, fs); got == asked {
+		t.Error("planted, the times alone, and those of one moment come as they were asked for")
 	}
 }

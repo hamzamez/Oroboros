@@ -15,8 +15,8 @@ const (
 	StartName   = "#start"
 	SendName    = "#send"
 	WatchName   = "#watch"
-	// WaitName is the clock's: the process does nothing for a time (lib/clock.oro).
-	WaitName = "#wait"
+	// AfterName is `send(a, m, ms)`: m goes to a, and arrives no sooner than ms thousandths of a second from now (ADR 0286).
+	AfterName = "#after"
 	// AddressType heads the set of who may be sent an element of M.
 	AddressType = "#address" // no name a target or a program writes: `mail.Address` is a set of Go's
 	AddressSet  = "Address"
@@ -80,8 +80,8 @@ var processWords = func() map[string]string {
 
 // processShown is processWords' inverse, for a message.
 func processShown(n string) (string, bool) {
-	if n == WaitName {
-		return "clock.wait", true
+	if n == AfterName {
+		return "send", true
 	}
 	for w, q := range processWords {
 		if q == n {
@@ -115,7 +115,7 @@ func receiveForm(t *Term, look ctorLookup) (*Term, error) {
 }
 
 // processNames are the operations of a process, as the core has them.
-var processNames = map[string]bool{ReceiveName: true, PassName: true, SelfName: true, StartName: true, SendName: true, WatchName: true, WaitName: true}
+var processNames = map[string]bool{ReceiveName: true, PassName: true, SelfName: true, StartName: true, SendName: true, WatchName: true, AfterName: true}
 
 // CheckProcesses is processes.md §3's judgement of who may take messages: `receive`, `self` and `watch` stand under a clause, a function with a clause is called under the same one
 // or begun by `start`, and what `start` is given is a call of a definition that answers `()`.

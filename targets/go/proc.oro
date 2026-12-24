@@ -14,11 +14,11 @@ module `proc/vec` {
     pub fn cut(T ⊆ Any) { fn(v ∈ Vec(T), n ∈ 0..2^63-1) () { host stmt "*${v} = (*${v})[:${n}]" } }
 }
 
-// The clock that only goes on, in microseconds since the program began, and the program's own wait (ir/timers.go).
+// The time, as the library's `time` says it (lib/time.oro): two clocks, and the program's own wait (ir/timers.go). Go's reading of the one that only goes on is a difference of two, so
+// it is from when the program began.
 module `proc/clock` {
     use go
-    pub set Origin = host "time.Time"
-    pub fn begin() (Origin) { host expr "time.Now()" import "time" }
-    pub fn micros(o ∈ Origin) (0..2^62) { host expr "int(time.Since(${o}).Microseconds())" import "time" }
-    pub fn pause(us ∈ 0..2^62) () { host stmt "time.Sleep(time.Duration(${us}) * time.Microsecond)" import "time" }
+    pub fn micros() (0..2^52-1) { host expr "micros()" import "time" "func micros() int {\n\treturn int(time.Since(micros_began).Microseconds())\n}\n\nvar micros_began = time.Now()" }
+    pub fn unix() (-(2^53)+1..2^53-1) { host expr "int(time.Now().UnixMilli())" import "time" }
+    pub fn pause(us ∈ 0..2^53-1) () { host stmt "time.Sleep(time.Duration(${us}) * time.Microsecond)" import "time" }
 }

@@ -36,10 +36,10 @@ module `proc/vec` {
     }
 }
 
-// The clock that only goes on, in microseconds, and the program's own wait (ir/timers.go): the system's, whose beginning is its own.
+// The time, as the library's `time` says it (lib/time.oro): two clocks, and the program's own wait (ir/timers.go), the system's.
 module `proc/clock` {
     use llvm/os as os
-    pub fn begin() (0..2^62) { 0 }
-    pub fn micros(o ∈ 0..2^62) (0..2^62) { os.micros() }
-    pub fn pause(us ∈ 0..2^62) (Bool) { os.pause(us) }
+    pub fn micros() (0..2^52-1) { os.micros() }
+    pub fn unix() (-(2^53)+1..2^53-1) { os.unix() }
+    pub fn pause(us ∈ 0..2^53-1) (Bool) { os.pause(us) }
 }

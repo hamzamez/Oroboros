@@ -396,7 +396,7 @@ func fromOutside(tg *emit.Target, f *Func, kept map[V]bool) error {
 						at = core.Where(line, f.Name) + ", "
 					}
 					err = fmt.Errorf("%s`%s` in a function the host calls later, or on another thread (%s): what is done there is outside every process, and a message from outside is not "+
-						"built yet (outside-research.md). A message after a time is `clock.later`'s", at, name, core.ShowSet(q))
+						"built yet (outside-research.md). A message after a time is `send(a, m, ms)`, which `time.after` writes", at, name, core.ShowSet(q))
 				}
 			}
 		}
@@ -412,9 +412,9 @@ func sendsIn(tg *emit.Target, r *Region) (name string, line int32) {
 			if s.Op != OCall || name != "" {
 				continue
 			}
-			for _, n := range []string{core.SendName, core.StartName, core.WatchName} {
+			for _, n := range []string{core.SendName, core.AfterName, core.StartName, core.WatchName} {
 				if strings.HasPrefix(s.Name, n+":") || s.Name == n {
-					name, line = strings.TrimPrefix(n, "#"), s.Line
+					name, line = core.ShowName(n), s.Line
 				}
 			}
 			if p, ok := tg.Prims.Get(s.Name); ok && p.Program && p.Sends {
@@ -434,7 +434,7 @@ func crosses(tg *emit.Target, f *Func) error {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op != OCall || err != nil || PlantCrossesUnasked || !strings.HasPrefix(s.Name, core.StartName+":") && !strings.HasPrefix(s.Name, core.SendName+":") {
+			if s.Op != OCall || err != nil || PlantCrossesUnasked || !strings.HasPrefix(s.Name, core.StartName+":") && !strings.HasPrefix(s.Name, core.SendName+":") && !strings.HasPrefix(s.Name, core.AfterName+":") {
 				continue
 			}
 			for _, a := range s.Args {

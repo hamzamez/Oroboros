@@ -1,0 +1,13 @@
+// WHAT IS KNOWN OF A CLOCK (ADR 0286): of two readings of the one that only goes on the later is not less, thousandths are of the same clock as millionths, and the wall's is of this age.
+// inputs: 0 1 2 3
+// expect: 111 211 311 411
+use time
+fn run(k ∈ 0..3) (Int) {
+    n = time.now()
+    a = time.micros()
+    steady = loop i = 0, last = a { i >= 1000 -> true; else -> { b = time.micros(); if b < last { false } else { again(i + 1, b) } } }
+    u = time.unix()
+    same = n <= a / 1000 && a / 1000 <= time.now()
+    now = 1700000000000 < u && u < 4000000000000
+    100 * (k + 1) + (if steady && same { 10 } else { 0 }) + (if now { 1 } else { 0 })
+}

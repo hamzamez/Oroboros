@@ -280,7 +280,7 @@ export fn main() () receive Int {
 
 <!-- gen go docs/book/code/processes/no-grow.oro -->
 ```
-oro: processes-count: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+oro: count: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
   + [0, +inf] in n + `…`, line 8
 ```
 
@@ -653,13 +653,15 @@ Inside `fn() { worker(j, self) }` the word `self` is still `main`'s address: a f
 
 ## 26.8 Time
 
-A process sometimes has to wait for the clock and not for a message: try again in a second,
-give up after five. The library's `clock` has two functions.
+A process sometimes has to do something at a time: try again in a second, give up after five.
+A time is told as everything else here is, by a message. The library's `time` sends one for
+later, and says what time it is.
 
 | | |
 |---|---|
-| `clock.wait(ms)` | this process goes on no sooner than `ms` milliseconds from now |
-| `clock.later(ms, act)` | `act` is done after `ms` milliseconds, by a process of its own; the caller goes on at once |
+| `time.after(ms, a, m)` | `m` is sent to `a`, and arrives no sooner than in `ms` milliseconds; the caller goes on at once |
+| `time.now()` | the milliseconds so far on a clock that only goes on: `time.now() - t` is how long it is since `t` |
+| `time.unix()` | the milliseconds since 1970 began, by the clock on the wall, which a person may set |
 
 The famous use is the question that may never be answered. A program asks a server for a page.
 The server may be slow, or dead. What the asker wants to say is "I will wait this long", and it
@@ -667,20 +669,19 @@ says it with two messages and a `receive`:
 
 <!-- file docs/book/code/processes/late.oro -->
 ```oro
-use clock
-use io
 use int
+use io
+use time
 
 set ToAsker = 'page(String) ∪ 'late
 
 fn server(takes ∈ 0..10000, to ∈ Address(ToAsker)) () {
-    clock.wait(takes)
-    send(to, 'page("read in " ++ int.decimal(takes)))
+    time.after(takes, to, 'page("read in " ++ int.decimal(takes)))
 }
 
 fn asks(name ∈ String, takes ∈ 0..10000, patience ∈ 0..10000, screen ∈ Address(String)) () receive ToAsker {
     ignore(start(server(takes, self)))
-    clock.later(patience, fn() { send(self, 'late) })
+    time.after(patience, self, 'late)
     receive {
         'page(text) -> send(screen, name ++ ": " ++ text)
         'late       -> send(screen, name ++ ": not in " ++ int.decimal(patience))
@@ -705,12 +706,12 @@ c: read in 100
 b: not in 300
 ```
 
-`asks` starts a server and, beside it, sets an alarm: `clock.later(patience, fn() { send(self,
-'late) })`. Then it waits for *either*. Its set has both messages, and whichever comes first
-decides. `a` and `c` get their pages. `b`'s server takes 1200 milliseconds and `b` has 300, so
-`'late` comes first.
+`asks` starts a server and, beside it, sets an alarm: `time.after(patience, self, 'late)`, a
+message to itself. Then it waits for *either*. Its set has both messages, and whichever comes
+first decides. `a` and `c` get their pages. `b`'s server takes 1200 milliseconds and `b` has 300,
+so `'late` comes first.
 
-**Nothing is stopped.** `b`'s server goes on, finishes, and sends its page to a process that
+**Nothing is stopped.** `b`'s page is still on its way when `b` ends. It comes to a process that
 has ended, where it is dropped. A process ends by its own act only. That is less than it
 sounds like: one that should not outlive another watches it and stops when told, as the
 workers of a group do.
@@ -757,7 +758,7 @@ export fn main() () receive 0..100 {
 
 <!-- gen go docs/book/code/processes/no-mean.oro -->
 ```
-oro: processes-mean, line 10: the message sent is in 0..100, which is not proven here
+oro: mean, line 10: the message sent is in 0..100, which is not proven here
   known: count <= 1000, 0 <= sum, 0 < count
   false at: count = 1, sum = 101
 ```
@@ -796,7 +797,7 @@ export fn main() () receive 0..100 {
 
 <!-- gen go docs/book/code/processes/mean.oro -->
 ```
-note: processes-mean: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: mean: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 <!-- run go docs/book/code/processes/mean.oro -->
@@ -1078,7 +1079,7 @@ including the one where it happens to pass.
   program ends with a failure that says so.
 - `supervise.keep(most, child)` begins a crashed child again, from nothing. Keep what must
   survive in a process that does little.
-- `clock.wait(ms)` and `clock.later(ms, act)` are the time. A thing that may come too late is
+- `time.after(ms, a, m)` sends for later, and to wait is to send oneself a message. A thing that may come too late is
   raced against a message to oneself.
 - A process's state is its own, so its loop's invariant is proven as any loop's, and a message
   is an input known by its set.
@@ -1097,8 +1098,8 @@ clause on the header
 ([0273](../decisions/0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md)); what
 `start` is given, and the supervisor as a definition
 ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md));
-the clock
-([0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md)); what may be
+a message for later
+([0286](../decisions/0286-a-message-may-be-sent-for-later.md)); what may be
 shared
 ([0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md));
 `remove`

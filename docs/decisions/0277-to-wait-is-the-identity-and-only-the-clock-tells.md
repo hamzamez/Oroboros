@@ -1,7 +1,7 @@
 # 0277 — To wait is the identity, and only the clock tells
 
 Date: 2026-12-24
-Status: Accepted by derivation, built; for hamza to read. Builds the clock [0273](0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md) item 5 leaves to the library.
+Status: Superseded in its items 1, 3 and 5 by [0286](0286-a-message-may-be-sent-for-later.md): a message is sent for later, and nothing waits but a `receive`. Items 2, 4 and 6 hold of it. Built the clock [0273](0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md) item 5 leaves to the library.
 
 ## Context
 

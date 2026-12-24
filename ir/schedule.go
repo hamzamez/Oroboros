@@ -102,8 +102,8 @@ type world struct {
 	cons map[string]V
 
 	saves, watches bool // a process may leave a message; one is watched
-	sleeps         bool // one waits for a time
-	origin, timers V    // when the program began, and those that wait: when each is to go on, and its name, the soonest first (timers.go)
+	delays         bool // a message is sent for later
+	timers, asked  V    // those messages, the soonest first, and how many there have been, in a table of one (timers.go)
 	head           int  // the words of a row before its places
 	left           map[string]V
 	links, loose   V                                                // what follows each of them, by number from 1, and the first of those free, in a table of one
@@ -260,7 +260,7 @@ func (w *world) measure() {
 			for i := range r.Stmts {
 				n, _ := opOf(&r.Stmts[i])
 				w.watches = w.watches || n == core.WatchName
-				w.sleeps = w.sleeps || n == core.WaitName
+				w.delays = w.delays || n == core.AfterName
 			}
 		})
 	}
@@ -311,9 +311,6 @@ func (w *world) measure() {
 				}
 			}
 		})
-	}
-	if w.sleeps {
-		w.ctor[wokenKey] = len(w.ctor) + 1
 	}
 	sort.Strings(w.classes)
 	w.classes = append([]string{word}, w.classes...)
@@ -541,7 +538,7 @@ func (w *world) write(m *Func) error {
 		}
 	}
 	w.free = w.vec("empty", word)
-	if w.saves || w.watches {
+	if w.saves || w.watches || w.delays {
 		w.left = map[string]V{}
 		for _, cl := range w.classes {
 			if w.msgs[cl] > 0 {
@@ -554,8 +551,9 @@ func (w *world) write(m *Func) error {
 	if w.watches {
 		w.crashed = w.vec("empty", word)
 	}
-	if w.sleeps {
-		w.origin, w.timers = w.call("proc/clock.begin"), w.vec("empty", word)
+	if w.delays {
+		w.timers, w.asked = w.vec("empty", word), w.vec("empty", word)
+		w.push(word, w.asked, w.zero(word))
 	}
 	mu := w.units[w.c.main]
 	w.f.Params = mu.f.Params
@@ -749,8 +747,8 @@ func (w *world) take(st *doing) {
 		done = over()
 	}
 	w.branch(done, func() { // the turn is over
-		if w.sleeps {
-			w.wakes()
+		if w.delays {
+			w.falls()
 		}
 		w.branch(w.op(OEq, w.vec("size", word, w.next[word]), w.zero(word)), func() {
 			s := w.add(Stmt{Op: OConst, Lit: core.Str("nothing can happen: every process waits for a message, and none is on its way"), Res: []V{w.fresh("string")}})
@@ -814,11 +812,7 @@ func (w *world) take(st *doing) {
 				for _, v := range sorted(e.need) {
 					u.is[v], u.kept[v] = w.keptIn(u, v), true
 				}
-				if e.woken && !PlantWokenByAny {
-					w.branch(w.op(OEq, w.vec("at", word, u.src[word], w.plus(b, msgCtor)), w.num(int64(w.ctor[wokenKey]))), func() { w.piece(u.arm()) }, func() { w.leaves(u.arm()) })
-					return
-				}
-				if e.kind == receives && !e.woken {
+				if e.kind == receives {
 					w.message(u, b)
 				}
 				w.piece(u)
@@ -1006,8 +1000,8 @@ func (w *world) stmt(t *doing, s Stmt, to func(V) V) {
 	case core.WatchName:
 		w.watched(t, w.tg.Prims.At(s.Name), args)
 		return
-	case core.WaitName:
-		w.sleep(t, args[0])
+	case core.AfterName:
+		w.later(w.tg.Prims.At(s.Name), args)
 		return
 	}
 	s.Args = args
@@ -1367,10 +1361,6 @@ func (w *world) jump(t *doing, j *jump, to func(V) V) {
 		if j.to != t.e {
 			w.vec("put", word, w.rowV[word], w.plus(w.at(t, word), rowAt), w.num(int64(j.to.code)))
 		}
-		if j.to.woken { // what it left before is not the clock's
-			w.goOn(t)
-			return
-		}
 		w.stopped(t)
 	case goTo:
 		w.taken(t)
@@ -1437,7 +1427,7 @@ func HasProcesses(f *Func) bool {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			switch n, _ := opOf(&r.Stmts[i]); n { // a name of the compiler's own begins so too, `#raw:…`, a call's lent out
-			case core.ReceiveName, core.SelfName, core.StartName, core.SendName, core.WatchName, core.WaitName:
+			case core.ReceiveName, core.SelfName, core.StartName, core.SendName, core.WatchName, core.AfterName:
 				found = true
 			}
 		}

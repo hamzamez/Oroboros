@@ -142,6 +142,7 @@ makes it real, and that is [g7](../derivations/g7-aliasing.md)'s open question.
 | `split-words` | **1** | with a conformance suite, as of 2026-08-15 |
 | `sqrt` | **1** | IEEE-754 requires correct rounding |
 | `dict-empty`, `dict-inc` | **1** behaviourally | impure; aliasing unchecked |
+| `proc/clock.micros`, `unix`, read as `time.micros`, `time.now` and `time.unix` | **1** by their laws alone | of two readings of `micros` the later is not less, on every target; `unix` is the wall's and has none. What is read is no function of the program, so no value of either is promised ([0286](../decisions/0286-a-message-may-be-sent-for-later.md); `gauntlet/differential/cases/time.oro`) |
 | `print-line` | **2** | `1`, `1`, `1.0` for the same value |
 | `num/*`, `logic.*` | **1** | within ±(2⁵³−1) for `int` |
 | `round(S, e, mode)`, `÷`, `sqrt` under a rounding, `round(S) { … }` | **1** | the language's (ADR 0086, 0188, [numbers.md](numbers.md)): `÷` exact on ℚ, and each a function of its arguments on every target, a rounding realized by a target declaration's `ensure` or by the compiler; conformance in numbers.md §8 |

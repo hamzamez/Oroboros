@@ -120,18 +120,17 @@ func (e *ev) processOp(name string, as []Val) (Val, bool) {
 		return e.sent(as), true
 	case core.WatchName:
 		return e.watched(as), true
-	case core.WaitName:
-		e.hostN++ // another process may have run
-		e.host(name, e.operation(name, emit.Prim{Args: []string{"int 0 2147483647"}, Result: core.UnitType}), as)
-		return tup{}, true
 	}
 	return nil, false
 }
 
-// sent is `send(a, m)`: m, an element of a's set, put at the end of what a's process is sent.
+// longest is the longest a message may be asked to take, in thousandths of a second: some 24 days.
+const longest = "int 0 2147483647"
+
+// sent is `send(a, m)`: m, an element of a's set, put at the end of what a's process is sent; and `send(a, m, ms)`, m sent no sooner than ms from now, by nobody the others are in order with.
 func (e *ev) sent(as []Val) Val {
-	if len(as) != 2 {
-		e.refuse("`send` takes two arguments, whom and what, `send(a, m)`, and is given %d", len(as))
+	if len(as) != 2 && len(as) != 3 {
+		e.refuse("`send` takes whom and what, `send(a, m)`, and may take after how many thousandths of a second, `send(a, m, ms)`; it is given %d argument(s)", len(as))
 	}
 	a, ok := e.read(as[0]).(dyn)
 	n := ""
@@ -148,8 +147,13 @@ func (e *ev) sent(as []Val) Val {
 	if e.cur.closed {
 		return tup{}
 	}
-	p := e.operation(core.SendName+":"+n, emit.Prim{Args: append([]string{e.p.Addressed(n)}, e.partsOf(n)...), Result: core.UnitType, Msg: e.messageOf(n)})
-	e.host(p.Name, p, append([]Val{a}, e.partsGiven(m, n)...))
+	name, sets, given := core.SendName, append([]string{e.p.Addressed(n)}, e.partsOf(n)...), append([]Val{a}, e.partsGiven(m, n)...)
+	if len(as) == 3 { // the time last: what stands before it is a send's
+		e.ofKind(as[2], longest, "in argument 3 of send")
+		name, sets, given = core.AfterName, append(sets, longest), append(given, e.intoSet(as[2], longest, "send", "ms"))
+	}
+	p := e.operation(name+":"+n, emit.Prim{Args: sets, Result: core.UnitType, Msg: e.messageOf(n)})
+	e.host(p.Name, p, given)
 	return tup{}
 }
 

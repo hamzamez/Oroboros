@@ -251,9 +251,9 @@ module go/syscall {
     pub fn Chmod(path ∈ bytestring, mode ∈ 0..2^32-1) (result.Result((), error)) { host expr "syscall.Chmod(${path}, uint32(${mode}))" import "syscall" }
     pub fn Rmdir(path ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rmdir(${path})" import "syscall" }
     pub fn Unlink(path ∈ bytestring) (result.Result((), error)) { host expr "syscall.Unlink(${path})" import "syscall" }
-    pub fn Rename(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rename(${from}, ${to})" import "syscall" }
-    pub fn Link(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Link(${from}, ${to})" import "syscall" }
-    pub fn Symlink(from ∈ bytestring, to ∈ bytestring) (result.Result((), error)) { host expr "syscall.Symlink(${from}, ${to})" import "syscall" }
+    pub fn Rename(oldpath ∈ bytestring, newpath ∈ bytestring) (result.Result((), error)) { host expr "syscall.Rename(${oldpath}, ${newpath})" import "syscall" }
+    pub fn Link(oldpath ∈ bytestring, newpath ∈ bytestring) (result.Result((), error)) { host expr "syscall.Link(${oldpath}, ${newpath})" import "syscall" }
+    pub fn Symlink(path ∈ bytestring, link ∈ bytestring) (result.Result((), error)) { host expr "syscall.Symlink(${path}, ${link})" import "syscall" }
     pub fn Chown(path ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) { host expr "syscall.Chown(${path}, ${uid}, ${gid})" import "syscall" }
     pub fn Lchown(path ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) { host expr "syscall.Lchown(${path}, ${uid}, ${gid})" import "syscall" }
     // the first bytes of the link's own text, as many as buf has room for; n is -1 where there is an error
@@ -278,7 +278,7 @@ module go/syscall {
 
     // A SOCKET'S OPTIONS, of the descriptor RawConn lends: an integer at a level (SOL_SOCKET, IPPROTO_TCP) and a name (SO_RCVBUF, TCP_NODELAY). Of a number that is no socket's, an error.
     // Go's descriptor is a Handle here, Windows' type: on another system it is an int, and this pair is not built
-    pub fn SetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, value ∈ -2^31..2^31-1) (result.Result((), error)) { host expr "syscall.SetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt}, ${value})" import "syscall" }
+    pub fn SetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1, value ∈ int32) (result.Result((), error)) { host expr "syscall.SetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt}, ${value})" import "syscall" }
     pub fn GetsockoptInt(fd ∈ go.Uintptr, level ∈ 0..2^31-1, opt ∈ 0..2^31-1) (result.Result(Word, error)) { host expr "syscall.GetsockoptInt(syscall.Handle(${fd}), ${level}, ${opt})" import "syscall" }
 
     // the options whose value is a record

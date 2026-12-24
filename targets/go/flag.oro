@@ -150,7 +150,7 @@ module go/flag {
     pub fn Set(name ∈ bytestring, value ∈ bytestring) (result.Result((), error)) { host expr "flag.Set(${name}, ${value})" import "flag" }
     pub fn Lookup(name ∈ bytestring) (Option(Flag)) { host expr "flag.Lookup(${name})" import "flag" }
     // a flag's usage with the name its text gives between back quotes, or its type's, "" for a bool's
-    pub fn UnquoteUsage(f ∈ Flag) (bytestring × bytestring) pure { host expr "flag.UnquoteUsage(${f})" import "flag" }
+    pub fn UnquoteUsage(flag ∈ Flag) (bytestring × bytestring) pure { host expr "flag.UnquoteUsage(${flag})" import "flag" }
 
     // "Visit visits the command-line flags in lexicographical order, calling fn for each. It visits only those flags that
     // have been set"; VisitAll every one

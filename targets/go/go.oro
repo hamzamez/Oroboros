@@ -1,16 +1,13 @@
 // The Go target. NO PORTABILITY CLAIM.
 //
-// Every name here is Go's own name with Go's own semantics. `go.+` is Go's `+`,
-// on Go's types, with Go's overflow. `go./` on integers truncates toward zero
+// Every name here is Go's own name with Go's own semantics. go.`+` is Go's `+`,
+// on Go's types, with Go's overflow. go.`/` on integers truncates toward zero
 // and panics on zero, because that is what Go does. Nothing is renamed to make
-// three hosts agree, because nothing here claims they do.
+// the hosts agree, because nothing here claims they do.
 //
-// This file is the target's HEADER: types and the
-// toolchain. The rest of the surface is one file per Go package, merged by
-// LoadTarget — targets are directories (docs/spec/target-files.md).
+// This file is the target's HEADER: types and the toolchain. The rest is one
+// file per Go package, a target being a directory (docs/spec/target-files.md).
 //
-// The portable layer it replaced, targets/portable-go.oro, was deleted in
-// portable-2026-09-29. See docs/spec/target-native.md §5 for what it cost.
 // WHAT THIS TARGET CAN STORE AN INTEGER IN, narrowest first (ADR 0003).
 // A range type selects the first one that CONTAINS it, and a table is the only
 // place the width is consulted -- a value read out of a byte array is an
@@ -35,9 +32,7 @@ repr 0..2^64-1 word
 set u64 = host "uint64"
 
 // How this target spells a table and a map: ONE declaration each, a type
-// constructor, where there used to be an entry per element type (tables.md
-// §10). `(array f64)` is Go's []float64, and every table a program holds is
-// one of these.
+// constructor (tables.md §10). `Array(F64)` is Go's []float64.
 set Array(A) = host "[]${A}"
 set Map(K, V) = host "map[${K}]${V}"
 // A cell a host writes is its address (spec/local.md §5): Go's pointer.
@@ -49,7 +44,7 @@ set String = host "string"
 // The HOST'S string, `go.bytestring`, is owned by module `go` (builtin.oro):
 // this realization is OURS, Σ* stored as UTF-8 (ADR 0030).
 // Ours is a subset of the host's, and the one edge between them points that
-// way; the way back is the decode `go.text`, never a coercion.
+// way; the way back is the decode `go.text`.
 axiom String ⊆ go.bytestring
 axiom F64 ⊆ go.float64
 set Bool = host "bool"
@@ -59,13 +54,13 @@ set error = host "error"
 // GO'S error IS 1 + E: nil, the absent point, lives in the type's own values.
 // That is a NICHE, declared once for the type (spec/errors.md §4.1), and every
 // fallible declaration reads its failure through it: a result declared
-// (result.Result T error) is Go's (T, error) composed with the retraction
-// r(t, nil) = ok t, r(t, e) = err e (emit/retract.go).
+// result.Result(T, error) is Go's (T, error) composed with the retraction
+// r(t, nil) = 'ok(t), r(t, e) = 'err(e) (emit/retract.go).
 repr error niche host expr "%s == nil"
 set Any = host "any"
 // GO'S `any` IS A TYPE; OURS IS NOT. The line above spells the language's
-// `any`, which is no type but the absence of a claim (target-files.md §2):
-// `(a any)` is filled in at each call by the argument's own type, and Go boxes
+// `Any`, which is no type but the absence of a claim (target-files.md §2):
+// `a ∈ Any` is filled in at each call by the argument's own type, and Go boxes
 // it at its own call. Go's `any` is the EMPTY INTERFACE, ∃X. X, a box holding
 // a value and its type, and a value of it is ONE type, so a table of them is
 // an ordinary table: `[]any{42, "x"}`. It is `Value` here. An interface with
@@ -81,8 +76,8 @@ axiom Any ⊆ go.Value
 // level), so `int32` MEANS the interval and δ erases the name before anything
 // downstream sees it. `int64` is the word itself (ADR 0026), so a host
 // `int64` is a machine word here and never arbitrary precision; Go's plain
-// `int` is the `(type int …)` above, which realizes the language's `int` in
-// that same word. A template passes an `int64` argument as `int64(%s)` and
+// `int` is `set Int` above, which realizes the language's `Int` in that same
+// word. A template passes an `int64` argument as `int64(%s)` and
 // receives an `int64` result as `int(…)`, exactly as it does for `int32`.
 set int8 = -128..127
 set int16 = -32768..32767
@@ -94,11 +89,9 @@ set uint32 = 0..2^32-1
 // U itself, which this target realizes natively as `uint64` (ADR 0026 (10)).
 set uint64 = 0..2^64-1
 
-// A GO map[string]int, which the language's map cannot be: its keys are
-// integers (maps.md), and these are Go's strings. The host type builtin.oro's
-// map operations take. The per-element-type slice names that stood here
-// (slice-int … slice-any) were removed in gotarget-2026-09-30: `(array V)`
-// above is every one of them.
+// A GO map[string]int as Go has it: it grows as it is written, and an absent key
+// reads 0, where the language's `Map(K, V)` has a capacity and reads an Option
+// (maps.md). It is what builtin.oro's map operations take.
 set map_string_int = host "map[string]int"
 
 // Restricting a container to a known length, so Go's own bounds-check
@@ -112,14 +105,8 @@ repr segment host "${b}[${lo}:${hi}:${hi}]"
 repr segment(read) host "${b}[${lo}:${hi}]"
 
 build "go build -o %s %s"
-// THE STRUCTURAL SET IS ZERO. `if`, `let` and `loop` are the LANGUAGE's and are
-// injected into every target; declaring one is an error. The backend implements
-// them, which is where an implementation belongs — a construct promoted to the
-// language works on every target and the compiler finds the form.
-//
-// `fold-range` and `fold-range2` are absent because `loop` subsumes both
-// (ADR 0015), and the language's tables — `(array V)`, application, `len`,
-// `build`, `set` — are injected like the rest (tables.md).
+// `if`, a binding, `loop`, and the tables' `Array(V)`, `t[i]` and `len` are the
+// LANGUAGE's, on every target, and are declared by none (tables.md).
 
 // THE DOUBLE WORD'S PARAMETER (targets/theory/double.oro, iota-research §3.1): its digit's width, and whether the host multiplies two digits into two.
 module dbl/e {

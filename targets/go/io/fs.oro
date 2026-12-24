@@ -213,7 +213,7 @@ module go/io/fs {
         // what the file system said of it, in a box, or Go's nil
         pub fn Sys(self ∈ FileInfo) (go.Value) pure { host expr "${self}.Sys()" }
         pub fn Name(self ∈ FileInfo) (bytestring) pure { host expr "${self}.Name()" }
-        pub fn Size(self ∈ FileInfo) (int64) pure { host expr "${self}.Size()" }
+        pub fn Size(self ∈ FileInfo) (-2^63..2^63-1) pure { host expr "${self}.Size()" }
         pub fn Mode(self ∈ FileInfo) (FileMode) pure { host expr "${self}.Mode()" }
         pub fn IsDir(self ∈ FileInfo) (Bool) pure { host expr "${self}.IsDir()" }
         pub fn ModTime(self ∈ FileInfo) (`go/time`.Time) pure { host expr "${self}.ModTime()" }

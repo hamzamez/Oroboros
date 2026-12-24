@@ -54,8 +54,8 @@ module go/crypto/sha3 {
     pub fn New512() (SHA3) { host expr "sha3.New512()" import "crypto/sha3" }
     pub fn NewSHAKE128() (SHAKE) { host expr "sha3.NewSHAKE128()" import "crypto/sha3" }
     pub fn NewSHAKE256() (SHAKE) { host expr "sha3.NewSHAKE256()" import "crypto/sha3" }
-    pub fn NewCSHAKE128(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) ensure n' == n && n' ↦ _ && s' == s && s' ↦ _ { host expr "sha3.NewCSHAKE128(${n}, ${s})" import "crypto/sha3" }
-    pub fn NewCSHAKE256(n ∈ Array(0..255), s ∈ Array(0..255)) (SHAKE) ensure n' == n && n' ↦ _ && s' == s && s' ↦ _ { host expr "sha3.NewCSHAKE256(${n}, ${s})" import "crypto/sha3" }
+    pub fn NewCSHAKE128(N ∈ Array(0..255), S ∈ Array(0..255)) (SHAKE) ensure N' == N && N' ↦ _ && S' == S && S' ↦ _ { host expr "sha3.NewCSHAKE128(${N}, ${S})" import "crypto/sha3" }
+    pub fn NewCSHAKE256(N ∈ Array(0..255), S ∈ Array(0..255)) (SHAKE) ensure N' == N && N' ↦ _ && S' == S && S' ↦ _ { host expr "sha3.NewCSHAKE256(${N}, ${S})" import "crypto/sha3" }
 
     module SHA3 {
         use result
@@ -69,9 +69,9 @@ module go/crypto/sha3 {
         pub fn Reset(self ∈ SHA3) (SHA3) { host stmt "${self}.Reset()" }
         pub fn Size(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.Size()" }
         pub fn BlockSize(self ∈ SHA3) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
-        // b' = b ++ the state's encoding
-        pub fn AppendBinary(self ∈ SHA3, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) {
-            host expr "${self}.AppendBinary(${b})"
+        // p' = p ++ the state's encoding
+        pub fn AppendBinary(self ∈ SHA3, p ∈ Array(0..255) inout) (p' ∈ Array(0..255), r ∈ result.Result((), error)) {
+            host expr "${self}.AppendBinary(${p})"
         }
         pub fn MarshalBinary(self ∈ SHA3) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }
         pub fn UnmarshalBinary(self ∈ SHA3, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {
@@ -91,9 +91,9 @@ module go/crypto/sha3 {
         }
         pub fn Reset(self ∈ SHAKE) (SHAKE) { host stmt "${self}.Reset()" }
         pub fn BlockSize(self ∈ SHAKE) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
-        // b' = b ++ the state's encoding
-        pub fn AppendBinary(self ∈ SHAKE, b ∈ Array(0..255) inout) (b' ∈ Array(0..255), r ∈ result.Result((), error)) {
-            host expr "${self}.AppendBinary(${b})"
+        // p' = p ++ the state's encoding
+        pub fn AppendBinary(self ∈ SHAKE, p ∈ Array(0..255) inout) (p' ∈ Array(0..255), r ∈ result.Result((), error)) {
+            host expr "${self}.AppendBinary(${p})"
         }
         pub fn MarshalBinary(self ∈ SHAKE) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }
         pub fn UnmarshalBinary(self ∈ SHAKE, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ {

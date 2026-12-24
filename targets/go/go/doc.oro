@@ -36,8 +36,8 @@ module go/go/doc {
     // the mode a set of the three flags, an integer that is their sum
     pub fn New(pkg ∈ `go/go/ast`.Package, importPath ∈ bytestring, mode ∈ 0..7) (Package) { host expr "doc.New(${pkg}, ${importPath}, doc.Mode(${mode}))" import "go/doc" }
     // an error where a file is not of fset, or is not named .go; the _test.go files give the examples
-    pub fn NewFromFiles(fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), importPath ∈ bytestring, mode ∈ 0..7) (result.Result(Package, error)) ensure files' == files {
-        host expr "doc.NewFromFiles(${fset}, ${files}, ${importPath}, doc.Mode(${mode}))" import "go/doc"
+    pub fn NewFromFiles(fset ∈ `go/go/token`.FileSet, files ∈ Array(`go/go/ast`.File), importPath ∈ bytestring, opts ∈ 0..7) (result.Result(Package, error)) ensure files' == files {
+        host expr "doc.NewFromFiles(${fset}, ${files}, ${importPath}, doc.Mode(${opts}))" import "go/doc"
     }
     // the examples of test files, sorted by name; each holds a part of its file's tree
     pub fn Examples(testFiles ∈ Array(`go/go/ast`.File)) (r ∈ Array(Example)) variadic ensure testFiles' == testFiles && testFiles' ↦ _ && r ↦ _ { host expr "doc.Examples(${testFiles}...)" import "go/doc" }

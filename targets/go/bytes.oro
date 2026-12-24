@@ -178,7 +178,7 @@ module go/bytes {
     pub fn ToValidUTF8(s ∈ Array(0..255), replacement ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "bytes.ToValidUTF8(${s}, ${replacement})" import "bytes"
     }
-    pub fn Runes(s ∈ Array(0..255)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) && r ↦ _ {
+    pub fn Runes(s ∈ Array(0..255)) (r ∈ Array(int32)) pure ensure len(r) <= len(s) && r ↦ _ {
         host expr "bytes.Runes(${s})" import "bytes"
     }
     pub fn Repeat(b ∈ Array(0..255), count ∈ Word) (r ∈ Array(0..255)) pure where count >= 0 && (count < 2^15 || len(b) * count <= 2^63 - 1) ensure r ↦ _ { // strings' Repeat

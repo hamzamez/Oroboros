@@ -76,9 +76,9 @@ module go/crypto/ecdsa {
         pub fn D(self ∈ `go/crypto/ecdsa`.PrivateKey) (big) pure { host expr "${self}.D" }
         pub fn Public(self ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
         pub fn Equal(self ∈ `go/crypto/ecdsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" }
-        pub fn Sign(self ∈ `go/crypto/ecdsa`.PrivateKey, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
+        pub fn Sign(self ∈ `go/crypto/ecdsa`.PrivateKey, random ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure digest' == digest && digest' ↦ _ && r ↦ _ {
-            host expr "${self}.Sign(${rand}, ${digest}, ${opts})"
+            host expr "${self}.Sign(${random}, ${digest}, ${opts})"
         }
         pub fn ECDH(self ∈ `go/crypto/ecdsa`.PrivateKey) (result.Result(`go/crypto/ecdh`.PrivateKey, error)) pure { host expr "${self}.ECDH()" }
         // the curve, and its operations as Go promotes them

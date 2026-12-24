@@ -45,8 +45,8 @@ module go/runtime/pprof {
         pub fn Name(self ∈ Profile) (bytestring) pure { host expr "${self}.Name()" }
         pub fn Count(self ∈ Profile) (Word) { host expr "${self}.Count()" }
         pub fn WriteTo(self ∈ Profile, w ∈ `go/io`.Writer, debug ∈ Word) (result.Result((), error)) { host expr "${self}.WriteTo(${w}, ${debug})" }
-        // The stack that adds x, kept until x is removed; only a program's own profile. Panics where x is there, and of one of Go's six
-        pub fn Add(self ∈ Profile, x ∈ go.Value, skip ∈ Word) (Profile) { host stmt "${self}.Add(${x}, ${skip})" }
-        pub fn Remove(self ∈ Profile, x ∈ go.Value) (Profile) { host stmt "${self}.Remove(${x})" }
+        // The stack that adds value, kept until it is removed; only a program's own profile. Panics where it is there, and of one of Go's six
+        pub fn Add(self ∈ Profile, value ∈ go.Value, skip ∈ Word) (Profile) { host stmt "${self}.Add(${value}, ${skip})" }
+        pub fn Remove(self ∈ Profile, value ∈ go.Value) (Profile) { host stmt "${self}.Remove(${value})" }
     }
 }

@@ -106,15 +106,15 @@ module go/bufio {
     pub fn NewScanner(r ∈ `go/io`.Reader) (s ∈ Scanner) ensure s ↦ _ {
         host expr "bufio.NewScanner(${r})" import "bufio"
     }
-    // A buffer of the default size, 4096 bytes. The result is r itself where r is already a *bufio.Reader of at least that size, so it is not said to be new.
-    pub fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "bufio.NewReader(${r})" import "bufio" }
+    // A buffer of the default size, 4096 bytes. The result is rd itself where rd is already a *bufio.Reader of at least that size, so it is not said to be new.
+    pub fn NewReader(rd ∈ `go/io`.Reader) (Reader) { host expr "bufio.NewReader(${rd})" import "bufio" }
     // The default size, 4096 bytes.
     pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "bufio.NewWriter(${w})" import "bufio" }
     // A reader's buffer is max(size, 16) bytes, a writer's size bytes, 4096 when
-    // size <= 0; each is r (w) itself when that is already one of at least the
+    // size <= 0; each is rd (w) itself when that is already one of at least the
     // size. Go panics on a size past 2⁴⁸, the most a slice may have.
-    pub fn NewReaderSize(r ∈ `go/io`.Reader, size ∈ Word) (Reader) where size <= 2^47 {
-        host expr "bufio.NewReaderSize(${r}, ${size})" import "bufio"
+    pub fn NewReaderSize(rd ∈ `go/io`.Reader, size ∈ Word) (Reader) where size <= 2^47 {
+        host expr "bufio.NewReaderSize(${rd}, ${size})" import "bufio"
     }
     pub fn NewWriterSize(w ∈ `go/io`.Writer, size ∈ Word) (Writer) where size <= 2^47 {
         host expr "bufio.NewWriterSize(${w}, ${size})" import "bufio"

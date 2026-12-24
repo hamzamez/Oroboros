@@ -301,10 +301,10 @@ module go/database/sql {
     }
     module NullInt32 {
         use result
-        pub fn Of(v ∈ -2^31..2^31-1, valid ∈ Bool) (NullInt32) pure { host expr "sql.NullInt32{Int32: int32(${v}), Valid: ${valid}}" import "database/sql" }
+        pub fn Of(v ∈ int32, valid ∈ Bool) (NullInt32) pure { host expr "sql.NullInt32{Int32: int32(${v}), Valid: ${valid}}" import "database/sql" }
         pub fn Scan(value ∈ go.Value) (result.Result(NullInt32, error)) { host expr "func() (n sql.NullInt32, err error) { err = n.Scan(${value}); return n, err }()" import "database/sql" }
         pub fn Value(self ∈ NullInt32) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.Value()" }
-        pub fn get(self ∈ NullInt32) (Option(-2^31..2^31-1)) pure { host expr "${self}.Int32, ${self}.Valid" comma_ok }
+        pub fn get(self ∈ NullInt32) (Option(int32)) pure { host expr "${self}.Int32, ${self}.Valid" comma_ok }
     }
     module NullInt64 {
         use result

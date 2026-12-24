@@ -114,11 +114,11 @@ module go/slices {
             ensure cmp' ↦ _ && (r <= len(x) && (found ⇒ r < len(x))) {
         host expr "slices.BinarySearchFunc(${x}, ${target}, ${cmp})" import "slices"
     }
-    // Each pair of elements in turn: the arrow over a and b (j.md §2.4, ADR
-    // 0175), x an element of a and y of b, at most len(a) calls
-    pub fn EqualFunc(a ∈ Array(Word), b ∈ Array(Word),
-        eq ∈ fn(x ∈ elems(a), y ∈ elems(b)) (r ∈ Bool) ordered calls 0..len(a)) (Bool) pure ensure eq' ↦ _ {
-        host expr "slices.EqualFunc(${a}, ${b}, ${eq})" import "slices"
+    // Each pair of elements in turn: the arrow over s1 and s2 (j.md §2.4, ADR
+    // 0175), x an element of s1 and y of s2, at most len(s1) calls
+    pub fn EqualFunc(s1 ∈ Array(Word), s2 ∈ Array(Word),
+        eq ∈ fn(x ∈ elems(s1), y ∈ elems(s2)) (r ∈ Bool) ordered calls 0..len(s1)) (Bool) pure ensure eq' ↦ _ {
+        host expr "slices.EqualFunc(${s1}, ${s2}, ${eq})" import "slices"
     }
 
     pub fn Concat(slices ∈ Array(Array(Word))) (r ∈ Array(Word)) pure variadic ensure slices' ↦ _ && r ↦ _ {

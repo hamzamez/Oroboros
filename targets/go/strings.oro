@@ -7,26 +7,26 @@
 // monoid B* over bytes, with concatenation and "". Ours is Σ*, the free monoid
 // over Unicode scalar values, held as its UTF-8 encoding V = enc(Σ*) ⊆ B*
 // (ADR 0030). So every parameter here is the host's `bytestring`, and ours is
-// accepted for nothing (`string ≤ bytestring`). A result is ours only where the
+// accepted for nothing (`String ⊆ go.bytestring`). A result is ours only where the
 // host maps EVERY input into V, and that was measured, not assumed.
 //
-// - PREDICATES are subsets of B* × B*: Contains s t ⇔ ∃u v. s = u·t·v,
-//   HasPrefix s p ⇔ ∃v. s = p·v, HasSuffix symmetrically. EqualFold is Unicode's
+// - PREDICATES are subsets of B* × B*: Contains(s, t) ⇔ ∃u v. s = u·t·v,
+//   HasPrefix(s, p) ⇔ ∃v. s = p·v, HasSuffix symmetrically. EqualFold is Unicode's
 //   simple case folding, an equivalence relation.
-// - INDEXES are byte offsets: Index s t = min { i : s[i, i+|t|) = t }, or −1.
+// - INDEXES are byte offsets: Index(s, t) = min { i : s[i, i+|t|) = t }, or −1.
 //   So every index is in [−1, |s|] ⊆ [−1, 2^63 − 1], which is declared.
 // - CUT is the factorisation s = before·sep·after at sep's first occurrence:
 //   found ⇒ s = before ++ sep ++ after, and ¬found ⇒ (s, "", false). CutPrefix
 //   and CutSuffix are the one-sided halves, CutLast the last occurrence.
-// - SPLIT AND JOIN: Join (Split s sep) sep = s for sep ≠ "", so Split is a
+// - SPLIT AND JOIN: Join(Split(s, sep), sep) = s for sep ≠ "", so Split is a
 //   section and Join its retraction. Fields splits on maximal runs of
 //   unicode.IsSpace, which is GO's definition of space, and yields no empty field.
 // - THE CASE MAPS ToLower, ToUpper, ToTitle and Title go through strings.Map,
 //   which re-encodes an invalid byte as U+FFFD, so each is a map B* → V: its
-//   result is ours, `string`. Measured on 1,011,155 inputs (every string of up to
+//   result is ours, `String`. Measured on 1,011,155 inputs (every string of up to
 //   three bytes over an alphabet of invalid and case-mapped bytes, and a million
 //   random ones): no invalid output, where the control, TrimSpace, gave 832,506
-//   (gotarget-2026-09-30). ToValidUTF8 s r is in V exactly when r is, so its
+//   (gotarget-2026-09-30). ToValidUTF8(s, r) is in V exactly when r is, so its
 //   replacement is declared ours.
 // - Everything else can hand back invalid bytes it was given — Trim cuts at a
 //   byte, Split at a separator — so its result is the host's.
@@ -36,9 +36,8 @@
 //   NewReplacer takes the pairs FLATTENED, old₁ new₁ old₂ new₂ …, as a variadic,
 //   ...string, which is the free monoid B** on strings: inside the function its
 //   value is a []string, and Go's own spread f(s...) passes one unchanged. So
-//   it is ONE declaration over a table, Array(bytestring), every length at
-//   once, and not a family of restrictions as fmt's ...any needs
-//   (variadic-2026-10-08). The table is shared, not copied, and that is sound
+//   it is ONE declaration over a table, Array(bytestring), every length at once
+//   (spec/variadic.md). The table is shared, not copied, and that is sound
 //   because Go copies it and never writes it (`append([]string(nil),
 //   oldnew...)`). Its precondition is the flattening's: an even count, or Go
 //   panics. A Replacer is immutable after construction and has no declared
@@ -51,7 +50,7 @@
 //
 // THE ITERATORS are declared below, each its Seq applied to the yield.
 // The functions taking a func(rune) bool or func(rune) rune are callbacks
-// during the call (ADR 0143), declared below by hand. Their arrow carries no
+// during the call (ADR 0143). Their arrow carries no
 // marker, so the λ is pure: FieldsFunc "makes no guarantees about the order in
 // which it calls f" and assumes f returns the same value for a given c, which a
 // pure λ does. ToLowerSpecial and its kin take unicode's SpecialCase
@@ -69,7 +68,7 @@ module go/strings {
     pub fn ContainsAny(s ∈ bytestring, chars ∈ bytestring) (Bool) pure {
         host expr "strings.ContainsAny(${s}, ${chars})" import "strings"
     }
-    pub fn ContainsRune(s ∈ bytestring, r ∈ -2^31..2^31-1) (Bool) pure {
+    pub fn ContainsRune(s ∈ bytestring, r ∈ int32) (Bool) pure {
         host expr "strings.ContainsRune(${s}, int32(${r}))" import "strings"
     }
     pub fn HasPrefix(s ∈ bytestring, prefix ∈ bytestring) (Bool) pure {
@@ -104,7 +103,7 @@ module go/strings {
     pub fn IndexByte(s ∈ bytestring, c ∈ 0..255) (-1..2^63-1) pure {
         host expr "strings.IndexByte(${s}, uint8(${c}))" import "strings"
     }
-    pub fn IndexRune(s ∈ bytestring, r ∈ -2^31..2^31-1) (-1..2^63-1) pure {
+    pub fn IndexRune(s ∈ bytestring, r ∈ int32) (-1..2^63-1) pure {
         host expr "strings.IndexRune(${s}, int32(${r}))" import "strings"
     }
     pub fn LastIndex(s ∈ bytestring, substr ∈ bytestring) (-1..2^63-1) pure {
@@ -301,7 +300,7 @@ module go/strings {
         // w₁·…·wₙ, as bytes: WriteByte can write any byte, so the host's string.
         pub fn String(self ∈ Builder) (bytestring) { host expr "${self}.String()" import "strings" }
         // The error is always nil and the count is what was written (Go's source),
-        // so the honest error factor is 1: these four keep (option error), the
+        // so the honest error factor is 1: these four keep Option(error), the
         // host's spelling of it, which may be ignored, where every other partial
         // success has the relevant 1 + E (spec/errors.md §4.3).
         pub fn Write(self ∈ Builder, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) ensure p' == p && p' ↦ _ {
@@ -310,7 +309,7 @@ module go/strings {
         pub fn WriteByte(self ∈ Builder, c ∈ 0..255) (Option(error)) {
             host expr "${self}.WriteByte(uint8(${c}))" import "strings"
         }
-        pub fn WriteRune(self ∈ Builder, r ∈ -2^31..2^31-1) (1..4 × Option(error)) {
+        pub fn WriteRune(self ∈ Builder, r ∈ int32) (1..4 × Option(error)) {
             host expr "${self}.WriteRune(int32(${r}))" import "strings"
         }
         pub fn WriteString(self ∈ Builder, s ∈ bytestring) (0..2^63-1 × Option(error)) {

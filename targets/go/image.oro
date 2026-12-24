@@ -71,8 +71,8 @@ module go/image {
     pub YCbCrSubsampleRatio411 ∈ set { 4 } = host "int(image.YCbCrSubsampleRatio411)" import "image"
     pub YCbCrSubsampleRatio410 ∈ set { 5 } = host "int(image.YCbCrSubsampleRatio410)" import "image"
 
-    pub fn Pt(x ∈ Word, y ∈ Word) (p ∈ Point) pure ensure p ↦ _ && `go/image/Point`.X(p) == x && `go/image/Point`.Y(p) == y {
-        host expr "image.Pt(${x}, ${y})" import "image"
+    pub fn Pt(X ∈ Word, Y ∈ Word) (p ∈ Point) pure ensure p ↦ _ && `go/image/Point`.X(p) == X && `go/image/Point`.Y(p) == Y {
+        host expr "image.Pt(${X}, ${Y})" import "image"
     }
     pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (r ∈ Rectangle) pure
             ensure r ↦ _ && (x0 <= x1 && x1 - x0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x1 - x0) && (x1 <= x0 && x0 - x1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x0 - x1) &&
@@ -91,13 +91,13 @@ module go/image {
     pub fn NewGray16(r ∈ Rectangle) (m ∈ Gray16) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 ensure m ↦ _ && r' ↦ _ { host expr "image.NewGray16(${r})" import "image" }
     pub fn NewCMYK(r ∈ Rectangle) (m ∈ CMYK) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 ensure m ↦ _ && r' ↦ _ { host expr "image.NewCMYK(${r})" import "image" }
     pub fn NewPaletted(r ∈ Rectangle, p ∈ color.Palette) (Paletted) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 { host expr "image.NewPaletted(${r}, ${p})" import "image" }
-    pub fn NewYCbCr(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ YCbCr) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
+    pub fn NewYCbCr(r ∈ Rectangle, subsampleRatio ∈ 0..5) (m ∈ YCbCr) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
             `go/image/Rectangle`.MaxX(r) <= 2^62 && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
-        host expr "image.NewYCbCr(${r}, image.YCbCrSubsampleRatio(${ratio}))" import "image"
+        host expr "image.NewYCbCr(${r}, image.YCbCrSubsampleRatio(${subsampleRatio}))" import "image"
     }
-    pub fn NewNYCbCrA(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ NYCbCrA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
+    pub fn NewNYCbCrA(r ∈ Rectangle, subsampleRatio ∈ 0..5) (m ∈ NYCbCrA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) <= 2^22 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) <= 2^22 &&
             `go/image/Rectangle`.MaxX(r) <= 2^62 && `go/image/Rectangle`.MaxY(r) <= 2^62 ensure m ↦ _ && r' ↦ _ {
-        host expr "image.NewNYCbCrA(${r}, image.YCbCrSubsampleRatio(${ratio}))" import "image"
+        host expr "image.NewNYCbCrA(${r}, image.YCbCrSubsampleRatio(${subsampleRatio}))" import "image"
     }
     // the image of one colour everywhere, the constant function, and the package's four
     pub fn NewUniform(c ∈ color.Color) (Uniform) { host expr "image.NewUniform(${c})" import "image" }
@@ -376,7 +376,7 @@ module go/image {
         pub fn Set(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.Paletted) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
         pub fn SetRGBA64(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image`.Paletted) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image" }
         pub fn ColorIndexAt(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (0..255) pure { host expr "int(${self}.ColorIndexAt(${x}, ${y}))" import "image" }
-        pub fn SetColorIndex(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, i ∈ 0..255) (`go/image`.Paletted) { host stmt "${self}.SetColorIndex(${x}, ${y}, uint8(${i}))" import "image" }
+        pub fn SetColorIndex(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, index ∈ 0..255) (`go/image`.Paletted) { host stmt "${self}.SetColorIndex(${x}, ${y}, uint8(${index}))" import "image" }
         pub fn SubImage(self ∈ `go/image`.Paletted, r ∈ Rectangle) (Image) pure { host expr "${self}.SubImage(${r})" import "image" }
         pub fn Opaque(self ∈ `go/image`.Paletted) (Bool) pure { host expr "${self}.Opaque()" import "image" }
         pub fn PixOffset(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (Word) pure { host expr "${self}.PixOffset(${x}, ${y})" import "image" }

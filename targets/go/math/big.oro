@@ -51,7 +51,7 @@ module go/math/big {
     pub set Accuracy = -128..127
     // the largest base Text and SetString take: 10 digits and 52 letters
     pub MaxBase ∈ set { 62 } = host "big.MaxBase" import "math/big"
-    pub fn NewInt(x ∈ Word) (big) pure { host expr "big.NewInt(int64(${x}))" import "math/big" }
+    pub fn NewInt(x ∈ -2^63..2^63-1) (big) pure { host expr "big.NewInt(int64(${x}))" import "math/big" }
     // the Jacobi symbol (x/y), y odd; Go panics on an even y
     pub fn Jacobi(x ∈ big, y ∈ big) (-1..1) pure where y % 2 != 0 { host expr "big.Jacobi(${x}, ${y})" import "math/big" }
 
@@ -127,7 +127,7 @@ module go/math/big {
         pub fn Exp(x ∈ big, y ∈ big, m ∈ big) (big) pure where y >= 0 { host expr "new(big.Int).Exp(${x}, ${y}, ${m})" import "math/big" }
         // C(n, k), and the product of a..b
         pub fn Binomial(n ∈ Word, k ∈ Word) (big) pure { host expr "new(big.Int).Binomial(int64(${n}), int64(${k}))" import "math/big" }
-        pub fn MulRange(a ∈ Word, b ∈ Word) (big) pure { host expr "new(big.Int).MulRange(int64(${a}), int64(${b}))" import "math/big" }
+        pub fn MulRange(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (big) pure { host expr "new(big.Int).MulRange(int64(${a}), int64(${b}))" import "math/big" }
         // (d, x, y): d = gcd(a, b) = xa + yb, Bézout's identity; the out parameters are results
         pub fn GCD(a ∈ big, b ∈ big) (big × big × big) pure {
             host expr "func() (*big.Int, *big.Int, *big.Int) { x, y := new(big.Int), new(big.Int); return new(big.Int).GCD(x, y, ${a}, ${b}), x, y }()" import "math/big"
@@ -147,7 +147,7 @@ module go/math/big {
         }
         // the inclusions, and the identity
         pub fn Set(x ∈ big) (big) pure { host expr "new(big.Int).Set(${x})" import "math/big" }
-        pub fn SetInt64(x ∈ Word) (big) pure { host expr "new(big.Int).SetInt64(int64(${x}))" import "math/big" }
+        pub fn SetInt64(x ∈ -2^63..2^63-1) (big) pure { host expr "new(big.Int).SetInt64(int64(${x}))" import "math/big" }
         pub fn SetUint64(x ∈ 0..2^64-1) (big) pure { host expr "new(big.Int).SetUint64(uint64(${x}))" import "math/big" }
         // the magnitude's big-endian bytes read back
         pub fn SetBytes(buf ∈ Array(0..255)) (big) pure ensure buf' ↦ _ { host expr "new(big.Int).SetBytes(${buf})" import "math/big" }
@@ -189,7 +189,7 @@ module go/math/big {
         pub fn ProbablyPrime(self ∈ big, n ∈ Word) (Bool) pure where n >= 0 { host expr "${self}.ProbablyPrime(int(${n}))" import "math/big" }
         pub fn IsInt64(self ∈ big) (Bool) pure { host expr "${self}.IsInt64()" import "math/big" }
         pub fn IsUint64(self ∈ big) (Bool) pure { host expr "${self}.IsUint64()" import "math/big" }
-        pub fn Int64(self ∈ big) (Word) pure { host expr "${self}.Int64()" import "math/big" }
+        pub fn Int64(self ∈ big) (-2^63..2^63-1) pure { host expr "${self}.Int64()" import "math/big" }
         pub fn Uint64(self ∈ big) (0..2^64-1) pure { host expr "${self}.Uint64()" import "math/big" }
         // the numeral in base b, 2..62
         pub fn Text(self ∈ big, base ∈ Word) (bytestring) pure where base >= 2 && base <= 62 { host expr "${self}.Text(int(${base}))" import "math/big" }
@@ -218,15 +218,15 @@ module go/math/big {
     // x's sign, which only the host can say (ADR 0200): ℚ has no zero divisors, so what is not 0 is known through the field's operations
     pub fn sign(x ∈ Rat) (-1..1)
     // a/b in lowest terms; Go panics on a denominator of 0
-    pub fn NewRat(a ∈ Word, b ∈ Word) (r ∈ Rat) pure where b != 0 ensure sign(r) == 0 ⇔ a == 0 { host expr "big.NewRat(int64(${a}), int64(${b}))" import "math/big" }
+    pub fn NewRat(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (r ∈ Rat) pure where b != 0 ensure sign(r) == 0 ⇔ a == 0 { host expr "big.NewRat(int64(${a}), int64(${b}))" import "math/big" }
 
     module Rat {
         use result
         // ═══ INTO ℚ: the quotient map, its restrictions to ℤ, and the doubles, each of which is a rational
         pub fn SetFrac(a ∈ big, b ∈ big) (r ∈ Rat) pure where b != 0 ensure `go/math/big`.sign(r) == 0 ⇔ a == 0 { host expr "new(big.Rat).SetFrac(${a}, ${b})" import "math/big" }
-        pub fn SetFrac64(a ∈ Word, b ∈ Word) (r ∈ Rat) pure where b != 0 ensure `go/math/big`.sign(r) == 0 ⇔ a == 0 { host expr "new(big.Rat).SetFrac64(int64(${a}), int64(${b}))" import "math/big" }
+        pub fn SetFrac64(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (r ∈ Rat) pure where b != 0 ensure `go/math/big`.sign(r) == 0 ⇔ a == 0 { host expr "new(big.Rat).SetFrac64(int64(${a}), int64(${b}))" import "math/big" }
         pub fn SetInt(x ∈ big) (r ∈ Rat) pure ensure `go/math/big`.sign(r) == 0 ⇔ x == 0 { host expr "new(big.Rat).SetInt(${x})" import "math/big" }
-        pub fn SetInt64(x ∈ Word) (Rat) pure { host expr "new(big.Rat).SetInt64(int64(${x}))" import "math/big" }
+        pub fn SetInt64(x ∈ -2^63..2^63-1) (Rat) pure { host expr "new(big.Rat).SetInt64(int64(${x}))" import "math/big" }
         pub fn SetUint64(x ∈ 0..2^64-1) (Rat) pure { host expr "new(big.Rat).SetUint64(uint64(${x}))" import "math/big" }
         // a finite double exactly; none where f is ∞ or no number, which no F64 of the language is and a host's may be
         pub fn SetFloat64(f ∈ float64) (Option(Rat)) pure {
@@ -311,7 +311,7 @@ module go/math/big {
         pub fn Set(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Set(${x})" import "math/big" }
         pub fn Copy(self ∈ Float, x ∈ Float) (Float) { host stmt "${self}.Copy(${x})" import "math/big" }
         pub fn SetInt(self ∈ Float, x ∈ big) (Float) { host stmt "${self}.SetInt(${x})" import "math/big" }
-        pub fn SetInt64(self ∈ Float, x ∈ Word) (Float) { host stmt "${self}.SetInt64(int64(${x}))" import "math/big" }
+        pub fn SetInt64(self ∈ Float, x ∈ -2^63..2^63-1) (Float) { host stmt "${self}.SetInt64(int64(${x}))" import "math/big" }
         pub fn SetUint64(self ∈ Float, x ∈ 0..2^64-1) (Float) { host stmt "${self}.SetUint64(uint64(${x}))" import "math/big" }
         pub fn SetFloat64(self ∈ Float, x ∈ F64) (Float) { host stmt "${self}.SetFloat64(${x})" import "math/big" }
         pub fn SetRat(self ∈ Float, x ∈ Rat) (Float) { host stmt "${self}.SetRat(${x})" import "math/big" }
@@ -347,9 +347,9 @@ module go/math/big {
         pub fn IsInf(self ∈ Float) (Bool) { host expr "${self}.IsInf()" import "math/big" }
         pub fn IsInt(self ∈ Float) (Bool) { host expr "${self}.IsInt()" import "math/big" }
         // x = mant · 2ᵉ, 1/2 <= |mant| < 1, answering e and writing mant
-        pub fn MantExp(self ∈ Float, mant ∈ Float) (-2^31..2^31-1) { host expr "${self}.MantExp(${mant})" import "math/big" }
+        pub fn MantExp(self ∈ Float, mant ∈ Float) (int32) { host expr "${self}.MantExp(${mant})" import "math/big" }
         // truncated, and held to the ends of the set, with the Accuracy
-        pub fn Int64(self ∈ Float) (Word × -1..1) { host expr "${self}.Int64()" import "math/big" }
+        pub fn Int64(self ∈ Float) (-2^63..2^63-1 × -1..1) { host expr "${self}.Int64()" import "math/big" }
         pub fn Uint64(self ∈ Float) (0..2^64-1 × -1..1) { host expr "${self}.Uint64()" import "math/big" }
         // the nearest double and the nearest float32, as the double it is
         pub fn Float64(self ∈ Float) (float64 × -1..1) { host expr "${self}.Float64()" import "math/big" }

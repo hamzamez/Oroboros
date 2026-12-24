@@ -85,7 +85,7 @@ module go/encoding/base32 {
             host expr "${self}.DecodeString(${s})" import "encoding/base32"
         }
         // A method of the value type, through the pointer (base64's).
-        pub fn WithPadding(self ∈ Encoding, padding ∈ -2^31..2^31-1) (Encoding) pure
+        pub fn WithPadding(self ∈ Encoding, padding ∈ int32) (Encoding) pure
                 where -1 <= padding && padding <= -1 {
             host expr "${self}.WithPadding(int32(${padding}))" import "encoding/base32"
         }

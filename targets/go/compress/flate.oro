@@ -56,10 +56,10 @@ module go/compress/flate {
     }
     module Writer {
         use result
-        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ { host expr "${self}.Write(${p})" import "compress/flate" }
+        pub fn Write(self ∈ Writer, data ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.Write(${data})" import "compress/flate" }
         pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "compress/flate" }
         pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "compress/flate" }
-        pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/flate" }
+        pub fn Reset(self ∈ Writer, dst ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${dst})" import "compress/flate" }
     }
     module CorruptInputError {
         pub fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }

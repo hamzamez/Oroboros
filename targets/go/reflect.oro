@@ -138,7 +138,7 @@ module go/reflect {
     pub fn MakeSlice(typ ∈ `go/reflect`.Type, n ∈ Word, room ∈ Word) (r ∈ `go/reflect`.Value) where head(typ) == 23 && 0 <= n && n <= room ensure kind(r) == 23 && exported(r) && r ↦ _ { host expr "reflect.MakeSlice(${typ}, ${n}, ${room})" import "reflect" }
     pub fn MakeMap(typ ∈ `go/reflect`.Type) (r ∈ `go/reflect`.Value) where head(typ) == 21 ensure kind(r) == 21 && exported(r) && r ↦ _ { host expr "reflect.MakeMap(${typ})" import "reflect" }
     pub fn MakeMapWithSize(typ ∈ `go/reflect`.Type, n ∈ Word) (r ∈ `go/reflect`.Value) where head(typ) == 21 ensure kind(r) == 21 && exported(r) && r ↦ _ { host expr "reflect.MakeMapWithSize(${typ}, ${n})" import "reflect" }
-    pub fn MakeChan(typ ∈ `go/reflect`.Type, capacity ∈ Word) (r ∈ `go/reflect`.Value) where 0 <= capacity && head(typ) == 18 && `go/reflect/Type`.ChanDir(typ) == 3 ensure kind(r) == 18 && exported(r) && r ↦ _ { host expr "reflect.MakeChan(${typ}, ${capacity})" import "reflect" }
+    pub fn MakeChan(typ ∈ `go/reflect`.Type, buffer ∈ Word) (r ∈ `go/reflect`.Value) where 0 <= buffer && head(typ) == 18 && `go/reflect/Type`.ChanDir(typ) == 3 ensure kind(r) == 18 && exported(r) && r ↦ _ { host expr "reflect.MakeChan(${typ}, ${buffer})" import "reflect" }
     // f is the function's body, its arguments and its results as many and of the types that typ says, or Go panics when it is called. Go keeps f, and calls it on whatever goroutine calls the
     // function: it captures only what is `Shared` (ADR 0267)
     pub fn MakeFunc(typ ∈ `go/reflect`.Type, f ∈ fn(args ∈ Array(`go/reflect`.Value)) (results ∈ Array(`go/reflect`.Value))) (r ∈ `go/reflect`.Value) where head(typ) == 19 ensure kind(r) == 19 && exported(r) { host expr "reflect.MakeFunc(${typ}, ${f})" import "reflect" }
@@ -203,7 +203,7 @@ module go/reflect {
         // its bytes from the struct's start
         pub fn Offset(self ∈ `go/reflect`.StructField) (0..2^64-1) pure { host expr "uint64(${self}.Offset)" }
         // its path, for FieldByIndex
-        pub fn Index(self ∈ `go/reflect`.StructField) (Array(-2^63..2^63-1)) pure { host expr "${self}.Index" }
+        pub fn Index(self ∈ `go/reflect`.StructField) (Array(Word)) pure { host expr "${self}.Index" }
         pub fn Anonymous(self ∈ `go/reflect`.StructField) (Bool) pure { host expr "${self}.Anonymous" }
         pub fn IsExported(self ∈ `go/reflect`.StructField) (Bool) pure { host expr "${self}.IsExported()" }
     }
@@ -256,7 +256,7 @@ module go/reflect {
         pub fn NumField(self ∈ `go/reflect`.Type) (0..2^63-1) pure where `go/reflect`.head(self) == 25 { host expr "${self}.NumField()" }
         pub fn Field(self ∈ `go/reflect`.Type, i ∈ 0..2^63-1) (`go/reflect`.StructField) pure where `go/reflect`.head(self) == 25 && i < `go/reflect/Type`.NumField(self) { host expr "${self}.Field(${i})" }
         pub fn Fields(self ∈ `go/reflect`.Type, yield ∈ fn(f ∈ `go/reflect`.StructField) (more ∈ Bool) ordered) () where `go/reflect`.head(self) == 25 ensure yield' ↦ _ { host stmt "${self}.Fields()(${yield})" }
-        pub fn FieldByIndex(self ∈ `go/reflect`.Type, index ∈ Array(-2^63..2^63-1)) (`go/reflect`.StructField) pure where `go/reflect`.head(self) == 25 { host expr "${self}.FieldByIndex(${index})" }
+        pub fn FieldByIndex(self ∈ `go/reflect`.Type, index ∈ Array(Word)) (`go/reflect`.StructField) pure where `go/reflect`.head(self) == 25 { host expr "${self}.FieldByIndex(${index})" }
         pub fn FieldByName(self ∈ `go/reflect`.Type, name ∈ bytestring) (Option(`go/reflect`.StructField)) pure where `go/reflect`.head(self) == 25 { host expr "${self}.FieldByName(${name})" comma_ok }
         // the one field, at the least depth that has any, whose name match takes; none where there are two
         pub fn FieldByNameFunc(self ∈ `go/reflect`.Type, match ∈ fn(name ∈ bytestring) (b ∈ Bool)) (Option(`go/reflect`.StructField)) pure where `go/reflect`.head(self) == 25 ensure match' ↦ _ { host expr "${self}.FieldByNameFunc(${match})" comma_ok }
@@ -343,9 +343,9 @@ module go/reflect {
         pub fn NumField(self ∈ `go/reflect`.Value) (r ∈ 0..2^63-1) pure where `go/reflect`.kind(self) == 25 ensure r == `go/reflect/Type`.NumField(`go/reflect/Value`.Type(self)) { host expr "${self}.NumField()" }
         pub fn Field(self ∈ `go/reflect`.Value, i ∈ Word) (`go/reflect`.Value) pure where 0 <= i && `go/reflect`.kind(self) == 25 && i < `go/reflect/Value`.NumField(self) { host expr "${self}.Field(${i})" }
         // each step of the path is of a struct, or of a pointer to one that is not nil, or Go panics
-        pub fn FieldByIndex(self ∈ `go/reflect`.Value, index ∈ Array(-2^63..2^63-1)) (`go/reflect`.Value) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByIndex(${index})" }
+        pub fn FieldByIndex(self ∈ `go/reflect`.Value, index ∈ Array(Word)) (`go/reflect`.Value) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByIndex(${index})" }
         // the same, a nil pointer on the way an error
-        pub fn FieldByIndexErr(self ∈ `go/reflect`.Value, index ∈ Array(-2^63..2^63-1)) (result.Result(`go/reflect`.Value, error)) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByIndexErr(${index})" }
+        pub fn FieldByIndexErr(self ∈ `go/reflect`.Value, index ∈ Array(Word)) (result.Result(`go/reflect`.Value, error)) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByIndexErr(${index})" }
         // a field promoted through a nil pointer to an embedded struct ends the program
         pub fn FieldByName(self ∈ `go/reflect`.Value, name ∈ bytestring) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 25 { host expr "${self}.FieldByName(${name})" }
         pub fn FieldByNameFunc(self ∈ `go/reflect`.Value, match ∈ fn(name ∈ bytestring) (b ∈ Bool)) (Option(`go/reflect`.Value)) pure where `go/reflect`.kind(self) == 25 ensure match' ↦ _ { host expr "${self}.FieldByNameFunc(${match})" }

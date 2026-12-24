@@ -48,30 +48,30 @@ module go/crypto/cipher {
     pub fn overhead(a ∈ AEAD) (0..2^63-1)
     pub fn modes(m ∈ BlockMode) (1..2^63-1)
 
-    pub fn NewGCM(b ∈ Block) (result.Result(AEAD, error)) pure {
-        host expr "cipher.NewGCM(${b})" import "crypto/cipher"
+    pub fn NewGCM(cipher ∈ Block) (result.Result(AEAD, error)) pure {
+        host expr "cipher.NewGCM(${cipher})" import "crypto/cipher"
     }
-    pub fn NewCTR(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
-        host expr "cipher.NewCTR(${b}, ${iv})" import "crypto/cipher"
+    pub fn NewCTR(block ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(block) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCTR(${block}, ${iv})" import "crypto/cipher"
     }
 
     // refused where size is 0
-    pub fn NewGCMWithNonceSize(b ∈ Block, size ∈ Word) (result.Result(AEAD, error)) pure {
-        host expr "cipher.NewGCMWithNonceSize(${b}, ${size})" import "crypto/cipher"
+    pub fn NewGCMWithNonceSize(cipher ∈ Block, size ∈ Word) (result.Result(AEAD, error)) pure {
+        host expr "cipher.NewGCMWithNonceSize(${cipher}, ${size})" import "crypto/cipher"
     }
     // a tag of 12 to 16 bytes, refused out of them
-    pub fn NewGCMWithTagSize(b ∈ Block, tagSize ∈ Word) (result.Result(AEAD, error)) pure {
-        host expr "cipher.NewGCMWithTagSize(${b}, ${tagSize})" import "crypto/cipher"
+    pub fn NewGCMWithTagSize(cipher ∈ Block, tagSize ∈ Word) (result.Result(AEAD, error)) pure {
+        host expr "cipher.NewGCMWithTagSize(${cipher}, ${tagSize})" import "crypto/cipher"
     }
     // refused of a block that is not crypto/aes's
-    pub fn NewGCMWithRandomNonce(b ∈ Block) (result.Result(AEAD, error)) pure {
-        host expr "cipher.NewGCMWithRandomNonce(${b})" import "crypto/cipher"
+    pub fn NewGCMWithRandomNonce(cipher ∈ Block) (result.Result(AEAD, error)) pure {
+        host expr "cipher.NewGCMWithRandomNonce(${cipher})" import "crypto/cipher"
     }
-    pub fn NewCFBEncrypter(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
-        host expr "cipher.NewCFBEncrypter(${b}, ${iv})" import "crypto/cipher"
+    pub fn NewCFBEncrypter(block ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(block) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCFBEncrypter(${block}, ${iv})" import "crypto/cipher"
     }
-    pub fn NewCFBDecrypter(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
-        host expr "cipher.NewCFBDecrypter(${b}, ${iv})" import "crypto/cipher"
+    pub fn NewCFBDecrypter(block ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(block) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCFBDecrypter(${block}, ${iv})" import "crypto/cipher"
     }
     pub fn NewOFB(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
         host expr "cipher.NewOFB(${b}, ${iv})" import "crypto/cipher"
@@ -112,17 +112,17 @@ module go/crypto/cipher {
         // APPEND AND RETURN, as hash's Sum: dst' = dst ++ Seal_k(v, p, a); Open appends p on success and answers nil, an
         // empty table, on failure, so its dst' has no length claim
         pub fn Seal(self ∈ AEAD, dst ∈ Array(0..255) inout, nonce ∈ Array(0..255), plaintext ∈ Array(0..255),
-                ad ∈ Array(0..255)) (dst' ∈ Array(0..255))
+                additionalData ∈ Array(0..255)) (dst' ∈ Array(0..255))
                 where len(nonce) == `go/crypto/cipher`.nonces(self)
                 ensure len(dst') == len(dst) + len(plaintext) + `go/crypto/cipher`.overhead(self) && nonce' == nonce &&
-                    nonce' ↦ _ && plaintext' == plaintext && plaintext' ↦ _ && ad' == ad && ad' ↦ _ {
-            host expr "${self}.Seal(${dst}, ${nonce}, ${plaintext}, ${ad})"
+                    nonce' ↦ _ && plaintext' == plaintext && plaintext' ↦ _ && additionalData' == additionalData && additionalData' ↦ _ {
+            host expr "${self}.Seal(${dst}, ${nonce}, ${plaintext}, ${additionalData})"
         }
         pub fn Open(self ∈ AEAD, dst ∈ Array(0..255) inout, nonce ∈ Array(0..255), ciphertext ∈ Array(0..255),
-                ad ∈ Array(0..255)) (dst' ∈ Array(0..255), r ∈ result.Result((), error))
+                additionalData ∈ Array(0..255)) (dst' ∈ Array(0..255), r ∈ result.Result((), error))
                 where len(nonce) == `go/crypto/cipher`.nonces(self)
-                ensure nonce' == nonce && nonce' ↦ _ && ciphertext' == ciphertext && ciphertext' ↦ _ && ad' == ad && ad' ↦ _ {
-            host expr "${self}.Open(${dst}, ${nonce}, ${ciphertext}, ${ad})"
+                ensure nonce' == nonce && nonce' ↦ _ && ciphertext' == ciphertext && ciphertext' ↦ _ && additionalData' == additionalData && additionalData' ↦ _ {
+            host expr "${self}.Open(${dst}, ${nonce}, ${ciphertext}, ${additionalData})"
         }
     }
     module Stream {
@@ -133,8 +133,8 @@ module go/crypto/cipher {
     module StreamReader {
         use result
         pub fn new(r ∈ `go/io`.Reader, s ∈ Stream) (StreamReader) { host expr "(cipher.StreamReader{R: ${r}, S: ${s}})" import "crypto/cipher" }
-        pub fn Read(self ∈ StreamReader, p ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
-            host expr "${self}.Read(${p})"
+        pub fn Read(self ∈ StreamReader, dst ∈ Array(0..255) inout) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(dst') && len(dst') == len(dst) {
+            host expr "${self}.Read(${dst})"
         }
     }
     module StreamWriter {
@@ -142,8 +142,8 @@ module go/crypto/cipher {
         // Go's third field, Err, is read by nothing
         pub fn of(w ∈ `go/io`.Writer, s ∈ Stream) (StreamWriter) { host expr "cipher.StreamWriter{W: ${w}, S: ${s}}" import "crypto/cipher" }
         // enciphers a copy; after a short write the stream is past what was written, and the writer is done with
-        pub fn Write(self ∈ StreamWriter, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ {
-            host expr "${self}.Write(${p})"
+        pub fn Write(self ∈ StreamWriter, src ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure src' == src && src' ↦ _ {
+            host expr "${self}.Write(${src})"
         }
         // the writer's own Close, where it has one
         pub fn Close(self ∈ StreamWriter) (result.Result((), error)) { host expr "${self}.Close()" }

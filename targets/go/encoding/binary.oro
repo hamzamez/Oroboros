@@ -52,7 +52,7 @@ module go/encoding/binary {
         host expr "binary.PutUvarint(${buf}, uint64(${x}))" import "encoding/binary"
     }
     // MaxVarintLen64
-    pub fn PutVarint(buf ∈ Array(0..255) inout, x ∈ int64) (n ∈ 1..10)
+    pub fn PutVarint(buf ∈ Array(0..255) inout, x ∈ -2^63..2^63-1) (n ∈ 1..10)
         where 10 <= len(buf) ensure len(buf') == len(buf) {
         host expr "binary.PutVarint(${buf}, int64(${x}))" import "encoding/binary"
     }
@@ -62,7 +62,7 @@ module go/encoding/binary {
     pub fn AppendUvarint(buf ∈ Array(0..255) inout, x ∈ uint64) (buf' ∈ Array(0..255)) ensure len(buf') > len(buf) {
         host expr "binary.AppendUvarint(${buf}, uint64(${x}))" import "encoding/binary"
     }
-    pub fn AppendVarint(buf ∈ Array(0..255) inout, x ∈ int64) (buf' ∈ Array(0..255)) ensure len(buf') > len(buf) {
+    pub fn AppendVarint(buf ∈ Array(0..255) inout, x ∈ -2^63..2^63-1) (buf' ∈ Array(0..255)) ensure len(buf') > len(buf) {
         host expr "binary.AppendVarint(${buf}, int64(${x}))" import "encoding/binary"
     }
 
@@ -72,7 +72,7 @@ module go/encoding/binary {
     }
     // z⁻¹ ∘ C⁻¹: the value is the host's int64, received as Go's int (the same
     // 64 bits on this target), and the same count.
-    pub fn Varint(buf ∈ Array(0..255)) (int64 × -11..10) pure {
+    pub fn Varint(buf ∈ Array(0..255)) (-2^63..2^63-1 × -11..10) pure {
         host expr "binary.Varint(${buf})" import "encoding/binary"
     }
 
@@ -81,7 +81,7 @@ module go/encoding/binary {
     pub fn ReadUvarint(r ∈ `go/io`.ByteReader) (result.Result(uint64, error)) {
         host expr "binary.ReadUvarint(${r})" import "encoding/binary"
     }
-    pub fn ReadVarint(r ∈ `go/io`.ByteReader) (result.Result(int64, error)) {
+    pub fn ReadVarint(r ∈ `go/io`.ByteReader) (result.Result(-2^63..2^63-1, error)) {
         host expr "binary.ReadVarint(${r})" import "encoding/binary"
     }
 

@@ -45,7 +45,7 @@ var goTools = []goTool{
 		modules: ". Comment CommentGroup Field FieldList File BadExpr Ident Ellipsis BasicLit FuncLit CompositeLit ParenExpr SelectorExpr IndexExpr IndexListExpr SliceExpr TypeAssertExpr CallExpr StarExpr UnaryExpr BinaryExpr KeyValueExpr ArrayType StructType FuncType InterfaceType MapType ChanType BadStmt DeclStmt EmptyStmt LabeledStmt ExprStmt SendStmt IncDecStmt AssignStmt GoStmt DeferStmt ReturnStmt BranchStmt BlockStmt IfStmt CaseClause SwitchStmt TypeSwitchStmt CommClause SelectStmt ForStmt RangeStmt ImportSpec ValueSpec TypeSpec BadDecl GenDecl FuncDecl Object Scope Package ObjKind CommentMap Directive DirectiveArg Files Objects",
 		own:     "Files Objects",
 		lacks: []string{
-			". Inspect PreorderStack Print",
+			". Fprint Inspect PreorderStack Print",
 			"ArrayType Elt Lbrack Len",
 			"AssignStmt Lhs Rhs Tok TokPos",
 			"BadDecl From To",

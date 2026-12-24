@@ -28,8 +28,8 @@ module go/crypto/dsa {
     // writes x and y; a q of fewer than 8 bits has no x of its length, and the call does not end
     pub fn GenerateKey(priv ∈ `go/crypto/dsa`.PrivateKey, rand ∈ `go/io`.Reader) (result.Result((), error)) { host expr "dsa.GenerateKey(${priv}, ${rand})" import "crypto/dsa" }
     // r and s, or an error and neither
-    pub fn Sign(rand ∈ `go/io`.Reader, priv ∈ `go/crypto/dsa`.PrivateKey, hash ∈ Array(0..255)) (result.Result(big × big, error)) ensure hash' == hash && hash' ↦ _ {
-        host expr "dsa.Sign(${rand}, ${priv}, ${hash})" import "crypto/dsa"
+    pub fn Sign(random ∈ `go/io`.Reader, priv ∈ `go/crypto/dsa`.PrivateKey, hash ∈ Array(0..255)) (result.Result(big × big, error)) ensure hash' == hash && hash' ↦ _ {
+        host expr "dsa.Sign(${random}, ${priv}, ${hash})" import "crypto/dsa"
     }
     pub fn Verify(pub_ ∈ `go/crypto/dsa`.PublicKey, hash ∈ Array(0..255), r ∈ big, s ∈ big) (Bool) pure ensure hash' ↦ _ {
         host expr "dsa.Verify(${pub_}, ${hash}, ${r}, ${s})" import "crypto/dsa"

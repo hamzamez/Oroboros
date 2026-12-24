@@ -236,7 +236,7 @@ module go/go/types {
     pub fn DistinctMethods(fs ∈ Array(Func)) (Bool) pure { host expr "func(fs []*types.Func) bool { m := map[string]bool{}; for _, f := range fs { if m[f.Id()] { return false }; m[f.Id()] = true }; return true }(${fs})" import "go/types" }
     // no two are one, and none is a type's already
     pub fn Unbound(ts ∈ Array(TypeParam)) (Bool) pure { host expr "func(ts []*types.TypeParam) bool { m := map[*types.TypeParam]bool{}; for _, t := range ts { if m[t] || t.Index() >= 0 { return false }; m[t] = true }; return true }(${ts})" import "go/types" }
-    pub fn NewArray(elem ∈ Type, len ∈ int64) (r ∈ ArrayType) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewArray(${elem}, int64(${len}))" import "go/types" }
+    pub fn NewArray(elem ∈ Type, len ∈ -2^63..2^63-1) (r ∈ ArrayType) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewArray(${elem}, int64(${len}))" import "go/types" }
     pub fn NewSlice(elem ∈ Type) (r ∈ Slice) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewSlice(${elem})" import "go/types" }
     pub fn NewPointer(elem ∈ Type) (r ∈ Pointer) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewPointer(${elem})" import "go/types" }
     pub fn NewMap(key ∈ Type, elem ∈ Type) (r ∈ MapType) ensure !`go/go/types`.IsNamed(r) { host expr "types.NewMap(${key}, ${elem})" import "go/types" }
@@ -287,7 +287,7 @@ module go/go/types {
     }
     module ArrayType {
         // negative where it is not known
-        pub fn Len(self ∈ `go/go/types`.ArrayType) (int64) pure { host expr "${self}.Len()" }
+        pub fn Len(self ∈ `go/go/types`.ArrayType) (-2^63..2^63-1) pure { host expr "${self}.Len()" }
         pub fn Elem(self ∈ `go/go/types`.ArrayType) (`go/go/types`.Type) pure { host expr "${self}.Elem()" }
         pub fn Underlying(self ∈ `go/go/types`.ArrayType) (r ∈ `go/go/types`.Type) pure ensure !`go/go/types`.IsNamed(r) { host expr "${self}.Underlying()" }
         pub fn String(self ∈ `go/go/types`.ArrayType) (bytestring) pure { host expr "${self}.String()" }
@@ -663,14 +663,14 @@ module go/go/types {
     }
     module Sizes {
         // Go panics of a type with no size, one with a type parameter or an untyped constant's in it: 'none here. Negative where it is too large
-        pub fn Sizeof(self ∈ `go/go/types`.Sizes, x ∈ `go/go/types`.Type) (Option(int64)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Sizeof(x), true }(${self}, ${x})" import "go/types" comma_ok }
-        pub fn Alignof(self ∈ `go/go/types`.Sizes, x ∈ `go/go/types`.Type) (Option(int64)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Alignof(x), true }(${self}, ${x})" import "go/types" comma_ok }
-        pub fn Offsetsof(self ∈ `go/go/types`.Sizes, x ∈ Array(`go/go/types`.Var)) (Option(Array(int64))) pure { host expr "func(s types.Sizes, x []*types.Var) (r []int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Offsetsof(x), true }(${self}, ${x})" import "go/types" comma_ok }
+        pub fn Sizeof(self ∈ `go/go/types`.Sizes, x ∈ `go/go/types`.Type) (Option(-2^63..2^63-1)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Sizeof(x), true }(${self}, ${x})" import "go/types" comma_ok }
+        pub fn Alignof(self ∈ `go/go/types`.Sizes, x ∈ `go/go/types`.Type) (Option(-2^63..2^63-1)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Alignof(x), true }(${self}, ${x})" import "go/types" comma_ok }
+        pub fn Offsetsof(self ∈ `go/go/types`.Sizes, x ∈ Array(`go/go/types`.Var)) (Option(Array(-2^63..2^63-1))) pure { host expr "func(s types.Sizes, x []*types.Var) (r []int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Offsetsof(x), true }(${self}, ${x})" import "go/types" comma_ok }
     }
     module StdSizes {
-        pub fn Sizeof(self ∈ `go/go/types`.StdSizes, x ∈ `go/go/types`.Type) (Option(int64)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Sizeof(x), true }(${self}, ${x})" import "go/types" comma_ok }
-        pub fn Alignof(self ∈ `go/go/types`.StdSizes, x ∈ `go/go/types`.Type) (Option(int64)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Alignof(x), true }(${self}, ${x})" import "go/types" comma_ok }
-        pub fn Offsetsof(self ∈ `go/go/types`.StdSizes, x ∈ Array(`go/go/types`.Var)) (Option(Array(int64))) pure { host expr "func(s types.Sizes, x []*types.Var) (r []int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Offsetsof(x), true }(${self}, ${x})" import "go/types" comma_ok }
+        pub fn Sizeof(self ∈ `go/go/types`.StdSizes, x ∈ `go/go/types`.Type) (Option(-2^63..2^63-1)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Sizeof(x), true }(${self}, ${x})" import "go/types" comma_ok }
+        pub fn Alignof(self ∈ `go/go/types`.StdSizes, x ∈ `go/go/types`.Type) (Option(-2^63..2^63-1)) pure { host expr "func(s types.Sizes, x types.Type) (r int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Alignof(x), true }(${self}, ${x})" import "go/types" comma_ok }
+        pub fn Offsetsof(self ∈ `go/go/types`.StdSizes, x ∈ Array(`go/go/types`.Var)) (Option(Array(-2^63..2^63-1))) pure { host expr "func(s types.Sizes, x []*types.Var) (r []int64, ok bool) { defer func() { if recover() != nil { ok = false } }(); return s.Offsetsof(x), true }(${self}, ${x})" import "go/types" comma_ok }
     }
     module Hasher {
         pub fn Equal(self ∈ `go/go/types`.Hasher, x ∈ `go/go/types`.Type, y ∈ `go/go/types`.Type) (Bool) pure { host expr "${self}.Equal(${x}, ${y})" }

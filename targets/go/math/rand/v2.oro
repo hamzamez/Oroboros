@@ -56,7 +56,7 @@ module go/math/rand/v2 {
     pub fn IntN(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.IntN(${n})" import "math/rand/v2" }
     pub fn N(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.N(int(${n}))" import "math/rand/v2" }
     pub fn Int64N(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int64N(int64(${n}))" import "math/rand/v2" }
-    pub fn Int32N(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
+    pub fn Int32N(n ∈ int32) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
     pub fn Uint64N(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.Uint64N(uint64(${n}))" import "math/rand/v2" }
     pub fn Uint32N(n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n { host expr "rand.Uint32N(uint32(${n}))" import "math/rand/v2" }
     pub fn UintN(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.UintN(uint(${n}))" import "math/rand/v2" }
@@ -117,7 +117,7 @@ module go/math/rand/v2 {
         pub fn Int64N(self ∈ `go/math/rand/v2`.Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n {
             host expr "${self}.Int64N(int64(${n}))" import "math/rand/v2"
         }
-        pub fn Int32N(self ∈ `go/math/rand/v2`.Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
+        pub fn Int32N(self ∈ `go/math/rand/v2`.Rand, n ∈ int32) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
             host expr "${self}.Int32N(int32(${n}))" import "math/rand/v2"
         }
         pub fn Uint64N(self ∈ `go/math/rand/v2`.Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {

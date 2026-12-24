@@ -134,8 +134,8 @@ module go/crypto/x509 {
     pub fn MarshalPKCS8PrivateKey(key ∈ go.Value) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "x509.MarshalPKCS8PrivateKey(${key})" import "crypto/x509"
     }
-    pub fn ParsePKIXPublicKey(der ∈ Array(0..255)) (result.Result(go.Value, error)) pure {
-        host expr "x509.ParsePKIXPublicKey(${der})" import "crypto/x509"
+    pub fn ParsePKIXPublicKey(derBytes ∈ Array(0..255)) (result.Result(go.Value, error)) pure {
+        host expr "x509.ParsePKIXPublicKey(${derBytes})" import "crypto/x509"
     }
     pub fn MarshalPKIXPublicKey(key ∈ go.Value) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ {
         host expr "x509.MarshalPKIXPublicKey(${key})" import "crypto/x509"
@@ -178,13 +178,13 @@ module go/crypto/x509 {
     pub fn ParseCertificates(der ∈ Array(0..255)) (result.Result(Array(`go/crypto/x509`.Certificate), error)) ensure der' == der {
         host expr "x509.ParseCertificates(${der})" import "crypto/x509"
     }
-    // the certificate of the public key pub_ after the template, signed by priv, whose public key is parent's; parent the template itself for
-    // one that signs itself. pub_ is a scheme's public key and priv a crypto.Signer, asked while running
+    // the certificate of the public key pub after the template, signed by priv, whose public key is parent's; parent the template itself for
+    // one that signs itself. pub is a scheme's public key and priv a crypto.Signer, asked while running
     pub fn CreateCertificate(rand ∈ `go/io`.Reader, template ∈ `go/crypto/x509`.Certificate, parent ∈ `go/crypto/x509`.Certificate, pub_ ∈ go.Value, priv ∈ go.Value) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "x509.CreateCertificate(${rand}, ${template}, ${parent}, ${pub_}, ${priv})" import "crypto/x509"
     }
-    pub fn ParseCertificateRequest(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/x509`.CertificateRequest, error)) ensure r ↦ _ && der' == der {
-        host expr "x509.ParseCertificateRequest(${der})" import "crypto/x509"
+    pub fn ParseCertificateRequest(asn1Data ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/x509`.CertificateRequest, error)) ensure r ↦ _ && asn1Data' == asn1Data {
+        host expr "x509.ParseCertificateRequest(${asn1Data})" import "crypto/x509"
     }
     pub fn CreateCertificateRequest(rand ∈ `go/io`.Reader, template ∈ `go/crypto/x509`.CertificateRequest, priv ∈ go.Value) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "x509.CreateCertificateRequest(${rand}, ${template}, ${priv})" import "crypto/x509"
@@ -228,8 +228,8 @@ module go/crypto/x509 {
     module VerifyOptions {
         // the name asked of the leaf ("" for none), its intermediates and roots, the time (the zero Time for now), the usages one of which it must
         // allow (none given for a server's), and the bound on comparisons (0 for Go's own)
-        pub fn new(certificatePolicies ∈ Array(OID), currentTime ∈ `go/time`.Time, dNSName ∈ bytestring, intermediates ∈ CertPool, keyUsages ∈ Array(ExtKeyUsage), maxConstraintComparisions ∈ Word, roots ∈ CertPool) (VerifyOptions) ensure certificatePolicies' == certificatePolicies && keyUsages' == keyUsages {
-            host expr "(x509.VerifyOptions{CertificatePolicies: ${certificatePolicies}, CurrentTime: ${currentTime}, DNSName: ${dNSName}, Intermediates: ${intermediates}, KeyUsages: ${keyUsages}, MaxConstraintComparisions: ${maxConstraintComparisions}, Roots: ${roots}})" import "crypto/x509"
+        pub fn new(certificatePolicies ∈ Array(OID), currentTime ∈ `go/time`.Time, dnsName ∈ bytestring, intermediates ∈ CertPool, keyUsages ∈ Array(ExtKeyUsage), maxConstraintComparisions ∈ Word, roots ∈ CertPool) (VerifyOptions) ensure certificatePolicies' == certificatePolicies && keyUsages' == keyUsages {
+            host expr "(x509.VerifyOptions{CertificatePolicies: ${certificatePolicies}, CurrentTime: ${currentTime}, DNSName: ${dnsName}, Intermediates: ${intermediates}, KeyUsages: ${keyUsages}, MaxConstraintComparisions: ${maxConstraintComparisions}, Roots: ${roots}})" import "crypto/x509"
         }
     }
     module Certificate {

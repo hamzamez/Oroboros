@@ -68,14 +68,14 @@ module go/sync/atomic {
     pub fn NewValue() (r ∈ `go/sync/atomic`.Value) ensure r ↦ _ { host expr "new(atomic.Value)" import "sync/atomic" }
 
     // THE FUNCTIONS, a cell made with what it holds
-    pub fn NewInt32Addr(v ∈ -2^31..2^31-1) (r ∈ Int32Addr) ensure r ↦ _ { host expr "new(int32(${v}))" }
-    pub fn LoadInt32(addr ∈ Int32Addr) (-2^31..2^31-1) { host expr "atomic.LoadInt32(${addr})" import "sync/atomic" }
-    pub fn StoreInt32(addr ∈ Int32Addr, val ∈ -2^31..2^31-1) () { host stmt "atomic.StoreInt32(${addr}, int32(${val}))" import "sync/atomic" }
-    pub fn AddInt32(addr ∈ Int32Addr, delta ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "atomic.AddInt32(${addr}, int32(${delta}))" import "sync/atomic" }
-    pub fn AndInt32(addr ∈ Int32Addr, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "atomic.AndInt32(${addr}, int32(${mask}))" import "sync/atomic" }
-    pub fn OrInt32(addr ∈ Int32Addr, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "atomic.OrInt32(${addr}, int32(${mask}))" import "sync/atomic" }
-    pub fn SwapInt32(addr ∈ Int32Addr, new ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "atomic.SwapInt32(${addr}, int32(${new}))" import "sync/atomic" }
-    pub fn CompareAndSwapInt32(addr ∈ Int32Addr, old ∈ -2^31..2^31-1, new ∈ -2^31..2^31-1) (Bool) { host expr "atomic.CompareAndSwapInt32(${addr}, int32(${old}), int32(${new}))" import "sync/atomic" }
+    pub fn NewInt32Addr(v ∈ int32) (r ∈ Int32Addr) ensure r ↦ _ { host expr "new(int32(${v}))" }
+    pub fn LoadInt32(addr ∈ Int32Addr) (int32) { host expr "atomic.LoadInt32(${addr})" import "sync/atomic" }
+    pub fn StoreInt32(addr ∈ Int32Addr, val ∈ int32) () { host stmt "atomic.StoreInt32(${addr}, int32(${val}))" import "sync/atomic" }
+    pub fn AddInt32(addr ∈ Int32Addr, delta ∈ int32) (int32) { host expr "atomic.AddInt32(${addr}, int32(${delta}))" import "sync/atomic" }
+    pub fn AndInt32(addr ∈ Int32Addr, mask ∈ int32) (old ∈ int32) { host expr "atomic.AndInt32(${addr}, int32(${mask}))" import "sync/atomic" }
+    pub fn OrInt32(addr ∈ Int32Addr, mask ∈ int32) (old ∈ int32) { host expr "atomic.OrInt32(${addr}, int32(${mask}))" import "sync/atomic" }
+    pub fn SwapInt32(addr ∈ Int32Addr, new ∈ int32) (old ∈ int32) { host expr "atomic.SwapInt32(${addr}, int32(${new}))" import "sync/atomic" }
+    pub fn CompareAndSwapInt32(addr ∈ Int32Addr, old ∈ int32, new ∈ int32) (Bool) { host expr "atomic.CompareAndSwapInt32(${addr}, int32(${old}), int32(${new}))" import "sync/atomic" }
     pub fn NewInt64Addr(v ∈ -2^63..2^63-1) (r ∈ Int64Addr) ensure r ↦ _ { host expr "new(int64(${v}))" }
     pub fn LoadInt64(addr ∈ Int64Addr) (-2^63..2^63-1) { host expr "atomic.LoadInt64(${addr})" import "sync/atomic" }
     pub fn StoreInt64(addr ∈ Int64Addr, val ∈ -2^63..2^63-1) () { host stmt "atomic.StoreInt64(${addr}, int64(${val}))" import "sync/atomic" }
@@ -112,50 +112,50 @@ module go/sync/atomic {
     // THE METHODS
     module Bool {
         pub fn Load(self ∈ Flag) (Bool) { host expr "${self}.Load()" }
-        pub fn Store(self ∈ Flag, v ∈ Bool) (Flag) { host stmt "${self}.Store(${v})" }
+        pub fn Store(self ∈ Flag, val ∈ Bool) (Flag) { host stmt "${self}.Store(${val})" }
         pub fn Swap(self ∈ Flag, new ∈ Bool) (old ∈ Bool) { host expr "${self}.Swap(${new})" }
         pub fn CompareAndSwap(self ∈ Flag, old ∈ Bool, new ∈ Bool) (Bool) { host expr "${self}.CompareAndSwap(${old}, ${new})" }
     }
     module Int32 {
-        pub fn Load(self ∈ `go/sync/atomic`.Int32) (-2^31..2^31-1) { host expr "${self}.Load()" }
-        pub fn Store(self ∈ `go/sync/atomic`.Int32, v ∈ -2^31..2^31-1) (`go/sync/atomic`.Int32) { host stmt "${self}.Store(int32(${v}))" }
-        pub fn Add(self ∈ `go/sync/atomic`.Int32, delta ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "${self}.Add(int32(${delta}))" }
-        pub fn And(self ∈ `go/sync/atomic`.Int32, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "${self}.And(int32(${mask}))" }
-        pub fn Or(self ∈ `go/sync/atomic`.Int32, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "${self}.Or(int32(${mask}))" }
-        pub fn Swap(self ∈ `go/sync/atomic`.Int32, v ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "${self}.Swap(int32(${v}))" }
-        pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Int32, old ∈ -2^31..2^31-1, new ∈ -2^31..2^31-1) (Bool) { host expr "${self}.CompareAndSwap(int32(${old}), int32(${new}))" }
+        pub fn Load(self ∈ `go/sync/atomic`.Int32) (int32) { host expr "${self}.Load()" }
+        pub fn Store(self ∈ `go/sync/atomic`.Int32, val ∈ int32) (`go/sync/atomic`.Int32) { host stmt "${self}.Store(int32(${val}))" }
+        pub fn Add(self ∈ `go/sync/atomic`.Int32, delta ∈ int32) (int32) { host expr "${self}.Add(int32(${delta}))" }
+        pub fn And(self ∈ `go/sync/atomic`.Int32, mask ∈ int32) (old ∈ int32) { host expr "${self}.And(int32(${mask}))" }
+        pub fn Or(self ∈ `go/sync/atomic`.Int32, mask ∈ int32) (old ∈ int32) { host expr "${self}.Or(int32(${mask}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Int32, new ∈ int32) (old ∈ int32) { host expr "${self}.Swap(int32(${new}))" }
+        pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Int32, old ∈ int32, new ∈ int32) (Bool) { host expr "${self}.CompareAndSwap(int32(${old}), int32(${new}))" }
     }
     module Int64 {
         pub fn Load(self ∈ `go/sync/atomic`.Int64) (-2^63..2^63-1) { host expr "${self}.Load()" }
-        pub fn Store(self ∈ `go/sync/atomic`.Int64, v ∈ -2^63..2^63-1) (`go/sync/atomic`.Int64) { host stmt "${self}.Store(int64(${v}))" }
+        pub fn Store(self ∈ `go/sync/atomic`.Int64, val ∈ -2^63..2^63-1) (`go/sync/atomic`.Int64) { host stmt "${self}.Store(int64(${val}))" }
         pub fn Add(self ∈ `go/sync/atomic`.Int64, delta ∈ -2^63..2^63-1) (-2^63..2^63-1) { host expr "${self}.Add(int64(${delta}))" }
         pub fn And(self ∈ `go/sync/atomic`.Int64, mask ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "${self}.And(int64(${mask}))" }
         pub fn Or(self ∈ `go/sync/atomic`.Int64, mask ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "${self}.Or(int64(${mask}))" }
-        pub fn Swap(self ∈ `go/sync/atomic`.Int64, v ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "${self}.Swap(int64(${v}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Int64, new ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "${self}.Swap(int64(${new}))" }
         pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Int64, old ∈ -2^63..2^63-1, new ∈ -2^63..2^63-1) (Bool) { host expr "${self}.CompareAndSwap(int64(${old}), int64(${new}))" }
     }
     module Uint32 {
         pub fn Load(self ∈ `go/sync/atomic`.Uint32) (0..2^32-1) { host expr "${self}.Load()" }
-        pub fn Store(self ∈ `go/sync/atomic`.Uint32, v ∈ 0..2^32-1) (`go/sync/atomic`.Uint32) { host stmt "${self}.Store(uint32(${v}))" }
+        pub fn Store(self ∈ `go/sync/atomic`.Uint32, val ∈ 0..2^32-1) (`go/sync/atomic`.Uint32) { host stmt "${self}.Store(uint32(${val}))" }
         pub fn Add(self ∈ `go/sync/atomic`.Uint32, delta ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.Add(uint32(${delta}))" }
         pub fn And(self ∈ `go/sync/atomic`.Uint32, mask ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "${self}.And(uint32(${mask}))" }
         pub fn Or(self ∈ `go/sync/atomic`.Uint32, mask ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "${self}.Or(uint32(${mask}))" }
-        pub fn Swap(self ∈ `go/sync/atomic`.Uint32, v ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "${self}.Swap(uint32(${v}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Uint32, new ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "${self}.Swap(uint32(${new}))" }
         pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Uint32, old ∈ 0..2^32-1, new ∈ 0..2^32-1) (Bool) { host expr "${self}.CompareAndSwap(uint32(${old}), uint32(${new}))" }
     }
     module Uint64 {
         pub fn Load(self ∈ `go/sync/atomic`.Uint64) (0..2^64-1) { host expr "${self}.Load()" }
-        pub fn Store(self ∈ `go/sync/atomic`.Uint64, v ∈ 0..2^64-1) (`go/sync/atomic`.Uint64) { host stmt "${self}.Store(uint64(${v}))" }
+        pub fn Store(self ∈ `go/sync/atomic`.Uint64, val ∈ 0..2^64-1) (`go/sync/atomic`.Uint64) { host stmt "${self}.Store(uint64(${val}))" }
         pub fn Add(self ∈ `go/sync/atomic`.Uint64, delta ∈ 0..2^64-1) (0..2^64-1) { host expr "${self}.Add(uint64(${delta}))" }
         pub fn And(self ∈ `go/sync/atomic`.Uint64, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "${self}.And(uint64(${mask}))" }
         pub fn Or(self ∈ `go/sync/atomic`.Uint64, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "${self}.Or(uint64(${mask}))" }
-        pub fn Swap(self ∈ `go/sync/atomic`.Uint64, v ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "${self}.Swap(uint64(${v}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Uint64, new ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "${self}.Swap(uint64(${new}))" }
         pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Uint64, old ∈ 0..2^64-1, new ∈ 0..2^64-1) (Bool) { host expr "${self}.CompareAndSwap(uint64(${old}), uint64(${new}))" }
     }
     // An address as a number; it holds nothing alive
     module Uintptr {
         pub fn Load(self ∈ `go/sync/atomic`.Uintptr) (0..2^64-1) { host expr "uint64(${self}.Load())" }
-        pub fn Store(self ∈ `go/sync/atomic`.Uintptr, v ∈ 0..2^64-1) (`go/sync/atomic`.Uintptr) { host stmt "${self}.Store(uintptr(${v}))" }
+        pub fn Store(self ∈ `go/sync/atomic`.Uintptr, val ∈ 0..2^64-1) (`go/sync/atomic`.Uintptr) { host stmt "${self}.Store(uintptr(${val}))" }
         pub fn Add(self ∈ `go/sync/atomic`.Uintptr, delta ∈ 0..2^64-1) (0..2^64-1) { host expr "uint64(${self}.Add(uintptr(${delta})))" }
         pub fn And(self ∈ `go/sync/atomic`.Uintptr, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "uint64(${self}.And(uintptr(${mask})))" }
         pub fn Or(self ∈ `go/sync/atomic`.Uintptr, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "uint64(${self}.Or(uintptr(${mask})))" }
@@ -174,7 +174,7 @@ module go/sync/atomic {
     // holds nothing is nil, 'none to every go.as.
     module Value {
         pub fn Load(self ∈ `go/sync/atomic`.Value) (go.Value) { host expr "${self}.Load()" }
-        pub fn Store(self ∈ `go/sync/atomic`.Value, v ∈ go.Value) (`go/sync/atomic`.Value) { host stmt "${self}.Store(${v})" }
+        pub fn Store(self ∈ `go/sync/atomic`.Value, val ∈ go.Value) (`go/sync/atomic`.Value) { host stmt "${self}.Store(${val})" }
         pub fn Swap(self ∈ `go/sync/atomic`.Value, new ∈ go.Value) (old ∈ go.Value) { host expr "${self}.Swap(${new})" }
         pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Value, old ∈ go.Value, new ∈ go.Value) (Bool) { host expr "${self}.CompareAndSwap(${old}, ${new})" }
     }

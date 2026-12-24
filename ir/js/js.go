@@ -524,6 +524,12 @@ func (p *printer) stmt(s *ir.Stmt) {
 			p.line("{")
 			p.ind++
 			p.line("const $k = %s;", p.ref(s.Args[1]))
+			if s.Removes() {
+				p.line("if (%s[$k] !== undefined) { %s--; delete %s[$k]; }", m, n, m)
+				p.ind--
+				p.line("}")
+				break
+			}
 			p.line("if (%s[$k] === undefined) %s++;", m, n)
 			if v := strings.Join(p.refs(s.Args[2:]), ", "); len(s.Args) > 3 {
 				p.line("%s[$k] = [%s];", m, v)
@@ -532,6 +538,14 @@ func (p *printer) stmt(s *ir.Stmt) {
 			}
 			p.ind--
 			p.line("}")
+			break
+		}
+		if s.Removes() {
+			if p.keyedByStrings(s.Args[0]) {
+				p.line("%s.delete(%s);", p.ref(s.Args[0]), p.ref(s.Args[1]))
+				break
+			}
+			p.line("delete %s[%s];", p.ref(s.Args[0]), p.ref(s.Args[1]))
 			break
 		}
 		if s.Op == ir.OInsert && len(s.Args) > 3 {

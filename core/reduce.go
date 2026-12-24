@@ -2362,7 +2362,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
 			processNames[t.Name] ||
-			t.Name == CbFnName || t.Name == QedName || IsFormulaHead(t.Name) || t.Name == NotationName {
+			t.Name == CbFnName || t.Name == QedName || t.Name == RemoveName || IsFormulaHead(t.Name) || t.Name == NotationName {
 			// a callback's state, its slot and a cell parameter's reference
 			// (ADR 0133, core/slot.go); and the logic's four formers (ADR 0145),
 			// which only a claim's condition holds

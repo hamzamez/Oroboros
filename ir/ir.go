@@ -60,7 +60,7 @@ const (
 	ORead
 	OKeys
 	OSet
-	OInsert
+	OInsert // m[k ↦ v…], and with no value m[k ↦ ⊥], a removal (ADR 0279)
 	OIf
 	OLoop
 	OTabulate

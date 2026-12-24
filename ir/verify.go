@@ -1066,7 +1066,7 @@ func (v *verifier) stmt(s *Stmt) {
 			if s.Op == ORead && len(s.Res) != 1+n {
 				v.add("W4: %s reads a map whose value has %d slot(s), bound to %d results", where, n, len(s.Res))
 			}
-			if s.Op == OInsert && len(s.Args) != 2+n {
+			if s.Op == OInsert && len(s.Args) != 2+n && !s.Removes() {
 				v.add("W4: %s inserts into a map whose value has %d slot(s), given %d operands", where, n, len(s.Args))
 			}
 		}

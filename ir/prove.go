@@ -1295,7 +1295,18 @@ func (x *prover) length(t V) presburger.Lin {
 			// AN INSERT ADDS AT MOST ONE KEY: dom(m[k ↦ v]) = dom(m) ∪ {k}, so len(m) <= len(m′) <= len(m) + 1, the law that
 			// bounds a map by its inserts (maps.md §6), stated here alone (readers-2026-12-10: the target's `insert` stated it
 			// too, and nothing read that copy but what this decides). PlantInsertUnbounded drops the upper end.
+			// A REMOVAL TAKES AT MOST ONE: dom(m[k ↦ ⊥]) = dom(m) ∖ {k}, so len(m) − 1 <= len(m′) <= len(m). PlantRemoveKeepsLength
+			// says it takes none.
 			n := fmt.Sprintf("n%d", r)
+			if s.Removes() {
+				return x.variable(n, x.home[r], func(l presburger.Lin) []*presburger.Formula {
+					d := x.length(s.Args[0]).Add(l, -1)
+					if PlantRemoveKeepsLength {
+						return []*presburger.Formula{presburger.EqF(d), presburger.Ge(l)}
+					}
+					return []*presburger.Formula{presburger.Ge(d), presburger.Ge(presburger.Const(1).Add(d, -1)), presburger.Ge(l)}
+				})
+			}
 			return x.variable(n, x.home[r], func(l presburger.Lin) []*presburger.Formula {
 				d := l.Add(x.length(s.Args[0]), -1)
 				if PlantInsertUnbounded {

@@ -185,9 +185,26 @@ Append keeps an **equation** — `len b = len b₀ + i`, provable by induction o
 the existing linear fragment. Insert keeps only an **interval**: whether the key was already present
 is a fact about the input.
 
-**`remove` is deferred**, with a named trigger. No program in this repository removes from a map, and
-it costs something specific: with removal `|dom m| ∈ [0, k]` instead of `[min(1,k), k]`, so the lower
-bound is gone. It should arrive with the program that needs it.
+**`remove m[k]` is m[k ↦ ⊥]** ([ADR 0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md)), a statement written where a store is, its value m' the core's `(#remove m k)`:
+
+```
+    remove :  Map K V → K → Map K V       dom' = dom ∖ {k}      |dom'| ∈ {|dom| − 1, |dom|}
+```
+
+```oro
+export fn f(k ∈ 0..9) (0..2) {
+    var m := map(8)
+    m[1] := 10
+    m[2] := 20
+    n = len(m)
+    remove m[k]
+    assert len(m) <= n && len(m) >= n - 1
+    case m[1] { 'some(_) -> 1; 'none -> 2 }
+}
+```
+
+It is total: where k is absent, m[k ↦ ⊥] = m and nothing happens, on every target. What was there is asked by a read before it. Each entry after it is one there was, so what a claim says of a map's values holds still.
+Go's is `delete`, JavaScript's `delete m[k]` of an object and `Map`'s own of a text's key, and windows' closes the slot (§8.4).
 
 ---
 
@@ -196,6 +213,7 @@ bound is gone. It should arrive with the program that needs it.
 ```
 (m k)          →  (option V)      indexing is APPLICATION
 (insert m k v) →  the buffer      only inside build-map
+(remove m k)   →  the buffer      `remove m[k]`, §3.4
 (len m)        →  |dom m|
 (keys m)       →  (array K)       ascending, §7.3
 ```
@@ -460,10 +478,8 @@ its prototype's, `toString`, and loses a store under `__proto__`. An object with
 and 1.4× faster at a lookup; it counts its keys by listing them, and ADR 0121's guard asks `len` at each
 insert, so a word count was quadratic. `Map.size` is O(1).
 
-**One per-target cost, named rather than hidden:** `Object.keys(m).length` is **O(n)** where `len` is
-O(1) on Go and Java. The answer is identical, so it is not a Tier 2 disagreement — it is a performance
-difference, and the fix is to carry a count beside the object. That is a representation question and
-it is left open here.
+**A count is kept beside the object** where a loop asks the map's length (reviewfaults-2026-12-24): `Object.keys(m).length` is **O(n)**
+where `len` is O(1) elsewhere. A map handed out of the block it is made in is listed.
 
 ### 8.3 Java
 
@@ -508,6 +524,9 @@ first component cell, and `ir/maps.go` writes w stores or loads for the program'
 table before reduction (`emit/winmap.go`, deleted), by a tracker of which binders hold maps, and the
 tracker's loss of a `var` buffer was the book's finding 71.
 
+**A removal closes its slot** (`map_shift`; Knuth 3, §6.4, Algorithm R). Linear probing leaves no gap between a key's home and its slot, so the slots after the one taken out, up to the first empty, are asked in order, and one whose key's
+home is not after the hole moves into it and leaves the hole behind. No mark for "gone" is kept, so a table never fills with them. A string's key that is removed stays allocated until its map is given back.
+
 **A string's key** is held by its address (a string is never released), found by FNV-1a's hash of its
 bytes mod 2³², a fold of them and so a function of the string, and compared by `eq_string`; the terms are
 `lang.oro`'s `maps_*`, at every width. **A value that is no integer** is held in its cell by an injection
@@ -521,7 +540,8 @@ capacity. A key's index is its place of first insertion, |dom m′| then, which 
 so every index is in t's domain with no proof of its own. `insert m k v` is j = m′(k) if k ∈ dom m′ else |dom m′|,
 `insert m′ k j` and `t[j] := v`; a read is `(tag, j) = read m′ k` and `t[j]`, j = 0 where k is absent; `len` and `keys` are
 m′'s; a literal maps each key to its position, its values the table in that order; a frozen map's table is frozen
-with it, and a copy into a `var` copies both, each numeral put in the new table copied. So nothing is built for a map's numerals: their ownership, an overwrite's release, the borrow of a read and the drop at
+with it, and a copy into a `var` copies both, each numeral put in the new table copied. A removal keeps m′'s values the places [0, |dom m′|), each once: the
+last place's numeral is put in the one left, and the key that had the last has it now, found by asking every slot (`map_renumber`). So nothing is built for a map's numerals: their ownership, an overwrite's release, the borrow of a read and the drop at
 the map's death are a table of numerals' (`ir/ownnum.go`), and m′ is realized as any map of words (`ir/mapnum.go`,
 mapvalues-2026-12-17). The cost is one probe more per insert and one load more per read.
 
@@ -549,7 +569,6 @@ because the option makes it say what happens when the key is absent.
 |---|---|
 | `(map bool V)`, `(map (K₁ × K₂) V)` | no dictionary of theirs is built — §2 |
 | a rule form, `(map-of keys f)` | buys nothing over `build-map` — §3.2 |
-| `remove` | no program needs it, and it weakens `|dom m|`'s lower bound — §3.4 |
 | unbounded growth | not expressible for windows, and letting three hosts grow is an observable disagreement — §6 |
 | a general `fold-map` | derivable from `keys`; it is an optimisation, not a primitive — §7.4 |
 | `(has m k)` | is `(case (m k) …)`; a name that adds nothing should not exist |
@@ -560,8 +579,8 @@ because the option makes it say what happens when the key is absent.
 
 1. **The escaping option's representation.** §5.3 — free when consumed locally, unmeasured when
    stored or returned. The niche encoding sums.md named is the candidate.
-2. **JavaScript's `len`.** O(n) against O(1) — §8.2. Same answer, different cost; carrying a count is
-   the obvious fix and is a representation decision.
+2. **JavaScript's removals**: `delete` of an object's integer key, as often as keys are put in, is about three times a `Map`'s
+   ([remove](../../gauntlet/results/remove-2026-12-24.md)): which of the two a map is could be chosen by what is done with it.
 3. **A total order on keys as a tie-break**, which would make `argmax`-shaped folds well-defined —
    §7.2. Available for `int`; wanted only when a program needs it.
 4. **`build-map`'s name.** It is consistent with `build` and it is clumsy. `build` cannot simply be

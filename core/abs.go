@@ -309,10 +309,13 @@ type LocalBind struct {
 // value evaluated in the state before any is written, Dijkstra's concurrent
 // assignment when there are several. One place with no index is a cell's write
 // or a buffer's whole value.
+//
+// Remove is `remove m[k]` (maps.md §3.4, ADR 0279): one place, no value, m[k ↦ ⊥], k in m's domain no more.
 type Write struct {
 	Pos
 	Places []Place
 	Values []Expr
+	Remove bool
 }
 
 // Place is what a write assigns: a state binder, an element of a buffer

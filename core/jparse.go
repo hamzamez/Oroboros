@@ -1936,6 +1936,9 @@ func (p *parser) blockUnlined() (Tail, error) {
 	return p.foldStmts(stmts)
 }
 
+// RemoveName is m[k ↦ ⊥], what `remove m[k]` writes into m (maps.md §3.4, ADR 0279).
+const RemoveName = "#remove"
+
 // QedName is the end of a lemma's proof, or of one of its cases: what it concludes is owed there (eval/lemma.go).
 const QedName = "#qed"
 
@@ -2192,6 +2195,22 @@ func (p *parser) statementUnlined() (stmt, error) {
 			pat = &PWild{}
 		}
 		return stmt{kind: "bind", pat: pat, value: e}, err
+	case p.is("remove") && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
+		// `remove m[k]`: two names side by side are no expression, so a program's own `remove` stays a name of its own
+		p.next()
+		pl, err := p.place()
+		if err != nil {
+			return stmt{}, err
+		}
+		if len(pl.At) == 0 || len(pl.Path) > 0 {
+			return stmt{}, p.errorf("`remove` takes one entry of a map, `remove m[k]` (docs/spec/maps.md §3.4)")
+		}
+		if len(pl.At) > 1 {
+			return stmt{}, p.errorf("`remove` takes an entry of a map the block holds, `remove m[k]`: a map inside a table is not written there")
+		}
+		w := &Write{Places: []Place{pl}, Remove: true}
+		markLine(w, t.line)
+		return stmt{kind: "expr", value: w}, nil
 	case (t.kind == tIdent || t.kind == tQuoted) && p.isWrite():
 		w, err := p.write()
 		if !PlantStoreLineLost {
@@ -2277,34 +2296,42 @@ func (p *parser) isWrite() bool {
 // PlantStoreLineLost leaves a store the line of its block's first statement, as before (TestAStoreSaysItsLine).
 var PlantStoreLineLost bool
 
+// place reads what a write names: `x`, `b[i]`, `b[i][j]`, `p.l`, `b[i].l`.
+func (p *parser) place() (Place, error) {
+	pl := Place{Name: p.name()}
+	for p.accept("[") {
+		p.open(true)
+		i, err := p.expr()
+		p.close()
+		if err != nil {
+			return pl, err
+		}
+		if err := p.expect("]"); err != nil {
+			return pl, err
+		}
+		pl.At = append(pl.At, i)
+	}
+	// the record's component it names, p.l.m := e (ADR 0128)
+	for p.is(".") && p.peekN(1).kind == tIdent {
+		p.next()
+		pl.Path = append(pl.Path, Unspell(p.next().text))
+	}
+	if len(pl.Path) > 0 && p.is("[") {
+		return pl, p.errorf("a write indexes a table and then names a record's component, " +
+			"`b[i].l := e`; a table inside a record is written whole, `p := p with { l : … }`")
+	}
+	return pl, nil
+}
+
 // write reads places, `:=`, and as many values: one write, or a concurrent
 // assignment, every value in the state before (spec/local.md §2.1).
 func (p *parser) write() (*Write, error) {
 	w := &Write{}
 	for {
-		pl := Place{Name: p.name()}
-		for p.accept("[") {
-			p.open(true)
-			i, err := p.expr()
-			p.close()
-			if err != nil {
-				return nil, err
-			}
-			if err := p.expect("]"); err != nil {
-				return nil, err
-			}
-			pl.At = append(pl.At, i)
+		pl, err := p.place()
+		if err != nil {
+			return nil, err
 		}
-		var path []string // the record's component it names, p.l.m := e (ADR 0128)
-		for p.is(".") && p.peekN(1).kind == tIdent {
-			p.next()
-			path = append(path, Unspell(p.next().text))
-		}
-		if len(path) > 0 && p.is("[") {
-			return nil, p.errorf("a write indexes a table and then names a record's component, " +
-				"`b[i].l := e`; a table inside a record is written whole, `p := p with { l : … }`")
-		}
-		pl.Path = path
 		w.Places = append(w.Places, pl)
 		if !p.accept(",") {
 			break

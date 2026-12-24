@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 767 planted faults, registered so that a memo can key on the active ones.
+// 770 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -259,6 +259,7 @@ func init() {
 		"PlantGuardOfNamesAlone":            &PlantGuardOfNamesAlone,
 		"PlantGuardOfTheOtherArm":           &PlantGuardOfTheOtherArm,
 		"PlantGuardZoneUnrecorded":          &PlantGuardZoneUnrecorded,
+		"PlantGuardedMapUnpaired":           &PlantGuardedMapUnpaired,
 		"PlantGuardsBoundNoProduct":         &PlantGuardsBoundNoProduct,
 		"PlantGuardsNotLast":                &PlantGuardsNotLast,
 		"PlantGuardsUnreadAtExits":          &PlantGuardsUnreadAtExits,
@@ -495,6 +496,7 @@ func init() {
 		"PlantPiReadAsAtom":                 &PlantPiReadAsAtom,
 		"PlantPlacelessIsConstant":          &PlantPlacelessIsConstant,
 		"PlantPlacesFew":                    &PlantPlacesFew,
+		"PlantPlacesLeftOpen":               &PlantPlacesLeftOpen,
 		"PlantPointUndecided":               &PlantPointUndecided,
 		"PlantPoolLive":                     &PlantPoolLive,
 		"PlantPoolStored":                   &PlantPoolStored,
@@ -560,6 +562,7 @@ func init() {
 		"PlantReleasesUnchecked":            &PlantReleasesUnchecked,
 		"PlantRemainderUnproposed":          &PlantRemainderUnproposed,
 		"PlantRemainderUnsaid":              &PlantRemainderUnsaid,
+		"PlantRemoveKeepsLength":            &PlantRemoveKeepsLength,
 		"PlantRenderEverywhere":             &PlantRenderEverywhere,
 		"PlantReportFirstFour":              &PlantReportFirstFour,
 		"PlantRepresentationRedecided":      &PlantRepresentationRedecided,

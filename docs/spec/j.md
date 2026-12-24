@@ -147,7 +147,7 @@ assert use module provides pub export axiom true false`.
 **Contextual**, keywords only in the clause positions the grammar gives them, identifiers everywhere
 else: `where ensure invariant pure index variadic throws inout out as host expr stmt call stdcall import lib checked
 comma_ok success relevant calls ordered ctx receive`; `notation` before a name and an open parenthesis where a declaration begins, a notation's
-definition (ADR 0251); `mod`, an operator only between two operands (ADR 0082); `record`
+definition (ADR 0251); `remove` before a name, a key out of a map (ADR 0279); `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
 model's data words (`repr word pair niche narrow segment big limbs divide emulated double scalar shift wrap backend link build artifact data
 underlying read write realize glue triple cpu runtime window console c pack size len by`, §2.12; `NULL` among a C call's arguments, C's null pointer (ADR 0131); `realize` states which declarations

@@ -128,11 +128,6 @@ A header's `Map(K, A × B)`.
 refused: "is not a type"
 export fn f(m ∈ Map(Int, (0..9, 0..9))) (Int) { case m[3] { 'some(p) -> { (a, b) = p; a + b }; 'none -> 0 } }
 
-## map-remove go
-A key removed from a map (maps.md §3.4).
-refused: "remove is not bound"
-export fn f(n ∈ 0..9) (Int) { var m := map(8); m[n] := 1; remove(m, n); len(m) }
-
 ## map-by-bool go
 A map keyed by a truth value (maps.md §2).
 refused: "a map's key is an integer or a string"

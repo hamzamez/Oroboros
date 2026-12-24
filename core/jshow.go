@@ -542,6 +542,8 @@ func showApp(t *Term, min int) string {
 			return showAt(args[1], pPost) + "." + Spell(args[0].Str)
 		case n == WithName && len(args) == 3 && args[0].Kind == KStr:
 			return paren(showAt(args[1], pPost)+" with { "+Spell(args[0].Str)+" : "+ShowTerm(args[2])+" }", pLowest+1, min)
+		case n == RemoveName && len(args) == 2:
+			return paren("remove "+showAt(args[0], pPost)+"["+ShowTerm(args[1])+"]", pLowest+1, min)
 		case n == "set" && len(args) == 3:
 			return paren(showAt(args[0], pPost)+"["+ShowTerm(args[1])+"] := "+ShowTerm(args[2]), pLowest+1, min)
 		case n == "set" && len(args) == 2:

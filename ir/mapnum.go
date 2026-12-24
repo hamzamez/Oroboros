@@ -71,6 +71,17 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 		f.Types = append(f.Types, ty)
 		return V(len(f.Types) - 1)
 	}
+	// A GUARD'S NAME FOR A MAP (a π, `len(m) < c` in its arm) IS THE MAP, so its table is the map's: named apart, it was a value nothing defined, and the store under the guard was
+	// into that (remove-2026-12-24). A π's map is defined before it, so the regions are taken outermost first. PlantGuardedMapUnpaired names it apart.
+	if !PlantGuardedMapUnpaired {
+		f.Walk(func(r *Region) {
+			for _, p := range r.Pis {
+				if c, ok := comp[p.Of]; ok {
+					comp[p.V] = c
+				}
+			}
+		})
+	}
 	pair := func(vs []V) []V {
 		var out []V
 		for _, v := range vs {
@@ -127,6 +138,22 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 					Stmt{Op: OIf, Args: []V{some}, Res: []V{j}, Sub: []*Region{then, els}, FromTerm: true},
 					Stmt{Op: OInsert, Args: []V{m, s.Args[1], j}, Res: s.Res},
 					Stmt{Op: OSet, Args: []V{comp[m], j, s.Args[2]}, Res: []V{comp[s.Res[0]]}, FromTerm: true})
+			case s.Removes() && m >= 0:
+				// m[k ↦ ⊥] = t ∘ m′[k ↦ ⊥], and m′'s values are the places 0..|dom m′|−1, each once, which the next insert takes the
+				// next of: so the place left, j, is given the last one's numeral, and the key that had the last has j (the realized
+				// term's, lang.oro's mapw_drop_dense). Where k is absent j and the last are 0, and t[0] := t[0].
+				tag, j0, n, zero, one, last, some, j, c, x := fresh("int"), fresh("int"), fresh("int"), fresh("int"), fresh("int"), fresh("int"), fresh("bool"), fresh("int"), fresh("int"), fresh(core.BigType)
+				out = append(out,
+					Stmt{Op: ORead, Args: []V{m, s.Args[1]}, Res: []V{tag, j0}, FromTerm: true},
+					Stmt{Op: OLen, Args: []V{m}, Res: []V{n}, FromTerm: true},
+					Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}, FromTerm: true},
+					Stmt{Op: OConst, Lit: core.Int(1), Res: []V{one}, FromTerm: true},
+					Stmt{Op: OSub, Mode: MExact, Args: []V{n, one}, Res: []V{last}, FromTerm: true},
+					Stmt{Op: OEq, Args: []V{tag, zero}, Res: []V{some}, FromTerm: true},
+					Stmt{Op: OIf, Args: []V{some}, Res: []V{j, c}, Sub: []*Region{{T: TYield, Args: []V{j0, last}}, {T: TYield, Args: []V{zero, zero}}}, FromTerm: true},
+					Stmt{Op: OInsert, Name: denseMap, Args: s.Args, Res: s.Res},
+					Stmt{Op: OIndex, Args: []V{comp[m], c}, Res: []V{x}, FromTerm: true},
+					Stmt{Op: OSet, Args: []V{comp[m], j, x}, Res: []V{comp[s.Res[0]]}, FromTerm: true})
 			case s.Op == ORead && m >= 0 && len(s.Res) == 2:
 				j := fresh("int")
 				out = append(out,
@@ -191,6 +218,15 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 	region(f.Body)
 	return true, err
 }
+
+// PlantGuardedMapUnpaired gives a guard's name for a map a table of its own, which nothing defines, as before (TestAGuardedMapOfNumeralsIsTheMap).
+var PlantGuardedMapUnpaired bool
+
+// PlantPlacesLeftOpen removes a key of a map of places and leaves the last place's key where it was, its numeral moved (TestAKeyIsRemoved).
+var PlantPlacesLeftOpen bool
+
+// denseMap names a removal from a map whose values are 0..|dom m|−1, each once.
+const denseMap = "dense"
 
 // copyNumerals is to, a fresh table of from's length holding from's numerals, each put there and so copied.
 func copyNumerals(f *Func, out []Stmt, from, to V) []Stmt {

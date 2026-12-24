@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 177 |
+| `specified` — a spec states it | 178 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -122,6 +122,7 @@ text), D's output, and the module loader's dispatch.
 | `idle` | specified — in the library's `clock` alone, its one operation with a time: the process waits so many nanoseconds, its queue kept (`WaitName`); in any other module the name is a program's | [processes.md](processes.md), [ADR 0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md) |
 | `spread` | specified — `(spread xs)`, J's `f(xs...)`, passes a table as a variadic call's list; the sole argument after the fixed ones; rewritten by the loader, so nothing below it sees one | [variadic.md](variadic.md) |
 | `ignore` | specified — !_A : A → 1, `ignore(e)`: runs e's effects and has the unit as its value, the one way to discard a value of a `(relevant)` type; erased by the reducer (the eliminator with a constant body, by the terminal object's universal property), so no target sees it | [errors.md](errors.md) §7.3 |
+| `#remove` | specified — J's `remove m[k]`, m := m[k ↦ ⊥], a statement, and a word only before a name; what it writes into m is `(#remove m k)` | [maps.md](maps.md) §3.4, [ADR 0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md) |
 | `loop`, `again` | specified — the same words in J | [ADR 0015](../decisions/0015-loop-and-again.md), [iteration.md](iteration.md) |
 | `true`, `false` | specified — the boolean literals | [choice.md](choice.md) §1 |
 

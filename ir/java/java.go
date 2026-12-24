@@ -644,6 +644,11 @@ func (p *printer) stmt(s *ir.Stmt) {
 		}
 		p.line("%s = %s;", p.index(s.Args[0], s.Args[1]), p.refAs(s.Args[2], p.elemTy(s.Args[0])))
 	case ir.OInsert:
+		if s.Removes() {
+			kt, _ := p.mapTys(s.Args[0])
+			p.line("%s.remove((%s) %s);", p.ref(s.Args[0]), kt, p.ref(s.Args[1]))
+			return
+		}
 		if len(s.Args) > 3 {
 			// a product's components, as the record the map holds
 			_, val, _ := core.MapTypes(p.f.Types[p.pl.Res(s.Args[0])])

@@ -1029,6 +1029,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OSet:
 		p.line("%s[%s] = %s", p.ref(s.Args[0]), p.ref(s.Args[1]), p.into(s.Args[0], s.Args[2], p.ref(s.Args[2])))
 	case ir.OInsert:
+		if s.Removes() {
+			p.line("delete(%s, %s)", p.ref(s.Args[0]), p.ref(s.Args[1]))
+			return
+		}
 		if len(s.Args) > 3 {
 			// a product's components, as the struct the map holds
 			_, val, _ := core.MapTypes(p.f.Types[p.pl.Res(s.Args[0])])

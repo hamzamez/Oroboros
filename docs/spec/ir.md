@@ -97,7 +97,7 @@ central.
 | `read` | 2 → 1 + n | yes | | a map read as `option V`: a tag and a payload, n slots for a value of n components (maps.md §2.1; W4 checks n against the map's type) |
 | `keys` | 1 → 1 | yes | | a map's keys in ascending order (maps.md §7) |
 | `set` | 3 → 1 | no | | a store into a live buffer, consuming it and returning it (ADR 0018) |
-| `insert` | 2 + n → 1 | no | | a store into a live map buffer, n components of its value (maps.md §2.1) |
+| `insert` | 2 + n → 1 | no | | a store into a live map buffer, n components of its value (maps.md §2.1); with none, `(insert %m %k)`, m[k ↦ ⊥], a removal (ADR 0279) |
 | `if` | 1 → m | yes | 2 | a branch in value position, joined (§1.3) |
 | `loop` | n → m | as its body | 1 | the Elgot iterate of its body |
 | `new` | 1 → 1 | no | | a fresh zero-filled buffer of a length, the evaluator's (spec/eval.md §7), each `set` its next version |

@@ -265,7 +265,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 			m, k := s.Args[0], s.Args[1]
 			for j := i + 1; j < len(r.Stmts); j++ {
 				t := &r.Stmts[j]
-				if t.Op == OInsert && t.Args[0] == m && t.Args[1] == k {
+				if t.Op == OInsert && !t.Removes() && t.Args[0] == m && t.Args[1] == k {
 					at[i] = j
 					break
 				}
@@ -325,6 +325,16 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				out = inline(out, "build-map", s.Args, []V{cells})
 				s.Op, s.Args = ONew, []V{cells}
 				out = append(out, s)
+			case s.Removes():
+				// remove(m, k) ↦ the table with k's slot closed by those after it (lang.oro's map_shift); where the values are
+				// the places of a table of numerals, the last place's key takes the one left (mapnum.go)
+				op := "remove"
+				if s.Name == denseMap && !PlantPlacesLeftOpen {
+					op = "drop-dense"
+				}
+				var w V
+				out, w = konst(out, stride(s.Args[0]))
+				out = call(out, probe(s.Args[0], op), []V{s.Args[0], s.Args[1], w}, s.Res)
 			case s.Op == OInsert && wide(s.Args[0]):
 				// insert(m, k, v₀ … v_{w−1}) ↦ x = claim(t, k, w); set(t, x, j, vⱼ) for each j
 				var cur, x V

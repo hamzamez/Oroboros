@@ -1049,6 +1049,8 @@ func (e *ev) prim(name string, as []Val) Val {
 		return e.storeInto(as[0], as[1], as[2])
 	case "map-insert":
 		return e.insert(as[0], as[1], as[2])
+	case "map-remove":
+		return e.remove(as[0], as[1])
 	case "map-keys":
 		m := as[0]
 		return tab{shape: dyn{-1}, cols: []Val{e.one(ir.Stmt{Op: ir.OKeys, Args: []ir.V{e.atom(m)}})}}
@@ -1439,6 +1441,31 @@ func (e *ev) storeInto(b, i, x Val) Val {
 	}
 	e.refuse("a store into %s, which is no buffer", e.kindSaid(b))
 	return nil
+}
+
+// remove is m[k ↦ ⊥], k in the map's domain no more, and the map itself where it was not (ADR 0279): total, so nothing is owed.
+func (e *ev) remove(m, k Val) Val {
+	switch t := m.(type) {
+	case mapv: // a value never changes, so what a cell holds of one is its copy (insert)
+		if !t.live {
+			m = e.adopt(t)
+		}
+	case mapLit:
+		e.refuse("`remove` takes an entry out of a map a `var` holds, and what is given here is a map, a value, which never changes (ADR 0047): write `var m := map(c)` and insert its rows")
+	case absent:
+		return m
+	case tab, rule, graph, seg:
+		e.refuse("`remove` takes an entry out of a map, and what is given here is a table, whose places are its length's and are all there (docs/spec/maps.md §3.4)")
+	}
+	t, ok := m.(mapv)
+	if !ok {
+		e.refuse("`remove` takes an entry out of a map, and what is given here is %s", e.kindSaid(m))
+	}
+	e.keyKind(k)
+	e.stands(t.v)
+	args := []ir.V{e.atom(t.v), e.atom(k)}
+	e.writes(t.v, "a removal")
+	return mapv{t.shape, e.one(ir.Stmt{Op: ir.OInsert, Args: args}), true, t.cap}
 }
 
 func (e *ev) insert(m, k, x Val) Val {

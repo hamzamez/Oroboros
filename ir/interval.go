@@ -1555,7 +1555,7 @@ func (a *intervals) stmt(s *Stmt) {
 		one(out)
 	case OInsert:
 		out := args[0]
-		if out.hasEl {
+		if out.hasEl && !s.Removes() { // a removal puts nothing in
 			xs := out.columns(len(args) - 2)
 			for k, x := range args[2:] {
 				xs[k] = joinIV(xs[k], x.v) // a weak update, as a store's

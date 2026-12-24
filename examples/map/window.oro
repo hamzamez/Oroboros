@@ -1,0 +1,36 @@
+// THE DISTINCT VALUES IN EACH WINDOW of k consecutive ones, and the most there are: the map holds what is in the window and how often, so a value that has left it is removed, and the map's
+// length is the answer. A count kept at 0 instead would count what is gone.
+use io
+
+fn most_distinct(a ∈ Array(0..999), k ∈ 1..64) (Int) {
+    var m := map(66) // one more than it holds: a count written again asks for room, that its key is there being no fact (maps.md §6)
+    loop i = 0, most = 0 {
+        i >= len(a) -> most
+        else -> {
+            x = a[i]
+            if len(m) < 65 {
+                m[x] := (case m[x] { 'some(n) -> n; 'none -> 0 }) mod 64 + 1
+            } else {
+                abandon("a window holds at most k values")
+            }
+            if i >= k {
+                gone = a[i - k]
+                case m[gone] {
+                    'some(n) if n > 1 -> { m[gone] := n - 1 }
+                    'some(_) -> { remove m[gone] }
+                    'none -> ()
+                }
+            } else {
+                ()
+            }
+            again(i + 1, if len(m) > most { len(m) } else { most })
+        }
+    }
+}
+
+export fn main() {
+    a = array { (i * i + 7 * (i / 5)) mod 97 : i ∈ 0..1999 }
+    ignore(io.print_int(most_distinct(a, 1)))
+    ignore(io.print_int(most_distinct(a, 10)))
+    io.print_int(most_distinct(a, 64))
+}

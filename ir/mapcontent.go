@@ -15,6 +15,12 @@ import (
 // which is true of every order. An entry that was k's is one of m' no more, which is not said: what is so of every value put in is so of what is there. What a read of m gives is an entry of it, and a map's set being of ranges, its columns' hulls
 // (columns.go) already say so.
 
+// Removes says of an insert that it is m[k ↦ ⊥], a removal: the map's key and no value.
+func (s *Stmt) Removes() bool { return s.Op == OInsert && len(s.Args) == 2 }
+
+// PlantRemoveKeepsLength says a removal leaves a map as long as it was (TestAKeyIsRemoved).
+var PlantRemoveKeepsLength bool
+
 // PlantInsertOwnUnsaid says of an insert's entries that each is one there was, the one put in unsaid (TestAMapsClaimIsOfItsValuesByEachRule).
 var PlantInsertOwnUnsaid bool
 
@@ -43,18 +49,24 @@ func (x *prover) row(s presburger.Lin, w, c int) presburger.Lin {
 func (q *query) inserted(s *Stmt, r *read) {
 	x := q.x
 	w := len(s.Args) - 2
+	if s.Removes() { // each entry of m[k ↦ ⊥] is one of m
+		w = x.width(s.Args[0])
+	}
 	for c := range w {
 		at, ok := divided(r.i.Add(presburger.Const(int64(c)), -1), int64(w))
 		if !ok {
 			continue
 		}
-		if !isZ(x.f.Types[s.Args[2+c]]) {
+		if !s.Removes() && !isZ(x.f.Types[s.Args[2+c]]) {
 			return
 		}
 		v := presburger.Var(r.name)
 		name := fmt.Sprintf("entry%d@%s", s.Res[0], at)
 		k := x.entry(name, s.Args[0])
-		own := presburger.EqF(v.Add(x.lin(s.Args[2+c]), -1))
+		own := presburger.Or()
+		if !s.Removes() {
+			own = presburger.EqF(v.Add(x.lin(s.Args[2+c]), -1))
+		}
 		old := presburger.And(presburger.EqF(v.Add(x.read(s.Args[0], x.row(k, w, c)), -1)), presburger.Ge(x.length(s.Args[0]).Add(k, -1).Add(presburger.Const(1), -1)))
 		out := presburger.Or(presburger.Ge(at.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(at.Add(x.length(s.Res[0]), -1)))
 		is := presburger.Prop("own" + name) // one choice for the numbers of a row

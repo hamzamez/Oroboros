@@ -265,7 +265,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 
 | case or place | what | blocker |
 |---|---|---|
-| `map-remove` | a key removed from a map | **trigger** |
+| ADR 0279 | on windows a removed key's text given back before its map is, and a removal from a map of integers past the word without asking every slot; on JavaScript a map that keys are removed from held as a `Map`, about three times as fast; that a key is there, as a fact | **trigger** |
 | `map-by-bool`, `map-by-pair` | a map keyed by a truth value or a pair | **trigger** |
 | `rational-in-a-table` | a number that is no integer in a table, a map or a cell | **trigger** |
 | `cell-set` | a set on a cell, `var c ∈ S := e` | **trigger** |

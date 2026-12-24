@@ -550,7 +550,9 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OInsert:
 				k, v := mapOf(s.Args[0])
 				u.unify(node[s.Args[1]], k)
-				u.unify(v, slotsOf(s.Args[2:]))
+				if !s.Removes() {
+					u.unify(v, slotsOf(s.Args[2:]))
+				}
 				eq(s.Res[0], s.Args[0])
 			case OIf:
 				is(s.Args[0], "bool")

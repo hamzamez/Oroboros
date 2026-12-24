@@ -567,6 +567,63 @@ module lang {
         }
     }
 
+    // REMOVE, m[k ↦ ⊥] (ADR 0279; Knuth 6.4, Algorithm R). Linear probing leaves no gap between a key's home and its slot, so
+    // the slot taken out, the hole, is closed: each slot q after it up to the first empty one, its key's home h, moves into the hole
+    // unless h lies after the hole, which is where q is nearer its home than the hole, (q − h) mod n < (q − hole) mod n; q is then the hole.
+    pub fn map_less(t ∈ Array(Int) inout) {
+        c = map_at(t, len(t) - 1)
+        case {
+            c < 1 || c > 2^46 -> ()
+            else -> { map_w(t, len(t) - 1, c - 1) }
+        }
+    }
+    fn map_shift(t ∈ Array(Int) inout, s ∈ 3..2^9, u ∈ 0..2^46, home ∈ fn(v ∈ Int) (Int)) {
+        n = llvm.sdiv(len(t), s)
+        loop i = 1, hole = u {
+            i >= n || n < 1 || n > 2^46 -> { map_w(t, s * hole, 0); map_less(t) }
+            else -> {
+                q = map_slot(n, u, i)
+                case {
+                    map_at(t, s * q) == 0 -> { map_w(t, s * hole, 0); map_less(t) }
+                    llvm.and(q - map_slot(n, home(map_at(t, s * q + 1)), 0), n - 1) < llvm.and(q - hole, n - 1) -> again(i + 1, hole)
+                    else -> {
+                        loop j = 0 {
+                            j >= s -> ()
+                            else -> { map_w(t, s * hole + j, map_at(t, s * q + j)); again(j + 1) }
+                        }
+                        again(i + 1, q)
+                    }
+                }
+            }
+        }
+    }
+    // a slot of the table, off its first component's cell
+    fn map_of_cell(x ∈ 0..(2 + 2^8) * 2^46, s ∈ 3..2^9) (0..2^46) { y = llvm.sdiv(x, s); if y < 0 || y > 2^46 { 0 } else { y } }
+    pub fn mapw_remove(t ∈ Array(Int) inout, k ∈ Int, w ∈ 1..2^8) {
+        x = mapw_find(t, k, w)
+        if x < 0 { () } else { map_shift(t, 2 + w, map_of_cell(x, 2 + w), fn(v) { v }) }
+    }
+    // the removal of a map whose values are 0..|dom m| − 1, each once: the key that had the last has the one left
+    fn map_renumber(t ∈ Array(Int) inout, s ∈ 3..2^9, from ∈ Int, to ∈ Int) {
+        n = llvm.sdiv(len(t), s)
+        loop i = 0 {
+            i >= n || n > 2^46 || from == to -> ()
+            map_at(t, s * i) != 0 && map_at(t, s * i + 2) == from -> { map_w(t, s * i + 2, to) }
+            else -> again(i + 1)
+        }
+    }
+    pub fn mapw_drop_dense(t ∈ Array(Int) inout, k ∈ Int, w ∈ 1..2^8) {
+        x = mapw_find(t, k, w)
+        case {
+            x < 0 -> ()
+            else -> {
+                j = map_at(t, x)
+                map_shift(t, 2 + w, map_of_cell(x, 2 + w), fn(v) { v })
+                map_renumber(t, 2 + w, map_size(t), j)
+            }
+        }
+    }
+
     // CLAIM: k's slot, its flag and key written if it was empty, and its first
     // component's cell; −1 for a full table, which the capacity's obligation
     // (maps.md §6) makes unreachable. Its result is the table's version and
@@ -706,6 +763,23 @@ module lang {
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
             else -> again(i + 1)
+        }
+    }
+
+    fn maps_home(v ∈ Int) (Int) { maps_hash(str.at(llvm.pointer(v))) }
+    pub fn maps_remove(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) {
+        x = maps_find(t, k, w)
+        if x < 0 { () } else { map_shift(t, 2 + w, map_of_cell(x, 2 + w), maps_home) }
+    }
+    pub fn maps_drop_dense(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) {
+        x = maps_find(t, k, w)
+        case {
+            x < 0 -> ()
+            else -> {
+                j = map_at(t, x)
+                map_shift(t, 2 + w, map_of_cell(x, 2 + w), maps_home)
+                map_renumber(t, 2 + w, map_size(t), j)
+            }
         }
     }
 

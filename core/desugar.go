@@ -436,6 +436,16 @@ func (d *desugarer) write(w *Write) *Term {
 		names, bound = append(names, n), append(bound, v)
 		return Name(n)
 	}
+	if w.Remove { // m := m[k ↦ ⊥], a removal the value of one step, as an element's store is
+		p := w.Places[0]
+		n := len(p.At)
+		var at []*Term
+		for _, e := range p.At {
+			at = append(at, d.term(e))
+		}
+		var v *Term = App(Name(RemoveName), d.element(p, at[:n-1]), at[n-1])
+		return App(Name("set"), Name(p.Name), v)
+	}
 	several := len(w.Places) > 1
 	at := make([][]*Term, len(w.Places))
 	values := make([]*Term, len(w.Places))

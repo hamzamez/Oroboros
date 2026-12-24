@@ -1,0 +1,69 @@
+// orders < LIST: a list of orders read, and what is done with each logged for a person to read, a line for each.
+//
+//     ann 3        INFO taken who=ann order.line=1 order.count=3
+//     bob x        WARN no count who=bob order.line=2 order.given=x
+//
+// WHAT IT IS. A handler of slog's is a sink of records with a context, the attributes and the group its logger was given: `Logger.With` asks it for one that has them too. So a handler is an
+// object that answers objects of its kind, the unfold of its state: here the state is the text of the attributes so far, which is written once however many lines begin with it, and the name of
+// the group in front of each key. `handler` answers a record of functions, and `WithAttrs` and `WithGroup` answer `handler` at the next state (ADR 0289).
+//
+// Go's own TextHandler writes `level=INFO msg=taken`, and the time. A record is written in one write, so lines of two goroutines do not mix.
+//
+// Status 1 where the input cannot be read.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/log/slog
+use go/log/slog/Attr
+use go/log/slog/Level
+use go/log/slog/Logger
+use go/log/slog/Record
+use go/log/slog/Value
+use go/os/File
+use go/strconv
+use go/strings
+use result
+
+// ` group.key=value`
+fn shown(under, a) { " " ++ under ++ go.text(Attr.Key(a)) ++ "=" ++ go.text(Value.String(Attr.Value(a))) }
+
+// before is what every line of it says after the message, and under what its keys begin with
+fn handler(before ∈ String, under ∈ String) (slog.Handler) {
+    record {
+        Enabled : fn(ctx, level) { slog.LevelInt(level) >= 0 },
+        Handle : fn(ctx, r) {
+            var line := go.text(Level.String(Record.Level(r))) ++ " " ++ go.text(Record.Message(r)) ++ before
+            Record.Attrs(r, fn(a) { line := line ++ shown(under, a); true })
+            (n, e) = File.WriteString(gos.Stdout(), line ++ "\n")
+            e
+        },
+        WithAttrs : fn(as) {
+            more = loop i = 0, t = before { i == len(as) -> t; else -> again(i + 1, t ++ shown(under, as[i])) }
+            handler(more, under)
+        },
+        WithGroup : fn(name) { handler(before, if name == "" { under } else { under ++ go.text(name) ++ "." }) }
+    }
+}
+
+export fn main() {
+    log = slog.New(handler("", ""))
+    in = bufio.NewScanner(gos.Stdin())
+    loop n = 1 {
+        n < 2^53 && Scanner.Scan(in) -> {
+            (who, count, found) = strings.Cut(Scanner.Text(in), " ")
+            its = Logger.With(Logger.WithGroup(Logger.With(log, slog.String("who", who)), "order"), slog.Int("line", n))
+            (k, e) = strconv.Atoi(count)
+            case e {
+                result.'ok(u) -> Logger.Info(its, "taken", slog.Int("count", k))
+                result.'err(e) -> { ignore(e); Logger.Warn(its, "no count", slog.String("given", count)) }
+            }
+            again(n + 1)
+        }
+        else -> ()
+    }
+    case Scanner.Err(in) {
+        result.'ok(u) -> ()
+        result.'err(e) -> { ignore(e); gos.Exit(1) }
+    }
+}

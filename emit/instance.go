@@ -202,6 +202,10 @@ func (tg *Target) Instances(names []string) error {
 			tg.HandBack(ty)
 			continue
 		}
+		if set, ok := strings.CutSuffix(n, itself); ok && tg.Objects[set] != nil {
+			tg.Itself(set)
+			continue
+		}
 		if f, _, ok := strings.Cut(n, objectMark); ok { // at each of its objects, F#object0#object1 (object.go)
 			if err := tg.Instances([]string{f}); err != nil {
 				return err

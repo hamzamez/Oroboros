@@ -144,7 +144,8 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	if err != nil {
 		return part, fmt.Errorf("%s: %w", src, err)
 	}
-	if fA, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(notes, "note:", n) }); err != nil {
+	var beside []*ir.Func
+	if fA, beside, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(notes, "note:", n) }); err != nil {
 		if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file
 			return part, eval.Told(tg, r, "oro", checked, fmt.Errorf("%s: %w", src, err))
 		}
@@ -213,6 +214,13 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 		}
 	case "go":
 		code, err = golang.FromFunc(tg, fA)
+		for _, f := range beside {
+			var c string
+			if err == nil {
+				c, err = golang.FromFunc(tg, f)
+				code += "\n" + c
+			}
+		}
 	default:
 		return part, fmt.Errorf("no code generator for backend %q", backend)
 	}
@@ -223,7 +231,7 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	// writes it. The differential runner reads it: its cases' entry points are
 	// compiled here and never by the emission sweep.
 	if o.IR != "" {
-		p := &ir.Program{Target: target, Stage: ir.StageP, Funcs: append([]*ir.Func{fA.Clone()}, calleeIR...)}
+		p := &ir.Program{Target: target, Stage: ir.StageP, Funcs: append(append([]*ir.Func{fA.Clone()}, beside...), calleeIR...)}
 		_ = ir.WriteFile(o.IR, tg, p, nil)
 	}
 

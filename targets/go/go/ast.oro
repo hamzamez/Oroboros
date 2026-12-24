@@ -26,7 +26,6 @@
 // PARSED WITHOUT COMMENTS (parser.ParseComments not asked) every Doc and Comment is 'none, and IsGenerated is false.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - Visitor and Walk: a method the host calls on a value of the program's. Inspect is Walk at the visitor that is a function.
 //   - A FieldFilter of the program's own, a function of a reflect.Value: none has asked for one.
 //   - Importer and NewPackage, both deprecated: NewPackage panics of a file whose Scope is nil, which is every file parsed with
 //     SkipObjectResolution, and no `where` states a thing of each value of a host's map.
@@ -38,6 +37,10 @@ module go/go/ast {
     // the sorts, Go's interfaces
     pub set Node = host "ast.Node"
     pub set Expr = host "ast.Expr"
+    // what a walk is given: asked of a node, it answers who is asked of the node's children, or nobody, and then of 'none
+    pub set Visitor = host "ast.Visitor"
+    repr Visitor niche host expr "%s == nil"
+    repr Visitor record { Visit }
     pub set Stmt = host "ast.Stmt"
     pub set Spec = host "ast.Spec"
     pub set Decl = host "ast.Decl"
@@ -208,6 +211,8 @@ module go/go/ast {
 
     // ------------------------------------------------------------ the walks
     // "Inspect traverses an AST in depth-first order: It starts by calling f(node) … followed by a call of f(nil)"
+    pub fn Walk(v ∈ `go/go/ast`.Visitor ordered, node ∈ Node) () ensure v' ↦ _ { host stmt "ast.Walk(${v}, ${node})" import "go/ast" }
+    // Walk at the visitor that is one function, whatever the depth
     pub fn Inspect(node ∈ Node, f ∈ fn(n ∈ Option(Node)) (Bool) ordered) () ensure f' ↦ _ { host stmt "ast.Inspect(${node}, ${f})" import "go/ast" }
     pub fn Preorder(root ∈ Node, yield ∈ fn(n ∈ Node) (Bool) ordered) () ensure yield' ↦ _ { host stmt "ast.Preorder(${root})(${yield})" import "go/ast" }
     // stack is what is above root already, and is given with the path below it: the host may write past its end, so it is not claimed spared
@@ -561,6 +566,14 @@ module go/go/ast {
         pub fn Rbrace(self ∈ `go/go/ast`.BlockStmt) (0..2^63-1) pure { host expr "${self}.Rbrace" }
         pub fn Pos(self ∈ `go/go/ast`.BlockStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
         pub fn End(self ∈ `go/go/ast`.BlockStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    // of any node: where its text begins, and the place after it
+    module Node {
+        pub fn Pos(self ∈ `go/go/ast`.Node) (0..2^63-1) pure { host expr "int(${self}.Pos())" }
+        pub fn End(self ∈ `go/go/ast`.Node) (0..2^63-1) pure { host expr "int(${self}.End())" }
+    }
+    module Visitor {
+        pub fn Visit(self ∈ `go/go/ast`.Visitor, node ∈ Option(Node)) (Option(`go/go/ast`.Visitor)) { host expr "${self}.Visit(${node})" import "go/ast" }
     }
     module IfStmt {
         pub fn If(self ∈ `go/go/ast`.IfStmt) (0..2^63-1) pure { host expr "${self}.If" }

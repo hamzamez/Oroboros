@@ -179,7 +179,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	p := New(tg, r)
 	p.checked, p.run, p.unstaged = checked, run, map[string]bool{}
-	p.env, p.all = env, all
+	p.env, p.all, p.prefix = env, all, prefix
 	defer p.noteCounts(note)
 	p.general = p.general && general
 	var sigs []*core.Sig
@@ -290,6 +290,14 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	// WHAT IS STARTED is a function of the program beside its entries, and may start others (process.go)
 	for i := 0; i < len(p.started); i++ {
 		if q := p.started[i]; !slices.Contains(r.Exports, q) {
+			if err := one(q); err != nil && !all.takes(err) {
+				return nil, err
+			}
+		}
+	}
+	// AND WHAT MAKES AN OBJECT WHILE THE PROGRAM RUNS (maker.go)
+	for i := 0; i < len(p.makers); i++ {
+		if q := p.makers[i]; !slices.Contains(r.Exports, q) && !slices.Contains(p.started, q) {
 			if err := one(q); err != nil && !all.takes(err) {
 				return nil, err
 			}

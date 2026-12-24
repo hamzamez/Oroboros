@@ -1095,6 +1095,12 @@ func (e *ev) prim(name string, as []Val) Val {
 	if e.cur.closed {
 		return absent{}
 	}
+	if strings.HasPrefix(name, core.MakerPrefix) {
+		return e.making(name, as)
+	}
+	if set, ok := strings.CutPrefix(name, core.ObjectPrefix); ok {
+		return e.asObject(as[0], set)
+	}
 	if e.logic != nil {
 		return e.logicPrim(name, as)
 	}

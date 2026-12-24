@@ -347,6 +347,9 @@ func proveResultElems(tg *emit.Target, f *Func, lo, hi ep) error {
 	return err
 }
 
+// PlantMakerCalledAsLLVMs gives a call of a text's function LLVM's spelling on every target (TestAMakersTextIsPrintedAgain).
+var PlantMakerCalledAsLLVMs bool
+
 // registerProgramFunc names f among the target's primitives: its signature
 // its own, pure, and a call's spelling on LLVM.
 func registerProgramFunc(tg *emit.Target, f *Func) {
@@ -385,10 +388,16 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	}
 	// A TOKEN VARIANT RELEASES OR REUSES MEMORY (ADR 0125 item 5), so its call
 	// keeps its place among its caller's effects
-	pure := (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f)) && len(f.ResultTok) == 0
+	form := fmt.Sprintf("call %s %s(%s)", ret, llvmName(f.Name), strings.Join(holes, ", "))
+	// A FUNCTION THAT MAKES AN OBJECT while the program runs (ADR 0289) is the one a printer of a host's language calls, and may call itself later, from what the host keeps
+	b, _ := tg.ResolveBackend()
+	if b != "llvm" && !PlantMakerCalledAsLLVMs {
+		form = tg.CallOf(f.Name, len(f.Params))
+	}
+	pure := b == "llvm" && (strings.HasPrefix(f.Name, natPrefix) || funcPure(tg, f)) && len(f.ResultTok) == 0
 	tg.SetPrim(f.Name, emit.Prim{Name: f.Name, Args: args, Result: res, Results: results, Kind: "expr",
 		Pure: pure, Program: true, Made: answersMade(tg, f), WritesHeld: writesHeld(tg, f), Endless: endlessAt(tg, f) != "", Sends: func() bool { n, _ := sendsIn(tg, f.Body); return n != "" }(),
-		Form: fmt.Sprintf("call %s %s(%s)", ret, llvmName(f.Name), strings.Join(holes, ", "))})
+		Form: form})
 }
 
 // funcPure says a call of f does nothing but give its results: it may then go where they are read, or nowhere. Otherwise it keeps its place among its caller's
@@ -556,7 +565,7 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 			}
 		})
 	}
-	// WHAT IT CALLS FIRST: what a function does is what its calls do (funcPure), and one not registered yet is taken to do anything. No function calls itself, by any way round (ADR 0014)
+	// WHAT IT CALLS FIRST: what a function does is what its calls do (funcPure), and one not registered yet is taken to do anything. None does by any way round (ADR 0014) but one that makes an object, whose call is the host's, later (ADR 0289)
 	done := map[string]bool{}
 	var register func(f *Func)
 	register = func(f *Func) {

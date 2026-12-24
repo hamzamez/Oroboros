@@ -212,7 +212,7 @@ func (tg *Target) encodeCallback(q string, f *core.Term, lent bool) (*core.Term,
 			return v
 		}
 		return core.App(core.Name("case"), v,
-			core.App(core.Name(core.SomeName()), core.Name("#e")), core.Name("#e"),
+			core.App(core.Name(core.SomeName()), core.Name("#e")), tg.asObject(rc.Result, core.Name("#e")),
 			core.Name(core.NoneName()), none)
 	}
 	switch {

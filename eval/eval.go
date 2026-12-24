@@ -1806,6 +1806,9 @@ func (e *ev) global(n string) Val {
 	if n == core.AnyName {
 		return absent{}
 	}
+	if strings.HasPrefix(n, core.MakerPrefix) || strings.HasPrefix(n, core.ObjectPrefix) {
+		return glob{n}
+	}
 	if p, ok := e.tg.Prims.Get(n); ok {
 		if len(p.Args) == 0 && len(p.Static) == 0 && (p.Form != "" || p.CSym != "") && p.Kind != "stmt" {
 			return e.reflect(p, e.b.Call(e.cur.Region, n, p, nil))

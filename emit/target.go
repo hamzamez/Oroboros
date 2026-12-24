@@ -6091,6 +6091,18 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 		e.Prim[n], e.Pure[n] = true, true
 	}
 	tg.envStructs(e)
+	if len(tg.Objects) > 0 {
+		called, err := p.Makers(func(set string) bool { return tg.Objects[set] != nil })
+		if err != nil {
+			return nil, err
+		}
+		for i := range tg.Objects {
+			e.Prim[core.ObjectPrefix+i] = true
+		}
+		for n := range called {
+			e.Prim[n] = true // a function of the program, which no definition unfolds
+		}
+	}
 	if err := e.LogicsOwn(p); err != nil {
 		return nil, err
 	}

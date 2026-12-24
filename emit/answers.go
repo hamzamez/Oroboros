@@ -102,6 +102,17 @@ func (tg *Target) zeroOf(ty string) (*core.Term, error) {
 	return core.App(core.Name(n)), nil
 }
 
+// PlantAnswerIsNoObject gives the host a record as it is where a function answers one (TestAnObjectAnswersAnothersObject).
+var PlantAnswerIsNoObject bool
+
+// asObject is v where the host wants a value of set: a record of functions there, where set is an interface the program may give as one, is made the host's object of it, and any other value is itself (ADR 0289).
+func (tg *Target) asObject(set string, v *core.Term) *core.Term {
+	if tg.Objects[set] == nil || PlantAnswerIsNoObject {
+		return v
+	}
+	return core.App(core.Name(core.ObjectPrefix+set), v)
+}
+
 // answer is s at v: k of the host's values.
 func (tg *Target) answer(s *shape, mod string, v *core.Term, n *int, k func([]*core.Term) *core.Term) (*core.Term, error) {
 	fresh := func(what string) string { *n++; return fmt.Sprintf("#%s%d", what, *n) }
@@ -115,7 +126,7 @@ func (tg *Target) answer(s *shape, mod string, v *core.Term, n *int, k func([]*c
 	case s.unit:
 		return k(nil), nil
 	case s.ty != "":
-		return k([]*core.Term{v}), nil
+		return k([]*core.Term{tg.asObject(tg.resolveSet(mod, s.ty), v)}), nil
 	case s.option != "":
 		none, err := tg.absent(tg.resolveSet(mod, s.option))
 		if err != nil {
@@ -123,7 +134,7 @@ func (tg *Target) answer(s *shape, mod string, v *core.Term, n *int, k func([]*c
 		}
 		e := fresh("e")
 		return k([]*core.Term{core.App(core.Name("case"), v,
-			core.App(core.Name(core.SomeName()), core.Name(e)), core.Name(e), core.Name(core.NoneName()), none)}), nil
+			core.App(core.Name(core.SomeName()), core.Name(e)), tg.asObject(tg.resolveSet(mod, s.option), core.Name(e)), core.Name(core.NoneName()), none)}), nil
 	case s.elems != nil:
 		ns := make([]string, len(s.elems))
 		for i := range ns {

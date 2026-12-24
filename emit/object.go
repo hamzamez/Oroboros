@@ -94,13 +94,18 @@ func (tg *Target) declareObjects() error {
 			}
 			p.Where, p.Ensures = answers(p.Where), answers(p.Ensures)
 			switch {
-			case len(p.Static) > 0 || p.Variadic || p.Throws || len(p.OptArgs) > 0:
+			case len(p.Static) > 0 || p.Variadic || p.Throws:
 				return fmt.Errorf("`repr %s record { … %s … }`: %s's header is of any set, or of a list, or throws, and a program's function in its place is not built", core.ShowSet(i), m, m)
 			case saysOf(p.Where, self) || saysOf(p.Ensures, self):
 				return fmt.Errorf("`repr %s record { … %s … }`: %s's header claims something of %s, the object itself, which a record does not hold", core.ShowSet(i), m, m, self)
 			}
 			p = answersApart(p)
 			c := CallbackSig{Mod: comp, Params: append([]string{}, p.Names[1:]...), Types: append([]string(nil), p.Args[1:]...), Result: p.Result, Where: p.Where, Keeps: keeps}
+			for _, k := range p.OptArgs { // which a function of the program is given as one, as a host's callback is (encodeCallback)
+				if k > 0 {
+					c.Types[k-1] = "option(" + c.Types[k-1] + ")"
+				}
+			}
 			switch {
 			case p.Retract != nil:
 				c.Answer = p.Retract
@@ -127,6 +132,33 @@ func (tg *Target) declareObjects() error {
 		return nil
 	}
 	at := map[string][]string{}
+	speaks := func(mod, a string) {
+		if _, ok := tg.Objects[a]; ok || tg.Products[a] {
+			comp, _ := companionOf(a)
+			if mod != "" && mod != comp && !slices.Contains(at[mod], comp) {
+				at[mod] = append(at[mod], comp)
+			}
+		}
+	}
+	for i, ms := range tg.Objects { // and an interface whose method answers another's object, whose own it may be
+		comp, _ := companionOf(i)
+		for _, m := range ms {
+			p := tg.Prims.At(comp + "." + m)
+			speaks(comp, p.Result)
+			var in func(t *core.Term)
+			in = func(t *core.Term) {
+				if t != nil {
+					if t.Kind == core.KName {
+						speaks(comp, tg.resolveSet(comp, t.Name))
+					}
+					for _, k := range t.Kids {
+						in(k)
+					}
+				}
+			}
+			in(p.Retract)
+		}
+	}
 	for n, p := range tg.Prims.All() {
 		for _, a := range p.Args {
 			if el := core.OptionElem(a); el != "" {
@@ -135,12 +167,7 @@ func (tg *Target) declareObjects() error {
 			if el := core.ArrayElem(a); el != "" {
 				a = el
 			}
-			if _, ok := tg.Objects[a]; ok || tg.Products[a] {
-				comp, _ := companionOf(a)
-				if mod := moduleOf(n); mod != "" && mod != comp && !slices.Contains(at[mod], comp) {
-					at[mod] = append(at[mod], comp)
-				}
-			}
+			speaks(moduleOf(n), a)
 		}
 	}
 	for mod, comps := range at {
@@ -269,7 +296,13 @@ func (tg *Target) objectHeldDef(comp, i, m string, p Prim, c CallbackSig) error 
 		}
 		return core.Fn(ps, &core.Term{Kind: core.KApp, Kids: append(kids, core.Fn(bs, t))})
 	}
-	give := lends(xs, call)
+	host := func(t *core.Term) *core.Term { // where it answers an object, that may be the program's too
+		if p.Retract != nil {
+			return t // encodeCallback's to say
+		}
+		return tg.asObject(p.Result, t)
+	}
+	give := lends(xs, host(call))
 	if !PlantObjectOwesNothing {
 		sig := &core.Sig{Params: []core.SigParam{{Name: "#f"}}, Ensures: promisedOf(p), Said: p.Said}
 		for k, n := range c.Params {
@@ -292,7 +325,7 @@ func (tg *Target) objectHeldDef(comp, i, m string, p Prim, c CallbackSig) error 
 		tg.Defs[comp] = append(tg.Defs[comp],
 			core.Form{Kind: "sig", Name: objectOwes(m), Sig: sig},
 			core.Form{Kind: "def", Name: objectOwes(m), Term: lends(append([]string{"#f"}, xs...), call), Made: true})
-		give = lends(xs, core.App(core.Name(objectOwes(m)), append([]*core.Term{core.Name("#f")}, call.Kids[1:]...)...))
+		give = lends(xs, host(core.App(core.Name(objectOwes(m)), append([]*core.Term{core.Name("#f")}, call.Kids[1:]...)...)))
 	}
 	q := objectClaim(i, m, false)
 	if tg.claimOptions(q) {
@@ -672,6 +705,20 @@ func convertedAt(form string, k int) string {
 
 // PlantMethodAsHeld writes a method's numbers in the types the program holds them in, whatever the interface's: Go refuses the text (TestAnArchiveInPieces).
 var PlantMethodAsHeld bool
+
+// itself ends the name of the operation that answers an object as it is given.
+const itself = ".#itself"
+
+// Itself is the identity at an interface: at a record of functions it is the making of the host's object and nothing else, what a definition answers where the host is not called yet (ADR 0289).
+func (tg *Target) Itself(set string) (string, Prim) {
+	n := set + itself
+	p, ok := tg.Prims.Get(n)
+	if !ok {
+		p = Prim{Name: n, Args: []string{set}, Names: []string{"x"}, Result: set, Kind: "expr", Form: "%s"}
+		tg.SetPrim(n, p)
+	}
+	return n, p
+}
 
 // objectMark is before the place of an object in the name of an operation at it.
 const objectMark = "#object"

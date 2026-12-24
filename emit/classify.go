@@ -1,6 +1,9 @@
 package emit
 
-import "sort"
+import (
+	"sort"
+	"strings"
+)
 
 // ArithOp and CmpOp expose this package's operator classification: every
 // spelling four targets use for add, sub, mul, neg, div, rem and the six
@@ -60,6 +63,11 @@ func (tg *Target) Agrees(got, want string) bool {
 // (`native-dot` → `NativeDot`), which the gauntlet's callers are written
 // against. The IR's Go printer spells names with it so the two agree.
 func ExportName(s string) string { return export(s) }
+
+// CallOf is the text of a call of a function of the program, of n arguments.
+func (tg *Target) CallOf(name string, n int) string {
+	return export(name) + "(" + strings.TrimSuffix(strings.Repeat("%s, ", n), ", ") + ")"
+}
 
 // JSMangle is the JavaScript backend's spelling of a name, which the IR's
 // JavaScript printer uses so callers see the same exports.

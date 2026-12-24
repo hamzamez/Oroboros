@@ -29,7 +29,7 @@
 // may set the level, and a handler of the default's asks the one SetLogLoggerLevel sets, which is given no handler. A logger's calls write.
 //
 // WHAT IS NOT DECLARED, and what stops it:
-//   - a Handler or a LogValuer of the program's own: a method the host calls on the program's value.
+//   - a LogValuer of the program's own.
 //   - LogValuer is declared for what a host's answers; Value.Any answers Go's any.
 module go/log/slog {
     use result
@@ -50,6 +50,7 @@ module go/log/slog {
     pub set Source = host "*slog.Source"
     repr HandlerOptions niche host expr "%s == nil"
     repr Source niche host expr "%s == nil"
+    repr Handler record { Enabled, Handle, WithAttrs, WithGroup }
     axiom Handler ⊆ Shared
     axiom LevelVar ⊆ Shared
 

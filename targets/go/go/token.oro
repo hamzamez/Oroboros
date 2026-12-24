@@ -27,6 +27,7 @@
 // `Pos` and `Token` are Go's named integers, each held as the integer it is.
 module go/go/token {
     pub set FileSet = host "*token.FileSet"
+    axiom FileSet ⊆ Shared
     pub set File = host "*token.File"
     pub set Position = host "token.Position"
     repr File niche host expr "%s == nil"

@@ -1,0 +1,85 @@
+// deep N FILE…: where a Go file goes more than N statements deep: an if, a for, a switch or a select in another, and in another.
+//
+//     deep 3 parse.go        parse.go:41:5: 4 deep
+//
+// THE ALGEBRA. A walk of a tree whose state goes down with it: a node's depth is a function of its parent's, so it is no fold of the nodes in a row, which Inspect gives, and Inspect keeps
+// a stack to know it. A VISITOR is the state: asked of a node it answers the visitor of the node's children, so `at(d)` answers `at(d + 1)` below an if, and nothing is kept (ADR 0289).
+//
+// AN `else if` is the same choice still, no deeper: the visitor holds where the one it is above has its `else`. A function in a function begins again at 0.
+//
+// Status 1 where a file could not be read whole, 2 for a usage it does not know.
+use go
+use go/os as gos
+use go/fmt
+use go/strconv
+use go/go/token
+use go/go/token/FileSet
+use go/go/token/Position
+use go/go/parser
+use go/go/scanner
+use go/go/ast
+use go/go/ast/IfStmt
+use go/go/ast/Node
+use result
+
+// whether a node is a statement that holds others, or a function in a function
+fn holds(n) {
+    case go.as(ast.Node, ast.IfStmt)(n) { 'some(s) -> true; 'none ->
+    case go.as(ast.Node, ast.ForStmt)(n) { 'some(s) -> true; 'none ->
+    case go.as(ast.Node, ast.RangeStmt)(n) { 'some(s) -> true; 'none ->
+    case go.as(ast.Node, ast.SwitchStmt)(n) { 'some(s) -> true; 'none ->
+    case go.as(ast.Node, ast.TypeSwitchStmt)(n) { 'some(s) -> true; 'none ->
+    case go.as(ast.Node, ast.SelectStmt)(n) { 'some(s) -> true; 'none -> false } } } } } }
+}
+fn begins(n) { case go.as(ast.Node, ast.FuncLit)(n) { 'some(s) -> true; 'none -> false } }
+
+// where an if's `else` is an if, or 0, which is nowhere
+fn other(n) {
+    case go.as(ast.Node, ast.IfStmt)(n) {
+        'some(s) -> case IfStmt.Else(s) { 'some(e) -> Node.Pos(e); 'none -> 0 }
+        'none -> 0
+    }
+}
+
+// at asks a node under d statements that hold others, beside an `else` at other
+fn at(files ∈ token.FileSet, most ∈ 0..1000, d ∈ 0..2^53, beside ∈ 0..2^63-1) (ast.Visitor) {
+    record {
+        Visit : fn(n) {
+            case n {
+                'none -> 'none // the end of a node's children
+                'some(m) -> {
+                    deeper = holds(m) && Node.Pos(m) != beside
+                    e = if begins(m) { 0 } else { if deeper && d < 2^53 { d + 1 } else { d } }
+                    if deeper && e > most { ignore(fmt.Printf("%s: %d deep\n", Position.String(FileSet.Position(files, Node.Pos(m))), e)) }
+                    'some(at(files, most, e, other(m)))
+                }
+            }
+        }
+    }
+}
+
+fn usage() { ignore(fmt.Fprintln(gos.Stderr(), "usage: deep N FILE...")); gos.Exit(2) }
+
+export fn main() {
+    av = gos.Args()
+    var bad := 0
+    if len(av) < 3 { usage() } else {
+        (most, e) = strconv.Atoi(av[1])
+        case e {
+            result.'err(x) -> { ignore(x); usage() }
+            result.'ok(u) -> if 0 <= most && most <= 1000 {
+                loop i = 2 {
+                    i < len(av) -> {
+                        files = token.NewFileSet()
+                        (t, wrong) = parser.ParsePath(files, av[i], parser.SkipObjectResolution)
+                        case wrong { 'some(err) -> { ignore(scanner.PrintError(gos.Stderr(), err)); bad := 1 }; 'none -> () }
+                        case t { 'none -> (); 'some(f) -> ast.Walk(at(files, most, 0, 0), f) }
+                        again(i + 1)
+                    }
+                    else -> ()
+                }
+            } else { usage() }
+        }
+    }
+    gos.Exit(bad)
+}

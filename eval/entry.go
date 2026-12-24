@@ -47,6 +47,8 @@ type Program struct {
 	hostAt     map[int]string
 	staticAt   map[int]slot    // a place a function the host keeps uses: a slot from where it is made  // the C struct a place is held as, from its beginning
 	applied    map[string]bool // the definitions something calls
+	prefix     string          // of its functions' names, the printer's
+	makers     []string        // the definitions whose objects are made while the program runs, in the order they are met (maker.go)
 	started    []string        // the definitions a process is begun with, in the order they are met (process.go)
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
@@ -708,17 +710,18 @@ func (e *ev) unknownSum(ty string, params *[]ir.V) (Val, bool) {
 var PlantUnknownSumPlain bool
 
 // Run is the program's run as a function: its entry point `main`, and on a target printed as LLVM IR the process's end after it
-// (ADR 0093), decided.
-func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*ir.Func, *ir.Legality, string, error) {
+// (ADR 0093), decided, and the functions beside it that make objects while it runs.
+func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*ir.Func, []*ir.Func, *ir.Legality, string, error) {
 	var f *ir.Func
+	var beside []*ir.Func
 	var leg *ir.Legality
 	var entry string
 	err := ran(checked, note, func(open map[string]bool) (err error) {
-		f, leg, entry, err = run(tg, r, checked, note, true, open)
+		f, beside, leg, entry, err = run(tg, r, checked, note, true, open)
 		var o *ir.OpenClaims
 		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
 			ir.ForgetBlocked(tg)
-			f, leg, entry, err = run(tg, r, checked, note, false, open)
+			f, beside, leg, entry, err = run(tg, r, checked, note, false, open)
 		}
 		if err != nil && byBlocks(tg) {
 			ir.ForgetBlocked(tg)
@@ -727,10 +730,10 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	})
 	// the IR's name for the entry, `oro-main`, is the program's `main` in what it says (its claims, decided there)
 	err = renamed(err, "oro-main", "main")
-	return f, leg, entry, err
+	return f, beside, leg, entry, err
 }
 
-func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), general bool, open map[string]bool) (*ir.Func, *ir.Legality, string, error) {
+func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), general bool, open map[string]bool) (*ir.Func, []*ir.Func, *ir.Legality, string, error) {
 	entry := ""
 	for _, q := range r.Exports {
 		if q == "main" || strings.HasSuffix(q, ".main") {
@@ -743,27 +746,27 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	// was refused for its missing main where its comparison of two functions is the error. PlantNoEntryFirst says it first.
 	noEntry := func() error { return fmt.Errorf("the program has no entry point: it needs `export fn main() { … }`") }
 	if entry == "" && PlantNoEntryFirst {
-		return nil, nil, "", noEntry()
+		return nil, nil, nil, "", noEntry()
 	}
 	env, err := tg.EnvResolved(r)
 	if err != nil {
-		return nil, nil, "", loading(err)
+		return nil, nil, nil, "", loading(err)
 	}
 	if err := env.CheckProgram(nil); err != nil {
-		return nil, nil, "", loading(err)
+		return nil, nil, nil, "", loading(err)
 	}
 	if err := r.CheckProcesses(); err != nil {
-		return nil, nil, "", loading(err)
+		return nil, nil, nil, "", loading(err)
 	}
 	if err := r.CheckAddresses(tg); err != nil {
-		return nil, nil, "", loading(err)
+		return nil, nil, nil, "", loading(err)
 	}
 	if err := r.CheckSpread(); err != nil {
-		return nil, nil, "", loading(err)
+		return nil, nil, nil, "", loading(err)
 	}
 	p := New(tg, r)
 	p.checked, p.run = checked, open
-	p.env = env
+	p.env, p.prefix = env, "oro"
 	p.general = p.general && general
 	if entry == "" {
 		var sigs []*core.Sig
@@ -772,16 +775,16 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		}
 		p.keeping(sigs, note)
 		if err := p.Claims(); err != nil {
-			return nil, nil, "", err
+			return nil, nil, nil, "", err
 		}
 		if err := p.Kinds(); err != nil {
-			return nil, nil, "", err
+			return nil, nil, nil, "", err
 		}
-		return nil, nil, "", noEntry()
+		return nil, nil, nil, "", noEntry()
 	}
 	def := r.Defs[entry]
 	if def.Kind != core.KFn || len(def.Params) != 0 {
-		return nil, nil, "", fmt.Errorf("main takes no arguments")
+		return nil, nil, nil, "", fmt.Errorf("main takes no arguments")
 	}
 	program := entry // what a message calls the entry: the program's, not its wrapper's
 	if b, _ := tg.ResolveBackend(); b == "llvm" {
@@ -801,12 +804,12 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	}
 	p.keeping(sigs, note)
 	if err := p.Claims(); err != nil {
-		return nil, nil, "", err
+		return nil, nil, nil, "", err
 	}
 	var legA map[string]*ir.Legality
 	if b, _ := tg.ResolveBackend(); Factor && p.blocks && b == "llvm" && !p.normal {
 		if legA, err = p.factor([][2]string{{entry, "oro-main"}}, sigs, checked); err != nil {
-			return nil, nil, "", err
+			return nil, nil, nil, "", err
 		}
 	}
 	// what a verdict of its own an error is: a refusal of the entry is said as the program's, a staging error too
@@ -827,17 +830,16 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	f, leg, staging, err := p.completed(entry, "oro-main", sigs, checked, note, legA[entry], finish)
 	if err != nil {
 		if s, ok := err.(said); ok {
-			return nil, nil, "", s.error
+			return nil, nil, nil, "", s.error
 		}
 		if staging {
-			return nil, nil, "", named(err)
+			return nil, nil, nil, "", named(err)
 		}
-		return nil, nil, "", err
+		return nil, nil, nil, "", err
 	}
 	// WHAT IT STARTS is a function beside it, and may start others; the program is the one they are made into (process.go)
 	us := []Unit{{Name: "oro-main", Local: "main", def: entry, entry: true, Func: f}}
-	for i := 0; i < len(p.started); i++ {
-		q := p.started[i]
+	unit := func(q string) (*ir.Func, error) {
 		f, l, _, err := p.completed(q, "oro-"+q[strings.LastIndex(q, ".")+1:], sigs, checked, note, nil, func(f *ir.Func, l *ir.Legality, _ func(string)) error {
 			if err := l.RefusalUnder(q, tg, checked); err != nil {
 				return err
@@ -852,24 +854,41 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 			return nil
 		})
 		if err != nil {
-			return nil, nil, "", err
+			return nil, renamed(err, "oro-"+q[strings.LastIndex(q, ".")+1:], core.ShowName(q))
 		}
 		leg.Add(*l)
+		return f, nil
+	}
+	for i := 0; i < len(p.started); i++ {
+		q := p.started[i]
+		f, err := unit(q)
+		if err != nil {
+			return nil, nil, nil, "", err
+		}
 		us = append(us, Unit{Name: f.Name, Local: q, def: q, Func: f})
 	}
 	if slices.ContainsFunc(us, func(u Unit) bool { return ir.HasProcesses(u.Func) }) {
 		if us, err = scheduled(tg, "main", us); err != nil {
-			return nil, nil, "", err
+			return nil, nil, nil, "", err
 		}
 		f = us[0].Func
 		ir.Canonicalize(f)
 	}
+	// AND WHAT MAKES AN OBJECT WHILE THE PROGRAM RUNS, a function of its own (maker.go)
+	var beside []*ir.Func
+	for i := 0; i < len(p.makers); i++ {
+		g, err := unit(p.makers[i])
+		if err != nil {
+			return nil, nil, nil, "", err
+		}
+		beside = append(beside, g)
+	}
 	if b, _ := tg.ResolveBackend(); p.blocks {
 		if _, err := ir.Outline(tg, p.outlineAt(b)); err != nil {
-			return nil, nil, "", err
+			return nil, nil, nil, "", err
 		}
 	}
-	return f, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
+	return f, beside, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
 }
 
 // flatTable is a table of products as its host gives it: the components beside each other, in the set that holds them all.

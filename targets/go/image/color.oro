@@ -34,6 +34,8 @@
 module go/image/color {
     pub set Color = host "color.Color"
     pub set Model = host "color.Model"
+    // a model of the program's own answers the colour nearest to one. A Color is not one yet: RGBA's four are Go's uint32, whose sets, 0..65535, are held as uint16
+    repr Model record { Convert }
     pub set Palette = host "color.Palette"
     pub set RGBA = host "color.RGBA"
     pub set RGBA64 = host "color.RGBA64"

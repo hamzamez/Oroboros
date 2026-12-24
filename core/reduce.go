@@ -1521,6 +1521,9 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 	if t.Name == ".." {
 		return t, nil
 	}
+	if strings.HasPrefix(t.Name, ObjectPrefix) { // a target's own word at an interface, resolved already (maker.go)
+		return t, nil
+	}
 	if err := setInTerm(t.Name); err != nil {
 		// A SET IS A VALUE OF THE LOGIC, which never prints (ADR 0049). Until
 		// this, `..` was read as a path and refused as "`` is not imported".

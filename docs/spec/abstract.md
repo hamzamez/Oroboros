@@ -243,7 +243,7 @@ Module ::= module(path; decl*) | use(path; alias?) | export(f̄) | provides(targ
   f ∈ Π(x̄ ∈ {x̄ ∈ S̄ : φ}). {r ∈ U : ψ}
   ```
   which is a Z schema (Spivey 1992) in its declarations and predicate. **A host declaration is the same
-  operator with a host body**, an axiom checked against the host (ADR 0022).
+  operator with a host body**, an axiom checked against the host (ADR 0022). In the compiler it is one node, `core.HostDecl`, read once ([hostdecl](../../gauntlet/results/hostdecl-2026-12-24.md)).
 - **A function-space claim is a claim used as a set** (ADR 0053, built at a host's callback parameter and field, ADR 0133 and 0143; a function a host returns not). A host's callback
   parameter ranges over operators: `less ∈ λ(i ∈ int, j ∈ int; r ∈ bool)`, meaning
   less ∈ Π(P). R, P the parameters' comprehension and R the result's, intersected with what the

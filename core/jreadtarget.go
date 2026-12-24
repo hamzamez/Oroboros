@@ -772,8 +772,7 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 	//   len(s)     (len s), a byte table's length (ADR 0132)
 	//   NULL       null
 	// The spellings before ADR 0131 are refused naming these.
-	if p.is("call") {
-		p.next()
+	if p.accept("call") {
 		if p.peek().kind == tString {
 			return nil, p.errorf("a C function is called as C writes it, `call %s(…)` (ADR 0131), not `call \"%s\"`", p.peek().text, p.peek().text)
 		}
@@ -808,8 +807,7 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 					} else {
 						c.Args = append(c.Args, app(Name("amp"), Name(x)))
 					}
-				case p.is("NULL"):
-					p.next()
+				case p.accept("NULL"):
 					c.Args = append(c.Args, Name("null"))
 				case p.is("len") && p.peekN(1).text == "(":
 					p.next()
@@ -932,11 +930,10 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 			}
 		case p.accept("comma_ok"):
 			h.CommaOk = true
-		case p.is("segment"):
+		case p.accept("segment"):
 			// THE CALL OVER A SEGMENT of the one parameter whose ends it names, where the
 			// host has no value for b[lo:hi] (ADR 0190 item 1): `${b.lo}` and `${b.hi}`
 			// are the segment's ends in the whole table `${b}`.
-			p.next()
 			if p.peek().kind != tString {
 				return nil, p.errorf("`segment` takes the call over a segment, a template (ADR 0190 item 1), got %s", p.peek())
 			}
@@ -966,8 +963,7 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 			// `niche NULL` or `niche -1`, the point of the host's set its
 			// `Option` result's none is
 			switch {
-			case p.is("NULL"):
-				p.next()
+			case p.accept("NULL"):
 				h.Niche = "NULL"
 			case p.is("-") && p.i+1 < len(p.toks) && p.toks[p.i+1].text == "1":
 				p.next()

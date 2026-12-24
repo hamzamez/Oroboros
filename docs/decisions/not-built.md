@@ -240,7 +240,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 
 | where | what | blocker |
 |---|---|---|
-| targetlang-research §6 steps 2–4, phase0-sets-research (ADR 0220) | target declarations read as trees, the old notation's datums and names.go's copy of resolution deleted, the model's record | none: begun 2026-12-11 and dropped out of the next two plans |
+| targetlang-research §6 steps 2–4, phase0-sets-research (ADR 0220) | the model's own forms, `repr`, `realize` and the inclusions, read as trees, and names.go's copy of resolution deleted; the model's record. A host declaration is read once ([hostdecl](../../gauntlet/results/hostdecl-2026-12-24.md)) | none |
 | sendmessage-research §6 (ADR 0191 item 4) | a variadic of places as a mode on its list, `a ∈ Array(go.Value) inout variadic`; `cell(T)` out of the target files | none: hamza, 2026-11-29 |
 | pointers-research §3.5 (ADR 0084 item 9) | what a host call does with a pointer, told to LLVM: `captures(none)`, `readonly`, `writeonly`, `initializes`, `dereferenceable` on a host's declaration | none; speed alone |
 | bits-research B4, B5 (ADR 0082 items 4, 5) | `lib/bits`: the signed residue, popcount, bit length, leading and trailing zeros, rotations, byte swap | **trigger** |

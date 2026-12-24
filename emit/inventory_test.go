@@ -48,7 +48,7 @@ import (
 // loader and reducer, and the target loaders.
 var inventorySources = []string{
 	"../core/read.go", "../core/jparse.go", "../core/jreadtarget.go", "../core/reduce.go", "../core/sum.go", "../core/hygiene.go", "../core/term.go",
-	"../core/hostdef.go", "../core/targetforms.go",
+	"../core/hostdecl.go", "../core/targetforms.go",
 	"target.go", "companion.go", "alias.go", "constend.go",
 }
 
@@ -63,7 +63,7 @@ func headExpr(e ast.Expr, vars map[string]bool) bool {
 		return x.Sel.Name == "Name" || x.Sel.Name == "Kind"
 	case *ast.CallExpr:
 		id, ok := x.Fun.(*ast.Ident)
-		return ok && (id.Name == "formWord" || id.Name == "hostWord") // core's, where a declaration's tree is read (hostdef.go)
+		return ok && (id.Name == "formWord" || id.Name == "hostWord") // core's, beside a declaration's node (hostdecl.go)
 	case *ast.Ident:
 		return vars[x.Name]
 	}
@@ -133,6 +133,10 @@ func dispatchWords(src string, name string) (map[string]bool, error) {
 						lit(a)
 					}
 				}
+				// A HOST DECLARATION'S OWN WORDS, which J's reader takes where it reads its header and its body (core.HostDecl): they are no form's head, so no comparison has them
+				if sel, ok := x.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "accept" && (fd.Name.Name == "hostSigRest" || fd.Name.Name == "hostBody") {
+					lit(x.Args[0])
+				}
 				// A form refused by its head inside a printed term: strings.Contains(s, "(forall ").
 				if sel, ok := x.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "Contains" && len(x.Args) == 2 {
 					if l, ok := x.Args[1].(*ast.BasicLit); ok && l.Kind == token.STRING {
@@ -153,7 +157,7 @@ func dispatchWords(src string, name string) (map[string]bool, error) {
 // isWord admits what a source file can spell as a word: no spaces, no template
 // holes, not a generated name (`#k`, `#tag`).
 func isWord(s string) bool {
-	return s != "" && !strings.HasPrefix(s, "#") && !strings.ContainsAny(s, " %(){}.\"\t\n")
+	return s != "" && !strings.ContainsAny(s[:1], "#,[]&*") && !strings.ContainsAny(s, " %(){}.\"\t\n")
 }
 
 func codeWords(t *testing.T) map[string]bool {

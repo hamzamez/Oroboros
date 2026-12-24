@@ -35,14 +35,14 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 212 words of the core**, and j.md §1.4's keywords.
+**Result: 204 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 182 |
+| `specified` — a spec states it | 176 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
-| `refused` — an old spelling, refused naming the new one | 11 |
+| `refused` — an old spelling, refused naming the new one | 9 |
 | `undocumented` | 0 |
 
 A row carries one status, and a count is of words, not rows. What is left is §6.
@@ -88,9 +88,8 @@ text), D's output, and the module loader's dispatch.
 | `def` | specified — a definition, def(f; λ), a named λ (ADR 0051); J writes `fn f(x) { e }`, or `f = e` for a value, and D makes the `def` | [def.md](def.md), [program-surface.md](../program-surface.md) |
 | `sig` | specified — a definition's claim, its λ's sets, `where` and `ensures`; J writes them in the `fn` header, `fn f(x ∈ S) (R) where φ ensure ψ`, and D makes the `sig` | [types.md](types.md), [refinements.md](refinements.md) |
 | `where` | specified — a precondition, on a program's header and a target's; J's `where φ` | [refinements.md](refinements.md) |
-| `ensures` | specified — a postcondition; J's `ensure ψ` | [postconditions.md](postconditions.md) |
+| `ensure`, `ensures` | specified — a postcondition, J's `ensure ψ`, and the core's word for it | [postconditions.md](postconditions.md), [j.md](j.md) |
 | `result` | specified — the value, named inside `ensures`; J names the result in the header, `(r ∈ U)` | [postconditions.md](postconditions.md) |
-| `inplace` | specified — a host declaration's threaded-result component that is a borrowed buffer handed back as its own storage, `(inplace j i)`, derived by J's target reader from a header naming no `p'` for an `inout` table p; never written by hand | [ADR 0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md) |
 | `variant` | specified — closed, finite, non-recursive, with type arguments; J writes `set S(T) = 'a ∪ 'c(T)` | [sums.md](sums.md), [data.md](data.md) |
 | `success` | specified — a variant's role marker, `(success c)`, J's `success 'c` after the union: the constructor `try` continues on; reserved as a constructor name | [errors.md](errors.md) §2 |
 | `relevant` | specified — a variant's role marker, `(relevant)`, J's `relevant`: a value of the type must be used; reserved as a constructor name | [errors.md](errors.md) §2, §7 |
@@ -237,12 +236,9 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `conv` | specified — the reader's form of a callback's convention after its C signature, `repr Q c(x, …) stdcall`, read (conv "stdcall") | [llvm.md](llvm.md) §6c |
 | `calls` | specified — a callback claim's count, `set Q = fn(…) (r ∈ R) calls K`, K a set of naturals written as a range (`1`, `0..1`, `0..`), the host's promise of how many times it applies the λ: a name used in the λ is used k times its use there (ADR 0143); the default `0..` | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `ordered` | specified — a callback claim's promise that the host's activations come one after another, in a sequence that is its answer or that its documentation fixes (ADR 0143, 0192): an effect in the λ, a cell written or a host's IO, is admitted only under it, or under a count of at most one (Theorem D) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
-| `over` | specified — the loader's form `(over i k…)`: the callback parameter i's claim parameters, each an element of the table k (−1 for none), read from an arrow's `x ∈ elems(a)` (ADR 0175); J's word `over`, ADR 0172's spelling, is refused naming the arrow | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `elems` | specified — `elems(a)`, the image of the table a, {a(k) : k ∈ 0..len(a) − 1}, as a set in an arrow written as a host parameter's set (j.md §2.4, a telescope over the declaration's earlier binders): the claim parameter is an element of a, its set a's element set; and in a definition's arrow, a set's argument, a quantifier and `e ∈ elems(a)` (ADR 0231) | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
-| `calls-len` | specified — the loader's form `(calls-len i k…)`: the callback parameter i's count at most the length of each table k, read from the arrow's `calls 0..len(a)` (ADR 0175) | [ADR 0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md) |
 | `ctx` | specified — among a C call's arguments, `ctx(f)`, the address of the callback parameter f's environment, and in a callback's C signature, `repr Q c(x, ctx) stdcall`, where the host hands it back: the context word (ADR 0143) | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `size` | specified — among a C call's arguments, `size(r)`, the size of the struct r takes the address of on the triple, C's `sizeof` (llvm.md §6a); `repr`'s determined field `= size` is the same word | [ADR 0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
-| `kept` | specified — the loader's form for a host's parameters it may hold after the call, `(kept i …)`, what a declaration does not say to be given back (ADR 0191, 0193, 0268) | [callbacks.md](callbacks.md) §9 |
 | `callbacks` | specified — the loader's form for a host operation's callback parameters, `(callbacks i o …)`, each index and 1 where its host promises its order, handed from the target as `cells` is: the state translation threads a cell a λ there writes only under the promise | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `borrows` | specified — the loader's form for a declaration that borrows a buffer, `(borrows RESULTS i…)`: its `(buffer V)` parameters, handed back first, and its result's other components, handed from the target as `cells` is | [local.md](local.md) §5 |
@@ -250,16 +246,13 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `import` | specified | [target-files.md](target-files.md) |
 | `lib` | specified | [target-files.md](target-files.md) |
 | `call` | specified — `host KIND call F[(a…)] [stdcall]`, C's default convention by naming none (ADR 0174), a C function by its prototype, its call derived by the C ABI on the triple, its arguments written as C writes them (ADR 0131) | [ADR 0094](../decisions/0094-a-c-function-is-declared-by-its-prototype-and-the-c-abi-is-derived.md), [llvm.md](llvm.md) §6a |
-| `args` | specified — the reader's form for a C call's written arguments, `(call "F" (args t…) CONV)`, each t a parameter, `(amp x)`, `(elem b lo)`, `(len s)` or `null`, every parameter in exactly one | [ADR 0118](../decisions/0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md), [llvm.md](llvm.md) §6a |
 | `elem` | specified — the reader's form `(elem b lo)` of C's `&b[lo]`, a table of bytes decayed and offset by lo, defined where the `where` states lo ≤ len(b); written `elem(b, lo)` it is refused naming `&b[lo]` (ADR 0131) | [ADR 0118](../decisions/0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md), [llvm.md](llvm.md) §6a |
 | `null` | specified — the reader's form of C's `NULL` among a C call's arguments; written `null` there it is refused naming `NULL` (ADR 0131) | [ADR 0118](../decisions/0118-a-c-calls-arguments-are-a-linear-term-over-its-parameters.md), [llvm.md](llvm.md) §6a |
 | `amp` | specified — the reader's form `(amp x)` of C's `&x`: a struct parameter's const T* (ADR 0130), a cell's address, or a result's out-cell (ADR 0131) | [ADR 0131](../decisions/0131-an-out-parameter-is-a-result.md), [llvm.md](llvm.md) §6a |
-| `outs` | specified — a C declaration's header clause `(outs i…)`, the positions of the results written `&r`, each a trailing cell parameter the loader fills with `out T` | [ADR 0131](../decisions/0131-an-out-parameter-is-a-result.md), [llvm.md](llvm.md) §6a |
 | `segments` | specified — the loader's form `(segments i "F#seg")`: a call whose argument i is a segment b[lo:hi] is the declaration's segment variant's, rewritten before the state translation | [ADR 0132](../decisions/0132-a-c-functions-pointer-and-count-are-one-segment.md), [llvm.md](llvm.md) §6a |
 | `checked` | specified | [target-files.md](target-files.md) |
-| `comma-ok` | specified — J's `comma_ok`: the host gives a declared `(option E)` as Go's pair (v, ok): H = [E, bool], r(e, b) = `some e` if b, else `none` | [typevalues.md](typevalues.md) §7, [ADR 0063](../decisions/0063-a-type-is-a-static-value-and-instantiation-is-application.md) |
+| `comma_ok` | specified — the host gives a declared `(option E)` as Go's pair (v, ok): H = [E, bool], r(e, b) = `some e` if b, else `none` | [typevalues.md](typevalues.md) §7, [ADR 0063](../decisions/0063-a-type-is-a-static-value-and-instantiation-is-application.md) |
 | `NULL` | specified — in a C declaration's host clause, `niche NULL`: the declaration's failure is C's NULL, its `Option` result's none (ADR 0146 item 4); among a C call's arguments the written form of `null` | [ADR 0146](../decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) |
-| `subsets` | specified — a static parameter's set in a declaration's head, `(E (subsets T))`, J's `E ⊆ T`, ranging over 𝒫(⟦T⟧); abstract.md's Σ₀ constant | [typevalues.md](typevalues.md) §4, [ADR 0063](../decisions/0063-a-type-is-a-static-value-and-instantiation-is-application.md) |
 
 ### Kinds
 
@@ -351,7 +344,6 @@ forms, so a target file can write them and meet the message: `int_repr`, `big_re
 | `map-type` | refused — `set Map(K, V) = host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `boxed` | refused — `repr ref(T) host "spelling"` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
 | `builtin-map` | refused — `repr map library` | [loader-2026-09-15](../../gauntlet/results/loader-2026-09-15.md) |
-| `length`, `length-of` | refused — `ensure len(r) == n` and `ensure len(r) == len(c)` | [lengthensures-2026-09-15](../../gauntlet/results/lengthensures-2026-09-15.md) |
 
 J's own words that are gone, `spec`, `lemma`, `linear`, `kept`, `include` and `fact`, are refused where their old form is written, each naming what says it now, and are
 names like any other elsewhere ([ADR 0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md); `goneWord`, core/jparse.go).

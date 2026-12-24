@@ -105,8 +105,8 @@ declarations and definitions for that module, `D_T` ([target-system.md](target-s
 **Nothing of the surface survives the reader except `case`**, and the two forms that expand into it.
 J's reader builds abstract Oroboros's trees (`core/abs.go`, `core/decl.go`; [abstract.md](abstract.md),
 ADR 0050), and D makes each core term below. ADR 0015's tail rule is a sort of the trees, not a walk
-over terms (abstract1-2026-10-11). A target file's declaration is a definition with a host body whose
-claim carries usage as modes (`core/jreadtarget.go`, `emit/hostdef.go`).
+over terms (abstract1-2026-10-11). A target file's declaration is a definition with a host body, read
+once into one node (`core/hostdecl.go`), of which the loader makes the primitive (`emit`'s `primOf`).
 
 | J | the core term | spec |
 |---|---|---|

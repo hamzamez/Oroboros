@@ -15,7 +15,8 @@ const bounded = "set E = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }\n"
 
 // A ROUNDING IS ITS TARGET'S CALL (numbers.md §6.2): each of the four ring
 // operations and ÷, and an integer's conversion, on each target, is the call
-// of the declaration whose `ensure` states it, and nothing else.
+// of the declaration whose `ensure` states it, and nothing else but the sum with 0 of a result that may be −0, given to
+// whoever called: every one here but an integer's double.
 func TestARoundingIsItsTargetsCall(t *testing.T) {
 	src := bounded +
 		"export fn add(a ∈ E, b ∈ E) (F64) { round(F64, a + b) }\n" +
@@ -28,7 +29,7 @@ func TestARoundingIsItsTargetsCall(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", target, err)
 		}
-		want := []string{".fadd", ".fint", ".fmul", ".fdiv", ".fsub"} // exports in sorted order
+		want := []string{".fadd", ".fadd", ".fint", ".fmul", ".fadd", ".fdiv", ".fadd", ".fsub", ".fadd"} // exports in sorted order
 		got := calls(fs)
 		if len(got) != len(want) {
 			t.Fatalf("%s: calls %v, want %v", target, got, want)
@@ -52,7 +53,11 @@ func TestTwoRoundingsAreTwoOperations(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return calls(fs)
+		got := calls(fs)
+		if n := len(got); n == 0 || got[n-1] != "go.fadd" {
+			t.Fatalf("%s gives a result that may be −0 as it is: %v", body, got)
+		}
+		return got[:len(got)-1]
 	}
 	if got := run("round(F64, a * b + c)"); len(got) != 1 || got[0] != "go.fma" {
 		t.Errorf("round(F64, a * b + c) is %v, want the fused go.fma", got)
@@ -145,15 +150,15 @@ func TestTheScopeRoundsNsOperationsOnly(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the scope over an index: %v", err)
 	}
-	if got := calls(fs); len(got) != 1 || got[0] != "go.fmul" {
-		t.Errorf("the scope's calls are %v, want one go.fmul", got)
+	if got := calls(fs); len(got) != 2 || got[0] != "go.fmul" || got[1] != "go.fadd" { // the sum is the one zero's, of what is given back
+		t.Errorf("the scope's calls are %v, want one go.fmul and a sum with 0", got)
 	}
 	fs, err = staged(t, "go", bounded+"export fn g(a ∈ E, b ∈ E, c ∈ E) (F64) { round(F64) { round(F64, a * b + c) } }\n", withFMA)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := calls(fs); len(got) != 1 || got[0] != "go.fma" {
-		t.Errorf("a rounding written inside the scope is %v, want its own go.fma", got)
+	if got := calls(fs); len(got) != 2 || got[0] != "go.fma" || got[1] != "go.fadd" {
+		t.Errorf("a rounding written inside the scope is %v, want its own go.fma and a sum with 0", got)
 	}
 }
 

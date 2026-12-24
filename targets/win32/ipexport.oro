@@ -3,6 +3,7 @@
 module windows/ipexport {
     use windows/basetsd
     use windows/minwindef
+    use windows/winnt
     pub set IPAddr = 0..2^32-1
     pub set IPMask = 0..2^32-1
     pub set IP_OPTION_INFORMATION = record { Ttl ∈ minwindef.UCHAR, Tos ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR, OptionsSize ∈ minwindef.UCHAR, OptionsData ∈ basetsd.ULONG_PTR }

@@ -5,6 +5,8 @@ module windows/joystickapi {
     use windows/minwindef
     use windows/mmsyscom
     use windows/windef
+    pub set JOYCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, szPname ∈ Array(0..255), wXmin ∈ minwindef.UINT, wXmax ∈ minwindef.UINT, wYmin ∈ minwindef.UINT, wYmax ∈ minwindef.UINT, wZmin ∈ minwindef.UINT, wZmax ∈ minwindef.UINT, wNumButtons ∈ minwindef.UINT, wPeriodMin ∈ minwindef.UINT, wPeriodMax ∈ minwindef.UINT, wRmin ∈ minwindef.UINT, wRmax ∈ minwindef.UINT, wUmin ∈ minwindef.UINT, wUmax ∈ minwindef.UINT, wVmin ∈ minwindef.UINT, wVmax ∈ minwindef.UINT, wCaps ∈ minwindef.UINT, wMaxAxes ∈ minwindef.UINT, wNumAxes ∈ minwindef.UINT, wMaxButtons ∈ minwindef.UINT, szRegKey ∈ Array(0..255), szOEMVxD ∈ Array(0..255) }
+    repr JOYCAPSA c(wMid, wPid, szPname[32], wXmin, wXmax, wYmin, wYmax, wZmin, wZmax, wNumButtons, wPeriodMin, wPeriodMax, wRmin, wRmax, wUmin, wUmax, wVmin, wVmax, wCaps, wMaxAxes, wNumAxes, wMaxButtons, szRegKey[32], szOEMVxD[260]) pack(1)
     pub set JOYINFO = record { wXpos ∈ minwindef.UINT, wYpos ∈ minwindef.UINT, wZpos ∈ minwindef.UINT, wButtons ∈ minwindef.UINT }
     repr JOYINFO c(wXpos, wYpos, wZpos, wButtons) pack(1)
     pub set JOYINFOEX = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwXpos ∈ minwindef.DWORD, dwYpos ∈ minwindef.DWORD, dwZpos ∈ minwindef.DWORD, dwRpos ∈ minwindef.DWORD, dwUpos ∈ minwindef.DWORD, dwVpos ∈ minwindef.DWORD, dwButtons ∈ minwindef.DWORD, dwButtonNumber ∈ minwindef.DWORD, dwPOV ∈ minwindef.DWORD, dwReserved1 ∈ minwindef.DWORD, dwReserved2 ∈ minwindef.DWORD }

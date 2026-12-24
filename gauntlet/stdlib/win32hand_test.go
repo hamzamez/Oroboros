@@ -1,7 +1,9 @@
 package stdlib
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -68,8 +70,12 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 	for m := range modules {
 		h := strings.TrimPrefix(m, "windows/")
 		b, err := os.ReadFile(filepath.Join(s.runs[0].emit, h+".oro"))
+		if errors.Is(err, fs.ErrNotExist) { // a header the survey does not read: clang is asked of it (TestWin32sDraftsAreClangs)
+			delete(modules, m)
+			continue
+		}
 		if err != nil {
-			t.Fatalf("%s: the survey emits no %s.oro: %v", m, h, err)
+			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(layer, "windows", h+".oro"), b, 0o644); err != nil {
 			t.Fatal(err)

@@ -7,6 +7,8 @@ module windows/http {
     pub set HTTPAPI_VERSION = record { HttpApiMajorVersion ∈ minwindef.USHORT, HttpApiMinorVersion ∈ minwindef.USHORT }
     repr HTTPAPI_VERSION c(HttpApiMajorVersion, HttpApiMinorVersion)
     pub set HTTP_CONNECTION_ID = 0..2^64-1
+    pub set HTTP_COOKED_URL = record { FullUrlLength ∈ minwindef.USHORT, HostLength ∈ minwindef.USHORT, AbsPathLength ∈ minwindef.USHORT, QueryStringLength ∈ minwindef.USHORT, pFullUrl ∈ basetsd.ULONG_PTR, pHost ∈ basetsd.ULONG_PTR, pAbsPath ∈ basetsd.ULONG_PTR, pQueryString ∈ basetsd.ULONG_PTR }
+    repr HTTP_COOKED_URL c(FullUrlLength, HostLength, AbsPathLength, QueryStringLength, pFullUrl, pHost, pAbsPath, pQueryString)
     pub set HTTP_DELEGATE_REQUEST_PROPERTY_ID = -2^31..2^31-1
     pub set HTTP_DELEGATE_REQUEST_PROPERTY_INFO = record { PropertyId ∈ HTTP_DELEGATE_REQUEST_PROPERTY_ID, PropertyInfoLength ∈ minwindef.ULONG, PropertyInfo ∈ basetsd.ULONG_PTR }
     repr HTTP_DELEGATE_REQUEST_PROPERTY_INFO c(PropertyId, PropertyInfoLength, PropertyInfo)
@@ -17,8 +19,15 @@ module windows/http {
     pub set HTTP_SERVER_PROPERTY = -2^31..2^31-1
     pub set HTTP_SERVER_SESSION_ID = 0..2^64-1
     pub set HTTP_SERVICE_CONFIG_ID = -2^31..2^31-1
+    pub set HTTP_SSL_CLIENT_CERT_INFO = record { CertFlags ∈ minwindef.ULONG, CertEncodedSize ∈ minwindef.ULONG, pCertEncoded ∈ basetsd.ULONG_PTR, Token ∈ Option(winnt.HANDLE), CertDeniedByMapper ∈ winnt.BOOLEAN }
+    repr HTTP_SSL_CLIENT_CERT_INFO c(CertFlags, CertEncodedSize, pCertEncoded, Token, CertDeniedByMapper)
+    pub set HTTP_TRANSPORT_ADDRESS = record { pRemoteAddress ∈ basetsd.ULONG_PTR, pLocalAddress ∈ basetsd.ULONG_PTR }
+    repr HTTP_TRANSPORT_ADDRESS c(pRemoteAddress, pLocalAddress)
+    pub set HTTP_URL_CONTEXT = 0..2^64-1
     pub set HTTP_URL_GROUP_ID = 0..2^64-1
     pub set HTTP_VERB = -2^31..2^31-1
+    pub set HTTP_VERSION = record { MajorVersion ∈ minwindef.USHORT, MinorVersion ∈ minwindef.USHORT }
+    repr HTTP_VERSION c(MajorVersion, MinorVersion)
     pub fn HttpInitialize(Version ∈ HTTPAPI_VERSION, Flags ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call HttpInitialize(Version, Flags, NULL) stdcall lib "httpapi" }
     pub fn HttpTerminate(Flags ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call HttpTerminate(Flags, NULL) stdcall lib "httpapi" }
     pub fn HttpCloseRequestQueue(RequestQueueHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call HttpCloseRequestQueue stdcall lib "httpapi" }

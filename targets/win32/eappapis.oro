@@ -8,8 +8,8 @@ module windows/eappapis {
     use windows/winnt
     pub fn EapHostPeerInitialize() (r ∈ minwindef.DWORD) { host expr call EapHostPeerInitialize stdcall lib "eappprxy" }
     pub fn EapHostPeerUninitialize() () { host stmt call EapHostPeerUninitialize stdcall lib "eappprxy" }
-    pub fn EapHostPeerFreeRuntimeMemory(pData ∈ minwindef.BYTE inout) () { host stmt call EapHostPeerFreeRuntimeMemory(&pData) stdcall lib "eappprxy" }
 }
 // left out, EAP_ATTRIBUTES: it holds an address, and a program has none to give: EapHostPeerBeginSession, EapHostPeerSetResponseAttributes
 // left out, EAP_ERROR: it holds an address, and a program has none to give: EapHostPeerFreeEapError
 // left out, a pointer whose direction the header does not say: EapHostPeerClearConnection, EapHostPeerEndSession, EapHostPeerGetAuthStatus, EapHostPeerGetDataToUnplumbCredentials, EapHostPeerGetEncryptedPassword, EapHostPeerGetIdentity, EapHostPeerGetResponseAttributes, EapHostPeerGetResult, EapHostPeerGetSendPacket, EapHostPeerGetUIContext, EapHostPeerProcessReceivedPacket, EapHostPeerSetUIContext
+// left out, bytes, and the header does not say how many: EapHostPeerFreeRuntimeMemory

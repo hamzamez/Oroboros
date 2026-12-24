@@ -22,6 +22,8 @@
 //   write_err  the bytes to standard error, answering whether they were written
 //   exit       the process ends with the code; it never returns (ADR 0090). The
 //              codes are 0..255, those every host reports the same way.
+//   micros     a clock that only goes on, in microseconds from a beginning of its own, rounded down
+//   pause      the program waits so many microseconds, at least
 //   max_bytes  the address space in bytes, A_t (ADR 0122 item 3): every region
 //              a table takes, n·w + 9 bytes, is at most A_t, so `region`,
 //              `region_raw` and `zero` require it of their request, and a host
@@ -39,6 +41,8 @@ module llvm/os {
     pub fn class(b ∈ 0..2^63-1) (0..2^63-1)
     pub fn write_err(b ∈ Array(0..255)) (Bool)
     pub fn exit(code ∈ 0..255) (∅)
+    pub fn micros() (0..2^62)
+    pub fn pause(us ∈ 0..2^62) (Bool)
     pub fn max_len() (0..2^63-1)
     pub fn max_bytes() (0..2^63-1)
 }

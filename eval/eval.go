@@ -1808,7 +1808,7 @@ func (e *ev) global(n string) Val {
 		}
 		return glob{n}
 	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon",
-		core.ReceiveName, core.PassName, core.SelfName, core.SendName, core.WatchName:
+		core.ReceiveName, core.PassName, core.SelfName, core.SendName, core.WatchName, core.WaitName:
 		return glob{n}
 	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)
 		if !PlantOpenEndUnbound {

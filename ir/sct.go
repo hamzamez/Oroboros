@@ -366,13 +366,13 @@ func (a *intervals) changesSize(body *Region, cur []fact, taken []*Region, step 
 	})
 }
 
-// stepEdges is the back edges a `receive` stands before: what must end is a process's step, from one message to the next, so a round that took one owes no descent (spec/processes.md §5).
+// stepEdges is the back edges a `receive`, or a wait, stands before: what must end is a process's step, from one message to the next, so a round that took one owes no descent (spec/processes.md §5).
 func stepEdges(body *Region) map[*Region]bool {
 	out := map[*Region]bool{}
 	var walk func(r *Region, took bool)
 	walk = func(r *Region, took bool) {
 		for i := range r.Stmts {
-			took = took || r.Stmts[i].Op == OCall && strings.HasPrefix(r.Stmts[i].Name, core.ReceiveName+":")
+			took = took || r.Stmts[i].Op == OCall && (strings.HasPrefix(r.Stmts[i].Name, core.ReceiveName+":") || r.Stmts[i].Name == core.WaitName)
 		}
 		if r.T == TContinue && (took || PlantAnyRoundAStep && r != body) {
 			out[r] = true

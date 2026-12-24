@@ -1,6 +1,6 @@
-# A supervisor is a definition, and what is known after an arm that ends
+# A supervisor is a definition, a clock, and what is known after an arm that ends
 
-2026-12-24, on `sup`. Item 5 of the plan, its first half ([ADR 0276](../../docs/decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md)).
+2026-12-24, on `sup`. Item 5 of the plan ([ADR 0276](../../docs/decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md), [0277](../../docs/decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md)).
 
 ## 1. The supervisor
 
@@ -27,6 +27,16 @@ the compiler knew nothing of n after the choice. It is the plainest way to say w
 - **What is read by what is not printed is no read.** The condition was then read twice, once by an assumption nobody prints, and the emitted text gave it a name. The printers count the reads of what they print.
 
 `TestWhatIsKnownAfterAnArmThatEnds`: seven programs proven, on three targets; six false ones refused beside them, for their reason (one less than is known; a value made before; `&&` said of both; another table's length; the arm beside it; after the arm it is in). `PlantAfterOneUnknown` refuses the seven, `PlantAfterOneOther` proves a false one.
+
+## 3. The clock
+
+`lib/clock.oro`: `wait` and `later`. `examples/processes/late.oro`: three questions, each with the time its asker will wait, and one answer that is too late. The same on Go, in Chrome, on Windows and Windows 32.
+
+A wait is cut as a `receive` is, and takes the scheduler's own message and no other, so nothing was added to how a process stops or goes on. Those that wait are in a heap written on the IR once for every target (`ir/timers.go`); a target gives a clock, and a wait of its own (`proc/clock`: three lines on Go and in JavaScript, two system calls on Windows).
+
+`TestAProcessWaits`, with a clock that goes on by what is waited: eleven whose times are a permutation go on in their order; what is sent meanwhile stays; in the world either of two comes first, a wait being the identity there. `PlantLastIsSoonest` and `PlantWokenByAny` fail it.
+
+**What failed first**: the library's name for the operation held an underscore, which J reads as a hyphen; the loader did not bring `proc/clock`, which no program names; the realization of Windows' clock divided by the language's `/`, itself a term there.
 
 ## Paid and bought
 

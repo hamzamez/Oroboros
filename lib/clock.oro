@@ -1,0 +1,17 @@
+// clock: time, for a process (ADR 0277, spec/processes.md).
+//
+//   use clock
+//   loop { clock.wait(1000); send(screen, 'tick); again() }     // once a second
+//   clock.later(500, fn() { send(me, 'late) })                  // a message to itself, and it goes on
+//
+// WAIT IS THE IDENTITY. A process may take its next step at any time, so to do nothing for a while is a run it had already: a claim proven of a program holds of it with every wait
+// taken out, and what a wait says is of the clock alone, that this process does not go on before. The others do. What is sent to it meanwhile waits, as any message no arm has taken.
+//
+// A thing that may come too late is raced, and nothing is stopped: who asks has both messages in its set, the answer's and `'late`, and takes the first. The second
+// is a message as any other, for an arm or for none.
+pub fn wait(ms ∈ 0..2^31-1) () { idle(ms) }
+
+// later has act done after ms, by a process of its own.
+pub fn later(ms ∈ 0..2^31-1, act ∈ fn() ()) () { ignore(start(after(ms, act))) }
+
+fn after(ms ∈ 0..2^31-1, act ∈ fn() ()) () { wait(ms); act() }

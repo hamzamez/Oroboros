@@ -30,7 +30,7 @@ func processes(t *testing.T, src string) (*emit.Target, *eval.Unlowered, map[str
 	}
 	fs := map[string]*ir.Func{}
 	for _, x := range u.Units {
-		fs[x.Local] = x.Func
+		fs[x.Def()] = x.Func
 	}
 	return tg, u, fs
 }
@@ -671,5 +671,53 @@ fn writes(b ∈ Array(0..9) inout) () { b[0] := 1 }
 	core.PlantClauseUnasked = true
 	if _, err := staged(t, "go", keep+"fn runs(f ∈ fn() ()) () { f() }\nexport fn main() () receive Int { runs(fn() { keep(1, fn() { () }) }) }"); err != nil && strings.Contains(err.Error(), "keep takes messages") {
 		t.Errorf("planted, a call is asked its clause still: %v", err)
+	}
+}
+
+// A PROCESS WAITS (ADR 0277): a wait is the identity of the meaning, so in the world its runs are those without it; made into one function, a process goes on in the order of the times, not before its own, and what it is sent meanwhile waits.
+func TestAProcessWaits(t *testing.T) {
+	planted.Beside(t)
+	const pre = "use go/fmt\nuse clock\nfn after(ms ∈ 0..9999, n ∈ 0..99, to ∈ Address(Int)) () { clock.wait(ms); send(to, n) }\n"
+	both := func(src string) (map[string]int, string) {
+		tg, u, fs := processes(t, src)
+		one := lowered(t, tg, u, fs)
+		return runs(t, src, 100), one
+	}
+	// the k-th waits (7k mod 11) hundredths of a second, so the k's come in the order of 7k mod 11
+	const eleven = pre + "export fn main() () receive Int { loop k = 0 { k >= 11 -> (); else -> { ignore(start(after(k * 7 % 11 * 10, k, self))); again(k + 1) } }\nloop n = 0 { n >= 11 -> (); else -> { receive { k -> fmt.Println(k) }; again(n + 1) } } }"
+	const order = "0; 8; 5; 2; 10; 7; 4; 1; 9; 6; 3"
+	tg, u, fs := processes(t, eleven)
+	if got := lowered(t, tg, u, fs); got != order {
+		t.Errorf("eleven that wait go on as %s, want %s", got, order)
+	}
+	const two = pre + "export fn main() () receive Int { ignore(start(after(50, 1, self))); ignore(start(after(20, 2, self))); receive { k -> fmt.Println(k) } }"
+	in, one := both(two)
+	only(t, "in the world either comes first", in, "1", "2")
+	if one != "2" {
+		t.Errorf("the sooner is not first: %s", one)
+	}
+	const during = pre + "fn holds(to ∈ Address(Int)) () receive Int { clock.wait(30); fmt.Println(5); receive { n -> send(to, n) } }\nexport fn main() () receive Int { h = start(holds(self)); send(h, 7); receive { k -> fmt.Println(k) } }"
+	in, one = both(during)
+	only(t, "what is sent to one that waits stays", in, "5; 7")
+	const ever = pre + "fn beats(to ∈ Address(Int)) () { loop { clock.wait(1000); send(to, 1); again() } }\nexport fn main() () receive Int { ignore(start(beats(self))); receive { a -> receive { b -> { fmt.Println(a); fmt.Println(b) } } } }"
+	in, _ = both(ever)
+	only(t, "a loop whose rounds each wait has steps that end", in, "1; 1")
+	in, _ = both("use go/fmt\nuse clock\nexport fn main() () receive Int { me = self\nclock.later(20, fn() { send(me, 3) })\nreceive { k -> fmt.Println(k) } }")
+	only(t, "later", in, "3")
+	refused(t, "a time of no set", "use clock\nexport fn main() () { clock.wait(-1) }", "clock.wait's parameter ms is declared in 0..2^31-1, and a call passes -1")
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { ir.PlantLastIsSoonest, ir.PlantWokenByAny = false, false }()
+	ir.PlantLastIsSoonest = true
+	tg, u, fs = processes(t, eleven)
+	if got := lowered(t, tg, u, fs); got == order {
+		t.Error("planted, the last put first, and the order is right still")
+	}
+	ir.PlantLastIsSoonest = false
+	ir.PlantWokenByAny = true
+	tg, u, fs = processes(t, during)
+	if got := lowered(t, tg, u, fs); got == "5; 7" {
+		t.Error("planted, any message ends a wait, and what was sent is there still")
 	}
 }

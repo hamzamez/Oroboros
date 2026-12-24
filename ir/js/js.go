@@ -213,7 +213,15 @@ func (p *printer) function() (string, error) {
 		params[i] = p.name(v)
 	}
 	p.tailOp = p.tailLoop()
-	p.line("export function %s(%s) {", emit.JSMangle(p.f.Name), strings.Join(params, ", "))
+	async := "" // one that waits gives the page back meanwhile, and answers a promise (ir/timers.go)
+	p.f.Walk(func(r *ir.Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ir.OCall && strings.HasPrefix(p.tg.Prims.At(s.Name).Form, "await ") {
+				async = "async "
+			}
+		}
+	})
+	p.line("export %sfunction %s(%s) {", async, emit.JSMangle(p.f.Name), strings.Join(params, ", "))
 	p.ind++
 	p.region(p.f.Body, nil, true)
 	p.ind--

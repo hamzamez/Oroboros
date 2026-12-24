@@ -206,7 +206,18 @@ func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) (err er
 	}()
 	in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, quiet: true, whole: true, budget: budget}
 	var vecs [][]cval
+	var clock int64 // one that goes on by what is waited, and a microsecond each time it is read
 	in.host = func(n string, args []cval) ([]cval, bool) {
+		switch n {
+		case "proc/clock.begin":
+			return []cval{intv(0)}, true
+		case "proc/clock.micros":
+			clock++
+			return []cval{intv(clock)}, true
+		case "proc/clock.pause":
+			clock += args[0].i.Int64()
+			return []cval{intv(0)}, true
+		}
 		op, ok := strings.CutPrefix(strings.TrimPrefix(n, "#raw:"), "proc/vec")
 		if !ok {
 			return says(say, n, args)
@@ -285,6 +296,8 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 		} else {
 			p.w.watch = append(p.w.watch, x)
 		}
+		p.happens()
+	case core.WaitName:
 		p.happens()
 	case core.PassName:
 		panic(passed{})

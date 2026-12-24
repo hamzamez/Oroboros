@@ -35,3 +35,11 @@ module `proc/vec` {
         q
     }
 }
+
+// The clock that only goes on, in microseconds, and the program's own wait (ir/timers.go): the system's, whose beginning is its own.
+module `proc/clock` {
+    use llvm/os as os
+    pub fn begin() (0..2^62) { 0 }
+    pub fn micros(o ∈ 0..2^62) (0..2^62) { os.micros() }
+    pub fn pause(us ∈ 0..2^62) (Bool) { os.pause(us) }
+}

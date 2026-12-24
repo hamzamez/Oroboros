@@ -17,6 +17,7 @@ import (
 //	(#start:f x…)     a new process doing f(x…), and its address
 //	(#send:N a m…)    m to a, an address of N
 //	(#watch:M a m… n…)  m to this process when a's finishes, and n when it crashes
+//	(#wait ms)          nothing, for ms thousandths of a second at least: the identity, since a process may wait at any step
 
 // operation is a process's operation on a set as a primitive, made once a target.
 func (e *ev) operation(name string, p emit.Prim) emit.Prim {
@@ -118,6 +119,10 @@ func (e *ev) processOp(name string, as []Val) (Val, bool) {
 		return e.sent(as), true
 	case core.WatchName:
 		return e.watched(as), true
+	case core.WaitName:
+		e.hostN++ // another process may have run
+		e.host(name, e.operation(name, emit.Prim{Args: []string{"int 0 2147483647"}, Result: core.UnitType}), as)
+		return tup{}, true
 	}
 	return nil, false
 }
@@ -291,6 +296,9 @@ type Unlowered struct {
 	prefix string
 	Units  []Unit
 }
+
+// Def is the definition a unit is of.
+func (x Unit) Def() string { return x.def }
 
 // ToP chooses the representations of its functions, as ir.Schedule asks.
 func (u *Unlowered) ToP(tg *emit.Target) error {

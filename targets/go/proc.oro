@@ -13,3 +13,12 @@ module `proc/vec` {
     pub fn size(T ⊆ Any) { fn(v ∈ Vec(T)) (0..2^63-1) { host expr "len(*${v})" } }
     pub fn cut(T ⊆ Any) { fn(v ∈ Vec(T), n ∈ 0..2^63-1) () { host stmt "*${v} = (*${v})[:${n}]" } }
 }
+
+// The clock that only goes on, in microseconds since the program began, and the program's own wait (ir/timers.go).
+module `proc/clock` {
+    use go
+    pub set Origin = host "time.Time"
+    pub fn begin() (Origin) { host expr "time.Now()" import "time" }
+    pub fn micros(o ∈ Origin) (0..2^62) { host expr "int(time.Since(${o}).Microseconds())" import "time" }
+    pub fn pause(us ∈ 0..2^62) () { host stmt "time.Sleep(time.Duration(${us}) * time.Microsecond)" import "time" }
+}

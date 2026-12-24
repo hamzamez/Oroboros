@@ -38,6 +38,8 @@ export fn main() () receive Int {
 | `watch(a, m)` | a function, answers `()` | the caller is sent m when the process of a ends, or at once where it has |
 | `Address(M)` | a set | who may be sent an element of M |
 
+The library has two more, written over these: `clock.wait(ms)`, after which the process goes on, no sooner ([0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md)), with `clock.later(ms, act)`; and `supervise.keep(most, child)`, a process that begins another again where it crashes ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md)). A wait is the identity of §4: a process may be left alone at any step.
+
 ## 2. Sets
 
 **`Address(M)` is contravariant**: M ⊆ N ⇒ Address(N) ⊆ Address(M). Who takes all of N takes all of M. So an address may be given where fewer messages will be sent.
@@ -112,7 +114,7 @@ What follows of it, and a program may rest on:
 
 By item 5 of §4 every fact of a process's own state stands across a `receive`: an invariant of its loop is proven as any loop's, and no proof mentions another process. A count that only grows, in a loop that never ends, has no bound: the program keeps it in a set, as `% 1000` does in §1, or claims one above the word.
 
-**What must end is a step**: what a process does from one `receive` to the next. A back edge that a `receive` stands before owes no descent; every other does. A loop may so run for ever, and no process keeps another from its turn for ever.
+**What must end is a step**: what a process does from one `receive` to the next. A back edge that a `receive`, or a wait, stands before owes no descent; every other does. A loop may so run for ever, and no process keeps another from its turn for ever.
 
 **What is reported, and refused by nothing**: a message no arm takes; a process nobody watches; two processes that each wait for the other, where the graph of who sends whom shows it; and whether the program has one answer, as `oro check` does today for calls that may overlap.
 

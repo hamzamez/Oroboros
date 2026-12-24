@@ -10,6 +10,8 @@ module llvm/os {
     use windows/minwindef
     use windows/processenv
     use windows/processthreadsapi
+    use windows/profileapi
+    use windows/synchapi
     use windows/winnt
 
     // A REGION OF b ZEROED BYTES, ONE ALLOCATOR (ADR 0244): the process heap, by
@@ -96,4 +98,22 @@ module llvm/os {
 
     // ExitProcess ends every thread and the process; its UINT holds 0..255.
     pub fn exit(code ∈ 0..255) (∅) { processthreadsapi.ExitProcess(code) }
+
+    // THE PERFORMANCE COUNTER, ten million ticks a second on every Windows since 2004, in microseconds: q/f seconds and the rest. Neither call fails since Windows XP; where
+    // the counter is none, or its seconds are more than 69,000 years, the program ends.
+    pub fn micros() (0..2^62) {
+        (q, a) = profileapi.QueryPerformanceCounter()
+        (f, b) = profileapi.QueryPerformanceFrequency()
+        if 0 <= q && 1 <= f {
+            s = llvm.udiv_nat(q, f)
+            r = llvm.urem_nat(q, f)
+            if s < 2^41 && r < 2^40 {
+                rest = llvm.udiv_nat(r * 1000000, f)
+                if rest < 1000000 { s * 1000000 + rest } else { llvm.trap() }
+            } else { llvm.trap() }
+        } else { llvm.trap() }
+    }
+
+    // Sleep counts thousandths, rounded up; a longer wait is made of more than one, since who waits asks the clock again.
+    pub fn pause(us ∈ 0..2^62) (Bool) { synchapi.Sleep(if us < 2^40 { llvm.udiv_nat(us, 1000) + 1 } else { 2^30 }); true }
 }

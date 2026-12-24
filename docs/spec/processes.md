@@ -138,7 +138,9 @@ a record of what is live and a step function, called by a scheduler when a messa
 
 What waits for nothing but its caller's question is a step under a lock ([kept-research](../kept-research.md) §5); a process whose step waits in a call of the host is a goroutine, or a thread. Which it is, is chosen, reported, and named by no program.
 
-## 8. For hamza: what the decisions do not say
+## 8. What the decisions did not say
+
+*All four as recommended (hamza, 2026-12-24). A fifth, what a program does when every process waits and nothing is on its way: it ends with a failure that says so, as built; explained to hamza, the answer awaited.*
 
 1. **When the program ends.** Here: when `main` does. *Recommended*, and Go's. The other is Erlang's, when all have: a program with one process waiting for ever would then never end, and a death nobody watches is the usual way to get one. What must be finished is waited for, by a `receive` in `main`.
 2. **What may be started**: a definition whose result is `()`. A result nobody could read is refused, and an answer is a message.

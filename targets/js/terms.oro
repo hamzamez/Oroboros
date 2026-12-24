@@ -46,13 +46,16 @@ module lang {
         if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
     }
 
-    // a·2ᵇ is exact in doubles where it is finite, a power of two scaling
-    // exactly, so it is in W iff the result is safe; past b = 1023, 2ᵇ is
-    // Infinity and 0 · Infinity NaN, where ℤ's answer is 0, so 0 first
+    // 0 for a = 0; past b = 52 no other a·2ᵇ is in W; and below it a·2ᵇ is exact
+    // in doubles, a power of two scaling exactly, so it is in W iff it is safe
     pub fn shl_exact(a ∈ Int, b ∈ Int) (Int) where b >= 0 {
-        if a == 0 { 0 } else {
-            t = js.fmul(js.fint(a), js.pow2(b))
-            if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
+        case {
+            a == 0 -> 0
+            b > 52 -> js.int_overflow()
+            else -> {
+                t = js.fmul(js.fint(a), js.pow2(b))
+                if js.safe(t) { js.word_of(t) } else { js.int_overflow() }
+            }
         }
     }
 

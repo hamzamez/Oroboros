@@ -3,8 +3,12 @@ axiom browser.DOMException ⊆ js.Error
 module browser {
     // VALUE is what the standards call any: whatever a page can hold. Each set is below it, and a member of it is asked what it is: an interface's by its prototype, as.
     pub set Value = host "any"
-    pub fn as(T ⊆ browser.Value) {
-        fn(x ∈ browser.Value) (Option(T)) pure { host expr "((x) => x instanceof ${T} ? x : null)(${x})" }
+    // INTERFACE is what a page can be asked of: the values made by an interface it has by name. A dictionary is any object with its members, an enumeration a text, and what WebGL calls an extension has no name in the page, so
+    // of none of those is there an as. Where the page has not the interface, being served over plain http, no value is of it.
+    pub set Interface = host "object"
+    axiom Interface ⊆ browser.Value
+    pub fn as(T ⊆ browser.Interface) {
+        fn(x ∈ browser.Value) (Option(T)) pure { host expr "((x) => typeof ${T} === \"function\" && x instanceof ${T} ? x : null)(${x})" }
     }
     // BYTES asks whether a value is bytes, and is them as a table: a Uint8Array, ImageData's pixels, or an ArrayBuffer, which a hash, a response's body and a socket's message are.
     pub fn bytes(x ∈ browser.Value) (Option(Array(0..255))) { host expr "((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : x instanceof ArrayBuffer ? new Uint8Array(x) : null)(${x})" }
@@ -1820,7 +1824,9 @@ module browser {
     pub set XRFrameRequestCallback = fn(time ∈ F64, frame ∈ browser.Value) () ordered
     pub set XSLTProcessor = host "XSLTProcessor"
     axiom AacBitstreamFormat ⊆ String
+    axiom AbortController ⊆ Interface
     axiom AbortSignal ⊆ EventTarget
+    axiom AbstractRange ⊆ Interface
     axiom AddEventListenerOptions ⊆ EventListenerOptions
     axiom AesCbcParams ⊆ Algorithm
     axiom AesCtrParams ⊆ Algorithm
@@ -1833,24 +1839,31 @@ module browser {
     axiom AnalyserNode ⊆ AudioNode
     axiom AnalyserOptions ⊆ AudioNodeOptions
     axiom Animation ⊆ EventTarget
+    axiom AnimationEffect ⊆ Interface
     axiom AnimationEvent ⊆ Event
     axiom AnimationEventInit ⊆ EventInit
     axiom AnimationPlayState ⊆ String
     axiom AnimationPlaybackEvent ⊆ Event
     axiom AnimationPlaybackEventInit ⊆ EventInit
     axiom AnimationReplaceState ⊆ String
+    axiom AnimationTimeline ⊆ Interface
     axiom AppendMode ⊆ String
     axiom AriaNotifyPriority ⊆ String
     axiom AttestationConveyancePreference ⊆ String
     axiom Attr ⊆ Node
+    axiom AudioBuffer ⊆ Interface
     axiom AudioBufferSourceNode ⊆ AudioScheduledSourceNode
     axiom AudioContext ⊆ BaseAudioContext
     axiom AudioContextLatencyCategory ⊆ String
     axiom AudioContextState ⊆ String
+    axiom AudioData ⊆ Interface
     axiom AudioDecoder ⊆ EventTarget
     axiom AudioDestinationNode ⊆ AudioNode
     axiom AudioEncoder ⊆ EventTarget
+    axiom AudioListener ⊆ Interface
     axiom AudioNode ⊆ EventTarget
+    axiom AudioParam ⊆ Interface
+    axiom AudioParamMap ⊆ Interface
     axiom AudioProcessingEvent ⊆ Event
     axiom AudioProcessingEventInit ⊆ EventInit
     axiom AudioSampleFormat ⊆ String
@@ -1861,10 +1874,12 @@ module browser {
     axiom AuthenticatorAssertionResponse ⊆ AuthenticatorResponse
     axiom AuthenticatorAttachment ⊆ String
     axiom AuthenticatorAttestationResponse ⊆ AuthenticatorResponse
+    axiom AuthenticatorResponse ⊆ Interface
     axiom AuthenticatorTransport ⊆ String
     axiom AutoKeyword ⊆ String
     axiom AutomationRate ⊆ String
     axiom AvcBitstreamFormat ⊆ String
+    axiom BarProp ⊆ Interface
     axiom BaseAudioContext ⊆ EventTarget
     axiom BeforeUnloadEvent ⊆ Event
     axiom BinaryType ⊆ String
@@ -1872,9 +1887,11 @@ module browser {
     axiom BiquadFilterOptions ⊆ AudioNodeOptions
     axiom BiquadFilterType ⊆ String
     axiom BitrateMode ⊆ String
+    axiom Blob ⊆ Interface
     axiom BlobEvent ⊆ Event
     axiom BlobEventInit ⊆ EventInit
     axiom BroadcastChannel ⊆ EventTarget
+    axiom ByteLengthQueuingStrategy ⊆ Interface
     axiom CDATASection ⊆ Text
     axiom CSSAnimation ⊆ Animation
     axiom CSSConditionRule ⊆ CSSGroupingRule
@@ -1905,6 +1922,7 @@ module browser {
     axiom CSSMediaRule ⊆ CSSConditionRule
     axiom CSSNamespaceRule ⊆ CSSRule
     axiom CSSNestedDeclarations ⊆ CSSRule
+    axiom CSSNumericArray ⊆ Interface
     axiom CSSNumericBaseType ⊆ String
     axiom CSSNumericValue ⊆ CSSStyleValue
     axiom CSSPageDescriptors ⊆ CSSStyleDeclaration
@@ -1914,22 +1932,30 @@ module browser {
     axiom CSSPositionTryRule ⊆ CSSRule
     axiom CSSPropertyRule ⊆ CSSRule
     axiom CSSRotate ⊆ CSSTransformComponent
+    axiom CSSRule ⊆ Interface
+    axiom CSSRuleList ⊆ Interface
     axiom CSSScale ⊆ CSSTransformComponent
     axiom CSSScopeRule ⊆ CSSGroupingRule
     axiom CSSSkew ⊆ CSSTransformComponent
     axiom CSSSkewX ⊆ CSSTransformComponent
     axiom CSSSkewY ⊆ CSSTransformComponent
     axiom CSSStartingStyleRule ⊆ CSSGroupingRule
+    axiom CSSStyleDeclaration ⊆ Interface
     axiom CSSStyleProperties ⊆ CSSStyleDeclaration
     axiom CSSStyleRule ⊆ CSSGroupingRule
     axiom CSSStyleSheet ⊆ StyleSheet
+    axiom CSSStyleValue ⊆ Interface
     axiom CSSSupportsRule ⊆ CSSConditionRule
+    axiom CSSTransformComponent ⊆ Interface
     axiom CSSTransformValue ⊆ CSSStyleValue
     axiom CSSTransition ⊆ Animation
     axiom CSSTranslate ⊆ CSSTransformComponent
     axiom CSSUnitValue ⊆ CSSNumericValue
     axiom CSSUnparsedValue ⊆ CSSStyleValue
+    axiom CSSVariableReferenceValue ⊆ Interface
     axiom CSSViewTransitionRule ⊆ CSSRule
+    axiom Cache ⊆ Interface
+    axiom CacheStorage ⊆ Interface
     axiom CanPlayTypeResult ⊆ String
     axiom CanvasCaptureMediaStreamTrack ⊆ MediaStreamTrack
     axiom CanvasDirection ⊆ String
@@ -1937,11 +1963,15 @@ module browser {
     axiom CanvasFontKerning ⊆ String
     axiom CanvasFontStretch ⊆ String
     axiom CanvasFontVariantCaps ⊆ String
+    axiom CanvasGradient ⊆ Interface
     axiom CanvasLineCap ⊆ String
     axiom CanvasLineJoin ⊆ String
+    axiom CanvasPattern ⊆ Interface
+    axiom CanvasRenderingContext2D ⊆ Interface
     axiom CanvasTextAlign ⊆ String
     axiom CanvasTextBaseline ⊆ String
     axiom CanvasTextRendering ⊆ String
+    axiom CaretPosition ⊆ Interface
     axiom ChannelCountMode ⊆ String
     axiom ChannelInterpretation ⊆ String
     axiom ChannelMergerNode ⊆ AudioNode
@@ -1952,6 +1982,7 @@ module browser {
     axiom Clipboard ⊆ EventTarget
     axiom ClipboardEvent ⊆ Event
     axiom ClipboardEventInit ⊆ EventInit
+    axiom ClipboardItem ⊆ Interface
     axiom CloseEvent ⊆ Event
     axiom CloseEventInit ⊆ EventInit
     axiom CloseWatcher ⊆ EventTarget
@@ -1966,6 +1997,7 @@ module browser {
     axiom CompositionEvent ⊆ UIEvent
     axiom CompositionEventInit ⊆ UIEventInit
     axiom CompressionFormat ⊆ String
+    axiom CompressionStream ⊆ Interface
     axiom ComputedEffectTiming ⊆ EffectTiming
     axiom ConstantSourceNode ⊆ AudioScheduledSourceNode
     axiom ConstrainDoubleRange ⊆ DoubleRange
@@ -1978,18 +2010,43 @@ module browser {
     axiom CookieChangeEventInit ⊆ EventInit
     axiom CookieSameSite ⊆ String
     axiom CookieStore ⊆ EventTarget
+    axiom CookieStoreManager ⊆ Interface
+    axiom CountQueuingStrategy ⊆ Interface
+    axiom Credential ⊆ Interface
     axiom CredentialMediationRequirement ⊆ String
+    axiom CredentialsContainer ⊆ Interface
+    axiom Crypto ⊆ Interface
+    axiom CryptoKey ⊆ Interface
+    axiom CustomElementRegistry ⊆ Interface
     axiom CustomEvent ⊆ Event
     axiom CustomEventInit ⊆ EventInit
+    axiom CustomStateSet ⊆ Interface
+    axiom DOMException ⊆ Interface
+    axiom DOMImplementation ⊆ Interface
     axiom DOMMatrix ⊆ DOMMatrixReadOnly
     axiom DOMMatrixInit ⊆ DOMMatrix2DInit
+    axiom DOMMatrixReadOnly ⊆ Interface
+    axiom DOMParser ⊆ Interface
     axiom DOMParserSupportedType ⊆ String
     axiom DOMPoint ⊆ DOMPointReadOnly
+    axiom DOMPointReadOnly ⊆ Interface
+    axiom DOMQuad ⊆ Interface
     axiom DOMRect ⊆ DOMRectReadOnly
+    axiom DOMRectList ⊆ Interface
+    axiom DOMRectReadOnly ⊆ Interface
+    axiom DOMStringList ⊆ Interface
+    axiom DOMStringMap ⊆ Interface
+    axiom DOMTokenList ⊆ Interface
+    axiom DataTransfer ⊆ Interface
+    axiom DataTransferItem ⊆ Interface
+    axiom DataTransferItemList ⊆ Interface
+    axiom DecompressionStream ⊆ Interface
     axiom DelayNode ⊆ AudioNode
     axiom DelayOptions ⊆ AudioNodeOptions
     axiom DeviceMotionEvent ⊆ Event
+    axiom DeviceMotionEventAcceleration ⊆ Interface
     axiom DeviceMotionEventInit ⊆ EventInit
+    axiom DeviceMotionEventRotationRate ⊆ Interface
     axiom DeviceOrientationEvent ⊆ Event
     axiom DeviceOrientationEventInit ⊆ EventInit
     axiom DigitalCredential ⊆ Credential
@@ -2016,21 +2073,33 @@ module browser {
     axiom EcdhKeyDeriveParams ⊆ Algorithm
     axiom EcdsaParams ⊆ Algorithm
     axiom Element ⊆ Node
+    axiom ElementInternals ⊆ Interface
+    axiom EncodedAudioChunk ⊆ Interface
     axiom EncodedAudioChunkType ⊆ String
+    axiom EncodedVideoChunk ⊆ Interface
     axiom EncodedVideoChunkType ⊆ String
     axiom EndOfStreamError ⊆ String
     axiom EndingType ⊆ String
     axiom ErrorEvent ⊆ Event
     axiom ErrorEventInit ⊆ EventInit
+    axiom Event ⊆ Interface
+    axiom EventCounts ⊆ Interface
     axiom EventModifierInit ⊆ UIEventInit
     axiom EventSource ⊆ EventTarget
+    axiom EventTarget ⊆ Interface
+    axiom External ⊆ Interface
     axiom File ⊆ Blob
+    axiom FileList ⊆ Interface
     axiom FilePropertyBag ⊆ BlobPropertyBag
     axiom FileReader ⊆ EventTarget
+    axiom FileSystem ⊆ Interface
     axiom FileSystemDirectoryEntry ⊆ FileSystemEntry
     axiom FileSystemDirectoryHandle ⊆ FileSystemHandle
+    axiom FileSystemDirectoryReader ⊆ Interface
+    axiom FileSystemEntry ⊆ Interface
     axiom FileSystemFileEntry ⊆ FileSystemEntry
     axiom FileSystemFileHandle ⊆ FileSystemHandle
+    axiom FileSystemHandle ⊆ Interface
     axiom FileSystemHandleKind ⊆ String
     axiom FileSystemWritableFileStream ⊆ WritableStream
     axiom FillLightMode ⊆ String
@@ -2038,37 +2107,56 @@ module browser {
     axiom FlowControlType ⊆ String
     axiom FocusEvent ⊆ UIEvent
     axiom FocusEventInit ⊆ UIEventInit
+    axiom FontFace ⊆ Interface
     axiom FontFaceLoadStatus ⊆ String
     axiom FontFaceSet ⊆ EventTarget
     axiom FontFaceSetLoadEvent ⊆ Event
     axiom FontFaceSetLoadEventInit ⊆ EventInit
     axiom FontFaceSetLoadStatus ⊆ String
+    axiom FormData ⊆ Interface
     axiom FormDataEvent ⊆ Event
     axiom FormDataEventInit ⊆ EventInit
+    axiom FragmentDirective ⊆ Interface
     axiom FullscreenKeyboardLock ⊆ String
     axiom FullscreenNavigationUI ⊆ String
+    axiom GPU ⊆ Interface
+    axiom GPUAdapter ⊆ Interface
+    axiom GPUAdapterInfo ⊆ Interface
     axiom GPUAddressMode ⊆ String
     axiom GPUAutoLayoutMode ⊆ String
+    axiom GPUBindGroup ⊆ Interface
     axiom GPUBindGroupDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUBindGroupLayout ⊆ Interface
     axiom GPUBindGroupLayoutDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUBlendFactor ⊆ String
     axiom GPUBlendOperation ⊆ String
+    axiom GPUBuffer ⊆ Interface
     axiom GPUBufferBindingType ⊆ String
     axiom GPUBufferDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUBufferMapState ⊆ String
     axiom GPUCanvasAlphaMode ⊆ String
+    axiom GPUCanvasContext ⊆ Interface
+    axiom GPUCommandBuffer ⊆ Interface
     axiom GPUCommandBufferDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUCommandEncoder ⊆ Interface
     axiom GPUCommandEncoderDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUCompareFunction ⊆ String
+    axiom GPUCompilationInfo ⊆ Interface
+    axiom GPUCompilationMessage ⊆ Interface
     axiom GPUCompilationMessageType ⊆ String
     axiom GPUComputePassDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUComputePassEncoder ⊆ Interface
+    axiom GPUComputePipeline ⊆ Interface
     axiom GPUComputePipelineDescriptor ⊆ GPUPipelineDescriptorBase
     axiom GPUCopyExternalImageDestInfo ⊆ GPUTexelCopyTextureInfo
     axiom GPUCullMode ⊆ String
     axiom GPUDevice ⊆ EventTarget
     axiom GPUDeviceDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUDeviceLostInfo ⊆ Interface
     axiom GPUDeviceLostReason ⊆ String
+    axiom GPUError ⊆ Interface
     axiom GPUErrorFilter ⊆ String
+    axiom GPUExternalTexture ⊆ Interface
     axiom GPUExternalTextureDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUFeatureName ⊆ String
     axiom GPUFilterMode ⊆ String
@@ -2082,29 +2170,42 @@ module browser {
     axiom GPUPipelineDescriptorBase ⊆ GPUObjectDescriptorBase
     axiom GPUPipelineError ⊆ DOMException
     axiom GPUPipelineErrorReason ⊆ String
+    axiom GPUPipelineLayout ⊆ Interface
     axiom GPUPipelineLayoutDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUPowerPreference ⊆ String
     axiom GPUPrimitiveTopology ⊆ String
+    axiom GPUQuerySet ⊆ Interface
     axiom GPUQuerySetDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUQueryType ⊆ String
+    axiom GPUQueue ⊆ Interface
     axiom GPUQueueDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPURenderBundle ⊆ Interface
     axiom GPURenderBundleDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPURenderBundleEncoder ⊆ Interface
     axiom GPURenderBundleEncoderDescriptor ⊆ GPURenderPassLayout
     axiom GPURenderPassDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPURenderPassEncoder ⊆ Interface
     axiom GPURenderPassLayout ⊆ GPUObjectDescriptorBase
+    axiom GPURenderPipeline ⊆ Interface
     axiom GPURenderPipelineDescriptor ⊆ GPUPipelineDescriptorBase
+    axiom GPUSampler ⊆ Interface
     axiom GPUSamplerBindingType ⊆ String
     axiom GPUSamplerDescriptor ⊆ GPUObjectDescriptorBase
+    axiom GPUShaderModule ⊆ Interface
     axiom GPUShaderModuleDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUStencilOperation ⊆ String
     axiom GPUStorageTextureAccess ⊆ String
     axiom GPUStoreOp ⊆ String
+    axiom GPUSupportedFeatures ⊆ Interface
+    axiom GPUSupportedLimits ⊆ Interface
     axiom GPUTexelCopyBufferInfo ⊆ GPUTexelCopyBufferLayout
+    axiom GPUTexture ⊆ Interface
     axiom GPUTextureAspect ⊆ String
     axiom GPUTextureDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUTextureDimension ⊆ String
     axiom GPUTextureFormat ⊆ String
     axiom GPUTextureSampleType ⊆ String
+    axiom GPUTextureView ⊆ Interface
     axiom GPUTextureViewDescriptor ⊆ GPUObjectDescriptorBase
     axiom GPUTextureViewDimension ⊆ String
     axiom GPUUncapturedErrorEvent ⊆ Event
@@ -2115,11 +2216,19 @@ module browser {
     axiom GPUVertexStepMode ⊆ String
     axiom GainNode ⊆ AudioNode
     axiom GainOptions ⊆ AudioNodeOptions
+    axiom Gamepad ⊆ Interface
+    axiom GamepadButton ⊆ Interface
     axiom GamepadEvent ⊆ Event
     axiom GamepadEventInit ⊆ EventInit
+    axiom GamepadHapticActuator ⊆ Interface
     axiom GamepadHapticEffectType ⊆ String
     axiom GamepadHapticsResult ⊆ String
     axiom GamepadMappingType ⊆ String
+    axiom Geolocation ⊆ Interface
+    axiom GeolocationCoordinates ⊆ Interface
+    axiom GeolocationPosition ⊆ Interface
+    axiom GeolocationPositionError ⊆ Interface
+    axiom HTMLAllCollection ⊆ Interface
     axiom HTMLAnchorElement ⊆ HTMLElement
     axiom HTMLAreaElement ⊆ HTMLElement
     axiom HTMLAudioElement ⊆ HTMLMediaElement
@@ -2128,6 +2237,7 @@ module browser {
     axiom HTMLBodyElement ⊆ HTMLElement
     axiom HTMLButtonElement ⊆ HTMLElement
     axiom HTMLCanvasElement ⊆ HTMLElement
+    axiom HTMLCollection ⊆ Interface
     axiom HTMLDListElement ⊆ HTMLElement
     axiom HTMLDataElement ⊆ HTMLElement
     axiom HTMLDataListElement ⊆ HTMLElement
@@ -2198,15 +2308,25 @@ module browser {
     axiom HashChangeEvent ⊆ Event
     axiom HashChangeEventInit ⊆ EventInit
     axiom HdrMetadataType ⊆ String
+    axiom Headers ⊆ Interface
+    axiom Highlight ⊆ Interface
+    axiom HighlightRegistry ⊆ Interface
     axiom HighlightType ⊆ String
+    axiom History ⊆ Interface
     axiom HkdfParams ⊆ Algorithm
     axiom HmacImportParams ⊆ Algorithm
     axiom HmacKeyAlgorithm ⊆ KeyAlgorithm
     axiom HmacKeyGenParams ⊆ Algorithm
+    axiom IDBCursor ⊆ Interface
     axiom IDBCursorDirection ⊆ String
     axiom IDBCursorWithValue ⊆ IDBCursor
     axiom IDBDatabase ⊆ EventTarget
+    axiom IDBFactory ⊆ Interface
+    axiom IDBIndex ⊆ Interface
+    axiom IDBKeyRange ⊆ Interface
+    axiom IDBObjectStore ⊆ Interface
     axiom IDBOpenDBRequest ⊆ IDBRequest
+    axiom IDBRecord ⊆ Interface
     axiom IDBRequest ⊆ EventTarget
     axiom IDBRequestReadyState ⊆ String
     axiom IDBTransaction ⊆ EventTarget
@@ -2216,12 +2336,22 @@ module browser {
     axiom IDBVersionChangeEventInit ⊆ EventInit
     axiom IIRFilterNode ⊆ AudioNode
     axiom IIRFilterOptions ⊆ AudioNodeOptions
+    axiom IdleDeadline ⊆ Interface
+    axiom ImageBitmap ⊆ Interface
+    axiom ImageBitmapRenderingContext ⊆ Interface
+    axiom ImageCapture ⊆ Interface
+    axiom ImageData ⊆ Interface
     axiom ImageDataPixelFormat ⊆ String
+    axiom ImageDecoder ⊆ Interface
     axiom ImageOrientation ⊆ String
     axiom ImageSmoothingQuality ⊆ String
+    axiom ImageTrack ⊆ Interface
+    axiom ImageTrackList ⊆ Interface
     axiom InputDeviceInfo ⊆ MediaDeviceInfo
     axiom InputEvent ⊆ UIEvent
     axiom InputEventInit ⊆ UIEventInit
+    axiom IntersectionObserver ⊆ Interface
+    axiom IntersectionObserverEntry ⊆ Interface
     axiom IterationCompositeOperation ⊆ String
     axiom KeyFormat ⊆ String
     axiom KeyType ⊆ String
@@ -2234,24 +2364,31 @@ module browser {
     axiom LargestContentfulPaint ⊆ PerformanceEntry
     axiom LatencyMode ⊆ String
     axiom LineAlignSetting ⊆ String
+    axiom Location ⊆ Interface
+    axiom Lock ⊆ Interface
+    axiom LockManager ⊆ Interface
     axiom LockMode ⊆ String
     axiom LoginStatus ⊆ String
     axiom MIDIAccess ⊆ EventTarget
     axiom MIDIConnectionEvent ⊆ Event
     axiom MIDIConnectionEventInit ⊆ EventInit
     axiom MIDIInput ⊆ MIDIPort
+    axiom MIDIInputMap ⊆ Interface
     axiom MIDIMessageEvent ⊆ Event
     axiom MIDIMessageEventInit ⊆ EventInit
     axiom MIDIOutput ⊆ MIDIPort
+    axiom MIDIOutputMap ⊆ Interface
     axiom MIDIPort ⊆ EventTarget
     axiom MIDIPortConnectionState ⊆ String
     axiom MIDIPortDeviceState ⊆ String
     axiom MIDIPortType ⊆ String
     axiom MathMLElement ⊆ Element
+    axiom MediaCapabilities ⊆ Interface
     axiom MediaCapabilitiesDecodingInfo ⊆ MediaCapabilitiesInfo
     axiom MediaCapabilitiesEncodingInfo ⊆ MediaCapabilitiesInfo
     axiom MediaDecodingConfiguration ⊆ MediaConfiguration
     axiom MediaDecodingType ⊆ String
+    axiom MediaDeviceInfo ⊆ Interface
     axiom MediaDeviceKind ⊆ String
     axiom MediaDevices ⊆ EventTarget
     axiom MediaElementAudioSourceNode ⊆ AudioNode
@@ -2259,6 +2396,7 @@ module browser {
     axiom MediaEncodingType ⊆ String
     axiom MediaEncryptedEvent ⊆ Event
     axiom MediaEncryptedEventInit ⊆ EventInit
+    axiom MediaError ⊆ Interface
     axiom MediaKeyMessageEvent ⊆ Event
     axiom MediaKeyMessageEventInit ⊆ EventInit
     axiom MediaKeyMessageType ⊆ String
@@ -2266,14 +2404,21 @@ module browser {
     axiom MediaKeySessionClosedReason ⊆ String
     axiom MediaKeySessionType ⊆ String
     axiom MediaKeyStatus ⊆ String
+    axiom MediaKeyStatusMap ⊆ Interface
+    axiom MediaKeySystemAccess ⊆ Interface
+    axiom MediaKeys ⊆ Interface
     axiom MediaKeysRequirement ⊆ String
+    axiom MediaList ⊆ Interface
+    axiom MediaMetadata ⊆ Interface
     axiom MediaQueryList ⊆ EventTarget
     axiom MediaQueryListEvent ⊆ Event
     axiom MediaQueryListEventInit ⊆ EventInit
     axiom MediaRecorder ⊆ EventTarget
+    axiom MediaSession ⊆ Interface
     axiom MediaSessionAction ⊆ String
     axiom MediaSessionPlaybackState ⊆ String
     axiom MediaSource ⊆ EventTarget
+    axiom MediaSourceHandle ⊆ Interface
     axiom MediaStream ⊆ EventTarget
     axiom MediaStreamAudioDestinationNode ⊆ AudioNode
     axiom MediaStreamAudioSourceNode ⊆ AudioNode
@@ -2282,26 +2427,41 @@ module browser {
     axiom MediaStreamTrackEventInit ⊆ EventInit
     axiom MediaStreamTrackState ⊆ String
     axiom MediaTrackConstraints ⊆ MediaTrackConstraintSet
+    axiom MessageChannel ⊆ Interface
     axiom MessageEvent ⊆ Event
     axiom MessageEventInit ⊆ EventInit
     axiom MessagePort ⊆ EventTarget
+    axiom MimeType ⊆ Interface
+    axiom MimeTypeArray ⊆ Interface
     axiom MouseEvent ⊆ UIEvent
     axiom MouseEventInit ⊆ EventModifierInit
     axiom MultiCacheQueryOptions ⊆ CacheQueryOptions
+    axiom MutationObserver ⊆ Interface
+    axiom MutationRecord ⊆ Interface
+    axiom NamedNodeMap ⊆ Interface
     axiom NavigateEvent ⊆ Event
     axiom NavigateEventInit ⊆ EventInit
     axiom Navigation ⊆ EventTarget
+    axiom NavigationActivation ⊆ Interface
     axiom NavigationCurrentEntryChangeEvent ⊆ Event
     axiom NavigationCurrentEntryChangeEventInit ⊆ EventInit
+    axiom NavigationDestination ⊆ Interface
     axiom NavigationFocusReset ⊆ String
     axiom NavigationHistoryBehavior ⊆ String
     axiom NavigationHistoryEntry ⊆ EventTarget
     axiom NavigationNavigateOptions ⊆ NavigationOptions
+    axiom NavigationPrecommitController ⊆ Interface
+    axiom NavigationPreloadManager ⊆ Interface
     axiom NavigationReloadOptions ⊆ NavigationOptions
     axiom NavigationScrollBehavior ⊆ String
     axiom NavigationTimingType ⊆ String
+    axiom NavigationTransition ⊆ Interface
     axiom NavigationType ⊆ String
+    axiom Navigator ⊆ Interface
+    axiom NavigatorLogin ⊆ Interface
     axiom Node ⊆ EventTarget
+    axiom NodeIterator ⊆ Interface
+    axiom NodeList ⊆ Interface
     axiom Notification ⊆ EventTarget
     axiom NotificationDirection ⊆ String
     axiom NotificationPermission ⊆ String
@@ -2309,10 +2469,12 @@ module browser {
     axiom OfflineAudioCompletionEventInit ⊆ EventInit
     axiom OfflineAudioContext ⊆ BaseAudioContext
     axiom OffscreenCanvas ⊆ EventTarget
+    axiom OffscreenCanvasRenderingContext2D ⊆ Interface
     axiom OffscreenRenderingContextId ⊆ String
     axiom OpusBitstreamFormat ⊆ String
     axiom OrientationLockType ⊆ String
     axiom OrientationType ⊆ String
+    axiom Origin ⊆ Interface
     axiom OscillatorNode ⊆ AudioScheduledSourceNode
     axiom OscillatorOptions ⊆ AudioNodeOptions
     axiom OscillatorType ⊆ String
@@ -2328,6 +2490,7 @@ module browser {
     axiom PannerOptions ⊆ AudioNodeOptions
     axiom PanningModelType ⊆ String
     axiom ParityType ⊆ String
+    axiom Path2D ⊆ Interface
     axiom PaymentComplete ⊆ String
     axiom PaymentDetailsInit ⊆ PaymentDetailsBase
     axiom PaymentDetailsUpdate ⊆ PaymentDetailsBase
@@ -2340,19 +2503,29 @@ module browser {
     axiom PaymentShippingType ⊆ String
     axiom Pbkdf2Params ⊆ Algorithm
     axiom Performance ⊆ EventTarget
+    axiom PerformanceEntry ⊆ Interface
     axiom PerformanceEventTiming ⊆ PerformanceEntry
     axiom PerformanceMark ⊆ PerformanceEntry
     axiom PerformanceMeasure ⊆ PerformanceEntry
+    axiom PerformanceNavigation ⊆ Interface
     axiom PerformanceNavigationTiming ⊆ PerformanceResourceTiming
+    axiom PerformanceObserver ⊆ Interface
+    axiom PerformanceObserverEntryList ⊆ Interface
     axiom PerformancePaintTiming ⊆ PerformanceEntry
     axiom PerformanceResourceTiming ⊆ PerformanceEntry
+    axiom PerformanceServerTiming ⊆ Interface
+    axiom PerformanceTiming ⊆ Interface
+    axiom PeriodicWave ⊆ Interface
     axiom PeriodicWaveOptions ⊆ PeriodicWaveConstraints
     axiom PermissionState ⊆ String
     axiom PermissionStatus ⊆ EventTarget
+    axiom Permissions ⊆ Interface
     axiom PictureInPictureEvent ⊆ Event
     axiom PictureInPictureEventInit ⊆ EventInit
     axiom PictureInPictureWindow ⊆ EventTarget
     axiom PlaybackDirection ⊆ String
+    axiom Plugin ⊆ Interface
+    axiom PluginArray ⊆ Interface
     axiom PointerEvent ⊆ MouseEvent
     axiom PointerEventInit ⊆ MouseEventInit
     axiom PopStateEvent ⊆ Event
@@ -2371,8 +2544,12 @@ module browser {
     axiom PublicKeyCredentialType ⊆ String
     axiom PublicKeyCredentialUserEntity ⊆ PublicKeyCredentialEntity
     axiom PushEncryptionKeyName ⊆ String
+    axiom PushManager ⊆ Interface
+    axiom PushSubscription ⊆ Interface
+    axiom PushSubscriptionOptions ⊆ Interface
     axiom RTCAnswerOptions ⊆ RTCOfferAnswerOptions
     axiom RTCBundlePolicy ⊆ String
+    axiom RTCCertificate ⊆ Interface
     axiom RTCDTMFSender ⊆ EventTarget
     axiom RTCDTMFToneChangeEvent ⊆ Event
     axiom RTCDTMFToneChangeEventInit ⊆ EventInit
@@ -2384,12 +2561,16 @@ module browser {
     axiom RTCDtlsRole ⊆ String
     axiom RTCDtlsTransport ⊆ EventTarget
     axiom RTCDtlsTransportState ⊆ String
+    axiom RTCEncodedAudioFrame ⊆ Interface
     axiom RTCEncodedAudioFrameMetadata ⊆ RTCEncodedFrameMetadata
+    axiom RTCEncodedVideoFrame ⊆ Interface
     axiom RTCEncodedVideoFrameMetadata ⊆ RTCEncodedFrameMetadata
     axiom RTCError ⊆ DOMException
     axiom RTCErrorDetailType ⊆ String
     axiom RTCErrorEvent ⊆ Event
     axiom RTCErrorEventInit ⊆ EventInit
+    axiom RTCIceCandidate ⊆ Interface
+    axiom RTCIceCandidatePair ⊆ Interface
     axiom RTCIceCandidatePairStats ⊆ RTCStats
     axiom RTCIceCandidateType ⊆ String
     axiom RTCIceComponent ⊆ String
@@ -2419,21 +2600,34 @@ module browser {
     axiom RTCRtpCodecParameters ⊆ RTCRtpCodec
     axiom RTCRtpEncodingParameters ⊆ RTCRtpCodingParameters
     axiom RTCRtpReceiveParameters ⊆ RTCRtpParameters
+    axiom RTCRtpReceiver ⊆ Interface
+    axiom RTCRtpScriptTransform ⊆ Interface
     axiom RTCRtpSendParameters ⊆ RTCRtpParameters
+    axiom RTCRtpSender ⊆ Interface
     axiom RTCRtpStreamStats ⊆ RTCStats
     axiom RTCRtpSynchronizationSource ⊆ RTCRtpContributingSource
+    axiom RTCRtpTransceiver ⊆ Interface
     axiom RTCRtpTransceiverDirection ⊆ String
     axiom RTCSctpTransport ⊆ EventTarget
     axiom RTCSctpTransportState ⊆ String
     axiom RTCSdpType ⊆ String
     axiom RTCSentRtpStreamStats ⊆ RTCRtpStreamStats
+    axiom RTCSessionDescription ⊆ Interface
     axiom RTCSignalingState ⊆ String
     axiom RTCStatsIceCandidatePairState ⊆ String
+    axiom RTCStatsReport ⊆ Interface
     axiom RTCStatsType ⊆ String
     axiom RTCTrackEvent ⊆ Event
     axiom RTCTrackEventInit ⊆ EventInit
     axiom RTCTransportStats ⊆ RTCStats
     axiom RadioNodeList ⊆ NodeList
+    axiom Range ⊆ Interface
+    axiom ReadableByteStreamController ⊆ Interface
+    axiom ReadableStream ⊆ Interface
+    axiom ReadableStreamBYOBReader ⊆ Interface
+    axiom ReadableStreamBYOBRequest ⊆ Interface
+    axiom ReadableStreamDefaultController ⊆ Interface
+    axiom ReadableStreamDefaultReader ⊆ Interface
     axiom ReadableStreamReaderMode ⊆ String
     axiom ReadableStreamType ⊆ String
     axiom ReadyState ⊆ String
@@ -2442,6 +2636,8 @@ module browser {
     axiom ReferrerPolicy ⊆ String
     axiom RemotePlayback ⊆ EventTarget
     axiom RemotePlaybackState ⊆ String
+    axiom ReportingObserver ⊆ Interface
+    axiom Request ⊆ Interface
     axiom RequestCache ⊆ String
     axiom RequestCredentials ⊆ String
     axiom RequestDestination ⊆ String
@@ -2449,8 +2645,12 @@ module browser {
     axiom RequestPriority ⊆ String
     axiom RequestRedirect ⊆ String
     axiom ResidentKeyRequirement ⊆ String
+    axiom ResizeObserver ⊆ Interface
     axiom ResizeObserverBoxOptions ⊆ String
+    axiom ResizeObserverEntry ⊆ Interface
+    axiom ResizeObserverSize ⊆ Interface
     axiom ResizeQuality ⊆ String
+    axiom Response ⊆ Interface
     axiom ResponseType ⊆ String
     axiom RsaHashedImportParams ⊆ Algorithm
     axiom RsaHashedKeyAlgorithm ⊆ RsaKeyAlgorithm
@@ -2460,9 +2660,22 @@ module browser {
     axiom RsaOaepParams ⊆ Algorithm
     axiom RsaPssParams ⊆ Algorithm
     axiom SVGAElement ⊆ SVGGraphicsElement
+    axiom SVGAngle ⊆ Interface
     axiom SVGAnimateElement ⊆ SVGAnimationElement
     axiom SVGAnimateMotionElement ⊆ SVGAnimationElement
     axiom SVGAnimateTransformElement ⊆ SVGAnimationElement
+    axiom SVGAnimatedAngle ⊆ Interface
+    axiom SVGAnimatedBoolean ⊆ Interface
+    axiom SVGAnimatedEnumeration ⊆ Interface
+    axiom SVGAnimatedInteger ⊆ Interface
+    axiom SVGAnimatedLength ⊆ Interface
+    axiom SVGAnimatedLengthList ⊆ Interface
+    axiom SVGAnimatedNumber ⊆ Interface
+    axiom SVGAnimatedNumberList ⊆ Interface
+    axiom SVGAnimatedPreserveAspectRatio ⊆ Interface
+    axiom SVGAnimatedRect ⊆ Interface
+    axiom SVGAnimatedString ⊆ Interface
+    axiom SVGAnimatedTransformList ⊆ Interface
     axiom SVGAnimationElement ⊆ SVGElement
     axiom SVGCircleElement ⊆ SVGGeometryElement
     axiom SVGClipPathElement ⊆ SVGElement
@@ -2503,22 +2716,29 @@ module browser {
     axiom SVGGradientElement ⊆ SVGElement
     axiom SVGGraphicsElement ⊆ SVGElement
     axiom SVGImageElement ⊆ SVGGraphicsElement
+    axiom SVGLength ⊆ Interface
+    axiom SVGLengthList ⊆ Interface
     axiom SVGLineElement ⊆ SVGGeometryElement
     axiom SVGLinearGradientElement ⊆ SVGGradientElement
     axiom SVGMPathElement ⊆ SVGElement
     axiom SVGMarkerElement ⊆ SVGElement
     axiom SVGMaskElement ⊆ SVGElement
     axiom SVGMetadataElement ⊆ SVGElement
+    axiom SVGNumber ⊆ Interface
+    axiom SVGNumberList ⊆ Interface
     axiom SVGPathElement ⊆ SVGGeometryElement
     axiom SVGPatternElement ⊆ SVGElement
+    axiom SVGPointList ⊆ Interface
     axiom SVGPolygonElement ⊆ SVGGeometryElement
     axiom SVGPolylineElement ⊆ SVGGeometryElement
+    axiom SVGPreserveAspectRatio ⊆ Interface
     axiom SVGRadialGradientElement ⊆ SVGGradientElement
     axiom SVGRectElement ⊆ SVGGeometryElement
     axiom SVGSVGElement ⊆ SVGGraphicsElement
     axiom SVGScriptElement ⊆ SVGElement
     axiom SVGSetElement ⊆ SVGAnimationElement
     axiom SVGStopElement ⊆ SVGElement
+    axiom SVGStringList ⊆ Interface
     axiom SVGStyleElement ⊆ SVGElement
     axiom SVGSwitchElement ⊆ SVGGraphicsElement
     axiom SVGSymbolElement ⊆ SVGGraphicsElement
@@ -2528,10 +2748,16 @@ module browser {
     axiom SVGTextPathElement ⊆ SVGTextContentElement
     axiom SVGTextPositioningElement ⊆ SVGTextContentElement
     axiom SVGTitleElement ⊆ SVGElement
+    axiom SVGTransform ⊆ Interface
+    axiom SVGTransformList ⊆ Interface
+    axiom SVGUnitTypes ⊆ Interface
     axiom SVGUseElement ⊆ SVGGraphicsElement
     axiom SVGViewElement ⊆ SVGElement
+    axiom Sanitizer ⊆ Interface
     axiom SanitizerElementNamespaceWithAttributes ⊆ SanitizerElementNamespace
     axiom SanitizerPresets ⊆ String
+    axiom Scheduler ⊆ Interface
+    axiom Screen ⊆ Interface
     axiom ScreenOrientation ⊆ EventTarget
     axiom ScriptProcessorNode ⊆ AudioNode
     axiom ScrollAxis ⊆ String
@@ -2545,6 +2771,7 @@ module browser {
     axiom SecurityPolicyViolationEvent ⊆ Event
     axiom SecurityPolicyViolationEventDisposition ⊆ String
     axiom SecurityPolicyViolationEventInit ⊆ EventInit
+    axiom Selection ⊆ Interface
     axiom SelectionMode ⊆ String
     axiom Serial ⊆ EventTarget
     axiom SerialPort ⊆ EventTarget
@@ -2559,14 +2786,20 @@ module browser {
     axiom SlotAssignmentMode ⊆ String
     axiom SourceBuffer ⊆ EventTarget
     axiom SourceBufferList ⊆ EventTarget
+    axiom SpeechGrammar ⊆ Interface
+    axiom SpeechGrammarList ⊆ Interface
     axiom SpeechRecognition ⊆ EventTarget
+    axiom SpeechRecognitionAlternative ⊆ Interface
     axiom SpeechRecognitionAvailabilityStatus ⊆ String
     axiom SpeechRecognitionErrorCode ⊆ String
     axiom SpeechRecognitionErrorEvent ⊆ Event
     axiom SpeechRecognitionErrorEventInit ⊆ EventInit
     axiom SpeechRecognitionEvent ⊆ Event
     axiom SpeechRecognitionEventInit ⊆ EventInit
+    axiom SpeechRecognitionPhrase ⊆ Interface
     axiom SpeechRecognitionQuality ⊆ String
+    axiom SpeechRecognitionResult ⊆ Interface
+    axiom SpeechRecognitionResultList ⊆ Interface
     axiom SpeechSynthesis ⊆ EventTarget
     axiom SpeechSynthesisErrorCode ⊆ String
     axiom SpeechSynthesisErrorEvent ⊆ SpeechSynthesisEvent
@@ -2574,64 +2807,117 @@ module browser {
     axiom SpeechSynthesisEvent ⊆ Event
     axiom SpeechSynthesisEventInit ⊆ EventInit
     axiom SpeechSynthesisUtterance ⊆ EventTarget
+    axiom SpeechSynthesisVoice ⊆ Interface
+    axiom StaticRange ⊆ Interface
     axiom StereoPannerNode ⊆ AudioNode
     axiom StereoPannerOptions ⊆ AudioNodeOptions
+    axiom Storage ⊆ Interface
     axiom StorageEvent ⊆ Event
     axiom StorageEventInit ⊆ EventInit
+    axiom StorageManager ⊆ Interface
     axiom StylePropertyMap ⊆ StylePropertyMapReadOnly
+    axiom StylePropertyMapReadOnly ⊆ Interface
+    axiom StyleSheet ⊆ Interface
+    axiom StyleSheetList ⊆ Interface
     axiom SubmitEvent ⊆ Event
     axiom SubmitEventInit ⊆ EventInit
+    axiom SubtleCrypto ⊆ Interface
     axiom TaskController ⊆ AbortController
     axiom TaskPriority ⊆ String
     axiom TaskPriorityChangeEvent ⊆ Event
     axiom TaskPriorityChangeEventInit ⊆ EventInit
     axiom TaskSignal ⊆ AbortSignal
     axiom Text ⊆ CharacterData
+    axiom TextDecoder ⊆ Interface
+    axiom TextDecoderStream ⊆ Interface
+    axiom TextEncoder ⊆ Interface
+    axiom TextEncoderStream ⊆ Interface
     axiom TextEvent ⊆ UIEvent
+    axiom TextMetrics ⊆ Interface
     axiom TextTrack ⊆ EventTarget
     axiom TextTrackCue ⊆ EventTarget
+    axiom TextTrackCueList ⊆ Interface
     axiom TextTrackKind ⊆ String
     axiom TextTrackList ⊆ EventTarget
     axiom TextTrackMode ⊆ String
+    axiom TimeRanges ⊆ Interface
     axiom ToggleEvent ⊆ Event
     axiom ToggleEventInit ⊆ EventInit
     axiom TogglePopoverOptions ⊆ ShowPopoverOptions
+    axiom Touch ⊆ Interface
     axiom TouchEvent ⊆ UIEvent
     axiom TouchEventInit ⊆ EventModifierInit
+    axiom TouchList ⊆ Interface
     axiom TouchType ⊆ String
     axiom TrackEvent ⊆ Event
     axiom TrackEventInit ⊆ EventInit
     axiom TransferFunction ⊆ String
+    axiom TransformStream ⊆ Interface
+    axiom TransformStreamDefaultController ⊆ Interface
     axiom TransitionEvent ⊆ Event
     axiom TransitionEventInit ⊆ EventInit
+    axiom TreeWalker ⊆ Interface
     axiom UIEvent ⊆ Event
     axiom UIEventInit ⊆ EventInit
+    axiom URL ⊆ Interface
+    axiom URLPattern ⊆ Interface
+    axiom URLSearchParams ⊆ Interface
+    axiom UserActivation ⊆ Interface
     axiom UserVerificationRequirement ⊆ String
     axiom VTTCue ⊆ TextTrackCue
+    axiom VTTRegion ⊆ Interface
+    axiom ValidityState ⊆ Interface
     axiom VideoColorPrimaries ⊆ String
+    axiom VideoColorSpace ⊆ Interface
     axiom VideoDecoder ⊆ EventTarget
     axiom VideoEncoder ⊆ EventTarget
     axiom VideoEncoderBitrateMode ⊆ String
     axiom VideoFacingModeEnum ⊆ String
+    axiom VideoFrame ⊆ Interface
     axiom VideoMatrixCoefficients ⊆ String
     axiom VideoPixelFormat ⊆ String
+    axiom VideoPlaybackQuality ⊆ Interface
     axiom VideoTransferCharacteristics ⊆ String
     axiom ViewTimeline ⊆ ScrollTimeline
+    axiom ViewTransition ⊆ Interface
+    axiom ViewTransitionTypeSet ⊆ Interface
     axiom VisualViewport ⊆ EventTarget
+    axiom WGSLLanguageFeatures ⊆ Interface
+    axiom WakeLock ⊆ Interface
     axiom WakeLockSentinel ⊆ EventTarget
     axiom WakeLockType ⊆ String
     axiom WaveShaperNode ⊆ AudioNode
     axiom WaveShaperOptions ⊆ AudioNodeOptions
+    axiom WebGL2RenderingContext ⊆ Interface
+    axiom WebGLActiveInfo ⊆ Interface
+    axiom WebGLBuffer ⊆ Interface
     axiom WebGLContextEvent ⊆ Event
     axiom WebGLContextEventInit ⊆ EventInit
+    axiom WebGLFramebuffer ⊆ Interface
     axiom WebGLPowerPreference ⊆ String
+    axiom WebGLProgram ⊆ Interface
+    axiom WebGLQuery ⊆ Interface
+    axiom WebGLRenderbuffer ⊆ Interface
+    axiom WebGLRenderingContext ⊆ Interface
+    axiom WebGLSampler ⊆ Interface
+    axiom WebGLShader ⊆ Interface
+    axiom WebGLShaderPrecisionFormat ⊆ Interface
+    axiom WebGLSync ⊆ Interface
+    axiom WebGLTexture ⊆ Interface
+    axiom WebGLTransformFeedback ⊆ Interface
+    axiom WebGLUniformLocation ⊆ Interface
+    axiom WebGLVertexArrayObject ⊆ Interface
     axiom WebSocket ⊆ EventTarget
+    axiom WebTransport ⊆ Interface
+    axiom WebTransportBidirectionalStream ⊆ Interface
     axiom WebTransportCongestionControl ⊆ String
+    axiom WebTransportDatagramDuplexStream ⊆ Interface
     axiom WebTransportDatagramsWritable ⊆ WritableStream
     axiom WebTransportError ⊆ DOMException
     axiom WebTransportErrorSource ⊆ String
     axiom WebTransportReceiveStream ⊆ ReadableStream
     axiom WebTransportReliabilityMode ⊆ String
+    axiom WebTransportSendGroup ⊆ Interface
     axiom WebTransportSendStream ⊆ WritableStream
     axiom WebTransportSendStreamOptions ⊆ WebTransportSendOptions
     axiom WheelEvent ⊆ MouseEvent
@@ -2640,10 +2926,19 @@ module browser {
     axiom WindowPostMessageOptions ⊆ StructuredSerializeOptions
     axiom Worker ⊆ EventTarget
     axiom WorkerType ⊆ String
+    axiom Worklet ⊆ Interface
+    axiom WritableStream ⊆ Interface
+    axiom WritableStreamDefaultController ⊆ Interface
+    axiom WritableStreamDefaultWriter ⊆ Interface
     axiom WriteCommandType ⊆ String
     axiom XMLDocument ⊆ Document
     axiom XMLHttpRequest ⊆ XMLHttpRequestEventTarget
     axiom XMLHttpRequestEventTarget ⊆ EventTarget
     axiom XMLHttpRequestResponseType ⊆ String
     axiom XMLHttpRequestUpload ⊆ XMLHttpRequestEventTarget
+    axiom XMLSerializer ⊆ Interface
+    axiom XPathEvaluator ⊆ Interface
+    axiom XPathExpression ⊆ Interface
+    axiom XPathResult ⊆ Interface
+    axiom XSLTProcessor ⊆ Interface
 }

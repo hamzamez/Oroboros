@@ -31,6 +31,7 @@ java/Arrays.forEachOrdered	elems(a)	src.zip:java.base/java/util/stream/LongStrea
 java/Arrays.forEachOrdered	calls 0..len(a)	src.zip:java.base/java/util/stream/LongStream.java	Performs an action for each element of this stream, guaranteeing that each element is processed in encounter order for streams that have a defined encounter order.
 java/Arrays.forEachOrdered	elems(a)	src.zip:java.base/java/util/Arrays.java	Returns a sequential {@link LongStream} with the specified array as its source.
 java/Arrays.forEachOrdered	calls 0..len(a)	src.zip:java.base/java/util/Arrays.java	Returns a sequential {@link LongStream} with the specified array as its source.
+go.go	calls 1	https://go.dev/ref/spec#Go_statements	A "go" statement starts the execution of a function call as an independent concurrent thread of control
 go/slices.EqualFunc	elems(a)	go doc slices.EqualFunc	EqualFunc reports whether two slices are equal using an equality function on each pair of elements.
 go/slices.EqualFunc	elems(b)	go doc slices.EqualFunc	EqualFunc reports whether two slices are equal using an equality function on each pair of elements.
 go/slices.EqualFunc	calls 0..len(a)	go doc slices.EqualFunc	EqualFunc reports whether two slices are equal using an equality function on each pair of elements.
@@ -56,6 +57,9 @@ go/slices.SortFunc	elems(x)	go doc slices.SortFunc	SortFunc sorts the slice x in
 go/slices.SortStableFunc	elems(x)	go doc slices.SortStableFunc	SortStableFunc sorts the slice x while keeping the original order of equal elements, using cmp to compare elements in the same way as SortFunc.
 go/slices.CompactFunc	elems(s)	go doc slices.CompactFunc	CompactFunc is like Compact but uses an equality function to compare elements.
 go/slices.DeleteFunc	elems(s)	go doc slices.DeleteFunc	DeleteFunc modifies s in place by removing any elements for which del returns true, and returns the modified slice.
+windows/imm.ImmEnumInputContext	ordered	https://learn.microsoft.com/en-us/windows/win32/api/imm/nf-imm-immenuminputcontext	This function calls the application callback function for each enumerated input context, and passes the specified lParam value.
+windows/winuser.EnumDisplayMonitors	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumdisplaymonitors	calls an application-defined MonitorEnumProc callback function once for each monitor that is enumerated
+windows/winuser.EnumDisplayMonitors-lprcClip	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumdisplaymonitors	calls an application-defined MonitorEnumProc callback function once for each monitor that is enumerated
 windows/winuser.EnumWindows	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows	Enumerates all top-level windows on the screen by passing the handle to each window, in turn, to an application-defined callback function.
 windows/winuser.EnumChildWindows	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumchildwindows	continues until the last child window is enumerated or the callback function returns FALSE
 windows/winuser.EnumDesktopWindows	ordered	https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumdesktopwindows	repeatedly invokes the lpfn callback function until the last top-level window is enumerated

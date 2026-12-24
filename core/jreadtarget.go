@@ -226,6 +226,10 @@ func (p *parser) modelItem() (TargetForm, error) {
 			return p.lengthAxiom()
 		}
 		f := InclusionForm{Sub: p.rawName(p.next()).Name}
+		of, err := p.formerSets() // a set of each T: `axiom Chan(T) ⊆ Shared ∩ RecvChan(T)`, ∀T
+		if err != nil {
+			return nil, err
+		}
 		if err := p.expect("⊆"); err != nil {
 			return nil, err
 		}
@@ -234,6 +238,13 @@ func (p *parser) modelItem() (TargetForm, error) {
 				return nil, p.errorf("`axiom T ⊆ A ∩ …` names sets, got %s", p.peek())
 			}
 			f.Of = append(f.Of, p.rawName(p.next()).Name)
+			up, err := p.formerSets()
+			if err != nil {
+				return nil, err
+			}
+			if up != of && !(up == "" && f.Of[len(f.Of)-1] == "Shared") {
+				return nil, p.errorf("`axiom F(T) ⊆ G(T)` is of every T, so both are of the same sets, in one order")
+			}
 			if !p.accept("∩") {
 				return f, nil
 			}
@@ -380,6 +391,26 @@ func (p *parser) hostFn() (*HostDecl, error) {
 	}
 	p.close()
 	return d, p.expect("}")
+}
+
+// formerSets is the parentheses a constructor's name has in an axiom, the names of the sets it is of, or "" where there is none.
+func (p *parser) formerSets() (string, error) {
+	if !p.accept("(") {
+		return "", nil
+	}
+	var ns []string
+	for {
+		if p.peek().kind != tIdent {
+			return "", p.errorf("an axiom of a set for each T names the T, got %s", p.peek())
+		}
+		ns = append(ns, p.next().text)
+		if p.accept(")") {
+			return strings.Join(ns, ","), nil
+		}
+		if err := p.expect(","); err != nil {
+			return "", err
+		}
+	}
 }
 
 // startsItem are the words an item of a target file begins with.

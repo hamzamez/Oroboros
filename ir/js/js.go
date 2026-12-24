@@ -48,6 +48,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 		}
 	})
 	p.folded = p.fold()
+	p.sized = p.sizes()
 	p.inline = p.pl.Inlinable()
 	out, err := p.function()
 	if err != nil {
@@ -77,6 +78,8 @@ type printer struct {
 
 	defs   map[ir.V]*ir.Stmt // each value's statement
 	folded map[ir.V]*big.Int // the closed values, each written as its literal (laws.go)
+	sized  map[ir.V]bool     // the maps that carry their length beside them (sizes)
+	object map[ir.V]ir.V     // which of them a value is
 }
 
 // loopCtx is what a loop's body needs at its exits.
@@ -516,6 +519,21 @@ func (p *printer) stmt(s *ir.Stmt) {
 		}
 		p.define(s.Res[0], fmt.Sprintf("Object.keys(%s).map(Number).sort((a, b) => a - b)", p.ref(s.Args[0])))
 	case ir.OSet, ir.OInsert:
+		if n := p.sizeOf(s.Args[0]); s.Op == ir.OInsert && n != "" {
+			m := p.name(s.Args[0])
+			p.line("{")
+			p.ind++
+			p.line("const $k = %s;", p.ref(s.Args[1]))
+			p.line("if (%s[$k] === undefined) %s++;", m, n)
+			if v := strings.Join(p.refs(s.Args[2:]), ", "); len(s.Args) > 3 {
+				p.line("%s[$k] = [%s];", m, v)
+			} else {
+				p.line("%s[$k] = %s;", m, v)
+			}
+			p.ind--
+			p.line("}")
+			break
+		}
 		if s.Op == ir.OInsert && len(s.Args) > 3 {
 			// a product's components, as the array the map holds
 			if p.keyedByStrings(s.Args[0]) {
@@ -561,6 +579,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 			p.line("const %s = new Map();", p.name(s.Res[0]))
 		} else {
 			p.line("const %s = {};", p.name(s.Res[0]))
+			if p.sized[s.Res[0]] {
+				p.line("let %s_size = 0;", p.name(s.Res[0]))
+			}
 		}
 	case ir.OCopyMap:
 		// a map value into a buffer, its copy (ADR 0216), made as its source was: a Map's constructor, or the object's own
@@ -835,6 +856,158 @@ func (p *printer) Op(s *ir.Stmt, args []string) string {
 	return "(" + emit.Fill(f, args...) + ")"
 }
 
+// sizes are the maps whose length is kept beside them. |dom m| of a plain object is a listing of its keys, so asked at each insert it is |dom m| of them each time: 30,000 inserts under `len(m) < 40000` took 13 s, where a Map, which has its
+// length, took 7 ms (the browser review of 2026-12-24, 3.1). A Map would do, and is two to three times slower at keys near each other, a tally's. So the length is derived with the map (Paige and Koenig 1982): |dom ∅| = 0 and
+// |dom(m ∪ {k ↦ v})| = |dom m| + [k ∉ dom m]. It is done for a map this function makes and alone writes, whose length a loop asks: once, at the end, the listing is less than a question at each insert. PlantLengthListed.
+func (p *printer) sizes() map[ir.V]bool {
+	o := objects{of: map[ir.V]ir.V{}, made: map[ir.V]int{}, asked: map[ir.V]int{}, level: map[ir.V]int{}, not: map[ir.V]bool{}}
+	for _, v := range p.f.Params {
+		o.not[v] = true
+	}
+	o.region(p.f.Body, 1, nil)
+	p.object = o.of
+	out := map[ir.V]bool{}
+	for m, d := range o.made {
+		if !o.lambda && !o.not[m] && o.asked[m] > d && !PlantLengthListed && !p.keyedByStrings(m) {
+			out[m] = true
+		}
+	}
+	return out
+}
+
+// objects says which value is the map another is, through the inserts, the refinements and the loops it goes round: what a loop's variable begins as is the variable, where what each `continue` gives it is that map again. Where two maps meet,
+// in one variable or one result, neither is kept a length of.
+type objects struct {
+	of          map[ir.V]ir.V
+	made, asked map[ir.V]int // how many loops about where it is made, and about the innermost question of its length
+	level       map[ir.V]int // how many regions about where it is made: its length is a variable of that block, so of a map handed out of it there is none outside
+	in          int
+	not         map[ir.V]bool
+	lambda      bool
+}
+
+func (o *objects) root(v ir.V) ir.V {
+	for {
+		w, ok := o.of[v]
+		if !ok {
+			return v
+		}
+		v = w
+	}
+}
+
+func (o *objects) meet(v, w ir.V) {
+	if a, b := o.root(v), o.root(w); a != b {
+		o.not[a], o.not[b] = true, true
+	}
+}
+
+// is says that v is w, or that they are two where v was said to be another
+func (o *objects) is(v, w ir.V) {
+	if _, said := o.of[v]; said {
+		o.meet(v, w)
+	} else if r := o.root(w); r != v {
+		o.of[v] = r
+	}
+}
+
+func (o *objects) region(r *ir.Region, depth int, exit func(t ir.Term, args []ir.V)) {
+	if r == nil {
+		return
+	}
+	o.in++
+	defer func() { o.in-- }()
+	here := o.in
+	for _, pi := range r.Pis {
+		o.is(pi.V, pi.Of)
+	}
+	for i := range r.Stmts {
+		s := &r.Stmts[i]
+		result := func(_ ir.Term, args []ir.V) {
+			for k, a := range args {
+				if k < len(s.Res) {
+					if m := o.root(a); o.level[m] > here && !PlantLengthOutOfItsBlock {
+						continue // outside, its keys are listed
+					}
+					o.is(s.Res[k], a)
+				}
+			}
+		}
+		switch s.Op {
+		case ir.ONewMap:
+			o.made[s.Res[0]], o.level[s.Res[0]] = depth, here
+		case ir.OInsert, ir.OFreeze:
+			o.is(s.Res[0], s.Args[0])
+			for _, a := range s.Args[1:] {
+				o.not[o.root(a)] = true // a map in a map
+			}
+		case ir.OLen:
+			m := o.root(s.Args[0])
+			o.asked[m] = max(o.asked[m], depth)
+		case ir.OCall, ir.OSet, ir.OArray, ir.OMap, ir.OStorage:
+			for _, a := range s.Args {
+				o.not[o.root(a)] = true
+			}
+		case ir.OLoop:
+			for k, v := range s.Sub[0].Params {
+				if k < len(s.Args) {
+					o.is(v, s.Args[k])
+				}
+			}
+			o.region(s.Sub[0], depth+1, func(t ir.Term, args []ir.V) {
+				if t != ir.TContinue {
+					result(t, args)
+					return
+				}
+				for k, a := range args {
+					if k < len(s.Sub[0].Params) {
+						o.meet(s.Sub[0].Params[k], a)
+					}
+				}
+			})
+		case ir.OFn:
+			o.lambda = true
+		default:
+			d := depth
+			if s.Op == ir.OTabulate {
+				d++
+			}
+			for _, sub := range s.Sub {
+				o.region(sub, d, func(t ir.Term, args []ir.V) {
+					if t == ir.TYield {
+						result(t, args)
+					} else if exit != nil {
+						exit(t, args)
+					}
+				})
+			}
+		}
+	}
+	if r.T == ir.TBranch {
+		o.region(r.Then, depth, exit)
+		o.region(r.Else, depth, exit)
+	} else if exit != nil {
+		exit(r.T, r.Args)
+	}
+}
+
+// sizeOf is the variable that holds the length of the map v is, or "".
+func (p *printer) sizeOf(v ir.V) string {
+	for w, ok := p.object[v]; ok; w, ok = p.object[v] {
+		v = w
+	}
+	if !p.sized[v] {
+		return ""
+	}
+	return p.name(v) + "_size"
+}
+
+// PlantLengthListed lists a map's keys wherever its length is asked (TestAMapsLengthIsKeptBesideIt).
+var PlantLengthListed bool
+
+// PlantLengthOutOfItsBlock keeps the length of a map handed out of the block it is made in, a variable no longer there (TestAMapsLengthIsKeptBesideIt).
+var PlantLengthOutOfItsBlock bool
+
 func (p *printer) Index(s *ir.Stmt, t, i string) string { return t + "[" + i + "]" }
 
 // Len is a table's `.length`, and a map's |dom m|: a plain object has no
@@ -843,6 +1016,9 @@ func (p *printer) Len(v ir.V, t string) string {
 	if p.isMap(v) {
 		if p.keyedByStrings(v) {
 			return t + ".size"
+		}
+		if n := p.sizeOf(v); n != "" {
+			return n
 		}
 		return "Object.keys(" + t + ").length"
 	}

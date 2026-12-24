@@ -72,11 +72,11 @@ func TestEveryRefusalOfAProgram(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantHeaderRefusedAsked = true
+	eval.PlantHeaderRefusedAsked, eval.PlantHostObjectANumber = true, true // n * 2 over no set is no arithmetic now, so its claim is not reached
 	if n := once(); n == 2 {
 		t.Error("a claim over a header refused was asked, and went unnoticed")
 	}
-	eval.PlantHeaderRefusedAsked = false
+	eval.PlantHeaderRefusedAsked, eval.PlantHostObjectANumber = false, false
 	eval.PlantAbsentModuleEach = true
 	if n := of(); n == 3 {
 		t.Error("each name of an absent module was a fault, and went unnoticed")

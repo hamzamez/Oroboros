@@ -1,2 +1,2 @@
-EXT_clip_control	interface EXT_clip_control {};	interface EXT_clip_control {
+EXT_clip_control	[LegacyNoInterfaceObject] interface EXT_clip_control {};	interface EXT_clip_control {
 EXT_clip_control.clipControlEXT	undefined clipControlEXT(GLenum origin, GLenum depth);	clipControlEXT(origin: GLenum, depth: GLenum): void;

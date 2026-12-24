@@ -633,6 +633,16 @@ var trpSurface = []string{"1", "5", "1", "3", "1", "1", "1", "0", "8", "42949672
 var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSaveFileNameA": "LPOPENFILENAMEA", "ChooseFontA": "LPCHOOSEFONTA",
 	"PageSetupDlgA": "LPPAGESETUPDLGA"}
 
+// readByAPerson are functions a person declared off their pages, which say what the prototype's annotations do not: the survey reads those alone, and calls none it cannot.
+var readByAPerson = map[string]string{
+	"GetMonitorInfoA":   "either of two structs, by the size written in the first field, and the target declares the longer",
+	"LCMapStringA":      "its length is of a second call that asks for it, `_Inexpressible_`",
+	"SCardListReadersA": "its list allocated by the function or given to it, by the count's value before the call",
+	"PathAddBackslashA": "it answers an address inside the text it is given, a kind of its own here",
+	"StrCatBuffA":       "it answers the text it is given, a kind of its own here",
+	"StrNCatA":          "it answers the text it is given, a kind of its own here",
+}
+
 func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	surveyOf(t, "win32") // the SDK is installed, or the test is skipped
 	hand, err := emit.LoadTarget(filepath.Join(root, "targets", "windows"))
@@ -687,6 +697,12 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 			if verdict[n] != "not callable" || !strings.Contains(reason[n], "an argument it cannot pass, "+p) {
 				t.Errorf("%s's prototype has no SAL, and the survey's model says %q (%s): it reads a direction it was not given",
 					n, verdict[n], reason[n])
+			}
+			continue
+		}
+		if why := readByAPerson[n]; why != "" {
+			if verdict[n] == "callable" {
+				t.Errorf("the survey's model calls %s, and it is said that only a person can: %s", n, why)
 			}
 			continue
 		}

@@ -4,11 +4,6 @@ A case is `## NAME TARGET`, what is missing, `refused: ` and a part of the refus
 built, so its entry is struck in not-built.md, its program moves to the thing's own test, and the case goes. A refusal that has changed is read before it is copied
 here: a program refused for another reason asks nothing.
 
-## loop-arm-pattern go
-A loop's arm given by a pattern (ADR 0056, 0162).
-refused: "with an arm that jumps is a tail"
-export fn f(n ∈ 0..9) (Int) { loop i = 0 { case i { 0 -> again(1); 1 -> again(2); x ∈ 0..9 -> x } } }
-
 ## try-else go
 `try … else` (ADR 0057).
 refused: "\"else\" where \"=\" was expected"

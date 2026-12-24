@@ -3878,7 +3878,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and
 				// that it does not follow from the facts at its point
 				of := core.ShowName(c.Of)
-				if strings.Contains(c.Of, " ") {
+				if _, _, instance := core.SplitInstance(c.Of); strings.Contains(c.Of, " ") && !instance { // an instance's sets may be ranges
 					of = c.Of
 				}
 				// the conjunct that does not follow alone, where one is the whole's failure (x + 200 < len(p))

@@ -1,2 +1,2 @@
-WEBGL_debug_shaders	interface WEBGL_debug_shaders {};	interface WEBGL_debug_shaders {
+WEBGL_debug_shaders	[LegacyNoInterfaceObject] interface WEBGL_debug_shaders {};	interface WEBGL_debug_shaders {
 WEBGL_debug_shaders.getTranslatedShaderSource	DOMString getTranslatedShaderSource(WebGLShader shader);	getTranslatedShaderSource(shader: WebGLShader): string;

@@ -13,7 +13,8 @@ import (
 // A WAIT FOR A CHANNEL IS A CALL THAT BLOCKS (ADR 0265; hamza, 2026-12-22): each of go/time's and go/context's is over when its instant has come and not before, a deadline below another ends alone, and a timer says whether it had yet to come.
 func TestAWaitIsOverWhenItsInstantHasCome(t *testing.T) {
 	t.Parallel()
-	const src = `use go/context as context
+	const src = `use go
+use go/context as context
 use go/context/Context as Context
 use go/context/CancelFunc as CancelFunc
 use go/time as time
@@ -21,27 +22,28 @@ use go/time/Timer as Timer
 use go/time/Ticker as Ticker
 use go/time/Time as Time
 use go/fmt as fmt
+fn came(c) { case go.receive(time.Time)(c) { 'some(t) -> t; 'none -> abandon("closed") } }
 export fn main() {
     t0 = time.Now()
     (a, stop) = context.WithTimeout(context.Background(), 60000000000)
     (b, halt) = context.WithTimeout(a, 30000000)
-    Context.Done(b)
+    ignore(go.receive(go.Empty)(Context.Done(b)))
     d = Time.Sub(time.Now(), t0) >= 30000000
     case context.Cause(b) { 'some(e) -> fmt.Println(d, e); 'none -> fmt.Println("none") }
     case Context.Err(a) { 'some(e) -> fmt.Println(e); 'none -> fmt.Println("the parent stands") }
     CancelFunc.call(halt)
     CancelFunc.call(stop)
-    Context.Done(a)
+    ignore(go.receive(go.Empty)(Context.Done(a)))
     t1 = time.Now()
     t = time.NewTimer(20000000)
-    fmt.Println(Time.Sub(Timer.C(t), t1) >= 20000000, Timer.Stop(t), Timer.Reset(t, 60000000000), Timer.Stop(t))
+    fmt.Println(Time.Sub(came(Timer.C(t)), t1) >= 20000000, Timer.Stop(t), Timer.Reset(t, 60000000000), Timer.Stop(t))
     t2 = time.Now()
     k = time.NewTicker(10000000)
-    ignore(Ticker.C(k))
-    ignore(Ticker.C(k))
-    third = Ticker.C(k)
+    ignore(came(Ticker.C(k)))
+    ignore(came(Ticker.C(k)))
+    third = came(Ticker.C(k))
     Ticker.Stop(k)
-    fmt.Println(Time.Sub(third, t2) >= 30000000, Time.Sub(time.After(10000000), third) >= 10000000)
+    fmt.Println(Time.Sub(third, t2) >= 30000000, Time.Sub(came(time.After(10000000)), third) >= 10000000)
 }
 `
 	const want = "true context deadline exceeded the parent stands true false false true true true"

@@ -1322,6 +1322,35 @@ func plain(v Val) bool {
 	return false
 }
 
+// setMade is a function of sets at sets, written where a declaration over sets is applied to one: `Array(0..255)`, `go.Chan(Int)`. It is a set, a value of staging, as a name of one and a range are (spec/typevalues.md §1).
+func (e *ev) setMade(n string, args []Exp, en *env) (Val, bool) {
+	_, defined := e.p.Defs[n]
+	_, prim := e.tg.Prims.Get(n)
+	_, former := e.tg.Formers[n]
+	if defined || prim || !former && !core.SetFormer(n) || core.PlantSetsNamedOnly {
+		return nil, false
+	}
+	var of []string
+	for i, a := range args {
+		s, ok := e.eval(a, en).(set)
+		if !ok {
+			e.refuse("%s is a function of sets, and its argument %d is none", core.ShowName(n), i+1)
+		}
+		of = append(of, s.ty)
+	}
+	arity := map[string]int{"Array": 1, "Option": 1, "Map": 2}[n]
+	if !former && len(of) != arity {
+		e.refuse("%s is of %d set%s, and is given %d", n, arity, map[bool]string{true: "", false: "s"}[arity == 1], len(of))
+	}
+	if former {
+		return set{n + "(" + strings.Join(of, ", ") + ")"}, true
+	}
+	if n == "Option" { // as core.OptionElem reads it
+		return set{"option(" + of[0] + ")"}, true
+	}
+	return set{core.LangSetWord(n) + " " + strings.Join(of, " ")}, true
+}
+
 // instance is a declaration over sets at the sets it is applied to (spec/typevalues.md §5).
 func (e *ev) instance(name string, p emit.Prim, as []Val) Val {
 	n := len(p.Static)
@@ -1498,11 +1527,8 @@ func (e *ev) end(name string, as []Val) Val {
 
 // equal is Δ at a sort the values show (ADR 0186): a product's and a record's componentwise, a static table's pointwise.
 //
-// A SUM'S UNSELECTED SLOT IS THE UNIT OF ∧. A variant reaches here as (tag, slot₁, …, slotₖ), folded through ∧ tag first,
-// so a slot is compared only under tag x = tag y; a slot one side never wrote, `absent`, is one no tag of that side selects,
-// so under that equality it is unselected on both. Δ_{ΣAᵢ}(x, y) = [tag x = tag y] ∧ Δ_{Aₜ}(xₜ, yₜ): the unselected slots
-// leave the meet, each contributing ⊤. PlantAbsentUnequal contributes ⊥, and 'none == 'none is false
-// (TestEqualityIsTheDiagonal).
+// A SUM'S UNSELECTED SLOT IS THE UNIT OF ∧. A variant reaches here as (tag, slot₁, …, slotₖ), and Δ_{ΣAᵢ}(x, y) = [tag x = tag y] ∧ Δ_{Aₜ}(xₜ, yₜ): the slots the tag does not select leave the meet, each contributing ⊤ (sameInjection). A slot one
+// side never wrote, `absent`, is one no tag of that side selects. PlantAbsentUnequal contributes ⊥, and 'none == 'none is false (TestEqualityIsTheDiagonal).
 // PlantHostBesideAnySort leaves a host's value beside the language's of any sort to the verifier, as before (TestNoProgramOfHostCallsReachesTheVerifier).
 var PlantHostBesideAnySort bool
 
@@ -1535,6 +1561,9 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 	switch x := a.(type) {
 	case tup:
 		if y, ok := b.(tup); ok && len(x.vs) == len(y.vs) {
+			if by := e.slotsOf(x, y); by != nil && !PlantUnselectedCompared {
+				return e.sameInjection(x, y, by), true
+			}
 			return all(x.vs, y.vs), true
 		}
 		e.refuse("`==` between %s and %s: Δ_S is a relation on one sort S (ADR 0186)", e.nameOf(a), e.nameOf(b))
@@ -1587,6 +1616,56 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 		}
 	}
 	return nil, false
+}
+
+// PlantUnselectedCompared compares every slot under equal tags, as before: two absences are equal only where whoever made each left the same in the slot, and a host's leaves what it likes (TestTwoAbsencesAreEqual).
+var PlantUnselectedCompared bool
+
+// slotsOf is, of two values of one variant, the tags that select each slot; nil where they are of none.
+func (e *ev) slotsOf(x, y tup) [][]int64 {
+	head := x.variantOf(e)
+	if e.prog.Sums[head] == nil && head != "option" {
+		head = y.variantOf(e)
+	}
+	s := e.prog.Sums[head]
+	if s == nil && head == "option" {
+		s = core.OptionSum()
+	}
+	if s == nil || len(s.Slots())+1 != len(x.vs) {
+		return nil
+	}
+	by := make([][]int64, len(x.vs)-1)
+	for i, c := range s.Variants {
+		if j := s.SlotOf(c.Name); j >= 0 {
+			by[j] = append(by[j], int64(i))
+		}
+	}
+	return by
+}
+
+// sameInjection is Δ of a sum: the tags are the same, and so are the payloads in the slot that tag selects. A slot nobody selects holds what whoever made the value left there.
+func (e *ev) sameInjection(x, y tup, by [][]int64) Val {
+	tag := x.vs[0]
+	if _, ok := intOf(e.read(tag)); !ok { // the one known of the two, which decides what is asked
+		if _, ok := intOf(e.read(y.vs[0])); ok {
+			tag = y.vs[0]
+		}
+	}
+	var payload func(j int) Val
+	payload = func(j int) Val {
+		if j == len(by) {
+			return boolean(true)
+		}
+		var selected func(i int) Val
+		selected = func(i int) Val {
+			if i == len(by[j]) {
+				return boolean(false)
+			}
+			return e.branch(e.prim("=", []Val{tag, integer(by[j][i])}), func() Val { return boolean(true) }, func() Val { return selected(i + 1) })
+		}
+		return e.branch(selected(0), func() Val { return e.prim("=", []Val{x.vs[j+1], y.vs[j+1]}) }, func() Val { return payload(j + 1) })
+	}
+	return e.branch(e.prim("=", []Val{x.vs[0], y.vs[0]}), func() Val { return payload(0) }, func() Val { return boolean(false) })
 }
 
 // PlantRowsEqualAsWords leaves `==` of two tables of tables to the target's equality of a table of words, as before: IR_P does not verify (TestATableOfTablesIsEqualRowByRow).

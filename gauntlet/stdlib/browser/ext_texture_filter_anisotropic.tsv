@@ -1,1 +1,1 @@
-EXT_texture_filter_anisotropic	interface EXT_texture_filter_anisotropic {};	interface EXT_texture_filter_anisotropic {
+EXT_texture_filter_anisotropic	[LegacyNoInterfaceObject] interface EXT_texture_filter_anisotropic {};	interface EXT_texture_filter_anisotropic {

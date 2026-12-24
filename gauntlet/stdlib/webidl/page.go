@@ -138,7 +138,13 @@ func (d *Def) Text() string {
 		}
 		return s + " };"
 	}
-	return d.Kind + " " + d.Name + " " + up + "{};"
+	ext := "" // said where a window has it not by its name
+	if d.Kind == "interface" && !(&Def{Kind: d.Kind, Exts: d.Exts}).hasName() {
+		if ext = "[LegacyNoInterfaceObject] "; !strings.Contains(d.Exts, "LegacyNoInterfaceObject") {
+			ext = "[" + anyExposed.FindString(d.Exts) + "] "
+		}
+	}
+	return ext + d.Kind + " " + d.Name + " " + up + "{};"
 }
 
 // file is where an interface is written: its standard's, and HTML's in four.
@@ -347,8 +353,12 @@ axiom browser.DOMException ⊆ js.Error
 module browser {
     // VALUE is what the standards call any: whatever a page can hold. Each set is below it, and a member of it is asked what it is: an interface's by its prototype, as.
     pub set Value = host "any"
-    pub fn as(T ⊆ browser.Value) {
-        fn(x ∈ browser.Value) (Option(T)) pure { host expr "((x) => x instanceof ${T} ? x : null)(${x})" }
+    // INTERFACE is what a page can be asked of: the values made by an interface it has by name. A dictionary is any object with its members, an enumeration a text, and what WebGL calls an extension has no name in the page, so
+    // of none of those is there an as. Where the page has not the interface, being served over plain http, no value is of it.
+    pub set Interface = host "object"
+    axiom Interface ⊆ browser.Value
+    pub fn as(T ⊆ browser.Interface) {
+        fn(x ∈ browser.Value) (Option(T)) pure { host expr "((x) => typeof ${T} === \"function\" && x instanceof ${T} ? x : null)(${x})" }
     }
     // BYTES asks whether a value is bytes, and is them as a table: a Uint8Array, ImageData's pixels, or an ArrayBuffer, which a hash, a response's body and a socket's message are.
     pub fn bytes(x ∈ browser.Value) (Option(Array(0..255))) { host expr "((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : x instanceof ArrayBuffer ? new Uint8Array(x) : null)(${x})" }
@@ -366,6 +376,35 @@ module browser {
         }
     }
 `
+
+// named says that the page has the interface by its name: exposed in a window, and not an old one whose name is kept from the page (Web IDL 3.3.8, 3.4.2). PlantEverySetNamed says it of every set.
+func (d *Def) named() bool {
+	if PlantEverySetNamed {
+		return true
+	}
+	return d.hasName()
+}
+
+func (d *Def) hasName() bool {
+	return d.Kind == "interface" && !strings.Contains(d.Exts, "LegacyNoInterfaceObject") && (exposed.MatchString(d.Exts) || !anyExposed.MatchString(d.Exts)) // the evidence says an exposure that is not a window's
+}
+
+var (
+	exposed    = regexp.MustCompile(`Exposed\s*=\s*(\*|\(?[^)\]]*\bWindow\b)`)
+	anyExposed = regexp.MustCompile(`Exposed\s*=\s*(\*|\([^)]*\)|\w+)`)
+)
+
+// PlantEverySetNamed gives as every set of the page's, as before (TestOnlyAnInterfaceIsAsked).
+var PlantEverySetNamed bool
+
+func (pg *Page) namedAbove(n string) bool {
+	for ; n != "" && pg.Defs[n] != nil && pg.Known(n); n = pg.Defs[n].Parent {
+		if pg.Defs[n].named() {
+			return true
+		}
+	}
+	return false
+}
 
 // Draft is every declaration the two accounts give, file by file, and the rows it is read off (Evidence); walls counts what the language has no set for, by its reason.
 func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, names, members int) {
@@ -600,6 +639,9 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 		}
 		if p := def.Parent; p != "" && pg.Known(p) {
 			fmt.Fprintf(&axioms, "    axiom %s ⊆ %s\n", n, p)
+		}
+		if def.named() && !pg.namedAbove(def.Parent) {
+			fmt.Fprintf(&axioms, "    axiom %s ⊆ Interface\n", n)
 		}
 		if body.Len() > 0 {
 			fmt.Fprintf(at(text, f), "module browser/%s {\n%s}\n\n", n, body.String())

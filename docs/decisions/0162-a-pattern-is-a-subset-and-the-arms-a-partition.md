@@ -107,4 +107,4 @@ of the arms above it (ADR 0145).
 - The book's §11.8 teaches the law on `days`, ℤ/7, FizzBuzz and a payload's patterns; chapter 11's
   later sections move down one.
 - **Not built**: an obligation before a
-  jump, so a last arm that jumps and needs a proof is written `else`; loop-arm patterns.
+  jump, so a last arm that jumps and needs a proof is written `else`. (A loop's body is a `case` by patterns since 2026-12-24.)

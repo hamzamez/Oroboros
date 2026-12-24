@@ -398,7 +398,7 @@ type reached struct {
 	waiting map[string][]*decl // the declarations of the modules opened that no word has named
 	says    []func()           // what is left to follow
 	own     map[string]bool    // the words of the declarations kept from here on, nil for none
-	takers  []taker            // who takes each kind, of all the target
+	takers  []taker            // who takes each kind, and who gets a value out of it, of all the target
 	// elsewhere are, by a module, the axioms of its sets that stand in another's file
 	elsewhere map[string][]taker
 }
@@ -446,10 +446,11 @@ func (r *reached) keep(d *decl) {
 				}
 			}
 			r.text(says, d.in)
-			if reGiven.MatchString(says) && !PlantPartWithoutTakers {
+			given, put := reGiven.MatchString(says) && !PlantPartWithoutTakers, reAnyIn.MatchString(says) && !PlantPartWithoutGivers
+			if given || put {
 				wordsOf(says, func(w string) {
 					for _, t := range r.takers {
-						if t.kind == w {
+						if t.kind == w && (t.out && put || !t.out && given) {
 							r.path(t.module)
 							r.text(t.name, nil)
 						}

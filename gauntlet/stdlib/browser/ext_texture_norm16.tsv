@@ -1,1 +1,1 @@
-EXT_texture_norm16	interface EXT_texture_norm16 {};	interface EXT_texture_norm16 {
+EXT_texture_norm16	[LegacyNoInterfaceObject] interface EXT_texture_norm16 {};	interface EXT_texture_norm16 {

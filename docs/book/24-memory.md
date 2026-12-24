@@ -983,9 +983,9 @@ does. It asks Windows for the memory, and it gives it back after the buffer's la
 <!-- gen windows docs/book/code/memory/primes.oro -->
 ```llvm
 …
-  %v129 = call ptr @HeapAlloc(ptr %v28, i32 %.c99, i64 %v128)
+  %v129 = call ptr @HeapAlloc(ptr %v28, i32 %.c96, i64 %v128)
 …
-  %.c159 = call i32 @HeapFree(ptr %v191, i32 %.c158, ptr %v179)
+  %.c152 = call i32 @HeapFree(ptr %v194, i32 %.c151, ptr %v182)
 …
 ```
 
@@ -1007,7 +1007,7 @@ export fn squares(n ∈ 0..1000) (Array(0..10^6)) {
 <!-- gen windows docs/book/code/memory/table.oro -->
 ```llvm
 …
-  %v128 = call ptr @HeapAlloc(ptr %v27, i32 %.c99, i64 %v127)
+  %v128 = call ptr @HeapAlloc(ptr %v27, i32 %.c96, i64 %v127)
 …
   ret ptr %v17
 …

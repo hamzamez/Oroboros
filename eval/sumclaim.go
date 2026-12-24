@@ -144,7 +144,7 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 		}
 		one := variant{slots: make([]string, len(vr.slots)), of: make([][]ctor, len(vr.slots))}
 		one.slots[j], one.of[j] = ty, vr.of[j]
-		at := core.ShowName(param + "'" + vr.of[j][0].name)
+		at := param + "'" + vr.of[j][0].name
 		p, args, why := e.formula(func() Val { return prop{e.inVariant(w, one)} })
 		if p == nil {
 			e.refuse("%s in %s is not decided: %s", core.ShowParam(def, at), core.ShowSet(ty), why)

@@ -3643,6 +3643,15 @@ func formWord(t *core.Term) string {
 	return ""
 }
 
+// givesOption says whether a declared result is an Option, or a product with one.
+func givesOption(t *core.Term) bool {
+	if t == nil {
+		return false
+	}
+	cs, _ := tupleComponents(t)
+	return formWord(t) == "option" || slices.ContainsFunc(cs, func(c *core.Term) bool { return formWord(c) == "option" })
+}
+
 // primOf is the primitive a host declaration is.
 func primOf(d *core.HostDecl, path string) (Prim, error) {
 	// THE LANGUAGE'S LITERALS ARE NO TARGET'S (docs/spec/booleans.md)
@@ -3734,9 +3743,9 @@ func primOf(d *core.HostDecl, path string) (Prim, error) {
 				"a segment is of a table lent, `inout` (ADR 0190 item 1)", path, core.ShowName(p.Name))
 		}
 	}
-	if p.CommaOk && (p.Retract == nil || formWord(p.Retract) != "option") {
+	if p.CommaOk && !givesOption(p.Retract) {
 		return Prim{}, fmt.Errorf("%s: %s: `comma_ok` says the host gives an Option(E) as (v, ok), "+
-			"so the declared result is Option(E) (spec/typevalues.md §7)", path, core.ShowName(p.Name))
+			"so the declared result is Option(E), or a component of it is (spec/typevalues.md §7)", path, core.ShowName(p.Name))
 	}
 	if err := checkVariadic(p, path); err != nil {
 		return Prim{}, err
@@ -3932,18 +3941,85 @@ func Fill(form string, args ...string) string {
 }
 
 func fill(form string, vals []any) string {
-	if strings.Contains(form, "%[") {
-		return fmt.Sprintf(form, vals...) // indexed holes (core/jreadtarget.go)
-	}
 	holes := strings.Count(form, "%s")
-	if len(vals) == 0 || holes <= len(vals) {
-		return fmt.Sprintf(form, vals[:min(holes, len(vals))]...)
+	if strings.Contains(form, "%[") || len(vals) == 0 || holes <= len(vals) { // indexed holes (core/jreadtarget.go)
+		if form2, vals2, ok := heldWhole(form, vals); ok {
+			form, vals = form2, vals2
+		}
+		if strings.Contains(form, "%[") {
+			return fmt.Sprintf(form, vals...)
+		}
+		return fmt.Sprintf(form, vals[:min(strings.Count(form, "%s"), len(vals))]...)
 	}
 	out := make([]any, holes)
 	for i := range out {
 		out[i] = vals[i%len(vals)]
 	}
+	if form2, out2, ok := heldWhole(form, out); ok {
+		form, out = form2, out2
+	}
 	return fmt.Sprintf(form, out...)
+}
+
+// heldWhole puts parentheses about the holes whose argument the host's grammar would read apart. A HOLE TAKES A PRIMARY EXPRESSION, and all a printer writes is one, a name, a call or what stands in parentheses, but for a number: `5` before
+// a dot is the beginning of `5.0`, so `5.toFixed(2)` is none of JavaScript's sentences, and `-5` is a sign and a primary, so `--5`, `-2 ** 2` and `-2.5.toFixed(1)` are none, or another (the browser review of 2026-12-24, 1.3). A form is
+// read only where an argument is a number. PlantLiteralPasted.
+func heldWhole(form string, vals []any) (string, []any, bool) {
+	if PlantLiteralPasted || !slices.ContainsFunc(vals, isNumeral) {
+		return form, vals, false
+	}
+	var b strings.Builder
+	next, wrapped := 0, false
+	for rest := form; ; {
+		i := strings.IndexByte(rest, '%')
+		if i < 0 || i+1 >= len(rest) {
+			b.WriteString(rest)
+			return b.String(), vals, wrapped
+		}
+		b.WriteString(rest[:i])
+		verb, k := "", 0
+		switch {
+		case rest[i+1] == 's':
+			verb, k = "%s", next
+			next++
+		case rest[i+1] == '[':
+			if e := strings.Index(rest[i:], "]s"); e > 0 {
+				verb = rest[i : i+e+2]
+				k, _ = strconv.Atoi(rest[i+2 : i+e])
+				k--
+			}
+		}
+		if verb == "" { // `%%`
+			b.WriteString(rest[i : i+2])
+			rest = rest[i+2:]
+			continue
+		}
+		before, after := b.String(), rest[i+len(verb):]
+		if k >= 0 && k < len(vals) && isNumeral(vals[k]) && readApart(before, vals[k].(string), after) {
+			verb, wrapped = "("+verb+")", true
+		}
+		b.WriteString(verb)
+		rest = after
+	}
+}
+
+// PlantLiteralPasted fills a hole with a number as it is written (TestANumberInAHoleIsHeldWhole).
+var PlantLiteralPasted bool
+
+func isNumeral(v any) bool {
+	s, _ := v.(string)
+	if len(s) > 1 && s[0] == '-' {
+		s = s[1:]
+	}
+	return s != "" && (s[0] >= '0' && s[0] <= '9' || s == "Infinity") // no name begins so
+}
+
+func readApart(before, n, after string) bool {
+	trail := strings.TrimLeft(after, " ")
+	if strings.HasPrefix(after, ".") && !strings.HasPrefix(after, "...") {
+		return true
+	}
+	return n[0] == '-' && (strings.HasSuffix(before, "-") || strings.HasPrefix(trail, "**") || strings.HasPrefix(after, "[") || strings.HasPrefix(after, "("))
 }
 
 // MaxLenOf is the largest length a table can have on this target: what the
@@ -4002,8 +4078,6 @@ func (tg *Target) reprFor(lo, hi int64) string {
 	return ""
 }
 
-// ty spells one of our type names in the target's own language. An untyped
-// target declares no types and this is never consulted.
 // boxed spells a type as an object where the target says one is needed, and as
 // itself everywhere else.
 func (tg *Target) boxed(name string) string {
@@ -4013,6 +4087,22 @@ func (tg *Target) boxed(name string) string {
 	return tg.ty(name)
 }
 
+// held is ty of a set as one value of it is held: a number of a range in its word, where a table's entries are as narrow as the range is. What a constructor or a declaration over sets writes of T is of one value.
+func (tg *Target) held(set string) string {
+	if _, _, ok := core.IntRangeBig(set); ok && !PlantHeldNarrow {
+		return tg.ty(tg.ValueType(set))
+	}
+	return tg.ty(set)
+}
+
+// PlantFormersApart has no set of sets inside another (TestGosChannels).
+var PlantFormersApart bool
+
+// PlantHeldNarrow writes a range as a table's entries are: a channel of bytes given a word (TestGosChannels).
+var PlantHeldNarrow bool
+
+// ty spells one of our type names in the target's own language. An untyped
+// target declares no types and this is never consulted.
 func (tg *Target) ty(name string) string {
 	if s, ok := tg.Types[name]; ok {
 		return s
@@ -4076,7 +4166,7 @@ func (tg *Target) ty(name string) string {
 		if form, ok := tg.Formers[ctor]; ok {
 			spelled := make([]string, len(args))
 			for i, a := range args {
-				spelled[i] = tg.ty(a)
+				spelled[i] = tg.held(a)
 			}
 			return Fill(form, spelled...)
 		}
@@ -4475,12 +4565,21 @@ func (tg *Target) resolveEdges() error {
 		// AN AXIOM'S SUBJECT IS A SET TOO: inside a module it is the module's own, so another module's type written there
 		// named a set nothing declares, and its edge was dropped in silence (`axiom `go/image`.RGBA ⊆ draw.Image` inside
 		// go/image/draw, golibdraw-2026-12-09). PlantAxiomSubjectUnchecked leaves it unchecked.
-		if _, ok := tg.Types[sub]; !ok && sub != "any" && !PlantAxiomSubjectUnchecked {
+		_, former := tg.Formers[sub]
+		if _, ok := tg.Types[sub]; !ok && !former && sub != "any" && !PlantAxiomSubjectUnchecked {
 			return fmt.Errorf("`axiom %s ⊆ …`: no set %s is declared; inside a module an axiom's subject is that module's own, "+
 				"so another module's type goes at the file's root", core.ShowSet(sub), core.ShowSet(sub))
 		}
 		for j, i := range tg.Implements[sub] {
 			if i == SharedSet { // what every process may hold at once (ADR 0267): no type of a host's
+				continue
+			}
+			if former {
+				q, ok := tg.resolveIn(moduleOf(sub), i, func(n string) bool { _, ok := tg.Formers[n]; return ok })
+				if !ok {
+					return fmt.Errorf("`axiom %s(…) ⊆ %s(…)`: no set of sets %s is declared", core.ShowSet(sub), core.ShowSet(i), core.ShowSet(i))
+				}
+				tg.Implements[sub][j] = q
 				continue
 			}
 			r := tg.ResolveTypeIn(moduleOf(sub), i)
@@ -4514,7 +4613,12 @@ func (tg *Target) IsShared(ty string) bool {
 	case "int", "bool", "string", "u64", core.F64Name, core.NumType, core.BigType, core.UnitType:
 		return true
 	}
-	if _, host := tg.Types[ty]; !host {
+	if head, _, ok := core.Applied(ty); ok { // a set for each T, of every one of which the axiom is
+		if _, former := tg.Formers[head]; former {
+			ty = head
+		}
+	}
+	if _, host := tg.Types[ty]; !host && tg.Formers[ty] == "" {
 		return !strings.Contains(ty, ".") // a module's name that names no type is no language's sort
 	}
 	for _, i := range tg.Implements[ty] {
@@ -4732,6 +4836,12 @@ func (tg *Target) IsEmptyInterface(ty string) bool {
 func (tg *Target) Subsumes(got, want string) bool {
 	if tg == nil || got == "" || want == "" || got == want {
 		return got == want && got != ""
+	}
+	// OF EVERY T, `axiom Chan(T) ⊆ RecvChan(T)`: at one T each, so of the same
+	if f, as, ok := core.Applied(got); ok {
+		if g, bs, ok := core.Applied(want); ok && slices.Equal(as, bs) && slices.Contains(tg.Implements[f], g) && !PlantFormersApart {
+			return true
+		}
 	}
 	// THE EMPTY INTERFACE, `(implements any I)`: an interface with no methods
 	// is satisfied by every type, since methods(I) = ∅ ⊆ methods(T) holds

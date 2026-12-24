@@ -1,1 +1,1 @@
-EXT_texture_mirror_clamp_to_edge	interface EXT_texture_mirror_clamp_to_edge {};	interface EXT_texture_mirror_clamp_to_edge {
+EXT_texture_mirror_clamp_to_edge	[LegacyNoInterfaceObject] interface EXT_texture_mirror_clamp_to_edge {};	interface EXT_texture_mirror_clamp_to_edge {

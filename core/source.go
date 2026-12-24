@@ -1,9 +1,11 @@
 package core
 
 import (
+	"io/fs"
 	"math/big"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -175,8 +177,37 @@ func onPath(dirs []string, path string) (string, bool) {
 		if ExactFile(d, path+".oro") {
 			return filepath.Join(d, filepath.FromSlash(path)+".oro"), true
 		}
+		if !PlantFarModuleTakes && saidUnder(d, path) {
+			return "", false // the module is that root's, and is what its fragment says of it on each target (ADR 0184, item 4)
+		}
 	}
 	return "", false
+}
+
+// OnPath is onPath, for the loader.
+func OnPath(dirs []string, path string) (string, bool) { return onPath(dirs, path) }
+
+// PlantFarModuleTakes reads a module's file from a further root than the one whose fragment provides it: a library that gained a module took a program's own of that name (TestTheNearestRootOwnsAModule).
+var PlantFarModuleTakes bool
+
+// saidUnder is whether a fragment in root d's package of path provides that module: `provides go clock` in d/clock/go.oro, of `clock`.
+func saidUnder(d, path string) bool {
+	pkg, _, _ := strings.Cut(path, "/")
+	if st, err := os.Stat(filepath.Join(d, pkg)); err != nil || !st.IsDir() {
+		return false
+	}
+	found := false
+	filepath.WalkDir(filepath.Join(d, pkg), func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
+			return nil
+		}
+		if b, err := os.ReadFile(p); err == nil && slices.Contains(FragmentModules(string(b)), path) {
+			found = true
+			return fs.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 // Root is the directory holding go.mod above dir, whose lib/ a source's imports

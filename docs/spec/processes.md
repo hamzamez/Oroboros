@@ -38,7 +38,7 @@ export fn main() () receive Int {
 | `watch(a, m)` | a function, answers `()` | the caller is sent m when the process of a ends, or at once where it has |
 | `Address(M)` | a set | who may be sent an element of M |
 
-The library has two more, written over these: `clock.wait(ms)`, after which the process goes on, no sooner ([0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md)), with `clock.later(ms, act)`; and `supervise.keep(most, child)`, a process that begins another again where it crashes ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md)). A wait is the identity of §4: a process may be left alone at any step.
+The library has two more, written over these: `clock.wait(ms)`, after which the process goes on, no sooner, by the one operation with a time, `idle`, a name `clock` alone has ([0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md)), with `clock.later(ms, act)`; and `supervise.keep(most, child)`, a process that begins another again where it crashes ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md)). A wait is the identity of §4: a process may be left alone at any step.
 
 ## 2. Sets
 

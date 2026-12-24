@@ -14,7 +14,7 @@ import (
 // WINDOWS'S FOUR COMPRESSORS (examples/win/squeeze.oro) make a file as small as they make it when Go calls them, and every one is undone: a text, one letter 200,000 times, bytes of no pattern, one byte, and nothing at all, which they do not take.
 func TestAFileIsCompressedAndRestored(t *testing.T) {
 	dir := t.TempDir()
-	text, err := os.ReadFile("../../README.md")
+	text, err := os.ReadFile("../../docs/spec/j.md")
 	if err != nil {
 		t.Fatal(err)
 	}

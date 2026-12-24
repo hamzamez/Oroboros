@@ -1,1 +1,1 @@
-EXT_sRGB	interface EXT_sRGB {};	interface EXT_sRGB {
+EXT_sRGB	[LegacyNoInterfaceObject] interface EXT_sRGB {};	interface EXT_sRGB {

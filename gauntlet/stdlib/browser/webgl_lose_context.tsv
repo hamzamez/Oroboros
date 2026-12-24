@@ -1,3 +1,3 @@
-WEBGL_lose_context	interface WEBGL_lose_context {};	interface WEBGL_lose_context {
+WEBGL_lose_context	[LegacyNoInterfaceObject] interface WEBGL_lose_context {};	interface WEBGL_lose_context {
 WEBGL_lose_context.loseContext	undefined loseContext();	loseContext(): void;
 WEBGL_lose_context.restoreContext	undefined restoreContext();	restoreContext(): void;

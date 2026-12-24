@@ -1,2 +1,2 @@
-WEBGL_draw_buffers	interface WEBGL_draw_buffers {};	interface WEBGL_draw_buffers {
+WEBGL_draw_buffers	[LegacyNoInterfaceObject] interface WEBGL_draw_buffers {};	interface WEBGL_draw_buffers {
 WEBGL_draw_buffers.drawBuffersWEBGL	undefined drawBuffersWEBGL(sequence<GLenum> buffers);	drawBuffersWEBGL(buffers: GLenum[]): void; ┃ drawBuffersWEBGL(buffers: Iterable<GLenum>): void;

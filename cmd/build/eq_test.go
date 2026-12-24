@@ -8,6 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/js"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // eqProgram compares a value of every first-order sort with `==`: strings, a
@@ -108,9 +109,9 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 			t.Error("eval.PlantNoEntryFirst: the sort still said, so this test cannot see the order")
 		}
 	}()
-	js.PlantAbsentUndefined = true
+	js.PlantAbsentUndefined, eval.PlantUnselectedCompared = true, true // the slot no tag selects holds what it likes, and is seen where it is compared
 	out, err := runOn(t, eqProgram, "js")
-	js.PlantAbsentUndefined = false
+	js.PlantAbsentUndefined, eval.PlantUnselectedCompared = false, false
 	if err != nil || out == eqWant {
 		t.Error("an absent payload undefined: a read 'none should differ from a constructed one on JavaScript")
 	}
@@ -124,9 +125,9 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 		*plant = false
 	}
 	// a sum's unselected slot is ∧'s unit, ⊤: compared as ⊥, two 'none are unequal
-	eval.PlantAbsentUnequal = true
+	eval.PlantAbsentUnequal, eval.PlantUnselectedCompared = true, true // where the tag is not asked first
 	out, err = runOnMayFail(t, eqProgram, "go")
-	eval.PlantAbsentUnequal = false
+	eval.PlantAbsentUnequal, eval.PlantUnselectedCompared = false, false
 	if err == nil && out == eqWant {
 		t.Error("eval.PlantAbsentUnequal: the answer kept, so this test cannot see an unselected slot's unit")
 	}
@@ -195,5 +196,70 @@ func TestAMapsLengthComparedIsItsDomains(t *testing.T) {
 		if err == nil && out == want {
 			t.Errorf("under its fault (%d) the program should be refused or print otherwise", i)
 		}
+	}
+}
+
+// TWO ABSENCES ARE EQUAL, whatever whoever made each left in the slot neither selects (the book session's review of the browser, 2026-12-24): an entry a map of numbers above the word does not have, beside a 'none the program writes, was
+// unequal in the browser and on windows and ended a Go program on a nil pointer. And two present are equal by what they hold, in each slot its tag selects.
+func TestTwoAbsencesAreEqual(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+set Shape = 'dot ∪ 'line(Int) ∪ 'name(String) ∪ 'side(Int)
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+fn shape(n ∈ Int) (Shape) { case { n == 0 -> 'dot; n == 1 -> 'line(5); n == 2 -> 'name("a"); n == 3 -> 'side(5); else -> 'name("b") } }
+fn same(a ∈ Shape, b ∈ Shape) (Bool) { a == b }
+export fn main() {
+    var m := map(4)
+    m[1] := 2^100
+    made = if len(m) > 5 { 'some(2^100 + 1) } else { 'none }
+    ignore(io.print_int(bit(m[2] == made)))
+    ignore(io.print_int(bit(made == m[2])))
+    ignore(io.print_int(bit(m[2] == m[3])))
+    ignore(io.print_int(bit(m[1] == made)))
+    ignore(io.print_int(bit(m[1] == if len(m) < 5 { 'some(2^99 * 2) } else { 'none })))
+    ignore(io.print_int(bit(m[1] == if len(m) < 5 { 'some(2^99) } else { 'none })))
+    k = loop i = 0, c = 0 { i > 24 -> c; else -> again(i + 1, if same(shape(i / 5), shape(i % 5)) { c + 1 } else { c }) }
+    io.print_int(k)
+}
+`
+	const want = "1 1 1 0 1 0 5"
+	for _, target := range []string{"go", "browser", "windows"} {
+		if out, err := runOn(t, src, target); err != nil || out != want {
+			t.Errorf("%s: printed %q, %v; want %s", target, out, err, want)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { eval.PlantUnselectedCompared = false }()
+	eval.PlantUnselectedCompared = true
+	if out, err := runOnMayFail(t, src, "browser"); err == nil && out == want {
+		t.Error("planted, every slot compared under equal tags, and the answers are the same")
+	}
+}
+
+// A CHOICE OF CONSTANTS ABOVE THE WORD is a numeral, as each is: its table's entries were given the hull of the digits chosen from, and the constants kept a digit's whole range, so windows refused the program for its own mistake.
+func TestAChoiceOfConstantNumerals(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+fn at(m ∈ Map(Int, 0..2^100), k ∈ Int, c ∈ Bool) (Bool) { case m[k] { 'some(v) -> v == (if c { 2^99 } else { 0 }); 'none -> false } }
+export fn main() {
+    m = { var m := map(4); m[1] := 2^99; m[2] := 0; m }
+    ignore(io.print_int(bit(at(m, 1, len(m) == 2))))
+    ignore(io.print_int(bit(at(m, 1, len(m) == 3))))
+    io.print_int(bit(at(m, 2, len(m) == 3)))
+}
+`
+	if out, err := runOn(t, src, "windows"); err != nil || out != "1 0 1" {
+		t.Errorf("printed %q, %v; want 1 0 1", out, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { ir.PlantNumeralNarrowed = false }()
+	ir.PlantNumeralNarrowed = true
+	if out, err := runOnMayFail(t, src, "windows"); err == nil && out == "1 0 1" {
+		t.Error("planted, the choice narrowed without its arms, and the program is right")
 	}
 }

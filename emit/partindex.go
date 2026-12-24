@@ -52,7 +52,7 @@ func indexOf(dirs []string) *partIndex {
 	b, _ := os.ReadFile(ix.file)
 	for l := range bytes.Lines(b) {
 		f := strings.Split(strings.TrimSuffix(string(l), "\n"), "\t")
-		if len(f) != 4 || strings.Count(f[3], ";") != 2 { // as it was written before it said who takes a kind, or what an axiom says of another module's set
+		if len(f) != 4 || strings.Count(f[3], ";") != 3 { // as it was written before it said who takes a kind, what an axiom says of another module's set, or what a value is got out of
 			continue
 		}
 		size, _ := strconv.ParseInt(f[1], 10, 64)
@@ -91,15 +91,21 @@ func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []tak
 		}
 		text = string(b)
 		if ms, only := modulesAlone(text); only {
-			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ") + ";" + strings.Join(abovesIn(text, ms), " ")
+			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ") + ";" + strings.Join(abovesIn(text, ms), " ") + ";" + strings.Join(giversIn(text), " ")
 		} else {
-			m = ";;"
+			m = ";;;"
 		}
 		ix.new = true
 	}
 	ix.seen[k] = m
 	of, by, _ := strings.Cut(m, ";")
 	by, ups, _ := strings.Cut(by, ";")
+	ups, outs, _ := strings.Cut(ups, ";")
+	for _, t := range strings.Fields(outs) {
+		if x := strings.Split(t, "|"); len(x) == 3 {
+			takers = append(takers, taker{kind: x[0], module: x[1], name: x[2], out: true})
+		}
+	}
 	for _, t := range strings.Fields(ups) {
 		if x := strings.Split(t, "|"); len(x) == 3 {
 			takers = append(takers, taker{kind: x[0], module: x[1], of: x[2], above: true})
@@ -118,6 +124,7 @@ type taker struct {
 	kind, module, name string
 	above              bool   // or an axiom in module's file of the set kind of the module of
 	of                 string // its module
+	out                bool   // or a call that answers whatever value was put in one of the kind
 }
 
 var (
@@ -170,6 +177,40 @@ func takersIn(text string) (out []string) {
 	sort.Strings(out)
 	return out
 }
+
+var (
+	reAnyOut = regexp.MustCompile(`\) \([^{]*\bValue\b`) // what a target calls its host's empty interface, and whatever else is so called
+	reAnyIn  = regexp.MustCompile(`∈ (?:\w+\.)?Value[,)]`)
+	reParam  = regexp.MustCompile("∈ (?:[\\w`/]+\\.)?(\\w+)[,)]")
+)
+
+// giversIn are a file of modules' calls that get a value out of an object, `kind|module|name`: whether a value may be put in a sync.Map is whether some call of the target gets it out again (HandsOut), so a part of a target where one is put
+// has who gets it out, though the program does not mention it (TestWhatASharedObjectHoldsIsShared).
+func giversIn(text string) (out []string) {
+	if !strings.Contains(text, "Value") {
+		return nil
+	}
+	f := &partFile{}
+	f.parse(text)
+	for _, m := range f.of {
+		for _, d := range m.decls {
+			says, _, _ := strings.Cut(text[d.from:d.to], "{")
+			if d.name == "" || !reAnyOut.MatchString(says) {
+				continue
+			}
+			for _, x := range reParam.FindAllStringSubmatch(says[:strings.LastIndex(says, ") (")+1], -1) {
+				if x[1] != "Value" {
+					out = append(out, x[1]+"|"+m.path+"|"+d.name)
+				}
+			}
+		}
+	}
+	sort.Strings(out)
+	return slices.Compact(out)
+}
+
+// PlantPartWithoutGivers leaves out who gets a value out of what a part puts one in, as before (TestWhatASharedObjectHoldsIsShared).
+var PlantPartWithoutGivers bool
 
 // PlantPartWithoutTakers leaves out who takes what a part gives, as before (TestADeviceContextIsGivenBack).
 var PlantPartWithoutTakers bool

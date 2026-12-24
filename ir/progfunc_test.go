@@ -94,3 +94,39 @@ func TestACallsResultIsReleasedByItsCaller(t *testing.T) {
 		t.Errorf("with the call read as a host's, %d releases, not fewer than %d: the witness cannot fail", got, want)
 	}
 }
+
+// A TEXT'S FUNCTIONS ARE WHAT THEY CALL, in whatever order it has them (ADR 0038): `a` does nothing but answer, since `b`, which it calls and which is written after it, does nothing else; and `c` does what the world sees.
+func TestATextsFunctionsAreWhatTheyCall(t *testing.T) {
+	pure := func(name string) bool {
+		t.Helper()
+		tg, err := emit.LoadTarget("../targets/windows")
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := Read(`(ir 1 (target windows) (stage P) (ops add call const yield)
+  (func f (params (%0 (int 0 9))) (results int)
+    (region (val (%1 int) (call a~1 %0)) (val (%2 int) (call c~1 %0)) (yield %1)))
+  (func a~1 (params (%0 (int 0 9))) (results int) (final)
+    (region (val (%1 int) (call b~1 %0)) (yield %1)))
+  (func b~1 (params (%0 (int 0 9))) (results int) (final)
+    (region (yield %0)))
+  (func c~1 (params (%0 (int 0 9))) (results int) (final)
+    (region (val (%1 int) (call host.unknown %0)) (yield %1))))`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		RegisterProgram(tg, p)
+		return tg.Prims.At(name).Pure
+	}
+	if !pure("a~1") || !pure("b~1") || pure("c~1") {
+		t.Errorf("a pure %v, b pure %v, c pure %v", pure("a~1"), pure("b~1"), pure("c~1"))
+	}
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { PlantRegisteredAsWritten = false }()
+	PlantRegisteredAsWritten = true
+	if pure("a~1") {
+		t.Error("planted, functions registered as written, and one that calls a later one is pure")
+	}
+}

@@ -42,10 +42,9 @@
 // THE CLOCK. Now, Since and Until read the clock, an effect, and are not pure;
 // Sleep blocks.
 //
-// A TIMER IS A STREAM OF ONE INSTANT, A TICKER ONE OF EVERY D (ADR 0265, hamza): Go holds
-// each as a channel C, and what a program of one thread of control does with it is take the
-// next, `<-t.C`. So C is declared as that, a call that blocks until there is one; the
-// channel itself, to be given or chosen among, is concurrency's (ADR 0081). A ticker holds
+// A TIMER IS A STREAM OF ONE INSTANT, A TICKER ONE OF EVERY D (ADR 0265): Go holds
+// each as a channel C, and that is what C answers (ADR 0278): `go.receive(Time)(Timer.C(t))` waits
+// for the next, and `select.either` for it or for another. A ticker holds
 // one tick for who comes late and drops the rest. NO TICK IS TO COME of a timer that has
 // given its one or was stopped, and a wait for it does not end, as Accept's need not.
 //
@@ -143,15 +142,15 @@ module go/time {
     // f, on a goroutine of its own, d from now
     pub fn AfterFunc(d ∈ -2^63..2^63-1, f ∈ fn() ()) (r ∈ Timer) ensure r ↦ _ { host expr "time.AfterFunc(time.Duration(${d}), ${f})" import "time" }
     // the instant d from now, when it has come
-    pub fn After(d ∈ -2^63..2^63-1) (Time) { host expr "<-time.After(time.Duration(${d}))" import "time" }
+    pub fn After(d ∈ -2^63..2^63-1) (go.RecvChan(Time)) { host expr "time.After(time.Duration(${d}))" import "time" }
     module Timer {
-        pub fn C(self ∈ Timer) (Time) ensure self' ↦ _ { host expr "<-${self}.C" }
+        pub fn C(self ∈ Timer) (go.RecvChan(Time)) ensure self' ↦ _ { host expr "${self}.C" }
         // whether it had yet to come
         pub fn Stop(self ∈ Timer) (Bool) ensure self' ↦ _ { host expr "${self}.Stop()" }
         pub fn Reset(self ∈ Timer, d ∈ -2^63..2^63-1) (Bool) ensure self' ↦ _ { host expr "${self}.Reset(time.Duration(${d}))" import "time" }
     }
     module Ticker {
-        pub fn C(self ∈ Ticker) (Time) ensure self' ↦ _ { host expr "<-${self}.C" }
+        pub fn C(self ∈ Ticker) (go.RecvChan(Time)) ensure self' ↦ _ { host expr "${self}.C" }
         pub fn Stop(self ∈ Ticker) () ensure self' ↦ _ { host stmt "${self}.Stop()" }
         pub fn Reset(self ∈ Ticker, d ∈ 1..2^63-1) () ensure self' ↦ _ { host stmt "${self}.Reset(time.Duration(${d}))" import "time" }
     }

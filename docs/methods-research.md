@@ -1,6 +1,6 @@
 # Research: the host calls methods on the program's value
 
-*2026-12-24. For hamza's decision (§8), who agreed that the design comes first (2026-12-24). Nothing here is built. It rests on [ADR 0133](decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md) (a function in a record given to Windows),
+*2026-12-24. **Agreed** (hamza, 2026-12-24: "I agree to the methods-research.md"), §8's three questions as recommended. Nothing here is built. It rests on [ADR 0133](decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md) (a function in a record given to Windows),
 [ADR 0143](decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md), [ADR 0267](decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md) and [kept-research](kept-research.md).*
 
 **The answer in short.** An object is a record of functions that share what is in scope, and the language has both. A program writes the record where the host's interface is wanted. What each function owes is already written: it is the header the target declares for *calling* that method,

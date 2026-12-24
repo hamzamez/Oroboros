@@ -1,1 +1,1 @@
-WEBGL_color_buffer_float	interface WEBGL_color_buffer_float {};	interface WEBGL_color_buffer_float {
+WEBGL_color_buffer_float	[LegacyNoInterfaceObject] interface WEBGL_color_buffer_float {};	interface WEBGL_color_buffer_float {

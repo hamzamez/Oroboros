@@ -1,1 +1,1 @@
-EXT_frag_depth	interface EXT_frag_depth {};	interface EXT_frag_depth {
+EXT_frag_depth	[LegacyNoInterfaceObject] interface EXT_frag_depth {};	interface EXT_frag_depth {

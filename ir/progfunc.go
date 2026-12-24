@@ -530,6 +530,9 @@ func sortFuncs(fs []*Func) {
 	}
 }
 
+// PlantRegisteredAsWritten registers a text's functions in its order: one that calls a later one is taken to have an effect, and is printed where the compiler left it out (TestATextsFunctionsAreWhatTheyCall).
+var PlantRegisteredAsWritten bool
+
 // RegisterProgram registers every program function a program's text holds,
 // so a printer reprints a call from the text alone (ADR 0038).
 func RegisterProgram(tg *emit.Target, p *Program) {
@@ -537,23 +540,44 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 	var order []slotLeaf
 	// A FUNCTION ANOTHER FUNCTION OF THE TEXT CALLS is a program function: K(ℕ*)'s
 	// instances by their prefix, a kept definition by being called (ADR 0113).
-	called := map[string]bool{}
+	called, byName, calls := map[string]bool{}, map[string]*Func{}, map[string][]string{}
+	for _, f := range p.Funcs {
+		byName[f.Name] = f
+	}
 	for _, f := range p.Funcs {
 		f.Walk(func(r *Region) {
 			for _, s := range r.Stmts {
 				if s.Op == OCall {
 					called[s.Name] = true
+					if byName[s.Name] != nil {
+						calls[f.Name] = append(calls[f.Name], s.Name)
+					}
 				}
 			}
 		})
 	}
-	for _, f := range p.Funcs {
+	// WHAT IT CALLS FIRST: what a function does is what its calls do (funcPure), and one not registered yet is taken to do anything. No function calls itself, by any way round (ADR 0014)
+	done := map[string]bool{}
+	var register func(f *Func)
+	register = func(f *Func) {
+		if done[f.Name] {
+			return
+		}
+		done[f.Name] = true
+		if !PlantRegisteredAsWritten {
+			for _, c := range calls[f.Name] {
+				register(byName[c])
+			}
+		}
 		if IsProgramFunc(tg, f.Name) || called[f.Name] || f.Callback != "" {
 			registerProgramFunc(tg, f)
 		}
 		if f.Callback != "" {
 			registerCallbackAddr(tg, f)
 		}
+	}
+	for _, f := range p.Funcs {
+		register(f)
 	}
 	// A CALLBACK'S STATE, ITS SLOT'S LEAVES (ADR 0133): each load and store the
 	// text calls, its set the call's own type

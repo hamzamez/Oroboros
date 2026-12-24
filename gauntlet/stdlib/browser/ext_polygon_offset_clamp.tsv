@@ -1,2 +1,2 @@
-EXT_polygon_offset_clamp	interface EXT_polygon_offset_clamp {};	interface EXT_polygon_offset_clamp {
+EXT_polygon_offset_clamp	[LegacyNoInterfaceObject] interface EXT_polygon_offset_clamp {};	interface EXT_polygon_offset_clamp {
 EXT_polygon_offset_clamp.polygonOffsetClampEXT	undefined polygonOffsetClampEXT(GLfloat factor, GLfloat units, GLfloat clamp);	polygonOffsetClampEXT(factor: GLfloat, units: GLfloat, clamp: GLfloat): void;

@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 176 |
+| `specified` — a spec states it | 177 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -119,6 +119,7 @@ text), D's output, and the module loader's dispatch.
 | `try` | specified — the exception monad's bind, J's `try p = e { body }`, `(try (ok x) e body)`; expands to `case` in `Load`, on a variant marked `success` | [errors.md](errors.md) |
 | `expect` | specified — total, J's `expect p = e else why`, `(expect (ok x) e why body)`: continues on the marked success and crashes with `why` on every other constructor, through `abandon`; expands to `case` in `Load` | [errors.md](errors.md) §8 |
 | `receive` | specified — in a header, the set of messages the function's process takes, J's `() receive M`; in a body, the next message one of its arms takes, `receive { p -> e }` | [processes.md](processes.md) §1 |
+| `idle` | specified — in the library's `clock` alone, its one operation with a time: the process waits so many nanoseconds, its queue kept (`WaitName`); in any other module the name is a program's | [processes.md](processes.md), [ADR 0277](../decisions/0277-to-wait-is-the-identity-and-only-the-clock-tells.md) |
 | `spread` | specified — `(spread xs)`, J's `f(xs...)`, passes a table as a variadic call's list; the sole argument after the fixed ones; rewritten by the loader, so nothing below it sees one | [variadic.md](variadic.md) |
 | `ignore` | specified — !_A : A → 1, `ignore(e)`: runs e's effects and has the unit as its value, the one way to discard a value of a `(relevant)` type; erased by the reducer (the eliminator with a constant body, by the terminal object's universal property), so no target sees it | [errors.md](errors.md) §7.3 |
 | `loop`, `again` | specified — the same words in J | [ADR 0015](../decisions/0015-loop-and-again.md), [iteration.md](iteration.md) |

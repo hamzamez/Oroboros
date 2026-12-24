@@ -267,6 +267,15 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				if PlantTableFieldWide {
 					break
 				}
+				// A CELL OF A TABLE is what the host is told it is, `*[]int`: the table put in it and the table read of it are of its element
+				if !PlantCellTableFree {
+					if s.Op == OCellRef && s.Type == "" && len(s.Args) == 1 {
+						fix(s.Args[0], core.CellElem(f.Types[s.Res[0]]))
+					}
+					if s.Op == OCellGet && s.Lit == nil {
+						fix(s.Res[0], core.CellElem(f.Types[s.Args[0]]))
+					}
+				}
 				if s.Op == OCellRef && s.Type != "" {
 					if _, rec, ok := tg.CStruct(s.Type); ok {
 						ts := core.RecordLeafTypes(rec)
@@ -1186,3 +1195,6 @@ var PlantZeroTableUnplaced bool
 
 // PlantConflictUnsaid says a table's two representations by a value's number and a theorem's name, as before (TestATableHeldInTwoWaysSaysWhoAsks).
 var PlantConflictUnsaid bool
+
+// PlantCellTableFree lets a table put in a cell be held as its own entries let it, a []byte at the host's *[]int (TestACellsTableIsItsOwn).
+var PlantCellTableFree bool

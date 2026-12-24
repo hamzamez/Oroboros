@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 298 planted faults, registered so that a memo can key on the active ones.
+// 301 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -52,6 +52,7 @@ func init() {
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
 		"PlantCaseWithoutItsNegation":   &PlantCaseWithoutItsNegation,
 		"PlantCellLeftUnclaimed":        &PlantCellLeftUnclaimed,
+		"PlantCellTableShared":          &PlantCellTableShared,
 		"PlantCheckStagedOver":          &PlantCheckStagedOver,
 		"PlantChoiceAppliedWhole":       &PlantChoiceAppliedWhole,
 		"PlantChoiceOfFunctionsRefused": &PlantChoiceOfFunctionsRefused,
@@ -127,6 +128,7 @@ func init() {
 		"PlantHostGivenExempt":          &PlantHostGivenExempt,
 		"PlantHostLawUnsaid":            &PlantHostLawUnsaid,
 		"PlantHostMadeAtHostsAlone":     &PlantHostMadeAtHostsAlone,
+		"PlantHostObjectANumber":        &PlantHostObjectANumber,
 		"PlantHostPromiseUnread":        &PlantHostPromiseUnread,
 		"PlantHostReadUnmade":           &PlantHostReadUnmade,
 		"PlantHostTextBesideHostString": &PlantHostTextBesideHostString,
@@ -232,6 +234,7 @@ func init() {
 		"PlantRoundUnasked":             &PlantRoundUnasked,
 		"PlantRowStoredInPlace":         &PlantRowStoredInPlace,
 		"PlantRowsEqualAsWords":         &PlantRowsEqualAsWords,
+		"PlantRowsShared":               &PlantRowsShared,
 		"PlantRuleClaimedAsFormula":     &PlantRuleClaimedAsFormula,
 		"PlantRuleEffectAtReads":        &PlantRuleEffectAtReads,
 		"PlantRuleGraphAlways":          &PlantRuleGraphAlways,

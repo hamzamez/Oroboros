@@ -424,6 +424,13 @@ func (e *ev) fresh(n Val, shape Val) tab {
 
 // fill stores the rule f at every index of b.
 func (e *ev) fill(b tab, n Val, f Val) tab {
+	out := e.fillBy(b, n, func(i Val) Val { return e.apply(f, []Val{i}) })
+	e.filled(out, n, f)
+	return out
+}
+
+// fillBy stores at(i) at every index i of b.
+func (e *ev) fillBy(b tab, n Val, at func(i Val) Val) tab {
 	body := &region{Region: &ir.Region{Params: e.b.FreshN(1 + len(b.cols))}, many: true} // the rule's body, at every index
 	i := dyn{body.Params[0]}
 	cols := make([]Val, len(b.cols))
@@ -437,7 +444,7 @@ func (e *ev) fill(b tab, n Val, f Val) tab {
 		e.within(th, func() { e.assume(c.v, true); th.Args = e.atoms(cols) })
 		e.within(el, func() {
 			e.assume(c.v, false)
-			v := e.apply(f, []Val{i})
+			v := at(i)
 			next := e.put(tab{shape: b.shape, cols: cols, live: true}, i, v)
 			el.Args = append([]ir.V{e.atom(e.prim("+", []Val{i, integer(1)}))}, e.atoms(next.cols)...)
 			if el.closed {
@@ -453,7 +460,6 @@ func (e *ev) fill(b tab, n Val, f Val) tab {
 	for _, r := range res {
 		out.cols = append(out.cols, dyn{r})
 	}
-	e.filled(out, n, f)
 	return out
 }
 
@@ -1560,6 +1566,45 @@ func (e *ev) adoptCopy(v Val) Val {
 	}
 	return e.adopt(v)
 }
+
+// wholeCopy is a table in storage nobody else has, to its last row: a host given a table of tables writes the rows it finds.
+func (e *ev) wholeCopy(v Val) Val {
+	if g, ok := v.(graph); ok {
+		if len(g.vs) == 0 {
+			return v // nothing to write
+		}
+		if _, rows := e.element(v).(tab); !rows || PlantRowsShared {
+			return e.adoptCopy(v) // a table of constants is the program's one copy (ADR 0209)
+		}
+		vs := make([]Val, len(g.vs))
+		for i, x := range g.vs {
+			vs[i] = e.wholeCopy(x)
+			if b, ok := vs[i].(tab); ok {
+				vs[i] = e.freeze(b)
+			}
+		}
+		return graph{vs: vs}
+	}
+	t, ok := v.(tab)
+	if !ok {
+		return e.adoptCopy(v)
+	}
+	el := e.element(v)
+	if _, rows := el.(tab); !rows || PlantRowsShared {
+		return e.adoptCopy(v) // a live one is its own already
+	}
+	n := e.length(v)
+	return e.fillBy(e.fresh(n, el), n, func(i Val) Val {
+		row := e.wholeCopy(e.at(t, i))
+		if b, ok := row.(tab); ok {
+			return e.freeze(b)
+		}
+		return row
+	})
+}
+
+// PlantRowsShared copies a table of tables' rows by their references alone (TestACellsTableIsItsOwn).
+var PlantRowsShared bool
 
 // PlantBorrowUnowned lends a definition the place as it holds its value, a frozen table included.
 var PlantBorrowUnowned bool

@@ -132,6 +132,14 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			if n := e.placeName[a.l]; n != "" && len(a.path) == 0 {
 				said = n
 			}
+			if !PlantCellTableShared { // the reference is to a fresh copy (ADR 0048), and a table's copy is its contents: the host writes the storage it is given
+				switch v := e.read(a).(type) {
+				case tab, graph, rule:
+					e.write(a, e.wholeCopy(v))
+				case mapv:
+					e.ownBuffer(a)
+				}
+			}
 			s := ir.Stmt{Op: ir.OCellRef, Args: []ir.V{e.atom(e.in(e.read(a), ty, core.ClaimDef, said))}}
 			r := e.one(s)
 			if ty != "" {
@@ -288,6 +296,9 @@ func (e *ev) ownBuffer(p place) {
 		}
 	}
 }
+
+// PlantCellTableShared lends a host the storage a cell's table is in, whoever else holds it: json.Unmarshal of `["x"]` into `var box := t` made t "x;b;c" (TestACellsTableIsItsOwn).
+var PlantCellTableShared bool
 
 // PlantLentValueShared lends a cell's value itself to a host that writes it (TestALentValueIsCopied).
 var PlantLentValueShared bool
@@ -972,6 +983,9 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	if languageOperator[name] {
 		e.noHostDouble(as...)
+		if name != "=" && name != "==" {
+			e.noHostObject(name, as)
+		}
 	}
 	if len(as) == 2 && (name == "=" || name == "==") {
 		e.oneSet(as[0], as[1])

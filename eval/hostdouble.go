@@ -21,6 +21,21 @@ func (e *ev) noHostDouble(as ...Val) {
 	}
 }
 
+// noHostObject refuses a host's object at an operation of numbers, in the program's words: `go.as_int64(7) + 1` reached the IR's verifier, `W5: %1 is go.Int64 and flows into big+'s argument 1, which is big` (fixes-2026-12-24).
+func (e *ev) noHostObject(op string, as []Val) {
+	if PlantHostObjectANumber {
+		return
+	}
+	for i, a := range as {
+		if ty, ok := e.hostGiven(a); ok && ty != "" && !e.languagesOwn(ty) && !e.tg.Agrees(ty, "int") && !e.tg.Agrees(ty, core.F64Name) {
+			e.refuse("in argument %d of %s: %s is the host's %s, and a number is required here: only the host's functions read what the host made", i+1, core.ShowName(op), e.nameOf(a), core.ShowSet(ty))
+		}
+	}
+}
+
+// PlantHostObjectANumber gives a host's object to an operation of numbers, as before (TestAHostsObjectIsNoNumber).
+var PlantHostObjectANumber bool
+
 // PlantHostDoubleANumber lets the language's operations read a host's double, as `==` did (TestAHostsDoubleIsNoNumber).
 var PlantHostDoubleANumber bool
 

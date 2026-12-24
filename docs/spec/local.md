@@ -179,7 +179,7 @@ export fn main() {
 }
 ```
 
-What the host left there is known only to be in the cell's set. The declaration says which parameters are places, `inout`; a C function's
+A table's copy is its contents, to its last row, and no storage another name reads ([celltable](../../gauntlet/results/celltable-2026-12-24.md)). What the host left there is known only to be in the cell's set. The declaration says which parameters are places, `inout`; a C function's
 `_Out_`, which it never reads, is no place but a result of the declaration ([ADR 0131](../decisions/0131-an-out-parameter-is-a-result.md)). A
 buffer is lent whole, or a segment of it, `b[lo:hi]` ([ADR 0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md), 0074), and
 what the call leaves in it is what its `ensure` says of `b'`.

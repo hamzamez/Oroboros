@@ -6,6 +6,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir/golang"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -68,4 +69,21 @@ func TestABoxIsNotTaken(t *testing.T) {
 	if err := genWith(t, frag, src); err != nil {
 		t.Errorf("with the fault planted it is refused all the same: %v", err)
 	}
+}
+
+// A HOST'S PARAMETER MAY BE NAMED AS A TYPE FORMER IS, `buffer ∈ X`: it was read as a table of X. PlantNameReadAsFormer.
+func TestAHostsParameterNamedAsAFormer(t *testing.T) {
+	const frag = hxHead + "pub set X = host \"*int\"\n    pub fn mk() (X) { host expr \"new(int)\" }\n    pub fn at(buffer ∈ X, array ∈ X, cell ∈ Int) (Int) { host expr \"*${buffer} + *${array} + ${cell}\" }\n}\n"
+	askedHost(t, frag, "use hx\nuse io\nexport fn main() { io.print_int(hx.at(hx.mk(), hx.mk(), 7)) }\n", "7", &core.PlantNameReadAsFormer)
+}
+
+// THE ZERO BESIDE AN ERROR IS OF THE FAMILY'S SET: a function answering `result.Result(T, error)` gave its host `*new(/*T?*/)`, which Go refused. PlantZeroOfNoSet.
+func TestAFamilysZeroIsOfItsSet(t *testing.T) {
+	const frag = hxHead + "use result\n    pub fn of(T ⊆ go.Value) { fn(f ∈ fn() (r ∈ result.Result(T, error))) (r ∈ result.Result(T, error)) { host expr \"func() (${T}, error) { return (${f})() }()\" } }\n}\n"
+	askedHost(t, frag, "use hx\nuse go/time\nuse go/fmt\nuse result\nexport fn main() { case hx.of(time.Time)(fn() { time.Parse(\"15:04\", \"x\") }) { result.'ok(_) -> (); result.'err(_) -> ignore(fmt.Print(\"no\")) } }\n", "no", &emit.PlantZeroOfNoSet)
+}
+
+// A LOOP'S VARIABLE THAT BEGINS AT NIL is declared with its type: Go refuses `v := nil`. PlantNilUntyped.
+func TestALoopsVariableBeginsAtNil(t *testing.T) {
+	askedHost(t, "", "use go/os as gos\nuse go/fmt\nexport fn main() {\n    loop w = 'none, i = 0 {\n        i < 2 -> again('some(gos.Stdout()), i + 1)\n        else -> { case w { 'some(x) -> ignore(fmt.Fprint(x, \"hi\")); 'none -> () }; () }\n    }\n}\n", "hi", &golang.PlantNilUntyped)
 }

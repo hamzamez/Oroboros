@@ -580,7 +580,7 @@ module browser/Element {
     pub fn getAttribute(self ∈ browser.Element, qualifiedName ∈ String) (Option(String)) { host expr "${self}.getAttribute(${qualifiedName})" }
     pub fn getAttributeNS(self ∈ browser.Element, namespace ∈ String, localName ∈ String) (Option(String)) { host expr "${self}.getAttributeNS(${namespace}, ${localName})" }
     pub fn getAttributeNS_null(self ∈ browser.Element, localName ∈ String) (Option(String)) { host expr "${self}.getAttributeNS(null, ${localName})" }
-    pub fn setAttribute(self ∈ browser.Element, qualifiedName ∈ String, value ∈ String) () { host stmt "${self}.setAttribute(${qualifiedName}, ${value})" }
+    pub fn setAttribute(self ∈ browser.Element, qualifiedName ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.setAttribute(${qualifiedName}, ${value})" }
     pub fn setAttributeNS(self ∈ browser.Element, namespace ∈ String, qualifiedName ∈ String, value ∈ String) () { host stmt "${self}.setAttributeNS(${namespace}, ${qualifiedName}, ${value})" }
     pub fn setAttributeNS_null(self ∈ browser.Element, qualifiedName ∈ String, value ∈ String) () { host stmt "${self}.setAttributeNS(null, ${qualifiedName}, ${value})" }
     pub fn removeAttribute(self ∈ browser.Element, qualifiedName ∈ String) () { host stmt "${self}.removeAttribute(${qualifiedName})" }

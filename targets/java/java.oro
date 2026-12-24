@@ -91,6 +91,7 @@ repr error niche host expr "%s == null"
 // once here, and a declaration marked `throws` is its call alone. `Exception` is what `error` holds; an Error
 // (out of memory) is no value of the call's coproduct, and is not caught.
 repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }"
+repr throws host stmt "try { ${call}; ${r}0 = null; } catch (Exception $oroE) { ${r}0 = $oroE; }"
 // A STRING's absent point is null too: no value of the language's String is null on this target (a literal, a
 // concatenation, a decode), so 1 + String is a String reference with null the extra point (ADR 0164's niche), what the
 // JDK's partial maps return (System.getenv, Map.get).

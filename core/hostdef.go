@@ -65,6 +65,7 @@ func HostDefOf(f *Term, name string, names []string, nargs int, static []StaticP
 	case a.Kind == KApp:
 		for _, k := range a.Kids {
 			if k.Kind != KName || k.Name != "none" {
+				k, _ = ParamOf(k) // its name is in names
 				ps = append(ps, k)
 			}
 		}

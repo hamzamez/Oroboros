@@ -229,7 +229,8 @@ var PlantLicenseInTheBase bool
 // builds' `// inputs:`, `// prints:`, `// abandons:`, `// big-repr:`). A list and not a
 // shape: `// save: TinyRetroPad's…` is prose. TestEveryCommentReadIsADirective scans that
 // code for any other.
-var directive = regexp.MustCompile(`//[ \t]*(?:abandons|big-repr|checked|expect|inputs|prints|skip):[^\n]*`)
+// The line where Win32's drafted declarations begin is one too: the tooling cuts a file at it (winhdr.Mark).
+var directive = regexp.MustCompile(`//[ \t]*(?:(?:abandons|big-repr|checked|expect|inputs|prints|skip):|---- drafted off )[^\n]*`)
 
 // oroImage is what a step reading a program through the compiler sees of it: the lexer's
 // image and the directives, each at its line. A source the lexer refuses is its bytes.

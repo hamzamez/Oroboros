@@ -521,6 +521,10 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 		{`gauntlet/stdlib/webidl/page.go: "// `, "J the browser's declarations are drafted in"},
 		{`gauntlet/stdlib/win32.go: "//[^\\n]*"`, "C's comments, taken out of the SDK's headers"},
 		{`gauntlet/stdlib/win32.go: "//"`, "win32.oro's comment lines, dropped before its link line is read"},
+		{`gauntlet/stdlib/winhdr/draft.go: "//"`, "a hand declaration's comment, passed over"},
+		{`gauntlet/stdlib/winhdr/evidence.go: "// "`, "J the generator writes"},
+		{`gauntlet/stdlib/winhdr/fn.go: "// left out, "`, "J the generator writes"},
+		{`cmd/build/win_link_test.go: "//other.example/z"`, "a link with no scheme"},
 		{`ir/changed_test.go: "//[^\\n]*"`, "a program's comments, blanked before its claims are mutated"},
 		{`ir/java/double.go: "// THE QUOTIENT OF A 128-BIT NATURAL`, "Java the printer writes"},
 	}

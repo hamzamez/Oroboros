@@ -26,6 +26,10 @@ export fn main() {
 			t.Errorf("%s: %q, want 2: %v", target, got, err)
 		}
 	}
+	// but an index is the loop's to read, whoever else does not: a table of one constant is filled by it
+	if got, err := runOn(t, "use io\nexport fn main() { var b := array { 7 : _ ∈ 0..31 }; b[3] := 1; io.print_int(loop s = 0, i = 0 { i < len(b) -> again((s + b[i]) mod 1000, i + 1); else -> s }) }\n", "windows"); err != nil || strings.TrimSpace(got) != "218" {
+		t.Errorf("a table of one constant: %q, want 218: %v", got, err)
+	}
 	if !planted.Due(t) {
 		return
 	}

@@ -558,11 +558,18 @@ func (p *printer) slot(v ir.V) string {
 }
 
 // load reads each joined value from its slot, where control arrives.
+// read is those of an operation's results that code reads, the ones its arms stored (unread).
+func (p *printer) read(vs []ir.V) (out []ir.V) {
+	for _, v := range vs {
+		if p.pl.Read(v) || PlantUnreadResultStored {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
 func (p *printer) load(vs []ir.V) {
 	for _, v := range vs {
-		if !p.pl.Read(v) && !PlantUnreadResultStored {
-			continue
-		}
 		p.line("%%v%d = load %s, ptr %s", v, p.ty(v), p.slot(v))
 	}
 }
@@ -947,7 +954,7 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		p.label(el)
 		p.region(s.Sub[1], inner(x, y))
 		p.label(join)
-		p.load(s.Res)
+		p.load(p.read(s.Res))
 	case ir.OLoop:
 		body := s.Sub[0]
 		head, exit := p.fresh("head"), p.fresh("exit")
@@ -964,7 +971,7 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		p.load(body.Params)
 		p.region(body, exits{brk: &target{slots: s.Res, label: exit, ends: true}, cont: &target{slots: body.Params, label: head}})
 		p.label(exit)
-		p.load(s.Res)
+		p.load(p.read(s.Res))
 	case ir.ONew:
 		p.names[s.Res[0]] = p.table(s.Res[0], p.as(s.Args[0], "i64"), s.Store)
 	case ir.OFreeze:

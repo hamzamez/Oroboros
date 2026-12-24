@@ -284,7 +284,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		return nil, nil
 	}
 	if len(p.started) > 0 && !PlantProcessesPrinted {
-		return nil, fmt.Errorf("%s: a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)", prefix)
+		return nil, &Unlowered{prefix, out}
 	}
 	// the blocks of every entry point are calls, then each is printed
 	if p.blocks {

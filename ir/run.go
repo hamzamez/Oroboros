@@ -66,6 +66,8 @@ type interp struct {
 	tg   *emit.Target
 	// quiet records nothing: the compiler's run of a closed loop, for its results (closed.go)
 	quiet bool
+	// world, when set, is where the process this runs is (world.go)
+	world *process
 	// budget is the regions a run may enter, 0 for the tests' 200,000 (closed.go gives a compile's)
 	budget int
 }
@@ -171,7 +173,18 @@ func (in *interp) region(r *Region) exit {
 	for _, pi := range r.Pis {
 		in.bind(pi.V, in.env[pi.Of])
 	}
-	for i := range r.Stmts {
+	return in.rest(r, 0)
+}
+
+// rest is what a region does from its i-th statement on.
+func (in *interp) rest(r *Region, i int) exit {
+	for ; i < len(r.Stmts); i++ {
+		if s := &r.Stmts[i]; in.world != nil && s.Op == OCall && strings.HasPrefix(s.Name, "#") {
+			if out, took := in.world.op(in, s, r, i); took {
+				return out
+			}
+			continue
+		}
 		in.stmt(&r.Stmts[i])
 	}
 	switch r.T {

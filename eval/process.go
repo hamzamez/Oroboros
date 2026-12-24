@@ -185,3 +185,13 @@ func (p *Program) begins(f string) {
 
 // PlantProcessesPrinted gives a printer the calls of a process's operations, which none has a word for (TestAProgramOfProcessesIsDecided).
 var PlantProcessesPrinted bool
+
+// Unlowered is a program of processes, decided, whose functions no target runs yet: Units has them, as the world of ir/world.go runs them.
+type Unlowered struct {
+	prefix string
+	Units  []Unit
+}
+
+func (u *Unlowered) Error() string {
+	return u.prefix + ": a program that starts processes is decided, and is not made into a program of this target's yet (docs/lowering-research.md §8)"
+}

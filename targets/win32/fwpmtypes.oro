@@ -4,26 +4,47 @@ module windows/fwpmtypes {
     use windows/basetsd
     use windows/fwptypes
     use windows/guiddef
+    use windows/minwindef
     pub set FWPM_CALLOUT0 = record { calloutKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, providerKey ∈ basetsd.ULONG_PTR, providerData ∈ fwptypes.FWP_BYTE_BLOB, applicableLayer ∈ guiddef.GUID, calloutId ∈ basetsd.UINT32 }
     repr FWPM_CALLOUT0 c(calloutKey, displayData, flags, providerKey, providerData, applicableLayer, calloutId)
+    pub set FWPM_CALLOUT_ENUM_TEMPLATE0 = record { providerKey ∈ basetsd.ULONG_PTR, layerKey ∈ guiddef.GUID }
+    repr FWPM_CALLOUT_ENUM_TEMPLATE0 c(providerKey, layerKey)
     pub set FWPM_CALLOUT_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr FWPM_CALLOUT_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_CONNECTION_ENUM_TEMPLATE0 = record { connectionId ∈ basetsd.UINT64, flags ∈ basetsd.UINT32 }
+    repr FWPM_CONNECTION_ENUM_TEMPLATE0 c(connectionId, flags)
     pub set FWPM_CONNECTION_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr FWPM_CONNECTION_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
     pub set FWPM_ENGINE_OPTION = -2^31..2^31-1
+    pub set FWPM_FILTER_ENUM_TEMPLATE0 = record { providerKey ∈ basetsd.ULONG_PTR, layerKey ∈ guiddef.GUID, enumType ∈ fwptypes.FWP_FILTER_ENUM_TYPE, flags ∈ basetsd.UINT32, providerContextTemplate ∈ basetsd.ULONG_PTR, numFilterConditions ∈ basetsd.UINT32, filterCondition ∈ basetsd.ULONG_PTR, actionMask ∈ basetsd.UINT32, calloutKey ∈ basetsd.ULONG_PTR }
+    repr FWPM_FILTER_ENUM_TEMPLATE0 c(providerKey, layerKey, enumType, flags, providerContextTemplate, numFilterConditions, filterCondition, actionMask, calloutKey)
     pub set FWPM_FILTER_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr FWPM_FILTER_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_LAYER_ENUM_TEMPLATE0 = record { reserved ∈ basetsd.UINT64 }
+    repr FWPM_LAYER_ENUM_TEMPLATE0 c(reserved)
+    pub set FWPM_NET_EVENT_ENUM_TEMPLATE0 = record { startTime ∈ minwindef.FILETIME, endTime ∈ minwindef.FILETIME, numFilterConditions ∈ basetsd.UINT32, filterCondition ∈ basetsd.ULONG_PTR }
+    repr FWPM_NET_EVENT_ENUM_TEMPLATE0 c(startTime, endTime, numFilterConditions, filterCondition)
     pub set FWPM_NET_EVENT_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr FWPM_NET_EVENT_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
     pub set FWPM_PROVIDER0 = record { providerKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, providerData ∈ fwptypes.FWP_BYTE_BLOB, serviceName ∈ basetsd.ULONG_PTR }
     repr FWPM_PROVIDER0 c(providerKey, displayData, flags, providerData, serviceName)
+    pub set FWPM_PROVIDER_CONTEXT_ENUM_TEMPLATE0 = record { providerKey ∈ basetsd.ULONG_PTR, providerContextType ∈ FWPM_PROVIDER_CONTEXT_TYPE }
+    repr FWPM_PROVIDER_CONTEXT_ENUM_TEMPLATE0 c(providerKey, providerContextType)
     pub set FWPM_PROVIDER_CONTEXT_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr FWPM_PROVIDER_CONTEXT_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
     pub set FWPM_PROVIDER_CONTEXT_TYPE = -2^31..2^31-1
+    pub set FWPM_PROVIDER_ENUM_TEMPLATE0 = record { reserved ∈ basetsd.UINT64 }
+    repr FWPM_PROVIDER_ENUM_TEMPLATE0 c(reserved)
     pub set FWPM_PROVIDER_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr FWPM_PROVIDER_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    pub set FWPM_SESSION0 = record { sessionKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, txnWaitTimeoutInMSec ∈ basetsd.UINT32, processId ∈ minwindef.DWORD, sid ∈ basetsd.ULONG_PTR, username ∈ basetsd.ULONG_PTR, kernelMode ∈ minwindef.BOOL }
+    repr FWPM_SESSION0 c(sessionKey, displayData, flags, txnWaitTimeoutInMSec, processId, sid, username, kernelMode)
+    pub set FWPM_SESSION_ENUM_TEMPLATE0 = record { reserved ∈ basetsd.UINT64 }
+    repr FWPM_SESSION_ENUM_TEMPLATE0 c(reserved)
     pub set FWPM_SUBLAYER0 = record { subLayerKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, providerKey ∈ basetsd.ULONG_PTR, providerData ∈ fwptypes.FWP_BYTE_BLOB, weight ∈ basetsd.UINT16 }
     repr FWPM_SUBLAYER0 c(subLayerKey, displayData, flags, providerKey, providerData, weight)
+    pub set FWPM_SUBLAYER_ENUM_TEMPLATE0 = record { providerKey ∈ basetsd.ULONG_PTR }
+    repr FWPM_SUBLAYER_ENUM_TEMPLATE0 c(providerKey)
     pub set FWPM_SUBLAYER_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr FWPM_SUBLAYER_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
     pub set FWPM_VSWITCH_EVENT_SUBSCRIPTION0 = record { flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }

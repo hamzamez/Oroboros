@@ -36,6 +36,7 @@ module windows/dwmapi {
     pub fn DwmIsCompositionEnabled() (pfEnabled ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call DwmIsCompositionEnabled(&pfEnabled) stdcall lib "dwmapi" }
     pub fn DwmModifyPreviousDxFrameDuration(hwnd ∈ windef.HWND, cRefreshes ∈ minwindef.INT, fRelative ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call DwmModifyPreviousDxFrameDuration stdcall lib "dwmapi" }
     pub fn DwmQueryThumbnailSourceSize(hThumbnail ∈ HTHUMBNAIL) (pSize ∈ windef.SIZE, r ∈ winnt.HRESULT) { host expr call DwmQueryThumbnailSourceSize(hThumbnail, &pSize) stdcall lib "dwmapi" }
+    pub fn DwmRegisterThumbnail(hwndDestination ∈ windef.HWND, hwndSource ∈ windef.HWND) (phThumbnailId ∈ Option(HTHUMBNAIL), r ∈ winnt.HRESULT) { host expr call DwmRegisterThumbnail(hwndDestination, hwndSource, &phThumbnailId) stdcall lib "dwmapi" }
     pub fn DwmSetDxFrameDuration(hwnd ∈ windef.HWND, cRefreshes ∈ minwindef.INT) (r ∈ winnt.HRESULT) { host expr call DwmSetDxFrameDuration stdcall lib "dwmapi" }
     pub fn DwmSetPresentParameters(hwnd ∈ windef.HWND, pPresentParams ∈ DWM_PRESENT_PARAMETERS inout) (r ∈ winnt.HRESULT) { host expr call DwmSetPresentParameters(hwnd, &pPresentParams) stdcall lib "dwmapi" }
     pub fn DwmSetWindowAttribute(hwnd ∈ windef.HWND, dwAttribute ∈ minwindef.DWORD, pvAttribute ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pvAttribute) <= 2^32-1 ensure pvAttribute' == pvAttribute { host expr call DwmSetWindowAttribute(hwnd, dwAttribute, pvAttribute, len(pvAttribute)) stdcall lib "dwmapi" }
@@ -150,6 +151,5 @@ module windows/dwmapi {
     pub DWMTWR_APP_COMPAT = 512
 }
 // left out, MilMatrix3x2D: its field S_11 is a floating-point number: DwmGetGraphicsStreamTransformHint
-// left out, a handle answered through a pointer: DwmRegisterThumbnail
 // left out, a table of BOOL, and a C table here is of bytes: DwmGetTransportAttributes
 // left out, a table of DWORD, and a C table here is of bytes: DwmRenderGesture

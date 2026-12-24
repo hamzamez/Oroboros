@@ -107,9 +107,10 @@ module windows/iphlpapi {
 // left out, MIB_UDPROW_OWNER_MODULE: a struct of no name has a field of bits: GetOwnerModuleFromUdpEntry
 // left out, NET_LUID_LH: a struct of no name has a field of bits: CaptureInterfaceHardwareCrossTimestamp, GetInterfaceActiveTimestampCapabilities, GetInterfaceCurrentTimestampCapabilities, GetInterfaceHardwareTimestampCapabilities, GetInterfaceSupportedTimestampCapabilities
 // left out, UTF-16 text: GetAdapterIndex
-// left out, a handle answered through a pointer: DisableMediaSense, EnableRouter, NotifyAddrChange, NotifyRouteChange
 // left out, a pointer whose direction the header does not say: NhpAllocateAndGetInterfaceInfoFromStack
 // left out, an address answered through a pointer: NotifyIfTimestampConfigChange, RegisterInterfaceTimestampConfigChange
 // left out, it answers an address: GetAdapterOrderMap
 // left out, notifyOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: CancelIPChangeNotify
-// left out, pOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: RestoreMediaSense, UnenableRouter
+// left out, overlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: NotifyAddrChange, NotifyRouteChange
+// left out, pOverLapped: its OVERLAPPED is the host's until later, and SAL does not say until when: DisableMediaSense
+// left out, pOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: EnableRouter, RestoreMediaSense, UnenableRouter

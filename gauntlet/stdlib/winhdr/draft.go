@@ -412,9 +412,6 @@ func (m *Model) alias(mod, name string, c class) (string, string) {
 	return mod, name
 }
 
-// alias is what a module is called where it is used: a set of one with `_` in its name is not found by the name itself (windows-2026-12-24.md, bugs).
-func alias(mod string) string { return strings.ReplaceAll(mod, "_", "") }
-
 // ref is a set's name as module `from` writes it.
 func (m *Model) ref(from, mod, name string) string {
 	if from == mod {
@@ -424,7 +421,7 @@ func (m *Model) ref(from, mod, name string) string {
 		m.uses[from] = map[string]bool{}
 	}
 	m.uses[from][mod] = true
-	return alias(mod) + "." + name
+	return mod + "." + name
 }
 
 func intRange(z Size, signed bool) string {

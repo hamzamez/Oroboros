@@ -163,6 +163,22 @@ func TestAModuleFileMayHoldAnUnderscore(t *testing.T) {
 	}
 }
 
+// A TARGET'S MODULE MAY TOO, inside another's declaration: `use t/a_b` and `a_b.W` (windows-2026-12-24, whose drafts wrote `as ab`).
+func TestATargetsModuleMayHoldAnUnderscore(t *testing.T) {
+	files := map[string]string{
+		"p.oro":            "use windows/c\n\nexport fn run() (Int) { c.f(7) }\n",
+		"windows/more.oro": "module windows/a_b {\n    pub set W = 0..2^32-1\n}\nmodule windows/c {\n    use windows/a_b\n    pub fn f(n ∈ a_b.W) (r ∈ a_b.W) { host expr call F(n) stdcall lib \"kernel32\" }\n}\n",
+	}
+	if _, err := surfaceGen(t, "windows", files); err != nil {
+		t.Fatalf("a_b.W: %v", err)
+	}
+	core.PlantAliasRaw = true
+	defer func() { core.PlantAliasRaw = false }()
+	if _, err := surfaceGen(t, "windows", files); err == nil || !strings.Contains(err.Error(), "a_b.W") {
+		t.Errorf("with the alias raw: %v; want a_b.W unknown", err)
+	}
+}
+
 // A RULE AT AN EXPORT'S BOUNDARY IS ITS EXTENSION (finding 6, ADR 0115):
 // representation is fixed at the boundary (g5 §1), so a rule an export returns
 // is the host's array, allocated there. THE PLANTED FAULT leaves the rule as it

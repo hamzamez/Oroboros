@@ -9,8 +9,8 @@ module windows/handleapi {
 module windows/handleapi {
     use windows/minwindef
     use windows/winnt
+    pub fn DuplicateHandle(hSourceProcessHandle ∈ winnt.HANDLE, hSourceHandle ∈ winnt.HANDLE, hTargetProcessHandle ∈ winnt.HANDLE, dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, dwOptions ∈ minwindef.DWORD) (lpTargetHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call DuplicateHandle(hSourceProcessHandle, hSourceHandle, hTargetProcessHandle, &lpTargetHandle, dwDesiredAccess, bInheritHandle, dwOptions) stdcall lib "kernel32" }
     pub fn CompareObjectHandles(hFirstObjectHandle ∈ winnt.HANDLE, hSecondObjectHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CompareObjectHandles stdcall lib "api-ms-win-core-handle-l1-1-0" }
     pub fn GetHandleInformation(hObject ∈ winnt.HANDLE) (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetHandleInformation(hObject, &lpdwFlags) stdcall lib "kernel32" }
     pub fn SetHandleInformation(hObject ∈ winnt.HANDLE, dwMask ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetHandleInformation stdcall lib "kernel32" }
 }
-// left out, a pointer whose direction the header does not say: DuplicateHandle

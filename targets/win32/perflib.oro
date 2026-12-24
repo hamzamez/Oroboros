@@ -1,6 +1,7 @@
 // perflib.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/perflib.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/perflib {
+    use windows/basetsd
     use windows/guiddef
     use windows/minwinbase
     use windows/minwindef
@@ -13,7 +14,11 @@ module windows/perflib {
     repr PERF_DATA_HEADER c(dwTotalSize, dwNumCounters, PerfTimeStamp, PerfTime100NSec, PerfFreq, SystemTime)
     pub set PERF_INSTANCE_HEADER = record { Size ∈ minwindef.ULONG, InstanceId ∈ minwindef.ULONG }
     repr PERF_INSTANCE_HEADER c(Size, InstanceId)
+    pub set PERF_PROVIDER_CONTEXT = record { ContextSize ∈ minwindef.DWORD, Reserved ∈ minwindef.DWORD, ControlCallback ∈ basetsd.ULONG_PTR, MemAllocRoutine ∈ basetsd.ULONG_PTR, MemFreeRoutine ∈ basetsd.ULONG_PTR, pMemContext ∈ basetsd.ULONG_PTR }
+    repr PERF_PROVIDER_CONTEXT c(ContextSize, Reserved, ControlCallback, MemAllocRoutine, MemFreeRoutine, pMemContext)
     pub set PerfRegInfoType = -2^31..2^31-1
+    pub fn PerfStartProvider(ProviderGuid ∈ guiddef.GUID, ControlCallback ∈ Option(ptr)) (phProvider ∈ Option(winnt.HANDLE), r ∈ minwindef.ULONG) { host expr call PerfStartProvider(&ProviderGuid, ControlCallback, &phProvider) stdcall lib "advapi32" }
+    pub fn PerfStartProviderEx(ProviderGuid ∈ guiddef.GUID, ProviderContext ∈ Option(ptr)) (Provider ∈ Option(winnt.HANDLE), r ∈ minwindef.ULONG) { host expr call PerfStartProviderEx(&ProviderGuid, ProviderContext, &Provider) stdcall lib "advapi32" }
     pub fn PerfStopProvider(ProviderHandle ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call PerfStopProvider stdcall lib "advapi32" }
     pub fn PerfSetCounterSetInfo(ProviderHandle ∈ winnt.HANDLE, Template ∈ Array(0..255) inout) (r ∈ minwindef.ULONG) where len(Template) <= 2^32-1 { host expr call PerfSetCounterSetInfo(ProviderHandle, Template, len(Template)) stdcall lib "advapi32" }
     pub fn PerfDeleteInstance(Provider ∈ winnt.HANDLE, InstanceBlock ∈ PERF_COUNTERSET_INSTANCE) (r ∈ minwindef.ULONG) { host expr call PerfDeleteInstance(Provider, &InstanceBlock) stdcall lib "advapi32" }
@@ -26,6 +31,7 @@ module windows/perflib {
     pub fn PerfEnumerateCounterSet(szMachine ∈ Option(ptr), cCounterSetIds ∈ minwindef.DWORD) (pCounterSetIds ∈ guiddef.GUID, pcCounterSetIdsActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) { host expr call PerfEnumerateCounterSet(szMachine, &pCounterSetIds, cCounterSetIds, &pcCounterSetIdsActual) stdcall lib "advapi32" }
     pub fn PerfEnumerateCounterSetInstances(szMachine ∈ Option(ptr), pCounterSetId ∈ guiddef.GUID, cbInstances ∈ minwindef.DWORD) (pInstances ∈ PERF_INSTANCE_HEADER, pcbInstancesActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) { host expr call PerfEnumerateCounterSetInstances(szMachine, &pCounterSetId, &pInstances, cbInstances, &pcbInstancesActual) stdcall lib "advapi32" }
     pub fn PerfQueryCounterSetRegistrationInfo(szMachine ∈ Option(ptr), pCounterSetId ∈ guiddef.GUID, requestCode ∈ PerfRegInfoType, requestLangId ∈ minwindef.DWORD, cbRegInfo ∈ minwindef.DWORD) (pbRegInfo ∈ minwindef.BYTE, pcbRegInfoActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) { host expr call PerfQueryCounterSetRegistrationInfo(szMachine, &pCounterSetId, requestCode, requestLangId, &pbRegInfo, cbRegInfo, &pcbRegInfoActual) stdcall lib "advapi32" }
+    pub fn PerfOpenQueryHandle(szMachine ∈ Option(ptr)) (phQuery ∈ Option(winnt.HANDLE), r ∈ minwindef.ULONG) { host expr call PerfOpenQueryHandle(szMachine, &phQuery) stdcall lib "advapi32" }
     pub fn PerfCloseQueryHandle(hQuery ∈ winnt.HANDLE) (r ∈ minwindef.ULONG) { host expr call PerfCloseQueryHandle stdcall lib "advapi32" }
     pub fn PerfQueryCounterInfo(hQuery ∈ winnt.HANDLE, cbCounters ∈ minwindef.DWORD) (pCounters ∈ PERF_COUNTER_IDENTIFIER, pcbCountersActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) { host expr call PerfQueryCounterInfo(hQuery, &pCounters, cbCounters, &pcbCountersActual) stdcall lib "advapi32" }
     pub fn PerfQueryCounterData(hQuery ∈ winnt.HANDLE, cbCounterBlock ∈ minwindef.DWORD) (pCounterBlock ∈ PERF_DATA_HEADER, pcbCounterBlockActual ∈ minwindef.DWORD, r ∈ minwindef.ULONG) { host expr call PerfQueryCounterData(hQuery, &pCounterBlock, cbCounterBlock, &pcbCounterBlockActual) stdcall lib "advapi32" }
@@ -79,5 +85,4 @@ module windows/perflib {
     pub PERF_COUNTERSET = 6
 }
 // left out, UTF-16 text: PerfCreateInstance, PerfQueryInstance
-// left out, a handle answered through a pointer: PerfOpenQueryHandle, PerfStartProvider, PerfStartProviderEx
 // left out, a pointer to what the header does not say: PerfSetCounterRefValue

@@ -3,6 +3,9 @@
 module windows/wdsbp {
     use windows/minwindef
     use windows/winnt
+    pub fn WdsBpParseInitialize(pPacket ∈ Array(0..255)) (pbPacketType ∈ minwindef.BYTE, phHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call WdsBpParseInitialize(pPacket, len(pPacket), &pbPacketType, &phHandle) stdcall lib "wdsbp" }
+    pub fn WdsBpParseInitializev6(pPacket ∈ Array(0..255)) (pbPacketType ∈ minwindef.BYTE, phHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where len(pPacket) <= 2^32-1 ensure pPacket' == pPacket { host expr call WdsBpParseInitializev6(pPacket, len(pPacket), &pbPacketType, &phHandle) stdcall lib "wdsbp" }
+    pub fn WdsBpInitialize(bPacketType ∈ minwindef.BYTE) (phHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call WdsBpInitialize(bPacketType, &phHandle) stdcall lib "wdsbp" }
     pub fn WdsBpCloseHandle(hHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WdsBpCloseHandle stdcall lib "wdsbp" }
     pub fn WdsBpQueryOption(hHandle ∈ winnt.HANDLE, uOption ∈ minwindef.ULONG, pValue ∈ Array(0..255) inout) (puBytes ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(pValue) <= 2^32-1 { host expr call WdsBpQueryOption(hHandle, uOption, len(pValue), pValue, &puBytes) stdcall lib "wdsbp" }
     pub fn WdsBpAddOption(hHandle ∈ winnt.HANDLE, uOption ∈ minwindef.ULONG, pValue ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pValue) <= 2^32-1 ensure pValue' == pValue { host expr call WdsBpAddOption(hHandle, uOption, len(pValue), pValue) stdcall lib "wdsbp" }
@@ -28,4 +31,3 @@ module windows/wdsbp {
     pub WDSBP_OPTVAL_NBP_VER_7 = 1792
     pub WDSBP_OPTVAL_NBP_VER_8 = 2048
 }
-// left out, a handle answered through a pointer: WdsBpInitialize, WdsBpParseInitialize, WdsBpParseInitializev6

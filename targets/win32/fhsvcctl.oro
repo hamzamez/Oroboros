@@ -4,6 +4,7 @@ module windows/fhsvcctl {
     use windows/minwindef
     use windows/winnt
     pub set FH_SERVICE_PIPE_HANDLE = host "FH_SERVICE_PIPE_HANDLE__*"
+    pub fn FhServiceOpenPipe(StartServiceIfStopped ∈ minwindef.BOOL) (Pipe ∈ Option(FH_SERVICE_PIPE_HANDLE), r ∈ winnt.HRESULT) { host expr call FhServiceOpenPipe(StartServiceIfStopped, &Pipe) stdcall lib "fhsvcctl" }
     pub fn FhServiceClosePipe(Pipe ∈ FH_SERVICE_PIPE_HANDLE) (r ∈ winnt.HRESULT) { host expr call FhServiceClosePipe stdcall lib "fhsvcctl" }
     pub fn FhServiceStartBackup(Pipe ∈ FH_SERVICE_PIPE_HANDLE, LowPriorityIo ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call FhServiceStartBackup stdcall lib "fhsvcctl" }
     pub fn FhServiceStopBackup(Pipe ∈ FH_SERVICE_PIPE_HANDLE, StopTracking ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call FhServiceStopBackup stdcall lib "fhsvcctl" }
@@ -16,4 +17,3 @@ module windows/fhsvcctl {
     pub BackupLimitUserBusyMachineOnDC = 3
     pub BackupCancelled = 4
 }
-// left out, a handle answered through a pointer: FhServiceOpenPipe

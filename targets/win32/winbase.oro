@@ -366,6 +366,7 @@ module windows/winbase {
     pub fn GetEnabledXStateFeatures() (r ∈ basetsd.DWORD64) { host expr call GetEnabledXStateFeatures stdcall lib "kernel32" }
     pub fn GetThreadEnabledXStateFeatures() (r ∈ basetsd.DWORD64) { host expr call GetThreadEnabledXStateFeatures stdcall lib "kernel32" }
     pub fn EnableProcessOptionalXStateFeatures(Features ∈ basetsd.DWORD64) (r ∈ minwindef.BOOL) { host expr call EnableProcessOptionalXStateFeatures stdcall lib "kernel32" }
+    pub fn EnableThreadProfiling(ThreadHandle ∈ winnt.HANDLE, Flags ∈ minwindef.DWORD, HardwareCounters ∈ basetsd.DWORD64) (PerformanceDataHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call EnableThreadProfiling(ThreadHandle, Flags, HardwareCounters, &PerformanceDataHandle) stdcall lib "kernel32" }
     pub fn DisableThreadProfiling(PerformanceDataHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call DisableThreadProfiling stdcall lib "kernel32" }
     pub fn QueryThreadProfiling(ThreadHandle ∈ winnt.HANDLE) (Enabled ∈ winnt.BOOLEAN, r ∈ minwindef.DWORD) { host expr call QueryThreadProfiling(ThreadHandle, &Enabled) stdcall lib "kernel32" }
     pub FILE_BEGIN = 0
@@ -1234,7 +1235,7 @@ module windows/winbase {
 // left out, a count written _String_length_(lpString1) + _String_length_(lpString2) + 1: lstrcatA
 // left out, a count written _String_length_(lpString2) + 1: lstrcpyA
 // left out, a count written sizeof(WIN32_FILE_ATTRIBUTE_DATA): GetFileAttributesTransactedA
-// left out, a handle answered through a pointer: AddIntegrityLabelToBoundaryDescriptor, EnableThreadProfiling
+// left out, a handle of the program's written again through a pointer: AddIntegrityLabelToBoundaryDescriptor
 // left out, a list of strings, each and the whole ended by a zero: GetVolumePathNamesForVolumeNameA, SetEnvironmentStringsA
 // left out, a pointer to what the header does not say: AccessCheckByTypeAndAuditAlarmA, AccessCheckByTypeResultListAndAuditAlarmA, AccessCheckByTypeResultListAndAuditAlarmByHandleA, CloseEncryptedFileRaw, CreatePrivateNamespaceA, DeleteFiber, GlobalHandle, LoadModule, LocalHandle, ObjectCloseAuditAlarmA, ObjectDeleteAuditAlarmA, ObjectOpenAuditAlarmA, ObjectPrivilegeAuditAlarmA, OpenPrivateNamespaceA, SetTapeParameters, SwitchToFiber
 // left out, a pointer whose direction the header does not say: FormatMessageA, GetCurrentActCtx, GetFullPathNameTransactedA, LogonUserA, LogonUserExA, OpenEncryptedFileRawA, RegisterWaitForSingleObject

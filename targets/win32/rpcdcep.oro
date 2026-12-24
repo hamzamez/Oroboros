@@ -16,6 +16,7 @@ module windows/rpcdcep {
     pub fn I_RpcNsBindingSetEntryNameA(Binding ∈ rpcdce.RPC_BINDING_HANDLE, EntryNameSyntax ∈ minwindef.DWORD, EntryName ∈ minwindef.BYTE inout) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcNsBindingSetEntryNameA(Binding, EntryNameSyntax, &EntryName) stdcall lib "rpcrt4" }
     pub fn I_RpcServerStartService(Protseq ∈ minwindef.WORD inout, Endpoint ∈ minwindef.WORD inout, IfSpec ∈ rpcdce.RPC_IF_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerStartService(&Protseq, &Endpoint, IfSpec) stdcall lib "rpcrt4" }
     pub fn I_RpcServerCheckClientRestriction(Context ∈ rpcdce.RPC_BINDING_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerCheckClientRestriction stdcall lib "rpcrt4" }
+    pub fn I_RpcBindingCreateNP(ServerName ∈ minwindef.WORD inout, ServiceName ∈ minwindef.WORD inout, NetworkOptions ∈ minwindef.WORD inout) (Binding ∈ Option(rpcdce.RPC_BINDING_HANDLE), r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingCreateNP(&ServerName, &ServiceName, &NetworkOptions, &Binding) stdcall lib "rpcrt4" }
     pub fn I_RpcSsDontSerializeContext() () { host stmt call I_RpcSsDontSerializeContext stdcall lib "rpcrt4" }
     pub fn I_RpcSessionStrictContextHandle() () { host stmt call I_RpcSessionStrictContextHandle stdcall lib "rpcrt4" }
     pub fn I_RpcTurnOnEEInfoPropagation() (r ∈ rpc.RPC_STATUS) { host expr call I_RpcTurnOnEEInfoPropagation stdcall lib "rpcrt4" }
@@ -99,7 +100,6 @@ module windows/rpcdcep {
     pub RpcLastCounter = 12
 }
 // left out, RPC_MESSAGE: it holds an address, and a program has none to give: I_RpcReallocPipeBuffer
-// left out, a handle answered through a pointer: I_RpcBindingCreateNP
 // left out, a pointer to what the header does not say: I_RpcBindingInqSecurityContextKeyInfo, I_RpcServerSubscribeForDisconnectNotification2, I_RpcServerUseProtseq2A, I_RpcServerUseProtseqEp2A, I_RpcSystemHandleTypeSpecificWork
 // left out, a pointer whose direction the header does not say: I_RpcBindingCopy, I_RpcBindingHandleToAsyncHandle, I_RpcBindingInqDynamicEndpointA, I_RpcBindingInqLocalClientPID, I_RpcBindingInqMarshalledTargetInfo, I_RpcBindingInqSecurityContext, I_RpcBindingInqTransportType, I_RpcBindingIsClientLocal, I_RpcBindingToStaticStringBindingW, I_RpcClearMutex, I_RpcDeleteMutex, I_RpcFree, I_RpcFreeBuffer, I_RpcFreePipeBuffer, I_RpcGetBuffer, I_RpcGetBufferWithObject, I_RpcIfInqTransferSyntaxes, I_RpcNegotiateTransferSyntax, I_RpcNsInterfaceExported, I_RpcNsInterfaceUnexported, I_RpcOpenClientProcess, I_RpcReceive, I_RpcRecordCalloutFailure, I_RpcRequestMutex, I_RpcSend, I_RpcSendReceive, I_RpcServerInqLocalConnAddress, I_RpcServerInqRemoteConnAddress, I_RpcServerInqTransportType, I_RpcServerRegisterForwardFunction, I_RpcServerSetAddressChangeFn, I_UuidCreate
 // left out, an address answered through a pointer: I_RpcGetDefaultSD

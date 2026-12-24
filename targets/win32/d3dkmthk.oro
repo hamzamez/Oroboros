@@ -940,5 +940,5 @@ module windows/d3dkmthk {
 // left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU: a struct of no name has a field of bits: D3DKMTWaitForSynchronizationObjectFromCpu
 // left out, D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU: it holds a union no one member of which says it whole: D3DKMTWaitForSynchronizationObjectFromGpu
 // left out, D3DKMT_WAITFORVERTICALBLANKEVENT2: its field ObjectHandleArray is an array of D3DKMT_PTR_TYPE, and only bytes are held inside a record: D3DKMTWaitForVerticalBlankEvent2
-// left out, a handle answered through a pointer: D3DKMTGetPresentQueueEvent
+// left out, a handle of the program's written again through a pointer: D3DKMTGetPresentQueueEvent
 // left out, a table of D3DKMT_HANDLE, and a C table here is of bytes: D3DKMTShareObjects

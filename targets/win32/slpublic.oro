@@ -14,6 +14,7 @@ module windows/slpublic {
     pub set SL_GENUINE_STATE = -2^31..2^31-1
     pub set SL_NONGENUINE_UI_OPTIONS = record { pComponentId ∈ basetsd.ULONG_PTR, hResultUI ∈ winnt.HRESULT }
     repr SL_NONGENUINE_UI_OPTIONS c(cbSize ∈ minwindef.DWORD = size, pComponentId, hResultUI)
+    pub fn SLOpen() (phSLC ∈ Option(HSLC), r ∈ winnt.HRESULT) { host expr call SLOpen(&phSLC) stdcall lib "slc" }
     pub fn SLClose(hSLC ∈ HSLC) (r ∈ winnt.HRESULT) { host expr call SLClose stdcall lib "slc" }
     pub fn SLUninstallProofOfPurchase(hSLC ∈ HSLC, pPKeyId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call SLUninstallProofOfPurchase(hSLC, &pPKeyId) stdcall lib "slc" }
     pub fn SLInstallLicense(hSLC ∈ HSLC, pbLicenseBlob ∈ Array(0..255)) (pLicenseFileId ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(pbLicenseBlob) <= 2^32-1 ensure pbLicenseBlob' == pbLicenseBlob { host expr call SLInstallLicense(hSLC, len(pbLicenseBlob), pbLicenseBlob, &pLicenseFileId) stdcall lib "slc" }
@@ -65,5 +66,4 @@ module windows/slpublic {
     pub SL_GEN_STATE_LAST = 4
 }
 // left out, UTF-16 text: SLDepositOfflineConfirmationId, SLDepositOfflineConfirmationIdEx, SLFireEvent, SLGetApplicationInformation, SLGetGenuineInformation, SLGetLicenseInformation, SLGetPKeyId, SLGetPKeyInformation, SLGetPolicyInformation, SLGetPolicyInformationDWORD, SLGetProductSkuInformation, SLGetReferralInformation, SLGetServerStatus, SLGetServiceInformation, SLGetWindowsInformation, SLGetWindowsInformationDWORD, SLInstallProofOfPurchase, SLQueryLicenseValueFromApp, SLRegisterEvent, SLSetGenuineInformation, SLUnregisterEvent
-// left out, a handle answered through a pointer: SLOpen
 // left out, a pointer whose direction the header does not say: SLAcquireGenuineTicket, SLGenerateOfflineInstallationId, SLGenerateOfflineInstallationIdEx, SLGetInstalledProductKeyIds, SLGetLicense, SLGetLicensingStatusInformation, SLGetSLIDList

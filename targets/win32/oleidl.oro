@@ -5,5 +5,5 @@ module windows/oleidl {
     pub set HOLEMENU = minwindef.HGLOBAL
 }
 // left out, a count written SAL_name: HACCEL_UserMarshal, HACCEL_UserUnmarshal, HGLOBAL_UserMarshal, HGLOBAL_UserUnmarshal, HMENU_UserMarshal, HMENU_UserUnmarshal, HWND_UserMarshal, HWND_UserUnmarshal
-// left out, a handle answered through a pointer: HACCEL_UserFree, HACCEL_UserSize, HGLOBAL_UserFree, HGLOBAL_UserSize, HMENU_UserFree, HMENU_UserSize, HWND_UserFree, HWND_UserSize
+// left out, a handle of the program's written again through a pointer: HACCEL_UserFree, HACCEL_UserSize, HGLOBAL_UserFree, HGLOBAL_UserSize, HMENU_UserFree, HMENU_UserSize, HWND_UserFree, HWND_UserSize
 // left out, only x86_64 has it, and a module here is of both: HACCEL_UserFree64, HACCEL_UserMarshal64, HACCEL_UserSize64, HACCEL_UserUnmarshal64, HGLOBAL_UserFree64, HGLOBAL_UserMarshal64, HGLOBAL_UserSize64, HGLOBAL_UserUnmarshal64, HMENU_UserFree64, HMENU_UserMarshal64, HMENU_UserSize64, HMENU_UserUnmarshal64, HWND_UserFree64, HWND_UserMarshal64, HWND_UserSize64, HWND_UserUnmarshal64

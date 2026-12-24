@@ -2,11 +2,11 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/shlobj {
     use windows/minwindef
-    use windows/shlobj_core as shlobjcore
+    use windows/shlobj_core
     use windows/windef
-    pub fn SHChangeNotifyRegisterThread(status ∈ shlobjcore.SCNRT_STATUS) () { host stmt call SHChangeNotifyRegisterThread stdcall lib "shell32" }
+    pub fn SHChangeNotifyRegisterThread(status ∈ shlobj_core.SCNRT_STATUS) () { host stmt call SHChangeNotifyRegisterThread stdcall lib "shell32" }
     pub fn PathIsSlowA(pszFile ∈ String, dwAttr ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(pszFile) { host expr call PathIsSlowA stdcall lib "shell32" }
-    pub fn SHCreatePropSheetExtArray(hKey ∈ minwindef.HKEY, pszSubKey ∈ Option(ptr), max_iface ∈ minwindef.UINT) (r ∈ Option(shlobjcore.HPSXA)) { host expr call SHCreatePropSheetExtArray stdcall lib "shell32" niche NULL }
+    pub fn SHCreatePropSheetExtArray(hKey ∈ minwindef.HKEY, pszSubKey ∈ Option(ptr), max_iface ∈ minwindef.UINT) (r ∈ Option(shlobj_core.HPSXA)) { host expr call SHCreatePropSheetExtArray stdcall lib "shell32" niche NULL }
     pub FCIDM_TOOLBAR = 40960
     pub FCIDM_STATUS = 40961
     pub IDC_OFFLINE_HAND = 103

@@ -1,6 +1,8 @@
 package emit
 
 import (
+	"maps"
+	"os"
 	"slices"
 	"sort"
 	"strings"
@@ -53,7 +55,12 @@ func TestNamesByModuleIsNamesUnder(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for mod, got := range namesByModule(tg) {
+		by := namesByModule(tg)
+		mods := slices.Sorted(maps.Keys(by))
+		step := max(len(mods)/300, 1) // the browser's 1,400 and Win32's, each scan a walk of all the target declares
+		for i := os.Getpid() % step; i < len(mods); i += step {
+			mod := mods[i]
+			got := by[mod]
 			if want := namesUnder(tg, mod); !slices.Equal(got, want) {
 				t.Errorf("%s: %s: %v, the scan %v", name, mod, got, want)
 			}

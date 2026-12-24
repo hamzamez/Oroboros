@@ -221,9 +221,15 @@ func (p *parser) targetItemAt() (TargetForm, error) {
 func (p *parser) targetDatumAt() (*Term, error) {
 	switch {
 	case p.accept("use"):
-		u := []*Term{Name("use"), Name(p.path())}
+		path := p.path()
+		u := []*Term{Name("use"), Name(path)}
+		// the path is a file's name, as written, and what a module calls it an identifier, spelled as each reference to it is (a program's `use` is so, jparse.go)
+		as := path[strings.LastIndex(path, "/")+1:]
 		if p.accept("as") {
-			u = append(u, Name("as"), Name(p.next().text))
+			as = p.next().text
+			u = append(u, Name("as"), Name(Unspell(as)))
+		} else if Unspell(as) != as && !PlantAliasRaw {
+			u = append(u, Name("as"), Name(Unspell(as)))
 		}
 		return app(u...), nil
 	case goneWord[p.peek().text] != "" && (p.peekN(1).kind == tIdent || p.peekN(1).kind == tQuoted):
@@ -567,7 +573,7 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 		}
 	}
 	if len(outs) > 0 {
-		for k := 0; k < len(parts) && k < len(rnames) && outs[rnames[k]]; k++ {
+		for k := 0; k < len(parts) && k < len(rnames) && outs[Unspell(rnames[k])]; k++ {
 			names = append(names, Unspell(rnames[k]))
 			d.Params = append(d.Params, Binder{Unspell(rnames[k]), p.setDatum(parts[k], "inout")})
 			d.Outs = append(d.Outs, len(d.Params)-1)

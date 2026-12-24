@@ -29,7 +29,7 @@ func TestAStoredInstanceIsKeyedByItsFaults(t *testing.T) {
 		return f, nil, err
 	}
 	read := func() *Func {
-		k, ok := instanceCacheKey(tg, "nat", "sub", "")
+		k, ok := instanceCacheKey(tg, "nat", "sub", "", "")
 		if !ok {
 			t.Fatal("the store cannot key an instance here")
 		}
@@ -52,7 +52,7 @@ func TestAStoredInstanceIsKeyedByItsFaults(t *testing.T) {
 		t.Fatal("sub under PlantNatFault reads as the clean sub: the key does not hold the faults, or the fault changes nothing")
 	}
 	// a failure stored, and read back with its message
-	k, _ := instanceCacheKey(tg, "nat", "no-such-instance", "")
+	k, _ := instanceCacheKey(tg, "nat", "no-such-instance", "", "")
 	fail := func(*depRec) (*Func, *Legality, error) { return nil, nil, errors.New("the instance is not decided") }
 	if _, _, err := cachedBuild(k, true, nil, fail); err == nil {
 		t.Fatal("a failing build answered no failure")
@@ -143,7 +143,7 @@ func TestTheKeyHoldsWhatChangesAnInstance(t *testing.T) {
 		t.Fatal(err)
 	}
 	key := func() string {
-		k, ok := instanceCacheKey(tg, "nat", "sub", "")
+		k, ok := instanceCacheKey(tg, "nat", "sub", "", "")
 		if !ok {
 			t.Fatal("the store cannot key an instance here")
 		}

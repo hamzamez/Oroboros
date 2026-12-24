@@ -4,13 +4,17 @@ module windows/compressapi {
     use windows/basetsd
     use windows/minwindef
     pub set COMPRESSOR_HANDLE = host "COMPRESSOR_HANDLE__*"
+    pub set COMPRESS_ALLOCATION_ROUTINES = record { Allocate ∈ basetsd.ULONG_PTR, Free ∈ basetsd.ULONG_PTR, UserContext ∈ basetsd.ULONG_PTR }
+    repr COMPRESS_ALLOCATION_ROUTINES c(Allocate, Free, UserContext)
     pub set COMPRESS_INFORMATION_CLASS = -2^31..2^31-1
     pub set DECOMPRESSOR_HANDLE = COMPRESSOR_HANDLE
+    pub fn CreateCompressor(Algorithm ∈ minwindef.DWORD, AllocationRoutines ∈ Option(ptr)) (CompressorHandle ∈ Option(COMPRESSOR_HANDLE), r ∈ minwindef.BOOL) { host expr call CreateCompressor(Algorithm, AllocationRoutines, &CompressorHandle) stdcall lib "cabinet" }
     pub fn SetCompressorInformation(CompressorHandle ∈ COMPRESSOR_HANDLE, CompressInformationClass ∈ COMPRESS_INFORMATION_CLASS, CompressInformation ∈ Array(0..255), CompressInformationSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where CompressInformationSize <= len(CompressInformation) ensure CompressInformation' == CompressInformation { host expr call SetCompressorInformation stdcall lib "cabinet" }
     pub fn QueryCompressorInformation(CompressorHandle ∈ COMPRESSOR_HANDLE, CompressInformationClass ∈ COMPRESS_INFORMATION_CLASS, CompressInformation ∈ Array(0..255) inout, CompressInformationSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where CompressInformationSize <= len(CompressInformation) { host expr call QueryCompressorInformation stdcall lib "cabinet" }
     pub fn Compress(CompressorHandle ∈ COMPRESSOR_HANDLE, UncompressedData ∈ Array(0..255), UncompressedDataSize ∈ basetsd.SIZE_T, CompressedBuffer ∈ Array(0..255) inout, CompressedBufferSize ∈ basetsd.SIZE_T) (CompressedDataSize ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) where UncompressedDataSize <= len(UncompressedData) && CompressedBufferSize <= len(CompressedBuffer) ensure UncompressedData' == UncompressedData { host expr call Compress(CompressorHandle, UncompressedData, UncompressedDataSize, CompressedBuffer, CompressedBufferSize, &CompressedDataSize) stdcall lib "cabinet" }
     pub fn ResetCompressor(CompressorHandle ∈ COMPRESSOR_HANDLE) (r ∈ minwindef.BOOL) { host expr call ResetCompressor stdcall lib "cabinet" }
     pub fn CloseCompressor(CompressorHandle ∈ COMPRESSOR_HANDLE) (r ∈ minwindef.BOOL) { host expr call CloseCompressor stdcall lib "cabinet" }
+    pub fn CreateDecompressor(Algorithm ∈ minwindef.DWORD, AllocationRoutines ∈ Option(ptr)) (DecompressorHandle ∈ Option(COMPRESSOR_HANDLE), r ∈ minwindef.BOOL) { host expr call CreateDecompressor(Algorithm, AllocationRoutines, &DecompressorHandle) stdcall lib "cabinet" }
     pub fn SetDecompressorInformation(DecompressorHandle ∈ DECOMPRESSOR_HANDLE, CompressInformationClass ∈ COMPRESS_INFORMATION_CLASS, CompressInformation ∈ Array(0..255), CompressInformationSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where CompressInformationSize <= len(CompressInformation) ensure CompressInformation' == CompressInformation { host expr call SetDecompressorInformation stdcall lib "cabinet" }
     pub fn QueryDecompressorInformation(DecompressorHandle ∈ DECOMPRESSOR_HANDLE, CompressInformationClass ∈ COMPRESS_INFORMATION_CLASS, CompressInformation ∈ Array(0..255) inout, CompressInformationSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where CompressInformationSize <= len(CompressInformation) { host expr call QueryDecompressorInformation stdcall lib "cabinet" }
     pub fn Decompress(DecompressorHandle ∈ DECOMPRESSOR_HANDLE, CompressedData ∈ Array(0..255), CompressedDataSize ∈ basetsd.SIZE_T, UncompressedBuffer ∈ Array(0..255) inout, UncompressedBufferSize ∈ basetsd.SIZE_T) (UncompressedDataSize ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) where CompressedDataSize <= len(CompressedData) && UncompressedBufferSize <= len(UncompressedBuffer) ensure CompressedData' == CompressedData { host expr call Decompress(DecompressorHandle, CompressedData, CompressedDataSize, UncompressedBuffer, UncompressedBufferSize, &UncompressedDataSize) stdcall lib "cabinet" }
@@ -28,4 +32,3 @@ module windows/compressapi {
     pub COMPRESS_INFORMATION_CLASS_BLOCK_SIZE = 1
     pub COMPRESS_INFORMATION_CLASS_LEVEL = 2
 }
-// left out, a handle answered through a pointer: CreateCompressor, CreateDecompressor

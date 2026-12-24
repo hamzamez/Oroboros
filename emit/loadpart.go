@@ -7,9 +7,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"sort"
+	"strconv"
 	"strings"
 	"sync"
+	"unicode"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -18,125 +19,43 @@ import (
 // a graph, f → g where f's text has the path of a module g declares, and D, what is reached from the program's text, is closed under it: a declaration of D is over names of D, and finishing T|D gives what finishing T gives, at D's names
 // (TestAPartOfATargetIsTheWholeAtItsNames asks it of each module of Go's). Go's library is 1.7 MB in 167 files; the median program of the corpus needs a fifth.
 //
-// WHAT IS LEFT OUT IS ONLY WHAT IS SEEN TO BE A MODULE NOBODY MENTIONS: a file is left out where every line at its margin is a `module` of a path with a slash, or an axiom of a set of such a module of its own. A fact A ⊆ B of a set nobody names
-// is of use only between two others, A ⊆ B ⊆ C, and what needs it is refused, so asked of the whole. Any other file holds what belongs to the whole target (a `repr`, a `realize`, the module `go` itself), and is read.
+// THE UNIT IS THE DECLARATION (declpart-2026-12-24). In a module the program's text reaches, a declaration is a node, named by one word, and there is an edge d → e where d's text has e's name as a word: whatever d says of the target it says by names, so what is reached from the
+// words of the program, of the files always read and of the compiler is closed, and more than is needed, since a word is taken for every declaration of that name in the modules opened. A program of Go's strings.Index reads some forty lines of 1,300, and a window's program 200 of Win32's 57,000.
+//
+// WHAT IS LEFT OUT IS ONLY WHAT IS SEEN TO BE OF A MODULE THAT A PATH NAMES: a file of modules, each of a path with a slash, and axioms of their sets. A fact A ⊆ B of a set nobody names is of use only between two others, A ⊆ B ⊆ C, and what needs it is refused, so asked of the whole.
+// Any other file holds what belongs to the whole target (a `repr`, a `realize`, the module `go` itself), and is read.
 //
 // THE COMPILER IS A CLIENT OF THE TARGET TOO: it asks for llvm/isa's divq and adc by name, does with less where a target has none, and says nothing, so with that file left out three programs of 58 on windows were written another way and none was refused. What it names is mentioned by every
 // program (compilerMentions).
 //
 // A REFUSAL IS THE WHOLE TARGET'S. A message may say what else there is, and a program that is refused on a part is asked again of the whole (cmd/gen, cmd/build), so no program is refused for what was left out and no message changes.
 
+// part is what a load reads of the target's folders: the files it leaves out, and of others the text it reads instead of the whole; base names what every program reads, the same for each. Nil is all of it.
+type part struct {
+	without map[string]bool
+	text    map[string]string
+	cut     map[string]bool // the modules left out, whole
+	base    string
+	own     map[string]bool // the words that name what this program alone reads
+	key     string
+}
+
 // LoadTargetFor is LoadTargetLayers restricted to what the program src mentions, or the whole, and whether anything was left out.
 func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Target, bool, error) {
-	var out []string
+	var p *part
 	if !whole && !PlantLoadsWhole {
-		out = unmentioned(src, name, dirs, libDirs)
+		p = partFor(src, name, dirs, libDirs)
 	}
-	if sizeOf(out) < partWorth {
-		out = nil
-	}
-	tg, err := loadLayers(out, name, dirs, libDirs)
-	return tg, len(out) > 0, err
+	tg, err := loadLayers(p, name, dirs, libDirs)
+	return tg, p != nil, err
 }
 
 // PartKey names the part of a target that src mentions, so that programs of one part share its load.
 func PartKey(src, name string, dirs, libDirs []string) string {
-	out := unmentioned(src, name, dirs, libDirs)
-	if sizeOf(out) < partWorth {
-		return ""
+	if p := partFor(src, name, dirs, libDirs); p != nil {
+		return p.key
 	}
-	slices.Sort(out)
-	return fmt.Sprintf("%x", sha256.Sum256([]byte(strings.Join(out, "\n"))))
-}
-
-// partWorth is how much a part leaves out, in bytes, for it to be taken: a quarter of a megabyte, some 60 ms of a load. Go's leaves out 1.2 MB of 1.7. Windows' leaves out 80 KB in 14 files, which no compile was faster for, and has a price: what is stored on disk for a target is stored for each part of
-// it, and the first program of integers of any size on each is 9.5 s where the next is 1.8 s.
-const partWorth = 256 << 10
-
-// sizeOf is the files' sizes together, and the modules'.
-func sizeOf(files []string) (n int64) {
-	blocks := map[string]map[string]string{}
-	for _, f := range files {
-		p, m, block := strings.Cut(f, blockOf)
-		if !block {
-			if i, err := os.Stat(p); err == nil {
-				n += i.Size()
-			}
-			continue
-		}
-		if blocks[p] == nil {
-			b, _ := os.ReadFile(p)
-			blocks[p] = sideBySide(string(b))
-		}
-		n += int64(len(blocks[p][m]))
-	}
-	return n
-}
-
-// A FILE OF MODULES SIDE BY SIDE IS READ MODULE BY MODULE (browser-2026-12-24). A standard of the web is a file of many interfaces, `module browser/Element { … }` after `module browser/Attr { … }`, each
-// said in whole paths and none inside another, so each is a unit of its own as a file of one module is; what they share, the sets and the axioms of `browser`, is in a file always read. What an
-// interface takes from one above it (ADR 0268 item 4) it needs: `axiom Element ⊆ Node` in the module browser is an edge browser/Element → browser/Node.
-
-// blockOf stands between a file and a module of it left out, no character of a path.
-const blockOf = "|"
-
-// sideBySide are the texts of the modules a file declares, where it is modules side by side, each a child of one that no slash is in; nil where it is not.
-func sideBySide(text string) map[string]string {
-	var out map[string]string
-	at, start := "", 0
-	end := func(i int) {
-		if at != "" {
-			out[at] += text[start:i]
-		}
-	}
-	i := 0
-	for l := range strings.Lines(text) {
-		if m, ok := marginModule(l); ok {
-			if strings.Count(m, "/") != 1 {
-				return nil
-			}
-			if out == nil {
-				out = map[string]string{}
-			}
-			end(i)
-			at, start = m, i
-		} else if strings.HasPrefix(l, "axiom ") {
-			return nil
-		}
-		i += len(l)
-	}
-	end(i)
-	if len(out) < 2 {
-		return nil
-	}
-	return out
-}
-
-// marginModule is the module a line at the margin opens.
-func marginModule(l string) (string, bool) {
-	l = strings.TrimPrefix(l, "pub ")
-	if !strings.HasPrefix(l, "module ") {
-		return "", false
-	}
-	f := strings.Fields(l)
-	return strings.Trim(f[1], "`{"), true
-}
-
-// withoutBlocks is a file's text with the modules cut left empty, each line in its place.
-func withoutBlocks(text string, cut map[string]bool) string {
-	var b strings.Builder
-	in := false
-	for l := range strings.Lines(text) {
-		if m, ok := marginModule(l); ok {
-			in = cut[m]
-		}
-		if in {
-			b.WriteString("\n")
-		} else {
-			b.WriteString(l)
-		}
-	}
-	return b.String()
+	return ""
 }
 
 // aboves are the edges browser/Element → browser/Node of the axioms a file's modules at its margin say of their own sets.
@@ -162,6 +81,16 @@ func aboves(text string, up map[string][]string) {
 			up[path(sub)] = append(up[path(sub)], path(u))
 		}
 	}
+}
+
+// marginModule is the module a line at the margin opens.
+func marginModule(l string) (string, bool) {
+	l = strings.TrimPrefix(l, "pub ")
+	if !strings.HasPrefix(l, "module ") {
+		return "", false
+	}
+	f := strings.Fields(l)
+	return strings.Trim(f[1], "`{"), true
 }
 
 // PlantAboveUnread leaves out the modules an axiom takes from (TestAFileOfModulesIsReadModuleByModule).
@@ -224,44 +153,367 @@ var compilerMentions = []string{"big/limb", "big/limb/host", "big/nat", "dbl/e",
 // PlantCompilerUnread leaves out what only the compiler names (TestWhatTheCompilerNamesIsInEveryPart).
 var PlantCompilerUnread bool
 
-// partFile is a file of the target that is modules alone, and the paths its text has.
-type partFile struct {
-	modules  []string // a whole file's, each left out with it
-	path     string   // and blockOf, and the module, where it is one of a file's
-	mentions []string
+// PlantPartOutsideKey keys a stored instance on the part its program loads, as before (TestAnInstanceIsStoredForEveryPart).
+var PlantPartOutsideKey bool
+
+// decl is a declaration of a module, from its first line to the next one's; name is the word that names it, "" for a line kept wherever its module is.
+type decl struct {
+	name     string
+	from, to int
+	kept     bool
+	in       *modText
 }
 
-// unmentioned are the files of the target's folders that declare nothing src needs, sorted.
-func unmentioned(src, name string, dirs, libDirs []string) []string {
-	owner := map[string][]*partFile{} // a module's path to its files, of every layer
-	var apart []*partFile
-	var said []string // of the files always read
-	up := map[string][]string{}
-	file := func(p string) {
-		b, err := os.ReadFile(p)
-		if err != nil {
-			return // the load's to say
-		}
-		text := string(b)
-		ms, only := modulesAlone(text)
-		if !only {
-			said = append(said, mentions(text)...)
-			aboves(text, up)
-			return
-		}
-		if blocks := sideBySide(text); blocks != nil {
-			for m, t := range blocks {
-				f := &partFile{path: p + blockOf + m, mentions: mentions(t)}
-				apart, owner[m] = append(apart, f), append(owner[m], f)
-			}
-			return
-		}
-		f := &partFile{modules: ms, path: p, mentions: mentions(text)}
-		apart = append(apart, f)
-		for _, m := range ms {
-			owner[m] = append(owner[m], f)
+// calls is the C symbol a declaration calls, "" where it calls none: another of the same symbol is typed by it (a family's, ADR 0141).
+func (d *decl) calls() string {
+	_, after, ok := strings.Cut(d.in.file.text[d.from:d.to], " call ")
+	if !ok {
+		return ""
+	}
+	return lastWord(after)
+}
+
+// modText is a module at the margin of a file of modules, with what stands in it.
+type modText struct {
+	path    string
+	file    *partFile
+	from    int
+	to      int
+	decls   []*decl
+	aliases map[string]string // a name of a `use` to its path
+	open    bool
+}
+
+// partFile is a file of modules, read when one of them is opened.
+type partFile struct {
+	path string
+	mods []string
+	text string
+	of   map[string]*modText
+}
+
+// read takes a file apart into its modules and their declarations. It goes by the indentation a file of declarations is written in, a module's items four in from it: where a line is not so, its module is kept as it is, one declaration of no name (TestAPartsDeclarationsAreTheReaders asks the reader of every file).
+func (f *partFile) read() {
+	if f.of != nil {
+		return
+	}
+	f.of = map[string]*modText{}
+	b, err := os.ReadFile(f.path)
+	if err != nil {
+		return // the load's to say
+	}
+	f.text = string(b)
+	var m *modText
+	var d *decl
+	depth := 0 // of the modules open, the margin's 0
+	var axioms []*decl
+	end := func(i int) {
+		if d != nil {
+			d.to, d = i, nil
 		}
 	}
+	add := func(name string, i int) {
+		end(i)
+		if m != nil {
+			d = &decl{name: name, from: i, in: m}
+			m.decls = append(m.decls, d)
+		}
+	}
+	i := 0
+	for l := range strings.Lines(f.text) {
+		at := i
+		i += len(l)
+		t := strings.TrimLeft(l, " ")
+		in := len(l) - len(t)
+		t = strings.TrimRight(t, "\r\n")
+		if t == "" || strings.HasPrefix(t, "//") {
+			continue
+		}
+		if in == 0 {
+			if p, ok := marginModule(l); ok {
+				end(at)
+				if m != nil {
+					m.to = at
+				}
+				if m = f.of[p]; m == nil {
+					m = &modText{path: p, file: f, from: at, aliases: map[string]string{}}
+					f.of[p] = m
+				} else {
+					m = &modText{path: p, file: f, from: at, aliases: m.aliases} // a module written twice in a file: the second is another piece of it
+					f.of[p+"\x00"+strconv.Itoa(at)] = m
+				}
+				depth = 1
+				add("", at)
+				if strings.HasSuffix(t, "}") { // on one line
+					depth = 0
+				}
+				continue
+			}
+			if t == "}" && m != nil {
+				add("", at)
+				end(i)
+				m.to, depth = i, 0
+				continue
+			}
+			if strings.HasPrefix(t, "axiom ") { // of a set of one of the file's modules
+				axioms = append(axioms, &decl{name: declared(t), from: at, to: i})
+			}
+			continue
+		}
+		if m == nil || in > 4*depth {
+			continue // what goes on
+		}
+		w := strings.TrimPrefix(t, "pub ")
+		switch {
+		case t == "}" && in < 4*depth:
+			add("", at)
+			depth = in / 4
+		case in < 4*depth || strings.HasPrefix(w, "}") || strings.HasPrefix(w, ")"):
+			// the end of what stands above, `}` of a host's body
+		case strings.HasPrefix(w, "module "):
+			if strings.HasSuffix(w, "}") { // on one line, it and its members are one
+				add(lastWord(strings.TrimPrefix(w, "module ")), at)
+				continue
+			}
+			add("", at)
+			depth++
+		case strings.HasPrefix(w, "use "):
+			add("", at)
+			u := strings.Fields(strings.ReplaceAll(w, "`", ""))
+			a := u[1][strings.LastIndexByte(u[1], '/')+1:]
+			if len(u) > 3 && u[2] == "as" {
+				a = u[3]
+			}
+			m.aliases[a] = u[1]
+		default:
+			if n := declared(w); n != "" && !(PlantDeclarationRunsOn && len(m.decls)%7 == 0) {
+				add(n, at)
+			}
+		}
+	}
+	end(i)
+	if m != nil && m.to == 0 {
+		m.to = i
+	}
+	for _, a := range axioms { // of a set of one of the file's modules, wherever it stands among them
+		for p, m := range f.of {
+			if m.path == p && strings.Contains(f.text[a.from:a.to], "`"+p+"`.") {
+				a.in = m
+				m.decls = append(m.decls, a)
+				break
+			}
+		}
+	}
+}
+
+// PlantDeclarationRunsOn takes some declarations for the end of the one before (TestAPartsDeclarationsAreTheReaders).
+var PlantDeclarationRunsOn bool
+
+// declared is the word a declaration's first line names, "" where the line begins none.
+func declared(l string) string {
+	word, rest, _ := strings.Cut(l, " ")
+	switch word {
+	case "fn", "set", "axiom", "repr", "notation":
+		if word == "notation" {
+			rest = strings.TrimPrefix(rest, "fn ")
+		}
+		return lastWord(rest)
+	case "where", "ensure", "pure", "throws", "host", "import", "calls", "ordered", "lib", "index":
+		return ""
+	}
+	if strings.HasPrefix(rest, "∈ ") || strings.HasPrefix(rest, "= ") || strings.HasPrefix(rest, ":= ") {
+		return lastWord(l)
+	}
+	return ""
+}
+
+// oneSpelling is a name as a program writes it, `_2d` where a declaration has `-2d`: the two are one name.
+func oneSpelling(w string) string { return strings.ReplaceAll(w, "-", "_") }
+
+// lastWord is the last word of the name a text begins with: Int64 of `go`.Int64, f* of `f*`.
+func lastWord(s string) string {
+	for {
+		var w string
+		if strings.HasPrefix(s, "`") {
+			w, s, _ = strings.Cut(s[1:], "`")
+		} else {
+			i := 0
+			for i < len(s) && !strings.ContainsRune(" (.`=⊆,", rune(s[i])) && s[i] < 0x80 || i < len(s) && s[i] >= 0x80 && !strings.HasPrefix(s[i:], "⊆") && !strings.HasPrefix(s[i:], "∈") {
+				i++
+			}
+			w, s = s[:i], s[i:]
+		}
+		if !strings.HasPrefix(s, ".") {
+			return oneSpelling(w)
+		}
+		s = s[1:]
+	}
+}
+
+// wordsOf gives each word of a text, its lines' comments aside: a name, a name in backquotes whole and by its words, and a path, `go/net`, by each of its.
+func wordsOf(text string, word func(string)) {
+	for l := range strings.Lines(text) {
+		if i := strings.Index(l, "//"); i >= 0 && !strings.Contains(l[:i], `"`) { // after a quote it may be a text's, `"https://…"`
+			l = l[:i]
+		}
+		from := -1
+		quote := -1
+		for i, r := range l {
+			if r == '`' {
+				if quote >= 0 {
+					word(oneSpelling(l[quote:i]))
+					quote = -1
+				} else {
+					quote = i + 1
+				}
+			}
+			if r == '_' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= 0x80 && (unicode.IsLetter(r) || unicode.IsNumber(r)) {
+				if from < 0 {
+					from = i
+				}
+				continue
+			}
+			if from >= 0 {
+				word(l[from:i])
+				from = -1
+			}
+		}
+		if from >= 0 {
+			word(l[from:])
+		}
+	}
+}
+
+// reached is the closure of what texts mention.
+type reached struct {
+	owner   map[string][]*partFile // a module's path to its files, of every layer
+	up      map[string][]string
+	words   map[string]bool
+	asked   map[string]bool
+	waiting map[string][]*decl // the declarations of the modules opened that no word has named
+	says    []func()           // what is left to follow
+	own     map[string]bool    // the words of the declarations kept from here on, nil for none
+}
+
+func (r *reached) text(s string, in *modText) {
+	for _, p := range mentions(s) {
+		r.path(p)
+	}
+	wordsOf(s, func(w string) {
+		if in != nil {
+			if p := in.aliases[w]; p != "" && !PlantPartNotClosed {
+				r.path(p)
+			}
+		}
+		if r.words[w] {
+			return
+		}
+		r.words[w] = true
+		for _, d := range r.waiting[w] {
+			r.keep(d)
+		}
+		delete(r.waiting, w)
+	})
+}
+
+func (r *reached) keep(d *decl) {
+	if d.kept {
+		return
+	}
+	d.kept = true
+	if r.own != nil {
+		r.own[d.name] = true
+	}
+	if !PlantPartNotClosed {
+		r.says = append(r.says, func() {
+			says := d.in.file.text[d.from:d.to]
+			if strings.Contains(says, " call ") { // a symbol of another header's, by the header its module uses (ADR 0141)
+				for _, p := range d.in.aliases {
+					r.path(p)
+				}
+			}
+			r.text(says, d.in)
+		})
+	}
+}
+
+func (r *reached) path(p string) {
+	if r.asked[p] {
+		return
+	}
+	r.asked[p] = true
+	if !PlantAboveUnread {
+		for _, u := range r.up[p] {
+			r.path(u)
+		}
+	}
+	for { // its module's, or the module it is a child of: `go/bufio/Reader` is go/bufio's
+		for _, f := range r.owner[p] {
+			f.read()
+			for _, m := range f.of {
+				if m.path == p && !m.open {
+					r.open(m)
+				}
+			}
+		}
+		// and those it is inside of, whose sets it says by a bare name (`Swap` of go/math/rand in go/math/rand/v2)
+		i := strings.LastIndexByte(p, '/')
+		if i < 0 || len(r.owner[p]) > 0 && PlantOutsideUnread {
+			return
+		}
+		p = p[:i]
+	}
+}
+
+func (r *reached) open(m *modText) {
+	m.open = true
+	whole := slices.Contains(compilerMentions, m.path)
+	for _, d := range m.decls {
+		switch {
+		case d.name == "":
+			d.kept = true
+		case whole || r.words[d.name]:
+			r.keep(d)
+		default:
+			c := d.calls()
+			if c != "" && c != d.name && r.words[c] {
+				r.keep(d)
+				continue
+			}
+			r.waiting[d.name] = append(r.waiting[d.name], d)
+			if c != "" && c != d.name {
+				r.waiting[c] = append(r.waiting[c], d)
+			}
+		}
+	}
+	at := len(r.up)
+	aboves(m.file.text[m.from:m.to], r.up)
+	if len(r.up) > at { // edges from what was asked before
+		for p := range r.asked {
+			if strings.HasPrefix(p, m.path+"/") {
+				for _, u := range r.up[p] {
+					r.path(u)
+				}
+			}
+		}
+	}
+}
+
+func (r *reached) follow() {
+	for len(r.says) > 0 {
+		f := r.says[len(r.says)-1]
+		r.says = r.says[:len(r.says)-1]
+		f()
+	}
+}
+
+// partFor is what src needs of the target's folders, nil where that is all of it.
+func partFor(src, name string, dirs, libDirs []string) *part {
+	r := &reached{owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
+	base := sha256.New() // of what every program reads
+	var files []*partFile
+	var always []string
+	ix := indexOf(dirs)
 	// the target's files and those of each it glues, windows' of win32 and of llvm, on every layer: what one mentions another declares
 	names := []string{name}
 	for i := 0; i < len(names); i++ {
@@ -277,63 +529,118 @@ func unmentioned(src, name string, dirs, libDirs []string) []string {
 				if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 					return nil
 				}
-				file(p)
-				return nil
-			})
-			for _, g := range glued(at) {
-				if !slices.Contains(names, g) && !PlantPartOfItsOwnName {
-					names = append(names, g)
+				ms, text := ix.modules(p, e)
+				if len(ms) > 0 {
+					f := &partFile{path: p, mods: ms}
+					files = append(files, f)
+					for _, m := range ms {
+						r.owner[m] = append(r.owner[m], f)
+					}
+					return nil
 				}
-			}
-		}
-	}
-	if len(apart) == 0 {
-		return nil
-	}
-	said = append(said, programMentions(src, libDirs)...)
-	if !PlantCompilerUnread {
-		said = append(said, compilerMentions...)
-	}
-	kept := map[*partFile]bool{}
-	asked := map[string]bool{}
-	for len(said) > 0 {
-		p := said[len(said)-1]
-		said = said[:len(said)-1]
-		if asked[p] {
-			continue
-		}
-		asked[p] = true
-		if !PlantAboveUnread {
-			said = append(said, up[p]...)
-		}
-		for { // its module's, or the module it is a child of: `go/bufio/Reader` is go/bufio's
-			for _, f := range owner[p] {
-				if !kept[f] {
-					kept[f] = true
-					if !PlantPartNotClosed {
-						said = append(said, f.mentions...)
+				if text == "" {
+					b, _ := os.ReadFile(p)
+					text = string(b)
+				}
+				always = append(always, text)
+				fmt.Fprintf(base, "%s\x00%d\x00%s", p, len(text), text)
+				aboves(text, r.up)
+				for _, g := range glued(text) {
+					if !slices.Contains(names, g) && !PlantPartOfItsOwnName {
+						names = append(names, g)
 					}
 				}
-			}
-			// and those it is inside of, whose sets it says by a bare name (`Swap` of go/math/rand in go/math/rand/v2)
-			i := strings.LastIndexByte(p, '/')
-			if i < 0 || len(owner[p]) > 0 && PlantOutsideUnread {
-				break
-			}
-			p = p[:i]
+				return nil
+			})
 		}
 	}
-	var out []string
-	for _, f := range apart {
-		if !kept[f] {
-			out = append(out, f.path)
-			for _, m := range f.modules {
-				out = append(out, f.path+blockOf+m)
-			}
+	ix.save()
+	if len(files) == 0 {
+		return nil
+	}
+	mine, fragments := programTexts(src, libDirs)
+	for _, t := range append(always, fragments...) {
+		r.text(t, nil)
+	}
+	for _, t := range fragments {
+		fmt.Fprintf(base, "\x00%d\x00%s", len(t), t)
+	}
+	if !PlantCompilerUnread {
+		for _, m := range compilerMentions {
+			r.path(m)
 		}
 	}
-	sort.Strings(out)
+	r.follow()
+	out := &part{without: map[string]bool{}, text: map[string]string{}, cut: map[string]bool{}, own: map[string]bool{}}
+	for _, f := range files {
+		if t := f.said(); t != "" {
+			fmt.Fprintf(base, "%s\x00%d\x00%s", f.path, len(t), t)
+		}
+	}
+	out.base = fmt.Sprintf("%x", base.Sum(nil))
+	r.own = out.own
+	for _, t := range mine {
+		r.text(t, nil)
+	}
+	r.follow()
+	key := sha256.New()
+	fmt.Fprintf(key, "%s", out.base)
+	for _, f := range files {
+		for _, m := range f.mods {
+			if f.of == nil || f.of[m] == nil || !f.of[m].open {
+				out.cut[m] = true
+			}
+		}
+		t := f.said()
+		if t == "" {
+			out.without[f.path] = true
+			continue
+		}
+		out.text[f.path] = t
+		fmt.Fprintf(key, "%s\x00%d\x00%s", f.path, len(t), t)
+	}
+	out.key = fmt.Sprintf("%x", key.Sum(nil))
 	return out
+}
+
+// said is the file's text with each declaration nobody named left empty, each line in its place, and "" where none of its modules is open.
+func (f *partFile) said() string {
+	if f.of == nil {
+		return ""
+	}
+	type span struct{ from, to int }
+	var gone []span
+	open := false
+	for _, m := range f.of {
+		if !m.open {
+			gone = append(gone, span{m.from, m.to})
+			continue
+		}
+		open = true
+		for _, d := range m.decls {
+			if !d.kept {
+				gone = append(gone, span{d.from, d.to})
+			}
+		}
+	}
+	if !open {
+		return ""
+	}
+	slices.SortFunc(gone, func(a, b span) int { return a.from - b.from })
+	var b strings.Builder
+	i := 0
+	for _, g := range gone {
+		if g.from < i {
+			continue // a module's, with an axiom of its own
+		}
+		b.WriteString(f.text[i:g.from])
+		for range strings.Count(f.text[g.from:g.to], "\n") {
+			b.WriteByte('\n')
+		}
+		i = g.to
+	}
+	b.WriteString(f.text[i:])
+	return b.String()
 }
 
 // PlantOutsideUnread leaves out a module's enclosing ones, as before: a program of go/math/rand/v2 alone was refused, naming Swap (TestAPartThatIsNotClosedIsSeen).
@@ -342,25 +649,18 @@ var PlantOutsideUnread bool
 // PlantPartOfItsOwnName reads what the target's own files mention and nothing of what it glues (TestAPartThatIsNotClosedIsSeen).
 var PlantPartOfItsOwnName bool
 
-// glued are the targets a target's files, at a folder or a file, say they glue.
-func glued(at string) (out []string) {
-	filepath.WalkDir(at, func(p string, e fs.DirEntry, err error) error {
-		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
-			return nil
-		}
-		b, _ := os.ReadFile(p)
-		for l := range strings.Lines(string(b)) {
-			if f := strings.Fields(l); len(f) >= 2 && l[0] == 'g' && f[0] == "glue" {
-				for _, g := range f[1:] {
-					if strings.HasPrefix(g, "//") {
-						break
-					}
-					out = append(out, strings.Trim(g, ",;"))
+// glued are the targets a target's file says it glues.
+func glued(text string) (out []string) {
+	for l := range strings.Lines(text) {
+		if f := strings.Fields(l); len(f) >= 2 && l[0] == 'g' && f[0] == "glue" {
+			for _, g := range f[1:] {
+				if strings.HasPrefix(g, "//") {
+					break
 				}
+				out = append(out, strings.Trim(g, ",;"))
 			}
 		}
-		return nil
-	})
+	}
 	return out
 }
 
@@ -410,9 +710,8 @@ func mentions(text string) []string {
 	return out
 }
 
-// programMentions are the paths of the program's text, of each module along libDirs it uses and they use, and of every fragment there, which a load reads whatever the program says.
-func programMentions(src string, libDirs []string) []string {
-	var out []string
+// programTexts are the program's text and those of each module along libDirs it uses and they use; and apart, the fragments there, which a load reads whatever the program says.
+func programTexts(src string, libDirs []string) (mine, fragments []string) {
 	read := map[string]bool{}
 	var text func(s string)
 	file := func(p string) {
@@ -425,7 +724,7 @@ func programMentions(src string, libDirs []string) []string {
 		}
 	}
 	text = func(s string) {
-		out = append(out, mentions(s)...)
+		mine = append(mine, s)
 		for l := range strings.Lines(s) {
 			f := strings.Fields(l)
 			if len(f) < 2 || f[0] != "use" {
@@ -439,7 +738,6 @@ func programMentions(src string, libDirs []string) []string {
 			}
 		}
 	}
-	file(src)
 	for _, d := range libDirs {
 		if d == "" {
 			continue
@@ -453,5 +751,7 @@ func programMentions(src string, libDirs []string) []string {
 			return nil
 		})
 	}
-	return out
+	fragments, mine = mine, nil
+	file(src)
+	return mine, fragments
 }

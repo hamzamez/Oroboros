@@ -50,6 +50,8 @@ module windows/processthreadsapi {
     pub fn SetProcessShutdownParameters(dwLevel ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetProcessShutdownParameters stdcall lib "kernel32" }
     pub fn GetProcessVersion(ProcessId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetProcessVersion stdcall lib "kernel32" }
     pub fn SetThreadToken(Thread ∈ Option(ptr), Token ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call SetThreadToken stdcall lib "advapi32" }
+    pub fn OpenProcessToken(ProcessHandle ∈ winnt.HANDLE, DesiredAccess ∈ minwindef.DWORD) (TokenHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call OpenProcessToken(ProcessHandle, DesiredAccess, &TokenHandle) stdcall lib "advapi32" }
+    pub fn OpenThreadToken(ThreadHandle ∈ winnt.HANDLE, DesiredAccess ∈ minwindef.DWORD, OpenAsSelf ∈ minwindef.BOOL) (TokenHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call OpenThreadToken(ThreadHandle, DesiredAccess, OpenAsSelf, &TokenHandle) stdcall lib "advapi32" }
     pub fn SetPriorityClass(hProcess ∈ winnt.HANDLE, dwPriorityClass ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetPriorityClass stdcall lib "kernel32" }
     pub fn GetPriorityClass(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GetPriorityClass stdcall lib "kernel32" }
     pub fn SetThreadStackGuarantee(StackSizeInBytes ∈ minwindef.ULONG inout) (r ∈ minwindef.BOOL) { host expr call SetThreadStackGuarantee(&StackSizeInBytes) stdcall lib "kernel32" }
@@ -135,7 +137,7 @@ module windows/processthreadsapi {
 }
 // left out, CONTEXT: it differs between x86_64 and i686: GetThreadContext, SetThreadContext
 // left out, UTF-16 text: SetThreadDescription
-// left out, a pointer whose direction the header does not say: GetSystemCpuSetInformation, GetThreadDescription, InitializeProcThreadAttributeList, OpenProcessToken, OpenThreadToken
+// left out, a pointer whose direction the header does not say: GetSystemCpuSetInformation, GetThreadDescription, InitializeProcThreadAttributeList
 // left out, a table of GROUP_AFFINITY, and a C table here is of bytes: GetProcessDefaultCpuSetMasks, GetThreadSelectedCpuSetMasks, SetProcessDefaultCpuSetMasks, SetThreadSelectedCpuSetMasks
 // left out, a table of PROCESS_DYNAMIC_EH_CONTINUATION_TARGET, and a C table here is of bytes: SetProcessDynamicEHContinuationTargets
 // left out, a table of PROCESS_DYNAMIC_ENFORCED_ADDRESS_RANGE, and a C table here is of bytes: SetProcessDynamicEnforcedCetCompatibleRanges

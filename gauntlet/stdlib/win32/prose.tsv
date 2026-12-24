@@ -6,11 +6,14 @@ consoleapi2.CreateConsoleScreenBuffer	niche	-1	its page: INVALID_HANDLE_VALUE wh
 fileapi.CreateDirectory2A	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 fileapi.FindFirstChangeNotificationA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 fileapi.FindFirstFileExA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
+handleapi.DuplicateHandle	sal	lpTargetHandle _Out_	its page: "A pointer to a variable that receives the duplicate handle"; it may be NULL, and the duplicate then belongs to nobody here
 icmpapi.Icmp6CreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 icmpapi.IcmpCreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 ktmw32.OpenTransactionManagerById	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 minwinbase.OVERLAPPED	kept		the host writes it until the operation it was given to is done, which is after the call has answered
 minwinbase.SECURITY_ATTRIBUTES	size	nLength	its page: "The size, in bytes, of this structure"
+processthreadsapi.OpenProcessToken	sal	TokenHandle _Out_	its page: a pointer to a handle that identifies the newly opened access token when the function returns
+processthreadsapi.OpenThreadToken	sal	TokenHandle _Out_	its page: a pointer to a variable that receives the handle to the newly opened access token
 processthreadsapi.STARTUPINFOA	size	cb	its page: "The size of the structure, in bytes", and its example sets it
 psapi.K32GetPerformanceInfo	sal	pPerformanceInformation _Out_	its page: "a pointer to a PERFORMANCE_INFORMATION structure that receives the performance information"
 psapi.PERFORMANCE_INFORMATION	size	cb	its page: "The size of this structure, in bytes"

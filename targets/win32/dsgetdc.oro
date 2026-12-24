@@ -9,6 +9,9 @@ module windows/dsgetdc {
     pub fn DsDeregisterDnsHostRecordsA_null(DomainGuid ∈ Option(ptr), DsaGuid ∈ Option(ptr), DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(DnsHostName) { host expr call DsDeregisterDnsHostRecordsA(NULL, NULL, DomainGuid, DsaGuid, DnsHostName) stdcall lib "netapi32" }
     pub fn DsDeregisterDnsHostRecordsA_DomainGuid(ServerName ∈ String, DnsDomainName ∈ String, DomainGuid ∈ guiddef.GUID, DsaGuid ∈ Option(ptr), DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(DnsDomainName) && nulfree(DnsHostName) { host expr call DsDeregisterDnsHostRecordsA(ServerName, DnsDomainName, &DomainGuid, DsaGuid, DnsHostName) stdcall lib "netapi32" }
     pub fn DsDeregisterDnsHostRecordsA_DsaGuid(ServerName ∈ String, DnsDomainName ∈ String, DomainGuid ∈ Option(ptr), DsaGuid ∈ guiddef.GUID, DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(DnsDomainName) && nulfree(DnsHostName) { host expr call DsDeregisterDnsHostRecordsA(ServerName, DnsDomainName, DomainGuid, &DsaGuid, DnsHostName) stdcall lib "netapi32" }
+    pub fn DsGetDcOpenA(DnsName ∈ String, OptionFlags ∈ minwindef.ULONG, SiteName ∈ String, DomainGuid ∈ Option(ptr), DnsForestName ∈ String, DcFlags ∈ minwindef.ULONG) (RetGetDcContext ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DnsName) && nulfree(SiteName) && nulfree(DnsForestName) { host expr call DsGetDcOpenA(DnsName, OptionFlags, SiteName, DomainGuid, DnsForestName, DcFlags, &RetGetDcContext) stdcall lib "netapi32" }
+    pub fn DsGetDcOpenA_null(DnsName ∈ String, OptionFlags ∈ minwindef.ULONG, DomainGuid ∈ Option(ptr), DcFlags ∈ minwindef.ULONG) (RetGetDcContext ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DnsName) { host expr call DsGetDcOpenA(DnsName, OptionFlags, NULL, DomainGuid, NULL, DcFlags, &RetGetDcContext) stdcall lib "netapi32" }
+    pub fn DsGetDcOpenA_DomainGuid(DnsName ∈ String, OptionFlags ∈ minwindef.ULONG, SiteName ∈ String, DomainGuid ∈ guiddef.GUID, DnsForestName ∈ String, DcFlags ∈ minwindef.ULONG) (RetGetDcContext ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where nulfree(DnsName) && nulfree(SiteName) && nulfree(DnsForestName) { host expr call DsGetDcOpenA(DnsName, OptionFlags, SiteName, &DomainGuid, DnsForestName, DcFlags, &RetGetDcContext) stdcall lib "netapi32" }
     pub fn DsGetDcCloseW(GetDcContextHandle ∈ winnt.HANDLE) () { host stmt call DsGetDcCloseW stdcall lib "netapi32" }
     pub DS_FORCE_REDISCOVERY = 1
     pub DS_DIRECTORY_SERVICE_REQUIRED = 16
@@ -76,7 +79,6 @@ module windows/dsgetdc {
     pub DS_OPEN_VALID_FLAGS = 38081
 }
 // left out, UTF-16 text: DsMergeForestTrustInformationW
-// left out, a handle answered through a pointer: DsGetDcOpenA
 // left out, a pointer whose direction the header does not say: DsEnumerateDomainTrustsA, DsGetDcNameA, DsGetDcNextA, DsGetDcSiteCoverageA, DsGetForestTrustInformationW, DsGetSiteNameA
 // left out, a table of SOCKET_ADDRESS, and a C table here is of bytes: DsAddressToSiteNamesA, DsAddressToSiteNamesExA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsAddressToSiteNamesExW, DsAddressToSiteNamesW, DsDeregisterDnsHostRecordsW, DsEnumerateDomainTrustsW, DsGetDcNameW, DsGetDcNextW, DsGetDcOpenW, DsGetDcSiteCoverageW, DsGetSiteNameW, DsValidateSubnetNameW

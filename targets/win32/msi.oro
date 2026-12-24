@@ -120,7 +120,9 @@ module windows/msi {
     pub fn MsiGetShortcutTargetA(szShortcutPath ∈ String, szProductCode ∈ Array(0..255) inout, szFeatureId ∈ Array(0..255) inout, szComponentCode ∈ Array(0..255) inout) (r ∈ minwindef.UINT) where nulfree(szShortcutPath) && len(szProductCode) >= 39 && len(szFeatureId) >= 39 && len(szComponentCode) >= 39 { host expr call MsiGetShortcutTargetA stdcall lib "msi" }
     pub fn MsiIsProductElevatedA(szProduct ∈ String) (pfElevated ∈ minwindef.BOOL, r ∈ minwindef.UINT) where nulfree(szProduct) { host expr call MsiIsProductElevatedA(szProduct, &pfElevated) stdcall lib "msi" }
     pub fn MsiNotifySidChangeA(pOldSid ∈ String, pNewSid ∈ String) (r ∈ minwindef.UINT) where nulfree(pOldSid) && nulfree(pNewSid) { host expr call MsiNotifySidChangeA stdcall lib "msi" }
+    pub fn MsiBeginTransactionA(szName ∈ String, dwTransactionAttributes ∈ minwindef.DWORD) (phTransactionHandle ∈ MSIHANDLE, phChangeOfOwnerEvent ∈ Option(winnt.HANDLE), r ∈ minwindef.UINT) where nulfree(szName) { host expr call MsiBeginTransactionA(szName, dwTransactionAttributes, &phTransactionHandle, &phChangeOfOwnerEvent) stdcall lib "msi" }
     pub fn MsiEndTransaction(dwTransactionState ∈ minwindef.DWORD) (r ∈ minwindef.UINT) { host expr call MsiEndTransaction stdcall lib "msi" }
+    pub fn MsiJoinTransaction(hTransactionHandle ∈ MSIHANDLE, dwTransactionAttributes ∈ minwindef.DWORD) (phChangeOfOwnerEvent ∈ Option(winnt.HANDLE), r ∈ minwindef.UINT) { host expr call MsiJoinTransaction(hTransactionHandle, dwTransactionAttributes, &phChangeOfOwnerEvent) stdcall lib "msi" }
     pub MAX_GUID_CHARS = 38
     pub MAX_FEATURE_CHARS = 38
     pub MSIASSEMBLYINFO_NETASSEMBLY = 0
@@ -274,7 +276,6 @@ module windows/msi {
     pub MSITRANSACTIONSTATE_COMMIT = 1
 }
 // left out, MSIFILEHASHINFO: its field dwData is an array of ULONG, and only bytes are held inside a record: MsiGetFileHashA
-// left out, a handle answered through a pointer: MsiBeginTransactionA, MsiJoinTransaction
 // left out, a pointer whose direction the header does not say: MsiGetFileSignatureInformationA, MsiGetPatchFileListA
 // left out, a table of MSIPATCHSEQUENCEINFOA, and a C table here is of bytes: MsiDetermineApplicablePatchesA, MsiDeterminePatchSequenceA
 // left out, it answers an address: MsiSetExternalUIA

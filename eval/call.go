@@ -39,8 +39,13 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	args := append([]Val(nil), as...)
 	// AN OUT PARAMETER IS A RESULT (ADR 0131): a call of the declared arity less its out-results has each filled, `out T`;
 	// core.PlantOutsUnfilled leaves them for the caller, here as in core's fillOuts (TestASegmentIsPassed)
+	maybe := map[int]string{} // the out results that are Options, by argument, with their elements' types
 	if cells && len(cd.Outs) > 0 && len(args) == cd.NArgs-len(cd.Outs) && !core.PlantOutsUnfilled {
 		for _, s := range cd.OutSets {
+			if x := core.OptionElem(s); x != "" { // a handle the host may leave NULL
+				s = x
+				maybe[len(args)] = x
+			}
 			args = append(args, out{s})
 		}
 	}
@@ -217,6 +222,10 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		if ty := outSets[o.v]; ty != "" && !PlantOutsSetUnknown {
 			if !strings.HasPrefix(ty, "int") && !PlantOutsTableUntyped {
 				e.b.Declare(got.v, ty) // the host's own type, as an answer's is: a byte of a []byte is read as a byte, and go.Ints goes where a box is asked
+			}
+			if x := maybe[outAt[k]]; x != "" && !PlantOutHandleNeverNull {
+				val = append(val, e.retraction(got, x))
+				continue
 			}
 			val = append(val, e.known(got.v, ty))
 			continue
@@ -1841,6 +1850,9 @@ func (e *ev) wholeCell(name, ty, declared string) {
 		}
 	}
 }
+
+// PlantOutHandleNeverNull reads a handle a host wrote as one, whatever it is: OpenProcessToken of no process then answers 'some(NULL) (TestAHandleAHostWritesMayBeNone).
+var PlantOutHandleNeverNull bool
 
 // PlantOutsSetBelieved believes what a host wrote is of the set the program named, as before (TestAnOutCellIsOfAWholeType).
 var PlantOutsSetBelieved bool

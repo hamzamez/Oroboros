@@ -18,6 +18,7 @@ module windows/ntsecapi {
     repr TRUSTED_DOMAIN_INFORMATION_EX c(Name, FlatName, Sid, TrustDirection, TrustType, TrustAttributes)
     pub set TRUSTED_INFORMATION_CLASS = -2^31..2^31-1
     pub fn LsaDeregisterLogonProcess(LsaHandle ∈ winnt.HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaDeregisterLogonProcess stdcall lib "secur32" }
+    pub fn LsaConnectUntrusted() (LsaHandle ∈ Option(winnt.HANDLE), r ∈ bcrypt.NTSTATUS) { host expr call LsaConnectUntrusted(&LsaHandle) stdcall lib "secur32" }
     pub fn LsaFreeMemory(Buffer ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaFreeMemory stdcall lib "advapi32" }
     pub fn LsaClose(ObjectHandle ∈ LSA_HANDLE) (r ∈ bcrypt.NTSTATUS) { host expr call LsaClose stdcall lib "advapi32" }
     pub fn LsaSetDomainInformationPolicy(PolicyHandle ∈ LSA_HANDLE, InformationClass ∈ POLICY_DOMAIN_INFORMATION_CLASS, Buffer ∈ Option(ptr)) (r ∈ bcrypt.NTSTATUS) { host expr call LsaSetDomainInformationPolicy stdcall lib "advapi32" }
@@ -605,7 +606,6 @@ module windows/ntsecapi {
 // left out, LSA_STRING: it holds an address, and a program has none to give: LsaLogonUser, LsaLookupAuthenticationPackage, LsaRegisterLogonProcess
 // left out, LSA_UNICODE_STRING: it holds an address, and a program has none to give: LsaLookupNames, LsaLookupNames2, LsaOpenTrustedDomainByName, LsaQueryForestTrustInformation, LsaQueryForestTrustInformation2, LsaQueryTrustedDomainInfoByName, LsaRetrievePrivateData, LsaSetForestTrustInformation, LsaSetForestTrustInformation2, LsaSetTrustedDomainInfoByName, LsaStorePrivateData
 // left out, TRUSTED_DOMAIN_INFORMATION_EX: it holds an address, and a program has none to give: LsaCreateTrustedDomainEx
-// left out, a handle answered through a pointer: LsaConnectUntrusted
 // left out, a pointer to what the header does not say: AuditFree, LsaFreeReturnBuffer, LsaSetInformationPolicy
 // left out, a pointer whose direction the header does not say: AuditEnumerateCategories, AuditEnumerateSubCategories, AuditLookupCategoryNameA, AuditLookupSubCategoryNameA, AuditQuerySecurity, LsaCallAuthenticationPackage, LsaGetAppliedCAPIDs
 // left out, a table of AUDIT_POLICY_INFORMATION, and a C table here is of bytes: AuditSetSystemPolicy

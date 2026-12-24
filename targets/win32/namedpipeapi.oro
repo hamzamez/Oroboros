@@ -3,6 +3,7 @@
 module windows/namedpipeapi {
     use windows/minwindef
     use windows/winnt
+    pub fn CreatePipe(lpPipeAttributes ∈ Option(ptr), nSize ∈ minwindef.DWORD) (hReadPipe ∈ Option(winnt.HANDLE), hWritePipe ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call CreatePipe(&hReadPipe, &hWritePipe, lpPipeAttributes, nSize) stdcall lib "kernel32" }
     pub fn ConnectNamedPipe(hNamedPipe ∈ winnt.HANDLE, lpOverlapped ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ConnectNamedPipe stdcall lib "kernel32" }
     pub fn DisconnectNamedPipe(hNamedPipe ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DisconnectNamedPipe stdcall lib "kernel32" }
     pub fn SetNamedPipeHandleState(hNamedPipe ∈ winnt.HANDLE, lpMode ∈ Option(ptr), lpMaxCollectionCount ∈ Option(ptr), lpCollectDataTimeout ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetNamedPipeHandleState stdcall lib "kernel32" }
@@ -14,5 +15,4 @@ module windows/namedpipeapi {
     pub fn ImpersonateNamedPipeClient(hNamedPipe ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ImpersonateNamedPipeClient stdcall lib "advapi32" }
     pub fn GetNamedPipeInfo(hNamedPipe ∈ winnt.HANDLE) (lpFlags ∈ minwindef.DWORD, lpOutBufferSize ∈ minwindef.DWORD, lpInBufferSize ∈ minwindef.DWORD, lpMaxInstances ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetNamedPipeInfo(hNamedPipe, &lpFlags, &lpOutBufferSize, &lpInBufferSize, &lpMaxInstances) stdcall lib "kernel32" }
 }
-// left out, a handle answered through a pointer: CreatePipe
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CallNamedPipeW, CreateNamedPipeW, GetNamedPipeClientComputerNameW, GetNamedPipeHandleStateW, WaitNamedPipeW

@@ -224,5 +224,5 @@ module windows/ncrypt {
     pub NCRYPT_PQ_PRIVATE_BLOB_MAGIC = 1380995408
 }
 // left out, UTF-16 text: NCryptCreatePersistedKey, NCryptDeriveKey, NCryptExportKey, NCryptGetProperty, NCryptImportKey, NCryptIsAlgSupported, NCryptOpenKey, NCryptSetProperty
-// left out, a handle answered through a pointer: NCryptNotifyChangeKey
+// left out, a handle of the program's written again through a pointer: NCryptNotifyChangeKey
 // left out, a pointer whose direction the header does not say: NCryptEnumAlgorithms, NCryptEnumKeys, NCryptEnumStorageProviders, NCryptFreeBuffer

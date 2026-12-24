@@ -18,5 +18,5 @@ module windows/davclnt {
     pub CancelRequest = 2
 }
 // left out, UTF-16 text: DavCancelConnectionsToServer, DavGetExtendedError, DavGetHTTPFromUNCPath, DavGetTheLockOwnerOfTheFile, DavGetUNCFromHTTPPath, DavInvalidateCache
-// left out, a handle answered through a pointer: DavAddConnection
+// left out, a handle of the program's written again through a pointer: DavAddConnection
 // left out, it is given a function, and SAL does not say until when the host calls it: DavRegisterAuthCallback

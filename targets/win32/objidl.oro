@@ -57,7 +57,7 @@ module windows/objidl {
     pub ForcedShutdown = 1
 }
 // left out, a count written SAL_name: CLIPFORMAT_UserMarshal, CLIPFORMAT_UserUnmarshal, HBITMAP_UserMarshal, HBITMAP_UserUnmarshal, HDC_UserMarshal, HDC_UserUnmarshal, HICON_UserMarshal, HICON_UserUnmarshal, SNB_UserMarshal, SNB_UserUnmarshal, STGMEDIUM_UserMarshal, STGMEDIUM_UserUnmarshal
-// left out, a handle answered through a pointer: HBITMAP_UserFree, HBITMAP_UserSize, HDC_UserFree, HDC_UserSize, HICON_UserFree, HICON_UserSize
+// left out, a handle of the program's written again through a pointer: HBITMAP_UserFree, HBITMAP_UserSize, HDC_UserFree, HDC_UserSize, HICON_UserFree, HICON_UserSize
 // left out, an address answered through a pointer: SNB_UserFree, SNB_UserSize
 // left out, only x86_64 has it, and a module here is of both: CLIPFORMAT_UserFree64, CLIPFORMAT_UserMarshal64, CLIPFORMAT_UserSize64, CLIPFORMAT_UserUnmarshal64, HBITMAP_UserFree64, HBITMAP_UserMarshal64, HBITMAP_UserSize64, HBITMAP_UserUnmarshal64, HDC_UserFree64, HDC_UserMarshal64, HDC_UserSize64, HDC_UserUnmarshal64, HICON_UserFree64, HICON_UserMarshal64, HICON_UserSize64, HICON_UserUnmarshal64, SNB_UserFree64, SNB_UserMarshal64, SNB_UserSize64, SNB_UserUnmarshal64, STGMEDIUM_UserFree64, STGMEDIUM_UserMarshal64, STGMEDIUM_UserSize64, STGMEDIUM_UserUnmarshal64
 // left out, uSTGMEDIUM: it holds a union no one member of which says it whole: STGMEDIUM_UserFree, STGMEDIUM_UserSize

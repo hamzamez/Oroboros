@@ -9,6 +9,7 @@ module windows/winsafer {
     pub fn SaferGetPolicyInformation(dwScopeId ∈ minwindef.DWORD, SaferPolicyInfoClass ∈ SAFER_POLICY_INFO_CLASS, InfoBuffer ∈ Array(0..255) inout) (InfoBufferRetSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(InfoBuffer) <= 2^32-1 { host expr call SaferGetPolicyInformation(dwScopeId, SaferPolicyInfoClass, len(InfoBuffer), InfoBuffer, &InfoBufferRetSize, NULL) stdcall lib "advapi32" }
     pub fn SaferSetPolicyInformation(dwScopeId ∈ minwindef.DWORD, SaferPolicyInfoClass ∈ SAFER_POLICY_INFO_CLASS, InfoBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(InfoBuffer) <= 2^32-1 ensure InfoBuffer' == InfoBuffer { host expr call SaferSetPolicyInformation(dwScopeId, SaferPolicyInfoClass, len(InfoBuffer), InfoBuffer, NULL) stdcall lib "advapi32" }
     pub fn SaferCloseLevel(hLevelHandle ∈ SAFER_LEVEL_HANDLE) (r ∈ minwindef.BOOL) { host expr call SaferCloseLevel stdcall lib "advapi32" }
+    pub fn SaferComputeTokenFromLevel(LevelHandle ∈ SAFER_LEVEL_HANDLE, InAccessToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD, lpReserved ∈ Option(ptr)) (OutAccessToken ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call SaferComputeTokenFromLevel(LevelHandle, InAccessToken, &OutAccessToken, dwFlags, lpReserved) stdcall lib "advapi32" }
     pub fn SaferGetLevelInformation(LevelHandle ∈ SAFER_LEVEL_HANDLE, dwInfoType ∈ SAFER_OBJECT_INFO_CLASS, lpQueryBuffer ∈ Array(0..255) inout) (lpdwOutBufferSize ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpQueryBuffer) <= 2^32-1 { host expr call SaferGetLevelInformation(LevelHandle, dwInfoType, lpQueryBuffer, len(lpQueryBuffer), &lpdwOutBufferSize) stdcall lib "advapi32" }
     pub fn SaferSetLevelInformation(LevelHandle ∈ SAFER_LEVEL_HANDLE, dwInfoType ∈ SAFER_OBJECT_INFO_CLASS, lpQueryBuffer ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpQueryBuffer) <= 2^32-1 ensure lpQueryBuffer' == lpQueryBuffer { host expr call SaferSetLevelInformation(LevelHandle, dwInfoType, lpQueryBuffer, len(lpQueryBuffer)) stdcall lib "advapi32" }
     pub SAFER_SCOPEID_MACHINE = 1
@@ -75,6 +76,5 @@ module windows/winsafer {
     pub SaferIdentityTypeCertificate = 4
 }
 // left out, UTF-16 text: SaferRecordEventLogEntry, SaferiIsExecutableFileType
-// left out, a handle answered through a pointer: SaferComputeTokenFromLevel
 // left out, a pointer whose direction the header does not say: SaferCreateLevel
 // left out, a table of SAFER_CODE_PROPERTIES_V2, and a C table here is of bytes: SaferIdentifyLevel

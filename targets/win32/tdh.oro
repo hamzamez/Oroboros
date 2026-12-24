@@ -20,6 +20,7 @@ module windows/tdh {
     pub fn TdhEnumerateProviderFieldInformation(pGuid ∈ guiddef.GUID, EventFieldType ∈ EVENT_FIELD_TYPE, pBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ TDHSTATUS) where pBufferSize <= len(pBuffer) { host expr call TdhEnumerateProviderFieldInformation(&pGuid, EventFieldType, pBuffer, &pBufferSize) stdcall lib "tdh" }
     pub fn TdhLoadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhLoadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
     pub fn TdhUnloadManifestFromMemory(pData ∈ Array(0..255)) (r ∈ TDHSTATUS) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call TdhUnloadManifestFromMemory(pData, len(pData)) stdcall lib "tdh" }
+    pub fn TdhOpenDecodingHandle() (Handle ∈ Option(winnt.HANDLE), r ∈ TDHSTATUS) { host expr call TdhOpenDecodingHandle(&Handle) stdcall lib "tdh" }
     pub fn TdhSetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT) (r ∈ TDHSTATUS) { host expr call TdhSetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
     pub fn TdhGetDecodingParameter(Handle ∈ TDH_HANDLE, TdhContext ∈ TDH_CONTEXT inout) (r ∈ TDHSTATUS) { host expr call TdhGetDecodingParameter(Handle, &TdhContext) stdcall lib "tdh" }
     pub fn TdhGetWppMessage(Handle ∈ TDH_HANDLE, EventRecord ∈ evntrace.PEVENT_RECORD, BufferSize ∈ minwindef.ULONG inout, Buffer ∈ Array(0..255) inout) (r ∈ TDHSTATUS) where BufferSize <= len(Buffer) { host expr call TdhGetWppMessage(Handle, EventRecord, &BufferSize, Buffer) stdcall lib "tdh" }
@@ -160,7 +161,6 @@ module windows/tdh {
 }
 // left out, TRACE_EVENT_INFO: a struct of no name has a field of bits: TdhFormatProperty
 // left out, UTF-16 text: TdhGetEventMapInformation, TdhGetWppProperty, TdhLoadManifest, TdhLoadManifestFromBinary, TdhUnloadManifest
-// left out, a handle answered through a pointer: TdhOpenDecodingHandle
 // left out, a table of PAYLOAD_FILTER_PREDICATE, and a C table here is of bytes: TdhCreatePayloadFilter
 // left out, a table of TDH_CONTEXT, and a C table here is of bytes: TdhEnumerateProviderFilters, TdhGetEventInformation, TdhGetProperty, TdhGetPropertySize
 // left out, a table of addresses: TdhAggregatePayloadFilters

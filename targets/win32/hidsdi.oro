@@ -9,6 +9,7 @@ module windows/hidsdi {
     repr HIDD_ATTRIBUTES c(Size, VendorID, ProductID, VersionNumber)
     pub fn HidD_GetAttributes(HidDeviceObject ∈ winnt.HANDLE) (Attributes ∈ HIDD_ATTRIBUTES, r ∈ winnt.BOOLEAN) { host expr call HidD_GetAttributes(HidDeviceObject, &Attributes) stdcall lib "hid" }
     pub fn HidD_GetHidGuid() (HidGuid ∈ guiddef.GUID) { host stmt call HidD_GetHidGuid(&HidGuid) stdcall lib "hid" }
+    pub fn HidD_GetPreparsedData(HidDeviceObject ∈ winnt.HANDLE) (PreparsedData ∈ Option(hidpi.PHIDP_PREPARSED_DATA), r ∈ winnt.BOOLEAN) { host expr call HidD_GetPreparsedData(HidDeviceObject, &PreparsedData) stdcall lib "hid" }
     pub fn HidD_FreePreparsedData(PreparsedData ∈ hidpi.PHIDP_PREPARSED_DATA) (r ∈ winnt.BOOLEAN) { host expr call HidD_FreePreparsedData stdcall lib "hid" }
     pub fn HidD_FlushQueue(HidDeviceObject ∈ winnt.HANDLE) (r ∈ winnt.BOOLEAN) { host expr call HidD_FlushQueue stdcall lib "hid" }
     pub fn HidD_GetConfiguration(HidDeviceObject ∈ winnt.HANDLE, Configuration ∈ Array(0..255) inout) (r ∈ winnt.BOOLEAN) where len(Configuration) <= 2^32-1 { host expr call HidD_GetConfiguration(HidDeviceObject, Configuration, len(Configuration)) stdcall lib "hid" }
@@ -26,4 +27,3 @@ module windows/hidsdi {
     pub fn HidD_GetSerialNumberString(HidDeviceObject ∈ winnt.HANDLE, Buffer ∈ Array(0..255) inout) (r ∈ winnt.BOOLEAN) where len(Buffer) <= 2^32-1 { host expr call HidD_GetSerialNumberString(HidDeviceObject, Buffer, len(Buffer)) stdcall lib "hid" }
     pub fn HidD_GetMsGenreDescriptor(HidDeviceObject ∈ winnt.HANDLE, Buffer ∈ Array(0..255) inout) (r ∈ winnt.BOOLEAN) where len(Buffer) <= 2^32-1 { host expr call HidD_GetMsGenreDescriptor(HidDeviceObject, Buffer, len(Buffer)) stdcall lib "hid" }
 }
-// left out, a handle answered through a pointer: HidD_GetPreparsedData

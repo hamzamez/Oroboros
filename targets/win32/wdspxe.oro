@@ -11,6 +11,7 @@ module windows/wdspxe {
     repr PXE_PROVIDER c(uSizeOfStruct, pwszName, pwszFilePath, bIsCritical, uIndex)
     pub set PXE_PROVIDER_ATTRIBUTE = 0..2^32-1
     pub set PXE_SEVERITY = 0..2^32-1
+    pub fn PxeProviderEnumFirst() (phEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call PxeProviderEnumFirst(&phEnum) stdcall lib "wdspxe" }
     pub fn PxeProviderEnumClose(hEnum ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call PxeProviderEnumClose stdcall lib "wdspxe" }
     pub fn PxeAsyncRecvDone(hClientRequest ∈ winnt.HANDLE, Action ∈ PXE_BOOT_ACTION) (r ∈ minwindef.DWORD) { host expr call PxeAsyncRecvDone stdcall lib "wdspxe" }
     pub fn PxeProviderSetAttribute(hProvider ∈ winnt.HANDLE, Attribute ∈ PXE_PROVIDER_ATTRIBUTE, pParameterBuffer ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pParameterBuffer) <= 2^32-1 ensure pParameterBuffer' == pParameterBuffer { host expr call PxeProviderSetAttribute(hProvider, Attribute, pParameterBuffer, len(pParameterBuffer)) stdcall lib "wdspxe" }
@@ -67,7 +68,6 @@ module windows/wdspxe {
 // left out, PXE_ADDRESS: it holds a union no one member of which says it whole: PxeSendReply
 // left out, PXE_PROVIDER: it holds an address, and a program has none to give: PxeProviderFreeInfo
 // left out, UTF-16 text: PxeProviderQueryIndex, PxeProviderRegister, PxeProviderUnRegister, PxeTraceV
-// left out, a handle answered through a pointer: PxeProviderEnumFirst
 // left out, a pointer to what the header does not say: PxePacketFree, PxeRegisterCallback
 // left out, a pointer whose direction the header does not say: PxeDhcpGetOptionValue, PxeDhcpGetVendorOptionValue, PxeDhcpv6GetOptionValue, PxeDhcpv6GetVendorOptionValue
 // left out, a table of PXE_DHCPV6_NESTED_RELAY_MESSAGE, and a C table here is of bytes: PxeDhcpv6CreateRelayRepl, PxeDhcpv6ParseRelayForw

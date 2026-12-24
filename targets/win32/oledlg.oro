@@ -20,6 +20,8 @@ module windows/oledlg {
     repr OLEUIOBJECTPROPSA c(cbStruct ∈ minwindef.DWORD = size, dwFlags, lpPS, dwObject, lpObjInfo, dwLink, lpLinkInfo, lpGP, lpVP, lpLP)
     pub set OLEUIPASTESPECIALA = record { dwFlags ∈ minwindef.DWORD, hWndOwner ∈ Option(windef.HWND), lpszCaption ∈ basetsd.ULONG_PTR, lpfnHook ∈ basetsd.ULONG_PTR, lCustData ∈ minwindef.LPARAM, hInstance ∈ Option(minwindef.HINSTANCE), lpszTemplate ∈ basetsd.ULONG_PTR, hResource ∈ Option(minwindef.HRSRC), lpSrcDataObj ∈ basetsd.ULONG_PTR, arrPasteEntries ∈ basetsd.ULONG_PTR, cPasteEntries ∈ minwindef.INT, arrLinkTypes ∈ basetsd.ULONG_PTR, cLinkTypes ∈ minwindef.INT, cClsidExclude ∈ minwindef.UINT, lpClsidExclude ∈ basetsd.ULONG_PTR, nSelectedIndex ∈ minwindef.INT, fLink ∈ minwindef.BOOL, hMetaPict ∈ Option(minwindef.HGLOBAL), sizel ∈ windef.SIZE }
     repr OLEUIPASTESPECIALA c(cbStruct ∈ minwindef.DWORD = size, dwFlags, hWndOwner, lpszCaption, lpfnHook, lCustData, hInstance, lpszTemplate, hResource, lpSrcDataObj, arrPasteEntries, cPasteEntries, arrLinkTypes, cLinkTypes, cClsidExclude, lpClsidExclude, nSelectedIndex, fLink, hMetaPict, sizel)
+    pub fn OleUIAddVerbMenuA(lpOleObj ∈ Option(ptr), lpszShortType ∈ String, hMenu ∈ windef.HMENU, uPos ∈ minwindef.UINT, uIDVerbMin ∈ minwindef.UINT, uIDVerbMax ∈ minwindef.UINT, bAddConvert ∈ minwindef.BOOL, idConvert ∈ minwindef.UINT) (lphMenu ∈ Option(windef.HMENU), r ∈ minwindef.BOOL) where nulfree(lpszShortType) { host expr call OleUIAddVerbMenuA(lpOleObj, lpszShortType, hMenu, uPos, uIDVerbMin, uIDVerbMax, bAddConvert, idConvert, &lphMenu) stdcall lib "oledlg" }
+    pub fn OleUIAddVerbMenuA_null(lpOleObj ∈ Option(ptr), hMenu ∈ windef.HMENU, uPos ∈ minwindef.UINT, uIDVerbMin ∈ minwindef.UINT, uIDVerbMax ∈ minwindef.UINT, bAddConvert ∈ minwindef.BOOL, idConvert ∈ minwindef.UINT) (lphMenu ∈ Option(windef.HMENU), r ∈ minwindef.BOOL) { host expr call OleUIAddVerbMenuA(lpOleObj, NULL, hMenu, uPos, uIDVerbMin, uIDVerbMax, bAddConvert, idConvert, &lphMenu) stdcall lib "oledlg" }
     pub fn OleUICanConvertOrActivateAs(rClsid ∈ guiddef.GUID, fIsLinkedObject ∈ minwindef.BOOL, wFormat ∈ minwindef.WORD) (r ∈ minwindef.BOOL) { host expr call OleUICanConvertOrActivateAs(&rClsid, fIsLinkedObject, wFormat) stdcall lib "oledlg" }
     pub IDC_OLEUIHELP = 99
     pub IDC_IO_CREATENEW = 2100
@@ -316,6 +318,5 @@ module windows/oledlg {
 // left out, OLEUIOBJECTPROPSA: it holds an address, and a program has none to give: OleUIObjectPropertiesA
 // left out, OLEUIPASTESPECIALA: it holds an address, and a program has none to give: OleUIPasteSpecialA
 // left out, a COM interface: OleUIUpdateLinksA
-// left out, a handle answered through a pointer: OleUIAddVerbMenuA
 // left out, it takes any number of arguments: OleUIPromptUserA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): OleUIAddVerbMenuW, OleUIBusyW, OleUIChangeIconW, OleUIChangeSourceW, OleUIConvertW, OleUIEditLinksW, OleUIInsertObjectW, OleUIObjectPropertiesW, OleUIPasteSpecialW, OleUIPromptUserW, OleUIUpdateLinksW

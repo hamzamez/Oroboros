@@ -20,6 +20,8 @@ module windows/bluetoothapis {
     pub set HBLUETOOTH_RADIO_FIND = winnt.HANDLE
     pub set SDP_ELEMENT_DATA = record { type ∈ bthsdpdef.SDP_TYPE, specificType ∈ bthsdpdef.SDP_SPECIFICTYPE, LowPart ∈ winnt.ULONGLONG, HighPart ∈ winnt.LONGLONG }
     repr SDP_ELEMENT_DATA c(type, specificType, LowPart, HighPart)
+    pub fn BluetoothFindFirstRadio(pbtfrp ∈ BLUETOOTH_FIND_RADIO_PARAMS) (phRadio ∈ Option(winnt.HANDLE), r ∈ Option(HBLUETOOTH_RADIO_FIND)) { host expr call BluetoothFindFirstRadio(&pbtfrp, &phRadio) stdcall lib "bluetoothapis" niche NULL }
+    pub fn BluetoothFindNextRadio(hFind ∈ HBLUETOOTH_RADIO_FIND) (phRadio ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call BluetoothFindNextRadio(hFind, &phRadio) stdcall lib "bluetoothapis" }
     pub fn BluetoothFindRadioClose(hFind ∈ HBLUETOOTH_RADIO_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindRadioClose stdcall lib "bluetoothapis" }
     pub fn BluetoothFindDeviceClose(hFind ∈ HBLUETOOTH_DEVICE_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindDeviceClose stdcall lib "bluetoothapis" }
     pub fn BluetoothRemoveDevice(pAddress ∈ BLUETOOTH_ADDRESS_STRUCT) (r ∈ minwindef.DWORD) { host expr call BluetoothRemoveDevice(&pAddress) stdcall lib "bluetoothapis" }
@@ -27,6 +29,8 @@ module windows/bluetoothapis {
     pub fn BluetoothIsDiscoverable(hRadio ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call BluetoothIsDiscoverable stdcall lib "bluetoothapis" }
     pub fn BluetoothEnableIncomingConnections(hRadio ∈ Option(winnt.HANDLE), fEnabled ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call BluetoothEnableIncomingConnections stdcall lib "bluetoothapis" }
     pub fn BluetoothIsConnectable(hRadio ∈ Option(winnt.HANDLE)) (r ∈ minwindef.BOOL) { host expr call BluetoothIsConnectable stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthentication(pbtdi ∈ Option(ptr), pfnCallback ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandle ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthentication(pbtdi, &phRegHandle, pfnCallback, pvParam) stdcall lib "bluetoothapis" }
+    pub fn BluetoothRegisterForAuthenticationEx(pbtdiIn ∈ Option(ptr), pfnCallbackIn ∈ Option(ptr), pvParam ∈ Option(ptr)) (phRegHandleOut ∈ Option(HBLUETOOTH_AUTHENTICATION_REGISTRATION), r ∈ minwindef.DWORD) { host expr call BluetoothRegisterForAuthenticationEx(pbtdiIn, &phRegHandleOut, pfnCallbackIn, pvParam) stdcall lib "bluetoothapis" }
     pub fn BluetoothUnregisterAuthentication(hRegHandle ∈ HBLUETOOTH_AUTHENTICATION_REGISTRATION) (r ∈ minwindef.BOOL) { host expr call BluetoothUnregisterAuthentication stdcall lib "bluetoothapis" }
     pub fn BluetoothSdpGetElementData(pSdpStream ∈ Array(0..255)) (pData ∈ SDP_ELEMENT_DATA, r ∈ minwindef.DWORD) where len(pSdpStream) <= 2^32-1 ensure pSdpStream' == pSdpStream { host expr call BluetoothSdpGetElementData(pSdpStream, len(pSdpStream), &pData) stdcall lib "bluetoothapis" }
     pub fn BluetoothSdpGetAttributeValue(pRecordStream ∈ Array(0..255), usAttributeId ∈ minwindef.USHORT) (pAttributeData ∈ SDP_ELEMENT_DATA, r ∈ minwindef.DWORD) where len(pRecordStream) <= 2^32-1 ensure pRecordStream' == pRecordStream { host expr call BluetoothSdpGetAttributeValue(pRecordStream, len(pRecordStream), usAttributeId, &pAttributeData) stdcall lib "bluetoothapis" }
@@ -63,6 +67,6 @@ module windows/bluetoothapis {
 // left out, BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothSetLocalServiceInfo
 // left out, BLUETOOTH_RADIO_INFO: its field szName is an array of UTF-16, and only bytes are held inside a record: BluetoothGetRadioInfo
 // left out, UTF-16 text: BluetoothSdpGetString
-// left out, a handle answered through a pointer: BluetoothFindFirstRadio, BluetoothFindNextRadio, BluetoothRegisterForAuthentication, BluetoothRegisterForAuthenticationEx, BluetoothSdpGetContainerElementData
+// left out, a handle of the program's written again through a pointer: BluetoothSdpGetContainerElementData
 // left out, it is given a function, and SAL does not say until when the host calls it: BluetoothSdpEnumAttributes
 // left out, it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169): BluetoothAuthenticateDevice, BluetoothAuthenticateDeviceEx, BluetoothAuthenticateMultipleDevices, BluetoothDisplayDeviceProperties, BluetoothSelectDevices, BluetoothSelectDevicesFree

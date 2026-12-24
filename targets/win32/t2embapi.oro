@@ -103,6 +103,6 @@ module windows/t2embapi {
 }
 // left out, TTVALIDATIONTESTSPARAMS: it holds an address, and a program has none to give: TTRunValidationTests
 // left out, TTVALIDATIONTESTSPARAMSEX: it holds an address, and a program has none to give: TTRunValidationTestsEx
-// left out, a handle answered through a pointer: TTGetNewFontName, TTLoadEmbeddedFont
+// left out, a handle of the program's written again through a pointer: TTGetNewFontName
 // left out, a table of USHORT, and a C table here is of bytes: TTCharToUnicode
-// left out, it is given a function, and SAL does not say until when the host calls it: TTEmbedFont, TTEmbedFontEx, TTEmbedFontFromFileA, TTGetEmbeddedFontInfo
+// left out, it is given a function, and SAL does not say until when the host calls it: TTEmbedFont, TTEmbedFontEx, TTEmbedFontFromFileA, TTGetEmbeddedFontInfo, TTLoadEmbeddedFont

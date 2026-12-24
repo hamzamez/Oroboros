@@ -27,7 +27,7 @@ module windows/processenv {
     use windows/minwindef
     use windows/winnt
     pub fn SetStdHandle(nStdHandle ∈ minwindef.DWORD, hHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SetStdHandle stdcall lib "kernel32" }
-    pub fn SetStdHandleEx(nStdHandle ∈ minwindef.DWORD, hHandle ∈ winnt.HANDLE, phPrevValue ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetStdHandleEx stdcall lib "kernel32" }
+    pub fn SetStdHandleEx(nStdHandle ∈ minwindef.DWORD, hHandle ∈ winnt.HANDLE) (phPrevValue ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call SetStdHandleEx(nStdHandle, hHandle, &phPrevValue) stdcall lib "kernel32" }
     pub fn SetEnvironmentVariableA(lpName ∈ String, lpValue ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpName) && nulfree(lpValue) { host expr call SetEnvironmentVariableA stdcall lib "kernel32" }
     pub fn SetEnvironmentVariableA_null(lpName ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpName) { host expr call SetEnvironmentVariableA(lpName, NULL) stdcall lib "kernel32" }
     pub fn ExpandEnvironmentStringsA(lpSrc ∈ String, lpDst ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where nulfree(lpSrc) && len(lpDst) <= 2^32-1 { host expr call ExpandEnvironmentStringsA(lpSrc, lpDst, len(lpDst)) stdcall lib "kernel32" }

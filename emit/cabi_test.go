@@ -152,6 +152,9 @@ func TestAnOutParameterIsAResult(t *testing.T) {
 	if !ok || len(q.Args) != 2 || len(q.Outs) != 1 || q.Outs[0] != 1 {
 		t.Errorf("k.G: want two parameters, the second the out-result's cell, Outs [1]; got %v %v (%v)", q.Args, q.Outs, ok)
 	}
+	if _, err := loadCDecl(t, `    fn G(h ∈ ptr) (n_x ∈ 0..2^32-1, r ∈ -2^31..2^31-1) { host expr call G(h, &n_x) stdcall }`); err != nil { // windows-2026-12-24
+		t.Errorf("an out-result whose name has a `_`: %v", err)
+	}
 	for _, c := range []struct{ what, decl, reason string }{
 		{"the out-result after the C result", `    fn G(h ∈ ptr) (r ∈ -2^31..2^31-1, n ∈ 0..2^32-1) { host expr call G(h, &n) }`, "lead the result tuple"},
 		{"the symbol quoted", `    fn G(h ∈ ptr) (ptr) { host expr call "G"(h) }`, "as C writes it"},

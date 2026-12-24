@@ -77,11 +77,11 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 	return loadLayers(nil, name, dirs, libDirs...)
 }
 
-// loadLayers is LoadTargetLayers of the files but those left out (loadpart.go).
-func loadLayers(without []string, name string, dirs []string, libDirs ...[]string) (*Target, error) {
+// loadLayers is LoadTargetLayers of a part (loadpart.go).
+func loadLayers(of *part, name string, dirs []string, libDirs ...[]string) (*Target, error) {
 	if !LoadAlone && !PlantProgramsFolderKeyed && len(dirs) > 1 && len(libDirs) == 1 && len(libDirs[0]) > 1 && dirs[0] == libDirs[0][0] && saysNothing(dirs[0], dirs[1:]) {
 		lib := libDirs[0][1:]
-		if tg, err := loadLayers(without, name, dirs[1:], lib); err == nil && tg.asksNothingOf(dirs[0]) {
+		if tg, err := loadLayers(of, name, dirs[1:], lib); err == nil && tg.asksNothingOf(dirs[0]) {
 			tg.LibDirs, tg.OwnLibs = slices.Clone(libDirs[0]), nil
 			tg.ownLibs(dirs)
 			return tg, nil
@@ -91,8 +91,12 @@ func loadLayers(without []string, name string, dirs []string, libDirs ...[]strin
 	for _, lds := range libDirs {
 		roots = append(roots, lds...)
 	}
-	return memoLoad(fmt.Sprintf("layers\x00%s\x00%q\x00%q\x00%q", name, dirs, libDirs, without), roots,
-		func() (*Target, error) { return loadLayersWithout(without, name, dirs, libDirs...) })
+	key := ""
+	if of != nil {
+		key = of.key
+	}
+	return memoLoad(fmt.Sprintf("layers\x00%s\x00%q\x00%q\x00%s", name, dirs, libDirs, key), roots,
+		func() (*Target, error) { return loadPart(of, name, dirs, libDirs...) })
 }
 
 // A PROGRAM'S FOLDER THAT SAYS NOTHING OF ITS TARGET IS NO PART OF THE LOAD. It is on both search paths, before the rest, and a load reads it in three ways: as a layer, for a folder or a file of a target's name; for the

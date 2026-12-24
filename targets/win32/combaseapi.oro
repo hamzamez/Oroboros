@@ -19,6 +19,7 @@ module windows/combaseapi {
     pub fn CoGetContextToken() (pToken ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call CoGetContextToken(&pToken) stdcall lib "ole32" }
     pub fn CoGetApartmentType() (pAptType ∈ objidlbase.APTTYPE, pAptQualifier ∈ objidlbase.APTTYPEQUALIFIER, r ∈ winnt.HRESULT) { host expr call CoGetApartmentType(&pAptType, &pAptQualifier) stdcall lib "ole32" }
     pub fn CoDecodeProxy(dwClientPid ∈ minwindef.DWORD, ui64ProxyAddress ∈ basetsd.UINT64) (pServerInformation ∈ ServerInformation, r ∈ winnt.HRESULT) { host expr call CoDecodeProxy(dwClientPid, ui64ProxyAddress, &pServerInformation) stdcall lib "ole32" }
+    pub fn CoIncrementMTAUsage() (pCookie ∈ Option(CO_MTA_USAGE_COOKIE), r ∈ winnt.HRESULT) { host expr call CoIncrementMTAUsage(&pCookie) stdcall lib "ole32" }
     pub fn CoDecrementMTAUsage(Cookie ∈ CO_MTA_USAGE_COOKIE) (r ∈ winnt.HRESULT) { host expr call CoDecrementMTAUsage stdcall lib "ole32" }
     pub fn CoAllowUnmarshalerCLSID(clsid ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call CoAllowUnmarshalerCLSID(&clsid) stdcall lib "ole32" }
     pub fn CoRevokeClassObject(dwRegister ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CoRevokeClassObject stdcall lib "ole32" }
@@ -78,7 +79,6 @@ module windows/combaseapi {
 // left out, SAL says _GrouP_ of a pointer, and no more: CoTaskMemFree
 // left out, UTF-16 text: CLSIDFromProgID, CLSIDFromProgIDEx, CLSIDFromString, CoInvalidateRemoteMachineBindings, CoRegisterDeviceCatalog, IIDFromString, StringFromGUID2
 // left out, a COM interface: CoCopyProxy, CoDisconnectObject, CoGetInterfaceAndReleaseStream, CoGetMarshalSizeMax, CoGetStdMarshalEx, CoIsHandlerConnected, CoLockObjectExternal, CoMarshalHresult, CoMarshalInterThreadInterfaceInStream, CoMarshalInterface, CoQueryProxyBlanket, CoRegisterActivationFilter, CoRegisterClassObject, CoRegisterSurrogate, CoReleaseMarshalData, CoSetProxyBlanket, CoUnmarshalHresult, CoUnmarshalInterface, GetHGlobalFromStream, RoGetAgileReference
-// left out, a handle answered through a pointer: CoIncrementMTAUsage
 // left out, a pointer whose direction the header does not say: CoCreateFreeThreadedMarshaler, CoCreateInstance, CoGetCallContext, CoGetCancelObject, CoGetClassObject, CoGetDefaultContext, CoGetMalloc, CoGetObjectContext, CoGetStandardMarshal, CoQueryAuthenticationServices, CoQueryClientBlanket, CoSwitchCallContext, CreateStreamOnHGlobal, ProgIDFromCLSID, StringFromCLSID, StringFromIID
 // left out, a table of MULTI_QI, and a C table here is of bytes: CoCreateInstanceEx, CoCreateInstanceFromApp
 // left out, a table of PROPVARIANT, and a C table here is of bytes: FreePropVariantArray

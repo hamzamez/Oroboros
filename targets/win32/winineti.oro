@@ -41,6 +41,7 @@ module windows/winineti {
     pub fn InternetShowSecurityInfoByURL(lpszURL ∈ String, hwndParent ∈ windef.HWND) (r ∈ minwindef.BOOL) where nulfree(lpszURL) { host expr call InternetShowSecurityInfoByURL stdcall lib "wininet" }
     pub fn InternetFortezzaCommand(dwCommand ∈ minwindef.DWORD, hwnd ∈ windef.HWND, dwReserved ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) where dwReserved == 0 { host expr call InternetFortezzaCommand stdcall lib "wininet" }
     pub fn InternetQueryFortezzaStatus(dwReserved ∈ basetsd.DWORD_PTR) (pdwStatus ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where dwReserved == 0 { host expr call InternetQueryFortezzaStatus(&pdwStatus, dwReserved) stdcall lib "wininet" }
+    pub fn HttpPushEnable(hRequest ∈ wininet.HINTERNET, pTransportSetting ∈ HTTP_PUSH_TRANSPORT_SETTING) (phWait ∈ Option(HTTP_PUSH_WAIT_HANDLE), r ∈ minwindef.DWORD) { host expr call HttpPushEnable(hRequest, &pTransportSetting, &phWait) stdcall lib "wininet" }
     pub fn HttpPushWait(hWait ∈ HTTP_PUSH_WAIT_HANDLE, eType ∈ HTTP_PUSH_WAIT_TYPE) (pNotificationStatus ∈ HTTP_PUSH_NOTIFICATION_STATUS, r ∈ minwindef.DWORD) { host expr call HttpPushWait(hWait, eType, &pNotificationStatus) stdcall lib "wininet" }
     pub fn HttpPushClose(hWait ∈ HTTP_PUSH_WAIT_HANDLE) () { host stmt call HttpPushClose stdcall lib "wininet" }
     pub fn IsUrlCacheEntryExpiredA(lpszUrlName ∈ String, dwFlags ∈ minwindef.DWORD, pftLastModified ∈ minwindef.FILETIME inout) (r ∈ minwindef.BOOL) where nulfree(lpszUrlName) { host expr call IsUrlCacheEntryExpiredA(lpszUrlName, dwFlags, &pftLastModified) stdcall lib "wininet" }
@@ -75,6 +76,7 @@ module windows/winineti {
     pub fn UrlCacheGetGlobalLimit(limitType ∈ URL_CACHE_LIMIT_TYPE) (pullLimit ∈ winnt.ULONGLONG, r ∈ minwindef.DWORD) { host expr call UrlCacheGetGlobalLimit(limitType, &pullLimit) stdcall lib "wininet" }
     pub fn UrlCacheSetGlobalLimit(limitType ∈ URL_CACHE_LIMIT_TYPE, ullLimit ∈ winnt.ULONGLONG) (r ∈ minwindef.DWORD) { host expr call UrlCacheSetGlobalLimit stdcall lib "wininet" }
     pub fn UrlCacheReloadSettings() (r ∈ minwindef.DWORD) { host expr call UrlCacheReloadSettings stdcall lib "wininet" }
+    pub fn UrlCacheFindFirstEntry(pwszPrefix ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwFilter ∈ minwindef.DWORD, GroupId ∈ wininet.GROUPID) (pCacheEntryInfo ∈ URLCACHE_ENTRY_INFO, phFind ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call UrlCacheFindFirstEntry(pwszPrefix, dwFlags, dwFilter, GroupId, &pCacheEntryInfo, &phFind) stdcall lib "wininet" }
     pub fn UrlCacheFindNextEntry(hFind ∈ winnt.HANDLE) (pCacheEntryInfo ∈ URLCACHE_ENTRY_INFO, r ∈ minwindef.DWORD) { host expr call UrlCacheFindNextEntry(hFind, &pCacheEntryInfo) stdcall lib "wininet" }
     pub fn UrlCacheServer() (r ∈ minwindef.DWORD) { host expr call UrlCacheServer stdcall lib "wininet" }
     pub fn IsHostInProxyBypassList(tScheme ∈ wininet.INTERNET_SCHEME, lpszHost ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpszHost) <= 2^32-1 ensure lpszHost' == lpszHost { host expr call IsHostInProxyBypassList(tScheme, lpszHost, len(lpszHost)) stdcall lib "wininet" }
@@ -466,7 +468,6 @@ module windows/winineti {
 // left out, URLCACHE_ENTRY_INFO: it holds an address, and a program has none to give: UrlCacheFreeEntryInfo
 // left out, UTF-16 text: AppCacheCheckManifest, AppCacheCreateAndCommitFile, AppCacheDeleteGroup, AppCacheDeleteIEGroup, AppCacheGetFallbackUrl, AppCacheLookup, CommitUrlCacheEntryBinaryBlob, CreateUrlCacheEntryExW, GetUrlCacheEntryBinaryBlob, HttpGetServerCredentials, InternetConvertUrlFromWireToWideChar, InternetGetProxyForUrl, UrlCacheContainerSetEntryMaximumAge, UrlCacheCreateContainer, UrlCacheGetEntryInfo, UrlCacheRetrieveEntryFile, UrlCacheRetrieveEntryStream, UrlCacheUpdateEntryExtraData
 // left out, WININET_PROXY_INFO_LIST: it holds an address, and a program has none to give: InternetFreeProxyInfoList
-// left out, a handle answered through a pointer: HttpPushEnable, UrlCacheFindFirstEntry
 // left out, a pointer to what the header does not say: UrlCacheReadEntryStream
 // left out, a pointer whose direction the header does not say: AppCacheDuplicateHandle, AppCacheGetManifestUrl, HttpDuplicateDependencyHandle, HttpGetTunnelSocket, HttpOpenDependencyHandle, UrlCacheGetContentPaths
 // left out, a table of addresses: UrlCacheCheckEntriesExist

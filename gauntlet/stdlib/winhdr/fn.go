@@ -365,7 +365,10 @@ func (d *decl) pointee(i int, c class) string {
 		}
 		return d.m.ref(d.mod, c.Mod, c.Name)
 	case cHandle:
-		out("a handle answered through a pointer")
+		if d.dirs[i].Out && !d.dirs[i].In { // NULL where the host wrote none
+			return "Option(" + d.m.ref(d.mod, c.Mod, c.Name) + ")"
+		}
+		out("a handle of the program's written again through a pointer")
 	case cPtr, cCOM, cFunc:
 		out("an address answered through a pointer")
 	case cVoid:
@@ -487,7 +490,11 @@ func (d *decl) parameter(i int) {
 			return
 		}
 		if p.K == cHandle {
-			out("a handle answered through a pointer")
+			a := d.answer(n)
+			d.outs = append(d.outs, a+" ∈ Option("+m.ref(d.mod, p.Mod, p.Name)+")")
+			d.arg("&" + a)
+			d.plain = false
+			return
 		}
 		if p.K == cCOM || p.K == cPtr && m.classOf(p.To).K == cCOM {
 			out("a COM interface")
@@ -632,9 +639,9 @@ func (m *Model) callback(from string, c class) string {
 	return m.ref(from, c.Mod, c.Name)
 }
 
-// answer is a result's name: one with `_` in it the reader does not find among the results a call writes, `&r` (windows-2026-12-24.md, bugs).
+// answer is a result's name, no other's.
 func (d *decl) answer(n string) string {
-	s := strings.ReplaceAll(n, "_", "")
+	s := n
 	for s == "" || binder(s) != s || s != n && (d.taken(s)) {
 		s += "1"
 	}
@@ -800,11 +807,7 @@ func (m *Model) Files() map[string]string {
 		if len(m.sets[mod])+len(m.fns[mod])+len(cs) > 0 {
 			b.WriteString("module windows/" + mod + " {\n")
 			for _, u := range sorted(m.uses[mod]) {
-				as := ""
-				if alias(u) != u {
-					as = " as " + alias(u)
-				}
-				b.WriteString("    use windows/" + u + as + "\n")
+				b.WriteString("    use windows/" + u + "\n")
 			}
 			for _, s := range sorted(m.sets[mod]) {
 				b.WriteString(m.sets[mod][s])

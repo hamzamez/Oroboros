@@ -2,6 +2,10 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/sql {
     use windows/sqltypes
+    pub fn SQLAllocConnect(EnvironmentHandle ∈ sqltypes.SQLHENV) (ConnectionHandle ∈ Option(sqltypes.SQLHDBC), r ∈ sqltypes.SQLRETURN) { host expr call SQLAllocConnect(EnvironmentHandle, &ConnectionHandle) stdcall lib "odbc32" }
+    pub fn SQLAllocEnv() (EnvironmentHandle ∈ Option(sqltypes.SQLHENV), r ∈ sqltypes.SQLRETURN) { host expr call SQLAllocEnv(&EnvironmentHandle) stdcall lib "odbc32" }
+    pub fn SQLAllocHandle(HandleType ∈ sqltypes.SQLSMALLINT, InputHandle ∈ sqltypes.SQLHANDLE) (OutputHandle ∈ Option(sqltypes.SQLHANDLE), r ∈ sqltypes.SQLRETURN) { host expr call SQLAllocHandle(HandleType, InputHandle, &OutputHandle) stdcall lib "odbc32" }
+    pub fn SQLAllocStmt(ConnectionHandle ∈ sqltypes.SQLHDBC) (StatementHandle ∈ Option(sqltypes.SQLHSTMT), r ∈ sqltypes.SQLRETURN) { host expr call SQLAllocStmt(ConnectionHandle, &StatementHandle) stdcall lib "odbc32" }
     pub fn SQLCancel(StatementHandle ∈ sqltypes.SQLHSTMT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLCancel stdcall lib "odbc32" }
     pub fn SQLCancelHandle(HandleType ∈ sqltypes.SQLSMALLINT, InputHandle ∈ sqltypes.SQLHANDLE) (r ∈ sqltypes.SQLRETURN) { host expr call SQLCancelHandle stdcall lib "odbc32" }
     pub fn SQLCloseCursor(StatementHandle ∈ sqltypes.SQLHSTMT) (r ∈ sqltypes.SQLRETURN) { host expr call SQLCloseCursor stdcall lib "odbc32" }
@@ -369,6 +373,5 @@ module windows/sql {
 }
 // left out, SQLLEN, a type that differs between x86_64 and i686: SQLBindCol, SQLFetchScroll, SQLGetData, SQLRowCount, SQLSetDescRec
 // left out, SQLULEN, a type that differs between x86_64 and i686: SQLBindParam, SQLSetConnectOption, SQLSetParam, SQLSetStmtOption
-// left out, a handle answered through a pointer: SQLAllocConnect, SQLAllocEnv, SQLAllocHandle, SQLAllocStmt
 // left out, a pointer to what the header does not say: SQLGetEnvAttr, SQLPutData, SQLSetDescField, SQLSetStmtAttr
 // left out, a pointer whose direction the header does not say: SQLGetConnectOption, SQLGetDiagRec, SQLGetStmtOption

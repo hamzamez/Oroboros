@@ -6,8 +6,10 @@ module windows/fltuser {
     use windows/winnt
     pub fn FilterClose(hFilter ∈ fltuserstructures.HFILTER) (r ∈ winnt.HRESULT) { host expr call FilterClose stdcall lib "fltlib" }
     pub fn FilterInstanceClose(hInstance ∈ fltuserstructures.HFILTER_INSTANCE) (r ∈ winnt.HRESULT) { host expr call FilterInstanceClose stdcall lib "fltlib" }
+    pub fn FilterFindFirst(dwInformationClass ∈ fltuserstructures.FILTER_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, lpFilterFind ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterFindFirst(dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned, &lpFilterFind) stdcall lib "fltlib" }
     pub fn FilterFindNext(hFilterFind ∈ winnt.HANDLE, dwInformationClass ∈ fltuserstructures.FILTER_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterFindNext(hFilterFind, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
     pub fn FilterFindClose(hFilterFind ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call FilterFindClose stdcall lib "fltlib" }
+    pub fn FilterVolumeFindFirst(dwInformationClass ∈ fltuserstructures.FILTER_VOLUME_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, lpVolumeFind ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterVolumeFindFirst(dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned, &lpVolumeFind) stdcall lib "fltlib" }
     pub fn FilterVolumeFindNext(hVolumeFind ∈ winnt.HANDLE, dwInformationClass ∈ fltuserstructures.FILTER_VOLUME_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterVolumeFindNext(hVolumeFind, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
     pub fn FilterVolumeFindClose(hVolumeFind ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call FilterVolumeFindClose stdcall lib "fltlib" }
     pub fn FilterInstanceFindNext(hFilterInstanceFind ∈ winnt.HANDLE, dwInformationClass ∈ fltuserstructures.INSTANCE_INFORMATION_CLASS, lpBuffer ∈ Array(0..255) inout) (lpBytesReturned ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(lpBuffer) <= 2^32-1 { host expr call FilterInstanceFindNext(hFilterInstanceFind, dwInformationClass, lpBuffer, len(lpBuffer), &lpBytesReturned) stdcall lib "fltlib" }
@@ -28,4 +30,3 @@ module windows/fltuser {
     pub FLT_PORT_FLAG_SYNC_HANDLE = 1
 }
 // left out, UTF-16 text: FilterAttach, FilterAttachAtAltitude, FilterConnectCommunicationPort, FilterCreate, FilterDetach, FilterGetDosName, FilterInstanceCreate, FilterInstanceFindFirst, FilterLoad, FilterUnload, FilterVolumeInstanceFindFirst
-// left out, a handle answered through a pointer: FilterFindFirst, FilterVolumeFindFirst

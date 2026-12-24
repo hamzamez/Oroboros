@@ -12,6 +12,7 @@ module windows/qos2 {
     pub set QOS_TRAFFIC_TYPE = -2^31..2^31-1
     pub set QOS_VERSION = record { MajorVersion ∈ minwindef.USHORT, MinorVersion ∈ minwindef.USHORT }
     repr QOS_VERSION c(MajorVersion, MinorVersion)
+    pub fn QOSCreateHandle(Version ∈ QOS_VERSION) (QOSHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call QOSCreateHandle(&Version, &QOSHandle) stdcall lib "qwave" }
     pub fn QOSCloseHandle(QOSHandle ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call QOSCloseHandle stdcall lib "qwave" }
     pub fn QOSStartTrackingClient(QOSHandle ∈ winnt.HANDLE, DestAddr ∈ ws2def.SOCKADDR, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Flags == 0 { host expr call QOSStartTrackingClient(QOSHandle, &DestAddr, Flags) stdcall lib "qwave" }
     pub fn QOSStopTrackingClient(QOSHandle ∈ winnt.HANDLE, DestAddr ∈ ws2def.SOCKADDR, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where Flags == 0 { host expr call QOSStopTrackingClient(QOSHandle, &DestAddr, Flags) stdcall lib "qwave" }
@@ -50,4 +51,3 @@ module windows/qos2 {
     pub QOSNotifyAvailable = 2
 }
 // left out, Overlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: QOSCancel
-// left out, a handle answered through a pointer: QOSCreateHandle

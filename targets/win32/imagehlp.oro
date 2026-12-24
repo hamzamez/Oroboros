@@ -55,6 +55,7 @@ module windows/imagehlp {
     pub fn UnDecorateSymbolName(name ∈ String, outputString ∈ Array(0..255) inout, flags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(name) && len(outputString) <= 2^32-1 { host expr call UnDecorateSymbolName(name, outputString, len(outputString), flags) stdcall lib "dbghelp" }
     pub fn GetTimestampForLoadedLibrary(Module ∈ minwindef.HMODULE) (r ∈ minwindef.DWORD) { host expr call GetTimestampForLoadedLibrary stdcall lib "dbghelp" }
     pub fn SymSetParentWindow(hwnd ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call SymSetParentWindow stdcall lib "dbghelp" }
+    pub fn SymGetParentWindow() (pHwnd ∈ Option(windef.HWND), r ∈ minwindef.BOOL) { host expr call SymGetParentWindow(&pHwnd) stdcall lib "dbghelp" }
     pub fn SymGetHomeDirectory(type ∈ minwindef.DWORD, dir ∈ Array(0..255) inout, size_ ∈ basetsd.ULONG_PTR) (r ∈ winnt.LPSTR) where size_ <= len(dir) { host expr call SymGetHomeDirectory stdcall lib "dbghelp" }
     pub fn SymSetOptions(SymOptions ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SymSetOptions stdcall lib "dbghelp" }
     pub fn SymGetOptions() (r ∈ minwindef.DWORD) { host expr call SymGetOptions stdcall lib "dbghelp" }
@@ -483,7 +484,6 @@ module windows/imagehlp {
 // left out, SYMBOL_INFOW: its field Reserved is an array of ULONG64, and only bytes are held inside a record: SymFromAddrW, SymFromIndexW, SymFromInlineContextW, SymFromTokenW, SymGetScopeW, SymNextW, SymPrevW
 // left out, UTF-16 text: EnumDirTreeW, FindDebugInfoFileExW, FindExecutableImageExW, SearchTreeForFileW, SymAddSymbolW, SymFindDebugInfoFileW, SymFindExecutableImageW, SymFindFileInPathW, SymFromNameW, SymGetHomeDirectoryW, SymGetSearchPathW, SymGetSourceFileChecksumW, SymGetSourceFileTokenByTokenNameW, SymGetSourceFileTokenW, SymGetSourceFileW, SymGetSymbolFileW, SymGetTypeFromNameW, SymMatchFileNameW, SymSrvDeltaNameW, SymSrvGetFileIndexInfoW, SymSrvGetFileIndexStringW, SymSrvGetFileIndexesW, SymSrvGetSupplementW, SymSrvIsStoreW, SymSrvStoreFileW, SymSrvStoreSupplementW, UnDecorateSymbolNameW
 // left out, WIN_CERTIFICATE: its last field, bCertificate, is as long as the rest of it: ImageAddCertificate, ImageGetCertificateData, ImageGetCertificateHeader
-// left out, a handle answered through a pointer: SymGetParentWindow
 // left out, a pointer to what the header does not say: CheckSumMappedFile, FindFileInPath, ImageDirectoryEntryToData, ImageDirectoryEntryToDataEx, ImageNtHeader, RangeMapAddPeImageSections, RangeMapRead, RangeMapRemove, RangeMapWrite, SymGetSourceFileFromToken, SymGetSourceFileFromTokenByTokenName, SymGetSourceFileFromTokenByTokenNameW, SymGetSourceFileFromTokenW, SymGetSourceVarFromToken, SymGetSourceVarFromTokenW, SymGetTypeInfo
 // left out, a pointer whose direction the header does not say: SymGetSourceFileToken, SymGetSourceFileTokenByTokenName, SymMatchFileName
 // left out, a table of DWORD, and a C table here is of bytes: ImageEnumerateCertificates

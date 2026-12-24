@@ -11,6 +11,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/gauntlet/stdlib/winhdr"
 )
 
 // A HOST STRUCT'S LAYOUT IS CHECKED, NEVER TRUSTED (llvm.md §6b, ADR 0128 item
@@ -30,9 +31,17 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// those a person laid out: what the generator drafted is asked of its own header (gauntlet/stdlib's TestWin32sDraftsAreClangs)
+		hand, err := winhdr.ReadHand(filepath.Join("..", "targets"))
+		if err != nil {
+			t.Fatal(err)
+		}
 		var names []string
 		for n := range tg.Layouts {
-			names = append(names, n)
+			mod, set, _ := strings.Cut(strings.TrimPrefix(n, "windows/"), ".")
+			if h := hand[mod]; h != nil && h.Sets[core.Spell(set)] != "" {
+				names = append(names, n)
+			}
 		}
 		sort.Strings(names)
 		var b strings.Builder

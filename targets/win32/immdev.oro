@@ -4,6 +4,7 @@ module windows/immdev {
     use windows/imm
     use windows/minwindef
     use windows/windef
+    pub fn ImmGetHotKey(a1 ∈ minwindef.DWORD) (lpuModifiers ∈ minwindef.UINT, lpuVKey ∈ minwindef.UINT, phKL ∈ Option(minwindef.HKL), r ∈ minwindef.BOOL) { host expr call ImmGetHotKey(a1, &lpuModifiers, &lpuVKey, &phKL) stdcall lib "imm32" }
     pub fn ImmSetHotKey(a1 ∈ minwindef.DWORD, a2 ∈ minwindef.UINT, a3 ∈ minwindef.UINT, a4 ∈ minwindef.HKL) (r ∈ minwindef.BOOL) { host expr call ImmSetHotKey stdcall lib "imm32" }
     pub fn ImmGenerateMessage(a1 ∈ imm.HIMC) (r ∈ minwindef.BOOL) { host expr call ImmGenerateMessage stdcall lib "imm32" }
     pub fn ImmRequestMessageA(a1 ∈ imm.HIMC, a2 ∈ minwindef.WPARAM, a3 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call ImmRequestMessageA stdcall lib "imm32" }
@@ -52,6 +53,5 @@ module windows/immdev {
     pub IME_UI_CLASS_NAME_SIZE = 16
     pub IME_ESC_STRING_BUFFER_SIZE = 80
 }
-// left out, a handle answered through a pointer: ImmGetHotKey
 // left out, it answers an address: ImmLockIMC, ImmLockIMCC
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ImmRequestMessageW

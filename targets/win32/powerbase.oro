@@ -6,7 +6,7 @@ module windows/powerbase {
     use windows/winuser
     pub fn CallNtPowerInformation(InformationLevel ∈ winnt.POWER_INFORMATION_LEVEL, InputBuffer ∈ Array(0..255), OutputBuffer ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(InputBuffer) <= 2^32-1 && len(OutputBuffer) <= 2^32-1 ensure InputBuffer' == InputBuffer { host expr call CallNtPowerInformation(InformationLevel, InputBuffer, len(InputBuffer), OutputBuffer, len(OutputBuffer)) stdcall lib "powrprof" }
     pub fn PowerDeterminePlatformRoleEx(Version ∈ minwindef.ULONG) (r ∈ winnt.POWER_PLATFORM_ROLE) { host expr call PowerDeterminePlatformRoleEx stdcall lib "powrprof" }
+    pub fn PowerRegisterSuspendResumeNotification(Flags ∈ minwindef.DWORD, Recipient ∈ winnt.HANDLE) (RegistrationHandle ∈ Option(winuser.HPOWERNOTIFY), r ∈ minwindef.DWORD) { host expr call PowerRegisterSuspendResumeNotification(Flags, Recipient, &RegistrationHandle) stdcall lib "powrprof" }
     pub fn PowerUnregisterSuspendResumeNotification(RegistrationHandle ∈ winuser.HPOWERNOTIFY) (r ∈ minwindef.DWORD) { host expr call PowerUnregisterSuspendResumeNotification stdcall lib "powrprof" }
 }
 // left out, SYSTEM_POWER_CAPABILITIES: its field BatteryScale is an array of BATTERY_REPORTING_SCALE, and only bytes are held inside a record: GetPwrCapabilities
-// left out, a handle answered through a pointer: PowerRegisterSuspendResumeNotification

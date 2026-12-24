@@ -19,6 +19,7 @@ module windows/wlanapi {
     pub set WLAN_INTF_OPCODE = -2^31..2^31-1
     pub set WLAN_OPCODE_VALUE_TYPE = -2^31..2^31-1
     pub set WLAN_SECURABLE_OBJECT = -2^31..2^31-1
+    pub fn WlanOpenHandle(dwClientVersion ∈ minwindef.DWORD) (pdwNegotiatedVersion ∈ minwindef.DWORD, phClientHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call WlanOpenHandle(dwClientVersion, NULL, &pdwNegotiatedVersion, &phClientHandle) stdcall lib "wlanapi" }
     pub fn WlanCloseHandle(hClientHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WlanCloseHandle(hClientHandle, NULL) stdcall lib "wlanapi" }
     pub fn WlanSetAutoConfigParameter(hClientHandle ∈ winnt.HANDLE, OpCode ∈ WLAN_AUTOCONF_OPCODE, pData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call WlanSetAutoConfigParameter(hClientHandle, OpCode, len(pData), pData, NULL) stdcall lib "wlanapi" }
     pub fn WlanSetInterface(hClientHandle ∈ winnt.HANDLE, pInterfaceGuid ∈ guiddef.GUID, OpCode ∈ WLAN_INTF_OPCODE, pData ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pData) <= 2^32-1 ensure pData' == pData { host expr call WlanSetInterface(hClientHandle, &pInterfaceGuid, OpCode, len(pData), pData, NULL) stdcall lib "wlanapi" }
@@ -40,6 +41,7 @@ module windows/wlanapi {
     pub fn WlanHostedNetworkRefreshSecuritySettings(hClientHandle ∈ winnt.HANDLE) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) { host expr call WlanHostedNetworkRefreshSecuritySettings(hClientHandle, &pFailReason, NULL) stdcall lib "wlanapi" }
     pub fn WlanHostedNetworkSetSecondaryKey(hClientHandle ∈ winnt.HANDLE, pucKeyData ∈ Array(0..255), bIsPassPhrase ∈ minwindef.BOOL, bPersistent ∈ minwindef.BOOL) (pFailReason ∈ WLAN_HOSTED_NETWORK_REASON, r ∈ minwindef.DWORD) where len(pucKeyData) <= 2^32-1 ensure pucKeyData' == pucKeyData { host expr call WlanHostedNetworkSetSecondaryKey(hClientHandle, len(pucKeyData), pucKeyData, bIsPassPhrase, bPersistent, &pFailReason, NULL) stdcall lib "wlanapi" }
     pub fn WlanRegisterVirtualStationNotification(hClientHandle ∈ winnt.HANDLE, bRegister ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) { host expr call WlanRegisterVirtualStationNotification(hClientHandle, bRegister, NULL) stdcall lib "wlanapi" }
+    pub fn WFDOpenHandle(dwClientVersion ∈ minwindef.DWORD) (pdwNegotiatedVersion ∈ minwindef.DWORD, phClientHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call WFDOpenHandle(dwClientVersion, &pdwNegotiatedVersion, &phClientHandle) stdcall lib "wlanapi" }
     pub fn WFDCloseHandle(hClientHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WFDCloseHandle stdcall lib "wlanapi" }
     pub fn WFDCancelOpenSession(hSessionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WFDCancelOpenSession stdcall lib "wlanapi" }
     pub fn WFDCloseSession(hSessionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call WFDCloseSession stdcall lib "wlanapi" }
@@ -448,7 +450,6 @@ module windows/wlanapi {
 // left out, UTF-16 text: WlanDeleteProfile, WlanExtractPsdIEDataList, WlanGetProfile, WlanGetProfileCustomUserData, WlanReasonCodeToString, WlanRenameProfile, WlanSaveTemporaryProfile, WlanSetProfile, WlanSetProfileCustomUserData, WlanSetProfileEapUserData, WlanSetProfileEapXmlUserData, WlanSetProfilePosition, WlanSetSecuritySettings
 // left out, WLAN_CONNECTION_PARAMETERS: it holds an address, and a program has none to give: WlanConnect
 // left out, WLAN_CONNECTION_PARAMETERS_V2: it holds an address, and a program has none to give: WlanConnect2
-// left out, a handle answered through a pointer: WFDOpenHandle, WlanOpenHandle
 // left out, a pointer to a type not read: WFDOpenLegacySession, WFDStartOpenSession, WFDUpdateDeviceVisibility
 // left out, a pointer to what the header does not say: WlanFreeMemory
 // left out, a pointer whose direction the header does not say: WlanEnumInterfaces, WlanGetAvailableNetworkList, WlanGetAvailableNetworkList2, WlanGetFilterList, WlanGetInterfaceCapability, WlanGetNetworkBssList, WlanGetProfileList, WlanGetSecuritySettings, WlanGetSupportedDeviceServices, WlanHostedNetworkQueryProperty, WlanHostedNetworkQuerySecondaryKey, WlanHostedNetworkQueryStatus, WlanQueryAutoConfigParameter, WlanQueryInterface

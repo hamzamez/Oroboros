@@ -7,5 +7,9 @@ module windows/fwptypes {
     pub set FWP_BYTE_BLOB = record { size_ ∈ basetsd.UINT32, data ∈ basetsd.ULONG_PTR }
     repr FWP_BYTE_BLOB c(size_, data)
     pub set FWP_DATA_TYPE = -2^31..2^31-1
+    pub set FWP_DIRECTION = -2^31..2^31-1
+    pub set FWP_FILTER_ENUM_TYPE = -2^31..2^31-1
     pub set FWP_IP_VERSION = -2^31..2^31-1
+    pub set FWP_V6_ADDR_AND_MASK = record { addr ∈ Array(0..255), prefixLength ∈ basetsd.UINT8 }
+    repr FWP_V6_ADDR_AND_MASK c(addr[16], prefixLength)
 }

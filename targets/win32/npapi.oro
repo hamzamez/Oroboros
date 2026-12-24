@@ -4,6 +4,7 @@ module windows/npapi {
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    pub fn NPOpenEnum(dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpNetResource ∈ Option(ptr)) (lphEnum ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) { host expr call NPOpenEnum(dwScope, dwType, dwUsage, lpNetResource, &lphEnum) stdcall lib "davclnt" }
     pub fn NPEnumResource(hEnum ∈ winnt.HANDLE, lpcCount ∈ minwindef.DWORD inout, lpBuffer ∈ Array(0..255) inout, lpBufferSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where lpBufferSize <= len(lpBuffer) { host expr call NPEnumResource(hEnum, &lpcCount, lpBuffer, &lpBufferSize) stdcall lib "davclnt" }
     pub fn WNetSetLastErrorA(err ∈ minwindef.DWORD, lpError ∈ String, lpProviders ∈ String) () where nulfree(lpError) && nulfree(lpProviders) { host stmt call WNetSetLastErrorA lib "mpr" }
     pub WNGETCON_CONNECTED = 0
@@ -75,6 +76,5 @@ module windows/npapi {
 }
 // left out, NETRESOURCEW: it holds an address, and a program has none to give: NPAddConnection4
 // left out, UTF-16 text: NPCancelConnection2, NPGetConnection, NPGetConnection3, NPGetConnectionPerformance, NPGetPersistentUseOptionsForConnection
-// left out, a handle answered through a pointer: NPOpenEnum
 // left out, it is in several DLLs, davclnt.dll and ntlanman.dll: NPAddConnection, NPAddConnection3, NPCancelConnection, NPCloseEnum, NPFormatNetworkName, NPGetCaps, NPGetResourceInformation, NPGetResourceParent, NPGetUniversalName, NPGetUser
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WNetSetLastErrorW

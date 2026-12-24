@@ -21,6 +21,7 @@ module windows/powersetting {
     pub fn PowerWriteDCValueIndex_PowerSettingGuid(RootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ guiddef.GUID, SubGroupOfPowerSettingsGuid ∈ Option(ptr), PowerSettingGuid ∈ guiddef.GUID, DcValueIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call PowerWriteDCValueIndex(RootPowerKey, &SchemeGuid, SubGroupOfPowerSettingsGuid, &PowerSettingGuid, DcValueIndex) stdcall lib "powrprof" }
     pub fn PowerSetActiveScheme(UserRootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call PowerSetActiveScheme stdcall lib "powrprof" }
     pub fn PowerSetActiveScheme_SchemeGuid(UserRootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call PowerSetActiveScheme(UserRootPowerKey, &SchemeGuid) stdcall lib "powrprof" }
+    pub fn PowerSettingRegisterNotification(SettingGuid ∈ guiddef.GUID, Flags ∈ minwindef.DWORD, Recipient ∈ winnt.HANDLE) (RegistrationHandle ∈ Option(winuser.HPOWERNOTIFY), r ∈ minwindef.DWORD) { host expr call PowerSettingRegisterNotification(&SettingGuid, Flags, Recipient, &RegistrationHandle) stdcall lib "powrprof" }
     pub fn PowerSettingUnregisterNotification(RegistrationHandle ∈ winuser.HPOWERNOTIFY) (r ∈ minwindef.DWORD) { host expr call PowerSettingUnregisterNotification stdcall lib "powrprof" }
     pub EFFECTIVE_POWER_MODE_V1 = 1
     pub EFFECTIVE_POWER_MODE_V2 = 2
@@ -34,7 +35,6 @@ module windows/powersetting {
     pub EffectivePowerModeGameMode = 5
     pub EffectivePowerModeMixedReality = 6
 }
-// left out, a handle answered through a pointer: PowerSettingRegisterNotification
 // left out, a pointer to what the header does not say: PowerUnregisterFromEffectivePowerModeNotifications
 // left out, a pointer whose direction the header does not say: PowerGetActiveScheme
 // left out, an address answered through a pointer: PowerRegisterForEffectivePowerModeNotifications

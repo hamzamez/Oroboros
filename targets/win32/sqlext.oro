@@ -16,6 +16,7 @@ module windows/sqlext {
     pub fn SQLProcedures(hstmt ∈ sqltypes.SQLHSTMT, szCatalogName ∈ Array(0..255), szSchemaName ∈ Array(0..255), szProcName ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(szCatalogName) <= 2^15-1 && len(szSchemaName) <= 2^15-1 && len(szProcName) <= 2^15-1 ensure szCatalogName' == szCatalogName && szSchemaName' == szSchemaName && szProcName' == szProcName { host expr call SQLProcedures(hstmt, szCatalogName, len(szCatalogName), szSchemaName, len(szSchemaName), szProcName, len(szProcName)) stdcall lib "odbc32" }
     pub fn SQLTablePrivileges(hstmt ∈ sqltypes.SQLHSTMT, szCatalogName ∈ Array(0..255), szSchemaName ∈ Array(0..255), szTableName ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(szCatalogName) <= 2^15-1 && len(szSchemaName) <= 2^15-1 && len(szTableName) <= 2^15-1 ensure szCatalogName' == szCatalogName && szSchemaName' == szSchemaName && szTableName' == szTableName { host expr call SQLTablePrivileges(hstmt, szCatalogName, len(szCatalogName), szSchemaName, len(szSchemaName), szTableName, len(szTableName)) stdcall lib "odbc32" }
     pub fn SQLDrivers(henv ∈ sqltypes.SQLHENV, fDirection ∈ sqltypes.SQLUSMALLINT, szDriverDesc ∈ Array(0..255) inout, szDriverAttributes ∈ Array(0..255) inout) (pcchDriverDesc ∈ sqltypes.SQLSMALLINT, pcchDrvrAttr ∈ sqltypes.SQLSMALLINT, r ∈ sqltypes.SQLRETURN) where len(szDriverDesc) <= 2^15-1 && len(szDriverAttributes) <= 2^15-1 { host expr call SQLDrivers(henv, fDirection, szDriverDesc, len(szDriverDesc), &pcchDriverDesc, szDriverAttributes, len(szDriverAttributes), &pcchDrvrAttr) stdcall lib "odbc32" }
+    pub fn SQLAllocHandleStd(fHandleType ∈ sqltypes.SQLSMALLINT, hInput ∈ sqltypes.SQLHANDLE) (phOutput ∈ Option(sqltypes.SQLHANDLE), r ∈ sqltypes.SQLRETURN) { host expr call SQLAllocHandleStd(fHandleType, hInput, &phOutput) stdcall lib "odbc32" }
     pub fn ODBCSetTryWaitValue(dwValue ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ODBCSetTryWaitValue stdcall lib "odbc32" }
     pub fn ODBCGetTryWaitValue() (r ∈ minwindef.DWORD) { host expr call ODBCGetTryWaitValue stdcall lib "odbc32" }
     pub SQL_SPEC_MAJOR = 3
@@ -1095,5 +1096,4 @@ module windows/sqlext {
 // left out, SQLLEN, a type that differs between x86_64 and i686: SQLExtendedFetch, SQLSetScrollOptions
 // left out, SQLSETPOSIROW, a type that differs between x86_64 and i686: SQLSetPos
 // left out, SQLULEN, a type that differs between x86_64 and i686: SQLBindParameter, SQLParamOptions
-// left out, a handle answered through a pointer: SQLAllocHandleStd
 // left out, a pointer whose direction the header does not say: SQLColAttributes, SQLNativeSql

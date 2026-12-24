@@ -3,10 +3,10 @@
 module windows/ioringapi {
     use windows/basetsd
     use windows/minwindef
-    use windows/ntioring_x as ntioringx
+    use windows/ntioring_x
     use windows/winnt
     pub set HIORING = host "HIORING__*"
-    pub set IORING_CAPABILITIES = record { MaxVersion ∈ ntioringx.IORING_VERSION, MaxSubmissionQueueSize ∈ basetsd.UINT32, MaxCompletionQueueSize ∈ basetsd.UINT32, FeatureFlags ∈ ntioringx.IORING_FEATURE_FLAGS }
+    pub set IORING_CAPABILITIES = record { MaxVersion ∈ ntioring_x.IORING_VERSION, MaxSubmissionQueueSize ∈ basetsd.UINT32, MaxCompletionQueueSize ∈ basetsd.UINT32, FeatureFlags ∈ ntioring_x.IORING_FEATURE_FLAGS }
     repr IORING_CAPABILITIES c(MaxVersion, MaxSubmissionQueueSize, MaxCompletionQueueSize, FeatureFlags)
     pub set IORING_CQE = record { UserData ∈ basetsd.UINT_PTR, ResultCode ∈ winnt.HRESULT, Information ∈ basetsd.ULONG_PTR }
     repr IORING_CQE c(UserData, ResultCode, Information)
@@ -14,11 +14,12 @@ module windows/ioringapi {
     pub set IORING_CREATE_FLAGS = record { Required ∈ IORING_CREATE_REQUIRED_FLAGS, Advisory ∈ IORING_CREATE_ADVISORY_FLAGS }
     repr IORING_CREATE_FLAGS c(Required, Advisory)
     pub set IORING_CREATE_REQUIRED_FLAGS = -2^31..2^31-1
-    pub set IORING_INFO = record { IoRingVersion ∈ ntioringx.IORING_VERSION, Flags ∈ IORING_CREATE_FLAGS, SubmissionQueueSize ∈ basetsd.UINT32, CompletionQueueSize ∈ basetsd.UINT32 }
+    pub set IORING_INFO = record { IoRingVersion ∈ ntioring_x.IORING_VERSION, Flags ∈ IORING_CREATE_FLAGS, SubmissionQueueSize ∈ basetsd.UINT32, CompletionQueueSize ∈ basetsd.UINT32 }
     repr IORING_INFO c(IoRingVersion, Flags, SubmissionQueueSize, CompletionQueueSize)
     pub set IORING_REF_KIND = -2^31..2^31-1
     pub fn QueryIoRingCapabilities() (capabilities ∈ IORING_CAPABILITIES, r ∈ winnt.HRESULT) { host expr call QueryIoRingCapabilities(&capabilities) stdcall lib "kernel32" }
-    pub fn IsIoRingOpSupported(ioRing ∈ HIORING, op ∈ ntioringx.IORING_OP_CODE) (r ∈ minwindef.BOOL) { host expr call IsIoRingOpSupported stdcall lib "kernel32" }
+    pub fn IsIoRingOpSupported(ioRing ∈ HIORING, op ∈ ntioring_x.IORING_OP_CODE) (r ∈ minwindef.BOOL) { host expr call IsIoRingOpSupported stdcall lib "kernel32" }
+    pub fn CreateIoRing(ioringVersion ∈ ntioring_x.IORING_VERSION, flags ∈ IORING_CREATE_FLAGS, submissionQueueSize ∈ basetsd.UINT32, completionQueueSize ∈ basetsd.UINT32) (h ∈ Option(HIORING), r ∈ winnt.HRESULT) { host expr call CreateIoRing(ioringVersion, flags, submissionQueueSize, completionQueueSize, &h) stdcall lib "kernel32" }
     pub fn GetIoRingInfo(ioRing ∈ HIORING) (info ∈ IORING_INFO, r ∈ winnt.HRESULT) { host expr call GetIoRingInfo(ioRing, &info) stdcall lib "kernel32" }
     pub fn SubmitIoRing(ioRing ∈ HIORING, waitOperations ∈ basetsd.UINT32, milliseconds ∈ basetsd.UINT32) (submittedEntries ∈ basetsd.UINT32, r ∈ winnt.HRESULT) { host expr call SubmitIoRing(ioRing, waitOperations, milliseconds, &submittedEntries) stdcall lib "kernel32" }
     pub fn CloseIoRing(ioRing ∈ HIORING) (r ∈ winnt.HRESULT) { host expr call CloseIoRing stdcall lib "kernel32" }
@@ -33,6 +34,5 @@ module windows/ioringapi {
     pub IORING_REF_REGISTERED = 1
 }
 // left out, IORING_HANDLE_REF: it holds a union no one member of which says it whole: BuildIoRingCancelRequest, BuildIoRingFlushFile, BuildIoRingReadFile, BuildIoRingReadFileScatter, BuildIoRingWriteFile, BuildIoRingWriteFileGather
-// left out, a handle answered through a pointer: CreateIoRing
 // left out, a table of IORING_BUFFER_INFO, and a C table here is of bytes: BuildIoRingRegisterBuffers
 // left out, a table of handles: BuildIoRingRegisterFileHandles

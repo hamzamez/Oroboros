@@ -10,7 +10,7 @@ module windows/shobjidl_core {
 // left out, UTF-16 text: SHAssocEnumHandlers, SHAssocEnumHandlersForProtocolByApplication, SHCreateItemFromParsingName, SHGetPropertyStoreFromParsingName, SHSimpleIDListFromPath, SetCurrentProcessExplicitAppUserModelID
 // left out, a COM interface: SHCreateItemFromRelativeName, SHCreateShellItemArrayFromDataObject, SHCreateShellItemArrayFromShellItem, SHGetIDListFromObject, SHGetItemFromDataObject, SHGetItemFromObject, SHGetTemporaryPropertyForItem, SHResolveLibrary, SHSetTemporaryPropertyForItem, SHShowManageLibraryUI
 // left out, a count written SAL_name: HMONITOR_UserMarshal, HMONITOR_UserUnmarshal
-// left out, a handle answered through a pointer: HMONITOR_UserFree, HMONITOR_UserSize
+// left out, a handle of the program's written again through a pointer: HMONITOR_UserFree, HMONITOR_UserSize
 // left out, a pointer whose direction the header does not say: GetCurrentProcessExplicitAppUserModelID, SHCreateAssociationRegistration, SHCreateDefaultExtractIcon, SHCreateItemInKnownFolder
 // left out, a table of addresses: SHCreateShellItemArray, SHCreateShellItemArrayFromIDLists
 // left out, only x86_64 has it, and a module here is of both: HMONITOR_UserFree64, HMONITOR_UserMarshal64, HMONITOR_UserSize64, HMONITOR_UserUnmarshal64

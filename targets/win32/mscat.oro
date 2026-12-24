@@ -1,6 +1,7 @@
 // mscat.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mscat.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/mscat {
+    use windows/guiddef
     use windows/minwindef
     use windows/winnt
     use windows/wintrust
@@ -8,6 +9,10 @@ module windows/mscat {
     pub fn CryptCATClose(hCatalog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CryptCATClose stdcall lib "wintrust" }
     pub fn CryptCATPersistStore(hCatalog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call CryptCATPersistStore stdcall lib "wintrust" }
     pub fn IsCatalogFile(hFile ∈ winnt.HANDLE, pwszFileName ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call IsCatalogFile stdcall lib "wintrust" }
+    pub fn CryptCATAdminAcquireContext(pgSubsystem ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (phCatAdmin ∈ Option(wintrust.HCATADMIN), r ∈ minwindef.BOOL) where dwFlags == 0 { host expr call CryptCATAdminAcquireContext(&phCatAdmin, pgSubsystem, dwFlags) stdcall lib "wintrust" }
+    pub fn CryptCATAdminAcquireContext_pgSubsystem(pgSubsystem ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD) (phCatAdmin ∈ Option(wintrust.HCATADMIN), r ∈ minwindef.BOOL) where dwFlags == 0 { host expr call CryptCATAdminAcquireContext(&phCatAdmin, &pgSubsystem, dwFlags) stdcall lib "wintrust" }
+    pub fn CryptCATAdminAcquireContext2(pgSubsystem ∈ Option(ptr), pwszHashAlgorithm ∈ Option(ptr), pStrongHashPolicy ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (phCatAdmin ∈ Option(wintrust.HCATADMIN), r ∈ minwindef.BOOL) where dwFlags == 0 { host expr call CryptCATAdminAcquireContext2(&phCatAdmin, pgSubsystem, pwszHashAlgorithm, pStrongHashPolicy, dwFlags) stdcall lib "wintrust" }
+    pub fn CryptCATAdminAcquireContext2_pgSubsystem(pgSubsystem ∈ guiddef.GUID, pwszHashAlgorithm ∈ Option(ptr), pStrongHashPolicy ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (phCatAdmin ∈ Option(wintrust.HCATADMIN), r ∈ minwindef.BOOL) where dwFlags == 0 { host expr call CryptCATAdminAcquireContext2(&phCatAdmin, &pgSubsystem, pwszHashAlgorithm, pStrongHashPolicy, dwFlags) stdcall lib "wintrust" }
     pub fn CryptCATAdminReleaseContext(hCatAdmin ∈ wintrust.HCATADMIN, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CryptCATAdminReleaseContext stdcall lib "wintrust" }
     pub fn CryptCATAdminReleaseCatalogContext(hCatAdmin ∈ wintrust.HCATADMIN, hCatInfo ∈ HCATINFO, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CryptCATAdminReleaseCatalogContext stdcall lib "wintrust" }
     pub fn CryptCATAdminEnumCatalogFromHash(hCatAdmin ∈ wintrust.HCATADMIN, pbHash ∈ Array(0..255), dwFlags ∈ minwindef.DWORD, phPrevCatInfo ∈ Option(ptr)) (r ∈ Option(HCATINFO)) where len(pbHash) <= 2^32-1 && dwFlags == 0 ensure pbHash' == pbHash { host expr call CryptCATAdminEnumCatalogFromHash(hCatAdmin, pbHash, len(pbHash), dwFlags, phPrevCatInfo) stdcall lib "wintrust" niche NULL }
@@ -52,6 +57,5 @@ module windows/mscat {
 }
 // left out, CATALOG_INFO: its field wszCatalogFile is an array of UTF-16, and only bytes are held inside a record: CryptCATCatalogInfoFromContext
 // left out, UTF-16 text: CryptCATAdminAddCatalog, CryptCATAdminRemoveCatalog, CryptCATAdminResolveCatalogPath, CryptCATAllocSortedMemberInfo, CryptCATCDFOpen, CryptCATGetCatAttrInfo, CryptCATGetMemberInfo, CryptCATOpen, CryptCATPutCatAttrInfo, CryptCATPutMemberInfo
-// left out, a handle answered through a pointer: CryptCATAdminAcquireContext, CryptCATAdminAcquireContext2
 // left out, a pointer whose direction the header does not say: CryptCATCDFClose, CryptCATCDFEnumAttributes, CryptCATCDFEnumCatAttributes, CryptCATCDFEnumMembers, CryptCATEnumerateAttr, CryptCATEnumerateCatAttr, CryptCATEnumerateMember, CryptCATFreeSortedMemberInfo, CryptCATGetAttrInfo, CryptCATHandleFromStore, CryptCATPutAttrInfo
 // left out, it answers an address: CryptCATStoreFromHandle

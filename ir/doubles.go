@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -55,6 +56,7 @@ type realization struct {
 	params []string
 	sets   []string // each parameter's canonical set
 	term   *core.Term
+	onto   core.Grid // the format it rounds onto
 }
 
 // realizationsKey names a target's []realization in its Cache.
@@ -74,13 +76,17 @@ func realizationsOf(tg *emit.Target) []realization {
 		}
 		r := e.Kids[2]
 		if r.Kind != core.KApp || len(r.Kids) != 4 || !isNamed(r.Kids[0], core.RoundName) || r.Kids[1].Kind != core.KStr ||
-			r.Kids[1].Str != core.F64Name || r.Kids[3].Kind != core.KStr || r.Kids[3].Str != core.RoundNearest {
+			r.Kids[3].Kind != core.KStr || r.Kids[3].Str != core.RoundNearest {
+			continue
+		}
+		onto, isFloat := core.FloatGrid(r.Kids[1].Str)
+		if !isFloat || core.FloatType(onto, nil, nil) != r.Kids[1].Str { // a whole format, F64's or one within it (ADR 0291)
 			continue
 		}
 		if len(p.Names) != len(p.Args) || !ringTerm(r.Kids[2], p.Names) {
 			continue
 		}
-		out = append(out, realization{prim: name, params: p.Names, sets: p.Args, term: r.Kids[2]})
+		out = append(out, realization{prim: name, params: p.Names, sets: p.Args, term: r.Kids[2], onto: onto})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].prim < out[j].prim })
 	tg.Cache().Store(realizationsKey{}, out)
@@ -158,6 +164,7 @@ type inSet struct {
 	v    V
 	in   rv
 	what string
+	of   bool // v is an operand of the rounding `what`, which is one rounding of the set's own elements only
 	line int32
 }
 
@@ -306,7 +313,8 @@ func f64Bounds(ty string) (rv, bool) {
 	if !ok {
 		return rv{}, false
 	}
-	return rv{lo: ratDown(lo.Rat()), hi: ratUp(hi.Rat())}.meet(rvF64), true
+	g, _ := core.FloatGrid(ty)
+	return rv{lo: ratDown(lo.Rat()), hi: ratUp(hi.Rat()), g: formatOf(g)}.meet(rvF64), true
 }
 
 // closed retypes a negation of a double as the double it is: F64 is closed
@@ -474,10 +482,12 @@ var PlantLargeUnrounded bool
 
 // round realizes one rounding onto F64.
 func (d *doubles) round(r *Region, s Stmt) {
-	what := "round(F64, " + showSrc(s) + ")"
+	onto, _ := core.FloatGrid(s.Type)
+	set := core.ShowSet(core.FloatType(onto, nil, nil))
+	what := "round(" + set + ", " + showSrc(s) + ")"
 	if s.Name != core.RoundNearest {
-		d.fail("%s: %s, '%s: no target realizes a rounding onto F64 but to the nearest: IEEE 754's directed "+
-			"modes are the host's dynamic state (ADR 0086, numbers.md §6.2)", d.f.Name, what, strings.ReplaceAll(s.Name, "-", "_"))
+		d.fail("%s: %s, '%s: no target realizes a rounding onto %s but to the nearest: IEEE 754's directed "+
+			"modes are the host's dynamic state (ADR 0086, numbers.md §6.2)", d.f.Name, what, strings.ReplaceAll(s.Name, "-", "_"), set)
 		return
 	}
 	var t *pterm
@@ -488,15 +498,15 @@ func (d *doubles) round(r *Region, s Stmt) {
 	}
 	res := s.Res[0]
 	d.f.Types[res] = core.F64Name
-	if b, ok := f64Bounds(s.Type); ok {
+	if b, ok := f64Bounds(s.Type); ok && s.Type != core.FloatType(onto, nil, nil) { // between two ends of its own: a whole format's are its overflow's
 		d.within = append(d.within, inSet{v: res, in: b, what: "round(" + core.ShowSet(s.Type) + ", " + showSrc(s) + ")", line: s.Line})
 	}
 	// A CONSTANT TERM IS FOLDED, exactly (numbers.md §4): its rounding is
 	// computed by rational arithmetic, and is a literal.
 	if q, ok := d.constOf(t); ok {
-		x := core.GridF64.Round(q, core.RoundNearest)
-		if !core.GridF64.InRange(x) {
-			d.fail("%s: %s overflows F64: its value is past 2^1024 - 2^970 (ADR 0086, numbers.md §3)", d.f.Name, what)
+		x := onto.Round(q, core.RoundNearest)
+		if !onto.InRange(x) {
+			d.fail("%s: %s overflows %s: its value is past %s (ADR 0086, numbers.md §3)", d.f.Name, what, set, showMax(onto))
 			return
 		}
 		r.Stmts = append(r.Stmts, Stmt{Op: OConst, Lit: core.Decimal(core.DecOfRat(x)), Res: []V{res}, Src: s.Src})
@@ -504,24 +514,64 @@ func (d *doubles) round(r *Region, s Stmt) {
 		return
 	}
 	// A DOUBLE'S ROUNDING IS ITSELF: r is a retraction onto F64.
-	if t.op == "" && d.isDouble(t.v) {
+	if t.op == "" && d.isDouble(t.v) && onto == core.GridF64 {
 		r.Stmts = append(r.Stmts, Stmt{Op: OThe, Type: core.F64Name, Args: []V{t.v}, Res: []V{res}, Src: s.Src})
 		return
 	}
-	if d.realize(r, t, res, what, s.Src) {
+	if d.realize(r, t, res, onto, what, s.Src) || onto != core.GridF64 && d.through(r, t, res, onto, what, s.Src) {
 		return
 	}
-	d.fail("%s: %s: no declaration of target %s realizes it (numbers.md §6.2): a target realizes round(F64, t) by "+
-		"a declaration whose ensure is r == round(F64, t), each operand a double, an integer or a constant that is "+
+	d.fail("%s: %s: no declaration of target %s realizes it (numbers.md §6.2): a target realizes round(%s, t) by "+
+		"a declaration whose ensure is r == round(%[4]s, t), each operand a double, an integer or a constant that is "+
 		"a double; a rounding inside it is its own operation, and an exact interior (a term of doubles rounded "+
-		"once) is step 2", d.f.Name, what, d.tg.Name)
+		"once) is step 2", d.f.Name, what, d.tg.Name, set)
+}
+
+// through realizes a rounding onto a format within F64 as one onto F64 and then one onto the format, where the two are one (innocuous): of a double the second alone, of an integer its exact double's.
+func (d *doubles) through(r *Region, t *pterm, res V, onto core.Grid, what string, src *core.Term) bool {
+	if t.op == "" && d.isDouble(t.v) {
+		return false // the format's own conversion, which realize did not find
+	}
+	x, held := t.v, r.Stmts
+	if t.op == "" {
+		if !d.isInt(t.v) || d.conversion() == nil {
+			return false
+		}
+		x = d.pass(r, core.F64Name, t.v, nil)
+	} else {
+		if !innocuous(onto) && !PlantDoubleRounding {
+			return false
+		}
+		x = d.fresh(core.F64Name)
+		if !d.realize(r, t, x, core.GridF64, what, src) {
+			return false
+		}
+		for _, k := range t.kids {
+			if v := d.calls[x].args; v != nil && !PlantDoubleRounding {
+				for _, a := range d.calls[x].r.params {
+					if v[a] == k.v || d.lit[k.v] != nil && d.lit[v[a]] != nil && d.lit[v[a]].Cmp(d.lit[k.v]) == 0 {
+						d.within = append(d.within, inSet{v: v[a], in: maxOf(onto), what: what, of: true, line: d.line})
+						break
+					}
+				}
+			}
+		}
+	}
+	if !d.realize(r, &pterm{v: x}, res, onto, what, src) {
+		r.Stmts = held
+		return false
+	}
+	return true
 }
 
 // realize matches t against each realization and appends its call, which
 // defines res.
-func (d *doubles) realize(r *Region, t *pterm, res V, what string, src *core.Term) bool {
+func (d *doubles) realize(r *Region, t *pterm, res V, onto core.Grid, what string, src *core.Term) bool {
 	for i := range d.pats {
 		p := &d.pats[i]
+		if p.onto != onto {
+			continue
+		}
 		env := map[string]*pterm{}
 		if !match(p.term, t, env) {
 			continue
@@ -540,6 +590,10 @@ func (d *doubles) realize(r *Region, t *pterm, res V, what string, src *core.Ter
 		for j, name := range p.params {
 			args[j] = d.pass(r, p.sets[j], env[name].v, src)
 			passed[name] = args[j]
+			if g, isFloat := core.FloatGrid(p.sets[j]); isFloat && g != core.GridF64 { // an operand of a narrower format is owed there: the operation rounds once only of such
+				b, _ := f64Bounds(p.sets[j])
+				d.within = append(d.within, inSet{v: args[j], in: b, what: what, of: true, line: d.line})
+			}
 		}
 		r.Stmts = append(r.Stmts, Stmt{Op: OCall, Name: p.prim, Args: args, Res: []V{res}, Src: src})
 		d.calls[res] = &realized{res: res, r: p, args: passed, what: what, line: d.line}
@@ -614,7 +668,7 @@ func (d *doubles) accepts(ty string, v V) bool {
 func (d *doubles) conversion() *realization {
 	for i := range d.pats {
 		p := &d.pats[i]
-		if p.term.Kind == core.KName && len(p.params) == 1 && !core.IsF64Set(p.sets[0]) {
+		if p.onto == core.GridF64 && p.term.Kind == core.KName && len(p.params) == 1 && !core.IsF64Set(p.sets[0]) {
 			return p
 		}
 	}
@@ -940,7 +994,10 @@ func (d *doubles) literals() {
 
 // rv is an interval of reals whose ends are doubles, ±∞ for none; lo > hi is
 // empty. A double's ⊤ is [−MAX, MAX].
-type rv struct{ lo, hi float64 }
+type rv struct {
+	lo, hi float64
+	g      format // the format it lies in, beside the interval (format.go)
+}
 
 var rvF64 = rv{lo: -math.MaxFloat64, hi: math.MaxFloat64}
 var rvAll = rv{lo: math.Inf(-1), hi: math.Inf(1)}
@@ -955,15 +1012,20 @@ func (a rv) join(b rv) rv {
 	if b.empty() {
 		return a
 	}
-	return rv{lo: math.Min(a.lo, b.lo), hi: math.Max(a.hi, b.hi)}
+	return rv{lo: math.Min(a.lo, b.lo), hi: math.Max(a.hi, b.hi), g: a.g.join(b.g)}
 }
 
-func (a rv) meet(b rv) rv { return rv{lo: math.Max(a.lo, b.lo), hi: math.Min(a.hi, b.hi)} }
+func (a rv) meet(b rv) rv {
+	return rv{lo: math.Max(a.lo, b.lo), hi: math.Min(a.hi, b.hi), g: a.g.meet(b.g)}
+}
 
 // mag is sup |x| over the interval.
 func (a rv) mag() float64 { return math.Max(math.Abs(a.lo), math.Abs(a.hi)) }
 
-func (a rv) within(b rv) bool { return a.empty() || (b.lo <= a.lo && a.hi <= b.hi) }
+func (a rv) within(b rv) bool { return a.empty() || a.between(b) && a.reduced().within(b.g) }
+
+// between is within, of the ends alone.
+func (a rv) between(b rv) bool { return a.empty() || (b.lo <= a.lo && a.hi <= b.hi) }
 
 func (a rv) String() string {
 	if a.empty() {
@@ -1035,7 +1097,7 @@ func dir(op byte, x, y float64, up bool) float64 {
 
 func addRV(a, b rv) rv { return rv{lo: dir('+', a.lo, b.lo, false), hi: dir('+', a.hi, b.hi, true)} }
 func subRV(a, b rv) rv { return rv{lo: dir('-', a.lo, b.hi, false), hi: dir('-', a.hi, b.lo, true)} }
-func negRV(a rv) rv    { return rv{lo: -a.hi, hi: -a.lo} }
+func negRV(a rv) rv    { return rv{lo: -a.hi, hi: -a.lo, g: a.g} }
 
 func corners(op byte, a, b rv) rv {
 	out := rvBot
@@ -1101,7 +1163,7 @@ func (a *dfacts) get(v V) rv {
 		return x
 	}
 	if q, ok := a.d.lit[v]; ok {
-		return rv{lo: ratDown(q), hi: ratUp(q)}
+		return rv{lo: ratDown(q), hi: ratUp(q), g: formatOfRat(q)}
 	}
 	if a.d.isInt(v) {
 		return a.intRV(v)
@@ -1119,6 +1181,7 @@ func (a *dfacts) intRV(v V) rv {
 		return rvBot
 	}
 	out := rvAll
+	out.g = intFormat
 	if !x.nlo {
 		out.lo = ratDown(new(big.Rat).SetInt(x.lo.big()))
 	}
@@ -1148,7 +1211,13 @@ func (d *doubles) decide() error {
 	}
 	for _, w := range d.within {
 		if x := a.get(w.v); !x.within(w.in) {
-			bad = append(bad, failed{w.line, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x)})
+			f := failed{w.line, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x)}
+			if w.of {
+				f.text = w.what + " is one rounding only where both its operands are in the set it rounds onto, which is not known of them: round each onto it first, or say the two roundings, the operation's onto F64 and then this one (ADR 0291)"
+			}
+			if !slices.Contains(bad, f) { // both operands, one refusal
+				bad = append(bad, f)
+			}
 		}
 	}
 	// A DECLARED RESULT F64 ∩ [lo, hi] is a claim decided at its definition
@@ -1230,16 +1299,27 @@ func (a *dfacts) term(c *realized) (rv, []string) {
 // obligations are one realized call's unproven obligations.
 func (a *dfacts) obligations(c *realized) []string {
 	t, bad := a.term(c)
-	if c.r.term.Kind == core.KName { // the conversion: its integer within ±2⁵³
+	if c.r.term.Kind == core.KName && !core.IsF64Set(c.r.sets[0]) { // the conversion: its integer within ±2⁵³
 		lo, hi, _ := core.IntRangeBig(c.r.sets[0])
 		n := a.get(c.args[c.r.params[0]])
-		if lo == nil || !n.within(rv{lo: ratDown(new(big.Rat).SetInt(lo)), hi: ratUp(new(big.Rat).SetInt(hi))}) {
+		if c.r.onto != core.GridF64 { // rounded there, whatever its size: its set is all that is asked
+			if lo == nil && c.r.sets[0] != "int" {
+				bad = append(bad, c.what+": the conversion's set is no range")
+			} else if lo != nil && !n.between(rv{lo: ratDown(new(big.Rat).SetInt(lo)), hi: ratUp(new(big.Rat).SetInt(hi))}) {
+				bad = append(bad, fmt.Sprintf("%s: its integer is not proven in %s (it is in %s)", c.what, core.ShowSet(c.r.sets[0]), n))
+			}
+			return bad
+		}
+		if lo == nil || !n.between(rv{lo: ratDown(new(big.Rat).SetInt(lo)), hi: ratUp(new(big.Rat).SetInt(hi))}) {
 			bad = append(bad, fmt.Sprintf("%s must be within ±2^53, where it is one: not proven (it is in %s)",
 				c.what, n))
 		}
 		return bad
 	}
-	if !t.within(rvF64) {
+	if m := maxOf(c.r.onto); c.r.onto != core.GridF64 && !t.between(m) {
+		bad = append(bad, fmt.Sprintf("%s may overflow %s: its term within ±(%s) is not proven (it is in %s); narrow the operands' sets, set { x ∈ %[2]s : lo <= x && x <= hi }", c.what,
+			core.ShowSet(core.FloatType(c.r.onto, nil, nil)), showMax(c.r.onto), t))
+	} else if !t.between(rvF64) {
 		bad = append(bad, fmt.Sprintf("%s may overflow F64: its term within ±(2^1024 - 2^970) is not proven "+
 			"(it is in %s); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, "+
 			"or bound a loop's trip count", c.what, t))
@@ -1341,7 +1421,7 @@ func (a *dfacts) stmt(s *Stmt) {
 			// r is monotone and a retraction onto F64, and these ends are
 			// doubles: r(t) ∈ [r(lo), r(hi)] = [lo, hi], inside F64 when the
 			// obligation holds.
-			a.set(res, t.meet(rvF64))
+			a.set(res, t.roundedOnto(c.r.onto))
 			return
 		}
 		for _, v := range s.Res {
@@ -1367,7 +1447,7 @@ func (a *dfacts) stmt(s *Stmt) {
 			a.set(res, a.get(s.Args[0]))
 		}
 	case ONew: // zeros
-		a.set(res, rv{})
+		a.set(res, rv{g: format{true, 0, noQ}})
 	case OSet:
 		if res >= 0 && len(s.Args) == 3 {
 			a.set(res, a.get(s.Args[0]).join(a.get(s.Args[2])))
@@ -1445,7 +1525,7 @@ func (a *dfacts) stated(s *Stmt) {
 	var side func(t *core.Term) (rv, bool)
 	side = func(t *core.Term) (rv, bool) {
 		if q, ok := ratOfLit(t); ok {
-			return rv{lo: ratDown(q), hi: ratUp(q)}, true
+			return rv{lo: ratDown(q), hi: ratUp(q), g: formatOfRat(q)}, true
 		}
 		if v, ok := answer(t); ok {
 			return a.get(v), true
@@ -1540,6 +1620,9 @@ func (a *dfacts) loop(s *Stmt) {
 				}
 				if w.hi > cur[i].hi {
 					w.hi = math.Max(w.hi, math.MaxFloat64)
+				}
+				if w.g != cur[i].g {
+					w.g = format{} // a format that still grows is any
 				}
 				next[i] = w
 			}
@@ -1657,7 +1740,7 @@ func (a *dfacts) chain(v, p V, depth int) (beta float64, ok bool) {
 		for _, side := range [][2]*core.Term{{x, y}, {y, x}} {
 			// y − q is −q + y, and −q ∈ F64: the lemma holds of either order.
 			be, okc := a.chain(c.args[side[0].Name], p, depth+1)
-			if !okc {
+			if !okc || !a.get(c.args[side[0].Name]).reduced().within(formatOf(c.r.onto)) { // the lemma's q is an element of what is rounded onto
 				continue
 			}
 			q := a.get(c.args[side[1].Name]).mag()

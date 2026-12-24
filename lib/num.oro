@@ -14,6 +14,9 @@
 use int
 use double/host
 
+// F32 is C's `float`, IEEE 754's binary32: the numbers m·2ᵉ with |m| < 2²⁴ and the leading digit's exponent in -126..127 (ADR 0291).
+pub set F32 = float(2, 24, -126, 127)
+
 // pow10 is 10ᵏ, read from its graph.
 fn pow10(k ∈ 0..18) (1..10^18) {
     array { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000,

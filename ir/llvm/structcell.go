@@ -127,11 +127,7 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 					p.line("%s = getelementptr inbounds i8, ptr %s, i64 8", r, v)
 					v = r
 				}
-				if lf.Trunc {
-					r := "%" + p.fresh("c")
-					p.line("%s = trunc i64 %s to %s", r, v, lf.LL)
-					v = r
-				}
+				v = p.narrowed(lf.Cross(), lf.LL, v)
 				g := "%" + p.fresh("f")
 				p.line("%s = getelementptr i8, ptr %s, i64 %d", g, c, lf.Offset)
 				p.line("store %s %s, ptr %s, align %d", lf.LL, v, g, p.alignOf(lay.Align, lf))
@@ -207,17 +203,13 @@ func (p *printer) structCell(s *ir.Stmt) bool {
 		}
 		g := "%" + p.fresh("f")
 		p.line("%s = getelementptr i8, ptr %s, i64 %d", g, from, lf.Offset)
-		if !lf.Trunc {
+		if lf.Cross() == "" {
 			p.line("%%v%d = load %s, ptr %s, align %d", s.Res[0], lf.LL, g, p.alignOf(lay.Align, lf))
 			return true
 		}
 		r := "%" + p.fresh("c")
 		p.line("%s = load %s, ptr %s, align %d", r, lf.LL, g, p.alignOf(lay.Align, lf))
-		ext := "zext"
-		if lf.Signed {
-			ext = "sext"
-		}
-		p.line("%%v%d = %s %s %s to i64", s.Res[0], ext, lf.LL, r)
+		p.widened(s.Res[0], lf.Cross(), lf.LL, lf.Signed, r)
 		return true
 	}
 	return false

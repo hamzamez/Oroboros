@@ -1461,6 +1461,10 @@ func TypeName(t *Term) string {
 		t.Kids[1].Kind == KDec && t.Kids[2].Kind == KDec {
 		return F64Type(t.Kids[1].Dec, t.Kids[2].Dec)
 	}
+	// `(float 2 P EMIN EMAX)` — A BINARY FORMAT WITHIN F64 (ADR 0291), its ends after it where a separation gave it some
+	if t.Kind == KApp && (len(t.Kids) == 5 || len(t.Kids) == 7) && t.Kids[0].Kind == KName && t.Kids[0].Name == FloatSetName {
+		return floatTerm(t)
+	}
 	if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && (t.Kids[0].Name == DecSetName || t.Kids[0].Name == FixedSetName) {
 		k, kInf, ok := endpoint(t.Kids[1])
 		r := TypeName(rangeType(t.Kids[2]))
@@ -1557,6 +1561,8 @@ var typeFormers = map[string]bool{
 	// a grid, fixed(d, lo..hi) and its abbreviation D(k, lo..hi) in a set, and
 	// "fixed D LO HI" canonically (ADR 0188)
 	DecSetName: true, FixedSetName: true,
+	// a binary format, float(2, p, emin, emax), "float P EMIN EMAX" canonically (ADR 0291)
+	FloatSetName: true,
 	// F64 restricted to an interval, "f64 LO HI" canonically (F64Grid)
 	F64GridName: true,
 }

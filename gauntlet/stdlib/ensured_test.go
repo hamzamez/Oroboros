@@ -233,6 +233,9 @@ func shapeOf(tg *emit.Target, ty string) string {
 	return "h"
 }
 
+// aRounding says a set is F64 or a format within it.
+func aRounding(ty string) bool { _, ok := core.FloatGrid(ty); return ok }
+
 // outside says what of a value is not in its declared set, "" for nothing.
 func outside(tg *emit.Target, ty string, v hostValue) string {
 	if lo, hi, ok := integers(tg, ty); ok {
@@ -253,6 +256,15 @@ func outside(tg *emit.Target, ty string, v hostValue) string {
 	case "f64":
 		if f := doubleOf(v.N); math.IsNaN(f) || math.IsInf(f, 0) {
 			return fmt.Sprintf("%v is no number", f)
+		}
+	default:
+		if g, ok := core.FloatGrid(ty); ok {
+			if s := outside(tg, "f64", v); s != "" {
+				return s
+			}
+			if x := new(big.Rat).SetFloat64(doubleOf(v.N)); !g.Contains(x) || !g.InRange(x) {
+				return fmt.Sprintf("%s is not in %s", v.N, ty)
+			}
 		}
 	}
 	if k, e, ok := core.MapTypes(ty); ok && v.K == "m" {
@@ -472,6 +484,12 @@ func (m *meaning) at(t *core.Term, bound [][]any) any {
 		if vs[0] == "f64" && vs[2] == "nearest" {
 			f, _ := rational(vs[1]).Float64()
 			return f
+		}
+		if ty, ok := vs[0].(string); ok && vs[2] == "nearest" {
+			if g, isFloat := core.FloatGrid(ty); isFloat { // a format within F64 (ADR 0291), by the compiler's one procedure
+				f, _ := g.Round(rational(vs[1]), "nearest").Float64()
+				return f
+			}
 		}
 	}
 	if len(vs) == 2 {
@@ -1541,7 +1559,7 @@ func (h *asker) ask(a *asking) {
 			own = own[1:]
 		}
 	}
-	if !a.public && len(rs) == 1 && p.Result == "f64" && outside(h.tg, "f64", rs[0]) != "" { // a rounding, which only the compiler calls, where it has proven the term finite
+	if !a.public && len(rs) == 1 && aRounding(p.Result) && outside(h.tg, "f64", rs[0]) != "" { // a rounding, which only the compiler calls, where it has proven the term finite
 		a.made--
 		a.unmet++
 		return

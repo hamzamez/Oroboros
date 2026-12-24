@@ -609,9 +609,11 @@ func (tg *Target) cSize(ll string) (int64, error) {
 		return 1, nil
 	case "i16":
 		return 2, nil
-	case "i32":
+	case "i32", "float":
 		return 4, nil
-	case "i64":
+	case "half", "bfloat":
+		return 2, nil
+	case "i64", "double":
 		return 8, nil
 	case "ptr":
 		bits, err := tg.DigitBits()
@@ -676,4 +678,15 @@ func (tg *Target) FieldLayout(name string) ([]string, []int64, int64, int64, err
 		offs[i] = fl.off
 	}
 	return tg.Layouts[k].Fields, offs, f.size, f.align, nil
+}
+
+// Cross is how a leaf's value crosses, as CType says of its set: "trunc" for an integer narrower than the word, "float" for a double held narrower in memory (ADR 0291), "" as it is.
+func (l LeafLayout) Cross() string {
+	switch {
+	case l.Trunc:
+		return "trunc"
+	case l.LL == "float" || l.LL == "half" || l.LL == "bfloat":
+		return "float"
+	}
+	return ""
 }

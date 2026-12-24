@@ -78,20 +78,23 @@ func (tg *Target) RegisterHostSlot(n string) ([]string, error) {
 		}
 		ty := core.CLeafType(types[j])
 		get, set := core.SlotLeafName(n, j, "get"), core.SlotLeafName(n, j, "set")
-		if !lf.Trunc {
+		if lf.Cross() == "" {
 			add(Prim{Name: get, Result: ty, Kind: "expr", Form: fmt.Sprintf("load %s, %s, align 1", lf.LL, at(lf.Offset))})
 			add(Prim{Name: set, Args: []string{ty}, Names: []string{"v"}, Result: ty, Kind: "stmt",
 				Form: fmt.Sprintf("store %%1, %s, align 1", at(lf.Offset))})
 			continue
 		}
-		ext := "zext"
+		ext, held, cut := "zext", "i64", "trunc"
 		if lf.Signed {
 			ext = "sext"
 		}
+		if lf.Cross() == "float" {
+			ext, held, cut = "fpext", "double", "fptrunc"
+		}
 		add(Prim{Name: get, Result: ty, Kind: "expr",
-			Form: fmt.Sprintf("%%%%c%%u = load %s, %s, align 1\n%%r = %s %s %%%%c%%u to i64", lf.LL, at(lf.Offset), ext, lf.LL)})
+			Form: fmt.Sprintf("%%%%c%%u = load %s, %s, align 1\n%%r = %s %s %%%%c%%u to %s", lf.LL, at(lf.Offset), ext, lf.LL, held)})
 		add(Prim{Name: set, Args: []string{ty}, Names: []string{"v"}, Result: ty, Kind: "stmt",
-			Form: fmt.Sprintf("%%%%c%%u = trunc %%1 to %s\nstore %s %%%%c%%u, %s, align 1", lf.LL, lf.LL, at(lf.Offset))})
+			Form: fmt.Sprintf("%%%%c%%u = %s %%1 to %s\nstore %s %%%%c%%u, %s, align 1", cut, lf.LL, lf.LL, at(lf.Offset))})
 	}
 	add(Prim{Name: core.HostSlotName(n, "init"), Result: "int 0 0", Kind: "expr",
 		Form: strings.Join(append(init, "%r = add i64 0, 0"), "\n")})

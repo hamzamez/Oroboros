@@ -31,6 +31,12 @@ set Int = host "i64"
 // THE WORD (ADR 0026, ADR 0083): S₆₄ on every triple.
 repr -2^63..2^63-1 word
 set F64 = host "double"
+// C's double AND C's float (ADR 0291): every value of LLVM's `double` and of its `float`, NaN, the infinities and two zeros among them. F64 ⊆ double, and binary32 ⊆ float; a float is held as the double that is it, exactly,
+// and is a `float` in memory and at a C call.
+axiom F64 ⊆ llvm.double
+axiom llvm.float ⊆ llvm.double
+repr float(2, 24, -126, 127) host "float"
+repr llvm.float host "float"
 set Bool = host "i1"
 set String = host "ptr"
 set ptr = host "ptr"

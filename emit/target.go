@@ -235,6 +235,8 @@ type Prim struct {
 	// Objs are the objects a call is given as their functions (OverObject).
 	Objs   []Made
 	InTurn map[int]bool
+	// StructRet says that the last of Outs is no `&r` of the call's but the struct C answers (ADR 0291).
+	StructRet bool
 	// OutOpts are those of Outs declared of an Option(K), K a handle: the host writes K's address, and NULL is none (ADR 0131, 0164).
 	OutOpts  []int
 	CellList int
@@ -540,6 +542,8 @@ type Target struct {
 	// value space, `(repr error (niche (host expr "%s == nil")))`: the
 	// template tests for the absent point (spec/errors.md §4.1).
 	Niches map[string]string
+	// Memory is `repr S host "H"` of a set of numbers S held as a double: what S is in memory and at a C call, LLVM's `float` (ADR 0291). S is a binary format, or the host's own set of that type's values.
+	Memory map[string]string
 	// Objects are the interfaces a program's own record of functions may be, each with its methods (object.go).
 	Objects objects
 	// Products are the host's sets whose elements a record of their members makes, `repr D record` (ADR 0285).
@@ -909,7 +913,7 @@ func (tg *Target) cellParams() error {
 				p.CellParams = append(p.CellParams, i)
 			}
 			switch {
-			case tg.HasSubtypes(x):
+			case tg.HasSubtypes(x) && !tg.isDouble(x): // an interface, which a cell's address is a value of; F64 is below the host's doubles and is no such value
 				if list {
 					p.Args[i] = "array " + x
 				} else {
@@ -1004,8 +1008,8 @@ func (tg *Target) cellForms() {
 					}
 					tg.optionPrims(rec)
 				} else if e := core.CellElem(p.Args[i]); e != "" {
-					if _, _, ok := core.IntRangeBig(e); ok {
-						s, some = e, true
+					if _, _, ok := core.IntRangeBig(e); ok || tg.isDouble(e) {
+						s, some = e, true // and a host's double, which what it writes there may be none of F64's
 					}
 				}
 			}
@@ -2783,6 +2787,12 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	if err := combineMap(tg.Boxed, o.Boxed, "boxed", from, how); err != nil {
 		return err
 	}
+	if tg.Memory == nil && len(o.Memory) > 0 {
+		tg.Memory = map[string]string{}
+	}
+	if err := combineMap(tg.Memory, o.Memory, "repr", from, how); err != nil {
+		return err
+	}
 	if tg.Niches == nil && len(o.Niches) > 0 {
 		tg.Niches = map[string]string{}
 	}
@@ -3011,6 +3021,14 @@ func (tg *Target) CType(set string) (ll, cross string, signed, ok bool) {
 		return "ptr", "cstr", false, true
 	case "empty":
 		return "void", "", false, true
+	}
+	// C's `float` AND `double` ARE THE HOST'S SETS OF THEIR VALUES (ADR 0291), NaN and the infinities among them: a C function may answer any, and a set of numbers is no C type, as a subset of an integer's is none.
+	// A double crosses as it is; a float is held as the double that is it, and is narrowed here, "float".
+	if tg.IsHostDouble(set) {
+		if m := tg.Memory[set]; m != "" {
+			return m, "float", true, true
+		}
+		return tg.Types[set], "", true, true
 	}
 	// A CALLBACK IS A FUNCTION'S ADDRESS at a C boundary (llvm.md §6c).
 	if strings.HasPrefix(set, CallbackPrefix) {
@@ -3533,6 +3551,20 @@ func declareRepr(f core.ReprForm, frag *Target, path string) error {
 		frag.ShiftWidth, frag.ShiftBy = f.N, f.By
 	case "wrap":
 		frag.WrapWidth = f.N
+	case "memory":
+		if frag.Memory == nil {
+			frag.Memory = map[string]string{}
+		}
+		if _, dup := frag.Memory[f.Name]; dup {
+			return fmt.Errorf("%s: %s has a second `repr`", path, core.ShowSet(f.Name))
+		}
+		frag.Memory[f.Name] = host
+		if !core.IsF64Set(f.Name) { // a number is given there as it is, where it is one of the type's own values, which the call owes (OwedAt)
+			if frag.Implements == nil {
+				frag.Implements = map[string][]string{}
+			}
+			frag.Implements[core.F64Name] = append(frag.Implements[core.F64Name], f.Name)
+		}
 	case "double":
 		frag.DoubleWidth = f.N
 	case "divide":
@@ -5461,6 +5493,9 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 		return i, nil
 	}
 	var out []CArg
+	if q.StructRet {
+		used[len(q.Args)-1]++ // answered, and no argument C is written
+	}
 	lens := make([]int, len(q.Args))
 	for _, t := range q.cargs {
 		switch {

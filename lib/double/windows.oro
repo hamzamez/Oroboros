@@ -4,6 +4,5 @@ provides win32 double/host {
     use double/shortest
 
     pub fn numeral(x ∈ F64) (String) { shortest.numeral(llvm.f_bits(x)) }
-    // every double an instruction gives here is one of F64's, its rounding proven: none is Windows' own
-    pub fn read(x ∈ F64) (Option(F64)) { 'some(x) }
+    pub fn read(x) (Option(F64)) { if llvm.finite(x) { 'some(llvm.f64(x)) } else { 'none } }
 }

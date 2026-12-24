@@ -21,9 +21,34 @@ func (tg *Target) IsHostDouble(ty string) bool {
 // HostDouble is the host's double where the target declares one, or "".
 func (tg *Target) HostDouble() string {
 	for _, i := range tg.Implements[core.F64Name] {
-		if tg.IsHostDouble(i) {
+		if tg.IsHostDouble(i) && tg.Memory[i] == "" {
 			return i
 		}
 	}
 	return ""
 }
+
+// OwedAt is the format a number must lie in to be given where ty is wanted, the host's set of a narrower type's values: C's `float`, every element of binary32 (ADR 0291). It is "" of any other set: a double is given to the host's double as it is.
+func (tg *Target) OwedAt(ty string) string {
+	h := tg.Memory[ty]
+	if h == "" || core.IsF64Set(ty) || PlantFloatUnowed {
+		return ""
+	}
+	for k, m := range tg.Memory {
+		if m == h && core.IsF64Set(k) {
+			return k
+		}
+	}
+	return ""
+}
+
+// PlantFloatUnowed gives any double where a C `float` is wanted, rounded in silence (TestACFunctionTakesAFloat).
+var PlantFloatUnowed bool
+
+// isDouble says that ty is one of the host's floating sets, the double's or a narrower one's.
+func (tg *Target) isDouble(ty string) bool {
+	return tg.IsHostDouble(ty) && !PlantCellOfADoubleUntyped
+}
+
+// PlantCellOfADoubleUntyped takes C's `float` for an interface, since F64 is below it, so the cell a call writes one in has no type (TestACFunctionTakesAFloat).
+var PlantCellOfADoubleUntyped bool

@@ -325,3 +325,4 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0288](0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md) | `remove(m, k)` is a function, m lent `inout`: no statement of its own (replaces 0279's form, not its meaning) |
 | [0289](0289-a-definition-may-name-itself-in-the-object-it-answers.md) | a function of a record given to a host may answer a record, and a definition that says it answers an interface may name itself there: `slog.Handler`, `ast.Visitor`; no `var` of its own yet |
 | [0290](0290-in-gos-modules-a-capital-is-gos-name.md) | in a module of Go's a name with a capital is Go's own, and one of ours begins small: `slog.levelOf`, `Client.setTimeout`, `sync.newMutex` |
+| [0291](0291-a-format-within-f64-is-a-set-held-as-a-double.md) | `float(2, p, emin, emax)` within F64: a set of numbers, held as a double and narrowed in a table, a layout and a C call; `round(F32, x + y)` one instruction |

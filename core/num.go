@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"strconv"
 	"strings"
 )
 
@@ -291,7 +292,59 @@ const F64Name = "f64"
 // separation { x ∈ F64 : lo <= x && x <= hi } is.
 func F64Type(lo, hi *Dec) string { return "f64 " + lo.String() + " " + hi.String() }
 
-// IsF64Set reports F64 or F64 restricted to an interval.
+// FloatSetName is the former of a binary format, float(2, p, emin, emax) (ADR 0291).
+const FloatSetName = "float"
+
+// FloatType is the canonical type of G ∩ [lo, hi], G a binary format within F64: F64's own where G is F64, and "float P EMIN EMAX", with the ends after it where they are not ±MAX.
+func FloatType(g Grid, lo, hi *big.Rat) string {
+	m := g.Max()
+	whole := (lo == nil || lo.Cmp(new(big.Rat).Neg(m)) <= 0) && (hi == nil || hi.Cmp(m) >= 0)
+	ty := F64Name
+	if g != GridF64 {
+		ty = fmt.Sprintf("%s %d %d %d", FloatSetName, g.P, g.Emin, g.Emax)
+	}
+	if whole {
+		return ty
+	}
+	return ty + " " + DecOfRat(lo).String() + " " + DecOfRat(hi).String()
+}
+
+// WithinF64 reports a binary format every element of which is one of F64, so that a double holds it: F(p, emin, emax) ⊆ F64 iff p ≤ 53, its least exponent emin − p + 1 is F64's or more, and emax ≤ 1023.
+func WithinF64(g Grid) bool {
+	return g.P >= 1 && g.P <= GridF64.P && g.Emin-g.P+1 >= GridF64.Emin-GridF64.P+1 && g.Emax <= GridF64.Emax && g.Emin <= g.Emax
+}
+
+// FloatGrid is the format of a set within F64, F64's own for F64 and for F64 between two ends.
+func FloatGrid(ty string) (Grid, bool) {
+	if ty == F64Name || strings.HasPrefix(ty, F64Name+" ") {
+		return GridF64, IsF64Set(ty)
+	}
+	g, _, ok := floatFields(ty)
+	return g, ok
+}
+
+// floatFields reads "float P EMIN EMAX …" and what is after it.
+func floatFields(ty string) (Grid, []string, bool) {
+	if !strings.HasPrefix(ty, FloatSetName+" ") {
+		return Grid{}, nil, false
+	}
+	f := strings.Fields(ty)
+	if len(f) != 4 && len(f) != 6 {
+		return Grid{}, nil, false
+	}
+	var n [3]int
+	for i := range n {
+		k, err := strconv.Atoi(f[i+1])
+		if err != nil {
+			return Grid{}, nil, false
+		}
+		n[i] = k
+	}
+	g := Grid{Kind: 'f', P: n[0], Emin: n[1], Emax: n[2]}
+	return g, f[4:], WithinF64(g)
+}
+
+// IsF64Set reports a set a double holds: F64, a binary format within it (ADR 0291), or either restricted to an interval.
 func IsF64Set(ty string) bool {
 	if ty == F64Name {
 		return true
@@ -300,9 +353,16 @@ func IsF64Set(ty string) bool {
 	return ok
 }
 
-// F64Range reads "f64 LO HI" back.
+// F64Range is the ends of a set a double holds, other than F64 itself: "f64 LO HI", and "float P EMIN EMAX", whose ends are ±MAX where it states none.
 func F64Range(ty string) (lo, hi *Dec, ok bool) {
 	f := strings.Fields(ty)
+	if g, ends, isFloat := floatFields(ty); isFloat {
+		if len(ends) == 0 {
+			m := g.Max()
+			return DecOfRat(new(big.Rat).Neg(m)), DecOfRat(m), true
+		}
+		f = append([]string{F64Name}, ends...)
+	}
 	if len(f) != 3 || f[0] != F64Name {
 		return nil, nil, false
 	}
@@ -405,7 +465,9 @@ func SeparatedGrid(e Expr) (Expr, bool) {
 		return &Apply{Fn: &Var{Name: ".."}, Args: []Expr{end(lq, "-inf"), end(hq, "+inf")}}, true
 	}
 	m := g.Max()
-	if lq.Cmp(new(big.Rat).Neg(m)) == 0 && hq.Cmp(m) == 0 {
+	if whole := lq.Cmp(new(big.Rat).Neg(m)) == 0 && hq.Cmp(m) == 0; g != GridF64 {
+		return floatExpr(g, lq, hq, whole), true
+	} else if whole {
 		return &Var{Name: F64Name}, true
 	}
 	return F64GridExpr(DecOfRat(lq), DecOfRat(hq)), true
@@ -435,6 +497,31 @@ func gridOfExpr(s Expr) (Grid, *big.Rat, *big.Rat, bool) {
 		}
 	case *Apply:
 		f, ok := s.Fn.(*Var)
+		if ok && f.Name == FloatSetName && (len(s.Args) == 4 || len(s.Args) == 6) {
+			var n [4]int
+			for i := range n {
+				q, isConst := constRat(s.Args[i])
+				if !isConst || !q.IsInt() || !q.Num().IsInt64() || q.Num().BitLen() > 30 {
+					return Grid{}, nil, nil, false
+				}
+				n[i] = int(q.Num().Int64())
+			}
+			g := Grid{Kind: 'f', P: n[1], Emin: n[2], Emax: n[3]}
+			if n[0] != 2 || !WithinF64(g) {
+				break
+			}
+			m := g.Max()
+			lo, hi := new(big.Rat).Neg(m), m
+			if len(s.Args) == 6 {
+				var ok1, ok2 bool
+				lo, ok1 = constRat(s.Args[4])
+				hi, ok2 = constRat(s.Args[5])
+				if !ok1 || !ok2 {
+					break
+				}
+			}
+			return g, lo, hi, true
+		}
 		if !ok || len(s.Args) != 2 {
 			break
 		}
@@ -461,6 +548,16 @@ func gridOfExpr(s Expr) (Grid, *big.Rat, *big.Rat, bool) {
 		}
 	}
 	return Grid{}, nil, nil, false
+}
+
+// floatExpr is a format within F64, between two ends where it is not whole, in the abstract syntax: float(2, p, emin, emax), its ends after them, which no program writes.
+func floatExpr(g Grid, lo, hi *big.Rat, whole bool) Expr {
+	n := func(k int) Expr { return &Lit{T: Int(int64(k))} }
+	args := []Expr{n(2), n(g.P), n(g.Emin), n(g.Emax)}
+	if !whole {
+		args = append(args, &Lit{T: Decimal(DecOfRat(lo))}, &Lit{T: Decimal(DecOfRat(hi))})
+	}
+	return &Apply{Fn: &Var{Name: FloatSetName}, Args: args}
 }
 
 // F64GridExpr is F64 ∩ [lo, hi] in the abstract syntax.
@@ -517,4 +614,35 @@ func constRat(e Expr) (*big.Rat, bool) {
 func (d *Dec) Double() float64 {
 	f, _ := d.Float64()
 	return f
+}
+
+// floatTerm is a format's canonical type, "" where it is none a double holds: another radix, or one past F64.
+func floatTerm(t *Term) string {
+	var n [4]int
+	for i := range n {
+		k, inf, ok := endpoint(t.Kids[i+1])
+		if !ok || inf != 0 || k.BitLen() > 30 {
+			return ""
+		}
+		n[i] = int(k.Int64())
+	}
+	g := Grid{Kind: 'f', P: n[1], Emin: n[2], Emax: n[3]}
+	if n[0] != 2 || !WithinF64(g) {
+		return ""
+	}
+	if len(t.Kids) == 5 {
+		return FloatType(g, nil, nil)
+	}
+	var ends [2]*big.Rat
+	for i := range ends {
+		switch e := t.Kids[i+5]; e.Kind {
+		case KDec:
+			ends[i] = e.Dec.Rat()
+		case KInt:
+			ends[i] = new(big.Rat).SetInt64(e.Int)
+		default:
+			return ""
+		}
+	}
+	return FloatType(g, ends[0], ends[1])
 }

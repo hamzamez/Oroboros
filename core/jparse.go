@@ -1860,6 +1860,9 @@ var PlantSetFnsUnimported bool
 // ∈ Order(Int)` is then a name no set denotes (TestASetValuedFunctionIsUnfolded).
 var PlantSetFnUnfolded bool
 
+// PlantRoundedSetUnread leaves a rounding's set as it is written, as before: a program's own name for one is no set (TestARoundingNamesASet).
+var PlantRoundedSetUnread bool
+
 // goneWord is a word that was, and what says it now (ADR 0268): each is an identifier like another, refused only where the old form is written.
 var goneWord = map[string]string{
 	"spec":    "`spec f(x ∈ S) (R) { e }` is `fn f(x ∈ S) (R) { e }`: a definition that calls itself is the logic's, and a host's symbol is a header with no body",
@@ -2729,6 +2732,10 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 			// zero(T)'S ARGUMENT IS A SET (data.md §4.6), read in a set's position
 			// so that a set definition unfolds there as in a header.
 			if v, ok := e.(*Var); ok && v.Name == ZeroName && len(args) == 1 {
+				args[0] = p.set(args[0])
+			}
+			// and so is a rounding's first (float-2026-12-24): `set Price = D(2, 0..1000)`, then round(Price, x ÷ 2), named a set the numbers' pass had never heard of.
+			if v, ok := e.(*Var); ok && v.Name == RoundName && len(args) >= 1 && !PlantRoundedSetUnread {
 				args[0] = p.set(args[0])
 			}
 			if v, ok := e.(*Var); ok && v.Name == "tuple" && len(args) == 1 {
@@ -3683,6 +3690,12 @@ func (p *parser) separationUnlined() (Expr, error) {
 	// rounding targets and a table's element may be, with no formula left.
 	if g, ok := SeparatedGrid(sep); ok {
 		return g, nil
+	}
+	// and so of a grid by the program's name for it, `set F32 = float(2, 24, -126, 127)`, unfolded as in any set's position
+	if _, named := s.(*Var); named && !PlantRoundedSetUnread {
+		if g, ok := SeparatedGrid(&Apply{Fn: &Var{Name: SepName}, Args: []Expr{&Var{Name: x}, p.set(s), phi}}); ok {
+			return g, nil
+		}
 	}
 	return sep, nil
 }

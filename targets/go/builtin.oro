@@ -127,6 +127,8 @@ module go {
     fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
     // An integer within ±2⁵³ is a double, so its rounding is itself and the
     // conversion is exact.
+    // onto Go's float32, binary32, and back to the double that is it, exactly (ADR 0291)
+    pub fn fsingle(x ∈ F64) (r ∈ float(2, 24, -126, 127)) pure ensure r == round(float(2, 24, -126, 127), x) { host expr "float64(float32(${x}))" }
     pub fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "float64(${n})" }
 
     // ---- float arithmetic and order: IEEE 754 binary64.

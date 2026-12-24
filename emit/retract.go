@@ -64,7 +64,7 @@ func needsRetraction(t *core.Term) bool {
 
 func typeFormer(n string) bool {
 	switch n {
-	case "tuple", "array", "buffer", "map", "int":
+	case "tuple", "array", "buffer", "map", "int", core.FloatSetName:
 		return true
 	}
 	return false

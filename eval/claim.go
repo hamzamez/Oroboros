@@ -1105,6 +1105,11 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			}
 		}
 	}
+	for i, a := range as { // a number given where the host wants its `float`
+		if i < len(p.Args) && i < len(p.Names) {
+			e.owesFormat(a, p.Args[i], name, p.Names[i])
+		}
+	}
 	for i, a := range as {
 		ty := ""
 		if i < len(p.Bounds) && p.Bounds[i] != "" {

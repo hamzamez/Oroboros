@@ -141,6 +141,11 @@ is refused, never printed as the word's. IEEE compares finite values as reals (�
 reads −0 = +0, as d does. NaN is not in F64, so an ordered predicate (`oeq olt ole ogt oge`) and its
 unordered twin agree on every pair; the ordered one is chosen because it claims nothing of NaN.
 
+**C's `float`** (ADR 0291) is `llvm.float`, held as the double that it is and narrowed by place: at a C call and in a struct `fptrunc`, exact because the number is owed to be in float(2, 24, −126, 127), and `fpext` back. `round(F32, x)` is the two one after the other.
+
+**LLVM's floating operations are declared whole** (`targets/llvm/floating.oro`, 127 of them, each called on both triples by `TestLLVMsFloatingOperationsAnswer`): arithmetic, `frem`, the fourteen predicates of `fcmp`, the conversions, and the intrinsics, at `double` by LLVM's name and at `float` by it and `_float`. They
+are on IEEE's values, so their sets are the host's. The views of `fadd` and its three on numbers, which a rounding becomes, are `fadd_n` … An intrinsic for which the triple has no instruction becomes a C function's call, and that function is in the declaration's `import`, `ucrtbase`'s; what the file leaves out, and why, is in its head.
+
 ### 3c. The double word, an intermediate in i128 (ADR 0103)
 
 `repr double 128` declares it. The residue map r: ℤ → ℤ/2¹²⁸ is a ring homomorphism, injective on any
@@ -621,8 +626,10 @@ the record into one region of Extent bytes, aligned as its most aligned struct, 
 like any other. It is read back from where the layout put it, never through the field, which the host may rewrite. A field
 by pointer whose set has no C layout is refused at the load.
 
-Not yet (ADR 0128 item 13): a nested struct whose pointer may be NULL, an inline array of anything but bytes, and a
-struct returned by value (one entry point, structval-2026-09-12).
+**A struct C answers** (ADR 0291's step), `fn GetColor(x) (Color) { host expr call GetColor(x) }`: the call is a map S → T read as the writing of T's cell, so the result is one written through `&r` that C's prototype says differently. Of 1, 2, 4 or 8 bytes it comes back in registers, `iN`, stored in the
+cell; of any other size the call is given the cell's address, `ptr sret([N x i8]) align A`, on both triples, as clang 23.1.4 prints them. With `stdcall` on i686 it is refused, saying so: no function we declare is one.
+
+Not yet (ADR 0128 item 13): a nested struct whose pointer may be NULL, and an inline array of anything but bytes.
 
 ## 6c. A callback: a function of ours at C's convention (ADR 0133)
 

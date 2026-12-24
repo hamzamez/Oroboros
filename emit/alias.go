@@ -234,10 +234,20 @@ func (tg *Target) unfoldAliases() error {
 		if err != nil {
 			return err
 		}
+		// A STRUCT C ANSWERS (ADR 0291) is one the call writes, S → T being S → (T's cell → ()) with the cell the caller's: C's own calling convention does it so for a struct of most sizes, and the printer stores the register where it does not.
+		if p.CSym != "" && core.IsCell(p.Result) && !PlantStructAnsweredUnwritten {
+			p.Outs = append(slices.Clip(p.Outs), len(p.Args))
+			p.Args = append(slices.Clip(p.Args), p.Result)
+			p.Names = append(slices.Clip(p.Names), core.ResultName)
+			p.Result, p.Kind, p.StructRet = core.UnitType, "stmt", true
+		}
 		tg.SetPrim(n, p)
 	}
 	return nil
 }
+
+// PlantStructAnsweredUnwritten leaves a struct C answers a result of the call, which no instruction holds (TestACFunctionAnswersAStruct).
+var PlantStructAnsweredUnwritten bool
 
 // alias resolves a type name the way a term name resolves, by the one rule
 // (names.go): the module's own, each enclosing module's, then the bare one

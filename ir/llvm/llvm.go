@@ -1050,24 +1050,19 @@ func (p *printer) cell(s *ir.Stmt) {
 		// address of a fresh copy, an alloca of the cell's C type in the entry
 		// block (Go's variable declared once at the top, for the same reason),
 		// written here with the copy's value, or the type's zero.
-		ll, trunc, _ := p.cellTy(p.f.Types[s.Res[0]])
+		ll, cross, _ := p.cellTy(p.f.Types[s.Res[0]])
 		c := "%" + p.fresh("cell")
 		p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca %s", c, ll))
 		v := zeroOf(ll)
 		if s.Op == ir.OCellRef {
-			v = p.val(s.Args[0])
-			if trunc {
-				r := "%" + p.fresh("c")
-				p.line("%s = trunc i64 %s to %s", r, v, ll)
-				v = r
-			}
+			v = p.narrowed(cross, ll, p.val(s.Args[0]))
 		}
 		p.line("store %s %s, ptr %s", ll, v, c)
 		p.line("%%v%d = getelementptr i8, ptr %s, i64 0", s.Res[0], c)
 	case ir.OCellGet:
 		// WHAT THE HOST WROTE, read back at the cell's C type and embedded in
 		// the word by its signedness, as a C result is (ADR 0094).
-		ll, trunc, signed := p.cellTy(p.f.Types[p.pl.Res(s.Args[0])])
+		ll, cross, signed := p.cellTy(p.f.Types[p.pl.Res(s.Args[0])])
 		from := p.val(s.Args[0])
 		if PlantCellUnread {
 			// the planted fault: a fresh slot holding 0, not the host's
@@ -1075,17 +1070,13 @@ func (p *printer) cell(s *ir.Stmt) {
 			p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca %s", from, ll))
 			p.line("store %s %s, ptr %s", ll, zeroOf(ll), from)
 		}
-		if !trunc {
+		if cross == "" {
 			p.line("%%v%d = load %s, ptr %s", s.Res[0], ll, from)
 			return
 		}
 		r := "%" + p.fresh("c")
 		p.line("%s = load %s, ptr %s", r, ll, from)
-		ext := "zext"
-		if signed {
-			ext = "sext"
-		}
-		p.line("%%v%d = %s %s %s to i64", s.Res[0], ext, ll, r)
+		p.widened(s.Res[0], cross, ll, signed, r)
 	default:
 		p.fail("(%s …) is not printed on LLVM", s.Op)
 	}
@@ -1098,24 +1089,50 @@ var PlantCellUnread bool
 
 // zeroOf is the zero of a cell's C type.
 func zeroOf(ll string) string {
-	if ll == "ptr" {
+	switch ll {
+	case "ptr":
 		return "null"
+	case "float", "double":
+		return "0.0"
 	}
 	return "0"
 }
 
+// narrowed is v at its C type ll: an integer truncated, exactly on its set, a double rounded to the float that it is, and any other as it is.
+func (p *printer) narrowed(cross, ll, v string) string {
+	op := map[string]string{"trunc": "trunc i64", "float": "fptrunc double"}[cross]
+	if op == "" {
+		return v
+	}
+	r := "%" + p.fresh("c")
+	p.line("%s = %s %s to %s", r, op, v, ll)
+	return r
+}
+
+// widened is res, what C gave as r at ll, embedded in what the IR holds: an integer in the word by its sign, a float in its double, exactly.
+func (p *printer) widened(res ir.V, cross, ll string, signed bool, r string) {
+	op, to := "zext", "i64"
+	switch {
+	case cross == "float":
+		op, to = "fpext", "double"
+	case signed:
+		op = "sext"
+	}
+	p.line("%%v%d = %s %s %s to %s", res, op, ll, r, to)
+}
+
 // cellTy is a cell's C type (ADR 0094's map on its element's set): its LLVM
-// type, whether a value crosses by trunc, and whether it is signed.
-func (p *printer) cellTy(t string) (string, bool, bool) {
+// type, how a value crosses, and whether it is signed.
+func (p *printer) cellTy(t string) (string, string, bool) {
 	ll, cross, signed, ok := p.tg.CType(core.CellElem(t))
 	if ll == "ptr" && core.CellElem(t) != "string" { // a handle's: the loader lets no other address be a cell (emit's CType)
-		return ll, false, false
+		return ll, "", false
 	}
 	if !ok || ll == "void" || ll == "ptr" {
 		p.fail("a cell of %s has no C integer type on target %s (ADR 0112)", core.CellElem(t), p.tg.Name)
-		return "i64", false, true
+		return "i64", "", true
 	}
-	return ll, cross == "trunc", signed
+	return ll, cross, signed
 }
 
 var bigS128 = new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
@@ -1491,7 +1508,7 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 				p.fail("%v", err)
 				return "ptr " + v
 			}
-			if strings.HasPrefix(p.tg.Triple, "i686-") || strings.HasPrefix(p.tg.Triple, "i386-") {
+			if p.x86() {
 				ty := fmt.Sprintf("ptr byval([%d x i8]) align 4", lay.Size)
 				tys = append(tys, ty)
 				return ty + " " + v
@@ -1508,10 +1525,8 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 			return "ptr " + v
 		}
 		switch cross {
-		case "trunc":
-			r := "%" + p.fresh("c")
-			p.line("%s = trunc i64 %s to %s", r, v, ll)
-			v = r
+		case "trunc", "float":
+			v = p.narrowed(cross, ll, v)
 		case "cstr", "elems":
 			r := "%" + p.fresh("c")
 			if containsIdx(q.OptArgs, i) && !PlantNoTableIsEight { // no table is C's NULL, and not the 8 its bytes would begin at
@@ -1621,13 +1636,34 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 	if q.Kind != "stmt" {
 		ret, cross, signed, _ = p.tg.CType(q.Result)
 	}
+	// A STRUCT ANSWERED (ADR 0291), into the caller's cell: of 1, 2, 4 or 8 bytes it is in the registers, as the integer of its bytes, and of any other size C writes it through a hidden first argument, on both triples (measured against clang).
+	into := ""
+	if q.StructRet {
+		at := len(s.Args) - 1
+		lay, err := p.tg.Layout(core.CellElem(q.Args[at]))
+		if err != nil {
+			p.fail("%v", err)
+			return
+		}
+		cell := p.val(s.Args[at])
+		if n := lay.Size; (n == 1 || n == 2 || n == 4 || n == 8) && !PlantStructAnsweredByAddress {
+			ret, into = fmt.Sprintf("i%d", 8*n), cell
+		} else {
+			if q.CConv == "stdcall" && p.x86() {
+				p.fail("%s answers a struct through a hidden argument, stdcall on i686, whose exported name is not known to count it", core.ShowName(s.Name))
+				return
+			}
+			ty := fmt.Sprintf("ptr sret([%d x i8]) align %d", n, lay.Align)
+			ops, tys = append([]string{ty + " " + cell}, ops...), append([]string{ty}, tys...)
+		}
+	}
 	// WHAT THE PROTOTYPE DOES NOT SAY, THE TRIPLE DOES: a DLL's function is
 	// imported on Windows, and `stdcall` is a convention only on i686.
 	storage, cc := "", ""
 	if strings.Contains(p.tg.Triple, "-windows") {
 		storage = "dllimport "
 	}
-	if q.CConv == "stdcall" && (strings.HasPrefix(p.tg.Triple, "i686-") || strings.HasPrefix(p.tg.Triple, "i386-")) {
+	if q.CConv == "stdcall" && p.x86() {
 		cc = "x86_stdcallcc "
 	}
 	sym := p.tg.CName(q)
@@ -1655,19 +1691,27 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		}
 	}()
 	switch {
-	case ret == "void" || len(s.Res) == 0:
-		p.line("%s", call)
-	case cross == "trunc":
+	case into != "":
 		r := "%" + p.fresh("c")
 		p.line("%s = %s", r, call)
-		ext := "zext"
-		if signed {
-			ext = "sext"
-		}
-		p.line("%%v%d = %s %s %s to i64", s.Res[0], ext, ret, r)
+		p.line("store %s %s, ptr %s, align 1", ret, r, into)
+	case ret == "void" || len(s.Res) == 0:
+		p.line("%s", call)
+	case cross == "trunc" || cross == "float":
+		r := "%" + p.fresh("c")
+		p.line("%s = %s", r, call)
+		p.widened(s.Res[0], cross, ret, signed, r)
 	default:
 		p.line("%%v%d = %s", s.Res[0], call)
 	}
+}
+
+// PlantStructAnsweredByAddress has C write every struct it answers through a hidden argument, whatever its size (TestACFunctionAnswersAStruct).
+var PlantStructAnsweredByAddress bool
+
+// x86 says that the triple is i686's.
+func (p *printer) x86() bool {
+	return strings.HasPrefix(p.tg.Triple, "i686-") || strings.HasPrefix(p.tg.Triple, "i386-")
 }
 
 func (p *printer) imports(q emit.Prim) {
@@ -2073,6 +2117,9 @@ func CallbackWrapper(tg *emit.Target, def, impl string, info ir.CallbackInfo) (s
 			if c.Signed {
 				op = "sext"
 			}
+			if tys[i] == "double" {
+				op = "fpext"
+			}
 			if c.LL == "ptr" || tys[i] == "ptr" {
 				return "", fmt.Errorf("callback %s: parameter %d is %s in C and %s here", impl, i, c.LL, tys[i])
 			}
@@ -2088,7 +2135,11 @@ func CallbackWrapper(tg *emit.Target, def, impl string, info ir.CallbackInfo) (s
 	case cret == ret:
 		fmt.Fprintf(&b, "  %%r = %s\n  ret %s %%r\n}\n", call, ret)
 	default:
-		fmt.Fprintf(&b, "  %%r = %s\n  %%c = trunc %s %%r to %s\n  ret %s %%c\n}\n", call, ret, cret, cret)
+		op := "trunc"
+		if ret == "double" {
+			op = "fptrunc"
+		}
+		fmt.Fprintf(&b, "  %%r = %s\n  %%c = %s %s %%r to %s\n  ret %s %%c\n}\n", call, op, ret, cret, cret)
 	}
 	return b.String(), nil
 }

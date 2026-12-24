@@ -38,12 +38,24 @@ func (e *ev) inNumbers(v Val, ty string) *ir.Prop {
 		n := new(big.Rat).Mul(q, new(big.Rat).SetInt(d))
 		in = n.IsInt() && q.Cmp(new(big.Rat).SetInt(lo)) >= 0 && q.Cmp(new(big.Rat).SetInt(hi)) <= 0
 	} else if lo, hi, ok := core.F64Range(ty); ok {
-		in = core.GridF64.Contains(q) && q.Cmp(lo.Rat()) >= 0 && q.Cmp(hi.Rat()) <= 0
+		g, _ := core.FloatGrid(ty)
+		in = g.Contains(q) && q.Cmp(lo.Rat()) >= 0 && q.Cmp(hi.Rat()) <= 0
 	}
 	if in {
 		return ir.True
 	}
 	return ir.False
+}
+
+// owesFormat is what a number owes where the host's set of a narrower type is wanted, C's `float`: to be one of its values (ADR 0291). What the host made at that set is one.
+func (e *ev) owesFormat(v Val, ty, def, param string) {
+	g := e.tg.OwedAt(ty)
+	if g == "" {
+		return
+	}
+	if made, _ := e.hostGiven(v); made != ty {
+		e.owesNumbers(v, g, def, param)
+	}
 }
 
 // owesNumbers is a parameter's claim in a set of numbers.

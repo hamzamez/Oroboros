@@ -70,6 +70,8 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
 		}
 		return e.tabulate(rule{n: n, f: x})
 	}
+	x = e.asDouble(x, lf.Type)
+	e.owesFormat(x, lf.Type, core.ClaimDef, path)
 	return e.in(x, lf.Type, core.ClaimDef, path)
 }
 

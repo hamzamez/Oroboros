@@ -533,7 +533,7 @@ export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
 
 <!-- gen go docs/book/code/data/no-tank.oro -->
 ```
-oro: after, line 4: the body does not establish 0 <= result && result <= 100; its result is [-inf, +inf]
+oro: room, line 4: the body does not establish 0 <= result && result <= 100; its result is [-inf, +inf]
 ```
 
 The declaration said a level is any integer, so `100 - l` is any integer too, and the result's

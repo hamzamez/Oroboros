@@ -113,7 +113,7 @@ func TestWhatNeedsASecureContextSaysSo(t *testing.T) {
 		`one(self ∈ browser.N) (Option(browser.S)) { host expr "(${self}.one ?? null)" }`,
 		`two(self ∈ browser.N) (Option(browser.S)) { host expr "(${self}.two ?? null)" }`,
 		`three(self ∈ browser.N) (Option(browser.S)) { host expr "(${self}.three ?? null)" }`,
-		`id(self ∈ browser.N) (result.Result(String, js.Error)) throws { host expr "${self}.id()" }`,
+		`id(self ∈ browser.N) (result.Result(js.DOMString, js.Error)) throws { host expr "${self}.id()" }`,
 		`list(self ∈ browser.N) (r ∈ result.Result(Array(0..2^32-1), js.Error)) throws ensure r ↦ _ { host expr "Uint32Array.from(${self}.list())" }`,
 		`new() (result.Result(browser.S, js.Error)) throws { host expr "new S()" }`,
 		`can() (result.Result(Bool, js.Error)) throws { host expr "S.can()" }`,

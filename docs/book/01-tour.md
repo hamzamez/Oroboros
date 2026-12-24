@@ -382,7 +382,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/no-mid.oro -->
 ```
-oro: main, line 5: an `assert` is false: 2 * m == lo + hi
+oro: mid, line 5: an `assert` is false: 2 * m == lo + hi
 ```
 
 The claim is false when `lo + hi` is odd, and the compiler found the call where it is. What is

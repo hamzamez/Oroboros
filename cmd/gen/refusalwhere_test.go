@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -28,8 +29,22 @@ func TestARefusalNamesTheFunctionItsLineIsIn(t *testing.T) {
 	if msg := ask(); !strings.Contains(msg, want) || strings.Contains(msg, "main, ") {
 		t.Fatalf("want %q, got %s", want, msg)
 	}
+	// and what the IR decides names it once, where it was "main: tax, line 2"
+	rounded := func() string {
+		return refusedAs(t, map[string]string{"p.oro": "fn tax(n ∈ 0..10^9) (Int) {\n    y = round(D(2, 0..10^3), n * 0.0825, 'half_away)\n    case { y == 1 -> 1; else -> 2 }\n}\n" +
+			"export fn main(n ∈ 0..10^9) (Int) { tax(n) }\n"})
+	}
+	if msg := rounded(); !strings.Contains(msg, "tax, line 2: round(") || strings.Contains(msg, "main") {
+		t.Errorf("want it said of tax alone, got %s", msg)
+	}
 	if !planted.Due(t) {
 		return
+	}
+	ir.PlantLineNamedTwice = true
+	msg := rounded()
+	ir.PlantLineNamedTwice = false
+	if !strings.Contains(msg, "main") {
+		t.Errorf("planted: main is not named, so this test cannot see it: %s", msg)
 	}
 	for name, plant := range map[string]*bool{"core.PlantRefusalEntryNamed": &core.PlantRefusalEntryNamed, "core.PlantArmLineLost": &core.PlantArmLineLost} {
 		*plant = true

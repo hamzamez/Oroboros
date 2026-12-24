@@ -398,7 +398,7 @@ Chapter 11: a `case` answers for every tag.
 
 <!-- gen go docs/book/code/whole/no-end.oro -->
 ```
-oro: main, line 43: src[i] is an indexing, and i < len(src) does not follow
+oro: ledger, line 43: src[i] is an indexing, and i < len(src) does not follow
   known: 0 <= i, i <= 65535
   false at: i = 0
 ```
@@ -409,7 +409,7 @@ Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is
 
 <!-- gen go docs/book/code/whole/no-places.oro -->
 ```
-oro: main, line 46: price's parameter places is in 0..2, which is not proven here
+oro: ledger, line 46: price's parameter places is in 0..2, which is not proven here
   known: 0 <= i, i <= 65535, 0 <= sum, sum <= 999999999999
   false at: i = 3, sum = 0
 ```
@@ -421,7 +421,7 @@ count as high as the line is long, and `price` has no arm for 3.
 
 <!-- gen go docs/book/code/whole/no-sum.oro -->
 ```
-oro: main, line 26: round(D(2, 0..10000000000), …)'s value inside its set: not proven (the numerator is [0, 5406720000000000], its set's ends 0..1000000000000) (ADR 0086, numbers.md §3)
+oro: report, line 26: round(D(2, 0..10000000000), …)'s value inside its set: not proven (the numerator is [0, 5406720000000000], its set's ends 0..1000000000000) (ADR 0086, numbers.md §3)
 ```
 
 Chapter 9: a rounding must land in its set. The message shows the compiler's arithmetic.

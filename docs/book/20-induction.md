@@ -382,7 +382,7 @@ Chapter 14 said the commonest mistake in a loop is being off by one. Start this 
 
 <!-- gen go docs/book/code/induction/no-skip.oro -->
 ```
-oro: main, line 6: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
+oro: total, line 6: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
 ```
 
 This is a different kind of refusal from chapter 14's. Every index in that loop is inside the table.
@@ -634,7 +634,7 @@ export fn main() { io.print_int(power(3, 100)) }
 
 <!-- gen go docs/book/code/induction/no-fast.oro -->
 ```
-oro: main, line 6: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
+oro: power, line 6: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
   known: 2 < b, 0 < r, 0 < k, k <= 100
 ```
 

@@ -1,0 +1,84 @@
+// uncovered W H X,Y,WxH…: what of a page W wide and H high the boxes leave bare, as rectangles none of which meets another, and how much of the page that is.
+// The bare part is the page less the union of the boxes, and Windows' regions do both.
+use bytes
+use os
+use llvm/str
+use win/print
+use windows/minwindef
+use windows/wingdi
+use windows/windowsx
+
+i32 = bytes.codec(-2^31..2^31-1, bytes.'le)
+
+most = 100000 // the greatest side, and place
+
+// the number whose digits are in t from i, and where they end; none where there is no digit, or it is past most
+fn number(t ∈ Array(0..255), i) (Option(0..most × 0..2^47)) where 0 <= i && i <= len(t) {
+    loop j = i, n = 0 {
+        j < len(t) && t[j] >= 48 && t[j] <= 57 && n <= most -> again(j + 1, n * 10 + t[j] - 48)
+        else -> if j == i || n > most { 'none } else { 'some((n, j)) }
+    }
+}
+
+// the four numbers of X,Y,WxH
+fn box(s ∈ String) (Option(0..most × 0..most × 0..most × 0..most)) {
+    t = str.utf8(s)
+    var v := array { 0 : _ ∈ 0..3 }
+    good = loop k = 0, i = 0 {
+        k >= 4 -> i == len(t)
+        else -> case number(t, i) {
+            'none -> false
+            'some(p) -> {
+                (n, j) = p
+                v[k] := n
+                case { k == 3 -> again(4, j); j < len(t) && t[j] == (if k == 2 { 120 } else { 44 }) -> again(k + 1, j + 1); else -> false }
+            }
+        }
+    }
+    if good { 'some((v[0], v[1], v[2], v[3])) } else { 'none }
+}
+
+// the rectangles of a region, each printed, and how many points are in them
+fn told(rgn) {
+    size = wingdi.GetRegionData_null(rgn)
+    var b := array { 0 : _ ∈ 0..(if size > 2^30 { 0 } else { size })-1 }
+    got = wingdi.GetRegionData(rgn, len(b), b)
+    loop at = 32, sum = 0 {
+        at + 16 > got || at + 16 > len(b) -> sum
+        else -> {
+            l = bytes.get(b, at, i32)
+            t = bytes.get(b, at + 4, i32)
+            w = bytes.get(b, at + 8, i32) - l
+            h = bytes.get(b, at + 12, i32) - t
+            ignore(print.print_str(decimal(l) ++ "," ++ decimal(t) ++ "," ++ decimal(w) ++ "x" ++ decimal(h)))
+            if sum > 2^40 || w < 0 || h < 0 { sum } else { again(at + 16, sum + w * h) }
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    page = if len(av) < 3 { 'none } else { box("0,0," ++ av[1] ++ "x" ++ av[2]) }
+    case page {
+        'none -> ignore(print.print_str("usage: uncovered W H X,Y,WxH…"))
+        'some(p) -> {
+            (_, _, w, h) = p
+            expect 'some(bare) = wingdi.CreateRectRgn(0, 0, w, h) else "no region"
+            expect 'some(one) = wingdi.CreateRectRgn(0, 0, 0, 0) else "no region"
+            loop k = 3 {
+                k >= len(av) -> ()
+                else -> {
+                    case box(av[k]) {
+                        'none -> ignore(print.print_str("not a box: " ++ av[k]))
+                        'some(q) -> { (x, y, cx, cy) = q; ignore(wingdi.SetRectRgn(one, x, y, x + cx, y + cy)); ignore(windowsx.SubtractRgn(bare, bare, one)) }
+                    }
+                    again(k + 1)
+                }
+            }
+            left = told(bare)
+            ignore(print.print_str(decimal(left) ++ " of " ++ decimal(w * h) ++ " bare"))
+            ignore(windowsx.DeleteRgn(one))
+            ignore(windowsx.DeleteRgn(bare))
+        }
+    }
+}

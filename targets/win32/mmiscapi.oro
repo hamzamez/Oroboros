@@ -1,4 +1,6 @@
 // mmiscapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mmiscapi.tsv.
+// RIFF FILES, chunks of bytes each with four letters and a length, one within another: what a .wav file is. A file is opened by mmioOpenA, which writes in the name it is given, descended into and ascended from a chunk at a time, read and written, and closed by mmioClose.
+// mmioOpenA answers 'none where it fails, mmioRead and mmioWrite -1, and mmioRead 0 at the end; the others an MMRESULT, 0 where they did it. mmioAscend's flags are 0. A plain file is better read as a file.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/mmiscapi {
     use windows/basetsd
@@ -16,7 +18,7 @@ module windows/mmiscapi {
     pub fn DefDriverProc(dwDriverIdentifier ∈ basetsd.DWORD_PTR, hdrvr ∈ mmsyscom.HDRVR, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call DefDriverProc stdcall lib "winmm" }
     pub fn DriverCallback(dwCallback ∈ basetsd.DWORD_PTR, dwFlags ∈ minwindef.DWORD, hDevice ∈ mmsyscom.HDRVR, dwMsg ∈ minwindef.DWORD, dwUser ∈ basetsd.DWORD_PTR, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) { host expr call DriverCallback stdcall lib "winmm" }
     pub fn mmioStringToFOURCCA(sz ∈ String, uFlags ∈ minwindef.UINT) (r ∈ FOURCC) where nulfree(sz) { host expr call mmioStringToFOURCCA stdcall lib "winmm" }
-    pub fn mmioOpenA(pszFileName ∈ Array(0..255) inout, pmmioinfo ∈ Option(ptr), fdwOpen ∈ minwindef.DWORD) (r ∈ Option(HMMIO)) where len(pszFileName) >= 128 { host expr call mmioOpenA stdcall lib "winmm" niche NULL }
+    pub fn mmioOpenA(pszFileName ∈ Array(0..255) inout, pmmioinfo ∈ Option(ptr), fdwOpen ∈ minwindef.DWORD) (r ∈ Option(HMMIO)) where len(pszFileName) >= 128 && len(pszFileName) >= 1 && pszFileName[len(pszFileName)-1] == 0 { host expr call mmioOpenA stdcall lib "winmm" niche NULL }
     pub fn mmioRenameA(pszFileName ∈ String, pszNewFileName ∈ String, pmmioinfo ∈ Option(ptr), fdwRename ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) where nulfree(pszFileName) && nulfree(pszNewFileName) { host expr call mmioRenameA stdcall lib "winmm" }
     pub fn mmioClose(hmmio ∈ HMMIO, fuClose ∈ minwindef.UINT) (r ∈ mmsyscom.MMRESULT) { host expr call mmioClose stdcall lib "winmm" }
     pub fn mmioRead(hmmio ∈ HMMIO, pch ∈ Array(0..255) inout) (r ∈ winnt.LONG) where len(pch) <= 2^31-1 { host expr call mmioRead(hmmio, pch, len(pch)) stdcall lib "winmm" }

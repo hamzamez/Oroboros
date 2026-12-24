@@ -224,11 +224,11 @@ done twice, if the first was done and only its answer lost. An identity in the m
 | a message between processes of one thread | 2 to 13 ns, a write and a push | measured, steps that do nothing (conc-ring) |
 | a question to a process that only answers | a lock, 14 ns on Go; on one thread a call | measured; the call is derived |
 | an idle process | 76 to 152 bytes | measured |
-| a message to another processor | the cache line's journey | **not measured** |
-| catching a crash | once for each turn of the scheduler, not each message | not measured |
+| a message to another processor | 13 ns where many are in flight, 226 with a hundred, 16,000 alone | [conc-known](../gauntlet/results/conc-known-2026-12-24.md) |
+| catching a crash | once for each turn of the scheduler, 0.2 ns a message; nothing for the program's own | [conc-known](../gauntlet/results/conc-known-2026-12-24.md) |
 | the state at a crash | nothing: it is dropped, so there is nothing to undo | derived |
 | counting a process's memory | an addition at each allocation or message | not measured |
-| a long step on a scheduler of ours | the others wait, or a count at each back edge | not measured (M6) |
+| a long step on a scheduler of ours | the others wait, or a count at each back edge, whose cost is under the noise | [conc-known](../gauntlet/results/conc-known-2026-12-24.md) |
 
 **The best there is.** Between two processes, each the other's only partner, whose rates are known, the order of steps cannot be seen (Kahn 1974; Lee and Messerschmitt 1987), so the two may be one loop and the message a variable: nothing at all. So the bound is the loop, the lock or the event loop that a good programmer writes, and each has a theorem that takes a process there. What no compiler takes away is that one process is one at a time: a hot one is split
 by the program, by key.

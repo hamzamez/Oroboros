@@ -1,4 +1,20 @@
-// iprtrmib.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/iprtrmib.tsv.
+// iprtrmib.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: which rows GetExtendedTcpTable and GetExtendedUdpTable of iphlpapi.h answer with.
+// A class is a pair: how much is said of a connection (BASIC its two ends; OWNER_PID its process as well; OWNER_MODULE when it was made and by what module), and which are
+// asked for (LISTENER those that wait, CONNECTIONS those that do not, ALL both). The enums' members are written here by hand, in the header's order from 0: the drafts have no member of an enum.
+module windows/iprtrmib {
+    pub TCP_TABLE_BASIC_LISTENER = 0
+    pub TCP_TABLE_BASIC_CONNECTIONS = 1
+    pub TCP_TABLE_BASIC_ALL = 2
+    pub TCP_TABLE_OWNER_PID_LISTENER = 3
+    pub TCP_TABLE_OWNER_PID_CONNECTIONS = 4
+    pub TCP_TABLE_OWNER_PID_ALL = 5
+    pub TCP_TABLE_OWNER_MODULE_LISTENER = 6
+    pub TCP_TABLE_OWNER_MODULE_CONNECTIONS = 7
+    pub TCP_TABLE_OWNER_MODULE_ALL = 8
+    pub UDP_TABLE_BASIC = 0
+    pub UDP_TABLE_OWNER_PID = 1
+    pub UDP_TABLE_OWNER_MODULE = 2
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/iprtrmib {
     pub set TCPIP_OWNER_MODULE_INFO_CLASS = -2^31..2^31-1

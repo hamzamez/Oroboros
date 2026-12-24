@@ -21,7 +21,7 @@ func TestAHandleAHostWritesMayBeNone(t *testing.T) {
     (got, c) = fileapi.ReadFile(r, b)
     ignore(io.print_int(ok * a * c * (sent * 1000 + got * 100 + b[2])))
     ignore(handleapi.CloseHandle(w))
-    expect 'some(p) = processthreadsapi.GetCurrentProcess() else "no process"
+    p = processthreadsapi.GetCurrentProcess()
     ignore(handleapi.CloseHandle(r))
     (copy, d) = handleapi.DuplicateHandle(p, r, p, 0, 0, 2)
     io.print_int(case copy { 'none -> d; 'some(_) -> 50 + d })

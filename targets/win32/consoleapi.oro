@@ -8,8 +8,8 @@ module windows/consoleapi {
     pub set ALLOC_CONSOLE_OPTIONS = record { mode ∈ ALLOC_CONSOLE_MODE, useShowWindow ∈ minwindef.BOOL, showWindow ∈ minwindef.WORD }
     repr ALLOC_CONSOLE_OPTIONS c(mode, useShowWindow, showWindow)
     pub set ALLOC_CONSOLE_RESULT = -2^31..2^31-1
-    pub set CONSOLE_READCONSOLE_CONTROL = record { nLength ∈ minwindef.ULONG, nInitialChars ∈ minwindef.ULONG, dwCtrlWakeupMask ∈ minwindef.ULONG, dwControlKeyState ∈ minwindef.ULONG }
-    repr CONSOLE_READCONSOLE_CONTROL c(nLength, nInitialChars, dwCtrlWakeupMask, dwControlKeyState)
+    pub set CONSOLE_READCONSOLE_CONTROL = record { nInitialChars ∈ minwindef.ULONG, dwCtrlWakeupMask ∈ minwindef.ULONG, dwControlKeyState ∈ minwindef.ULONG }
+    repr CONSOLE_READCONSOLE_CONTROL c(nLength ∈ minwindef.ULONG = size, nInitialChars, dwCtrlWakeupMask, dwControlKeyState)
     pub fn AllocConsole() (r ∈ minwindef.BOOL) { host expr call AllocConsole stdcall lib "kernel32" }
     pub fn AllocConsoleWithOptions(options ∈ Option(ptr)) (result ∈ ALLOC_CONSOLE_RESULT, r ∈ winnt.HRESULT) { host expr call AllocConsoleWithOptions(options, &result) stdcall lib "kernel32" }
     pub fn AllocConsoleWithOptions_options(options ∈ ALLOC_CONSOLE_OPTIONS) (result ∈ ALLOC_CONSOLE_RESULT, r ∈ winnt.HRESULT) { host expr call AllocConsoleWithOptions(&options, &result) stdcall lib "kernel32" }

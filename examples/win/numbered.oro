@@ -1,0 +1,89 @@
+// numbered COMMAND [ARG...]: runs the command and writes what it says to standard output and to standard error, each line with its number before it. Its status is the command's.
+// The two are one pipe's end for writing, which the command inherits; what it says is read off the other end, until the last process that holds the first has ended.
+use llvm/str
+use win/print
+use windows/errhandlingapi
+use windows/fileapi
+use windows/handleapi
+use windows/minwindef
+use windows/namedpipeapi
+use windows/processenv
+use windows/processthreadsapi
+use windows/synchapi
+use windows/winbase
+use windows/winnt
+
+// where the command begins in the line that started this one: past the first word, which quotes may hold, and the spaces after it
+fn rest(line ∈ Array(0..255)) (Nat) {
+    end = loop i = 0, quoted = false {
+        i >= len(line) || line[i] == 0 -> i
+        line[i] == 34 -> again(i + 1, !quoted)
+        line[i] == 32 && !quoted -> i
+        else -> again(i + 1, quoted)
+    }
+    loop i = end { i >= len(line) -> i; line[i] == 32 -> again(i + 1); else -> i }
+}
+
+fn put(to, b ∈ Array(0..255)) { if len(b) <= 2^32-1 { ignore(fileapi.WriteFile(to, b)) } else { () } }
+
+// what is read from a pipe, its lines numbered; a line longer than one read is written in pieces
+fn number(from, to) {
+    var in := array { 0 : _ ∈ 0..4095 }
+    loop n = 0, fresh = true {
+        else -> {
+            (got, ok) = fileapi.ReadFile(from, in)
+            if ok == 0 || got == 0 { () } else {
+                (m, f) = loop i = 0, n = n, fresh = fresh {
+                    i >= got || i >= len(in) -> (n, fresh)
+                    else -> {
+                        if fresh { put(to, str.utf8(decimal(n + 1) ++ " ")) } else { () }
+                        end = loop j = i { j >= got || j >= len(in) -> j; in[j] == 10 -> j + 1; else -> again(j + 1) }
+                        if i < end && end <= len(in) {
+                            ignore(fileapi.WriteFile(to, in[i:end]))
+                            again(end, if fresh { n + 1 } else { n }, in[end-1] == 10)
+                        } else { (n, fresh) }
+                    }
+                }
+                again(m, f)
+            }
+        }
+    }
+}
+
+fn run(command ∈ Array(0..255) inout) (0..2^32-1) where len(command) >= 1 && command[len(command)-1] == 0 {
+    (r, w, _) = namedpipeapi.CreatePipe('none, 0)
+    expect 'some(from) = r else "numbered: no pipe"
+    expect 'some(into) = w else "numbered: no pipe"
+    // the command is to have the end that is written, and no process but this the end that is read, or the pipe would not end
+    ignore(handleapi.SetHandleInformation(into, winbase.HANDLE_FLAG_INHERIT, winbase.HANDLE_FLAG_INHERIT))
+    start = zero(processthreadsapi.STARTUPINFOA) with { dwFlags : winbase.STARTF_USESTDHANDLES, hStdOutput : 'some(into), hStdError : 'some(into) }
+    (p, ok) = processthreadsapi.CreateProcessA_null(command, 'none, 'none, 1, 0, 'none, start)
+    error = errhandlingapi.GetLastError()
+    ignore(handleapi.CloseHandle(into))
+    code = if ok == 0 { ignore(print.print_str("numbered: not started, error " ++ decimal(error))); 127 } else {
+        number(from, processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE))
+        expect 'some(process) = p.hProcess else "numbered: no process"
+        expect 'some(thread) = p.hThread else "numbered: no thread"
+        ignore(synchapi.WaitForSingleObject(process, winbase.INFINITE))
+        (code, _) = processthreadsapi.GetExitCodeProcess(process)
+        ignore(handleapi.CloseHandle(thread))
+        ignore(handleapi.CloseHandle(process))
+        code
+    }
+    ignore(handleapi.CloseHandle(from))
+    code
+}
+
+export fn main() {
+    p = processenv.GetCommandLineA()
+    n = winbase.lstrlenA(p)
+    if n >= 0 && n <= 32767 {
+        var line := array { 0 : _ ∈ 0..n }
+        ignore(winbase.lstrcpynA(line, p, n + 1))
+        at = rest(line)
+        if at >= n { ignore(print.print_str("numbered COMMAND [ARG...]")); processthreadsapi.ExitProcess(2) } else {
+            var command := array { if k < n - at { line[at + k] } else { 0 } : k ∈ 0..n-at }
+            processthreadsapi.ExitProcess(run(command))
+        }
+    } else { ignore(print.print_str("numbered: the line is too long")); processthreadsapi.ExitProcess(2) }
+}

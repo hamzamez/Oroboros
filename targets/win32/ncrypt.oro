@@ -1,4 +1,8 @@
 // ncrypt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ncrypt.tsv.
+// Keys the machine keeps (its software, its TPM, a card): a provider's handle, a key's, and NCryptFreeObject takes either. Its functions answer a SECURITY_STATUS, 0 where all is well.
+// A provider, an algorithm and a key are named in UTF-16. NCryptOpenStorageProvider('none, 0) opens the machine's default
+// provider, but no key is opened or made without its name, so what is done with a key waits for UTF-16 text.
+// Enumerations answer the address of an array, which NCryptFreeBuffer takes: not here either. What needs no kept key is bcrypt.h's.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ncrypt {
     use windows/basetsd

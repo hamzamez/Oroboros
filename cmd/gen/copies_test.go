@@ -15,6 +15,9 @@ import (
 // A HELPER WHOSE HEADER STATES NO SETS IS PROVEN ONCE AT ITS CALLS (ir/copies.go): at the hull of what they give it, which the intervals have found; where its claims are not proven there, each call owes its own as
 // before. What is refused is refused as before, and what is accepted too: only what is asked of the prover is less.
 func TestAHelperIsProvenAtItsCalls(t *testing.T) {
+	was := ir.NoCache
+	ir.NoCache = true
+	defer func() { ir.NoCache = was }() // it counts proofs, and a program proven once on a machine is not proven again (bfcaa043)
 	const small = "fn small(i) { assert i < 10; i + 1 }\nexport fn f(n ∈ 0..4, m ∈ 0..4) (Int) { CALLS }\n"
 	const at = "fn at(i, n) { assert i < n; n - i }\nexport fn f(n ∈ 1..4, m ∈ 1..4) (Int) { CALLS }\n"
 	const both = "fn both(p) { assert p.a < 10; assert p.b >= 0; p.a + p.b }\nexport fn f(n ∈ 0..4, m ∈ -3..4) (Int) { CALLS }\n"

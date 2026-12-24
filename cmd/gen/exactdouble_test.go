@@ -16,7 +16,7 @@ import (
 func TestANumeralOutsideF64IsRefused(t *testing.T) {
 	planted.Beside(t)
 	src := func(lit string) map[string]string {
-		return map[string]string{"p.oro": "use go\nexport fn f(x ∈ F64) (F64) { go.`f+`(x, " + lit + ") }\n"}
+		return map[string]string{"p.oro": "use go\nexport fn f(x ∈ F64) (go.float64) { go.`f+`(x, " + lit + ") }\n"}
 	}
 	if _, err := surfaceGen(t, "go", src("0.5")); err != nil {
 		t.Fatalf("0.5 is a double, and was refused: %v", err)

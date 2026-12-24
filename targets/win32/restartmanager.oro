@@ -1,4 +1,7 @@
 // restartmanager.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/restartmanager.tsv.
+//
+// THE RESTART MANAGER says which programs hold a file. Each answer is the error itself, 0 for success; a user has at most 64 sessions. A session's key is UTF-16 and
+// the files a table of addresses, so no session is begun here yet, and what is declared waits for that.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/restartmanager {
     use windows/minwindef

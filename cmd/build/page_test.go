@@ -57,6 +57,11 @@ func chromeOf(t *testing.T, chrome, dir, url string, flags ...string) string {
 	t.Helper()
 	args := append([]string{"--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir=" + filepath.Join(dir, "profile")}, flags...)
 	b, err := program(chrome, append(args, "--dump-dom", url)...).Output()
+	if err != nil && !errors.Is(err, exec.ErrWaitDelay) { // Chrome itself hung and was killed, once in the runs of a full check: asked once more, in a profile of its own
+		t.Logf("Chrome is asked again: %v", err)
+		args[3] += "2"
+		b, err = program(chrome, append(args, "--dump-dom", url)...).Output()
+	}
 	if err != nil && !errors.Is(err, exec.ErrWaitDelay) {
 		t.Fatalf("Chrome: %v", err)
 	}

@@ -45,9 +45,11 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		}
 		sort.Strings(names)
 		var b strings.Builder
-		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <stddef.h>\n" +
+		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <mmsystem.h>\n#include <msi.h>\n#include <psapi.h>\n#include <stddef.h>\n" +
 			// a WM_COPYDATA's struct as it is sent, its bytes a table, and as it is received, their address
-			"typedef COPYDATASTRUCT COPYDATA;\n")
+			"typedef COPYDATASTRUCT COPYDATA;\n" +
+			// a hash of four numbers, an array's in C
+			"#define HashPart1 dwData[0]\n#define HashPart2 dwData[1]\n#define HashPart3 dwData[2]\n#define HashPart4 dwData[3]\n")
 		for _, n := range names {
 			// the struct's C name, as the header spells it: INIT_ONCE, whose
 			// core name is INIT-ONCE (σ_J's inverse, as each label is)
@@ -67,7 +69,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		if err := os.WriteFile(src, []byte(b.String()), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		out, err := exec.Command(clang, "--target="+triple, "-fsyntax-only", src).CombinedOutput()
+		out, err := exec.Command(clang, "--target="+triple, "-fsyntax-only", "-ferror-limit=0", src).CombinedOutput()
 		if err != nil {
 			return len(names), fmt.Errorf("%v\n%s", err, out)
 		}

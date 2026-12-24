@@ -191,7 +191,7 @@ entry:
   ret ptr %v14
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"base64.decode_by~b44228b18b"(i64 range(i64 0, 5) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"base64.decode_by~edf9047668"(i64 range(i64 0, 5) %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s7 = alloca i64
   %.s8 = alloca ptr
@@ -374,12 +374,12 @@ entry:
   ret ptr %v13
 }
 
-define internal { i64, ptr } @"base64.decoded~212c2519cb"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @"base64.decoded~f31649dd83"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s12 = alloca i64
   %.s21 = alloca ptr
   %v1 = call ptr @"base64.read~a11d5a659d"()
-  %v2 = call i64 @"base64.letters~ef5384e320"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"base64.letters~4221d0705c"(ptr %v0, ptr %v1)
   %v4 = icmp slt i64 %v2, 0
   br i1 %v4, label %.then4, label %.else5
 .then4:
@@ -410,7 +410,7 @@ entry:
   store ptr %v11, ptr %.s21
   br label %.join6
 .else5:
-  %v16 = call ptr @"base64.decode_by~b44228b18b"(i64 %v2, ptr %v0, ptr %v1)
+  %v16 = call ptr @"base64.decode_by~edf9047668"(i64 %v2, ptr %v0, ptr %v1)
   store ptr %v16, ptr %.s21
   br label %.join6
 .join6:
@@ -1015,7 +1015,7 @@ entry:
   ret { ptr, i64, ptr } %.r17
 }
 
-define internal range(i64 -1, 5) i64 @"base64.letters~ef5384e320"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 -1, 5) i64 @"base64.letters~4221d0705c"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s15 = alloca i64
   %.s16 = alloca i64
@@ -1378,7 +1378,7 @@ entry:
   store i64 %v38, ptr %.s9
   br label %.head3
 .exit4:
-  %.agg44 = call { i64, ptr } @"base64.decoded~212c2519cb"(ptr @orotbl91cc7f34c694f726_i8)
+  %.agg44 = call { i64, ptr } @"base64.decoded~f31649dd83"(ptr @orotbl91cc7f34c694f726_i8)
   %v47 = extractvalue { i64, ptr } %.agg44, 0
   %v48 = extractvalue { i64, ptr } %.agg44, 1
   %v50 = icmp sge i64 %v47, 0

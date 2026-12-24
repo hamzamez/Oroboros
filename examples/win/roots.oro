@@ -1,0 +1,28 @@
+// The certificates this machine trusts to vouch for others, its ROOT store: the SHA-256 of each and its name, then how many.
+use llvm/str
+use win/print
+use windows/wincrypt
+
+fn hex(d ∈ 0..15) { if d < 10 { 48 + d } else { 87 + d } }
+
+// a certificate's line
+fn line(c) {
+    var h := array { 0 : k ∈ 0..31 }
+    var n := 32
+    known = wincrypt.CertGetCertificateContextProperty(c, wincrypt.CERT_SHA256_HASH_PROP_ID, h, n)
+    var name := array { 0 : k ∈ 0..511 }
+    m = wincrypt.CertGetNameStringA(c, wincrypt.CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, 'none, name)
+    print.print_str((if known != 0 && n == 32 { str.text(alloc(array { hex(if k % 2 == 0 { h[k / 2] / 16 } else { h[k / 2] % 16 }) : k ∈ 0..63 })) } else { "?" })
+        ++ " " ++ (if m < 1 || m > len(name) { "?" } else if utf8_valid(name[0:m - 1]) { str.text(name[0:m - 1]) } else { "?" }))
+}
+
+export fn main() {
+    case wincrypt.CertOpenSystemStoreA(0, "ROOT") {
+        'none -> ignore(print.print_str("no store"))
+        'some(s) -> {
+            n = wincrypt.certificates(s, 0, fn(n, c) { ignore(line(c)); n + 1 })
+            ignore(print.print_str(decimal(n) ++ " certificates"))
+            ignore(wincrypt.CertCloseStore('some(s), 0))
+        }
+    }
+}

@@ -1,0 +1,67 @@
+// timed COMMAND [ARG...]: runs the command, waits for it, then says to standard error its status, the processors' time it all took in
+// milliseconds, how many processes there were, and the most memory, in bytes, that one of them and that all of them together had committed. Its status is the command's.
+// The command and what it starts are in one job, which it enters before its first instruction: it is started suspended.
+use llvm/str
+use windows/errhandlingapi
+use windows/fileapi
+use windows/handleapi
+use windows/jobapi2
+use windows/minwindef
+use windows/processenv
+use windows/processthreadsapi
+use windows/synchapi
+use windows/winbase
+use windows/winnt
+
+fn say(s ∈ String) {
+    line = str.utf8(s ++ "\n")
+    if len(line) <= 2^32-1 { ignore(fileapi.WriteFile(processenv.GetStdHandle(winbase.STD_ERROR_HANDLE), line)) } else { () }
+}
+
+// where the command begins in the line that started this one: past the first word, which quotes may hold, and the spaces after it
+fn rest(line ∈ Array(0..255)) (Nat) {
+    end = loop i = 0, quoted = false {
+        i >= len(line) || line[i] == 0 -> i
+        line[i] == 34 -> again(i + 1, !quoted)
+        line[i] == 32 && !quoted -> i
+        else -> again(i + 1, quoted)
+    }
+    loop i = end { i >= len(line) -> i; line[i] == 32 -> again(i + 1); else -> i }
+}
+
+fn run(command ∈ Array(0..255) inout) (0..2^32-1) where len(command) >= 1 && command[len(command)-1] == 0 {
+    expect 'some(job) = winbase.CreateJobObjectA_null('none) else "timed: no job"
+    (p, ok) = processthreadsapi.CreateProcessA_null(command, 'none, 'none, 1, winbase.CREATE_SUSPENDED, 'none, zero(processthreadsapi.STARTUPINFOA))
+    if ok == 0 { say("timed: not started, error " ++ decimal(errhandlingapi.GetLastError())); 127 } else {
+        expect 'some(process) = p.hProcess else "timed: no process"
+        expect 'some(thread) = p.hThread else "timed: no thread"
+        ignore(jobapi2.AssignProcessToJobObject(job, process))
+        ignore(processthreadsapi.ResumeThread(thread))
+        ignore(synchapi.WaitForSingleObject(process, winbase.INFINITE))
+        (code, _) = processthreadsapi.GetExitCodeProcess(process)
+        (used, a) = jobapi2.QueryInformationJobObject_accounting(job)
+        (most, b) = jobapi2.QueryInformationJobObject_limits(job)
+        if a != 0 && b != 0 {
+            say("status " ++ decimal(code) ++ ", user " ++ decimal(used.TotalUserTime / 10000) ++ " ms, kernel " ++ decimal(used.TotalKernelTime / 10000) ++ " ms, processes "
+                ++ decimal(used.TotalProcesses) ++ ", most memory of one " ++ decimal(most.PeakProcessMemoryUsed) ++ ", of all " ++ decimal(most.PeakJobMemoryUsed))
+        } else { say("timed: no account") }
+        ignore(handleapi.CloseHandle(thread))
+        ignore(handleapi.CloseHandle(process))
+        ignore(handleapi.CloseHandle(job))
+        code
+    }
+}
+
+export fn main() {
+    p = processenv.GetCommandLineA()
+    n = winbase.lstrlenA(p)
+    if n >= 0 && n <= 32767 {
+        var line := array { 0 : _ ∈ 0..n }
+        ignore(winbase.lstrcpynA(line, p, n + 1))
+        at = rest(line)
+        if at >= n { say("timed COMMAND [ARG...]"); processthreadsapi.ExitProcess(2) } else {
+            var command := array { if k < n - at { line[at + k] } else { 0 } : k ∈ 0..n-at }
+            processthreadsapi.ExitProcess(run(command))
+        }
+    } else { say("timed: the line is too long"); processthreadsapi.ExitProcess(2) }
+}

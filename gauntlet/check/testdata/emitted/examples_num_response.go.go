@@ -44,8 +44,8 @@ func GenMain() int {
 				v75 := (float64(v74))
 				v76 := ((float64(v68)) / v75)
 				v77 := (math.Pi)
-				v82 := (cmplx.Rect(1, (-2 * (v77 * v76))))
-				v85 := (complex(0, 0))
+				v82 := (cmplx.Rect(1.0, (-2.0 * (v77 * v76))))
+				v85 := (complex(0.0, 0.0))
 				var v88 int = v8
 				v89 := v85
 				var v86 int
@@ -54,7 +54,7 @@ func GenMain() int {
 					if (v88 > 0) {
 						v97, v98 := strconv.ParseFloat(v6[(v88 - 1)], 64)
 						if (v98 == nil) {
-							v88, v89 = (v88 - 1), ((v89 * v82) + (complex(v97, 0)))
+							v88, v89 = (v88 - 1), ((v89 * v82) + (complex(v97, 0.0)))
 							continue
 						}
 						v86, v87 = 1, *new(complex128)
@@ -71,7 +71,7 @@ func GenMain() int {
 				}
 				v119 := (v8 + 1)
 				v120 := len(v6)
-				v123 := (complex(0, 0))
+				v123 := (complex(0.0, 0.0))
 				var v126 int = v120
 				v127 := v123
 				var v124 int
@@ -80,7 +80,7 @@ func GenMain() int {
 					if (v126 > v119) {
 						v135, v136 := strconv.ParseFloat(v6[(v126 - 1)], 64)
 						if (v136 == nil) {
-							v126, v127 = (v126 - 1), ((v127 * v82) + (complex(v135, 0)))
+							v126, v127 = (v126 - 1), ((v127 * v82) + (complex(v135, 0.0)))
 							continue
 						}
 						v124, v125 = 1, *new(complex128)
@@ -97,7 +97,7 @@ func GenMain() int {
 				}
 				v158, v159 := cmplx.Polar((v87 / v125))
 				v165 := (math.Pi)
-				fmt.Printf("%.4f %10.2f dB %8.1f\u00B0\n", v76, (20 * (math.Log10(v158))), ((v159 * 180) / v165))
+				fmt.Printf("%.4f %10.2f dB %8.1f\u00B0\n", v76, (20.0 * (math.Log10(v158))), ((v159 * 180.0) / v165))
 				continue
 			}
 			v67 = 0

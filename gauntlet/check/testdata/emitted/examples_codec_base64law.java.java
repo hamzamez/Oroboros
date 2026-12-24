@@ -1020,15 +1020,15 @@ public final class examples_codec_base64law.java {
 		final boolean v1297 = (v1295 == 61);
 		int v1298 = 0;
 		if (v1297) {
-			final int v1301 = v1174[2];
+			final long v1301 = v1174[(int) 2];
 			final boolean v1303 = (v1301 == 61);
-			int v1304 = 0;
+			long v1304 = 0;
 			if (v1303) {
 				v1304 = 2;
 			} else {
 				v1304 = 1;
 			}
-			v1298 = v1304;
+			v1298 = (int) (v1304);
 		} else {
 			v1298 = 0;
 		}

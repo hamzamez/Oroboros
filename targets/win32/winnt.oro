@@ -37,6 +37,14 @@ module windows/winnt {
     // macro is memset; kernel32's export of the name is a function, so no C
     // runtime's memset is linked.
     pub fn RtlZeroMemory(p ∈ ptr, n ∈ basetsd.SIZE_T) () { host stmt call RtlZeroMemory stdcall lib "kernel32" }
+    // What a job is asked and told by class, QueryInformationJobObject's and SetInformationJobObject's (jobapi2.oro).
+    pub set JOBOBJECTINFOCLASS = -2^31..2^31-1   // an enum
+    pub set JOBOBJECT_BASIC_ACCOUNTING_INFORMATION = record { TotalUserTime ∈ LARGE_INTEGER, TotalKernelTime ∈ LARGE_INTEGER, ThisPeriodTotalUserTime ∈ LARGE_INTEGER, ThisPeriodTotalKernelTime ∈ LARGE_INTEGER, TotalPageFaultCount ∈ 0..2^32-1, TotalProcesses ∈ 0..2^32-1, ActiveProcesses ∈ 0..2^32-1, TotalTerminatedProcesses ∈ 0..2^32-1 }
+    repr JOBOBJECT_BASIC_ACCOUNTING_INFORMATION c(TotalUserTime, TotalKernelTime, ThisPeriodTotalUserTime, ThisPeriodTotalKernelTime, TotalPageFaultCount, TotalProcesses, ActiveProcesses, TotalTerminatedProcesses)
+    pub set JOBOBJECT_BASIC_LIMIT_INFORMATION = record { PerProcessUserTimeLimit ∈ LARGE_INTEGER, PerJobUserTimeLimit ∈ LARGE_INTEGER, LimitFlags ∈ 0..2^32-1, MinimumWorkingSetSize ∈ basetsd.SIZE_T, MaximumWorkingSetSize ∈ basetsd.SIZE_T, ActiveProcessLimit ∈ 0..2^32-1, Affinity ∈ basetsd.ULONG_PTR, PriorityClass ∈ 0..2^32-1, SchedulingClass ∈ 0..2^32-1 }
+    repr JOBOBJECT_BASIC_LIMIT_INFORMATION c(PerProcessUserTimeLimit, PerJobUserTimeLimit, LimitFlags, MinimumWorkingSetSize, MaximumWorkingSetSize, ActiveProcessLimit, Affinity, PriorityClass, SchedulingClass)
+    pub set JOBOBJECT_EXTENDED_LIMIT_INFORMATION = record { BasicLimitInformation ∈ JOBOBJECT_BASIC_LIMIT_INFORMATION, IoInfo ∈ IO_COUNTERS, ProcessMemoryLimit ∈ basetsd.SIZE_T, JobMemoryLimit ∈ basetsd.SIZE_T, PeakProcessMemoryUsed ∈ basetsd.SIZE_T, PeakJobMemoryUsed ∈ basetsd.SIZE_T }
+    repr JOBOBJECT_EXTENDED_LIMIT_INFORMATION c(BasicLimitInformation, IoInfo, ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed)
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winnt {
@@ -46,7 +54,6 @@ module windows/winnt {
     pub set ACCESS_MASK = 0..2^32-1
     pub set ACL = record { AclRevision ∈ minwindef.BYTE, Sbz1 ∈ minwindef.BYTE, AclSize ∈ minwindef.WORD, AceCount ∈ minwindef.WORD, Sbz2 ∈ minwindef.WORD }
     repr ACL c(AclRevision, Sbz1, AclSize, AceCount, Sbz2)
-    pub set ACL_INFORMATION_CLASS = -2^31..2^31-1
     pub set ADMINISTRATOR_POWER_POLICY = record { MinSleep ∈ SYSTEM_POWER_STATE, MaxSleep ∈ SYSTEM_POWER_STATE, MinVideoTimeout ∈ minwindef.DWORD, MaxVideoTimeout ∈ minwindef.DWORD, MinSpindownTimeout ∈ minwindef.DWORD, MaxSpindownTimeout ∈ minwindef.DWORD }
     repr ADMINISTRATOR_POWER_POLICY c(MinSleep, MaxSleep, MinVideoTimeout, MaxVideoTimeout, MinSpindownTimeout, MaxSpindownTimeout)
     pub set BOOLEAN = 0..2^8-1
@@ -67,7 +74,6 @@ module windows/winnt {
     repr IMAGE_FILE_HEADER c(Machine, NumberOfSections, TimeDateStamp, PointerToSymbolTable, NumberOfSymbols, SizeOfOptionalHeader, Characteristics)
     pub set IO_COUNTERS = record { ReadOperationCount ∈ ULONGLONG, WriteOperationCount ∈ ULONGLONG, OtherOperationCount ∈ ULONGLONG, ReadTransferCount ∈ ULONGLONG, WriteTransferCount ∈ ULONGLONG, OtherTransferCount ∈ ULONGLONG }
     repr IO_COUNTERS c(ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount)
-    pub set JOBOBJECTINFOCLASS = -2^31..2^31-1
     pub set LANGID = 0..2^16-1
     pub set LATENCY_TIME = -2^31..2^31-1
     pub set LOGICAL_PROCESSOR_RELATIONSHIP = -2^31..2^31-1

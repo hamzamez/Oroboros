@@ -1,4 +1,7 @@
 // ktmw32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ktmw32.tsv.
+//
+// TRANSACTIONS of the kernel's. One whose last handle is closed before it is committed is undone. Most of the header does not say what its pointers are for,
+// and Microsoft advises against transactions on files, so nothing is added to it.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ktmw32 {
     use windows/basetsd

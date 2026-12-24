@@ -92,7 +92,7 @@ func TestFloatArithmeticIsNotPromoted(t *testing.T) {
 			"and must not be picked, which the search gets right by comparing "+
 			"the whole unqualified name", got)
 	}
-	if got := tg.Prims.At("go.f+").Result; got != "f64" {
+	if got := tg.Prims.At("go.f+").Result; got != "go.float64" {
 		t.Fatalf("go.f+ returns %q, so this test is no longer discriminating", got)
 	}
 }

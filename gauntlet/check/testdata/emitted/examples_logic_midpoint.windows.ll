@@ -13,12 +13,9 @@ declare void @llvm.trap()
 
 define range(i64 3, 3458764513820540929) i64 @gen_main() #0 {
 entry:
-  %v2 = call i64 @"mid#kept"(i64 0, i64 10)
-  %v3 = call i64 @"io.print_int#kept"(i64 %v2)
-  %v6 = call i64 @"mid#kept"(i64 3, i64 4)
-  %v7 = call i64 @"io.print_int#kept"(i64 %v6)
-  %v10 = call i64 @"mid#kept"(i64 2305843009213693952, i64 4611686018427387904)
-  %v11 = call i64 @"io.print_int#kept"(i64 %v10)
+  %v3 = call i64 @"io.print_int#kept"(i64 5)
+  %v7 = call i64 @"io.print_int#kept"(i64 3)
+  %v11 = call i64 @"io.print_int#kept"(i64 3458764513820540928)
   ret i64 %v11
 }
 
@@ -1566,15 +1563,6 @@ entry:
 .join6:
   %v7 = load ptr, ptr %.s8
   ret ptr %v7
-}
-
-define internal i64 @"mid#kept"(i64 range(i64 0, 2305843009213693953) %v0, i64 range(i64 4, 4611686018427387905) %v1) #0 {
-entry:
-  %v2 = icmp samesign sle i64 %v0, %v1
-  %v3 = sub nsw i64 %v1, %v0
-  %v5 = udiv i64 %v3, 2
-  %v6 = add nuw nsw i64 %v0, %v5
-  ret i64 %v6
 }
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 3, 3458764513820540929) %v0) #0 {

@@ -35,7 +35,7 @@ export fn f(a ∈ Array(F64), i ∈ Int) (F64) where 0 <= i && i < len(a) { a[i]
 // And a loop's own bound proves it, which is where almost every real index
 // gets its facts.
 func TestALoopBoundProvesItsIndex(t *testing.T) {
-	src := "use go\nexport fn f(a ∈ Array(F64)) (F64) {\n    loop acc = 0.0, i = 0 {\n        go.`>=`(i, len(a)) -> acc\n        else -> again(go.`f+`(acc, a[i]), go.`+`(i, 1))\n    }\n}"
+	src := "use go\nexport fn f(a ∈ Array(go.float64)) (go.float64) {\n    loop acc = 0.0, i = 0 {\n        go.`>=`(i, len(a)) -> acc\n        else -> again(go.`f+`(acc, a[i]), go.`+`(i, 1))\n    }\n}"
 	// the compiler that ships refuses an index it does not prove, so its printing the function is the proof
 	code, err := genOn(t, "go", src, "f")
 	if err != nil {

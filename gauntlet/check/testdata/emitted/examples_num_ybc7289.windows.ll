@@ -13,26 +13,26 @@ declare dllimport ptr @GetStdHandle(i32)
 
 define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
 entry:
-  %v1 = getelementptr i8, ptr @.str.0, i64 0
-  %v2 = load i64, ptr %v1
-  %v3 = call i64 @"win/print.write~3039689f36"(ptr %v1)
-  %v4 = call i64 @"win/print.write~76a6a97a8b"()
-  %v6 = getelementptr i8, ptr @.str.1, i64 0
+  %v6 = getelementptr i8, ptr @.str.0, i64 0
   %v7 = load i64, ptr %v6
   %v8 = call i64 @"win/print.write~3039689f36"(ptr %v6)
-  %v9 = call i64 @"win/print.write~76a6a97a8b"()
-  %v11 = getelementptr i8, ptr @.str.2, i64 0
-  %v12 = load i64, ptr %v11
-  %v13 = call i64 @"win/print.write~3039689f36"(ptr %v11)
-  %v14 = call i64 @"win/print.write~76a6a97a8b"()
-  %v16 = getelementptr i8, ptr @.str.3, i64 0
-  %v17 = load i64, ptr %v16
-  %v18 = call i64 @"win/print.write~3039689f36"(ptr %v16)
-  %v19 = call i64 @"win/print.write~76a6a97a8b"()
-  %v21 = getelementptr i8, ptr @.str.4, i64 0
-  %v22 = load i64, ptr %v21
-  %v23 = call i64 @"win/print.write~3039689f36"(ptr %v21)
-  %v24 = call i64 @"win/print.write~76a6a97a8b"()
+  %v10 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v13 = getelementptr i8, ptr @.str.1, i64 0
+  %v14 = load i64, ptr %v13
+  %v15 = call i64 @"win/print.write~3039689f36"(ptr %v13)
+  %v17 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v19 = getelementptr i8, ptr @.str.2, i64 0
+  %v20 = load i64, ptr %v19
+  %v21 = call i64 @"win/print.write~3039689f36"(ptr %v19)
+  %v23 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v26 = getelementptr i8, ptr @.str.3, i64 0
+  %v27 = load i64, ptr %v26
+  %v28 = call i64 @"win/print.write~3039689f36"(ptr %v26)
+  %v30 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v34 = getelementptr i8, ptr @.str.4, i64 0
+  %v35 = load i64, ptr %v34
+  %v36 = call i64 @"win/print.write~3039689f36"(ptr %v34)
+  %v38 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   ret ptr @.str.4
 }
 
@@ -82,20 +82,20 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"win/print.write~76a6a97a8b"() #0 {
+define internal i64 @"win/print.write~7635cf7e2b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell2 = alloca i32
   %.c1 = trunc i64 4294967285 to i32
-  %v1 = call ptr @GetStdHandle(i32 %.c1)
+  %v2 = call ptr @GetStdHandle(i32 %.c1)
   store i32 0, ptr %.cell2
-  %v2 = getelementptr i8, ptr %.cell2, i64 0
-  %.c3 = getelementptr inbounds i8, ptr @orotbl4568ab18181c7f18_i8, i64 8
+  %v3 = getelementptr i8, ptr %.cell2, i64 0
+  %.c3 = getelementptr inbounds i8, ptr %v0, i64 8
   %.c4 = getelementptr inbounds i8, ptr %.c3, i64 0
   %.c5 = sub i64 1, 0
   %.c6 = trunc i64 %.c5 to i32
-  %.c7 = call i32 @WriteFile(ptr %v1, ptr %.c4, i32 %.c6, ptr %v2, ptr null)
+  %.c7 = call i32 @WriteFile(ptr %v2, ptr %.c4, i32 %.c6, ptr %v3, ptr null)
   %v6 = sext i32 %.c7 to i64
-  %.c8 = load i32, ptr %v2
+  %.c8 = load i32, ptr %v3
   %v7 = zext i32 %.c8 to i64
   ret i64 0
 }

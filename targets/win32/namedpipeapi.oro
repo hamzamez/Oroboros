@@ -1,4 +1,15 @@
 // namedpipeapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/namedpipeapi.tsv.
+module windows/namedpipeapi {
+    use windows/minwindef
+    use windows/winnt
+
+    // PIPES: a queue of bytes, or of messages, between two handles. ReadFile takes from it and waits; PeekNamedPipe looks and does not wait: got bytes
+    // in b, avail in the whole pipe, and left of the message begun. Of a pipe of bytes left is 0. A side ends when its last handle is closed, which
+    // CreatePipe's caller does with CloseHandle, for the end it gave to a child as well, or the reader never sees the end.
+    pub fn PeekNamedPipe(h ∈ winnt.HANDLE, b ∈ Array(0..255) inout) (got ∈ minwindef.DWORD, avail ∈ minwindef.DWORD, left ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(b) <= 2^32-1 ensure got <= len(b) {
+        host expr call PeekNamedPipe(h, b, len(b), &got, &avail, &left) stdcall lib "kernel32"
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/namedpipeapi {
     use windows/minwindef
@@ -10,7 +21,6 @@ module windows/namedpipeapi {
     pub fn SetNamedPipeHandleState_lpMode(hNamedPipe ∈ winnt.HANDLE, lpMode ∈ minwindef.DWORD inout, lpMaxCollectionCount ∈ Option(ptr), lpCollectDataTimeout ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetNamedPipeHandleState(hNamedPipe, &lpMode, lpMaxCollectionCount, lpCollectDataTimeout) stdcall lib "kernel32" }
     pub fn SetNamedPipeHandleState_lpMaxCollectionCount(hNamedPipe ∈ winnt.HANDLE, lpMode ∈ Option(ptr), lpMaxCollectionCount ∈ minwindef.DWORD inout, lpCollectDataTimeout ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetNamedPipeHandleState(hNamedPipe, lpMode, &lpMaxCollectionCount, lpCollectDataTimeout) stdcall lib "kernel32" }
     pub fn SetNamedPipeHandleState_lpCollectDataTimeout(hNamedPipe ∈ winnt.HANDLE, lpMode ∈ Option(ptr), lpMaxCollectionCount ∈ Option(ptr), lpCollectDataTimeout ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) { host expr call SetNamedPipeHandleState(hNamedPipe, lpMode, lpMaxCollectionCount, &lpCollectDataTimeout) stdcall lib "kernel32" }
-    pub fn PeekNamedPipe(hNamedPipe ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout) (lpBytesRead ∈ minwindef.DWORD, lpTotalBytesAvail ∈ minwindef.DWORD, lpBytesLeftThisMessage ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpBuffer) <= 2^32-1 { host expr call PeekNamedPipe(hNamedPipe, lpBuffer, len(lpBuffer), &lpBytesRead, &lpTotalBytesAvail, &lpBytesLeftThisMessage) stdcall lib "kernel32" }
     pub fn TransactNamedPipe(hNamedPipe ∈ winnt.HANDLE, lpInBuffer ∈ Array(0..255), lpOutBuffer ∈ Array(0..255) inout, lpOverlapped ∈ Option(ptr)) (lpBytesRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpInBuffer) <= 2^32-1 && len(lpOutBuffer) <= 2^32-1 ensure lpInBuffer' == lpInBuffer { host expr call TransactNamedPipe(hNamedPipe, lpInBuffer, len(lpInBuffer), lpOutBuffer, len(lpOutBuffer), &lpBytesRead, lpOverlapped) stdcall lib "kernel32" }
     pub fn ImpersonateNamedPipeClient(hNamedPipe ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call ImpersonateNamedPipeClient stdcall lib "advapi32" }
     pub fn GetNamedPipeInfo(hNamedPipe ∈ winnt.HANDLE) (lpFlags ∈ minwindef.DWORD, lpOutBufferSize ∈ minwindef.DWORD, lpInBufferSize ∈ minwindef.DWORD, lpMaxInstances ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetNamedPipeInfo(hNamedPipe, &lpFlags, &lpOutBufferSize, &lpInBufferSize, &lpMaxInstances) stdcall lib "kernel32" }

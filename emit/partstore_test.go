@@ -22,7 +22,7 @@ func TestTheIndexOfModulesIsOfTheFilesAsTheyAre(t *testing.T) {
 				t.Fatal(err, es)
 			}
 			ix := indexOf([]string{dir})
-			ms, _ := ix.modules(p, es[0])
+			ms, _, _ := ix.modules(p, es[0])
 			ix.save()
 			return strings.Join(ms, " "), ix.new
 		}

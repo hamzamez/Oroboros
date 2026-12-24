@@ -21,7 +21,7 @@ public final class examples_json_peg.java {
 		final int[] v14 = new int[1024];
 		final int v16 = (2 * v8);
 		final int[] v17 = new int[v16];
-		int v26 = 0;
+		long v26 = 0;
 		int v27 = 0;
 		int v28 = 0;
 		int v29 = 0;
@@ -88,10 +88,10 @@ public final class examples_json_peg.java {
 			final byte[] v108 = orotbl88305d415b3313ff_byte__;
 			final byte[] v109 = orotbl9103f4b3753c96f7_byte__;
 			final byte[] v110 = orotblb43e3aa743463aa5_byte__;
-			final int v111 = v107[v26];
-			final int v112 = v108[v26];
-			final int v113 = v109[v26];
-			final int v114 = v110[v26];
+			final int v111 = v107[(int) v26];
+			final int v112 = v108[(int) v26];
+			final int v113 = v109[(int) v26];
+			final int v114 = v110[(int) v26];
 			final boolean v116 = (v111 == 0);
 			if (v116) {
 				final int v118 = v0.length;
@@ -105,7 +105,7 @@ public final class examples_json_peg.java {
 					v120 = false;
 				}
 				if (v120) {
-					final int v131 = (v26 + 1);
+					final long v131 = (v26 + 1);
 					final int v133 = (v27 + 1);
 					v26 = v131;
 					v27 = v133;
@@ -516,7 +516,7 @@ public final class examples_json_peg.java {
 					v142 = false;
 				}
 				if (v142) {
-					final int v546 = (v26 + 1);
+					final long v546 = (v26 + 1);
 					final int v548 = (v27 + 1);
 					v26 = v546;
 					v27 = v548;
@@ -933,7 +933,7 @@ public final class examples_json_peg.java {
 					}
 					break;
 				}
-				final int v965 = (v26 + 1);
+				final long v965 = (v26 + 1);
 				v26 = v965;
 				v27 = v556;
 				v30 = 0;
@@ -944,7 +944,7 @@ public final class examples_json_peg.java {
 				final int v971 = v0.length;
 				final boolean v972 = (v27 < v971);
 				if (v972) {
-					final int v976 = (v26 + 1);
+					final long v976 = (v26 + 1);
 					final int v978 = (v27 + 1);
 					v26 = v976;
 					v27 = v978;
@@ -956,11 +956,11 @@ public final class examples_json_peg.java {
 			}
 			final boolean v985 = (v111 == 4);
 			if (v985) {
-				final int v987 = (v26 + v114);
+				final int v987 = (int) ((v26 + v114));
 				v31[v28] = (short) (v987);
 				v32[v28] = v27;
 				v33[v28] = v29;
-				final int v992 = (v26 + 1);
+				final long v992 = (v26 + 1);
 				final int v994 = (v28 + 1);
 				v26 = v992;
 				v28 = v994;
@@ -969,7 +969,7 @@ public final class examples_json_peg.java {
 			}
 			final boolean v998 = (v111 == 5);
 			if (v998) {
-				final int v1000 = (v26 + v114);
+				final long v1000 = (v26 + v114);
 				final boolean v1002 = (v28 > 0);
 				int v1003 = 0;
 				if (v1002) {
@@ -1004,7 +1004,7 @@ public final class examples_json_peg.java {
 			}
 			final boolean v1030 = (v111 == 6);
 			if (v1030) {
-				final int v1033 = (v26 + 1);
+				final int v1033 = (int) ((v26 + 1));
 				v31[v28] = (short) (v1033);
 				v32[v28] = -1;
 				v33[v28] = v29;
@@ -1039,7 +1039,7 @@ public final class examples_json_peg.java {
 				final int v1068 = (2 * v29);
 				final int v1070 = (v1068 + 1);
 				v34[v1070] = v27;
-				final int v1073 = (v26 + 1);
+				final long v1073 = (v26 + 1);
 				final int v1075 = (v29 + 1);
 				v26 = v1073;
 				v29 = v1075;
@@ -1055,7 +1055,7 @@ public final class examples_json_peg.java {
 				final int v1089 = (2 * v29);
 				final int v1091 = (v1089 + 1);
 				v34[v1091] = v27;
-				final int v1094 = (v26 + 1);
+				final long v1094 = (v26 + 1);
 				final int v1096 = (v29 + 1);
 				v26 = v1094;
 				v29 = v1096;

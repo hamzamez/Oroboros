@@ -1,4 +1,7 @@
 // virtdisk.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/virtdisk.tsv.
+//
+// DISKS IN A FILE. OpenVirtualDisk answers the error itself, 0 for success, and the handle is a HANDLE only then, closed by CloseHandle. Making or attaching a disk
+// changes the machine.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/virtdisk {
     use windows/guiddef

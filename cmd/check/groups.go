@@ -574,8 +574,14 @@ func (c *checker) compilerStep() result {
 				text, report = readTestJSON(out.Bytes())
 				return
 			}
+			again := 0
 			for claim := g.claim(); ; claim *= 2 {
 				text, err, report, took, stopped := once(claim)
+				if err != nil && !stopped && again < 2 && diedForMemory(text) {
+					again++
+					stopped = true
+					fmt.Printf("── memory: a group died for want of it, and runs again: %s\n", g.name())
+				}
 				if !stopped {
 					runs[i] = ran{g, text, err, report, took}
 					if err != nil { // said when it happens: the rest runs on, and the fix need not wait for it
@@ -843,4 +849,13 @@ func lightTier(listed map[string][]string, times map[testKey]float64, edited str
 		listed[p] = keep
 	}
 	return byList, heavy, dropped
+}
+
+// diedForMemory says a group ended because the system gave it no memory, which says nothing of its tests: the runtime's own words, and no test's verdict (batch-2026-12-24: a check of 81 minutes ended FAIL for 11 tests of
+// ir that never ran).
+func diedForMemory(text string) bool {
+	if strings.Contains(text, "--- FAIL") {
+		return false
+	}
+	return strings.Contains(text, "fatal error: runtime: cannot allocate memory") || strings.Contains(text, "fatal error: out of memory") || strings.Contains(text, "runtime: out of memory")
 }

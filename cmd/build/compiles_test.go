@@ -96,7 +96,12 @@ func TestCompilesBesideEachOther(t *testing.T) {
 	if got := raced(""); got != "" {
 		t.Errorf("compiles beside each other share what one of them writes:\n%s", got)
 	}
-	if got := raced("emit.PlantAliasWritesShared"); !strings.Contains(got, "DATA RACE") {
+	// two compiles race only where they run at once, which a machine with every processor taken may not give in one process
+	got := ""
+	for i := 0; i < 4 && !strings.Contains(got, "DATA RACE"); i++ {
+		got = raced("emit.PlantAliasWritesShared")
+	}
+	if !strings.Contains(got, "DATA RACE") {
 		t.Errorf("PlantAliasWritesShared: the detector sees nothing, so its silence above says nothing: %q", got)
 	}
 }

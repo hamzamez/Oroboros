@@ -1,0 +1,28 @@
+// The Windows it is run on: its edition, its version as people say it, its build and that build's revision, off the registry, which is read and not written.
+use win/print
+use llvm/str
+use windows/minwindef
+use windows/winerror
+use windows/winnt
+use windows/winreg
+
+// The key is the 64-bit one, whichever the program: a 32-bit program is shown another in its place, whose edition is not the machine's.
+at = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion"
+
+fn text(name ∈ String) (String) where nulfree(name) {
+    var b := array { 0 : _ ∈ 0..255 }
+    var n := 256
+    (_, r) = winreg.RegGetValueA(winreg.HKEY_LOCAL_MACHINE(), at, name, winreg.RRF_RT_REG_SZ + winreg.RRF_SUBKEY_WOW6464KEY, b, n)
+    case { r != winerror.ERROR_SUCCESS || n < 1 || n > 256 -> "?"; utf8_valid(b[0:n-1]) -> str.text(b[0:n-1]); else -> "?" }
+}
+
+fn number(name ∈ String) (0..2^32-1) where nulfree(name) {
+    var b := array { 0 : _ ∈ 0..3 }
+    var n := 4
+    (_, r) = winreg.RegGetValueA(winreg.HKEY_LOCAL_MACHINE(), at, name, winreg.RRF_RT_REG_DWORD + winreg.RRF_SUBKEY_WOW6464KEY, b, n)
+    if r != winerror.ERROR_SUCCESS { 0 } else { b[0] + b[1] * 2^8 + b[2] * 2^16 + b[3] * 2^24 }
+}
+
+export fn main() {
+    ignore(print.print_str(text("EditionID") ++ " " ++ text("DisplayVersion") ++ ", build " ++ text("CurrentBuildNumber") ++ "." ++ decimal(number("UBR"))))
+}

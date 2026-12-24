@@ -1,4 +1,17 @@
 // winreg.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winreg.tsv.
+//
+// THE REGISTRY is a tree of keys, each with values, a name to a type and bytes. A key is opened below one that is open, and the roots always are: they are the header's constants,
+// addresses and no integers, so each is a function here. A key a program opens it closes, once, by RegCloseKey; a root is not closed. The answer of most is a code, 0 done, and not GetLastError's.
+module windows/winreg {
+    use windows/minwindef
+
+    pub fn HKEY_CLASSES_ROOT() (r ∈ minwindef.HKEY) pure { host expr "inttoptr i64 -2147483648 to ptr" }
+    pub fn HKEY_CURRENT_USER() (r ∈ minwindef.HKEY) pure { host expr "inttoptr i64 -2147483647 to ptr" }
+    pub fn HKEY_LOCAL_MACHINE() (r ∈ minwindef.HKEY) pure { host expr "inttoptr i64 -2147483646 to ptr" }
+    pub fn HKEY_USERS() (r ∈ minwindef.HKEY) pure { host expr "inttoptr i64 -2147483645 to ptr" }
+    pub fn HKEY_PERFORMANCE_DATA() (r ∈ minwindef.HKEY) pure { host expr "inttoptr i64 -2147483644 to ptr" }
+    pub fn HKEY_CURRENT_CONFIG() (r ∈ minwindef.HKEY) pure { host expr "inttoptr i64 -2147483643 to ptr" }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winreg {
     use windows/minwindef

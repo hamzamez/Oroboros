@@ -1,0 +1,84 @@
+// changes DIR LAST: what is made, removed, written and renamed in the directory DIR and below it, a line each as it happens, until the file LAST is made there.
+// Windows writes a buffer of records: how far the next one is, what happened, the bytes of the name, and the name in UTF-16; a buffer it could not fill in time comes back empty.
+use llvm/str
+use os
+use win/print
+use windows/fileapi
+use windows/handleapi
+use windows/winbase
+use windows/winnt
+
+fn word(b, at ∈ Nat) (0..2^16-1) { if at + 2 <= len(b) { b[at] + b[at + 1] * 2^8 } else { 0 } }
+fn dword(b, at ∈ Nat) (0..2^32-1) { word(b, at) + word(b, at + 2) * 2^16 }
+
+// the UTF-16 of n bytes at at, in UTF-8; a half pair is U+FFFD
+fn text(b, at ∈ Nat, n ∈ 0..65535) (String) {
+    var u := array { 0 : _ ∈ 0..2*n+3 }
+    top = at + n
+    size = loop i = at, k = 0 {
+        i + 1 >= top || k + 4 > len(u) -> k
+        else -> {
+            a = word(b, i)
+            z = if i + 3 < top { word(b, i + 2) } else { 0 }
+            pair = a >= 0xD800 && a < 0xDC00 && z >= 0xDC00 && z < 0xE000
+            c = case { pair -> (a - 0xD800) * 2^10 + (z - 0xDC00) + 0x10000; a >= 0xD800 && a < 0xE000 -> 0xFFFD; else -> a }
+            next = if pair { i + 4 } else { i + 2 }
+            case {
+                c < 0x80 -> { u[k] := c; again(next, k + 1) }
+                c < 0x800 -> { u[k] := 0xC0 + c / 64; u[k + 1] := 0x80 + c % 64; again(next, k + 2) }
+                c < 0x10000 -> { u[k] := 0xE0 + c / 4096; u[k + 1] := 0x80 + c / 64 % 64; u[k + 2] := 0x80 + c % 64; again(next, k + 3) }
+                else -> { u[k] := 0xF0 + c / 2^18; u[k + 1] := 0x80 + c / 4096 % 64; u[k + 2] := 0x80 + c / 64 % 64; u[k + 3] := 0x80 + c % 64; again(next, k + 4) }
+            }
+        }
+    }
+    case { size > len(u) -> "?"; utf8_valid(u[0:size]) -> str.text(u[0:size]); else -> "?" }
+}
+
+fn what(action) {
+    case {
+        action == winnt.FILE_ACTION_ADDED -> "made"
+        action == winnt.FILE_ACTION_REMOVED -> "removed"
+        action == winnt.FILE_ACTION_MODIFIED -> "written"
+        action == winnt.FILE_ACTION_RENAMED_OLD_NAME -> "renamed"
+        action == winnt.FILE_ACTION_RENAMED_NEW_NAME -> "to"
+        else -> "?"
+    }
+}
+
+fn watch(dir, last ∈ String) {
+    ignore(print.print_str("watching"))
+    filter = winnt.FILE_NOTIFY_CHANGE_FILE_NAME + winnt.FILE_NOTIFY_CHANGE_DIR_NAME + winnt.FILE_NOTIFY_CHANGE_SIZE
+    loop done = false {
+        done -> ()
+        else -> {
+            var b := array { 0 : _ ∈ 0..65535 }
+            (got, ok) = winbase.ReadDirectoryChangesW(dir, b, 1, filter, 'none, 'none)
+            case {
+                ok == 0 -> { ignore(print.print_str("no more")); () }
+                got == 0 -> { ignore(print.print_str("too many to tell")); again(false) }
+                else -> again(loop at = 0, seen = false {
+                    at + 12 > got || at + 12 > len(b) -> seen
+                    else -> {
+                        n = dword(b, at + 8)
+                        name = if n <= 65535 { text(b, at + 12, n) } else { "?" }
+                        action = dword(b, at + 4)
+                        ignore(print.print_str(what(action) ++ " " ++ name))
+                        now = seen || (action == winnt.FILE_ACTION_ADDED && name == last)
+                        step = dword(b, at)
+                        if step == 0 { now } else { again(at + step, now) }
+                    }
+                })
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    if len(av) != 3 || !nulfree(av[1]) { ignore(print.print_str("changes DIR LAST")) } else {
+        case fileapi.CreateFileA(av[1], winnt.FILE_LIST_DIRECTORY, 7, 'none, fileapi.OPEN_EXISTING, winbase.FILE_FLAG_BACKUP_SEMANTICS, 'none) {
+            'none -> ignore(print.print_str("no such directory"))
+            'some(dir) -> { watch(dir, av[2]); ignore(handleapi.CloseHandle(dir)) }
+        }
+    }
+}

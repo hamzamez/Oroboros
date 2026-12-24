@@ -26,7 +26,7 @@ module windows/processthreadsapi {
     repr STARTUPINFOW c(cb, lpReserved ∈ ptr = 0, lpDesktop, lpTitle, dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags, wShowWindow, cbReserved2, lpReserved2 ∈ ptr = 0, hStdInput, hStdOutput, hStdError)
     pub set THREAD_INFORMATION_CLASS = -2^31..2^31-1
     pub fn GetProcessTimes(hProcess ∈ winnt.HANDLE) (lpCreationTime ∈ minwindef.FILETIME, lpExitTime ∈ minwindef.FILETIME, lpKernelTime ∈ minwindef.FILETIME, lpUserTime ∈ minwindef.FILETIME, r ∈ minwindef.BOOL) { host expr call GetProcessTimes(hProcess, &lpCreationTime, &lpExitTime, &lpKernelTime, &lpUserTime) stdcall lib "kernel32" }
-    pub fn GetCurrentProcess() (r ∈ Option(winnt.HANDLE)) { host expr call GetCurrentProcess stdcall lib "kernel32" niche NULL }
+    pub fn GetCurrentProcess() (r ∈ winnt.HANDLE) { host expr call GetCurrentProcess stdcall lib "kernel32" }
     pub fn GetCurrentProcessId() (r ∈ minwindef.DWORD) { host expr call GetCurrentProcessId stdcall lib "kernel32" }
     pub fn TerminateProcess(hProcess ∈ winnt.HANDLE, uExitCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TerminateProcess stdcall lib "kernel32" }
     pub fn SwitchToThread() (r ∈ minwindef.BOOL) { host expr call SwitchToThread stdcall lib "kernel32" }

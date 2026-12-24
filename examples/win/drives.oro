@@ -1,0 +1,38 @@
+// The drives there are: each one's letter, its kind, and, where a volume is in it, its file system, its size and what is free of it, in bytes.
+use win/print
+use llvm/str
+use windows/fileapi
+use windows/winbase
+
+fn text(t) (String) {
+    n = loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) }
+    if utf8_valid(t[0:n]) { str.text(t[0:n]) } else { "?" }
+}
+
+fn kind(root ∈ String) where nulfree(root) {
+    k = fileapi.GetDriveTypeA(root)
+    case {
+        k == winbase.DRIVE_FIXED -> "fixed"
+        k == winbase.DRIVE_REMOVABLE -> "removable"
+        k == winbase.DRIVE_REMOTE -> "remote"
+        k == winbase.DRIVE_CDROM -> "disc"
+        k == winbase.DRIVE_RAMDISK -> "memory"
+        else -> "unknown"
+    }
+}
+
+fn describe(root ∈ String) where nulfree(root) {
+    k = kind(root)
+    var label := array { 0 : _ ∈ 0..260 }
+    var system := array { 0 : _ ∈ 0..260 }
+    (_, _, _, there) = fileapi.GetVolumeInformationA(root, label, system)
+    (_, all, free, sized) = fileapi.GetDiskFreeSpaceExA(root)
+    root ++ " " ++ k ++ (if there != 0 && sized != 0 { " " ++ text(system) ++ " " ++ decimal(all) ++ " " ++ decimal(free) } else { "" })
+}
+
+export fn main() {
+    loop d = fileapi.GetLogicalDrives(), letter = 65 {
+        letter > 90 -> ()
+        else -> { root = str.text_ascii(array { letter, 58, 92 }); if d % 2 == 1 && nulfree(root) { ignore(print.print_str(describe(root))) } else { () }; again(d / 2, letter + 1) }
+    }
+}

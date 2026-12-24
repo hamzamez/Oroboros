@@ -1,0 +1,38 @@
+// The version each program or library named on its command line says it has, 10.0.26100.1 among them, off its version resource.
+// VerQueryValueA answers an address inside the resource, so the fixed part is found by its signature, 0xFEEF04BD, which a DWORD boundary holds.
+use os
+use win/print
+use windows/minwindef
+use windows/winver
+
+fn dword(b, at ∈ Nat) where at + 4 <= len(b) { b[at] + b[at + 1] * 2^8 + b[at + 2] * 2^16 + b[at + 3] * 2^24 }
+
+fn version(path ∈ String) (String) where nulfree(path) {
+    (_, size) = winver.GetFileVersionInfoSizeA(path)
+    if size == 0 || size > 2^24 { "no version" } else {
+        var b := array { 0 : _ ∈ 0..size-1 }
+        if winver.GetFileVersionInfoA(path, 0, b) == 0 { "no version" } else {
+            loop at = 0 {
+                at + 16 > len(b) -> "no version"
+                dword(b, at) == 0xFEEF04BD -> {
+                    high = dword(b, at + 8)
+                    low = dword(b, at + 12)
+                    decimal(high / 2^16) ++ "." ++ decimal(high % 2^16) ++ "." ++ decimal(low / 2^16) ++ "." ++ decimal(low % 2^16)
+                }
+                else -> again(at + 4)
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            name = av[i]
+            ignore(print.print_str(name ++ " " ++ (if nulfree(name) { version(name) } else { "?" })))
+            again(i + 1)
+        }
+    }
+}

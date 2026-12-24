@@ -1,0 +1,1 @@
+processthreadsapi.GetCurrentProcess	notnull		its page: "The return value is a pseudo handle to the current process"; it needs not be closed

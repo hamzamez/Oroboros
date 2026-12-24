@@ -106,6 +106,19 @@ module windows/fileapi {
     // high half of the distance in, the high half of the new position out, a
     // cell (ADR 0048, _Inout_ by ADR 0131), the low half the result.
     pub fn SetFilePointer(h ∈ winnt.HANDLE, lo ∈ winnt.LONG, hi ∈ winnt.LONG inout, m ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetFilePointer(h, lo, &hi, m) stdcall lib "kernel32" }
+
+    // SetFileTime(h, &created, &read, &written): each may be NULL, which leaves that time as it is, so given all three it is this, and given one the forms after it.
+    pub fn SetFileTime(h ∈ winnt.HANDLE, created ∈ minwindef.FILETIME, read ∈ minwindef.FILETIME, written ∈ minwindef.FILETIME) (r ∈ minwindef.BOOL) { host expr call SetFileTime(h, &created, &read, &written) stdcall lib "kernel32" }
+    pub fn SetFileTime_lpCreationTime(h ∈ winnt.HANDLE, t ∈ minwindef.FILETIME) (r ∈ minwindef.BOOL) { host expr call SetFileTime(h, &t, NULL, NULL) stdcall lib "kernel32" }
+    pub fn SetFileTime_lpLastAccessTime(h ∈ winnt.HANDLE, t ∈ minwindef.FILETIME) (r ∈ minwindef.BOOL) { host expr call SetFileTime(h, NULL, &t, NULL) stdcall lib "kernel32" }
+    pub fn SetFileTime_lpLastWriteTime(h ∈ winnt.HANDLE, t ∈ minwindef.FILETIME) (r ∈ minwindef.BOOL) { host expr call SetFileTime(h, NULL, NULL, &t) stdcall lib "kernel32" }
+
+    // GetFileAttributesExA(path, GetFileExInfoStandard, &d): a file's or a directory's attributes, times and size by its path, no handle opened; the header has the one class
+    // that is a struct, so the class is not asked for. r is 0 where there is no such file, the reason in GetLastError.
+    pub set WIN32_FILE_ATTRIBUTE_DATA = record { dwFileAttributes ∈ minwindef.DWORD, ftCreationTime ∈ minwindef.FILETIME, ftLastAccessTime ∈ minwindef.FILETIME, ftLastWriteTime ∈ minwindef.FILETIME, nFileSizeHigh ∈ minwindef.DWORD, nFileSizeLow ∈ minwindef.DWORD }
+    repr WIN32_FILE_ATTRIBUTE_DATA c(dwFileAttributes, ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh, nFileSizeLow)
+    fn GetFileAttributesExA(p ∈ String, class ∈ minwinbase.GET_FILEEX_INFO_LEVELS, d ∈ ptr) (r ∈ minwindef.BOOL) where nulfree(p) { host expr call GetFileAttributesExA stdcall lib "kernel32" }
+    pub fn GetFileAttributesExA_standard(p ∈ String) (d ∈ WIN32_FILE_ATTRIBUTE_DATA, r ∈ minwindef.BOOL) where nulfree(p) ensure p' ↦ _ { host expr call GetFileAttributesExA(p, 0, &d) stdcall lib "kernel32" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/fileapi {
@@ -148,10 +161,6 @@ module windows/fileapi {
     pub fn SetEndOfFile(hFile ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call SetEndOfFile stdcall lib "kernel32" }
     pub fn SetFileAttributesA(lpFileName ∈ String, dwFileAttributes ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where nulfree(lpFileName) { host expr call SetFileAttributesA stdcall lib "kernel32" }
     pub fn SetFileInformationByHandle(hFile ∈ winnt.HANDLE, FileInformationClass ∈ minwinbase.FILE_INFO_BY_HANDLE_CLASS, lpFileInformation ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(lpFileInformation) <= 2^32-1 ensure lpFileInformation' == lpFileInformation { host expr call SetFileInformationByHandle(hFile, FileInformationClass, lpFileInformation, len(lpFileInformation)) stdcall lib "kernel32" }
-    pub fn SetFileTime(hFile ∈ winnt.HANDLE, lpCreationTime ∈ Option(ptr), lpLastAccessTime ∈ Option(ptr), lpLastWriteTime ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetFileTime stdcall lib "kernel32" }
-    pub fn SetFileTime_lpCreationTime(hFile ∈ winnt.HANDLE, lpCreationTime ∈ minwindef.FILETIME, lpLastAccessTime ∈ Option(ptr), lpLastWriteTime ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetFileTime(hFile, &lpCreationTime, lpLastAccessTime, lpLastWriteTime) stdcall lib "kernel32" }
-    pub fn SetFileTime_lpLastAccessTime(hFile ∈ winnt.HANDLE, lpCreationTime ∈ Option(ptr), lpLastAccessTime ∈ minwindef.FILETIME, lpLastWriteTime ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call SetFileTime(hFile, lpCreationTime, &lpLastAccessTime, lpLastWriteTime) stdcall lib "kernel32" }
-    pub fn SetFileTime_lpLastWriteTime(hFile ∈ winnt.HANDLE, lpCreationTime ∈ Option(ptr), lpLastAccessTime ∈ Option(ptr), lpLastWriteTime ∈ minwindef.FILETIME) (r ∈ minwindef.BOOL) { host expr call SetFileTime(hFile, lpCreationTime, lpLastAccessTime, &lpLastWriteTime) stdcall lib "kernel32" }
     pub fn SetFileValidData(hFile ∈ winnt.HANDLE, ValidDataLength ∈ winnt.LONGLONG) (r ∈ minwindef.BOOL) { host expr call SetFileValidData stdcall lib "kernel32" }
     pub fn UnlockFile(hFile ∈ winnt.HANDLE, dwFileOffsetLow ∈ minwindef.DWORD, dwFileOffsetHigh ∈ minwindef.DWORD, nNumberOfBytesToUnlockLow ∈ minwindef.DWORD, nNumberOfBytesToUnlockHigh ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call UnlockFile stdcall lib "kernel32" }
     pub fn SetFileIoOverlappedRange(FileHandle ∈ winnt.HANDLE, OverlappedRangeStart ∈ minwindef.UCHAR inout, Length ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) { host expr call SetFileIoOverlappedRange(FileHandle, &OverlappedRangeStart, Length) stdcall lib "kernel32" }
@@ -181,7 +190,6 @@ module windows/fileapi {
     pub DIRECTORY_FLAGS_DISALLOW_PATH_REDIRECTS = 1
 }
 // left out, UTF-16 text: CreateFile2, CreateFile3, FindFirstFileNameW, FindFirstStreamW, FindNextFileNameW, GetVolumeInformationByHandleW
-// left out, a count written sizeof(WIN32_FILE_ATTRIBUTE_DATA): GetFileAttributesExA
 // left out, a count written sizeof(WIN32_FIND_STREAM_DATA): FindNextStreamW
 // left out, a pointer whose direction the header does not say: GetFullPathNameA
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: LockFileEx, ReadFileEx, ReadFileScatter, UnlockFileEx, WriteFileEx, WriteFileGather

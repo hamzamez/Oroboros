@@ -1,0 +1,84 @@
+// family [ID]: a process, this one where none is named, and every process it started, and those they started: each one's number, how deep it is, its program and what it holds, in KB: what
+// of its memory is present, and what it alone has committed. A process of another's is told with no counts where it may not be asked.
+// The picture of the processes lists each with its parent's number. A number is used again, so a child is one that was made after its parent.
+use llvm/str
+use os
+use win/print
+use windows/handleapi
+use windows/minwindef
+use windows/processthreadsapi
+use windows/psapi
+use windows/tlhelp32
+use windows/winnt
+
+cap = 4096
+
+fn end(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
+
+fn made(t ∈ minwindef.FILETIME) { t.dwHighDateTime * 2^32 + t.dwLowDateTime }
+
+// (when it was made, what is present, what it committed), zeros where it may not be asked
+fn counts(id ∈ minwindef.DWORD) {
+    case processthreadsapi.OpenProcess(winnt.PROCESS_QUERY_LIMITED_INFORMATION, 0, id) {
+        'none -> (0, 0, 0)
+        'some(p) -> {
+            (born, _, _, _, a) = processthreadsapi.GetProcessTimes(p)
+            (c, b) = psapi.K32GetProcessMemoryInfo_ex(p)
+            ignore(handleapi.CloseHandle(p))
+            if a == 0 || b == 0 { (0, 0, 0) } else { (made(born), c.WorkingSetSize / 1024, c.PrivateUsage / 1024) }
+        }
+    }
+}
+
+fn tell(shot, root ∈ minwindef.DWORD) {
+    // the processes found, each with its depth and its time; those below one are looked for when its turn comes
+    var ids := array { root : _ ∈ 0..cap-1 }
+    var depth := array { 0 : _ ∈ 0..cap-1 }
+    loop i = 0, n = 1 {
+        i >= n || i >= cap -> ()
+        else -> {
+            me = ids[i]
+            (born, present, own) = counts(me)
+            (first, any) = tlhelp32.Process32First(shot)
+            m = loop e = first, more = any, m = n {
+                more == 0 -> m
+                else -> {
+                    if e.th32ProcessID == me {
+                        name = e.szExeFile[0:end(e.szExeFile)]
+                        ignore(print.print_str(decimal(me) ++ " " ++ decimal(depth[i]) ++ " " ++ (if utf8_valid(name) { str.text(name) } else { "?" }) ++ " " ++ decimal(present) ++ " " ++ decimal(own)))
+                    } else { () }
+                    child = e.th32ParentProcessID == me && e.th32ProcessID != me && e.th32ProcessID != 0 && { (later, _, _) = counts(e.th32ProcessID); later == 0 || later >= born }
+                    k = if child && m < cap { ids[m] := e.th32ProcessID; depth[m] := depth[i] + 1; m + 1 } else { m }
+                    (f, x) = tlhelp32.Process32Next(shot)
+                    again(f, x, k)
+                }
+            }
+            again(i + 1, m)
+        }
+    }
+}
+
+// the number a text is, none where it is none or no process's
+fn number(s ∈ String) (Option(0..2^32-1)) {
+    b = str.utf8(s)
+    if len(b) == 0 { 'none } else {
+        loop i = 0, n = 0 {
+            i >= len(b) -> 'some(n)
+            else -> {
+                digit = b[i] - 48
+                if digit < 0 || digit > 9 || n >= 2^32 / 10 { 'none } else { again(i + 1, n * 10 + digit) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    case if len(av) < 2 { 'some(processthreadsapi.GetCurrentProcessId()) } else { number(av[1]) } {
+        'none -> ignore(print.print_str("family [ID]"))
+        'some(root) -> case tlhelp32.CreateToolhelp32Snapshot(tlhelp32.TH32CS_SNAPPROCESS, 0) {
+            'none -> ignore(print.print_str("no picture"))
+            'some(shot) -> { tell(shot, root); ignore(handleapi.CloseHandle(shot)) }
+        }
+    }
+}

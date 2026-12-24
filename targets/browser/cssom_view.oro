@@ -1,3 +1,9 @@
+// CSSOM VIEW: where things are on the page. A box is a rectangle of the plane, x rightwards and y
+// down, in CSS pixels: getBoundingClientRect from the window's corner, with parts of a pixel,
+// and offset…, client… and scroll… whole numbers, rounded. A scroll moves the window's corner
+// over the page and is cut to its ends, so what is read after may not be what was asked.
+// - Reading a place after writing the page makes the browser lay it out again: read first.
+// - matchMedia answers for a query that is none as for one that is false.
 module browser/CaretPosition {
     pub fn offsetNode(self ∈ browser.CaretPosition) (browser.Node) { host expr "${self}.offsetNode" }
     pub fn offset(self ∈ browser.CaretPosition) (0..2^32-1) { host expr "${self}.offset" }

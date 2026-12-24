@@ -1,0 +1,65 @@
+// A list that grows as it is scrolled. After its last line stands an empty element; while
+// that one shows, or nearly, the list has room for more, so the program is told by the
+// browser and never asks where the page is. Thirty lines at a time, to a hundred, and then
+// it stops watching.
+//
+//   oro build -target=browser -o=feed.mjs examples/page/feed.oro
+use browser
+use browser/document
+use browser/DocumentFragment
+use browser/Element
+use browser/IntersectionObserver
+use browser/IntersectionObserverEntry
+use browser/IntersectionObserverInit
+use browser/Node
+
+most = 100
+each = 30
+
+// the next lines, put in at once; the number of lines there are is n
+fn more(list ∈ browser.Element, n ∈ 0..100 inout) () {
+    from = n
+    to = if from + each < most { from + each } else { most }
+    part = document.createDocumentFragment()
+    loop k = from {
+        k >= to -> ()
+        else -> {
+            line = document.createElement("li")
+            Node.set_textContent(line, "line " ++ decimal(k + 1))
+            Node.appendChild(part, line)
+            again(k + 1)
+        }
+    }
+    Element.append(list, part)
+    n := to
+}
+
+fn full(n ∈ 0..100 inout) (Bool) { k = n; k == most }
+
+// is what is watched in sight? Its last entry says how it is now.
+fn seen(entries ∈ Array(browser.IntersectionObserverEntry)) (Bool) {
+    len(entries) > 0 && IntersectionObserverEntry.isIntersecting(entries[len(entries) - 1])
+}
+
+export fn main() {
+    var n := 0
+    case document.getElementById("list") {
+        'none -> ()
+        'some(list) -> case document.getElementById("end") {
+            'none -> ()
+            'some(end) -> {
+                how = IntersectionObserverInit.new()
+                IntersectionObserverInit.set_rootMargin(how, "100px")
+                watch = IntersectionObserver.new2(fn(entries, me) {
+                    if seen(entries) {
+                        more(list, n)
+                        // told only of a change, so it is asked again while it still shows
+                        IntersectionObserver.unobserve(me, end)
+                        if full(n) { Node.set_textContent(end, "no more") } else { IntersectionObserver.observe(me, end) }
+                    } else { () }
+                }, how)
+                IntersectionObserver.observe(watch, end)
+            }
+        }
+    }
+}

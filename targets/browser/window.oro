@@ -1,4 +1,5 @@
 module browser/window {
+    use result
     pub fn orientation() (-32768..32767) { host expr "window.orientation" }
     pub fn set_onorientationchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "window.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null() () { host stmt "window.onorientationchange = null" }
@@ -67,9 +68,9 @@ module browser/window {
     pub fn parent() (Option(browser.Window)) { host expr "window.parent" }
     pub fn frameElement() (Option(browser.Element)) { host expr "window.frameElement" }
     pub fn open() (Option(browser.Window)) { host expr "window.open()" }
-    pub fn open1(url ∈ String) (Option(browser.Window)) { host expr "window.open(${url})" }
-    pub fn open2(url ∈ String, target ∈ String) (Option(browser.Window)) { host expr "window.open(${url}, ${target})" }
-    pub fn open3(url ∈ String, target ∈ String, features ∈ String) (Option(browser.Window)) { host expr "window.open(${url}, ${target}, ${features})" }
+    pub fn open1(url ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url})" }
+    pub fn open2(url ∈ String, target ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url}, ${target})" }
+    pub fn open3(url ∈ String, target ∈ String, features ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url}, ${target}, ${features})" }
     pub fn navigator() (browser.Navigator) { host expr "window.navigator" }
     pub fn clientInformation() (browser.Navigator) { host expr "window.clientInformation" }
     pub fn originAgentCluster() (Bool) { host expr "window.originAgentCluster" }

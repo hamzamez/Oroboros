@@ -1,3 +1,10 @@
+// CSS TYPED OM: a property's value as a value and not its text: a number with a unit, or a sum, a
+// product, a least of such, over the units' dimensions. add, sub, min and max are of one
+// dimension, mul and div add and subtract dimensions, and `to` changes the unit within one.
+// WHAT THROWS is a text parsed, a property's value written as a text, and `to` of a value that
+// is not all of that unit, a calc of pixels and per cents. Not said, being a wrong program's: a
+// name that is no property, two dimensions added, a sum of nothing, an angle where a length is
+// wanted. A name of a unit is a function of CSS, CSS.px(3).
 module browser/CSSKeywordValue {
     pub fn new(value ∈ String) (browser.CSSKeywordValue) { host expr "new CSSKeywordValue(${value})" }
     pub fn value(self ∈ browser.CSSKeywordValue) (String) { host expr "${self}.value" }
@@ -113,6 +120,7 @@ module browser/CSSNumericType {
 }
 
 module browser/CSSNumericValue {
+    use result
     pub fn add(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.add(...${values})" }
     pub fn add_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.add(...${values})" }
     pub fn sub(self ∈ browser.CSSNumericValue, values ∈ Array(F64)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.sub(...${values})" }
@@ -127,10 +135,10 @@ module browser/CSSNumericValue {
     pub fn max_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.max(...${values})" }
     pub fn equals(self ∈ browser.CSSNumericValue, value ∈ Array(F64)) (Bool) variadic ensure value' == value && value' ↦ _ { host expr "${self}.equals(...${value})" }
     pub fn equals_CSSNumericValues(self ∈ browser.CSSNumericValue, value ∈ Array(browser.CSSNumericValue)) (Bool) variadic ensure value' == value && value' ↦ _ { host expr "${self}.equals(...${value})" }
-    pub fn to(self ∈ browser.CSSNumericValue, unit ∈ String) (browser.CSSUnitValue) { host expr "${self}.to(${unit})" }
+    pub fn to(self ∈ browser.CSSNumericValue, unit ∈ String) (result.Result(browser.CSSUnitValue, js.Error)) throws { host expr "${self}.to(${unit})" }
     pub fn toSum(self ∈ browser.CSSNumericValue, units ∈ Array(String)) (browser.CSSMathSum) variadic ensure units' == units && units' ↦ _ { host expr "${self}.toSum(...${units})" }
     pub fn type(self ∈ browser.CSSNumericValue) (browser.CSSNumericType) { host expr "${self}.type()" }
-    pub fn parse(cssText ∈ String) (browser.CSSNumericValue) { host expr "CSSNumericValue.parse(${cssText})" }
+    pub fn parse(cssText ∈ String) (result.Result(browser.CSSNumericValue, js.Error)) throws { host expr "CSSNumericValue.parse(${cssText})" }
 }
 
 module browser/CSSPerspective {
@@ -200,9 +208,10 @@ module browser/CSSSkewY {
 }
 
 module browser/CSSStyleValue {
+    use result
     pub fn toString(self ∈ browser.CSSStyleValue) (String) { host expr "${self}.toString()" }
-    pub fn parse(property ∈ String, cssText ∈ String) (browser.CSSStyleValue) { host expr "CSSStyleValue.parse(${property}, ${cssText})" }
-    pub fn parseAll(property ∈ String, cssText ∈ String) (r ∈ Array(browser.CSSStyleValue)) ensure r ↦ _ { host expr "CSSStyleValue.parseAll(${property}, ${cssText})" }
+    pub fn parse(property ∈ String, cssText ∈ String) (result.Result(browser.CSSStyleValue, js.Error)) throws { host expr "CSSStyleValue.parse(${property}, ${cssText})" }
+    pub fn parseAll(property ∈ String, cssText ∈ String) (r ∈ result.Result(Array(browser.CSSStyleValue), js.Error)) throws ensure r ↦ _ { host expr "CSSStyleValue.parseAll(${property}, ${cssText})" }
 }
 
 module browser/CSSTransformComponent {
@@ -257,10 +266,11 @@ module browser/CSSVariableReferenceValue {
 }
 
 module browser/StylePropertyMap {
+    use result
     pub fn `set`(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.set(${property}, ...${values})" }
-    pub fn set_Strings(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(String)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.set(${property}, ...${values})" }
+    pub fn set_Strings(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(String)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.set(${property}, ...${values})" }
     pub fn append(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.append(${property}, ...${values})" }
-    pub fn append_Strings(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(String)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.append(${property}, ...${values})" }
+    pub fn append_Strings(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(String)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.append(${property}, ...${values})" }
     pub fn delete(self ∈ browser.StylePropertyMap, property ∈ String) () { host stmt "${self}.delete(${property})" }
     pub fn clear(self ∈ browser.StylePropertyMap) () { host stmt "${self}.clear()" }
 }

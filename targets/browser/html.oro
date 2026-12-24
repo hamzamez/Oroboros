@@ -1,3 +1,16 @@
+// HTML, all but its elements: a page's window, its place and its history, time, and messages.
+// - `Location` is a URL whose writes go there. `History` is a list with a place in it: pushState
+//   cuts what is after the place and adds one, back and go move it, later, and say so by
+//   `popstate`, which pushState itself never does.
+// - A function given to setTimeout, setInterval, queueMicrotask or requestAnimationFrame is
+//   called after this one has ended: at the time asked or later, once, but setInterval's, and by
+//   queueMicrotask before anything else runs. What was given is taken back by its number.
+// WHAT THROWS is a URL that is none, where the page is sent or a window is opened, and one of
+// another origin, given to the history. Not said: a value that cannot be copied, a function or
+// an element, given to postMessage, structuredClone or pushState, which is a wrong program's.
+// - `window.open` answers nothing where the browser would not open one.
+// - An element of the program's own is not reached: customElements.define wants a JavaScript
+//   class, and no function of a program is one.
 module browser/AssignedNodesOptions {
     pub fn new() (browser.AssignedNodesOptions) { host expr "({})" }
     pub fn flatten(self ∈ browser.AssignedNodesOptions) (Option(Bool)) { host expr "(${self}.flatten ?? null)" }
@@ -473,6 +486,7 @@ module browser/HashChangeEventInit {
 }
 
 module browser/History {
+    use result
     pub fn length(self ∈ browser.History) (0..2^32-1) { host expr "${self}.length" }
     pub fn scrollRestoration(self ∈ browser.History) (browser.ScrollRestoration) { host expr "${self}.scrollRestoration" }
     pub fn set_scrollRestoration(self ∈ browser.History, value ∈ browser.ScrollRestoration) () { host stmt "${self}.scrollRestoration = ${value}" }
@@ -482,10 +496,10 @@ module browser/History {
     pub fn back(self ∈ browser.History) () { host stmt "${self}.back()" }
     pub fn forward(self ∈ browser.History) () { host stmt "${self}.forward()" }
     pub fn pushState(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.pushState(${data}, ${unused})" }
-    pub fn pushState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ String) () { host stmt "${self}.pushState(${data}, ${unused}, ${url})" }
+    pub fn pushState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.pushState(${data}, ${unused}, ${url})" }
     pub fn pushState3_null(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.pushState(${data}, ${unused}, null)" }
     pub fn replaceState(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.replaceState(${data}, ${unused})" }
-    pub fn replaceState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ String) () { host stmt "${self}.replaceState(${data}, ${unused}, ${url})" }
+    pub fn replaceState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.replaceState(${data}, ${unused}, ${url})" }
     pub fn replaceState3_null(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.replaceState(${data}, ${unused}, null)" }
 }
 
@@ -509,8 +523,9 @@ module browser/ImageSmoothingQuality {
 }
 
 module browser/Location {
+    use result
     pub fn href(self ∈ browser.Location) (String) { host expr "${self}.href" }
-    pub fn set_href(self ∈ browser.Location, value ∈ String) () { host stmt "${self}.href = ${value}" }
+    pub fn set_href(self ∈ browser.Location, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.href = ${value}" }
     pub fn origin(self ∈ browser.Location) (String) { host expr "${self}.origin" }
     pub fn protocol(self ∈ browser.Location) (String) { host expr "${self}.protocol" }
     pub fn set_protocol(self ∈ browser.Location, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
@@ -526,8 +541,8 @@ module browser/Location {
     pub fn set_search(self ∈ browser.Location, value ∈ String) () { host stmt "${self}.search = ${value}" }
     pub fn hash(self ∈ browser.Location) (String) { host expr "${self}.hash" }
     pub fn set_hash(self ∈ browser.Location, value ∈ String) () { host stmt "${self}.hash = ${value}" }
-    pub fn assign(self ∈ browser.Location, url ∈ String) () { host stmt "${self}.assign(${url})" }
-    pub fn replace(self ∈ browser.Location, url ∈ String) () { host stmt "${self}.replace(${url})" }
+    pub fn assign(self ∈ browser.Location, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.assign(${url})" }
+    pub fn replace(self ∈ browser.Location, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.replace(${url})" }
     pub fn reload(self ∈ browser.Location) () { host stmt "${self}.reload()" }
     pub fn ancestorOrigins(self ∈ browser.Location) (browser.DOMStringList) { host expr "${self}.ancestorOrigins" }
 }
@@ -1363,6 +1378,7 @@ module browser/ValidityStateFlags {
 }
 
 module browser/Window {
+    use result
     pub fn orientation(self ∈ browser.Window) (-32768..32767) { host expr "${self}.orientation" }
     pub fn set_onorientationchange(self ∈ browser.Window, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null(self ∈ browser.Window) () { host stmt "${self}.onorientationchange = null" }
@@ -1431,9 +1447,9 @@ module browser/Window {
     pub fn parent(self ∈ browser.Window) (Option(browser.Window)) { host expr "${self}.parent" }
     pub fn frameElement(self ∈ browser.Window) (Option(browser.Element)) { host expr "${self}.frameElement" }
     pub fn open(self ∈ browser.Window) (Option(browser.Window)) { host expr "${self}.open()" }
-    pub fn open1(self ∈ browser.Window, url ∈ String) (Option(browser.Window)) { host expr "${self}.open(${url})" }
-    pub fn open2(self ∈ browser.Window, url ∈ String, target ∈ String) (Option(browser.Window)) { host expr "${self}.open(${url}, ${target})" }
-    pub fn open3(self ∈ browser.Window, url ∈ String, target ∈ String, features ∈ String) (Option(browser.Window)) { host expr "${self}.open(${url}, ${target}, ${features})" }
+    pub fn open1(self ∈ browser.Window, url ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "${self}.open(${url})" }
+    pub fn open2(self ∈ browser.Window, url ∈ String, target ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "${self}.open(${url}, ${target})" }
+    pub fn open3(self ∈ browser.Window, url ∈ String, target ∈ String, features ∈ String) (result.Result(Option(browser.Window), js.Error)) throws { host expr "${self}.open(${url}, ${target}, ${features})" }
     pub fn navigator(self ∈ browser.Window) (browser.Navigator) { host expr "${self}.navigator" }
     pub fn clientInformation(self ∈ browser.Window) (browser.Navigator) { host expr "${self}.clientInformation" }
     pub fn originAgentCluster(self ∈ browser.Window) (Bool) { host expr "${self}.originAgentCluster" }

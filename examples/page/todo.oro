@@ -1,0 +1,83 @@
+// A to-do list kept as elements: the page holds the state, and the program holds none.
+// A thing to do is an `li` with a box to tick and a button that takes it away; how many are
+// left is asked of the page each time. One function answers for every item, those not made
+// yet as well: a click goes up from what was clicked, so the list hears it.
+//
+//   oro build -target=browser -o=todo.mjs examples/page/todo.oro
+use browser
+use browser/document
+use browser/Element
+use browser/Event
+use browser/EventTarget
+use browser/HTMLFormElement
+use browser/HTMLInputElement
+use browser/Node
+use browser/NodeList
+use js/String as js
+use result
+
+// f of the element an id names, or nothing where the page has none
+fn at(id ∈ String, f ∈ fn(e ∈ browser.Element) ()) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> f(e)
+    }
+}
+
+fn many(selector ∈ String) (0..2^32-1) {
+    case document.querySelectorAll(selector) {
+        result.'ok(l) -> NodeList.length(l)
+        result.'err(_) -> 0
+    }
+}
+
+fn tell() () {
+    n = many("#list li:not(:has(input:checked))")
+    at("left", fn(p) { Node.set_textContent(p, if n == 1 { "1 thing to do" } else { decimal(n) ++ " things to do" }) })
+}
+
+fn put(list ∈ browser.Element, what ∈ String) () {
+    item = document.createElement("li")
+    box = document.createElement("input")
+    case `browser.as`(browser.HTMLInputElement)(box) { 'none -> (); 'some(b) -> HTMLInputElement.set_type(b, "checkbox") }
+    words = document.createElement("span")
+    Node.set_textContent(words, what)
+    away = document.createElement("button")
+    Node.set_textContent(away, "away")
+    Element.append(item, box, words, away)
+    Element.append(list, item)
+}
+
+export fn main() {
+    at("add", fn(form) {
+        EventTarget.addEventListener(form, "submit", fn(e) {
+            Event.preventDefault(e)
+            at("what", fn(w) {
+                case `browser.as`(browser.HTMLInputElement)(w) {
+                    'none -> ()
+                    'some(box) -> {
+                        what = js.trim(HTMLInputElement.value(box))
+                        if what != "" { at("list", fn(l) { put(l, what) }); HTMLInputElement.set_value(box, "") } else { () }
+                        tell()
+                    }
+                }
+            })
+        })
+    })
+    at("list", fn(list) {
+        EventTarget.addEventListener(list, "click", fn(e) {
+            case Event.target(e) {
+                'none -> ()
+                'some(t) -> case `browser.as`(browser.HTMLButtonElement)(t) {
+                    'none -> ()
+                    'some(b) -> case Element.closest(b, "li") {
+                        result.'ok('some(item)) -> Element.remove(item)
+                        else -> ()
+                    }
+                }
+            }
+            tell()
+        })
+    })
+    tell()
+}

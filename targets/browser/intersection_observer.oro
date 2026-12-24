@@ -1,3 +1,9 @@
+// INTERSECTION OBSERVER: told when an element comes into sight or leaves it. The function is called
+// after a frame, never inside `observe`, with an entry for each element that crossed one of the
+// thresholds since, oldest first; an element is told of once when it is first watched. Told of
+// changes alone: one that stays in sight is not told of again.
+// - A margin is a text in pixels or per cent, "100px 0px"; one that is none throws, which is a
+//   wrong program's, and so is a threshold out of 0 to 1.
 module browser/IntersectionObserver {
     pub fn new(callback ∈ browser.IntersectionObserverCallback) (browser.IntersectionObserver) { host expr "new IntersectionObserver(${callback})" }
     pub fn new2(callback ∈ browser.IntersectionObserverCallback, options ∈ browser.IntersectionObserverInit) (browser.IntersectionObserver) { host expr "new IntersectionObserver(${callback}, ${options})" }

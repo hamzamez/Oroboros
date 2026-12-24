@@ -1,3 +1,5 @@
+// SCROLL ANIMATIONS: a clock whose time is how far something is scrolled, a part of the way there is,
+// given to an animation in place of the page's.
 module browser/ScrollAxis {
     pub fn block() (browser.ScrollAxis) pure { host expr "\"block\"" }
     pub fn inline() (browser.ScrollAxis) pure { host expr "\"inline\"" }

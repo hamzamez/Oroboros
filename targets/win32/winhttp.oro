@@ -19,7 +19,7 @@ module windows/winhttp {
     pub set WINHTTP_PROXY_SETTINGS = record { dwFlags ∈ minwindef.DWORD, dwCurrentSettingsVersion ∈ minwindef.DWORD, pwszConnectionName ∈ basetsd.ULONG_PTR, pwszProxy ∈ basetsd.ULONG_PTR, pwszProxyBypass ∈ basetsd.ULONG_PTR, pwszAutoconfigUrl ∈ basetsd.ULONG_PTR, pwszAutoconfigSecondaryUrl ∈ basetsd.ULONG_PTR, dwAutoDiscoveryFlags ∈ minwindef.DWORD, pwszLastKnownGoodAutoConfigUrl ∈ basetsd.ULONG_PTR, dwAutoconfigReloadDelayMins ∈ minwindef.DWORD, ftLastKnownDetectTime ∈ minwindef.FILETIME, dwDetectedInterfaceIpCount ∈ minwindef.DWORD, pdwDetectedInterfaceIp ∈ basetsd.ULONG_PTR, cNetworkKeys ∈ minwindef.DWORD, pNetworkKeys ∈ basetsd.ULONG_PTR }
     repr WINHTTP_PROXY_SETTINGS c(dwStructSize ∈ minwindef.DWORD = size, dwFlags, dwCurrentSettingsVersion, pwszConnectionName, pwszProxy, pwszProxyBypass, pwszAutoconfigUrl, pwszAutoconfigSecondaryUrl, dwAutoDiscoveryFlags, pwszLastKnownGoodAutoConfigUrl, dwAutoconfigReloadDelayMins, ftLastKnownDetectTime, dwDetectedInterfaceIpCount, pdwDetectedInterfaceIp, cNetworkKeys, pNetworkKeys)
     pub set WINHTTP_PROXY_SETTINGS_PARAM = record { ullFlags ∈ winnt.ULONGLONG, pcwszConnectionName ∈ basetsd.ULONG_PTR, pcwszProbeHost ∈ basetsd.ULONG_PTR }
-    repr WINHTTP_PROXY_SETTINGS_PARAM c(ullFlags, pcwszConnectionName, pcwszProbeHost)
+    repr WINHTTP_PROXY_SETTINGS_PARAM c(ullFlags, pcwszConnectionName, pcwszProbeHost) pack(ILP32 : 4)
     pub set WINHTTP_PROXY_SETTINGS_TYPE = -2^31..2^31-1
     pub set WINHTTP_QUERY_CONNECTION_GROUP_RESULT = record { cHosts ∈ minwindef.ULONG, pHostConnectionGroups ∈ basetsd.ULONG_PTR }
     repr WINHTTP_QUERY_CONNECTION_GROUP_RESULT c(cHosts, pHostConnectionGroups)

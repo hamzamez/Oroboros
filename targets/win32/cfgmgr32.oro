@@ -18,7 +18,7 @@ module windows/cfgmgr32 {
     pub set HCMNOTIFICATION = host "HCMNOTIFICATION__*"
     pub set HMACHINE = winnt.HANDLE
     pub set HWPROFILEINFO_A = record { HWPI_ulHWProfile ∈ minwindef.ULONG, HWPI_szFriendlyName ∈ Array(0..255), HWPI_dwFlags ∈ minwindef.DWORD }
-    repr HWPROFILEINFO_A c(HWPI_ulHWProfile, HWPI_szFriendlyName[80], HWPI_dwFlags)
+    repr HWPROFILEINFO_A c(HWPI_ulHWProfile, HWPI_szFriendlyName[80], HWPI_dwFlags) pack(1)
     pub set LOG_CONF = basetsd.ULONG_PTR
     pub set PRIORITY = 0..2^32-1
     pub set RANGE_ELEMENT = basetsd.ULONG_PTR

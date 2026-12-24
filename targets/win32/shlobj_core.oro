@@ -6,15 +6,8 @@ module windows/shlobj_core {
     use windows/guiddef
     use windows/minwindef
     use windows/prsht
-    use windows/shobjidl_core as shobjidlcore
     use windows/windef
     use windows/winnt
-    pub set BROWSEINFOA = record { hwndOwner ∈ Option(windef.HWND), pidlRoot ∈ basetsd.ULONG_PTR, pszDisplayName ∈ basetsd.ULONG_PTR, lpszTitle ∈ basetsd.ULONG_PTR, ulFlags ∈ minwindef.UINT, lpfn ∈ basetsd.ULONG_PTR, lParam ∈ minwindef.LPARAM, iImage ∈ minwindef.INT }
-    repr BROWSEINFOA c(hwndOwner, pidlRoot, pszDisplayName, lpszTitle, ulFlags, lpfn, lParam, iImage)
-    pub set CSFV = record { pshf ∈ basetsd.ULONG_PTR, psvOuter ∈ basetsd.ULONG_PTR, pidl ∈ basetsd.ULONG_PTR, lEvents ∈ winnt.LONG, pfnCallback ∈ basetsd.ULONG_PTR, fvm ∈ shobjidlcore.FOLDERVIEWMODE }
-    repr CSFV c(cbSize ∈ minwindef.UINT = size, pshf, psvOuter, pidl, lEvents, pfnCallback, fvm)
-    pub set DEFCONTEXTMENU = record { hwnd ∈ Option(windef.HWND), pcmcb ∈ basetsd.ULONG_PTR, pidlFolder ∈ basetsd.ULONG_PTR, psf ∈ basetsd.ULONG_PTR, cidl ∈ minwindef.UINT, apidl ∈ basetsd.ULONG_PTR, punkAssociationInfo ∈ basetsd.ULONG_PTR, cKeys ∈ minwindef.UINT, aKeys ∈ basetsd.ULONG_PTR }
-    repr DEFCONTEXTMENU c(hwnd, pcmcb, pidlFolder, psf, cidl, apidl, punkAssociationInfo, cKeys, aKeys)
     pub set HPSXA = host "HPSXA__*"
     pub set KNOWN_FOLDER_FLAG = -2^31..2^31-1
     pub set OPENASINFO = record { pcszFile ∈ basetsd.ULONG_PTR, pcszClass ∈ basetsd.ULONG_PTR, oaifInFlags ∈ OPEN_AS_INFO_FLAGS }
@@ -24,8 +17,6 @@ module windows/shlobj_core {
     pub set SCNRT_STATUS = -2^31..2^31-1
     pub set SFV_CREATE = record { pshf ∈ basetsd.ULONG_PTR, psvOuter ∈ basetsd.ULONG_PTR, psfvcb ∈ basetsd.ULONG_PTR }
     repr SFV_CREATE c(cbSize ∈ minwindef.UINT = size, pshf, psvOuter, psfvcb)
-    pub set SHChangeNotifyEntry = record { pidl ∈ basetsd.ULONG_PTR, fRecursive ∈ minwindef.BOOL }
-    repr SHChangeNotifyEntry c(pidl, fRecursive) pack(1)
     pub set SHFOLDERCUSTOMSETTINGS = record { dwSize ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, pvid ∈ basetsd.ULONG_PTR, pszWebViewTemplate ∈ basetsd.ULONG_PTR, cchWebViewTemplate ∈ minwindef.DWORD, pszWebViewTemplateVersion ∈ basetsd.ULONG_PTR, pszInfoTip ∈ basetsd.ULONG_PTR, cchInfoTip ∈ minwindef.DWORD, pclsid ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, pszIconFile ∈ basetsd.ULONG_PTR, cchIconFile ∈ minwindef.DWORD, iIconIndex ∈ minwindef.INT, pszLogo ∈ basetsd.ULONG_PTR, cchLogo ∈ minwindef.DWORD }
     repr SHFOLDERCUSTOMSETTINGS c(dwSize, dwMask, pvid, pszWebViewTemplate, cchWebViewTemplate, pszWebViewTemplateVersion, pszInfoTip, cchInfoTip, pclsid, dwFlags, pszIconFile, cchIconFile, iIconIndex, pszLogo, cchLogo)
     pub fn SHFree(pv ∈ Option(ptr)) () { host stmt call SHFree stdcall lib "shell32" }
@@ -831,14 +822,14 @@ module windows/shlobj_core {
     pub IESHORTCUT_FORCENAVIGATE = 4
     pub IESHORTCUT_BACKGROUNDTAB = 8
 }
-// left out, BROWSEINFOA: it holds an address, and a program has none to give: SHBrowseForFolderA
+// left out, BROWSEINFOA: LPCITEMIDLIST differs between x86_64 and i686: SHBrowseForFolderA
 // left out, CABINETSTATE: CABINETSTATE has a field of bits: WriteCabinetState
-// left out, CSFV: it holds an address, and a program has none to give: SHCreateShellFolderViewEx
-// left out, DEFCONTEXTMENU: it holds an address, and a program has none to give: SHCreateDefaultContextMenu
+// left out, CSFV: LPCITEMIDLIST differs between x86_64 and i686: SHCreateShellFolderViewEx
+// left out, DEFCONTEXTMENU: LPCITEMIDLIST differs between x86_64 and i686: SHCreateDefaultContextMenu
 // left out, ITEMIDLIST: its field mkid is a SHITEMID: its last field, abID, is as long as the rest of it: CIDLData_CreateFromIDArray, ILClone, ILCloneFirst, ILFindChild, ILFindLastID, ILIsEqual, ILIsParent, SHBindToFolderIDListParent, SHBindToFolderIDListParentEx, SHBindToObject, SHBindToParent, SHCreateShellItem, SHGetPathFromIDListA, SHGetPathFromIDListEx, SHHandleUpdateImage, SHOpenFolderAndSelectItems, SignalFileOpen
 // left out, OPENASINFO: it holds an address, and a program has none to give: SHOpenWithDialog
 // left out, SFV_CREATE: it holds an address, and a program has none to give: SHCreateShellFolderView
-// left out, SHChangeNotifyEntry: it holds an address, and a program has none to give: SHChangeNotifyRegister
+// left out, SHChangeNotifyEntry: LPCITEMIDLIST differs between x86_64 and i686: SHChangeNotifyRegister
 // left out, SHELLFLAGSTATE: SHELLFLAGSTATE has a field of bits: SHGetSettings
 // left out, SHFOLDERCUSTOMSETTINGS: it holds an address, and a program has none to give: SHGetSetFolderCustomSettings
 // left out, SHITEMID: its last field, abID, is as long as the rest of it: ILAppendID

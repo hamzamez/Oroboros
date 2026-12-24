@@ -58,15 +58,15 @@ module windows/shellapi {
     use windows/windef
     use windows/winnt
     pub set APPBARDATA = record { hWnd ∈ Option(windef.HWND), uCallbackMessage ∈ minwindef.UINT, uEdge ∈ minwindef.UINT, rc ∈ windef.RECT, lParam ∈ minwindef.LPARAM }
-    repr APPBARDATA c(cbSize ∈ minwindef.DWORD = size, hWnd, uCallbackMessage, uEdge, rc, lParam)
+    repr APPBARDATA c(cbSize ∈ minwindef.DWORD = size, hWnd, uCallbackMessage, uEdge, rc, lParam) pack(ILP32 : 1)
     pub set HDROP = host "HDROP__*"
     pub set NOTIFYICONDATAA = record { hWnd ∈ Option(windef.HWND), uID ∈ minwindef.UINT, uFlags ∈ minwindef.UINT, uCallbackMessage ∈ minwindef.UINT, hIcon ∈ Option(windef.HICON), szTip ∈ Array(0..255), dwState ∈ minwindef.DWORD, dwStateMask ∈ minwindef.DWORD, szInfo ∈ Array(0..255), uTimeout ∈ minwindef.UINT, szInfoTitle ∈ Array(0..255), dwInfoFlags ∈ minwindef.DWORD, guidItem ∈ guiddef.GUID, hBalloonIcon ∈ Option(windef.HICON) }
-    repr NOTIFYICONDATAA c(cbSize ∈ minwindef.DWORD = size, hWnd, uID, uFlags, uCallbackMessage, hIcon, szTip[128], dwState, dwStateMask, szInfo[256], uTimeout, szInfoTitle[64], dwInfoFlags, guidItem, hBalloonIcon)
+    repr NOTIFYICONDATAA c(cbSize ∈ minwindef.DWORD = size, hWnd, uID, uFlags, uCallbackMessage, hIcon, szTip[128], dwState, dwStateMask, szInfo[256], uTimeout, szInfoTitle[64], dwInfoFlags, guidItem, hBalloonIcon) pack(ILP32 : 1)
     pub set NOTIFYICONIDENTIFIER = record { hWnd ∈ Option(windef.HWND), uID ∈ minwindef.UINT, guidItem ∈ guiddef.GUID }
-    repr NOTIFYICONIDENTIFIER c(cbSize ∈ minwindef.DWORD = size, hWnd, uID, guidItem)
+    repr NOTIFYICONIDENTIFIER c(cbSize ∈ minwindef.DWORD = size, hWnd, uID, guidItem) pack(ILP32 : 1)
     pub set QUERY_USER_NOTIFICATION_STATE = -2^31..2^31-1
     pub set SHCREATEPROCESSINFOW = record { fMask ∈ minwindef.ULONG, hwnd ∈ Option(windef.HWND), pszFile ∈ basetsd.ULONG_PTR, pszParameters ∈ basetsd.ULONG_PTR, pszCurrentDirectory ∈ basetsd.ULONG_PTR, hUserToken ∈ Option(winnt.HANDLE), lpProcessAttributes ∈ basetsd.ULONG_PTR, lpThreadAttributes ∈ basetsd.ULONG_PTR, bInheritHandles ∈ minwindef.BOOL, dwCreationFlags ∈ minwindef.DWORD, lpStartupInfo ∈ basetsd.ULONG_PTR, lpProcessInformation ∈ basetsd.ULONG_PTR }
-    repr SHCREATEPROCESSINFOW c(cbSize ∈ minwindef.DWORD = size, fMask, hwnd, pszFile, pszParameters, pszCurrentDirectory, hUserToken, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpStartupInfo, lpProcessInformation)
+    repr SHCREATEPROCESSINFOW c(cbSize ∈ minwindef.DWORD = size, fMask, hwnd, pszFile, pszParameters, pszCurrentDirectory, hUserToken, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpStartupInfo, lpProcessInformation) pack(ILP32 : 1)
     pub set SHQUERYRBINFO = record { i64Size ∈ winnt.LONGLONG, i64NumItems ∈ winnt.LONGLONG }
     repr SHQUERYRBINFO c(cbSize ∈ minwindef.DWORD = size, i64Size, i64NumItems) pack(ILP32 : 1)
     pub set SHSTOCKICONID = -2^31..2^31-1

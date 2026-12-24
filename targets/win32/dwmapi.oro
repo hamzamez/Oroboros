@@ -12,7 +12,7 @@ module windows/dwmapi {
     repr DWM_BLURBEHIND c(dwFlags, fEnable, hRgnBlur, fTransitionOnMaximized) pack(1)
     pub set DWM_FRAME_COUNT = 0..2^64-1
     pub set DWM_PRESENT_PARAMETERS = record { fQueue ∈ minwindef.BOOL, cRefreshStart ∈ DWM_FRAME_COUNT, cBuffer ∈ minwindef.UINT, fUseSourceRate ∈ minwindef.BOOL, rateSource ∈ UNSIGNED_RATIO, cRefreshesPerFrame ∈ minwindef.UINT, eSampling ∈ DWM_SOURCE_FRAME_SAMPLING }
-    repr DWM_PRESENT_PARAMETERS c(cbSize ∈ basetsd.UINT32 = size, fQueue, cRefreshStart, cBuffer, fUseSourceRate, rateSource, cRefreshesPerFrame, eSampling)
+    repr DWM_PRESENT_PARAMETERS c(cbSize ∈ basetsd.UINT32 = size, fQueue, cRefreshStart, cBuffer, fUseSourceRate, rateSource, cRefreshesPerFrame, eSampling) pack(1)
     pub set DWM_SHOWCONTACT = -2^31..2^31-1
     pub set DWM_SOURCE_FRAME_SAMPLING = -2^31..2^31-1
     pub set DWM_TAB_WINDOW_REQUIREMENTS = -2^31..2^31-1
@@ -24,7 +24,7 @@ module windows/dwmapi {
     pub set HTHUMBNAIL = winnt.HANDLE
     pub set QPC_TIME = 0..2^64-1
     pub set UNSIGNED_RATIO = record { uiNumerator ∈ basetsd.UINT32, uiDenominator ∈ basetsd.UINT32 }
-    repr UNSIGNED_RATIO c(uiNumerator, uiDenominator)
+    repr UNSIGNED_RATIO c(uiNumerator, uiDenominator) pack(1)
     pub fn DwmDefWindowProc(hWnd ∈ windef.HWND, msg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (plResult ∈ minwindef.LRESULT, r ∈ minwindef.BOOL) { host expr call DwmDefWindowProc(hWnd, msg, wParam, lParam, &plResult) stdcall lib "dwmapi" }
     pub fn DwmEnableBlurBehindWindow(hWnd ∈ windef.HWND, pBlurBehind ∈ DWM_BLURBEHIND) (r ∈ winnt.HRESULT) { host expr call DwmEnableBlurBehindWindow(hWnd, &pBlurBehind) stdcall lib "dwmapi" }
     pub fn DwmEnableComposition(uCompositionAction ∈ minwindef.UINT) (r ∈ winnt.HRESULT) { host expr call DwmEnableComposition stdcall lib "dwmapi" }

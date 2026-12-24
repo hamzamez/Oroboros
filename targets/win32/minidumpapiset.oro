@@ -5,7 +5,7 @@ module windows/minidumpapiset {
     use windows/minwindef
     use windows/winnt
     pub set MINIDUMP_CALLBACK_INFORMATION = record { CallbackRoutine ∈ basetsd.ULONG_PTR, CallbackParam ∈ basetsd.ULONG_PTR }
-    repr MINIDUMP_CALLBACK_INFORMATION c(CallbackRoutine, CallbackParam)
+    repr MINIDUMP_CALLBACK_INFORMATION c(CallbackRoutine, CallbackParam) pack(4)
     pub set MINIDUMP_EXCEPTION_INFORMATION = record { ThreadId ∈ minwindef.DWORD, ExceptionPointers ∈ basetsd.ULONG_PTR, ClientPointers ∈ minwindef.BOOL }
     repr MINIDUMP_EXCEPTION_INFORMATION c(ThreadId, ExceptionPointers, ClientPointers) pack(4)
     pub set MINIDUMP_TYPE = -2^31..2^31-1

@@ -17,7 +17,7 @@ module windows/mmeapi {
     pub set WAVEFORMATEX = record { wFormatTag ∈ minwindef.WORD, nChannels ∈ minwindef.WORD, nSamplesPerSec ∈ minwindef.DWORD, nAvgBytesPerSec ∈ minwindef.DWORD, nBlockAlign ∈ minwindef.WORD, wBitsPerSample ∈ minwindef.WORD, cbSize ∈ minwindef.WORD }
     repr WAVEFORMATEX c(wFormatTag, nChannels, nSamplesPerSec, nAvgBytesPerSec, nBlockAlign, wBitsPerSample, cbSize) pack(1)
     pub set WAVEOUTCAPSA = record { wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vDriverVersion ∈ mmsyscom.MMVERSION, szPname ∈ Array(0..255), dwFormats ∈ minwindef.DWORD, wChannels ∈ minwindef.WORD, wReserved1 ∈ minwindef.WORD, dwSupport ∈ minwindef.DWORD }
-    repr WAVEOUTCAPSA c(wMid, wPid, vDriverVersion, szPname[32], dwFormats, wChannels, wReserved1, dwSupport)
+    repr WAVEOUTCAPSA c(wMid, wPid, vDriverVersion, szPname[32], dwFormats, wChannels, wReserved1, dwSupport) pack(1)
     pub fn waveOutGetNumDevs() (r ∈ minwindef.UINT) { host expr call waveOutGetNumDevs stdcall lib "winmm" }
     pub fn waveOutGetDevCapsA(uDeviceID ∈ basetsd.UINT_PTR, cbwoc ∈ minwindef.UINT) (pwoc ∈ WAVEOUTCAPSA, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetDevCapsA(uDeviceID, &pwoc, cbwoc) stdcall lib "winmm" }
     pub fn waveOutGetVolume(hwo ∈ Option(HWAVEOUT)) (pdwVolume ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call waveOutGetVolume(hwo, &pdwVolume) stdcall lib "winmm" }

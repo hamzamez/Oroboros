@@ -35,12 +35,15 @@ func (m *Model) SizeOf(t *Type) (Size, error) {
 		}
 		return Size{}, unsized{t.Name + " has no size"}
 	case KName:
-		if _, ok := ptrSized[t.Name]; ok {
+		if _, ok := ptrSized[t.Name]; ok || m.ptrs[t.Name] {
 			return ptrSize, nil
 		}
 		to, ok := m.R.Types[t.Name]
 		if !ok {
 			return Size{}, unsized{t.Name + " is not defined in what was read"}
+		}
+		if m.differs[t.Name] {
+			return Size{}, unsized{t.Name + " differs between x86_64 and i686"}
 		}
 		return m.SizeOf(to)
 	case KPtr:

@@ -13,8 +13,6 @@ module windows/esent {
     pub set JET_ERR = -2^31..2^31-1
     pub set JET_GRBIT = 0..2^32-1
     pub set JET_HANDLE = basetsd.ULONG_PTR
-    pub set JET_INDEXID = record { rgbIndexId ∈ Array(0..255) }
-    repr JET_INDEXID c(cbStruct ∈ JET_UINT32 = size, rgbIndexId[16])
     pub set JET_INSTANCE = basetsd.ULONG_PTR
     pub set JET_INT32 = -2^31..2^31-1
     pub set JET_INT64 = -2^63..2^63-1
@@ -31,9 +29,9 @@ module windows/esent {
     pub set JET_RECPOS = record { centriesLT ∈ JET_UINT32, centriesInRange ∈ JET_UINT32, centriesTotal ∈ JET_UINT32 }
     repr JET_RECPOS c(cbStruct ∈ JET_UINT32 = size, centriesLT, centriesInRange, centriesTotal)
     pub set JET_RECSIZE = record { cbData ∈ JET_UINT64, cbLongValueData ∈ JET_UINT64, cbOverhead ∈ JET_UINT64, cbLongValueOverhead ∈ JET_UINT64, cNonTaggedColumns ∈ JET_UINT64, cTaggedColumns ∈ JET_UINT64, cLongValues ∈ JET_UINT64, cMultiValues ∈ JET_UINT64 }
-    repr JET_RECSIZE c(cbData, cbLongValueData, cbOverhead, cbLongValueOverhead, cNonTaggedColumns, cTaggedColumns, cLongValues, cMultiValues)
+    repr JET_RECSIZE c(cbData, cbLongValueData, cbOverhead, cbLongValueOverhead, cNonTaggedColumns, cTaggedColumns, cLongValues, cMultiValues) pack(ILP32 : 4)
     pub set JET_RECSIZE2 = record { cbData ∈ JET_UINT64, cbLongValueData ∈ JET_UINT64, cbOverhead ∈ JET_UINT64, cbLongValueOverhead ∈ JET_UINT64, cNonTaggedColumns ∈ JET_UINT64, cTaggedColumns ∈ JET_UINT64, cLongValues ∈ JET_UINT64, cMultiValues ∈ JET_UINT64, cCompressedColumns ∈ JET_UINT64, cbDataCompressed ∈ JET_UINT64, cbLongValueDataCompressed ∈ JET_UINT64 }
-    repr JET_RECSIZE2 c(cbData, cbLongValueData, cbOverhead, cbLongValueOverhead, cNonTaggedColumns, cTaggedColumns, cLongValues, cMultiValues, cCompressedColumns, cbDataCompressed, cbLongValueDataCompressed)
+    repr JET_RECSIZE2 c(cbData, cbLongValueData, cbOverhead, cbLongValueOverhead, cNonTaggedColumns, cTaggedColumns, cLongValues, cMultiValues, cCompressedColumns, cbDataCompressed, cbLongValueDataCompressed) pack(ILP32 : 4)
     pub set JET_RETINFO = record { ibLongValue ∈ JET_UINT32, itagSequence ∈ JET_UINT32, columnidNextTagged ∈ JET_COLUMNID }
     repr JET_RETINFO c(cbStruct ∈ JET_UINT32 = size, ibLongValue, itagSequence, columnidNextTagged)
     pub set JET_SESID = basetsd.ULONG_PTR
@@ -42,13 +40,13 @@ module windows/esent {
     pub set JET_SNP = 0..2^32-1
     pub set JET_SNT = 0..2^32-1
     pub set JET_TABLECREATE2_A = record { szTableName ∈ basetsd.ULONG_PTR, szTemplateTableName ∈ basetsd.ULONG_PTR, ulPages ∈ JET_UINT32, ulDensity ∈ JET_UINT32, rgcolumncreate ∈ basetsd.ULONG_PTR, cColumns ∈ JET_UINT32, rgindexcreate ∈ basetsd.ULONG_PTR, cIndexes ∈ JET_UINT32, szCallback ∈ basetsd.ULONG_PTR, cbtyp ∈ JET_CBTYP, grbit ∈ JET_GRBIT, tableid ∈ JET_TABLEID, cCreated ∈ JET_UINT32 }
-    repr JET_TABLECREATE2_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, szCallback, cbtyp, grbit, tableid, cCreated) pack(ILP32 : 4)
+    repr JET_TABLECREATE2_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, szCallback, cbtyp, grbit, tableid, cCreated)
     pub set JET_TABLECREATE3_A = record { szTableName ∈ basetsd.ULONG_PTR, szTemplateTableName ∈ basetsd.ULONG_PTR, ulPages ∈ JET_UINT32, ulDensity ∈ JET_UINT32, rgcolumncreate ∈ basetsd.ULONG_PTR, cColumns ∈ JET_UINT32, rgindexcreate ∈ basetsd.ULONG_PTR, cIndexes ∈ JET_UINT32, szCallback ∈ basetsd.ULONG_PTR, cbtyp ∈ JET_CBTYP, grbit ∈ JET_GRBIT, pSeqSpacehints ∈ basetsd.ULONG_PTR, pLVSpacehints ∈ basetsd.ULONG_PTR, cbSeparateLV ∈ JET_UINT32, tableid ∈ JET_TABLEID, cCreated ∈ JET_UINT32 }
-    repr JET_TABLECREATE3_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, szCallback, cbtyp, grbit, pSeqSpacehints, pLVSpacehints, cbSeparateLV, tableid, cCreated) pack(ILP32 : 4)
+    repr JET_TABLECREATE3_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, szCallback, cbtyp, grbit, pSeqSpacehints, pLVSpacehints, cbSeparateLV, tableid, cCreated)
     pub set JET_TABLECREATE4_A = record { szTableName ∈ basetsd.ULONG_PTR, szTemplateTableName ∈ basetsd.ULONG_PTR, ulPages ∈ JET_UINT32, ulDensity ∈ JET_UINT32, rgcolumncreate ∈ basetsd.ULONG_PTR, cColumns ∈ JET_UINT32, rgindexcreate ∈ basetsd.ULONG_PTR, cIndexes ∈ JET_UINT32, szCallback ∈ basetsd.ULONG_PTR, cbtyp ∈ JET_CBTYP, grbit ∈ JET_GRBIT, pSeqSpacehints ∈ basetsd.ULONG_PTR, pLVSpacehints ∈ basetsd.ULONG_PTR, cbSeparateLV ∈ JET_UINT32, tableid ∈ JET_TABLEID, cCreated ∈ JET_UINT32 }
-    repr JET_TABLECREATE4_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, szCallback, cbtyp, grbit, pSeqSpacehints, pLVSpacehints, cbSeparateLV, tableid, cCreated) pack(ILP32 : 4)
+    repr JET_TABLECREATE4_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, szCallback, cbtyp, grbit, pSeqSpacehints, pLVSpacehints, cbSeparateLV, tableid, cCreated)
     pub set JET_TABLECREATE_A = record { szTableName ∈ basetsd.ULONG_PTR, szTemplateTableName ∈ basetsd.ULONG_PTR, ulPages ∈ JET_UINT32, ulDensity ∈ JET_UINT32, rgcolumncreate ∈ basetsd.ULONG_PTR, cColumns ∈ JET_UINT32, rgindexcreate ∈ basetsd.ULONG_PTR, cIndexes ∈ JET_UINT32, grbit ∈ JET_GRBIT, tableid ∈ JET_TABLEID, cCreated ∈ JET_UINT32 }
-    repr JET_TABLECREATE_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, grbit, tableid, cCreated) pack(ILP32 : 4)
+    repr JET_TABLECREATE_A c(cbStruct ∈ JET_UINT32 = size, szTableName, szTemplateTableName, ulPages, ulDensity, rgcolumncreate, cColumns, rgindexcreate, cIndexes, grbit, tableid, cCreated)
     pub set JET_TABLEID = basetsd.ULONG_PTR
     pub set JET_UINT16 = 0..2^16-1
     pub set JET_UINT32 = 0..2^32-1
@@ -151,7 +149,6 @@ module windows/esent {
     pub fn JetSetCurrentIndex3A_null(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, grbit ∈ JET_GRBIT, itagSequence ∈ JET_UINT32) (r ∈ JET_ERR) { host expr call JetSetCurrentIndex3A(sesid, tableid, NULL, grbit, itagSequence) stdcall lib "esent" }
     pub fn JetSetCurrentIndex4A(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, szIndexName ∈ String, pindexid ∈ Option(ptr), grbit ∈ JET_GRBIT, itagSequence ∈ JET_UINT32) (r ∈ JET_ERR) where nulfree(szIndexName) { host expr call JetSetCurrentIndex4A stdcall lib "esent" }
     pub fn JetSetCurrentIndex4A_null(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, pindexid ∈ Option(ptr), grbit ∈ JET_GRBIT, itagSequence ∈ JET_UINT32) (r ∈ JET_ERR) { host expr call JetSetCurrentIndex4A(sesid, tableid, NULL, pindexid, grbit, itagSequence) stdcall lib "esent" }
-    pub fn JetSetCurrentIndex4A_pindexid(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, szIndexName ∈ String, pindexid ∈ JET_INDEXID, grbit ∈ JET_GRBIT, itagSequence ∈ JET_UINT32) (r ∈ JET_ERR) where nulfree(szIndexName) { host expr call JetSetCurrentIndex4A(sesid, tableid, szIndexName, &pindexid, grbit, itagSequence) stdcall lib "esent" }
     pub fn JetMove(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, cRow ∈ JET_INT32, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetMove stdcall lib "esent" }
     pub fn JetGetLock(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, grbit ∈ JET_GRBIT) (r ∈ JET_ERR) { host expr call JetGetLock stdcall lib "esent" }
     pub fn JetMakeKey(sesid ∈ JET_SESID, tableid ∈ JET_TABLEID, pvData ∈ Array(0..255), grbit ∈ JET_GRBIT) (r ∈ JET_ERR) where len(pvData) <= 2^32-1 ensure pvData' == pvData { host expr call JetMakeKey(sesid, tableid, pvData, len(pvData), grbit) stdcall lib "esent" }

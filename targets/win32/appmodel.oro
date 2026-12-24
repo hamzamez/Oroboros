@@ -17,9 +17,9 @@ module windows/appmodel {
     repr FindPackageDependencyCriteria c(User, ScopeIsSystem, PackageFamilyName)
     pub set PACKAGEDEPENDENCY_CONTEXT = host "PACKAGEDEPENDENCY_CONTEXT__*"
     pub set PACKAGE_ID = record { reserved ∈ basetsd.UINT32, processorArchitecture ∈ basetsd.UINT32, version ∈ PACKAGE_VERSION, name ∈ basetsd.ULONG_PTR, publisher ∈ basetsd.ULONG_PTR, resourceId ∈ basetsd.ULONG_PTR, publisherId ∈ basetsd.ULONG_PTR }
-    repr PACKAGE_ID c(reserved, processorArchitecture, version, name, publisher, resourceId, publisherId)
+    repr PACKAGE_ID c(reserved, processorArchitecture, version, name, publisher, resourceId, publisherId) pack(4)
     pub set PACKAGE_VERSION = record { Version ∈ basetsd.UINT64 }
-    repr PACKAGE_VERSION c(Version)
+    repr PACKAGE_VERSION c(Version) pack(4)
     pub set PackagePathType = -2^31..2^31-1
     pub fn GetCurrentPackageId(bufferLength ∈ basetsd.UINT32 inout, buffer ∈ Array(0..255) inout) (r ∈ winnt.LONG) where bufferLength <= len(buffer) { host expr call GetCurrentPackageId(&bufferLength, buffer) stdcall lib "kernel32" }
     pub fn GetCurrentPackageFullName(packageFullNameLength ∈ basetsd.UINT32 inout, packageFullName ∈ Option(ptr)) (r ∈ winnt.LONG) { host expr call GetCurrentPackageFullName(&packageFullNameLength, packageFullName) stdcall lib "kernel32" }

@@ -6,9 +6,9 @@ module windows/joystickapi {
     use windows/mmsyscom
     use windows/windef
     pub set JOYINFO = record { wXpos ∈ minwindef.UINT, wYpos ∈ minwindef.UINT, wZpos ∈ minwindef.UINT, wButtons ∈ minwindef.UINT }
-    repr JOYINFO c(wXpos, wYpos, wZpos, wButtons)
+    repr JOYINFO c(wXpos, wYpos, wZpos, wButtons) pack(1)
     pub set JOYINFOEX = record { dwSize ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwXpos ∈ minwindef.DWORD, dwYpos ∈ minwindef.DWORD, dwZpos ∈ minwindef.DWORD, dwRpos ∈ minwindef.DWORD, dwUpos ∈ minwindef.DWORD, dwVpos ∈ minwindef.DWORD, dwButtons ∈ minwindef.DWORD, dwButtonNumber ∈ minwindef.DWORD, dwPOV ∈ minwindef.DWORD, dwReserved1 ∈ minwindef.DWORD, dwReserved2 ∈ minwindef.DWORD }
-    repr JOYINFOEX c(dwSize, dwFlags, dwXpos, dwYpos, dwZpos, dwRpos, dwUpos, dwVpos, dwButtons, dwButtonNumber, dwPOV, dwReserved1, dwReserved2)
+    repr JOYINFOEX c(dwSize, dwFlags, dwXpos, dwYpos, dwZpos, dwRpos, dwUpos, dwVpos, dwButtons, dwButtonNumber, dwPOV, dwReserved1, dwReserved2) pack(1)
     pub fn joyGetPosEx(uJoyID ∈ minwindef.UINT) (pji ∈ JOYINFOEX, r ∈ mmsyscom.MMRESULT) { host expr call joyGetPosEx(uJoyID, &pji) stdcall lib "winmm" }
     pub fn joyGetNumDevs() (r ∈ minwindef.UINT) { host expr call joyGetNumDevs stdcall lib "winmm" }
     pub fn joyGetDevCapsA(uJoyID ∈ basetsd.UINT_PTR, pjc ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pjc) <= 2^32-1 { host expr call joyGetDevCapsA(uJoyID, pjc, len(pjc)) stdcall lib "winmm" }

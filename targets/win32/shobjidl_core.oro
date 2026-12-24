@@ -4,7 +4,6 @@ module windows/shobjidl_core {
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
-    pub set FOLDERVIEWMODE = -2^31..2^31-1
     pub set HTHEME = winnt.HANDLE
 }
 // left out, ITEMIDLIST: its field mkid is a SHITEMID: its last field, abID, is as long as the rest of it: SHCreateItemFromIDList, SHCreateItemWithParent, SHGetNameFromIDList, SHGetPropertyStoreFromIDList

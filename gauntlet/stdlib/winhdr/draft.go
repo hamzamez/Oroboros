@@ -131,6 +131,10 @@ func NewModel(rows []Row, claims []Claim, hand map[string]*Hand) *Model {
 					m.mod[p.Name] = r.Header
 					m.differs[p.Name] = r.Facts["x86"] != ""
 					m.ptrs[p.Name] = r.Facts["x86"] == "ptr"
+					if first := d.Names[0]; m.ptrs[p.Name] && p.Type.K == KPtr && first.Type.K != KPtr { // PULONG_PTR, beside ULONG_PTR, is a pointer to one
+						m.ptrs[p.Name], m.differs[p.Name] = false, false
+						m.R.Types[p.Name] = &Type{K: KPtr, To: &Type{K: KName, Name: first.Name}}
+					}
 				}
 				if p.Type.K == KTag && m.named[p.Type.Name] == "" {
 					m.named[p.Type.Name] = p.Name
@@ -620,7 +624,7 @@ func (m *Model) declareRecord(c class, r *recSet) {
 		out("it has no field a program gives")
 	}
 	pack := ""
-	at := func(p int, x86 bool) ([]int, int) {
+	at := func(p int, x86 bool) ([]int, int, int) {
 		var os []int
 		n, al := 0, 1
 		for _, f := range leaves {
@@ -636,20 +640,20 @@ func (m *Model) declareRecord(c class, r *recSet) {
 			n += s
 			al = max(al, a)
 		}
-		return os, alignUp(n, al)
+		return os, alignUp(n, al), al
 	}
 	fits := func(p int, x86 bool) bool {
-		os, n := at(p, x86)
-		i, want := 0, l.size.S
+		os, n, al := at(p, x86)
+		i, want, a := 0, l.size.S, l.size.A
 		if x86 {
-			i, want = 1, l.size.S86
+			i, want, a = 1, l.size.S86, l.size.A86
 		}
 		for k, f := range leaves {
 			if os[k] != f.at[i] {
 				return false
 			}
 		}
-		return n == want
+		return n == want && al == a
 	}
 	p := m.packs[c.Tag]
 	switch {
@@ -806,6 +810,9 @@ func (m *Model) union(c class, u *Rec, z Size, at [2]int, mode string, seen map[
 			path += f.Name + "."
 		}
 		return m.leaves(c, m.R.Recs[k.Tag], m.layout(k.Tag), at, mode, seen, path)
+	}
+	if own, err := m.SizeOf(f.Type); err == nil {
+		z = own // the member's alignment, which the union's may be packed below
 	}
 	n := or(name, binder(f.Name))
 	if seen[n] && name == "" {

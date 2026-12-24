@@ -7,7 +7,7 @@ module windows/dde {
     use windows/winnt
     pub fn ImpersonateDdeClientWindow(hWndClient ∈ windef.HWND, hWndServer ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call ImpersonateDdeClientWindow stdcall lib "user32" }
     pub fn PackDDElParam(msg ∈ minwindef.UINT, uiLo ∈ basetsd.UINT_PTR, uiHi ∈ basetsd.UINT_PTR) (r ∈ minwindef.LPARAM) { host expr call PackDDElParam stdcall lib "user32" }
-    pub fn UnpackDDElParam(msg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM, puiLo ∈ basetsd.PUINT_PTR, puiHi ∈ basetsd.PUINT_PTR) (r ∈ minwindef.BOOL) { host expr call UnpackDDElParam stdcall lib "user32" }
+    pub fn UnpackDDElParam(msg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM) (puiLo ∈ basetsd.UINT_PTR, puiHi ∈ basetsd.UINT_PTR, r ∈ minwindef.BOOL) { host expr call UnpackDDElParam(msg, lParam, &puiLo, &puiHi) stdcall lib "user32" }
     pub fn FreeDDElParam(msg ∈ minwindef.UINT, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL) { host expr call FreeDDElParam stdcall lib "user32" }
     pub fn ReuseDDElParam(lParam ∈ minwindef.LPARAM, msgIn ∈ minwindef.UINT, msgOut ∈ minwindef.UINT, uiLo ∈ basetsd.UINT_PTR, uiHi ∈ basetsd.UINT_PTR) (r ∈ minwindef.LPARAM) { host expr call ReuseDDElParam stdcall lib "user32" }
     pub WM_DDE_FIRST = 992

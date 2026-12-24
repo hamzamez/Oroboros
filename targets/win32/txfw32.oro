@@ -6,7 +6,7 @@ module windows/txfw32 {
     use windows/minwindef
     use windows/winnt
     pub set TXF_ID = record { LowPart ∈ winnt.LONGLONG, HighPart ∈ winnt.LONGLONG }
-    repr TXF_ID c(LowPart, HighPart)
+    repr TXF_ID c(LowPart, HighPart) pack(4)
     pub fn TxfReadMetadataInfo(FileHandle ∈ winnt.HANDLE) (TxfFileId ∈ TXF_ID, LastLsn ∈ clfs.CLS_LSN, TransactionState ∈ minwindef.ULONG, LockingTransaction ∈ guiddef.GUID, r ∈ minwindef.BOOL) { host expr call TxfReadMetadataInfo(FileHandle, &TxfFileId, &LastLsn, &TransactionState, &LockingTransaction) stdcall lib "txfw32" }
     pub fn TxfLogRecordGetFileName(RecordBuffer ∈ Array(0..255), NameBuffer ∈ Array(0..255) inout, NameBufferLengthInBytes ∈ minwindef.ULONG inout) (TxfId ∈ TXF_ID, r ∈ minwindef.BOOL) where len(RecordBuffer) <= 2^32-1 && NameBufferLengthInBytes <= len(NameBuffer) ensure RecordBuffer' == RecordBuffer { host expr call TxfLogRecordGetFileName(RecordBuffer, len(RecordBuffer), NameBuffer, &NameBufferLengthInBytes, &TxfId) stdcall lib "txfw32" }
     pub fn TxfSetThreadMiniVersionForCreate(MiniVersion ∈ minwindef.USHORT) () { host stmt call TxfSetThreadMiniVersionForCreate stdcall lib "txfw32" }

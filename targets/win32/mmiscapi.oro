@@ -8,7 +8,7 @@ module windows/mmiscapi {
     pub set FOURCC = 0..2^32-1
     pub set HMMIO = host "HMMIO__*"
     pub set MMCKINFO = record { ckid ∈ FOURCC, cksize ∈ minwindef.DWORD, fccType ∈ FOURCC, dwDataOffset ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
-    repr MMCKINFO c(ckid, cksize, fccType, dwDataOffset, dwFlags)
+    repr MMCKINFO c(ckid, cksize, fccType, dwDataOffset, dwFlags) pack(1)
     pub fn CloseDriver(hDriver ∈ mmsyscom.HDRVR, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call CloseDriver stdcall lib "winmm" }
     pub fn SendDriverMessage(hDriver ∈ mmsyscom.HDRVR, message ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call SendDriverMessage stdcall lib "winmm" }
     pub fn DrvGetModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call DrvGetModuleHandle stdcall lib "winmm" niche NULL }

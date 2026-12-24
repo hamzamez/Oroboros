@@ -2,6 +2,7 @@ package winhdr
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -332,13 +333,13 @@ func (d *decl) draft() string {
 
 // check86 holds the arguments to what the 32-bit libraries say of them.
 func (d *decl) check86() {
-	n, err := strconv.Atoi(d.row.Facts["x86"])
-	if err != nil {
+	said := strings.Split(d.row.Facts["x86"], "/")
+	if _, err := strconv.Atoi(said[0]); err != nil {
 		return
 	}
 	d.m.Has86++
-	if n != d.bytes86 {
-		out("its arguments are %d bytes here and %d to the 32-bit library", d.bytes86, n)
+	if !slices.Contains(said, strconv.Itoa(d.bytes86)) {
+		out("its arguments are %d bytes here and %s to the 32-bit library", d.bytes86, d.row.Facts["x86"])
 	}
 	d.m.Checked86++
 }

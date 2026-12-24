@@ -10,11 +10,11 @@ module windows/winusb {
     pub set USB_START_TRACKING_FOR_TIME_SYNC_INFORMATION = record { TimeTrackingHandle ∈ Option(winnt.HANDLE), IsStartupDelayTolerable ∈ winnt.BOOLEAN }
     repr USB_START_TRACKING_FOR_TIME_SYNC_INFORMATION c(TimeTrackingHandle, IsStartupDelayTolerable) pack(1)
     pub set USB_STOP_TRACKING_FOR_TIME_SYNC_INFORMATION = record { TimeTrackingHandle ∈ Option(winnt.HANDLE) }
-    repr USB_STOP_TRACKING_FOR_TIME_SYNC_INFORMATION c(TimeTrackingHandle)
+    repr USB_STOP_TRACKING_FOR_TIME_SYNC_INFORMATION c(TimeTrackingHandle) pack(1)
     pub set WINUSB_INTERFACE_HANDLE = host "WINUSB_INTERFACE_HANDLE__*"
     pub set WINUSB_ISOCH_BUFFER_HANDLE = host "WINUSB_ISOCH_BUFFER_HANDLE__*"
     pub set WINUSB_SETUP_PACKET = record { RequestType ∈ minwindef.UCHAR, Request ∈ minwindef.UCHAR, Value ∈ minwindef.USHORT, Index ∈ minwindef.USHORT, Length ∈ minwindef.USHORT }
-    repr WINUSB_SETUP_PACKET c(RequestType, Request, Value, Index, Length)
+    repr WINUSB_SETUP_PACKET c(RequestType, Request, Value, Index, Length) pack(1)
     pub fn WinUsb_Free(InterfaceHandle ∈ WINUSB_INTERFACE_HANDLE) (r ∈ minwindef.BOOL) { host expr call WinUsb_Free stdcall lib "winusb" }
     pub fn WinUsb_GetDescriptor(InterfaceHandle ∈ WINUSB_INTERFACE_HANDLE, DescriptorType ∈ minwindef.UCHAR, Index ∈ minwindef.UCHAR, LanguageID ∈ minwindef.USHORT, Buffer ∈ Array(0..255) inout) (LengthTransferred ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 { host expr call WinUsb_GetDescriptor(InterfaceHandle, DescriptorType, Index, LanguageID, Buffer, len(Buffer), &LengthTransferred) stdcall lib "winusb" }
     pub fn WinUsb_QueryInterfaceSettings(InterfaceHandle ∈ WINUSB_INTERFACE_HANDLE, AlternateInterfaceNumber ∈ minwindef.UCHAR) (UsbAltInterfaceDescriptor ∈ usbspec.USB_INTERFACE_DESCRIPTOR, r ∈ minwindef.BOOL) { host expr call WinUsb_QueryInterfaceSettings(InterfaceHandle, AlternateInterfaceNumber, &UsbAltInterfaceDescriptor) stdcall lib "winusb" }

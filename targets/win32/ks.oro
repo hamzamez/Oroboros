@@ -8,13 +8,8 @@ module windows/ks {
     repr KSALLOCATOR_FRAMING c(OptionsFlags, PoolType, Frames, FrameSize, FileAlignment, Reserved)
     pub set KSCLOCK_CREATE = record { CreateFlags ∈ minwindef.ULONG }
     repr KSCLOCK_CREATE c(CreateFlags)
-    pub set KSIDENTIFIER = record { Set ∈ guiddef.GUID, Id ∈ minwindef.ULONG, Flags ∈ minwindef.ULONG }
-    repr KSIDENTIFIER c(Set, Id, Flags)
     pub set KSNODE_CREATE = record { CreateFlags ∈ minwindef.ULONG, Node ∈ minwindef.ULONG }
     repr KSNODE_CREATE c(CreateFlags, Node)
-    pub set KSPIN_CONNECT = record { Interface ∈ KSIDENTIFIER, Medium ∈ KSIDENTIFIER, PinId ∈ minwindef.ULONG, PinToHandle ∈ Option(winnt.HANDLE), Priority ∈ KSPRIORITY }
-    repr KSPIN_CONNECT c(Interface, Medium, PinId, PinToHandle, Priority)
-    pub set KSPRIORITY = record { PriorityClass ∈ minwindef.ULONG, PrioritySubClass ∈ minwindef.ULONG }
-    repr KSPRIORITY c(PriorityClass, PrioritySubClass)
 }
-// left out, a handle answered through a pointer: KsCreateAllocator, KsCreateAllocator2, KsCreateClock, KsCreateClock2, KsCreatePin, KsCreatePin2, KsCreateTopologyNode, KsCreateTopologyNode2
+// left out, KSPIN_CONNECT: its field Interface is a KSIDENTIFIER: its layout is one `repr` cannot say: KsCreatePin, KsCreatePin2
+// left out, a handle answered through a pointer: KsCreateAllocator, KsCreateAllocator2, KsCreateClock, KsCreateClock2, KsCreateTopologyNode, KsCreateTopologyNode2

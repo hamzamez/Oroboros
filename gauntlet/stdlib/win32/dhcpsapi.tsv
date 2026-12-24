@@ -66,7 +66,7 @@ fn	DhcpCreateClass	dll=dhcpsapi x86=12	DWORD DhcpCreateClass(_In_opt_ LPWSTR Ser
 fn	DhcpModifyClass	dll=dhcpsapi x86=12	DWORD DhcpModifyClass(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, LPDHCP_CLASS_INFO ClassInfo)
 fn	DhcpDeleteClass	dll=dhcpsapi x86=12	DWORD DhcpDeleteClass(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, _In_ LPWSTR ClassName)
 fn	DhcpGetClassInfo	dll=dhcpsapi x86=16	DWORD DhcpGetClassInfo(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, LPDHCP_CLASS_INFO PartialClassInfo, LPDHCP_CLASS_INFO *FilledClassInfo)
-fn	DhcpEnumClasses	x86=28 no=it is in several DLLs, dhcpcsvc.dll and dhcpsapi.dll	DWORD DhcpEnumClasses(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLASS_INFO_ARRAY *ClassInfoArray, DWORD *nRead, DWORD *nTotal)
+fn	DhcpEnumClasses	x86=16/28 no=it is in several DLLs, dhcpcsvc.dll and dhcpsapi.dll	DWORD DhcpEnumClasses(_In_opt_ LPWSTR ServerIpAddress, DWORD ReservedMustBeZero, DHCP_RESUME_HANDLE *ResumeHandle, DWORD PreferredMaximum, LPDHCP_CLASS_INFO_ARRAY *ClassInfoArray, DWORD *nRead, DWORD *nTotal)
 fn	DhcpGetAllOptions	dll=dhcpsapi x86=12	DWORD DhcpGetAllOptions(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_ALL_OPTIONS *OptionStruct)
 fn	DhcpGetAllOptionsV6	dll=dhcpsapi x86=12	DWORD __stdcall DhcpGetAllOptionsV6(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_ALL_OPTIONS *OptionStruct)
 fn	DhcpGetAllOptionValues	dll=dhcpsapi x86=16	DWORD DhcpGetAllOptionValues(_In_opt_ LPWSTR ServerIpAddress, DWORD Flags, LPDHCP_OPTION_SCOPE_INFO ScopeInfo, LPDHCP_ALL_OPTION_VALUES *Values)

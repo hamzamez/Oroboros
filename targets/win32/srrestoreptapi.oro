@@ -4,7 +4,7 @@ module windows/srrestoreptapi {
     use windows/basetsd
     use windows/minwindef
     pub set RESTOREPOINTINFOA = record { dwEventType ∈ minwindef.DWORD, dwRestorePtType ∈ minwindef.DWORD, llSequenceNumber ∈ basetsd.INT64, szDescription ∈ Array(0..255) }
-    repr RESTOREPOINTINFOA c(dwEventType, dwRestorePtType, llSequenceNumber, szDescription[64])
+    repr RESTOREPOINTINFOA c(dwEventType, dwRestorePtType, llSequenceNumber, szDescription[64]) pack(1)
     pub set STATEMGRSTATUS = record { nStatus ∈ minwindef.DWORD, llSequenceNumber ∈ basetsd.INT64 }
     repr STATEMGRSTATUS c(nStatus, llSequenceNumber) pack(1)
     pub fn SRSetRestorePointA(pRestorePtSpec ∈ RESTOREPOINTINFOA) (pSMgrStatus ∈ STATEMGRSTATUS, r ∈ minwindef.BOOL) { host expr call SRSetRestorePointA(&pRestorePtSpec, &pSMgrStatus) stdcall lib "sfc" }

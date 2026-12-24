@@ -19,8 +19,6 @@ module windows/basetsd {
     pub set INT64 = -2^63..2^63-1
     pub set KAFFINITY = ULONG_PTR
     pub set LONG64 = -2^63..2^63-1
-    pub set PUINT_PTR = LONG_PTR
-    pub set PULONG_PTR = LONG_PTR
     pub set UINT16 = 0..2^16-1
     pub set UINT32 = 0..2^32-1
     pub set UINT64 = 0..2^64-1

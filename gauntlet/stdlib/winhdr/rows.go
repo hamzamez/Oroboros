@@ -345,8 +345,13 @@ func (lk *Linkage) bytes86(name string) (string, bool) {
 			if !at {
 				b = "c"
 			}
-			if have, ok := lk.dec[n]; !ok || have == "c" {
+			switch have, ok := lk.dec[n]; {
+			case !ok || have == "c":
 				lk.dec[n] = b
+			case b != "c" && b != have: // two libraries, and two numbers: OleCreate is `@28` and `@32`
+				l := append(strings.Split(have, "/"), b)
+				sort.Strings(l)
+				lk.dec[n] = strings.Join(l, "/")
 			}
 		}
 	}

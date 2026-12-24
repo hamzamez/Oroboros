@@ -281,6 +281,9 @@ func cachedBuild(key string, stored bool, dirs []string, build func(*depRec) (*F
 	if !stored {
 		return f, leg, err
 	}
+	if f != nil {
+		f.Within = nil // whose definition a line is in is in memory only: one read back has none, and one built says no more
+	}
 	e := cacheEntry{Deps: rec.deps, Leg: leg}
 	if err != nil {
 		e.Fail = err.Error()

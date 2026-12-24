@@ -41,7 +41,7 @@ func TestAStoredInstanceIsKeyedByItsFaults(t *testing.T) {
 	}
 	clean := read()
 	if again := read(); sameValue(reflect.ValueOf(clean), reflect.ValueOf(again), "sub") != "" {
-		t.Errorf("sub read back is not the one stored")
+		t.Errorf("sub read back is not the one stored: %s", sameValue(reflect.ValueOf(clean), reflect.ValueOf(again), "sub"))
 	}
 	underFault := func() bool {
 		PlantNatFault = true

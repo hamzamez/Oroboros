@@ -75,6 +75,16 @@ type Def struct {
 	Spec               string   // the file it is of
 }
 
+const secureOnly = "[SecureContext]"
+
+var secureContext = regexp.MustCompile(`\bSecureContext\b`)
+
+// Secure says the member is there in a secure context alone: a page served over plain http has it not (Web IDL 3.3.15).
+func (m Member) Secure() bool { return secureContext.MatchString(m.Exts) }
+
+// Secure says so of the interface, whose name a page served over plain http has not.
+func (d *Def) Secure() bool { return secureContext.MatchString(d.Exts) }
+
 // IDL is what a set of files says, partial definitions and mixins folded in.
 type IDL struct {
 	Defs     map[string]*Def
@@ -204,6 +214,13 @@ func (d *IDL) Read(spec, text string) (err error) {
 			d.Includes[k] = append(d.Includes[k], r.ident())
 			r.want(";")
 			continue
+		}
+		if def.Secure() && (def.Partial || def.Kind == "mixin") { // said of the part, it is so of each member the part has
+			for i := range def.Members {
+				if !def.Members[i].Secure() {
+					def.Members[i].Exts = secureOnly + def.Members[i].Exts
+				}
+			}
 		}
 		if was := d.Defs[def.Name]; was != nil && (def.Partial || was.Partial) {
 			was.Members = append(was.Members, def.Members...)
@@ -404,14 +421,17 @@ func (m Member) Text() string {
 	}
 	args := "(" + strings.Join(ps, ", ") + ");"
 	pre := ""
+	if m.Secure() {
+		pre = secureOnly + " "
+	}
 	if m.Static {
-		pre = "static "
+		pre += "static "
 	}
 	switch m.Kind {
 	case "constructor":
-		return "constructor" + args
+		return pre + "constructor" + args
 	case "const":
-		return "const " + m.Type.String() + " " + m.Name + " = " + m.Value + ";"
+		return pre + "const " + m.Type.String() + " " + m.Name + " = " + m.Value + ";"
 	case "attribute":
 		if m.Readonly {
 			pre += "readonly "
@@ -419,7 +439,7 @@ func (m Member) Text() string {
 		return pre + "attribute " + m.Type.String() + " " + m.Name + ";"
 	case "field":
 		if m.Params[0].Required {
-			pre = "required "
+			pre += "required "
 		}
 		s := pre + m.Type.String() + " " + m.Name
 		if m.Value != "" {
@@ -429,7 +449,7 @@ func (m Member) Text() string {
 	case "iterable", "maplike", "setlike", "async_iterable":
 		s := pre + m.Kind + "<"
 		if m.Readonly {
-			s = "readonly " + s
+			s = pre + "readonly " + m.Kind + "<"
 		}
 		if m.Key != nil {
 			s += m.Key.String() + ", "

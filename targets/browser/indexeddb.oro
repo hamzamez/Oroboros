@@ -176,7 +176,7 @@ module browser/IDBObjectStoreParameters {
     pub fn new() (browser.IDBObjectStoreParameters) { host expr "({})" }
     pub fn keyPath(self ∈ browser.IDBObjectStoreParameters) (Option(browser.Value)) { host expr "(${self}.keyPath ?? null)" }
     pub fn set_keyPath(self ∈ browser.IDBObjectStoreParameters, value ∈ String) () { host stmt "${self}.keyPath = ${value}" }
-    pub fn set_keyPath_Strings(self ∈ browser.IDBObjectStoreParameters, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.keyPath = ${value}" }
+    pub fn set_keyPath_Strings(self ∈ browser.IDBObjectStoreParameters, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.keyPath = ${value}" }
     pub fn set_keyPath_null(self ∈ browser.IDBObjectStoreParameters) () { host stmt "${self}.keyPath = null" }
     pub fn autoIncrement(self ∈ browser.IDBObjectStoreParameters) (Option(Bool)) { host expr "(${self}.autoIncrement ?? null)" }
     pub fn set_autoIncrement(self ∈ browser.IDBObjectStoreParameters, value ∈ Bool) () { host stmt "${self}.autoIncrement = ${value}" }

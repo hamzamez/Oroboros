@@ -1,6 +1,6 @@
 ConstrainPoint2D	typedef (sequence<Point2D> or ConstrainPoint2DParameters) ConstrainPoint2D;	
 FillLightMode	enum FillLightMode { "auto", "off", "flash" };	type FillLightMode = "auto" | "flash" | "off";
-ImageCapture	interface ImageCapture {};	interface ImageCapture {
+ImageCapture	[SecureContext] interface ImageCapture {};	interface ImageCapture {
 ImageCapture.new	constructor(MediaStreamTrack videoTrack);	new(videoTrack: MediaStreamTrack): ImageCapture;
 ImageCapture.takePhoto	Promise<Blob> takePhoto(optional PhotoSettings photoSettings = {});	takePhoto(photoSettings?: PhotoSettings): Promise<Blob>;
 ImageCapture.getPhotoCapabilities	Promise<PhotoCapabilities> getPhotoCapabilities();	getPhotoCapabilities(): Promise<PhotoCapabilities>;

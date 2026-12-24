@@ -2,7 +2,7 @@ Geolocation	interface Geolocation {};	interface Geolocation {
 Geolocation.getCurrentPosition	undefined getCurrentPosition(PositionCallback successCallback, optional PositionErrorCallback? errorCallback = null, optional PositionOptions options = {});	getCurrentPosition(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: PositionOptions): void;
 Geolocation.watchPosition	long watchPosition(PositionCallback successCallback, optional PositionErrorCallback? errorCallback = null, optional PositionOptions options = {});	watchPosition(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: PositionOptions): number;
 Geolocation.clearWatch	undefined clearWatch(long watchId);	clearWatch(watchId: number): void;
-GeolocationCoordinates	interface GeolocationCoordinates {};	interface GeolocationCoordinates {
+GeolocationCoordinates	[SecureContext] interface GeolocationCoordinates {};	interface GeolocationCoordinates {
 GeolocationCoordinates.accuracy	readonly attribute double accuracy;	readonly accuracy: number;
 GeolocationCoordinates.latitude	readonly attribute double latitude;	readonly latitude: number;
 GeolocationCoordinates.longitude	readonly attribute double longitude;	readonly longitude: number;
@@ -11,7 +11,7 @@ GeolocationCoordinates.altitudeAccuracy	readonly attribute double? altitudeAccur
 GeolocationCoordinates.heading	readonly attribute double? heading;	readonly heading: number | null;
 GeolocationCoordinates.speed	readonly attribute double? speed;	readonly speed: number | null;
 GeolocationCoordinates.toJSON	object toJSON();	toJSON(): any;
-GeolocationPosition	interface GeolocationPosition {};	interface GeolocationPosition {
+GeolocationPosition	[SecureContext] interface GeolocationPosition {};	interface GeolocationPosition {
 GeolocationPosition.coords	readonly attribute GeolocationCoordinates coords;	readonly coords: GeolocationCoordinates;
 GeolocationPosition.timestamp	readonly attribute EpochTimeStamp timestamp;	readonly timestamp: EpochTimeStamp;
 GeolocationPosition.toJSON	object toJSON();	toJSON(): any;

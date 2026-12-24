@@ -28,10 +28,10 @@ module browser/ConstrainDOMStringParameters {
     pub fn new() (browser.ConstrainDOMStringParameters) { host expr "({})" }
     pub fn exact(self ∈ browser.ConstrainDOMStringParameters) (Option(browser.Value)) { host expr "(${self}.exact ?? null)" }
     pub fn set_exact(self ∈ browser.ConstrainDOMStringParameters, value ∈ String) () { host stmt "${self}.exact = ${value}" }
-    pub fn set_exact_Strings(self ∈ browser.ConstrainDOMStringParameters, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.exact = ${value}" }
+    pub fn set_exact_Strings(self ∈ browser.ConstrainDOMStringParameters, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.exact = ${value}" }
     pub fn ideal(self ∈ browser.ConstrainDOMStringParameters) (Option(browser.Value)) { host expr "(${self}.ideal ?? null)" }
     pub fn set_ideal(self ∈ browser.ConstrainDOMStringParameters, value ∈ String) () { host stmt "${self}.ideal = ${value}" }
-    pub fn set_ideal_Strings(self ∈ browser.ConstrainDOMStringParameters, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ideal = ${value}" }
+    pub fn set_ideal_Strings(self ∈ browser.ConstrainDOMStringParameters, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.ideal = ${value}" }
 }
 
 module browser/ConstrainDoubleRange {
@@ -172,18 +172,18 @@ module browser/MediaTrackCapabilities {
     pub fn frameRate(self ∈ browser.MediaTrackCapabilities) (Option(browser.DoubleRange)) { host expr "(${self}.frameRate ?? null)" }
     pub fn set_frameRate(self ∈ browser.MediaTrackCapabilities, value ∈ browser.DoubleRange) () { host stmt "${self}.frameRate = ${value}" }
     pub fn facingMode(self ∈ browser.MediaTrackCapabilities) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.facingMode ?? null)" }
-    pub fn set_facingMode(self ∈ browser.MediaTrackCapabilities, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.facingMode = ${value}" }
+    pub fn set_facingMode(self ∈ browser.MediaTrackCapabilities, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.facingMode = ${value}" }
     pub fn sampleRate(self ∈ browser.MediaTrackCapabilities) (Option(browser.ULongRange)) { host expr "(${self}.sampleRate ?? null)" }
     pub fn set_sampleRate(self ∈ browser.MediaTrackCapabilities, value ∈ browser.ULongRange) () { host stmt "${self}.sampleRate = ${value}" }
     pub fn sampleSize(self ∈ browser.MediaTrackCapabilities) (Option(browser.ULongRange)) { host expr "(${self}.sampleSize ?? null)" }
     pub fn set_sampleSize(self ∈ browser.MediaTrackCapabilities, value ∈ browser.ULongRange) () { host stmt "${self}.sampleSize = ${value}" }
     pub fn echoCancellation(self ∈ browser.MediaTrackCapabilities) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.echoCancellation ?? null)" }
-    pub fn set_echoCancellation(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value && value' ↦ _ { host stmt "${self}.echoCancellation = ${value}" }
-    pub fn set_echoCancellation_Strings(self ∈ browser.MediaTrackCapabilities, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.echoCancellation = ${value}" }
+    pub fn set_echoCancellation(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value { host stmt "${self}.echoCancellation = ${value}" }
+    pub fn set_echoCancellation_Strings(self ∈ browser.MediaTrackCapabilities, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.echoCancellation = ${value}" }
     pub fn autoGainControl(self ∈ browser.MediaTrackCapabilities) (r ∈ Option(Array(Bool))) ensure r ↦ _ { host expr "(${self}.autoGainControl ?? null)" }
-    pub fn set_autoGainControl(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value && value' ↦ _ { host stmt "${self}.autoGainControl = ${value}" }
+    pub fn set_autoGainControl(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value { host stmt "${self}.autoGainControl = ${value}" }
     pub fn noiseSuppression(self ∈ browser.MediaTrackCapabilities) (r ∈ Option(Array(Bool))) ensure r ↦ _ { host expr "(${self}.noiseSuppression ?? null)" }
-    pub fn set_noiseSuppression(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value && value' ↦ _ { host stmt "${self}.noiseSuppression = ${value}" }
+    pub fn set_noiseSuppression(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value { host stmt "${self}.noiseSuppression = ${value}" }
     pub fn channelCount(self ∈ browser.MediaTrackCapabilities) (Option(browser.ULongRange)) { host expr "(${self}.channelCount ?? null)" }
     pub fn set_channelCount(self ∈ browser.MediaTrackCapabilities, value ∈ browser.ULongRange) () { host stmt "${self}.channelCount = ${value}" }
     pub fn deviceId(self ∈ browser.MediaTrackCapabilities) (Option(String)) { host expr "(${self}.deviceId ?? null)" }
@@ -191,7 +191,7 @@ module browser/MediaTrackCapabilities {
     pub fn groupId(self ∈ browser.MediaTrackCapabilities) (Option(String)) { host expr "(${self}.groupId ?? null)" }
     pub fn set_groupId(self ∈ browser.MediaTrackCapabilities, value ∈ String) () { host stmt "${self}.groupId = ${value}" }
     pub fn backgroundBlur(self ∈ browser.MediaTrackCapabilities) (r ∈ Option(Array(Bool))) ensure r ↦ _ { host expr "(${self}.backgroundBlur ?? null)" }
-    pub fn set_backgroundBlur(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value && value' ↦ _ { host stmt "${self}.backgroundBlur = ${value}" }
+    pub fn set_backgroundBlur(self ∈ browser.MediaTrackCapabilities, value ∈ Array(Bool)) () ensure value' == value { host stmt "${self}.backgroundBlur = ${value}" }
     pub fn displaySurface(self ∈ browser.MediaTrackCapabilities) (Option(String)) { host expr "(${self}.displaySurface ?? null)" }
     pub fn set_displaySurface(self ∈ browser.MediaTrackCapabilities, value ∈ String) () { host stmt "${self}.displaySurface = ${value}" }
 }
@@ -212,7 +212,7 @@ module browser/MediaTrackConstraintSet {
     pub fn set_frameRate_ConstrainDoubleRange(self ∈ browser.MediaTrackConstraintSet, value ∈ browser.ConstrainDoubleRange) () { host stmt "${self}.frameRate = ${value}" }
     pub fn facingMode(self ∈ browser.MediaTrackConstraintSet) (Option(browser.Value)) { host expr "(${self}.facingMode ?? null)" }
     pub fn set_facingMode(self ∈ browser.MediaTrackConstraintSet, value ∈ String) () { host stmt "${self}.facingMode = ${value}" }
-    pub fn set_facingMode_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.facingMode = ${value}" }
+    pub fn set_facingMode_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.facingMode = ${value}" }
     pub fn set_facingMode_ConstrainDOMStringParameters(self ∈ browser.MediaTrackConstraintSet, value ∈ browser.ConstrainDOMStringParameters) () { host stmt "${self}.facingMode = ${value}" }
     pub fn sampleRate(self ∈ browser.MediaTrackConstraintSet) (Option(browser.Value)) { host expr "(${self}.sampleRate ?? null)" }
     pub fn set_sampleRate(self ∈ browser.MediaTrackConstraintSet, value ∈ 0..2^32-1) () { host stmt "${self}.sampleRate = ${value}" }
@@ -235,25 +235,25 @@ module browser/MediaTrackConstraintSet {
     pub fn set_channelCount_ConstrainULongRange(self ∈ browser.MediaTrackConstraintSet, value ∈ browser.ConstrainULongRange) () { host stmt "${self}.channelCount = ${value}" }
     pub fn deviceId(self ∈ browser.MediaTrackConstraintSet) (Option(browser.Value)) { host expr "(${self}.deviceId ?? null)" }
     pub fn set_deviceId(self ∈ browser.MediaTrackConstraintSet, value ∈ String) () { host stmt "${self}.deviceId = ${value}" }
-    pub fn set_deviceId_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.deviceId = ${value}" }
+    pub fn set_deviceId_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.deviceId = ${value}" }
     pub fn set_deviceId_ConstrainDOMStringParameters(self ∈ browser.MediaTrackConstraintSet, value ∈ browser.ConstrainDOMStringParameters) () { host stmt "${self}.deviceId = ${value}" }
     pub fn groupId(self ∈ browser.MediaTrackConstraintSet) (Option(browser.Value)) { host expr "(${self}.groupId ?? null)" }
     pub fn set_groupId(self ∈ browser.MediaTrackConstraintSet, value ∈ String) () { host stmt "${self}.groupId = ${value}" }
-    pub fn set_groupId_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.groupId = ${value}" }
+    pub fn set_groupId_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.groupId = ${value}" }
     pub fn set_groupId_ConstrainDOMStringParameters(self ∈ browser.MediaTrackConstraintSet, value ∈ browser.ConstrainDOMStringParameters) () { host stmt "${self}.groupId = ${value}" }
     pub fn backgroundBlur(self ∈ browser.MediaTrackConstraintSet) (Option(browser.Value)) { host expr "(${self}.backgroundBlur ?? null)" }
     pub fn set_backgroundBlur(self ∈ browser.MediaTrackConstraintSet, value ∈ Bool) () { host stmt "${self}.backgroundBlur = ${value}" }
     pub fn set_backgroundBlur_ConstrainBooleanParameters(self ∈ browser.MediaTrackConstraintSet, value ∈ browser.ConstrainBooleanParameters) () { host stmt "${self}.backgroundBlur = ${value}" }
     pub fn displaySurface(self ∈ browser.MediaTrackConstraintSet) (Option(browser.Value)) { host expr "(${self}.displaySurface ?? null)" }
     pub fn set_displaySurface(self ∈ browser.MediaTrackConstraintSet, value ∈ String) () { host stmt "${self}.displaySurface = ${value}" }
-    pub fn set_displaySurface_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.displaySurface = ${value}" }
+    pub fn set_displaySurface_Strings(self ∈ browser.MediaTrackConstraintSet, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.displaySurface = ${value}" }
     pub fn set_displaySurface_ConstrainDOMStringParameters(self ∈ browser.MediaTrackConstraintSet, value ∈ browser.ConstrainDOMStringParameters) () { host stmt "${self}.displaySurface = ${value}" }
 }
 
 module browser/MediaTrackConstraints {
     pub fn new() (browser.MediaTrackConstraints) { host expr "({})" }
     pub fn advanced(self ∈ browser.MediaTrackConstraints) (r ∈ Option(Array(browser.MediaTrackConstraintSet))) ensure r ↦ _ { host expr "(${self}.advanced ?? null)" }
-    pub fn set_advanced(self ∈ browser.MediaTrackConstraints, value ∈ Array(browser.MediaTrackConstraintSet)) () ensure value' == value && value' ↦ _ { host stmt "${self}.advanced = ${value}" }
+    pub fn set_advanced(self ∈ browser.MediaTrackConstraints, value ∈ Array(browser.MediaTrackConstraintSet)) () ensure value' == value { host stmt "${self}.advanced = ${value}" }
 }
 
 module browser/MediaTrackSettings {

@@ -52,9 +52,10 @@ module browser/Algorithm {
 }
 
 module browser/Crypto {
-    pub fn subtle(self ∈ browser.Crypto) (browser.SubtleCrypto) { host expr "${self}.subtle" }
+    use result
+    pub fn subtle(self ∈ browser.Crypto) (Option(browser.SubtleCrypto)) { host expr "(${self}.subtle ?? null)" }
     pub fn getRandomValues(self ∈ browser.Crypto, `array` ∈ Array(0..255) inout) (browser.Value) where len(`array`) <= 65536 ensure len(array') == len(`array`) && array' ↦ _ { host expr "${self}.getRandomValues(${array})" }
-    pub fn randomUUID(self ∈ browser.Crypto) (String) { host expr "${self}.randomUUID()" }
+    pub fn randomUUID(self ∈ browser.Crypto) (result.Result(String, js.Error)) throws { host expr "${self}.randomUUID()" }
 }
 
 module browser/CryptoKey {
@@ -147,7 +148,7 @@ module browser/JsonWebKey {
     pub fn `use`(self ∈ browser.JsonWebKey) (Option(String)) { host expr "(${self}.use ?? null)" }
     pub fn set_use(self ∈ browser.JsonWebKey, value ∈ String) () { host stmt "${self}.use = ${value}" }
     pub fn key_ops(self ∈ browser.JsonWebKey) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.key_ops ?? null)" }
-    pub fn set_key_ops(self ∈ browser.JsonWebKey, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.key_ops = ${value}" }
+    pub fn set_key_ops(self ∈ browser.JsonWebKey, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.key_ops = ${value}" }
     pub fn alg(self ∈ browser.JsonWebKey) (Option(String)) { host expr "(${self}.alg ?? null)" }
     pub fn set_alg(self ∈ browser.JsonWebKey, value ∈ String) () { host stmt "${self}.alg = ${value}" }
     pub fn ext(self ∈ browser.JsonWebKey) (Option(Bool)) { host expr "(${self}.ext ?? null)" }
@@ -175,7 +176,7 @@ module browser/JsonWebKey {
     pub fn qi(self ∈ browser.JsonWebKey) (Option(String)) { host expr "(${self}.qi ?? null)" }
     pub fn set_qi(self ∈ browser.JsonWebKey, value ∈ String) () { host stmt "${self}.qi = ${value}" }
     pub fn oth(self ∈ browser.JsonWebKey) (r ∈ Option(Array(browser.RsaOtherPrimesInfo))) ensure r ↦ _ { host expr "(${self}.oth ?? null)" }
-    pub fn set_oth(self ∈ browser.JsonWebKey, value ∈ Array(browser.RsaOtherPrimesInfo)) () ensure value' == value && value' ↦ _ { host stmt "${self}.oth = ${value}" }
+    pub fn set_oth(self ∈ browser.JsonWebKey, value ∈ Array(browser.RsaOtherPrimesInfo)) () ensure value' == value { host stmt "${self}.oth = ${value}" }
     pub fn k(self ∈ browser.JsonWebKey) (Option(String)) { host expr "(${self}.k ?? null)" }
     pub fn set_k(self ∈ browser.JsonWebKey, value ∈ String) () { host stmt "${self}.k = ${value}" }
 }

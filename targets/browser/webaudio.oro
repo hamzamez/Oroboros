@@ -252,8 +252,9 @@ module browser/AudioTimestamp {
 }
 
 module browser/AudioWorkletNode {
-    pub fn new(context ∈ browser.BaseAudioContext, name ∈ String) (browser.AudioWorkletNode) { host expr "new AudioWorkletNode(${context}, ${name})" }
-    pub fn new3(context ∈ browser.BaseAudioContext, name ∈ String, options ∈ browser.AudioWorkletNodeOptions) (browser.AudioWorkletNode) { host expr "new AudioWorkletNode(${context}, ${name}, ${options})" }
+    use result
+    pub fn new(context ∈ browser.BaseAudioContext, name ∈ String) (result.Result(browser.AudioWorkletNode, js.Error)) throws { host expr "new AudioWorkletNode(${context}, ${name})" }
+    pub fn new3(context ∈ browser.BaseAudioContext, name ∈ String, options ∈ browser.AudioWorkletNodeOptions) (result.Result(browser.AudioWorkletNode, js.Error)) throws { host expr "new AudioWorkletNode(${context}, ${name}, ${options})" }
     pub fn parameters(self ∈ browser.AudioWorkletNode) (browser.AudioParamMap) { host expr "${self}.parameters" }
     pub fn port(self ∈ browser.AudioWorkletNode) (browser.MessagePort) { host expr "${self}.port" }
     pub fn set_onprocessorerror(self ∈ browser.AudioWorkletNode, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onprocessorerror = ${value}" }
@@ -266,8 +267,8 @@ module browser/AudioWorkletNodeOptions {
     pub fn set_numberOfInputs(self ∈ browser.AudioWorkletNodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfInputs = ${value}" }
     pub fn numberOfOutputs(self ∈ browser.AudioWorkletNodeOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfOutputs ?? null)" }
     pub fn set_numberOfOutputs(self ∈ browser.AudioWorkletNodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfOutputs = ${value}" }
-    pub fn outputChannelCount(self ∈ browser.AudioWorkletNodeOptions) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "(${self}.outputChannelCount ?? null)" }
-    pub fn set_outputChannelCount(self ∈ browser.AudioWorkletNodeOptions, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.outputChannelCount = ${value}" }
+    pub fn outputChannelCount(self ∈ browser.AudioWorkletNodeOptions) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "((x) => x == null ? null : Uint32Array.from(x))(${self}.outputChannelCount)" }
+    pub fn set_outputChannelCount(self ∈ browser.AudioWorkletNodeOptions, value ∈ Array(0..2^32-1)) () ensure value' == value { host stmt "${self}.outputChannelCount = ${value}" }
     pub fn parameterData(self ∈ browser.AudioWorkletNodeOptions) (Option(browser.Record)) { host expr "(${self}.parameterData ?? null)" }
     pub fn set_parameterData(self ∈ browser.AudioWorkletNodeOptions, value ∈ browser.Record) () { host stmt "${self}.parameterData = ${value}" }
     pub fn processorOptions(self ∈ browser.AudioWorkletNodeOptions) (Option(browser.Value)) { host expr "(${self}.processorOptions ?? null)" }
@@ -285,7 +286,7 @@ module browser/BaseAudioContext {
     pub fn currentTime(self ∈ browser.BaseAudioContext) (F64) { host expr "${self}.currentTime" }
     pub fn listener(self ∈ browser.BaseAudioContext) (browser.AudioListener) { host expr "${self}.listener" }
     pub fn state(self ∈ browser.BaseAudioContext) (browser.AudioContextState) { host expr "${self}.state" }
-    pub fn audioWorklet(self ∈ browser.BaseAudioContext) (browser.AudioWorklet) { host expr "${self}.audioWorklet" }
+    pub fn audioWorklet(self ∈ browser.BaseAudioContext) (Option(browser.AudioWorklet)) { host expr "(${self}.audioWorklet ?? null)" }
     pub fn set_onstatechange(self ∈ browser.BaseAudioContext, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
     pub fn set_onstatechange_null(self ∈ browser.BaseAudioContext) () { host stmt "${self}.onstatechange = null" }
     pub fn createAnalyser(self ∈ browser.BaseAudioContext) (browser.AnalyserNode) { host expr "${self}.createAnalyser()" }
@@ -485,9 +486,9 @@ module browser/IIRFilterNode {
 module browser/IIRFilterOptions {
     pub fn new(feedforward ∈ Array(F64), feedback ∈ Array(F64)) (browser.IIRFilterOptions) { host expr "({ feedforward: ${feedforward}, feedback: ${feedback} })" }
     pub fn feedforward(self ∈ browser.IIRFilterOptions) (r ∈ Array(F64)) ensure r ↦ _ { host expr "${self}.feedforward" }
-    pub fn set_feedforward(self ∈ browser.IIRFilterOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.feedforward = ${value}" }
+    pub fn set_feedforward(self ∈ browser.IIRFilterOptions, value ∈ Array(F64)) () ensure value' == value { host stmt "${self}.feedforward = ${value}" }
     pub fn feedback(self ∈ browser.IIRFilterOptions) (r ∈ Array(F64)) ensure r ↦ _ { host expr "${self}.feedback" }
-    pub fn set_feedback(self ∈ browser.IIRFilterOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.feedback = ${value}" }
+    pub fn set_feedback(self ∈ browser.IIRFilterOptions, value ∈ Array(F64)) () ensure value' == value { host stmt "${self}.feedback = ${value}" }
 }
 
 module browser/MediaElementAudioSourceNode {
@@ -670,9 +671,9 @@ module browser/PeriodicWaveConstraints {
 module browser/PeriodicWaveOptions {
     pub fn new() (browser.PeriodicWaveOptions) { host expr "({})" }
     pub fn real(self ∈ browser.PeriodicWaveOptions) (r ∈ Option(Array(F64))) ensure r ↦ _ { host expr "(${self}.real ?? null)" }
-    pub fn set_real(self ∈ browser.PeriodicWaveOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.real = ${value}" }
+    pub fn set_real(self ∈ browser.PeriodicWaveOptions, value ∈ Array(F64)) () ensure value' == value { host stmt "${self}.real = ${value}" }
     pub fn imag(self ∈ browser.PeriodicWaveOptions) (r ∈ Option(Array(F64))) ensure r ↦ _ { host expr "(${self}.imag ?? null)" }
-    pub fn set_imag(self ∈ browser.PeriodicWaveOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.imag = ${value}" }
+    pub fn set_imag(self ∈ browser.PeriodicWaveOptions, value ∈ Array(F64)) () ensure value' == value { host stmt "${self}.imag = ${value}" }
 }
 
 module browser/ScriptProcessorNode {
@@ -706,7 +707,7 @@ module browser/WaveShaperNode {
 module browser/WaveShaperOptions {
     pub fn new() (browser.WaveShaperOptions) { host expr "({})" }
     pub fn curve(self ∈ browser.WaveShaperOptions) (r ∈ Option(Array(F64))) ensure r ↦ _ { host expr "(${self}.curve ?? null)" }
-    pub fn set_curve(self ∈ browser.WaveShaperOptions, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.curve = ${value}" }
+    pub fn set_curve(self ∈ browser.WaveShaperOptions, value ∈ Array(F64)) () ensure value' == value { host stmt "${self}.curve = ${value}" }
     pub fn oversample(self ∈ browser.WaveShaperOptions) (Option(browser.OverSampleType)) { host expr "(${self}.oversample ?? null)" }
     pub fn set_oversample(self ∈ browser.WaveShaperOptions, value ∈ browser.OverSampleType) () { host stmt "${self}.oversample = ${value}" }
 }

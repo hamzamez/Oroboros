@@ -383,27 +383,27 @@ NavigationUpdateCurrentEntryOptions	dictionary NavigationUpdateCurrentEntryOptio
 NavigationUpdateCurrentEntryOptions.state	required any state;	state: any;
 Navigator	interface Navigator {};	interface Navigator extends NavigatorAutomationInformation, NavigatorBadge, NavigatorConcurrentHardware, NavigatorContentUtils, NavigatorCookies, NavigatorGPU, NavigatorID, NavigatorLanguage, NavigatorLocks, NavigatorOnLine, NavigatorPlugins, NavigatorStorage {
 Navigator.sendBeacon	boolean sendBeacon(USVString url, optional BodyInit? data = null);	sendBeacon(url: string | URL, data?: BodyInit | null): boolean;
-Navigator.clipboard	readonly attribute Clipboard clipboard;	readonly clipboard: Clipboard;
-Navigator.credentials	readonly attribute CredentialsContainer credentials;	readonly credentials: CredentialsContainer;
-Navigator.requestMediaKeySystemAccess	Promise<MediaKeySystemAccess> requestMediaKeySystemAccess(DOMString keySystem, sequence<MediaKeySystemConfiguration> supportedConfigurations);	requestMediaKeySystemAccess(keySystem: string, supportedConfigurations: MediaKeySystemConfiguration[]): Promise<MediaKeySystemAccess>; ┃ requestMediaKeySystemAccess(keySystem: string, supportedConfigurations: Iterable<MediaKeySystemConfiguration>): Promise<MediaKeySystemAccess>;
+Navigator.clipboard	[SecureContext] readonly attribute Clipboard clipboard;	readonly clipboard: Clipboard;
+Navigator.credentials	[SecureContext] readonly attribute CredentialsContainer credentials;	readonly credentials: CredentialsContainer;
+Navigator.requestMediaKeySystemAccess	[SecureContext] Promise<MediaKeySystemAccess> requestMediaKeySystemAccess(DOMString keySystem, sequence<MediaKeySystemConfiguration> supportedConfigurations);	requestMediaKeySystemAccess(keySystem: string, supportedConfigurations: MediaKeySystemConfiguration[]): Promise<MediaKeySystemAccess>; ┃ requestMediaKeySystemAccess(keySystem: string, supportedConfigurations: Iterable<MediaKeySystemConfiguration>): Promise<MediaKeySystemAccess>;
 Navigator.getGamepads	sequence<Gamepad?> getGamepads();	getGamepads(): (Gamepad | null)[];
 Navigator.geolocation	readonly attribute Geolocation geolocation;	readonly geolocation: Geolocation;
 Navigator.userActivation	readonly attribute UserActivation userActivation;	readonly userActivation: UserActivation;
-Navigator.login	readonly attribute NavigatorLogin login;	readonly login: NavigatorLogin;
+Navigator.login	[SecureContext] readonly attribute NavigatorLogin login;	readonly login: NavigatorLogin;
 Navigator.mediaCapabilities	readonly attribute MediaCapabilities mediaCapabilities;	readonly mediaCapabilities: MediaCapabilities;
-Navigator.mediaDevices	readonly attribute MediaDevices mediaDevices;	readonly mediaDevices: MediaDevices;
+Navigator.mediaDevices	[SecureContext] readonly attribute MediaDevices mediaDevices;	readonly mediaDevices: MediaDevices;
 Navigator.mediaSession	readonly attribute MediaSession mediaSession;	readonly mediaSession: MediaSession;
 Navigator.permissions	readonly attribute Permissions permissions;	readonly permissions: Permissions;
 Navigator.maxTouchPoints	readonly attribute long maxTouchPoints;	readonly maxTouchPoints: number;
-Navigator.wakeLock	readonly attribute WakeLock wakeLock;	readonly wakeLock: WakeLock;
-Navigator.serial	readonly attribute Serial serial;	readonly serial: Serial;
-Navigator.serviceWorker	readonly attribute ServiceWorkerContainer serviceWorker;	readonly serviceWorker: ServiceWorkerContainer;
+Navigator.wakeLock	[SecureContext] readonly attribute WakeLock wakeLock;	readonly wakeLock: WakeLock;
+Navigator.serial	[SecureContext] readonly attribute Serial serial;	readonly serial: Serial;
+Navigator.serviceWorker	[SecureContext] readonly attribute ServiceWorkerContainer serviceWorker;	readonly serviceWorker: ServiceWorkerContainer;
 Navigator.vibrate	boolean vibrate(VibratePattern pattern);	vibrate(pattern: VibratePattern): boolean; ┃ vibrate(pattern: Iterable<number>): boolean;
-Navigator.share	Promise<undefined> share(optional ShareData data = {});	share(data?: ShareData): Promise<void>;
-Navigator.canShare	boolean canShare(optional ShareData data = {});	canShare(data?: ShareData): boolean;
-Navigator.requestMIDIAccess	Promise<MIDIAccess> requestMIDIAccess(optional MIDIOptions options = {});	requestMIDIAccess(options?: MIDIOptions): Promise<MIDIAccess>;
-Navigator.setAppBadge	Promise<undefined> setAppBadge(optional [EnforceRange] unsigned long long contents);	setAppBadge(contents?: number): Promise<void>;
-Navigator.clearAppBadge	Promise<undefined> clearAppBadge();	clearAppBadge(): Promise<void>;
+Navigator.share	[SecureContext] Promise<undefined> share(optional ShareData data = {});	share(data?: ShareData): Promise<void>;
+Navigator.canShare	[SecureContext] boolean canShare(optional ShareData data = {});	canShare(data?: ShareData): boolean;
+Navigator.requestMIDIAccess	[SecureContext] Promise<MIDIAccess> requestMIDIAccess(optional MIDIOptions options = {});	requestMIDIAccess(options?: MIDIOptions): Promise<MIDIAccess>;
+Navigator.setAppBadge	[SecureContext] Promise<undefined> setAppBadge(optional [EnforceRange] unsigned long long contents);	setAppBadge(contents?: number): Promise<void>;
+Navigator.clearAppBadge	[SecureContext] Promise<undefined> clearAppBadge();	clearAppBadge(): Promise<void>;
 Navigator.appCodeName	readonly attribute DOMString appCodeName;	readonly appCodeName: string;
 Navigator.appName	readonly attribute DOMString appName;	readonly appName: string;
 Navigator.appVersion	readonly attribute DOMString appVersion;	readonly appVersion: string;
@@ -416,17 +416,17 @@ Navigator.vendorSub	readonly attribute DOMString vendorSub;	readonly vendorSub: 
 Navigator.language	readonly attribute DOMString language;	readonly language: string;
 Navigator.languages	readonly attribute FrozenArray<DOMString> languages;	readonly languages: ReadonlyArray<string>;
 Navigator.onLine	readonly attribute boolean onLine;	readonly onLine: boolean;
-Navigator.registerProtocolHandler	undefined registerProtocolHandler(DOMString scheme, USVString url);	registerProtocolHandler(scheme: string, url: string | URL): void;
+Navigator.registerProtocolHandler	[SecureContext] undefined registerProtocolHandler(DOMString scheme, USVString url);	registerProtocolHandler(scheme: string, url: string | URL): void;
 Navigator.cookieEnabled	readonly attribute boolean cookieEnabled;	readonly cookieEnabled: boolean;
 Navigator.plugins	readonly attribute PluginArray plugins;	readonly plugins: PluginArray;
 Navigator.mimeTypes	readonly attribute MimeTypeArray mimeTypes;	readonly mimeTypes: MimeTypeArray;
 Navigator.javaEnabled	boolean javaEnabled();	javaEnabled(): boolean;
 Navigator.pdfViewerEnabled	readonly attribute boolean pdfViewerEnabled;	readonly pdfViewerEnabled: boolean;
 Navigator.hardwareConcurrency	readonly attribute unsigned long long hardwareConcurrency;	readonly hardwareConcurrency: number;
-Navigator.storage	readonly attribute StorageManager storage;	readonly storage: StorageManager;
-Navigator.locks	readonly attribute LockManager locks;	readonly locks: LockManager;
+Navigator.storage	[SecureContext] readonly attribute StorageManager storage;	readonly storage: StorageManager;
+Navigator.locks	[SecureContext] readonly attribute LockManager locks;	readonly locks: LockManager;
 Navigator.webdriver	readonly attribute boolean webdriver;	readonly webdriver: boolean;
-Navigator.gpu	readonly attribute GPU gpu;	readonly gpu: GPU;
+Navigator.gpu	[SecureContext] readonly attribute GPU gpu;	readonly gpu: GPU;
 OffscreenRenderingContext	typedef (OffscreenCanvasRenderingContext2D or ImageBitmapRenderingContext or WebGLRenderingContext or WebGL2RenderingContext or GPUCanvasContext) OffscreenRenderingContext;	type OffscreenRenderingContext = OffscreenCanvasRenderingContext2D | ImageBitmapRenderingContext | WebGLRenderingContext | WebGL2RenderingContext | GPUCanvasContext;
 OffscreenRenderingContextId	enum OffscreenRenderingContextId { "2d", "bitmaprenderer", "webgl", "webgl2", "webgpu" };	type OffscreenRenderingContextId = "2d" | "bitmaprenderer" | "webgl" | "webgl2" | "webgpu";
 OnBeforeUnloadEventHandler	typedef OnBeforeUnloadEventHandlerNonNull? OnBeforeUnloadEventHandler;	type OnBeforeUnloadEventHandler = OnBeforeUnloadEventHandlerNonNull | null;
@@ -648,7 +648,7 @@ ValidityStateFlags.customError	boolean customError = false;	customError?: boolea
 Window	interface Window : EventTarget {};	interface Window extends EventTarget, AnimationFrameProvider, GlobalEventHandlers, WindowEventHandlers, WindowLocalStorage, WindowOrWorkerGlobalScope, WindowSessionStorage {
 Window.orientation	readonly attribute short orientation;	readonly orientation: number;
 Window.onorientationchange	attribute EventHandler onorientationchange;	onorientationchange: ((this: Window, ev: Event) => any) | null;
-Window.cookieStore	readonly attribute CookieStore cookieStore;	readonly cookieStore: CookieStore;
+Window.cookieStore	[SecureContext] readonly attribute CookieStore cookieStore;	readonly cookieStore: CookieStore;
 Window.matchMedia	MediaQueryList matchMedia(CSSOMString query);	matchMedia(query: string): MediaQueryList;
 Window.screen	readonly attribute Screen screen;	readonly screen: Screen;
 Window.visualViewport	readonly attribute VisualViewport? visualViewport;	readonly visualViewport: VisualViewport | null;
@@ -676,7 +676,7 @@ Window.outerWidth	readonly attribute long outerWidth;	readonly outerWidth: numbe
 Window.outerHeight	readonly attribute long outerHeight;	readonly outerHeight: number;
 Window.devicePixelRatio	readonly attribute double devicePixelRatio;	readonly devicePixelRatio: number;
 Window.getComputedStyle	CSSStyleProperties getComputedStyle(Element elt, optional CSSOMString? pseudoElt);	getComputedStyle(elt: Element, pseudoElt?: string | null): CSSStyleDeclaration;
-Window.documentPictureInPicture	readonly attribute DocumentPictureInPicture documentPictureInPicture;	readonly documentPictureInPicture: DocumentPictureInPicture;
+Window.documentPictureInPicture	[SecureContext] readonly attribute DocumentPictureInPicture documentPictureInPicture;	readonly documentPictureInPicture: DocumentPictureInPicture;
 Window.event	readonly attribute (Event or undefined) event;	readonly event: Event | undefined;
 Window.window	readonly attribute WindowProxy window;	readonly window: Window & typeof globalThis;
 Window.self	readonly attribute WindowProxy self;	readonly self: Window & typeof globalThis;
@@ -718,9 +718,9 @@ Window.postMessage	undefined postMessage(any message, optional WindowPostMessage
 Window.captureEvents	undefined captureEvents();	captureEvents(): void;
 Window.releaseEvents	undefined releaseEvents();	releaseEvents(): void;
 Window.external	readonly attribute External external;	readonly external: External;
-Window.ondeviceorientation	attribute EventHandler ondeviceorientation;	ondeviceorientation: ((this: Window, ev: DeviceOrientationEvent) => any) | null;
-Window.ondeviceorientationabsolute	attribute EventHandler ondeviceorientationabsolute;	ondeviceorientationabsolute: ((this: Window, ev: DeviceOrientationEvent) => any) | null;
-Window.ondevicemotion	attribute EventHandler ondevicemotion;	ondevicemotion: ((this: Window, ev: DeviceMotionEvent) => any) | null;
+Window.ondeviceorientation	[SecureContext] attribute EventHandler ondeviceorientation;	ondeviceorientation: ((this: Window, ev: DeviceOrientationEvent) => any) | null;
+Window.ondeviceorientationabsolute	[SecureContext] attribute EventHandler ondeviceorientationabsolute;	ondeviceorientationabsolute: ((this: Window, ev: DeviceOrientationEvent) => any) | null;
+Window.ondevicemotion	[SecureContext] attribute EventHandler ondevicemotion;	ondevicemotion: ((this: Window, ev: DeviceMotionEvent) => any) | null;
 Window.requestIdleCallback	unsigned long requestIdleCallback(IdleRequestCallback callback, optional IdleRequestOptions options = {});	requestIdleCallback(callback: IdleRequestCallback, options?: IdleRequestOptions): number;
 Window.cancelIdleCallback	undefined cancelIdleCallback(unsigned long handle);	cancelIdleCallback(handle: number): void;
 Window.getSelection	Selection? getSelection();	getSelection(): Selection | null;
@@ -813,7 +813,7 @@ Window.onpointerover	attribute EventHandler onpointerover;	onpointerover: ((this
 Window.onpointerenter	attribute EventHandler onpointerenter;	onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Window.onpointerdown	attribute EventHandler onpointerdown;	onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Window.onpointermove	attribute EventHandler onpointermove;	onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
-Window.onpointerrawupdate	attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Window.onpointerrawupdate	[SecureContext] attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
 Window.onpointerup	attribute EventHandler onpointerup;	onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Window.onpointercancel	attribute EventHandler onpointercancel;	onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Window.onpointerout	attribute EventHandler onpointerout;	onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
@@ -864,7 +864,7 @@ Window.createImageBitmap	Promise<ImageBitmap> createImageBitmap(ImageBitmapSourc
 Window.createImageBitmap	Promise<ImageBitmap> createImageBitmap(ImageBitmapSource image, long sx, long sy, long sw, long sh, optional ImageBitmapOptions options = {});	createImageBitmap(image: ImageBitmapSource, options?: ImageBitmapOptions): Promise<ImageBitmap>; ┃ createImageBitmap(image: ImageBitmapSource, sx: number, sy: number, sw: number, sh: number, options?: ImageBitmapOptions): Promise<ImageBitmap>;
 Window.structuredClone	any structuredClone(any value, optional StructuredSerializeOptions options = {});	structuredClone<T = any>(value: T, options?: StructuredSerializeOptions): T;
 Window.scheduler	readonly attribute Scheduler scheduler;	readonly scheduler: Scheduler;
-Window.caches	readonly attribute CacheStorage caches;	readonly caches: CacheStorage;
+Window.caches	[SecureContext] readonly attribute CacheStorage caches;	readonly caches: CacheStorage;
 Window.crypto	readonly attribute Crypto crypto;	readonly crypto: Crypto;
 Window.requestAnimationFrame	unsigned long requestAnimationFrame(FrameRequestCallback callback);	requestAnimationFrame(callback: FrameRequestCallback): number;
 Window.cancelAnimationFrame	undefined cancelAnimationFrame(unsigned long handle);	cancelAnimationFrame(handle: number): void;
@@ -885,7 +885,7 @@ WorkerOptions.name	DOMString name = "";	name?: string;
 WorkerOptions.type	WorkerType type = "classic";	type?: WorkerType;
 WorkerOptions.credentials	RequestCredentials credentials = "same-origin";	credentials?: RequestCredentials;
 WorkerType	enum WorkerType { "classic", "module" };	type WorkerType = "classic" | "module";
-Worklet	interface Worklet {};	interface Worklet {
+Worklet	[SecureContext] interface Worklet {};	interface Worklet {
 Worklet.addModule	Promise<undefined> addModule(USVString moduleURL, optional WorkletOptions options = {});	addModule(moduleURL: string | URL, options?: WorkletOptions): Promise<void>;
 WorkletOptions	dictionary WorkletOptions {};	interface WorkletOptions {
 WorkletOptions.credentials	RequestCredentials credentials = "same-origin";	credentials?: RequestCredentials;

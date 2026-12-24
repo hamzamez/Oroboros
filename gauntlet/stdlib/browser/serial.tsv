@@ -1,6 +1,6 @@
 FlowControlType	enum FlowControlType { "none", "hardware" };	type FlowControlType = "hardware" | "none";
 ParityType	enum ParityType { "none", "even", "odd" };	type ParityType = "even" | "none" | "odd";
-Serial	interface Serial : EventTarget {};	interface Serial extends EventTarget {
+Serial	[SecureContext] interface Serial : EventTarget {};	interface Serial extends EventTarget {
 Serial.getPorts	Promise<sequence<SerialPort>> getPorts();	getPorts(): Promise<SerialPort[]>;
 Serial.requestPort	Promise<SerialPort> requestPort(optional SerialPortRequestOptions options = {});	requestPort(options?: SerialPortRequestOptions): Promise<SerialPort>;
 SerialInputSignals	dictionary SerialInputSignals {};	interface SerialInputSignals {
@@ -19,7 +19,7 @@ SerialOutputSignals	dictionary SerialOutputSignals {};	interface SerialOutputSig
 SerialOutputSignals.dataTerminalReady	boolean dataTerminalReady;	dataTerminalReady?: boolean;
 SerialOutputSignals.requestToSend	boolean requestToSend;	requestToSend?: boolean;
 SerialOutputSignals.break	boolean break;	break?: boolean;
-SerialPort	interface SerialPort : EventTarget {};	interface SerialPort extends EventTarget {
+SerialPort	[SecureContext] interface SerialPort : EventTarget {};	interface SerialPort extends EventTarget {
 SerialPort.onconnect	attribute EventHandler onconnect;	onconnect: ((this: SerialPort, ev: Event) => any) | null;
 SerialPort.ondisconnect	attribute EventHandler ondisconnect;	ondisconnect: ((this: SerialPort, ev: Event) => any) | null;
 SerialPort.connected	readonly attribute boolean connected;	readonly connected: boolean;

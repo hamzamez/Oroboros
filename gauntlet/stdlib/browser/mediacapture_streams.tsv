@@ -21,16 +21,16 @@ ConstrainULongRange.ideal	unsigned long ideal;	ideal?: number;
 DoubleRange	dictionary DoubleRange {};	interface DoubleRange {
 DoubleRange.max	double max;	max?: number;
 DoubleRange.min	double min;	min?: number;
-InputDeviceInfo	interface InputDeviceInfo : MediaDeviceInfo {};	interface InputDeviceInfo extends MediaDeviceInfo {
+InputDeviceInfo	[SecureContext] interface InputDeviceInfo : MediaDeviceInfo {};	interface InputDeviceInfo extends MediaDeviceInfo {
 InputDeviceInfo.getCapabilities	MediaTrackCapabilities getCapabilities();	getCapabilities(): MediaTrackCapabilities;
-MediaDeviceInfo	interface MediaDeviceInfo {};	interface MediaDeviceInfo {
+MediaDeviceInfo	[SecureContext] interface MediaDeviceInfo {};	interface MediaDeviceInfo {
 MediaDeviceInfo.deviceId	readonly attribute DOMString deviceId;	readonly deviceId: string;
 MediaDeviceInfo.kind	readonly attribute MediaDeviceKind kind;	readonly kind: MediaDeviceKind;
 MediaDeviceInfo.label	readonly attribute DOMString label;	readonly label: string;
 MediaDeviceInfo.groupId	readonly attribute DOMString groupId;	readonly groupId: string;
 MediaDeviceInfo.toJSON	object toJSON();	toJSON(): any;
 MediaDeviceKind	enum MediaDeviceKind { "audioinput", "audiooutput", "videoinput" };	type MediaDeviceKind = "audioinput" | "audiooutput" | "videoinput";
-MediaDevices	interface MediaDevices : EventTarget {};	interface MediaDevices extends EventTarget {
+MediaDevices	[SecureContext] interface MediaDevices : EventTarget {};	interface MediaDevices extends EventTarget {
 MediaDevices.ondevicechange	attribute EventHandler ondevicechange;	ondevicechange: ((this: MediaDevices, ev: Event) => any) | null;
 MediaDevices.enumerateDevices	Promise<sequence<MediaDeviceInfo>> enumerateDevices();	enumerateDevices(): Promise<MediaDeviceInfo[]>;
 MediaDevices.getSupportedConstraints	MediaTrackSupportedConstraints getSupportedConstraints();	getSupportedConstraints(): MediaTrackSupportedConstraints;

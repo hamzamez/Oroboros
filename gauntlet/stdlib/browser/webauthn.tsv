@@ -69,7 +69,7 @@ AuthenticationResponseJSON.response	required AuthenticatorAssertionResponseJSON 
 AuthenticationResponseJSON.authenticatorAttachment	DOMString authenticatorAttachment;	authenticatorAttachment?: string;
 AuthenticationResponseJSON.clientExtensionResults	required AuthenticationExtensionsClientOutputsJSON clientExtensionResults;	clientExtensionResults: AuthenticationExtensionsClientOutputsJSON;
 AuthenticationResponseJSON.type	required DOMString type;	type: string;
-AuthenticatorAssertionResponse	interface AuthenticatorAssertionResponse : AuthenticatorResponse {};	interface AuthenticatorAssertionResponse extends AuthenticatorResponse {
+AuthenticatorAssertionResponse	[SecureContext] interface AuthenticatorAssertionResponse : AuthenticatorResponse {};	interface AuthenticatorAssertionResponse extends AuthenticatorResponse {
 AuthenticatorAssertionResponse.authenticatorData	readonly attribute ArrayBuffer authenticatorData;	readonly authenticatorData: ArrayBuffer;
 AuthenticatorAssertionResponse.signature	readonly attribute ArrayBuffer signature;	readonly signature: ArrayBuffer;
 AuthenticatorAssertionResponse.userHandle	readonly attribute ArrayBuffer? userHandle;	readonly userHandle: ArrayBuffer | null;
@@ -79,7 +79,7 @@ AuthenticatorAssertionResponseJSON.authenticatorData	required Base64URLString au
 AuthenticatorAssertionResponseJSON.signature	required Base64URLString signature;	signature: Base64URLString;
 AuthenticatorAssertionResponseJSON.userHandle	Base64URLString userHandle;	userHandle?: Base64URLString;
 AuthenticatorAttachment	enum AuthenticatorAttachment { "platform", "cross-platform" };	type AuthenticatorAttachment = "cross-platform" | "platform";
-AuthenticatorAttestationResponse	interface AuthenticatorAttestationResponse : AuthenticatorResponse {};	interface AuthenticatorAttestationResponse extends AuthenticatorResponse {
+AuthenticatorAttestationResponse	[SecureContext] interface AuthenticatorAttestationResponse : AuthenticatorResponse {};	interface AuthenticatorAttestationResponse extends AuthenticatorResponse {
 AuthenticatorAttestationResponse.attestationObject	readonly attribute ArrayBuffer attestationObject;	readonly attestationObject: ArrayBuffer;
 AuthenticatorAttestationResponse.getTransports	sequence<DOMString> getTransports();	getTransports(): string[];
 AuthenticatorAttestationResponse.getAuthenticatorData	ArrayBuffer getAuthenticatorData();	getAuthenticatorData(): ArrayBuffer;
@@ -92,7 +92,7 @@ AuthenticatorAttestationResponseJSON.transports	required sequence<DOMString> tra
 AuthenticatorAttestationResponseJSON.publicKey	Base64URLString publicKey;	publicKey?: Base64URLString;
 AuthenticatorAttestationResponseJSON.publicKeyAlgorithm	required COSEAlgorithmIdentifier publicKeyAlgorithm;	publicKeyAlgorithm: COSEAlgorithmIdentifier;
 AuthenticatorAttestationResponseJSON.attestationObject	required Base64URLString attestationObject;	attestationObject: Base64URLString;
-AuthenticatorResponse	interface AuthenticatorResponse {};	interface AuthenticatorResponse {
+AuthenticatorResponse	[SecureContext] interface AuthenticatorResponse {};	interface AuthenticatorResponse {
 AuthenticatorResponse.clientDataJSON	readonly attribute ArrayBuffer clientDataJSON;	readonly clientDataJSON: ArrayBuffer;
 AuthenticatorSelectionCriteria	dictionary AuthenticatorSelectionCriteria {};	interface AuthenticatorSelectionCriteria {
 AuthenticatorSelectionCriteria.authenticatorAttachment	DOMString authenticatorAttachment;	authenticatorAttachment?: AuthenticatorAttachment;
@@ -109,7 +109,7 @@ CurrentUserDetailsOptions.rpId	required DOMString rpId;	rpId: string;
 CurrentUserDetailsOptions.userId	required Base64URLString userId;	userId: Base64URLString;
 CurrentUserDetailsOptions.name	required DOMString name;	name: string;
 CurrentUserDetailsOptions.displayName	required DOMString displayName;	displayName: string;
-PublicKeyCredential	interface PublicKeyCredential : Credential {};	interface PublicKeyCredential extends Credential {
+PublicKeyCredential	[SecureContext] interface PublicKeyCredential : Credential {};	interface PublicKeyCredential extends Credential {
 PublicKeyCredential.rawId	readonly attribute ArrayBuffer rawId;	readonly rawId: ArrayBuffer;
 PublicKeyCredential.response	readonly attribute AuthenticatorResponse response;	readonly response: AuthenticatorResponse;
 PublicKeyCredential.authenticatorAttachment	readonly attribute DOMString? authenticatorAttachment;	readonly authenticatorAttachment: string | null;

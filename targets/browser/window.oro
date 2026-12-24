@@ -3,7 +3,7 @@ module browser/window {
     pub fn orientation() (-32768..32767) { host expr "window.orientation" }
     pub fn set_onorientationchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "window.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null() () { host stmt "window.onorientationchange = null" }
-    pub fn cookieStore() (browser.CookieStore) { host expr "window.cookieStore" }
+    pub fn cookieStore() (Option(browser.CookieStore)) { host expr "(window.cookieStore ?? null)" }
     pub fn matchMedia(query ∈ String) (browser.MediaQueryList) { host expr "window.matchMedia(${query})" }
     pub fn screen() (browser.Screen) { host expr "window.screen" }
     pub fn visualViewport() (Option(browser.VisualViewport)) { host expr "window.visualViewport" }
@@ -36,7 +36,7 @@ module browser/window {
     pub fn getComputedStyle(elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt})" }
     pub fn getComputedStyle2(elt ∈ browser.Element, pseudoElt ∈ String) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, ${pseudoElt})" }
     pub fn getComputedStyle2_null(elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, null)" }
-    pub fn documentPictureInPicture() (browser.DocumentPictureInPicture) { host expr "window.documentPictureInPicture" }
+    pub fn documentPictureInPicture() (Option(browser.DocumentPictureInPicture)) { host expr "(window.documentPictureInPicture ?? null)" }
     pub fn event() (browser.Value) { host expr "window.event" }
     pub fn window() (browser.Window) { host expr "window.window" }
     pub fn self() (browser.Window) { host expr "window.self" }
@@ -410,7 +410,7 @@ module browser/window {
     pub fn structuredClone(value ∈ browser.Value) (browser.Value) { host expr "window.structuredClone(${value})" }
     pub fn structuredClone2(value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) (browser.Value) { host expr "window.structuredClone(${value}, ${options})" }
     pub fn scheduler() (browser.Scheduler) { host expr "window.scheduler" }
-    pub fn caches() (browser.CacheStorage) { host expr "window.caches" }
+    pub fn caches() (Option(browser.CacheStorage)) { host expr "(window.caches ?? null)" }
     pub fn crypto() (browser.Crypto) { host expr "window.crypto" }
     pub fn requestAnimationFrame(callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "window.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(handle ∈ 0..2^32-1) () { host stmt "window.cancelAnimationFrame(${handle})" }

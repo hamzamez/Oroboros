@@ -90,3 +90,48 @@ dictionary Options { long top; }; enum Way { "a", "b" };`); err != nil {
 		t.Error("with every set named, a dictionary is to be asked of")
 	}
 }
+
+// WHAT NEEDS A SECURE CONTEXT SAYS SO (the browser review of 2026-12-24, §2), marked on the member, on the part or the mixin that has it, or on the interface asked by its name; and a list of 32-bit numbers answered is made the typed
+// array a table of them is.
+func TestWhatNeedsASecureContextSaysSo(t *testing.T) {
+	drafted := func() string {
+		var pg Page
+		if err := pg.Read("x", `[Exposed=Window] interface N { [SecureContext] readonly attribute S one; readonly attribute S always; [SecureContext] DOMString id(); [SecureContext] sequence<unsigned long> list(); sequence<unsigned long> plain(); };
+[SecureContext] partial interface N { readonly attribute S two; }; [SecureContext] interface mixin M { readonly attribute S three; }; N includes M;
+[Exposed=Window, SecureContext] interface S { constructor(); undefined go(); static boolean can(); const unsigned short K = 7; };`); err != nil {
+			t.Fatal(err)
+		}
+		pg.TS = &TS{Named: map[string]string{}, Members: map[string]map[string][]string{"N": {}, "S": {"go": {"go(): void;"}}},
+			Statics: map[string]map[string][]string{"S": {"new": {"new(): S;"}, "can": {"can(): boolean;"}, "K": {"readonly K: 7;"}}}}
+		for m, l := range map[string]string{"one": "readonly one: S;", "always": "readonly always: S;", "two": "readonly two: S;", "three": "readonly three: S;", "id": "id(): string;", "list": "list(): number[];", "plain": "plain(): number[];"} {
+			pg.TS.Members["N"][m] = []string{l}
+		}
+		files, _, _, _, _ := pg.Draft()
+		return files["x"]
+	}
+	want := []string{
+		`one(self ∈ browser.N) (Option(browser.S)) { host expr "(${self}.one ?? null)" }`,
+		`two(self ∈ browser.N) (Option(browser.S)) { host expr "(${self}.two ?? null)" }`,
+		`three(self ∈ browser.N) (Option(browser.S)) { host expr "(${self}.three ?? null)" }`,
+		`id(self ∈ browser.N) (result.Result(String, js.Error)) throws { host expr "${self}.id()" }`,
+		`list(self ∈ browser.N) (r ∈ result.Result(Array(0..2^32-1), js.Error)) throws ensure r ↦ _ { host expr "Uint32Array.from(${self}.list())" }`,
+		`new() (result.Result(browser.S, js.Error)) throws { host expr "new S()" }`,
+		`can() (result.Result(Bool, js.Error)) throws { host expr "S.can()" }`,
+		`K() (7..7) pure { host expr "7" }`,
+	}
+	got := drafted()
+	for _, w := range append(want, `always(self ∈ browser.N) (browser.S) { host expr "${self}.always" }`, `go(self ∈ browser.S) () { host stmt "${self}.go()" }`,
+		`plain(self ∈ browser.N) (r ∈ Array(0..2^32-1)) ensure r ↦ _ { host expr "Uint32Array.from(${self}.plain())" }`) {
+		if !strings.Contains(got, "pub fn "+w+"\n") {
+			t.Errorf("no %s in\n%s", w, got)
+		}
+	}
+	PlantNoSecureContext = true
+	got = drafted()
+	PlantNoSecureContext = false
+	for _, w := range want {
+		if strings.Contains(got, "pub fn "+w+"\n") {
+			t.Errorf("with no [SecureContext] read: %s", w)
+		}
+	}
+}

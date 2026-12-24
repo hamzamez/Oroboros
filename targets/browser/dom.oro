@@ -7,12 +7,13 @@
 // - `getElementsBy…`, `children` and `childNodes` answer a collection that changes with the
 //   page; `querySelectorAll` the nodes there are now.
 // - A Range is two places of the tree, (node, offset), which move as the tree is written.
-// WHAT THROWS is a text of a person's parsed, a selector or an XPath; a pointer that is gone; and
+// WHAT THROWS is a text of a person's parsed, a selector or an XPath; a token that is empty or has
+// a blank in it, given to a DOMTokenList; a pointer that is gone; and
 // a range that cuts an element, given to surroundContents. Not said, since only a wrong program
 // meets it, and then it stops the program: a node put inside itself or a second element beside
 // the root; an offset past the end (a length is state, so no `where` can name it); a name that
-// is no name in createElement, setAttributeNS or toggleAttribute, and one with a blank in
-// classList; insertAdjacent…'s place. AbortSignal.throwIfAborted throws the signal's reason,
+// is no name in createElement, setAttributeNS or toggleAttribute;
+// insertAdjacent…'s place. AbortSignal.throwIfAborted throws the signal's reason,
 // which may be no Error: ask `aborted` and `reason`.
 // - A function given to removeEventListener is not known for the one that was added, so a
 //   listener is taken back by its AbortSignal, AddEventListenerOptions.set_signal.
@@ -117,14 +118,15 @@ module browser/DOMImplementation {
 }
 
 module browser/DOMTokenList {
+    use result
     pub fn length(self ∈ browser.DOMTokenList) (0..2^32-1) { host expr "${self}.length" }
     pub fn item(self ∈ browser.DOMTokenList, index ∈ 0..2^32-1) (Option(String)) { host expr "${self}.item(${index})" }
     pub fn contains(self ∈ browser.DOMTokenList, token ∈ String) (Bool) { host expr "${self}.contains(${token})" }
-    pub fn add(self ∈ browser.DOMTokenList, tokens ∈ Array(String)) () variadic ensure tokens' == tokens && tokens' ↦ _ { host stmt "${self}.add(...${tokens})" }
-    pub fn remove(self ∈ browser.DOMTokenList, tokens ∈ Array(String)) () variadic ensure tokens' == tokens && tokens' ↦ _ { host stmt "${self}.remove(...${tokens})" }
-    pub fn toggle(self ∈ browser.DOMTokenList, token ∈ String) (Bool) { host expr "${self}.toggle(${token})" }
-    pub fn toggle2(self ∈ browser.DOMTokenList, token ∈ String, force ∈ Bool) (Bool) { host expr "${self}.toggle(${token}, ${force})" }
-    pub fn replace(self ∈ browser.DOMTokenList, token ∈ String, newToken ∈ String) (Bool) { host expr "${self}.replace(${token}, ${newToken})" }
+    pub fn add(self ∈ browser.DOMTokenList, tokens ∈ Array(String)) (result.Result((), js.Error)) throws ensure tokens' == tokens && tokens' ↦ _ variadic { host stmt "${self}.add(...${tokens})" }
+    pub fn remove(self ∈ browser.DOMTokenList, tokens ∈ Array(String)) (result.Result((), js.Error)) throws ensure tokens' == tokens && tokens' ↦ _ variadic { host stmt "${self}.remove(...${tokens})" }
+    pub fn toggle(self ∈ browser.DOMTokenList, token ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.toggle(${token})" }
+    pub fn toggle2(self ∈ browser.DOMTokenList, token ∈ String, force ∈ Bool) (result.Result(Bool, js.Error)) throws { host expr "${self}.toggle(${token}, ${force})" }
+    pub fn replace(self ∈ browser.DOMTokenList, token ∈ String, newToken ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.replace(${token}, ${newToken})" }
     pub fn supports(self ∈ browser.DOMTokenList, token ∈ String) (Bool) { host expr "${self}.supports(${token})" }
     pub fn value(self ∈ browser.DOMTokenList) (String) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.DOMTokenList, value ∈ String) () { host stmt "${self}.value = ${value}" }
@@ -184,11 +186,11 @@ module browser/Document {
     pub fn createNodeIterator(self ∈ browser.Document, root ∈ browser.Node) (browser.NodeIterator) { host expr "${self}.createNodeIterator(${root})" }
     pub fn createNodeIterator2(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "${self}.createNodeIterator(${root}, ${whatToShow})" }
     pub fn createNodeIterator3(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.NodeIterator) { host expr "${self}.createNodeIterator(${root}, ${whatToShow}, ${filter})" }
-    pub fn createNodeIterator3_Int(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "${self}.createNodeIterator(${root}, ${whatToShow}, null)" }
+    pub fn createNodeIterator3_null(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "${self}.createNodeIterator(${root}, ${whatToShow}, null)" }
     pub fn createTreeWalker(self ∈ browser.Document, root ∈ browser.Node) (browser.TreeWalker) { host expr "${self}.createTreeWalker(${root})" }
     pub fn createTreeWalker2(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "${self}.createTreeWalker(${root}, ${whatToShow})" }
     pub fn createTreeWalker3(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.TreeWalker) { host expr "${self}.createTreeWalker(${root}, ${whatToShow}, ${filter})" }
-    pub fn createTreeWalker3_Int(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "${self}.createTreeWalker(${root}, ${whatToShow}, null)" }
+    pub fn createTreeWalker3_null(self ∈ browser.Document, root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "${self}.createTreeWalker(${root}, ${whatToShow}, null)" }
     pub fn fullscreenEnabled(self ∈ browser.Document) (Bool) { host expr "${self}.fullscreenEnabled" }
     pub fn fullscreen(self ∈ browser.Document) (Bool) { host expr "${self}.fullscreen" }
     pub fn exitFullscreen(self ∈ browser.Document) (browser.Promise(browser.Value)) { host expr "${self}.exitFullscreen()" }
@@ -952,7 +954,7 @@ module browser/MutationObserverInit {
     pub fn characterDataOldValue(self ∈ browser.MutationObserverInit) (Option(Bool)) { host expr "(${self}.characterDataOldValue ?? null)" }
     pub fn set_characterDataOldValue(self ∈ browser.MutationObserverInit, value ∈ Bool) () { host stmt "${self}.characterDataOldValue = ${value}" }
     pub fn attributeFilter(self ∈ browser.MutationObserverInit) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.attributeFilter ?? null)" }
-    pub fn set_attributeFilter(self ∈ browser.MutationObserverInit, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.attributeFilter = ${value}" }
+    pub fn set_attributeFilter(self ∈ browser.MutationObserverInit, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.attributeFilter = ${value}" }
 }
 
 module browser/MutationRecord {
@@ -1218,7 +1220,7 @@ module browser/XPathExpression {
     pub fn evaluate(self ∈ browser.XPathExpression, contextNode ∈ browser.Node) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode})" }
     pub fn evaluate2(self ∈ browser.XPathExpression, contextNode ∈ browser.Node, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode}, ${type})" }
     pub fn evaluate3(self ∈ browser.XPathExpression, contextNode ∈ browser.Node, type ∈ 0..65535, result ∈ browser.XPathResult) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode}, ${type}, ${result})" }
-    pub fn evaluate3_Int(self ∈ browser.XPathExpression, contextNode ∈ browser.Node, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode}, ${type}, null)" }
+    pub fn evaluate3_null(self ∈ browser.XPathExpression, contextNode ∈ browser.Node, type ∈ 0..65535) (browser.XPathResult) { host expr "${self}.evaluate(${contextNode}, ${type}, null)" }
 }
 
 module browser/XPathResult {

@@ -5,7 +5,8 @@
 // - A field's `validity` says which of the page's own demands it fails; a program adds one by
 //   setCustomValidity(e, words), words == "" for none. checkValidity tells the page as well.
 // - A table's rows are numbered from 0, and -1 is after the last.
-// WHAT THROWS is showPicker, where the person has done nothing for it. Not said, being a wrong
+// WHAT THROWS is showPicker, where the person has done nothing for it, and a canvas asked for its
+// picture, toDataURL and toBlob, where another site's was drawn on it. Not said, being a wrong
 // program's: a number asked of a field that holds none (valueAsNumber's write, stepUp), a
 // selection in one that has no text, a volume out of 0 to 1, showPopover of what is no popover,
 // showModal of a dialog that is open already.
@@ -217,18 +218,19 @@ module browser/HTMLButtonElement {
 }
 
 module browser/HTMLCanvasElement {
+    use result
     pub fn width(self ∈ browser.HTMLCanvasElement) (0..2^32-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.HTMLCanvasElement, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.HTMLCanvasElement) (0..2^32-1) { host expr "${self}.height" }
     pub fn set_height(self ∈ browser.HTMLCanvasElement, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
     pub fn getContext(self ∈ browser.HTMLCanvasElement, contextId ∈ String) (Option(browser.Value)) { host expr "${self}.getContext(${contextId})" }
     pub fn getContext2(self ∈ browser.HTMLCanvasElement, contextId ∈ String, options ∈ browser.Value) (Option(browser.Value)) { host expr "${self}.getContext(${contextId}, ${options})" }
-    pub fn toDataURL(self ∈ browser.HTMLCanvasElement) (String) { host expr "${self}.toDataURL()" }
-    pub fn toDataURL1(self ∈ browser.HTMLCanvasElement, type ∈ String) (String) { host expr "${self}.toDataURL(${type})" }
-    pub fn toDataURL2(self ∈ browser.HTMLCanvasElement, type ∈ String, quality ∈ browser.Value) (String) { host expr "${self}.toDataURL(${type}, ${quality})" }
-    pub fn toBlob(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback) () { host stmt "${self}.toBlob(${callback})" }
-    pub fn toBlob2(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback, type ∈ String) () { host stmt "${self}.toBlob(${callback}, ${type})" }
-    pub fn toBlob3(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback, type ∈ String, quality ∈ browser.Value) () { host stmt "${self}.toBlob(${callback}, ${type}, ${quality})" }
+    pub fn toDataURL(self ∈ browser.HTMLCanvasElement) (result.Result(String, js.Error)) throws { host expr "${self}.toDataURL()" }
+    pub fn toDataURL1(self ∈ browser.HTMLCanvasElement, type ∈ String) (result.Result(String, js.Error)) throws { host expr "${self}.toDataURL(${type})" }
+    pub fn toDataURL2(self ∈ browser.HTMLCanvasElement, type ∈ String, quality ∈ browser.Value) (result.Result(String, js.Error)) throws { host expr "${self}.toDataURL(${type}, ${quality})" }
+    pub fn toBlob(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback) (result.Result((), js.Error)) throws { host stmt "${self}.toBlob(${callback})" }
+    pub fn toBlob2(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback, type ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.toBlob(${callback}, ${type})" }
+    pub fn toBlob3(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback, type ∈ String, quality ∈ browser.Value) (result.Result((), js.Error)) throws { host stmt "${self}.toBlob(${callback}, ${type}, ${quality})" }
     pub fn transferControlToOffscreen(self ∈ browser.HTMLCanvasElement) (browser.OffscreenCanvas) { host expr "${self}.transferControlToOffscreen()" }
     pub fn captureStream(self ∈ browser.HTMLCanvasElement) (browser.MediaStream) { host expr "${self}.captureStream()" }
     pub fn captureStream1(self ∈ browser.HTMLCanvasElement, frameRequestRate ∈ F64) (browser.MediaStream) { host expr "${self}.captureStream(${frameRequestRate})" }
@@ -1026,15 +1028,16 @@ module browser/HTMLMarqueeElement {
 // Not declared: a `volume` outside 0 to 1, IndexSizeError; a `playbackRate` the browser does not play,
 // NotSupportedError, in Chrome below 1/16 and above 16. fastSeek is not Chrome's: set_currentTime is all's.
 module browser/HTMLMediaElement {
-    pub fn sinkId(self ∈ browser.HTMLMediaElement) (String) { host expr "${self}.sinkId" }
-    pub fn setSinkId(self ∈ browser.HTMLMediaElement, sinkId ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.setSinkId(${sinkId})" }
-    pub fn mediaKeys(self ∈ browser.HTMLMediaElement) (Option(browser.MediaKeys)) { host expr "${self}.mediaKeys" }
+    use result
+    pub fn sinkId(self ∈ browser.HTMLMediaElement) (Option(String)) { host expr "(${self}.sinkId ?? null)" }
+    pub fn setSinkId(self ∈ browser.HTMLMediaElement, sinkId ∈ String) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setSinkId(${sinkId})" }
+    pub fn mediaKeys(self ∈ browser.HTMLMediaElement) (Option(browser.MediaKeys)) { host expr "(${self}.mediaKeys ?? null)" }
     pub fn set_onencrypted(self ∈ browser.HTMLMediaElement, value ∈ fn(ev ∈ browser.MediaEncryptedEvent) () ordered) () { host stmt "${self}.onencrypted = ${value}" }
     pub fn set_onencrypted_null(self ∈ browser.HTMLMediaElement) () { host stmt "${self}.onencrypted = null" }
     pub fn set_onwaitingforkey(self ∈ browser.HTMLMediaElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onwaitingforkey = ${value}" }
     pub fn set_onwaitingforkey_null(self ∈ browser.HTMLMediaElement) () { host stmt "${self}.onwaitingforkey = null" }
-    pub fn setMediaKeys(self ∈ browser.HTMLMediaElement, mediaKeys ∈ browser.MediaKeys) (browser.Promise(browser.Value)) { host expr "${self}.setMediaKeys(${mediaKeys})" }
-    pub fn setMediaKeys_null(self ∈ browser.HTMLMediaElement) (browser.Promise(browser.Value)) { host expr "${self}.setMediaKeys(null)" }
+    pub fn setMediaKeys(self ∈ browser.HTMLMediaElement, mediaKeys ∈ browser.MediaKeys) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setMediaKeys(${mediaKeys})" }
+    pub fn setMediaKeys_null(self ∈ browser.HTMLMediaElement) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setMediaKeys(null)" }
     pub fn error(self ∈ browser.HTMLMediaElement) (Option(browser.MediaError)) { host expr "${self}.error" }
     pub fn src(self ∈ browser.HTMLMediaElement) (String) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.HTMLMediaElement, value ∈ String) () { host stmt "${self}.src = ${value}" }

@@ -23,12 +23,13 @@ module browser/ClipboardEventInit {
 }
 
 module browser/ClipboardItem {
-    pub fn new(items ∈ browser.Record) (browser.ClipboardItem) { host expr "new ClipboardItem(${items})" }
-    pub fn new2(items ∈ browser.Record, options ∈ browser.ClipboardItemOptions) (browser.ClipboardItem) { host expr "new ClipboardItem(${items}, ${options})" }
+    use result
+    pub fn new(items ∈ browser.Record) (result.Result(browser.ClipboardItem, js.Error)) throws { host expr "new ClipboardItem(${items})" }
+    pub fn new2(items ∈ browser.Record, options ∈ browser.ClipboardItemOptions) (result.Result(browser.ClipboardItem, js.Error)) throws { host expr "new ClipboardItem(${items}, ${options})" }
     pub fn presentationStyle(self ∈ browser.ClipboardItem) (browser.PresentationStyle) { host expr "${self}.presentationStyle" }
     pub fn types(self ∈ browser.ClipboardItem) (Array(String)) { host expr "${self}.types" }
     pub fn getType(self ∈ browser.ClipboardItem, type ∈ String) (browser.Promise(browser.Blob)) { host expr "${self}.getType(${type})" }
-    pub fn supports(type ∈ String) (Bool) { host expr "ClipboardItem.supports(${type})" }
+    pub fn supports(type ∈ String) (result.Result(Bool, js.Error)) throws { host expr "ClipboardItem.supports(${type})" }
 }
 
 module browser/ClipboardItemOptions {

@@ -1,5 +1,6 @@
 axiom Any ⊆ browser.Value
 axiom browser.DOMException ⊆ js.Error
+axiom js.Error ⊆ browser.Interface
 module browser {
     // VALUE is what the standards call any: whatever a page can hold. Each set is below it, and a member of it is asked what it is: an interface's by its prototype, as.
     pub set Value = host "any"

@@ -48,7 +48,7 @@ PointerEvent.azimuthAngle	readonly attribute double azimuthAngle;	readonly azimu
 PointerEvent.pointerType	readonly attribute DOMString pointerType;	readonly pointerType: string;
 PointerEvent.isPrimary	readonly attribute boolean isPrimary;	readonly isPrimary: boolean;
 PointerEvent.persistentDeviceId	readonly attribute long persistentDeviceId;	readonly persistentDeviceId: number;
-PointerEvent.getCoalescedEvents	sequence<PointerEvent> getCoalescedEvents();	getCoalescedEvents(): PointerEvent[];
+PointerEvent.getCoalescedEvents	[SecureContext] sequence<PointerEvent> getCoalescedEvents();	getCoalescedEvents(): PointerEvent[];
 PointerEvent.getPredictedEvents	sequence<PointerEvent> getPredictedEvents();	getPredictedEvents(): PointerEvent[];
 PointerEventInit	dictionary PointerEventInit : MouseEventInit {};	interface PointerEventInit extends MouseEventInit {
 PointerEventInit.pointerId	long pointerId = 0;	pointerId?: number;

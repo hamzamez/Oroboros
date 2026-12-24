@@ -1,11 +1,11 @@
 PushEncryptionKeyName	enum PushEncryptionKeyName { "p256dh", "auth" };	type PushEncryptionKeyName = "auth" | "p256dh";
-PushManager	interface PushManager {};	interface PushManager {
+PushManager	[SecureContext] interface PushManager {};	interface PushManager {
 PushManager.supportedContentEncodings	static readonly attribute FrozenArray<DOMString> supportedContentEncodings;	readonly supportedContentEncodings: ReadonlyArray<string>;
 PushManager.subscribe	Promise<PushSubscription> subscribe(optional PushSubscriptionOptionsInit options = {});	subscribe(options?: PushSubscriptionOptionsInit): Promise<PushSubscription>;
 PushManager.getSubscription	Promise<PushSubscription?> getSubscription();	getSubscription(): Promise<PushSubscription | null>;
 PushManager.permissionState	Promise<PermissionState> permissionState(optional PushSubscriptionOptionsInit options = {});	permissionState(options?: PushSubscriptionOptionsInit): Promise<PermissionState>;
 PushMessageDataInit	typedef (BufferSource or USVString) PushMessageDataInit;	
-PushSubscription	interface PushSubscription {};	interface PushSubscription {
+PushSubscription	[SecureContext] interface PushSubscription {};	interface PushSubscription {
 PushSubscription.endpoint	readonly attribute USVString endpoint;	readonly endpoint: string;
 PushSubscription.expirationTime	readonly attribute EpochTimeStamp? expirationTime;	readonly expirationTime: EpochTimeStamp | null;
 PushSubscription.options	readonly attribute PushSubscriptionOptions options;	readonly options: PushSubscriptionOptions;
@@ -19,7 +19,7 @@ PushSubscriptionJSON.keys	PushSubscriptionKeys keys;	keys?: PushSubscriptionKeys
 PushSubscriptionKeys	dictionary PushSubscriptionKeys {};	interface PushSubscriptionKeys {
 PushSubscriptionKeys.p256dh	USVString p256dh;	p256dh?: string;
 PushSubscriptionKeys.auth	USVString auth;	auth?: string;
-PushSubscriptionOptions	interface PushSubscriptionOptions {};	interface PushSubscriptionOptions {
+PushSubscriptionOptions	[SecureContext] interface PushSubscriptionOptions {};	interface PushSubscriptionOptions {
 PushSubscriptionOptions.userVisibleOnly	readonly attribute boolean userVisibleOnly;	readonly userVisibleOnly: boolean;
 PushSubscriptionOptions.applicationServerKey	readonly attribute ArrayBuffer? applicationServerKey;	readonly applicationServerKey: ArrayBuffer | null;
 PushSubscriptionOptionsInit	dictionary PushSubscriptionOptionsInit {};	interface PushSubscriptionOptionsInit {

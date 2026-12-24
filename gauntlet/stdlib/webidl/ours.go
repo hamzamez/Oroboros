@@ -14,10 +14,12 @@ type Set struct {
 	Wrap string // around the argument in the host's call, "" where it is the argument
 	// Copied says WebIDL converts the value by making its own, a sequence: the call writes none of it and keeps none, `x' == x && x' ↦ _`
 	Copied bool
+	Kept   bool // written into a dictionary, an object of the page's, which holds the table itself until it is given to a call: `x' == x` alone
 	// New says the result is an object no one else has: a sequence's array, `r ↦ _`
 	New  bool
-	Null bool // T?
-	Fn   bool // a callback's
+	Null bool   // T?
+	Host string // the typed array the result is held in, "" where the browser's own answer is held as it is: a sequence of these numbers is a plain array of JavaScript's
+	Fn   bool   // a callback's
 }
 
 func ints(lo, hi, jlo, jhi string) Set {
@@ -51,6 +53,16 @@ var arrays = map[string]string{"Uint8Array": "octet", "Uint8ClampedArray": "octe
 
 // formerly are the names the page has of what is written once, a LegacyWindowAlias.
 var formerly = map[string]string{"SVGPoint": "DOMPoint", "SVGRect": "DOMRect", "SVGMatrix": "DOMMatrix", "WebKitCSSMatrix": "DOMMatrix", "webkitURL": "URL"}
+
+// held is the typed array a table of e is (targets/js/js.oro's repr), "" where it is a plain array.
+func held(e Set) string {
+	for _, a := range []string{"Uint8Array", "Int8Array", "Uint16Array", "Int16Array", "Uint32Array", "Int32Array"} {
+		if prims[arrays[a]].Ours == e.Ours {
+			return a
+		}
+	}
+	return ""
+}
 
 func table(e Set) Set { return Set{J: "Array(" + e.J + ")", Ours: "array " + e.Ours, Tag: e.Tag + "s"} }
 
@@ -155,6 +167,9 @@ func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
 			}
 			s := table(e)
 			s.Copied, s.New, s.Null = in, !in && t.Name == "sequence", t.Nullable
+			if !in {
+				s.Host = held(e)
+			}
 			out = append(out, s)
 		}
 		if len(out) == 0 {
@@ -200,7 +215,33 @@ type Call struct {
 	Form   string // the host's, `${self}.m(${a})`
 	Stmt   bool
 	Pure   bool
+	Throws bool   // said by its line: it is not there on a page served over plain http, and to call it is a TypeError or a ReferenceError
+	Loose  bool   // the host may answer undefined, which is none
 	Why    string // why there is none
+}
+
+// secure says a member is in a secure context alone, by its own line, or its interface's where it is asked of the interface's name: whoever holds an object of such an interface is in one.
+func (d *IDL) secure(name string, m Member) bool {
+	if PlantNoSecureContext {
+		return false
+	}
+	def := d.Defs[name]
+	return def != nil && def.Secure() && (m.Static || m.Kind == "const" || m.Kind == "constructor") || m.Secure() && !(def != nil && def.Secure())
+}
+
+// PlantNoSecureContext reads no [SecureContext] (TestWhatNeedsASecureContextSaysSo).
+var PlantNoSecureContext bool
+
+// answered is the host's text of a call's result as the language holds it: undefined is the null that none is read from, and a list held in a typed array is made one.
+func (c *Call) answered() {
+	switch {
+	case c.Res.Host != "" && c.Res.Null:
+		c.Form = "((x) => x == null ? null : " + c.Res.Host + ".from(x))(" + c.Form + ")"
+	case c.Res.Host != "":
+		c.Form = c.Res.Host + ".from(" + c.Form + ")"
+	case c.Loose:
+		c.Form = "(" + c.Form + " ?? null)"
+	}
 }
 
 // Calls are the ways member m of an interface is called, name being the interface's; self is what it is called on, "${self}", or a global's name, "" for a constructor and a static.
@@ -232,14 +273,24 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 	}
 	switch m.Kind {
 	case "const":
-		return []Call{{Name: m.Name, Res: Set{J: m.Value + ".." + m.Value, Ours: "const"}, Form: member(at, m.Name), Pure: true}}
+		c := Call{Name: m.Name, Res: Set{J: m.Value + ".." + m.Value, Ours: "const"}, Form: member(at, m.Name), Pure: true}
+		if d.secure(name, m) { // its interface's name may not be there, and the number is the standard's
+			c.Form = m.Value
+		}
+		return []Call{c}
 	case "attribute":
 		var out []Call
 		get := Call{Name: m.Name, Form: member(at, m.Name)}
 		if at == "" {
 			get.Form = "window." + m.Name
 		}
-		if result(&get, m.Type) || m.Readonly {
+		if result(&get, m.Type) && d.secure(name, m) {
+			get.Res.Null, get.Loose = true, true
+			if m.Static {
+				get.Form, get.Loose = "(typeof "+name+" === \"undefined\" ? null : "+get.Form+")", false
+			}
+		}
+		if get.Why == "" || m.Readonly {
 			out = append(out, get)
 		}
 		if m.Readonly {
@@ -307,7 +358,7 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 				continue
 			}
 			for _, sets := range alts {
-				c := Call{Params: m.Params[:size], Sets: sets}
+				c := Call{Params: m.Params[:size], Sets: sets, Throws: d.secure(name, m)}
 				var args []string
 				for i, p := range c.Params {
 					a := wrap(sets[i], p.Name)
@@ -328,6 +379,9 @@ func (d *IDL) Calls(name, self string, ms []Member, known Known) []Call {
 				c.Name = base
 				if size > least && size > 0 {
 					c.Name = fmt.Sprintf("%s%d", base, size)
+				}
+				if used[c.Name] && nullLast[name+"."+m.Name] && sets[len(sets)-1].J == "" {
+					c.Name += "_null"
 				}
 				for i := 0; used[c.Name] && i < len(sets); i++ {
 					if i == len(sets)-1 || !same(out, i, sets[i]) {
@@ -361,6 +415,9 @@ func sizesOf(m Member) (out []int) {
 	}
 	return out
 }
+
+// nullLast are the members whose arm that gives null last is named for it. Of the others that have such an arm after two arguments the name is the set's before it, XMLHttpRequest's `open4_Bool`, and a program may use it.
+var nullLast = map[string]bool{"Document.createNodeIterator": true, "Document.createTreeWalker": true, "XPathExpression.evaluate": true}
 
 func same(out []Call, i int, s Set) bool {
 	return len(out) > 0 && len(out[0].Sets) > i && out[0].Sets[i].Ours == s.Ours

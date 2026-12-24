@@ -71,8 +71,8 @@ module browser/URLPatternOptions {
 module browser/URLPatternResult {
     pub fn new() (browser.URLPatternResult) { host expr "({})" }
     pub fn inputs(self ∈ browser.URLPatternResult) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.inputs ?? null)" }
-    pub fn set_inputs(self ∈ browser.URLPatternResult, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inputs = ${value}" }
-    pub fn set_inputs_URLPatternInits(self ∈ browser.URLPatternResult, value ∈ Array(browser.URLPatternInit)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inputs = ${value}" }
+    pub fn set_inputs(self ∈ browser.URLPatternResult, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.inputs = ${value}" }
+    pub fn set_inputs_URLPatternInits(self ∈ browser.URLPatternResult, value ∈ Array(browser.URLPatternInit)) () ensure value' == value { host stmt "${self}.inputs = ${value}" }
     pub fn protocol(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.protocol ?? null)" }
     pub fn set_protocol(self ∈ browser.URLPatternResult, value ∈ browser.URLPatternComponentResult) () { host stmt "${self}.protocol = ${value}" }
     pub fn username(self ∈ browser.URLPatternResult) (Option(browser.URLPatternComponentResult)) { host expr "(${self}.username ?? null)" }

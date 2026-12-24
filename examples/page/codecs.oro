@@ -18,6 +18,7 @@ use browser/VideoEncoderSupport
 use browser/VideoFrame
 use browser/VideoFrameInit
 use browser/document
+use result
 
 fn say(e ∈ browser.Element, s ∈ String) () { Node.set_textContent(e, s) }
 
@@ -47,14 +48,21 @@ fn measure(name ∈ String, codec ∈ String, n ∈ 0..2^50 inout, c ∈ browser
         'some(cell) -> {
             how = VideoEncoderConfig.new(codec, 320, 240)
             VideoEncoderConfig.set_bitrate(how, 200000)
-            `Promise.then2`(browser.VideoEncoderSupport)(VideoEncoder.isConfigSupported(how), fn(s) {
-                if VideoEncoderSupport.supported(s) == 'some(true) {
-                    e = VideoEncoder.new(VideoEncoderInit.new(fn(chunk, _) { add(n, EncodedVideoChunk.byteLength(chunk)) }, fn(_) { say(cell, "failed") }))
-                    VideoEncoder.configure(e, how)
-                    write(e, c, g)
-                    `Promise.then`(browser.Value)(VideoEncoder.flush(e), fn(_) { say(cell, decimal(n)); VideoEncoder.close(e) })
-                } else { say(cell, "not here") }
-            }, fn(_) { say(cell, "no such codec") })
+            case VideoEncoder.isConfigSupported(how) {
+                result.'err(_) -> say(cell, "not over plain http")
+                result.'ok(asked) -> `Promise.then2`(browser.VideoEncoderSupport)(asked, fn(s) {
+                    if VideoEncoderSupport.supported(s) == 'some(true) {
+                        case VideoEncoder.new(VideoEncoderInit.new(fn(chunk, _) { add(n, EncodedVideoChunk.byteLength(chunk)) }, fn(_) { say(cell, "failed") })) {
+                            result.'err(_) -> say(cell, "not here")
+                            result.'ok(e) -> {
+                                VideoEncoder.configure(e, how)
+                                write(e, c, g)
+                                `Promise.then`(browser.Value)(VideoEncoder.flush(e), fn(_) { say(cell, decimal(n)); VideoEncoder.close(e) })
+                            }
+                        }
+                    } else { say(cell, "not here") }
+                }, fn(_) { say(cell, "no such codec") })
+            }
         }
     }
 }

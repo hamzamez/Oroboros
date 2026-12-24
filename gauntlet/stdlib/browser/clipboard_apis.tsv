@@ -1,4 +1,4 @@
-Clipboard	interface Clipboard : EventTarget {};	interface Clipboard extends EventTarget {
+Clipboard	[SecureContext] interface Clipboard : EventTarget {};	interface Clipboard extends EventTarget {
 Clipboard.read	Promise<ClipboardItems> read(optional ClipboardUnsanitizedFormats formats = {});	read(): Promise<ClipboardItems>;
 Clipboard.readText	Promise<DOMString> readText();	readText(): Promise<string>;
 Clipboard.write	Promise<undefined> write(ClipboardItems data);	write(data: ClipboardItems): Promise<void>;
@@ -8,7 +8,7 @@ ClipboardEvent.new	constructor(DOMString type, optional ClipboardEventInit event
 ClipboardEvent.clipboardData	readonly attribute DataTransfer? clipboardData;	readonly clipboardData: DataTransfer | null;
 ClipboardEventInit	dictionary ClipboardEventInit : EventInit {};	interface ClipboardEventInit extends EventInit {
 ClipboardEventInit.clipboardData	DataTransfer? clipboardData = null;	clipboardData?: DataTransfer | null;
-ClipboardItem	interface ClipboardItem {};	interface ClipboardItem {
+ClipboardItem	[SecureContext] interface ClipboardItem {};	interface ClipboardItem {
 ClipboardItem.new	constructor(record<DOMString, ClipboardItemData> items, optional ClipboardItemOptions options = {});	new(items: Record<string, string | Blob | PromiseLike<string | Blob>>, options?: ClipboardItemOptions): ClipboardItem;
 ClipboardItem.presentationStyle	readonly attribute PresentationStyle presentationStyle;	readonly presentationStyle: PresentationStyle;
 ClipboardItem.types	readonly attribute FrozenArray<DOMString> types;	readonly types: ReadonlyArray<string>;

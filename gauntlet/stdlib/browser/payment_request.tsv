@@ -38,7 +38,7 @@ PaymentItem	dictionary PaymentItem {};	interface PaymentItem {
 PaymentItem.label	required DOMString label;	label: string;
 PaymentItem.amount	required PaymentCurrencyAmount amount;	amount: PaymentCurrencyAmount;
 PaymentItem.pending	boolean pending = false;	pending?: boolean;
-PaymentMethodChangeEvent	interface PaymentMethodChangeEvent : PaymentRequestUpdateEvent {};	interface PaymentMethodChangeEvent extends PaymentRequestUpdateEvent {
+PaymentMethodChangeEvent	[SecureContext] interface PaymentMethodChangeEvent : PaymentRequestUpdateEvent {};	interface PaymentMethodChangeEvent extends PaymentRequestUpdateEvent {
 PaymentMethodChangeEvent.new	constructor(DOMString type, optional PaymentMethodChangeEventInit eventInitDict = {});	new(type: string, eventInitDict?: PaymentMethodChangeEventInit): PaymentMethodChangeEvent;
 PaymentMethodChangeEvent.methodName	readonly attribute DOMString methodName;	readonly methodName: string;
 PaymentMethodChangeEvent.methodDetails	readonly attribute object? methodDetails;	readonly methodDetails: any;
@@ -54,7 +54,7 @@ PaymentOptions.requestPayerEmail	boolean requestPayerEmail = false;	requestPayer
 PaymentOptions.requestPayerPhone	boolean requestPayerPhone = false;	requestPayerPhone?: boolean;
 PaymentOptions.requestShipping	boolean requestShipping = false;	requestShipping?: boolean;
 PaymentOptions.shippingType	PaymentShippingType shippingType = "shipping";	shippingType?: PaymentShippingType;
-PaymentRequest	interface PaymentRequest : EventTarget {};	interface PaymentRequest extends EventTarget {
+PaymentRequest	[SecureContext] interface PaymentRequest : EventTarget {};	interface PaymentRequest extends EventTarget {
 PaymentRequest.new	constructor(sequence<PaymentMethodData> methodData, PaymentDetailsInit details, optional PaymentOptions options = {});	new(methodData: PaymentMethodData[], details: PaymentDetailsInit, options?: PaymentOptions): PaymentRequest;
 PaymentRequest.show	Promise<PaymentResponse> show(optional Promise<PaymentDetailsUpdate> detailsPromise);	show(detailsPromise?: PaymentDetailsUpdate | PromiseLike<PaymentDetailsUpdate>): Promise<PaymentResponse>;
 PaymentRequest.abort	Promise<undefined> abort();	abort(): Promise<void>;
@@ -66,11 +66,11 @@ PaymentRequest.shippingType	readonly attribute PaymentShippingType? shippingType
 PaymentRequest.onshippingaddresschange	attribute EventHandler onshippingaddresschange;	onshippingaddresschange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => any) | null;
 PaymentRequest.onshippingoptionchange	attribute EventHandler onshippingoptionchange;	onshippingoptionchange: ((this: PaymentRequest, ev: PaymentRequestUpdateEvent) => any) | null;
 PaymentRequest.onpaymentmethodchange	attribute EventHandler onpaymentmethodchange;	onpaymentmethodchange: ((this: PaymentRequest, ev: PaymentMethodChangeEvent) => any) | null;
-PaymentRequestUpdateEvent	interface PaymentRequestUpdateEvent : Event {};	interface PaymentRequestUpdateEvent extends Event {
+PaymentRequestUpdateEvent	[SecureContext] interface PaymentRequestUpdateEvent : Event {};	interface PaymentRequestUpdateEvent extends Event {
 PaymentRequestUpdateEvent.new	constructor(DOMString type, optional PaymentRequestUpdateEventInit eventInitDict = {});	new(type: string, eventInitDict?: PaymentRequestUpdateEventInit): PaymentRequestUpdateEvent;
 PaymentRequestUpdateEvent.updateWith	undefined updateWith(Promise<PaymentDetailsUpdate> detailsPromise);	updateWith(detailsPromise: PaymentDetailsUpdate | PromiseLike<PaymentDetailsUpdate>): void;
 PaymentRequestUpdateEventInit	dictionary PaymentRequestUpdateEventInit : EventInit {};	interface PaymentRequestUpdateEventInit extends EventInit {
-PaymentResponse	interface PaymentResponse : EventTarget {};	interface PaymentResponse extends EventTarget {
+PaymentResponse	[SecureContext] interface PaymentResponse : EventTarget {};	interface PaymentResponse extends EventTarget {
 PaymentResponse.toJSON	object toJSON();	toJSON(): any;
 PaymentResponse.requestId	readonly attribute DOMString requestId;	readonly requestId: string;
 PaymentResponse.methodName	readonly attribute DOMString methodName;	readonly methodName: string;

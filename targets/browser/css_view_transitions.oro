@@ -12,7 +12,7 @@ module browser/StartViewTransitionOptions {
     pub fn set_update(self ∈ browser.StartViewTransitionOptions, value ∈ browser.ViewTransitionUpdateCallback) () { host stmt "${self}.update = ${value}" }
     pub fn set_update_null(self ∈ browser.StartViewTransitionOptions) () { host stmt "${self}.update = null" }
     pub fn types(self ∈ browser.StartViewTransitionOptions) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.types ?? null)" }
-    pub fn set_types(self ∈ browser.StartViewTransitionOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.types = ${value}" }
+    pub fn set_types(self ∈ browser.StartViewTransitionOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.types = ${value}" }
     pub fn set_types_null(self ∈ browser.StartViewTransitionOptions) () { host stmt "${self}.types = null" }
 }
 

@@ -1,25 +1,25 @@
 FileSystemCreateWritableOptions	dictionary FileSystemCreateWritableOptions {};	interface FileSystemCreateWritableOptions {
 FileSystemCreateWritableOptions.keepExistingData	boolean keepExistingData = false;	keepExistingData?: boolean;
-FileSystemDirectoryHandle	interface FileSystemDirectoryHandle : FileSystemHandle {};	interface FileSystemDirectoryHandle extends FileSystemHandle {
+FileSystemDirectoryHandle	[SecureContext] interface FileSystemDirectoryHandle : FileSystemHandle {};	interface FileSystemDirectoryHandle extends FileSystemHandle {
 FileSystemDirectoryHandle.getFileHandle	Promise<FileSystemFileHandle> getFileHandle(USVString name, optional FileSystemGetFileOptions options = {});	getFileHandle(name: string, options?: FileSystemGetFileOptions): Promise<FileSystemFileHandle>;
 FileSystemDirectoryHandle.getDirectoryHandle	Promise<FileSystemDirectoryHandle> getDirectoryHandle(USVString name, optional FileSystemGetDirectoryOptions options = {});	getDirectoryHandle(name: string, options?: FileSystemGetDirectoryOptions): Promise<FileSystemDirectoryHandle>;
 FileSystemDirectoryHandle.removeEntry	Promise<undefined> removeEntry(USVString name, optional FileSystemRemoveOptions options = {});	removeEntry(name: string, options?: FileSystemRemoveOptions): Promise<void>;
 FileSystemDirectoryHandle.resolve	Promise<sequence<USVString>?> resolve(FileSystemHandle possibleDescendant);	resolve(possibleDescendant: FileSystemHandle): Promise<string[] | null>;
-FileSystemFileHandle	interface FileSystemFileHandle : FileSystemHandle {};	interface FileSystemFileHandle extends FileSystemHandle {
+FileSystemFileHandle	[SecureContext] interface FileSystemFileHandle : FileSystemHandle {};	interface FileSystemFileHandle extends FileSystemHandle {
 FileSystemFileHandle.getFile	Promise<File> getFile();	getFile(): Promise<File>;
 FileSystemFileHandle.createWritable	Promise<FileSystemWritableFileStream> createWritable(optional FileSystemCreateWritableOptions options = {});	createWritable(options?: FileSystemCreateWritableOptions): Promise<FileSystemWritableFileStream>;
 FileSystemGetDirectoryOptions	dictionary FileSystemGetDirectoryOptions {};	interface FileSystemGetDirectoryOptions {
 FileSystemGetDirectoryOptions.create	boolean create = false;	create?: boolean;
 FileSystemGetFileOptions	dictionary FileSystemGetFileOptions {};	interface FileSystemGetFileOptions {
 FileSystemGetFileOptions.create	boolean create = false;	create?: boolean;
-FileSystemHandle	interface FileSystemHandle {};	interface FileSystemHandle {
+FileSystemHandle	[SecureContext] interface FileSystemHandle {};	interface FileSystemHandle {
 FileSystemHandle.kind	readonly attribute FileSystemHandleKind kind;	readonly kind: FileSystemHandleKind;
 FileSystemHandle.name	readonly attribute USVString name;	readonly name: string;
 FileSystemHandle.isSameEntry	Promise<boolean> isSameEntry(FileSystemHandle other);	isSameEntry(other: FileSystemHandle): Promise<boolean>;
 FileSystemHandleKind	enum FileSystemHandleKind { "file", "directory" };	type FileSystemHandleKind = "directory" | "file";
 FileSystemRemoveOptions	dictionary FileSystemRemoveOptions {};	interface FileSystemRemoveOptions {
 FileSystemRemoveOptions.recursive	boolean recursive = false;	recursive?: boolean;
-FileSystemWritableFileStream	interface FileSystemWritableFileStream : WritableStream {};	interface FileSystemWritableFileStream extends WritableStream {
+FileSystemWritableFileStream	[SecureContext] interface FileSystemWritableFileStream : WritableStream {};	interface FileSystemWritableFileStream extends WritableStream {
 FileSystemWritableFileStream.write	Promise<undefined> write(FileSystemWriteChunkType data);	write(data: FileSystemWriteChunkType): Promise<void>;
 FileSystemWritableFileStream.seek	Promise<undefined> seek(unsigned long long position);	seek(position: number): Promise<void>;
 FileSystemWritableFileStream.truncate	Promise<undefined> truncate(unsigned long long size);	truncate(size: number): Promise<void>;

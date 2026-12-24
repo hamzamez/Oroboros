@@ -27,8 +27,9 @@ WebIDL is an algebra of types and each has a set (`webidl/ours.go`): a WebIDL co
 | `T?`, a dictionary's member that may be missing | answered, `Option(T)`; given, the call with null written in it, `set_textContent_null(e)` |
 | `any`, `object`, a union answered | `browser.Value`, above every set, asked what it is by `` `browser.as`(browser.HTMLInputElement)(v) ``, and `browser.bytes(v)` whether it is a table of bytes |
 | a union given | a declaration an arm, `append`, `append_String` |
-| `sequence<T>` | `Array(T)`, copied by the browser: given, `x' == x && x' ↦ _`; answered, `r ↦ _` |
+| `sequence<T>` | `Array(T)`, copied by the browser: given, `x' == x && x' ↦ _`; written into a dictionary, `x' == x` alone, since that holds the table itself; answered, `r ↦ _`, and made the typed array its set is held in, `Uint32Array.from` |
 | `Uint8Array` … | the table whose representation it is, `Array(0..255)`; a `Uint8ClampedArray`, a `Float32Array` and a `Float64Array` are made of one where they are given |
+| `[SecureContext]`, on a member, on its partial interface or mixin, or on an interface asked by its name | a page served over plain http has it not, so an attribute answers `Option(T)`, and an operation or a constructor `throws`, a TypeError or a ReferenceError; a constant is its number |
 | `[HTMLConstructor]` | not declared: called, it always throws |
 | `Promise<T>` | `browser.Promise(T)`, and `Promise.then`, `then2` |
 | a callback | an arrow, `ordered`, since a page runs one thing at a time, and kept until something says it is not |
@@ -37,7 +38,7 @@ WebIDL is an algebra of types and each has a set (`webidl/ours.go`): a WebIDL co
 **A name**: a member is itself, `m`; where arguments may be left out, `m` is given the fewest and `m2`, `m3` the count; `m_String` is told from another arm by its set; `set_a` writes an attribute; `new` is a constructor; a static of an
 instance's name is `m_static`. The page's own object is a module, `browser/window` and `browser/document`.
 
-**What throws** is said by a person: `(result.Result(T, js.Error)) throws`, with its row, `document.querySelector("li[")` and `SyntaxError`, which Chrome is asked. It is said of what a right program can meet, a text that is no selector, a store that is full, a permission not given. What only a wrong program meets, an index past the end or a node put inside itself, is a `where`
+**What throws** is said by a person, but for what is not there over plain http: `(result.Result(T, js.Error)) throws`, with its row, `document.querySelector("li[")` and `SyntaxError`, which Chrome is asked. It is said of what a right program can meet, a text that is no selector, a store that is full, a permission not given. What only a wrong program meets, an index past the end or a node put inside itself, is a `where`
 where the language can say it, and otherwise a sentence in the module's comment: undeclared, it stops the program, as a panic does.
 
 **Where the accounts differ the weaker is declared**: what either says may be null may be, and a promise that TypeScript calls nothing, a scroll's, is nothing.
@@ -45,6 +46,6 @@ where the language can say it, and otherwise a sentence in the module's comment:
 ## Checked
 
 `TestTheEvidenceIsTheWholeOfTheDraft` (`webidl/`): the rows give back the declarations, byte for byte. `TestTheBrowsersDeclarationsAreItsInterfaces` (`gauntlet/stdlib/browser_test.go`): each declaration is its line's, but where `prose.tsv` has
-the sentence that says more; each is one of TypeScript's overloads, but where `differs.tsv` says why not; and Chrome, where it is installed, has the member.
+the sentence that says more; each is one of TypeScript's overloads, but where `differs.tsv` says why not; and Chrome, where it is installed, has the member, and has not, on a page served over plain http, what is marked so and no other.
 
 To read newer archives: `go run gauntlet/stdlib/browsergen.go -data DIR -out DRAFT -rows gauntlet/stdlib/browser`, and bring what a person wrote in `targets/browser` over what changed.

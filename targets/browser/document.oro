@@ -50,11 +50,11 @@ module browser/document {
     pub fn createNodeIterator(root ∈ browser.Node) (browser.NodeIterator) { host expr "document.createNodeIterator(${root})" }
     pub fn createNodeIterator2(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow})" }
     pub fn createNodeIterator3(root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, ${filter})" }
-    pub fn createNodeIterator3_Int(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, null)" }
+    pub fn createNodeIterator3_null(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, null)" }
     pub fn createTreeWalker(root ∈ browser.Node) (browser.TreeWalker) { host expr "document.createTreeWalker(${root})" }
     pub fn createTreeWalker2(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow})" }
     pub fn createTreeWalker3(root ∈ browser.Node, whatToShow ∈ 0..2^32-1, filter ∈ browser.NodeFilter) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, ${filter})" }
-    pub fn createTreeWalker3_Int(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, null)" }
+    pub fn createTreeWalker3_null(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.TreeWalker) { host expr "document.createTreeWalker(${root}, ${whatToShow}, null)" }
     pub fn fullscreenEnabled() (Bool) { host expr "document.fullscreenEnabled" }
     pub fn fullscreen() (Bool) { host expr "document.fullscreen" }
     pub fn exitFullscreen() (browser.Promise(browser.Value)) { host expr "document.exitFullscreen()" }

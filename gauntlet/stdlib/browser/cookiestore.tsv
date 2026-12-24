@@ -1,4 +1,4 @@
-CookieChangeEvent	interface CookieChangeEvent : Event {};	interface CookieChangeEvent extends Event {
+CookieChangeEvent	[SecureContext] interface CookieChangeEvent : Event {};	interface CookieChangeEvent extends Event {
 CookieChangeEvent.new	constructor(DOMString type, optional CookieChangeEventInit eventInitDict = {});	new(type: string, eventInitDict?: CookieChangeEventInit): CookieChangeEvent;
 CookieChangeEvent.changed	readonly attribute FrozenArray<CookieListItem> changed;	readonly changed: ReadonlyArray<CookieListItem>;
 CookieChangeEvent.deleted	readonly attribute FrozenArray<CookieListItem> deleted;	readonly deleted: ReadonlyArray<CookieListItem>;
@@ -18,7 +18,7 @@ CookieListItem	dictionary CookieListItem {};	interface CookieListItem {
 CookieListItem.name	USVString name;	name?: string;
 CookieListItem.value	USVString value;	value?: string;
 CookieSameSite	enum CookieSameSite { "strict", "lax", "none" };	type CookieSameSite = "lax" | "none" | "strict";
-CookieStore	interface CookieStore : EventTarget {};	interface CookieStore extends EventTarget {
+CookieStore	[SecureContext] interface CookieStore : EventTarget {};	interface CookieStore extends EventTarget {
 CookieStore.get	Promise<CookieListItem?> get(USVString name);	get(name: string): Promise<CookieListItem | null>; ┃ get(options?: CookieStoreGetOptions): Promise<CookieListItem | null>;
 CookieStore.get	Promise<CookieListItem?> get(optional CookieStoreGetOptions options = {});	get(name: string): Promise<CookieListItem | null>; ┃ get(options?: CookieStoreGetOptions): Promise<CookieListItem | null>;
 CookieStore.getAll	Promise<CookieList> getAll(USVString name);	getAll(name: string): Promise<CookieList>; ┃ getAll(options?: CookieStoreGetOptions): Promise<CookieList>;
@@ -36,7 +36,7 @@ CookieStoreDeleteOptions.partitioned	boolean partitioned = false;	partitioned?: 
 CookieStoreGetOptions	dictionary CookieStoreGetOptions {};	interface CookieStoreGetOptions {
 CookieStoreGetOptions.name	USVString name;	name?: string;
 CookieStoreGetOptions.url	USVString url;	url?: string;
-CookieStoreManager	interface CookieStoreManager {};	interface CookieStoreManager {
+CookieStoreManager	[SecureContext] interface CookieStoreManager {};	interface CookieStoreManager {
 CookieStoreManager.subscribe	Promise<undefined> subscribe(sequence<CookieStoreGetOptions> subscriptions);	subscribe(subscriptions: CookieStoreGetOptions[]): Promise<void>; ┃ subscribe(subscriptions: Iterable<CookieStoreGetOptions>): Promise<void>;
 CookieStoreManager.getSubscriptions	Promise<sequence<CookieStoreGetOptions>> getSubscriptions();	getSubscriptions(): Promise<CookieStoreGetOptions[]>;
 CookieStoreManager.unsubscribe	Promise<undefined> unsubscribe(sequence<CookieStoreGetOptions> subscriptions);	unsubscribe(subscriptions: CookieStoreGetOptions[]): Promise<void>; ┃ unsubscribe(subscriptions: Iterable<CookieStoreGetOptions>): Promise<void>;

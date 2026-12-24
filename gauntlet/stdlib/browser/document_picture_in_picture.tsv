@@ -1,8 +1,8 @@
-DocumentPictureInPicture	interface DocumentPictureInPicture : EventTarget {};	interface DocumentPictureInPicture extends EventTarget {
+DocumentPictureInPicture	[SecureContext] interface DocumentPictureInPicture : EventTarget {};	interface DocumentPictureInPicture extends EventTarget {
 DocumentPictureInPicture.requestWindow	Promise<Window> requestWindow(optional DocumentPictureInPictureOptions options = {});	requestWindow(options?: DocumentPictureInPictureOptions): Promise<Window>;
 DocumentPictureInPicture.window	readonly attribute Window window;	readonly window: Window;
 DocumentPictureInPicture.onenter	attribute EventHandler onenter;	onenter: ((this: DocumentPictureInPicture, ev: DocumentPictureInPictureEvent) => any) | null;
-DocumentPictureInPictureEvent	interface DocumentPictureInPictureEvent : Event {};	interface DocumentPictureInPictureEvent extends Event {
+DocumentPictureInPictureEvent	[SecureContext] interface DocumentPictureInPictureEvent : Event {};	interface DocumentPictureInPictureEvent extends Event {
 DocumentPictureInPictureEvent.new	constructor(DOMString type, DocumentPictureInPictureEventInit eventInitDict);	new(type: string, eventInitDict: DocumentPictureInPictureEventInit): DocumentPictureInPictureEvent;
 DocumentPictureInPictureEvent.window	readonly attribute Window window;	readonly window: Window;
 DocumentPictureInPictureEventInit	dictionary DocumentPictureInPictureEventInit : EventInit {};	interface DocumentPictureInPictureEventInit extends EventInit {

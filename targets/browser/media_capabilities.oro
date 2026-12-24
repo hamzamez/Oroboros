@@ -70,7 +70,7 @@ module browser/MediaCapabilitiesKeySystemConfiguration {
     pub fn persistentState(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.MediaKeysRequirement)) { host expr "(${self}.persistentState ?? null)" }
     pub fn set_persistentState(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.MediaKeysRequirement) () { host stmt "${self}.persistentState = ${value}" }
     pub fn sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.sessionTypes ?? null)" }
-    pub fn set_sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.sessionTypes = ${value}" }
+    pub fn set_sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.sessionTypes = ${value}" }
     pub fn audio(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.KeySystemTrackConfiguration)) { host expr "(${self}.audio ?? null)" }
     pub fn set_audio(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.KeySystemTrackConfiguration) () { host stmt "${self}.audio = ${value}" }
     pub fn video(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.KeySystemTrackConfiguration)) { host expr "(${self}.video ?? null)" }

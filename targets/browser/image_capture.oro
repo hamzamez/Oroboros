@@ -7,7 +7,8 @@ module browser/FillLightMode {
 }
 
 module browser/ImageCapture {
-    pub fn new(videoTrack ∈ browser.MediaStreamTrack) (browser.ImageCapture) { host expr "new ImageCapture(${videoTrack})" }
+    use result
+    pub fn new(videoTrack ∈ browser.MediaStreamTrack) (result.Result(browser.ImageCapture, js.Error)) throws { host expr "new ImageCapture(${videoTrack})" }
     pub fn takePhoto(self ∈ browser.ImageCapture) (browser.Promise(browser.Blob)) { host expr "${self}.takePhoto()" }
     pub fn takePhoto1(self ∈ browser.ImageCapture, photoSettings ∈ browser.PhotoSettings) (browser.Promise(browser.Blob)) { host expr "${self}.takePhoto(${photoSettings})" }
     pub fn getPhotoCapabilities(self ∈ browser.ImageCapture) (browser.Promise(browser.PhotoCapabilities)) { host expr "${self}.getPhotoCapabilities()" }
@@ -35,7 +36,7 @@ module browser/PhotoCapabilities {
     pub fn imageWidth(self ∈ browser.PhotoCapabilities) (Option(browser.MediaSettingsRange)) { host expr "(${self}.imageWidth ?? null)" }
     pub fn set_imageWidth(self ∈ browser.PhotoCapabilities, value ∈ browser.MediaSettingsRange) () { host stmt "${self}.imageWidth = ${value}" }
     pub fn fillLightMode(self ∈ browser.PhotoCapabilities) (r ∈ Option(Array(browser.FillLightMode))) ensure r ↦ _ { host expr "(${self}.fillLightMode ?? null)" }
-    pub fn set_fillLightMode(self ∈ browser.PhotoCapabilities, value ∈ Array(browser.FillLightMode)) () ensure value' == value && value' ↦ _ { host stmt "${self}.fillLightMode = ${value}" }
+    pub fn set_fillLightMode(self ∈ browser.PhotoCapabilities, value ∈ Array(browser.FillLightMode)) () ensure value' == value { host stmt "${self}.fillLightMode = ${value}" }
 }
 
 module browser/PhotoSettings {

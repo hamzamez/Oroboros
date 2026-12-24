@@ -32,11 +32,11 @@ module browser/TouchEvent {
 module browser/TouchEventInit {
     pub fn new() (browser.TouchEventInit) { host expr "({})" }
     pub fn touches(self ∈ browser.TouchEventInit) (r ∈ Option(Array(browser.Touch))) ensure r ↦ _ { host expr "(${self}.touches ?? null)" }
-    pub fn set_touches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value && value' ↦ _ { host stmt "${self}.touches = ${value}" }
+    pub fn set_touches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value { host stmt "${self}.touches = ${value}" }
     pub fn targetTouches(self ∈ browser.TouchEventInit) (r ∈ Option(Array(browser.Touch))) ensure r ↦ _ { host expr "(${self}.targetTouches ?? null)" }
-    pub fn set_targetTouches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value && value' ↦ _ { host stmt "${self}.targetTouches = ${value}" }
+    pub fn set_targetTouches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value { host stmt "${self}.targetTouches = ${value}" }
     pub fn changedTouches(self ∈ browser.TouchEventInit) (r ∈ Option(Array(browser.Touch))) ensure r ↦ _ { host expr "(${self}.changedTouches ?? null)" }
-    pub fn set_changedTouches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value && value' ↦ _ { host stmt "${self}.changedTouches = ${value}" }
+    pub fn set_changedTouches(self ∈ browser.TouchEventInit, value ∈ Array(browser.Touch)) () ensure value' == value { host stmt "${self}.changedTouches = ${value}" }
 }
 
 module browser/TouchInit {

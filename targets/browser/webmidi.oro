@@ -11,8 +11,9 @@ module browser/MIDIAccess {
 }
 
 module browser/MIDIConnectionEvent {
-    pub fn new(type ∈ String) (browser.MIDIConnectionEvent) { host expr "new MIDIConnectionEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIConnectionEventInit) (browser.MIDIConnectionEvent) { host expr "new MIDIConnectionEvent(${type}, ${eventInitDict})" }
+    use result
+    pub fn new(type ∈ String) (result.Result(browser.MIDIConnectionEvent, js.Error)) throws { host expr "new MIDIConnectionEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIConnectionEventInit) (result.Result(browser.MIDIConnectionEvent, js.Error)) throws { host expr "new MIDIConnectionEvent(${type}, ${eventInitDict})" }
     pub fn port(self ∈ browser.MIDIConnectionEvent) (Option(browser.MIDIPort)) { host expr "${self}.port" }
 }
 
@@ -37,8 +38,9 @@ module browser/MIDIInputMap {
 }
 
 module browser/MIDIMessageEvent {
-    pub fn new(type ∈ String) (browser.MIDIMessageEvent) { host expr "new MIDIMessageEvent(${type})" }
-    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIMessageEventInit) (browser.MIDIMessageEvent) { host expr "new MIDIMessageEvent(${type}, ${eventInitDict})" }
+    use result
+    pub fn new(type ∈ String) (result.Result(browser.MIDIMessageEvent, js.Error)) throws { host expr "new MIDIMessageEvent(${type})" }
+    pub fn new2(type ∈ String, eventInitDict ∈ browser.MIDIMessageEventInit) (result.Result(browser.MIDIMessageEvent, js.Error)) throws { host expr "new MIDIMessageEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.MIDIMessageEvent) (Option(Array(0..255))) { host expr "${self}.data" }
 }
 

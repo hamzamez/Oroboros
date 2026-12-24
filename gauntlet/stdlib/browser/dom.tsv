@@ -277,7 +277,7 @@ Document.onpointerover	attribute EventHandler onpointerover;	onpointerover: ((th
 Document.onpointerenter	attribute EventHandler onpointerenter;	onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Document.onpointerdown	attribute EventHandler onpointerdown;	onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Document.onpointermove	attribute EventHandler onpointermove;	onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
-Document.onpointerrawupdate	attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+Document.onpointerrawupdate	[SecureContext] attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
 Document.onpointerup	attribute EventHandler onpointerup;	onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Document.onpointercancel	attribute EventHandler onpointercancel;	onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 Document.onpointerout	attribute EventHandler onpointerout;	onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;

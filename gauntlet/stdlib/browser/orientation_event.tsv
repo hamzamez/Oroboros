@@ -1,11 +1,11 @@
-DeviceMotionEvent	interface DeviceMotionEvent : Event {};	interface DeviceMotionEvent extends Event {
+DeviceMotionEvent	[SecureContext] interface DeviceMotionEvent : Event {};	interface DeviceMotionEvent extends Event {
 DeviceMotionEvent.new	constructor(DOMString type, optional DeviceMotionEventInit eventInitDict = {});	new(type: string, eventInitDict?: DeviceMotionEventInit): DeviceMotionEvent;
 DeviceMotionEvent.acceleration	readonly attribute DeviceMotionEventAcceleration? acceleration;	readonly acceleration: DeviceMotionEventAcceleration | null;
 DeviceMotionEvent.accelerationIncludingGravity	readonly attribute DeviceMotionEventAcceleration? accelerationIncludingGravity;	readonly accelerationIncludingGravity: DeviceMotionEventAcceleration | null;
 DeviceMotionEvent.rotationRate	readonly attribute DeviceMotionEventRotationRate? rotationRate;	readonly rotationRate: DeviceMotionEventRotationRate | null;
 DeviceMotionEvent.interval	readonly attribute double interval;	readonly interval: number;
 DeviceMotionEvent.requestPermission	static Promise<PermissionState> requestPermission();	requestPermission(): Promise<PermissionState>;
-DeviceMotionEventAcceleration	interface DeviceMotionEventAcceleration {};	interface DeviceMotionEventAcceleration {
+DeviceMotionEventAcceleration	[SecureContext] interface DeviceMotionEventAcceleration {};	interface DeviceMotionEventAcceleration {
 DeviceMotionEventAcceleration.x	readonly attribute double? x;	readonly x: number | null;
 DeviceMotionEventAcceleration.y	readonly attribute double? y;	readonly y: number | null;
 DeviceMotionEventAcceleration.z	readonly attribute double? z;	readonly z: number | null;
@@ -18,7 +18,7 @@ DeviceMotionEventInit.acceleration	DeviceMotionEventAccelerationInit acceleratio
 DeviceMotionEventInit.accelerationIncludingGravity	DeviceMotionEventAccelerationInit accelerationIncludingGravity;	accelerationIncludingGravity?: DeviceMotionEventAccelerationInit;
 DeviceMotionEventInit.rotationRate	DeviceMotionEventRotationRateInit rotationRate;	rotationRate?: DeviceMotionEventRotationRateInit;
 DeviceMotionEventInit.interval	double interval = 0;	interval?: number;
-DeviceMotionEventRotationRate	interface DeviceMotionEventRotationRate {};	interface DeviceMotionEventRotationRate {
+DeviceMotionEventRotationRate	[SecureContext] interface DeviceMotionEventRotationRate {};	interface DeviceMotionEventRotationRate {
 DeviceMotionEventRotationRate.alpha	readonly attribute double? alpha;	readonly alpha: number | null;
 DeviceMotionEventRotationRate.beta	readonly attribute double? beta;	readonly beta: number | null;
 DeviceMotionEventRotationRate.gamma	readonly attribute double? gamma;	readonly gamma: number | null;
@@ -26,7 +26,7 @@ DeviceMotionEventRotationRateInit	dictionary DeviceMotionEventRotationRateInit {
 DeviceMotionEventRotationRateInit.alpha	double? alpha = null;	alpha?: number | null;
 DeviceMotionEventRotationRateInit.beta	double? beta = null;	beta?: number | null;
 DeviceMotionEventRotationRateInit.gamma	double? gamma = null;	gamma?: number | null;
-DeviceOrientationEvent	interface DeviceOrientationEvent : Event {};	interface DeviceOrientationEvent extends Event {
+DeviceOrientationEvent	[SecureContext] interface DeviceOrientationEvent : Event {};	interface DeviceOrientationEvent extends Event {
 DeviceOrientationEvent.new	constructor(DOMString type, optional DeviceOrientationEventInit eventInitDict = {});	new(type: string, eventInitDict?: DeviceOrientationEventInit): DeviceOrientationEvent;
 DeviceOrientationEvent.alpha	readonly attribute double? alpha;	readonly alpha: number | null;
 DeviceOrientationEvent.beta	readonly attribute double? beta;	readonly beta: number | null;

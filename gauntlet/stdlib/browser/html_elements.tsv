@@ -250,7 +250,7 @@ HTMLElement.onpointerover	attribute EventHandler onpointerover;	onpointerover: (
 HTMLElement.onpointerenter	attribute EventHandler onpointerenter;	onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 HTMLElement.onpointerdown	attribute EventHandler onpointerdown;	onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 HTMLElement.onpointermove	attribute EventHandler onpointermove;	onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
-HTMLElement.onpointerrawupdate	attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+HTMLElement.onpointerrawupdate	[SecureContext] attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
 HTMLElement.onpointerup	attribute EventHandler onpointerup;	onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 HTMLElement.onpointercancel	attribute EventHandler onpointercancel;	onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 HTMLElement.onpointerout	attribute EventHandler onpointerout;	onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
@@ -520,12 +520,12 @@ HTMLMarqueeElement.width	attribute DOMString width;	width: string;
 HTMLMarqueeElement.start	undefined start();	start(): void;
 HTMLMarqueeElement.stop	undefined stop();	stop(): void;
 HTMLMediaElement	interface HTMLMediaElement : HTMLElement {};	interface HTMLMediaElement extends HTMLElement {
-HTMLMediaElement.sinkId	readonly attribute DOMString sinkId;	readonly sinkId: string;
-HTMLMediaElement.setSinkId	Promise<undefined> setSinkId(DOMString sinkId);	setSinkId(sinkId: string): Promise<void>;
-HTMLMediaElement.mediaKeys	readonly attribute MediaKeys? mediaKeys;	readonly mediaKeys: MediaKeys | null;
+HTMLMediaElement.sinkId	[SecureContext] readonly attribute DOMString sinkId;	readonly sinkId: string;
+HTMLMediaElement.setSinkId	[SecureContext] Promise<undefined> setSinkId(DOMString sinkId);	setSinkId(sinkId: string): Promise<void>;
+HTMLMediaElement.mediaKeys	[SecureContext] readonly attribute MediaKeys? mediaKeys;	readonly mediaKeys: MediaKeys | null;
 HTMLMediaElement.onencrypted	attribute EventHandler onencrypted;	onencrypted: ((this: HTMLMediaElement, ev: MediaEncryptedEvent) => any) | null;
 HTMLMediaElement.onwaitingforkey	attribute EventHandler onwaitingforkey;	onwaitingforkey: ((this: HTMLMediaElement, ev: Event) => any) | null;
-HTMLMediaElement.setMediaKeys	Promise<undefined> setMediaKeys(MediaKeys? mediaKeys);	setMediaKeys(mediaKeys: MediaKeys | null): Promise<void>;
+HTMLMediaElement.setMediaKeys	[SecureContext] Promise<undefined> setMediaKeys(MediaKeys? mediaKeys);	setMediaKeys(mediaKeys: MediaKeys | null): Promise<void>;
 HTMLMediaElement.error	readonly attribute MediaError? error;	readonly error: MediaError | null;
 HTMLMediaElement.src	attribute USVString src;	src: string;
 HTMLMediaElement.srcObject	attribute MediaProvider? srcObject;	srcObject: MediaProvider | null;

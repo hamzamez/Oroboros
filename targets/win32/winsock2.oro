@@ -16,8 +16,6 @@ module windows/winsock2 {
     pub set WSACOMPLETION = record { Type ∈ WSACOMPLETIONTYPE, hWnd ∈ Option(windef.HWND), uMsg ∈ minwindef.UINT, context ∈ minwindef.WPARAM }
     repr WSACOMPLETION c(Type, hWnd, uMsg, context)
     pub set WSACOMPLETIONTYPE = -2^31..2^31-1
-    pub set WSAPOLLFD = record { fd ∈ SOCKET, events ∈ winnt.SHORT, revents ∈ winnt.SHORT }
-    repr WSAPOLLFD c(fd, events, revents)
     pub set WSAQUERYSETA = record { dwSize ∈ minwindef.DWORD, lpszServiceInstanceName ∈ basetsd.ULONG_PTR, lpServiceClassId ∈ basetsd.ULONG_PTR, lpVersion ∈ basetsd.ULONG_PTR, lpszComment ∈ basetsd.ULONG_PTR, dwNameSpace ∈ minwindef.DWORD, lpNSProviderId ∈ basetsd.ULONG_PTR, lpszContext ∈ basetsd.ULONG_PTR, dwNumberOfProtocols ∈ minwindef.DWORD, lpafpProtocols ∈ basetsd.ULONG_PTR, lpszQueryString ∈ basetsd.ULONG_PTR, dwNumberOfCsAddrs ∈ minwindef.DWORD, lpcsaBuffer ∈ basetsd.ULONG_PTR, dwOutputFlags ∈ minwindef.DWORD, lpBlob ∈ basetsd.ULONG_PTR }
     repr WSAQUERYSETA c(dwSize, lpszServiceInstanceName, lpServiceClassId, lpVersion, lpszComment, dwNameSpace, lpNSProviderId, lpszContext, dwNumberOfProtocols, lpafpProtocols, lpszQueryString, dwNumberOfCsAddrs, lpcsaBuffer, dwOutputFlags, lpBlob)
     pub set WSASERVICECLASSINFOA = record { lpServiceClassId ∈ basetsd.ULONG_PTR, lpszServiceClassName ∈ basetsd.ULONG_PTR, dwCount ∈ minwindef.DWORD, lpClassInfos ∈ basetsd.ULONG_PTR }
@@ -96,7 +94,6 @@ module windows/winsock2 {
     pub fn WSAEnumNameSpaceProvidersA(lpdwBufferLength ∈ minwindef.DWORD inout, lpnspBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where lpdwBufferLength <= len(lpnspBuffer) { host expr call WSAEnumNameSpaceProvidersA(&lpdwBufferLength, lpnspBuffer) stdcall lib "ws2_32" }
     pub fn WSAEnumNameSpaceProvidersExA(lpdwBufferLength ∈ minwindef.DWORD inout, lpnspBuffer ∈ Array(0..255) inout) (r ∈ minwindef.INT) where lpdwBufferLength <= len(lpnspBuffer) { host expr call WSAEnumNameSpaceProvidersExA(&lpdwBufferLength, lpnspBuffer) stdcall lib "ws2_32" }
     pub fn WSAGetServiceClassNameByClassIdA(lpServiceClassId ∈ guiddef.GUID, lpszServiceClassName ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout) (r ∈ minwindef.INT) where lpdwBufferLength <= len(lpszServiceClassName) { host expr call WSAGetServiceClassNameByClassIdA(&lpServiceClassId, lpszServiceClassName, &lpdwBufferLength) stdcall lib "ws2_32" }
-    pub fn WSAPoll(fdArray ∈ WSAPOLLFD inout, fds ∈ minwindef.ULONG, timeout ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call WSAPoll(&fdArray, fds, timeout) stdcall lib "ws2_32" }
     pub INCL_WINSOCK_API_PROTOTYPES = 1
     pub INCL_WINSOCK_API_TYPEDEFS = 0
     pub WINSOCK_VERSION = 514
@@ -347,6 +344,7 @@ module windows/winsock2 {
 // left out, a handle of the program's written again through a pointer: WSAProviderConfigChange
 // left out, a pointer whose direction the header does not say: __WSAFDIsSet
 // left out, a table of WSABUF, and a C table here is of bytes: WSARecv, WSARecvFrom, WSASend, WSASendTo
+// left out, a table of WSAPOLLFD, and a C table here is of bytes: WSAPoll
 // left out, a table of handles: WSAWaitForMultipleEvents
 // left out, characters, and the header does not say where they end: WSAAsyncGetServByPort
 // left out, it answers an address: gethostbyaddr, gethostbyname, getprotobyname, getprotobynumber, getservbyname, getservbyport, inet_ntoa

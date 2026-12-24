@@ -20,3 +20,6 @@ winsock2.send	back		x
 wininet.InternetCombineUrlA	back		x
 wininet.InternetCanonicalizeUrlA	back		x
 icmpapi.IcmpSendEcho	back		x
+securitybaseapi.DuplicateToken	sal	DuplicateTokenHandle _Out_	x
+securitybaseapi.DuplicateTokenEx	sal	phNewToken _Out_	x
+winsock2.WSAPoll	sal	fdArray _Inout_updates_(fds)	x

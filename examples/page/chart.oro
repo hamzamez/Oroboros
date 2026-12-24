@@ -1,0 +1,92 @@
+// Bars of the numbers a person types, drawn again as they are typed: the tallest is as high
+// as the canvas allows and the others in proportion, each with its number over it, above a
+// dashed line at the mean. The page is chart.html beside this file:
+//
+//   oro build -target=browser -o=chart.mjs examples/page/chart.oro
+use browser
+use browser/CanvasRenderingContext2D as cx
+use browser/CanvasTextAlign
+use browser/document
+use browser/EventTarget
+use browser/HTMLCanvasElement
+use browser/HTMLInputElement
+
+most = 24          // bars, and no more
+wide = 400         // the canvas, chart.html's
+floor = 200        // where the bars stand
+high = 180         // the tallest
+
+// a whole number as the canvas takes it
+fn f(n ∈ -2^31..2^31-1) (F64) { round(F64, n) }
+
+fn min(x, y) { if x < y { x } else { y } }
+fn max(x, y) { if x < y { y } else { x } }
+
+// The numbers in a text, whatever stands between them, each at most 9999.
+fn read(s ∈ String, a ∈ Array(0..9999) inout) (0..most) where len(a) == most {
+    b = utf8_encode(s)
+    loop i = 0, n = 0, v = 0, digits = false {
+        i < len(b) && n < most -> {
+            d = b[i]
+            if 48 <= d && d <= 57 { again(i + 1, n, min(9999, v * 10 + d - 48), true) } else {
+                if digits { a[n] := v }
+                again(i + 1, if digits { n + 1 } else { n }, 0, false)
+            }
+        }
+        digits && n < most -> { a[n] := v; n + 1 }
+        else -> n
+    }
+}
+
+fn draw(c ∈ browser.CanvasRenderingContext2D, numbers ∈ String, colour ∈ String) () {
+    var a := array { 0 : i ∈ 0..most-1 }
+    n = read(numbers, a)
+    (top, sum) = loop i = 0, top = 1, sum = 0 {
+        i < n -> again(i + 1, max(top, a[i]), sum + a[i])
+        else -> (top, sum)
+    }
+    cx.clearRect(c, 0, 0, wide, floor + 20)
+    cx.set_textAlign(c, CanvasTextAlign.center())
+    cx.set_font(c, "12px sans-serif")
+    cx.set_fillStyle(c, colour)
+    if n > 0 {
+        step = wide / n
+        loop i = 0 {
+            i < n -> {
+                h = a[i] * high / top
+                cx.fillRect(c, f(i * step + step / 8), f(floor - h), f(step - step / 4), f(h))
+                cx.fillText(c, decimal(a[i]), f(i * step + step / 2), f(floor - h - 4))
+                again(i + 1)
+            }
+            else -> ()
+        }
+        mean = round(F64, floor - round(F64, (sum * high) ÷ (n * top)))
+        cx.setLineDash(c, array { 4, 4 })
+        cx.beginPath(c)
+        cx.moveTo(c, 0, mean)
+        cx.lineTo(c, wide, mean)
+        cx.stroke(c)
+    }
+}
+
+fn context(id ∈ String) (Option(browser.CanvasRenderingContext2D)) {
+    try 'some(e) = document.getElementById(id), 'some(k) = `browser.as`(browser.HTMLCanvasElement)(e), 'some(v) = HTMLCanvasElement.getContext(k, "2d") {
+        `browser.as`(browser.CanvasRenderingContext2D)(v)
+    }
+}
+
+fn input(id ∈ String) (Option(browser.HTMLInputElement)) {
+    try 'some(e) = document.getElementById(id) { `browser.as`(browser.HTMLInputElement)(e) }
+}
+
+fn start() (Option(())) {
+    try 'some(c) = context("chart"), 'some(numbers) = input("numbers"), 'some(colour) = input("colour") {
+        show = fn() { draw(c, HTMLInputElement.value(numbers), HTMLInputElement.value(colour)) }
+        show()
+        EventTarget.addEventListener(numbers, "input", fn(_) { show() })
+        EventTarget.addEventListener(colour, "input", fn(_) { show() })
+        'some(())
+    }
+}
+
+export fn main() { ignore(start()) }

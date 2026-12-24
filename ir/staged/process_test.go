@@ -572,6 +572,11 @@ export fn main() () receive 0..99 {
     loop i = 0 { i == 2 -> (); else -> { send(m[i], i + 1); again(i + 1) } }`+tail, 20), "6")
 	only(t, "a table", runs(t, head+`    t = array { a, b }
     loop i = 0 { i == 2 -> (); else -> { send(t[i], i + 1); again(i + 1) } }`+tail, 20), "6")
+	const round = head + `    c = loop i = 0, p = b { i == 2 -> p; else -> { send(p, 3); again(i + 1, a) } }
+    ignore(c)` + tail
+	only(t, "a loop's variable", runs(t, round, 20), "12")
+	refused(t, "a loop's variable of two sets", strings.Replace(round, "again(i + 1, a)", "again(i + 1, self)", 1),
+		"a loop's variable is a value, Address(0..9), and a back edge brings a value, Address(0..99): a value is of one sort")
 	refused(t, "two sets in one", head+`    var m := map(5)
     m[0] := a
     m[1] := self

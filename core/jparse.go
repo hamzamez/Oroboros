@@ -3372,6 +3372,9 @@ func (p *parser) loopUnlined() (Expr, error) {
 				"so that every path out of the loop is one of its arms (ADR 0015)", line)
 		}
 	}
+	if len(l.Vars) == 0 && !slices.ContainsFunc(l.Arms, func(a LoopArm) bool { _, value := a.Body.(Expr); return !value }) {
+		return nil, fmt.Errorf("line %d: a loop of no variable that never says `again` is no loop: write what its arms choose as a `case`", line)
+	}
 	for _, arm := range l.Arms {
 		if arm.Guard != nil && strays(arm.Guard) {
 			return nil, strayAgain(line)

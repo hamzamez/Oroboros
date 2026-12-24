@@ -150,8 +150,9 @@ func (e *ev) loop(t Loop, en *env) Val {
 		}
 		body := &region{Region: &ir.Region{}, many: true}
 		var xs, cs []exit
-		gen := func(v Val) Val {
+		gen := func(v, first Val) Val {
 			as := atoms(v)
+			enter := atoms(first)
 			out := make([]Val, len(as))
 			for i, a := range as {
 				out[i] = a
@@ -159,11 +160,16 @@ func (e *ev) loop(t Loop, en *env) Val {
 					p := e.b.Fresh()
 					body.Params = append(body.Params, p)
 					out[i] = dyn{p}
+					if d, ok := enter0(enter, i, len(as)); ok { // an address is of the set of the one it enters with, which every back edge is asked for (loopSort)
+						if _, is := core.AddressOf(e.hostTy[d.v]); is && !PlantAddressSetForgotten {
+							e.hostTy[p], e.sorts[p] = e.hostTy[d.v], e.sorts[d.v]
+						}
+					}
 				}
 			}
 			return with(v, out)
 		}
-		leaves := gen(state)
+		leaves := gen(state, opened(tup{vs: inits}))
 		now := closed(leaves)
 		// a loop variable is shown by its binder's name in a message (`p * p`, not `… * …`)
 		if vs, ok := now.(tup); ok && len(vs.vs) == len(t.Params) {
@@ -186,7 +192,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 		outer := e.nloc
 		for id := 1; id <= outer; id++ {
 			if v, ok := store[id]; ok {
-				held[id] = gen(v)
+				held[id] = gen(v, e.store[id])
 			}
 		}
 		snap := e.snap()
@@ -305,6 +311,15 @@ func (e *ev) loop(t Loop, en *env) Val {
 		}
 		return v
 	}
+}
+
+// enter0 is the i-th of the values a loop enters with, where they are as many as its variables.
+func enter0(enter []Val, i, n int) (dyn, bool) {
+	if len(enter) != n {
+		return dyn{}, false
+	}
+	d, ok := enter[i].(dyn)
+	return d, ok
 }
 
 // ownAtEntry are the places that enter the loop holding a value and that a back edge brings back as a buffer's version: each is

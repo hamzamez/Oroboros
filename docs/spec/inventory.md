@@ -35,12 +35,12 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 204 words of the core**, and j.md §1.4's keywords.
+**Result: 206 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 175 |
-| `recorded` — only research, a result document or code comments | 24 |
+| `specified` — a spec states it | 176 |
+| `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
 | `undocumented` | 0 |
@@ -92,6 +92,7 @@ text), D's output, and the module loader's dispatch.
 | `result` | specified — the value, named inside `ensures`; J names the result in the header, `(r ∈ U)` | [postconditions.md](postconditions.md) |
 | `variant` | specified — closed, finite, non-recursive, with type arguments; J writes `set S(T) = 'a ∪ 'c(T)` | [sums.md](sums.md), [data.md](data.md) |
 | `success` | specified — a variant's role marker, `(success c)`, J's `success 'c` after the union: the constructor `try` continues on; reserved as a constructor name | [errors.md](errors.md) §2 |
+| `instance` | recorded — the reader's own mark on the variant it makes of a set whose constructors carry sets of their own, the sets it was made at (`core/process.go`, `SetsSuffix`), so a set may name itself through an address; no source file spells it | [messages-research.md](../messages-research.md) §10 |
 | `relevant` | specified — a variant's role marker, `(relevant)`, J's `relevant`: a value of the type must be used; reserved as a constructor name | [errors.md](errors.md) §2, §7 |
 | `module`, `use`, `export` | specified — the same words in J; `export` the entry points (ADR 0078); `module` in a target too | [modules.md](modules.md) |
 | `logic` | specified — D's mark of the definitions that are the logic's, `(logic spec f …)` and `(logic lemma L …)`; J writes both `fn`, a function that calls itself and a proof `fn L(x ∈ S) () where φ ensure ψ { steps }` (ADR 0230, 0268) | [claims.md](claims.md) |
@@ -117,6 +118,7 @@ text), D's output, and the module loader's dispatch.
 | `case` | specified — the same word in J; expanded in `Load` | [sums.md](sums.md) |
 | `try` | specified — the exception monad's bind, J's `try p = e { body }`, `(try (ok x) e body)`; expands to `case` in `Load`, on a variant marked `success` | [errors.md](errors.md) |
 | `expect` | specified — total, J's `expect p = e else why`, `(expect (ok x) e why body)`: continues on the marked success and crashes with `why` on every other constructor, through `abandon`; expands to `case` in `Load` | [errors.md](errors.md) §8 |
+| `receive` | specified — in a header, the set of messages the function's process takes, J's `() receive M`; in a body, the next message one of its arms takes, `receive { p -> e }` | [processes.md](processes.md) §1 |
 | `spread` | specified — `(spread xs)`, J's `f(xs...)`, passes a table as a variadic call's list; the sole argument after the fixed ones; rewritten by the loader, so nothing below it sees one | [variadic.md](variadic.md) |
 | `ignore` | specified — !_A : A → 1, `ignore(e)`: runs e's effects and has the unit as its value, the one way to discard a value of a `(relevant)` type; erased by the reducer (the eliminator with a constant body, by the terminal object's universal property), so no target sees it | [errors.md](errors.md) §7.3 |
 | `loop`, `again` | specified — the same words in J | [ADR 0015](../decisions/0015-loop-and-again.md), [iteration.md](iteration.md) |

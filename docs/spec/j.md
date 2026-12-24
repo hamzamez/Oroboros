@@ -146,7 +146,7 @@ assert use module provides pub export axiom true false`.
 
 **Contextual**, keywords only in the clause positions the grammar gives them, identifiers everywhere
 else: `where ensure invariant pure index variadic throws inout out as host expr stmt call stdcall import lib checked
-comma_ok success relevant calls ordered ctx`; `notation` before a name and an open parenthesis where a declaration begins, a notation's
+comma_ok success relevant calls ordered ctx receive`; `notation` before a name and an open parenthesis where a declaration begins, a notation's
 definition (ADR 0251); `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
 model's data words (`repr word pair niche narrow segment big limbs divide emulated double scalar shift wrap backend link build artifact data
@@ -436,7 +436,7 @@ case_expr   ::= "case" expr? "{" ( arm NL )+ "}"
 arm         ::= pattern ( "if" expr )? "->" expr       with a scrutinee
               | expr "->" expr                         without one: a guard
               | "else" "->" expr
-loop_expr   ::= "loop" ( ident "=" expr ),+ ( "invariant" formula )? "{" ( loop_arm NL )+ "}"
+loop_expr   ::= "loop" ( ident "=" expr ),* ( "invariant" formula )? "{" ( ( loop_arm NL )+ | block_body ) "}"
 loop_arm    ::= ( expr | "else" ) "->" tail
 tail        ::= expr | "again" "(" expr,* ")"
               | "{" ( statement NL )* tail "}"
@@ -451,7 +451,8 @@ pattern     ::= "_" | ident | literal | ( ident "." )? tag ( "(" pattern,* ")" )
 - **One arm grammar** for `case` (ADR 0056 item 2): with a scrutinee an arm is a pattern with an optional
   guard; with none, `case { … }` is the guarded choice and an arm is a guard. `else` is the last arm.
 - **A loop's variables are definitional**, bound at entry and at each `again` by application (ADR 0055):
-  `loop i = 0, s = 0 { … }`. Its arms are guards over them; `again(…)` is positional and appears only in
+  `loop i = 0, s = 0 { … }`; with none, `loop { … }`, its state is (). Its arms are guards over them, or it is a block that
+  says `again` in its tail, the one arm `else`: `loop n = 0 { receive { 'add(k) -> again(n + k) } }`; `again(…)` is positional and appears only in
   a tail (abstract.md W3). An invariant is optional, `invariant I`, absent meaning ⊤. It is a claim
   decided at the loop by Hoare's rule: I(z⃗) on the initial values, and I(x⃗′) at every `again` assuming
   I and the arm's guard; then I holds at every iteration and is assumed in the body. Its variables are

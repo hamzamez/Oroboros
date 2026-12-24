@@ -102,3 +102,31 @@ func TestAGuardedChoicesLastArmIsElse(t *testing.T) {
 		t.Errorf("an else alone is a choice: %v", err)
 	}
 }
+
+// A LOOP'S BODY MAY HAVE NO GUARD: a block that says `again` in its tail is the one arm `else`, and a loop may have no variable, its state (). What says no `again` is no loop's body, and is refused as the arm
+// it is not.
+func TestALoopsBodyMayHaveNoGuard(t *testing.T) {
+	read := func(src string) (string, error) {
+		x, err := ReadTerm(src)
+		if err != nil {
+			return "", err
+		}
+		return x.String(), nil
+	}
+	bare, err := read("loop i = n { if lt(i, 3) { i } else { again(sub(i, 1)) } }")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if arm, err := read("loop i = n { else -> { if lt(i, 3) { i } else { again(sub(i, 1)) } } }"); err != nil || arm != bare {
+		t.Errorf("read apart, %v:\n%s\n%s", err, bare, arm)
+	}
+	if _, err := read("loop { if lt(n, 3) { n } else { again() } }"); err != nil {
+		t.Errorf("a loop of no variable: %v", err)
+	}
+	if _, err := read("loop i = n { add(i, 1) }"); err == nil || !strings.Contains(err.Error(), `where "->" was expected`) {
+		t.Errorf("a body that never goes round: %v", err)
+	}
+	if _, err := read("loop i = n { again(i, 1) }"); err == nil || !strings.Contains(err.Error(), "again takes 1 argument(s)") {
+		t.Errorf("again of another arity: %v", err)
+	}
+}

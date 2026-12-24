@@ -1378,8 +1378,10 @@ func HasProcesses(f *Func) bool {
 	found := false
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			n, _ := opOf(&r.Stmts[i])
-			found = found || n != "" && !strings.HasPrefix(n, "#raw")
+			switch n, _ := opOf(&r.Stmts[i]); n { // a name of the compiler's own begins so too, `#raw:…`, a call's lent out
+			case core.ReceiveName, core.SelfName, core.StartName, core.SendName, core.WatchName:
+				found = true
+			}
 		}
 	})
 	return found

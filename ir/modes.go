@@ -143,6 +143,9 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		if tab, ok := c.cellOf(s.Res[0]); ok && len(s.Args) == 1 && (!PlantKeyNotMoved || c.w11) {
 			first(puts, tab)
 		}
+	case p.Kind == emit.ProcessKind && !PlantMessageLent:
+		// WHAT IS SENT, or given to a process that starts, is where no one of this function follows it: in a message, and then in another's hands. Kept, so never given back while it is read; who gives it back when
+		// it is done with is owed (processes-2026-12-24)
 	case p.Program && !PlantCallArgsEscape:
 		// A PROGRAM FUNCTION'S CALL IS THE FRAME RULE (ADR 0101): its arguments are lent it and what it answers is made here; W13 checks the callee returns no argument of its own. A text is
 		// made here where the callee makes it on every path (Prim.Made): another may answer a literal, static data, and its text is nobody's
@@ -172,6 +175,9 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		}
 	}
 }
+
+// PlantMessageLent takes what is sent for lent, as at first: it was given back at once, and the message read what came after it (TestTheProgramsOfProcesses on windows).
+var PlantMessageLent bool
 
 // PlantHostKeepsNothing takes a table a host's call may keep for one it was lent, wherever the call answers no table, as before ADR 0261: the storage is given back while the host has its address
 // (TestATableTheHostMayKeepIsNotReleased).

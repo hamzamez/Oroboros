@@ -159,7 +159,11 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	for i, a := range args {
 		hole := fmt.Sprintf("%%t%d", i+1)
 		spelled := strings.Contains(q.Form, hole)
-		q.Form = strings.ReplaceAll(q.Form, hole, tg.ty(a))
+		is := tg.ty(a)
+		if is == "" && ours { // LLVM's, the one layer whose template asks and that spells no table or map: each is an address
+			is = "ptr"
+		}
+		q.Form = strings.ReplaceAll(q.Form, hole, is)
 		// A TYPE'S IMPORT IS WHERE ITS SPELLING IS: the template that writes the set needs its package (`errors.AsType[${E}]`);
 		// one Go infers it in does not, and an unused import is Go's refusal (`hkdf.Key(${h}, …)` at H = hash.Hash)
 		if imp := hostPackage(a); spelled && imp != "" && imp != p.Import && !contains(q.TypeImports, imp) {

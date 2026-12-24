@@ -367,6 +367,8 @@ type Func struct {
 	fusedMasks map[V]bool
 	// claims is how many claims the function was made with that it owes (claimsOwed), which the decision finds again or stops. In memory only.
 	claims int
+	// Process says it is what a process does, so its crash is the process's and no operation of the target's: the scheduler's jump (RealizeOps, schedule.go). In memory only.
+	Process bool
 	// Every is given each claim not proven, where a refused program is asked for every refusal (eval/others.go); nil, the first is the function's
 	Every func(error)
 	// copies are the definitions' bodies staged in it, each at its call (copies.go). In memory only.

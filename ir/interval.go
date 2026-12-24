@@ -1441,6 +1441,10 @@ func (a *intervals) stmt(s *Stmt) {
 				ty = a.f.Types[v]
 			}
 			a.fs[v] = a.declared(ty)
+			// A MESSAGE'S INTEGER IS IN THE WORD: `send` owes it, being refused what is past it (W5), whatever set it was said to be of
+			if op, _ := opOf(s); op == core.ReceiveName && a.tg.ValueType(ty) == "int" {
+				a.fs[v].v = meetIV(a.fs[v].v, iv{lo: ei(a.tg.Word.Lo), hi: ei(a.tg.Word.Hi)})
+			}
 		}
 		// A LENT BUFFER'S LAST VERSION, b′, the call's first result: the
 		// fixpoint of its region (fn), never the operand's fact

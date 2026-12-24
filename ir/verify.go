@@ -451,6 +451,7 @@ func (v *verifier) flowDeclared(x V, want, where string) {
 
 func (v *verifier) agrees(got, want string) bool {
 	if v.p.Stage == StageP {
+		got, want = numbered(got), numbered(want) // ρ of an address is its process's name, a number: what a map's cell gives back. Whose it is was asked of the program's own sets, in IR_A
 		if subtype(v.tg, got, want) {
 			return true
 		}

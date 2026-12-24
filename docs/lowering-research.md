@@ -112,7 +112,7 @@ A target whose host cannot throw has none.
 5. **The scheduler**, on Go first, then the browser, where both free memory for us; windows after §6's first two.
 6. `watch` and the supervisor.
 
-**Built** (2026-12-24, [processes](../gauntlet/results/processes-2026-12-24.md)): 1 to 5 on Go and the browser, and `watch`. As it was built:
+**Built** (2026-12-24, [processes](../gauntlet/results/processes-2026-12-24.md)): 1 to 5 on Go, the browser and windows, and `watch`. As it was built:
 
 - **The scheduler is a function of the IR, and the program's one function** (`ir/schedule.go`): a loop over what was sent, whose body is the pieces, each written once where its entry's number leads. No runtime is linked, and a target gives one module, a table that grows (`proc/vec`: ε, push, at, take, put, size, cut).
 - *One queue is two tables*: what is sent in a turn is written to the second, and at the first's end they change places. So nothing is moved to the front, and the order is that of sending.
@@ -120,6 +120,8 @@ A target whose host cannot throw has none.
 - *What waits for a later `receive`* is in one table for the program, each linked to the next of its process, and those to be told of an end are in the same.
 - *A name is never given twice*: a row whose names are all given is no one's again.
 - *A buffer kept across a `receive`* is `take`n out of its row, the operation §6 says the IR needs, and put back finished.
+- *On windows the growing table is three words on the entry's stack* (`targets/llvm/proc.oro`), read and written where it is used; growing it, the one path seldom taken, is a function of values, which never has their address, so LLVM may keep the three in registers.
+- *What is sent is kept*: a table or a text in a message is not given back by who sent it, nor yet by who read it, so on windows a program that sends them for ever grows (§6's move, or a copy, is what is owed).
 - **Not built**: the catch of the host's own failures (§5), which end the program; a crash inside a λ given to a host, or in a table's rule; a message no arm takes, reported; a row of the dead holds its texts until it is used again.
 
 **What would show this wrong**: a process whose switch is slower than the goroutine it replaces; a program where most `receive`s leave messages behind; a host whose compiler does badly with a large switch in a loop, which the gauntlet's method would show.

@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -95,6 +96,9 @@ func realizeOnly(tg *emit.Target, f *Func, only map[string]bool) (int, error) {
 			// its form the identity and its checked form the restriction, so the
 			// checked term is its meaning, as it is where a target is read by
 			// spelling (realizeSpelled).
+			if s.Op == OCall && s.Name == "abandon" && f.Process && !PlantCrashRealized {
+				continue
+			}
 			if s.Op == OCall && err == nil {
 				if names, checked, ok := tg.RealizedNames(s.Name); ok {
 					if checked != "" && emit.IsBigOp(s.Name) && tg.IsDefinition(checked) && !PlantCallCheckUnread {
@@ -160,6 +164,9 @@ func realizeOnly(tg *emit.Target, f *Func, only map[string]bool) (int, error) {
 	}
 	return inlinePlan(tg, f, plan, fs)
 }
+
+// PlantCrashRealized makes a process's crash the target's, which ends the program (TestTheProgramsOfProcesses on windows).
+var PlantCrashRealized bool
 
 // outsideTheWord is s's first operand that is a constant, an integer held in the word, and no value of the target's words, S or U.
 func outsideTheWord(tg *emit.Target, f *Func, s *Stmt, fs []fact, konst map[V]bool) (int, bool) {
@@ -643,6 +650,29 @@ func Instance(tg *emit.Target, def string) (*Func, error) {
 	}
 	tg.Cache().Store(key, c)
 	return c, nil
+}
+
+// keepRealization makes a term of the target's a function of the program, called and not taken in: for a path seldom gone.
+func keepRealization(tg *emit.Target, def string) (string, error) {
+	c, err := Instance(tg, def)
+	if err != nil {
+		return "", err
+	}
+	name := def + "~kept"
+	if _, ok := tg.Prims.Get(name); !ok {
+		g := c.Clone()
+		g.Name = name
+		g.Walk(func(r *Region) { r.Stmts = slices.DeleteFunc(r.Stmts, func(s Stmt) bool { return IsBlockMark(&s) }) })
+		if err := ToP(tg, g); err != nil {
+			return "", err
+		}
+		g.final = true
+		calleeMu.Lock()
+		regOf(tg).callees[calleeKey{name, false}] = g
+		calleeMu.Unlock()
+		registerProgramFunc(tg, g)
+	}
+	return name, nil
 }
 
 // instanceOf names a term realization's instance in its target's Cache.

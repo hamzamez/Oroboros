@@ -271,6 +271,9 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 		slots, cbs, more := p.slots, p.cbs, false
 		f, sig, more, err = p.entry(name, irName)
 		if !more {
+			if f != nil {
+				f.Process = slices.Contains(p.started, name)
+			}
 			return f, sig, err
 		}
 		if again > 20 { // never seen but where a rule is missing, and an answer all the same

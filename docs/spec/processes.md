@@ -1,6 +1,6 @@
 # Processes
 
-Status: **built on Go and the browser** (2026-12-24, [processes](../../gauntlet/results/processes-2026-12-24.md)); on windows a program of processes is decided and refused as not made into a program yet, and so on the plain JVM. What a process means and what is refused, from [ADR 0270](../decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md), [0272](../decisions/0272-what-a-process-takes-is-said-on-its-arrow.md), [0273](../decisions/0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md) and [0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md).
+Status: **built on Go, the browser and windows** (2026-12-24, [processes](../../gauntlet/results/processes-2026-12-24.md)); on the plain JVM a program of processes is decided and refused as not made into a program. What a process means and what is refused, from [ADR 0270](../decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md), [0272](../decisions/0272-what-a-process-takes-is-said-on-its-arrow.md), [0273](../decisions/0273-a-death-is-told-to-who-watches-and-touches-no-one-else.md) and [0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md).
 A line marked † is this document's reading of what those leave unsaid, for hamza to agree to or not; §8 gathers them. The examples are programs: [examples/processes](../../examples/processes/).
 
 ## 1. What a program writes

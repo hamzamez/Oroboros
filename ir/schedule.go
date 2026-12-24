@@ -59,11 +59,19 @@ func Schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) 
 	if err := w.write(m); err != nil {
 		return nil, err
 	}
-	Canonicalize(&out)
-	if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}}); err != nil {
-		if d := os.Getenv("ORO_IRC_DIR"); d != "" { // what was written, to be read
-			os.WriteFile(filepath.Join(d, main+"-one.ir"), []byte(Print(&Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}})), 0o644)
+	// The functions the blocks of these would be made of are its own from here: what a process called is where it was called, a piece of it on either side of a cut, and the blocks are those of the target's terms.
+	out.Walk(func(r *Region) { r.Stmts = slices.DeleteFunc(r.Stmts, func(s Stmt) bool { return IsBlockMark(&s) }) })
+	regOf(tg).blocked = []*Func{&out}
+	if tg.States() { // the operations written here are the target's too
+		if _, err := RealizeOps(tg, &out); err != nil {
+			return nil, fmt.Errorf("%s: %w", main, err)
 		}
+	}
+	Canonicalize(&out)
+	if d := os.Getenv("ORO_IRC_DIR"); d != "" { // what was written, to be read
+		os.WriteFile(filepath.Join(d, main+"-one.ir"), []byte(Print(&Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}})), 0o644)
+	}
+	if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}}); err != nil {
 		return nil, fmt.Errorf("%s: its processes' one function does not verify:\n%v", main, err)
 	}
 	return &out, nil
@@ -402,6 +410,20 @@ func (w *world) vec(op, class string, args ...V) V {
 }
 
 func (w *world) push(class string, v V, xs ...V) {
+	if _, asks := w.tg.Prims.Get("proc/vec.full"); asks { // one that has no memory of its own is given it (targets/llvm/proc.oro)
+		k := w.num(int64(len(xs)))
+		w.either(w.vec("full", class, v, k), nil, func() []V {
+			grow, err := keepRealization(w.tg, "proc/vec.grow")
+			if err != nil {
+				w.fail("%v", err)
+				return nil
+			}
+			n := w.vec("size", class, v)
+			room := w.op(OAdd, w.op(OMul, n, w.num(2)), w.num(int64(4*len(xs))))
+			w.vec("hold", class, v, w.call(grow, w.vec("data", class, v), n, room), room)
+			return nil
+		}, func() []V { return nil })
+	}
 	if p := w.tg.Prims.At("proc/vec.push"); !p.Variadic { // a host that takes one at a time
 		for _, x := range xs {
 			w.vec("push", class, v, x)
@@ -961,7 +983,11 @@ func (w *world) stmt(t *doing, s Stmt, to func(V) V) {
 		return
 	}
 	s.Args = args
-	s.Store = nil
+	store := make([]V, len(s.Store))
+	for i, v := range s.Store {
+		store[i] = to(v)
+	}
+	s.Store = store
 	subs := s.Sub
 	s.Sub = nil
 	for _, sub := range subs {

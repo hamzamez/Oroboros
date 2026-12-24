@@ -3,27 +3,45 @@ package build
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE PROGRAMS OF docs/concurrency-programs.md, whole, on each target that has processes: a room each of whose members hears what one says, a sum whose workers may die at any line, and a server
 // asked more than it can do. The order things happen in is the scheduler's, one function of the program, so each target says the same.
+// Planted, on windows: what is sent lent and not kept, so given back before it is read; and a process's crash the program's.
 func TestTheProgramsOfProcesses(t *testing.T) {
-	t.Parallel()
-	for name, want := range map[string]string{
-		"room":  "1 hello\n2 hello\n2 anyone?\n",
-		"total": "4340 and 20 lines lost\n",
-		"front": "twelve are answered\nread 14\n",
-	} {
+	planted.Beside(t)
+	want := map[string]string{
+		"room":  "1 hello 2 hello 2 anyone?",
+		"total": "4340 and 20 lines lost",
+		"front": "twelve are answered read 14",
+	}
+	says := func(name, target string) (string, error) {
 		src, err := os.ReadFile(filepath.Join("..", "..", "examples", "processes", name+".oro"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, target := range []string{"go", "browser"} {
-			if got, err := runOn(t, string(src), target); err != nil || strings.ReplaceAll(got, "\r", "") != want {
-				t.Errorf("%s on %s says %q, %v, want %q", name, target, got, err, want)
+		return runOnMayFail(t, string(src), target)
+	}
+	for name := range want {
+		for _, target := range []string{"go", "browser", "windows", "windows32"} {
+			if got, err := says(name, target); err != nil || got != want[name] {
+				t.Errorf("%s on %s says %q, %v, want %q", name, target, got, err, want[name])
 			}
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, p := range []*bool{&ir.PlantMessageLent, &ir.PlantCrashRealized} {
+		*p = true
+		got, err := says("total", "windows")
+		*p = false
+		if err == nil && got == want["total"] {
+			t.Error("planted, and the sum is right still")
 		}
 	}
 }

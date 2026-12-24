@@ -594,6 +594,9 @@ func copyRegion(r *Region, m func(V) V) *Region {
 			for j := range s.Res {
 				s.Res[j] = m(s.Res[j])
 			}
+			for j := range s.Store {
+				s.Store[j] = m(s.Store[j])
+			}
 			for _, sub := range s.Sub {
 				walk(sub)
 			}

@@ -1,0 +1,37 @@
+// A table that grows, on this layer: what a program of processes keeps its messages and its processes in (docs/lowering-research.md §8), by the laws targets/go/proc.oro states. The compiler asks for it by name, no program does.
+//
+// Vec(T) is the address of three words on the entry's stack: where the elements are, how many there are, and how many it has room for. Every element is eight bytes apart, whatever T. Each operation reads and writes the three where it stands, and grow, the one function
+// here and seldom called, takes and answers values, not that address: so the address is the entry's alone, and LLVM keeps the three in registers.
+module `proc/vec` {
+    use llvm
+    use llvm/os as os
+    pub set Vec(T) = host "ptr"
+    pub fn empty(T ⊆ Any) { fn() (r ∈ Vec(T)) { host expr "${r} = alloca { ptr, i64, i64 }, align 8\nstore { ptr, i64, i64 } zeroinitializer, ptr ${r}, align 8" } }
+    pub fn size(T ⊆ Any) { fn(v ∈ Vec(T)) (r ∈ 0..2^40) { host expr "%a${#} = getelementptr inbounds i8, ${v}, i64 8\n${r} = load i64, ptr %a${#}" } }
+    pub fn cut(T ⊆ Any) { fn(v ∈ Vec(T), n ∈ 0..2^40) () { host stmt "%a${#} = getelementptr inbounds i8, ${v}, i64 8\nstore ${n}, ptr %a${#}" } }
+    pub fn at(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^40) (r ∈ T) { host expr "%p${#} = load ptr, ${v}\n%a${#} = getelementptr inbounds i64, ptr %p${#}, ${i}\n${r} = load ${T}, ptr %a${#}" } }
+    pub fn take(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^40) (r ∈ T) { host expr "%p${#} = load ptr, ${v}\n%a${#} = getelementptr inbounds i64, ptr %p${#}, ${i}\n${r} = load ${T}, ptr %a${#}" } }
+    pub fn put(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^40, x ∈ T) () { host stmt "%p${#} = load ptr, ${v}\n%a${#} = getelementptr inbounds i64, ptr %p${#}, ${i}\nstore ${x}, ptr %a${#}" } }
+    // push has room for x, which `full` was asked first
+    pub fn push(T ⊆ Any) { fn(v ∈ Vec(T), x ∈ T) () { host stmt "%p${#} = load ptr, ${v}\n%s${#} = getelementptr inbounds i8, ${v}, i64 8\n%n${#} = load i64, ptr %s${#}\n%a${#} = getelementptr inbounds i64, ptr %p${#}, i64 %n${#}\nstore ${x}, ptr %a${#}\n%m${#} = add nuw nsw i64 %n${#}, 1\nstore i64 %m${#}, ptr %s${#}" } }
+
+    // full(v, k) says v has no room for k more; hold(v, p, c) gives it the elements at p, with room for c
+    pub fn full(T ⊆ Any) { fn(v ∈ Vec(T), k ∈ 1..2^20) (r ∈ Bool) { host expr "%s${#} = getelementptr inbounds i8, ${v}, i64 8\n%n${#} = load i64, ptr %s${#}\n%c${#} = getelementptr inbounds i8, ${v}, i64 16\n%m${#} = load i64, ptr %c${#}\n%w${#} = add nuw nsw i64 %n${#}, ${k:v}\n${r} = icmp ugt i64 %w${#}, %m${#}" } }
+    pub fn data(T ⊆ Any) { fn(v ∈ Vec(T)) (ptr) { host expr "load ptr, ${v}" } }
+    pub fn hold(T ⊆ Any) { fn(v ∈ Vec(T), p ∈ ptr, c ∈ 1..2^42) () { host stmt "store ${p}, ${v}\n%c${#} = getelementptr inbounds i8, ${v}, i64 16\nstore ${c}, ptr %c${#}" } }
+
+    // the word at p, and written there
+    fn word(p ∈ ptr) (-2^63..2^63-1) { host expr "load i64, ${p}" }
+    fn write(p ∈ ptr, x ∈ -2^63..2^63-1) () { host stmt "store ${x}, ${p}" }
+
+    // The n elements at p moved to a region with room for c, and p given back: exhaustion where there is none, as at any allocation.
+    pub fn grow(p ∈ ptr, n ∈ 0..2^40, c ∈ 1..2^42) (ptr) {
+        q = if 8 * c <= os.max_bytes() { os.region_raw(8 * c) } else { llvm.trap() }
+        loop i = 0 {
+            i >= n -> ()
+            else -> { write(llvm.offset(q, 8 * i), word(llvm.offset(p, 8 * i))); again(i + 1) }
+        }
+        done = if llvm.is_null(p) { true } else { os.release(p, 8 * n) }
+        q
+    }
+}

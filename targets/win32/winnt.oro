@@ -28,7 +28,7 @@ module windows/winnt {
     }
     // the same by its C prototype, addresses, which only a target's own have: the
     // readers of what a message lends are members of it (ADR 0200, 0141)
-    pub fn MoveMemory(d ∈ ptr, s ∈ ptr, n ∈ basetsd.SIZE_T) (Bool) { host stmt call RtlMoveMemory stdcall lib "kernel32" }
+    pub fn MoveMemory(d ∈ ptr, s ∈ ptr, n ∈ basetsd.SIZE_T) () { host stmt call RtlMoveMemory stdcall lib "kernel32" }
     // what an address's terms call (lent.oro): bytes at one, and a C string at one
     pub fn Copy(d ∈ Array(0..255) inout, s ∈ ptr, n ∈ basetsd.SIZE_T) () where n <= len(d) { host stmt call RtlMoveMemory stdcall lib "kernel32" }
     pub fn lstrcpy(d ∈ Array(0..255) inout, s ∈ ptr, n ∈ LONG) (r ∈ LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
@@ -36,5 +36,5 @@ module windows/winnt {
     // RtlZeroMemory(destination, length) writes length zero bytes. winnt.h's
     // macro is memset; kernel32's export of the name is a function, so no C
     // runtime's memset is linked.
-    pub fn RtlZeroMemory(p ∈ ptr, n ∈ basetsd.SIZE_T) (Bool) { host stmt call RtlZeroMemory stdcall lib "kernel32" }
+    pub fn RtlZeroMemory(p ∈ ptr, n ∈ basetsd.SIZE_T) () { host stmt call RtlZeroMemory stdcall lib "kernel32" }
 }

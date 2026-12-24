@@ -105,6 +105,8 @@ A value. `${x}` is the argument at x, written as an expression and in parenthese
 
 `(n ∈ 0..2^63-1, r ∈ result.Result((), error))`, a result the host's call gives each. A failure the host gives as an error beside the value is one, a `Result` ([errors.md](errors.md) §4).
 
+**A `host stmt` has no value of its own.** Its result is `()`, or the set of its first argument, which is what is read after it, `Any` or ∅; another is refused where it is declared ([stmtvalue](../../gauntlet/results/stmtvalue-2026-12-24.md)).
+
 ### `throws`
 
 A method that throws is marked `throws`, its template the call alone and its result a `Result`; the target says once how such a call is run, `repr throws host expr "try { ${r}0 = ${call}; … }"` (ADR 0222), and beside it how one that answers nothing is, `repr throws host stmt "try { ${call}; ${r}0 = null; } …"`, for a

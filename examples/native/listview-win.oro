@@ -39,7 +39,7 @@ fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.
         }
         m == wm_getminmaxinfo -> {
             i = winuser.GetMinMaxInfo(m, w, l)
-            ignore(winuser.SetMinMaxInfo(m, w, l, i with { ptMinTrackSize : record { x : 400, y : i.ptMinTrackSize.y } }))
+            winuser.SetMinMaxInfo(m, w, l, i with { ptMinTrackSize : record { x : 400, y : i.ptMinTrackSize.y } })
             0
         }
         m == wm_notify -> {

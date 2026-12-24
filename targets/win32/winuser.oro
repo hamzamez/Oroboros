@@ -181,7 +181,7 @@ module windows/winuser {
     pub fn GetMinMaxInfo(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (i ∈ MINMAXINFO) where message(m, w, l) && m == 36 {
         host stmt call RtlMoveMemory(&i, l, size(i)) stdcall lib "kernel32"
     }
-    pub fn SetMinMaxInfo(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, i ∈ MINMAXINFO) (Bool) where message(m, w, l) && m == 36 {
+    pub fn SetMinMaxInfo(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, i ∈ MINMAXINFO) () where message(m, w, l) && m == 36 {
         host stmt call RtlMoveMemory(l, &i, size(i)) stdcall lib "kernel32"
     }
     // WM_COPYDATA (74), the bytes another window sends. typedef struct tagCOPYDATASTRUCT { ULONG_PTR dwData; DWORD cbData; PVOID lpData; }
@@ -196,7 +196,7 @@ module windows/winuser {
     pub fn SendCopyData(w ∈ windef.HWND, from ∈ minwindef.WPARAM, c ∈ COPYDATA) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 74, from, &c) stdcall lib "user32"
     }
-    pub fn PostQuitMessage(c ∈ minwindef.INT) (Bool) { host stmt call PostQuitMessage stdcall lib "user32" }
+    pub fn PostQuitMessage(c ∈ minwindef.INT) () { host stmt call PostQuitMessage stdcall lib "user32" }
     // BOOL PostMessageA(HWND, UINT, WPARAM, LPARAM): the message queued for the
     // window's thread, answered by its procedure when the loop dispatches it.
     pub fn PostMessageA(w ∈ Option(windef.HWND), m ∈ minwindef.UINT, wp ∈ minwindef.WPARAM, lp ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL) where 32768 <= m && m <= 49151 { host expr call PostMessageA stdcall lib "user32" }

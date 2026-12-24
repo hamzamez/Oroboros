@@ -36,14 +36,19 @@ func TestAClaimFoldsItsNumerals(t *testing.T) {
 			t.Errorf("the false invariant %s is not refused as %q: %v", inv, why, err)
 		}
 	}
+	// a sum and an order of numerals the prover's grid has too (ir/dgrid.go); a product of two is folded or is nothing
+	product := "use io\nexport fn main() () { x = round(F64, 0.75); assert x <= 0.5 * 1.5; ignore(io.print_int(1)) }\n"
+	if got, err := runOnMayFail(t, product, "go"); err != nil || strings.TrimSpace(got) != "1" {
+		t.Errorf("a product of numerals: %q (%v)", got, err)
+	}
 	if !planted.Due(t) {
 		return
 	}
 	eval.PlantLogicRationalSymbol = true
-	_, err := runOnMayFail(t, src, "go")
+	_, err := runOnMayFail(t, product, "go")
 	eval.PlantLogicRationalSymbol = false
-	if err == nil || !strings.Contains(err.Error(), "does not hold on entry") {
-		t.Errorf("with a numeral a symbol of the logic's, the entry is still proven (%v): the test cannot see the fault", err)
+	if err == nil || !strings.Contains(err.Error(), "does not follow") {
+		t.Errorf("with two numerals not multiplied, the claim is still proven (%v): the test cannot see the fault", err)
 	}
 	ir.PlantClaimArithmeticUnmoded = true
 	_, err = runOnMayFail(t, src, "go")

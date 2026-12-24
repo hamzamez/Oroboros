@@ -815,6 +815,14 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 			}
 		}
 	})
+	a.earlier = earlier(f)
+	// WHAT IS COMPUTED AGAIN IS ANOTHER NAME OF WHAT IT WAS, as a π is of its source (onevalue.go): one place, so that what a guard said of n and len(a) is said of the len(a) read after it. Its fact alone was carried, and
+	// `n <= len(a)` left len(a) - n, whose len(a) is read again, below 0 (guardname-2026-12-24). PlantComputedAgainApart.
+	if !PlantComputedAgainApart {
+		for v, w := range a.earlier {
+			a.piOf[v] = w
+		}
+	}
 	// the differences some x − y reads (relSub), the only zone entries a
 	// guard's need record
 	a.subPairs = map[[2]V]bool{}
@@ -832,7 +840,6 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 	if tg.MaxLen > 0 && tg.MaxLen < a.maxLen {
 		a.maxLen = tg.MaxLen
 	}
-	a.earlier = earlier(f)
 	a.held = ownReferences(f)
 	a.thresh = thresholds(tg, f)
 	for _, x := range f.Params {
@@ -840,6 +847,9 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 	}
 	return a
 }
+
+// PlantComputedAgainApart gives what is computed again a place of its own, as before (TestAGuardOfALengthIsOfEachReadOfIt).
+var PlantComputedAgainApart bool
 
 // premisePairs adds the differences of its arguments that a call's ensure reads to those a
 // guard's needs record.
@@ -2344,8 +2354,8 @@ func (a *intervals) assumeAs(c V, holds bool) {
 // hi − lo ∈ [0, 2⁶⁴ − 1] this way, inside the unsigned word, where the
 // intervals alone give [−2⁶⁴ + 1, 2⁶⁴ − 1], inside no word.
 func (a *intervals) assumeDiff(x, y V, rel string) {
-	if a.def[x] != nil && a.def[x].Op == OLen || a.def[y] != nil && a.def[y].Op == OLen {
-		return // a length's comparison is narrowAssumed's, on the table
+	if PlantComputedAgainApart && (a.def[x] != nil && a.def[x].Op == OLen || a.def[y] != nil && a.def[y].Op == OLen) {
+		return // a length's comparison was narrowAssumed's alone, on the table, each read of a length having its own place
 	}
 	if a.assumed == nil {
 		a.assumed = map[[2]V]iv{}

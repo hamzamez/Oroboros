@@ -11,7 +11,7 @@ A string is the free monoid Σ* on Unicode scalars (strings.md). Win32's `LPCSTR
 `const char *`, is a pointer to bytes ended by the first NUL, so a string that holds U+0000 reaches C
 as its prefix. On windows a string's bytes are followed by a NUL outside its length (llvm.md §4), so
 passing a string is the identity s ↦ s + 8. That is the C string exactly when s holds no NUL, and
-the program's manifest makes the bytes UTF-8 (llvm.md §2). Nothing stated the first condition:
+the program's manifest makes the bytes UTF-8 (llvm.md §2; not in gdi32, whose A functions Microsoft says do not follow it, seen 2026-12-24). Nothing stated the first condition:
 `CreateFileA("a\u{0}b", …)` opened `a`, a wrong answer and no refusal.
 
 ## Decision

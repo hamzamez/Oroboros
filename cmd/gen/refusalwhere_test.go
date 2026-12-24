@@ -55,6 +55,12 @@ func TestAPrivateSetIsSaidPrivate(t *testing.T) {
 			t.Errorf("%s: want it said private, got %s", set, msg)
 		}
 	}
+	// a set that is the file's first word, and its one set (the book's finding 359)
+	first := map[string]string{"p.oro": "use shapes\nexport fn f(n ∈ shapes.Side) (Int) { shapes.one() + n }\n", "shapes.oro": "set Side = 0..1000\n\npub fn one() (Int) { 1 }\n"}
+	const said = "module shapes defines the set Side and does not make it `pub`"
+	if msg := refusedAs(t, first); !strings.Contains(msg, said) {
+		t.Errorf("a file's first word: want it said private, got %s", msg)
+	}
 	if msg := refusedAs(t, of("shapes.Nope", module)); !strings.Contains(msg, "names shapes.Nope, which is no set") {
 		t.Errorf("a set the module has not: want no set, got %s", msg)
 	}
@@ -63,6 +69,12 @@ func TestAPrivateSetIsSaidPrivate(t *testing.T) {
 	}
 	if !planted.Due(t) {
 		return
+	}
+	core.PlantFirstSetUnread = true
+	msg := refusedAs(t, first)
+	core.PlantFirstSetUnread = false
+	if strings.Contains(msg, said) {
+		t.Errorf("planted: a file's first set is read still: %s", msg)
 	}
 	core.PlantPrivateSetUnsaid = true
 	defer func() { core.PlantPrivateSetUnsaid = false }()

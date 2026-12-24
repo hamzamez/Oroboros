@@ -1420,7 +1420,7 @@ export fn positive(x ∈ Small, y ∈ Small) (Bool) { x + y > 0 }
 
 <!-- gen go docs/book/code/numbers/no-interior.oro -->
 ```
-oro: positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
+oro: positive, line 3: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
 ```
 
 With decimals the compiler could hold the exact sum, because it knew the denominator. A double's

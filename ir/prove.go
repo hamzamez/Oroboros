@@ -739,7 +739,7 @@ func (x *prover) valueName(v V) string {
 	v = x.rep(v)
 	n := x.madeName(v)
 	if n == "" {
-		n = fmt.Sprintf("v%d", v)
+		n = fmt.Sprintf("v%d", x.spelled(v))
 	} else if PlantMadeObjectTimeless {
 		return n
 	}
@@ -754,6 +754,27 @@ func (x *prover) valueName(v V) string {
 	}
 	return n
 }
+
+// spelled is the first table of v's term, wherever it is made. rep's stands where what is known of it can be read, so it is made before v; a name brings no fact, and says only which value it is, and two tables of one term are
+// one value wherever each stands. `n <= len(a) && utf8_valid(a[0:n])` makes a[0:n] in an arm of its `&&`, so what it said of it was said of no table after it (guardname-2026-12-24). PlantTwinNamedApart.
+func (x *prover) spelled(v V) V {
+	if _, ok := x.tables[v]; !ok || PlantTwinNamedApart {
+		return v
+	}
+	text := x.tableText(v)
+	if text == "" {
+		return v
+	}
+	for _, w := range x.rules {
+		if x.tableText(w) == text {
+			return w
+		}
+	}
+	return v
+}
+
+// PlantTwinNamedApart names a table made in an arm by itself, and one of its term after the arm by another name, as before (TestAGuardOfASegmentIsKnown).
+var PlantTwinNamedApart bool
 
 // PlantMadeObjectTimeless names an object by what made it alone, a pure call or a table's element, whatever changed it since, as before (TestAnObjectNamedByWhatMadeItHasItsState).
 var PlantMadeObjectTimeless bool

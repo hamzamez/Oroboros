@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"go/format"
+	"go/token"
 	"maps"
 	"slices"
 	"strings"
@@ -197,6 +198,9 @@ func (tg *Target) objectHeldDef(comp, i, m string, p Prim, c CallbackSig) error 
 // promisedOf is what a header claims of its results: what it says of what it is given is the host's to its caller, that it changes and keeps none of it, and a function given
 // can do neither to a table it only reads.
 func promisedOf(p Prim) *core.Term {
+	if p.Ensures == nil {
+		return nil
+	}
 	var out *core.Term
 	for _, c := range conjuncts(p.Ensures) {
 		if slices.ContainsFunc(p.Names, func(n string) bool {
@@ -407,7 +411,7 @@ func indexed(form string) string {
 }
 
 // objectMade is the host's text of an I made of the functions at the given arguments, the clauses it needs, and the packages its types are of. In Go it is a type whose
-// methods call the functions it holds, as http.HandlerFunc; in JavaScript an object with them. One the host keeps may be asked of a value of the type it made
+// methods call the functions it holds, as http.HandlerFunc. One the host keeps may be asked of a value of the type it made
 // itself, which holds none (flag.PrintDefaults makes a zero flag.Value to see what it says): it answers zeros.
 func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text string, clauses, imports []string, err error) {
 	b, err := tg.ResolveBackend()
@@ -426,16 +430,8 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 		return m
 	}
 	hole := func(k int) string { return fmt.Sprintf("%%[%d]s", at[k]+1) }
-	switch b {
-	case "js":
-		var fs []string
-		for k, m := range ms {
-			fs = append(fs, host(m)+": "+hole(k))
-		}
-		return "{ " + strings.Join(fs, ", ") + " }", nil, nil, nil
-	case "go":
-	default:
-		return "", nil, nil, fmt.Errorf("a record of functions is given as a %s, and on target %s it is not built: it is Go's and JavaScript's", core.ShowSet(of), tg.Name)
+	if b != "go" {
+		return "", nil, nil, fmt.Errorf("a record of functions is given as a %s, and on target %s it is not built: it is Go's, whose interfaces ask for it", core.ShowSet(of), tg.Name)
 	}
 	name := ""
 	for _, w := range strings.FieldsFunc(strings.TrimPrefix(of, "go/"), func(r rune) bool { return r == '/' || r == '.' }) {
@@ -447,19 +443,51 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 		}
 		return tg.ty(ty)
 	}
-	var fields, params, holds, methods, holes []string
+	if kept {
+		name += "Kept"
+	}
+	named := func(n string, taken ...string) string { // a name of the program's or the host's as Go's, `type` none of them
+		if !token.IsIdentifier(n) || slices.Contains(taken, n) {
+			return n + "_"
+		}
+		return n
+	}
+	var fields, methods, holes []string
 	for k, m := range ms {
 		c := tg.Callbacks[objectClaim(of, m, false)]
-		var ps, as, rs []string
+		var ts, ps, as, rs []string
 		for j, t := range c.Types {
-			as = append(as, fmt.Sprintf("a%d", j+1))
-			ps = append(ps, as[j]+" "+see(t))
+			n := named(core.Spell(c.Params[j]), "o")
+			if !token.IsIdentifier(n) {
+				n = fmt.Sprintf("a%d", j+1)
+			}
+			ts, as, ps = append(ts, see(t)), append(as, n), append(ps, n+" "+see(t))
 		}
 		for j, t := range AnswerSets(c.Result) {
-			rs = append(rs, fmt.Sprintf("r%d %s", j+1, see(t)))
+			if r := see(t); kept {
+				rs = append(rs, fmt.Sprintf("r%d %s", j+1, r))
+			} else {
+				rs = append(rs, r)
+			}
 		}
-		f, sig := fmt.Sprintf("f%d", k+1), "("+strings.Join(ps, ", ")+") ("+strings.Join(rs, ", ")+")"
-		fields, params, holds, holes = append(fields, f+" func"+sig), append(params, f+" func"+sig), append(holds, f), append(holes, hole(k))
+		answers := strings.Join(rs, ", ")
+		if len(rs) > 1 || kept && len(rs) > 0 {
+			answers = "(" + answers + ")"
+		}
+		h := host(m)
+		f := named(strings.ToLower(h[:1]) + h[1:])
+		if f == h {
+			f += "_"
+		}
+		plain := make([]string, 0, len(rs))
+		for _, t := range AnswerSets(c.Result) {
+			plain = append(plain, see(t))
+		}
+		gives := strings.Join(plain, ", ")
+		if len(plain) > 1 {
+			gives = "(" + gives + ")"
+		}
+		fields, holes = append(fields, f+" func("+strings.Join(ts, ", ")+") "+gives), append(holes, hole(k))
 		body := "o." + f + "(" + strings.Join(as, ", ") + ")"
 		if len(rs) > 0 {
 			body = "return " + body
@@ -467,19 +495,12 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 		if kept {
 			body = "if o." + f + " == nil {\nreturn\n}\n" + body
 		}
-		methods = append(methods, "func (o *"+name+"Object) "+host(m)+sig+" {\n"+body+"\n}")
+		methods = append(methods, "func (o *"+name+") "+h+"("+strings.Join(ps, ", ")+") "+answers+" {\n"+body+"\n}")
 	}
-	if kept {
-		name += "Kept"
-		for k := range methods {
-			methods[k] = strings.Replace(methods[k], strings.TrimSuffix(name, "Kept")+"Object", name+"Object", 1)
-		}
-	}
-	text = "func " + name + "(" + strings.Join(params, ", ") + ") *" + name + "Object {\nreturn &" + name + "Object{" + strings.Join(holds, ", ") + "}\n}\n\ntype " +
-		name + "Object struct {\n" + strings.Join(fields, "\n") + "\n}\n\n" + strings.Join(methods, "\n\n")
+	text = "type " + name + " struct {\n" + strings.Join(fields, "\n") + "\n}\n\n" + strings.Join(methods, "\n\n")
 	out, err := format.Source([]byte("package p\n\n" + text))
 	if err != nil {
 		return "", nil, nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
 	}
-	return name + "(" + strings.Join(holes, ", ") + ")", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, nil
+	return "&" + name + "{" + strings.Join(holes, ", ") + "}", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, nil
 }

@@ -273,7 +273,10 @@ func (p *printer) form(q emit.Prim) string {
 // helped names a helper of a template's by its program, two of which may be of one package.
 func (p *printer) helped(text, name string) string {
 	of := "oro" + p.tg.Printed().GoUnit + name
-	return strings.ReplaceAll(strings.ReplaceAll(text, name+"(", of+"("), name+"Object", of+"Object") // and the type of one that makes an object (emit/object.go)
+	if token.IsExported(name) { // an object's type (emit/object.go)
+		return regexp.MustCompile(`\b`+name+`\b`).ReplaceAllLiteralString(text, of)
+	}
+	return strings.ReplaceAll(text, name+"(", of+"(")
 }
 
 // ofUnit names a declaration of the package's by its program.

@@ -22,18 +22,10 @@ func (e *ev) overObjects(name string, p emit.Prim, as []Val) (string, emit.Prim,
 			continue
 		}
 		of := p.Args[i]
-		for _, l := range r.labels {
-			if !slices.Contains(ms, l) {
-				e.refuse("%s is given a record with %s, and %s has no such method: its methods are %s", core.ShowName(name), l, core.ShowSet(of), strings.Join(ms, ", "))
-			}
-		}
+		e.isObject(r, of, core.ShowName(name)+" is given")
 		fs := make([]Val, len(ms))
 		for k, m := range ms {
-			at := slices.Index(r.labels, m)
-			if at < 0 {
-				e.refuse("%s is given a record with no %s, and %s has one: a program's own is a record of all its methods, %s", core.ShowName(name), m, core.ShowSet(of), strings.Join(ms, ", "))
-			}
-			f := r.vs[at]
+			f := r.vs[slices.Index(r.labels, m)]
 			if g, ok := f.(clo); ok {
 				g.into = e.tg.LentTo(of, m)
 				f = g
@@ -49,6 +41,25 @@ func (e *ev) overObjects(name string, p emit.Prim, as []Val) (string, emit.Prim,
 		name, p = q, e.tg.Prims.At(q)
 	}
 	return name, p, as
+}
+
+// isObject asks that a record be an object of the interface: a function for each of its methods, and no more.
+func (e *ev) isObject(r rec, of, where string) {
+	ms := e.tg.Objects[of]
+	for _, l := range r.labels {
+		if !slices.Contains(ms, l) {
+			e.refuse("%s a record with %s, and %s has no such method: a program's own is a record of its methods, %s", where, l, core.ShowSet(of), strings.Join(ms, ", "))
+		}
+	}
+	for _, m := range ms {
+		k := slices.Index(r.labels, m)
+		if k < 0 {
+			e.refuse("%s a record with no %s, and %s has one: a program's own is a record of all its methods, %s", where, m, core.ShowSet(of), strings.Join(ms, ", "))
+		}
+		if ty := e.setOfVal(r.vs[k]); ty != "" && ty != "a function" {
+			e.refuse("%s a record whose %s is %s, and %s of %s is a function: `%s : fn(…) { … }`", where, m, ty, m, core.ShowSet(of), m)
+		}
+	}
 }
 
 // intoPlaces makes of each table a function is lent to write (`p ∈ Array(0..255) inout` in the header of the method it is) a place, which its calls lend on, and gives the places.

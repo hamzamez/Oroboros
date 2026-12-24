@@ -200,6 +200,10 @@ var PlantOneNameTwoPackages bool
 // GoHelper is the name of the function a Go template's import clause writes, `import "unicode/utf8" "func text(s string) string { … }"`, or "" of a package's path: the text is the program's own function,
 // written once, and the template calls it by that name.
 func GoHelper(clause string) string {
+	if rest, ok := strings.CutPrefix(clause, "type "); ok { // or of the type of an object's, its methods after it (object.go)
+		name, _, _ := strings.Cut(rest, " ")
+		return name
+	}
 	rest, ok := strings.CutPrefix(clause, "func ")
 	if !ok {
 		return ""

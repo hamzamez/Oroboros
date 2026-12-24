@@ -53,6 +53,7 @@ module go/flag {
     pub set Flag = host "*flag.Flag"
     pub set FlagSet = host "*flag.FlagSet"
     pub set Value = host "flag.Value"
+    repr Value record { String, Set }
     repr Flag niche host expr "%s == nil"
     // a Value that also answers what it holds, as Go's any: every one the package makes is, asked by go.as(flag.Value, flag.Getter)(v)
     pub set Getter = host "flag.Getter"
@@ -114,7 +115,7 @@ module go/flag {
     pub fn StringVar(p ∈ StringPtr, name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) () { host stmt "flag.StringVar(${p}, ${name}, ${value}, ${usage})" import "flag" }
     pub fn DurationVar(p ∈ DurationPtr, name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) () { host stmt "flag.DurationVar(${p}, ${name}, time.Duration(${value}), ${usage})" import "flag" "time" }
     // a flag of a Value of Go's, which is kept: Parse calls its Set
-    pub fn Var(value ∈ `go/flag`.Value, name ∈ bytestring, usage ∈ bytestring) () { host stmt "flag.Var(${value}, ${name}, ${usage})" import "flag" }
+    pub fn Var(value ∈ `go/flag`.Value ordered, name ∈ bytestring, usage ∈ bytestring) () { host stmt "flag.Var(${value}, ${name}, ${usage})" import "flag" }
     // a flag read by p's own UnmarshalText, value written in p at once. Go panics where p is no pointer, or value's type is not what p points at
     pub fn TextVar(p ∈ `go/encoding`.TextUnmarshaler, name ∈ bytestring, value ∈ `go/encoding`.TextMarshaler, usage ∈ bytestring) () {
         host stmt "flag.TextVar(${p}, ${name}, ${value}, ${usage})" import "flag"

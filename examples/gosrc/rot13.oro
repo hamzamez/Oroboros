@@ -1,0 +1,20 @@
+// Go's own exercise on io.Reader: a reader that turns each letter of another by thirteen places. The reader is a record of the one function io asks of it, given to io.Copy
+// where an io.Reader is taken (ADR 0284). What Read is to answer is its header's: no more bytes than the table holds, which here is what the source answered.
+use go/io
+use go/io/Reader
+use go/os
+use go/strings
+use result
+
+fn turned(b ∈ 0..255) (0..255) {
+    case { b >= 97 && b <= 122 -> (b - 97 + 13) % 26 + 97; b >= 65 && b <= 90 -> (b - 65 + 13) % 26 + 65; else -> b }
+}
+
+export fn main() {
+    source = strings.NewReader("Lbh penpxrq gur pbqr!\n")
+    ignore(io.Copy(os.Stdout(), record { Read : fn(p) {
+        (n, r) = Reader.Read(source, p)
+        loop i = 0 { i < n -> { p[i] := turned(p[i]); again(i + 1) }; else -> () }
+        (n, r)
+    } }))
+}

@@ -390,6 +390,14 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			e.ofSize(w, ty, where)
 		}
 	case rec:
+		if _, ok := e.tg.Objects[ty]; ok && e.logic == nil { // an interface's object (object.go)
+			where := core.ShowName(def) + "'s " + core.ShowName(param) + " is given"
+			if def == "" || def == core.ClaimDef {
+				where = "this is"
+			}
+			e.isObject(w, ty, where)
+			return v
+		}
 		if core.IsRecord(ty) {
 			if e.logic == nil {
 				e.labels(w, ty, "")

@@ -1,0 +1,23 @@
+// A flag of the program's own: `-every 60`, a number of seconds from 1 to 3600, which flag refuses with the program's reason where it is not. flag.Value is an interface of two methods, and
+// here a record of two functions over one `var` (ADR 0284). The flag package keeps it, so `every` is the program's own for as long as it runs.
+use go/flag
+use go/errors
+use go/fmt
+use go/strconv
+use result
+
+export fn main() {
+    var every := 5
+    flag.Var(record {
+        String : fn() { strconv.Itoa(every) },
+        Set : fn(s) {
+            (n, r) = strconv.Atoi(s)
+            case r {
+                result.'ok(_) if n >= 1 && n <= 3600 -> { every := n; result.'ok(()) }
+                else -> result.'err(errors.New("want 1 to 3600 seconds"))
+            }
+        }
+    }, "every", "seconds between two runs")
+    flag.Parse()
+    ignore(fmt.Println("every ", every))
+}

@@ -36,11 +36,19 @@ module js/Math {
 }
 
 module js/JSON {
+    use result
+
     pub fn stringify(a ∈ Any) (String) pure { host expr "JSON.stringify(${a})" }
     pub fn stringify2(a ∈ Any, b ∈ Any, c ∈ Any) (String) pure {
         host expr "JSON.stringify(${a}, ${b}, ${c})"
     }
-    pub fn parse(a ∈ String) (Any) pure { host expr "JSON.parse(${a})" }
+    // a text that is no JSON throws a SyntaxError
+    pub fn parse(a ∈ String) (result.Result(Any, js.Error)) throws { host expr "JSON.parse(${a})" }
+}
+
+module js/Error {
+    pub fn name(self ∈ js.Error) (String) { host expr "${self}.name" }
+    pub fn message(self ∈ js.Error) (String) { host expr "${self}.message" }
 }
 
 module js/Object {

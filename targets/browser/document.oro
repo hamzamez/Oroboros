@@ -1,4 +1,5 @@
 module browser/document {
+    use result
     pub fn rootElement() (Option(browser.SVGSVGElement)) { host expr "document.rootElement" }
     pub fn startViewTransition() (browser.ViewTransition) { host expr "document.startViewTransition()" }
     pub fn startViewTransition1(callbackOptions ∈ browser.ViewTransitionUpdateCallback) (browser.ViewTransition) { host expr "document.startViewTransition(${callbackOptions})" }
@@ -165,8 +166,8 @@ module browser/document {
     pub fn replaceChildren_Strings(nodes ∈ Array(String)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.replaceChildren(...${nodes})" }
     pub fn moveBefore(node ∈ browser.Node, child ∈ browser.Node) () { host stmt "document.moveBefore(${node}, ${child})" }
     pub fn moveBefore_null(node ∈ browser.Node) () { host stmt "document.moveBefore(${node}, null)" }
-    pub fn querySelector(selectors ∈ String) (Option(browser.Element)) { host expr "document.querySelector(${selectors})" }
-    pub fn querySelectorAll(selectors ∈ String) (browser.NodeList) { host expr "document.querySelectorAll(${selectors})" }
+    pub fn querySelector(selectors ∈ String) (result.Result(Option(browser.Element), js.Error)) throws { host expr "document.querySelector(${selectors})" }
+    pub fn querySelectorAll(selectors ∈ String) (result.Result(browser.NodeList, js.Error)) throws { host expr "document.querySelectorAll(${selectors})" }
     pub fn createExpression(expression ∈ String) (browser.XPathExpression) { host expr "document.createExpression(${expression})" }
     pub fn createExpression2(expression ∈ String, resolver ∈ browser.XPathNSResolver) (browser.XPathExpression) { host expr "document.createExpression(${expression}, ${resolver})" }
     pub fn createExpression2_null(expression ∈ String) (browser.XPathExpression) { host expr "document.createExpression(${expression}, null)" }

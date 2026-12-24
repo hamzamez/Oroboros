@@ -36,6 +36,8 @@ module js {
     // type is the word (integers-boundary §5): `Int` is ℤ, and no host
     // function takes all of it
     pub set Word = -9007199254740991..2^53-1
+    // what a host call throws: a TypeError, a page's DOMException and every other is one (ECMA-262 20.5), its name saying which
+    pub set Error = host "Error"
     // ---- THE CRASH (spec/errors.md §8, §9): crash : E → 0, ending the process
     // with the reason. The language's `abandon`, stated in realize.oro; it never
     // returns, so the IR ends its region with `unreachable`.

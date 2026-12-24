@@ -37,7 +37,9 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 	if members < 8000 {
 		t.Fatalf("%d members: the rows are not the web's", members)
 	}
-	drafted := t.TempDir()
+	top := t.TempDir()
+	drafted := filepath.Join(top, "targets")
+	copyDir(t, filepath.Join(root, "lib"), filepath.Join(top, "lib"))
 	for _, of := range []string{"js", "theory"} {
 		copyDir(t, filepath.Join(root, "targets", of), filepath.Join(drafted, of))
 	}
@@ -57,7 +59,8 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 	}
 	draft, tg := load(drafted), load(filepath.Join(root, "targets"))
 	prose, differs := threeColumns(t, "prose"), threeColumns(t, "differs")
-	for _, e := range checkPage(tg, draft, prose) {
+	answers, lines := answersOf(t, filepath.Join(root, "targets")), answersOf(t, drafted)
+	for _, e := range checkPage(tg, draft, prose, answers, lines) {
 		t.Error(e)
 	}
 	for _, e := range checkTypeScript(pg.Disagree, differs) {
@@ -73,7 +76,7 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 			t.Fatalf("%s: no %s", what, name)
 		}
 		tg.SetPrim(name, f(p))
-		if len(checkPage(tg, draft, prose)) == 0 {
+		if len(checkPage(tg, draft, prose, answers, lines)) == 0 {
 			t.Errorf("%s: accepted, the check cannot fail", what)
 		}
 		tg.SetPrim(name, p)
@@ -98,20 +101,26 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 	as.Name = declOf(raw)
 	tg.DeletePrim(raw)
 	tg.SetPrim(as.Name, as)
-	if len(checkPage(tg, draft, prose)) == 0 {
+	if len(checkPage(tg, draft, prose, answers, lines)) == 0 {
 		t.Error("a null dropped: accepted, the check cannot fail")
 	}
 	tg.DeletePrim(as.Name)
 	tg.SetPrim(raw, null)
 	gone, _ := tg.Prims.Get(add)
 	tg.DeletePrim(add)
-	if len(checkPage(tg, draft, prose)) == 0 {
+	if len(checkPage(tg, draft, prose, answers, lines)) == 0 {
 		t.Error("a member not declared: accepted, the check cannot fail")
 	}
 	tg.SetPrim(add, gone)
-	if len(checkPage(tg, draft, map[string][2]string{"Node.nodeName throws": {"-", "it does not"}})) == 0 {
+	if len(checkPage(tg, draft, map[string][2]string{"Node.nodeName throws": {"-", "it does not"}}, answers, lines)) == 0 {
 		t.Error("a sentence no declaration has: accepted, the check cannot fail")
 	}
+	was := answers["Document.querySelector"]
+	answers["Document.querySelector"] = "result.Result(browser.Element, js.Error)"
+	if len(checkPage(tg, draft, prose, answers, lines)) == 0 {
+		t.Error("a null dropped of a call that throws: accepted, the check cannot fail")
+	}
+	answers["Document.querySelector"] = was
 	// TypeScript's: a member it does not answer so, and a difference that is none
 	rows["dom"] = strings.Replace(rows["dom"], "\tElement? getElementById(", "\tEvent? getElementById(", 1)
 	if less, err := webidl.Evidence(rows); err != nil {
@@ -139,7 +148,7 @@ func browserRows(t *testing.T) map[string]string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if n := strings.TrimSuffix(filepath.Base(f), ".tsv"); n != "prose" && n != "differs" {
+		if n := strings.TrimSuffix(filepath.Base(f), ".tsv"); !strings.HasPrefix(n, "prose") && n != "differs" {
 			out[n] = string(b)
 		}
 	}
@@ -148,12 +157,17 @@ func browserRows(t *testing.T) map[string]string {
 
 // threeColumns are the rows a person wrote: prose.tsv's, a declaration and what it says, where the standard does, its sentence; differs.tsv's, a member, which account is right, why.
 func threeColumns(t *testing.T, file string) map[string][2]string {
-	b, err := os.ReadFile(filepath.Join(root, "gauntlet", "stdlib", "browser", file+".tsv"))
-	if err != nil {
-		t.Fatal(err)
+	files, _ := filepath.Glob(filepath.Join(root, "gauntlet", "stdlib", "browser", file+"*.tsv"))
+	all := ""
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		all += string(b)
 	}
 	out := map[string][2]string{}
-	for i, line := range strings.Split(string(b), "\n") {
+	for i, line := range strings.Split(all, "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
@@ -193,8 +207,33 @@ func checkTypeScript(disagree map[string]string, differs map[string][2]string) (
 	return errs
 }
 
+// answersOf are what each declaration of a folder says it answers, as it is written.
+func answersOf(t *testing.T, dir string) map[string]string {
+	files, err := filepath.Glob(filepath.Join(dir, "browser", "*.oro"))
+	if err != nil || len(files) == 0 {
+		t.Fatal(err, "no file")
+	}
+	out := map[string]string{}
+	head := regexp.MustCompile("^    pub fn `?([^`(]+)`?\\(.*?\\) \\((.*?)\\)(?: pure| throws| where .*| ensure .*)* \\{ host")
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mod := ""
+		for _, line := range strings.Split(string(b), "\n") {
+			if m, ok := strings.CutPrefix(line, "module "); ok {
+				mod = strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(m, "browser"), "/"), " {")
+			} else if m := head.FindStringSubmatch(line); m != nil {
+				out[strings.TrimPrefix(mod+"."+m[1], ".")] = m[2]
+			}
+		}
+	}
+	return out
+}
+
 // checkPage compares what is written with what the lines give, declaration by declaration: an interface's own, what it takes from one above it being that one's.
-func checkPage(tg, draft *emit.Target, prose map[string][2]string) (errs []error) {
+func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, lines map[string]string) (errs []error) {
 	bad := func(f string, a ...any) { errs = append(errs, fmt.Errorf(f, a...)) }
 	used := map[string]bool{}
 	names := map[string]bool{}
@@ -260,6 +299,9 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string) (errs []error
 			bad("%s takes %v, and its line's %v", m, h.Args, d.Args)
 		}
 		say("throws", h.Throws)
+		if a, l := answers[m], lines[m]; h.Throws && a != "result.Result("+l+", js.Error)" { // what is missing is in no word of a raw declaration, so it is asked of the text
+			bad("%s answers %q, and its line's %q: a call that throws answers result.Result(%s, js.Error)", m, a, l, l)
+		}
 		say("pure", h.Pure && !d.Pure)
 		if d.Pure && !h.Pure {
 			bad("%s is pure by its line", m)

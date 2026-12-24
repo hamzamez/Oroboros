@@ -1,0 +1,42 @@
+// How many elements of a page a selector names, asked as it is typed. A selector is a text
+// that a person writes, so it may be none: the browser then throws, and the page says why
+// and keeps the last count. The page is find.html beside this file:
+//
+//   oro build -target=browser -o=find.mjs examples/page/find.oro
+use browser
+use browser/document
+use browser/Document
+use browser/EventTarget
+use browser/HTMLInputElement
+use browser/Node
+use browser/NodeList
+use js/Error
+use result
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+fn count(selector ∈ String) (result.Result(0..2^32-1, js.Error)) {
+    try result.'ok(l) = document.querySelectorAll(selector) { result.'ok(NodeList.length(l)) }
+}
+
+fn ask(selector ∈ String) () {
+    case count(selector) {
+        result.'ok(n) -> { say("count", decimal(n)); say("why", "") }
+        result.'err(e) -> say("why", Error.name(e))
+    }
+}
+
+export fn main() {
+    case document.getElementById("selector") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
+            'none -> ()
+            'some(box) -> EventTarget.addEventListener(box, "input", fn(_) { ask(HTMLInputElement.value(box)) })
+        }
+    }
+}

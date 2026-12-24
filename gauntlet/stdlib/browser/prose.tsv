@@ -1,1 +1,5 @@
 # What a declaration says that its line does not, by the standard's own sentence: the declaration and what it says, where the sentence is, the sentence. What it says is throws, pure, answers or promises.
+Document.querySelector throws	https://dom.spec.whatwg.org/#scope-match-a-selectors-string	If s is failure, then throw a "SyntaxError" DOMException.
+document.querySelector throws	https://dom.spec.whatwg.org/#scope-match-a-selectors-string	If s is failure, then throw a "SyntaxError" DOMException.
+Document.querySelectorAll throws	https://dom.spec.whatwg.org/#scope-match-a-selectors-string	If s is failure, then throw a "SyntaxError" DOMException.
+document.querySelectorAll throws	https://dom.spec.whatwg.org/#scope-match-a-selectors-string	If s is failure, then throw a "SyntaxError" DOMException.

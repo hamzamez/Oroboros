@@ -343,6 +343,7 @@ func groups(ms []Member) (out [][]Member) {
 
 // prelude is what every declaration stands on: what a page's `any` is, and a promise.
 const prelude = `axiom Any ⊆ browser.Value
+axiom browser.DOMException ⊆ js.Error
 module browser {
     // VALUE is what the standards call any: whatever a page can hold. Each set is below it, and a member of it is asked what it is: an interface's by its prototype, as.
     pub set Value = host "any"

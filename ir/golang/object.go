@@ -31,6 +31,9 @@ type object struct {
 // PlantObjectOfClosures writes each as a struct of functions, as first built (TestAnObjectIsATypeOfItsOwn).
 var PlantObjectOfClosures bool
 
+// PlantFieldsAsFound names an object's fields as they were before the loops shared their variables (TestAnObjectOverALoopsResult).
+var PlantFieldsAsFound bool
+
 // findObjects gives by each call its objects, by each function's value its object, and by each cell the object it lies in.
 func (p *printer) findObjects() {
 	p.objects, p.method, p.cellIn = map[*ir.Stmt][]*object{}, map[ir.V]*object{}, map[ir.V]*object{}
@@ -116,6 +119,16 @@ func (p *printer) objectAt(o *object, form string) string {
 	p.rename = map[ir.V]string{}
 	for v, n := range was {
 		p.rename[v] = n
+	}
+	// a value is the variable it is held in by now: a loop's result, found as its own value, has become the loop's variable (merge.oro's tables)
+	if !PlantFieldsAsFound {
+		var held []ir.V
+		for _, v := range o.fields {
+			if r := p.pl.Res(v); !slices.Contains(held, r) {
+				held = append(held, r)
+			}
+		}
+		o.fields = held
 	}
 	for _, v := range o.fields {
 		p.rename[v] = "o." + p.name(v)

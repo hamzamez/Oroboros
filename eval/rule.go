@@ -140,8 +140,14 @@ func reached(v Val, seen map[*env]bool, ls map[int]bool) {
 	}
 }
 
+// PlantConstantTextIndexed asks the constant of a rule for its value at i, as before (TestAnEntryIsOfItsTablesKind).
+var PlantConstantTextIndexed bool
+
 // ruleAt is t's value at i: its λ staged at i among the places as they were where t was made.
 func (e *ev) ruleAt(t rule, i Val) Val {
+	if c, ok := t.f.(lit); ok && !PlantConstantTextIndexed { // k ↦ c, and c may be a text, which indexed is refused
+		return c
+	}
 	if t.at == nil || e.logic != nil {
 		return e.apply(t.f, []Val{i})
 	}

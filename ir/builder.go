@@ -145,7 +145,7 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 		for j, r := range declared {
 			if n > 0 && !claimSorts(tg, f.Results[j], r) {
 				return nil, fmt.Errorf("%s: its header declares result %s, and the body yields %s",
-					core.ShowName(name), core.ShowSet(r), core.ShowSet(f.Results[j]))
+					core.ShowName(name), core.ShowSet(r), setSaid(f.Results[j]))
 			}
 		}
 		for j, r := range declared {
@@ -256,6 +256,9 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	inline map[string]bool) (emit.BigPlan, *Legality, error) {
 	f.remember() // one who asks for facts is given the last analysis's where nothing changed f since (lastfacts.go)
 	f.unstated = sig == nil || sig.Unstated
+	if err := checkKinds(tg, f); err != nil {
+		return emit.BigPlan{}, nil, err
+	}
 	rereads(tg, f)
 	slotSets(tg, f)
 	if err := checkMapKeys(tg, f); err != nil {

@@ -69,6 +69,9 @@ type verifier struct {
 	dbl     map[V]bool        // the double word's intermediates (ADR 0103, W14)
 	// unimplied, where it is set, is given each π its arm's guard does not imply, in place of a complaint (dropUnimplied)
 	unimplied func(pi Pi)
+	// wrong, where it is set, is told each value that flows where another kind is taken, cur the statement it flows into, nil at a terminator (operand.go)
+	wrong func(x V, want, where string)
+	cur   *Stmt
 }
 
 type litKey struct {
@@ -428,6 +431,9 @@ func (v *verifier) quotientInWord(t, d V) bool {
 // the language type it realizes (spec §4.2).
 func (v *verifier) flow(x V, want, where string) {
 	if !v.agrees(v.ty(x), want) {
+		if v.wrong != nil {
+			v.wrong(x, want, where)
+		}
 		v.add("W5: %%%d is %s and flows into %s, which is %s", x, v.ty(x), where, want)
 	}
 }
@@ -955,6 +961,10 @@ func (v *verifier) terminator(r *Region, c ctx) [][]V {
 	case TBranch:
 		v.use(r.Cond, "a branch")
 		if !v.agrees(v.ty(r.Cond), "bool") {
+			if v.wrong != nil {
+				v.cur = nil
+				v.wrong(r.Cond, "bool", "a condition")
+			}
 			v.add("W5: a branch on %%%d, which is %s", r.Cond, v.ty(r.Cond))
 		}
 		then, els := c, c
@@ -1003,6 +1013,7 @@ var sigma = map[Op][2]int{
 var subs = map[Op]int{OIf: 2, OLoop: 1, OTabulate: 1, OFn: 1}
 
 func (v *verifier) stmt(s *Stmt) {
+	v.cur = s
 	where := "(" + s.Op.String() + " …)"
 	for _, a := range s.Args {
 		v.use(a, where)

@@ -1,0 +1,70 @@
+// merge FILE...: THE LINES OF SORTED FILES IN ONE ORDER, each file read once, a line of each held at a time.
+//
+// THE ALGEBRA. Sorted sequences under the merge are a commutative monoid, the empty one its unit; k of them are merged by taking the least of their k first lines, again and again. The least of k is what a heap answers, and
+// putting another line in its place costs log₂ k comparisons, so n lines cost n · log₂ k (Knuth, The Art of Computer Programming, volume 3, §5.4.1).
+//
+// The heap is Go's own, container/heap, which has no elements: it is five functions over an object of the program's, here the numbers of the files, one before another where its line is.
+//
+//   oro run examples/lines/merge.oro -- a.txt b.txt c.txt
+use go/fmt
+use go
+use go/os
+use go/bufio
+use go/bufio/Scanner
+use go/container/heap
+use order
+use result
+
+most = 64 // files at a time
+
+export fn main() {
+    args = os.Args()
+    if len(args) < 2 || len(args) > most { ignore(fmt.Println("merge: 1 to 63 files are given")) } else { merge(array { reader(args[i + 1]) : i ∈ 0..len(args)-2 }) }
+}
+
+fn merge(from) {
+    var line := array { "" : _ ∈ 0..most-1 }
+    var q := array { 0 : _ ∈ 0..most-1 }
+    var n := 0
+    h = record {
+        Len  : fn() { n },
+        Less : fn(i, j) { order.compare_strings(line[q[i]], line[q[j]]) < 0 },
+        Swap : fn(i, j) { t = q[i]; q[i] := q[j]; q[j] := t },
+        Push : fn(_) { () },
+        Pop  : fn() { n := n - 1; go.value(q[n]) }
+    }
+    loop i = 0 {
+        i < len(from) && n < most -> {
+            if more(from[i]) { line[i] := go.text(Scanner.Text(from[i])); q[n] := i; n := n + 1 } else { () }
+            again(i + 1)
+        }
+        else -> ()
+    }
+    heap.Init(h)
+    loop {
+        n > 0 -> {
+            f = q[0]
+            ignore(fmt.Println(line[f]))
+            if f < len(from) && more(from[f]) { line[f] := go.text(Scanner.Text(from[f])); heap.Fix(h, 0) } else { ignore(heap.Pop(h)) }
+            again()
+        }
+        else -> ()
+    }
+}
+
+// whether a file has a line more: a line too long for the reader, or a file that stops being read, is not its end
+fn more(from) {
+    if Scanner.Scan(from) { true } else {
+        case Scanner.Err(from) {
+            result.'ok(_)  -> false
+            result.'err(_) -> abandon("merge: a file is not read to its end")
+        }
+    }
+}
+
+fn reader(name) {
+    case os.Open(name) {
+        result.'ok(f)  -> bufio.NewScanner(f)
+        result.'err(_) -> abandon("merge: a file does not open")
+    }
+}

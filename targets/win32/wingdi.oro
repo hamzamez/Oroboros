@@ -54,6 +54,16 @@ module windows/wingdi {
     pub fn TextOutA(d ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, s ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(s) <= 2^31-1 ensure s' == s && s' ↦ _ && d' ↦ _ {
         host expr call TextOutA(d, x, y, s, len(s)) stdcall lib "gdi32"
     }
+
+    // DWORD GetRegionData(HRGN hrgn, DWORD nCount, LPRGNDATA lpRgnData), a region as disjoint rectangles: 32 bytes of header, their number at 8, then 16 bytes a rectangle, left, top, right and bottom. The answer is the bytes
+    // written, 0 where it fails, as it does where the table is too short; GetRegionData_null is given none and answers how many there are.
+    pub fn GetRegionData(h ∈ minwindef.HRGN, n ∈ minwindef.DWORD, b ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where n <= len(b) ensure r <= n { host expr call GetRegionData stdcall lib "gdi32" }
+    pub fn GetRegionData_null(h ∈ minwindef.HRGN) (r ∈ minwindef.DWORD) { host expr call GetRegionData(h, 0, NULL) stdcall lib "gdi32" }
+
+    // the extent of all of s in the font selected, its height the font's
+    pub fn GetTextExtentPoint32A(d ∈ windef.HDC, s ∈ Array(0..255)) (size ∈ windef.SIZE, r ∈ minwindef.BOOL) where len(s) <= 2^31-1 ensure s' == s && s' ↦ _ && d' ↦ _ {
+        host expr call GetTextExtentPoint32A(d, s, len(s), &size) stdcall lib "gdi32"
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wingdi {
@@ -196,7 +206,6 @@ module windows/wingdi {
     pub fn GetPolyFillMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetPolyFillMode stdcall lib "gdi32" }
     pub fn GetRasterizerCaps(lpraststat ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpraststat) <= 2^32-1 { host expr call GetRasterizerCaps(lpraststat, len(lpraststat)) stdcall lib "gdi32" }
     pub fn GetRandomRgn(hdc ∈ windef.HDC, hrgn ∈ minwindef.HRGN, i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetRandomRgn stdcall lib "gdi32" }
-    pub fn GetRegionData(hrgn ∈ minwindef.HRGN, lpRgnData ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpRgnData) <= 2^32-1 { host expr call GetRegionData(hrgn, len(lpRgnData), lpRgnData) stdcall lib "gdi32" }
     pub fn GetRgnBox(hrgn ∈ minwindef.HRGN) (lprc ∈ windef.RECT, r ∈ minwindef.INT) { host expr call GetRgnBox(hrgn, &lprc) stdcall lib "gdi32" }
     pub fn GetStockObject(i ∈ minwindef.INT) (r ∈ Option(windef.HGDIOBJ)) { host expr call GetStockObject stdcall lib "gdi32" niche NULL }
     pub fn GetStretchBltMode(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetStretchBltMode stdcall lib "gdi32" }
@@ -205,8 +214,7 @@ module windows/wingdi {
     pub fn GetTextAlign(hdc ∈ windef.HDC) (r ∈ minwindef.UINT) { host expr call GetTextAlign stdcall lib "gdi32" }
     pub fn GetTextColor(hdc ∈ windef.HDC) (r ∈ windef.COLORREF) { host expr call GetTextColor stdcall lib "gdi32" }
     pub fn GetTextExtentPointA(hdc ∈ windef.HDC, lpString ∈ Array(0..255)) (lpsz ∈ windef.SIZE, r ∈ minwindef.BOOL) where len(lpString) <= 2^31-1 ensure lpString' == lpString { host expr call GetTextExtentPointA(hdc, lpString, len(lpString), &lpsz) stdcall lib "gdi32" }
-    pub fn GetTextExtentPoint32A(hdc ∈ windef.HDC, lpString ∈ Array(0..255)) (psizl ∈ windef.SIZE, r ∈ minwindef.BOOL) where len(lpString) <= 2^31-1 ensure lpString' == lpString { host expr call GetTextExtentPoint32A(hdc, lpString, len(lpString), &psizl) stdcall lib "gdi32" }
-    pub fn GetTextExtentExPointA(hdc ∈ windef.HDC, lpszString ∈ Array(0..255), cchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT, lpnDx ∈ Option(ptr)) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cchString >= 0 && cchString <= len(lpszString) ensure lpszString' == lpszString { host expr call GetTextExtentExPointA(hdc, lpszString, cchString, nMaxExtent, &lpnFit, lpnDx, &lpSize) stdcall lib "gdi32" }
+    pub fn GetTextExtentExPointA(hdc ∈ windef.HDC, lpszString ∈ Array(0..255), cchString ∈ minwindef.INT, nMaxExtent ∈ minwindef.INT, lpnDx ∈ Option(ptr)) (lpnFit ∈ minwindef.INT, lpSize ∈ windef.SIZE, r ∈ minwindef.BOOL) where cchString >= 0 && cchString <= len(lpszString) ensure lpszString' == lpszString && lpszString' ↦ _ { host expr call GetTextExtentExPointA(hdc, lpszString, cchString, nMaxExtent, &lpnFit, lpnDx, &lpSize) stdcall lib "gdi32" }
     pub fn GetTextCharset(hdc ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call GetTextCharset stdcall lib "gdi32" }
     pub fn GetTextCharsetInfo(hdc ∈ windef.HDC, lpSig ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.INT) { host expr call GetTextCharsetInfo stdcall lib "gdi32" }
     pub fn GetFontLanguageInfo(hdc ∈ windef.HDC) (r ∈ minwindef.DWORD) { host expr call GetFontLanguageInfo stdcall lib "gdi32" }

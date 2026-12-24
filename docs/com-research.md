@@ -34,7 +34,7 @@ export fn main() {
 }
 ```
 
-One object is asked for two of its interfaces, each step may fail, and nothing says `Release`. In C it is some forty lines, a third of them giving back what the steps before took. `said`, a failure's text by `FormatMessageA`, and `text`, UTF-16 to a text, are two small definitions that are not there yet.
+One object is asked for two of its interfaces, each step may fail, and nothing says `Release`. In C each step that fails must give back what the steps before took. `said`, a failure's text by `FormatMessageA`, and `text`, UTF-16 to a text, are two small definitions that are not there yet.
 
 ## 2. What was tried
 
@@ -150,21 +150,20 @@ And a call of the program's may be entered again during another, as a window's p
 ADR 0284's record, with nothing new to write. XmlLite reads its input from an `ISequentialStream`, which a program can be:
 
 ```oro
-reader = try XmlLite.CreateXmlReader()
-IXmlReader.SetInput(reader, record {
+try reader = xmllite.CreateXmlReader(), _ = IXmlReader.SetInput(reader, record {
     Read  : fn(pv) { … the next bytes of standard input into pv, and how many … },
-    Write : fn(pv) { (0, 'err(E_NOTIMPL)) }
-})
+    Write : fn(pv) { (0, winerror.E_NOTIMPL) }
+}) { … }
 ```
 
 Each function owes its method's header, read from the other side. The generated object is the address of `{ table, count, what the functions capture }`, the table a constant. **Its first three methods are the compiler's**: `QueryInterface` answers the interfaces of its `repr … com` lines and `IUnknown`, so it keeps §3's laws by being made; `AddRef` and `Release` count, and at 0 the captures die, each by its kind, as what is in any container does.
 
 So the count answers what a kept object could not on windows: *who gives it back*. The host does, by the last `Release`. An object that answers an object ([answered-objects-research](answered-objects-research.md) §5, which waits for this) is the same thing again. A cell the functions write must still be `main`'s.
-What is kept and never released is a cycle, an object whose captures hold the host's object that holds it. COM leaks it in every language, and a person breaks it with the host's own `Unadvise` or `SetInput('none)`.
+What is never released is a cycle, an object whose captures hold the host's object that holds it. COM leaks it in every language, and a person breaks it with the host's own `Unadvise` or `SetInput('none)`.
 
 ## 8. What the compiler lacks
 
-1. **`ensure p ↦ _` of a result written through `&p`.** A few lines, wanted by any Win32 function too.
+1. **`ensure p ↦ _` of a result written through `&p`.** Wanted by any Win32 function too.
 2. **A gift that passes through a variant is still owed**: §2's last line, a leak accepted. W19 loses it at the join.
 3. **A call through an address**: `call self->F(…)`, on both triples.
 4. **`repr T com …`**, and from it the slots, `of`, the base's methods.

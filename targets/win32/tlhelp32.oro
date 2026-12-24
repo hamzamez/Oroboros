@@ -23,6 +23,7 @@ module windows/tlhelp32 {
     pub fn Heap32ListNext(hSnapshot ∈ winnt.HANDLE, lphl ∈ HEAPLIST32 inout) (r ∈ minwindef.BOOL) { host expr call Heap32ListNext(hSnapshot, &lphl) stdcall lib "kernel32" }
     pub fn Heap32First(lphe ∈ HEAPENTRY32 inout, th32ProcessID ∈ minwindef.DWORD, th32HeapID ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) { host expr call Heap32First(&lphe, th32ProcessID, th32HeapID) stdcall lib "kernel32" }
     pub fn Heap32Next(lphe ∈ HEAPENTRY32 inout) (r ∈ minwindef.BOOL) { host expr call Heap32Next(&lphe) stdcall lib "kernel32" }
+    pub fn Toolhelp32ReadProcessMemory(th32ProcessID ∈ minwindef.DWORD, lpBaseAddress ∈ basetsd.ULONG_PTR, lpBuffer ∈ Array(0..255) inout, cbRead ∈ basetsd.SIZE_T) (lpNumberOfBytesRead ∈ basetsd.SIZE_T, r ∈ minwindef.BOOL) where cbRead <= len(lpBuffer) { host expr call Toolhelp32ReadProcessMemory(th32ProcessID, lpBaseAddress, lpBuffer, cbRead, &lpNumberOfBytesRead) stdcall lib "kernel32" }
     pub fn Process32First(hSnapshot ∈ winnt.HANDLE) (lppe ∈ PROCESSENTRY32, r ∈ minwindef.BOOL) { host expr call Process32First(hSnapshot, &lppe) stdcall lib "kernel32" }
     pub fn Process32Next(hSnapshot ∈ winnt.HANDLE) (lppe ∈ PROCESSENTRY32, r ∈ minwindef.BOOL) { host expr call Process32Next(hSnapshot, &lppe) stdcall lib "kernel32" }
     pub fn Thread32First(hSnapshot ∈ winnt.HANDLE) (lpte ∈ THREADENTRY32, r ∈ minwindef.BOOL) { host expr call Thread32First(hSnapshot, &lpte) stdcall lib "kernel32" }
@@ -43,5 +44,4 @@ module windows/tlhelp32 {
     pub LF32_FREE = 2
     pub LF32_MOVEABLE = 4
 }
-// left out, a pointer to what the header does not say: Toolhelp32ReadProcessMemory
 // left out, a pointer whose direction the header does not say: Module32FirstW, Module32NextW, Process32FirstW, Process32NextW

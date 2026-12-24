@@ -209,3 +209,66 @@ webservices.WS_XML_WRITER_OUTPUT	head		webservices.h: WS_XML_WRITER_BUFFER_OUTPU
 webservices.WS_SECURITY_KEY_HANDLE	head		webservices.h: WS_RAW_SYMMETRIC_SECURITY_KEY_HANDLE and others begin with it, and its one field says which is given
 winhttp.WinHttpSendRequest	is	lpOptional _Reserved_	its page: "This buffer must remain available until the request handle is closed or the call to WinHttpReceiveResponse has completed"
 winhttp.WinHttpSendRequest	where	dwOptionalLength == 0	its page: "This buffer must remain available until the request handle is closed or the call to WinHttpReceiveResponse has completed"
+# ODBC: a word of the machine, whose 32-bit header spells it with #define; and what a statement writes later.
+sqltypes.SQLLEN	word		sqltypes.h: outside _WIN64, `#define SQLLEN SQLINTEGER`, of four bytes
+sqltypes.SQLULEN	word		sqltypes.h: outside _WIN64, `#define SQLULEN SQLUINTEGER`, of four bytes
+sql.SQLBindCol	later	StrLen_or_Ind	its page: a deferred output buffer, which a later call reads or writes
+sql.SQLBindParam	later	StrLen_or_Ind	its page: a deferred buffer, which a later call reads or writes
+sql.SQLSetParam	later	StrLen_or_Ind	its page: a deferred buffer, which a later call reads or writes
+sqlext.SQLBindParameter	later	pcbValue	its page: a deferred buffer, which a later call reads or writes
+sql.SQLSetDescRec	later	StringLength	its page: a deferred output buffer, which a later call reads or writes
+sqlext.SQLParamOptions	later	pirow	its page: a deferred buffer, which a later call reads or writes
+sql.SQLSetConnectOption	left	its value may be an address, held as a number	SQLSetConnectAttr's page, which took its place: the value may be a pointer to a character string
+sqlucode.SQLSetConnectOptionA	left	its value may be an address, held as a number	SQLSetConnectAttr's page, which took its place: the value may be a pointer to a character string
+sql.SQLSetStmtOption	left	its value may be an address, held as a number	SQLSetConnectAttr's page, which took its place: the value may be a pointer to a character string
+sqlext.SQLExtendedFetch	left	a table of as many statuses as the rows asked, which SAL does not tie to them	its page: without RowStatusArray what follows is undefined
+sqlucode.SQLDriverConnectA	is	hwnd _In_opt_	SQLDriverConnect's page: "or a null pointer if either the window handle is not applicable or if SQLDriverConnect will not present any dialog boxes"
+sql.SQLColumns	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLConnect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLExecDirect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLPrepare	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLSetCursorName	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLSpecialColumns	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLStatistics	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sql.SQLTables	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLDriverConnect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLBrowseConnect	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLColumnPrivileges	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLForeignKeys	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLPrimaryKeys	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLProcedureColumns	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLProcedures	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlext.SQLTablePrivileges	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLConnectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLExecDirectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLPrepareA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLSetCursorNameA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLColumnsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLSpecialColumnsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLStatisticsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLTablesA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLDriverConnectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLBrowseConnectA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLColumnPrivilegesA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLForeignKeysA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLPrimaryKeysA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLProcedureColumnsA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLProceduresA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+sqlucode.SQLTablePrivilegesA	back		ODBC's "Allocating and Freeing Buffers": "If a buffer is not deferred, it need only exist for the duration of the call", and "Deferred Buffers": those are SQLBindCol's and SQLBindParameter's
+# An address a process is asked about, its own or another's, which the host checks and reads through the kernel: a number.
+memoryapi.ReadProcessMemory	number	lpBaseAddress	its page: "The base address in the specified process", and "Before any data transfer occurs, the system verifies that all data in the base address and memory of the specified size is accessible for read access, and if it is not accessible the function fails"
+tlhelp32.Toolhelp32ReadProcessMemory	number	lpBaseAddress	its page: "The base address in the specified process", and "Before transferring any data, the system verifies that all data in the base address and memory of the specified size is accessible for read access… Otherwise, the function fails"
+tlhelp32.Toolhelp32ReadProcessMemory	is	lpBuffer _Out_writes_bytes_(cbRead)	its page: "[out]", and cbRead "The number of bytes to read from the specified process"
+tlhelp32.Toolhelp32ReadProcessMemory	is	lpNumberOfBytesRead _Out_	its page: "The number of bytes copied to the specified buffer. If this parameter is NULL, it is ignored"
+memoryapi.VirtualQuery	number	lpAddress	its page: "the base address of the region of pages to be queried"; one past the highest fails with ERROR_INVALID_PARAMETER
+memoryapi.VirtualQueryEx	number	lpAddress	its page: "the base address of the region of pages to be queried"; one past the highest fails with ERROR_INVALID_PARAMETER
+memoryapi.QueryVirtualMemoryInformation	number	VirtualAddress	its page: "The address of the region of pages to be queried"
+psapi.K32GetMappedFileNameA	number	lpv	its page: "The address to be verified"
+psapi.K32GetDeviceDriverBaseNameA	number	ImageBase	its page: "The load address of the device driver", which EnumDeviceDrivers gives
+psapi.K32GetDeviceDriverFileNameA	number	ImageBase	its page: "The load address of the device driver"
+winternl.NtQueryInformationProcess	is	ProcessInformation _Inout_updates_bytes_(ProcessInformationLength)	its page: ProcessInformationLength is "The size of the buffer pointed to by the ProcessInformation parameter, in bytes"
+winternl.NtQueryInformationProcess	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional
+winternl.NtQueryInformationThread	is	ThreadInformation _Inout_updates_bytes_(ThreadInformationLength)	its page: ThreadInformationLength is "The size of the buffer pointed to by the ThreadInformation parameter, in bytes"
+winternl.NtQueryInformationThread	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional
+winternl.NtQuerySystemInformation	is	SystemInformation _Inout_updates_bytes_(SystemInformationLength)	its page: SystemInformationLength is "The size of the buffer pointed to by the SystemInformation parameter, in bytes"
+winternl.NtQuerySystemInformation	is	ReturnLength _Out_opt_	its page: "A pointer to a variable in which the function returns the size of the requested information", optional

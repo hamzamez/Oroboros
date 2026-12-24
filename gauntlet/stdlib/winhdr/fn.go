@@ -615,6 +615,11 @@ func (d *decl) parameter(i int) {
 	if slices.Contains(m.claimsOf(d.mod+"."+d.row.Name, "later"), d.fn.Params[i].Name) {
 		out("memory the host writes after the call has answered")
 	}
+	if slices.Contains(m.claimsOf(d.mod+"."+d.row.Name, "number"), d.fn.Params[i].Name) { // an address the host asks a process about and checks, its own or another's: nothing of a program's is lent
+		d.add(n, m.ref(d.mod, "basetsd", "ULONG_PTR"))
+		d.arg(n)
+		return
+	}
 	null := func() {
 		if k := d.param(strings.Trim(dir.Count, "( )")); dir.Counted && (dir.In || d.none[i]) && k >= 0 && d.cls[k].K == cInt { // the host reads as many as the count says, and none is there
 			if zero := d.names[k] + " == 0"; !slices.Contains(d.where, zero) {

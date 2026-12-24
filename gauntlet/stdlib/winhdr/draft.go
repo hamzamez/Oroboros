@@ -166,6 +166,18 @@ func (m *Model) claimsOf(name, says string) []string {
 	return out
 }
 
+// Numbers are the places of a function's parameters that are addresses given as numbers.
+func (m *Model) Numbers(mod, fn string) (out []int) {
+	if d := m.fd[fn]; d != nil && d.Fn != nil {
+		for i, p := range d.Fn.Params {
+			if slices.Contains(m.claimsOf(mod+"."+fn, "number"), p.Name) {
+				out = append(out, i)
+			}
+		}
+	}
+	return
+}
+
 // claim is a person's sentence of a kind about a name, and marks it asked for.
 func (m *Model) claim(name, says string) (string, bool) {
 	for _, c := range m.claims[name] {
@@ -355,6 +367,9 @@ func (m *Model) classOf(t *Type) class {
 		}
 	}
 	if m.differs[n] && c.K == cInt && c.Size.S == 8 && c.Size.S86 == 8 {
+		if _, ok := m.claim(mod+"."+n, "word"); ok { // the 32-bit header spells it with #define, and no type is there to read
+			return class{K: cInt, Mod: mod, Name: n, Size: ptrSize, Signed: c.Signed, Const: c.Const}
+		}
 		return class{K: cOther, Why: n + ", a type that differs between x86_64 and i686"}
 	}
 	if mod == "c" || mod == "" {

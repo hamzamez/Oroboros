@@ -40,7 +40,10 @@ module windows/psapi {
     pub fn K32InitializeProcessForWsWatch(hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call K32InitializeProcessForWsWatch stdcall lib "kernel32" }
     pub fn K32GetWsChanges(hProcess ∈ winnt.HANDLE, lpWatchInfo ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpWatchInfo) <= 2^32-1 { host expr call K32GetWsChanges(hProcess, lpWatchInfo, len(lpWatchInfo)) stdcall lib "kernel32" }
     pub fn K32GetWsChangesEx(hProcess ∈ winnt.HANDLE, lpWatchInfoEx ∈ Array(0..255) inout, cb ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where cb <= len(lpWatchInfoEx) { host expr call K32GetWsChangesEx(hProcess, lpWatchInfoEx, &cb) stdcall lib "kernel32" }
+    pub fn K32GetMappedFileNameA(hProcess ∈ winnt.HANDLE, lpv ∈ basetsd.ULONG_PTR, lpFilename ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpFilename) <= 2^32-1 { host expr call K32GetMappedFileNameA(hProcess, lpv, lpFilename, len(lpFilename)) stdcall lib "kernel32" }
     pub fn K32EnumDeviceDrivers(lpImageBase ∈ Array(0..255) inout) (lpcbNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpImageBase) <= 2^32-1 { host expr call K32EnumDeviceDrivers(lpImageBase, len(lpImageBase), &lpcbNeeded) stdcall lib "kernel32" }
+    pub fn K32GetDeviceDriverBaseNameA(ImageBase ∈ basetsd.ULONG_PTR, lpFilename ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpFilename) <= 2^32-1 { host expr call K32GetDeviceDriverBaseNameA(ImageBase, lpFilename, len(lpFilename)) stdcall lib "kernel32" }
+    pub fn K32GetDeviceDriverFileNameA(ImageBase ∈ basetsd.ULONG_PTR, lpFilename ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpFilename) <= 2^32-1 { host expr call K32GetDeviceDriverFileNameA(ImageBase, lpFilename, len(lpFilename)) stdcall lib "kernel32" }
     pub fn K32QueryWorkingSet(hProcess ∈ winnt.HANDLE, pv ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pv) <= 2^32-1 { host expr call K32QueryWorkingSet(hProcess, pv, len(pv)) stdcall lib "kernel32" }
     pub fn K32QueryWorkingSetEx(hProcess ∈ winnt.HANDLE, pv ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(pv) <= 2^32-1 { host expr call K32QueryWorkingSetEx(hProcess, pv, len(pv)) stdcall lib "kernel32" }
     pub fn K32GetProcessImageFileNameA(hProcess ∈ winnt.HANDLE, lpImageFileName ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(lpImageFileName) <= 2^32-1 { host expr call K32GetProcessImageFileNameA(hProcess, lpImageFileName, len(lpImageFileName)) stdcall lib "kernel32" }
@@ -50,6 +53,5 @@ module windows/psapi {
     pub LIST_MODULES_ALL = 3
     pub PSAPI_VERSION = 2
 }
-// left out, a pointer to what the header does not say: K32GetDeviceDriverBaseNameA, K32GetDeviceDriverFileNameA, K32GetMappedFileNameA
 // left out, it is given a function, and SAL does not say until when the host calls it: K32EnumPageFilesA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): K32EnumPageFilesW, K32GetDeviceDriverBaseNameW, K32GetDeviceDriverFileNameW, K32GetMappedFileNameW, K32GetModuleBaseNameW, K32GetModuleFileNameExW, K32GetProcessImageFileNameW

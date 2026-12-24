@@ -3,6 +3,8 @@
 package stdlib
 
 import (
+	"cmp"
+	"debug/pe"
 	"encoding/xml"
 	"fmt"
 	"io"
@@ -10,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -222,6 +225,73 @@ func TestALesserTokenKeepsOnePrivilege(t *testing.T) {
 	for _, target := range bothWindows {
 		if got := ranWin(t, "lesser", target); got != want {
 			t.Errorf("%s: lesser says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+}
+
+// TestAQuestionsAnswerIsItsRows asks ODBC's driver for text files, where the machine has it, of a file written here: the rows a filter and an order of Go's choose.
+func TestAQuestionsAnswerIsItsRows(t *testing.T) {
+	type person struct {
+		name, town string
+		age        int
+	}
+	folk := []person{{"Ada", "London", 36}, {"Alan", "Wilmslow", 41}, {"Emmy", "", 53}, {"Kurt", "Princeton", 71}, {"Zoë", "Köln", 44}}
+	file, dir := "name,age,town\r\n", t.TempDir()
+	for _, p := range folk {
+		file += fmt.Sprintf("%s,%d,%s\r\n", p.name, p.age, p.town)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "people.csv"), []byte(file), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "schema.ini"), []byte("[people.csv]\r\nFormat=CSVDelimited\r\nCharacterSet=65001\r\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	slices.SortFunc(folk, func(a, b person) int { return b.age - a.age })
+	want, n := "", 0
+	for _, p := range folk {
+		if p.age > 40 {
+			n++
+			want += fmt.Sprintf("%s|%d|%s\n", p.name, p.age, cmp.Or(p.town, "null"))
+		}
+	}
+	want += fmt.Sprintf("%d rows\n", n)
+	asked := 0
+	for _, target := range bothWindows {
+		got := ranWin(t, "query", target, "Driver={Microsoft Access Text Driver (*.txt, *.csv)};Dbq="+dir+";Extensions=csv;", "select name, age, town from people.csv where age > 40 order by age desc")
+		if strings.Contains(got, "no default driver specified") { // a driver is of one word's size, and Office brings one
+			continue
+		}
+		asked++
+		if got != want {
+			t.Errorf("%s: query says\n%s\nand not\n%s", target, got, want)
+		}
+	}
+	if asked == 0 {
+		t.Skip("no driver of text files")
+	}
+}
+
+// TestAnImageInMemoryIsItsFile holds the headers a program reads out of its own memory to those Go reads in the file it was started from, and who began it to this process.
+func TestAnImageInMemoryIsItsFile(t *testing.T) {
+	for _, target := range bothWindows {
+		got := ranWin(t, "image", target)
+		path, rest, _ := strings.Cut(got, "\n")
+		f, err := pe.Open(path)
+		if err != nil {
+			t.Errorf("%s: %v\n%s", target, err, got)
+			continue
+		}
+		var entry uint32
+		switch h := f.OptionalHeader.(type) {
+		case *pe.OptionalHeader64:
+			entry = h.AddressOfEntryPoint
+		case *pe.OptionalHeader32:
+			entry = h.AddressOfEntryPoint
+		}
+		want := fmt.Sprintf("bytes read: 1024\nmachine: %d\nsections: %d\nlinked at: %d\nwhere it begins: %d\nread at 0: 0\nthis process: 1\nbegun by: %d\n", f.Machine, len(f.Sections), f.TimeDateStamp, entry, os.Getpid())
+		f.Close()
+		if rest != want {
+			t.Errorf("%s: image says\n%s\nand not\n%s", target, rest, want)
 		}
 	}
 }

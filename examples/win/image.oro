@@ -1,0 +1,63 @@
+// What this process is made of, read out of its own memory as a debugger reads another's: the file it was started from, and that file's headers as they were loaded; and who began it.
+//
+//   oro run examples/win/image.oro
+//
+// An address here is a number: the kernel is asked for what lies there, and refuses what a process may not read.
+use llvm/str
+use win/print
+use windows/tlhelp32
+use windows/memoryapi
+use windows/winternl
+use windows/handleapi
+use windows/processthreadsapi
+
+fn told(what, n) { ignore(print.print_str(what ++ ": " ++ decimal(n))) }
+
+// the bytes before a zero
+fn long(b ∈ Array(0..255)) (0..260) { loop k = 0 { k >= 260 || k >= len(b) -> k; b[k] == 0 -> k; else -> again(k + 1) } }
+
+fn two(b ∈ Array(0..255), k ∈ 0..1024) (0..65535) { if k + 1 < len(b) { b[k] + 256 * b[k + 1] } else { 0 } }
+fn four(b ∈ Array(0..255), k ∈ 0..1024) (0..4294967295) { two(b, k) + 65536 * two(b, k + 2) }
+
+// the headers of an image: "MZ", where the rest is, "PE" and what follows it
+fn headers(base) {
+    var b := array { 0 : _ ∈ 0..1023 }
+    (n, _) = memoryapi.ReadProcessMemory(processthreadsapi.GetCurrentProcess(), base, b, 1024)
+    told("bytes read", n)
+    at = four(b, 60)
+    if two(b, 0) != 23117 || at > 900 { ignore(print.print_str("no image")) } else {
+        told("machine", two(b, at + 4))
+        told("sections", two(b, at + 6))
+        told("linked at", four(b, at + 8))
+        told("where it begins", four(b, at + 40))
+    }
+}
+
+export fn main() {
+    case tlhelp32.CreateToolhelp32Snapshot(8, 0) { // TH32CS_SNAPMODULE, of this process
+        'none -> ignore(print.print_str("no snapshot"))
+        'some(snap) -> {
+            (m, ok) = tlhelp32.Module32First(snap)
+            if ok == 0 { ignore(print.print_str("no module")) } else {
+                path = m.szExePath
+                n = long(path)
+                ignore(print.print_str(if n <= len(path) && utf8_valid(path[0:n]) { str.text(path[0:n]) } else { "?" }))
+                headers(m.modBaseAddr)
+            }
+            ignore(handleapi.CloseHandle(snap))
+        }
+    }
+    // nothing is at 0, and the kernel says so
+    var none := array { 7 : _ ∈ 0..15 }
+    (_, ok) = memoryapi.ReadProcessMemory(processthreadsapi.GetCurrentProcess(), 0, none, 16)
+    told("read at 0", ok)
+    // PROCESS_BASIC_INFORMATION, six words of the machine, of eight bytes or of four: the fifth is this process, the sixth who began it
+    me = processthreadsapi.GetCurrentProcess()
+    var wide := array { 0 : _ ∈ 0..47 }
+    var narrow := array { 0 : _ ∈ 0..23 }
+    (_, bad) = winternl.NtQueryInformationProcess(me, 0, wide)
+    (_, worse) = winternl.NtQueryInformationProcess(me, 0, narrow)
+    (it, by) = case { bad == 0 -> (four(wide, 32), four(wide, 40)); worse == 0 -> (four(narrow, 16), four(narrow, 20)); else -> (0, 0) }
+    told("this process", if it == processthreadsapi.GetCurrentProcessId() { 1 } else { 0 })
+    told("begun by", by)
+}

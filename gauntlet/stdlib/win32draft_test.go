@@ -160,6 +160,9 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"winsvc", "StartServiceA", "dwNumServiceArgs == 0", "a table of addresses", "", "_In_reads_opt_(dwNumServiceArgs)", "_In_reads_(dwNumServiceArgs)"},
 		{"webservices", "WsWriteText", "the head of a longer one", "pub fn", "webservices.WS_XML_TEXT", "", ""},
 		{"processthreadsapi", "CreateProcessA", "dwCreationFlags / 524288 % 2 == 0", "pub fn", "processthreadsapi.CreateProcessA", "", ""},
+		{"sqlext", "SQLParamOptions", "after the call has answered", "whose direction", "sqlext.SQLParamOptions", "", ""},
+		{"memoryapi", "ReadProcessMemory", "lpBaseAddress ∈ basetsd.ULONG_PTR", "a pointer to what the header does not say", "memoryapi.ReadProcessMemory", "", ""},
+		{"sql", "SQLRowCount", "RowCount ∈ sqltypes.SQLLEN", "differs between x86_64 and i686", "sqltypes.SQLLEN", "", ""},
 		{"tdh", "TdhSetDecodingParameter", "address", "pub fn", "tdh.TDH_CONTEXT", "", ""},
 		{"wingdi", "CreateBrushIndirect", "plbrush.lbStyle <= 3", "pub fn", "wingdi.CreateBrushIndirect", "", ""},
 		{"shlobj_core", "SHGetFolderPathA", "lib \"shell32\"", "in several DLLs", "shlobj_core.SHGetFolderPathA", "", ""},
@@ -311,6 +314,17 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		sig, err := signature(tg, p)
 		if err != nil {
 			t.Fatalf("%s: %v", n, err)
+		}
+		if ns := m.Numbers(mod, p.CSym); len(ns) > 0 { // an address given as a number crosses as an integer of its width, in the same register or the same place of the stack
+			front, args, _ := strings.Cut(strings.TrimSuffix(sig, ")"), "(")
+			as, width := strings.Split(args, ", "), map[string]string{"windows": "i64", "windows32": "i32"}[target]
+			for _, i := range ns {
+				if as[i] != width {
+					t.Errorf("%s: address %d is %s, and an address is %s", n, i, as[i], width)
+				}
+				as[i] = "word"
+			}
+			sig = front + "(" + strings.Join(as, ", ") + ")"
 		}
 		out = append(out, question{mod, p.CSym, "void *a_" + strconv.Itoa(len(out)) + "(void) { return (void *)" + p.CSym + "; }", sig})
 	}

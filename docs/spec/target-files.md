@@ -107,7 +107,8 @@ A value. `${x}` is the argument at x, written as an expression and in parenthese
 
 ### `throws`
 
-A method that throws is marked `throws`, its template the call alone and its result a `Result`; the target says once how such a call is run, `repr throws host expr "try { ${r}0 = ${call}; … }"` (ADR 0222).
+A method that throws is marked `throws`, its template the call alone and its result a `Result`; the target says once how such a call is run, `repr throws host expr "try { ${r}0 = ${call}; … }"` (ADR 0222), and beside it how one that answers nothing is, `repr throws host stmt "try { ${call}; ${r}0 = null; } …"`, for a
+method declared `(result.Result((), js.Error)) throws { host stmt … }`.
 
 ### What a call does to what it is lent
 

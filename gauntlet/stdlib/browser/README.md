@@ -1,6 +1,6 @@
 # What the browser's declarations are read off
 
-`targets/browser` declares every name of the web that two engines have: 1,721 names, 8,833 members (2026-12-24, ADR 0193). This folder is the evidence, a line of each account for every one, and what a person says beside them.
+`targets/browser` declares every name of the web that two engines have: 1,721 names, 8,763 members (2026-12-24, ADR 0193). This folder is the evidence, a line of each account for every one, and what a person says beside them.
 
 | file | a row |
 |---|---|
@@ -25,10 +25,11 @@ WebIDL is an algebra of types and each has a set (`webidl/ours.go`): a WebIDL co
 | an interface, a dictionary | a host set, `browser.Node`; `: Parent` is `axiom Element ⊆ Node`, which gives an element a node's members |
 | an enum | a host set below `String`, and a function for each value, `ScrollBehavior.smooth()` |
 | `T?`, a dictionary's member that may be missing | answered, `Option(T)`; given, the call with null written in it, `set_textContent_null(e)` |
-| `any`, `object`, a union answered | `browser.Value`, above every set, asked what it is by `` `browser.as`(browser.HTMLInputElement)(v) `` |
+| `any`, `object`, a union answered | `browser.Value`, above every set, asked what it is by `` `browser.as`(browser.HTMLInputElement)(v) ``, and `browser.bytes(v)` whether it is a table of bytes |
 | a union given | a declaration an arm, `append`, `append_String` |
 | `sequence<T>` | `Array(T)`, copied by the browser: given, `x' == x && x' ↦ _`; answered, `r ↦ _` |
-| `Uint8Array` … | the table whose representation it is, `Array(0..255)` |
+| `Uint8Array` … | the table whose representation it is, `Array(0..255)`; a `Uint8ClampedArray`, a `Float32Array` and a `Float64Array` are made of one where they are given |
+| `[HTMLConstructor]` | not declared: called, it always throws |
 | `Promise<T>` | `browser.Promise(T)`, and `Promise.then`, `then2` |
 | a callback | an arrow, `ordered`, since a page runs one thing at a time, and kept until something says it is not |
 | `iterable`, `maplike`, `setlike` | `forEach`, `values`, `keys`, `get`, `has`, … |

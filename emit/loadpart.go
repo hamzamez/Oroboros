@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"io/fs"
 	"os"
@@ -36,6 +37,16 @@ func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Targe
 	}
 	tg, err := loadLayers(out, name, dirs, libDirs)
 	return tg, len(out) > 0, err
+}
+
+// PartKey names the part of a target that src mentions, so that programs of one part share its load.
+func PartKey(src, name string, dirs, libDirs []string) string {
+	out := unmentioned(src, name, dirs, libDirs)
+	if sizeOf(out) < partWorth {
+		return ""
+	}
+	slices.Sort(out)
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(strings.Join(out, "\n"))))
 }
 
 // partWorth is how much a part leaves out, in bytes, for it to be taken: a quarter of a megabyte, some 60 ms of a load. Go's leaves out 1.2 MB of 1.7. Windows' leaves out 80 KB in 14 files, which no compile was faster for, and has a price: what is stored on disk for a target is stored for each part of

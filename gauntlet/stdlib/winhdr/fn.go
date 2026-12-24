@@ -536,7 +536,7 @@ func (d *decl) parameter(i int) {
 		null()
 	}
 	switch {
-	case dir.ZZ:
+	case dir.ZZ, narrow && dir.Z && dir.In && (strings.HasPrefix(n, "msz") || strings.Contains(n, "MultiSz")): // Win32's names say it where its annotation does not: SCardListReadersA's mszGroups, a plain LPCSTR
 		try(func() { out("a list of strings, each and the whole ended by a zero") })
 	case p.K == cCOM:
 		try(func() { out("a COM interface") })

@@ -24,9 +24,9 @@ module browser/LockManager {
 module browser/LockManagerSnapshot {
     pub fn new() (browser.LockManagerSnapshot) { host expr "({})" }
     pub fn held(self ∈ browser.LockManagerSnapshot) (r ∈ Option(Array(browser.LockInfo))) ensure r ↦ _ { host expr "(${self}.held ?? null)" }
-    pub fn set_held(self ∈ browser.LockManagerSnapshot, value ∈ Array(browser.LockInfo)) () ensure value' == value && value' ↦ _ { host stmt "${self}.held = ${value}" }
+    pub fn set_held(self ∈ browser.LockManagerSnapshot, value ∈ Array(browser.LockInfo)) () ensure value' == value { host stmt "${self}.held = ${value}" }
     pub fn pending(self ∈ browser.LockManagerSnapshot) (r ∈ Option(Array(browser.LockInfo))) ensure r ↦ _ { host expr "(${self}.pending ?? null)" }
-    pub fn set_pending(self ∈ browser.LockManagerSnapshot, value ∈ Array(browser.LockInfo)) () ensure value' == value && value' ↦ _ { host stmt "${self}.pending = ${value}" }
+    pub fn set_pending(self ∈ browser.LockManagerSnapshot, value ∈ Array(browser.LockInfo)) () ensure value' == value { host stmt "${self}.pending = ${value}" }
 }
 
 module browser/LockMode {

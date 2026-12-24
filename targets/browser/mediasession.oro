@@ -33,7 +33,7 @@ module browser/MediaMetadataInit {
     pub fn album(self ∈ browser.MediaMetadataInit) (Option(String)) { host expr "(${self}.album ?? null)" }
     pub fn set_album(self ∈ browser.MediaMetadataInit, value ∈ String) () { host stmt "${self}.album = ${value}" }
     pub fn artwork(self ∈ browser.MediaMetadataInit) (r ∈ Option(Array(browser.MediaImage))) ensure r ↦ _ { host expr "(${self}.artwork ?? null)" }
-    pub fn set_artwork(self ∈ browser.MediaMetadataInit, value ∈ Array(browser.MediaImage)) () ensure value' == value && value' ↦ _ { host stmt "${self}.artwork = ${value}" }
+    pub fn set_artwork(self ∈ browser.MediaMetadataInit, value ∈ Array(browser.MediaImage)) () ensure value' == value { host stmt "${self}.artwork = ${value}" }
 }
 
 module browser/MediaPositionState {

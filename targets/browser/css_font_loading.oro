@@ -101,7 +101,7 @@ module browser/FontFaceSetLoadEvent {
 module browser/FontFaceSetLoadEventInit {
     pub fn new() (browser.FontFaceSetLoadEventInit) { host expr "({})" }
     pub fn fontfaces(self ∈ browser.FontFaceSetLoadEventInit) (r ∈ Option(Array(browser.FontFace))) ensure r ↦ _ { host expr "(${self}.fontfaces ?? null)" }
-    pub fn set_fontfaces(self ∈ browser.FontFaceSetLoadEventInit, value ∈ Array(browser.FontFace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.fontfaces = ${value}" }
+    pub fn set_fontfaces(self ∈ browser.FontFaceSetLoadEventInit, value ∈ Array(browser.FontFace)) () ensure value' == value { host stmt "${self}.fontfaces = ${value}" }
 }
 
 module browser/FontFaceSetLoadStatus {

@@ -40,6 +40,6 @@ module browser/IntersectionObserverInit {
     pub fn set_scrollMargin(self ∈ browser.IntersectionObserverInit, value ∈ String) () { host stmt "${self}.scrollMargin = ${value}" }
     pub fn threshold(self ∈ browser.IntersectionObserverInit) (Option(browser.Value)) { host expr "(${self}.threshold ?? null)" }
     pub fn set_threshold(self ∈ browser.IntersectionObserverInit, value ∈ F64) () { host stmt "${self}.threshold = ${value}" }
-    pub fn set_threshold_F64s(self ∈ browser.IntersectionObserverInit, value ∈ Array(F64)) () ensure value' == value && value' ↦ _ { host stmt "${self}.threshold = ${value}" }
+    pub fn set_threshold_F64s(self ∈ browser.IntersectionObserverInit, value ∈ Array(F64)) () ensure value' == value { host stmt "${self}.threshold = ${value}" }
 }
 

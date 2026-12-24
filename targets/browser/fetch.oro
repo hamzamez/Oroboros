@@ -95,7 +95,7 @@ module browser/RequestInit {
     pub fn method(self ∈ browser.RequestInit) (Option(String)) { host expr "(${self}.method ?? null)" }
     pub fn set_method(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.method = ${value}" }
     pub fn headers(self ∈ browser.RequestInit) (Option(browser.Value)) { host expr "(${self}.headers ?? null)" }
-    pub fn set_headers(self ∈ browser.RequestInit, value ∈ Array(Array(String))) () ensure value' == value && value' ↦ _ { host stmt "${self}.headers = ${value}" }
+    pub fn set_headers(self ∈ browser.RequestInit, value ∈ Array(Array(String))) () ensure value' == value { host stmt "${self}.headers = ${value}" }
     pub fn set_headers_Record(self ∈ browser.RequestInit, value ∈ browser.Record) () { host stmt "${self}.headers = ${value}" }
     pub fn body(self ∈ browser.RequestInit) (Option(browser.Value)) { host expr "(${self}.body ?? null)" }
     pub fn set_body(self ∈ browser.RequestInit, value ∈ browser.ReadableStream) () { host stmt "${self}.body = ${value}" }
@@ -196,7 +196,7 @@ module browser/ResponseInit {
     pub fn statusText(self ∈ browser.ResponseInit) (Option(String)) { host expr "(${self}.statusText ?? null)" }
     pub fn set_statusText(self ∈ browser.ResponseInit, value ∈ String) () { host stmt "${self}.statusText = ${value}" }
     pub fn headers(self ∈ browser.ResponseInit) (Option(browser.Value)) { host expr "(${self}.headers ?? null)" }
-    pub fn set_headers(self ∈ browser.ResponseInit, value ∈ Array(Array(String))) () ensure value' == value && value' ↦ _ { host stmt "${self}.headers = ${value}" }
+    pub fn set_headers(self ∈ browser.ResponseInit, value ∈ Array(Array(String))) () ensure value' == value { host stmt "${self}.headers = ${value}" }
     pub fn set_headers_Record(self ∈ browser.ResponseInit, value ∈ browser.Record) () { host stmt "${self}.headers = ${value}" }
 }
 

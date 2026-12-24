@@ -38,7 +38,7 @@ module browser/ViewTimelineOptions {
     pub fn set_axis(self ∈ browser.ViewTimelineOptions, value ∈ browser.ScrollAxis) () { host stmt "${self}.axis = ${value}" }
     pub fn inset(self ∈ browser.ViewTimelineOptions) (Option(browser.Value)) { host expr "(${self}.inset ?? null)" }
     pub fn set_inset(self ∈ browser.ViewTimelineOptions, value ∈ String) () { host stmt "${self}.inset = ${value}" }
-    pub fn set_inset_CSSNumericValues(self ∈ browser.ViewTimelineOptions, value ∈ Array(browser.CSSNumericValue)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inset = ${value}" }
-    pub fn set_inset_CSSKeywordValues(self ∈ browser.ViewTimelineOptions, value ∈ Array(browser.CSSKeywordValue)) () ensure value' == value && value' ↦ _ { host stmt "${self}.inset = ${value}" }
+    pub fn set_inset_CSSNumericValues(self ∈ browser.ViewTimelineOptions, value ∈ Array(browser.CSSNumericValue)) () ensure value' == value { host stmt "${self}.inset = ${value}" }
+    pub fn set_inset_CSSKeywordValues(self ∈ browser.ViewTimelineOptions, value ∈ Array(browser.CSSKeywordValue)) () ensure value' == value { host stmt "${self}.inset = ${value}" }
 }
 

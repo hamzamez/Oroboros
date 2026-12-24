@@ -99,17 +99,17 @@ module browser/MediaKeySystemConfiguration {
     pub fn label(self ∈ browser.MediaKeySystemConfiguration) (Option(String)) { host expr "(${self}.label ?? null)" }
     pub fn set_label(self ∈ browser.MediaKeySystemConfiguration, value ∈ String) () { host stmt "${self}.label = ${value}" }
     pub fn initDataTypes(self ∈ browser.MediaKeySystemConfiguration) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.initDataTypes ?? null)" }
-    pub fn set_initDataTypes(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.initDataTypes = ${value}" }
+    pub fn set_initDataTypes(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.initDataTypes = ${value}" }
     pub fn audioCapabilities(self ∈ browser.MediaKeySystemConfiguration) (r ∈ Option(Array(browser.MediaKeySystemMediaCapability))) ensure r ↦ _ { host expr "(${self}.audioCapabilities ?? null)" }
-    pub fn set_audioCapabilities(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(browser.MediaKeySystemMediaCapability)) () ensure value' == value && value' ↦ _ { host stmt "${self}.audioCapabilities = ${value}" }
+    pub fn set_audioCapabilities(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(browser.MediaKeySystemMediaCapability)) () ensure value' == value { host stmt "${self}.audioCapabilities = ${value}" }
     pub fn videoCapabilities(self ∈ browser.MediaKeySystemConfiguration) (r ∈ Option(Array(browser.MediaKeySystemMediaCapability))) ensure r ↦ _ { host expr "(${self}.videoCapabilities ?? null)" }
-    pub fn set_videoCapabilities(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(browser.MediaKeySystemMediaCapability)) () ensure value' == value && value' ↦ _ { host stmt "${self}.videoCapabilities = ${value}" }
+    pub fn set_videoCapabilities(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(browser.MediaKeySystemMediaCapability)) () ensure value' == value { host stmt "${self}.videoCapabilities = ${value}" }
     pub fn distinctiveIdentifier(self ∈ browser.MediaKeySystemConfiguration) (Option(browser.MediaKeysRequirement)) { host expr "(${self}.distinctiveIdentifier ?? null)" }
     pub fn set_distinctiveIdentifier(self ∈ browser.MediaKeySystemConfiguration, value ∈ browser.MediaKeysRequirement) () { host stmt "${self}.distinctiveIdentifier = ${value}" }
     pub fn persistentState(self ∈ browser.MediaKeySystemConfiguration) (Option(browser.MediaKeysRequirement)) { host expr "(${self}.persistentState ?? null)" }
     pub fn set_persistentState(self ∈ browser.MediaKeySystemConfiguration, value ∈ browser.MediaKeysRequirement) () { host stmt "${self}.persistentState = ${value}" }
     pub fn sessionTypes(self ∈ browser.MediaKeySystemConfiguration) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.sessionTypes ?? null)" }
-    pub fn set_sessionTypes(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.sessionTypes = ${value}" }
+    pub fn set_sessionTypes(self ∈ browser.MediaKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.sessionTypes = ${value}" }
 }
 
 module browser/MediaKeySystemMediaCapability {

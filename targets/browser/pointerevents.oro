@@ -132,9 +132,9 @@ module browser/PointerEventInit {
     pub fn isPrimary(self ∈ browser.PointerEventInit) (Option(Bool)) { host expr "(${self}.isPrimary ?? null)" }
     pub fn set_isPrimary(self ∈ browser.PointerEventInit, value ∈ Bool) () { host stmt "${self}.isPrimary = ${value}" }
     pub fn coalescedEvents(self ∈ browser.PointerEventInit) (r ∈ Option(Array(browser.PointerEvent))) ensure r ↦ _ { host expr "(${self}.coalescedEvents ?? null)" }
-    pub fn set_coalescedEvents(self ∈ browser.PointerEventInit, value ∈ Array(browser.PointerEvent)) () ensure value' == value && value' ↦ _ { host stmt "${self}.coalescedEvents = ${value}" }
+    pub fn set_coalescedEvents(self ∈ browser.PointerEventInit, value ∈ Array(browser.PointerEvent)) () ensure value' == value { host stmt "${self}.coalescedEvents = ${value}" }
     pub fn predictedEvents(self ∈ browser.PointerEventInit) (r ∈ Option(Array(browser.PointerEvent))) ensure r ↦ _ { host expr "(${self}.predictedEvents ?? null)" }
-    pub fn set_predictedEvents(self ∈ browser.PointerEventInit, value ∈ Array(browser.PointerEvent)) () ensure value' == value && value' ↦ _ { host stmt "${self}.predictedEvents = ${value}" }
+    pub fn set_predictedEvents(self ∈ browser.PointerEventInit, value ∈ Array(browser.PointerEvent)) () ensure value' == value { host stmt "${self}.predictedEvents = ${value}" }
 }
 
 module browser/WheelEvent {

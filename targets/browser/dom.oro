@@ -954,7 +954,7 @@ module browser/MutationObserverInit {
     pub fn characterDataOldValue(self ∈ browser.MutationObserverInit) (Option(Bool)) { host expr "(${self}.characterDataOldValue ?? null)" }
     pub fn set_characterDataOldValue(self ∈ browser.MutationObserverInit, value ∈ Bool) () { host stmt "${self}.characterDataOldValue = ${value}" }
     pub fn attributeFilter(self ∈ browser.MutationObserverInit) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.attributeFilter ?? null)" }
-    pub fn set_attributeFilter(self ∈ browser.MutationObserverInit, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.attributeFilter = ${value}" }
+    pub fn set_attributeFilter(self ∈ browser.MutationObserverInit, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.attributeFilter = ${value}" }
 }
 
 module browser/MutationRecord {

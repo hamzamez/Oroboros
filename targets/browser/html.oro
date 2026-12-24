@@ -445,7 +445,7 @@ module browser/GetHTMLOptions {
     pub fn serializableShadowRoots(self ∈ browser.GetHTMLOptions) (Option(Bool)) { host expr "(${self}.serializableShadowRoots ?? null)" }
     pub fn set_serializableShadowRoots(self ∈ browser.GetHTMLOptions, value ∈ Bool) () { host stmt "${self}.serializableShadowRoots = ${value}" }
     pub fn shadowRoots(self ∈ browser.GetHTMLOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
-    pub fn set_shadowRoots(self ∈ browser.GetHTMLOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shadowRoots = ${value}" }
+    pub fn set_shadowRoots(self ∈ browser.GetHTMLOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value { host stmt "${self}.shadowRoots = ${value}" }
 }
 
 module browser/HTMLAllCollection {
@@ -603,7 +603,7 @@ module browser/MessageEventInit {
     pub fn set_source_ServiceWorker(self ∈ browser.MessageEventInit, value ∈ browser.ServiceWorker) () { host stmt "${self}.source = ${value}" }
     pub fn set_source_null(self ∈ browser.MessageEventInit) () { host stmt "${self}.source = null" }
     pub fn ports(self ∈ browser.MessageEventInit) (r ∈ Option(Array(browser.MessagePort))) ensure r ↦ _ { host expr "(${self}.ports ?? null)" }
-    pub fn set_ports(self ∈ browser.MessageEventInit, value ∈ Array(browser.MessagePort)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ports = ${value}" }
+    pub fn set_ports(self ∈ browser.MessageEventInit, value ∈ Array(browser.MessagePort)) () ensure value' == value { host stmt "${self}.ports = ${value}" }
 }
 
 module browser/MessagePort {
@@ -1058,26 +1058,26 @@ module browser/SanitizerAttributeNamespace {
 module browser/SanitizerConfig {
     pub fn new() (browser.SanitizerConfig) { host expr "({})" }
     pub fn elements(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.elements ?? null)" }
-    pub fn set_elements(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.elements = ${value}" }
-    pub fn set_elements_SanitizerElementNamespaceWithAttributess(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerElementNamespaceWithAttributes)) () ensure value' == value && value' ↦ _ { host stmt "${self}.elements = ${value}" }
+    pub fn set_elements(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.elements = ${value}" }
+    pub fn set_elements_SanitizerElementNamespaceWithAttributess(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerElementNamespaceWithAttributes)) () ensure value' == value { host stmt "${self}.elements = ${value}" }
     pub fn removeElements(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.removeElements ?? null)" }
-    pub fn set_removeElements(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeElements = ${value}" }
-    pub fn set_removeElements_SanitizerElementNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerElementNamespace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeElements = ${value}" }
+    pub fn set_removeElements(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.removeElements = ${value}" }
+    pub fn set_removeElements_SanitizerElementNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerElementNamespace)) () ensure value' == value { host stmt "${self}.removeElements = ${value}" }
     pub fn replaceWithChildrenElements(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.replaceWithChildrenElements ?? null)" }
-    pub fn set_replaceWithChildrenElements(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.replaceWithChildrenElements = ${value}" }
-    pub fn set_replaceWithChildrenElements_SanitizerElementNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerElementNamespace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.replaceWithChildrenElements = ${value}" }
+    pub fn set_replaceWithChildrenElements(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.replaceWithChildrenElements = ${value}" }
+    pub fn set_replaceWithChildrenElements_SanitizerElementNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerElementNamespace)) () ensure value' == value { host stmt "${self}.replaceWithChildrenElements = ${value}" }
     pub fn processingInstructions(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.processingInstructions ?? null)" }
-    pub fn set_processingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.processingInstructions = ${value}" }
-    pub fn set_processingInstructions_SanitizerProcessingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerProcessingInstruction)) () ensure value' == value && value' ↦ _ { host stmt "${self}.processingInstructions = ${value}" }
+    pub fn set_processingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.processingInstructions = ${value}" }
+    pub fn set_processingInstructions_SanitizerProcessingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerProcessingInstruction)) () ensure value' == value { host stmt "${self}.processingInstructions = ${value}" }
     pub fn removeProcessingInstructions(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.removeProcessingInstructions ?? null)" }
-    pub fn set_removeProcessingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeProcessingInstructions = ${value}" }
-    pub fn set_removeProcessingInstructions_SanitizerProcessingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerProcessingInstruction)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeProcessingInstructions = ${value}" }
+    pub fn set_removeProcessingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.removeProcessingInstructions = ${value}" }
+    pub fn set_removeProcessingInstructions_SanitizerProcessingInstructions(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerProcessingInstruction)) () ensure value' == value { host stmt "${self}.removeProcessingInstructions = ${value}" }
     pub fn attributes(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.attributes ?? null)" }
-    pub fn set_attributes(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.attributes = ${value}" }
-    pub fn set_attributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.attributes = ${value}" }
+    pub fn set_attributes(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.attributes = ${value}" }
+    pub fn set_attributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value { host stmt "${self}.attributes = ${value}" }
     pub fn removeAttributes(self ∈ browser.SanitizerConfig) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.removeAttributes ?? null)" }
-    pub fn set_removeAttributes(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeAttributes = ${value}" }
-    pub fn set_removeAttributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeAttributes = ${value}" }
+    pub fn set_removeAttributes(self ∈ browser.SanitizerConfig, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.removeAttributes = ${value}" }
+    pub fn set_removeAttributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerConfig, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value { host stmt "${self}.removeAttributes = ${value}" }
     pub fn comments(self ∈ browser.SanitizerConfig) (Option(Bool)) { host expr "(${self}.comments ?? null)" }
     pub fn set_comments(self ∈ browser.SanitizerConfig, value ∈ Bool) () { host stmt "${self}.comments = ${value}" }
     pub fn dataAttributes(self ∈ browser.SanitizerConfig) (Option(Bool)) { host expr "(${self}.dataAttributes ?? null)" }
@@ -1096,11 +1096,11 @@ module browser/SanitizerElementNamespace {
 module browser/SanitizerElementNamespaceWithAttributes {
     pub fn new(name ∈ String) (browser.SanitizerElementNamespaceWithAttributes) { host expr "({ name: ${name} })" }
     pub fn attributes(self ∈ browser.SanitizerElementNamespaceWithAttributes) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.attributes ?? null)" }
-    pub fn set_attributes(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.attributes = ${value}" }
-    pub fn set_attributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.attributes = ${value}" }
+    pub fn set_attributes(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.attributes = ${value}" }
+    pub fn set_attributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value { host stmt "${self}.attributes = ${value}" }
     pub fn removeAttributes(self ∈ browser.SanitizerElementNamespaceWithAttributes) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.removeAttributes ?? null)" }
-    pub fn set_removeAttributes(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeAttributes = ${value}" }
-    pub fn set_removeAttributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value && value' ↦ _ { host stmt "${self}.removeAttributes = ${value}" }
+    pub fn set_removeAttributes(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.removeAttributes = ${value}" }
+    pub fn set_removeAttributes_SanitizerAttributeNamespaces(self ∈ browser.SanitizerElementNamespaceWithAttributes, value ∈ Array(browser.SanitizerAttributeNamespace)) () ensure value' == value { host stmt "${self}.removeAttributes = ${value}" }
 }
 
 module browser/SanitizerPresets {
@@ -1218,7 +1218,7 @@ module browser/StorageEventInit {
 module browser/StructuredSerializeOptions {
     pub fn new() (browser.StructuredSerializeOptions) { host expr "({})" }
     pub fn transfer(self ∈ browser.StructuredSerializeOptions) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
-    pub fn set_transfer(self ∈ browser.StructuredSerializeOptions, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.transfer = ${value}" }
+    pub fn set_transfer(self ∈ browser.StructuredSerializeOptions, value ∈ Array(browser.Value)) () ensure value' == value { host stmt "${self}.transfer = ${value}" }
 }
 
 module browser/SubmitEvent {

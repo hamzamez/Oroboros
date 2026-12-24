@@ -51,11 +51,11 @@ module browser/PaymentCurrencyAmount {
 module browser/PaymentDetailsBase {
     pub fn new() (browser.PaymentDetailsBase) { host expr "({})" }
     pub fn displayItems(self ∈ browser.PaymentDetailsBase) (r ∈ Option(Array(browser.PaymentItem))) ensure r ↦ _ { host expr "(${self}.displayItems ?? null)" }
-    pub fn set_displayItems(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.displayItems = ${value}" }
+    pub fn set_displayItems(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentItem)) () ensure value' == value { host stmt "${self}.displayItems = ${value}" }
     pub fn shippingOptions(self ∈ browser.PaymentDetailsBase) (r ∈ Option(Array(browser.PaymentShippingOption))) ensure r ↦ _ { host expr "(${self}.shippingOptions ?? null)" }
-    pub fn set_shippingOptions(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentShippingOption)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shippingOptions = ${value}" }
+    pub fn set_shippingOptions(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentShippingOption)) () ensure value' == value { host stmt "${self}.shippingOptions = ${value}" }
     pub fn modifiers(self ∈ browser.PaymentDetailsBase) (r ∈ Option(Array(browser.PaymentDetailsModifier))) ensure r ↦ _ { host expr "(${self}.modifiers ?? null)" }
-    pub fn set_modifiers(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentDetailsModifier)) () ensure value' == value && value' ↦ _ { host stmt "${self}.modifiers = ${value}" }
+    pub fn set_modifiers(self ∈ browser.PaymentDetailsBase, value ∈ Array(browser.PaymentDetailsModifier)) () ensure value' == value { host stmt "${self}.modifiers = ${value}" }
 }
 
 module browser/PaymentDetailsInit {
@@ -73,7 +73,7 @@ module browser/PaymentDetailsModifier {
     pub fn total(self ∈ browser.PaymentDetailsModifier) (Option(browser.PaymentItem)) { host expr "(${self}.total ?? null)" }
     pub fn set_total(self ∈ browser.PaymentDetailsModifier, value ∈ browser.PaymentItem) () { host stmt "${self}.total = ${value}" }
     pub fn additionalDisplayItems(self ∈ browser.PaymentDetailsModifier) (r ∈ Option(Array(browser.PaymentItem))) ensure r ↦ _ { host expr "(${self}.additionalDisplayItems ?? null)" }
-    pub fn set_additionalDisplayItems(self ∈ browser.PaymentDetailsModifier, value ∈ Array(browser.PaymentItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.additionalDisplayItems = ${value}" }
+    pub fn set_additionalDisplayItems(self ∈ browser.PaymentDetailsModifier, value ∈ Array(browser.PaymentItem)) () ensure value' == value { host stmt "${self}.additionalDisplayItems = ${value}" }
     pub fn data(self ∈ browser.PaymentDetailsModifier) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
     pub fn set_data(self ∈ browser.PaymentDetailsModifier, value ∈ browser.Value) () { host stmt "${self}.data = ${value}" }
 }

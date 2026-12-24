@@ -123,7 +123,7 @@ module browser/SpeechRecognitionEventInit {
 module browser/SpeechRecognitionOptions {
     pub fn new(langs ∈ Array(String)) (browser.SpeechRecognitionOptions) { host expr "({ langs: ${langs} })" }
     pub fn langs(self ∈ browser.SpeechRecognitionOptions) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.langs" }
-    pub fn set_langs(self ∈ browser.SpeechRecognitionOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.langs = ${value}" }
+    pub fn set_langs(self ∈ browser.SpeechRecognitionOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.langs = ${value}" }
     pub fn processLocally(self ∈ browser.SpeechRecognitionOptions) (Option(Bool)) { host expr "(${self}.processLocally ?? null)" }
     pub fn set_processLocally(self ∈ browser.SpeechRecognitionOptions, value ∈ Bool) () { host stmt "${self}.processLocally = ${value}" }
     pub fn quality(self ∈ browser.SpeechRecognitionOptions) (Option(browser.SpeechRecognitionQuality)) { host expr "(${self}.quality ?? null)" }

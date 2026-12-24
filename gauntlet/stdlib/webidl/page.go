@@ -208,7 +208,10 @@ func declaration(c Call, iface, self string) string {
 		}
 		ps = append(ps, q(p.Name)+" ∈ "+s.J)
 		if s.Copied {
-			ens = append(ens, fmt.Sprintf("%s' == %s && %s' ↦ _", q(p.Name), q(p.Name), q(p.Name)))
+			ens = append(ens, fmt.Sprintf("%s' == %s", q(p.Name), q(p.Name)))
+		}
+		if s.Copied && !s.Kept {
+			ens = append(ens, q(p.Name)+"' ↦ _")
 		}
 	}
 	r := res(c.Res)
@@ -578,6 +581,9 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 					fine = true
 					c.Loose = !c.Stmt && !m.Params[0].Required
 					c.answered()
+					for i := range c.Sets {
+						c.Sets[i].Kept = true
+					}
 					judge(c, pg.TS.Of(n, m.Name, false))
 					line(declaration(c, n, "self"))
 				}

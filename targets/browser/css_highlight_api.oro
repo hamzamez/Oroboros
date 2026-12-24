@@ -22,7 +22,7 @@ module browser/HighlightHitResult {
     pub fn highlight(self ∈ browser.HighlightHitResult) (Option(browser.Highlight)) { host expr "(${self}.highlight ?? null)" }
     pub fn set_highlight(self ∈ browser.HighlightHitResult, value ∈ browser.Highlight) () { host stmt "${self}.highlight = ${value}" }
     pub fn ranges(self ∈ browser.HighlightHitResult) (r ∈ Option(Array(browser.AbstractRange))) ensure r ↦ _ { host expr "(${self}.ranges ?? null)" }
-    pub fn set_ranges(self ∈ browser.HighlightHitResult, value ∈ Array(browser.AbstractRange)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ranges = ${value}" }
+    pub fn set_ranges(self ∈ browser.HighlightHitResult, value ∈ Array(browser.AbstractRange)) () ensure value' == value { host stmt "${self}.ranges = ${value}" }
 }
 
 module browser/HighlightRegistry {
@@ -48,6 +48,6 @@ module browser/HighlightType {
 module browser/HighlightsFromPointOptions {
     pub fn new() (browser.HighlightsFromPointOptions) { host expr "({})" }
     pub fn shadowRoots(self ∈ browser.HighlightsFromPointOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
-    pub fn set_shadowRoots(self ∈ browser.HighlightsFromPointOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shadowRoots = ${value}" }
+    pub fn set_shadowRoots(self ∈ browser.HighlightsFromPointOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value { host stmt "${self}.shadowRoots = ${value}" }
 }
 

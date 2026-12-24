@@ -11,9 +11,9 @@ module browser/CookieChangeEvent {
 module browser/CookieChangeEventInit {
     pub fn new() (browser.CookieChangeEventInit) { host expr "({})" }
     pub fn changed(self ∈ browser.CookieChangeEventInit) (r ∈ Option(Array(browser.CookieListItem))) ensure r ↦ _ { host expr "(${self}.changed ?? null)" }
-    pub fn set_changed(self ∈ browser.CookieChangeEventInit, value ∈ Array(browser.CookieListItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.changed = ${value}" }
+    pub fn set_changed(self ∈ browser.CookieChangeEventInit, value ∈ Array(browser.CookieListItem)) () ensure value' == value { host stmt "${self}.changed = ${value}" }
     pub fn deleted(self ∈ browser.CookieChangeEventInit) (r ∈ Option(Array(browser.CookieListItem))) ensure r ↦ _ { host expr "(${self}.deleted ?? null)" }
-    pub fn set_deleted(self ∈ browser.CookieChangeEventInit, value ∈ Array(browser.CookieListItem)) () ensure value' == value && value' ↦ _ { host stmt "${self}.deleted = ${value}" }
+    pub fn set_deleted(self ∈ browser.CookieChangeEventInit, value ∈ Array(browser.CookieListItem)) () ensure value' == value { host stmt "${self}.deleted = ${value}" }
 }
 
 module browser/CookieInit {

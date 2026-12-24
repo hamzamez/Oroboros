@@ -142,11 +142,11 @@ module browser/WebTransportOptions {
     pub fn requireUnreliable(self ∈ browser.WebTransportOptions) (Option(Bool)) { host expr "(${self}.requireUnreliable ?? null)" }
     pub fn set_requireUnreliable(self ∈ browser.WebTransportOptions, value ∈ Bool) () { host stmt "${self}.requireUnreliable = ${value}" }
     pub fn serverCertificateHashes(self ∈ browser.WebTransportOptions) (r ∈ Option(Array(browser.WebTransportHash))) ensure r ↦ _ { host expr "(${self}.serverCertificateHashes ?? null)" }
-    pub fn set_serverCertificateHashes(self ∈ browser.WebTransportOptions, value ∈ Array(browser.WebTransportHash)) () ensure value' == value && value' ↦ _ { host stmt "${self}.serverCertificateHashes = ${value}" }
+    pub fn set_serverCertificateHashes(self ∈ browser.WebTransportOptions, value ∈ Array(browser.WebTransportHash)) () ensure value' == value { host stmt "${self}.serverCertificateHashes = ${value}" }
     pub fn congestionControl(self ∈ browser.WebTransportOptions) (Option(browser.WebTransportCongestionControl)) { host expr "(${self}.congestionControl ?? null)" }
     pub fn set_congestionControl(self ∈ browser.WebTransportOptions, value ∈ browser.WebTransportCongestionControl) () { host stmt "${self}.congestionControl = ${value}" }
     pub fn protocols(self ∈ browser.WebTransportOptions) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.protocols ?? null)" }
-    pub fn set_protocols(self ∈ browser.WebTransportOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.protocols = ${value}" }
+    pub fn set_protocols(self ∈ browser.WebTransportOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.protocols = ${value}" }
 }
 
 module browser/WebTransportReceiveStream {

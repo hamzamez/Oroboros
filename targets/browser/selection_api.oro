@@ -6,7 +6,7 @@
 module browser/GetComposedRangesOptions {
     pub fn new() (browser.GetComposedRangesOptions) { host expr "({})" }
     pub fn shadowRoots(self ∈ browser.GetComposedRangesOptions) (r ∈ Option(Array(browser.ShadowRoot))) ensure r ↦ _ { host expr "(${self}.shadowRoots ?? null)" }
-    pub fn set_shadowRoots(self ∈ browser.GetComposedRangesOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value && value' ↦ _ { host stmt "${self}.shadowRoots = ${value}" }
+    pub fn set_shadowRoots(self ∈ browser.GetComposedRangesOptions, value ∈ Array(browser.ShadowRoot)) () ensure value' == value { host stmt "${self}.shadowRoots = ${value}" }
 }
 
 module browser/Selection {

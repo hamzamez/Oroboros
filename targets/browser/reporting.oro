@@ -24,7 +24,7 @@ module browser/ReportingObserver {
 module browser/ReportingObserverOptions {
     pub fn new() (browser.ReportingObserverOptions) { host expr "({})" }
     pub fn types(self ∈ browser.ReportingObserverOptions) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.types ?? null)" }
-    pub fn set_types(self ∈ browser.ReportingObserverOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.types = ${value}" }
+    pub fn set_types(self ∈ browser.ReportingObserverOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.types = ${value}" }
     pub fn buffered(self ∈ browser.ReportingObserverOptions) (Option(Bool)) { host expr "(${self}.buffered ?? null)" }
     pub fn set_buffered(self ∈ browser.ReportingObserverOptions, value ∈ Bool) () { host stmt "${self}.buffered = ${value}" }
 }

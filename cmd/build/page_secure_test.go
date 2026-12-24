@@ -57,3 +57,34 @@ const id = x => document.getElementById(x), say = s => { parent.document.body.ap
 		"[secure: false]", "[hash: no hash over plain http]", "[signed: cannot be checked over plain http]", "[mirror: no page has the camera over plain http]",
 		"[codecs: not over plain http]", "[disc: no WebGPU here]")
 }
+
+// A DICTIONARY HOLDS THE TABLE WRITTEN INTO IT: `o.outputChannelCount = b` is JavaScript's assignment, and the browser copies the list when the dictionary is given to a call. So a table written after it was put there is refused, and one that is not is taken: with the
+// table said to be given back, the first program printed 7, 7 where it is 7, 1.
+func TestADictionaryKeepsItsTable(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	try := func(name, after string) error {
+		src := filepath.Join(dir, name+".oro")
+		if err := os.WriteFile(src, []byte(`use browser
+use browser/AudioWorkletNodeOptions
+use js/console
+
+export fn main() {
+    o = AudioWorkletNodeOptions.new()
+    var b := array { 1, 1 }
+    AudioWorkletNodeOptions.set_outputChannelCount(o, b)
+    `+after+`
+    case AudioWorkletNodeOptions.outputChannelCount(o) { 'some(t) -> if len(t) == 2 { console.log(decimal(t[0])) } else { () }; 'none -> () }
+}
+`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return run("../../targets", src, "browser", filepath.Join(dir, name+".mjs"), "../../lib", false, false, "")
+	}
+	if err := try("after", "b[0] := 7\n    console.log(decimal(b[0]))"); err == nil || !strings.Contains(err.Error(), "the host may keep it") {
+		t.Errorf("a table written after a dictionary holds it: %v", err)
+	}
+	if err := try("not", "()"); err != nil {
+		t.Errorf("a table no one writes after: %v", err)
+	}
+}

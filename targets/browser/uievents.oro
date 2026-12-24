@@ -82,7 +82,7 @@ module browser/InputEventInit {
     pub fn set_dataTransfer(self ∈ browser.InputEventInit, value ∈ browser.DataTransfer) () { host stmt "${self}.dataTransfer = ${value}" }
     pub fn set_dataTransfer_null(self ∈ browser.InputEventInit) () { host stmt "${self}.dataTransfer = null" }
     pub fn targetRanges(self ∈ browser.InputEventInit) (r ∈ Option(Array(browser.StaticRange))) ensure r ↦ _ { host expr "(${self}.targetRanges ?? null)" }
-    pub fn set_targetRanges(self ∈ browser.InputEventInit, value ∈ Array(browser.StaticRange)) () ensure value' == value && value' ↦ _ { host stmt "${self}.targetRanges = ${value}" }
+    pub fn set_targetRanges(self ∈ browser.InputEventInit, value ∈ Array(browser.StaticRange)) () ensure value' == value { host stmt "${self}.targetRanges = ${value}" }
     pub fn data(self ∈ browser.InputEventInit) (Option(String)) { host expr "(${self}.data ?? null)" }
     pub fn set_data(self ∈ browser.InputEventInit, value ∈ String) () { host stmt "${self}.data = ${value}" }
     pub fn set_data_null(self ∈ browser.InputEventInit) () { host stmt "${self}.data = null" }

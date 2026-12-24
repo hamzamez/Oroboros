@@ -26,7 +26,7 @@ module browser/PerformanceObserverEntryList {
 module browser/PerformanceObserverInit {
     pub fn new() (browser.PerformanceObserverInit) { host expr "({})" }
     pub fn entryTypes(self ∈ browser.PerformanceObserverInit) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.entryTypes ?? null)" }
-    pub fn set_entryTypes(self ∈ browser.PerformanceObserverInit, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.entryTypes = ${value}" }
+    pub fn set_entryTypes(self ∈ browser.PerformanceObserverInit, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.entryTypes = ${value}" }
     pub fn type(self ∈ browser.PerformanceObserverInit) (Option(String)) { host expr "(${self}.type ?? null)" }
     pub fn set_type(self ∈ browser.PerformanceObserverInit, value ∈ String) () { host stmt "${self}.type = ${value}" }
     pub fn buffered(self ∈ browser.PerformanceObserverInit) (Option(Bool)) { host expr "(${self}.buffered ?? null)" }

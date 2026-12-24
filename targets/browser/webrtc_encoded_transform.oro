@@ -18,7 +18,7 @@ module browser/RTCEncodedFrameMetadata {
     pub fn payloadType(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..255)) { host expr "(${self}.payloadType ?? null)" }
     pub fn set_payloadType(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..255) () { host stmt "${self}.payloadType = ${value}" }
     pub fn contributingSources(self ∈ browser.RTCEncodedFrameMetadata) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "((x) => x == null ? null : Uint32Array.from(x))(${self}.contributingSources)" }
-    pub fn set_contributingSources(self ∈ browser.RTCEncodedFrameMetadata, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.contributingSources = ${value}" }
+    pub fn set_contributingSources(self ∈ browser.RTCEncodedFrameMetadata, value ∈ Array(0..2^32-1)) () ensure value' == value { host stmt "${self}.contributingSources = ${value}" }
     pub fn rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.rtpTimestamp ?? null)" }
     pub fn set_rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.rtpTimestamp = ${value}" }
     pub fn mimeType(self ∈ browser.RTCEncodedFrameMetadata) (Option(String)) { host expr "(${self}.mimeType ?? null)" }
@@ -38,7 +38,7 @@ module browser/RTCEncodedVideoFrameMetadata {
     pub fn frameId(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..2^53-1)) { host expr "(${self}.frameId ?? null)" }
     pub fn set_frameId(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..2^53-1) () { host stmt "${self}.frameId = ${value}" }
     pub fn dependencies(self ∈ browser.RTCEncodedVideoFrameMetadata) (r ∈ Option(Array(0..2^53-1))) ensure r ↦ _ { host expr "(${self}.dependencies ?? null)" }
-    pub fn set_dependencies(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ Array(0..2^53-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.dependencies = ${value}" }
+    pub fn set_dependencies(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ Array(0..2^53-1)) () ensure value' == value { host stmt "${self}.dependencies = ${value}" }
     pub fn width(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..65535)) { host expr "(${self}.width ?? null)" }
     pub fn set_width(self ∈ browser.RTCEncodedVideoFrameMetadata, value ∈ 0..65535) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.RTCEncodedVideoFrameMetadata) (Option(0..65535)) { host expr "(${self}.height ?? null)" }

@@ -14,6 +14,7 @@ type Set struct {
 	Wrap string // around the argument in the host's call, "" where it is the argument
 	// Copied says WebIDL converts the value by making its own, a sequence: the call writes none of it and keeps none, `x' == x && x' ↦ _`
 	Copied bool
+	Kept   bool // written into a dictionary, an object of the page's, which holds the table itself until it is given to a call: `x' == x` alone
 	// New says the result is an object no one else has: a sequence's array, `r ↦ _`
 	New  bool
 	Null bool   // T?

@@ -98,9 +98,9 @@ module browser/SerialPortInfo {
 module browser/SerialPortRequestOptions {
     pub fn new() (browser.SerialPortRequestOptions) { host expr "({})" }
     pub fn filters(self ∈ browser.SerialPortRequestOptions) (r ∈ Option(Array(browser.SerialPortFilter))) ensure r ↦ _ { host expr "(${self}.filters ?? null)" }
-    pub fn set_filters(self ∈ browser.SerialPortRequestOptions, value ∈ Array(browser.SerialPortFilter)) () ensure value' == value && value' ↦ _ { host stmt "${self}.filters = ${value}" }
+    pub fn set_filters(self ∈ browser.SerialPortRequestOptions, value ∈ Array(browser.SerialPortFilter)) () ensure value' == value { host stmt "${self}.filters = ${value}" }
     pub fn allowedBluetoothServiceClassIds(self ∈ browser.SerialPortRequestOptions) (r ∈ Option(Array(browser.Value))) ensure r ↦ _ { host expr "(${self}.allowedBluetoothServiceClassIds ?? null)" }
-    pub fn set_allowedBluetoothServiceClassIds(self ∈ browser.SerialPortRequestOptions, value ∈ Array(String)) () ensure value' == value && value' ↦ _ { host stmt "${self}.allowedBluetoothServiceClassIds = ${value}" }
-    pub fn set_allowedBluetoothServiceClassIds_Ints(self ∈ browser.SerialPortRequestOptions, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.allowedBluetoothServiceClassIds = ${value}" }
+    pub fn set_allowedBluetoothServiceClassIds(self ∈ browser.SerialPortRequestOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.allowedBluetoothServiceClassIds = ${value}" }
+    pub fn set_allowedBluetoothServiceClassIds_Ints(self ∈ browser.SerialPortRequestOptions, value ∈ Array(0..2^32-1)) () ensure value' == value { host stmt "${self}.allowedBluetoothServiceClassIds = ${value}" }
 }
 

@@ -27,7 +27,7 @@ WebIDL is an algebra of types and each has a set (`webidl/ours.go`): a WebIDL co
 | `T?`, a dictionary's member that may be missing | answered, `Option(T)`; given, the call with null written in it, `set_textContent_null(e)` |
 | `any`, `object`, a union answered | `browser.Value`, above every set, asked what it is by `` `browser.as`(browser.HTMLInputElement)(v) ``, and `browser.bytes(v)` whether it is a table of bytes |
 | a union given | a declaration an arm, `append`, `append_String` |
-| `sequence<T>` | `Array(T)`, copied by the browser: given, `x' == x && x' ↦ _`; answered, `r ↦ _`, and made the typed array its set is held in, `Uint32Array.from` |
+| `sequence<T>` | `Array(T)`, copied by the browser: given, `x' == x && x' ↦ _`; written into a dictionary, `x' == x` alone, since that holds the table itself; answered, `r ↦ _`, and made the typed array its set is held in, `Uint32Array.from` |
 | `Uint8Array` … | the table whose representation it is, `Array(0..255)`; a `Uint8ClampedArray`, a `Float32Array` and a `Float64Array` are made of one where they are given |
 | `[SecureContext]`, on a member, on its partial interface or mixin, or on an interface asked by its name | a page served over plain http has it not, so an attribute answers `Option(T)`, and an operation or a constructor `throws`, a TypeError or a ReferenceError; a constant is its number |
 | `[HTMLConstructor]` | not declared: called, it always throws |

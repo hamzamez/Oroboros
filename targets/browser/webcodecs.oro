@@ -56,7 +56,7 @@ module browser/AudioDataInit {
     pub fn data(self ∈ browser.AudioDataInit) (browser.Value) { host expr "${self}.data" }
     pub fn set_data(self ∈ browser.AudioDataInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
     pub fn transfer(self ∈ browser.AudioDataInit) (r ∈ Option(Array(browser.ArrayBuffer))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
-    pub fn set_transfer(self ∈ browser.AudioDataInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value && value' ↦ _ { host stmt "${self}.transfer = ${value}" }
+    pub fn set_transfer(self ∈ browser.AudioDataInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value { host stmt "${self}.transfer = ${value}" }
 }
 
 module browser/AudioDecoder {
@@ -188,7 +188,7 @@ module browser/EncodedAudioChunkInit {
     pub fn data(self ∈ browser.EncodedAudioChunkInit) (browser.Value) { host expr "${self}.data" }
     pub fn set_data(self ∈ browser.EncodedAudioChunkInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
     pub fn transfer(self ∈ browser.EncodedAudioChunkInit) (r ∈ Option(Array(browser.ArrayBuffer))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
-    pub fn set_transfer(self ∈ browser.EncodedAudioChunkInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value && value' ↦ _ { host stmt "${self}.transfer = ${value}" }
+    pub fn set_transfer(self ∈ browser.EncodedAudioChunkInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value { host stmt "${self}.transfer = ${value}" }
 }
 
 module browser/EncodedAudioChunkMetadata {
@@ -288,7 +288,7 @@ module browser/ImageDecoderInit {
     pub fn preferAnimation(self ∈ browser.ImageDecoderInit) (Option(Bool)) { host expr "(${self}.preferAnimation ?? null)" }
     pub fn set_preferAnimation(self ∈ browser.ImageDecoderInit, value ∈ Bool) () { host stmt "${self}.preferAnimation = ${value}" }
     pub fn transfer(self ∈ browser.ImageDecoderInit) (r ∈ Option(Array(browser.ArrayBuffer))) ensure r ↦ _ { host expr "(${self}.transfer ?? null)" }
-    pub fn set_transfer(self ∈ browser.ImageDecoderInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value && value' ↦ _ { host stmt "${self}.transfer = ${value}" }
+    pub fn set_transfer(self ∈ browser.ImageDecoderInit, value ∈ Array(browser.ArrayBuffer)) () ensure value' == value { host stmt "${self}.transfer = ${value}" }
 }
 
 module browser/ImageTrack {
@@ -538,7 +538,7 @@ module browser/VideoFrameBufferInit {
     pub fn duration(self ∈ browser.VideoFrameBufferInit) (Option(0..2^53-1)) { host expr "(${self}.duration ?? null)" }
     pub fn set_duration(self ∈ browser.VideoFrameBufferInit, value ∈ 0..2^53-1) () { host stmt "${self}.duration = ${value}" }
     pub fn layout(self ∈ browser.VideoFrameBufferInit) (r ∈ Option(Array(browser.PlaneLayout))) ensure r ↦ _ { host expr "(${self}.layout ?? null)" }
-    pub fn set_layout(self ∈ browser.VideoFrameBufferInit, value ∈ Array(browser.PlaneLayout)) () ensure value' == value && value' ↦ _ { host stmt "${self}.layout = ${value}" }
+    pub fn set_layout(self ∈ browser.VideoFrameBufferInit, value ∈ Array(browser.PlaneLayout)) () ensure value' == value { host stmt "${self}.layout = ${value}" }
     pub fn visibleRect(self ∈ browser.VideoFrameBufferInit) (Option(browser.DOMRectInit)) { host expr "(${self}.visibleRect ?? null)" }
     pub fn set_visibleRect(self ∈ browser.VideoFrameBufferInit, value ∈ browser.DOMRectInit) () { host stmt "${self}.visibleRect = ${value}" }
     pub fn displayWidth(self ∈ browser.VideoFrameBufferInit) (Option(0..2^32-1)) { host expr "(${self}.displayWidth ?? null)" }
@@ -554,7 +554,7 @@ module browser/VideoFrameCopyToOptions {
     pub fn rect(self ∈ browser.VideoFrameCopyToOptions) (Option(browser.DOMRectInit)) { host expr "(${self}.rect ?? null)" }
     pub fn set_rect(self ∈ browser.VideoFrameCopyToOptions, value ∈ browser.DOMRectInit) () { host stmt "${self}.rect = ${value}" }
     pub fn layout(self ∈ browser.VideoFrameCopyToOptions) (r ∈ Option(Array(browser.PlaneLayout))) ensure r ↦ _ { host expr "(${self}.layout ?? null)" }
-    pub fn set_layout(self ∈ browser.VideoFrameCopyToOptions, value ∈ Array(browser.PlaneLayout)) () ensure value' == value && value' ↦ _ { host stmt "${self}.layout = ${value}" }
+    pub fn set_layout(self ∈ browser.VideoFrameCopyToOptions, value ∈ Array(browser.PlaneLayout)) () ensure value' == value { host stmt "${self}.layout = ${value}" }
     pub fn format(self ∈ browser.VideoFrameCopyToOptions) (Option(browser.VideoPixelFormat)) { host expr "(${self}.format ?? null)" }
     pub fn set_format(self ∈ browser.VideoFrameCopyToOptions, value ∈ browser.VideoPixelFormat) () { host stmt "${self}.format = ${value}" }
     pub fn colorSpace(self ∈ browser.VideoFrameCopyToOptions) (Option(browser.PredefinedColorSpace)) { host expr "(${self}.colorSpace ?? null)" }

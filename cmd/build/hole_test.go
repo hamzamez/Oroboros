@@ -69,6 +69,9 @@ func TestANumberInAHoleIsHeldWhole(t *testing.T) {
 			t.Errorf("with %s in each hole: %s", a, out)
 		}
 	}
+	if !planted.Due(t) {
+		return
+	}
 	emit.PlantLiteralPasted = true
 	five, neg := read("5"), read("-5")
 	emit.PlantLiteralPasted = false

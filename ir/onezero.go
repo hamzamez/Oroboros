@@ -2,6 +2,7 @@ package ir
 
 import (
 	"regexp"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -46,7 +47,8 @@ func oneZero(tg *emit.Target, f *Func) {
 		if s.Op != OCall {
 			return s.Op == OArray && boxes(s)
 		}
-		return kind[s.Name] == "" && !IsProgramFunc(tg, s.Name) && !reRespects.MatchString(tg.Prims.At(s.Name).Form)
+		p := tg.Prims.At(s.Name)
+		return kind[s.Name] == "" && !IsProgramFunc(tg, s.Name) && (!reRespects.MatchString(p.Form) || strings.Contains(p.Form, "/") && p.Where == nil)
 	}
 	from := map[V][]V{} // what flows into a variable or a result
 	def := map[V]*Stmt{}
@@ -258,8 +260,8 @@ func natType(ty string) bool {
 	return ty == core.U64Type || ok && lo != nil && lo.Sign() >= 0
 }
 
-// reRespects is a host's own operator written between two holes, `%s < %s`. IEEE 754's on every host, and what it gives of two doubles is, but for the sign of a zero it gives, what it gives of the reals they are, its divisor not 0 as each
-// declaration of a quotient requires. That sign is kept where the result is of the host's own set, `go.f*(z, 1.0)`: whoever writes a host's operator by its name has the host's zeros (not-built.md, one-zero).
+// reRespects is a host's own operator written between two holes, `%s < %s`. IEEE 754's on every host, and what it gives of two doubles is, but for the sign of a zero it gives, what it gives of the reals they are, a quotient's where its
+// declaration has a divisor that is not 0: 1/−0 is −∞. That sign is kept where the result is of the host's own set, `go.f*(z, 1.0)`: whoever writes a host's operator by its name has the host's zeros (not-built.md, one-zero).
 var reRespects = regexp.MustCompile(`^\(?%s (?:[-+*/<>]|[<>=!]=|[=!]==) %s\)?$`)
 
 // PlantHostGivenTwoZeros gives a host a number as it is held, −0 and all, as before (TestAHostIsGivenOneZero).

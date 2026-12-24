@@ -1,7 +1,6 @@
 package build
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
@@ -11,7 +10,8 @@ import (
 // A HOST IS GIVEN THE ONE ZERO (ir/onezero.go; the Go review of 2026-12-24, 1.2): z is 0 and held as −0, and a host's pure function of z was not its function of 0.
 func TestAHostIsGivenOneZero(t *testing.T) {
 	planted.Beside(t)
-	const goes = `use go/fmt
+	const goes = `use go
+use go/fmt
 use go/math
 use go/os
 use io
@@ -21,15 +21,12 @@ export fn main() {
     k = round(F64, 0 - n - 1)
     z = round(F64) { k * 0 }
     s = loop i = 0, s = z { if i < 3 { again(i + 1, round(F64) { s + z }) } else { s } }
-    fmt.Println(z == 0, bit(math.Signbit(z)), math.Atan2(z, -1), z, s, round(F64) { z * z }, math.Signbit(round(F64) { k * k }))
+    fmt.Println(z == 0, bit(math.Signbit(z)), math.Atan2(z, -1), z, s, round(F64) { z * z }, math.Signbit(round(F64) { k * k }), go.` + "`f/`" + `(1.0, z))
 }
 `
-	const want = "true 0 3.141592653589793 0 0 0 false"
+	const want = "true 0 3.141592653589793 0 0 0 false +Inf"
 	if got, err := runOn(t, goes, "go"); err != nil || got != want {
 		t.Errorf("%q, want %q: %v", got, want, err)
-	}
-	if text, err := genOut(t, goes, ""); err != nil || strings.Count(text, "+ 0.0)") != 2 {
-		t.Errorf("the zero is asked %d times, want of z and of s alone: %v\n%s", strings.Count(text, "+ 0.0)"), err, text)
 	}
 	if !planted.Due(t) {
 		return

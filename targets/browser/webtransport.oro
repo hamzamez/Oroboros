@@ -67,13 +67,14 @@ module browser/WebTransportConnectionStats {
 }
 
 module browser/WebTransportDatagramDuplexStream {
-    pub fn createWritable(self ∈ browser.WebTransportDatagramDuplexStream, options ∈ browser.WebTransportSendOptions optional) (browser.WebTransportDatagramsWritable) { host expr "${self}.createWritable(${options})" }
+    use result
+    pub fn createWritable(self ∈ browser.WebTransportDatagramDuplexStream, options ∈ browser.WebTransportSendOptions optional) (result.Result(browser.WebTransportDatagramsWritable, js.Error)) throws { host expr "${self}.createWritable(${options})" }
     pub fn readable(self ∈ browser.WebTransportDatagramDuplexStream) (browser.ReadableStream) { host expr "${self}.readable" }
     pub fn maxDatagramSize(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.maxDatagramSize" }
     pub fn incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(js.number)) { host expr "${self}.incomingMaxAge" }
-    pub fn set_incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ Option(js.number)) () { host stmt "${self}.incomingMaxAge = ${value}" }
+    pub fn set_incomingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ Option(js.number)) (result.Result((), js.Error)) throws { host stmt "${self}.incomingMaxAge = ${value}" }
     pub fn outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream) (Option(js.number)) { host expr "${self}.outgoingMaxAge" }
-    pub fn set_outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ js.number) () { host stmt "${self}.outgoingMaxAge = ${value}" }
+    pub fn set_outgoingMaxAge(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.outgoingMaxAge = ${value}" }
     pub fn incomingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.incomingMaxBufferedDatagrams" }
     pub fn set_incomingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream, value ∈ 0..2^32-1) () { host stmt "${self}.incomingMaxBufferedDatagrams = ${value}" }
     pub fn outgoingMaxBufferedDatagrams(self ∈ browser.WebTransportDatagramDuplexStream) (0..2^32-1) { host expr "${self}.outgoingMaxBufferedDatagrams" }
@@ -92,8 +93,9 @@ module browser/WebTransportDatagramStats {
 }
 
 module browser/WebTransportDatagramsWritable {
+    use result
     pub fn sendGroup(self ∈ browser.WebTransportDatagramsWritable) (Option(browser.WebTransportSendGroup)) { host expr "${self}.sendGroup" }
-    pub fn set_sendGroup(self ∈ browser.WebTransportDatagramsWritable, value ∈ Option(browser.WebTransportSendGroup)) () { host stmt "${self}.sendGroup = ${value}" }
+    pub fn set_sendGroup(self ∈ browser.WebTransportDatagramsWritable, value ∈ Option(browser.WebTransportSendGroup)) (result.Result((), js.Error)) throws { host stmt "${self}.sendGroup = ${value}" }
     pub fn sendOrder(self ∈ browser.WebTransportDatagramsWritable) (-2^53+1..2^53-1) { host expr "${self}.sendOrder" }
     pub fn set_sendOrder(self ∈ browser.WebTransportDatagramsWritable, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.sendOrder = ${value}" }
 }
@@ -175,8 +177,9 @@ module browser/WebTransportSendOptions {
 }
 
 module browser/WebTransportSendStream {
+    use result
     pub fn sendGroup(self ∈ browser.WebTransportSendStream) (Option(browser.WebTransportSendGroup)) { host expr "${self}.sendGroup" }
-    pub fn set_sendGroup(self ∈ browser.WebTransportSendStream, value ∈ Option(browser.WebTransportSendGroup)) () { host stmt "${self}.sendGroup = ${value}" }
+    pub fn set_sendGroup(self ∈ browser.WebTransportSendStream, value ∈ Option(browser.WebTransportSendGroup)) (result.Result((), js.Error)) throws { host stmt "${self}.sendGroup = ${value}" }
     pub fn sendOrder(self ∈ browser.WebTransportSendStream) (-2^53+1..2^53-1) { host expr "${self}.sendOrder" }
     pub fn set_sendOrder(self ∈ browser.WebTransportSendStream, value ∈ -2^53+1..2^53-1) () { host stmt "${self}.sendOrder = ${value}" }
     pub fn getStats(self ∈ browser.WebTransportSendStream) (browser.Promise(browser.WebTransportSendStreamStats)) { host expr "${self}.getStats()" }

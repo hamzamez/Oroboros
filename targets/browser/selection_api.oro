@@ -11,6 +11,7 @@ module browser/GetComposedRangesOptions {
 }
 
 module browser/Selection {
+    use result
     pub fn anchorNode(self ∈ browser.Selection) (Option(browser.Node)) { host expr "${self}.anchorNode" }
     pub fn anchorOffset(self ∈ browser.Selection) (0..2^32-1) { host expr "${self}.anchorOffset" }
     pub fn focusNode(self ∈ browser.Selection) (Option(browser.Node)) { host expr "${self}.focusNode" }
@@ -19,18 +20,18 @@ module browser/Selection {
     pub fn rangeCount(self ∈ browser.Selection) (0..2^32-1) { host expr "${self}.rangeCount" }
     pub fn type(self ∈ browser.Selection) (js.DOMString) { host expr "${self}.type" }
     pub fn direction(self ∈ browser.Selection) (js.DOMString) { host expr "${self}.direction" }
-    pub fn getRangeAt(self ∈ browser.Selection, index ∈ 0..2^32-1) (browser.Range) { host expr "${self}.getRangeAt(${index})" }
+    pub fn getRangeAt(self ∈ browser.Selection, index ∈ 0..2^32-1) (result.Result(browser.Range, js.Error)) throws { host expr "${self}.getRangeAt(${index})" }
     pub fn addRange(self ∈ browser.Selection, range ∈ browser.Range) () { host stmt "${self}.addRange(${range})" }
-    pub fn removeRange(self ∈ browser.Selection, range ∈ browser.Range) () { host stmt "${self}.removeRange(${range})" }
+    pub fn removeRange(self ∈ browser.Selection, range ∈ browser.Range) (result.Result((), js.Error)) throws { host stmt "${self}.removeRange(${range})" }
     pub fn removeAllRanges(self ∈ browser.Selection) () { host stmt "${self}.removeAllRanges()" }
     pub fn empty(self ∈ browser.Selection) () { host stmt "${self}.empty()" }
     pub fn getComposedRanges(self ∈ browser.Selection, options ∈ browser.GetComposedRangesOptions optional) (r ∈ Array(browser.StaticRange)) ensure r ↦ _ { host expr "${self}.getComposedRanges(${options})" }
-    pub fn collapse(self ∈ browser.Selection, node ∈ Option(browser.Node), offset ∈ 0..2^32-1 optional) () { host stmt "${self}.collapse(${node}, ${offset})" }
-    pub fn setPosition(self ∈ browser.Selection, node ∈ Option(browser.Node), offset ∈ 0..2^32-1 optional) () { host stmt "${self}.setPosition(${node}, ${offset})" }
-    pub fn collapseToStart(self ∈ browser.Selection) () { host stmt "${self}.collapseToStart()" }
-    pub fn collapseToEnd(self ∈ browser.Selection) () { host stmt "${self}.collapseToEnd()" }
-    pub fn extend(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1 optional) () { host stmt "${self}.extend(${node}, ${offset})" }
-    pub fn setBaseAndExtent(self ∈ browser.Selection, anchorNode ∈ browser.Node, anchorOffset ∈ 0..2^32-1, focusNode ∈ browser.Node, focusOffset ∈ 0..2^32-1) () { host stmt "${self}.setBaseAndExtent(${anchorNode}, ${anchorOffset}, ${focusNode}, ${focusOffset})" }
+    pub fn collapse(self ∈ browser.Selection, node ∈ Option(browser.Node), offset ∈ 0..2^32-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.collapse(${node}, ${offset})" }
+    pub fn setPosition(self ∈ browser.Selection, node ∈ Option(browser.Node), offset ∈ 0..2^32-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.setPosition(${node}, ${offset})" }
+    pub fn collapseToStart(self ∈ browser.Selection) (result.Result((), js.Error)) throws { host stmt "${self}.collapseToStart()" }
+    pub fn collapseToEnd(self ∈ browser.Selection) (result.Result((), js.Error)) throws { host stmt "${self}.collapseToEnd()" }
+    pub fn extend(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.extend(${node}, ${offset})" }
+    pub fn setBaseAndExtent(self ∈ browser.Selection, anchorNode ∈ browser.Node, anchorOffset ∈ 0..2^32-1, focusNode ∈ browser.Node, focusOffset ∈ 0..2^32-1) (result.Result((), js.Error)) throws { host stmt "${self}.setBaseAndExtent(${anchorNode}, ${anchorOffset}, ${focusNode}, ${focusOffset})" }
     pub fn selectAllChildren(self ∈ browser.Selection, node ∈ browser.Node) () { host stmt "${self}.selectAllChildren(${node})" }
     pub fn modify(self ∈ browser.Selection, alter ∈ js.DOMString optional, direction ∈ js.DOMString optional, granularity ∈ js.DOMString optional) () { host stmt "${self}.modify(${alter}, ${direction}, ${granularity})" }
     pub fn deleteFromDocument(self ∈ browser.Selection) () { host stmt "${self}.deleteFromDocument()" }

@@ -52,7 +52,7 @@ fn place(e ∈ browser.Element) (0..2^32-1) {
 
 export fn main() {
     sheet = CSSStyleSheet.new()
-    document.set_adoptedStyleSheets(array { sheet })
+    ignore(document.set_adoptedStyleSheets(array { sheet })) // refused only of a sheet another document made
     at("rules", fn(list) {
         at("rule", fn(e) {
             case `browser.as`(browser.HTMLInputElement)(e) {
@@ -73,7 +73,10 @@ export fn main() {
                 'some(t) -> case `browser.as`(browser.HTMLLIElement)(t) {
                     'none -> ()
                     'some(line) -> {
-                        CSSStyleSheet.deleteRule(sheet, place(line))
+                        case CSSStyleSheet.deleteRule(sheet, place(line)) {
+                            result.'ok(_) -> ()
+                            result.'err(x) -> at("why", fn(w) { Node.set_textContent(w, Error.message(x)) })
+                        }
                         show(sheet, list)
                     }
                 }

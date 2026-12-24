@@ -50,13 +50,13 @@ module browser/SVGAngle {
     pub fn SVG_ANGLETYPE_GRAD() (4..4) pure { host expr "SVGAngle.SVG_ANGLETYPE_GRAD" }
     pub fn unitType(self ∈ browser.SVGAngle) (0..65535) { host expr "${self}.unitType" }
     pub fn value(self ∈ browser.SVGAngle) (F64) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.SVGAngle, value ∈ F64) () { host stmt "${self}.value = ${value}" }
+    pub fn set_value(self ∈ browser.SVGAngle, value ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.value = ${value}" }
     pub fn valueInSpecifiedUnits(self ∈ browser.SVGAngle) (F64) { host expr "${self}.valueInSpecifiedUnits" }
-    pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGAngle, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
+    pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGAngle, value ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
     pub fn valueAsString(self ∈ browser.SVGAngle) (js.DOMString) { host expr "${self}.valueAsString" }
     pub fn set_valueAsString(self ∈ browser.SVGAngle, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
-    pub fn newValueSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
-    pub fn convertToSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
+    pub fn newValueSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
+    pub fn convertToSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535) (result.Result((), js.Error)) throws { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
 }
 
 module browser/SVGAnimatedAngle {
@@ -71,8 +71,9 @@ module browser/SVGAnimatedBoolean {
 }
 
 module browser/SVGAnimatedEnumeration {
+    use result
     pub fn baseVal(self ∈ browser.SVGAnimatedEnumeration) (0..65535) { host expr "${self}.baseVal" }
-    pub fn set_baseVal(self ∈ browser.SVGAnimatedEnumeration, value ∈ 0..65535) () { host stmt "${self}.baseVal = ${value}" }
+    pub fn set_baseVal(self ∈ browser.SVGAnimatedEnumeration, value ∈ 0..65535) (result.Result((), js.Error)) throws { host stmt "${self}.baseVal = ${value}" }
     pub fn animVal(self ∈ browser.SVGAnimatedEnumeration) (0..65535) { host expr "${self}.animVal" }
 }
 
@@ -382,7 +383,7 @@ module browser/SVGGeometryElement {
     pub fn pathLength(self ∈ browser.SVGGeometryElement) (browser.SVGAnimatedNumber) { host expr "${self}.pathLength" }
     pub fn isPointInFill(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit optional) (Bool) { host expr "${self}.isPointInFill(${point})" }
     pub fn isPointInStroke(self ∈ browser.SVGGeometryElement, point ∈ browser.DOMPointInit optional) (Bool) { host expr "${self}.isPointInStroke(${point})" }
-    pub fn getTotalLength(self ∈ browser.SVGGeometryElement) (F64) { host expr "${self}.getTotalLength()" }
+    pub fn getTotalLength(self ∈ browser.SVGGeometryElement) (result.Result(F64, js.Error)) throws { host expr "${self}.getTotalLength()" }
     pub fn getPointAtLength(self ∈ browser.SVGGeometryElement, distance ∈ F64) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.getPointAtLength(${distance})" }
 }
 
@@ -432,26 +433,27 @@ module browser/SVGLength {
     pub fn SVG_LENGTHTYPE_PT() (9..9) pure { host expr "SVGLength.SVG_LENGTHTYPE_PT" }
     pub fn SVG_LENGTHTYPE_PC() (10..10) pure { host expr "SVGLength.SVG_LENGTHTYPE_PC" }
     pub fn unitType(self ∈ browser.SVGLength) (0..65535) { host expr "${self}.unitType" }
-    pub fn value(self ∈ browser.SVGLength) (F64) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.SVGLength, value ∈ F64) () { host stmt "${self}.value = ${value}" }
+    pub fn value(self ∈ browser.SVGLength) (result.Result(F64, js.Error)) throws { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.SVGLength, value ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.value = ${value}" }
     pub fn valueInSpecifiedUnits(self ∈ browser.SVGLength) (F64) { host expr "${self}.valueInSpecifiedUnits" }
-    pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGLength, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
+    pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGLength, value ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
     pub fn valueAsString(self ∈ browser.SVGLength) (js.DOMString) { host expr "${self}.valueAsString" }
     pub fn set_valueAsString(self ∈ browser.SVGLength, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
-    pub fn newValueSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
-    pub fn convertToSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
+    pub fn newValueSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
+    pub fn convertToSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535) (result.Result((), js.Error)) throws { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
 }
 
 module browser/SVGLengthList {
+    use result
     pub fn length(self ∈ browser.SVGLengthList) (0..2^32-1) { host expr "${self}.length" }
     pub fn numberOfItems(self ∈ browser.SVGLengthList) (0..2^32-1) { host expr "${self}.numberOfItems" }
-    pub fn clear(self ∈ browser.SVGLengthList) () { host stmt "${self}.clear()" }
-    pub fn initialize(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength) (browser.SVGLength) { host expr "${self}.initialize(${newItem})" }
-    pub fn getItem(self ∈ browser.SVGLengthList, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.getItem(${index})" }
-    pub fn insertItemBefore(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
-    pub fn replaceItem(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.replaceItem(${newItem}, ${index})" }
-    pub fn removeItem(self ∈ browser.SVGLengthList, index ∈ 0..2^32-1) (browser.SVGLength) { host expr "${self}.removeItem(${index})" }
-    pub fn appendItem(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength) (browser.SVGLength) { host expr "${self}.appendItem(${newItem})" }
+    pub fn clear(self ∈ browser.SVGLengthList) (result.Result((), js.Error)) throws { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength) (result.Result(browser.SVGLength, js.Error)) throws { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGLengthList, index ∈ 0..2^32-1) (result.Result(browser.SVGLength, js.Error)) throws { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength, index ∈ 0..2^32-1) (result.Result(browser.SVGLength, js.Error)) throws { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength, index ∈ 0..2^32-1) (result.Result(browser.SVGLength, js.Error)) throws { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGLengthList, index ∈ 0..2^32-1) (result.Result(browser.SVGLength, js.Error)) throws { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGLengthList, newItem ∈ browser.SVGLength) (result.Result(browser.SVGLength, js.Error)) throws { host expr "${self}.appendItem(${newItem})" }
 }
 
 module browser/SVGLineElement {
@@ -495,15 +497,16 @@ module browser/SVGNumber {
 }
 
 module browser/SVGNumberList {
+    use result
     pub fn length(self ∈ browser.SVGNumberList) (0..2^32-1) { host expr "${self}.length" }
     pub fn numberOfItems(self ∈ browser.SVGNumberList) (0..2^32-1) { host expr "${self}.numberOfItems" }
-    pub fn clear(self ∈ browser.SVGNumberList) () { host stmt "${self}.clear()" }
-    pub fn initialize(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber) (browser.SVGNumber) { host expr "${self}.initialize(${newItem})" }
-    pub fn getItem(self ∈ browser.SVGNumberList, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.getItem(${index})" }
-    pub fn insertItemBefore(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
-    pub fn replaceItem(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.replaceItem(${newItem}, ${index})" }
-    pub fn removeItem(self ∈ browser.SVGNumberList, index ∈ 0..2^32-1) (browser.SVGNumber) { host expr "${self}.removeItem(${index})" }
-    pub fn appendItem(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber) (browser.SVGNumber) { host expr "${self}.appendItem(${newItem})" }
+    pub fn clear(self ∈ browser.SVGNumberList) (result.Result((), js.Error)) throws { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber) (result.Result(browser.SVGNumber, js.Error)) throws { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGNumberList, index ∈ 0..2^32-1) (result.Result(browser.SVGNumber, js.Error)) throws { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber, index ∈ 0..2^32-1) (result.Result(browser.SVGNumber, js.Error)) throws { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber, index ∈ 0..2^32-1) (result.Result(browser.SVGNumber, js.Error)) throws { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGNumberList, index ∈ 0..2^32-1) (result.Result(browser.SVGNumber, js.Error)) throws { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGNumberList, newItem ∈ browser.SVGNumber) (result.Result(browser.SVGNumber, js.Error)) throws { host expr "${self}.appendItem(${newItem})" }
 }
 
 module browser/SVGPatternElement {
@@ -520,15 +523,16 @@ module browser/SVGPatternElement {
 }
 
 module browser/SVGPointList {
+    use result
     pub fn length(self ∈ browser.SVGPointList) (0..2^32-1) { host expr "${self}.length" }
     pub fn numberOfItems(self ∈ browser.SVGPointList) (0..2^32-1) { host expr "${self}.numberOfItems" }
-    pub fn clear(self ∈ browser.SVGPointList) () { host stmt "${self}.clear()" }
-    pub fn initialize(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint) (browser.DOMPoint) { host expr "${self}.initialize(${newItem})" }
-    pub fn getItem(self ∈ browser.SVGPointList, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.getItem(${index})" }
-    pub fn insertItemBefore(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
-    pub fn replaceItem(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.replaceItem(${newItem}, ${index})" }
-    pub fn removeItem(self ∈ browser.SVGPointList, index ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.removeItem(${index})" }
-    pub fn appendItem(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint) (browser.DOMPoint) { host expr "${self}.appendItem(${newItem})" }
+    pub fn clear(self ∈ browser.SVGPointList) (result.Result((), js.Error)) throws { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGPointList, index ∈ 0..2^32-1) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint, index ∈ 0..2^32-1) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint, index ∈ 0..2^32-1) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGPointList, index ∈ 0..2^32-1) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGPointList, newItem ∈ browser.DOMPoint) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.appendItem(${newItem})" }
 }
 
 module browser/SVGPolygonElement {
@@ -542,6 +546,7 @@ module browser/SVGPolylineElement {
 }
 
 module browser/SVGPreserveAspectRatio {
+    use result
     pub fn SVG_PRESERVEASPECTRATIO_UNKNOWN() (0..0) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_UNKNOWN" }
     pub fn SVG_PRESERVEASPECTRATIO_NONE() (1..1) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_NONE" }
     pub fn SVG_PRESERVEASPECTRATIO_XMINYMIN() (2..2) pure { host expr "SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMIN" }
@@ -557,9 +562,9 @@ module browser/SVGPreserveAspectRatio {
     pub fn SVG_MEETORSLICE_MEET() (1..1) pure { host expr "SVGPreserveAspectRatio.SVG_MEETORSLICE_MEET" }
     pub fn SVG_MEETORSLICE_SLICE() (2..2) pure { host expr "SVGPreserveAspectRatio.SVG_MEETORSLICE_SLICE" }
     pub fn align(self ∈ browser.SVGPreserveAspectRatio) (0..65535) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.SVGPreserveAspectRatio, value ∈ 0..65535) () { host stmt "${self}.align = ${value}" }
+    pub fn set_align(self ∈ browser.SVGPreserveAspectRatio, value ∈ 0..65535) (result.Result((), js.Error)) throws { host stmt "${self}.align = ${value}" }
     pub fn meetOrSlice(self ∈ browser.SVGPreserveAspectRatio) (0..65535) { host expr "${self}.meetOrSlice" }
-    pub fn set_meetOrSlice(self ∈ browser.SVGPreserveAspectRatio, value ∈ 0..65535) () { host stmt "${self}.meetOrSlice = ${value}" }
+    pub fn set_meetOrSlice(self ∈ browser.SVGPreserveAspectRatio, value ∈ 0..65535) (result.Result((), js.Error)) throws { host stmt "${self}.meetOrSlice = ${value}" }
 }
 
 module browser/SVGRadialGradientElement {
@@ -666,14 +671,15 @@ module browser/SVGStopElement {
 }
 
 module browser/SVGStringList {
+    use result
     pub fn length(self ∈ browser.SVGStringList) (0..2^32-1) { host expr "${self}.length" }
     pub fn numberOfItems(self ∈ browser.SVGStringList) (0..2^32-1) { host expr "${self}.numberOfItems" }
     pub fn clear(self ∈ browser.SVGStringList) () { host stmt "${self}.clear()" }
     pub fn initialize(self ∈ browser.SVGStringList, newItem ∈ js.DOMString) (js.DOMString) { host expr "${self}.initialize(${newItem})" }
-    pub fn getItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.getItem(${index})" }
+    pub fn getItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (result.Result(js.DOMString, js.Error)) throws { host expr "${self}.getItem(${index})" }
     pub fn insertItemBefore(self ∈ browser.SVGStringList, newItem ∈ js.DOMString, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
-    pub fn replaceItem(self ∈ browser.SVGStringList, newItem ∈ js.DOMString, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.replaceItem(${newItem}, ${index})" }
-    pub fn removeItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.removeItem(${index})" }
+    pub fn replaceItem(self ∈ browser.SVGStringList, newItem ∈ js.DOMString, index ∈ 0..2^32-1) (result.Result(js.DOMString, js.Error)) throws { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (result.Result(js.DOMString, js.Error)) throws { host expr "${self}.removeItem(${index})" }
     pub fn appendItem(self ∈ browser.SVGStringList, newItem ∈ js.DOMString) (js.DOMString) { host expr "${self}.appendItem(${newItem})" }
 }
 
@@ -695,6 +701,7 @@ module browser/SVGSymbolElement {
 }
 
 module browser/SVGTextContentElement {
+    use result
     pub fn LENGTHADJUST_UNKNOWN() (0..0) pure { host expr "SVGTextContentElement.LENGTHADJUST_UNKNOWN" }
     pub fn LENGTHADJUST_SPACING() (1..1) pure { host expr "SVGTextContentElement.LENGTHADJUST_SPACING" }
     pub fn LENGTHADJUST_SPACINGANDGLYPHS() (2..2) pure { host expr "SVGTextContentElement.LENGTHADJUST_SPACINGANDGLYPHS" }
@@ -702,13 +709,13 @@ module browser/SVGTextContentElement {
     pub fn lengthAdjust(self ∈ browser.SVGTextContentElement) (browser.SVGAnimatedEnumeration) { host expr "${self}.lengthAdjust" }
     pub fn getNumberOfChars(self ∈ browser.SVGTextContentElement) (-2^31..2^31-1) { host expr "${self}.getNumberOfChars()" }
     pub fn getComputedTextLength(self ∈ browser.SVGTextContentElement) (F64) { host expr "${self}.getComputedTextLength()" }
-    pub fn getSubStringLength(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1, nchars ∈ 0..2^32-1) (F64) { host expr "${self}.getSubStringLength(${charnum}, ${nchars})" }
-    pub fn getStartPositionOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.getStartPositionOfChar(${charnum})" }
-    pub fn getEndPositionOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMPoint) { host expr "${self}.getEndPositionOfChar(${charnum})" }
-    pub fn getExtentOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (browser.DOMRect) { host expr "${self}.getExtentOfChar(${charnum})" }
-    pub fn getRotationOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (F64) { host expr "${self}.getRotationOfChar(${charnum})" }
+    pub fn getSubStringLength(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1, nchars ∈ 0..2^32-1) (result.Result(F64, js.Error)) throws { host expr "${self}.getSubStringLength(${charnum}, ${nchars})" }
+    pub fn getStartPositionOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.getStartPositionOfChar(${charnum})" }
+    pub fn getEndPositionOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (result.Result(browser.DOMPoint, js.Error)) throws { host expr "${self}.getEndPositionOfChar(${charnum})" }
+    pub fn getExtentOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (result.Result(browser.DOMRect, js.Error)) throws { host expr "${self}.getExtentOfChar(${charnum})" }
+    pub fn getRotationOfChar(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1) (result.Result(F64, js.Error)) throws { host expr "${self}.getRotationOfChar(${charnum})" }
     pub fn getCharNumAtPosition(self ∈ browser.SVGTextContentElement, point ∈ browser.DOMPointInit optional) (-2^31..2^31-1) { host expr "${self}.getCharNumAtPosition(${point})" }
-    pub fn selectSubString(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1, nchars ∈ 0..2^32-1) () { host stmt "${self}.selectSubString(${charnum}, ${nchars})" }
+    pub fn selectSubString(self ∈ browser.SVGTextContentElement, charnum ∈ 0..2^32-1, nchars ∈ 0..2^32-1) (result.Result((), js.Error)) throws { host stmt "${self}.selectSubString(${charnum}, ${nchars})" }
 }
 
 module browser/SVGTextPathElement {
@@ -756,17 +763,18 @@ module browser/SVGTransform {
 }
 
 module browser/SVGTransformList {
+    use result
     pub fn length(self ∈ browser.SVGTransformList) (0..2^32-1) { host expr "${self}.length" }
     pub fn numberOfItems(self ∈ browser.SVGTransformList) (0..2^32-1) { host expr "${self}.numberOfItems" }
-    pub fn clear(self ∈ browser.SVGTransformList) () { host stmt "${self}.clear()" }
-    pub fn initialize(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform) (browser.SVGTransform) { host expr "${self}.initialize(${newItem})" }
-    pub fn getItem(self ∈ browser.SVGTransformList, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.getItem(${index})" }
-    pub fn insertItemBefore(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
-    pub fn replaceItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.replaceItem(${newItem}, ${index})" }
-    pub fn removeItem(self ∈ browser.SVGTransformList, index ∈ 0..2^32-1) (browser.SVGTransform) { host expr "${self}.removeItem(${index})" }
-    pub fn appendItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform) (browser.SVGTransform) { host expr "${self}.appendItem(${newItem})" }
+    pub fn clear(self ∈ browser.SVGTransformList) (result.Result((), js.Error)) throws { host stmt "${self}.clear()" }
+    pub fn initialize(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform) (result.Result(browser.SVGTransform, js.Error)) throws { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGTransformList, index ∈ 0..2^32-1) (result.Result(browser.SVGTransform, js.Error)) throws { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform, index ∈ 0..2^32-1) (result.Result(browser.SVGTransform, js.Error)) throws { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform, index ∈ 0..2^32-1) (result.Result(browser.SVGTransform, js.Error)) throws { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGTransformList, index ∈ 0..2^32-1) (result.Result(browser.SVGTransform, js.Error)) throws { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGTransformList, newItem ∈ browser.SVGTransform) (result.Result(browser.SVGTransform, js.Error)) throws { host expr "${self}.appendItem(${newItem})" }
     pub fn createSVGTransformFromMatrix(self ∈ browser.SVGTransformList, matrix ∈ browser.DOMMatrix2DInit optional) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
-    pub fn consolidate(self ∈ browser.SVGTransformList) (Option(browser.SVGTransform)) { host expr "${self}.consolidate()" }
+    pub fn consolidate(self ∈ browser.SVGTransformList) (result.Result(Option(browser.SVGTransform), js.Error)) throws { host expr "${self}.consolidate()" }
 }
 
 module browser/SVGUnitTypes {

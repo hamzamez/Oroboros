@@ -23,7 +23,7 @@ module browser/MediaSource {
     pub fn activeSourceBuffers(self ∈ browser.MediaSource) (browser.SourceBufferList) { host expr "${self}.activeSourceBuffers" }
     pub fn readyState(self ∈ browser.MediaSource) (browser.ReadyState) { host expr "${self}.readyState" }
     pub fn duration(self ∈ browser.MediaSource) (js.number) { host expr "${self}.duration" }
-    pub fn set_duration(self ∈ browser.MediaSource, value ∈ js.number) () { host stmt "${self}.duration = ${value}" }
+    pub fn set_duration(self ∈ browser.MediaSource, value ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.duration = ${value}" }
     pub fn set_onsourceopen(self ∈ browser.MediaSource, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsourceopen = ${value}" }
     pub fn set_onsourceopen_null(self ∈ browser.MediaSource) () { host stmt "${self}.onsourceopen = null" }
     pub fn set_onsourceended(self ∈ browser.MediaSource, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsourceended = ${value}" }
@@ -32,10 +32,10 @@ module browser/MediaSource {
     pub fn set_onsourceclose_null(self ∈ browser.MediaSource) () { host stmt "${self}.onsourceclose = null" }
     pub fn canConstructInDedicatedWorker() (Bool) { host expr "MediaSource.canConstructInDedicatedWorker" }
     pub fn addSourceBuffer(self ∈ browser.MediaSource, type ∈ js.DOMString) (result.Result(browser.SourceBuffer, js.Error)) throws { host expr "${self}.addSourceBuffer(${type})" }
-    pub fn removeSourceBuffer(self ∈ browser.MediaSource, sourceBuffer ∈ browser.SourceBuffer) () { host stmt "${self}.removeSourceBuffer(${sourceBuffer})" }
-    pub fn endOfStream(self ∈ browser.MediaSource, error ∈ browser.EndOfStreamError optional) () { host stmt "${self}.endOfStream(${error})" }
-    pub fn setLiveSeekableRange(self ∈ browser.MediaSource, start ∈ F64, end ∈ F64) () { host stmt "${self}.setLiveSeekableRange(${start}, ${end})" }
-    pub fn clearLiveSeekableRange(self ∈ browser.MediaSource) () { host stmt "${self}.clearLiveSeekableRange()" }
+    pub fn removeSourceBuffer(self ∈ browser.MediaSource, sourceBuffer ∈ browser.SourceBuffer) (result.Result((), js.Error)) throws { host stmt "${self}.removeSourceBuffer(${sourceBuffer})" }
+    pub fn endOfStream(self ∈ browser.MediaSource, error ∈ browser.EndOfStreamError optional) (result.Result((), js.Error)) throws { host stmt "${self}.endOfStream(${error})" }
+    pub fn setLiveSeekableRange(self ∈ browser.MediaSource, start ∈ F64, end ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.setLiveSeekableRange(${start}, ${end})" }
+    pub fn clearLiveSeekableRange(self ∈ browser.MediaSource) (result.Result((), js.Error)) throws { host stmt "${self}.clearLiveSeekableRange()" }
     pub fn isTypeSupported(type ∈ js.DOMString) (Bool) { host expr "MediaSource.isTypeSupported(${type})" }
 }
 
@@ -52,11 +52,11 @@ module browser/SourceBuffer {
     pub fn updating(self ∈ browser.SourceBuffer) (Bool) { host expr "${self}.updating" }
     pub fn buffered(self ∈ browser.SourceBuffer) (browser.TimeRanges) { host expr "${self}.buffered" }
     pub fn timestampOffset(self ∈ browser.SourceBuffer) (F64) { host expr "${self}.timestampOffset" }
-    pub fn set_timestampOffset(self ∈ browser.SourceBuffer, value ∈ F64) () { host stmt "${self}.timestampOffset = ${value}" }
+    pub fn set_timestampOffset(self ∈ browser.SourceBuffer, value ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.timestampOffset = ${value}" }
     pub fn appendWindowStart(self ∈ browser.SourceBuffer) (F64) { host expr "${self}.appendWindowStart" }
-    pub fn set_appendWindowStart(self ∈ browser.SourceBuffer, value ∈ F64) () { host stmt "${self}.appendWindowStart = ${value}" }
+    pub fn set_appendWindowStart(self ∈ browser.SourceBuffer, value ∈ F64) (result.Result((), js.Error)) throws { host stmt "${self}.appendWindowStart = ${value}" }
     pub fn appendWindowEnd(self ∈ browser.SourceBuffer) (js.number) { host expr "${self}.appendWindowEnd" }
-    pub fn set_appendWindowEnd(self ∈ browser.SourceBuffer, value ∈ js.number) () { host stmt "${self}.appendWindowEnd = ${value}" }
+    pub fn set_appendWindowEnd(self ∈ browser.SourceBuffer, value ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.appendWindowEnd = ${value}" }
     pub fn set_onupdatestart(self ∈ browser.SourceBuffer, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onupdatestart = ${value}" }
     pub fn set_onupdatestart_null(self ∈ browser.SourceBuffer) () { host stmt "${self}.onupdatestart = null" }
     pub fn set_onupdate(self ∈ browser.SourceBuffer, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onupdate = ${value}" }
@@ -68,9 +68,9 @@ module browser/SourceBuffer {
     pub fn set_onabort(self ∈ browser.SourceBuffer, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onabort = ${value}" }
     pub fn set_onabort_null(self ∈ browser.SourceBuffer) () { host stmt "${self}.onabort = null" }
     pub fn appendBuffer(self ∈ browser.SourceBuffer, data ∈ Array(0..255)) (result.Result((), js.Error)) throws { host stmt "${self}.appendBuffer(${data})" }
-    pub fn abort(self ∈ browser.SourceBuffer) () { host stmt "${self}.abort()" }
+    pub fn abort(self ∈ browser.SourceBuffer) (result.Result((), js.Error)) throws { host stmt "${self}.abort()" }
     pub fn changeType(self ∈ browser.SourceBuffer, type ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.changeType(${type})" }
-    pub fn remove(self ∈ browser.SourceBuffer, start ∈ F64, end ∈ js.number) () { host stmt "${self}.remove(${start}, ${end})" }
+    pub fn remove(self ∈ browser.SourceBuffer, start ∈ F64, end ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.remove(${start}, ${end})" }
 }
 
 module browser/SourceBufferList {

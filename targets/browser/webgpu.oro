@@ -143,11 +143,12 @@ module browser/GPUBlendState {
 }
 
 module browser/GPUBuffer {
+    use result
     pub fn size(self ∈ browser.GPUBuffer) (0..2^53-1) { host expr "${self}.size" }
     pub fn usage(self ∈ browser.GPUBuffer) (0..2^32-1) { host expr "${self}.usage" }
     pub fn mapState(self ∈ browser.GPUBuffer) (browser.GPUBufferMapState) { host expr "${self}.mapState" }
     pub fn mapAsync(self ∈ browser.GPUBuffer, mode ∈ 0..2^32-1, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) (browser.Promise(browser.Value)) { host expr "${self}.mapAsync(${mode}, ${offset}, ${size})" }
-    pub fn getMappedRange(self ∈ browser.GPUBuffer, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) (browser.ArrayBuffer) { host expr "${self}.getMappedRange(${offset}, ${size})" }
+    pub fn getMappedRange(self ∈ browser.GPUBuffer, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) (result.Result(browser.ArrayBuffer, js.Error)) throws { host expr "${self}.getMappedRange(${offset}, ${size})" }
     pub fn unmap(self ∈ browser.GPUBuffer) () { host stmt "${self}.unmap()" }
     pub fn destroy(self ∈ browser.GPUBuffer) () { host stmt "${self}.destroy()" }
     pub fn label(self ∈ browser.GPUBuffer) (String) { host expr "${self}.label" }
@@ -237,11 +238,12 @@ module browser/GPUCanvasConfiguration {
 }
 
 module browser/GPUCanvasContext {
+    use result
     pub fn canvas(self ∈ browser.GPUCanvasContext) (browser.Value) { host expr "${self}.canvas" }
-    pub fn configure(self ∈ browser.GPUCanvasContext, configuration ∈ browser.GPUCanvasConfiguration) () { host stmt "${self}.configure(${configuration})" }
+    pub fn configure(self ∈ browser.GPUCanvasContext, configuration ∈ browser.GPUCanvasConfiguration) (result.Result((), js.Error)) throws { host stmt "${self}.configure(${configuration})" }
     pub fn unconfigure(self ∈ browser.GPUCanvasContext) () { host stmt "${self}.unconfigure()" }
     pub fn getConfiguration(self ∈ browser.GPUCanvasContext) (Option(browser.GPUCanvasConfiguration)) { host expr "${self}.getConfiguration()" }
-    pub fn getCurrentTexture(self ∈ browser.GPUCanvasContext) (browser.GPUTexture) { host expr "${self}.getCurrentTexture()" }
+    pub fn getCurrentTexture(self ∈ browser.GPUCanvasContext) (result.Result(browser.GPUTexture, js.Error)) throws { host expr "${self}.getCurrentTexture()" }
 }
 
 module browser/GPUColorDict {
@@ -291,11 +293,11 @@ module browser/GPUCommandEncoder {
     pub fn beginComputePass(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUComputePassDescriptor optional) (browser.GPUComputePassEncoder) { host expr "${self}.beginComputePass(${descriptor})" }
     pub fn copyBufferToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, destination ∈ browser.GPUBuffer, size ∈ 0..2^53-1 optional) () { host stmt "${self}.copyBufferToBuffer(${source}, ${destination}, ${size})" }
     pub fn copyBufferToBuffer4(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUBuffer, sourceOffset ∈ 0..2^53-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1, size ∈ 0..2^53-1 optional) () { host stmt "${self}.copyBufferToBuffer(${source}, ${sourceOffset}, ${destination}, ${destinationOffset}, ${size})" }
-    pub fn copyBufferToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyBufferInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyBufferToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyBufferToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyBufferInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () where 1 <= len(copySize) && len(copySize) <= 3 ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyBufferToTexture(${source}, ${destination}, ${copySize})" }
     pub fn copyBufferToTexture_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyBufferInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyBufferToTexture(${source}, ${destination}, ${copySize})" }
-    pub fn copyTextureToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyBufferInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToBuffer(${source}, ${destination}, ${copySize})" }
+    pub fn copyTextureToBuffer(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyBufferInfo, copySize ∈ Array(0..2^32-1)) () where 1 <= len(copySize) && len(copySize) <= 3 ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToBuffer(${source}, ${destination}, ${copySize})" }
     pub fn copyTextureToBuffer_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyBufferInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyTextureToBuffer(${source}, ${destination}, ${copySize})" }
-    pub fn copyTextureToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyTextureToTexture(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ Array(0..2^32-1)) () where 1 <= len(copySize) && len(copySize) <= 3 ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyTextureToTexture(${source}, ${destination}, ${copySize})" }
     pub fn copyTextureToTexture_GPUExtent3DDict(self ∈ browser.GPUCommandEncoder, source ∈ browser.GPUTexelCopyTextureInfo, destination ∈ browser.GPUTexelCopyTextureInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyTextureToTexture(${source}, ${destination}, ${copySize})" }
     pub fn clearBuffer(self ∈ browser.GPUCommandEncoder, buffer ∈ browser.GPUBuffer, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.clearBuffer(${buffer}, ${offset}, ${size})" }
     pub fn resolveQuerySet(self ∈ browser.GPUCommandEncoder, querySet ∈ browser.GPUQuerySet, firstQuery ∈ 0..2^32-1, queryCount ∈ 0..2^32-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1) () { host stmt "${self}.resolveQuerySet(${querySet}, ${firstQuery}, ${queryCount}, ${destination}, ${destinationOffset})" }
@@ -360,7 +362,7 @@ module browser/GPUComputePassEncoder {
     pub fn popDebugGroup(self ∈ browser.GPUComputePassEncoder) () { host stmt "${self}.popDebugGroup()" }
     pub fn insertDebugMarker(self ∈ browser.GPUComputePassEncoder, markerLabel ∈ js.DOMString) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
     pub fn setBindGroup(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
-    pub fn setBindGroup5(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setBindGroup5(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () where dynamicOffsetsDataStart + dynamicOffsetsDataLength <= len(dynamicOffsetsData) { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
 }
 
 module browser/GPUComputePassTimestampWrites {
@@ -453,7 +455,7 @@ module browser/GPUDevice {
     pub fn adapterInfo(self ∈ browser.GPUDevice) (browser.GPUAdapterInfo) { host expr "${self}.adapterInfo" }
     pub fn queue(self ∈ browser.GPUDevice) (browser.GPUQueue) { host expr "${self}.queue" }
     pub fn destroy(self ∈ browser.GPUDevice) () { host stmt "${self}.destroy()" }
-    pub fn createBuffer(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBufferDescriptor) (browser.GPUBuffer) { host expr "${self}.createBuffer(${descriptor})" }
+    pub fn createBuffer(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBufferDescriptor) (result.Result(browser.GPUBuffer, js.Error)) throws { host expr "${self}.createBuffer(${descriptor})" }
     pub fn createTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUTextureDescriptor) (browser.GPUTexture) { host expr "${self}.createTexture(${descriptor})" }
     pub fn createSampler(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUSamplerDescriptor optional) (browser.GPUSampler) { host expr "${self}.createSampler(${descriptor})" }
     pub fn importExternalTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUExternalTextureDescriptor) (result.Result(browser.GPUExternalTexture, js.Error)) throws { host expr "${self}.importExternalTexture(${descriptor})" }
@@ -467,7 +469,7 @@ module browser/GPUDevice {
     pub fn createRenderPipelineAsync(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (browser.Promise(browser.GPURenderPipeline)) { host expr "${self}.createRenderPipelineAsync(${descriptor})" }
     pub fn createCommandEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUCommandEncoderDescriptor optional) (browser.GPUCommandEncoder) { host expr "${self}.createCommandEncoder(${descriptor})" }
     pub fn createRenderBundleEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderBundleEncoderDescriptor) (browser.GPURenderBundleEncoder) { host expr "${self}.createRenderBundleEncoder(${descriptor})" }
-    pub fn createQuerySet(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUQuerySetDescriptor) (browser.GPUQuerySet) { host expr "${self}.createQuerySet(${descriptor})" }
+    pub fn createQuerySet(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUQuerySetDescriptor) (result.Result(browser.GPUQuerySet, js.Error)) throws { host expr "${self}.createQuerySet(${descriptor})" }
     pub fn lost(self ∈ browser.GPUDevice) (browser.Promise(browser.GPUDeviceLostInfo)) { host expr "${self}.lost" }
     pub fn pushErrorScope(self ∈ browser.GPUDevice, filter ∈ browser.GPUErrorFilter) () { host stmt "${self}.pushErrorScope(${filter})" }
     pub fn popErrorScope(self ∈ browser.GPUDevice) (browser.Promise(browser.Value)) { host expr "${self}.popErrorScope()" }
@@ -752,13 +754,14 @@ module browser/GPUQueryType {
 }
 
 module browser/GPUQueue {
+    use result
     pub fn submit(self ∈ browser.GPUQueue, commandBuffers ∈ Array(browser.GPUCommandBuffer)) () ensure commandBuffers' == commandBuffers && commandBuffers' ↦ _ { host stmt "${self}.submit(${commandBuffers})" }
     pub fn onSubmittedWorkDone(self ∈ browser.GPUQueue) (browser.Promise(browser.Value)) { host expr "${self}.onSubmittedWorkDone()" }
-    pub fn writeBuffer(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255), dataOffset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data}, ${dataOffset}, ${size})" }
-    pub fn writeTexture(self ∈ browser.GPUQueue, destination ∈ browser.GPUTexelCopyTextureInfo, data ∈ Array(0..255), dataLayout ∈ browser.GPUTexelCopyBufferLayout, size ∈ Array(0..2^32-1)) () ensure size' == size && size' ↦ _ { host stmt "${self}.writeTexture(${destination}, ${data}, ${dataLayout}, ${size})" }
+    pub fn writeBuffer(self ∈ browser.GPUQueue, buffer ∈ browser.GPUBuffer, bufferOffset ∈ 0..2^53-1, data ∈ Array(0..255), dataOffset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.writeBuffer(${buffer}, ${bufferOffset}, ${data}, ${dataOffset}, ${size})" }
+    pub fn writeTexture(self ∈ browser.GPUQueue, destination ∈ browser.GPUTexelCopyTextureInfo, data ∈ Array(0..255), dataLayout ∈ browser.GPUTexelCopyBufferLayout, size ∈ Array(0..2^32-1)) () where 1 <= len(size) && len(size) <= 3 ensure size' == size && size' ↦ _ { host stmt "${self}.writeTexture(${destination}, ${data}, ${dataLayout}, ${size})" }
     pub fn writeTexture_GPUExtent3DDict(self ∈ browser.GPUQueue, destination ∈ browser.GPUTexelCopyTextureInfo, data ∈ Array(0..255), dataLayout ∈ browser.GPUTexelCopyBufferLayout, size ∈ browser.GPUExtent3DDict) () { host stmt "${self}.writeTexture(${destination}, ${data}, ${dataLayout}, ${size})" }
-    pub fn copyExternalImageToTexture(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
-    pub fn copyExternalImageToTexture_GPUExtent3DDict(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyExternalImageToTexture(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ Array(0..2^32-1)) (result.Result((), js.Error)) throws ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
+    pub fn copyExternalImageToTexture_GPUExtent3DDict(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ browser.GPUExtent3DDict) (result.Result((), js.Error)) throws { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
     pub fn label(self ∈ browser.GPUQueue) (String) { host expr "${self}.label" }
     pub fn set_label(self ∈ browser.GPUQueue, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
@@ -786,7 +789,7 @@ module browser/GPURenderBundleEncoder {
     pub fn popDebugGroup(self ∈ browser.GPURenderBundleEncoder) () { host stmt "${self}.popDebugGroup()" }
     pub fn insertDebugMarker(self ∈ browser.GPURenderBundleEncoder, markerLabel ∈ js.DOMString) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
     pub fn setBindGroup(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
-    pub fn setBindGroup5(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setBindGroup5(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () where dynamicOffsetsDataStart + dynamicOffsetsDataLength <= len(dynamicOffsetsData) { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
     pub fn setPipeline(self ∈ browser.GPURenderBundleEncoder, pipeline ∈ browser.GPURenderPipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
     pub fn setIndexBuffer(self ∈ browser.GPURenderBundleEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
     pub fn setVertexBuffer(self ∈ browser.GPURenderBundleEncoder, slot ∈ 0..2^32-1, buffer ∈ Option(browser.GPUBuffer), offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
@@ -865,7 +868,7 @@ module browser/GPURenderPassDescriptor {
 module browser/GPURenderPassEncoder {
     pub fn setViewport(self ∈ browser.GPURenderPassEncoder, x ∈ F64, y ∈ F64, width ∈ F64, height ∈ F64, minDepth ∈ F64, maxDepth ∈ F64) () { host stmt "${self}.setViewport(${x}, ${y}, ${width}, ${height}, ${minDepth}, ${maxDepth})" }
     pub fn setScissorRect(self ∈ browser.GPURenderPassEncoder, x ∈ 0..2^32-1, y ∈ 0..2^32-1, width ∈ 0..2^32-1, height ∈ 0..2^32-1) () { host stmt "${self}.setScissorRect(${x}, ${y}, ${width}, ${height})" }
-    pub fn setBlendConstant(self ∈ browser.GPURenderPassEncoder, color ∈ Array(F64)) () ensure color' == color && color' ↦ _ { host stmt "${self}.setBlendConstant(${color})" }
+    pub fn setBlendConstant(self ∈ browser.GPURenderPassEncoder, color ∈ Array(F64)) () where len(color) == 4 ensure color' == color && color' ↦ _ { host stmt "${self}.setBlendConstant(${color})" }
     pub fn setBlendConstant_GPUColorDict(self ∈ browser.GPURenderPassEncoder, color ∈ browser.GPUColorDict) () { host stmt "${self}.setBlendConstant(${color})" }
     pub fn setStencilReference(self ∈ browser.GPURenderPassEncoder, reference ∈ 0..2^32-1) () { host stmt "${self}.setStencilReference(${reference})" }
     pub fn beginOcclusionQuery(self ∈ browser.GPURenderPassEncoder, queryIndex ∈ 0..2^32-1) () { host stmt "${self}.beginOcclusionQuery(${queryIndex})" }
@@ -878,7 +881,7 @@ module browser/GPURenderPassEncoder {
     pub fn popDebugGroup(self ∈ browser.GPURenderPassEncoder) () { host stmt "${self}.popDebugGroup()" }
     pub fn insertDebugMarker(self ∈ browser.GPURenderPassEncoder, markerLabel ∈ js.DOMString) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
     pub fn setBindGroup(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
-    pub fn setBindGroup5(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
+    pub fn setBindGroup5(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ Option(browser.GPUBindGroup), dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () where dynamicOffsetsDataStart + dynamicOffsetsDataLength <= len(dynamicOffsetsData) { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
     pub fn setPipeline(self ∈ browser.GPURenderPassEncoder, pipeline ∈ browser.GPURenderPipeline) () { host stmt "${self}.setPipeline(${pipeline})" }
     pub fn setIndexBuffer(self ∈ browser.GPURenderPassEncoder, buffer ∈ browser.GPUBuffer, indexFormat ∈ browser.GPUIndexFormat, offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setIndexBuffer(${buffer}, ${indexFormat}, ${offset}, ${size})" }
     pub fn setVertexBuffer(self ∈ browser.GPURenderPassEncoder, slot ∈ 0..2^32-1, buffer ∈ Option(browser.GPUBuffer), offset ∈ 0..2^53-1 optional, size ∈ 0..2^53-1 optional) () { host stmt "${self}.setVertexBuffer(${slot}, ${buffer}, ${offset}, ${size})" }
@@ -1141,7 +1144,9 @@ module browser/GPUTexelCopyTextureInfo {
 }
 
 module browser/GPUTexture {
-    pub fn createView(self ∈ browser.GPUTexture, descriptor ∈ browser.GPUTextureViewDescriptor optional) (browser.GPUTextureView) { host expr "${self}.createView(${descriptor})" }
+    use result
+    pub fn createView(self ∈ browser.GPUTexture) (browser.GPUTextureView) { host expr "${self}.createView()" }
+    pub fn createView1(self ∈ browser.GPUTexture, descriptor ∈ browser.GPUTextureViewDescriptor) (result.Result(browser.GPUTextureView, js.Error)) throws { host expr "${self}.createView(${descriptor})" }
     pub fn destroy(self ∈ browser.GPUTexture) () { host stmt "${self}.destroy()" }
     pub fn width(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.width" }
     pub fn height(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.height" }

@@ -50,8 +50,8 @@ module browser/WebSocket {
     pub fn set_onmessage_null(self ∈ browser.WebSocket) () { host stmt "${self}.onmessage = null" }
     pub fn binaryType(self ∈ browser.WebSocket) (browser.BinaryType) { host expr "${self}.binaryType" }
     pub fn set_binaryType(self ∈ browser.WebSocket, value ∈ browser.BinaryType) () { host stmt "${self}.binaryType = ${value}" }
-    pub fn send(self ∈ browser.WebSocket, data ∈ Array(0..255)) () ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
-    pub fn send_Blob(self ∈ browser.WebSocket, data ∈ browser.Blob) () { host stmt "${self}.send(${data})" }
-    pub fn send_String(self ∈ browser.WebSocket, data ∈ js.DOMString) () { host stmt "${self}.send(${data})" }
+    pub fn send(self ∈ browser.WebSocket, data ∈ Array(0..255)) (result.Result((), js.Error)) throws ensure data' == data && data' ↦ _ { host stmt "${self}.send(${data})" }
+    pub fn send_Blob(self ∈ browser.WebSocket, data ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.send(${data})" }
+    pub fn send_String(self ∈ browser.WebSocket, data ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.send(${data})" }
 }
 

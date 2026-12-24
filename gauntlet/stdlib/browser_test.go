@@ -248,7 +248,7 @@ func answersOf(t *testing.T, dir string) map[string]string {
 		t.Fatal(err, "no file")
 	}
 	out := map[string]string{}
-	head := regexp.MustCompile("^    pub fn `?([^`(]+)`?\\(.*?\\) \\((.*?)\\)(?: pure| throws| where .*| ensure .*)* \\{ host")
+	head := regexp.MustCompile("^    pub fn `?([^`(]+)`?\\(.*?\\) \\((.*?)\\)(?: pure| throws| variadic| where .*| ensure .*)* \\{ host")
 	for _, f := range files {
 		b, err := os.ReadFile(f)
 		if err != nil {
@@ -312,7 +312,15 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 			}
 		}
 		switch {
-		case !ok && !told || inherited(n):
+		case !ok && !told:
+			continue
+		case inherited(n): // what its interface's own row says is not asked again, and a row of its own may say it
+			if _, said := prose[m+" throws"]; said && h.Throws {
+				used[m+" throws"] = true
+			}
+			if _, said := prose[m+" where"]; said && h.Where != nil {
+				used[m+" where"] = true
+			}
 			continue
 		case !ok:
 			bad("%s is not declared: %s", m, d.Form)

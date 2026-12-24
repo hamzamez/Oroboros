@@ -23,7 +23,8 @@ module browser/ScrollTimelineOptions {
 }
 
 module browser/ViewTimeline {
-    pub fn new(options ∈ browser.ViewTimelineOptions) (browser.ViewTimeline) { host expr "new ViewTimeline(${options})" }
+    use result
+    pub fn new(options ∈ browser.ViewTimelineOptions) (result.Result(browser.ViewTimeline, js.Error)) throws { host expr "new ViewTimeline(${options})" }
     pub fn subject(self ∈ browser.ViewTimeline) (browser.Element) { host expr "${self}.subject" }
     pub fn startOffset(self ∈ browser.ViewTimeline) (browser.CSSNumericValue) { host expr "${self}.startOffset" }
     pub fn endOffset(self ∈ browser.ViewTimeline) (browser.CSSNumericValue) { host expr "${self}.endOffset" }

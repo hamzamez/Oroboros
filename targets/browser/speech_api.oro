@@ -36,7 +36,7 @@ module browser/SpeechRecognition {
     pub fn set_processLocally(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.processLocally = ${value}" }
     pub fn phrases(self ∈ browser.SpeechRecognition) (Array(browser.SpeechRecognitionPhrase)) { host expr "${self}.phrases" }
     pub fn set_phrases(self ∈ browser.SpeechRecognition, value ∈ Array(browser.SpeechRecognitionPhrase)) () ensure value' == value && value' ↦ _ { host stmt "${self}.phrases = ${value}" }
-    pub fn start(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack optional) () { host stmt "${self}.start(${audioTrack})" }
+    pub fn start(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack optional) (result.Result((), js.Error)) throws { host stmt "${self}.start(${audioTrack})" }
     pub fn stop(self ∈ browser.SpeechRecognition) () { host stmt "${self}.stop()" }
     pub fn abort(self ∈ browser.SpeechRecognition) () { host stmt "${self}.abort()" }
     pub fn available(options ∈ browser.SpeechRecognitionOptions) (result.Result(browser.Promise(browser.SpeechRecognitionAvailabilityStatus), js.Error)) throws { host expr "SpeechRecognition.available(${options})" }

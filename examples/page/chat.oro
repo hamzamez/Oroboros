@@ -63,8 +63,10 @@ fn send(s ∈ browser.WebSocket) () {
         'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
             'none -> ()
             'some(box) -> if WebSocket.readyState(s) == 1 {
-                WebSocket.send_String(s, HTMLInputElement.value(box))
-                HTMLInputElement.set_value(box, "")
+                case WebSocket.send_String(s, HTMLInputElement.value(box)) {
+                    result.'ok(_) -> HTMLInputElement.set_value(box, "")
+                    result.'err(_) -> () // it stays in the box
+                }
             } else { () }
         }
     }

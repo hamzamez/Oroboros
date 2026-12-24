@@ -16,16 +16,17 @@ module browser/AlphaOption {
 }
 
 module browser/AudioData {
-    pub fn new(init ∈ browser.AudioDataInit) (browser.AudioData) { host expr "new AudioData(${init})" }
+    use result
+    pub fn new(init ∈ browser.AudioDataInit) (result.Result(browser.AudioData, js.Error)) throws { host expr "new AudioData(${init})" }
     pub fn format(self ∈ browser.AudioData) (Option(browser.AudioSampleFormat)) { host expr "${self}.format" }
     pub fn sampleRate(self ∈ browser.AudioData) (F64) { host expr "${self}.sampleRate" }
     pub fn numberOfFrames(self ∈ browser.AudioData) (0..2^32-1) { host expr "${self}.numberOfFrames" }
     pub fn numberOfChannels(self ∈ browser.AudioData) (0..2^32-1) { host expr "${self}.numberOfChannels" }
     pub fn duration(self ∈ browser.AudioData) (0..2^53-1) { host expr "${self}.duration" }
     pub fn timestamp(self ∈ browser.AudioData) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
-    pub fn allocationSize(self ∈ browser.AudioData, options ∈ browser.AudioDataCopyToOptions) (0..2^32-1) { host expr "${self}.allocationSize(${options})" }
+    pub fn allocationSize(self ∈ browser.AudioData, options ∈ browser.AudioDataCopyToOptions) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.allocationSize(${options})" }
     pub fn copyTo(self ∈ browser.AudioData, destination ∈ Array(0..255) inout, options ∈ browser.AudioDataCopyToOptions) () { host stmt "${self}.copyTo(${destination}, ${options})" }
-    pub fn clone(self ∈ browser.AudioData) (browser.AudioData) { host expr "${self}.clone()" }
+    pub fn clone(self ∈ browser.AudioData) (result.Result(browser.AudioData, js.Error)) throws { host expr "${self}.clone()" }
     pub fn close(self ∈ browser.AudioData) () { host stmt "${self}.close()" }
 }
 
@@ -67,11 +68,11 @@ module browser/AudioDecoder {
     pub fn decodeQueueSize(self ∈ browser.AudioDecoder) (0..2^32-1) { host expr "${self}.decodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.AudioDecoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
     pub fn set_ondequeue_null(self ∈ browser.AudioDecoder) () { host stmt "${self}.ondequeue = null" }
-    pub fn configure(self ∈ browser.AudioDecoder, config ∈ browser.AudioDecoderConfig) () { host stmt "${self}.configure(${config})" }
+    pub fn configure(self ∈ browser.AudioDecoder, config ∈ browser.AudioDecoderConfig) (result.Result((), js.Error)) throws { host stmt "${self}.configure(${config})" }
     pub fn decode(self ∈ browser.AudioDecoder, chunk ∈ browser.EncodedAudioChunk) (result.Result((), js.Error)) throws { host stmt "${self}.decode(${chunk})" }
     pub fn flush(self ∈ browser.AudioDecoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
-    pub fn reset(self ∈ browser.AudioDecoder) () { host stmt "${self}.reset()" }
-    pub fn close(self ∈ browser.AudioDecoder) () { host stmt "${self}.close()" }
+    pub fn reset(self ∈ browser.AudioDecoder) (result.Result((), js.Error)) throws { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.AudioDecoder) (result.Result((), js.Error)) throws { host stmt "${self}.close()" }
     pub fn isConfigSupported(config ∈ browser.AudioDecoderConfig) (result.Result(browser.Promise(browser.AudioDecoderSupport), js.Error)) throws { host expr "AudioDecoder.isConfigSupported(${config})" }
 }
 
@@ -113,11 +114,11 @@ module browser/AudioEncoder {
     pub fn encodeQueueSize(self ∈ browser.AudioEncoder) (0..2^32-1) { host expr "${self}.encodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.AudioEncoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
     pub fn set_ondequeue_null(self ∈ browser.AudioEncoder) () { host stmt "${self}.ondequeue = null" }
-    pub fn configure(self ∈ browser.AudioEncoder, config ∈ browser.AudioEncoderConfig) () { host stmt "${self}.configure(${config})" }
-    pub fn encode(self ∈ browser.AudioEncoder, data ∈ browser.AudioData) () { host stmt "${self}.encode(${data})" }
+    pub fn configure(self ∈ browser.AudioEncoder, config ∈ browser.AudioEncoderConfig) (result.Result((), js.Error)) throws { host stmt "${self}.configure(${config})" }
+    pub fn encode(self ∈ browser.AudioEncoder, data ∈ browser.AudioData) (result.Result((), js.Error)) throws { host stmt "${self}.encode(${data})" }
     pub fn flush(self ∈ browser.AudioEncoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
-    pub fn reset(self ∈ browser.AudioEncoder) () { host stmt "${self}.reset()" }
-    pub fn close(self ∈ browser.AudioEncoder) () { host stmt "${self}.close()" }
+    pub fn reset(self ∈ browser.AudioEncoder) (result.Result((), js.Error)) throws { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.AudioEncoder) (result.Result((), js.Error)) throws { host stmt "${self}.close()" }
     pub fn isConfigSupported(config ∈ browser.AudioEncoderConfig) (result.Result(browser.Promise(browser.AudioEncoderSupport), js.Error)) throws { host expr "AudioEncoder.isConfigSupported(${config})" }
 }
 
@@ -374,11 +375,11 @@ module browser/VideoDecoder {
     pub fn decodeQueueSize(self ∈ browser.VideoDecoder) (0..2^32-1) { host expr "${self}.decodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.VideoDecoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
     pub fn set_ondequeue_null(self ∈ browser.VideoDecoder) () { host stmt "${self}.ondequeue = null" }
-    pub fn configure(self ∈ browser.VideoDecoder, config ∈ browser.VideoDecoderConfig) () { host stmt "${self}.configure(${config})" }
+    pub fn configure(self ∈ browser.VideoDecoder, config ∈ browser.VideoDecoderConfig) (result.Result((), js.Error)) throws { host stmt "${self}.configure(${config})" }
     pub fn decode(self ∈ browser.VideoDecoder, chunk ∈ browser.EncodedVideoChunk) (result.Result((), js.Error)) throws { host stmt "${self}.decode(${chunk})" }
     pub fn flush(self ∈ browser.VideoDecoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
-    pub fn reset(self ∈ browser.VideoDecoder) () { host stmt "${self}.reset()" }
-    pub fn close(self ∈ browser.VideoDecoder) () { host stmt "${self}.close()" }
+    pub fn reset(self ∈ browser.VideoDecoder) (result.Result((), js.Error)) throws { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.VideoDecoder) (result.Result((), js.Error)) throws { host stmt "${self}.close()" }
     pub fn isConfigSupported(config ∈ browser.VideoDecoderConfig) (result.Result(browser.Promise(browser.VideoDecoderSupport), js.Error)) throws { host expr "VideoDecoder.isConfigSupported(${config})" }
 }
 
@@ -430,11 +431,11 @@ module browser/VideoEncoder {
     pub fn encodeQueueSize(self ∈ browser.VideoEncoder) (0..2^32-1) { host expr "${self}.encodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.VideoEncoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
     pub fn set_ondequeue_null(self ∈ browser.VideoEncoder) () { host stmt "${self}.ondequeue = null" }
-    pub fn configure(self ∈ browser.VideoEncoder, config ∈ browser.VideoEncoderConfig) () { host stmt "${self}.configure(${config})" }
-    pub fn encode(self ∈ browser.VideoEncoder, frame ∈ browser.VideoFrame, options ∈ browser.VideoEncoderEncodeOptions optional) () { host stmt "${self}.encode(${frame}, ${options})" }
+    pub fn configure(self ∈ browser.VideoEncoder, config ∈ browser.VideoEncoderConfig) (result.Result((), js.Error)) throws { host stmt "${self}.configure(${config})" }
+    pub fn encode(self ∈ browser.VideoEncoder, frame ∈ browser.VideoFrame, options ∈ browser.VideoEncoderEncodeOptions optional) (result.Result((), js.Error)) throws { host stmt "${self}.encode(${frame}, ${options})" }
     pub fn flush(self ∈ browser.VideoEncoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
-    pub fn reset(self ∈ browser.VideoEncoder) () { host stmt "${self}.reset()" }
-    pub fn close(self ∈ browser.VideoEncoder) () { host stmt "${self}.close()" }
+    pub fn reset(self ∈ browser.VideoEncoder) (result.Result((), js.Error)) throws { host stmt "${self}.reset()" }
+    pub fn close(self ∈ browser.VideoEncoder) (result.Result((), js.Error)) throws { host stmt "${self}.close()" }
     pub fn isConfigSupported(config ∈ browser.VideoEncoderConfig) (result.Result(browser.Promise(browser.VideoEncoderSupport), js.Error)) throws { host expr "VideoEncoder.isConfigSupported(${config})" }
 }
 
@@ -509,11 +510,11 @@ module browser/VideoFrame {
     pub fn new(image ∈ browser.HTMLImageElement, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
     pub fn new_SVGImageElement(image ∈ browser.SVGImageElement, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
     pub fn new_HTMLVideoElement(image ∈ browser.HTMLVideoElement, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new_ImageBitmap(image ∈ browser.ImageBitmap, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new_OffscreenCanvas(image ∈ browser.OffscreenCanvas, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new_VideoFrame(image ∈ browser.VideoFrame, init ∈ browser.VideoFrameInit optional) (browser.VideoFrame) { host expr "new VideoFrame(${image}, ${init})" }
-    pub fn new_Ints(data ∈ Array(0..255), init ∈ browser.VideoFrameBufferInit) (browser.VideoFrame) { host expr "new VideoFrame(${data}, ${init})" }
+    pub fn new_HTMLCanvasElement(image ∈ browser.HTMLCanvasElement, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_ImageBitmap(image ∈ browser.ImageBitmap, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_OffscreenCanvas(image ∈ browser.OffscreenCanvas, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_VideoFrame(image ∈ browser.VideoFrame, init ∈ browser.VideoFrameInit optional) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${image}, ${init})" }
+    pub fn new_Ints(data ∈ Array(0..255), init ∈ browser.VideoFrameBufferInit) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "new VideoFrame(${data}, ${init})" }
     pub fn format(self ∈ browser.VideoFrame) (Option(browser.VideoPixelFormat)) { host expr "${self}.format" }
     pub fn codedWidth(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.codedWidth" }
     pub fn codedHeight(self ∈ browser.VideoFrame) (0..2^32-1) { host expr "${self}.codedHeight" }
@@ -524,9 +525,9 @@ module browser/VideoFrame {
     pub fn duration(self ∈ browser.VideoFrame) (Option(0..2^53-1)) { host expr "${self}.duration" }
     pub fn timestamp(self ∈ browser.VideoFrame) (-2^53+1..2^53-1) { host expr "${self}.timestamp" }
     pub fn colorSpace(self ∈ browser.VideoFrame) (browser.VideoColorSpace) { host expr "${self}.colorSpace" }
-    pub fn allocationSize(self ∈ browser.VideoFrame, options ∈ browser.VideoFrameCopyToOptions optional) (0..2^32-1) { host expr "${self}.allocationSize(${options})" }
+    pub fn allocationSize(self ∈ browser.VideoFrame, options ∈ browser.VideoFrameCopyToOptions optional) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.allocationSize(${options})" }
     pub fn copyTo(self ∈ browser.VideoFrame, destination ∈ Array(0..255), options ∈ browser.VideoFrameCopyToOptions optional) (browser.Promise(Array(browser.PlaneLayout))) { host expr "${self}.copyTo(${destination}, ${options})" }
-    pub fn clone(self ∈ browser.VideoFrame) (browser.VideoFrame) { host expr "${self}.clone()" }
+    pub fn clone(self ∈ browser.VideoFrame) (result.Result(browser.VideoFrame, js.Error)) throws { host expr "${self}.clone()" }
     pub fn close(self ∈ browser.VideoFrame) () { host stmt "${self}.close()" }
 }
 

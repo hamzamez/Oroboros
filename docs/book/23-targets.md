@@ -2081,7 +2081,7 @@ when it is there it is a handful of named options, any of which may be left out 
 
 <!-- part targets/browser/fetch.oro -->
 ```oro
-    pub fn new_String(body ∈ js.DOMString, init ∈ browser.ResponseInit optional) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new_String(body ∈ js.DOMString, init ∈ browser.ResponseInit optional) (result.Result(browser.Response, js.Error)) throws { host expr "new Response(${body}, ${init})" }
 ```
 
 `optional` after a parameter's set says a call may stop before it. Only last arguments can be
@@ -2091,42 +2091,66 @@ emitted is the host's call with the arguments that were written and no others. I
 `Option`, which is given. This is a word for host declarations. A function of the program's own
 takes all it declares.
 
+The constructor throws at a status outside 200 to 599 and at a text of a status that has a line's
+end in it. No set of the declaration's says so, the two being inside the options, so it is marked
+`throws` like the reader of a file above, and its answer is a `Result`.
+
 **Options.** The standard calls `ResponseInit` a *dictionary*: a set of members, each with a name
 and a type, some of which must be there. That is a record whose labels are some of the
 dictionary's names, so it is written as one. A member still has its set:
 
 <!-- file docs/book/code/hosts/no-status.oro -->
 ```oro
-use io
+use browser
 use browser/Response
+use io
+use js
+use result
+
+fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
+    case made {
+        result.'err(_) -> ignore(io.print_line("no response"))
+        result.'ok(r) -> {
+            ignore(io.print_int(Response.status(r)))
+            ignore(io.print_line(Response.statusText(r)))
+            ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
+        }
+    }
+}
 
 export fn main() {
-    r = Response.new_String("no such page", record { status : "404", statusText : "Not Found" })
-    ignore(io.print_int(Response.status(r)))
-    ignore(io.print_line(Response.statusText(r)))
-    ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
-    plain = Response.new_String("here it is")
-    ignore(io.print_int(Response.status(plain)))
+    tell(Response.new_String("no such page", record { status : "404", statusText : "Not Found" }))
+    tell(Response.new_String("here it is"))
 }
 ```
 
 <!-- gen browser docs/book/code/hosts/no-status.oro -->
 ```
-oro: main, line 5: in status of browser.ResponseInit: a string literal is String, but 0..65535 is required here
+oro: main, line 19: in argument 1 of tell: in status of browser.ResponseInit: a string literal is String, but 0..65535 is required here
 ```
 
 <!-- file docs/book/code/hosts/status.oro -->
 ```oro
-use io
+use browser
 use browser/Response
+use io
+use js
+use result
+
+fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
+    case made {
+        result.'err(_) -> ignore(io.print_line("no response"))
+        result.'ok(r) -> {
+            ignore(io.print_int(Response.status(r)))
+            ignore(io.print_line(Response.statusText(r)))
+            ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
+        }
+    }
+}
 
 export fn main() {
-    r = Response.new_String("no such page", record { status : 404, statusText : "Not Found" })
-    ignore(io.print_int(Response.status(r)))
-    ignore(io.print_line(Response.statusText(r)))
-    ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
-    plain = Response.new_String("here it is")
-    ignore(io.print_int(Response.status(plain)))
+    tell(Response.new_String("no such page", record { status : 404, statusText : "Not Found" }))
+    tell(Response.new_String("here it is"))
 }
 ```
 
@@ -2136,9 +2160,12 @@ export fn main() {
 Not Found
 not ok
 200
+
+ok
 ```
 
-The last two lines are the response made with one argument: the browser's own default, 200.
+The last three lines are the response made with one argument: the browser's own default, 200, and
+no text.
 Nothing new was declared for the record. The target's file says one line, `repr
 browser.ResponseInit record`, and the record is made by the dictionary's own declarations, its
 `new` and a `set_status` and a `set_statusText` that were there already:
@@ -2147,9 +2174,10 @@ browser.ResponseInit record`, and the record is made by the dictionary's own dec
 ```js
 	v0.status = 404;
 	v0.statusText = "Not Found";
-	const v6 = (new Response("no such page", v0));
+	let v6, v7;
+	try { v6 = new Response("no such page", v0); v7 = null; } catch ($oroE) { v6 = null; v7 = $oroE; }
 …
-	const v21 = (new Response("here it is"));
+	try { v30 = new Response("here it is"); v31 = null; } catch ($oroE) { v30 = null; v31 = $oroE; }
 ```
 
 So what each member owes is what its setter says, a status in `0..65535` here, and a label the

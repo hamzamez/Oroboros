@@ -51,11 +51,12 @@ module browser/FilePropertyBag {
 }
 
 module browser/FileReader {
+    use result
     pub fn new() (browser.FileReader) { host expr "new FileReader()" }
-    pub fn readAsArrayBuffer(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsArrayBuffer(${blob})" }
-    pub fn readAsBinaryString(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsBinaryString(${blob})" }
-    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ js.DOMString optional) () { host stmt "${self}.readAsText(${blob}, ${encoding})" }
-    pub fn readAsDataURL(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsDataURL(${blob})" }
+    pub fn readAsArrayBuffer(self ∈ browser.FileReader, blob ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.readAsArrayBuffer(${blob})" }
+    pub fn readAsBinaryString(self ∈ browser.FileReader, blob ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.readAsBinaryString(${blob})" }
+    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ js.DOMString optional) (result.Result((), js.Error)) throws { host stmt "${self}.readAsText(${blob}, ${encoding})" }
+    pub fn readAsDataURL(self ∈ browser.FileReader, blob ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.readAsDataURL(${blob})" }
     pub fn abort(self ∈ browser.FileReader) () { host stmt "${self}.abort()" }
     pub fn EMPTY() (0..0) pure { host expr "FileReader.EMPTY" }
     pub fn LOADING() (1..1) pure { host expr "FileReader.LOADING" }

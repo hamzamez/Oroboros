@@ -1,0 +1,585 @@
+# What the harness of browser/throws.js found, or a standard says, and no line did: a call that throws, and the shortest call that shows it.
+CompressionStream.new throws	new CompressionStream("brotli")	TypeError
+DecompressionStream.new throws	new DecompressionStream("brotli")	TypeError
+CSSMathClamp.new_CSSNumericValue throws	new CSSMathClamp(CSS.px(1), 1, 1)	TypeError
+CSSMathClamp.new_CSSNumericValue_F64 throws	new CSSMathClamp(0, CSS.ch(1), 1)	TypeError
+CSSMathMax.new_CSSNumericValues throws	new CSSMathMax(...[])	SyntaxError
+CSSMathMin.new_CSSNumericValues throws	new CSSMathMin(...[])	SyntaxError
+CSSMathProduct.new_CSSNumericValues throws	new CSSMathProduct(...[])	SyntaxError
+CSSMathSum.new_CSSNumericValues throws	new CSSMathSum(...[])	SyntaxError
+CSSNumericValue.add throws	CSS.px(1).add(...[1])	TypeError
+CSSNumericValue.add_CSSNumericValues throws	CSS.em(1).add(...[CSS.number(0.5)])	TypeError
+CSSNumericValue.sub throws	CSS.em(1).sub(...[1])	TypeError
+CSSNumericValue.sub_CSSNumericValues throws	CSS.px(1).sub(...[new CSSMathNegate(1)])	TypeError
+CSSNumericValue.div throws	((new CSSMathClamp(0, 0, 0)).lower).div(...[1, 1, 0, 1])	RangeError
+CSSNumericValue.div_CSSNumericValues throws	(new CSSMathClamp(1, 1, 1)).div(...[CSS.pt(1), CSS.pc(0.5), (new CSSMathClamp(0, 0, 0)).lower, CSS.px(1)])	RangeError
+CSSNumericValue.min throws	CSS.ex(1).min(...[1])	TypeError
+CSSNumericValue.min_CSSNumericValues throws	(new CSSMathSum(...[1])).min(...[CSS.ch(0)])	TypeError
+CSSNumericValue.max throws	CSS.pc(1).max(...[1])	TypeError
+CSSNumericValue.max_CSSNumericValues throws	(new CSSMathInvert(1)).max(...[CSS.turn(1)])	TypeError
+CSSNumericValue.toSum throws	CSS.percent(1).toSum(...["a"])	SyntaxError
+CSSPerspective.new throws	new CSSPerspective(CSS.percent(1))	TypeError
+CSSPerspective.new_String throws	new CSSPerspective("")	TypeError
+CSSPerspective.new_CSSKeywordValue throws	new CSSPerspective(new CSSKeywordValue("a"))	TypeError
+CSSPerspective.set_length throws	(new CSSPerspective(CSS.px(1))).length = new CSSMathInvert(1)	TypeError
+CSSPerspective.set_length_String throws	(new CSSPerspective(CSS.px(1))).length = "a"	TypeError
+CSSPerspective.set_length_CSSKeywordValue throws	(new CSSPerspective(CSS.px(1))).length = new CSSKeywordValue("a")	TypeError
+CSSRotate.new throws	new CSSRotate(CSS.px(1))	TypeError
+CSSRotate.new4 throws	new CSSRotate(0, 1, 1, CSS.rcap(1))	TypeError
+CSSRotate.new_F64 throws	new CSSRotate(CSS.dppx(0), 1, 1, CSS.fr(0))	TypeError
+CSSRotate.new_F64_CSSNumericValue throws	new CSSRotate(0, CSS.lvw(-1), 1, CSS.lvh(1))	TypeError
+CSSRotate.new_F64_F64 throws	new CSSRotate(0, 1, CSS.percent(1), CSS.px(1))	TypeError
+CSSRotate.set_x_CSSNumericValue throws	(new CSSRotate(CSS.deg(1))).x = CSS.px(1)	TypeError
+CSSRotate.set_y_CSSNumericValue throws	(new CSSRotate(CSS.deg(1))).y = CSS.vh(1)	TypeError
+CSSRotate.set_z_CSSNumericValue throws	(new CSSRotate(CSS.deg(1))).z = CSS.Q(1)	TypeError
+CSSRotate.set_angle throws	(new CSSRotate(CSS.deg(1))).angle = (new CSSMathClamp(-1, -1, -1)).upper	TypeError
+CSSScale.new_CSSNumericValue throws	new CSSScale(CSS.px(1), 1)	TypeError
+CSSScale.new_CSSNumericValue_F64 throws	new CSSScale(2, CSS.lh(1), 1)	TypeError
+CSSScale.set_x_CSSNumericValue throws	(new CSSScale(1, 1)).x = CSS.fr(1)	TypeError
+CSSScale.set_y_CSSNumericValue throws	(new CSSScale(1, 1)).y = CSS.px(1)	TypeError
+CSSScale.set_z_CSSNumericValue throws	(new CSSScale(1, 1)).z = CSS.px(1)	TypeError
+CSSSkew.new throws	new CSSSkew(CSS.px(1), CSS.percent(1))	TypeError
+CSSSkew.set_ax throws	(new CSSSkew(CSS.deg(1), CSS.deg(1))).ax = CSS.dvh(1)	TypeError
+CSSSkew.set_ay throws	(new CSSSkew(CSS.deg(1), CSS.deg(1))).ay = CSS.cqh(1)	TypeError
+CSSSkewX.new throws	new CSSSkewX(CSS.px(1))	TypeError
+CSSSkewX.set_ax throws	(new CSSSkewX(CSS.deg(1))).ax = CSS.rlh(1)	TypeError
+CSSSkewY.new throws	new CSSSkewY(CSS.px(1))	TypeError
+CSSSkewY.set_ay throws	(new CSSSkewY(CSS.deg(1))).ay = CSS.svmax(1)	TypeError
+CSSTranslate.new throws	new CSSTranslate(new CSSMathClamp(1, 1, 1), new CSSMathClamp(1, 1, 1))	TypeError
+CSSTranslate.set_x throws	(new CSSTranslate(CSS.px(1), CSS.px(1))).x = new CSSMathInvert(-1)	TypeError
+CSSTranslate.set_y throws	(new CSSTranslate(CSS.px(1), CSS.px(1))).y = CSS.Hz(-1)	TypeError
+CSSTranslate.set_z throws	(new CSSTranslate(CSS.px(1), CSS.px(1))).z = CSS.kHz(1)	TypeError
+CSSUnitValue.new throws	new CSSUnitValue(1, "")	TypeError
+CSSVariableReferenceValue.new throws	new CSSVariableReferenceValue("")	TypeError
+CSSVariableReferenceValue.set_variable throws	(new CSSVariableReferenceValue("--a")).variable = "a"	TypeError
+StylePropertyMap.set throws	document.body.attributeStyleMap.set("color", ...[CSS.px(1)])	TypeError
+StylePropertyMap.append throws	document.body.attributeStyleMap.append("color", ...[new CSSMathClamp(0.5, 0.5, 0.5)])	TypeError
+StylePropertyMap.delete throws	((document.body.appendChild(document.createElement("base"))).attributeStyleMap).delete("a")	TypeError
+StylePropertyMapReadOnly.get throws	document.body.computedStyleMap().get("color x")	TypeError
+StylePropertyMapReadOnly.getAll throws	document.body.computedStyleMap().getAll("a")	TypeError
+StylePropertyMapReadOnly.has throws	document.body.computedStyleMap().has("a")	TypeError
+CSSGroupingRule.deleteRule throws	(() => { const s = new CSSStyleSheet(); s.insertRule("@layer a { a { color: red } }"); return s.cssRules[0] })().deleteRule(1)	IndexSizeError
+CSSStyleSheet.deleteRule throws	(new CSSStyleSheet()).deleteRule(1)	IndexSizeError
+CSSStyleSheet.replaceSync throws	(() => { const e = document.createElement("style"); e.textContent = "a { color: red }"; document.head.append(e); return e.sheet })().replaceSync("a")	NotAllowedError
+CSSStyleSheet.removeRule throws	(new CSSStyleSheet()).removeRule()	IndexSizeError
+MediaList.deleteMedium throws	(new CSSStyleSheet().media).deleteMedium("a")	NotFoundError
+document.createCDATASection throws	document.createCDATASection("a")	NotSupportedError
+document.createProcessingInstruction throws	document.createProcessingInstruction("", "a")	InvalidCharacterError
+document.importNode throws	document.importNode(document)	NotSupportedError
+document.importNode_ImportNodeOptions throws	document.importNode(document.implementation.createHTMLDocument("a"), {})	NotSupportedError
+document.adoptNode throws	document.adoptNode(document)	NotSupportedError
+document.createAttribute throws	document.createAttribute("")	InvalidCharacterError
+document.createAttributeNS throws	document.createAttributeNS(null, "a:b")	NamespaceError
+document.createEvent throws	document.createEvent("")	NotSupportedError
+document.parseHTMLUnsafe2 throws	Document.parseHTMLUnsafe("", {sanitizer: {attributes: ["a"], removeAttributes: ["a"]}})	TypeError
+document.parseHTML2 throws	Document.parseHTML("", {sanitizer: {attributes: ["a"], removeAttributes: ["a"]}})	TypeError
+document.set_domain throws	document.domain = ""	SecurityError
+document.set_body throws	document.body = null	HierarchyRequestError
+document.set_adoptedStyleSheets throws	document.adoptedStyleSheets = [(() => { const s = new CSSStyleSheet(); s.insertRule("a { color: red }"); return s })(), (() => { const e = document.createElement("style"); e.textContent = "a { color: red }"; document.head.append(e); return e.sheet })()]	NotAllowedError
+document.prepend throws	document.prepend(...[document.createElement("div")])	HierarchyRequestError
+document.prepend_Strings throws	document.prepend(...["a"])	HierarchyRequestError
+document.append throws	document.append(...[(new Document()).createElementNS("http://a.test/", "a", {})])	HierarchyRequestError
+document.append_Strings throws	document.append(...["a"])	HierarchyRequestError
+document.replaceChildren throws	document.replaceChildren(...[document.createElement("section")])	HierarchyRequestError
+document.replaceChildren_Strings throws	document.replaceChildren(...["a"])	HierarchyRequestError
+document.moveBefore throws	document.moveBefore(document.createElement("figure"), new Comment())	HierarchyRequestError
+AbortSignal.throwIfAborted throws	AbortSignal.abort().throwIfAborted()	AbortError
+CharacterData.substringData throws	(new Text()).substringData(1, 1)	IndexSizeError
+CharacterData.insertData throws	(new Text()).insertData(1, "a")	IndexSizeError
+CharacterData.deleteData throws	(new Text()).deleteData(1, 1)	IndexSizeError
+CharacterData.replaceData throws	(new Text()).replaceData(1, 1, "a")	IndexSizeError
+DOMImplementation.createDocumentType throws	document.implementation.createDocumentType("a b", "a", "a")	InvalidCharacterError
+DOMImplementation.createDocument throws	document.implementation.createDocument("http://a.test/", "1x")	InvalidCharacterError
+DOMTokenList.supports throws	(document.createElement("output").htmlFor).supports("a")	TypeError
+Document.createCDATASection throws	document.open().createCDATASection("a")	NotSupportedError
+Document.createProcessingInstruction throws	(new Document()).createProcessingInstruction("1x", "a")	InvalidCharacterError
+Document.importNode throws	window.document.importNode(document.createElement("div").attachShadow({mode: "open"}))	NotSupportedError
+Document.importNode_ImportNodeOptions throws	document.implementation.createHTMLDocument("a").importNode(document, {})	NotSupportedError
+Document.adoptNode throws	(new Document()).adoptNode(new Document())	NotSupportedError
+Document.createAttribute throws	document.open().createAttribute("")	InvalidCharacterError
+Document.createAttributeNS throws	(new Document()).createAttributeNS("http://a.test/", "")	InvalidCharacterError
+Document.createEvent throws	document.createEvent("a")	NotSupportedError
+Document.parseHTMLUnsafe2 throws	Document.parseHTMLUnsafe("", {sanitizer: {attributes: ["a"], removeAttributes: ["a"]}})	TypeError
+Document.parseHTML2 throws	Document.parseHTML("", {sanitizer: {attributes: ["a"], removeAttributes: ["a"]}})	TypeError
+Document.set_domain throws	window.document.domain = "a"	SecurityError
+Document.set_body throws	window.document.body = document.createElement("area")	HierarchyRequestError
+Document.open throws	(new Document()).open()	InvalidStateError
+Document.close throws	(new Document()).close()	InvalidStateError
+Document.write throws	(new Document()).write(...["a"])	InvalidStateError
+Document.writeln throws	(new Document()).writeln(...["a"])	InvalidStateError
+Document.execCommand throws	(new DOMParser().parseFromString("<a/>", "text/xml")).execCommand("bold", true)	InvalidStateError
+Document.queryCommandEnabled throws	(new Document()).queryCommandEnabled("bold")	InvalidStateError
+Document.queryCommandIndeterm throws	(new Document()).queryCommandIndeterm("bold")	InvalidStateError
+Document.queryCommandState throws	(new Document()).queryCommandState("bold")	InvalidStateError
+Document.queryCommandSupported throws	(new Document()).queryCommandSupported("bold")	InvalidStateError
+Document.queryCommandValue throws	(new Document()).queryCommandValue("bold")	InvalidStateError
+Document.set_adoptedStyleSheets throws	document.implementation.createHTMLDocument().adoptedStyleSheets = [new CSSStyleSheet()]	NotAllowedError
+Document.prepend throws	window.document.prepend(...[document.createElement("input")])	HierarchyRequestError
+Document.prepend_Strings throws	document.implementation.createHTMLDocument("a").prepend(...["a"])	HierarchyRequestError
+Document.append throws	window.document.append(...[document.createElement("output")])	HierarchyRequestError
+Document.append_Strings throws	(new Document()).append(...["a"])	HierarchyRequestError
+Document.replaceChildren throws	window.document.replaceChildren(...[document.createElement("object")])	HierarchyRequestError
+Document.replaceChildren_Strings throws	document.open().replaceChildren(...["a"])	HierarchyRequestError
+Document.moveBefore throws	window.document.moveBefore(document.createElement("embed"), document.createElement("optgroup"))	HierarchyRequestError
+DocumentFragment.moveBefore throws	(new Range()).extractContents().moveBefore(document.createElement("thead"), document.createElement("source"))	HierarchyRequestError
+DocumentType.before throws	document.doctype.before(...[document.doctype])	HierarchyRequestError
+Element.setAttributeNS throws	document.createElement("button").setAttributeNS(null, "a:b", "")	NamespaceError
+Element.toggleAttribute throws	document.createElement("select").toggleAttribute("a b")	InvalidCharacterError
+Element.setAttributeNode throws	(() => { const a = document.createAttribute("a"); document.createElement("p").setAttributeNode(a); document.body.setAttributeNode(a) })()	InUseAttributeError
+Element.setAttributeNodeNS throws	(() => { const a = document.createAttribute("a"); document.createElement("p").setAttributeNode(a); document.body.setAttributeNodeNS(a) })()	InUseAttributeError
+Element.removeAttributeNode throws	document.createElement("base").removeAttributeNode(document.createAttribute("div"))	NotFoundError
+Element.attachShadow throws	document.createElement("dfn").attachShadow({"mode": "open"})	NotSupportedError
+Element.setHTML2 throws	document.createElement("div").setHTML("1", {"sanitizer": {"replaceWithChildrenElements": ["a"], "attributes": ["<p>x</p>", ""], "removeAttributes": [{"name": "a"}]}})	TypeError
+Element.setHTMLUnsafe2 throws	https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html	a sanitizer that says a thing twice is a TypeError, as for a shadow root, which Chrome shows
+Element.insertAdjacentHTML throws	document.createElement("font").insertAdjacentHTML("", "PT1S")	SyntaxError
+Element.moveBefore throws	document.createElement("html").moveBefore(document.createElement("base"), document.createElementNS("http://www.w3.org/2000/svg", "g"))	HierarchyRequestError
+Element.animate throws	document.body.animate([{offset: 2}], 1)	TypeError
+Element.animate_KeyframeAnimationOptions throws	document.createElement("object").animate(1, {})	TypeError
+MutationObserver.observe throws	(new MutationObserver(() => {})).observe(document.createAttribute("a"))	TypeError
+NamedNodeMap.setNamedItem throws	(() => { const a = document.createAttribute("a"); document.createElement("p").setAttributeNode(a); document.body.attributes.setNamedItem(a) })()	InUseAttributeError
+NamedNodeMap.setNamedItemNS throws	(() => { const a = document.createAttribute("a"); document.createElement("p").setAttributeNode(a); document.body.attributes.setNamedItemNS(a) })()	InUseAttributeError
+NamedNodeMap.removeNamedItem throws	document.body.attributes.removeNamedItem("a")	NotFoundError
+NamedNodeMap.removeNamedItemNS throws	document.body.attributes.removeNamedItemNS("http://a.test/", "div")	NotFoundError
+Node.insertBefore throws	document.createElement("label").insertBefore(document.createElement("legend"), document.createElement("link"))	NotFoundError
+Node.replaceChild throws	document.createDocumentFragment().replaceChild(new Comment("a b"), document.implementation.createHTMLDocument().createComment("a b"))	NotFoundError
+Node.removeChild throws	document.removeChild(document.createDocumentFragment())	NotFoundError
+Range.setStart throws	(new Range()).setStart(document.doctype, 1)	InvalidNodeTypeError
+Range.setEnd throws	(new Range()).setEnd(document.doctype, 4)	InvalidNodeTypeError
+Range.setStartBefore throws	(new Range()).setStartBefore(document.createElement("dfn"))	InvalidNodeTypeError
+Range.setStartAfter throws	(new Range()).setStartAfter(document.createElement("div"))	InvalidNodeTypeError
+Range.setEndBefore throws	(new Range()).setEndBefore(new Document())	InvalidNodeTypeError
+Range.setEndAfter throws	window.document.createRange().setEndAfter(document.createElement("map"))	InvalidNodeTypeError
+Range.selectNode throws	document.createRange().selectNode(document.createElement("canvas"))	InvalidNodeTypeError
+Range.compareBoundaryPoints throws	document.createRange().compareBoundaryPoints(7, document.createRange())	NotSupportedError
+Range.cloneContents throws	(() => { const r = document.createRange(); r.selectNodeContents(document); return r.cloneContents() })()	HierarchyRequestError
+Range.insertNode throws	document.createRange().insertNode(document.createElement("span"))	HierarchyRequestError
+Range.isPointInRange throws	(new Range()).isPointInRange(document.body.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg")).appendChild(document.createElementNS("http://www.w3.org/2000/svg", "feTile")), 1)	IndexSizeError
+Range.comparePoint throws	window.document.createRange().comparePoint(document.createElement("q"), 1)	WrongDocumentError
+ShadowRoot.setHTML2 throws	document.createElement("div").attachShadow({mode: "open"}).setHTML("", {sanitizer: {attributes: ["a"], removeAttributes: ["a"]}})	TypeError
+ShadowRoot.setHTMLUnsafe2 throws	document.createElement("div").attachShadow({mode: "open"}).setHTMLUnsafe("", {sanitizer: {attributes: ["a"], removeAttributes: ["a"]}})	TypeError
+ShadowRoot.set_adoptedStyleSheets throws	(document.createElement("div").attachShadow({mode: "open"})).adoptedStyleSheets = [(() => { const e = document.createElement("style"); e.textContent = "a { color: red }"; document.head.append(e); return e.sheet })()]	NotAllowedError
+StaticRange.new throws	new StaticRange({"startContainer": document.createAttribute("a"), "startOffset": 1, "endContainer": new DOMParser().parseFromString("<a/>", "text/xml").createCDATASection("ab"), "endOffset": 1})	InvalidNodeTypeError
+Text.splitText throws	(new Text()).splitText(1)	IndexSizeError
+XPathExpression.evaluate throws	document.createExpression("//p").evaluate(document.doctype)	NotSupportedError
+XPathResult.numberValue throws	(new XPathEvaluator()).evaluate("//p", document).numberValue	TypeError
+XPathResult.stringValue throws	document.evaluate("//p", document).stringValue	TypeError
+XPathResult.booleanValue throws	document.evaluate("//p", document).booleanValue	TypeError
+XPathResult.singleNodeValue throws	document.evaluate("//p", document).singleNodeValue	TypeError
+XPathResult.snapshotLength throws	document.evaluate("//p", document).snapshotLength	TypeError
+XPathResult.iterateNext throws	(document.evaluate("count(//p)", document)).iterateNext()	TypeError
+XPathResult.snapshotItem throws	document.evaluate("//p", document).snapshotItem(1)	TypeError
+Headers.delete throws	((await fetch("/x")).headers).delete("a")	TypeError
+Headers.get throws	(new Headers()).get("a b")	TypeError
+Headers.has throws	(new Headers()).has("")	TypeError
+Request.new throws	new Request(new Request("a"), {"body": (new URL("http://a.test/")).searchParams, "window": 1})	TypeError
+Request.clone throws	(async () => { const $o = new Request("/x", {method: "POST", body: "a"}); $o.json(); return $o.clone() })()	TypeError
+Response.new throws	new Response((new Response("ab").body).tee()[0], {"status": 1})	RangeError
+Response.new_Blob throws	new Response(new Blob([]), {"headers": [["a"]]})	TypeError
+Response.new_Ints throws	new Response(new Uint8Array([1]), {"status": 7, "statusText": "a"})	RangeError
+Response.new_FormData throws	new Response(new FormData(), {"status": 1})	RangeError
+Response.new_URLSearchParams throws	new Response(new URLSearchParams(), {"status": 1})	RangeError
+Response.new_String throws	new Response("a", {"headers": [["a"]]})	TypeError
+Response.json_static throws	Response.json(1, {"status": 1})	RangeError
+Response.clone throws	(async () => { const $o = new Response("{}"); $o.arrayBuffer(); return $o.clone() })()	TypeError
+FileReader.readAsArrayBuffer throws	(async () => { const $o = new FileReader(); $o.readAsArrayBuffer(new Blob()); $o.readAsArrayBuffer(new Blob(["ab"])) })()	InvalidStateError
+FileReader.readAsBinaryString throws	(async () => { const $o = new FileReader(); $o.readAsArrayBuffer(new Blob()); $o.readAsBinaryString(new Blob(["a"])) })()	InvalidStateError
+FileReader.readAsText throws	(async () => { const $o = new FileReader(); $o.readAsBinaryString(new File([(new File(["ab"], "a")).slice()], "a")); $o.readAsText(new File(["a"], "a")) })()	InvalidStateError
+FileReader.readAsDataURL throws	(async () => { const $o = new FileReader(); $o.readAsDataURL(new Blob(["ab"])); $o.readAsDataURL(new Blob(["ab"])) })()	InvalidStateError
+DOMMatrix.fromMatrix1 throws	DOMMatrix.fromMatrix({"m14": 1, "is2D": true, "m22": NaN})	TypeError
+DOMMatrix.multiplySelf1 throws	(DOMMatrix.fromMatrix().skewXSelf(0.5)).multiplySelf({"m24": 1, "m44": Infinity, "is2D": true, "e": 1})	TypeError
+DOMMatrix.preMultiplySelf1 throws	(new DOMMatrix()).preMultiplySelf({"m23": 1, "is2D": true, "m22": 1})	TypeError
+DOMMatrixReadOnly.fromMatrix1 throws	DOMMatrixReadOnly.fromMatrix({"m31": 1, "is2D": true, "d": 2})	TypeError
+DOMMatrixReadOnly.multiply1 throws	(new DOMMatrixReadOnly()).multiply({"m44": 0, "is2D": true})	TypeError
+DOMPointReadOnly.matrixTransform1 throws	(new DOMPoint()).matrixTransform({"m24": 1, "is2D": true})	TypeError
+Performance.mark throws	performance.mark("navigationStart")	SyntaxError
+Performance.measure2 throws	performance.measure("a", "a")	SyntaxError
+Performance.measure_PerformanceMeasureOptions throws	performance.measure("a", {}, "a")	SyntaxError
+BroadcastChannel.postMessage throws	(new BroadcastChannel("a")).postMessage(document)	DataCloneError
+CustomElementRegistry.define throws	customElements.define("a", class extends HTMLElement {})	SyntaxError
+CustomElementRegistry.initialize throws	customElements.initialize((new DOMParser()).parseFromString("PT1S", "text/html"))	NotSupportedError
+DataTransferItemList.add2 throws	(async () => { const $o = (new DataTransfer()).items; $o.add("a", "text/plain"); return $o.add("a", "text/plain") })()	NotSupportedError
+ElementInternals.setFormValue throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().setFormValue(new File([], ""))	NotSupportedError
+ElementInternals.setFormValue_String throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().setFormValue("a")	NotSupportedError
+ElementInternals.setFormValue_FormData throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().setFormValue(new FormData())	NotSupportedError
+ElementInternals.form throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().form	NotSupportedError
+ElementInternals.setValidity throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().setValidity()	TypeError
+ElementInternals.willValidate throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().willValidate	NotSupportedError
+ElementInternals.validity throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().validity	NotSupportedError
+ElementInternals.validationMessage throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().validationMessage	NotSupportedError
+ElementInternals.checkValidity throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().checkValidity()	NotSupportedError
+ElementInternals.reportValidity throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().reportValidity()	NotSupportedError
+ElementInternals.labels throws	(() => { const n = "x-" + Math.random().toString(36).slice(2); customElements.define(n, class extends HTMLElement {}); return document.createElement(n).attachInternals() })().labels	NotSupportedError
+EventSource.new throws	new EventSource("http://[")	SyntaxError
+HTMLOptionsCollection.add2 throws	(document.createElement("select").options).add(document.createElement("option"), document.createElement("select"))	NotFoundError
+HTMLOptionsCollection.add2_HTMLOptGroupElement throws	(document.createElement("select").options).add(document.createElement("optgroup"), document.createElement("br"))	NotFoundError
+History.pushState throws	window.history.pushState(document, "a")	DataCloneError
+History.replaceState throws	window.history.replaceState(document, "a")	DataCloneError
+Location.set_protocol throws	window.location.protocol = ""	SyntaxError
+Location.set_host throws	window.location.host = ""	SyntaxError
+Location.set_hostname throws	window.location.hostname = ""	SyntaxError
+MessagePort.postMessage throws	((new MessageChannel()).port1).postMessage(1, [1])	TypeError
+MessagePort.postMessage_StructuredSerializeOptions throws	((new MessageChannel()).port1).postMessage(document, {})	DataCloneError
+NavigateEvent.intercept throws	(new NavigateEvent("navigate", {destination: await new Promise(k => { navigation.addEventListener("navigate", e => k(e.destination), {once: true}); location.hash = "#" + Math.random() }), signal: new AbortController().signal})).intercept()	SecurityError
+NavigateEvent.scroll throws	(new NavigateEvent("navigate", {destination: await new Promise(k => { navigation.addEventListener("navigate", e => k(e.destination), {once: true}); location.hash = "#" + Math.random() }), signal: new AbortController().signal})).scroll()	SecurityError
+Navigation.updateCurrentEntry throws	window.navigation.updateCurrentEntry({"state": "a", "state": document})	DataCloneError
+NavigationPrecommitController.redirect throws	https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-navigationprecommitcontroller-interface	redirect throws InvalidStateError once the event is over or cancelled, SyntaxError at an address that is none, SecurityError at one of another site
+NavigationPrecommitController.addHandler throws	https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-navigationprecommitcontroller-interface	addHandler throws InvalidStateError once the event is over or cancelled
+Origin.from throws	Origin.from(1)	TypeError
+Sanitizer.new1 throws	new Sanitizer({"dataAttributes": true})	TypeError
+TextTrack.removeCue throws	(document.createElement("track").track).removeCue(new VTTCue(1, 1, "a"))	NotFoundError
+Window.postMessage throws	window.postMessage(1, "a")	SyntaxError
+Window.postMessage_WindowPostMessageOptions throws	window.postMessage(document, {})	DataCloneError
+Window.structuredClone throws	window.window.structuredClone(document)	DataCloneError
+Worker.postMessage throws	(new Worker("/sw.js")).postMessage(1, [1])	TypeError
+Worker.postMessage_StructuredSerializeOptions throws	(new Worker("data:text/javascript,")).postMessage(document, {})	DataCloneError
+CanvasPattern.setTransform1 throws	(new OffscreenCanvas(10, 10).getContext("2d")).createPattern(document.body.appendChild(document.createElement("canvas")), "repeat").setTransform({"b": 1e300, "m12": 1, "m42": NaN})	TypeError
+CanvasRenderingContext2D.setTransform1 throws	(document.createElement("canvas").getContext("2d")).setTransform({"d": -1, "m22": 1})	TypeError
+CanvasRenderingContext2D.createPattern_HTMLVideoElement throws	(document.createElement("canvas").getContext("2d")).createPattern(document.createElement("video"), "a")	SyntaxError
+CanvasRenderingContext2D.createPattern_HTMLCanvasElement throws	(document.createElement("canvas").getContext("2d")).createPattern(document.createElement("canvas"), "a")	SyntaxError
+CanvasRenderingContext2D.createPattern_ImageBitmap throws	(document.createElement("canvas").getContext("2d")).createPattern((await window.createImageBitmap((new OffscreenCanvas(10, 10).getContext("2d")).getImageData(1, 1, 1, 1), 1, 1, 1, 1)), "a b")	SyntaxError
+CanvasRenderingContext2D.createPattern_OffscreenCanvas throws	(document.createElement("canvas").getContext("2d")).createPattern(new OffscreenCanvas(0, 0), "1")	InvalidStateError
+CanvasRenderingContext2D.createPattern_VideoFrame throws	(document.createElement("canvas").getContext("2d")).createPattern((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), "repeat")	InvalidStateError
+CanvasRenderingContext2D.drawImage_HTMLCanvasElement throws	(document.createElement("canvas").getContext("2d")).drawImage(Object.assign(document.createElement("canvas"), {width: 0}), 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage_ImageBitmap throws	(document.createElement("canvas").getContext("2d")).drawImage((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()), 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage_OffscreenCanvas throws	(document.createElement("canvas").getContext("2d")).drawImage(new OffscreenCanvas(0, 0), 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage_VideoFrame throws	(document.createElement("canvas").getContext("2d")).drawImage((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage5_HTMLCanvasElement throws	(document.createElement("canvas").getContext("2d")).drawImage(Object.assign(document.createElement("canvas"), {width: 0}), 1, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage5_ImageBitmap throws	(document.createElement("canvas").getContext("2d")).drawImage((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()), 0, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage5_OffscreenCanvas throws	(document.createElement("canvas").getContext("2d")).drawImage(new OffscreenCanvas(0, 0), 1, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage5_VideoFrame throws	(document.createElement("canvas").getContext("2d")).drawImage((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), 1, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage9_HTMLCanvasElement throws	(document.createElement("canvas").getContext("2d")).drawImage(Object.assign(document.createElement("canvas"), {width: 0}), 1, 1, 1, 1, 1, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage9_ImageBitmap throws	(document.createElement("canvas").getContext("2d")).drawImage((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()), 1, 1, 1, 1, 1, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage9_OffscreenCanvas throws	(document.createElement("canvas").getContext("2d")).drawImage(new OffscreenCanvas(0, 0), 1, 1, 1, 0, 1, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.drawImage9_VideoFrame throws	(document.createElement("canvas").getContext("2d")).drawImage((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), 1, 1, 1, 1, 1, 1, 1, 1)	InvalidStateError
+CanvasRenderingContext2D.roundRect_DOMPointInit throws	(document.createElement("canvas").getContext("2d")).roundRect(0.5, 0.5, -1, 1, {"y": -1})	RangeError
+CanvasRenderingContext2D.roundRect_F64s throws	(document.createElement("canvas").getContext("2d")).roundRect(1, 1, 1, 1, [])	RangeError
+CanvasRenderingContext2D.roundRect_DOMPointInits throws	(document.createElement("canvas").getContext("2d")).roundRect(1, 1, 1, 1, [])	RangeError
+ImageBitmapRenderingContext.transferFromImageBitmap throws	(document.createElement("canvas").getContext("bitmaprenderer")).transferFromImageBitmap((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()))	InvalidStateError
+OffscreenCanvas.transferToImageBitmap throws	(new OffscreenCanvas(0, 0)).transferToImageBitmap()	InvalidStateError
+OffscreenCanvasRenderingContext2D.setTransform1 throws	(new OffscreenCanvas(10, 10).getContext("2d")).setTransform({"a": 1, "m11": Infinity})	TypeError
+OffscreenCanvasRenderingContext2D.createPattern_HTMLVideoElement throws	(new OffscreenCanvas(10, 10).getContext("2d")).createPattern(document.createElement("video"), "a")	SyntaxError
+OffscreenCanvasRenderingContext2D.createPattern_HTMLCanvasElement throws	(new OffscreenCanvas(10, 10).getContext("2d")).createPattern(document.createElement("canvas"), "a b")	SyntaxError
+OffscreenCanvasRenderingContext2D.createPattern_ImageBitmap throws	(new OffscreenCanvas(10, 10).getContext("2d")).createPattern((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()), "repeat")	InvalidStateError
+OffscreenCanvasRenderingContext2D.createPattern_OffscreenCanvas throws	(new OffscreenCanvas(10, 10).getContext("2d")).createPattern(new OffscreenCanvas(10, 10), "a")	SyntaxError
+OffscreenCanvasRenderingContext2D.createPattern_VideoFrame throws	(new OffscreenCanvas(10, 10).getContext("2d")).createPattern((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), "repeat")	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage_HTMLCanvasElement throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage(Object.assign(document.createElement("canvas"), {width: 0}), 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage_ImageBitmap throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()), 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage_OffscreenCanvas throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage(new OffscreenCanvas(0, 0), 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage_VideoFrame throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage5_HTMLCanvasElement throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage(Object.assign(document.createElement("canvas"), {width: 0}), 1, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage5_ImageBitmap throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()), 0, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage5_OffscreenCanvas throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage(new OffscreenCanvas(0, 0), 1, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage5_VideoFrame throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), 1, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage9_HTMLCanvasElement throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage(Object.assign(document.createElement("canvas"), {width: 0}), 1, 1, 1, 1, 1, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage9_ImageBitmap throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage((await (async () => { const b = await createImageBitmap(document.createElement("canvas")); b.close(); return b })()), 1, 1, 1, 1, 1, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage9_OffscreenCanvas throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage(new OffscreenCanvas(0, 0), 1, 1, 1, 1, 1, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.drawImage9_VideoFrame throws	(new OffscreenCanvas(10, 10).getContext("2d")).drawImage((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })(), 1, 1, 1, 1, 1, 1, 1, 1)	InvalidStateError
+OffscreenCanvasRenderingContext2D.roundRect_DOMPointInit throws	(new OffscreenCanvas(10, 10).getContext("2d")).roundRect(1, 1, 1, 1, {"x": -1})	RangeError
+OffscreenCanvasRenderingContext2D.roundRect_F64s throws	(new OffscreenCanvas(10, 10).getContext("2d")).roundRect(1, 1, 1, 1, [])	RangeError
+OffscreenCanvasRenderingContext2D.roundRect_DOMPointInits throws	(new OffscreenCanvas(10, 10).getContext("2d")).roundRect(1, 1, 1, 1, [])	RangeError
+Path2D.addPath2 throws	(new Path2D("a")).addPath(new Path2D(), {"e": 1, "m41": 1e300, "m42": 1})	TypeError
+Path2D.roundRect_DOMPointInit throws	(new Path2D()).roundRect(1, 1, 1, 1, {"x": 1, "y": -1})	RangeError
+Path2D.roundRect_F64s throws	(new Path2D()).roundRect(1, 1, 1, 1, [])	RangeError
+Path2D.roundRect_DOMPointInits throws	(new Path2D()).roundRect(1, 1, 1, 1, [])	RangeError
+HTMLCanvasElement.transferControlToOffscreen throws	((document.createElement("canvas").getContext("2d")).canvas).transferControlToOffscreen()	InvalidStateError
+HTMLCanvasElement.captureStream throws	document.createElement("canvas").captureStream(-1)	NotSupportedError
+HTMLDialogElement.show throws	(() => { const d = document.body.appendChild(document.createElement("dialog")); d.showModal(); return d })().show()	InvalidStateError
+HTMLDialogElement.showModal throws	document.createElement("dialog").showModal()	InvalidStateError
+HTMLElement.set_outerText throws	document.createElement("a").outerText = "a"	NoModificationAllowedError
+HTMLElement.attachInternals throws	document.createElement("wbr").attachInternals()	NotSupportedError
+HTMLElement.showPopover throws	document.createElement("strong").showPopover()	NotSupportedError
+HTMLElement.hidePopover throws	document.createElement("audio").hidePopover()	NotSupportedError
+HTMLElement.togglePopover throws	document.createElement("slot").togglePopover()	NotSupportedError
+HTMLElement.togglePopover_Bool throws	document.createElement("th").togglePopover(true)	NotSupportedError
+HTMLElement.set_contentEditable throws	document.createElement("wbr").contentEditable = "a"	SyntaxError
+HTMLFormElement.requestSubmit1 throws	document.createElement("form").requestSubmit(document.createElement("a"))	TypeError
+HTMLInputElement.set_valueAsDate throws	document.createElement("input").valueAsDate = 1	TypeError
+HTMLInputElement.set_valueAsNumber throws	document.createElement("input").valueAsNumber = 1	InvalidStateError
+HTMLInputElement.stepUp throws	document.createElement("input").stepUp()	InvalidStateError
+HTMLInputElement.stepDown throws	(Object.assign(document.createElement("input"), {type: "text"})).stepDown()	InvalidStateError
+HTMLInputElement.set_selectionStart throws	(Object.assign(document.createElement("input"), {type: "file"})).selectionStart = 1	InvalidStateError
+HTMLInputElement.set_selectionEnd throws	(Object.assign(document.createElement("input"), {type: "date"})).selectionEnd = 1	InvalidStateError
+HTMLInputElement.set_selectionDirection throws	(Object.assign(document.createElement("input"), {type: "date"})).selectionDirection = "a"	InvalidStateError
+HTMLInputElement.setRangeText throws	(Object.assign(document.createElement("input"), {type: "date"})).setRangeText("a")	InvalidStateError
+HTMLInputElement.setRangeText3 throws	document.createElement("input").setRangeText("a", 100, 1)	IndexSizeError
+HTMLInputElement.setSelectionRange throws	(Object.assign(document.createElement("input"), {type: "date"})).setSelectionRange(1, 1)	InvalidStateError
+HTMLMediaElement.set_playbackRate throws	document.createElement("audio").playbackRate = -1	NotSupportedError
+HTMLMediaElement.captureStream throws	(async () => { const v = document.createElement("video"); await v.setMediaKeys(await (await navigator.requestMediaKeySystemAccess("org.w3.clearkey", [{initDataTypes: ["keyids"], videoCapabilities: [{contentType: "video/webm; codecs=vp8"}]}])).createMediaKeys()); v.captureStream() })()	NotSupportedError
+HTMLSelectElement.add2 throws	document.createElement("select").add(document.body.appendChild(document.createElement("option")), document.createElement("a"))	NotFoundError
+HTMLSelectElement.add2_HTMLOptGroupElement throws	document.createElement("select").add(document.createElement("optgroup"), document.createElement("option"))	NotFoundError
+HTMLTableElement.set_tHead throws	document.createElement("table").tHead = document.createElement("tbody")	HierarchyRequestError
+HTMLTableElement.set_tFoot throws	document.createElement("table").tFoot = document.createElement("thead")	HierarchyRequestError
+HTMLTableElement.insertRow1 throws	document.createElement("table").insertRow(1)	IndexSizeError
+HTMLTableElement.deleteRow throws	document.createElement("table").deleteRow(1)	IndexSizeError
+HTMLTableRowElement.insertCell1 throws	document.createElement("tr").insertCell(1)	IndexSizeError
+HTMLTableRowElement.deleteCell throws	document.createElement("tr").deleteCell(1)	IndexSizeError
+HTMLTableSectionElement.insertRow1 throws	document.createElement("tbody").insertRow(1)	IndexSizeError
+HTMLTableSectionElement.deleteRow throws	document.createElement("tfoot").deleteRow(1)	IndexSizeError
+IDBCursor.advance throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").put("b", 1); r.onsuccess = () => { r.result.transaction("a", "readwrite").objectStore("a").openCursor().onsuccess = e => k(e.target.result) }; r.onerror = no })).advance(0)	TypeError
+IDBCursor.continue throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").put("b", 1); r.onsuccess = () => { r.result.transaction("a", "readwrite").objectStore("a").openCursor().onsuccess = e => k(e.target.result) }; r.onerror = no })).continue(1)	DataError
+IDBCursor.continuePrimaryKey throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").put("b", 1); r.onsuccess = () => { r.result.transaction("a", "readwrite").objectStore("a").openCursor().onsuccess = e => k(e.target.result) }; r.onerror = no })).continuePrimaryKey(1, 1)	InvalidAccessError
+IDBCursor.update throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").put("b", 1); r.onsuccess = () => { r.result.transaction("a", "readwrite").objectStore("a").openCursor().onsuccess = e => k(e.target.result) }; r.onerror = no })).update(document)	DataCloneError
+IDBCursor.delete throws	(async () => { const q = indexedDB.open(String(Math.random())); await new Promise(k => { q.onupgradeneeded = () => { q.result.createObjectStore("a").put(1, 1) }; q.onsuccess = q.onerror = k }); const b = q.result; const r = b.transaction("a").objectStore("a").openCursor(); await new Promise(k => { r.onsuccess = k }); r.result.delete() })()	ReadOnlyError
+IDBDatabase.transaction throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result); r.onerror = no })).transaction("")	NotFoundError
+IDBDatabase.transaction_Strings throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result); r.onerror = no })).transaction([])	InvalidAccessError
+IDBDatabase.createObjectStore throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result); r.onerror = no })).createObjectStore("a")	InvalidStateError
+IDBDatabase.deleteObjectStore throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result); r.onerror = no })).deleteObjectStore("a")	InvalidStateError
+IDBFactory.cmp throws	window.indexedDB.cmp({}, 1)	DataError
+IDBIndex.set_name throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).name = "a"	InvalidStateError
+IDBIndex.get throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).get({})	DataError
+IDBIndex.getKey throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).getKey(true)	DataError
+IDBIndex.getAll throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).getAll(true)	DataError
+IDBIndex.getAllKeys throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).getAllKeys(true)	DataError
+IDBIndex.getAllRecords throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).getAllRecords({"query": true, "count": 3, "direction": "next"})	DataError
+IDBIndex.count throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).count(true)	DataError
+IDBIndex.openCursor throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).openCursor({})	DataError
+IDBIndex.openKeyCursor throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).openKeyCursor(document)	DataError
+IDBKeyRange.only throws	IDBKeyRange.only({})	DataError
+IDBKeyRange.lowerBound throws	IDBKeyRange.lowerBound(null)	DataError
+IDBKeyRange.upperBound throws	IDBKeyRange.upperBound({}, true)	DataError
+IDBKeyRange.includes throws	IDBKeyRange.only(1).includes({})	DataError
+IDBObjectStore.set_name throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).name = "a"	InvalidStateError
+IDBObjectStore.put throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).put(1)	DataError
+IDBObjectStore.add throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).add(1)	DataError
+IDBObjectStore.delete throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).delete({})	DataError
+IDBObjectStore.clear throws	((await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a").objectStore("a").index("i")); r.onerror = no })).objectStore).clear()	ReadOnlyError
+IDBObjectStore.get throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).get({})	DataError
+IDBObjectStore.getKey throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).getKey({})	DataError
+IDBObjectStore.getAll throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).getAll(true)	DataError
+IDBObjectStore.getAllKeys throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).getAllKeys(true)	DataError
+IDBObjectStore.getAllRecords throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).getAllRecords({"query": document, "direction": "next"})	DataError
+IDBObjectStore.count throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).count({})	DataError
+IDBObjectStore.openCursor throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).openCursor(true)	DataError
+IDBObjectStore.openKeyCursor throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).openKeyCursor({})	DataError
+IDBObjectStore.index throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).index("a")	NotFoundError
+IDBObjectStore.createIndex throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).createIndex("a", "a")	InvalidStateError
+IDBObjectStore.createIndex_Strings throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).createIndex("a", ["a"])	InvalidStateError
+IDBObjectStore.deleteIndex throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite").objectStore("a")); r.onerror = no })).deleteIndex("a")	InvalidStateError
+IDBTransaction.objectStore throws	(await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite")); r.onerror = no })).objectStore("")	NotFoundError
+IDBTransaction.commit throws	(async () => { const q = indexedDB.open(String(Math.random())); await new Promise(k => { q.onupgradeneeded = () => { q.result.createObjectStore("a").put(1, 1) }; q.onsuccess = q.onerror = k }); const b = q.result; const t = b.transaction("a"); t.commit(); t.commit() })()	InvalidStateError
+IDBTransaction.abort throws	(async () => { const $o = (await new Promise((k, no) => { const r = indexedDB.open("d" + Math.random()); r.onupgradeneeded = () => r.result.createObjectStore("a").createIndex("i", "x"); r.onsuccess = () => k(r.result.transaction("a", "readwrite")); r.onerror = no })); $o.commit(); $o.abort() })()	InvalidStateError
+IntersectionObserver.new2 throws	new IntersectionObserver(() => {}, {"rootMargin": "a"})	SyntaxError
+MediaSource.set_duration throws	(new MediaSource()).duration = 1	InvalidStateError
+MediaSource.removeSourceBuffer throws	(new MediaSource()).removeSourceBuffer((await new Promise(k => { const m = new MediaSource(), v = document.createElement("video"); m.onsourceopen = () => k(m.addSourceBuffer("video/webm; codecs=vp8")); v.src = URL.createObjectURL(m) })))	NotFoundError
+MediaSource.endOfStream throws	(new MediaSource()).endOfStream()	InvalidStateError
+MediaSource.setLiveSeekableRange throws	(new MediaSource()).setLiveSeekableRange(1, 1)	InvalidStateError
+MediaSource.clearLiveSeekableRange throws	(new MediaSource()).clearLiveSeekableRange()	InvalidStateError
+SourceBuffer.set_timestampOffset throws	(async () => { const m = new MediaSource(), v = document.createElement("video"), b = await new Promise(k => { m.onsourceopen = () => k(m.addSourceBuffer("video/webm; codecs=vp8")); v.src = URL.createObjectURL(m) }); m.removeSourceBuffer(b); b.timestampOffset = 1 })()	InvalidStateError
+SourceBuffer.set_appendWindowStart throws	(await new Promise(k => { const m = new MediaSource(), v = document.createElement("video"); m.onsourceopen = () => k(m.addSourceBuffer("video/webm; codecs=vp8")); v.src = URL.createObjectURL(m) })).appendWindowStart = -1	TypeError
+SourceBuffer.set_appendWindowEnd throws	(await new Promise(k => { const m = new MediaSource(), v = document.createElement("video"); m.onsourceopen = () => k(m.addSourceBuffer("video/webm; codecs=vp8")); v.src = URL.createObjectURL(m) })).appendWindowEnd = 0	TypeError
+SourceBuffer.abort throws	(async () => { const m = new MediaSource(), v = document.createElement("video"), b = await new Promise(k => { m.onsourceopen = () => k(m.addSourceBuffer("video/webm; codecs=vp8")); v.src = URL.createObjectURL(m) }); m.removeSourceBuffer(b); b.abort() })()	InvalidStateError
+SourceBuffer.remove throws	(await new Promise(k => { const m = new MediaSource(), v = document.createElement("video"); m.onsourceopen = () => k(m.addSourceBuffer("video/webm; codecs=vp8")); v.src = URL.createObjectURL(m) })).remove(1, 1)	TypeError
+MediaMetadata.new1 throws	new MediaMetadata({artwork: [{src: "http://["}]})	TypeError
+MediaRecorder.pause throws	(new MediaRecorder(new MediaStream([]))).pause()	InvalidStateError
+MediaRecorder.resume throws	(new MediaRecorder(new MediaStream())).resume()	InvalidStateError
+MediaRecorder.requestData throws	(new MediaRecorder(new MediaStream())).requestData()	InvalidStateError
+Notification.new throws	new Notification("", {"badge": "a", "data": ({a: () => 1})})	DataCloneError
+PaymentRequestUpdateEvent.updateWith throws	(new PaymentMethodChangeEvent("text/html")).updateWith(Promise.resolve({}))	InvalidStateError
+PerformanceObserver.observe throws	(new PerformanceObserver(() => {})).observe()	TypeError
+ViewTimeline.new throws	new ViewTimeline({"subject": document.documentElement, "inset": [new CSSKeywordValue("1px")]})	TypeError
+Selection.getRangeAt throws	getSelection().getRangeAt(1)	IndexSizeError
+Selection.removeRange throws	getSelection().removeRange((new Range()).cloneRange())	NotFoundError
+Selection.collapse throws	getSelection().collapse(document.doctype)	InvalidNodeTypeError
+Selection.setPosition throws	getSelection().setPosition(document.doctype)	InvalidNodeTypeError
+Selection.collapseToStart throws	getSelection().collapseToStart()	InvalidStateError
+Selection.collapseToEnd throws	getSelection().collapseToEnd()	InvalidStateError
+Selection.extend throws	window.getSelection().extend(document.body.appendChild(document.createElement("li")))	InvalidStateError
+Selection.setBaseAndExtent throws	window.getSelection().setBaseAndExtent(document.doctype, 1, document.createElement("a"), 4)	InvalidNodeTypeError
+ServiceWorker.postMessage throws	((window.navigator.serviceWorker ?? null).controller).postMessage(1, [1])	TypeError
+ServiceWorker.postMessage_StructuredSerializeOptions throws	((window.clientInformation.serviceWorker ?? null).controller).postMessage(1, {"transfer": [1]})	TypeError
+SpeechRecognition.start throws	(new SpeechRecognition()).start((new ImageCapture((await navigator.mediaDevices.getUserMedia({video: true})).getTracks()[0])).track)	InvalidStateError
+ReadableByteStreamController.close throws	(async () => { const $o = (() => { let c; new ReadableStream({type: "bytes", start(x) { c = x }}); return c })(); $o.close(); $o.close() })()	TypeError
+ReadableByteStreamController.enqueue throws	(async () => { const $o = (() => { let c; new ReadableStream({type: "bytes", start(x) { c = x }}); return c })(); $o.close(); $o.enqueue(new Uint8Array([1])) })()	TypeError
+ReadableStream.new1 throws	new ReadableStream(null)	TypeError
+ReadableStream.getReader throws	(async () => { const $o = new ReadableStream(); $o.tee(); return $o.getReader() })()	TypeError
+ReadableStream.pipeThrough throws	(async () => { const $o = new ReadableStream(); $o.getReader(); return $o.pipeThrough({"readable": (new Blob([new Blob(["a"])])).stream(), "writable": new WritableStream()}, {}) })()	TypeError
+ReadableStream.tee throws	(() => { const s = new Response("ab").body; s.getReader(); return s })().tee()	TypeError
+ReadableStreamBYOBReader.new throws	new ReadableStreamBYOBReader(new ReadableStream())	TypeError
+ReadableStreamBYOBRequest.respond throws	(async () => { let g; const s = new ReadableStream({type: "bytes", pull(c) { try { c.byobRequest.respond(3) } catch (x) { g = x } }}); s.getReader({mode: "byob"}).read(new Uint8Array(2)); await new Promise(k => setTimeout(k, 50)); throw g })()	RangeError
+ReadableStreamBYOBRequest.respondWithNewView throws	(async () => { let g; const s = new ReadableStream({type: "bytes", pull(c) { try { c.byobRequest.respondWithNewView(new Uint8Array(3)) } catch (x) { g = x } }}); s.getReader({mode: "byob"}).read(new Uint8Array(2)); await new Promise(k => setTimeout(k, 50)); throw g })()	RangeError
+ReadableStreamDefaultController.close throws	(() => { let c; new ReadableStream({start(x) { c = x }}); c.close(); return c })().close()	TypeError
+ReadableStreamDefaultController.enqueue throws	(() => { let c; new ReadableStream({start(x) { c = x }}); c.close(); return c })().enqueue()	TypeError
+ReadableStreamDefaultReader.new throws	new ReadableStreamDefaultReader((() => { const s = new Response("ab").body; s.getReader(); return s })())	TypeError
+TransformStream.new1 throws	new TransformStream(null)	TypeError
+TransformStreamDefaultController.enqueue throws	(async () => { const $o = (() => { let c; new TransformStream({start(x) { c = x }}); return c })(); $o.terminate(); $o.enqueue(1) })()	TypeError
+WritableStream.new1 throws	new WritableStream(null)	TypeError
+WritableStream.getWriter throws	(async () => { const $o = new WritableStream(); $o.getWriter(); return $o.getWriter() })()	TypeError
+WritableStreamDefaultWriter.new throws	(() => { const s = new WritableStream(); s.getWriter(); return new WritableStreamDefaultWriter(s) })()	TypeError
+WritableStreamDefaultWriter.desiredSize throws	(async () => { const $o = new WritableStream().getWriter(); $o.releaseLock(); return $o.desiredSize })()	TypeError
+SVGAngle.set_value throws	((document.createElementNS("http://www.w3.org/2000/svg", "marker").orientAngle).animVal).value = 1	NoModificationAllowedError
+SVGAngle.set_valueInSpecifiedUnits throws	((document.createElementNS("http://www.w3.org/2000/svg", "marker").orientAngle).animVal).valueInSpecifiedUnits = 1	NoModificationAllowedError
+SVGAngle.newValueSpecifiedUnits throws	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGAngle()).newValueSpecifiedUnits(0, 1)	NotSupportedError
+SVGAngle.convertToSpecifiedUnits throws	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGAngle()).convertToSpecifiedUnits(255)	NotSupportedError
+SVGAnimatedEnumeration.set_baseVal throws	(document.createElementNS("http://www.w3.org/2000/svg", "mask").maskUnits).baseVal = 0	TypeError
+SVGGeometryElement.getTotalLength throws	document.createElementNS("http://www.w3.org/2000/svg", "rect").getTotalLength()	InvalidStateError
+SVGLength.value throws	((document.createElementNS("http://www.w3.org/2000/svg", "feBlend").x).animVal).value	NotSupportedError
+SVGLength.set_value throws	((document.createElementNS("http://www.w3.org/2000/svg", "ellipse").ry).animVal).value = 1	NoModificationAllowedError
+SVGLength.set_valueInSpecifiedUnits throws	((document.createElementNS("http://www.w3.org/2000/svg", "feComposite").x).animVal).valueInSpecifiedUnits = 1	NoModificationAllowedError
+SVGLength.newValueSpecifiedUnits throws	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGLength()).newValueSpecifiedUnits(255, 1)	NotSupportedError
+SVGLength.convertToSpecifiedUnits throws	((document.createElementNS("http://www.w3.org/2000/svg", "feImage").x).baseVal).convertToSpecifiedUnits(3)	NotSupportedError
+SVGLengthList.clear throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").y).animVal).clear()	NoModificationAllowedError
+SVGLengthList.initialize throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").dx).animVal).initialize((document.createElementNS("http://www.w3.org/2000/svg", "circle").cx).baseVal)	NoModificationAllowedError
+SVGLengthList.getItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").y).baseVal).getItem(1)	IndexSizeError
+SVGLengthList.insertItemBefore throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").dx).animVal).insertItemBefore((document.createElementNS("http://www.w3.org/2000/svg", "circle").r).baseVal, 1)	NoModificationAllowedError
+SVGLengthList.replaceItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").dx).animVal).replaceItem((document.createElementNS("http://www.w3.org/2000/svg", "circle").r).baseVal, 1)	NoModificationAllowedError
+SVGLengthList.removeItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").y).baseVal).removeItem(1)	IndexSizeError
+SVGLengthList.appendItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "tspan").x).animVal).appendItem((document.createElementNS("http://www.w3.org/2000/svg", "feFlood").x).baseVal)	NoModificationAllowedError
+SVGNumberList.clear throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").rotate).animVal).clear()	NoModificationAllowedError
+SVGNumberList.initialize throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").rotate).animVal).initialize(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGNumber())	NoModificationAllowedError
+SVGNumberList.getItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "feColorMatrix").values).animVal).getItem(1)	IndexSizeError
+SVGNumberList.insertItemBefore throws	((document.createElementNS("http://www.w3.org/2000/svg", "tspan").rotate).animVal).insertItemBefore(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGNumber(), 1)	NoModificationAllowedError
+SVGNumberList.replaceItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "text").rotate).baseVal).replaceItem(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGNumber(), 1)	IndexSizeError
+SVGNumberList.removeItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "tspan").rotate).baseVal).removeItem(1)	IndexSizeError
+SVGNumberList.appendItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "feFuncR").tableValues).animVal).appendItem(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGNumber())	NoModificationAllowedError
+SVGPointList.clear throws	(document.createElementNS("http://www.w3.org/2000/svg", "polygon").animatedPoints).clear()	NoModificationAllowedError
+SVGPointList.initialize throws	(() => { const p = document.createElementNS("http://www.w3.org/2000/svg", "polygon").animatedPoints; return p.initialize(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGPoint()) })()	NoModificationAllowedError
+SVGPointList.getItem throws	(document.createElementNS("http://www.w3.org/2000/svg", "polyline").animatedPoints).getItem(1)	IndexSizeError
+SVGPointList.insertItemBefore throws	(() => { const p = document.createElementNS("http://www.w3.org/2000/svg", "polygon").animatedPoints; return p.insertItemBefore(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGPoint(), 0) })()	NoModificationAllowedError
+SVGPointList.replaceItem throws	(() => { const p = document.createElementNS("http://www.w3.org/2000/svg", "polygon").animatedPoints; return p.replaceItem(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGPoint(), 0) })()	NoModificationAllowedError
+SVGPointList.removeItem throws	(document.createElementNS("http://www.w3.org/2000/svg", "polygon").points).removeItem(1)	IndexSizeError
+SVGPointList.appendItem throws	(() => { const p = document.createElementNS("http://www.w3.org/2000/svg", "polygon").animatedPoints; return p.appendItem(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGPoint()) })()	NoModificationAllowedError
+SVGPreserveAspectRatio.set_align throws	((document.createElementNS("http://www.w3.org/2000/svg", "svg").preserveAspectRatio).animVal).align = 1	NoModificationAllowedError
+SVGPreserveAspectRatio.set_meetOrSlice throws	((document.createElementNS("http://www.w3.org/2000/svg", "view").preserveAspectRatio).animVal).meetOrSlice = 1	NoModificationAllowedError
+SVGStringList.getItem throws	(document.createElementNS("http://www.w3.org/2000/svg", "image").systemLanguage).getItem(1)	IndexSizeError
+SVGStringList.replaceItem throws	(document.createElementNS("http://www.w3.org/2000/svg", "animate").systemLanguage).replaceItem("a", 1)	IndexSizeError
+SVGStringList.removeItem throws	(document.createElementNS("http://www.w3.org/2000/svg", "svg").requiredExtensions).removeItem(1)	IndexSizeError
+SVGTextContentElement.getSubStringLength throws	document.createElementNS("http://www.w3.org/2000/svg", "text").getSubStringLength(1, 1)	IndexSizeError
+SVGTextContentElement.getStartPositionOfChar throws	document.createElementNS("http://www.w3.org/2000/svg", "tspan").getStartPositionOfChar(1)	IndexSizeError
+SVGTextContentElement.getEndPositionOfChar throws	document.createElementNS("http://www.w3.org/2000/svg", "tspan").getEndPositionOfChar(1)	IndexSizeError
+SVGTextContentElement.getExtentOfChar throws	document.createElementNS("http://www.w3.org/2000/svg", "tspan").getExtentOfChar(1)	IndexSizeError
+SVGTextContentElement.getRotationOfChar throws	document.createElementNS("http://www.w3.org/2000/svg", "text").getRotationOfChar(1)	IndexSizeError
+SVGTextContentElement.selectSubString throws	document.createElementNS("http://www.w3.org/2000/svg", "text").selectSubString(1, 1)	IndexSizeError
+SVGTransformList.clear throws	((document.createElementNS("http://www.w3.org/2000/svg", "circle").transform).animVal).clear()	NoModificationAllowedError
+SVGTransformList.initialize throws	((document.createElementNS("http://www.w3.org/2000/svg", "radialGradient").gradientTransform).animVal).initialize(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform())	NoModificationAllowedError
+SVGTransformList.getItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "a").transform).animVal).getItem(1)	IndexSizeError
+SVGTransformList.insertItemBefore throws	((document.createElementNS("http://www.w3.org/2000/svg", "clipPath").transform).animVal).insertItemBefore(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform(), 1)	NoModificationAllowedError
+SVGTransformList.replaceItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "clipPath").transform).baseVal).replaceItem(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform(), 3)	IndexSizeError
+SVGTransformList.removeItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "svg").transform).animVal).removeItem(1)	NoModificationAllowedError
+SVGTransformList.appendItem throws	((document.createElementNS("http://www.w3.org/2000/svg", "svg").transform).animVal).appendItem((document.body.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg")).appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"))).createSVGTransform())	NoModificationAllowedError
+SVGTransformList.consolidate throws	((document.createElementNS("http://www.w3.org/2000/svg", "svg").transform).animVal).consolidate()	NoModificationAllowedError
+URLSearchParams.new1 throws	new URLSearchParams([["a"], ["a", ""]])	TypeError
+URLPattern.test2_URLPatternInit throws	(new URLPattern()).test({}, "a")	TypeError
+URLPattern.exec2_URLPatternInit throws	(new URLPattern()).exec({}, "a")	TypeError
+PerformanceMark.new throws	new PerformanceMark("navigationStart")	SyntaxError
+Animation.set_startTime throws	(new Animation(new KeyframeEffect(document.body, [], 100), new ViewTimeline({subject: document.body}))).startTime = 1	TypeError
+Animation.set_startTime_CSSNumericValue throws	document.body.animate([], 100).startTime = CSS.px(1)	TypeError
+Animation.set_currentTime throws	document.body.animate([], 100).currentTime = null	TypeError
+Animation.set_currentTime_CSSNumericValue throws	(await (new Animation()).ready).currentTime = CSS.vh(1)	TypeError
+Animation.reverse throws	(new Animation(null, null)).reverse()	InvalidStateError
+Animation.commitStyles throws	(new Animation()).commitStyles()	NoModificationAllowedError
+AnimationEffect.updateTiming1 throws	(new KeyframeEffect(document.body, [], 100)).updateTiming({"endDelay": 1, "easing": "a"})	TypeError
+KeyframeEffect.new2 throws	new KeyframeEffect(null, [{offset: 2}], 1)	TypeError
+KeyframeEffect.new_KeyframeEffectOptions throws	new KeyframeEffect(null, 1, {})	TypeError
+KeyframeEffect.new throws	new KeyframeEffect(null, [{offset: 2}])	TypeError
+KeyframeEffect.set_pseudoElement throws	(new KeyframeEffect(document.body, [], 100)).pseudoElement = "a"	SyntaxError
+KeyframeEffect.setKeyframes throws	new KeyframeEffect(null, null).setKeyframes([{offset: 2}])	TypeError
+AnalyserNode.new2 throws	new AnalyserNode(new OfflineAudioContext(1, 8, 44100), {"maxDecibels": -1e300, "channelCount": 1})	IndexSizeError
+AnalyserNode.set_minDecibels throws	(new OfflineAudioContext(1, 8, 44100)).createAnalyser().minDecibels = 1	IndexSizeError
+AnalyserNode.set_maxDecibels throws	(new AudioContext()).createAnalyser().maxDecibels = -1e300	IndexSizeError
+AudioBuffer.new throws	new AudioBuffer({"length": 1, "sampleRate": 1})	NotSupportedError
+AudioContext.new1 throws	new AudioContext({sampleRate: 1})	NotSupportedError
+AudioContext.createMediaElementSource throws	(new AudioContext()).createMediaElementSource((new MediaElementAudioSourceNode(new AudioContext(), {"mediaElement": document.createElement("audio")})).mediaElement)	InvalidStateError
+AudioNode.disconnect1 throws	((new AudioContext()).destination).disconnect(1)	IndexSizeError
+AudioNode.disconnect_AudioNode throws	(new AudioContext()).createBiquadFilter().disconnect((new AudioContext()).createMediaStreamDestination())	InvalidAccessError
+AudioNode.disconnect2 throws	(new DynamicsCompressorNode(new OfflineAudioContext(1, 8, 44100))).disconnect(new AnalyserNode(new AudioContext()), 1)	InvalidAccessError
+AudioNode.disconnect_AudioParam throws	(new OfflineAudioContext(1, 8, 44100)).createConvolver().disconnect((new PannerNode(new OfflineAudioContext(1, 8, 44100))).positionZ)	InvalidAccessError
+AudioNode.set_channelCount throws	(new ChannelSplitterNode(new AudioContext())).channelCount = 1	InvalidStateError
+AudioNode.set_channelCountMode throws	(new ChannelMergerNode(new AudioContext())).channelCountMode = "max"	InvalidStateError
+AudioNode.set_channelInterpretation throws	(new ChannelSplitterNode(new AudioContext())).channelInterpretation = "speakers"	InvalidStateError
+AudioParam.set_automationRate throws	((new AudioBufferSourceNode(new AudioContext())).playbackRate).automationRate = "a-rate"	InvalidStateError
+AudioParam.setValueCurveAtTime throws	((new OfflineAudioContext(1, 8, 44100).listener).upY).setValueCurveAtTime([1], -1e300, 1)	RangeError
+BaseAudioContext.createIIRFilter throws	(new AudioContext()).createIIRFilter([], [1])	NotSupportedError
+BiquadFilterNode.new2 throws	new BiquadFilterNode(new OfflineAudioContext(1, 1, 8000), {channelCount: 0})	NotSupportedError
+ChannelMergerNode.new2 throws	new ChannelMergerNode(new OfflineAudioContext(1, 8, 44100), {"channelCount": 1, "channelCountMode": "max"})	InvalidStateError
+ChannelSplitterNode.new2 throws	new ChannelSplitterNode(new OfflineAudioContext(1, 8, 44100), {"channelInterpretation": "speakers"})	InvalidStateError
+ConvolverNode.new2 throws	new ConvolverNode(new AudioContext(), {"channelCountMode": "max"})	NotSupportedError
+ConvolverNode.set_buffer throws	(new AudioContext()).createConvolver().buffer = (await (new OfflineAudioContext(1, 8, 44100)).startRendering())	NotSupportedError
+DelayNode.new2 throws	new DelayNode(new AudioContext(), {"delayTime": 1, "channelCount": 100})	NotSupportedError
+DynamicsCompressorNode.new2 throws	new DynamicsCompressorNode(new AudioContext(), {"channelCount": 1, "channelCountMode": "max"})	NotSupportedError
+GainNode.new2 throws	new GainNode(new OfflineAudioContext(1, 1, 8000), {channelCount: 0})	NotSupportedError
+IIRFilterNode.new throws	new IIRFilterNode(new AudioContext(), ({ feedforward: [], feedback: [] }))	NotSupportedError
+MediaElementAudioSourceNode.new throws	new MediaElementAudioSourceNode(new AudioContext(), {"mediaElement": (new AudioContext({})).createMediaElementSource(document.createElement("audio")).mediaElement})	InvalidStateError
+OfflineAudioContext.new throws	new OfflineAudioContext({"sampleRate": 0})	NotSupportedError
+OscillatorNode.new2 throws	new OscillatorNode(new OfflineAudioContext(1, 8, 44100), {"type": "square", "frequency": 0, "channelCount": 0})	NotSupportedError
+PannerNode.new2 throws	new PannerNode(new AudioContext(), {"positionX": 1, "channelCountMode": "max"})	NotSupportedError
+PeriodicWave.new2 throws	new PeriodicWave(new AudioContext(), {"real": [0, 1, 1], "imag": [1]})	IndexSizeError
+StereoPannerNode.new2 throws	new StereoPannerNode(new OfflineAudioContext(1, 8, 44100), {"channelCountMode": "max", "channelInterpretation": "speakers"})	NotSupportedError
+WaveShaperNode.new2 throws	new WaveShaperNode(new OfflineAudioContext(1, 8, 44100), {"curve": [1], "oversample": "none"})	InvalidAccessError
+WaveShaperNode.set_curve throws	(new AudioContext()).createWaveShaper().curve = new Float32Array([1])	InvalidAccessError
+AudioData.new throws	new AudioData(({ format: "s16", sampleRate: 0, numberOfFrames: 0, numberOfChannels: 0, timestamp: 0, data: new Uint8Array([]) }))	TypeError
+AudioData.allocationSize throws	(new AudioData({format: "f32", sampleRate: 44100, numberOfFrames: 4, numberOfChannels: 1, timestamp: 0, data: new Float32Array(4)})).allocationSize({"planeIndex": 1})	RangeError
+AudioData.clone throws	(async () => { const $o = new AudioData({format: "f32", sampleRate: 44100, numberOfFrames: 4, numberOfChannels: 1, timestamp: 0, data: new Float32Array(4)}); $o.close(); return $o.clone() })()	InvalidStateError
+AudioDecoder.configure throws	(new AudioDecoder({"output": () => {}, "error": () => {}})).configure({"codec": "\u0100", "sampleRate": 1, "numberOfChannels": 256, "sampleRate": 0})	TypeError
+AudioDecoder.reset throws	(async () => { const $o = new AudioDecoder({"output": () => {}, "error": () => {}}); $o.close(); $o.reset() })()	InvalidStateError
+AudioDecoder.close throws	(async () => { const $o = new AudioDecoder({"output": () => {}, "error": () => {}}); $o.close(); $o.close() })()	InvalidStateError
+AudioEncoder.configure throws	(new AudioEncoder({"output": () => {}, "error": () => {}})).configure({"codec": "/x", "sampleRate": 65536, "numberOfChannels": 65536, "bitrate": 1})	TypeError
+AudioEncoder.encode throws	(new AudioEncoder({"output": () => {}, "error": () => {}, "output": () => {}, "error": () => {}})).encode(new AudioData({format: "f32", sampleRate: 44100, numberOfFrames: 4, numberOfChannels: 1, timestamp: 0, data: new Float32Array(4)}))	InvalidStateError
+AudioEncoder.reset throws	(async () => { const $o = new AudioEncoder({"output": () => {}, "error": () => {}, "output": () => {}, "error": () => {}}); $o.close(); $o.reset() })()	InvalidStateError
+AudioEncoder.close throws	(async () => { const $o = new AudioEncoder({"output": () => {}, "error": () => {}}); $o.close(); $o.close() })()	InvalidStateError
+VideoDecoder.configure throws	(new VideoDecoder({"output": () => {}, "error": () => {}})).configure({"codec": "", "optimizeForLatency": true})	TypeError
+VideoDecoder.reset throws	(async () => { const $o = new VideoDecoder({"output": () => {}, "error": () => {}, "output": () => {}, "error": () => {}}); $o.decode(new EncodedVideoChunk(({ type: "delta", timestamp: 0, data: new Uint8Array([]) }))); $o.reset() })()	InvalidStateError
+VideoDecoder.close throws	(async () => { const $o = new VideoDecoder({"output": () => {}, "error": () => {}}); $o.close(); $o.close() })()	InvalidStateError
+VideoEncoder.configure throws	(new VideoEncoder({"output": () => {}, "error": () => {}})).configure({"codec": "", "width": 0, "height": 0, "avc": {}})	TypeError
+VideoEncoder.encode throws	(new VideoEncoder({"output": () => {}, "error": () => {}})).encode((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })())	InvalidStateError
+VideoEncoder.reset throws	(async () => { const $o = new VideoEncoder({"output": () => {}, "error": () => {}}); $o.encode((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })()); $o.reset() })()	InvalidStateError
+VideoEncoder.close throws	(async () => { const $o = new VideoEncoder({"output": () => {}, "error": () => {}}); $o.close(); $o.close() })()	InvalidStateError
+VideoFrame.new_HTMLCanvasElement throws	new VideoFrame(document.createElement("canvas"))	TypeError
+VideoFrame.new_ImageBitmap throws	new VideoFrame((await createImageBitmap(document.createElement("canvas"))))	TypeError
+VideoFrame.new_OffscreenCanvas throws	new VideoFrame(new OffscreenCanvas(1, 1))	InvalidStateError
+VideoFrame.new_VideoFrame throws	new VideoFrame((() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })())	InvalidStateError
+VideoFrame.new_Ints throws	new VideoFrame(new Uint8Array([]), {"format": "I420", "codedWidth": 1, "codedHeight": 1, "timestamp": 1})	TypeError
+VideoFrame.allocationSize throws	(() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })().allocationSize()	InvalidStateError
+VideoFrame.clone throws	(() => { const f = new VideoFrame(new Uint8Array(400), {format: "RGBA", codedWidth: 10, codedHeight: 10, timestamp: 0}); f.close(); return f })().clone()	InvalidStateError
+GPUBuffer.getMappedRange throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createBuffer({size: 16, usage: 12}).getMappedRange()	OperationError
+GPUCanvasContext.configure throws	(document.createElement("canvas").getContext("webgpu")).configure({"device": (await (await navigator.gpu.requestAdapter()).requestDevice()), "format": "r8unorm"})	TypeError
+GPUCanvasContext.getCurrentTexture throws	(document.createElement("canvas").getContext("webgpu")).getCurrentTexture()	InvalidStateError
+GPUDevice.createBuffer throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createBuffer({"size": 4, "usage": 4, "size": 1, "mappedAtCreation": true})	RangeError
+GPUDevice.createQuerySet throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createQuerySet({"type": "timestamp", "count": 0, "count": 1})	TypeError
+GPUQueue.writeBuffer throws	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.queue.writeBuffer(d.createBuffer({size: 16, usage: 8}), 0, new Uint8Array(3)) })()	OperationError
+GPUQueue.copyExternalImageToTexture throws	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); const b = await createImageBitmap(document.createElement("canvas")); b.close(); d.queue.copyExternalImageToTexture({source: b}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, [1]) })()	InvalidStateError
+GPUQueue.copyExternalImageToTexture_GPUExtent3DDict throws	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); const b = await createImageBitmap(document.createElement("canvas")); b.close(); d.queue.copyExternalImageToTexture({source: b}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, {width: 1}) })()	InvalidStateError
+GPUTexture.createView1 throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}).createView({"format": "r8unorm", "swizzle": "a"})	TypeError
+RTCDTMFSender.insertDTMF throws	(new RTCPeerConnection().addTransceiver("audio").sender.dtmf).insertDTMF("1")	InvalidStateError
+RTCDataChannel.send throws	(() => { const c = new RTCPeerConnection(); c.createDataChannel("a").send("a") })()	InvalidStateError
+RTCDataChannel.send_Blob throws	(() => { const c = new RTCPeerConnection(); c.createDataChannel("a").send(new Blob(["a"])) })()	InvalidStateError
+RTCDataChannel.send_ArrayBuffer throws	(() => { const c = new RTCPeerConnection(); c.createDataChannel("a").send(new ArrayBuffer(1)) })()	InvalidStateError
+RTCDataChannel.send_Ints throws	(() => { const c = new RTCPeerConnection(); c.createDataChannel("a").send(new Uint8Array(1)) })()	InvalidStateError
+RTCIceCandidate.new throws	new RTCIceCandidate()	TypeError
+RTCPeerConnection.setConfiguration throws	(() => { const c = new RTCPeerConnection(); c.close(); c.setConfiguration({}) })()	InvalidStateError
+RTCPeerConnection.addTrack throws	(() => { const c = new RTCPeerConnection(); c.close(); c.addTrack(document.createElement("canvas").captureStream().getTracks()[0]) })()	InvalidStateError
+RTCPeerConnection.removeTrack throws	(() => { const c = new RTCPeerConnection(); const s = c.addTransceiver("audio").sender; c.close(); c.removeTrack(s) })()	InvalidStateError
+RTCPeerConnection.addTransceiver throws	(() => { const c = new RTCPeerConnection(); c.close(); c.addTransceiver(document.createElement("canvas").captureStream().getTracks()[0]) })()	InvalidStateError
+RTCPeerConnection.addTransceiver_String throws	(() => { const c = new RTCPeerConnection(); c.close(); c.addTransceiver("audio") })()	InvalidStateError
+RTCPeerConnection.createDataChannel throws	(() => { const c = new RTCPeerConnection(); c.close(); c.createDataChannel("a") })()	InvalidStateError
+RTCRtpReceiver.set_transform throws	(() => { const w = new Worker(URL.createObjectURL(new Blob([""]))), t = new RTCRtpScriptTransform(w), c = new RTCPeerConnection(), a = c.addTransceiver("audio"), b = c.addTransceiver("audio"); a.receiver.transform = t; b.receiver.transform = t })()	InvalidStateError
+RTCRtpReceiver.set_jitterBufferTarget throws	(() => { const c = new RTCPeerConnection(); c.addTransceiver("audio").receiver.jitterBufferTarget = 5000 })()	RangeError
+RTCRtpSender.set_transform throws	(() => { const w = new Worker(URL.createObjectURL(new Blob([""]))), t = new RTCRtpScriptTransform(w), c = new RTCPeerConnection(), a = c.addTransceiver("audio"), b = c.addTransceiver("audio"); a.sender.transform = t; b.sender.transform = t })()	InvalidStateError
+RTCRtpSender.setStreams throws	(() => { const c = new RTCPeerConnection(); const a = c.addTransceiver("audio"); c.close(); a.sender.setStreams() })()	InvalidStateError
+RTCRtpTransceiver.set_direction throws	(() => { const c = new RTCPeerConnection(); const a = c.addTransceiver("audio"); c.close(); a.direction = "sendonly" })()	InvalidStateError
+RTCRtpTransceiver.stop throws	(() => { const c = new RTCPeerConnection(); const a = c.addTransceiver("audio"); c.close(); a.stop() })()	InvalidStateError
+RTCRtpTransceiver.setCodecPreferences throws	(() => { const c = new RTCPeerConnection(); c.addTransceiver("audio").setCodecPreferences([{mimeType: "audio/x", clockRate: 1}]) })()	InvalidModificationError
+RTCRtpScriptTransform.new2 throws	new RTCRtpScriptTransform(new Worker("data:text/javascript,"), 1, [1])	TypeError
+WebSocket.send throws	(new WebSocket("ws://127.0.0.1:1/")).send(new Uint8Array([1]))	InvalidStateError
+WebSocket.send_Blob throws	(new WebSocket("ws://127.0.0.1:1/")).send(new Blob([]))	InvalidStateError
+WebSocket.send_String throws	(new WebSocket("ws://127.0.0.1:1/")).send("a")	InvalidStateError
+WebTransportDatagramDuplexStream.createWritable throws	((new WebTransport("https://127.0.0.1:1/")).datagrams).createWritable({"sendGroup": (new WebTransport("https://127.0.0.1:1/")).createSendGroup(), "sendOrder": 1})	InvalidStateError
+WebTransportDatagramDuplexStream.set_incomingMaxAge throws	((new WebTransport("https://127.0.0.1:1/")).datagrams).incomingMaxAge = -1	RangeError
+WebTransportDatagramDuplexStream.set_outgoingMaxAge throws	((new WebTransport("https://127.0.0.1:1/")).datagrams).outgoingMaxAge = -1	RangeError
+WebTransportDatagramsWritable.set_sendGroup throws	((new WebTransport("https://127.0.0.1:1/")).datagrams).createWritable().sendGroup = (new WebTransport("https://127.0.0.1:1/")).createSendGroup()	InvalidStateError
+WebTransportSendStream.set_sendGroup throws	https://www.w3.org/TR/webtransport/	a group of another transport is an InvalidStateError
+window.postMessage throws	window.postMessage([], "a")	SyntaxError
+window.postMessage_WindowPostMessageOptions throws	window.postMessage(document, {})	DataCloneError
+window.structuredClone throws	window.structuredClone(document)	DataCloneError
+FormData.new2 throws	new FormData(document.createElement("form"), document.createElement("a"))	TypeError
+XMLHttpRequest.set_timeout throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/x", false); x.send(); return x })().timeout = 1	InvalidAccessError
+XMLHttpRequest.set_withCredentials throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/x"); x.send(); return x })().withCredentials = true	InvalidStateError
+XMLHttpRequest.send throws	(new XMLHttpRequest()).send(document)	InvalidStateError
+XMLHttpRequest.send_Blob throws	(new XMLHttpRequest()).send(new File(["ab"], "a"))	InvalidStateError
+XMLHttpRequest.send_Ints throws	(new XMLHttpRequest()).send(new Uint8Array([1]))	InvalidStateError
+XMLHttpRequest.send_FormData throws	(new XMLHttpRequest()).send(new FormData())	InvalidStateError
+XMLHttpRequest.send_URLSearchParams throws	(new XMLHttpRequest()).send(new URLSearchParams())	InvalidStateError
+XMLHttpRequest.send_String throws	(new XMLHttpRequest()).send("a")	InvalidStateError
+XMLHttpRequest.getResponseHeader throws	(new XMLHttpRequest()).getResponseHeader("\u0100")	TypeError
+XMLHttpRequest.overrideMimeType throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/x", false); x.send(); return x })().overrideMimeType("a")	InvalidStateError
+XMLHttpRequest.set_responseType throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/x", false); x.send(); return x })().responseType = ""	InvalidStateError
+XMLHttpRequest.responseText throws	(async () => { const $o = (() => { const x = new XMLHttpRequest(); x.open("GET", "/x"); x.send(); return x })(); $o.responseType = "json"; return $o.responseText })()	InvalidStateError

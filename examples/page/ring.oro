@@ -46,7 +46,8 @@ fn cell(rows ∈ browser.HTMLCollection, i ∈ 0..most, j ∈ 0..1) (String) {
     }
 }
 
-fn put(l ∈ browser.SVGAnimatedLength, v ∈ 0..100) () { SVGLength.set_value(SVGAnimatedLength.baseVal(l), v) }
+// a length of an element the program made may be written, which one an animation holds may not
+fn put(l ∈ browser.SVGAnimatedLength, v ∈ 0..100) () { ignore(SVGLength.set_value(SVGAnimatedLength.baseVal(l), v)) }
 
 fn slice(ring ∈ browser.Element, name ∈ String, v ∈ 0..99999, before ∈ 0..6399936, sum ∈ 1..6399936, hue ∈ 0..359) () {
     e = document.createElementNS(svg, "circle")

@@ -48,9 +48,9 @@ module browser/MediaRecorder {
     pub fn audioBitsPerSecond(self ∈ browser.MediaRecorder) (0..2^32-1) { host expr "${self}.audioBitsPerSecond" }
     pub fn start(self ∈ browser.MediaRecorder, timeslice ∈ 0..2^32-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.start(${timeslice})" }
     pub fn stop(self ∈ browser.MediaRecorder) () { host stmt "${self}.stop()" }
-    pub fn pause(self ∈ browser.MediaRecorder) () { host stmt "${self}.pause()" }
-    pub fn resume(self ∈ browser.MediaRecorder) () { host stmt "${self}.resume()" }
-    pub fn requestData(self ∈ browser.MediaRecorder) () { host stmt "${self}.requestData()" }
+    pub fn pause(self ∈ browser.MediaRecorder) (result.Result((), js.Error)) throws { host stmt "${self}.pause()" }
+    pub fn resume(self ∈ browser.MediaRecorder) (result.Result((), js.Error)) throws { host stmt "${self}.resume()" }
+    pub fn requestData(self ∈ browser.MediaRecorder) (result.Result((), js.Error)) throws { host stmt "${self}.requestData()" }
     pub fn isTypeSupported(type ∈ js.DOMString) (Bool) { host expr "MediaRecorder.isTypeSupported(${type})" }
 }
 

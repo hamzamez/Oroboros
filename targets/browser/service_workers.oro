@@ -81,10 +81,11 @@ module browser/RegistrationOptions {
 }
 
 module browser/ServiceWorker {
+    use result
     pub fn scriptURL(self ∈ browser.ServiceWorker) (String) { host expr "${self}.scriptURL" }
     pub fn state(self ∈ browser.ServiceWorker) (browser.ServiceWorkerState) { host expr "${self}.state" }
-    pub fn postMessage(self ∈ browser.ServiceWorker, message ∈ browser.Value, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
-    pub fn postMessage_StructuredSerializeOptions(self ∈ browser.ServiceWorker, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) () { host stmt "${self}.postMessage(${message}, ${options})" }
+    pub fn postMessage(self ∈ browser.ServiceWorker, message ∈ browser.Value, transfer ∈ Array(browser.Value) optional) (result.Result((), js.Error)) throws ensure transfer' == transfer && transfer' ↦ _ { host stmt "${self}.postMessage(${message}, ${transfer})" }
+    pub fn postMessage_StructuredSerializeOptions(self ∈ browser.ServiceWorker, message ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) (result.Result((), js.Error)) throws { host stmt "${self}.postMessage(${message}, ${options})" }
     pub fn set_onstatechange(self ∈ browser.ServiceWorker, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
     pub fn set_onstatechange_null(self ∈ browser.ServiceWorker) () { host stmt "${self}.onstatechange = null" }
     pub fn set_onerror(self ∈ browser.ServiceWorker, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onerror = ${value}" }

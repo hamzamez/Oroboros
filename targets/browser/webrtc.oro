@@ -45,7 +45,8 @@ module browser/RTCConfiguration {
 }
 
 module browser/RTCDTMFSender {
-    pub fn insertDTMF(self ∈ browser.RTCDTMFSender, tones ∈ js.DOMString, duration ∈ 0..2^32-1 optional, interToneGap ∈ 0..2^32-1 optional) () { host stmt "${self}.insertDTMF(${tones}, ${duration}, ${interToneGap})" }
+    use result
+    pub fn insertDTMF(self ∈ browser.RTCDTMFSender, tones ∈ js.DOMString, duration ∈ 0..2^32-1 optional, interToneGap ∈ 0..2^32-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.insertDTMF(${tones}, ${duration}, ${interToneGap})" }
     pub fn set_ontonechange(self ∈ browser.RTCDTMFSender, value ∈ fn(ev ∈ browser.RTCDTMFToneChangeEvent) () ordered) () { host stmt "${self}.ontonechange = ${value}" }
     pub fn set_ontonechange_null(self ∈ browser.RTCDTMFSender) () { host stmt "${self}.ontonechange = null" }
     pub fn canInsertDTMF(self ∈ browser.RTCDTMFSender) (Bool) { host expr "${self}.canInsertDTMF" }
@@ -65,6 +66,7 @@ module browser/RTCDTMFToneChangeEventInit {
 }
 
 module browser/RTCDataChannel {
+    use result
     pub fn label(self ∈ browser.RTCDataChannel) (String) { host expr "${self}.label" }
     pub fn ordered(self ∈ browser.RTCDataChannel) (Bool) { host expr "${self}.ordered" }
     pub fn maxPacketLifeTime(self ∈ browser.RTCDataChannel) (Option(0..65535)) { host expr "${self}.maxPacketLifeTime" }
@@ -91,10 +93,10 @@ module browser/RTCDataChannel {
     pub fn set_onmessage_null(self ∈ browser.RTCDataChannel) () { host stmt "${self}.onmessage = null" }
     pub fn binaryType(self ∈ browser.RTCDataChannel) (browser.BinaryType) { host expr "${self}.binaryType" }
     pub fn set_binaryType(self ∈ browser.RTCDataChannel, value ∈ browser.BinaryType) () { host stmt "${self}.binaryType = ${value}" }
-    pub fn send(self ∈ browser.RTCDataChannel, data ∈ js.DOMString) () { host stmt "${self}.send(${data})" }
-    pub fn send_Blob(self ∈ browser.RTCDataChannel, data ∈ browser.Blob) () { host stmt "${self}.send(${data})" }
-    pub fn send_ArrayBuffer(self ∈ browser.RTCDataChannel, data ∈ browser.ArrayBuffer) () { host stmt "${self}.send(${data})" }
-    pub fn send_Ints(self ∈ browser.RTCDataChannel, data ∈ Array(0..255)) () ensure data' == data { host stmt "${self}.send(${data})" }
+    pub fn send(self ∈ browser.RTCDataChannel, data ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.send(${data})" }
+    pub fn send_Blob(self ∈ browser.RTCDataChannel, data ∈ browser.Blob) (result.Result((), js.Error)) throws { host stmt "${self}.send(${data})" }
+    pub fn send_ArrayBuffer(self ∈ browser.RTCDataChannel, data ∈ browser.ArrayBuffer) (result.Result((), js.Error)) throws { host stmt "${self}.send(${data})" }
+    pub fn send_Ints(self ∈ browser.RTCDataChannel, data ∈ Array(0..255)) (result.Result((), js.Error)) throws ensure data' == data { host stmt "${self}.send(${data})" }
 }
 
 module browser/RTCDataChannelEvent {
@@ -210,7 +212,7 @@ module browser/RTCErrorInit {
 
 module browser/RTCIceCandidate {
     use result
-    pub fn new() (browser.RTCIceCandidate) { host expr "new RTCIceCandidate()" }
+    pub fn new() (result.Result(browser.RTCIceCandidate, js.Error)) throws { host expr "new RTCIceCandidate()" }
     pub fn new1(candidateInitDict ∈ browser.RTCLocalIceCandidateInit) (result.Result(browser.RTCIceCandidate, js.Error)) throws { host expr "new RTCIceCandidate(${candidateInitDict})" }
     pub fn candidate(self ∈ browser.RTCIceCandidate) (js.DOMString) { host expr "${self}.candidate" }
     pub fn sdpMid(self ∈ browser.RTCIceCandidate) (Option(js.DOMString)) { host expr "${self}.sdpMid" }
@@ -396,7 +398,7 @@ module browser/RTCPeerConnection {
     pub fn canTrickleIceCandidates(self ∈ browser.RTCPeerConnection) (Option(Bool)) { host expr "${self}.canTrickleIceCandidates" }
     pub fn restartIce(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.restartIce()" }
     pub fn getConfiguration(self ∈ browser.RTCPeerConnection) (browser.RTCConfiguration) { host expr "${self}.getConfiguration()" }
-    pub fn setConfiguration(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.setConfiguration()" }
+    pub fn setConfiguration(self ∈ browser.RTCPeerConnection) (result.Result((), js.Error)) throws { host stmt "${self}.setConfiguration()" }
     pub fn setConfiguration1(self ∈ browser.RTCPeerConnection, configuration ∈ browser.RTCConfiguration) (result.Result((), js.Error)) throws { host stmt "${self}.setConfiguration(${configuration})" }
     pub fn close(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.close()" }
     pub fn set_onnegotiationneeded(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onnegotiationneeded = ${value}" }
@@ -418,14 +420,14 @@ module browser/RTCPeerConnection {
     pub fn getSenders(self ∈ browser.RTCPeerConnection) (r ∈ Array(browser.RTCRtpSender)) ensure r ↦ _ { host expr "${self}.getSenders()" }
     pub fn getReceivers(self ∈ browser.RTCPeerConnection) (r ∈ Array(browser.RTCRtpReceiver)) ensure r ↦ _ { host expr "${self}.getReceivers()" }
     pub fn getTransceivers(self ∈ browser.RTCPeerConnection) (r ∈ Array(browser.RTCRtpTransceiver)) ensure r ↦ _ { host expr "${self}.getTransceivers()" }
-    pub fn addTrack(self ∈ browser.RTCPeerConnection, track ∈ browser.MediaStreamTrack, streams ∈ Array(browser.MediaStream)) (browser.RTCRtpSender) variadic ensure streams' == streams && streams' ↦ _ { host expr "${self}.addTrack(${track}, ...${streams})" }
-    pub fn removeTrack(self ∈ browser.RTCPeerConnection, sender ∈ browser.RTCRtpSender) () { host stmt "${self}.removeTrack(${sender})" }
-    pub fn addTransceiver(self ∈ browser.RTCPeerConnection, trackOrKind ∈ browser.MediaStreamTrack, init ∈ browser.RTCRtpTransceiverInit optional) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
-    pub fn addTransceiver_String(self ∈ browser.RTCPeerConnection, trackOrKind ∈ js.DOMString, init ∈ browser.RTCRtpTransceiverInit optional) (browser.RTCRtpTransceiver) { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
+    pub fn addTrack(self ∈ browser.RTCPeerConnection, track ∈ browser.MediaStreamTrack, streams ∈ Array(browser.MediaStream)) (result.Result(browser.RTCRtpSender, js.Error)) throws ensure streams' == streams && streams' ↦ _ variadic { host expr "${self}.addTrack(${track}, ...${streams})" }
+    pub fn removeTrack(self ∈ browser.RTCPeerConnection, sender ∈ browser.RTCRtpSender) (result.Result((), js.Error)) throws { host stmt "${self}.removeTrack(${sender})" }
+    pub fn addTransceiver(self ∈ browser.RTCPeerConnection, trackOrKind ∈ browser.MediaStreamTrack, init ∈ browser.RTCRtpTransceiverInit optional) (result.Result(browser.RTCRtpTransceiver, js.Error)) throws { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
+    pub fn addTransceiver_String(self ∈ browser.RTCPeerConnection, trackOrKind ∈ js.DOMString, init ∈ browser.RTCRtpTransceiverInit optional) (result.Result(browser.RTCRtpTransceiver, js.Error)) throws { host expr "${self}.addTransceiver(${trackOrKind}, ${init})" }
     pub fn set_ontrack(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCTrackEvent) () ordered) () { host stmt "${self}.ontrack = ${value}" }
     pub fn set_ontrack_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.ontrack = null" }
     pub fn sctp(self ∈ browser.RTCPeerConnection) (Option(browser.RTCSctpTransport)) { host expr "${self}.sctp" }
-    pub fn createDataChannel(self ∈ browser.RTCPeerConnection, label ∈ js.DOMString, dataChannelDict ∈ browser.RTCDataChannelInit optional) (browser.RTCDataChannel) { host expr "${self}.createDataChannel(${label}, ${dataChannelDict})" }
+    pub fn createDataChannel(self ∈ browser.RTCPeerConnection, label ∈ js.DOMString, dataChannelDict ∈ browser.RTCDataChannelInit optional) (result.Result(browser.RTCDataChannel, js.Error)) throws { host expr "${self}.createDataChannel(${label}, ${dataChannelDict})" }
     pub fn set_ondatachannel(self ∈ browser.RTCPeerConnection, value ∈ fn(ev ∈ browser.RTCDataChannelEvent) () ordered) () { host stmt "${self}.ondatachannel = ${value}" }
     pub fn set_ondatachannel_null(self ∈ browser.RTCPeerConnection) () { host stmt "${self}.ondatachannel = null" }
     pub fn getStats(self ∈ browser.RTCPeerConnection, selector ∈ Option(browser.MediaStreamTrack) optional) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats(${selector})" }
@@ -587,8 +589,9 @@ module browser/RTCRtpReceiveParameters {
 }
 
 module browser/RTCRtpReceiver {
+    use result
     pub fn transform(self ∈ browser.RTCRtpReceiver) (Option(browser.Value)) { host expr "${self}.transform" }
-    pub fn set_transform(self ∈ browser.RTCRtpReceiver, value ∈ Option(browser.RTCRtpScriptTransform)) () { host stmt "${self}.transform = ${value}" }
+    pub fn set_transform(self ∈ browser.RTCRtpReceiver, value ∈ Option(browser.RTCRtpScriptTransform)) (result.Result((), js.Error)) throws { host stmt "${self}.transform = ${value}" }
     pub fn track(self ∈ browser.RTCRtpReceiver) (browser.MediaStreamTrack) { host expr "${self}.track" }
     pub fn transport(self ∈ browser.RTCRtpReceiver) (Option(browser.RTCDtlsTransport)) { host expr "${self}.transport" }
     pub fn getCapabilities(kind ∈ js.DOMString) (Option(browser.RTCRtpCapabilities)) { host expr "RTCRtpReceiver.getCapabilities(${kind})" }
@@ -597,7 +600,7 @@ module browser/RTCRtpReceiver {
     pub fn getSynchronizationSources(self ∈ browser.RTCRtpReceiver) (r ∈ Array(browser.RTCRtpSynchronizationSource)) ensure r ↦ _ { host expr "${self}.getSynchronizationSources()" }
     pub fn getStats(self ∈ browser.RTCRtpReceiver) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats()" }
     pub fn jitterBufferTarget(self ∈ browser.RTCRtpReceiver) (Option(F64)) { host expr "${self}.jitterBufferTarget" }
-    pub fn set_jitterBufferTarget(self ∈ browser.RTCRtpReceiver, value ∈ Option(F64)) () { host stmt "${self}.jitterBufferTarget = ${value}" }
+    pub fn set_jitterBufferTarget(self ∈ browser.RTCRtpReceiver, value ∈ Option(F64)) (result.Result((), js.Error)) throws { host stmt "${self}.jitterBufferTarget = ${value}" }
 }
 
 module browser/RTCRtpSendParameters {
@@ -611,15 +614,16 @@ module browser/RTCRtpSendParameters {
 }
 
 module browser/RTCRtpSender {
+    use result
     pub fn transform(self ∈ browser.RTCRtpSender) (Option(browser.Value)) { host expr "${self}.transform" }
-    pub fn set_transform(self ∈ browser.RTCRtpSender, value ∈ Option(browser.RTCRtpScriptTransform)) () { host stmt "${self}.transform = ${value}" }
+    pub fn set_transform(self ∈ browser.RTCRtpSender, value ∈ Option(browser.RTCRtpScriptTransform)) (result.Result((), js.Error)) throws { host stmt "${self}.transform = ${value}" }
     pub fn track(self ∈ browser.RTCRtpSender) (Option(browser.MediaStreamTrack)) { host expr "${self}.track" }
     pub fn transport(self ∈ browser.RTCRtpSender) (Option(browser.RTCDtlsTransport)) { host expr "${self}.transport" }
     pub fn getCapabilities(kind ∈ js.DOMString) (Option(browser.RTCRtpCapabilities)) { host expr "RTCRtpSender.getCapabilities(${kind})" }
     pub fn setParameters(self ∈ browser.RTCRtpSender, parameters ∈ browser.RTCRtpSendParameters, setParameterOptions ∈ browser.RTCSetParameterOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.setParameters(${parameters}, ${setParameterOptions})" }
     pub fn getParameters(self ∈ browser.RTCRtpSender) (browser.RTCRtpSendParameters) { host expr "${self}.getParameters()" }
     pub fn replaceTrack(self ∈ browser.RTCRtpSender, withTrack ∈ Option(browser.MediaStreamTrack)) (browser.Promise(browser.Value)) { host expr "${self}.replaceTrack(${withTrack})" }
-    pub fn setStreams(self ∈ browser.RTCRtpSender, streams ∈ Array(browser.MediaStream)) () variadic ensure streams' == streams && streams' ↦ _ { host stmt "${self}.setStreams(...${streams})" }
+    pub fn setStreams(self ∈ browser.RTCRtpSender, streams ∈ Array(browser.MediaStream)) (result.Result((), js.Error)) throws ensure streams' == streams && streams' ↦ _ variadic { host stmt "${self}.setStreams(...${streams})" }
     pub fn getStats(self ∈ browser.RTCRtpSender) (browser.Promise(browser.RTCStatsReport)) { host expr "${self}.getStats()" }
     pub fn dtmf(self ∈ browser.RTCRtpSender) (Option(browser.RTCDTMFSender)) { host expr "${self}.dtmf" }
 }
@@ -630,14 +634,15 @@ module browser/RTCRtpSynchronizationSource {
 }
 
 module browser/RTCRtpTransceiver {
+    use result
     pub fn mid(self ∈ browser.RTCRtpTransceiver) (Option(js.DOMString)) { host expr "${self}.mid" }
     pub fn sender(self ∈ browser.RTCRtpTransceiver) (browser.RTCRtpSender) { host expr "${self}.sender" }
     pub fn receiver(self ∈ browser.RTCRtpTransceiver) (browser.RTCRtpReceiver) { host expr "${self}.receiver" }
     pub fn direction(self ∈ browser.RTCRtpTransceiver) (browser.RTCRtpTransceiverDirection) { host expr "${self}.direction" }
-    pub fn set_direction(self ∈ browser.RTCRtpTransceiver, value ∈ browser.RTCRtpTransceiverDirection) () { host stmt "${self}.direction = ${value}" }
+    pub fn set_direction(self ∈ browser.RTCRtpTransceiver, value ∈ browser.RTCRtpTransceiverDirection) (result.Result((), js.Error)) throws { host stmt "${self}.direction = ${value}" }
     pub fn currentDirection(self ∈ browser.RTCRtpTransceiver) (Option(browser.RTCRtpTransceiverDirection)) { host expr "${self}.currentDirection" }
-    pub fn stop(self ∈ browser.RTCRtpTransceiver) () { host stmt "${self}.stop()" }
-    pub fn setCodecPreferences(self ∈ browser.RTCRtpTransceiver, codecs ∈ Array(browser.RTCRtpCodec)) () ensure codecs' == codecs && codecs' ↦ _ { host stmt "${self}.setCodecPreferences(${codecs})" }
+    pub fn stop(self ∈ browser.RTCRtpTransceiver) (result.Result((), js.Error)) throws { host stmt "${self}.stop()" }
+    pub fn setCodecPreferences(self ∈ browser.RTCRtpTransceiver, codecs ∈ Array(browser.RTCRtpCodec)) (result.Result((), js.Error)) throws ensure codecs' == codecs && codecs' ↦ _ { host stmt "${self}.setCodecPreferences(${codecs})" }
 }
 
 module browser/RTCRtpTransceiverDirection {

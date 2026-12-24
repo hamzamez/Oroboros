@@ -28,15 +28,15 @@ module browser/document {
     pub fn createElementNS_ElementCreationOptions(namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString, options ∈ browser.ElementCreationOptions) (browser.Element) { host expr "document.createElementNS(${namespace}, ${qualifiedName}, ${options})" }
     pub fn createDocumentFragment() (browser.DocumentFragment) { host expr "document.createDocumentFragment()" }
     pub fn createTextNode(data ∈ js.DOMString) (browser.Text) { host expr "document.createTextNode(${data})" }
-    pub fn createCDATASection(data ∈ js.DOMString) (browser.CDATASection) { host expr "document.createCDATASection(${data})" }
+    pub fn createCDATASection(data ∈ js.DOMString) (result.Result(browser.CDATASection, js.Error)) throws { host expr "document.createCDATASection(${data})" }
     pub fn createComment(data ∈ js.DOMString) (browser.Comment) { host expr "document.createComment(${data})" }
-    pub fn createProcessingInstruction(target ∈ js.DOMString, data ∈ js.DOMString) (browser.ProcessingInstruction) { host expr "document.createProcessingInstruction(${target}, ${data})" }
-    pub fn importNode(node ∈ browser.Node, options ∈ Bool optional) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
-    pub fn importNode_ImportNodeOptions(node ∈ browser.Node, options ∈ browser.ImportNodeOptions) (browser.Node) { host expr "document.importNode(${node}, ${options})" }
-    pub fn adoptNode(node ∈ browser.Node) (browser.Node) { host expr "document.adoptNode(${node})" }
-    pub fn createAttribute(localName ∈ js.DOMString) (browser.Attr) { host expr "document.createAttribute(${localName})" }
-    pub fn createAttributeNS(namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString) (browser.Attr) { host expr "document.createAttributeNS(${namespace}, ${qualifiedName})" }
-    pub fn createEvent(interface ∈ js.DOMString) (browser.Event) { host expr "document.createEvent(${interface})" }
+    pub fn createProcessingInstruction(target ∈ js.DOMString, data ∈ js.DOMString) (result.Result(browser.ProcessingInstruction, js.Error)) throws { host expr "document.createProcessingInstruction(${target}, ${data})" }
+    pub fn importNode(node ∈ browser.Node, options ∈ Bool optional) (result.Result(browser.Node, js.Error)) throws { host expr "document.importNode(${node}, ${options})" }
+    pub fn importNode_ImportNodeOptions(node ∈ browser.Node, options ∈ browser.ImportNodeOptions) (result.Result(browser.Node, js.Error)) throws { host expr "document.importNode(${node}, ${options})" }
+    pub fn adoptNode(node ∈ browser.Node) (result.Result(browser.Node, js.Error)) throws { host expr "document.adoptNode(${node})" }
+    pub fn createAttribute(localName ∈ js.DOMString) (result.Result(browser.Attr, js.Error)) throws { host expr "document.createAttribute(${localName})" }
+    pub fn createAttributeNS(namespace ∈ Option(js.DOMString), qualifiedName ∈ js.DOMString) (result.Result(browser.Attr, js.Error)) throws { host expr "document.createAttributeNS(${namespace}, ${qualifiedName})" }
+    pub fn createEvent(interface ∈ js.DOMString) (result.Result(browser.Event, js.Error)) throws { host expr "document.createEvent(${interface})" }
     pub fn createRange() (browser.Range) { host expr "document.createRange()" }
     pub fn createNodeIterator(root ∈ browser.Node, whatToShow ∈ 0..2^32-1 optional, filter ∈ browser.NodeFilter optional) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, ${filter})" }
     pub fn createNodeIterator_null(root ∈ browser.Node, whatToShow ∈ 0..2^32-1) (browser.NodeIterator) { host expr "document.createNodeIterator(${root}, ${whatToShow}, null)" }
@@ -49,11 +49,13 @@ module browser/document {
     pub fn set_onfullscreenchange_null() () { host stmt "document.onfullscreenchange = null" }
     pub fn set_onfullscreenerror(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "document.onfullscreenerror = ${value}" }
     pub fn set_onfullscreenerror_null() () { host stmt "document.onfullscreenerror = null" }
-    pub fn parseHTMLUnsafe(html ∈ js.DOMString, options ∈ browser.ParseHTMLUnsafeOptions optional) (browser.Document) { host expr "Document.parseHTMLUnsafe(${html}, ${options})" }
-    pub fn parseHTML(html ∈ js.DOMString, options ∈ browser.SetHTMLOptions optional) (browser.Document) { host expr "Document.parseHTML(${html}, ${options})" }
+    pub fn parseHTMLUnsafe(html ∈ js.DOMString) (browser.Document) { host expr "Document.parseHTMLUnsafe(${html})" }
+    pub fn parseHTMLUnsafe2(html ∈ js.DOMString, options ∈ browser.ParseHTMLUnsafeOptions) (result.Result(browser.Document, js.Error)) throws { host expr "Document.parseHTMLUnsafe(${html}, ${options})" }
+    pub fn parseHTML(html ∈ js.DOMString) (browser.Document) { host expr "Document.parseHTML(${html})" }
+    pub fn parseHTML2(html ∈ js.DOMString, options ∈ browser.SetHTMLOptions) (result.Result(browser.Document, js.Error)) throws { host expr "Document.parseHTML(${html}, ${options})" }
     pub fn location() (Option(browser.Location)) { host expr "document.location" }
     pub fn domain() (String) { host expr "document.domain" }
-    pub fn set_domain(value ∈ js.DOMString) () { host stmt "document.domain = ${value}" }
+    pub fn set_domain(value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "document.domain = ${value}" }
     pub fn referrer() (String) { host expr "document.referrer" }
     pub fn cookie() (String) { host expr "document.cookie" }
     pub fn set_cookie(value ∈ js.DOMString) () { host stmt "document.cookie = ${value}" }
@@ -64,7 +66,7 @@ module browser/document {
     pub fn dir() (js.DOMString) { host expr "document.dir" }
     pub fn set_dir(value ∈ js.DOMString) () { host stmt "document.dir = ${value}" }
     pub fn body() (Option(browser.HTMLElement)) { host expr "document.body" }
-    pub fn set_body(value ∈ Option(browser.HTMLElement)) () { host stmt "document.body = ${value}" }
+    pub fn set_body(value ∈ Option(browser.HTMLElement)) (result.Result((), js.Error)) throws { host stmt "document.body = ${value}" }
     pub fn head() (Option(browser.HTMLHeadElement)) { host expr "document.head" }
     pub fn images() (browser.HTMLCollection) { host expr "document.images" }
     pub fn embeds() (browser.HTMLCollection) { host expr "document.embeds" }
@@ -127,7 +129,7 @@ module browser/document {
     pub fn getElementById(elementId ∈ js.DOMString) (Option(browser.Element)) { host expr "document.getElementById(${elementId})" }
     pub fn styleSheets() (browser.StyleSheetList) { host expr "document.styleSheets" }
     pub fn adoptedStyleSheets() (Array(browser.CSSStyleSheet)) { host expr "document.adoptedStyleSheets" }
-    pub fn set_adoptedStyleSheets(value ∈ Array(browser.CSSStyleSheet)) () ensure value' == value && value' ↦ _ { host stmt "document.adoptedStyleSheets = ${value}" }
+    pub fn set_adoptedStyleSheets(value ∈ Array(browser.CSSStyleSheet)) (result.Result((), js.Error)) throws ensure value' == value && value' ↦ _ { host stmt "document.adoptedStyleSheets = ${value}" }
     pub fn customElementRegistry() (Option(browser.CustomElementRegistry)) { host expr "document.customElementRegistry" }
     pub fn fullscreenElement() (Option(browser.Element)) { host expr "document.fullscreenElement" }
     pub fn activeElement() (Option(browser.Element)) { host expr "document.activeElement" }
@@ -138,13 +140,13 @@ module browser/document {
     pub fn firstElementChild() (Option(browser.Element)) { host expr "document.firstElementChild" }
     pub fn lastElementChild() (Option(browser.Element)) { host expr "document.lastElementChild" }
     pub fn childElementCount() (0..2^32-1) { host expr "document.childElementCount" }
-    pub fn prepend(nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.prepend(...${nodes})" }
-    pub fn prepend_Strings(nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.prepend(...${nodes})" }
-    pub fn append(nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.append(...${nodes})" }
-    pub fn append_Strings(nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.append(...${nodes})" }
-    pub fn replaceChildren(nodes ∈ Array(browser.Node)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.replaceChildren(...${nodes})" }
-    pub fn replaceChildren_Strings(nodes ∈ Array(js.DOMString)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "document.replaceChildren(...${nodes})" }
-    pub fn moveBefore(node ∈ browser.Node, child ∈ Option(browser.Node)) () { host stmt "document.moveBefore(${node}, ${child})" }
+    pub fn prepend(nodes ∈ Array(browser.Node)) (result.Result((), js.Error)) throws ensure nodes' == nodes && nodes' ↦ _ variadic { host stmt "document.prepend(...${nodes})" }
+    pub fn prepend_Strings(nodes ∈ Array(js.DOMString)) (result.Result((), js.Error)) throws ensure nodes' == nodes && nodes' ↦ _ variadic { host stmt "document.prepend(...${nodes})" }
+    pub fn append(nodes ∈ Array(browser.Node)) (result.Result((), js.Error)) throws ensure nodes' == nodes && nodes' ↦ _ variadic { host stmt "document.append(...${nodes})" }
+    pub fn append_Strings(nodes ∈ Array(js.DOMString)) (result.Result((), js.Error)) throws ensure nodes' == nodes && nodes' ↦ _ variadic { host stmt "document.append(...${nodes})" }
+    pub fn replaceChildren(nodes ∈ Array(browser.Node)) (result.Result((), js.Error)) throws ensure nodes' == nodes && nodes' ↦ _ variadic { host stmt "document.replaceChildren(...${nodes})" }
+    pub fn replaceChildren_Strings(nodes ∈ Array(js.DOMString)) (result.Result((), js.Error)) throws ensure nodes' == nodes && nodes' ↦ _ variadic { host stmt "document.replaceChildren(...${nodes})" }
+    pub fn moveBefore(node ∈ browser.Node, child ∈ Option(browser.Node)) (result.Result((), js.Error)) throws { host stmt "document.moveBefore(${node}, ${child})" }
     pub fn querySelector(selectors ∈ js.DOMString) (result.Result(Option(browser.Element), js.Error)) throws { host expr "document.querySelector(${selectors})" }
     pub fn querySelectorAll(selectors ∈ js.DOMString) (result.Result(browser.NodeList, js.Error)) throws { host expr "document.querySelectorAll(${selectors})" }
     pub fn createExpression(expression ∈ js.DOMString, resolver ∈ browser.XPathNSResolver optional) (result.Result(browser.XPathExpression, js.Error)) throws { host expr "document.createExpression(${expression}, ${resolver})" }

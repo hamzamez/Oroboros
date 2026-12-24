@@ -39,8 +39,10 @@ fn find(t ∈ browser.Text, wanted ∈ js.DOMString, m ∈ 1..2^32-1) (Option(0.
     n = CharacterData.length(t)
     loop k = 0 {
         k + m > n -> 'none
-        String.toLowerCase(CharacterData.substringData(t, k, m)) == wanted -> 'some(k)
-        else -> again(k + 1)
+        else -> case CharacterData.substringData(t, k, m) {
+            result.'ok(s) -> if String.toLowerCase(s) == wanted { 'some(k) } else { again(k + 1) }
+            result.'err(_) -> 'none
+        }
     }
 }
 
@@ -59,10 +61,8 @@ fn mark(all ∈ browser.Element, wanted ∈ js.DOMString) (0..1000) {
                         'none -> again(n)
                         'some(k) -> {
                             place = document.createRange()
-                            Range.setStart(place, t, k)
-                            Range.setEnd(place, t, k + m)
                             around = document.createElement("mark")
-                            case Range.surroundContents(place, around) {
+                            case (try result.'ok(_) = Range.setStart(place, t, k), result.'ok(_) = Range.setEnd(place, t, k + m) { Range.surroundContents(place, around) }) {
                                 result.'err(_) -> n
                                 result.'ok(_) -> {
                                     case Node.lastChild(around) { 'none -> (); 'some(l) -> TreeWalker.set_currentNode(walk, l) }

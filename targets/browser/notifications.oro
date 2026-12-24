@@ -8,7 +8,8 @@ module browser/GetNotificationOptions {
 }
 
 module browser/Notification {
-    pub fn new(title ∈ js.DOMString, options ∈ browser.NotificationOptions optional) (browser.Notification) { host expr "new Notification(${title}, ${options})" }
+    use result
+    pub fn new(title ∈ js.DOMString, options ∈ browser.NotificationOptions optional) (result.Result(browser.Notification, js.Error)) throws { host expr "new Notification(${title}, ${options})" }
     pub fn permission() (browser.NotificationPermission) { host expr "Notification.permission" }
     pub fn requestPermission(deprecatedCallback ∈ browser.NotificationPermissionCallback optional) (browser.Promise(browser.NotificationPermission)) { host expr "Notification.requestPermission(${deprecatedCallback})" }
     pub fn maxActions() (0..2^32-1) { host expr "Notification.maxActions" }

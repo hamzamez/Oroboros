@@ -5,12 +5,13 @@
 //   `[{"opacity": 0}, {"opacity": 1}]`.
 // - Not said, being a wrong program's: a frame that is none, `finish` of what never ends.
 module browser/Animation {
+    use result
     pub fn startTime(self ∈ browser.Animation) (Option(browser.Value)) { host expr "${self}.startTime" }
-    pub fn set_startTime(self ∈ browser.Animation, value ∈ Option(F64)) () { host stmt "${self}.startTime = ${value}" }
-    pub fn set_startTime_CSSNumericValue(self ∈ browser.Animation, value ∈ browser.CSSNumericValue) () { host stmt "${self}.startTime = ${value}" }
+    pub fn set_startTime(self ∈ browser.Animation, value ∈ Option(F64)) (result.Result((), js.Error)) throws { host stmt "${self}.startTime = ${value}" }
+    pub fn set_startTime_CSSNumericValue(self ∈ browser.Animation, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.startTime = ${value}" }
     pub fn currentTime(self ∈ browser.Animation) (Option(browser.Value)) { host expr "${self}.currentTime" }
-    pub fn set_currentTime(self ∈ browser.Animation, value ∈ Option(F64)) () { host stmt "${self}.currentTime = ${value}" }
-    pub fn set_currentTime_CSSNumericValue(self ∈ browser.Animation, value ∈ browser.CSSNumericValue) () { host stmt "${self}.currentTime = ${value}" }
+    pub fn set_currentTime(self ∈ browser.Animation, value ∈ Option(F64)) (result.Result((), js.Error)) throws { host stmt "${self}.currentTime = ${value}" }
+    pub fn set_currentTime_CSSNumericValue(self ∈ browser.Animation, value ∈ browser.CSSNumericValue) (result.Result((), js.Error)) throws { host stmt "${self}.currentTime = ${value}" }
     pub fn overallProgress(self ∈ browser.Animation) (Option(F64)) { host expr "${self}.overallProgress" }
     pub fn new(effect ∈ Option(browser.AnimationEffect) optional, timeline ∈ Option(browser.AnimationTimeline) optional) (browser.Animation) { host expr "new Animation(${effect}, ${timeline})" }
     pub fn id(self ∈ browser.Animation) (js.DOMString) { host expr "${self}.id" }
@@ -37,15 +38,17 @@ module browser/Animation {
     pub fn play(self ∈ browser.Animation) () { host stmt "${self}.play()" }
     pub fn pause(self ∈ browser.Animation) () { host stmt "${self}.pause()" }
     pub fn updatePlaybackRate(self ∈ browser.Animation, playbackRate ∈ F64) () { host stmt "${self}.updatePlaybackRate(${playbackRate})" }
-    pub fn reverse(self ∈ browser.Animation) () { host stmt "${self}.reverse()" }
+    pub fn reverse(self ∈ browser.Animation) (result.Result((), js.Error)) throws { host stmt "${self}.reverse()" }
     pub fn persist(self ∈ browser.Animation) () { host stmt "${self}.persist()" }
-    pub fn commitStyles(self ∈ browser.Animation) () { host stmt "${self}.commitStyles()" }
+    pub fn commitStyles(self ∈ browser.Animation) (result.Result((), js.Error)) throws { host stmt "${self}.commitStyles()" }
 }
 
 module browser/AnimationEffect {
+    use result
     pub fn getTiming(self ∈ browser.AnimationEffect) (browser.EffectTiming) { host expr "${self}.getTiming()" }
     pub fn getComputedTiming(self ∈ browser.AnimationEffect) (browser.ComputedEffectTiming) { host expr "${self}.getComputedTiming()" }
-    pub fn updateTiming(self ∈ browser.AnimationEffect, timing ∈ browser.OptionalEffectTiming optional) () { host stmt "${self}.updateTiming(${timing})" }
+    pub fn updateTiming(self ∈ browser.AnimationEffect) () { host stmt "${self}.updateTiming()" }
+    pub fn updateTiming1(self ∈ browser.AnimationEffect, timing ∈ browser.OptionalEffectTiming) (result.Result((), js.Error)) throws { host stmt "${self}.updateTiming(${timing})" }
 }
 
 module browser/AnimationPlayState {
@@ -171,19 +174,20 @@ module browser/KeyframeAnimationOptions {
 }
 
 module browser/KeyframeEffect {
+    use result
     pub fn iterationComposite(self ∈ browser.KeyframeEffect) (browser.IterationCompositeOperation) { host expr "${self}.iterationComposite" }
     pub fn set_iterationComposite(self ∈ browser.KeyframeEffect, value ∈ browser.IterationCompositeOperation) () { host stmt "${self}.iterationComposite = ${value}" }
-    pub fn new2(target ∈ Option(browser.Element), keyframes ∈ Option(browser.Value), options ∈ js.number optional) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
-    pub fn new_KeyframeEffectOptions(target ∈ Option(browser.Element), keyframes ∈ Option(browser.Value), options ∈ browser.KeyframeEffectOptions) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
-    pub fn new(source ∈ browser.KeyframeEffect) (browser.KeyframeEffect) { host expr "new KeyframeEffect(${source})" }
+    pub fn new2(target ∈ Option(browser.Element), keyframes ∈ Option(browser.Value), options ∈ js.number optional) (result.Result(browser.KeyframeEffect, js.Error)) throws { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
+    pub fn new_KeyframeEffectOptions(target ∈ Option(browser.Element), keyframes ∈ Option(browser.Value), options ∈ browser.KeyframeEffectOptions) (result.Result(browser.KeyframeEffect, js.Error)) throws { host expr "new KeyframeEffect(${target}, ${keyframes}, ${options})" }
+    pub fn new(source ∈ browser.KeyframeEffect) (result.Result(browser.KeyframeEffect, js.Error)) throws { host expr "new KeyframeEffect(${source})" }
     pub fn target(self ∈ browser.KeyframeEffect) (Option(browser.Element)) { host expr "${self}.target" }
     pub fn set_target(self ∈ browser.KeyframeEffect, value ∈ Option(browser.Element)) () { host stmt "${self}.target = ${value}" }
     pub fn pseudoElement(self ∈ browser.KeyframeEffect) (Option(js.DOMString)) { host expr "${self}.pseudoElement" }
-    pub fn set_pseudoElement(self ∈ browser.KeyframeEffect, value ∈ Option(js.DOMString)) () { host stmt "${self}.pseudoElement = ${value}" }
+    pub fn set_pseudoElement(self ∈ browser.KeyframeEffect, value ∈ Option(js.DOMString)) (result.Result((), js.Error)) throws { host stmt "${self}.pseudoElement = ${value}" }
     pub fn composite(self ∈ browser.KeyframeEffect) (browser.CompositeOperation) { host expr "${self}.composite" }
     pub fn set_composite(self ∈ browser.KeyframeEffect, value ∈ browser.CompositeOperation) () { host stmt "${self}.composite = ${value}" }
     pub fn getKeyframes(self ∈ browser.KeyframeEffect) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.getKeyframes()" }
-    pub fn setKeyframes(self ∈ browser.KeyframeEffect, keyframes ∈ Option(browser.Value)) () { host stmt "${self}.setKeyframes(${keyframes})" }
+    pub fn setKeyframes(self ∈ browser.KeyframeEffect, keyframes ∈ Option(browser.Value)) (result.Result((), js.Error)) throws { host stmt "${self}.setKeyframes(${keyframes})" }
 }
 
 module browser/KeyframeEffectOptions {

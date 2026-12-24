@@ -19,11 +19,11 @@ HTMLInputElement.set_minLength where	document.createElement("input").minLength =
 HTMLInputElement.set_size where	document.createElement("input").size = 0	IndexSizeError
 HTMLTextAreaElement.set_maxLength where	document.createElement("textarea").maxLength = -1	IndexSizeError
 HTMLTextAreaElement.set_minLength where	document.createElement("textarea").minLength = -1	IndexSizeError
-HTMLTableElement.insertRow where	document.createElement("table").insertRow(-2)	IndexSizeError
+HTMLTableElement.insertRow1 where	document.createElement("table").insertRow(-2)	IndexSizeError
 HTMLTableElement.deleteRow where	document.createElement("table").deleteRow(-2)	IndexSizeError
-HTMLTableSectionElement.insertRow where	document.createElement("tbody").insertRow(-2)	IndexSizeError
+HTMLTableSectionElement.insertRow1 where	document.createElement("tbody").insertRow(-2)	IndexSizeError
 HTMLTableSectionElement.deleteRow where	document.createElement("tbody").deleteRow(-2)	IndexSizeError
-HTMLTableRowElement.insertCell where	document.createElement("tr").insertCell(-2)	IndexSizeError
+HTMLTableRowElement.insertCell1 where	document.createElement("tr").insertCell(-2)	IndexSizeError
 HTMLTableRowElement.deleteCell where	document.createElement("tr").deleteCell(-2)	IndexSizeError
 IDBFactory.open where	indexedDB.open("a", 0)	TypeError
 ImageData.new where	new ImageData(0, 1)	IndexSizeError
@@ -35,3 +35,69 @@ TimeRanges.start where	document.createElement("video").buffered.start(0)	IndexSi
 TimeRanges.end where	document.createElement("video").buffered.end(0)	IndexSizeError
 WebSocket.close where	new WebSocket("ws://127.0.0.1:1").close(1)	InvalidAccessError
 WebSocket.close2 where	new WebSocket("ws://127.0.0.1:1").close(1, "a")	InvalidAccessError
+CSSKeywordValue.new where	new CSSKeywordValue("")	TypeError
+CSSKeywordValue.set_value where	(new CSSKeywordValue("a")).value = ""	TypeError
+CSSMathMax.new where	new CSSMathMax(...[])	SyntaxError
+CSSMathMin.new where	new CSSMathMin(...[])	SyntaxError
+CSSMathProduct.new where	new CSSMathProduct(...[])	SyntaxError
+CSSMathSum.new where	new CSSMathSum(...[])	SyntaxError
+CSSTransformValue.new where	new CSSTransformValue([])	TypeError
+Element.insertAdjacentElement where	document.body.insertAdjacentElement("here", document.createElement("a"))	SyntaxError
+Element.insertAdjacentText where	document.body.insertAdjacentText("here", "a")	SyntaxError
+DOMMatrix.new_F64s where	new DOMMatrix([])	TypeError
+DOMMatrix.fromFloat32Array where	DOMMatrix.fromFloat32Array(new Float32Array([]))	TypeError
+DOMMatrix.fromFloat64Array where	DOMMatrix.fromFloat64Array(new Float64Array([]))	TypeError
+DOMMatrixReadOnly.new_F64s where	new DOMMatrixReadOnly([])	TypeError
+DOMMatrixReadOnly.fromFloat32Array where	DOMMatrixReadOnly.fromFloat32Array(new Float32Array([]))	TypeError
+DOMMatrixReadOnly.fromFloat64Array where	DOMMatrixReadOnly.fromFloat64Array(new Float64Array([]))	TypeError
+TextTrackCue.set_endTime where	(new VTTCue(0, 1, "a")).endTime = NaN	TypeError
+CanvasRenderingContext2D.createRadialGradient where	(document.createElement("canvas").getContext("2d")).createRadialGradient(1, 1, -1, 1, 1, 1)	IndexSizeError
+CanvasRenderingContext2D.arcTo where	(document.createElement("canvas").getContext("2d")).arcTo(1, 1, 1, 1, -1)	IndexSizeError
+CanvasRenderingContext2D.roundRect where	(document.createElement("canvas").getContext("2d")).roundRect(1, 1, 1, 1, -1)	RangeError
+CanvasRenderingContext2D.arc where	(document.createElement("canvas").getContext("2d")).arc(1, 1, -1, 1, 1)	IndexSizeError
+CanvasRenderingContext2D.ellipse where	(document.createElement("canvas").getContext("2d")).ellipse(1, 1, -1, 1, 1, 1, 1)	IndexSizeError
+OffscreenCanvas.new where	new OffscreenCanvas(1, 9007199254740991)	TypeError
+OffscreenCanvas.set_width where	(new OffscreenCanvas(2, 2)).width = 9007199254740991	TypeError
+OffscreenCanvas.set_height where	(new OffscreenCanvas(1, 1)).height = 9007199254740991	TypeError
+OffscreenCanvasRenderingContext2D.createRadialGradient where	(new OffscreenCanvas(10, 10).getContext("2d")).createRadialGradient(1, 1, -1, 1, 1, 1)	IndexSizeError
+OffscreenCanvasRenderingContext2D.arcTo where	(new OffscreenCanvas(10, 10).getContext("2d")).arcTo(1, 1, 1, 1, -1)	IndexSizeError
+OffscreenCanvasRenderingContext2D.roundRect where	(new OffscreenCanvas(10, 10).getContext("2d")).roundRect(1, 1, 1, 1, -1)	RangeError
+OffscreenCanvasRenderingContext2D.arc where	(new OffscreenCanvas(10, 10).getContext("2d")).arc(1, 1, -1, 1, 1)	IndexSizeError
+OffscreenCanvasRenderingContext2D.ellipse where	(new OffscreenCanvas(10, 10).getContext("2d")).ellipse(1, 1, -1, 1, 1, 1, 1)	IndexSizeError
+Path2D.arcTo where	(new Path2D()).arcTo(1, 1, 1, 1, -1)	IndexSizeError
+Path2D.roundRect where	(new Path2D()).roundRect(1, 1, 1, 1, -1)	RangeError
+Path2D.arc where	(new Path2D()).arc(1, 1, -1, 1, 1)	IndexSizeError
+Path2D.ellipse where	(new Path2D()).ellipse(1, 1, -1, 1, 1, 1, 1)	IndexSizeError
+HTMLMarqueeElement.set_loop where	document.createElement("marquee").loop = 0	IndexSizeError
+HTMLMediaElement.set_volume where	document.createElement("audio").volume = 2	IndexSizeError
+HTMLTextAreaElement.setRangeText3 where	document.createElement("textarea").setRangeText("a", 3, 1, "select")	IndexSizeError
+AnalyserNode.set_fftSize where	(new AudioContext()).createAnalyser().fftSize = 1	IndexSizeError
+AnalyserNode.set_smoothingTimeConstant where	(new AudioContext()).createAnalyser().smoothingTimeConstant = 2	IndexSizeError
+AudioBufferSourceNode.start where	(new AudioContext()).createBufferSource().start(1, -1e300, 1)	RangeError
+AudioParam.setValueAtTime where	((new AudioContext()).createBiquadFilter().gain).setValueAtTime(1, -1e300)	RangeError
+AudioParam.linearRampToValueAtTime where	((new AudioContext()).createStereoPanner().pan).linearRampToValueAtTime(1, -1)	RangeError
+AudioParam.exponentialRampToValueAtTime where	((new AudioContext()).createBiquadFilter().gain).exponentialRampToValueAtTime(0, 1)	RangeError
+AudioParam.setTargetAtTime where	((new PannerNode(new AudioContext())).positionZ).setTargetAtTime(1, -1, 1)	RangeError
+AudioParam.cancelScheduledValues where	((new AudioContext()).createOscillator().frequency).cancelScheduledValues(-1)	RangeError
+AudioParam.cancelAndHoldAtTime where	(((new OfflineAudioContext(1, 8, 44100)).listener).upZ).cancelAndHoldAtTime(-1)	RangeError
+AudioScheduledSourceNode.start where	(new OscillatorNode(new AudioContext())).start(-1)	RangeError
+AudioScheduledSourceNode.stop where	(() => { const o = new OscillatorNode(new OfflineAudioContext(1, 1, 8000)); o.start(); o.stop(-1) })()	RangeError
+BaseAudioContext.createDelay where	(new AudioContext()).createDelay(0)	NotSupportedError
+BaseAudioContext.createPeriodicWave where	(new AudioContext()).createPeriodicWave([1], [1])	IndexSizeError
+BaseAudioContext.createScriptProcessor where	(new AudioContext()).createScriptProcessor(1, 1)	IndexSizeError
+OscillatorNode.set_type where	(new OfflineAudioContext(1, 8, 44100)).createOscillator().type = "custom"	InvalidStateError
+PannerNode.set_refDistance where	(new OfflineAudioContext(1, 8, 44100)).createPanner().refDistance = -1	RangeError
+PannerNode.set_maxDistance where	(new AudioContext()).createPanner().maxDistance = -1	RangeError
+PannerNode.set_rolloffFactor where	(new AudioContext()).createPanner().rolloffFactor = -1	RangeError
+PannerNode.set_coneOuterGain where	(new AudioContext()).createPanner().coneOuterGain = 2	InvalidStateError
+GPUCommandEncoder.copyBufferToTexture where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().copyBufferToTexture({buffer: d.createBuffer({size: 1024, usage: 12}), bytesPerRow: 256}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, []) })()	TypeError
+GPUCommandEncoder.copyTextureToBuffer where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().copyTextureToBuffer({texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, {buffer: d.createBuffer({size: 1024, usage: 12}), bytesPerRow: 256}, []) })()	TypeError
+GPUCommandEncoder.copyTextureToTexture where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().copyTextureToTexture({texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, []) })()	TypeError
+GPUComputePassEncoder.setBindGroup5 where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().beginComputePass().setBindGroup(0, null, new Uint32Array(1), 1, 1) })()	RangeError
+GPUQueue.writeTexture where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.queue.writeTexture({texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, new Uint8Array(4), {}, []) })()	TypeError
+GPURenderBundleEncoder.setBindGroup5 where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createRenderBundleEncoder({colorFormats: ["rgba8unorm"]}).setBindGroup(0, null, new Uint32Array(1), 1, 1) })()	RangeError
+GPURenderPassEncoder.setBlendConstant where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().beginRenderPass({colorAttachments: [{view: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 16}).createView(), loadOp: "clear", storeOp: "store"}]}).setBlendConstant([1]) })()	TypeError
+GPURenderPassEncoder.setBindGroup5 where	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().beginRenderPass({colorAttachments: [{view: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 16}).createView(), loadOp: "clear", storeOp: "store"}]}).setBindGroup(0, null, new Uint32Array(1), 1, 1) })()	RangeError
+VTTCue.new where	new VTTCue(1, NaN, "a")	TypeError
+VTTCue.set_position where	(new VTTCue(0, 1, "a")).position = -1	IndexSizeError
+VTTCue.set_size where	(new VTTCue(0, 1, "a")).size = -1	IndexSizeError

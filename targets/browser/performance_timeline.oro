@@ -8,8 +8,9 @@ module browser/PerformanceEntry {
 }
 
 module browser/PerformanceObserver {
+    use result
     pub fn new(callback ∈ browser.PerformanceObserverCallback) (browser.PerformanceObserver) { host expr "new PerformanceObserver(${callback})" }
-    pub fn observe(self ∈ browser.PerformanceObserver, options ∈ browser.PerformanceObserverInit optional) () { host stmt "${self}.observe(${options})" }
+    pub fn observe(self ∈ browser.PerformanceObserver, options ∈ browser.PerformanceObserverInit optional) (result.Result((), js.Error)) throws { host stmt "${self}.observe(${options})" }
     pub fn disconnect(self ∈ browser.PerformanceObserver) () { host stmt "${self}.disconnect()" }
     pub fn takeRecords(self ∈ browser.PerformanceObserver) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.takeRecords()" }
     pub fn supportedEntryTypes() (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "PerformanceObserver.supportedEntryTypes" }

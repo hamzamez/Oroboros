@@ -101,7 +101,7 @@ module browser/CSSGroupingRule {
     use result
     pub fn cssRules(self ∈ browser.CSSGroupingRule) (browser.CSSRuleList) { host expr "${self}.cssRules" }
     pub fn insertRule(self ∈ browser.CSSGroupingRule, rule ∈ js.DOMString, index ∈ 0..2^32-1 optional) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.insertRule(${rule}, ${index})" }
-    pub fn deleteRule(self ∈ browser.CSSGroupingRule, index ∈ 0..2^32-1) () { host stmt "${self}.deleteRule(${index})" }
+    pub fn deleteRule(self ∈ browser.CSSGroupingRule, index ∈ 0..2^32-1) (result.Result((), js.Error)) throws { host stmt "${self}.deleteRule(${index})" }
 }
 
 module browser/CSSImportRule {
@@ -202,13 +202,13 @@ module browser/CSSStyleSheet {
     pub fn ownerRule(self ∈ browser.CSSStyleSheet) (Option(browser.CSSRule)) { host expr "${self}.ownerRule" }
     pub fn cssRules(self ∈ browser.CSSStyleSheet) (browser.CSSRuleList) { host expr "${self}.cssRules" }
     pub fn insertRule(self ∈ browser.CSSStyleSheet, rule ∈ js.DOMString, index ∈ 0..2^32-1 optional) (result.Result(0..2^32-1, js.Error)) throws { host expr "${self}.insertRule(${rule}, ${index})" }
-    pub fn deleteRule(self ∈ browser.CSSStyleSheet, index ∈ 0..2^32-1) () { host stmt "${self}.deleteRule(${index})" }
+    pub fn deleteRule(self ∈ browser.CSSStyleSheet, index ∈ 0..2^32-1) (result.Result((), js.Error)) throws { host stmt "${self}.deleteRule(${index})" }
     pub fn replace(self ∈ browser.CSSStyleSheet, text ∈ js.DOMString) (browser.Promise(browser.CSSStyleSheet)) { host expr "${self}.replace(${text})" }
-    pub fn replaceSync(self ∈ browser.CSSStyleSheet, text ∈ js.DOMString) () { host stmt "${self}.replaceSync(${text})" }
+    pub fn replaceSync(self ∈ browser.CSSStyleSheet, text ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.replaceSync(${text})" }
     pub fn rules(self ∈ browser.CSSStyleSheet) (browser.CSSRuleList) { host expr "${self}.rules" }
     pub fn addRule(self ∈ browser.CSSStyleSheet) (-2^31..2^31-1) { host expr "${self}.addRule()" }
     pub fn addRule1(self ∈ browser.CSSStyleSheet, selector ∈ js.DOMString, style ∈ js.DOMString optional, index ∈ 0..2^32-1 optional) (result.Result(-2^31..2^31-1, js.Error)) throws { host expr "${self}.addRule(${selector}, ${style}, ${index})" }
-    pub fn removeRule(self ∈ browser.CSSStyleSheet, index ∈ 0..2^32-1 optional) () { host stmt "${self}.removeRule(${index})" }
+    pub fn removeRule(self ∈ browser.CSSStyleSheet, index ∈ 0..2^32-1 optional) (result.Result((), js.Error)) throws { host stmt "${self}.removeRule(${index})" }
 }
 
 module browser/CSSStyleSheetInit {
@@ -224,12 +224,13 @@ module browser/CSSStyleSheetInit {
 }
 
 module browser/MediaList {
+    use result
     pub fn mediaText(self ∈ browser.MediaList) (js.DOMString) { host expr "${self}.mediaText" }
     pub fn set_mediaText(self ∈ browser.MediaList, value ∈ js.DOMString) () { host stmt "${self}.mediaText = ${value}" }
     pub fn length(self ∈ browser.MediaList) (0..2^32-1) { host expr "${self}.length" }
     pub fn item(self ∈ browser.MediaList, index ∈ 0..2^32-1) (Option(js.DOMString)) { host expr "${self}.item(${index})" }
     pub fn appendMedium(self ∈ browser.MediaList, medium ∈ js.DOMString) () { host stmt "${self}.appendMedium(${medium})" }
-    pub fn deleteMedium(self ∈ browser.MediaList, medium ∈ js.DOMString) () { host stmt "${self}.deleteMedium(${medium})" }
+    pub fn deleteMedium(self ∈ browser.MediaList, medium ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.deleteMedium(${medium})" }
 }
 
 module browser/StyleSheet {

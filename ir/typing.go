@@ -935,6 +935,10 @@ func buffers(tg *emit.Target, f *Func) []bool {
 				case OSet, OInsert, ONew, ONewMap, OCopyMap:
 					set(s.Res[0], true)
 				case OCall:
+					if strings.HasPrefix(s.Name, TakenOut) { // a process's buffer, out of its row to be written (schedule.go)
+						set(s.Res[0], true)
+						break
+					}
 					// A MAP'S GROWTH (ADR 0215): the table's successor, a buffer where the table is one
 					if op := storageOp(tg, s.Name); (op == "map-grow" || op == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 {
 						set(s.Res[0], b[s.Args[0]])

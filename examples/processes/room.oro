@@ -1,5 +1,6 @@
 // A room where what one says every other hears (docs/concurrency-programs.md §1): a process each for the room, for who is in it, and for the screen each reads.
-use go/fmt
+use io
+use int
 
 set ToScreen = 'here(Address(ToMember)) ∪ 'line(String) ∪ 'full
 set ToMember = 'heard(String) ∪ 'typed(String) ∪ 'quit
@@ -52,8 +53,8 @@ export fn main() () receive ToMain {
     ignore(start(screen(2, r, self)))
     b = receive { 'at(_, m) -> m }
     send(a, 'typed("hello"))
-    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> fmt.Println(k, text) }; again(i + 1) } }
+    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }; again(i + 1) } }
     send(a, 'quit)
     send(b, 'typed("anyone?"))
-    receive { 'saw(k, text) -> fmt.Println(k, text) }
+    receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }
 }

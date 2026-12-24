@@ -2,21 +2,28 @@
 //
 // A worker says when it is free and is given a line; one that dies takes with it the line it had, and another is started in its place. A line lost is counted whatever lost it, the lines less those summed,
 // and the answer is one whichever worker takes which line, since + commutes.
-use go/fmt
-use go/strconv
-use result
+use io
+use int
 
-set ToBoss   = 'ready(Address(ToWorker)) ∪ 'sum(-1000..1000) ∪ 'ended(Ending)
-set ToWorker = 'job(String) ∪ 'stop
+set ToBoss   = 'ready(Address(ToWorker)) ∪ 'sum(0..999) ∪ 'ended(Ending)
+set ToWorker = 'job(Array(0..255)) ∪ 'stop
 set Report   = 'counted(Int, 0..100000) ∪ 'nothing
 
-// a line that says -1 kills who reads it, as what nobody expected does
-fn worth(line ∈ String) (Option(-1000..1000)) {
-    (x, r) = strconv.Atoi(line)
-    case r {
-        result.'ok(_)  -> { if x == -1 { abandon("a line nobody expected") } else { if -1000 <= x && x <= 1000 { 'some(x) } else { 'none } } }
-        result.'err(_) -> 'none
+// what a line says, a number below 1000 in decimal; an empty one kills who reads it, as what nobody expected does
+fn worth(line ∈ Array(0..255)) (Option(0..999)) {
+    if len(line) == 0 { abandon("an empty line, which nobody expected") } else { () }
+    loop i = 0, n = 0 {
+        i >= len(line) -> 'some(n)
+        else -> {
+            d = line[i]
+            if d < 48 || d > 57 || n > 99 { 'none } else { again(i + 1, 10 * n + (d - 48)) }
+        }
     }
+}
+
+// the k-th line: a digit, or, now and then, a letter or nothing
+fn written(k ∈ 0..100000) (Array(0..255)) {
+    if k % 100 == 7 { array { 0 : _ ∈ 0..-1 } } else { if k % 100 == 9 { array { 120 } } else { array { 48 + k % 10 } } }
 }
 
 fn worker(boss ∈ Address(ToBoss)) () receive ToWorker {
@@ -31,11 +38,11 @@ fn worker(boss ∈ Address(ToBoss)) () receive ToWorker {
 
 fn total(n ∈ 0..100000, to ∈ Address(Report)) () receive ToBoss {
     loop i = 0 { i < 8 -> { watch(start(worker(self)), 'ended); again(i + 1) }; else -> () }
-    loop given = 0, summed = 0, at_work = 8, sum = 0 invariant -1000 * summed <= sum && sum <= 1000 * summed {
+    loop given = 0, summed = 0, at_work = 8, sum = 0 invariant 0 <= sum && sum <= 1000 * summed {
         at_work <= 0 -> send(to, 'counted(sum, if summed <= n { n - summed } else { 0 }))
         else -> receive {
             'ready(w) ->
-                if given < n { send(w, 'job(if given % 100 == 7 { "-1" } else { if given % 100 == 9 { "x" } else { strconv.Itoa(given % 10) } })); again(given + 1, summed, at_work, sum) }
+                if given < n { send(w, 'job(written(given))); again(given + 1, summed, at_work, sum) }
                 else { send(w, 'stop); again(given, summed, at_work, sum) }
             'sum(x)           -> if summed < n { again(given, summed + 1, at_work, sum + x) } else { again(given, summed, at_work, sum) }
             'ended('finished) -> again(given, summed, at_work - 1, sum)
@@ -46,5 +53,5 @@ fn total(n ∈ 0..100000, to ∈ Address(Report)) () receive ToBoss {
 
 export fn main() () receive Report {
     ignore(start(total(1000, self)))
-    receive { 'counted(sum, bad) -> fmt.Println(sum, bad); 'nothing -> () }
+    receive { 'counted(sum, bad) -> ignore(io.print_line(int.decimal(sum) ++ " and " ++ int.decimal(bad) ++ " lines lost")); 'nothing -> () }
 }

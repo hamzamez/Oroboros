@@ -160,6 +160,9 @@ func finished(ty string) string {
 	return ty
 }
 
+// TakenOut begins the name of the operation that reads one back.
+const TakenOut = "proc/vec.take#"
+
 // keep puts what v is in its place in the row, and kept reads it back.
 func (w *world) keepIn(t *doing, v, x V) {
 	if w.live[v] {
@@ -169,9 +172,13 @@ func (w *world) keepIn(t *doing, v, x V) {
 }
 
 func (w *world) keptIn(t *doing, v V) V {
-	x := w.vec("at", w.classOf(v), w.rowV[w.classOf(v)], w.place(t, v))
-	if w.live[v] {
-		w.f.Types[x] = "buffer " + strings.TrimPrefix(w.classOf(v), "array ")
+	cl := w.classOf(v)
+	if !w.live[v] {
+		return w.vec("at", cl, w.rowV[cl], w.place(t, v))
+	}
+	x := w.vec("take", cl, w.rowV[cl], w.place(t, v))
+	if el, ok := strings.CutPrefix(cl, "array "); ok {
+		w.f.Types[x] = "buffer " + el
 	}
 	return x
 }
@@ -395,6 +402,12 @@ func (w *world) vec(op, class string, args ...V) V {
 }
 
 func (w *world) push(class string, v V, xs ...V) {
+	if p := w.tg.Prims.At("proc/vec.push"); !p.Variadic { // a host that takes one at a time
+		for _, x := range xs {
+			w.vec("push", class, v, x)
+		}
+		return
+	}
 	w.vec("push", class, v, w.add(Stmt{Op: OArray, Args: xs, Res: []V{w.fresh("array " + class)}}))
 }
 
@@ -440,7 +453,28 @@ func (w *world) either(c V, types []string, a, b func() []V) []V {
 
 // bits is how many bits of a name are its row's: half of the word's.
 func (w *world) bits() uint {
+	if RowBits > 0 {
+		return RowBits
+	}
 	return uint(big.NewInt(w.tg.Word.Hi).BitLen()) / 2
+}
+
+// PlantNamesRepeat gives a row's next process the name of the last, so what is sent to one that has ended is another's (TestANameIsNeverGivenTwice).
+var PlantNamesRepeat bool
+
+// RowBits, where a test sets it, is the bits of a name that say its row, and NameEnd the greatest name there is.
+var (
+	RowBits uint
+	NameEnd int64
+)
+
+// lastName is the greatest name whose row has another after it.
+func (w *world) lastName() int64 {
+	end := w.tg.Word.Hi
+	if NameEnd > 0 {
+		end = NameEnd
+	}
+	return end - 1<<w.bits()
 }
 
 // doing is what a piece knows while it is written.
@@ -1328,8 +1362,14 @@ func (w *world) dies(t *doing, crashed bool) {
 			w.push(word, w.crashed, t.name)
 		}
 	}
-	w.vec("put", word, w.rowV[word], b, w.op(OAdd, t.name, w.num(1<<w.bits())))
-	w.push(word, w.free, t.row[""])
+	// A NAME IS NEVER GIVEN TWICE: a row whose names are all given, 2^32 processes after one another on Go and 2^27 in the browser, is no one's again, −1 being no name.
+	w.either(w.op(OGt, t.name, w.num(w.lastName())), nil, func() []V { w.vec("put", word, w.rowV[word], b, w.num(-1)); return nil }, func() []V {
+		if !PlantNamesRepeat {
+			w.vec("put", word, w.rowV[word], b, w.op(OAdd, t.name, w.num(1<<w.bits())))
+		}
+		w.push(word, w.free, t.row[""])
+		return nil
+	})
 	w.goOn(t)
 }
 

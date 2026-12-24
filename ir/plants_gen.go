@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 752 planted faults, registered so that a memo can key on the active ones.
+// 756 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -196,6 +196,7 @@ func init() {
 		"PlantEnsureAffineUnread":           &PlantEnsureAffineUnread,
 		"PlantEnsureDifferenceUnread":       &PlantEnsureDifferenceUnread,
 		"PlantEnsurePremiseUnread":          &PlantEnsurePremiseUnread,
+		"PlantEntriesKept":                  &PlantEntriesKept,
 		"PlantEntryIntegersUnchecked":       &PlantEntryIntegersUnchecked,
 		"PlantEntryIsTheTables":             &PlantEntryIsTheTables,
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
@@ -322,6 +323,7 @@ func init() {
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
 		"PlantLcmOneShort":                  &PlantLcmOneShort,
 		"PlantLeavesByContinue":             &PlantLeavesByContinue,
+		"PlantLeftLost":                     &PlantLeftLost,
 		"PlantLemmaNoThreshold":             &PlantLemmaNoThreshold,
 		"PlantLenCopiedFree":                &PlantLenCopiedFree,
 		"PlantLengthUnnumbered":             &PlantLengthUnnumbered,
@@ -391,6 +393,7 @@ func init() {
 		"PlantNameAgainstEUnnamed":          &PlantNameAgainstEUnnamed,
 		"PlantNameBelowKeepsRow":            &PlantNameBelowKeepsRow,
 		"PlantNameIsAValue":                 &PlantNameIsAValue,
+		"PlantNamesRepeat":                  &PlantNamesRepeat,
 		"PlantNarrowNumeral":                &PlantNarrowNumeral,
 		"PlantNarrowPairKept":               &PlantNarrowPairKept,
 		"PlantNarrowRefused":                &PlantNarrowRefused,
@@ -609,6 +612,7 @@ func init() {
 		"PlantSinkNothing":                  &PlantSinkNothing,
 		"PlantSinkReads":                    &PlantSinkReads,
 		"PlantSlotIsItsFirstUse":            &PlantSlotIsItsFirstUse,
+		"PlantSlotsShared":                  &PlantSlotsShared,
 		"PlantSlotsUntyped":                 &PlantSlotsUntyped,
 		"PlantSmallNumeralAWord":            &PlantSmallNumeralAWord,
 		"PlantSortFault":                    &PlantSortFault,

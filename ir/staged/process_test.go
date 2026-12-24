@@ -583,3 +583,43 @@ export fn main() () receive 0..99 {
 	defer func() { eval.PlantAddressSetForgotten = false }()
 	refused(t, "planted, its set forgotten", inMap, "an address is required here")
 }
+
+// A NAME IS NEVER GIVEN TWICE: what is sent to a process that has ended is dropped, though its row is another's by then, and so when a row's names are all given and it is no one's again.
+func TestANameIsNeverGivenTwice(t *testing.T) {
+	const src = `use go/fmt
+fn one(boss ∈ Address(0..9)) () receive 0..9 { receive { k -> send(boss, k) } }
+export fn main() () receive 0..9 {
+    old = start(one(self))
+    send(old, 1)
+    a = receive { k -> k }
+    s = loop i = 0, s = a {
+        i == 40 -> s
+        else -> {
+            p = start(one(self))
+            send(old, 9) // nobody's
+            send(p, 2)
+            k = receive { k -> k }
+            again(i + 1, (s + k) % 1000)
+        }
+    }
+    fmt.Println(s)
+}
+`
+	tg, u, fs := processes(t, src)
+	if got := lowered(t, tg, u, fs); got != "81" {
+		t.Errorf("says %q", got)
+	}
+	ir.RowBits, ir.NameEnd = 6, 1<<9-1 // eight names a row
+	defer func() { ir.RowBits, ir.NameEnd = 0, 0 }()
+	if got := lowered(t, tg, u, fs); got != "81" {
+		t.Errorf("a row's names all given: says %q", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantNamesRepeat = true
+	defer func() { ir.PlantNamesRepeat = false }()
+	if got := lowered(t, tg, u, fs); got == "81" {
+		t.Error("planted: a name given twice, and nobody is told what was another's")
+	}
+}

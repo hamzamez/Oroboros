@@ -228,7 +228,7 @@ func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) (err er
 		case "push":
 			*v = append(*v, args[1].els...)
 			return nil, true
-		case "at":
+		case "at", "take":
 			return []cval{(*v)[at()]}, true
 		case "put":
 			(*v)[at()] = args[2]

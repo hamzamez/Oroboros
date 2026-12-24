@@ -1,6 +1,6 @@
 // A table that grows, Go's slice behind a pointer: what a program of processes keeps its messages and its processes in (docs/lowering-research.md §8). The compiler asks for it by name, no program does.
 //
-// Vec(T) is T*, a word over T that changes in place, by the laws of one: empty is ε; push(v, x₁ … xₙ) is v := v·x₁⋯xₙ; at(v, i) is its letter i, and put(v, i, x) changes that one alone; size is |v|;
+// Vec(T) is T*, a word over T that changes in place, by the laws of one: empty is ε; push(v, x₁ … xₙ) is v := v·x₁⋯xₙ; at(v, i) is its letter i, and put(v, i, x) changes that one alone; take(v, i) is at(v, i) to be written, its owner's until it is put back; size is |v|;
 // and cut(v, n) is v := v[0, n), n ≤ |v|. What cut leaves behind it Go keeps the memory of, to be written again.
 module `proc/vec` {
     use go
@@ -8,6 +8,7 @@ module `proc/vec` {
     pub fn empty(T ⊆ Any) { fn() (Vec(T)) { host expr "new([]${T})" } }
     pub fn push(T ⊆ Any) { fn(v ∈ Vec(T), xs ∈ Array(T)) () variadic { host stmt "*${v} = append(*${v}, ${xs}...)" } }
     pub fn at(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^63-1) (T) { host expr "(*${v})[${i}]" } }
+    pub fn take(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^63-1) (T) { host expr "(*${v})[${i}]" } }
     pub fn put(T ⊆ Any) { fn(v ∈ Vec(T), i ∈ 0..2^63-1, x ∈ T) () { host stmt "(*${v})[${i}] = ${x}" } }
     pub fn size(T ⊆ Any) { fn(v ∈ Vec(T)) (0..2^63-1) { host expr "len(*${v})" } }
     pub fn cut(T ⊆ Any) { fn(v ∈ Vec(T), n ∈ 0..2^63-1) () { host stmt "*${v} = (*${v})[:${n}]" } }

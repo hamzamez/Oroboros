@@ -1,0 +1,96 @@
+// A chat: what each one in the room says goes to the server over a WebSocket, and the server says
+// it to everyone, the speaker too, so all see one order. A line that cannot be sent, the room not
+// joined yet or left, stays in the box. When the room closes the page joins again, after one
+// second and then twice as long each time, up to a minute. The page is chat.html beside this file,
+// and the room is at /room of its own server:
+//
+//   oro build -target=browser -o=chat.mjs examples/page/chat.oro
+//
+// To join again is a function that calls itself, which the language has not, so it is an event:
+// "join" on a target of the page's own, which the end of a room dispatches.
+use browser
+use browser/document
+use browser/window
+use browser/Event
+use browser/EventTarget
+use browser/HTMLElement
+use browser/HTMLInputElement
+use browser/Location
+use browser/MessageEvent
+use browser/Node
+use browser/WebSocket
+use js
+use js/Error
+use result
+
+fn say(id ∈ String, s ∈ String) () {
+    case document.getElementById(id) {
+        'none -> ()
+        'some(e) -> Node.set_textContent(e, s)
+    }
+}
+
+fn hear(e ∈ browser.MessageEvent) () {
+    what = MessageEvent.data(e)
+    case document.getElementById("said") {
+        'none -> ()
+        'some(ul) -> if js.typeof(what) == "string" {
+            li = document.createElement("li")
+            Node.set_textContent(li, js.String(what))
+            ignore(Node.appendChild(ul, li))
+        } else { () }
+    }
+}
+
+fn room() (String) {
+    at = window.location()
+    (if Location.protocol(at) == "https:" { "wss://" } else { "ws://" }) ++ Location.host(at) ++ "/room"
+}
+
+// the seconds to wait now, and twice as many the next time
+fn later(turn ∈ browser.EventTarget, wait ∈ 1..60 inout) () {
+    w = wait
+    wait := if w < 30 { 2 * w } else { 60 }
+    say("state", "away, joining again in " ++ decimal(w) ++ " s")
+    ignore(window.setTimeout2(fn() { ignore(EventTarget.dispatchEvent(turn, Event.new("join"))) }, 1000 * w))
+}
+
+fn entered(wait ∈ 1..60 inout) () { wait := 1; say("state", "in the room") }
+
+fn send(s ∈ browser.WebSocket) () {
+    case document.getElementById("text") {
+        'none -> ()
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
+            'none -> ()
+            'some(box) -> if WebSocket.readyState(s) == 1 {
+                WebSocket.send_String(s, HTMLInputElement.value(box))
+                HTMLInputElement.set_value(box, "")
+            } else { () }
+        }
+    }
+}
+
+fn join(turn ∈ browser.EventTarget, wait ∈ 1..60 inout) () {
+    case WebSocket.new(room()) {
+        result.'err(e) -> say("state", "no room: " ++ Error.name(e))
+        result.'ok(s) -> {
+            WebSocket.set_onopen(s, fn(_) { entered(wait) })
+            WebSocket.set_onmessage(s, fn(e) { hear(e) })
+            WebSocket.set_onclose(s, fn(_) { later(turn, wait) })
+            case document.getElementById("say") { // one handler, this room's in the last one's place
+                'none -> ()
+                'some(e) -> case `browser.as`(browser.HTMLElement)(e) {
+                    'none -> ()
+                    'some(form) -> HTMLElement.set_onsubmit(form, fn(e) { Event.preventDefault(e); send(s) })
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    var wait := 1
+    turn = EventTarget.new()
+    EventTarget.addEventListener(turn, "join", fn(_) { join(turn, wait) })
+    ignore(EventTarget.dispatchEvent(turn, Event.new("join")))
+}

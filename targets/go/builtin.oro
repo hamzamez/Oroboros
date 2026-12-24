@@ -1,10 +1,9 @@
 // Go's predeclared identifiers and operators, under Go's names.
 //
-//   (use go)
-//   (go.+ x y)   (go./ a b)   (go.len s)   (go.err-nil err)
+//   go.`+`(x, y)   go.`/`(a, b)   go.len(s)   go.err_nil(err)
 //
-// Nothing here is portable and nothing claims to be: `go./` truncates toward
-// zero, `go.+` wraps at its type's width. A program using them is a Go program.
+// Nothing here is portable and nothing claims to be: go.`/` truncates toward
+// zero, go.`+` wraps at its type's width. A program using them is a Go program.
 //
 // THE ALGEBRA, BEFORE THE NAMES.
 //
@@ -13,29 +12,23 @@
 //   form it selects otherwise). `/` and `%` truncate, and their domain is b ≠ 0;
 //   the shifts' is b ≥ 0. Each domain is a `where`, an obligation at every call.
 // - FLOATS are IEEE 754 binary64, Go's float64: no domain, NaN and ±Inf included.
-// - GO'S STRING is B*, any bytes; ours is Σ* (ADR 0030). `string-of-bytes` and
-//   `bytes-of-string` are Go's conversions, the identity on bytes; `text` is the
+// - GO'S STRING is B*, any bytes; ours is Σ* (ADR 0030). `string_of_bytes` and
+//   `bytes_of_string` are Go's conversions, the identity on bytes; `text` is the
 //   decode d back into ours, and `valid` decides V = enc(Σ*).
-// - (T, error) IS A SUM T + E, and `err-nil` is its discriminant.
+// - (T, error) IS A SUM T + E, and `err_nil` is its discriminant.
 // - A MAP[STRING]INT is a mutable finite map M : B* ⇀ int with Go's default:
-//   `at-map m k` is M(k), or 0 when k is absent — total, and unable to tell
-//   absent from 0. Its stores mutate it in place, so its READ IS NOT PURE: a pure
-//   read may be moved across a store (ADR 0010 orders only impure calls), and
-//   reduction did move one (gotarget-2026-09-30 §13).
-// - THE LANGUAGE'S STRING MONOID on Go: `concat` is `+`, and `string-of` is η on
+//   `at_map(m, k)` is M(k), or 0 when k is absent, so it cannot tell absent from
+//   0. Its stores change it in place, so its READ IS NOT PURE: a pure read may be
+//   moved past a store.
+// - THE LANGUAGE'S STRING MONOID on Go: `concat` is `+`, and `string_of` is η on
 //   scalar values, with Scalar's domain.
 //
-// TABLES ARE THE LANGUAGE'S, not this file's. `(array V)`, application, `len`,
-// `build` and `set` work on every target (tables.md). Until gotarget-2026-09-30
-// this file declared Go's slices once per element type — at-float64, set-int,
-// make-string, append-*, copy-float64 — the "suffix explosion" tables.md §10
-// records the type constructor deleting. They were removed, with the host types
-// slice-int … slice-any: every program here now uses the language's table, which
-// emits the same Go. And their reads were declared pure beside stores into the
-// same slice, which reduction reordered.
+// TABLES ARE THE LANGUAGE'S and not this file's: `Array(V)`, `t[i]`, `len` and a
+// `var` of one work on every target (spec/tables.md), and are Go's slices here.
 //
-// A map[string]int is not the language's map, which is keyed by integers
-// (maps.md), so it stays a host type, `map-string-int`, declared in go.oro.
+// THE LANGUAGE'S MAP, `Map(K, V)`, is Go's map too, made with a capacity and read
+// as an Option (spec/maps.md). `map_string_int` (go.oro) is Go's own: it grows as
+// it is written, and an absent key reads 0.
 // ═══ HOW WIDE A SHIFT IS EXACT HERE
 //
 // `x / 2^k` on a SIGNED value is not a shift -- truncation toward zero needs
@@ -196,7 +189,7 @@ module go {
     // A TYPE WHOSE VALUES EVERY GOROUTINE MAY HOLD AT ONCE is `⊆ Shared` (ADR 0267), here and in its own package's file, on the
     // sentence of its documents that gauntlet/stdlib/shared-go.txt keeps.
     // ---- the host's string (ADR 0030). string ≤ bytestring is declared in
-    // go.oro as `(implements string go.bytestring)`, the identity on bytes.
+    // go.oro as `axiom String ⊆ go.bytestring`, the identity on bytes.
     pub set bytestring = host "string"
     axiom bytestring ⊆ Shared
     // ---- the host's double (numbers.md §6.3): NaN, the two infinities and two zeros beside F64's values. F64 ⊆ float64 is the target's own file's; the way back is `num.of_double`,
@@ -206,7 +199,7 @@ module go {
     pub fn finite(x ∈ float64) (Bool) pure { host expr "math.Abs(${x}) <= math.MaxFloat64" import "math" }
     pub fn f64(x ∈ float64) (F64) pure where go.finite(x) { host expr "${x}" }
     // ---- Go's `any`, the empty interface ∃X. X (go.oro, and its
-    // `(implements any go.Value)`): a box, and a type, as ours is not.
+    // `axiom Any ⊆ go.Value`): a box, and a type, as ours is not.
     pub set Value = host "any"
     // A TABLE ENTERS A BOX AT A STATED TYPE (ADR 0190 item 4): which of Go's integer slices
     // a table is held in is the compiler's, and a box shows it (%T, json.Marshal's "YWJj" of
@@ -325,8 +318,8 @@ module go {
     // U+FFFD. It is total, d ∘ enc = id, and the identity on valid UTF-8, which
     // is the fast path. It is NOT a homomorphism — d(E6)·d(97 A5) is three
     // U+FFFD and d(E6 97 A5) is 日 — so it is applied once, to a whole value.
-    // `valid` decides V; `(if (go.valid s) (go.text s) …)` is the checked
-    // conversion, because d is the identity there. One function of the program's, whoever calls it.
+    // `valid` decides V: `if go.valid(s) { go.text(s) } else { … }` is the
+    // checked conversion, since d is the identity on V. One function of the program's, whoever calls it.
     pub fn text(s ∈ bytestring) (String) pure {
         host expr "text(${s})" import "unicode/utf8" "func text(s string) string {\n\tif utf8.ValidString(s) {\n\t\treturn s\n\t}\n\tb := make([]byte, 0, len(s)+8)\n\tfor i := 0; i < len(s); {\n\t\tc := s[i]\n\t\tif c < 0x80 {\n\t\t\tb = append(b, c)\n\t\t\ti++\n\t\t\tcontinue\n\t\t}\n\t\tn, lo, hi := 0, byte(0x80), byte(0xBF)\n\t\tswitch {\n\t\tcase c >= 0xC2 && c <= 0xDF:\n\t\t\tn = 1\n\t\tcase c == 0xE0:\n\t\t\tn, lo = 2, 0xA0\n\t\tcase c == 0xED:\n\t\t\tn, hi = 2, 0x9F\n\t\tcase c >= 0xE1 && c <= 0xEF:\n\t\t\tn = 2\n\t\tcase c == 0xF0:\n\t\t\tn, lo = 3, 0x90\n\t\tcase c == 0xF4:\n\t\t\tn, hi = 3, 0x8F\n\t\tcase c >= 0xF1 && c <= 0xF3:\n\t\t\tn = 3\n\t\t}\n\t\tj, ok := i+1, n > 0\n\t\tfor k := 0; ok && k < n; k++ {\n\t\t\tif j >= len(s) || s[j] < lo || s[j] > hi {\n\t\t\t\tok = false\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tj++\n\t\t\tlo, hi = 0x80, 0xBF\n\t\t}\n\t\tif ok {\n\t\t\tb = append(b, s[i:j]...)\n\t\t} else {\n\t\t\tb = append(b, \"\\uFFFD\"...)\n\t\t}\n\t\ti = j\n\t}\n\treturn string(b)\n}\n"
     }

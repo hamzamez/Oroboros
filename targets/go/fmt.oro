@@ -28,9 +28,8 @@
 // tells representations apart tells ours apart (`%x` on a table whose element
 // width the compiler chose). Println's default verb does not. Tier 2.
 //
-// PRINT, PRINTLN AND PRINTF ARE STATEMENTS: their value is their first argument,
-// and Go's (n int, err error) are discarded — the restriction composed with the
-// projection that forgets them. So a failed write to standard output is not
+// PRINT, PRINTLN AND PRINTF ARE STATEMENTS and answer (): Go's (n int, err error)
+// are discarded. So a failed write to standard output is not
 // observable through them; a program that must see it writes with
 // fmt.Fprintln(os.Stdout(), …), which hands the pair back.
 //
@@ -42,7 +41,7 @@
 // ERRORF IS NOT PURE. Each call allocates a new error, and Go's == on errors is
 // identity: with e bound once, e == e is true, and with the call duplicated,
 // Errorf(…) == Errorf(…) is false. Purity licenses duplication (ADR 0010), so a value with identity is
-// not pure, which is why `alloc` and `build` are not either.
+// not pure.
 //
 // APPEND CONSUMES ITS BUFFER AND RETURNS IT, B ⊸ B: b grown when it must, and
 // dead either way, as hex.AppendEncode's.

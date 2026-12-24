@@ -73,7 +73,7 @@ module go/encoding/base64 {
                 where 0 <= n ensure 3 * (n / 4) <= r && r <= 3 * (n / 4) + 2 {
             host expr "${self}.DecodedLen(${n})" import "encoding/base64"
         }
-        // A WRITE-BORROW: E(src) into dst[0, EncodedLen(len src)).
+        // A WRITE-BORROW: E(src) into dst[0, EncodedLen(len(src))).
         pub fn Encode(self ∈ Encoding, dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (Encoding)
                 where `go/encoding/base64/Encoding`.EncodedLen(self, len(src)) <= len(dst) ensure len(dst') == len(dst) && src' == src && src' ↦ _ {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base64"

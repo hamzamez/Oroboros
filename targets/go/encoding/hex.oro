@@ -31,14 +31,11 @@ module go/encoding/hex {
     // −2^62 ≤ n ≤ 2^62 − 1 — asymmetric because two's complement is. That is
     // Go's OWN overflow boundary: past it `hex.EncodedLen` wraps silently, and
     // this `where` is the one fact about the function Go leaves unchecked, which
-    // the compiler now proves at every call. (Under ADR 0012's window it was
-    // |n| ≤ 2^52 − 1, a precondition Go does not have.)
+    // the compiler proves at every call.
     //
-    // THE MAP ITSELF IS THE `ensures`, since a comment carries no meaning (ADR
-    // 0024): with it, a buffer sized `(hex.EncodedLen (len src))` — the size Go's
-    // own documentation allocates — satisfies Encode's 2·len src ≤ len dst.
-    // Without it the call was an atom nothing related to 2n, and that idiom was
-    // refused (postconditions.md §5).
+    // THE MAP ITSELF IS THE `ensure`: with it, a buffer of hex.EncodedLen(len(src))
+    // bytes, the size Go's own documentation allocates, satisfies Encode's
+    // 2·len(src) <= len(dst) (postconditions.md §5).
     pub fn EncodedLen(n ∈ Word) (r ∈ Word) pure
         where (-2^62) <= n && n <= (2^62-1)
         ensure r == 2 * n {
@@ -56,9 +53,9 @@ module go/encoding/hex {
     // ---------------------------------------------------------- H into a buffer
     // A WRITE-BORROW, B ⊸ B ⊗ int. The host writes dst[0 .. 2|src|) — it indexes
     // dst[j] and dst[j+1] for every source byte and checks nothing — so the
-    // exact requirement is 2·len src ≤ len dst, which is LINEAR and therefore
+    // exact requirement is 2·len(src) ≤ len(dst), which is LINEAR and therefore
     // stated exactly rather than conservatively. The count is always 2|src|
-    // ("this value is always EncodedLen(len(src))"), and 2|src| ≤ len dst ≤
+    // ("this value is always EncodedLen(len(src))"), and 2|src| ≤ len(dst) ≤
     // 2^63 − 1 with 2|src| even, so it is at most 2^63 − 2.
     pub fn Encode(dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (n ∈ 0..9223372036854775806)
         where 2 * len(src) <= len(dst) ensure len(dst') == len(dst) && n == 2 * len(src) && src' == src && src' ↦ _ {
@@ -80,7 +77,7 @@ module go/encoding/hex {
 
     // ---------------------------------------------------------- G
     // A WRITE-BORROW with a fallible result, B ⊸ B ⊗ int ⊗ error. The host writes
-    // dst[i] for i < ⌊len src / 2⌋ and no further, so the exact requirement is
+    // dst[i] for i < ⌊len(src) / 2⌋ and no further, so the exact requirement is
     // ⌊s/2⌋ ≤ d, which over the integers is s ≤ 2d + 1 — linear again. The count
     // is the number of whole pairs decoded before the first bad byte.
     pub fn Decode(dst ∈ Array(0..255) inout, src ∈ Array(0..255)) (n ∈ 0..2^62-1, r ∈ result.Result((), error))

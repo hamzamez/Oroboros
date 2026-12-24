@@ -11,13 +11,13 @@
 // - (T, error) is Go's encoding of a SUM T + E: by the package's convention
 //   exactly one side is meaningful. Its discriminant is whether the error is nil, the
 //   niche of the type `error` (builtin.oro), and not this package's.
-// - The FILE SYSTEM is a store F : Path ⇀ B*. `ReadFile p` reads F(p) or fails;
-//   `WriteFile p d m` sets F := F[p ↦ d]. Its law is read-after-write — a
-//   successful WriteFile p d, then ReadFile p, gives d when nothing else writes
+// - The FILE SYSTEM is a store F : Path ⇀ B*. ReadFile(p) reads F(p) or fails;
+//   WriteFile(p, d, m) sets F := F[p ↦ d]. Its law is read-after-write — a
+//   successful WriteFile(p, d, m), then ReadFile(p), gives d when nothing else writes
 //   p — the store law of lenses (Foster et al. 2007). The language cannot check
 //   it; it is what the pair of declarations means.
 // - A FILE is a handle to a byte stream. `Read` is io.Reader's contract,
-//   0 ≤ n ≤ len p, and writes p[0, n); `Write` is io.Writer's, n = len b exactly
+//   0 ≤ n ≤ len(p), and writes p[0, n); `Write` is io.Writer's, n = len(b) exactly
 //   when err is nil. `Stdin`, `Stdout` and `Stderr` are three of them, fixed for
 //   the process.
 // - The ENVIRONMENT is a map E : Name ⇀ B*. `LookupEnv` is the exact read,
@@ -26,7 +26,7 @@
 //   no read of E is `pure` here: a pure read could be moved across a write.
 // - A path, a name, a key and a value are the HOST's strings, `bytestring` (B*),
 //   in both directions (ADR 0030): Go's file system does not promise UTF-8. Ours,
-//   Σ*, is accepted wherever B* is, for nothing: `string ≤ bytestring`.
+//   Σ*, is accepted wherever B* is, for nothing: `String ⊆ go.bytestring`.
 //
 // A FileMode is Go's `type FileMode uint32`. A parameter of that type is taken
 // as an integer of its set, [0, 2^32 − 1], and converted in the template, so the
@@ -338,7 +338,7 @@ module go/os {
     module File {
         use result
         // A WRITE-BORROW, B ⊸ B ⊗ int ⊗ (1 + E): the host writes p[0, n) with
-        // 0 ≤ n ≤ len p (io.Reader) and returns p, as hex.Decode does. A PARTIAL
+        // 0 ≤ n ≤ len(p) (io.Reader) and returns p, as hex.Decode does. A PARTIAL
         // SUCCESS: n bytes arrive WITH the error, and io.Reader says to use them
         // first, so the error is a relevant 1 + E beside them, not a sum (errors.md §4.3).
         // The law, as its header's `ensure`: q is p handed back, so of p's length,
@@ -347,7 +347,7 @@ module go/os {
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.Read(${b})" import "os"
         }
-        // io.Writer's contract: n = len b exactly when err is nil.
+        // io.Writer's contract: n = len(b) exactly when err is nil.
         pub fn Write(self ∈ File, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
             host expr "${self}.Write(${b})" import "os"
         }

@@ -11,7 +11,7 @@
 // written and consumed, and stops where dst has fewer than 4 bytes left, so it
 // needs no precondition; off its domain it stops with CorruptInputError.
 //
-// Encode indexes dst unchecked: its `where` is MaxEncodedLen(len src) ≤ len dst.
+// Encode indexes dst unchecked: its `where` is MaxEncodedLen(len(src)) ≤ len(dst).
 module go/encoding/ascii85 {
     use result
     pub set CorruptInputError = host "ascii85.CorruptInputError"

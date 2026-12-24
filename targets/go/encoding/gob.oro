@@ -13,7 +13,7 @@
 //
 // "This package is not designed to be hardened against adversarial inputs": a stream is a program's own.
 //
-// WHAT IS NOT DECLARED: Encoder.EncodeValue and Decoder.DecodeValue, over reflect.Value, no set of the language's; CommonType, "a historical artifact ... not intended for direct use
+// WHAT IS NOT DECLARED: Encoder.EncodeValue and Decoder.DecodeValue, Encode and Decode of what a reflect.Value holds; CommonType, "a historical artifact ... not intended for direct use
 // by clients", whose Id is of a type the package does not give. A record of the program's is no Go struct, so it goes field by field, a message each, as examples/os/changed.oro's
 // columns do. A program's own type cannot be a GobEncoder: Go would call a method of it.
 axiom `go/time`.Time ⊆ `go/encoding/gob`.GobEncoder

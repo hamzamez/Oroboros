@@ -11,27 +11,27 @@
 //
 // THE ALGEBRA, BEFORE THE NAMES. Every claim was read off src/io/io.go.
 //
-// - A READER is a stream consumed in pieces. Read p fills p[0, n) with
-//   0 ≤ n ≤ len p, and n > 0 delivers bytes even when an error comes with them;
+// - A READER is a stream consumed in pieces. Read(p) fills p[0, n) with
+//   0 ≤ n ≤ len(p), and n > 0 delivers bytes even when an error comes with them;
 //   EOF is the one error that means the stream ended, not that it failed.
-// - A WRITER writes b and reports n, with n < len b ⇒ err ≠ nil.
-// - ReadFull fills EXACTLY len p or fails (ErrUnexpectedEOF after some bytes, EOF
-//   after none); ReadAtLeast r p min reads until n ≥ min, and gives
-//   ErrShortBuffer, not a panic, when min > len p. So neither needs a
+// - A WRITER writes b and reports n, with n < len(b) ⇒ err ≠ nil.
+// - ReadFull fills EXACTLY len(p) or fails (ErrUnexpectedEOF after some bytes, EOF
+//   after none); ReadAtLeast(r, buf, min) reads until n ≥ min, and gives
+//   ErrShortBuffer, not a panic, when min > len(buf). So neither needs a
 //   precondition.
-// - Copy w r is the fold of Read into Write until EOF, whose count is every byte
-//   written and whose error is never EOF. CopyN w r n copies exactly n, or fails.
+// - Copy(dst, src) is the fold of Read into Write until EOF, whose count is every byte
+//   written and whose error is never EOF. CopyN(dst, src, n) copies exactly n, or fails.
 // - LimitReader, TeeReader and NopCloser are stream TRANSFORMERS: a Reader of at
 //   most n bytes, a Reader that writes what it reads to w, a ReadCloser whose
 //   Close does nothing.
 // - Pipe is a synchronous channel: a Write blocks until Reads consume it.
-// - MultiReader r₁ … rₙ is the CONCATENATION of streams, the monoid on readers
+// - MultiReader(r₁, …, rₙ) is the CONCATENATION of streams, the monoid on readers
 //   whose unit is the empty reader (n = 0 gives EOF at once): it reads r₁ to EOF,
-//   then r₂, and so on. MultiWriter w₁ … wₙ is the FAN-OUT: each Write goes to
+//   then r₂, and so on. MultiWriter(w₁, …, wₙ) is the FAN-OUT: each Write goes to
 //   every wᵢ in order, and the first error stops it (ErrShortWrite on a short
 //   count). Both are variadic over one type, ...Reader and ...Writer, the free
 //   monoid on the interface, so each is ONE declaration over a table, spread
-//   into Go's call (strings.oro's NewReplacer, variadic-2026-10-08). The table
+//   into Go's call (spec/variadic.md). The table
 //   is shared: Go copies it into its own (`make` and `copy`; MultiWriter builds a
 //   new slice, flattening nested ones) and never writes it. A table of concrete
 //   readers is NOT a table of Readers: Go's slices are not covariant, since a
@@ -51,7 +51,7 @@
 //   So Seek(0, SeekCurrent) reads p, and Seek(o, SeekStart) is idempotent.
 // - A READERAT is a stream as a function of its offset: ReadAt(p, off) reads
 //   p[0, n) from bytes [off, off + n) and moves no position, so calls commute;
-//   it is stricter than Reader, n < len p implying an error. A WRITERAT is its
+//   it is stricter than Reader, n < len(p) implying an error. A WRITERAT is its
 //   dual.
 // - A SECTIONREADER is the ReaderAt RESTRICTED to [off, off + n), re-indexed
 //   from 0 (a segment's restriction, ADR 0074, on a stream), with a position of

@@ -14,9 +14,8 @@
 //   for none, then the nine permission bits as `rwx` or `-` each (src/io/fs/fs.go,
 //   FileMode.String); it is injective on the permission bits and on each single
 //   type bit, which is all a listing needs of it.
-//   Its algebra is the Boolean ring of 32-bit words, which the language does not
-//   have (ℤ/2ⁿ is named, not built), so the mode is held as the host's value and
-//   read only through its predicates. They are called on the value,
+//   Its algebra is the Boolean ring of 32-bit words; the mode is held as the
+//   host's value and read through its predicates. They are called on the value,
 //   `%s.IsRegular()`, a template that names no package and so imports none:
 //   Go refuses an import nothing uses, which a program calling only these
 //   methods would have.

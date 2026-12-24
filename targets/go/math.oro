@@ -5,8 +5,8 @@
 // THE ALGEBRA, AND WHERE IT STOPS.
 // - The language's numbers are ℤ[1/10] with round(F64, ·) their one lossy
 //   operation, and F64 has no NaN and no ∞ (ADR 0086). A HOST'S DOUBLE is
-//   IEEE's, NaN and ±∞ among its values, and the language does not read one as
-//   an element of F64 until it is decoded, which is not built (numbers.md §6.3):
+//   IEEE's, NaN and ±∞ among its values, and the language reads one as an
+//   element of F64 by num.of_double (numbers.md §6.3), 'none of those: else
 //   a program passes it on, prints it, or hands it to the host's own
 //   predicates (IsNaN, IsInf, Signbit), and is refused where it would compare
 //   or compute with it. So each function here is declared F64 → F64 on finite

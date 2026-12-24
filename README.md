@@ -166,10 +166,9 @@ program says nothing of threads, sizes or copies ([ADR 0270](docs/decisions/0270
 1. **Processes** are built on every platform ([processes](gauntlet/results/processes-2026-12-24.md)): `start`, `send`, `receive`, an address and
    `watch`; a supervisor and a clock in the library; and Go's own `go f()`, channels and `select` in Go's layer. Left: measuring them against
    programs written by hand, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
-2. **The browser as its readers want it**, from a review by the book's author: one declaration where the web's standard has one function,
-   its options written as a record ([dictionaries](gauntlet/results/dictionaries-2026-12-24.md)). Left: saying of each function whether it may throw.
-3. **The Go target's review**, by the same reader, is answered ([gostyle](gauntlet/results/gostyle-2026-12-24.md)), and what 6,052 declarations
-   say of Go's functions is asked of those functions in each check ([ensured](gauntlet/results/ensured-2026-12-24.md)).
+2. **Who has a table, and when it ends** ([ownership](docs/ownership-research.md)). On Windows, where nothing collects what a program drops, a
+   table sent to another process is never given back; it is to be counted, and ended by its last reader.
+3. **The browser's calls that may throw** say so: by the condition that avoids it, or by an answer that says it failed. 140 are left.
 4. **Methods a platform calls on the program's own value**: a reader, a writer, a flag, or something Go sorts or keeps as a heap, may be yours
    ([objects](gauntlet/results/objects-2026-12-24.md)). Left: a logger's handler, and Windows' COM.
 5. **A platform's own files read as the language's trees** ([targettrees](gauntlet/results/targettrees-2026-12-24.md)). Left: names resolved in one way.

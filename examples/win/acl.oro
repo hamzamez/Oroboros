@@ -15,16 +15,15 @@ guests = array { 1, 2, 0, 0, 0, 0, 0, 5, 32, 0, 0, 0, 34, 2, 0, 0 }
 everyone = array { 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 }
 system = array { 1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0 }
 
-// all that the table says it is, is in it
-fn whole(a ∈ Array(0..255)) { len(a) >= 8 && a[2] + 256 * a[3] <= len(a) }
-
 export fn main() {
-    var a := array { 0 : i ∈ 0..75 }
-    if securitybaseapi.InitializeAcl(a, winnt.ACL_REVISION) == 0 || !whole(a) { stop("no list") }
-    else if securitybaseapi.AddAccessDeniedAce(a, winnt.ACL_REVISION, winnt.FILE_ALL_ACCESS, guests) == 0 || !whole(a) { stop("no denial") }
-    else if securitybaseapi.AddAccessAllowedAce(a, winnt.ACL_REVISION, winnt.FILE_GENERIC_READ, everyone) == 0 || !whole(a) { stop("no reading") }
-    else if securitybaseapi.AddAccessAllowedAceEx(a, winnt.ACL_REVISION, winnt.OBJECT_INHERIT_ACE, winnt.FILE_ALL_ACCESS, system) == 0 || !whole(a) { stop("no system") }
+    var a := array { 0 : i ∈ 0..71 }
+    if securitybaseapi.InitializeAcl(a, winnt.ACL_REVISION) == 0 || a[2] + 256 * a[3] > len(a) { stop("no list") }
+    else if securitybaseapi.AddAccessDeniedAce(a, winnt.ACL_REVISION, winnt.FILE_ALL_ACCESS, guests) == 0 || a[2] + 256 * a[3] > len(a) { stop("no denial") }
+    else if securitybaseapi.AddAccessAllowedAce(a, winnt.ACL_REVISION, winnt.FILE_GENERIC_READ, everyone) == 0 || a[2] + 256 * a[3] > len(a) { stop("no reading") }
+    else if securitybaseapi.AddAccessAllowedAceEx(a, winnt.ACL_REVISION, winnt.OBJECT_INHERIT_ACE, winnt.FILE_ALL_ACCESS, system) == 0 || a[2] + 256 * a[3] > len(a) { stop("no system") }
     else if securitybaseapi.IsValidAcl(a) == 0 { stop("no list any more") }
-    else { ignore(print.print_str(str.text(alloc(array { hex(if k % 2 == 0 { a[k / 2] / 16 } else { a[k / 2] % 16 }) : k ∈ 0..2*76-1 })))) }
-    ignore(print.print_str(if !whole(a) || securitybaseapi.AddAccessAllowedAce(a, winnt.ACL_REVISION, winnt.FILE_GENERIC_READ, everyone) == 0 { "full" } else { "room left" }))
+    else {
+        ignore(print.print_str(str.text(alloc(array { hex(if k % 2 == 0 { a[k / 2] / 16 } else { a[k / 2] % 16 }) : k ∈ 0..2*72-1 }))))
+        ignore(print.print_str(if securitybaseapi.AddAccessAllowedAce(a, winnt.ACL_REVISION, winnt.FILE_GENERIC_READ, everyone) == 0 { "full" } else { "room left" }))
+    }
 }

@@ -306,6 +306,12 @@ func lift(v hostValue) any {
 	return v
 }
 
+// made is a constructor's value, 'ok(x), and the unit one of no name.
+type made struct {
+	by string
+	of []any
+}
+
 func alike(a, b any) bool {
 	switch a := a.(type) {
 	case *big.Int:
@@ -316,6 +322,9 @@ func alike(a, b any) bool {
 		return ok && slices.EqualFunc(a, b, alike)
 	case hostValue:
 		return true // an object is what it is; no table of them is compared
+	case made:
+		b, ok := b.(made)
+		return ok && a.by == b.by && alike(a.of, b.of)
 	case float64:
 		b, ok := b.(float64)
 		return ok && (a == b || math.IsNaN(a) && math.IsNaN(b))
@@ -328,6 +337,8 @@ type meaning struct {
 	names map[string]any
 	call  func(name string, args []hostValue) (hostValue, error)
 	raw   map[string]hostValue
+	// before is what a symbol said of the arguments before the call, by the term as it is written: read in an `ensure` that says of one what it is after, x'
+	before map[string]any
 }
 
 func (m *meaning) holds(t *core.Term) (ok bool, err error) {
@@ -363,10 +374,21 @@ func (m *meaning) at(t *core.Term, bound [][]any) any {
 		if v, ok := m.names[t.Name]; ok {
 			return v
 		}
+		if strings.Contains(t.Name, "'") {
+			return made{by: t.Name}
+		}
 		return cannot("the name %s", t.Name)
 	case core.KApp:
 	default:
+		if core.ShowTerm(t) == "()" {
+			return made{}
+		}
 		return cannot("%s", core.ShowTerm(t))
+	}
+	if len(m.before) > 0 {
+		if v, ok := m.before[core.ShowTerm(t)]; ok {
+			return v
+		}
 	}
 	op, as := t.Kids[0], t.Kids[1:]
 	if op.Kind != core.KName || m.names[op.Name] != nil { // a table at an index
@@ -379,6 +401,13 @@ func (m *meaning) at(t *core.Term, bound [][]any) any {
 			return cannot("a claim that reads past a table: %s at %s", core.ShowTerm(t), i)
 		}
 		return tab[i.Int64()]
+	}
+	if strings.Contains(op.Name, ".'") || strings.HasPrefix(op.Name, "'") {
+		v := made{by: op.Name}
+		for _, a := range as {
+			v.of = append(v.of, m.at(a, bound))
+		}
+		return v
 	}
 	truth := func(i int) bool { return m.at(as[i], bound).(bool) }
 	switch op.Name {
@@ -945,6 +974,13 @@ func (h *asker) observe(name string, args []hostValue) (hostValue, error) {
 	if !ok || !p.Spec && (!p.Pure || len(p.Results) > 0) {
 		return hostValue{}, fmt.Errorf("the function %s", name)
 	}
+	if p.Form == "%s == nil" && len(args) == 1 { // whether a host's error is none, asked here
+		n := "0"
+		if args[0].K == "n" {
+			n = "1"
+		}
+		return hostValue{K: "b", N: n}, nil
+	}
 	r := h.send(name, args)
 	if len(r.R) != 1 {
 		return hostValue{}, fmt.Errorf("the function %s, which answers %s%s", name, r.Panic, r.Wrong)
@@ -1281,7 +1317,12 @@ func (h *asker) arguments(a *asking) (args []hostValue, met bool, err error) {
 		}
 	}
 	for n, v := range given[declaration(a.name)] {
-		if i := slices.Index(p.Names, n); len(v) == 1 || h.rng.Intn(4) > 0 {
+		i := slices.Index(p.Names, n)
+		if i < 0 {
+			h.t.Errorf("%s is given a %s here, and its declaration has none: its parameters are %v", a.name, n, p.Names)
+			continue
+		}
+		if len(v) == 1 || h.rng.Intn(4) > 0 {
 			args[i] = v[h.rng.Intn(len(v))]
 		}
 	}
@@ -1430,6 +1471,7 @@ func (h *asker) ask(a *asking) {
 		a.unmet++
 		return
 	}
+	before := h.before(p, args)
 	r := h.send(a.name, args)
 	if strings.HasPrefix(r.Wrong, "harness: an object, a ") { // two packages' types of one spelling (rand.Source), which the loader takes for one
 		a.unmet++
@@ -1542,6 +1584,12 @@ func (h *asker) ask(a *asking) {
 		return
 	}
 	m := h.meaning(p, args)
+	m.before = before
+	for i, n := range p.Names { // an object is its name in the host, which says what it is now
+		if args[i].K == "h" {
+			m.names[n+"'"] = m.names[n]
+		}
+	}
 	for j := range rs {
 		m.names[core.ResultComponent(j)] = lift(rs[j])
 	}
@@ -1685,7 +1733,7 @@ var noTypeParam = map[string]bool{"go/go/types.NewTerm": true, "go/go/types.NewI
 // given are values worth giving a parameter that reads few of its set, and one that is always given where its set has more than
 // Go's object allows: an index past a Paletted's palette is stored, and reading the pixel panics.
 var given = map[string]map[string][]hostValue{
-	"go/image/Paletted.SetColorIndex":  {"i": {intValue(big.NewInt(0))}},
+	"go/image/Paletted.SetColorIndex":  {"index": {intValue(big.NewInt(0))}},
 	"#raw:go/math/big/Float:GobDecode": {"buf": {{K: "y", S: []byte{1, 0x18, 0, 0, 0, 53}}}}, // 0, of accuracy 2; of other bytes Go makes a Float whose next rounding panics
 	"go/encoding/base64.NewEncoding":   {"encoder": {textValue("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"), textValue("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")}},
 	"go/encoding/base32.NewEncoding":   {"encoder": {textValue("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"), textValue("0123456789ABCDEFGHIJKLMNOPQRSTUV")}},
@@ -2320,3 +2368,28 @@ func main() {
 	}
 }
 `
+
+// before is what the symbols of a declaration's `ensure` say of its arguments, asked before the call where the `ensure` tells an object after it from the object before.
+func (h *asker) before(p emit.Prim, args []hostValue) map[string]any {
+	if p.Ensures == nil || !strings.Contains(core.ShowTerm(p.Ensures), "'") {
+		return nil
+	}
+	out, m := map[string]any{}, h.meaning(p, args)
+	var walk func(t *core.Term)
+	walk = func(t *core.Term) {
+		if t.Kind == core.KApp && t.Kids[0].Kind == core.KName {
+			q, ok := h.tg.Prims.Get(t.Kids[0].Name)
+			if ok && q.Spec && !slices.ContainsFunc(t.Kids[1:], func(k *core.Term) bool { return k.Kind != core.KName || !slices.Contains(p.Names, k.Name) }) {
+				func() {
+					defer func() { _ = recover() }() // what cannot be read is said so after the call
+					out[core.ShowTerm(t)] = m.at(t, nil)
+				}()
+			}
+		}
+		for _, k := range t.Kids {
+			walk(k)
+		}
+	}
+	walk(p.Ensures)
+	return out
+}

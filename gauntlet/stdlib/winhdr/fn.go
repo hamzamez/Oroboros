@@ -724,6 +724,9 @@ func (d *decl) table(i int, c, p class, dir Dir, n string, narrow, wide bool) {
 			d.say("%s <= len(%s)", e, n)
 		}
 	}
+	if dir.In && dir.Out && narrow && dir.Z && !slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "counted"), d.fn.Params[i].Name) { // text read before it is written over, so there is an end to it: without one the host reads past the table
+		d.say("len(%s) >= 1 && %s[len(%s)-1] == 0", n, n, n)
+	}
 	if dir.Out {
 		d.add(n, "Array(0..255) inout")
 	} else {

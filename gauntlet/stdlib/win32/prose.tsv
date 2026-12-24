@@ -1,7 +1,7 @@
 # What SAL does not say and a person does: a function or a set, what is said, of what, and why.
 # `sal P S`: SAL S of parameter P, where the header has none. `niche -1`: its failure is that value. `notnull`: it always answers a handle.
 # `back`: the texts and tables it is lent are the program's again when it answers. `ended P`: the host calls function P no more once it has answered. `ctx W P`: word W is what P is called with, and of a callback's set, `ctx W`.
-# `size F`: field F is the record's own size. `kept`: what is lent with it is the host's until later. `later P`: the host writes parameter P's memory after the call has answered. `head`: a record that is the first bytes of a longer one, which one record's memory is not.
+# `size F`: field F is the record's own size. `kept`: what is lent with it is the host's until later. `counted P`: what is read of the text P is its count, and it needs no zero. `later P`: the host writes parameter P's memory after the call has answered. `head`: a record that is the first bytes of a longer one, which one record's memory is not.
 consoleapi2.CreateConsoleScreenBuffer	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 fileapi.CreateDirectory2A	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 fileapi.FindFirstChangeNotificationA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails

@@ -1,0 +1,5 @@
+// A product that may be −0 leaves the program as 0 (numbers.md §6.3): a constant and a sum the source does not write, numbered as the text numbers them, and the loop's variables after them.
+export fn f(k ∈ -5..5) (F64) {
+    a = round(F64, k)
+    loop i = 0, s = a { i >= 3 -> s; else -> again(i + 1, round(F64, a * round(F64, i))) }
+}

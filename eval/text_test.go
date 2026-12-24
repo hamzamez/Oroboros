@@ -9,6 +9,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/golang"
 	"github.com/hamzamez/oroboros/ir/llvm"
 )
 
@@ -112,6 +113,41 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 		if err == nil {
 			t.Error("PlantFinalUnprinted: words.oro is its text's print still, so this test cannot see `(final)` read")
 		}
+	}
+}
+
+// And on Go, whose printer is given what the decision left: a pass after it that makes values numbers them as the text does (the one zero's, 2026-12-24: nine programs of the corpus
+// were told apart from their texts by the check's ir step alone).
+func TestAValueMadeAfterTheDecisionIsNumbered(t *testing.T) {
+	same := func() bool {
+		t.Helper()
+		us, err := compileWith("go", "testdata/pass/onezero.oro", "", "gen", false, nil)
+		if err != nil || len(us) != 1 {
+			t.Fatalf("%d functions: %v", len(us), err)
+		}
+		p, err := ir.Read(ir.Print(&ir.Program{Target: "go", Stage: ir.StageP, Funcs: []*ir.Func{us[0].Func}}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ir.Verify(lastTarget, p); err != nil {
+			t.Fatal(err)
+		}
+		got, err := golang.Func(lastTarget, p.Funcs[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got == us[0].Code
+	}
+	if !same() {
+		t.Error("the printer writes other code from the text")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantZeroUnnumbered = true
+	defer func() { ir.PlantZeroUnnumbered = false }()
+	if same() {
+		t.Error("PlantZeroUnnumbered, and the file is its text's print still, so this test cannot see it")
 	}
 }
 

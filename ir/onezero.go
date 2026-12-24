@@ -251,8 +251,14 @@ func oneZero(tg *emit.Target, f *Func) {
 	})
 	if zero >= 0 {
 		f.Body.Stmts = append([]Stmt{{Op: OConst, Lit: core.Decimal(core.DecOfFloat64(0)), Res: []V{zero}}}, f.Body.Stmts...)
+		if !PlantZeroUnnumbered {
+			Canonicalize(f) // what is printed is what the text says, in its numbers
+		}
 	}
 }
+
+// PlantZeroUnnumbered leaves the values it made at the end of the numbers, so the program and its text name every other by another (TestAValueMadeAfterTheDecisionIsNumbered).
+var PlantZeroUnnumbered bool
 
 // natType says an integer's type has no value below 0.
 func natType(ty string) bool {

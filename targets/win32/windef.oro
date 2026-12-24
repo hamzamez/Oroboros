@@ -2,6 +2,9 @@
 // in the Windows SDK 10.0.26100.0's shared/windef.h, so `ptr`; COLORREF,
 // typedef DWORD COLORREF; and its structs, each a record set and its C layout,
 // the definition's order (llvm.md §6b, ADR 0128).
+//
+// A RECT holds its left and its top and not its right and its bottom, so its width is right − left; a POINT is in it by PtInRect. A COLORREF is 0x00BBGGRR,
+// red its low byte. A handle is a name the system gave, and only the call that gave it says who gives it back.
 module windows/windef {
     use windows/winnt
 

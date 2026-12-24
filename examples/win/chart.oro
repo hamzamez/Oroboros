@@ -87,7 +87,7 @@ fn bmp(b ∈ Array(0..255), wide ∈ 1..widest) (Array(0..255)) {
 fn chart(out, v ∈ Array(0..2^20), n ∈ 1..most) {
     wide = 32 * n
     expect 'some(dc) = wingdi.CreateCompatibleDC('none) else "no context"
-    expect 'some(bm) = wingdi.CreateBitmap(wide, high, 1, 32, 'none) else "no bitmap"
+    expect 'some(bm) = wingdi.CreateBitmap_null(wide, high, 1, 32) else "no bitmap"
     expect 'some(old) = windowsx.SelectBitmap(dc, bm) else "no picture"
     draw(dc, v, n)
     ignore(windowsx.SelectBitmap(dc, old))

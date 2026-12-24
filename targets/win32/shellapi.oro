@@ -77,7 +77,7 @@ module windows/shellapi {
     pub fn DragFinish(hDrop ∈ HDROP) () { host stmt call DragFinish stdcall lib "shell32" }
     pub fn DragAcceptFiles(hWnd ∈ windef.HWND, fAccept ∈ minwindef.BOOL) () { host stmt call DragAcceptFiles stdcall lib "shell32" }
     pub fn FindExecutableA(lpFile ∈ String, lpDirectory ∈ String, lpResult ∈ Array(0..255) inout) (r ∈ Option(minwindef.HINSTANCE)) where nulfree(lpFile) && nulfree(lpDirectory) && len(lpResult) >= 260 ensure lpFile' ↦ _ && lpDirectory' ↦ _ { host expr call FindExecutableA stdcall lib "shell32" niche NULL }
-    pub fn FindExecutableA_null(lpFile ∈ String, lpResult ∈ Array(0..255) inout) (r ∈ Option(minwindef.HINSTANCE)) where nulfree(lpFile) && len(lpResult) >= 260 ensure lpFile' ↦ _ && lpDirectory' ↦ _ { host expr call FindExecutableA(lpFile, NULL, lpResult) stdcall lib "shell32" niche NULL }
+    pub fn FindExecutableA_null(lpFile ∈ String, lpResult ∈ Array(0..255) inout) (r ∈ Option(minwindef.HINSTANCE)) where nulfree(lpFile) && len(lpResult) >= 260 ensure lpFile' ↦ _ { host expr call FindExecutableA(lpFile, NULL, lpResult) stdcall lib "shell32" niche NULL }
     pub fn ShellAboutA(hWnd ∈ Option(windef.HWND), szApp ∈ String, szOtherStuff ∈ String, hIcon ∈ Option(windef.HICON)) (r ∈ minwindef.INT) where nulfree(szApp) && nulfree(szOtherStuff) { host expr call ShellAboutA stdcall lib "shell32" }
     pub fn ShellAboutA_null(hWnd ∈ Option(windef.HWND), szApp ∈ String, hIcon ∈ Option(windef.HICON)) (r ∈ minwindef.INT) where nulfree(szApp) { host expr call ShellAboutA(hWnd, szApp, NULL, hIcon) stdcall lib "shell32" }
     pub fn DuplicateIcon(hIcon ∈ windef.HICON) (r ∈ Option(windef.HICON)) { host expr call DuplicateIcon(NULL, hIcon) stdcall lib "shell32" niche NULL }
@@ -89,7 +89,7 @@ module windows/shellapi {
     pub fn ExtractIconExA(lpszFile ∈ String, nIconIndex ∈ minwindef.INT, phiconLarge ∈ Option(ptr), phiconSmall ∈ Option(ptr), nIcons ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nulfree(lpszFile) { host expr call ExtractIconExA stdcall lib "shell32" }
     pub fn SHFreeNameMappings(hNameMappings ∈ Option(winnt.HANDLE)) () { host stmt call SHFreeNameMappings stdcall lib "shell32" }
     pub fn SHQueryRecycleBinA(pszRootPath ∈ String, pSHQueryRBInfo ∈ SHQUERYRBINFO inout) (r ∈ winnt.HRESULT) where nulfree(pszRootPath) ensure pszRootPath' ↦ _ { host expr call SHQueryRecycleBinA(pszRootPath, &pSHQueryRBInfo) stdcall lib "shell32" }
-    pub fn SHQueryRecycleBinA_null(pSHQueryRBInfo ∈ SHQUERYRBINFO inout) (r ∈ winnt.HRESULT) ensure pszRootPath' ↦ _ { host expr call SHQueryRecycleBinA(NULL, &pSHQueryRBInfo) stdcall lib "shell32" }
+    pub fn SHQueryRecycleBinA_null(pSHQueryRBInfo ∈ SHQUERYRBINFO inout) (r ∈ winnt.HRESULT) { host expr call SHQueryRecycleBinA(NULL, &pSHQueryRBInfo) stdcall lib "shell32" }
     pub fn SHEmptyRecycleBinA(hwnd ∈ Option(windef.HWND), pszRootPath ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszRootPath) { host expr call SHEmptyRecycleBinA stdcall lib "shell32" }
     pub fn SHEmptyRecycleBinA_null(hwnd ∈ Option(windef.HWND), dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call SHEmptyRecycleBinA(hwnd, NULL, dwFlags) stdcall lib "shell32" }
     pub fn SHQueryUserNotificationState() (pquns ∈ QUERY_USER_NOTIFICATION_STATE, r ∈ winnt.HRESULT) { host expr call SHQueryUserNotificationState(&pquns) stdcall lib "shell32" }

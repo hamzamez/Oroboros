@@ -1,4 +1,8 @@
 // shellscalingapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/shellscalingapi.tsv.
+//
+// HOW LARGE A POINT IS on each monitor: dots an inch, 96 where the scale is 100%. A program that has not said it is aware of it (SetProcessDpiAwareness, or its
+// manifest) is told 96 of every monitor. examples/win/monitors.oro. GetDpiForMonitor's two numbers are
+// one, its page: a dot is as wide as it is high. Each answers an HRESULT, below 0 where it fails, and then the numbers are not said.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/shellscalingapi {
     use windows/basetsd

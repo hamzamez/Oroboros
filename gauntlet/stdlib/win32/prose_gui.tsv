@@ -50,7 +50,6 @@ winuser.FindWindowA	back		its page: the text names what is looked for or registe
 winuser.FindWindowExA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
 winuser.LoadCursorFromFileA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
 winuser.LoadImageA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
-winuser.RegisterClipboardFormatA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
 winuser.EnumDisplayDevicesA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
 wingdi.AddFontMemResourceEx	back		its page: the system makes its own copy, and the caller may free the memory
 wingdi.GetTextExtentPointA	back		its page: it computes the width and the height of the string and answers whether it did
@@ -65,7 +64,17 @@ shellapi.SHGetDiskFreeSpaceExA	back		its page: the text names a file, and the an
 icm.GetStandardColorSpaceProfileA	back		its page: it writes the profile asked for into the buffer, and answers whether it did
 magnification.MagGetWindowSource	sal	pRect _Out_	its page: [out], the rectangle that is being magnified
 highlevelmonitorconfigurationapi.GetMonitorTechnologyType	sal	pdtyDisplayTechnologyType _Out_	its page: [out], receives the technology
-wingdi.LineDDA	ctx	data lpProc	its page: it "passes any existing application-defined data"
-wingdi.LineDDA	ended	lpProc	its page: it calls the function for each point of the line but the last, and answers whether it did
 imm.ImmEnumInputContext	ctx	lParam lpfn	its page: it "passes the specified lParam value"
 imm.ImmEnumInputContext	ended	lpfn	its page: it calls the function for each input context, and answers whether it did
+wingdi.BITMAPINFOHEADER	size	biSize	its page: the number of bytes required by the structure
+wingdi.COLORADJUSTMENT	size	caSize	its page: the size, in bytes, of the structure
+wingdi.DISPLAY_DEVICEA	size	cb	its page: its size, initialized before EnumDisplayDevices
+wingdi.PIXELFORMATDESCRIPTOR	size	nSize	its page: to be set to its sizeof
+wingdi.RASTERIZER_STATUS	size	nSize	its page: the size of the structure, in bytes
+wingdi.RGNDATAHEADER	size	dwSize	its page: the size, in bytes, of the header
+uxtheme.DTBGOPTS	size	dwSize	its page: set to its sizeof
+shlobj_core.SHFOLDERCUSTOMSETTINGS	size	dwSize	its page: the size of the structure, in bytes
+icm.COLORMATCHSETUPA	size	dwSize	its page: to be set to its sizeof
+ddeml.CONVCONTEXT	size	cb	its page: its size, in bytes
+ddeml.CONVINFO	size	cb	its page: its size, in bytes
+hidsdi.HIDD_ATTRIBUTES	size	Size	its page: the caller sets it to its size

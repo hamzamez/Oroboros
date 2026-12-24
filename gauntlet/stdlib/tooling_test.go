@@ -428,10 +428,10 @@ var published = map[string][]string{
 		// (inlinearray-2026-11-29): 22 more together; the structs ADR 0200 declared, 39 more; and
 		// 166 fewer, a pointer no longer a program's value, as an argument or a result
 		// (finding 213, noaddress-2026-12-01); the SDK of hostpin-2026-12-01, and `far`, which meant nothing
-		// the structs of the headers drafted off the SDK's metadata, 921 more; a buffer of MAX_PATH and a struct beside its size, read of the annotations (2026-12-24)
-		"callable, structs the target declares: 5329 42.8%",
-		"callable, every struct the SDK defines: 5966 47.9%",
-		"CALLABLE AND IT LINKS, today's model: 4611 37.1% of the flat API",
+		// the structs of the headers drafted off the SDK's metadata, 921 more; a buffer of MAX_PATH and a struct beside its size, read of the annotations (2026-12-24); the structs of the third round, 63 more (winthree-2026-12-24)
+		"callable, structs the target declares: 5392 43.3%",
+		"callable, every struct the SDK defines: 5964 47.9%",
+		"CALLABLE AND IT LINKS, today's model: 4666 37.5% of the flat API",
 	},
 	"jvm": { // surveys-2026-09-10, corrected by tooling-2026-09-11; a variadic its array since jvmthrows-2026-12-11
 		"4508 public types",
@@ -1663,7 +1663,7 @@ var handDeclared = []handEntry{
 		"go/sort.Slice":               "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.SliceStable":         "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.SliceIsSorted":       "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
-	}, nil, nil},
+	}, []string{"go/sort/Interface"}, nil},
 	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8", "go/math/rand/v2/Zipf"}, nil, true, map[string]string{
 		"go/math/rand/v2.N":            mathGeneric,
 		"go/math/rand/v2/Rand.N":       mathGeneric,

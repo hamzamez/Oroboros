@@ -50,6 +50,9 @@ nothing to carry, so an enumeration needs nothing more.
 module's is written with its module, `result.'ok`. Its arguments are sets: `set Maybe(T) = 'just(T) ∪ 'nothing`, used as `Maybe(Int)`
 ([typevalues.md](typevalues.md)). `Option(T) = 'some(T) ∪ 'none` is the language's.
 
+**A plain value given where an `Option` is taken is `'some` of it** (ADR 0282): at a parameter in `Option(T)`, a definition's or a host's, an argument of T that is no `Option(T)`
+is `'some` of itself, so `f(3)` is `f('some(3))`. Nothing is put where T is itself an `Option`, whose `'none` is of both; and an answer, an entry and a field say which they are.
+
 **A payload may be any set** ([ADR 0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)), and of several arguments
 it is their product, `'c(a, b)` = `'c((a, b))` ([ADR 0271](../decisions/0271-a-constructors-arguments-are-one-product-and-a-modules-set-is-its-definition.md)). A variant is a polynomial
 functor, and a payload written as a set of its own, a range or a separation, is that functor applied to it: the reader writes

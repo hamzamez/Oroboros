@@ -481,7 +481,7 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 		}
 		switch def.Kind {
 		case "enum":
-			fmt.Fprintf(&sets, "    pub set %s = host %q\n    pub fn eq_%s(a ∈ %s, b ∈ %s) (Bool) pure { host expr \"${a} === ${b}\" }\n", n, n, n, n, n)
+			fmt.Fprintf(&sets, "    pub set %s = host %q\n", n, n)
 			fmt.Fprintf(&axioms, "    axiom %s ⊆ String\n", n)
 			for _, v := range def.Values {
 				line(fmt.Sprintf("pub fn %s() (browser.%s) pure { host expr %q }", constant(v), n, fmt.Sprintf("%q", v)))

@@ -28,7 +28,6 @@ module browser {
     }
     pub set ANGLE_instanced_arrays = host "ANGLE_instanced_arrays"
     pub set AacBitstreamFormat = host "AacBitstreamFormat"
-    pub fn eq_AacBitstreamFormat(a ∈ AacBitstreamFormat, b ∈ AacBitstreamFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set AacEncoderConfig = host "AacEncoderConfig"
     pub set AbortController = host "AbortController"
     pub set AbortSignal = host "AbortSignal"
@@ -44,10 +43,8 @@ module browser {
     pub set AlarmListener = fn(alarm ∈ browser.Value) () ordered
     pub set Algorithm = host "Algorithm"
     pub set AlignSetting = host "AlignSetting"
-    pub fn eq_AlignSetting(a ∈ AlignSetting, b ∈ AlignSetting) (Bool) pure { host expr "${a} === ${b}" }
     pub set AllAcceptedCredentialsOptions = host "AllAcceptedCredentialsOptions"
     pub set AlphaOption = host "AlphaOption"
-    pub fn eq_AlphaOption(a ∈ AlphaOption, b ∈ AlphaOption) (Bool) pure { host expr "${a} === ${b}" }
     pub set AnalyserNode = host "AnalyserNode"
     pub set AnalyserOptions = host "AnalyserOptions"
     pub set Animation = host "Animation"
@@ -55,21 +52,16 @@ module browser {
     pub set AnimationEvent = host "AnimationEvent"
     pub set AnimationEventInit = host "AnimationEventInit"
     pub set AnimationPlayState = host "AnimationPlayState"
-    pub fn eq_AnimationPlayState(a ∈ AnimationPlayState, b ∈ AnimationPlayState) (Bool) pure { host expr "${a} === ${b}" }
     pub set AnimationPlaybackEvent = host "AnimationPlaybackEvent"
     pub set AnimationPlaybackEventInit = host "AnimationPlaybackEventInit"
     pub set AnimationReplaceState = host "AnimationReplaceState"
-    pub fn eq_AnimationReplaceState(a ∈ AnimationReplaceState, b ∈ AnimationReplaceState) (Bool) pure { host expr "${a} === ${b}" }
     pub set AnimationTimeline = host "AnimationTimeline"
     pub set AnimatorInstanceConstructor = fn(options ∈ browser.Value, state ∈ browser.Value) () ordered
     pub set AppendMode = host "AppendMode"
-    pub fn eq_AppendMode(a ∈ AppendMode, b ∈ AppendMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set AriaNotificationOptions = host "AriaNotificationOptions"
     pub set AriaNotifyPriority = host "AriaNotifyPriority"
-    pub fn eq_AriaNotifyPriority(a ∈ AriaNotifyPriority, b ∈ AriaNotifyPriority) (Bool) pure { host expr "${a} === ${b}" }
     pub set AssignedNodesOptions = host "AssignedNodesOptions"
     pub set AttestationConveyancePreference = host "AttestationConveyancePreference"
-    pub fn eq_AttestationConveyancePreference(a ∈ AttestationConveyancePreference, b ∈ AttestationConveyancePreference) (Bool) pure { host expr "${a} === ${b}" }
     pub set Attr = host "Attr"
     pub set AudioBuffer = host "AudioBuffer"
     pub set AudioBufferOptions = host "AudioBufferOptions"
@@ -78,10 +70,8 @@ module browser {
     pub set AudioConfiguration = host "AudioConfiguration"
     pub set AudioContext = host "AudioContext"
     pub set AudioContextLatencyCategory = host "AudioContextLatencyCategory"
-    pub fn eq_AudioContextLatencyCategory(a ∈ AudioContextLatencyCategory, b ∈ AudioContextLatencyCategory) (Bool) pure { host expr "${a} === ${b}" }
     pub set AudioContextOptions = host "AudioContextOptions"
     pub set AudioContextState = host "AudioContextState"
-    pub fn eq_AudioContextState(a ∈ AudioContextState, b ∈ AudioContextState) (Bool) pure { host expr "${a} === ${b}" }
     pub set AudioData = host "AudioData"
     pub set AudioDataCopyToOptions = host "AudioDataCopyToOptions"
     pub set AudioDataInit = host "AudioDataInit"
@@ -103,7 +93,6 @@ module browser {
     pub set AudioProcessingEvent = host "AudioProcessingEvent"
     pub set AudioProcessingEventInit = host "AudioProcessingEventInit"
     pub set AudioSampleFormat = host "AudioSampleFormat"
-    pub fn eq_AudioSampleFormat(a ∈ AudioSampleFormat, b ∈ AudioSampleFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set AudioScheduledSourceNode = host "AudioScheduledSourceNode"
     pub set AudioTimestamp = host "AudioTimestamp"
     pub set AudioWorklet = host "AudioWorklet"
@@ -129,31 +118,23 @@ module browser {
     pub set AuthenticatorAssertionResponse = host "AuthenticatorAssertionResponse"
     pub set AuthenticatorAssertionResponseJSON = host "AuthenticatorAssertionResponseJSON"
     pub set AuthenticatorAttachment = host "AuthenticatorAttachment"
-    pub fn eq_AuthenticatorAttachment(a ∈ AuthenticatorAttachment, b ∈ AuthenticatorAttachment) (Bool) pure { host expr "${a} === ${b}" }
     pub set AuthenticatorAttestationResponse = host "AuthenticatorAttestationResponse"
     pub set AuthenticatorAttestationResponseJSON = host "AuthenticatorAttestationResponseJSON"
     pub set AuthenticatorResponse = host "AuthenticatorResponse"
     pub set AuthenticatorSelectionCriteria = host "AuthenticatorSelectionCriteria"
     pub set AuthenticatorTransport = host "AuthenticatorTransport"
-    pub fn eq_AuthenticatorTransport(a ∈ AuthenticatorTransport, b ∈ AuthenticatorTransport) (Bool) pure { host expr "${a} === ${b}" }
     pub set AutoKeyword = host "AutoKeyword"
-    pub fn eq_AutoKeyword(a ∈ AutoKeyword, b ∈ AutoKeyword) (Bool) pure { host expr "${a} === ${b}" }
     pub set AutomationRate = host "AutomationRate"
-    pub fn eq_AutomationRate(a ∈ AutomationRate, b ∈ AutomationRate) (Bool) pure { host expr "${a} === ${b}" }
     pub set AvcBitstreamFormat = host "AvcBitstreamFormat"
-    pub fn eq_AvcBitstreamFormat(a ∈ AvcBitstreamFormat, b ∈ AvcBitstreamFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set AvcEncoderConfig = host "AvcEncoderConfig"
     pub set BarProp = host "BarProp"
     pub set BaseAudioContext = host "BaseAudioContext"
     pub set BeforeUnloadEvent = host "BeforeUnloadEvent"
     pub set BinaryType = host "BinaryType"
-    pub fn eq_BinaryType(a ∈ BinaryType, b ∈ BinaryType) (Bool) pure { host expr "${a} === ${b}" }
     pub set BiquadFilterNode = host "BiquadFilterNode"
     pub set BiquadFilterOptions = host "BiquadFilterOptions"
     pub set BiquadFilterType = host "BiquadFilterType"
-    pub fn eq_BiquadFilterType(a ∈ BiquadFilterType, b ∈ BiquadFilterType) (Bool) pure { host expr "${a} === ${b}" }
     pub set BitrateMode = host "BitrateMode"
-    pub fn eq_BitrateMode(a ∈ BitrateMode, b ∈ BitrateMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set Blob = host "Blob"
     pub set BlobCallback = fn(blob ∈ Option(browser.Blob)) () ordered
     pub set BlobEvent = host "BlobEvent"
@@ -185,7 +166,6 @@ module browser {
     pub set CSSMathMin = host "CSSMathMin"
     pub set CSSMathNegate = host "CSSMathNegate"
     pub set CSSMathOperator = host "CSSMathOperator"
-    pub fn eq_CSSMathOperator(a ∈ CSSMathOperator, b ∈ CSSMathOperator) (Bool) pure { host expr "${a} === ${b}" }
     pub set CSSMathProduct = host "CSSMathProduct"
     pub set CSSMathSum = host "CSSMathSum"
     pub set CSSMathValue = host "CSSMathValue"
@@ -196,7 +176,6 @@ module browser {
     pub set CSSNestedDeclarations = host "CSSNestedDeclarations"
     pub set CSSNumericArray = host "CSSNumericArray"
     pub set CSSNumericBaseType = host "CSSNumericBaseType"
-    pub fn eq_CSSNumericBaseType(a ∈ CSSNumericBaseType, b ∈ CSSNumericBaseType) (Bool) pure { host expr "${a} === ${b}" }
     pub set CSSNumericType = host "CSSNumericType"
     pub set CSSNumericValue = host "CSSNumericValue"
     pub set CSSPageDescriptors = host "CSSPageDescriptors"
@@ -233,39 +212,26 @@ module browser {
     pub set CacheQueryOptions = host "CacheQueryOptions"
     pub set CacheStorage = host "CacheStorage"
     pub set CanPlayTypeResult = host "CanPlayTypeResult"
-    pub fn eq_CanPlayTypeResult(a ∈ CanPlayTypeResult, b ∈ CanPlayTypeResult) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasCaptureMediaStreamTrack = host "CanvasCaptureMediaStreamTrack"
     pub set CanvasDirection = host "CanvasDirection"
-    pub fn eq_CanvasDirection(a ∈ CanvasDirection, b ∈ CanvasDirection) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasFillRule = host "CanvasFillRule"
-    pub fn eq_CanvasFillRule(a ∈ CanvasFillRule, b ∈ CanvasFillRule) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasFontKerning = host "CanvasFontKerning"
-    pub fn eq_CanvasFontKerning(a ∈ CanvasFontKerning, b ∈ CanvasFontKerning) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasFontStretch = host "CanvasFontStretch"
-    pub fn eq_CanvasFontStretch(a ∈ CanvasFontStretch, b ∈ CanvasFontStretch) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasFontVariantCaps = host "CanvasFontVariantCaps"
-    pub fn eq_CanvasFontVariantCaps(a ∈ CanvasFontVariantCaps, b ∈ CanvasFontVariantCaps) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasGradient = host "CanvasGradient"
     pub set CanvasLineCap = host "CanvasLineCap"
-    pub fn eq_CanvasLineCap(a ∈ CanvasLineCap, b ∈ CanvasLineCap) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasLineJoin = host "CanvasLineJoin"
-    pub fn eq_CanvasLineJoin(a ∈ CanvasLineJoin, b ∈ CanvasLineJoin) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasPattern = host "CanvasPattern"
     pub set CanvasRenderingContext2D = host "CanvasRenderingContext2D"
     pub set CanvasRenderingContext2DSettings = host "CanvasRenderingContext2DSettings"
     pub set CanvasTextAlign = host "CanvasTextAlign"
-    pub fn eq_CanvasTextAlign(a ∈ CanvasTextAlign, b ∈ CanvasTextAlign) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasTextBaseline = host "CanvasTextBaseline"
-    pub fn eq_CanvasTextBaseline(a ∈ CanvasTextBaseline, b ∈ CanvasTextBaseline) (Bool) pure { host expr "${a} === ${b}" }
     pub set CanvasTextRendering = host "CanvasTextRendering"
-    pub fn eq_CanvasTextRendering(a ∈ CanvasTextRendering, b ∈ CanvasTextRendering) (Bool) pure { host expr "${a} === ${b}" }
     pub set CaretPosition = host "CaretPosition"
     pub set CaretPositionFromPointOptions = host "CaretPositionFromPointOptions"
     pub set CatchCallback = fn(value ∈ browser.Value) () ordered
     pub set ChannelCountMode = host "ChannelCountMode"
-    pub fn eq_ChannelCountMode(a ∈ ChannelCountMode, b ∈ ChannelCountMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set ChannelInterpretation = host "ChannelInterpretation"
-    pub fn eq_ChannelInterpretation(a ∈ ChannelInterpretation, b ∈ ChannelInterpretation) (Bool) pure { host expr "${a} === ${b}" }
     pub set ChannelMergerNode = host "ChannelMergerNode"
     pub set ChannelMergerOptions = host "ChannelMergerOptions"
     pub set ChannelSplitterNode = host "ChannelSplitterNode"
@@ -283,22 +249,16 @@ module browser {
     pub set CloseWatcher = host "CloseWatcher"
     pub set CloseWatcherOptions = host "CloseWatcherOptions"
     pub set CodecState = host "CodecState"
-    pub fn eq_CodecState(a ∈ CodecState, b ∈ CodecState) (Bool) pure { host expr "${a} === ${b}" }
     pub set ColorGamut = host "ColorGamut"
-    pub fn eq_ColorGamut(a ∈ ColorGamut, b ∈ ColorGamut) (Bool) pure { host expr "${a} === ${b}" }
     pub set ColorSpaceConversion = host "ColorSpaceConversion"
-    pub fn eq_ColorSpaceConversion(a ∈ ColorSpaceConversion, b ∈ ColorSpaceConversion) (Bool) pure { host expr "${a} === ${b}" }
     pub set CommandEvent = host "CommandEvent"
     pub set CommandEventInit = host "CommandEventInit"
     pub set Comment = host "Comment"
     pub set CompositeOperation = host "CompositeOperation"
-    pub fn eq_CompositeOperation(a ∈ CompositeOperation, b ∈ CompositeOperation) (Bool) pure { host expr "${a} === ${b}" }
     pub set CompositeOperationOrAuto = host "CompositeOperationOrAuto"
-    pub fn eq_CompositeOperationOrAuto(a ∈ CompositeOperationOrAuto, b ∈ CompositeOperationOrAuto) (Bool) pure { host expr "${a} === ${b}" }
     pub set CompositionEvent = host "CompositionEvent"
     pub set CompositionEventInit = host "CompositionEventInit"
     pub set CompressionFormat = host "CompressionFormat"
-    pub fn eq_CompressionFormat(a ∈ CompressionFormat, b ∈ CompressionFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set CompressionStream = host "CompressionStream"
     pub set ComputedEffectTiming = host "ComputedEffectTiming"
     pub set ConstantSourceNode = host "ConstantSourceNode"
@@ -317,7 +277,6 @@ module browser {
     pub set CookieInit = host "CookieInit"
     pub set CookieListItem = host "CookieListItem"
     pub set CookieSameSite = host "CookieSameSite"
-    pub fn eq_CookieSameSite(a ∈ CookieSameSite, b ∈ CookieSameSite) (Bool) pure { host expr "${a} === ${b}" }
     pub set CookieStore = host "CookieStore"
     pub set CookieStoreDeleteOptions = host "CookieStoreDeleteOptions"
     pub set CookieStoreGetOptions = host "CookieStoreGetOptions"
@@ -331,7 +290,6 @@ module browser {
     pub set Credential = host "Credential"
     pub set CredentialCreationOptions = host "CredentialCreationOptions"
     pub set CredentialMediationRequirement = host "CredentialMediationRequirement"
-    pub fn eq_CredentialMediationRequirement(a ∈ CredentialMediationRequirement, b ∈ CredentialMediationRequirement) (Bool) pure { host expr "${a} === ${b}" }
     pub set CredentialPropertiesOutput = host "CredentialPropertiesOutput"
     pub set CredentialRequestOptions = host "CredentialRequestOptions"
     pub set CredentialsContainer = host "CredentialsContainer"
@@ -352,7 +310,6 @@ module browser {
     pub set DOMMatrixReadOnly = host "DOMMatrixReadOnly"
     pub set DOMParser = host "DOMParser"
     pub set DOMParserSupportedType = host "DOMParserSupportedType"
-    pub fn eq_DOMParserSupportedType(a ∈ DOMParserSupportedType, b ∈ DOMParserSupportedType) (Bool) pure { host expr "${a} === ${b}" }
     pub set DOMPoint = host "DOMPoint"
     pub set DOMPointInit = host "DOMPointInit"
     pub set DOMPointReadOnly = host "DOMPointReadOnly"
@@ -383,14 +340,10 @@ module browser {
     pub set DeviceOrientationEventInit = host "DeviceOrientationEventInit"
     pub set DigitalCredential = host "DigitalCredential"
     pub set DigitalCredentialPresentationProtocol = host "DigitalCredentialPresentationProtocol"
-    pub fn eq_DigitalCredentialPresentationProtocol(a ∈ DigitalCredentialPresentationProtocol, b ∈ DigitalCredentialPresentationProtocol) (Bool) pure { host expr "${a} === ${b}" }
     pub set DirectionSetting = host "DirectionSetting"
-    pub fn eq_DirectionSetting(a ∈ DirectionSetting, b ∈ DirectionSetting) (Bool) pure { host expr "${a} === ${b}" }
     pub set DisplayCaptureSurfaceType = host "DisplayCaptureSurfaceType"
-    pub fn eq_DisplayCaptureSurfaceType(a ∈ DisplayCaptureSurfaceType, b ∈ DisplayCaptureSurfaceType) (Bool) pure { host expr "${a} === ${b}" }
     pub set DisplayMediaStreamOptions = host "DisplayMediaStreamOptions"
     pub set DistanceModelType = host "DistanceModelType"
-    pub fn eq_DistanceModelType(a ∈ DistanceModelType, b ∈ DistanceModelType) (Bool) pure { host expr "${a} === ${b}" }
     pub set Document = host "Document"
     pub set DocumentFragment = host "DocumentFragment"
     pub set DocumentPictureInPicture = host "DocumentPictureInPicture"
@@ -398,12 +351,10 @@ module browser {
     pub set DocumentPictureInPictureEventInit = host "DocumentPictureInPictureEventInit"
     pub set DocumentPictureInPictureOptions = host "DocumentPictureInPictureOptions"
     pub set DocumentReadyState = host "DocumentReadyState"
-    pub fn eq_DocumentReadyState(a ∈ DocumentReadyState, b ∈ DocumentReadyState) (Bool) pure { host expr "${a} === ${b}" }
     pub set DocumentTimeline = host "DocumentTimeline"
     pub set DocumentTimelineOptions = host "DocumentTimelineOptions"
     pub set DocumentType = host "DocumentType"
     pub set DocumentVisibilityState = host "DocumentVisibilityState"
-    pub fn eq_DocumentVisibilityState(a ∈ DocumentVisibilityState, b ∈ DocumentVisibilityState) (Bool) pure { host expr "${a} === ${b}" }
     pub set DoubleRange = host "DoubleRange"
     pub set DragEvent = host "DragEvent"
     pub set DragEventInit = host "DragEventInit"
@@ -439,17 +390,13 @@ module browser {
     pub set EncodedAudioChunkMetadata = host "EncodedAudioChunkMetadata"
     pub set EncodedAudioChunkOutputCallback = fn(output ∈ browser.EncodedAudioChunk, metadata ∈ browser.EncodedAudioChunkMetadata) () ordered
     pub set EncodedAudioChunkType = host "EncodedAudioChunkType"
-    pub fn eq_EncodedAudioChunkType(a ∈ EncodedAudioChunkType, b ∈ EncodedAudioChunkType) (Bool) pure { host expr "${a} === ${b}" }
     pub set EncodedVideoChunk = host "EncodedVideoChunk"
     pub set EncodedVideoChunkInit = host "EncodedVideoChunkInit"
     pub set EncodedVideoChunkMetadata = host "EncodedVideoChunkMetadata"
     pub set EncodedVideoChunkOutputCallback = fn(chunk ∈ browser.EncodedVideoChunk, metadata ∈ browser.EncodedVideoChunkMetadata) () ordered
     pub set EncodedVideoChunkType = host "EncodedVideoChunkType"
-    pub fn eq_EncodedVideoChunkType(a ∈ EncodedVideoChunkType, b ∈ EncodedVideoChunkType) (Bool) pure { host expr "${a} === ${b}" }
     pub set EndOfStreamError = host "EndOfStreamError"
-    pub fn eq_EndOfStreamError(a ∈ EndOfStreamError, b ∈ EndOfStreamError) (Bool) pure { host expr "${a} === ${b}" }
     pub set EndingType = host "EndingType"
-    pub fn eq_EndingType(a ∈ EndingType, b ∈ EndingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set ErrorCallback = fn(err ∈ browser.DOMException) () ordered
     pub set ErrorEvent = host "ErrorEvent"
     pub set ErrorEventInit = host "ErrorEventInit"
@@ -484,36 +431,28 @@ module browser {
     pub set FileSystemGetFileOptions = host "FileSystemGetFileOptions"
     pub set FileSystemHandle = host "FileSystemHandle"
     pub set FileSystemHandleKind = host "FileSystemHandleKind"
-    pub fn eq_FileSystemHandleKind(a ∈ FileSystemHandleKind, b ∈ FileSystemHandleKind) (Bool) pure { host expr "${a} === ${b}" }
     pub set FileSystemRemoveOptions = host "FileSystemRemoveOptions"
     pub set FileSystemWritableFileStream = host "FileSystemWritableFileStream"
     pub set FillLightMode = host "FillLightMode"
-    pub fn eq_FillLightMode(a ∈ FillLightMode, b ∈ FillLightMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set FillMode = host "FillMode"
-    pub fn eq_FillMode(a ∈ FillMode, b ∈ FillMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set FlowControlType = host "FlowControlType"
-    pub fn eq_FlowControlType(a ∈ FlowControlType, b ∈ FlowControlType) (Bool) pure { host expr "${a} === ${b}" }
     pub set FocusEvent = host "FocusEvent"
     pub set FocusEventInit = host "FocusEventInit"
     pub set FocusOptions = host "FocusOptions"
     pub set FontFace = host "FontFace"
     pub set FontFaceDescriptors = host "FontFaceDescriptors"
     pub set FontFaceLoadStatus = host "FontFaceLoadStatus"
-    pub fn eq_FontFaceLoadStatus(a ∈ FontFaceLoadStatus, b ∈ FontFaceLoadStatus) (Bool) pure { host expr "${a} === ${b}" }
     pub set FontFaceSet = host "FontFaceSet"
     pub set FontFaceSetLoadEvent = host "FontFaceSetLoadEvent"
     pub set FontFaceSetLoadEventInit = host "FontFaceSetLoadEventInit"
     pub set FontFaceSetLoadStatus = host "FontFaceSetLoadStatus"
-    pub fn eq_FontFaceSetLoadStatus(a ∈ FontFaceSetLoadStatus, b ∈ FontFaceSetLoadStatus) (Bool) pure { host expr "${a} === ${b}" }
     pub set FormData = host "FormData"
     pub set FormDataEvent = host "FormDataEvent"
     pub set FormDataEventInit = host "FormDataEventInit"
     pub set FragmentDirective = host "FragmentDirective"
     pub set FrameRequestCallback = fn(time ∈ F64) () ordered
     pub set FullscreenKeyboardLock = host "FullscreenKeyboardLock"
-    pub fn eq_FullscreenKeyboardLock(a ∈ FullscreenKeyboardLock, b ∈ FullscreenKeyboardLock) (Bool) pure { host expr "${a} === ${b}" }
     pub set FullscreenNavigationUI = host "FullscreenNavigationUI"
-    pub fn eq_FullscreenNavigationUI(a ∈ FullscreenNavigationUI, b ∈ FullscreenNavigationUI) (Bool) pure { host expr "${a} === ${b}" }
     pub set FullscreenOptions = host "FullscreenOptions"
     pub set Function = fn() () ordered
     pub set FunctionStringCallback = fn(data ∈ js.DOMString) () ordered
@@ -521,9 +460,7 @@ module browser {
     pub set GPUAdapter = host "GPUAdapter"
     pub set GPUAdapterInfo = host "GPUAdapterInfo"
     pub set GPUAddressMode = host "GPUAddressMode"
-    pub fn eq_GPUAddressMode(a ∈ GPUAddressMode, b ∈ GPUAddressMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUAutoLayoutMode = host "GPUAutoLayoutMode"
-    pub fn eq_GPUAutoLayoutMode(a ∈ GPUAutoLayoutMode, b ∈ GPUAutoLayoutMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUBindGroup = host "GPUBindGroup"
     pub set GPUBindGroupDescriptor = host "GPUBindGroupDescriptor"
     pub set GPUBindGroupEntry = host "GPUBindGroupEntry"
@@ -532,20 +469,15 @@ module browser {
     pub set GPUBindGroupLayoutEntry = host "GPUBindGroupLayoutEntry"
     pub set GPUBlendComponent = host "GPUBlendComponent"
     pub set GPUBlendFactor = host "GPUBlendFactor"
-    pub fn eq_GPUBlendFactor(a ∈ GPUBlendFactor, b ∈ GPUBlendFactor) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUBlendOperation = host "GPUBlendOperation"
-    pub fn eq_GPUBlendOperation(a ∈ GPUBlendOperation, b ∈ GPUBlendOperation) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUBlendState = host "GPUBlendState"
     pub set GPUBuffer = host "GPUBuffer"
     pub set GPUBufferBinding = host "GPUBufferBinding"
     pub set GPUBufferBindingLayout = host "GPUBufferBindingLayout"
     pub set GPUBufferBindingType = host "GPUBufferBindingType"
-    pub fn eq_GPUBufferBindingType(a ∈ GPUBufferBindingType, b ∈ GPUBufferBindingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUBufferDescriptor = host "GPUBufferDescriptor"
     pub set GPUBufferMapState = host "GPUBufferMapState"
-    pub fn eq_GPUBufferMapState(a ∈ GPUBufferMapState, b ∈ GPUBufferMapState) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUCanvasAlphaMode = host "GPUCanvasAlphaMode"
-    pub fn eq_GPUCanvasAlphaMode(a ∈ GPUCanvasAlphaMode, b ∈ GPUCanvasAlphaMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUCanvasConfiguration = host "GPUCanvasConfiguration"
     pub set GPUCanvasContext = host "GPUCanvasContext"
     pub set GPUColorDict = host "GPUColorDict"
@@ -555,11 +487,9 @@ module browser {
     pub set GPUCommandEncoder = host "GPUCommandEncoder"
     pub set GPUCommandEncoderDescriptor = host "GPUCommandEncoderDescriptor"
     pub set GPUCompareFunction = host "GPUCompareFunction"
-    pub fn eq_GPUCompareFunction(a ∈ GPUCompareFunction, b ∈ GPUCompareFunction) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUCompilationInfo = host "GPUCompilationInfo"
     pub set GPUCompilationMessage = host "GPUCompilationMessage"
     pub set GPUCompilationMessageType = host "GPUCompilationMessageType"
-    pub fn eq_GPUCompilationMessageType(a ∈ GPUCompilationMessageType, b ∈ GPUCompilationMessageType) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUComputePassDescriptor = host "GPUComputePassDescriptor"
     pub set GPUComputePassEncoder = host "GPUComputePassEncoder"
     pub set GPUComputePassTimestampWrites = host "GPUComputePassTimestampWrites"
@@ -568,34 +498,25 @@ module browser {
     pub set GPUCopyExternalImageDestInfo = host "GPUCopyExternalImageDestInfo"
     pub set GPUCopyExternalImageSourceInfo = host "GPUCopyExternalImageSourceInfo"
     pub set GPUCullMode = host "GPUCullMode"
-    pub fn eq_GPUCullMode(a ∈ GPUCullMode, b ∈ GPUCullMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUDepthStencilState = host "GPUDepthStencilState"
     pub set GPUDevice = host "GPUDevice"
     pub set GPUDeviceDescriptor = host "GPUDeviceDescriptor"
     pub set GPUDeviceLostInfo = host "GPUDeviceLostInfo"
     pub set GPUDeviceLostReason = host "GPUDeviceLostReason"
-    pub fn eq_GPUDeviceLostReason(a ∈ GPUDeviceLostReason, b ∈ GPUDeviceLostReason) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUError = host "GPUError"
     pub set GPUErrorFilter = host "GPUErrorFilter"
-    pub fn eq_GPUErrorFilter(a ∈ GPUErrorFilter, b ∈ GPUErrorFilter) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUExtent3DDict = host "GPUExtent3DDict"
     pub set GPUExternalTexture = host "GPUExternalTexture"
     pub set GPUExternalTextureBindingLayout = host "GPUExternalTextureBindingLayout"
     pub set GPUExternalTextureDescriptor = host "GPUExternalTextureDescriptor"
     pub set GPUFeatureName = host "GPUFeatureName"
-    pub fn eq_GPUFeatureName(a ∈ GPUFeatureName, b ∈ GPUFeatureName) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUFilterMode = host "GPUFilterMode"
-    pub fn eq_GPUFilterMode(a ∈ GPUFilterMode, b ∈ GPUFilterMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUFragmentState = host "GPUFragmentState"
     pub set GPUFrontFace = host "GPUFrontFace"
-    pub fn eq_GPUFrontFace(a ∈ GPUFrontFace, b ∈ GPUFrontFace) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUIndexFormat = host "GPUIndexFormat"
-    pub fn eq_GPUIndexFormat(a ∈ GPUIndexFormat, b ∈ GPUIndexFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUInternalError = host "GPUInternalError"
     pub set GPULoadOp = host "GPULoadOp"
-    pub fn eq_GPULoadOp(a ∈ GPULoadOp, b ∈ GPULoadOp) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUMipmapFilterMode = host "GPUMipmapFilterMode"
-    pub fn eq_GPUMipmapFilterMode(a ∈ GPUMipmapFilterMode, b ∈ GPUMipmapFilterMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUMultisampleState = host "GPUMultisampleState"
     pub set GPUObjectDescriptorBase = host "GPUObjectDescriptorBase"
     pub set GPUOrigin2DDict = host "GPUOrigin2DDict"
@@ -605,19 +526,15 @@ module browser {
     pub set GPUPipelineError = host "GPUPipelineError"
     pub set GPUPipelineErrorInit = host "GPUPipelineErrorInit"
     pub set GPUPipelineErrorReason = host "GPUPipelineErrorReason"
-    pub fn eq_GPUPipelineErrorReason(a ∈ GPUPipelineErrorReason, b ∈ GPUPipelineErrorReason) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUPipelineLayout = host "GPUPipelineLayout"
     pub set GPUPipelineLayoutDescriptor = host "GPUPipelineLayoutDescriptor"
     pub set GPUPowerPreference = host "GPUPowerPreference"
-    pub fn eq_GPUPowerPreference(a ∈ GPUPowerPreference, b ∈ GPUPowerPreference) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUPrimitiveState = host "GPUPrimitiveState"
     pub set GPUPrimitiveTopology = host "GPUPrimitiveTopology"
-    pub fn eq_GPUPrimitiveTopology(a ∈ GPUPrimitiveTopology, b ∈ GPUPrimitiveTopology) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUProgrammableStage = host "GPUProgrammableStage"
     pub set GPUQuerySet = host "GPUQuerySet"
     pub set GPUQuerySetDescriptor = host "GPUQuerySetDescriptor"
     pub set GPUQueryType = host "GPUQueryType"
-    pub fn eq_GPUQueryType(a ∈ GPUQueryType, b ∈ GPUQueryType) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUQueue = host "GPUQueue"
     pub set GPUQueueDescriptor = host "GPUQueueDescriptor"
     pub set GPURenderBundle = host "GPURenderBundle"
@@ -636,19 +553,15 @@ module browser {
     pub set GPUSampler = host "GPUSampler"
     pub set GPUSamplerBindingLayout = host "GPUSamplerBindingLayout"
     pub set GPUSamplerBindingType = host "GPUSamplerBindingType"
-    pub fn eq_GPUSamplerBindingType(a ∈ GPUSamplerBindingType, b ∈ GPUSamplerBindingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUSamplerDescriptor = host "GPUSamplerDescriptor"
     pub set GPUShaderModule = host "GPUShaderModule"
     pub set GPUShaderModuleCompilationHint = host "GPUShaderModuleCompilationHint"
     pub set GPUShaderModuleDescriptor = host "GPUShaderModuleDescriptor"
     pub set GPUStencilFaceState = host "GPUStencilFaceState"
     pub set GPUStencilOperation = host "GPUStencilOperation"
-    pub fn eq_GPUStencilOperation(a ∈ GPUStencilOperation, b ∈ GPUStencilOperation) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUStorageTextureAccess = host "GPUStorageTextureAccess"
-    pub fn eq_GPUStorageTextureAccess(a ∈ GPUStorageTextureAccess, b ∈ GPUStorageTextureAccess) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUStorageTextureBindingLayout = host "GPUStorageTextureBindingLayout"
     pub set GPUStoreOp = host "GPUStoreOp"
-    pub fn eq_GPUStoreOp(a ∈ GPUStoreOp, b ∈ GPUStoreOp) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUSupportedFeatures = host "GPUSupportedFeatures"
     pub set GPUSupportedLimits = host "GPUSupportedLimits"
     pub set GPUTexelCopyBufferInfo = host "GPUTexelCopyBufferInfo"
@@ -656,29 +569,22 @@ module browser {
     pub set GPUTexelCopyTextureInfo = host "GPUTexelCopyTextureInfo"
     pub set GPUTexture = host "GPUTexture"
     pub set GPUTextureAspect = host "GPUTextureAspect"
-    pub fn eq_GPUTextureAspect(a ∈ GPUTextureAspect, b ∈ GPUTextureAspect) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUTextureBindingLayout = host "GPUTextureBindingLayout"
     pub set GPUTextureDescriptor = host "GPUTextureDescriptor"
     pub set GPUTextureDimension = host "GPUTextureDimension"
-    pub fn eq_GPUTextureDimension(a ∈ GPUTextureDimension, b ∈ GPUTextureDimension) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUTextureFormat = host "GPUTextureFormat"
-    pub fn eq_GPUTextureFormat(a ∈ GPUTextureFormat, b ∈ GPUTextureFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUTextureSampleType = host "GPUTextureSampleType"
-    pub fn eq_GPUTextureSampleType(a ∈ GPUTextureSampleType, b ∈ GPUTextureSampleType) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUTextureView = host "GPUTextureView"
     pub set GPUTextureViewDescriptor = host "GPUTextureViewDescriptor"
     pub set GPUTextureViewDimension = host "GPUTextureViewDimension"
-    pub fn eq_GPUTextureViewDimension(a ∈ GPUTextureViewDimension, b ∈ GPUTextureViewDimension) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUUncapturedErrorEvent = host "GPUUncapturedErrorEvent"
     pub set GPUUncapturedErrorEventInit = host "GPUUncapturedErrorEventInit"
     pub set GPUValidationError = host "GPUValidationError"
     pub set GPUVertexAttribute = host "GPUVertexAttribute"
     pub set GPUVertexBufferLayout = host "GPUVertexBufferLayout"
     pub set GPUVertexFormat = host "GPUVertexFormat"
-    pub fn eq_GPUVertexFormat(a ∈ GPUVertexFormat, b ∈ GPUVertexFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set GPUVertexState = host "GPUVertexState"
     pub set GPUVertexStepMode = host "GPUVertexStepMode"
-    pub fn eq_GPUVertexStepMode(a ∈ GPUVertexStepMode, b ∈ GPUVertexStepMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set GainNode = host "GainNode"
     pub set GainOptions = host "GainOptions"
     pub set Gamepad = host "Gamepad"
@@ -688,11 +594,8 @@ module browser {
     pub set GamepadEventInit = host "GamepadEventInit"
     pub set GamepadHapticActuator = host "GamepadHapticActuator"
     pub set GamepadHapticEffectType = host "GamepadHapticEffectType"
-    pub fn eq_GamepadHapticEffectType(a ∈ GamepadHapticEffectType, b ∈ GamepadHapticEffectType) (Bool) pure { host expr "${a} === ${b}" }
     pub set GamepadHapticsResult = host "GamepadHapticsResult"
-    pub fn eq_GamepadHapticsResult(a ∈ GamepadHapticsResult, b ∈ GamepadHapticsResult) (Bool) pure { host expr "${a} === ${b}" }
     pub set GamepadMappingType = host "GamepadMappingType"
-    pub fn eq_GamepadMappingType(a ∈ GamepadMappingType, b ∈ GamepadMappingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set GenerateAssertionCallback = fn(contents ∈ js.DOMString, origin ∈ js.DOMString, options ∈ browser.Value) (browser.Promise(browser.Value)) ordered
     pub set Geolocation = host "Geolocation"
     pub set GeolocationCoordinates = host "GeolocationCoordinates"
@@ -780,17 +683,14 @@ module browser {
     pub set HTMLUnknownElement = host "HTMLUnknownElement"
     pub set HTMLVideoElement = host "HTMLVideoElement"
     pub set HardwareAcceleration = host "HardwareAcceleration"
-    pub fn eq_HardwareAcceleration(a ∈ HardwareAcceleration, b ∈ HardwareAcceleration) (Bool) pure { host expr "${a} === ${b}" }
     pub set HashChangeEvent = host "HashChangeEvent"
     pub set HashChangeEventInit = host "HashChangeEventInit"
     pub set HdrMetadataType = host "HdrMetadataType"
-    pub fn eq_HdrMetadataType(a ∈ HdrMetadataType, b ∈ HdrMetadataType) (Bool) pure { host expr "${a} === ${b}" }
     pub set Headers = host "Headers"
     pub set Highlight = host "Highlight"
     pub set HighlightHitResult = host "HighlightHitResult"
     pub set HighlightRegistry = host "HighlightRegistry"
     pub set HighlightType = host "HighlightType"
-    pub fn eq_HighlightType(a ∈ HighlightType, b ∈ HighlightType) (Bool) pure { host expr "${a} === ${b}" }
     pub set HighlightsFromPointOptions = host "HighlightsFromPointOptions"
     pub set History = host "History"
     pub set HkdfParams = host "HkdfParams"
@@ -799,7 +699,6 @@ module browser {
     pub set HmacKeyGenParams = host "HmacKeyGenParams"
     pub set IDBCursor = host "IDBCursor"
     pub set IDBCursorDirection = host "IDBCursorDirection"
-    pub fn eq_IDBCursorDirection(a ∈ IDBCursorDirection, b ∈ IDBCursorDirection) (Bool) pure { host expr "${a} === ${b}" }
     pub set IDBCursorWithValue = host "IDBCursorWithValue"
     pub set IDBDatabase = host "IDBDatabase"
     pub set IDBDatabaseInfo = host "IDBDatabaseInfo"
@@ -814,12 +713,9 @@ module browser {
     pub set IDBRecord = host "IDBRecord"
     pub set IDBRequest = host "IDBRequest"
     pub set IDBRequestReadyState = host "IDBRequestReadyState"
-    pub fn eq_IDBRequestReadyState(a ∈ IDBRequestReadyState, b ∈ IDBRequestReadyState) (Bool) pure { host expr "${a} === ${b}" }
     pub set IDBTransaction = host "IDBTransaction"
     pub set IDBTransactionDurability = host "IDBTransactionDurability"
-    pub fn eq_IDBTransactionDurability(a ∈ IDBTransactionDurability, b ∈ IDBTransactionDurability) (Bool) pure { host expr "${a} === ${b}" }
     pub set IDBTransactionMode = host "IDBTransactionMode"
-    pub fn eq_IDBTransactionMode(a ∈ IDBTransactionMode, b ∈ IDBTransactionMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set IDBTransactionOptions = host "IDBTransactionOptions"
     pub set IDBVersionChangeEvent = host "IDBVersionChangeEvent"
     pub set IDBVersionChangeEventInit = host "IDBVersionChangeEventInit"
@@ -835,7 +731,6 @@ module browser {
     pub set ImageCapture = host "ImageCapture"
     pub set ImageData = host "ImageData"
     pub set ImageDataPixelFormat = host "ImageDataPixelFormat"
-    pub fn eq_ImageDataPixelFormat(a ∈ ImageDataPixelFormat, b ∈ ImageDataPixelFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set ImageDataSettings = host "ImageDataSettings"
     pub set ImageDecodeOptions = host "ImageDecodeOptions"
     pub set ImageDecodeResult = host "ImageDecodeResult"
@@ -843,9 +738,7 @@ module browser {
     pub set ImageDecoderInit = host "ImageDecoderInit"
     pub set ImageEncodeOptions = host "ImageEncodeOptions"
     pub set ImageOrientation = host "ImageOrientation"
-    pub fn eq_ImageOrientation(a ∈ ImageOrientation, b ∈ ImageOrientation) (Bool) pure { host expr "${a} === ${b}" }
     pub set ImageSmoothingQuality = host "ImageSmoothingQuality"
-    pub fn eq_ImageSmoothingQuality(a ∈ ImageSmoothingQuality, b ∈ ImageSmoothingQuality) (Bool) pure { host expr "${a} === ${b}" }
     pub set ImageTrack = host "ImageTrack"
     pub set ImageTrackList = host "ImageTrackList"
     pub set ImportNodeOptions = host "ImportNodeOptions"
@@ -857,17 +750,13 @@ module browser {
     pub set IntersectionObserverEntry = host "IntersectionObserverEntry"
     pub set IntersectionObserverInit = host "IntersectionObserverInit"
     pub set IterationCompositeOperation = host "IterationCompositeOperation"
-    pub fn eq_IterationCompositeOperation(a ∈ IterationCompositeOperation, b ∈ IterationCompositeOperation) (Bool) pure { host expr "${a} === ${b}" }
     pub set JsonWebKey = host "JsonWebKey"
     pub set KHR_parallel_shader_compile = host "KHR_parallel_shader_compile"
     pub set KeyAlgorithm = host "KeyAlgorithm"
     pub set KeyFormat = host "KeyFormat"
-    pub fn eq_KeyFormat(a ∈ KeyFormat, b ∈ KeyFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set KeySystemTrackConfiguration = host "KeySystemTrackConfiguration"
     pub set KeyType = host "KeyType"
-    pub fn eq_KeyType(a ∈ KeyType, b ∈ KeyType) (Bool) pure { host expr "${a} === ${b}" }
     pub set KeyUsage = host "KeyUsage"
-    pub fn eq_KeyUsage(a ∈ KeyUsage, b ∈ KeyUsage) (Bool) pure { host expr "${a} === ${b}" }
     pub set KeyboardEvent = host "KeyboardEvent"
     pub set KeyboardEventInit = host "KeyboardEventInit"
     pub set KeyframeAnimationOptions = host "KeyframeAnimationOptions"
@@ -875,10 +764,8 @@ module browser {
     pub set KeyframeEffectOptions = host "KeyframeEffectOptions"
     pub set LargestContentfulPaint = host "LargestContentfulPaint"
     pub set LatencyMode = host "LatencyMode"
-    pub fn eq_LatencyMode(a ∈ LatencyMode, b ∈ LatencyMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set LaunchConsumer = fn(params ∈ browser.Value) () ordered
     pub set LineAlignSetting = host "LineAlignSetting"
-    pub fn eq_LineAlignSetting(a ∈ LineAlignSetting, b ∈ LineAlignSetting) (Bool) pure { host expr "${a} === ${b}" }
     pub set Location = host "Location"
     pub set Lock = host "Lock"
     pub set LockGrantedCallback = fn(lock ∈ Option(browser.Lock)) (browser.Promise(browser.Value)) ordered
@@ -886,10 +773,8 @@ module browser {
     pub set LockManager = host "LockManager"
     pub set LockManagerSnapshot = host "LockManagerSnapshot"
     pub set LockMode = host "LockMode"
-    pub fn eq_LockMode(a ∈ LockMode, b ∈ LockMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set LockOptions = host "LockOptions"
     pub set LoginStatus = host "LoginStatus"
-    pub fn eq_LoginStatus(a ∈ LoginStatus, b ∈ LoginStatus) (Bool) pure { host expr "${a} === ${b}" }
     pub set MIDIAccess = host "MIDIAccess"
     pub set MIDIConnectionEvent = host "MIDIConnectionEvent"
     pub set MIDIConnectionEventInit = host "MIDIConnectionEventInit"
@@ -902,11 +787,8 @@ module browser {
     pub set MIDIOutputMap = host "MIDIOutputMap"
     pub set MIDIPort = host "MIDIPort"
     pub set MIDIPortConnectionState = host "MIDIPortConnectionState"
-    pub fn eq_MIDIPortConnectionState(a ∈ MIDIPortConnectionState, b ∈ MIDIPortConnectionState) (Bool) pure { host expr "${a} === ${b}" }
     pub set MIDIPortDeviceState = host "MIDIPortDeviceState"
-    pub fn eq_MIDIPortDeviceState(a ∈ MIDIPortDeviceState, b ∈ MIDIPortDeviceState) (Bool) pure { host expr "${a} === ${b}" }
     pub set MIDIPortType = host "MIDIPortType"
-    pub fn eq_MIDIPortType(a ∈ MIDIPortType, b ∈ MIDIPortType) (Bool) pure { host expr "${a} === ${b}" }
     pub set Mapper = fn(value ∈ browser.Value, index ∈ 0..2^53-1) () ordered
     pub set MathMLElement = host "MathMLElement"
     pub set MediaCapabilities = host "MediaCapabilities"
@@ -917,16 +799,13 @@ module browser {
     pub set MediaConfiguration = host "MediaConfiguration"
     pub set MediaDecodingConfiguration = host "MediaDecodingConfiguration"
     pub set MediaDecodingType = host "MediaDecodingType"
-    pub fn eq_MediaDecodingType(a ∈ MediaDecodingType, b ∈ MediaDecodingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaDeviceInfo = host "MediaDeviceInfo"
     pub set MediaDeviceKind = host "MediaDeviceKind"
-    pub fn eq_MediaDeviceKind(a ∈ MediaDeviceKind, b ∈ MediaDeviceKind) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaDevices = host "MediaDevices"
     pub set MediaElementAudioSourceNode = host "MediaElementAudioSourceNode"
     pub set MediaElementAudioSourceOptions = host "MediaElementAudioSourceOptions"
     pub set MediaEncodingConfiguration = host "MediaEncodingConfiguration"
     pub set MediaEncodingType = host "MediaEncodingType"
-    pub fn eq_MediaEncodingType(a ∈ MediaEncodingType, b ∈ MediaEncodingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaEncryptedEvent = host "MediaEncryptedEvent"
     pub set MediaEncryptedEventInit = host "MediaEncryptedEventInit"
     pub set MediaError = host "MediaError"
@@ -934,14 +813,10 @@ module browser {
     pub set MediaKeyMessageEvent = host "MediaKeyMessageEvent"
     pub set MediaKeyMessageEventInit = host "MediaKeyMessageEventInit"
     pub set MediaKeyMessageType = host "MediaKeyMessageType"
-    pub fn eq_MediaKeyMessageType(a ∈ MediaKeyMessageType, b ∈ MediaKeyMessageType) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaKeySession = host "MediaKeySession"
     pub set MediaKeySessionClosedReason = host "MediaKeySessionClosedReason"
-    pub fn eq_MediaKeySessionClosedReason(a ∈ MediaKeySessionClosedReason, b ∈ MediaKeySessionClosedReason) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaKeySessionType = host "MediaKeySessionType"
-    pub fn eq_MediaKeySessionType(a ∈ MediaKeySessionType, b ∈ MediaKeySessionType) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaKeyStatus = host "MediaKeyStatus"
-    pub fn eq_MediaKeyStatus(a ∈ MediaKeyStatus, b ∈ MediaKeyStatus) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaKeyStatusMap = host "MediaKeyStatusMap"
     pub set MediaKeySystemAccess = host "MediaKeySystemAccess"
     pub set MediaKeySystemConfiguration = host "MediaKeySystemConfiguration"
@@ -949,7 +824,6 @@ module browser {
     pub set MediaKeys = host "MediaKeys"
     pub set MediaKeysPolicy = host "MediaKeysPolicy"
     pub set MediaKeysRequirement = host "MediaKeysRequirement"
-    pub fn eq_MediaKeysRequirement(a ∈ MediaKeysRequirement, b ∈ MediaKeysRequirement) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaList = host "MediaList"
     pub set MediaMetadata = host "MediaMetadata"
     pub set MediaMetadataInit = host "MediaMetadataInit"
@@ -961,11 +835,9 @@ module browser {
     pub set MediaRecorderOptions = host "MediaRecorderOptions"
     pub set MediaSession = host "MediaSession"
     pub set MediaSessionAction = host "MediaSessionAction"
-    pub fn eq_MediaSessionAction(a ∈ MediaSessionAction, b ∈ MediaSessionAction) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaSessionActionDetails = host "MediaSessionActionDetails"
     pub set MediaSessionActionHandler = fn(details ∈ browser.MediaSessionActionDetails) () ordered
     pub set MediaSessionPlaybackState = host "MediaSessionPlaybackState"
-    pub fn eq_MediaSessionPlaybackState(a ∈ MediaSessionPlaybackState, b ∈ MediaSessionPlaybackState) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaSettingsRange = host "MediaSettingsRange"
     pub set MediaSource = host "MediaSource"
     pub set MediaSourceHandle = host "MediaSourceHandle"
@@ -978,7 +850,6 @@ module browser {
     pub set MediaStreamTrackEvent = host "MediaStreamTrackEvent"
     pub set MediaStreamTrackEventInit = host "MediaStreamTrackEventInit"
     pub set MediaStreamTrackState = host "MediaStreamTrackState"
-    pub fn eq_MediaStreamTrackState(a ∈ MediaStreamTrackState, b ∈ MediaStreamTrackState) (Bool) pure { host expr "${a} === ${b}" }
     pub set MediaTrackCapabilities = host "MediaTrackCapabilities"
     pub set MediaTrackConstraintSet = host "MediaTrackConstraintSet"
     pub set MediaTrackConstraints = host "MediaTrackConstraints"
@@ -1006,9 +877,7 @@ module browser {
     pub set NavigationCurrentEntryChangeEventInit = host "NavigationCurrentEntryChangeEventInit"
     pub set NavigationDestination = host "NavigationDestination"
     pub set NavigationFocusReset = host "NavigationFocusReset"
-    pub fn eq_NavigationFocusReset(a ∈ NavigationFocusReset, b ∈ NavigationFocusReset) (Bool) pure { host expr "${a} === ${b}" }
     pub set NavigationHistoryBehavior = host "NavigationHistoryBehavior"
-    pub fn eq_NavigationHistoryBehavior(a ∈ NavigationHistoryBehavior, b ∈ NavigationHistoryBehavior) (Bool) pure { host expr "${a} === ${b}" }
     pub set NavigationHistoryEntry = host "NavigationHistoryEntry"
     pub set NavigationInterceptHandler = fn() (browser.Promise(browser.Value)) ordered
     pub set NavigationInterceptOptions = host "NavigationInterceptOptions"
@@ -1021,12 +890,9 @@ module browser {
     pub set NavigationReloadOptions = host "NavigationReloadOptions"
     pub set NavigationResult = host "NavigationResult"
     pub set NavigationScrollBehavior = host "NavigationScrollBehavior"
-    pub fn eq_NavigationScrollBehavior(a ∈ NavigationScrollBehavior, b ∈ NavigationScrollBehavior) (Bool) pure { host expr "${a} === ${b}" }
     pub set NavigationTimingType = host "NavigationTimingType"
-    pub fn eq_NavigationTimingType(a ∈ NavigationTimingType, b ∈ NavigationTimingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set NavigationTransition = host "NavigationTransition"
     pub set NavigationType = host "NavigationType"
-    pub fn eq_NavigationType(a ∈ NavigationType, b ∈ NavigationType) (Bool) pure { host expr "${a} === ${b}" }
     pub set NavigationUpdateCurrentEntryOptions = host "NavigationUpdateCurrentEntryOptions"
     pub set Navigator = host "Navigator"
     pub set NavigatorLogin = host "NavigatorLogin"
@@ -1037,10 +903,8 @@ module browser {
     pub set Notification = host "Notification"
     pub set NotificationAction = host "NotificationAction"
     pub set NotificationDirection = host "NotificationDirection"
-    pub fn eq_NotificationDirection(a ∈ NotificationDirection, b ∈ NotificationDirection) (Bool) pure { host expr "${a} === ${b}" }
     pub set NotificationOptions = host "NotificationOptions"
     pub set NotificationPermission = host "NotificationPermission"
-    pub fn eq_NotificationPermission(a ∈ NotificationPermission, b ∈ NotificationPermission) (Bool) pure { host expr "${a} === ${b}" }
     pub set NotificationPermissionCallback = fn(permission ∈ browser.NotificationPermission) () ordered
     pub set OES_draw_buffers_indexed = host "OES_draw_buffers_indexed"
     pub set OES_element_index_uint = host "OES_element_index_uint"
@@ -1061,24 +925,18 @@ module browser {
     pub set OffscreenCanvas = host "OffscreenCanvas"
     pub set OffscreenCanvasRenderingContext2D = host "OffscreenCanvasRenderingContext2D"
     pub set OffscreenRenderingContextId = host "OffscreenRenderingContextId"
-    pub fn eq_OffscreenRenderingContextId(a ∈ OffscreenRenderingContextId, b ∈ OffscreenRenderingContextId) (Bool) pure { host expr "${a} === ${b}" }
     pub set OnBeforeUnloadEventHandlerNonNull = fn(event ∈ browser.Event) (Option(js.DOMString)) ordered
     pub set OnErrorEventHandlerNonNull = fn(event ∈ browser.Value, source ∈ js.DOMString, lineno ∈ 0..2^32-1, colno ∈ 0..2^32-1, error ∈ browser.Value) () ordered
     pub set OptionalEffectTiming = host "OptionalEffectTiming"
     pub set OpusBitstreamFormat = host "OpusBitstreamFormat"
-    pub fn eq_OpusBitstreamFormat(a ∈ OpusBitstreamFormat, b ∈ OpusBitstreamFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set OpusEncoderConfig = host "OpusEncoderConfig"
     pub set OrientationLockType = host "OrientationLockType"
-    pub fn eq_OrientationLockType(a ∈ OrientationLockType, b ∈ OrientationLockType) (Bool) pure { host expr "${a} === ${b}" }
     pub set OrientationType = host "OrientationType"
-    pub fn eq_OrientationType(a ∈ OrientationType, b ∈ OrientationType) (Bool) pure { host expr "${a} === ${b}" }
     pub set Origin = host "Origin"
     pub set OscillatorNode = host "OscillatorNode"
     pub set OscillatorOptions = host "OscillatorOptions"
     pub set OscillatorType = host "OscillatorType"
-    pub fn eq_OscillatorType(a ∈ OscillatorType, b ∈ OscillatorType) (Bool) pure { host expr "${a} === ${b}" }
     pub set OverSampleType = host "OverSampleType"
-    pub fn eq_OverSampleType(a ∈ OverSampleType, b ∈ OverSampleType) (Bool) pure { host expr "${a} === ${b}" }
     pub set OverconstrainedError = host "OverconstrainedError"
     pub set PageRevealEvent = host "PageRevealEvent"
     pub set PageRevealEventInit = host "PageRevealEventInit"
@@ -1089,14 +947,11 @@ module browser {
     pub set PannerNode = host "PannerNode"
     pub set PannerOptions = host "PannerOptions"
     pub set PanningModelType = host "PanningModelType"
-    pub fn eq_PanningModelType(a ∈ PanningModelType, b ∈ PanningModelType) (Bool) pure { host expr "${a} === ${b}" }
     pub set ParityType = host "ParityType"
-    pub fn eq_ParityType(a ∈ ParityType, b ∈ ParityType) (Bool) pure { host expr "${a} === ${b}" }
     pub set ParseHTMLUnsafeOptions = host "ParseHTMLUnsafeOptions"
     pub set Path2D = host "Path2D"
     pub set PayerErrors = host "PayerErrors"
     pub set PaymentComplete = host "PaymentComplete"
-    pub fn eq_PaymentComplete(a ∈ PaymentComplete, b ∈ PaymentComplete) (Bool) pure { host expr "${a} === ${b}" }
     pub set PaymentCurrencyAmount = host "PaymentCurrencyAmount"
     pub set PaymentDetailsBase = host "PaymentDetailsBase"
     pub set PaymentDetailsInit = host "PaymentDetailsInit"
@@ -1113,7 +968,6 @@ module browser {
     pub set PaymentResponse = host "PaymentResponse"
     pub set PaymentShippingOption = host "PaymentShippingOption"
     pub set PaymentShippingType = host "PaymentShippingType"
-    pub fn eq_PaymentShippingType(a ∈ PaymentShippingType, b ∈ PaymentShippingType) (Bool) pure { host expr "${a} === ${b}" }
     pub set PaymentValidationErrors = host "PaymentValidationErrors"
     pub set Pbkdf2Params = host "Pbkdf2Params"
     pub set Performance = host "Performance"
@@ -1138,7 +992,6 @@ module browser {
     pub set PeriodicWaveOptions = host "PeriodicWaveOptions"
     pub set PermissionDescriptor = host "PermissionDescriptor"
     pub set PermissionState = host "PermissionState"
-    pub fn eq_PermissionState(a ∈ PermissionState, b ∈ PermissionState) (Bool) pure { host expr "${a} === ${b}" }
     pub set PermissionStatus = host "PermissionStatus"
     pub set Permissions = host "Permissions"
     pub set PhotoCapabilities = host "PhotoCapabilities"
@@ -1148,7 +1001,6 @@ module browser {
     pub set PictureInPictureWindow = host "PictureInPictureWindow"
     pub set PlaneLayout = host "PlaneLayout"
     pub set PlaybackDirection = host "PlaybackDirection"
-    pub fn eq_PlaybackDirection(a ∈ PlaybackDirection, b ∈ PlaybackDirection) (Bool) pure { host expr "${a} === ${b}" }
     pub set Plugin = host "Plugin"
     pub set PluginArray = host "PluginArray"
     pub set PointerEvent = host "PointerEvent"
@@ -1157,17 +1009,13 @@ module browser {
     pub set PopStateEvent = host "PopStateEvent"
     pub set PopStateEventInit = host "PopStateEventInit"
     pub set PositionAlignSetting = host "PositionAlignSetting"
-    pub fn eq_PositionAlignSetting(a ∈ PositionAlignSetting, b ∈ PositionAlignSetting) (Bool) pure { host expr "${a} === ${b}" }
     pub set PositionCallback = fn(position ∈ browser.GeolocationPosition) () ordered
     pub set PositionErrorCallback = fn(positionError ∈ browser.GeolocationPositionError) () ordered
     pub set PositionOptions = host "PositionOptions"
     pub set PredefinedColorSpace = host "PredefinedColorSpace"
-    pub fn eq_PredefinedColorSpace(a ∈ PredefinedColorSpace, b ∈ PredefinedColorSpace) (Bool) pure { host expr "${a} === ${b}" }
     pub set Predicate = fn(value ∈ browser.Value, index ∈ 0..2^53-1) (Bool) ordered
     pub set PremultiplyAlpha = host "PremultiplyAlpha"
-    pub fn eq_PremultiplyAlpha(a ∈ PremultiplyAlpha, b ∈ PremultiplyAlpha) (Bool) pure { host expr "${a} === ${b}" }
     pub set PresentationStyle = host "PresentationStyle"
-    pub fn eq_PresentationStyle(a ∈ PresentationStyle, b ∈ PresentationStyle) (Bool) pure { host expr "${a} === ${b}" }
     pub set PressureUpdateCallback = fn(changes ∈ browser.Value, observer ∈ browser.Value) () ordered
     pub set ProcessingInstruction = host "ProcessingInstruction"
     pub set ProgressEvent = host "ProgressEvent"
@@ -1186,11 +1034,9 @@ module browser {
     pub set PublicKeyCredentialRequestOptionsJSON = host "PublicKeyCredentialRequestOptionsJSON"
     pub set PublicKeyCredentialRpEntity = host "PublicKeyCredentialRpEntity"
     pub set PublicKeyCredentialType = host "PublicKeyCredentialType"
-    pub fn eq_PublicKeyCredentialType(a ∈ PublicKeyCredentialType, b ∈ PublicKeyCredentialType) (Bool) pure { host expr "${a} === ${b}" }
     pub set PublicKeyCredentialUserEntity = host "PublicKeyCredentialUserEntity"
     pub set PublicKeyCredentialUserEntityJSON = host "PublicKeyCredentialUserEntityJSON"
     pub set PushEncryptionKeyName = host "PushEncryptionKeyName"
-    pub fn eq_PushEncryptionKeyName(a ∈ PushEncryptionKeyName, b ∈ PushEncryptionKeyName) (Bool) pure { host expr "${a} === ${b}" }
     pub set PushManager = host "PushManager"
     pub set PushSubscription = host "PushSubscription"
     pub set PushSubscriptionJSON = host "PushSubscriptionJSON"
@@ -1202,7 +1048,6 @@ module browser {
     pub set QueuingStrategySize = fn(chunk ∈ browser.Value) (js.number) ordered
     pub set RTCAnswerOptions = host "RTCAnswerOptions"
     pub set RTCBundlePolicy = host "RTCBundlePolicy"
-    pub fn eq_RTCBundlePolicy(a ∈ RTCBundlePolicy, b ∈ RTCBundlePolicy) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCCertificate = host "RTCCertificate"
     pub set RTCCertificateExpiration = host "RTCCertificateExpiration"
     pub set RTCConfiguration = host "RTCConfiguration"
@@ -1214,15 +1059,11 @@ module browser {
     pub set RTCDataChannelEventInit = host "RTCDataChannelEventInit"
     pub set RTCDataChannelInit = host "RTCDataChannelInit"
     pub set RTCDataChannelState = host "RTCDataChannelState"
-    pub fn eq_RTCDataChannelState(a ∈ RTCDataChannelState, b ∈ RTCDataChannelState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCDegradationPreference = host "RTCDegradationPreference"
-    pub fn eq_RTCDegradationPreference(a ∈ RTCDegradationPreference, b ∈ RTCDegradationPreference) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCDtlsFingerprint = host "RTCDtlsFingerprint"
     pub set RTCDtlsRole = host "RTCDtlsRole"
-    pub fn eq_RTCDtlsRole(a ∈ RTCDtlsRole, b ∈ RTCDtlsRole) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCDtlsTransport = host "RTCDtlsTransport"
     pub set RTCDtlsTransportState = host "RTCDtlsTransportState"
-    pub fn eq_RTCDtlsTransportState(a ∈ RTCDtlsTransportState, b ∈ RTCDtlsTransportState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCEncodedAudioFrame = host "RTCEncodedAudioFrame"
     pub set RTCEncodedAudioFrameMetadata = host "RTCEncodedAudioFrameMetadata"
     pub set RTCEncodedFrameMetadata = host "RTCEncodedFrameMetadata"
@@ -1231,7 +1072,6 @@ module browser {
     pub set RTCEncodingOptions = host "RTCEncodingOptions"
     pub set RTCError = host "RTCError"
     pub set RTCErrorDetailType = host "RTCErrorDetailType"
-    pub fn eq_RTCErrorDetailType(a ∈ RTCErrorDetailType, b ∈ RTCErrorDetailType) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCErrorEvent = host "RTCErrorEvent"
     pub set RTCErrorEventInit = host "RTCErrorEventInit"
     pub set RTCErrorInit = host "RTCErrorInit"
@@ -1240,27 +1080,17 @@ module browser {
     pub set RTCIceCandidatePair = host "RTCIceCandidatePair"
     pub set RTCIceCandidatePairStats = host "RTCIceCandidatePairStats"
     pub set RTCIceCandidateType = host "RTCIceCandidateType"
-    pub fn eq_RTCIceCandidateType(a ∈ RTCIceCandidateType, b ∈ RTCIceCandidateType) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceComponent = host "RTCIceComponent"
-    pub fn eq_RTCIceComponent(a ∈ RTCIceComponent, b ∈ RTCIceComponent) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceConnectionState = host "RTCIceConnectionState"
-    pub fn eq_RTCIceConnectionState(a ∈ RTCIceConnectionState, b ∈ RTCIceConnectionState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceGathererState = host "RTCIceGathererState"
-    pub fn eq_RTCIceGathererState(a ∈ RTCIceGathererState, b ∈ RTCIceGathererState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceGatheringState = host "RTCIceGatheringState"
-    pub fn eq_RTCIceGatheringState(a ∈ RTCIceGatheringState, b ∈ RTCIceGatheringState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceProtocol = host "RTCIceProtocol"
-    pub fn eq_RTCIceProtocol(a ∈ RTCIceProtocol, b ∈ RTCIceProtocol) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceRole = host "RTCIceRole"
-    pub fn eq_RTCIceRole(a ∈ RTCIceRole, b ∈ RTCIceRole) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceServer = host "RTCIceServer"
     pub set RTCIceTcpCandidateType = host "RTCIceTcpCandidateType"
-    pub fn eq_RTCIceTcpCandidateType(a ∈ RTCIceTcpCandidateType, b ∈ RTCIceTcpCandidateType) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceTransport = host "RTCIceTransport"
     pub set RTCIceTransportPolicy = host "RTCIceTransportPolicy"
-    pub fn eq_RTCIceTransportPolicy(a ∈ RTCIceTransportPolicy, b ∈ RTCIceTransportPolicy) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCIceTransportState = host "RTCIceTransportState"
-    pub fn eq_RTCIceTransportState(a ∈ RTCIceTransportState, b ∈ RTCIceTransportState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCInboundRtpStreamStats = host "RTCInboundRtpStreamStats"
     pub set RTCLocalIceCandidateInit = host "RTCLocalIceCandidateInit"
     pub set RTCLocalSessionDescriptionInit = host "RTCLocalSessionDescriptionInit"
@@ -1274,14 +1104,10 @@ module browser {
     pub set RTCPeerConnectionIceEvent = host "RTCPeerConnectionIceEvent"
     pub set RTCPeerConnectionIceEventInit = host "RTCPeerConnectionIceEventInit"
     pub set RTCPeerConnectionState = host "RTCPeerConnectionState"
-    pub fn eq_RTCPeerConnectionState(a ∈ RTCPeerConnectionState, b ∈ RTCPeerConnectionState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCPriorityType = host "RTCPriorityType"
-    pub fn eq_RTCPriorityType(a ∈ RTCPriorityType, b ∈ RTCPriorityType) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCQualityLimitationReason = host "RTCQualityLimitationReason"
-    pub fn eq_RTCQualityLimitationReason(a ∈ RTCQualityLimitationReason, b ∈ RTCQualityLimitationReason) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCReceivedRtpStreamStats = host "RTCReceivedRtpStreamStats"
     pub set RTCRtcpMuxPolicy = host "RTCRtcpMuxPolicy"
-    pub fn eq_RTCRtcpMuxPolicy(a ∈ RTCRtcpMuxPolicy, b ∈ RTCRtcpMuxPolicy) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCRtcpParameters = host "RTCRtcpParameters"
     pub set RTCRtpCapabilities = host "RTCRtpCapabilities"
     pub set RTCRtpCodec = host "RTCRtpCodec"
@@ -1301,26 +1127,20 @@ module browser {
     pub set RTCRtpSynchronizationSource = host "RTCRtpSynchronizationSource"
     pub set RTCRtpTransceiver = host "RTCRtpTransceiver"
     pub set RTCRtpTransceiverDirection = host "RTCRtpTransceiverDirection"
-    pub fn eq_RTCRtpTransceiverDirection(a ∈ RTCRtpTransceiverDirection, b ∈ RTCRtpTransceiverDirection) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCRtpTransceiverInit = host "RTCRtpTransceiverInit"
     pub set RTCSctpTransport = host "RTCSctpTransport"
     pub set RTCSctpTransportState = host "RTCSctpTransportState"
-    pub fn eq_RTCSctpTransportState(a ∈ RTCSctpTransportState, b ∈ RTCSctpTransportState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCSdpType = host "RTCSdpType"
-    pub fn eq_RTCSdpType(a ∈ RTCSdpType, b ∈ RTCSdpType) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCSentRtpStreamStats = host "RTCSentRtpStreamStats"
     pub set RTCSessionDescription = host "RTCSessionDescription"
     pub set RTCSessionDescriptionCallback = fn(description ∈ browser.RTCSessionDescriptionInit) () ordered
     pub set RTCSessionDescriptionInit = host "RTCSessionDescriptionInit"
     pub set RTCSetParameterOptions = host "RTCSetParameterOptions"
     pub set RTCSignalingState = host "RTCSignalingState"
-    pub fn eq_RTCSignalingState(a ∈ RTCSignalingState, b ∈ RTCSignalingState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCStats = host "RTCStats"
     pub set RTCStatsIceCandidatePairState = host "RTCStatsIceCandidatePairState"
-    pub fn eq_RTCStatsIceCandidatePairState(a ∈ RTCStatsIceCandidatePairState, b ∈ RTCStatsIceCandidatePairState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCStatsReport = host "RTCStatsReport"
     pub set RTCStatsType = host "RTCStatsType"
-    pub fn eq_RTCStatsType(a ∈ RTCStatsType, b ∈ RTCStatsType) (Bool) pure { host expr "${a} === ${b}" }
     pub set RTCTrackEvent = host "RTCTrackEvent"
     pub set RTCTrackEventInit = host "RTCTrackEventInit"
     pub set RTCTransportStats = host "RTCTransportStats"
@@ -1336,26 +1156,19 @@ module browser {
     pub set ReadableStreamGetReaderOptions = host "ReadableStreamGetReaderOptions"
     pub set ReadableStreamIteratorOptions = host "ReadableStreamIteratorOptions"
     pub set ReadableStreamReaderMode = host "ReadableStreamReaderMode"
-    pub fn eq_ReadableStreamReaderMode(a ∈ ReadableStreamReaderMode, b ∈ ReadableStreamReaderMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set ReadableStreamType = host "ReadableStreamType"
-    pub fn eq_ReadableStreamType(a ∈ ReadableStreamType, b ∈ ReadableStreamType) (Bool) pure { host expr "${a} === ${b}" }
     pub set ReadableWritablePair = host "ReadableWritablePair"
     pub set ReadyState = host "ReadyState"
-    pub fn eq_ReadyState(a ∈ ReadyState, b ∈ ReadyState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RecordingState = host "RecordingState"
-    pub fn eq_RecordingState(a ∈ RecordingState, b ∈ RecordingState) (Bool) pure { host expr "${a} === ${b}" }
     pub set RedEyeReduction = host "RedEyeReduction"
-    pub fn eq_RedEyeReduction(a ∈ RedEyeReduction, b ∈ RedEyeReduction) (Bool) pure { host expr "${a} === ${b}" }
     pub set Reducer = fn(accumulator ∈ browser.Value, currentValue ∈ browser.Value, index ∈ 0..2^53-1) () ordered
     pub set ReferrerPolicy = host "ReferrerPolicy"
-    pub fn eq_ReferrerPolicy(a ∈ ReferrerPolicy, b ∈ ReferrerPolicy) (Bool) pure { host expr "${a} === ${b}" }
     pub set RefillCallback = fn() (browser.Promise(browser.Value)) ordered
     pub set RegistrationOptions = host "RegistrationOptions"
     pub set RegistrationResponseJSON = host "RegistrationResponseJSON"
     pub set RemotePlayback = host "RemotePlayback"
     pub set RemotePlaybackAvailabilityCallback = fn(available ∈ Bool) () ordered
     pub set RemotePlaybackState = host "RemotePlaybackState"
-    pub fn eq_RemotePlaybackState(a ∈ RemotePlaybackState, b ∈ RemotePlaybackState) (Bool) pure { host expr "${a} === ${b}" }
     pub set Report = host "Report"
     pub set ReportBody = host "ReportBody"
     pub set ReportingObserver = host "ReportingObserver"
@@ -1363,33 +1176,23 @@ module browser {
     pub set ReportingObserverOptions = host "ReportingObserverOptions"
     pub set Request = host "Request"
     pub set RequestCache = host "RequestCache"
-    pub fn eq_RequestCache(a ∈ RequestCache, b ∈ RequestCache) (Bool) pure { host expr "${a} === ${b}" }
     pub set RequestCredentials = host "RequestCredentials"
-    pub fn eq_RequestCredentials(a ∈ RequestCredentials, b ∈ RequestCredentials) (Bool) pure { host expr "${a} === ${b}" }
     pub set RequestDestination = host "RequestDestination"
-    pub fn eq_RequestDestination(a ∈ RequestDestination, b ∈ RequestDestination) (Bool) pure { host expr "${a} === ${b}" }
     pub set RequestInit = host "RequestInit"
     pub set RequestMode = host "RequestMode"
-    pub fn eq_RequestMode(a ∈ RequestMode, b ∈ RequestMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set RequestPriority = host "RequestPriority"
-    pub fn eq_RequestPriority(a ∈ RequestPriority, b ∈ RequestPriority) (Bool) pure { host expr "${a} === ${b}" }
     pub set RequestRedirect = host "RequestRedirect"
-    pub fn eq_RequestRedirect(a ∈ RequestRedirect, b ∈ RequestRedirect) (Bool) pure { host expr "${a} === ${b}" }
     pub set ResidentKeyRequirement = host "ResidentKeyRequirement"
-    pub fn eq_ResidentKeyRequirement(a ∈ ResidentKeyRequirement, b ∈ ResidentKeyRequirement) (Bool) pure { host expr "${a} === ${b}" }
     pub set ResizeObserver = host "ResizeObserver"
     pub set ResizeObserverBoxOptions = host "ResizeObserverBoxOptions"
-    pub fn eq_ResizeObserverBoxOptions(a ∈ ResizeObserverBoxOptions, b ∈ ResizeObserverBoxOptions) (Bool) pure { host expr "${a} === ${b}" }
     pub set ResizeObserverCallback = fn(entries ∈ Array(browser.ResizeObserverEntry), observer ∈ browser.ResizeObserver) () ordered
     pub set ResizeObserverEntry = host "ResizeObserverEntry"
     pub set ResizeObserverOptions = host "ResizeObserverOptions"
     pub set ResizeObserverSize = host "ResizeObserverSize"
     pub set ResizeQuality = host "ResizeQuality"
-    pub fn eq_ResizeQuality(a ∈ ResizeQuality, b ∈ ResizeQuality) (Bool) pure { host expr "${a} === ${b}" }
     pub set Response = host "Response"
     pub set ResponseInit = host "ResponseInit"
     pub set ResponseType = host "ResponseType"
-    pub fn eq_ResponseType(a ∈ ResponseType, b ∈ ResponseType) (Bool) pure { host expr "${a} === ${b}" }
     pub set RsaHashedImportParams = host "RsaHashedImportParams"
     pub set RsaHashedKeyAlgorithm = host "RsaHashedKeyAlgorithm"
     pub set RsaHashedKeyGenParams = host "RsaHashedKeyGenParams"
@@ -1499,7 +1302,6 @@ module browser {
     pub set SanitizerElementNamespace = host "SanitizerElementNamespace"
     pub set SanitizerElementNamespaceWithAttributes = host "SanitizerElementNamespaceWithAttributes"
     pub set SanitizerPresets = host "SanitizerPresets"
-    pub fn eq_SanitizerPresets(a ∈ SanitizerPresets, b ∈ SanitizerPresets) (Bool) pure { host expr "${a} === ${b}" }
     pub set SanitizerProcessingInstruction = host "SanitizerProcessingInstruction"
     pub set Scheduler = host "Scheduler"
     pub set SchedulerPostTaskCallback = fn() () ordered
@@ -1508,27 +1310,20 @@ module browser {
     pub set ScreenOrientation = host "ScreenOrientation"
     pub set ScriptProcessorNode = host "ScriptProcessorNode"
     pub set ScrollAxis = host "ScrollAxis"
-    pub fn eq_ScrollAxis(a ∈ ScrollAxis, b ∈ ScrollAxis) (Bool) pure { host expr "${a} === ${b}" }
     pub set ScrollBehavior = host "ScrollBehavior"
-    pub fn eq_ScrollBehavior(a ∈ ScrollBehavior, b ∈ ScrollBehavior) (Bool) pure { host expr "${a} === ${b}" }
     pub set ScrollIntoViewOptions = host "ScrollIntoViewOptions"
     pub set ScrollLogicalPosition = host "ScrollLogicalPosition"
-    pub fn eq_ScrollLogicalPosition(a ∈ ScrollLogicalPosition, b ∈ ScrollLogicalPosition) (Bool) pure { host expr "${a} === ${b}" }
     pub set ScrollOptions = host "ScrollOptions"
     pub set ScrollRestoration = host "ScrollRestoration"
-    pub fn eq_ScrollRestoration(a ∈ ScrollRestoration, b ∈ ScrollRestoration) (Bool) pure { host expr "${a} === ${b}" }
     pub set ScrollSetting = host "ScrollSetting"
-    pub fn eq_ScrollSetting(a ∈ ScrollSetting, b ∈ ScrollSetting) (Bool) pure { host expr "${a} === ${b}" }
     pub set ScrollTimeline = host "ScrollTimeline"
     pub set ScrollTimelineOptions = host "ScrollTimelineOptions"
     pub set ScrollToOptions = host "ScrollToOptions"
     pub set SecurityPolicyViolationEvent = host "SecurityPolicyViolationEvent"
     pub set SecurityPolicyViolationEventDisposition = host "SecurityPolicyViolationEventDisposition"
-    pub fn eq_SecurityPolicyViolationEventDisposition(a ∈ SecurityPolicyViolationEventDisposition, b ∈ SecurityPolicyViolationEventDisposition) (Bool) pure { host expr "${a} === ${b}" }
     pub set SecurityPolicyViolationEventInit = host "SecurityPolicyViolationEventInit"
     pub set Selection = host "Selection"
     pub set SelectionMode = host "SelectionMode"
-    pub fn eq_SelectionMode(a ∈ SelectionMode, b ∈ SelectionMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set Serial = host "Serial"
     pub set SerialInputSignals = host "SerialInputSignals"
     pub set SerialOptions = host "SerialOptions"
@@ -1541,20 +1336,16 @@ module browser {
     pub set ServiceWorkerContainer = host "ServiceWorkerContainer"
     pub set ServiceWorkerRegistration = host "ServiceWorkerRegistration"
     pub set ServiceWorkerState = host "ServiceWorkerState"
-    pub fn eq_ServiceWorkerState(a ∈ ServiceWorkerState, b ∈ ServiceWorkerState) (Bool) pure { host expr "${a} === ${b}" }
     pub set ServiceWorkerUpdateViaCache = host "ServiceWorkerUpdateViaCache"
-    pub fn eq_ServiceWorkerUpdateViaCache(a ∈ ServiceWorkerUpdateViaCache, b ∈ ServiceWorkerUpdateViaCache) (Bool) pure { host expr "${a} === ${b}" }
     pub set SetHTMLOptions = host "SetHTMLOptions"
     pub set SetHTMLUnsafeOptions = host "SetHTMLUnsafeOptions"
     pub set ShadowRoot = host "ShadowRoot"
     pub set ShadowRootInit = host "ShadowRootInit"
     pub set ShadowRootMode = host "ShadowRootMode"
-    pub fn eq_ShadowRootMode(a ∈ ShadowRootMode, b ∈ ShadowRootMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set ShareData = host "ShareData"
     pub set SharedWorker = host "SharedWorker"
     pub set ShowPopoverOptions = host "ShowPopoverOptions"
     pub set SlotAssignmentMode = host "SlotAssignmentMode"
-    pub fn eq_SlotAssignmentMode(a ∈ SlotAssignmentMode, b ∈ SlotAssignmentMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set SourceBuffer = host "SourceBuffer"
     pub set SourceBufferList = host "SourceBufferList"
     pub set SpeechGrammar = host "SpeechGrammar"
@@ -1562,9 +1353,7 @@ module browser {
     pub set SpeechRecognition = host "SpeechRecognition"
     pub set SpeechRecognitionAlternative = host "SpeechRecognitionAlternative"
     pub set SpeechRecognitionAvailabilityStatus = host "SpeechRecognitionAvailabilityStatus"
-    pub fn eq_SpeechRecognitionAvailabilityStatus(a ∈ SpeechRecognitionAvailabilityStatus, b ∈ SpeechRecognitionAvailabilityStatus) (Bool) pure { host expr "${a} === ${b}" }
     pub set SpeechRecognitionErrorCode = host "SpeechRecognitionErrorCode"
-    pub fn eq_SpeechRecognitionErrorCode(a ∈ SpeechRecognitionErrorCode, b ∈ SpeechRecognitionErrorCode) (Bool) pure { host expr "${a} === ${b}" }
     pub set SpeechRecognitionErrorEvent = host "SpeechRecognitionErrorEvent"
     pub set SpeechRecognitionErrorEventInit = host "SpeechRecognitionErrorEventInit"
     pub set SpeechRecognitionEvent = host "SpeechRecognitionEvent"
@@ -1572,12 +1361,10 @@ module browser {
     pub set SpeechRecognitionOptions = host "SpeechRecognitionOptions"
     pub set SpeechRecognitionPhrase = host "SpeechRecognitionPhrase"
     pub set SpeechRecognitionQuality = host "SpeechRecognitionQuality"
-    pub fn eq_SpeechRecognitionQuality(a ∈ SpeechRecognitionQuality, b ∈ SpeechRecognitionQuality) (Bool) pure { host expr "${a} === ${b}" }
     pub set SpeechRecognitionResult = host "SpeechRecognitionResult"
     pub set SpeechRecognitionResultList = host "SpeechRecognitionResultList"
     pub set SpeechSynthesis = host "SpeechSynthesis"
     pub set SpeechSynthesisErrorCode = host "SpeechSynthesisErrorCode"
-    pub fn eq_SpeechSynthesisErrorCode(a ∈ SpeechSynthesisErrorCode, b ∈ SpeechSynthesisErrorCode) (Bool) pure { host expr "${a} === ${b}" }
     pub set SpeechSynthesisErrorEvent = host "SpeechSynthesisErrorEvent"
     pub set SpeechSynthesisErrorEventInit = host "SpeechSynthesisErrorEventInit"
     pub set SpeechSynthesisEvent = host "SpeechSynthesisEvent"
@@ -1608,7 +1395,6 @@ module browser {
     pub set TaskController = host "TaskController"
     pub set TaskControllerInit = host "TaskControllerInit"
     pub set TaskPriority = host "TaskPriority"
-    pub fn eq_TaskPriority(a ∈ TaskPriority, b ∈ TaskPriority) (Bool) pure { host expr "${a} === ${b}" }
     pub set TaskPriorityChangeEvent = host "TaskPriorityChangeEvent"
     pub set TaskPriorityChangeEventInit = host "TaskPriorityChangeEventInit"
     pub set TaskSignal = host "TaskSignal"
@@ -1627,10 +1413,8 @@ module browser {
     pub set TextTrackCue = host "TextTrackCue"
     pub set TextTrackCueList = host "TextTrackCueList"
     pub set TextTrackKind = host "TextTrackKind"
-    pub fn eq_TextTrackKind(a ∈ TextTrackKind, b ∈ TextTrackKind) (Bool) pure { host expr "${a} === ${b}" }
     pub set TextTrackList = host "TextTrackList"
     pub set TextTrackMode = host "TextTrackMode"
-    pub fn eq_TextTrackMode(a ∈ TextTrackMode, b ∈ TextTrackMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set TimeRanges = host "TimeRanges"
     pub set TimelineRangeOffset = host "TimelineRangeOffset"
     pub set ToggleEvent = host "ToggleEvent"
@@ -1643,11 +1427,9 @@ module browser {
     pub set TouchInit = host "TouchInit"
     pub set TouchList = host "TouchList"
     pub set TouchType = host "TouchType"
-    pub fn eq_TouchType(a ∈ TouchType, b ∈ TouchType) (Bool) pure { host expr "${a} === ${b}" }
     pub set TrackEvent = host "TrackEvent"
     pub set TrackEventInit = host "TrackEventInit"
     pub set TransferFunction = host "TransferFunction"
-    pub fn eq_TransferFunction(a ∈ TransferFunction, b ∈ TransferFunction) (Bool) pure { host expr "${a} === ${b}" }
     pub set TransformStream = host "TransformStream"
     pub set TransformStreamDefaultController = host "TransformStreamDefaultController"
     pub set Transformer = host "Transformer"
@@ -1680,14 +1462,12 @@ module browser {
     pub set UnknownCredentialOptions = host "UnknownCredentialOptions"
     pub set UserActivation = host "UserActivation"
     pub set UserVerificationRequirement = host "UserVerificationRequirement"
-    pub fn eq_UserVerificationRequirement(a ∈ UserVerificationRequirement, b ∈ UserVerificationRequirement) (Bool) pure { host expr "${a} === ${b}" }
     pub set VTTCue = host "VTTCue"
     pub set VTTRegion = host "VTTRegion"
     pub set ValidateAssertionCallback = fn(assertion ∈ js.DOMString, origin ∈ js.DOMString) (browser.Promise(browser.Value)) ordered
     pub set ValidityState = host "ValidityState"
     pub set ValidityStateFlags = host "ValidityStateFlags"
     pub set VideoColorPrimaries = host "VideoColorPrimaries"
-    pub fn eq_VideoColorPrimaries(a ∈ VideoColorPrimaries, b ∈ VideoColorPrimaries) (Bool) pure { host expr "${a} === ${b}" }
     pub set VideoColorSpace = host "VideoColorSpace"
     pub set VideoColorSpaceInit = host "VideoColorSpaceInit"
     pub set VideoConfiguration = host "VideoConfiguration"
@@ -1697,14 +1477,12 @@ module browser {
     pub set VideoDecoderSupport = host "VideoDecoderSupport"
     pub set VideoEncoder = host "VideoEncoder"
     pub set VideoEncoderBitrateMode = host "VideoEncoderBitrateMode"
-    pub fn eq_VideoEncoderBitrateMode(a ∈ VideoEncoderBitrateMode, b ∈ VideoEncoderBitrateMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set VideoEncoderConfig = host "VideoEncoderConfig"
     pub set VideoEncoderEncodeOptions = host "VideoEncoderEncodeOptions"
     pub set VideoEncoderEncodeOptionsForAvc = host "VideoEncoderEncodeOptionsForAvc"
     pub set VideoEncoderInit = host "VideoEncoderInit"
     pub set VideoEncoderSupport = host "VideoEncoderSupport"
     pub set VideoFacingModeEnum = host "VideoFacingModeEnum"
-    pub fn eq_VideoFacingModeEnum(a ∈ VideoFacingModeEnum, b ∈ VideoFacingModeEnum) (Bool) pure { host expr "${a} === ${b}" }
     pub set VideoFrame = host "VideoFrame"
     pub set VideoFrameBufferInit = host "VideoFrameBufferInit"
     pub set VideoFrameCallbackMetadata = host "VideoFrameCallbackMetadata"
@@ -1713,12 +1491,9 @@ module browser {
     pub set VideoFrameOutputCallback = fn(output ∈ browser.VideoFrame) () ordered
     pub set VideoFrameRequestCallback = fn(now ∈ F64, metadata ∈ browser.VideoFrameCallbackMetadata) () ordered
     pub set VideoMatrixCoefficients = host "VideoMatrixCoefficients"
-    pub fn eq_VideoMatrixCoefficients(a ∈ VideoMatrixCoefficients, b ∈ VideoMatrixCoefficients) (Bool) pure { host expr "${a} === ${b}" }
     pub set VideoPixelFormat = host "VideoPixelFormat"
-    pub fn eq_VideoPixelFormat(a ∈ VideoPixelFormat, b ∈ VideoPixelFormat) (Bool) pure { host expr "${a} === ${b}" }
     pub set VideoPlaybackQuality = host "VideoPlaybackQuality"
     pub set VideoTransferCharacteristics = host "VideoTransferCharacteristics"
-    pub fn eq_VideoTransferCharacteristics(a ∈ VideoTransferCharacteristics, b ∈ VideoTransferCharacteristics) (Bool) pure { host expr "${a} === ${b}" }
     pub set ViewTimeline = host "ViewTimeline"
     pub set ViewTimelineOptions = host "ViewTimelineOptions"
     pub set ViewTransition = host "ViewTransition"
@@ -1744,7 +1519,6 @@ module browser {
     pub set WakeLock = host "WakeLock"
     pub set WakeLockSentinel = host "WakeLockSentinel"
     pub set WakeLockType = host "WakeLockType"
-    pub fn eq_WakeLockType(a ∈ WakeLockType, b ∈ WakeLockType) (Bool) pure { host expr "${a} === ${b}" }
     pub set WaveShaperNode = host "WaveShaperNode"
     pub set WaveShaperOptions = host "WaveShaperOptions"
     pub set WebCodecsErrorCallback = fn(error ∈ browser.DOMException) () ordered
@@ -1756,7 +1530,6 @@ module browser {
     pub set WebGLContextEventInit = host "WebGLContextEventInit"
     pub set WebGLFramebuffer = host "WebGLFramebuffer"
     pub set WebGLPowerPreference = host "WebGLPowerPreference"
-    pub fn eq_WebGLPowerPreference(a ∈ WebGLPowerPreference, b ∈ WebGLPowerPreference) (Bool) pure { host expr "${a} === ${b}" }
     pub set WebGLProgram = host "WebGLProgram"
     pub set WebGLQuery = host "WebGLQuery"
     pub set WebGLRenderbuffer = host "WebGLRenderbuffer"
@@ -1775,7 +1548,6 @@ module browser {
     pub set WebTransportBidirectionalStream = host "WebTransportBidirectionalStream"
     pub set WebTransportCloseInfo = host "WebTransportCloseInfo"
     pub set WebTransportCongestionControl = host "WebTransportCongestionControl"
-    pub fn eq_WebTransportCongestionControl(a ∈ WebTransportCongestionControl, b ∈ WebTransportCongestionControl) (Bool) pure { host expr "${a} === ${b}" }
     pub set WebTransportConnectionStats = host "WebTransportConnectionStats"
     pub set WebTransportDatagramDuplexStream = host "WebTransportDatagramDuplexStream"
     pub set WebTransportDatagramStats = host "WebTransportDatagramStats"
@@ -1783,13 +1555,11 @@ module browser {
     pub set WebTransportError = host "WebTransportError"
     pub set WebTransportErrorOptions = host "WebTransportErrorOptions"
     pub set WebTransportErrorSource = host "WebTransportErrorSource"
-    pub fn eq_WebTransportErrorSource(a ∈ WebTransportErrorSource, b ∈ WebTransportErrorSource) (Bool) pure { host expr "${a} === ${b}" }
     pub set WebTransportHash = host "WebTransportHash"
     pub set WebTransportOptions = host "WebTransportOptions"
     pub set WebTransportReceiveStream = host "WebTransportReceiveStream"
     pub set WebTransportReceiveStreamStats = host "WebTransportReceiveStreamStats"
     pub set WebTransportReliabilityMode = host "WebTransportReliabilityMode"
-    pub fn eq_WebTransportReliabilityMode(a ∈ WebTransportReliabilityMode, b ∈ WebTransportReliabilityMode) (Bool) pure { host expr "${a} === ${b}" }
     pub set WebTransportSendGroup = host "WebTransportSendGroup"
     pub set WebTransportSendOptions = host "WebTransportSendOptions"
     pub set WebTransportSendStream = host "WebTransportSendStream"
@@ -1802,20 +1572,17 @@ module browser {
     pub set Worker = host "Worker"
     pub set WorkerOptions = host "WorkerOptions"
     pub set WorkerType = host "WorkerType"
-    pub fn eq_WorkerType(a ∈ WorkerType, b ∈ WorkerType) (Bool) pure { host expr "${a} === ${b}" }
     pub set Worklet = host "Worklet"
     pub set WorkletOptions = host "WorkletOptions"
     pub set WritableStream = host "WritableStream"
     pub set WritableStreamDefaultController = host "WritableStreamDefaultController"
     pub set WritableStreamDefaultWriter = host "WritableStreamDefaultWriter"
     pub set WriteCommandType = host "WriteCommandType"
-    pub fn eq_WriteCommandType(a ∈ WriteCommandType, b ∈ WriteCommandType) (Bool) pure { host expr "${a} === ${b}" }
     pub set WriteParams = host "WriteParams"
     pub set XMLDocument = host "XMLDocument"
     pub set XMLHttpRequest = host "XMLHttpRequest"
     pub set XMLHttpRequestEventTarget = host "XMLHttpRequestEventTarget"
     pub set XMLHttpRequestResponseType = host "XMLHttpRequestResponseType"
-    pub fn eq_XMLHttpRequestResponseType(a ∈ XMLHttpRequestResponseType, b ∈ XMLHttpRequestResponseType) (Bool) pure { host expr "${a} === ${b}" }
     pub set XMLHttpRequestUpload = host "XMLHttpRequestUpload"
     pub set XMLSerializer = host "XMLSerializer"
     pub set XPathEvaluator = host "XPathEvaluator"

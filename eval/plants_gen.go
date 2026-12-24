@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 314 planted faults, registered so that a memo can key on the active ones.
+// 320 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -136,6 +136,7 @@ func init() {
 		"PlantHostLengthOfATable":       &PlantHostLengthOfATable,
 		"PlantHostMadeAtHostsAlone":     &PlantHostMadeAtHostsAlone,
 		"PlantHostObjectANumber":        &PlantHostObjectANumber,
+		"PlantHostPairOfNothing":        &PlantHostPairOfNothing,
 		"PlantHostPromiseUnread":        &PlantHostPromiseUnread,
 		"PlantHostReadUnmade":           &PlantHostReadUnmade,
 		"PlantHostTextBesideHostString": &PlantHostTextBesideHostString,
@@ -150,6 +151,7 @@ func init() {
 		"PlantInvariantUses":            &PlantInvariantUses,
 		"PlantJoinGuardsAtCondition":    &PlantJoinGuardsAtCondition,
 		"PlantJoinOfTwoTextsForgotten":  &PlantJoinOfTwoTextsForgotten,
+		"PlantJoinedPairOfNothing":      &PlantJoinedPairOfNothing,
 		"PlantJoinedPayloadsKind":       &PlantJoinedPayloadsKind,
 		"PlantKeptInsideItsStep":        &PlantKeptInsideItsStep,
 		"PlantKeptOfAnyExport":          &PlantKeptOfAnyExport,
@@ -217,6 +219,8 @@ func init() {
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
 		"PlantPhiUnderConditionKept":    &PlantPhiUnderConditionKept,
 		"PlantPlaceLentTwice":           &PlantPlaceLentTwice,
+		"PlantPlainInAnyOption":         &PlantPlainInAnyOption,
+		"PlantPlainNoOption":            &PlantPlainNoOption,
 		"PlantPredicateKept":            &PlantPredicateKept,
 		"PlantPrimeIsBefore":            &PlantPrimeIsBefore,
 		"PlantPrinterNamesSaid":         &PlantPrinterNamesSaid,
@@ -264,6 +268,7 @@ func init() {
 		"PlantSegmentUnowed":            &PlantSegmentUnowed,
 		"PlantSegmentsOverlap":          &PlantSegmentsOverlap,
 		"PlantSegmentsUnjoined":         &PlantSegmentsUnjoined,
+		"PlantSelfCompared":             &PlantSelfCompared,
 		"PlantSetNameUnfolded":          &PlantSetNameUnfolded,
 		"PlantSetNamesUnchecked":        &PlantSetNamesUnchecked,
 		"PlantShapeAcrossEntries":       &PlantShapeAcrossEntries,
@@ -299,6 +304,7 @@ func init() {
 		"PlantTheoryBufferFrozen":       &PlantTheoryBufferFrozen,
 		"PlantTheoryHeaderIsHosts":      &PlantTheoryHeaderIsHosts,
 		"PlantTupleCounted":             &PlantTupleCounted,
+		"PlantTwoHostSetsUnsaid":        &PlantTwoHostSetsUnsaid,
 		"PlantTwoKindsTogether":         &PlantTwoKindsTogether,
 		"PlantTwoSortsEqual":            &PlantTwoSortsEqual,
 		"PlantUncanonical":              &PlantUncanonical,

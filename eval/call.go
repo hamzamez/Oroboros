@@ -1190,7 +1190,7 @@ func (e *ev) oneSort(a, b Val) {
 		}
 		for _, side := range [][2]int{{0, 1}, {1, 0}} {
 			ss, ms, hs := []string{x, y}, []string{ma, mb}, []bool{ha, hb}
-			if isString(ss[side[0]], ms[side[0]], hs[side[0]]) && hostText(ms[side[1]], hs[side[1]]) {
+			if isString(ss[side[0]], ms[side[0]], hs[side[0]]) && hostText(ms[side[1]], hs[side[1]]) && e.tg.DiagonalOver("string", e.tg.UnfoldType("", ms[side[1]])) == "" {
 				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are a String and the host's %s%s (ADR 0186, 0030)",
 					core.ShowSet(ms[side[1]]), e.asText(ms[side[1]])), true, false, 0})
 			}
@@ -1201,10 +1201,22 @@ func (e *ev) oneSort(a, b Val) {
 	for _, side := range [][2]Val{{a, b}, {b, a}} {
 		ty, given := e.hostGiven(side[0])
 		other := name[e.sortOf(side[1])]
-		if _, too := e.hostGiven(side[1]); PlantHostBesideAnySort || !given || too || ty == "" || other == "" || name[e.sortOf(side[0])] != "" || e.languagesOwn(ty) || e.languageAgrees(side[1], ty) {
+		if _, too := e.hostGiven(side[1]); PlantHostBesideAnySort || !given || too || ty == "" || other == "" || name[e.sortOf(side[0])] != "" || e.languagesOwn(ty) || e.languageAgrees(side[1], ty) ||
+			e.sortOf(side[1]) == "string" && e.tg.DiagonalOver("string", e.tg.UnfoldType("", ty)) != "" {
 			continue
 		}
 		panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are the host's %s and %s, which no value is both of (ADR 0186)", core.ShowSet(ty), other), true, false, 0})
+	}
+	// TWO OF THE HOST'S SETS, neither within the other: no value is known to be of both, a page's DocumentReadyState and a ShadowRootMode. It reached the verifier. PlantTwoHostSetsUnsaid.
+	if ma, ha := e.hostGiven(a); ha && !PlantTwoHostSetsUnsaid {
+		if mb, hb := e.hostGiven(b); hb && ma != mb {
+			s, t := e.tg.UnfoldType("", ma), e.tg.UnfoldType("", mb)
+			_, _, hs := e.tg.HostDiagonal(s)
+			_, _, ht := e.tg.HostDiagonal(t)
+			if hs && ht && !e.tg.Subsumes(s, t) && !e.tg.Subsumes(t, s) {
+				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are the host's %s and %s, which no value is known to be both of (ADR 0186)", core.ShowSet(ma), core.ShowSet(mb)), true, false, 0})
+			}
+		}
 	}
 	if name[x] == "" || name[y] == "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
 		return
@@ -1572,6 +1584,12 @@ func (e *ev) end(name string, as []Val) Val {
 //
 // A SUM'S UNSELECTED SLOT IS THE UNIT OF ∧. A variant reaches here as (tag, slot₁, …, slotₖ), and Δ_{ΣAᵢ}(x, y) = [tag x = tag y] ∧ Δ_{Aₜ}(xₜ, yₜ): the slots the tag does not select leave the meet, each contributing ⊤ (sameInjection). A slot one
 // side never wrote, `absent`, is one no tag of that side selects. PlantAbsentUnequal contributes ⊥, and 'none == 'none is false (TestEqualityIsTheDiagonal).
+// PlantTwoHostSetsUnsaid leaves two of the host's sets with nothing in common to the verifier, as before (TestATextOfOursAndTheHostsAreCompared).
+var PlantTwoHostSetsUnsaid bool
+
+// PlantSelfCompared leaves a text beside itself to the IR, as before (TestATextOfOursAndTheHostsAreCompared).
+var PlantSelfCompared bool
+
 // PlantHostBesideAnySort leaves a host's value beside the language's of any sort to the verifier, as before (TestNoProgramOfHostCallsReachesTheVerifier).
 var PlantHostBesideAnySort bool
 
@@ -1637,6 +1655,15 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 		}
 		if y, ok := b.(lit); ok && x.t.Kind == core.KStr && y.t.Kind == core.KStr {
 			return boolean(x.t.Str == y.t.Str), true
+		}
+	}
+	// Δ IS REFLEXIVE: one text beside itself is true whatever it is, and its arm's fact, h = h, was read as no fact of the call that compares them (IR_P did not verify, W6).
+	if x, ok := a.(dyn); ok && e.logic == nil && !PlantSelfCompared {
+		if y, ok := b.(dyn); ok && x.v == y.v && x.v >= 0 {
+			made, given := e.hostGiven(a)
+			if ty := e.tg.UnfoldType("", made); given && e.tg.DiagonalOver(ty, ty) != "" || !given && (e.sortOf(a) == "string" || e.sortOf(a) == "bool") {
+				return boolean(true), true
+			}
 		}
 	}
 	switch y := b.(type) {

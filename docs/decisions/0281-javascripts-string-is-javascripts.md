@@ -13,14 +13,13 @@ A `String` is a word over the Unicode scalars, Σ\*. A string of JavaScript's is
 1. **`js.DOMString` is U\***, a set of the host's, with `String ⊆ js.DOMString`: what is given to the host needs no word, and costs none.
 2. **`js.text(s)` is the one way back**, total: each half on its own becomes U+FFFD, `s.toWellFormed()`, and a text is itself. `js.valid(s)` says whether it was one, `s.isWellFormed()`.
 3. **A declaration says which it is by its standard**: WebIDL's `DOMString` and `CSSOMString`, and what ECMAScript's functions of a string answer, are `js.DOMString`; a `USVString` answered is a `String`, being converted by the standard itself, and so are `JSON.stringify`'s text and a number's digits. What is taken is always `js.DOMString`.
-4. **Two of the host's strings compare by `==`**, unit by unit, their set's diagonal (ADR 0186). A `String` and one of them do not, as on Go: one says `js.text(k) == "Enter"`.
+4. **Two of the host's strings compare by `==`**, unit by unit, their set's diagonal (ADR 0186). A `String` and one of them do too, since [ADR 0283](0283-two-values-are-compared-over-the-set-both-lie-in.md): `KeyboardEvent.key(e) == "Enter"`.
 
 ## Why not
 
 - **Leave them one set, and be careful**: the declarations' comments said "cut only at what indexOf found". No care of the program's reaches what a page, a file or JSON holds.
 - **Make every answer a text at the call**, `e.key.toWellFormed()` inside the declaration: it changes what the host answered without a word, a page that copies a text would not give back what it read, and it is paid where nothing asks.
 - **The name `js.string`**: `string` is a word the target files keep for the language's own realization. `DOMString` is WebIDL's name for exactly this set.
-- **`==` between a `String` and a `js.DOMString`**, since the one is among the other: it is as true here as on Go, where it is refused. Whether both should have it is hamza's (set aside).
 
 ## Consequences
 

@@ -35,7 +35,7 @@ func (e *ev) ownRules(given, as []Val) []Val {
 func (e *ev) header(f clo, as []Val) []Val {
 	sig := e.p.Sigs[f.def]
 	if f.def == "" || sig == nil || len(sig.Params) != len(as) {
-		return as
+		return e.hostsOptions(f.def, as)
 	}
 	out := append([]Val(nil), as...)
 	if e.logic == nil && !e.cur.closed && e.prog.speaksOfSpec(f.def) {

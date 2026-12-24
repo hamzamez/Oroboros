@@ -23,8 +23,8 @@ WebIDL is an algebra of types and each has a set (`webidl/ours.go`): a WebIDL co
 | `long long`, `unsigned long long` | what a Number holds, `-2^53+1..2^53-1`, `0..2^53-1` |
 | `double`, `float` | `F64` |
 | an interface, a dictionary | a host set, `browser.Node`; `: Parent` is `axiom Element ⊆ Node`, which gives an element a node's members |
-| an enum | a host set below `String`, and a function for each value, `ScrollBehavior.smooth()` |
-| `T?`, a dictionary's member that may be missing | answered, `Option(T)`; given, the call with null written in it, `set_textContent_null(e)` |
+| an enum | a host set below `String`, and a function for each value, `ScrollBehavior.smooth()`; compared with a text as a text is (ADR 0283) |
+| `T?`, a dictionary's member that may be missing | `Option(T)`, answered and given: `set_textContent(e, "hello")`, `set_textContent(e, 'none)` (ADR 0282) |
 | `any`, `object`, a union answered | `browser.Value`, above every set, asked what it is by `` `browser.as`(browser.HTMLInputElement)(v) ``, and `browser.bytes(v)` whether it is a table of bytes |
 | a union given | a declaration an arm, `append`, `append_String` |
 | `sequence<T>` | `Array(T)`, copied by the browser: given, `x' == x && x' ↦ _`; written into a dictionary, `x' == x` alone, since that holds the table itself; answered, `r ↦ _`, and made the typed array its set is held in, `Uint32Array.from` |

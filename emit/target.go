@@ -5802,6 +5802,39 @@ func (tg *Target) HostDiagonal(ty string) (name string, stated, host bool) {
 	return "", false, true
 }
 
+// DiagonalOver is Δ of two values of A and of B (ADR 0283): where both lie in a set T whose diagonal the target states, x == y is Δ_T, since A ⊆ T and B ⊆ T are inclusions, the
+// value itself, and Δ_T ∩ (A × B) is the pairs of one value. So a String and a host's text are compared as the host's text, and a set below one that states its diagonal
+// states none. Two sets neither of which is within the other, and neither the language's String, have no value in common the target knows of: two enumerations are no pair to compare.
+// "" where there is no such T, or neither is a host's set.
+func (tg *Target) DiagonalOver(a, b string) string {
+	_, _, ha := tg.HostDiagonal(a)
+	_, _, hb := tg.HostDiagonal(b)
+	within := func(x, y string) bool { return x == y || tg.Subsumes(x, y) }
+	if a == "" || b == "" || !ha && !hb || !(within(a, b) || within(b, a) || a == "string" || b == "string") && !PlantAnyTwoCompared {
+		return ""
+	}
+	above := []string{a, b}
+	for _, x := range []string{a, b} {
+		up := append([]string(nil), tg.Implements[x]...)
+		sort.Strings(up)
+		above = append(above, up...)
+	}
+	for _, t := range above {
+		if name, stated, _ := tg.HostDiagonal(t); stated && within(a, t) && within(b, t) {
+			return name
+		}
+	}
+	if within(a, "string") && within(b, "string") { // two of the host's sets of Strings, a page's named states: the language's own
+		if name, defined := tg.Diagonal("string"); !defined {
+			return name
+		}
+	}
+	return ""
+}
+
+// PlantAnyTwoCompared compares any two of the host's sets below one that states its diagonal (TestATextOfOursAndTheHostsAreCompared).
+var PlantAnyTwoCompared bool
+
 // HandleEq is the name of a handle kind's equality, the host operation `==`
 // between two of its handles is (ADR 0146 item 2).
 func HandleEq(ty string) string { return "#eq:" + strings.ReplaceAll(ty, ".", ":") }

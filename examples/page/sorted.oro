@@ -62,7 +62,7 @@ fn click(cities ∈ browser.HTMLTableElement, head ∈ browser.HTMLTableCellElem
     case document.querySelectorAll("th") {
         result.'err(_) -> ()
         result.'ok(heads) -> NodeList.forEach(heads, fn(h) {
-            case `browser.as`(browser.Element)(h) { 'none -> (); 'some(e) -> Element.set_ariaSort_null(e) }
+            case `browser.as`(browser.Element)(h) { 'none -> (); 'some(e) -> Element.set_ariaSort(e, 'none) }
         })
     }
     Element.set_ariaSort(head, if down { "descending" } else { "ascending" })

@@ -577,8 +577,9 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 			// verifier refused it in its own words (W5, golibmathbig-2026-12-10). PlantHostDiagonalUnread leaves it so.
 			if key == "" && s.Op == OEq && len(s.Args) == 2 && len(s.Res) == 1 && !PlantHostDiagonalUnread {
 				ty := f.Types[s.Args[0]]
-				if name, stated, host := tg.HostDiagonal(ty); host && f.Types[s.Args[1]] == ty {
-					if !stated {
+				name := tg.DiagonalOver(ty, f.Types[s.Args[1]])
+				if _, _, host := tg.HostDiagonal(ty); name != "" || host && f.Types[s.Args[1]] == ty {
+					if name == "" {
 						if err == nil {
 							err = fmt.Errorf("%s: `==` at the host's set %s, whose diagonal target %s states none: the host's `==` on it "+
 								"may be no equality of values (a pointer's is its identity), so the language does not read one "+

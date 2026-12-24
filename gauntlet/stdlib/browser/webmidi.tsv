@@ -1,18 +1,18 @@
-MIDIAccess	interface MIDIAccess : EventTarget {};	interface MIDIAccess extends EventTarget {
+MIDIAccess	[SecureContext] interface MIDIAccess : EventTarget {};	interface MIDIAccess extends EventTarget {
 MIDIAccess.inputs	readonly attribute MIDIInputMap inputs;	readonly inputs: MIDIInputMap;
 MIDIAccess.outputs	readonly attribute MIDIOutputMap outputs;	readonly outputs: MIDIOutputMap;
 MIDIAccess.onstatechange	attribute EventHandler onstatechange;	onstatechange: ((this: MIDIAccess, ev: MIDIConnectionEvent) => any) | null;
 MIDIAccess.sysexEnabled	readonly attribute boolean sysexEnabled;	readonly sysexEnabled: boolean;
-MIDIConnectionEvent	interface MIDIConnectionEvent : Event {};	interface MIDIConnectionEvent extends Event {
+MIDIConnectionEvent	[SecureContext] interface MIDIConnectionEvent : Event {};	interface MIDIConnectionEvent extends Event {
 MIDIConnectionEvent.new	constructor(DOMString type, optional MIDIConnectionEventInit eventInitDict = {});	new(type: string, eventInitDict?: MIDIConnectionEventInit): MIDIConnectionEvent;
 MIDIConnectionEvent.port	readonly attribute MIDIPort? port;	readonly port: MIDIPort | null;
 MIDIConnectionEventInit	dictionary MIDIConnectionEventInit : EventInit {};	interface MIDIConnectionEventInit extends EventInit {
 MIDIConnectionEventInit.port	MIDIPort port;	port?: MIDIPort;
-MIDIInput	interface MIDIInput : MIDIPort {};	interface MIDIInput extends MIDIPort {
+MIDIInput	[SecureContext] interface MIDIInput : MIDIPort {};	interface MIDIInput extends MIDIPort {
 MIDIInput.onmidimessage	attribute EventHandler onmidimessage;	onmidimessage: ((this: MIDIInput, ev: MIDIMessageEvent) => any) | null;
-MIDIInputMap	interface MIDIInputMap {};	interface MIDIInputMap {
+MIDIInputMap	[SecureContext] interface MIDIInputMap {};	interface MIDIInputMap {
 MIDIInputMap.maplike	readonly maplike<DOMString, MIDIInput>;	forEach(callbackfn: (value: MIDIInput, key: string, parent: MIDIInputMap) => void, thisArg?: any): void;
-MIDIMessageEvent	interface MIDIMessageEvent : Event {};	interface MIDIMessageEvent extends Event {
+MIDIMessageEvent	[SecureContext] interface MIDIMessageEvent : Event {};	interface MIDIMessageEvent extends Event {
 MIDIMessageEvent.new	constructor(DOMString type, optional MIDIMessageEventInit eventInitDict = {});	new(type: string, eventInitDict?: MIDIMessageEventInit): MIDIMessageEvent;
 MIDIMessageEvent.data	readonly attribute Uint8Array? data;	readonly data: Uint8Array<ArrayBuffer> | null;
 MIDIMessageEventInit	dictionary MIDIMessageEventInit : EventInit {};	interface MIDIMessageEventInit extends EventInit {
@@ -20,11 +20,11 @@ MIDIMessageEventInit.data	Uint8Array data;	data?: Uint8Array<ArrayBuffer>;
 MIDIOptions	dictionary MIDIOptions {};	interface MIDIOptions {
 MIDIOptions.sysex	boolean sysex;	sysex?: boolean;
 MIDIOptions.software	boolean software;	software?: boolean;
-MIDIOutput	interface MIDIOutput : MIDIPort {};	interface MIDIOutput extends MIDIPort {
+MIDIOutput	[SecureContext] interface MIDIOutput : MIDIPort {};	interface MIDIOutput extends MIDIPort {
 MIDIOutput.send	undefined send(sequence<octet> data, optional DOMHighResTimeStamp timestamp = 0);	send(data: number[], timestamp?: DOMHighResTimeStamp): void; ┃ send(data: Iterable<number>, timestamp?: DOMHighResTimeStamp): void;
-MIDIOutputMap	interface MIDIOutputMap {};	interface MIDIOutputMap {
+MIDIOutputMap	[SecureContext] interface MIDIOutputMap {};	interface MIDIOutputMap {
 MIDIOutputMap.maplike	readonly maplike<DOMString, MIDIOutput>;	forEach(callbackfn: (value: MIDIOutput, key: string, parent: MIDIOutputMap) => void, thisArg?: any): void;
-MIDIPort	interface MIDIPort : EventTarget {};	interface MIDIPort extends EventTarget {
+MIDIPort	[SecureContext] interface MIDIPort : EventTarget {};	interface MIDIPort extends EventTarget {
 MIDIPort.id	readonly attribute DOMString id;	readonly id: string;
 MIDIPort.manufacturer	readonly attribute DOMString? manufacturer;	readonly manufacturer: string | null;
 MIDIPort.name	readonly attribute DOMString? name;	readonly name: string | null;

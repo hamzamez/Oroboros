@@ -6,7 +6,7 @@ SpeechGrammarList.new	constructor();	new(): SpeechGrammarList;
 SpeechGrammarList.length	readonly attribute unsigned long length;	readonly length: number;
 SpeechGrammarList.item	SpeechGrammar? item(unsigned long index);	item(index: number): SpeechGrammar | null;
 SpeechGrammarList.addFromString	undefined addFromString(DOMString string, optional float weight = 1.0);	addFromString(string: string, weight?: number): void;
-SpeechRecognition	interface SpeechRecognition : EventTarget {};	interface SpeechRecognition extends EventTarget {
+SpeechRecognition	[SecureContext] interface SpeechRecognition : EventTarget {};	interface SpeechRecognition extends EventTarget {
 SpeechRecognition.new	constructor();	new(): SpeechRecognition;
 SpeechRecognition.grammars	attribute SpeechGrammarList grammars;	grammars: SpeechGrammarList;
 SpeechRecognition.lang	attribute DOMString lang;	lang: string;
@@ -33,19 +33,19 @@ SpeechRecognition.onnomatch	attribute EventHandler onnomatch;	onnomatch: ((this:
 SpeechRecognition.onerror	attribute EventHandler onerror;	onerror: ((this: SpeechRecognition, ev: SpeechRecognitionErrorEvent) => any) | null;
 SpeechRecognition.onstart	attribute EventHandler onstart;	onstart: ((this: SpeechRecognition, ev: Event) => any) | null;
 SpeechRecognition.onend	attribute EventHandler onend;	onend: ((this: SpeechRecognition, ev: Event) => any) | null;
-SpeechRecognitionAlternative	interface SpeechRecognitionAlternative {};	interface SpeechRecognitionAlternative {
+SpeechRecognitionAlternative	[SecureContext] interface SpeechRecognitionAlternative {};	interface SpeechRecognitionAlternative {
 SpeechRecognitionAlternative.transcript	readonly attribute DOMString transcript;	readonly transcript: string;
 SpeechRecognitionAlternative.confidence	readonly attribute float confidence;	readonly confidence: number;
 SpeechRecognitionAvailabilityStatus	enum SpeechRecognitionAvailabilityStatus { "unavailable", "downloadable", "downloading", "available" };	type SpeechRecognitionAvailabilityStatus = "available" | "downloadable" | "downloading" | "unavailable";
 SpeechRecognitionErrorCode	enum SpeechRecognitionErrorCode { "no-speech", "aborted", "audio-capture", "network", "not-allowed", "service-not-allowed", "language-not-supported", "phrases-not-supported" };	type SpeechRecognitionErrorCode = "aborted" | "audio-capture" | "language-not-supported" | "network" | "no-speech" | "not-allowed" | "phrases-not-supported" | "service-not-allowed";
-SpeechRecognitionErrorEvent	interface SpeechRecognitionErrorEvent : Event {};	interface SpeechRecognitionErrorEvent extends Event {
+SpeechRecognitionErrorEvent	[SecureContext] interface SpeechRecognitionErrorEvent : Event {};	interface SpeechRecognitionErrorEvent extends Event {
 SpeechRecognitionErrorEvent.new	constructor(DOMString type, SpeechRecognitionErrorEventInit eventInitDict);	new(type: string, eventInitDict: SpeechRecognitionErrorEventInit): SpeechRecognitionErrorEvent;
 SpeechRecognitionErrorEvent.error	readonly attribute SpeechRecognitionErrorCode error;	readonly error: SpeechRecognitionErrorCode;
 SpeechRecognitionErrorEvent.message	readonly attribute DOMString message;	readonly message: string;
 SpeechRecognitionErrorEventInit	dictionary SpeechRecognitionErrorEventInit : EventInit {};	interface SpeechRecognitionErrorEventInit extends EventInit {
 SpeechRecognitionErrorEventInit.error	required SpeechRecognitionErrorCode error;	error: SpeechRecognitionErrorCode;
 SpeechRecognitionErrorEventInit.message	DOMString message = "";	message?: string;
-SpeechRecognitionEvent	interface SpeechRecognitionEvent : Event {};	interface SpeechRecognitionEvent extends Event {
+SpeechRecognitionEvent	[SecureContext] interface SpeechRecognitionEvent : Event {};	interface SpeechRecognitionEvent extends Event {
 SpeechRecognitionEvent.new	constructor(DOMString type, SpeechRecognitionEventInit eventInitDict);	new(type: string, eventInitDict: SpeechRecognitionEventInit): SpeechRecognitionEvent;
 SpeechRecognitionEvent.resultIndex	readonly attribute unsigned long resultIndex;	readonly resultIndex: number;
 SpeechRecognitionEvent.results	readonly attribute SpeechRecognitionResultList results;	readonly results: SpeechRecognitionResultList;
@@ -56,16 +56,16 @@ SpeechRecognitionOptions	dictionary SpeechRecognitionOptions {};	interface Speec
 SpeechRecognitionOptions.langs	required sequence<DOMString> langs;	langs: string[];
 SpeechRecognitionOptions.processLocally	boolean processLocally = false;	processLocally?: boolean;
 SpeechRecognitionOptions.quality	SpeechRecognitionQuality quality = "command";	quality?: SpeechRecognitionQuality;
-SpeechRecognitionPhrase	interface SpeechRecognitionPhrase {};	interface SpeechRecognitionPhrase {
+SpeechRecognitionPhrase	[SecureContext] interface SpeechRecognitionPhrase {};	interface SpeechRecognitionPhrase {
 SpeechRecognitionPhrase.new	constructor(DOMString phrase, optional float boost = 1.0);	new(phrase: string, boost?: number): SpeechRecognitionPhrase;
 SpeechRecognitionPhrase.phrase	readonly attribute DOMString phrase;	readonly phrase: string;
 SpeechRecognitionPhrase.boost	readonly attribute float boost;	readonly boost: number;
 SpeechRecognitionQuality	enum SpeechRecognitionQuality { "command", "dictation", "conversation" };	type SpeechRecognitionQuality = "command" | "conversation" | "dictation";
-SpeechRecognitionResult	interface SpeechRecognitionResult {};	interface SpeechRecognitionResult {
+SpeechRecognitionResult	[SecureContext] interface SpeechRecognitionResult {};	interface SpeechRecognitionResult {
 SpeechRecognitionResult.length	readonly attribute unsigned long length;	readonly length: number;
 SpeechRecognitionResult.item	SpeechRecognitionAlternative? item(unsigned long index);	item(index: number): SpeechRecognitionAlternative | null;
 SpeechRecognitionResult.isFinal	readonly attribute boolean isFinal;	readonly isFinal: boolean;
-SpeechRecognitionResultList	interface SpeechRecognitionResultList {};	interface SpeechRecognitionResultList {
+SpeechRecognitionResultList	[SecureContext] interface SpeechRecognitionResultList {};	interface SpeechRecognitionResultList {
 SpeechRecognitionResultList.length	readonly attribute unsigned long length;	readonly length: number;
 SpeechRecognitionResultList.item	SpeechRecognitionResult? item(unsigned long index);	item(index: number): SpeechRecognitionResult | null;
 SpeechSynthesis	interface SpeechSynthesis : EventTarget {};	interface SpeechSynthesis extends EventTarget {

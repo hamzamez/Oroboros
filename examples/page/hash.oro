@@ -40,11 +40,14 @@ export fn main() {
                 next(turn)
                 mine = turn
                 octets = TextEncoder.encode1(TextEncoder.new(), HTMLTextAreaElement.value(box))
-                Promise.then2(browser.ArrayBuffer)(SubtleCrypto.digest_String(Crypto.subtle(window.crypto()), "SHA-256", octets), fn(b) {
-                    if turn == mine {
-                        case browser.bytes(b) { 'some(o) -> say(if len(o) == 32 { hex(o) } else { "no hash" }); 'none -> say("no hash") }
-                    } else { () }
-                }, fn(_) { say("no hash") })
+                case Crypto.subtle(window.crypto()) {
+                    'none -> say("no hash over plain http")
+                    'some(subtle) -> Promise.then2(browser.ArrayBuffer)(SubtleCrypto.digest_String(subtle, "SHA-256", octets), fn(b) {
+                        if turn == mine {
+                            case browser.bytes(b) { 'some(o) -> say(if len(o) == 32 { hex(o) } else { "no hash" }); 'none -> say("no hash") }
+                        } else { () }
+                    }, fn(_) { say("no hash") })
+                }
             })
         }
     }

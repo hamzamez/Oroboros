@@ -124,8 +124,8 @@ AudioScheduledSourceNode.stop	undefined stop(optional double when = 0);	stop(whe
 AudioTimestamp	dictionary AudioTimestamp {};	interface AudioTimestamp {
 AudioTimestamp.contextTime	double contextTime;	contextTime?: number;
 AudioTimestamp.performanceTime	DOMHighResTimeStamp performanceTime;	performanceTime?: DOMHighResTimeStamp;
-AudioWorklet	interface AudioWorklet : Worklet {};	interface AudioWorklet extends Worklet {
-AudioWorkletNode	interface AudioWorkletNode : AudioNode {};	interface AudioWorkletNode extends AudioNode {
+AudioWorklet	[SecureContext] interface AudioWorklet : Worklet {};	interface AudioWorklet extends Worklet {
+AudioWorkletNode	[SecureContext] interface AudioWorkletNode : AudioNode {};	interface AudioWorkletNode extends AudioNode {
 AudioWorkletNode.new	constructor(BaseAudioContext context, DOMString name, optional AudioWorkletNodeOptions options = {});	new(context: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions): AudioWorkletNode;
 AudioWorkletNode.parameters	readonly attribute AudioParamMap parameters;	readonly parameters: AudioParamMap;
 AudioWorkletNode.port	readonly attribute MessagePort port;	readonly port: MessagePort;
@@ -145,7 +145,7 @@ BaseAudioContext.sampleRate	readonly attribute float sampleRate;	readonly sample
 BaseAudioContext.currentTime	readonly attribute double currentTime;	readonly currentTime: number;
 BaseAudioContext.listener	readonly attribute AudioListener listener;	readonly listener: AudioListener;
 BaseAudioContext.state	readonly attribute AudioContextState state;	readonly state: AudioContextState;
-BaseAudioContext.audioWorklet	readonly attribute AudioWorklet audioWorklet;	readonly audioWorklet: AudioWorklet;
+BaseAudioContext.audioWorklet	[SecureContext] readonly attribute AudioWorklet audioWorklet;	readonly audioWorklet: AudioWorklet;
 BaseAudioContext.onstatechange	attribute EventHandler onstatechange;	onstatechange: ((this: BaseAudioContext, ev: Event) => any) | null;
 BaseAudioContext.createAnalyser	AnalyserNode createAnalyser();	createAnalyser(): AnalyserNode;
 BaseAudioContext.createBiquadFilter	BiquadFilterNode createBiquadFilter();	createBiquadFilter(): BiquadFilterNode;

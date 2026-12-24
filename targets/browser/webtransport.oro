@@ -28,7 +28,7 @@ module browser/WebTransport {
     pub fn createUnidirectionalStream1(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions) (browser.Promise(browser.WebTransportSendStream)) { host expr "${self}.createUnidirectionalStream(${options})" }
     pub fn incomingUnidirectionalStreams(self ∈ browser.WebTransport) (browser.ReadableStream) { host expr "${self}.incomingUnidirectionalStreams" }
     pub fn createSendGroup(self ∈ browser.WebTransport) (browser.WebTransportSendGroup) { host expr "${self}.createSendGroup()" }
-    pub fn supportsReliableOnly() (Bool) { host expr "WebTransport.supportsReliableOnly" }
+    pub fn supportsReliableOnly() (Option(Bool)) { host expr "(typeof WebTransport === \"undefined\" ? null : WebTransport.supportsReliableOnly)" }
 }
 
 module browser/WebTransportBidirectionalStream {
@@ -105,9 +105,10 @@ module browser/WebTransportDatagramsWritable {
 }
 
 module browser/WebTransportError {
-    pub fn new() (browser.WebTransportError) { host expr "new WebTransportError()" }
-    pub fn new1(message ∈ String) (browser.WebTransportError) { host expr "new WebTransportError(${message})" }
-    pub fn new2(message ∈ String, options ∈ browser.WebTransportErrorOptions) (browser.WebTransportError) { host expr "new WebTransportError(${message}, ${options})" }
+    use result
+    pub fn new() (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError()" }
+    pub fn new1(message ∈ String) (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError(${message})" }
+    pub fn new2(message ∈ String, options ∈ browser.WebTransportErrorOptions) (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError(${message}, ${options})" }
     pub fn source(self ∈ browser.WebTransportError) (browser.WebTransportErrorSource) { host expr "${self}.source" }
     pub fn streamErrorCode(self ∈ browser.WebTransportError) (Option(0..2^32-1)) { host expr "${self}.streamErrorCode" }
 }

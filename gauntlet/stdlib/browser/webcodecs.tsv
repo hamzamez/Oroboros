@@ -25,7 +25,7 @@ AudioDataInit.timestamp	required [EnforceRange] long long timestamp;	timestamp: 
 AudioDataInit.data	required AllowSharedBufferSource data;	data: AllowSharedBufferSource;
 AudioDataInit.transfer	sequence<ArrayBuffer> transfer = [];	transfer?: ArrayBuffer[];
 AudioDataOutputCallback	callback AudioDataOutputCallback = undefined (AudioData output);	interface AudioDataOutputCallback {
-AudioDecoder	interface AudioDecoder : EventTarget {};	interface AudioDecoder extends EventTarget {
+AudioDecoder	[SecureContext] interface AudioDecoder : EventTarget {};	interface AudioDecoder extends EventTarget {
 AudioDecoder.new	constructor(AudioDecoderInit init);	new(init: AudioDecoderInit): AudioDecoder;
 AudioDecoder.state	readonly attribute CodecState state;	readonly state: CodecState;
 AudioDecoder.decodeQueueSize	readonly attribute unsigned long decodeQueueSize;	readonly decodeQueueSize: number;
@@ -47,7 +47,7 @@ AudioDecoderInit.error	required WebCodecsErrorCallback error;	error: WebCodecsEr
 AudioDecoderSupport	dictionary AudioDecoderSupport {};	interface AudioDecoderSupport {
 AudioDecoderSupport.supported	boolean supported;	supported?: boolean;
 AudioDecoderSupport.config	AudioDecoderConfig config;	config?: AudioDecoderConfig;
-AudioEncoder	interface AudioEncoder : EventTarget {};	interface AudioEncoder extends EventTarget {
+AudioEncoder	[SecureContext] interface AudioEncoder : EventTarget {};	interface AudioEncoder extends EventTarget {
 AudioEncoder.new	constructor(AudioEncoderInit init);	new(init: AudioEncoderInit): AudioEncoder;
 AudioEncoder.state	readonly attribute CodecState state;	readonly state: CodecState;
 AudioEncoder.encodeQueueSize	readonly attribute unsigned long encodeQueueSize;	readonly encodeQueueSize: number;
@@ -116,7 +116,7 @@ ImageDecodeOptions.completeFramesOnly	boolean completeFramesOnly = true;	complet
 ImageDecodeResult	dictionary ImageDecodeResult {};	interface ImageDecodeResult {
 ImageDecodeResult.image	required VideoFrame image;	image: VideoFrame;
 ImageDecodeResult.complete	required boolean complete;	complete: boolean;
-ImageDecoder	interface ImageDecoder {};	interface ImageDecoder {
+ImageDecoder	[SecureContext] interface ImageDecoder {};	interface ImageDecoder {
 ImageDecoder.new	constructor(ImageDecoderInit init);	new(init: ImageDecoderInit): ImageDecoder;
 ImageDecoder.type	readonly attribute DOMString type;	readonly type: string;
 ImageDecoder.complete	readonly attribute boolean complete;	readonly complete: boolean;
@@ -134,12 +134,12 @@ ImageDecoderInit.desiredWidth	unsigned long desiredWidth;	desiredWidth?: number;
 ImageDecoderInit.desiredHeight	unsigned long desiredHeight;	desiredHeight?: number;
 ImageDecoderInit.preferAnimation	boolean preferAnimation;	preferAnimation?: boolean;
 ImageDecoderInit.transfer	sequence<ArrayBuffer> transfer = [];	transfer?: ArrayBuffer[];
-ImageTrack	interface ImageTrack {};	interface ImageTrack {
+ImageTrack	[SecureContext] interface ImageTrack {};	interface ImageTrack {
 ImageTrack.animated	readonly attribute boolean animated;	readonly animated: boolean;
 ImageTrack.frameCount	readonly attribute unsigned long frameCount;	readonly frameCount: number;
 ImageTrack.repetitionCount	readonly attribute unrestricted float repetitionCount;	readonly repetitionCount: number;
 ImageTrack.selected	attribute boolean selected;	selected: boolean;
-ImageTrackList	interface ImageTrackList {};	interface ImageTrackList {
+ImageTrackList	[SecureContext] interface ImageTrackList {};	interface ImageTrackList {
 ImageTrackList.ready	readonly attribute Promise<undefined> ready;	readonly ready: Promise<void>;
 ImageTrackList.length	readonly attribute unsigned long length;	readonly length: number;
 ImageTrackList.selectedIndex	readonly attribute long selectedIndex;	readonly selectedIndex: number;
@@ -163,7 +163,7 @@ VideoColorSpaceInit.primaries	VideoColorPrimaries? primaries = null;	primaries?:
 VideoColorSpaceInit.transfer	VideoTransferCharacteristics? transfer = null;	transfer?: VideoTransferCharacteristics | null;
 VideoColorSpaceInit.matrix	VideoMatrixCoefficients? matrix = null;	matrix?: VideoMatrixCoefficients | null;
 VideoColorSpaceInit.fullRange	boolean? fullRange = null;	fullRange?: boolean | null;
-VideoDecoder	interface VideoDecoder : EventTarget {};	interface VideoDecoder extends EventTarget {
+VideoDecoder	[SecureContext] interface VideoDecoder : EventTarget {};	interface VideoDecoder extends EventTarget {
 VideoDecoder.new	constructor(VideoDecoderInit init);	new(init: VideoDecoderInit): VideoDecoder;
 VideoDecoder.state	readonly attribute CodecState state;	readonly state: CodecState;
 VideoDecoder.decodeQueueSize	readonly attribute unsigned long decodeQueueSize;	readonly decodeQueueSize: number;
@@ -190,7 +190,7 @@ VideoDecoderInit.error	required WebCodecsErrorCallback error;	error: WebCodecsEr
 VideoDecoderSupport	dictionary VideoDecoderSupport {};	interface VideoDecoderSupport {
 VideoDecoderSupport.supported	boolean supported;	supported?: boolean;
 VideoDecoderSupport.config	VideoDecoderConfig config;	config?: VideoDecoderConfig;
-VideoEncoder	interface VideoEncoder : EventTarget {};	interface VideoEncoder extends EventTarget {
+VideoEncoder	[SecureContext] interface VideoEncoder : EventTarget {};	interface VideoEncoder extends EventTarget {
 VideoEncoder.new	constructor(VideoEncoderInit init);	new(init: VideoEncoderInit): VideoEncoder;
 VideoEncoder.state	readonly attribute CodecState state;	readonly state: CodecState;
 VideoEncoder.encodeQueueSize	readonly attribute unsigned long encodeQueueSize;	readonly encodeQueueSize: number;

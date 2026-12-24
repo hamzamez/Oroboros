@@ -56,9 +56,16 @@ fn picture(film ∈ browser.HTMLVideoElement, c ∈ browser.HTMLCanvasElement) (
 }
 
 fn open(film ∈ browser.HTMLVideoElement) () {
+    case Navigator.mediaDevices(window.navigator()) {
+        'none -> say("state", "no page has the camera over plain http")
+        'some(devices) -> show(film, devices)
+    }
+}
+
+fn show(film ∈ browser.HTMLVideoElement, devices ∈ browser.MediaDevices) () {
     ask = MediaStreamConstraints.new()
     MediaStreamConstraints.set_video(ask, true)
-    p = MediaDevices.getUserMedia1(Navigator.mediaDevices(window.navigator()), ask)
+    p = MediaDevices.getUserMedia1(devices, ask)
     `Promise.then2`(browser.MediaStream)(p, fn(s) {
         HTMLMediaElement.set_srcObject(film, s)
         t = MediaStream.getVideoTracks(s)

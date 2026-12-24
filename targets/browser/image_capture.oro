@@ -7,7 +7,8 @@ module browser/FillLightMode {
 }
 
 module browser/ImageCapture {
-    pub fn new(videoTrack ∈ browser.MediaStreamTrack) (browser.ImageCapture) { host expr "new ImageCapture(${videoTrack})" }
+    use result
+    pub fn new(videoTrack ∈ browser.MediaStreamTrack) (result.Result(browser.ImageCapture, js.Error)) throws { host expr "new ImageCapture(${videoTrack})" }
     pub fn takePhoto(self ∈ browser.ImageCapture) (browser.Promise(browser.Blob)) { host expr "${self}.takePhoto()" }
     pub fn takePhoto1(self ∈ browser.ImageCapture, photoSettings ∈ browser.PhotoSettings) (browser.Promise(browser.Blob)) { host expr "${self}.takePhoto(${photoSettings})" }
     pub fn getPhotoCapabilities(self ∈ browser.ImageCapture) (browser.Promise(browser.PhotoCapabilities)) { host expr "${self}.getPhotoCapabilities()" }

@@ -85,6 +85,7 @@ module browser/MouseEventInit {
 }
 
 module browser/PointerEvent {
+    use result
     pub fn new(type ∈ String) (browser.PointerEvent) { host expr "new PointerEvent(${type})" }
     pub fn new2(type ∈ String, eventInitDict ∈ browser.PointerEventInit) (browser.PointerEvent) { host expr "new PointerEvent(${type}, ${eventInitDict})" }
     pub fn pointerId(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.pointerId" }
@@ -100,7 +101,7 @@ module browser/PointerEvent {
     pub fn pointerType(self ∈ browser.PointerEvent) (String) { host expr "${self}.pointerType" }
     pub fn isPrimary(self ∈ browser.PointerEvent) (Bool) { host expr "${self}.isPrimary" }
     pub fn persistentDeviceId(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.persistentDeviceId" }
-    pub fn getCoalescedEvents(self ∈ browser.PointerEvent) (r ∈ Array(browser.PointerEvent)) ensure r ↦ _ { host expr "${self}.getCoalescedEvents()" }
+    pub fn getCoalescedEvents(self ∈ browser.PointerEvent) (r ∈ result.Result(Array(browser.PointerEvent), js.Error)) throws ensure r ↦ _ { host expr "${self}.getCoalescedEvents()" }
     pub fn getPredictedEvents(self ∈ browser.PointerEvent) (r ∈ Array(browser.PointerEvent)) ensure r ↦ _ { host expr "${self}.getPredictedEvents()" }
 }
 

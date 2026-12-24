@@ -18,10 +18,10 @@ Algorithm.name	required DOMString name;	name: string;
 AlgorithmIdentifier	typedef (object or DOMString) AlgorithmIdentifier;	type AlgorithmIdentifier = Algorithm | string;
 BigInteger	typedef Uint8Array BigInteger;	type BigInteger = Uint8Array<ArrayBuffer>;
 Crypto	interface Crypto {};	interface Crypto {
-Crypto.subtle	readonly attribute SubtleCrypto subtle;	readonly subtle: SubtleCrypto;
+Crypto.subtle	[SecureContext] readonly attribute SubtleCrypto subtle;	readonly subtle: SubtleCrypto;
 Crypto.getRandomValues	ArrayBufferView getRandomValues(ArrayBufferView array);	getRandomValues<T extends Exclude<BufferSource, ArrayBuffer>>(array: T): T;
-Crypto.randomUUID	DOMString randomUUID();	randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
-CryptoKey	interface CryptoKey {};	interface CryptoKey {
+Crypto.randomUUID	[SecureContext] DOMString randomUUID();	randomUUID(): `${string}-${string}-${string}-${string}-${string}`;
+CryptoKey	[SecureContext] interface CryptoKey {};	interface CryptoKey {
 CryptoKey.type	readonly attribute KeyType type;	readonly type: KeyType;
 CryptoKey.extractable	readonly attribute boolean extractable;	readonly extractable: boolean;
 CryptoKey.algorithm	readonly attribute object algorithm;	readonly algorithm: KeyAlgorithm;
@@ -100,7 +100,7 @@ RsaOtherPrimesInfo.d	DOMString d;	d?: string;
 RsaOtherPrimesInfo.t	DOMString t;	t?: string;
 RsaPssParams	dictionary RsaPssParams : Algorithm {};	interface RsaPssParams extends Algorithm {
 RsaPssParams.saltLength	required [EnforceRange] unsigned long saltLength;	saltLength: number;
-SubtleCrypto	interface SubtleCrypto {};	interface SubtleCrypto {
+SubtleCrypto	[SecureContext] interface SubtleCrypto {};	interface SubtleCrypto {
 SubtleCrypto.encrypt	Promise<ArrayBuffer> encrypt(AlgorithmIdentifier algorithm, CryptoKey key, BufferSource data);	encrypt(algorithm: AlgorithmIdentifier | RsaOaepParams | AesCtrParams | AesCbcParams | AesGcmParams, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
 SubtleCrypto.decrypt	Promise<ArrayBuffer> decrypt(AlgorithmIdentifier algorithm, CryptoKey key, BufferSource data);	decrypt(algorithm: AlgorithmIdentifier | RsaOaepParams | AesCtrParams | AesCbcParams | AesGcmParams, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
 SubtleCrypto.sign	Promise<ArrayBuffer> sign(AlgorithmIdentifier algorithm, CryptoKey key, BufferSource data);	sign(algorithm: AlgorithmIdentifier | RsaPssParams | EcdsaParams, key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;

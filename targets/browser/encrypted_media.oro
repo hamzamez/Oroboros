@@ -18,7 +18,8 @@ module browser/MediaEncryptedEventInit {
 }
 
 module browser/MediaKeyMessageEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.MediaKeyMessageEventInit) (browser.MediaKeyMessageEvent) { host expr "new MediaKeyMessageEvent(${type}, ${eventInitDict})" }
+    use result
+    pub fn new(type ∈ String, eventInitDict ∈ browser.MediaKeyMessageEventInit) (result.Result(browser.MediaKeyMessageEvent, js.Error)) throws { host expr "new MediaKeyMessageEvent(${type}, ${eventInitDict})" }
     pub fn messageType(self ∈ browser.MediaKeyMessageEvent) (browser.MediaKeyMessageType) { host expr "${self}.messageType" }
     pub fn message(self ∈ browser.MediaKeyMessageEvent) (browser.ArrayBuffer) { host expr "${self}.message" }
 }

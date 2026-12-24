@@ -19,7 +19,8 @@ module browser/SpeechGrammarList {
 }
 
 module browser/SpeechRecognition {
-    pub fn new() (browser.SpeechRecognition) { host expr "new SpeechRecognition()" }
+    use result
+    pub fn new() (result.Result(browser.SpeechRecognition, js.Error)) throws { host expr "new SpeechRecognition()" }
     pub fn grammars(self ∈ browser.SpeechRecognition) (browser.SpeechGrammarList) { host expr "${self}.grammars" }
     pub fn set_grammars(self ∈ browser.SpeechRecognition, value ∈ browser.SpeechGrammarList) () { host stmt "${self}.grammars = ${value}" }
     pub fn lang(self ∈ browser.SpeechRecognition) (String) { host expr "${self}.lang" }
@@ -40,8 +41,8 @@ module browser/SpeechRecognition {
     pub fn start1(self ∈ browser.SpeechRecognition, audioTrack ∈ browser.MediaStreamTrack) () { host stmt "${self}.start(${audioTrack})" }
     pub fn stop(self ∈ browser.SpeechRecognition) () { host stmt "${self}.stop()" }
     pub fn abort(self ∈ browser.SpeechRecognition) () { host stmt "${self}.abort()" }
-    pub fn available(options ∈ browser.SpeechRecognitionOptions) (browser.Promise(browser.SpeechRecognitionAvailabilityStatus)) { host expr "SpeechRecognition.available(${options})" }
-    pub fn install(options ∈ browser.SpeechRecognitionOptions) (browser.Promise(Bool)) { host expr "SpeechRecognition.install(${options})" }
+    pub fn available(options ∈ browser.SpeechRecognitionOptions) (result.Result(browser.Promise(browser.SpeechRecognitionAvailabilityStatus), js.Error)) throws { host expr "SpeechRecognition.available(${options})" }
+    pub fn install(options ∈ browser.SpeechRecognitionOptions) (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "SpeechRecognition.install(${options})" }
     pub fn set_onaudiostart(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onaudiostart = ${value}" }
     pub fn set_onaudiostart_null(self ∈ browser.SpeechRecognition) () { host stmt "${self}.onaudiostart = null" }
     pub fn set_onsoundstart(self ∈ browser.SpeechRecognition, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsoundstart = ${value}" }
@@ -90,7 +91,8 @@ module browser/SpeechRecognitionErrorCode {
 }
 
 module browser/SpeechRecognitionErrorEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionErrorEventInit) (browser.SpeechRecognitionErrorEvent) { host expr "new SpeechRecognitionErrorEvent(${type}, ${eventInitDict})" }
+    use result
+    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionErrorEventInit) (result.Result(browser.SpeechRecognitionErrorEvent, js.Error)) throws { host expr "new SpeechRecognitionErrorEvent(${type}, ${eventInitDict})" }
     pub fn error(self ∈ browser.SpeechRecognitionErrorEvent) (browser.SpeechRecognitionErrorCode) { host expr "${self}.error" }
     pub fn message(self ∈ browser.SpeechRecognitionErrorEvent) (String) { host expr "${self}.message" }
 }
@@ -104,7 +106,8 @@ module browser/SpeechRecognitionErrorEventInit {
 }
 
 module browser/SpeechRecognitionEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionEventInit) (browser.SpeechRecognitionEvent) { host expr "new SpeechRecognitionEvent(${type}, ${eventInitDict})" }
+    use result
+    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionEventInit) (result.Result(browser.SpeechRecognitionEvent, js.Error)) throws { host expr "new SpeechRecognitionEvent(${type}, ${eventInitDict})" }
     pub fn resultIndex(self ∈ browser.SpeechRecognitionEvent) (0..2^32-1) { host expr "${self}.resultIndex" }
     pub fn results(self ∈ browser.SpeechRecognitionEvent) (browser.SpeechRecognitionResultList) { host expr "${self}.results" }
 }
@@ -128,8 +131,9 @@ module browser/SpeechRecognitionOptions {
 }
 
 module browser/SpeechRecognitionPhrase {
-    pub fn new(phrase ∈ String) (browser.SpeechRecognitionPhrase) { host expr "new SpeechRecognitionPhrase(${phrase})" }
-    pub fn new2(phrase ∈ String, boost ∈ F64) (browser.SpeechRecognitionPhrase) { host expr "new SpeechRecognitionPhrase(${phrase}, ${boost})" }
+    use result
+    pub fn new(phrase ∈ String) (result.Result(browser.SpeechRecognitionPhrase, js.Error)) throws { host expr "new SpeechRecognitionPhrase(${phrase})" }
+    pub fn new2(phrase ∈ String, boost ∈ F64) (result.Result(browser.SpeechRecognitionPhrase, js.Error)) throws { host expr "new SpeechRecognitionPhrase(${phrase}, ${boost})" }
     pub fn phrase(self ∈ browser.SpeechRecognitionPhrase) (String) { host expr "${self}.phrase" }
     pub fn boost(self ∈ browser.SpeechRecognitionPhrase) (F64) { host expr "${self}.boost" }
 }

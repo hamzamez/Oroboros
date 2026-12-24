@@ -1,6 +1,6 @@
-WakeLock	interface WakeLock {};	interface WakeLock {
+WakeLock	[SecureContext] interface WakeLock {};	interface WakeLock {
 WakeLock.request	Promise<WakeLockSentinel> request(optional WakeLockType type = "screen");	request(type?: WakeLockType): Promise<WakeLockSentinel>;
-WakeLockSentinel	interface WakeLockSentinel : EventTarget {};	interface WakeLockSentinel extends EventTarget {
+WakeLockSentinel	[SecureContext] interface WakeLockSentinel : EventTarget {};	interface WakeLockSentinel extends EventTarget {
 WakeLockSentinel.released	readonly attribute boolean released;	readonly released: boolean;
 WakeLockSentinel.type	readonly attribute WakeLockType type;	readonly type: WakeLockType;
 WakeLockSentinel.release	Promise<undefined> release();	release(): Promise<void>;

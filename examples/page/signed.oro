@@ -58,7 +58,13 @@ fn unhex(s ∈ String) (Option(Array(0..255))) {
 }
 
 fn check(message ∈ String, secret ∈ String, signature ∈ Array(0..255)) () {
-    subtle = Crypto.subtle(window.crypto())
+    case Crypto.subtle(window.crypto()) {
+        'none -> say("cannot be checked over plain http")
+        'some(subtle) -> check_by(subtle, message, secret, signature)
+    }
+}
+
+fn check_by(subtle ∈ browser.SubtleCrypto, message ∈ String, secret ∈ String, signature ∈ Array(0..255)) () {
     of = HmacImportParams.new("SHA-256", "HMAC")
     Promise.then2(browser.CryptoKey)(SubtleCrypto.importKey(subtle, KeyFormat.raw(), octets(secret), of, false, array { KeyUsage.verify() }), fn(k) {
         Promise.then2(Bool)(SubtleCrypto.verify_String(subtle, "HMAC", k, signature, octets(message)), fn(yes) {

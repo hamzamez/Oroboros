@@ -93,3 +93,8 @@ HTMLScriptElement.supports pure	HTMLScriptElement.supports("module")	true
 DOMImplementation.hasFeature pure	document.implementation.hasFeature()	true
 Document.open3 throws	document.open("http://[", "a", "")	SyntaxError
 document.open3 throws	document.open("http://[", "a", "")	SyntaxError
+DOMTokenList.add throws	document.createElement("p").classList.add("a", "b c")	InvalidCharacterError
+DOMTokenList.remove throws	document.createElement("p").classList.remove("a b")	InvalidCharacterError
+DOMTokenList.toggle throws	document.createElement("p").classList.toggle("")	SyntaxError
+DOMTokenList.toggle2 throws	document.createElement("p").classList.toggle("", true)	SyntaxError
+DOMTokenList.replace throws	document.createElement("p").classList.replace("a", "b c")	InvalidCharacterError

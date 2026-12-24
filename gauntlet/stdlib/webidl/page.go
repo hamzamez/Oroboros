@@ -138,11 +138,20 @@ func (d *Def) Text() string {
 		}
 		return s + " };"
 	}
-	ext := "" // said where a window has it not by its name
+	var exts []string // said where a window has it not by its name, or has it in a secure context alone
 	if d.Kind == "interface" && !(&Def{Kind: d.Kind, Exts: d.Exts}).hasName() {
-		if ext = "[LegacyNoInterfaceObject] "; !strings.Contains(d.Exts, "LegacyNoInterfaceObject") {
-			ext = "[" + anyExposed.FindString(d.Exts) + "] "
+		if strings.Contains(d.Exts, "LegacyNoInterfaceObject") {
+			exts = append(exts, "LegacyNoInterfaceObject")
+		} else {
+			exts = append(exts, anyExposed.FindString(d.Exts))
 		}
+	}
+	if d.Secure() {
+		exts = append(exts, "SecureContext")
+	}
+	ext := ""
+	if len(exts) > 0 {
+		ext = "[" + strings.Join(exts, ", ") + "] "
 	}
 	return ext + d.Kind + " " + d.Name + " " + up + "{};"
 }
@@ -203,6 +212,10 @@ func declaration(c Call, iface, self string) string {
 		}
 	}
 	r := res(c.Res)
+	throws := ""
+	if c.Throws {
+		r, throws = "result.Result("+r+", js.Error)", " throws"
+	}
 	switch {
 	case c.Res.New:
 		r = "r ∈ " + r
@@ -228,7 +241,15 @@ func declaration(c Call, iface, self string) string {
 	for _, p := range c.Params {
 		form = strings.ReplaceAll(form, "${"+p.Name+"}", "${"+strings.Trim(q(p.Name), "`")+"}")
 	}
-	return fmt.Sprintf("pub fn %s(%s) %s%s%s { host %s %q }", q(c.Name), strings.Join(ps, ", "), r, pure, ensure, kind, form)
+	return fmt.Sprintf("pub fn %s(%s) %s%s%s%s { host %s %q }", q(c.Name), strings.Join(ps, ", "), r, throws, pure, ensure, kind, form)
+}
+
+// uses is what a module whose calls may throw reads.
+func uses(body string) string {
+	if strings.Contains(body, "result.Result(") {
+		return "    use result\n"
+	}
+	return ""
 }
 
 // below says every member of a is one of b.
@@ -350,6 +371,7 @@ func groups(ms []Member) (out [][]Member) {
 // prelude is what every declaration stands on: what a page's `any` is, and a promise.
 const prelude = `axiom Any ⊆ browser.Value
 axiom browser.DOMException ⊆ js.Error
+axiom js.Error ⊆ browser.Interface
 module browser {
     // VALUE is what the standards call any: whatever a page can hold. Each set is below it, and a member of it is asked what it is: an interface's by its prototype, as.
     pub set Value = host "any"
@@ -554,9 +576,8 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 						continue
 					}
 					fine = true
-					if !c.Stmt && !m.Params[0].Required {
-						c.Form = "(" + c.Form + " ?? null)"
-					}
+					c.Loose = !c.Stmt && !m.Params[0].Required
+					c.answered()
 					judge(c, pg.TS.Of(n, m.Name, false))
 					line(declaration(c, n, "self"))
 				}
@@ -628,6 +649,7 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 						pg.weaker(&c, ls)
 						judge(c, ls)
 					}
+					c.answered()
 					line(declaration(c, n, self))
 					if n == "Window" || n == "Document" {
 						c.Form = strings.ReplaceAll(c.Form, "${self}", strings.ToLower(n))
@@ -644,13 +666,13 @@ func (pg *Page) Draft() (files, rows map[string]string, walls map[string]int, na
 			fmt.Fprintf(&axioms, "    axiom %s ⊆ Interface\n", n)
 		}
 		if body.Len() > 0 {
-			fmt.Fprintf(at(text, f), "module browser/%s {\n%s}\n\n", n, body.String())
+			fmt.Fprintf(at(text, f), "module browser/%s {\n%s%s}\n\n", n, uses(body.String()), body.String())
 		}
 	}
 	files, rows = map[string]string{"sets": prelude + sets.String() + axioms.String() + "}\n"}, map[string]string{}
 	for f, b := range text {
 		if files[f] = b.String(); f == "window" || f == "document" {
-			files[f] = "module browser/" + f + " {\n" + b.String() + "}\n"
+			files[f] = "module browser/" + f + " {\n" + uses(files[f]) + files[f] + "}\n"
 		}
 	}
 	for f, b := range evidence {

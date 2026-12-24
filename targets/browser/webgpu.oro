@@ -199,16 +199,16 @@ module browser/GPUBufferMapState {
 }
 
 module browser/GPUBufferUsage {
-    pub fn MAP_READ() (0x0001..0x0001) pure { host expr "GPUBufferUsage.MAP_READ" }
-    pub fn MAP_WRITE() (0x0002..0x0002) pure { host expr "GPUBufferUsage.MAP_WRITE" }
-    pub fn COPY_SRC() (0x0004..0x0004) pure { host expr "GPUBufferUsage.COPY_SRC" }
-    pub fn COPY_DST() (0x0008..0x0008) pure { host expr "GPUBufferUsage.COPY_DST" }
-    pub fn INDEX() (0x0010..0x0010) pure { host expr "GPUBufferUsage.INDEX" }
-    pub fn VERTEX() (0x0020..0x0020) pure { host expr "GPUBufferUsage.VERTEX" }
-    pub fn UNIFORM() (0x0040..0x0040) pure { host expr "GPUBufferUsage.UNIFORM" }
-    pub fn STORAGE() (0x0080..0x0080) pure { host expr "GPUBufferUsage.STORAGE" }
-    pub fn INDIRECT() (0x0100..0x0100) pure { host expr "GPUBufferUsage.INDIRECT" }
-    pub fn QUERY_RESOLVE() (0x0200..0x0200) pure { host expr "GPUBufferUsage.QUERY_RESOLVE" }
+    pub fn MAP_READ() (0x0001..0x0001) pure { host expr "0x0001" }
+    pub fn MAP_WRITE() (0x0002..0x0002) pure { host expr "0x0002" }
+    pub fn COPY_SRC() (0x0004..0x0004) pure { host expr "0x0004" }
+    pub fn COPY_DST() (0x0008..0x0008) pure { host expr "0x0008" }
+    pub fn INDEX() (0x0010..0x0010) pure { host expr "0x0010" }
+    pub fn VERTEX() (0x0020..0x0020) pure { host expr "0x0020" }
+    pub fn UNIFORM() (0x0040..0x0040) pure { host expr "0x0040" }
+    pub fn STORAGE() (0x0080..0x0080) pure { host expr "0x0080" }
+    pub fn INDIRECT() (0x0100..0x0100) pure { host expr "0x0100" }
+    pub fn QUERY_RESOLVE() (0x0200..0x0200) pure { host expr "0x0200" }
 }
 
 module browser/GPUCanvasAlphaMode {
@@ -265,11 +265,11 @@ module browser/GPUColorTargetState {
 }
 
 module browser/GPUColorWrite {
-    pub fn RED() (0x1..0x1) pure { host expr "GPUColorWrite.RED" }
-    pub fn GREEN() (0x2..0x2) pure { host expr "GPUColorWrite.GREEN" }
-    pub fn BLUE() (0x4..0x4) pure { host expr "GPUColorWrite.BLUE" }
-    pub fn ALPHA() (0x8..0x8) pure { host expr "GPUColorWrite.ALPHA" }
-    pub fn ALL() (0xF..0xF) pure { host expr "GPUColorWrite.ALL" }
+    pub fn RED() (0x1..0x1) pure { host expr "0x1" }
+    pub fn GREEN() (0x2..0x2) pure { host expr "0x2" }
+    pub fn BLUE() (0x4..0x4) pure { host expr "0x4" }
+    pub fn ALPHA() (0x8..0x8) pure { host expr "0x8" }
+    pub fn ALL() (0xF..0xF) pure { host expr "0xF" }
 }
 
 module browser/GPUCommandBuffer {
@@ -587,7 +587,8 @@ module browser/GPUIndexFormat {
 }
 
 module browser/GPUInternalError {
-    pub fn new(message ∈ String) (browser.GPUInternalError) { host expr "new GPUInternalError(${message})" }
+    use result
+    pub fn new(message ∈ String) (result.Result(browser.GPUInternalError, js.Error)) throws { host expr "new GPUInternalError(${message})" }
 }
 
 module browser/GPULoadOp {
@@ -596,8 +597,8 @@ module browser/GPULoadOp {
 }
 
 module browser/GPUMapMode {
-    pub fn READ() (0x0001..0x0001) pure { host expr "GPUMapMode.READ" }
-    pub fn WRITE() (0x0002..0x0002) pure { host expr "GPUMapMode.WRITE" }
+    pub fn READ() (0x0001..0x0001) pure { host expr "0x0001" }
+    pub fn WRITE() (0x0002..0x0002) pure { host expr "0x0002" }
 }
 
 module browser/GPUMipmapFilterMode {
@@ -640,7 +641,8 @@ module browser/GPUOrigin3DDict {
 }
 
 module browser/GPUOutOfMemoryError {
-    pub fn new(message ∈ String) (browser.GPUOutOfMemoryError) { host expr "new GPUOutOfMemoryError(${message})" }
+    use result
+    pub fn new(message ∈ String) (result.Result(browser.GPUOutOfMemoryError, js.Error)) throws { host expr "new GPUOutOfMemoryError(${message})" }
 }
 
 module browser/GPUPipelineDescriptorBase {
@@ -651,8 +653,9 @@ module browser/GPUPipelineDescriptorBase {
 }
 
 module browser/GPUPipelineError {
-    pub fn new(message ∈ String) (browser.GPUPipelineError) { host expr "new GPUPipelineError(${message})" }
-    pub fn new2(message ∈ String, options ∈ browser.GPUPipelineErrorInit) (browser.GPUPipelineError) { host expr "new GPUPipelineError(${message}, ${options})" }
+    use result
+    pub fn new(message ∈ String) (result.Result(browser.GPUPipelineError, js.Error)) throws { host expr "new GPUPipelineError(${message})" }
+    pub fn new2(message ∈ String, options ∈ browser.GPUPipelineErrorInit) (result.Result(browser.GPUPipelineError, js.Error)) throws { host expr "new GPUPipelineError(${message}, ${options})" }
     pub fn reason(self ∈ browser.GPUPipelineError) (browser.GPUPipelineErrorReason) { host expr "${self}.reason" }
 }
 
@@ -1027,9 +1030,9 @@ module browser/GPUShaderModuleDescriptor {
 }
 
 module browser/GPUShaderStage {
-    pub fn VERTEX() (0x1..0x1) pure { host expr "GPUShaderStage.VERTEX" }
-    pub fn FRAGMENT() (0x2..0x2) pure { host expr "GPUShaderStage.FRAGMENT" }
-    pub fn COMPUTE() (0x4..0x4) pure { host expr "GPUShaderStage.COMPUTE" }
+    pub fn VERTEX() (0x1..0x1) pure { host expr "0x1" }
+    pub fn FRAGMENT() (0x2..0x2) pure { host expr "0x2" }
+    pub fn COMPUTE() (0x4..0x4) pure { host expr "0x4" }
 }
 
 module browser/GPUStencilFaceState {
@@ -1320,12 +1323,12 @@ module browser/GPUTextureSampleType {
 }
 
 module browser/GPUTextureUsage {
-    pub fn COPY_SRC() (0x01..0x01) pure { host expr "GPUTextureUsage.COPY_SRC" }
-    pub fn COPY_DST() (0x02..0x02) pure { host expr "GPUTextureUsage.COPY_DST" }
-    pub fn TEXTURE_BINDING() (0x04..0x04) pure { host expr "GPUTextureUsage.TEXTURE_BINDING" }
-    pub fn STORAGE_BINDING() (0x08..0x08) pure { host expr "GPUTextureUsage.STORAGE_BINDING" }
-    pub fn RENDER_ATTACHMENT() (0x10..0x10) pure { host expr "GPUTextureUsage.RENDER_ATTACHMENT" }
-    pub fn TRANSIENT_ATTACHMENT() (0x20..0x20) pure { host expr "GPUTextureUsage.TRANSIENT_ATTACHMENT" }
+    pub fn COPY_SRC() (0x01..0x01) pure { host expr "0x01" }
+    pub fn COPY_DST() (0x02..0x02) pure { host expr "0x02" }
+    pub fn TEXTURE_BINDING() (0x04..0x04) pure { host expr "0x04" }
+    pub fn STORAGE_BINDING() (0x08..0x08) pure { host expr "0x08" }
+    pub fn RENDER_ATTACHMENT() (0x10..0x10) pure { host expr "0x10" }
+    pub fn TRANSIENT_ATTACHMENT() (0x20..0x20) pure { host expr "0x20" }
 }
 
 module browser/GPUTextureView {
@@ -1365,7 +1368,8 @@ module browser/GPUTextureViewDimension {
 }
 
 module browser/GPUUncapturedErrorEvent {
-    pub fn new(type ∈ String, gpuUncapturedErrorEventInitDict ∈ browser.GPUUncapturedErrorEventInit) (browser.GPUUncapturedErrorEvent) { host expr "new GPUUncapturedErrorEvent(${type}, ${gpuUncapturedErrorEventInitDict})" }
+    use result
+    pub fn new(type ∈ String, gpuUncapturedErrorEventInitDict ∈ browser.GPUUncapturedErrorEventInit) (result.Result(browser.GPUUncapturedErrorEvent, js.Error)) throws { host expr "new GPUUncapturedErrorEvent(${type}, ${gpuUncapturedErrorEventInitDict})" }
     pub fn error(self ∈ browser.GPUUncapturedErrorEvent) (browser.GPUError) { host expr "${self}.error" }
 }
 
@@ -1376,7 +1380,8 @@ module browser/GPUUncapturedErrorEventInit {
 }
 
 module browser/GPUValidationError {
-    pub fn new(message ∈ String) (browser.GPUValidationError) { host expr "new GPUValidationError(${message})" }
+    use result
+    pub fn new(message ∈ String) (result.Result(browser.GPUValidationError, js.Error)) throws { host expr "new GPUValidationError(${message})" }
 }
 
 module browser/GPUVertexAttribute {

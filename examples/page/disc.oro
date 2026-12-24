@@ -65,16 +65,19 @@ fn context() (Option(browser.GPUCanvasContext)) {
 export fn main() {
     case context() {
         'none -> say("no WebGPU here")
-        'some(_) -> Promise.then2(browser.Value)(GPU.requestAdapter(Navigator.gpu(window.navigator())), fn(v) {
-            case `browser.as`(browser.GPUAdapter)(v) {
-                'none -> say("no adapter")
-                'some(a) -> Promise.then2(browser.GPUDevice)(GPUAdapter.requestDevice(a), fn(d) {
-                    case context() {
-                        'none -> ()
-                        'some(c) -> paint(d, c, GPU.getPreferredCanvasFormat(Navigator.gpu(window.navigator())))
-                    }
-                }, fn(_) { say("no device") })
-            }
-        }, fn(_) { say("no adapter") })
+        'some(_) -> case Navigator.gpu(window.navigator()) {
+            'none -> say("no WebGPU here")
+            'some(g) -> Promise.then2(browser.Value)(GPU.requestAdapter(g), fn(v) {
+                case `browser.as`(browser.GPUAdapter)(v) {
+                    'none -> say("no adapter")
+                    'some(a) -> Promise.then2(browser.GPUDevice)(GPUAdapter.requestDevice(a), fn(d) {
+                        case context() {
+                            'none -> ()
+                            'some(c) -> paint(d, c, GPU.getPreferredCanvasFormat(g))
+                        }
+                    }, fn(_) { say("no device") })
+                }
+            }, fn(_) { say("no adapter") })
+        }
     }
 }

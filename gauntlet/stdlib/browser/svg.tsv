@@ -169,7 +169,7 @@ SVGElement.onpointerover	attribute EventHandler onpointerover;	onpointerover: ((
 SVGElement.onpointerenter	attribute EventHandler onpointerenter;	onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 SVGElement.onpointerdown	attribute EventHandler onpointerdown;	onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 SVGElement.onpointermove	attribute EventHandler onpointermove;	onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
-SVGElement.onpointerrawupdate	attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+SVGElement.onpointerrawupdate	[SecureContext] attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
 SVGElement.onpointerup	attribute EventHandler onpointerup;	onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 SVGElement.onpointercancel	attribute EventHandler onpointercancel;	onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 SVGElement.onpointerout	attribute EventHandler onpointerout;	onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;

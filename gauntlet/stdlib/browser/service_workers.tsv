@@ -1,4 +1,4 @@
-Cache	interface Cache {};	interface Cache {
+Cache	[SecureContext] interface Cache {};	interface Cache {
 Cache.match	Promise<(Response or undefined)> match(RequestInfo request, optional CacheQueryOptions options = {});	match(request: RequestInfo | URL, options?: CacheQueryOptions): Promise<Response | undefined>;
 Cache.matchAll	Promise<FrozenArray<Response>> matchAll(optional RequestInfo request, optional CacheQueryOptions options = {});	matchAll(request?: RequestInfo | URL, options?: CacheQueryOptions): Promise<ReadonlyArray<Response>>;
 Cache.add	Promise<undefined> add(RequestInfo request);	add(request: RequestInfo | URL): Promise<void>;
@@ -10,7 +10,7 @@ CacheQueryOptions	dictionary CacheQueryOptions {};	interface CacheQueryOptions {
 CacheQueryOptions.ignoreSearch	boolean ignoreSearch = false;	ignoreSearch?: boolean;
 CacheQueryOptions.ignoreMethod	boolean ignoreMethod = false;	ignoreMethod?: boolean;
 CacheQueryOptions.ignoreVary	boolean ignoreVary = false;	ignoreVary?: boolean;
-CacheStorage	interface CacheStorage {};	interface CacheStorage {
+CacheStorage	[SecureContext] interface CacheStorage {};	interface CacheStorage {
 CacheStorage.match	Promise<(Response or undefined)> match(RequestInfo request, optional MultiCacheQueryOptions options = {});	match(request: RequestInfo | URL, options?: MultiCacheQueryOptions): Promise<Response | undefined>;
 CacheStorage.has	Promise<boolean> has(DOMString cacheName);	has(cacheName: string): Promise<boolean>;
 CacheStorage.open	Promise<Cache> open(DOMString cacheName);	open(cacheName: string): Promise<Cache>;
@@ -21,7 +21,7 @@ ClientQueryOptions.includeUncontrolled	boolean includeUncontrolled = false;	incl
 ClientQueryOptions.type	ClientType type = "window";	type?: ClientTypes;
 MultiCacheQueryOptions	dictionary MultiCacheQueryOptions : CacheQueryOptions {};	interface MultiCacheQueryOptions extends CacheQueryOptions {
 MultiCacheQueryOptions.cacheName	DOMString cacheName;	cacheName?: string;
-NavigationPreloadManager	interface NavigationPreloadManager {};	interface NavigationPreloadManager {
+NavigationPreloadManager	[SecureContext] interface NavigationPreloadManager {};	interface NavigationPreloadManager {
 NavigationPreloadManager.enable	Promise<undefined> enable();	enable(): Promise<void>;
 NavigationPreloadManager.disable	Promise<undefined> disable();	disable(): Promise<void>;
 NavigationPreloadManager.setHeaderValue	Promise<undefined> setHeaderValue(ByteString value);	setHeaderValue(value: string): Promise<void>;
@@ -34,14 +34,14 @@ RegistrationOptions.scope	USVString scope;	scope?: string;
 RegistrationOptions.type	WorkerType type = "classic";	type?: WorkerType;
 RegistrationOptions.updateViaCache	ServiceWorkerUpdateViaCache updateViaCache = "imports";	updateViaCache?: ServiceWorkerUpdateViaCache;
 RouterSource	typedef (RouterSourceDict or RouterSourceEnum) RouterSource;	
-ServiceWorker	interface ServiceWorker : EventTarget {};	interface ServiceWorker extends EventTarget, AbstractWorker {
+ServiceWorker	[SecureContext] interface ServiceWorker : EventTarget {};	interface ServiceWorker extends EventTarget, AbstractWorker {
 ServiceWorker.scriptURL	readonly attribute USVString scriptURL;	readonly scriptURL: string;
 ServiceWorker.state	readonly attribute ServiceWorkerState state;	readonly state: ServiceWorkerState;
 ServiceWorker.postMessage	undefined postMessage(any message, sequence<object> transfer);	postMessage(message: any, transfer: Transferable[]): void; ┃ postMessage(message: any, options?: StructuredSerializeOptions): void;
 ServiceWorker.postMessage	undefined postMessage(any message, optional StructuredSerializeOptions options = {});	postMessage(message: any, transfer: Transferable[]): void; ┃ postMessage(message: any, options?: StructuredSerializeOptions): void;
 ServiceWorker.onstatechange	attribute EventHandler onstatechange;	onstatechange: ((this: ServiceWorker, ev: Event) => any) | null;
 ServiceWorker.onerror	attribute EventHandler onerror;	onerror: ((this: AbstractWorker, ev: ErrorEvent) => any) | null;
-ServiceWorkerContainer	interface ServiceWorkerContainer : EventTarget {};	interface ServiceWorkerContainer extends EventTarget {
+ServiceWorkerContainer	[SecureContext] interface ServiceWorkerContainer : EventTarget {};	interface ServiceWorkerContainer extends EventTarget {
 ServiceWorkerContainer.controller	readonly attribute ServiceWorker? controller;	readonly controller: ServiceWorker | null;
 ServiceWorkerContainer.ready	readonly attribute Promise<ServiceWorkerRegistration> ready;	readonly ready: Promise<ServiceWorkerRegistration>;
 ServiceWorkerContainer.register	Promise<ServiceWorkerRegistration> register((TrustedScriptURL or USVString) scriptURL, optional RegistrationOptions options = {});	register(scriptURL: string | URL, options?: RegistrationOptions): Promise<ServiceWorkerRegistration>;
@@ -51,7 +51,7 @@ ServiceWorkerContainer.startMessages	undefined startMessages();	startMessages():
 ServiceWorkerContainer.oncontrollerchange	attribute EventHandler oncontrollerchange;	oncontrollerchange: ((this: ServiceWorkerContainer, ev: Event) => any) | null;
 ServiceWorkerContainer.onmessage	attribute EventHandler onmessage;	onmessage: ((this: ServiceWorkerContainer, ev: MessageEvent) => any) | null;
 ServiceWorkerContainer.onmessageerror	attribute EventHandler onmessageerror;	onmessageerror: ((this: ServiceWorkerContainer, ev: MessageEvent) => any) | null;
-ServiceWorkerRegistration	interface ServiceWorkerRegistration : EventTarget {};	interface ServiceWorkerRegistration extends EventTarget, PushManagerAttribute {
+ServiceWorkerRegistration	[SecureContext] interface ServiceWorkerRegistration : EventTarget {};	interface ServiceWorkerRegistration extends EventTarget, PushManagerAttribute {
 ServiceWorkerRegistration.cookies	readonly attribute CookieStoreManager cookies;	readonly cookies: CookieStoreManager;
 ServiceWorkerRegistration.showNotification	Promise<undefined> showNotification(DOMString title, optional NotificationOptions options = {});	showNotification(title: string, options?: NotificationOptions): Promise<void>;
 ServiceWorkerRegistration.getNotifications	Promise<sequence<Notification>> getNotifications(optional GetNotificationOptions filter = {});	getNotifications(filter?: GetNotificationOptions): Promise<Notification[]>;
@@ -64,6 +64,6 @@ ServiceWorkerRegistration.updateViaCache	readonly attribute ServiceWorkerUpdateV
 ServiceWorkerRegistration.update	Promise<ServiceWorkerRegistration> update();	update(): Promise<ServiceWorkerRegistration>;
 ServiceWorkerRegistration.unregister	Promise<boolean> unregister();	unregister(): Promise<boolean>;
 ServiceWorkerRegistration.onupdatefound	attribute EventHandler onupdatefound;	onupdatefound: ((this: ServiceWorkerRegistration, ev: Event) => any) | null;
-ServiceWorkerRegistration.pushManager	readonly attribute PushManager pushManager;	readonly pushManager: PushManager;
+ServiceWorkerRegistration.pushManager	[SecureContext] readonly attribute PushManager pushManager;	readonly pushManager: PushManager;
 ServiceWorkerState	enum ServiceWorkerState { "parsed", "installing", "installed", "activating", "activated", "redundant" };	type ServiceWorkerState = "activated" | "activating" | "installed" | "installing" | "parsed" | "redundant";
 ServiceWorkerUpdateViaCache	enum ServiceWorkerUpdateViaCache { "imports", "all", "none" };	type ServiceWorkerUpdateViaCache = "all" | "imports" | "none";

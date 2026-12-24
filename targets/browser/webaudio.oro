@@ -252,8 +252,9 @@ module browser/AudioTimestamp {
 }
 
 module browser/AudioWorkletNode {
-    pub fn new(context ∈ browser.BaseAudioContext, name ∈ String) (browser.AudioWorkletNode) { host expr "new AudioWorkletNode(${context}, ${name})" }
-    pub fn new3(context ∈ browser.BaseAudioContext, name ∈ String, options ∈ browser.AudioWorkletNodeOptions) (browser.AudioWorkletNode) { host expr "new AudioWorkletNode(${context}, ${name}, ${options})" }
+    use result
+    pub fn new(context ∈ browser.BaseAudioContext, name ∈ String) (result.Result(browser.AudioWorkletNode, js.Error)) throws { host expr "new AudioWorkletNode(${context}, ${name})" }
+    pub fn new3(context ∈ browser.BaseAudioContext, name ∈ String, options ∈ browser.AudioWorkletNodeOptions) (result.Result(browser.AudioWorkletNode, js.Error)) throws { host expr "new AudioWorkletNode(${context}, ${name}, ${options})" }
     pub fn parameters(self ∈ browser.AudioWorkletNode) (browser.AudioParamMap) { host expr "${self}.parameters" }
     pub fn port(self ∈ browser.AudioWorkletNode) (browser.MessagePort) { host expr "${self}.port" }
     pub fn set_onprocessorerror(self ∈ browser.AudioWorkletNode, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onprocessorerror = ${value}" }
@@ -266,7 +267,7 @@ module browser/AudioWorkletNodeOptions {
     pub fn set_numberOfInputs(self ∈ browser.AudioWorkletNodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfInputs = ${value}" }
     pub fn numberOfOutputs(self ∈ browser.AudioWorkletNodeOptions) (Option(0..2^32-1)) { host expr "(${self}.numberOfOutputs ?? null)" }
     pub fn set_numberOfOutputs(self ∈ browser.AudioWorkletNodeOptions, value ∈ 0..2^32-1) () { host stmt "${self}.numberOfOutputs = ${value}" }
-    pub fn outputChannelCount(self ∈ browser.AudioWorkletNodeOptions) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "(${self}.outputChannelCount ?? null)" }
+    pub fn outputChannelCount(self ∈ browser.AudioWorkletNodeOptions) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "((x) => x == null ? null : Uint32Array.from(x))(${self}.outputChannelCount)" }
     pub fn set_outputChannelCount(self ∈ browser.AudioWorkletNodeOptions, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.outputChannelCount = ${value}" }
     pub fn parameterData(self ∈ browser.AudioWorkletNodeOptions) (Option(browser.Record)) { host expr "(${self}.parameterData ?? null)" }
     pub fn set_parameterData(self ∈ browser.AudioWorkletNodeOptions, value ∈ browser.Record) () { host stmt "${self}.parameterData = ${value}" }
@@ -285,7 +286,7 @@ module browser/BaseAudioContext {
     pub fn currentTime(self ∈ browser.BaseAudioContext) (F64) { host expr "${self}.currentTime" }
     pub fn listener(self ∈ browser.BaseAudioContext) (browser.AudioListener) { host expr "${self}.listener" }
     pub fn state(self ∈ browser.BaseAudioContext) (browser.AudioContextState) { host expr "${self}.state" }
-    pub fn audioWorklet(self ∈ browser.BaseAudioContext) (browser.AudioWorklet) { host expr "${self}.audioWorklet" }
+    pub fn audioWorklet(self ∈ browser.BaseAudioContext) (Option(browser.AudioWorklet)) { host expr "(${self}.audioWorklet ?? null)" }
     pub fn set_onstatechange(self ∈ browser.BaseAudioContext, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstatechange = ${value}" }
     pub fn set_onstatechange_null(self ∈ browser.BaseAudioContext) () { host stmt "${self}.onstatechange = null" }
     pub fn createAnalyser(self ∈ browser.BaseAudioContext) (browser.AnalyserNode) { host expr "${self}.createAnalyser()" }

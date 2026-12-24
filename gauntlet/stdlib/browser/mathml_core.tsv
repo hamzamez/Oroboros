@@ -89,7 +89,7 @@ MathMLElement.onpointerover	attribute EventHandler onpointerover;	onpointerover:
 MathMLElement.onpointerenter	attribute EventHandler onpointerenter;	onpointerenter: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 MathMLElement.onpointerdown	attribute EventHandler onpointerdown;	onpointerdown: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 MathMLElement.onpointermove	attribute EventHandler onpointermove;	onpointermove: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
-MathMLElement.onpointerrawupdate	attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
+MathMLElement.onpointerrawupdate	[SecureContext] attribute EventHandler onpointerrawupdate;	onpointerrawupdate: ((this: GlobalEventHandlers, ev: Event) => any) | null;
 MathMLElement.onpointerup	attribute EventHandler onpointerup;	onpointerup: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 MathMLElement.onpointercancel	attribute EventHandler onpointercancel;	onpointercancel: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;
 MathMLElement.onpointerout	attribute EventHandler onpointerout;	onpointerout: ((this: GlobalEventHandlers, ev: PointerEvent) => any) | null;

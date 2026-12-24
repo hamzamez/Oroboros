@@ -52,9 +52,10 @@ module browser/Algorithm {
 }
 
 module browser/Crypto {
-    pub fn subtle(self ∈ browser.Crypto) (browser.SubtleCrypto) { host expr "${self}.subtle" }
+    use result
+    pub fn subtle(self ∈ browser.Crypto) (Option(browser.SubtleCrypto)) { host expr "(${self}.subtle ?? null)" }
     pub fn getRandomValues(self ∈ browser.Crypto, `array` ∈ Array(0..255) inout) (browser.Value) where len(`array`) <= 65536 ensure len(array') == len(`array`) && array' ↦ _ { host expr "${self}.getRandomValues(${array})" }
-    pub fn randomUUID(self ∈ browser.Crypto) (String) { host expr "${self}.randomUUID()" }
+    pub fn randomUUID(self ∈ browser.Crypto) (result.Result(String, js.Error)) throws { host expr "${self}.randomUUID()" }
 }
 
 module browser/CryptoKey {

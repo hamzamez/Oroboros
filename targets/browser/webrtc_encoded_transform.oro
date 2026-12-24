@@ -17,7 +17,7 @@ module browser/RTCEncodedFrameMetadata {
     pub fn set_synchronizationSource(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.synchronizationSource = ${value}" }
     pub fn payloadType(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..255)) { host expr "(${self}.payloadType ?? null)" }
     pub fn set_payloadType(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..255) () { host stmt "${self}.payloadType = ${value}" }
-    pub fn contributingSources(self ∈ browser.RTCEncodedFrameMetadata) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "(${self}.contributingSources ?? null)" }
+    pub fn contributingSources(self ∈ browser.RTCEncodedFrameMetadata) (r ∈ Option(Array(0..2^32-1))) ensure r ↦ _ { host expr "((x) => x == null ? null : Uint32Array.from(x))(${self}.contributingSources)" }
     pub fn set_contributingSources(self ∈ browser.RTCEncodedFrameMetadata, value ∈ Array(0..2^32-1)) () ensure value' == value && value' ↦ _ { host stmt "${self}.contributingSources = ${value}" }
     pub fn rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.rtpTimestamp ?? null)" }
     pub fn set_rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.rtpTimestamp = ${value}" }

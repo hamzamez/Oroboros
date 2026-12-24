@@ -321,13 +321,16 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 				bad("%s: %s, and prose.tsv has no sentence for it", m, what)
 			}
 		}
-		form, result := h.Form, append([]string{h.Result}, h.Results...)
+		form, result, line := h.Form, append([]string{h.Result}, h.Results...), d.Form
 		if h.Throws {
 			form = h.Call
 		}
+		if d.Throws {
+			line = d.Call
+		}
 		same := func(a, b any) bool { return fmt.Sprint(a) == fmt.Sprint(b) }
-		if form != d.Form || h.Kind != d.Kind && !h.Throws {
-			bad("%s is %q, and its line's %q", m, form, d.Form)
+		if form != line || h.Kind != d.Kind && !h.Throws {
+			bad("%s is %q, and its line's %q", m, form, line)
 		}
 		args, writes := append([]string(nil), h.Args...), false // a table the call writes, `inout`, is the line's table: that it is written is a promise
 		for i, a := range args {
@@ -338,8 +341,14 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 		if !same(args, d.Args) || h.Variadic != d.Variadic {
 			bad("%s takes %v, and its line's %v", m, h.Args, d.Args)
 		}
-		say("throws", h.Throws)
-		if a, l := answers[m], lines[m]; h.Throws && !answersThrown(a, l) { // what is missing is in no word of a raw declaration, so it is asked of the text
+		if _, ok := prose[m+" throws"]; ok && h.Throws { // for a reason of its own beside its line's
+			used[m+" throws"] = true
+		}
+		say("throws", h.Throws && !d.Throws)
+		if d.Throws && !h.Throws {
+			bad("%s throws by its line, being in a secure context alone", m)
+		}
+		if a, l := answers[m], lines[m]; h.Throws && !answersThrown(a, l) && !(d.Throws && a == l) { // what is missing is in no word of a raw declaration, so it is asked of the text
 			bad("%s answers %q, and its line's %q: a call that throws answers result.Result(%s, js.Error)", m, a, l, l)
 		}
 		say("pure", h.Pure && !d.Pure)

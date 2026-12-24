@@ -275,15 +275,15 @@ module browser/PublicKeyCredential {
     pub fn response(self ∈ browser.PublicKeyCredential) (browser.AuthenticatorResponse) { host expr "${self}.response" }
     pub fn authenticatorAttachment(self ∈ browser.PublicKeyCredential) (Option(String)) { host expr "${self}.authenticatorAttachment" }
     pub fn getClientExtensionResults(self ∈ browser.PublicKeyCredential) (browser.AuthenticationExtensionsClientOutputs) { host expr "${self}.getClientExtensionResults()" }
-    pub fn isConditionalMediationAvailable() (browser.Promise(Bool)) { host expr "PublicKeyCredential.isConditionalMediationAvailable()" }
+    pub fn isConditionalMediationAvailable() (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "PublicKeyCredential.isConditionalMediationAvailable()" }
     pub fn toJSON(self ∈ browser.PublicKeyCredential) (browser.Value) { host expr "${self}.toJSON()" }
-    pub fn isUserVerifyingPlatformAuthenticatorAvailable() (browser.Promise(Bool)) { host expr "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()" }
-    pub fn getClientCapabilities() (browser.Promise(browser.Record)) { host expr "PublicKeyCredential.getClientCapabilities()" }
+    pub fn isUserVerifyingPlatformAuthenticatorAvailable() (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()" }
+    pub fn getClientCapabilities() (result.Result(browser.Promise(browser.Record), js.Error)) throws { host expr "PublicKeyCredential.getClientCapabilities()" }
     pub fn parseCreationOptionsFromJSON(options ∈ browser.PublicKeyCredentialCreationOptionsJSON) (result.Result(browser.PublicKeyCredentialCreationOptions, js.Error)) throws { host expr "PublicKeyCredential.parseCreationOptionsFromJSON(${options})" }
     pub fn parseRequestOptionsFromJSON(options ∈ browser.PublicKeyCredentialRequestOptionsJSON) (result.Result(browser.PublicKeyCredentialRequestOptions, js.Error)) throws { host expr "PublicKeyCredential.parseRequestOptionsFromJSON(${options})" }
-    pub fn signalUnknownCredential(options ∈ browser.UnknownCredentialOptions) (browser.Promise(browser.Value)) { host expr "PublicKeyCredential.signalUnknownCredential(${options})" }
-    pub fn signalAllAcceptedCredentials(options ∈ browser.AllAcceptedCredentialsOptions) (browser.Promise(browser.Value)) { host expr "PublicKeyCredential.signalAllAcceptedCredentials(${options})" }
-    pub fn signalCurrentUserDetails(options ∈ browser.CurrentUserDetailsOptions) (browser.Promise(browser.Value)) { host expr "PublicKeyCredential.signalCurrentUserDetails(${options})" }
+    pub fn signalUnknownCredential(options ∈ browser.UnknownCredentialOptions) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "PublicKeyCredential.signalUnknownCredential(${options})" }
+    pub fn signalAllAcceptedCredentials(options ∈ browser.AllAcceptedCredentialsOptions) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "PublicKeyCredential.signalAllAcceptedCredentials(${options})" }
+    pub fn signalCurrentUserDetails(options ∈ browser.CurrentUserDetailsOptions) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "PublicKeyCredential.signalCurrentUserDetails(${options})" }
 }
 
 module browser/PublicKeyCredentialCreationOptions {

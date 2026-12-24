@@ -61,7 +61,7 @@ module browser/AudioDataInit {
 
 module browser/AudioDecoder {
     use result
-    pub fn new(init ∈ browser.AudioDecoderInit) (browser.AudioDecoder) { host expr "new AudioDecoder(${init})" }
+    pub fn new(init ∈ browser.AudioDecoderInit) (result.Result(browser.AudioDecoder, js.Error)) throws { host expr "new AudioDecoder(${init})" }
     pub fn state(self ∈ browser.AudioDecoder) (browser.CodecState) { host expr "${self}.state" }
     pub fn decodeQueueSize(self ∈ browser.AudioDecoder) (0..2^32-1) { host expr "${self}.decodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.AudioDecoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
@@ -71,7 +71,7 @@ module browser/AudioDecoder {
     pub fn flush(self ∈ browser.AudioDecoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
     pub fn reset(self ∈ browser.AudioDecoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.AudioDecoder) () { host stmt "${self}.close()" }
-    pub fn isConfigSupported(config ∈ browser.AudioDecoderConfig) (browser.Promise(browser.AudioDecoderSupport)) { host expr "AudioDecoder.isConfigSupported(${config})" }
+    pub fn isConfigSupported(config ∈ browser.AudioDecoderConfig) (result.Result(browser.Promise(browser.AudioDecoderSupport), js.Error)) throws { host expr "AudioDecoder.isConfigSupported(${config})" }
 }
 
 module browser/AudioDecoderConfig {
@@ -103,7 +103,8 @@ module browser/AudioDecoderSupport {
 }
 
 module browser/AudioEncoder {
-    pub fn new(init ∈ browser.AudioEncoderInit) (browser.AudioEncoder) { host expr "new AudioEncoder(${init})" }
+    use result
+    pub fn new(init ∈ browser.AudioEncoderInit) (result.Result(browser.AudioEncoder, js.Error)) throws { host expr "new AudioEncoder(${init})" }
     pub fn state(self ∈ browser.AudioEncoder) (browser.CodecState) { host expr "${self}.state" }
     pub fn encodeQueueSize(self ∈ browser.AudioEncoder) (0..2^32-1) { host expr "${self}.encodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.AudioEncoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
@@ -113,7 +114,7 @@ module browser/AudioEncoder {
     pub fn flush(self ∈ browser.AudioEncoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
     pub fn reset(self ∈ browser.AudioEncoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.AudioEncoder) () { host stmt "${self}.close()" }
-    pub fn isConfigSupported(config ∈ browser.AudioEncoderConfig) (browser.Promise(browser.AudioEncoderSupport)) { host expr "AudioEncoder.isConfigSupported(${config})" }
+    pub fn isConfigSupported(config ∈ browser.AudioEncoderConfig) (result.Result(browser.Promise(browser.AudioEncoderSupport), js.Error)) throws { host expr "AudioEncoder.isConfigSupported(${config})" }
 }
 
 module browser/AudioEncoderConfig {
@@ -258,7 +259,8 @@ module browser/ImageDecodeResult {
 }
 
 module browser/ImageDecoder {
-    pub fn new(init ∈ browser.ImageDecoderInit) (browser.ImageDecoder) { host expr "new ImageDecoder(${init})" }
+    use result
+    pub fn new(init ∈ browser.ImageDecoderInit) (result.Result(browser.ImageDecoder, js.Error)) throws { host expr "new ImageDecoder(${init})" }
     pub fn type(self ∈ browser.ImageDecoder) (String) { host expr "${self}.type" }
     pub fn complete(self ∈ browser.ImageDecoder) (Bool) { host expr "${self}.complete" }
     pub fn completed(self ∈ browser.ImageDecoder) (browser.Promise(browser.Value)) { host expr "${self}.completed" }
@@ -267,7 +269,7 @@ module browser/ImageDecoder {
     pub fn decode1(self ∈ browser.ImageDecoder, options ∈ browser.ImageDecodeOptions) (browser.Promise(browser.ImageDecodeResult)) { host expr "${self}.decode(${options})" }
     pub fn reset(self ∈ browser.ImageDecoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.ImageDecoder) () { host stmt "${self}.close()" }
-    pub fn isTypeSupported(type ∈ String) (browser.Promise(Bool)) { host expr "ImageDecoder.isTypeSupported(${type})" }
+    pub fn isTypeSupported(type ∈ String) (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "ImageDecoder.isTypeSupported(${type})" }
 }
 
 module browser/ImageDecoderInit {
@@ -359,7 +361,7 @@ module browser/VideoColorSpaceInit {
 
 module browser/VideoDecoder {
     use result
-    pub fn new(init ∈ browser.VideoDecoderInit) (browser.VideoDecoder) { host expr "new VideoDecoder(${init})" }
+    pub fn new(init ∈ browser.VideoDecoderInit) (result.Result(browser.VideoDecoder, js.Error)) throws { host expr "new VideoDecoder(${init})" }
     pub fn state(self ∈ browser.VideoDecoder) (browser.CodecState) { host expr "${self}.state" }
     pub fn decodeQueueSize(self ∈ browser.VideoDecoder) (0..2^32-1) { host expr "${self}.decodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.VideoDecoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
@@ -369,7 +371,7 @@ module browser/VideoDecoder {
     pub fn flush(self ∈ browser.VideoDecoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
     pub fn reset(self ∈ browser.VideoDecoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.VideoDecoder) () { host stmt "${self}.close()" }
-    pub fn isConfigSupported(config ∈ browser.VideoDecoderConfig) (browser.Promise(browser.VideoDecoderSupport)) { host expr "VideoDecoder.isConfigSupported(${config})" }
+    pub fn isConfigSupported(config ∈ browser.VideoDecoderConfig) (result.Result(browser.Promise(browser.VideoDecoderSupport), js.Error)) throws { host expr "VideoDecoder.isConfigSupported(${config})" }
 }
 
 module browser/VideoDecoderConfig {
@@ -411,7 +413,8 @@ module browser/VideoDecoderSupport {
 }
 
 module browser/VideoEncoder {
-    pub fn new(init ∈ browser.VideoEncoderInit) (browser.VideoEncoder) { host expr "new VideoEncoder(${init})" }
+    use result
+    pub fn new(init ∈ browser.VideoEncoderInit) (result.Result(browser.VideoEncoder, js.Error)) throws { host expr "new VideoEncoder(${init})" }
     pub fn state(self ∈ browser.VideoEncoder) (browser.CodecState) { host expr "${self}.state" }
     pub fn encodeQueueSize(self ∈ browser.VideoEncoder) (0..2^32-1) { host expr "${self}.encodeQueueSize" }
     pub fn set_ondequeue(self ∈ browser.VideoEncoder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.ondequeue = ${value}" }
@@ -422,7 +425,7 @@ module browser/VideoEncoder {
     pub fn flush(self ∈ browser.VideoEncoder) (browser.Promise(browser.Value)) { host expr "${self}.flush()" }
     pub fn reset(self ∈ browser.VideoEncoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.VideoEncoder) () { host stmt "${self}.close()" }
-    pub fn isConfigSupported(config ∈ browser.VideoEncoderConfig) (browser.Promise(browser.VideoEncoderSupport)) { host expr "VideoEncoder.isConfigSupported(${config})" }
+    pub fn isConfigSupported(config ∈ browser.VideoEncoderConfig) (result.Result(browser.Promise(browser.VideoEncoderSupport), js.Error)) throws { host expr "VideoEncoder.isConfigSupported(${config})" }
 }
 
 module browser/VideoEncoderBitrateMode {

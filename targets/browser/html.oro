@@ -8,6 +8,9 @@
 // WHAT THROWS is a URL that is none, where the page is sent or a window is opened, and one of
 // another origin, given to the history. Not said: a value that cannot be copied, a function or
 // an element, given to postMessage, structuredClone or pushState, which is a wrong program's.
+// - A page served over plain http, but from the machine itself, is no secure context, and what a browser
+//   keeps for one is not there: Navigator.clipboard, mediaDevices, serviceWorker and their kin are
+//   'none, and a call, share or new VideoDecoder, throws. window.isSecureContext() says which it is.
 // - `window.open` answers nothing where the browser would not open one.
 // - An element of the program's own is not reached: customElements.define wants a JavaScript
 //   class, and no function of a program is one.
@@ -836,32 +839,32 @@ module browser/Navigator {
     pub fn sendBeacon2_URLSearchParams(self ∈ browser.Navigator, url ∈ String, data ∈ browser.URLSearchParams) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon2_String(self ∈ browser.Navigator, url ∈ String, data ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon2_null(self ∈ browser.Navigator, url ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, null)" }
-    pub fn clipboard(self ∈ browser.Navigator) (browser.Clipboard) { host expr "${self}.clipboard" }
-    pub fn credentials(self ∈ browser.Navigator) (browser.CredentialsContainer) { host expr "${self}.credentials" }
-    pub fn requestMediaKeySystemAccess(self ∈ browser.Navigator, keySystem ∈ String, supportedConfigurations ∈ Array(browser.MediaKeySystemConfiguration)) (browser.Promise(browser.MediaKeySystemAccess)) ensure supportedConfigurations' == supportedConfigurations && supportedConfigurations' ↦ _ { host expr "${self}.requestMediaKeySystemAccess(${keySystem}, ${supportedConfigurations})" }
+    pub fn clipboard(self ∈ browser.Navigator) (Option(browser.Clipboard)) { host expr "(${self}.clipboard ?? null)" }
+    pub fn credentials(self ∈ browser.Navigator) (Option(browser.CredentialsContainer)) { host expr "(${self}.credentials ?? null)" }
+    pub fn requestMediaKeySystemAccess(self ∈ browser.Navigator, keySystem ∈ String, supportedConfigurations ∈ Array(browser.MediaKeySystemConfiguration)) (result.Result(browser.Promise(browser.MediaKeySystemAccess), js.Error)) throws ensure supportedConfigurations' == supportedConfigurations && supportedConfigurations' ↦ _ { host expr "${self}.requestMediaKeySystemAccess(${keySystem}, ${supportedConfigurations})" }
     pub fn getGamepads(self ∈ browser.Navigator) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.getGamepads()" }
     pub fn geolocation(self ∈ browser.Navigator) (browser.Geolocation) { host expr "${self}.geolocation" }
     pub fn userActivation(self ∈ browser.Navigator) (browser.UserActivation) { host expr "${self}.userActivation" }
-    pub fn login(self ∈ browser.Navigator) (browser.NavigatorLogin) { host expr "${self}.login" }
+    pub fn login(self ∈ browser.Navigator) (Option(browser.NavigatorLogin)) { host expr "(${self}.login ?? null)" }
     pub fn mediaCapabilities(self ∈ browser.Navigator) (browser.MediaCapabilities) { host expr "${self}.mediaCapabilities" }
-    pub fn mediaDevices(self ∈ browser.Navigator) (browser.MediaDevices) { host expr "${self}.mediaDevices" }
+    pub fn mediaDevices(self ∈ browser.Navigator) (Option(browser.MediaDevices)) { host expr "(${self}.mediaDevices ?? null)" }
     pub fn mediaSession(self ∈ browser.Navigator) (browser.MediaSession) { host expr "${self}.mediaSession" }
     pub fn permissions(self ∈ browser.Navigator) (browser.Permissions) { host expr "${self}.permissions" }
     pub fn maxTouchPoints(self ∈ browser.Navigator) (-2^31..2^31-1) { host expr "${self}.maxTouchPoints" }
-    pub fn wakeLock(self ∈ browser.Navigator) (browser.WakeLock) { host expr "${self}.wakeLock" }
-    pub fn serial(self ∈ browser.Navigator) (browser.Serial) { host expr "${self}.serial" }
-    pub fn serviceWorker(self ∈ browser.Navigator) (browser.ServiceWorkerContainer) { host expr "${self}.serviceWorker" }
+    pub fn wakeLock(self ∈ browser.Navigator) (Option(browser.WakeLock)) { host expr "(${self}.wakeLock ?? null)" }
+    pub fn serial(self ∈ browser.Navigator) (Option(browser.Serial)) { host expr "(${self}.serial ?? null)" }
+    pub fn serviceWorker(self ∈ browser.Navigator) (Option(browser.ServiceWorkerContainer)) { host expr "(${self}.serviceWorker ?? null)" }
     pub fn vibrate(self ∈ browser.Navigator, pattern ∈ 0..2^32-1) (Bool) { host expr "${self}.vibrate(${pattern})" }
     pub fn vibrate_Ints(self ∈ browser.Navigator, pattern ∈ Array(0..2^32-1)) (Bool) ensure pattern' == pattern && pattern' ↦ _ { host expr "${self}.vibrate(${pattern})" }
-    pub fn share(self ∈ browser.Navigator) (browser.Promise(browser.Value)) { host expr "${self}.share()" }
-    pub fn share1(self ∈ browser.Navigator, data ∈ browser.ShareData) (browser.Promise(browser.Value)) { host expr "${self}.share(${data})" }
-    pub fn canShare(self ∈ browser.Navigator) (Bool) { host expr "${self}.canShare()" }
-    pub fn canShare1(self ∈ browser.Navigator, data ∈ browser.ShareData) (Bool) { host expr "${self}.canShare(${data})" }
-    pub fn requestMIDIAccess(self ∈ browser.Navigator) (browser.Promise(browser.MIDIAccess)) { host expr "${self}.requestMIDIAccess()" }
-    pub fn requestMIDIAccess1(self ∈ browser.Navigator, options ∈ browser.MIDIOptions) (browser.Promise(browser.MIDIAccess)) { host expr "${self}.requestMIDIAccess(${options})" }
-    pub fn setAppBadge(self ∈ browser.Navigator) (browser.Promise(browser.Value)) { host expr "${self}.setAppBadge()" }
-    pub fn setAppBadge1(self ∈ browser.Navigator, contents ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.setAppBadge(${contents})" }
-    pub fn clearAppBadge(self ∈ browser.Navigator) (browser.Promise(browser.Value)) { host expr "${self}.clearAppBadge()" }
+    pub fn share(self ∈ browser.Navigator) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.share()" }
+    pub fn share1(self ∈ browser.Navigator, data ∈ browser.ShareData) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.share(${data})" }
+    pub fn canShare(self ∈ browser.Navigator) (result.Result(Bool, js.Error)) throws { host expr "${self}.canShare()" }
+    pub fn canShare1(self ∈ browser.Navigator, data ∈ browser.ShareData) (result.Result(Bool, js.Error)) throws { host expr "${self}.canShare(${data})" }
+    pub fn requestMIDIAccess(self ∈ browser.Navigator) (result.Result(browser.Promise(browser.MIDIAccess), js.Error)) throws { host expr "${self}.requestMIDIAccess()" }
+    pub fn requestMIDIAccess1(self ∈ browser.Navigator, options ∈ browser.MIDIOptions) (result.Result(browser.Promise(browser.MIDIAccess), js.Error)) throws { host expr "${self}.requestMIDIAccess(${options})" }
+    pub fn setAppBadge(self ∈ browser.Navigator) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setAppBadge()" }
+    pub fn setAppBadge1(self ∈ browser.Navigator, contents ∈ 0..2^53-1) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setAppBadge(${contents})" }
+    pub fn clearAppBadge(self ∈ browser.Navigator) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.clearAppBadge()" }
     pub fn appCodeName(self ∈ browser.Navigator) (String) { host expr "${self}.appCodeName" }
     pub fn appName(self ∈ browser.Navigator) (String) { host expr "${self}.appName" }
     pub fn appVersion(self ∈ browser.Navigator) (String) { host expr "${self}.appVersion" }
@@ -874,17 +877,17 @@ module browser/Navigator {
     pub fn language(self ∈ browser.Navigator) (String) { host expr "${self}.language" }
     pub fn languages(self ∈ browser.Navigator) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.languages" }
     pub fn onLine(self ∈ browser.Navigator) (Bool) { host expr "${self}.onLine" }
-    pub fn registerProtocolHandler(self ∈ browser.Navigator, scheme ∈ String, url ∈ String) () { host stmt "${self}.registerProtocolHandler(${scheme}, ${url})" }
+    pub fn registerProtocolHandler(self ∈ browser.Navigator, scheme ∈ String, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.registerProtocolHandler(${scheme}, ${url})" }
     pub fn cookieEnabled(self ∈ browser.Navigator) (Bool) { host expr "${self}.cookieEnabled" }
     pub fn plugins(self ∈ browser.Navigator) (browser.PluginArray) { host expr "${self}.plugins" }
     pub fn mimeTypes(self ∈ browser.Navigator) (browser.MimeTypeArray) { host expr "${self}.mimeTypes" }
     pub fn javaEnabled(self ∈ browser.Navigator) (Bool) { host expr "${self}.javaEnabled()" }
     pub fn pdfViewerEnabled(self ∈ browser.Navigator) (Bool) { host expr "${self}.pdfViewerEnabled" }
     pub fn hardwareConcurrency(self ∈ browser.Navigator) (0..2^53-1) { host expr "${self}.hardwareConcurrency" }
-    pub fn storage(self ∈ browser.Navigator) (browser.StorageManager) { host expr "${self}.storage" }
-    pub fn locks(self ∈ browser.Navigator) (browser.LockManager) { host expr "${self}.locks" }
+    pub fn storage(self ∈ browser.Navigator) (Option(browser.StorageManager)) { host expr "(${self}.storage ?? null)" }
+    pub fn locks(self ∈ browser.Navigator) (Option(browser.LockManager)) { host expr "(${self}.locks ?? null)" }
     pub fn webdriver(self ∈ browser.Navigator) (Bool) { host expr "${self}.webdriver" }
-    pub fn gpu(self ∈ browser.Navigator) (browser.GPU) { host expr "${self}.gpu" }
+    pub fn gpu(self ∈ browser.Navigator) (Option(browser.GPU)) { host expr "(${self}.gpu ?? null)" }
 }
 
 module browser/OffscreenRenderingContextId {
@@ -1390,7 +1393,7 @@ module browser/Window {
     pub fn orientation(self ∈ browser.Window) (-32768..32767) { host expr "${self}.orientation" }
     pub fn set_onorientationchange(self ∈ browser.Window, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null(self ∈ browser.Window) () { host stmt "${self}.onorientationchange = null" }
-    pub fn cookieStore(self ∈ browser.Window) (browser.CookieStore) { host expr "${self}.cookieStore" }
+    pub fn cookieStore(self ∈ browser.Window) (Option(browser.CookieStore)) { host expr "(${self}.cookieStore ?? null)" }
     pub fn matchMedia(self ∈ browser.Window, query ∈ String) (browser.MediaQueryList) { host expr "${self}.matchMedia(${query})" }
     pub fn screen(self ∈ browser.Window) (browser.Screen) { host expr "${self}.screen" }
     pub fn visualViewport(self ∈ browser.Window) (Option(browser.VisualViewport)) { host expr "${self}.visualViewport" }
@@ -1423,7 +1426,7 @@ module browser/Window {
     pub fn getComputedStyle(self ∈ browser.Window, elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "${self}.getComputedStyle(${elt})" }
     pub fn getComputedStyle2(self ∈ browser.Window, elt ∈ browser.Element, pseudoElt ∈ String) (browser.CSSStyleProperties) { host expr "${self}.getComputedStyle(${elt}, ${pseudoElt})" }
     pub fn getComputedStyle2_null(self ∈ browser.Window, elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "${self}.getComputedStyle(${elt}, null)" }
-    pub fn documentPictureInPicture(self ∈ browser.Window) (browser.DocumentPictureInPicture) { host expr "${self}.documentPictureInPicture" }
+    pub fn documentPictureInPicture(self ∈ browser.Window) (Option(browser.DocumentPictureInPicture)) { host expr "(${self}.documentPictureInPicture ?? null)" }
     pub fn event(self ∈ browser.Window) (browser.Value) { host expr "${self}.event" }
     pub fn window(self ∈ browser.Window) (browser.Window) { host expr "${self}.window" }
     pub fn self(self ∈ browser.Window) (browser.Window) { host expr "${self}.self" }
@@ -1797,7 +1800,7 @@ module browser/Window {
     pub fn structuredClone(self ∈ browser.Window, value ∈ browser.Value) (browser.Value) { host expr "${self}.structuredClone(${value})" }
     pub fn structuredClone2(self ∈ browser.Window, value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions) (browser.Value) { host expr "${self}.structuredClone(${value}, ${options})" }
     pub fn scheduler(self ∈ browser.Window) (browser.Scheduler) { host expr "${self}.scheduler" }
-    pub fn caches(self ∈ browser.Window) (browser.CacheStorage) { host expr "${self}.caches" }
+    pub fn caches(self ∈ browser.Window) (Option(browser.CacheStorage)) { host expr "(${self}.caches ?? null)" }
     pub fn crypto(self ∈ browser.Window) (browser.Crypto) { host expr "${self}.crypto" }
     pub fn requestAnimationFrame(self ∈ browser.Window, callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "${self}.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(self ∈ browser.Window, handle ∈ 0..2^32-1) () { host stmt "${self}.cancelAnimationFrame(${handle})" }

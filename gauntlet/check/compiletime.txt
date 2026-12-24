@@ -305,6 +305,10 @@ examples/image/levels.oro go 953
 examples/image/levels.oro browser 109
 examples/image/levels.oro java 140
 examples/image/levels.oro windows 187
+examples/image/mandel.oro go 375
+examples/image/mandel.oro browser 187
+examples/image/mandel.oro java 171
+examples/image/mandel.oro windows 296
 examples/image/shrink.oro go 2734
 examples/image/shrink.oro browser 62
 examples/image/shrink.oro java 109
@@ -373,6 +377,10 @@ examples/io/objects.oro go 1156
 examples/io/objects.oro browser 109
 examples/io/objects.oro java 171
 examples/io/objects.oro windows 218
+examples/io/parts.oro go 328
+examples/io/parts.oro browser 187
+examples/io/parts.oro java 187
+examples/io/parts.oro windows 250
 examples/io/roundtrip.oro go 218
 examples/io/roundtrip.oro browser 31
 examples/io/roundtrip.oro java 125
@@ -801,6 +809,10 @@ examples/net/lookup.oro go 1093
 examples/net/lookup.oro browser 78
 examples/net/lookup.oro java 93
 examples/net/lookup.oro windows 281
+examples/net/patient.oro go 218
+examples/net/patient.oro browser 171
+examples/net/patient.oro java 125
+examples/net/patient.oro windows 265
 examples/net/proxy.oro go 1125
 examples/net/proxy.oro browser 125
 examples/net/proxy.oro java 125
@@ -861,6 +873,10 @@ examples/num/closest.oro go 156
 examples/num/closest.oro browser 78
 examples/num/closest.oro java 62
 examples/num/closest.oro windows 578
+examples/num/deal.oro go 609
+examples/num/deal.oro browser 203
+examples/num/deal.oro java 125
+examples/num/deal.oro windows 250
 examples/num/exp.oro go 843
 examples/num/exp.oro browser 156
 examples/num/exp.oro java 109
@@ -1081,6 +1097,10 @@ examples/page/record.oro go 1500
 examples/page/record.oro browser 750
 examples/page/record.oro java 171
 examples/page/record.oro windows 296
+examples/page/reflex.oro go 312
+examples/page/reflex.oro browser 296
+examples/page/reflex.oro java 140
+examples/page/reflex.oro windows 265
 examples/page/ring.oro go 1421
 examples/page/ring.oro browser 1046
 examples/page/ring.oro java 171
@@ -1945,6 +1965,10 @@ gauntlet/differential/cases/text-of.oro go 156
 gauntlet/differential/cases/text-of.oro browser 109
 gauntlet/differential/cases/text-of.oro java 46
 gauntlet/differential/cases/text-of.oro windows 773
+gauntlet/differential/cases/time.oro go 218
+gauntlet/differential/cases/time.oro browser 171
+gauntlet/differential/cases/time.oro java 140
+gauntlet/differential/cases/time.oro windows 328
 gauntlet/differential/cases/try-loop.oro go 265
 gauntlet/differential/cases/try-loop.oro browser 125
 gauntlet/differential/cases/try-loop.oro java 78
@@ -2021,10 +2045,6 @@ lib/bytes.oro go 265
 lib/bytes.oro browser 78
 lib/bytes.oro java 46
 lib/bytes.oro windows 93
-lib/clock.oro go 156
-lib/clock.oro browser 343
-lib/clock.oro java 171
-lib/clock.oro windows 234
 lib/double.oro go 1359
 lib/double.oro browser 265
 lib/double.oro java 828
@@ -2157,6 +2177,10 @@ lib/text.oro go 390
 lib/text.oro browser 62
 lib/text.oro java 93
 lib/text.oro windows 187
+lib/time.oro go 250
+lib/time.oro browser 156
+lib/time.oro java 140
+lib/time.oro windows 343
 lib/win/print.oro go 156
 lib/win/print.oro browser 78
 lib/win/print.oro java 31

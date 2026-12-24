@@ -57,65 +57,61 @@ func GenMain() {
 					var v83 []string
 					if v82 {
 						v85 := func(v86 int, v87 int)  {
-							if ((v86 < len(v70)) && (v87 < len(v70))) {
-								v102 := v70[v86]
-								v70[v86] = v70[v87]
-								v70[v87] = v102
-							}
+							v91 := v70[v86]
+							v70[v86] = v70[v87]
+							v70[v87] = v91
 							return
 						}
 						rand.Shuffle(v65, v85)
 						v83 = v70
 					} else {
-						v111 := (rand.NewPCG(uint64(v64), uint64(uint64(0))))
-						v112 := (rand.New(v111))
-						v113 := func(v114 int, v115 int)  {
-							if ((v114 < len(v70)) && (v115 < len(v70))) {
-								v130 := v70[v114]
-								v70[v114] = v70[v115]
-								v70[v115] = v130
-							}
+						v100 := (rand.NewPCG(uint64(v64), uint64(uint64(0))))
+						v101 := (rand.New(v100))
+						v102 := func(v103 int, v104 int)  {
+							v108 := v70[v103]
+							v70[v103] = v70[v104]
+							v70[v104] = v108
 							return
 						}
-						v112.Shuffle(v65, v113)
+						v101.Shuffle(v65, v102)
 						v83 = v70
 					}
-					v136 := (os.Stdout)
-					v137 := (bufio.NewWriter(v136))
-					var v139 int = 0
-					v140 := v83
-					for ; ; v139 = (v139 + 1) {
-						if (v139 == v10) {
+					v114 := (os.Stdout)
+					v115 := (bufio.NewWriter(v114))
+					var v117 int = 0
+					v118 := v83
+					for ; ; v117 = (v117 + 1) {
+						if (v117 == v10) {
 							break
 						}
-						v147 := ((v65 * v139) / v10)
-						v151 := ((v65 * (v139 + 1)) / v10)
-						v152 := func(v153 string, v154 string) bool {
-							return (int(strings.Compare((strings.ToLower(v153)), (strings.ToLower(v154)))) < 0)
+						v125 := ((v65 * v117) / v10)
+						v129 := ((v65 * (v117 + 1)) / v10)
+						v130 := func(v131 string, v132 string) bool {
+							return (int(strings.Compare((strings.ToLower(v131)), (strings.ToLower(v132)))) < 0)
 						}
-						func(t []string, less func(a, b string) bool) { sort.Slice(t, func(i, j int) bool { return less(t[i], t[j]) }) }(v140[v147:v151:v151], v152)
-						fmt.Fprintf(v137, "team %d\n", (v139 + 1))
-						var v167 int = v147
-						for ; ; v167 = (v167 + 1) {
-							if (v167 < v151) {
-								fmt.Fprintln(v137, " ", v140[v167])
+						func(t []string, less func(a, b string) bool) { sort.Slice(t, func(i, j int) bool { return less(t[i], t[j]) }) }(v118[v125:v129:v129], v130)
+						fmt.Fprintf(v115, "team %d\n", (v117 + 1))
+						var v145 int = v125
+						for ; ; v145 = (v145 + 1) {
+							if (v145 < v129) {
+								fmt.Fprintln(v115, " ", v118[v145])
 								continue
 							}
 							break
 						}
 						continue
 					}
-					v182 := (v137.Flush())
-					v183 := (v182 == nil)
-					var v184 int
-					if v183 {
-						v184 = 0
+					v160 := (v115.Flush())
+					v161 := (v160 == nil)
+					var v162 int
+					if v161 {
+						v162 = 0
 					} else {
-						v188 := (os.Stderr)
-						fmt.Fprintln(v188, "teams:", v182)
-						v184 = 1
+						v166 := (os.Stderr)
+						fmt.Fprintln(v166, "teams:", v160)
+						v162 = 1
 					}
-					v54 = v184
+					v54 = v162
 				}
 				v41 = v54
 			}
@@ -123,8 +119,8 @@ func GenMain() {
 		}
 		v15 = v24
 	} else {
-		v196 := (os.Stderr)
-		fmt.Fprintln(v196, "teams:", v13)
+		v174 := (os.Stderr)
+		fmt.Fprintln(v174, "teams:", v13)
 		v15 = 1
 	}
 	os.Exit(v15)

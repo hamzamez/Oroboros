@@ -155,135 +155,135 @@ func GenMain() int {
 		if v156 {
 			v173 = 0
 		} else {
-			var v179 int
+			var v177 int
 			if (os.IsNotExist(v157)) {
-				v179 = 0
+				v177 = 0
 			} else {
-				var v182 int
+				var v180 int
 				if (os.IsExist(v157)) {
-					v182 = 1
+					v180 = 1
 				} else {
-					var v185 int
+					var v183 int
 					if (os.IsPermission(v157)) {
-						v185 = 2
+						v183 = 2
 					} else {
-						v185 = 3
+						v183 = 3
 					}
-					v182 = v185
+					v180 = v183
 				}
-				v179 = v182
+				v177 = v180
 			}
-			v173 = v179
+			v173 = v177
 		}
 		if (!v156) {
-			var v198 string
+			var v196 string
 			if (v173 == 0) {
-				v198 = "not-found"
+				v196 = "not-found"
 			} else {
-				var v204 string
+				var v202 string
 				if (v173 == 1) {
-					v204 = "exists"
+					v202 = "exists"
 				} else {
-					var v210 string
+					var v208 string
 					if (v173 == 2) {
-						v210 = "permission"
+						v208 = "permission"
 					} else {
-						v210 = "other"
+						v208 = "other"
 					}
-					v204 = v210
+					v202 = v208
 				}
-				v198 = v204
+				v196 = v202
 			}
-			fmt.Println(((("cmp: " + v16) + ": ") + v198))
+			fmt.Println(((("cmp: " + v16) + ": ") + v196))
 			v55 = 2
 			break
 		}
-		v219, v220 := os.Open(v18)
-		var v222 int
-		var v223 bool
-		var v224 error
-		var v225 []byte
-		if (v220 == nil) {
-			v228h, v229 := v219.ReadAt(v63, int64(v56))
-			v228 := int(v228h)
-			v219.Close()
-			var v232 error
-			if (v229 == nil) {
-				v233 := (io.EOF)
-				v232 = v233
+		v217, v218 := os.Open(v18)
+		var v220 int
+		var v221 bool
+		var v222 error
+		var v223 []byte
+		if (v218 == nil) {
+			v226h, v227 := v217.ReadAt(v63, int64(v56))
+			v226 := int(v226h)
+			v217.Close()
+			var v230 error
+			if (v227 == nil) {
+				v231 := (io.EOF)
+				v230 = v231
 			} else {
-				v232 = v229
+				v230 = v227
 			}
-			v234 := (io.EOF)
-			v235 := (errors.Is(v232, v234))
-			v222, v223, v224, v225 = v228, v235, v232, v63
+			v232 := (io.EOF)
+			v233 := (errors.Is(v230, v232))
+			v220, v221, v222, v223 = v226, v233, v230, v63
 		} else {
-			v222, v223, v224, v225 = 0, false, v220, v63
+			v220, v221, v222, v223 = 0, false, v218, v63
 		}
-		var v240 int
-		if v223 {
-			v240 = 0
+		var v238 int
+		if v221 {
+			v238 = 0
 		} else {
-			var v246 int
-			if (os.IsNotExist(v224)) {
-				v246 = 0
+			var v242 int
+			if (os.IsNotExist(v222)) {
+				v242 = 0
 			} else {
-				var v249 int
-				if (os.IsExist(v224)) {
-					v249 = 1
+				var v245 int
+				if (os.IsExist(v222)) {
+					v245 = 1
 				} else {
-					var v252 int
-					if (os.IsPermission(v224)) {
-						v252 = 2
+					var v248 int
+					if (os.IsPermission(v222)) {
+						v248 = 2
 					} else {
-						v252 = 3
+						v248 = 3
 					}
-					v249 = v252
+					v245 = v248
 				}
-				v246 = v249
+				v242 = v245
 			}
-			v240 = v246
+			v238 = v242
 		}
-		if (!v223) {
-			var v265 string
-			if (v240 == 0) {
-				v265 = "not-found"
+		if (!v221) {
+			var v261 string
+			if (v238 == 0) {
+				v261 = "not-found"
 			} else {
-				var v271 string
-				if (v240 == 1) {
-					v271 = "exists"
+				var v267 string
+				if (v238 == 1) {
+					v267 = "exists"
 				} else {
-					var v277 string
-					if (v240 == 2) {
-						v277 = "permission"
+					var v273 string
+					if (v238 == 2) {
+						v273 = "permission"
 					} else {
-						v277 = "other"
+						v273 = "other"
 					}
-					v271 = v277
+					v267 = v273
 				}
-				v265 = v271
+				v261 = v267
 			}
-			fmt.Println(((("cmp: " + v18) + ": ") + v265))
+			fmt.Println(((("cmp: " + v18) + ": ") + v261))
 			v55 = 2
 			break
 		}
-		var v288 int
-		if (v155 < v222) {
-			v288 = v155
+		var v284 int
+		if (v155 < v220) {
+			v284 = v155
 		} else {
-			v288 = v222
+			v284 = v220
 		}
-		var v295 int = 0
-		for ; ; v295 = (v295 + 1) {
-			if ((v295 >= v288) || ((v295 >= len(v158)) || (v295 >= len(v225)))) {
+		var v291 int = 0
+		for ; ; v291 = (v291 + 1) {
+			if ((v291 >= v284) || ((v291 >= len(v158)) || (v291 >= len(v223)))) {
 				break
 			}
-			if (int(v158[v295]) == int(v225[v295])) {
+			if (int(v158[v291]) == int(v223[v291])) {
 				continue
 			}
 			break
 		}
-		v56, v57, v58, v59, v60, v62, v63 = (v56 + v155), v56, v155, v222, v295, v158, v225
+		v56, v57, v58, v59, v60, v62, v63 = (v56 + v155), v56, v155, v220, v291, v158, v223
 		continue
 	}
 	return v55

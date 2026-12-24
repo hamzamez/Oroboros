@@ -14505,3 +14505,50 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - emitted text changed — `examples/xml/feed.oro go`
 - emitted text changed — `examples/xml/sitemap.oro go`
 - emitted text changed — `examples/xml/xmlmin.oro go`
+
+## 2026-12-24 — on a76ecbcd, with uncommitted changes
+
+**Reason:** The library's time and a message for later (ADR 0286), a message from outside (0287), remove(m, k) (0288), objects of Go's: a picture, a source, a transport, a table lent whole; Shuffle says its places are below n
+
+2184 runs: 1153 emitted, 1031 refused; 12100 of 12102 integer operations bounded, 2948 of 3030 loops proven. compiler pass, differential pass, tooling pass.
+
+38 change(s), 2 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- new source — `examples/image/mandel.oro browser`
+- new source — `examples/image/mandel.oro go`
+- new source — `examples/image/mandel.oro java`
+- new source — `examples/image/mandel.oro windows`
+- emitted text renamed (α) — `examples/io/cmp.oro go`
+- new source — `examples/io/parts.oro browser`
+- new source — `examples/io/parts.oro go`
+- new source — `examples/io/parts.oro java`
+- new source — `examples/io/parts.oro windows`
+- emitted text renamed (α) — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/lines/teams.oro go`
+- new source — `examples/net/patient.oro browser`
+- new source — `examples/net/patient.oro go`
+- new source — `examples/net/patient.oro java`
+- new source — `examples/net/patient.oro windows`
+- new source — `examples/num/deal.oro browser`
+- new source — `examples/num/deal.oro go`
+- new source — `examples/num/deal.oro java`
+- new source — `examples/num/deal.oro windows`
+- new source — `examples/page/reflex.oro browser`
+- new source — `examples/page/reflex.oro go`
+- new source — `examples/page/reflex.oro java`
+- new source — `examples/page/reflex.oro windows`
+- emitted text changed — `examples/processes/late.oro browser`
+- emitted text changed — `examples/processes/late.oro go`
+- emitted text changed — `examples/processes/late.oro windows`
+- new source — `gauntlet/differential/cases/time.oro browser`
+- new source — `gauntlet/differential/cases/time.oro go`
+- new source — `gauntlet/differential/cases/time.oro java`
+- new source — `gauntlet/differential/cases/time.oro windows`
+- source removed — `lib/clock.oro browser`
+- source removed — `lib/clock.oro go`
+- source removed — `lib/clock.oro java`
+- source removed — `lib/clock.oro windows`
+- new source — `lib/time.oro browser`
+- new source — `lib/time.oro go`
+- new source — `lib/time.oro java`
+- new source — `lib/time.oro windows`

@@ -459,6 +459,22 @@ export fn main() () receive 0..1000 {
     }
 }
 `, []string{"15"}},
+	"two buffers": {`fn p(to ∈ Address(0..99)) () receive 0..9 {
+    var b := array { 0 : _ ∈ 0..9 }
+    var m := array { 0 : _ ∈ 0..2 }
+    loop i = 0 {
+        i == 5 -> { t = b; send(to, t[3] + t[4]); u = m; send(to, u[0]) }
+        else -> { k = receive { n -> n }; b[k] := k + 1; m[k % 3] := k; again(i + 1) }
+    }
+}
+export fn main() () receive 0..99 {
+    a = start(p(self))
+    loop i = 0 { i == 5 -> (); else -> { send(a, i); again(i + 1) } }
+    x = receive { n -> n }
+    y = receive { n -> n }
+    fmt.Println(x, y)
+}
+`, []string{"9 3"}},
 	"ended before it is watched": {`set M = 'ended(Ending) ∪ 'said
 fn work(n ∈ 0..9, boss ∈ Address(M)) () { send(boss, 'said); if n == 3 { abandon("three") } else { () } }
 fn how(e ∈ Ending) (0..9) { case e { 'finished -> 1; 'crashed -> 2 } }
@@ -531,4 +547,39 @@ export fn main() () receive 0..9 {
 	if kept <= n || same != says {
 		t.Errorf("planted: every entry its own piece, %d statements where there were %d, and it says %q", kept, n, same)
 	}
+}
+
+// AN ADDRESS READ BACK out of a table or a map is of the set of those put in it, and one table holds those of one set.
+func TestAnAddressInATable(t *testing.T) {
+	planted.Beside(t)
+	const head = `use go/fmt
+fn echo(to ∈ Address(0..99)) () receive 0..9 { receive { n -> send(to, n * 2) } }
+export fn main() () receive 0..99 {
+    a = start(echo(self)); b = start(echo(self))
+`
+	const tail = `
+    x = receive { n -> n }
+    y = receive { n -> n }
+    fmt.Println(x + y)
+}
+`
+	const inMap = head + `    var m := map(5)
+    m[0] := a
+    m[1] := b
+    loop i = 0 { i == 2 -> (); else -> { case m[i] { 'some(p) -> send(p, i + 1); 'none -> () }; again(i + 1) } }` + tail
+	only(t, "a buffer", runs(t, head+`    var m := array { a, a }
+    m[1] := b
+    loop i = 0 { i == 2 -> (); else -> { send(m[i], i + 1); again(i + 1) } }`+tail, 20), "6")
+	only(t, "a table", runs(t, head+`    t = array { a, b }
+    loop i = 0 { i == 2 -> (); else -> { send(t[i], i + 1); again(i + 1) } }`+tail, 20), "6")
+	refused(t, "two sets in one", head+`    var m := map(5)
+    m[0] := a
+    m[1] := self
+    ignore(len(m)); ignore(b)`+tail, "a map holds Address(0..9), and what is stored in it here is Address(0..99): it holds values of one set")
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantAddressSetForgotten = true
+	defer func() { eval.PlantAddressSetForgotten = false }()
+	refused(t, "planted, its set forgotten", inMap, "an address is required here")
 }

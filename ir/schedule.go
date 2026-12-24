@@ -3,6 +3,8 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -49,7 +51,7 @@ func Schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) 
 	out.Types, out.Params, out.Body, out.facts, out.final = nil, nil, nil, nil, true
 	out.last, out.bodies, out.Long, out.same = nil, nil, nil, nil
 	c := &cutter{f: &out, main: main, jumps: map[*Region]*jump{}, ren: names{}, again: map[V]Stmt{}}
-	w := &world{tg: tg, c: c, f: &out, units: map[string]*procUnit{}, ctor: map[string]int{}, spots: map[string][]spot{}, rows: map[string]int{}, msgs: map[string]int{}, goSlots: map[string]int{}}
+	w := &world{tg: tg, c: c, f: &out, units: map[string]*procUnit{}, ctor: map[string]int{}, spots: map[string][]spot{}, rows: map[string]int{}, msgs: map[string]int{}, live: map[V]bool{}, goSlots: map[string]int{}}
 	if err := w.gather(fs, main); err != nil {
 		return nil, err
 	}
@@ -59,6 +61,9 @@ func Schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) 
 	}
 	Canonicalize(&out)
 	if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}}); err != nil {
+		if d := os.Getenv("ORO_IRC_DIR"); d != "" { // what was written, to be read
+			os.WriteFile(filepath.Join(d, main+"-one.ir"), []byte(Print(&Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{&out}})), 0o644)
+		}
 		return nil, fmt.Errorf("%s: its processes' one function does not verify:\n%v", main, err)
 	}
 	return &out, nil
@@ -76,6 +81,7 @@ type world struct {
 	rows    map[string]int // a row's places of a class, the row's head among the words'
 	msgs    map[string]int // a message's
 	goSlots map[string]int // the loop's variables of a class, for a piece gone to
+	live    map[V]bool     // the buffers and maps still written
 	ctor    map[string]int // a constructor's number in the program
 	spots   map[string][]spot
 
@@ -105,16 +111,70 @@ const word = "int"
 
 // class is the representation a value of type ty is kept in: every integer of the word is one.
 func (w *world) class(ty string) string {
+	ty = numbered(ty)
 	if _, _, ok := core.IntRangeBig(ty); ok || ty == word {
-		return word
-	}
-	if _, ok := core.AddressOf(ty); ok {
 		return word
 	}
 	return ty
 }
 
-func (w *world) classOf(v V) string { return w.class(w.f.Types[v]) }
+// numbered is ty with each address in it a process's name, a number of the word: a table of addresses is one of numbers.
+func numbered(ty string) string {
+	for {
+		i := strings.Index(ty, core.AddressType+"(")
+		if i < 0 {
+			return ty
+		}
+		deep, end := 0, len(ty)
+		for j := i + len(core.AddressType); j < len(ty); j++ {
+			if ty[j] == '(' {
+				deep++
+			} else if ty[j] == ')' {
+				if deep--; deep == 0 {
+					end = j + 1
+					break
+				}
+			}
+		}
+		ty = ty[:i] + word + ty[end:]
+	}
+}
+
+func (w *world) classOf(v V) string {
+	ty := w.f.Types[v]
+	if w.live[v] {
+		ty = finished(ty)
+	}
+	return w.class(ty)
+}
+
+// A BUFFER KEPT WHILE ITS PROCESS WAITS IS A FINISHED TABLE IN ITS ROW, and the row's alone: what is put there is frozen, the store its last use, and what is read back is written again,
+// the read the one use of what the row holds until the next store. So the buffer has one owner throughout, the process, as it has in the program, and W7 asks it of each piece.
+func finished(ty string) string {
+	if x, ok := strings.CutPrefix(ty, "buffer "); ok {
+		if strings.HasPrefix(x, "map ") {
+			return x
+		}
+		return "array " + x
+	}
+	return ty
+}
+
+// keep puts what v is in its place in the row, and kept reads it back.
+func (w *world) keepIn(t *doing, v, x V) {
+	if w.live[v] {
+		x = w.add(Stmt{Op: OFreeze, Args: []V{x}, Res: []V{w.fresh(w.classOf(v))}})
+	}
+	w.vec("put", w.classOf(v), w.rowV[w.classOf(v)], w.place(t, v), x)
+}
+
+func (w *world) keptIn(t *doing, v V) V {
+	x := w.vec("at", w.classOf(v), w.rowV[w.classOf(v)], w.place(t, v))
+	if w.live[v] {
+		w.f.Types[x] = "buffer " + strings.TrimPrefix(w.classOf(v), "array ")
+	}
+	return x
+}
 
 // gather takes main and all that is started from it, each cut, their values numbered together.
 func (w *world) gather(fs map[string]*Func, main string) error {
@@ -130,7 +190,14 @@ func (w *world) gather(fs map[string]*Func, main string) error {
 			return fmt.Errorf("no process %s", core.ShowName(n))
 		}
 		at := V(len(w.f.Types))
-		w.f.Types = append(w.f.Types, f.Types...)
+		for v, is := range buffers(w.tg, f) {
+			if is {
+				w.live[V(v)+at] = true
+			}
+		}
+		for _, ty := range f.Types {
+			w.f.Types = append(w.f.Types, numbered(ty))
+		}
 		by := func(v V) V {
 			if v < 0 {
 				return v
@@ -206,6 +273,9 @@ func (w *world) measure() {
 		for _, e := range u.entries {
 			if e.kind == goes {
 				for v := range e.need {
+					if w.live[v] {
+						continue // in the row, one owner
+					}
 					w.goSlots[w.classOf(v)] = max(w.goSlots[w.classOf(v)], u.slot[v]+1)
 				}
 			}
@@ -493,6 +563,10 @@ func (w *world) write(m *Func) error {
 		w.choose(at, gone, func(e *entry) {
 			t := &doing{e: e, name: st.name, is: map[V]V{}, kept: map[V]bool{}, loop: st.loop, idx: st.idx, row: map[string]V{}}
 			for _, v := range sorted(e.need) {
+				if w.live[v] {
+					t.is[v], t.kept[v] = w.keptIn(t, v), true
+					continue
+				}
 				t.is[v] = vars[w.classOf(v)][e.of.slot[v]]
 			}
 			w.piece(t)
@@ -661,7 +735,7 @@ func (w *world) take(st *doing) {
 				u := t.arm()
 				u.e, u.is, u.kept = e, map[V]V{}, map[V]bool{}
 				for _, v := range sorted(e.need) {
-					u.is[v], u.kept[v] = w.vec("at", w.classOf(v), w.rowV[w.classOf(v)], w.place(u, v)), true
+					u.is[v], u.kept[v] = w.keptIn(u, v), true
 				}
 				if e.kind == receives {
 					w.message(u, b)
@@ -1200,7 +1274,7 @@ func (w *world) jump(t *doing, j *jump, to func(V) V) {
 			vs, xs = append(vs, v), append(xs, x)
 		}
 		for i, v := range vs {
-			w.vec("put", w.classOf(v), w.rowV[w.classOf(v)], w.place(t, v), xs[i])
+			w.keepIn(t, v, xs[i])
 		}
 		if j.to != t.e {
 			w.vec("put", word, w.rowV[word], w.plus(w.at(t, word), rowAt), w.num(int64(j.to.code)))
@@ -1210,11 +1284,16 @@ func (w *world) jump(t *doing, j *jump, to func(V) V) {
 		w.taken(t)
 		args := append([]V(nil), t.loop...)
 		args[w.ix.at], args[w.ix.name] = w.num(int64(j.to.code)), t.name
+		for _, v := range sorted(j.to.need) {
+			if x := val(v); w.live[v] && !(t.kept[v] && x == t.is[v]) {
+				w.keepIn(t, v, x)
+			}
+		}
 		at := w.ix.slots
 		for _, cl := range w.classes {
 			for i := range w.goSlots[cl] {
 				for _, v := range sorted(j.to.need) {
-					if w.classOf(v) == cl && j.to.of.slot[v] == i {
+					if w.classOf(v) == cl && j.to.of.slot[v] == i && !w.live[v] {
 						args[at] = val(v)
 					}
 				}

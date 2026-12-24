@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -163,7 +164,7 @@ func (t tup) variantOf(e *ev) string {
 
 // shapeOf is a value's shape, which remembers of a variant's what set it is of, its tag forgotten with its leaves.
 func (e *ev) shapeOf(v Val) Val {
-	switch w := shapeOf(v).(type) {
+	switch w := e.addressed(shapeOf(v), v).(type) {
 	case tup:
 		vs := make([]Val, len(w.vs))
 		for i := range vs {
@@ -178,6 +179,96 @@ func (e *ev) shapeOf(v Val) Val {
 }
 
 const plainProduct = "#product"
+
+// AN ADDRESS'S SET IS PART OF THE SHAPE of what holds one: whom a message may be sent to is known of an address by what set it is of (ADR 0270), and one read back out of a table or a map is
+// of the set of those put in it, as a tag is of its variant's. It is a leaf of its own number, as a zero's of madeOf. PlantAddressSetForgotten keeps a bare leaf.
+func (e *ev) addressed(shape, v Val) Val {
+	if PlantAddressSetForgotten {
+		return shape
+	}
+	var leaves []Val
+	for i, a := range atoms(v) {
+		if d, ok := a.(dyn); ok {
+			if _, ok := core.AddressOf(e.hostTy[d.v]); ok {
+				if leaves == nil {
+					leaves = append(leaves, atoms(shape)...)
+				}
+				leaves[i] = dyn{e.addressLeaf(e.hostTy[d.v])}
+			}
+		}
+	}
+	if leaves == nil {
+		return shape
+	}
+	return with(shape, leaves)
+}
+
+// PlantAddressSetForgotten: an address read back out of a table or a map is of no set (TestAnAddressInATable).
+var PlantAddressSetForgotten bool
+
+// firstAddress numbers the leaves of addresses, one a set, from here down.
+const firstAddress = ir.V(-100)
+
+func (e *ev) addressLeaf(ty string) ir.V {
+	i := slices.Index(e.addressSets, ty)
+	if i < 0 {
+		i = len(e.addressSets)
+		e.addressSets = append(e.addressSets, ty)
+	}
+	v := firstAddress - ir.V(i)
+	e.hostTy[v], e.sorts[v] = ty, e.kindOf(ty)
+	return v
+}
+
+// saysAddress says shape s has an address's leaf where was had one of no set.
+func saysAddress(was, s Val) bool {
+	w := atoms(was)
+	for i, l := range atoms(s) {
+		if isAddress(l) && i < len(w) && !isAddress(w[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+// isAddress says a leaf is an address's.
+func isAddress(v Val) bool { d, ok := v.(dyn); return ok && d.v <= firstAddress }
+
+// ofLeaves gives what is read out of a table or a map of a shape the sets its leaves say.
+func (e *ev) ofLeaves(shape Val, vs []Val) []Val {
+	for i, l := range atoms(shape) {
+		if x, ok := vs[i].(dyn); ok && isAddress(l) {
+			d := l.(dyn)
+			e.hostTy[x.v], e.sorts[x.v] = e.hostTy[d.v], e.sorts[d.v]
+		}
+	}
+	return vs
+}
+
+// holdsAddresses asks that an address stored among others is of their set; a table that has none yet is begun again as one of its set.
+func (e *ev) holdsAddresses(shape, x Val, where string) {
+	leaves, vs := atoms(shape), atoms(x)
+	if len(leaves) != len(vs) || PlantAddressSetForgotten {
+		return
+	}
+	for i, a := range vs {
+		d, ok := a.(dyn)
+		if !ok {
+			continue
+		}
+		at, ok := core.AddressOf(e.hostTy[d.v])
+		if !ok {
+			continue
+		}
+		l, _ := leaves[i].(dyn)
+		if l.v == -1 {
+			panic(reshape{shape: e.shapeOf(x)})
+		}
+		if was, _ := core.AddressOf(e.hostTy[l.v]); isAddress(l) && was != at {
+			e.refuse("%s holds %s, and what is stored in it here is %s: it holds values of one set (data.md)", where, core.ShowSet(e.hostTy[l.v]), core.ShowSet(e.hostTy[d.v]))
+		}
+	}
+}
 
 // refines says shape s says all that was says and more: a leaf may turn out to be of several parts, and what has parts keeps them. A scope restarted at a
 // shape is restarted at one that refines it, so it is restarted finitely often: each restart opens a leaf, and a shape's leaves are a value's.
@@ -216,6 +307,7 @@ func (e *ev) stores(shape, x Val, where string) {
 	}
 	s := shape
 	x = e.read(x)
+	e.holdsAddresses(shape, x, where)
 	_, parts := s.(tup)
 	_, fields := s.(rec)
 	u, unit := x.(tup)

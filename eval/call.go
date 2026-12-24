@@ -491,6 +491,9 @@ func (e *ev) ofSet(ty string) Val {
 		}
 		return rec{ls, vs}
 	}
+	if _, ok := core.AddressOf(ty); ok && !PlantAddressSetForgotten {
+		return dyn{e.addressLeaf(ty)}
+	}
 	return dyn{-1}
 }
 

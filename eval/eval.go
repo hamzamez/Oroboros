@@ -55,12 +55,14 @@ type ev struct {
 	madeOf map[ir.V]made
 	// elemOf is the set a table's elements are in where each is a value a host gave of it, "" for a new table none is stored in
 	elemOf map[ir.V]string
-	refOf  map[ir.V]Val  // what a cell held when its reference was made, which a host's `where` speaks of (owes)
-	lenOf  map[ir.V]ir.V // a length's table
-	partOf map[ir.V]seg  // a length's part of a table (part.go)
-	shape  map[int]Val   // the shape of the buffer a tree makes, once a store has said it
-	depth  int
-	steps  int
+	// addressSets are the sets of addresses a table or a map holds, by their leaves' numbers (onekind.go)
+	addressSets []string
+	refOf       map[ir.V]Val  // what a cell held when its reference was made, which a host's `where` speaks of (owes)
+	lenOf       map[ir.V]ir.V // a length's table
+	partOf      map[ir.V]seg  // a length's part of a table (part.go)
+	shape       map[int]Val   // the shape of the buffer a tree makes, once a store has said it
+	depth       int
+	steps       int
 	// logic is the formula being made, where a tree means one (logic.go)
 	logic *claimant
 	// all is where every refusal is kept, and at the entry they are said of (others.go)
@@ -316,7 +318,7 @@ func (e *ev) element(t Val) Val {
 		return e.joinShape(t.vs)
 	case rule:
 		var out Val = dyn{-1}
-		e.scratch(func() { out = shapeOf(e.ruleAt(t, dyn{e.b.Fresh()})) })
+		e.scratch(func() { x := e.ruleAt(t, dyn{e.b.Fresh()}); out = e.addressed(shapeOf(x), x) })
 		return out
 	}
 	return dyn{-1}
@@ -637,7 +639,7 @@ func (e *ev) at(t tab, i Val) Val {
 		for c := range as {
 			vs[c] = e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t.cols[0]), e.atom(e.strideAt(t, i, c))}})
 		}
-		return with(t.shape, vs)
+		return with(t.shape, e.ofLeaves(t.shape, vs))
 	}
 	iv := e.atom(i)
 	var vs []Val
@@ -664,7 +666,7 @@ func (e *ev) at(t tab, i Val) Val {
 		}
 		vs = append(vs, d)
 	}
-	return with(t.shape, vs)
+	return with(t.shape, e.ofLeaves(t.shape, vs))
 }
 
 func (e *ev) length(t Val) Val {
@@ -1530,7 +1532,7 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 				if x := recover(); x != nil {
 					r, ok := x.(reshape)
 					old, known := e.shape[t.id]
-					if !ok || known && len(atoms(old)) == len(atoms(r.shape)) {
+					if !ok || known && len(atoms(old)) == len(atoms(r.shape)) && !saysAddress(old, r.shape) {
 						panic(x)
 					}
 					if known && !refines(r.shape, old) {
@@ -2416,7 +2418,7 @@ func (e *ev) index(t, i Val) Val {
 		for k := range vs {
 			vs[k] = dyn{res[1+k]}
 		}
-		return tup{vs: []Val{dyn{res[0]}, with(t.shape, vs)}}
+		return tup{vs: []Val{dyn{res[0]}, with(t.shape, e.ofLeaves(t.shape, vs))}}
 	case mapLit:
 		if k, ok := i.(lit); ok {
 			known := true

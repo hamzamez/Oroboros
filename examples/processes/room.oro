@@ -1,0 +1,59 @@
+// A room where what one says every other hears (docs/concurrency-programs.md §1): a process each for the room, for who is in it, and for the screen each reads.
+use go/fmt
+
+set ToScreen = 'here(Address(ToMember)) ∪ 'line(String) ∪ 'full
+set ToMember = 'heard(String) ∪ 'typed(String) ∪ 'quit
+set ToRoom   = 'join(Address(ToScreen)) ∪ 'say(String) ∪ 'left(0..999)
+set ToMain   = 'at(0..9, Address(ToMember)) ∪ 'saw(0..9, String)
+
+fn member(me ∈ 0..999, screen ∈ Address(ToScreen), room ∈ Address(ToRoom)) () receive ToMember {
+    send(screen, 'here(self))                 // where what is typed is to be sent
+    loop {
+        receive {
+            'heard(text) -> { send(screen, 'line(text)); again() }
+            'typed(text) -> { send(room, 'say(text)); again() }
+            'quit        -> send(room, 'left(me))
+        }
+    }
+}
+
+fn room() () receive ToRoom {
+    var members := map(1000)
+    loop next = 0 {
+        receive {
+            'join(screen) ->
+                if next > 999 || len(members) >= 1000 { send(screen, 'full); again(next) }
+                else { members[next] := start(member(next, screen, self)); again(next + 1) }
+            'say(text) -> {
+                loop i = 0 { i >= next -> (); else -> { case members[i] { 'some(m) -> send(m, 'heard(text)); 'none -> () }; again(i + 1) } }
+                again(next)
+            }
+            'left(_) -> again(next) // what is sent to one that has gone is dropped
+        }
+    }
+}
+
+// a screen no one looks at: what it is told is said to main
+fn screen(k ∈ 0..9, room ∈ Address(ToRoom), to ∈ Address(ToMain)) () receive ToScreen {
+    send(room, 'join(self))
+    loop {
+        receive {
+            'here(m)    -> { send(to, 'at(k, m)); again() }
+            'line(text) -> { send(to, 'saw(k, text)); again() }
+            'full       -> ()
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    r = start(room())
+    ignore(start(screen(1, r, self)))
+    a = receive { 'at(_, m) -> m }
+    ignore(start(screen(2, r, self)))
+    b = receive { 'at(_, m) -> m }
+    send(a, 'typed("hello"))
+    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> fmt.Println(k, text) }; again(i + 1) } }
+    send(a, 'quit)
+    send(b, 'typed("anyone?"))
+    receive { 'saw(k, text) -> fmt.Println(k, text) }
+}

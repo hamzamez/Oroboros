@@ -79,6 +79,18 @@ func (tg *Target) hostPrims() error {
 		}
 		h := p
 		h.Name, h.InPlace, h.Host, h.Ensures, h.Retract = HostName(n), nil, "", nil, nil
+		if len(p.New) > 0 && !PlantGiftUnmoved { // what is given is said by its place among the header's answers, and the host has none of the buffers handed back before it
+			h.New = nil
+			for _, j := range p.New {
+				at := j
+				for _, ip := range p.InPlace {
+					if ip.Result < j {
+						at--
+					}
+				}
+				h.New = append(h.New, at)
+			}
+		}
 		h.Result, h.Results = "", nil
 		if len(res) == 1 {
 			h.Result = res[0]
@@ -128,3 +140,6 @@ func lendingStatement(p *Prim, path string) error {
 // before: a writer whose buffer comes second hands back its source
 // (TestAStatementOverABuffer).
 var PlantStatementFirst bool
+
+// PlantGiftUnmoved leaves an answer's gift at its place among the header's answers, a lent buffer's before it counted, as before (TestAGiftBesideALentTable).
+var PlantGiftUnmoved bool

@@ -197,12 +197,16 @@ func (f *partFile) read() {
 	if f.of != nil {
 		return
 	}
-	f.of = map[string]*modText{}
 	b, err := os.ReadFile(f.path)
 	if err != nil {
+		f.of = map[string]*modText{}
 		return // the load's to say
 	}
-	f.text = string(b)
+	f.parse(string(b))
+}
+
+func (f *partFile) parse(text string) {
+	f.text, f.of = text, map[string]*modText{}
 	var m *modText
 	var d *decl
 	depth := 0 // of the modules open, the margin's 0
@@ -393,6 +397,7 @@ type reached struct {
 	waiting map[string][]*decl // the declarations of the modules opened that no word has named
 	says    []func()           // what is left to follow
 	own     map[string]bool    // the words of the declarations kept from here on, nil for none
+	takers  []taker            // who takes each kind, of all the target
 }
 
 func (r *reached) text(s string, in *modText) {
@@ -433,6 +438,16 @@ func (r *reached) keep(d *decl) {
 				}
 			}
 			r.text(says, d.in)
+			if reGiven.MatchString(says) && !PlantPartWithoutTakers {
+				wordsOf(says, func(w string) {
+					for _, t := range r.takers {
+						if t.kind == w {
+							r.path(t.module)
+							r.text(t.name, nil)
+						}
+					}
+				})
+			}
 		})
 	}
 }
@@ -529,7 +544,8 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 				if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 					return nil
 				}
-				ms, text := ix.modules(p, e)
+				ms, takers, text := ix.modules(p, e)
+				r.takers = append(r.takers, takers...)
 				if len(ms) > 0 {
 					f := &partFile{path: p, mods: ms}
 					files = append(files, f)

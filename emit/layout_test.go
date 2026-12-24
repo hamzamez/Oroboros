@@ -67,7 +67,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		if err := os.WriteFile(src, []byte(b.String()), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		out, err := exec.Command(clang, "--target="+triple, "-fsyntax-only", src).CombinedOutput()
+		out, err := exec.Command(clang, "--target="+triple, "-fsyntax-only", "-ferror-limit=0", src).CombinedOutput()
 		if err != nil {
 			return len(names), fmt.Errorf("%v\n%s", err, out)
 		}

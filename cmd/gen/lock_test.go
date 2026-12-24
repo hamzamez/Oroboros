@@ -193,6 +193,11 @@ func TestADeviceContextIsGivenBack(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	emit.PlantPartWithoutTakers = true // the program that forgets ReleaseDC does not mention it, so a part of the target had none
+	if got := ask(3); got != "" {
+		t.Errorf("with a part that has no taker, a context never released is refused, so the test cannot fail: %s", got)
+	}
+	emit.PlantPartWithoutTakers = false
 	emit.PlantRawTakesNothing = true
 	got := ask(3)
 	emit.PlantRawTakesNothing = false

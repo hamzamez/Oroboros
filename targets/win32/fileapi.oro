@@ -149,7 +149,7 @@ module windows/fileapi {
     // cannot be used in subsequent calls. That is not said yet by a `where h ↦ _`: the compiler does not see the gift of a call that also writes a table it is
     // lent (windows-sys-2026-12-24).
     pub set FINDVOLUME = host "FINDVOLUME__*"
-    pub fn FindVolumeClose(h ∈ FINDVOLUME) (r ∈ minwindef.BOOL) { host expr call FindVolumeClose stdcall lib "kernel32" }
+    pub fn FindVolumeClose(h ∈ FINDVOLUME) (r ∈ minwindef.BOOL) where h ↦ _ { host expr call FindVolumeClose stdcall lib "kernel32" }
 
     // SetFilePointerEx where the program asks for the new position, a result; a place beyond the end is no error, and the file grows at the next write.
     pub fn SetFilePointerEx_lpNewFilePointer(h ∈ winnt.HANDLE, d ∈ winnt.LARGE_INTEGER, m ∈ minwindef.DWORD) (at ∈ winnt.LARGE_INTEGER, r ∈ minwindef.BOOL) {

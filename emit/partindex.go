@@ -7,6 +7,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -49,7 +51,7 @@ func indexOf(dirs []string) *partIndex {
 	b, _ := os.ReadFile(ix.file)
 	for l := range bytes.Lines(b) {
 		f := strings.Split(strings.TrimSuffix(string(l), "\n"), "\t")
-		if len(f) != 4 {
+		if len(f) != 4 || !strings.Contains(f[3], ";") { // as it was written before it said who takes a kind
 			continue
 		}
 		size, _ := strconv.ParseInt(f[1], 10, 64)
@@ -75,7 +77,7 @@ func storeDir() string {
 }
 
 // modules are the modules of the file p where it is a file of modules alone; else none, and its text where it was read.
-func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, text string) {
+func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []taker, text string) {
 	k := fileAt{path: p}
 	if i, err := e.Info(); err == nil && !PlantIndexOldTime {
 		k.size, k.when = i.Size(), i.ModTime().UnixNano()
@@ -84,17 +86,65 @@ func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, text string)
 	if !ok {
 		b, err := os.ReadFile(p)
 		if err != nil {
-			return nil, ""
+			return nil, nil, ""
 		}
 		text = string(b)
 		if ms, only := modulesAlone(text); only {
-			m = strings.Join(ms, " ")
+			m = strings.Join(ms, " ") + ";" + strings.Join(takersIn(text), " ")
+		} else {
+			m = ";"
 		}
 		ix.new = true
 	}
 	ix.seen[k] = m
-	return strings.Fields(m), text
+	of, by, _ := strings.Cut(m, ";")
+	for _, t := range strings.Fields(by) {
+		if x := strings.Split(t, "|"); len(x) == 3 {
+			takers = append(takers, taker{x[0], x[1], x[2]})
+		}
+	}
+	return strings.Fields(of), takers, text
 }
+
+// taker is a call that takes a kind of object, `where p ↦ _`: the kind's word, the call's module and its name.
+type taker struct{ kind, module, name string }
+
+var (
+	reTaken = regexp.MustCompile("([\\w`-]+) ↦ _")
+	reGiven = regexp.MustCompile("ensure [^{]*[\\w`] ↦ _")
+)
+
+// takersIn are a file of modules' takers, `kind|module|name`: whoever is given an object and never gives it up is refused by there being one (ADR 0261), so a part of a target that gives one has who takes it,
+// though the program that forgets to call it does not mention it (TestADeviceContextIsGivenBack).
+func takersIn(text string) (out []string) {
+	if !strings.Contains(text, "↦ _") {
+		return nil
+	}
+	f := &partFile{}
+	f.parse(text)
+	for _, m := range f.of {
+		for _, d := range m.decls {
+			says := text[d.from:d.to]
+			_, where, _ := strings.Cut(says, " where ")
+			where, _, _ = strings.Cut(where, " ensure ")
+			for _, x := range reTaken.FindAllStringSubmatch(where, -1) {
+				_, set, ok := strings.Cut(says, x[1]+" ∈ ")
+				if !ok || d.name == "" {
+					continue
+				}
+				set = strings.TrimPrefix(set, "Option(")
+				if i := strings.IndexAny(set, ",) "); i > 0 {
+					out = append(out, set[strings.LastIndexByte(set[:i], '.')+1:i]+"|"+m.path+"|"+d.name)
+				}
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// PlantPartWithoutTakers leaves out who takes what a part gives, as before (TestADeviceContextIsGivenBack).
+var PlantPartWithoutTakers bool
 
 // save writes down what this load found, where it found something new.
 func (ix *partIndex) save() {

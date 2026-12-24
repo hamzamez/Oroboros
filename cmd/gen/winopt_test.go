@@ -76,3 +76,33 @@ export fn f(n ∈ 0..75, a ∈ Array(0..255)) (r ∈ 0..1) { if n == 0 || !whole
 		t.Errorf("planted, the name kept: %v", err)
 	}
 }
+
+// A GIFT BESIDE A TABLE THE CALL IS LENT (ADR 0261, windows-sys-2026-12-24): FindFirstVolumeA writes a volume's name and gives what FindVolumeClose takes, which closing twice does not have.
+func TestAGiftBesideALentTable(t *testing.T) {
+	planted.Beside(t)
+	src := func(close string) string {
+		return `use windows/winbase
+use windows/fileapi
+
+export fn main() (Int) {
+    var name := array { 0 : _ ∈ 0..260 }
+    case winbase.FindFirstVolumeA(name) { 'none -> 0; 'some(h) -> ` + close + ` }
+}
+`
+	}
+	ask := func(what, src, want string) {
+		t.Helper()
+		if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": src}); want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
+			t.Errorf("%s: want %q, got %v", what, want, err)
+		}
+	}
+	once := src("fileapi.FindVolumeClose(h)")
+	ask("closed once", once, "")
+	ask("closed twice", src("fileapi.FindVolumeClose(h) + fileapi.FindVolumeClose(h)"), "is given up again")
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantGiftUnmoved = true
+	defer func() { emit.PlantGiftUnmoved = false }()
+	ask("planted", once, "which does not say it gives it")
+}

@@ -1,0 +1,3 @@
+export fn digit(c ∈ 0..127) (o ∈ Option(0..9)) ensure 48 <= c && c <= 57 ⇒ o == 'some(c - 48) {
+    if c > 48 && c <= 57 { 'some(c - 48) } else { 'none }
+}

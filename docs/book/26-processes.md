@@ -47,7 +47,7 @@ about fifty million people in the United States and Canada had no electricity.
 It took weeks of testing to find why the alarms had stopped. Two parts of the alarm program
 could, very rarely, write the same piece of data at the same moment. Each was correct alone.
 Together, once in millions of hours of running, they left the data in a state neither would
-have written, and the program waited for ever on it. The name for this is a **race**: the
+have written, and the program went round a loop it had no way out of. The name for this is a **race**: the
 answer depends on who gets there first, and nobody decided who should.
 
 The usual repair is a lock: before writing, take the lock; after, give it back. It works when
@@ -557,8 +557,7 @@ export fn main() () receive Int {
 nothing can happen: every process waits for a message, and none is on its way
 ```
 
-The program ends with a failure that says so. Most systems hang there silently, which is what
-the alarm program of 2003 did.
+The program ends with a failure that says so. Most systems hang there silently.
 
 ## 26.7 Begin it again
 
@@ -818,6 +817,150 @@ One word in that note deserves a look: the loop is "proven terminating", and it 
 What is proven to end is **a step**, the work between one `receive` and the next. A process
 may live for ever; it may not think for ever, since while it does, nothing it was sent is read.
 
+### A step ends
+
+The alarm program of §26.1 finished in exactly that state. The data its two writers had spoiled
+sent it round a loop with no way out. It was running, it read nothing, and the alarms it was sent
+piled up behind it until the machine under it failed as well.
+
+So **a step that is not proven to end is refused.** Here is a walker on a ring of a hundred
+places, asked to go from the place it is told to place 50, two places at a time:
+
+<!-- file docs/book/code/processes/no-end.oro -->
+```oro
+use io
+
+set ToWalker = 'walk(0..99) ∪ 'stop
+
+fn walker(to ∈ Address(Int)) () receive ToWalker {
+    loop {
+        receive {
+            'walk(from) -> {
+                send(to, loop i = from { i == 50 -> i; else -> again((i + 2) % 100) })
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive Int {
+    w = start(walker(self))
+    send(w, 'walk(4))
+    receive { n -> ignore(io.print_int(n)) }
+}
+```
+
+<!-- gen go docs/book/code/processes/no-end.oro -->
+```
+note: walker: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
+oro: walker, line 9: a process has a step that is not proven to end, and every other process waits for it (spec/processes.md §9). Give the loop a bound it counts to, `i >= n` and not `i == n`, or take a message in each round
+```
+
+`main` sends 4, and from 4 the walker arrives. But `'walk(0..99)` lets anybody send 3, and from 3
+it visits every odd place, comes round to 3 and goes on for ever. The note counts two loops and
+one proof. The outer loop takes a message in each round, which is all that is asked of it. The
+inner one is the step, and nothing says it ends.
+
+In a function that is no process, a loop not proven to end is a note and no refusal
+([chapter 13](13-loop.md)): whoever called it waits, and that is their affair. Here everyone
+waits, the ones who never heard of the walker included.
+
+The refusal offers two repairs. The first is chapter 13's answer to the loop nobody can prove:
+count the trips, and let "it did not arrive" be an answer somebody sees.
+
+<!-- file docs/book/code/processes/walk.oro -->
+```oro
+use io
+
+set ToWalker = 'walk(0..99) ∪ 'stop
+
+fn walker(to ∈ Address(Int)) () receive ToWalker {
+    loop {
+        receive {
+            'walk(from) -> {
+                send(to, loop i = from, left = 100 { i == 50 || left == 0 -> i; else -> again((i + 2) % 100, left - 1) })
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive Int {
+    w = start(walker(self))
+    send(w, 'walk(4))
+    send(w, 'walk(3))
+    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> ignore(io.print_int(n)) }
+}
+```
+
+<!-- gen go docs/book/code/processes/walk.oro -->
+```
+note: walker: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
+```
+
+<!-- run go docs/book/code/processes/walk.oro -->
+```
+50
+3
+```
+
+After a hundred trips it answers where it stands, and 3 is not 50: the one who asked can tell.
+
+The second repair is for work that really is long, or that nobody can bound. **Cut it into steps,
+and take a message between two of them.** The walker sends itself where it is and reads that like
+any other message, so whatever else it was sent has its turn in between:
+
+<!-- file docs/book/code/processes/steps.oro -->
+```oro
+use io
+
+set ToWalker = 'walk(0..99) ∪ 'on(0..99) ∪ 'stop
+set ToMain   = 'at(0..99) ∪ 'ended(Ending)
+
+fn walker(to ∈ Address(ToMain)) () receive ToWalker {
+    loop {
+        receive {
+            'walk(from) -> { send(self, 'on(from)); again() }
+            'on(i) -> {
+                if i == 50 { send(to, 'at(i)) } else { send(self, 'on((i + 2) % 100)) }
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive ToMain {
+    w = start(walker(self))
+    watch(w, 'ended)
+    send(w, 'walk(4))
+    receive { 'at(n) -> ignore(io.print_int(n)) }
+    send(w, 'walk(3))
+    send(w, 'stop)
+    receive { 'ended(_) -> ignore(io.print_line("stopped on its way")) }
+}
+```
+
+<!-- run go docs/book/code/processes/steps.oro -->
+```
+50
+stopped on its way
+```
+
+<!-- run windows docs/book/code/processes/steps.oro -->
+```
+50
+stopped on its way
+```
+
+The walk from 3 still never arrives, and the program is accepted, because no *step* of it is
+long: each is one comparison and one `send`. And the walker can be stopped on its way, which the
+first two forms could not offer. `'stop` waits behind one `'on` and is read after it. A walk that
+never ends has become a process that is busy and still listens.
+
 ## 26.10 One process for each prime
 
 In 1968 Doug McIlroy gave a talk at Cambridge on programs made of parts that pass values to
@@ -1052,8 +1195,9 @@ including the one where it happens to pass.
 - **No report yet of a message no arm takes**, of a process nobody watches, or of two
   processes that each wait for the other. The first two are quiet mistakes; the third is
   found when it happens, by the failure of §26.6.
-- **A step that never ends is not refused today.** The rule of §26.9 is the language's; the
-  compiler proves a step ends where it can and does not yet refuse where it cannot.
+- **No step that goes on for ever, and no proof that a whole process ends.** A step is proven
+  to end or the program is refused (§26.9). A process that sends itself a message in every round
+  is accepted and may never stop: each of its steps ends.
 - **Not on the plain JVM**: a program of processes is checked there and not built.
 - **Go's own goroutines and channels** are Go's, and [chapter 23](23-targets.md) has them. A
   program that uses them runs on Go alone; a program of this chapter runs everywhere.
@@ -1082,6 +1226,8 @@ including the one where it happens to pass.
   raced against a message to oneself.
 - A process's state is its own, so its loop's invariant is proven as any loop's, and a message
   is an input known by its set.
+- A step, the work between two `receive`s, is proven to end, or the program is refused. Long
+  work counts its trips, or is cut into steps by messages to `self`.
 - Order is kept between two processes and between no others. Ask of every program whether its
   answer depends on who was first.
 
@@ -1108,10 +1254,11 @@ and what was measured, is in
 
 Not built: the reports of §26.13, equality of addresses, the catch of a host's own failure
 (which ends the program), and the plain JVM. Findings 360 to 362 in the
-[index](README.md) are this chapter's.
+[index](README.md) are this chapter's, all three mended; 361 is the refusal of §26.9.
 
 The history: the final report of the U.S.–Canada Power System Outage Task Force (April 2004)
-for the blackout; C. Hewitt, P. Bishop and R. Steiger, "A Universal Modular ACTOR Formalism for
+for the blackout, and K. Poulsen, "Tracking the blackout bug", SecurityFocus, April 2004, where
+the program's maker says what the spoiled data did to it; C. Hewitt, P. Bishop and R. Steiger, "A Universal Modular ACTOR Formalism for
 Artificial Intelligence", IJCAI 1973; J. Armstrong, "A History of Erlang", HOPL III, 2007;
 C. A. R. Hoare, "Communicating Sequential Processes", *Communications of the ACM* 21(8), 1978,
 §6.1; M. D. McIlroy's note on the sieve, at cs.dartmouth.edu/~doug/sieve.

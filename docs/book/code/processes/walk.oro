@@ -1,0 +1,23 @@
+use io
+
+set ToWalker = 'walk(0..99) ∪ 'stop
+
+fn walker(to ∈ Address(Int)) () receive ToWalker {
+    loop {
+        receive {
+            'walk(from) -> {
+                send(to, loop i = from, left = 100 { i == 50 || left == 0 -> i; else -> again((i + 2) % 100, left - 1) })
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive Int {
+    w = start(walker(self))
+    send(w, 'walk(4))
+    send(w, 'walk(3))
+    receive { n -> ignore(io.print_int(n)) }
+    receive { n -> ignore(io.print_int(n)) }
+}

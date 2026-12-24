@@ -1,0 +1,10 @@
+use io
+
+fn digit(c ∈ 0..127) (o ∈ Option(0..9)) ensure (48 <= c && c <= 57 ⇒ o == 'some(c - 48)) && (c < 48 || c > 57 ⇒ o == 'none) {
+    if c >= 48 && c <= 57 { 'some(c - 48) } else { 'none }
+}
+
+export fn main() {
+    case digit(55) { 'some(d) -> io.print_int(d); 'none -> io.print_line("not a digit") }
+    case digit(65) { 'some(d) -> io.print_int(d); 'none -> io.print_line("not a digit") }
+}

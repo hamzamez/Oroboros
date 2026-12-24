@@ -1,0 +1,10 @@
+use io
+use go
+use go/strings
+
+export fn main() {
+    twice = strings.Repeat("ab", 2)
+    io.print_line(if twice == "abab" { "the same" } else { "another" })
+    io.print_line(if "abab" == twice { "the same" } else { "another" })
+    io.print_line(go.text(twice) ++ "!")
+}

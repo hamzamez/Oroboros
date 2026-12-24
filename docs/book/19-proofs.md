@@ -205,6 +205,51 @@ decided, true or false (Presburger, 1929). Two steps make it practical:
 `y % 4`, a remainder, is read exactly here, as `y = 4 · q + m` with `0 <= m <= 3`, which §19.9's
 table says the facts cannot do. A formula is the place to say it.
 
+### A claim about an answer that may be nothing
+
+An `ensure` may name an answer that may be nothing, or a failure, and say when it is which.
+Chapter 11's `digit_of` answered a digit or nothing. Its header can say exactly when:
+
+<!-- file docs/book/code/claims/no-digit.oro -->
+```oro
+export fn digit(c ∈ 0..127) (o ∈ Option(0..9)) ensure 48 <= c && c <= 57 ⇒ o == 'some(c - 48) {
+    if c > 48 && c <= 57 { 'some(c - 48) } else { 'none }
+}
+```
+
+<!-- gen go docs/book/code/claims/no-digit.oro -->
+```
+oro: digit, line 2: the body does not establish its `ensure`, 48 <= c && c <= 57 ⇒ o == 'some(c - 48)
+```
+
+The body tests `c > 48`, and character 48 is `0`: the function would say that zero is no digit.
+The set of the result, `Option(0..9)`, could not catch that, since `'none` is in it. The sentence
+does. With `>=`, and the other half said too:
+
+<!-- file docs/book/code/claims/digit.oro -->
+```oro
+use io
+
+fn digit(c ∈ 0..127) (o ∈ Option(0..9)) ensure (48 <= c && c <= 57 ⇒ o == 'some(c - 48)) && (c < 48 || c > 57 ⇒ o == 'none) {
+    if c >= 48 && c <= 57 { 'some(c - 48) } else { 'none }
+}
+
+export fn main() {
+    case digit(55) { 'some(d) -> io.print_int(d); 'none -> io.print_line("not a digit") }
+    case digit(65) { 'some(d) -> io.print_int(d); 'none -> io.print_line("not a digit") }
+}
+```
+
+<!-- run go docs/book/code/claims/digit.oro -->
+```
+7
+not a digit
+```
+
+`o == 'some(c - 48)` is chapter 11's equality of variants, the tag and then what it carries, used
+as a claim. Chapter 23 meets the same shape on a host's function, where "no error" has to mean
+"all of it was written".
+
 ## 19.3 `assert`
 
 `assert φ` in a block claims φ at that point. It is proven from the facts there, or the program is

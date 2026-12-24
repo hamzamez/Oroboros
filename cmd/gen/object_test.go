@@ -8,6 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/golang"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -188,4 +189,104 @@ export fn main() {
 	})
 	logicPlanted(t, &emit.PlantFrameUnowed, "a Swap that shortens it is taken", shrinks, "")
 	logicPlanted(t, &eval.PlantMethodPurityUnowed, "a Len that writes is taken", counts, "changes what its Len answers")
+}
+
+// AN OBJECT IS A TYPE OF ITS OWN in Go's text, as a programmer writes one: its fields what its functions read, the cell they write among them, declared once, and no closure. And the table is an
+// exported function's own `inout`, whose mark is no difference between it and what the call leaves of it.
+func TestAnObjectIsATypeOfItsOwn(t *testing.T) {
+	const src = `use go
+use go/sort
+use go/fmt
+
+use result
+
+export fn order(age ∈ Array(-2^31..2^31-1) inout) () {
+    ignore(sort.Sort(record {
+        Len : fn() { len(age) },
+        Less : fn(i, j) { age[i] < age[j] },
+        Swap : fn(i, j) { t = age[i]; age[i] := age[j]; age[j] := t }
+    }))
+}
+
+// how many times a text is written, a byte at a time by its writer
+export fn count(s ∈ go.bytestring, k ∈ 0..1000000) (0..2^63-1) {
+    var lines := 0
+    loop i = 0 {
+        i < k -> {
+            ignore(fmt.Fprintf(record { Write : fn(p) { lines := (lines + len(p)) % 1000003; (len(p), result.'ok(())) } }, "%s", s))
+            again(i + 1)
+        }
+        else -> ()
+    }
+    lines
+}
+`
+	text := func() string {
+		out, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	got := text()
+	for _, want := range []string{"var v1o oro", ".v0 = v0", "sort.Sort(&v1o)", ") Less(v5 int, v6 int) bool {", "o.v10 = int("} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the text has no %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, ":= func(") {
+		t.Errorf("a function of an object is a closure still:\n%s", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	golang.PlantObjectOfClosures = true
+	got = text()
+	golang.PlantObjectOfClosures = false
+	if !strings.Contains(got, ":= func(") {
+		t.Error("the fault of closures changes nothing")
+	}
+	ir.PlantLentMarkCompared = true
+	_, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+	ir.PlantLentMarkCompared = false
+	if err == nil || !strings.Contains(err.Error(), "lent parameter") {
+		t.Errorf("with the mark compared: %v", err)
+	}
+}
+
+// A HANDLER'S CELL IS ITS OWN: the copy a host's function writes through is declared in the function whose calls may be two at once, and not around it, where every request had the one.
+func TestAHandlersCellIsItsOwn(t *testing.T) {
+	const src = `use io
+use go
+use go/net/http
+use go/container/ring
+use go/container/ring/Ring
+export fn main() {
+    http.HandleFunc("/x", fn(w, q) {
+        r = ring.New(3)
+        var n := 0
+        ignore(Ring.Do(r, fn(x) { n := (n + 1) % 9 }))
+        ignore(io.print_int(n))
+    })
+    ignore(http.ListenAndServe("localhost:0", http.DefaultServeMux()))
+}
+`
+	inside := func() bool {
+		out, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Index(out, "c int\n") > strings.Index(out, "http.ResponseWriter")
+	}
+	if !inside() {
+		t.Error("the handler's cell is declared outside it")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	golang.PlantCopiesShared = true
+	defer func() { golang.PlantCopiesShared = false }()
+	if inside() {
+		t.Error("the fault of a shared copy changes nothing")
+	}
 }

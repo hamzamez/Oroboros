@@ -648,7 +648,7 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 		}
 		false_ = say
 	}
-	if p.K == ir.PFalse && strings.HasPrefix(say, "a loop's invariant") {
+	if p.K == ir.PFalse && (strings.HasPrefix(say, "a loop's invariant") || strings.Contains(c.key, "#keeps:")) {
 		e.refuse("%s", say)
 	}
 	if p.K == ir.PFalse {

@@ -152,6 +152,7 @@ func qualifiers(text string) map[string]bool {
 var PlantTypePackageUnimported bool
 
 type printer struct {
+	kept    map[ir.V]bool          // the functions the host keeps
 	objects map[*ir.Stmt][]*object // the program's own objects, by the call each is given to (object.go)
 	method  map[ir.V]*object       // and by its functions
 	cellIn  map[ir.V]*object       // and by the cells that lie in it
@@ -531,25 +532,49 @@ func (p *printer) function() (string, error) {
 	// used, Go moved a fresh copy to the heap on every iteration: one
 	// allocation per call more than hand-written Go (outcells-2026-10-09).
 	p.findObjects()
-	p.f.Walk(func(r *ir.Region) {
-		for i := range r.Stmts {
-			for _, o := range p.objects[&r.Stmts[i]] {
-				p.line("var %s %s", o.v, o.typ)
-			}
-			if len(r.Stmts[i].Res) == 1 && p.cellIn[r.Stmts[i].Res[0]] != nil {
-				continue // it is a field of its object
-			}
-			if s := &r.Stmts[i]; (s.Op == ir.OCellRef || s.Op == ir.OCellFresh) && p.pl.Live(s) &&
-				p.pl.Uses[p.pl.Res(s.Res[0])] > 0 {
-				p.line("var %sc %s", p.name(s.Res[0]), p.hostTy(core.CellElem(p.f.Types[s.Res[0]])))
-			}
-		}
-	})
+	p.kept = ir.KeptFns(p.tg, p.f)
+	p.copies(p.f.Body)
 	p.region(p.f.Body, nil, true)
 	p.ind--
 	p.line("}")
 	return unreadSaid(p.b.String()) + p.types, p.err
 }
+
+// copies declares the cells' copies and the objects of a function's body at its top. Those of a function in it whose calls may overlap are that function's own, one a call: declared at the top of the
+// function around it, a handler's `var` lent to a host's function was one variable of every request, and two at once counted in one place (objects-2026-12-24, wrong-answers.md). PlantCopiesShared.
+func (p *printer) copies(r *ir.Region) {
+	for i := range r.Stmts {
+		s := &r.Stmts[i]
+		for _, o := range p.objects[s] {
+			p.line("var %s %s", o.v, o.typ)
+		}
+		if (s.Op == ir.OCellRef || s.Op == ir.OCellFresh) && p.pl.Live(s) && p.pl.Uses[p.pl.Res(s.Res[0])] > 0 && p.cellIn[s.Res[0]] == nil { // else a field of its object
+			p.line("var %sc %s", p.name(s.Res[0]), p.hostTy(core.CellElem(p.f.Types[s.Res[0]])))
+		}
+		if s.Op == ir.OFn && p.ownsCopies(s) {
+			continue
+		}
+		for _, sub := range s.Sub {
+			p.copies(sub)
+		}
+	}
+	if r.T == ir.TBranch {
+		p.copies(r.Then)
+		p.copies(r.Else)
+	}
+}
+
+// ownsCopies says a function's calls may be two at once, of it or of another made where it is.
+func (p *printer) ownsCopies(s *ir.Stmt) bool {
+	if PlantCopiesShared {
+		return false
+	}
+	_, cs, ok := p.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix))
+	return !ok || p.kept[s.Res[0]] || !cs.InOrder()
+}
+
+// PlantCopiesShared declares every copy at the function's top, as before (TestAHandlersCellIsItsOwn).
+var PlantCopiesShared bool
 
 // loopCtx is what a loop's body needs at its exits.
 type loopCtx struct {
@@ -1672,6 +1697,9 @@ func (p *printer) function_(s *ir.Stmt, head func(params, result string) string)
 	p.ind++
 	for _, c := range convs {
 		p.line("%s", c)
+	}
+	if p.ownsCopies(s) {
+		p.copies(body)
 	}
 	saved, savedTo, savedLent, savedUnit, savedEach := p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach
 	p.retConv, p.yieldTo, p.lentRet, p.unitRet, p.retEach = "", nil, lent, unit && lent == 0, each

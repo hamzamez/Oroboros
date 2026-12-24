@@ -33,9 +33,10 @@ func TestKaratsubasProductIsTheIntegers(t *testing.T) {
 	if len(want) != 9 {
 		t.Fatalf("big-kara.oro's expect line has %d answers, want 9: restate the witness", len(want))
 	}
-	prog := "use win/print\n\n" + src + "\nexport fn main() {\n"
+	// which product it is is known when the program runs, or each is computed while compiling (ADR 0217), and no Karatsuba runs
+	prog := "use win/print\nuse windows/sysinfoapi\n\n" + src + "\nexport fn main() {\n    z = if sysinfoapi.GetTickCount() == 0 { 1 } else { 0 }\n"
 	for n := 0; n < 9; n++ {
-		prog += "    ignore(print.print_int(run(" + string(rune('0'+n)) + ")))\n"
+		prog += "    ignore(print.print_int(run((" + string(rune('0'+n)) + " + z) % 9)))\n"
 	}
 	prog += "}\n"
 	out, err := buildAndRun(t, prog, "windows", "")

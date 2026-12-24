@@ -514,3 +514,6 @@ built, [callbackanswers](../../gauntlet/results/callbackanswers-2026-12-23.md); 
 part of a table given to a host's variadic, `f(b[1:]...)`, is copied where the element's set is the host's own already, and its length, `len(b) - 1` under `len(a) > 1`, is refused as below 0 though b was made of len(a);
 a definition lent a shared `var` cannot give the host a function that touches it (refused in words since 2026-12-23: the registration stands in main). A copy written `c = array { b[i] : … }` of a `var b`, or of a host's window, is held or read later as if it were
 the original; a guard's fact `Kind(t) == 23` ends at the next call, an object that never changes having no sentence; `axiom Pointer(T) ⊆ Shared` cannot be written; the type a host's pointer points at has no name.
+
+**An object the host calls** ([ADR 0284](0284-an-object-the-host-calls-is-a-record-of-functions.md), [objects](../../gauntlet/results/objects-2026-12-24.md), 2026-12-24), built on Go for five interfaces. Left, in this order: the rest of Go's functions that take a `Writer` or a `Reader`, each saying whether it gives it back;
+a method that answers an object (`slog.Handler`'s `WithAttrs`); a kept object that writes a table; the browser's (`EventListener` is a function already) and COM's, whose layout is a table of addresses; a header that is generic or variadic.

@@ -77,7 +77,9 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 		"a handle's one operation is equality with a handle of its own kind")
 	nullOpt := strings.Replace(strings.Replace(missing, "128, 'none)", "128, processenv.GetStdHandle(4294967286))", 1),
 		"use windows/fileapi\n", "use windows/fileapi\nuse windows/processenv\n", 1)
-	refuse("a handle where an Option is wanted", nullOpt, "which is no variant")
+	if _, err := buildOnly(t, nullOpt, "windows"); err != nil { // some of it (ADR 0282)
+		t.Errorf("a handle where an Option is wanted: %v", err)
+	}
 	refuse("a text where an Option is wanted, said as the text's index before", strings.Replace(missing, "128, 'none)", `128, "x")`, 1), "which is no variant")
 
 	// the evaluator's: two kinds of handle compared, by a definition nothing calls (Kinds, ADR 0204)

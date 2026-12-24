@@ -23,10 +23,10 @@ func TestAClaimedCallReadsOnlyWhatItsEnsureNames(t *testing.T) {
 	if err != nil || strings.Contains(code, unread) {
 		t.Errorf("the counter: want no unread load of its slot, got %v\n%s", err, code)
 	}
-	// a load nothing reads is taken out as well since a statement's places are known (ir/effect.go), so the fault is seen with that off too
-	eval.PlantBeforeAlways, ir.PlantLoadIsSeen = true, true
+	// a load nothing reads is taken out as well since a statement's places are known (ir/effect.go), and two with no write between are one (ir/reread.go), so the fault is seen with both off too
+	eval.PlantBeforeAlways, ir.PlantLoadIsSeen, ir.PlantReadAtEach = true, true, true
 	code, err = surfaceGen(t, "browser", map[string]string{"p.oro": string(b)})
-	eval.PlantBeforeAlways, ir.PlantLoadIsSeen = false, false
+	eval.PlantBeforeAlways, ir.PlantLoadIsSeen, ir.PlantReadAtEach = false, false, false
 	if err != nil || !strings.Contains(code, unread) {
 		t.Errorf("PlantBeforeAlways: no unread load, so this test cannot see the rule: %v", err)
 	}

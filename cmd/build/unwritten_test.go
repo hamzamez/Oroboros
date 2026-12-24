@@ -73,26 +73,60 @@ export fn main() {
 	}
 	func() {
 	}()
-	// a method's claim is its interface's, carried by the edge
-	const write = `use go/bytes
-use go/bytes/Buffer
-use go/fmt
-export fn main() {
-    b = bytes.NewBufferString("x")
-    t = utf8_encode("yz")
-    ignore(Buffer.Write(b, t))
-    fmt.Println(Buffer.String(b), t[0])
+	// a method's claim is its interface's, carried by the edge: every Write of Go's says its own since 2026-12-24, so this one is declared here, silent
+	const buffer = `module go/bag {
+    use go
+    use go/io
+    use result
+    pub set B = host "*bytes.Buffer"
+    axiom B ⊆ io.Writer
+    pub fn made() (B) { host expr "bytes.NewBufferString(\"x\")" import "bytes" }
+    module B {
+        use result
+        pub fn Write(self ∈ B, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) { host expr "${self}.Write(${p})" import "bytes" }
+        pub fn String(self ∈ B) (go.bytestring) { host expr "${self}.String()" import "bytes" }
+    }
 }
 `
-	if out, err := runOn(t, write, "go"); err != nil || out != "xyz 121" {
-		t.Errorf("Buffer.Write: %q, %v", out, err)
+	const write = `use go/bag
+use go/bag/B
+use go/fmt
+export fn main() {
+    b = bag.made()
+    t = utf8_encode("yz")
+    (n, r) = B.Write(b, t)
+    ignore(r)
+    ignore(fmt.Println(B.String(b), t[0]))
+}
+`
+	layer := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(layer, "go"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(layer, "go", "bag.oro"), []byte(buffer), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir() // apart from the layer, whose files a program beside them would read as its own
+	src, art := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.exe")
+	if err := os.WriteFile(src, []byte(write), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bagged := func() (string, error) {
+		if err := run(layer+string(os.PathListSeparator)+"../../targets", src, "go", art, "../../lib", false, false, ""); err != nil {
+			return "", err
+		}
+		b, err := program(art).Output()
+		return strings.Join(strings.Fields(string(b)), " "), err
+	}
+	if out, err := bagged(); err != nil || out != "xyz 121" {
+		t.Errorf("B.Write: %q, %v", out, err)
 	}
 	func() {
 		emit.PlantUnwrittenNotInherited = true
-		_, err := runOn(t, write, "go")
+		_, err := bagged()
 		emit.PlantUnwrittenNotInherited = false
 		if err == nil || !strings.Contains(err.Error(), "may write") {
-			t.Errorf("planted, Buffer.Write's claim is not its own: %v", err)
+			t.Errorf("planted, B.Write's claim is not its own: %v", err)
 		}
 	}()
 	// a claim that cannot be one

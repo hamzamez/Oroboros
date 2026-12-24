@@ -5,6 +5,7 @@ import (
 	"go/format"
 	"go/token"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -500,18 +501,18 @@ func (tg *Target) OverObject(f string, p Prim, i int) (string, error) {
 		}
 	}
 	v.Where = others
-	made, clause, imports, name_, hosts, err := tg.objectMade(of, ms, at, !back)
+	m, imports, err := tg.objectMade(of, ms, at, !back)
 	if err != nil {
 		return "", err
 	}
 	hole := fmt.Sprintf("%%[%d]s", i+1)
 	form := indexed(p.Form)
-	v.Form = strings.ReplaceAll(form, hole, made)
-	v.Objs = append(slices.Clone(p.Objs), Made{Text: made, Clause: strings.Join(clause, ""), Name: name_, Hosts: hosts, At: at, Kept: !back})
+	v.Form = strings.ReplaceAll(form, hole, m.Text)
+	v.Objs = append(slices.Clone(p.Objs), m)
 	if !strings.Contains(form, hole) {
 		return "", fmt.Errorf("%s's text names no place for %s: a record of functions there is not built", core.ShowName(f), x)
 	}
-	v.Externs, v.TypeImports = append(slices.Clone(p.Externs), clause...), append(slices.Clone(p.TypeImports), imports...)
+	v.Externs, v.TypeImports = append(slices.Clone(p.Externs), m.Clause), append(slices.Clone(p.TypeImports), imports...)
 	tg.SetPrim(name, v)
 	tg.Names = append(tg.Names, name)
 	lendable := len(p.InPlace) == 0 // what its functions write may be a buffer (lend.go), where each function of the call is in order and none is kept
@@ -555,25 +556,28 @@ func indexed(form string) string {
 // objectMade is the host's text of an I made of the functions at the given arguments, the clauses it needs, and the packages its types are of. In Go it is a type whose
 // methods call the functions it holds, as http.HandlerFunc. One the host keeps may be asked of a value of the type it made
 // itself, which holds none (flag.PrintDefaults makes a zero flag.Value to see what it says): it answers zeros.
-func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text string, clauses, imports []string, name string, hosts []string, err error) {
+func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (made Made, imports []string, err error) {
+	var text, name string
+	var hosts []string
+	var given [][]string
 	b, err := tg.ResolveBackend()
 	if err != nil {
-		return "", nil, nil, "", nil, err
+		return Made{}, nil, err
 	}
 	comp, _ := companionOf(of)
-	host := func(m string) string { // the method's name is its declaration's text's, `%s.Write(%s)`
+	host := func(m string) (name, form string) { // the method's name is its declaration's text's, `%s.Write(%s)`
 		if p, ok := tg.Prims.Get(comp + "." + m); ok || func() bool { p, ok = tg.Prims.Get(RawName(comp + "." + m)); return ok }() {
 			if _, rest, ok := strings.Cut(p.Form, "."); ok {
 				if n, _, ok := strings.Cut(rest, "("); ok {
-					return n
+					return n, p.Form
 				}
 			}
 		}
-		return m
+		return m, ""
 	}
 	hole := func(k int) string { return fmt.Sprintf("%%[%d]s", at[k]+1) }
 	if b != "go" {
-		return "", nil, nil, "", nil, fmt.Errorf("a record of functions is given as a %s, and on target %s it is not built: it is Go's, whose interfaces ask for it", core.ShowSet(of), tg.Name)
+		return Made{}, nil, fmt.Errorf("a record of functions is given as a %s, and on target %s it is not built: it is Go's, whose interfaces ask for it", core.ShowSet(of), tg.Name)
 	}
 	for _, w := range strings.FieldsFunc(strings.TrimPrefix(of, "go/"), func(r rune) bool { return r == '/' || r == '.' }) {
 		name += strings.ToUpper(w[:1]) + w[1:]
@@ -596,13 +600,19 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 	var fields, methods, holes []string
 	for k, m := range ms {
 		c := tg.Callbacks[objectClaim(of, m, false)]
+		h, form := host(m)
 		var ts, ps, as, rs []string
+		hs := make([]string, len(c.Types))
 		for j, t := range c.Types {
 			n := named(core.Spell(c.Params[j]), "o")
 			if !token.IsIdentifier(n) {
 				n = fmt.Sprintf("a%d", j+1)
 			}
-			ts, as, ps = append(ts, see(t)), append(as, n), append(ps, n+" "+see(t))
+			ty, arg := see(t), n
+			if w := convertedAt(form, j+1); w != "" && w != ty {
+				hs[j], ty, arg = w, w, ty+"("+n+")"
+			}
+			ts, as, ps = append(ts, see(t)), append(as, arg), append(ps, n+" "+ty)
 		}
 		for j, t := range AnswerSets(c.Result) {
 			if r := see(t); kept {
@@ -615,8 +625,7 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 		if len(rs) > 1 || kept && len(rs) > 0 {
 			answers = "(" + answers + ")"
 		}
-		h := host(m)
-		hosts = append(hosts, h)
+		hosts, given = append(hosts, h), append(given, hs)
 		f := named(strings.ToLower(h[:1]) + h[1:])
 		if f == h {
 			f += "_"
@@ -642,10 +651,27 @@ func (tg *Target) objectMade(of string, ms []string, at []int, kept bool) (text 
 	text = "type " + name + " struct {\n" + strings.Join(fields, "\n") + "\n}\n\n" + strings.Join(methods, "\n\n")
 	out, err := format.Source([]byte("package p\n\n" + text))
 	if err != nil {
-		return "", nil, nil, "", nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
+		return Made{}, nil, fmt.Errorf("the %s made of a record is no text of Go's: %w\n%s", core.ShowSet(of), err, text)
 	}
-	return "&" + name + "{" + strings.Join(holes, ", ") + "}", []string{strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))}, imports, name, hosts, nil
+	clause := strings.TrimSpace(strings.TrimPrefix(string(out), "package p"))
+	return Made{Text: "&" + name + "{" + strings.Join(holes, ", ") + "}", Clause: clause, Name: name, Hosts: hosts, Given: given, At: at, Kept: kept}, imports, nil
 }
+
+// convertedAt is the number type of Go's that a declaration's text gives its argument k in, `int64(${off})`: what a method of the program's takes there, for Go asks a method's types to be the interface's
+// own. "" where the text gives it as it is.
+func convertedAt(form string, k int) string {
+	if PlantMethodAsHeld {
+		return ""
+	}
+	m := regexp.MustCompile(`\b(u?int(?:8|16|32|64)?|float32|float64)\(` + regexp.QuoteMeta(fmt.Sprintf("%%[%d]s", k+1)) + `\)`).FindStringSubmatch(indexed(form))
+	if m == nil {
+		return ""
+	}
+	return m[1]
+}
+
+// PlantMethodAsHeld writes a method's numbers in the types the program holds them in, whatever the interface's: Go refuses the text (TestAnArchiveInPieces).
+var PlantMethodAsHeld bool
 
 // objectMark is before the place of an object in the name of an operation at it.
 const objectMark = "#object"
@@ -659,10 +685,11 @@ func (tg *Target) HandBack(ty string) string {
 	return name
 }
 
-// Made is an object in a call's text: how it is written there with its type's clause, and by what a printer that writes the type itself writes it, the methods' names and where their functions are given.
+// Made is an object in a call's text: how it is written there with its type's clause, and by what a printer that writes the type itself writes it, the methods' names, where their functions are given, and the types the host gives their numbers in where the program holds them in another.
 type Made struct {
 	Text, Clause, Name string
 	Hosts              []string
+	Given              [][]string
 	At                 []int
 	Kept               bool
 }

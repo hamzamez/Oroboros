@@ -1,0 +1,85 @@
+// parts FILE…: THE FILES IN AN ARCHIVE THAT WAS CUT INTO PIECES, given in their order: each one's size and name, and that its bytes are the ones it was made of.
+//
+//   split -b 1000000 photos.zip piece.   then   oro run examples/io/parts.oro -- piece.*
+//
+// Go's archive/zip reads an archive by position, through anything with a ReadAt. Here that is the pieces: the place at `off` is in the last piece that begins at or before it, and what is asked for may go on into the next ones. Nothing is joined and nothing copied.
+use go
+use go/archive/zip
+use go/archive/zip/File as entry
+use go/archive/zip/Reader as archive
+use go/errors
+use go/fmt
+use go/io
+use go/io/ReadCloser
+use go/io/fs/FileInfo
+use go/os
+use go/os/File
+use result
+
+// the most bytes the pieces may hold between them
+far = 2^62
+
+fn min(a, b) { if a < b { a } else { b } }
+fn fail(why) { ignore(fmt.Fprintln(os.Stderr(), "parts:", why)); os.Exit(1) }
+
+// where each piece begins, the first at 1, and at the end where the last one ends
+fn starts(names ∈ Array(go.bytestring)) (Array(0..far)) where 1 <= len(names) && len(names) <= 2^20 ensure len(result) == len(names) + 1 {
+    var from := array { 0 : _ ∈ 0..len(names) }
+    loop k = 1, at = 0 {
+        k >= len(names) -> from
+        else -> case os.Stat(names[k]) {
+            result.'err(e) -> fail(e)
+            result.'ok(i)  -> {
+                n = FileInfo.Size(i)
+                next = if 0 <= n && n < far { at + n } else { fail("a piece is too long") }
+                if next > far { fail("the pieces are too long") } else { from[k + 1] := next; again(k + 1, next) }
+            }
+        }
+    }
+}
+
+// what of p the bytes from `off` on fill, over the pieces
+fn read(names, from, p ∈ Array(0..255) inout, off ∈ -2^63..2^63-1) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) where len(from) == len(names) + 1 ensure n <= len(p') && (r == result.'ok(()) ⇒ n == len(p')) {
+    if off < 0 || off > far { (0, result.'err(io.EOF())) } else {
+        loop k = 1, n = 0 {
+            n >= len(p) -> (n, result.'ok(()))
+            k >= len(names) -> (n, result.'err(io.EOF()))
+            off + n >= from[k + 1] -> again(k + 1, n)
+            else -> case os.Open(names[k]) {
+                result.'err(e) -> (n, result.'err(e))
+                result.'ok(f)  -> {
+                    last = min(len(p), n + (from[k + 1] - (off + n)))
+                    (got, r) = File.ReadAt(f, p[n:last], off + n - from[k])
+                    ignore(File.Close(f))
+                    case r { result.'ok(_) -> again(k + 1, last); result.'err(e) -> (n + got, result.'err(e)) }
+                }
+            }
+        }
+    }
+}
+
+// an entry is read to its end, where Go compares its sum
+fn sound(f) {
+    case entry.Open(f) {
+        result.'err(e) -> fail(e)
+        result.'ok(r)  -> {
+            (n, e) = io.Copy(io.Discard(), r)
+            ignore(ReadCloser.Close(r))
+            case e { result.'ok(_) -> ignore(fmt.Println(n, entry.Name(f))); result.'err(why) -> fail(why) }
+        }
+    }
+}
+
+export fn main() {
+    names = os.Args()
+    if len(names) < 2 || len(names) > 2^20 { fail("give the pieces of an archive, in their order") } else {
+        from = starts(names)
+        case zip.NewReader(record { ReadAt : fn(p, off) { read(names, from, p, off) } }, from[len(names)]) {
+            result.'err(e) -> fail(e)
+            result.'ok(z)  -> {
+                fs = alloc(archive.File(z)) // opening an entry is a call the archive's own table is not promised to outlive
+                loop i = 0 { i >= len(fs) -> (); else -> { sound(fs[i]); again(i + 1) } }
+            }
+        }
+    }
+}

@@ -138,7 +138,7 @@ func (p *printer) objectAt(o *object, form string) string {
 	}
 	for k, f := range o.fns {
 		p.b, p.ind = strings.Builder{}, 0
-		p.function_(f, func(params, result string) string {
+		p.function_(f, o.made.Given[k], func(params, result string) string {
 			if result != "" {
 				result += " "
 			}

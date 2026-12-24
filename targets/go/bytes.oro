@@ -304,7 +304,7 @@ module go/bytes {
             host expr "${self}.Read(${b})" import "bytes"
         }
         pub fn ReadAt(self ∈ Reader, b ∈ Array(0..255) inout, off ∈ -2^63..2^63-1)
-                (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) {
+                (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) && (r == result.'ok(()) ⇒ n == len(b')) {
             host expr "${self}.ReadAt(${b}, int64(${off}))" import "bytes"
         }
         pub fn ReadByte(self ∈ Reader) (result.Result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }

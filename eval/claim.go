@@ -327,16 +327,38 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 		}()
 	}
 	if len(sig.Results) > 1 {
-		if t, ok := v.(tup); ok && len(t.vs) == len(sig.Results) {
-			vs := make([]Val, len(t.vs))
-			for i := range vs {
-				vs[i] = e.in(t.vs[i], sig.Results[i], "", "")
+		if t, ok := v.(tup); ok && (len(t.vs) == len(sig.Results) || !PlantResultBesideVariant && slotsIn(t) == len(sig.Results)) {
+			// a variant is its tag and its payloads in the header and one part of the value: its payloads' sets hold under its tag alone, and are not claimed here
+			vs, k := make([]Val, len(t.vs)), 0
+			for i, x := range t.vs {
+				if n := slotsIn(x); n != 1 && len(t.vs) != len(sig.Results) {
+					vs[i], k = x, k+n
+					continue
+				}
+				vs[i], k = e.in(x, sig.Results[k], "", ""), k+1
 			}
 			return t.with(vs)
 		}
 		return v
 	}
 	return e.in(v, sig.Result, "", "")
+}
+
+// PlantResultBesideVariant claims nothing of a result with a variant among its parts, as before: `(n ∈ 0..2^63-1, r ∈ result.Result((), error))` said nothing of n, and a sum proven in it was held in the unsigned word or
+// above (TestAResultBesideAVariantIsClaimed).
+var PlantResultBesideVariant bool
+
+// slotsIn counts the values a header's flat results give for one of its parts.
+func slotsIn(v Val) int {
+	t, ok := v.(tup)
+	if !ok || len(t.vs) == 0 {
+		return 1
+	}
+	n := 0
+	for _, x := range t.vs {
+		n += slotsIn(x)
+	}
+	return n
 }
 
 // in is v as a value of a set, at def's parameter.

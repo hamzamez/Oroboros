@@ -15,7 +15,13 @@ import (
 // PlantRereadBlind keeps a read across the calls between (TestAKeptCellsSetIsItsStores).
 var PlantRereadBlind bool
 
+// PlantReadAtEach leaves each read its own, as before (TestAClaimedCallReadsOnlyWhatItsEnsureNames).
+var PlantReadAtEach bool
+
 func rereads(tg *emit.Target, f *Func) {
+	if PlantReadAtEach {
+		return
+	}
 	fx, same := EffectsOf(tg, f.Body), names{}
 	type have map[slotLeaf]V
 	after := func(in have, s *Stmt) have {

@@ -1608,13 +1608,14 @@ func FromFunc(tg *emit.Target, f *ir.Func) (string, error) {
 // values are the enclosing function's variables, which Go's closure reads in
 // place; Go keeps a closure the callee does not let escape on the stack.
 func (p *printer) fnLit(s *ir.Stmt) {
-	p.function_(s, func(params, result string) string {
+	p.function_(s, nil, func(params, result string) string {
 		return fmt.Sprintf("%s := func(%s) %s {", p.name(s.Res[0]), params, result)
 	})
 }
 
 // function_ prints it under the head given its parameters and its result.
-func (p *printer) function_(s *ir.Stmt, head func(params, result string) string) {
+// given are the host's number types of its parameters where its set's is another ("" where not): a method's are its interface's.
+func (p *printer) function_(s *ir.Stmt, given []string, head func(params, result string) string) {
 	body := s.Sub[0]
 	d, _, ok := p.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix))
 	if !ok || len(d.Params) != len(body.Params) {
@@ -1639,6 +1640,9 @@ func (p *printer) function_(s *ir.Stmt, head func(params, result string) string)
 	var convs []string
 	for j, q := range ps {
 		h, narrow := host(d.Params[j])
+		if j < len(given) && given[j] != "" {
+			h, narrow = given[j], true
+		}
 		if p.pl.Uses[p.pl.Res(q)] == 0 {
 			params[j] = "_ " + h // a parameter the λ ignores: Go refuses an unused variable
 			continue

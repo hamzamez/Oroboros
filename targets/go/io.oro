@@ -86,6 +86,7 @@ module go/io {
     pub set PipeWriter = host "*io.PipeWriter"
     pub set Seeker = host "io.Seeker"
     pub set ReaderAt = host "io.ReaderAt"
+    repr ReaderAt record { ReadAt }
     pub set WriterAt = host "io.WriterAt"
     pub set ReaderFrom = host "io.ReaderFrom"
     pub set WriterTo = host "io.WriterTo"
@@ -144,8 +145,9 @@ module go/io {
     }
     module ReaderAt {
         use result
+        // Go's words: when ReadAt returns n < len(p), it returns a non-nil error explaining why.
         pub fn ReadAt(self ∈ ReaderAt, p ∈ Array(0..255) inout, off ∈ -2^63..2^63-1)
-                (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
+                (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) && (r == result.'ok(()) ⇒ n == len(p')) {
             host expr "${self}.ReadAt(${p}, int64(${off}))"
         }
     }

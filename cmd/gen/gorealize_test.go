@@ -83,11 +83,11 @@ func compareStated(t *testing.T, target string, least int, apart map[string]bool
 }
 
 // THE BROWSER STATES ITS REALIZATIONS, and with it every page's JavaScript (targets/js/realize.oro, ADR 0225). Each is what the
-// search found but three: `&`, `|` and `⊕`, whose first realization is the one that holds on the whole word, the split by 2³²,
+// search found but four: `*`, whose first realization adds 0, a product of integers having one zero, and `&`, `|` and `⊕`, whose first realization is the one that holds on the whole word, the split by 2³²,
 // where the search's was the 32-bit operator, the operation only where the result is proven in S₃₂, now a later one. A later one
 // is chosen by the operands and the result: with the result unasked, an and of two values below 2³² is written as ToInt32 of it.
 func TestTheBrowserStatesItsRealizations(t *testing.T) {
-	compareStated(t, "browser", 45, map[string]bool{"&": true, "|": true, "⊕": true})
+	compareStated(t, "browser", 45, map[string]bool{"&": true, "|": true, "⊕": true, "*": true})
 	gen := func(src string) string {
 		out, err := surfaceGen(t, "browser", map[string]string{"p.oro": src})
 		if err != nil {

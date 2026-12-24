@@ -1244,6 +1244,146 @@ clicks and on nothing else.
 declaration is checked against the standard's interface file, against TypeScript's account of the same
 interface, and by asking a browser.
 
+### Go's own goroutines and channels
+
+[Chapter 26](26-processes.md) is how this language does many things at once, on every target.
+Go has its own way, older than this language and known to every Go programmer: `go f()` runs a
+function beside everything else, and a *channel* carries values between such functions. A
+target's layer offers what the target has, so a program that says it is Go's may use them, by
+Go's names:
+
+| Go | here | |
+|---|---|---|
+| `make(chan T, n)` | `go.chan(T)(n)` | a channel of T that holds n waiting values |
+| `c <- v` | `go.send(T)(c, v)` | send, waiting until there is room |
+| `v, ok := <-c` | `go.receive(T)(c)` | receive, waiting until there is one: `'some(v)`, or `'none` once the channel is closed and empty |
+| `close(c)` | `go.close(T)(c)` | no more will be sent |
+| `go f()` | `go.go(f)` | run `f` beside everything |
+
+The danger of `go f()` in Go is the one chapter 26 opened with: two goroutines that write one
+variable. Go finds that while the program runs, if a tool is asked to look. Here it is
+refused while compiling:
+
+<!-- file docs/book/code/hosts/no-go-var.oro -->
+```oro
+use go
+use io
+
+export fn main() () {
+    var total := 0
+    go.go(fn() { total := total + 1 })
+    go.go(fn() { total := total + 1 })
+    ignore(io.print_int(total))
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-go-var.oro -->
+```
+oro: main, line 6: total is read here, and a function given to a host that may run two calls of it at once touches it too: between this and what comes next another call may change it (ADR 0267). Lend it to a definition, `fn step(total ∈ … inout) (…) { … }`, whose call is one step
+```
+
+What a goroutine may hold is what a process may be sent: numbers, texts, finished tables. And
+a channel, which is the thing made for being held by two.
+
+<!-- file docs/book/code/hosts/squares.oro -->
+```oro
+use go
+use io
+
+export fn main() () {
+    c = go.chan(0..100)(0)
+    go.go(fn() {
+        loop i = 1 { if i <= 5 { go.send(0..100)(c, i * i); again(i + 1) } else { go.close(0..100)(c) } }
+    })
+    loop {
+        case go.receive(0..100)(c) {
+            'some(n) -> { ignore(io.print_int(n)); again() }
+            'none    -> ()
+        }
+    }
+}
+```
+
+<!-- run go docs/book/code/hosts/squares.oro -->
+```
+1
+4
+9
+16
+25
+```
+
+One goroutine sends five squares and closes the channel. `main` receives until the answer is
+`'none`. The channel's set is `0..100`, so `go.send(0..100)(c, i * i)` owes that `i * i` is in
+it, and it is, since `i <= 5`. What Go is given is what a Go programmer would write:
+
+<!-- gen go docs/book/code/hosts/squares.oro -->
+```go
+	v1 := (make(chan int, 0))
+…
+				v1 <- (v4 * v4)
+…
+			close(v1)
+…
+	go v2()
+```
+
+Go's `v, ok := <-c` is the `Option`: `ok` false is `'none`. The declaration says so with one
+word, `comma_ok`, as §23.7 will say it of a nil.
+
+Go's `select` waits for whichever of several channels is ready first. The library's `select`
+module has it for two, as a variant that says which side it was:
+
+<!-- file docs/book/code/hosts/patience.oro -->
+```oro
+use go
+use go/time
+use io
+use select
+
+// a millisecond, in Go's nanoseconds
+ms = 1000000
+
+fn ask(takes ∈ 0..10000) (String) {
+    answer = go.chan(String)(1)
+    go.go(fn() {
+        ignore(time.Sleep(takes * ms))
+        go.send(String)(answer, "a page")
+    })
+    case select.either(String, time.Time)(answer, time.After(200 * ms)) {
+        select.'left('some(page)) -> page
+        select.'left('none)       -> "closed"
+        select.'right(_)          -> "too slow"
+    }
+}
+
+export fn main() () {
+    ignore(io.print_line(ask(20)))
+    ignore(io.print_line(ask(900)))
+}
+```
+
+<!-- run go docs/book/code/hosts/patience.oro -->
+```
+a page
+too slow
+```
+
+`time.After(d)` is Go's: a channel on which the time arrives after `d`. `select.either`
+answers `'left` with what the first channel gave, or `'right` with the second's, and the `case`
+names all three ways it can end. It is chapter 26's `late.oro`, said in Go's words.
+
+**Which should a program use?** Chapter 26's processes, unless it is a program of Go alone
+that wants Go's. The compiler says what the choice costs:
+
+<!-- portable docs/book/code/hosts/squares.oro -->
+```
+portable to go — not browser, java, windows
+```
+
+And two things nothing checks, here as in Go: a send that nobody ever receives waits for
+good, and a send on a closed channel is Go's panic. A process's `send` can do neither.
+
 ---
 
 ## 23.7 What else a target says

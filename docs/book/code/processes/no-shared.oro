@@ -1,0 +1,10 @@
+use io
+
+fn work(b ∈ Array(Int) inout) () { b[0] := b[0] + 1 }
+
+export fn main() () {
+    var b := array { 0, 0 }
+    ignore(start(work(b)))
+    ignore(start(work(b)))
+    ignore(io.print_int(b[0]))
+}

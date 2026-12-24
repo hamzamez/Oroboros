@@ -1,0 +1,25 @@
+use io
+
+set Job = 'divide(0..100) ∪ 'stop
+
+fn worker(to ∈ Address(Int)) () receive Job {
+    loop {
+        receive {
+            'divide(d) -> {
+                if d == 0 { abandon("nothing is divided by zero") } else { () }
+                send(to, 100 / d)
+                again()
+            }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive Int {
+    w = start(worker(self))
+    send(w, 'divide(4))
+    receive { n -> ignore(io.print_int(n)) }
+    send(w, 'divide(0))
+    send(w, 'divide(5))
+    ignore(io.print_line("main goes on"))
+}

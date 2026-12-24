@@ -922,7 +922,133 @@ export fn main() {
 The set says both kinds, `Map(String, Int)`, as a header does, and in the `'index(m)` arm `m`
 is that map.
 
-## 16.6 What is not here
+## 16.6 Taking a key out
+
+A table of who is connected, a cache of answers, a list of jobs still to do: each of these
+loses entries as well as gaining them. A map that could only grow would have to keep a mark
+for "gone" beside every value, and would count the gone among its keys for ever. So a key can
+be taken out. The statement is `remove m[k]`, written where a store is written:
+
+<!-- file docs/book/code/state/remove.oro -->
+```oro
+use io
+
+fn here?(m ∈ Map(String, Int), who ∈ String) (Int) { case m[who] { 'some(_) -> 1; 'none -> 0 } }
+
+export fn main() {
+    var room := map(8)
+    room["ada"] := 1
+    room["bob"] := 1
+    room["cy"] := 1
+    io.print_int(len(room))
+    remove room["bob"]
+    remove room["dan"]
+    io.print_int(len(room))
+    io.print_int(here?(room, "bob"))
+    io.print_int(here?(room, "cy"))
+}
+```
+
+<!-- run go docs/book/code/state/remove.oro -->
+```
+3
+2
+0
+1
+```
+
+- **`remove room["bob"]`** takes the key out. The map has two keys, and a lookup of `"bob"`
+  answers `'none`, exactly as if it had never been stored.
+- **`remove room["dan"]`** removes a key that is not there, and nothing happens. It is not a
+  failure and it is not refused. "Make sure this key is absent" is what the statement means,
+  and it is true afterwards either way. A program that needs to know whether the key *was*
+  there asks first, with a `case` on `m[k]`.
+
+Like a store, it changes a map, so it wants a map that can change. One that is a value is
+refused:
+
+<!-- file docs/book/code/state/no-remove-value.oro -->
+```oro
+use io
+
+fn without(m ∈ Map(String, Int), who ∈ String) (Int) {
+    remove m[who]
+    len(m)
+}
+
+export fn main() { io.print_int(without(map { "ada" : 1, "bob" : 1 }, "bob")) }
+```
+
+<!-- gen go docs/book/code/state/no-remove-value.oro -->
+```
+oro: without, line 4: `remove` takes an entry out of a map a `var` holds, and what is given here is a map, a value, which never changes (ADR 0047): write `var m := map(c)` and insert its rows
+```
+
+### Does the room come back?
+
+§16.2 said every store is proven to have room. Removing a key makes room, so this ought to
+pass:
+
+<!-- file docs/book/code/state/no-remove-room.oro -->
+```oro
+use io
+
+export fn main() {
+    var seats := map(2)
+    seats[1] := 10
+    seats[2] := 20
+    remove seats[1]
+    seats[3] := 30
+    io.print_int(len(seats))
+}
+```
+
+<!-- gen go docs/book/code/state/no-remove-room.oro -->
+```
+oro: main, line 8: a map's capacity requires len(seats) < 2, which does not follow
+```
+
+It does not, and the reason is honest. After `remove seats[1]` the compiler knows the map has
+*at most* as many keys as before, and at least one fewer than that. It does not know which,
+because it does not track whether a given key is present: the `remove` might have been of a
+key that was not there. So what it knows is `len(seats) <= 2`, and the store needs `< 2`. The
+room is there when the program runs. Say so with the guard §16.2 taught:
+
+<!-- file docs/book/code/state/remove-room.oro -->
+```oro
+use io
+
+export fn main() {
+    var seats := map(2)
+    seats[1] := 10
+    seats[2] := 20
+    remove seats[1]
+    if len(seats) < 2 { seats[3] := 30 } else { () }
+    io.print_int(len(seats))
+    io.print_int(case seats[1] { 'some(v) -> v; 'none -> 0 })
+    io.print_int(case seats[3] { 'some(v) -> v; 'none -> 0 })
+}
+```
+
+<!-- run go docs/book/code/state/remove-room.oro -->
+```
+2
+0
+30
+```
+
+<!-- run windows docs/book/code/state/remove-room.oro -->
+```
+2
+0
+30
+```
+
+On Go and in the browser this is the host's own deletion. On Windows the map is this language's
+table, and a removed slot is closed up by the entries after it, so a lookup still stops at the
+first empty slot and no mark for "gone" is ever stored.
+
+## 16.7 What is not here
 
 What maps do not do today, plainly:
 
@@ -962,6 +1088,8 @@ oro: digits: its header's parameter m has its map's keys in 0..9, and a map's ke
   the input, or under `len(m) < c`.
 - **Ask the map the question whose answer you want next.** Two Sum looks up the number that
   would complete the one in hand, and one pass replaces every pair.
+- **`remove m[k]` takes a key out, and does nothing where it is absent.** It is not known to
+  make room: a store after it wants its guard.
 - **A value read back is bounded by what was stored**, so a count kept in a map needs no guard
   where the loop that counts is the loop that bounds it.
 - **Two maps are equal when they hold the same keys with the same values.**
@@ -975,7 +1103,9 @@ Not built, each waiting for a program that needs it:
 
 - **An integer past the word as a key stored** (§16.1): reading at one is built, and so is a value past the word.
 - **A key that is neither an integer nor text**: a pair, a record, a Boolean, a table.
-- **A map with no bound at all**, and removing a key.
+- **A map with no bound at all.**
+- **That a key is there, as a fact.** So a `remove` is not known to make room (§16.6), and a
+  store under a key just looked up is still asked for room.
 - **A number with a point as a map's value** (chapter 9).
 - **A map of pairs handed to an entry point by its host.** One of integers or text is: Go's own
   `map[string]int` is a `Map(String, Int)`.
@@ -984,7 +1114,8 @@ Not built, each waiting for a program that needs it:
 The decisions behind the chapter, each with what was rejected: a map is state in a scope, as a
 buffer is ([ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md)); its
 capacity is a claim about how many keys it holds
-([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); on the hosts without a
+([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); a key is removed by a statement, total
+([0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md)); on the hosts without a
 map it is a table of cells, made after everything is proven
 ([0120](../decisions/0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md)), which
 grows with what it holds

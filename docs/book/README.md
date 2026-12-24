@@ -53,9 +53,11 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
 | 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
 | 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
-| | **VII. Whole programs** | |
-| 26 | [A ledger](26-whole.md) | one real program read line by line |
-| 27 | [Counting words](27-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| | **VII. Many at once** | |
+| 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor and a clock |
+| | **VIII. Whole programs** | |
+| 27 | [A ledger](27-whole.md) | one real program read line by line |
+| 28 | [Counting words](28-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 
 **A larger program has a tutorial of its own**: [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/) reads a whole text editor,
 TinyRetroPad's translation ([its repository](https://github.com/hamzamez/tinyretropad)), in twelve lessons. It was this book's chapter "A text editor" until 2026-12-21.
@@ -164,6 +166,7 @@ three targets, and the text read back by an exact comparison; its closing "nothi
 double that may be no number", Go's `math.Sqrt` refused under `==` and read by `num.of_double`, and "The host's text, in a table".
 The compiler's session had changed nine quoted refusals to name the function their line is in (L205), and chapter 23's browser
 declarations; the sentences beside them needed nothing.
+On 2026-12-24 (L207) Processes was added as chapter 26, the day they ran on Go, the browser and windows, and the two whole programs moved up by one: A ledger is 27, Counting words 28. A finding keeps its day's number. Chapter 26 is `start`, `send`, `receive`, `self`, `watch`, `Address(M)`, `supervise.keep`, `clock`, a sieve of one process for each prime and a room; §16.6 is `remove m[k]`; §13.5 has a loop's body that is not arms; chapter 17 what is known after an `abandon`; §23.6 Go's own goroutines, channels and `select`; chapters 1, 15, 17 and 22 no longer say that processes are not built.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1824,16 +1827,42 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      [1.1805916207174113e+21, 1.1805916207174113e+21])*, and so are `10^21` and `9223372036854775808`. Each is a constant, and
      2⁷⁰ is a double exactly. `round(F64, 1e21)`, the same number as `10^21` written as a decimal, folds and prints `1e+21`, and
      so do `2^53 + 1` and `9223372036854775807`: the line is `int64`'s end, which is no line of the language's. The chapter
-     writes its large doubles as decimals. (`repro/finding-357/`.)
+     writes its large doubles as decimals. (`repro/finding-357/`.) **Fixed** (2026-12-24, L207): `round(F64, 2^70)` folds and
+     prints `1.1805916207174113e+21`.
 358. **A double given to `num.decimal` is refused in the library's own words** (2026-12-24, §9.11):
      `num.decimal(round(F64, 0.1), 2)` is refused *main: x * 100 is a number of N made from doubles and not rounded …*. `x` and
      `* 100` are `num.decimal`'s, no line is said, and nothing says that `num.decimal` takes no double or that
      `double.decimal` is a double's text. The chapter quotes it and explains whose `x * 100` it is. (`repro/finding-358/`.)
+     **Fixed in part** (2026-12-24, L207): the refusal says where, *main, line 38 of module num*. It still speaks of
+     `num.decimal`'s `x * 100` and names neither `num.decimal` nor `double.decimal`.
 359. **A private set is said private only where its module has another that is `pub`** (2026-12-24, §11.12): with `set Level =
      0..100` and `pub fn room` in `tanks.oro`, `fn twice(l ∈ tanks.Level)` in a file that uses `tanks` is still refused *names
      tanks.Level, which is no set … Declare it, import the module that does, or correct the name*. Add `pub set Other = 0..5`
      to `tanks.oro` and the same line is refused *module tanks defines the set Level and does not make it `pub`*, L205's good
-     message. The chapter says a private set is refused and quotes neither. (`repro/finding-359/`.)
+     message. The chapter says a private set is refused and quotes neither. (`repro/finding-359/`.) **Fixed** (2026-12-24,
+     L207): the one private set of a module is said private.
+360. **What `send` owes is told of a parameter nobody wrote, `m'add`** (2026-12-24, §26.3): with `'add(0..100)` in the set and
+     `send(c, 'add(k))`, k ∈ 0..200 and 150 passed, the refusal is *feed, line 5: send's parameter `m'add` is declared in
+     0..100, and a call passes 150*. The reader wrote `'add(k)`; `m'add` is the compiler's name for that slot. The chapter
+     quotes it and says what it means. (`repro/finding-360/`.)
+361. **A step that may not end is accepted, and the program stands still** (2026-12-24, §26.9, §26.13): spec/processes.md §9
+     refuses "a loop round a `receive` with, inside it, one that may not end". In `step-never-ends.oro` an arm runs `loop i = k
+     { i == 50 -> i; else -> again(i + 2) }` on a message's `k ∈ 0..100`; it is accepted with the note *1 of 2 loop(s) proven
+     terminating*, and sent `'spin(3)` the program never ends on Go, every other process held, since one loop gives each
+     message its step. The chapter says a step is to end and that this is not refused today. (`repro/finding-361/`.)
+362. **`oro check -v` says nothing of a process, and a process's refusal is said twice** (2026-12-24): of `count.oro` it
+     prints `main 0/0 ops 0/0 loops` and no line for `count`, whose one addition `oro gen` notes as bounded. And a refused
+     operation in a process (`refused-twice.oro`) is printed once as `worker:` and once more as `intervals-worker:`, each
+     time with an interval whose upper end is a number of some nine hundred digits. The chapter shows a process's proof by
+     `oro gen`'s note. (`repro/finding-362/`.)
+363. **A table of a variant that carries something, as a parameter's set, is refused in the compiler's own words**
+     (2026-12-24, chapter 13): `fn run(steps ∈ Array(Step))` with `set Step = 'add(0..9) ∪ 'double ∪ 'stop` is refused
+     *run: `array`(`Step#sets`(int(0, 9))) is not a type*, no line. `Array(Light)` with `set Light = 'red ∪ 'green` is
+     accepted and runs. The new part of §13.5 loops over a map's answers in its place. (`repro/finding-363/`.)
+364. **A refusal in a definition that is called names the caller with the definition's line** (2026-12-24, §17): in
+     `no-share.oro` the division is on line 1, in `share`, and the refusal is *each, line 1: `/` requires people != 0*; `each`
+     is on line 3. L205 has a refusal name the function its line is in. The chapter quotes the two lines under it.
+     (`repro/finding-364/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

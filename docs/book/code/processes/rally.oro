@@ -1,0 +1,27 @@
+use io
+use int
+
+set Ball = 'hit(0..9, Address(Ball)) ∪ 'won
+
+fn player(name ∈ String) () receive Ball {
+    loop {
+        receive {
+            'hit(left, from) ->
+                if left == 0 { ignore(io.print_line(name ++ " misses")); send(from, 'won) }
+                else {
+                    ignore(io.print_line(name ++ " hits, " ++ int.decimal(left) ++ " to go"))
+                    send(from, 'hit(left - 1, self))
+                    again()
+                }
+            'won -> ignore(io.print_line(name ++ " has won"))
+        }
+    }
+}
+
+export fn main() () receive Ball {
+    ada = start(player("ada"))
+    bob = start(player("bob"))
+    watch(bob, 'won)
+    send(ada, 'hit(3, bob))
+    receive { 'won -> (); 'hit(_, _) -> () }
+}

@@ -1,0 +1,22 @@
+use io
+
+// where a letter for `from` ends up, each address forwarding to the next, and after how many hops
+fn deliver(forward ∈ Map(Int, Int), from ∈ Int) (Int, 0..100) {
+    loop at = from, hops = 0 {
+        case forward[at] {
+            'some(next) if hops < 100 -> again(next, hops + 1)
+            'some(_) -> (at, hops)
+            'none    -> (at, hops)
+        }
+    }
+}
+
+export fn main() {
+    forward = map { 12 : 40, 40 : 7, 7 : 93 }
+    (house, hops) = deliver(forward, 12)
+    io.print_int(house)
+    io.print_int(hops)
+    (same, none) = deliver(forward, 5)
+    io.print_int(same)
+    io.print_int(none)
+}

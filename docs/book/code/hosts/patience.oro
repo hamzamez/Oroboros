@@ -1,0 +1,25 @@
+use go
+use go/time
+use io
+use select
+
+// a millisecond, in Go's nanoseconds
+ms = 1000000
+
+fn ask(takes ∈ 0..10000) (String) {
+    answer = go.chan(String)(1)
+    go.go(fn() {
+        ignore(time.Sleep(takes * ms))
+        go.send(String)(answer, "a page")
+    })
+    case select.either(String, time.Time)(answer, time.After(200 * ms)) {
+        select.'left('some(page)) -> page
+        select.'left('none)       -> "closed"
+        select.'right(_)          -> "too slow"
+    }
+}
+
+export fn main() () {
+    ignore(io.print_line(ask(20)))
+    ignore(io.print_line(ask(900)))
+}

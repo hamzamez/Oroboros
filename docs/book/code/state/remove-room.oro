@@ -1,0 +1,12 @@
+use io
+
+export fn main() {
+    var seats := map(2)
+    seats[1] := 10
+    seats[2] := 20
+    remove seats[1]
+    if len(seats) < 2 { seats[3] := 30 } else { () }
+    io.print_int(len(seats))
+    io.print_int(case seats[1] { 'some(v) -> v; 'none -> 0 })
+    io.print_int(case seats[3] { 'some(v) -> v; 'none -> 0 })
+}

@@ -1,0 +1,10 @@
+use io
+
+export fn main() {
+    var seats := map(2)
+    seats[1] := 10
+    seats[2] := 20
+    remove seats[1]
+    seats[3] := 30
+    io.print_int(len(seats))
+}

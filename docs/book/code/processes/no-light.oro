@@ -1,0 +1,9 @@
+set ToCount = 'add(0..100) ∪ 'stop
+set ToLight = 'on ∪ 'off
+
+fn count() () receive ToCount { receive { 'add(_) -> (); 'stop -> () } }
+
+export fn main() () {
+    c = start(count())
+    send(c, 'on)
+}

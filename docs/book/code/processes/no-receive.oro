@@ -1,0 +1,5 @@
+use io
+
+fn wait() (Int) { receive { n -> n } }
+
+export fn main() () { ignore(io.print_int(wait())) }

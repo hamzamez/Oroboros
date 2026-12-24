@@ -1,0 +1,3 @@
+set Tree = 'node(Tree, Tree) ∪ 'leaf
+
+export fn main() () { () }

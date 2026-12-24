@@ -1,0 +1,5 @@
+set ToCount = 'add(0..100) ∪ 'stop
+
+fn count() () receive ToCount { receive { 'add(_) -> (); 'stop -> () } }
+
+export fn main() () { ignore(start(count)) }

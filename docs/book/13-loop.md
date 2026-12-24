@@ -494,6 +494,101 @@ export fn count(n ∈ 0..9) (Int) {
 oro: docs/book/code/loop/no-else.oro.txt: line 2: the last arm of loop must be `else`, and only the last, so that every path out of the loop is one of its arms (ADR 0015)
 ```
 
+### A body that is not arms
+
+Every loop so far had the same shape inside: guards, each with an arrow, and `else` last. That
+is the common shape and not the only one. **A loop's body may be any one expression that says
+`again` where it ends**, and then that expression is the whole body. What it may not be is an
+expression that never says `again` at all, since that is no loop:
+
+<!-- file docs/book/code/loop/no-again.oro -->
+```oro
+use io
+
+export fn main() {
+    loop i = 0 {
+        io.print_int(i)
+    }
+}
+```
+
+<!-- gen go docs/book/code/loop/no-again.oro -->
+```
+oro: docs/book/code/loop/no-again.oro: line 6: "}" where "->" was expected
+```
+
+The reader saw a body that was not `again` in a tail, took it for the start of a guard, and
+asked for the arrow.
+
+Two things follow from the rule. A loop needs no variable when what changes is somewhere else,
+in a cell say ([chapter 15](15-state.md) is where cells are taught; this one counts down):
+
+<!-- file docs/book/code/loop/countdown.oro -->
+```oro
+use io
+
+export fn main() {
+    var left := 3
+    loop {
+        if left > 0 { io.print_int(left); left := left - 1; again() } else { io.print_int(0) }
+    }
+}
+```
+
+<!-- run go docs/book/code/loop/countdown.oro -->
+```
+3
+2
+1
+0
+```
+
+`loop { … }` has nothing after the word, and `again()` takes nothing. The `if` is the body:
+one side ends in `again()`, the other is the loop's answer.
+
+And the body may be a `case` by patterns ([chapter 11](11-data.md)), which is the natural way
+to loop on something that may be missing. A letter is sent to a house whose people have moved,
+and moved again; a map says where each address forwards to ([chapter 16](16-maps.md)):
+
+<!-- file docs/book/code/loop/chain.oro -->
+```oro
+use io
+
+// where a letter for `from` ends up, each address forwarding to the next, and after how many hops
+fn deliver(forward ∈ Map(Int, Int), from ∈ Int) (Int, 0..100) {
+    loop at = from, hops = 0 {
+        case forward[at] {
+            'some(next) if hops < 100 -> again(next, hops + 1)
+            'some(_) -> (at, hops)
+            'none    -> (at, hops)
+        }
+    }
+}
+
+export fn main() {
+    forward = map { 12 : 40, 40 : 7, 7 : 93 }
+    (house, hops) = deliver(forward, 12)
+    io.print_int(house)
+    io.print_int(hops)
+    (same, none) = deliver(forward, 5)
+    io.print_int(same)
+    io.print_int(none)
+}
+```
+
+<!-- run go docs/book/code/loop/chain.oro -->
+```
+93
+3
+5
+0
+```
+
+Each trip looks the address up. `'some(next)` goes round again from `next`; `'none` is a house
+that forwards nowhere, and the answer. The guard `if hops < 100` is what makes the loop end: a
+map may say that 1 forwards to 2 and 2 to 1, and without the guard that letter would travel for
+ever. With it, `hops` is in `0..100`, as the header claims.
+
 ### A loop is a function that calls itself last
 
 Here is the program a newcomer from most languages writes first:
@@ -1391,6 +1486,8 @@ a *claim* rests on a loop must the loop be proven to stop (chapter 20).
   order. The last arm is `else`.
 - **`again(a', b')`** goes round with new values, one per variable, in order. All are computed
   from the current values, then bound together.
+- **A body may be one expression that says `again` in its tails**, with no arms: an `if`, or a
+  `case` by patterns. `loop { … }` has no variable, and its `again()` takes nothing.
 - **An arm without `again` is an exit**, and its value is the loop's value. There may be
   several exits. The value may be a number, text, a tuple, a variant.
 - **`again` is a jump and stands only at the end of an arm**, or of a side of an `if` or a `case` that

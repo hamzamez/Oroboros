@@ -1,0 +1,19 @@
+use io
+
+set ToCount = 'add(0..100) ∪ 'ask(Address(Int))
+
+fn count() () receive ToCount {
+    loop n = 0 {
+        receive {
+            'add(k)    -> again(n + k)
+            'ask(from) -> { send(from, n); again(n) }
+        }
+    }
+}
+
+export fn main() () receive Int {
+    c = start(count())
+    send(c, 'add(3))
+    send(c, 'ask(self))
+    receive { n -> ignore(io.print_int(n)) }
+}

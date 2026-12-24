@@ -41,6 +41,8 @@ type ev struct {
 	shaping  int    // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
+	// versionOf is the buffer a call was lent, by the version of it the call gave back
+	versionOf map[ir.V]ir.V
 	// tabler is the function that fills a table by a rule, in order (inOrder)
 	tabler *Lam
 	// held is each place's scope, where what is written in it is asked for (held.go)

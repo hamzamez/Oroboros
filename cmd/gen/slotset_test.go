@@ -49,11 +49,29 @@ func TestAKeptCellsSetIsItsStores(t *testing.T) {
 			t.Errorf("%s: the cell is read %d times in the text, and %d is right\n%s", c.what, strings.Count(s, "int(oroGengenMain_slot1_0)"), c.reads, s)
 		}
 	}
+	// A GENERATOR'S STATE IS THE UNSIGNED WORD'S, and nothing says so: it begins at 0, and what is stored in it is past the signed word. A count that no test ends fits neither, and is refused by the `var`'s own name.
+	source := func(next string) (string, error) {
+		return surfaceGen(t, "go", map[string]string{"p.oro": "use go/fmt\nuse go/math/rand/v2 as rand\nuse go/math/rand/v2/Rand as R\nexport fn main() {\n    var state := 0\n" +
+			"    r = rand.New(record { Uint64 : fn() { state := " + next + "; state mod 2^64 } })\n    ignore(fmt.Println(R.Uint64(r)))\n}\n"})
+	}
+	const weyl = "(state + 11400714819323198485) mod 2^64"
+	if s, err := source(weyl); err != nil || !strings.Contains(s, "_slot1_0 uint64") {
+		t.Errorf("a generator's state: %v\n%s", err, s)
+	}
+	if _, err := source("state + 1"); err == nil || !strings.Contains(err.Error(), "the value given `state` is not proven to be in a word of target go") {
+		t.Errorf("a count that nothing ends: %v", err)
+	}
 	if !planted.Due(t) {
 		return
 	}
+	ir.PlantSlotSigned = true
+	_, err := source(weyl)
+	ir.PlantSlotSigned = false
+	if err == nil {
+		t.Error("planted, the signed word alone: the generator's state is still proven")
+	}
 	ir.PlantSlotOfTheWord = true
-	_, err := gen(down("left == 0 || len(p) < 2"))
+	_, err = gen(down("left == 0 || len(p) < 2"))
 	ir.PlantSlotOfTheWord = false
 	if err == nil {
 		t.Error("planted, the whole word: the count down is still proven")

@@ -16,15 +16,16 @@ import (
 
 // Program is a program being staged for a target.
 type Program struct {
-	all       *refusals               // where every refusal is kept, of a program being asked for all of them (others.go)
-	begunText int                     // how much text those are
-	suspended map[string]string       // the definitions a started function is, by its text and what it holds (suspend.go)
-	reach     map[string]bool         // what the entry points name, themselves or through what they name (reached)
-	coded     map[string]bool         // the definitions a call of constants to which was code (ofConstants)
-	choosing  map[string]bool         // the definitions that choose or loop, or call one that does (chooses)
-	run       map[string]bool         // -checked: the claims found open when the program was staged before, run now (runclaim.go)
-	checked   bool                    // -checked: an unproven operation traps at run time (ADR 0217 item 7: no loop is run by staging)
-	ran       map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish
+	all        *refusals               // where every refusal is kept, of a program being asked for all of them (others.go)
+	begunText  int                     // how much text those are
+	suspended  map[string]string       // the definitions a started function is, by its text and what it holds (suspend.go)
+	reach      map[string]bool         // what the entry points name, themselves or through what they name (reached)
+	coded      map[string]bool         // the definitions a call of constants to which was code (ofConstants)
+	choosing   map[string]bool         // the definitions that choose or loop, or call one that does (chooses)
+	run        map[string]bool         // -checked: the claims found open when the program was staged before, run now (runclaim.go)
+	plainSlots map[string]string       // the slots whose set nothing says, by name, each with its place's
+	checked    bool                    // -checked: an unproven operation traps at run time (ADR 0217 item 7: no loop is run by staging)
+	ran        map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish
 	*core.Resolved
 	Target     *emit.Target
 	rd         *reader

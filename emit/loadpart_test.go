@@ -279,12 +279,33 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 	}
 	PlantPartNotClosed = false
 
-	if _, _, err := load("go/math/rand/v2", "Shuffle", "Perm"); err != nil {
-		t.Errorf("go/math/rand/v2, which says a set of go/math/rand's by its bare name: %v", err)
+	// a module that says a set of the one it is inside of by its bare name
+	in := t.TempDir()
+	for n, text := range map[string]string{
+		"targets/o/o.oro": "repr -2^63..2^63-1 word\n", "targets/o/x.oro": "module o/x {\n    pub set S = fn(i ∈ 0..9) ()\n}\n",
+		"targets/o/x/y.oro": "module o/x/y {\n    pub fn f(n ∈ S ordered) () { host stmt \"f(${n})\" }\n}\n", "p.oro": "use o/x/y\nexport fn main() (Int) { y.f(fn(i) { () }); 0 }\n",
+	} {
+		p := filepath.Join(in, n)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	inside := func() string { // what f takes: the set of functions, or, S unread, a kind of that name
+		dirs := []string{filepath.Join(in, "targets")}
+		tg, err := loadPart(partFor(filepath.Join(in, "p.oro"), "o", dirs, nil), "o", dirs)
+		if err != nil {
+			return err.Error()
+		}
+		p, _ := tg.Prims.Get("o/x/y.f")
+		return strings.Join(p.Args, " ")
+	}
+	if got := inside(); got != "callback o/x.S" {
+		t.Errorf("a set of the module it is inside of: f takes %s", got)
 	}
 	PlantOutsideUnread = true
-	if _, _, err := load("go/math/rand/v2", "Shuffle", "Perm"); err == nil {
-		t.Error("PlantOutsideUnread: go/math/rand/v2 still loads, so what it is inside of is not asked")
+	if got := inside(); got == "callback o/x.S" {
+		t.Error("PlantOutsideUnread: f takes it still, so what a module is inside of is not asked")
 	}
 	PlantOutsideUnread = false
 

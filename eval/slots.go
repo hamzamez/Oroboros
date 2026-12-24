@@ -188,7 +188,24 @@ func (e *ev) save(s slot, v Val) {
 			e.tableIn(e.table(x), lf.Type, core.ClaimDef, what)
 			h = x
 		default:
-			h = e.in(x, lf.Type, core.ClaimDef, what)
+			n, plain := e.prog.plainSlots[s.name]
+			if _, run := x.(dyn); !plain || !run || lf.Type == "bool" {
+				if plain {
+					what = n
+				}
+				h = e.in(x, lf.Type, core.ClaimDef, what)
+				break
+			}
+			// A CELL WHOSE SET NOTHING SAYS HOLDS A WORD OF THE HOST'S, signed or unsigned, and which one is found by what is stored in it (ir.slotSets)
+			ty := lf.Type
+			if t := ir.EitherWord(e.tg); t != "" && !e.prog.checked {
+				ty = t
+			}
+			if p, args, _ := e.formula(func() Val { return prop{e.inSet(x, ty)} }); p != nil {
+				said := fmt.Sprintf("the value given `%s` is not proven to be in a word of target %s, which is all its place holds while a function the host keeps uses it", n, e.tg.Name)
+				e.requireSaying(p, args, core.ClaimDef, e.what(p, args)+" at "+n, said, said)
+			}
+			h = e.one(ir.Stmt{Op: ir.OThe, Type: ty, Args: []ir.V{e.atom(x)}})
 		}
 		e.one_(core.SlotLeafName(s.name, k, "set"), []ir.V{e.atom(h)})
 		if e.leafSets == nil {
@@ -374,13 +391,14 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 	}
 	held := map[int]slot{}
 	for _, l := range ids {
-		set := w.sets[l]
+		set, plain := w.sets[l], false
 		if c := w.hosts[l]; c != "" {
 			_, set, _ = e.tg.CStruct(c)
 		}
 		if set == "" {
 			if _, is := e.store[l].(slot); !is {
 				set = e.plainSet(e.store[l])
+				plain = true
 			}
 		}
 		host := w.hosts[l]
@@ -389,6 +407,12 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 			_, set, _ = e.tg.CStruct(c)
 		}
 		held[l] = e.slotOf(l, set, host)
+		if plain {
+			if e.prog.plainSlots == nil {
+				e.prog.plainSlots = map[string]string{}
+			}
+			e.prog.plainSlots[held[l].name] = e.placeName[l]
+		}
 	}
 	return ids, held
 }

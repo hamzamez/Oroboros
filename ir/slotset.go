@@ -25,13 +25,29 @@ var PlantSlotOfTheWord bool
 // PlantSlotSigned lets a cell be of the signed word alone, as first built (TestAKeptCellsSetIsItsStores).
 var PlantSlotSigned bool
 
+// SlotSetsFound says that target tg's kept cells are given their sets here, so a cell no one gave a set is claimed of the evaluator to be in one of the host's words, and which is chosen here.
+func SlotSetsFound(tg *emit.Target) bool {
+	b, _ := tg.ResolveBackend()
+	return !PlantSlotOfTheWord && (b == "go" || b == "js")
+}
+
+// EitherWord is the set of what one of tg's two words holds, the signed or the unsigned: "" where it has one alone.
+func EitherWord(tg *emit.Target) string {
+	if !tg.Word.Unsigned || PlantSlotSigned || !SlotSetsFound(tg) {
+		return ""
+	}
+	return fmt.Sprintf("int %d %d", tg.Word.Lo, uint64(1<<64-1))
+}
+
 func slotSets(tg *emit.Target, f *Func) {
-	if b, _ := tg.ResolveBackend(); PlantSlotOfTheWord || b != "go" && b != "js" {
+	if !SlotSetsFound(tg) {
 		return
 	}
 	type cell struct {
 		gets, sets []V // what a read answers, and what a write is given
 		in         iv
+		// tried is how many of the host's words it has been tried at, where its stores' own ends found no set: the signed one, the unsigned, and the signed again, owed
+		tried int
 	}
 	cells := map[slotLeaf]*cell{}
 	var order []slotLeaf
@@ -107,33 +123,72 @@ func slotSets(tg *emit.Target, f *Func) {
 		a.region(f.Body)
 		return a.fs
 	}
+	either, u64 := EitherWord(tg), fmt.Sprintf("int 0 %d", uint64(1<<64-1))
+	claimed := map[V]*Stmt{} // a store's value, where it is claimed to be in either word
+	if either != "" {
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OThe && s.Type == either && len(s.Res) == 1 {
+					claimed[s.Res[0]] = s
+				}
+			}
+		})
+	}
+	given := func(v V) V { // what is stored, before it is claimed of a word
+		if s := claimed[v]; s != nil {
+			return s.Args[0]
+		}
+		return v
+	}
+	words := []iv{{lo: ei(tg.Word.Lo), hi: ei(tg.Word.Hi)}, {lo: ei(0), hi: u64Max}}
+	// next tries c at the next of the host's words: the signed; the unsigned, where its values may be past the signed and are never below 0; and else the signed, each store owing it
+	next := func(at slotLeaf, c *cell) {
+		c.tried++
+		if c.tried == 2 && either != "" {
+			c.in = words[1]
+			say(at, u64)
+			return
+		}
+		c.in = words[0]
+		say(at, word)
+	}
 	fs := run()
 	for _, at := range order {
 		c := cells[at]
-		if len(c.sets) == 0 || whole(fs[c.sets[0]].v) { // written before anything else can be: the value it begins with
+		if len(c.sets) == 0 { // written before anything else can be: the value it begins with
 			delete(cells, at)
 			continue
 		}
-		c.in = fs[c.sets[0]].v
-		say(at, text(c.in))
+		if x := fs[given(c.sets[0])].v; !whole(x) {
+			c.in = x
+			say(at, text(c.in))
+		} else {
+			next(at, c)
+		}
 	}
-	for round := 0; len(cells) > 0; round++ {
+	owed := map[*cell]bool{}
+	for round := 0; ; round++ {
 		fs, same := run(), true
 		for _, at := range order {
 			c := cells[at]
-			if c == nil {
+			if c == nil || owed[c] {
 				continue
 			}
 			x := c.in
 			for _, v := range c.sets {
 				if !PlantSlotOfItsFirstValue {
-					x = joinIV(x, fs[v].v)
+					x = joinIV(x, fs[given(v)].v)
 				}
 			}
 			if x == c.in {
 				continue
 			}
 			same = false
+			if c.tried > 0 {
+				next(at, c)
+				owed[c] = c.tried > 2 || either == ""
+				continue
+			}
 			if round >= 2 && !whole(x) {
 				if x.lo != c.in.lo {
 					if k := endBelow(ends, x.lo); k >= 0 {
@@ -151,8 +206,7 @@ func slotSets(tg *emit.Target, f *Func) {
 				}
 			}
 			if whole(x) || round > 16 {
-				say(at, word)
-				delete(cells, at) // and the others are asked again with nothing known of it
+				next(at, c)
 				continue
 			}
 			c.in = x
@@ -162,6 +216,45 @@ func slotSets(tg *emit.Target, f *Func) {
 			break
 		}
 	}
+	if len(claimed) == 0 {
+		return
+	}
+	// each store is claimed of the set found: of the signed word where nothing less was, and owes it there if it may be past it
+	of, due := map[*Stmt]string{}, map[*Stmt]bool{}
+	for _, at := range order {
+		if c := cells[at]; c != nil {
+			for _, v := range c.sets {
+				if s := claimed[v]; s != nil {
+					of[s], due[s] = word, owed[c]
+					if !tg.Word.Contains(c.in.lo.big(), c.in.hi.big()) {
+						of[s] = text(c.in)
+					}
+				}
+			}
+		}
+	}
+	f.Walk(func(r *Region) {
+		var out []Stmt
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if ty := of[s]; ty != "" {
+				if due[s] {
+					c := Claim{Of: core.ClaimDef}
+					if n := len(out); n > 0 && out[n-1].Op == ORequire && out[n-1].Claim != nil && len(out[n-1].Args) == 1 && out[n-1].Args[0] == s.Args[0] {
+						c = *out[n-1].Claim // the claim of either word, which is made this one's
+						out = out[:n-1]
+					}
+					arg := &Expr{K: EArg}
+					c.P = All(Cmp("ge", arg, Const(tg.Word.Lo)), Cmp("le", arg, Const(tg.Word.Hi)))
+					out = append(out, Stmt{Op: ORequire, Args: []V{s.Args[0]}, Line: s.Line, Src: s.Src, Claim: &c})
+				}
+				s.Type = ty
+				f.Types[s.Res[0]] = ty
+			}
+			out = append(out, *s)
+		}
+		r.Stmts = out
+	})
 }
 
 func endBelow(es []ep, x ep) int {

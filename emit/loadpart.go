@@ -535,7 +535,7 @@ func (r *reached) path(p string) {
 				}
 			}
 		}
-		// and those it is inside of, whose sets it says by a bare name (`Swap` of go/math/rand in go/math/rand/v2)
+		// and those it is inside of, whose sets it may say by a bare name
 		i := strings.LastIndexByte(p, '/')
 		if i < 0 || len(r.owner[p]) > 0 && PlantOutsideUnread {
 			return
@@ -744,7 +744,7 @@ func (f *partFile) said() string {
 	return b.String()
 }
 
-// PlantOutsideUnread leaves out a module's enclosing ones, as before: a program of go/math/rand/v2 alone was refused, naming Swap (TestAPartThatIsNotClosedIsSeen).
+// PlantOutsideUnread leaves out a module's enclosing ones, as before: a program of the inner one alone reads the outer's set as a kind nothing declares (TestAPartThatIsNotClosedIsSeen).
 var PlantOutsideUnread bool
 
 // PlantPartOfItsOwnName reads what the target's own files mention and nothing of what it glues (TestAPartThatIsNotClosedIsSeen).

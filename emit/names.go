@@ -44,6 +44,9 @@ func (tg *Target) resolveIn(mod, n string, has func(string) bool) (string, bool)
 	if !ok || strings.Contains(n, ".") || core.PlantNearestWins {
 		return q, ok
 	}
+	if strings.Contains(n, "~") { // the claim a declaration writes in place (`Shuffle~swap`), which no one spells: its declaration's own
+		return q, ok
+	}
 	far := false
 	for _, s := range scopes(mod) {
 		q2 := qualify(s, n)

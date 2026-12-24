@@ -380,6 +380,9 @@ func (x *prover) keepsLength(s *Stmt) bool {
 // TestAnAppendsLengthIsItsClaim).
 var PlantCallKeepsLength bool
 
+// PlantLentLengthUnknown knows nothing of the length of a table a function is lent, unless it is a constant (TestAFunctionIsToldOfItsCall).
+var PlantLentLengthUnknown bool
+
 // PlantArmLengthUnchecked gives a conditional's table its first arm's length without asking the other arms (emit's
 // TestAnArmOfUnknownLengthDecidesNothing).
 var PlantArmLengthUnchecked bool
@@ -418,6 +421,14 @@ func (x *prover) lengths() {
 					x.oneLen(s, TBreak, own)
 				case OIf:
 					x.oneLen(s, TYield, own)
+				case OFn: // a table a function is lent is the caller's, of its length, and whatever the function leaves is written in it (eval's giveBack)
+					if ps := s.Sub[0].Params; len(s.Args) <= len(ps) && !PlantLentLengthUnknown {
+						for k, a := range s.Args {
+							if p := ps[len(ps)-len(s.Args)+k]; isSized(x.f.Types[p]) {
+								x.lenTo[p] = a
+							}
+						}
+					}
 				case OCall:
 					// A CALL'S BUFFER RESULT HAS ITS ARGUMENT'S LENGTH WHERE THE CALL WRITES IT IN PLACE: a program's lending call
 					// and a host statement hand back the buffer's next version. A host expression answering a buffer answers a

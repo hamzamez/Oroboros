@@ -151,7 +151,7 @@ func (e *ev) intoPlaces(d core.CallbackDecl, args []Val) []lentTo {
 		e.nloc++
 		e.store[e.nloc] = args[j]
 		args[j] = place{l: e.nloc}
-		into = append(into, lentTo{place{l: e.nloc}, ty})
+		into = append(into, lentTo{place{l: e.nloc}, ty, e.atom(e.store[e.nloc])})
 	}
 	return into
 }
@@ -160,16 +160,92 @@ func (e *ev) intoPlaces(d core.CallbackDecl, args []Val) []lentTo {
 type lentTo struct {
 	p  place
 	ty string
+	v  ir.V // as it is lent
 }
 
 // handBack gives each back to the host as the function left it.
 func (e *ev) handBack(into []lentTo) {
+	var ps []place
+	var lent []ir.V
 	for _, l := range into {
-		t, ok := e.read(l.p).(tab)
-		if !ok || len(t.cols) != 1 {
+		ps, lent = append(ps, l.p), append(lent, l.v)
+	}
+	for k, v := range e.giveBack(ps, lent) {
+		name := e.tg.HandBack(into[k].ty)
+		e.b.Call(e.cur.Region, name, e.tg.Prims.At(name), []ir.V{v})
+	}
+}
+
+// giveBack is what a function leaves in ps, the tables it was lent as lent: of each a version of its own storage, which the host or the call reads when the function has ended. Another table,
+// `t := array { 1, 2 }` or `t := u`, is written into it: it was the value of a variable of the function's own, and lost with it. All are taken before one is written, since `x = t; t := u; u := x` leaves each in
+// the other's.
+func (e *ev) giveBack(ps []place, lent []ir.V) []ir.V {
+	of := ir.LineageOf(e.cur.Region, func(x ir.V) (ir.V, bool) { was, ok := e.versionOf[x]; return was, ok })
+	out, left := make([]ir.V, len(ps)), map[int]tab{}
+	for k, p := range ps {
+		x := e.read(p)
+		if PlantLentWholeLost {
+			out[k] = e.atom(x)
+			continue
+		}
+		if t, ok := x.(tab); ok && len(t.cols) == 1 {
+			if a := e.atom(t.cols[0]); of.Version(a, lent[k]) {
+				out[k] = a
+				continue
+			}
+		}
+		t := e.table(x)
+		if len(t.cols) != 1 {
 			e.refuse("a table a host lends to be written is one column, and this is of %d (not built)", len(t.cols))
 		}
-		name := e.tg.HandBack(l.ty)
-		e.b.Call(e.cur.Region, name, e.tg.Prims.At(name), []ir.V{e.atom(t)})
+		if len(lent) > 1 && !of.Made(e.atom(t.cols[0])) && !PlantLentWrittenAtOnce { // it may be another of those lent
+			t = e.tabulate(rule{n: e.length(t), f: t})
+		}
+		left[k] = t
+	}
+	for k, p := range ps {
+		t, ok := left[k]
+		if !ok {
+			continue
+		}
+		n, to := e.length(t), tab{shape: t.shape, cols: []Val{dyn{lent[k]}}, live: true}
+		name := e.placeName[p.l]
+		if name == "" {
+			name = "it"
+		}
+		if q, args, _ := e.formula(func() Val { return e.logicCompare("eq", n, e.length(to)) }); q != nil {
+			said := fmt.Sprintf("a function writes in the table it is lent, whose length stays, and what it leaves in %s", core.ShowName(name))
+			e.requireSaying(q, args, core.ClaimDef, e.what(q, args)+" at "+name, said+" is not proven of that length", said+" is of another length")
+		}
+		made := e.fillBy(to, n, func(i Val) Val { return e.at(t, i) })
+		e.filled(made, n, t)
+		out[k] = e.atom(made.cols[0])
+	}
+	return out
+}
+
+// PlantLentWrittenAtOnce writes each table a function leaves without first taking the others (TestATableLentIsWrittenWhole).
+var PlantLentWrittenAtOnce bool
+
+// PlantLentWholeLost gives back whatever the function left, its own table's or not, as before (TestATableLentIsWrittenWhole).
+var PlantLentWholeLost bool
+
+// versionIs notes that v is what a call gave back of the buffers cols.
+func (e *ev) versionIs(cols []Val, v Val) {
+	now := []Val{v}
+	if t, ok := v.(tab); ok {
+		now = t.cols
+	}
+	for k, c := range cols {
+		was, ok := c.(dyn)
+		if !ok || k >= len(now) {
+			continue
+		}
+		if n, ok := now[k].(dyn); ok {
+			if e.versionOf == nil {
+				e.versionOf = map[ir.V]ir.V{}
+			}
+			e.versionOf[n.v] = was.v
+		}
 	}
 }

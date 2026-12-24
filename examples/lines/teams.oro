@@ -34,7 +34,7 @@ fn before(a, b) { strings.Compare(strings.ToLower(a), strings.ToLower(b)) < 0 }
 fn deal(names ∈ Array(go.bytestring), k ∈ 1..cap_teams, seed ∈ 0..2^64-1) where len(names) <= cap_names {
     n = len(names)
     var t := array { names[i] : i ∈ 0..n - 1 }
-    swap = fn(i, j) { if i < len(t) && j < len(t) { x = t[i]; t[i] := t[j]; t[j] := x } }
+    swap = fn(i, j) { x = t[i]; t[i] := t[j]; t[j] := x }
     if seed == 0 { rand.Shuffle(n, swap) } else { ignore(draw.Shuffle(rand.New(rand.NewPCG(seed, 0)), n, swap)) }
     out = bufio.NewWriter(gos.Stdout())
     loop team = 0 {

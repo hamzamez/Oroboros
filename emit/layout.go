@@ -205,6 +205,8 @@ func (tg *Target) registerGoSlotLeaf(n string, k int, lt string) error {
 	switch {
 	case isRange && tg.Word.Contains(lo, hi):
 		ty = tg.HostType("int")
+	case isRange && tg.Word.Unsigned && lo.Sign() >= 0 && hi.BitLen() <= 64: // a generator's state, a hash: the unsigned word
+		ty = tg.HostType("u64")
 	case lt == "bool", !isRange && ty == "string":
 	default:
 		return fmt.Errorf("a kept function's state is a record of integers of the word, booleans and strings "+

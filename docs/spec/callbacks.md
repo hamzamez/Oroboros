@@ -54,7 +54,7 @@ Any value of its scope, which it holds as of the call; a table among them, which
 ## 4. What a λ may write
 
 A place of the caller's, where the host promises its calls come one after another, `ordered` (§8): the cell or the buffer is lent to the call, and what the
-λ left there is what the caller reads after it. Several buffers are lent together, up to four, each handed back in order ([ADR 0260](../decisions/0260-several-buffers-are-lent-as-one-borrow.md)):
+λ left there is what the caller reads after it. Several buffers are lent together, up to four, each handed back in order ([ADR 0260](../decisions/0260-several-buffers-are-lent-as-one-borrow.md)). A table keeps its storage and its length: another assigned to it, `t := u`, is written into it, and is refused where it is not as long:
 
 ```oro
 use go/slices
@@ -215,7 +215,8 @@ A claim has a `where` after its result, over its parameters: `set WNDPROC = fn(h
 message(m, w, l)`. It is the host's promise, assumed where the λ is decided, as a definition's `where` is in its body; nobody owes it, and it is
 only a host's claim that has one. `message` is a header with no body, a symbol of the logic: a fact that only this promise gives, and that each declaration reading what `l`
 is the address of asks for, with its message's number. A definition the λ calls may state it in its header, and is then a function; one that does not is
-expanded where its claims need it.
+expanded where its claims need it. Written in place, it may speak of the call's other parameters, each as it is at the call:
+`Shuffle(n ∈ 0..2^63-1, swap ∈ fn(i ∈ 0..2^63-1, j ∈ 0..2^63-1) () where i < n && j < n ordered)` ([picture](../../gauntlet/results/picture-2026-12-24.md)).
 
 ### 10.1 An object whose methods the host calls
 
@@ -227,7 +228,7 @@ A host's function that takes an interface may be given a record of functions ([A
 - **A spec of the object is what a method answers**: from `Len … ensure n == places(self)`, places(self) in another's header, and in that of a function that takes the object, is `Len()` at that moment. A method whose header says `ensure places(self') == places(self)` owes that `Len()` is after it what it was before; `Len` is `pure`.
 - **What one of a call's functions writes the others read as any number of their calls leave it**: they are analysed as one loop.
 - **What holds a function that is called in order is called in order too**: `bufio.NewWriter` over the program's object, given to `Cmd.SetStdout`, which writes from a thread of its own, is refused (`ir/inorder.go`).
-- **A cell such a function shares holds what is stored in it** where the program gives it no set: the least interval that every store keeps, and two reads with no write and no host's call between are one value ([slotset](../../gauntlet/results/slotset-2026-12-24.md)).
+- **A cell such a function shares holds what is stored in it** where the program gives it no set: the least interval that every store keeps, else the host's signed word, else its unsigned one, and two reads with no write and no host's call between are one value ([slotset](../../gauntlet/results/slotset-2026-12-24.md)).
 
 ## 11. Edge cases, and what each says
 

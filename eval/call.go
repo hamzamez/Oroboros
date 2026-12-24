@@ -331,6 +331,7 @@ func (e *ev) version(old, v Val) Val {
 		for _, c := range o.cols {
 			e.writes(c, "a call it is lent to")
 		}
+		e.versionIs(o.cols, v)
 		switch n := v.(type) {
 		case tab:
 			return tab{shape: o.shape, cols: n.cols, live: true, strided: o.strided}
@@ -1031,9 +1032,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		}
 		if len(c.lent) > 0 {
 			body.Args = nil
-			for _, l := range c.lent {
-				body.Args = append(body.Args, e.atom(e.read(l)))
-			}
+			body.Args = e.giveBack(c.lent, lentParams)
 			if t, ok := v.(tup); ok && len(t.vs) == 0 && (cs.Result == "" || cs.Result == core.UnitType) {
 				return
 			}

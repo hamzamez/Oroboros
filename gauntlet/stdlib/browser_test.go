@@ -287,6 +287,9 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 		return false
 	}
 	for n := range names {
+		if strings.Contains(n, "#seg") { // a segment's variant, the loader's of a table a call writes
+			continue
+		}
 		m := core.Spell(strings.TrimPrefix(strings.TrimPrefix(declOf(n), "browser"), "/"))
 		h, ok := tg.Prims.Get(n)
 		d, told := draft.Prims.Get(n)
@@ -323,7 +326,13 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 		if form != d.Form || h.Kind != d.Kind && !h.Throws {
 			bad("%s is %q, and its line's %q", m, form, d.Form)
 		}
-		if !same(h.Args, d.Args) || h.Variadic != d.Variadic {
+		args, writes := append([]string(nil), h.Args...), false // a table the call writes, `inout`, is the line's table: that it is written is a promise
+		for i, a := range args {
+			if i < len(d.Args) && strings.HasPrefix(a, "buffer ") && d.Args[i] == "array "+a[len("buffer "):] {
+				args[i], writes = d.Args[i], true
+			}
+		}
+		if !same(args, d.Args) || h.Variadic != d.Variadic {
 			bad("%s takes %v, and its line's %v", m, h.Args, d.Args)
 		}
 		say("throws", h.Throws)
@@ -335,7 +344,7 @@ func checkPage(tg, draft *emit.Target, prose map[string][2]string, answers, line
 			bad("%s is pure by its line", m)
 		}
 		say("answers", !h.Throws && (!same(result, append([]string{d.Result}, d.Results...)) || !same(h.Retract, d.Retract)))
-		say("promises", !same(h.Ensures, d.Ensures) || !same(h.New, d.New) || !same(h.Back, d.Back) || !same(h.Unwritten, d.Unwritten) || !same(h.Takes, d.Takes) || !same(h.Alone, d.Alone))
+		say("promises", writes || !same(h.Ensures, d.Ensures) || !same(h.New, d.New) || !same(h.Back, d.Back) || !same(h.Unwritten, d.Unwritten) || !same(h.Takes, d.Takes) || !same(h.Alone, d.Alone))
 	}
 	for sub, ups := range tg.Implements {
 		if strings.HasPrefix(sub, "browser.") && !sameSet(ups, draft.Implements[sub]) {

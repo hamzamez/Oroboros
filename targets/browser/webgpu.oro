@@ -2,8 +2,9 @@
 // drawn or computed is seen before submit. What a thing is made of is said when it is made, by a descriptor, and never after: a pipeline, a layout, a bind group.
 // An adapter may be none, so requestAdapter's answer is asked by browser.as; a device may be lost. A mistake does not throw at the call: the thing made is invalid,
 // and the error is told by popErrorScope or an uncapturederror event. What throws on a page that is right: another site's video (SecurityError, of
-// importExternalTexture). Not said, since only a wrong program meets it: a buffer mapped at its making whose size is no multiple of 4, a range asked of a buffer that is
-// not mapped, a format whose feature the device was not asked for.
+// importExternalTexture). So do, and each answers a Result, a buffer mapped at its making whose size is no multiple of 4, a range asked of a buffer that is
+// not mapped, a format whose feature the device was not asked for. An
+// extent is asked for 1 to 3 numbers by a `where`; a list too long inside a descriptor is unsaid.
 module browser/GPU {
     pub fn requestAdapter(self ∈ browser.GPU, options ∈ browser.GPURequestAdapterOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.requestAdapter(${options})" }
     pub fn getPreferredCanvasFormat(self ∈ browser.GPU) (browser.GPUTextureFormat) { host expr "${self}.getPreferredCanvasFormat()" }

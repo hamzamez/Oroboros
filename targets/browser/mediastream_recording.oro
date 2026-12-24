@@ -3,8 +3,8 @@
 // With start1(r, ms) a piece comes each so many milliseconds, with start(r) one after the stop.
 //
 // What kind of file a browser writes is its own: ask isTypeSupported, and read `mimeType` once it runs.
-// start answers an error where the stream has nothing to record, a camera pulled out before it. Not
-// declared: pause, resume and requestData where it is inactive, start where it is not: ask `state`.
+// start answers an error where the stream has nothing to record, a camera pulled out before it. So do
+// pause, resume and requestData where it is inactive, and start where it is not.
 module browser/BitrateMode {
     pub fn constant() (browser.BitrateMode) pure { host expr "\"constant\"" }
     pub fn variable() (browser.BitrateMode) pure { host expr "\"variable\"" }

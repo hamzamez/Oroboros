@@ -3,7 +3,7 @@
 // rate, and `finish` puts it at its end. `Element.animate` makes one and starts it.
 // - The key frames are a host value: an object the page's own JavaScript or JSON gives,
 //   `[{"opacity": 0}, {"opacity": 1}]`.
-// - Not said, being a wrong program's: a frame that is none, `finish` of what never ends.
+// - A frame that is none throws, and `finish` of what never ends: each answers a Result.
 module browser/Animation {
     use result
     pub fn startTime(self ∈ browser.Animation) (Option(browser.Value)) { host expr "${self}.startTime" }
@@ -34,9 +34,9 @@ module browser/Animation {
     pub fn set_onremove(self ∈ browser.Animation, value ∈ fn(ev ∈ browser.AnimationPlaybackEvent) () ordered) () { host stmt "${self}.onremove = ${value}" }
     pub fn set_onremove_null(self ∈ browser.Animation) () { host stmt "${self}.onremove = null" }
     pub fn cancel(self ∈ browser.Animation) () { host stmt "${self}.cancel()" }
-    pub fn finish(self ∈ browser.Animation) () { host stmt "${self}.finish()" }
-    pub fn play(self ∈ browser.Animation) () { host stmt "${self}.play()" }
-    pub fn pause(self ∈ browser.Animation) () { host stmt "${self}.pause()" }
+    pub fn finish(self ∈ browser.Animation) (result.Result((), js.Error)) throws { host stmt "${self}.finish()" }
+    pub fn play(self ∈ browser.Animation) (result.Result((), js.Error)) throws { host stmt "${self}.play()" }
+    pub fn pause(self ∈ browser.Animation) (result.Result((), js.Error)) throws { host stmt "${self}.pause()" }
     pub fn updatePlaybackRate(self ∈ browser.Animation, playbackRate ∈ F64) () { host stmt "${self}.updatePlaybackRate(${playbackRate})" }
     pub fn reverse(self ∈ browser.Animation) (result.Result((), js.Error)) throws { host stmt "${self}.reverse()" }
     pub fn persist(self ∈ browser.Animation) () { host stmt "${self}.persist()" }

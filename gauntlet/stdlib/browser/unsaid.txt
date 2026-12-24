@@ -1,0 +1,151 @@
+# WHAT THROWS AND DOES NOT SAY SO, left for hamza (gauntlet/results/throws-2026-12-24.md): a declaration, why it is left, a call that shows it in Chrome, what it throws; - where no short call does. TestWhatThrowsSaysSo runs each,
+# and holds each to a declaration that does not say `throws`: one that is made to say so leaves this file.
+# tree: a node put, or a range taken, where the tree has no place for it: a node inside itself, a second element beside the root, what is inside a <!doctype>.
+# name: a name that is no name, which a program writes in its own text.
+# state: an object in a state that a right program does not leave it in: a canvas given away, a source started twice, a file's input written, getComputedStyle's style, an event being dispatched, a document that is XML.
+# site: what another site's page forbids: the window of a frame it fills (each property of Window and Location but a few, of which three are here), the controllers of a page it frames.
+# kind: a set wider than the browser's own: browser.Value where the IDL says a dictionary, a table of 0 to 3 numbers inside a descriptor.
+# float: a number past 2^128, where the browser keeps 32 bits; F64 holds it.
+# memory: more memory than there is.
+# chrome: Chrome is not yet, or no longer, what the standard says; another browser may be.
+# wall: the compiler cannot say it: a call that throws and writes a table, and answers nothing.
+DocumentFragment.append	tree	document.createDocumentFragment().append(...[document.createElement("tr"), window.document])	HierarchyRequestError
+DocumentFragment.prepend	tree	(new DocumentFragment()).prepend(...[document.createAttribute("a")])	HierarchyRequestError
+DocumentFragment.replaceChildren	tree	document.createDocumentFragment().replaceChildren(...[document])	HierarchyRequestError
+Element.after	tree	(() => { const d = document.implementation.createHTMLDocument("a"); d.documentElement.after(d.createElement("p")) })()	HierarchyRequestError
+Element.append	tree	document.body.append(document.createElement("div").attachShadow({mode: "open"}), document)	HierarchyRequestError
+Element.insertAdjacentElement	tree	document.documentElement.insertAdjacentElement("afterend", document.createElement("p"))	HierarchyRequestError
+Element.prepend	tree	document.createElement("font").prepend(...[document])	HierarchyRequestError
+Element.replaceChildren	tree	((new AudioContext()).createMediaElementSource(document.createElement("audio")).mediaElement).replaceChildren(...[Document.parseHTML("a").createAttributeNS("http://a.test/", "a"), document.createElementNS("http://www.w3.org/2000/svg", "feDiffuseLighting")])	HierarchyRequestError
+Element.replaceWith	tree	document.documentElement.replaceWith(document.createElement("a"), document.createElement("b"))	HierarchyRequestError
+Element.replaceWith_Strings	tree	((new ViewTimeline({"subject": Document.parseHTML("a").documentElement})).subject).replaceWith(...[""])	HierarchyRequestError
+HTMLTableElement.set_caption	tree	(() => { const t = document.createElement("table"), c = document.createElement("caption"); c.append(t); t.caption = c })()	HierarchyRequestError
+Node.appendChild	tree	document.scrollingElement.appendChild(document.documentElement)	HierarchyRequestError
+Range.extractContents	tree	(() => { const r = document.createRange(); r.selectNodeContents(document); r.extractContents() })()	HierarchyRequestError
+Range.selectNodeContents	tree	document.createRange().selectNodeContents(document.doctype)	InvalidNodeTypeError
+Selection.selectAllChildren	tree	getSelection().selectAllChildren(document.doctype)	InvalidNodeTypeError
+Document.createElement	name	document.createElement("", "a")	InvalidCharacterError
+Document.createElementNS	name	(new Document()).createElementNS(null, "a:b")	NamespaceError
+Document.createElementNS_ElementCreationOptions	name	(new Document()).createElementNS("http://a.test/", "1x", {})	InvalidCharacterError
+Document.createElement_ElementCreationOptions	name	document.createElement("1x", {})	InvalidCharacterError
+document.createElement	name	document.createElement("")	InvalidCharacterError
+document.createElementNS	name	document.createElementNS(null, "a:b", "")	NamespaceError
+document.createElementNS_ElementCreationOptions	name	document.createElementNS("http://a.test/", "", {})	InvalidCharacterError
+document.createElement_ElementCreationOptions	name	document.createElement("", {})	InvalidCharacterError
+AudioBufferSourceNode.set_buffer	state	(() => { const s = new AudioBufferSourceNode(new OfflineAudioContext(1, 1, 8000)), b = new AudioBuffer({length: 1, sampleRate: 8000}); s.buffer = b; s.buffer = b })()	InvalidStateError
+AudioBufferSourceNode.start	state	(() => { const c = new OfflineAudioContext(1, 8, 44100); const o = c.createBufferSource(); o.start(); o.start() })()	InvalidStateError
+AudioNode.connect	state	(new AnalyserNode(new AudioContext())).connect((new OfflineAudioContext(1, 8, 44100)).createAnalyser())	InvalidAccessError
+AudioNode.connect_AudioParam	state	(new PannerNode(new AudioContext())).connect((new AudioContext()).createBufferSource().detune, 1)	IndexSizeError
+AudioParam.setValueAtTime	state	(() => { const c = new OfflineAudioContext(1, 8, 44100); const g = c.createGain().gain; g.setValueCurveAtTime([0, 1], 0, 2); g.setValueAtTime(1, 1) })()	NotSupportedError
+AudioScheduledSourceNode.start	state	(() => { const c = new OfflineAudioContext(1, 8, 44100); const o = c.createOscillator(); o.start(); o.start() })()	InvalidStateError
+AudioScheduledSourceNode.stop	state	(() => { const c = new OfflineAudioContext(1, 8, 44100); c.createOscillator().stop() })()	InvalidStateError
+CSSStyleDeclaration.removeProperty	state	getComputedStyle(document.body).removeProperty("color")	NoModificationAllowedError
+CSSStyleDeclaration.setProperty	state	getComputedStyle(document.body).setProperty("color", "a")	NoModificationAllowedError
+CSSStyleDeclaration.set_cssText	state	getComputedStyle(document.body).cssText = "a"	NoModificationAllowedError
+CSSStyleProperties.set_cssFloat	state	(window.getComputedStyle(document.createElement("area"))).cssFloat = "a"	NoModificationAllowedError
+CanvasRenderingContext2D.putImageData	state	(() => { const i = new ImageData(1, 1); structuredClone(i.data.buffer, {transfer: [i.data.buffer]}); document.createElement("canvas").getContext("2d").putImageData(i, 0, 0) })()	InvalidStateError
+Element.set_innerHTML	state	document.implementation.createDocument(null, "a").documentElement.innerHTML = "<"	SyntaxError
+EventTarget.dispatchEvent	state	document.createElement("h1").dispatchEvent(document.createEvent("Event"))	InvalidStateError
+HTMLCanvasElement.getContext	state	(() => { const c = document.createElement("canvas"); c.transferControlToOffscreen(); return c })().getContext("")	InvalidStateError
+HTMLCanvasElement.set_height	state	(() => { const c = document.createElement("canvas"); c.transferControlToOffscreen(); return c })().height = 1	InvalidStateError
+HTMLCanvasElement.set_width	state	(() => { const c = document.createElement("canvas"); c.transferControlToOffscreen(); return c })().width = 1	InvalidStateError
+HTMLInputElement.set_value	state	(Object.assign(document.createElement("input"), {type: "file"})).value = "1"	InvalidStateError
+HTMLTextAreaElement.set_minLength	state	(async () => { const $o = document.createElement("textarea"); $o.maxLength = 0; $o.minLength = 1 })()	IndexSizeError
+IDBRequest.error	state	indexedDB.open("a").error	InvalidStateError
+IDBRequest.result	state	indexedDB.open("a").result	InvalidStateError
+Node.cloneNode	state	(document.createElement("div").attachShadow({mode: "open"})).cloneNode()	NotSupportedError
+NodeIterator.nextNode	state	(() => { const i = document.createNodeIterator(document.body, 1, () => i.nextNode()); i.nextNode() })()	InvalidStateError
+OffscreenCanvas.getContext	state	(() => { const o = new OffscreenCanvas(1, 1); structuredClone(o, {transfer: [o]}); o.getContext("2d") })()	InvalidStateError
+OffscreenCanvasRenderingContext2D.putImageData	state	(() => { const i = new ImageData(1, 1); structuredClone(i.data.buffer, {transfer: [i.data.buffer]}); new OffscreenCanvas(1, 1).getContext("2d").putImageData(i, 0, 0) })()	InvalidStateError
+Range.createContextualFragment	state	(() => { const r = document.implementation.createDocument(null, "a").createRange(); r.createContextualFragment("<") })()	SyntaxError
+TreeWalker.nextNode	state	(() => { const i = document.createTreeWalker(document, 1, () => i.nextNode()); i.nextNode() })()	InvalidStateError
+Location.href	site	(async () => { const f = document.createElement("iframe"); f.src = "data:text/html,a"; await new Promise(k => { f.onload = k; document.body.append(f) }); return f.contentWindow.location.href })()	SecurityError
+Navigator.getGamepads	site	(async () => { const f = document.createElement("iframe"); f.allow = "gamepad 'none'"; await new Promise(k => { f.onload = k; document.body.append(f) }); f.contentWindow.navigator.getGamepads() })()	SecurityError
+Window.document	site	(async () => { const f = document.createElement("iframe"); f.src = "data:text/html,a"; await new Promise(k => { f.onload = k; document.body.append(f) }); return f.contentWindow.document })()	SecurityError
+Window.name	site	(async () => { const f = document.createElement("iframe"); f.src = "data:text/html,a"; await new Promise(k => { f.onload = k; document.body.append(f) }); return f.contentWindow.name })()	SecurityError
+GPUCommandEncoder.beginRenderPass	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createCommandEncoder().beginRenderPass(({ colorAttachments: [1] }))	TypeError
+GPUCommandEncoder.copyBufferToTexture	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createCommandEncoder().copyBufferToTexture({"buffer": (await (await navigator.gpu.requestAdapter()).requestDevice()).createBuffer({size: 16, usage: 12, mappedAtCreation: true}), "buffer": (await (await navigator.gpu.requestAdapter()).requestDevice()).createBuffer({size: 16, usage: 12, mappedAtCreation: true})}, {"texture": (await (await navigator.gpu.requestAdapter()).requestDevice()).createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}), "mipLevel": 1, "origin": new Uint32Array([0, 0, 2, 0, 1, 1, 0, 2, 2, 2, 0, 0, 2, 0, 2, 0])}, new Uint32Array([1, 0, 1]))	TypeError
+GPUCommandEncoder.copyBufferToTexture_GPUExtent3DDict	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().copyBufferToTexture({buffer: d.createBuffer({size: 1024, usage: 12}), bytesPerRow: 256}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}), origin: [0, 0, 0, 0]}, {width: 1}) })()	TypeError
+GPUCommandEncoder.copyTextureToBuffer	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createCommandEncoder().copyTextureToBuffer({"texture": (await (await navigator.gpu.requestAdapter()).requestDevice()).createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}), "origin": new Uint32Array([1, 1, 1, 2]), "aspect": "depth-only"}, {"buffer": (await (await navigator.gpu.requestAdapter()).requestDevice()).createBuffer({size: 16, usage: 12})}, new Uint32Array([1]))	TypeError
+GPUCommandEncoder.copyTextureToBuffer_GPUExtent3DDict	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().copyTextureToBuffer({texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}), origin: [0, 0, 0, 0]}, {buffer: d.createBuffer({size: 1024, usage: 12}), bytesPerRow: 256}, {width: 1}) })()	TypeError
+GPUCommandEncoder.copyTextureToTexture	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createCommandEncoder().copyTextureToTexture({"texture": (await (await navigator.gpu.requestAdapter()).requestDevice()).createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}), "origin": new Uint32Array([100, 2, 2, 1])}, {"texture": (await (await navigator.gpu.requestAdapter()).requestDevice()).createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, new Uint32Array([1]))	TypeError
+GPUCommandEncoder.copyTextureToTexture_GPUExtent3DDict	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createCommandEncoder().copyTextureToTexture({texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}), origin: [0, 0, 0, 0]}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, {width: 1}) })()	TypeError
+GPUDevice.createComputePipeline	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createComputePipeline({layout: 1, compute: {module: d.createShaderModule({code: ""})}}) })()	TypeError
+GPUDevice.createPipelineLayout	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createPipelineLayout(({ bindGroupLayouts: [1] }))	TypeError
+GPUDevice.createRenderBundleEncoder	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createRenderBundleEncoder(({ colorFormats: [1] }))	TypeError
+GPUDevice.createRenderPipeline	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createRenderPipeline({layout: 1, vertex: {module: d.createShaderModule({code: ""})}}) })()	TypeError
+GPUDevice.createShaderModule	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createShaderModule({code: "", compilationHints: 1}) })()	TypeError
+GPUDevice.createTexture	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createTexture({size: [], format: "rgba8unorm", usage: 31}) })()	TypeError
+GPUQueue.writeTexture_GPUExtent3DDict	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.queue.writeTexture({texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31}), origin: [0, 0, 0, 0]}, new Uint8Array(4), {}, {width: 1}) })()	TypeError
+MediaMetadata.set_artwork	kind	(new MediaMetadata()).artwork = [1]	TypeError
+WebGL2RenderingContext.texSubImage3D_null	kind	(document.createElement("canvas").getContext("webgl2")).texSubImage3D(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, null, 1)	TypeError
+AudioBufferSourceNode.new	float	new AudioBufferSourceNode((new AnalyserNode((new OfflineAudioContext(1, 8, 44100).createOscillator()).context)).context, {"playbackRate": -1e300})	TypeError
+AudioListener.setOrientation	float	((new AudioContext()).listener).setOrientation(-1e300, 1, 1, 1, 1, 1)	TypeError
+AudioListener.setPosition	float	(new OfflineAudioContext(1, 8, 44100).listener).setPosition(1e300, 1, 1)	TypeError
+AudioParam.exponentialRampToValueAtTime	float	(() => { const c = new OfflineAudioContext(1, 8, 44100); c.createGain().gain.exponentialRampToValueAtTime(1e-300, 1) })()	RangeError
+AudioParam.linearRampToValueAtTime	float	(() => { const c = new OfflineAudioContext(1, 8, 44100); c.createGain().gain.linearRampToValueAtTime(1e300, 1) })()	TypeError
+AudioParam.setTargetAtTime	float	(() => { const c = new OfflineAudioContext(1, 8, 44100); c.createGain().gain.setTargetAtTime(1e300, 1, 1) })()	TypeError
+AudioParam.set_value	float	((new AudioContext()).createGain().gain).value = 1e300	TypeError
+BaseAudioContext.createPeriodicWave	float	(() => { const c = new OfflineAudioContext(1, 8, 44100); c.createPeriodicWave([0, 1e300], [0, 0]) })()	TypeError
+ConstantSourceNode.new	float	new ConstantSourceNode(new OfflineAudioContext(1, 8, 44100), {"offset": 1e300})	TypeError
+Document.caretPositionFromPoint	float	document.caretPositionFromPoint(-1e300, 1, {})	TypeError
+GPUDevice.createSampler	float	(await (await navigator.gpu.requestAdapter()).requestDevice()).createSampler({"lodMinClamp": 1e300, "maxAnisotropy": 65535})	TypeError
+GPURenderPassEncoder.setViewport	float	(await (async d => d.createCommandEncoder().beginRenderPass({colorAttachments: [{view: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 16}).createView(), loadOp: "clear", storeOp: "store"}]}))(await (await navigator.gpu.requestAdapter()).requestDevice())).setViewport(1e300, 1, 1, 1, 1, 1)	TypeError
+HighlightRegistry.highlightsFromPoint	float	CSS.highlights.highlightsFromPoint(1e300, 1)	TypeError
+PannerNode.setOrientation	float	(new OfflineAudioContext(1, 8, 44100)).createPanner().setOrientation(1e300, 1, 1)	TypeError
+PannerNode.setPosition	float	(new AudioContext()).createPanner().setPosition(-1e300, 1, 1)	TypeError
+SVGAnimatedNumber.set_baseVal	float	(document.createElementNS("http://www.w3.org/2000/svg", "feOffset").dx).baseVal = 1e300	TypeError
+SVGAnimationElement.beginElementAt	float	document.createElementNS("http://www.w3.org/2000/svg", "set").beginElementAt(1e300)	TypeError
+SVGAnimationElement.endElementAt	float	document.createElementNS("http://www.w3.org/2000/svg", "set").endElementAt(1e300)	TypeError
+SVGFEDropShadowElement.setStdDeviation	float	document.createElementNS("http://www.w3.org/2000/svg", "feDropShadow").setStdDeviation(1e300, 1)	TypeError
+SVGFEGaussianBlurElement.setStdDeviation	float	document.createElementNS("http://www.w3.org/2000/svg", "feGaussianBlur").setStdDeviation(1e300, 1)	TypeError
+SVGNumber.set_value	float	(document.body.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg")).appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"))).createSVGNumber().value = 1e300	TypeError
+SVGSVGElement.setCurrentTime	float	document.createElementNS("http://www.w3.org/2000/svg", "svg").setCurrentTime(1e300)	TypeError
+SVGSVGElement.set_currentScale	float	document.createElementNS("http://www.w3.org/2000/svg", "svg").currentScale = -1e300	TypeError
+SVGTransform.setRotate	float	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform()).setRotate(1e300, 1, 1)	TypeError
+SVGTransform.setScale	float	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform()).setScale(1e300, 1)	TypeError
+SVGTransform.setSkewX	float	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform()).setSkewX(1e300)	TypeError
+SVGTransform.setSkewY	float	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform()).setSkewY(1e300)	TypeError
+SVGTransform.setTranslate	float	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform()).setTranslate(-1e300, 1)	TypeError
+SpeechGrammar.set_weight	float	(() => { const l = new SpeechGrammarList(); l.addFromString("a"); return l[0] })().weight = 1e300	TypeError
+SpeechGrammarList.addFromString	float	(new SpeechGrammarList()).addFromString("PT1S", 1e300)	TypeError
+SpeechSynthesisErrorEvent.new	float	new SpeechSynthesisErrorEvent("text/plain", {"error": "audio-busy", "utterance": new SpeechSynthesisUtterance(), "utterance": new SpeechSynthesisUtterance(), "elapsedTime": 1e300})	TypeError
+SpeechSynthesisEvent.new	float	new SpeechSynthesisEvent("text/html", {"utterance": new SpeechSynthesisUtterance(), "charIndex": 4294967295, "elapsedTime": 1e300, "bubbles": true})	TypeError
+SpeechSynthesisUtterance.set_pitch	float	(new SpeechSynthesisUtterance()).pitch = 1e300	TypeError
+SpeechSynthesisUtterance.set_rate	float	(new SpeechSynthesisUtterance()).rate = 1e300	TypeError
+SpeechSynthesisUtterance.set_volume	float	(new SpeechSynthesisUtterance()).volume = 1e300	TypeError
+Touch.new	float	new Touch({"identifier": 4, "target": document.doctype, "radiusY": 1e300})	TypeError
+document.caretPositionFromPoint	float	document.caretPositionFromPoint(1e300, 1)	TypeError
+BaseAudioContext.createBuffer	memory	(() => { const c = new OfflineAudioContext(1, 8, 44100); c.createBuffer(32, 4294967295, 8000) })()	NotSupportedError
+CanvasRenderingContext2D.createImageData2	memory	(document.createElement("canvas").getContext("2d")).createImageData(1, 2147483647)	RangeError
+ImageData.new	memory	new ImageData(65536, 65536)	RangeError
+OffscreenCanvasRenderingContext2D.createImageData2	memory	(new OffscreenCanvas(10, 10).getContext("2d")).createImageData(1, 2147483647)	RangeError
+RTCPeerConnection.new	memory	-	UnknownError
+CSS.parseCommaValueList	chrome	CSS.parseCommaValueList("")	TypeError
+CSS.parseDeclarationList	chrome	CSS.parseDeclarationList("")	TypeError
+CSS.parseDeclarationList_ReadableStream	chrome	CSS.parseDeclarationList(new Response("ab").body)	TypeError
+CSS.parseRule	chrome	CSS.parseRule("")	TypeError
+CSS.parseRuleList	chrome	CSS.parseRuleList("")	TypeError
+CSS.parseRuleList_ReadableStream	chrome	CSS.parseRuleList(new ReadableStream())	TypeError
+CSS.parseRule_ReadableStream	chrome	CSS.parseRule(new Response("ab").body)	TypeError
+CSS.parseStylesheet	chrome	CSS.parseStylesheet("")	TypeError
+CSS.parseStylesheet_ReadableStream	chrome	CSS.parseStylesheet(new ReadableStream())	TypeError
+CSS.parseValue	chrome	CSS.parseValue("")	TypeError
+CSS.parseValueList	chrome	CSS.parseValueList("")	TypeError
+FileSystemEntry.getParent	chrome	((Object.assign(document.createElement("input"), {type: "date"})).webkitEntries).getParent()	TypeError
+HTMLMediaElement.fastSeek	chrome	document.createElement("audio").fastSeek(1)	TypeError
+HTMLMediaElement.set_srcObject_Blob	chrome	document.createElement("audio").srcObject = new Blob(["ab"])	TypeError
+HTMLMediaElement.set_srcObject_MediaSource	chrome	document.createElement("audio").srcObject = new MediaSource()	TypeError
+ProcessingInstruction.new	chrome	new ProcessingInstruction("a")	TypeError
+RTCIceTransport.new	chrome	new RTCIceTransport()	TypeError
+SVGSVGElement.checkEnclosure	chrome	document.createElementNS("http://www.w3.org/2000/svg", "svg").checkEnclosure(document.createElementNS("http://www.w3.org/2000/svg", "polyline"), document.caretPositionFromPoint(0.5, 0.5).getClientRect())	TypeError
+SVGSVGElement.checkIntersection	chrome	document.createElementNS("http://www.w3.org/2000/svg", "svg").checkIntersection(document.createElementNS("http://www.w3.org/2000/svg", "fePointLight"), document.createRange().getBoundingClientRect())	TypeError
+SVGSVGElement.createSVGTransformFromMatrix	chrome	document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransformFromMatrix()	TypeError
+SVGSVGElement.getEnclosureList	chrome	document.createElementNS("http://www.w3.org/2000/svg", "svg").getEnclosureList(DOMRect.fromRect({"x": 1e300, "y": 1, "width": 1}), document.createElementNS("http://www.w3.org/2000/svg", "feImage"))	TypeError
+SVGSVGElement.getIntersectionList	chrome	document.createElementNS("http://www.w3.org/2000/svg", "svg").getIntersectionList(new DOMRect(), document.createElementNS("http://www.w3.org/2000/svg", "a"))	TypeError
+SVGTransform.setMatrix	chrome	(document.createElementNS("http://www.w3.org/2000/svg", "svg").createSVGTransform()).setMatrix()	TypeError
+SVGTransformList.createSVGTransformFromMatrix	chrome	((document.createElementNS("http://www.w3.org/2000/svg", "clipPath").transform).animVal).createSVGTransformFromMatrix()	TypeError
+VTTRegion.new	chrome	new VTTRegion()	ReferenceError
+WebTransport.getStats	chrome	(new WebTransport("https://127.0.0.1:1/")).getStats()	TypeError
+XSLTProcessor.new	chrome	new XSLTProcessor()	ReferenceError
+AudioData.copyTo	wall	(new AudioData({format: "f32", sampleRate: 44100, numberOfFrames: 4, numberOfChannels: 1, timestamp: 0, data: new Float32Array(4)})).copyTo(new Uint8Array([1]), {"planeIndex": 1})	RangeError

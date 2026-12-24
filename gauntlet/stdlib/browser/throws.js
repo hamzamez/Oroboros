@@ -192,13 +192,15 @@ function frame() { // runs in a frame: the declarations of one module, from the 
 	const compiled = new Map();
 	const run = d => { let f = compiled.get(d); if (!f) { const args = d.params.map((_, i) => "$a" + i); f = []; for (let k = d.least; k <= args.length; k++) { const body = fill(d, args.slice(0, k)); f[k] = new Function(...args, d.stmt ? body : "return (" + body + ")") } compiled.set(d, f) } return f };
 	// call applies a declaration to terms: the answer or what is thrown, and the text of the call.
+	const conjuncts = w => { let depth = 0, from = 0, out = []; for (let i = 0; i < w.length; i++) { if (w[i] === "(") depth++; else if (w[i] === ")") depth--; else if (!depth && w.startsWith(" && ", i)) { out.push(w.slice(from, i)); from = i + 4 } } return [...out, w.slice(from)] };
 	async function call(d, deep, which, vary, self) {
 		const es = [], n = d.least + (which ? rand(d.params.length - d.least + 1) : 0);
 		for (let i = 0; i < n; i++) { const e = i === 0 && self ? self : await gen(d.params[i][1], d.params[i][0], deep, vary === undefined ? which : vary === i ? which : 0); if (!e) return null; es.push(e) }
 		const vs = [];
 		for (const e of es) vs.push(await real(e));
 		if (d.params.length && d.params[0][0] === "self" && vs[0] == null) return null;
-		if (d.where && !d.params.slice(n).some(p => new RegExp("\\b" + p[0] + "\\b").test(d.where)) && !(d.test ||= new Function(...d.params.map(p => p[0]), "return " + d.where))(...vs)) return null; // its caller proves it
+		if (d.where && !(d.test ||= [])[n]) d.test[n] = new Function(...d.params.map(p => p[0]), "return " + (conjuncts(d.where).filter(c => !d.params.slice(n).some(p => new RegExp("\\b" + p[0] + "\\b").test(c))).join(" && ") || "true")); // what names an argument left out is not asked
+		if (d.where && !d.test[n](...vs)) return null; // its caller proves it
 		const x = fill(d, es.map(e => e.x)), c = {x, es};
 		try { c.v = run(d)[n](...vs) } catch (e) { c.threw = e }
 		if (c.v && typeof c.v.then === "function" && c.v instanceof Promise) c.v.catch(() => {});

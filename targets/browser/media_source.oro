@@ -4,8 +4,8 @@
 // is true until "updateend".
 //
 // A kind this browser reads not is an error, and so is a piece with no room for it, QuotaExceededError,
-// which a right program meets on a long film: `remove` what was watched, and append again. Not declared:
-// a piece while the last is `updating`, endOfStream where the source is not open.
+// which a right program meets on a long film: `remove` what was watched, and append again. A piece
+// while the last is `updating` is one too, and endOfStream where the source is not open.
 module browser/AppendMode {
     pub fn segments() (browser.AppendMode) pure { host expr "\"segments\"" }
     pub fn sequence() (browser.AppendMode) pure { host expr "\"sequence\"" }
@@ -48,7 +48,7 @@ module browser/ReadyState {
 module browser/SourceBuffer {
     use result
     pub fn mode(self ∈ browser.SourceBuffer) (browser.AppendMode) { host expr "${self}.mode" }
-    pub fn set_mode(self ∈ browser.SourceBuffer, value ∈ browser.AppendMode) () { host stmt "${self}.mode = ${value}" }
+    pub fn set_mode(self ∈ browser.SourceBuffer, value ∈ browser.AppendMode) (result.Result((), js.Error)) throws { host stmt "${self}.mode = ${value}" }
     pub fn updating(self ∈ browser.SourceBuffer) (Bool) { host expr "${self}.updating" }
     pub fn buffered(self ∈ browser.SourceBuffer) (browser.TimeRanges) { host expr "${self}.buffered" }
     pub fn timestampOffset(self ∈ browser.SourceBuffer) (F64) { host expr "${self}.timestampOffset" }

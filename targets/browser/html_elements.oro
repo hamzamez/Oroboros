@@ -6,10 +6,10 @@
 //   setCustomValidity(e, words), words == "" for none. checkValidity tells the page as well.
 // - A table's rows are numbered from 0, and -1 is after the last.
 // WHAT THROWS is showPicker, where the person has done nothing for it, and a canvas asked for its
-// picture, toDataURL and toBlob, where another site's was drawn on it. Not said, being a wrong
-// program's: a number asked of a field that holds none (valueAsNumber's write, stepUp), a
-// selection in one that has no text, a volume out of 0 to 1, showPopover of what is no popover,
-// showModal of a dialog that is open already.
+// picture, toDataURL and toBlob, where another site's was drawn on it; a number asked of a
+// field that holds none (valueAsNumber's write, stepUp), a selection in one that has no text,
+// showPopover of what is no popover, showModal of a dialog that is open already. Each answers a
+// Result. A volume is asked to be of 0 to 1 by a `where`. Unsaid: an input of a file's value written.
 // - `play`'s promise is broken where the browser lets nothing sound before a person acts.
 module browser/HTMLAnchorElement {
     pub fn download(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.download" }

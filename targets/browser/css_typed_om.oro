@@ -1,10 +1,9 @@
 // CSS TYPED OM: a property's value as a value and not its text: a number with a unit, or a sum, a
 // product, a least of such, over the units' dimensions. add, sub, min and max are of one
 // dimension, mul and div add and subtract dimensions, and `to` changes the unit within one.
-// WHAT THROWS is a text parsed, a property's value written as a text, and `to` of a value that
-// is not all of that unit, a calc of pixels and per cents. Not said, being a wrong program's: a
-// name that is no property, two dimensions added, a sum of nothing, an angle where a length is
-// wanted. A name of a unit is a function of CSS, CSS.px(3).
+// WHAT THROWS answers a Result: a text parsed, a name that is no property, two dimensions added, an
+// angle where a length is wanted, `to` of a value that is not all of that unit, a calc of pixels and
+// per cents. A sum of nothing is refused by a `where`. A name of a unit is a function of CSS, CSS.px(3).
 module browser/CSSKeywordValue {
     pub fn new(value ∈ js.DOMString) (browser.CSSKeywordValue) where value != "" { host expr "new CSSKeywordValue(${value})" }
     pub fn value(self ∈ browser.CSSKeywordValue) (String) { host expr "${self}.value" }
@@ -225,19 +224,21 @@ module browser/CSSStyleValue {
 }
 
 module browser/CSSTransformComponent {
+    use result
     pub fn toString(self ∈ browser.CSSTransformComponent) (js.DOMString) { host expr "${self}.toString()" }
     pub fn is2D(self ∈ browser.CSSTransformComponent) (Bool) { host expr "${self}.is2D" }
     pub fn set_is2D(self ∈ browser.CSSTransformComponent, value ∈ Bool) () { host stmt "${self}.is2D = ${value}" }
-    pub fn toMatrix(self ∈ browser.CSSTransformComponent) (browser.DOMMatrix) { host expr "${self}.toMatrix()" }
+    pub fn toMatrix(self ∈ browser.CSSTransformComponent) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.toMatrix()" }
 }
 
 module browser/CSSTransformValue {
+    use result
     pub fn new(transforms ∈ Array(browser.CSSTransformComponent)) (browser.CSSTransformValue) where 0 < len(transforms) ensure transforms' == transforms && transforms' ↦ _ { host expr "new CSSTransformValue(${transforms})" }
     pub fn forEach(self ∈ browser.CSSTransformValue, callback ∈ fn(value ∈ browser.CSSTransformComponent) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.CSSTransformValue) (r ∈ Array(browser.CSSTransformComponent)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn length(self ∈ browser.CSSTransformValue) (0..2^32-1) { host expr "${self}.length" }
     pub fn is2D(self ∈ browser.CSSTransformValue) (Bool) { host expr "${self}.is2D" }
-    pub fn toMatrix(self ∈ browser.CSSTransformValue) (browser.DOMMatrix) { host expr "${self}.toMatrix()" }
+    pub fn toMatrix(self ∈ browser.CSSTransformValue) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.toMatrix()" }
 }
 
 module browser/CSSTranslate {

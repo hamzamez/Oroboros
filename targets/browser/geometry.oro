@@ -3,7 +3,8 @@
 // `translate`, `rotate`, `scale` answers another matrix, where its `…Self` writes this one.
 // - `inverse` of a matrix that has none is all NaN, and never throws.
 // - A rectangle's width may be negative: `left` is the lesser side, x where it was drawn from.
-// WHAT THROWS is a transform's text parsed. Not said: a list of numbers that are not 6 or 16.
+// WHAT THROWS is a transform's text parsed, and a matrix that says it is of the plane
+// and is not. A list of numbers is asked to be of 6 or 16 by a `where`.
 module browser/DOMMatrix {
     use result
     pub fn new() (browser.DOMMatrix) { host expr "new DOMMatrix()" }
@@ -179,7 +180,7 @@ module browser/DOMMatrixReadOnly {
     pub fn transformPoint(self ∈ browser.DOMMatrixReadOnly, point ∈ browser.DOMPointInit optional) (browser.DOMPoint) { host expr "${self}.transformPoint(${point})" }
     pub fn toFloat32Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat32Array()" }
     pub fn toFloat64Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat64Array()" }
-    pub fn toString(self ∈ browser.DOMMatrixReadOnly) (js.DOMString) { host expr "${self}.toString()" }
+    pub fn toString(self ∈ browser.DOMMatrixReadOnly) (result.Result(js.DOMString, js.Error)) throws { host expr "${self}.toString()" }
     pub fn toJSON(self ∈ browser.DOMMatrixReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
 }
 

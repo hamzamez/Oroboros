@@ -7,6 +7,8 @@
 | `<standard>.tsv` | a name, its WebIDL, its TypeScript: `Node.firstChild`, `readonly attribute Node? firstChild;`, `readonly firstChild: ChildNode \| null;` |
 | `typescript.tsv` | a type TypeScript alone gives a name |
 | `prose*.tsv` | what a declaration says that its line does not: the declaration and `throws`, `pure`, `answers` or `promises`; an expression that shows it; what it gives |
+| `unsaid.txt` | a declaration that throws and does not say so, why, and an expression that shows it |
+| `throws.js` | the harness that looks for them |
 | `differs.tsv` | a member the two accounts say differently: which is right, and why |
 
 **The two archives**, of the npm registry, downloaded on 2026-11-29 with hamza's permission and kept outside the repository: `@webref/idl` 3.88.0 (sha256 d474ce41b947ef9fe96465e4f9db8ec52f43b137537a4822b932b1001426ab8b), the
@@ -38,14 +40,21 @@ WebIDL is an algebra of types and each has a set (`webidl/ours.go`): a WebIDL co
 **A name**: a member is itself, `m`; where arguments may be left out, `m` is given the fewest and `m2`, `m3` the count; `m_String` is told from another arm by its set; `set_a` writes an attribute; `new` is a constructor; a static of an
 instance's name is `m_static`. The page's own object is a module, `browser/window` and `browser/document`.
 
-**What throws** is said by a person, but for what is not there over plain http: `(result.Result(T, js.Error)) throws`, with its row, `document.querySelector("li[")` and `SyntaxError`, which Chrome is asked. It is said of what a right program can meet, a text that is no selector, a store that is full, a permission not given. What only a wrong program meets, an index past the end or a node put inside itself, is a `where`
-where the language can say it, and otherwise a sentence in the module's comment: undeclared, it stops the program, as a panic does.
+**What throws says so** (hamza, 2026-12-24): where the inputs that throw can be stated the declaration asks for the others by a `where`, `volume` for `0 <= value && value <= 1`, and where they cannot it answers a Result, `(result.Result(T, js.Error)) throws`,
+since an offset past a text's end or a node that has moved is the page's state, which no `where` can name. Each has its row: `document.querySelector("li[")` and `SyntaxError`, which Chrome is asked, or a standard's address. What is not there over plain http has none, its line saying so. Where the call throws of an
+optional argument alone, the row names the count, `HTMLTableElement.insertRow1`, and so the declaration is two: `insertRow(t)`, which cannot throw, and `insertRow1(t, 3)`, which answers a Result.
+
+**What is left unsaid** is `unsaid.txt`, for hamza: a declaration, why, and a call that shows it. The reasons are `tree` (`appendChild` of a node into itself), `name` (`createElement` of what is no name), `state` (a canvas given away, a source started twice), `float` (a number past 2^128 where the browser keeps 32 bits), `memory`,
+`kind` (a set wider than the browser's own, given at `browser.Value`), `chrome` (Chrome is not yet what the standard says) and `wall` (the compiler cannot say it yet).
+
+**Who looks for them** is `throws.js`, run by `browserthrows_test.go`: it calls each declaration in Chrome with the values of its sets, the ones at their edges and then at random, an object made by another call of the page's, and writes down what throws. A TypeError of a value outside the declaration's sets is the harness's own fault and never
+a finding. What it cannot reach, a device, a person's press, another site, is read in the standard.
 
 **Where the accounts differ the weaker is declared**: what either says may be null may be, and a promise that TypeScript calls nothing, a scroll's, is nothing.
 
 ## Checked
 
-`TestTheEvidenceIsTheWholeOfTheDraft` (`webidl/`): the rows give back the declarations, byte for byte. `TestTheBrowsersDeclarationsAreItsInterfaces` (`gauntlet/stdlib/browser_test.go`): each declaration is its line's, but where `prose.tsv` has
+`TestTheEvidenceIsTheWholeOfTheDraft` (`webidl/`): the rows give back the declarations, byte for byte. `TestWhatThrowsSaysSo` (`gauntlet/stdlib/browserthrows_test.go`): a sample of the declarations is called at the edges of its sets, by night all of them and at random, and none throws that neither says so nor is in `unsaid.txt`. `TestTheBrowsersDeclarationsAreItsInterfaces` (`gauntlet/stdlib/browser_test.go`): each declaration is its line's, but where `prose.tsv` has
 the sentence that says more; each is one of TypeScript's overloads, but where `differs.tsv` says why not; and Chrome, where it is installed, has the member, and has not, on a page served over plain http, what is marked so and no other.
 
 To read newer archives: `go run gauntlet/stdlib/browsergen.go -data DIR -out DRAFT -rows gauntlet/stdlib/browser`, and bring what a person wrote in `targets/browser` over what changed.

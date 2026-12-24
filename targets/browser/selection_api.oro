@@ -1,8 +1,8 @@
 // SELECTION: what a person has selected, a range with a direction, from `anchor` to `focus`. There is
 // one for a page, and where nothing was there is no range, not an empty one.
-// - Not said, being a wrong program's: getRangeAt, extend and collapseToStart where rangeCount is
-//   0, and an offset past the end. Ask rangeCount in the same step: a person may change it
-//   between two.
+// - getRangeAt, extend and collapseToStart throw where rangeCount is 0, and all that are given an
+//   offset where it is past the end: each answers a Result, since a person may change what is
+//   selected between two steps.
 module browser/GetComposedRangesOptions {
     repr browser.GetComposedRangesOptions record
     pub fn new() (browser.GetComposedRangesOptions) { host expr "({})" }

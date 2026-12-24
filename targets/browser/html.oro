@@ -6,8 +6,8 @@
 //   called after this one has ended: at the time asked or later, once, but setInterval's, and by
 //   queueMicrotask before anything else runs. What was given is taken back by its number.
 // WHAT THROWS is a URL that is none, where the page is sent or a window is opened, and one of
-// another origin, given to the history. Not said: a value that cannot be copied, a function or
-// an element, given to postMessage, structuredClone or pushState, which is a wrong program's.
+// another origin, given to the history, and a value that cannot be copied, a function or an
+// element, given to postMessage, structuredClone or pushState. Each answers a Result.
 // - A page served over plain http, but from the machine itself, is no secure context, and what a browser
 //   keeps for one is not there: Navigator.clipboard, mediaDevices, serviceWorker and their kin are
 //   'none, and a call, share or new VideoDecoder, throws. window.isSecureContext() says which it is.
@@ -789,7 +789,7 @@ module browser/Navigator {
     pub fn maxTouchPoints(self ∈ browser.Navigator) (-2^31..2^31-1) { host expr "${self}.maxTouchPoints" }
     pub fn wakeLock(self ∈ browser.Navigator) (Option(browser.WakeLock)) { host expr "(${self}.wakeLock ?? null)" }
     pub fn serial(self ∈ browser.Navigator) (Option(browser.Serial)) { host expr "(${self}.serial ?? null)" }
-    pub fn serviceWorker(self ∈ browser.Navigator) (Option(browser.ServiceWorkerContainer)) { host expr "(${self}.serviceWorker ?? null)" }
+    pub fn serviceWorker(self ∈ browser.Navigator) (result.Result(Option(browser.ServiceWorkerContainer), js.Error)) throws { host expr "(${self}.serviceWorker ?? null)" }
     pub fn vibrate(self ∈ browser.Navigator, pattern ∈ 0..2^32-1) (Bool) { host expr "${self}.vibrate(${pattern})" }
     pub fn vibrate_Ints(self ∈ browser.Navigator, pattern ∈ Array(0..2^32-1)) (Bool) ensure pattern' == pattern && pattern' ↦ _ { host expr "${self}.vibrate(${pattern})" }
     pub fn share(self ∈ browser.Navigator, data ∈ browser.ShareData optional) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.share(${data})" }
@@ -1674,7 +1674,7 @@ module browser/Window {
     pub fn createImageBitmap5_ImageData(self ∈ browser.Window, image ∈ browser.ImageData, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "${self}.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
     pub fn structuredClone(self ∈ browser.Window, value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions optional) (result.Result(browser.Value, js.Error)) throws { host expr "${self}.structuredClone(${value}, ${options})" }
     pub fn scheduler(self ∈ browser.Window) (browser.Scheduler) { host expr "${self}.scheduler" }
-    pub fn caches(self ∈ browser.Window) (Option(browser.CacheStorage)) { host expr "(${self}.caches ?? null)" }
+    pub fn caches(self ∈ browser.Window) (result.Result(Option(browser.CacheStorage), js.Error)) throws { host expr "(${self}.caches ?? null)" }
     pub fn crypto(self ∈ browser.Window) (browser.Crypto) { host expr "${self}.crypto" }
     pub fn requestAnimationFrame(self ∈ browser.Window, callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "${self}.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(self ∈ browser.Window, handle ∈ 0..2^32-1) () { host stmt "${self}.cancelAnimationFrame(${handle})" }

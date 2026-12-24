@@ -8,9 +8,10 @@
 // getChannelData gives the samples themselves and not a copy. A context's `state` is "suspended" until
 // the person has touched the page, and sounds nothing then.
 //
-// Not declared, each a wrong program's throw: a rate past what the browser takes (8,000 to 96,000 every
-// one does), a negative time, an exponential ramp to 0, a source started twice or stopped unstarted, a
-// fftSize that is no power of two from 32 to 32,768, curves that overlap. decodeAudioData takes the
+// Refused by a `where`: a rate outside 8,000 to 96,000, which every browser takes, a negative time, an
+// exponential ramp to 0, a fftSize that is no power of two from 32 to 32,768. Answering a Result: a curve,
+// a node made with options, a disconnect of what is not connected. Unsaid: a source started twice or
+// stopped unstarted, a time inside a curve, a node of another context connected. decodeAudioData takes the
 // bytes away from who gave them, and a second call with them is refused by its Promise.
 module browser/AnalyserNode {
     use result

@@ -21,7 +21,7 @@ module browser/WebTransport {
     pub fn incomingBidirectionalStreams(self ∈ browser.WebTransport) (browser.ReadableStream) { host expr "${self}.incomingBidirectionalStreams" }
     pub fn createUnidirectionalStream(self ∈ browser.WebTransport, options ∈ browser.WebTransportSendStreamOptions optional) (browser.Promise(browser.WebTransportSendStream)) { host expr "${self}.createUnidirectionalStream(${options})" }
     pub fn incomingUnidirectionalStreams(self ∈ browser.WebTransport) (browser.ReadableStream) { host expr "${self}.incomingUnidirectionalStreams" }
-    pub fn createSendGroup(self ∈ browser.WebTransport) (browser.WebTransportSendGroup) { host expr "${self}.createSendGroup()" }
+    pub fn createSendGroup(self ∈ browser.WebTransport) (result.Result(browser.WebTransportSendGroup, js.Error)) throws { host expr "${self}.createSendGroup()" }
     pub fn supportsReliableOnly() (Option(Bool)) { host expr "(typeof WebTransport === \"undefined\" ? null : WebTransport.supportsReliableOnly)" }
 }
 

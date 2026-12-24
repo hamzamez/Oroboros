@@ -16,6 +16,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A decl is a declaration of a page's function as the browser is asked of it: its sets as they are written, and the text of its call.
@@ -102,7 +104,7 @@ type page struct {
 	From    int                 `json:"from"`
 }
 
-// readPage reads targets/browser as it is written, or, where plant is a declaration's name, as it would be had it not said that it throws.
+// readPage reads targets/browser as it is written.
 func readPage(t *testing.T) *page {
 	files, _ := filepath.Glob(filepath.Join(root, "targets", "browser", "*.oro"))
 	p := &page{Below: map[string][]string{}, Enums: map[string][]string{}, Alias: map[string]string{}, Records: map[string]*record{}, Makes: map[string][]int{}, Seed: 1, Random: 40, Limit: 400}
@@ -387,4 +389,143 @@ func TestAskWhatThrows(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("%d declarations, %d asked, %d never called, %d left, %d throws, in %v", len(p.Decls), len(a.asked), none, len(a.left), len(a.thrown), time.Since(from))
+}
+
+// unsaid is browser/unsaid.txt: what throws and does not say so, left for a person to decide, each with its reason, a call that shows it and what it throws.
+func unsaid(t *testing.T) map[string][3]string {
+	b, err := os.ReadFile(filepath.Join(root, "gauntlet", "stdlib", "browser", "unsaid.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, why := map[string][3]string{}, map[string]bool{}
+	for i, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		if m := regexp.MustCompile(`^# (\w+): `).FindStringSubmatch(line); m != nil {
+			why[m[1]] = true
+		}
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		if len(f) != 4 || !why[f[1]] || out[f[0]][0] != "" {
+			t.Fatalf("unsaid.txt:%d: a declaration, once, a reason the head gives, a call and an error: %q", i+1, line)
+		}
+		out[f[0]] = [3]string{f[1], f[2], f[3]}
+	}
+	return out
+}
+
+// checkSaid holds what was thrown to the declarations: one of a call that throws says so, or unsaid.txt says why it does not; and what is there says no more than is so.
+func checkSaid(p *page, thrown []thrown, listed map[string][3]string) (errs []error) {
+	at := map[string]*decl{}
+	for _, d := range p.Decls {
+		at[d.Name] = d
+	}
+	for n := range listed {
+		if d := at[n]; d == nil {
+			errs = append(errs, fmt.Errorf("unsaid.txt: %s is no declaration", n))
+		} else if d.Throws {
+			errs = append(errs, fmt.Errorf("unsaid.txt: %s says that it throws", n))
+		}
+	}
+	told := map[string]bool{}
+	for _, x := range thrown {
+		d := p.Decls[x.I]
+		if _, left := listed[d.Name]; d.Throws || left || told[d.Name] {
+			continue
+		}
+		told[d.Name] = true
+		show := x.Shown
+		if show == "" {
+			show = x.X
+		}
+		errs = append(errs, fmt.Errorf("%s throws %s and does not say so: %s (%s)", d.Name, x.Name, show, x.Message))
+	}
+	return errs
+}
+
+// shownUnsaid asks Chrome for the calls of unsaid.txt.
+func shownUnsaid(t *testing.T, listed map[string][3]string) (errs []error) {
+	var names, exprs []string
+	for n, r := range listed {
+		if r[1] != "-" {
+			names, exprs = append(names, n), append(exprs, r[1])
+		}
+	}
+	for i, g := range gives(t, exprs) {
+		if g != listed[names[i]][2] {
+			errs = append(errs, fmt.Errorf("unsaid.txt: %s: %s gives %s in Chrome, and not %s", names[i], exprs[i], g, listed[names[i]][2]))
+		}
+	}
+	return errs
+}
+
+// known are declarations known to throw, and their calls are in the sample whatever it draws.
+var known = []string{"document.querySelector", "Element.setAttribute", "URL.new", "Range.setStart", "CSSStyleSheet.insertRule"}
+
+// TestWhatThrowsSaysSo calls one declaration in sixty in Chrome, at the edges of its sets and at random, and those known to throw: what throws says so, or is left by unsaid.txt.
+func TestWhatThrowsSaysSo(t *testing.T) {
+	if _, err := os.Stat(chromePath()); err != nil {
+		t.Skip("Chrome is not installed")
+	}
+	p, listed := readPage(t), unsaid(t)
+	for i, d := range p.Decls {
+		if !d.Skip && (i%60 == 7 || slices.Contains(known, d.Name)) {
+			p.Only = append(p.Only, i)
+		}
+	}
+	a := ask(t, p, 5*time.Minute)
+	t.Logf("%d of %d declarations asked, %d throws", len(a.asked), len(p.Only), len(a.thrown))
+	if len(p.Only) < 150 || len(a.asked)*10 < len(p.Only)*8 {
+		t.Errorf("%d of %d declarations asked: the search is not one", len(a.asked), len(p.Only))
+	}
+	for _, e := range append(checkSaid(p, a.thrown, listed), shownUnsaid(t, listed)...) {
+		t.Error(e)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, d := range p.Decls { // one that throws and does not say so is found
+		if !slices.Contains(known, d.Name) {
+			continue
+		}
+		if !d.Throws {
+			t.Errorf("%s says no longer that it throws", d.Name)
+			continue
+		}
+		d.Throws = false
+		found := false
+		for _, e := range checkSaid(p, a.thrown, listed) {
+			found = found || strings.HasPrefix(e.Error(), d.Name+" throws ")
+		}
+		if !found {
+			t.Errorf("%s, read as saying nothing: accepted, the search cannot find it", d.Name)
+		}
+		d.Throws = true
+	}
+	for what, l := range map[string]map[string][3]string{"one that says so": {"URL.new": {"name", "-", ""}}, "what is no declaration": {"URL.old": {"name", "-", ""}}} {
+		if len(checkSaid(p, nil, l)) == 0 {
+			t.Errorf("unsaid.txt has %s: accepted", what)
+		}
+	}
+	if len(shownUnsaid(t, map[string][3]string{"Node.appendChild": {"tree", `document.createElement("p").appendChild(new Text("a"))`, "HierarchyRequestError"}})) == 0 {
+		t.Error("a call that throws nothing: accepted")
+	}
+}
+
+// TestWhatThrowsSaysSoOfAll is the same of every declaration, drawn anew, ten minutes: the night's, or that of a change of the harness.
+func TestWhatThrowsSaysSoOfAll(t *testing.T) {
+	planted.Nightly(t, "gauntlet/stdlib/browser/throws.js")
+	if _, err := os.Stat(chromePath()); err != nil {
+		t.Skip("Chrome is not installed")
+	}
+	p := readPage(t)
+	p.Seed = int(planted.Seed(t) % (1 << 31))
+	a := ask(t, p, 30*time.Minute)
+	t.Logf("seed %d: %d declarations asked, %d never come back from, %d throws", p.Seed, len(a.asked), len(a.left), len(a.thrown))
+	if len(a.asked) < 8000 {
+		t.Errorf("%d declarations asked: the search is not one", len(a.asked))
+	}
+	for _, e := range checkSaid(p, a.thrown, unsaid(t)) {
+		t.Error(e)
+	}
 }

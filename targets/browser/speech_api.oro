@@ -1,8 +1,8 @@
 // SPEECH. An utterance is a text and how to say it, and speechSynthesis is a queue of them, each begun
 // when the last has ended; what became of it is told by its events. The voices are the system's, come
 // late, and may be none: "voiceschanged" says there are others now.
-// Recognition sends what it hears to a server in some browsers. Not declared: start while it listens
-// already, which throws InvalidStateError; "end" says that it does not.
+// Recognition sends what it hears to a server in some browsers. start while it listens already
+// throws InvalidStateError, which its answer says; "end" says that it does not.
 module browser/SpeechGrammar {
     pub fn src(self ∈ browser.SpeechGrammar) (js.DOMString) { host expr "${self}.src" }
     pub fn set_src(self ∈ browser.SpeechGrammar, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }

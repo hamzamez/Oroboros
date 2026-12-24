@@ -7,13 +7,12 @@
 // - `getElementsBy…`, `children` and `childNodes` answer a collection that changes with the
 //   page; `querySelectorAll` the nodes there are now.
 // - A Range is two places of the tree, (node, offset), which move as the tree is written.
-// WHAT THROWS is a text of a person's parsed, a selector or an XPath; a token that is empty or has
-// a blank in it, given to a DOMTokenList; a pointer that is gone; and
-// a range that cuts an element, given to surroundContents. Not said, since only a wrong program
-// meets it, and then it stops the program: a node put inside itself or a second element beside
-// the root; an offset past the end (a length is state, so no `where` can name it); a name that
-// is no name in createElement, setAttributeNS or toggleAttribute;
-// insertAdjacent…'s place. AbortSignal.throwIfAborted throws the signal's reason,
+// WHAT THROWS answers a Result, or asks for the inputs that do not by its `where`: a selector, an
+// offset past the end (a length is state, so no `where` can name it), a node that is not where it
+// was, a name that is no name, insertAdjacent…'s place. Three are left unsaid, being in every
+// program and thrown by none that is right: appendChild, append and their kin, of a node put inside
+// itself or beside the root; createElement, of a name that is no name; dispatchEvent, of an event
+// being dispatched. AbortSignal.throwIfAborted throws the signal's reason,
 // which may be no Error: ask `aborted` and `reason`.
 // - A function given to removeEventListener is not known for the one that was added, so a
 //   listener is taken back by its AbortSignal, AddEventListenerOptions.set_signal.
@@ -186,8 +185,8 @@ module browser/Document {
     pub fn domain(self ∈ browser.Document) (String) { host expr "${self}.domain" }
     pub fn set_domain(self ∈ browser.Document, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.domain = ${value}" }
     pub fn referrer(self ∈ browser.Document) (String) { host expr "${self}.referrer" }
-    pub fn cookie(self ∈ browser.Document) (String) { host expr "${self}.cookie" }
-    pub fn set_cookie(self ∈ browser.Document, value ∈ js.DOMString) () { host stmt "${self}.cookie = ${value}" }
+    pub fn cookie(self ∈ browser.Document) (result.Result(String, js.Error)) throws { host expr "${self}.cookie" }
+    pub fn set_cookie(self ∈ browser.Document, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.cookie = ${value}" }
     pub fn lastModified(self ∈ browser.Document) (js.DOMString) { host expr "${self}.lastModified" }
     pub fn readyState(self ∈ browser.Document) (browser.DocumentReadyState) { host expr "${self}.readyState" }
     pub fn title(self ∈ browser.Document) (js.DOMString) { host expr "${self}.title" }
@@ -599,7 +598,7 @@ module browser/Element {
     pub fn innerHTML(self ∈ browser.Element) (browser.Value) { host expr "${self}.innerHTML" }
     pub fn set_innerHTML(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.innerHTML = ${value}" }
     pub fn outerHTML(self ∈ browser.Element) (browser.Value) { host expr "${self}.outerHTML" }
-    pub fn set_outerHTML(self ∈ browser.Element, value ∈ js.DOMString) () { host stmt "${self}.outerHTML = ${value}" }
+    pub fn set_outerHTML(self ∈ browser.Element, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.outerHTML = ${value}" }
     pub fn insertAdjacentHTML(self ∈ browser.Element, position ∈ js.DOMString, string ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.insertAdjacentHTML(${position}, ${string})" }
     pub fn setPointerCapture(self ∈ browser.Element, pointerId ∈ -2^31..2^31-1) (result.Result((), js.Error)) throws { host stmt "${self}.setPointerCapture(${pointerId})" }
     pub fn releasePointerCapture(self ∈ browser.Element, pointerId ∈ -2^31..2^31-1) (result.Result((), js.Error)) throws { host stmt "${self}.releasePointerCapture(${pointerId})" }

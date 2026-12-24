@@ -369,7 +369,7 @@ module browser/window {
     pub fn createImageBitmap5_ImageData(image ∈ browser.ImageData, sx ∈ -2^31..2^31-1, sy ∈ -2^31..2^31-1, sw ∈ -2^31..2^31-1, sh ∈ -2^31..2^31-1, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${sx}, ${sy}, ${sw}, ${sh}, ${options})" }
     pub fn structuredClone(value ∈ browser.Value, options ∈ browser.StructuredSerializeOptions optional) (result.Result(browser.Value, js.Error)) throws { host expr "window.structuredClone(${value}, ${options})" }
     pub fn scheduler() (browser.Scheduler) { host expr "window.scheduler" }
-    pub fn caches() (Option(browser.CacheStorage)) { host expr "(window.caches ?? null)" }
+    pub fn caches() (result.Result(Option(browser.CacheStorage), js.Error)) throws { host expr "(window.caches ?? null)" }
     pub fn crypto() (browser.Crypto) { host expr "window.crypto" }
     pub fn requestAnimationFrame(callback ∈ browser.FrameRequestCallback) (0..2^32-1) { host expr "window.requestAnimationFrame(${callback})" }
     pub fn cancelAnimationFrame(handle ∈ 0..2^32-1) () { host stmt "window.cancelAnimationFrame(${handle})" }

@@ -6,8 +6,8 @@
 // the browser's own until close(), and are nothing after it: close each once it is given.
 //
 // `decode` answers an error where the data is at fault, a film that begins with no key frame; so does a
-// VideoFrame of a picture not come yet. Not declared: a codec that failed has called `error` and closed
-// itself, and then encode, decode, configure, reset and close all throw InvalidStateError: ask `state`.
+// VideoFrame of a picture not come yet. A codec that failed has called `error` and closed
+// itself, and then encode, decode, configure, reset and close all throw InvalidStateError, which each says.
 // Of anything but a video a VideoFrame needs a timestamp, new2's. VideoFrame.copyTo writes its table
 // until its Promise answers, so the table is given up.
 module browser/AlphaOption {

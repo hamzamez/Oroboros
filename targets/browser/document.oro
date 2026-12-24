@@ -57,8 +57,8 @@ module browser/document {
     pub fn domain() (String) { host expr "document.domain" }
     pub fn set_domain(value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "document.domain = ${value}" }
     pub fn referrer() (String) { host expr "document.referrer" }
-    pub fn cookie() (String) { host expr "document.cookie" }
-    pub fn set_cookie(value ∈ js.DOMString) () { host stmt "document.cookie = ${value}" }
+    pub fn cookie() (result.Result(String, js.Error)) throws { host expr "document.cookie" }
+    pub fn set_cookie(value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "document.cookie = ${value}" }
     pub fn lastModified() (js.DOMString) { host expr "document.lastModified" }
     pub fn readyState() (browser.DocumentReadyState) { host expr "document.readyState" }
     pub fn title() (js.DOMString) { host expr "document.title" }

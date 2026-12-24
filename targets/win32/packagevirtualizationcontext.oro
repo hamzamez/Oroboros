@@ -2,13 +2,15 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/packagevirtualizationcontext {
     use windows/basetsd
+    use windows/minwindef
     use windows/winnt
     pub set PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE = host "PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE__*"
-    pub fn CreatePackageVirtualizationContext(packageFamilyName ∈ Option(ptr)) (context ∈ Option(PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE), r ∈ winnt.HRESULT) { host expr call CreatePackageVirtualizationContext(packageFamilyName, &context) stdcall lib "kernel32" }
+    pub fn CreatePackageVirtualizationContext(packageFamilyName ∈ Array(0..255)) (context ∈ Option(PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE), r ∈ winnt.HRESULT) where len(packageFamilyName) >= 2 && len(packageFamilyName) % 2 == 0 && packageFamilyName[len(packageFamilyName)-1] == 0 && packageFamilyName[len(packageFamilyName)-2] == 0 ensure packageFamilyName' == packageFamilyName { host expr call CreatePackageVirtualizationContext(packageFamilyName, &context) stdcall lib "kernel32" }
+    pub fn CreatePackageVirtualizationContext_null() (context ∈ Option(PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE), r ∈ winnt.HRESULT) { host expr call CreatePackageVirtualizationContext(NULL, &context) stdcall lib "kernel32" }
     pub fn ActivatePackageVirtualizationContext(context ∈ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE) (cookie ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call ActivatePackageVirtualizationContext(context, &cookie) stdcall lib "kernel32" }
     pub fn ReleasePackageVirtualizationContext(context ∈ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE) () { host stmt call ReleasePackageVirtualizationContext stdcall lib "kernel32" }
     pub fn DeactivatePackageVirtualizationContext(cookie ∈ basetsd.ULONG_PTR) () { host stmt call DeactivatePackageVirtualizationContext stdcall lib "kernel32" }
     pub fn DuplicatePackageVirtualizationContext(sourceContext ∈ PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE) (destContext ∈ Option(PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE), r ∈ winnt.HRESULT) { host expr call DuplicatePackageVirtualizationContext(sourceContext, &destContext) stdcall lib "kernel32" }
     pub fn GetCurrentPackageVirtualizationContext() (r ∈ Option(PACKAGE_VIRTUALIZATION_CONTEXT_HANDLE)) { host expr call GetCurrentPackageVirtualizationContext stdcall lib "kernel32" niche NULL }
 }
-// left out, UTF-16 text: GetProcessesInVirtualizationContext
+// left out, an address answered through a pointer: GetProcessesInVirtualizationContext

@@ -5,7 +5,8 @@ module windows/namespaceapi {
     use windows/winnt
     pub fn ClosePrivateNamespace(Handle ∈ winnt.HANDLE, Flags ∈ minwindef.ULONG) (r ∈ winnt.BOOLEAN) { host expr call ClosePrivateNamespace stdcall lib "kernel32" }
     pub fn DeleteBoundaryDescriptor(BoundaryDescriptor ∈ winnt.HANDLE) () { host stmt call DeleteBoundaryDescriptor stdcall lib "kernel32" }
+    pub fn CreateBoundaryDescriptorW(Name ∈ Array(0..255), Flags ∈ minwindef.ULONG) (r ∈ Option(winnt.HANDLE)) where len(Name) >= 2 && len(Name) % 2 == 0 && Name[len(Name)-1] == 0 && Name[len(Name)-2] == 0 ensure Name' == Name { host expr call CreateBoundaryDescriptorW stdcall lib "kernel32" niche NULL }
     pub PRIVATE_NAMESPACE_FLAG_DESTROY = 1
 }
 // left out, a handle of the program's written again through a pointer: AddSIDToBoundaryDescriptor
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateBoundaryDescriptorW, CreatePrivateNamespaceW, OpenPrivateNamespaceW
+// left out, a pointer to what the header does not say: CreatePrivateNamespaceW, OpenPrivateNamespaceW

@@ -1,0 +1,6 @@
+// networkisolation.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/networkisolation.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/networkisolation {
+    use windows/minwindef
+    pub fn NetworkIsolationDiagnoseConnectFailure(wszServerName ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(wszServerName) >= 2 && len(wszServerName) % 2 == 0 && wszServerName[len(wszServerName)-1] == 0 && wszServerName[len(wszServerName)-2] == 0 ensure wszServerName' == wszServerName { host expr call NetworkIsolationDiagnoseConnectFailure lib "api-ms-win-net-isolation-l1-1-1" }
+}

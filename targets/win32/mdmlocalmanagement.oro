@@ -4,6 +4,6 @@ module windows/mdmlocalmanagement {
     use windows/minwindef
     use windows/winnt
     pub fn RegisterDeviceWithLocalManagement() (alreadyRegistered ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call RegisterDeviceWithLocalManagement(&alreadyRegistered) stdcall lib "mdmlocalmanagement" }
+    pub fn ApplyLocalManagementSyncML(syncMLRequest ∈ Array(0..255), syncMLResult ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(syncMLRequest) >= 2 && len(syncMLRequest) % 2 == 0 && syncMLRequest[len(syncMLRequest)-1] == 0 && syncMLRequest[len(syncMLRequest)-2] == 0 ensure syncMLRequest' == syncMLRequest { host expr call ApplyLocalManagementSyncML stdcall lib "mdmlocalmanagement" }
     pub fn UnregisterDeviceWithLocalManagement() (r ∈ winnt.HRESULT) { host expr call UnregisterDeviceWithLocalManagement stdcall lib "mdmlocalmanagement" }
 }
-// left out, UTF-16 text: ApplyLocalManagementSyncML

@@ -20,7 +20,7 @@ module windows/midles {
 }
 // left out, MIDL_STUB_DESC: it holds a union no one member of which says it whole: NdrMesSimpleTypeEncode, NdrMesTypeAlignSize, NdrMesTypeDecode, NdrMesTypeEncode
 // left out, MIDL_TYPE_PICKLING_INFO: its field Reserved is an array of UINT_PTR, and only bytes are held inside a record: NdrMesTypeAlignSize2, NdrMesTypeDecode2, NdrMesTypeEncode2, NdrMesTypeFree2
-// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: MesEncodeDynBufferHandleCreate
 // left out, a pointer whose direction the header does not say: MesDecodeIncrementalHandleCreate, MesEncodeIncrementalHandleCreate, MesIncrementalHandleReset, MesInqProcEncodingId, NdrMesSimpleTypeDecode
+// left out, an address answered through a pointer: MesEncodeDynBufferHandleCreate
 // left out, it takes any number of arguments: NdrMesProcEncodeDecode, NdrMesProcEncodeDecode2
 // left out, only x86_64 has it, and a module here is of both: NdrMesProcEncodeDecode3, NdrMesSimpleTypeAlignSizeAll, NdrMesSimpleTypeDecodeAll, NdrMesSimpleTypeEncodeAll, NdrMesTypeAlignSize3, NdrMesTypeDecode3, NdrMesTypeEncode3, NdrMesTypeFree3

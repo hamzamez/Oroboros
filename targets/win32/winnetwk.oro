@@ -7,6 +7,8 @@ module windows/winnetwk {
     use windows/winnt
     pub set CONNECTDLGSTRUCTA = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpConnRes ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwDevNum ∈ minwindef.DWORD }
     repr CONNECTDLGSTRUCTA c(cbStructure, hwndOwner, lpConnRes, dwFlags, dwDevNum)
+    pub set CONNECTDLGSTRUCTW = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpConnRes ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwDevNum ∈ minwindef.DWORD }
+    repr CONNECTDLGSTRUCTW c(cbStructure, hwndOwner, lpConnRes, dwFlags, dwDevNum)
     pub set DISCDLGSTRUCTA = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpLocalName ∈ Option(String), lpRemoteName ∈ Option(String), dwFlags ∈ minwindef.DWORD }
     repr DISCDLGSTRUCTA c(cbStructure, hwndOwner, lpLocalName, lpRemoteName, dwFlags)
     pub set NETCONNECTINFOSTRUCT = record { cbStructure ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwSpeed ∈ minwindef.DWORD, dwDelay ∈ minwindef.DWORD, dwOptDataSize ∈ minwindef.DWORD }
@@ -165,5 +167,7 @@ module windows/winnetwk {
     pub WNCON_DYNAMIC = 8
 }
 // left out, CONNECTDLGSTRUCTA: it holds an address, and a program has none to give: WNetConnectionDialog1A
+// left out, CONNECTDLGSTRUCTW: it holds an address, and a program has none to give: WNetConnectionDialog1W
+// left out, NETRESOURCEW: it holds an address, and a program has none to give: WNetGetResourceInformationW
 // left out, an address answered through a pointer: WNetGetResourceInformationA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): MultinetGetConnectionPerformanceW, WNetAddConnection2W, WNetAddConnection3W, WNetAddConnection4W, WNetAddConnectionW, WNetCancelConnection2W, WNetCancelConnectionW, WNetConnectionDialog1W, WNetDisconnectDialog1W, WNetEnumResourceW, WNetGetConnectionW, WNetGetLastErrorW, WNetGetNetworkInformationW, WNetGetProviderNameW, WNetGetResourceInformationW, WNetGetResourceParentW, WNetGetUniversalNameW, WNetGetUserW, WNetOpenEnumW, WNetUseConnection4W, WNetUseConnectionW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): MultinetGetConnectionPerformanceW, WNetAddConnection2W, WNetAddConnection3W, WNetAddConnection4W, WNetAddConnectionW, WNetCancelConnection2W, WNetCancelConnectionW, WNetDisconnectDialog1W, WNetEnumResourceW, WNetGetConnectionW, WNetGetLastErrorW, WNetGetNetworkInformationW, WNetGetProviderNameW, WNetGetResourceParentW, WNetGetUniversalNameW, WNetGetUserW, WNetOpenEnumW, WNetUseConnection4W, WNetUseConnectionW

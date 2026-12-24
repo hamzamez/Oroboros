@@ -53,5 +53,5 @@ module windows/psapi {
     pub LIST_MODULES_ALL = 3
     pub PSAPI_VERSION = 2
 }
-// left out, it is given a function, and SAL does not say until when the host calls it: K32EnumPageFilesA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): K32EnumPageFilesW, K32GetDeviceDriverBaseNameW, K32GetDeviceDriverFileNameW, K32GetMappedFileNameW, K32GetModuleBaseNameW, K32GetModuleFileNameExW, K32GetProcessImageFileNameW
+// left out, it is given a function, and SAL does not say until when the host calls it: K32EnumPageFilesA, K32EnumPageFilesW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): K32GetDeviceDriverBaseNameW, K32GetDeviceDriverFileNameW, K32GetMappedFileNameW, K32GetModuleBaseNameW, K32GetModuleFileNameExW, K32GetProcessImageFileNameW

@@ -7,5 +7,4 @@ module windows/winnls32 {
     pub fn WINNLSEnableIME(a1 ∈ windef.HWND, a2 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call WINNLSEnableIME stdcall lib "user32" }
     pub fn WINNLSGetEnableStatus(a1 ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call WINNLSGetEnableStatus stdcall lib "user32" }
 }
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): IMPGetIMEW, IMPQueryIMEW, IMPSetIMEW
-// left out, the header says IN or OUT of it, and not that it is one: IMPGetIMEA, IMPQueryIMEA, IMPSetIMEA
+// left out, the header says IN or OUT of it, and not that it is one: IMPGetIMEA, IMPGetIMEW, IMPQueryIMEA, IMPQueryIMEW, IMPSetIMEA, IMPSetIMEW

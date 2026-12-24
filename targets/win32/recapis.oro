@@ -10,17 +10,21 @@ module windows/recapis {
     pub set HRECOWORDLIST = host "HRECOWORDLIST__*"
     pub fn DestroyRecognizer(hrec ∈ HRECOGNIZER) (r ∈ winnt.HRESULT) { host expr call DestroyRecognizer stdcall lib "inkobjcore" }
     pub fn DestroyContext(hrc ∈ HRECOCONTEXT) (r ∈ winnt.HRESULT) { host expr call DestroyContext stdcall lib "inkobjcore" }
-    pub fn GetBestResultString(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcBestResult ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call GetBestResultString(hrc, &pcSize, pwcBestResult) stdcall lib "inkobjcore" }
+    pub fn GetBestResultString(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcBestResult ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where 2 * pcSize <= len(pwcBestResult) { host expr call GetBestResultString(hrc, &pcSize, pwcBestResult) stdcall lib "inkobjcore" }
+    pub fn GetBestResultString_null(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout) (r ∈ winnt.HRESULT) where pcSize == 0 { host expr call GetBestResultString(hrc, &pcSize, NULL) stdcall lib "inkobjcore" }
     pub fn SetGuide(hrc ∈ HRECOCONTEXT, pGuide ∈ rectypes.RECO_GUIDE, iIndex ∈ minwindef.ULONG) (r ∈ winnt.HRESULT) { host expr call SetGuide(hrc, &pGuide, iIndex) stdcall lib "inkobjcore" }
     pub fn AdviseInkChange(hrc ∈ HRECOCONTEXT, bNewStroke ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call AdviseInkChange stdcall lib "inkobjcore" }
     pub fn EndInkInput(hrc ∈ HRECOCONTEXT) (r ∈ winnt.HRESULT) { host expr call EndInkInput stdcall lib "inkobjcore" }
     pub fn SetFlags(hrc ∈ HRECOCONTEXT, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call SetFlags stdcall lib "inkobjcore" }
+    pub fn SetTextContext(hrc ∈ HRECOCONTEXT, cwcBefore ∈ minwindef.ULONG, pwcBefore ∈ Array(0..255), cwcAfter ∈ minwindef.ULONG, pwcAfter ∈ Array(0..255)) (r ∈ winnt.HRESULT) where 2 * cwcBefore <= len(pwcBefore) && 2 * cwcAfter <= len(pwcAfter) ensure pwcBefore' == pwcBefore && pwcAfter' == pwcAfter { host expr call SetTextContext stdcall lib "inkobjcore" }
     pub fn SetWordList(hrc ∈ HRECOCONTEXT, hwl ∈ HRECOWORDLIST) (r ∈ winnt.HRESULT) { host expr call SetWordList stdcall lib "inkobjcore" }
-    pub fn GetRightSeparator(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcRightSeparator ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call GetRightSeparator(hrc, &pcSize, pwcRightSeparator) stdcall lib "inkobjcore" }
-    pub fn GetLeftSeparator(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcLeftSeparator ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call GetLeftSeparator(hrc, &pcSize, pwcLeftSeparator) stdcall lib "inkobjcore" }
+    pub fn GetRightSeparator(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcRightSeparator ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where 2 * pcSize <= len(pwcRightSeparator) { host expr call GetRightSeparator(hrc, &pcSize, pwcRightSeparator) stdcall lib "inkobjcore" }
+    pub fn GetRightSeparator_null(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout) (r ∈ winnt.HRESULT) where pcSize == 0 { host expr call GetRightSeparator(hrc, &pcSize, NULL) stdcall lib "inkobjcore" }
+    pub fn GetLeftSeparator(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout, pwcLeftSeparator ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where 2 * pcSize <= len(pwcLeftSeparator) { host expr call GetLeftSeparator(hrc, &pcSize, pwcLeftSeparator) stdcall lib "inkobjcore" }
+    pub fn GetLeftSeparator_null(hrc ∈ HRECOCONTEXT, pcSize ∈ minwindef.ULONG inout) (r ∈ winnt.HRESULT) where pcSize == 0 { host expr call GetLeftSeparator(hrc, &pcSize, NULL) stdcall lib "inkobjcore" }
     pub fn DestroyWordList(hwl ∈ HRECOWORDLIST) (r ∈ winnt.HRESULT) { host expr call DestroyWordList stdcall lib "inkobjcore" }
 }
 // left out, PACKET_DESCRIPTION: it holds an address, and a program has none to give: AddStroke
-// left out, UTF-16 text: IsStringSupported, SetFactoid, SetTextContext
 // left out, a list of strings, each and the whole ended by a zero: AddWordsToWordList, MakeWordList
 // left out, a pointer whose direction the header does not say: CreateContext, CreateRecognizer, GetAllRecognizers, GetLatticePtr, GetRecoAttributes, GetResultPropertyList, GetUnicodeRanges, LoadCachedAttributes, Process, SetEnabledUnicodeRanges
+// left out, characters, and the header does not say where they end: IsStringSupported, SetFactoid

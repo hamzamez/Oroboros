@@ -2,10 +2,14 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/cfapi {
     use windows/basetsd
+    use windows/guiddef
     use windows/minwinbase
     use windows/minwindef
     use windows/winbase
     use windows/winnt
+    pub set CF_CALLBACK_REGISTRATION = record { Type ∈ CF_CALLBACK_TYPE, Callback ∈ basetsd.ULONG_PTR }
+    repr CF_CALLBACK_REGISTRATION c(Type, Callback)
+    pub set CF_CALLBACK_TYPE = -2^31..2^31-1
     pub set CF_CONNECTION_KEY = record { Internal ∈ winnt.LONGLONG }
     repr CF_CONNECTION_KEY c(Internal)
     pub set CF_CONVERT_FLAGS = -2^31..2^31-1
@@ -16,6 +20,7 @@ module windows/cfapi {
     repr CF_FS_METADATA c(BasicInfo, FileSize)
     pub set CF_HYDRATE_FLAGS = -2^31..2^31-1
     pub set CF_IN_SYNC_STATE = -2^31..2^31-1
+    pub set CF_OPEN_FILE_FLAGS = -2^31..2^31-1
     pub set CF_OPERATION_INFO = record { Type ∈ CF_OPERATION_TYPE, ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, CorrelationVector ∈ basetsd.ULONG_PTR, SyncStatus ∈ basetsd.ULONG_PTR, RequestKey ∈ CF_REQUEST_KEY }
     repr CF_OPERATION_INFO c(StructSize ∈ minwindef.ULONG = size, Type, ConnectionKey, TransferKey, CorrelationVector, SyncStatus, RequestKey)
     pub set CF_OPERATION_TYPE = -2^31..2^31-1
@@ -30,15 +35,23 @@ module windows/cfapi {
     pub set CF_SET_IN_SYNC_FLAGS = -2^31..2^31-1
     pub set CF_SET_PIN_FLAGS = -2^31..2^31-1
     pub set CF_SYNC_PROVIDER_STATUS = -2^31..2^31-1
+    pub set CF_SYNC_REGISTRATION = record { ProviderName ∈ basetsd.ULONG_PTR, ProviderVersion ∈ basetsd.ULONG_PTR, SyncRootIdentity ∈ basetsd.ULONG_PTR, SyncRootIdentityLength ∈ minwindef.DWORD, FileIdentity ∈ basetsd.ULONG_PTR, FileIdentityLength ∈ minwindef.DWORD, ProviderId ∈ guiddef.GUID }
+    repr CF_SYNC_REGISTRATION c(StructSize ∈ minwindef.ULONG = size, ProviderName, ProviderVersion, SyncRootIdentity, SyncRootIdentityLength, FileIdentity, FileIdentityLength, ProviderId)
     pub set CF_SYNC_ROOT_INFO_CLASS = -2^31..2^31-1
+    pub set CF_SYNC_STATUS = record { Code ∈ minwindef.ULONG, DescriptionOffset ∈ minwindef.ULONG, DescriptionLength ∈ minwindef.ULONG, DeviceIdOffset ∈ minwindef.ULONG, DeviceIdLength ∈ minwindef.ULONG }
+    repr CF_SYNC_STATUS c(StructSize ∈ minwindef.ULONG = size, Code, DescriptionOffset, DescriptionLength, DeviceIdOffset, DeviceIdLength)
     pub set CF_TRANSFER_KEY = -2^63..2^63-1
     pub set CF_UPDATE_FLAGS = -2^31..2^31-1
     pub fn CfGetPlatformInfo() (PlatformVersion ∈ CF_PLATFORM_INFO, r ∈ winnt.HRESULT) { host expr call CfGetPlatformInfo(&PlatformVersion) stdcall lib "cldapi" }
+    pub fn CfUnregisterSyncRoot(SyncRootPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(SyncRootPath) >= 2 && len(SyncRootPath) % 2 == 0 && SyncRootPath[len(SyncRootPath)-1] == 0 && SyncRootPath[len(SyncRootPath)-2] == 0 ensure SyncRootPath' == SyncRootPath { host expr call CfUnregisterSyncRoot stdcall lib "cldapi" }
     pub fn CfDisconnectSyncRoot(ConnectionKey ∈ CF_CONNECTION_KEY) (r ∈ winnt.HRESULT) { host expr call CfDisconnectSyncRoot stdcall lib "cldapi" }
     pub fn CfGetTransferKey(FileHandle ∈ winnt.HANDLE) (TransferKey ∈ CF_TRANSFER_KEY, r ∈ winnt.HRESULT) { host expr call CfGetTransferKey(FileHandle, &TransferKey) stdcall lib "cldapi" }
     pub fn CfReleaseTransferKey(FileHandle ∈ winnt.HANDLE) (TransferKey ∈ CF_TRANSFER_KEY) { host stmt call CfReleaseTransferKey(FileHandle, &TransferKey) stdcall lib "cldapi" }
     pub fn CfUpdateSyncProviderStatus(ConnectionKey ∈ CF_CONNECTION_KEY, ProviderStatus ∈ CF_SYNC_PROVIDER_STATUS) (r ∈ winnt.HRESULT) { host expr call CfUpdateSyncProviderStatus stdcall lib "cldapi" }
     pub fn CfQuerySyncProviderStatus(ConnectionKey ∈ CF_CONNECTION_KEY) (ProviderStatus ∈ CF_SYNC_PROVIDER_STATUS, r ∈ winnt.HRESULT) { host expr call CfQuerySyncProviderStatus(ConnectionKey, &ProviderStatus) stdcall lib "cldapi" }
+    pub fn CfReportSyncStatus(SyncRootPath ∈ Array(0..255), SyncStatus ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(SyncRootPath) >= 2 && len(SyncRootPath) % 2 == 0 && SyncRootPath[len(SyncRootPath)-1] == 0 && SyncRootPath[len(SyncRootPath)-2] == 0 ensure SyncRootPath' == SyncRootPath { host expr call CfReportSyncStatus stdcall lib "cldapi" }
+    pub fn CfReportSyncStatus_SyncStatus(SyncRootPath ∈ Array(0..255), SyncStatus ∈ CF_SYNC_STATUS) (r ∈ winnt.HRESULT) where len(SyncRootPath) >= 2 && len(SyncRootPath) % 2 == 0 && SyncRootPath[len(SyncRootPath)-1] == 0 && SyncRootPath[len(SyncRootPath)-2] == 0 ensure SyncRootPath' == SyncRootPath { host expr call CfReportSyncStatus(SyncRootPath, &SyncStatus) stdcall lib "cldapi" }
+    pub fn CfOpenFileWithOplock(FilePath ∈ Array(0..255), Flags ∈ CF_OPEN_FILE_FLAGS) (ProtectedHandle ∈ Option(winnt.HANDLE), r ∈ winnt.HRESULT) where len(FilePath) >= 2 && len(FilePath) % 2 == 0 && FilePath[len(FilePath)-1] == 0 && FilePath[len(FilePath)-2] == 0 ensure FilePath' == FilePath { host expr call CfOpenFileWithOplock(FilePath, Flags, &ProtectedHandle) stdcall lib "cldapi" }
     pub fn CfReferenceProtectedHandle(ProtectedHandle ∈ winnt.HANDLE) (r ∈ winnt.BOOLEAN) { host expr call CfReferenceProtectedHandle stdcall lib "cldapi" }
     pub fn CfGetWin32HandleFromProtectedHandle(ProtectedHandle ∈ winnt.HANDLE) (r ∈ Option(winnt.HANDLE)) { host expr call CfGetWin32HandleFromProtectedHandle stdcall lib "cldapi" niche NULL }
     pub fn CfReleaseProtectedHandle(ProtectedHandle ∈ winnt.HANDLE) () { host stmt call CfReleaseProtectedHandle stdcall lib "cldapi" }
@@ -61,6 +74,8 @@ module windows/cfapi {
     pub fn CfGetCorrelationVector(FileHandle ∈ winnt.HANDLE) (CorrelationVector ∈ winnt.CORRELATION_VECTOR, r ∈ winnt.HRESULT) { host expr call CfGetCorrelationVector(FileHandle, &CorrelationVector) stdcall lib "cldapi" }
     pub fn CfGetPlaceholderStateFromAttributeTag(FileAttributes ∈ minwindef.DWORD, ReparseTag ∈ minwindef.DWORD) (r ∈ CF_PLACEHOLDER_STATE) { host expr call CfGetPlaceholderStateFromAttributeTag stdcall lib "cldapi" }
     pub fn CfGetPlaceholderStateFromFindData(FindData ∈ minwinbase.WIN32_FIND_DATAA) (r ∈ CF_PLACEHOLDER_STATE) { host expr call CfGetPlaceholderStateFromFindData(&FindData) stdcall lib "cldapi" }
+    pub fn CfGetPlaceholderInfo(FileHandle ∈ winnt.HANDLE, InfoClass ∈ CF_PLACEHOLDER_INFO_CLASS, InfoBuffer ∈ Array(0..255) inout) (ReturnedLength ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(InfoBuffer) <= 2^32-1 { host expr call CfGetPlaceholderInfo(FileHandle, InfoClass, InfoBuffer, len(InfoBuffer), &ReturnedLength) stdcall lib "cldapi" }
+    pub fn CfGetPlaceholderRangeInfo(FileHandle ∈ winnt.HANDLE, InfoClass ∈ CF_PLACEHOLDER_RANGE_INFO_CLASS, StartingOffset ∈ winnt.LARGE_INTEGER, Length ∈ winnt.LARGE_INTEGER, InfoBuffer ∈ Array(0..255) inout) (ReturnedLength ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(InfoBuffer) <= 2^32-1 { host expr call CfGetPlaceholderRangeInfo(FileHandle, InfoClass, StartingOffset, Length, InfoBuffer, len(InfoBuffer), &ReturnedLength) stdcall lib "cldapi" }
     pub fn CfGetPlaceholderRangeInfoForHydration(ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, FileId ∈ winnt.LARGE_INTEGER, InfoClass ∈ CF_PLACEHOLDER_RANGE_INFO_CLASS, StartingOffset ∈ winnt.LARGE_INTEGER, RangeLength ∈ winnt.LARGE_INTEGER, InfoBuffer ∈ Array(0..255) inout) (InfoBufferWritten ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where len(InfoBuffer) <= 2^32-1 { host expr call CfGetPlaceholderRangeInfoForHydration(ConnectionKey, TransferKey, FileId, InfoClass, StartingOffset, RangeLength, InfoBuffer, len(InfoBuffer), &InfoBufferWritten) stdcall lib "cldapi" }
     pub fn CfReportProviderProgress(ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, ProviderProgressTotal ∈ winnt.LARGE_INTEGER, ProviderProgressCompleted ∈ winnt.LARGE_INTEGER) (r ∈ winnt.HRESULT) { host expr call CfReportProviderProgress stdcall lib "cldapi" }
     pub fn CfReportProviderProgress2(ConnectionKey ∈ CF_CONNECTION_KEY, TransferKey ∈ CF_TRANSFER_KEY, RequestKey ∈ CF_REQUEST_KEY, ProviderProgressTotal ∈ winnt.LARGE_INTEGER, ProviderProgressCompleted ∈ winnt.LARGE_INTEGER, TargetSessionId ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) { host expr call CfReportProviderProgress2 stdcall lib "cldapi" }
@@ -252,7 +267,8 @@ module windows/cfapi {
     pub CF_PLACEHOLDER_RANGE_INFO_VALIDATED = 2
     pub CF_PLACEHOLDER_RANGE_INFO_MODIFIED = 3
 }
+// left out, CF_CALLBACK_REGISTRATION: it holds an address, and a program has none to give: CfConnectSyncRoot
 // left out, CF_OPERATION_INFO: it holds an address, and a program has none to give: CfExecute
-// left out, SAL says _Out_bytecapcount_ of a pointer, and no more: CfGetPlaceholderInfo, CfGetPlaceholderRangeInfo
-// left out, UTF-16 text: CfConnectSyncRoot, CfCreatePlaceholders, CfGetSyncRootInfoByPath, CfOpenFileWithOplock, CfRegisterSyncRoot, CfReportSyncStatus, CfUnregisterSyncRoot
-// left out, a pointer to what the header does not say: CfGetPlaceholderStateFromFileInfo, CfGetSyncRootInfoByHandle
+// left out, CF_PLACEHOLDER_CREATE_INFO: it holds an address, and a program has none to give: CfCreatePlaceholders
+// left out, CF_SYNC_REGISTRATION: it holds an address, and a program has none to give: CfRegisterSyncRoot
+// left out, a pointer to what the header does not say: CfGetPlaceholderStateFromFileInfo, CfGetSyncRootInfoByHandle, CfGetSyncRootInfoByPath

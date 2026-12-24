@@ -4,7 +4,16 @@ module windows/davclnt {
     use windows/minwindef
     use windows/winnt
     pub fn DavDeleteConnection(ConnectionHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call DavDeleteConnection stdcall lib "netapi32" }
+    pub fn DavGetUNCFromHTTPPath(Url ∈ Array(0..255), UncPath ∈ Array(0..255) inout, lpSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where len(Url) >= 2 && len(Url) % 2 == 0 && Url[len(Url)-1] == 0 && Url[len(Url)-2] == 0 && 2 * lpSize <= len(UncPath) ensure Url' == Url { host expr call DavGetUNCFromHTTPPath(Url, UncPath, &lpSize) stdcall lib "netapi32" }
+    pub fn DavGetUNCFromHTTPPath_null(Url ∈ Array(0..255), lpSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where len(Url) >= 2 && len(Url) % 2 == 0 && Url[len(Url)-1] == 0 && Url[len(Url)-2] == 0 && lpSize == 0 ensure Url' == Url { host expr call DavGetUNCFromHTTPPath(Url, NULL, &lpSize) stdcall lib "netapi32" }
+    pub fn DavGetHTTPFromUNCPath(UncPath ∈ Array(0..255), Url ∈ Array(0..255) inout, lpSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where len(UncPath) >= 2 && len(UncPath) % 2 == 0 && UncPath[len(UncPath)-1] == 0 && UncPath[len(UncPath)-2] == 0 && 2 * lpSize <= len(Url) ensure UncPath' == UncPath { host expr call DavGetHTTPFromUNCPath(UncPath, Url, &lpSize) stdcall lib "netapi32" }
+    pub fn DavGetHTTPFromUNCPath_null(UncPath ∈ Array(0..255), lpSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where len(UncPath) >= 2 && len(UncPath) % 2 == 0 && UncPath[len(UncPath)-1] == 0 && UncPath[len(UncPath)-2] == 0 && lpSize == 0 ensure UncPath' == UncPath { host expr call DavGetHTTPFromUNCPath(UncPath, NULL, &lpSize) stdcall lib "netapi32" }
+    pub fn DavGetTheLockOwnerOfTheFile(FileName ∈ Array(0..255), LockOwnerName ∈ Array(0..255) inout, LockOwnerNameLengthInBytes ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where len(FileName) >= 2 && len(FileName) % 2 == 0 && FileName[len(FileName)-1] == 0 && FileName[len(FileName)-2] == 0 && LockOwnerNameLengthInBytes <= len(LockOwnerName) ensure FileName' == FileName { host expr call DavGetTheLockOwnerOfTheFile(FileName, LockOwnerName, &LockOwnerNameLengthInBytes) stdcall lib "davclnt" }
+    pub fn DavGetTheLockOwnerOfTheFile_null(FileName ∈ Array(0..255), LockOwnerNameLengthInBytes ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where len(FileName) >= 2 && len(FileName) % 2 == 0 && FileName[len(FileName)-1] == 0 && FileName[len(FileName)-2] == 0 && LockOwnerNameLengthInBytes == 0 ensure FileName' == FileName { host expr call DavGetTheLockOwnerOfTheFile(FileName, NULL, &LockOwnerNameLengthInBytes) stdcall lib "davclnt" }
+    pub fn DavGetExtendedError(hFile ∈ winnt.HANDLE, ExtErrorString ∈ Array(0..255) inout, cChSize ∈ minwindef.DWORD inout) (ExtError ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where 2 * cChSize <= len(ExtErrorString) { host expr call DavGetExtendedError(hFile, &ExtError, ExtErrorString, &cChSize) stdcall lib "netapi32" }
     pub fn DavFlushFile(hFile ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call DavFlushFile stdcall lib "netapi32" }
+    pub fn DavInvalidateCache(URLName ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(URLName) >= 2 && len(URLName) % 2 == 0 && URLName[len(URLName)-1] == 0 && URLName[len(URLName)-2] == 0 ensure URLName' == URLName { host expr call DavInvalidateCache stdcall lib "davclnt" }
+    pub fn DavCancelConnectionsToServer(lpName ∈ Array(0..255), fForce ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName { host expr call DavCancelConnectionsToServer stdcall lib "davclnt" }
     pub fn DavUnregisterAuthCallback(hCallback ∈ minwindef.DWORD) () { host stmt call DavUnregisterAuthCallback stdcall lib "davclnt" }
     pub DAV_AUTHN_SCHEME_BASIC = 1
     pub DAV_AUTHN_SCHEME_NTLM = 2
@@ -17,6 +26,5 @@ module windows/davclnt {
     pub RetryRequest = 1
     pub CancelRequest = 2
 }
-// left out, UTF-16 text: DavCancelConnectionsToServer, DavGetExtendedError, DavGetHTTPFromUNCPath, DavGetTheLockOwnerOfTheFile, DavGetUNCFromHTTPPath, DavInvalidateCache
 // left out, a handle of the program's written again through a pointer: DavAddConnection
 // left out, it is given a function, and SAL does not say until when the host calls it: DavRegisterAuthCallback

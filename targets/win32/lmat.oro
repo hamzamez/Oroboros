@@ -2,7 +2,8 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lmat {
     use windows/minwindef
-    pub fn NetScheduleJobDel(Servername ∈ Option(ptr), MinJobId ∈ minwindef.DWORD, MaxJobId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetScheduleJobDel stdcall lib "netapi32" }
+    pub fn NetScheduleJobDel(Servername ∈ Array(0..255), MinJobId ∈ minwindef.DWORD, MaxJobId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(Servername) >= 2 && len(Servername) % 2 == 0 && Servername[len(Servername)-1] == 0 && Servername[len(Servername)-2] == 0 ensure Servername' == Servername { host expr call NetScheduleJobDel stdcall lib "netapi32" }
+    pub fn NetScheduleJobDel_null(MinJobId ∈ minwindef.DWORD, MaxJobId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetScheduleJobDel(NULL, MinJobId, MaxJobId) stdcall lib "netapi32" }
     pub JOB_RUN_PERIODICALLY = 1
     pub JOB_EXEC_ERROR = 2
     pub JOB_RUNS_TODAY = 4

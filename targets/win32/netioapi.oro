@@ -4,8 +4,10 @@ module windows/netioapi {
     use windows/basetsd
     use windows/guiddef
     use windows/ifdef
+    use windows/ipifcons
     use windows/minwindef
     use windows/nldef
+    use windows/ntddndis
     use windows/winnt
     use windows/ws2def
     use windows/ws2ipdef
@@ -71,6 +73,8 @@ module windows/netioapi {
     pub fn ConvertInterfaceLuidToNameA(InterfaceLuid ∈ ifdef.NET_LUID inout, InterfaceName ∈ Array(0..255) inout, Length ∈ basetsd.SIZE_T) (r ∈ minwindef.DWORD) where Length <= len(InterfaceName) { host expr call ConvertInterfaceLuidToNameA(&InterfaceLuid, InterfaceName, Length) stdcall lib "iphlpapi" }
     pub fn ConvertInterfaceLuidToIndex(InterfaceLuid ∈ ifdef.NET_LUID inout) (InterfaceIndex ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call ConvertInterfaceLuidToIndex(&InterfaceLuid, &InterfaceIndex) stdcall lib "iphlpapi" }
     pub fn ConvertInterfaceIndexToLuid(InterfaceIndex ∈ ifdef.NET_IFINDEX) (InterfaceLuid ∈ ifdef.NET_LUID, r ∈ minwindef.DWORD) { host expr call ConvertInterfaceIndexToLuid(InterfaceIndex, &InterfaceLuid) stdcall lib "iphlpapi" }
+    pub fn ConvertInterfaceLuidToAlias(InterfaceLuid ∈ ifdef.NET_LUID inout, InterfaceAlias ∈ Array(0..255) inout, Length ∈ basetsd.SIZE_T) (r ∈ minwindef.DWORD) where 2 * Length <= len(InterfaceAlias) { host expr call ConvertInterfaceLuidToAlias(&InterfaceLuid, InterfaceAlias, Length) stdcall lib "iphlpapi" }
+    pub fn ConvertInterfaceAliasToLuid(InterfaceAlias ∈ Array(0..255)) (InterfaceLuid ∈ ifdef.NET_LUID, r ∈ minwindef.DWORD) where len(InterfaceAlias) >= 2 && len(InterfaceAlias) % 2 == 0 && InterfaceAlias[len(InterfaceAlias)-1] == 0 && InterfaceAlias[len(InterfaceAlias)-2] == 0 ensure InterfaceAlias' == InterfaceAlias { host expr call ConvertInterfaceAliasToLuid(InterfaceAlias, &InterfaceLuid) stdcall lib "iphlpapi" }
     pub fn ConvertInterfaceLuidToGuid(InterfaceLuid ∈ ifdef.NET_LUID inout) (InterfaceGuid ∈ guiddef.GUID, r ∈ minwindef.DWORD) { host expr call ConvertInterfaceLuidToGuid(&InterfaceLuid, &InterfaceGuid) stdcall lib "iphlpapi" }
     pub fn ConvertInterfaceGuidToLuid(InterfaceGuid ∈ guiddef.GUID) (InterfaceLuid ∈ ifdef.NET_LUID, r ∈ minwindef.DWORD) { host expr call ConvertInterfaceGuidToLuid(&InterfaceGuid, &InterfaceLuid) stdcall lib "iphlpapi" }
     pub fn if_nametoindex(InterfaceName ∈ String) (r ∈ ifdef.NET_IFINDEX) where nulfree(InterfaceName) { host expr call if_nametoindex stdcall lib "iphlpapi" }
@@ -84,6 +88,8 @@ module windows/netioapi {
     pub fn GetSessionCompartmentId(SessionId ∈ minwindef.ULONG) (r ∈ ifdef.NET_IF_COMPARTMENT_ID) { host expr call GetSessionCompartmentId stdcall lib "iphlpapi" }
     pub fn SetSessionCompartmentId(SessionId ∈ minwindef.ULONG, CompartmentId ∈ ifdef.NET_IF_COMPARTMENT_ID) (r ∈ minwindef.DWORD) { host expr call SetSessionCompartmentId stdcall lib "iphlpapi" }
     pub fn GetDefaultCompartmentId() (r ∈ ifdef.NET_IF_COMPARTMENT_ID) { host expr call GetDefaultCompartmentId stdcall lib "iphlpapi" }
+    pub fn GetNetworkInformation(NetworkGuid ∈ guiddef.GUID, NetworkName ∈ Array(0..255) inout, Length ∈ minwindef.ULONG) (CompartmentId ∈ basetsd.UINT32, SiteId ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where 2 * Length <= len(NetworkName) { host expr call GetNetworkInformation(&NetworkGuid, &CompartmentId, &SiteId, NetworkName, Length) stdcall lib "iphlpapi" }
+    pub fn SetNetworkInformation(NetworkGuid ∈ guiddef.GUID, CompartmentId ∈ ifdef.NET_IF_COMPARTMENT_ID, NetworkName ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(NetworkName) >= 2 && len(NetworkName) % 2 == 0 && NetworkName[len(NetworkName)-1] == 0 && NetworkName[len(NetworkName)-2] == 0 ensure NetworkName' == NetworkName { host expr call SetNetworkInformation(&NetworkGuid, CompartmentId, NetworkName) stdcall lib "iphlpapi" }
     pub fn ConvertLengthToIpv4Mask(MaskLength ∈ minwindef.ULONG) (Mask ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call ConvertLengthToIpv4Mask(MaskLength, &Mask) stdcall lib "iphlpapi" }
     pub fn ConvertIpv4MaskToLength(Mask ∈ minwindef.ULONG) (MaskLength ∈ minwindef.BYTE, r ∈ minwindef.DWORD) { host expr call ConvertIpv4MaskToLength(Mask, &MaskLength) stdcall lib "iphlpapi" }
     pub fn GetNetworkConnectivityHint() (ConnectivityHint ∈ nldef.NL_NETWORK_CONNECTIVITY_HINT, r ∈ minwindef.DWORD) { host expr call GetNetworkConnectivityHint(&ConnectivityHint) stdcall lib "iphlpapi" }
@@ -171,9 +177,8 @@ module windows/netioapi {
 }
 // left out, DNS_INTERFACE_SETTINGS: it holds an address, and a program has none to give: FreeInterfaceDnsSettings, GetInterfaceDnsSettings, SetInterfaceDnsSettings
 // left out, DNS_SETTINGS: it holds an address, and a program has none to give: FreeDnsSettings, GetDnsSettings, SetDnsSettings
-// left out, MIB_IF_ROW2: its field Alias is an array of UTF-16, and only bytes are held inside a record: GetIfEntry2, GetIfEntry2Ex
+// left out, MIB_IF_ROW2: its field InterfaceAndOperStatusFlags is a struct of no name: GetIfEntry2, GetIfEntry2Ex
 // left out, MIB_IPPATH_ROW: two of its fields are sin6_family: GetIpPathEntry
-// left out, UTF-16 text: ConvertInterfaceAliasToLuid, ConvertInterfaceLuidToAlias, GetNetworkInformation, SetNetworkInformation
 // left out, a pointer to what the header does not say: FreeMibTable
 // left out, an address answered through a pointer: CreateSortedAddressPairs, GetAnycastIpAddressTable, GetFlVirtualInterfaceTable, GetIfStackTable, GetIfTable2, GetIfTable2Ex, GetInvertedIfStackTable, GetIpForwardTable2, GetIpInterfaceTable, GetIpNetTable2, GetIpPathTable, GetMulticastIpAddressTable, GetUnicastIpAddressTable, NotifyStableUnicastIpAddressTable
 // left out, it is given a function, and SAL does not say until when the host calls it: NotifyIpInterfaceChange, NotifyNetworkConnectivityHintChange, NotifyRouteChange2, NotifyTeredoPortChange, NotifyUnicastIpAddressChange

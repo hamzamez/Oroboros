@@ -19,8 +19,12 @@ module windows/windns {
     pub set DNS_CONNECTION_PROXY_INFO_SWITCH = -2^31..2^31-1
     pub set DNS_CONNECTION_PROXY_LIST = record { cProxies ∈ minwindef.DWORD, pProxies ∈ basetsd.ULONG_PTR }
     repr DNS_CONNECTION_PROXY_LIST c(cProxies, pProxies)
+    pub set DNS_CONNECTION_PROXY_TYPE = -2^31..2^31-1
     pub set DNS_FREE_TYPE = -2^31..2^31-1
     pub set DNS_NAME_FORMAT = -2^31..2^31-1
+    pub set DNS_PROXY_INFORMATION = record { version ∈ minwindef.ULONG, proxyInformationType ∈ DNS_PROXY_INFORMATION_TYPE, proxyName ∈ basetsd.ULONG_PTR }
+    repr DNS_PROXY_INFORMATION c(version, proxyInformationType, proxyName)
+    pub set DNS_PROXY_INFORMATION_TYPE = -2^31..2^31-1
     pub set DNS_QUERY_RAW_REQUEST = record { version ∈ minwindef.ULONG, resultsVersion ∈ minwindef.ULONG, dnsQueryRawSize ∈ minwindef.ULONG, dnsQueryRaw ∈ basetsd.ULONG_PTR, dnsQueryName ∈ basetsd.ULONG_PTR, dnsQueryType ∈ minwindef.USHORT, queryOptions ∈ basetsd.ULONG64, interfaceIndex ∈ minwindef.ULONG, queryCompletionCallback ∈ basetsd.ULONG_PTR, queryContext ∈ basetsd.ULONG_PTR, queryRawOptions ∈ basetsd.ULONG64, customServersSize ∈ minwindef.ULONG, customServers ∈ basetsd.ULONG_PTR, protocol ∈ minwindef.ULONG, maxSa ∈ Array(0..255) }
     repr DNS_QUERY_RAW_REQUEST c(version, resultsVersion, dnsQueryRawSize, dnsQueryRaw, dnsQueryName, dnsQueryType, queryOptions, interfaceIndex, queryCompletionCallback, queryContext, queryRawOptions, customServersSize, customServers, protocol, maxSa[32])
     pub set DNS_QUERY_REQUEST = record { Version ∈ minwindef.ULONG, QueryName ∈ basetsd.ULONG_PTR, QueryType ∈ minwindef.WORD, QueryOptions ∈ basetsd.ULONG64, pDnsServerList ∈ basetsd.ULONG_PTR, InterfaceIndex ∈ minwindef.ULONG, pQueryCompletionCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR }
@@ -31,10 +35,14 @@ module windows/windns {
     repr DNS_SERVICE_REGISTER_REQUEST c(Version, InterfaceIndex, pServiceInstance, pRegisterCompletionCallback, pQueryContext, hCredentials, unicastEnabled)
     pub set DNS_SERVICE_RESOLVE_REQUEST = record { Version ∈ minwindef.ULONG, InterfaceIndex ∈ minwindef.ULONG, QueryName ∈ basetsd.ULONG_PTR, pResolveCompletionCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR }
     repr DNS_SERVICE_RESOLVE_REQUEST c(Version, InterfaceIndex, QueryName, pResolveCompletionCallback, pQueryContext)
+    pub set MDNS_QUERY_HANDLE = record { nameBuf ∈ Array(0..255), wType ∈ minwindef.WORD, pSubscription ∈ basetsd.ULONG_PTR, pWnfCallbackParams ∈ basetsd.ULONG_PTR, stateNameData ∈ Array(0..255) }
+    repr MDNS_QUERY_HANDLE c(nameBuf[512], wType, pSubscription, pWnfCallbackParams, stateNameData[8])
     pub set MDNS_QUERY_REQUEST = record { Version ∈ minwindef.ULONG, ulRefCount ∈ minwindef.ULONG, Query ∈ basetsd.ULONG_PTR, QueryType ∈ minwindef.WORD, QueryOptions ∈ basetsd.ULONG64, InterfaceIndex ∈ minwindef.ULONG, pQueryCallback ∈ basetsd.ULONG_PTR, pQueryContext ∈ basetsd.ULONG_PTR, fAnswerReceived ∈ minwindef.BOOL, ulResendCount ∈ minwindef.ULONG }
     repr MDNS_QUERY_REQUEST c(Version, ulRefCount, Query, QueryType, QueryOptions, InterfaceIndex, pQueryCallback, pQueryContext, fAnswerReceived, ulResendCount)
-    pub fn DnsQueryConfig(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Option(ptr), pReserved ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen <= len(pBuffer) { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, pBuffer, &pBufLen) stdcall lib "dnsapi" }
-    pub fn DnsQueryConfig_null(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Option(ptr), pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen == 0 { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
+    pub fn DnsQueryConfig(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Array(0..255), pReserved ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where len(pwsAdapterName) >= 2 && len(pwsAdapterName) % 2 == 0 && pwsAdapterName[len(pwsAdapterName)-1] == 0 && pwsAdapterName[len(pwsAdapterName)-2] == 0 && pBufLen <= len(pBuffer) ensure pwsAdapterName' == pwsAdapterName { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, pBuffer, &pBufLen) stdcall lib "dnsapi" }
+    pub fn DnsQueryConfig_null_pwsAdapterName(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pReserved ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen <= len(pBuffer) { host expr call DnsQueryConfig(Config, Flag, NULL, pReserved, pBuffer, &pBufLen) stdcall lib "dnsapi" }
+    pub fn DnsQueryConfig_null_pBuffer(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Array(0..255), pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where len(pwsAdapterName) >= 2 && len(pwsAdapterName) % 2 == 0 && pwsAdapterName[len(pwsAdapterName)-1] == 0 && pwsAdapterName[len(pwsAdapterName)-2] == 0 && pBufLen == 0 ensure pwsAdapterName' == pwsAdapterName { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
+    pub fn DnsQueryConfig_null_tables(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen == 0 { host expr call DnsQueryConfig(Config, Flag, NULL, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
     pub fn DnsFree(pData ∈ Option(ptr), FreeType ∈ DNS_FREE_TYPE) () { host stmt call DnsFree stdcall lib "dnsapi" }
     pub fn DnsAcquireContextHandle_A(CredentialFlags ∈ minwindef.DWORD, Credentials ∈ Option(ptr)) (pContext ∈ Option(winnt.HANDLE), r ∈ windnsdef.DNS_STATUS) { host expr call DnsAcquireContextHandle_A(CredentialFlags, Credentials, &pContext) stdcall lib "dnsapi" }
     pub fn DnsReleaseContextHandle(hContext ∈ winnt.HANDLE) () { host stmt call DnsReleaseContextHandle stdcall lib "dnsapi" }
@@ -42,8 +50,11 @@ module windows/windns {
     pub fn DnsModifyRecordsInSet_UTF8(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_UTF8 stdcall lib "dnsapi" }
     pub fn DnsValidateName_A(pszName ∈ String, Format ∈ DNS_NAME_FORMAT) (r ∈ windnsdef.DNS_STATUS) where nulfree(pszName) { host expr call DnsValidateName_A lib "dnsapi" }
     pub fn DnsValidateName_UTF8(pszName ∈ String, Format ∈ DNS_NAME_FORMAT) (r ∈ windnsdef.DNS_STATUS) where nulfree(pszName) { host expr call DnsValidateName_UTF8 lib "dnsapi" }
-    pub fn DnsValidateServerStatus(server ∈ ws2def.SOCKADDR, queryName ∈ Option(ptr)) (serverStatus ∈ minwindef.DWORD, r ∈ windnsdef.DNS_STATUS) { host expr call DnsValidateServerStatus(&server, queryName, &serverStatus) lib "dnsapi" }
+    pub fn DnsValidateServerStatus(server ∈ ws2def.SOCKADDR, queryName ∈ Array(0..255)) (serverStatus ∈ minwindef.DWORD, r ∈ windnsdef.DNS_STATUS) where len(queryName) >= 2 && len(queryName) % 2 == 0 && queryName[len(queryName)-1] == 0 && queryName[len(queryName)-2] == 0 ensure queryName' == queryName { host expr call DnsValidateServerStatus(&server, queryName, &serverStatus) lib "dnsapi" }
+    pub fn DnsValidateServerStatus_null(server ∈ ws2def.SOCKADDR) (serverStatus ∈ minwindef.DWORD, r ∈ windnsdef.DNS_STATUS) { host expr call DnsValidateServerStatus(&server, NULL, &serverStatus) lib "dnsapi" }
     pub fn DnsNameCompare_A(pName1 ∈ String, pName2 ∈ String) (r ∈ minwindef.BOOL) where nulfree(pName1) && nulfree(pName2) { host expr call DnsNameCompare_A stdcall lib "dnsapi" }
+    pub fn DnsConnectionDeleteProxyInfo(pwszConnectionName ∈ Array(0..255), Type ∈ DNS_CONNECTION_PROXY_TYPE) (r ∈ minwindef.DWORD) where len(pwszConnectionName) >= 2 && len(pwszConnectionName) % 2 == 0 && pwszConnectionName[len(pwszConnectionName)-1] == 0 && pwszConnectionName[len(pwszConnectionName)-2] == 0 ensure pwszConnectionName' == pwszConnectionName { host expr call DnsConnectionDeleteProxyInfo lib "dnsapi" }
+    pub fn DnsConnectionGetProxyList(pwszConnectionName ∈ Array(0..255)) (pProxyList ∈ DNS_CONNECTION_PROXY_LIST, r ∈ minwindef.DWORD) where len(pwszConnectionName) >= 2 && len(pwszConnectionName) % 2 == 0 && pwszConnectionName[len(pwszConnectionName)-1] == 0 && pwszConnectionName[len(pwszConnectionName)-2] == 0 ensure pwszConnectionName' == pwszConnectionName { host expr call DnsConnectionGetProxyList(pwszConnectionName, &pProxyList) lib "dnsapi" }
     pub fn DnsConnectionGetNameList() (pNameList ∈ DNS_CONNECTION_NAME_LIST, r ∈ minwindef.DWORD) { host expr call DnsConnectionGetNameList(&pNameList) lib "dnsapi" }
     pub fn DnsConnectionDeletePolicyEntries(PolicyEntryTag ∈ DNS_CONNECTION_POLICY_TAG) (r ∈ minwindef.DWORD) { host expr call DnsConnectionDeletePolicyEntries lib "dnsapi" }
     pub fn DnsConnectionDeletePolicyEntriesByAppSid(pbAppSid ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(pbAppSid) <= 2^32-1 ensure pbAppSid' == pbAppSid { host expr call DnsConnectionDeletePolicyEntriesByAppSid(len(pbAppSid), pbAppSid) lib "dnsapi" }
@@ -230,24 +241,25 @@ module windows/windns {
 // left out, DNS_CONNECTION_IFINDEX_LIST: it holds an address, and a program has none to give: DnsConnectionUpdateIfIndexTable
 // left out, DNS_CONNECTION_NAME_LIST: it holds an address, and a program has none to give: DnsConnectionFreeNameList
 // left out, DNS_CONNECTION_POLICY_ENTRY_LIST: it holds an address, and a program has none to give: DnsConnectionSetPolicyEntries
-// left out, DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfo
-// left out, DNS_CONNECTION_PROXY_INFO_EX: its field ProxyInfo is a DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfoEx
+// left out, DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfo, DnsConnectionGetProxyInfo, DnsConnectionSetProxyInfo
+// left out, DNS_CONNECTION_PROXY_INFO_EX: its field ProxyInfo is a DNS_CONNECTION_PROXY_INFO: it holds a union no one member of which says it whole: DnsConnectionFreeProxyInfoEx, DnsConnectionGetProxyInfoForHostUrl, DnsConnectionGetProxyInfoForHostUrlEx
 // left out, DNS_CONNECTION_PROXY_LIST: it holds an address, and a program has none to give: DnsConnectionFreeProxyList
 // left out, DNS_CUSTOM_SERVER: it holds an address, and a program has none to give: DnsSetApplicationSettings
 // left out, DNS_MESSAGE_BUFFER: its last field, MessageBody, is as long as the rest of it: DnsExtractRecordsFromMessage_UTF8, DnsExtractRecordsFromMessage_W, DnsWriteQuestionToBuffer_UTF8, DnsWriteQuestionToBuffer_W
+// left out, DNS_PROXY_INFORMATION: it holds an address, and a program has none to give: DnsGetProxyInformation
 // left out, DNS_QUERY_CANCEL: DNS_QUERY_CANCEL says its own alignment: DnsCancelQuery
 // left out, DNS_QUERY_RAW_CANCEL: DNS_QUERY_RAW_CANCEL says its own alignment: DnsCancelQueryRaw
 // left out, DNS_QUERY_RAW_REQUEST: it holds an address, and a program has none to give: DnsQueryRaw
 // left out, DNS_QUERY_REQUEST: it holds an address, and a program has none to give: DnsQueryEx
-// left out, DNS_RECORDA: IP6_ADDRESS differs between x86_64 and i686: DnsIsFlatRecord, DnsRecordCompare, DnsRecordCopyEx, DnsRecordSetCompare, DnsRecordSetCopyEx, DnsRecordSetDetach, DnsReplaceRecordSetA, DnsReplaceRecordSetUTF8
+// left out, DNS_RECORDA: IP6_ADDRESS differs between x86_64 and i686: DnsIsFlatRecord, DnsRecordCompare, DnsRecordCopyEx, DnsRecordSetCompare, DnsRecordSetCopyEx, DnsRecordSetDetach, DnsReplaceRecordSetA, DnsReplaceRecordSetUTF8, DnsReplaceRecordSetW
 // left out, DNS_SERVICE_BROWSE_REQUEST: it holds a union no one member of which says it whole: DnsServiceBrowse
 // left out, DNS_SERVICE_CANCEL: it has no field a program gives: DnsServiceBrowseCancel, DnsServiceRegisterCancel, DnsServiceResolveCancel
 // left out, DNS_SERVICE_INSTANCE: it holds an address, and a program has none to give: DnsServiceCopyInstance, DnsServiceFreeInstance
 // left out, DNS_SERVICE_REGISTER_REQUEST: it holds an address, and a program has none to give: DnsServiceDeRegister, DnsServiceRegister
 // left out, DNS_SERVICE_RESOLVE_REQUEST: it holds an address, and a program has none to give: DnsServiceResolve
-// left out, MDNS_QUERY_HANDLE: its field nameBuf is an array of UTF-16, and only bytes are held inside a record: DnsStopMulticastQuery
+// left out, MDNS_QUERY_HANDLE: it holds an address, and a program has none to give: DnsStopMulticastQuery
 // left out, MDNS_QUERY_REQUEST: it holds an address, and a program has none to give: DnsStartMulticastQuery
-// left out, SAL says _GrouP_ of a pointer, and no more: DnsQueryRawResultFree
-// left out, UTF-16 text: DnsConnectionDeleteProxyInfo, DnsConnectionGetProxyInfo, DnsConnectionGetProxyInfoForHostUrl, DnsConnectionGetProxyInfoForHostUrlEx, DnsConnectionGetProxyList, DnsConnectionSetProxyInfo, DnsFreeProxyName, DnsGetProxyInformation, DnsServiceConstructInstance
-// left out, an address answered through a pointer: DnsFreeCustomServers, DnsGetApplicationSettings, DnsQuery_A, DnsQuery_UTF8
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DnsAcquireContextHandle_W, DnsModifyRecordsInSet_W, DnsNameCompare_W, DnsQuery_W, DnsReplaceRecordSetW, DnsValidateName_W
+// left out, SAL says _GrouP_ of a pointer, and no more: DnsFreeProxyName, DnsQueryRawResultFree
+// left out, a table of addresses: DnsServiceConstructInstance
+// left out, an address answered through a pointer: DnsFreeCustomServers, DnsGetApplicationSettings, DnsQuery_A, DnsQuery_UTF8, DnsQuery_W
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DnsAcquireContextHandle_W, DnsModifyRecordsInSet_W, DnsNameCompare_W, DnsValidateName_W

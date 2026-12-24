@@ -23,6 +23,8 @@ module windows/winscard {
     repr SCARD_ATRMASK c(cbAtr, rgbAtr[36], rgbMask[36])
     pub set SCARD_READERSTATEA = record { szReader ∈ basetsd.ULONG_PTR, pvUserData ∈ basetsd.ULONG_PTR, dwCurrentState ∈ minwindef.DWORD, dwEventState ∈ minwindef.DWORD, cbAtr ∈ minwindef.DWORD, rgbAtr ∈ Array(0..255) }
     repr SCARD_READERSTATEA c(szReader, pvUserData, dwCurrentState, dwEventState, cbAtr, rgbAtr[36])
+    pub set SCARD_READERSTATEW = record { szReader ∈ basetsd.ULONG_PTR, pvUserData ∈ basetsd.ULONG_PTR, dwCurrentState ∈ minwindef.DWORD, dwEventState ∈ minwindef.DWORD, cbAtr ∈ minwindef.DWORD, rgbAtr ∈ Array(0..255) }
+    repr SCARD_READERSTATEW c(szReader, pvUserData, dwCurrentState, dwEventState, cbAtr, rgbAtr[36])
     pub fn SCardEstablishContext(dwScope ∈ minwindef.DWORD) (phContext ∈ SCARDCONTEXT, r ∈ winnt.LONG) { host expr call SCardEstablishContext(dwScope, NULL, NULL, &phContext) stdcall lib "winscard" }
     pub fn SCardReleaseContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardReleaseContext stdcall lib "winscard" }
     pub fn SCardIsValidContext(hContext ∈ SCARDCONTEXT) (r ∈ winnt.LONG) { host expr call SCardIsValidContext stdcall lib "winscard" }
@@ -104,10 +106,11 @@ module windows/winscard {
     pub RSR_MATCH_TYPE_SERIAL_NUMBER = 2
     pub RSR_MATCH_TYPE_ALL_CARDS = 3
 }
-// left out, SAL says _When_ of a pointer, and no more: SCardListCardsA
+// left out, SAL says _When_ of a pointer, and no more: SCardListCardsA, SCardListCardsW
 // left out, SCARD_READERSTATEA: it holds an address, and a program has none to give: SCardGetStatusChangeA, SCardLocateCardsA, SCardLocateCardsByATRA
+// left out, SCARD_READERSTATEW: it holds an address, and a program has none to give: SCardGetStatusChangeW, SCardLocateCardsByATRW, SCardLocateCardsW
 // left out, a pointer to what the header does not say: SCardFreeMemory
-// left out, a pointer whose direction the header does not say: GetOpenCardNameA, SCardUIDlgSelectCardA
-// left out, a table whose length is known only after the call: SCardReadCacheA
-// left out, bytes, and the header does not say how many: SCardIntroduceCardTypeA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetOpenCardNameW, SCardAddReaderToGroupW, SCardConnectW, SCardForgetCardTypeW, SCardForgetReaderGroupW, SCardForgetReaderW, SCardGetCardTypeProviderNameW, SCardGetDeviceTypeIdW, SCardGetProviderIdW, SCardGetReaderDeviceInstanceIdW, SCardGetReaderIconW, SCardGetStatusChangeW, SCardIntroduceCardTypeW, SCardIntroduceReaderGroupW, SCardIntroduceReaderW, SCardListCardsW, SCardListInterfacesW, SCardListReaderGroupsW, SCardListReadersW, SCardListReadersWithDeviceInstanceIdW, SCardLocateCardsByATRW, SCardLocateCardsW, SCardReadCacheW, SCardRemoveReaderFromGroupW, SCardSetCardTypeProviderNameW, SCardStatusW, SCardUIDlgSelectCardW, SCardWriteCacheW
+// left out, a pointer whose direction the header does not say: GetOpenCardNameA, GetOpenCardNameW, SCardUIDlgSelectCardA, SCardUIDlgSelectCardW
+// left out, a table whose length is known only after the call: SCardReadCacheA, SCardReadCacheW
+// left out, bytes, and the header does not say how many: SCardIntroduceCardTypeA, SCardIntroduceCardTypeW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): SCardAddReaderToGroupW, SCardConnectW, SCardForgetCardTypeW, SCardForgetReaderGroupW, SCardForgetReaderW, SCardGetCardTypeProviderNameW, SCardGetDeviceTypeIdW, SCardGetProviderIdW, SCardGetReaderDeviceInstanceIdW, SCardGetReaderIconW, SCardIntroduceReaderGroupW, SCardIntroduceReaderW, SCardListInterfacesW, SCardListReaderGroupsW, SCardListReadersW, SCardListReadersWithDeviceInstanceIdW, SCardRemoveReaderFromGroupW, SCardSetCardTypeProviderNameW, SCardStatusW, SCardWriteCacheW

@@ -4,7 +4,10 @@ module windows/lmerrlog {
     use windows/minwindef
     pub set HLOG = record { time ∈ minwindef.DWORD, last_flags ∈ minwindef.DWORD, offset ∈ minwindef.DWORD, rec_offset ∈ minwindef.DWORD }
     repr HLOG c(time, last_flags, offset, rec_offset)
-    pub fn NetErrorLogClear(UncServerName ∈ Option(ptr), BackupFile ∈ Option(ptr), Reserved ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call NetErrorLogClear stdcall lib "netapi32" }
+    pub fn NetErrorLogClear(UncServerName ∈ Array(0..255), BackupFile ∈ Array(0..255), Reserved ∈ Option(ptr)) (r ∈ minwindef.DWORD) where len(UncServerName) >= 2 && len(UncServerName) % 2 == 0 && UncServerName[len(UncServerName)-1] == 0 && UncServerName[len(UncServerName)-2] == 0 && len(BackupFile) >= 2 && len(BackupFile) % 2 == 0 && BackupFile[len(BackupFile)-1] == 0 && BackupFile[len(BackupFile)-2] == 0 ensure UncServerName' == UncServerName && BackupFile' == BackupFile { host expr call NetErrorLogClear stdcall lib "netapi32" }
+    pub fn NetErrorLogClear_null_UncServerName(BackupFile ∈ Array(0..255), Reserved ∈ Option(ptr)) (r ∈ minwindef.DWORD) where len(BackupFile) >= 2 && len(BackupFile) % 2 == 0 && BackupFile[len(BackupFile)-1] == 0 && BackupFile[len(BackupFile)-2] == 0 ensure BackupFile' == BackupFile { host expr call NetErrorLogClear(NULL, BackupFile, Reserved) stdcall lib "netapi32" }
+    pub fn NetErrorLogClear_null_BackupFile(UncServerName ∈ Array(0..255), Reserved ∈ Option(ptr)) (r ∈ minwindef.DWORD) where len(UncServerName) >= 2 && len(UncServerName) % 2 == 0 && UncServerName[len(UncServerName)-1] == 0 && UncServerName[len(UncServerName)-2] == 0 ensure UncServerName' == UncServerName { host expr call NetErrorLogClear(UncServerName, NULL, Reserved) stdcall lib "netapi32" }
+    pub fn NetErrorLogClear_null_tables(Reserved ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call NetErrorLogClear(NULL, NULL, Reserved) stdcall lib "netapi32" }
     pub LOGFLAGS_FORWARD = 0
     pub LOGFLAGS_BACKWARD = 1
     pub LOGFLAGS_SEEK = 2
@@ -259,5 +262,5 @@ module windows/lmerrlog {
     pub NETLOG_NetlogonRpcBacklogLimitSet = 5836
     pub NETLOG_NetlogonRpcBacklogLimitFailure = 5837
 }
-// left out, UTF-16 text: NetErrorLogWrite
 // left out, an address answered through a pointer: NetErrorLogRead
+// left out, bytes, and the header does not say how many: NetErrorLogWrite

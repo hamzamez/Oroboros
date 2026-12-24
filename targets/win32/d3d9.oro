@@ -3,7 +3,10 @@
 module windows/d3d9 {
     use windows/d3d9types
     use windows/minwindef
+    pub fn D3DPERF_BeginEvent(col ∈ d3d9types.D3DCOLOR, wszName ∈ Array(0..255)) (r ∈ minwindef.INT) where len(wszName) >= 2 && len(wszName) % 2 == 0 && wszName[len(wszName)-1] == 0 && wszName[len(wszName)-2] == 0 ensure wszName' == wszName { host expr call D3DPERF_BeginEvent stdcall lib "d3d9" }
     pub fn D3DPERF_EndEvent() (r ∈ minwindef.INT) { host expr call D3DPERF_EndEvent stdcall lib "d3d9" }
+    pub fn D3DPERF_SetMarker(col ∈ d3d9types.D3DCOLOR, wszName ∈ Array(0..255)) () where len(wszName) >= 2 && len(wszName) % 2 == 0 && wszName[len(wszName)-1] == 0 && wszName[len(wszName)-2] == 0 ensure wszName' == wszName { host stmt call D3DPERF_SetMarker stdcall lib "d3d9" }
+    pub fn D3DPERF_SetRegion(col ∈ d3d9types.D3DCOLOR, wszName ∈ Array(0..255)) () where len(wszName) >= 2 && len(wszName) % 2 == 0 && wszName[len(wszName)-1] == 0 && wszName[len(wszName)-2] == 0 ensure wszName' == wszName { host stmt call D3DPERF_SetRegion stdcall lib "d3d9" }
     pub fn D3DPERF_QueryRepeatFrame() (r ∈ minwindef.BOOL) { host expr call D3DPERF_QueryRepeatFrame stdcall lib "d3d9" }
     pub fn D3DPERF_SetOptions(dwOptions ∈ minwindef.DWORD) () { host stmt call D3DPERF_SetOptions stdcall lib "d3d9" }
     pub fn D3DPERF_GetStatus() (r ∈ minwindef.DWORD) { host expr call D3DPERF_GetStatus stdcall lib "d3d9" }
@@ -78,6 +81,5 @@ module windows/d3d9 {
     pub D3DERR_UNSUPPORTEDCRYPTO = -2005530498
     pub D3DERR_PRESENT_STATISTICS_DISJOINT = -2005530492
 }
-// left out, UTF-16 text: D3DPERF_BeginEvent, D3DPERF_SetMarker, D3DPERF_SetRegion
 // left out, a pointer whose direction the header does not say: Direct3DCreate9Ex
 // left out, it answers an address: Direct3DCreate9

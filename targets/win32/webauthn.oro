@@ -10,6 +10,8 @@ module windows/webauthn {
     repr WEBAUTHN_ASSERTION c(dwVersion, cbAuthenticatorData, pbAuthenticatorData, cbSignature, pbSignature, Credential, cbUserId, pbUserId, Extensions, cbCredLargeBlob, pbCredLargeBlob, dwCredLargeBlobStatus, pHmacSecret, dwUsedTransport, cbUnsignedExtensionOutputs, pbUnsignedExtensionOutputs, cbClientDataJSON, pbClientDataJSON, cbAuthenticationResponseJSON, pbAuthenticationResponseJSON)
     pub set WEBAUTHN_AUTHENTICATOR_DETAILS_LIST = record { cAuthenticatorDetails ∈ minwindef.DWORD, ppAuthenticatorDetails ∈ basetsd.ULONG_PTR }
     repr WEBAUTHN_AUTHENTICATOR_DETAILS_LIST c(cAuthenticatorDetails, ppAuthenticatorDetails)
+    pub set WEBAUTHN_CLIENT_DATA = record { dwVersion ∈ minwindef.DWORD, cbClientDataJSON ∈ minwindef.DWORD, pbClientDataJSON ∈ basetsd.ULONG_PTR, pwszHashAlgId ∈ basetsd.ULONG_PTR }
+    repr WEBAUTHN_CLIENT_DATA c(dwVersion, cbClientDataJSON, pbClientDataJSON, pwszHashAlgId)
     pub set WEBAUTHN_CREDENTIAL = record { dwVersion ∈ minwindef.DWORD, cbId ∈ minwindef.DWORD, pbId ∈ basetsd.ULONG_PTR, pwszCredentialType ∈ basetsd.ULONG_PTR }
     repr WEBAUTHN_CREDENTIAL c(dwVersion, cbId, pbId, pwszCredentialType)
     pub set WEBAUTHN_CREDENTIAL_ATTESTATION = record { dwVersion ∈ minwindef.DWORD, pwszFormatType ∈ basetsd.ULONG_PTR, cbAuthenticatorData ∈ minwindef.DWORD, pbAuthenticatorData ∈ basetsd.ULONG_PTR, cbAttestation ∈ minwindef.DWORD, pbAttestation ∈ basetsd.ULONG_PTR, dwAttestationDecodeType ∈ minwindef.DWORD, pvAttestationDecode ∈ basetsd.ULONG_PTR, cbAttestationObject ∈ minwindef.DWORD, pbAttestationObject ∈ basetsd.ULONG_PTR, cbCredentialId ∈ minwindef.DWORD, pbCredentialId ∈ basetsd.ULONG_PTR, Extensions ∈ WEBAUTHN_EXTENSIONS, dwUsedTransport ∈ minwindef.DWORD, bEpAtt ∈ minwindef.BOOL, bLargeBlobSupported ∈ minwindef.BOOL, bResidentKey ∈ minwindef.BOOL, bPrfEnabled ∈ minwindef.BOOL, cbUnsignedExtensionOutputs ∈ minwindef.DWORD, pbUnsignedExtensionOutputs ∈ basetsd.ULONG_PTR, pHmacSecret ∈ basetsd.ULONG_PTR, bThirdPartyPayment ∈ minwindef.BOOL, dwTransports ∈ minwindef.DWORD, cbClientDataJSON ∈ minwindef.DWORD, pbClientDataJSON ∈ basetsd.ULONG_PTR, cbRegistrationResponseJSON ∈ minwindef.DWORD, pbRegistrationResponseJSON ∈ basetsd.ULONG_PTR }
@@ -175,9 +177,9 @@ module windows/webauthn {
     pub GetUvCount = 2
     pub GetPubKey = 3
 }
-// left out, UTF-16 text: WebAuthNAuthenticatorGetAssertion
 // left out, WEBAUTHN_ASSERTION: it holds an address, and a program has none to give: WebAuthNFreeAssertion
 // left out, WEBAUTHN_AUTHENTICATOR_DETAILS_LIST: it holds an address, and a program has none to give: WebAuthNFreeAuthenticatorList
+// left out, WEBAUTHN_CLIENT_DATA: it holds an address, and a program has none to give: WebAuthNAuthenticatorGetAssertion
 // left out, WEBAUTHN_CREDENTIAL_DETAILS_LIST: it holds an address, and a program has none to give: WebAuthNFreePlatformCredentialList
 // left out, WEBAUTHN_GET_CREDENTIALS_OPTIONS: it holds an address, and a program has none to give: WebAuthNGetPlatformCredentialList
 // left out, WEBAUTHN_RP_ENTITY_INFORMATION: it holds an address, and a program has none to give: WebAuthNAuthenticatorMakeCredential

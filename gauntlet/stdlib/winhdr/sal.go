@@ -28,6 +28,7 @@ type Dir struct {
 var (
 	reOld  = regexp.MustCompile(`^__(deref_)?(opt_)?(in|out|inout)((?:_[a-z]+)*)$`)
 	reNew  = regexp.MustCompile(`^_(In|Out|Inout|Outptr|Outref|COM_Outptr)((?:_[A-Za-z]+)*)_$`)
+	reNLS  = regexp.MustCompile(`_When_\(\((\w+)\) >= 0, _In_reads_\((\w+)\)\)`)
 	reStr  = regexp.MustCompile(`"([^"]*)"`)
 	silent = map[string]bool{ // said, and no declaration says it: of a check at the call, of an analyser's, of a caller's thread
 		"_Must_inspect_result_": true, "_Check_return_": true, "_Printf_format_string_": true, "_Scanf_format_string_": true, "_Const_": true, "_Points_to_data_": true,
@@ -44,8 +45,10 @@ func (d *Dir) words(kind string, ws []string, args string, old bool) {
 		d.Out = true
 	case "Inout":
 		d.In, d.Out = true, true
-	default:
+	default: // what follows is of the pointer it answers, how long and until when, but that none need be asked for
 		d.Out, d.OutPtr = true, true
+		d.Opt = d.Opt || len(ws) > 0 && ws[0] == "opt"
+		return
 	}
 	n := 0
 	for _, w := range ws {
@@ -59,12 +62,10 @@ func (d *Dir) words(kind string, ws []string, args string, old bool) {
 			d.Counted = true
 			d.Bytes = w == "bcount"
 			n = 1
-		case "count", "cap", "bytecount", "bytecap": // SAL as it was at first, _In_count_(n)
+		case "count", "cap", "bytecount", "bytecap", "bytecapcount": // SAL as it was at first, _In_count_(n)
 			d.Counted, d.Bytes, n = true, strings.HasPrefix(w, "byte"), 1
 		case "bytes":
 			d.Bytes = true
-		case "NLS":
-			d.Counted, n = true, 1
 		case "range":
 			d.Lo, d.Hi, _ = strings.Cut(args, ",")
 			d.Lo, d.Hi = strings.TrimSpace(d.Lo), strings.TrimSpace(d.Hi)
@@ -116,6 +117,13 @@ func (d *Dir) one(a Ann) {
 		return
 	}
 	switch n {
+	case "_In_NLS_string_": // _GrouP_ below says how many
+		return
+	case "_GrouP_": // of a text whose count may be −1, for one that ends in a zero: the count is what a program gives
+		if m := reNLS.FindStringSubmatch(a.Args); m != nil && m[1] == m[2] {
+			d.In, d.Counted, d.Count = true, true, m[1]
+			return
+		}
 	case "IN":
 		d.In, d.Word = true, true
 		return
@@ -125,7 +133,7 @@ func (d *Dir) one(a Ann) {
 	case "OPTIONAL":
 		d.Opt = true
 		return
-	case "_Always_": // whatever the call answers, what is in it
+	case "_Always_", "_Group_": // whatever the call answers, what is in it; and what goes together, LPOLESTR's zero
 		r := &Reader{Types: map[string]*Type{}, toks: Lex(nil, a.Args, 0, 0)}
 		for r.tok() != "" {
 			d.one(r.annotation())

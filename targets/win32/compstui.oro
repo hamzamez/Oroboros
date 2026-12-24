@@ -570,5 +570,4 @@ module windows/compstui {
     pub IDS_CPSUI_NUP_BORDERED = 64892
     pub IDS_CPSUI_STRID_LAST = 64892
 }
-// left out, it is given a function, and SAL does not say until when the host calls it: CommonPropertySheetUIA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CommonPropertySheetUIW
+// left out, it is given a function, and SAL does not say until when the host calls it: CommonPropertySheetUIA, CommonPropertySheetUIW

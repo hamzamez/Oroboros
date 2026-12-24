@@ -1,7 +1,8 @@
 // wsdxml.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wsdxml.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wsdxml {
+    use windows/winnt
     pub set WSDXML_NAME = host "WSDXML_NAME*"
+    pub fn WSDXMLGetNameFromBuiltinNamespace(pszNamespace ∈ Array(0..255), pszName ∈ Array(0..255)) (ppName ∈ Option(WSDXML_NAME), r ∈ winnt.HRESULT) where len(pszNamespace) >= 2 && len(pszNamespace) % 2 == 0 && pszNamespace[len(pszNamespace)-1] == 0 && pszNamespace[len(pszNamespace)-2] == 0 && len(pszName) >= 2 && len(pszName) % 2 == 0 && pszName[len(pszName)-1] == 0 && pszName[len(pszName)-2] == 0 ensure pszNamespace' == pszNamespace && pszName' == pszName { host expr call WSDXMLGetNameFromBuiltinNamespace(pszNamespace, pszName, &ppName) stdcall lib "wsdapi" }
 }
-// left out, UTF-16 text: WSDXMLGetNameFromBuiltinNamespace
 // left out, a COM interface: WSDXMLCreateContext

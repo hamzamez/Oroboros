@@ -10,7 +10,13 @@ module windows/propsys {
     pub set PKA_FLAGS = -2^31..2^31-1
     pub set PROPDESC_ENUMFILTER = -2^31..2^31-1
     pub set SERIALIZEDPROPSTORAGE = host "SERIALIZEDPROPSTORAGE*"
+    pub fn PSStringFromPropertyKey(pkey ∈ wtypes.PROPERTYKEY, psz ∈ Array(0..255) inout, cch ∈ minwindef.UINT) (r ∈ winnt.HRESULT) where 2 * cch <= len(psz) { host expr call PSStringFromPropertyKey(&pkey, psz, cch) stdcall lib "propsys" }
+    pub fn PSPropertyKeyFromString(pszString ∈ Array(0..255)) (pkey ∈ wtypes.PROPERTYKEY, r ∈ winnt.HRESULT) where len(pszString) >= 2 && len(pszString) % 2 == 0 && pszString[len(pszString)-1] == 0 && pszString[len(pszString)-2] == 0 ensure pszString' == pszString { host expr call PSPropertyKeyFromString(pszString, &pkey) stdcall lib "propsys" }
+    pub fn PSLookupPropertyHandlerCLSID(pszFilePath ∈ Array(0..255)) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(pszFilePath) >= 2 && len(pszFilePath) % 2 == 0 && pszFilePath[len(pszFilePath)-1] == 0 && pszFilePath[len(pszFilePath)-2] == 0 ensure pszFilePath' == pszFilePath { host expr call PSLookupPropertyHandlerCLSID(pszFilePath, &pclsid) stdcall lib "propsys" }
+    pub fn PSRegisterPropertySchema(pszPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszPath) >= 2 && len(pszPath) % 2 == 0 && pszPath[len(pszPath)-1] == 0 && pszPath[len(pszPath)-2] == 0 ensure pszPath' == pszPath { host expr call PSRegisterPropertySchema stdcall lib "propsys" }
+    pub fn PSUnregisterPropertySchema(pszPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszPath) >= 2 && len(pszPath) % 2 == 0 && pszPath[len(pszPath)-1] == 0 && pszPath[len(pszPath)-2] == 0 ensure pszPath' == pszPath { host expr call PSUnregisterPropertySchema stdcall lib "propsys" }
     pub fn PSRefreshPropertySchema() (r ∈ winnt.HRESULT) { host expr call PSRefreshPropertySchema stdcall lib "propsys" }
+    pub fn PSGetPropertyKeyFromName(pszName ∈ Array(0..255)) (ppropkey ∈ wtypes.PROPERTYKEY, r ∈ winnt.HRESULT) where len(pszName) >= 2 && len(pszName) % 2 == 0 && pszName[len(pszName)-1] == 0 && pszName[len(pszName)-2] == 0 ensure pszName' == pszName { host expr call PSGetPropertyKeyFromName(pszName, &ppropkey) stdcall lib "propsys" }
     pub PKEY_PIDSTR_MAX = 10
     pub GUIDSTRING_MAX = 39
     pub PKEYSTR_MAX = 50
@@ -151,8 +157,7 @@ module windows/propsys {
     pub FPSPS_TREAT_NEW_VALUES_AS_DIRTY = 2
 }
 // left out, PROPVARIANT: it differs between x86_64 and i686: PSCoerceToCanonicalValue, PSCreateSimplePropertyChange, PSFormatForDisplay, PSFormatForDisplayAlloc, PSGetImageReferenceForValue, PropVariantToWinRTPropertyValue, WinRTPropertyValueToPropVariant
-// left out, UTF-16 text: PSGetPropertyDescriptionByName, PSGetPropertyDescriptionListFromString, PSGetPropertyKeyFromName, PSLookupPropertyHandlerCLSID, PSPropertyKeyFromString, PSRegisterPropertySchema, PSStringFromPropertyKey, PSUnregisterPropertySchema
 // left out, a COM interface: PSCreateAdapterFromPropertyStore, PSCreateDelayedMultiplexPropertyStore, PSCreatePropertyStoreFromObject, PSCreatePropertyStoreFromPropertySetStorage, PSFormatPropertyValue, PSGetItemPropertyHandler, PSGetItemPropertyHandlerWithCreateObject, PSGetPropertyValue, PSPropertyBag_Delete, PSPropertyBag_ReadBOOL, PSPropertyBag_ReadBSTR, PSPropertyBag_ReadDWORD, PSPropertyBag_ReadGUID, PSPropertyBag_ReadInt, PSPropertyBag_ReadLONG, PSPropertyBag_ReadPOINTL, PSPropertyBag_ReadPOINTS, PSPropertyBag_ReadPropertyKey, PSPropertyBag_ReadRECTL, PSPropertyBag_ReadSHORT, PSPropertyBag_ReadStr, PSPropertyBag_ReadStrAlloc, PSPropertyBag_ReadStream, PSPropertyBag_ReadType, PSPropertyBag_ReadULONGLONG, PSPropertyBag_ReadUnknown, PSPropertyBag_WriteBOOL, PSPropertyBag_WriteBSTR, PSPropertyBag_WriteDWORD, PSPropertyBag_WriteGUID, PSPropertyBag_WriteInt, PSPropertyBag_WriteLONG, PSPropertyBag_WritePOINTL, PSPropertyBag_WritePOINTS, PSPropertyBag_WritePropertyKey, PSPropertyBag_WriteRECTL, PSPropertyBag_WriteSHORT, PSPropertyBag_WriteStr, PSPropertyBag_WriteStream, PSPropertyBag_WriteULONGLONG, PSPropertyBag_WriteUnknown, PSSetPropertyValue
 // left out, a table of PCUSERIALIZEDPROPSTORAGE, and a C table here is of bytes: PSGetNamedPropertyFromPropertyStorage, PSGetPropertyFromPropertyStorage
 // left out, a table of addresses: PSCreateMultiplexPropertyStore
-// left out, an address answered through a pointer: PSCreateMemoryPropertyStore, PSCreatePropertyChangeArray, PSEnumeratePropertyDescriptions, PSGetNameFromPropertyKey, PSGetPropertyDescription, PSGetPropertySystem
+// left out, an address answered through a pointer: PSCreateMemoryPropertyStore, PSCreatePropertyChangeArray, PSEnumeratePropertyDescriptions, PSGetNameFromPropertyKey, PSGetPropertyDescription, PSGetPropertyDescriptionByName, PSGetPropertyDescriptionListFromString, PSGetPropertySystem

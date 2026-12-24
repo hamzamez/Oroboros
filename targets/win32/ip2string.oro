@@ -12,6 +12,6 @@ module windows/ip2string {
     pub fn RtlIpv4StringToAddressExA(AddressString ∈ String, Strict ∈ winnt.BOOLEAN) (Address ∈ inaddr.IN_ADDR, Port ∈ minwindef.USHORT, r ∈ bcrypt.NTSTATUS) where nulfree(AddressString) { host expr call RtlIpv4StringToAddressExA(AddressString, Strict, &Address, &Port) stdcall lib "ntdll" }
     pub fn RtlIpv6StringToAddressExA(AddressString ∈ String, Address ∈ Array(0..255) inout) (ScopeId ∈ minwindef.ULONG, Port ∈ minwindef.USHORT, r ∈ bcrypt.NTSTATUS) where nulfree(AddressString) && len(Address) >= 16 { host expr call RtlIpv6StringToAddressExA(AddressString, Address, &ScopeId, &Port) stdcall lib "ntdll" }
 }
-// left out, DL_EUI48: no header read defines it: RtlEthernetAddressToStringA
-// left out, an address answered through a pointer: RtlEthernetStringToAddressA, RtlIpv4StringToAddressA, RtlIpv6StringToAddressA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RtlEthernetAddressToStringW, RtlEthernetStringToAddressW, RtlIpv4AddressToStringExW, RtlIpv4AddressToStringW, RtlIpv4StringToAddressExW, RtlIpv4StringToAddressW, RtlIpv6AddressToStringExW, RtlIpv6AddressToStringW, RtlIpv6StringToAddressExW, RtlIpv6StringToAddressW
+// left out, DL_EUI48: no header read defines it: RtlEthernetAddressToStringA, RtlEthernetAddressToStringW
+// left out, an address answered through a pointer: RtlEthernetStringToAddressA, RtlEthernetStringToAddressW, RtlIpv4StringToAddressA, RtlIpv4StringToAddressW, RtlIpv6StringToAddressA, RtlIpv6StringToAddressW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RtlIpv4AddressToStringExW, RtlIpv4AddressToStringW, RtlIpv4StringToAddressExW, RtlIpv6AddressToStringExW, RtlIpv6AddressToStringW, RtlIpv6StringToAddressExW

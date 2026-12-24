@@ -5,7 +5,8 @@ module windows/errorrep {
     use windows/windef
     use windows/winnt
     pub fn AddERExcludedApplicationA(szApplication ∈ String) (r ∈ minwindef.BOOL) where nulfree(szApplication) { host expr call AddERExcludedApplicationA stdcall lib "faultrep" }
-    pub fn WerReportHang(hwndHungApp ∈ windef.HWND, pwzHungApplicationName ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call WerReportHang stdcall lib "faultrep" }
+    pub fn WerReportHang(hwndHungApp ∈ windef.HWND, pwzHungApplicationName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzHungApplicationName) >= 2 && len(pwzHungApplicationName) % 2 == 0 && pwzHungApplicationName[len(pwzHungApplicationName)-1] == 0 && pwzHungApplicationName[len(pwzHungApplicationName)-2] == 0 ensure pwzHungApplicationName' == pwzHungApplicationName { host expr call WerReportHang stdcall lib "faultrep" }
+    pub fn WerReportHang_null(hwndHungApp ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call WerReportHang(hwndHungApp, NULL) stdcall lib "faultrep" }
     pub frrvOk = 0
     pub frrvOkManifest = 1
     pub frrvOkQueued = 2

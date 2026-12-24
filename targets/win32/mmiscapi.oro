@@ -7,6 +7,8 @@ module windows/mmiscapi {
     use windows/minwindef
     use windows/mmsyscom
     use windows/winnt
+    pub set DRIVERMSGPROC = fn(a1 ∈ minwindef.DWORD, a2 ∈ minwindef.DWORD, a3 ∈ basetsd.DWORD_PTR, a4 ∈ basetsd.DWORD_PTR, a5 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.DWORD)
+    repr DRIVERMSGPROC c(a1, a2, a3, a4, a5) stdcall
     pub set FOURCC = 0..2^32-1
     pub set HMMIO = host "HMMIO__*"
     pub set MMCKINFO = record { ckid ∈ FOURCC, cksize ∈ minwindef.DWORD, fccType ∈ FOURCC, dwDataOffset ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
@@ -14,9 +16,11 @@ module windows/mmiscapi {
     pub set MMIOINFO = record { dwFlags ∈ minwindef.DWORD, fccIOProc ∈ FOURCC, pIOProc ∈ basetsd.ULONG_PTR, wErrorRet ∈ minwindef.UINT, htask ∈ Option(minwindef.HTASK), cchBuffer ∈ winnt.LONG, pchBuffer ∈ basetsd.ULONG_PTR, pchNext ∈ basetsd.ULONG_PTR, pchEndRead ∈ basetsd.ULONG_PTR, pchEndWrite ∈ basetsd.ULONG_PTR, lBufOffset ∈ winnt.LONG, lDiskOffset ∈ winnt.LONG, adwInfo ∈ Array(0..255), dwReserved1 ∈ minwindef.DWORD, dwReserved2 ∈ minwindef.DWORD, hmmio ∈ Option(HMMIO) }
     repr MMIOINFO c(dwFlags, fccIOProc, pIOProc, wErrorRet, htask, cchBuffer, pchBuffer, pchNext, pchEndRead, pchEndWrite, lBufOffset, lDiskOffset, adwInfo[12], dwReserved1, dwReserved2, hmmio) pack(1)
     pub fn CloseDriver(hDriver ∈ mmsyscom.HDRVR, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call CloseDriver stdcall lib "winmm" }
+    pub fn OpenDriver(szDriverName ∈ Array(0..255), szSectionName ∈ Array(0..255), lParam2 ∈ minwindef.LPARAM) (r ∈ Option(mmsyscom.HDRVR)) where len(szDriverName) >= 2 && len(szDriverName) % 2 == 0 && szDriverName[len(szDriverName)-1] == 0 && szDriverName[len(szDriverName)-2] == 0 && len(szSectionName) >= 2 && len(szSectionName) % 2 == 0 && szSectionName[len(szSectionName)-1] == 0 && szSectionName[len(szSectionName)-2] == 0 ensure szDriverName' == szDriverName && szSectionName' == szSectionName { host expr call OpenDriver stdcall lib "winmm" niche NULL }
     pub fn DrvGetModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call DrvGetModuleHandle stdcall lib "winmm" niche NULL }
     pub fn GetDriverModuleHandle(hDriver ∈ mmsyscom.HDRVR) (r ∈ Option(minwindef.HMODULE)) { host expr call GetDriverModuleHandle stdcall lib "winmm" niche NULL }
     pub fn DriverCallback(dwCallback ∈ basetsd.DWORD_PTR, dwFlags ∈ minwindef.DWORD, hDevice ∈ mmsyscom.HDRVR, dwMsg ∈ minwindef.DWORD, dwUser ∈ basetsd.DWORD_PTR, dwParam1 ∈ basetsd.DWORD_PTR, dwParam2 ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) where dwFlags % 8 != 3 { host expr call DriverCallback stdcall lib "winmm" }
+    pub fn sndOpenSound(EventName ∈ Array(0..255), AppName ∈ Array(0..255), Flags ∈ basetsd.INT32) (FileHandle ∈ Option(winnt.HANDLE), r ∈ winnt.LONG) where len(EventName) >= 2 && len(EventName) % 2 == 0 && EventName[len(EventName)-1] == 0 && EventName[len(EventName)-2] == 0 && len(AppName) >= 2 && len(AppName) % 2 == 0 && AppName[len(AppName)-1] == 0 && AppName[len(AppName)-2] == 0 ensure EventName' == EventName && AppName' == AppName { host expr call sndOpenSound(EventName, AppName, Flags, &FileHandle) stdcall lib "api-ms-win-mm-misc-l1-1-1" }
     pub fn mmioStringToFOURCCA(sz ∈ String, uFlags ∈ minwindef.UINT) (r ∈ FOURCC) where nulfree(sz) { host expr call mmioStringToFOURCCA stdcall lib "winmm" }
     pub fn mmioOpenA(pszFileName ∈ Array(0..255) inout, pmmioinfo ∈ Option(ptr), fdwOpen ∈ minwindef.DWORD) (r ∈ Option(HMMIO)) where len(pszFileName) >= 128 && len(pszFileName) >= 1 && pszFileName[len(pszFileName)-1] == 0 { host expr call mmioOpenA stdcall lib "winmm" niche NULL }
     pub fn mmioOpenA_null(pmmioinfo ∈ Option(ptr), fdwOpen ∈ minwindef.DWORD) (r ∈ Option(HMMIO)) { host expr call mmioOpenA(NULL, pmmioinfo, fdwOpen) stdcall lib "winmm" niche NULL }
@@ -123,7 +127,7 @@ module windows/mmiscapi {
     pub MMIO_DEFAULTBUFFER = 8192
 }
 // left out, MMIOINFO: it holds an address, and a program has none to give: mmioSetInfo
-// left out, UTF-16 text: OpenDriver, mmDrvInstall, sndOpenSound
 // left out, a driver's message, whose words are addresses for the messages that say so: DefDriverProc, SendDriverMessage
-// left out, it answers an address: mmioInstallIOProcA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): mmioInstallIOProcW, mmioOpenW, mmioRenameW, mmioStringToFOURCCW
+// left out, it answers an address: mmioInstallIOProcA, mmioInstallIOProcW
+// left out, it is given a function, and SAL does not say until when the host calls it: mmDrvInstall
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): mmioOpenW, mmioRenameW, mmioStringToFOURCCW

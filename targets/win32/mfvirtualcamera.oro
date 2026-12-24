@@ -13,4 +13,4 @@ module windows/mfvirtualcamera {
     pub MFVirtualCameraAccess_CurrentUser = 0
     pub MFVirtualCameraAccess_AllUsers = 1
 }
-// left out, UTF-16 text: MFCreateVirtualCamera
+// left out, a COM interface: MFCreateVirtualCamera

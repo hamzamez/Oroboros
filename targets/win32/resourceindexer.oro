@@ -3,7 +3,8 @@
 module windows/resourceindexer {
     use windows/minwindef
     pub fn DestroyResourceIndexer(resourceIndexer ∈ Option(ptr)) () { host stmt call DestroyResourceIndexer lib "mrmsupport" }
-    pub fn DestroyIndexedResults(resourceUri ∈ Option(ptr), qualifierCount ∈ minwindef.ULONG, qualifiers ∈ Option(ptr)) () where qualifierCount == 0 { host stmt call DestroyIndexedResults lib "mrmsupport" }
+    pub fn DestroyIndexedResults(resourceUri ∈ Array(0..255), qualifierCount ∈ minwindef.ULONG, qualifiers ∈ Option(ptr)) () where len(resourceUri) >= 2 && len(resourceUri) % 2 == 0 && resourceUri[len(resourceUri)-1] == 0 && resourceUri[len(resourceUri)-2] == 0 && qualifierCount == 0 ensure resourceUri' == resourceUri { host stmt call DestroyIndexedResults lib "mrmsupport" }
+    pub fn DestroyIndexedResults_null(qualifierCount ∈ minwindef.ULONG, qualifiers ∈ Option(ptr)) () where qualifierCount == 0 { host stmt call DestroyIndexedResults(NULL, qualifierCount, qualifiers) lib "mrmsupport" }
 }
-// left out, UTF-16 text: CreateResourceIndexer
 // left out, a pointer to what the header does not say: IndexFilePath
+// left out, an address answered through a pointer: CreateResourceIndexer

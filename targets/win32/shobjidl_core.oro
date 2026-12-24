@@ -6,13 +6,16 @@ module windows/shobjidl_core {
     use windows/propsys
     use windows/shtypes
     use windows/winnt
+    pub set ASSOC_FILTER = -2^31..2^31-1
     pub set HTHEME = winnt.HANDLE
+    pub set SFGAOF = 0..2^32-1
     pub set SIGDN = -2^31..2^31-1
+    pub fn SHSimpleIDListFromPath(pszPath ∈ Array(0..255)) (r ∈ Option(shtypes.LPITEMIDLIST)) where len(pszPath) >= 2 && len(pszPath) % 2 == 0 && pszPath[len(pszPath)-1] == 0 && pszPath[len(pszPath)-2] == 0 ensure pszPath' == pszPath { host expr call SHSimpleIDListFromPath stdcall lib "shell32" niche NULL }
+    pub fn SetCurrentProcessExplicitAppUserModelID(AppID ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(AppID) >= 2 && len(AppID) % 2 == 0 && AppID[len(AppID)-1] == 0 && AppID[len(AppID)-2] == 0 ensure AppID' == AppID { host expr call SetCurrentProcessExplicitAppUserModelID stdcall lib "shell32" }
 }
-// left out, UTF-16 text: SHAssocEnumHandlers, SHAssocEnumHandlersForProtocolByApplication, SHCreateItemFromParsingName, SHGetPropertyStoreFromParsingName, SHSimpleIDListFromPath, SetCurrentProcessExplicitAppUserModelID
-// left out, a COM interface: SHCreateItemFromRelativeName, SHCreateShellItemArray, SHCreateShellItemArrayFromDataObject, SHCreateShellItemArrayFromShellItem, SHGetIDListFromObject, SHGetItemFromDataObject, SHGetItemFromObject, SHGetTemporaryPropertyForItem, SHResolveLibrary, SHSetTemporaryPropertyForItem, SHShowManageLibraryUI
+// left out, a COM interface: SHAssocEnumHandlers, SHCreateItemFromRelativeName, SHCreateShellItemArray, SHCreateShellItemArrayFromDataObject, SHCreateShellItemArrayFromShellItem, SHGetIDListFromObject, SHGetItemFromDataObject, SHGetItemFromObject, SHGetTemporaryPropertyForItem, SHResolveLibrary, SHSetTemporaryPropertyForItem, SHShowManageLibraryUI
 // left out, a count written SAL_name: HMONITOR_UserMarshal, HMONITOR_UserUnmarshal
 // left out, a handle of the program's written again through a pointer: HMONITOR_UserFree, HMONITOR_UserSize
 // left out, a table of handles: SHCreateShellItemArrayFromIDLists
-// left out, an address answered through a pointer: GetCurrentProcessExplicitAppUserModelID, SHCreateAssociationRegistration, SHCreateDefaultExtractIcon, SHCreateItemFromIDList, SHCreateItemInKnownFolder, SHCreateItemWithParent, SHGetNameFromIDList, SHGetPropertyStoreFromIDList
+// left out, an address answered through a pointer: GetCurrentProcessExplicitAppUserModelID, SHAssocEnumHandlersForProtocolByApplication, SHCreateAssociationRegistration, SHCreateDefaultExtractIcon, SHCreateItemFromIDList, SHCreateItemFromParsingName, SHCreateItemInKnownFolder, SHCreateItemWithParent, SHGetNameFromIDList, SHGetPropertyStoreFromIDList, SHGetPropertyStoreFromParsingName
 // left out, only x86_64 has it, and a module here is of both: HMONITOR_UserFree64, HMONITOR_UserMarshal64, HMONITOR_UserSize64, HMONITOR_UserUnmarshal64

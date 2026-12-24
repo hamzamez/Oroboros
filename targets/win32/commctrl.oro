@@ -129,6 +129,7 @@ module windows/commctrl {
     pub fn InitializeFlatSB(a1 ∈ windef.HWND) (r ∈ minwindef.BOOL) { host expr call InitializeFlatSB stdcall lib "comctl32" }
     pub fn UninitializeFlatSB(a1 ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call UninitializeFlatSB stdcall lib "comctl32" }
     pub fn DefSubclassProc(hWnd ∈ windef.HWND, uMsg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call DefSubclassProc stdcall lib "comctl32" }
+    pub fn DrawShadowText(hdc ∈ windef.HDC, pszText ∈ Array(0..255), cch ∈ minwindef.UINT, prc ∈ windef.RECT, dwFlags ∈ minwindef.DWORD, crText ∈ windef.COLORREF, crShadow ∈ windef.COLORREF, ixOffset ∈ minwindef.INT, iyOffset ∈ minwindef.INT) (r ∈ minwindef.INT) where 2 * cch <= len(pszText) ensure pszText' == pszText { host expr call DrawShadowText(hdc, pszText, cch, &prc, dwFlags, crText, crShadow, ixOffset, iyOffset) stdcall lib "comctl32" }
     pub ICC_LISTVIEW_CLASSES = 1
     pub ICC_TREEVIEW_CLASSES = 2
     pub ICC_BAR_CLASSES = 4
@@ -2228,7 +2229,6 @@ module windows/commctrl {
 }
 // left out, TASKDIALOGCONFIG: it holds a union no one member of which says it whole: TaskDialogIndirect
 // left out, TBBUTTON: it differs between x86_64 and i686: CreateToolbarEx
-// left out, UTF-16 text: DrawShadowText
 // left out, a COM interface: ImageList_Read, ImageList_ReadEx, ImageList_Write, ImageList_WriteEx
 // left out, a count beside it says how many it is, which SAL does not tie to it: CreateMappedBitmap
 // left out, a count written _Inexpressible_(2 + 2n && n >= 1): MenuHelp

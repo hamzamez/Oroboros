@@ -1,0 +1,7 @@
+// xpsprint.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/xpsprint.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/xpsprint {
+    use windows/winnt
+    pub fn StartXpsPrintJob1(printerName ∈ Array(0..255), jobName ∈ Array(0..255), outputFileName ∈ Array(0..255), progressEvent ∈ winnt.HANDLE, completionEvent ∈ winnt.HANDLE, xpsPrintJob ∈ Option(ptr), printContentReceiver ∈ Option(ptr)) (r ∈ winnt.HRESULT) where len(printerName) >= 2 && len(printerName) % 2 == 0 && printerName[len(printerName)-1] == 0 && printerName[len(printerName)-2] == 0 && len(jobName) >= 2 && len(jobName) % 2 == 0 && jobName[len(jobName)-1] == 0 && jobName[len(jobName)-2] == 0 && len(outputFileName) >= 2 && len(outputFileName) % 2 == 0 && outputFileName[len(outputFileName)-1] == 0 && outputFileName[len(outputFileName)-2] == 0 ensure printerName' == printerName && jobName' == jobName && outputFileName' == outputFileName { host expr call StartXpsPrintJob1 stdcall lib "xpsprint" }
+}
+// left out, a count written SAL_name: StartXpsPrintJob

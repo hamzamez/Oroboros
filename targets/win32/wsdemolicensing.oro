@@ -4,5 +4,5 @@ module windows/wsdemolicensing {
     use windows/minwindef
     use windows/winnt
     pub fn AddDemoAppLicense(pbLicenseBlob ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pbLicenseBlob) <= 2^32-1 ensure pbLicenseBlob' == pbLicenseBlob { host expr call AddDemoAppLicense(len(pbLicenseBlob), pbLicenseBlob) stdcall lib "oemlicense" }
+    pub fn RemoveDemoAppLicense(pwszPackageFamilyName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwszPackageFamilyName) >= 2 && len(pwszPackageFamilyName) % 2 == 0 && pwszPackageFamilyName[len(pwszPackageFamilyName)-1] == 0 && pwszPackageFamilyName[len(pwszPackageFamilyName)-2] == 0 ensure pwszPackageFamilyName' == pwszPackageFamilyName { host expr call RemoveDemoAppLicense stdcall lib "oemlicense" }
 }
-// left out, UTF-16 text: RemoveDemoAppLicense

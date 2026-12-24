@@ -7,6 +7,7 @@ module windows/appmgmt {
     pub set APPCATEGORYINFOLIST = record { cCategory ∈ minwindef.DWORD, pCategoryInfo ∈ basetsd.ULONG_PTR }
     repr APPCATEGORYINFOLIST c(cCategory, pCategoryInfo)
     pub set INSTALLSPECTYPE = -2^31..2^31-1
+    pub fn UninstallApplication(ProductCode ∈ Array(0..255), dwStatus ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(ProductCode) >= 2 && len(ProductCode) % 2 == 0 && ProductCode[len(ProductCode)-1] == 0 && ProductCode[len(ProductCode)-2] == 0 ensure ProductCode' == ProductCode { host expr call UninstallApplication stdcall lib "advapi32" }
     pub fn GetManagedApplicationCategories(dwReserved ∈ minwindef.DWORD) (pAppCategory ∈ APPCATEGORYINFOLIST, r ∈ minwindef.DWORD) where dwReserved == 0 { host expr call GetManagedApplicationCategories(dwReserved, &pAppCategory) stdcall lib "advapi32" }
     pub LOCALSTATE_ASSIGNED = 1
     pub LOCALSTATE_PUBLISHED = 2
@@ -30,5 +31,5 @@ module windows/appmgmt {
     pub PUBLISHED = 2
 }
 // left out, INSTALLDATA: it holds a union no one member of which says it whole: InstallApplication
-// left out, UTF-16 text: CommandLineFromMsiDescriptor, GetLocalManagedApplicationData, UninstallApplication
-// left out, an address answered through a pointer: GetLocalManagedApplications, GetManagedApplications
+// left out, a table whose length is known only after the call: CommandLineFromMsiDescriptor
+// left out, an address answered through a pointer: GetLocalManagedApplicationData, GetLocalManagedApplications, GetManagedApplications

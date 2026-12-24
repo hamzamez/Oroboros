@@ -6,7 +6,7 @@ module windows/wdstpdi {
     pub set TRANSPORTPROVIDER_CALLBACK_ID = -2^31..2^31-1
     pub set WDS_MC_SEVERITY = 0..2^32-1
 }
-// left out, UTF-16 text: WdsTransportServerTraceV
 // left out, a pointer to what the header does not say: WdsTransportServerCompleteRead, WdsTransportServerFreeBuffer, WdsTransportServerRegisterCallback
+// left out, characters, and the header does not say where they end: WdsTransportServerTraceV
 // left out, it answers an address: WdsTransportServerAllocateBuffer
 // left out, it takes any number of arguments: WdsTransportServerTrace

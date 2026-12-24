@@ -4,6 +4,7 @@
 // changes the machine.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/virtdisk {
+    use windows/basetsd
     use windows/guiddef
     use windows/minwindef
     use windows/winioctl
@@ -20,6 +21,8 @@ module windows/virtdisk {
     pub set COMPACT_VIRTUAL_DISK_PARAMETERS = record { Version ∈ COMPACT_VIRTUAL_DISK_VERSION, Reserved ∈ minwindef.ULONG }
     repr COMPACT_VIRTUAL_DISK_PARAMETERS c(Version, Reserved)
     pub set COMPACT_VIRTUAL_DISK_VERSION = -2^31..2^31-1
+    pub set CREATE_VIRTUAL_DISK_FLAG = -2^31..2^31-1
+    pub set CREATE_VIRTUAL_DISK_VERSION = -2^31..2^31-1
     pub set DELETE_SNAPSHOT_VHDSET_FLAG = -2^31..2^31-1
     pub set DELETE_SNAPSHOT_VHDSET_PARAMETERS = record { Version ∈ DELETE_SNAPSHOT_VHDSET_VERSION, SnapshotId ∈ guiddef.GUID }
     repr DELETE_SNAPSHOT_VHDSET_PARAMETERS c(Version, SnapshotId)
@@ -42,6 +45,13 @@ module windows/virtdisk {
     pub set MIRROR_VIRTUAL_DISK_FLAG = -2^31..2^31-1
     pub set MIRROR_VIRTUAL_DISK_VERSION = -2^31..2^31-1
     pub set MODIFY_VHDSET_VERSION = -2^31..2^31-1
+    pub set OPEN_VIRTUAL_DISK_FLAG = -2^31..2^31-1
+    pub set OPEN_VIRTUAL_DISK_PARAMETERS = record { Version ∈ OPEN_VIRTUAL_DISK_VERSION, GetInfoOnly ∈ minwindef.BOOL, ReadOnly ∈ minwindef.BOOL, ResiliencyGuid ∈ guiddef.GUID, SnapshotId ∈ guiddef.GUID }
+    repr OPEN_VIRTUAL_DISK_PARAMETERS c(Version, GetInfoOnly, ReadOnly, ResiliencyGuid, SnapshotId)
+    pub set OPEN_VIRTUAL_DISK_VERSION = -2^31..2^31-1
+    pub set QUERY_CHANGES_VIRTUAL_DISK_FLAG = -2^31..2^31-1
+    pub set QUERY_CHANGES_VIRTUAL_DISK_RANGE = record { ByteOffset ∈ basetsd.ULONG64, ByteLength ∈ basetsd.ULONG64, Reserved ∈ basetsd.ULONG64 }
+    repr QUERY_CHANGES_VIRTUAL_DISK_RANGE c(ByteOffset, ByteLength, Reserved)
     pub set RAW_SCSI_VIRTUAL_DISK_VERSION = -2^31..2^31-1
     pub set RESIZE_VIRTUAL_DISK_FLAG = -2^31..2^31-1
     pub set RESIZE_VIRTUAL_DISK_PARAMETERS = record { Version ∈ RESIZE_VIRTUAL_DISK_VERSION, NewSize ∈ winnt.ULONGLONG }
@@ -52,6 +62,9 @@ module windows/virtdisk {
     pub set TAKE_SNAPSHOT_VHDSET_PARAMETERS = record { Version ∈ TAKE_SNAPSHOT_VHDSET_VERSION, SnapshotId ∈ guiddef.GUID }
     repr TAKE_SNAPSHOT_VHDSET_PARAMETERS c(Version, SnapshotId)
     pub set TAKE_SNAPSHOT_VHDSET_VERSION = -2^31..2^31-1
+    pub set VIRTUAL_DISK_ACCESS_MASK = -2^31..2^31-1
+    pub fn OpenVirtualDisk(VirtualStorageType ∈ winioctl.VIRTUAL_STORAGE_TYPE, Path ∈ Array(0..255), VirtualDiskAccessMask ∈ VIRTUAL_DISK_ACCESS_MASK, Flags ∈ OPEN_VIRTUAL_DISK_FLAG, Parameters ∈ Option(ptr)) (Handle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where len(Path) >= 2 && len(Path) % 2 == 0 && Path[len(Path)-1] == 0 && Path[len(Path)-2] == 0 ensure Path' == Path { host expr call OpenVirtualDisk(&VirtualStorageType, Path, VirtualDiskAccessMask, Flags, Parameters, &Handle) stdcall lib "virtdisk" }
+    pub fn OpenVirtualDisk_Parameters(VirtualStorageType ∈ winioctl.VIRTUAL_STORAGE_TYPE, Path ∈ Array(0..255), VirtualDiskAccessMask ∈ VIRTUAL_DISK_ACCESS_MASK, Flags ∈ OPEN_VIRTUAL_DISK_FLAG, Parameters ∈ OPEN_VIRTUAL_DISK_PARAMETERS) (Handle ∈ Option(winnt.HANDLE), r ∈ minwindef.DWORD) where len(Path) >= 2 && len(Path) % 2 == 0 && Path[len(Path)-1] == 0 && Path[len(Path)-2] == 0 ensure Path' == Path { host expr call OpenVirtualDisk(&VirtualStorageType, Path, VirtualDiskAccessMask, Flags, &Parameters, &Handle) stdcall lib "virtdisk" }
     pub fn AttachVirtualDisk(VirtualDiskHandle ∈ winnt.HANDLE, SecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), Flags ∈ ATTACH_VIRTUAL_DISK_FLAG, ProviderSpecificFlags ∈ minwindef.ULONG, Parameters ∈ Option(ptr), Overlapped ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call AttachVirtualDisk stdcall lib "virtdisk" }
     pub fn AttachVirtualDisk_Parameters(VirtualDiskHandle ∈ winnt.HANDLE, SecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), Flags ∈ ATTACH_VIRTUAL_DISK_FLAG, ProviderSpecificFlags ∈ minwindef.ULONG, Parameters ∈ ATTACH_VIRTUAL_DISK_PARAMETERS, Overlapped ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call AttachVirtualDisk(VirtualDiskHandle, SecurityDescriptor, Flags, ProviderSpecificFlags, &Parameters, Overlapped) stdcall lib "virtdisk" }
     pub fn DetachVirtualDisk(VirtualDiskHandle ∈ winnt.HANDLE, Flags ∈ DETACH_VIRTUAL_DISK_FLAG, ProviderSpecificFlags ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call DetachVirtualDisk stdcall lib "virtdisk" }
@@ -68,6 +81,8 @@ module windows/virtdisk {
     pub fn ExpandVirtualDisk(VirtualDiskHandle ∈ winnt.HANDLE, Flags ∈ EXPAND_VIRTUAL_DISK_FLAG, Parameters ∈ EXPAND_VIRTUAL_DISK_PARAMETERS, Overlapped ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call ExpandVirtualDisk(VirtualDiskHandle, Flags, &Parameters, Overlapped) stdcall lib "virtdisk" }
     pub fn ResizeVirtualDisk(VirtualDiskHandle ∈ winnt.HANDLE, Flags ∈ RESIZE_VIRTUAL_DISK_FLAG, Parameters ∈ RESIZE_VIRTUAL_DISK_PARAMETERS, Overlapped ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call ResizeVirtualDisk(VirtualDiskHandle, Flags, &Parameters, Overlapped) stdcall lib "virtdisk" }
     pub fn BreakMirrorVirtualDisk(VirtualDiskHandle ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call BreakMirrorVirtualDisk stdcall lib "virtdisk" }
+    pub fn AddVirtualDiskParent(VirtualDiskHandle ∈ winnt.HANDLE, ParentPath ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(ParentPath) >= 2 && len(ParentPath) % 2 == 0 && ParentPath[len(ParentPath)-1] == 0 && ParentPath[len(ParentPath)-2] == 0 ensure ParentPath' == ParentPath { host expr call AddVirtualDiskParent stdcall lib "virtdisk" }
+    pub fn QueryChangesVirtualDisk(VirtualDiskHandle ∈ winnt.HANDLE, ChangeTrackingId ∈ Array(0..255), ByteOffset ∈ basetsd.ULONG64, ByteLength ∈ basetsd.ULONG64, Flags ∈ QUERY_CHANGES_VIRTUAL_DISK_FLAG, Ranges ∈ Array(0..255) inout, RangeCount ∈ minwindef.ULONG inout) (ProcessedLength ∈ winnt.ULONGLONG, r ∈ minwindef.DWORD) where len(ChangeTrackingId) >= 2 && len(ChangeTrackingId) % 2 == 0 && ChangeTrackingId[len(ChangeTrackingId)-1] == 0 && ChangeTrackingId[len(ChangeTrackingId)-2] == 0 && 24 * RangeCount <= len(Ranges) ensure ChangeTrackingId' == ChangeTrackingId { host expr call QueryChangesVirtualDisk(VirtualDiskHandle, ChangeTrackingId, ByteOffset, ByteLength, Flags, Ranges, &RangeCount, &ProcessedLength) stdcall lib "virtdisk" }
     pub fn TakeSnapshotVhdSet(VirtualDiskHandle ∈ winnt.HANDLE, Parameters ∈ TAKE_SNAPSHOT_VHDSET_PARAMETERS, Flags ∈ TAKE_SNAPSHOT_VHDSET_FLAG) (r ∈ minwindef.DWORD) { host expr call TakeSnapshotVhdSet(VirtualDiskHandle, &Parameters, Flags) stdcall lib "virtdisk" }
     pub fn DeleteSnapshotVhdSet(VirtualDiskHandle ∈ winnt.HANDLE, Parameters ∈ DELETE_SNAPSHOT_VHDSET_PARAMETERS, Flags ∈ DELETE_SNAPSHOT_VHDSET_FLAG) (r ∈ minwindef.DWORD) { host expr call DeleteSnapshotVhdSet(VirtualDiskHandle, &Parameters, Flags) stdcall lib "virtdisk" }
     pub fn ApplySnapshotVhdSet(VirtualDiskHandle ∈ winnt.HANDLE, Parameters ∈ APPLY_SNAPSHOT_VHDSET_PARAMETERS, Flags ∈ APPLY_SNAPSHOT_VHDSET_FLAG) (r ∈ minwindef.DWORD) { host expr call ApplySnapshotVhdSet(VirtualDiskHandle, &Parameters, Flags) stdcall lib "virtdisk" }
@@ -254,6 +269,7 @@ module windows/virtdisk {
     pub FORK_VIRTUAL_DISK_FLAG_NONE = 0
     pub FORK_VIRTUAL_DISK_FLAG_EXISTING_FILE = 1
 }
+// left out, CREATE_VIRTUAL_DISK_PARAMETERS: it holds a union no one member of which says it whole: CreateVirtualDisk
 // left out, FORK_VIRTUAL_DISK_PARAMETERS: it holds a union no one member of which says it whole: ForkVirtualDisk
 // left out, MIRROR_VIRTUAL_DISK_PARAMETERS: it holds a union no one member of which says it whole: MirrorVirtualDisk
 // left out, MODIFY_VHDSET_PARAMETERS: it holds a union no one member of which says it whole: ModifyVhdSet
@@ -261,4 +277,3 @@ module windows/virtdisk {
 // left out, RAW_SCSI_VIRTUAL_DISK_PARAMETERS: it holds a union no one member of which says it whole: RawSCSIVirtualDisk
 // left out, SET_VIRTUAL_DISK_INFO: it holds a union no one member of which says it whole: SetVirtualDiskInformation
 // left out, STORAGE_DEPENDENCY_INFO: "" in "": GetStorageDependencyInformation
-// left out, UTF-16 text: AddVirtualDiskParent, CreateVirtualDisk, OpenVirtualDisk, QueryChangesVirtualDisk

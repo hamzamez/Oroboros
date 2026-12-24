@@ -7,11 +7,14 @@ module windows/processmodel {
     pub set HPROCESS_SECURITY_ENVIRONMENT = host "HPROCESS_SECURITY_ENVIRONMENT__*"
     pub set PROCESS_SECURITY_ENVIRONMENT_FLAGS = -2^31..2^31-1
     pub set PROCESS_SECURITY_ENVIRONMENT_SUPPORT_FLAGS = -2^31..2^31-1
+    pub fn CreateProcessSecurityEnvironment(specification ∈ Array(0..255), creationFlags ∈ PROCESS_SECURITY_ENVIRONMENT_FLAGS) (securityEnvironment ∈ Option(HPROCESS_SECURITY_ENVIRONMENT), r ∈ winnt.HRESULT) where len(specification) <= 2^32-1 ensure specification' == specification { host expr call CreateProcessSecurityEnvironment(specification, len(specification), creationFlags, &securityEnvironment) stdcall lib "api-win-appmodel-processmodel" }
     pub fn IsProcessSecurityEnvironmentVersionSupported(major ∈ minwindef.DWORD) (available ∈ winnt.BOOLEAN, minor ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call IsProcessSecurityEnvironmentVersionSupported(major, &available, &minor) stdcall lib "api-win-appmodel-processmodel" }
     pub fn QueryProcessSecurityEnvironmentSupport() (supportFlags ∈ PROCESS_SECURITY_ENVIRONMENT_SUPPORT_FLAGS, r ∈ winnt.HRESULT) { host expr call QueryProcessSecurityEnvironmentSupport(&supportFlags) stdcall lib "api-win-appmodel-processmodel" }
     pub fn CancelProcessSecurityEnvironmentTerminateOnClose(securityEnvironment ∈ HPROCESS_SECURITY_ENVIRONMENT) (r ∈ winnt.HRESULT) { host expr call CancelProcessSecurityEnvironmentTerminateOnClose stdcall lib "api-win-appmodel-processmodel" }
     pub fn CloseProcessSecurityEnvironment(securityEnvironment ∈ HPROCESS_SECURITY_ENVIRONMENT) () { host stmt call CloseProcessSecurityEnvironment stdcall lib "api-win-appmodel-processmodel" }
-    pub fn StopLearningModeTrace(learningModeTrace ∈ HLEARNINGMODE_TRACE, outputEtlPath ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call StopLearningModeTrace stdcall lib "api-win-appmodel-processmodel" }
+    pub fn StartLearningModeTrace(securityEnvironment ∈ HPROCESS_SECURITY_ENVIRONMENT) (learningModeTrace ∈ Option(HLEARNINGMODE_TRACE), r ∈ winnt.HRESULT) { host expr call StartLearningModeTrace(securityEnvironment, &learningModeTrace) stdcall lib "api-win-appmodel-processmodel" }
+    pub fn StopLearningModeTrace(learningModeTrace ∈ HLEARNINGMODE_TRACE, outputEtlPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(outputEtlPath) >= 2 && len(outputEtlPath) % 2 == 0 && outputEtlPath[len(outputEtlPath)-1] == 0 && outputEtlPath[len(outputEtlPath)-2] == 0 ensure outputEtlPath' == outputEtlPath { host expr call StopLearningModeTrace stdcall lib "api-win-appmodel-processmodel" }
+    pub fn StopLearningModeTrace_null(learningModeTrace ∈ HLEARNINGMODE_TRACE) (r ∈ winnt.HRESULT) { host expr call StopLearningModeTrace(learningModeTrace, NULL) stdcall lib "api-win-appmodel-processmodel" }
     pub fn CloseLearningModeTrace(learningModeTrace ∈ HLEARNINGMODE_TRACE) () { host stmt call CloseLearningModeTrace stdcall lib "api-win-appmodel-processmodel" }
     pub PROCESS_SECURITY_ENVIRONMENT_FLAG_NONE = 0
     pub PROCESS_SECURITY_ENVIRONMENT_FLAG_TERMINATE_ON_CLOSE = 1
@@ -19,4 +22,3 @@ module windows/processmodel {
     pub PSE_SUPPORT_FS_DENY = 1
     pub PSE_SUPPORT_NETWORK_PROXY = 2
 }
-// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: CreateProcessSecurityEnvironment, StartLearningModeTrace

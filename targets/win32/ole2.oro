@@ -12,17 +12,31 @@ module windows/ole2 {
     pub set OLESTREAM = record { lpstbl ∈ basetsd.ULONG_PTR }
     repr OLESTREAM c(lpstbl)
     pub fn OleBuildVersion() (r ∈ minwindef.DWORD) { host expr call OleBuildVersion stdcall lib "ole32" }
+    pub fn WriteFmtUserTypeStg(pstg ∈ Option(ptr), cf ∈ wtypes.CLIPFORMAT, lpszUserType ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(lpszUserType) >= 2 && len(lpszUserType) % 2 == 0 && lpszUserType[len(lpszUserType)-1] == 0 && lpszUserType[len(lpszUserType)-2] == 0 ensure lpszUserType' == lpszUserType { host expr call WriteFmtUserTypeStg stdcall lib "ole32" }
     pub fn OleInitialize() (r ∈ winnt.HRESULT) { host expr call OleInitialize(NULL) stdcall lib "ole32" }
     pub fn OleUninitialize() () { host stmt call OleUninitialize stdcall lib "ole32" }
+    pub fn OleQueryLinkFromData(pSrcDataObject ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call OleQueryLinkFromData stdcall lib "ole32" }
+    pub fn OleQueryCreateFromData(pSrcDataObject ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call OleQueryCreateFromData stdcall lib "ole32" }
+    pub fn OleSave(pPS ∈ Option(ptr), pStg ∈ Option(ptr), fSameAsLoad ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call OleSave stdcall lib "ole32" }
+    pub fn OleSaveToStream(pPStm ∈ Option(ptr), pStm ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call OleSaveToStream stdcall lib "ole32" }
+    pub fn RegisterDragDrop(hwnd ∈ windef.HWND, pDropTarget ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call RegisterDragDrop stdcall lib "ole32" }
     pub fn RevokeDragDrop(hwnd ∈ windef.HWND) (r ∈ winnt.HRESULT) { host expr call RevokeDragDrop stdcall lib "ole32" }
+    pub fn OleSetClipboard(pDataObj ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call OleSetClipboard stdcall lib "ole32" }
     pub fn OleFlushClipboard() (r ∈ winnt.HRESULT) { host expr call OleFlushClipboard stdcall lib "ole32" }
+    pub fn OleIsCurrentClipboard(pDataObj ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call OleIsCurrentClipboard stdcall lib "ole32" }
+    pub fn OleSetMenuDescriptor(holemenu ∈ oleidl.HOLEMENU, hwndFrame ∈ windef.HWND, hwndActiveObject ∈ windef.HWND, lpFrame ∈ Option(ptr), lpActiveObj ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call OleSetMenuDescriptor stdcall lib "ole32" }
     pub fn OleDestroyMenuDescriptor(holemenu ∈ oleidl.HOLEMENU) (r ∈ winnt.HRESULT) { host expr call OleDestroyMenuDescriptor stdcall lib "ole32" }
     pub fn OleDuplicateData(hSrc ∈ winnt.HANDLE, cfFormat ∈ wtypes.CLIPFORMAT, uiFlags ∈ minwindef.UINT) (r ∈ Option(winnt.HANDLE)) { host expr call OleDuplicateData stdcall lib "ole32" niche NULL }
+    pub fn OleIsRunning(pObject ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call OleIsRunning stdcall lib "ole32" }
     pub fn IsAccelerator(hAccel ∈ windef.HACCEL, cAccelEntries ∈ minwindef.INT, lpMsg ∈ winuser.MSG) (lpwCmd ∈ minwindef.WORD, r ∈ minwindef.BOOL) { host expr call IsAccelerator(hAccel, cAccelEntries, &lpMsg, &lpwCmd) stdcall lib "ole32" }
-    pub fn OleGetIconOfClass(rclsid ∈ guiddef.GUID, lpszLabel ∈ Option(ptr), fUseTypeAsLabel ∈ minwindef.BOOL) (r ∈ Option(minwindef.HGLOBAL)) { host expr call OleGetIconOfClass(&rclsid, lpszLabel, fUseTypeAsLabel) stdcall lib "ole32" niche NULL }
+    pub fn OleGetIconOfFile(lpszPath ∈ Array(0..255), fUseFileAsLabel ∈ minwindef.BOOL) (r ∈ Option(minwindef.HGLOBAL)) where len(lpszPath) >= 2 && len(lpszPath) % 2 == 0 && lpszPath[len(lpszPath)-1] == 0 && lpszPath[len(lpszPath)-2] == 0 ensure lpszPath' == lpszPath { host expr call OleGetIconOfFile stdcall lib "ole32" niche NULL }
+    pub fn OleGetIconOfClass(rclsid ∈ guiddef.GUID, lpszLabel ∈ Array(0..255), fUseTypeAsLabel ∈ minwindef.BOOL) (r ∈ Option(minwindef.HGLOBAL)) where len(lpszLabel) >= 2 && len(lpszLabel) % 2 == 0 && lpszLabel[len(lpszLabel)-1] == 0 && lpszLabel[len(lpszLabel)-2] == 0 ensure lpszLabel' == lpszLabel { host expr call OleGetIconOfClass(&rclsid, lpszLabel, fUseTypeAsLabel) stdcall lib "ole32" niche NULL }
+    pub fn OleGetIconOfClass_null(rclsid ∈ guiddef.GUID, fUseTypeAsLabel ∈ minwindef.BOOL) (r ∈ Option(minwindef.HGLOBAL)) { host expr call OleGetIconOfClass(&rclsid, NULL, fUseTypeAsLabel) stdcall lib "ole32" niche NULL }
+    pub fn OleMetafilePictFromIconAndLabel(hIcon ∈ windef.HICON, lpszLabel ∈ Array(0..255), lpszSourceFile ∈ Array(0..255), iIconIndex ∈ minwindef.UINT) (r ∈ Option(minwindef.HGLOBAL)) where len(lpszLabel) >= 2 && len(lpszLabel) % 2 == 0 && lpszLabel[len(lpszLabel)-1] == 0 && lpszLabel[len(lpszLabel)-2] == 0 && len(lpszSourceFile) >= 2 && len(lpszSourceFile) % 2 == 0 && lpszSourceFile[len(lpszSourceFile)-1] == 0 && lpszSourceFile[len(lpszSourceFile)-2] == 0 ensure lpszLabel' == lpszLabel && lpszSourceFile' == lpszSourceFile { host expr call OleMetafilePictFromIconAndLabel stdcall lib "ole32" niche NULL }
     pub fn OleRegGetMiscStatus(clsid ∈ guiddef.GUID, dwAspect ∈ minwindef.DWORD) (pdwStatus ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call OleRegGetMiscStatus(&clsid, dwAspect, &pdwStatus) stdcall lib "ole32" }
     pub fn OleGetAutoConvert(clsidOld ∈ guiddef.GUID) (pClsidNew ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call OleGetAutoConvert(&clsidOld, &pClsidNew) stdcall lib "ole32" }
     pub fn OleSetAutoConvert(clsidOld ∈ guiddef.GUID, clsidNew ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call OleSetAutoConvert(&clsidOld, &clsidNew) stdcall lib "ole32" }
+    pub fn SetConvertStg(pStg ∈ Option(ptr), fConvert ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) { host expr call SetConvertStg stdcall lib "ole32" }
     pub E_DRAW = -2147221184
     pub DATA_E_FORMATETC = -2147221404
     pub OLEIVERB_PRIMARY = 0
@@ -41,8 +55,6 @@ module windows/ole2 {
     pub OLESTREAM_CONVERSION_DISABLEOLELINK = 1
 }
 // left out, OLESTREAM: it holds an address, and a program has none to give: OleConvertOLESTREAMToIStorage2, OleConvertOLESTREAMToIStorageEx2
-// left out, SAL says _Outptr_result_nullonfailure_ of a pointer, and no more: OleGetClipboardWithEnterpriseInfo
-// left out, UTF-16 text: OleCreateLinkToFile, OleCreateLinkToFileEx, OleGetIconOfFile, OleMetafilePictFromIconAndLabel
-// left out, a COM interface: DoDragDrop, OleConvertIStorageToOLESTREAM, OleConvertIStorageToOLESTREAMEx, OleCreateFromData, OleCreateFromDataEx, OleCreateLink, OleCreateLinkEx, OleCreateLinkFromData, OleCreateLinkFromDataEx, OleCreateStaticFromData, OleDoAutoConvert, OleDraw, OleGetClipboard, OleIsCurrentClipboard, OleIsRunning, OleLoad, OleLoadFromStream, OleLockRunning, OleNoteObjectVisible, OleQueryCreateFromData, OleQueryLinkFromData, OleRun, OleSave, OleSaveToStream, OleSetClipboard, OleSetContainedObject, OleSetMenuDescriptor, OleTranslateAccelerator, ReadFmtUserTypeStg, RegisterDragDrop, SetConvertStg, WriteFmtUserTypeStg
+// left out, a COM interface: DoDragDrop, OleDraw, OleGetClipboard, OleGetClipboardWithEnterpriseInfo, OleLockRunning, OleNoteObjectVisible, OleRun, OleSetContainedObject
 // left out, an address answered through a pointer: CreateOleAdviseHolder
-// left out, the header says IN or OUT of it, and not that it is one: OleConvertOLESTREAMToIStorage, OleConvertOLESTREAMToIStorageEx, OleCreate, OleCreateDefaultHandler, OleCreateEmbeddingHelper, OleCreateEx, OleCreateFromFile, OleCreateFromFileEx, OleCreateMenuDescriptor, OleRegEnumFormatEtc, OleRegEnumVerbs, OleRegGetUserType, ReleaseStgMedium
+// left out, the header says IN or OUT of it, and not that it is one: OleConvertIStorageToOLESTREAM, OleConvertIStorageToOLESTREAMEx, OleConvertOLESTREAMToIStorage, OleConvertOLESTREAMToIStorageEx, OleCreate, OleCreateDefaultHandler, OleCreateEmbeddingHelper, OleCreateEx, OleCreateFromData, OleCreateFromDataEx, OleCreateFromFile, OleCreateFromFileEx, OleCreateLink, OleCreateLinkEx, OleCreateLinkFromData, OleCreateLinkFromDataEx, OleCreateLinkToFile, OleCreateLinkToFileEx, OleCreateMenuDescriptor, OleCreateStaticFromData, OleDoAutoConvert, OleLoad, OleLoadFromStream, OleRegEnumFormatEtc, OleRegEnumVerbs, OleRegGetUserType, OleTranslateAccelerator, ReadFmtUserTypeStg, ReleaseStgMedium

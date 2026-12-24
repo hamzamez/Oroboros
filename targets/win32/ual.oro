@@ -1,0 +1,14 @@
+// ual.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ual.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/ual {
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+    use windows/ws2def
+    pub set UAL_DATA_BLOB = record { Size ∈ minwindef.DWORD, RoleGuid ∈ guiddef.GUID, TenantId ∈ guiddef.GUID, Address ∈ ws2def.SOCKADDR_STORAGE_LH, UserName ∈ Array(0..255) }
+    repr UAL_DATA_BLOB c(Size, RoleGuid, TenantId, Address, UserName[520])
+    pub fn UalStart(Data ∈ UAL_DATA_BLOB) (r ∈ winnt.HRESULT) { host expr call UalStart(&Data) stdcall lib "ualapi" }
+    pub fn UalStop(Data ∈ UAL_DATA_BLOB) (r ∈ winnt.HRESULT) { host expr call UalStop(&Data) stdcall lib "ualapi" }
+    pub fn UalInstrument(Data ∈ UAL_DATA_BLOB) (r ∈ winnt.HRESULT) { host expr call UalInstrument(&Data) stdcall lib "ualapi" }
+    pub fn UalRegisterProduct(wszProductName ∈ Array(0..255), wszRoleName ∈ Array(0..255), wszGuid ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(wszProductName) >= 2 && len(wszProductName) % 2 == 0 && wszProductName[len(wszProductName)-1] == 0 && wszProductName[len(wszProductName)-2] == 0 && len(wszRoleName) >= 2 && len(wszRoleName) % 2 == 0 && wszRoleName[len(wszRoleName)-1] == 0 && wszRoleName[len(wszRoleName)-2] == 0 && len(wszGuid) >= 2 && len(wszGuid) % 2 == 0 && wszGuid[len(wszGuid)-1] == 0 && wszGuid[len(wszGuid)-2] == 0 ensure wszProductName' == wszProductName && wszRoleName' == wszRoleName && wszGuid' == wszGuid { host expr call UalRegisterProduct stdcall lib "ualapi" }
+}

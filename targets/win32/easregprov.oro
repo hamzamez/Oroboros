@@ -2,6 +2,6 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/easregprov {
     use windows/winnt
+    pub fn EasRegisterEncryptionProvider(pcwzDllPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pcwzDllPath) >= 2 && len(pcwzDllPath) % 2 == 0 && pcwzDllPath[len(pcwzDllPath)-1] == 0 && pcwzDllPath[len(pcwzDllPath)-2] == 0 ensure pcwzDllPath' == pcwzDllPath { host expr call EasRegisterEncryptionProvider stdcall lib "easwrt" }
     pub fn EasUnRegisterEncryptionProvider() (r ∈ winnt.HRESULT) { host expr call EasUnRegisterEncryptionProvider stdcall lib "easwrt" }
 }
-// left out, UTF-16 text: EasRegisterEncryptionProvider

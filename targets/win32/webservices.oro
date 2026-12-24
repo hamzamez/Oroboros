@@ -105,6 +105,7 @@ module windows/webservices {
     pub fn WsSkipNode(reader ∈ WS_XML_READER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsSkipNode stdcall lib "webservices" }
     pub fn WsReadEndElement(reader ∈ WS_XML_READER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsReadEndElement stdcall lib "webservices" }
     pub fn WsReadValue(reader ∈ WS_XML_READER, valueType ∈ WS_VALUE_TYPE, value ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(value) <= 2^32-1 { host expr call WsReadValue(reader, valueType, value, len(value), error) stdcall lib "webservices" }
+    pub fn WsReadChars(reader ∈ WS_XML_READER, chars ∈ Array(0..255) inout, maxCharCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (actualCharCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where 2 * maxCharCount <= len(chars) { host expr call WsReadChars(reader, chars, maxCharCount, &actualCharCount, error) stdcall lib "webservices" }
     pub fn WsReadCharsUtf8(reader ∈ WS_XML_READER, bytes ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (actualByteCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where len(bytes) <= 2^32-1 { host expr call WsReadCharsUtf8(reader, bytes, len(bytes), &actualByteCount, error) stdcall lib "webservices" }
     pub fn WsReadBytes(reader ∈ WS_XML_READER, bytes ∈ Array(0..255) inout, error ∈ Option(WS_ERROR)) (actualByteCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where len(bytes) <= 2^32-1 { host expr call WsReadBytes(reader, bytes, len(bytes), &actualByteCount, error) stdcall lib "webservices" }
     pub fn WsGetReaderPosition(reader ∈ WS_XML_READER, error ∈ Option(WS_ERROR)) (nodePosition ∈ WS_XML_NODE_POSITION, r ∈ winnt.HRESULT) { host expr call WsGetReaderPosition(reader, &nodePosition, error) stdcall lib "webservices" }
@@ -121,6 +122,7 @@ module windows/webservices {
     pub fn WsWriteXmlBuffer(writer ∈ WS_XML_WRITER, xmlBuffer ∈ WS_XML_BUFFER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteXmlBuffer stdcall lib "webservices" }
     pub fn WsReadXmlBuffer(reader ∈ WS_XML_READER, heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (xmlBuffer ∈ Option(WS_XML_BUFFER), r ∈ winnt.HRESULT) { host expr call WsReadXmlBuffer(reader, heap, &xmlBuffer, error) stdcall lib "webservices" }
     pub fn WsReadXmlBufferFromBytes(reader ∈ WS_XML_READER, encoding ∈ Option(ptr), properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, bytes ∈ Array(0..255), heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (xmlBuffer ∈ Option(WS_XML_BUFFER), r ∈ winnt.HRESULT) where propertyCount == 0 && len(bytes) <= 2^32-1 ensure bytes' == bytes { host expr call WsReadXmlBufferFromBytes(reader, encoding, properties, propertyCount, bytes, len(bytes), heap, &xmlBuffer, error) stdcall lib "webservices" }
+    pub fn WsWriteChars(writer ∈ WS_XML_WRITER, chars ∈ Array(0..255), charCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where 2 * charCount <= len(chars) ensure chars' == chars { host expr call WsWriteChars stdcall lib "webservices" }
     pub fn WsWriteCharsUtf8(writer ∈ WS_XML_WRITER, bytes ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(bytes) <= 2^32-1 ensure bytes' == bytes { host expr call WsWriteCharsUtf8(writer, bytes, len(bytes), error) stdcall lib "webservices" }
     pub fn WsWriteBytes(writer ∈ WS_XML_WRITER, bytes ∈ Array(0..255), error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where len(bytes) <= 2^32-1 ensure bytes' == bytes { host expr call WsWriteBytes(writer, bytes, len(bytes), error) stdcall lib "webservices" }
     pub fn WsWriteEndElement(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteEndElement stdcall lib "webservices" }
@@ -128,6 +130,7 @@ module windows/webservices {
     pub fn WsWriteEndCData(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsWriteEndCData stdcall lib "webservices" }
     pub fn WsGetWriterPosition(writer ∈ WS_XML_WRITER, error ∈ Option(WS_ERROR)) (nodePosition ∈ WS_XML_NODE_POSITION, r ∈ winnt.HRESULT) { host expr call WsGetWriterPosition(writer, &nodePosition, error) stdcall lib "webservices" }
     pub fn WsMoveWriter(writer ∈ WS_XML_WRITER, moveTo ∈ WS_MOVE_TO, error ∈ Option(WS_ERROR)) (found ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call WsMoveWriter(writer, moveTo, &found, error) stdcall lib "webservices" }
+    pub fn WsVerifyXmlNCName(ncNameChars ∈ Array(0..255), ncNameCharCount ∈ minwindef.ULONG, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) where 2 * ncNameCharCount <= len(ncNameChars) ensure ncNameChars' == ncNameChars { host expr call WsVerifyXmlNCName stdcall lib "webservices" }
     pub fn WsReadQualifiedName(reader ∈ WS_XML_READER, heap ∈ WS_HEAP, error ∈ Option(WS_ERROR)) (prefix ∈ WS_XML_STRING, localName ∈ WS_XML_STRING, ns ∈ WS_XML_STRING, r ∈ winnt.HRESULT) { host expr call WsReadQualifiedName(reader, heap, &prefix, &localName, &ns, error) stdcall lib "webservices" }
     pub fn WsCopyNode(writer ∈ WS_XML_WRITER, reader ∈ WS_XML_READER, error ∈ Option(WS_ERROR)) (r ∈ winnt.HRESULT) { host expr call WsCopyNode stdcall lib "webservices" }
     pub fn WsCreateChannel(channelType ∈ WS_CHANNEL_TYPE, channelBinding ∈ WS_CHANNEL_BINDING, properties ∈ Option(ptr), propertyCount ∈ minwindef.ULONG, securityDescription ∈ Option(ptr), error ∈ Option(WS_ERROR)) (channel ∈ Option(WS_CHANNEL), r ∈ winnt.HRESULT) where propertyCount == 0 { host expr call WsCreateChannel(channelType, channelBinding, properties, propertyCount, securityDescription, &channel, error) stdcall lib "webservices" }
@@ -1090,8 +1093,6 @@ module windows/webservices {
     pub WS_TCP_SSPI_USERNAME_SECURITY_CONTEXT_BINDING_TEMPLATE_TYPE = 12
     pub WS_TCP_SSPI_KERBEROS_APREQ_SECURITY_CONTEXT_BINDING_TEMPLATE_TYPE = 13
 }
-// left out, SAL says _Outptr_result_bytebuffer_ of a pointer, and no more: WsAlloc, WsWriteXmlBufferToBytes
-// left out, UTF-16 text: WsReadChars, WsTrimXmlWhitespace, WsVerifyXmlNCName, WsWriteChars
 // left out, WS_ASYNC_STATE: it holds an address, and a program has none to give: WsAsyncExecute
 // left out, WS_ATTRIBUTE_DESCRIPTION: it holds an address, and a program has none to give: WsReadAttribute, WsWriteAttribute
 // left out, WS_ELEMENT_DESCRIPTION: it holds an address, and a program has none to give: WsAddCustomHeader, WsGetCustomHeader, WsReadBody, WsReadElement, WsWriteBody, WsWriteElement
@@ -1109,5 +1110,5 @@ module windows/webservices {
 // left out, WS_XML_TEXT: it is the head of a longer one, which the host reads past it: WsWriteText
 // left out, a pointer to what the header does not say: WsCreateServiceProxyFromTemplate
 // left out, a table of addresses: WsReceiveMessage
-// left out, an address answered through a pointer: WsGetDictionary, WsGetMissingMetadataDocumentAddress, WsGetReaderNode
+// left out, an address answered through a pointer: WsAlloc, WsGetDictionary, WsGetMissingMetadataDocumentAddress, WsGetReaderNode, WsTrimXmlWhitespace, WsWriteXmlBufferToBytes
 // left out, it is given a function, and SAL does not say until when the host calls it: WsPullBytes, WsPushBytes, WsRegisterOperationForCancel, WsStartReaderCanonicalization, WsStartWriterCanonicalization

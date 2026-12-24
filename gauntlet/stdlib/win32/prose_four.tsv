@@ -1,0 +1,26 @@
+# The fourth stage (gauntlet/results/winfour-2026-12-24.md): what a person read of what the header left unsaid. The words are prose.tsv's.
+wtypes.BSTR	handle		oleauto.h, SysAllocString's page: a BSTR has its length in the four bytes before its first character, so no table of a program's is one
+shlwapi.StrTrimA	within	psz	its page: it removes leading and trailing characters
+shlwapi.PathMakePrettyA	within	pszPath	its page: it converts a path to lowercase; measured in UTF-8, a letter whose small form is longer is let be
+shlwapi.PathParseIconLocationA	within	pszIconFile	its page: what is left is the path, the comma and the index taken away
+shlwapi.PathRemoveArgsA	within	pszPath	its page: it removes any arguments
+shlwapi.PathRemoveBackslashA	within	pszPath	its page: it removes the trailing backslash
+shlwapi.PathRemoveBlanksA	within	pszPath	its page: it removes leading and trailing spaces
+shlwapi.PathRemoveExtensionA	within	pszPath	its page: it removes the extension
+shlwapi.PathRemoveFileSpecA	within	pszPath	its page: it removes the trailing file name and backslash
+shlwapi.PathStripPathA	within	pszPath	its page: it removes the path portion
+shlwapi.PathStripToRootA	within	pszPath	its page: it removes all but the root
+shlwapi.PathUnquoteSpacesA	within	lpsz	its page: it removes quotes from the beginning and end
+shlwapi.PathUndecorateA	within	pszPath	its page: it removes the decoration, brackets with digits
+shlwapi.UrlUnescapeA	within	pszUrl	its page: %xx, three bytes, becomes the byte or fewer
+shlwapi.SHStripMneumonicA	within	pszMenu	its page: it strips the mnemonic marker
+winuser.CharLowerA	within	lpsz	its page: it converts in place; measured in UTF-8, where a small letter is longer it writes over the text's zero, and nothing past it
+winuser.CharUpperA	within	lpsz	its page: it converts in place; measured as CharLowerA is
+shlobj_core.PathCleanupSpec	is	pszSpec _Inout_updates_z_(260)	its page: "this buffer should be at least MAX_PATH characters in length"
+shlobj_core.SHValidateUNC	within	pszFile	its page: the UNC path is changed to the local drive it is mapped to, which is shorter
+clfsw32.GetLogContainerName	is	pwstrContainerName _Out_writes_(cLenContainerName)	its page: a buffer to receive the path, of cLenContainerName characters
+processthreadsapi.CreateProcessA	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+processthreadsapi.CreateProcessAsUserA	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+processthreadsapi.CreateProcessAsUserW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+winbase.CreateProcessWithLogonW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"
+winbase.CreateProcessWithTokenW	within	lpCommandLine	its page: what it may write into the string is a terminating null, "to separate the file name from the arguments"

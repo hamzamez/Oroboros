@@ -21,6 +21,8 @@ module windows/winsvc {
     pub set SERVICE_DIRECTORY_TYPE = -2^31..2^31-1
     pub set SERVICE_NOTIFY_2A = record { dwVersion ∈ minwindef.DWORD, pfnNotifyCallback ∈ basetsd.ULONG_PTR, pContext ∈ basetsd.ULONG_PTR, dwNotificationStatus ∈ minwindef.DWORD, ServiceStatus ∈ SERVICE_STATUS_PROCESS, dwNotificationTriggered ∈ minwindef.DWORD, pszServiceNames ∈ basetsd.ULONG_PTR }
     repr SERVICE_NOTIFY_2A c(dwVersion, pfnNotifyCallback, pContext, dwNotificationStatus, ServiceStatus, dwNotificationTriggered, pszServiceNames)
+    pub set SERVICE_NOTIFY_2W = record { dwVersion ∈ minwindef.DWORD, pfnNotifyCallback ∈ basetsd.ULONG_PTR, pContext ∈ basetsd.ULONG_PTR, dwNotificationStatus ∈ minwindef.DWORD, ServiceStatus ∈ SERVICE_STATUS_PROCESS, dwNotificationTriggered ∈ minwindef.DWORD, pszServiceNames ∈ basetsd.ULONG_PTR }
+    repr SERVICE_NOTIFY_2W c(dwVersion, pfnNotifyCallback, pContext, dwNotificationStatus, ServiceStatus, dwNotificationTriggered, pszServiceNames)
     pub set SERVICE_REGISTRY_STATE_TYPE = -2^31..2^31-1
     pub set SERVICE_SHARED_DIRECTORY_TYPE = -2^31..2^31-1
     pub set SERVICE_SHARED_REGISTRY_STATE_TYPE = -2^31..2^31-1
@@ -31,6 +33,8 @@ module windows/winsvc {
     repr SERVICE_STATUS_PROCESS c(dwServiceType, dwCurrentState, dwControlsAccepted, dwWin32ExitCode, dwServiceSpecificExitCode, dwCheckPoint, dwWaitHint, dwProcessId, dwServiceFlags)
     pub set SERVICE_TABLE_ENTRYA = record { lpServiceName ∈ basetsd.ULONG_PTR, lpServiceProc ∈ basetsd.ULONG_PTR }
     repr SERVICE_TABLE_ENTRYA c(lpServiceName, lpServiceProc)
+    pub set SERVICE_TABLE_ENTRYW = record { lpServiceName ∈ basetsd.ULONG_PTR, lpServiceProc ∈ basetsd.ULONG_PTR }
+    repr SERVICE_TABLE_ENTRYW c(lpServiceName, lpServiceProc)
     pub fn ChangeServiceConfigA(hService ∈ SC_HANDLE, dwServiceType ∈ minwindef.DWORD, dwStartType ∈ minwindef.DWORD, dwErrorControl ∈ minwindef.DWORD, lpBinaryPathName ∈ String, lpLoadOrderGroup ∈ String, lpDependencies ∈ String, lpServiceStartName ∈ String, lpPassword ∈ String, lpDisplayName ∈ String) (lpdwTagId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(lpBinaryPathName) && nulfree(lpLoadOrderGroup) && nulfree(lpDependencies) && nulfree(lpServiceStartName) && nulfree(lpPassword) && nulfree(lpDisplayName) { host expr call ChangeServiceConfigA(hService, dwServiceType, dwStartType, dwErrorControl, lpBinaryPathName, lpLoadOrderGroup, &lpdwTagId, lpDependencies, lpServiceStartName, lpPassword, lpDisplayName) stdcall lib "advapi32" }
     pub fn ChangeServiceConfigA_null(hService ∈ SC_HANDLE, dwServiceType ∈ minwindef.DWORD, dwStartType ∈ minwindef.DWORD, dwErrorControl ∈ minwindef.DWORD) (lpdwTagId ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call ChangeServiceConfigA(hService, dwServiceType, dwStartType, dwErrorControl, NULL, NULL, &lpdwTagId, NULL, NULL, NULL, NULL) stdcall lib "advapi32" }
     pub fn ChangeServiceConfig2A(hService ∈ SC_HANDLE, dwInfoLevel ∈ minwindef.DWORD, lpInfo ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call ChangeServiceConfig2A stdcall lib "advapi32" }
@@ -74,9 +78,11 @@ module windows/winsvc {
     pub fn UnlockServiceDatabase(ScLock ∈ SC_LOCK) (r ∈ minwindef.BOOL) { host expr call UnlockServiceDatabase stdcall lib "advapi32" }
     pub fn WaitServiceState(hService ∈ SC_HANDLE, dwNotify ∈ minwindef.DWORD, dwTimeout ∈ minwindef.DWORD, hCancelEvent ∈ Option(winnt.HANDLE)) (r ∈ minwindef.DWORD) { host expr call WaitServiceState stdcall lib "advapi32" }
     pub fn GetServiceRegistryStateKey(ServiceStatusHandle ∈ SERVICE_STATUS_HANDLE, StateType ∈ SERVICE_REGISTRY_STATE_TYPE, AccessMask ∈ minwindef.DWORD) (ServiceStateKey ∈ Option(minwindef.HKEY), r ∈ minwindef.DWORD) { host expr call GetServiceRegistryStateKey(ServiceStatusHandle, StateType, AccessMask, &ServiceStateKey) stdcall lib "api-ms-win-service-core-l1-1-3" }
-    pub fn GetServiceDirectory(hServiceStatus ∈ SERVICE_STATUS_HANDLE, eDirectoryType ∈ SERVICE_DIRECTORY_TYPE, lpPathBuffer ∈ Option(ptr), cchPathBufferLength ∈ minwindef.DWORD) (lpcchRequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where cchPathBufferLength == 0 { host expr call GetServiceDirectory(hServiceStatus, eDirectoryType, lpPathBuffer, cchPathBufferLength, &lpcchRequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-4" }
+    pub fn GetServiceDirectory(hServiceStatus ∈ SERVICE_STATUS_HANDLE, eDirectoryType ∈ SERVICE_DIRECTORY_TYPE, lpPathBuffer ∈ Array(0..255) inout, cchPathBufferLength ∈ minwindef.DWORD) (lpcchRequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where 2 * cchPathBufferLength <= len(lpPathBuffer) { host expr call GetServiceDirectory(hServiceStatus, eDirectoryType, lpPathBuffer, cchPathBufferLength, &lpcchRequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-4" }
+    pub fn GetServiceDirectory_null(hServiceStatus ∈ SERVICE_STATUS_HANDLE, eDirectoryType ∈ SERVICE_DIRECTORY_TYPE, cchPathBufferLength ∈ minwindef.DWORD) (lpcchRequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where cchPathBufferLength == 0 { host expr call GetServiceDirectory(hServiceStatus, eDirectoryType, NULL, cchPathBufferLength, &lpcchRequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-4" }
     pub fn GetSharedServiceRegistryStateKey(ServiceHandle ∈ SC_HANDLE, StateType ∈ SERVICE_SHARED_REGISTRY_STATE_TYPE, AccessMask ∈ minwindef.DWORD) (ServiceStateKey ∈ Option(minwindef.HKEY), r ∈ minwindef.DWORD) { host expr call GetSharedServiceRegistryStateKey(ServiceHandle, StateType, AccessMask, &ServiceStateKey) stdcall lib "api-ms-win-service-core-l1-1-5" }
-    pub fn GetSharedServiceDirectory(ServiceHandle ∈ SC_HANDLE, DirectoryType ∈ SERVICE_SHARED_DIRECTORY_TYPE, PathBuffer ∈ Option(ptr), PathBufferLength ∈ minwindef.DWORD) (RequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where PathBufferLength == 0 { host expr call GetSharedServiceDirectory(ServiceHandle, DirectoryType, PathBuffer, PathBufferLength, &RequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-5" }
+    pub fn GetSharedServiceDirectory(ServiceHandle ∈ SC_HANDLE, DirectoryType ∈ SERVICE_SHARED_DIRECTORY_TYPE, PathBuffer ∈ Array(0..255) inout, PathBufferLength ∈ minwindef.DWORD) (RequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where 2 * PathBufferLength <= len(PathBuffer) { host expr call GetSharedServiceDirectory(ServiceHandle, DirectoryType, PathBuffer, PathBufferLength, &RequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-5" }
+    pub fn GetSharedServiceDirectory_null(ServiceHandle ∈ SC_HANDLE, DirectoryType ∈ SERVICE_SHARED_DIRECTORY_TYPE, PathBufferLength ∈ minwindef.DWORD) (RequiredBufferLength ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where PathBufferLength == 0 { host expr call GetSharedServiceDirectory(ServiceHandle, DirectoryType, NULL, PathBufferLength, &RequiredBufferLength) stdcall lib "api-ms-win-service-core-l1-1-5" }
     pub SC_GROUP_IDENTIFIERW = 43
     pub SC_GROUP_IDENTIFIERA = 43
     pub SC_GROUP_IDENTIFIER = 43
@@ -257,8 +263,10 @@ module windows/winsvc {
     pub ServiceSharedDirectoryPersistentState = 0
 }
 // left out, SERVICE_NOTIFY_2A: it holds an address, and a program has none to give: NotifyServiceStatusChangeA
+// left out, SERVICE_NOTIFY_2W: it holds an address, and a program has none to give: NotifyServiceStatusChangeW
 // left out, SERVICE_TABLE_ENTRYA: it holds an address, and a program has none to give: StartServiceCtrlDispatcherA
-// left out, a pointer to what the header does not say: ControlServiceExA
+// left out, SERVICE_TABLE_ENTRYW: it holds an address, and a program has none to give: StartServiceCtrlDispatcherW
+// left out, a pointer to what the header does not say: ControlServiceExA, ControlServiceExW
 // left out, an address answered through a pointer: QueryServiceDynamicInformation
-// left out, it is given a function, and SAL does not say until when the host calls it: RegisterServiceCtrlHandlerA, RegisterServiceCtrlHandlerExA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChangeServiceConfig2W, ChangeServiceConfigW, ControlServiceExW, CreateServiceW, EnumDependentServicesW, EnumServicesStatusExW, EnumServicesStatusW, GetServiceDisplayNameW, GetServiceKeyNameW, NotifyServiceStatusChangeW, OpenSCManagerW, OpenServiceW, QueryServiceConfig2W, QueryServiceConfigW, QueryServiceLockStatusW, RegisterServiceCtrlHandlerExW, RegisterServiceCtrlHandlerW, StartServiceCtrlDispatcherW, StartServiceW
+// left out, it is given a function, and SAL does not say until when the host calls it: RegisterServiceCtrlHandlerA, RegisterServiceCtrlHandlerExA, RegisterServiceCtrlHandlerExW, RegisterServiceCtrlHandlerW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChangeServiceConfig2W, ChangeServiceConfigW, CreateServiceW, EnumDependentServicesW, EnumServicesStatusExW, EnumServicesStatusW, GetServiceDisplayNameW, GetServiceKeyNameW, OpenSCManagerW, OpenServiceW, QueryServiceConfig2W, QueryServiceConfigW, QueryServiceLockStatusW, StartServiceW

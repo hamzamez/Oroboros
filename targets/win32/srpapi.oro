@@ -10,11 +10,14 @@ module windows/srpapi {
     pub set PSRP_REQUEST = host "_SRP_REQUEST*"
     pub set SRPHOSTING_TYPE = -2^31..2^31-1
     pub set SRPHOSTING_VERSION = -2^31..2^31-1
+    pub fn SrpCreateThreadNetworkContext(enterpriseId ∈ Array(0..255)) (threadNetworkContext ∈ HTHREAD_NETWORK_CONTEXT, r ∈ winnt.HRESULT) where len(enterpriseId) >= 2 && len(enterpriseId) % 2 == 0 && enterpriseId[len(enterpriseId)-1] == 0 && enterpriseId[len(enterpriseId)-2] == 0 ensure enterpriseId' == enterpriseId { host expr call SrpCreateThreadNetworkContext(enterpriseId, &threadNetworkContext) stdcall lib "srpapi" }
     pub fn SrpCloseThreadNetworkContext(threadNetworkContext ∈ HTHREAD_NETWORK_CONTEXT inout) (r ∈ winnt.HRESULT) { host expr call SrpCloseThreadNetworkContext(&threadNetworkContext) stdcall lib "srpapi" }
-    pub fn SrpSetTokenEnterpriseId(tokenHandle ∈ winnt.HANDLE, enterpriseId ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SrpSetTokenEnterpriseId stdcall lib "srpapi" }
+    pub fn SrpSetTokenEnterpriseId(tokenHandle ∈ winnt.HANDLE, enterpriseId ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(enterpriseId) >= 2 && len(enterpriseId) % 2 == 0 && enterpriseId[len(enterpriseId)-1] == 0 && enterpriseId[len(enterpriseId)-2] == 0 ensure enterpriseId' == enterpriseId { host expr call SrpSetTokenEnterpriseId stdcall lib "srpapi" }
+    pub fn SrpSetTokenEnterpriseId_null(tokenHandle ∈ winnt.HANDLE) (r ∈ winnt.HRESULT) { host expr call SrpSetTokenEnterpriseId(tokenHandle, NULL) stdcall lib "srpapi" }
     pub fn SrpGetEnterpriseIds(tokenHandle ∈ winnt.HANDLE, numberOfBytes ∈ minwindef.ULONG inout, enterpriseIds ∈ Array(0..255) inout) (enterpriseIdCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where numberOfBytes <= len(enterpriseIds) { host expr call SrpGetEnterpriseIds(tokenHandle, &numberOfBytes, enterpriseIds, &enterpriseIdCount) stdcall lib "srpapi" }
     pub fn SrpGetEnterpriseIds_null(tokenHandle ∈ winnt.HANDLE, numberOfBytes ∈ minwindef.ULONG inout) (enterpriseIdCount ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where numberOfBytes == 0 { host expr call SrpGetEnterpriseIds(tokenHandle, &numberOfBytes, NULL, &enterpriseIdCount) stdcall lib "srpapi" }
-    pub fn SrpEnablePermissiveModeFileEncryption(enterpriseId ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call SrpEnablePermissiveModeFileEncryption stdcall lib "srpapi" }
+    pub fn SrpEnablePermissiveModeFileEncryption(enterpriseId ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(enterpriseId) >= 2 && len(enterpriseId) % 2 == 0 && enterpriseId[len(enterpriseId)-1] == 0 && enterpriseId[len(enterpriseId)-2] == 0 ensure enterpriseId' == enterpriseId { host expr call SrpEnablePermissiveModeFileEncryption stdcall lib "srpapi" }
+    pub fn SrpEnablePermissiveModeFileEncryption_null() (r ∈ winnt.HRESULT) { host expr call SrpEnablePermissiveModeFileEncryption(NULL) stdcall lib "srpapi" }
     pub fn SrpDisablePermissiveModeFileEncryption() (r ∈ winnt.HRESULT) { host expr call SrpDisablePermissiveModeFileEncryption stdcall lib "srpapi" }
     pub fn SrpGetEnterprisePolicy(tokenHandle ∈ winnt.HANDLE) (policyFlags ∈ ENTERPRISE_DATA_POLICIES, r ∈ winnt.HRESULT) { host expr call SrpGetEnterprisePolicy(tokenHandle, &policyFlags) stdcall lib "srpapi" }
     pub fn SrpIsTokenService(TokenHandle ∈ winnt.HANDLE) (IsTokenService ∈ winnt.BOOLEAN, r ∈ bcrypt.NTSTATUS) { host expr call SrpIsTokenService(TokenHandle, &IsTokenService) lib "srpapi" }
@@ -30,5 +33,4 @@ module windows/srpapi {
     pub SRPHOSTING_VERSION1 = 1
 }
 // left out, PACKAGE_ID: it holds an address, and a program has none to give: SrpDoesPolicyAllowAppExecution
-// left out, UTF-16 text: SrpCreateThreadNetworkContext
 // left out, a pointer to what the header does not say: SrpHostingInitialize

@@ -34,6 +34,7 @@ module windows/winddi {
     pub fn EngDeleteClip_pco(pco ∈ CLIPOBJ) () { host stmt call EngDeleteClip(&pco) stdcall lib "gdi32" }
     pub fn HT_Get8BPPFormatPalette(RedGamma ∈ minwindef.USHORT, GreenGamma ∈ minwindef.USHORT, BlueGamma ∈ minwindef.USHORT) (pPaletteEntry ∈ wingdi.PALETTEENTRY, r ∈ winnt.LONG) { host expr call HT_Get8BPPFormatPalette(&pPaletteEntry, RedGamma, GreenGamma, BlueGamma) stdcall lib "gdi32" }
     pub fn HT_Get8BPPMaskPalette(Use8BPPMaskPal ∈ minwindef.BOOL, CMYMask ∈ minwindef.BYTE, RedGamma ∈ minwindef.USHORT, GreenGamma ∈ minwindef.USHORT, BlueGamma ∈ minwindef.USHORT) (pPaletteEntry ∈ wingdi.PALETTEENTRY, r ∈ winnt.LONG) { host expr call HT_Get8BPPMaskPalette(&pPaletteEntry, Use8BPPMaskPal, CMYMask, RedGamma, GreenGamma, BlueGamma) stdcall lib "gdi32" }
+    pub fn EngLoadModule(pwsz ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(pwsz) >= 2 && len(pwsz) % 2 == 0 && pwsz[len(pwsz)-1] == 0 && pwsz[len(pwsz)-2] == 0 ensure pwsz' == pwsz { host expr call EngLoadModule stdcall lib "gdi32" niche NULL }
     pub fn EngFreeModule(h ∈ winnt.HANDLE) () { host stmt call EngFreeModule stdcall lib "gdi32" }
     pub fn EngCreateSemaphore() (r ∈ Option(HSEMAPHORE)) { host expr call EngCreateSemaphore stdcall lib "gdi32" niche NULL }
     pub fn EngAcquireSemaphore(hsem ∈ HSEMAPHORE) () { host stmt call EngAcquireSemaphore stdcall lib "gdi32" }
@@ -618,6 +619,5 @@ module windows/winddi {
 // left out, FONTOBJ: it holds an address, and a program has none to give: FONTOBJ_pifi, FONTOBJ_pxoGetXform
 // left out, SAL says _GrouP_ of a pointer, and no more: EngCreateBitmap, EngCreatePalette, EngUnlockSurface
 // left out, SURFOBJ: it holds an address, and a program has none to give: EngBitBlt, EngTransparentBlt
-// left out, UTF-16 text: EngLoadModule
 // left out, a pointer whose direction the header does not say: BRUSHOBJ_hGetColorTransform, BRUSHOBJ_pvAllocRbrush, BRUSHOBJ_pvGetRbrush, BRUSHOBJ_ulGetBrushColor, CLIPOBJ_bEnum, CLIPOBJ_cEnumStart, CLIPOBJ_ppoGetPath, EngAlphaBlend, EngCheckAbort, EngCopyBits, EngDeletePath, EngEraseSurface, EngFillPath, EngGradientFill, EngLineTo, EngPaint, EngPlgBlt, EngStretchBlt, EngStretchBltROP, EngStrokeAndFillPath, EngStrokePath, EngTextOut, FONTOBJ_cGetAllGlyphHandles, FONTOBJ_cGetGlyphs, FONTOBJ_pQueryGlyphAttrs, FONTOBJ_pfdg, FONTOBJ_pvTrueTypeFontFile, FONTOBJ_vGetInfo, PATHOBJ_bEnum, PATHOBJ_bEnumClipLines, PATHOBJ_vEnumStart, PATHOBJ_vEnumStartClipLines, PATHOBJ_vGetBounds, STROBJ_bEnum, STROBJ_bEnumPositionsOnly, STROBJ_bGetAdvanceWidths, STROBJ_dwGetCodePage, STROBJ_vEnumStart, XFORMOBJ_bApplyXform, XLATEOBJ_cGetPalette, XLATEOBJ_hGetColorTransform, XLATEOBJ_iXlate, XLATEOBJ_piVector
 // left out, it answers an address: EngComputeGlyphSet, EngCreateClip, EngFindResource, EngGetDriverName, EngGetPrinterDataFileName, EngLockSurface

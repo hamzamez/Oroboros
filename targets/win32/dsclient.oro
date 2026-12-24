@@ -4,9 +4,13 @@ module windows/dsclient {
     use windows/basetsd
     use windows/minwindef
     use windows/windef
+    use windows/winnt
     pub set DSBROWSEINFOA = record { hwndOwner ∈ Option(windef.HWND), pszCaption ∈ basetsd.ULONG_PTR, pszTitle ∈ basetsd.ULONG_PTR, pszRoot ∈ basetsd.ULONG_PTR, pszPath ∈ basetsd.ULONG_PTR, cchPath ∈ minwindef.ULONG, dwFlags ∈ minwindef.DWORD, pfnCallback ∈ basetsd.ULONG_PTR, lParam ∈ minwindef.LPARAM, dwReturnFormat ∈ minwindef.DWORD, pUserName ∈ basetsd.ULONG_PTR, pPassword ∈ basetsd.ULONG_PTR, pszObjectClass ∈ basetsd.ULONG_PTR, cchObjectClass ∈ minwindef.ULONG }
     repr DSBROWSEINFOA c(cbStruct ∈ minwindef.DWORD = size, hwndOwner, pszCaption, pszTitle, pszRoot, pszPath, cchPath, dwFlags, pfnCallback, lParam, dwReturnFormat, pUserName, pPassword, pszObjectClass, cchObjectClass)
+    pub set DSBROWSEINFOW = record { hwndOwner ∈ Option(windef.HWND), pszCaption ∈ basetsd.ULONG_PTR, pszTitle ∈ basetsd.ULONG_PTR, pszRoot ∈ basetsd.ULONG_PTR, pszPath ∈ basetsd.ULONG_PTR, cchPath ∈ minwindef.ULONG, dwFlags ∈ minwindef.DWORD, pfnCallback ∈ basetsd.ULONG_PTR, lParam ∈ minwindef.LPARAM, dwReturnFormat ∈ minwindef.DWORD, pUserName ∈ basetsd.ULONG_PTR, pPassword ∈ basetsd.ULONG_PTR, pszObjectClass ∈ basetsd.ULONG_PTR, cchObjectClass ∈ minwindef.ULONG }
+    repr DSBROWSEINFOW c(cbStruct ∈ minwindef.DWORD = size, hwndOwner, pszCaption, pszTitle, pszRoot, pszPath, cchPath, dwFlags, pfnCallback, lParam, dwReturnFormat, pUserName, pPassword, pszObjectClass, cchObjectClass)
+    pub fn DsGetIcon(dwFlags ∈ minwindef.DWORD, pszObjectClass ∈ Array(0..255), cxImage ∈ minwindef.INT, cyImage ∈ minwindef.INT) (r ∈ Option(windef.HICON)) where len(pszObjectClass) >= 2 && len(pszObjectClass) % 2 == 0 && pszObjectClass[len(pszObjectClass)-1] == 0 && pszObjectClass[len(pszObjectClass)-2] == 0 ensure pszObjectClass' == pszObjectClass { host expr call DsGetIcon stdcall lib "dsuiext" niche NULL }
+    pub fn DsGetFriendlyClassName(pszObjectClass ∈ Array(0..255), pszBuffer ∈ Array(0..255) inout, cchBuffer ∈ minwindef.UINT) (r ∈ winnt.HRESULT) where len(pszObjectClass) >= 2 && len(pszObjectClass) % 2 == 0 && pszObjectClass[len(pszObjectClass)-1] == 0 && pszObjectClass[len(pszObjectClass)-2] == 0 && 2 * cchBuffer <= len(pszBuffer) ensure pszObjectClass' == pszObjectClass { host expr call DsGetFriendlyClassName stdcall lib "dsuiext" }
 }
 // left out, DSBROWSEINFOA: it holds an address, and a program has none to give: DsBrowseForContainerA
-// left out, UTF-16 text: DsGetFriendlyClassName, DsGetIcon
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsBrowseForContainerW
+// left out, DSBROWSEINFOW: it holds an address, and a program has none to give: DsBrowseForContainerW

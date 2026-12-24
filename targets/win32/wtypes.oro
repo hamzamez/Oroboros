@@ -4,6 +4,7 @@ module windows/wtypes {
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
+    pub set BSTR = host "BSTR__*"
     pub set CLIPFORMAT = 0..2^16-1
     pub set CY = -2^63..2^63-1
     pub set DECIMAL = record { wReserved ∈ minwindef.USHORT, signscale ∈ minwindef.USHORT, Hi32 ∈ minwindef.ULONG, Lo64 ∈ winnt.ULONGLONG }

@@ -26,6 +26,6 @@ module windows/dsparse {
     pub DS_MANGLE_OBJECT_RDN_FOR_DELETION = 1
     pub DS_MANGLE_OBJECT_RDN_FOR_NAME_CONFLICT = 2
 }
-// left out, UTF-16 text: DsCrackSpn3W, DsCrackSpn4W
 // left out, an address answered through a pointer: DsGetRdnW
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsCrackSpn2W, DsCrackSpnW, DsCrackUnquotedMangledRdnW, DsIsMangledDnW, DsIsMangledRdnValueW, DsMakeSpnW, DsQuoteRdnValueW, DsUnquoteRdnValueW
+// left out, the header says IN or OUT of it, and not that it is one: DsCrackSpn3W, DsCrackSpn4W

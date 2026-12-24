@@ -1,0 +1,12 @@
+// hlink.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/hlink.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/hlink {
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    pub fn HlinkSetSpecialReference(uReference ∈ minwindef.ULONG, pwzReference ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzReference) >= 2 && len(pwzReference) % 2 == 0 && pwzReference[len(pwzReference)-1] == 0 && pwzReference[len(pwzReference)-2] == 0 ensure pwzReference' == pwzReference { host expr call HlinkSetSpecialReference stdcall lib "hlink" }
+    pub fn HlinkIsShortcut(pwzFileName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwzFileName) >= 2 && len(pwzFileName) % 2 == 0 && pwzFileName[len(pwzFileName)-1] == 0 && pwzFileName[len(pwzFileName)-2] == 0 ensure pwzFileName' == pwzFileName { host expr call HlinkIsShortcut stdcall lib "hlink" }
+}
+// left out, a COM interface: HlinkClone, HlinkCreateBrowseContext, HlinkCreateExtensionServices, HlinkCreateFromData, HlinkCreateFromMoniker, HlinkCreateFromString, HlinkCreateShortcut, HlinkCreateShortcutFromMoniker, HlinkNavigate, HlinkNavigateToStringReference, HlinkOnNavigate, HlinkOnRenameDocument, HlinkPreprocessMoniker, HlinkQueryCreateFromData, HlinkResolveShortcut, HlinkUpdateStackItem, OleSaveToStreamEx
+// left out, a pointer whose direction the header does not say: HlinkParseDisplayName, HlinkResolveMonikerForData, HlinkResolveShortcutToMoniker, HlinkResolveStringForData
+// left out, an address answered through a pointer: HlinkCreateShortcutFromString, HlinkGetSpecialReference, HlinkGetValueFromParams, HlinkResolveShortcutToString, HlinkTranslateURL

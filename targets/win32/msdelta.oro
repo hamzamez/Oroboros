@@ -67,6 +67,6 @@ module windows/msdelta {
     pub DELTA_CLI4_FLAGS_ARM64 = 31465534
     pub DELTA_MAX_HASH_SIZE = 32
 }
-// left out, DELTA_INPUT: it holds a union no one member of which says it whole: ApplyDeltaB, ApplyDeltaGetReverseB, ApplyDeltaProvidedB, CreateDeltaA, CreateDeltaB, DeltaNormalizeProvidedB, GetDeltaInfoB, GetDeltaSignatureB
+// left out, DELTA_INPUT: it holds a union no one member of which says it whole: ApplyDeltaB, ApplyDeltaGetReverseB, ApplyDeltaProvidedB, CreateDeltaA, CreateDeltaB, CreateDeltaW, DeltaNormalizeProvidedB, GetDeltaInfoB, GetDeltaSignatureB
 // left out, a pointer to what the header does not say: DeltaFree
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ApplyDeltaW, CreateDeltaW, GetDeltaInfoW, GetDeltaSignatureW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ApplyDeltaW, GetDeltaInfoW, GetDeltaSignatureW

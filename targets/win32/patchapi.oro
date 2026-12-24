@@ -83,5 +83,6 @@ module windows/patchapi {
 }
 // left out, PATCH_OLD_FILE_INFO_A: it holds an address, and a program has none to give: CreatePatchFileExA
 // left out, PATCH_OLD_FILE_INFO_H: it holds an address, and a program has none to give: CreatePatchFileByHandlesEx
+// left out, PATCH_OLD_FILE_INFO_W: it holds an address, and a program has none to give: CreatePatchFileExW
 // left out, an address answered through a pointer: ApplyPatchToFileByBuffers
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ApplyPatchToFileExW, ApplyPatchToFileW, CreatePatchFileExW, CreatePatchFileW, ExtractPatchHeaderToFileW, GetFilePatchSignatureW, TestApplyPatchToFileW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ApplyPatchToFileExW, ApplyPatchToFileW, CreatePatchFileW, ExtractPatchHeaderToFileW, GetFilePatchSignatureW, TestApplyPatchToFileW

@@ -7,6 +7,7 @@
 module windows/iphlpapi {
     use windows/basetsd
     use windows/ifdef
+    use windows/ifmib
     use windows/ipexport
     use windows/ipmib
     use windows/iprtrmib
@@ -26,6 +27,7 @@ module windows/iphlpapi {
     pub set INTERFACE_TIMESTAMP_CAPABILITIES = record { HardwareClockFrequencyHz ∈ basetsd.ULONG64, SupportsCrossTimestamp ∈ winnt.BOOLEAN, HardwareCapabilities ∈ INTERFACE_HARDWARE_TIMESTAMP_CAPABILITIES, SoftwareCapabilities ∈ INTERFACE_SOFTWARE_TIMESTAMP_CAPABILITIES }
     repr INTERFACE_TIMESTAMP_CAPABILITIES c(HardwareClockFrequencyHz, SupportsCrossTimestamp, HardwareCapabilities, SoftwareCapabilities)
     pub fn GetNumberOfInterfaces() (pdwNumIf ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetNumberOfInterfaces(&pdwNumIf) stdcall lib "iphlpapi" }
+    pub fn GetIfEntry(pIfRow ∈ ifmib.MIB_IFROW inout) (r ∈ minwindef.DWORD) { host expr call GetIfEntry(&pIfRow) stdcall lib "iphlpapi" }
     pub fn GetIfTable(pIfTable ∈ Array(0..255) inout, pdwSize ∈ minwindef.ULONG inout, bOrder ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where pdwSize <= len(pIfTable) { host expr call GetIfTable(pIfTable, &pdwSize, bOrder) stdcall lib "iphlpapi" }
     pub fn GetIfTable_null(pdwSize ∈ minwindef.ULONG inout, bOrder ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where pdwSize == 0 { host expr call GetIfTable(NULL, &pdwSize, bOrder) stdcall lib "iphlpapi" }
     pub fn GetIpAddrTable(pIpAddrTable ∈ Array(0..255) inout, pdwSize ∈ minwindef.ULONG inout, bOrder ∈ minwindef.BOOL) (r ∈ minwindef.DWORD) where pdwSize <= len(pIpAddrTable) { host expr call GetIpAddrTable(pIpAddrTable, &pdwSize, bOrder) stdcall lib "iphlpapi" }
@@ -74,6 +76,7 @@ module windows/iphlpapi {
     pub fn GetUdpStatisticsEx(Family ∈ minwindef.ULONG) (Statistics ∈ udpmib.MIB_UDPSTATS, r ∈ minwindef.ULONG) { host expr call GetUdpStatisticsEx(&Statistics, Family) stdcall lib "iphlpapi" }
     pub fn GetTcpStatisticsEx2(Family ∈ minwindef.ULONG) (Statistics ∈ tcpmib.MIB_TCPSTATS2, r ∈ minwindef.ULONG) { host expr call GetTcpStatisticsEx2(&Statistics, Family) stdcall lib "iphlpapi" }
     pub fn GetUdpStatisticsEx2(Family ∈ minwindef.ULONG) (Statistics ∈ udpmib.MIB_UDPSTATS2, r ∈ minwindef.ULONG) { host expr call GetUdpStatisticsEx2(&Statistics, Family) stdcall lib "iphlpapi" }
+    pub fn SetIfEntry(pIfRow ∈ ifmib.MIB_IFROW) (r ∈ minwindef.DWORD) { host expr call SetIfEntry(&pIfRow) stdcall lib "iphlpapi" }
     pub fn CreateIpForwardEntry(pRoute ∈ ipmib.MIB_IPFORWARDROW) (r ∈ minwindef.DWORD) { host expr call CreateIpForwardEntry(&pRoute) stdcall lib "iphlpapi" }
     pub fn SetIpForwardEntry(pRoute ∈ ipmib.MIB_IPFORWARDROW) (r ∈ minwindef.DWORD) { host expr call SetIpForwardEntry(&pRoute) stdcall lib "iphlpapi" }
     pub fn DeleteIpForwardEntry(pRoute ∈ ipmib.MIB_IPFORWARDROW) (r ∈ minwindef.DWORD) { host expr call DeleteIpForwardEntry(&pRoute) stdcall lib "iphlpapi" }
@@ -93,6 +96,7 @@ module windows/iphlpapi {
     pub fn GetBestInterface(dwDestAddr ∈ ipexport.IPAddr) (pdwBestIfIndex ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetBestInterface(dwDestAddr, &pdwBestIfIndex) stdcall lib "iphlpapi" }
     pub fn GetBestInterfaceEx(pDestAddr ∈ ws2def.SOCKADDR) (pdwBestIfIndex ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetBestInterfaceEx(&pDestAddr, &pdwBestIfIndex) stdcall lib "iphlpapi" }
     pub fn GetBestRoute(dwDestAddr ∈ minwindef.DWORD, dwSourceAddr ∈ minwindef.DWORD) (pBestRoute ∈ ipmib.MIB_IPFORWARDROW, r ∈ minwindef.DWORD) { host expr call GetBestRoute(dwDestAddr, dwSourceAddr, &pBestRoute) stdcall lib "iphlpapi" }
+    pub fn GetAdapterIndex(AdapterName ∈ Array(0..255), IfIndex ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where len(AdapterName) >= 2 && len(AdapterName) % 2 == 0 && AdapterName[len(AdapterName)-1] == 0 && AdapterName[len(AdapterName)-2] == 0 ensure AdapterName' == AdapterName { host expr call GetAdapterIndex(AdapterName, &IfIndex) stdcall lib "iphlpapi" }
     pub fn AddIPAddress(Address ∈ ipexport.IPAddr, IpMask ∈ ipexport.IPMask, IfIndex ∈ minwindef.DWORD) (NTEContext ∈ minwindef.ULONG, NTEInstance ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call AddIPAddress(Address, IpMask, IfIndex, &NTEContext, &NTEInstance) stdcall lib "iphlpapi" }
     pub fn DeleteIPAddress(NTEContext ∈ minwindef.ULONG) (r ∈ minwindef.DWORD) { host expr call DeleteIPAddress stdcall lib "iphlpapi" }
     pub fn GetNetworkParams(pFixedInfo ∈ Array(0..255) inout, pOutBufLen ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where pOutBufLen <= len(pFixedInfo) { host expr call GetNetworkParams(pFixedInfo, &pOutBufLen) stdcall lib "iphlpapi" }
@@ -110,10 +114,13 @@ module windows/iphlpapi {
     pub fn GetInterfaceCurrentTimestampCapabilities(InterfaceLuid ∈ ifdef.NET_LUID inout, TimestampCapabilites ∈ INTERFACE_TIMESTAMP_CAPABILITIES inout) (r ∈ minwindef.DWORD) { host expr call GetInterfaceCurrentTimestampCapabilities(&InterfaceLuid, &TimestampCapabilites) stdcall lib "iphlpapi" }
     pub fn GetInterfaceHardwareTimestampCapabilities(InterfaceLuid ∈ ifdef.NET_LUID inout, TimestampCapabilites ∈ INTERFACE_TIMESTAMP_CAPABILITIES inout) (r ∈ minwindef.DWORD) { host expr call GetInterfaceHardwareTimestampCapabilities(&InterfaceLuid, &TimestampCapabilites) stdcall lib "iphlpapi" }
     pub fn CancelIfTimestampConfigChange(NotificationHandle ∈ HIFTIMESTAMPCHANGE) () { host stmt call CancelIfTimestampConfigChange stdcall lib "iphlpapi" }
+    pub fn IpReleaseAddress(AdapterInfo ∈ ipexport.IP_ADAPTER_INDEX_MAP) (r ∈ minwindef.DWORD) { host expr call IpReleaseAddress(&AdapterInfo) stdcall lib "iphlpapi" }
+    pub fn IpRenewAddress(AdapterInfo ∈ ipexport.IP_ADAPTER_INDEX_MAP) (r ∈ minwindef.DWORD) { host expr call IpRenewAddress(&AdapterInfo) stdcall lib "iphlpapi" }
     pub fn SendARP(DestIP ∈ ipexport.IPAddr, SrcIP ∈ ipexport.IPAddr, pMacAddr ∈ Array(0..255) inout, PhyAddrLen ∈ minwindef.ULONG inout) (r ∈ minwindef.DWORD) where PhyAddrLen <= len(pMacAddr) { host expr call SendARP(DestIP, SrcIP, pMacAddr, &PhyAddrLen) stdcall lib "iphlpapi" }
     pub fn GetRTTAndHopCount(DestIpAddress ∈ ipexport.IPAddr, MaxHops ∈ minwindef.ULONG) (HopCount ∈ minwindef.ULONG, RTT ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { host expr call GetRTTAndHopCount(DestIpAddress, &HopCount, MaxHops, &RTT) stdcall lib "iphlpapi" }
     pub fn GetFriendlyIfIndex(IfIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call GetFriendlyIfIndex stdcall lib "iphlpapi" }
-    pub fn GetIpErrorString(ErrorCode ∈ ipexport.IP_STATUS, Buffer ∈ Option(ptr), Size ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call GetIpErrorString(ErrorCode, Buffer, &Size) stdcall lib "iphlpapi" }
+    pub fn GetIpErrorString(ErrorCode ∈ ipexport.IP_STATUS, Buffer ∈ Array(0..255) inout, Size ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where 2 * (Size + 1) <= len(Buffer) { host expr call GetIpErrorString(ErrorCode, Buffer, &Size) stdcall lib "iphlpapi" }
+    pub fn GetIpErrorString_null(ErrorCode ∈ ipexport.IP_STATUS, Size ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call GetIpErrorString(ErrorCode, NULL, &Size) stdcall lib "iphlpapi" }
     pub fn ResolveNeighbor(NetworkAddress ∈ ws2def.SOCKADDR, PhysicalAddress ∈ Array(0..255) inout, PhysicalAddressLength ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) where PhysicalAddressLength <= len(PhysicalAddress) { host expr call ResolveNeighbor(&NetworkAddress, PhysicalAddress, &PhysicalAddressLength) stdcall lib "iphlpapi" }
     pub fn CreatePersistentTcpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (Token ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call CreatePersistentTcpPortReservation(StartPort, NumberOfPorts, &Token) stdcall lib "iphlpapi" }
     pub fn CreatePersistentUdpPortReservation(StartPort ∈ minwindef.USHORT, NumberOfPorts ∈ minwindef.USHORT) (Token ∈ winnt.ULONGLONG, r ∈ minwindef.ULONG) { host expr call CreatePersistentUdpPortReservation(StartPort, NumberOfPorts, &Token) stdcall lib "iphlpapi" }
@@ -145,11 +152,8 @@ module windows/iphlpapi {
     pub NET_ADDRESS_IPV4 = 2
     pub NET_ADDRESS_IPV6 = 3
 }
-// left out, IP_ADAPTER_INDEX_MAP: its field Name is an array of UTF-16, and only bytes are held inside a record: IpReleaseAddress, IpRenewAddress
-// left out, MIB_IFROW: its field wszName is an array of UTF-16, and only bytes are held inside a record: GetIfEntry, SetIfEntry
 // left out, MIB_UDP6ROW_OWNER_MODULE: its layout is one `repr` cannot say: GetOwnerModuleFromUdp6Entry
 // left out, MIB_UDPROW_OWNER_MODULE: its layout is one `repr` cannot say: GetOwnerModuleFromUdpEntry
-// left out, UTF-16 text: GetAdapterIndex
 // left out, an address answered through a pointer: NhpAllocateAndGetInterfaceInfoFromStack, NotifyIfTimestampConfigChange, RegisterInterfaceTimestampConfigChange
 // left out, it answers an address: GetAdapterOrderMap
 // left out, notifyOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: CancelIPChangeNotify

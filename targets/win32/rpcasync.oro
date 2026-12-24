@@ -78,6 +78,5 @@ module windows/rpcasync {
 // left out, RPC_ERROR_ENUM_HANDLE: it holds an address, and a program has none to give: RpcErrorEndEnumeration, RpcErrorGetNextRecord, RpcErrorGetNumberOfRecords, RpcErrorResetEnumeration, RpcErrorSaveErrorInfo
 // left out, RPC_EXTENDED_ERROR_INFO: its field Parameters is an array of RPC_EE_INFO_PARAM, and only bytes are held inside a record: RpcErrorAddRecord
 // left out, RPC_MESSAGE: it holds an address, and a program has none to give: I_RpcAsyncSetHandle
-// left out, a pointer to what the header does not say: RpcServerInqCallAttributesA, RpcSsContextLockExclusive, RpcSsContextLockShared
+// left out, a pointer to what the header does not say: RpcServerInqCallAttributesA, RpcServerInqCallAttributesW, RpcSsContextLockExclusive, RpcSsContextLockShared
 // left out, an address answered through a pointer: RpcFreeAuthorizationContext, RpcGetAuthorizationContextForClient
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): RpcServerInqCallAttributesW

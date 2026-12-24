@@ -3,7 +3,8 @@
 module windows/dpapi {
     use windows/minwindef
     use windows/winnt
-    pub fn CryptUpdateProtectedState(pOldSid ∈ Option(winnt.PSID), pwszOldPassword ∈ Option(ptr), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CryptUpdateProtectedState(pOldSid, pwszOldPassword, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
+    pub fn CryptUpdateProtectedState(pOldSid ∈ Option(winnt.PSID), pwszOldPassword ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(pwszOldPassword) >= 2 && len(pwszOldPassword) % 2 == 0 && pwszOldPassword[len(pwszOldPassword)-1] == 0 && pwszOldPassword[len(pwszOldPassword)-2] == 0 ensure pwszOldPassword' == pwszOldPassword { host expr call CryptUpdateProtectedState(pOldSid, pwszOldPassword, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
+    pub fn CryptUpdateProtectedState_null(pOldSid ∈ Option(winnt.PSID), dwFlags ∈ minwindef.DWORD) (pdwSuccessCount ∈ minwindef.DWORD, pdwFailureCount ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call CryptUpdateProtectedState(pOldSid, NULL, dwFlags, &pdwSuccessCount, &pdwFailureCount) stdcall lib "crypt32" }
     pub fn CryptProtectMemory(pDataIn ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pDataIn) <= 2^32-1 && len(pDataIn) % 16 == 0 { host expr call CryptProtectMemory(pDataIn, len(pDataIn), dwFlags) stdcall lib "crypt32" }
     pub fn CryptUnprotectMemory(pDataIn ∈ Array(0..255) inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pDataIn) <= 2^32-1 && len(pDataIn) % 16 == 0 { host expr call CryptUnprotectMemory(pDataIn, len(pDataIn), dwFlags) stdcall lib "crypt32" }
     pub dwFORCE_KEY_PROTECTION_DISABLED = 0

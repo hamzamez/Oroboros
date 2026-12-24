@@ -7,8 +7,12 @@ module windows/winefs {
     repr ENCRYPTION_CERTIFICATE c(cbTotalLength, pUserSid, pCertBlob)
     pub set ENCRYPTION_CERTIFICATE_HASH_LIST = record { nCert_Hash ∈ minwindef.DWORD, pUsers ∈ basetsd.ULONG_PTR }
     repr ENCRYPTION_CERTIFICATE_HASH_LIST c(nCert_Hash, pUsers)
+    pub set ENCRYPTION_CERTIFICATE_LIST = record { nUsers ∈ minwindef.DWORD, pUsers ∈ basetsd.ULONG_PTR }
+    repr ENCRYPTION_CERTIFICATE_LIST c(nUsers, pUsers)
     pub fn SetUserFileEncryptionKey(pEncryptionCertificate ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKey stdcall lib "advapi32" }
     pub fn SetUserFileEncryptionKeyEx(pEncryptionCertificate ∈ Option(ptr), dwCapabilities ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKeyEx(pEncryptionCertificate, dwCapabilities, dwFlags, NULL) stdcall lib "advapi32" }
+    pub fn EncryptionDisable(DirPath ∈ Array(0..255), Disable ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where len(DirPath) >= 2 && len(DirPath) % 2 == 0 && DirPath[len(DirPath)-1] == 0 && DirPath[len(DirPath)-2] == 0 ensure DirPath' == DirPath { host expr call EncryptionDisable stdcall lib "advapi32" }
+    pub fn DuplicateEncryptionInfoFile(SrcFileName ∈ Array(0..255), DstFileName ∈ Array(0..255), dwCreationDistribution ∈ minwindef.DWORD, dwAttributes ∈ minwindef.DWORD, lpSecurityAttributes ∈ Option(ptr)) (r ∈ minwindef.DWORD) where len(SrcFileName) >= 2 && len(SrcFileName) % 2 == 0 && SrcFileName[len(SrcFileName)-1] == 0 && SrcFileName[len(SrcFileName)-2] == 0 && len(DstFileName) >= 2 && len(DstFileName) % 2 == 0 && DstFileName[len(DstFileName)-1] == 0 && DstFileName[len(DstFileName)-2] == 0 ensure SrcFileName' == SrcFileName && DstFileName' == DstFileName { host expr call DuplicateEncryptionInfoFile stdcall lib "advapi32" }
     pub WINEFS_SETUSERKEY_SET_CAPABILITIES = 1
     pub EFS_COMPATIBILITY_VERSION_NCRYPT_PROTECTOR = 5
     pub EFS_COMPATIBILITY_VERSION_PFILE_PROTECTOR = 6
@@ -22,6 +26,7 @@ module windows/winefs {
     pub EFS_METADATA_REPLACE_USER = 4
     pub EFS_METADATA_GENERAL_OP = 8
 }
-// left out, ENCRYPTION_CERTIFICATE_HASH_LIST: it holds an address, and a program has none to give: FreeEncryptionCertificateHashList
-// left out, UTF-16 text: AddUsersToEncryptedFile, DuplicateEncryptionInfoFile, EncryptionDisable, GetEncryptedFileMetadata, QueryRecoveryAgentsOnEncryptedFile, QueryUsersOnEncryptedFile, RemoveUsersFromEncryptedFile, SetEncryptedFileMetadata
-// left out, bytes, and the header does not say how many: FreeEncryptedFileMetadata
+// left out, ENCRYPTION_CERTIFICATE_HASH_LIST: it holds an address, and a program has none to give: FreeEncryptionCertificateHashList, RemoveUsersFromEncryptedFile
+// left out, ENCRYPTION_CERTIFICATE_LIST: it holds an address, and a program has none to give: AddUsersToEncryptedFile
+// left out, an address answered through a pointer: GetEncryptedFileMetadata, QueryRecoveryAgentsOnEncryptedFile, QueryUsersOnEncryptedFile
+// left out, bytes, and the header does not say how many: FreeEncryptedFileMetadata, SetEncryptedFileMetadata

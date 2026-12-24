@@ -21,7 +21,7 @@ type Row struct {
 }
 
 // factOrder is the order a row's facts are written in.
-var factOrder = []string{"dll", "x86", "pack", "value", "no"}
+var factOrder = []string{"dll", "x86", "pack", "other", "value", "no"}
 
 func (r Row) String() string {
 	var fs []string
@@ -198,7 +198,7 @@ func keyOf(d *Decl) string {
 
 // Gather makes the rows of the units read on both triples. The first unit that declares a name is the one it is read from.
 func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Linkage) (rows []Row, unlinked []Row, macros []Macro, err error) {
-	fns, types := map[string]bool{}, map[string]bool{}
+	fns, types := map[string]bool{}, map[string]string{} // a type's name to its text where it is first read
 	seenMacro := map[string]bool{}
 	mod := func(h *Header, d *Decl) string {
 		if !h.IsSDK[d.File] {
@@ -216,6 +216,7 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 			return nil, nil, nil, err
 		}
 		need := map[*Decl]bool{}
+		at := map[*Decl]int{} // each function's row
 		for _, d := range h.Fns {
 			n := nameOf(d)
 			if !h.IsSDK[d.File] || fns[n] {
@@ -241,6 +242,7 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 			} else {
 				r.Facts["x86"] = "none"
 			}
+			at[d] = len(rows)
 			rows = append(rows, r)
 			h.reach(d, need)
 		}
@@ -260,15 +262,19 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 				whole[keyOf(d)] = true
 			}
 		}
+		another := map[*Decl]string{} // winhttp.h's URL_COMPONENTS and wininet.h's: two types of one name, which no file includes both of
 		for _, d := range ds {
 			if d.What == "fn" || d.Text == "" {
 				continue
 			}
 			key := keyOf(d)
-			if key == "" || types[key] || whole[key] && len(d.Tags) == 0 {
+			if key != "" && types[key] != "" && len(d.Tags) > 0 && types[key] != d.Text {
+				another[d], _, _ = strings.Cut(key, ",")
+			}
+			if key == "" || types[key] != "" || whole[key] && len(d.Tags) == 0 {
 				continue
 			}
-			types[key] = true
+			types[key] = d.Text
 			r := Row{Header: mod(h, d), Kind: "type", Name: key, Text: d.Text, Facts: map[string]string{}}
 			pack := d.packOf(h.Reader)
 			var e *Decl
@@ -301,6 +307,18 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 				}
 			}
 			rows = append(rows, r)
+		}
+		for d, i := range at { // a function of the second reads its own, and the rows have the first
+			if len(another) == 0 {
+				break
+			}
+			mine := map[*Decl]bool{}
+			h.reach(d, mine)
+			for t := range mine {
+				if n := another[t]; n != "" && (rows[i].Facts["other"] == "" || n < rows[i].Facts["other"]) {
+					rows[i].Facts["other"] = n
+				}
+			}
 		}
 		for _, m := range h.Macros {
 			if m.Name != "" && !seenMacro[m.Name] {

@@ -11,6 +11,8 @@ module windows/ntdsapi {
     pub set DS_NAME_FORMAT = -2^31..2^31-1
     pub set DS_NAME_RESULTA = record { cItems ∈ minwindef.DWORD, rItems ∈ basetsd.ULONG_PTR }
     repr DS_NAME_RESULTA c(cItems, rItems)
+    pub set DS_NAME_RESULTW = record { cItems ∈ minwindef.DWORD, rItems ∈ basetsd.ULONG_PTR }
+    repr DS_NAME_RESULTW c(cItems, rItems)
     pub set DS_REPL_INFO_TYPE = -2^31..2^31-1
     pub set DS_SCHEMA_GUID_MAPA = record { guid ∈ guiddef.GUID, guidType ∈ minwindef.DWORD, pName ∈ Option(String) }
     repr DS_SCHEMA_GUID_MAPA c(guid, guidType, pName)
@@ -301,9 +303,10 @@ module windows/ntdsapi {
     pub DS_REPL_OP_TYPE_UPDATE_REFS = 4
 }
 // left out, DS_NAME_RESULTA: it holds an address, and a program has none to give: DsFreeNameResultA
-// left out, a handle of the program's written again through a pointer: DsUnBindA
-// left out, a pointer to what the header does not say: DsFreeDomainControllerInfoA, DsReplicaFreeInfo
-// left out, a table of addresses: DsCrackNamesA, DsFreeSpnArrayA, DsQuerySitesByCostA, DsWriteAccountSpnA
-// left out, an address answered through a pointer: DsGetDomainControllerInfoA, DsGetSpnA, DsListDomainsInSiteA, DsListInfoForServerA, DsListRolesA, DsListServersForDomainInSiteA, DsListServersInSiteA, DsListSitesA, DsMapSchemaGuidsA, DsReplicaGetInfo2W, DsReplicaGetInfoW
-// left out, it is given a function, and SAL does not say until when the host calls it: DsReplicaSyncAllA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsAddSidHistoryW, DsBindByInstanceW, DsBindToISTGW, DsBindW, DsBindWithCredW, DsBindWithSpnExW, DsBindWithSpnW, DsClientMakeSpnForTargetServerW, DsCrackNamesW, DsFreeDomainControllerInfoW, DsFreeNameResultW, DsFreeSchemaGuidMapW, DsFreeSpnArrayW, DsGetDomainControllerInfoW, DsGetSpnW, DsInheritSecurityIdentityW, DsListDomainsInSiteW, DsListInfoForServerW, DsListRolesW, DsListServersForDomainInSiteW, DsListServersInSiteW, DsListSitesW, DsMakePasswordCredentialsW, DsMapSchemaGuidsW, DsQuerySitesByCostW, DsRemoveDsDomainW, DsRemoveDsServerW, DsReplicaAddW, DsReplicaDelW, DsReplicaModifyW, DsReplicaSyncAllW, DsReplicaSyncW, DsReplicaUpdateRefsW, DsReplicaVerifyObjectsW, DsServerRegisterSpnW, DsUnBindW, DsWriteAccountSpnW
+// left out, DS_NAME_RESULTW: it holds an address, and a program has none to give: DsFreeNameResultW
+// left out, a handle of the program's written again through a pointer: DsUnBindA, DsUnBindW
+// left out, a pointer to what the header does not say: DsFreeDomainControllerInfoA, DsFreeDomainControllerInfoW, DsReplicaFreeInfo
+// left out, a table of addresses: DsCrackNamesA, DsCrackNamesW, DsFreeSpnArrayA, DsFreeSpnArrayW, DsQuerySitesByCostA, DsQuerySitesByCostW, DsWriteAccountSpnA, DsWriteAccountSpnW
+// left out, an address answered through a pointer: DsGetDomainControllerInfoA, DsGetDomainControllerInfoW, DsGetSpnA, DsGetSpnW, DsListDomainsInSiteA, DsListDomainsInSiteW, DsListInfoForServerA, DsListInfoForServerW, DsListRolesA, DsListRolesW, DsListServersForDomainInSiteA, DsListServersForDomainInSiteW, DsListServersInSiteA, DsListServersInSiteW, DsListSitesA, DsListSitesW, DsMapSchemaGuidsA, DsMapSchemaGuidsW, DsReplicaGetInfo2W, DsReplicaGetInfoW
+// left out, it is given a function, and SAL does not say until when the host calls it: DsReplicaSyncAllA, DsReplicaSyncAllW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DsAddSidHistoryW, DsBindByInstanceW, DsBindToISTGW, DsBindW, DsBindWithCredW, DsBindWithSpnExW, DsBindWithSpnW, DsClientMakeSpnForTargetServerW, DsFreeSchemaGuidMapW, DsInheritSecurityIdentityW, DsMakePasswordCredentialsW, DsRemoveDsDomainW, DsRemoveDsServerW, DsReplicaAddW, DsReplicaDelW, DsReplicaModifyW, DsReplicaSyncW, DsReplicaUpdateRefsW, DsReplicaVerifyObjectsW, DsServerRegisterSpnW

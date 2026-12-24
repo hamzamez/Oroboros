@@ -51,6 +51,8 @@ module windows/mmeapi {
     pub set HWAVEOUT = host "HWAVEOUT__*"
     pub set MIXERLINECONTROLSA = record { dwLineID ∈ minwindef.DWORD, dwControlID ∈ minwindef.DWORD, cControls ∈ minwindef.DWORD, cbmxctrl ∈ minwindef.DWORD, pamxctrl ∈ basetsd.ULONG_PTR }
     repr MIXERLINECONTROLSA c(cbStruct ∈ minwindef.DWORD = size, dwLineID, dwControlID, cControls, cbmxctrl, pamxctrl) pack(1)
+    pub set MIXERLINECONTROLSW = record { dwLineID ∈ minwindef.DWORD, dwControlID ∈ minwindef.DWORD, cControls ∈ minwindef.DWORD, cbmxctrl ∈ minwindef.DWORD, pamxctrl ∈ basetsd.ULONG_PTR }
+    repr MIXERLINECONTROLSW c(cbStruct ∈ minwindef.DWORD = size, dwLineID, dwControlID, cControls, cbmxctrl, pamxctrl) pack(1)
     pub set WAVEFORMATEX = record { wFormatTag ∈ minwindef.WORD, nChannels ∈ minwindef.WORD, nSamplesPerSec ∈ minwindef.DWORD, nAvgBytesPerSec ∈ minwindef.DWORD, nBlockAlign ∈ minwindef.WORD, wBitsPerSample ∈ minwindef.WORD, cbSize ∈ minwindef.WORD }
     repr WAVEFORMATEX c(wFormatTag, nChannels, nSamplesPerSec, nAvgBytesPerSec, nBlockAlign, wBitsPerSample, cbSize) pack(1)
     pub fn waveOutGetNumDevs() (r ∈ minwindef.UINT) { host expr call waveOutGetNumDevs stdcall lib "winmm" }
@@ -356,10 +358,12 @@ module windows/mmeapi {
     pub MIXER_SETCONTROLDETAILSF_CUSTOM = 1
     pub MIXER_SETCONTROLDETAILSF_QUERYMASK = 15
 }
-// left out, MIXERCONTROLDETAILS: it holds a union no one member of which says it whole: mixerGetControlDetailsA, mixerSetControlDetails
+// left out, MIXERCONTROLDETAILS: it holds a union no one member of which says it whole: mixerGetControlDetailsA, mixerGetControlDetailsW, mixerSetControlDetails
 // left out, MIXERLINEA: its field Target is a struct of no name: mixerGetLineInfoA
 // left out, MIXERLINECONTROLSA: it holds an address, and a program has none to give: mixerGetLineControlsA
+// left out, MIXERLINECONTROLSW: it holds an address, and a program has none to give: mixerGetLineControlsW
+// left out, MIXERLINEW: its field Target is a struct of no name: mixerGetLineInfoW
 // left out, a driver's message, whose words are addresses for the messages that say so: auxOutMessage, midiInMessage, midiOutMessage, mixerMessage, waveInMessage, waveOutMessage
 // left out, pmh: its MIDIHDR is the host's until later, and SAL does not say until when: midiInAddBuffer, midiInPrepareHeader, midiInUnprepareHeader, midiOutLongMsg, midiOutPrepareHeader, midiOutUnprepareHeader, midiStreamOut
 // left out, pwh: its WAVEHDR is the host's until later, and SAL does not say until when: waveInAddBuffer, waveInPrepareHeader, waveInUnprepareHeader, waveOutPrepareHeader, waveOutUnprepareHeader, waveOutWrite
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): auxGetDevCapsW, midiInGetDevCapsW, midiInGetErrorTextW, midiOutGetDevCapsW, midiOutGetErrorTextW, mixerGetControlDetailsW, mixerGetDevCapsW, mixerGetLineControlsW, mixerGetLineInfoW, waveInGetDevCapsW, waveInGetErrorTextW, waveOutGetDevCapsW, waveOutGetErrorTextW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): auxGetDevCapsW, midiInGetDevCapsW, midiInGetErrorTextW, midiOutGetDevCapsW, midiOutGetErrorTextW, mixerGetDevCapsW, waveInGetDevCapsW, waveInGetErrorTextW, waveOutGetDevCapsW, waveOutGetErrorTextW

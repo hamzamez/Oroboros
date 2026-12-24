@@ -23,6 +23,7 @@ module windows/evntprov {
     pub fn EventWriteEx(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, Filter ∈ basetsd.ULONG64, Flags ∈ minwindef.ULONG, ActivityId ∈ Option(ptr), RelatedActivityId ∈ Option(ptr), UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 && UserDataCount == 0 { host expr call EventWriteEx(RegHandle, &EventDescriptor, Filter, Flags, ActivityId, RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
     pub fn EventWriteEx_ActivityId(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, Filter ∈ basetsd.ULONG64, Flags ∈ minwindef.ULONG, ActivityId ∈ guiddef.GUID, RelatedActivityId ∈ Option(ptr), UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 && UserDataCount == 0 { host expr call EventWriteEx(RegHandle, &EventDescriptor, Filter, Flags, &ActivityId, RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
     pub fn EventWriteEx_RelatedActivityId(RegHandle ∈ REGHANDLE, EventDescriptor ∈ EVENT_DESCRIPTOR, Filter ∈ basetsd.ULONG64, Flags ∈ minwindef.ULONG, ActivityId ∈ Option(ptr), RelatedActivityId ∈ guiddef.GUID, UserDataCount ∈ minwindef.ULONG, UserData ∈ Option(ptr)) (r ∈ minwindef.ULONG) where 0 <= UserDataCount && UserDataCount <= 128 && UserDataCount == 0 { host expr call EventWriteEx(RegHandle, &EventDescriptor, Filter, Flags, ActivityId, &RelatedActivityId, UserDataCount, UserData) stdcall lib "advapi32" }
+    pub fn EventWriteString(RegHandle ∈ REGHANDLE, Level ∈ minwindef.UCHAR, Keyword ∈ winnt.ULONGLONG, String ∈ Array(0..255)) (r ∈ minwindef.ULONG) where len(String) >= 2 && len(String) % 2 == 0 && String[len(String)-1] == 0 && String[len(String)-2] == 0 ensure String' == String { host expr call EventWriteString stdcall lib "advapi32" }
     pub fn EventActivityIdControl(ControlCode ∈ minwindef.ULONG, ActivityId ∈ guiddef.GUID inout) (r ∈ minwindef.ULONG) { host expr call EventActivityIdControl(ControlCode, &ActivityId) stdcall lib "advapi32" }
     pub EVENT_MIN_LEVEL = 0
     pub EVENT_MAX_LEVEL = 255
@@ -67,4 +68,3 @@ module windows/evntprov {
     pub EventProviderSetReserved2 = 4
     pub MaxEventInfo = 5
 }
-// left out, UTF-16 text: EventWriteString

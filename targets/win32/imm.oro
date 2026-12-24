@@ -298,6 +298,6 @@ module windows/imm {
     pub SOFTKEYBOARD_TYPE_T1 = 1
     pub SOFTKEYBOARD_TYPE_C1 = 2
 }
-// left out, a pointer to what the header does not say: ImmConfigureIMEA, ImmEscapeA
-// left out, it is given a function, and SAL does not say until when the host calls it: ImmEnumRegisterWordA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ImmConfigureIMEW, ImmEnumRegisterWordW, ImmEscapeW, ImmGetCandidateListCountW, ImmGetCandidateListW, ImmGetCompositionFontW, ImmGetCompositionStringW, ImmGetConversionListW, ImmGetDescriptionW, ImmGetGuideLineW, ImmGetIMEFileNameW, ImmGetImeMenuItemsW, ImmGetRegisterWordStyleW, ImmInstallIMEW, ImmIsUIMessageW, ImmRegisterWordW, ImmSetCompositionFontW, ImmSetCompositionStringW, ImmUnregisterWordW
+// left out, a pointer to what the header does not say: ImmConfigureIMEA, ImmConfigureIMEW, ImmEscapeA, ImmEscapeW
+// left out, it is given a function, and SAL does not say until when the host calls it: ImmEnumRegisterWordA, ImmEnumRegisterWordW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ImmGetCandidateListCountW, ImmGetCandidateListW, ImmGetCompositionFontW, ImmGetCompositionStringW, ImmGetConversionListW, ImmGetDescriptionW, ImmGetGuideLineW, ImmGetIMEFileNameW, ImmGetImeMenuItemsW, ImmGetRegisterWordStyleW, ImmInstallIMEW, ImmIsUIMessageW, ImmRegisterWordW, ImmSetCompositionFontW, ImmSetCompositionStringW, ImmUnregisterWordW

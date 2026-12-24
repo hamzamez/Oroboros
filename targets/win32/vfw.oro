@@ -15,7 +15,10 @@ module windows/vfw {
     repr DRAWDIBTIME c(timeCount, timeDraw, timeDecompress, timeDither, timeStretch, timeBlt, timeSetDIBits)
     pub set HDRAWDIB = winnt.HANDLE
     pub set HIC = host "HIC__*"
+    pub set ICINFO = record { dwSize ∈ minwindef.DWORD, fccType ∈ minwindef.DWORD, fccHandler ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwVersion ∈ minwindef.DWORD, dwVersionICM ∈ minwindef.DWORD, szName ∈ Array(0..255), szDescription ∈ Array(0..255), szDriver ∈ Array(0..255) }
+    repr ICINFO c(dwSize, fccType, fccHandler, dwFlags, dwVersion, dwVersionICM, szName[32], szDescription[256], szDriver[256])
     pub fn VideoForWindowsVersion() (r ∈ minwindef.DWORD) { host expr call VideoForWindowsVersion stdcall lib "msvfw32" }
+    pub fn ICInfo(fccType ∈ minwindef.DWORD, fccHandler ∈ minwindef.DWORD) (lpicinfo ∈ ICINFO, r ∈ minwindef.BOOL) { host expr call ICInfo(fccType, fccHandler, &lpicinfo) stdcall lib "msvfw32" }
     pub fn ICInstall(fccType ∈ minwindef.DWORD, fccHandler ∈ minwindef.DWORD, lParam ∈ minwindef.LPARAM, szDesc ∈ String, wFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) where nulfree(szDesc) { host expr call ICInstall stdcall lib "msvfw32" }
     pub fn ICRemove(fccType ∈ minwindef.DWORD, fccHandler ∈ minwindef.DWORD, wFlags ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call ICRemove stdcall lib "msvfw32" }
     pub fn ICGetInfo(hic ∈ HIC, picinfo ∈ Array(0..255) inout) (r ∈ minwindef.LRESULT) where len(picinfo) <= 2^32-1 { host expr call ICGetInfo(hic, picinfo, len(picinfo)) stdcall lib "msvfw32" }
@@ -619,14 +622,13 @@ module windows/vfw {
 }
 // left out, BITMAPINFO: its last field, bmiColors, is as long as the rest of it: ICImageCompress, ICImageDecompress
 // left out, COMPVARS: it holds an address, and a program has none to give: ICCompressorChoose, ICCompressorFree, ICSeqCompressFrame, ICSeqCompressFrameEnd, ICSeqCompressFrameStart
-// left out, ICINFO: its field szName is an array of UTF-16, and only bytes are held inside a record: ICInfo
-// left out, a COM interface: AVIFileAddRef, AVIFileCreateStreamA, AVIFileEndRecord, AVIFileGetStream, AVIFileInfoA, AVIFileOpenA, AVIFileReadData, AVIFileRelease, AVIFileWriteData, AVIGetFromClipboard, AVIMakeCompressedStream, AVIMakeFileFromStreams, AVIMakeStreamFromClipboard, AVIPutFileOnClipboard, AVIStreamAddRef, AVIStreamBeginStreaming, AVIStreamCreate, AVIStreamEndStreaming, AVIStreamFindSample, AVIStreamGetFrame, AVIStreamGetFrameClose, AVIStreamGetFrameOpen, AVIStreamInfoA, AVIStreamLength, AVIStreamOpenFromFileA, AVIStreamRead, AVIStreamReadData, AVIStreamReadFormat, AVIStreamRelease, AVIStreamSampleToTime, AVIStreamSetFormat, AVIStreamStart, AVIStreamTimeToSample, AVIStreamWrite, AVIStreamWriteData, CreateEditableStream, EditStreamClone, EditStreamCopy, EditStreamCut, EditStreamPaste, EditStreamSetInfoA, EditStreamSetNameA
+// left out, a COM interface: AVIFileAddRef, AVIFileCreateStreamA, AVIFileCreateStreamW, AVIFileEndRecord, AVIFileGetStream, AVIFileInfoA, AVIFileInfoW, AVIFileOpenA, AVIFileOpenW, AVIFileReadData, AVIFileRelease, AVIFileWriteData, AVIGetFromClipboard, AVIMakeCompressedStream, AVIMakeFileFromStreams, AVIMakeStreamFromClipboard, AVIPutFileOnClipboard, AVIStreamAddRef, AVIStreamBeginStreaming, AVIStreamCreate, AVIStreamEndStreaming, AVIStreamFindSample, AVIStreamGetFrame, AVIStreamGetFrameClose, AVIStreamGetFrameOpen, AVIStreamInfoA, AVIStreamInfoW, AVIStreamLength, AVIStreamOpenFromFileA, AVIStreamOpenFromFileW, AVIStreamRead, AVIStreamReadData, AVIStreamReadFormat, AVIStreamRelease, AVIStreamSampleToTime, AVIStreamSetFormat, AVIStreamStart, AVIStreamTimeToSample, AVIStreamWrite, AVIStreamWriteData, CreateEditableStream, EditStreamClone, EditStreamCopy, EditStreamCut, EditStreamPaste, EditStreamSetInfoA, EditStreamSetInfoW, EditStreamSetNameA, EditStreamSetNameW
 // left out, a count written lpbiFormat->biSizeImage: ICDecompress
 // left out, a count written lpbiOutput->biSizeImage: ICCompress
 // left out, a pointer to what the header does not say: ICDraw
 // left out, a table of addresses: AVISaveOptions, AVISaveOptionsFree
 // left out, it answers a format whose colors may follow it, and its header says one: ICGetDisplayFormat
 // left out, it answers an address: DrawDibGetBuffer
-// left out, it is given a function, and SAL does not say until when the host calls it: AVISaveVA, ICOpenFunction
-// left out, it takes any number of arguments: AVISaveA
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AVIBuildFilterW, AVIFileCreateStreamW, AVIFileInfoW, AVIFileOpenW, AVISaveVW, AVISaveW, AVIStreamInfoW, AVIStreamOpenFromFileW, EditStreamSetInfoW, EditStreamSetNameW, GetOpenFileNamePreviewW, GetSaveFileNamePreviewW, MCIWndCreateW, capCreateCaptureWindowW, capGetDriverDescriptionW
+// left out, it is given a function, and SAL does not say until when the host calls it: AVISaveVA, AVISaveVW, ICOpenFunction
+// left out, it takes any number of arguments: AVISaveA, AVISaveW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AVIBuildFilterW, GetOpenFileNamePreviewW, GetSaveFileNamePreviewW, MCIWndCreateW, capCreateCaptureWindowW, capGetDriverDescriptionW

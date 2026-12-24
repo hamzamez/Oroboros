@@ -22,5 +22,5 @@ module windows/txfw32 {
     pub TXFS_MINIVERSION_DIRTY_VIEW = 65535
     pub TXFS_MINIVERSION_DEFAULT_VIEW = 65534
 }
-// left out, UTF-16 text: TxfLogCreateFileReadContext, TxfLogCreateRangeReadContext
 // left out, a pointer to what the header does not say: TxfLogDestroyReadContext, TxfLogReadRecords, TxfLogRecordGetGenericType
+// left out, an address answered through a pointer: TxfLogCreateFileReadContext, TxfLogCreateRangeReadContext

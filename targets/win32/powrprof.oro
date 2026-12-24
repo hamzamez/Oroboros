@@ -26,6 +26,8 @@ module windows/powrprof {
     pub fn GetPwrDiskSpindownRange() (puiMax ∈ minwindef.UINT, puiMin ∈ minwindef.UINT, r ∈ winnt.BOOLEAN) { host expr call GetPwrDiskSpindownRange(&puiMax, &puiMin) stdcall lib "powrprof" }
     pub fn ReadGlobalPwrPolicy() (pGlobalPowerPolicy ∈ GLOBAL_POWER_POLICY, r ∈ winnt.BOOLEAN) { host expr call ReadGlobalPwrPolicy(&pGlobalPowerPolicy) stdcall lib "powrprof" }
     pub fn ReadPwrScheme(uiID ∈ minwindef.UINT) (pPowerPolicy ∈ POWER_POLICY, r ∈ winnt.BOOLEAN) { host expr call ReadPwrScheme(uiID, &pPowerPolicy) stdcall lib "powrprof" }
+    pub fn WritePwrScheme(puiID ∈ minwindef.UINT inout, lpszSchemeName ∈ Array(0..255), lpszDescription ∈ Array(0..255), lpScheme ∈ POWER_POLICY) (r ∈ winnt.BOOLEAN) where len(lpszSchemeName) >= 2 && len(lpszSchemeName) % 2 == 0 && lpszSchemeName[len(lpszSchemeName)-1] == 0 && lpszSchemeName[len(lpszSchemeName)-2] == 0 && len(lpszDescription) >= 2 && len(lpszDescription) % 2 == 0 && lpszDescription[len(lpszDescription)-1] == 0 && lpszDescription[len(lpszDescription)-2] == 0 ensure lpszSchemeName' == lpszSchemeName && lpszDescription' == lpszDescription { host expr call WritePwrScheme(&puiID, lpszSchemeName, lpszDescription, &lpScheme) stdcall lib "powrprof" }
+    pub fn WritePwrScheme_null(puiID ∈ minwindef.UINT inout, lpszSchemeName ∈ Array(0..255), lpScheme ∈ POWER_POLICY) (r ∈ winnt.BOOLEAN) where len(lpszSchemeName) >= 2 && len(lpszSchemeName) % 2 == 0 && lpszSchemeName[len(lpszSchemeName)-1] == 0 && lpszSchemeName[len(lpszSchemeName)-2] == 0 ensure lpszSchemeName' == lpszSchemeName { host expr call WritePwrScheme(&puiID, lpszSchemeName, NULL, &lpScheme) stdcall lib "powrprof" }
     pub fn WriteGlobalPwrPolicy(pGlobalPowerPolicy ∈ GLOBAL_POWER_POLICY) (r ∈ winnt.BOOLEAN) { host expr call WriteGlobalPwrPolicy(&pGlobalPowerPolicy) stdcall lib "powrprof" }
     pub fn DeletePwrScheme(uiID ∈ minwindef.UINT) (r ∈ winnt.BOOLEAN) { host expr call DeletePwrScheme stdcall lib "powrprof" }
     pub fn GetActivePwrScheme() (puiID ∈ minwindef.UINT, r ∈ winnt.BOOLEAN) { host expr call GetActivePwrScheme(&puiID) stdcall lib "powrprof" }
@@ -164,6 +166,7 @@ module windows/powrprof {
     pub fn PowerDeterminePlatformRole() (r ∈ winnt.POWER_PLATFORM_ROLE) { host expr call PowerDeterminePlatformRole stdcall lib "powrprof" }
     pub fn DevicePowerEnumDevices(QueryIndex ∈ minwindef.ULONG, QueryInterpretationFlags ∈ minwindef.ULONG, QueryFlags ∈ minwindef.ULONG, pReturnBuffer ∈ Array(0..255) inout, pBufferSize ∈ minwindef.ULONG inout) (r ∈ winnt.BOOLEAN) where pBufferSize <= len(pReturnBuffer) { host expr call DevicePowerEnumDevices(QueryIndex, QueryInterpretationFlags, QueryFlags, pReturnBuffer, &pBufferSize) stdcall lib "powrprof" }
     pub fn DevicePowerEnumDevices_null(QueryIndex ∈ minwindef.ULONG, QueryInterpretationFlags ∈ minwindef.ULONG, QueryFlags ∈ minwindef.ULONG, pBufferSize ∈ minwindef.ULONG inout) (r ∈ winnt.BOOLEAN) where pBufferSize == 0 { host expr call DevicePowerEnumDevices(QueryIndex, QueryInterpretationFlags, QueryFlags, NULL, &pBufferSize) stdcall lib "powrprof" }
+    pub fn DevicePowerSetDeviceState(DeviceDescription ∈ Array(0..255), SetFlags ∈ minwindef.ULONG, SetData ∈ Option(ptr)) (r ∈ minwindef.DWORD) where len(DeviceDescription) >= 2 && len(DeviceDescription) % 2 == 0 && DeviceDescription[len(DeviceDescription)-1] == 0 && DeviceDescription[len(DeviceDescription)-2] == 0 ensure DeviceDescription' == DeviceDescription { host expr call DevicePowerSetDeviceState stdcall lib "powrprof" }
     pub fn DevicePowerOpen(DebugMask ∈ minwindef.ULONG) (r ∈ winnt.BOOLEAN) { host expr call DevicePowerOpen stdcall lib "powrprof" }
     pub fn DevicePowerClose() (r ∈ winnt.BOOLEAN) { host expr call DevicePowerClose stdcall lib "powrprof" }
     pub EnableSysTrayBatteryMeter = 1
@@ -226,5 +229,4 @@ module windows/powrprof {
     pub ACCESS_ACTIVE_OVERLAY_SCHEME = 27
 }
 // left out, THERMAL_EVENT: it holds an address, and a program has none to give: PowerReportThermalEvent
-// left out, UTF-16 text: DevicePowerSetDeviceState, PowerImportPowerScheme, WritePwrScheme
-// left out, an address answered through a pointer: EnumPwrSchemes, PowerDuplicateScheme
+// left out, an address answered through a pointer: EnumPwrSchemes, PowerDuplicateScheme, PowerImportPowerScheme

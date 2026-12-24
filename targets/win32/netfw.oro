@@ -10,7 +10,9 @@ module windows/netfw {
     repr INET_FIREWALL_AC_CAPABILITIES c(count, capabilities)
     pub set INET_FIREWALL_APP_CONTAINER = record { appContainerSid ∈ basetsd.ULONG_PTR, userSid ∈ basetsd.ULONG_PTR, appContainerName ∈ basetsd.ULONG_PTR, displayName ∈ basetsd.ULONG_PTR, description ∈ basetsd.ULONG_PTR, capabilities ∈ INET_FIREWALL_AC_CAPABILITIES, binaries ∈ INET_FIREWALL_AC_BINARIES, workingDirectory ∈ basetsd.ULONG_PTR, packageFullName ∈ basetsd.ULONG_PTR }
     repr INET_FIREWALL_APP_CONTAINER c(appContainerSid, userSid, appContainerName, displayName, description, capabilities, binaries, workingDirectory, packageFullName)
+    pub set NETISO_ERROR_TYPE = -2^31..2^31-1
     pub fn NetworkIsolationUnregisterForAppContainerChanges(registrationObject ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call NetworkIsolationUnregisterForAppContainerChanges stdcall lib "api-ms-win-net-isolation-l1-1-0" }
+    pub fn NetworkIsolationDiagnoseConnectFailureAndGetInfo(wszServerName ∈ Array(0..255)) (netIsoError ∈ NETISO_ERROR_TYPE, r ∈ minwindef.DWORD) where len(wszServerName) >= 2 && len(wszServerName) % 2 == 0 && wszServerName[len(wszServerName)-1] == 0 && wszServerName[len(wszServerName)-2] == 0 ensure wszServerName' == wszServerName { host expr call NetworkIsolationDiagnoseConnectFailureAndGetInfo(wszServerName, &netIsoError) stdcall lib "api-ms-win-net-isolation-l1-1-0" }
     pub NETISO_GEID_FOR_WDAG = 1
     pub NETISO_GEID_FOR_NEUTRAL_AWARE = 2
     pub NETISO_FLAG_FORCE_COMPUTE_BINARIES = 1
@@ -38,6 +40,6 @@ module windows/netfw {
 }
 // left out, INET_FIREWALL_APP_CONTAINER: it holds an address, and a program has none to give: NetworkIsolationFreeAppContainers
 // left out, SID_AND_ATTRIBUTES: it holds an address, and a program has none to give: NetworkIsolationSetAppContainerConfig
-// left out, UTF-16 text: NetworkIsolationDiagnoseConnectFailureAndGetInfo, NetworkIsolationSetupAppContainerBinaries
+// left out, a table of addresses: NetworkIsolationSetupAppContainerBinaries
 // left out, an address answered through a pointer: NetworkIsolationEnumAppContainers, NetworkIsolationGetAppContainerConfig
 // left out, it is given a function, and SAL does not say until when the host calls it: NetworkIsolationRegisterForAppContainerChanges

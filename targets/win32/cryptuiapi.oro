@@ -11,7 +11,8 @@ module windows/cryptuiapi {
     repr CRYPTUI_CERT_MGR_STRUCT c(dwSize, hwndParent, dwFlags, pwszTitle, pszInitUsageOID)
     pub set CRYPTUI_WIZ_DIGITAL_SIGN_CONTEXT = record { dwSize ∈ minwindef.DWORD, cbBlob ∈ minwindef.DWORD, pbBlob ∈ basetsd.ULONG_PTR }
     repr CRYPTUI_WIZ_DIGITAL_SIGN_CONTEXT c(dwSize, cbBlob, pbBlob)
-    pub fn CryptUIWizImport(dwFlags ∈ minwindef.DWORD, hwndParent ∈ Option(windef.HWND), pwszWizardTitle ∈ Option(ptr), pImportSrc ∈ Option(ptr), hDestCertStore ∈ Option(wincrypt.HCERTSTORE)) (r ∈ minwindef.BOOL) { host expr call CryptUIWizImport stdcall lib "cryptui" }
+    pub fn CryptUIWizImport(dwFlags ∈ minwindef.DWORD, hwndParent ∈ Option(windef.HWND), pwszWizardTitle ∈ Array(0..255), pImportSrc ∈ Option(ptr), hDestCertStore ∈ Option(wincrypt.HCERTSTORE)) (r ∈ minwindef.BOOL) where len(pwszWizardTitle) >= 2 && len(pwszWizardTitle) % 2 == 0 && pwszWizardTitle[len(pwszWizardTitle)-1] == 0 && pwszWizardTitle[len(pwszWizardTitle)-2] == 0 ensure pwszWizardTitle' == pwszWizardTitle { host expr call CryptUIWizImport stdcall lib "cryptui" }
+    pub fn CryptUIWizImport_null(dwFlags ∈ minwindef.DWORD, hwndParent ∈ Option(windef.HWND), pImportSrc ∈ Option(ptr), hDestCertStore ∈ Option(wincrypt.HCERTSTORE)) (r ∈ minwindef.BOOL) { host expr call CryptUIWizImport(dwFlags, hwndParent, NULL, pImportSrc, hDestCertStore) stdcall lib "cryptui" }
     pub CERT_CREDENTIAL_PROVIDER_ID = -509
     pub CRYPTUI_SELECT_ISSUEDTO_COLUMN = 1
     pub CRYPTUI_SELECT_ISSUEDBY_COLUMN = 2
@@ -84,8 +85,8 @@ module windows/cryptuiapi {
 // left out, CERT_SELECTUI_INPUT: it holds an address, and a program has none to give: CertSelectionGetSerializedBlob
 // left out, CRYPTUI_CERT_MGR_STRUCT: it holds an address, and a program has none to give: CryptUIDlgCertMgr
 // left out, CRYPTUI_VIEWCERTIFICATE_STRUCTA: it holds a union no one member of which says it whole: CryptUIDlgViewCertificateA
+// left out, CRYPTUI_VIEWCERTIFICATE_STRUCTW: it holds a union no one member of which says it whole: CryptUIDlgViewCertificateW
 // left out, CRYPTUI_WIZ_DIGITAL_SIGN_CONTEXT: it holds an address, and a program has none to give: CryptUIWizFreeDigitalSignContext
 // left out, CRYPTUI_WIZ_DIGITAL_SIGN_INFO: it holds a union no one member of which says it whole: CryptUIWizDigitalSign
 // left out, CRYPTUI_WIZ_EXPORT_INFO: it holds a union no one member of which says it whole: CryptUIWizExport
 // left out, a pointer to what the header does not say: CryptUIDlgSelectCertificateFromStore, CryptUIDlgViewContext
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CryptUIDlgViewCertificateW

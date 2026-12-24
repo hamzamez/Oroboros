@@ -48,8 +48,7 @@ module browser/MediaPositionState {
 module browser/MediaSession {
     use result
     pub fn metadata(self ∈ browser.MediaSession) (Option(browser.MediaMetadata)) { host expr "${self}.metadata" }
-    pub fn set_metadata(self ∈ browser.MediaSession, value ∈ browser.MediaMetadata) () { host stmt "${self}.metadata = ${value}" }
-    pub fn set_metadata_null(self ∈ browser.MediaSession) () { host stmt "${self}.metadata = null" }
+    pub fn set_metadata(self ∈ browser.MediaSession, value ∈ Option(browser.MediaMetadata)) () { host stmt "${self}.metadata = ${value}" }
     pub fn playbackState(self ∈ browser.MediaSession) (browser.MediaSessionPlaybackState) { host expr "${self}.playbackState" }
     pub fn set_playbackState(self ∈ browser.MediaSession, value ∈ browser.MediaSessionPlaybackState) () { host stmt "${self}.playbackState = ${value}" }
     pub fn setActionHandler(self ∈ browser.MediaSession, action ∈ browser.MediaSessionAction, handler ∈ browser.MediaSessionActionHandler) (result.Result((), js.Error)) throws { host stmt "${self}.setActionHandler(${action}, ${handler})" }

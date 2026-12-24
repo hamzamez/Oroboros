@@ -207,6 +207,9 @@ func declaration(c Call, iface, self string) string {
 		if s.J == "" { // null, written in the call
 			continue
 		}
+		if s.Opt {
+			s.J = "Option(" + s.J + ")"
+		}
 		ps = append(ps, q(p.Name)+" ∈ "+s.J)
 		if n++; n > least(c) {
 			ps[len(ps)-1] += " optional"
@@ -294,7 +297,7 @@ func (pg *Page) own(n string, c Call) string {
 		}
 		fits := len(up.Sets) <= len(c.Sets) && least(c) <= least(up) && pg.below(c.Res, up.Res) // it takes every call the one above does
 		for i := 0; fits && i < len(up.Sets); i++ {
-			fits = up.Sets[i].J == c.Sets[i].J && up.Sets[i].Null == c.Sets[i].Null
+			fits = up.Sets[i].J == c.Sets[i].J && up.Sets[i].Null == c.Sets[i].Null && up.Sets[i].Opt == c.Sets[i].Opt
 		}
 		if !fits {
 			tag := c.Res.Tag

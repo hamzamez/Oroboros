@@ -9,8 +9,7 @@ module browser/TransitionEvent {
 module browser/TransitionEventInit {
     pub fn new() (browser.TransitionEventInit) { host expr "({})" }
     pub fn animation(self ∈ browser.TransitionEventInit) (Option(browser.CSSTransition)) { host expr "(${self}.animation ?? null)" }
-    pub fn set_animation(self ∈ browser.TransitionEventInit, value ∈ browser.CSSTransition) () { host stmt "${self}.animation = ${value}" }
-    pub fn set_animation_null(self ∈ browser.TransitionEventInit) () { host stmt "${self}.animation = null" }
+    pub fn set_animation(self ∈ browser.TransitionEventInit, value ∈ Option(browser.CSSTransition)) () { host stmt "${self}.animation = ${value}" }
     pub fn propertyName(self ∈ browser.TransitionEventInit) (Option(String)) { host expr "(${self}.propertyName ?? null)" }
     pub fn set_propertyName(self ∈ browser.TransitionEventInit, value ∈ String) () { host stmt "${self}.propertyName = ${value}" }
     pub fn elapsedTime(self ∈ browser.TransitionEventInit) (Option(F64)) { host expr "(${self}.elapsedTime ?? null)" }

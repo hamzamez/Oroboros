@@ -12,7 +12,6 @@ module browser/AvcEncoderConfig {
 module browser/VideoEncoderEncodeOptionsForAvc {
     pub fn new() (browser.VideoEncoderEncodeOptionsForAvc) { host expr "({})" }
     pub fn quantizer(self ∈ browser.VideoEncoderEncodeOptionsForAvc) (Option(0..65535)) { host expr "(${self}.quantizer ?? null)" }
-    pub fn set_quantizer(self ∈ browser.VideoEncoderEncodeOptionsForAvc, value ∈ 0..65535) () { host stmt "${self}.quantizer = ${value}" }
-    pub fn set_quantizer_null(self ∈ browser.VideoEncoderEncodeOptionsForAvc) () { host stmt "${self}.quantizer = null" }
+    pub fn set_quantizer(self ∈ browser.VideoEncoderEncodeOptionsForAvc, value ∈ Option(0..65535)) () { host stmt "${self}.quantizer = ${value}" }
 }
 

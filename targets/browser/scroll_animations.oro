@@ -16,8 +16,7 @@ module browser/ScrollTimeline {
 module browser/ScrollTimelineOptions {
     pub fn new() (browser.ScrollTimelineOptions) { host expr "({})" }
     pub fn source(self ∈ browser.ScrollTimelineOptions) (Option(browser.Element)) { host expr "(${self}.source ?? null)" }
-    pub fn set_source(self ∈ browser.ScrollTimelineOptions, value ∈ browser.Element) () { host stmt "${self}.source = ${value}" }
-    pub fn set_source_null(self ∈ browser.ScrollTimelineOptions) () { host stmt "${self}.source = null" }
+    pub fn set_source(self ∈ browser.ScrollTimelineOptions, value ∈ Option(browser.Element)) () { host stmt "${self}.source = ${value}" }
     pub fn axis(self ∈ browser.ScrollTimelineOptions) (Option(browser.ScrollAxis)) { host expr "(${self}.axis ?? null)" }
     pub fn set_axis(self ∈ browser.ScrollTimelineOptions, value ∈ browser.ScrollAxis) () { host stmt "${self}.axis = ${value}" }
 }

@@ -62,8 +62,7 @@ module browser/NotificationOptions {
     pub fn badge(self ∈ browser.NotificationOptions) (Option(String)) { host expr "(${self}.badge ?? null)" }
     pub fn set_badge(self ∈ browser.NotificationOptions, value ∈ String) () { host stmt "${self}.badge = ${value}" }
     pub fn silent(self ∈ browser.NotificationOptions) (Option(Bool)) { host expr "(${self}.silent ?? null)" }
-    pub fn set_silent(self ∈ browser.NotificationOptions, value ∈ Bool) () { host stmt "${self}.silent = ${value}" }
-    pub fn set_silent_null(self ∈ browser.NotificationOptions) () { host stmt "${self}.silent = null" }
+    pub fn set_silent(self ∈ browser.NotificationOptions, value ∈ Option(Bool)) () { host stmt "${self}.silent = ${value}" }
     pub fn requireInteraction(self ∈ browser.NotificationOptions) (Option(Bool)) { host expr "(${self}.requireInteraction ?? null)" }
     pub fn set_requireInteraction(self ∈ browser.NotificationOptions, value ∈ Bool) () { host stmt "${self}.requireInteraction = ${value}" }
     pub fn data(self ∈ browser.NotificationOptions) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }

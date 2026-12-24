@@ -17,19 +17,10 @@ Element.releasePointerCapture throws	document.body.releasePointerCapture(77)	Not
 Range.surroundContents throws	(() => { const r = document.createRange(), l = document.querySelectorAll("#list li"); r.setStart(l[0].firstChild, 1); r.setEnd(l[1].firstChild, 1); r.surroundContents(document.createElement("b")) })()	InvalidStateError
 Document.createExpression throws	document.createExpression("//li[")	SyntaxError
 document.createExpression throws	document.createExpression("//li[")	SyntaxError
-Document.createExpression_null throws	document.createExpression("//li[", null)	SyntaxError
-document.createExpression_null throws	document.createExpression("//li[", null)	SyntaxError
 Document.evaluate throws	document.evaluate("//li[", document)	SyntaxError
 document.evaluate throws	document.evaluate("//li[", document)	SyntaxError
-Document.evaluate_null throws	document.evaluate("//li[", document, null)	SyntaxError
-document.evaluate_null throws	document.evaluate("//li[", document, null)	SyntaxError
-Document.evaluate_XPathNSResolver throws	document.evaluate("//li[", document, () => null, 7, null)	SyntaxError
-document.evaluate_XPathNSResolver throws	document.evaluate("//li[", document, () => null, 7, null)	SyntaxError
 XPathEvaluator.createExpression throws	new XPathEvaluator().createExpression("//li[")	SyntaxError
-XPathEvaluator.createExpression_null throws	new XPathEvaluator().createExpression("//li[", null)	SyntaxError
 XPathEvaluator.evaluate throws	new XPathEvaluator().evaluate("//li[", document)	SyntaxError
-XPathEvaluator.evaluate_null throws	new XPathEvaluator().evaluate("//li[", document, null)	SyntaxError
-XPathEvaluator.evaluate_XPathNSResolver throws	new XPathEvaluator().evaluate("//li[", document, () => null, 7, null)	SyntaxError
 Window.open1 throws	window.open("http://[")	SyntaxError
 window.open1 throws	window.open("http://[")	SyntaxError
 Location.set_href throws	location.href = "http://["	SyntaxError
@@ -71,3 +62,9 @@ DOMTokenList.remove throws	document.createElement("p").classList.remove("a b")	I
 DOMTokenList.toggle throws	document.createElement("p").classList.toggle("")	SyntaxError
 DOMTokenList.replace throws	document.createElement("p").classList.replace("a", "b c")	InvalidCharacterError
 DOMMatrix.new1 throws	new DOMMatrix("spin(3deg)")	SyntaxError
+Document.createExpression_null throws	document.createExpression("//li[", null)	SyntaxError
+document.createExpression_null throws	document.createExpression("//li[", null)	SyntaxError
+Document.evaluate_null throws	document.evaluate("//li[", document, null)	SyntaxError
+document.evaluate_null throws	document.evaluate("//li[", document, null)	SyntaxError
+XPathEvaluator.createExpression_null throws	new XPathEvaluator().createExpression("//li[", null)	SyntaxError
+XPathEvaluator.evaluate_null throws	new XPathEvaluator().evaluate("//li[", document, null)	SyntaxError

@@ -77,8 +77,7 @@ module browser/CommandEvent {
 module browser/CommandEventInit {
     pub fn new() (browser.CommandEventInit) { host expr "({})" }
     pub fn source(self ∈ browser.CommandEventInit) (Option(browser.Element)) { host expr "(${self}.source ?? null)" }
-    pub fn set_source(self ∈ browser.CommandEventInit, value ∈ browser.Element) () { host stmt "${self}.source = ${value}" }
-    pub fn set_source_null(self ∈ browser.CommandEventInit) () { host stmt "${self}.source = null" }
+    pub fn set_source(self ∈ browser.CommandEventInit, value ∈ Option(browser.Element)) () { host stmt "${self}.source = ${value}" }
     pub fn command(self ∈ browser.CommandEventInit) (Option(String)) { host expr "(${self}.command ?? null)" }
     pub fn set_command(self ∈ browser.CommandEventInit, value ∈ String) () { host stmt "${self}.command = ${value}" }
 }
@@ -173,8 +172,7 @@ module browser/DragEvent {
 module browser/DragEventInit {
     pub fn new() (browser.DragEventInit) { host expr "({})" }
     pub fn dataTransfer(self ∈ browser.DragEventInit) (Option(browser.DataTransfer)) { host expr "(${self}.dataTransfer ?? null)" }
-    pub fn set_dataTransfer(self ∈ browser.DragEventInit, value ∈ browser.DataTransfer) () { host stmt "${self}.dataTransfer = ${value}" }
-    pub fn set_dataTransfer_null(self ∈ browser.DragEventInit) () { host stmt "${self}.dataTransfer = null" }
+    pub fn set_dataTransfer(self ∈ browser.DragEventInit, value ∈ Option(browser.DataTransfer)) () { host stmt "${self}.dataTransfer = ${value}" }
 }
 
 module browser/ElementDefinitionOptions {
@@ -185,10 +183,9 @@ module browser/ElementDefinitionOptions {
 
 module browser/ElementInternals {
     pub fn shadowRoot(self ∈ browser.ElementInternals) (Option(browser.ShadowRoot)) { host expr "${self}.shadowRoot" }
-    pub fn setFormValue(self ∈ browser.ElementInternals, value ∈ browser.File, state ∈ browser.File optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
-    pub fn setFormValue_String(self ∈ browser.ElementInternals, value ∈ String, state ∈ browser.File optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
-    pub fn setFormValue_FormData(self ∈ browser.ElementInternals, value ∈ browser.FormData, state ∈ browser.File optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
-    pub fn setFormValue_null(self ∈ browser.ElementInternals, state ∈ browser.File optional) () { host stmt "${self}.setFormValue(null, ${state})" }
+    pub fn setFormValue(self ∈ browser.ElementInternals, value ∈ Option(browser.File), state ∈ Option(browser.File) optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
+    pub fn setFormValue_String(self ∈ browser.ElementInternals, value ∈ String, state ∈ Option(browser.File) optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
+    pub fn setFormValue_FormData(self ∈ browser.ElementInternals, value ∈ browser.FormData, state ∈ Option(browser.File) optional) () { host stmt "${self}.setFormValue(${value}, ${state})" }
     pub fn form(self ∈ browser.ElementInternals) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
     pub fn setValidity(self ∈ browser.ElementInternals, flags ∈ browser.ValidityStateFlags optional, message ∈ String optional, anchor ∈ browser.HTMLElement optional) () { host stmt "${self}.setValidity(${flags}, ${message}, ${anchor})" }
     pub fn willValidate(self ∈ browser.ElementInternals) (Bool) { host expr "${self}.willValidate" }
@@ -199,161 +196,116 @@ module browser/ElementInternals {
     pub fn labels(self ∈ browser.ElementInternals) (browser.NodeList) { host expr "${self}.labels" }
     pub fn states(self ∈ browser.ElementInternals) (browser.CustomStateSet) { host expr "${self}.states" }
     pub fn role(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.role" }
-    pub fn set_role(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.role = ${value}" }
-    pub fn set_role_null(self ∈ browser.ElementInternals) () { host stmt "${self}.role = null" }
+    pub fn set_role(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.role = ${value}" }
     pub fn ariaActiveDescendantElement(self ∈ browser.ElementInternals) (Option(browser.Element)) { host expr "${self}.ariaActiveDescendantElement" }
-    pub fn set_ariaActiveDescendantElement(self ∈ browser.ElementInternals, value ∈ browser.Element) () { host stmt "${self}.ariaActiveDescendantElement = ${value}" }
-    pub fn set_ariaActiveDescendantElement_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaActiveDescendantElement = null" }
+    pub fn set_ariaActiveDescendantElement(self ∈ browser.ElementInternals, value ∈ Option(browser.Element)) () { host stmt "${self}.ariaActiveDescendantElement = ${value}" }
     pub fn ariaAtomic(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaAtomic" }
-    pub fn set_ariaAtomic(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaAtomic = ${value}" }
-    pub fn set_ariaAtomic_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaAtomic = null" }
+    pub fn set_ariaAtomic(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaAtomic = ${value}" }
     pub fn ariaAutoComplete(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaAutoComplete" }
-    pub fn set_ariaAutoComplete(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaAutoComplete = ${value}" }
-    pub fn set_ariaAutoComplete_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaAutoComplete = null" }
+    pub fn set_ariaAutoComplete(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaAutoComplete = ${value}" }
     pub fn ariaBrailleLabel(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaBrailleLabel" }
-    pub fn set_ariaBrailleLabel(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaBrailleLabel = ${value}" }
-    pub fn set_ariaBrailleLabel_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaBrailleLabel = null" }
+    pub fn set_ariaBrailleLabel(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaBrailleLabel = ${value}" }
     pub fn ariaBrailleRoleDescription(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaBrailleRoleDescription" }
-    pub fn set_ariaBrailleRoleDescription(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaBrailleRoleDescription = ${value}" }
-    pub fn set_ariaBrailleRoleDescription_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaBrailleRoleDescription = null" }
+    pub fn set_ariaBrailleRoleDescription(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaBrailleRoleDescription = ${value}" }
     pub fn ariaBusy(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaBusy" }
-    pub fn set_ariaBusy(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaBusy = ${value}" }
-    pub fn set_ariaBusy_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaBusy = null" }
+    pub fn set_ariaBusy(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaBusy = ${value}" }
     pub fn ariaChecked(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaChecked" }
-    pub fn set_ariaChecked(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaChecked = ${value}" }
-    pub fn set_ariaChecked_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaChecked = null" }
+    pub fn set_ariaChecked(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaChecked = ${value}" }
     pub fn ariaColCount(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaColCount" }
-    pub fn set_ariaColCount(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaColCount = ${value}" }
-    pub fn set_ariaColCount_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaColCount = null" }
+    pub fn set_ariaColCount(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaColCount = ${value}" }
     pub fn ariaColIndex(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaColIndex" }
-    pub fn set_ariaColIndex(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaColIndex = ${value}" }
-    pub fn set_ariaColIndex_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaColIndex = null" }
+    pub fn set_ariaColIndex(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaColIndex = ${value}" }
     pub fn ariaColIndexText(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaColIndexText" }
-    pub fn set_ariaColIndexText(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaColIndexText = ${value}" }
-    pub fn set_ariaColIndexText_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaColIndexText = null" }
+    pub fn set_ariaColIndexText(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaColIndexText = ${value}" }
     pub fn ariaColSpan(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaColSpan" }
-    pub fn set_ariaColSpan(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaColSpan = ${value}" }
-    pub fn set_ariaColSpan_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaColSpan = null" }
+    pub fn set_ariaColSpan(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaColSpan = ${value}" }
     pub fn ariaControlsElements(self ∈ browser.ElementInternals) (Option(Array(browser.Element))) { host expr "${self}.ariaControlsElements" }
     pub fn set_ariaControlsElements(self ∈ browser.ElementInternals, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaControlsElements = ${value}" }
     pub fn set_ariaControlsElements_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaControlsElements = null" }
     pub fn ariaCurrent(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaCurrent" }
-    pub fn set_ariaCurrent(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaCurrent = ${value}" }
-    pub fn set_ariaCurrent_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaCurrent = null" }
+    pub fn set_ariaCurrent(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaCurrent = ${value}" }
     pub fn ariaDescribedByElements(self ∈ browser.ElementInternals) (Option(Array(browser.Element))) { host expr "${self}.ariaDescribedByElements" }
     pub fn set_ariaDescribedByElements(self ∈ browser.ElementInternals, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaDescribedByElements = ${value}" }
     pub fn set_ariaDescribedByElements_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaDescribedByElements = null" }
     pub fn ariaDescription(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaDescription" }
-    pub fn set_ariaDescription(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaDescription = ${value}" }
-    pub fn set_ariaDescription_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaDescription = null" }
+    pub fn set_ariaDescription(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaDescription = ${value}" }
     pub fn ariaDetailsElements(self ∈ browser.ElementInternals) (Option(Array(browser.Element))) { host expr "${self}.ariaDetailsElements" }
     pub fn set_ariaDetailsElements(self ∈ browser.ElementInternals, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaDetailsElements = ${value}" }
     pub fn set_ariaDetailsElements_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaDetailsElements = null" }
     pub fn ariaDisabled(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaDisabled" }
-    pub fn set_ariaDisabled(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaDisabled = ${value}" }
-    pub fn set_ariaDisabled_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaDisabled = null" }
+    pub fn set_ariaDisabled(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaDisabled = ${value}" }
     pub fn ariaErrorMessageElements(self ∈ browser.ElementInternals) (Option(Array(browser.Element))) { host expr "${self}.ariaErrorMessageElements" }
     pub fn set_ariaErrorMessageElements(self ∈ browser.ElementInternals, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaErrorMessageElements = ${value}" }
     pub fn set_ariaErrorMessageElements_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaErrorMessageElements = null" }
     pub fn ariaExpanded(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaExpanded" }
-    pub fn set_ariaExpanded(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaExpanded = ${value}" }
-    pub fn set_ariaExpanded_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaExpanded = null" }
+    pub fn set_ariaExpanded(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaExpanded = ${value}" }
     pub fn ariaFlowToElements(self ∈ browser.ElementInternals) (Option(Array(browser.Element))) { host expr "${self}.ariaFlowToElements" }
     pub fn set_ariaFlowToElements(self ∈ browser.ElementInternals, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaFlowToElements = ${value}" }
     pub fn set_ariaFlowToElements_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaFlowToElements = null" }
     pub fn ariaHasPopup(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaHasPopup" }
-    pub fn set_ariaHasPopup(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaHasPopup = ${value}" }
-    pub fn set_ariaHasPopup_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaHasPopup = null" }
+    pub fn set_ariaHasPopup(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaHasPopup = ${value}" }
     pub fn ariaHidden(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaHidden" }
-    pub fn set_ariaHidden(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaHidden = ${value}" }
-    pub fn set_ariaHidden_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaHidden = null" }
+    pub fn set_ariaHidden(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaHidden = ${value}" }
     pub fn ariaInvalid(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaInvalid" }
-    pub fn set_ariaInvalid(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaInvalid = ${value}" }
-    pub fn set_ariaInvalid_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaInvalid = null" }
+    pub fn set_ariaInvalid(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaInvalid = ${value}" }
     pub fn ariaKeyShortcuts(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaKeyShortcuts" }
-    pub fn set_ariaKeyShortcuts(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaKeyShortcuts = ${value}" }
-    pub fn set_ariaKeyShortcuts_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaKeyShortcuts = null" }
+    pub fn set_ariaKeyShortcuts(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaKeyShortcuts = ${value}" }
     pub fn ariaLabel(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaLabel" }
-    pub fn set_ariaLabel(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaLabel = ${value}" }
-    pub fn set_ariaLabel_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaLabel = null" }
+    pub fn set_ariaLabel(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaLabel = ${value}" }
     pub fn ariaLabelledByElements(self ∈ browser.ElementInternals) (Option(Array(browser.Element))) { host expr "${self}.ariaLabelledByElements" }
     pub fn set_ariaLabelledByElements(self ∈ browser.ElementInternals, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaLabelledByElements = ${value}" }
     pub fn set_ariaLabelledByElements_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaLabelledByElements = null" }
     pub fn ariaLevel(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaLevel" }
-    pub fn set_ariaLevel(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaLevel = ${value}" }
-    pub fn set_ariaLevel_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaLevel = null" }
+    pub fn set_ariaLevel(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaLevel = ${value}" }
     pub fn ariaLive(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaLive" }
-    pub fn set_ariaLive(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaLive = ${value}" }
-    pub fn set_ariaLive_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaLive = null" }
+    pub fn set_ariaLive(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaLive = ${value}" }
     pub fn ariaModal(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaModal" }
-    pub fn set_ariaModal(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaModal = ${value}" }
-    pub fn set_ariaModal_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaModal = null" }
+    pub fn set_ariaModal(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaModal = ${value}" }
     pub fn ariaMultiLine(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaMultiLine" }
-    pub fn set_ariaMultiLine(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaMultiLine = ${value}" }
-    pub fn set_ariaMultiLine_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaMultiLine = null" }
+    pub fn set_ariaMultiLine(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaMultiLine = ${value}" }
     pub fn ariaMultiSelectable(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaMultiSelectable" }
-    pub fn set_ariaMultiSelectable(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaMultiSelectable = ${value}" }
-    pub fn set_ariaMultiSelectable_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaMultiSelectable = null" }
+    pub fn set_ariaMultiSelectable(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaMultiSelectable = ${value}" }
     pub fn ariaOrientation(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaOrientation" }
-    pub fn set_ariaOrientation(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaOrientation = ${value}" }
-    pub fn set_ariaOrientation_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaOrientation = null" }
+    pub fn set_ariaOrientation(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaOrientation = ${value}" }
     pub fn ariaOwnsElements(self ∈ browser.ElementInternals) (Option(Array(browser.Element))) { host expr "${self}.ariaOwnsElements" }
     pub fn set_ariaOwnsElements(self ∈ browser.ElementInternals, value ∈ Array(browser.Element)) () ensure value' == value && value' ↦ _ { host stmt "${self}.ariaOwnsElements = ${value}" }
     pub fn set_ariaOwnsElements_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaOwnsElements = null" }
     pub fn ariaPlaceholder(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaPlaceholder" }
-    pub fn set_ariaPlaceholder(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaPlaceholder = ${value}" }
-    pub fn set_ariaPlaceholder_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaPlaceholder = null" }
+    pub fn set_ariaPlaceholder(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaPlaceholder = ${value}" }
     pub fn ariaPosInSet(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaPosInSet" }
-    pub fn set_ariaPosInSet(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaPosInSet = ${value}" }
-    pub fn set_ariaPosInSet_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaPosInSet = null" }
+    pub fn set_ariaPosInSet(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaPosInSet = ${value}" }
     pub fn ariaPressed(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaPressed" }
-    pub fn set_ariaPressed(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaPressed = ${value}" }
-    pub fn set_ariaPressed_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaPressed = null" }
+    pub fn set_ariaPressed(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaPressed = ${value}" }
     pub fn ariaReadOnly(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaReadOnly" }
-    pub fn set_ariaReadOnly(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaReadOnly = ${value}" }
-    pub fn set_ariaReadOnly_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaReadOnly = null" }
+    pub fn set_ariaReadOnly(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaReadOnly = ${value}" }
     pub fn ariaRelevant(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaRelevant" }
-    pub fn set_ariaRelevant(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaRelevant = ${value}" }
-    pub fn set_ariaRelevant_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaRelevant = null" }
+    pub fn set_ariaRelevant(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaRelevant = ${value}" }
     pub fn ariaRequired(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaRequired" }
-    pub fn set_ariaRequired(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaRequired = ${value}" }
-    pub fn set_ariaRequired_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaRequired = null" }
+    pub fn set_ariaRequired(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaRequired = ${value}" }
     pub fn ariaRoleDescription(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaRoleDescription" }
-    pub fn set_ariaRoleDescription(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaRoleDescription = ${value}" }
-    pub fn set_ariaRoleDescription_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaRoleDescription = null" }
+    pub fn set_ariaRoleDescription(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaRoleDescription = ${value}" }
     pub fn ariaRowCount(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaRowCount" }
-    pub fn set_ariaRowCount(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaRowCount = ${value}" }
-    pub fn set_ariaRowCount_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaRowCount = null" }
+    pub fn set_ariaRowCount(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaRowCount = ${value}" }
     pub fn ariaRowIndex(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaRowIndex" }
-    pub fn set_ariaRowIndex(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaRowIndex = ${value}" }
-    pub fn set_ariaRowIndex_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaRowIndex = null" }
+    pub fn set_ariaRowIndex(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaRowIndex = ${value}" }
     pub fn ariaRowIndexText(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaRowIndexText" }
-    pub fn set_ariaRowIndexText(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaRowIndexText = ${value}" }
-    pub fn set_ariaRowIndexText_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaRowIndexText = null" }
+    pub fn set_ariaRowIndexText(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaRowIndexText = ${value}" }
     pub fn ariaRowSpan(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaRowSpan" }
-    pub fn set_ariaRowSpan(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaRowSpan = ${value}" }
-    pub fn set_ariaRowSpan_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaRowSpan = null" }
+    pub fn set_ariaRowSpan(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaRowSpan = ${value}" }
     pub fn ariaSelected(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaSelected" }
-    pub fn set_ariaSelected(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaSelected = ${value}" }
-    pub fn set_ariaSelected_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaSelected = null" }
+    pub fn set_ariaSelected(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaSelected = ${value}" }
     pub fn ariaSetSize(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaSetSize" }
-    pub fn set_ariaSetSize(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaSetSize = ${value}" }
-    pub fn set_ariaSetSize_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaSetSize = null" }
+    pub fn set_ariaSetSize(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaSetSize = ${value}" }
     pub fn ariaSort(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaSort" }
-    pub fn set_ariaSort(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaSort = ${value}" }
-    pub fn set_ariaSort_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaSort = null" }
+    pub fn set_ariaSort(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaSort = ${value}" }
     pub fn ariaValueMax(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaValueMax" }
-    pub fn set_ariaValueMax(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaValueMax = ${value}" }
-    pub fn set_ariaValueMax_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaValueMax = null" }
+    pub fn set_ariaValueMax(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaValueMax = ${value}" }
     pub fn ariaValueMin(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaValueMin" }
-    pub fn set_ariaValueMin(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaValueMin = ${value}" }
-    pub fn set_ariaValueMin_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaValueMin = null" }
+    pub fn set_ariaValueMin(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaValueMin = ${value}" }
     pub fn ariaValueNow(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaValueNow" }
-    pub fn set_ariaValueNow(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaValueNow = ${value}" }
-    pub fn set_ariaValueNow_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaValueNow = null" }
+    pub fn set_ariaValueNow(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaValueNow = ${value}" }
     pub fn ariaValueText(self ∈ browser.ElementInternals) (Option(String)) { host expr "${self}.ariaValueText" }
-    pub fn set_ariaValueText(self ∈ browser.ElementInternals, value ∈ String) () { host stmt "${self}.ariaValueText = ${value}" }
-    pub fn set_ariaValueText_null(self ∈ browser.ElementInternals) () { host stmt "${self}.ariaValueText = null" }
+    pub fn set_ariaValueText(self ∈ browser.ElementInternals, value ∈ Option(String)) () { host stmt "${self}.ariaValueText = ${value}" }
 }
 
 module browser/ErrorEvent {
@@ -447,10 +399,9 @@ module browser/HTMLFormControlsCollection {
 module browser/HTMLOptionsCollection {
     pub fn length(self ∈ browser.HTMLOptionsCollection) (0..2^32-1) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.HTMLOptionsCollection, value ∈ 0..2^32-1) () { host stmt "${self}.length = ${value}" }
-    pub fn add(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement, before ∈ browser.HTMLElement optional) () { host stmt "${self}.add(${element}, ${before})" }
-    pub fn add_HTMLOptGroupElement(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptGroupElement, before ∈ browser.HTMLElement optional) () { host stmt "${self}.add(${element}, ${before})" }
+    pub fn add(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement, before ∈ Option(browser.HTMLElement) optional) () { host stmt "${self}.add(${element}, ${before})" }
+    pub fn add_HTMLOptGroupElement(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptGroupElement, before ∈ Option(browser.HTMLElement) optional) () { host stmt "${self}.add(${element}, ${before})" }
     pub fn add_Int(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement, before ∈ -2^31..2^31-1) () { host stmt "${self}.add(${element}, ${before})" }
-    pub fn add_null(self ∈ browser.HTMLOptionsCollection, element ∈ browser.HTMLOptionElement) () { host stmt "${self}.add(${element}, null)" }
     pub fn remove(self ∈ browser.HTMLOptionsCollection, index ∈ -2^31..2^31-1) () { host stmt "${self}.remove(${index})" }
     pub fn selectedIndex(self ∈ browser.HTMLOptionsCollection) (-2^31..2^31-1) { host expr "${self}.selectedIndex" }
     pub fn set_selectedIndex(self ∈ browser.HTMLOptionsCollection, value ∈ -2^31..2^31-1) () { host stmt "${self}.selectedIndex = ${value}" }
@@ -480,11 +431,9 @@ module browser/History {
     pub fn back(self ∈ browser.History) () { host stmt "${self}.back()" }
     pub fn forward(self ∈ browser.History) () { host stmt "${self}.forward()" }
     pub fn pushState(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.pushState(${data}, ${unused})" }
-    pub fn pushState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.pushState(${data}, ${unused}, ${url})" }
-    pub fn pushState_null(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.pushState(${data}, ${unused}, null)" }
+    pub fn pushState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ Option(String)) (result.Result((), js.Error)) throws { host stmt "${self}.pushState(${data}, ${unused}, ${url})" }
     pub fn replaceState(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.replaceState(${data}, ${unused})" }
-    pub fn replaceState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.replaceState(${data}, ${unused}, ${url})" }
-    pub fn replaceState_null(self ∈ browser.History, data ∈ browser.Value, unused ∈ String) () { host stmt "${self}.replaceState(${data}, ${unused}, null)" }
+    pub fn replaceState3(self ∈ browser.History, data ∈ browser.Value, unused ∈ String, url ∈ Option(String)) (result.Result((), js.Error)) throws { host stmt "${self}.replaceState(${data}, ${unused}, ${url})" }
 }
 
 module browser/ImageEncodeOptions {
@@ -553,10 +502,9 @@ module browser/MessageEvent {
     pub fn lastEventId(self ∈ browser.MessageEvent) (String) { host expr "${self}.lastEventId" }
     pub fn source(self ∈ browser.MessageEvent) (Option(browser.Value)) { host expr "${self}.source" }
     pub fn ports(self ∈ browser.MessageEvent) (r ∈ Array(browser.MessagePort)) ensure r ↦ _ { host expr "${self}.ports" }
-    pub fn initMessageEvent(self ∈ browser.MessageEvent, type ∈ String, bubbles ∈ Bool optional, cancelable ∈ Bool optional, data ∈ browser.Value optional, origin ∈ String optional, lastEventId ∈ String optional, source ∈ browser.Window optional, ports ∈ Array(browser.MessagePort) optional) () ensure ports' == ports && ports' ↦ _ { host stmt "${self}.initMessageEvent(${type}, ${bubbles}, ${cancelable}, ${data}, ${origin}, ${lastEventId}, ${source}, ${ports})" }
+    pub fn initMessageEvent(self ∈ browser.MessageEvent, type ∈ String, bubbles ∈ Bool optional, cancelable ∈ Bool optional, data ∈ browser.Value optional, origin ∈ String optional, lastEventId ∈ String optional, source ∈ Option(browser.Window) optional, ports ∈ Array(browser.MessagePort) optional) () ensure ports' == ports && ports' ↦ _ { host stmt "${self}.initMessageEvent(${type}, ${bubbles}, ${cancelable}, ${data}, ${origin}, ${lastEventId}, ${source}, ${ports})" }
     pub fn initMessageEvent_Bool(self ∈ browser.MessageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, data ∈ browser.Value, origin ∈ String, lastEventId ∈ String, source ∈ browser.MessagePort, ports ∈ Array(browser.MessagePort) optional) () ensure ports' == ports && ports' ↦ _ { host stmt "${self}.initMessageEvent(${type}, ${bubbles}, ${cancelable}, ${data}, ${origin}, ${lastEventId}, ${source}, ${ports})" }
     pub fn initMessageEvent_Bool_Bool(self ∈ browser.MessageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, data ∈ browser.Value, origin ∈ String, lastEventId ∈ String, source ∈ browser.ServiceWorker, ports ∈ Array(browser.MessagePort) optional) () ensure ports' == ports && ports' ↦ _ { host stmt "${self}.initMessageEvent(${type}, ${bubbles}, ${cancelable}, ${data}, ${origin}, ${lastEventId}, ${source}, ${ports})" }
-    pub fn initMessageEvent_Bool_Bool_Value(self ∈ browser.MessageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, data ∈ browser.Value, origin ∈ String, lastEventId ∈ String, ports ∈ Array(browser.MessagePort) optional) () ensure ports' == ports && ports' ↦ _ { host stmt "${self}.initMessageEvent(${type}, ${bubbles}, ${cancelable}, ${data}, ${origin}, ${lastEventId}, null, ${ports})" }
 }
 
 module browser/MessageEventInit {
@@ -568,10 +516,9 @@ module browser/MessageEventInit {
     pub fn lastEventId(self ∈ browser.MessageEventInit) (Option(String)) { host expr "(${self}.lastEventId ?? null)" }
     pub fn set_lastEventId(self ∈ browser.MessageEventInit, value ∈ String) () { host stmt "${self}.lastEventId = ${value}" }
     pub fn source(self ∈ browser.MessageEventInit) (Option(browser.Value)) { host expr "(${self}.source ?? null)" }
-    pub fn set_source(self ∈ browser.MessageEventInit, value ∈ browser.Window) () { host stmt "${self}.source = ${value}" }
+    pub fn set_source(self ∈ browser.MessageEventInit, value ∈ Option(browser.Window)) () { host stmt "${self}.source = ${value}" }
     pub fn set_source_MessagePort(self ∈ browser.MessageEventInit, value ∈ browser.MessagePort) () { host stmt "${self}.source = ${value}" }
     pub fn set_source_ServiceWorker(self ∈ browser.MessageEventInit, value ∈ browser.ServiceWorker) () { host stmt "${self}.source = ${value}" }
-    pub fn set_source_null(self ∈ browser.MessageEventInit) () { host stmt "${self}.source = null" }
     pub fn ports(self ∈ browser.MessageEventInit) (r ∈ Option(Array(browser.MessagePort))) ensure r ↦ _ { host expr "(${self}.ports ?? null)" }
     pub fn set_ports(self ∈ browser.MessageEventInit, value ∈ Array(browser.MessagePort)) () ensure value' == value { host stmt "${self}.ports = ${value}" }
 }
@@ -632,18 +579,15 @@ module browser/NavigateEventInit {
     pub fn signal(self ∈ browser.NavigateEventInit) (browser.AbortSignal) { host expr "${self}.signal" }
     pub fn set_signal(self ∈ browser.NavigateEventInit, value ∈ browser.AbortSignal) () { host stmt "${self}.signal = ${value}" }
     pub fn formData(self ∈ browser.NavigateEventInit) (Option(browser.FormData)) { host expr "(${self}.formData ?? null)" }
-    pub fn set_formData(self ∈ browser.NavigateEventInit, value ∈ browser.FormData) () { host stmt "${self}.formData = ${value}" }
-    pub fn set_formData_null(self ∈ browser.NavigateEventInit) () { host stmt "${self}.formData = null" }
+    pub fn set_formData(self ∈ browser.NavigateEventInit, value ∈ Option(browser.FormData)) () { host stmt "${self}.formData = ${value}" }
     pub fn downloadRequest(self ∈ browser.NavigateEventInit) (Option(String)) { host expr "(${self}.downloadRequest ?? null)" }
-    pub fn set_downloadRequest(self ∈ browser.NavigateEventInit, value ∈ String) () { host stmt "${self}.downloadRequest = ${value}" }
-    pub fn set_downloadRequest_null(self ∈ browser.NavigateEventInit) () { host stmt "${self}.downloadRequest = null" }
+    pub fn set_downloadRequest(self ∈ browser.NavigateEventInit, value ∈ Option(String)) () { host stmt "${self}.downloadRequest = ${value}" }
     pub fn info(self ∈ browser.NavigateEventInit) (Option(browser.Value)) { host expr "(${self}.info ?? null)" }
     pub fn set_info(self ∈ browser.NavigateEventInit, value ∈ browser.Value) () { host stmt "${self}.info = ${value}" }
     pub fn hasUAVisualTransition(self ∈ browser.NavigateEventInit) (Option(Bool)) { host expr "(${self}.hasUAVisualTransition ?? null)" }
     pub fn set_hasUAVisualTransition(self ∈ browser.NavigateEventInit, value ∈ Bool) () { host stmt "${self}.hasUAVisualTransition = ${value}" }
     pub fn sourceElement(self ∈ browser.NavigateEventInit) (Option(browser.Element)) { host expr "(${self}.sourceElement ?? null)" }
-    pub fn set_sourceElement(self ∈ browser.NavigateEventInit, value ∈ browser.Element) () { host stmt "${self}.sourceElement = ${value}" }
-    pub fn set_sourceElement_null(self ∈ browser.NavigateEventInit) () { host stmt "${self}.sourceElement = null" }
+    pub fn set_sourceElement(self ∈ browser.NavigateEventInit, value ∈ Option(browser.Element)) () { host stmt "${self}.sourceElement = ${value}" }
 }
 
 module browser/Navigation {
@@ -684,8 +628,7 @@ module browser/NavigationCurrentEntryChangeEvent {
 module browser/NavigationCurrentEntryChangeEventInit {
     pub fn new(from ∈ browser.NavigationHistoryEntry) (browser.NavigationCurrentEntryChangeEventInit) { host expr "({ from: ${from} })" }
     pub fn navigationType(self ∈ browser.NavigationCurrentEntryChangeEventInit) (Option(browser.NavigationType)) { host expr "(${self}.navigationType ?? null)" }
-    pub fn set_navigationType(self ∈ browser.NavigationCurrentEntryChangeEventInit, value ∈ browser.NavigationType) () { host stmt "${self}.navigationType = ${value}" }
-    pub fn set_navigationType_null(self ∈ browser.NavigationCurrentEntryChangeEventInit) () { host stmt "${self}.navigationType = null" }
+    pub fn set_navigationType(self ∈ browser.NavigationCurrentEntryChangeEventInit, value ∈ Option(browser.NavigationType)) () { host stmt "${self}.navigationType = ${value}" }
     pub fn from(self ∈ browser.NavigationCurrentEntryChangeEventInit) (browser.NavigationHistoryEntry) { host expr "${self}.from" }
     pub fn set_from(self ∈ browser.NavigationCurrentEntryChangeEventInit, value ∈ browser.NavigationHistoryEntry) () { host stmt "${self}.from = ${value}" }
 }
@@ -793,13 +736,12 @@ module browser/NavigationUpdateCurrentEntryOptions {
 
 module browser/Navigator {
     use result
-    pub fn sendBeacon(self ∈ browser.Navigator, url ∈ String, data ∈ browser.ReadableStream optional) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
+    pub fn sendBeacon(self ∈ browser.Navigator, url ∈ String, data ∈ Option(browser.ReadableStream) optional) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon_Blob(self ∈ browser.Navigator, url ∈ String, data ∈ browser.Blob) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon_Ints(self ∈ browser.Navigator, url ∈ String, data ∈ Array(0..255)) (result.Result(Bool, js.Error)) throws ensure data' == data { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon_FormData(self ∈ browser.Navigator, url ∈ String, data ∈ browser.FormData) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon_URLSearchParams(self ∈ browser.Navigator, url ∈ String, data ∈ browser.URLSearchParams) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
     pub fn sendBeacon_String(self ∈ browser.Navigator, url ∈ String, data ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, ${data})" }
-    pub fn sendBeacon_null(self ∈ browser.Navigator, url ∈ String) (result.Result(Bool, js.Error)) throws { host expr "${self}.sendBeacon(${url}, null)" }
     pub fn clipboard(self ∈ browser.Navigator) (Option(browser.Clipboard)) { host expr "(${self}.clipboard ?? null)" }
     pub fn credentials(self ∈ browser.Navigator) (Option(browser.CredentialsContainer)) { host expr "(${self}.credentials ?? null)" }
     pub fn requestMediaKeySystemAccess(self ∈ browser.Navigator, keySystem ∈ String, supportedConfigurations ∈ Array(browser.MediaKeySystemConfiguration)) (result.Result(browser.Promise(browser.MediaKeySystemAccess), js.Error)) throws ensure supportedConfigurations' == supportedConfigurations && supportedConfigurations' ↦ _ { host expr "${self}.requestMediaKeySystemAccess(${keySystem}, ${supportedConfigurations})" }
@@ -871,8 +813,7 @@ module browser/PageRevealEvent {
 module browser/PageRevealEventInit {
     pub fn new() (browser.PageRevealEventInit) { host expr "({})" }
     pub fn viewTransition(self ∈ browser.PageRevealEventInit) (Option(browser.ViewTransition)) { host expr "(${self}.viewTransition ?? null)" }
-    pub fn set_viewTransition(self ∈ browser.PageRevealEventInit, value ∈ browser.ViewTransition) () { host stmt "${self}.viewTransition = ${value}" }
-    pub fn set_viewTransition_null(self ∈ browser.PageRevealEventInit) () { host stmt "${self}.viewTransition = null" }
+    pub fn set_viewTransition(self ∈ browser.PageRevealEventInit, value ∈ Option(browser.ViewTransition)) () { host stmt "${self}.viewTransition = ${value}" }
 }
 
 module browser/PageSwapEvent {
@@ -884,11 +825,9 @@ module browser/PageSwapEvent {
 module browser/PageSwapEventInit {
     pub fn new() (browser.PageSwapEventInit) { host expr "({})" }
     pub fn activation(self ∈ browser.PageSwapEventInit) (Option(browser.NavigationActivation)) { host expr "(${self}.activation ?? null)" }
-    pub fn set_activation(self ∈ browser.PageSwapEventInit, value ∈ browser.NavigationActivation) () { host stmt "${self}.activation = ${value}" }
-    pub fn set_activation_null(self ∈ browser.PageSwapEventInit) () { host stmt "${self}.activation = null" }
+    pub fn set_activation(self ∈ browser.PageSwapEventInit, value ∈ Option(browser.NavigationActivation)) () { host stmt "${self}.activation = ${value}" }
     pub fn viewTransition(self ∈ browser.PageSwapEventInit) (Option(browser.ViewTransition)) { host expr "(${self}.viewTransition ?? null)" }
-    pub fn set_viewTransition(self ∈ browser.PageSwapEventInit, value ∈ browser.ViewTransition) () { host stmt "${self}.viewTransition = ${value}" }
-    pub fn set_viewTransition_null(self ∈ browser.PageSwapEventInit) () { host stmt "${self}.viewTransition = null" }
+    pub fn set_viewTransition(self ∈ browser.PageSwapEventInit, value ∈ Option(browser.ViewTransition)) () { host stmt "${self}.viewTransition = ${value}" }
 }
 
 module browser/PageTransitionEvent {
@@ -1003,8 +942,7 @@ module browser/SanitizerAttributeNamespace {
     pub fn name(self ∈ browser.SanitizerAttributeNamespace) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.SanitizerAttributeNamespace, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn namespace(self ∈ browser.SanitizerAttributeNamespace) (Option(String)) { host expr "(${self}.namespace ?? null)" }
-    pub fn set_namespace(self ∈ browser.SanitizerAttributeNamespace, value ∈ String) () { host stmt "${self}.namespace = ${value}" }
-    pub fn set_namespace_null(self ∈ browser.SanitizerAttributeNamespace) () { host stmt "${self}.namespace = null" }
+    pub fn set_namespace(self ∈ browser.SanitizerAttributeNamespace, value ∈ Option(String)) () { host stmt "${self}.namespace = ${value}" }
 }
 
 module browser/SanitizerConfig {
@@ -1041,8 +979,7 @@ module browser/SanitizerElementNamespace {
     pub fn name(self ∈ browser.SanitizerElementNamespace) (String) { host expr "${self}.name" }
     pub fn set_name(self ∈ browser.SanitizerElementNamespace, value ∈ String) () { host stmt "${self}.name = ${value}" }
     pub fn namespace(self ∈ browser.SanitizerElementNamespace) (Option(String)) { host expr "(${self}.namespace ?? null)" }
-    pub fn set_namespace(self ∈ browser.SanitizerElementNamespace, value ∈ String) () { host stmt "${self}.namespace = ${value}" }
-    pub fn set_namespace_null(self ∈ browser.SanitizerElementNamespace) () { host stmt "${self}.namespace = null" }
+    pub fn set_namespace(self ∈ browser.SanitizerElementNamespace, value ∈ Option(String)) () { host stmt "${self}.namespace = ${value}" }
 }
 
 module browser/SanitizerElementNamespaceWithAttributes {
@@ -1124,29 +1061,21 @@ module browser/StorageEvent {
     pub fn newValue(self ∈ browser.StorageEvent) (Option(String)) { host expr "${self}.newValue" }
     pub fn url(self ∈ browser.StorageEvent) (String) { host expr "${self}.url" }
     pub fn storageArea(self ∈ browser.StorageEvent) (Option(browser.Storage)) { host expr "${self}.storageArea" }
-    pub fn initStorageEvent(self ∈ browser.StorageEvent, type ∈ String, bubbles ∈ Bool optional, cancelable ∈ Bool optional, key ∈ String optional, oldValue ∈ String optional, newValue ∈ String optional, url ∈ String optional, storageArea ∈ browser.Storage optional) () { host stmt "${self}.initStorageEvent(${type}, ${bubbles}, ${cancelable}, ${key}, ${oldValue}, ${newValue}, ${url}, ${storageArea})" }
-    pub fn initStorageEvent_Bool(self ∈ browser.StorageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, oldValue ∈ String optional, newValue ∈ String optional, url ∈ String optional, storageArea ∈ browser.Storage optional) () { host stmt "${self}.initStorageEvent(${type}, ${bubbles}, ${cancelable}, null, ${oldValue}, ${newValue}, ${url}, ${storageArea})" }
-    pub fn initStorageEvent_Bool_Bool(self ∈ browser.StorageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, key ∈ String, newValue ∈ String optional, url ∈ String optional, storageArea ∈ browser.Storage optional) () { host stmt "${self}.initStorageEvent(${type}, ${bubbles}, ${cancelable}, ${key}, null, ${newValue}, ${url}, ${storageArea})" }
-    pub fn initStorageEvent_Bool_Bool_String(self ∈ browser.StorageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, key ∈ String, oldValue ∈ String, url ∈ String optional, storageArea ∈ browser.Storage optional) () { host stmt "${self}.initStorageEvent(${type}, ${bubbles}, ${cancelable}, ${key}, ${oldValue}, null, ${url}, ${storageArea})" }
-    pub fn initStorageEvent_Bool_Bool_String_String(self ∈ browser.StorageEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, key ∈ String, oldValue ∈ String, newValue ∈ String, url ∈ String) () { host stmt "${self}.initStorageEvent(${type}, ${bubbles}, ${cancelable}, ${key}, ${oldValue}, ${newValue}, ${url}, null)" }
+    pub fn initStorageEvent(self ∈ browser.StorageEvent, type ∈ String, bubbles ∈ Bool optional, cancelable ∈ Bool optional, key ∈ Option(String) optional, oldValue ∈ Option(String) optional, newValue ∈ Option(String) optional, url ∈ String optional, storageArea ∈ Option(browser.Storage) optional) () { host stmt "${self}.initStorageEvent(${type}, ${bubbles}, ${cancelable}, ${key}, ${oldValue}, ${newValue}, ${url}, ${storageArea})" }
 }
 
 module browser/StorageEventInit {
     pub fn new() (browser.StorageEventInit) { host expr "({})" }
     pub fn key(self ∈ browser.StorageEventInit) (Option(String)) { host expr "(${self}.key ?? null)" }
-    pub fn set_key(self ∈ browser.StorageEventInit, value ∈ String) () { host stmt "${self}.key = ${value}" }
-    pub fn set_key_null(self ∈ browser.StorageEventInit) () { host stmt "${self}.key = null" }
+    pub fn set_key(self ∈ browser.StorageEventInit, value ∈ Option(String)) () { host stmt "${self}.key = ${value}" }
     pub fn oldValue(self ∈ browser.StorageEventInit) (Option(String)) { host expr "(${self}.oldValue ?? null)" }
-    pub fn set_oldValue(self ∈ browser.StorageEventInit, value ∈ String) () { host stmt "${self}.oldValue = ${value}" }
-    pub fn set_oldValue_null(self ∈ browser.StorageEventInit) () { host stmt "${self}.oldValue = null" }
+    pub fn set_oldValue(self ∈ browser.StorageEventInit, value ∈ Option(String)) () { host stmt "${self}.oldValue = ${value}" }
     pub fn newValue(self ∈ browser.StorageEventInit) (Option(String)) { host expr "(${self}.newValue ?? null)" }
-    pub fn set_newValue(self ∈ browser.StorageEventInit, value ∈ String) () { host stmt "${self}.newValue = ${value}" }
-    pub fn set_newValue_null(self ∈ browser.StorageEventInit) () { host stmt "${self}.newValue = null" }
+    pub fn set_newValue(self ∈ browser.StorageEventInit, value ∈ Option(String)) () { host stmt "${self}.newValue = ${value}" }
     pub fn url(self ∈ browser.StorageEventInit) (Option(String)) { host expr "(${self}.url ?? null)" }
     pub fn set_url(self ∈ browser.StorageEventInit, value ∈ String) () { host stmt "${self}.url = ${value}" }
     pub fn storageArea(self ∈ browser.StorageEventInit) (Option(browser.Storage)) { host expr "(${self}.storageArea ?? null)" }
-    pub fn set_storageArea(self ∈ browser.StorageEventInit, value ∈ browser.Storage) () { host stmt "${self}.storageArea = ${value}" }
-    pub fn set_storageArea_null(self ∈ browser.StorageEventInit) () { host stmt "${self}.storageArea = null" }
+    pub fn set_storageArea(self ∈ browser.StorageEventInit, value ∈ Option(browser.Storage)) () { host stmt "${self}.storageArea = ${value}" }
 }
 
 module browser/StructuredSerializeOptions {
@@ -1163,8 +1092,7 @@ module browser/SubmitEvent {
 module browser/SubmitEventInit {
     pub fn new() (browser.SubmitEventInit) { host expr "({})" }
     pub fn submitter(self ∈ browser.SubmitEventInit) (Option(browser.HTMLElement)) { host expr "(${self}.submitter ?? null)" }
-    pub fn set_submitter(self ∈ browser.SubmitEventInit, value ∈ browser.HTMLElement) () { host stmt "${self}.submitter = ${value}" }
-    pub fn set_submitter_null(self ∈ browser.SubmitEventInit) () { host stmt "${self}.submitter = null" }
+    pub fn set_submitter(self ∈ browser.SubmitEventInit, value ∈ Option(browser.HTMLElement)) () { host stmt "${self}.submitter = ${value}" }
 }
 
 // A track of text beside a film: cues, each an interval of its time. A track whose mode is "disabled"
@@ -1254,8 +1182,7 @@ module browser/ToggleEventInit {
     pub fn newState(self ∈ browser.ToggleEventInit) (Option(String)) { host expr "(${self}.newState ?? null)" }
     pub fn set_newState(self ∈ browser.ToggleEventInit, value ∈ String) () { host stmt "${self}.newState = ${value}" }
     pub fn source(self ∈ browser.ToggleEventInit) (Option(browser.Element)) { host expr "(${self}.source ?? null)" }
-    pub fn set_source(self ∈ browser.ToggleEventInit, value ∈ browser.Element) () { host stmt "${self}.source = ${value}" }
-    pub fn set_source_null(self ∈ browser.ToggleEventInit) () { host stmt "${self}.source = null" }
+    pub fn set_source(self ∈ browser.ToggleEventInit, value ∈ Option(browser.Element)) () { host stmt "${self}.source = ${value}" }
 }
 
 module browser/TogglePopoverOptions {
@@ -1272,8 +1199,7 @@ module browser/TrackEvent {
 module browser/TrackEventInit {
     pub fn new() (browser.TrackEventInit) { host expr "({})" }
     pub fn track(self ∈ browser.TrackEventInit) (Option(browser.Value)) { host expr "(${self}.track ?? null)" }
-    pub fn set_track(self ∈ browser.TrackEventInit, value ∈ browser.TextTrack) () { host stmt "${self}.track = ${value}" }
-    pub fn set_track_null(self ∈ browser.TrackEventInit) () { host stmt "${self}.track = null" }
+    pub fn set_track(self ∈ browser.TrackEventInit, value ∈ Option(browser.TextTrack)) () { host stmt "${self}.track = ${value}" }
 }
 
 module browser/UserActivation {
@@ -1351,8 +1277,7 @@ module browser/Window {
     pub fn outerWidth(self ∈ browser.Window) (-2^31..2^31-1) { host expr "${self}.outerWidth" }
     pub fn outerHeight(self ∈ browser.Window) (-2^31..2^31-1) { host expr "${self}.outerHeight" }
     pub fn devicePixelRatio(self ∈ browser.Window) (F64) { host expr "${self}.devicePixelRatio" }
-    pub fn getComputedStyle(self ∈ browser.Window, elt ∈ browser.Element, pseudoElt ∈ String optional) (browser.CSSStyleProperties) { host expr "${self}.getComputedStyle(${elt}, ${pseudoElt})" }
-    pub fn getComputedStyle_null(self ∈ browser.Window, elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "${self}.getComputedStyle(${elt}, null)" }
+    pub fn getComputedStyle(self ∈ browser.Window, elt ∈ browser.Element, pseudoElt ∈ Option(String) optional) (browser.CSSStyleProperties) { host expr "${self}.getComputedStyle(${elt}, ${pseudoElt})" }
     pub fn documentPictureInPicture(self ∈ browser.Window) (Option(browser.DocumentPictureInPicture)) { host expr "(${self}.documentPictureInPicture ?? null)" }
     pub fn event(self ∈ browser.Window) (browser.Value) { host expr "${self}.event" }
     pub fn window(self ∈ browser.Window) (browser.Window) { host expr "${self}.window" }

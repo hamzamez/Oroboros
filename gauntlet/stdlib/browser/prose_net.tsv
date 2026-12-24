@@ -20,8 +20,6 @@ TextDecoder.new1 throws	new TextDecoder("klingon")	RangeError
 TextDecoderStream.new1 throws	new TextDecoderStream("klingon")	RangeError
 TextDecoder.decode throws	(() => { const d = new TextDecoder("utf-8", { fatal: true }); d.decode(Uint8Array.of(226), { stream: true }); return d.decode() })()	TypeError
 XMLHttpRequest.open throws	new XMLHttpRequest().open("GET", "http://")	SyntaxError
-XMLHttpRequest.open_Bool throws	new XMLHttpRequest().open("GET", "http://", true, null)	SyntaxError
-XMLHttpRequest.open_Bool_String throws	new XMLHttpRequest().open("GET", "http://", true, "u", null)	SyntaxError
 XMLHttpRequest.setRequestHeader throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/"); x.setRequestHeader("a", "b\nc") })()	SyntaxError
 WebSocket.new throws	new WebSocket("ws://")	SyntaxError
 WebSocket.new_Strings throws	new WebSocket("ws://", ["chat"])	SyntaxError
@@ -130,7 +128,6 @@ Navigator.sendBeacon_Ints throws	navigator.sendBeacon("http://", Uint8Array.of(1
 Navigator.sendBeacon_FormData throws	navigator.sendBeacon("http://", new FormData())	TypeError
 Navigator.sendBeacon_URLSearchParams throws	navigator.sendBeacon("http://", new URLSearchParams())	TypeError
 Navigator.sendBeacon_String throws	navigator.sendBeacon("http://", "a")	TypeError
-Navigator.sendBeacon_null throws	navigator.sendBeacon("http://", null)	TypeError
 SharedWorker.new throws	new SharedWorker("http://")	SyntaxError
 Worker.new throws	new Worker("http://")	SyntaxError
 SubtleCrypto.unwrapKey_String promises	(async () => { const k = await crypto.subtle.generateKey({ name: "AES-KW", length: 128 }, true, ["wrapKey", "unwrapKey"]), a = new Uint8Array(await crypto.subtle.wrapKey("raw", k, k, "AES-KW")), was = a.join(), u = ["wrapKey"], p = crypto.subtle.unwrapKey("raw", a, k, "AES-KW", { name: "AES-KW" }, true, u), b = a.join() === was; a.fill(9); u[0] = "x"; return b + " " + (await p).usages.join() })()	true wrapKey

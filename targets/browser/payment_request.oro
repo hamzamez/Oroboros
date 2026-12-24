@@ -112,8 +112,7 @@ module browser/PaymentMethodChangeEventInit {
     pub fn methodName(self ∈ browser.PaymentMethodChangeEventInit) (Option(String)) { host expr "(${self}.methodName ?? null)" }
     pub fn set_methodName(self ∈ browser.PaymentMethodChangeEventInit, value ∈ String) () { host stmt "${self}.methodName = ${value}" }
     pub fn methodDetails(self ∈ browser.PaymentMethodChangeEventInit) (Option(browser.Value)) { host expr "(${self}.methodDetails ?? null)" }
-    pub fn set_methodDetails(self ∈ browser.PaymentMethodChangeEventInit, value ∈ browser.Value) () { host stmt "${self}.methodDetails = ${value}" }
-    pub fn set_methodDetails_null(self ∈ browser.PaymentMethodChangeEventInit) () { host stmt "${self}.methodDetails = null" }
+    pub fn set_methodDetails(self ∈ browser.PaymentMethodChangeEventInit, value ∈ Option(browser.Value)) () { host stmt "${self}.methodDetails = ${value}" }
 }
 
 module browser/PaymentMethodData {

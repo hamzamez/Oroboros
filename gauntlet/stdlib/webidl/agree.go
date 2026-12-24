@@ -96,6 +96,10 @@ var aliased = regexp.MustCompile(`^type \w+(?:<[^=]*>)? = (.*);$`)
 
 // is says a type of TypeScript's has the set's values among its own.
 func (pg *Page) is(s Set, t string) bool {
+	if s.Opt { // and null
+		s.Opt = false
+		return pg.is(s, t) && pg.is(Set{Ours: "null"}, t)
+	}
 	return pg.has(t, func(a string) bool {
 		if a == "ChildNode" || a == "ParentNode" { // a mixin's name for what its interfaces are
 			a = "Node"

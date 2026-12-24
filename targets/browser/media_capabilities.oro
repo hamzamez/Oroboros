@@ -41,8 +41,7 @@ module browser/MediaCapabilities {
 module browser/MediaCapabilitiesDecodingInfo {
     pub fn new(keySystemAccess ∈ browser.MediaKeySystemAccess, configuration ∈ browser.MediaDecodingConfiguration, supported ∈ Bool, smooth ∈ Bool, powerEfficient ∈ Bool) (browser.MediaCapabilitiesDecodingInfo) { host expr "({ keySystemAccess: ${keySystemAccess}, configuration: ${configuration}, supported: ${supported}, smooth: ${smooth}, powerEfficient: ${powerEfficient} })" }
     pub fn keySystemAccess(self ∈ browser.MediaCapabilitiesDecodingInfo) (Option(browser.MediaKeySystemAccess)) { host expr "${self}.keySystemAccess" }
-    pub fn set_keySystemAccess(self ∈ browser.MediaCapabilitiesDecodingInfo, value ∈ browser.MediaKeySystemAccess) () { host stmt "${self}.keySystemAccess = ${value}" }
-    pub fn set_keySystemAccess_null(self ∈ browser.MediaCapabilitiesDecodingInfo) () { host stmt "${self}.keySystemAccess = null" }
+    pub fn set_keySystemAccess(self ∈ browser.MediaCapabilitiesDecodingInfo, value ∈ Option(browser.MediaKeySystemAccess)) () { host stmt "${self}.keySystemAccess = ${value}" }
 }
 
 module browser/MediaCapabilitiesEncodingInfo {

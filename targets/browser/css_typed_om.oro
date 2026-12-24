@@ -253,8 +253,7 @@ module browser/CSSUnparsedValue {
 }
 
 module browser/CSSVariableReferenceValue {
-    pub fn new(variable ∈ String, fallback ∈ browser.CSSUnparsedValue optional) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
-    pub fn new_null(variable ∈ String) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, null)" }
+    pub fn new(variable ∈ String, fallback ∈ Option(browser.CSSUnparsedValue) optional) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
     pub fn variable(self ∈ browser.CSSVariableReferenceValue) (String) { host expr "${self}.variable" }
     pub fn set_variable(self ∈ browser.CSSVariableReferenceValue, value ∈ String) () { host stmt "${self}.variable = ${value}" }
     pub fn fallback(self ∈ browser.CSSVariableReferenceValue) (Option(browser.CSSUnparsedValue)) { host expr "${self}.fallback" }

@@ -412,8 +412,7 @@ module browser/SVGImageElement {
     pub fn height(self ∈ browser.SVGImageElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
     pub fn preserveAspectRatio(self ∈ browser.SVGImageElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
     pub fn crossOrigin(self ∈ browser.SVGImageElement) (Option(String)) { host expr "${self}.crossOrigin" }
-    pub fn set_crossOrigin(self ∈ browser.SVGImageElement, value ∈ String) () { host stmt "${self}.crossOrigin = ${value}" }
-    pub fn set_crossOrigin_null(self ∈ browser.SVGImageElement) () { host stmt "${self}.crossOrigin = null" }
+    pub fn set_crossOrigin(self ∈ browser.SVGImageElement, value ∈ Option(String)) () { host stmt "${self}.crossOrigin = ${value}" }
     pub fn href(self ∈ browser.SVGImageElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
 }
 
@@ -588,10 +587,8 @@ module browser/SVGSVGElement {
     pub fn currentScale(self ∈ browser.SVGSVGElement) (F64) { host expr "${self}.currentScale" }
     pub fn set_currentScale(self ∈ browser.SVGSVGElement, value ∈ F64) () { host stmt "${self}.currentScale = ${value}" }
     pub fn currentTranslate(self ∈ browser.SVGSVGElement) (browser.DOMPoint) { host expr "${self}.currentTranslate" }
-    pub fn getIntersectionList(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect, referenceElement ∈ browser.SVGElement) (browser.NodeList) { host expr "${self}.getIntersectionList(${rect}, ${referenceElement})" }
-    pub fn getIntersectionList_null(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect) (browser.NodeList) { host expr "${self}.getIntersectionList(${rect}, null)" }
-    pub fn getEnclosureList(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect, referenceElement ∈ browser.SVGElement) (browser.NodeList) { host expr "${self}.getEnclosureList(${rect}, ${referenceElement})" }
-    pub fn getEnclosureList_null(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect) (browser.NodeList) { host expr "${self}.getEnclosureList(${rect}, null)" }
+    pub fn getIntersectionList(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect, referenceElement ∈ Option(browser.SVGElement)) (browser.NodeList) { host expr "${self}.getIntersectionList(${rect}, ${referenceElement})" }
+    pub fn getEnclosureList(self ∈ browser.SVGSVGElement, rect ∈ browser.DOMRect, referenceElement ∈ Option(browser.SVGElement)) (browser.NodeList) { host expr "${self}.getEnclosureList(${rect}, ${referenceElement})" }
     pub fn checkIntersection(self ∈ browser.SVGSVGElement, element ∈ browser.SVGElement, rect ∈ browser.DOMRect) (Bool) { host expr "${self}.checkIntersection(${element}, ${rect})" }
     pub fn checkEnclosure(self ∈ browser.SVGSVGElement, element ∈ browser.SVGElement, rect ∈ browser.DOMRect) (Bool) { host expr "${self}.checkEnclosure(${element}, ${rect})" }
     pub fn deselectAll(self ∈ browser.SVGSVGElement) () { host stmt "${self}.deselectAll()" }

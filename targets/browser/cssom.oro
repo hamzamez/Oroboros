@@ -214,8 +214,7 @@ module browser/CSSStyleSheet {
 module browser/CSSStyleSheetInit {
     pub fn new() (browser.CSSStyleSheetInit) { host expr "({})" }
     pub fn baseURL(self ∈ browser.CSSStyleSheetInit) (Option(String)) { host expr "(${self}.baseURL ?? null)" }
-    pub fn set_baseURL(self ∈ browser.CSSStyleSheetInit, value ∈ String) () { host stmt "${self}.baseURL = ${value}" }
-    pub fn set_baseURL_null(self ∈ browser.CSSStyleSheetInit) () { host stmt "${self}.baseURL = null" }
+    pub fn set_baseURL(self ∈ browser.CSSStyleSheetInit, value ∈ Option(String)) () { host stmt "${self}.baseURL = ${value}" }
     pub fn media(self ∈ browser.CSSStyleSheetInit) (Option(browser.Value)) { host expr "(${self}.media ?? null)" }
     pub fn set_media(self ∈ browser.CSSStyleSheetInit, value ∈ browser.MediaList) () { host stmt "${self}.media = ${value}" }
     pub fn set_media_String(self ∈ browser.CSSStyleSheetInit, value ∈ String) () { host stmt "${self}.media = ${value}" }

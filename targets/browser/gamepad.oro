@@ -43,8 +43,7 @@ module browser/GamepadEvent {
 module browser/GamepadEventInit {
     pub fn new() (browser.GamepadEventInit) { host expr "({})" }
     pub fn gamepad(self ∈ browser.GamepadEventInit) (Option(browser.Gamepad)) { host expr "(${self}.gamepad ?? null)" }
-    pub fn set_gamepad(self ∈ browser.GamepadEventInit, value ∈ browser.Gamepad) () { host stmt "${self}.gamepad = ${value}" }
-    pub fn set_gamepad_null(self ∈ browser.GamepadEventInit) () { host stmt "${self}.gamepad = null" }
+    pub fn set_gamepad(self ∈ browser.GamepadEventInit, value ∈ Option(browser.Gamepad)) () { host stmt "${self}.gamepad = ${value}" }
 }
 
 module browser/GamepadHapticActuator {

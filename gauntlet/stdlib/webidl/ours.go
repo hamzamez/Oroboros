@@ -21,6 +21,7 @@ type Set struct {
 	Null bool   // T?
 	Host string // the typed array the result is held in, "" where the browser's own answer is held as it is: a sequence of these numbers is a plain array of JavaScript's
 	Fn   bool   // a callback's
+	Opt  bool   // T? given: Option(T)
 }
 
 func ints(lo, hi, jlo, jhi string) Set {
@@ -67,8 +68,8 @@ func held(e Set) string {
 
 func table(e Set) Set { return Set{J: "Array(" + e.J + ")", Ours: "array " + e.Ours, Tag: e.Tag + "s"} }
 
-// given are the arms of a parameter: each set it may be of, and null where it may be that, written in the call and no parameter of ours. A value that may be absent is so a case of the
-// program's, `'some(s) -> set_x(e, s); 'none -> set_x_null(e)`, and one that is there is given as it is.
+// given are the arms of a parameter: each set it may be of. One that may be null is an Option, 1 + T, given as an answer of the host's is, `insertBefore(b, x, firstChild(b))`; of a union that may be null, its first arm. A function is no value a
+// program can hold in one, and a table has a text of its own around it: there null is an arm, written in the call, and no parameter of ours (`set_onclick_null(e)`).
 func (d *IDL) given(t Type, known Known) ([]Set, string) {
 	ss, why := d.Of(t, true, known)
 	null := false
@@ -76,11 +77,17 @@ func (d *IDL) given(t Type, known Known) ([]Set, string) {
 		null = null || ss[i].Null
 		ss[i].Null = false
 	}
+	if len(ss) > 0 && null && !ss[0].Fn && ss[0].Wrap == "" && !strings.HasPrefix(ss[0].J, "Array(") && !PlantNullIsAnArm {
+		ss[0].Opt, null = true, false
+	}
 	if null {
 		ss = append(ss, Set{Ours: "null", Tag: "null", Wrap: "null"})
 	}
 	return ss, why
 }
+
+// PlantNullIsAnArm makes a call of its own of each null given, as before (TestAnArgumentLeftOutIsOptional).
+var PlantNullIsAnArm bool
 
 // Known says a name is declared: the generator's, of an interface that both standards have.
 type Known func(name string) bool

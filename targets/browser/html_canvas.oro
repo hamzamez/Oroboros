@@ -275,8 +275,7 @@ module browser/ImageBitmapOptions {
 
 module browser/ImageBitmapRenderingContext {
     pub fn canvas(self ∈ browser.ImageBitmapRenderingContext) (browser.Value) { host expr "${self}.canvas" }
-    pub fn transferFromImageBitmap(self ∈ browser.ImageBitmapRenderingContext, bitmap ∈ browser.ImageBitmap) () { host stmt "${self}.transferFromImageBitmap(${bitmap})" }
-    pub fn transferFromImageBitmap_null(self ∈ browser.ImageBitmapRenderingContext) () { host stmt "${self}.transferFromImageBitmap(null)" }
+    pub fn transferFromImageBitmap(self ∈ browser.ImageBitmapRenderingContext, bitmap ∈ Option(browser.ImageBitmap)) () { host stmt "${self}.transferFromImageBitmap(${bitmap})" }
 }
 
 module browser/ImageBitmapRenderingContextSettings {

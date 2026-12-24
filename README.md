@@ -75,8 +75,9 @@ that stops saying what the compiler gives fails it.
 | 23 | [Targets](docs/book/23-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
 | 24 | [Memory](docs/book/24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
 | 25 | [Calling C](docs/book/25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
-| | **VII. Whole programs** | |
+| | **VII. Many at once** | |
 | 26 | [Processes](docs/book/26-processes.md) | many things at once: each with what is its own, talking by messages; a crash that others are told of |
+| | **VIII. Whole programs** | |
 | 27 | [A ledger](docs/book/27-whole.md) | one real program read line by line |
 | 28 | [Counting words](docs/book/28-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 

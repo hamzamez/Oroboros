@@ -1,0 +1,80 @@
+# The windows and the drawing: what a person read on each function's page (the brief's stage 2, worker gui). The rows are prose.tsv's.
+wingdi.GetTextExtentExPointA	back		its page: it measures the string and writes the count, the extents and the size, and answers whether it did
+wingdi.DEVMODEA	size	dmSize	EnumDisplaySettingsA's page: set it to sizeof(DEVMODE) before the call
+winuser.EnumDisplayMonitors	ctx	dwData lpfnEnum	its page: "application-defined data" it passes directly to the function
+winuser.EnumDisplayMonitors	ended	lpfnEnum	its page: it calls the function once for each monitor, and answers whether it succeeded
+shlwapi.StrCmpNA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrCmpNIA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrCSpnA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrCSpnIA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrSpnA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrToIntA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrToIntExA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrToInt64ExA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrTrimA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrCmpCA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.StrCmpICA	back		its page: it compares, measures or reads the text and answers a number; nothing of it is kept or answered
+shlwapi.PathCanonicalizeA	back		its page: it writes the path it makes into the buffer, and answers; nothing of the texts is kept
+shlwapi.PathCombineA	back		its page: it writes the path it makes into the buffer, and answers; nothing of the texts is kept
+shlwapi.PathCompactPathExA	back		its page: it writes the path it makes into the buffer, and answers; nothing of the texts is kept
+shlwapi.PathCommonPrefixA	back		its page: it writes the path it makes into the buffer, and answers; nothing of the texts is kept
+shlwapi.PathRelativePathToA	back		its page: it writes the path it makes into the buffer, and answers; nothing of the texts is kept
+shlwapi.PathSearchAndQualifyA	back		its page: it writes the path it makes into the buffer, and answers; nothing of the texts is kept
+shlwapi.PathUnExpandEnvStringsA	back		its page: it writes the path it makes into the buffer, and answers; nothing of the texts is kept
+shlwapi.PathFileExistsA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsDirectoryA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsDirectoryEmptyA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsFileSpecA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsPrefixA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsRelativeA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsRootA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsSameRootA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsUNCA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsUNCServerA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathIsURLA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathMatchSpecA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.PathMatchSpecExA	back		its page: a question about the path, answered yes or no; nothing of the text is kept
+shlwapi.UrlCompareA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlCombineA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlCanonicalizeA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlIsOpaqueA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlIsNoHistoryA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlIsA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlEscapeA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlCreateFromPathA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.PathCreateFromUrlA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.UrlApplySchemeA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.AssocQueryStringA	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+shlwapi.HashData	back		its page: it reads the text and writes what it makes into the buffer, or answers yes or no; nothing of it is kept
+winuser.FindWindowA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
+winuser.FindWindowExA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
+winuser.LoadCursorFromFileA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
+winuser.LoadImageA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
+winuser.EnumDisplayDevicesA	back		its page: the text names what is looked for or registered, and the answer is it; the text is not spoken of after
+wingdi.AddFontMemResourceEx	back		its page: the system makes its own copy, and the caller may free the memory
+wingdi.GetTextExtentPointA	back		its page: it computes the width and the height of the string and answers whether it did
+wingdi.AddFontResourceA	back		its page: it reads the name or the bytes into what the system holds, and answers how many or whether it did
+wingdi.RemoveFontResourceA	back		its page: it reads the name or the bytes into what the system holds, and answers how many or whether it did
+wingdi.SetBitmapBits	back		its page: it reads the name or the bytes into what the system holds, and answers how many or whether it did
+wingdi.GdiComment	back		its page: it reads the name or the bytes into what the system holds, and answers how many or whether it did
+shellapi.FindExecutableA	back		its page: the text names a file, and the answer is of the file
+shellapi.ExtractIconA	back		its page: the text names a file, and the answer is of the file
+shellapi.SHQueryRecycleBinA	back		its page: the text names a file, and the answer is of the file
+shellapi.SHGetDiskFreeSpaceExA	back		its page: the text names a file, and the answer is of the file
+icm.GetStandardColorSpaceProfileA	back		its page: it writes the profile asked for into the buffer, and answers whether it did
+magnification.MagGetWindowSource	sal	pRect _Out_	its page: [out], the rectangle that is being magnified
+highlevelmonitorconfigurationapi.GetMonitorTechnologyType	sal	pdtyDisplayTechnologyType _Out_	its page: [out], receives the technology
+imm.ImmEnumInputContext	ctx	lParam lpfn	its page: it "passes the specified lParam value"
+imm.ImmEnumInputContext	ended	lpfn	its page: it calls the function for each input context, and answers whether it did
+wingdi.BITMAPINFOHEADER	size	biSize	its page: the number of bytes required by the structure
+wingdi.COLORADJUSTMENT	size	caSize	its page: the size, in bytes, of the structure
+wingdi.DISPLAY_DEVICEA	size	cb	its page: its size, initialized before EnumDisplayDevices
+wingdi.PIXELFORMATDESCRIPTOR	size	nSize	its page: to be set to its sizeof
+wingdi.RASTERIZER_STATUS	size	nSize	its page: the size of the structure, in bytes
+wingdi.RGNDATAHEADER	size	dwSize	its page: the size, in bytes, of the header
+uxtheme.DTBGOPTS	size	dwSize	its page: set to its sizeof
+shlobj_core.SHFOLDERCUSTOMSETTINGS	size	dwSize	its page: the size of the structure, in bytes
+icm.COLORMATCHSETUPA	size	dwSize	its page: to be set to its sizeof
+ddeml.CONVCONTEXT	size	cb	its page: its size, in bytes
+ddeml.CONVINFO	size	cb	its page: its size, in bytes
+hidsdi.HIDD_ATTRIBUTES	size	Size	its page: the caller sets it to its size

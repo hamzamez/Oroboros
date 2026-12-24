@@ -1,4 +1,14 @@
 // imm.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/imm.tsv.
+//
+// THE INPUT METHOD of a window: the editor that makes a text of East Asia out of keys. An input context is a window's; ImmGetContext gives it,
+// and it is given back by ImmReleaseContext with the same window. What the person is composing is read and written by ImmGet/SetCompositionStringA.
+module windows/imm {
+    use windows/minwindef
+
+    // typedef BOOL (CALLBACK* IMCENUMPROC)(HIMC, LPARAM): called once for each input context of a thread, until it answers 0.
+    pub set IMCENUMPROC = fn(himc ∈ HIMC) (r ∈ minwindef.BOOL) ordered
+    repr IMCENUMPROC c(himc, ctx) stdcall
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/imm {
     use windows/minwindef
@@ -11,8 +21,6 @@ module windows/imm {
     repr COMPOSITIONFORM c(dwStyle, ptCurrentPos, rcArea)
     pub set HIMC = host "HIMC__*"
     pub set HIMCC = host "HIMCC__*"
-    pub set IMCENUMPROC = fn(a1 ∈ HIMC, a2 ∈ minwindef.LPARAM) (r ∈ minwindef.BOOL)
-    repr IMCENUMPROC c(a1, a2) stdcall
     pub set IMEMENUITEMINFOA = record { fType ∈ minwindef.UINT, fState ∈ minwindef.UINT, wID ∈ minwindef.UINT, hbmpChecked ∈ Option(windef.HBITMAP), hbmpUnchecked ∈ Option(windef.HBITMAP), dwItemData ∈ minwindef.DWORD, szString ∈ Array(0..255), hbmpItem ∈ Option(windef.HBITMAP) }
     repr IMEMENUITEMINFOA c(cbSize ∈ minwindef.UINT = size, fType, fState, wID, hbmpChecked, hbmpUnchecked, dwItemData, szString[80], hbmpItem)
     pub fn ImmInstallIMEA(lpszIMEFileName ∈ String, lpszLayoutText ∈ String) (r ∈ Option(minwindef.HKL)) where nulfree(lpszIMEFileName) && nulfree(lpszLayoutText) { host expr call ImmInstallIMEA stdcall lib "imm32" niche NULL }
@@ -52,6 +60,7 @@ module windows/imm {
     pub fn ImmRegisterWordA(a1 ∈ minwindef.HKL, lpszReading ∈ String, a3 ∈ minwindef.DWORD, lpszRegister ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszReading) && nulfree(lpszRegister) { host expr call ImmRegisterWordA stdcall lib "imm32" }
     pub fn ImmUnregisterWordA(a1 ∈ minwindef.HKL, lpszReading ∈ String, a3 ∈ minwindef.DWORD, lpszUnregister ∈ String) (r ∈ minwindef.BOOL) where nulfree(lpszReading) && nulfree(lpszUnregister) { host expr call ImmUnregisterWordA stdcall lib "imm32" }
     pub fn ImmDisableIME(a1 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmDisableIME stdcall lib "imm32" }
+    pub fn ImmEnumInputContext(idThread ∈ minwindef.DWORD, lpfn ∈ IMCENUMPROC) (r ∈ minwindef.BOOL) ensure lpfn' ↦ _ { host expr call ImmEnumInputContext(idThread, lpfn, ctx(lpfn)) stdcall lib "imm32" }
     pub fn ImmGetImeMenuItemsA(a1 ∈ HIMC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, lpImeMenu ∈ Array(0..255) inout) (lpImeParentMenu ∈ IMEMENUITEMINFOA, r ∈ minwindef.DWORD) where len(lpImeMenu) <= 2^32-1 { host expr call ImmGetImeMenuItemsA(a1, a2, a3, &lpImeParentMenu, lpImeMenu, len(lpImeMenu)) stdcall lib "imm32" }
     pub fn ImmDisableTextFrameService(idThread ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call ImmDisableTextFrameService stdcall lib "imm32" }
     pub fn ImmDisableLegacyIME() (r ∈ minwindef.BOOL) { host expr call ImmDisableLegacyIME stdcall lib "imm32" }
@@ -279,5 +288,5 @@ module windows/imm {
 }
 // left out, a pointer whose direction the header does not say: ImmConfigureIMEA, ImmEscapeA
 // left out, a table of STYLEBUFA, and a C table here is of bytes: ImmGetRegisterWordStyleA
-// left out, it is given a function, and SAL does not say until when the host calls it: ImmEnumInputContext, ImmEnumRegisterWordA
+// left out, it is given a function, and SAL does not say until when the host calls it: ImmEnumRegisterWordA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ImmConfigureIMEW, ImmEnumRegisterWordW, ImmEscapeW, ImmGetCandidateListCountW, ImmGetCandidateListW, ImmGetCompositionFontW, ImmGetCompositionStringW, ImmGetConversionListW, ImmGetDescriptionW, ImmGetGuideLineW, ImmGetIMEFileNameW, ImmGetImeMenuItemsW, ImmGetRegisterWordStyleW, ImmInstallIMEW, ImmIsUIMessageW, ImmRegisterWordW, ImmSetCompositionFontW, ImmSetCompositionStringW, ImmUnregisterWordW

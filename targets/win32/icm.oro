@@ -1,4 +1,6 @@
 // icm.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/icm.tsv.
+//
+// THE COLOUR PROFILES of the devices: a file for each, in the directory GetColorDirectoryA answers. What installs one, or gives a device one, changes the system.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/icm {
     use windows/basetsd
@@ -7,8 +9,8 @@ module windows/icm {
     use windows/wingdi
     use windows/winnt
     pub set COLORDATATYPE = -2^31..2^31-1
-    pub set COLORMATCHSETUPA = record { dwSize ∈ minwindef.DWORD, dwVersion ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), pSourceName ∈ basetsd.ULONG_PTR, pDisplayName ∈ basetsd.ULONG_PTR, pPrinterName ∈ basetsd.ULONG_PTR, dwRenderIntent ∈ minwindef.DWORD, dwProofingIntent ∈ minwindef.DWORD, pMonitorProfile ∈ basetsd.ULONG_PTR, ccMonitorProfile ∈ minwindef.DWORD, pPrinterProfile ∈ basetsd.ULONG_PTR, ccPrinterProfile ∈ minwindef.DWORD, pTargetProfile ∈ basetsd.ULONG_PTR, ccTargetProfile ∈ minwindef.DWORD, lpfnHook ∈ basetsd.ULONG_PTR, lParam ∈ minwindef.LPARAM, lpfnApplyCallback ∈ basetsd.ULONG_PTR, lParamApplyCallback ∈ minwindef.LPARAM }
-    repr COLORMATCHSETUPA c(dwSize, dwVersion, dwFlags, hwndOwner, pSourceName, pDisplayName, pPrinterName, dwRenderIntent, dwProofingIntent, pMonitorProfile, ccMonitorProfile, pPrinterProfile, ccPrinterProfile, pTargetProfile, ccTargetProfile, lpfnHook, lParam, lpfnApplyCallback, lParamApplyCallback)
+    pub set COLORMATCHSETUPA = record { dwVersion ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), pSourceName ∈ basetsd.ULONG_PTR, pDisplayName ∈ basetsd.ULONG_PTR, pPrinterName ∈ basetsd.ULONG_PTR, dwRenderIntent ∈ minwindef.DWORD, dwProofingIntent ∈ minwindef.DWORD, pMonitorProfile ∈ basetsd.ULONG_PTR, ccMonitorProfile ∈ minwindef.DWORD, pPrinterProfile ∈ basetsd.ULONG_PTR, ccPrinterProfile ∈ minwindef.DWORD, pTargetProfile ∈ basetsd.ULONG_PTR, ccTargetProfile ∈ minwindef.DWORD, lpfnHook ∈ basetsd.ULONG_PTR, lParam ∈ minwindef.LPARAM, lpfnApplyCallback ∈ basetsd.ULONG_PTR, lParamApplyCallback ∈ minwindef.LPARAM }
+    repr COLORMATCHSETUPA c(dwSize ∈ minwindef.DWORD = size, dwVersion, dwFlags, hwndOwner, pSourceName, pDisplayName, pPrinterName, dwRenderIntent, dwProofingIntent, pMonitorProfile, ccMonitorProfile, pPrinterProfile, ccPrinterProfile, pTargetProfile, ccTargetProfile, lpfnHook, lParam, lpfnApplyCallback, lParamApplyCallback)
     pub set COLORPROFILESUBTYPE = -2^31..2^31-1
     pub set COLORPROFILETYPE = -2^31..2^31-1
     pub set HCMTRANSFORM = winnt.HANDLE
@@ -51,7 +53,7 @@ module windows/icm {
     pub fn UninstallColorProfileA_null(pProfileName ∈ String, bDelete ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where nulfree(pProfileName) { host expr call UninstallColorProfileA(NULL, pProfileName, bDelete) stdcall lib "mscms" }
     pub fn SetStandardColorSpaceProfileA(pMachineName ∈ String, dwProfileID ∈ minwindef.DWORD, pProfilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfilename) { host expr call SetStandardColorSpaceProfileA stdcall lib "mscms" }
     pub fn SetStandardColorSpaceProfileA_null(dwProfileID ∈ minwindef.DWORD, pProfilename ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfilename) { host expr call SetStandardColorSpaceProfileA(NULL, dwProfileID, pProfilename) stdcall lib "mscms" }
-    pub fn GetStandardColorSpaceProfileA(pMachineName ∈ String, dwSCS ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout, pcbSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && pcbSize <= len(pBuffer) { host expr call GetStandardColorSpaceProfileA(pMachineName, dwSCS, pBuffer, &pcbSize) stdcall lib "mscms" }
+    pub fn GetStandardColorSpaceProfileA(pMachineName ∈ String, dwSCS ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout, pcbSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && pcbSize <= len(pBuffer) ensure pMachineName' ↦ _ { host expr call GetStandardColorSpaceProfileA(pMachineName, dwSCS, pBuffer, &pcbSize) stdcall lib "mscms" }
     pub fn GetStandardColorSpaceProfileA_null(dwSCS ∈ minwindef.DWORD, pBuffer ∈ Array(0..255) inout, pcbSize ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbSize <= len(pBuffer) { host expr call GetStandardColorSpaceProfileA(NULL, dwSCS, pBuffer, &pcbSize) stdcall lib "mscms" }
     pub fn AssociateColorProfileWithDeviceA(pMachineName ∈ String, pProfileName ∈ String, pDeviceName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pMachineName) && nulfree(pProfileName) && nulfree(pDeviceName) { host expr call AssociateColorProfileWithDeviceA stdcall lib "mscms" }
     pub fn AssociateColorProfileWithDeviceA_null(pProfileName ∈ String, pDeviceName ∈ String) (r ∈ minwindef.BOOL) where nulfree(pProfileName) && nulfree(pDeviceName) { host expr call AssociateColorProfileWithDeviceA(NULL, pProfileName, pDeviceName) stdcall lib "mscms" }

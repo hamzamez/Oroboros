@@ -1,4 +1,7 @@
 // hidsdi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/hidsdi.tsv.
+//
+// WHAT A HUMAN INTERFACE DEVICE SAYS OF ITSELF, by a handle to it (fileapi.CreateFileA on its path, no access asked). HidD_GetAttributes is its maker, its
+// product and its version; the strings are UTF-16 in the bytes of a buffer. What sets a feature or a report changes the device.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/hidsdi {
     use windows/basetsd
@@ -6,8 +9,8 @@ module windows/hidsdi {
     use windows/hidpi
     use windows/minwindef
     use windows/winnt
-    pub set HIDD_ATTRIBUTES = record { Size ∈ minwindef.ULONG, VendorID ∈ minwindef.USHORT, ProductID ∈ minwindef.USHORT, VersionNumber ∈ minwindef.USHORT }
-    repr HIDD_ATTRIBUTES c(Size, VendorID, ProductID, VersionNumber)
+    pub set HIDD_ATTRIBUTES = record { VendorID ∈ minwindef.USHORT, ProductID ∈ minwindef.USHORT, VersionNumber ∈ minwindef.USHORT }
+    repr HIDD_ATTRIBUTES c(Size ∈ minwindef.ULONG = size, VendorID, ProductID, VersionNumber)
     pub set HIDD_CONFIGURATION = record { cookie ∈ basetsd.ULONG_PTR, size_ ∈ minwindef.ULONG, RingBufferSize ∈ minwindef.ULONG }
     repr HIDD_CONFIGURATION c(cookie, size_, RingBufferSize) pack(4)
     pub fn HidD_GetAttributes(HidDeviceObject ∈ winnt.HANDLE) (Attributes ∈ HIDD_ATTRIBUTES, r ∈ winnt.BOOLEAN) { host expr call HidD_GetAttributes(HidDeviceObject, &Attributes) stdcall lib "hid" }

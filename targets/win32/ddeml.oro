@@ -5,10 +5,10 @@ module windows/ddeml {
     use windows/minwindef
     use windows/windef
     use windows/winnt
-    pub set CONVCONTEXT = record { cb ∈ minwindef.UINT, wFlags ∈ minwindef.UINT, wCountryID ∈ minwindef.UINT, iCodePage ∈ minwindef.INT, dwLangID ∈ minwindef.DWORD, dwSecurity ∈ minwindef.DWORD, qos ∈ winnt.SECURITY_QUALITY_OF_SERVICE }
-    repr CONVCONTEXT c(cb, wFlags, wCountryID, iCodePage, dwLangID, dwSecurity, qos)
-    pub set CONVINFO = record { cb ∈ minwindef.DWORD, hUser ∈ basetsd.DWORD_PTR, hConvPartner ∈ Option(HCONV), hszSvcPartner ∈ Option(HSZ), hszServiceReq ∈ Option(HSZ), hszTopic ∈ Option(HSZ), hszItem ∈ Option(HSZ), wFmt ∈ minwindef.UINT, wType ∈ minwindef.UINT, wStatus ∈ minwindef.UINT, wConvst ∈ minwindef.UINT, wLastError ∈ minwindef.UINT, hConvList ∈ Option(HCONVLIST), ConvCtxt ∈ CONVCONTEXT, hwnd ∈ Option(windef.HWND), hwndPartner ∈ Option(windef.HWND) }
-    repr CONVINFO c(cb, hUser, hConvPartner, hszSvcPartner, hszServiceReq, hszTopic, hszItem, wFmt, wType, wStatus, wConvst, wLastError, hConvList, ConvCtxt, hwnd, hwndPartner)
+    pub set CONVCONTEXT = record { wFlags ∈ minwindef.UINT, wCountryID ∈ minwindef.UINT, iCodePage ∈ minwindef.INT, dwLangID ∈ minwindef.DWORD, dwSecurity ∈ minwindef.DWORD, qos ∈ winnt.SECURITY_QUALITY_OF_SERVICE }
+    repr CONVCONTEXT c(cb ∈ minwindef.UINT = size, wFlags, wCountryID, iCodePage, dwLangID, dwSecurity, qos)
+    pub set CONVINFO = record { hUser ∈ basetsd.DWORD_PTR, hConvPartner ∈ Option(HCONV), hszSvcPartner ∈ Option(HSZ), hszServiceReq ∈ Option(HSZ), hszTopic ∈ Option(HSZ), hszItem ∈ Option(HSZ), wFmt ∈ minwindef.UINT, wType ∈ minwindef.UINT, wStatus ∈ minwindef.UINT, wConvst ∈ minwindef.UINT, wLastError ∈ minwindef.UINT, hConvList ∈ Option(HCONVLIST), ConvCtxt ∈ CONVCONTEXT, hwnd ∈ Option(windef.HWND), hwndPartner ∈ Option(windef.HWND) }
+    repr CONVINFO c(cb ∈ minwindef.DWORD = size, hUser, hConvPartner, hszSvcPartner, hszServiceReq, hszTopic, hszItem, wFmt, wType, wStatus, wConvst, wLastError, hConvList, ConvCtxt, hwnd, hwndPartner)
     pub set HCONV = host "HCONV__*"
     pub set HCONVLIST = host "HCONVLIST__*"
     pub set HDDEDATA = host "HDDEDATA__*"

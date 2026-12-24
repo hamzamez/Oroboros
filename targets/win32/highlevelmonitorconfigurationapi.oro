@@ -5,12 +5,14 @@ module windows/highlevelmonitorconfigurationapi {
     use windows/physicalmonitorenumerationapi
     use windows/winnt
     pub set MC_COLOR_TEMPERATURE = -2^31..2^31-1
+    pub set MC_DISPLAY_TECHNOLOGY_TYPE = -2^31..2^31-1
     pub set MC_DRIVE_TYPE = -2^31..2^31-1
     pub set MC_GAIN_TYPE = -2^31..2^31-1
     pub set MC_POSITION_TYPE = -2^31..2^31-1
     pub set MC_SIZE_TYPE = -2^31..2^31-1
     pub fn GetMonitorCapabilities(hMonitor ∈ winnt.HANDLE) (pdwMonitorCapabilities ∈ minwindef.DWORD, pdwSupportedColorTemperatures ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorCapabilities(hMonitor, &pdwMonitorCapabilities, &pdwSupportedColorTemperatures) stdcall lib "dxva2" }
     pub fn SaveCurrentMonitorSettings(hMonitor ∈ winnt.HANDLE) (r ∈ physicalmonitorenumerationapi._BOOL) { host expr call SaveCurrentMonitorSettings stdcall lib "dxva2" }
+    pub fn GetMonitorTechnologyType(hMonitor ∈ winnt.HANDLE) (pdtyDisplayTechnologyType ∈ MC_DISPLAY_TECHNOLOGY_TYPE, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorTechnologyType(hMonitor, &pdtyDisplayTechnologyType) stdcall lib "dxva2" }
     pub fn GetMonitorBrightness(hMonitor ∈ winnt.HANDLE) (pdwMinimumBrightness ∈ minwindef.DWORD, pdwCurrentBrightness ∈ minwindef.DWORD, pdwMaximumBrightness ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorBrightness(hMonitor, &pdwMinimumBrightness, &pdwCurrentBrightness, &pdwMaximumBrightness) stdcall lib "dxva2" }
     pub fn GetMonitorContrast(hMonitor ∈ winnt.HANDLE) (pdwMinimumContrast ∈ minwindef.DWORD, pdwCurrentContrast ∈ minwindef.DWORD, pdwMaximumContrast ∈ minwindef.DWORD, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorContrast(hMonitor, &pdwMinimumContrast, &pdwCurrentContrast, &pdwMaximumContrast) stdcall lib "dxva2" }
     pub fn GetMonitorColorTemperature(hMonitor ∈ winnt.HANDLE) (pctCurrentColorTemperature ∈ MC_COLOR_TEMPERATURE, r ∈ physicalmonitorenumerationapi._BOOL) { host expr call GetMonitorColorTemperature(hMonitor, &pctCurrentColorTemperature) stdcall lib "dxva2" }
@@ -79,4 +81,3 @@ module windows/highlevelmonitorconfigurationapi {
     pub MC_COLOR_TEMPERATURE_10000K = 7
     pub MC_COLOR_TEMPERATURE_11500K = 8
 }
-// left out, a pointer whose direction the header does not say: GetMonitorTechnologyType

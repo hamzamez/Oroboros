@@ -904,65 +904,7 @@ func (d *doubles) literals() {
 // made, and what the dataflow carries it to (a π, an ascription, a read of a
 // table holding one, a store, a join).
 func (d *doubles) hostDoubles() {
-	host := map[V]bool{}
-	carries := func(v V) bool {
-		ty := d.f.Types[v]
-		return ty == core.F64Name || core.ArrayElem(ty) == core.F64Name
-	}
-	add := func(v V) bool {
-		if host[v] || !carries(v) {
-			return false
-		}
-		host[v] = true
-		return true
-	}
-	from := func(res []V, exits [][]V) bool {
-		changed := false
-		for _, e := range exits {
-			for j, a := range e {
-				if j < len(res) && host[a] {
-					changed = add(res[j]) || changed
-				}
-			}
-		}
-		return changed
-	}
-	for changed := true; changed; {
-		changed = false
-		d.f.Walk(func(r *Region) {
-			for _, pi := range r.Pis {
-				if host[pi.Of] {
-					changed = add(pi.V) || changed
-				}
-			}
-			for i := range r.Stmts {
-				s := &r.Stmts[i]
-				switch s.Op {
-				case OCall, OCellGet, ORead:
-					for _, v := range s.Res {
-						if d.calls[v] == nil {
-							changed = add(v) || changed
-						}
-					}
-				case OThe, ONeg, OIndex, ORestrict, OSet, OArray, OFreeze:
-					for _, a := range s.Args {
-						if host[a] && len(s.Res) == 1 {
-							changed = add(s.Res[0]) || changed
-						}
-					}
-				case OLoop:
-					body := s.Sub[0]
-					changed = from(body.Params, [][]V{s.Args}) || changed
-					changed = from(body.Params, exitsOf(body, TContinue)) || changed
-					changed = from(s.Res, exitsOf(body, TBreak)) || changed
-				case OIf, OTabulate:
-					for _, sub := range s.Sub {
-						changed = from(s.Res, exitsOf(sub, TYield)) || changed
-					}
-				}
-			}
-		})
-	}
+	host := hostDoublesOf(d.f, func(_ *Stmt, v V) bool { return d.calls[v] != nil })
 	if plantHostFault {
 		return
 	}
@@ -988,6 +930,70 @@ func (d *doubles) hostDoubles() {
 			}
 		}
 	})
+}
+
+// hostDoublesOf is that fixed point, made saying of a call's result that a realization made it.
+func hostDoublesOf(f *Func, made func(s *Stmt, v V) bool) map[V]bool {
+	host := map[V]bool{}
+	carries := func(v V) bool {
+		ty := f.Types[v]
+		return ty == core.F64Name || core.ArrayElem(ty) == core.F64Name
+	}
+	add := func(v V) bool {
+		if host[v] || !carries(v) {
+			return false
+		}
+		host[v] = true
+		return true
+	}
+	from := func(res []V, exits [][]V) bool {
+		changed := false
+		for _, e := range exits {
+			for j, a := range e {
+				if j < len(res) && host[a] {
+					changed = add(res[j]) || changed
+				}
+			}
+		}
+		return changed
+	}
+	for changed := true; changed; {
+		changed = false
+		f.Walk(func(r *Region) {
+			for _, pi := range r.Pis {
+				if host[pi.Of] {
+					changed = add(pi.V) || changed
+				}
+			}
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				switch s.Op {
+				case OCall, OCellGet, ORead:
+					for _, v := range s.Res {
+						if !made(s, v) {
+							changed = add(v) || changed
+						}
+					}
+				case OThe, ONeg, OIndex, ORestrict, OSet, OArray, OFreeze:
+					for _, a := range s.Args {
+						if host[a] && len(s.Res) == 1 {
+							changed = add(s.Res[0]) || changed
+						}
+					}
+				case OLoop:
+					body := s.Sub[0]
+					changed = from(body.Params, [][]V{s.Args}) || changed
+					changed = from(body.Params, exitsOf(body, TContinue)) || changed
+					changed = from(s.Res, exitsOf(body, TBreak)) || changed
+				case OIf, OTabulate:
+					for _, sub := range s.Sub {
+						changed = from(s.Res, exitsOf(sub, TYield)) || changed
+					}
+				}
+			}
+		})
+	}
+	return host
 }
 
 // ---------------------------------------------------------------- the domain

@@ -275,6 +275,9 @@ from 0, each conversion's integer in ±2⁵³, a rounding onto F64 ∩ [lo, hi] 
 F64 ∩ [lo, hi] at its definition, and a parameter F64 ∩ [lo, hi] at every call (ADR 0028). An export's
 F64 is assumed of its arguments.
 
+**In a claim** a double is an integer of the grid it lies in: φ(x) = x·u, with u a multiple of 2¹⁰⁷⁴, embeds (F64, +, ≤) in (ℤ, +, ≤), an integer n beside it is n·u, and Presburger's procedures decide a
+linear claim of the two (`ir/dgrid.go`, [doubleclaim](../../gauntlet/results/doubleclaim-2026-12-24.md)). A product of doubles, and a double a host computed, are terms of which nothing is known.
+
 ### 6.3 The host's double
 
 A host's double type (`go.float64`, Java's `double`, JavaScript's `number`) holds NaN, ±∞ and −0, so it

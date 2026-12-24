@@ -48,6 +48,9 @@ func (tg *Target) whereBounds() {
 			if i >= len(p.Args) || lo[i] == nil || hi[i] == nil {
 				continue
 			}
+			if p.Args[i] == "f64" && !PlantDoubleBoundIsARange { // a double between 0 and 1 is no integer of 0..1: its conjuncts stay the obligation
+				continue
+			}
 			l, h := lo[i], hi[i]
 			if al, ah, ok := core.IntRangeBig(p.Args[i]); ok { // the declared set's own ends
 				if al.Cmp(l) > 0 {
@@ -78,6 +81,9 @@ func (tg *Target) whereBounds() {
 	tg.whereUnions()
 }
 
+// PlantDoubleBoundIsARange makes a double's bounds the integers between them, as before: 0.5 was refused at `where 0 <= v && v <= 1` (TestADoublesWhere).
+var PlantDoubleBoundIsARange bool
+
 // whereUnions reads a conjunct of a host `where` that is a disjunction of
 // constant bounds on one parameter, x ≤ 55295 ∨ x ≥ 57344, as what it states:
 // x ∈ R₁ ∪ … ∪ Rₖ, a finite union of ranges, each end a disjunct's or the
@@ -104,6 +110,7 @@ func (tg *Target) whereUnions() {
 				}
 			}
 			i, members, ok := unionBound(c, p.Names, closers)
+			ok = ok && (i >= len(p.Args) || p.Args[i] != "f64" || PlantDoubleBoundIsARange)
 			if ok && i < len(p.Bounds) && p.Bounds[i] != "" {
 				// A RANGE ALREADY MOVED IS CONJOINED: [l, h] ∩ (R₁ ∪ … ∪ Rₖ) is
 				// (R₁ ∩ [l, h]) ∪ … ∪ (Rₖ ∩ [l, h]), conjunction distributing

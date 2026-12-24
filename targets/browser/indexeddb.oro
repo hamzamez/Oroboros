@@ -30,14 +30,14 @@ module browser/IDBCursorWithValue {
 }
 
 module browser/IDBDatabase {
-    pub fn name(self ∈ browser.IDBDatabase) (String) { host expr "${self}.name" }
+    pub fn name(self ∈ browser.IDBDatabase) (js.DOMString) { host expr "${self}.name" }
     pub fn version(self ∈ browser.IDBDatabase) (0..2^53-1) { host expr "${self}.version" }
     pub fn objectStoreNames(self ∈ browser.IDBDatabase) (browser.DOMStringList) { host expr "${self}.objectStoreNames" }
-    pub fn transaction(self ∈ browser.IDBDatabase, storeNames ∈ String, mode ∈ browser.IDBTransactionMode optional, options ∈ browser.IDBTransactionOptions optional) (browser.IDBTransaction) { host expr "${self}.transaction(${storeNames}, ${mode}, ${options})" }
-    pub fn transaction_Strings(self ∈ browser.IDBDatabase, storeNames ∈ Array(String), mode ∈ browser.IDBTransactionMode optional, options ∈ browser.IDBTransactionOptions optional) (browser.IDBTransaction) ensure storeNames' == storeNames && storeNames' ↦ _ { host expr "${self}.transaction(${storeNames}, ${mode}, ${options})" }
+    pub fn transaction(self ∈ browser.IDBDatabase, storeNames ∈ js.DOMString, mode ∈ browser.IDBTransactionMode optional, options ∈ browser.IDBTransactionOptions optional) (browser.IDBTransaction) { host expr "${self}.transaction(${storeNames}, ${mode}, ${options})" }
+    pub fn transaction_Strings(self ∈ browser.IDBDatabase, storeNames ∈ Array(js.DOMString), mode ∈ browser.IDBTransactionMode optional, options ∈ browser.IDBTransactionOptions optional) (browser.IDBTransaction) ensure storeNames' == storeNames && storeNames' ↦ _ { host expr "${self}.transaction(${storeNames}, ${mode}, ${options})" }
     pub fn close(self ∈ browser.IDBDatabase) () { host stmt "${self}.close()" }
-    pub fn createObjectStore(self ∈ browser.IDBDatabase, name ∈ String, options ∈ browser.IDBObjectStoreParameters optional) (browser.IDBObjectStore) { host expr "${self}.createObjectStore(${name}, ${options})" }
-    pub fn deleteObjectStore(self ∈ browser.IDBDatabase, name ∈ String) () { host stmt "${self}.deleteObjectStore(${name})" }
+    pub fn createObjectStore(self ∈ browser.IDBDatabase, name ∈ js.DOMString, options ∈ browser.IDBObjectStoreParameters optional) (browser.IDBObjectStore) { host expr "${self}.createObjectStore(${name}, ${options})" }
+    pub fn deleteObjectStore(self ∈ browser.IDBDatabase, name ∈ js.DOMString) () { host stmt "${self}.deleteObjectStore(${name})" }
     pub fn set_onabort(self ∈ browser.IDBDatabase, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onabort = ${value}" }
     pub fn set_onabort_null(self ∈ browser.IDBDatabase) () { host stmt "${self}.onabort = null" }
     pub fn set_onclose(self ∈ browser.IDBDatabase, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onclose = ${value}" }
@@ -50,16 +50,16 @@ module browser/IDBDatabase {
 
 module browser/IDBDatabaseInfo {
     pub fn new() (browser.IDBDatabaseInfo) { host expr "({})" }
-    pub fn name(self ∈ browser.IDBDatabaseInfo) (Option(String)) { host expr "(${self}.name ?? null)" }
-    pub fn set_name(self ∈ browser.IDBDatabaseInfo, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.IDBDatabaseInfo) (Option(js.DOMString)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.IDBDatabaseInfo, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn version(self ∈ browser.IDBDatabaseInfo) (Option(0..2^53-1)) { host expr "(${self}.version ?? null)" }
     pub fn set_version(self ∈ browser.IDBDatabaseInfo, value ∈ 0..2^53-1) () { host stmt "${self}.version = ${value}" }
 }
 
 module browser/IDBFactory {
     use result
-    pub fn open(self ∈ browser.IDBFactory, name ∈ String, version ∈ 0..2^53-1 optional) (result.Result(browser.IDBOpenDBRequest, js.Error)) throws where version >= 1 { host expr "${self}.open(${name}, ${version})" }
-    pub fn deleteDatabase(self ∈ browser.IDBFactory, name ∈ String) (result.Result(browser.IDBOpenDBRequest, js.Error)) throws { host expr "${self}.deleteDatabase(${name})" }
+    pub fn open(self ∈ browser.IDBFactory, name ∈ js.DOMString, version ∈ 0..2^53-1 optional) (result.Result(browser.IDBOpenDBRequest, js.Error)) throws where version >= 1 { host expr "${self}.open(${name}, ${version})" }
+    pub fn deleteDatabase(self ∈ browser.IDBFactory, name ∈ js.DOMString) (result.Result(browser.IDBOpenDBRequest, js.Error)) throws { host expr "${self}.deleteDatabase(${name})" }
     pub fn databases(self ∈ browser.IDBFactory) (browser.Promise(Array(browser.IDBDatabaseInfo))) { host expr "${self}.databases()" }
     pub fn cmp(self ∈ browser.IDBFactory, first ∈ browser.Value, second ∈ browser.Value) (-32768..32767) { host expr "${self}.cmp(${first}, ${second})" }
 }
@@ -75,8 +75,8 @@ module browser/IDBGetAllOptions {
 }
 
 module browser/IDBIndex {
-    pub fn name(self ∈ browser.IDBIndex) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.IDBIndex, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.IDBIndex) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.IDBIndex, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn objectStore(self ∈ browser.IDBIndex) (browser.IDBObjectStore) { host expr "${self}.objectStore" }
     pub fn keyPath(self ∈ browser.IDBIndex) (browser.Value) { host expr "${self}.keyPath" }
     pub fn multiEntry(self ∈ browser.IDBIndex) (Bool) { host expr "${self}.multiEntry" }
@@ -113,8 +113,8 @@ module browser/IDBKeyRange {
 }
 
 module browser/IDBObjectStore {
-    pub fn name(self ∈ browser.IDBObjectStore) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.IDBObjectStore, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.IDBObjectStore) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.IDBObjectStore, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn keyPath(self ∈ browser.IDBObjectStore) (browser.Value) { host expr "${self}.keyPath" }
     pub fn indexNames(self ∈ browser.IDBObjectStore) (browser.DOMStringList) { host expr "${self}.indexNames" }
     pub fn transaction(self ∈ browser.IDBObjectStore) (browser.IDBTransaction) { host expr "${self}.transaction" }
@@ -131,17 +131,17 @@ module browser/IDBObjectStore {
     pub fn count(self ∈ browser.IDBObjectStore, query ∈ browser.Value optional) (browser.IDBRequest) { host expr "${self}.count(${query})" }
     pub fn openCursor(self ∈ browser.IDBObjectStore, query ∈ browser.Value optional, direction ∈ browser.IDBCursorDirection optional) (browser.IDBRequest) { host expr "${self}.openCursor(${query}, ${direction})" }
     pub fn openKeyCursor(self ∈ browser.IDBObjectStore, query ∈ browser.Value optional, direction ∈ browser.IDBCursorDirection optional) (browser.IDBRequest) { host expr "${self}.openKeyCursor(${query}, ${direction})" }
-    pub fn index(self ∈ browser.IDBObjectStore, name ∈ String) (browser.IDBIndex) { host expr "${self}.index(${name})" }
-    pub fn createIndex(self ∈ browser.IDBObjectStore, name ∈ String, keyPath ∈ String, options ∈ browser.IDBIndexParameters optional) (browser.IDBIndex) { host expr "${self}.createIndex(${name}, ${keyPath}, ${options})" }
-    pub fn createIndex_Strings(self ∈ browser.IDBObjectStore, name ∈ String, keyPath ∈ Array(String), options ∈ browser.IDBIndexParameters optional) (browser.IDBIndex) ensure keyPath' == keyPath && keyPath' ↦ _ { host expr "${self}.createIndex(${name}, ${keyPath}, ${options})" }
-    pub fn deleteIndex(self ∈ browser.IDBObjectStore, name ∈ String) () { host stmt "${self}.deleteIndex(${name})" }
+    pub fn index(self ∈ browser.IDBObjectStore, name ∈ js.DOMString) (browser.IDBIndex) { host expr "${self}.index(${name})" }
+    pub fn createIndex(self ∈ browser.IDBObjectStore, name ∈ js.DOMString, keyPath ∈ js.DOMString, options ∈ browser.IDBIndexParameters optional) (browser.IDBIndex) { host expr "${self}.createIndex(${name}, ${keyPath}, ${options})" }
+    pub fn createIndex_Strings(self ∈ browser.IDBObjectStore, name ∈ js.DOMString, keyPath ∈ Array(js.DOMString), options ∈ browser.IDBIndexParameters optional) (browser.IDBIndex) ensure keyPath' == keyPath && keyPath' ↦ _ { host expr "${self}.createIndex(${name}, ${keyPath}, ${options})" }
+    pub fn deleteIndex(self ∈ browser.IDBObjectStore, name ∈ js.DOMString) () { host stmt "${self}.deleteIndex(${name})" }
 }
 
 module browser/IDBObjectStoreParameters {
     pub fn new() (browser.IDBObjectStoreParameters) { host expr "({})" }
     pub fn keyPath(self ∈ browser.IDBObjectStoreParameters) (Option(browser.Value)) { host expr "(${self}.keyPath ?? null)" }
-    pub fn set_keyPath(self ∈ browser.IDBObjectStoreParameters, value ∈ String) () { host stmt "${self}.keyPath = ${value}" }
-    pub fn set_keyPath_Strings(self ∈ browser.IDBObjectStoreParameters, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.keyPath = ${value}" }
+    pub fn set_keyPath(self ∈ browser.IDBObjectStoreParameters, value ∈ js.DOMString) () { host stmt "${self}.keyPath = ${value}" }
+    pub fn set_keyPath_Strings(self ∈ browser.IDBObjectStoreParameters, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.keyPath = ${value}" }
     pub fn set_keyPath_null(self ∈ browser.IDBObjectStoreParameters) () { host stmt "${self}.keyPath = null" }
     pub fn autoIncrement(self ∈ browser.IDBObjectStoreParameters) (Option(Bool)) { host expr "(${self}.autoIncrement ?? null)" }
     pub fn set_autoIncrement(self ∈ browser.IDBObjectStoreParameters, value ∈ Bool) () { host stmt "${self}.autoIncrement = ${value}" }
@@ -183,7 +183,7 @@ module browser/IDBTransaction {
     pub fn durability(self ∈ browser.IDBTransaction) (browser.IDBTransactionDurability) { host expr "${self}.durability" }
     pub fn db(self ∈ browser.IDBTransaction) (browser.IDBDatabase) { host expr "${self}.db" }
     pub fn error(self ∈ browser.IDBTransaction) (Option(browser.DOMException)) { host expr "${self}.error" }
-    pub fn objectStore(self ∈ browser.IDBTransaction, name ∈ String) (browser.IDBObjectStore) { host expr "${self}.objectStore(${name})" }
+    pub fn objectStore(self ∈ browser.IDBTransaction, name ∈ js.DOMString) (browser.IDBObjectStore) { host expr "${self}.objectStore(${name})" }
     pub fn commit(self ∈ browser.IDBTransaction) () { host stmt "${self}.commit()" }
     pub fn abort(self ∈ browser.IDBTransaction) () { host stmt "${self}.abort()" }
     pub fn set_onabort(self ∈ browser.IDBTransaction, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onabort = ${value}" }
@@ -213,7 +213,7 @@ module browser/IDBTransactionOptions {
 }
 
 module browser/IDBVersionChangeEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.IDBVersionChangeEventInit optional) (browser.IDBVersionChangeEvent) { host expr "new IDBVersionChangeEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.IDBVersionChangeEventInit optional) (browser.IDBVersionChangeEvent) { host expr "new IDBVersionChangeEvent(${type}, ${eventInitDict})" }
     pub fn oldVersion(self ∈ browser.IDBVersionChangeEvent) (0..2^53-1) { host expr "${self}.oldVersion" }
     pub fn newVersion(self ∈ browser.IDBVersionChangeEvent) (Option(0..2^53-1)) { host expr "${self}.newVersion" }
 }

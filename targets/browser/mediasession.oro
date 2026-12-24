@@ -2,35 +2,35 @@
 // buttons, each a function the page gives. No two browsers have the same buttons, and one that has not
 // answers a TypeError, as does a position of a file whose duration is not known yet.
 module browser/MediaImage {
-    pub fn new(src ∈ String) (browser.MediaImage) { host expr "({ src: ${src} })" }
+    pub fn new(src ∈ js.DOMString) (browser.MediaImage) { host expr "({ src: ${src} })" }
     pub fn src(self ∈ browser.MediaImage) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.MediaImage, value ∈ String) () { host stmt "${self}.src = ${value}" }
-    pub fn sizes(self ∈ browser.MediaImage) (Option(String)) { host expr "(${self}.sizes ?? null)" }
-    pub fn set_sizes(self ∈ browser.MediaImage, value ∈ String) () { host stmt "${self}.sizes = ${value}" }
-    pub fn type(self ∈ browser.MediaImage) (Option(String)) { host expr "(${self}.type ?? null)" }
-    pub fn set_type(self ∈ browser.MediaImage, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn set_src(self ∈ browser.MediaImage, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
+    pub fn sizes(self ∈ browser.MediaImage) (Option(js.DOMString)) { host expr "(${self}.sizes ?? null)" }
+    pub fn set_sizes(self ∈ browser.MediaImage, value ∈ js.DOMString) () { host stmt "${self}.sizes = ${value}" }
+    pub fn type(self ∈ browser.MediaImage) (Option(js.DOMString)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.MediaImage, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
 }
 
 module browser/MediaMetadata {
     pub fn new(init ∈ browser.MediaMetadataInit optional) (browser.MediaMetadata) { host expr "new MediaMetadata(${init})" }
-    pub fn title(self ∈ browser.MediaMetadata) (String) { host expr "${self}.title" }
-    pub fn set_title(self ∈ browser.MediaMetadata, value ∈ String) () { host stmt "${self}.title = ${value}" }
-    pub fn artist(self ∈ browser.MediaMetadata) (String) { host expr "${self}.artist" }
-    pub fn set_artist(self ∈ browser.MediaMetadata, value ∈ String) () { host stmt "${self}.artist = ${value}" }
-    pub fn album(self ∈ browser.MediaMetadata) (String) { host expr "${self}.album" }
-    pub fn set_album(self ∈ browser.MediaMetadata, value ∈ String) () { host stmt "${self}.album = ${value}" }
+    pub fn title(self ∈ browser.MediaMetadata) (js.DOMString) { host expr "${self}.title" }
+    pub fn set_title(self ∈ browser.MediaMetadata, value ∈ js.DOMString) () { host stmt "${self}.title = ${value}" }
+    pub fn artist(self ∈ browser.MediaMetadata) (js.DOMString) { host expr "${self}.artist" }
+    pub fn set_artist(self ∈ browser.MediaMetadata, value ∈ js.DOMString) () { host stmt "${self}.artist = ${value}" }
+    pub fn album(self ∈ browser.MediaMetadata) (js.DOMString) { host expr "${self}.album" }
+    pub fn set_album(self ∈ browser.MediaMetadata, value ∈ js.DOMString) () { host stmt "${self}.album = ${value}" }
     pub fn artwork(self ∈ browser.MediaMetadata) (Array(browser.Value)) { host expr "${self}.artwork" }
     pub fn set_artwork(self ∈ browser.MediaMetadata, value ∈ Array(browser.Value)) () ensure value' == value && value' ↦ _ { host stmt "${self}.artwork = ${value}" }
 }
 
 module browser/MediaMetadataInit {
     pub fn new() (browser.MediaMetadataInit) { host expr "({})" }
-    pub fn title(self ∈ browser.MediaMetadataInit) (Option(String)) { host expr "(${self}.title ?? null)" }
-    pub fn set_title(self ∈ browser.MediaMetadataInit, value ∈ String) () { host stmt "${self}.title = ${value}" }
-    pub fn artist(self ∈ browser.MediaMetadataInit) (Option(String)) { host expr "(${self}.artist ?? null)" }
-    pub fn set_artist(self ∈ browser.MediaMetadataInit, value ∈ String) () { host stmt "${self}.artist = ${value}" }
-    pub fn album(self ∈ browser.MediaMetadataInit) (Option(String)) { host expr "(${self}.album ?? null)" }
-    pub fn set_album(self ∈ browser.MediaMetadataInit, value ∈ String) () { host stmt "${self}.album = ${value}" }
+    pub fn title(self ∈ browser.MediaMetadataInit) (Option(js.DOMString)) { host expr "(${self}.title ?? null)" }
+    pub fn set_title(self ∈ browser.MediaMetadataInit, value ∈ js.DOMString) () { host stmt "${self}.title = ${value}" }
+    pub fn artist(self ∈ browser.MediaMetadataInit) (Option(js.DOMString)) { host expr "(${self}.artist ?? null)" }
+    pub fn set_artist(self ∈ browser.MediaMetadataInit, value ∈ js.DOMString) () { host stmt "${self}.artist = ${value}" }
+    pub fn album(self ∈ browser.MediaMetadataInit) (Option(js.DOMString)) { host expr "(${self}.album ?? null)" }
+    pub fn set_album(self ∈ browser.MediaMetadataInit, value ∈ js.DOMString) () { host stmt "${self}.album = ${value}" }
     pub fn artwork(self ∈ browser.MediaMetadataInit) (r ∈ Option(Array(browser.MediaImage))) ensure r ↦ _ { host expr "(${self}.artwork ?? null)" }
     pub fn set_artwork(self ∈ browser.MediaMetadataInit, value ∈ Array(browser.MediaImage)) () ensure value' == value { host stmt "${self}.artwork = ${value}" }
 }

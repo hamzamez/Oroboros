@@ -1,10 +1,10 @@
 module browser/EventCounts {
-    pub fn keys(self ∈ browser.EventCounts) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
-    pub fn forEach(self ∈ browser.EventCounts, callback ∈ fn(value ∈ 0..2^53-1, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn keys(self ∈ browser.EventCounts) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.EventCounts, callback ∈ fn(value ∈ 0..2^53-1, key ∈ js.DOMString) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.EventCounts) (r ∈ Array(0..2^53-1)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn size(self ∈ browser.EventCounts) (0..2^32-1) { host expr "${self}.size" }
-    pub fn has(self ∈ browser.EventCounts, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
-    pub fn get(self ∈ browser.EventCounts, key ∈ String) (Option(0..2^53-1)) { host expr "(${self}.get(${key}) ?? null)" }
+    pub fn has(self ∈ browser.EventCounts, key ∈ js.DOMString) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.EventCounts, key ∈ js.DOMString) (Option(0..2^53-1)) { host expr "(${self}.get(${key}) ?? null)" }
 }
 
 module browser/PerformanceEventTiming {

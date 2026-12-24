@@ -38,9 +38,9 @@ var prims = map[string]Set{
 	"unsigned long":      ints("0", "4294967295", "0", "2^32-1"),
 	"long long":          ints("-9007199254740991", "9007199254740991", "-2^53+1", "2^53-1"), // a Number holds these and no more: past them the browser's answer is rounded
 	"unsigned long long": ints("0", "9007199254740991", "0", "2^53-1"),
-	"DOMString":          {J: "String", Ours: "string", Tag: "String"},
+	"DOMString":          {J: "js.DOMString", Ours: "js.DOMString", Tag: "String"}, // words over 16-bit units, JavaScript's own; a USVString is ours, by its conversion (ADR 0281)
 	"USVString":          {J: "String", Ours: "string", Tag: "String"},
-	"CSSOMString":        {J: "String", Ours: "string", Tag: "String"},
+	"CSSOMString":        {J: "js.DOMString", Ours: "js.DOMString", Tag: "String"},
 	"ByteString":         {J: "String", Ours: "string", Tag: "String"},
 	"any":                {J: "browser.Value", Ours: "browser.Value", Tag: "Value"},
 	"object":             {J: "browser.Value", Ours: "browser.Value", Tag: "Value"},
@@ -120,6 +120,9 @@ func (d *IDL) Of(t Type, in bool, known Known) ([]Set, string) {
 			return 0
 		})
 		return out, why
+	}
+	if in && t.Name == "USVString" { // what is given is converted
+		t.Name = "DOMString"
 	}
 	if s, ok := prims[t.Name]; ok {
 		return one(s)

@@ -2,11 +2,11 @@
 // without draining the battery: three truths for one question, which is a dictionary. A kind that is no
 // kind is refused by the Promise with a TypeError; one this browser has not is `supported` false.
 module browser/AudioConfiguration {
-    pub fn new(contentType ∈ String) (browser.AudioConfiguration) { host expr "({ contentType: ${contentType} })" }
-    pub fn contentType(self ∈ browser.AudioConfiguration) (String) { host expr "${self}.contentType" }
-    pub fn set_contentType(self ∈ browser.AudioConfiguration, value ∈ String) () { host stmt "${self}.contentType = ${value}" }
-    pub fn channels(self ∈ browser.AudioConfiguration) (Option(String)) { host expr "(${self}.channels ?? null)" }
-    pub fn set_channels(self ∈ browser.AudioConfiguration, value ∈ String) () { host stmt "${self}.channels = ${value}" }
+    pub fn new(contentType ∈ js.DOMString) (browser.AudioConfiguration) { host expr "({ contentType: ${contentType} })" }
+    pub fn contentType(self ∈ browser.AudioConfiguration) (js.DOMString) { host expr "${self}.contentType" }
+    pub fn set_contentType(self ∈ browser.AudioConfiguration, value ∈ js.DOMString) () { host stmt "${self}.contentType = ${value}" }
+    pub fn channels(self ∈ browser.AudioConfiguration) (Option(js.DOMString)) { host expr "(${self}.channels ?? null)" }
+    pub fn set_channels(self ∈ browser.AudioConfiguration, value ∈ js.DOMString) () { host stmt "${self}.channels = ${value}" }
     pub fn bitrate(self ∈ browser.AudioConfiguration) (Option(0..2^53-1)) { host expr "(${self}.bitrate ?? null)" }
     pub fn set_bitrate(self ∈ browser.AudioConfiguration, value ∈ 0..2^53-1) () { host stmt "${self}.bitrate = ${value}" }
     pub fn samplerate(self ∈ browser.AudioConfiguration) (Option(0..2^32-1)) { host expr "(${self}.samplerate ?? null)" }
@@ -29,8 +29,8 @@ module browser/HdrMetadataType {
 
 module browser/KeySystemTrackConfiguration {
     pub fn new() (browser.KeySystemTrackConfiguration) { host expr "({})" }
-    pub fn robustness(self ∈ browser.KeySystemTrackConfiguration) (Option(String)) { host expr "(${self}.robustness ?? null)" }
-    pub fn set_robustness(self ∈ browser.KeySystemTrackConfiguration, value ∈ String) () { host stmt "${self}.robustness = ${value}" }
+    pub fn robustness(self ∈ browser.KeySystemTrackConfiguration) (Option(js.DOMString)) { host expr "(${self}.robustness ?? null)" }
+    pub fn set_robustness(self ∈ browser.KeySystemTrackConfiguration, value ∈ js.DOMString) () { host stmt "${self}.robustness = ${value}" }
 }
 
 module browser/MediaCapabilities {
@@ -60,17 +60,17 @@ module browser/MediaCapabilitiesInfo {
 }
 
 module browser/MediaCapabilitiesKeySystemConfiguration {
-    pub fn new(keySystem ∈ String) (browser.MediaCapabilitiesKeySystemConfiguration) { host expr "({ keySystem: ${keySystem} })" }
-    pub fn keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (String) { host expr "${self}.keySystem" }
-    pub fn set_keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ String) () { host stmt "${self}.keySystem = ${value}" }
-    pub fn initDataType(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(String)) { host expr "(${self}.initDataType ?? null)" }
-    pub fn set_initDataType(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ String) () { host stmt "${self}.initDataType = ${value}" }
+    pub fn new(keySystem ∈ js.DOMString) (browser.MediaCapabilitiesKeySystemConfiguration) { host expr "({ keySystem: ${keySystem} })" }
+    pub fn keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (js.DOMString) { host expr "${self}.keySystem" }
+    pub fn set_keySystem(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ js.DOMString) () { host stmt "${self}.keySystem = ${value}" }
+    pub fn initDataType(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(js.DOMString)) { host expr "(${self}.initDataType ?? null)" }
+    pub fn set_initDataType(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ js.DOMString) () { host stmt "${self}.initDataType = ${value}" }
     pub fn distinctiveIdentifier(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.MediaKeysRequirement)) { host expr "(${self}.distinctiveIdentifier ?? null)" }
     pub fn set_distinctiveIdentifier(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.MediaKeysRequirement) () { host stmt "${self}.distinctiveIdentifier = ${value}" }
     pub fn persistentState(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.MediaKeysRequirement)) { host expr "(${self}.persistentState ?? null)" }
     pub fn set_persistentState(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.MediaKeysRequirement) () { host stmt "${self}.persistentState = ${value}" }
-    pub fn sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.sessionTypes ?? null)" }
-    pub fn set_sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.sessionTypes = ${value}" }
+    pub fn sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.sessionTypes ?? null)" }
+    pub fn set_sessionTypes(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.sessionTypes = ${value}" }
     pub fn audio(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.KeySystemTrackConfiguration)) { host expr "(${self}.audio ?? null)" }
     pub fn set_audio(self ∈ browser.MediaCapabilitiesKeySystemConfiguration, value ∈ browser.KeySystemTrackConfiguration) () { host stmt "${self}.audio = ${value}" }
     pub fn video(self ∈ browser.MediaCapabilitiesKeySystemConfiguration) (Option(browser.KeySystemTrackConfiguration)) { host expr "(${self}.video ?? null)" }
@@ -117,9 +117,9 @@ module browser/TransferFunction {
 }
 
 module browser/VideoConfiguration {
-    pub fn new(contentType ∈ String, width ∈ 0..2^32-1, height ∈ 0..2^32-1, bitrate ∈ 0..2^53-1, framerate ∈ F64) (browser.VideoConfiguration) { host expr "({ contentType: ${contentType}, width: ${width}, height: ${height}, bitrate: ${bitrate}, framerate: ${framerate} })" }
-    pub fn contentType(self ∈ browser.VideoConfiguration) (String) { host expr "${self}.contentType" }
-    pub fn set_contentType(self ∈ browser.VideoConfiguration, value ∈ String) () { host stmt "${self}.contentType = ${value}" }
+    pub fn new(contentType ∈ js.DOMString, width ∈ 0..2^32-1, height ∈ 0..2^32-1, bitrate ∈ 0..2^53-1, framerate ∈ F64) (browser.VideoConfiguration) { host expr "({ contentType: ${contentType}, width: ${width}, height: ${height}, bitrate: ${bitrate}, framerate: ${framerate} })" }
+    pub fn contentType(self ∈ browser.VideoConfiguration) (js.DOMString) { host expr "${self}.contentType" }
+    pub fn set_contentType(self ∈ browser.VideoConfiguration, value ∈ js.DOMString) () { host stmt "${self}.contentType = ${value}" }
     pub fn width(self ∈ browser.VideoConfiguration) (0..2^32-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.VideoConfiguration, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.VideoConfiguration) (0..2^32-1) { host expr "${self}.height" }
@@ -136,7 +136,7 @@ module browser/VideoConfiguration {
     pub fn set_colorGamut(self ∈ browser.VideoConfiguration, value ∈ browser.ColorGamut) () { host stmt "${self}.colorGamut = ${value}" }
     pub fn transferFunction(self ∈ browser.VideoConfiguration) (Option(browser.TransferFunction)) { host expr "(${self}.transferFunction ?? null)" }
     pub fn set_transferFunction(self ∈ browser.VideoConfiguration, value ∈ browser.TransferFunction) () { host stmt "${self}.transferFunction = ${value}" }
-    pub fn scalabilityMode(self ∈ browser.VideoConfiguration) (Option(String)) { host expr "(${self}.scalabilityMode ?? null)" }
-    pub fn set_scalabilityMode(self ∈ browser.VideoConfiguration, value ∈ String) () { host stmt "${self}.scalabilityMode = ${value}" }
+    pub fn scalabilityMode(self ∈ browser.VideoConfiguration) (Option(js.DOMString)) { host expr "(${self}.scalabilityMode ?? null)" }
+    pub fn set_scalabilityMode(self ∈ browser.VideoConfiguration, value ∈ js.DOMString) () { host stmt "${self}.scalabilityMode = ${value}" }
 }
 

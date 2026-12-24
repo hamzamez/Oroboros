@@ -2,8 +2,8 @@ module browser/LargestContentfulPaint {
     pub fn loadTime(self ∈ browser.LargestContentfulPaint) (F64) { host expr "${self}.loadTime" }
     pub fn renderTime(self ∈ browser.LargestContentfulPaint) (F64) { host expr "${self}.renderTime" }
     pub fn size(self ∈ browser.LargestContentfulPaint) (0..2^32-1) { host expr "${self}.size" }
-    pub fn id(self ∈ browser.LargestContentfulPaint) (String) { host expr "${self}.id" }
-    pub fn url(self ∈ browser.LargestContentfulPaint) (String) { host expr "${self}.url" }
+    pub fn id(self ∈ browser.LargestContentfulPaint) (js.DOMString) { host expr "${self}.id" }
+    pub fn url(self ∈ browser.LargestContentfulPaint) (js.DOMString) { host expr "${self}.url" }
     pub fn element(self ∈ browser.LargestContentfulPaint) (Option(browser.Element)) { host expr "${self}.element" }
     pub fn toJSON(self ∈ browser.LargestContentfulPaint) (browser.Value) { host expr "${self}.toJSON()" }
     pub fn paintTime(self ∈ browser.LargestContentfulPaint) (F64) { host expr "${self}.paintTime" }

@@ -133,6 +133,19 @@ func TestAPairLeavesForTheIntegers(t *testing.T) {
 	if got, err := runOn(t, logged, "js"); err != nil || got != "6148914688373205675" {
 		t.Errorf("a division of U logged on JavaScript: want 6148914688373205675, got %q, %v", got, err)
 	}
+	// and in a list of many, a product a pair holds beside it
+	const many = "use js/console\n\n" +
+		"fn show(a ∈ 0..2^32-1) () { console.log(\"at\", a * a, a * a / 3, a) }\n\n" +
+		"export fn main() {\n    t = array { 4294967295 }\n    loop i = 0 { i < 1 -> { show(t[i]); again(i + 1) }; else -> () }\n}\n"
+	const wantMany = "at 18446744065119617025 6148914688373205675 4294967295"
+	if got, err := runOn(t, many, "js"); err != nil || got != wantMany {
+		t.Errorf("a list of U's values logged on JavaScript: want %s, got %q, %v", wantMany, got, err)
+	}
+	ir.PlantListOfAnyApart = true
+	if got, err := runJSMayFail(t, many); err == nil && got == wantMany {
+		t.Error("with PlantListOfAnyApart the list still answers: the witness cannot fail")
+	}
+	ir.PlantListOfAnyApart = false
 	ir.PlantPairSinks = true
 	got, err := runJSMayFail(t, logged)
 	ir.PlantPairSinks = false

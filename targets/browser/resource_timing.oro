@@ -1,6 +1,6 @@
 module browser/PerformanceResourceTiming {
-    pub fn initiatorType(self ∈ browser.PerformanceResourceTiming) (String) { host expr "${self}.initiatorType" }
-    pub fn deliveryType(self ∈ browser.PerformanceResourceTiming) (String) { host expr "${self}.deliveryType" }
+    pub fn initiatorType(self ∈ browser.PerformanceResourceTiming) (js.DOMString) { host expr "${self}.initiatorType" }
+    pub fn deliveryType(self ∈ browser.PerformanceResourceTiming) (js.DOMString) { host expr "${self}.deliveryType" }
     pub fn nextHopProtocol(self ∈ browser.PerformanceResourceTiming) (String) { host expr "${self}.nextHopProtocol" }
     pub fn workerStart(self ∈ browser.PerformanceResourceTiming) (F64) { host expr "${self}.workerStart" }
     pub fn redirectStart(self ∈ browser.PerformanceResourceTiming) (F64) { host expr "${self}.redirectStart" }
@@ -22,7 +22,7 @@ module browser/PerformanceResourceTiming {
     pub fn encodedBodySize(self ∈ browser.PerformanceResourceTiming) (0..2^53-1) { host expr "${self}.encodedBodySize" }
     pub fn decodedBodySize(self ∈ browser.PerformanceResourceTiming) (0..2^53-1) { host expr "${self}.decodedBodySize" }
     pub fn responseStatus(self ∈ browser.PerformanceResourceTiming) (0..65535) { host expr "${self}.responseStatus" }
-    pub fn contentType(self ∈ browser.PerformanceResourceTiming) (String) { host expr "${self}.contentType" }
+    pub fn contentType(self ∈ browser.PerformanceResourceTiming) (js.DOMString) { host expr "${self}.contentType" }
     pub fn toJSON(self ∈ browser.PerformanceResourceTiming) (browser.Value) { host expr "${self}.toJSON()" }
     pub fn serverTiming(self ∈ browser.PerformanceResourceTiming) (r ∈ Array(browser.PerformanceServerTiming)) ensure r ↦ _ { host expr "${self}.serverTiming" }
 }

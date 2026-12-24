@@ -1,13 +1,13 @@
 module browser/SecurityPolicyViolationEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.SecurityPolicyViolationEventInit optional) (browser.SecurityPolicyViolationEvent) { host expr "new SecurityPolicyViolationEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.SecurityPolicyViolationEventInit optional) (browser.SecurityPolicyViolationEvent) { host expr "new SecurityPolicyViolationEvent(${type}, ${eventInitDict})" }
     pub fn documentURI(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.documentURI" }
     pub fn referrer(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.referrer" }
     pub fn blockedURI(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.blockedURI" }
-    pub fn effectiveDirective(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.effectiveDirective" }
-    pub fn violatedDirective(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.violatedDirective" }
-    pub fn originalPolicy(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.originalPolicy" }
+    pub fn effectiveDirective(self ∈ browser.SecurityPolicyViolationEvent) (js.DOMString) { host expr "${self}.effectiveDirective" }
+    pub fn violatedDirective(self ∈ browser.SecurityPolicyViolationEvent) (js.DOMString) { host expr "${self}.violatedDirective" }
+    pub fn originalPolicy(self ∈ browser.SecurityPolicyViolationEvent) (js.DOMString) { host expr "${self}.originalPolicy" }
     pub fn sourceFile(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.sourceFile" }
-    pub fn sample(self ∈ browser.SecurityPolicyViolationEvent) (String) { host expr "${self}.sample" }
+    pub fn sample(self ∈ browser.SecurityPolicyViolationEvent) (js.DOMString) { host expr "${self}.sample" }
     pub fn disposition(self ∈ browser.SecurityPolicyViolationEvent) (browser.SecurityPolicyViolationEventDisposition) { host expr "${self}.disposition" }
     pub fn statusCode(self ∈ browser.SecurityPolicyViolationEvent) (0..65535) { host expr "${self}.statusCode" }
     pub fn lineNumber(self ∈ browser.SecurityPolicyViolationEvent) (0..2^32-1) { host expr "${self}.lineNumber" }
@@ -22,21 +22,21 @@ module browser/SecurityPolicyViolationEventDisposition {
 module browser/SecurityPolicyViolationEventInit {
     pub fn new() (browser.SecurityPolicyViolationEventInit) { host expr "({})" }
     pub fn documentURI(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.documentURI ?? null)" }
-    pub fn set_documentURI(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.documentURI = ${value}" }
+    pub fn set_documentURI(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.documentURI = ${value}" }
     pub fn referrer(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.referrer ?? null)" }
-    pub fn set_referrer(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.referrer = ${value}" }
+    pub fn set_referrer(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.referrer = ${value}" }
     pub fn blockedURI(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.blockedURI ?? null)" }
-    pub fn set_blockedURI(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.blockedURI = ${value}" }
-    pub fn violatedDirective(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.violatedDirective ?? null)" }
-    pub fn set_violatedDirective(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.violatedDirective = ${value}" }
-    pub fn effectiveDirective(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.effectiveDirective ?? null)" }
-    pub fn set_effectiveDirective(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.effectiveDirective = ${value}" }
-    pub fn originalPolicy(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.originalPolicy ?? null)" }
-    pub fn set_originalPolicy(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.originalPolicy = ${value}" }
+    pub fn set_blockedURI(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.blockedURI = ${value}" }
+    pub fn violatedDirective(self ∈ browser.SecurityPolicyViolationEventInit) (Option(js.DOMString)) { host expr "(${self}.violatedDirective ?? null)" }
+    pub fn set_violatedDirective(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.violatedDirective = ${value}" }
+    pub fn effectiveDirective(self ∈ browser.SecurityPolicyViolationEventInit) (Option(js.DOMString)) { host expr "(${self}.effectiveDirective ?? null)" }
+    pub fn set_effectiveDirective(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.effectiveDirective = ${value}" }
+    pub fn originalPolicy(self ∈ browser.SecurityPolicyViolationEventInit) (Option(js.DOMString)) { host expr "(${self}.originalPolicy ?? null)" }
+    pub fn set_originalPolicy(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.originalPolicy = ${value}" }
     pub fn sourceFile(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.sourceFile ?? null)" }
-    pub fn set_sourceFile(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.sourceFile = ${value}" }
-    pub fn sample(self ∈ browser.SecurityPolicyViolationEventInit) (Option(String)) { host expr "(${self}.sample ?? null)" }
-    pub fn set_sample(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ String) () { host stmt "${self}.sample = ${value}" }
+    pub fn set_sourceFile(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.sourceFile = ${value}" }
+    pub fn sample(self ∈ browser.SecurityPolicyViolationEventInit) (Option(js.DOMString)) { host expr "(${self}.sample ?? null)" }
+    pub fn set_sample(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ js.DOMString) () { host stmt "${self}.sample = ${value}" }
     pub fn disposition(self ∈ browser.SecurityPolicyViolationEventInit) (Option(browser.SecurityPolicyViolationEventDisposition)) { host expr "(${self}.disposition ?? null)" }
     pub fn set_disposition(self ∈ browser.SecurityPolicyViolationEventInit, value ∈ browser.SecurityPolicyViolationEventDisposition) () { host stmt "${self}.disposition = ${value}" }
     pub fn statusCode(self ∈ browser.SecurityPolicyViolationEventInit) (Option(0..65535)) { host expr "(${self}.statusCode ?? null)" }

@@ -75,9 +75,9 @@ module browser/AudioDecoder {
 }
 
 module browser/AudioDecoderConfig {
-    pub fn new(codec ∈ String, sampleRate ∈ 0..2^32-1, numberOfChannels ∈ 0..2^32-1) (browser.AudioDecoderConfig) { host expr "({ codec: ${codec}, sampleRate: ${sampleRate}, numberOfChannels: ${numberOfChannels} })" }
-    pub fn codec(self ∈ browser.AudioDecoderConfig) (String) { host expr "${self}.codec" }
-    pub fn set_codec(self ∈ browser.AudioDecoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn new(codec ∈ js.DOMString, sampleRate ∈ 0..2^32-1, numberOfChannels ∈ 0..2^32-1) (browser.AudioDecoderConfig) { host expr "({ codec: ${codec}, sampleRate: ${sampleRate}, numberOfChannels: ${numberOfChannels} })" }
+    pub fn codec(self ∈ browser.AudioDecoderConfig) (js.DOMString) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.AudioDecoderConfig, value ∈ js.DOMString) () { host stmt "${self}.codec = ${value}" }
     pub fn sampleRate(self ∈ browser.AudioDecoderConfig) (0..2^32-1) { host expr "${self}.sampleRate" }
     pub fn set_sampleRate(self ∈ browser.AudioDecoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.sampleRate = ${value}" }
     pub fn numberOfChannels(self ∈ browser.AudioDecoderConfig) (0..2^32-1) { host expr "${self}.numberOfChannels" }
@@ -118,13 +118,13 @@ module browser/AudioEncoder {
 }
 
 module browser/AudioEncoderConfig {
-    pub fn new(codec ∈ String, sampleRate ∈ 0..2^32-1, numberOfChannels ∈ 0..2^32-1) (browser.AudioEncoderConfig) { host expr "({ codec: ${codec}, sampleRate: ${sampleRate}, numberOfChannels: ${numberOfChannels} })" }
+    pub fn new(codec ∈ js.DOMString, sampleRate ∈ 0..2^32-1, numberOfChannels ∈ 0..2^32-1) (browser.AudioEncoderConfig) { host expr "({ codec: ${codec}, sampleRate: ${sampleRate}, numberOfChannels: ${numberOfChannels} })" }
     pub fn aac(self ∈ browser.AudioEncoderConfig) (Option(browser.AacEncoderConfig)) { host expr "(${self}.aac ?? null)" }
     pub fn set_aac(self ∈ browser.AudioEncoderConfig, value ∈ browser.AacEncoderConfig) () { host stmt "${self}.aac = ${value}" }
     pub fn opus(self ∈ browser.AudioEncoderConfig) (Option(browser.OpusEncoderConfig)) { host expr "(${self}.opus ?? null)" }
     pub fn set_opus(self ∈ browser.AudioEncoderConfig, value ∈ browser.OpusEncoderConfig) () { host stmt "${self}.opus = ${value}" }
-    pub fn codec(self ∈ browser.AudioEncoderConfig) (String) { host expr "${self}.codec" }
-    pub fn set_codec(self ∈ browser.AudioEncoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn codec(self ∈ browser.AudioEncoderConfig) (js.DOMString) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.AudioEncoderConfig, value ∈ js.DOMString) () { host stmt "${self}.codec = ${value}" }
     pub fn sampleRate(self ∈ browser.AudioEncoderConfig) (0..2^32-1) { host expr "${self}.sampleRate" }
     pub fn set_sampleRate(self ∈ browser.AudioEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.sampleRate = ${value}" }
     pub fn numberOfChannels(self ∈ browser.AudioEncoderConfig) (0..2^32-1) { host expr "${self}.numberOfChannels" }
@@ -261,20 +261,20 @@ module browser/ImageDecodeResult {
 module browser/ImageDecoder {
     use result
     pub fn new(init ∈ browser.ImageDecoderInit) (result.Result(browser.ImageDecoder, js.Error)) throws { host expr "new ImageDecoder(${init})" }
-    pub fn type(self ∈ browser.ImageDecoder) (String) { host expr "${self}.type" }
+    pub fn type(self ∈ browser.ImageDecoder) (js.DOMString) { host expr "${self}.type" }
     pub fn complete(self ∈ browser.ImageDecoder) (Bool) { host expr "${self}.complete" }
     pub fn completed(self ∈ browser.ImageDecoder) (browser.Promise(browser.Value)) { host expr "${self}.completed" }
     pub fn tracks(self ∈ browser.ImageDecoder) (browser.ImageTrackList) { host expr "${self}.tracks" }
     pub fn decode(self ∈ browser.ImageDecoder, options ∈ browser.ImageDecodeOptions optional) (browser.Promise(browser.ImageDecodeResult)) { host expr "${self}.decode(${options})" }
     pub fn reset(self ∈ browser.ImageDecoder) () { host stmt "${self}.reset()" }
     pub fn close(self ∈ browser.ImageDecoder) () { host stmt "${self}.close()" }
-    pub fn isTypeSupported(type ∈ String) (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "ImageDecoder.isTypeSupported(${type})" }
+    pub fn isTypeSupported(type ∈ js.DOMString) (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "ImageDecoder.isTypeSupported(${type})" }
 }
 
 module browser/ImageDecoderInit {
-    pub fn new(type ∈ String, data ∈ Array(0..255)) (browser.ImageDecoderInit) { host expr "({ type: ${type}, data: ${data} })" }
-    pub fn type(self ∈ browser.ImageDecoderInit) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.ImageDecoderInit, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn new(type ∈ js.DOMString, data ∈ Array(0..255)) (browser.ImageDecoderInit) { host expr "({ type: ${type}, data: ${data} })" }
+    pub fn type(self ∈ browser.ImageDecoderInit) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.ImageDecoderInit, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn data(self ∈ browser.ImageDecoderInit) (browser.Value) { host expr "${self}.data" }
     pub fn set_data(self ∈ browser.ImageDecoderInit, value ∈ Array(0..255)) () { host stmt "${self}.data = ${value}" }
     pub fn set_data_ReadableStream(self ∈ browser.ImageDecoderInit, value ∈ browser.ReadableStream) () { host stmt "${self}.data = ${value}" }
@@ -373,9 +373,9 @@ module browser/VideoDecoder {
 }
 
 module browser/VideoDecoderConfig {
-    pub fn new(codec ∈ String) (browser.VideoDecoderConfig) { host expr "({ codec: ${codec} })" }
-    pub fn codec(self ∈ browser.VideoDecoderConfig) (String) { host expr "${self}.codec" }
-    pub fn set_codec(self ∈ browser.VideoDecoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn new(codec ∈ js.DOMString) (browser.VideoDecoderConfig) { host expr "({ codec: ${codec} })" }
+    pub fn codec(self ∈ browser.VideoDecoderConfig) (js.DOMString) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.VideoDecoderConfig, value ∈ js.DOMString) () { host stmt "${self}.codec = ${value}" }
     pub fn description(self ∈ browser.VideoDecoderConfig) (Option(browser.Value)) { host expr "(${self}.description ?? null)" }
     pub fn set_description(self ∈ browser.VideoDecoderConfig, value ∈ Array(0..255)) () { host stmt "${self}.description = ${value}" }
     pub fn codedWidth(self ∈ browser.VideoDecoderConfig) (Option(0..2^32-1)) { host expr "(${self}.codedWidth ?? null)" }
@@ -432,11 +432,11 @@ module browser/VideoEncoderBitrateMode {
 }
 
 module browser/VideoEncoderConfig {
-    pub fn new(codec ∈ String, width ∈ 0..2^32-1, height ∈ 0..2^32-1) (browser.VideoEncoderConfig) { host expr "({ codec: ${codec}, width: ${width}, height: ${height} })" }
+    pub fn new(codec ∈ js.DOMString, width ∈ 0..2^32-1, height ∈ 0..2^32-1) (browser.VideoEncoderConfig) { host expr "({ codec: ${codec}, width: ${width}, height: ${height} })" }
     pub fn avc(self ∈ browser.VideoEncoderConfig) (Option(browser.AvcEncoderConfig)) { host expr "(${self}.avc ?? null)" }
     pub fn set_avc(self ∈ browser.VideoEncoderConfig, value ∈ browser.AvcEncoderConfig) () { host stmt "${self}.avc = ${value}" }
-    pub fn codec(self ∈ browser.VideoEncoderConfig) (String) { host expr "${self}.codec" }
-    pub fn set_codec(self ∈ browser.VideoEncoderConfig, value ∈ String) () { host stmt "${self}.codec = ${value}" }
+    pub fn codec(self ∈ browser.VideoEncoderConfig) (js.DOMString) { host expr "${self}.codec" }
+    pub fn set_codec(self ∈ browser.VideoEncoderConfig, value ∈ js.DOMString) () { host stmt "${self}.codec = ${value}" }
     pub fn width(self ∈ browser.VideoEncoderConfig) (0..2^32-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.VideoEncoderConfig, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.VideoEncoderConfig) (0..2^32-1) { host expr "${self}.height" }
@@ -453,14 +453,14 @@ module browser/VideoEncoderConfig {
     pub fn set_hardwareAcceleration(self ∈ browser.VideoEncoderConfig, value ∈ browser.HardwareAcceleration) () { host stmt "${self}.hardwareAcceleration = ${value}" }
     pub fn alpha(self ∈ browser.VideoEncoderConfig) (Option(browser.AlphaOption)) { host expr "(${self}.alpha ?? null)" }
     pub fn set_alpha(self ∈ browser.VideoEncoderConfig, value ∈ browser.AlphaOption) () { host stmt "${self}.alpha = ${value}" }
-    pub fn scalabilityMode(self ∈ browser.VideoEncoderConfig) (Option(String)) { host expr "(${self}.scalabilityMode ?? null)" }
-    pub fn set_scalabilityMode(self ∈ browser.VideoEncoderConfig, value ∈ String) () { host stmt "${self}.scalabilityMode = ${value}" }
+    pub fn scalabilityMode(self ∈ browser.VideoEncoderConfig) (Option(js.DOMString)) { host expr "(${self}.scalabilityMode ?? null)" }
+    pub fn set_scalabilityMode(self ∈ browser.VideoEncoderConfig, value ∈ js.DOMString) () { host stmt "${self}.scalabilityMode = ${value}" }
     pub fn bitrateMode(self ∈ browser.VideoEncoderConfig) (Option(browser.VideoEncoderBitrateMode)) { host expr "(${self}.bitrateMode ?? null)" }
     pub fn set_bitrateMode(self ∈ browser.VideoEncoderConfig, value ∈ browser.VideoEncoderBitrateMode) () { host stmt "${self}.bitrateMode = ${value}" }
     pub fn latencyMode(self ∈ browser.VideoEncoderConfig) (Option(browser.LatencyMode)) { host expr "(${self}.latencyMode ?? null)" }
     pub fn set_latencyMode(self ∈ browser.VideoEncoderConfig, value ∈ browser.LatencyMode) () { host stmt "${self}.latencyMode = ${value}" }
-    pub fn contentHint(self ∈ browser.VideoEncoderConfig) (Option(String)) { host expr "(${self}.contentHint ?? null)" }
-    pub fn set_contentHint(self ∈ browser.VideoEncoderConfig, value ∈ String) () { host stmt "${self}.contentHint = ${value}" }
+    pub fn contentHint(self ∈ browser.VideoEncoderConfig) (Option(js.DOMString)) { host expr "(${self}.contentHint ?? null)" }
+    pub fn set_contentHint(self ∈ browser.VideoEncoderConfig, value ∈ js.DOMString) () { host stmt "${self}.contentHint = ${value}" }
 }
 
 module browser/VideoEncoderEncodeOptions {

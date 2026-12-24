@@ -1,17 +1,9 @@
 // Methods on values — Array, String, Map, Set.
 //
-// This is where the source STOPS reading like JavaScript, and the reason is
-// worth naming precisely. JS spells a method call `receiver.method(args)`. We
-// spell every call `(name args…)`, so the closest we get is
+// JavaScript writes `receiver.method(args)`. A method here is a function of its receiver, given first:
 //
-//   (Array.map a f)      emits   a.map(f)
-//   (String.toUpperCase s) emits s.toUpperCase()
-//
-// The EMITTED code is exactly right — a template's first hole is the receiver,
-// so nothing is lost at run time. What is lost is the reading order: the
-// receiver moves from before the dot to after the paren. That is the one thing
-// a Lisp surface cannot spell about a method-oriented host, and no amount of
-// target-file work changes it.
+//   Array.join(a, "-")        is written  a.join("-")
+//   String.toUpperCase(s)                 s.toUpperCase()
 //
 // The higher-order half: forEach, some, every and findIndex take a λ written at
 // the call (ADR 0143); map, filter, reduce and sort are still declared over Any
@@ -34,7 +26,7 @@ module js/Array {
     pub fn indexOf(self ∈ Any, item ∈ Any) (-1..2^53-1) pure { host expr "${self}.indexOf(${item})" }
     pub fn lastIndexOf(self ∈ Any, item ∈ Any) (-1..2^53-1) pure { host expr "${self}.lastIndexOf(${item})" }
     pub fn includes(self ∈ Any, item ∈ Any) (Bool) pure { host expr "${self}.includes(${item})" }
-    pub fn join(self ∈ Any, separator ∈ String optional) (String) pure { host expr "${self}.join(${separator})" }
+    pub fn join(self ∈ Any, separator ∈ js.DOMString optional) (js.DOMString) pure { host expr "${self}.join(${separator})" }
     pub fn push(self ∈ Any, items ∈ Array(Any)) (Any) variadic ensure items' == items { host stmt "${self}.push(...${items})" }
     pub fn pop(self ∈ Any) (Any) { host expr "${self}.pop()" }
     pub fn shift(self ∈ Any) (Any) { host expr "${self}.shift()" }
@@ -81,40 +73,40 @@ module js/Array {
 // it puts there "$&", "$`", "$'" and "$$" are not themselves but what was found, what is before it, after it, and "$".
 // Not declared: `repeat` and `padStart` to a length no memory holds, a RangeError, as `++` to it is.
 module js/String {
-    pub fn length(self ∈ String) (0..2^53-1) pure { host expr "${self}.length" }
+    pub fn length(self ∈ js.DOMString) (0..2^53-1) pure { host expr "${self}.length" }
     // the empty text where there is no such unit
-    pub fn charAt(self ∈ String, pos ∈ -2^53+1..2^53-1) (String) pure { host expr "${self}.charAt(${pos})" }
-    pub fn charCodeAt(self ∈ String, pos ∈ 0..2^53-1) (0..65535) pure where pos < `js/String`.length(self) { host expr "${self}.charCodeAt(${pos})" }
-    pub fn codePointAt(self ∈ String, pos ∈ -2^53+1..2^53-1) (Option(0..1114111)) pure { host expr "(${self}.codePointAt(${pos}) ?? null)" }
-    pub fn slice(self ∈ String, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1 optional) (String) pure { host expr "${self}.slice(${start}, ${end})" }
-    pub fn substring(self ∈ String, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1 optional) (String) pure {
+    pub fn charAt(self ∈ js.DOMString, pos ∈ -2^53+1..2^53-1) (js.DOMString) pure { host expr "${self}.charAt(${pos})" }
+    pub fn charCodeAt(self ∈ js.DOMString, pos ∈ 0..2^53-1) (0..65535) pure where pos < `js/String`.length(self) { host expr "${self}.charCodeAt(${pos})" }
+    pub fn codePointAt(self ∈ js.DOMString, pos ∈ -2^53+1..2^53-1) (Option(0..1114111)) pure { host expr "(${self}.codePointAt(${pos}) ?? null)" }
+    pub fn slice(self ∈ js.DOMString, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1 optional) (js.DOMString) pure { host expr "${self}.slice(${start}, ${end})" }
+    pub fn substring(self ∈ js.DOMString, start ∈ -2^53+1..2^53-1, end ∈ -2^53+1..2^53-1 optional) (js.DOMString) pure {
         host expr "${self}.substring(${start}, ${end})"
     }
-    pub fn indexOf(self ∈ String, search ∈ String, position ∈ -2^53+1..2^53-1 optional) (-1..2^53-1) pure { host expr "${self}.indexOf(${search}, ${position})" }
-    pub fn includes(self ∈ String, search ∈ String, position ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.includes(${search}, ${position})" }
-    pub fn startsWith(self ∈ String, search ∈ String, position ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.startsWith(${search}, ${position})" }
-    pub fn endsWith(self ∈ String, search ∈ String, end ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.endsWith(${search}, ${end})" }
-    pub fn toUpperCase(self ∈ String) (String) pure { host expr "${self}.toUpperCase()" }
-    pub fn toLowerCase(self ∈ String) (String) pure { host expr "${self}.toLowerCase()" }
-    pub fn trim(self ∈ String) (String) pure { host expr "${self}.trim()" }
-    pub fn trimStart(self ∈ String) (String) pure { host expr "${self}.trimStart()" }
-    pub fn trimEnd(self ∈ String) (String) pure { host expr "${self}.trimEnd()" }
-    pub fn repeat(self ∈ String, count ∈ 0..2^53-1) (String) pure { host expr "${self}.repeat(${count})" }
-    pub fn padStart(self ∈ String, length ∈ -2^53+1..2^53-1, fill ∈ String optional) (String) pure {
+    pub fn indexOf(self ∈ js.DOMString, search ∈ js.DOMString, position ∈ -2^53+1..2^53-1 optional) (-1..2^53-1) pure { host expr "${self}.indexOf(${search}, ${position})" }
+    pub fn includes(self ∈ js.DOMString, search ∈ js.DOMString, position ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.includes(${search}, ${position})" }
+    pub fn startsWith(self ∈ js.DOMString, search ∈ js.DOMString, position ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.startsWith(${search}, ${position})" }
+    pub fn endsWith(self ∈ js.DOMString, search ∈ js.DOMString, end ∈ -2^53+1..2^53-1 optional) (Bool) pure { host expr "${self}.endsWith(${search}, ${end})" }
+    pub fn toUpperCase(self ∈ js.DOMString) (js.DOMString) pure { host expr "${self}.toUpperCase()" }
+    pub fn toLowerCase(self ∈ js.DOMString) (js.DOMString) pure { host expr "${self}.toLowerCase()" }
+    pub fn trim(self ∈ js.DOMString) (js.DOMString) pure { host expr "${self}.trim()" }
+    pub fn trimStart(self ∈ js.DOMString) (js.DOMString) pure { host expr "${self}.trimStart()" }
+    pub fn trimEnd(self ∈ js.DOMString) (js.DOMString) pure { host expr "${self}.trimEnd()" }
+    pub fn repeat(self ∈ js.DOMString, count ∈ 0..2^53-1) (js.DOMString) pure { host expr "${self}.repeat(${count})" }
+    pub fn padStart(self ∈ js.DOMString, length ∈ -2^53+1..2^53-1, fill ∈ js.DOMString optional) (js.DOMString) pure {
         host expr "${self}.padStart(${length}, ${fill})"
     }
-    pub fn split(self ∈ String, separator ∈ String) (r ∈ Array(String)) pure ensure r ↦ _ { host expr "${self}.split(${separator})" }
-    pub fn replace(self ∈ String, search ∈ String, by ∈ String) (String) pure {
+    pub fn split(self ∈ js.DOMString, separator ∈ js.DOMString) (r ∈ Array(js.DOMString)) pure ensure r ↦ _ { host expr "${self}.split(${separator})" }
+    pub fn replace(self ∈ js.DOMString, search ∈ js.DOMString, by ∈ js.DOMString) (js.DOMString) pure {
         host expr "${self}.replace(${search}, ${by})"
     }
-    pub fn replaceAll(self ∈ String, search ∈ String, by ∈ String) (String) pure {
+    pub fn replaceAll(self ∈ js.DOMString, search ∈ js.DOMString, by ∈ js.DOMString) (js.DOMString) pure {
         host expr "${self}.replaceAll(${search}, ${by})"
     }
-    pub fn concat(self ∈ String, strings ∈ Array(String)) (String) pure variadic { host expr "${self}.concat(...${strings})" }
-    pub fn at(self ∈ String, index ∈ -2^53+1..2^53-1) (Option(String)) pure { host expr "(${self}.at(${index}) ?? null)" }
-    pub fn fromCharCode(units ∈ Array(0..65535)) (String) pure variadic { host expr "String.fromCharCode(...${units})" }
+    pub fn concat(self ∈ js.DOMString, strings ∈ Array(js.DOMString)) (js.DOMString) pure variadic { host expr "${self}.concat(...${strings})" }
+    pub fn at(self ∈ js.DOMString, index ∈ -2^53+1..2^53-1) (Option(js.DOMString)) pure { host expr "(${self}.at(${index}) ?? null)" }
+    pub fn fromCharCode(units ∈ Array(0..65535)) (js.DOMString) pure variadic { host expr "String.fromCharCode(...${units})" }
     // The runs of what is no white space to JavaScript, a new table: Go's strings.Fields but for U+0085, a space to Go alone, and U+FEFF, one to JavaScript alone.
-    pub fn fields(self ∈ String) (r ∈ Array(String)) ensure r ↦ _ { host expr "(${self}.match(/\\S+/g) ?? [])" }
+    pub fn fields(self ∈ js.DOMString) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "(${self}.match(/\\S+/g) ?? [])" }
 }
 
 // ECMA-262 §24.1 and §24.2. A map and a set that change, their keys any values: a number that is none is equal to itself

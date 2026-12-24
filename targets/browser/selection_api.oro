@@ -16,8 +16,8 @@ module browser/Selection {
     pub fn focusOffset(self ∈ browser.Selection) (0..2^32-1) { host expr "${self}.focusOffset" }
     pub fn isCollapsed(self ∈ browser.Selection) (Bool) { host expr "${self}.isCollapsed" }
     pub fn rangeCount(self ∈ browser.Selection) (0..2^32-1) { host expr "${self}.rangeCount" }
-    pub fn type(self ∈ browser.Selection) (String) { host expr "${self}.type" }
-    pub fn direction(self ∈ browser.Selection) (String) { host expr "${self}.direction" }
+    pub fn type(self ∈ browser.Selection) (js.DOMString) { host expr "${self}.type" }
+    pub fn direction(self ∈ browser.Selection) (js.DOMString) { host expr "${self}.direction" }
     pub fn getRangeAt(self ∈ browser.Selection, index ∈ 0..2^32-1) (browser.Range) { host expr "${self}.getRangeAt(${index})" }
     pub fn addRange(self ∈ browser.Selection, range ∈ browser.Range) () { host stmt "${self}.addRange(${range})" }
     pub fn removeRange(self ∈ browser.Selection, range ∈ browser.Range) () { host stmt "${self}.removeRange(${range})" }
@@ -33,9 +33,9 @@ module browser/Selection {
     pub fn extend(self ∈ browser.Selection, node ∈ browser.Node, offset ∈ 0..2^32-1 optional) () { host stmt "${self}.extend(${node}, ${offset})" }
     pub fn setBaseAndExtent(self ∈ browser.Selection, anchorNode ∈ browser.Node, anchorOffset ∈ 0..2^32-1, focusNode ∈ browser.Node, focusOffset ∈ 0..2^32-1) () { host stmt "${self}.setBaseAndExtent(${anchorNode}, ${anchorOffset}, ${focusNode}, ${focusOffset})" }
     pub fn selectAllChildren(self ∈ browser.Selection, node ∈ browser.Node) () { host stmt "${self}.selectAllChildren(${node})" }
-    pub fn modify(self ∈ browser.Selection, alter ∈ String optional, direction ∈ String optional, granularity ∈ String optional) () { host stmt "${self}.modify(${alter}, ${direction}, ${granularity})" }
+    pub fn modify(self ∈ browser.Selection, alter ∈ js.DOMString optional, direction ∈ js.DOMString optional, granularity ∈ js.DOMString optional) () { host stmt "${self}.modify(${alter}, ${direction}, ${granularity})" }
     pub fn deleteFromDocument(self ∈ browser.Selection) () { host stmt "${self}.deleteFromDocument()" }
     pub fn containsNode(self ∈ browser.Selection, node ∈ browser.Node, allowPartialContainment ∈ Bool optional) (Bool) { host expr "${self}.containsNode(${node}, ${allowPartialContainment})" }
-    pub fn toString(self ∈ browser.Selection) (String) { host expr "${self}.toString()" }
+    pub fn toString(self ∈ browser.Selection) (js.DOMString) { host expr "${self}.toString()" }
 }
 

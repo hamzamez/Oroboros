@@ -12,130 +12,130 @@
 // showModal of a dialog that is open already.
 // - `play`'s promise is broken where the browser lets nothing sound before a person acts.
 module browser/HTMLAnchorElement {
-    pub fn download(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.download" }
-    pub fn set_download(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.download = ${value}" }
+    pub fn download(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.download" }
+    pub fn set_download(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.download = ${value}" }
     pub fn ping(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.ping" }
-    pub fn set_ping(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.ping = ${value}" }
-    pub fn rel(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.rel" }
-    pub fn set_rel(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.rel = ${value}" }
+    pub fn set_ping(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.ping = ${value}" }
+    pub fn rel(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.rel" }
+    pub fn set_rel(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.rel = ${value}" }
     pub fn relList(self ∈ browser.HTMLAnchorElement) (browser.DOMTokenList) { host expr "${self}.relList" }
-    pub fn text(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.text" }
-    pub fn set_text(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
-    pub fn referrerPolicy(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.referrerPolicy" }
-    pub fn set_referrerPolicy(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
-    pub fn coords(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.coords" }
-    pub fn set_coords(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.coords = ${value}" }
-    pub fn charset(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.charset" }
-    pub fn set_charset(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.charset = ${value}" }
-    pub fn name(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn rev(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.rev" }
-    pub fn set_rev(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.rev = ${value}" }
-    pub fn shape(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.shape" }
-    pub fn set_shape(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.shape = ${value}" }
+    pub fn text(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn coords(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.coords" }
+    pub fn set_coords(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.coords = ${value}" }
+    pub fn charset(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.charset" }
+    pub fn set_charset(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.charset = ${value}" }
+    pub fn name(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn rev(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.rev" }
+    pub fn set_rev(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.rev = ${value}" }
+    pub fn shape(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.shape" }
+    pub fn set_shape(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.shape = ${value}" }
     pub fn origin(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.origin" }
     pub fn protocol(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.protocol" }
-    pub fn set_protocol(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
+    pub fn set_protocol(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.protocol = ${value}" }
     pub fn username(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.username" }
-    pub fn set_username(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.username = ${value}" }
+    pub fn set_username(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.username = ${value}" }
     pub fn password(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.password" }
-    pub fn set_password(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.password = ${value}" }
+    pub fn set_password(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.password = ${value}" }
     pub fn host(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.host" }
-    pub fn set_host(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.host = ${value}" }
+    pub fn set_host(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.host = ${value}" }
     pub fn hostname(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.hostname" }
-    pub fn set_hostname(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.hostname = ${value}" }
+    pub fn set_hostname(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.hostname = ${value}" }
     pub fn port(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.port" }
-    pub fn set_port(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.port = ${value}" }
+    pub fn set_port(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.port = ${value}" }
     pub fn pathname(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.pathname" }
-    pub fn set_pathname(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.pathname = ${value}" }
+    pub fn set_pathname(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.pathname = ${value}" }
     pub fn search(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.search" }
-    pub fn set_search(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.search = ${value}" }
+    pub fn set_search(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.search = ${value}" }
     pub fn hash(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.hash" }
-    pub fn set_hash(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.hash = ${value}" }
-    pub fn hreflang(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.hreflang" }
-    pub fn set_hreflang(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.hreflang = ${value}" }
-    pub fn type(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn set_hash(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.hash = ${value}" }
+    pub fn hreflang(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.hreflang" }
+    pub fn set_hreflang(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.hreflang = ${value}" }
+    pub fn type(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn href(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.href" }
-    pub fn set_href(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.href = ${value}" }
-    pub fn target(self ∈ browser.HTMLAnchorElement) (String) { host expr "${self}.target" }
-    pub fn set_target(self ∈ browser.HTMLAnchorElement, value ∈ String) () { host stmt "${self}.target = ${value}" }
+    pub fn set_href(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.href = ${value}" }
+    pub fn target(self ∈ browser.HTMLAnchorElement) (js.DOMString) { host expr "${self}.target" }
+    pub fn set_target(self ∈ browser.HTMLAnchorElement, value ∈ js.DOMString) () { host stmt "${self}.target = ${value}" }
 }
 
 module browser/HTMLAreaElement {
-    pub fn alt(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.alt" }
-    pub fn set_alt(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.alt = ${value}" }
-    pub fn coords(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.coords" }
-    pub fn set_coords(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.coords = ${value}" }
-    pub fn shape(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.shape" }
-    pub fn set_shape(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.shape = ${value}" }
-    pub fn download(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.download" }
-    pub fn set_download(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.download = ${value}" }
+    pub fn alt(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.alt" }
+    pub fn set_alt(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.alt = ${value}" }
+    pub fn coords(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.coords" }
+    pub fn set_coords(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.coords = ${value}" }
+    pub fn shape(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.shape" }
+    pub fn set_shape(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.shape = ${value}" }
+    pub fn download(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.download" }
+    pub fn set_download(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.download = ${value}" }
     pub fn ping(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.ping" }
-    pub fn set_ping(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.ping = ${value}" }
-    pub fn rel(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.rel" }
-    pub fn set_rel(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.rel = ${value}" }
+    pub fn set_ping(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.ping = ${value}" }
+    pub fn rel(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.rel" }
+    pub fn set_rel(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.rel = ${value}" }
     pub fn relList(self ∈ browser.HTMLAreaElement) (browser.DOMTokenList) { host expr "${self}.relList" }
-    pub fn referrerPolicy(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.referrerPolicy" }
-    pub fn set_referrerPolicy(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.referrerPolicy = ${value}" }
     pub fn noHref(self ∈ browser.HTMLAreaElement) (Bool) { host expr "${self}.noHref" }
     pub fn set_noHref(self ∈ browser.HTMLAreaElement, value ∈ Bool) () { host stmt "${self}.noHref = ${value}" }
     pub fn origin(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.origin" }
     pub fn protocol(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.protocol" }
-    pub fn set_protocol(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
+    pub fn set_protocol(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.protocol = ${value}" }
     pub fn username(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.username" }
-    pub fn set_username(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.username = ${value}" }
+    pub fn set_username(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.username = ${value}" }
     pub fn password(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.password" }
-    pub fn set_password(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.password = ${value}" }
+    pub fn set_password(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.password = ${value}" }
     pub fn host(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.host" }
-    pub fn set_host(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.host = ${value}" }
+    pub fn set_host(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.host = ${value}" }
     pub fn hostname(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.hostname" }
-    pub fn set_hostname(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.hostname = ${value}" }
+    pub fn set_hostname(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.hostname = ${value}" }
     pub fn port(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.port" }
-    pub fn set_port(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.port = ${value}" }
+    pub fn set_port(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.port = ${value}" }
     pub fn pathname(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.pathname" }
-    pub fn set_pathname(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.pathname = ${value}" }
+    pub fn set_pathname(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.pathname = ${value}" }
     pub fn search(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.search" }
-    pub fn set_search(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.search = ${value}" }
+    pub fn set_search(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.search = ${value}" }
     pub fn hash(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.hash" }
-    pub fn set_hash(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.hash = ${value}" }
-    pub fn hreflang(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.hreflang" }
-    pub fn set_hreflang(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.hreflang = ${value}" }
-    pub fn type(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn set_hash(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.hash = ${value}" }
+    pub fn hreflang(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.hreflang" }
+    pub fn set_hreflang(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.hreflang = ${value}" }
+    pub fn type(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn href(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.href" }
-    pub fn set_href(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.href = ${value}" }
-    pub fn target(self ∈ browser.HTMLAreaElement) (String) { host expr "${self}.target" }
-    pub fn set_target(self ∈ browser.HTMLAreaElement, value ∈ String) () { host stmt "${self}.target = ${value}" }
+    pub fn set_href(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.href = ${value}" }
+    pub fn target(self ∈ browser.HTMLAreaElement) (js.DOMString) { host expr "${self}.target" }
+    pub fn set_target(self ∈ browser.HTMLAreaElement, value ∈ js.DOMString) () { host stmt "${self}.target = ${value}" }
 }
 
 module browser/HTMLBRElement {
-    pub fn clear(self ∈ browser.HTMLBRElement) (String) { host expr "${self}.clear" }
-    pub fn set_clear(self ∈ browser.HTMLBRElement, value ∈ String) () { host stmt "${self}.clear = ${value}" }
+    pub fn clear(self ∈ browser.HTMLBRElement) (js.DOMString) { host expr "${self}.clear" }
+    pub fn set_clear(self ∈ browser.HTMLBRElement, value ∈ js.DOMString) () { host stmt "${self}.clear = ${value}" }
 }
 
 module browser/HTMLBaseElement {
     pub fn href(self ∈ browser.HTMLBaseElement) (String) { host expr "${self}.href" }
-    pub fn set_href(self ∈ browser.HTMLBaseElement, value ∈ String) () { host stmt "${self}.href = ${value}" }
-    pub fn target(self ∈ browser.HTMLBaseElement) (String) { host expr "${self}.target" }
-    pub fn set_target(self ∈ browser.HTMLBaseElement, value ∈ String) () { host stmt "${self}.target = ${value}" }
+    pub fn set_href(self ∈ browser.HTMLBaseElement, value ∈ js.DOMString) () { host stmt "${self}.href = ${value}" }
+    pub fn target(self ∈ browser.HTMLBaseElement) (js.DOMString) { host expr "${self}.target" }
+    pub fn set_target(self ∈ browser.HTMLBaseElement, value ∈ js.DOMString) () { host stmt "${self}.target = ${value}" }
 }
 
 module browser/HTMLBodyElement {
     pub fn set_onorientationchange(self ∈ browser.HTMLBodyElement, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null(self ∈ browser.HTMLBodyElement) () { host stmt "${self}.onorientationchange = null" }
-    pub fn text(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.text" }
-    pub fn set_text(self ∈ browser.HTMLBodyElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
-    pub fn link(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.link" }
-    pub fn set_link(self ∈ browser.HTMLBodyElement, value ∈ String) () { host stmt "${self}.link = ${value}" }
-    pub fn vLink(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.vLink" }
-    pub fn set_vLink(self ∈ browser.HTMLBodyElement, value ∈ String) () { host stmt "${self}.vLink = ${value}" }
-    pub fn aLink(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.aLink" }
-    pub fn set_aLink(self ∈ browser.HTMLBodyElement, value ∈ String) () { host stmt "${self}.aLink = ${value}" }
-    pub fn bgColor(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.bgColor" }
-    pub fn set_bgColor(self ∈ browser.HTMLBodyElement, value ∈ String) () { host stmt "${self}.bgColor = ${value}" }
-    pub fn background(self ∈ browser.HTMLBodyElement) (String) { host expr "${self}.background" }
-    pub fn set_background(self ∈ browser.HTMLBodyElement, value ∈ String) () { host stmt "${self}.background = ${value}" }
+    pub fn text(self ∈ browser.HTMLBodyElement) (js.DOMString) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.HTMLBodyElement, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
+    pub fn link(self ∈ browser.HTMLBodyElement) (js.DOMString) { host expr "${self}.link" }
+    pub fn set_link(self ∈ browser.HTMLBodyElement, value ∈ js.DOMString) () { host stmt "${self}.link = ${value}" }
+    pub fn vLink(self ∈ browser.HTMLBodyElement) (js.DOMString) { host expr "${self}.vLink" }
+    pub fn set_vLink(self ∈ browser.HTMLBodyElement, value ∈ js.DOMString) () { host stmt "${self}.vLink = ${value}" }
+    pub fn aLink(self ∈ browser.HTMLBodyElement) (js.DOMString) { host expr "${self}.aLink" }
+    pub fn set_aLink(self ∈ browser.HTMLBodyElement, value ∈ js.DOMString) () { host stmt "${self}.aLink = ${value}" }
+    pub fn bgColor(self ∈ browser.HTMLBodyElement) (js.DOMString) { host expr "${self}.bgColor" }
+    pub fn set_bgColor(self ∈ browser.HTMLBodyElement, value ∈ js.DOMString) () { host stmt "${self}.bgColor = ${value}" }
+    pub fn background(self ∈ browser.HTMLBodyElement) (js.DOMString) { host expr "${self}.background" }
+    pub fn set_background(self ∈ browser.HTMLBodyElement, value ∈ js.DOMString) () { host stmt "${self}.background = ${value}" }
     pub fn set_ongamepadconnected(self ∈ browser.HTMLBodyElement, value ∈ fn(ev ∈ browser.GamepadEvent) () ordered) () { host stmt "${self}.ongamepadconnected = ${value}" }
     pub fn set_ongamepadconnected_null(self ∈ browser.HTMLBodyElement) () { host stmt "${self}.ongamepadconnected = null" }
     pub fn set_ongamepaddisconnected(self ∈ browser.HTMLBodyElement, value ∈ fn(ev ∈ browser.GamepadEvent) () ordered) () { host stmt "${self}.ongamepaddisconnected = ${value}" }
@@ -179,8 +179,8 @@ module browser/HTMLBodyElement {
 }
 
 module browser/HTMLButtonElement {
-    pub fn command(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.command" }
-    pub fn set_command(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.command = ${value}" }
+    pub fn command(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.command" }
+    pub fn set_command(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.command = ${value}" }
     pub fn commandForElement(self ∈ browser.HTMLButtonElement) (Option(browser.Element)) { host expr "${self}.commandForElement" }
     pub fn set_commandForElement(self ∈ browser.HTMLButtonElement, value ∈ browser.Element) () { host stmt "${self}.commandForElement = ${value}" }
     pub fn set_commandForElement_null(self ∈ browser.HTMLButtonElement) () { host stmt "${self}.commandForElement = null" }
@@ -188,33 +188,33 @@ module browser/HTMLButtonElement {
     pub fn set_disabled(self ∈ browser.HTMLButtonElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLButtonElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
     pub fn formAction(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.formAction" }
-    pub fn set_formAction(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.formAction = ${value}" }
-    pub fn formEnctype(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.formEnctype" }
-    pub fn set_formEnctype(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.formEnctype = ${value}" }
-    pub fn formMethod(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.formMethod" }
-    pub fn set_formMethod(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.formMethod = ${value}" }
+    pub fn set_formAction(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.formAction = ${value}" }
+    pub fn formEnctype(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.formEnctype" }
+    pub fn set_formEnctype(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.formEnctype = ${value}" }
+    pub fn formMethod(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.formMethod" }
+    pub fn set_formMethod(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.formMethod = ${value}" }
     pub fn formNoValidate(self ∈ browser.HTMLButtonElement) (Bool) { host expr "${self}.formNoValidate" }
     pub fn set_formNoValidate(self ∈ browser.HTMLButtonElement, value ∈ Bool) () { host stmt "${self}.formNoValidate = ${value}" }
-    pub fn formTarget(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.formTarget" }
-    pub fn set_formTarget(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.formTarget = ${value}" }
-    pub fn name(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn type(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn value(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn formTarget(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.formTarget" }
+    pub fn set_formTarget(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.formTarget = ${value}" }
+    pub fn name(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn type(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn value(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
     pub fn willValidate(self ∈ browser.HTMLButtonElement) (Bool) { host expr "${self}.willValidate" }
     pub fn validity(self ∈ browser.HTMLButtonElement) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.validationMessage" }
+    pub fn validationMessage(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.validationMessage" }
     pub fn checkValidity(self ∈ browser.HTMLButtonElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLButtonElement) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn setCustomValidity(self ∈ browser.HTMLButtonElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
+    pub fn setCustomValidity(self ∈ browser.HTMLButtonElement, error ∈ js.DOMString) () { host stmt "${self}.setCustomValidity(${error})" }
     pub fn labels(self ∈ browser.HTMLButtonElement) (browser.NodeList) { host expr "${self}.labels" }
     pub fn popoverTargetElement(self ∈ browser.HTMLButtonElement) (Option(browser.Element)) { host expr "${self}.popoverTargetElement" }
     pub fn set_popoverTargetElement(self ∈ browser.HTMLButtonElement, value ∈ browser.Element) () { host stmt "${self}.popoverTargetElement = ${value}" }
     pub fn set_popoverTargetElement_null(self ∈ browser.HTMLButtonElement) () { host stmt "${self}.popoverTargetElement = null" }
-    pub fn popoverTargetAction(self ∈ browser.HTMLButtonElement) (String) { host expr "${self}.popoverTargetAction" }
-    pub fn set_popoverTargetAction(self ∈ browser.HTMLButtonElement, value ∈ String) () { host stmt "${self}.popoverTargetAction = ${value}" }
+    pub fn popoverTargetAction(self ∈ browser.HTMLButtonElement) (js.DOMString) { host expr "${self}.popoverTargetAction" }
+    pub fn set_popoverTargetAction(self ∈ browser.HTMLButtonElement, value ∈ js.DOMString) () { host stmt "${self}.popoverTargetAction = ${value}" }
 }
 
 module browser/HTMLCanvasElement {
@@ -223,9 +223,9 @@ module browser/HTMLCanvasElement {
     pub fn set_width(self ∈ browser.HTMLCanvasElement, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.HTMLCanvasElement) (0..2^32-1) { host expr "${self}.height" }
     pub fn set_height(self ∈ browser.HTMLCanvasElement, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
-    pub fn getContext(self ∈ browser.HTMLCanvasElement, contextId ∈ String, options ∈ browser.Value optional) (Option(browser.Value)) { host expr "${self}.getContext(${contextId}, ${options})" }
-    pub fn toDataURL(self ∈ browser.HTMLCanvasElement, type ∈ String optional, quality ∈ browser.Value optional) (result.Result(String, js.Error)) throws { host expr "${self}.toDataURL(${type}, ${quality})" }
-    pub fn toBlob(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback, type ∈ String optional, quality ∈ browser.Value optional) (result.Result((), js.Error)) throws { host stmt "${self}.toBlob(${callback}, ${type}, ${quality})" }
+    pub fn getContext(self ∈ browser.HTMLCanvasElement, contextId ∈ js.DOMString, options ∈ browser.Value optional) (Option(browser.Value)) { host expr "${self}.getContext(${contextId}, ${options})" }
+    pub fn toDataURL(self ∈ browser.HTMLCanvasElement, type ∈ js.DOMString optional, quality ∈ browser.Value optional) (result.Result(String, js.Error)) throws { host expr "${self}.toDataURL(${type}, ${quality})" }
+    pub fn toBlob(self ∈ browser.HTMLCanvasElement, callback ∈ browser.BlobCallback, type ∈ js.DOMString optional, quality ∈ browser.Value optional) (result.Result((), js.Error)) throws { host stmt "${self}.toBlob(${callback}, ${type}, ${quality})" }
     pub fn transferControlToOffscreen(self ∈ browser.HTMLCanvasElement) (browser.OffscreenCanvas) { host expr "${self}.transferControlToOffscreen()" }
     pub fn captureStream(self ∈ browser.HTMLCanvasElement, frameRequestRate ∈ F64 optional) (browser.MediaStream) { host expr "${self}.captureStream(${frameRequestRate})" }
 }
@@ -236,8 +236,8 @@ module browser/HTMLDListElement {
 }
 
 module browser/HTMLDataElement {
-    pub fn value(self ∈ browser.HTMLDataElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLDataElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn value(self ∈ browser.HTMLDataElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLDataElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
 }
 
 module browser/HTMLDataListElement {
@@ -245,8 +245,8 @@ module browser/HTMLDataListElement {
 }
 
 module browser/HTMLDetailsElement {
-    pub fn name(self ∈ browser.HTMLDetailsElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLDetailsElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.HTMLDetailsElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLDetailsElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn open(self ∈ browser.HTMLDetailsElement) (Bool) { host expr "${self}.open" }
     pub fn set_open(self ∈ browser.HTMLDetailsElement, value ∈ Bool) () { host stmt "${self}.open = ${value}" }
 }
@@ -254,14 +254,14 @@ module browser/HTMLDetailsElement {
 module browser/HTMLDialogElement {
     pub fn open(self ∈ browser.HTMLDialogElement) (Bool) { host expr "${self}.open" }
     pub fn set_open(self ∈ browser.HTMLDialogElement, value ∈ Bool) () { host stmt "${self}.open = ${value}" }
-    pub fn returnValue(self ∈ browser.HTMLDialogElement) (String) { host expr "${self}.returnValue" }
-    pub fn set_returnValue(self ∈ browser.HTMLDialogElement, value ∈ String) () { host stmt "${self}.returnValue = ${value}" }
-    pub fn closedBy(self ∈ browser.HTMLDialogElement) (String) { host expr "${self}.closedBy" }
-    pub fn set_closedBy(self ∈ browser.HTMLDialogElement, value ∈ String) () { host stmt "${self}.closedBy = ${value}" }
+    pub fn returnValue(self ∈ browser.HTMLDialogElement) (js.DOMString) { host expr "${self}.returnValue" }
+    pub fn set_returnValue(self ∈ browser.HTMLDialogElement, value ∈ js.DOMString) () { host stmt "${self}.returnValue = ${value}" }
+    pub fn closedBy(self ∈ browser.HTMLDialogElement) (js.DOMString) { host expr "${self}.closedBy" }
+    pub fn set_closedBy(self ∈ browser.HTMLDialogElement, value ∈ js.DOMString) () { host stmt "${self}.closedBy = ${value}" }
     pub fn show(self ∈ browser.HTMLDialogElement) () { host stmt "${self}.show()" }
     pub fn showModal(self ∈ browser.HTMLDialogElement) () { host stmt "${self}.showModal()" }
-    pub fn close(self ∈ browser.HTMLDialogElement, returnValue ∈ String optional) () { host stmt "${self}.close(${returnValue})" }
-    pub fn requestClose(self ∈ browser.HTMLDialogElement, returnValue ∈ String optional) () { host stmt "${self}.requestClose(${returnValue})" }
+    pub fn close(self ∈ browser.HTMLDialogElement, returnValue ∈ js.DOMString optional) () { host stmt "${self}.close(${returnValue})" }
+    pub fn requestClose(self ∈ browser.HTMLDialogElement, returnValue ∈ js.DOMString optional) () { host stmt "${self}.requestClose(${returnValue})" }
 }
 
 module browser/HTMLDirectoryElement {
@@ -270,8 +270,8 @@ module browser/HTMLDirectoryElement {
 }
 
 module browser/HTMLDivElement {
-    pub fn align(self ∈ browser.HTMLDivElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLDivElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
+    pub fn align(self ∈ browser.HTMLDivElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLDivElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLElement {
@@ -280,46 +280,46 @@ module browser/HTMLElement {
     pub fn offsetLeft(self ∈ browser.HTMLElement) (-2^31..2^31-1) { host expr "${self}.offsetLeft" }
     pub fn offsetWidth(self ∈ browser.HTMLElement) (-2^31..2^31-1) { host expr "${self}.offsetWidth" }
     pub fn offsetHeight(self ∈ browser.HTMLElement) (-2^31..2^31-1) { host expr "${self}.offsetHeight" }
-    pub fn title(self ∈ browser.HTMLElement) (String) { host expr "${self}.title" }
-    pub fn set_title(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.title = ${value}" }
-    pub fn lang(self ∈ browser.HTMLElement) (String) { host expr "${self}.lang" }
-    pub fn set_lang(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn title(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.title" }
+    pub fn set_title(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.title = ${value}" }
+    pub fn lang(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.lang = ${value}" }
     pub fn translate(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.translate" }
     pub fn set_translate(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.translate = ${value}" }
-    pub fn dir(self ∈ browser.HTMLElement) (String) { host expr "${self}.dir" }
-    pub fn set_dir(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.dir = ${value}" }
+    pub fn dir(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.dir" }
+    pub fn set_dir(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.dir = ${value}" }
     pub fn hidden(self ∈ browser.HTMLElement) (Option(browser.Value)) { host expr "${self}.hidden" }
     pub fn set_hidden(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.hidden = ${value}" }
     pub fn set_hidden_F64(self ∈ browser.HTMLElement, value ∈ js.number) () { host stmt "${self}.hidden = ${value}" }
-    pub fn set_hidden_String(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.hidden = ${value}" }
+    pub fn set_hidden_String(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.hidden = ${value}" }
     pub fn set_hidden_null(self ∈ browser.HTMLElement) () { host stmt "${self}.hidden = null" }
     pub fn inert(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.inert" }
     pub fn set_inert(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.inert = ${value}" }
     pub fn click(self ∈ browser.HTMLElement) () { host stmt "${self}.click()" }
-    pub fn accessKey(self ∈ browser.HTMLElement) (String) { host expr "${self}.accessKey" }
-    pub fn set_accessKey(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.accessKey = ${value}" }
-    pub fn accessKeyLabel(self ∈ browser.HTMLElement) (String) { host expr "${self}.accessKeyLabel" }
+    pub fn accessKey(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.accessKey" }
+    pub fn set_accessKey(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.accessKey = ${value}" }
+    pub fn accessKeyLabel(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.accessKeyLabel" }
     pub fn draggable(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.draggable" }
     pub fn set_draggable(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.draggable = ${value}" }
     pub fn spellcheck(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.spellcheck" }
     pub fn set_spellcheck(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.spellcheck = ${value}" }
-    pub fn writingSuggestions(self ∈ browser.HTMLElement) (String) { host expr "${self}.writingSuggestions" }
-    pub fn set_writingSuggestions(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.writingSuggestions = ${value}" }
-    pub fn autocapitalize(self ∈ browser.HTMLElement) (String) { host expr "${self}.autocapitalize" }
-    pub fn set_autocapitalize(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.autocapitalize = ${value}" }
+    pub fn writingSuggestions(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.writingSuggestions" }
+    pub fn set_writingSuggestions(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.writingSuggestions = ${value}" }
+    pub fn autocapitalize(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.autocapitalize" }
+    pub fn set_autocapitalize(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.autocapitalize = ${value}" }
     pub fn autocorrect(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.autocorrect" }
     pub fn set_autocorrect(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.autocorrect = ${value}" }
-    pub fn innerText(self ∈ browser.HTMLElement) (String) { host expr "${self}.innerText" }
-    pub fn set_innerText(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.innerText = ${value}" }
-    pub fn outerText(self ∈ browser.HTMLElement) (String) { host expr "${self}.outerText" }
-    pub fn set_outerText(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.outerText = ${value}" }
+    pub fn innerText(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.innerText" }
+    pub fn set_innerText(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.innerText = ${value}" }
+    pub fn outerText(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.outerText" }
+    pub fn set_outerText(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.outerText = ${value}" }
     pub fn attachInternals(self ∈ browser.HTMLElement) (browser.ElementInternals) { host expr "${self}.attachInternals()" }
     pub fn showPopover(self ∈ browser.HTMLElement, options ∈ browser.ShowPopoverOptions optional) () { host stmt "${self}.showPopover(${options})" }
     pub fn hidePopover(self ∈ browser.HTMLElement) () { host stmt "${self}.hidePopover()" }
     pub fn togglePopover(self ∈ browser.HTMLElement, options ∈ browser.TogglePopoverOptions optional) (Bool) { host expr "${self}.togglePopover(${options})" }
     pub fn togglePopover_Bool(self ∈ browser.HTMLElement, options ∈ Bool) (Bool) { host expr "${self}.togglePopover(${options})" }
-    pub fn popover(self ∈ browser.HTMLElement) (Option(String)) { host expr "${self}.popover" }
-    pub fn set_popover(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.popover = ${value}" }
+    pub fn popover(self ∈ browser.HTMLElement) (Option(js.DOMString)) { host expr "${self}.popover" }
+    pub fn set_popover(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.popover = ${value}" }
     pub fn set_popover_null(self ∈ browser.HTMLElement) () { host stmt "${self}.popover = null" }
     pub fn attributeStyleMap(self ∈ browser.HTMLElement) (browser.StylePropertyMap) { host expr "${self}.attributeStyleMap" }
     pub fn style(self ∈ browser.HTMLElement) (browser.CSSStyleProperties) { host expr "${self}.style" }
@@ -525,16 +525,16 @@ module browser/HTMLElement {
     pub fn set_ontouchmove_null(self ∈ browser.HTMLElement) () { host stmt "${self}.ontouchmove = null" }
     pub fn set_ontouchcancel(self ∈ browser.HTMLElement, value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "${self}.ontouchcancel = ${value}" }
     pub fn set_ontouchcancel_null(self ∈ browser.HTMLElement) () { host stmt "${self}.ontouchcancel = null" }
-    pub fn contentEditable(self ∈ browser.HTMLElement) (String) { host expr "${self}.contentEditable" }
-    pub fn set_contentEditable(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.contentEditable = ${value}" }
-    pub fn enterKeyHint(self ∈ browser.HTMLElement) (String) { host expr "${self}.enterKeyHint" }
-    pub fn set_enterKeyHint(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.enterKeyHint = ${value}" }
+    pub fn contentEditable(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.contentEditable" }
+    pub fn set_contentEditable(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.contentEditable = ${value}" }
+    pub fn enterKeyHint(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.enterKeyHint" }
+    pub fn set_enterKeyHint(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.enterKeyHint = ${value}" }
     pub fn isContentEditable(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.isContentEditable" }
-    pub fn inputMode(self ∈ browser.HTMLElement) (String) { host expr "${self}.inputMode" }
-    pub fn set_inputMode(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.inputMode = ${value}" }
+    pub fn inputMode(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.inputMode" }
+    pub fn set_inputMode(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.inputMode = ${value}" }
     pub fn dataset(self ∈ browser.HTMLElement) (browser.DOMStringMap) { host expr "${self}.dataset" }
-    pub fn nonce(self ∈ browser.HTMLElement) (String) { host expr "${self}.nonce" }
-    pub fn set_nonce(self ∈ browser.HTMLElement, value ∈ String) () { host stmt "${self}.nonce = ${value}" }
+    pub fn nonce(self ∈ browser.HTMLElement) (js.DOMString) { host expr "${self}.nonce" }
+    pub fn set_nonce(self ∈ browser.HTMLElement, value ∈ js.DOMString) () { host stmt "${self}.nonce = ${value}" }
     pub fn autofocus(self ∈ browser.HTMLElement) (Bool) { host expr "${self}.autofocus" }
     pub fn set_autofocus(self ∈ browser.HTMLElement, value ∈ Bool) () { host stmt "${self}.autofocus = ${value}" }
     pub fn tabIndex(self ∈ browser.HTMLElement) (-2^31..2^31-1) { host expr "${self}.tabIndex" }
@@ -545,66 +545,66 @@ module browser/HTMLElement {
 
 module browser/HTMLEmbedElement {
     pub fn src(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLEmbedElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
-    pub fn type(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLEmbedElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn width(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLEmbedElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
-    pub fn height(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.height" }
-    pub fn set_height(self ∈ browser.HTMLEmbedElement, value ∈ String) () { host stmt "${self}.height = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLEmbedElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
+    pub fn type(self ∈ browser.HTMLEmbedElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLEmbedElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn width(self ∈ browser.HTMLEmbedElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLEmbedElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.HTMLEmbedElement) (js.DOMString) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.HTMLEmbedElement, value ∈ js.DOMString) () { host stmt "${self}.height = ${value}" }
     pub fn getSVGDocument(self ∈ browser.HTMLEmbedElement) (Option(browser.Document)) { host expr "${self}.getSVGDocument()" }
-    pub fn align(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLEmbedElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn name(self ∈ browser.HTMLEmbedElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLEmbedElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn align(self ∈ browser.HTMLEmbedElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLEmbedElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn name(self ∈ browser.HTMLEmbedElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLEmbedElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
 }
 
 module browser/HTMLFieldSetElement {
     pub fn disabled(self ∈ browser.HTMLFieldSetElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLFieldSetElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLFieldSetElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
-    pub fn name(self ∈ browser.HTMLFieldSetElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLFieldSetElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn type(self ∈ browser.HTMLFieldSetElement) (String) { host expr "${self}.type" }
+    pub fn name(self ∈ browser.HTMLFieldSetElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLFieldSetElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn type(self ∈ browser.HTMLFieldSetElement) (js.DOMString) { host expr "${self}.type" }
     pub fn elements(self ∈ browser.HTMLFieldSetElement) (browser.HTMLCollection) { host expr "${self}.elements" }
     pub fn willValidate(self ∈ browser.HTMLFieldSetElement) (Bool) { host expr "${self}.willValidate" }
     pub fn validity(self ∈ browser.HTMLFieldSetElement) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.HTMLFieldSetElement) (String) { host expr "${self}.validationMessage" }
+    pub fn validationMessage(self ∈ browser.HTMLFieldSetElement) (js.DOMString) { host expr "${self}.validationMessage" }
     pub fn checkValidity(self ∈ browser.HTMLFieldSetElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLFieldSetElement) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn setCustomValidity(self ∈ browser.HTMLFieldSetElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
+    pub fn setCustomValidity(self ∈ browser.HTMLFieldSetElement, error ∈ js.DOMString) () { host stmt "${self}.setCustomValidity(${error})" }
 }
 
 module browser/HTMLFontElement {
-    pub fn color(self ∈ browser.HTMLFontElement) (String) { host expr "${self}.color" }
-    pub fn set_color(self ∈ browser.HTMLFontElement, value ∈ String) () { host stmt "${self}.color = ${value}" }
-    pub fn face(self ∈ browser.HTMLFontElement) (String) { host expr "${self}.face" }
-    pub fn set_face(self ∈ browser.HTMLFontElement, value ∈ String) () { host stmt "${self}.face = ${value}" }
-    pub fn size(self ∈ browser.HTMLFontElement) (String) { host expr "${self}.size" }
-    pub fn set_size(self ∈ browser.HTMLFontElement, value ∈ String) () { host stmt "${self}.size = ${value}" }
+    pub fn color(self ∈ browser.HTMLFontElement) (js.DOMString) { host expr "${self}.color" }
+    pub fn set_color(self ∈ browser.HTMLFontElement, value ∈ js.DOMString) () { host stmt "${self}.color = ${value}" }
+    pub fn face(self ∈ browser.HTMLFontElement) (js.DOMString) { host expr "${self}.face" }
+    pub fn set_face(self ∈ browser.HTMLFontElement, value ∈ js.DOMString) () { host stmt "${self}.face = ${value}" }
+    pub fn size(self ∈ browser.HTMLFontElement) (js.DOMString) { host expr "${self}.size" }
+    pub fn set_size(self ∈ browser.HTMLFontElement, value ∈ js.DOMString) () { host stmt "${self}.size = ${value}" }
 }
 
 module browser/HTMLFormElement {
-    pub fn acceptCharset(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.acceptCharset" }
-    pub fn set_acceptCharset(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.acceptCharset = ${value}" }
+    pub fn acceptCharset(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.acceptCharset" }
+    pub fn set_acceptCharset(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.acceptCharset = ${value}" }
     pub fn action(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.action" }
-    pub fn set_action(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.action = ${value}" }
-    pub fn autocomplete(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.autocomplete" }
-    pub fn set_autocomplete(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.autocomplete = ${value}" }
-    pub fn enctype(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.enctype" }
-    pub fn set_enctype(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.enctype = ${value}" }
-    pub fn encoding(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.encoding" }
-    pub fn set_encoding(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.encoding = ${value}" }
-    pub fn method(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.method" }
-    pub fn set_method(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.method = ${value}" }
-    pub fn name(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn set_action(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.action = ${value}" }
+    pub fn autocomplete(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.autocomplete" }
+    pub fn set_autocomplete(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.autocomplete = ${value}" }
+    pub fn enctype(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.enctype" }
+    pub fn set_enctype(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.enctype = ${value}" }
+    pub fn encoding(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.encoding" }
+    pub fn set_encoding(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.encoding = ${value}" }
+    pub fn method(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.method" }
+    pub fn set_method(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.method = ${value}" }
+    pub fn name(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn noValidate(self ∈ browser.HTMLFormElement) (Bool) { host expr "${self}.noValidate" }
     pub fn set_noValidate(self ∈ browser.HTMLFormElement, value ∈ Bool) () { host stmt "${self}.noValidate = ${value}" }
-    pub fn target(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.target" }
-    pub fn set_target(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.target = ${value}" }
-    pub fn rel(self ∈ browser.HTMLFormElement) (String) { host expr "${self}.rel" }
-    pub fn set_rel(self ∈ browser.HTMLFormElement, value ∈ String) () { host stmt "${self}.rel = ${value}" }
+    pub fn target(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.target" }
+    pub fn set_target(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.target = ${value}" }
+    pub fn rel(self ∈ browser.HTMLFormElement) (js.DOMString) { host expr "${self}.rel" }
+    pub fn set_rel(self ∈ browser.HTMLFormElement, value ∈ js.DOMString) () { host stmt "${self}.rel = ${value}" }
     pub fn relList(self ∈ browser.HTMLFormElement) (browser.DOMTokenList) { host expr "${self}.relList" }
     pub fn elements(self ∈ browser.HTMLFormElement) (browser.HTMLFormControlsCollection) { host expr "${self}.elements" }
     pub fn length(self ∈ browser.HTMLFormElement) (0..2^32-1) { host expr "${self}.length" }
@@ -617,31 +617,31 @@ module browser/HTMLFormElement {
 }
 
 module browser/HTMLFrameElement {
-    pub fn name(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn scrolling(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.scrolling" }
-    pub fn set_scrolling(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.scrolling = ${value}" }
+    pub fn name(self ∈ browser.HTMLFrameElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLFrameElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn scrolling(self ∈ browser.HTMLFrameElement) (js.DOMString) { host expr "${self}.scrolling" }
+    pub fn set_scrolling(self ∈ browser.HTMLFrameElement, value ∈ js.DOMString) () { host stmt "${self}.scrolling = ${value}" }
     pub fn src(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
-    pub fn frameBorder(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.frameBorder" }
-    pub fn set_frameBorder(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.frameBorder = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLFrameElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
+    pub fn frameBorder(self ∈ browser.HTMLFrameElement) (js.DOMString) { host expr "${self}.frameBorder" }
+    pub fn set_frameBorder(self ∈ browser.HTMLFrameElement, value ∈ js.DOMString) () { host stmt "${self}.frameBorder = ${value}" }
     pub fn longDesc(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.longDesc" }
-    pub fn set_longDesc(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.longDesc = ${value}" }
+    pub fn set_longDesc(self ∈ browser.HTMLFrameElement, value ∈ js.DOMString) () { host stmt "${self}.longDesc = ${value}" }
     pub fn noResize(self ∈ browser.HTMLFrameElement) (Bool) { host expr "${self}.noResize" }
     pub fn set_noResize(self ∈ browser.HTMLFrameElement, value ∈ Bool) () { host stmt "${self}.noResize = ${value}" }
     pub fn contentDocument(self ∈ browser.HTMLFrameElement) (Option(browser.Document)) { host expr "${self}.contentDocument" }
     pub fn contentWindow(self ∈ browser.HTMLFrameElement) (Option(browser.Window)) { host expr "${self}.contentWindow" }
-    pub fn marginHeight(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.marginHeight" }
-    pub fn set_marginHeight(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.marginHeight = ${value}" }
-    pub fn marginWidth(self ∈ browser.HTMLFrameElement) (String) { host expr "${self}.marginWidth" }
-    pub fn set_marginWidth(self ∈ browser.HTMLFrameElement, value ∈ String) () { host stmt "${self}.marginWidth = ${value}" }
+    pub fn marginHeight(self ∈ browser.HTMLFrameElement) (js.DOMString) { host expr "${self}.marginHeight" }
+    pub fn set_marginHeight(self ∈ browser.HTMLFrameElement, value ∈ js.DOMString) () { host stmt "${self}.marginHeight = ${value}" }
+    pub fn marginWidth(self ∈ browser.HTMLFrameElement) (js.DOMString) { host expr "${self}.marginWidth" }
+    pub fn set_marginWidth(self ∈ browser.HTMLFrameElement, value ∈ js.DOMString) () { host stmt "${self}.marginWidth = ${value}" }
 }
 
 module browser/HTMLFrameSetElement {
-    pub fn cols(self ∈ browser.HTMLFrameSetElement) (String) { host expr "${self}.cols" }
-    pub fn set_cols(self ∈ browser.HTMLFrameSetElement, value ∈ String) () { host stmt "${self}.cols = ${value}" }
-    pub fn rows(self ∈ browser.HTMLFrameSetElement) (String) { host expr "${self}.rows" }
-    pub fn set_rows(self ∈ browser.HTMLFrameSetElement, value ∈ String) () { host stmt "${self}.rows = ${value}" }
+    pub fn cols(self ∈ browser.HTMLFrameSetElement) (js.DOMString) { host expr "${self}.cols" }
+    pub fn set_cols(self ∈ browser.HTMLFrameSetElement, value ∈ js.DOMString) () { host stmt "${self}.cols = ${value}" }
+    pub fn rows(self ∈ browser.HTMLFrameSetElement) (js.DOMString) { host expr "${self}.rows" }
+    pub fn set_rows(self ∈ browser.HTMLFrameSetElement, value ∈ js.DOMString) () { host stmt "${self}.rows = ${value}" }
     pub fn set_ongamepadconnected(self ∈ browser.HTMLFrameSetElement, value ∈ fn(ev ∈ browser.GamepadEvent) () ordered) () { host stmt "${self}.ongamepadconnected = ${value}" }
     pub fn set_ongamepadconnected_null(self ∈ browser.HTMLFrameSetElement) () { host stmt "${self}.ongamepadconnected = null" }
     pub fn set_ongamepaddisconnected(self ∈ browser.HTMLFrameSetElement, value ∈ fn(ev ∈ browser.GamepadEvent) () ordered) () { host stmt "${self}.ongamepaddisconnected = ${value}" }
@@ -685,81 +685,81 @@ module browser/HTMLFrameSetElement {
 }
 
 module browser/HTMLHRElement {
-    pub fn align(self ∈ browser.HTMLHRElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLHRElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn color(self ∈ browser.HTMLHRElement) (String) { host expr "${self}.color" }
-    pub fn set_color(self ∈ browser.HTMLHRElement, value ∈ String) () { host stmt "${self}.color = ${value}" }
+    pub fn align(self ∈ browser.HTMLHRElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLHRElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn color(self ∈ browser.HTMLHRElement) (js.DOMString) { host expr "${self}.color" }
+    pub fn set_color(self ∈ browser.HTMLHRElement, value ∈ js.DOMString) () { host stmt "${self}.color = ${value}" }
     pub fn noShade(self ∈ browser.HTMLHRElement) (Bool) { host expr "${self}.noShade" }
     pub fn set_noShade(self ∈ browser.HTMLHRElement, value ∈ Bool) () { host stmt "${self}.noShade = ${value}" }
-    pub fn size(self ∈ browser.HTMLHRElement) (String) { host expr "${self}.size" }
-    pub fn set_size(self ∈ browser.HTMLHRElement, value ∈ String) () { host stmt "${self}.size = ${value}" }
-    pub fn width(self ∈ browser.HTMLHRElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLHRElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
+    pub fn size(self ∈ browser.HTMLHRElement) (js.DOMString) { host expr "${self}.size" }
+    pub fn set_size(self ∈ browser.HTMLHRElement, value ∈ js.DOMString) () { host stmt "${self}.size = ${value}" }
+    pub fn width(self ∈ browser.HTMLHRElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLHRElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
 }
 
 module browser/HTMLHeadingElement {
-    pub fn align(self ∈ browser.HTMLHeadingElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLHeadingElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
+    pub fn align(self ∈ browser.HTMLHeadingElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLHeadingElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLHtmlElement {
-    pub fn version(self ∈ browser.HTMLHtmlElement) (String) { host expr "${self}.version" }
-    pub fn set_version(self ∈ browser.HTMLHtmlElement, value ∈ String) () { host stmt "${self}.version = ${value}" }
+    pub fn version(self ∈ browser.HTMLHtmlElement) (js.DOMString) { host expr "${self}.version" }
+    pub fn set_version(self ∈ browser.HTMLHtmlElement, value ∈ js.DOMString) () { host stmt "${self}.version = ${value}" }
 }
 
 module browser/HTMLIFrameElement {
     pub fn src(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
     pub fn srcdoc(self ∈ browser.HTMLIFrameElement) (browser.Value) { host expr "${self}.srcdoc" }
-    pub fn set_srcdoc(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.srcdoc = ${value}" }
-    pub fn name(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn set_srcdoc(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.srcdoc = ${value}" }
+    pub fn name(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn sandbox(self ∈ browser.HTMLIFrameElement) (browser.DOMTokenList) { host expr "${self}.sandbox" }
-    pub fn allow(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.allow" }
-    pub fn set_allow(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.allow = ${value}" }
+    pub fn allow(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.allow" }
+    pub fn set_allow(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.allow = ${value}" }
     pub fn allowFullscreen(self ∈ browser.HTMLIFrameElement) (Bool) { host expr "${self}.allowFullscreen" }
     pub fn set_allowFullscreen(self ∈ browser.HTMLIFrameElement, value ∈ Bool) () { host stmt "${self}.allowFullscreen = ${value}" }
-    pub fn width(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
-    pub fn height(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.height" }
-    pub fn set_height(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.height = ${value}" }
-    pub fn referrerPolicy(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.referrerPolicy" }
-    pub fn set_referrerPolicy(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
-    pub fn loading(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.loading" }
-    pub fn set_loading(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.loading = ${value}" }
+    pub fn width(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.height = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn loading(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.loading" }
+    pub fn set_loading(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.loading = ${value}" }
     pub fn contentDocument(self ∈ browser.HTMLIFrameElement) (Option(browser.Document)) { host expr "${self}.contentDocument" }
     pub fn contentWindow(self ∈ browser.HTMLIFrameElement) (Option(browser.Window)) { host expr "${self}.contentWindow" }
     pub fn getSVGDocument(self ∈ browser.HTMLIFrameElement) (Option(browser.Document)) { host expr "${self}.getSVGDocument()" }
-    pub fn align(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn scrolling(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.scrolling" }
-    pub fn set_scrolling(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.scrolling = ${value}" }
-    pub fn frameBorder(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.frameBorder" }
-    pub fn set_frameBorder(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.frameBorder = ${value}" }
+    pub fn align(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn scrolling(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.scrolling" }
+    pub fn set_scrolling(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.scrolling = ${value}" }
+    pub fn frameBorder(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.frameBorder" }
+    pub fn set_frameBorder(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.frameBorder = ${value}" }
     pub fn longDesc(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.longDesc" }
-    pub fn set_longDesc(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.longDesc = ${value}" }
-    pub fn marginHeight(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.marginHeight" }
-    pub fn set_marginHeight(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.marginHeight = ${value}" }
-    pub fn marginWidth(self ∈ browser.HTMLIFrameElement) (String) { host expr "${self}.marginWidth" }
-    pub fn set_marginWidth(self ∈ browser.HTMLIFrameElement, value ∈ String) () { host stmt "${self}.marginWidth = ${value}" }
+    pub fn set_longDesc(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.longDesc = ${value}" }
+    pub fn marginHeight(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.marginHeight" }
+    pub fn set_marginHeight(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.marginHeight = ${value}" }
+    pub fn marginWidth(self ∈ browser.HTMLIFrameElement) (js.DOMString) { host expr "${self}.marginWidth" }
+    pub fn set_marginWidth(self ∈ browser.HTMLIFrameElement, value ∈ js.DOMString) () { host stmt "${self}.marginWidth = ${value}" }
 }
 
 module browser/HTMLImageElement {
     pub fn x(self ∈ browser.HTMLImageElement) (-2^31..2^31-1) { host expr "${self}.x" }
     pub fn y(self ∈ browser.HTMLImageElement) (-2^31..2^31-1) { host expr "${self}.y" }
-    pub fn alt(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.alt" }
-    pub fn set_alt(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.alt = ${value}" }
+    pub fn alt(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.alt" }
+    pub fn set_alt(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.alt = ${value}" }
     pub fn src(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
     pub fn srcset(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.srcset" }
-    pub fn set_srcset(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.srcset = ${value}" }
-    pub fn sizes(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.sizes" }
-    pub fn set_sizes(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.sizes = ${value}" }
-    pub fn crossOrigin(self ∈ browser.HTMLImageElement) (Option(String)) { host expr "${self}.crossOrigin" }
-    pub fn set_crossOrigin(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.crossOrigin = ${value}" }
+    pub fn set_srcset(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.srcset = ${value}" }
+    pub fn sizes(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.sizes" }
+    pub fn set_sizes(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.sizes = ${value}" }
+    pub fn crossOrigin(self ∈ browser.HTMLImageElement) (Option(js.DOMString)) { host expr "${self}.crossOrigin" }
+    pub fn set_crossOrigin(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.crossOrigin = ${value}" }
     pub fn set_crossOrigin_null(self ∈ browser.HTMLImageElement) () { host stmt "${self}.crossOrigin = null" }
-    pub fn useMap(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.useMap" }
-    pub fn set_useMap(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.useMap = ${value}" }
+    pub fn useMap(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.useMap" }
+    pub fn set_useMap(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.useMap = ${value}" }
     pub fn isMap(self ∈ browser.HTMLImageElement) (Bool) { host expr "${self}.isMap" }
     pub fn set_isMap(self ∈ browser.HTMLImageElement, value ∈ Bool) () { host stmt "${self}.isMap = ${value}" }
     pub fn width(self ∈ browser.HTMLImageElement) (0..2^32-1) { host expr "${self}.width" }
@@ -770,29 +770,29 @@ module browser/HTMLImageElement {
     pub fn naturalHeight(self ∈ browser.HTMLImageElement) (0..2^32-1) { host expr "${self}.naturalHeight" }
     pub fn complete(self ∈ browser.HTMLImageElement) (Bool) { host expr "${self}.complete" }
     pub fn currentSrc(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.currentSrc" }
-    pub fn referrerPolicy(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.referrerPolicy" }
-    pub fn set_referrerPolicy(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
-    pub fn decoding(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.decoding" }
-    pub fn set_decoding(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.decoding = ${value}" }
-    pub fn loading(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.loading" }
-    pub fn set_loading(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.loading = ${value}" }
-    pub fn fetchPriority(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.fetchPriority" }
-    pub fn set_fetchPriority(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.fetchPriority = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn decoding(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.decoding" }
+    pub fn set_decoding(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.decoding = ${value}" }
+    pub fn loading(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.loading" }
+    pub fn set_loading(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.loading = ${value}" }
+    pub fn fetchPriority(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.fetchPriority" }
+    pub fn set_fetchPriority(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.fetchPriority = ${value}" }
     pub fn decode(self ∈ browser.HTMLImageElement) (browser.Promise(browser.Value)) { host expr "${self}.decode()" }
-    pub fn name(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn lowsrc(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.lowsrc" }
-    pub fn set_lowsrc(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.lowsrc = ${value}" }
-    pub fn align(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
+    pub fn set_lowsrc(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.lowsrc = ${value}" }
+    pub fn align(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
     pub fn hspace(self ∈ browser.HTMLImageElement) (0..2^32-1) { host expr "${self}.hspace" }
     pub fn set_hspace(self ∈ browser.HTMLImageElement, value ∈ 0..2^32-1) () { host stmt "${self}.hspace = ${value}" }
     pub fn vspace(self ∈ browser.HTMLImageElement) (0..2^32-1) { host expr "${self}.vspace" }
     pub fn set_vspace(self ∈ browser.HTMLImageElement, value ∈ 0..2^32-1) () { host stmt "${self}.vspace = ${value}" }
     pub fn longDesc(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.longDesc" }
-    pub fn set_longDesc(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.longDesc = ${value}" }
-    pub fn border(self ∈ browser.HTMLImageElement) (String) { host expr "${self}.border" }
-    pub fn set_border(self ∈ browser.HTMLImageElement, value ∈ String) () { host stmt "${self}.border = ${value}" }
+    pub fn set_longDesc(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.longDesc = ${value}" }
+    pub fn border(self ∈ browser.HTMLImageElement) (js.DOMString) { host expr "${self}.border" }
+    pub fn set_border(self ∈ browser.HTMLImageElement, value ∈ js.DOMString) () { host stmt "${self}.border = ${value}" }
 }
 
 module browser/HTMLInputElement {
@@ -800,22 +800,22 @@ module browser/HTMLInputElement {
     pub fn webkitdirectory(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.webkitdirectory" }
     pub fn set_webkitdirectory(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.webkitdirectory = ${value}" }
     pub fn webkitEntries(self ∈ browser.HTMLInputElement) (Array(browser.FileSystemEntry)) { host expr "${self}.webkitEntries" }
-    pub fn capture(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.capture" }
-    pub fn set_capture(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.capture = ${value}" }
-    pub fn accept(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.accept" }
-    pub fn set_accept(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.accept = ${value}" }
-    pub fn alt(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.alt" }
-    pub fn set_alt(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.alt = ${value}" }
-    pub fn autocomplete(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.autocomplete" }
-    pub fn set_autocomplete(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.autocomplete = ${value}" }
+    pub fn capture(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.capture" }
+    pub fn set_capture(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.capture = ${value}" }
+    pub fn accept(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.accept" }
+    pub fn set_accept(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.accept = ${value}" }
+    pub fn alt(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.alt" }
+    pub fn set_alt(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.alt = ${value}" }
+    pub fn autocomplete(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.autocomplete" }
+    pub fn set_autocomplete(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.autocomplete = ${value}" }
     pub fn defaultChecked(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.defaultChecked" }
     pub fn set_defaultChecked(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.defaultChecked = ${value}" }
     pub fn checked(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.checked" }
     pub fn set_checked(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.checked = ${value}" }
-    pub fn colorSpace(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.colorSpace" }
-    pub fn set_colorSpace(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.colorSpace = ${value}" }
-    pub fn dirName(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.dirName" }
-    pub fn set_dirName(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.dirName = ${value}" }
+    pub fn colorSpace(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.colorSpace" }
+    pub fn set_colorSpace(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.colorSpace = ${value}" }
+    pub fn dirName(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.dirName" }
+    pub fn set_dirName(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.dirName = ${value}" }
     pub fn disabled(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLInputElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
@@ -823,36 +823,36 @@ module browser/HTMLInputElement {
     pub fn set_files(self ∈ browser.HTMLInputElement, value ∈ browser.FileList) () { host stmt "${self}.files = ${value}" }
     pub fn set_files_null(self ∈ browser.HTMLInputElement) () { host stmt "${self}.files = null" }
     pub fn formAction(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.formAction" }
-    pub fn set_formAction(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.formAction = ${value}" }
-    pub fn formEnctype(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.formEnctype" }
-    pub fn set_formEnctype(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.formEnctype = ${value}" }
-    pub fn formMethod(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.formMethod" }
-    pub fn set_formMethod(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.formMethod = ${value}" }
+    pub fn set_formAction(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.formAction = ${value}" }
+    pub fn formEnctype(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.formEnctype" }
+    pub fn set_formEnctype(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.formEnctype = ${value}" }
+    pub fn formMethod(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.formMethod" }
+    pub fn set_formMethod(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.formMethod = ${value}" }
     pub fn formNoValidate(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.formNoValidate" }
     pub fn set_formNoValidate(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.formNoValidate = ${value}" }
-    pub fn formTarget(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.formTarget" }
-    pub fn set_formTarget(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.formTarget = ${value}" }
+    pub fn formTarget(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.formTarget" }
+    pub fn set_formTarget(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.formTarget = ${value}" }
     pub fn height(self ∈ browser.HTMLInputElement) (0..2^32-1) { host expr "${self}.height" }
     pub fn set_height(self ∈ browser.HTMLInputElement, value ∈ 0..2^32-1) () { host stmt "${self}.height = ${value}" }
     pub fn indeterminate(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.indeterminate" }
     pub fn set_indeterminate(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.indeterminate = ${value}" }
     pub fn list(self ∈ browser.HTMLInputElement) (Option(browser.HTMLDataListElement)) { host expr "${self}.list" }
-    pub fn max(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.max" }
-    pub fn set_max(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.max = ${value}" }
+    pub fn max(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.max" }
+    pub fn set_max(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.max = ${value}" }
     pub fn maxLength(self ∈ browser.HTMLInputElement) (-2^31..2^31-1) { host expr "${self}.maxLength" }
     pub fn set_maxLength(self ∈ browser.HTMLInputElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.maxLength = ${value}" }
-    pub fn min(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.min" }
-    pub fn set_min(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.min = ${value}" }
+    pub fn min(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.min" }
+    pub fn set_min(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.min = ${value}" }
     pub fn minLength(self ∈ browser.HTMLInputElement) (-2^31..2^31-1) { host expr "${self}.minLength" }
     pub fn set_minLength(self ∈ browser.HTMLInputElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.minLength = ${value}" }
     pub fn multiple(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.multiple" }
     pub fn set_multiple(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.multiple = ${value}" }
-    pub fn name(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn pattern(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.pattern" }
-    pub fn set_pattern(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.pattern = ${value}" }
-    pub fn placeholder(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.placeholder" }
-    pub fn set_placeholder(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.placeholder = ${value}" }
+    pub fn name(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn pattern(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.pattern" }
+    pub fn set_pattern(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.pattern = ${value}" }
+    pub fn placeholder(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.placeholder" }
+    pub fn set_placeholder(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.placeholder = ${value}" }
     pub fn readOnly(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.readOnly" }
     pub fn set_readOnly(self ∈ browser.HTMLInputElement, value ∈ Bool) () { host stmt "${self}.readOnly = ${value}" }
     pub fn required(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.required" }
@@ -860,15 +860,15 @@ module browser/HTMLInputElement {
     pub fn size(self ∈ browser.HTMLInputElement) (0..2^32-1) { host expr "${self}.size" }
     pub fn set_size(self ∈ browser.HTMLInputElement, value ∈ 0..2^32-1) () where 0 < value { host stmt "${self}.size = ${value}" }
     pub fn src(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
-    pub fn step(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.step" }
-    pub fn set_step(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.step = ${value}" }
-    pub fn type(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn defaultValue(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.defaultValue" }
-    pub fn set_defaultValue(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.defaultValue = ${value}" }
-    pub fn value(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
+    pub fn step(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.step" }
+    pub fn set_step(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.step = ${value}" }
+    pub fn type(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn defaultValue(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.defaultValue" }
+    pub fn set_defaultValue(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.defaultValue = ${value}" }
+    pub fn value(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
     pub fn valueAsDate(self ∈ browser.HTMLInputElement) (Option(browser.Value)) { host expr "${self}.valueAsDate" }
     pub fn set_valueAsDate(self ∈ browser.HTMLInputElement, value ∈ browser.Value) () { host stmt "${self}.valueAsDate = ${value}" }
     pub fn set_valueAsDate_null(self ∈ browser.HTMLInputElement) () { host stmt "${self}.valueAsDate = null" }
@@ -880,10 +880,10 @@ module browser/HTMLInputElement {
     pub fn stepDown(self ∈ browser.HTMLInputElement, n ∈ -2^31..2^31-1 optional) () { host stmt "${self}.stepDown(${n})" }
     pub fn willValidate(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.willValidate" }
     pub fn validity(self ∈ browser.HTMLInputElement) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.validationMessage" }
+    pub fn validationMessage(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.validationMessage" }
     pub fn checkValidity(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLInputElement) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn setCustomValidity(self ∈ browser.HTMLInputElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
+    pub fn setCustomValidity(self ∈ browser.HTMLInputElement, error ∈ js.DOMString) () { host stmt "${self}.setCustomValidity(${error})" }
     pub fn labels(self ∈ browser.HTMLInputElement) (Option(browser.NodeList)) { host expr "${self}.labels" }
     pub fn select(self ∈ browser.HTMLInputElement) () { host stmt "${self}.select()" }
     pub fn selectionStart(self ∈ browser.HTMLInputElement) (Option(0..2^32-1)) { host expr "${self}.selectionStart" }
@@ -892,99 +892,99 @@ module browser/HTMLInputElement {
     pub fn selectionEnd(self ∈ browser.HTMLInputElement) (Option(0..2^32-1)) { host expr "${self}.selectionEnd" }
     pub fn set_selectionEnd(self ∈ browser.HTMLInputElement, value ∈ 0..2^32-1) () { host stmt "${self}.selectionEnd = ${value}" }
     pub fn set_selectionEnd_null(self ∈ browser.HTMLInputElement) () { host stmt "${self}.selectionEnd = null" }
-    pub fn selectionDirection(self ∈ browser.HTMLInputElement) (Option(String)) { host expr "${self}.selectionDirection" }
-    pub fn set_selectionDirection(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.selectionDirection = ${value}" }
+    pub fn selectionDirection(self ∈ browser.HTMLInputElement) (Option(js.DOMString)) { host expr "${self}.selectionDirection" }
+    pub fn set_selectionDirection(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.selectionDirection = ${value}" }
     pub fn set_selectionDirection_null(self ∈ browser.HTMLInputElement) () { host stmt "${self}.selectionDirection = null" }
-    pub fn setRangeText(self ∈ browser.HTMLInputElement, replacement ∈ String) () { host stmt "${self}.setRangeText(${replacement})" }
-    pub fn setRangeText3(self ∈ browser.HTMLInputElement, replacement ∈ String, start ∈ 0..2^32-1, end ∈ 0..2^32-1, selectionMode ∈ browser.SelectionMode optional) () { host stmt "${self}.setRangeText(${replacement}, ${start}, ${end}, ${selectionMode})" }
-    pub fn setSelectionRange(self ∈ browser.HTMLInputElement, start ∈ 0..2^32-1, end ∈ 0..2^32-1, direction ∈ String optional) () { host stmt "${self}.setSelectionRange(${start}, ${end}, ${direction})" }
+    pub fn setRangeText(self ∈ browser.HTMLInputElement, replacement ∈ js.DOMString) () { host stmt "${self}.setRangeText(${replacement})" }
+    pub fn setRangeText3(self ∈ browser.HTMLInputElement, replacement ∈ js.DOMString, start ∈ 0..2^32-1, end ∈ 0..2^32-1, selectionMode ∈ browser.SelectionMode optional) () { host stmt "${self}.setRangeText(${replacement}, ${start}, ${end}, ${selectionMode})" }
+    pub fn setSelectionRange(self ∈ browser.HTMLInputElement, start ∈ 0..2^32-1, end ∈ 0..2^32-1, direction ∈ js.DOMString optional) () { host stmt "${self}.setSelectionRange(${start}, ${end}, ${direction})" }
     pub fn showPicker(self ∈ browser.HTMLInputElement) (result.Result((), js.Error)) throws { host stmt "${self}.showPicker()" }
-    pub fn align(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn useMap(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.useMap" }
-    pub fn set_useMap(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.useMap = ${value}" }
+    pub fn align(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn useMap(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.useMap" }
+    pub fn set_useMap(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.useMap = ${value}" }
     pub fn popoverTargetElement(self ∈ browser.HTMLInputElement) (Option(browser.Element)) { host expr "${self}.popoverTargetElement" }
     pub fn set_popoverTargetElement(self ∈ browser.HTMLInputElement, value ∈ browser.Element) () { host stmt "${self}.popoverTargetElement = ${value}" }
     pub fn set_popoverTargetElement_null(self ∈ browser.HTMLInputElement) () { host stmt "${self}.popoverTargetElement = null" }
-    pub fn popoverTargetAction(self ∈ browser.HTMLInputElement) (String) { host expr "${self}.popoverTargetAction" }
-    pub fn set_popoverTargetAction(self ∈ browser.HTMLInputElement, value ∈ String) () { host stmt "${self}.popoverTargetAction = ${value}" }
+    pub fn popoverTargetAction(self ∈ browser.HTMLInputElement) (js.DOMString) { host expr "${self}.popoverTargetAction" }
+    pub fn set_popoverTargetAction(self ∈ browser.HTMLInputElement, value ∈ js.DOMString) () { host stmt "${self}.popoverTargetAction = ${value}" }
 }
 
 module browser/HTMLLIElement {
     pub fn value(self ∈ browser.HTMLLIElement) (-2^31..2^31-1) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.HTMLLIElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.value = ${value}" }
-    pub fn type(self ∈ browser.HTMLLIElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLLIElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.HTMLLIElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLLIElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
 }
 
 module browser/HTMLLabelElement {
     pub fn form(self ∈ browser.HTMLLabelElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
-    pub fn htmlFor(self ∈ browser.HTMLLabelElement) (String) { host expr "${self}.htmlFor" }
-    pub fn set_htmlFor(self ∈ browser.HTMLLabelElement, value ∈ String) () { host stmt "${self}.htmlFor = ${value}" }
+    pub fn htmlFor(self ∈ browser.HTMLLabelElement) (js.DOMString) { host expr "${self}.htmlFor" }
+    pub fn set_htmlFor(self ∈ browser.HTMLLabelElement, value ∈ js.DOMString) () { host stmt "${self}.htmlFor = ${value}" }
     pub fn control(self ∈ browser.HTMLLabelElement) (Option(browser.HTMLElement)) { host expr "${self}.control" }
 }
 
 module browser/HTMLLegendElement {
     pub fn form(self ∈ browser.HTMLLegendElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
-    pub fn align(self ∈ browser.HTMLLegendElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLLegendElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
+    pub fn align(self ∈ browser.HTMLLegendElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLLegendElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLLinkElement {
     pub fn href(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.href" }
-    pub fn set_href(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.href = ${value}" }
-    pub fn crossOrigin(self ∈ browser.HTMLLinkElement) (Option(String)) { host expr "${self}.crossOrigin" }
-    pub fn set_crossOrigin(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.crossOrigin = ${value}" }
+    pub fn set_href(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.href = ${value}" }
+    pub fn crossOrigin(self ∈ browser.HTMLLinkElement) (Option(js.DOMString)) { host expr "${self}.crossOrigin" }
+    pub fn set_crossOrigin(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.crossOrigin = ${value}" }
     pub fn set_crossOrigin_null(self ∈ browser.HTMLLinkElement) () { host stmt "${self}.crossOrigin = null" }
-    pub fn rel(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.rel" }
-    pub fn set_rel(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.rel = ${value}" }
-    pub fn as(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.as" }
-    pub fn set_as(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.as = ${value}" }
+    pub fn rel(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.rel" }
+    pub fn set_rel(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.rel = ${value}" }
+    pub fn as(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.as" }
+    pub fn set_as(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.as = ${value}" }
     pub fn relList(self ∈ browser.HTMLLinkElement) (browser.DOMTokenList) { host expr "${self}.relList" }
-    pub fn media(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.media" }
-    pub fn set_media(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.media = ${value}" }
-    pub fn integrity(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.integrity" }
-    pub fn set_integrity(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.integrity = ${value}" }
-    pub fn hreflang(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.hreflang" }
-    pub fn set_hreflang(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.hreflang = ${value}" }
-    pub fn type(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn media(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.media" }
+    pub fn set_media(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.media = ${value}" }
+    pub fn integrity(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.integrity" }
+    pub fn set_integrity(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.integrity = ${value}" }
+    pub fn hreflang(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.hreflang" }
+    pub fn set_hreflang(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.hreflang = ${value}" }
+    pub fn type(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn sizes(self ∈ browser.HTMLLinkElement) (browser.DOMTokenList) { host expr "${self}.sizes" }
     pub fn imageSrcset(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.imageSrcset" }
-    pub fn set_imageSrcset(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.imageSrcset = ${value}" }
-    pub fn imageSizes(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.imageSizes" }
-    pub fn set_imageSizes(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.imageSizes = ${value}" }
-    pub fn referrerPolicy(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.referrerPolicy" }
-    pub fn set_referrerPolicy(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn set_imageSrcset(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.imageSrcset = ${value}" }
+    pub fn imageSizes(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.imageSizes" }
+    pub fn set_imageSizes(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.imageSizes = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.referrerPolicy = ${value}" }
     pub fn blocking(self ∈ browser.HTMLLinkElement) (browser.DOMTokenList) { host expr "${self}.blocking" }
     pub fn disabled(self ∈ browser.HTMLLinkElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLLinkElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
-    pub fn fetchPriority(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.fetchPriority" }
-    pub fn set_fetchPriority(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.fetchPriority = ${value}" }
-    pub fn charset(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.charset" }
-    pub fn set_charset(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.charset = ${value}" }
-    pub fn rev(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.rev" }
-    pub fn set_rev(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.rev = ${value}" }
-    pub fn target(self ∈ browser.HTMLLinkElement) (String) { host expr "${self}.target" }
-    pub fn set_target(self ∈ browser.HTMLLinkElement, value ∈ String) () { host stmt "${self}.target = ${value}" }
+    pub fn fetchPriority(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.fetchPriority" }
+    pub fn set_fetchPriority(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.fetchPriority = ${value}" }
+    pub fn charset(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.charset" }
+    pub fn set_charset(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.charset = ${value}" }
+    pub fn rev(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.rev" }
+    pub fn set_rev(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.rev = ${value}" }
+    pub fn target(self ∈ browser.HTMLLinkElement) (js.DOMString) { host expr "${self}.target" }
+    pub fn set_target(self ∈ browser.HTMLLinkElement, value ∈ js.DOMString) () { host stmt "${self}.target = ${value}" }
     pub fn sheet(self ∈ browser.HTMLLinkElement) (Option(browser.CSSStyleSheet)) { host expr "${self}.sheet" }
 }
 
 module browser/HTMLMapElement {
-    pub fn name(self ∈ browser.HTMLMapElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLMapElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.HTMLMapElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLMapElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn areas(self ∈ browser.HTMLMapElement) (browser.HTMLCollection) { host expr "${self}.areas" }
 }
 
 module browser/HTMLMarqueeElement {
-    pub fn behavior(self ∈ browser.HTMLMarqueeElement) (String) { host expr "${self}.behavior" }
-    pub fn set_behavior(self ∈ browser.HTMLMarqueeElement, value ∈ String) () { host stmt "${self}.behavior = ${value}" }
-    pub fn bgColor(self ∈ browser.HTMLMarqueeElement) (String) { host expr "${self}.bgColor" }
-    pub fn set_bgColor(self ∈ browser.HTMLMarqueeElement, value ∈ String) () { host stmt "${self}.bgColor = ${value}" }
-    pub fn direction(self ∈ browser.HTMLMarqueeElement) (String) { host expr "${self}.direction" }
-    pub fn set_direction(self ∈ browser.HTMLMarqueeElement, value ∈ String) () { host stmt "${self}.direction = ${value}" }
-    pub fn height(self ∈ browser.HTMLMarqueeElement) (String) { host expr "${self}.height" }
-    pub fn set_height(self ∈ browser.HTMLMarqueeElement, value ∈ String) () { host stmt "${self}.height = ${value}" }
+    pub fn behavior(self ∈ browser.HTMLMarqueeElement) (js.DOMString) { host expr "${self}.behavior" }
+    pub fn set_behavior(self ∈ browser.HTMLMarqueeElement, value ∈ js.DOMString) () { host stmt "${self}.behavior = ${value}" }
+    pub fn bgColor(self ∈ browser.HTMLMarqueeElement) (js.DOMString) { host expr "${self}.bgColor" }
+    pub fn set_bgColor(self ∈ browser.HTMLMarqueeElement, value ∈ js.DOMString) () { host stmt "${self}.bgColor = ${value}" }
+    pub fn direction(self ∈ browser.HTMLMarqueeElement) (js.DOMString) { host expr "${self}.direction" }
+    pub fn set_direction(self ∈ browser.HTMLMarqueeElement, value ∈ js.DOMString) () { host stmt "${self}.direction = ${value}" }
+    pub fn height(self ∈ browser.HTMLMarqueeElement) (js.DOMString) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.HTMLMarqueeElement, value ∈ js.DOMString) () { host stmt "${self}.height = ${value}" }
     pub fn hspace(self ∈ browser.HTMLMarqueeElement) (0..2^32-1) { host expr "${self}.hspace" }
     pub fn set_hspace(self ∈ browser.HTMLMarqueeElement, value ∈ 0..2^32-1) () { host stmt "${self}.hspace = ${value}" }
     pub fn `loop`(self ∈ browser.HTMLMarqueeElement) (-2^31..2^31-1) { host expr "${self}.loop" }
@@ -997,8 +997,8 @@ module browser/HTMLMarqueeElement {
     pub fn set_trueSpeed(self ∈ browser.HTMLMarqueeElement, value ∈ Bool) () { host stmt "${self}.trueSpeed = ${value}" }
     pub fn vspace(self ∈ browser.HTMLMarqueeElement) (0..2^32-1) { host expr "${self}.vspace" }
     pub fn set_vspace(self ∈ browser.HTMLMarqueeElement, value ∈ 0..2^32-1) () { host stmt "${self}.vspace = ${value}" }
-    pub fn width(self ∈ browser.HTMLMarqueeElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLMarqueeElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
+    pub fn width(self ∈ browser.HTMLMarqueeElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLMarqueeElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
     pub fn start(self ∈ browser.HTMLMarqueeElement) () { host stmt "${self}.start()" }
     pub fn stop(self ∈ browser.HTMLMarqueeElement) () { host stmt "${self}.stop()" }
 }
@@ -1013,8 +1013,8 @@ module browser/HTMLMarqueeElement {
 // NotSupportedError, in Chrome below 1/16 and above 16. fastSeek is not Chrome's: set_currentTime is all's.
 module browser/HTMLMediaElement {
     use result
-    pub fn sinkId(self ∈ browser.HTMLMediaElement) (Option(String)) { host expr "(${self}.sinkId ?? null)" }
-    pub fn setSinkId(self ∈ browser.HTMLMediaElement, sinkId ∈ String) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setSinkId(${sinkId})" }
+    pub fn sinkId(self ∈ browser.HTMLMediaElement) (Option(js.DOMString)) { host expr "(${self}.sinkId ?? null)" }
+    pub fn setSinkId(self ∈ browser.HTMLMediaElement, sinkId ∈ js.DOMString) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setSinkId(${sinkId})" }
     pub fn mediaKeys(self ∈ browser.HTMLMediaElement) (Option(browser.MediaKeys)) { host expr "(${self}.mediaKeys ?? null)" }
     pub fn set_onencrypted(self ∈ browser.HTMLMediaElement, value ∈ fn(ev ∈ browser.MediaEncryptedEvent) () ordered) () { host stmt "${self}.onencrypted = ${value}" }
     pub fn set_onencrypted_null(self ∈ browser.HTMLMediaElement) () { host stmt "${self}.onencrypted = null" }
@@ -1024,26 +1024,26 @@ module browser/HTMLMediaElement {
     pub fn setMediaKeys_null(self ∈ browser.HTMLMediaElement) (result.Result(browser.Promise(browser.Value), js.Error)) throws { host expr "${self}.setMediaKeys(null)" }
     pub fn error(self ∈ browser.HTMLMediaElement) (Option(browser.MediaError)) { host expr "${self}.error" }
     pub fn src(self ∈ browser.HTMLMediaElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLMediaElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLMediaElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
     pub fn srcObject(self ∈ browser.HTMLMediaElement) (Option(browser.Value)) { host expr "${self}.srcObject" }
     pub fn set_srcObject(self ∈ browser.HTMLMediaElement, value ∈ browser.MediaStream) () { host stmt "${self}.srcObject = ${value}" }
     pub fn set_srcObject_MediaSource(self ∈ browser.HTMLMediaElement, value ∈ browser.MediaSource) () { host stmt "${self}.srcObject = ${value}" }
     pub fn set_srcObject_Blob(self ∈ browser.HTMLMediaElement, value ∈ browser.Blob) () { host stmt "${self}.srcObject = ${value}" }
     pub fn set_srcObject_null(self ∈ browser.HTMLMediaElement) () { host stmt "${self}.srcObject = null" }
     pub fn currentSrc(self ∈ browser.HTMLMediaElement) (String) { host expr "${self}.currentSrc" }
-    pub fn crossOrigin(self ∈ browser.HTMLMediaElement) (Option(String)) { host expr "${self}.crossOrigin" }
-    pub fn set_crossOrigin(self ∈ browser.HTMLMediaElement, value ∈ String) () { host stmt "${self}.crossOrigin = ${value}" }
+    pub fn crossOrigin(self ∈ browser.HTMLMediaElement) (Option(js.DOMString)) { host expr "${self}.crossOrigin" }
+    pub fn set_crossOrigin(self ∈ browser.HTMLMediaElement, value ∈ js.DOMString) () { host stmt "${self}.crossOrigin = ${value}" }
     pub fn set_crossOrigin_null(self ∈ browser.HTMLMediaElement) () { host stmt "${self}.crossOrigin = null" }
     pub fn NETWORK_EMPTY() (0..0) pure { host expr "HTMLMediaElement.NETWORK_EMPTY" }
     pub fn NETWORK_IDLE() (1..1) pure { host expr "HTMLMediaElement.NETWORK_IDLE" }
     pub fn NETWORK_LOADING() (2..2) pure { host expr "HTMLMediaElement.NETWORK_LOADING" }
     pub fn NETWORK_NO_SOURCE() (3..3) pure { host expr "HTMLMediaElement.NETWORK_NO_SOURCE" }
     pub fn networkState(self ∈ browser.HTMLMediaElement) (0..65535) { host expr "${self}.networkState" }
-    pub fn preload(self ∈ browser.HTMLMediaElement) (String) { host expr "${self}.preload" }
-    pub fn set_preload(self ∈ browser.HTMLMediaElement, value ∈ String) () { host stmt "${self}.preload = ${value}" }
+    pub fn preload(self ∈ browser.HTMLMediaElement) (js.DOMString) { host expr "${self}.preload" }
+    pub fn set_preload(self ∈ browser.HTMLMediaElement, value ∈ js.DOMString) () { host stmt "${self}.preload = ${value}" }
     pub fn buffered(self ∈ browser.HTMLMediaElement) (browser.TimeRanges) { host expr "${self}.buffered" }
     pub fn load(self ∈ browser.HTMLMediaElement) () { host stmt "${self}.load()" }
-    pub fn canPlayType(self ∈ browser.HTMLMediaElement, type ∈ String) (browser.CanPlayTypeResult) { host expr "${self}.canPlayType(${type})" }
+    pub fn canPlayType(self ∈ browser.HTMLMediaElement, type ∈ js.DOMString) (browser.CanPlayTypeResult) { host expr "${self}.canPlayType(${type})" }
     pub fn HAVE_NOTHING() (0..0) pure { host expr "HTMLMediaElement.HAVE_NOTHING" }
     pub fn HAVE_METADATA() (1..1) pure { host expr "HTMLMediaElement.HAVE_METADATA" }
     pub fn HAVE_CURRENT_DATA() (2..2) pure { host expr "HTMLMediaElement.HAVE_CURRENT_DATA" }
@@ -1080,7 +1080,7 @@ module browser/HTMLMediaElement {
     pub fn defaultMuted(self ∈ browser.HTMLMediaElement) (Bool) { host expr "${self}.defaultMuted" }
     pub fn set_defaultMuted(self ∈ browser.HTMLMediaElement, value ∈ Bool) () { host stmt "${self}.defaultMuted = ${value}" }
     pub fn textTracks(self ∈ browser.HTMLMediaElement) (browser.TextTrackList) { host expr "${self}.textTracks" }
-    pub fn addTextTrack(self ∈ browser.HTMLMediaElement, kind ∈ browser.TextTrackKind, label ∈ String optional, language ∈ String optional) (browser.TextTrack) { host expr "${self}.addTextTrack(${kind}, ${label}, ${language})" }
+    pub fn addTextTrack(self ∈ browser.HTMLMediaElement, kind ∈ browser.TextTrackKind, label ∈ js.DOMString optional, language ∈ js.DOMString optional) (browser.TextTrack) { host expr "${self}.addTextTrack(${kind}, ${label}, ${language})" }
     pub fn captureStream(self ∈ browser.HTMLMediaElement) (browser.MediaStream) { host expr "${self}.captureStream()" }
     pub fn remote(self ∈ browser.HTMLMediaElement) (browser.RemotePlayback) { host expr "${self}.remote" }
     pub fn disableRemotePlayback(self ∈ browser.HTMLMediaElement) (Bool) { host expr "${self}.disableRemotePlayback" }
@@ -1093,16 +1093,16 @@ module browser/HTMLMenuElement {
 }
 
 module browser/HTMLMetaElement {
-    pub fn name(self ∈ browser.HTMLMetaElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLMetaElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn httpEquiv(self ∈ browser.HTMLMetaElement) (String) { host expr "${self}.httpEquiv" }
-    pub fn set_httpEquiv(self ∈ browser.HTMLMetaElement, value ∈ String) () { host stmt "${self}.httpEquiv = ${value}" }
-    pub fn content(self ∈ browser.HTMLMetaElement) (String) { host expr "${self}.content" }
-    pub fn set_content(self ∈ browser.HTMLMetaElement, value ∈ String) () { host stmt "${self}.content = ${value}" }
-    pub fn media(self ∈ browser.HTMLMetaElement) (String) { host expr "${self}.media" }
-    pub fn set_media(self ∈ browser.HTMLMetaElement, value ∈ String) () { host stmt "${self}.media = ${value}" }
-    pub fn scheme(self ∈ browser.HTMLMetaElement) (String) { host expr "${self}.scheme" }
-    pub fn set_scheme(self ∈ browser.HTMLMetaElement, value ∈ String) () { host stmt "${self}.scheme = ${value}" }
+    pub fn name(self ∈ browser.HTMLMetaElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLMetaElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn httpEquiv(self ∈ browser.HTMLMetaElement) (js.DOMString) { host expr "${self}.httpEquiv" }
+    pub fn set_httpEquiv(self ∈ browser.HTMLMetaElement, value ∈ js.DOMString) () { host stmt "${self}.httpEquiv = ${value}" }
+    pub fn content(self ∈ browser.HTMLMetaElement) (js.DOMString) { host expr "${self}.content" }
+    pub fn set_content(self ∈ browser.HTMLMetaElement, value ∈ js.DOMString) () { host stmt "${self}.content = ${value}" }
+    pub fn media(self ∈ browser.HTMLMetaElement) (js.DOMString) { host expr "${self}.media" }
+    pub fn set_media(self ∈ browser.HTMLMetaElement, value ∈ js.DOMString) () { host stmt "${self}.media = ${value}" }
+    pub fn scheme(self ∈ browser.HTMLMetaElement) (js.DOMString) { host expr "${self}.scheme" }
+    pub fn set_scheme(self ∈ browser.HTMLMetaElement, value ∈ js.DOMString) () { host stmt "${self}.scheme = ${value}" }
 }
 
 module browser/HTMLMeterElement {
@@ -1123,9 +1123,9 @@ module browser/HTMLMeterElement {
 
 module browser/HTMLModElement {
     pub fn cite(self ∈ browser.HTMLModElement) (String) { host expr "${self}.cite" }
-    pub fn set_cite(self ∈ browser.HTMLModElement, value ∈ String) () { host stmt "${self}.cite = ${value}" }
-    pub fn dateTime(self ∈ browser.HTMLModElement) (String) { host expr "${self}.dateTime" }
-    pub fn set_dateTime(self ∈ browser.HTMLModElement, value ∈ String) () { host stmt "${self}.dateTime = ${value}" }
+    pub fn set_cite(self ∈ browser.HTMLModElement, value ∈ js.DOMString) () { host stmt "${self}.cite = ${value}" }
+    pub fn dateTime(self ∈ browser.HTMLModElement) (js.DOMString) { host expr "${self}.dateTime" }
+    pub fn set_dateTime(self ∈ browser.HTMLModElement, value ∈ js.DOMString) () { host stmt "${self}.dateTime = ${value}" }
 }
 
 module browser/HTMLOListElement {
@@ -1133,114 +1133,114 @@ module browser/HTMLOListElement {
     pub fn set_reversed(self ∈ browser.HTMLOListElement, value ∈ Bool) () { host stmt "${self}.reversed = ${value}" }
     pub fn start(self ∈ browser.HTMLOListElement) (-2^31..2^31-1) { host expr "${self}.start" }
     pub fn set_start(self ∈ browser.HTMLOListElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.start = ${value}" }
-    pub fn type(self ∈ browser.HTMLOListElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLOListElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.HTMLOListElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLOListElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn compact(self ∈ browser.HTMLOListElement) (Bool) { host expr "${self}.compact" }
     pub fn set_compact(self ∈ browser.HTMLOListElement, value ∈ Bool) () { host stmt "${self}.compact = ${value}" }
 }
 
 module browser/HTMLObjectElement {
     pub fn data(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.data" }
-    pub fn set_data(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.data = ${value}" }
-    pub fn type(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn name(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn set_data(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.data = ${value}" }
+    pub fn type(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn name(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn form(self ∈ browser.HTMLObjectElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
-    pub fn width(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
-    pub fn height(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.height" }
-    pub fn set_height(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.height = ${value}" }
+    pub fn width(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
+    pub fn height(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.height = ${value}" }
     pub fn contentDocument(self ∈ browser.HTMLObjectElement) (Option(browser.Document)) { host expr "${self}.contentDocument" }
     pub fn contentWindow(self ∈ browser.HTMLObjectElement) (Option(browser.Window)) { host expr "${self}.contentWindow" }
     pub fn getSVGDocument(self ∈ browser.HTMLObjectElement) (Option(browser.Document)) { host expr "${self}.getSVGDocument()" }
     pub fn willValidate(self ∈ browser.HTMLObjectElement) (Bool) { host expr "${self}.willValidate" }
     pub fn validity(self ∈ browser.HTMLObjectElement) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.validationMessage" }
+    pub fn validationMessage(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.validationMessage" }
     pub fn checkValidity(self ∈ browser.HTMLObjectElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLObjectElement) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn setCustomValidity(self ∈ browser.HTMLObjectElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
-    pub fn align(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn archive(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.archive" }
-    pub fn set_archive(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.archive = ${value}" }
-    pub fn code(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.code" }
-    pub fn set_code(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.code = ${value}" }
+    pub fn setCustomValidity(self ∈ browser.HTMLObjectElement, error ∈ js.DOMString) () { host stmt "${self}.setCustomValidity(${error})" }
+    pub fn align(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn archive(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.archive" }
+    pub fn set_archive(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.archive = ${value}" }
+    pub fn code(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.code" }
+    pub fn set_code(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.code = ${value}" }
     pub fn declare(self ∈ browser.HTMLObjectElement) (Bool) { host expr "${self}.declare" }
     pub fn set_declare(self ∈ browser.HTMLObjectElement, value ∈ Bool) () { host stmt "${self}.declare = ${value}" }
     pub fn hspace(self ∈ browser.HTMLObjectElement) (0..2^32-1) { host expr "${self}.hspace" }
     pub fn set_hspace(self ∈ browser.HTMLObjectElement, value ∈ 0..2^32-1) () { host stmt "${self}.hspace = ${value}" }
-    pub fn standby(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.standby" }
-    pub fn set_standby(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.standby = ${value}" }
+    pub fn standby(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.standby" }
+    pub fn set_standby(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.standby = ${value}" }
     pub fn vspace(self ∈ browser.HTMLObjectElement) (0..2^32-1) { host expr "${self}.vspace" }
     pub fn set_vspace(self ∈ browser.HTMLObjectElement, value ∈ 0..2^32-1) () { host stmt "${self}.vspace = ${value}" }
-    pub fn codeBase(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.codeBase" }
-    pub fn set_codeBase(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.codeBase = ${value}" }
-    pub fn codeType(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.codeType" }
-    pub fn set_codeType(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.codeType = ${value}" }
-    pub fn useMap(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.useMap" }
-    pub fn set_useMap(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.useMap = ${value}" }
-    pub fn border(self ∈ browser.HTMLObjectElement) (String) { host expr "${self}.border" }
-    pub fn set_border(self ∈ browser.HTMLObjectElement, value ∈ String) () { host stmt "${self}.border = ${value}" }
+    pub fn codeBase(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.codeBase" }
+    pub fn set_codeBase(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.codeBase = ${value}" }
+    pub fn codeType(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.codeType" }
+    pub fn set_codeType(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.codeType = ${value}" }
+    pub fn useMap(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.useMap" }
+    pub fn set_useMap(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.useMap = ${value}" }
+    pub fn border(self ∈ browser.HTMLObjectElement) (js.DOMString) { host expr "${self}.border" }
+    pub fn set_border(self ∈ browser.HTMLObjectElement, value ∈ js.DOMString) () { host stmt "${self}.border = ${value}" }
 }
 
 module browser/HTMLOptGroupElement {
     pub fn disabled(self ∈ browser.HTMLOptGroupElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLOptGroupElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
-    pub fn label(self ∈ browser.HTMLOptGroupElement) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.HTMLOptGroupElement, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn label(self ∈ browser.HTMLOptGroupElement) (js.DOMString) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.HTMLOptGroupElement, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/HTMLOptionElement {
     pub fn disabled(self ∈ browser.HTMLOptionElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLOptionElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLOptionElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
-    pub fn label(self ∈ browser.HTMLOptionElement) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.HTMLOptionElement, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn label(self ∈ browser.HTMLOptionElement) (js.DOMString) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.HTMLOptionElement, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
     pub fn defaultSelected(self ∈ browser.HTMLOptionElement) (Bool) { host expr "${self}.defaultSelected" }
     pub fn set_defaultSelected(self ∈ browser.HTMLOptionElement, value ∈ Bool) () { host stmt "${self}.defaultSelected = ${value}" }
     pub fn selected(self ∈ browser.HTMLOptionElement) (Bool) { host expr "${self}.selected" }
     pub fn set_selected(self ∈ browser.HTMLOptionElement, value ∈ Bool) () { host stmt "${self}.selected = ${value}" }
-    pub fn value(self ∈ browser.HTMLOptionElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLOptionElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
-    pub fn text(self ∈ browser.HTMLOptionElement) (String) { host expr "${self}.text" }
-    pub fn set_text(self ∈ browser.HTMLOptionElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
+    pub fn value(self ∈ browser.HTMLOptionElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLOptionElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
+    pub fn text(self ∈ browser.HTMLOptionElement) (js.DOMString) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.HTMLOptionElement, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
     pub fn index(self ∈ browser.HTMLOptionElement) (-2^31..2^31-1) { host expr "${self}.index" }
 }
 
 module browser/HTMLOutputElement {
     pub fn htmlFor(self ∈ browser.HTMLOutputElement) (browser.DOMTokenList) { host expr "${self}.htmlFor" }
     pub fn form(self ∈ browser.HTMLOutputElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
-    pub fn name(self ∈ browser.HTMLOutputElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLOutputElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn type(self ∈ browser.HTMLOutputElement) (String) { host expr "${self}.type" }
-    pub fn defaultValue(self ∈ browser.HTMLOutputElement) (String) { host expr "${self}.defaultValue" }
-    pub fn set_defaultValue(self ∈ browser.HTMLOutputElement, value ∈ String) () { host stmt "${self}.defaultValue = ${value}" }
-    pub fn value(self ∈ browser.HTMLOutputElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLOutputElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn name(self ∈ browser.HTMLOutputElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLOutputElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn type(self ∈ browser.HTMLOutputElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn defaultValue(self ∈ browser.HTMLOutputElement) (js.DOMString) { host expr "${self}.defaultValue" }
+    pub fn set_defaultValue(self ∈ browser.HTMLOutputElement, value ∈ js.DOMString) () { host stmt "${self}.defaultValue = ${value}" }
+    pub fn value(self ∈ browser.HTMLOutputElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLOutputElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
     pub fn willValidate(self ∈ browser.HTMLOutputElement) (Bool) { host expr "${self}.willValidate" }
     pub fn validity(self ∈ browser.HTMLOutputElement) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.HTMLOutputElement) (String) { host expr "${self}.validationMessage" }
+    pub fn validationMessage(self ∈ browser.HTMLOutputElement) (js.DOMString) { host expr "${self}.validationMessage" }
     pub fn checkValidity(self ∈ browser.HTMLOutputElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLOutputElement) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn setCustomValidity(self ∈ browser.HTMLOutputElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
+    pub fn setCustomValidity(self ∈ browser.HTMLOutputElement, error ∈ js.DOMString) () { host stmt "${self}.setCustomValidity(${error})" }
     pub fn labels(self ∈ browser.HTMLOutputElement) (browser.NodeList) { host expr "${self}.labels" }
 }
 
 module browser/HTMLParagraphElement {
-    pub fn align(self ∈ browser.HTMLParagraphElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLParagraphElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
+    pub fn align(self ∈ browser.HTMLParagraphElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLParagraphElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLParamElement {
-    pub fn name(self ∈ browser.HTMLParamElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLParamElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn value(self ∈ browser.HTMLParamElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLParamElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
-    pub fn type(self ∈ browser.HTMLParamElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLParamElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn valueType(self ∈ browser.HTMLParamElement) (String) { host expr "${self}.valueType" }
-    pub fn set_valueType(self ∈ browser.HTMLParamElement, value ∈ String) () { host stmt "${self}.valueType = ${value}" }
+    pub fn name(self ∈ browser.HTMLParamElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLParamElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn value(self ∈ browser.HTMLParamElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLParamElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
+    pub fn type(self ∈ browser.HTMLParamElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLParamElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn valueType(self ∈ browser.HTMLParamElement) (js.DOMString) { host expr "${self}.valueType" }
+    pub fn set_valueType(self ∈ browser.HTMLParamElement, value ∈ js.DOMString) () { host stmt "${self}.valueType = ${value}" }
 }
 
 module browser/HTMLPreElement {
@@ -1259,14 +1259,14 @@ module browser/HTMLProgressElement {
 
 module browser/HTMLQuoteElement {
     pub fn cite(self ∈ browser.HTMLQuoteElement) (String) { host expr "${self}.cite" }
-    pub fn set_cite(self ∈ browser.HTMLQuoteElement, value ∈ String) () { host stmt "${self}.cite = ${value}" }
+    pub fn set_cite(self ∈ browser.HTMLQuoteElement, value ∈ js.DOMString) () { host stmt "${self}.cite = ${value}" }
 }
 
 module browser/HTMLScriptElement {
-    pub fn type(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.HTMLScriptElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn src(self ∈ browser.HTMLScriptElement) (browser.Value) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
     pub fn noModule(self ∈ browser.HTMLScriptElement) (Bool) { host expr "${self}.noModule" }
     pub fn set_noModule(self ∈ browser.HTMLScriptElement, value ∈ Bool) () { host stmt "${self}.noModule = ${value}" }
     pub fn async(self ∈ browser.HTMLScriptElement) (Bool) { host expr "${self}.async" }
@@ -1274,52 +1274,52 @@ module browser/HTMLScriptElement {
     pub fn defer(self ∈ browser.HTMLScriptElement) (Bool) { host expr "${self}.defer" }
     pub fn set_defer(self ∈ browser.HTMLScriptElement, value ∈ Bool) () { host stmt "${self}.defer = ${value}" }
     pub fn blocking(self ∈ browser.HTMLScriptElement) (browser.DOMTokenList) { host expr "${self}.blocking" }
-    pub fn crossOrigin(self ∈ browser.HTMLScriptElement) (Option(String)) { host expr "${self}.crossOrigin" }
-    pub fn set_crossOrigin(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.crossOrigin = ${value}" }
+    pub fn crossOrigin(self ∈ browser.HTMLScriptElement) (Option(js.DOMString)) { host expr "${self}.crossOrigin" }
+    pub fn set_crossOrigin(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.crossOrigin = ${value}" }
     pub fn set_crossOrigin_null(self ∈ browser.HTMLScriptElement) () { host stmt "${self}.crossOrigin = null" }
-    pub fn referrerPolicy(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.referrerPolicy" }
-    pub fn set_referrerPolicy(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
-    pub fn integrity(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.integrity" }
-    pub fn set_integrity(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.integrity = ${value}" }
-    pub fn fetchPriority(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.fetchPriority" }
-    pub fn set_fetchPriority(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.fetchPriority = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.HTMLScriptElement) (js.DOMString) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn integrity(self ∈ browser.HTMLScriptElement) (js.DOMString) { host expr "${self}.integrity" }
+    pub fn set_integrity(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.integrity = ${value}" }
+    pub fn fetchPriority(self ∈ browser.HTMLScriptElement) (js.DOMString) { host expr "${self}.fetchPriority" }
+    pub fn set_fetchPriority(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.fetchPriority = ${value}" }
     pub fn innerText_Value(self ∈ browser.HTMLScriptElement) (browser.Value) { host expr "${self}.innerText" }
-    pub fn set_innerText(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.innerText = ${value}" }
+    pub fn set_innerText(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.innerText = ${value}" }
     pub fn textContent_Value(self ∈ browser.HTMLScriptElement) (Option(browser.Value)) { host expr "${self}.textContent" }
-    pub fn set_textContent(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.textContent = ${value}" }
+    pub fn set_textContent(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.textContent = ${value}" }
     pub fn set_textContent_null(self ∈ browser.HTMLScriptElement) () { host stmt "${self}.textContent = null" }
     pub fn text(self ∈ browser.HTMLScriptElement) (browser.Value) { host expr "${self}.text" }
-    pub fn set_text(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
-    pub fn supports(type ∈ String) (Bool) pure { host expr "HTMLScriptElement.supports(${type})" }
-    pub fn charset(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.charset" }
-    pub fn set_charset(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.charset = ${value}" }
-    pub fn event(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.event" }
-    pub fn set_event(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.event = ${value}" }
-    pub fn htmlFor(self ∈ browser.HTMLScriptElement) (String) { host expr "${self}.htmlFor" }
-    pub fn set_htmlFor(self ∈ browser.HTMLScriptElement, value ∈ String) () { host stmt "${self}.htmlFor = ${value}" }
+    pub fn set_text(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
+    pub fn supports(type ∈ js.DOMString) (Bool) pure { host expr "HTMLScriptElement.supports(${type})" }
+    pub fn charset(self ∈ browser.HTMLScriptElement) (js.DOMString) { host expr "${self}.charset" }
+    pub fn set_charset(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.charset = ${value}" }
+    pub fn event(self ∈ browser.HTMLScriptElement) (js.DOMString) { host expr "${self}.event" }
+    pub fn set_event(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.event = ${value}" }
+    pub fn htmlFor(self ∈ browser.HTMLScriptElement) (js.DOMString) { host expr "${self}.htmlFor" }
+    pub fn set_htmlFor(self ∈ browser.HTMLScriptElement, value ∈ js.DOMString) () { host stmt "${self}.htmlFor = ${value}" }
 }
 
 module browser/HTMLSelectElement {
     use result
-    pub fn autocomplete(self ∈ browser.HTMLSelectElement) (String) { host expr "${self}.autocomplete" }
-    pub fn set_autocomplete(self ∈ browser.HTMLSelectElement, value ∈ String) () { host stmt "${self}.autocomplete = ${value}" }
+    pub fn autocomplete(self ∈ browser.HTMLSelectElement) (js.DOMString) { host expr "${self}.autocomplete" }
+    pub fn set_autocomplete(self ∈ browser.HTMLSelectElement, value ∈ js.DOMString) () { host stmt "${self}.autocomplete = ${value}" }
     pub fn disabled(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLSelectElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLSelectElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
     pub fn multiple(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.multiple" }
     pub fn set_multiple(self ∈ browser.HTMLSelectElement, value ∈ Bool) () { host stmt "${self}.multiple = ${value}" }
-    pub fn name(self ∈ browser.HTMLSelectElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLSelectElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.HTMLSelectElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLSelectElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn required(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.required" }
     pub fn set_required(self ∈ browser.HTMLSelectElement, value ∈ Bool) () { host stmt "${self}.required = ${value}" }
     pub fn size(self ∈ browser.HTMLSelectElement) (0..2^32-1) { host expr "${self}.size" }
     pub fn set_size(self ∈ browser.HTMLSelectElement, value ∈ 0..2^32-1) () { host stmt "${self}.size = ${value}" }
-    pub fn type(self ∈ browser.HTMLSelectElement) (String) { host expr "${self}.type" }
+    pub fn type(self ∈ browser.HTMLSelectElement) (js.DOMString) { host expr "${self}.type" }
     pub fn options(self ∈ browser.HTMLSelectElement) (browser.HTMLOptionsCollection) { host expr "${self}.options" }
     pub fn length(self ∈ browser.HTMLSelectElement) (0..2^32-1) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.HTMLSelectElement, value ∈ 0..2^32-1) () { host stmt "${self}.length = ${value}" }
     pub fn item(self ∈ browser.HTMLSelectElement, index ∈ 0..2^32-1) (Option(browser.HTMLOptionElement)) { host expr "${self}.item(${index})" }
-    pub fn namedItem(self ∈ browser.HTMLSelectElement, name ∈ String) (Option(browser.HTMLOptionElement)) { host expr "${self}.namedItem(${name})" }
+    pub fn namedItem(self ∈ browser.HTMLSelectElement, name ∈ js.DOMString) (Option(browser.HTMLOptionElement)) { host expr "${self}.namedItem(${name})" }
     pub fn add(self ∈ browser.HTMLSelectElement, element ∈ browser.HTMLOptionElement, before ∈ browser.HTMLElement optional) () { host stmt "${self}.add(${element}, ${before})" }
     pub fn add_HTMLOptGroupElement(self ∈ browser.HTMLSelectElement, element ∈ browser.HTMLOptGroupElement, before ∈ browser.HTMLElement optional) () { host stmt "${self}.add(${element}, ${before})" }
     pub fn add_Int(self ∈ browser.HTMLSelectElement, element ∈ browser.HTMLOptionElement, before ∈ -2^31..2^31-1) () { host stmt "${self}.add(${element}, ${before})" }
@@ -1328,21 +1328,21 @@ module browser/HTMLSelectElement {
     pub fn selectedOptions(self ∈ browser.HTMLSelectElement) (browser.HTMLCollection) { host expr "${self}.selectedOptions" }
     pub fn selectedIndex(self ∈ browser.HTMLSelectElement) (-2^31..2^31-1) { host expr "${self}.selectedIndex" }
     pub fn set_selectedIndex(self ∈ browser.HTMLSelectElement, value ∈ -2^31..2^31-1) () { host stmt "${self}.selectedIndex = ${value}" }
-    pub fn value(self ∈ browser.HTMLSelectElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLSelectElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn value(self ∈ browser.HTMLSelectElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLSelectElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
     pub fn willValidate(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.willValidate" }
     pub fn validity(self ∈ browser.HTMLSelectElement) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.HTMLSelectElement) (String) { host expr "${self}.validationMessage" }
+    pub fn validationMessage(self ∈ browser.HTMLSelectElement) (js.DOMString) { host expr "${self}.validationMessage" }
     pub fn checkValidity(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLSelectElement) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn setCustomValidity(self ∈ browser.HTMLSelectElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
+    pub fn setCustomValidity(self ∈ browser.HTMLSelectElement, error ∈ js.DOMString) () { host stmt "${self}.setCustomValidity(${error})" }
     pub fn showPicker(self ∈ browser.HTMLSelectElement) (result.Result((), js.Error)) throws { host stmt "${self}.showPicker()" }
     pub fn labels(self ∈ browser.HTMLSelectElement) (browser.NodeList) { host expr "${self}.labels" }
 }
 
 module browser/HTMLSlotElement {
-    pub fn name(self ∈ browser.HTMLSlotElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLSlotElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.HTMLSlotElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLSlotElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn assignedNodes(self ∈ browser.HTMLSlotElement, options ∈ browser.AssignedNodesOptions optional) (r ∈ Array(browser.Node)) ensure r ↦ _ { host expr "${self}.assignedNodes(${options})" }
     pub fn assignedElements(self ∈ browser.HTMLSlotElement, options ∈ browser.AssignedNodesOptions optional) (r ∈ Array(browser.Element)) ensure r ↦ _ { host expr "${self}.assignedElements(${options})" }
     pub fn assign(self ∈ browser.HTMLSlotElement, nodes ∈ Array(browser.Element)) () variadic ensure nodes' == nodes && nodes' ↦ _ { host stmt "${self}.assign(...${nodes})" }
@@ -1351,15 +1351,15 @@ module browser/HTMLSlotElement {
 
 module browser/HTMLSourceElement {
     pub fn src(self ∈ browser.HTMLSourceElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLSourceElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
-    pub fn type(self ∈ browser.HTMLSourceElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLSourceElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLSourceElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
+    pub fn type(self ∈ browser.HTMLSourceElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLSourceElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn srcset(self ∈ browser.HTMLSourceElement) (String) { host expr "${self}.srcset" }
-    pub fn set_srcset(self ∈ browser.HTMLSourceElement, value ∈ String) () { host stmt "${self}.srcset = ${value}" }
-    pub fn sizes(self ∈ browser.HTMLSourceElement) (String) { host expr "${self}.sizes" }
-    pub fn set_sizes(self ∈ browser.HTMLSourceElement, value ∈ String) () { host stmt "${self}.sizes = ${value}" }
-    pub fn media(self ∈ browser.HTMLSourceElement) (String) { host expr "${self}.media" }
-    pub fn set_media(self ∈ browser.HTMLSourceElement, value ∈ String) () { host stmt "${self}.media = ${value}" }
+    pub fn set_srcset(self ∈ browser.HTMLSourceElement, value ∈ js.DOMString) () { host stmt "${self}.srcset = ${value}" }
+    pub fn sizes(self ∈ browser.HTMLSourceElement) (js.DOMString) { host expr "${self}.sizes" }
+    pub fn set_sizes(self ∈ browser.HTMLSourceElement, value ∈ js.DOMString) () { host stmt "${self}.sizes = ${value}" }
+    pub fn media(self ∈ browser.HTMLSourceElement) (js.DOMString) { host expr "${self}.media" }
+    pub fn set_media(self ∈ browser.HTMLSourceElement, value ∈ js.DOMString) () { host stmt "${self}.media = ${value}" }
     pub fn width(self ∈ browser.HTMLSourceElement) (0..2^32-1) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.HTMLSourceElement, value ∈ 0..2^32-1) () { host stmt "${self}.width = ${value}" }
     pub fn height(self ∈ browser.HTMLSourceElement) (0..2^32-1) { host expr "${self}.height" }
@@ -1369,17 +1369,17 @@ module browser/HTMLSourceElement {
 module browser/HTMLStyleElement {
     pub fn disabled(self ∈ browser.HTMLStyleElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLStyleElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
-    pub fn media(self ∈ browser.HTMLStyleElement) (String) { host expr "${self}.media" }
-    pub fn set_media(self ∈ browser.HTMLStyleElement, value ∈ String) () { host stmt "${self}.media = ${value}" }
+    pub fn media(self ∈ browser.HTMLStyleElement) (js.DOMString) { host expr "${self}.media" }
+    pub fn set_media(self ∈ browser.HTMLStyleElement, value ∈ js.DOMString) () { host stmt "${self}.media = ${value}" }
     pub fn blocking(self ∈ browser.HTMLStyleElement) (browser.DOMTokenList) { host expr "${self}.blocking" }
-    pub fn type(self ∈ browser.HTMLStyleElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLStyleElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.HTMLStyleElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLStyleElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn sheet(self ∈ browser.HTMLStyleElement) (Option(browser.CSSStyleSheet)) { host expr "${self}.sheet" }
 }
 
 module browser/HTMLTableCaptionElement {
-    pub fn align(self ∈ browser.HTMLTableCaptionElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLTableCaptionElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
+    pub fn align(self ∈ browser.HTMLTableCaptionElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLTableCaptionElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
 }
 
 module browser/HTMLTableCellElement {
@@ -1387,46 +1387,46 @@ module browser/HTMLTableCellElement {
     pub fn set_colSpan(self ∈ browser.HTMLTableCellElement, value ∈ 0..2^32-1) () { host stmt "${self}.colSpan = ${value}" }
     pub fn rowSpan(self ∈ browser.HTMLTableCellElement) (0..2^32-1) { host expr "${self}.rowSpan" }
     pub fn set_rowSpan(self ∈ browser.HTMLTableCellElement, value ∈ 0..2^32-1) () { host stmt "${self}.rowSpan = ${value}" }
-    pub fn headers(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.headers" }
-    pub fn set_headers(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.headers = ${value}" }
+    pub fn headers(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.headers" }
+    pub fn set_headers(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.headers = ${value}" }
     pub fn cellIndex(self ∈ browser.HTMLTableCellElement) (-2^31..2^31-1) { host expr "${self}.cellIndex" }
-    pub fn scope(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.scope" }
-    pub fn set_scope(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.scope = ${value}" }
-    pub fn abbr(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.abbr" }
-    pub fn set_abbr(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.abbr = ${value}" }
-    pub fn align(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn axis(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.axis" }
-    pub fn set_axis(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.axis = ${value}" }
-    pub fn height(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.height" }
-    pub fn set_height(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.height = ${value}" }
-    pub fn width(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
-    pub fn ch(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.ch" }
-    pub fn set_ch(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.ch = ${value}" }
-    pub fn chOff(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.chOff" }
-    pub fn set_chOff(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.chOff = ${value}" }
+    pub fn scope(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.scope" }
+    pub fn set_scope(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.scope = ${value}" }
+    pub fn abbr(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.abbr" }
+    pub fn set_abbr(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.abbr = ${value}" }
+    pub fn align(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn axis(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.axis" }
+    pub fn set_axis(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.axis = ${value}" }
+    pub fn height(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.height = ${value}" }
+    pub fn width(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
+    pub fn ch(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.ch" }
+    pub fn set_ch(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.ch = ${value}" }
+    pub fn chOff(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.chOff" }
+    pub fn set_chOff(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.chOff = ${value}" }
     pub fn noWrap(self ∈ browser.HTMLTableCellElement) (Bool) { host expr "${self}.noWrap" }
     pub fn set_noWrap(self ∈ browser.HTMLTableCellElement, value ∈ Bool) () { host stmt "${self}.noWrap = ${value}" }
-    pub fn vAlign(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.vAlign" }
-    pub fn set_vAlign(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.vAlign = ${value}" }
-    pub fn bgColor(self ∈ browser.HTMLTableCellElement) (String) { host expr "${self}.bgColor" }
-    pub fn set_bgColor(self ∈ browser.HTMLTableCellElement, value ∈ String) () { host stmt "${self}.bgColor = ${value}" }
+    pub fn vAlign(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.vAlign" }
+    pub fn set_vAlign(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.vAlign = ${value}" }
+    pub fn bgColor(self ∈ browser.HTMLTableCellElement) (js.DOMString) { host expr "${self}.bgColor" }
+    pub fn set_bgColor(self ∈ browser.HTMLTableCellElement, value ∈ js.DOMString) () { host stmt "${self}.bgColor = ${value}" }
 }
 
 module browser/HTMLTableColElement {
     pub fn span(self ∈ browser.HTMLTableColElement) (0..2^32-1) { host expr "${self}.span" }
     pub fn set_span(self ∈ browser.HTMLTableColElement, value ∈ 0..2^32-1) () { host stmt "${self}.span = ${value}" }
-    pub fn align(self ∈ browser.HTMLTableColElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLTableColElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn ch(self ∈ browser.HTMLTableColElement) (String) { host expr "${self}.ch" }
-    pub fn set_ch(self ∈ browser.HTMLTableColElement, value ∈ String) () { host stmt "${self}.ch = ${value}" }
-    pub fn chOff(self ∈ browser.HTMLTableColElement) (String) { host expr "${self}.chOff" }
-    pub fn set_chOff(self ∈ browser.HTMLTableColElement, value ∈ String) () { host stmt "${self}.chOff = ${value}" }
-    pub fn vAlign(self ∈ browser.HTMLTableColElement) (String) { host expr "${self}.vAlign" }
-    pub fn set_vAlign(self ∈ browser.HTMLTableColElement, value ∈ String) () { host stmt "${self}.vAlign = ${value}" }
-    pub fn width(self ∈ browser.HTMLTableColElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLTableColElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
+    pub fn align(self ∈ browser.HTMLTableColElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLTableColElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn ch(self ∈ browser.HTMLTableColElement) (js.DOMString) { host expr "${self}.ch" }
+    pub fn set_ch(self ∈ browser.HTMLTableColElement, value ∈ js.DOMString) () { host stmt "${self}.ch = ${value}" }
+    pub fn chOff(self ∈ browser.HTMLTableColElement) (js.DOMString) { host expr "${self}.chOff" }
+    pub fn set_chOff(self ∈ browser.HTMLTableColElement, value ∈ js.DOMString) () { host stmt "${self}.chOff = ${value}" }
+    pub fn vAlign(self ∈ browser.HTMLTableColElement) (js.DOMString) { host expr "${self}.vAlign" }
+    pub fn set_vAlign(self ∈ browser.HTMLTableColElement, value ∈ js.DOMString) () { host stmt "${self}.vAlign = ${value}" }
+    pub fn width(self ∈ browser.HTMLTableColElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLTableColElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
 }
 
 module browser/HTMLTableElement {
@@ -1450,24 +1450,24 @@ module browser/HTMLTableElement {
     pub fn rows(self ∈ browser.HTMLTableElement) (browser.HTMLCollection) { host expr "${self}.rows" }
     pub fn insertRow(self ∈ browser.HTMLTableElement, index ∈ -2^31..2^31-1 optional) (browser.HTMLTableRowElement) where -1 <= index { host expr "${self}.insertRow(${index})" }
     pub fn deleteRow(self ∈ browser.HTMLTableElement, index ∈ -2^31..2^31-1) () where -1 <= index { host stmt "${self}.deleteRow(${index})" }
-    pub fn align(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn border(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.border" }
-    pub fn set_border(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.border = ${value}" }
-    pub fn frame(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.frame" }
-    pub fn set_frame(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.frame = ${value}" }
-    pub fn rules(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.rules" }
-    pub fn set_rules(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.rules = ${value}" }
-    pub fn summary(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.summary" }
-    pub fn set_summary(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.summary = ${value}" }
-    pub fn width(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.width = ${value}" }
-    pub fn bgColor(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.bgColor" }
-    pub fn set_bgColor(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.bgColor = ${value}" }
-    pub fn cellPadding(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.cellPadding" }
-    pub fn set_cellPadding(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.cellPadding = ${value}" }
-    pub fn cellSpacing(self ∈ browser.HTMLTableElement) (String) { host expr "${self}.cellSpacing" }
-    pub fn set_cellSpacing(self ∈ browser.HTMLTableElement, value ∈ String) () { host stmt "${self}.cellSpacing = ${value}" }
+    pub fn align(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn border(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.border" }
+    pub fn set_border(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.border = ${value}" }
+    pub fn frame(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.frame" }
+    pub fn set_frame(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.frame = ${value}" }
+    pub fn rules(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.rules" }
+    pub fn set_rules(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.rules = ${value}" }
+    pub fn summary(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.summary" }
+    pub fn set_summary(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.summary = ${value}" }
+    pub fn width(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
+    pub fn bgColor(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.bgColor" }
+    pub fn set_bgColor(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.bgColor = ${value}" }
+    pub fn cellPadding(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.cellPadding" }
+    pub fn set_cellPadding(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.cellPadding = ${value}" }
+    pub fn cellSpacing(self ∈ browser.HTMLTableElement) (js.DOMString) { host expr "${self}.cellSpacing" }
+    pub fn set_cellSpacing(self ∈ browser.HTMLTableElement, value ∈ js.DOMString) () { host stmt "${self}.cellSpacing = ${value}" }
 }
 
 module browser/HTMLTableRowElement {
@@ -1476,55 +1476,55 @@ module browser/HTMLTableRowElement {
     pub fn cells(self ∈ browser.HTMLTableRowElement) (browser.HTMLCollection) { host expr "${self}.cells" }
     pub fn insertCell(self ∈ browser.HTMLTableRowElement, index ∈ -2^31..2^31-1 optional) (browser.HTMLTableCellElement) where -1 <= index { host expr "${self}.insertCell(${index})" }
     pub fn deleteCell(self ∈ browser.HTMLTableRowElement, index ∈ -2^31..2^31-1) () where -1 <= index { host stmt "${self}.deleteCell(${index})" }
-    pub fn align(self ∈ browser.HTMLTableRowElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLTableRowElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn ch(self ∈ browser.HTMLTableRowElement) (String) { host expr "${self}.ch" }
-    pub fn set_ch(self ∈ browser.HTMLTableRowElement, value ∈ String) () { host stmt "${self}.ch = ${value}" }
-    pub fn chOff(self ∈ browser.HTMLTableRowElement) (String) { host expr "${self}.chOff" }
-    pub fn set_chOff(self ∈ browser.HTMLTableRowElement, value ∈ String) () { host stmt "${self}.chOff = ${value}" }
-    pub fn vAlign(self ∈ browser.HTMLTableRowElement) (String) { host expr "${self}.vAlign" }
-    pub fn set_vAlign(self ∈ browser.HTMLTableRowElement, value ∈ String) () { host stmt "${self}.vAlign = ${value}" }
-    pub fn bgColor(self ∈ browser.HTMLTableRowElement) (String) { host expr "${self}.bgColor" }
-    pub fn set_bgColor(self ∈ browser.HTMLTableRowElement, value ∈ String) () { host stmt "${self}.bgColor = ${value}" }
+    pub fn align(self ∈ browser.HTMLTableRowElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLTableRowElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn ch(self ∈ browser.HTMLTableRowElement) (js.DOMString) { host expr "${self}.ch" }
+    pub fn set_ch(self ∈ browser.HTMLTableRowElement, value ∈ js.DOMString) () { host stmt "${self}.ch = ${value}" }
+    pub fn chOff(self ∈ browser.HTMLTableRowElement) (js.DOMString) { host expr "${self}.chOff" }
+    pub fn set_chOff(self ∈ browser.HTMLTableRowElement, value ∈ js.DOMString) () { host stmt "${self}.chOff = ${value}" }
+    pub fn vAlign(self ∈ browser.HTMLTableRowElement) (js.DOMString) { host expr "${self}.vAlign" }
+    pub fn set_vAlign(self ∈ browser.HTMLTableRowElement, value ∈ js.DOMString) () { host stmt "${self}.vAlign = ${value}" }
+    pub fn bgColor(self ∈ browser.HTMLTableRowElement) (js.DOMString) { host expr "${self}.bgColor" }
+    pub fn set_bgColor(self ∈ browser.HTMLTableRowElement, value ∈ js.DOMString) () { host stmt "${self}.bgColor = ${value}" }
 }
 
 module browser/HTMLTableSectionElement {
     pub fn rows(self ∈ browser.HTMLTableSectionElement) (browser.HTMLCollection) { host expr "${self}.rows" }
     pub fn insertRow(self ∈ browser.HTMLTableSectionElement, index ∈ -2^31..2^31-1 optional) (browser.HTMLTableRowElement) where -1 <= index { host expr "${self}.insertRow(${index})" }
     pub fn deleteRow(self ∈ browser.HTMLTableSectionElement, index ∈ -2^31..2^31-1) () where -1 <= index { host stmt "${self}.deleteRow(${index})" }
-    pub fn align(self ∈ browser.HTMLTableSectionElement) (String) { host expr "${self}.align" }
-    pub fn set_align(self ∈ browser.HTMLTableSectionElement, value ∈ String) () { host stmt "${self}.align = ${value}" }
-    pub fn ch(self ∈ browser.HTMLTableSectionElement) (String) { host expr "${self}.ch" }
-    pub fn set_ch(self ∈ browser.HTMLTableSectionElement, value ∈ String) () { host stmt "${self}.ch = ${value}" }
-    pub fn chOff(self ∈ browser.HTMLTableSectionElement) (String) { host expr "${self}.chOff" }
-    pub fn set_chOff(self ∈ browser.HTMLTableSectionElement, value ∈ String) () { host stmt "${self}.chOff = ${value}" }
-    pub fn vAlign(self ∈ browser.HTMLTableSectionElement) (String) { host expr "${self}.vAlign" }
-    pub fn set_vAlign(self ∈ browser.HTMLTableSectionElement, value ∈ String) () { host stmt "${self}.vAlign = ${value}" }
+    pub fn align(self ∈ browser.HTMLTableSectionElement) (js.DOMString) { host expr "${self}.align" }
+    pub fn set_align(self ∈ browser.HTMLTableSectionElement, value ∈ js.DOMString) () { host stmt "${self}.align = ${value}" }
+    pub fn ch(self ∈ browser.HTMLTableSectionElement) (js.DOMString) { host expr "${self}.ch" }
+    pub fn set_ch(self ∈ browser.HTMLTableSectionElement, value ∈ js.DOMString) () { host stmt "${self}.ch = ${value}" }
+    pub fn chOff(self ∈ browser.HTMLTableSectionElement) (js.DOMString) { host expr "${self}.chOff" }
+    pub fn set_chOff(self ∈ browser.HTMLTableSectionElement, value ∈ js.DOMString) () { host stmt "${self}.chOff = ${value}" }
+    pub fn vAlign(self ∈ browser.HTMLTableSectionElement) (js.DOMString) { host expr "${self}.vAlign" }
+    pub fn set_vAlign(self ∈ browser.HTMLTableSectionElement, value ∈ js.DOMString) () { host stmt "${self}.vAlign = ${value}" }
 }
 
 module browser/HTMLTemplateElement {
     pub fn content(self ∈ browser.HTMLTemplateElement) (browser.DocumentFragment) { host expr "${self}.content" }
-    pub fn shadowRootMode(self ∈ browser.HTMLTemplateElement) (String) { host expr "${self}.shadowRootMode" }
-    pub fn set_shadowRootMode(self ∈ browser.HTMLTemplateElement, value ∈ String) () { host stmt "${self}.shadowRootMode = ${value}" }
+    pub fn shadowRootMode(self ∈ browser.HTMLTemplateElement) (js.DOMString) { host expr "${self}.shadowRootMode" }
+    pub fn set_shadowRootMode(self ∈ browser.HTMLTemplateElement, value ∈ js.DOMString) () { host stmt "${self}.shadowRootMode = ${value}" }
     pub fn shadowRootDelegatesFocus(self ∈ browser.HTMLTemplateElement) (Bool) { host expr "${self}.shadowRootDelegatesFocus" }
     pub fn set_shadowRootDelegatesFocus(self ∈ browser.HTMLTemplateElement, value ∈ Bool) () { host stmt "${self}.shadowRootDelegatesFocus = ${value}" }
     pub fn shadowRootSerializable(self ∈ browser.HTMLTemplateElement) (Bool) { host expr "${self}.shadowRootSerializable" }
     pub fn set_shadowRootSerializable(self ∈ browser.HTMLTemplateElement, value ∈ Bool) () { host stmt "${self}.shadowRootSerializable = ${value}" }
-    pub fn shadowRootSlotAssignment(self ∈ browser.HTMLTemplateElement) (String) { host expr "${self}.shadowRootSlotAssignment" }
-    pub fn set_shadowRootSlotAssignment(self ∈ browser.HTMLTemplateElement, value ∈ String) () { host stmt "${self}.shadowRootSlotAssignment = ${value}" }
+    pub fn shadowRootSlotAssignment(self ∈ browser.HTMLTemplateElement) (js.DOMString) { host expr "${self}.shadowRootSlotAssignment" }
+    pub fn set_shadowRootSlotAssignment(self ∈ browser.HTMLTemplateElement, value ∈ js.DOMString) () { host stmt "${self}.shadowRootSlotAssignment = ${value}" }
     pub fn shadowRootClonable(self ∈ browser.HTMLTemplateElement) (Bool) { host expr "${self}.shadowRootClonable" }
     pub fn set_shadowRootClonable(self ∈ browser.HTMLTemplateElement, value ∈ Bool) () { host stmt "${self}.shadowRootClonable = ${value}" }
-    pub fn shadowRootCustomElementRegistry(self ∈ browser.HTMLTemplateElement) (String) { host expr "${self}.shadowRootCustomElementRegistry" }
-    pub fn set_shadowRootCustomElementRegistry(self ∈ browser.HTMLTemplateElement, value ∈ String) () { host stmt "${self}.shadowRootCustomElementRegistry = ${value}" }
+    pub fn shadowRootCustomElementRegistry(self ∈ browser.HTMLTemplateElement) (js.DOMString) { host expr "${self}.shadowRootCustomElementRegistry" }
+    pub fn set_shadowRootCustomElementRegistry(self ∈ browser.HTMLTemplateElement, value ∈ js.DOMString) () { host stmt "${self}.shadowRootCustomElementRegistry = ${value}" }
 }
 
 module browser/HTMLTextAreaElement {
-    pub fn autocomplete(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.autocomplete" }
-    pub fn set_autocomplete(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.autocomplete = ${value}" }
+    pub fn autocomplete(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.autocomplete" }
+    pub fn set_autocomplete(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.autocomplete = ${value}" }
     pub fn cols(self ∈ browser.HTMLTextAreaElement) (0..2^32-1) { host expr "${self}.cols" }
     pub fn set_cols(self ∈ browser.HTMLTextAreaElement, value ∈ 0..2^32-1) () { host stmt "${self}.cols = ${value}" }
-    pub fn dirName(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.dirName" }
-    pub fn set_dirName(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.dirName = ${value}" }
+    pub fn dirName(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.dirName" }
+    pub fn set_dirName(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.dirName = ${value}" }
     pub fn disabled(self ∈ browser.HTMLTextAreaElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.HTMLTextAreaElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn form(self ∈ browser.HTMLTextAreaElement) (Option(browser.HTMLFormElement)) { host expr "${self}.form" }
@@ -1532,62 +1532,62 @@ module browser/HTMLTextAreaElement {
     pub fn set_maxLength(self ∈ browser.HTMLTextAreaElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.maxLength = ${value}" }
     pub fn minLength(self ∈ browser.HTMLTextAreaElement) (-2^31..2^31-1) { host expr "${self}.minLength" }
     pub fn set_minLength(self ∈ browser.HTMLTextAreaElement, value ∈ -2^31..2^31-1) () where 0 <= value { host stmt "${self}.minLength = ${value}" }
-    pub fn name(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn placeholder(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.placeholder" }
-    pub fn set_placeholder(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.placeholder = ${value}" }
+    pub fn name(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn placeholder(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.placeholder" }
+    pub fn set_placeholder(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.placeholder = ${value}" }
     pub fn readOnly(self ∈ browser.HTMLTextAreaElement) (Bool) { host expr "${self}.readOnly" }
     pub fn set_readOnly(self ∈ browser.HTMLTextAreaElement, value ∈ Bool) () { host stmt "${self}.readOnly = ${value}" }
     pub fn required(self ∈ browser.HTMLTextAreaElement) (Bool) { host expr "${self}.required" }
     pub fn set_required(self ∈ browser.HTMLTextAreaElement, value ∈ Bool) () { host stmt "${self}.required = ${value}" }
     pub fn rows(self ∈ browser.HTMLTextAreaElement) (0..2^32-1) { host expr "${self}.rows" }
     pub fn set_rows(self ∈ browser.HTMLTextAreaElement, value ∈ 0..2^32-1) () { host stmt "${self}.rows = ${value}" }
-    pub fn wrap(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.wrap" }
-    pub fn set_wrap(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.wrap = ${value}" }
-    pub fn type(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.type" }
-    pub fn defaultValue(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.defaultValue" }
-    pub fn set_defaultValue(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.defaultValue = ${value}" }
-    pub fn value(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn wrap(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.wrap" }
+    pub fn set_wrap(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.wrap = ${value}" }
+    pub fn type(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn defaultValue(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.defaultValue" }
+    pub fn set_defaultValue(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.defaultValue = ${value}" }
+    pub fn value(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.value" }
+    pub fn set_value(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
     pub fn textLength(self ∈ browser.HTMLTextAreaElement) (0..2^32-1) { host expr "${self}.textLength" }
     pub fn willValidate(self ∈ browser.HTMLTextAreaElement) (Bool) { host expr "${self}.willValidate" }
     pub fn validity(self ∈ browser.HTMLTextAreaElement) (browser.ValidityState) { host expr "${self}.validity" }
-    pub fn validationMessage(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.validationMessage" }
+    pub fn validationMessage(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.validationMessage" }
     pub fn checkValidity(self ∈ browser.HTMLTextAreaElement) (Bool) { host expr "${self}.checkValidity()" }
     pub fn reportValidity(self ∈ browser.HTMLTextAreaElement) (Bool) { host expr "${self}.reportValidity()" }
-    pub fn setCustomValidity(self ∈ browser.HTMLTextAreaElement, error ∈ String) () { host stmt "${self}.setCustomValidity(${error})" }
+    pub fn setCustomValidity(self ∈ browser.HTMLTextAreaElement, error ∈ js.DOMString) () { host stmt "${self}.setCustomValidity(${error})" }
     pub fn labels(self ∈ browser.HTMLTextAreaElement) (browser.NodeList) { host expr "${self}.labels" }
     pub fn select(self ∈ browser.HTMLTextAreaElement) () { host stmt "${self}.select()" }
     pub fn selectionStart(self ∈ browser.HTMLTextAreaElement) (0..2^32-1) { host expr "${self}.selectionStart" }
     pub fn set_selectionStart(self ∈ browser.HTMLTextAreaElement, value ∈ 0..2^32-1) () { host stmt "${self}.selectionStart = ${value}" }
     pub fn selectionEnd(self ∈ browser.HTMLTextAreaElement) (0..2^32-1) { host expr "${self}.selectionEnd" }
     pub fn set_selectionEnd(self ∈ browser.HTMLTextAreaElement, value ∈ 0..2^32-1) () { host stmt "${self}.selectionEnd = ${value}" }
-    pub fn selectionDirection(self ∈ browser.HTMLTextAreaElement) (String) { host expr "${self}.selectionDirection" }
-    pub fn set_selectionDirection(self ∈ browser.HTMLTextAreaElement, value ∈ String) () { host stmt "${self}.selectionDirection = ${value}" }
-    pub fn setRangeText(self ∈ browser.HTMLTextAreaElement, replacement ∈ String) () { host stmt "${self}.setRangeText(${replacement})" }
-    pub fn setRangeText3(self ∈ browser.HTMLTextAreaElement, replacement ∈ String, start ∈ 0..2^32-1, end ∈ 0..2^32-1, selectionMode ∈ browser.SelectionMode optional) () { host stmt "${self}.setRangeText(${replacement}, ${start}, ${end}, ${selectionMode})" }
-    pub fn setSelectionRange(self ∈ browser.HTMLTextAreaElement, start ∈ 0..2^32-1, end ∈ 0..2^32-1, direction ∈ String optional) () { host stmt "${self}.setSelectionRange(${start}, ${end}, ${direction})" }
+    pub fn selectionDirection(self ∈ browser.HTMLTextAreaElement) (js.DOMString) { host expr "${self}.selectionDirection" }
+    pub fn set_selectionDirection(self ∈ browser.HTMLTextAreaElement, value ∈ js.DOMString) () { host stmt "${self}.selectionDirection = ${value}" }
+    pub fn setRangeText(self ∈ browser.HTMLTextAreaElement, replacement ∈ js.DOMString) () { host stmt "${self}.setRangeText(${replacement})" }
+    pub fn setRangeText3(self ∈ browser.HTMLTextAreaElement, replacement ∈ js.DOMString, start ∈ 0..2^32-1, end ∈ 0..2^32-1, selectionMode ∈ browser.SelectionMode optional) () { host stmt "${self}.setRangeText(${replacement}, ${start}, ${end}, ${selectionMode})" }
+    pub fn setSelectionRange(self ∈ browser.HTMLTextAreaElement, start ∈ 0..2^32-1, end ∈ 0..2^32-1, direction ∈ js.DOMString optional) () { host stmt "${self}.setSelectionRange(${start}, ${end}, ${direction})" }
 }
 
 module browser/HTMLTimeElement {
-    pub fn dateTime(self ∈ browser.HTMLTimeElement) (String) { host expr "${self}.dateTime" }
-    pub fn set_dateTime(self ∈ browser.HTMLTimeElement, value ∈ String) () { host stmt "${self}.dateTime = ${value}" }
+    pub fn dateTime(self ∈ browser.HTMLTimeElement) (js.DOMString) { host expr "${self}.dateTime" }
+    pub fn set_dateTime(self ∈ browser.HTMLTimeElement, value ∈ js.DOMString) () { host stmt "${self}.dateTime = ${value}" }
 }
 
 module browser/HTMLTitleElement {
-    pub fn text(self ∈ browser.HTMLTitleElement) (String) { host expr "${self}.text" }
-    pub fn set_text(self ∈ browser.HTMLTitleElement, value ∈ String) () { host stmt "${self}.text = ${value}" }
+    pub fn text(self ∈ browser.HTMLTitleElement) (js.DOMString) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.HTMLTitleElement, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
 }
 
 module browser/HTMLTrackElement {
-    pub fn kind(self ∈ browser.HTMLTrackElement) (String) { host expr "${self}.kind" }
-    pub fn set_kind(self ∈ browser.HTMLTrackElement, value ∈ String) () { host stmt "${self}.kind = ${value}" }
+    pub fn kind(self ∈ browser.HTMLTrackElement) (js.DOMString) { host expr "${self}.kind" }
+    pub fn set_kind(self ∈ browser.HTMLTrackElement, value ∈ js.DOMString) () { host stmt "${self}.kind = ${value}" }
     pub fn src(self ∈ browser.HTMLTrackElement) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.HTMLTrackElement, value ∈ String) () { host stmt "${self}.src = ${value}" }
-    pub fn srclang(self ∈ browser.HTMLTrackElement) (String) { host expr "${self}.srclang" }
-    pub fn set_srclang(self ∈ browser.HTMLTrackElement, value ∈ String) () { host stmt "${self}.srclang = ${value}" }
-    pub fn label(self ∈ browser.HTMLTrackElement) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.HTMLTrackElement, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_src(self ∈ browser.HTMLTrackElement, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
+    pub fn srclang(self ∈ browser.HTMLTrackElement) (js.DOMString) { host expr "${self}.srclang" }
+    pub fn set_srclang(self ∈ browser.HTMLTrackElement, value ∈ js.DOMString) () { host stmt "${self}.srclang = ${value}" }
+    pub fn label(self ∈ browser.HTMLTrackElement) (js.DOMString) { host expr "${self}.label" }
+    pub fn set_label(self ∈ browser.HTMLTrackElement, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
     pub fn default(self ∈ browser.HTMLTrackElement) (Bool) { host expr "${self}.default" }
     pub fn set_default(self ∈ browser.HTMLTrackElement, value ∈ Bool) () { host stmt "${self}.default = ${value}" }
     pub fn NONE() (0..0) pure { host expr "HTMLTrackElement.NONE" }
@@ -1601,8 +1601,8 @@ module browser/HTMLTrackElement {
 module browser/HTMLUListElement {
     pub fn compact(self ∈ browser.HTMLUListElement) (Bool) { host expr "${self}.compact" }
     pub fn set_compact(self ∈ browser.HTMLUListElement, value ∈ Bool) () { host stmt "${self}.compact = ${value}" }
-    pub fn type(self ∈ browser.HTMLUListElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.HTMLUListElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.HTMLUListElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.HTMLUListElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
 }
 
 module browser/HTMLVideoElement {
@@ -1613,7 +1613,7 @@ module browser/HTMLVideoElement {
     pub fn videoWidth(self ∈ browser.HTMLVideoElement) (0..2^32-1) { host expr "${self}.videoWidth" }
     pub fn videoHeight(self ∈ browser.HTMLVideoElement) (0..2^32-1) { host expr "${self}.videoHeight" }
     pub fn poster(self ∈ browser.HTMLVideoElement) (String) { host expr "${self}.poster" }
-    pub fn set_poster(self ∈ browser.HTMLVideoElement, value ∈ String) () { host stmt "${self}.poster = ${value}" }
+    pub fn set_poster(self ∈ browser.HTMLVideoElement, value ∈ js.DOMString) () { host stmt "${self}.poster = ${value}" }
     pub fn playsInline(self ∈ browser.HTMLVideoElement) (Bool) { host expr "${self}.playsInline" }
     pub fn set_playsInline(self ∈ browser.HTMLVideoElement, value ∈ Bool) () { host stmt "${self}.playsInline = ${value}" }
     pub fn getVideoPlaybackQuality(self ∈ browser.HTMLVideoElement) (browser.VideoPlaybackQuality) { host expr "${self}.getVideoPlaybackQuality()" }

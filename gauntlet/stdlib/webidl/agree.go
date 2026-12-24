@@ -112,7 +112,7 @@ func (pg *Page) is(s Set, t string) bool {
 			return a == "null"
 		case s.Ours == "prod()":
 			return a == "void" || a == "undefined"
-		case s.Ours == "string":
+		case s.Ours == "string" || s.Ours == "js.DOMString":
 			return a == "string" || a[0] == '"' || a[0] == '`' || pg.Defs[a] != nil && pg.Defs[a].Kind == "enum"
 		case s.Ours == "bool":
 			return a == "boolean" || a == "true" || a == "false"

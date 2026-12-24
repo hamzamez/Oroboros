@@ -285,15 +285,18 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		e.tagsOf[r] = tag
 	}
 	// A φ OF ONE HOST TYPE IS OF IT: the host's types of its arguments that have one, the rest a constant or an unselected slot's
-	// zero, which has none of its own (a host's result built by its error's test, its payload joined across the two arms)
+	// zero, which has none of its own (a host's result built by its error's test, its payload joined across the two arms). Of two that differ it is the
+	// greater, where one is among the other: a bytestring in one arm and a String the host answered in another are a bytestring.
 	ht, one := "", true
 	for _, v := range vs {
 		if d, ok := v.(dyn); ok {
 			if t, ok := e.hostTy[d.v]; ok {
-				if ht != "" && ht != t {
+				switch {
+				case ht == "" || !PlantJoinOfTwoTextsForgotten && e.tg.Subsumes(ht, t):
+					ht = t
+				case ht != t && (PlantJoinOfTwoTextsForgotten || !e.tg.Subsumes(t, ht)):
 					one = false
 				}
-				ht = t
 			}
 		}
 	}
@@ -315,6 +318,9 @@ func tables(vs []Val) []Val {
 	}
 	return out
 }
+
+// PlantJoinOfTwoTextsForgotten joins a String and a bytestring as of no set known, as before: a String was claimed of it unasked, and the verifier refused it (TestNoProgramOfHostCallsReachesTheVerifier).
+var PlantJoinOfTwoTextsForgotten bool
 
 // besideTable is what a join of arms one of which is a table makes of an arm that is none (a run-time value aside, a table's
 // column): where only a literal's element shape is asked, a variadic's list of the host's empty interface

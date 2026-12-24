@@ -7,9 +7,9 @@ module browser/FileSystem {
 
 module browser/FileSystemDirectoryEntry {
     pub fn createReader(self ∈ browser.FileSystemDirectoryEntry) (browser.FileSystemDirectoryReader) { host expr "${self}.createReader()" }
-    pub fn getFile(self ∈ browser.FileSystemDirectoryEntry, path ∈ String optional, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getFile(${path}, ${options}, ${successCallback}, ${errorCallback})" }
+    pub fn getFile(self ∈ browser.FileSystemDirectoryEntry, path ∈ js.DOMString optional, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getFile(${path}, ${options}, ${successCallback}, ${errorCallback})" }
     pub fn getFile_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getFile(null, ${options}, ${successCallback}, ${errorCallback})" }
-    pub fn getDirectory(self ∈ browser.FileSystemDirectoryEntry, path ∈ String optional, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getDirectory(${path}, ${options}, ${successCallback}, ${errorCallback})" }
+    pub fn getDirectory(self ∈ browser.FileSystemDirectoryEntry, path ∈ js.DOMString optional, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getDirectory(${path}, ${options}, ${successCallback}, ${errorCallback})" }
     pub fn getDirectory_null(self ∈ browser.FileSystemDirectoryEntry, options ∈ browser.FileSystemFlags optional, successCallback ∈ browser.FileSystemEntryCallback optional, errorCallback ∈ browser.ErrorCallback optional) () { host stmt "${self}.getDirectory(null, ${options}, ${successCallback}, ${errorCallback})" }
 }
 

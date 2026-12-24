@@ -1,12 +1,9 @@
 // JavaScript's operators and global functions, under their own names.
 //
-//   (use js)
-//   (js.+ x y)   (js.=== a b)   (js.?? a b)   (js.** x 2)   (js.typeof v)
+//   use js        js.typeof(v)   js.`===`(a, b)   js.`??`(a, b)   js.`>>`(a, 1)
 //
-// Note what is NOT here compared to Go's builtin.oro: no type suffixes. JS has
-// one number type and untyped containers, so `js.at` indexes anything and
-// `js.+` adds anything. The suffix explosion in the Go target was OUR type
-// table showing through; here there is nothing left for it to show.
+// Compared to Go's builtin.oro there are no type suffixes. JavaScript has one number
+// type and untyped containers, so `js.at` indexes anything and js.`+` adds anything.
 // ═══ HOW WIDE A SHIFT IS EXACT HERE
 //
 // `x / 2^k` on a SIGNED value is not a shift -- truncation toward zero needs
@@ -36,6 +33,14 @@ module js {
     // type is the word (integers-boundary §5): `Int` is ℤ, and no host
     // function takes all of it
     pub set Word = -9007199254740991..2^53-1
+    // JavaScript's string, by the name WebIDL has for it (ADR 0281): what a page, an event, a file or JSON answers may hold half a character, "😀"[0], which is no text of ours. `text` is it with each half
+    // on its own U+FFFD, the Encoding Standard's own answer for one, and the identity on every text; `valid` whether it was one (ECMA-262 §22.1.3.32, §22.1.3.10).
+    pub set DOMString = host "string"
+    axiom DOMString ⊆ Shared
+    pub fn text(s ∈ DOMString) (String) pure { host expr "${s}.toWellFormed()" }
+    pub fn valid(s ∈ DOMString) (Bool) pure { host expr "${s}.isWellFormed()" }
+    // Δ at it: `===` compares unit by unit
+    pub fn eq_DOMString(a ∈ DOMString, b ∈ DOMString) (Bool) pure { host expr "(${a} === ${b})" }
     // what a host call throws: a TypeError, a page's DOMException and every other is one (ECMA-262 20.5), its name saying which
     pub set Error = host "Error"
     // ---- THE CRASH (spec/errors.md §8, §9): crash : E → 0, ending the process
@@ -47,7 +52,7 @@ module js {
     //
     // Not laziness. JavaScript has ONE number type; our language has two, `int`
     // and `f64`, because that is what an integer and a float LITERAL type as.
-    // Declaring `js.+` on either would make `(js.+ i 1.5)` an error the host
+    // Declaring js.`+` on either would make js.`+`(i, 1.5) an error the host
     // does not have; declaring both would reintroduce Go's suffix split for a
     // reason belonging entirely to us. `any` demands nothing, so ONE name
     // serves — at the price of no numeric checking on this target at all.
@@ -58,7 +63,7 @@ module js {
     // PRICE and not in answer, which is what keeps it Tier 1.
     pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
     // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where `===` computes it: a string
-    // is its UTF-16, injective on Σ* (a scalar has one encoding), and a Boolean
+    // is its UTF-16, injective on Σ* (a scalar has one encoding) and the word itself on U*, and a Boolean
     // is one of two values. A table's or a map's `===` is the reference's, no
     // diagonal of their values, so theirs is the language's term (lib/eq).
     // Stated in realize.oro.
@@ -72,7 +77,7 @@ module js {
     // `fatal` rejects exactly what Table 3-7 rejects (overlongs, surrogates, past
     // U+10FFFF, a truncated sequence).
     pub fn utf8_valid(b ∈ Array(0..255)) (Bool) pure {
-        host expr "(() => { try { new TextDecoder(\"utf-8\", { fatal: true }).decode(Uint8Array.from(${b})); return true; } catch (e) { return false; } })()"
+        host expr "((b) => { try { oro_strict.decode(b); return true; } catch (e) { return false; } })(${b})" import "let oro_strict = new TextDecoder(\"utf-8\", { fatal: true });"
     }
     // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): exact, a String holding no lone
     // surrogate, which TextEncoder would replace. A Uint8Array, a byte table's
@@ -83,16 +88,18 @@ module js {
     // d = e⁻¹ : V → Σ*: the decode, exact on V. `ignoreBOM`, because a leading
     // U+FEFF is a scalar of the text, which the decoder otherwise drops.
     pub fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
-        host expr "new TextDecoder(\"utf-8\", { ignoreBOM: true }).decode(Uint8Array.from(${b}))"
+        host expr "oro_utf8.decode(${b})" import "let oro_utf8 = new TextDecoder(\"utf-8\", { ignoreBOM: true });"
     }
 
     // η : Scalar → Scalar*, the generator injection — the string of one scalar.
     // ι : (B₇)* ↪ Σ*, ASCII's inclusion (ADR 0095, strings.md §10): the word
     // b[lo, lo+n) of scalars below 128 as text. UTF-8 is the identity there, so
-    // the platform's UTF-8 decode of the bytes is exact. A byte table may be a
-    // typed array or not, so it is taken as one, as os's decode does.
+    // the platform's UTF-8 decode of the bytes is exact.
+    //
+    // THE BYTES ARE NOT COPIED, and one decoder serves them all: a table of a byte's set is a `Uint8Array` (js.oro's `repr`), which a decoder reads as it is,
+    // and a decode that is no stream leaves nothing behind it (jsbytes-2026-12-24: 1000 bytes 1,221 ns with a copy and a new decoder, 285 without).
     pub fn ascii(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) pure where lo + n <= len(b) {
-        host expr "new TextDecoder().decode(Uint8Array.from(${b}.slice(${lo}, (${lo}) + (${n}))))"
+        host expr "oro_utf8.decode(${b}.subarray(${lo}, (${lo}) + (${n})))" import "let oro_utf8 = new TextDecoder(\"utf-8\", { ignoreBOM: true });"
     }
     // `fromCodePoint` and NOT `fromCharCode`, which takes a UTF-16 code unit and
     // would truncate every scalar above the BMP.
@@ -168,8 +175,8 @@ module js {
     // target learns that JavaScript is different.
     //
     // `Math.trunc` and not `| 0`: the bitwise form coerces to int32 and would
-    // silently wrap every value past 2^31, which is well inside ADR 0012's
-    // window. Exact for every integer the window admits.
+    // silently wrap every value past 2^31, well inside
+    // the word (ADR 0026). Exact for every integer of the word.
     // The trailing `+ 0` is NEGATIVE ZERO, and it is not a nicety. `Math.trunc`
     // and `%` both yield `-0` on this host whenever the true result is zero and
     // the dividend is negative -- `-1 / 2` is `-0`, `-2 % 2` is `-0` -- where Go,
@@ -313,18 +320,22 @@ module js {
 
     // ---- operators that are keywords
     pub fn typeof(a ∈ Any) (String) pure { host expr "typeof ${a}" }
+    // A VALUE ASKED WHAT IT IS, for the three kinds no interface has: itself, or none of it. `Number(v)` and `String(v)` ask nothing, they make one.
+    pub fn as_text(v ∈ Any) (Option(DOMString)) pure { host expr "((v) => typeof v === \"string\" ? v : null)(${v})" }
+    pub fn as_number(v ∈ Any) (Option(number)) pure { host expr "((v) => typeof v === \"number\" ? v : null)(${v})" }
+    pub fn as_boolean(v ∈ Any) (Option(Bool)) pure { host expr "((v) => typeof v === \"boolean\" ? v : null)(${v})" }
     pub fn instanceof(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} instanceof ${b}" }
-    pub fn in(a ∈ String, b ∈ Any) (Bool) pure { host expr "${a} in ${b}" }
+    pub fn in(a ∈ DOMString, b ∈ Any) (Bool) pure { host expr "${a} in ${b}" }
     pub fn void(a ∈ Any) (Any) pure { host expr "void ${a}" }
     // `delete` mutates, so it is not pure; its value is the object.
-    pub fn delete(a ∈ Any, b ∈ String) (Any) { host stmt "delete ${a}[${b}]" }
+    pub fn delete(a ∈ Any, b ∈ DOMString) (Any) { host stmt "delete ${a}[${b}]" }
 
     // ---- global functions
-    pub fn parseInt(a ∈ String) (Any) pure { host expr "parseInt(${a})" }
-    pub fn parseFloat(a ∈ String) (Any) pure { host expr "parseFloat(${a})" }
+    pub fn parseInt(a ∈ DOMString) (Any) pure { host expr "parseInt(${a})" }
+    pub fn parseFloat(a ∈ DOMString) (Any) pure { host expr "parseFloat(${a})" }
     pub fn isNaN(a ∈ Any) (Bool) pure { host expr "isNaN(${a})" } // of what Number makes of it; Number.isNaN converts nothing
     pub fn isFinite(a ∈ Any) (Bool) pure { host expr "isFinite(${a})" }
-    pub fn String(a ∈ Any) (String) pure { host expr "String(${a})" }
+    pub fn String(a ∈ Any) (DOMString) pure { host expr "String(${a})" }
     // String at a number: its shortest digits in ECMA-262's notation (Number::toString), `"0"` for −0, a value F64 does not tell from 0
     pub fn numeral(a ∈ number) (String) pure { host expr "String(${a})" }
     pub fn Number(a ∈ Any) (Any) pure { host expr "Number(${a})" }
@@ -347,8 +358,8 @@ module js {
     // direction: the two hosts spell the operation identically and disagree
     // about whether it preserves a length.
     pub fn `set`(a ∈ Any, b ∈ Any, c ∈ Any) (Any) { host stmt "${a}[${b}] = ${c}" }
-    pub fn get(a ∈ Any, b ∈ String) (Any) pure { host expr "${a}[${b}]" }
-    pub fn put(a ∈ Any, b ∈ String, c ∈ Any) (Any) { host stmt "${a}[${b}] = ${c}" }
+    pub fn get(a ∈ Any, b ∈ DOMString) (Any) pure { host expr "${a}[${b}]" }
+    pub fn put(a ∈ Any, b ∈ DOMString, c ∈ Any) (Any) { host stmt "${a}[${b}] = ${c}" }
     pub fn len(a ∈ Any) (Any) pure { host expr "${a}.length" }
     // `new Array(n)` and the typed arrays ARE n long. Declared as a postcondition
     // even though every argument here is typed `any` — which is exactly why the

@@ -170,9 +170,9 @@ func TestAnArgumentLeftOutIsOptional(t *testing.T) {
 			}
 		}
 	}
-	const whole = "open(self ∈ browser.N, url ∈ String optional, at ∈ 0..2^32-1 optional) ()"
-	has(written(), whole, "say(self ∈ browser.N, a ∈ String, b ∈ String optional) ()", "new(of ∈ String optional) (browser.S)")
-	has(written("N.open2"), "open(self ∈ browser.N, url ∈ String optional) ()", "open2(self ∈ browser.N, url ∈ String, at ∈ 0..2^32-1) ()")
+	const whole = "open(self ∈ browser.N, url ∈ js.DOMString optional, at ∈ 0..2^32-1 optional) ()"
+	has(written(), whole, "say(self ∈ browser.N, a ∈ js.DOMString, b ∈ js.DOMString optional) ()", "new(of ∈ js.DOMString optional) (browser.S)")
+	has(written("N.open2"), "open(self ∈ browser.N, url ∈ js.DOMString optional) ()", "open2(self ∈ browser.N, url ∈ js.DOMString, at ∈ 0..2^32-1) ()")
 	PlantArgumentsNumbered = true
 	got := written()
 	PlantArgumentsNumbered = false

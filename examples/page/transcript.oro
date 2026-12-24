@@ -37,7 +37,7 @@ fn clock(t ∈ js.number) (String) {
 
 fn line(film ∈ browser.HTMLMediaElement, list ∈ browser.Element, c ∈ browser.VTTCue) () {
     li = document.createElement("li")
-    text = case Node.textContent(VTTCue.getCueAsHTML(c)) { 'some(s) -> s; 'none -> "" }
+    text = case Node.textContent(VTTCue.getCueAsHTML(c)) { 'some(s) -> js.text(s); 'none -> "" }
     Node.set_textContent(li, clock(TextTrackCue.startTime(c)) ++ " " ++ text)
     EventTarget.addEventListener(li, "click", fn(_) { HTMLMediaElement.set_currentTime(film, TextTrackCue.startTime(c)) })
     ignore(Node.appendChild(list, li))

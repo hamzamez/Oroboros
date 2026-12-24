@@ -1,7 +1,7 @@
 // A page's own marks and the times between them. measure of a mark there is not throws, and so does a mark named as one of the browser's own,
 // navigationStart; only a wrong program writes either.
 module browser/PerformanceMark {
-    pub fn new(markName ∈ String, markOptions ∈ browser.PerformanceMarkOptions optional) (browser.PerformanceMark) { host expr "new PerformanceMark(${markName}, ${markOptions})" }
+    pub fn new(markName ∈ js.DOMString, markOptions ∈ browser.PerformanceMarkOptions optional) (browser.PerformanceMark) { host expr "new PerformanceMark(${markName}, ${markOptions})" }
     pub fn detail(self ∈ browser.PerformanceMark) (browser.Value) { host expr "${self}.detail" }
 }
 
@@ -22,12 +22,12 @@ module browser/PerformanceMeasureOptions {
     pub fn detail(self ∈ browser.PerformanceMeasureOptions) (Option(browser.Value)) { host expr "(${self}.detail ?? null)" }
     pub fn set_detail(self ∈ browser.PerformanceMeasureOptions, value ∈ browser.Value) () { host stmt "${self}.detail = ${value}" }
     pub fn start(self ∈ browser.PerformanceMeasureOptions) (Option(browser.Value)) { host expr "(${self}.start ?? null)" }
-    pub fn set_start(self ∈ browser.PerformanceMeasureOptions, value ∈ String) () { host stmt "${self}.start = ${value}" }
+    pub fn set_start(self ∈ browser.PerformanceMeasureOptions, value ∈ js.DOMString) () { host stmt "${self}.start = ${value}" }
     pub fn set_start_F64(self ∈ browser.PerformanceMeasureOptions, value ∈ F64) () { host stmt "${self}.start = ${value}" }
     pub fn duration(self ∈ browser.PerformanceMeasureOptions) (Option(F64)) { host expr "(${self}.duration ?? null)" }
     pub fn set_duration(self ∈ browser.PerformanceMeasureOptions, value ∈ F64) () { host stmt "${self}.duration = ${value}" }
     pub fn end(self ∈ browser.PerformanceMeasureOptions) (Option(browser.Value)) { host expr "(${self}.end ?? null)" }
-    pub fn set_end(self ∈ browser.PerformanceMeasureOptions, value ∈ String) () { host stmt "${self}.end = ${value}" }
+    pub fn set_end(self ∈ browser.PerformanceMeasureOptions, value ∈ js.DOMString) () { host stmt "${self}.end = ${value}" }
     pub fn set_end_F64(self ∈ browser.PerformanceMeasureOptions, value ∈ F64) () { host stmt "${self}.end = ${value}" }
 }
 

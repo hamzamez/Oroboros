@@ -5,7 +5,7 @@ module browser/PushEncryptionKeyName {
 }
 
 module browser/PushManager {
-    pub fn supportedContentEncodings() (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(typeof PushManager === \"undefined\" ? null : PushManager.supportedContentEncodings)" }
+    pub fn supportedContentEncodings() (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(typeof PushManager === \"undefined\" ? null : PushManager.supportedContentEncodings)" }
     pub fn subscribe(self ∈ browser.PushManager, options ∈ browser.PushSubscriptionOptionsInit optional) (browser.Promise(browser.PushSubscription)) { host expr "${self}.subscribe(${options})" }
     pub fn getSubscription(self ∈ browser.PushManager) (browser.Promise(browser.Value)) { host expr "${self}.getSubscription()" }
     pub fn permissionState(self ∈ browser.PushManager, options ∈ browser.PushSubscriptionOptionsInit optional) (browser.Promise(browser.PermissionState)) { host expr "${self}.permissionState(${options})" }
@@ -23,7 +23,7 @@ module browser/PushSubscription {
 module browser/PushSubscriptionJSON {
     pub fn new() (browser.PushSubscriptionJSON) { host expr "({})" }
     pub fn endpoint(self ∈ browser.PushSubscriptionJSON) (Option(String)) { host expr "(${self}.endpoint ?? null)" }
-    pub fn set_endpoint(self ∈ browser.PushSubscriptionJSON, value ∈ String) () { host stmt "${self}.endpoint = ${value}" }
+    pub fn set_endpoint(self ∈ browser.PushSubscriptionJSON, value ∈ js.DOMString) () { host stmt "${self}.endpoint = ${value}" }
     pub fn expirationTime(self ∈ browser.PushSubscriptionJSON) (Option(0..2^53-1)) { host expr "(${self}.expirationTime ?? null)" }
     pub fn set_expirationTime(self ∈ browser.PushSubscriptionJSON, value ∈ 0..2^53-1) () { host stmt "${self}.expirationTime = ${value}" }
     pub fn set_expirationTime_null(self ∈ browser.PushSubscriptionJSON) () { host stmt "${self}.expirationTime = null" }
@@ -34,9 +34,9 @@ module browser/PushSubscriptionJSON {
 module browser/PushSubscriptionKeys {
     pub fn new() (browser.PushSubscriptionKeys) { host expr "({})" }
     pub fn p256dh(self ∈ browser.PushSubscriptionKeys) (Option(String)) { host expr "(${self}.p256dh ?? null)" }
-    pub fn set_p256dh(self ∈ browser.PushSubscriptionKeys, value ∈ String) () { host stmt "${self}.p256dh = ${value}" }
+    pub fn set_p256dh(self ∈ browser.PushSubscriptionKeys, value ∈ js.DOMString) () { host stmt "${self}.p256dh = ${value}" }
     pub fn auth(self ∈ browser.PushSubscriptionKeys) (Option(String)) { host expr "(${self}.auth ?? null)" }
-    pub fn set_auth(self ∈ browser.PushSubscriptionKeys, value ∈ String) () { host stmt "${self}.auth = ${value}" }
+    pub fn set_auth(self ∈ browser.PushSubscriptionKeys, value ∈ js.DOMString) () { host stmt "${self}.auth = ${value}" }
 }
 
 module browser/PushSubscriptionOptions {
@@ -50,7 +50,7 @@ module browser/PushSubscriptionOptionsInit {
     pub fn set_userVisibleOnly(self ∈ browser.PushSubscriptionOptionsInit, value ∈ Bool) () { host stmt "${self}.userVisibleOnly = ${value}" }
     pub fn applicationServerKey(self ∈ browser.PushSubscriptionOptionsInit) (Option(browser.Value)) { host expr "(${self}.applicationServerKey ?? null)" }
     pub fn set_applicationServerKey(self ∈ browser.PushSubscriptionOptionsInit, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.applicationServerKey = ${value}" }
-    pub fn set_applicationServerKey_String(self ∈ browser.PushSubscriptionOptionsInit, value ∈ String) () { host stmt "${self}.applicationServerKey = ${value}" }
+    pub fn set_applicationServerKey_String(self ∈ browser.PushSubscriptionOptionsInit, value ∈ js.DOMString) () { host stmt "${self}.applicationServerKey = ${value}" }
     pub fn set_applicationServerKey_null(self ∈ browser.PushSubscriptionOptionsInit) () { host stmt "${self}.applicationServerKey = null" }
 }
 

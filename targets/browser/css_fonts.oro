@@ -1,12 +1,12 @@
 module browser/CSSFontFeatureValuesRule {
-    pub fn fontFamily(self ∈ browser.CSSFontFeatureValuesRule) (String) { host expr "${self}.fontFamily" }
-    pub fn set_fontFamily(self ∈ browser.CSSFontFeatureValuesRule, value ∈ String) () { host stmt "${self}.fontFamily = ${value}" }
+    pub fn fontFamily(self ∈ browser.CSSFontFeatureValuesRule) (js.DOMString) { host expr "${self}.fontFamily" }
+    pub fn set_fontFamily(self ∈ browser.CSSFontFeatureValuesRule, value ∈ js.DOMString) () { host stmt "${self}.fontFamily = ${value}" }
 }
 
 module browser/CSSFontPaletteValuesRule {
-    pub fn name(self ∈ browser.CSSFontPaletteValuesRule) (String) { host expr "${self}.name" }
-    pub fn fontFamily(self ∈ browser.CSSFontPaletteValuesRule) (String) { host expr "${self}.fontFamily" }
-    pub fn basePalette(self ∈ browser.CSSFontPaletteValuesRule) (String) { host expr "${self}.basePalette" }
-    pub fn overrideColors(self ∈ browser.CSSFontPaletteValuesRule) (String) { host expr "${self}.overrideColors" }
+    pub fn name(self ∈ browser.CSSFontPaletteValuesRule) (js.DOMString) { host expr "${self}.name" }
+    pub fn fontFamily(self ∈ browser.CSSFontPaletteValuesRule) (js.DOMString) { host expr "${self}.fontFamily" }
+    pub fn basePalette(self ∈ browser.CSSFontPaletteValuesRule) (js.DOMString) { host expr "${self}.basePalette" }
+    pub fn overrideColors(self ∈ browser.CSSFontPaletteValuesRule) (js.DOMString) { host expr "${self}.overrideColors" }
 }
 

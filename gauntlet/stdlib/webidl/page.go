@@ -261,7 +261,7 @@ func uses(body string) string {
 
 // below says every member of a is one of b.
 func (pg *Page) below(a, b Set) bool {
-	if a.J == b.J || b.J == "browser.Value" || b.J == "String" && pg.Defs[strings.TrimPrefix(a.J, "browser.")] != nil && pg.Defs[strings.TrimPrefix(a.J, "browser.")].Kind == "enum" {
+	if a.J == b.J || b.J == "browser.Value" || (b.J == "String" || b.J == "js.DOMString") && pg.Defs[strings.TrimPrefix(a.J, "browser.")] != nil && pg.Defs[strings.TrimPrefix(a.J, "browser.")].Kind == "enum" {
 		return a.Null == b.Null || b.Null
 	}
 	for x := pg.Defs[strings.TrimPrefix(a.J, "browser.")]; x != nil && x.Parent != ""; x = pg.Defs[x.Parent] {

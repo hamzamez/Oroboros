@@ -114,7 +114,7 @@ func selectBigSeen(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, cl
 	if len(fs) != f.NV() {
 		fs = analyse(tg, f)
 	}
-	g := &bigs{tg: tg, f: f, fs: fs, sLo: ei(tg.Word.Lo), sHi: ei(tg.Word.Hi),
+	g := &bigs{tg: tg, f: f, lists: listsOfAny(tg, f), fs: fs, sLo: ei(tg.Word.Lo), sHi: ei(tg.Word.Hi),
 		root: names{}, b: map[V]bool{}, dem: map[V]bool{}, spared: map[V]bool{}, bits: bits, closed: closed}
 	if bits > 0 {
 		g.fit = "big-fit"
@@ -186,6 +186,7 @@ func selectBigSeen(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, cl
 }
 
 type bigs struct {
+	lists    map[V]bool // the lists of variadic calls at any (exact.go)
 	tg       *emit.Target
 	f        *Func
 	closed   bool // a closed term held exactly is its constant (selectBig)
@@ -1720,11 +1721,8 @@ func (g *bigs) stmt(s *Stmt) {
 			// is a pair, is its decimal string, `pair-box` on the digits (ADR
 			// 0083): held exactly it is the same string, `big-box`, since a
 			// representation changes no value (ADR 0083's L1; ADR 0151)
-			case g.isB(a) && g.tg.Word.Pair && !PlantPairSinks && g.fs[a].v.within(ep{}, u64Max) &&
-				(ty == "any" || ty == "Any" || p.Kind == "stmt" && ty == ""):
-				box := g.fresh(g.tg.Prims.At("big-box").Result)
-				g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-box", Args: []V{a}, Res: []V{box}})
-				s.Args[j] = box
+			case g.boxedAtAny(a) && atAny(p, j):
+				s.Args[j] = g.box(a)
 			default:
 				// §6's DECLARED POSITION, once (rows.go)
 				s.Args[j] = declared(g, a, ty, what)
@@ -1772,7 +1770,10 @@ func (g *bigs) stmt(s *Stmt) {
 		// Every other position is the word's: an index, a stored value, a size,
 		// a key, a table's element.
 		for k, a := range s.Args {
-			if g.integer(a) {
+			switch {
+			case s.Op == OArray && len(s.Res) == 1 && g.lists[s.Res[0]]:
+				s.Args[k] = g.entryOfList(a, k)
+			case g.integer(a):
 				s.Args[k] = g.word(a, "an operand of "+s.Op.String())
 			}
 		}
@@ -1818,6 +1819,10 @@ func (g *bigs) tableStmt(s *Stmt) {
 		}
 	case OArray:
 		for k, a := range s.Args {
+			if g.lists[s.Res[0]] {
+				s.Args[k] = g.entryOfList(a, k)
+				continue
+			}
 			s.Args[k] = g.widen(a, "a table's element")
 		}
 	case OTabulate:
@@ -1829,6 +1834,25 @@ func (g *bigs) tableStmt(s *Stmt) {
 		return
 	}
 	g.stmts = append(g.stmts, *s)
+}
+
+// boxedAtAny says a value held exactly is one of U on a target whose U is a pair, which at a host's any is its decimal string.
+func (g *bigs) boxedAtAny(a V) bool {
+	return g.isB(a) && g.tg.Word.Pair && !PlantPairSinks && g.fs[a].v.within(ep{}, u64Max)
+}
+
+// entryOfList is entry k of a variadic call's list at any.
+func (g *bigs) entryOfList(a V, k int) V {
+	if g.boxedAtAny(a) {
+		return g.box(a)
+	}
+	return declared(g, a, "any", fmt.Sprintf("entry %d of a list", k+1))
+}
+
+func (g *bigs) box(a V) V {
+	box := g.fresh(g.tg.Prims.At("big-box").Result)
+	g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-box", Args: []V{a}, Res: []V{box}})
+	return box
 }
 
 // globalInZ is a table of constants whose class is held exactly: the same integers, each widened into ℤ, in a table made where it is read (ztable.go,

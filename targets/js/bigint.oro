@@ -24,23 +24,21 @@
 // A KNOWN COST: bigarith-2026-08-28 measured V8's `BigInt` losing to a bitwise
 // limb form up to about 100 limbs and winning above it, because `BigInt` is C++
 // with real 64-bit limbs and JS has no 64x64->128 multiply at all. So this is
-// the RIGHT choice for large values and the wrong one for the small ones
-// precision integers actually reach -- and that is a THRESHOLD, which is a thing
-// a target declares. Not declared yet: the fixed-limb rung is not built.
+// the right choice for large values and the wrong one for the small ones
+// precision integers mostly reach: a threshold, which this target does not state.
 // ═══ HOW THIS TARGET STORES A BOUNDED BIG VALUE
 //
-// A range is SEMANTICS -- `(int 0 (pow 2 1300))` says the value is a
+// A range is SEMANTICS -- `0..2^1300` says the value is a
 // mathematical integer in that interval, which is true on every target and is
 // what a programmer is taught. How it is STORED is this file's business,
-// exactly as `int-repr` decides one rung down that 0..255 is a `[]byte` on Go
-// and a `short[]` on the JVM.
+// exactly as `repr` decides one rung down that a table of 0..255 is a `[]byte` on
+// Go and a `Uint8Array` here.
 //
 // `BigInt`, and this is where the SHAPE of a declaration was costing the most:
 // 200! is 530,870 ns in limbs against 6,886 through `BigInt`, a factor of 77
 // for the same computation. `BigInt` is C++ with real 64-bit limbs, and V8 has
-// no 64x64 multiply to offer a library written in this language -- ours are
-// 24-bit with `/` for the carry, because ADR 0012 forces 2W < 53 and bitwise
-// operators are Tier 2. This host is unlikely ever to prefer ours.
+// no 64x64 multiply to offer a library written in this language: its
+// own are 24-bit, a product of two and its carry being below 2^53.
 repr big host
 
 // JavaScript has one number type and this is the second one. It is written for

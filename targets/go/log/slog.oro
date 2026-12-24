@@ -123,51 +123,51 @@ module go/log/slog {
         host expr "slog.NewRecord(${t}, ${level}, ${msg}, uintptr(${pc}))" import "log/slog"
     }
     pub fn With(args ∈ Array(go.Value)) (`go/log/slog`.Logger) variadic ensure args' == args { host expr "slog.With(${args}...)" import "log/slog" }
-    pub fn Debug(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Debug(${msg}, ${args}...)" import "log/slog" }
-    pub fn Info(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Info(${msg}, ${args}...)" import "log/slog" }
-    pub fn Warn(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Warn(${msg}, ${args}...)" import "log/slog" }
-    pub fn Error(msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "slog.Error(${msg}, ${args}...)" import "log/slog" }
-    pub fn DebugContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+    pub fn Debug(msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "slog.Debug(${msg}, ${args}...)" import "log/slog" }
+    pub fn Info(msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "slog.Info(${msg}, ${args}...)" import "log/slog" }
+    pub fn Warn(msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "slog.Warn(${msg}, ${args}...)" import "log/slog" }
+    pub fn Error(msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "slog.Error(${msg}, ${args}...)" import "log/slog" }
+    pub fn DebugContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
         host stmt "slog.DebugContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
     }
-    pub fn InfoContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+    pub fn InfoContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
         host stmt "slog.InfoContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
     }
-    pub fn WarnContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+    pub fn WarnContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
         host stmt "slog.WarnContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
     }
-    pub fn ErrorContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+    pub fn ErrorContext(ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
         host stmt "slog.ErrorContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
     }
-    pub fn Log(ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+    pub fn Log(ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
         host stmt "slog.Log(${ctx}, ${level}, ${msg}, ${args}...)" import "log/slog"
     }
-    pub fn LogAttrs(ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) (Any) variadic ensure attrs' == attrs && attrs' ↦ _ {
+    pub fn LogAttrs(ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) () variadic ensure attrs' == attrs && attrs' ↦ _ {
         host stmt "slog.LogAttrs(${ctx}, ${level}, ${msg}, ${attrs}...)" import "log/slog"
     }
 
     module Logger {
         use result
-        pub fn Debug(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Debug(${msg}, ${args}...)" import "log/slog" }
-        pub fn Info(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Info(${msg}, ${args}...)" import "log/slog" }
-        pub fn Warn(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Warn(${msg}, ${args}...)" import "log/slog" }
-        pub fn Error(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Error(${msg}, ${args}...)" import "log/slog" }
-        pub fn DebugContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        pub fn Debug(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Debug(${msg}, ${args}...)" import "log/slog" }
+        pub fn Info(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Info(${msg}, ${args}...)" import "log/slog" }
+        pub fn Warn(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Warn(${msg}, ${args}...)" import "log/slog" }
+        pub fn Error(self ∈ `go/log/slog`.Logger, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ { host stmt "${self}.Error(${msg}, ${args}...)" import "log/slog" }
+        pub fn DebugContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
             host stmt "${self}.DebugContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
         }
-        pub fn InfoContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        pub fn InfoContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
             host stmt "${self}.InfoContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
         }
-        pub fn WarnContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        pub fn WarnContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
             host stmt "${self}.WarnContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
         }
-        pub fn ErrorContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        pub fn ErrorContext(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
             host stmt "${self}.ErrorContext(${ctx}, ${msg}, ${args}...)" import "log/slog"
         }
-        pub fn Log(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, args ∈ Array(go.Value)) (Any) variadic ensure args' == args && args' ↦ _ {
+        pub fn Log(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, args ∈ Array(go.Value)) () variadic ensure args' == args && args' ↦ _ {
             host stmt "${self}.Log(${ctx}, ${level}, ${msg}, ${args}...)" import "log/slog"
         }
-        pub fn LogAttrs(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) (Any) variadic ensure attrs' == attrs && attrs' ↦ _ {
+        pub fn LogAttrs(self ∈ `go/log/slog`.Logger, ctx ∈ `go/context`.Context, level ∈ `go/log/slog`.Level, msg ∈ bytestring, attrs ∈ Array(`go/log/slog`.Attr)) () variadic ensure attrs' == attrs && attrs' ↦ _ {
             host stmt "${self}.LogAttrs(${ctx}, ${level}, ${msg}, ${attrs}...)" import "log/slog"
         }
         // a logger whose every record begins with these attributes, and one whose keys from here on are under a name
@@ -293,8 +293,8 @@ module go/log/slog {
     pub fn RefOf(r ∈ Record) (RecordRef) { host expr "func(r slog.Record) *slog.Record { return &r }(${r}.Clone())" import "log/slog" }
     pub fn RecordOf(r ∈ RecordRef) (Record) pure { host expr "${r}.Clone()" }
     module Record {
-        pub fn Add(self ∈ RecordRef, args ∈ Array(go.Value)) (Any) variadic ensure args' == args { host stmt "${self}.Add(${args}...)" import "log/slog" }
-        pub fn AddAttrs(self ∈ RecordRef, attrs ∈ Array(`go/log/slog`.Attr)) (Any) variadic ensure attrs' == attrs { host stmt "${self}.AddAttrs(${attrs}...)" import "log/slog" }
+        pub fn Add(self ∈ RecordRef, args ∈ Array(go.Value)) () variadic ensure args' == args { host stmt "${self}.Add(${args}...)" import "log/slog" }
+        pub fn AddAttrs(self ∈ RecordRef, attrs ∈ Array(`go/log/slog`.Attr)) () variadic ensure attrs' == attrs { host stmt "${self}.AddAttrs(${attrs}...)" import "log/slog" }
         // each attribute in turn, until f says there is no more wanted
         pub fn Attrs(self ∈ `go/log/slog`.Record, f ∈ AttrPred) (Any) ensure f' ↦ _ { host stmt "${self}.Attrs(${f})" import "log/slog" }
         pub fn NumAttrs(self ∈ `go/log/slog`.Record) (0..2^63-1) pure { host expr "${self}.NumAttrs()" import "log/slog" }

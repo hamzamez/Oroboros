@@ -31,7 +31,7 @@ module browser/CheckVisibilityOptions {
 }
 
 module browser/MediaQueryList {
-    pub fn media(self ∈ browser.MediaQueryList) (String) { host expr "${self}.media" }
+    pub fn media(self ∈ browser.MediaQueryList) (js.DOMString) { host expr "${self}.media" }
     pub fn matches(self ∈ browser.MediaQueryList) (Bool) { host expr "${self}.matches" }
     pub fn addListener(self ∈ browser.MediaQueryList, callback ∈ browser.EventListener) () { host stmt "${self}.addListener(${callback})" }
     pub fn addListener_null(self ∈ browser.MediaQueryList) () { host stmt "${self}.addListener(null)" }
@@ -40,15 +40,15 @@ module browser/MediaQueryList {
 }
 
 module browser/MediaQueryListEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.MediaQueryListEventInit optional) (browser.MediaQueryListEvent) { host expr "new MediaQueryListEvent(${type}, ${eventInitDict})" }
-    pub fn media(self ∈ browser.MediaQueryListEvent) (String) { host expr "${self}.media" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.MediaQueryListEventInit optional) (browser.MediaQueryListEvent) { host expr "new MediaQueryListEvent(${type}, ${eventInitDict})" }
+    pub fn media(self ∈ browser.MediaQueryListEvent) (js.DOMString) { host expr "${self}.media" }
     pub fn matches(self ∈ browser.MediaQueryListEvent) (Bool) { host expr "${self}.matches" }
 }
 
 module browser/MediaQueryListEventInit {
     pub fn new() (browser.MediaQueryListEventInit) { host expr "({})" }
-    pub fn media(self ∈ browser.MediaQueryListEventInit) (Option(String)) { host expr "(${self}.media ?? null)" }
-    pub fn set_media(self ∈ browser.MediaQueryListEventInit, value ∈ String) () { host stmt "${self}.media = ${value}" }
+    pub fn media(self ∈ browser.MediaQueryListEventInit) (Option(js.DOMString)) { host expr "(${self}.media ?? null)" }
+    pub fn set_media(self ∈ browser.MediaQueryListEventInit, value ∈ js.DOMString) () { host stmt "${self}.media = ${value}" }
     pub fn matches(self ∈ browser.MediaQueryListEventInit) (Option(Bool)) { host expr "(${self}.matches ?? null)" }
     pub fn set_matches(self ∈ browser.MediaQueryListEventInit, value ∈ Bool) () { host stmt "${self}.matches = ${value}" }
 }

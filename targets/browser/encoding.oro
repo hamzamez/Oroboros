@@ -10,9 +10,9 @@ module browser/TextDecodeOptions {
 module browser/TextDecoder {
     use result
     pub fn new() (browser.TextDecoder) { host expr "new TextDecoder()" }
-    pub fn new1(label ∈ String, options ∈ browser.TextDecoderOptions optional) (result.Result(browser.TextDecoder, js.Error)) throws { host expr "new TextDecoder(${label}, ${options})" }
+    pub fn new1(label ∈ js.DOMString, options ∈ browser.TextDecoderOptions optional) (result.Result(browser.TextDecoder, js.Error)) throws { host expr "new TextDecoder(${label}, ${options})" }
     pub fn decode(self ∈ browser.TextDecoder, input ∈ Array(0..255) optional, options ∈ browser.TextDecodeOptions optional) (result.Result(String, js.Error)) throws ensure input' == input && input' ↦ _ { host expr "${self}.decode(${input}, ${options})" }
-    pub fn encoding(self ∈ browser.TextDecoder) (String) { host expr "${self}.encoding" }
+    pub fn encoding(self ∈ browser.TextDecoder) (js.DOMString) { host expr "${self}.encoding" }
     pub fn fatal(self ∈ browser.TextDecoder) (Bool) { host expr "${self}.fatal" }
     pub fn ignoreBOM(self ∈ browser.TextDecoder) (Bool) { host expr "${self}.ignoreBOM" }
 }
@@ -28,8 +28,8 @@ module browser/TextDecoderOptions {
 module browser/TextDecoderStream {
     use result
     pub fn new() (browser.TextDecoderStream) { host expr "new TextDecoderStream()" }
-    pub fn new1(label ∈ String, options ∈ browser.TextDecoderOptions optional) (result.Result(browser.TextDecoderStream, js.Error)) throws { host expr "new TextDecoderStream(${label}, ${options})" }
-    pub fn encoding(self ∈ browser.TextDecoderStream) (String) { host expr "${self}.encoding" }
+    pub fn new1(label ∈ js.DOMString, options ∈ browser.TextDecoderOptions optional) (result.Result(browser.TextDecoderStream, js.Error)) throws { host expr "new TextDecoderStream(${label}, ${options})" }
+    pub fn encoding(self ∈ browser.TextDecoderStream) (js.DOMString) { host expr "${self}.encoding" }
     pub fn fatal(self ∈ browser.TextDecoderStream) (Bool) { host expr "${self}.fatal" }
     pub fn ignoreBOM(self ∈ browser.TextDecoderStream) (Bool) { host expr "${self}.ignoreBOM" }
     pub fn readable(self ∈ browser.TextDecoderStream) (browser.ReadableStream) { host expr "${self}.readable" }
@@ -38,9 +38,9 @@ module browser/TextDecoderStream {
 
 module browser/TextEncoder {
     pub fn new() (browser.TextEncoder) { host expr "new TextEncoder()" }
-    pub fn encode(self ∈ browser.TextEncoder, input ∈ String optional) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.encode(${input})" }
-    pub fn encodeInto(self ∈ browser.TextEncoder, source ∈ String, destination ∈ Array(0..255) inout) (browser.TextEncoderEncodeIntoResult) ensure len(destination') == len(destination) && destination' ↦ _ { host expr "${self}.encodeInto(${source}, ${destination})" }
-    pub fn encoding(self ∈ browser.TextEncoder) (String) { host expr "${self}.encoding" }
+    pub fn encode(self ∈ browser.TextEncoder, input ∈ js.DOMString optional) (r ∈ Array(0..255)) ensure r ↦ _ { host expr "${self}.encode(${input})" }
+    pub fn encodeInto(self ∈ browser.TextEncoder, source ∈ js.DOMString, destination ∈ Array(0..255) inout) (browser.TextEncoderEncodeIntoResult) ensure len(destination') == len(destination) && destination' ↦ _ { host expr "${self}.encodeInto(${source}, ${destination})" }
+    pub fn encoding(self ∈ browser.TextEncoder) (js.DOMString) { host expr "${self}.encoding" }
 }
 
 module browser/TextEncoderEncodeIntoResult {
@@ -53,7 +53,7 @@ module browser/TextEncoderEncodeIntoResult {
 
 module browser/TextEncoderStream {
     pub fn new() (browser.TextEncoderStream) { host expr "new TextEncoderStream()" }
-    pub fn encoding(self ∈ browser.TextEncoderStream) (String) { host expr "${self}.encoding" }
+    pub fn encoding(self ∈ browser.TextEncoderStream) (js.DOMString) { host expr "${self}.encoding" }
     pub fn readable(self ∈ browser.TextEncoderStream) (browser.ReadableStream) { host expr "${self}.readable" }
     pub fn writable(self ∈ browser.TextEncoderStream) (browser.WritableStream) { host expr "${self}.writable" }
 }

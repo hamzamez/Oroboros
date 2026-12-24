@@ -1,5 +1,5 @@
 module browser/AnimationPlaybackEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.AnimationPlaybackEventInit optional) (browser.AnimationPlaybackEvent) { host expr "new AnimationPlaybackEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.AnimationPlaybackEventInit optional) (browser.AnimationPlaybackEvent) { host expr "new AnimationPlaybackEvent(${type}, ${eventInitDict})" }
     pub fn currentTime(self ∈ browser.AnimationPlaybackEvent) (Option(browser.Value)) { host expr "${self}.currentTime" }
     pub fn timelineTime(self ∈ browser.AnimationPlaybackEvent) (Option(browser.Value)) { host expr "${self}.timelineTime" }
 }
@@ -23,8 +23,8 @@ module browser/IterationCompositeOperation {
 
 module browser/TimelineRangeOffset {
     pub fn new() (browser.TimelineRangeOffset) { host expr "({})" }
-    pub fn rangeName(self ∈ browser.TimelineRangeOffset) (Option(String)) { host expr "(${self}.rangeName ?? null)" }
-    pub fn set_rangeName(self ∈ browser.TimelineRangeOffset, value ∈ String) () { host stmt "${self}.rangeName = ${value}" }
+    pub fn rangeName(self ∈ browser.TimelineRangeOffset) (Option(js.DOMString)) { host expr "(${self}.rangeName ?? null)" }
+    pub fn set_rangeName(self ∈ browser.TimelineRangeOffset, value ∈ js.DOMString) () { host stmt "${self}.rangeName = ${value}" }
     pub fn set_rangeName_null(self ∈ browser.TimelineRangeOffset) () { host stmt "${self}.rangeName = null" }
     pub fn offset(self ∈ browser.TimelineRangeOffset) (Option(browser.CSSNumericValue)) { host expr "(${self}.offset ?? null)" }
     pub fn set_offset(self ∈ browser.TimelineRangeOffset, value ∈ browser.CSSNumericValue) () { host stmt "${self}.offset = ${value}" }

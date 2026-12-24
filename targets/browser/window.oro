@@ -4,7 +4,7 @@ module browser/window {
     pub fn set_onorientationchange(value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "window.onorientationchange = ${value}" }
     pub fn set_onorientationchange_null() () { host stmt "window.onorientationchange = null" }
     pub fn cookieStore() (Option(browser.CookieStore)) { host expr "(window.cookieStore ?? null)" }
-    pub fn matchMedia(query ∈ String) (browser.MediaQueryList) { host expr "window.matchMedia(${query})" }
+    pub fn matchMedia(query ∈ js.DOMString) (browser.MediaQueryList) { host expr "window.matchMedia(${query})" }
     pub fn screen() (browser.Screen) { host expr "window.screen" }
     pub fn visualViewport() (Option(browser.VisualViewport)) { host expr "window.visualViewport" }
     pub fn moveTo(x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1) () { host stmt "window.moveTo(${x}, ${y})" }
@@ -30,15 +30,15 @@ module browser/window {
     pub fn outerWidth() (-2^31..2^31-1) { host expr "window.outerWidth" }
     pub fn outerHeight() (-2^31..2^31-1) { host expr "window.outerHeight" }
     pub fn devicePixelRatio() (F64) { host expr "window.devicePixelRatio" }
-    pub fn getComputedStyle(elt ∈ browser.Element, pseudoElt ∈ String optional) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, ${pseudoElt})" }
+    pub fn getComputedStyle(elt ∈ browser.Element, pseudoElt ∈ js.DOMString optional) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, ${pseudoElt})" }
     pub fn getComputedStyle_null(elt ∈ browser.Element) (browser.CSSStyleProperties) { host expr "window.getComputedStyle(${elt}, null)" }
     pub fn documentPictureInPicture() (Option(browser.DocumentPictureInPicture)) { host expr "(window.documentPictureInPicture ?? null)" }
     pub fn event() (browser.Value) { host expr "window.event" }
     pub fn window() (browser.Window) { host expr "window.window" }
     pub fn self() (browser.Window) { host expr "window.self" }
     pub fn document() (browser.Document) { host expr "window.document" }
-    pub fn name() (String) { host expr "window.name" }
-    pub fn set_name(value ∈ String) () { host stmt "window.name = ${value}" }
+    pub fn name() (js.DOMString) { host expr "window.name" }
+    pub fn set_name(value ∈ js.DOMString) () { host stmt "window.name = ${value}" }
     pub fn location() (browser.Location) { host expr "window.location" }
     pub fn history() (browser.History) { host expr "window.history" }
     pub fn navigation() (browser.Navigation) { host expr "window.navigation" }
@@ -49,8 +49,8 @@ module browser/window {
     pub fn scrollbars() (browser.BarProp) { host expr "window.scrollbars" }
     pub fn statusbar() (browser.BarProp) { host expr "window.statusbar" }
     pub fn toolbar() (browser.BarProp) { host expr "window.toolbar" }
-    pub fn status() (String) { host expr "window.status" }
-    pub fn set_status(value ∈ String) () { host stmt "window.status = ${value}" }
+    pub fn status() (js.DOMString) { host expr "window.status" }
+    pub fn set_status(value ∈ js.DOMString) () { host stmt "window.status = ${value}" }
     pub fn close() () { host stmt "window.close()" }
     pub fn closed() (Bool) { host expr "window.closed" }
     pub fn stop() () { host stmt "window.stop()" }
@@ -64,15 +64,15 @@ module browser/window {
     pub fn parent() (Option(browser.Window)) { host expr "window.parent" }
     pub fn frameElement() (Option(browser.Element)) { host expr "window.frameElement" }
     pub fn open() (Option(browser.Window)) { host expr "window.open()" }
-    pub fn open1(url ∈ String, target ∈ String optional, features ∈ String optional) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url}, ${target}, ${features})" }
+    pub fn open1(url ∈ js.DOMString, target ∈ js.DOMString optional, features ∈ js.DOMString optional) (result.Result(Option(browser.Window), js.Error)) throws { host expr "window.open(${url}, ${target}, ${features})" }
     pub fn navigator() (browser.Navigator) { host expr "window.navigator" }
     pub fn clientInformation() (browser.Navigator) { host expr "window.clientInformation" }
     pub fn originAgentCluster() (Bool) { host expr "window.originAgentCluster" }
-    pub fn alert(message ∈ String optional) () { host stmt "window.alert(${message})" }
-    pub fn confirm(message ∈ String optional) (Bool) { host expr "window.confirm(${message})" }
-    pub fn prompt(message ∈ String optional, default ∈ String optional) (Option(String)) { host expr "window.prompt(${message}, ${default})" }
+    pub fn alert(message ∈ js.DOMString optional) () { host stmt "window.alert(${message})" }
+    pub fn confirm(message ∈ js.DOMString optional) (Bool) { host expr "window.confirm(${message})" }
+    pub fn prompt(message ∈ js.DOMString optional, default ∈ js.DOMString optional) (Option(js.DOMString)) { host expr "window.prompt(${message}, ${default})" }
     pub fn print() () { host stmt "window.print()" }
-    pub fn postMessage(message ∈ browser.Value, targetOrigin ∈ String optional, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "window.postMessage(${message}, ${targetOrigin}, ${transfer})" }
+    pub fn postMessage(message ∈ browser.Value, targetOrigin ∈ js.DOMString optional, transfer ∈ Array(browser.Value) optional) () ensure transfer' == transfer && transfer' ↦ _ { host stmt "window.postMessage(${message}, ${targetOrigin}, ${transfer})" }
     pub fn postMessage_WindowPostMessageOptions(message ∈ browser.Value, options ∈ browser.WindowPostMessageOptions) () { host stmt "window.postMessage(${message}, ${options})" }
     pub fn captureEvents() () { host stmt "window.captureEvents()" }
     pub fn releaseEvents() () { host stmt "window.releaseEvents()" }
@@ -331,23 +331,23 @@ module browser/window {
     pub fn set_onunload_null() () { host stmt "window.onunload = null" }
     pub fn indexedDB() (browser.IDBFactory) { host expr "window.indexedDB" }
     pub fn fetch(input ∈ browser.Request, init ∈ browser.RequestInit optional) (browser.Promise(browser.Response)) { host expr "window.fetch(${input}, ${init})" }
-    pub fn fetch_String(input ∈ String, init ∈ browser.RequestInit optional) (browser.Promise(browser.Response)) { host expr "window.fetch(${input}, ${init})" }
+    pub fn fetch_String(input ∈ js.DOMString, init ∈ browser.RequestInit optional) (browser.Promise(browser.Response)) { host expr "window.fetch(${input}, ${init})" }
     pub fn performance() (browser.Performance) { host expr "window.performance" }
     pub fn origin() (String) { host expr "window.origin" }
     pub fn isSecureContext() (Bool) { host expr "window.isSecureContext" }
     pub fn crossOriginIsolated() (Bool) { host expr "window.crossOriginIsolated" }
     pub fn reportError(e ∈ browser.Value) () { host stmt "window.reportError(${e})" }
-    pub fn btoa(data ∈ String) (result.Result(String, js.Error)) throws { host expr "window.btoa(${data})" }
-    pub fn atob(data ∈ String) (result.Result(String, js.Error)) throws { host expr "window.atob(${data})" }
+    pub fn btoa(data ∈ js.DOMString) (result.Result(js.DOMString, js.Error)) throws { host expr "window.btoa(${data})" }
+    pub fn atob(data ∈ js.DOMString) (result.Result(String, js.Error)) throws { host expr "window.atob(${data})" }
     pub fn setTimeout(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
-    pub fn setTimeout_String(handler ∈ String, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
+    pub fn setTimeout_String(handler ∈ js.DOMString, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setTimeout(${handler}, ${timeout})" }
     pub fn setTimeout3(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setTimeout(${handler}, ${timeout}, ...${arguments})" }
-    pub fn setTimeout3_String(handler ∈ String, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setTimeout(${handler}, ${timeout}, ...${arguments})" }
+    pub fn setTimeout3_String(handler ∈ js.DOMString, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setTimeout(${handler}, ${timeout}, ...${arguments})" }
     pub fn clearTimeout(id ∈ -2^31..2^31-1 optional) () { host stmt "window.clearTimeout(${id})" }
     pub fn setInterval(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setInterval(${handler}, ${timeout})" }
-    pub fn setInterval_String(handler ∈ String, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setInterval(${handler}, ${timeout})" }
+    pub fn setInterval_String(handler ∈ js.DOMString, timeout ∈ -2^31..2^31-1 optional) (-2^31..2^31-1) { host expr "window.setInterval(${handler}, ${timeout})" }
     pub fn setInterval3(handler ∈ browser.Function, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setInterval(${handler}, ${timeout}, ...${arguments})" }
-    pub fn setInterval3_String(handler ∈ String, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setInterval(${handler}, ${timeout}, ...${arguments})" }
+    pub fn setInterval3_String(handler ∈ js.DOMString, timeout ∈ -2^31..2^31-1, arguments ∈ Array(browser.Value)) (-2^31..2^31-1) variadic ensure arguments' == arguments && arguments' ↦ _ { host expr "window.setInterval(${handler}, ${timeout}, ...${arguments})" }
     pub fn clearInterval(id ∈ -2^31..2^31-1 optional) () { host stmt "window.clearInterval(${id})" }
     pub fn queueMicrotask(callback ∈ browser.VoidFunction) () { host stmt "window.queueMicrotask(${callback})" }
     pub fn createImageBitmap(image ∈ browser.HTMLImageElement, options ∈ browser.ImageBitmapOptions optional) (browser.Promise(browser.ImageBitmap)) { host expr "window.createImageBitmap(${image}, ${options})" }

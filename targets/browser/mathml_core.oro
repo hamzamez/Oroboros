@@ -204,8 +204,8 @@ module browser/MathMLElement {
     pub fn set_ontouchcancel(self ∈ browser.MathMLElement, value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "${self}.ontouchcancel = ${value}" }
     pub fn set_ontouchcancel_null(self ∈ browser.MathMLElement) () { host stmt "${self}.ontouchcancel = null" }
     pub fn dataset(self ∈ browser.MathMLElement) (browser.DOMStringMap) { host expr "${self}.dataset" }
-    pub fn nonce(self ∈ browser.MathMLElement) (String) { host expr "${self}.nonce" }
-    pub fn set_nonce(self ∈ browser.MathMLElement, value ∈ String) () { host stmt "${self}.nonce = ${value}" }
+    pub fn nonce(self ∈ browser.MathMLElement) (js.DOMString) { host expr "${self}.nonce" }
+    pub fn set_nonce(self ∈ browser.MathMLElement, value ∈ js.DOMString) () { host stmt "${self}.nonce = ${value}" }
     pub fn autofocus(self ∈ browser.MathMLElement) (Bool) { host expr "${self}.autofocus" }
     pub fn set_autofocus(self ∈ browser.MathMLElement, value ∈ Bool) () { host stmt "${self}.autofocus = ${value}" }
     pub fn tabIndex(self ∈ browser.MathMLElement) (-2^31..2^31-1) { host expr "${self}.tabIndex" }

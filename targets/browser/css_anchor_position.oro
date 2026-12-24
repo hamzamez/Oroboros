@@ -1,148 +1,148 @@
 module browser/CSSPositionTryDescriptors {
-    pub fn margin(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.margin" }
-    pub fn set_margin(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.margin = ${value}" }
-    pub fn marginTop(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginTop" }
-    pub fn set_marginTop(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginTop = ${value}" }
-    pub fn marginRight(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginRight" }
-    pub fn set_marginRight(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginRight = ${value}" }
-    pub fn marginBottom(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginBottom" }
-    pub fn set_marginBottom(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginBottom = ${value}" }
-    pub fn marginLeft(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginLeft" }
-    pub fn set_marginLeft(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginLeft = ${value}" }
-    pub fn marginBlock(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginBlock" }
-    pub fn set_marginBlock(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginBlock = ${value}" }
-    pub fn marginBlockStart(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginBlockStart" }
-    pub fn set_marginBlockStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginBlockStart = ${value}" }
-    pub fn marginBlockEnd(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginBlockEnd" }
-    pub fn set_marginBlockEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginBlockEnd = ${value}" }
-    pub fn marginInline(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginInline" }
-    pub fn set_marginInline(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginInline = ${value}" }
-    pub fn marginInlineStart(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginInlineStart" }
-    pub fn set_marginInlineStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginInlineStart = ${value}" }
-    pub fn marginInlineEnd(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.marginInlineEnd" }
-    pub fn set_marginInlineEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.marginInlineEnd = ${value}" }
-    pub fn margin_top(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-top']" }
-    pub fn set_margin_top(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-top'] = ${value}" }
-    pub fn margin_right(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-right']" }
-    pub fn set_margin_right(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-right'] = ${value}" }
-    pub fn margin_bottom(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-bottom']" }
-    pub fn set_margin_bottom(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-bottom'] = ${value}" }
-    pub fn margin_left(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-left']" }
-    pub fn set_margin_left(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-left'] = ${value}" }
-    pub fn margin_block(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-block']" }
-    pub fn set_margin_block(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-block'] = ${value}" }
-    pub fn margin_block_start(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-block-start']" }
-    pub fn set_margin_block_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-block-start'] = ${value}" }
-    pub fn margin_block_end(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-block-end']" }
-    pub fn set_margin_block_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-block-end'] = ${value}" }
-    pub fn margin_inline(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-inline']" }
-    pub fn set_margin_inline(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-inline'] = ${value}" }
-    pub fn margin_inline_start(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-inline-start']" }
-    pub fn set_margin_inline_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-inline-start'] = ${value}" }
-    pub fn margin_inline_end(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['margin-inline-end']" }
-    pub fn set_margin_inline_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['margin-inline-end'] = ${value}" }
-    pub fn inset(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.inset" }
-    pub fn set_inset(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.inset = ${value}" }
-    pub fn insetBlock(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.insetBlock" }
-    pub fn set_insetBlock(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.insetBlock = ${value}" }
-    pub fn insetBlockStart(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.insetBlockStart" }
-    pub fn set_insetBlockStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.insetBlockStart = ${value}" }
-    pub fn insetBlockEnd(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.insetBlockEnd" }
-    pub fn set_insetBlockEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.insetBlockEnd = ${value}" }
-    pub fn insetInline(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.insetInline" }
-    pub fn set_insetInline(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.insetInline = ${value}" }
-    pub fn insetInlineStart(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.insetInlineStart" }
-    pub fn set_insetInlineStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.insetInlineStart = ${value}" }
-    pub fn insetInlineEnd(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.insetInlineEnd" }
-    pub fn set_insetInlineEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.insetInlineEnd = ${value}" }
-    pub fn top(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.top" }
-    pub fn set_top(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.top = ${value}" }
-    pub fn left(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.left" }
-    pub fn set_left(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.left = ${value}" }
-    pub fn right(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.right" }
-    pub fn set_right(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.right = ${value}" }
-    pub fn bottom(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.bottom" }
-    pub fn set_bottom(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.bottom = ${value}" }
-    pub fn inset_block(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['inset-block']" }
-    pub fn set_inset_block(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['inset-block'] = ${value}" }
-    pub fn inset_block_start(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['inset-block-start']" }
-    pub fn set_inset_block_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['inset-block-start'] = ${value}" }
-    pub fn inset_block_end(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['inset-block-end']" }
-    pub fn set_inset_block_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['inset-block-end'] = ${value}" }
-    pub fn inset_inline(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['inset-inline']" }
-    pub fn set_inset_inline(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['inset-inline'] = ${value}" }
-    pub fn inset_inline_start(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['inset-inline-start']" }
-    pub fn set_inset_inline_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['inset-inline-start'] = ${value}" }
-    pub fn inset_inline_end(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['inset-inline-end']" }
-    pub fn set_inset_inline_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['inset-inline-end'] = ${value}" }
-    pub fn width(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.width" }
-    pub fn set_width(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.width = ${value}" }
-    pub fn minWidth(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.minWidth" }
-    pub fn set_minWidth(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.minWidth = ${value}" }
-    pub fn maxWidth(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.maxWidth" }
-    pub fn set_maxWidth(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.maxWidth = ${value}" }
-    pub fn height(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.height" }
-    pub fn set_height(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.height = ${value}" }
-    pub fn minHeight(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.minHeight" }
-    pub fn set_minHeight(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.minHeight = ${value}" }
-    pub fn maxHeight(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.maxHeight" }
-    pub fn set_maxHeight(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.maxHeight = ${value}" }
-    pub fn blockSize(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.blockSize" }
-    pub fn set_blockSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.blockSize = ${value}" }
-    pub fn minBlockSize(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.minBlockSize" }
-    pub fn set_minBlockSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.minBlockSize = ${value}" }
-    pub fn maxBlockSize(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.maxBlockSize" }
-    pub fn set_maxBlockSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.maxBlockSize = ${value}" }
-    pub fn inlineSize(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.inlineSize" }
-    pub fn set_inlineSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.inlineSize = ${value}" }
-    pub fn minInlineSize(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.minInlineSize" }
-    pub fn set_minInlineSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.minInlineSize = ${value}" }
-    pub fn maxInlineSize(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.maxInlineSize" }
-    pub fn set_maxInlineSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.maxInlineSize = ${value}" }
-    pub fn min_width(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['min-width']" }
-    pub fn set_min_width(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['min-width'] = ${value}" }
-    pub fn max_width(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['max-width']" }
-    pub fn set_max_width(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['max-width'] = ${value}" }
-    pub fn min_height(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['min-height']" }
-    pub fn set_min_height(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['min-height'] = ${value}" }
-    pub fn max_height(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['max-height']" }
-    pub fn set_max_height(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['max-height'] = ${value}" }
-    pub fn block_size(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['block-size']" }
-    pub fn set_block_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['block-size'] = ${value}" }
-    pub fn min_block_size(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['min-block-size']" }
-    pub fn set_min_block_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['min-block-size'] = ${value}" }
-    pub fn max_block_size(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['max-block-size']" }
-    pub fn set_max_block_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['max-block-size'] = ${value}" }
-    pub fn inline_size(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['inline-size']" }
-    pub fn set_inline_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['inline-size'] = ${value}" }
-    pub fn min_inline_size(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['min-inline-size']" }
-    pub fn set_min_inline_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['min-inline-size'] = ${value}" }
-    pub fn max_inline_size(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['max-inline-size']" }
-    pub fn set_max_inline_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['max-inline-size'] = ${value}" }
-    pub fn placeSelf(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.placeSelf" }
-    pub fn set_placeSelf(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.placeSelf = ${value}" }
-    pub fn alignSelf(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.alignSelf" }
-    pub fn set_alignSelf(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.alignSelf = ${value}" }
-    pub fn justifySelf(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.justifySelf" }
-    pub fn set_justifySelf(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.justifySelf = ${value}" }
-    pub fn place_self(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['place-self']" }
-    pub fn set_place_self(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['place-self'] = ${value}" }
-    pub fn align_self(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['align-self']" }
-    pub fn set_align_self(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['align-self'] = ${value}" }
-    pub fn justify_self(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['justify-self']" }
-    pub fn set_justify_self(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['justify-self'] = ${value}" }
-    pub fn positionAnchor(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.positionAnchor" }
-    pub fn set_positionAnchor(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.positionAnchor = ${value}" }
-    pub fn position_anchor(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['position-anchor']" }
-    pub fn set_position_anchor(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['position-anchor'] = ${value}" }
-    pub fn positionArea(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}.positionArea" }
-    pub fn set_positionArea(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}.positionArea = ${value}" }
-    pub fn position_area(self ∈ browser.CSSPositionTryDescriptors) (String) { host expr "${self}['position-area']" }
-    pub fn set_position_area(self ∈ browser.CSSPositionTryDescriptors, value ∈ String) () { host stmt "${self}['position-area'] = ${value}" }
+    pub fn margin(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.margin" }
+    pub fn set_margin(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.margin = ${value}" }
+    pub fn marginTop(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginTop" }
+    pub fn set_marginTop(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginTop = ${value}" }
+    pub fn marginRight(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginRight" }
+    pub fn set_marginRight(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginRight = ${value}" }
+    pub fn marginBottom(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginBottom" }
+    pub fn set_marginBottom(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginBottom = ${value}" }
+    pub fn marginLeft(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginLeft" }
+    pub fn set_marginLeft(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginLeft = ${value}" }
+    pub fn marginBlock(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginBlock" }
+    pub fn set_marginBlock(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginBlock = ${value}" }
+    pub fn marginBlockStart(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginBlockStart" }
+    pub fn set_marginBlockStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginBlockStart = ${value}" }
+    pub fn marginBlockEnd(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginBlockEnd" }
+    pub fn set_marginBlockEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginBlockEnd = ${value}" }
+    pub fn marginInline(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginInline" }
+    pub fn set_marginInline(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginInline = ${value}" }
+    pub fn marginInlineStart(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginInlineStart" }
+    pub fn set_marginInlineStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginInlineStart = ${value}" }
+    pub fn marginInlineEnd(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.marginInlineEnd" }
+    pub fn set_marginInlineEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.marginInlineEnd = ${value}" }
+    pub fn margin_top(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-top']" }
+    pub fn set_margin_top(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-top'] = ${value}" }
+    pub fn margin_right(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-right']" }
+    pub fn set_margin_right(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-right'] = ${value}" }
+    pub fn margin_bottom(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-bottom']" }
+    pub fn set_margin_bottom(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-bottom'] = ${value}" }
+    pub fn margin_left(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-left']" }
+    pub fn set_margin_left(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-left'] = ${value}" }
+    pub fn margin_block(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-block']" }
+    pub fn set_margin_block(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-block'] = ${value}" }
+    pub fn margin_block_start(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-block-start']" }
+    pub fn set_margin_block_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-block-start'] = ${value}" }
+    pub fn margin_block_end(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-block-end']" }
+    pub fn set_margin_block_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-block-end'] = ${value}" }
+    pub fn margin_inline(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-inline']" }
+    pub fn set_margin_inline(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-inline'] = ${value}" }
+    pub fn margin_inline_start(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-inline-start']" }
+    pub fn set_margin_inline_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-inline-start'] = ${value}" }
+    pub fn margin_inline_end(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['margin-inline-end']" }
+    pub fn set_margin_inline_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['margin-inline-end'] = ${value}" }
+    pub fn inset(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.inset" }
+    pub fn set_inset(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.inset = ${value}" }
+    pub fn insetBlock(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.insetBlock" }
+    pub fn set_insetBlock(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.insetBlock = ${value}" }
+    pub fn insetBlockStart(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.insetBlockStart" }
+    pub fn set_insetBlockStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.insetBlockStart = ${value}" }
+    pub fn insetBlockEnd(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.insetBlockEnd" }
+    pub fn set_insetBlockEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.insetBlockEnd = ${value}" }
+    pub fn insetInline(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.insetInline" }
+    pub fn set_insetInline(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.insetInline = ${value}" }
+    pub fn insetInlineStart(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.insetInlineStart" }
+    pub fn set_insetInlineStart(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.insetInlineStart = ${value}" }
+    pub fn insetInlineEnd(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.insetInlineEnd" }
+    pub fn set_insetInlineEnd(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.insetInlineEnd = ${value}" }
+    pub fn top(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.top" }
+    pub fn set_top(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.top = ${value}" }
+    pub fn left(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.left" }
+    pub fn set_left(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.left = ${value}" }
+    pub fn right(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.right" }
+    pub fn set_right(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.right = ${value}" }
+    pub fn bottom(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.bottom" }
+    pub fn set_bottom(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.bottom = ${value}" }
+    pub fn inset_block(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['inset-block']" }
+    pub fn set_inset_block(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['inset-block'] = ${value}" }
+    pub fn inset_block_start(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['inset-block-start']" }
+    pub fn set_inset_block_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['inset-block-start'] = ${value}" }
+    pub fn inset_block_end(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['inset-block-end']" }
+    pub fn set_inset_block_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['inset-block-end'] = ${value}" }
+    pub fn inset_inline(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['inset-inline']" }
+    pub fn set_inset_inline(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['inset-inline'] = ${value}" }
+    pub fn inset_inline_start(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['inset-inline-start']" }
+    pub fn set_inset_inline_start(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['inset-inline-start'] = ${value}" }
+    pub fn inset_inline_end(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['inset-inline-end']" }
+    pub fn set_inset_inline_end(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['inset-inline-end'] = ${value}" }
+    pub fn width(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.width" }
+    pub fn set_width(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.width = ${value}" }
+    pub fn minWidth(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.minWidth" }
+    pub fn set_minWidth(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.minWidth = ${value}" }
+    pub fn maxWidth(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.maxWidth" }
+    pub fn set_maxWidth(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.maxWidth = ${value}" }
+    pub fn height(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.height" }
+    pub fn set_height(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.height = ${value}" }
+    pub fn minHeight(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.minHeight" }
+    pub fn set_minHeight(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.minHeight = ${value}" }
+    pub fn maxHeight(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.maxHeight" }
+    pub fn set_maxHeight(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.maxHeight = ${value}" }
+    pub fn blockSize(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.blockSize" }
+    pub fn set_blockSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.blockSize = ${value}" }
+    pub fn minBlockSize(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.minBlockSize" }
+    pub fn set_minBlockSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.minBlockSize = ${value}" }
+    pub fn maxBlockSize(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.maxBlockSize" }
+    pub fn set_maxBlockSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.maxBlockSize = ${value}" }
+    pub fn inlineSize(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.inlineSize" }
+    pub fn set_inlineSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.inlineSize = ${value}" }
+    pub fn minInlineSize(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.minInlineSize" }
+    pub fn set_minInlineSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.minInlineSize = ${value}" }
+    pub fn maxInlineSize(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.maxInlineSize" }
+    pub fn set_maxInlineSize(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.maxInlineSize = ${value}" }
+    pub fn min_width(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['min-width']" }
+    pub fn set_min_width(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['min-width'] = ${value}" }
+    pub fn max_width(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['max-width']" }
+    pub fn set_max_width(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['max-width'] = ${value}" }
+    pub fn min_height(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['min-height']" }
+    pub fn set_min_height(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['min-height'] = ${value}" }
+    pub fn max_height(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['max-height']" }
+    pub fn set_max_height(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['max-height'] = ${value}" }
+    pub fn block_size(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['block-size']" }
+    pub fn set_block_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['block-size'] = ${value}" }
+    pub fn min_block_size(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['min-block-size']" }
+    pub fn set_min_block_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['min-block-size'] = ${value}" }
+    pub fn max_block_size(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['max-block-size']" }
+    pub fn set_max_block_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['max-block-size'] = ${value}" }
+    pub fn inline_size(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['inline-size']" }
+    pub fn set_inline_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['inline-size'] = ${value}" }
+    pub fn min_inline_size(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['min-inline-size']" }
+    pub fn set_min_inline_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['min-inline-size'] = ${value}" }
+    pub fn max_inline_size(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['max-inline-size']" }
+    pub fn set_max_inline_size(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['max-inline-size'] = ${value}" }
+    pub fn placeSelf(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.placeSelf" }
+    pub fn set_placeSelf(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.placeSelf = ${value}" }
+    pub fn alignSelf(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.alignSelf" }
+    pub fn set_alignSelf(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.alignSelf = ${value}" }
+    pub fn justifySelf(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.justifySelf" }
+    pub fn set_justifySelf(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.justifySelf = ${value}" }
+    pub fn place_self(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['place-self']" }
+    pub fn set_place_self(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['place-self'] = ${value}" }
+    pub fn align_self(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['align-self']" }
+    pub fn set_align_self(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['align-self'] = ${value}" }
+    pub fn justify_self(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['justify-self']" }
+    pub fn set_justify_self(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['justify-self'] = ${value}" }
+    pub fn positionAnchor(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.positionAnchor" }
+    pub fn set_positionAnchor(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.positionAnchor = ${value}" }
+    pub fn position_anchor(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['position-anchor']" }
+    pub fn set_position_anchor(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['position-anchor'] = ${value}" }
+    pub fn positionArea(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}.positionArea" }
+    pub fn set_positionArea(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}.positionArea = ${value}" }
+    pub fn position_area(self ∈ browser.CSSPositionTryDescriptors) (js.DOMString) { host expr "${self}['position-area']" }
+    pub fn set_position_area(self ∈ browser.CSSPositionTryDescriptors, value ∈ js.DOMString) () { host stmt "${self}['position-area'] = ${value}" }
 }
 
 module browser/CSSPositionTryRule {
-    pub fn name(self ∈ browser.CSSPositionTryRule) (String) { host expr "${self}.name" }
+    pub fn name(self ∈ browser.CSSPositionTryRule) (js.DOMString) { host expr "${self}.name" }
     pub fn style(self ∈ browser.CSSPositionTryRule) (browser.CSSPositionTryDescriptors) { host expr "${self}.style" }
 }
 

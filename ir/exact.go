@@ -51,6 +51,52 @@ var PlantTaintThroughAWord bool
 // again (TestAPairLeavesForTheIntegers).
 var PlantPairSinks bool
 
+// atAny says a host's parameter takes a value of any kind.
+func atAny(p emit.Prim, j int) bool {
+	return j < len(p.Args) && (anySet(p.Args[j]) || p.Kind == "stmt" && p.Args[j] == "")
+}
+
+func anySet(ty string) bool { return ty == "any" || ty == "Any" }
+
+// listsOfAny are the table literals that are the list of a variadic call at the host's any and nothing else, `console.log("at", x)`: each entry is an argument of the call, and stands where one of any
+// kind does. Said by the use, since a list's type is its first entry's until the types are final. PlantListOfAnyApart.
+func listsOfAny(tg *emit.Target, f *Func) map[V]bool {
+	lists := map[V]bool{}
+	if PlantListOfAnyApart {
+		return lists
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OArray && len(s.Res) == 1 {
+				lists[s.Res[0]] = true
+			}
+		}
+	})
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			delete(lists, pi.Of)
+		}
+		for _, a := range r.Args {
+			delete(lists, a)
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for j, a := range s.Args {
+				if s.Op == OCall {
+					if p := tg.Prims.At(s.Name); p.Variadic && j == len(p.Args)-1 && anySet(ElemOf(tg, p.Args[j])) {
+						continue
+					}
+				}
+				delete(lists, a)
+			}
+		}
+	})
+	return lists
+}
+
+// PlantListOfAnyApart has a value of U in a list of any kind be no argument at any, so it is refused or written as its digits (TestAPairLeavesForTheIntegers).
+var PlantListOfAnyApart bool
+
 // PlantExactDemandOff leaves D_A empty: a product of three words past E is
 // then refused again (TestAnIntermediatePastEIsTheIntegersOwn).
 var PlantExactDemandOff bool
@@ -358,9 +404,6 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 		x := fs[v].v
 		return !x.bot && (x.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) || tg.Word.Unsigned && (back || !tg.HasBig()) && x.within(ep{}, u64Max))
 	}
-	anyArg := func(p emit.Prim, j int) bool {
-		return j < len(p.Args) && (p.Args[j] == "any" || p.Args[j] == "Any" || p.Kind == "stmt" && p.Args[j] == "")
-	}
 	// recv is each join's receiver for an input: the value it flows into
 	recv := map[V][]V{}
 	join := func(in []V, out V) {
@@ -368,6 +411,7 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 			recv[a] = append(recv[a], out)
 		}
 	}
+	lists := listsOfAny(tg, f)
 	var operands [][2][]V // an operation's operands and its one result
 	sink := map[V]bool{}
 	// A TABLE'S ELEMENT IS A NODE (ztable.go): what is stored joins it, and it joins what
@@ -408,7 +452,13 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 			case s.Op == OCall:
 				p := tg.Prims.At(s.Name)
 				for j, a := range s.Args {
-					if !(s.Name == "decimal" || j < len(p.Args) && bigType(p.Args[j]) || anyArg(p, j) && inU(a)) {
+					if !(s.Name == "decimal" || j < len(p.Args) && bigType(p.Args[j]) || atAny(p, j) && inU(a)) {
+						sink[a] = true
+					}
+				}
+			case s.Op == OArray && lists[s.Res[0]]:
+				for _, a := range s.Args {
+					if !inU(a) {
 						sink[a] = true
 					}
 				}

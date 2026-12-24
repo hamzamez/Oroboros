@@ -72,7 +72,7 @@ fn send(s ∈ browser.WebSocket) () {
 
 fn join(turn ∈ browser.EventTarget, wait ∈ 1..60 inout) () {
     case WebSocket.new(room()) {
-        result.'err(e) -> say("state", "no room: " ++ Error.name(e))
+        result.'err(e) -> say("state", "no room: " ++ js.text(Error.name(e)))
         result.'ok(s) -> {
             WebSocket.set_onopen(s, fn(_) { entered(wait) })
             WebSocket.set_onmessage(s, fn(e) { hear(e) })

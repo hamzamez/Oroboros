@@ -72,17 +72,18 @@ console:
 <!-- part targets/js/namespaces.oro -->
 ```oro
 module js/console {
-    pub fn log(a ∈ Any) () ensure a' == a { host stmt "console.log(${a})" }
+    pub fn log(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.log(...${data})" }
 ```
 
 Read it a piece at a time.
 
 - **`module js/console { … }`**: a module of the target `js`, named after the thing in the host it describes.
-- **`pub fn log(a ∈ Any) ()`**: an ordinary header, `pub` so that other files may name it (chapter 4's
-  rule). It takes a value of any kind and gives back nothing, `()`: the standard's `log` returns `undefined`.
-- **`ensure a' == a`**: `log` leaves what it is given as it was.
-- **`{ host stmt "console.log(${a})" }`**: where a body would be, there is host
-  text. `${a}` is where the argument goes.
+- **`pub fn log(data ∈ Array(Any)) ()`**: an ordinary header, `pub` so that other files may name it (chapter 4's
+  rule). It takes a list of values of any kind and gives back nothing, `()`: the standard's `log` returns `undefined`.
+- **`variadic`**: a call writes the list as its arguments, `console.log("at", n)`, as many as it likes.
+- **`ensure data' == data`**: `log` leaves what it is given as it was.
+- **`{ host stmt "console.log(...${data})" }`**: where a body would be, there is host
+  text. `${data}` is where the arguments go, and the three dots are JavaScript's own way to give a list as arguments.
 
 A function whose body is `host …` is a **declaration**. It does not say how to print. It
 says: *the host can do this; here is how to ask, and here is what I claim about it.*
@@ -108,7 +109,7 @@ text `fmt.Println(…)` is written once, in the file that declares Go's `fmt`:
 
 <!-- part targets/go/fmt.oro -->
 ```oro
-    pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Println(${a}...)" import "fmt" }
+    pub fn Println(a ∈ Array(go.Value)) () variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Println(${a}...)" import "fmt" }
 ```
 
 `import "fmt"` is what the emitted file must import for that text to mean anything. A program that never prints never
@@ -677,8 +678,8 @@ changes nothing.
 ```oro
 module js/Set {
     pub fn new() (Any) { host expr "new Set()" }
-    pub fn add(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.add(${b})" }
-    pub fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
+    pub fn add(self ∈ Any, value ∈ Any) (Any) { host stmt "${self}.add(${value})" }
+    pub fn has(self ∈ Any, value ∈ Any) (Bool) pure { host expr "${self}.has(${value})" }
 ```
 
 So what does `pure` promise there? Ask twice, with an `add` between:
@@ -1124,10 +1125,10 @@ The declaration says so by what it leaves out:
 
 <!-- part targets/browser/dom.oro -->
 ```oro
-    pub fn addEventListener(self ∈ browser.EventTarget, type ∈ String, callback ∈ browser.EventListener) () { host stmt "${self}.addEventListener(${type}, ${callback})" }
+    pub fn addEventListener(self ∈ browser.EventTarget, type ∈ js.DOMString, callback ∈ browser.EventListener, options ∈ browser.AddEventListenerOptions optional) () { host stmt "${self}.addEventListener(${type}, ${callback}, ${options})" }
 ```
 
-There is no `ensure callback' ↦ _` here, as `strings.Map` had. A declaration that does not say the
+`js.DOMString` is JavaScript's own set of texts, of which every `String` is one (chapter 10), and an `optional` argument may be left out by a call. There is no `ensure callback' ↦ _` here, as `strings.Map` had. A declaration that does not say the
 function comes back leaves the host free to keep it, and the compiler assumes it does. That is the safe
 way round: a declaration that forgets the sentence costs a program a refusal, and never a function
 called after its state is gone. A counter, two buttons over one number:

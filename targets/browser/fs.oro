@@ -8,9 +8,9 @@ module browser/FileSystemCreateWritableOptions {
 }
 
 module browser/FileSystemDirectoryHandle {
-    pub fn getFileHandle(self ∈ browser.FileSystemDirectoryHandle, name ∈ String, options ∈ browser.FileSystemGetFileOptions optional) (browser.Promise(browser.FileSystemFileHandle)) { host expr "${self}.getFileHandle(${name}, ${options})" }
-    pub fn getDirectoryHandle(self ∈ browser.FileSystemDirectoryHandle, name ∈ String, options ∈ browser.FileSystemGetDirectoryOptions optional) (browser.Promise(browser.FileSystemDirectoryHandle)) { host expr "${self}.getDirectoryHandle(${name}, ${options})" }
-    pub fn removeEntry(self ∈ browser.FileSystemDirectoryHandle, name ∈ String, options ∈ browser.FileSystemRemoveOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.removeEntry(${name}, ${options})" }
+    pub fn getFileHandle(self ∈ browser.FileSystemDirectoryHandle, name ∈ js.DOMString, options ∈ browser.FileSystemGetFileOptions optional) (browser.Promise(browser.FileSystemFileHandle)) { host expr "${self}.getFileHandle(${name}, ${options})" }
+    pub fn getDirectoryHandle(self ∈ browser.FileSystemDirectoryHandle, name ∈ js.DOMString, options ∈ browser.FileSystemGetDirectoryOptions optional) (browser.Promise(browser.FileSystemDirectoryHandle)) { host expr "${self}.getDirectoryHandle(${name}, ${options})" }
+    pub fn removeEntry(self ∈ browser.FileSystemDirectoryHandle, name ∈ js.DOMString, options ∈ browser.FileSystemRemoveOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.removeEntry(${name}, ${options})" }
     pub fn resolve(self ∈ browser.FileSystemDirectoryHandle, possibleDescendant ∈ browser.FileSystemHandle) (browser.Promise(browser.Value)) { host expr "${self}.resolve(${possibleDescendant})" }
 }
 
@@ -51,7 +51,7 @@ module browser/FileSystemRemoveOptions {
 module browser/FileSystemWritableFileStream {
     pub fn write(self ∈ browser.FileSystemWritableFileStream, data ∈ Array(0..255)) (browser.Promise(browser.Value)) ensure data' == data { host expr "${self}.write(${data})" }
     pub fn write_Blob(self ∈ browser.FileSystemWritableFileStream, data ∈ browser.Blob) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
-    pub fn write_String(self ∈ browser.FileSystemWritableFileStream, data ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
+    pub fn write_String(self ∈ browser.FileSystemWritableFileStream, data ∈ js.DOMString) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
     pub fn write_WriteParams(self ∈ browser.FileSystemWritableFileStream, data ∈ browser.WriteParams) (browser.Promise(browser.Value)) { host expr "${self}.write(${data})" }
     pub fn seek(self ∈ browser.FileSystemWritableFileStream, position ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.seek(${position})" }
     pub fn truncate(self ∈ browser.FileSystemWritableFileStream, size ∈ 0..2^53-1) (browser.Promise(browser.Value)) { host expr "${self}.truncate(${size})" }
@@ -76,7 +76,7 @@ module browser/WriteParams {
     pub fn data(self ∈ browser.WriteParams) (Option(browser.Value)) { host expr "(${self}.data ?? null)" }
     pub fn set_data(self ∈ browser.WriteParams, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.data = ${value}" }
     pub fn set_data_Blob(self ∈ browser.WriteParams, value ∈ browser.Blob) () { host stmt "${self}.data = ${value}" }
-    pub fn set_data_String(self ∈ browser.WriteParams, value ∈ String) () { host stmt "${self}.data = ${value}" }
+    pub fn set_data_String(self ∈ browser.WriteParams, value ∈ js.DOMString) () { host stmt "${self}.data = ${value}" }
     pub fn set_data_null(self ∈ browser.WriteParams) () { host stmt "${self}.data = null" }
 }
 

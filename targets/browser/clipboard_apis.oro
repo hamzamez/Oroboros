@@ -4,13 +4,13 @@
 // all is not declared, a TypeError. `presentationStyle` is not every browser's: Chrome has it not.
 module browser/Clipboard {
     pub fn read(self ∈ browser.Clipboard) (browser.Promise(Array(browser.ClipboardItem))) { host expr "${self}.read()" }
-    pub fn readText(self ∈ browser.Clipboard) (browser.Promise(String)) { host expr "${self}.readText()" }
+    pub fn readText(self ∈ browser.Clipboard) (browser.Promise(js.DOMString)) { host expr "${self}.readText()" }
     pub fn write(self ∈ browser.Clipboard, data ∈ Array(browser.ClipboardItem)) (browser.Promise(browser.Value)) ensure data' == data && data' ↦ _ { host expr "${self}.write(${data})" }
-    pub fn writeText(self ∈ browser.Clipboard, data ∈ String) (browser.Promise(browser.Value)) { host expr "${self}.writeText(${data})" }
+    pub fn writeText(self ∈ browser.Clipboard, data ∈ js.DOMString) (browser.Promise(browser.Value)) { host expr "${self}.writeText(${data})" }
 }
 
 module browser/ClipboardEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.ClipboardEventInit optional) (browser.ClipboardEvent) { host expr "new ClipboardEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.ClipboardEventInit optional) (browser.ClipboardEvent) { host expr "new ClipboardEvent(${type}, ${eventInitDict})" }
     pub fn clipboardData(self ∈ browser.ClipboardEvent) (Option(browser.DataTransfer)) { host expr "${self}.clipboardData" }
 }
 
@@ -25,9 +25,9 @@ module browser/ClipboardItem {
     use result
     pub fn new(items ∈ browser.Record, options ∈ browser.ClipboardItemOptions optional) (result.Result(browser.ClipboardItem, js.Error)) throws { host expr "new ClipboardItem(${items}, ${options})" }
     pub fn presentationStyle(self ∈ browser.ClipboardItem) (browser.PresentationStyle) { host expr "${self}.presentationStyle" }
-    pub fn types(self ∈ browser.ClipboardItem) (Array(String)) { host expr "${self}.types" }
-    pub fn getType(self ∈ browser.ClipboardItem, type ∈ String) (browser.Promise(browser.Blob)) { host expr "${self}.getType(${type})" }
-    pub fn supports(type ∈ String) (result.Result(Bool, js.Error)) throws { host expr "ClipboardItem.supports(${type})" }
+    pub fn types(self ∈ browser.ClipboardItem) (Array(js.DOMString)) { host expr "${self}.types" }
+    pub fn getType(self ∈ browser.ClipboardItem, type ∈ js.DOMString) (browser.Promise(browser.Blob)) { host expr "${self}.getType(${type})" }
+    pub fn supports(type ∈ js.DOMString) (result.Result(Bool, js.Error)) throws { host expr "ClipboardItem.supports(${type})" }
 }
 
 module browser/ClipboardItemOptions {

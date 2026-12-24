@@ -63,7 +63,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
 	}
-	p.typePackages(out)
+	p.typePackages(out + p.helpers) // a helper names packages as the function does
 	for imp := range p.imps {
 		tg.Printed().Imports[imp] = true
 	}
@@ -82,6 +82,11 @@ func (p *printer) importsOf(q emit.Prim) {
 		p.imps[q.Import] = true
 	}
 	for _, imp := range q.Externs {
+		if name := emit.GoHelper(imp); name != "" { // a function of the program's own, once whoever calls it
+			p.tg.Printed().GoTableDecls[p.helped(imp, name)] = true
+			p.helpers += imp + "\n"
+			continue
+		}
 		p.imps[imp] = true
 	}
 	for _, imp := range q.TypeImports {
@@ -146,7 +151,8 @@ func qualifiers(text string) map[string]bool {
 var PlantTypePackageUnimported bool
 
 type printer struct {
-	tyImps map[string]string // a package's name in the text to its path, of each type spelled
+	helpers string            // the text of the helpers its templates bring
+	tyImps  map[string]string // a package's name in the text to its path, of each type spelled
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
 	lentRet int  // how many lent buffers a λ's exits hand back first
 	unitRet bool // a λ's result is (), which Go's func has none of: its exits return nothing
@@ -248,12 +254,25 @@ func (p *printer) form(q emit.Prim) string {
 	if strings.HasPrefix(q.Import, "var ") {
 		return p.ofUnit(q.Form)
 	}
-	paths := append([]string{}, q.Externs...)
+	text := q.Form
+	var paths []string
+	for _, imp := range q.Externs {
+		if name := emit.GoHelper(imp); name != "" {
+			text = p.helped(text, name)
+			continue
+		}
+		paths = append(paths, imp)
+	}
 	paths = append(paths, q.TypeImports...)
 	if q.Import != "" {
 		paths = append(paths, q.Import)
 	}
-	return p.references(q.Form, paths)
+	return p.references(text, paths)
+}
+
+// helped names a helper of a template's by its program, two of which may be of one package.
+func (p *printer) helped(text, name string) string {
+	return strings.ReplaceAll(text, name+"(", "oro"+p.tg.Printed().GoUnit+name+"(")
 }
 
 // ofUnit names a declaration of the package's by its program.

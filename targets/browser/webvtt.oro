@@ -39,7 +39,7 @@ module browser/ScrollSetting {
 }
 
 module browser/VTTCue {
-    pub fn new(startTime ∈ F64, endTime ∈ js.number, text ∈ String) (browser.VTTCue) { host expr "new VTTCue(${startTime}, ${endTime}, ${text})" }
+    pub fn new(startTime ∈ F64, endTime ∈ js.number, text ∈ js.DOMString) (browser.VTTCue) { host expr "new VTTCue(${startTime}, ${endTime}, ${text})" }
     pub fn region(self ∈ browser.VTTCue) (Option(browser.VTTRegion)) { host expr "${self}.region" }
     pub fn set_region(self ∈ browser.VTTCue, value ∈ browser.VTTRegion) () { host stmt "${self}.region = ${value}" }
     pub fn set_region_null(self ∈ browser.VTTCue) () { host stmt "${self}.region = null" }
@@ -61,15 +61,15 @@ module browser/VTTCue {
     pub fn set_size(self ∈ browser.VTTCue, value ∈ F64) () { host stmt "${self}.size = ${value}" }
     pub fn align(self ∈ browser.VTTCue) (browser.AlignSetting) { host expr "${self}.align" }
     pub fn set_align(self ∈ browser.VTTCue, value ∈ browser.AlignSetting) () { host stmt "${self}.align = ${value}" }
-    pub fn text(self ∈ browser.VTTCue) (String) { host expr "${self}.text" }
-    pub fn set_text(self ∈ browser.VTTCue, value ∈ String) () { host stmt "${self}.text = ${value}" }
+    pub fn text(self ∈ browser.VTTCue) (js.DOMString) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.VTTCue, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
     pub fn getCueAsHTML(self ∈ browser.VTTCue) (browser.DocumentFragment) { host expr "${self}.getCueAsHTML()" }
 }
 
 module browser/VTTRegion {
     pub fn new() (browser.VTTRegion) { host expr "new VTTRegion()" }
-    pub fn id(self ∈ browser.VTTRegion) (String) { host expr "${self}.id" }
-    pub fn set_id(self ∈ browser.VTTRegion, value ∈ String) () { host stmt "${self}.id = ${value}" }
+    pub fn id(self ∈ browser.VTTRegion) (js.DOMString) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.VTTRegion, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
     pub fn width(self ∈ browser.VTTRegion) (F64) { host expr "${self}.width" }
     pub fn set_width(self ∈ browser.VTTRegion, value ∈ F64) () { host stmt "${self}.width = ${value}" }
     pub fn lines(self ∈ browser.VTTRegion) (0..2^32-1) { host expr "${self}.lines" }

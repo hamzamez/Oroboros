@@ -309,11 +309,11 @@ module browser/WebGL2RenderingContext {
     pub fn set_unpackColorSpace(self ∈ browser.WebGL2RenderingContext, value ∈ browser.PredefinedColorSpace) () { host stmt "${self}.unpackColorSpace = ${value}" }
     pub fn getContextAttributes(self ∈ browser.WebGL2RenderingContext) (Option(browser.WebGLContextAttributes)) { host expr "${self}.getContextAttributes()" }
     pub fn isContextLost(self ∈ browser.WebGL2RenderingContext) (Bool) { host expr "${self}.isContextLost()" }
-    pub fn getSupportedExtensions(self ∈ browser.WebGL2RenderingContext) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "${self}.getSupportedExtensions()" }
-    pub fn getExtension(self ∈ browser.WebGL2RenderingContext, name ∈ String) (Option(browser.Value)) { host expr "${self}.getExtension(${name})" }
+    pub fn getSupportedExtensions(self ∈ browser.WebGL2RenderingContext) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "${self}.getSupportedExtensions()" }
+    pub fn getExtension(self ∈ browser.WebGL2RenderingContext, name ∈ js.DOMString) (Option(browser.Value)) { host expr "${self}.getExtension(${name})" }
     pub fn activeTexture(self ∈ browser.WebGL2RenderingContext, texture ∈ 0..2^32-1) () { host stmt "${self}.activeTexture(${texture})" }
     pub fn attachShader(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, shader ∈ browser.WebGLShader) () { host stmt "${self}.attachShader(${program}, ${shader})" }
-    pub fn bindAttribLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1, name ∈ String) () { host stmt "${self}.bindAttribLocation(${program}, ${index}, ${name})" }
+    pub fn bindAttribLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1, name ∈ js.DOMString) () { host stmt "${self}.bindAttribLocation(${program}, ${index}, ${name})" }
     pub fn bindBuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, buffer ∈ browser.WebGLBuffer) () { host stmt "${self}.bindBuffer(${target}, ${buffer})" }
     pub fn bindBuffer_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindBuffer(${target}, null)" }
     pub fn bindFramebuffer(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, framebuffer ∈ browser.WebGLFramebuffer) () { host stmt "${self}.bindFramebuffer(${target}, ${framebuffer})" }
@@ -376,21 +376,21 @@ module browser/WebGL2RenderingContext {
     pub fn getActiveAttrib(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1) (Option(browser.WebGLActiveInfo)) { host expr "${self}.getActiveAttrib(${program}, ${index})" }
     pub fn getActiveUniform(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1) (Option(browser.WebGLActiveInfo)) { host expr "${self}.getActiveUniform(${program}, ${index})" }
     pub fn getAttachedShaders(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) (r ∈ Option(Array(browser.WebGLShader))) ensure r ↦ _ { host expr "${self}.getAttachedShaders(${program})" }
-    pub fn getAttribLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ String) (-2^31..2^31-1) { host expr "${self}.getAttribLocation(${program}, ${name})" }
+    pub fn getAttribLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ js.DOMString) (-2^31..2^31-1) { host expr "${self}.getAttribLocation(${program}, ${name})" }
     pub fn getBufferParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getBufferParameter(${target}, ${pname})" }
     pub fn getParameter(self ∈ browser.WebGL2RenderingContext, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getParameter(${pname})" }
     pub fn getError(self ∈ browser.WebGL2RenderingContext) (0..2^32-1) { host expr "${self}.getError()" }
     pub fn getFramebufferAttachmentParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, attachment ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getFramebufferAttachmentParameter(${target}, ${attachment}, ${pname})" }
     pub fn getProgramParameter(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getProgramParameter(${program}, ${pname})" }
-    pub fn getProgramInfoLog(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) (Option(String)) { host expr "${self}.getProgramInfoLog(${program})" }
+    pub fn getProgramInfoLog(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram) (Option(js.DOMString)) { host expr "${self}.getProgramInfoLog(${program})" }
     pub fn getRenderbufferParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getRenderbufferParameter(${target}, ${pname})" }
     pub fn getShaderParameter(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getShaderParameter(${shader}, ${pname})" }
     pub fn getShaderPrecisionFormat(self ∈ browser.WebGL2RenderingContext, shadertype ∈ 0..2^32-1, precisiontype ∈ 0..2^32-1) (Option(browser.WebGLShaderPrecisionFormat)) { host expr "${self}.getShaderPrecisionFormat(${shadertype}, ${precisiontype})" }
-    pub fn getShaderInfoLog(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) (Option(String)) { host expr "${self}.getShaderInfoLog(${shader})" }
-    pub fn getShaderSource(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) (Option(String)) { host expr "${self}.getShaderSource(${shader})" }
+    pub fn getShaderInfoLog(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) (Option(js.DOMString)) { host expr "${self}.getShaderInfoLog(${shader})" }
+    pub fn getShaderSource(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader) (Option(js.DOMString)) { host expr "${self}.getShaderSource(${shader})" }
     pub fn getTexParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getTexParameter(${target}, ${pname})" }
     pub fn getUniform(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, location ∈ browser.WebGLUniformLocation) (browser.Value) { host expr "${self}.getUniform(${program}, ${location})" }
-    pub fn getUniformLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ String) (Option(browser.WebGLUniformLocation)) { host expr "${self}.getUniformLocation(${program}, ${name})" }
+    pub fn getUniformLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ js.DOMString) (Option(browser.WebGLUniformLocation)) { host expr "${self}.getUniformLocation(${program}, ${name})" }
     pub fn getVertexAttrib(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getVertexAttrib(${index}, ${pname})" }
     pub fn getVertexAttribOffset(self ∈ browser.WebGL2RenderingContext, index ∈ 0..2^32-1, pname ∈ 0..2^32-1) (-2^53+1..2^53-1) { host expr "${self}.getVertexAttribOffset(${index}, ${pname})" }
     pub fn hint(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, mode ∈ 0..2^32-1) () { host stmt "${self}.hint(${target}, ${mode})" }
@@ -414,7 +414,7 @@ module browser/WebGL2RenderingContext {
     pub fn renderbufferStorage(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, internalformat ∈ 0..2^32-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.renderbufferStorage(${target}, ${internalformat}, ${width}, ${height})" }
     pub fn sampleCoverage(self ∈ browser.WebGL2RenderingContext, value ∈ js.number, invert ∈ Bool) () { host stmt "${self}.sampleCoverage(${value}, ${invert})" }
     pub fn scissor(self ∈ browser.WebGL2RenderingContext, x ∈ -2^31..2^31-1, y ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1) () { host stmt "${self}.scissor(${x}, ${y}, ${width}, ${height})" }
-    pub fn shaderSource(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader, source ∈ String) () { host stmt "${self}.shaderSource(${shader}, ${source})" }
+    pub fn shaderSource(self ∈ browser.WebGL2RenderingContext, shader ∈ browser.WebGLShader, source ∈ js.DOMString) () { host stmt "${self}.shaderSource(${shader}, ${source})" }
     pub fn stencilFunc(self ∈ browser.WebGL2RenderingContext, func ∈ 0..2^32-1, ref ∈ -2^31..2^31-1, mask ∈ 0..2^32-1) () { host stmt "${self}.stencilFunc(${func}, ${ref}, ${mask})" }
     pub fn stencilFuncSeparate(self ∈ browser.WebGL2RenderingContext, face ∈ 0..2^32-1, func ∈ 0..2^32-1, ref ∈ -2^31..2^31-1, mask ∈ 0..2^32-1) () { host stmt "${self}.stencilFuncSeparate(${face}, ${func}, ${ref}, ${mask})" }
     pub fn stencilMask(self ∈ browser.WebGL2RenderingContext, mask ∈ 0..2^32-1) () { host stmt "${self}.stencilMask(${mask})" }
@@ -761,7 +761,7 @@ module browser/WebGL2RenderingContext {
     pub fn compressedTexSubImage3D(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255)) () { host stmt "${self}.compressedTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${srcData})" }
     pub fn compressedTexSubImage3D_Ints(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1) () { host stmt "${self}.compressedTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${srcData}, ${srcOffset})" }
     pub fn compressedTexSubImage3D12(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, level ∈ -2^31..2^31-1, xoffset ∈ -2^31..2^31-1, yoffset ∈ -2^31..2^31-1, zoffset ∈ -2^31..2^31-1, width ∈ -2^31..2^31-1, height ∈ -2^31..2^31-1, depth ∈ -2^31..2^31-1, format ∈ 0..2^32-1, srcData ∈ Array(0..255), srcOffset ∈ 0..2^53-1, srcLengthOverride ∈ 0..2^32-1) () { host stmt "${self}.compressedTexSubImage3D(${target}, ${level}, ${xoffset}, ${yoffset}, ${zoffset}, ${width}, ${height}, ${depth}, ${format}, ${srcData}, ${srcOffset}, ${srcLengthOverride})" }
-    pub fn getFragDataLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ String) (-2^31..2^31-1) { host expr "${self}.getFragDataLocation(${program}, ${name})" }
+    pub fn getFragDataLocation(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, name ∈ js.DOMString) (-2^31..2^31-1) { host expr "${self}.getFragDataLocation(${program}, ${name})" }
     pub fn uniform1ui(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, v0 ∈ 0..2^32-1) () { host stmt "${self}.uniform1ui(${location}, ${v0})" }
     pub fn uniform1ui_null(self ∈ browser.WebGL2RenderingContext, v0 ∈ 0..2^32-1) () { host stmt "${self}.uniform1ui(null, ${v0})" }
     pub fn uniform2ui(self ∈ browser.WebGL2RenderingContext, location ∈ browser.WebGLUniformLocation, v0 ∈ 0..2^32-1, v1 ∈ 0..2^32-1) () { host stmt "${self}.uniform2ui(${location}, ${v0}, ${v1})" }
@@ -854,7 +854,7 @@ module browser/WebGL2RenderingContext {
     pub fn bindTransformFeedback_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1) () { host stmt "${self}.bindTransformFeedback(${target}, null)" }
     pub fn beginTransformFeedback(self ∈ browser.WebGL2RenderingContext, primitiveMode ∈ 0..2^32-1) () { host stmt "${self}.beginTransformFeedback(${primitiveMode})" }
     pub fn endTransformFeedback(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.endTransformFeedback()" }
-    pub fn transformFeedbackVaryings(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, varyings ∈ Array(String), bufferMode ∈ 0..2^32-1) () ensure varyings' == varyings && varyings' ↦ _ { host stmt "${self}.transformFeedbackVaryings(${program}, ${varyings}, ${bufferMode})" }
+    pub fn transformFeedbackVaryings(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, varyings ∈ Array(js.DOMString), bufferMode ∈ 0..2^32-1) () ensure varyings' == varyings && varyings' ↦ _ { host stmt "${self}.transformFeedbackVaryings(${program}, ${varyings}, ${bufferMode})" }
     pub fn getTransformFeedbackVarying(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, index ∈ 0..2^32-1) (Option(browser.WebGLActiveInfo)) { host expr "${self}.getTransformFeedbackVarying(${program}, ${index})" }
     pub fn pauseTransformFeedback(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.pauseTransformFeedback()" }
     pub fn resumeTransformFeedback(self ∈ browser.WebGL2RenderingContext) () { host stmt "${self}.resumeTransformFeedback()" }
@@ -863,11 +863,11 @@ module browser/WebGL2RenderingContext {
     pub fn bindBufferRange(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1, buffer ∈ browser.WebGLBuffer, offset ∈ -2^53+1..2^53-1, size ∈ -2^53+1..2^53-1) () { host stmt "${self}.bindBufferRange(${target}, ${index}, ${buffer}, ${offset}, ${size})" }
     pub fn bindBufferRange_null(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1, offset ∈ -2^53+1..2^53-1, size ∈ -2^53+1..2^53-1) () { host stmt "${self}.bindBufferRange(${target}, ${index}, null, ${offset}, ${size})" }
     pub fn getIndexedParameter(self ∈ browser.WebGL2RenderingContext, target ∈ 0..2^32-1, index ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getIndexedParameter(${target}, ${index})" }
-    pub fn getUniformIndices(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformNames ∈ Array(String)) (r ∈ Option(Array(0..2^32-1))) ensure uniformNames' == uniformNames && uniformNames' ↦ _ && r ↦ _ { host expr "((x) => x == null ? null : Uint32Array.from(x))(${self}.getUniformIndices(${program}, ${uniformNames}))" }
+    pub fn getUniformIndices(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformNames ∈ Array(js.DOMString)) (r ∈ Option(Array(0..2^32-1))) ensure uniformNames' == uniformNames && uniformNames' ↦ _ && r ↦ _ { host expr "((x) => x == null ? null : Uint32Array.from(x))(${self}.getUniformIndices(${program}, ${uniformNames}))" }
     pub fn getActiveUniforms(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformIndices ∈ Array(0..2^32-1), pname ∈ 0..2^32-1) (browser.Value) ensure uniformIndices' == uniformIndices && uniformIndices' ↦ _ { host expr "${self}.getActiveUniforms(${program}, ${uniformIndices}, ${pname})" }
-    pub fn getUniformBlockIndex(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockName ∈ String) (0..2^32-1) { host expr "${self}.getUniformBlockIndex(${program}, ${uniformBlockName})" }
+    pub fn getUniformBlockIndex(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockName ∈ js.DOMString) (0..2^32-1) { host expr "${self}.getUniformBlockIndex(${program}, ${uniformBlockName})" }
     pub fn getActiveUniformBlockParameter(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockIndex ∈ 0..2^32-1, pname ∈ 0..2^32-1) (browser.Value) { host expr "${self}.getActiveUniformBlockParameter(${program}, ${uniformBlockIndex}, ${pname})" }
-    pub fn getActiveUniformBlockName(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockIndex ∈ 0..2^32-1) (Option(String)) { host expr "${self}.getActiveUniformBlockName(${program}, ${uniformBlockIndex})" }
+    pub fn getActiveUniformBlockName(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockIndex ∈ 0..2^32-1) (Option(js.DOMString)) { host expr "${self}.getActiveUniformBlockName(${program}, ${uniformBlockIndex})" }
     pub fn uniformBlockBinding(self ∈ browser.WebGL2RenderingContext, program ∈ browser.WebGLProgram, uniformBlockIndex ∈ 0..2^32-1, uniformBlockBinding ∈ 0..2^32-1) () { host stmt "${self}.uniformBlockBinding(${program}, ${uniformBlockIndex}, ${uniformBlockBinding})" }
     pub fn createVertexArray(self ∈ browser.WebGL2RenderingContext) (browser.WebGLVertexArrayObject) { host expr "${self}.createVertexArray()" }
     pub fn deleteVertexArray(self ∈ browser.WebGL2RenderingContext, vertexArray ∈ browser.WebGLVertexArrayObject) () { host stmt "${self}.deleteVertexArray(${vertexArray})" }

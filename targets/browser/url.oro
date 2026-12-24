@@ -4,52 +4,52 @@
 // list again. createObjectURL names a Blob until revokeObjectURL or the page's end, and holds it so long.
 module browser/URL {
     use result
-    pub fn createObjectURL(obj ∈ browser.Blob) (String) { host expr "URL.createObjectURL(${obj})" }
-    pub fn createObjectURL_MediaSource(obj ∈ browser.MediaSource) (String) { host expr "URL.createObjectURL(${obj})" }
-    pub fn revokeObjectURL(url ∈ String) () { host stmt "URL.revokeObjectURL(${url})" }
-    pub fn new(url ∈ String, base ∈ String optional) (result.Result(browser.URL, js.Error)) throws { host expr "new URL(${url}, ${base})" }
-    pub fn parse(url ∈ String, base ∈ String optional) (Option(browser.URL)) { host expr "URL.parse(${url}, ${base})" }
-    pub fn canParse(url ∈ String, base ∈ String optional) (Bool) pure { host expr "URL.canParse(${url}, ${base})" }
+    pub fn createObjectURL(obj ∈ browser.Blob) (js.DOMString) { host expr "URL.createObjectURL(${obj})" }
+    pub fn createObjectURL_MediaSource(obj ∈ browser.MediaSource) (js.DOMString) { host expr "URL.createObjectURL(${obj})" }
+    pub fn revokeObjectURL(url ∈ js.DOMString) () { host stmt "URL.revokeObjectURL(${url})" }
+    pub fn new(url ∈ js.DOMString, base ∈ js.DOMString optional) (result.Result(browser.URL, js.Error)) throws { host expr "new URL(${url}, ${base})" }
+    pub fn parse(url ∈ js.DOMString, base ∈ js.DOMString optional) (Option(browser.URL)) { host expr "URL.parse(${url}, ${base})" }
+    pub fn canParse(url ∈ js.DOMString, base ∈ js.DOMString optional) (Bool) pure { host expr "URL.canParse(${url}, ${base})" }
     pub fn href(self ∈ browser.URL) (String) { host expr "${self}.href" }
-    pub fn set_href(self ∈ browser.URL, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.href = ${value}" }
+    pub fn set_href(self ∈ browser.URL, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.href = ${value}" }
     pub fn origin(self ∈ browser.URL) (String) { host expr "${self}.origin" }
     pub fn protocol(self ∈ browser.URL) (String) { host expr "${self}.protocol" }
-    pub fn set_protocol(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
+    pub fn set_protocol(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.protocol = ${value}" }
     pub fn username(self ∈ browser.URL) (String) { host expr "${self}.username" }
-    pub fn set_username(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.username = ${value}" }
+    pub fn set_username(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.username = ${value}" }
     pub fn password(self ∈ browser.URL) (String) { host expr "${self}.password" }
-    pub fn set_password(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.password = ${value}" }
+    pub fn set_password(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.password = ${value}" }
     pub fn host(self ∈ browser.URL) (String) { host expr "${self}.host" }
-    pub fn set_host(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.host = ${value}" }
+    pub fn set_host(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.host = ${value}" }
     pub fn hostname(self ∈ browser.URL) (String) { host expr "${self}.hostname" }
-    pub fn set_hostname(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.hostname = ${value}" }
+    pub fn set_hostname(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.hostname = ${value}" }
     pub fn port(self ∈ browser.URL) (String) { host expr "${self}.port" }
-    pub fn set_port(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.port = ${value}" }
+    pub fn set_port(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.port = ${value}" }
     pub fn pathname(self ∈ browser.URL) (String) { host expr "${self}.pathname" }
-    pub fn set_pathname(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.pathname = ${value}" }
+    pub fn set_pathname(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.pathname = ${value}" }
     pub fn search(self ∈ browser.URL) (String) { host expr "${self}.search" }
-    pub fn set_search(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.search = ${value}" }
+    pub fn set_search(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.search = ${value}" }
     pub fn searchParams(self ∈ browser.URL) (browser.URLSearchParams) { host expr "${self}.searchParams" }
     pub fn hash(self ∈ browser.URL) (String) { host expr "${self}.hash" }
-    pub fn set_hash(self ∈ browser.URL, value ∈ String) () { host stmt "${self}.hash = ${value}" }
+    pub fn set_hash(self ∈ browser.URL, value ∈ js.DOMString) () { host stmt "${self}.hash = ${value}" }
     pub fn toJSON(self ∈ browser.URL) (String) { host expr "${self}.toJSON()" }
 }
 
 module browser/URLSearchParams {
-    pub fn new(init ∈ Array(Array(String)) optional) (browser.URLSearchParams) ensure init' == init && init' ↦ _ { host expr "new URLSearchParams(${init})" }
+    pub fn new(init ∈ Array(Array(js.DOMString)) optional) (browser.URLSearchParams) ensure init' == init && init' ↦ _ { host expr "new URLSearchParams(${init})" }
     pub fn new_Record(init ∈ browser.Record) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
-    pub fn new_String(init ∈ String) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
+    pub fn new_String(init ∈ js.DOMString) (browser.URLSearchParams) { host expr "new URLSearchParams(${init})" }
     pub fn size(self ∈ browser.URLSearchParams) (0..2^32-1) { host expr "${self}.size" }
-    pub fn append(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String) () { host stmt "${self}.append(${name}, ${value})" }
-    pub fn delete(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String optional) () { host stmt "${self}.delete(${name}, ${value})" }
-    pub fn get(self ∈ browser.URLSearchParams, name ∈ String) (Option(String)) { host expr "${self}.get(${name})" }
-    pub fn getAll(self ∈ browser.URLSearchParams, name ∈ String) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getAll(${name})" }
-    pub fn has(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String optional) (Bool) { host expr "${self}.has(${name}, ${value})" }
-    pub fn `set`(self ∈ browser.URLSearchParams, name ∈ String, value ∈ String) () { host stmt "${self}.set(${name}, ${value})" }
+    pub fn append(self ∈ browser.URLSearchParams, name ∈ js.DOMString, value ∈ js.DOMString) () { host stmt "${self}.append(${name}, ${value})" }
+    pub fn delete(self ∈ browser.URLSearchParams, name ∈ js.DOMString, value ∈ js.DOMString optional) () { host stmt "${self}.delete(${name}, ${value})" }
+    pub fn get(self ∈ browser.URLSearchParams, name ∈ js.DOMString) (Option(String)) { host expr "${self}.get(${name})" }
+    pub fn getAll(self ∈ browser.URLSearchParams, name ∈ js.DOMString) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getAll(${name})" }
+    pub fn has(self ∈ browser.URLSearchParams, name ∈ js.DOMString, value ∈ js.DOMString optional) (Bool) { host expr "${self}.has(${name}, ${value})" }
+    pub fn `set`(self ∈ browser.URLSearchParams, name ∈ js.DOMString, value ∈ js.DOMString) () { host stmt "${self}.set(${name}, ${value})" }
     pub fn sort(self ∈ browser.URLSearchParams) () { host stmt "${self}.sort()" }
     pub fn keys(self ∈ browser.URLSearchParams) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
     pub fn forEach(self ∈ browser.URLSearchParams, callback ∈ fn(value ∈ String, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.URLSearchParams) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
-    pub fn toString(self ∈ browser.URLSearchParams) (String) { host expr "${self}.toString()" }
+    pub fn toString(self ∈ browser.URLSearchParams) (js.DOMString) { host expr "${self}.toString()" }
 }
 

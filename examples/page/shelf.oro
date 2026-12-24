@@ -30,7 +30,7 @@ fn say(id ∈ String, s ∈ String) () {
 // a JSON value's member that is a text, and one that is a whole number
 fn text(v, name ∈ String) (Option(String)) {
     x = js.get(v, name)
-    if js.typeof(x) == "string" { 'some(js.String(x)) } else { 'none }
+    if js.typeof(x) == "string" { 'some(js.text(js.String(x))) } else { 'none }
 }
 
 fn whole(v, name ∈ String) (Option(js.Word)) {
@@ -50,7 +50,7 @@ fn line(book) {
 fn show(answer ∈ String) () {
     say("books", "")
     case JSON.parse(answer) {
-        result.'err(e) -> say("why", "the shelf is no JSON: " ++ Error.name(e))
+        result.'err(e) -> say("why", "the shelf is no JSON: " ++ js.text(Error.name(e)))
         result.'ok(list) -> if !jsarray.isArray(list) { say("why", "the shelf is no list") } else {
             say("why", "")
             case document.getElementById("books") {
@@ -93,8 +93,8 @@ export fn main() {
         'some(e) -> case `browser.as`(browser.HTMLSelectElement)(e) {
             'none -> ()
             'some(menu) -> {
-                EventTarget.addEventListener(menu, "change", fn(_) { ask(turn, HTMLSelectElement.value(menu)) })
-                ask(turn, HTMLSelectElement.value(menu))
+                EventTarget.addEventListener(menu, "change", fn(_) { ask(turn, js.text(HTMLSelectElement.value(menu))) })
+                ask(turn, js.text(HTMLSelectElement.value(menu)))
             }
         }
     }

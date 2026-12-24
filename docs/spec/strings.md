@@ -183,6 +183,8 @@ not only of literals. A host's string is the host's type, and it enters ours thr
 | `go.text : bytestring → string` | d, maximal-subpart substitution (Unicode §3.9) | a validity scan, then the substitution only if it fails |
 | `go.valid : bytestring → bool` | χ_V, V = enc(Σ*) | `utf8.ValidString` |
 
+**On the browser** ([ADR 0281](../decisions/0281-javascripts-string-is-javascripts.md)) the host's set is `js.DOMString`, U\* over the 16-bit units, `string ≤ js.DOMString` by UTF-16, the identity; `js.text` puts U+FFFD for each half of a pair on its own (`toWellFormed`), and `js.valid` is `isWellFormed`.
+
 **d, exactly.** Read the bytes left to right. A byte below 0x80 is its scalar. A byte in C2–DF, E0–EF
 or F0–F4 begins a sequence of 2, 3 or 4 bytes, whose continuation bytes must lie in the ranges of
 Unicode Table 3-7:

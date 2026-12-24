@@ -1,5 +1,5 @@
 module browser/CSSConditionRule {
-    pub fn conditionText(self ∈ browser.CSSConditionRule) (String) { host expr "${self}.conditionText" }
+    pub fn conditionText(self ∈ browser.CSSConditionRule) (js.DOMString) { host expr "${self}.conditionText" }
 }
 
 module browser/CSSMediaRule {

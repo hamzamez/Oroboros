@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 311 planted faults, registered so that a memo can key on the active ones.
+// 314 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -133,6 +133,7 @@ func init() {
 		"PlantHostDoubleANumber":        &PlantHostDoubleANumber,
 		"PlantHostGivenExempt":          &PlantHostGivenExempt,
 		"PlantHostLawUnsaid":            &PlantHostLawUnsaid,
+		"PlantHostLengthOfATable":       &PlantHostLengthOfATable,
 		"PlantHostMadeAtHostsAlone":     &PlantHostMadeAtHostsAlone,
 		"PlantHostObjectANumber":        &PlantHostObjectANumber,
 		"PlantHostPromiseUnread":        &PlantHostPromiseUnread,
@@ -148,6 +149,7 @@ func init() {
 		"PlantInvariantEachCall":        &PlantInvariantEachCall,
 		"PlantInvariantUses":            &PlantInvariantUses,
 		"PlantJoinGuardsAtCondition":    &PlantJoinGuardsAtCondition,
+		"PlantJoinOfTwoTextsForgotten":  &PlantJoinOfTwoTextsForgotten,
 		"PlantJoinedPayloadsKind":       &PlantJoinedPayloadsKind,
 		"PlantKeptInsideItsStep":        &PlantKeptInsideItsStep,
 		"PlantKeptOfAnyExport":          &PlantKeptOfAnyExport,
@@ -161,6 +163,7 @@ func init() {
 		"PlantLentUnwritten":            &PlantLentUnwritten,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLineUnread":               &PlantLineUnread,
+		"PlantListIsATable":             &PlantListIsATable,
 		"PlantLiteralByIndex":           &PlantLiteralByIndex,
 		"PlantLiteralCore":              &PlantLiteralCore,
 		"PlantLiteralElemsLost":         &PlantLiteralElemsLost,

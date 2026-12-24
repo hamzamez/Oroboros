@@ -5,6 +5,7 @@
 //
 //   oro build -target=browser -o=signup.mjs examples/page/signup.oro
 use browser
+use js
 use browser/document
 use browser/Element
 use browser/Event
@@ -29,10 +30,10 @@ fn why(i ∈ browser.HTMLInputElement) (String) {
     case {
         ValidityState.valid(v) -> ""
         ValidityState.valueMissing(v) -> "write something"
-        ValidityState.typeMismatch(v) -> "this is no " ++ HTMLInputElement.type(i)
-        ValidityState.rangeUnderflow(v) -> HTMLInputElement.min(i) ++ " or more"
-        ValidityState.patternMismatch(v) -> HTMLInputElement.placeholder(i)
-        else -> HTMLInputElement.validationMessage(i)
+        ValidityState.typeMismatch(v) -> "this is no " ++ js.text(HTMLInputElement.type(i))
+        ValidityState.rangeUnderflow(v) -> js.text(HTMLInputElement.min(i)) ++ " or more"
+        ValidityState.patternMismatch(v) -> js.text(HTMLInputElement.placeholder(i))
+        else -> js.text(HTMLInputElement.validationMessage(i))
     }
 }
 

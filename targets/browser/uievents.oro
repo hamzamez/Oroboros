@@ -3,16 +3,16 @@
 // - A text being composed, as Japanese is, gives keys that are not the program's: isComposing.
 // - The init… functions are an old way to make an event, and `new2` is the way.
 module browser/CompositionEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.CompositionEventInit optional) (browser.CompositionEvent) { host expr "new CompositionEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.CompositionEventInit optional) (browser.CompositionEvent) { host expr "new CompositionEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.CompositionEvent) (String) { host expr "${self}.data" }
-    pub fn initCompositionEvent(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, dataArg ∈ String optional) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${dataArg})" }
-    pub fn initCompositionEvent_Bool(self ∈ browser.CompositionEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, dataArg ∈ String optional) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${dataArg})" }
+    pub fn initCompositionEvent(self ∈ browser.CompositionEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, dataArg ∈ js.DOMString optional) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${dataArg})" }
+    pub fn initCompositionEvent_Bool(self ∈ browser.CompositionEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool, cancelableArg ∈ Bool, dataArg ∈ js.DOMString optional) () { host stmt "${self}.initCompositionEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${dataArg})" }
 }
 
 module browser/CompositionEventInit {
     pub fn new() (browser.CompositionEventInit) { host expr "({})" }
-    pub fn data(self ∈ browser.CompositionEventInit) (Option(String)) { host expr "(${self}.data ?? null)" }
-    pub fn set_data(self ∈ browser.CompositionEventInit, value ∈ String) () { host stmt "${self}.data = ${value}" }
+    pub fn data(self ∈ browser.CompositionEventInit) (Option(js.DOMString)) { host expr "(${self}.data ?? null)" }
+    pub fn set_data(self ∈ browser.CompositionEventInit, value ∈ js.DOMString) () { host stmt "${self}.data = ${value}" }
 }
 
 module browser/EventModifierInit {
@@ -48,7 +48,7 @@ module browser/EventModifierInit {
 }
 
 module browser/FocusEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.FocusEventInit optional) (browser.FocusEvent) { host expr "new FocusEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.FocusEventInit optional) (browser.FocusEvent) { host expr "new FocusEvent(${type}, ${eventInitDict})" }
     pub fn relatedTarget(self ∈ browser.FocusEvent) (Option(browser.EventTarget)) { host expr "${self}.relatedTarget" }
 }
 
@@ -62,10 +62,10 @@ module browser/FocusEventInit {
 module browser/InputEvent {
     pub fn dataTransfer(self ∈ browser.InputEvent) (Option(browser.DataTransfer)) { host expr "${self}.dataTransfer" }
     pub fn getTargetRanges(self ∈ browser.InputEvent) (r ∈ Array(browser.StaticRange)) ensure r ↦ _ { host expr "${self}.getTargetRanges()" }
-    pub fn new(type ∈ String, eventInitDict ∈ browser.InputEventInit optional) (browser.InputEvent) { host expr "new InputEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.InputEventInit optional) (browser.InputEvent) { host expr "new InputEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.InputEvent) (Option(String)) { host expr "${self}.data" }
     pub fn isComposing(self ∈ browser.InputEvent) (Bool) { host expr "${self}.isComposing" }
-    pub fn inputType(self ∈ browser.InputEvent) (String) { host expr "${self}.inputType" }
+    pub fn inputType(self ∈ browser.InputEvent) (js.DOMString) { host expr "${self}.inputType" }
 }
 
 module browser/InputEventInit {
@@ -75,23 +75,23 @@ module browser/InputEventInit {
     pub fn set_dataTransfer_null(self ∈ browser.InputEventInit) () { host stmt "${self}.dataTransfer = null" }
     pub fn targetRanges(self ∈ browser.InputEventInit) (r ∈ Option(Array(browser.StaticRange))) ensure r ↦ _ { host expr "(${self}.targetRanges ?? null)" }
     pub fn set_targetRanges(self ∈ browser.InputEventInit, value ∈ Array(browser.StaticRange)) () ensure value' == value { host stmt "${self}.targetRanges = ${value}" }
-    pub fn data(self ∈ browser.InputEventInit) (Option(String)) { host expr "(${self}.data ?? null)" }
-    pub fn set_data(self ∈ browser.InputEventInit, value ∈ String) () { host stmt "${self}.data = ${value}" }
+    pub fn data(self ∈ browser.InputEventInit) (Option(js.DOMString)) { host expr "(${self}.data ?? null)" }
+    pub fn set_data(self ∈ browser.InputEventInit, value ∈ js.DOMString) () { host stmt "${self}.data = ${value}" }
     pub fn set_data_null(self ∈ browser.InputEventInit) () { host stmt "${self}.data = null" }
     pub fn isComposing(self ∈ browser.InputEventInit) (Option(Bool)) { host expr "(${self}.isComposing ?? null)" }
     pub fn set_isComposing(self ∈ browser.InputEventInit, value ∈ Bool) () { host stmt "${self}.isComposing = ${value}" }
-    pub fn inputType(self ∈ browser.InputEventInit) (Option(String)) { host expr "(${self}.inputType ?? null)" }
-    pub fn set_inputType(self ∈ browser.InputEventInit, value ∈ String) () { host stmt "${self}.inputType = ${value}" }
+    pub fn inputType(self ∈ browser.InputEventInit) (Option(js.DOMString)) { host expr "(${self}.inputType ?? null)" }
+    pub fn set_inputType(self ∈ browser.InputEventInit, value ∈ js.DOMString) () { host stmt "${self}.inputType = ${value}" }
 }
 
 module browser/KeyboardEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.KeyboardEventInit optional) (browser.KeyboardEvent) { host expr "new KeyboardEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.KeyboardEventInit optional) (browser.KeyboardEvent) { host expr "new KeyboardEvent(${type}, ${eventInitDict})" }
     pub fn DOM_KEY_LOCATION_STANDARD() (0x00..0x00) pure { host expr "KeyboardEvent.DOM_KEY_LOCATION_STANDARD" }
     pub fn DOM_KEY_LOCATION_LEFT() (0x01..0x01) pure { host expr "KeyboardEvent.DOM_KEY_LOCATION_LEFT" }
     pub fn DOM_KEY_LOCATION_RIGHT() (0x02..0x02) pure { host expr "KeyboardEvent.DOM_KEY_LOCATION_RIGHT" }
     pub fn DOM_KEY_LOCATION_NUMPAD() (0x03..0x03) pure { host expr "KeyboardEvent.DOM_KEY_LOCATION_NUMPAD" }
-    pub fn key(self ∈ browser.KeyboardEvent) (String) { host expr "${self}.key" }
-    pub fn code(self ∈ browser.KeyboardEvent) (String) { host expr "${self}.code" }
+    pub fn key(self ∈ browser.KeyboardEvent) (js.DOMString) { host expr "${self}.key" }
+    pub fn code(self ∈ browser.KeyboardEvent) (js.DOMString) { host expr "${self}.code" }
     pub fn location(self ∈ browser.KeyboardEvent) (0..2^32-1) { host expr "${self}.location" }
     pub fn ctrlKey(self ∈ browser.KeyboardEvent) (Bool) { host expr "${self}.ctrlKey" }
     pub fn shiftKey(self ∈ browser.KeyboardEvent) (Bool) { host expr "${self}.shiftKey" }
@@ -99,19 +99,19 @@ module browser/KeyboardEvent {
     pub fn metaKey(self ∈ browser.KeyboardEvent) (Bool) { host expr "${self}.metaKey" }
     pub fn repeat(self ∈ browser.KeyboardEvent) (Bool) { host expr "${self}.repeat" }
     pub fn isComposing(self ∈ browser.KeyboardEvent) (Bool) { host expr "${self}.isComposing" }
-    pub fn getModifierState(self ∈ browser.KeyboardEvent, keyArg ∈ String) (Bool) { host expr "${self}.getModifierState(${keyArg})" }
-    pub fn initKeyboardEvent(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, keyArg ∈ String optional, locationArg ∈ 0..2^32-1 optional, ctrlKey ∈ Bool optional, altKey ∈ Bool optional, shiftKey ∈ Bool optional, metaKey ∈ Bool optional) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
-    pub fn initKeyboardEvent_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ String optional, locationArg ∈ 0..2^32-1 optional, ctrlKey ∈ Bool optional, altKey ∈ Bool optional, shiftKey ∈ Bool optional, metaKey ∈ Bool optional) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
+    pub fn getModifierState(self ∈ browser.KeyboardEvent, keyArg ∈ js.DOMString) (Bool) { host expr "${self}.getModifierState(${keyArg})" }
+    pub fn initKeyboardEvent(self ∈ browser.KeyboardEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, keyArg ∈ js.DOMString optional, locationArg ∈ 0..2^32-1 optional, ctrlKey ∈ Bool optional, altKey ∈ Bool optional, shiftKey ∈ Bool optional, metaKey ∈ Bool optional) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
+    pub fn initKeyboardEvent_Bool(self ∈ browser.KeyboardEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool, cancelableArg ∈ Bool, keyArg ∈ js.DOMString optional, locationArg ∈ 0..2^32-1 optional, ctrlKey ∈ Bool optional, altKey ∈ Bool optional, shiftKey ∈ Bool optional, metaKey ∈ Bool optional) () { host stmt "${self}.initKeyboardEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${keyArg}, ${locationArg}, ${ctrlKey}, ${altKey}, ${shiftKey}, ${metaKey})" }
     pub fn charCode(self ∈ browser.KeyboardEvent) (0..2^32-1) { host expr "${self}.charCode" }
     pub fn keyCode(self ∈ browser.KeyboardEvent) (0..2^32-1) { host expr "${self}.keyCode" }
 }
 
 module browser/KeyboardEventInit {
     pub fn new() (browser.KeyboardEventInit) { host expr "({})" }
-    pub fn key(self ∈ browser.KeyboardEventInit) (Option(String)) { host expr "(${self}.key ?? null)" }
-    pub fn set_key(self ∈ browser.KeyboardEventInit, value ∈ String) () { host stmt "${self}.key = ${value}" }
-    pub fn code(self ∈ browser.KeyboardEventInit) (Option(String)) { host expr "(${self}.code ?? null)" }
-    pub fn set_code(self ∈ browser.KeyboardEventInit, value ∈ String) () { host stmt "${self}.code = ${value}" }
+    pub fn key(self ∈ browser.KeyboardEventInit) (Option(js.DOMString)) { host expr "(${self}.key ?? null)" }
+    pub fn set_key(self ∈ browser.KeyboardEventInit, value ∈ js.DOMString) () { host stmt "${self}.key = ${value}" }
+    pub fn code(self ∈ browser.KeyboardEventInit) (Option(js.DOMString)) { host expr "(${self}.code ?? null)" }
+    pub fn set_code(self ∈ browser.KeyboardEventInit, value ∈ js.DOMString) () { host stmt "${self}.code = ${value}" }
     pub fn location(self ∈ browser.KeyboardEventInit) (Option(0..2^32-1)) { host expr "(${self}.location ?? null)" }
     pub fn set_location(self ∈ browser.KeyboardEventInit, value ∈ 0..2^32-1) () { host stmt "${self}.location = ${value}" }
     pub fn repeat(self ∈ browser.KeyboardEventInit) (Option(Bool)) { host expr "(${self}.repeat ?? null)" }
@@ -125,17 +125,17 @@ module browser/KeyboardEventInit {
 }
 
 module browser/TextEvent {
-    pub fn data(self ∈ browser.TextEvent) (String) { host expr "${self}.data" }
-    pub fn initTextEvent(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool optional, cancelable ∈ Bool optional, view ∈ browser.Window optional, data ∈ String optional) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, ${view}, ${data})" }
-    pub fn initTextEvent_Bool(self ∈ browser.TextEvent, type ∈ String, bubbles ∈ Bool, cancelable ∈ Bool, data ∈ String optional) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, null, ${data})" }
+    pub fn data(self ∈ browser.TextEvent) (js.DOMString) { host expr "${self}.data" }
+    pub fn initTextEvent(self ∈ browser.TextEvent, type ∈ js.DOMString, bubbles ∈ Bool optional, cancelable ∈ Bool optional, view ∈ browser.Window optional, data ∈ js.DOMString optional) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, ${view}, ${data})" }
+    pub fn initTextEvent_Bool(self ∈ browser.TextEvent, type ∈ js.DOMString, bubbles ∈ Bool, cancelable ∈ Bool, data ∈ js.DOMString optional) () { host stmt "${self}.initTextEvent(${type}, ${bubbles}, ${cancelable}, null, ${data})" }
 }
 
 module browser/UIEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.UIEventInit optional) (browser.UIEvent) { host expr "new UIEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.UIEventInit optional) (browser.UIEvent) { host expr "new UIEvent(${type}, ${eventInitDict})" }
     pub fn view(self ∈ browser.UIEvent) (Option(browser.Window)) { host expr "${self}.view" }
     pub fn detail(self ∈ browser.UIEvent) (-2^31..2^31-1) { host expr "${self}.detail" }
-    pub fn initUIEvent(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, detailArg ∈ -2^31..2^31-1 optional) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg})" }
-    pub fn initUIEvent_Bool(self ∈ browser.UIEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1 optional) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg})" }
+    pub fn initUIEvent(self ∈ browser.UIEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, detailArg ∈ -2^31..2^31-1 optional) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg})" }
+    pub fn initUIEvent_Bool(self ∈ browser.UIEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1 optional) () { host stmt "${self}.initUIEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg})" }
     pub fn which(self ∈ browser.UIEvent) (0..2^32-1) { host expr "${self}.which" }
 }
 

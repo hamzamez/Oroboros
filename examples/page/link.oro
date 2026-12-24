@@ -14,6 +14,7 @@ use browser/HTMLInputElement
 use browser/Node
 use browser/URL
 use browser/URLSearchParams
+use js
 use js/String as jstext
 use result
 
@@ -74,7 +75,7 @@ export fn main() {
         'none -> ()
         'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
             'none -> ()
-            'some(box) -> EventTarget.addEventListener(box, "input", fn(_) { read(HTMLInputElement.value(box)) })
+            'some(box) -> EventTarget.addEventListener(box, "input", fn(_) { read(js.text(HTMLInputElement.value(box))) })
         }
     }
 }

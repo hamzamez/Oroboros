@@ -926,6 +926,15 @@ func (e *ev) languageAgrees(a Val, ty string) bool {
 	return of != "" && e.tg.Agrees(of, ty)
 }
 
+// asText names the way from a host's text to the language's, the `text` of the module that owns the set (`go.bytestring`'s go.text, `js.DOMString`'s js.text), and is "" where there is none.
+func (e *ev) asText(ty string) string {
+	m, _, _ := strings.Cut(ty, ".")
+	if p, ok := e.tg.Prims.Get(m + ".text"); !ok || len(p.Args) != 1 || !e.tg.Agrees(ty, p.Args[0]) {
+		return ""
+	}
+	return ": " + m + ".text(…) is a host's text as one"
+}
+
 // hostsOwn refuses a number, a text, a truth value or a tuple of the language at a set of the host's own (`big.Rat`, `time.Time`), whose values only the host makes, unless
 // the target says the language's are among them (`axiom String ⊆ bytestring`). It had reached the IR's verifier, in its words: W5, `%0 is int 7 7 and flows into`.
 func (e *ev) hostsOwn(a Val, ty, where string) {
@@ -947,7 +956,7 @@ func (e *ev) hostsOwn(a Val, ty, where string) {
 		why := ", whose values only the host's functions make"
 		switch {
 		case ty == "string": // the language's own, entered from the host's text by its decode (ADR 0030)
-			why = ": go.text(…) is a host's text as one"
+			why = e.asText(made)
 		case !host: // a set of the language's, which the program's own values are of too
 			why = ""
 		}

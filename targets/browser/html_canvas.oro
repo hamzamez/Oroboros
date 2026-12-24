@@ -47,7 +47,7 @@ module browser/CanvasFontVariantCaps {
 module browser/CanvasGradient {
     use result
 
-    pub fn addColorStop(self ∈ browser.CanvasGradient, offset ∈ F64, color ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.addColorStop(${offset}, ${color})" }
+    pub fn addColorStop(self ∈ browser.CanvasGradient, offset ∈ F64, color ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.addColorStop(${offset}, ${color})" }
 }
 
 module browser/CanvasLineCap {
@@ -85,40 +85,40 @@ module browser/CanvasRenderingContext2D {
     pub fn resetTransform(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.resetTransform()" }
     pub fn globalAlpha(self ∈ browser.CanvasRenderingContext2D) (js.number) { host expr "${self}.globalAlpha" }
     pub fn set_globalAlpha(self ∈ browser.CanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.globalAlpha = ${value}" }
-    pub fn globalCompositeOperation(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.globalCompositeOperation" }
-    pub fn set_globalCompositeOperation(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.globalCompositeOperation = ${value}" }
+    pub fn globalCompositeOperation(self ∈ browser.CanvasRenderingContext2D) (js.DOMString) { host expr "${self}.globalCompositeOperation" }
+    pub fn set_globalCompositeOperation(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.globalCompositeOperation = ${value}" }
     pub fn imageSmoothingEnabled(self ∈ browser.CanvasRenderingContext2D) (Bool) { host expr "${self}.imageSmoothingEnabled" }
     pub fn set_imageSmoothingEnabled(self ∈ browser.CanvasRenderingContext2D, value ∈ Bool) () { host stmt "${self}.imageSmoothingEnabled = ${value}" }
     pub fn imageSmoothingQuality(self ∈ browser.CanvasRenderingContext2D) (browser.ImageSmoothingQuality) { host expr "${self}.imageSmoothingQuality" }
     pub fn set_imageSmoothingQuality(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.ImageSmoothingQuality) () { host stmt "${self}.imageSmoothingQuality = ${value}" }
     pub fn strokeStyle(self ∈ browser.CanvasRenderingContext2D) (browser.Value) { host expr "${self}.strokeStyle" }
-    pub fn set_strokeStyle(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn set_strokeStyle(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.strokeStyle = ${value}" }
     pub fn set_strokeStyle_CanvasGradient(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.strokeStyle = ${value}" }
     pub fn set_strokeStyle_CanvasPattern(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.strokeStyle = ${value}" }
     pub fn fillStyle(self ∈ browser.CanvasRenderingContext2D) (browser.Value) { host expr "${self}.fillStyle" }
-    pub fn set_fillStyle(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn set_fillStyle(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.fillStyle = ${value}" }
     pub fn set_fillStyle_CanvasGradient(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.fillStyle = ${value}" }
     pub fn set_fillStyle_CanvasPattern(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.fillStyle = ${value}" }
     pub fn createLinearGradient(self ∈ browser.CanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, x1 ∈ F64, y1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createLinearGradient(${x0}, ${y0}, ${x1}, ${y1})" }
     pub fn createRadialGradient(self ∈ browser.CanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, r0 ∈ F64, x1 ∈ F64, y1 ∈ F64, r1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createRadialGradient(${x0}, ${y0}, ${r0}, ${x1}, ${y1}, ${r1})" }
     pub fn createConicGradient(self ∈ browser.CanvasRenderingContext2D, startAngle ∈ F64, x ∈ F64, y ∈ F64) (browser.CanvasGradient) { host expr "${self}.createConicGradient(${startAngle}, ${x}, ${y})" }
-    pub fn createPattern(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, repetition ∈ String) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, repetition ∈ String) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_HTMLVideoElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_HTMLCanvasElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_ImageBitmap(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.ImageBitmap, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_OffscreenCanvas(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_VideoFrame(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.VideoFrame, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, repetition ∈ js.DOMString) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, repetition ∈ js.DOMString) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLVideoElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLCanvasElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_ImageBitmap(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.ImageBitmap, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_OffscreenCanvas(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_VideoFrame(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.VideoFrame, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
     pub fn shadowOffsetX(self ∈ browser.CanvasRenderingContext2D) (js.number) { host expr "${self}.shadowOffsetX" }
     pub fn set_shadowOffsetX(self ∈ browser.CanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.shadowOffsetX = ${value}" }
     pub fn shadowOffsetY(self ∈ browser.CanvasRenderingContext2D) (js.number) { host expr "${self}.shadowOffsetY" }
     pub fn set_shadowOffsetY(self ∈ browser.CanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.shadowOffsetY = ${value}" }
     pub fn shadowBlur(self ∈ browser.CanvasRenderingContext2D) (js.number) { host expr "${self}.shadowBlur" }
     pub fn set_shadowBlur(self ∈ browser.CanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.shadowBlur = ${value}" }
-    pub fn shadowColor(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.shadowColor" }
-    pub fn set_shadowColor(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.shadowColor = ${value}" }
-    pub fn filter(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.filter" }
-    pub fn set_filter(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.filter = ${value}" }
+    pub fn shadowColor(self ∈ browser.CanvasRenderingContext2D) (js.DOMString) { host expr "${self}.shadowColor" }
+    pub fn set_shadowColor(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.shadowColor = ${value}" }
+    pub fn filter(self ∈ browser.CanvasRenderingContext2D) (js.DOMString) { host expr "${self}.filter" }
+    pub fn set_filter(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.filter = ${value}" }
     pub fn clearRect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.clearRect(${x}, ${y}, ${w}, ${h})" }
     pub fn fillRect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.fillRect(${x}, ${y}, ${w}, ${h})" }
     pub fn strokeRect(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.strokeRect(${x}, ${y}, ${w}, ${h})" }
@@ -137,9 +137,9 @@ module browser/CanvasRenderingContext2D {
     pub fn isPointInStroke3(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInStroke(${path}, ${x}, ${y})" }
     pub fn drawFocusIfNeeded(self ∈ browser.CanvasRenderingContext2D, element ∈ browser.Element) () { host stmt "${self}.drawFocusIfNeeded(${element})" }
     pub fn drawFocusIfNeeded2(self ∈ browser.CanvasRenderingContext2D, path ∈ browser.Path2D, element ∈ browser.Element) () { host stmt "${self}.drawFocusIfNeeded(${path}, ${element})" }
-    pub fn fillText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
-    pub fn strokeText(self ∈ browser.CanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
-    pub fn measureText(self ∈ browser.CanvasRenderingContext2D, text ∈ String) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
+    pub fn fillText(self ∈ browser.CanvasRenderingContext2D, text ∈ js.DOMString, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn strokeText(self ∈ browser.CanvasRenderingContext2D, text ∈ js.DOMString, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn measureText(self ∈ browser.CanvasRenderingContext2D, text ∈ js.DOMString) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
     pub fn drawImage(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
     pub fn drawImage_SVGImageElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
     pub fn drawImage_HTMLVideoElement(self ∈ browser.CanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, dx ∈ js.number, dy ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
@@ -178,18 +178,18 @@ module browser/CanvasRenderingContext2D {
     pub fn getLineDash(self ∈ browser.CanvasRenderingContext2D) (r ∈ Array(js.number)) ensure r ↦ _ { host expr "${self}.getLineDash()" }
     pub fn lineDashOffset(self ∈ browser.CanvasRenderingContext2D) (js.number) { host expr "${self}.lineDashOffset" }
     pub fn set_lineDashOffset(self ∈ browser.CanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.lineDashOffset = ${value}" }
-    pub fn lang(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.lang" }
-    pub fn set_lang(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.lang = ${value}" }
-    pub fn font(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.font" }
-    pub fn set_font(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.font = ${value}" }
+    pub fn lang(self ∈ browser.CanvasRenderingContext2D) (js.DOMString) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.lang = ${value}" }
+    pub fn font(self ∈ browser.CanvasRenderingContext2D) (js.DOMString) { host expr "${self}.font" }
+    pub fn set_font(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.font = ${value}" }
     pub fn textAlign(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasTextAlign) { host expr "${self}.textAlign" }
     pub fn set_textAlign(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasTextAlign) () { host stmt "${self}.textAlign = ${value}" }
     pub fn textBaseline(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasTextBaseline) { host expr "${self}.textBaseline" }
     pub fn set_textBaseline(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasTextBaseline) () { host stmt "${self}.textBaseline = ${value}" }
     pub fn direction(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasDirection) { host expr "${self}.direction" }
     pub fn set_direction(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasDirection) () { host stmt "${self}.direction = ${value}" }
-    pub fn letterSpacing(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.letterSpacing" }
-    pub fn set_letterSpacing(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.letterSpacing = ${value}" }
+    pub fn letterSpacing(self ∈ browser.CanvasRenderingContext2D) (js.DOMString) { host expr "${self}.letterSpacing" }
+    pub fn set_letterSpacing(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.letterSpacing = ${value}" }
     pub fn fontKerning(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasFontKerning) { host expr "${self}.fontKerning" }
     pub fn set_fontKerning(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasFontKerning) () { host stmt "${self}.fontKerning = ${value}" }
     pub fn fontStretch(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasFontStretch) { host expr "${self}.fontStretch" }
@@ -198,8 +198,8 @@ module browser/CanvasRenderingContext2D {
     pub fn set_fontVariantCaps(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasFontVariantCaps) () { host stmt "${self}.fontVariantCaps = ${value}" }
     pub fn textRendering(self ∈ browser.CanvasRenderingContext2D) (browser.CanvasTextRendering) { host expr "${self}.textRendering" }
     pub fn set_textRendering(self ∈ browser.CanvasRenderingContext2D, value ∈ browser.CanvasTextRendering) () { host stmt "${self}.textRendering = ${value}" }
-    pub fn wordSpacing(self ∈ browser.CanvasRenderingContext2D) (String) { host expr "${self}.wordSpacing" }
-    pub fn set_wordSpacing(self ∈ browser.CanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.wordSpacing = ${value}" }
+    pub fn wordSpacing(self ∈ browser.CanvasRenderingContext2D) (js.DOMString) { host expr "${self}.wordSpacing" }
+    pub fn set_wordSpacing(self ∈ browser.CanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.wordSpacing = ${value}" }
     pub fn closePath(self ∈ browser.CanvasRenderingContext2D) () { host stmt "${self}.closePath()" }
     pub fn moveTo(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.moveTo(${x}, ${y})" }
     pub fn lineTo(self ∈ browser.CanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.lineTo(${x}, ${y})" }
@@ -342,40 +342,40 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn resetTransform(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.resetTransform()" }
     pub fn globalAlpha(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.number) { host expr "${self}.globalAlpha" }
     pub fn set_globalAlpha(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.globalAlpha = ${value}" }
-    pub fn globalCompositeOperation(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.globalCompositeOperation" }
-    pub fn set_globalCompositeOperation(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.globalCompositeOperation = ${value}" }
+    pub fn globalCompositeOperation(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.DOMString) { host expr "${self}.globalCompositeOperation" }
+    pub fn set_globalCompositeOperation(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.globalCompositeOperation = ${value}" }
     pub fn imageSmoothingEnabled(self ∈ browser.OffscreenCanvasRenderingContext2D) (Bool) { host expr "${self}.imageSmoothingEnabled" }
     pub fn set_imageSmoothingEnabled(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ Bool) () { host stmt "${self}.imageSmoothingEnabled = ${value}" }
     pub fn imageSmoothingQuality(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.ImageSmoothingQuality) { host expr "${self}.imageSmoothingQuality" }
     pub fn set_imageSmoothingQuality(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.ImageSmoothingQuality) () { host stmt "${self}.imageSmoothingQuality = ${value}" }
     pub fn strokeStyle(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.Value) { host expr "${self}.strokeStyle" }
-    pub fn set_strokeStyle(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.strokeStyle = ${value}" }
+    pub fn set_strokeStyle(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.strokeStyle = ${value}" }
     pub fn set_strokeStyle_CanvasGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.strokeStyle = ${value}" }
     pub fn set_strokeStyle_CanvasPattern(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.strokeStyle = ${value}" }
     pub fn fillStyle(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.Value) { host expr "${self}.fillStyle" }
-    pub fn set_fillStyle(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.fillStyle = ${value}" }
+    pub fn set_fillStyle(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.fillStyle = ${value}" }
     pub fn set_fillStyle_CanvasGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasGradient) () { host stmt "${self}.fillStyle = ${value}" }
     pub fn set_fillStyle_CanvasPattern(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasPattern) () { host stmt "${self}.fillStyle = ${value}" }
     pub fn createLinearGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, x1 ∈ F64, y1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createLinearGradient(${x0}, ${y0}, ${x1}, ${y1})" }
     pub fn createRadialGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, x0 ∈ F64, y0 ∈ F64, r0 ∈ F64, x1 ∈ F64, y1 ∈ F64, r1 ∈ F64) (browser.CanvasGradient) { host expr "${self}.createRadialGradient(${x0}, ${y0}, ${r0}, ${x1}, ${y1}, ${r1})" }
     pub fn createConicGradient(self ∈ browser.OffscreenCanvasRenderingContext2D, startAngle ∈ F64, x ∈ F64, y ∈ F64) (browser.CanvasGradient) { host expr "${self}.createConicGradient(${startAngle}, ${x}, ${y})" }
-    pub fn createPattern(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, repetition ∈ String) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, repetition ∈ String) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_HTMLVideoElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_HTMLCanvasElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_ImageBitmap(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.ImageBitmap, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_OffscreenCanvas(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
-    pub fn createPattern_VideoFrame(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.VideoFrame, repetition ∈ String) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, repetition ∈ js.DOMString) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, repetition ∈ js.DOMString) (result.Result(Option(browser.CanvasPattern), js.Error)) throws { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLVideoElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_HTMLCanvasElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLCanvasElement, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_ImageBitmap(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.ImageBitmap, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_OffscreenCanvas(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.OffscreenCanvas, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
+    pub fn createPattern_VideoFrame(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.VideoFrame, repetition ∈ js.DOMString) (Option(browser.CanvasPattern)) { host expr "${self}.createPattern(${image}, ${repetition})" }
     pub fn shadowOffsetX(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.number) { host expr "${self}.shadowOffsetX" }
     pub fn set_shadowOffsetX(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.shadowOffsetX = ${value}" }
     pub fn shadowOffsetY(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.number) { host expr "${self}.shadowOffsetY" }
     pub fn set_shadowOffsetY(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.shadowOffsetY = ${value}" }
     pub fn shadowBlur(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.number) { host expr "${self}.shadowBlur" }
     pub fn set_shadowBlur(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.shadowBlur = ${value}" }
-    pub fn shadowColor(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.shadowColor" }
-    pub fn set_shadowColor(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.shadowColor = ${value}" }
-    pub fn filter(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.filter" }
-    pub fn set_filter(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.filter = ${value}" }
+    pub fn shadowColor(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.DOMString) { host expr "${self}.shadowColor" }
+    pub fn set_shadowColor(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.shadowColor = ${value}" }
+    pub fn filter(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.DOMString) { host expr "${self}.filter" }
+    pub fn set_filter(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.filter = ${value}" }
     pub fn clearRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.clearRect(${x}, ${y}, ${w}, ${h})" }
     pub fn fillRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.fillRect(${x}, ${y}, ${w}, ${h})" }
     pub fn strokeRect(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number, w ∈ js.number, h ∈ js.number) () { host stmt "${self}.strokeRect(${x}, ${y}, ${w}, ${h})" }
@@ -392,9 +392,9 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn isPointInPath4(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number, fillRule ∈ browser.CanvasFillRule) (Bool) { host expr "${self}.isPointInPath(${path}, ${x}, ${y}, ${fillRule})" }
     pub fn isPointInStroke(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInStroke(${x}, ${y})" }
     pub fn isPointInStroke3(self ∈ browser.OffscreenCanvasRenderingContext2D, path ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) (Bool) { host expr "${self}.isPointInStroke(${path}, ${x}, ${y})" }
-    pub fn fillText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
-    pub fn strokeText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
-    pub fn measureText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ String) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
+    pub fn fillText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ js.DOMString, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.fillText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn strokeText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ js.DOMString, x ∈ js.number, y ∈ js.number, maxWidth ∈ js.number optional) () { host stmt "${self}.strokeText(${text}, ${x}, ${y}, ${maxWidth})" }
+    pub fn measureText(self ∈ browser.OffscreenCanvasRenderingContext2D, text ∈ js.DOMString) (browser.TextMetrics) { host expr "${self}.measureText(${text})" }
     pub fn drawImage(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
     pub fn drawImage_SVGImageElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.SVGImageElement, dx ∈ js.number, dy ∈ js.number) (result.Result((), js.Error)) throws { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
     pub fn drawImage_HTMLVideoElement(self ∈ browser.OffscreenCanvasRenderingContext2D, image ∈ browser.HTMLVideoElement, dx ∈ js.number, dy ∈ js.number) () { host stmt "${self}.drawImage(${image}, ${dx}, ${dy})" }
@@ -433,18 +433,18 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn getLineDash(self ∈ browser.OffscreenCanvasRenderingContext2D) (r ∈ Array(js.number)) ensure r ↦ _ { host expr "${self}.getLineDash()" }
     pub fn lineDashOffset(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.number) { host expr "${self}.lineDashOffset" }
     pub fn set_lineDashOffset(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.number) () { host stmt "${self}.lineDashOffset = ${value}" }
-    pub fn lang(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.lang" }
-    pub fn set_lang(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.lang = ${value}" }
-    pub fn font(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.font" }
-    pub fn set_font(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.font = ${value}" }
+    pub fn lang(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.DOMString) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.lang = ${value}" }
+    pub fn font(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.DOMString) { host expr "${self}.font" }
+    pub fn set_font(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.font = ${value}" }
     pub fn textAlign(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasTextAlign) { host expr "${self}.textAlign" }
     pub fn set_textAlign(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasTextAlign) () { host stmt "${self}.textAlign = ${value}" }
     pub fn textBaseline(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasTextBaseline) { host expr "${self}.textBaseline" }
     pub fn set_textBaseline(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasTextBaseline) () { host stmt "${self}.textBaseline = ${value}" }
     pub fn direction(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasDirection) { host expr "${self}.direction" }
     pub fn set_direction(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasDirection) () { host stmt "${self}.direction = ${value}" }
-    pub fn letterSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.letterSpacing" }
-    pub fn set_letterSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.letterSpacing = ${value}" }
+    pub fn letterSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.DOMString) { host expr "${self}.letterSpacing" }
+    pub fn set_letterSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.letterSpacing = ${value}" }
     pub fn fontKerning(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasFontKerning) { host expr "${self}.fontKerning" }
     pub fn set_fontKerning(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasFontKerning) () { host stmt "${self}.fontKerning = ${value}" }
     pub fn fontStretch(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasFontStretch) { host expr "${self}.fontStretch" }
@@ -453,8 +453,8 @@ module browser/OffscreenCanvasRenderingContext2D {
     pub fn set_fontVariantCaps(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasFontVariantCaps) () { host stmt "${self}.fontVariantCaps = ${value}" }
     pub fn textRendering(self ∈ browser.OffscreenCanvasRenderingContext2D) (browser.CanvasTextRendering) { host expr "${self}.textRendering" }
     pub fn set_textRendering(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ browser.CanvasTextRendering) () { host stmt "${self}.textRendering = ${value}" }
-    pub fn wordSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D) (String) { host expr "${self}.wordSpacing" }
-    pub fn set_wordSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ String) () { host stmt "${self}.wordSpacing = ${value}" }
+    pub fn wordSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D) (js.DOMString) { host expr "${self}.wordSpacing" }
+    pub fn set_wordSpacing(self ∈ browser.OffscreenCanvasRenderingContext2D, value ∈ js.DOMString) () { host stmt "${self}.wordSpacing = ${value}" }
     pub fn closePath(self ∈ browser.OffscreenCanvasRenderingContext2D) () { host stmt "${self}.closePath()" }
     pub fn moveTo(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.moveTo(${x}, ${y})" }
     pub fn lineTo(self ∈ browser.OffscreenCanvasRenderingContext2D, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.lineTo(${x}, ${y})" }
@@ -472,7 +472,7 @@ module browser/OffscreenCanvasRenderingContext2D {
 
 module browser/Path2D {
     pub fn new(path ∈ browser.Path2D optional) (browser.Path2D) { host expr "new Path2D(${path})" }
-    pub fn new_String(path ∈ String) (browser.Path2D) { host expr "new Path2D(${path})" }
+    pub fn new_String(path ∈ js.DOMString) (browser.Path2D) { host expr "new Path2D(${path})" }
     pub fn addPath(self ∈ browser.Path2D, path ∈ browser.Path2D, transform ∈ browser.DOMMatrix2DInit optional) () { host stmt "${self}.addPath(${path}, ${transform})" }
     pub fn closePath(self ∈ browser.Path2D) () { host stmt "${self}.closePath()" }
     pub fn moveTo(self ∈ browser.Path2D, x ∈ js.number, y ∈ js.number) () { host stmt "${self}.moveTo(${x}, ${y})" }

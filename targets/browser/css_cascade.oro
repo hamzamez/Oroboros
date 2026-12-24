@@ -1,8 +1,8 @@
 module browser/CSSLayerBlockRule {
-    pub fn name(self ∈ browser.CSSLayerBlockRule) (String) { host expr "${self}.name" }
+    pub fn name(self ∈ browser.CSSLayerBlockRule) (js.DOMString) { host expr "${self}.name" }
 }
 
 module browser/CSSLayerStatementRule {
-    pub fn nameList(self ∈ browser.CSSLayerStatementRule) (Array(String)) { host expr "${self}.nameList" }
+    pub fn nameList(self ∈ browser.CSSLayerStatementRule) (Array(js.DOMString)) { host expr "${self}.nameList" }
 }
 

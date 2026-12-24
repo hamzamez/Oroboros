@@ -21,7 +21,7 @@ A declaration marks the host function `variadic`, and its last parameter is the 
 
 ```oro
 module go/fmt {
-    pub fn Println(a ∈ Array(go.Value)) (Any) variadic { host stmt "fmt.Println(${a}...)" import "fmt" }
+    pub fn Println(a ∈ Array(go.Value)) () variadic { host stmt "fmt.Println(${a}...)" import "fmt" }
 }
 
 module go/strings {

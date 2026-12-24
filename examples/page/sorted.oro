@@ -23,7 +23,7 @@ use result
 fn text(row ∈ browser.Element, column ∈ 0..1000) (String) {
     case HTMLCollection.item(Element.children(row), column) {
         'none -> ""
-        'some(cell) -> case Node.textContent(cell) { 'none -> ""; 'some(s) -> String.trim(s) }
+        'some(cell) -> case Node.textContent(cell) { 'none -> ""; 'some(s) -> js.text(String.trim(s)) }
     }
 }
 
@@ -54,8 +54,11 @@ fn arrange(body ∈ browser.Element, column ∈ 0..1000, numbers ∈ Bool, down 
     }
 }
 
+// an attribute that is there and says t
+fn holds(a ∈ Option(js.DOMString), t ∈ String) (Bool) { case a { 'some(s) -> js.text(s) == t; 'none -> false } }
+
 fn click(cities ∈ browser.HTMLTableElement, head ∈ browser.HTMLTableCellElement) () {
-    down = Element.ariaSort(head) == 'some("ascending")
+    down = holds(Element.ariaSort(head), "ascending")
     case document.querySelectorAll("th") {
         result.'err(_) -> ()
         result.'ok(heads) -> NodeList.forEach(heads, fn(h) {
@@ -63,7 +66,7 @@ fn click(cities ∈ browser.HTMLTableElement, head ∈ browser.HTMLTableCellElem
         })
     }
     Element.set_ariaSort(head, if down { "descending" } else { "ascending" })
-    numbers = Element.getAttribute(head, "data-kind") == 'some("number")
+    numbers = holds(Element.getAttribute(head, "data-kind"), "number")
     column = HTMLTableCellElement.cellIndex(head)
     if 0 <= column && column <= 1000 {
         case HTMLCollection.item(HTMLTableElement.tBodies(cities), 0) {

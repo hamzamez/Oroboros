@@ -18,10 +18,10 @@ module browser/GPUAdapter {
 }
 
 module browser/GPUAdapterInfo {
-    pub fn vendor(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.vendor" }
-    pub fn architecture(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.architecture" }
-    pub fn device(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.device" }
-    pub fn description(self ∈ browser.GPUAdapterInfo) (String) { host expr "${self}.description" }
+    pub fn vendor(self ∈ browser.GPUAdapterInfo) (js.DOMString) { host expr "${self}.vendor" }
+    pub fn architecture(self ∈ browser.GPUAdapterInfo) (js.DOMString) { host expr "${self}.architecture" }
+    pub fn device(self ∈ browser.GPUAdapterInfo) (js.DOMString) { host expr "${self}.device" }
+    pub fn description(self ∈ browser.GPUAdapterInfo) (js.DOMString) { host expr "${self}.description" }
     pub fn subgroupMinSize(self ∈ browser.GPUAdapterInfo) (0..2^32-1) { host expr "${self}.subgroupMinSize" }
     pub fn subgroupMaxSize(self ∈ browser.GPUAdapterInfo) (0..2^32-1) { host expr "${self}.subgroupMaxSize" }
     pub fn isFallbackAdapter(self ∈ browser.GPUAdapterInfo) (Bool) { host expr "${self}.isFallbackAdapter" }
@@ -39,7 +39,7 @@ module browser/GPUAutoLayoutMode {
 
 module browser/GPUBindGroup {
     pub fn label(self ∈ browser.GPUBindGroup) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUBindGroup, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUBindGroup, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUBindGroupDescriptor {
@@ -65,7 +65,7 @@ module browser/GPUBindGroupEntry {
 
 module browser/GPUBindGroupLayout {
     pub fn label(self ∈ browser.GPUBindGroupLayout) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUBindGroupLayout, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUBindGroupLayout, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUBindGroupLayoutDescriptor {
@@ -147,7 +147,7 @@ module browser/GPUBuffer {
     pub fn unmap(self ∈ browser.GPUBuffer) () { host stmt "${self}.unmap()" }
     pub fn destroy(self ∈ browser.GPUBuffer) () { host stmt "${self}.destroy()" }
     pub fn label(self ∈ browser.GPUBuffer) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUBuffer, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUBuffer, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUBufferBinding {
@@ -268,7 +268,7 @@ module browser/GPUColorWrite {
 
 module browser/GPUCommandBuffer {
     pub fn label(self ∈ browser.GPUCommandBuffer) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUCommandBuffer, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUCommandBuffer, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUCommandBufferDescriptor {
@@ -290,10 +290,10 @@ module browser/GPUCommandEncoder {
     pub fn resolveQuerySet(self ∈ browser.GPUCommandEncoder, querySet ∈ browser.GPUQuerySet, firstQuery ∈ 0..2^32-1, queryCount ∈ 0..2^32-1, destination ∈ browser.GPUBuffer, destinationOffset ∈ 0..2^53-1) () { host stmt "${self}.resolveQuerySet(${querySet}, ${firstQuery}, ${queryCount}, ${destination}, ${destinationOffset})" }
     pub fn finish(self ∈ browser.GPUCommandEncoder, descriptor ∈ browser.GPUCommandBufferDescriptor optional) (browser.GPUCommandBuffer) { host expr "${self}.finish(${descriptor})" }
     pub fn label(self ∈ browser.GPUCommandEncoder) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUCommandEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
-    pub fn pushDebugGroup(self ∈ browser.GPUCommandEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn set_label(self ∈ browser.GPUCommandEncoder, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPUCommandEncoder, groupLabel ∈ js.DOMString) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
     pub fn popDebugGroup(self ∈ browser.GPUCommandEncoder) () { host stmt "${self}.popDebugGroup()" }
-    pub fn insertDebugMarker(self ∈ browser.GPUCommandEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+    pub fn insertDebugMarker(self ∈ browser.GPUCommandEncoder, markerLabel ∈ js.DOMString) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
 }
 
 module browser/GPUCommandEncoderDescriptor {
@@ -316,7 +316,7 @@ module browser/GPUCompilationInfo {
 }
 
 module browser/GPUCompilationMessage {
-    pub fn message(self ∈ browser.GPUCompilationMessage) (String) { host expr "${self}.message" }
+    pub fn message(self ∈ browser.GPUCompilationMessage) (js.DOMString) { host expr "${self}.message" }
     pub fn type(self ∈ browser.GPUCompilationMessage) (browser.GPUCompilationMessageType) { host expr "${self}.type" }
     pub fn lineNum(self ∈ browser.GPUCompilationMessage) (0..2^53-1) { host expr "${self}.lineNum" }
     pub fn linePos(self ∈ browser.GPUCompilationMessage) (0..2^53-1) { host expr "${self}.linePos" }
@@ -342,10 +342,10 @@ module browser/GPUComputePassEncoder {
     pub fn dispatchWorkgroupsIndirect(self ∈ browser.GPUComputePassEncoder, indirectBuffer ∈ browser.GPUBuffer, indirectOffset ∈ 0..2^53-1) () { host stmt "${self}.dispatchWorkgroupsIndirect(${indirectBuffer}, ${indirectOffset})" }
     pub fn end(self ∈ browser.GPUComputePassEncoder) () { host stmt "${self}.end()" }
     pub fn label(self ∈ browser.GPUComputePassEncoder) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUComputePassEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
-    pub fn pushDebugGroup(self ∈ browser.GPUComputePassEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn set_label(self ∈ browser.GPUComputePassEncoder, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPUComputePassEncoder, groupLabel ∈ js.DOMString) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
     pub fn popDebugGroup(self ∈ browser.GPUComputePassEncoder) () { host stmt "${self}.popDebugGroup()" }
-    pub fn insertDebugMarker(self ∈ browser.GPUComputePassEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+    pub fn insertDebugMarker(self ∈ browser.GPUComputePassEncoder, markerLabel ∈ js.DOMString) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
     pub fn setBindGroup(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
     pub fn setBindGroup_null(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
     pub fn setBindGroup5(self ∈ browser.GPUComputePassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
@@ -364,7 +364,7 @@ module browser/GPUComputePassTimestampWrites {
 
 module browser/GPUComputePipeline {
     pub fn label(self ∈ browser.GPUComputePipeline) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUComputePipeline, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUComputePipeline, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
     pub fn getBindGroupLayout(self ∈ browser.GPUComputePipeline, index ∈ 0..2^32-1) (browser.GPUBindGroupLayout) { host expr "${self}.getBindGroupLayout(${index})" }
 }
 
@@ -458,7 +458,7 @@ module browser/GPUDevice {
     pub fn set_onuncapturederror(self ∈ browser.GPUDevice, value ∈ fn(ev ∈ browser.GPUUncapturedErrorEvent) () ordered) () { host stmt "${self}.onuncapturederror = ${value}" }
     pub fn set_onuncapturederror_null(self ∈ browser.GPUDevice) () { host stmt "${self}.onuncapturederror = null" }
     pub fn label(self ∈ browser.GPUDevice) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUDevice, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUDevice, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUDeviceDescriptor {
@@ -473,7 +473,7 @@ module browser/GPUDeviceDescriptor {
 
 module browser/GPUDeviceLostInfo {
     pub fn reason(self ∈ browser.GPUDeviceLostInfo) (browser.GPUDeviceLostReason) { host expr "${self}.reason" }
-    pub fn message(self ∈ browser.GPUDeviceLostInfo) (String) { host expr "${self}.message" }
+    pub fn message(self ∈ browser.GPUDeviceLostInfo) (js.DOMString) { host expr "${self}.message" }
 }
 
 module browser/GPUDeviceLostReason {
@@ -482,7 +482,7 @@ module browser/GPUDeviceLostReason {
 }
 
 module browser/GPUError {
-    pub fn message(self ∈ browser.GPUError) (String) { host expr "${self}.message" }
+    pub fn message(self ∈ browser.GPUError) (js.DOMString) { host expr "${self}.message" }
 }
 
 module browser/GPUErrorFilter {
@@ -503,7 +503,7 @@ module browser/GPUExtent3DDict {
 
 module browser/GPUExternalTexture {
     pub fn label(self ∈ browser.GPUExternalTexture) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUExternalTexture, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUExternalTexture, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUExternalTextureBindingLayout {
@@ -570,7 +570,7 @@ module browser/GPUIndexFormat {
 
 module browser/GPUInternalError {
     use result
-    pub fn new(message ∈ String) (result.Result(browser.GPUInternalError, js.Error)) throws { host expr "new GPUInternalError(${message})" }
+    pub fn new(message ∈ js.DOMString) (result.Result(browser.GPUInternalError, js.Error)) throws { host expr "new GPUInternalError(${message})" }
 }
 
 module browser/GPULoadOp {
@@ -601,7 +601,7 @@ module browser/GPUMultisampleState {
 module browser/GPUObjectDescriptorBase {
     pub fn new() (browser.GPUObjectDescriptorBase) { host expr "({})" }
     pub fn label(self ∈ browser.GPUObjectDescriptorBase) (Option(String)) { host expr "(${self}.label ?? null)" }
-    pub fn set_label(self ∈ browser.GPUObjectDescriptorBase, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUObjectDescriptorBase, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUOrigin2DDict {
@@ -624,7 +624,7 @@ module browser/GPUOrigin3DDict {
 
 module browser/GPUOutOfMemoryError {
     use result
-    pub fn new(message ∈ String) (result.Result(browser.GPUOutOfMemoryError, js.Error)) throws { host expr "new GPUOutOfMemoryError(${message})" }
+    pub fn new(message ∈ js.DOMString) (result.Result(browser.GPUOutOfMemoryError, js.Error)) throws { host expr "new GPUOutOfMemoryError(${message})" }
 }
 
 module browser/GPUPipelineDescriptorBase {
@@ -636,7 +636,7 @@ module browser/GPUPipelineDescriptorBase {
 
 module browser/GPUPipelineError {
     use result
-    pub fn new(message ∈ String, options ∈ browser.GPUPipelineErrorInit optional) (result.Result(browser.GPUPipelineError, js.Error)) throws { host expr "new GPUPipelineError(${message}, ${options})" }
+    pub fn new(message ∈ js.DOMString, options ∈ browser.GPUPipelineErrorInit optional) (result.Result(browser.GPUPipelineError, js.Error)) throws { host expr "new GPUPipelineError(${message}, ${options})" }
     pub fn reason(self ∈ browser.GPUPipelineError) (browser.GPUPipelineErrorReason) { host expr "${self}.reason" }
 }
 
@@ -653,7 +653,7 @@ module browser/GPUPipelineErrorReason {
 
 module browser/GPUPipelineLayout {
     pub fn label(self ∈ browser.GPUPipelineLayout) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUPipelineLayout, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUPipelineLayout, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUPipelineLayoutDescriptor {
@@ -696,7 +696,7 @@ module browser/GPUProgrammableStage {
     pub fn `module`(self ∈ browser.GPUProgrammableStage) (browser.GPUShaderModule) { host expr "${self}.module" }
     pub fn set_module(self ∈ browser.GPUProgrammableStage, value ∈ browser.GPUShaderModule) () { host stmt "${self}.module = ${value}" }
     pub fn entryPoint(self ∈ browser.GPUProgrammableStage) (Option(String)) { host expr "(${self}.entryPoint ?? null)" }
-    pub fn set_entryPoint(self ∈ browser.GPUProgrammableStage, value ∈ String) () { host stmt "${self}.entryPoint = ${value}" }
+    pub fn set_entryPoint(self ∈ browser.GPUProgrammableStage, value ∈ js.DOMString) () { host stmt "${self}.entryPoint = ${value}" }
     pub fn constants(self ∈ browser.GPUProgrammableStage) (Option(browser.Record)) { host expr "(${self}.constants ?? null)" }
     pub fn set_constants(self ∈ browser.GPUProgrammableStage, value ∈ browser.Record) () { host stmt "${self}.constants = ${value}" }
 }
@@ -706,7 +706,7 @@ module browser/GPUQuerySet {
     pub fn type(self ∈ browser.GPUQuerySet) (browser.GPUQueryType) { host expr "${self}.type" }
     pub fn count(self ∈ browser.GPUQuerySet) (0..2^32-1) { host expr "${self}.count" }
     pub fn label(self ∈ browser.GPUQuerySet) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUQuerySet, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUQuerySet, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUQuerySetDescriptor {
@@ -731,7 +731,7 @@ module browser/GPUQueue {
     pub fn copyExternalImageToTexture(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ Array(0..2^32-1)) () ensure copySize' == copySize && copySize' ↦ _ { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
     pub fn copyExternalImageToTexture_GPUExtent3DDict(self ∈ browser.GPUQueue, source ∈ browser.GPUCopyExternalImageSourceInfo, destination ∈ browser.GPUCopyExternalImageDestInfo, copySize ∈ browser.GPUExtent3DDict) () { host stmt "${self}.copyExternalImageToTexture(${source}, ${destination}, ${copySize})" }
     pub fn label(self ∈ browser.GPUQueue) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUQueue, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUQueue, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUQueueDescriptor {
@@ -740,7 +740,7 @@ module browser/GPUQueueDescriptor {
 
 module browser/GPURenderBundle {
     pub fn label(self ∈ browser.GPURenderBundle) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPURenderBundle, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPURenderBundle, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPURenderBundleDescriptor {
@@ -750,10 +750,10 @@ module browser/GPURenderBundleDescriptor {
 module browser/GPURenderBundleEncoder {
     pub fn finish(self ∈ browser.GPURenderBundleEncoder, descriptor ∈ browser.GPURenderBundleDescriptor optional) (browser.GPURenderBundle) { host expr "${self}.finish(${descriptor})" }
     pub fn label(self ∈ browser.GPURenderBundleEncoder) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPURenderBundleEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
-    pub fn pushDebugGroup(self ∈ browser.GPURenderBundleEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn set_label(self ∈ browser.GPURenderBundleEncoder, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPURenderBundleEncoder, groupLabel ∈ js.DOMString) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
     pub fn popDebugGroup(self ∈ browser.GPURenderBundleEncoder) () { host stmt "${self}.popDebugGroup()" }
-    pub fn insertDebugMarker(self ∈ browser.GPURenderBundleEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+    pub fn insertDebugMarker(self ∈ browser.GPURenderBundleEncoder, markerLabel ∈ js.DOMString) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
     pub fn setBindGroup(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
     pub fn setBindGroup_null(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
     pub fn setBindGroup5(self ∈ browser.GPURenderBundleEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
@@ -843,10 +843,10 @@ module browser/GPURenderPassEncoder {
     pub fn executeBundles(self ∈ browser.GPURenderPassEncoder, bundles ∈ Array(browser.GPURenderBundle)) () ensure bundles' == bundles && bundles' ↦ _ { host stmt "${self}.executeBundles(${bundles})" }
     pub fn end(self ∈ browser.GPURenderPassEncoder) () { host stmt "${self}.end()" }
     pub fn label(self ∈ browser.GPURenderPassEncoder) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPURenderPassEncoder, value ∈ String) () { host stmt "${self}.label = ${value}" }
-    pub fn pushDebugGroup(self ∈ browser.GPURenderPassEncoder, groupLabel ∈ String) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
+    pub fn set_label(self ∈ browser.GPURenderPassEncoder, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
+    pub fn pushDebugGroup(self ∈ browser.GPURenderPassEncoder, groupLabel ∈ js.DOMString) () { host stmt "${self}.pushDebugGroup(${groupLabel})" }
     pub fn popDebugGroup(self ∈ browser.GPURenderPassEncoder) () { host stmt "${self}.popDebugGroup()" }
-    pub fn insertDebugMarker(self ∈ browser.GPURenderPassEncoder, markerLabel ∈ String) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
+    pub fn insertDebugMarker(self ∈ browser.GPURenderPassEncoder, markerLabel ∈ js.DOMString) () { host stmt "${self}.insertDebugMarker(${markerLabel})" }
     pub fn setBindGroup(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsets})" }
     pub fn setBindGroup_null(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, dynamicOffsets ∈ Array(0..2^32-1) optional) () ensure dynamicOffsets' == dynamicOffsets && dynamicOffsets' ↦ _ { host stmt "${self}.setBindGroup(${index}, null, ${dynamicOffsets})" }
     pub fn setBindGroup5(self ∈ browser.GPURenderPassEncoder, index ∈ 0..2^32-1, bindGroup ∈ browser.GPUBindGroup, dynamicOffsetsData ∈ Array(0..2^32-1), dynamicOffsetsDataStart ∈ 0..2^53-1, dynamicOffsetsDataLength ∈ 0..2^32-1) () { host stmt "${self}.setBindGroup(${index}, ${bindGroup}, ${dynamicOffsetsData}, ${dynamicOffsetsDataStart}, ${dynamicOffsetsDataLength})" }
@@ -883,7 +883,7 @@ module browser/GPURenderPassTimestampWrites {
 
 module browser/GPURenderPipeline {
     pub fn label(self ∈ browser.GPURenderPipeline) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPURenderPipeline, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPURenderPipeline, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
     pub fn getBindGroupLayout(self ∈ browser.GPURenderPipeline, index ∈ 0..2^32-1) (browser.GPUBindGroupLayout) { host expr "${self}.getBindGroupLayout(${index})" }
 }
 
@@ -903,8 +903,8 @@ module browser/GPURenderPipelineDescriptor {
 
 module browser/GPURequestAdapterOptions {
     pub fn new() (browser.GPURequestAdapterOptions) { host expr "({})" }
-    pub fn featureLevel(self ∈ browser.GPURequestAdapterOptions) (Option(String)) { host expr "(${self}.featureLevel ?? null)" }
-    pub fn set_featureLevel(self ∈ browser.GPURequestAdapterOptions, value ∈ String) () { host stmt "${self}.featureLevel = ${value}" }
+    pub fn featureLevel(self ∈ browser.GPURequestAdapterOptions) (Option(js.DOMString)) { host expr "(${self}.featureLevel ?? null)" }
+    pub fn set_featureLevel(self ∈ browser.GPURequestAdapterOptions, value ∈ js.DOMString) () { host stmt "${self}.featureLevel = ${value}" }
     pub fn powerPreference(self ∈ browser.GPURequestAdapterOptions) (Option(browser.GPUPowerPreference)) { host expr "(${self}.powerPreference ?? null)" }
     pub fn set_powerPreference(self ∈ browser.GPURequestAdapterOptions, value ∈ browser.GPUPowerPreference) () { host stmt "${self}.powerPreference = ${value}" }
     pub fn forceFallbackAdapter(self ∈ browser.GPURequestAdapterOptions) (Option(Bool)) { host expr "(${self}.forceFallbackAdapter ?? null)" }
@@ -915,7 +915,7 @@ module browser/GPURequestAdapterOptions {
 
 module browser/GPUSampler {
     pub fn label(self ∈ browser.GPUSampler) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUSampler, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUSampler, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUSamplerBindingLayout {
@@ -957,22 +957,22 @@ module browser/GPUSamplerDescriptor {
 module browser/GPUShaderModule {
     pub fn getCompilationInfo(self ∈ browser.GPUShaderModule) (browser.Promise(browser.GPUCompilationInfo)) { host expr "${self}.getCompilationInfo()" }
     pub fn label(self ∈ browser.GPUShaderModule) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUShaderModule, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUShaderModule, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUShaderModuleCompilationHint {
-    pub fn new(entryPoint ∈ String) (browser.GPUShaderModuleCompilationHint) { host expr "({ entryPoint: ${entryPoint} })" }
+    pub fn new(entryPoint ∈ js.DOMString) (browser.GPUShaderModuleCompilationHint) { host expr "({ entryPoint: ${entryPoint} })" }
     pub fn entryPoint(self ∈ browser.GPUShaderModuleCompilationHint) (String) { host expr "${self}.entryPoint" }
-    pub fn set_entryPoint(self ∈ browser.GPUShaderModuleCompilationHint, value ∈ String) () { host stmt "${self}.entryPoint = ${value}" }
+    pub fn set_entryPoint(self ∈ browser.GPUShaderModuleCompilationHint, value ∈ js.DOMString) () { host stmt "${self}.entryPoint = ${value}" }
     pub fn layout(self ∈ browser.GPUShaderModuleCompilationHint) (Option(browser.Value)) { host expr "(${self}.layout ?? null)" }
     pub fn set_layout(self ∈ browser.GPUShaderModuleCompilationHint, value ∈ browser.GPUPipelineLayout) () { host stmt "${self}.layout = ${value}" }
     pub fn set_layout_GPUAutoLayoutMode(self ∈ browser.GPUShaderModuleCompilationHint, value ∈ browser.GPUAutoLayoutMode) () { host stmt "${self}.layout = ${value}" }
 }
 
 module browser/GPUShaderModuleDescriptor {
-    pub fn new(code ∈ String) (browser.GPUShaderModuleDescriptor) { host expr "({ code: ${code} })" }
+    pub fn new(code ∈ js.DOMString) (browser.GPUShaderModuleDescriptor) { host expr "({ code: ${code} })" }
     pub fn code(self ∈ browser.GPUShaderModuleDescriptor) (String) { host expr "${self}.code" }
-    pub fn set_code(self ∈ browser.GPUShaderModuleDescriptor, value ∈ String) () { host stmt "${self}.code = ${value}" }
+    pub fn set_code(self ∈ browser.GPUShaderModuleDescriptor, value ∈ js.DOMString) () { host stmt "${self}.code = ${value}" }
     pub fn compilationHints(self ∈ browser.GPUShaderModuleDescriptor) (r ∈ Option(Array(browser.GPUShaderModuleCompilationHint))) ensure r ↦ _ { host expr "(${self}.compilationHints ?? null)" }
     pub fn set_compilationHints(self ∈ browser.GPUShaderModuleDescriptor, value ∈ Array(browser.GPUShaderModuleCompilationHint)) () ensure value' == value { host stmt "${self}.compilationHints = ${value}" }
 }
@@ -1028,10 +1028,10 @@ module browser/GPUStoreOp {
 }
 
 module browser/GPUSupportedFeatures {
-    pub fn forEach(self ∈ browser.GPUSupportedFeatures, callback ∈ fn(value ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
-    pub fn values(self ∈ browser.GPUSupportedFeatures) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn forEach(self ∈ browser.GPUSupportedFeatures, callback ∈ fn(value ∈ js.DOMString) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.GPUSupportedFeatures) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn size(self ∈ browser.GPUSupportedFeatures) (0..2^32-1) { host expr "${self}.size" }
-    pub fn has(self ∈ browser.GPUSupportedFeatures, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn has(self ∈ browser.GPUSupportedFeatures, key ∈ js.DOMString) (Bool) { host expr "${self}.has(${key})" }
 }
 
 module browser/GPUSupportedLimits {
@@ -1113,7 +1113,7 @@ module browser/GPUTexture {
     pub fn format(self ∈ browser.GPUTexture) (browser.GPUTextureFormat) { host expr "${self}.format" }
     pub fn usage(self ∈ browser.GPUTexture) (0..2^32-1) { host expr "${self}.usage" }
     pub fn label(self ∈ browser.GPUTexture) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUTexture, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUTexture, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUTextureAspect {
@@ -1280,7 +1280,7 @@ module browser/GPUTextureUsage {
 
 module browser/GPUTextureView {
     pub fn label(self ∈ browser.GPUTextureView) (String) { host expr "${self}.label" }
-    pub fn set_label(self ∈ browser.GPUTextureView, value ∈ String) () { host stmt "${self}.label = ${value}" }
+    pub fn set_label(self ∈ browser.GPUTextureView, value ∈ js.DOMString) () { host stmt "${self}.label = ${value}" }
 }
 
 module browser/GPUTextureViewDescriptor {
@@ -1301,8 +1301,8 @@ module browser/GPUTextureViewDescriptor {
     pub fn set_baseArrayLayer(self ∈ browser.GPUTextureViewDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.baseArrayLayer = ${value}" }
     pub fn arrayLayerCount(self ∈ browser.GPUTextureViewDescriptor) (Option(0..2^32-1)) { host expr "(${self}.arrayLayerCount ?? null)" }
     pub fn set_arrayLayerCount(self ∈ browser.GPUTextureViewDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.arrayLayerCount = ${value}" }
-    pub fn swizzle(self ∈ browser.GPUTextureViewDescriptor) (Option(String)) { host expr "(${self}.swizzle ?? null)" }
-    pub fn set_swizzle(self ∈ browser.GPUTextureViewDescriptor, value ∈ String) () { host stmt "${self}.swizzle = ${value}" }
+    pub fn swizzle(self ∈ browser.GPUTextureViewDescriptor) (Option(js.DOMString)) { host expr "(${self}.swizzle ?? null)" }
+    pub fn set_swizzle(self ∈ browser.GPUTextureViewDescriptor, value ∈ js.DOMString) () { host stmt "${self}.swizzle = ${value}" }
 }
 
 module browser/GPUTextureViewDimension {
@@ -1316,7 +1316,7 @@ module browser/GPUTextureViewDimension {
 
 module browser/GPUUncapturedErrorEvent {
     use result
-    pub fn new(type ∈ String, gpuUncapturedErrorEventInitDict ∈ browser.GPUUncapturedErrorEventInit) (result.Result(browser.GPUUncapturedErrorEvent, js.Error)) throws { host expr "new GPUUncapturedErrorEvent(${type}, ${gpuUncapturedErrorEventInitDict})" }
+    pub fn new(type ∈ js.DOMString, gpuUncapturedErrorEventInitDict ∈ browser.GPUUncapturedErrorEventInit) (result.Result(browser.GPUUncapturedErrorEvent, js.Error)) throws { host expr "new GPUUncapturedErrorEvent(${type}, ${gpuUncapturedErrorEventInitDict})" }
     pub fn error(self ∈ browser.GPUUncapturedErrorEvent) (browser.GPUError) { host expr "${self}.error" }
 }
 
@@ -1328,7 +1328,7 @@ module browser/GPUUncapturedErrorEventInit {
 
 module browser/GPUValidationError {
     use result
-    pub fn new(message ∈ String) (result.Result(browser.GPUValidationError, js.Error)) throws { host expr "new GPUValidationError(${message})" }
+    pub fn new(message ∈ js.DOMString) (result.Result(browser.GPUValidationError, js.Error)) throws { host expr "new GPUValidationError(${message})" }
 }
 
 module browser/GPUVertexAttribute {
@@ -1408,9 +1408,9 @@ module browser/GPUVertexStepMode {
 }
 
 module browser/WGSLLanguageFeatures {
-    pub fn forEach(self ∈ browser.WGSLLanguageFeatures, callback ∈ fn(value ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
-    pub fn values(self ∈ browser.WGSLLanguageFeatures) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
+    pub fn forEach(self ∈ browser.WGSLLanguageFeatures, callback ∈ fn(value ∈ js.DOMString) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn values(self ∈ browser.WGSLLanguageFeatures) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn size(self ∈ browser.WGSLLanguageFeatures) (0..2^32-1) { host expr "${self}.size" }
-    pub fn has(self ∈ browser.WGSLLanguageFeatures, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
+    pub fn has(self ∈ browser.WGSLLanguageFeatures, key ∈ js.DOMString) (Bool) { host expr "${self}.has(${key})" }
 }
 

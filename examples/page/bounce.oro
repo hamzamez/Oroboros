@@ -54,7 +54,7 @@ fn press(e ∈ browser.Event, down ∈ Bool, way ∈ -1..1 inout) () {
     case `browser.as`(browser.KeyboardEvent)(e) {
         'none -> ()
         'some(k) -> {
-            key = KeyboardEvent.key(k)
+            key = js.text(KeyboardEvent.key(k))
             if key == "ArrowLeft" { way := if down { -1 } else { 0 } }
             if key == "ArrowRight" { way := if down { 1 } else { 0 } }
         }

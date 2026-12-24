@@ -15,6 +15,7 @@ use browser/KeyboardEvent
 use browser/Location
 use browser/NodeList
 use browser/window
+use js
 use result
 
 // f of each tab, an HTML element whose aria-controls names its panel
@@ -28,7 +29,7 @@ fn each(f ∈ fn(tab ∈ browser.HTMLElement) ()) () {
 }
 
 fn panel(tab ∈ browser.HTMLElement) (String) {
-    case Element.getAttribute(tab, "aria-controls") { 'none -> ""; 'some(id) -> id }
+    case Element.getAttribute(tab, "aria-controls") { 'none -> ""; 'some(id) -> js.text(id) }
 }
 
 // the panel the address names, or the first where it names none of them
@@ -70,7 +71,7 @@ fn turn(by ∈ -1..1) () {
                         'none -> again(k + 1)
                         'some(t) -> case `browser.as`(browser.Element)(t) {
                             'none -> again(k + 1)
-                            'some(e) -> if Element.ariaSelected(e) == 'some("true") { k } else { again(k + 1) }
+                            'some(e) -> case Element.ariaSelected(e) { 'some(s) if js.text(s) == "true" -> k; else -> again(k + 1) }
                         }
                     }
                 }
@@ -89,8 +90,8 @@ export fn main() {
         EventTarget.addEventListener(tab, "click", fn(e) { Event.preventDefault(e); go(tab) })
         HTMLElement.set_onkeydown(tab, fn(e) {
             case {
-                KeyboardEvent.key(e) == "ArrowRight" -> turn(1)
-                KeyboardEvent.key(e) == "ArrowLeft" -> turn(-1)
+                js.text(KeyboardEvent.key(e)) == "ArrowRight" -> turn(1)
+                js.text(KeyboardEvent.key(e)) == "ArrowLeft" -> turn(-1)
                 else -> ()
             }
         })

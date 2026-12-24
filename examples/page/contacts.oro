@@ -40,12 +40,12 @@ fn say(id ∈ String, s ∈ String) () {
 fn typed(id ∈ String) (String) {
     case document.getElementById(id) {
         'none -> ""
-        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) { 'none -> ""; 'some(box) -> HTMLInputElement.value(box) }
+        'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) { 'none -> ""; 'some(box) -> js.text(HTMLInputElement.value(box)) }
     }
 }
 
 fn why(r ∈ browser.IDBRequest) () {
-    case IDBRequest.error(r) { 'none -> (); 'some(e) -> say("why", Error.name(e)) }
+    case IDBRequest.error(r) { 'none -> (); 'some(e) -> say("why", js.text(Error.name(e))) }
 }
 
 fn line(name ∈ String, phone ∈ String) () {
@@ -67,7 +67,7 @@ fn list(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase) () {
     w = typed("with")
     people = IDBTransaction.objectStore(IDBDatabase.transaction(db, store), store)
     case IDBKeyRange.bound(w, w ++ string_of(65535)) {
-        result.'err(e) -> say("why", Error.name(e))
+        result.'err(e) -> say("why", js.text(Error.name(e)))
         result.'ok(range) -> {
             r = IDBObjectStore.openCursor(people, range)
             say("people", "")
@@ -75,7 +75,7 @@ fn list(turn ∈ 0..2^53-1 inout, db ∈ browser.IDBDatabase) () {
                 case `browser.as`(browser.IDBCursorWithValue)(IDBRequest.result(r)) {
                     'none -> ()
                     'some(c) -> if turn == mine {
-                        line(js.String(IDBCursor.key(c)), js.String(js.get(IDBCursorWithValue.value(c), "phone")))
+                        line(js.text(js.String(IDBCursor.key(c))), js.text(js.String(js.get(IDBCursorWithValue.value(c), "phone"))))
                         IDBCursor.continue(c)
                     } else { () }
                 }
@@ -106,7 +106,7 @@ fn on(id ∈ String, type ∈ String, f ∈ browser.EventListener) () {
 export fn main() {
     var turn := 0
     case IDBFactory.open(window.indexedDB(), "contacts", 1) {
-        result.'err(e) -> say("why", "this browser keeps nothing for this page: " ++ Error.name(e))
+        result.'err(e) -> say("why", "this browser keeps nothing for this page: " ++ js.text(Error.name(e)))
         result.'ok(r) -> {
             IDBOpenDBRequest.set_onupgradeneeded(r, fn(_) {
                 case `browser.as`(browser.IDBDatabase)(IDBRequest.result(r)) {

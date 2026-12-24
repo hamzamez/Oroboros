@@ -21,8 +21,8 @@ fn say(id ∈ String, s ∈ String) () {
 }
 
 // what the browser says of a program or a shader that is none
-fn why(l ∈ Option(String)) (String) {
-    case l { 'none -> "the context is lost"; 'some(s) -> s }
+fn why(l ∈ Option(js.DOMString)) (String) {
+    case l { 'none -> "the context is lost"; 'some(s) -> js.text(s) }
 }
 
 // A parameter that is a truth is given as a value.

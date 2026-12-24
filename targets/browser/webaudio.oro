@@ -196,16 +196,16 @@ module browser/AudioParam {
 }
 
 module browser/AudioParamMap {
-    pub fn keys(self ∈ browser.AudioParamMap) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
-    pub fn forEach(self ∈ browser.AudioParamMap, callback ∈ fn(value ∈ browser.AudioParam, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn keys(self ∈ browser.AudioParamMap) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.AudioParamMap, callback ∈ fn(value ∈ browser.AudioParam, key ∈ js.DOMString) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.AudioParamMap) (r ∈ Array(browser.AudioParam)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn size(self ∈ browser.AudioParamMap) (0..2^32-1) { host expr "${self}.size" }
-    pub fn has(self ∈ browser.AudioParamMap, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
-    pub fn get(self ∈ browser.AudioParamMap, key ∈ String) (Option(browser.AudioParam)) { host expr "(${self}.get(${key}) ?? null)" }
+    pub fn has(self ∈ browser.AudioParamMap, key ∈ js.DOMString) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.AudioParamMap, key ∈ js.DOMString) (Option(browser.AudioParam)) { host expr "(${self}.get(${key}) ?? null)" }
 }
 
 module browser/AudioProcessingEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.AudioProcessingEventInit) (browser.AudioProcessingEvent) { host expr "new AudioProcessingEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.AudioProcessingEventInit) (browser.AudioProcessingEvent) { host expr "new AudioProcessingEvent(${type}, ${eventInitDict})" }
     pub fn playbackTime(self ∈ browser.AudioProcessingEvent) (F64) { host expr "${self}.playbackTime" }
     pub fn inputBuffer(self ∈ browser.AudioProcessingEvent) (browser.AudioBuffer) { host expr "${self}.inputBuffer" }
     pub fn outputBuffer(self ∈ browser.AudioProcessingEvent) (browser.AudioBuffer) { host expr "${self}.outputBuffer" }
@@ -238,7 +238,7 @@ module browser/AudioTimestamp {
 
 module browser/AudioWorkletNode {
     use result
-    pub fn new(context ∈ browser.BaseAudioContext, name ∈ String, options ∈ browser.AudioWorkletNodeOptions optional) (result.Result(browser.AudioWorkletNode, js.Error)) throws { host expr "new AudioWorkletNode(${context}, ${name}, ${options})" }
+    pub fn new(context ∈ browser.BaseAudioContext, name ∈ js.DOMString, options ∈ browser.AudioWorkletNodeOptions optional) (result.Result(browser.AudioWorkletNode, js.Error)) throws { host expr "new AudioWorkletNode(${context}, ${name}, ${options})" }
     pub fn parameters(self ∈ browser.AudioWorkletNode) (browser.AudioParamMap) { host expr "${self}.parameters" }
     pub fn port(self ∈ browser.AudioWorkletNode) (browser.MessagePort) { host expr "${self}.port" }
     pub fn set_onprocessorerror(self ∈ browser.AudioWorkletNode, value ∈ fn(ev ∈ browser.ErrorEvent) () ordered) () { host stmt "${self}.onprocessorerror = ${value}" }
@@ -486,7 +486,7 @@ module browser/MediaStreamAudioSourceOptions {
 }
 
 module browser/OfflineAudioCompletionEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.OfflineAudioCompletionEventInit) (browser.OfflineAudioCompletionEvent) { host expr "new OfflineAudioCompletionEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.OfflineAudioCompletionEventInit) (browser.OfflineAudioCompletionEvent) { host expr "new OfflineAudioCompletionEvent(${type}, ${eventInitDict})" }
     pub fn renderedBuffer(self ∈ browser.OfflineAudioCompletionEvent) (browser.AudioBuffer) { host expr "${self}.renderedBuffer" }
 }
 

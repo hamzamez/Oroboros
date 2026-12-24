@@ -10,6 +10,7 @@ use browser/EventTarget
 use browser/HTMLInputElement
 use browser/Node
 use browser/NodeList
+use js
 use js/Error
 use result
 
@@ -27,7 +28,7 @@ fn count(selector ∈ String) (result.Result(0..2^32-1, js.Error)) {
 fn ask(selector ∈ String) () {
     case count(selector) {
         result.'ok(n) -> { say("count", decimal(n)); say("why", "") }
-        result.'err(e) -> say("why", Error.name(e))
+        result.'err(e) -> say("why", js.text(Error.name(e)))
     }
 }
 
@@ -36,7 +37,7 @@ export fn main() {
         'none -> ()
         'some(e) -> case `browser.as`(browser.HTMLInputElement)(e) {
             'none -> ()
-            'some(box) -> EventTarget.addEventListener(box, "input", fn(_) { ask(HTMLInputElement.value(box)) })
+            'some(box) -> EventTarget.addEventListener(box, "input", fn(_) { ask(js.text(HTMLInputElement.value(box))) })
         }
     }
 }

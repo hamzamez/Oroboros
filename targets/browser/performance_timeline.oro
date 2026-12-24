@@ -1,7 +1,7 @@
 // What the browser measured of a page, a list of entries in the order they began. An observer is told of each kind as it comes, and disconnect ends it.
 module browser/PerformanceEntry {
-    pub fn name(self ∈ browser.PerformanceEntry) (String) { host expr "${self}.name" }
-    pub fn entryType(self ∈ browser.PerformanceEntry) (String) { host expr "${self}.entryType" }
+    pub fn name(self ∈ browser.PerformanceEntry) (js.DOMString) { host expr "${self}.name" }
+    pub fn entryType(self ∈ browser.PerformanceEntry) (js.DOMString) { host expr "${self}.entryType" }
     pub fn startTime(self ∈ browser.PerformanceEntry) (F64) { host expr "${self}.startTime" }
     pub fn duration(self ∈ browser.PerformanceEntry) (F64) { host expr "${self}.duration" }
     pub fn toJSON(self ∈ browser.PerformanceEntry) (browser.Value) { host expr "${self}.toJSON()" }
@@ -12,21 +12,21 @@ module browser/PerformanceObserver {
     pub fn observe(self ∈ browser.PerformanceObserver, options ∈ browser.PerformanceObserverInit optional) () { host stmt "${self}.observe(${options})" }
     pub fn disconnect(self ∈ browser.PerformanceObserver) () { host stmt "${self}.disconnect()" }
     pub fn takeRecords(self ∈ browser.PerformanceObserver) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.takeRecords()" }
-    pub fn supportedEntryTypes() (r ∈ Array(String)) ensure r ↦ _ { host expr "PerformanceObserver.supportedEntryTypes" }
+    pub fn supportedEntryTypes() (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "PerformanceObserver.supportedEntryTypes" }
 }
 
 module browser/PerformanceObserverEntryList {
     pub fn getEntries(self ∈ browser.PerformanceObserverEntryList) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntries()" }
-    pub fn getEntriesByType(self ∈ browser.PerformanceObserverEntryList, type ∈ String) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByType(${type})" }
-    pub fn getEntriesByName(self ∈ browser.PerformanceObserverEntryList, name ∈ String, type ∈ String optional) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name}, ${type})" }
+    pub fn getEntriesByType(self ∈ browser.PerformanceObserverEntryList, type ∈ js.DOMString) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByType(${type})" }
+    pub fn getEntriesByName(self ∈ browser.PerformanceObserverEntryList, name ∈ js.DOMString, type ∈ js.DOMString optional) (r ∈ Array(browser.PerformanceEntry)) ensure r ↦ _ { host expr "${self}.getEntriesByName(${name}, ${type})" }
 }
 
 module browser/PerformanceObserverInit {
     pub fn new() (browser.PerformanceObserverInit) { host expr "({})" }
-    pub fn entryTypes(self ∈ browser.PerformanceObserverInit) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.entryTypes ?? null)" }
-    pub fn set_entryTypes(self ∈ browser.PerformanceObserverInit, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.entryTypes = ${value}" }
-    pub fn type(self ∈ browser.PerformanceObserverInit) (Option(String)) { host expr "(${self}.type ?? null)" }
-    pub fn set_type(self ∈ browser.PerformanceObserverInit, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn entryTypes(self ∈ browser.PerformanceObserverInit) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.entryTypes ?? null)" }
+    pub fn set_entryTypes(self ∈ browser.PerformanceObserverInit, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.entryTypes = ${value}" }
+    pub fn type(self ∈ browser.PerformanceObserverInit) (Option(js.DOMString)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.PerformanceObserverInit, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn buffered(self ∈ browser.PerformanceObserverInit) (Option(Bool)) { host expr "(${self}.buffered ?? null)" }
     pub fn set_buffered(self ∈ browser.PerformanceObserverInit, value ∈ Bool) () { host stmt "${self}.buffered = ${value}" }
 }

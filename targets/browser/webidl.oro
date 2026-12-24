@@ -1,7 +1,7 @@
 module browser/DOMException {
-    pub fn new(message ∈ String optional, name ∈ String optional) (browser.DOMException) { host expr "new DOMException(${message}, ${name})" }
-    pub fn name(self ∈ browser.DOMException) (String) { host expr "${self}.name" }
-    pub fn message(self ∈ browser.DOMException) (String) { host expr "${self}.message" }
+    pub fn new(message ∈ js.DOMString optional, name ∈ js.DOMString optional) (browser.DOMException) { host expr "new DOMException(${message}, ${name})" }
+    pub fn name(self ∈ browser.DOMException) (js.DOMString) { host expr "${self}.name" }
+    pub fn message(self ∈ browser.DOMException) (js.DOMString) { host expr "${self}.message" }
     pub fn code(self ∈ browser.DOMException) (0..65535) { host expr "${self}.code" }
     pub fn INDEX_SIZE_ERR() (1..1) pure { host expr "DOMException.INDEX_SIZE_ERR" }
     pub fn DOMSTRING_SIZE_ERR() (2..2) pure { host expr "DOMException.DOMSTRING_SIZE_ERR" }

@@ -3048,13 +3048,6 @@ func emptyProduct(t *core.Term) bool {
 	return t.Kind == core.KApp && len(t.Kids) == 0
 }
 
-// UnitValue says a host statement's value is the unit and not an argument: a variadic
-// one's (spec/variadic.md §3), whose argument is the list. One declared `()` needs no rule:
-// its call has no result, and the value of none is the empty product, the unit (owedsweep).
-func (p Prim) UnitValue() bool {
-	return p.Kind == "stmt" && p.Variadic
-}
-
 // PlantRefByValue passes a struct under ref(x) by value: on i686 PtInRect's
 // rectangle then goes on the stack where its address is read
 // (TestAStructIsPassedByValue).

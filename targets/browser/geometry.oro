@@ -7,7 +7,7 @@
 module browser/DOMMatrix {
     use result
     pub fn new() (browser.DOMMatrix) { host expr "new DOMMatrix()" }
-    pub fn new1(init ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "new DOMMatrix(${init})" }
+    pub fn new1(init ∈ js.DOMString) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "new DOMMatrix(${init})" }
     pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrix) ensure init' == init && init' ↦ _ { host expr "new DOMMatrix(${init})" }
     pub fn fromMatrix(other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrix) { host expr "DOMMatrix.fromMatrix(${other})" }
     pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrix) { host expr "DOMMatrix.fromFloat32Array(new Float32Array(${array32}))" }
@@ -67,7 +67,7 @@ module browser/DOMMatrix {
     pub fn skewXSelf(self ∈ browser.DOMMatrix, sx ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewXSelf(${sx})" }
     pub fn skewYSelf(self ∈ browser.DOMMatrix, sy ∈ js.number optional) (browser.DOMMatrix) { host expr "${self}.skewYSelf(${sy})" }
     pub fn invertSelf(self ∈ browser.DOMMatrix) (browser.DOMMatrix) { host expr "${self}.invertSelf()" }
-    pub fn setMatrixValue(self ∈ browser.DOMMatrix, transformList ∈ String) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.setMatrixValue(${transformList})" }
+    pub fn setMatrixValue(self ∈ browser.DOMMatrix, transformList ∈ js.DOMString) (result.Result(browser.DOMMatrix, js.Error)) throws { host expr "${self}.setMatrixValue(${transformList})" }
 }
 
 module browser/DOMMatrix2DInit {
@@ -127,7 +127,7 @@ module browser/DOMMatrixInit {
 module browser/DOMMatrixReadOnly {
     use result
     pub fn new() (browser.DOMMatrixReadOnly) { host expr "new DOMMatrixReadOnly()" }
-    pub fn new1(init ∈ String) (result.Result(browser.DOMMatrixReadOnly, js.Error)) throws { host expr "new DOMMatrixReadOnly(${init})" }
+    pub fn new1(init ∈ js.DOMString) (result.Result(browser.DOMMatrixReadOnly, js.Error)) throws { host expr "new DOMMatrixReadOnly(${init})" }
     pub fn new_F64s(init ∈ Array(js.number)) (browser.DOMMatrixReadOnly) ensure init' == init && init' ↦ _ { host expr "new DOMMatrixReadOnly(${init})" }
     pub fn fromMatrix(other ∈ browser.DOMMatrixInit optional) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromMatrix(${other})" }
     pub fn fromFloat32Array(array32 ∈ Array(js.number)) (browser.DOMMatrixReadOnly) { host expr "DOMMatrixReadOnly.fromFloat32Array(new Float32Array(${array32}))" }
@@ -172,7 +172,7 @@ module browser/DOMMatrixReadOnly {
     pub fn transformPoint(self ∈ browser.DOMMatrixReadOnly, point ∈ browser.DOMPointInit optional) (browser.DOMPoint) { host expr "${self}.transformPoint(${point})" }
     pub fn toFloat32Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat32Array()" }
     pub fn toFloat64Array(self ∈ browser.DOMMatrixReadOnly) (Array(js.number)) { host expr "${self}.toFloat64Array()" }
-    pub fn toString(self ∈ browser.DOMMatrixReadOnly) (String) { host expr "${self}.toString()" }
+    pub fn toString(self ∈ browser.DOMMatrixReadOnly) (js.DOMString) { host expr "${self}.toString()" }
     pub fn toJSON(self ∈ browser.DOMMatrixReadOnly) (browser.Value) { host expr "${self}.toJSON()" }
 }
 

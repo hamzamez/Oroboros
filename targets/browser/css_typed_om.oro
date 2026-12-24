@@ -6,9 +6,9 @@
 // name that is no property, two dimensions added, a sum of nothing, an angle where a length is
 // wanted. A name of a unit is a function of CSS, CSS.px(3).
 module browser/CSSKeywordValue {
-    pub fn new(value ∈ String) (browser.CSSKeywordValue) { host expr "new CSSKeywordValue(${value})" }
+    pub fn new(value ∈ js.DOMString) (browser.CSSKeywordValue) { host expr "new CSSKeywordValue(${value})" }
     pub fn value(self ∈ browser.CSSKeywordValue) (String) { host expr "${self}.value" }
-    pub fn set_value(self ∈ browser.CSSKeywordValue, value ∈ String) () { host stmt "${self}.value = ${value}" }
+    pub fn set_value(self ∈ browser.CSSKeywordValue, value ∈ js.DOMString) () { host stmt "${self}.value = ${value}" }
 }
 
 module browser/CSSMathClamp {
@@ -134,19 +134,19 @@ module browser/CSSNumericValue {
     pub fn max_CSSNumericValues(self ∈ browser.CSSNumericValue, values ∈ Array(browser.CSSNumericValue)) (browser.CSSNumericValue) variadic ensure values' == values && values' ↦ _ { host expr "${self}.max(...${values})" }
     pub fn equals(self ∈ browser.CSSNumericValue, value ∈ Array(F64)) (Bool) variadic ensure value' == value && value' ↦ _ { host expr "${self}.equals(...${value})" }
     pub fn equals_CSSNumericValues(self ∈ browser.CSSNumericValue, value ∈ Array(browser.CSSNumericValue)) (Bool) variadic ensure value' == value && value' ↦ _ { host expr "${self}.equals(...${value})" }
-    pub fn to(self ∈ browser.CSSNumericValue, unit ∈ String) (result.Result(browser.CSSUnitValue, js.Error)) throws { host expr "${self}.to(${unit})" }
-    pub fn toSum(self ∈ browser.CSSNumericValue, units ∈ Array(String)) (browser.CSSMathSum) variadic ensure units' == units && units' ↦ _ { host expr "${self}.toSum(...${units})" }
+    pub fn to(self ∈ browser.CSSNumericValue, unit ∈ js.DOMString) (result.Result(browser.CSSUnitValue, js.Error)) throws { host expr "${self}.to(${unit})" }
+    pub fn toSum(self ∈ browser.CSSNumericValue, units ∈ Array(js.DOMString)) (browser.CSSMathSum) variadic ensure units' == units && units' ↦ _ { host expr "${self}.toSum(...${units})" }
     pub fn type(self ∈ browser.CSSNumericValue) (browser.CSSNumericType) { host expr "${self}.type()" }
-    pub fn parse(cssText ∈ String) (result.Result(browser.CSSNumericValue, js.Error)) throws { host expr "CSSNumericValue.parse(${cssText})" }
+    pub fn parse(cssText ∈ js.DOMString) (result.Result(browser.CSSNumericValue, js.Error)) throws { host expr "CSSNumericValue.parse(${cssText})" }
 }
 
 module browser/CSSPerspective {
     pub fn new(length ∈ browser.CSSNumericValue) (browser.CSSPerspective) { host expr "new CSSPerspective(${length})" }
-    pub fn new_String(length ∈ String) (browser.CSSPerspective) { host expr "new CSSPerspective(${length})" }
+    pub fn new_String(length ∈ js.DOMString) (browser.CSSPerspective) { host expr "new CSSPerspective(${length})" }
     pub fn new_CSSKeywordValue(length ∈ browser.CSSKeywordValue) (browser.CSSPerspective) { host expr "new CSSPerspective(${length})" }
     pub fn length(self ∈ browser.CSSPerspective) (browser.Value) { host expr "${self}.length" }
     pub fn set_length(self ∈ browser.CSSPerspective, value ∈ browser.CSSNumericValue) () { host stmt "${self}.length = ${value}" }
-    pub fn set_length_String(self ∈ browser.CSSPerspective, value ∈ String) () { host stmt "${self}.length = ${value}" }
+    pub fn set_length_String(self ∈ browser.CSSPerspective, value ∈ js.DOMString) () { host stmt "${self}.length = ${value}" }
     pub fn set_length_CSSKeywordValue(self ∈ browser.CSSPerspective, value ∈ browser.CSSKeywordValue) () { host stmt "${self}.length = ${value}" }
 }
 
@@ -206,13 +206,13 @@ module browser/CSSSkewY {
 
 module browser/CSSStyleValue {
     use result
-    pub fn toString(self ∈ browser.CSSStyleValue) (String) { host expr "${self}.toString()" }
-    pub fn parse(property ∈ String, cssText ∈ String) (result.Result(browser.CSSStyleValue, js.Error)) throws { host expr "CSSStyleValue.parse(${property}, ${cssText})" }
-    pub fn parseAll(property ∈ String, cssText ∈ String) (r ∈ result.Result(Array(browser.CSSStyleValue), js.Error)) throws ensure r ↦ _ { host expr "CSSStyleValue.parseAll(${property}, ${cssText})" }
+    pub fn toString(self ∈ browser.CSSStyleValue) (js.DOMString) { host expr "${self}.toString()" }
+    pub fn parse(property ∈ js.DOMString, cssText ∈ js.DOMString) (result.Result(browser.CSSStyleValue, js.Error)) throws { host expr "CSSStyleValue.parse(${property}, ${cssText})" }
+    pub fn parseAll(property ∈ js.DOMString, cssText ∈ js.DOMString) (r ∈ result.Result(Array(browser.CSSStyleValue), js.Error)) throws ensure r ↦ _ { host expr "CSSStyleValue.parseAll(${property}, ${cssText})" }
 }
 
 module browser/CSSTransformComponent {
-    pub fn toString(self ∈ browser.CSSTransformComponent) (String) { host expr "${self}.toString()" }
+    pub fn toString(self ∈ browser.CSSTransformComponent) (js.DOMString) { host expr "${self}.toString()" }
     pub fn is2D(self ∈ browser.CSSTransformComponent) (Bool) { host expr "${self}.is2D" }
     pub fn set_is2D(self ∈ browser.CSSTransformComponent, value ∈ Bool) () { host stmt "${self}.is2D = ${value}" }
     pub fn toMatrix(self ∈ browser.CSSTransformComponent) (browser.DOMMatrix) { host expr "${self}.toMatrix()" }
@@ -238,14 +238,14 @@ module browser/CSSTranslate {
 }
 
 module browser/CSSUnitValue {
-    pub fn new(value ∈ F64, unit ∈ String) (browser.CSSUnitValue) { host expr "new CSSUnitValue(${value}, ${unit})" }
+    pub fn new(value ∈ F64, unit ∈ js.DOMString) (browser.CSSUnitValue) { host expr "new CSSUnitValue(${value}, ${unit})" }
     pub fn value(self ∈ browser.CSSUnitValue) (F64) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.CSSUnitValue, value ∈ F64) () { host stmt "${self}.value = ${value}" }
     pub fn unit(self ∈ browser.CSSUnitValue) (String) { host expr "${self}.unit" }
 }
 
 module browser/CSSUnparsedValue {
-    pub fn new(members ∈ Array(String)) (browser.CSSUnparsedValue) ensure members' == members && members' ↦ _ { host expr "new CSSUnparsedValue(${members})" }
+    pub fn new(members ∈ Array(js.DOMString)) (browser.CSSUnparsedValue) ensure members' == members && members' ↦ _ { host expr "new CSSUnparsedValue(${members})" }
     pub fn new_CSSVariableReferenceValues(members ∈ Array(browser.CSSVariableReferenceValue)) (browser.CSSUnparsedValue) ensure members' == members && members' ↦ _ { host expr "new CSSUnparsedValue(${members})" }
     pub fn forEach(self ∈ browser.CSSUnparsedValue, callback ∈ fn(value ∈ browser.Value) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.CSSUnparsedValue) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
@@ -253,20 +253,20 @@ module browser/CSSUnparsedValue {
 }
 
 module browser/CSSVariableReferenceValue {
-    pub fn new(variable ∈ String, fallback ∈ browser.CSSUnparsedValue optional) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
-    pub fn new_null(variable ∈ String) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, null)" }
+    pub fn new(variable ∈ js.DOMString, fallback ∈ browser.CSSUnparsedValue optional) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, ${fallback})" }
+    pub fn new_null(variable ∈ js.DOMString) (browser.CSSVariableReferenceValue) { host expr "new CSSVariableReferenceValue(${variable}, null)" }
     pub fn variable(self ∈ browser.CSSVariableReferenceValue) (String) { host expr "${self}.variable" }
-    pub fn set_variable(self ∈ browser.CSSVariableReferenceValue, value ∈ String) () { host stmt "${self}.variable = ${value}" }
+    pub fn set_variable(self ∈ browser.CSSVariableReferenceValue, value ∈ js.DOMString) () { host stmt "${self}.variable = ${value}" }
     pub fn fallback(self ∈ browser.CSSVariableReferenceValue) (Option(browser.CSSUnparsedValue)) { host expr "${self}.fallback" }
 }
 
 module browser/StylePropertyMap {
     use result
-    pub fn `set`(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.set(${property}, ...${values})" }
-    pub fn set_Strings(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(String)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.set(${property}, ...${values})" }
-    pub fn append(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.append(${property}, ...${values})" }
-    pub fn append_Strings(self ∈ browser.StylePropertyMap, property ∈ String, values ∈ Array(String)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.append(${property}, ...${values})" }
-    pub fn delete(self ∈ browser.StylePropertyMap, property ∈ String) () { host stmt "${self}.delete(${property})" }
+    pub fn `set`(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.set(${property}, ...${values})" }
+    pub fn set_Strings(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(js.DOMString)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.set(${property}, ...${values})" }
+    pub fn append(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(browser.CSSStyleValue)) () variadic ensure values' == values && values' ↦ _ { host stmt "${self}.append(${property}, ...${values})" }
+    pub fn append_Strings(self ∈ browser.StylePropertyMap, property ∈ js.DOMString, values ∈ Array(js.DOMString)) (result.Result((), js.Error)) throws ensure values' == values && values' ↦ _ variadic { host stmt "${self}.append(${property}, ...${values})" }
+    pub fn delete(self ∈ browser.StylePropertyMap, property ∈ js.DOMString) () { host stmt "${self}.delete(${property})" }
     pub fn clear(self ∈ browser.StylePropertyMap) () { host stmt "${self}.clear()" }
 }
 
@@ -274,9 +274,9 @@ module browser/StylePropertyMapReadOnly {
     pub fn keys(self ∈ browser.StylePropertyMapReadOnly) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
     pub fn forEach(self ∈ browser.StylePropertyMapReadOnly, callback ∈ fn(value ∈ Array(browser.CSSStyleValue), key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.StylePropertyMapReadOnly) (r ∈ Array(Array(browser.CSSStyleValue))) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
-    pub fn get(self ∈ browser.StylePropertyMapReadOnly, property ∈ String) (browser.Value) { host expr "${self}.get(${property})" }
-    pub fn getAll(self ∈ browser.StylePropertyMapReadOnly, property ∈ String) (r ∈ Array(browser.CSSStyleValue)) ensure r ↦ _ { host expr "${self}.getAll(${property})" }
-    pub fn has(self ∈ browser.StylePropertyMapReadOnly, property ∈ String) (Bool) { host expr "${self}.has(${property})" }
+    pub fn get(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (browser.Value) { host expr "${self}.get(${property})" }
+    pub fn getAll(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (r ∈ Array(browser.CSSStyleValue)) ensure r ↦ _ { host expr "${self}.getAll(${property})" }
+    pub fn has(self ∈ browser.StylePropertyMapReadOnly, property ∈ js.DOMString) (Bool) { host expr "${self}.has(${property})" }
     pub fn size(self ∈ browser.StylePropertyMapReadOnly) (0..2^32-1) { host expr "${self}.size" }
 }
 

@@ -3,10 +3,10 @@ module browser/ShareData {
     pub fn files(self ∈ browser.ShareData) (r ∈ Option(Array(browser.File))) ensure r ↦ _ { host expr "(${self}.files ?? null)" }
     pub fn set_files(self ∈ browser.ShareData, value ∈ Array(browser.File)) () ensure value' == value { host stmt "${self}.files = ${value}" }
     pub fn title(self ∈ browser.ShareData) (Option(String)) { host expr "(${self}.title ?? null)" }
-    pub fn set_title(self ∈ browser.ShareData, value ∈ String) () { host stmt "${self}.title = ${value}" }
+    pub fn set_title(self ∈ browser.ShareData, value ∈ js.DOMString) () { host stmt "${self}.title = ${value}" }
     pub fn text(self ∈ browser.ShareData) (Option(String)) { host expr "(${self}.text ?? null)" }
-    pub fn set_text(self ∈ browser.ShareData, value ∈ String) () { host stmt "${self}.text = ${value}" }
+    pub fn set_text(self ∈ browser.ShareData, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
     pub fn url(self ∈ browser.ShareData) (Option(String)) { host expr "(${self}.url ?? null)" }
-    pub fn set_url(self ∈ browser.ShareData, value ∈ String) () { host stmt "${self}.url = ${value}" }
+    pub fn set_url(self ∈ browser.ShareData, value ∈ js.DOMString) () { host stmt "${self}.url = ${value}" }
 }
 

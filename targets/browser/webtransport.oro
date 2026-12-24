@@ -2,7 +2,7 @@
 // https.
 module browser/WebTransport {
     use result
-    pub fn new(url ∈ String, options ∈ browser.WebTransportOptions optional) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url}, ${options})" }
+    pub fn new(url ∈ js.DOMString, options ∈ browser.WebTransportOptions optional) (result.Result(browser.WebTransport, js.Error)) throws { host expr "new WebTransport(${url}, ${options})" }
     pub fn getStats(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportConnectionStats)) { host expr "${self}.getStats()" }
     pub fn ready(self ∈ browser.WebTransport) (browser.Promise(browser.Value)) { host expr "${self}.ready" }
     pub fn reliability(self ∈ browser.WebTransport) (browser.WebTransportReliabilityMode) { host expr "${self}.reliability" }
@@ -14,7 +14,7 @@ module browser/WebTransport {
     pub fn set_anticipatedConcurrentIncomingBidirectionalStreams(self ∈ browser.WebTransport, value ∈ 0..65535) () { host stmt "${self}.anticipatedConcurrentIncomingBidirectionalStreams = ${value}" }
     pub fn set_anticipatedConcurrentIncomingBidirectionalStreams_null(self ∈ browser.WebTransport) () { host stmt "${self}.anticipatedConcurrentIncomingBidirectionalStreams = null" }
     pub fn responseHeaders(self ∈ browser.WebTransport) (Option(browser.Headers)) { host expr "${self}.responseHeaders" }
-    pub fn protocol(self ∈ browser.WebTransport) (String) { host expr "${self}.protocol" }
+    pub fn protocol(self ∈ browser.WebTransport) (js.DOMString) { host expr "${self}.protocol" }
     pub fn closed(self ∈ browser.WebTransport) (browser.Promise(browser.WebTransportCloseInfo)) { host expr "${self}.closed" }
     pub fn draining(self ∈ browser.WebTransport) (browser.Promise(browser.Value)) { host expr "${self}.draining" }
     pub fn close(self ∈ browser.WebTransport, closeInfo ∈ browser.WebTransportCloseInfo optional) () { host stmt "${self}.close(${closeInfo})" }
@@ -37,7 +37,7 @@ module browser/WebTransportCloseInfo {
     pub fn closeCode(self ∈ browser.WebTransportCloseInfo) (Option(0..2^32-1)) { host expr "(${self}.closeCode ?? null)" }
     pub fn set_closeCode(self ∈ browser.WebTransportCloseInfo, value ∈ 0..2^32-1) () { host stmt "${self}.closeCode = ${value}" }
     pub fn reason(self ∈ browser.WebTransportCloseInfo) (Option(String)) { host expr "(${self}.reason ?? null)" }
-    pub fn set_reason(self ∈ browser.WebTransportCloseInfo, value ∈ String) () { host stmt "${self}.reason = ${value}" }
+    pub fn set_reason(self ∈ browser.WebTransportCloseInfo, value ∈ js.DOMString) () { host stmt "${self}.reason = ${value}" }
 }
 
 module browser/WebTransportCongestionControl {
@@ -101,7 +101,7 @@ module browser/WebTransportDatagramsWritable {
 
 module browser/WebTransportError {
     use result
-    pub fn new(message ∈ String optional, options ∈ browser.WebTransportErrorOptions optional) (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError(${message}, ${options})" }
+    pub fn new(message ∈ js.DOMString optional, options ∈ browser.WebTransportErrorOptions optional) (result.Result(browser.WebTransportError, js.Error)) throws { host expr "new WebTransportError(${message}, ${options})" }
     pub fn source(self ∈ browser.WebTransportError) (browser.WebTransportErrorSource) { host expr "${self}.source" }
     pub fn streamErrorCode(self ∈ browser.WebTransportError) (Option(0..2^32-1)) { host expr "${self}.streamErrorCode" }
 }
@@ -121,9 +121,9 @@ module browser/WebTransportErrorSource {
 }
 
 module browser/WebTransportHash {
-    pub fn new(algorithm ∈ String, value ∈ Array(0..255)) (browser.WebTransportHash) ensure value' == value { host expr "({ algorithm: ${algorithm}, value: ${value} })" }
-    pub fn algorithm(self ∈ browser.WebTransportHash) (String) { host expr "${self}.algorithm" }
-    pub fn set_algorithm(self ∈ browser.WebTransportHash, value ∈ String) () { host stmt "${self}.algorithm = ${value}" }
+    pub fn new(algorithm ∈ js.DOMString, value ∈ Array(0..255)) (browser.WebTransportHash) ensure value' == value { host expr "({ algorithm: ${algorithm}, value: ${value} })" }
+    pub fn algorithm(self ∈ browser.WebTransportHash) (js.DOMString) { host expr "${self}.algorithm" }
+    pub fn set_algorithm(self ∈ browser.WebTransportHash, value ∈ js.DOMString) () { host stmt "${self}.algorithm = ${value}" }
     pub fn value(self ∈ browser.WebTransportHash) (browser.Value) { host expr "${self}.value" }
     pub fn set_value(self ∈ browser.WebTransportHash, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.value = ${value}" }
 }
@@ -138,8 +138,8 @@ module browser/WebTransportOptions {
     pub fn set_serverCertificateHashes(self ∈ browser.WebTransportOptions, value ∈ Array(browser.WebTransportHash)) () ensure value' == value { host stmt "${self}.serverCertificateHashes = ${value}" }
     pub fn congestionControl(self ∈ browser.WebTransportOptions) (Option(browser.WebTransportCongestionControl)) { host expr "(${self}.congestionControl ?? null)" }
     pub fn set_congestionControl(self ∈ browser.WebTransportOptions, value ∈ browser.WebTransportCongestionControl) () { host stmt "${self}.congestionControl = ${value}" }
-    pub fn protocols(self ∈ browser.WebTransportOptions) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.protocols ?? null)" }
-    pub fn set_protocols(self ∈ browser.WebTransportOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.protocols = ${value}" }
+    pub fn protocols(self ∈ browser.WebTransportOptions) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.protocols ?? null)" }
+    pub fn set_protocols(self ∈ browser.WebTransportOptions, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.protocols = ${value}" }
 }
 
 module browser/WebTransportReceiveStream {

@@ -26,14 +26,14 @@ module browser/HighlightHitResult {
 }
 
 module browser/HighlightRegistry {
-    pub fn keys(self ∈ browser.HighlightRegistry) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
-    pub fn forEach(self ∈ browser.HighlightRegistry, callback ∈ fn(value ∈ browser.Highlight, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn keys(self ∈ browser.HighlightRegistry) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.HighlightRegistry, callback ∈ fn(value ∈ browser.Highlight, key ∈ js.DOMString) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.HighlightRegistry) (r ∈ Array(browser.Highlight)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn size(self ∈ browser.HighlightRegistry) (0..2^32-1) { host expr "${self}.size" }
-    pub fn has(self ∈ browser.HighlightRegistry, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
-    pub fn get(self ∈ browser.HighlightRegistry, key ∈ String) (Option(browser.Highlight)) { host expr "(${self}.get(${key}) ?? null)" }
-    pub fn set(self ∈ browser.HighlightRegistry, key ∈ String, value ∈ browser.Highlight) () { host stmt "${self}.set(${key}, ${value})" }
-    pub fn delete(self ∈ browser.HighlightRegistry, key ∈ String) (Bool) { host expr "${self}.delete(${key})" }
+    pub fn has(self ∈ browser.HighlightRegistry, key ∈ js.DOMString) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.HighlightRegistry, key ∈ js.DOMString) (Option(browser.Highlight)) { host expr "(${self}.get(${key}) ?? null)" }
+    pub fn set(self ∈ browser.HighlightRegistry, key ∈ js.DOMString, value ∈ browser.Highlight) () { host stmt "${self}.set(${key}, ${value})" }
+    pub fn delete(self ∈ browser.HighlightRegistry, key ∈ js.DOMString) (Bool) { host expr "${self}.delete(${key})" }
     pub fn clear(self ∈ browser.HighlightRegistry) () { host stmt "${self}.clear()" }
     pub fn highlightsFromPoint(self ∈ browser.HighlightRegistry, x ∈ F64, y ∈ F64, options ∈ browser.HighlightsFromPointOptions optional) (r ∈ Array(browser.HighlightHitResult)) ensure r ↦ _ { host expr "${self}.highlightsFromPoint(${x}, ${y}, ${options})" }
 }

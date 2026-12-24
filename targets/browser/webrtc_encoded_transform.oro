@@ -21,8 +21,8 @@ module browser/RTCEncodedFrameMetadata {
     pub fn set_contributingSources(self ∈ browser.RTCEncodedFrameMetadata, value ∈ Array(0..2^32-1)) () ensure value' == value { host stmt "${self}.contributingSources = ${value}" }
     pub fn rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata) (Option(0..2^32-1)) { host expr "(${self}.rtpTimestamp ?? null)" }
     pub fn set_rtpTimestamp(self ∈ browser.RTCEncodedFrameMetadata, value ∈ 0..2^32-1) () { host stmt "${self}.rtpTimestamp = ${value}" }
-    pub fn mimeType(self ∈ browser.RTCEncodedFrameMetadata) (Option(String)) { host expr "(${self}.mimeType ?? null)" }
-    pub fn set_mimeType(self ∈ browser.RTCEncodedFrameMetadata, value ∈ String) () { host stmt "${self}.mimeType = ${value}" }
+    pub fn mimeType(self ∈ browser.RTCEncodedFrameMetadata) (Option(js.DOMString)) { host expr "(${self}.mimeType ?? null)" }
+    pub fn set_mimeType(self ∈ browser.RTCEncodedFrameMetadata, value ∈ js.DOMString) () { host stmt "${self}.mimeType = ${value}" }
 }
 
 module browser/RTCEncodedVideoFrame {

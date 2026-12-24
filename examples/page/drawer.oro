@@ -69,7 +69,7 @@ export fn main() {
             })
             HTMLElement.set_onlostpointercapture(handle, fn(_) { held := false; settle(out); show(drawer, out) })
             HTMLElement.set_onkeydown(handle, fn(e) {
-                key = KeyboardEvent.key(e)
+                key = js.text(KeyboardEvent.key(e))
                 if key == "Enter" || key == " " { Event.preventDefault(e); turn(out); show(drawer, out) } else { () }
             })
             show(drawer, out)

@@ -1,9 +1,9 @@
 module browser/Report {
     pub fn new() (browser.Report) { host expr "({})" }
-    pub fn type(self ∈ browser.Report) (Option(String)) { host expr "(${self}.type ?? null)" }
-    pub fn set_type(self ∈ browser.Report, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn url(self ∈ browser.Report) (Option(String)) { host expr "(${self}.url ?? null)" }
-    pub fn set_url(self ∈ browser.Report, value ∈ String) () { host stmt "${self}.url = ${value}" }
+    pub fn type(self ∈ browser.Report) (Option(js.DOMString)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.Report, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn url(self ∈ browser.Report) (Option(js.DOMString)) { host expr "(${self}.url ?? null)" }
+    pub fn set_url(self ∈ browser.Report, value ∈ js.DOMString) () { host stmt "${self}.url = ${value}" }
     pub fn body(self ∈ browser.Report) (Option(browser.ReportBody)) { host expr "(${self}.body ?? null)" }
     pub fn set_body(self ∈ browser.Report, value ∈ browser.ReportBody) () { host stmt "${self}.body = ${value}" }
     pub fn set_body_null(self ∈ browser.Report) () { host stmt "${self}.body = null" }
@@ -22,8 +22,8 @@ module browser/ReportingObserver {
 
 module browser/ReportingObserverOptions {
     pub fn new() (browser.ReportingObserverOptions) { host expr "({})" }
-    pub fn types(self ∈ browser.ReportingObserverOptions) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.types ?? null)" }
-    pub fn set_types(self ∈ browser.ReportingObserverOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.types = ${value}" }
+    pub fn types(self ∈ browser.ReportingObserverOptions) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.types ?? null)" }
+    pub fn set_types(self ∈ browser.ReportingObserverOptions, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.types = ${value}" }
     pub fn buffered(self ∈ browser.ReportingObserverOptions) (Option(Bool)) { host expr "(${self}.buffered ?? null)" }
     pub fn set_buffered(self ∈ browser.ReportingObserverOptions, value ∈ Bool) () { host stmt "${self}.buffered = ${value}" }
 }

@@ -32,7 +32,7 @@ module browser/TaskPriority {
 }
 
 module browser/TaskPriorityChangeEvent {
-    pub fn new(type ∈ String, priorityChangeEventInitDict ∈ browser.TaskPriorityChangeEventInit) (browser.TaskPriorityChangeEvent) { host expr "new TaskPriorityChangeEvent(${type}, ${priorityChangeEventInitDict})" }
+    pub fn new(type ∈ js.DOMString, priorityChangeEventInitDict ∈ browser.TaskPriorityChangeEventInit) (browser.TaskPriorityChangeEvent) { host expr "new TaskPriorityChangeEvent(${type}, ${priorityChangeEventInitDict})" }
     pub fn previousPriority(self ∈ browser.TaskPriorityChangeEvent) (browser.TaskPriority) { host expr "${self}.previousPriority" }
 }
 

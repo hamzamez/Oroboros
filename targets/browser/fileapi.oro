@@ -5,10 +5,10 @@
 module browser/Blob {
     pub fn new(blobParts ∈ Array(Array(0..255)) optional, options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
     pub fn new_Blobs(blobParts ∈ Array(browser.Blob), options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
-    pub fn new_Strings(blobParts ∈ Array(String), options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
+    pub fn new_Strings(blobParts ∈ Array(js.DOMString), options ∈ browser.BlobPropertyBag optional) (browser.Blob) ensure blobParts' == blobParts && blobParts' ↦ _ { host expr "new Blob(${blobParts}, ${options})" }
     pub fn size(self ∈ browser.Blob) (0..2^53-1) pure { host expr "${self}.size" }
-    pub fn type(self ∈ browser.Blob) (String) pure { host expr "${self}.type" }
-    pub fn slice(self ∈ browser.Blob, start ∈ -2^53+1..2^53-1 optional, end ∈ -2^53+1..2^53-1 optional, contentType ∈ String optional) (browser.Blob) { host expr "${self}.slice(${start}, ${end}, ${contentType})" }
+    pub fn type(self ∈ browser.Blob) (js.DOMString) pure { host expr "${self}.type" }
+    pub fn slice(self ∈ browser.Blob, start ∈ -2^53+1..2^53-1 optional, end ∈ -2^53+1..2^53-1 optional, contentType ∈ js.DOMString optional) (browser.Blob) { host expr "${self}.slice(${start}, ${end}, ${contentType})" }
     pub fn stream(self ∈ browser.Blob) (browser.ReadableStream) { host expr "${self}.stream()" }
     pub fn text(self ∈ browser.Blob) (browser.Promise(String)) { host expr "${self}.text()" }
     pub fn arrayBuffer(self ∈ browser.Blob) (browser.Promise(browser.ArrayBuffer)) { host expr "${self}.arrayBuffer()" }
@@ -17,8 +17,8 @@ module browser/Blob {
 
 module browser/BlobPropertyBag {
     pub fn new() (browser.BlobPropertyBag) { host expr "({})" }
-    pub fn type(self ∈ browser.BlobPropertyBag) (Option(String)) { host expr "(${self}.type ?? null)" }
-    pub fn set_type(self ∈ browser.BlobPropertyBag, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.BlobPropertyBag) (Option(js.DOMString)) { host expr "(${self}.type ?? null)" }
+    pub fn set_type(self ∈ browser.BlobPropertyBag, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn endings(self ∈ browser.BlobPropertyBag) (Option(browser.EndingType)) { host expr "(${self}.endings ?? null)" }
     pub fn set_endings(self ∈ browser.BlobPropertyBag, value ∈ browser.EndingType) () { host stmt "${self}.endings = ${value}" }
 }
@@ -29,10 +29,10 @@ module browser/EndingType {
 }
 
 module browser/File {
-    pub fn new(fileBits ∈ Array(Array(0..255)), fileName ∈ String, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
-    pub fn new_Blobs(fileBits ∈ Array(browser.Blob), fileName ∈ String, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
-    pub fn new_Strings(fileBits ∈ Array(String), fileName ∈ String, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
-    pub fn name(self ∈ browser.File) (String) pure { host expr "${self}.name" }
+    pub fn new(fileBits ∈ Array(Array(0..255)), fileName ∈ js.DOMString, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
+    pub fn new_Blobs(fileBits ∈ Array(browser.Blob), fileName ∈ js.DOMString, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
+    pub fn new_Strings(fileBits ∈ Array(js.DOMString), fileName ∈ js.DOMString, options ∈ browser.FilePropertyBag optional) (browser.File) ensure fileBits' == fileBits && fileBits' ↦ _ { host expr "new File(${fileBits}, ${fileName}, ${options})" }
+    pub fn name(self ∈ browser.File) (js.DOMString) pure { host expr "${self}.name" }
     pub fn lastModified(self ∈ browser.File) (-2^53+1..2^53-1) pure { host expr "${self}.lastModified" }
     pub fn webkitRelativePath(self ∈ browser.File) (String) { host expr "${self}.webkitRelativePath" }
 }
@@ -52,7 +52,7 @@ module browser/FileReader {
     pub fn new() (browser.FileReader) { host expr "new FileReader()" }
     pub fn readAsArrayBuffer(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsArrayBuffer(${blob})" }
     pub fn readAsBinaryString(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsBinaryString(${blob})" }
-    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ String optional) () { host stmt "${self}.readAsText(${blob}, ${encoding})" }
+    pub fn readAsText(self ∈ browser.FileReader, blob ∈ browser.Blob, encoding ∈ js.DOMString optional) () { host stmt "${self}.readAsText(${blob}, ${encoding})" }
     pub fn readAsDataURL(self ∈ browser.FileReader, blob ∈ browser.Blob) () { host stmt "${self}.readAsDataURL(${blob})" }
     pub fn abort(self ∈ browser.FileReader) () { host stmt "${self}.abort()" }
     pub fn EMPTY() (0..0) pure { host expr "FileReader.EMPTY" }

@@ -15,6 +15,7 @@ use browser/NodeList
 use browser/Range
 use browser/Text
 use browser/TreeWalker
+use js
 use js/String
 use result
 
@@ -34,7 +35,7 @@ fn clear(all ∈ browser.Element) () {
 texts = 4    // NodeFilter.SHOW_TEXT
 
 // where `wanted`, m characters as the page counts them, first stands in t from k on
-fn find(t ∈ browser.Text, wanted ∈ String, m ∈ 1..2^32-1) (Option(0..2^32-1)) {
+fn find(t ∈ browser.Text, wanted ∈ js.DOMString, m ∈ 1..2^32-1) (Option(0..2^32-1)) {
     n = CharacterData.length(t)
     loop k = 0 {
         k + m > n -> 'none
@@ -44,7 +45,7 @@ fn find(t ∈ browser.Text, wanted ∈ String, m ∈ 1..2^32-1) (Option(0..2^32-
 }
 
 // each place marked, and how many there are, to a thousand
-fn mark(all ∈ browser.Element, wanted ∈ String) (0..1000) {
+fn mark(all ∈ browser.Element, wanted ∈ js.DOMString) (0..1000) {
     m = CharacterData.length(document.createTextNode(wanted))
     walk = document.createTreeWalker(all, texts)
     if m == 0 { 0 } else {

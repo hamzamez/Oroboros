@@ -19,6 +19,7 @@ use browser/RecordingState
 use browser/URL
 use browser/document
 use browser/window
+use js
 use js/Error
 use result
 
@@ -53,7 +54,7 @@ fn draw(g ∈ browser.CanvasRenderingContext2D, t ∈ 0..2^40) () {
 
 fn keep(b ∈ browser.Blob) () {
     file = URL.createObjectURL(b)
-    say("state", decimal(Blob.size(b)) ++ " bytes of " ++ Blob.type(b))
+    say("state", decimal(Blob.size(b)) ++ " bytes of " ++ js.text(Blob.type(b)))
     case document.getElementById("film") {
         'none -> ()
         'some(e) -> case `browser.as`(browser.HTMLMediaElement)(e) { 'none -> (); 'some(v) -> HTMLMediaElement.set_src(v, file) }
@@ -71,7 +72,7 @@ fn press(r ∈ browser.MediaRecorder) () {
     } else {
         case MediaRecorder.start(r) {
             result.'ok(_) -> say("record", "Stop")
-            result.'err(e) -> say("state", "nothing to record: " ++ Error.name(e))
+            result.'err(e) -> say("state", "nothing to record: " ++ js.text(Error.name(e)))
         }
     }
 }

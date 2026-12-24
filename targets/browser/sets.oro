@@ -323,11 +323,11 @@ module browser {
     pub set CookieStoreGetOptions = host "CookieStoreGetOptions"
     pub set CookieStoreManager = host "CookieStoreManager"
     pub set CountQueuingStrategy = host "CountQueuingStrategy"
-    pub set CreateHTMLCallback = fn(input ∈ String) (Option(String)) ordered
+    pub set CreateHTMLCallback = fn(input ∈ js.DOMString) (Option(js.DOMString)) ordered
     pub set CreateMonitorCallback = fn(monitor ∈ browser.Value) () ordered
     pub set CreateParserOptionsCallback = fn(options ∈ browser.SetHTMLUnsafeOptions) (Option(browser.SetHTMLUnsafeOptions)) ordered
-    pub set CreateScriptCallback = fn(input ∈ String) (Option(String)) ordered
-    pub set CreateScriptURLCallback = fn(input ∈ String) (Option(String)) ordered
+    pub set CreateScriptCallback = fn(input ∈ js.DOMString) (Option(js.DOMString)) ordered
+    pub set CreateScriptURLCallback = fn(input ∈ js.DOMString) (Option(js.DOMString)) ordered
     pub set Credential = host "Credential"
     pub set CredentialCreationOptions = host "CredentialCreationOptions"
     pub set CredentialMediationRequirement = host "CredentialMediationRequirement"
@@ -516,7 +516,7 @@ module browser {
     pub fn eq_FullscreenNavigationUI(a ∈ FullscreenNavigationUI, b ∈ FullscreenNavigationUI) (Bool) pure { host expr "${a} === ${b}" }
     pub set FullscreenOptions = host "FullscreenOptions"
     pub set Function = fn() () ordered
-    pub set FunctionStringCallback = fn(data ∈ String) () ordered
+    pub set FunctionStringCallback = fn(data ∈ js.DOMString) () ordered
     pub set GPU = host "GPU"
     pub set GPUAdapter = host "GPUAdapter"
     pub set GPUAdapterInfo = host "GPUAdapterInfo"
@@ -693,7 +693,7 @@ module browser {
     pub fn eq_GamepadHapticsResult(a ∈ GamepadHapticsResult, b ∈ GamepadHapticsResult) (Bool) pure { host expr "${a} === ${b}" }
     pub set GamepadMappingType = host "GamepadMappingType"
     pub fn eq_GamepadMappingType(a ∈ GamepadMappingType, b ∈ GamepadMappingType) (Bool) pure { host expr "${a} === ${b}" }
-    pub set GenerateAssertionCallback = fn(contents ∈ String, origin ∈ String, options ∈ browser.Value) (browser.Promise(browser.Value)) ordered
+    pub set GenerateAssertionCallback = fn(contents ∈ js.DOMString, origin ∈ js.DOMString, options ∈ browser.Value) (browser.Promise(browser.Value)) ordered
     pub set Geolocation = host "Geolocation"
     pub set GeolocationCoordinates = host "GeolocationCoordinates"
     pub set GeolocationPosition = host "GeolocationPosition"
@@ -1062,8 +1062,8 @@ module browser {
     pub set OffscreenCanvasRenderingContext2D = host "OffscreenCanvasRenderingContext2D"
     pub set OffscreenRenderingContextId = host "OffscreenRenderingContextId"
     pub fn eq_OffscreenRenderingContextId(a ∈ OffscreenRenderingContextId, b ∈ OffscreenRenderingContextId) (Bool) pure { host expr "${a} === ${b}" }
-    pub set OnBeforeUnloadEventHandlerNonNull = fn(event ∈ browser.Event) (Option(String)) ordered
-    pub set OnErrorEventHandlerNonNull = fn(event ∈ browser.Value, source ∈ String, lineno ∈ 0..2^32-1, colno ∈ 0..2^32-1, error ∈ browser.Value) () ordered
+    pub set OnBeforeUnloadEventHandlerNonNull = fn(event ∈ browser.Event) (Option(js.DOMString)) ordered
+    pub set OnErrorEventHandlerNonNull = fn(event ∈ browser.Value, source ∈ js.DOMString, lineno ∈ 0..2^32-1, colno ∈ 0..2^32-1, error ∈ browser.Value) () ordered
     pub set OptionalEffectTiming = host "OptionalEffectTiming"
     pub set OpusBitstreamFormat = host "OpusBitstreamFormat"
     pub fn eq_OpusBitstreamFormat(a ∈ OpusBitstreamFormat, b ∈ OpusBitstreamFormat) (Bool) pure { host expr "${a} === ${b}" }
@@ -1683,7 +1683,7 @@ module browser {
     pub fn eq_UserVerificationRequirement(a ∈ UserVerificationRequirement, b ∈ UserVerificationRequirement) (Bool) pure { host expr "${a} === ${b}" }
     pub set VTTCue = host "VTTCue"
     pub set VTTRegion = host "VTTRegion"
-    pub set ValidateAssertionCallback = fn(assertion ∈ String, origin ∈ String) (browser.Promise(browser.Value)) ordered
+    pub set ValidateAssertionCallback = fn(assertion ∈ js.DOMString, origin ∈ js.DOMString) (browser.Promise(browser.Value)) ordered
     pub set ValidityState = host "ValidityState"
     pub set ValidityStateFlags = host "ValidityStateFlags"
     pub set VideoColorPrimaries = host "VideoColorPrimaries"
@@ -1820,7 +1820,7 @@ module browser {
     pub set XMLSerializer = host "XMLSerializer"
     pub set XPathEvaluator = host "XPathEvaluator"
     pub set XPathExpression = host "XPathExpression"
-    pub set XPathNSResolver = fn(prefix ∈ Option(String)) (Option(String)) ordered
+    pub set XPathNSResolver = fn(prefix ∈ Option(js.DOMString)) (Option(js.DOMString)) ordered
     pub set XPathResult = host "XPathResult"
     pub set XRFrameRequestCallback = fn(time ∈ F64, frame ∈ browser.Value) () ordered
     pub set XSLTProcessor = host "XSLTProcessor"

@@ -18,7 +18,7 @@ module browser/Touch {
 }
 
 module browser/TouchEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.TouchEventInit optional) (browser.TouchEvent) { host expr "new TouchEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.TouchEventInit optional) (browser.TouchEvent) { host expr "new TouchEvent(${type}, ${eventInitDict})" }
     pub fn touches(self ∈ browser.TouchEvent) (browser.TouchList) { host expr "${self}.touches" }
     pub fn targetTouches(self ∈ browser.TouchEvent) (browser.TouchList) { host expr "${self}.targetTouches" }
     pub fn changedTouches(self ∈ browser.TouchEvent) (browser.TouchList) { host expr "${self}.changedTouches" }

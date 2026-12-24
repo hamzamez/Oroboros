@@ -12,7 +12,7 @@ module browser/MIDIAccess {
 
 module browser/MIDIConnectionEvent {
     use result
-    pub fn new(type ∈ String, eventInitDict ∈ browser.MIDIConnectionEventInit optional) (result.Result(browser.MIDIConnectionEvent, js.Error)) throws { host expr "new MIDIConnectionEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.MIDIConnectionEventInit optional) (result.Result(browser.MIDIConnectionEvent, js.Error)) throws { host expr "new MIDIConnectionEvent(${type}, ${eventInitDict})" }
     pub fn port(self ∈ browser.MIDIConnectionEvent) (Option(browser.MIDIPort)) { host expr "${self}.port" }
 }
 
@@ -28,17 +28,17 @@ module browser/MIDIInput {
 }
 
 module browser/MIDIInputMap {
-    pub fn keys(self ∈ browser.MIDIInputMap) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
-    pub fn forEach(self ∈ browser.MIDIInputMap, callback ∈ fn(value ∈ browser.MIDIInput, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn keys(self ∈ browser.MIDIInputMap) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.MIDIInputMap, callback ∈ fn(value ∈ browser.MIDIInput, key ∈ js.DOMString) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.MIDIInputMap) (r ∈ Array(browser.MIDIInput)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn size(self ∈ browser.MIDIInputMap) (0..2^32-1) { host expr "${self}.size" }
-    pub fn has(self ∈ browser.MIDIInputMap, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
-    pub fn get(self ∈ browser.MIDIInputMap, key ∈ String) (Option(browser.MIDIInput)) { host expr "(${self}.get(${key}) ?? null)" }
+    pub fn has(self ∈ browser.MIDIInputMap, key ∈ js.DOMString) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.MIDIInputMap, key ∈ js.DOMString) (Option(browser.MIDIInput)) { host expr "(${self}.get(${key}) ?? null)" }
 }
 
 module browser/MIDIMessageEvent {
     use result
-    pub fn new(type ∈ String, eventInitDict ∈ browser.MIDIMessageEventInit optional) (result.Result(browser.MIDIMessageEvent, js.Error)) throws { host expr "new MIDIMessageEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.MIDIMessageEventInit optional) (result.Result(browser.MIDIMessageEvent, js.Error)) throws { host expr "new MIDIMessageEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.MIDIMessageEvent) (Option(Array(0..255))) { host expr "${self}.data" }
 }
 
@@ -62,20 +62,20 @@ module browser/MIDIOutput {
 }
 
 module browser/MIDIOutputMap {
-    pub fn keys(self ∈ browser.MIDIOutputMap) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
-    pub fn forEach(self ∈ browser.MIDIOutputMap, callback ∈ fn(value ∈ browser.MIDIOutput, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
+    pub fn keys(self ∈ browser.MIDIOutputMap) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
+    pub fn forEach(self ∈ browser.MIDIOutputMap, callback ∈ fn(value ∈ browser.MIDIOutput, key ∈ js.DOMString) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.MIDIOutputMap) (r ∈ Array(browser.MIDIOutput)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
     pub fn size(self ∈ browser.MIDIOutputMap) (0..2^32-1) { host expr "${self}.size" }
-    pub fn has(self ∈ browser.MIDIOutputMap, key ∈ String) (Bool) { host expr "${self}.has(${key})" }
-    pub fn get(self ∈ browser.MIDIOutputMap, key ∈ String) (Option(browser.MIDIOutput)) { host expr "(${self}.get(${key}) ?? null)" }
+    pub fn has(self ∈ browser.MIDIOutputMap, key ∈ js.DOMString) (Bool) { host expr "${self}.has(${key})" }
+    pub fn get(self ∈ browser.MIDIOutputMap, key ∈ js.DOMString) (Option(browser.MIDIOutput)) { host expr "(${self}.get(${key}) ?? null)" }
 }
 
 module browser/MIDIPort {
-    pub fn id(self ∈ browser.MIDIPort) (String) { host expr "${self}.id" }
-    pub fn manufacturer(self ∈ browser.MIDIPort) (Option(String)) { host expr "${self}.manufacturer" }
-    pub fn name(self ∈ browser.MIDIPort) (Option(String)) { host expr "${self}.name" }
+    pub fn id(self ∈ browser.MIDIPort) (js.DOMString) { host expr "${self}.id" }
+    pub fn manufacturer(self ∈ browser.MIDIPort) (Option(js.DOMString)) { host expr "${self}.manufacturer" }
+    pub fn name(self ∈ browser.MIDIPort) (Option(js.DOMString)) { host expr "${self}.name" }
     pub fn type(self ∈ browser.MIDIPort) (browser.MIDIPortType) { host expr "${self}.type" }
-    pub fn version(self ∈ browser.MIDIPort) (Option(String)) { host expr "${self}.version" }
+    pub fn version(self ∈ browser.MIDIPort) (Option(js.DOMString)) { host expr "${self}.version" }
     pub fn state(self ∈ browser.MIDIPort) (browser.MIDIPortDeviceState) { host expr "${self}.state" }
     pub fn connection(self ∈ browser.MIDIPort) (browser.MIDIPortConnectionState) { host expr "${self}.connection" }
     pub fn set_onstatechange(self ∈ browser.MIDIPort, value ∈ fn(ev ∈ browser.MIDIConnectionEvent) () ordered) () { host stmt "${self}.onstatechange = ${value}" }

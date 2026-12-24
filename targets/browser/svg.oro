@@ -5,39 +5,39 @@
 // since only a wrong program meets it: an item past a list's end, a length in em or % of an element that is not in the page, a length of a shape not drawn.
 module browser/SVGAElement {
     pub fn target(self ∈ browser.SVGAElement) (browser.SVGAnimatedString) { host expr "${self}.target" }
-    pub fn download(self ∈ browser.SVGAElement) (String) { host expr "${self}.download" }
-    pub fn set_download(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.download = ${value}" }
+    pub fn download(self ∈ browser.SVGAElement) (js.DOMString) { host expr "${self}.download" }
+    pub fn set_download(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.download = ${value}" }
     pub fn ping(self ∈ browser.SVGAElement) (String) { host expr "${self}.ping" }
-    pub fn set_ping(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.ping = ${value}" }
-    pub fn rel(self ∈ browser.SVGAElement) (String) { host expr "${self}.rel" }
-    pub fn set_rel(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.rel = ${value}" }
+    pub fn set_ping(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.ping = ${value}" }
+    pub fn rel(self ∈ browser.SVGAElement) (js.DOMString) { host expr "${self}.rel" }
+    pub fn set_rel(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.rel = ${value}" }
     pub fn relList(self ∈ browser.SVGAElement) (browser.DOMTokenList) { host expr "${self}.relList" }
-    pub fn referrerPolicy(self ∈ browser.SVGAElement) (String) { host expr "${self}.referrerPolicy" }
-    pub fn set_referrerPolicy(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.referrerPolicy = ${value}" }
+    pub fn referrerPolicy(self ∈ browser.SVGAElement) (js.DOMString) { host expr "${self}.referrerPolicy" }
+    pub fn set_referrerPolicy(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.referrerPolicy = ${value}" }
     pub fn href(self ∈ browser.SVGAElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
     pub fn origin(self ∈ browser.SVGAElement) (String) { host expr "${self}.origin" }
     pub fn protocol(self ∈ browser.SVGAElement) (String) { host expr "${self}.protocol" }
-    pub fn set_protocol(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.protocol = ${value}" }
+    pub fn set_protocol(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.protocol = ${value}" }
     pub fn username(self ∈ browser.SVGAElement) (String) { host expr "${self}.username" }
-    pub fn set_username(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.username = ${value}" }
+    pub fn set_username(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.username = ${value}" }
     pub fn password(self ∈ browser.SVGAElement) (String) { host expr "${self}.password" }
-    pub fn set_password(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.password = ${value}" }
+    pub fn set_password(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.password = ${value}" }
     pub fn host(self ∈ browser.SVGAElement) (String) { host expr "${self}.host" }
-    pub fn set_host(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.host = ${value}" }
+    pub fn set_host(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.host = ${value}" }
     pub fn hostname(self ∈ browser.SVGAElement) (String) { host expr "${self}.hostname" }
-    pub fn set_hostname(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.hostname = ${value}" }
+    pub fn set_hostname(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.hostname = ${value}" }
     pub fn port(self ∈ browser.SVGAElement) (String) { host expr "${self}.port" }
-    pub fn set_port(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.port = ${value}" }
+    pub fn set_port(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.port = ${value}" }
     pub fn pathname(self ∈ browser.SVGAElement) (String) { host expr "${self}.pathname" }
-    pub fn set_pathname(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.pathname = ${value}" }
+    pub fn set_pathname(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.pathname = ${value}" }
     pub fn search(self ∈ browser.SVGAElement) (String) { host expr "${self}.search" }
-    pub fn set_search(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.search = ${value}" }
+    pub fn set_search(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.search = ${value}" }
     pub fn hash(self ∈ browser.SVGAElement) (String) { host expr "${self}.hash" }
-    pub fn set_hash(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.hash = ${value}" }
-    pub fn hreflang(self ∈ browser.SVGAElement) (String) { host expr "${self}.hreflang" }
-    pub fn set_hreflang(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.hreflang = ${value}" }
-    pub fn type(self ∈ browser.SVGAElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.SVGAElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn set_hash(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.hash = ${value}" }
+    pub fn hreflang(self ∈ browser.SVGAElement) (js.DOMString) { host expr "${self}.hreflang" }
+    pub fn set_hreflang(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.hreflang = ${value}" }
+    pub fn type(self ∈ browser.SVGAElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.SVGAElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
 }
 
 module browser/SVGAngle {
@@ -53,8 +53,8 @@ module browser/SVGAngle {
     pub fn set_value(self ∈ browser.SVGAngle, value ∈ F64) () { host stmt "${self}.value = ${value}" }
     pub fn valueInSpecifiedUnits(self ∈ browser.SVGAngle) (F64) { host expr "${self}.valueInSpecifiedUnits" }
     pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGAngle, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
-    pub fn valueAsString(self ∈ browser.SVGAngle) (String) { host expr "${self}.valueAsString" }
-    pub fn set_valueAsString(self ∈ browser.SVGAngle, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
+    pub fn valueAsString(self ∈ browser.SVGAngle) (js.DOMString) { host expr "${self}.valueAsString" }
+    pub fn set_valueAsString(self ∈ browser.SVGAngle, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
     pub fn newValueSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
     pub fn convertToSpecifiedUnits(self ∈ browser.SVGAngle, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
 }
@@ -115,8 +115,8 @@ module browser/SVGAnimatedRect {
 
 module browser/SVGAnimatedString {
     pub fn baseVal(self ∈ browser.SVGAnimatedString) (browser.Value) { host expr "${self}.baseVal" }
-    pub fn set_baseVal(self ∈ browser.SVGAnimatedString, value ∈ String) () { host stmt "${self}.baseVal = ${value}" }
-    pub fn animVal(self ∈ browser.SVGAnimatedString) (String) { host expr "${self}.animVal" }
+    pub fn set_baseVal(self ∈ browser.SVGAnimatedString, value ∈ js.DOMString) () { host stmt "${self}.baseVal = ${value}" }
+    pub fn animVal(self ∈ browser.SVGAnimatedString) (js.DOMString) { host expr "${self}.animVal" }
 }
 
 module browser/SVGAnimatedTransformList {
@@ -349,8 +349,8 @@ module browser/SVGElement {
     pub fn set_ontouchcancel(self ∈ browser.SVGElement, value ∈ fn(ev ∈ browser.TouchEvent) () ordered) () { host stmt "${self}.ontouchcancel = ${value}" }
     pub fn set_ontouchcancel_null(self ∈ browser.SVGElement) () { host stmt "${self}.ontouchcancel = null" }
     pub fn dataset(self ∈ browser.SVGElement) (browser.DOMStringMap) { host expr "${self}.dataset" }
-    pub fn nonce(self ∈ browser.SVGElement) (String) { host expr "${self}.nonce" }
-    pub fn set_nonce(self ∈ browser.SVGElement, value ∈ String) () { host stmt "${self}.nonce = ${value}" }
+    pub fn nonce(self ∈ browser.SVGElement) (js.DOMString) { host expr "${self}.nonce" }
+    pub fn set_nonce(self ∈ browser.SVGElement, value ∈ js.DOMString) () { host stmt "${self}.nonce = ${value}" }
     pub fn autofocus(self ∈ browser.SVGElement) (Bool) { host expr "${self}.autofocus" }
     pub fn set_autofocus(self ∈ browser.SVGElement, value ∈ Bool) () { host stmt "${self}.autofocus = ${value}" }
     pub fn tabIndex(self ∈ browser.SVGElement) (-2^31..2^31-1) { host expr "${self}.tabIndex" }
@@ -411,8 +411,8 @@ module browser/SVGImageElement {
     pub fn width(self ∈ browser.SVGImageElement) (browser.SVGAnimatedLength) { host expr "${self}.width" }
     pub fn height(self ∈ browser.SVGImageElement) (browser.SVGAnimatedLength) { host expr "${self}.height" }
     pub fn preserveAspectRatio(self ∈ browser.SVGImageElement) (browser.SVGAnimatedPreserveAspectRatio) { host expr "${self}.preserveAspectRatio" }
-    pub fn crossOrigin(self ∈ browser.SVGImageElement) (Option(String)) { host expr "${self}.crossOrigin" }
-    pub fn set_crossOrigin(self ∈ browser.SVGImageElement, value ∈ String) () { host stmt "${self}.crossOrigin = ${value}" }
+    pub fn crossOrigin(self ∈ browser.SVGImageElement) (Option(js.DOMString)) { host expr "${self}.crossOrigin" }
+    pub fn set_crossOrigin(self ∈ browser.SVGImageElement, value ∈ js.DOMString) () { host stmt "${self}.crossOrigin = ${value}" }
     pub fn set_crossOrigin_null(self ∈ browser.SVGImageElement) () { host stmt "${self}.crossOrigin = null" }
     pub fn href(self ∈ browser.SVGImageElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
 }
@@ -436,8 +436,8 @@ module browser/SVGLength {
     pub fn set_value(self ∈ browser.SVGLength, value ∈ F64) () { host stmt "${self}.value = ${value}" }
     pub fn valueInSpecifiedUnits(self ∈ browser.SVGLength) (F64) { host expr "${self}.valueInSpecifiedUnits" }
     pub fn set_valueInSpecifiedUnits(self ∈ browser.SVGLength, value ∈ F64) () { host stmt "${self}.valueInSpecifiedUnits = ${value}" }
-    pub fn valueAsString(self ∈ browser.SVGLength) (String) { host expr "${self}.valueAsString" }
-    pub fn set_valueAsString(self ∈ browser.SVGLength, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
+    pub fn valueAsString(self ∈ browser.SVGLength) (js.DOMString) { host expr "${self}.valueAsString" }
+    pub fn set_valueAsString(self ∈ browser.SVGLength, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.valueAsString = ${value}" }
     pub fn newValueSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535, valueInSpecifiedUnits ∈ F64) () { host stmt "${self}.newValueSpecifiedUnits(${unitType}, ${valueInSpecifiedUnits})" }
     pub fn convertToSpecifiedUnits(self ∈ browser.SVGLength, unitType ∈ 0..65535) () { host stmt "${self}.convertToSpecifiedUnits(${unitType})" }
 }
@@ -603,7 +603,7 @@ module browser/SVGSVGElement {
     pub fn createSVGRect(self ∈ browser.SVGSVGElement) (browser.DOMRect) { host expr "${self}.createSVGRect()" }
     pub fn createSVGTransform(self ∈ browser.SVGSVGElement) (browser.SVGTransform) { host expr "${self}.createSVGTransform()" }
     pub fn createSVGTransformFromMatrix(self ∈ browser.SVGSVGElement, matrix ∈ browser.DOMMatrix2DInit optional) (browser.SVGTransform) { host expr "${self}.createSVGTransformFromMatrix(${matrix})" }
-    pub fn getElementById(self ∈ browser.SVGSVGElement, elementId ∈ String) (Option(browser.Element)) { host expr "${self}.getElementById(${elementId})" }
+    pub fn getElementById(self ∈ browser.SVGSVGElement, elementId ∈ js.DOMString) (Option(browser.Element)) { host expr "${self}.getElementById(${elementId})" }
     pub fn suspendRedraw(self ∈ browser.SVGSVGElement, maxWaitMilliseconds ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.suspendRedraw(${maxWaitMilliseconds})" }
     pub fn unsuspendRedraw(self ∈ browser.SVGSVGElement, suspendHandleID ∈ 0..2^32-1) () { host stmt "${self}.unsuspendRedraw(${suspendHandleID})" }
     pub fn unsuspendRedrawAll(self ∈ browser.SVGSVGElement) () { host stmt "${self}.unsuspendRedrawAll()" }
@@ -658,8 +658,8 @@ module browser/SVGSVGElement {
 }
 
 module browser/SVGScriptElement {
-    pub fn type(self ∈ browser.SVGScriptElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.SVGScriptElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.SVGScriptElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.SVGScriptElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn href(self ∈ browser.SVGScriptElement) (browser.SVGAnimatedString) { host expr "${self}.href" }
 }
 
@@ -671,21 +671,21 @@ module browser/SVGStringList {
     pub fn length(self ∈ browser.SVGStringList) (0..2^32-1) { host expr "${self}.length" }
     pub fn numberOfItems(self ∈ browser.SVGStringList) (0..2^32-1) { host expr "${self}.numberOfItems" }
     pub fn clear(self ∈ browser.SVGStringList) () { host stmt "${self}.clear()" }
-    pub fn initialize(self ∈ browser.SVGStringList, newItem ∈ String) (String) { host expr "${self}.initialize(${newItem})" }
-    pub fn getItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (String) { host expr "${self}.getItem(${index})" }
-    pub fn insertItemBefore(self ∈ browser.SVGStringList, newItem ∈ String, index ∈ 0..2^32-1) (String) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
-    pub fn replaceItem(self ∈ browser.SVGStringList, newItem ∈ String, index ∈ 0..2^32-1) (String) { host expr "${self}.replaceItem(${newItem}, ${index})" }
-    pub fn removeItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (String) { host expr "${self}.removeItem(${index})" }
-    pub fn appendItem(self ∈ browser.SVGStringList, newItem ∈ String) (String) { host expr "${self}.appendItem(${newItem})" }
+    pub fn initialize(self ∈ browser.SVGStringList, newItem ∈ js.DOMString) (js.DOMString) { host expr "${self}.initialize(${newItem})" }
+    pub fn getItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.getItem(${index})" }
+    pub fn insertItemBefore(self ∈ browser.SVGStringList, newItem ∈ js.DOMString, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.insertItemBefore(${newItem}, ${index})" }
+    pub fn replaceItem(self ∈ browser.SVGStringList, newItem ∈ js.DOMString, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.replaceItem(${newItem}, ${index})" }
+    pub fn removeItem(self ∈ browser.SVGStringList, index ∈ 0..2^32-1) (js.DOMString) { host expr "${self}.removeItem(${index})" }
+    pub fn appendItem(self ∈ browser.SVGStringList, newItem ∈ js.DOMString) (js.DOMString) { host expr "${self}.appendItem(${newItem})" }
 }
 
 module browser/SVGStyleElement {
-    pub fn type(self ∈ browser.SVGStyleElement) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.SVGStyleElement, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn media(self ∈ browser.SVGStyleElement) (String) { host expr "${self}.media" }
-    pub fn set_media(self ∈ browser.SVGStyleElement, value ∈ String) () { host stmt "${self}.media = ${value}" }
-    pub fn title(self ∈ browser.SVGStyleElement) (String) { host expr "${self}.title" }
-    pub fn set_title(self ∈ browser.SVGStyleElement, value ∈ String) () { host stmt "${self}.title = ${value}" }
+    pub fn type(self ∈ browser.SVGStyleElement) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.SVGStyleElement, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn media(self ∈ browser.SVGStyleElement) (js.DOMString) { host expr "${self}.media" }
+    pub fn set_media(self ∈ browser.SVGStyleElement, value ∈ js.DOMString) () { host stmt "${self}.media = ${value}" }
+    pub fn title(self ∈ browser.SVGStyleElement) (js.DOMString) { host expr "${self}.title" }
+    pub fn set_title(self ∈ browser.SVGStyleElement, value ∈ js.DOMString) () { host stmt "${self}.title = ${value}" }
     pub fn disabled(self ∈ browser.SVGStyleElement) (Bool) { host expr "${self}.disabled" }
     pub fn set_disabled(self ∈ browser.SVGStyleElement, value ∈ Bool) () { host stmt "${self}.disabled = ${value}" }
     pub fn sheet(self ∈ browser.SVGStyleElement) (Option(browser.CSSStyleSheet)) { host expr "${self}.sheet" }

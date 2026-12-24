@@ -1,23 +1,23 @@
 // A lock a name has among all of a site's pages. request calls its function once the lock is held, and holds it until the promise the function answers
 // is done; it is given back whether that promise is kept or fails.
 module browser/Lock {
-    pub fn name(self ∈ browser.Lock) (String) { host expr "${self}.name" }
+    pub fn name(self ∈ browser.Lock) (js.DOMString) { host expr "${self}.name" }
     pub fn mode(self ∈ browser.Lock) (browser.LockMode) { host expr "${self}.mode" }
 }
 
 module browser/LockInfo {
     pub fn new() (browser.LockInfo) { host expr "({})" }
-    pub fn name(self ∈ browser.LockInfo) (Option(String)) { host expr "(${self}.name ?? null)" }
-    pub fn set_name(self ∈ browser.LockInfo, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.LockInfo) (Option(js.DOMString)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.LockInfo, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn mode(self ∈ browser.LockInfo) (Option(browser.LockMode)) { host expr "(${self}.mode ?? null)" }
     pub fn set_mode(self ∈ browser.LockInfo, value ∈ browser.LockMode) () { host stmt "${self}.mode = ${value}" }
-    pub fn clientId(self ∈ browser.LockInfo) (Option(String)) { host expr "(${self}.clientId ?? null)" }
-    pub fn set_clientId(self ∈ browser.LockInfo, value ∈ String) () { host stmt "${self}.clientId = ${value}" }
+    pub fn clientId(self ∈ browser.LockInfo) (Option(js.DOMString)) { host expr "(${self}.clientId ?? null)" }
+    pub fn set_clientId(self ∈ browser.LockInfo, value ∈ js.DOMString) () { host stmt "${self}.clientId = ${value}" }
 }
 
 module browser/LockManager {
-    pub fn request(self ∈ browser.LockManager, name ∈ String, callback ∈ browser.LockGrantedCallback) (browser.Promise(browser.Value)) { host expr "${self}.request(${name}, ${callback})" }
-    pub fn request3(self ∈ browser.LockManager, name ∈ String, options ∈ browser.LockOptions, callback ∈ browser.LockGrantedCallback) (browser.Promise(browser.Value)) { host expr "${self}.request(${name}, ${options}, ${callback})" }
+    pub fn request(self ∈ browser.LockManager, name ∈ js.DOMString, callback ∈ browser.LockGrantedCallback) (browser.Promise(browser.Value)) { host expr "${self}.request(${name}, ${callback})" }
+    pub fn request3(self ∈ browser.LockManager, name ∈ js.DOMString, options ∈ browser.LockOptions, callback ∈ browser.LockGrantedCallback) (browser.Promise(browser.Value)) { host expr "${self}.request(${name}, ${options}, ${callback})" }
     pub fn query(self ∈ browser.LockManager) (browser.Promise(browser.LockManagerSnapshot)) { host expr "${self}.query()" }
 }
 

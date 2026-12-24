@@ -3,10 +3,10 @@
 // WHAT THROWS is a moment that is none, given to set_keyText; appendRule leaves it out silently.
 module browser/AnimationEvent {
     pub fn animation(self ∈ browser.AnimationEvent) (Option(browser.CSSAnimation)) { host expr "${self}.animation" }
-    pub fn new(type ∈ String, animationEventInitDict ∈ browser.AnimationEventInit optional) (browser.AnimationEvent) { host expr "new AnimationEvent(${type}, ${animationEventInitDict})" }
-    pub fn animationName(self ∈ browser.AnimationEvent) (String) { host expr "${self}.animationName" }
+    pub fn new(type ∈ js.DOMString, animationEventInitDict ∈ browser.AnimationEventInit optional) (browser.AnimationEvent) { host expr "new AnimationEvent(${type}, ${animationEventInitDict})" }
+    pub fn animationName(self ∈ browser.AnimationEvent) (js.DOMString) { host expr "${self}.animationName" }
     pub fn elapsedTime(self ∈ browser.AnimationEvent) (F64) { host expr "${self}.elapsedTime" }
-    pub fn pseudoElement(self ∈ browser.AnimationEvent) (String) { host expr "${self}.pseudoElement" }
+    pub fn pseudoElement(self ∈ browser.AnimationEvent) (js.DOMString) { host expr "${self}.pseudoElement" }
 }
 
 module browser/AnimationEventInit {
@@ -14,28 +14,28 @@ module browser/AnimationEventInit {
     pub fn animation(self ∈ browser.AnimationEventInit) (Option(browser.CSSAnimation)) { host expr "(${self}.animation ?? null)" }
     pub fn set_animation(self ∈ browser.AnimationEventInit, value ∈ browser.CSSAnimation) () { host stmt "${self}.animation = ${value}" }
     pub fn set_animation_null(self ∈ browser.AnimationEventInit) () { host stmt "${self}.animation = null" }
-    pub fn animationName(self ∈ browser.AnimationEventInit) (Option(String)) { host expr "(${self}.animationName ?? null)" }
-    pub fn set_animationName(self ∈ browser.AnimationEventInit, value ∈ String) () { host stmt "${self}.animationName = ${value}" }
+    pub fn animationName(self ∈ browser.AnimationEventInit) (Option(js.DOMString)) { host expr "(${self}.animationName ?? null)" }
+    pub fn set_animationName(self ∈ browser.AnimationEventInit, value ∈ js.DOMString) () { host stmt "${self}.animationName = ${value}" }
     pub fn elapsedTime(self ∈ browser.AnimationEventInit) (Option(F64)) { host expr "(${self}.elapsedTime ?? null)" }
     pub fn set_elapsedTime(self ∈ browser.AnimationEventInit, value ∈ F64) () { host stmt "${self}.elapsedTime = ${value}" }
-    pub fn pseudoElement(self ∈ browser.AnimationEventInit) (Option(String)) { host expr "(${self}.pseudoElement ?? null)" }
-    pub fn set_pseudoElement(self ∈ browser.AnimationEventInit, value ∈ String) () { host stmt "${self}.pseudoElement = ${value}" }
+    pub fn pseudoElement(self ∈ browser.AnimationEventInit) (Option(js.DOMString)) { host expr "(${self}.pseudoElement ?? null)" }
+    pub fn set_pseudoElement(self ∈ browser.AnimationEventInit, value ∈ js.DOMString) () { host stmt "${self}.pseudoElement = ${value}" }
 }
 
 module browser/CSSKeyframeRule {
     use result
-    pub fn keyText(self ∈ browser.CSSKeyframeRule) (String) { host expr "${self}.keyText" }
-    pub fn set_keyText(self ∈ browser.CSSKeyframeRule, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.keyText = ${value}" }
+    pub fn keyText(self ∈ browser.CSSKeyframeRule) (js.DOMString) { host expr "${self}.keyText" }
+    pub fn set_keyText(self ∈ browser.CSSKeyframeRule, value ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.keyText = ${value}" }
     pub fn style(self ∈ browser.CSSKeyframeRule) (browser.CSSStyleProperties) { host expr "${self}.style" }
 }
 
 module browser/CSSKeyframesRule {
-    pub fn name(self ∈ browser.CSSKeyframesRule) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.CSSKeyframesRule, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.CSSKeyframesRule) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.CSSKeyframesRule, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
     pub fn cssRules(self ∈ browser.CSSKeyframesRule) (browser.CSSRuleList) { host expr "${self}.cssRules" }
     pub fn length(self ∈ browser.CSSKeyframesRule) (0..2^32-1) { host expr "${self}.length" }
-    pub fn appendRule(self ∈ browser.CSSKeyframesRule, rule ∈ String) () { host stmt "${self}.appendRule(${rule})" }
-    pub fn deleteRule(self ∈ browser.CSSKeyframesRule, select ∈ String) () { host stmt "${self}.deleteRule(${select})" }
-    pub fn findRule(self ∈ browser.CSSKeyframesRule, select ∈ String) (Option(browser.CSSKeyframeRule)) { host expr "${self}.findRule(${select})" }
+    pub fn appendRule(self ∈ browser.CSSKeyframesRule, rule ∈ js.DOMString) () { host stmt "${self}.appendRule(${rule})" }
+    pub fn deleteRule(self ∈ browser.CSSKeyframesRule, select ∈ js.DOMString) () { host stmt "${self}.deleteRule(${select})" }
+    pub fn findRule(self ∈ browser.CSSKeyframesRule, select ∈ js.DOMString) (Option(browser.CSSKeyframeRule)) { host expr "${self}.findRule(${select})" }
 }
 

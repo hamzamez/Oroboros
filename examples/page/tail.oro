@@ -57,7 +57,7 @@ fn read(body ∈ browser.ReadableStream, lines ∈ 0..2^53-1 inout, over ∈ Boo
     EventTarget.addEventListener(turn, "next", fn(_) {
         Promise.then2(browser.Value)(Reader.read(r), fn(v) {
             if js.Boolean(js.get(v, "done")) { over := true; say("state", "ended") } else {
-                show(lines, js.String(js.get(v, "value")))
+                show(lines, js.text(js.String(js.get(v, "value"))))
                 ignore(EventTarget.dispatchEvent(turn, Event.new("next")))
             }
         }, fn(_) { over := true; say("state", "cut short") })

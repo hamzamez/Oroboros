@@ -1259,6 +1259,31 @@ replaces anything that is not well-formed UTF-8 with the character U+FFFD, `�`
 reserves for "something unreadable was here". It never fails. `strings.ToUpper` needed no such
 step, because Go's source shows it always produces valid text, and its declaration says so.
 
+JavaScript's strings are bigger than `String` too, in a way of their own. They are made of 16-bit units, and a
+character such as `😀` takes two (section 10.8). `slice` may cut between them, and leave half of one:
+
+<!-- file docs/book/code/text/half.oro -->
+```oro
+use io
+use js
+use js/String
+
+export fn main() {
+    s = String.slice("\u{1F600}!", 0, 1)
+    ignore(io.print_line(if js.valid(s) { "a text" } else { "no text" }))
+    ignore(io.print_line(js.text(s) ++ js.text(String.toUpperCase("abc"))))
+}
+```
+
+<!-- run browser docs/book/code/text/half.oro -->
+```
+no text
+�ABC
+```
+
+So the browser's set is `js.DOMString`, by the name the web's standards give it, and **`js.text`** brings one into
+`String`, each half on its own as U+FFFD. What a page answers, a box's `value` or a key's name, is a `js.DOMString`.
+
 Chapter 23 is about writing those declarations.
 
 ---
@@ -1318,7 +1343,7 @@ far from where it was made.
 - **`nulfree(s)`** says `s` has no character 0, and `nulfree(a ++ b)` is `nulfree(a) &&
   nulfree(b)`: a property proven piece by piece. **`s != ""`** says it has a character, and
   `a ++ b != ""` is `a != "" || b != ""`.
-- **A host's string is the host's** (`go.bytestring`); `go.text` brings one into `String`.
+- **A host's string is the host's** (`go.bytestring`, `js.DOMString`); `go.text` and `js.text` bring one into `String`.
 
 ## Not built yet, and the decisions
 

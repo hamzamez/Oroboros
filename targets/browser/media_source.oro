@@ -31,12 +31,12 @@ module browser/MediaSource {
     pub fn set_onsourceclose(self ∈ browser.MediaSource, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onsourceclose = ${value}" }
     pub fn set_onsourceclose_null(self ∈ browser.MediaSource) () { host stmt "${self}.onsourceclose = null" }
     pub fn canConstructInDedicatedWorker() (Bool) { host expr "MediaSource.canConstructInDedicatedWorker" }
-    pub fn addSourceBuffer(self ∈ browser.MediaSource, type ∈ String) (result.Result(browser.SourceBuffer, js.Error)) throws { host expr "${self}.addSourceBuffer(${type})" }
+    pub fn addSourceBuffer(self ∈ browser.MediaSource, type ∈ js.DOMString) (result.Result(browser.SourceBuffer, js.Error)) throws { host expr "${self}.addSourceBuffer(${type})" }
     pub fn removeSourceBuffer(self ∈ browser.MediaSource, sourceBuffer ∈ browser.SourceBuffer) () { host stmt "${self}.removeSourceBuffer(${sourceBuffer})" }
     pub fn endOfStream(self ∈ browser.MediaSource, error ∈ browser.EndOfStreamError optional) () { host stmt "${self}.endOfStream(${error})" }
     pub fn setLiveSeekableRange(self ∈ browser.MediaSource, start ∈ F64, end ∈ F64) () { host stmt "${self}.setLiveSeekableRange(${start}, ${end})" }
     pub fn clearLiveSeekableRange(self ∈ browser.MediaSource) () { host stmt "${self}.clearLiveSeekableRange()" }
-    pub fn isTypeSupported(type ∈ String) (Bool) { host expr "MediaSource.isTypeSupported(${type})" }
+    pub fn isTypeSupported(type ∈ js.DOMString) (Bool) { host expr "MediaSource.isTypeSupported(${type})" }
 }
 
 module browser/ReadyState {
@@ -69,7 +69,7 @@ module browser/SourceBuffer {
     pub fn set_onabort_null(self ∈ browser.SourceBuffer) () { host stmt "${self}.onabort = null" }
     pub fn appendBuffer(self ∈ browser.SourceBuffer, data ∈ Array(0..255)) (result.Result((), js.Error)) throws { host stmt "${self}.appendBuffer(${data})" }
     pub fn abort(self ∈ browser.SourceBuffer) () { host stmt "${self}.abort()" }
-    pub fn changeType(self ∈ browser.SourceBuffer, type ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.changeType(${type})" }
+    pub fn changeType(self ∈ browser.SourceBuffer, type ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.changeType(${type})" }
     pub fn remove(self ∈ browser.SourceBuffer, start ∈ F64, end ∈ js.number) () { host stmt "${self}.remove(${start}, ${end})" }
 }
 

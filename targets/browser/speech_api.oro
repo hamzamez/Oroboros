@@ -4,8 +4,8 @@
 // Recognition sends what it hears to a server in some browsers. Not declared: start while it listens
 // already, which throws InvalidStateError; "end" says that it does not.
 module browser/SpeechGrammar {
-    pub fn src(self ∈ browser.SpeechGrammar) (String) { host expr "${self}.src" }
-    pub fn set_src(self ∈ browser.SpeechGrammar, value ∈ String) () { host stmt "${self}.src = ${value}" }
+    pub fn src(self ∈ browser.SpeechGrammar) (js.DOMString) { host expr "${self}.src" }
+    pub fn set_src(self ∈ browser.SpeechGrammar, value ∈ js.DOMString) () { host stmt "${self}.src = ${value}" }
     pub fn weight(self ∈ browser.SpeechGrammar) (F64) { host expr "${self}.weight" }
     pub fn set_weight(self ∈ browser.SpeechGrammar, value ∈ F64) () { host stmt "${self}.weight = ${value}" }
 }
@@ -14,7 +14,7 @@ module browser/SpeechGrammarList {
     pub fn new() (browser.SpeechGrammarList) { host expr "new SpeechGrammarList()" }
     pub fn length(self ∈ browser.SpeechGrammarList) (0..2^32-1) { host expr "${self}.length" }
     pub fn item(self ∈ browser.SpeechGrammarList, index ∈ 0..2^32-1) (Option(browser.SpeechGrammar)) { host expr "${self}.item(${index})" }
-    pub fn addFromString(self ∈ browser.SpeechGrammarList, string ∈ String, weight ∈ F64 optional) () { host stmt "${self}.addFromString(${string}, ${weight})" }
+    pub fn addFromString(self ∈ browser.SpeechGrammarList, string ∈ js.DOMString, weight ∈ F64 optional) () { host stmt "${self}.addFromString(${string}, ${weight})" }
 }
 
 module browser/SpeechRecognition {
@@ -22,8 +22,8 @@ module browser/SpeechRecognition {
     pub fn new() (result.Result(browser.SpeechRecognition, js.Error)) throws { host expr "new SpeechRecognition()" }
     pub fn grammars(self ∈ browser.SpeechRecognition) (browser.SpeechGrammarList) { host expr "${self}.grammars" }
     pub fn set_grammars(self ∈ browser.SpeechRecognition, value ∈ browser.SpeechGrammarList) () { host stmt "${self}.grammars = ${value}" }
-    pub fn lang(self ∈ browser.SpeechRecognition) (String) { host expr "${self}.lang" }
-    pub fn set_lang(self ∈ browser.SpeechRecognition, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn lang(self ∈ browser.SpeechRecognition) (js.DOMString) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.SpeechRecognition, value ∈ js.DOMString) () { host stmt "${self}.lang = ${value}" }
     pub fn continuous(self ∈ browser.SpeechRecognition) (Bool) { host expr "${self}.continuous" }
     pub fn set_continuous(self ∈ browser.SpeechRecognition, value ∈ Bool) () { host stmt "${self}.continuous = ${value}" }
     pub fn interimResults(self ∈ browser.SpeechRecognition) (Bool) { host expr "${self}.interimResults" }
@@ -66,7 +66,7 @@ module browser/SpeechRecognition {
 }
 
 module browser/SpeechRecognitionAlternative {
-    pub fn transcript(self ∈ browser.SpeechRecognitionAlternative) (String) { host expr "${self}.transcript" }
+    pub fn transcript(self ∈ browser.SpeechRecognitionAlternative) (js.DOMString) { host expr "${self}.transcript" }
     pub fn confidence(self ∈ browser.SpeechRecognitionAlternative) (F64) { host expr "${self}.confidence" }
 }
 
@@ -90,22 +90,22 @@ module browser/SpeechRecognitionErrorCode {
 
 module browser/SpeechRecognitionErrorEvent {
     use result
-    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionErrorEventInit) (result.Result(browser.SpeechRecognitionErrorEvent, js.Error)) throws { host expr "new SpeechRecognitionErrorEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.SpeechRecognitionErrorEventInit) (result.Result(browser.SpeechRecognitionErrorEvent, js.Error)) throws { host expr "new SpeechRecognitionErrorEvent(${type}, ${eventInitDict})" }
     pub fn error(self ∈ browser.SpeechRecognitionErrorEvent) (browser.SpeechRecognitionErrorCode) { host expr "${self}.error" }
-    pub fn message(self ∈ browser.SpeechRecognitionErrorEvent) (String) { host expr "${self}.message" }
+    pub fn message(self ∈ browser.SpeechRecognitionErrorEvent) (js.DOMString) { host expr "${self}.message" }
 }
 
 module browser/SpeechRecognitionErrorEventInit {
     pub fn new(error ∈ browser.SpeechRecognitionErrorCode) (browser.SpeechRecognitionErrorEventInit) { host expr "({ error: ${error} })" }
     pub fn error(self ∈ browser.SpeechRecognitionErrorEventInit) (browser.SpeechRecognitionErrorCode) { host expr "${self}.error" }
     pub fn set_error(self ∈ browser.SpeechRecognitionErrorEventInit, value ∈ browser.SpeechRecognitionErrorCode) () { host stmt "${self}.error = ${value}" }
-    pub fn message(self ∈ browser.SpeechRecognitionErrorEventInit) (Option(String)) { host expr "(${self}.message ?? null)" }
-    pub fn set_message(self ∈ browser.SpeechRecognitionErrorEventInit, value ∈ String) () { host stmt "${self}.message = ${value}" }
+    pub fn message(self ∈ browser.SpeechRecognitionErrorEventInit) (Option(js.DOMString)) { host expr "(${self}.message ?? null)" }
+    pub fn set_message(self ∈ browser.SpeechRecognitionErrorEventInit, value ∈ js.DOMString) () { host stmt "${self}.message = ${value}" }
 }
 
 module browser/SpeechRecognitionEvent {
     use result
-    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechRecognitionEventInit) (result.Result(browser.SpeechRecognitionEvent, js.Error)) throws { host expr "new SpeechRecognitionEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.SpeechRecognitionEventInit) (result.Result(browser.SpeechRecognitionEvent, js.Error)) throws { host expr "new SpeechRecognitionEvent(${type}, ${eventInitDict})" }
     pub fn resultIndex(self ∈ browser.SpeechRecognitionEvent) (0..2^32-1) { host expr "${self}.resultIndex" }
     pub fn results(self ∈ browser.SpeechRecognitionEvent) (browser.SpeechRecognitionResultList) { host expr "${self}.results" }
 }
@@ -119,9 +119,9 @@ module browser/SpeechRecognitionEventInit {
 }
 
 module browser/SpeechRecognitionOptions {
-    pub fn new(langs ∈ Array(String)) (browser.SpeechRecognitionOptions) { host expr "({ langs: ${langs} })" }
-    pub fn langs(self ∈ browser.SpeechRecognitionOptions) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.langs" }
-    pub fn set_langs(self ∈ browser.SpeechRecognitionOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.langs = ${value}" }
+    pub fn new(langs ∈ Array(js.DOMString)) (browser.SpeechRecognitionOptions) { host expr "({ langs: ${langs} })" }
+    pub fn langs(self ∈ browser.SpeechRecognitionOptions) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "${self}.langs" }
+    pub fn set_langs(self ∈ browser.SpeechRecognitionOptions, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.langs = ${value}" }
     pub fn processLocally(self ∈ browser.SpeechRecognitionOptions) (Option(Bool)) { host expr "(${self}.processLocally ?? null)" }
     pub fn set_processLocally(self ∈ browser.SpeechRecognitionOptions, value ∈ Bool) () { host stmt "${self}.processLocally = ${value}" }
     pub fn quality(self ∈ browser.SpeechRecognitionOptions) (Option(browser.SpeechRecognitionQuality)) { host expr "(${self}.quality ?? null)" }
@@ -130,8 +130,8 @@ module browser/SpeechRecognitionOptions {
 
 module browser/SpeechRecognitionPhrase {
     use result
-    pub fn new(phrase ∈ String, boost ∈ F64 optional) (result.Result(browser.SpeechRecognitionPhrase, js.Error)) throws { host expr "new SpeechRecognitionPhrase(${phrase}, ${boost})" }
-    pub fn phrase(self ∈ browser.SpeechRecognitionPhrase) (String) { host expr "${self}.phrase" }
+    pub fn new(phrase ∈ js.DOMString, boost ∈ F64 optional) (result.Result(browser.SpeechRecognitionPhrase, js.Error)) throws { host expr "new SpeechRecognitionPhrase(${phrase}, ${boost})" }
+    pub fn phrase(self ∈ browser.SpeechRecognitionPhrase) (js.DOMString) { host expr "${self}.phrase" }
     pub fn boost(self ∈ browser.SpeechRecognitionPhrase) (F64) { host expr "${self}.boost" }
 }
 
@@ -181,7 +181,7 @@ module browser/SpeechSynthesisErrorCode {
 }
 
 module browser/SpeechSynthesisErrorEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechSynthesisErrorEventInit) (browser.SpeechSynthesisErrorEvent) { host expr "new SpeechSynthesisErrorEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.SpeechSynthesisErrorEventInit) (browser.SpeechSynthesisErrorEvent) { host expr "new SpeechSynthesisErrorEvent(${type}, ${eventInitDict})" }
     pub fn error(self ∈ browser.SpeechSynthesisErrorEvent) (browser.SpeechSynthesisErrorCode) { host expr "${self}.error" }
 }
 
@@ -192,12 +192,12 @@ module browser/SpeechSynthesisErrorEventInit {
 }
 
 module browser/SpeechSynthesisEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.SpeechSynthesisEventInit) (browser.SpeechSynthesisEvent) { host expr "new SpeechSynthesisEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.SpeechSynthesisEventInit) (browser.SpeechSynthesisEvent) { host expr "new SpeechSynthesisEvent(${type}, ${eventInitDict})" }
     pub fn utterance(self ∈ browser.SpeechSynthesisEvent) (browser.SpeechSynthesisUtterance) { host expr "${self}.utterance" }
     pub fn charIndex(self ∈ browser.SpeechSynthesisEvent) (0..2^32-1) { host expr "${self}.charIndex" }
     pub fn charLength(self ∈ browser.SpeechSynthesisEvent) (0..2^32-1) { host expr "${self}.charLength" }
     pub fn elapsedTime(self ∈ browser.SpeechSynthesisEvent) (F64) { host expr "${self}.elapsedTime" }
-    pub fn name(self ∈ browser.SpeechSynthesisEvent) (String) { host expr "${self}.name" }
+    pub fn name(self ∈ browser.SpeechSynthesisEvent) (js.DOMString) { host expr "${self}.name" }
 }
 
 module browser/SpeechSynthesisEventInit {
@@ -210,16 +210,16 @@ module browser/SpeechSynthesisEventInit {
     pub fn set_charLength(self ∈ browser.SpeechSynthesisEventInit, value ∈ 0..2^32-1) () { host stmt "${self}.charLength = ${value}" }
     pub fn elapsedTime(self ∈ browser.SpeechSynthesisEventInit) (Option(F64)) { host expr "(${self}.elapsedTime ?? null)" }
     pub fn set_elapsedTime(self ∈ browser.SpeechSynthesisEventInit, value ∈ F64) () { host stmt "${self}.elapsedTime = ${value}" }
-    pub fn name(self ∈ browser.SpeechSynthesisEventInit) (Option(String)) { host expr "(${self}.name ?? null)" }
-    pub fn set_name(self ∈ browser.SpeechSynthesisEventInit, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn name(self ∈ browser.SpeechSynthesisEventInit) (Option(js.DOMString)) { host expr "(${self}.name ?? null)" }
+    pub fn set_name(self ∈ browser.SpeechSynthesisEventInit, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
 }
 
 module browser/SpeechSynthesisUtterance {
-    pub fn new(text ∈ String optional) (browser.SpeechSynthesisUtterance) { host expr "new SpeechSynthesisUtterance(${text})" }
-    pub fn text(self ∈ browser.SpeechSynthesisUtterance) (String) { host expr "${self}.text" }
-    pub fn set_text(self ∈ browser.SpeechSynthesisUtterance, value ∈ String) () { host stmt "${self}.text = ${value}" }
-    pub fn lang(self ∈ browser.SpeechSynthesisUtterance) (String) { host expr "${self}.lang" }
-    pub fn set_lang(self ∈ browser.SpeechSynthesisUtterance, value ∈ String) () { host stmt "${self}.lang = ${value}" }
+    pub fn new(text ∈ js.DOMString optional) (browser.SpeechSynthesisUtterance) { host expr "new SpeechSynthesisUtterance(${text})" }
+    pub fn text(self ∈ browser.SpeechSynthesisUtterance) (js.DOMString) { host expr "${self}.text" }
+    pub fn set_text(self ∈ browser.SpeechSynthesisUtterance, value ∈ js.DOMString) () { host stmt "${self}.text = ${value}" }
+    pub fn lang(self ∈ browser.SpeechSynthesisUtterance) (js.DOMString) { host expr "${self}.lang" }
+    pub fn set_lang(self ∈ browser.SpeechSynthesisUtterance, value ∈ js.DOMString) () { host stmt "${self}.lang = ${value}" }
     pub fn voice(self ∈ browser.SpeechSynthesisUtterance) (Option(browser.SpeechSynthesisVoice)) { host expr "${self}.voice" }
     pub fn set_voice(self ∈ browser.SpeechSynthesisUtterance, value ∈ browser.SpeechSynthesisVoice) () { host stmt "${self}.voice = ${value}" }
     pub fn set_voice_null(self ∈ browser.SpeechSynthesisUtterance) () { host stmt "${self}.voice = null" }
@@ -246,9 +246,9 @@ module browser/SpeechSynthesisUtterance {
 }
 
 module browser/SpeechSynthesisVoice {
-    pub fn voiceURI(self ∈ browser.SpeechSynthesisVoice) (String) { host expr "${self}.voiceURI" }
-    pub fn name(self ∈ browser.SpeechSynthesisVoice) (String) { host expr "${self}.name" }
-    pub fn lang(self ∈ browser.SpeechSynthesisVoice) (String) { host expr "${self}.lang" }
+    pub fn voiceURI(self ∈ browser.SpeechSynthesisVoice) (js.DOMString) { host expr "${self}.voiceURI" }
+    pub fn name(self ∈ browser.SpeechSynthesisVoice) (js.DOMString) { host expr "${self}.name" }
+    pub fn lang(self ∈ browser.SpeechSynthesisVoice) (js.DOMString) { host expr "${self}.lang" }
     pub fn localService(self ∈ browser.SpeechSynthesisVoice) (Bool) { host expr "${self}.localService" }
     pub fn default(self ∈ browser.SpeechSynthesisVoice) (Bool) { host expr "${self}.default" }
 }

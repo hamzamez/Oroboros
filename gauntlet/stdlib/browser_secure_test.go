@@ -27,7 +27,7 @@ func TestWhatPlainHTTPHasNotIsSaidToBeMissing(t *testing.T) {
 	files, _, _, _, _ := pg.Draft()
 	for _, want := range []string{
 		"pub fn clipboard(self ∈ browser.Navigator) (Option(browser.Clipboard)) { host expr \"(${self}.clipboard ?? null)\" }",
-		"pub fn randomUUID(self ∈ browser.Crypto) (result.Result(String, js.Error)) throws {",
+		"pub fn randomUUID(self ∈ browser.Crypto) (result.Result(js.DOMString, js.Error)) throws {",
 		"pub fn new(init ∈ browser.VideoDecoderInit) (result.Result(browser.VideoDecoder, js.Error)) throws {",
 		"pub fn decode(self ∈ browser.VideoDecoder, chunk ∈ browser.EncodedVideoChunk) () {", // who holds one is in a secure context
 		"pub fn MAP_READ() (0x0001..0x0001) pure { host expr \"0x0001\" }",

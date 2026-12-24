@@ -7,7 +7,7 @@ module browser/DocumentPictureInPicture {
 
 module browser/DocumentPictureInPictureEvent {
     use result
-    pub fn new(type ∈ String, eventInitDict ∈ browser.DocumentPictureInPictureEventInit) (result.Result(browser.DocumentPictureInPictureEvent, js.Error)) throws { host expr "new DocumentPictureInPictureEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.DocumentPictureInPictureEventInit) (result.Result(browser.DocumentPictureInPictureEvent, js.Error)) throws { host expr "new DocumentPictureInPictureEvent(${type}, ${eventInitDict})" }
     pub fn window(self ∈ browser.DocumentPictureInPictureEvent) (browser.Window) { host expr "${self}.window" }
 }
 

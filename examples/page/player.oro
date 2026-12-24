@@ -38,7 +38,7 @@ fn show(m ∈ browser.HTMLMediaElement) () { say("time", clock(HTMLMediaElement.
 
 fn play(m ∈ browser.HTMLMediaElement) () {
     `Promise.then2`(browser.Value)(HTMLMediaElement.play(m), fn(_) { say("why", "") }, fn(r) {
-        case `browser.as`(js.Error)(r) { 'none -> (); 'some(e) -> if Error.name(e) == "NotAllowedError" { say("why", "press the button to hear it") } else { () } }
+        case `browser.as`(js.Error)(r) { 'none -> (); 'some(e) -> if js.text(Error.name(e)) == "NotAllowedError" { say("why", "press the button to hear it") } else { () } }
     })
 }
 

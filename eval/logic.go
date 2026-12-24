@@ -368,12 +368,21 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 			panic(undecided{loopInFormula})
 		}
 	}
+	// A LIST WRITTEN AT A CALL IS THE CALL'S ARGUMENTS here too (ADR 0046 item 5): `Math.min(a, b)` is min of two, a symbol of a and b, and no function of a table.
+	if n := len(as) - 1; known && p.Variadic && n >= 0 && law == nil && !PlantListIsATable {
+		if l, ok := e.read(as[n]).(graph); ok {
+			as = append(append([]Val(nil), as[:n]...), l.vs...)
+		}
+	}
 	var xs []*ir.Expr
 	for _, a := range as {
 		xs = append(xs, e.termOf(e.read(a)))
 	}
 	return term{&ir.Expr{K: ir.ESym, X: name, Args: xs, Law: law}}
 }
+
+// PlantListIsATable leaves the list of a call in a claim a table, which the logic has no term for (TestAListIsTheCallsArguments).
+var PlantListIsATable bool
 
 // PlantEncodingApart has a host's bytes of a text be other bytes than the text's own (TestStringsAreInOrder).
 var PlantEncodingApart bool

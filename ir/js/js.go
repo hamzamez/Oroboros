@@ -51,7 +51,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p.sized = p.sizes()
 	p.inline = p.pl.Inlinable()
 	if !PlantListSpread {
-		p.words = p.pl.Words(tg, p.inline, false)
+		p.words = p.pl.Words(tg, p.inline, true)
 	}
 	out, err := p.function()
 	if err != nil {
@@ -401,10 +401,10 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.OGlobal:
 		// a table of constants: a module constant, the program's one copy (ir/golang's)
 		if xs, ok := ir.GlobalInts(s); ok {
-			el := make([]string, len(xs))
-			for i, x := range xs {
-				el[i] = x.String()
+			if p.words[s.Res[0]] != nil { // a list, written at its call
+				return
 			}
+			el := numerals(xs)
 			text, tag := "["+strings.Join(el, ", ")+"]", "a"
 			if ta := p.typed(s.Res[0]); ta != "" {
 				text, tag = ta+".of("+strings.Join(el, ", ")+")", ir.Ident(ta)
@@ -643,6 +643,22 @@ func (p *printer) stmt(s *ir.Stmt) {
 	}
 }
 
+// elements are a list's as they are written.
+func (p *printer) elements(s *ir.Stmt) []string {
+	if xs, ok := ir.GlobalInts(s); ok {
+		return numerals(xs)
+	}
+	return p.refs(s.Args)
+}
+
+func numerals(xs []*big.Int) []string {
+	el := make([]string, len(xs))
+	for i, x := range xs {
+		el[i] = x.String()
+	}
+	return el
+}
+
 // PlantListSpread writes a list given at a call as a table and spreads it, `console.log(...[a, b])`, as before (TestAListIsTheCallsArguments).
 var PlantListSpread bool
 
@@ -663,7 +679,7 @@ func (p *printer) call(s *ir.Stmt) {
 	}
 	args := p.refs(s.Args)
 	if n := len(s.Args) - 1; q.Variadic && n >= 0 && p.words[s.Args[n]] != nil {
-		q.Form, args = plan.Listed(q, q.Form, args[:n], p.refs(p.words[s.Args[n]].Args))
+		q.Form, args = plan.Listed(q, q.Form, args[:n], p.elements(p.words[s.Args[n]]))
 	}
 	switch {
 	case q.Kind == "stmt":

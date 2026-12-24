@@ -1,13 +1,13 @@
 // Signing in with a key a device holds. The server's challenge and names come as JSON, whose octets are in base64url: parseCreationOptionsFromJSON and
 // parseRequestOptionsFromJSON make them the options of create and get, and throw where a text is no base64url.
 module browser/AllAcceptedCredentialsOptions {
-    pub fn new(rpId ∈ String, userId ∈ String, allAcceptedCredentialIds ∈ Array(String)) (browser.AllAcceptedCredentialsOptions) ensure allAcceptedCredentialIds' == allAcceptedCredentialIds { host expr "({ rpId: ${rpId}, userId: ${userId}, allAcceptedCredentialIds: ${allAcceptedCredentialIds} })" }
-    pub fn rpId(self ∈ browser.AllAcceptedCredentialsOptions) (String) { host expr "${self}.rpId" }
-    pub fn set_rpId(self ∈ browser.AllAcceptedCredentialsOptions, value ∈ String) () { host stmt "${self}.rpId = ${value}" }
-    pub fn userId(self ∈ browser.AllAcceptedCredentialsOptions) (String) { host expr "${self}.userId" }
-    pub fn set_userId(self ∈ browser.AllAcceptedCredentialsOptions, value ∈ String) () { host stmt "${self}.userId = ${value}" }
-    pub fn allAcceptedCredentialIds(self ∈ browser.AllAcceptedCredentialsOptions) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.allAcceptedCredentialIds" }
-    pub fn set_allAcceptedCredentialIds(self ∈ browser.AllAcceptedCredentialsOptions, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.allAcceptedCredentialIds = ${value}" }
+    pub fn new(rpId ∈ js.DOMString, userId ∈ js.DOMString, allAcceptedCredentialIds ∈ Array(js.DOMString)) (browser.AllAcceptedCredentialsOptions) ensure allAcceptedCredentialIds' == allAcceptedCredentialIds { host expr "({ rpId: ${rpId}, userId: ${userId}, allAcceptedCredentialIds: ${allAcceptedCredentialIds} })" }
+    pub fn rpId(self ∈ browser.AllAcceptedCredentialsOptions) (js.DOMString) { host expr "${self}.rpId" }
+    pub fn set_rpId(self ∈ browser.AllAcceptedCredentialsOptions, value ∈ js.DOMString) () { host stmt "${self}.rpId = ${value}" }
+    pub fn userId(self ∈ browser.AllAcceptedCredentialsOptions) (js.DOMString) { host expr "${self}.userId" }
+    pub fn set_userId(self ∈ browser.AllAcceptedCredentialsOptions, value ∈ js.DOMString) () { host stmt "${self}.userId = ${value}" }
+    pub fn allAcceptedCredentialIds(self ∈ browser.AllAcceptedCredentialsOptions) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "${self}.allAcceptedCredentialIds" }
+    pub fn set_allAcceptedCredentialIds(self ∈ browser.AllAcceptedCredentialsOptions, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.allAcceptedCredentialIds = ${value}" }
 }
 
 module browser/AttestationConveyancePreference {
@@ -20,15 +20,15 @@ module browser/AttestationConveyancePreference {
 module browser/AuthenticationExtensionsClientInputs {
     pub fn new() (browser.AuthenticationExtensionsClientInputs) { host expr "({})" }
     pub fn credentialProtectionPolicy(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(String)) { host expr "(${self}.credentialProtectionPolicy ?? null)" }
-    pub fn set_credentialProtectionPolicy(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ String) () { host stmt "${self}.credentialProtectionPolicy = ${value}" }
+    pub fn set_credentialProtectionPolicy(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ js.DOMString) () { host stmt "${self}.credentialProtectionPolicy = ${value}" }
     pub fn enforceCredentialProtectionPolicy(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(Bool)) { host expr "(${self}.enforceCredentialProtectionPolicy ?? null)" }
     pub fn set_enforceCredentialProtectionPolicy(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ Bool) () { host stmt "${self}.enforceCredentialProtectionPolicy = ${value}" }
     pub fn minPinLength(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(Bool)) { host expr "(${self}.minPinLength ?? null)" }
     pub fn set_minPinLength(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ Bool) () { host stmt "${self}.minPinLength = ${value}" }
     pub fn hmacCreateSecret(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(Bool)) { host expr "(${self}.hmacCreateSecret ?? null)" }
     pub fn set_hmacCreateSecret(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ Bool) () { host stmt "${self}.hmacCreateSecret = ${value}" }
-    pub fn appid(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(String)) { host expr "(${self}.appid ?? null)" }
-    pub fn set_appid(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ String) () { host stmt "${self}.appid = ${value}" }
+    pub fn appid(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(js.DOMString)) { host expr "(${self}.appid ?? null)" }
+    pub fn set_appid(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ js.DOMString) () { host stmt "${self}.appid = ${value}" }
     pub fn credProps(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(Bool)) { host expr "(${self}.credProps ?? null)" }
     pub fn set_credProps(self ∈ browser.AuthenticationExtensionsClientInputs, value ∈ Bool) () { host stmt "${self}.credProps = ${value}" }
     pub fn prf(self ∈ browser.AuthenticationExtensionsClientInputs) (Option(browser.AuthenticationExtensionsPRFInputs)) { host expr "(${self}.prf ?? null)" }
@@ -39,8 +39,8 @@ module browser/AuthenticationExtensionsClientInputs {
 
 module browser/AuthenticationExtensionsClientInputsJSON {
     pub fn new() (browser.AuthenticationExtensionsClientInputsJSON) { host expr "({})" }
-    pub fn appid(self ∈ browser.AuthenticationExtensionsClientInputsJSON) (Option(String)) { host expr "(${self}.appid ?? null)" }
-    pub fn set_appid(self ∈ browser.AuthenticationExtensionsClientInputsJSON, value ∈ String) () { host stmt "${self}.appid = ${value}" }
+    pub fn appid(self ∈ browser.AuthenticationExtensionsClientInputsJSON) (Option(js.DOMString)) { host expr "(${self}.appid ?? null)" }
+    pub fn set_appid(self ∈ browser.AuthenticationExtensionsClientInputsJSON, value ∈ js.DOMString) () { host stmt "${self}.appid = ${value}" }
     pub fn credProps(self ∈ browser.AuthenticationExtensionsClientInputsJSON) (Option(Bool)) { host expr "(${self}.credProps ?? null)" }
     pub fn set_credProps(self ∈ browser.AuthenticationExtensionsClientInputsJSON, value ∈ Bool) () { host stmt "${self}.credProps = ${value}" }
     pub fn prf(self ∈ browser.AuthenticationExtensionsClientInputsJSON) (Option(browser.AuthenticationExtensionsPRFInputsJSON)) { host expr "(${self}.prf ?? null)" }
@@ -77,8 +77,8 @@ module browser/AuthenticationExtensionsClientOutputsJSON {
 
 module browser/AuthenticationExtensionsLargeBlobInputs {
     pub fn new() (browser.AuthenticationExtensionsLargeBlobInputs) { host expr "({})" }
-    pub fn support(self ∈ browser.AuthenticationExtensionsLargeBlobInputs) (Option(String)) { host expr "(${self}.support ?? null)" }
-    pub fn set_support(self ∈ browser.AuthenticationExtensionsLargeBlobInputs, value ∈ String) () { host stmt "${self}.support = ${value}" }
+    pub fn support(self ∈ browser.AuthenticationExtensionsLargeBlobInputs) (Option(js.DOMString)) { host expr "(${self}.support ?? null)" }
+    pub fn set_support(self ∈ browser.AuthenticationExtensionsLargeBlobInputs, value ∈ js.DOMString) () { host stmt "${self}.support = ${value}" }
     pub fn read(self ∈ browser.AuthenticationExtensionsLargeBlobInputs) (Option(Bool)) { host expr "(${self}.read ?? null)" }
     pub fn set_read(self ∈ browser.AuthenticationExtensionsLargeBlobInputs, value ∈ Bool) () { host stmt "${self}.read = ${value}" }
     pub fn write(self ∈ browser.AuthenticationExtensionsLargeBlobInputs) (Option(browser.Value)) { host expr "(${self}.write ?? null)" }
@@ -87,12 +87,12 @@ module browser/AuthenticationExtensionsLargeBlobInputs {
 
 module browser/AuthenticationExtensionsLargeBlobInputsJSON {
     pub fn new() (browser.AuthenticationExtensionsLargeBlobInputsJSON) { host expr "({})" }
-    pub fn support(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON) (Option(String)) { host expr "(${self}.support ?? null)" }
-    pub fn set_support(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON, value ∈ String) () { host stmt "${self}.support = ${value}" }
+    pub fn support(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON) (Option(js.DOMString)) { host expr "(${self}.support ?? null)" }
+    pub fn set_support(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON, value ∈ js.DOMString) () { host stmt "${self}.support = ${value}" }
     pub fn read(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON) (Option(Bool)) { host expr "(${self}.read ?? null)" }
     pub fn set_read(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON, value ∈ Bool) () { host stmt "${self}.read = ${value}" }
-    pub fn write(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON) (Option(String)) { host expr "(${self}.write ?? null)" }
-    pub fn set_write(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON, value ∈ String) () { host stmt "${self}.write = ${value}" }
+    pub fn write(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON) (Option(js.DOMString)) { host expr "(${self}.write ?? null)" }
+    pub fn set_write(self ∈ browser.AuthenticationExtensionsLargeBlobInputsJSON, value ∈ js.DOMString) () { host stmt "${self}.write = ${value}" }
 }
 
 module browser/AuthenticationExtensionsLargeBlobOutputs {
@@ -109,8 +109,8 @@ module browser/AuthenticationExtensionsLargeBlobOutputsJSON {
     pub fn new() (browser.AuthenticationExtensionsLargeBlobOutputsJSON) { host expr "({})" }
     pub fn supported(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON) (Option(Bool)) { host expr "(${self}.supported ?? null)" }
     pub fn set_supported(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON, value ∈ Bool) () { host stmt "${self}.supported = ${value}" }
-    pub fn blob(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON) (Option(String)) { host expr "(${self}.blob ?? null)" }
-    pub fn set_blob(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON, value ∈ String) () { host stmt "${self}.blob = ${value}" }
+    pub fn blob(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON) (Option(js.DOMString)) { host expr "(${self}.blob ?? null)" }
+    pub fn set_blob(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON, value ∈ js.DOMString) () { host stmt "${self}.blob = ${value}" }
     pub fn written(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON) (Option(Bool)) { host expr "(${self}.written ?? null)" }
     pub fn set_written(self ∈ browser.AuthenticationExtensionsLargeBlobOutputsJSON, value ∈ Bool) () { host stmt "${self}.written = ${value}" }
 }
@@ -156,27 +156,27 @@ module browser/AuthenticationExtensionsPRFValues {
 }
 
 module browser/AuthenticationExtensionsPRFValuesJSON {
-    pub fn new(first ∈ String) (browser.AuthenticationExtensionsPRFValuesJSON) { host expr "({ first: ${first} })" }
-    pub fn first(self ∈ browser.AuthenticationExtensionsPRFValuesJSON) (String) { host expr "${self}.first" }
-    pub fn set_first(self ∈ browser.AuthenticationExtensionsPRFValuesJSON, value ∈ String) () { host stmt "${self}.first = ${value}" }
-    pub fn second(self ∈ browser.AuthenticationExtensionsPRFValuesJSON) (Option(String)) { host expr "(${self}.second ?? null)" }
-    pub fn set_second(self ∈ browser.AuthenticationExtensionsPRFValuesJSON, value ∈ String) () { host stmt "${self}.second = ${value}" }
+    pub fn new(first ∈ js.DOMString) (browser.AuthenticationExtensionsPRFValuesJSON) { host expr "({ first: ${first} })" }
+    pub fn first(self ∈ browser.AuthenticationExtensionsPRFValuesJSON) (js.DOMString) { host expr "${self}.first" }
+    pub fn set_first(self ∈ browser.AuthenticationExtensionsPRFValuesJSON, value ∈ js.DOMString) () { host stmt "${self}.first = ${value}" }
+    pub fn second(self ∈ browser.AuthenticationExtensionsPRFValuesJSON) (Option(js.DOMString)) { host expr "(${self}.second ?? null)" }
+    pub fn set_second(self ∈ browser.AuthenticationExtensionsPRFValuesJSON, value ∈ js.DOMString) () { host stmt "${self}.second = ${value}" }
 }
 
 module browser/AuthenticationResponseJSON {
-    pub fn new(id ∈ String, rawId ∈ String, response ∈ browser.AuthenticatorAssertionResponseJSON, clientExtensionResults ∈ browser.AuthenticationExtensionsClientOutputsJSON, type ∈ String) (browser.AuthenticationResponseJSON) { host expr "({ id: ${id}, rawId: ${rawId}, response: ${response}, clientExtensionResults: ${clientExtensionResults}, type: ${type} })" }
-    pub fn id(self ∈ browser.AuthenticationResponseJSON) (String) { host expr "${self}.id" }
-    pub fn set_id(self ∈ browser.AuthenticationResponseJSON, value ∈ String) () { host stmt "${self}.id = ${value}" }
-    pub fn rawId(self ∈ browser.AuthenticationResponseJSON) (String) { host expr "${self}.rawId" }
-    pub fn set_rawId(self ∈ browser.AuthenticationResponseJSON, value ∈ String) () { host stmt "${self}.rawId = ${value}" }
+    pub fn new(id ∈ js.DOMString, rawId ∈ js.DOMString, response ∈ browser.AuthenticatorAssertionResponseJSON, clientExtensionResults ∈ browser.AuthenticationExtensionsClientOutputsJSON, type ∈ js.DOMString) (browser.AuthenticationResponseJSON) { host expr "({ id: ${id}, rawId: ${rawId}, response: ${response}, clientExtensionResults: ${clientExtensionResults}, type: ${type} })" }
+    pub fn id(self ∈ browser.AuthenticationResponseJSON) (js.DOMString) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.AuthenticationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
+    pub fn rawId(self ∈ browser.AuthenticationResponseJSON) (js.DOMString) { host expr "${self}.rawId" }
+    pub fn set_rawId(self ∈ browser.AuthenticationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.rawId = ${value}" }
     pub fn response(self ∈ browser.AuthenticationResponseJSON) (browser.AuthenticatorAssertionResponseJSON) { host expr "${self}.response" }
     pub fn set_response(self ∈ browser.AuthenticationResponseJSON, value ∈ browser.AuthenticatorAssertionResponseJSON) () { host stmt "${self}.response = ${value}" }
-    pub fn authenticatorAttachment(self ∈ browser.AuthenticationResponseJSON) (Option(String)) { host expr "(${self}.authenticatorAttachment ?? null)" }
-    pub fn set_authenticatorAttachment(self ∈ browser.AuthenticationResponseJSON, value ∈ String) () { host stmt "${self}.authenticatorAttachment = ${value}" }
+    pub fn authenticatorAttachment(self ∈ browser.AuthenticationResponseJSON) (Option(js.DOMString)) { host expr "(${self}.authenticatorAttachment ?? null)" }
+    pub fn set_authenticatorAttachment(self ∈ browser.AuthenticationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.authenticatorAttachment = ${value}" }
     pub fn clientExtensionResults(self ∈ browser.AuthenticationResponseJSON) (browser.AuthenticationExtensionsClientOutputsJSON) { host expr "${self}.clientExtensionResults" }
     pub fn set_clientExtensionResults(self ∈ browser.AuthenticationResponseJSON, value ∈ browser.AuthenticationExtensionsClientOutputsJSON) () { host stmt "${self}.clientExtensionResults = ${value}" }
-    pub fn type(self ∈ browser.AuthenticationResponseJSON) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.AuthenticationResponseJSON, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.AuthenticationResponseJSON) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.AuthenticationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
 }
 
 module browser/AuthenticatorAssertionResponse {
@@ -186,15 +186,15 @@ module browser/AuthenticatorAssertionResponse {
 }
 
 module browser/AuthenticatorAssertionResponseJSON {
-    pub fn new(clientDataJSON ∈ String, authenticatorData ∈ String, signature ∈ String) (browser.AuthenticatorAssertionResponseJSON) { host expr "({ clientDataJSON: ${clientDataJSON}, authenticatorData: ${authenticatorData}, signature: ${signature} })" }
-    pub fn clientDataJSON(self ∈ browser.AuthenticatorAssertionResponseJSON) (String) { host expr "${self}.clientDataJSON" }
-    pub fn set_clientDataJSON(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ String) () { host stmt "${self}.clientDataJSON = ${value}" }
-    pub fn authenticatorData(self ∈ browser.AuthenticatorAssertionResponseJSON) (String) { host expr "${self}.authenticatorData" }
-    pub fn set_authenticatorData(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ String) () { host stmt "${self}.authenticatorData = ${value}" }
-    pub fn signature(self ∈ browser.AuthenticatorAssertionResponseJSON) (String) { host expr "${self}.signature" }
-    pub fn set_signature(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ String) () { host stmt "${self}.signature = ${value}" }
-    pub fn userHandle(self ∈ browser.AuthenticatorAssertionResponseJSON) (Option(String)) { host expr "(${self}.userHandle ?? null)" }
-    pub fn set_userHandle(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ String) () { host stmt "${self}.userHandle = ${value}" }
+    pub fn new(clientDataJSON ∈ js.DOMString, authenticatorData ∈ js.DOMString, signature ∈ js.DOMString) (browser.AuthenticatorAssertionResponseJSON) { host expr "({ clientDataJSON: ${clientDataJSON}, authenticatorData: ${authenticatorData}, signature: ${signature} })" }
+    pub fn clientDataJSON(self ∈ browser.AuthenticatorAssertionResponseJSON) (js.DOMString) { host expr "${self}.clientDataJSON" }
+    pub fn set_clientDataJSON(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.clientDataJSON = ${value}" }
+    pub fn authenticatorData(self ∈ browser.AuthenticatorAssertionResponseJSON) (js.DOMString) { host expr "${self}.authenticatorData" }
+    pub fn set_authenticatorData(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.authenticatorData = ${value}" }
+    pub fn signature(self ∈ browser.AuthenticatorAssertionResponseJSON) (js.DOMString) { host expr "${self}.signature" }
+    pub fn set_signature(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.signature = ${value}" }
+    pub fn userHandle(self ∈ browser.AuthenticatorAssertionResponseJSON) (Option(js.DOMString)) { host expr "(${self}.userHandle ?? null)" }
+    pub fn set_userHandle(self ∈ browser.AuthenticatorAssertionResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.userHandle = ${value}" }
 }
 
 module browser/AuthenticatorAttachment {
@@ -204,26 +204,26 @@ module browser/AuthenticatorAttachment {
 
 module browser/AuthenticatorAttestationResponse {
     pub fn attestationObject(self ∈ browser.AuthenticatorAttestationResponse) (browser.ArrayBuffer) { host expr "${self}.attestationObject" }
-    pub fn getTransports(self ∈ browser.AuthenticatorAttestationResponse) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getTransports()" }
+    pub fn getTransports(self ∈ browser.AuthenticatorAttestationResponse) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "${self}.getTransports()" }
     pub fn getAuthenticatorData(self ∈ browser.AuthenticatorAttestationResponse) (browser.ArrayBuffer) { host expr "${self}.getAuthenticatorData()" }
     pub fn getPublicKey(self ∈ browser.AuthenticatorAttestationResponse) (Option(browser.ArrayBuffer)) { host expr "${self}.getPublicKey()" }
     pub fn getPublicKeyAlgorithm(self ∈ browser.AuthenticatorAttestationResponse) (-2^31..2^31-1) { host expr "${self}.getPublicKeyAlgorithm()" }
 }
 
 module browser/AuthenticatorAttestationResponseJSON {
-    pub fn new(clientDataJSON ∈ String, authenticatorData ∈ String, transports ∈ Array(String), publicKeyAlgorithm ∈ -2^31..2^31-1, attestationObject ∈ String) (browser.AuthenticatorAttestationResponseJSON) ensure transports' == transports { host expr "({ clientDataJSON: ${clientDataJSON}, authenticatorData: ${authenticatorData}, transports: ${transports}, publicKeyAlgorithm: ${publicKeyAlgorithm}, attestationObject: ${attestationObject} })" }
-    pub fn clientDataJSON(self ∈ browser.AuthenticatorAttestationResponseJSON) (String) { host expr "${self}.clientDataJSON" }
-    pub fn set_clientDataJSON(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ String) () { host stmt "${self}.clientDataJSON = ${value}" }
-    pub fn authenticatorData(self ∈ browser.AuthenticatorAttestationResponseJSON) (String) { host expr "${self}.authenticatorData" }
-    pub fn set_authenticatorData(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ String) () { host stmt "${self}.authenticatorData = ${value}" }
-    pub fn transports(self ∈ browser.AuthenticatorAttestationResponseJSON) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.transports" }
-    pub fn set_transports(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.transports = ${value}" }
-    pub fn publicKey(self ∈ browser.AuthenticatorAttestationResponseJSON) (Option(String)) { host expr "(${self}.publicKey ?? null)" }
-    pub fn set_publicKey(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ String) () { host stmt "${self}.publicKey = ${value}" }
+    pub fn new(clientDataJSON ∈ js.DOMString, authenticatorData ∈ js.DOMString, transports ∈ Array(js.DOMString), publicKeyAlgorithm ∈ -2^31..2^31-1, attestationObject ∈ js.DOMString) (browser.AuthenticatorAttestationResponseJSON) ensure transports' == transports { host expr "({ clientDataJSON: ${clientDataJSON}, authenticatorData: ${authenticatorData}, transports: ${transports}, publicKeyAlgorithm: ${publicKeyAlgorithm}, attestationObject: ${attestationObject} })" }
+    pub fn clientDataJSON(self ∈ browser.AuthenticatorAttestationResponseJSON) (js.DOMString) { host expr "${self}.clientDataJSON" }
+    pub fn set_clientDataJSON(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.clientDataJSON = ${value}" }
+    pub fn authenticatorData(self ∈ browser.AuthenticatorAttestationResponseJSON) (js.DOMString) { host expr "${self}.authenticatorData" }
+    pub fn set_authenticatorData(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.authenticatorData = ${value}" }
+    pub fn transports(self ∈ browser.AuthenticatorAttestationResponseJSON) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "${self}.transports" }
+    pub fn set_transports(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.transports = ${value}" }
+    pub fn publicKey(self ∈ browser.AuthenticatorAttestationResponseJSON) (Option(js.DOMString)) { host expr "(${self}.publicKey ?? null)" }
+    pub fn set_publicKey(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.publicKey = ${value}" }
     pub fn publicKeyAlgorithm(self ∈ browser.AuthenticatorAttestationResponseJSON) (-2^31..2^31-1) { host expr "${self}.publicKeyAlgorithm" }
     pub fn set_publicKeyAlgorithm(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ -2^31..2^31-1) () { host stmt "${self}.publicKeyAlgorithm = ${value}" }
-    pub fn attestationObject(self ∈ browser.AuthenticatorAttestationResponseJSON) (String) { host expr "${self}.attestationObject" }
-    pub fn set_attestationObject(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ String) () { host stmt "${self}.attestationObject = ${value}" }
+    pub fn attestationObject(self ∈ browser.AuthenticatorAttestationResponseJSON) (js.DOMString) { host expr "${self}.attestationObject" }
+    pub fn set_attestationObject(self ∈ browser.AuthenticatorAttestationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.attestationObject = ${value}" }
 }
 
 module browser/AuthenticatorResponse {
@@ -232,14 +232,14 @@ module browser/AuthenticatorResponse {
 
 module browser/AuthenticatorSelectionCriteria {
     pub fn new() (browser.AuthenticatorSelectionCriteria) { host expr "({})" }
-    pub fn authenticatorAttachment(self ∈ browser.AuthenticatorSelectionCriteria) (Option(String)) { host expr "(${self}.authenticatorAttachment ?? null)" }
-    pub fn set_authenticatorAttachment(self ∈ browser.AuthenticatorSelectionCriteria, value ∈ String) () { host stmt "${self}.authenticatorAttachment = ${value}" }
-    pub fn residentKey(self ∈ browser.AuthenticatorSelectionCriteria) (Option(String)) { host expr "(${self}.residentKey ?? null)" }
-    pub fn set_residentKey(self ∈ browser.AuthenticatorSelectionCriteria, value ∈ String) () { host stmt "${self}.residentKey = ${value}" }
+    pub fn authenticatorAttachment(self ∈ browser.AuthenticatorSelectionCriteria) (Option(js.DOMString)) { host expr "(${self}.authenticatorAttachment ?? null)" }
+    pub fn set_authenticatorAttachment(self ∈ browser.AuthenticatorSelectionCriteria, value ∈ js.DOMString) () { host stmt "${self}.authenticatorAttachment = ${value}" }
+    pub fn residentKey(self ∈ browser.AuthenticatorSelectionCriteria) (Option(js.DOMString)) { host expr "(${self}.residentKey ?? null)" }
+    pub fn set_residentKey(self ∈ browser.AuthenticatorSelectionCriteria, value ∈ js.DOMString) () { host stmt "${self}.residentKey = ${value}" }
     pub fn requireResidentKey(self ∈ browser.AuthenticatorSelectionCriteria) (Option(Bool)) { host expr "(${self}.requireResidentKey ?? null)" }
     pub fn set_requireResidentKey(self ∈ browser.AuthenticatorSelectionCriteria, value ∈ Bool) () { host stmt "${self}.requireResidentKey = ${value}" }
-    pub fn userVerification(self ∈ browser.AuthenticatorSelectionCriteria) (Option(String)) { host expr "(${self}.userVerification ?? null)" }
-    pub fn set_userVerification(self ∈ browser.AuthenticatorSelectionCriteria, value ∈ String) () { host stmt "${self}.userVerification = ${value}" }
+    pub fn userVerification(self ∈ browser.AuthenticatorSelectionCriteria) (Option(js.DOMString)) { host expr "(${self}.userVerification ?? null)" }
+    pub fn set_userVerification(self ∈ browser.AuthenticatorSelectionCriteria, value ∈ js.DOMString) () { host stmt "${self}.userVerification = ${value}" }
 }
 
 module browser/AuthenticatorTransport {
@@ -258,22 +258,22 @@ module browser/CredentialPropertiesOutput {
 }
 
 module browser/CurrentUserDetailsOptions {
-    pub fn new(rpId ∈ String, userId ∈ String, name ∈ String, displayName ∈ String) (browser.CurrentUserDetailsOptions) { host expr "({ rpId: ${rpId}, userId: ${userId}, name: ${name}, displayName: ${displayName} })" }
-    pub fn rpId(self ∈ browser.CurrentUserDetailsOptions) (String) { host expr "${self}.rpId" }
-    pub fn set_rpId(self ∈ browser.CurrentUserDetailsOptions, value ∈ String) () { host stmt "${self}.rpId = ${value}" }
-    pub fn userId(self ∈ browser.CurrentUserDetailsOptions) (String) { host expr "${self}.userId" }
-    pub fn set_userId(self ∈ browser.CurrentUserDetailsOptions, value ∈ String) () { host stmt "${self}.userId = ${value}" }
-    pub fn name(self ∈ browser.CurrentUserDetailsOptions) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.CurrentUserDetailsOptions, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn displayName(self ∈ browser.CurrentUserDetailsOptions) (String) { host expr "${self}.displayName" }
-    pub fn set_displayName(self ∈ browser.CurrentUserDetailsOptions, value ∈ String) () { host stmt "${self}.displayName = ${value}" }
+    pub fn new(rpId ∈ js.DOMString, userId ∈ js.DOMString, name ∈ js.DOMString, displayName ∈ js.DOMString) (browser.CurrentUserDetailsOptions) { host expr "({ rpId: ${rpId}, userId: ${userId}, name: ${name}, displayName: ${displayName} })" }
+    pub fn rpId(self ∈ browser.CurrentUserDetailsOptions) (js.DOMString) { host expr "${self}.rpId" }
+    pub fn set_rpId(self ∈ browser.CurrentUserDetailsOptions, value ∈ js.DOMString) () { host stmt "${self}.rpId = ${value}" }
+    pub fn userId(self ∈ browser.CurrentUserDetailsOptions) (js.DOMString) { host expr "${self}.userId" }
+    pub fn set_userId(self ∈ browser.CurrentUserDetailsOptions, value ∈ js.DOMString) () { host stmt "${self}.userId = ${value}" }
+    pub fn name(self ∈ browser.CurrentUserDetailsOptions) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.CurrentUserDetailsOptions, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn displayName(self ∈ browser.CurrentUserDetailsOptions) (js.DOMString) { host expr "${self}.displayName" }
+    pub fn set_displayName(self ∈ browser.CurrentUserDetailsOptions, value ∈ js.DOMString) () { host stmt "${self}.displayName = ${value}" }
 }
 
 module browser/PublicKeyCredential {
     use result
     pub fn rawId(self ∈ browser.PublicKeyCredential) (browser.ArrayBuffer) { host expr "${self}.rawId" }
     pub fn response(self ∈ browser.PublicKeyCredential) (browser.AuthenticatorResponse) { host expr "${self}.response" }
-    pub fn authenticatorAttachment(self ∈ browser.PublicKeyCredential) (Option(String)) { host expr "${self}.authenticatorAttachment" }
+    pub fn authenticatorAttachment(self ∈ browser.PublicKeyCredential) (Option(js.DOMString)) { host expr "${self}.authenticatorAttachment" }
     pub fn getClientExtensionResults(self ∈ browser.PublicKeyCredential) (browser.AuthenticationExtensionsClientOutputs) { host expr "${self}.getClientExtensionResults()" }
     pub fn isConditionalMediationAvailable() (result.Result(browser.Promise(Bool), js.Error)) throws { host expr "PublicKeyCredential.isConditionalMediationAvailable()" }
     pub fn toJSON(self ∈ browser.PublicKeyCredential) (browser.Value) { host expr "${self}.toJSON()" }
@@ -302,20 +302,20 @@ module browser/PublicKeyCredentialCreationOptions {
     pub fn set_excludeCredentials(self ∈ browser.PublicKeyCredentialCreationOptions, value ∈ Array(browser.PublicKeyCredentialDescriptor)) () ensure value' == value { host stmt "${self}.excludeCredentials = ${value}" }
     pub fn authenticatorSelection(self ∈ browser.PublicKeyCredentialCreationOptions) (Option(browser.AuthenticatorSelectionCriteria)) { host expr "(${self}.authenticatorSelection ?? null)" }
     pub fn set_authenticatorSelection(self ∈ browser.PublicKeyCredentialCreationOptions, value ∈ browser.AuthenticatorSelectionCriteria) () { host stmt "${self}.authenticatorSelection = ${value}" }
-    pub fn attestation(self ∈ browser.PublicKeyCredentialCreationOptions) (Option(String)) { host expr "(${self}.attestation ?? null)" }
-    pub fn set_attestation(self ∈ browser.PublicKeyCredentialCreationOptions, value ∈ String) () { host stmt "${self}.attestation = ${value}" }
+    pub fn attestation(self ∈ browser.PublicKeyCredentialCreationOptions) (Option(js.DOMString)) { host expr "(${self}.attestation ?? null)" }
+    pub fn set_attestation(self ∈ browser.PublicKeyCredentialCreationOptions, value ∈ js.DOMString) () { host stmt "${self}.attestation = ${value}" }
     pub fn extensions(self ∈ browser.PublicKeyCredentialCreationOptions) (Option(browser.AuthenticationExtensionsClientInputs)) { host expr "(${self}.extensions ?? null)" }
     pub fn set_extensions(self ∈ browser.PublicKeyCredentialCreationOptions, value ∈ browser.AuthenticationExtensionsClientInputs) () { host stmt "${self}.extensions = ${value}" }
 }
 
 module browser/PublicKeyCredentialCreationOptionsJSON {
-    pub fn new(rp ∈ browser.PublicKeyCredentialRpEntity, user ∈ browser.PublicKeyCredentialUserEntityJSON, challenge ∈ String, pubKeyCredParams ∈ Array(browser.PublicKeyCredentialParameters)) (browser.PublicKeyCredentialCreationOptionsJSON) ensure pubKeyCredParams' == pubKeyCredParams { host expr "({ rp: ${rp}, user: ${user}, challenge: ${challenge}, pubKeyCredParams: ${pubKeyCredParams} })" }
+    pub fn new(rp ∈ browser.PublicKeyCredentialRpEntity, user ∈ browser.PublicKeyCredentialUserEntityJSON, challenge ∈ js.DOMString, pubKeyCredParams ∈ Array(browser.PublicKeyCredentialParameters)) (browser.PublicKeyCredentialCreationOptionsJSON) ensure pubKeyCredParams' == pubKeyCredParams { host expr "({ rp: ${rp}, user: ${user}, challenge: ${challenge}, pubKeyCredParams: ${pubKeyCredParams} })" }
     pub fn rp(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (browser.PublicKeyCredentialRpEntity) { host expr "${self}.rp" }
     pub fn set_rp(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ browser.PublicKeyCredentialRpEntity) () { host stmt "${self}.rp = ${value}" }
     pub fn user(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (browser.PublicKeyCredentialUserEntityJSON) { host expr "${self}.user" }
     pub fn set_user(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ browser.PublicKeyCredentialUserEntityJSON) () { host stmt "${self}.user = ${value}" }
-    pub fn challenge(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (String) { host expr "${self}.challenge" }
-    pub fn set_challenge(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ String) () { host stmt "${self}.challenge = ${value}" }
+    pub fn challenge(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (js.DOMString) { host expr "${self}.challenge" }
+    pub fn set_challenge(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ js.DOMString) () { host stmt "${self}.challenge = ${value}" }
     pub fn pubKeyCredParams(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (r ∈ Array(browser.PublicKeyCredentialParameters)) ensure r ↦ _ { host expr "${self}.pubKeyCredParams" }
     pub fn set_pubKeyCredParams(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ Array(browser.PublicKeyCredentialParameters)) () ensure value' == value { host stmt "${self}.pubKeyCredParams = ${value}" }
     pub fn timeout(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (Option(0..2^32-1)) { host expr "(${self}.timeout ?? null)" }
@@ -324,44 +324,44 @@ module browser/PublicKeyCredentialCreationOptionsJSON {
     pub fn set_excludeCredentials(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ Array(browser.PublicKeyCredentialDescriptorJSON)) () ensure value' == value { host stmt "${self}.excludeCredentials = ${value}" }
     pub fn authenticatorSelection(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (Option(browser.AuthenticatorSelectionCriteria)) { host expr "(${self}.authenticatorSelection ?? null)" }
     pub fn set_authenticatorSelection(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ browser.AuthenticatorSelectionCriteria) () { host stmt "${self}.authenticatorSelection = ${value}" }
-    pub fn hints(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.hints ?? null)" }
-    pub fn set_hints(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.hints = ${value}" }
-    pub fn attestation(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (Option(String)) { host expr "(${self}.attestation ?? null)" }
-    pub fn set_attestation(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ String) () { host stmt "${self}.attestation = ${value}" }
+    pub fn hints(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.hints ?? null)" }
+    pub fn set_hints(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.hints = ${value}" }
+    pub fn attestation(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (Option(js.DOMString)) { host expr "(${self}.attestation ?? null)" }
+    pub fn set_attestation(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ js.DOMString) () { host stmt "${self}.attestation = ${value}" }
     pub fn extensions(self ∈ browser.PublicKeyCredentialCreationOptionsJSON) (Option(browser.AuthenticationExtensionsClientInputsJSON)) { host expr "(${self}.extensions ?? null)" }
     pub fn set_extensions(self ∈ browser.PublicKeyCredentialCreationOptionsJSON, value ∈ browser.AuthenticationExtensionsClientInputsJSON) () { host stmt "${self}.extensions = ${value}" }
 }
 
 module browser/PublicKeyCredentialDescriptor {
-    pub fn new(type ∈ String, id ∈ Array(0..255)) (browser.PublicKeyCredentialDescriptor) ensure id' == id { host expr "({ type: ${type}, id: ${id} })" }
-    pub fn type(self ∈ browser.PublicKeyCredentialDescriptor) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.PublicKeyCredentialDescriptor, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn new(type ∈ js.DOMString, id ∈ Array(0..255)) (browser.PublicKeyCredentialDescriptor) ensure id' == id { host expr "({ type: ${type}, id: ${id} })" }
+    pub fn type(self ∈ browser.PublicKeyCredentialDescriptor) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.PublicKeyCredentialDescriptor, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn id(self ∈ browser.PublicKeyCredentialDescriptor) (browser.Value) { host expr "${self}.id" }
     pub fn set_id(self ∈ browser.PublicKeyCredentialDescriptor, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.id = ${value}" }
-    pub fn transports(self ∈ browser.PublicKeyCredentialDescriptor) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.transports ?? null)" }
-    pub fn set_transports(self ∈ browser.PublicKeyCredentialDescriptor, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.transports = ${value}" }
+    pub fn transports(self ∈ browser.PublicKeyCredentialDescriptor) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.transports ?? null)" }
+    pub fn set_transports(self ∈ browser.PublicKeyCredentialDescriptor, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.transports = ${value}" }
 }
 
 module browser/PublicKeyCredentialDescriptorJSON {
-    pub fn new(type ∈ String, id ∈ String) (browser.PublicKeyCredentialDescriptorJSON) { host expr "({ type: ${type}, id: ${id} })" }
-    pub fn type(self ∈ browser.PublicKeyCredentialDescriptorJSON) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.PublicKeyCredentialDescriptorJSON, value ∈ String) () { host stmt "${self}.type = ${value}" }
-    pub fn id(self ∈ browser.PublicKeyCredentialDescriptorJSON) (String) { host expr "${self}.id" }
-    pub fn set_id(self ∈ browser.PublicKeyCredentialDescriptorJSON, value ∈ String) () { host stmt "${self}.id = ${value}" }
-    pub fn transports(self ∈ browser.PublicKeyCredentialDescriptorJSON) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.transports ?? null)" }
-    pub fn set_transports(self ∈ browser.PublicKeyCredentialDescriptorJSON, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.transports = ${value}" }
+    pub fn new(type ∈ js.DOMString, id ∈ js.DOMString) (browser.PublicKeyCredentialDescriptorJSON) { host expr "({ type: ${type}, id: ${id} })" }
+    pub fn type(self ∈ browser.PublicKeyCredentialDescriptorJSON) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.PublicKeyCredentialDescriptorJSON, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
+    pub fn id(self ∈ browser.PublicKeyCredentialDescriptorJSON) (js.DOMString) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.PublicKeyCredentialDescriptorJSON, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
+    pub fn transports(self ∈ browser.PublicKeyCredentialDescriptorJSON) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.transports ?? null)" }
+    pub fn set_transports(self ∈ browser.PublicKeyCredentialDescriptorJSON, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.transports = ${value}" }
 }
 
 module browser/PublicKeyCredentialEntity {
-    pub fn new(name ∈ String) (browser.PublicKeyCredentialEntity) { host expr "({ name: ${name} })" }
-    pub fn name(self ∈ browser.PublicKeyCredentialEntity) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.PublicKeyCredentialEntity, value ∈ String) () { host stmt "${self}.name = ${value}" }
+    pub fn new(name ∈ js.DOMString) (browser.PublicKeyCredentialEntity) { host expr "({ name: ${name} })" }
+    pub fn name(self ∈ browser.PublicKeyCredentialEntity) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.PublicKeyCredentialEntity, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
 }
 
 module browser/PublicKeyCredentialParameters {
-    pub fn new(type ∈ String, alg ∈ -2^31..2^31-1) (browser.PublicKeyCredentialParameters) { host expr "({ type: ${type}, alg: ${alg} })" }
-    pub fn type(self ∈ browser.PublicKeyCredentialParameters) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.PublicKeyCredentialParameters, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn new(type ∈ js.DOMString, alg ∈ -2^31..2^31-1) (browser.PublicKeyCredentialParameters) { host expr "({ type: ${type}, alg: ${alg} })" }
+    pub fn type(self ∈ browser.PublicKeyCredentialParameters) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.PublicKeyCredentialParameters, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
     pub fn alg(self ∈ browser.PublicKeyCredentialParameters) (-2^31..2^31-1) { host expr "${self}.alg" }
     pub fn set_alg(self ∈ browser.PublicKeyCredentialParameters, value ∈ -2^31..2^31-1) () { host stmt "${self}.alg = ${value}" }
 }
@@ -372,38 +372,38 @@ module browser/PublicKeyCredentialRequestOptions {
     pub fn set_challenge(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.challenge = ${value}" }
     pub fn timeout(self ∈ browser.PublicKeyCredentialRequestOptions) (Option(0..2^32-1)) { host expr "(${self}.timeout ?? null)" }
     pub fn set_timeout(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ 0..2^32-1) () { host stmt "${self}.timeout = ${value}" }
-    pub fn rpId(self ∈ browser.PublicKeyCredentialRequestOptions) (Option(String)) { host expr "(${self}.rpId ?? null)" }
-    pub fn set_rpId(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ String) () { host stmt "${self}.rpId = ${value}" }
+    pub fn rpId(self ∈ browser.PublicKeyCredentialRequestOptions) (Option(js.DOMString)) { host expr "(${self}.rpId ?? null)" }
+    pub fn set_rpId(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ js.DOMString) () { host stmt "${self}.rpId = ${value}" }
     pub fn allowCredentials(self ∈ browser.PublicKeyCredentialRequestOptions) (r ∈ Option(Array(browser.PublicKeyCredentialDescriptor))) ensure r ↦ _ { host expr "(${self}.allowCredentials ?? null)" }
     pub fn set_allowCredentials(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ Array(browser.PublicKeyCredentialDescriptor)) () ensure value' == value { host stmt "${self}.allowCredentials = ${value}" }
-    pub fn userVerification(self ∈ browser.PublicKeyCredentialRequestOptions) (Option(String)) { host expr "(${self}.userVerification ?? null)" }
-    pub fn set_userVerification(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ String) () { host stmt "${self}.userVerification = ${value}" }
+    pub fn userVerification(self ∈ browser.PublicKeyCredentialRequestOptions) (Option(js.DOMString)) { host expr "(${self}.userVerification ?? null)" }
+    pub fn set_userVerification(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ js.DOMString) () { host stmt "${self}.userVerification = ${value}" }
     pub fn extensions(self ∈ browser.PublicKeyCredentialRequestOptions) (Option(browser.AuthenticationExtensionsClientInputs)) { host expr "(${self}.extensions ?? null)" }
     pub fn set_extensions(self ∈ browser.PublicKeyCredentialRequestOptions, value ∈ browser.AuthenticationExtensionsClientInputs) () { host stmt "${self}.extensions = ${value}" }
 }
 
 module browser/PublicKeyCredentialRequestOptionsJSON {
-    pub fn new(challenge ∈ String) (browser.PublicKeyCredentialRequestOptionsJSON) { host expr "({ challenge: ${challenge} })" }
-    pub fn challenge(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (String) { host expr "${self}.challenge" }
-    pub fn set_challenge(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ String) () { host stmt "${self}.challenge = ${value}" }
+    pub fn new(challenge ∈ js.DOMString) (browser.PublicKeyCredentialRequestOptionsJSON) { host expr "({ challenge: ${challenge} })" }
+    pub fn challenge(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (js.DOMString) { host expr "${self}.challenge" }
+    pub fn set_challenge(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ js.DOMString) () { host stmt "${self}.challenge = ${value}" }
     pub fn timeout(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (Option(0..2^32-1)) { host expr "(${self}.timeout ?? null)" }
     pub fn set_timeout(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ 0..2^32-1) () { host stmt "${self}.timeout = ${value}" }
-    pub fn rpId(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (Option(String)) { host expr "(${self}.rpId ?? null)" }
-    pub fn set_rpId(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ String) () { host stmt "${self}.rpId = ${value}" }
+    pub fn rpId(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (Option(js.DOMString)) { host expr "(${self}.rpId ?? null)" }
+    pub fn set_rpId(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ js.DOMString) () { host stmt "${self}.rpId = ${value}" }
     pub fn allowCredentials(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (r ∈ Option(Array(browser.PublicKeyCredentialDescriptorJSON))) ensure r ↦ _ { host expr "(${self}.allowCredentials ?? null)" }
     pub fn set_allowCredentials(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ Array(browser.PublicKeyCredentialDescriptorJSON)) () ensure value' == value { host stmt "${self}.allowCredentials = ${value}" }
-    pub fn userVerification(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (Option(String)) { host expr "(${self}.userVerification ?? null)" }
-    pub fn set_userVerification(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ String) () { host stmt "${self}.userVerification = ${value}" }
-    pub fn hints(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (r ∈ Option(Array(String))) ensure r ↦ _ { host expr "(${self}.hints ?? null)" }
-    pub fn set_hints(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ Array(String)) () ensure value' == value { host stmt "${self}.hints = ${value}" }
+    pub fn userVerification(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (Option(js.DOMString)) { host expr "(${self}.userVerification ?? null)" }
+    pub fn set_userVerification(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ js.DOMString) () { host stmt "${self}.userVerification = ${value}" }
+    pub fn hints(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (r ∈ Option(Array(js.DOMString))) ensure r ↦ _ { host expr "(${self}.hints ?? null)" }
+    pub fn set_hints(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ Array(js.DOMString)) () ensure value' == value { host stmt "${self}.hints = ${value}" }
     pub fn extensions(self ∈ browser.PublicKeyCredentialRequestOptionsJSON) (Option(browser.AuthenticationExtensionsClientInputsJSON)) { host expr "(${self}.extensions ?? null)" }
     pub fn set_extensions(self ∈ browser.PublicKeyCredentialRequestOptionsJSON, value ∈ browser.AuthenticationExtensionsClientInputsJSON) () { host stmt "${self}.extensions = ${value}" }
 }
 
 module browser/PublicKeyCredentialRpEntity {
-    pub fn new(name ∈ String) (browser.PublicKeyCredentialRpEntity) { host expr "({ name: ${name} })" }
-    pub fn id(self ∈ browser.PublicKeyCredentialRpEntity) (Option(String)) { host expr "(${self}.id ?? null)" }
-    pub fn set_id(self ∈ browser.PublicKeyCredentialRpEntity, value ∈ String) () { host stmt "${self}.id = ${value}" }
+    pub fn new(name ∈ js.DOMString) (browser.PublicKeyCredentialRpEntity) { host expr "({ name: ${name} })" }
+    pub fn id(self ∈ browser.PublicKeyCredentialRpEntity) (Option(js.DOMString)) { host expr "(${self}.id ?? null)" }
+    pub fn set_id(self ∈ browser.PublicKeyCredentialRpEntity, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
 }
 
 module browser/PublicKeyCredentialType {
@@ -411,37 +411,37 @@ module browser/PublicKeyCredentialType {
 }
 
 module browser/PublicKeyCredentialUserEntity {
-    pub fn new(id ∈ Array(0..255), displayName ∈ String, name ∈ String) (browser.PublicKeyCredentialUserEntity) ensure id' == id { host expr "({ id: ${id}, displayName: ${displayName}, name: ${name} })" }
+    pub fn new(id ∈ Array(0..255), displayName ∈ js.DOMString, name ∈ js.DOMString) (browser.PublicKeyCredentialUserEntity) ensure id' == id { host expr "({ id: ${id}, displayName: ${displayName}, name: ${name} })" }
     pub fn id(self ∈ browser.PublicKeyCredentialUserEntity) (browser.Value) { host expr "${self}.id" }
     pub fn set_id(self ∈ browser.PublicKeyCredentialUserEntity, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.id = ${value}" }
-    pub fn displayName(self ∈ browser.PublicKeyCredentialUserEntity) (String) { host expr "${self}.displayName" }
-    pub fn set_displayName(self ∈ browser.PublicKeyCredentialUserEntity, value ∈ String) () { host stmt "${self}.displayName = ${value}" }
+    pub fn displayName(self ∈ browser.PublicKeyCredentialUserEntity) (js.DOMString) { host expr "${self}.displayName" }
+    pub fn set_displayName(self ∈ browser.PublicKeyCredentialUserEntity, value ∈ js.DOMString) () { host stmt "${self}.displayName = ${value}" }
 }
 
 module browser/PublicKeyCredentialUserEntityJSON {
-    pub fn new(id ∈ String, name ∈ String, displayName ∈ String) (browser.PublicKeyCredentialUserEntityJSON) { host expr "({ id: ${id}, name: ${name}, displayName: ${displayName} })" }
-    pub fn id(self ∈ browser.PublicKeyCredentialUserEntityJSON) (String) { host expr "${self}.id" }
-    pub fn set_id(self ∈ browser.PublicKeyCredentialUserEntityJSON, value ∈ String) () { host stmt "${self}.id = ${value}" }
-    pub fn name(self ∈ browser.PublicKeyCredentialUserEntityJSON) (String) { host expr "${self}.name" }
-    pub fn set_name(self ∈ browser.PublicKeyCredentialUserEntityJSON, value ∈ String) () { host stmt "${self}.name = ${value}" }
-    pub fn displayName(self ∈ browser.PublicKeyCredentialUserEntityJSON) (String) { host expr "${self}.displayName" }
-    pub fn set_displayName(self ∈ browser.PublicKeyCredentialUserEntityJSON, value ∈ String) () { host stmt "${self}.displayName = ${value}" }
+    pub fn new(id ∈ js.DOMString, name ∈ js.DOMString, displayName ∈ js.DOMString) (browser.PublicKeyCredentialUserEntityJSON) { host expr "({ id: ${id}, name: ${name}, displayName: ${displayName} })" }
+    pub fn id(self ∈ browser.PublicKeyCredentialUserEntityJSON) (js.DOMString) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.PublicKeyCredentialUserEntityJSON, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
+    pub fn name(self ∈ browser.PublicKeyCredentialUserEntityJSON) (js.DOMString) { host expr "${self}.name" }
+    pub fn set_name(self ∈ browser.PublicKeyCredentialUserEntityJSON, value ∈ js.DOMString) () { host stmt "${self}.name = ${value}" }
+    pub fn displayName(self ∈ browser.PublicKeyCredentialUserEntityJSON) (js.DOMString) { host expr "${self}.displayName" }
+    pub fn set_displayName(self ∈ browser.PublicKeyCredentialUserEntityJSON, value ∈ js.DOMString) () { host stmt "${self}.displayName = ${value}" }
 }
 
 module browser/RegistrationResponseJSON {
-    pub fn new(id ∈ String, rawId ∈ String, response ∈ browser.AuthenticatorAttestationResponseJSON, clientExtensionResults ∈ browser.AuthenticationExtensionsClientOutputsJSON, type ∈ String) (browser.RegistrationResponseJSON) { host expr "({ id: ${id}, rawId: ${rawId}, response: ${response}, clientExtensionResults: ${clientExtensionResults}, type: ${type} })" }
-    pub fn id(self ∈ browser.RegistrationResponseJSON) (String) { host expr "${self}.id" }
-    pub fn set_id(self ∈ browser.RegistrationResponseJSON, value ∈ String) () { host stmt "${self}.id = ${value}" }
-    pub fn rawId(self ∈ browser.RegistrationResponseJSON) (String) { host expr "${self}.rawId" }
-    pub fn set_rawId(self ∈ browser.RegistrationResponseJSON, value ∈ String) () { host stmt "${self}.rawId = ${value}" }
+    pub fn new(id ∈ js.DOMString, rawId ∈ js.DOMString, response ∈ browser.AuthenticatorAttestationResponseJSON, clientExtensionResults ∈ browser.AuthenticationExtensionsClientOutputsJSON, type ∈ js.DOMString) (browser.RegistrationResponseJSON) { host expr "({ id: ${id}, rawId: ${rawId}, response: ${response}, clientExtensionResults: ${clientExtensionResults}, type: ${type} })" }
+    pub fn id(self ∈ browser.RegistrationResponseJSON) (js.DOMString) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.RegistrationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
+    pub fn rawId(self ∈ browser.RegistrationResponseJSON) (js.DOMString) { host expr "${self}.rawId" }
+    pub fn set_rawId(self ∈ browser.RegistrationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.rawId = ${value}" }
     pub fn response(self ∈ browser.RegistrationResponseJSON) (browser.AuthenticatorAttestationResponseJSON) { host expr "${self}.response" }
     pub fn set_response(self ∈ browser.RegistrationResponseJSON, value ∈ browser.AuthenticatorAttestationResponseJSON) () { host stmt "${self}.response = ${value}" }
-    pub fn authenticatorAttachment(self ∈ browser.RegistrationResponseJSON) (Option(String)) { host expr "(${self}.authenticatorAttachment ?? null)" }
-    pub fn set_authenticatorAttachment(self ∈ browser.RegistrationResponseJSON, value ∈ String) () { host stmt "${self}.authenticatorAttachment = ${value}" }
+    pub fn authenticatorAttachment(self ∈ browser.RegistrationResponseJSON) (Option(js.DOMString)) { host expr "(${self}.authenticatorAttachment ?? null)" }
+    pub fn set_authenticatorAttachment(self ∈ browser.RegistrationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.authenticatorAttachment = ${value}" }
     pub fn clientExtensionResults(self ∈ browser.RegistrationResponseJSON) (browser.AuthenticationExtensionsClientOutputsJSON) { host expr "${self}.clientExtensionResults" }
     pub fn set_clientExtensionResults(self ∈ browser.RegistrationResponseJSON, value ∈ browser.AuthenticationExtensionsClientOutputsJSON) () { host stmt "${self}.clientExtensionResults = ${value}" }
-    pub fn type(self ∈ browser.RegistrationResponseJSON) (String) { host expr "${self}.type" }
-    pub fn set_type(self ∈ browser.RegistrationResponseJSON, value ∈ String) () { host stmt "${self}.type = ${value}" }
+    pub fn type(self ∈ browser.RegistrationResponseJSON) (js.DOMString) { host expr "${self}.type" }
+    pub fn set_type(self ∈ browser.RegistrationResponseJSON, value ∈ js.DOMString) () { host stmt "${self}.type = ${value}" }
 }
 
 module browser/ResidentKeyRequirement {
@@ -451,11 +451,11 @@ module browser/ResidentKeyRequirement {
 }
 
 module browser/UnknownCredentialOptions {
-    pub fn new(rpId ∈ String, credentialId ∈ String) (browser.UnknownCredentialOptions) { host expr "({ rpId: ${rpId}, credentialId: ${credentialId} })" }
-    pub fn rpId(self ∈ browser.UnknownCredentialOptions) (String) { host expr "${self}.rpId" }
-    pub fn set_rpId(self ∈ browser.UnknownCredentialOptions, value ∈ String) () { host stmt "${self}.rpId = ${value}" }
-    pub fn credentialId(self ∈ browser.UnknownCredentialOptions) (String) { host expr "${self}.credentialId" }
-    pub fn set_credentialId(self ∈ browser.UnknownCredentialOptions, value ∈ String) () { host stmt "${self}.credentialId = ${value}" }
+    pub fn new(rpId ∈ js.DOMString, credentialId ∈ js.DOMString) (browser.UnknownCredentialOptions) { host expr "({ rpId: ${rpId}, credentialId: ${credentialId} })" }
+    pub fn rpId(self ∈ browser.UnknownCredentialOptions) (js.DOMString) { host expr "${self}.rpId" }
+    pub fn set_rpId(self ∈ browser.UnknownCredentialOptions, value ∈ js.DOMString) () { host stmt "${self}.rpId = ${value}" }
+    pub fn credentialId(self ∈ browser.UnknownCredentialOptions) (js.DOMString) { host expr "${self}.credentialId" }
+    pub fn set_credentialId(self ∈ browser.UnknownCredentialOptions, value ∈ js.DOMString) () { host stmt "${self}.credentialId = ${value}" }
 }
 
 module browser/UserVerificationRequirement {

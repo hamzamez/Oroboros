@@ -1058,7 +1058,8 @@ func (e *ev) prim(name string, as []Val) Val {
 	if p.Index && len(as) == 2 && (core.ArrayElem(p.Args[0]) != "" || core.ArrayElem(e.tg.UnfoldType("", p.Args[0])) != "") {
 		return e.one(ir.Stmt{Op: ir.OIndex, Args: e.atoms(as)})
 	}
-	if e.tg.IsLengthName(name) && len(as) == 1 {
+	// A HOST'S OWN LENGTH OF A TEXT is the host's operation, `go.len(s)` the bytes of Go's string: of a table it is the table's length, which the language has too (B59's 2). PlantHostLengthOfATable.
+	if e.tg.IsLengthName(name) && len(as) == 1 && (name == "len" || p.Form == "" || PlantHostLengthOfATable || e.sortOf(e.read(as[0])) != "string") {
 		return e.length(e.read(as[0]))
 	}
 	// A RULE AT A HOST'S ARGUMENT IS ITS EXTENSION (ADR 0176), made here, once, before the claims the declaration states of it:
@@ -1105,9 +1106,6 @@ func (e *ev) prim(name string, as []Val) Val {
 	if e.cur.closed {
 		return absent{}
 	}
-	if p.UnitValue() {
-		return unit()
-	}
 	v := e.reflect(p, res)
 	e.made_(name, p, as, v)
 	e.ensures(name, p, as, v)
@@ -1118,6 +1116,9 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	return v
 }
+
+// PlantHostLengthOfATable has `go.len` of a text be the language's length, which a text has not (TestGosLengthOfAText).
+var PlantHostLengthOfATable bool
 
 // PlantMadeOfAPartUnread notes nothing of what was made of a part of a table, so a claim of its text's bytes is lost (TestATextOfAPartIsOfThePart).
 var PlantMadeOfAPartUnread bool
@@ -1175,8 +1176,8 @@ func (e *ev) oneSort(a, b Val) {
 		for _, side := range [][2]int{{0, 1}, {1, 0}} {
 			ss, ms, hs := []string{x, y}, []string{ma, mb}, []bool{ha, hb}
 			if isString(ss[side[0]], ms[side[0]], hs[side[0]]) && hostText(ms[side[1]], hs[side[1]]) {
-				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are a String and the host's %s: go.text(…) is a host's text as one (ADR 0186, 0030)",
-					core.ShowSet(ms[side[1]])), true, false, 0})
+				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are a String and the host's %s%s (ADR 0186, 0030)",
+					core.ShowSet(ms[side[1]]), e.asText(ms[side[1]])), true, false, 0})
 			}
 		}
 	}

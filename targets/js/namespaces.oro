@@ -1,12 +1,10 @@
 // JavaScript's namespace objects, each as a module whose ALIAS is the namespace.
 //
-//   (use js/Math)   →  (Math.floor x)      emits  Math.floor(x)
-//   (use js/JSON)   →  (JSON.stringify v)  emits  JSON.stringify(v)
-//   (use js/console)→  (console.log x)     emits  console.log(x)
+//   use js/Math      Math.floor(x)       is written as it stands
+//   use js/JSON      JSON.stringify(v)
+//   use js/console   console.log(x, y)
 //
-// This is the one place the source reads EXACTLY like the host, because a
-// namespace call and a qualified name have the same shape. Methods on values
-// do not — see methods.oro.
+// A call of a namespace and a qualified name have one shape, so the source reads as the host's does. A method's receiver is its first argument: see methods.oro.
 
 // ECMA-262 §21.3. Each a function of a double onto a double, total: what no real number answers is NaN,
 // Math.sqrt(-1) and Math.log(-1), or an infinity, Math.log(0), and nothing throws. `round` takes a half
@@ -51,12 +49,13 @@ module js/JSON {
         host expr "JSON.stringify(${value}, ${replacer}, ${space}) ?? null"
     }
     // a text that is no JSON throws a SyntaxError
-    pub fn parse(text ∈ String) (result.Result(Any, js.Error)) throws { host expr "JSON.parse(${text})" }
+    pub fn parse(text ∈ js.DOMString) (result.Result(Any, js.Error)) throws { host expr "JSON.parse(${text})" }
 }
 
 module js/Error {
-    pub fn name(self ∈ js.Error) (String) { host expr "${self}.name" }
-    pub fn message(self ∈ js.Error) (String) { host expr "${self}.message" }
+    // JavaScript may throw any value, `throw 1` or null, and what was caught is one: its name and message are "" where it has none.
+    pub fn name(self ∈ js.Error) (js.DOMString) { host expr "String(${self}?.name ?? \"\")" }
+    pub fn message(self ∈ js.Error) (js.DOMString) { host expr "String(${self}?.message ?? \"\")" }
 }
 
 // ECMA-262 §20.1. An object as a map of texts: its own names in the order they were given, those that
@@ -64,13 +63,13 @@ module js/Error {
 // object they were given. Not declared: null and undefined have no properties, and asked for them every
 // one here but `create` and `freeze` is a TypeError, as is `create` of what is no object.
 module js/Object {
-    pub fn keys(o ∈ Any) (r ∈ Array(String)) pure ensure r ↦ _ { host expr "Object.keys(${o})" }
+    pub fn keys(o ∈ Any) (r ∈ Array(js.DOMString)) pure ensure r ↦ _ { host expr "Object.keys(${o})" }
     pub fn values(o ∈ Any) (Any) { host expr "Object.values(${o})" }
     pub fn entries(o ∈ Any) (Any) { host expr "Object.entries(${o})" }
     pub fn assign(target ∈ Any, sources ∈ Array(Any)) (Any) variadic ensure sources' == sources { host stmt "Object.assign(${target}, ...${sources})" }
     pub fn freeze(o ∈ Any) (Any) { host stmt "Object.freeze(${o})" }
     pub fn create(proto ∈ Any) (Any) { host expr "Object.create(${proto})" }
-    pub fn hasOwn(o ∈ Any, key ∈ String) (Bool) pure { host expr "Object.hasOwn(${o}, ${key})" }
+    pub fn hasOwn(o ∈ Any, key ∈ js.DOMString) (Bool) pure { host expr "Object.hasOwn(${o}, ${key})" }
 }
 
 // ECMA-262 §21.1. parseFloat reads the number a text begins with, past its spaces: NaN where there is
@@ -81,7 +80,7 @@ module js/Number {
     pub fn isNaN(number ∈ Any) (Bool) pure { host expr "Number.isNaN(${number})" }
     pub fn isFinite(number ∈ Any) (Bool) pure { host expr "Number.isFinite(${number})" }
     pub fn isSafeInteger(number ∈ Any) (Bool) pure { host expr "Number.isSafeInteger(${number})" }
-    pub fn parseFloat(string ∈ String) (js.number) pure { host expr "Number.parseFloat(${string})" }
+    pub fn parseFloat(string ∈ js.DOMString) (js.number) pure { host expr "Number.parseFloat(${string})" }
     pub fn toFixed(self ∈ js.number, fractionDigits ∈ 0..100) (String) pure { host expr "${self}.toFixed(${fractionDigits})" }
     pub fn `MAX_SAFE_INTEGER`() (F64) pure { host expr "Number.MAX_SAFE_INTEGER" }
     pub fn EPSILON() (F64) pure { host expr "Number.EPSILON" }
@@ -96,8 +95,8 @@ module js/console {
     pub fn warn(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.warn(...${data})" }
     pub fn info(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.info(...${data})" }
     pub fn debug(data ∈ Array(Any)) () variadic ensure data' == data { host stmt "console.debug(...${data})" }
-    pub fn time(label ∈ String optional) () { host stmt "console.time(${label})" }
-    pub fn timeEnd(label ∈ String optional) () { host stmt "console.timeEnd(${label})" }
+    pub fn time(label ∈ js.DOMString optional) () { host stmt "console.time(${label})" }
+    pub fn timeEnd(label ∈ js.DOMString optional) () { host stmt "console.timeEnd(${label})" }
 }
 
 // ECMA-262 §21.4. The milliseconds since 1970 began, whole, by a clock that may be set back: time what

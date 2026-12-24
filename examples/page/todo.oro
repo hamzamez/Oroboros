@@ -13,7 +13,8 @@ use browser/HTMLFormElement
 use browser/HTMLInputElement
 use browser/Node
 use browser/NodeList
-use js/String as js
+use js
+use js/String
 use result
 
 // f of the element an id names, or nothing where the page has none
@@ -56,7 +57,7 @@ export fn main() {
                 case `browser.as`(browser.HTMLInputElement)(w) {
                     'none -> ()
                     'some(box) -> {
-                        what = js.trim(HTMLInputElement.value(box))
+                        what = js.text(String.trim(HTMLInputElement.value(box)))
                         if what != "" { at("list", fn(l) { put(l, what) }); HTMLInputElement.set_value(box, "") } else { () }
                         tell()
                     }

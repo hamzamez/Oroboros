@@ -10,6 +10,7 @@ use browser/document
 use browser/EventTarget
 use browser/HTMLCanvasElement
 use browser/HTMLInputElement
+use js
 
 most = 24          // bars, and no more
 wide = 400         // the canvas, chart.html's
@@ -78,7 +79,7 @@ fn input(id ∈ String) (Option(browser.HTMLInputElement)) {
 
 fn start() (Option(())) {
     try 'some(c) = context("chart"), 'some(numbers) = input("numbers"), 'some(colour) = input("colour") {
-        show = fn() { draw(c, HTMLInputElement.value(numbers), HTMLInputElement.value(colour)) }
+        show = fn() { draw(c, js.text(HTMLInputElement.value(numbers)), js.text(HTMLInputElement.value(colour))) }
         show()
         EventTarget.addEventListener(numbers, "input", fn(_) { show() })
         EventTarget.addEventListener(colour, "input", fn(_) { show() })

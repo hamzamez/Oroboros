@@ -3,7 +3,7 @@
 // is standard the first is the left stick from left to right, and buttons 12 to 15 are the cross. In a frame its page forbids them, getGamepads throws a
 // SecurityError: not said, the page that frames this one having asked for it.
 module browser/Gamepad {
-    pub fn id(self ∈ browser.Gamepad) (String) { host expr "${self}.id" }
+    pub fn id(self ∈ browser.Gamepad) (js.DOMString) { host expr "${self}.id" }
     pub fn index(self ∈ browser.Gamepad) (-2^31..2^31-1) { host expr "${self}.index" }
     pub fn connected(self ∈ browser.Gamepad) (Bool) { host expr "${self}.connected" }
     pub fn timestamp(self ∈ browser.Gamepad) (F64) { host expr "${self}.timestamp" }
@@ -36,7 +36,7 @@ module browser/GamepadEffectParameters {
 }
 
 module browser/GamepadEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.GamepadEventInit optional) (browser.GamepadEvent) { host expr "new GamepadEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.GamepadEventInit optional) (browser.GamepadEvent) { host expr "new GamepadEvent(${type}, ${eventInitDict})" }
     pub fn gamepad(self ∈ browser.GamepadEvent) (browser.Gamepad) { host expr "${self}.gamepad" }
 }
 

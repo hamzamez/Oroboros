@@ -15,6 +15,7 @@ use browser/Node
 use browser/SVGAnimatedLength
 use browser/SVGCircleElement
 use browser/SVGLength
+use js
 
 most = 64          // rows
 svg = "http://www.w3.org/2000/svg"
@@ -39,7 +40,7 @@ fn cell(rows ∈ browser.HTMLCollection, i ∈ 0..most, j ∈ 0..1) (String) {
             'none -> ""
             'some(r) -> case HTMLCollection.item(HTMLTableRowElement.cells(r), j) {
                 'none -> ""
-                'some(c) -> case Node.textContent(c) { 'none -> ""; 'some(s) -> s }
+                'some(c) -> case Node.textContent(c) { 'none -> ""; 'some(s) -> js.text(s) }
             }
         }
     }

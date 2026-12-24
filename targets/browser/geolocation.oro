@@ -32,7 +32,7 @@ module browser/GeolocationPositionError {
     pub fn POSITION_UNAVAILABLE() (2..2) pure { host expr "GeolocationPositionError.POSITION_UNAVAILABLE" }
     pub fn TIMEOUT() (3..3) pure { host expr "GeolocationPositionError.TIMEOUT" }
     pub fn code(self ∈ browser.GeolocationPositionError) (0..65535) { host expr "${self}.code" }
-    pub fn message(self ∈ browser.GeolocationPositionError) (String) { host expr "${self}.message" }
+    pub fn message(self ∈ browser.GeolocationPositionError) (js.DOMString) { host expr "${self}.message" }
 }
 
 module browser/PositionOptions {

@@ -163,8 +163,8 @@ module go {
     // ---- predeclared functions. len and cap take any Go value they apply to
     // (a slice, a string's bytes, a map's keys); min and max are Go's generic
     // builtins at int, their restriction to one type.
-    pub fn len(v ∈ Any) (Word) pure { host expr "len(${v})" }
-    pub fn cap(v ∈ Any) (Word) pure { host expr "cap(${v})" }
+    pub fn len(v ∈ Any) (0..2^63-1) pure { host expr "len(${v})" }
+    pub fn cap(v ∈ Any) (0..2^63-1) pure { host expr "cap(${v})" }
     pub fn min(a ∈ Word, b ∈ Word) (Word) pure { host expr "min(${a}, ${b})" }
     pub fn max(a ∈ Word, b ∈ Word) (Word) pure { host expr "max(${a}, ${b})" }
     pub fn panic(v ∈ Any) (∅) { host stmt "panic(${v})" }
@@ -326,9 +326,9 @@ module go {
     // is the fast path. It is NOT a homomorphism — d(E6)·d(97 A5) is three
     // U+FFFD and d(E6 97 A5) is 日 — so it is applied once, to a whole value.
     // `valid` decides V; `(if (go.valid s) (go.text s) …)` is the checked
-    // conversion, because d is the identity there.
+    // conversion, because d is the identity there. One function of the program's, whoever calls it.
     pub fn text(s ∈ bytestring) (String) pure {
-        host expr "func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, \"\\uFFFD\"...) }; i = j }; return string(b) }(${s})" import "unicode/utf8"
+        host expr "text(${s})" import "unicode/utf8" "func text(s string) string {\n\tif utf8.ValidString(s) {\n\t\treturn s\n\t}\n\tb := make([]byte, 0, len(s)+8)\n\tfor i := 0; i < len(s); {\n\t\tc := s[i]\n\t\tif c < 0x80 {\n\t\t\tb = append(b, c)\n\t\t\ti++\n\t\t\tcontinue\n\t\t}\n\t\tn, lo, hi := 0, byte(0x80), byte(0xBF)\n\t\tswitch {\n\t\tcase c >= 0xC2 && c <= 0xDF:\n\t\t\tn = 1\n\t\tcase c == 0xE0:\n\t\t\tn, lo = 2, 0xA0\n\t\tcase c == 0xED:\n\t\t\tn, hi = 2, 0x9F\n\t\tcase c >= 0xE1 && c <= 0xEF:\n\t\t\tn = 2\n\t\tcase c == 0xF0:\n\t\t\tn, lo = 3, 0x90\n\t\tcase c == 0xF4:\n\t\t\tn, hi = 3, 0x8F\n\t\tcase c >= 0xF1 && c <= 0xF3:\n\t\t\tn = 3\n\t\t}\n\t\tj, ok := i+1, n > 0\n\t\tfor k := 0; ok && k < n; k++ {\n\t\t\tif j >= len(s) || s[j] < lo || s[j] > hi {\n\t\t\t\tok = false\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tj++\n\t\t\tlo, hi = 0x80, 0xBF\n\t\t}\n\t\tif ok {\n\t\t\tb = append(b, s[i:j]...)\n\t\t} else {\n\t\t\tb = append(b, \"\\uFFFD\"...)\n\t\t}\n\t\ti = j\n\t}\n\treturn string(b)\n}\n"
     }
     pub fn valid(s ∈ bytestring) (Bool) pure {
         host expr "utf8.ValidString(${s})" import "unicode/utf8"

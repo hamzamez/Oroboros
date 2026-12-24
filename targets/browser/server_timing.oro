@@ -1,7 +1,7 @@
 module browser/PerformanceServerTiming {
-    pub fn name(self ∈ browser.PerformanceServerTiming) (String) { host expr "${self}.name" }
+    pub fn name(self ∈ browser.PerformanceServerTiming) (js.DOMString) { host expr "${self}.name" }
     pub fn duration(self ∈ browser.PerformanceServerTiming) (F64) { host expr "${self}.duration" }
-    pub fn description(self ∈ browser.PerformanceServerTiming) (String) { host expr "${self}.description" }
+    pub fn description(self ∈ browser.PerformanceServerTiming) (js.DOMString) { host expr "${self}.description" }
     pub fn toJSON(self ∈ browser.PerformanceServerTiming) (browser.Value) { host expr "${self}.toJSON()" }
 }
 

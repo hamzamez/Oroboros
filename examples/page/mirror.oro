@@ -31,11 +31,11 @@ fn why(reason ∈ browser.Value) (String) {
     case `browser.as`(js.Error)(reason) {
         'none -> "no camera"
         'some(e) -> {
-            n = Error.name(e)
+            n = js.text(Error.name(e))
             if n == "NotAllowedError" { "you have not let this page use the camera" }
             else if n == "NotFoundError" { "there is no camera" }
             else if n == "NotReadableError" { "another program has the camera" }
-            else { "no camera: " ++ Error.message(e) }
+            else { "no camera: " ++ js.text(Error.message(e)) }
         }
     }
 }
@@ -69,7 +69,7 @@ fn show(film ∈ browser.HTMLVideoElement, devices ∈ browser.MediaDevices) () 
     `Promise.then2`(browser.MediaStream)(p, fn(s) {
         HTMLMediaElement.set_srcObject(film, s)
         t = MediaStream.getVideoTracks(s)
-        say("state", if len(t) == 0 { "" } else { MediaStreamTrack.label(t[0]) })
+        say("state", if len(t) == 0 { "" } else { js.text(MediaStreamTrack.label(t[0])) })
         `Promise.then`(browser.Value)(HTMLMediaElement.play(film), fn(_) { say("size", decimal(HTMLVideoElement.videoWidth(film)) ++ " by " ++ decimal(HTMLVideoElement.videoHeight(film))) })
     }, fn(e) { say("state", why(e)) })
 }

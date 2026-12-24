@@ -23,7 +23,7 @@ module browser/Headers {
 module browser/Request {
     use result
     pub fn new(input ∈ browser.Request, init ∈ browser.RequestInit optional) (browser.Request) { host expr "new Request(${input}, ${init})" }
-    pub fn new_String(input ∈ String, init ∈ browser.RequestInit optional) (result.Result(browser.Request, js.Error)) throws { host expr "new Request(${input}, ${init})" }
+    pub fn new_String(input ∈ js.DOMString, init ∈ browser.RequestInit optional) (result.Result(browser.Request, js.Error)) throws { host expr "new Request(${input}, ${init})" }
     pub fn method(self ∈ browser.Request) (String) { host expr "${self}.method" }
     pub fn url(self ∈ browser.Request) (String) { host expr "${self}.url" }
     pub fn headers(self ∈ browser.Request) (browser.Headers) { host expr "${self}.headers" }
@@ -34,7 +34,7 @@ module browser/Request {
     pub fn credentials(self ∈ browser.Request) (browser.RequestCredentials) { host expr "${self}.credentials" }
     pub fn cache(self ∈ browser.Request) (browser.RequestCache) { host expr "${self}.cache" }
     pub fn redirect(self ∈ browser.Request) (browser.RequestRedirect) { host expr "${self}.redirect" }
-    pub fn integrity(self ∈ browser.Request) (String) { host expr "${self}.integrity" }
+    pub fn integrity(self ∈ browser.Request) (js.DOMString) { host expr "${self}.integrity" }
     pub fn keepalive(self ∈ browser.Request) (Bool) { host expr "${self}.keepalive" }
     pub fn signal(self ∈ browser.Request) (browser.AbortSignal) { host expr "${self}.signal" }
     pub fn clone(self ∈ browser.Request) (browser.Request) { host expr "${self}.clone()" }
@@ -101,10 +101,10 @@ module browser/RequestInit {
     pub fn set_body_Ints(self ∈ browser.RequestInit, value ∈ Array(0..255)) () ensure value' == value { host stmt "${self}.body = ${value}" }
     pub fn set_body_FormData(self ∈ browser.RequestInit, value ∈ browser.FormData) () { host stmt "${self}.body = ${value}" }
     pub fn set_body_URLSearchParams(self ∈ browser.RequestInit, value ∈ browser.URLSearchParams) () { host stmt "${self}.body = ${value}" }
-    pub fn set_body_String(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.body = ${value}" }
+    pub fn set_body_String(self ∈ browser.RequestInit, value ∈ js.DOMString) () { host stmt "${self}.body = ${value}" }
     pub fn set_body_null(self ∈ browser.RequestInit) () { host stmt "${self}.body = null" }
     pub fn referrer(self ∈ browser.RequestInit) (Option(String)) { host expr "(${self}.referrer ?? null)" }
-    pub fn set_referrer(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.referrer = ${value}" }
+    pub fn set_referrer(self ∈ browser.RequestInit, value ∈ js.DOMString) () { host stmt "${self}.referrer = ${value}" }
     pub fn referrerPolicy(self ∈ browser.RequestInit) (Option(browser.ReferrerPolicy)) { host expr "(${self}.referrerPolicy ?? null)" }
     pub fn set_referrerPolicy(self ∈ browser.RequestInit, value ∈ browser.ReferrerPolicy) () { host stmt "${self}.referrerPolicy = ${value}" }
     pub fn mode(self ∈ browser.RequestInit) (Option(browser.RequestMode)) { host expr "(${self}.mode ?? null)" }
@@ -115,8 +115,8 @@ module browser/RequestInit {
     pub fn set_cache(self ∈ browser.RequestInit, value ∈ browser.RequestCache) () { host stmt "${self}.cache = ${value}" }
     pub fn redirect(self ∈ browser.RequestInit) (Option(browser.RequestRedirect)) { host expr "(${self}.redirect ?? null)" }
     pub fn set_redirect(self ∈ browser.RequestInit, value ∈ browser.RequestRedirect) () { host stmt "${self}.redirect = ${value}" }
-    pub fn integrity(self ∈ browser.RequestInit) (Option(String)) { host expr "(${self}.integrity ?? null)" }
-    pub fn set_integrity(self ∈ browser.RequestInit, value ∈ String) () { host stmt "${self}.integrity = ${value}" }
+    pub fn integrity(self ∈ browser.RequestInit) (Option(js.DOMString)) { host expr "(${self}.integrity ?? null)" }
+    pub fn set_integrity(self ∈ browser.RequestInit, value ∈ js.DOMString) () { host stmt "${self}.integrity = ${value}" }
     pub fn keepalive(self ∈ browser.RequestInit) (Option(Bool)) { host expr "(${self}.keepalive ?? null)" }
     pub fn set_keepalive(self ∈ browser.RequestInit, value ∈ Bool) () { host stmt "${self}.keepalive = ${value}" }
     pub fn signal(self ∈ browser.RequestInit) (Option(browser.AbortSignal)) { host expr "(${self}.signal ?? null)" }
@@ -154,10 +154,10 @@ module browser/Response {
     pub fn new_Ints(body ∈ Array(0..255), init ∈ browser.ResponseInit optional) (browser.Response) ensure body' == body && body' ↦ _ { host expr "new Response(${body}, ${init})" }
     pub fn new_FormData(body ∈ browser.FormData, init ∈ browser.ResponseInit optional) (browser.Response) { host expr "new Response(${body}, ${init})" }
     pub fn new_URLSearchParams(body ∈ browser.URLSearchParams, init ∈ browser.ResponseInit optional) (browser.Response) { host expr "new Response(${body}, ${init})" }
-    pub fn new_String(body ∈ String, init ∈ browser.ResponseInit optional) (browser.Response) { host expr "new Response(${body}, ${init})" }
+    pub fn new_String(body ∈ js.DOMString, init ∈ browser.ResponseInit optional) (browser.Response) { host expr "new Response(${body}, ${init})" }
     pub fn new_null(init ∈ browser.ResponseInit optional) (browser.Response) { host expr "new Response(null, ${init})" }
     pub fn error() (browser.Response) { host expr "Response.error()" }
-    pub fn redirect(url ∈ String, status ∈ 0..65535 optional) (result.Result(browser.Response, js.Error)) throws where status == 301 || status == 302 || status == 303 || status == 307 || status == 308 { host expr "Response.redirect(${url}, ${status})" }
+    pub fn redirect(url ∈ js.DOMString, status ∈ 0..65535 optional) (result.Result(browser.Response, js.Error)) throws where status == 301 || status == 302 || status == 303 || status == 307 || status == 308 { host expr "Response.redirect(${url}, ${status})" }
     pub fn json_static(data ∈ browser.Value, init ∈ browser.ResponseInit optional) (browser.Response) { host expr "Response.json(${data}, ${init})" }
     pub fn type(self ∈ browser.Response) (browser.ResponseType) { host expr "${self}.type" }
     pub fn url(self ∈ browser.Response) (String) { host expr "${self}.url" }

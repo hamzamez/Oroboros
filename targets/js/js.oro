@@ -7,28 +7,17 @@
 // This file is the header: types and the deliverable.
 // The surface is one file per JavaScript namespace, merged by LoadTarget.
 //
-// The portable layer it replaced, targets/portable-js.oro, was deleted in
-// portable-2026-09-29. See docs/spec/target-native.md.
-// JavaScript has no types at run time, and the emitter writes none. These
-// exist ONLY for the checker (docs/spec/types.md), which runs on every target
-// — and that is the whole difference from Go: because JS has one number type
-// and untyped containers, ONE declaration serves every element type. No
-// `at-float64` / `at-int` split, no `make` per element type.
-// FOUR OF THESE NAMES ARE RESERVED BY THE LANGUAGE, not chosen here:
-// `int` and `f64` are what integer and float LITERALS type as, `bool` is what
-// `if` and a loop guard demand, and `vec-f64` is what `make-vec` produces.
-// A target may spell them however it likes on the right, but the names on the
-// left are the language's. See docs/spec/target-native.md §2.6.
+// JavaScript has no types at run time, and the emitter writes none: these sets are the checker's.
+// Its containers are untyped, so one declaration serves every element type.
 //
-// JavaScript has ONE number type, so `int` and `f64` are both `number` here —
-// and that mismatch is the whole reason js/builtin.oro declares arithmetic on
-// `any` rather than on a numeric type.
+// `Int`, `F64`, `Bool` and `String` are the language's own sets, and the text on the right says how this
+// host spells them. `Int` and `F64` are both `number`, which is why builtin.oro declares JavaScript's
+// arithmetic over Any and the language's over its own sets.
 // THE LAYER OF THEORIES (theorylibs-research): the compiler's own theories in the language, fixed limbs among them.
 glue theory
 set Int = host "number"
 // THE WORD (ADR 0026): a Number is a binary64, whose integers are exact to
-// ±(2^53−1) and no further — the one host whose word is not 64 bits, and the
-// reason ADR 0012's window was 2^53 when it was one interval for every target.
+// ±(2^53−1) and no further: the one host whose word is not 64 bits.
 repr -9007199254740991..2^53-1 word
 // AND U = [0, 2^64−1] AS A PAIR of 32-bit digits, hi·2^32 + lo (ADR 0083;
 // u64repr-2026-09-22: 4.8× ahead of BigInt). ir/pairs.go expands every value
@@ -51,7 +40,10 @@ repr segment(narrow) host "${b}.subarray(${lo}, ${hi})"
 set F64 = host "number"
 axiom F64 ⊆ js.number
 set Bool = host "boolean"
+// JAVASCRIPT'S string, `js.string`, is owned by module `js` (builtin.oro): words over the 16-bit units, U*. Ours, Σ*, is those that hold no half of a
+// surrogate pair, so a subset of it, and the one edge points that way; the way back is the decode `js.text`, never a coercion (ADR 0030, 0281).
 set String = host "string"
+axiom String ⊆ js.DOMString
 set Any = host "any"
 // WHAT A CAUGHT EXCEPTION IS, and the try/catch templates' second result: the
 // caught value, or null when nothing was thrown. So the type is 1 + E, null the
@@ -70,13 +62,7 @@ repr throws host stmt "try { ${call}; ${r}0 = null; } catch ($oroE) { ${r}0 = $o
 // deliverable, so there is an artifact and nothing to build.
 artifact "main.mjs"
 build "node --check %s"
-// THE STRUCTURAL SET IS ZERO. `if`, `let` and `loop` are the LANGUAGE's and are
-// injected into every target; declaring one is an error. The backend implements
-// them, which is where an implementation belongs — a construct promoted to the
-// language works on every target and the compiler finds the form.
-//
-// `fold-range`, `fold-range2` and `make-vec` are all absent: `loop` subsumes
-// the folds, and an array is built with `js.Array` plus a `loop`.
+// `if` and `loop` are the language's, and no target declares one.
 
 // THE DOUBLE WORD'S PARAMETER (targets/theory/double.oro, iota-research §3.1): its digit's width, and whether no host product of two digits into two: the schoolbook product in base 2^16.
 module dbl/e {

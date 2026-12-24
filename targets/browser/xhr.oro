@@ -5,23 +5,23 @@
 module browser/FormData {
     pub fn new(form ∈ browser.HTMLFormElement optional, submitter ∈ browser.HTMLElement optional) (browser.FormData) { host expr "new FormData(${form}, ${submitter})" }
     pub fn new_HTMLFormElement(form ∈ browser.HTMLFormElement) (browser.FormData) { host expr "new FormData(${form}, null)" }
-    pub fn append(self ∈ browser.FormData, name ∈ String, value ∈ String) () { host stmt "${self}.append(${name}, ${value})" }
-    pub fn append_Blob(self ∈ browser.FormData, name ∈ String, blobValue ∈ browser.Blob) () { host stmt "${self}.append(${name}, ${blobValue})" }
-    pub fn append3(self ∈ browser.FormData, name ∈ String, blobValue ∈ browser.Blob, filename ∈ String) () { host stmt "${self}.append(${name}, ${blobValue}, ${filename})" }
-    pub fn delete(self ∈ browser.FormData, name ∈ String) () { host stmt "${self}.delete(${name})" }
-    pub fn get(self ∈ browser.FormData, name ∈ String) (Option(browser.Value)) { host expr "${self}.get(${name})" }
-    pub fn getAll(self ∈ browser.FormData, name ∈ String) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.getAll(${name})" }
-    pub fn has(self ∈ browser.FormData, name ∈ String) (Bool) { host expr "${self}.has(${name})" }
-    pub fn `set`(self ∈ browser.FormData, name ∈ String, value ∈ String) () { host stmt "${self}.set(${name}, ${value})" }
-    pub fn set_Blob(self ∈ browser.FormData, name ∈ String, blobValue ∈ browser.Blob) () { host stmt "${self}.set(${name}, ${blobValue})" }
-    pub fn set3(self ∈ browser.FormData, name ∈ String, blobValue ∈ browser.Blob, filename ∈ String) () { host stmt "${self}.set(${name}, ${blobValue}, ${filename})" }
+    pub fn append(self ∈ browser.FormData, name ∈ js.DOMString, value ∈ js.DOMString) () { host stmt "${self}.append(${name}, ${value})" }
+    pub fn append_Blob(self ∈ browser.FormData, name ∈ js.DOMString, blobValue ∈ browser.Blob) () { host stmt "${self}.append(${name}, ${blobValue})" }
+    pub fn append3(self ∈ browser.FormData, name ∈ js.DOMString, blobValue ∈ browser.Blob, filename ∈ js.DOMString) () { host stmt "${self}.append(${name}, ${blobValue}, ${filename})" }
+    pub fn delete(self ∈ browser.FormData, name ∈ js.DOMString) () { host stmt "${self}.delete(${name})" }
+    pub fn get(self ∈ browser.FormData, name ∈ js.DOMString) (Option(browser.Value)) { host expr "${self}.get(${name})" }
+    pub fn getAll(self ∈ browser.FormData, name ∈ js.DOMString) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "${self}.getAll(${name})" }
+    pub fn has(self ∈ browser.FormData, name ∈ js.DOMString) (Bool) { host expr "${self}.has(${name})" }
+    pub fn `set`(self ∈ browser.FormData, name ∈ js.DOMString, value ∈ js.DOMString) () { host stmt "${self}.set(${name}, ${value})" }
+    pub fn set_Blob(self ∈ browser.FormData, name ∈ js.DOMString, blobValue ∈ browser.Blob) () { host stmt "${self}.set(${name}, ${blobValue})" }
+    pub fn set3(self ∈ browser.FormData, name ∈ js.DOMString, blobValue ∈ browser.Blob, filename ∈ js.DOMString) () { host stmt "${self}.set(${name}, ${blobValue}, ${filename})" }
     pub fn keys(self ∈ browser.FormData) (r ∈ Array(String)) ensure r ↦ _ { host expr "Array.from(${self}.keys())" }
     pub fn forEach(self ∈ browser.FormData, callback ∈ fn(value ∈ browser.Value, key ∈ String) () ordered) () ensure callback' ↦ _ { host stmt "${self}.forEach(${callback})" }
     pub fn values(self ∈ browser.FormData) (r ∈ Array(browser.Value)) ensure r ↦ _ { host expr "Array.from(${self}.values())" }
 }
 
 module browser/ProgressEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.ProgressEventInit optional) (browser.ProgressEvent) { host expr "new ProgressEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.ProgressEventInit optional) (browser.ProgressEvent) { host expr "new ProgressEvent(${type}, ${eventInitDict})" }
     pub fn lengthComputable(self ∈ browser.ProgressEvent) (Bool) { host expr "${self}.lengthComputable" }
     pub fn loaded(self ∈ browser.ProgressEvent) (F64) { host expr "${self}.loaded" }
     pub fn total(self ∈ browser.ProgressEvent) (F64) { host expr "${self}.total" }
@@ -48,9 +48,9 @@ module browser/XMLHttpRequest {
     pub fn LOADING() (3..3) pure { host expr "XMLHttpRequest.LOADING" }
     pub fn DONE() (4..4) pure { host expr "XMLHttpRequest.DONE" }
     pub fn readyState(self ∈ browser.XMLHttpRequest) (0..65535) { host expr "${self}.readyState" }
-    pub fn open(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool optional, username ∈ String optional, password ∈ String optional) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, ${password})" }
-    pub fn open_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, password ∈ String optional) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, null, ${password})" }
-    pub fn open_Bool_String(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ String, async ∈ Bool, username ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, null)" }
+    pub fn open(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ js.DOMString, async ∈ Bool optional, username ∈ js.DOMString optional, password ∈ js.DOMString optional) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, ${password})" }
+    pub fn open_Bool(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ js.DOMString, async ∈ Bool, password ∈ js.DOMString optional) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, null, ${password})" }
+    pub fn open_Bool_String(self ∈ browser.XMLHttpRequest, method ∈ String, url ∈ js.DOMString, async ∈ Bool, username ∈ js.DOMString) (result.Result((), js.Error)) throws { host stmt "${self}.open(${method}, ${url}, ${async}, ${username}, null)" }
     pub fn setRequestHeader(self ∈ browser.XMLHttpRequest, name ∈ String, value ∈ String) (result.Result((), js.Error)) throws { host stmt "${self}.setRequestHeader(${name}, ${value})" }
     pub fn timeout(self ∈ browser.XMLHttpRequest) (0..2^32-1) { host expr "${self}.timeout" }
     pub fn set_timeout(self ∈ browser.XMLHttpRequest, value ∈ 0..2^32-1) () { host stmt "${self}.timeout = ${value}" }
@@ -62,7 +62,7 @@ module browser/XMLHttpRequest {
     pub fn send_Ints(self ∈ browser.XMLHttpRequest, body ∈ Array(0..255)) () ensure body' == body { host stmt "${self}.send(${body})" }
     pub fn send_FormData(self ∈ browser.XMLHttpRequest, body ∈ browser.FormData) () { host stmt "${self}.send(${body})" }
     pub fn send_URLSearchParams(self ∈ browser.XMLHttpRequest, body ∈ browser.URLSearchParams) () { host stmt "${self}.send(${body})" }
-    pub fn send_String(self ∈ browser.XMLHttpRequest, body ∈ String) () { host stmt "${self}.send(${body})" }
+    pub fn send_String(self ∈ browser.XMLHttpRequest, body ∈ js.DOMString) () { host stmt "${self}.send(${body})" }
     pub fn send_null(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.send(null)" }
     pub fn abort(self ∈ browser.XMLHttpRequest) () { host stmt "${self}.abort()" }
     pub fn responseURL(self ∈ browser.XMLHttpRequest) (String) { host expr "${self}.responseURL" }
@@ -70,7 +70,7 @@ module browser/XMLHttpRequest {
     pub fn statusText(self ∈ browser.XMLHttpRequest) (String) { host expr "${self}.statusText" }
     pub fn getResponseHeader(self ∈ browser.XMLHttpRequest, name ∈ String) (Option(String)) { host expr "${self}.getResponseHeader(${name})" }
     pub fn getAllResponseHeaders(self ∈ browser.XMLHttpRequest) (String) { host expr "${self}.getAllResponseHeaders()" }
-    pub fn overrideMimeType(self ∈ browser.XMLHttpRequest, mime ∈ String) () { host stmt "${self}.overrideMimeType(${mime})" }
+    pub fn overrideMimeType(self ∈ browser.XMLHttpRequest, mime ∈ js.DOMString) () { host stmt "${self}.overrideMimeType(${mime})" }
     pub fn responseType(self ∈ browser.XMLHttpRequest) (browser.XMLHttpRequestResponseType) { host expr "${self}.responseType" }
     pub fn set_responseType(self ∈ browser.XMLHttpRequest, value ∈ browser.XMLHttpRequestResponseType) () { host stmt "${self}.responseType = ${value}" }
     pub fn response(self ∈ browser.XMLHttpRequest) (browser.Value) { host expr "${self}.response" }

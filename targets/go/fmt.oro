@@ -115,9 +115,9 @@ module go/fmt {
     }
 
     // ---------------------------------------------------------- to standard output
-    pub fn Print(a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Print(${a}...)" import "fmt" }
-    pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Println(${a}...)" import "fmt" }
-    pub fn Printf(format ∈ bytestring, a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ {
+    pub fn Print(a ∈ Array(go.Value)) () variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Print(${a}...)" import "fmt" }
+    pub fn Println(a ∈ Array(go.Value)) () variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Println(${a}...)" import "fmt" }
+    pub fn Printf(format ∈ bytestring, a ∈ Array(go.Value)) () variadic ensure a' == a && a' ↦ _ {
         host stmt "fmt.Printf(${format}, ${a}...)" import "fmt"
     }
 

@@ -1,4 +1,4 @@
 module browser/WEBGL_debug_shaders {
-    pub fn getTranslatedShaderSource(self ∈ browser.WEBGL_debug_shaders, shader ∈ browser.WebGLShader) (String) { host expr "${self}.getTranslatedShaderSource(${shader})" }
+    pub fn getTranslatedShaderSource(self ∈ browser.WEBGL_debug_shaders, shader ∈ browser.WebGLShader) (js.DOMString) { host expr "${self}.getTranslatedShaderSource(${shader})" }
 }
 

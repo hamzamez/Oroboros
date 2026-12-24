@@ -130,7 +130,7 @@ var PlantEntryParamUnseeded bool
 var PlantPairEntryAsWord bool
 
 func newPairs(tg *emit.Target, f *Func, fs []fact, sig *core.Sig) *pairs {
-	return &pairs{tg: tg, f: f, fs: fs, pair: map[V]bool{}, halves: map[V][2]V{}, kon: map[V]*big.Int{},
+	return &pairs{tg: tg, f: f, fs: fs, lists: listsOfAny(tg, f), pair: map[V]bool{}, halves: map[V][2]V{}, kon: map[V]*big.Int{},
 		sub: map[V]V{}, def: map[V]*Stmt{}, nv: f.NV(),
 		// a header that states its result: an unstated one claims nothing
 		// (ADR 0062 item 8), so its type is typing's and no declared set
@@ -324,6 +324,7 @@ var (
 )
 
 type pairs struct {
+	lists  map[V]bool
 	tg     *emit.Target
 	f      *Func
 	fs     []fact
@@ -1023,7 +1024,12 @@ func (p *pairs) stmt(s *Stmt, region func(r *Region, yield, brk, cont []bool, fn
 		return
 	}
 	if !s.Op.IsArith() || len(s.Res) != 1 {
+		atAny := s.Op == OArray && p.lists[s.Res[0]]
 		for j := range s.Args {
+			if h, ok := p.halves[p.get(s.Args[j])]; ok && atAny {
+				s.Args[j] = p.box(h)
+				continue
+			}
 			s.Args[j] = p.arg(s.Args[j])
 		}
 		p.out = append(p.out, *s)
@@ -1111,21 +1117,26 @@ func (p *pairs) call(s *Stmt) {
 			s.Args[j] = a
 			continue
 		}
-		if j < len(q.Args) && (q.Args[j] == "any" || q.Args[j] == "Any" || q.Kind == "stmt" && q.Args[j] == "") {
-			box, found := p.tg.Prims.Get("pair-box")
-			if !found {
-				p.fail("target %s declares no pair-box for a pair at a host's argument", p.tg.Name)
-				return
-			}
-			v := p.fresh()
-			p.f.Types[v] = box.Result
-			p.out = append(p.out, Stmt{Op: OCall, Name: "pair-box", Args: []V{h[0], h[1]}, Res: []V{v}})
-			s.Args[j] = v
+		if atAny(q, j) {
+			s.Args[j] = p.box(h)
 			continue
 		}
 		s.Args[j] = p.toS(h[0], h[1])
 	}
 	p.out = append(p.out, *s)
+}
+
+// box is a pair at a host's any, its decimal string.
+func (p *pairs) box(h [2]V) V {
+	v := p.fresh()
+	box, found := p.tg.Prims.Get("pair-box")
+	if !found {
+		p.fail("target %s declares no pair-box for a pair at a host's argument", p.tg.Name)
+		return v
+	}
+	p.f.Types[v] = box.Result
+	p.out = append(p.out, Stmt{Op: OCall, Name: "pair-box", Args: []V{h[0], h[1]}, Res: []V{v}})
+	return v
 }
 
 // PlantPairDecimalOfTheWord renders a pair by the word's decimal, as before: `decimal` of a residue is refused on the browser

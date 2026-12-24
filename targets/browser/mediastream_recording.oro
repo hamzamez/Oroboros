@@ -11,7 +11,7 @@ module browser/BitrateMode {
 }
 
 module browser/BlobEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.BlobEventInit) (browser.BlobEvent) { host expr "new BlobEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.BlobEventInit) (browser.BlobEvent) { host expr "new BlobEvent(${type}, ${eventInitDict})" }
     pub fn data(self ∈ browser.BlobEvent) (browser.Blob) { host expr "${self}.data" }
     pub fn timecode(self ∈ browser.BlobEvent) (F64) { host expr "${self}.timecode" }
 }
@@ -29,7 +29,7 @@ module browser/MediaRecorder {
     pub fn new(stream ∈ browser.MediaStream) (browser.MediaRecorder) { host expr "new MediaRecorder(${stream})" }
     pub fn new2(stream ∈ browser.MediaStream, options ∈ browser.MediaRecorderOptions) (result.Result(browser.MediaRecorder, js.Error)) throws { host expr "new MediaRecorder(${stream}, ${options})" }
     pub fn stream(self ∈ browser.MediaRecorder) (browser.MediaStream) { host expr "${self}.stream" }
-    pub fn mimeType(self ∈ browser.MediaRecorder) (String) { host expr "${self}.mimeType" }
+    pub fn mimeType(self ∈ browser.MediaRecorder) (js.DOMString) { host expr "${self}.mimeType" }
     pub fn state(self ∈ browser.MediaRecorder) (browser.RecordingState) { host expr "${self}.state" }
     pub fn set_onstart(self ∈ browser.MediaRecorder, value ∈ fn(ev ∈ browser.Event) () ordered) () { host stmt "${self}.onstart = ${value}" }
     pub fn set_onstart_null(self ∈ browser.MediaRecorder) () { host stmt "${self}.onstart = null" }
@@ -50,13 +50,13 @@ module browser/MediaRecorder {
     pub fn pause(self ∈ browser.MediaRecorder) () { host stmt "${self}.pause()" }
     pub fn resume(self ∈ browser.MediaRecorder) () { host stmt "${self}.resume()" }
     pub fn requestData(self ∈ browser.MediaRecorder) () { host stmt "${self}.requestData()" }
-    pub fn isTypeSupported(type ∈ String) (Bool) { host expr "MediaRecorder.isTypeSupported(${type})" }
+    pub fn isTypeSupported(type ∈ js.DOMString) (Bool) { host expr "MediaRecorder.isTypeSupported(${type})" }
 }
 
 module browser/MediaRecorderOptions {
     pub fn new() (browser.MediaRecorderOptions) { host expr "({})" }
-    pub fn mimeType(self ∈ browser.MediaRecorderOptions) (Option(String)) { host expr "(${self}.mimeType ?? null)" }
-    pub fn set_mimeType(self ∈ browser.MediaRecorderOptions, value ∈ String) () { host stmt "${self}.mimeType = ${value}" }
+    pub fn mimeType(self ∈ browser.MediaRecorderOptions) (Option(js.DOMString)) { host expr "(${self}.mimeType ?? null)" }
+    pub fn set_mimeType(self ∈ browser.MediaRecorderOptions, value ∈ js.DOMString) () { host stmt "${self}.mimeType = ${value}" }
     pub fn audioBitsPerSecond(self ∈ browser.MediaRecorderOptions) (Option(0..2^32-1)) { host expr "(${self}.audioBitsPerSecond ?? null)" }
     pub fn set_audioBitsPerSecond(self ∈ browser.MediaRecorderOptions, value ∈ 0..2^32-1) () { host stmt "${self}.audioBitsPerSecond = ${value}" }
     pub fn videoBitsPerSecond(self ∈ browser.MediaRecorderOptions) (Option(0..2^32-1)) { host expr "(${self}.videoBitsPerSecond ?? null)" }

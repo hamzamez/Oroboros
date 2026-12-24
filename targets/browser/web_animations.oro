@@ -17,8 +17,8 @@ module browser/Animation {
     pub fn new(effect ∈ browser.AnimationEffect optional, timeline ∈ browser.AnimationTimeline optional) (browser.Animation) { host expr "new Animation(${effect}, ${timeline})" }
     pub fn new_null(timeline ∈ browser.AnimationTimeline optional) (browser.Animation) { host expr "new Animation(null, ${timeline})" }
     pub fn new_AnimationEffect(effect ∈ browser.AnimationEffect) (browser.Animation) { host expr "new Animation(${effect}, null)" }
-    pub fn id(self ∈ browser.Animation) (String) { host expr "${self}.id" }
-    pub fn set_id(self ∈ browser.Animation, value ∈ String) () { host stmt "${self}.id = ${value}" }
+    pub fn id(self ∈ browser.Animation) (js.DOMString) { host expr "${self}.id" }
+    pub fn set_id(self ∈ browser.Animation, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
     pub fn effect(self ∈ browser.Animation) (Option(browser.AnimationEffect)) { host expr "${self}.effect" }
     pub fn set_effect(self ∈ browser.Animation, value ∈ browser.AnimationEffect) () { host stmt "${self}.effect = ${value}" }
     pub fn set_effect_null(self ∈ browser.Animation) () { host stmt "${self}.effect = null" }
@@ -129,7 +129,7 @@ module browser/EffectTiming {
     pub fn duration(self ∈ browser.EffectTiming) (Option(browser.Value)) { host expr "(${self}.duration ?? null)" }
     pub fn set_duration(self ∈ browser.EffectTiming, value ∈ js.number) () { host stmt "${self}.duration = ${value}" }
     pub fn set_duration_CSSNumericValue(self ∈ browser.EffectTiming, value ∈ browser.CSSNumericValue) () { host stmt "${self}.duration = ${value}" }
-    pub fn set_duration_String(self ∈ browser.EffectTiming, value ∈ String) () { host stmt "${self}.duration = ${value}" }
+    pub fn set_duration_String(self ∈ browser.EffectTiming, value ∈ js.DOMString) () { host stmt "${self}.duration = ${value}" }
     pub fn fill(self ∈ browser.EffectTiming) (Option(browser.FillMode)) { host expr "(${self}.fill ?? null)" }
     pub fn set_fill(self ∈ browser.EffectTiming, value ∈ browser.FillMode) () { host stmt "${self}.fill = ${value}" }
     pub fn iterationStart(self ∈ browser.EffectTiming) (Option(F64)) { host expr "(${self}.iterationStart ?? null)" }
@@ -138,8 +138,8 @@ module browser/EffectTiming {
     pub fn set_iterations(self ∈ browser.EffectTiming, value ∈ js.number) () { host stmt "${self}.iterations = ${value}" }
     pub fn direction(self ∈ browser.EffectTiming) (Option(browser.PlaybackDirection)) { host expr "(${self}.direction ?? null)" }
     pub fn set_direction(self ∈ browser.EffectTiming, value ∈ browser.PlaybackDirection) () { host stmt "${self}.direction = ${value}" }
-    pub fn easing(self ∈ browser.EffectTiming) (Option(String)) { host expr "(${self}.easing ?? null)" }
-    pub fn set_easing(self ∈ browser.EffectTiming, value ∈ String) () { host stmt "${self}.easing = ${value}" }
+    pub fn easing(self ∈ browser.EffectTiming) (Option(js.DOMString)) { host expr "(${self}.easing ?? null)" }
+    pub fn set_easing(self ∈ browser.EffectTiming, value ∈ js.DOMString) () { host stmt "${self}.easing = ${value}" }
 }
 
 module browser/FillMode {
@@ -162,14 +162,14 @@ module browser/KeyframeAnimationOptions {
     pub fn set_rangeStart(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.TimelineRangeOffset) () { host stmt "${self}.rangeStart = ${value}" }
     pub fn set_rangeStart_CSSNumericValue(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.CSSNumericValue) () { host stmt "${self}.rangeStart = ${value}" }
     pub fn set_rangeStart_CSSKeywordValue(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.CSSKeywordValue) () { host stmt "${self}.rangeStart = ${value}" }
-    pub fn set_rangeStart_String(self ∈ browser.KeyframeAnimationOptions, value ∈ String) () { host stmt "${self}.rangeStart = ${value}" }
+    pub fn set_rangeStart_String(self ∈ browser.KeyframeAnimationOptions, value ∈ js.DOMString) () { host stmt "${self}.rangeStart = ${value}" }
     pub fn rangeEnd(self ∈ browser.KeyframeAnimationOptions) (Option(browser.Value)) { host expr "(${self}.rangeEnd ?? null)" }
     pub fn set_rangeEnd(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.TimelineRangeOffset) () { host stmt "${self}.rangeEnd = ${value}" }
     pub fn set_rangeEnd_CSSNumericValue(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.CSSNumericValue) () { host stmt "${self}.rangeEnd = ${value}" }
     pub fn set_rangeEnd_CSSKeywordValue(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.CSSKeywordValue) () { host stmt "${self}.rangeEnd = ${value}" }
-    pub fn set_rangeEnd_String(self ∈ browser.KeyframeAnimationOptions, value ∈ String) () { host stmt "${self}.rangeEnd = ${value}" }
-    pub fn id(self ∈ browser.KeyframeAnimationOptions) (Option(String)) { host expr "(${self}.id ?? null)" }
-    pub fn set_id(self ∈ browser.KeyframeAnimationOptions, value ∈ String) () { host stmt "${self}.id = ${value}" }
+    pub fn set_rangeEnd_String(self ∈ browser.KeyframeAnimationOptions, value ∈ js.DOMString) () { host stmt "${self}.rangeEnd = ${value}" }
+    pub fn id(self ∈ browser.KeyframeAnimationOptions) (Option(js.DOMString)) { host expr "(${self}.id ?? null)" }
+    pub fn set_id(self ∈ browser.KeyframeAnimationOptions, value ∈ js.DOMString) () { host stmt "${self}.id = ${value}" }
     pub fn timeline(self ∈ browser.KeyframeAnimationOptions) (Option(browser.AnimationTimeline)) { host expr "(${self}.timeline ?? null)" }
     pub fn set_timeline(self ∈ browser.KeyframeAnimationOptions, value ∈ browser.AnimationTimeline) () { host stmt "${self}.timeline = ${value}" }
     pub fn set_timeline_null(self ∈ browser.KeyframeAnimationOptions) () { host stmt "${self}.timeline = null" }
@@ -186,8 +186,8 @@ module browser/KeyframeEffect {
     pub fn target(self ∈ browser.KeyframeEffect) (Option(browser.Element)) { host expr "${self}.target" }
     pub fn set_target(self ∈ browser.KeyframeEffect, value ∈ browser.Element) () { host stmt "${self}.target = ${value}" }
     pub fn set_target_null(self ∈ browser.KeyframeEffect) () { host stmt "${self}.target = null" }
-    pub fn pseudoElement(self ∈ browser.KeyframeEffect) (Option(String)) { host expr "${self}.pseudoElement" }
-    pub fn set_pseudoElement(self ∈ browser.KeyframeEffect, value ∈ String) () { host stmt "${self}.pseudoElement = ${value}" }
+    pub fn pseudoElement(self ∈ browser.KeyframeEffect) (Option(js.DOMString)) { host expr "${self}.pseudoElement" }
+    pub fn set_pseudoElement(self ∈ browser.KeyframeEffect, value ∈ js.DOMString) () { host stmt "${self}.pseudoElement = ${value}" }
     pub fn set_pseudoElement_null(self ∈ browser.KeyframeEffect) () { host stmt "${self}.pseudoElement = null" }
     pub fn composite(self ∈ browser.KeyframeEffect) (browser.CompositeOperation) { host expr "${self}.composite" }
     pub fn set_composite(self ∈ browser.KeyframeEffect, value ∈ browser.CompositeOperation) () { host stmt "${self}.composite = ${value}" }
@@ -202,8 +202,8 @@ module browser/KeyframeEffectOptions {
     pub fn set_iterationComposite(self ∈ browser.KeyframeEffectOptions, value ∈ browser.IterationCompositeOperation) () { host stmt "${self}.iterationComposite = ${value}" }
     pub fn composite(self ∈ browser.KeyframeEffectOptions) (Option(browser.CompositeOperation)) { host expr "(${self}.composite ?? null)" }
     pub fn set_composite(self ∈ browser.KeyframeEffectOptions, value ∈ browser.CompositeOperation) () { host stmt "${self}.composite = ${value}" }
-    pub fn pseudoElement(self ∈ browser.KeyframeEffectOptions) (Option(String)) { host expr "(${self}.pseudoElement ?? null)" }
-    pub fn set_pseudoElement(self ∈ browser.KeyframeEffectOptions, value ∈ String) () { host stmt "${self}.pseudoElement = ${value}" }
+    pub fn pseudoElement(self ∈ browser.KeyframeEffectOptions) (Option(js.DOMString)) { host expr "(${self}.pseudoElement ?? null)" }
+    pub fn set_pseudoElement(self ∈ browser.KeyframeEffectOptions, value ∈ js.DOMString) () { host stmt "${self}.pseudoElement = ${value}" }
     pub fn set_pseudoElement_null(self ∈ browser.KeyframeEffectOptions) () { host stmt "${self}.pseudoElement = null" }
 }
 
@@ -223,11 +223,11 @@ module browser/OptionalEffectTiming {
     pub fn set_iterations(self ∈ browser.OptionalEffectTiming, value ∈ js.number) () { host stmt "${self}.iterations = ${value}" }
     pub fn duration(self ∈ browser.OptionalEffectTiming) (Option(browser.Value)) { host expr "(${self}.duration ?? null)" }
     pub fn set_duration(self ∈ browser.OptionalEffectTiming, value ∈ js.number) () { host stmt "${self}.duration = ${value}" }
-    pub fn set_duration_String(self ∈ browser.OptionalEffectTiming, value ∈ String) () { host stmt "${self}.duration = ${value}" }
+    pub fn set_duration_String(self ∈ browser.OptionalEffectTiming, value ∈ js.DOMString) () { host stmt "${self}.duration = ${value}" }
     pub fn direction(self ∈ browser.OptionalEffectTiming) (Option(browser.PlaybackDirection)) { host expr "(${self}.direction ?? null)" }
     pub fn set_direction(self ∈ browser.OptionalEffectTiming, value ∈ browser.PlaybackDirection) () { host stmt "${self}.direction = ${value}" }
-    pub fn easing(self ∈ browser.OptionalEffectTiming) (Option(String)) { host expr "(${self}.easing ?? null)" }
-    pub fn set_easing(self ∈ browser.OptionalEffectTiming, value ∈ String) () { host stmt "${self}.easing = ${value}" }
+    pub fn easing(self ∈ browser.OptionalEffectTiming) (Option(js.DOMString)) { host expr "(${self}.easing ?? null)" }
+    pub fn set_easing(self ∈ browser.OptionalEffectTiming, value ∈ js.DOMString) () { host stmt "${self}.easing = ${value}" }
 }
 
 module browser/PlaybackDirection {

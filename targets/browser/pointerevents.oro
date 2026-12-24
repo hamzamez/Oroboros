@@ -13,7 +13,7 @@ module browser/MouseEvent {
     pub fn y(self ∈ browser.MouseEvent) (F64) { host expr "${self}.y" }
     pub fn offsetX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.offsetX" }
     pub fn offsetY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.offsetY" }
-    pub fn new(type ∈ String, eventInitDict ∈ browser.MouseEventInit optional) (browser.MouseEvent) { host expr "new MouseEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.MouseEventInit optional) (browser.MouseEvent) { host expr "new MouseEvent(${type}, ${eventInitDict})" }
     pub fn screenX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.screenX" }
     pub fn screenY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.screenY" }
     pub fn clientX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.clientX" }
@@ -27,10 +27,10 @@ module browser/MouseEvent {
     pub fn button(self ∈ browser.MouseEvent) (-32768..32767) { host expr "${self}.button" }
     pub fn buttons(self ∈ browser.MouseEvent) (0..65535) { host expr "${self}.buttons" }
     pub fn relatedTarget(self ∈ browser.MouseEvent) (Option(browser.EventTarget)) { host expr "${self}.relatedTarget" }
-    pub fn getModifierState(self ∈ browser.MouseEvent, keyArg ∈ String) (Bool) { host expr "${self}.getModifierState(${keyArg})" }
-    pub fn initMouseEvent(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, detailArg ∈ -2^31..2^31-1 optional, screenXArg ∈ -2^31..2^31-1 optional, screenYArg ∈ -2^31..2^31-1 optional, clientXArg ∈ -2^31..2^31-1 optional, clientYArg ∈ -2^31..2^31-1 optional, ctrlKeyArg ∈ Bool optional, altKeyArg ∈ Bool optional, shiftKeyArg ∈ Bool optional, metaKeyArg ∈ Bool optional, buttonArg ∈ -32768..32767 optional, relatedTargetArg ∈ browser.EventTarget optional) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, ${relatedTargetArg})" }
-    pub fn initMouseEvent_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1 optional, screenXArg ∈ -2^31..2^31-1 optional, screenYArg ∈ -2^31..2^31-1 optional, clientXArg ∈ -2^31..2^31-1 optional, clientYArg ∈ -2^31..2^31-1 optional, ctrlKeyArg ∈ Bool optional, altKeyArg ∈ Bool optional, shiftKeyArg ∈ Bool optional, metaKeyArg ∈ Bool optional, buttonArg ∈ -32768..32767 optional, relatedTargetArg ∈ browser.EventTarget optional) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, ${relatedTargetArg})" }
-    pub fn initMouseEvent_Bool_Bool(self ∈ browser.MouseEvent, typeArg ∈ String, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool, buttonArg ∈ -32768..32767) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, null)" }
+    pub fn getModifierState(self ∈ browser.MouseEvent, keyArg ∈ js.DOMString) (Bool) { host expr "${self}.getModifierState(${keyArg})" }
+    pub fn initMouseEvent(self ∈ browser.MouseEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool optional, cancelableArg ∈ Bool optional, viewArg ∈ browser.Window optional, detailArg ∈ -2^31..2^31-1 optional, screenXArg ∈ -2^31..2^31-1 optional, screenYArg ∈ -2^31..2^31-1 optional, clientXArg ∈ -2^31..2^31-1 optional, clientYArg ∈ -2^31..2^31-1 optional, ctrlKeyArg ∈ Bool optional, altKeyArg ∈ Bool optional, shiftKeyArg ∈ Bool optional, metaKeyArg ∈ Bool optional, buttonArg ∈ -32768..32767 optional, relatedTargetArg ∈ browser.EventTarget optional) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, ${relatedTargetArg})" }
+    pub fn initMouseEvent_Bool(self ∈ browser.MouseEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool, cancelableArg ∈ Bool, detailArg ∈ -2^31..2^31-1 optional, screenXArg ∈ -2^31..2^31-1 optional, screenYArg ∈ -2^31..2^31-1 optional, clientXArg ∈ -2^31..2^31-1 optional, clientYArg ∈ -2^31..2^31-1 optional, ctrlKeyArg ∈ Bool optional, altKeyArg ∈ Bool optional, shiftKeyArg ∈ Bool optional, metaKeyArg ∈ Bool optional, buttonArg ∈ -32768..32767 optional, relatedTargetArg ∈ browser.EventTarget optional) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, null, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, ${relatedTargetArg})" }
+    pub fn initMouseEvent_Bool_Bool(self ∈ browser.MouseEvent, typeArg ∈ js.DOMString, bubblesArg ∈ Bool, cancelableArg ∈ Bool, viewArg ∈ browser.Window, detailArg ∈ -2^31..2^31-1, screenXArg ∈ -2^31..2^31-1, screenYArg ∈ -2^31..2^31-1, clientXArg ∈ -2^31..2^31-1, clientYArg ∈ -2^31..2^31-1, ctrlKeyArg ∈ Bool, altKeyArg ∈ Bool, shiftKeyArg ∈ Bool, metaKeyArg ∈ Bool, buttonArg ∈ -32768..32767) () { host stmt "${self}.initMouseEvent(${typeArg}, ${bubblesArg}, ${cancelableArg}, ${viewArg}, ${detailArg}, ${screenXArg}, ${screenYArg}, ${clientXArg}, ${clientYArg}, ${ctrlKeyArg}, ${altKeyArg}, ${shiftKeyArg}, ${metaKeyArg}, ${buttonArg}, null)" }
     pub fn movementX(self ∈ browser.MouseEvent) (F64) { host expr "${self}.movementX" }
     pub fn movementY(self ∈ browser.MouseEvent) (F64) { host expr "${self}.movementY" }
 }
@@ -60,7 +60,7 @@ module browser/MouseEventInit {
 
 module browser/PointerEvent {
     use result
-    pub fn new(type ∈ String, eventInitDict ∈ browser.PointerEventInit optional) (browser.PointerEvent) { host expr "new PointerEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.PointerEventInit optional) (browser.PointerEvent) { host expr "new PointerEvent(${type}, ${eventInitDict})" }
     pub fn pointerId(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.pointerId" }
     pub fn width(self ∈ browser.PointerEvent) (F64) { host expr "${self}.width" }
     pub fn height(self ∈ browser.PointerEvent) (F64) { host expr "${self}.height" }
@@ -71,7 +71,7 @@ module browser/PointerEvent {
     pub fn twist(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.twist" }
     pub fn altitudeAngle(self ∈ browser.PointerEvent) (F64) { host expr "${self}.altitudeAngle" }
     pub fn azimuthAngle(self ∈ browser.PointerEvent) (F64) { host expr "${self}.azimuthAngle" }
-    pub fn pointerType(self ∈ browser.PointerEvent) (String) { host expr "${self}.pointerType" }
+    pub fn pointerType(self ∈ browser.PointerEvent) (js.DOMString) { host expr "${self}.pointerType" }
     pub fn isPrimary(self ∈ browser.PointerEvent) (Bool) { host expr "${self}.isPrimary" }
     pub fn persistentDeviceId(self ∈ browser.PointerEvent) (-2^31..2^31-1) { host expr "${self}.persistentDeviceId" }
     pub fn getCoalescedEvents(self ∈ browser.PointerEvent) (r ∈ result.Result(Array(browser.PointerEvent), js.Error)) throws ensure r ↦ _ { host expr "${self}.getCoalescedEvents()" }
@@ -100,8 +100,8 @@ module browser/PointerEventInit {
     pub fn set_altitudeAngle(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.altitudeAngle = ${value}" }
     pub fn azimuthAngle(self ∈ browser.PointerEventInit) (Option(F64)) { host expr "(${self}.azimuthAngle ?? null)" }
     pub fn set_azimuthAngle(self ∈ browser.PointerEventInit, value ∈ F64) () { host stmt "${self}.azimuthAngle = ${value}" }
-    pub fn pointerType(self ∈ browser.PointerEventInit) (Option(String)) { host expr "(${self}.pointerType ?? null)" }
-    pub fn set_pointerType(self ∈ browser.PointerEventInit, value ∈ String) () { host stmt "${self}.pointerType = ${value}" }
+    pub fn pointerType(self ∈ browser.PointerEventInit) (Option(js.DOMString)) { host expr "(${self}.pointerType ?? null)" }
+    pub fn set_pointerType(self ∈ browser.PointerEventInit, value ∈ js.DOMString) () { host stmt "${self}.pointerType = ${value}" }
     pub fn isPrimary(self ∈ browser.PointerEventInit) (Option(Bool)) { host expr "(${self}.isPrimary ?? null)" }
     pub fn set_isPrimary(self ∈ browser.PointerEventInit, value ∈ Bool) () { host stmt "${self}.isPrimary = ${value}" }
     pub fn coalescedEvents(self ∈ browser.PointerEventInit) (r ∈ Option(Array(browser.PointerEvent))) ensure r ↦ _ { host expr "(${self}.coalescedEvents ?? null)" }
@@ -111,7 +111,7 @@ module browser/PointerEventInit {
 }
 
 module browser/WheelEvent {
-    pub fn new(type ∈ String, eventInitDict ∈ browser.WheelEventInit optional) (browser.WheelEvent) { host expr "new WheelEvent(${type}, ${eventInitDict})" }
+    pub fn new(type ∈ js.DOMString, eventInitDict ∈ browser.WheelEventInit optional) (browser.WheelEvent) { host expr "new WheelEvent(${type}, ${eventInitDict})" }
     pub fn DOM_DELTA_PIXEL() (0x00..0x00) pure { host expr "WheelEvent.DOM_DELTA_PIXEL" }
     pub fn DOM_DELTA_LINE() (0x01..0x01) pure { host expr "WheelEvent.DOM_DELTA_LINE" }
     pub fn DOM_DELTA_PAGE() (0x02..0x02) pure { host expr "WheelEvent.DOM_DELTA_PAGE" }

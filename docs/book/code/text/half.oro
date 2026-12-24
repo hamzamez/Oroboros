@@ -1,0 +1,9 @@
+use io
+use js
+use js/String
+
+export fn main() {
+    s = String.slice("\u{1F600}!", 0, 1)
+    ignore(io.print_line(if js.valid(s) { "a text" } else { "no text" }))
+    ignore(io.print_line(js.text(s) ++ js.text(String.toUpperCase("abc"))))
+}

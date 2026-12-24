@@ -1,4 +1,4 @@
 module browser/WEBGL_compressed_texture_astc {
-    pub fn getSupportedProfiles(self ∈ browser.WEBGL_compressed_texture_astc) (r ∈ Array(String)) ensure r ↦ _ { host expr "${self}.getSupportedProfiles()" }
+    pub fn getSupportedProfiles(self ∈ browser.WEBGL_compressed_texture_astc) (r ∈ Array(js.DOMString)) ensure r ↦ _ { host expr "${self}.getSupportedProfiles()" }
 }
 

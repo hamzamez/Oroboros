@@ -58,17 +58,26 @@ document.body.append(log.join(";") + "|")`
 	has(t, inChrome(t, "drawer", script, nil), "-200t;-200t;-200t;-110f;0f;-200t;-85f;0f;0f;0f;-105f;-200t;0f;true;0f;false;-200t;true|")
 }
 
-// A LIST THAT GROWS AS IT IS SCROLLED (examples/page/feed.oro): as many lines as the page has room for and no more, more when its end is scrolled to, and an end. The page's own time stops while it waits for the
-// server, and a frame is drawn in the machine's: a frame is waited for so.
+// A LIST THAT GROWS AS IT IS SCROLLED (examples/page/feed.oro): as many lines as the page has room for and no more, more when its end is scrolled to, and an end. A frame is drawn in the machine's
+// time and not in the page's, which Chrome hurries once the page is loaded: an image that does not come holds the load until the page has seen what it waits for.
 func TestFeedInABrowser(t *testing.T) {
 	t.Parallel()
-	const script = `const many = () => document.querySelectorAll("#list li").length, log = [];
-const settled = () => fetch("/frames");
-await settled(); log.push(many());
-for (let k = 0; k < 6; k++) { scrollTo(0, document.documentElement.scrollHeight); await settled(); log.push(many()); }
-document.body.append(log.join(";") + "|" + document.querySelector("#list li:last-child").textContent + "|")`
-	frames := map[string]http.HandlerFunc{"/frames": func(http.ResponseWriter, *http.Request) { time.Sleep(300 * time.Millisecond) }}
-	has(t, inChrome(t, "feed", script, frames), "30;60;90;100;100;100;100|line 100|", ">no more<")
+	const script = `const many = () => document.querySelectorAll("#list li").length, log = [], hold = new Image();
+hold.src = "/hold"; document.body.append(hold);
+const frames = async n => { for (; n > 0; n--) { await new Promise(requestAnimationFrame); if (many() != log.at(-1)) log.push(many()); } };
+await frames(10);
+const still = many();
+for (let k = 0; k < 6; k++) { scrollTo(0, document.documentElement.scrollHeight); await frames(5); }
+document.body.append("counts " + still + ":" + log.filter(n => n).join(";") + "|" + document.querySelector("#list li:last-child").textContent + "|");
+fetch("/done")`
+	done := make(chan struct{})
+	held := map[string]http.HandlerFunc{"/done": func(http.ResponseWriter, *http.Request) { close(done) }, "/hold": func(http.ResponseWriter, *http.Request) {
+		select {
+		case <-done:
+		case <-time.After(15 * time.Second):
+		}
+	}}
+	has(t, inChrome(t, "feed", script, held), "counts 30:30;60;90;100|line 100|", ">no more<")
 }
 
 // WORDS MARKED IN A PAGE (examples/page/words.oro): each place a word stands, whatever its case and its element, twice in one text as well; a word cut in two by an element is not found; and the page is as it was when nothing is asked.

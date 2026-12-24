@@ -31,7 +31,7 @@ func WriteEvidence(dir, targets string) error {
 		return err
 	}
 	// the constants of the headers a program calls a function of, those a person wrote, and winerror.h's, which are what GetLastError answers
-	claims, err := ReadClaims(filepath.Join(dir, "prose.tsv"))
+	claims, err := ReadClaims(dir)
 	if err != nil {
 		return err
 	}
@@ -56,7 +56,7 @@ func WriteEvidence(dir, targets string) error {
 	rows = append(rows, consts...)
 	old, _ := filepath.Glob(filepath.Join(dir, "*.tsv"))
 	for _, f := range old {
-		if filepath.Base(f) != "prose.tsv" {
+		if !strings.HasPrefix(filepath.Base(f), "prose") {
 			os.Remove(f)
 		}
 	}
@@ -102,7 +102,7 @@ func DraftOf(dir, targets string) (*Model, map[string]string, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	claims, err := ReadClaims(filepath.Join(dir, "prose.tsv"))
+	claims, err := ReadClaims(dir)
 	if err != nil {
 		return nil, nil, err
 	}

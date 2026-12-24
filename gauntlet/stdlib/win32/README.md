@@ -7,7 +7,7 @@
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why |
 | `unlinked.tsv` | what a header declares and no import library has |
 
 A fact is `dll=kernel32`; `x86=8`, the bytes of its arguments by the 32-bit import library's `_F@8`, or `c` where the name says none; `x86=none`, that i686 has no such function, `ptr`, an integer of a pointer's width, `differs`, a type whose text is another there; `pack=8/1`, the packing on each triple; `no=…`, why no DLL is known.

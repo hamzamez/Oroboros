@@ -33,7 +33,7 @@ func draftDiffers(t *testing.T, change func([]winhdr.Row), read func(string) ([]
 	if change != nil {
 		change(rows)
 	}
-	claims, err := winhdr.ReadClaims(filepath.Join(win32Dir(), "prose.tsv"))
+	claims, err := winhdr.ReadClaims(win32Dir())
 	if err != nil {
 		t.Fatal(err)
 	}

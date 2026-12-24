@@ -901,8 +901,24 @@ var (
 	reCall   = regexp.MustCompile(`\bcall (\w+)`)
 )
 
-// ReadClaims reads prose.tsv.
-func ReadClaims(path string) ([]Claim, error) {
+// ReadClaims reads a folder's prose.tsv and what is beside it, prose_*.tsv.
+func ReadClaims(dir string) ([]Claim, error) {
+	fs, err := filepath.Glob(filepath.Join(dir, "prose*.tsv"))
+	if err != nil || len(fs) == 0 {
+		return nil, fmt.Errorf("%s has no prose.tsv: %v", dir, err)
+	}
+	var all []Claim
+	for _, f := range fs {
+		cs, err := readClaims(f)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, cs...)
+	}
+	return all, nil
+}
+
+func readClaims(path string) ([]Claim, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err

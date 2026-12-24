@@ -75,7 +75,7 @@ func ReadRows(dir string) ([]Row, error) {
 	var out []Row
 	for _, f := range fs {
 		h := strings.TrimSuffix(filepath.Base(f), ".tsv")
-		if h == "prose" || h == "unlinked" {
+		if strings.HasPrefix(h, "prose") || h == "unlinked" {
 			continue
 		}
 		b, err := os.ReadFile(f)

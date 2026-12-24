@@ -77,7 +77,7 @@ func (m *Model) Draft() {
 		first = append(first, r)
 	}
 	m.draftAll(first)
-	// THE W OF AN A THAT IS DECLARED says nothing more, but in gdi32, whose A functions do not take the UTF-8 a program's manifest promises (ADR 0091), and where a person read that the A form is not enough
+	// THE W OF AN A THAT IS DECLARED says nothing more, but in gdi32, whose A functions do not take the UTF-8 a program's manifest promises (ADR 0091)
 	done := map[string]bool{}
 	for mod, h := range m.Hand {
 		for f := range h.Fns {
@@ -91,8 +91,7 @@ func (m *Model) Draft() {
 	}
 	var alone []Row
 	for _, r := range twins {
-		_, asked := m.claim(r.Header+"."+r.Name, "wide")
-		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !asked && !(r.Facts["dll"] == "gdi32" && strings.Contains(r.Text, "STR ")) {
+		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !(r.Facts["dll"] == "gdi32" && strings.Contains(r.Text, "STR ")) {
 			m.left[r.Header][r.Name] = whyTwin
 			continue
 		}

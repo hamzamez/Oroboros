@@ -45,7 +45,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | a union with no member of the whole size, or with members of which none may be an address | its bytes, `u[n]`; where a member may be an address, a record given is left out |
 | a struct | a record and its layout, `repr T c(…)`; its size is no label where a person says which field it is; a union is read as its member of the whole size, an integer first |
 | a handle answered | `Option(HANDLE)`, `niche NULL`, but where a page says `INVALID_HANDLE_VALUE`, `niche -1` |
-| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8); `FW` too where a claim `wide` says why, as GDI's, whose A reads the system's code page and not the program's |
+| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8); and `FW` too of gdi32's, whose `FA` reads the system's code page and not the program's |
 | a `#define` that is an integer constant, an enumerator | a constant, where a function of the header is drafted, and `winerror.h`'s; clang says which are and what each is, and one of two values on two triples is left out |
 
 What SAL does not say is not guessed: the function is left out, in a comment line below its module, with why.
@@ -57,7 +57,7 @@ And since the third stage: `is P S`, SAL `S` in place of what the header says of
 declared. `host`, `fixed` and `left` leave a function out. `address F`, a record's integer field `F` holds an address, so the record does; `number P`, an address the host asks a process about and checks itself, given as `basetsd.ULONG_PTR`;
 `word`, a type the 32-bit header spells with a `#define`, of a pointer's width; `ordered`, a function's calls come one after another, and `ctx #k`, its context by its place.
 
-And since the fourth: `wide`, the W form is drafted though the A is; `within P`, a text the host writes over with no size said: a person read that what it writes is no longer than what it was given. `text` of a text in UTF-16 is `Option(winnt.HostWide)`, read by `stringapiset.read`.
+And since the fourth: `within P`, a text the host writes over with no size said: a person read that what it writes is no longer than what it was given. `text` of a text in UTF-16 is `Option(winnt.HostWide)`, read by `stringapiset.read`.
 
 Four questions the header does not answer, each of which let the host read past what it was given until it was asked: is a record the first field of another in the SDK (`head`); does an integer hold an address (`address`); does another argument, a flag or a field, say that there is more (`where`, `size`); does a function write what its header says it reads (`is`: `FindMimeFromData` puts a zero over the last byte and takes it back, and a table that is a constant is in memory nobody may write).
 

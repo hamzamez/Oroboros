@@ -145,7 +145,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 	cases := []struct {
 		mod, fn, says string // what its line says, or its reason
 		planted       string // and what it says once the fault is planted
-		claim         string // the claim taken away,
+		claim         string // the claim taken away, or every claim of its name,
 		from, to      string // or what is changed in its row
 	}{
 		{"synchapi", "InitializeSRWLock", "neither moved nor copied", "pub fn", "winnt.RTL_SRWLOCK", "", ""},
@@ -159,20 +159,20 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"evntprov", "EventWrite", "UserDataCount == 0", "16 * UserDataCount <= len(UserData)", "evntprov.EVENT_DATA_DESCRIPTOR", "", ""},
 		{"winsvc", "StartServiceA", "dwNumServiceArgs == 0", "a table of addresses", "", "_In_reads_opt_(dwNumServiceArgs)", "_In_reads_(dwNumServiceArgs)"},
 		{"webservices", "WsWriteText", "the head of a longer one", "pub fn", "webservices.WS_XML_TEXT", "", ""},
-		{"processthreadsapi", "CreateProcessA", "dwCreationFlags / 524288 % 2 == 0", "pub fn", "processthreadsapi.CreateProcessA", "", ""},
+		{"processthreadsapi", "CreateProcessA", "dwCreationFlags / 524288 % 2 == 0", "pub fn", "processthreadsapi.CreateProcessA where", "", ""},
 		{"sqlext", "SQLParamOptions", "after the call has answered", "whose direction", "sqlext.SQLParamOptions", "", ""},
 		{"memoryapi", "ReadProcessMemory", "lpBaseAddress ∈ basetsd.ULONG_PTR", "a pointer to what the header does not say", "memoryapi.ReadProcessMemory", "", ""},
 		{"sql", "SQLRowCount", "RowCount ∈ sqltypes.SQLLEN", "differs between x86_64 and i686", "sqltypes.SQLLEN", "", ""},
 		{"tdh", "TdhSetDecodingParameter", "address", "pub fn", "tdh.TDH_CONTEXT", "", ""},
 		{"wingdi", "CreateBrushIndirect", "plbrush.lbStyle <= 3", "pub fn", "wingdi.CreateBrushIndirect", "", ""},
 		{"shlobj_core", "SHGetFolderPathA", "lib \"shell32\"", "in several DLLs", "shlobj_core.SHGetFolderPathA", "", ""},
-		{"wingdi", "CreateFontW", "pszFaceName[len(pszFaceName)-2] == 0", "UTF-16", "wingdi.CreateFontW", "", ""},
+		{"wingdi", "CreateFontW", "pszFaceName[len(pszFaceName)-2] == 0", "", "", "", ""},
 		{"combaseapi", "CLSIDFromString", "lpsz[len(lpsz)-1] == 0 && lpsz[len(lpsz)-2] == 0", "", "", "", ""},
-		{"shlwapi", "PathRemoveArgsA", "pszPath ∈ Array(0..255) inout", "size", "shlwapi.PathRemoveArgsA", "", ""},
+		{"shlwapi", "PathRemoveArgsA", "pszPath ∈ Array(0..255) inout", "how much it may write", "shlwapi.PathRemoveArgsA", "", ""},
 		{"winternl", "RtlInitUnicodeString", "is not the one another header has by that name", "", "", "", ""},
 		{"shlobj_core", "SHGetKnownFolderPath", "ppszPath ∈ Option(winnt.HostWide)", "address", "shlobj_core.SHGetKnownFolderPath", "", ""},
 		{"datetimeapi", "GetDateFormatEx_lpDate", "cchDate, NULL)", "pub fn", "datetimeapi.GetDateFormatEx", "", ""},
-		{"urlmon", "FindMimeFromData_null_pwzUrl_pwzMimeProposed", "pBuffer ∈ Array(0..255) inout", "pub fn", "urlmon.FindMimeFromData", "", ""},
+		{"urlmon", "FindMimeFromData", "pBuffer ∈ Array(0..255) inout", "pub fn", "urlmon.FindMimeFromData is", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
@@ -184,7 +184,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		}
 	}, func(k winhdr.Claim) bool {
 		for _, c := range cases {
-			if c.claim == k.Name {
+			if c.claim == k.Name || c.claim == k.Name+" "+k.Says {
 				return false
 			}
 		}

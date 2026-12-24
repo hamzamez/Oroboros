@@ -38,7 +38,7 @@ Questions and ideas: [Discussions](https://github.com/hamzamez/Oroboros/discussi
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 2,057 blocks across 28 chapters, is compiled and run by the check, and a chapter
+example in it, 2,222 blocks across 29 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |
@@ -157,7 +157,7 @@ against its prototype ([winthree](gauntlet/results/winthree-2026-12-24.md)).
 
 ## Current work
 
-*Updated 2026-12-24.* [docs/assessment-2026-12-24.md](docs/assessment-2026-12-24.md) scored the last round and kept this plan. Each
+*Updated 2026-12-24.* [docs/assessment-2026-12-24b.md](docs/assessment-2026-12-24b.md) scored the last round and kept this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **concurrency**, and it runs: a program is processes that send each other messages; one may die and the others go on; and a

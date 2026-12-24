@@ -1,4 +1,8 @@
 // tlhelp32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/tlhelp32.tsv.
+//
+// A SNAPSHOT is a list of the processes, threads or modules there were at one moment, walked by First and Next until one answers 0. It is the kernel's object and
+// CloseHandle ends it, no FindClose. A process number may be another's by the time it is used: a parent that has ended leaves its number in its children's
+// entries, so an entry's parent is one only where it began before the child. The heaps' four are left out: their pages do not say what of the entry is read back.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/tlhelp32 {
     use windows/basetsd

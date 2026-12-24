@@ -1,0 +1,40 @@
+processthreadsapi.GetCurrentProcess	notnull		its page: "The return value is a pseudo handle to the current process"; it needs not be closed
+fileapi.CreateDirectoryA	back		its page: the text is the path of the directory to be created, and is read to do that; the answer says it was done or not
+fileapi.FindFirstChangeNotificationA	back		its page: the text is the path of the directory watched; what is asked after is asked by the handle, and is read to do that; the answer says it was done or not
+fileapi.GetDiskFreeSpaceExA	back		its page: the text is a directory on the disk asked of, and is read to do that; the answer says it was done or not
+fileapi.GetDriveTypeA	back		its page: the text is the root directory of the drive asked of, and is read to do that; the answer says it was done or not
+fileapi.GetFileAttributesA	back		its page: the text is the name of the file or directory asked of, and is read to do that; the answer says it was done or not
+fileapi.GetLongPathNameA	back		its page: the text is the path to be converted, and is read to do that; the answer says it was done or not
+fileapi.GetTempFileNameA	back		its page: the text is the directory and the prefix of the name it makes, and is read to do that; the answer says it was done or not
+fileapi.GetVolumeInformationA	back		its page: the text is the root directory of the volume described, and is read to do that; the answer says it was done or not
+fileapi.RemoveDirectoryA	back		its page: the text is the path of the directory to be removed; where it is open it goes when its last handle is closed, by the handle and not the text, and is read to do that; the answer says it was done or not
+fileapi.SetFileAttributesA	back		its page: the text is the name of the file whose attributes are set, and is read to do that; the answer says it was done or not
+fileapi.SetFileInformationByHandle	back		its page: the bytes are the information to change, of the class given; it takes no OVERLAPPED, and the answer says it was done or not
+fltuser.FilterSendMessage	back		its page: it is synchronous, and the caller waits until the message is delivered and any reply has come
+processenv.ExpandEnvironmentStringsA	back		its page: the text is the text whose %names% are replaced, in another buffer, and is read to do that; the answer says it was done or not
+processenv.SearchPathA	back		its page: the text is the directories, the file and the extension searched for, and is read to do that; the answer says it was done or not
+synchapi.CreateEventA	back		its page: the text is the event's name, and is read to do that; the answer says it was done or not
+synchapi.CreateMutexA	back		its page: the text is the mutex's name, and is read to do that; the answer says it was done or not
+winbase.CallNamedPipeA	back		its page: it is CreateFile, TransactNamedPipe and CloseHandle in one, and the pipe is closed when it answers; it takes no OVERLAPPED
+winbase.CopyFileA	back		its page: the text is the names of the existing file and of the new one, and is read to do that; the answer says it was done or not
+winbase.CreateFileMappingA	back		its page: the text is the mapping's name, and is read to do that; the answer says it was done or not
+winbase.CreateHardLinkA	back		its page: the text is the names of the new link and of the file, and is read to do that; the answer says it was done or not
+winbase.CreateNamedPipeA	back		its page: the text is the pipe's name, and is read to do that; the answer says it was done or not
+winbase.GetBinaryTypeA	back		its page: the text is the path of the file examined, and is read to do that; the answer says it was done or not
+winbase.GetPrivateProfileStringA	back		its page: the text is the section, the key, the default and the file's name; the default is copied to the buffer, and is read to do that; the answer says it was done or not
+winbase.GetVolumeNameForVolumeMountPointA	back		its page: the text is the path of a mounted folder or a drive, and is read to do that; the answer says it was done or not
+winbase.IsTextUnicode	back		its page: the bytes are examined, and the answer is what the examination found
+winbase.MoveFileA	back		its page: the text is the present name and the new one, and is read to do that; the answer says it was done or not
+winbase.MoveFileExA	back		its page: the text is the present name and the new one; a move put off to the restart is written in the registry, and is read to do that; the answer says it was done or not
+winbase.WritePrivateProfileStructA	back		its page: the bytes are copied to the file; the texts are the section, the key and the file
+winreg.RegGetValueA	back		its page: the text is the names of the subkey and of its value, and is read to do that; the answer says it was done or not
+winreg.RegOpenKeyExA	back		its page: the text is the name of the subkey opened, and is read to do that; the answer says it was done or not
+winreg.RegSetKeyValueA	back		its page: the texts are the subkey's and the value's names, the bytes the data stored under it; the answer says it was done or not
+winreg.RegSetValueExA	back		its page: the text is the value's name and the bytes the data stored under it; the answer says it was done or not
+winsvc.OpenServiceA	back		its page: the text is the service's name, and is read to do that; the answer says it was done or not
+winver.GetFileVersionInfoA	back		its page: the text is the name of the file whose version is read, and is read to do that; the answer says it was done or not
+winver.GetFileVersionInfoSizeA	back		its page: the text is the name of the file whose version is read, and is read to do that; the answer says it was done or not
+processthreadsapi.GetCurrentThread	notnull		its page: "The return value is a pseudo handle for the current thread"; it needs not be closed
+psapi.K32GetModuleFileNameExA	sal	lpFilename _Out_writes_to_(nSize, return)	its page: it receives the path of the module's file, nSize is its size in characters, and the answer the length copied
+winreg.RegQueryValueExA	sal	lpcbData _Inout_opt_	its page: on entry the size of lpData in bytes, on return the size of what was copied, or of what is needed
+winreg.RegQueryValueExA	back		its page: the text is the name of the value asked for; the answer says it was done or not

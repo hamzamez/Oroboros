@@ -1,4 +1,10 @@
 // winevt.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winevt.tsv.
+//
+// EVENTS OF THE SYSTEM'S LOGS. Every object, a query, an event, a subscription, is an EVT_HANDLE, a kind of its own that EvtClose closes. EvtNext would give a
+// table of them, which is no table of bytes, and a log's name and a query are UTF-16 text, so no log is read here yet.
+module windows/winevt {
+    pub set EVT_HANDLE = host "EVT_HANDLE__*"
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winevt {
     use windows/basetsd
@@ -7,7 +13,6 @@ module windows/winevt {
     pub set EVT_CHANNEL_CONFIG_PROPERTY_ID = -2^31..2^31-1
     pub set EVT_EVENT_METADATA_PROPERTY_ID = -2^31..2^31-1
     pub set EVT_EVENT_PROPERTY_ID = -2^31..2^31-1
-    pub set EVT_HANDLE = winnt.HANDLE
     pub set EVT_LOGIN_CLASS = -2^31..2^31-1
     pub set EVT_LOG_PROPERTY_ID = -2^31..2^31-1
     pub set EVT_OBJECT_ARRAY_PROPERTY_HANDLE = winnt.HANDLE

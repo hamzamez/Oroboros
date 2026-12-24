@@ -1,0 +1,30 @@
+// Whether this process may do what an administrator may: its token is elevated or not, and is the whole of the user's rights, the lesser half of a split pair or the greater; and the session it runs in.
+use win/print
+use windows/handleapi
+use windows/processthreadsapi
+use windows/securitybaseapi
+use windows/winnt
+
+// a DWORD of the token, of a class that is one, none where it could not be asked
+fn asked(token, class ∈ winnt.TOKEN_INFORMATION_CLASS) (Option(0..2^32-1)) {
+    var b := array { 0 : _ ∈ 0..3 }
+    (_, ok) = securitybaseapi.GetTokenInformation(token, class, b)
+    if ok == 0 { 'none } else { 'some(b[0] + b[1] * 2^8 + b[2] * 2^16 + b[3] * 2^24) }
+}
+
+export fn main() {
+    (t, _) = processthreadsapi.OpenProcessToken(processthreadsapi.GetCurrentProcess(), winnt.TOKEN_QUERY)
+    case t {
+        'none -> ignore(print.print_str("no token"))
+        'some(token) -> {
+            up = case asked(token, winnt.TokenElevation) { 'none -> "?"; 'some(0) -> "not elevated"; 'some(_) -> "elevated" }
+            kind = case asked(token, winnt.TokenElevationType) {
+                'some(n) -> case { n == winnt.TokenElevationTypeDefault -> "whole"; n == winnt.TokenElevationTypeFull -> "greater"; n == winnt.TokenElevationTypeLimited -> "lesser"; else -> "?" }
+                'none -> "?"
+            }
+            session = case asked(token, winnt.TokenSessionId) { 'none -> "?"; 'some(n) -> decimal(n) }
+            ignore(print.print_str(up ++ ", " ++ kind ++ ", session " ++ session))
+            ignore(handleapi.CloseHandle(token))
+        }
+    }
+}

@@ -7,6 +7,7 @@ import "flag"
 import "fmt"
 import "io"
 import "os"
+import "slices"
 import "syscall"
 import "time"
 
@@ -15,7 +16,7 @@ func GenMain() int {
 	v2 := (5 * v0)
 	v5 := (flag.Duration("wait", time.Duration(v2), "how long to wait for the file"))
 	flag.Parse()
-	v7 := (flag.Args())
+	v7 := (slices.Clone(flag.Args()))
 	v8 := len(v7)
 	v10 := (v8 == 2)
 	var v11 int

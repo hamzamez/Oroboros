@@ -11,7 +11,7 @@ export function genMain() {
 	genMain_slot4_0 = 0;
 	genMain_slot5_0 = 0;
 	const v9 = (document.createElement("canvas"));
-	const v10 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v9));
+	const v10 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v9));
 	if ((v10 === null)) {
 	} else {
 		v10.width = 320;
@@ -19,7 +19,7 @@ export function genMain() {
 		const v17 = (v10.getContext("2d"));
 		if ((v17 === null)) {
 		} else {
-			const v19 = (((x) => x instanceof CanvasRenderingContext2D ? x : null)(v17));
+			const v19 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v17));
 			if ((v19 === null)) {
 			} else {
 				const v22 = (document.getElementById("vp8"));
@@ -27,228 +27,268 @@ export function genMain() {
 				} else {
 					const v27 = (({ codec: "vp8", width: 320, height: 240 }));
 					v27.bitrate = 200000;
-					const v30 = (VideoEncoder.isConfigSupported(v27));
-					const v31 = (v32) => {
-						const v33 = ((v32.supported ?? null));
-						if (((v33 === null) ? false : ((v33 === true)))) {
-							const v39 = (v40, v41) => {
-								const v42 = (v40.byteLength);
-								const v43 = (genMain_slot2_0);
-								genMain_slot2_0 = ((v43 < 562949953421312) ? (v43 + v42) : v43);
-								return;
-							};
-							const v52 = (v53) => {
-								v22.textContent = "failed";
-								return;
-							};
-							const v57 = (({ output: v39, error: v52 }));
-							const v58 = (new VideoEncoder(v57));
-							v58.configure(v27);
-							let v61 = 0;
-							for (;; v61 = (v61 + 1)) {
-								if ((v61 >= 25)) {
-									break;
+					let v30, v31;
+					try { v30 = VideoEncoder.isConfigSupported(v27); v31 = null; } catch ($oroE) { v30 = null; v31 = $oroE; }
+					if ((v31 === null)) {
+						const v33 = (v34) => {
+							const v35 = ((v34.supported ?? null));
+							if (((v35 === null) ? false : ((v35 === true)))) {
+								const v41 = (v42, v43) => {
+									const v44 = (v42.byteLength);
+									const v45 = (genMain_slot2_0);
+									genMain_slot2_0 = ((v45 < 562949953421312) ? (v45 + v44) : v45);
+									return;
+								};
+								const v54 = (v55) => {
+									v22.textContent = "failed";
+									return;
+								};
+								const v59 = (({ output: v41, error: v54 }));
+								let v60, v61;
+								try { v60 = new VideoEncoder(v59); v61 = null; } catch ($oroE) { v60 = null; v61 = $oroE; }
+								if ((v61 === null)) {
+									v60.configure(v27);
+									let v65 = 0;
+									for (;; v65 = (v65 + 1)) {
+										if ((v65 >= 25)) {
+											break;
+										}
+										v19.fillStyle = "white";
+										v19.fillRect(0, 0, 320, 240);
+										v19.fillStyle = "teal";
+										v19.fillRect(((10 * v65)), 100, 60, 60);
+										const v86 = (({}));
+										v86.timestamp = (40000 * v65);
+										const v90 = (new VideoFrame(v10, v86));
+										v60.encode(v90);
+										v90.close();
+										continue;
+									}
+									const v95 = (v60.flush());
+									const v96 = (v97) => {
+										const v98 = (genMain_slot2_0);
+										v22.textContent = (String(v98));
+										v60.close();
+										return;
+									};
+									v95.then(v96);
+								} else {
+									v22.textContent = "not here";
 								}
-								v19.fillStyle = "white";
-								v19.fillRect(0, 0, 320, 240);
-								v19.fillStyle = "teal";
-								v19.fillRect(((10 * v61)), 100, 60, 60);
-								const v82 = (({}));
-								v82.timestamp = (40000 * v61);
-								const v86 = (new VideoFrame(v10, v82));
-								v58.encode(v86);
-								v86.close();
-								continue;
+							} else {
+								v22.textContent = "not here";
 							}
-							const v91 = (v58.flush());
-							const v92 = (v93) => {
-								const v94 = (genMain_slot2_0);
-								v22.textContent = (String(v94));
-								v58.close();
-								return;
-							};
-							v91.then(v92);
-						} else {
-							v22.textContent = "not here";
-						}
-						return;
-					};
-					const v103 = (v104) => {
-						v22.textContent = "no such codec";
-						return;
-					};
-					v30.then(v31, v103);
+							return;
+						};
+						const v109 = (v110) => {
+							v22.textContent = "no such codec";
+							return;
+						};
+						v30.then(v33, v109);
+					} else {
+						v22.textContent = "not over plain http";
+					}
 				}
-				const v110 = (document.getElementById("vp9"));
-				if ((v110 === null)) {
+				const v118 = (document.getElementById("vp9"));
+				if ((v118 === null)) {
 				} else {
-					const v115 = (({ codec: "vp09.00.10.08", width: 320, height: 240 }));
-					v115.bitrate = 200000;
-					const v118 = (VideoEncoder.isConfigSupported(v115));
-					const v119 = (v120) => {
-						const v121 = ((v120.supported ?? null));
-						if (((v121 === null) ? false : ((v121 === true)))) {
-							const v127 = (v128, v129) => {
-								const v130 = (v128.byteLength);
-								const v131 = (genMain_slot3_0);
-								genMain_slot3_0 = ((v131 < 562949953421312) ? (v131 + v130) : v131);
-								return;
-							};
-							const v140 = (v141) => {
-								v110.textContent = "failed";
-								return;
-							};
-							const v145 = (({ output: v127, error: v140 }));
-							const v146 = (new VideoEncoder(v145));
-							v146.configure(v115);
-							let v149 = 0;
-							for (;; v149 = (v149 + 1)) {
-								if ((v149 >= 25)) {
-									break;
+					const v123 = (({ codec: "vp09.00.10.08", width: 320, height: 240 }));
+					v123.bitrate = 200000;
+					let v126, v127;
+					try { v126 = VideoEncoder.isConfigSupported(v123); v127 = null; } catch ($oroE) { v126 = null; v127 = $oroE; }
+					if ((v127 === null)) {
+						const v129 = (v130) => {
+							const v131 = ((v130.supported ?? null));
+							if (((v131 === null) ? false : ((v131 === true)))) {
+								const v137 = (v138, v139) => {
+									const v140 = (v138.byteLength);
+									const v141 = (genMain_slot3_0);
+									genMain_slot3_0 = ((v141 < 562949953421312) ? (v141 + v140) : v141);
+									return;
+								};
+								const v150 = (v151) => {
+									v118.textContent = "failed";
+									return;
+								};
+								const v155 = (({ output: v137, error: v150 }));
+								let v156, v157;
+								try { v156 = new VideoEncoder(v155); v157 = null; } catch ($oroE) { v156 = null; v157 = $oroE; }
+								if ((v157 === null)) {
+									v156.configure(v123);
+									let v161 = 0;
+									for (;; v161 = (v161 + 1)) {
+										if ((v161 >= 25)) {
+											break;
+										}
+										v19.fillStyle = "white";
+										v19.fillRect(0, 0, 320, 240);
+										v19.fillStyle = "teal";
+										v19.fillRect(((10 * v161)), 100, 60, 60);
+										const v182 = (({}));
+										v182.timestamp = (40000 * v161);
+										const v186 = (new VideoFrame(v10, v182));
+										v156.encode(v186);
+										v186.close();
+										continue;
+									}
+									const v191 = (v156.flush());
+									const v192 = (v193) => {
+										const v194 = (genMain_slot3_0);
+										v118.textContent = (String(v194));
+										v156.close();
+										return;
+									};
+									v191.then(v192);
+								} else {
+									v118.textContent = "not here";
 								}
-								v19.fillStyle = "white";
-								v19.fillRect(0, 0, 320, 240);
-								v19.fillStyle = "teal";
-								v19.fillRect(((10 * v149)), 100, 60, 60);
-								const v170 = (({}));
-								v170.timestamp = (40000 * v149);
-								const v174 = (new VideoFrame(v10, v170));
-								v146.encode(v174);
-								v174.close();
-								continue;
+							} else {
+								v118.textContent = "not here";
 							}
-							const v179 = (v146.flush());
-							const v180 = (v181) => {
-								const v182 = (genMain_slot3_0);
-								v110.textContent = (String(v182));
-								v146.close();
-								return;
-							};
-							v179.then(v180);
-						} else {
-							v110.textContent = "not here";
-						}
-						return;
-					};
-					const v191 = (v192) => {
-						v110.textContent = "no such codec";
-						return;
-					};
-					v118.then(v119, v191);
+							return;
+						};
+						const v205 = (v206) => {
+							v118.textContent = "no such codec";
+							return;
+						};
+						v126.then(v129, v205);
+					} else {
+						v118.textContent = "not over plain http";
+					}
 				}
-				const v198 = (document.getElementById("av1"));
-				if ((v198 === null)) {
+				const v214 = (document.getElementById("av1"));
+				if ((v214 === null)) {
 				} else {
-					const v203 = (({ codec: "av01.0.04M.08", width: 320, height: 240 }));
-					v203.bitrate = 200000;
-					const v206 = (VideoEncoder.isConfigSupported(v203));
-					const v207 = (v208) => {
-						const v209 = ((v208.supported ?? null));
-						if (((v209 === null) ? false : ((v209 === true)))) {
-							const v215 = (v216, v217) => {
-								const v218 = (v216.byteLength);
-								const v219 = (genMain_slot4_0);
-								genMain_slot4_0 = ((v219 < 562949953421312) ? (v219 + v218) : v219);
-								return;
-							};
-							const v228 = (v229) => {
-								v198.textContent = "failed";
-								return;
-							};
-							const v233 = (({ output: v215, error: v228 }));
-							const v234 = (new VideoEncoder(v233));
-							v234.configure(v203);
-							let v237 = 0;
-							for (;; v237 = (v237 + 1)) {
-								if ((v237 >= 25)) {
-									break;
+					const v219 = (({ codec: "av01.0.04M.08", width: 320, height: 240 }));
+					v219.bitrate = 200000;
+					let v222, v223;
+					try { v222 = VideoEncoder.isConfigSupported(v219); v223 = null; } catch ($oroE) { v222 = null; v223 = $oroE; }
+					if ((v223 === null)) {
+						const v225 = (v226) => {
+							const v227 = ((v226.supported ?? null));
+							if (((v227 === null) ? false : ((v227 === true)))) {
+								const v233 = (v234, v235) => {
+									const v236 = (v234.byteLength);
+									const v237 = (genMain_slot4_0);
+									genMain_slot4_0 = ((v237 < 562949953421312) ? (v237 + v236) : v237);
+									return;
+								};
+								const v246 = (v247) => {
+									v214.textContent = "failed";
+									return;
+								};
+								const v251 = (({ output: v233, error: v246 }));
+								let v252, v253;
+								try { v252 = new VideoEncoder(v251); v253 = null; } catch ($oroE) { v252 = null; v253 = $oroE; }
+								if ((v253 === null)) {
+									v252.configure(v219);
+									let v257 = 0;
+									for (;; v257 = (v257 + 1)) {
+										if ((v257 >= 25)) {
+											break;
+										}
+										v19.fillStyle = "white";
+										v19.fillRect(0, 0, 320, 240);
+										v19.fillStyle = "teal";
+										v19.fillRect(((10 * v257)), 100, 60, 60);
+										const v278 = (({}));
+										v278.timestamp = (40000 * v257);
+										const v282 = (new VideoFrame(v10, v278));
+										v252.encode(v282);
+										v282.close();
+										continue;
+									}
+									const v287 = (v252.flush());
+									const v288 = (v289) => {
+										const v290 = (genMain_slot4_0);
+										v214.textContent = (String(v290));
+										v252.close();
+										return;
+									};
+									v287.then(v288);
+								} else {
+									v214.textContent = "not here";
 								}
-								v19.fillStyle = "white";
-								v19.fillRect(0, 0, 320, 240);
-								v19.fillStyle = "teal";
-								v19.fillRect(((10 * v237)), 100, 60, 60);
-								const v258 = (({}));
-								v258.timestamp = (40000 * v237);
-								const v262 = (new VideoFrame(v10, v258));
-								v234.encode(v262);
-								v262.close();
-								continue;
+							} else {
+								v214.textContent = "not here";
 							}
-							const v267 = (v234.flush());
-							const v268 = (v269) => {
-								const v270 = (genMain_slot4_0);
-								v198.textContent = (String(v270));
-								v234.close();
-								return;
-							};
-							v267.then(v268);
-						} else {
-							v198.textContent = "not here";
-						}
-						return;
-					};
-					const v279 = (v280) => {
-						v198.textContent = "no such codec";
-						return;
-					};
-					v206.then(v207, v279);
+							return;
+						};
+						const v301 = (v302) => {
+							v214.textContent = "no such codec";
+							return;
+						};
+						v222.then(v225, v301);
+					} else {
+						v214.textContent = "not over plain http";
+					}
 				}
-				const v286 = (document.getElementById("theora"));
-				if ((v286 === null)) {
+				const v310 = (document.getElementById("theora"));
+				if ((v310 === null)) {
 				} else {
-					const v291 = (({ codec: "theora", width: 320, height: 240 }));
-					v291.bitrate = 200000;
-					const v294 = (VideoEncoder.isConfigSupported(v291));
-					const v295 = (v296) => {
-						const v297 = ((v296.supported ?? null));
-						if (((v297 === null) ? false : ((v297 === true)))) {
-							const v303 = (v304, v305) => {
-								const v306 = (v304.byteLength);
-								const v307 = (genMain_slot5_0);
-								genMain_slot5_0 = ((v307 < 562949953421312) ? (v307 + v306) : v307);
-								return;
-							};
-							const v316 = (v317) => {
-								v286.textContent = "failed";
-								return;
-							};
-							const v321 = (({ output: v303, error: v316 }));
-							const v322 = (new VideoEncoder(v321));
-							v322.configure(v291);
-							let v325 = 0;
-							for (;; v325 = (v325 + 1)) {
-								if ((v325 >= 25)) {
-									break;
+					const v315 = (({ codec: "theora", width: 320, height: 240 }));
+					v315.bitrate = 200000;
+					let v318, v319;
+					try { v318 = VideoEncoder.isConfigSupported(v315); v319 = null; } catch ($oroE) { v318 = null; v319 = $oroE; }
+					if ((v319 === null)) {
+						const v321 = (v322) => {
+							const v323 = ((v322.supported ?? null));
+							if (((v323 === null) ? false : ((v323 === true)))) {
+								const v329 = (v330, v331) => {
+									const v332 = (v330.byteLength);
+									const v333 = (genMain_slot5_0);
+									genMain_slot5_0 = ((v333 < 562949953421312) ? (v333 + v332) : v333);
+									return;
+								};
+								const v342 = (v343) => {
+									v310.textContent = "failed";
+									return;
+								};
+								const v347 = (({ output: v329, error: v342 }));
+								let v348, v349;
+								try { v348 = new VideoEncoder(v347); v349 = null; } catch ($oroE) { v348 = null; v349 = $oroE; }
+								if ((v349 === null)) {
+									v348.configure(v315);
+									let v353 = 0;
+									for (;; v353 = (v353 + 1)) {
+										if ((v353 >= 25)) {
+											break;
+										}
+										v19.fillStyle = "white";
+										v19.fillRect(0, 0, 320, 240);
+										v19.fillStyle = "teal";
+										v19.fillRect(((10 * v353)), 100, 60, 60);
+										const v374 = (({}));
+										v374.timestamp = (40000 * v353);
+										const v378 = (new VideoFrame(v10, v374));
+										v348.encode(v378);
+										v378.close();
+										continue;
+									}
+									const v383 = (v348.flush());
+									const v384 = (v385) => {
+										const v386 = (genMain_slot5_0);
+										v310.textContent = (String(v386));
+										v348.close();
+										return;
+									};
+									v383.then(v384);
+								} else {
+									v310.textContent = "not here";
 								}
-								v19.fillStyle = "white";
-								v19.fillRect(0, 0, 320, 240);
-								v19.fillStyle = "teal";
-								v19.fillRect(((10 * v325)), 100, 60, 60);
-								const v346 = (({}));
-								v346.timestamp = (40000 * v325);
-								const v350 = (new VideoFrame(v10, v346));
-								v322.encode(v350);
-								v350.close();
-								continue;
+							} else {
+								v310.textContent = "not here";
 							}
-							const v355 = (v322.flush());
-							const v356 = (v357) => {
-								const v358 = (genMain_slot5_0);
-								v286.textContent = (String(v358));
-								v322.close();
-								return;
-							};
-							v355.then(v356);
-						} else {
-							v286.textContent = "not here";
-						}
-						return;
-					};
-					const v367 = (v368) => {
-						v286.textContent = "no such codec";
-						return;
-					};
-					v294.then(v295, v367);
+							return;
+						};
+						const v397 = (v398) => {
+							v310.textContent = "no such codec";
+							return;
+						};
+						v318.then(v321, v397);
+					} else {
+						v310.textContent = "not over plain http";
+					}
 				}
 			}
 		}

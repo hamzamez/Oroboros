@@ -7,6 +7,7 @@ import "flag"
 import "fmt"
 import "math/big"
 import "os"
+import "slices"
 import "strconv"
 import "strings"
 import "time"
@@ -15,7 +16,7 @@ import "unicode/utf8"
 func GenMain() int {
 	v3 := (flag.String("file", "hours.txt", "the sheet"))
 	flag.Parse()
-	v5 := (flag.Args())
+	v5 := (slices.Clone(flag.Args()))
 	v6 := len(v5)
 	v8 := (v6 == 0)
 	var v9 int

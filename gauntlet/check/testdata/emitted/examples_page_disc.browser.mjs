@@ -6,13 +6,13 @@ export function genMain() {
 	if ((v1 === null)) {
 		v3 = 1;
 	} else {
-		const v9 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v1));
+		const v9 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v1));
 		let v11;
 		if ((v9 === null)) {
 			v11 = 1;
 		} else {
 			const v18 = (v9.getContext("webgpu"));
-			v11 = ((v18 === null) ? 1 : (((((x) => x instanceof GPUCanvasContext ? x : null)(v18)) === null) ? 1 : 0));
+			v11 = ((v18 === null) ? 1 : (((((x) => typeof GPUCanvasContext === "function" && x instanceof GPUCanvasContext ? x : null)(v18)) === null) ? 1 : 0));
 		}
 		v3 = v11;
 	}
@@ -24,108 +24,114 @@ export function genMain() {
 		}
 	} else {
 		const v42 = (window.navigator);
-		const v43 = (v42.gpu);
-		const v44 = (v43.requestAdapter());
-		const v45 = (v46) => {
-			const v47 = (((x) => x instanceof GPUAdapter ? x : null)(v46));
+		const v43 = ((v42.gpu ?? null));
+		if ((v43 === null)) {
+			const v47 = (document.getElementById("why"));
 			if ((v47 === null)) {
-				const v51 = (document.getElementById("why"));
-				if ((v51 === null)) {
-				} else {
-					v51.textContent = "no adapter";
-				}
 			} else {
-				const v58 = (v47.requestDevice());
-				const v59 = (v60) => {
-					const v62 = (document.getElementById("disc"));
-					let v64;
-					let v65;
-					if ((v62 === null)) {
-						v64 = 1;
-						v65 = null;
+				v47.textContent = "no WebGPU here";
+			}
+		} else {
+			const v54 = (v43.requestAdapter());
+			const v55 = (v56) => {
+				const v57 = (((x) => typeof GPUAdapter === "function" && x instanceof GPUAdapter ? x : null)(v56));
+				if ((v57 === null)) {
+					const v61 = (document.getElementById("why"));
+					if ((v61 === null)) {
 					} else {
-						const v72 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v62));
+						v61.textContent = "no adapter";
+					}
+				} else {
+					const v68 = (v57.requestDevice());
+					const v69 = (v70) => {
+						const v72 = (document.getElementById("disc"));
+						let v74;
+						let v75;
 						if ((v72 === null)) {
-							v64 = 1;
-							v65 = null;
+							v74 = 1;
+							v75 = null;
 						} else {
-							const v81 = (v72.getContext("webgpu"));
-							if ((v81 === null)) {
-								v64 = 1;
-								v65 = null;
+							const v82 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v72));
+							if ((v82 === null)) {
+								v74 = 1;
+								v75 = null;
 							} else {
-								const v89 = (((x) => x instanceof GPUCanvasContext ? x : null)(v81));
-								if ((v89 === null)) {
-									v64 = 1;
-									v65 = null;
+								const v91 = (v82.getContext("webgpu"));
+								if ((v91 === null)) {
+									v74 = 1;
+									v75 = null;
 								} else {
-									v64 = 0;
-									v65 = v89;
+									const v99 = (((x) => typeof GPUCanvasContext === "function" && x instanceof GPUCanvasContext ? x : null)(v91));
+									if ((v99 === null)) {
+										v74 = 1;
+										v75 = null;
+									} else {
+										v74 = 0;
+										v75 = v99;
+									}
 								}
 							}
 						}
-					}
-					if ((v64 === 1)) {
-					} else {
-						const v98 = (window.navigator);
-						const v99 = (v98.gpu);
-						const v100 = (v99.getPreferredCanvasFormat());
-						const v101 = (({ device: v60, format: v100 }));
-						v65.configure(v101);
-						const v104 = (({ code: "@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1) * 4 - 1, f32(i >> 1) * 4 - 1, 0, 1); }@fragment fn colour(@builtin(position) at: vec4f) -> @location(0) vec4f { return select(vec4f(0, 0, 0, 1), vec4f(1, 0.6, 0, 1), distance(at.xy, vec2f(32, 32)) < 24); }" }));
-						const v105 = (v60.createShaderModule(v104));
-						const v106 = [];
-						const v107 = (({ bindGroupLayouts: v106 }));
-						const v108 = (v60.createPipelineLayout(v107));
-						const v109 = (({ module: v105 }));
-						const v110 = (({ vertex: v109, layout: v108 }));
-						const v111 = (({ format: v100 }));
-						const v112 = [v111];
-						const v113 = (({ targets: v112, module: v105 }));
-						v110.fragment = v113;
-						const v115 = (v60.createCommandEncoder());
-						const v116 = (v65.getCurrentTexture());
-						const v119 = (({ view: v116, loadOp: ("clear"), storeOp: ("store") }));
-						const v120 = [v119];
-						const v121 = (({ colorAttachments: v120 }));
-						const v122 = (v115.beginRenderPass(v121));
-						const v123 = (v60.createRenderPipeline(v110));
-						v122.setPipeline(v123);
-						v122.draw(3);
-						v122.end();
-						const v128 = (v60.queue);
-						const v129 = (v115.finish());
-						const v130 = [v129];
-						v128.submit(v130);
-						const v133 = (document.getElementById("why"));
-						if ((v133 === null)) {
+						if ((v74 === 1)) {
 						} else {
-							v133.textContent = "drawn";
+							const v108 = (v43.getPreferredCanvasFormat());
+							const v109 = (({ device: v70, format: v108 }));
+							v75.configure(v109);
+							const v112 = (({ code: "@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1) * 4 - 1, f32(i >> 1) * 4 - 1, 0, 1); }@fragment fn colour(@builtin(position) at: vec4f) -> @location(0) vec4f { return select(vec4f(0, 0, 0, 1), vec4f(1, 0.6, 0, 1), distance(at.xy, vec2f(32, 32)) < 24); }" }));
+							const v113 = (v70.createShaderModule(v112));
+							const v114 = [];
+							const v115 = (({ bindGroupLayouts: v114 }));
+							const v116 = (v70.createPipelineLayout(v115));
+							const v117 = (({ module: v113 }));
+							const v118 = (({ vertex: v117, layout: v116 }));
+							const v119 = (({ format: v108 }));
+							const v120 = [v119];
+							const v121 = (({ targets: v120, module: v113 }));
+							v118.fragment = v121;
+							const v123 = (v70.createCommandEncoder());
+							const v124 = (v75.getCurrentTexture());
+							const v127 = (({ view: v124, loadOp: ("clear"), storeOp: ("store") }));
+							const v128 = [v127];
+							const v129 = (({ colorAttachments: v128 }));
+							const v130 = (v123.beginRenderPass(v129));
+							const v131 = (v70.createRenderPipeline(v118));
+							v130.setPipeline(v131);
+							v130.draw(3);
+							v130.end();
+							const v136 = (v70.queue);
+							const v137 = (v123.finish());
+							const v138 = [v137];
+							v136.submit(v138);
+							const v141 = (document.getElementById("why"));
+							if ((v141 === null)) {
+							} else {
+								v141.textContent = "drawn";
+							}
 						}
-					}
-					return;
-				};
-				const v140 = (v141) => {
-					const v143 = (document.getElementById("why"));
-					if ((v143 === null)) {
-					} else {
-						v143.textContent = "no device";
-					}
-					return;
-				};
-				v58.then(v59, v140);
-			}
-			return;
-		};
-		const v152 = (v153) => {
-			const v155 = (document.getElementById("why"));
-			if ((v155 === null)) {
-			} else {
-				v155.textContent = "no adapter";
-			}
-			return;
-		};
-		v44.then(v45, v152);
+						return;
+					};
+					const v148 = (v149) => {
+						const v151 = (document.getElementById("why"));
+						if ((v151 === null)) {
+						} else {
+							v151.textContent = "no device";
+						}
+						return;
+					};
+					v68.then(v69, v148);
+				}
+				return;
+			};
+			const v160 = (v161) => {
+				const v163 = (document.getElementById("why"));
+				if ((v163 === null)) {
+				} else {
+					v163.textContent = "no adapter";
+				}
+				return;
+			};
+			v54.then(v55, v160);
+		}
 	}
 	return;
 }

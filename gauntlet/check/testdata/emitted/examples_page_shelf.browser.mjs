@@ -7,7 +7,7 @@ export function genMain() {
 	const v3 = (document.getElementById("shelf"));
 	if ((v3 === null)) {
 	} else {
-		const v7 = (((x) => x instanceof HTMLSelectElement ? x : null)(v3));
+		const v7 = (((x) => typeof HTMLSelectElement === "function" && x instanceof HTMLSelectElement ? x : null)(v3));
 		if ((v7 === null)) {
 		} else {
 			const v12 = (v13) => {
@@ -53,7 +53,7 @@ export function genMain() {
 															const v90 = (String(v85));
 															const v96 = (Number.parseFloat((String((v73["year"])))));
 															const v97 = (Number.isSafeInteger(v96));
-															const v98 = (v97 ? (v96) : 0);
+															const v98 = (v97 ? (v96 + 0) : 0);
 															v89 = (v97 ? ((v90 + ", ") + (String(v98))) : v90);
 														} else {
 															v89 = "a book without a title";
@@ -171,7 +171,7 @@ export function genMain() {
 														const v268 = (String(v263));
 														const v274 = (Number.parseFloat((String((v251["year"])))));
 														const v275 = (Number.isSafeInteger(v274));
-														const v276 = (v275 ? (v274) : 0);
+														const v276 = (v275 ? (v274 + 0) : 0);
 														v267 = (v275 ? ((v268 + ", ") + (String(v276))) : v268);
 													} else {
 														v267 = "a book without a title";

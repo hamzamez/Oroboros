@@ -4,14 +4,14 @@ export function genMain() {
 	const v1 = (document.getElementById("cities"));
 	if ((v1 === null)) {
 	} else {
-		const v5 = (((x) => x instanceof HTMLTableElement ? x : null)(v1));
+		const v5 = (((x) => typeof HTMLTableElement === "function" && x instanceof HTMLTableElement ? x : null)(v1));
 		if ((v5 === null)) {
 		} else {
 			let v10, v11;
 			try { v10 = document.querySelectorAll("#cities th"); v11 = null; } catch ($oroE) { v10 = null; v11 = $oroE; }
 			if ((v11 === null)) {
 				const v15 = (v16) => {
-					const v17 = (((x) => x instanceof HTMLTableCellElement ? x : null)(v16));
+					const v17 = (((x) => typeof HTMLTableCellElement === "function" && x instanceof HTMLTableCellElement ? x : null)(v16));
 					if ((v17 === null)) {
 					} else {
 						const v22 = (v23) => {
@@ -21,7 +21,7 @@ export function genMain() {
 							try { v35 = document.querySelectorAll("th"); v36 = null; } catch ($oroE) { v35 = null; v36 = $oroE; }
 							if ((v36 === null)) {
 								const v40 = (v41) => {
-									const v42 = (((x) => x instanceof Element ? x : null)(v41));
+									const v42 = (((x) => typeof Element === "function" && x instanceof Element ? x : null)(v41));
 									if ((v42 === null)) {
 									} else {
 										v42.ariaSort = null;
@@ -131,7 +131,7 @@ export function genMain() {
 																const v223 = (Number.parseFloat((v113[v217].replaceAll(",", ""))));
 																let v225;
 																if ((Number.isSafeInteger(v223))) {
-																	const v226 = (v223);
+																	const v226 = (v223 + 0);
 																	v225 = (((-1000000000000000 <= v226) && (v226 <= 1000000000000000)) ? v226 : 0);
 																} else {
 																	v225 = 0;
@@ -145,7 +145,7 @@ export function genMain() {
 																const v247 = (Number.parseFloat((v113[v216].replaceAll(",", ""))));
 																let v249;
 																if ((Number.isSafeInteger(v247))) {
-																	const v250 = (v247);
+																	const v250 = (v247 + 0);
 																	v249 = (((-1000000000000000 <= v250) && (v250 <= 1000000000000000)) ? v250 : 0);
 																} else {
 																	v249 = 0;
@@ -229,7 +229,7 @@ export function genMain() {
 																const v396 = (Number.parseFloat((v113[v333[v376]].replaceAll(",", ""))));
 																let v398;
 																if ((Number.isSafeInteger(v396))) {
-																	const v399 = (v396);
+																	const v399 = (v396 + 0);
 																	v398 = (((-1000000000000000 <= v399) && (v399 <= 1000000000000000)) ? v399 : 0);
 																} else {
 																	v398 = 0;
@@ -237,7 +237,7 @@ export function genMain() {
 																const v418 = (Number.parseFloat((v113[v333[v375]].replaceAll(",", ""))));
 																let v420;
 																if ((Number.isSafeInteger(v418))) {
-																	const v421 = (v418);
+																	const v421 = (v418 + 0);
 																	v420 = (((-1000000000000000 <= v421) && (v421 <= 1000000000000000)) ? v421 : 0);
 																} else {
 																	v420 = 0;

@@ -4,7 +4,7 @@ export function genMain() {
 	const v1 = (document.getElementById("table"));
 	if ((v1 === null)) {
 	} else {
-		const v8 = (((x) => x instanceof HTMLTableElement ? x : null)(v1));
+		const v8 = (((x) => typeof HTMLTableElement === "function" && x instanceof HTMLTableElement ? x : null)(v1));
 		if ((v8 === null)) {
 		} else {
 			const v16 = (document.getElementById("ring"));
@@ -38,7 +38,7 @@ export function genMain() {
 						if ((v55 === null)) {
 							v57 = "";
 						} else {
-							const v61 = (((x) => x instanceof HTMLTableRowElement ? x : null)(v55));
+							const v61 = (((x) => typeof HTMLTableRowElement === "function" && x instanceof HTMLTableRowElement ? x : null)(v55));
 							let v63;
 							if ((v61 === null)) {
 								v63 = "";
@@ -87,7 +87,7 @@ export function genMain() {
 								if ((v154 === null)) {
 									v156 = "";
 								} else {
-									const v160 = (((x) => x instanceof HTMLTableRowElement ? x : null)(v154));
+									const v160 = (((x) => typeof HTMLTableRowElement === "function" && x instanceof HTMLTableRowElement ? x : null)(v154));
 									let v162;
 									if ((v160 === null)) {
 										v162 = "";
@@ -108,7 +108,7 @@ export function genMain() {
 								const v180 = v45[v137];
 								const v186 = (document.createElementNS("http://www.w3.org/2000/svg", "circle"));
 								const v189 = (document.createElementNS("http://www.w3.org/2000/svg", "title"));
-								const v190 = (((x) => x instanceof SVGCircleElement ? x : null)(v186));
+								const v190 = (((x) => typeof SVGCircleElement === "function" && x instanceof SVGCircleElement ? x : null)(v186));
 								if ((v190 === null)) {
 								} else {
 									const v194 = (v190.cx);

@@ -10,7 +10,7 @@ export function genMain() {
 	if ((v6 === null)) {
 		const v10 = (v11) => {
 			const v12 = (v5.result);
-			const v13 = (((x) => x instanceof IDBDatabase ? x : null)(v12));
+			const v13 = (((x) => typeof IDBDatabase === "function" && x instanceof IDBDatabase ? x : null)(v12));
 			if ((v13 === null)) {
 			} else {
 				(v13.createObjectStore("people"));
@@ -34,7 +34,7 @@ export function genMain() {
 		v5.onerror = v21;
 		const v36 = (v37) => {
 			const v38 = (v5.result);
-			const v39 = (((x) => x instanceof IDBDatabase ? x : null)(v38));
+			const v39 = (((x) => typeof IDBDatabase === "function" && x instanceof IDBDatabase ? x : null)(v38));
 			if ((v39 === null)) {
 			} else {
 				const v43 = (genMain_slot3_0);
@@ -45,7 +45,7 @@ export function genMain() {
 				if ((v55 === null)) {
 					v57 = "";
 				} else {
-					const v61 = (((x) => x instanceof HTMLInputElement ? x : null)(v55));
+					const v61 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v55));
 					let v63;
 					if ((v61 === null)) {
 						v63 = "";
@@ -68,7 +68,7 @@ export function genMain() {
 					}
 					const v87 = (v88) => {
 						const v89 = (v79.result);
-						const v90 = (((x) => x instanceof IDBCursorWithValue ? x : null)(v89));
+						const v90 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v89));
 						if ((v90 === null)) {
 						} else {
 							const v94 = (genMain_slot3_0);
@@ -124,7 +124,7 @@ export function genMain() {
 						if ((v165 === null)) {
 							v167 = "";
 						} else {
-							const v171 = (((x) => x instanceof HTMLInputElement ? x : null)(v165));
+							const v171 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v165));
 							let v173;
 							if ((v171 === null)) {
 								v173 = "";
@@ -147,7 +147,7 @@ export function genMain() {
 							}
 							const v197 = (v198) => {
 								const v199 = (v189.result);
-								const v200 = (((x) => x instanceof IDBCursorWithValue ? x : null)(v199));
+								const v200 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v199));
 								if ((v200 === null)) {
 								} else {
 									const v204 = (genMain_slot3_0);
@@ -205,7 +205,7 @@ export function genMain() {
 						if ((v267 === null)) {
 							v269 = "";
 						} else {
-							const v273 = (((x) => x instanceof HTMLInputElement ? x : null)(v267));
+							const v273 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v267));
 							let v275;
 							if ((v273 === null)) {
 								v275 = "";
@@ -220,7 +220,7 @@ export function genMain() {
 						if ((v281 === null)) {
 							v283 = "";
 						} else {
-							const v287 = (((x) => x instanceof HTMLInputElement ? x : null)(v281));
+							const v287 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v281));
 							let v289;
 							if ((v287 === null)) {
 								v289 = "";
@@ -270,7 +270,7 @@ export function genMain() {
 								if ((v348 === null)) {
 									v350 = "";
 								} else {
-									const v354 = (((x) => x instanceof HTMLInputElement ? x : null)(v348));
+									const v354 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v348));
 									let v356;
 									if ((v354 === null)) {
 										v356 = "";
@@ -293,7 +293,7 @@ export function genMain() {
 									}
 									const v380 = (v381) => {
 										const v382 = (v372.result);
-										const v383 = (((x) => x instanceof IDBCursorWithValue ? x : null)(v382));
+										const v383 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v382));
 										if ((v383 === null)) {
 										} else {
 											const v387 = (genMain_slot3_0);

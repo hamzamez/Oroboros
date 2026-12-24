@@ -5,24 +5,23 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_rotl(i64 %v0, i64 range(i64 0, 64) %v1) #0 {
 entry:
-  %.s11 = alloca i64
+  %.s10 = alloca i64
   %v2 = or i64 %v0, 0
   %v3 = shl i64 %v2, %v1
   %v5 = sub i64 64, %v1
   %v7 = and i64 %v5, 63
-  %v9 = icmp samesign sge i64 %v7, 0
   %v11 = icmp samesign sle i64 %v7, 63
-  br i1 %v11, label %.then7, label %.else8
-.then7:
+  br i1 %v11, label %.then6, label %.else7
+.then6:
   %v14 = lshr i64 %v0, %v7
-  store i64 %v14, ptr %.s11
-  br label %.join9
-.else8:
+  store i64 %v14, ptr %.s10
+  br label %.join8
+.else7:
   %v17 = or i64 0, 0
-  store i64 %v17, ptr %.s11
-  br label %.join9
-.join9:
-  %v12 = load i64, ptr %.s11
+  store i64 %v17, ptr %.s10
+  br label %.join8
+.join8:
+  %v12 = load i64, ptr %.s10
   %v18 = or i64 %v12, 0
   %v19 = or i64 %v3, %v18
   %v20 = or i64 %v19, 0
@@ -31,20 +30,19 @@ entry:
 
 define i64 @gen_rotr(i64 %v0, i64 range(i64 0, 64) %v1) #0 {
 entry:
-  %.s7 = alloca i64
-  %v3 = icmp samesign sge i64 %v1, 0
+  %.s6 = alloca i64
   %v5 = icmp samesign sle i64 %v1, 63
-  br i1 %v5, label %.then3, label %.else4
-.then3:
+  br i1 %v5, label %.then2, label %.else3
+.then2:
   %v8 = lshr i64 %v0, %v1
-  store i64 %v8, ptr %.s7
-  br label %.join5
-.else4:
+  store i64 %v8, ptr %.s6
+  br label %.join4
+.else3:
   %v11 = or i64 0, 0
-  store i64 %v11, ptr %.s7
-  br label %.join5
-.join5:
-  %v6 = load i64, ptr %.s7
+  store i64 %v11, ptr %.s6
+  br label %.join4
+.join4:
+  %v6 = load i64, ptr %.s6
   %v13 = sub i64 64, %v1
   %v15 = and i64 %v13, 63
   %v16 = or i64 %v0, 0

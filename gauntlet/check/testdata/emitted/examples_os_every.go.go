@@ -10,13 +10,14 @@ import "math/big"
 import "os"
 import "os/exec"
 import "os/signal"
+import "slices"
 import "syscall"
 import "time"
 
 func GenMain() int {
 	v3 := (flag.Int("n", 0, "how many times to run it; 0 is without end"))
 	flag.Parse()
-	v5 := (flag.Args())
+	v5 := (slices.Clone(flag.Args()))
 	v6 := int(*v3)
 	v7 := len(v5)
 	v9 := (v7 < 2)
@@ -109,57 +110,59 @@ func GenMain() int {
 						}
 						if v132 {
 							v141, v142 := context.WithTimeout(v52, time.Duration(v29))
-							<-v141.Done()
+							v143 := (v141.Done())
+							<-v143
 							v142()
 						}
-						v147 := (big.NewInt(int64(1)))
-						v148 := (v66.Add(v66, v147))
-						v66 = v148
+						v149 := (big.NewInt(int64(1)))
+						v150 := (v66.Add(v66, v149))
+						v66 = v150
 						continue
 					}
-					v151 := (v6 == 0)
-					var v152 bool
-					if v151 {
-						v152 = true
+					v153 := (v6 == 0)
+					var v154 bool
+					if v153 {
+						v154 = true
 					} else {
-						v157 := (big.NewInt(int64(1)))
-						v158 := (v68.Add(v66, v157))
-						v159 := (big.NewInt(int64(v6)))
-						v152 = (v158.Cmp(v159) < 0)
+						v159 := (big.NewInt(int64(1)))
+						v160 := (v68.Add(v66, v159))
+						v161 := (big.NewInt(int64(v6)))
+						v154 = (v160.Cmp(v161) < 0)
 					}
-					if v152 {
-						v161, v162 := context.WithTimeout(v52, time.Duration(v29))
-						<-v161.Done()
-						v162()
+					if v154 {
+						v163, v164 := context.WithTimeout(v52, time.Duration(v29))
+						v165 := (v163.Done())
+						<-v165
+						v164()
 					}
-					v167 := (big.NewInt(int64(1)))
-					v168 := (v66.Add(v66, v167))
-					v170 := (big.NewInt(int64(1)))
-					v171 := (v67.Add(v67, v170))
-					v66, v67 = v168, v171
+					v171 := (big.NewInt(int64(1)))
+					v172 := (v66.Add(v66, v171))
+					v174 := (big.NewInt(int64(1)))
+					v175 := (v67.Add(v67, v174))
+					v66, v67 = v172, v175
 					continue
 				}
 				v53()
 				fmt.Println((v66.String()), "runs,", (v67.String()), "failed")
-				var v179 int
+				var v183 int
 				if v65 {
-					v181 := (big.NewInt(int64(0)))
-					var v183 int
-					if (v67.Cmp(v181) > 0) {
-						v183 = 1
+					v185 := (big.NewInt(int64(0)))
+					var v187 int
+					if (v67.Cmp(v185) > 0) {
+						v187 = 1
 					} else {
-						v183 = 0
+						v187 = 0
 					}
-					v179 = v183
+					v183 = v187
 				} else {
-					v179 = 2
+					v183 = 2
 				}
-				v37 = v179
+				v37 = v183
 			}
 			v32 = v37
 		} else {
-			v189 := (os.Stderr)
-			fmt.Fprintln(v189, "every:", v30)
+			v193 := (os.Stderr)
+			fmt.Fprintln(v193, "every:", v30)
 			v32 = 2
 		}
 		v17 = v32

@@ -5,7 +5,7 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 -1000, 1001) %v0) #0 {
 entry:
-  %.s17 = alloca i64
+  %.s16 = alloca i64
   %v2 = mul nsw i64 %v0, 1000003
   %v4 = sub nsw i64 2000000000, %v0
   %v6 = and i64 %v2, 255
@@ -15,19 +15,18 @@ entry:
   %v13 = add nsw i64 %v0, 1000
   %v15 = shl nuw nsw i64 %v13, 20
   %v17 = ashr i64 %v2, 3
-  %v20 = icmp samesign sgt i64 1000, 0
   %v21 = srem i64 %v2, 1000
   %v23 = icmp slt i64 %v21, 0
-  br i1 %v23, label %.then13, label %.else14
-.then13:
+  br i1 %v23, label %.then12, label %.else13
+.then12:
   %v26 = add nsw i64 %v21, 1000
-  store i64 %v26, ptr %.s17
-  br label %.join15
-.else14:
-  store i64 %v21, ptr %.s17
-  br label %.join15
-.join15:
-  %v24 = load i64, ptr %.s17
+  store i64 %v26, ptr %.s16
+  br label %.join14
+.else13:
+  store i64 %v21, ptr %.s16
+  br label %.join14
+.join14:
+  %v24 = load i64, ptr %.s16
   %v29 = and i64 %v9, 65535
   %v31 = xor i64 %v29, 4294967295
   %v32 = add nsw i64 %v6, %v8

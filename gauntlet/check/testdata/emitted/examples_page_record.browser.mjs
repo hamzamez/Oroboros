@@ -7,13 +7,13 @@ export function genMain() {
 	const v3 = (document.getElementById("ball"));
 	if ((v3 === null)) {
 	} else {
-		const v5 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v3));
+		const v5 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v3));
 		if ((v5 === null)) {
 		} else {
 			const v8 = (v5.getContext("2d"));
 			if ((v8 === null)) {
 			} else {
-				const v10 = (((x) => x instanceof CanvasRenderingContext2D ? x : null)(v8));
+				const v10 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v8));
 				if ((v10 === null)) {
 				} else {
 					const v12 = () => {
@@ -69,7 +69,7 @@ export function genMain() {
 								const v109 = (document.getElementById("film"));
 								if ((v109 === null)) {
 								} else {
-									const v111 = (((x) => x instanceof HTMLMediaElement ? x : null)(v109));
+									const v111 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v109));
 									if ((v111 === null)) {
 									} else {
 										v111.src = v97;
@@ -78,7 +78,7 @@ export function genMain() {
 								const v115 = (document.getElementById("keep"));
 								if ((v115 === null)) {
 								} else {
-									const v117 = (((x) => x instanceof HTMLAnchorElement ? x : null)(v115));
+									const v117 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v115));
 									if ((v117 === null)) {
 									} else {
 										v117.href = v97;

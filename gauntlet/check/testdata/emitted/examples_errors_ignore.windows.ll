@@ -9,7 +9,7 @@ declare dllimport ptr @CreateFileA(ptr, i32, i32, ptr, i32, i32, ptr)
 
 define i64 @gen_save(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %v2 = call i64 @"os.WriteFile~cf6c1419ad"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os.WriteFile~7a6f976bdc"(ptr %v0, ptr %v1)
   ret i64 0
 }
 
@@ -47,53 +47,14 @@ entry:
   ret i1 %v3
 }
 
-define internal i64 @"os.WriteFile~cf6c1419ad"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"os.WriteFile~7a6f976bdc"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s6 = alloca i64
-  %v2 = call i64 @"os/host.writefile~432b5c222e"(ptr %v0, ptr %v1)
-  %v4 = icmp eq i64 %v2, 0
-  br i1 %v4, label %.then3, label %.else4
-.then3:
-  store i64 0, ptr %.s6
-  br label %.join5
-.else4:
-  store i64 %v2, ptr %.s6
-  br label %.join5
-.join5:
-  %v5 = load i64, ptr %.s6
-  br i1 %v4, label %.then7, label %.else8
-.then7:
-  br label %.join9
-.else8:
-  %v14 = call i64 @"os.classify~8b2de75523"(i64 %v5)
-  br label %.join9
-.join9:
+  %v2 = call i64 @"os/host.writefile~28010173a0"(ptr %v0, ptr %v1)
   ret i64 0
 }
 
 define internal i64 @"os.classify~8b2de75523"(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
-  %v4 = call i1 @"os/host.exists?~be814c77a4"(i64 %v0, i64 2, i64 3, i64 53)
-  br i1 %v4, label %.then2, label %.else3
-.then2:
-  br label %.join4
-.else3:
-  %v11 = call i1 @"os/host.exists?~be814c77a4"(i64 %v0, i64 80, i64 183, i64 145)
-  br i1 %v11, label %.then6, label %.else7
-.then6:
-  br label %.join8
-.else7:
-  %v16 = icmp eq i64 %v0, 5
-  br i1 %v16, label %.then10, label %.else11
-.then10:
-  br label %.join12
-.else11:
-  br label %.join12
-.join12:
-  br label %.join8
-.join8:
-  br label %.join4
-.join4:
   ret i64 0
 }
 
@@ -135,7 +96,7 @@ entry:
   ret i64 %v0
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writeall~18a067af2f"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"os/host.writeall~f5af8b71c4"(ptr nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -172,13 +133,13 @@ entry:
 .else15:
   %v24 = load i64, ptr %v0
   %v25 = sub nsw i64 %v24, %v6
-  %v27 = icmp sgt i64 %v25, 1073741824
+  %v27 = icmp samesign sgt i64 %v25, 1073741824
   br i1 %v27, label %.then18, label %.else19
 .then18:
   store i64 1073741824, ptr %.s21
   br label %.join20
 .else19:
-  %v33 = icmp slt i64 %v25, 1
+  %v33 = icmp samesign slt i64 %v25, 1
   br i1 %v33, label %.then23, label %.else24
 .then23:
   store i64 0, ptr %.s26
@@ -239,7 +200,7 @@ entry:
   ret i64 %v5
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writefile~432b5c222e"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"os/host.writefile~28010173a0"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s12 = alloca i64
   %.s25 = alloca i64
@@ -259,7 +220,7 @@ entry:
   store i64 %v8, ptr %.s12
   br label %.join9
 .else8:
-  %v9 = call i64 @"os/host.writeall~18a067af2f"(ptr %v1, ptr %v4)
+  %v9 = call i64 @"os/host.writeall~f5af8b71c4"(ptr %v1, ptr %v4)
   %.c14 = call i32 @CloseHandle(ptr %v4)
   %v10 = sext i32 %.c14 to i64
   %v12 = icmp eq i64 %v9, 0
@@ -310,15 +271,9 @@ entry:
   %.c7 = trunc i64 128 to i32
   %v7 = call ptr @CreateFileA(ptr %.c3, i32 %.c4, i32 %.c5, ptr %v1, i32 %.c6, i32 %.c7, ptr %v2)
   %v8 = icmp eq ptr %v7, inttoptr (i64 -1 to ptr)
-  br i1 %v8, label %.then9, label %.else10
-.then9:
-  br label %.join11
-.else10:
-  br label %.join11
-.join11:
-  %.r12 = insertvalue { ptr, i1 } undef, ptr %v7, 0
-  %.r13 = insertvalue { ptr, i1 } %.r12, i1 %v8, 1
-  ret { ptr, i1 } %.r13
+  %.r9 = insertvalue { ptr, i1 } undef, ptr %v7, 0
+  %.r10 = insertvalue { ptr, i1 } %.r9, i1 %v8, 1
+  ret { ptr, i1 } %.r10
 }
 
 attributes #0 = { nounwind "no-builtins" }

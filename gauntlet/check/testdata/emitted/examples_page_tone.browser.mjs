@@ -4,7 +4,7 @@ export function genMain() {
 	const v1 = (document.getElementById("note"));
 	if ((v1 === null)) {
 	} else {
-		const v3 = (((x) => x instanceof HTMLSelectElement ? x : null)(v1));
+		const v3 = (((x) => typeof HTMLSelectElement === "function" && x instanceof HTMLSelectElement ? x : null)(v1));
 		if ((v3 === null)) {
 		} else {
 			const v5 = (v3.selectedIndex);
@@ -41,7 +41,7 @@ export function genMain() {
 							const v96 = (Math.round(((Math.min(1, (Math.max(-1, v39[((v59 - 44) >> 1)])))) * 32767)));
 							let v98;
 							if ((Number.isSafeInteger(v96))) {
-								const v99 = (v96);
+								const v99 = (v96 + 0);
 								v98 = ((v99 < -32767) ? -32767 : ((v99 > 32767) ? 32767 : v99));
 							} else {
 								v98 = 0;
@@ -57,7 +57,7 @@ export function genMain() {
 					const v124 = (document.getElementById("play"));
 					if ((v124 === null)) {
 					} else {
-						const v126 = (((x) => x instanceof HTMLMediaElement ? x : null)(v124));
+						const v126 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v124));
 						if ((v126 === null)) {
 						} else {
 							v126.src = v122;
@@ -66,7 +66,7 @@ export function genMain() {
 					const v130 = (document.getElementById("keep"));
 					if ((v130 === null)) {
 					} else {
-						const v132 = (((x) => x instanceof HTMLAnchorElement ? x : null)(v130));
+						const v132 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v130));
 						if ((v132 === null)) {
 						} else {
 							v132.href = v122;
@@ -125,7 +125,7 @@ export function genMain() {
 								const v252 = (Math.round(((Math.min(1, (Math.max(-1, v195[((v215 - 44) >> 1)])))) * 32767)));
 								let v254;
 								if ((Number.isSafeInteger(v252))) {
-									const v255 = (v252);
+									const v255 = (v252 + 0);
 									v254 = ((v255 < -32767) ? -32767 : ((v255 > 32767) ? 32767 : v255));
 								} else {
 									v254 = 0;
@@ -141,7 +141,7 @@ export function genMain() {
 						const v280 = (document.getElementById("play"));
 						if ((v280 === null)) {
 						} else {
-							const v282 = (((x) => x instanceof HTMLMediaElement ? x : null)(v280));
+							const v282 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v280));
 							if ((v282 === null)) {
 							} else {
 								v282.src = v278;
@@ -150,7 +150,7 @@ export function genMain() {
 						const v286 = (document.getElementById("keep"));
 						if ((v286 === null)) {
 						} else {
-							const v288 = (((x) => x instanceof HTMLAnchorElement ? x : null)(v286));
+							const v288 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v286));
 							if ((v288 === null)) {
 							} else {
 								v288.href = v278;

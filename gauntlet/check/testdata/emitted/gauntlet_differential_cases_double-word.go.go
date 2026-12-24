@@ -53,9 +53,8 @@ func GenMid(v0 int, v1 int) int {
 	v16h := v16c
 	v21 := int(v16h)
 	v22 := (v4 + v21)
-	v27 := ((v16l >> 1))
 	v31 := (v22 << 63)
-	return int(((v27 | uint64(v31))))
+	return int(((((v16l >> 1)) | uint64(v31))))
 }
 
 func GenOverflows(v0 int, v1 int) bool {
@@ -99,8 +98,7 @@ func GenThreeQuarters(v0 int) int {
 	v16h := v16c
 	v21 := int(v16h)
 	v22 := (v4 + v21)
-	v27 := ((v16l >> 2))
 	v31 := (v22 << 62)
-	return int(((v27 | uint64(v31))))
+	return int(((((v16l >> 2)) | uint64(v31))))
 }
 

@@ -5,94 +5,94 @@ let genMain_slot2_0 = 0;
 let genMain_slot3_0 = 0;
 
 export function genMain() {
-	const v1 = (document.getElementById("drawer"));
-	if ((v1 === null)) {
+	const v2 = (document.getElementById("drawer"));
+	if ((v2 === null)) {
 	} else {
-		const v5 = (((x) => x instanceof HTMLElement ? x : null)(v1));
-		if ((v5 === null)) {
+		const v6 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v2));
+		if ((v6 === null)) {
 		} else {
-			const v10 = (document.getElementById("handle"));
-			if ((v10 === null)) {
+			const v11 = (document.getElementById("handle"));
+			if ((v11 === null)) {
 			} else {
-				const v14 = (((x) => x instanceof HTMLElement ? x : null)(v10));
-				if ((v14 === null)) {
+				const v15 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v11));
+				if ((v15 === null)) {
 				} else {
 					genMain_slot1_0 = false;
 					genMain_slot2_0 = 0;
 					genMain_slot3_0 = 0;
-					const v24 = (v25) => {
-						const v26 = (v25.pointerId);
-						let v27;
-						try { v14.setPointerCapture(v26); v27 = null; } catch ($oroE) { v27 = $oroE; }
-						if ((v27 === null)) {
-							const v30 = (v25.clientX);
-							const v31 = (Math.round(v30));
-							let v33;
-							if ((Number.isSafeInteger(v31))) {
-								const v34 = (v31);
-								v33 = (((-1000000 <= v34) && (v34 <= 1000000)) ? v34 : 0);
+					const v25 = (v26) => {
+						const v27 = (v26.pointerId);
+						let v28;
+						try { v15.setPointerCapture(v27); v28 = null; } catch ($oroE) { v28 = $oroE; }
+						if ((v28 === null)) {
+							const v31 = (v26.clientX);
+							const v33 = (Math.round((v31 + 0)));
+							let v35;
+							if ((Number.isSafeInteger(v33))) {
+								const v36 = (v33 + 0);
+								v35 = (((-1000000 <= v36) && (v36 <= 1000000)) ? v36 : 0);
 							} else {
-								v33 = 0;
+								v35 = 0;
 							}
-							const v49 = (genMain_slot3_0);
-							genMain_slot2_0 = (v33 - v49);
+							const v51 = (genMain_slot3_0);
+							genMain_slot2_0 = (v35 - v51);
 							genMain_slot1_0 = true;
 						}
 						return;
 					};
-					v14.onpointerdown = v24;
-					const v57 = (v58) => {
-						const v59 = (genMain_slot1_0);
-						if (v59) {
-							const v60 = (v58.clientX);
-							const v61 = (Math.round(v60));
-							let v63;
-							if ((Number.isSafeInteger(v61))) {
-								const v64 = (v61);
-								v63 = (((-1000000 <= v64) && (v64 <= 1000000)) ? v64 : 0);
+					v15.onpointerdown = v25;
+					const v59 = (v60) => {
+						const v61 = (genMain_slot1_0);
+						if (v61) {
+							const v62 = (v60.clientX);
+							const v64 = (Math.round((v62 + 0)));
+							let v66;
+							if ((Number.isSafeInteger(v64))) {
+								const v67 = (v64 + 0);
+								v66 = (((-1000000 <= v67) && (v67 <= 1000000)) ? v67 : 0);
 							} else {
-								v63 = 0;
+								v66 = 0;
 							}
-							const v79 = (genMain_slot2_0);
-							const v80 = (v63 - v79);
-							genMain_slot3_0 = ((v80 < 0) ? 0 : ((v80 > 200) ? 200 : v80));
-							const v94 = (genMain_slot3_0);
-							const v95 = (v5.style);
-							v95.setProperty("transform", (("translateX(" + (String((v94 - 200)))) + "px)"));
-							v5.ariaHidden = ((v94 === 0) ? "true" : "false");
+							const v82 = (genMain_slot2_0);
+							const v83 = (v66 - v82);
+							genMain_slot3_0 = ((v83 < 0) ? 0 : ((v83 > 200) ? 200 : v83));
+							const v97 = (genMain_slot3_0);
+							const v98 = (v6.style);
+							v98.setProperty("transform", (("translateX(" + (String((v97 - 200)))) + "px)"));
+							v6.ariaHidden = ((v97 === 0) ? "true" : "false");
 						}
 						return;
 					};
-					v14.onpointermove = v57;
-					const v115 = (v116) => {
+					v15.onpointermove = v59;
+					const v118 = (v119) => {
 						genMain_slot1_0 = false;
-						const v119 = (genMain_slot3_0);
-						genMain_slot3_0 = (((2 * v119) > 200) ? 200 : 0);
-						const v130 = (genMain_slot3_0);
-						const v131 = (v5.style);
-						v131.setProperty("transform", (("translateX(" + (String((v130 - 200)))) + "px)"));
-						v5.ariaHidden = ((v130 === 0) ? "true" : "false");
+						const v122 = (genMain_slot3_0);
+						genMain_slot3_0 = (((2 * v122) > 200) ? 200 : 0);
+						const v133 = (genMain_slot3_0);
+						const v134 = (v6.style);
+						v134.setProperty("transform", (("translateX(" + (String((v133 - 200)))) + "px)"));
+						v6.ariaHidden = ((v133 === 0) ? "true" : "false");
 						return;
 					};
-					v14.onlostpointercapture = v115;
-					const v151 = (v152) => {
-						const v153 = (v152.key);
-						if ((((v153 === "Enter")) || ((v153 === " ")))) {
-							v152.preventDefault();
-							const v161 = (genMain_slot3_0);
-							genMain_slot3_0 = ((v161 === 0) ? 200 : 0);
-							const v170 = (genMain_slot3_0);
-							const v171 = (v5.style);
-							v171.setProperty("transform", (("translateX(" + (String((v170 - 200)))) + "px)"));
-							v5.ariaHidden = ((v170 === 0) ? "true" : "false");
+					v15.onlostpointercapture = v118;
+					const v154 = (v155) => {
+						const v156 = (v155.key);
+						if ((((v156 === "Enter")) || ((v156 === " ")))) {
+							v155.preventDefault();
+							const v164 = (genMain_slot3_0);
+							genMain_slot3_0 = ((v164 === 0) ? 200 : 0);
+							const v173 = (genMain_slot3_0);
+							const v174 = (v6.style);
+							v174.setProperty("transform", (("translateX(" + (String((v173 - 200)))) + "px)"));
+							v6.ariaHidden = ((v173 === 0) ? "true" : "false");
 						}
 						return;
 					};
-					v14.onkeydown = v151;
-					const v191 = (genMain_slot3_0);
-					const v192 = (v5.style);
-					v192.setProperty("transform", (("translateX(" + (String((v191 - 200)))) + "px)"));
-					v5.ariaHidden = ((v191 === 0) ? "true" : "false");
+					v15.onkeydown = v154;
+					const v194 = (genMain_slot3_0);
+					const v195 = (v6.style);
+					v195.setProperty("transform", (("translateX(" + (String((v194 - 200)))) + "px)"));
+					v6.ariaHidden = ((v194 === 0) ? "true" : "false");
 				}
 			}
 		}

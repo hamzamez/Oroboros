@@ -7,7 +7,7 @@ export function genMain() {
 	const v3 = (document.getElementById("text"));
 	if ((v3 === null)) {
 	} else {
-		const v7 = (((x) => x instanceof HTMLTextAreaElement ? x : null)(v3));
+		const v7 = (((x) => typeof HTMLTextAreaElement === "function" && x instanceof HTMLTextAreaElement ? x : null)(v3));
 		if ((v7 === null)) {
 		} else {
 			const v12 = (v13) => {
@@ -18,51 +18,59 @@ export function genMain() {
 				const v26 = (v7.value);
 				const v27 = (v25.encode(v26));
 				const v28 = (window.crypto);
-				const v29 = (v28.subtle);
-				const v31 = (v29.digest("SHA-256", v27));
-				const v32 = (v33) => {
-					const v34 = (genMain_slot1_0);
-					if ((v34 === v24)) {
-						const v38 = (((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : x instanceof ArrayBuffer ? new Uint8Array(x) : null)(v33));
-						if ((v38 === null)) {
-							const v43 = (document.getElementById("hash"));
-							if ((v43 === null)) {
-							} else {
-								v43.textContent = "no hash";
-							}
-						} else {
-							let v54;
-							if ((v38.length === 32)) {
-								const n1 = 64;
-								const v57 = new Uint8Array(n1);
-								for (let v58 = 0; v58 < n1; v58++) {
-									let e2;
-									const v63 = (((v58 & 1) === 0) ? (v38[(v58 >> 1)] >> 4) : (v38[(v58 >> 1)] & 15));
-									e2 = ((v63 < 10) ? (48 + v63) : (87 + v63));
-									v57[v58] = e2;
+				const v29 = ((v28.subtle ?? null));
+				if ((v29 === null)) {
+					const v33 = (document.getElementById("hash"));
+					if ((v33 === null)) {
+					} else {
+						v33.textContent = "no hash over plain http";
+					}
+				} else {
+					const v41 = (v29.digest("SHA-256", v27));
+					const v42 = (v43) => {
+						const v44 = (genMain_slot1_0);
+						if ((v44 === v24)) {
+							const v48 = (((x) => x instanceof Uint8Array || x instanceof Uint8ClampedArray ? x : x instanceof ArrayBuffer ? new Uint8Array(x) : null)(v43));
+							if ((v48 === null)) {
+								const v53 = (document.getElementById("hash"));
+								if ((v53 === null)) {
+								} else {
+									v53.textContent = "no hash";
 								}
-								v54 = (new TextDecoder().decode(Uint8Array.from(v57.slice(0, (0) + (64)))));
 							} else {
-								v54 = "no hash";
-							}
-							const v91 = (document.getElementById("hash"));
-							if ((v91 === null)) {
-							} else {
-								v91.textContent = v54;
+								let v64;
+								if ((v48.length === 32)) {
+									const n1 = 64;
+									const v67 = new Uint8Array(n1);
+									for (let v68 = 0; v68 < n1; v68++) {
+										let e2;
+										const v73 = (((v68 & 1) === 0) ? (v48[(v68 >> 1)] >> 4) : (v48[(v68 >> 1)] & 15));
+										e2 = ((v73 < 10) ? (48 + v73) : (87 + v73));
+										v67[v68] = e2;
+									}
+									v64 = (new TextDecoder().decode(Uint8Array.from(v67.slice(0, (0) + (64)))));
+								} else {
+									v64 = "no hash";
+								}
+								const v101 = (document.getElementById("hash"));
+								if ((v101 === null)) {
+								} else {
+									v101.textContent = v64;
+								}
 							}
 						}
-					}
-					return;
-				};
-				const v99 = (v100) => {
-					const v102 = (document.getElementById("hash"));
-					if ((v102 === null)) {
-					} else {
-						v102.textContent = "no hash";
-					}
-					return;
-				};
-				v31.then(v32, v99);
+						return;
+					};
+					const v109 = (v110) => {
+						const v112 = (document.getElementById("hash"));
+						if ((v112 === null)) {
+						} else {
+							v112.textContent = "no hash";
+						}
+						return;
+					};
+					v41.then(v42, v109);
+				}
 				return;
 			};
 			v7.addEventListener("input", v12);

@@ -10,247 +10,247 @@ import "os"
 import "strings"
 
 func GenMain() int {
-	var v119c string
-	var v132c string
-	var v145c float64
-	v0 := (os.Args)
-	v1 := len(v0)
-	v3 := (v1 == 3)
-	var v4 int
-	if v3 {
-		v7 := v0[2]
-		v8, v9 := os.Open(v7)
-		var v11 int
-		if (v9 == nil) {
-			v14 := (os.Stdout)
-			v15 := (xml.Header)
-			fmt.Fprint(v14, v15)
-			v19 := (os.Stdout)
-			v20 := (xml.NewEncoder(v19))
-			v20.Indent("", "  ")
-			v26 := ((xml.Name{Local: "xmlns", Space: ""}))
-			v28 := ((xml.Attr{Name: v26, Value: "http://www.sitemaps.org/schemas/sitemap/0.9"}))
-			v31 := ((xml.Name{Local: "urlset", Space: ""}))
-			v32 := []xml.Attr{v28}
-			v33 := ((xml.StartElement{Attr: v32, Name: v31}))
-			v20.EncodeToken(v33)
-			v35 := (xml.NewDecoder(v8))
-			v37 := v0[1]
-			var v41 int = 0
-			var v39 int
-			var v40 error
+	var v120c string
+	var v133c string
+	var v146c float64
+	v1 := (os.Args)
+	v2 := len(v1)
+	v4 := (v2 == 3)
+	var v5 int
+	if v4 {
+		v8 := v1[2]
+		v9, v10 := os.Open(v8)
+		var v12 int
+		if (v10 == nil) {
+			v15 := (os.Stdout)
+			v16 := (xml.Header)
+			fmt.Fprint(v15, v16)
+			v20 := (os.Stdout)
+			v21 := (xml.NewEncoder(v20))
+			v21.Indent("", "  ")
+			v27 := ((xml.Name{Local: "xmlns", Space: ""}))
+			v29 := ((xml.Attr{Name: v27, Value: "http://www.sitemaps.org/schemas/sitemap/0.9"}))
+			v32 := ((xml.Name{Local: "urlset", Space: ""}))
+			v33 := []xml.Attr{v29}
+			v34 := ((xml.StartElement{Attr: v33, Name: v32}))
+			v21.EncodeToken(v34)
+			v36 := (xml.NewDecoder(v9))
+			v38 := v1[1]
+			var v42 int = 0
+			var v40 int
+			var v41 error
 			for {
-				if (v41 > 50000) {
-					v46 := (errors.New("a map has 50,000 pages at most"))
-					v39, v40 = 0, v46
+				if (v42 > 50000) {
+					v47 := (errors.New("a map has 50,000 pages at most"))
+					v40, v41 = 0, v47
 					break
 				}
-				v49, v50 := v35.Token()
-				var v52 xml.Token
-				var v53 error
-				var v54 bool
-				if (v50 == nil) {
-					v52, v53, v54 = v49, nil, false
+				v50, v51 := v36.Token()
+				var v53 xml.Token
+				var v54 error
+				var v55 bool
+				if (v51 == nil) {
+					v53, v54, v55 = v50, nil, false
 				} else {
-					v52, v53, v54 = *new(xml.Token), v50, true
+					v53, v54, v55 = *new(xml.Token), v51, true
 				}
-				if v54 {
-					v61 := (io.EOF)
-					v62 := (errors.Is(v53, v61))
-					if v62 {
-						v39, v40 = 1, nil
+				if v55 {
+					v62 := (io.EOF)
+					v63 := (errors.Is(v54, v62))
+					if v63 {
+						v40, v41 = 1, nil
 						break
 					}
-					v39, v40 = 0, v53
+					v40, v41 = 0, v54
 					break
 				}
-				v66, v67 := xml.Token(v52).(xml.StartElement)
-				var v68 xml.StartElement
-				if v67 {
-					v68 = v66
+				v67, v68 := xml.Token(v53).(xml.StartElement)
+				var v69 xml.StartElement
+				if v68 {
+					v69 = v67
 				} else {
-					v68 = *new(xml.StartElement)
+					v69 = *new(xml.StartElement)
 				}
-				if v67 {
-					if (((v68.Name).Local) == "url") {
-						var v85 int = 0
-						var v86 string = ""
+				if v68 {
+					if (((v69.Name).Local) == "url") {
+						var v86 int = 0
 						var v87 string = ""
-						var v88 float64 = 0.5
-						var v83 int
-						var v84 error
-						for ; ; v85 = (v85 + 1) {
-							if (v85 >= 1073741824) {
-								v93 := (errors.New("a page of too many parts"))
-								v83, v84 = 0, v93
+						var v88 string = ""
+						var v89 float64 = 0.5
+						var v84 int
+						var v85 error
+						for ; ; v86 = (v86 + 1) {
+							if (v86 >= 1073741824) {
+								v94 := (errors.New("a page of too many parts"))
+								v84, v85 = 0, v94
 								break
 							}
-							v96, v97 := v35.Token()
-							var v99 xml.Token
-							var v100 error
-							var v101 bool
-							if (v97 == nil) {
-								v99, v100, v101 = v96, nil, false
+							v97, v98 := v36.Token()
+							var v100 xml.Token
+							var v101 error
+							var v102 bool
+							if (v98 == nil) {
+								v100, v101, v102 = v97, nil, false
 							} else {
-								v99, v100, v101 = *new(xml.Token), v97, true
+								v100, v101, v102 = *new(xml.Token), v98, true
 							}
-							if v101 {
-								v83, v84 = 0, v100
+							if v102 {
+								v84, v85 = 0, v101
 								break
 							}
-							v109, v110 := xml.Token(v99).(xml.StartElement)
-							var v111 xml.StartElement
-							if v110 {
-								v111 = v109
+							v110, v111 := xml.Token(v100).(xml.StartElement)
+							var v112 xml.StartElement
+							if v111 {
+								v112 = v110
 							} else {
-								v111 = *new(xml.StartElement)
+								v112 = *new(xml.StartElement)
 							}
-							if v110 {
-								v116 := ((v111.Name).Local)
-								if (v116 == "loc") {
-									v119c = ""
-									v119 := &v119c
-									v120 := (v35.DecodeElement(v119, new(v111)))
-									v121 := (v120 == nil)
-									var v122 error
-									if v121 {
-										v122 = nil
+							if v111 {
+								v117 := ((v112.Name).Local)
+								if (v117 == "loc") {
+									v120c = ""
+									v120 := &v120c
+									v121 := (v36.DecodeElement(v120, new(v112)))
+									v122 := (v121 == nil)
+									var v123 error
+									if v122 {
+										v123 = nil
 									} else {
-										v122 = v120
+										v123 = v121
 									}
-									v126 := *v119
-									if v121 {
-										v86 = v126
+									v127 := *v120
+									if v122 {
+										v87 = v127
 										continue
 									}
-									v83, v84 = 0, v122
+									v84, v85 = 0, v123
 									break
 								}
-								if (v116 == "lastmod") {
-									v132c = ""
-									v132 := &v132c
-									v133 := (v35.DecodeElement(v132, new(v111)))
-									v134 := (v133 == nil)
-									var v135 error
-									if v134 {
-										v135 = nil
+								if (v117 == "lastmod") {
+									v133c = ""
+									v133 := &v133c
+									v134 := (v36.DecodeElement(v133, new(v112)))
+									v135 := (v134 == nil)
+									var v136 error
+									if v135 {
+										v136 = nil
 									} else {
-										v135 = v133
+										v136 = v134
 									}
-									v139 := *v132
-									if v134 {
-										v87 = v139
+									v140 := *v133
+									if v135 {
+										v88 = v140
 										continue
 									}
-									v83, v84 = 0, v135
+									v84, v85 = 0, v136
 									break
 								}
-								if (v116 == "priority") {
-									v145c = 0
-									v145 := &v145c
-									v146 := (v35.DecodeElement(v145, new(v111)))
-									v147 := (v146 == nil)
-									var v148 error
-									if v147 {
-										v148 = nil
+								if (v117 == "priority") {
+									v146c = 0
+									v146 := &v146c
+									v147 := (v36.DecodeElement(v146, new(v112)))
+									v148 := (v147 == nil)
+									var v149 error
+									if v148 {
+										v149 = nil
 									} else {
-										v148 = v146
+										v149 = v147
 									}
-									v152 := *v145
-									if v147 {
-										v88 = v152
+									v153 := *v146
+									if v148 {
+										v89 = v153
 										continue
 									}
-									v83, v84 = 0, v148
+									v84, v85 = 0, v149
 									break
 								}
-								v156 := (v35.Skip())
-								v157 := (v156 == nil)
-								var v158 error
-								if v157 {
-									v158 = nil
+								v157 := (v36.Skip())
+								v158 := (v157 == nil)
+								var v159 error
+								if v158 {
+									v159 = nil
 								} else {
-									v158 = v156
+									v159 = v157
 								}
-								if v157 {
+								if v158 {
 									continue
 								}
-								v83, v84 = 0, v158
+								v84, v85 = 0, v159
 								break
 							}
-							_, v166 := xml.Token(v99).(xml.EndElement)
-							if v166 {
-								v83, v84 = 1, nil
+							_, v167 := xml.Token(v100).(xml.EndElement)
+							if v167 {
+								v84, v85 = 1, nil
 								break
 							}
 							continue
 						}
-						if (v83 == 0) {
-							v39, v40 = 0, v84
+						if (v84 == 0) {
+							v40, v41 = 0, v85
 							break
 						}
-						if ((!(v87 == "")) && (!(v87 < v37))) {
-							v189 := ((xml.Name{Local: "url", Space: ""}))
-							v190 := []xml.Attr{}
-							v191 := ((xml.StartElement{Attr: v190, Name: v189}))
-							v20.EncodeToken(v191)
-							v196 := ((xml.Name{Local: "loc", Space: ""}))
-							v197 := []xml.Attr{}
-							v198 := ((xml.StartElement{Attr: v197, Name: v196}))
-							v20.EncodeElement((strings.TrimSpace(v86)), v198)
-							v202 := ((xml.Name{Local: "lastmod", Space: ""}))
-							v203 := []xml.Attr{}
-							v204 := ((xml.StartElement{Attr: v203, Name: v202}))
-							v20.EncodeElement(v87, v204)
-							v208 := ((xml.Name{Local: "priority", Space: ""}))
-							v209 := []xml.Attr{}
-							v210 := ((xml.StartElement{Attr: v209, Name: v208}))
-							v20.EncodeElement(v88, v210)
-							v20.EncodeToken((v191.End()))
+						if ((!(v88 == "")) && (!(v88 < v38))) {
+							v190 := ((xml.Name{Local: "url", Space: ""}))
+							v191 := []xml.Attr{}
+							v192 := ((xml.StartElement{Attr: v191, Name: v190}))
+							v21.EncodeToken(v192)
+							v197 := ((xml.Name{Local: "loc", Space: ""}))
+							v198 := []xml.Attr{}
+							v199 := ((xml.StartElement{Attr: v198, Name: v197}))
+							v21.EncodeElement((strings.TrimSpace(v87)), v199)
+							v203 := ((xml.Name{Local: "lastmod", Space: ""}))
+							v204 := []xml.Attr{}
+							v205 := ((xml.StartElement{Attr: v204, Name: v203}))
+							v21.EncodeElement(v88, v205)
+							v209 := ((xml.Name{Local: "priority", Space: ""}))
+							v210 := []xml.Attr{}
+							v211 := ((xml.StartElement{Attr: v210, Name: v209}))
+							v21.EncodeElement((v89 + 0.0), v211)
+							v21.EncodeToken((v192.End()))
 						}
-						v41 = (v41 + 1)
+						v42 = (v42 + 1)
 						continue
 					}
 					continue
 				}
 				continue
 			}
-			v8.Close()
-			v217 := (v33.End())
-			v20.EncodeToken(v217)
-			v219 := (v20.Close())
-			v220 := (v219 == nil)
-			v221 := (os.Stdout)
-			fmt.Fprintln(v221)
-			var v227 int
-			if (v39 == 0) {
-				v229 := (os.Stderr)
-				fmt.Fprintln(v229, "sitemap:", v40)
-				v227 = 1
+			v9.Close()
+			v219 := (v34.End())
+			v21.EncodeToken(v219)
+			v221 := (v21.Close())
+			v222 := (v221 == nil)
+			v223 := (os.Stdout)
+			fmt.Fprintln(v223)
+			var v229 int
+			if (v40 == 0) {
+				v231 := (os.Stderr)
+				fmt.Fprintln(v231, "sitemap:", v41)
+				v229 = 1
 			} else {
-				var v236 int
-				if v220 {
-					v236 = 0
+				var v238 int
+				if v222 {
+					v238 = 0
 				} else {
-					v240 := (os.Stderr)
-					fmt.Fprintln(v240, "sitemap:", v219)
-					v236 = 1
+					v242 := (os.Stderr)
+					fmt.Fprintln(v242, "sitemap:", v221)
+					v238 = 1
 				}
-				v227 = v236
+				v229 = v238
 			}
-			v11 = v227
+			v12 = v229
 		} else {
-			v248 := (os.Stderr)
-			fmt.Fprintln(v248, "sitemap:", v9)
-			v11 = 1
+			v250 := (os.Stderr)
+			fmt.Fprintln(v250, "sitemap:", v10)
+			v12 = 1
 		}
-		v4 = v11
+		v5 = v12
 	} else {
-		v255 := (os.Stderr)
-		fmt.Fprintln(v255, "usage: sitemap SINCE FILE")
-		v4 = 2
+		v257 := (os.Stderr)
+		fmt.Fprintln(v257, "usage: sitemap SINCE FILE")
+		v5 = 2
 	}
-	os.Exit(v4)
-	return v4
+	os.Exit(v5)
+	return v5
 }
 

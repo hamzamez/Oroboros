@@ -6,6 +6,7 @@ import "errors"
 import "flag"
 import "fmt"
 import "os"
+import "slices"
 import "time"
 
 var oroGengenMain_slot1_0 int
@@ -127,7 +128,7 @@ func GenMain() int {
 	v152 := (flag.Bool("dirs", false, "folders too"))
 	flag.Parse()
 	v154 := int(oroGengenMain_slot1_0)
-	v155 := (flag.Args())
+	v155 := (slices.Clone(flag.Args()))
 	v156 := len(v155)
 	v158 := (v156 == 0)
 	if v158 {

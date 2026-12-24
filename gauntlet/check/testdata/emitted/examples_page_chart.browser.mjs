@@ -8,7 +8,7 @@ export function genMain() {
 		v3 = 1;
 		v4 = null;
 	} else {
-		const v7 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v1));
+		const v7 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v1));
 		if ((v7 === null)) {
 			v3 = 1;
 			v4 = null;
@@ -18,7 +18,7 @@ export function genMain() {
 				v3 = 1;
 				v4 = null;
 			} else {
-				const v16 = (((x) => x instanceof CanvasRenderingContext2D ? x : null)(v12));
+				const v16 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v12));
 				if ((v16 === null)) {
 					v3 = 1;
 					v4 = null;
@@ -37,7 +37,7 @@ export function genMain() {
 			v27 = 1;
 			v28 = null;
 		} else {
-			const v31 = (((x) => x instanceof HTMLInputElement ? x : null)(v25));
+			const v31 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v25));
 			if ((v31 === null)) {
 				v27 = 1;
 				v28 = null;
@@ -54,7 +54,7 @@ export function genMain() {
 				v42 = 1;
 				v43 = null;
 			} else {
-				const v46 = (((x) => x instanceof HTMLInputElement ? x : null)(v40));
+				const v46 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v40));
 				if ((v46 === null)) {
 					v42 = 1;
 					v43 = null;

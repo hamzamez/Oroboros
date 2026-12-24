@@ -38,37 +38,49 @@ func GenRun(v0 int) int {
 	if ok57 {
 		v57 = 0
 	}
-	var v67 int
-	if ((v40 == v57) && (v41 == v58)) {
-		v67 = 1
+	var v60 bool
+	if (v40 == v57) {
+		var v65 bool
+		if (v40 == 0) {
+			v65 = (v41 == v58)
+		} else {
+			v65 = true
+		}
+		v60 = v65
 	} else {
-		v67 = 0
+		v60 = false
 	}
-	var v82 int
+	var v73 int
+	if v60 {
+		v73 = 1
+	} else {
+		v73 = 0
+	}
+	var v86 int
 	if ((v0 % 3) == (v0 & 1)) {
-		v82 = 1
+		v86 = 1
 	} else {
-		v82 = 0
+		v86 = 0
 	}
-	v95 := make(map[int]int, 8)
-	v95[(v0 % 3)] = 1
-	v95[1] = 2
-	v105 := make(map[int]int, 8)
-	v105[1] = 1
-	v105[(v0 % 3)] = 2
-	v112 := (maps.Equal(v95, v105))
-	var v113 int
-	if v112 {
-		v113 = 1
+	v99 := make(map[int]int, 8)
+	v99[(v0 % 3)] = 1
+	v99[1] = 2
+	v109 := make(map[int]int, 8)
+	v109[1] = 1
+	v109[(v0 % 3)] = 2
+	v116 := (maps.Equal(v99, v109))
+	var v117 int
+	if v116 {
+		v117 = 1
 	} else {
-		v113 = 0
+		v117 = 0
 	}
-	var v126 int
+	var v130 int
 	if (((v0 > 4) == ((v0 & 1) == 1))) {
-		v126 = 1
+		v130 = 1
 	} else {
-		v126 = 0
+		v130 = 0
 	}
-	return (((((v12 + (2 * v28)) + (4 * v67)) + (8 * v82)) + (16 * v113)) + (32 * v126))
+	return (((((v12 + (2 * v28)) + (4 * v73)) + (8 * v86)) + (16 * v117)) + (32 * v130))
 }
 

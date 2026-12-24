@@ -11,6 +11,7 @@ import "log/slog"
 import "os"
 import "os/exec"
 import "path/filepath"
+import "slices"
 import "strconv"
 import "strings"
 import "time"
@@ -22,7 +23,7 @@ func GenMain() int {
 	v6 := (10 * v4)
 	v9 := (flag.Duration("limit", time.Duration(v6), "how long a case may take"))
 	flag.Parse()
-	v11 := (flag.Args())
+	v11 := (slices.Clone(flag.Args()))
 	v12 := len(v11)
 	v14 := (v12 < 2)
 	var v15 int

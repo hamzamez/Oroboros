@@ -23,515 +23,515 @@ func GenMain() int {
 		var v25 int
 		if v24 {
 			v23.Abs(v23)
-			v28 := (big.NewFloat(1000.0))
-			v29 := int(v23.Cmp(v28))
-			var v32 int
-			if (v29 > 0) {
-				v34 := (os.Stderr)
-				fmt.Fprintln(v34, "exp:", "X is past 1000")
-				v32 = 2
+			v30 := (big.NewFloat(1000))
+			v31 := int(v23.Cmp(v30))
+			var v34 int
+			if (v31 > 0) {
+				v36 := (os.Stderr)
+				fmt.Fprintln(v36, "exp:", "X is past 1000")
+				v34 = 2
 			} else {
-				v42 := len(v0)
-				v44 := (v42 < 3)
-				var v45 int
-				if v44 {
-					v48 := v0[1]
-					var v54 int = 208
-					var v53 int
+				v44 := len(v0)
+				v46 := (v44 < 3)
+				var v47 int
+				if v46 {
+					v50 := v0[1]
+					var v56 int = 208
+					var v55 int
 					for {
-						if (v54 >= 8388608) {
-							v58 := (os.Stderr)
-							fmt.Fprintln(v58, "exp:", "too near the middle of two decimals")
-							v53 = 2
+						if (v56 >= 8388608) {
+							v60 := (os.Stderr)
+							fmt.Fprintln(v60, "exp:", "too near the middle of two decimals")
+							v55 = 2
 							break
 						}
-						v63 := int(int(big.ToNegativeInf))
-						v64 := (new(big.Float))
-						v64.SetPrec(uint(v54))
-						v64.SetMode(big.RoundingMode(v63))
-						v64.SetString(v48)
-						v69 := int(v64.Sign())
-						v71 := (v69 >= 0)
-						var v72 *big.Float
-						if v71 {
-							v74 := int(int(big.ToNegativeInf))
-							v75 := (new(big.Float))
-							v75.SetPrec(uint(v54))
-							v75.SetMode(big.RoundingMode(v74))
-							v75.SetInt64(int64(1))
-							v80 := (new(big.Float))
-							v80.SetPrec(uint(v54))
-							v80.SetMode(big.RoundingMode(v74))
-							v80.SetInt64(int64(1))
-							v85 := (new(big.Float))
-							v85.SetPrec(uint(64))
-							v85.SetMode(big.RoundingMode(v74))
-							v89 := int(int(big.ToPositiveInf))
-							v90 := (new(big.Float))
-							v90.SetPrec(uint(v54))
-							v90.SetMode(big.RoundingMode(v89))
-							v90.Add(v64, v64)
-							v94 := (new(big.Float))
-							v94.SetMantExp(v75, (0 - v54))
-							var v99 int = 1
-							for ; ; v99 = (v99 + 1) {
-								if (v99 >= 1099511627776) {
+						v65 := int(int(big.ToNegativeInf))
+						v66 := (new(big.Float))
+						v66.SetPrec(uint(v56))
+						v66.SetMode(big.RoundingMode(v65))
+						v66.SetString(v50)
+						v71 := int(v66.Sign())
+						v73 := (v71 >= 0)
+						var v74 *big.Float
+						if v73 {
+							v76 := int(int(big.ToNegativeInf))
+							v77 := (new(big.Float))
+							v77.SetPrec(uint(v56))
+							v77.SetMode(big.RoundingMode(v76))
+							v77.SetInt64(int64(1))
+							v82 := (new(big.Float))
+							v82.SetPrec(uint(v56))
+							v82.SetMode(big.RoundingMode(v76))
+							v82.SetInt64(int64(1))
+							v87 := (new(big.Float))
+							v87.SetPrec(uint(64))
+							v87.SetMode(big.RoundingMode(v76))
+							v91 := int(int(big.ToPositiveInf))
+							v92 := (new(big.Float))
+							v92.SetPrec(uint(v56))
+							v92.SetMode(big.RoundingMode(v91))
+							v92.Add(v66, v66)
+							v96 := (new(big.Float))
+							v96.SetMantExp(v77, (0 - v56))
+							var v101 int = 1
+							for ; ; v101 = (v101 + 1) {
+								if (v101 >= 1099511627776) {
 									break
 								}
-								v85.SetInt64(int64(v99))
-								v80.Mul(v80, v64)
-								v80.Quo(v80, v85)
-								v75.Add(v75, v80)
-								v108 := int(v85.Cmp(v90))
-								v110 := (v108 >= 0)
-								var v111 bool
-								if v110 {
-									v113 := int(v80.Cmp(v94))
-									v115 := (v113 < 0)
-									v111 = v115
+								v87.SetInt64(int64(v101))
+								v82.Mul(v82, v66)
+								v82.Quo(v82, v87)
+								v77.Add(v77, v82)
+								v110 := int(v87.Cmp(v92))
+								v112 := (v110 >= 0)
+								var v113 bool
+								if v112 {
+									v115 := int(v82.Cmp(v96))
+									v117 := (v115 < 0)
+									v113 = v117
 								} else {
-									v111 = false
+									v113 = false
 								}
-								if v111 {
+								if v113 {
 									break
 								}
 								continue
 							}
-							v72 = v75
+							v74 = v77
 						} else {
-							v64.Neg(v64)
-							v123 := int(int(big.ToPositiveInf))
-							v124 := (new(big.Float))
-							v124.SetPrec(uint(v54))
-							v124.SetMode(big.RoundingMode(v123))
-							v124.SetInt64(int64(1))
-							v129 := (new(big.Float))
-							v129.SetPrec(uint(v54))
-							v129.SetMode(big.RoundingMode(v123))
-							v129.SetInt64(int64(1))
-							v134 := (new(big.Float))
-							v134.SetPrec(uint(64))
-							v134.SetMode(big.RoundingMode(v123))
-							v138 := int(int(big.ToPositiveInf))
-							v139 := (new(big.Float))
-							v139.SetPrec(uint(v54))
-							v139.SetMode(big.RoundingMode(v138))
-							v139.Add(v64, v64)
-							v143 := (new(big.Float))
-							v143.SetMantExp(v124, (0 - v54))
-							var v148 int = 1
-							for ; ; v148 = (v148 + 1) {
-								if (v148 >= 1099511627776) {
+							v66.Neg(v66)
+							v125 := int(int(big.ToPositiveInf))
+							v126 := (new(big.Float))
+							v126.SetPrec(uint(v56))
+							v126.SetMode(big.RoundingMode(v125))
+							v126.SetInt64(int64(1))
+							v131 := (new(big.Float))
+							v131.SetPrec(uint(v56))
+							v131.SetMode(big.RoundingMode(v125))
+							v131.SetInt64(int64(1))
+							v136 := (new(big.Float))
+							v136.SetPrec(uint(64))
+							v136.SetMode(big.RoundingMode(v125))
+							v140 := int(int(big.ToPositiveInf))
+							v141 := (new(big.Float))
+							v141.SetPrec(uint(v56))
+							v141.SetMode(big.RoundingMode(v140))
+							v141.Add(v66, v66)
+							v145 := (new(big.Float))
+							v145.SetMantExp(v126, (0 - v56))
+							var v150 int = 1
+							for ; ; v150 = (v150 + 1) {
+								if (v150 >= 1099511627776) {
 									break
 								}
-								v134.SetInt64(int64(v148))
-								v129.Mul(v129, v64)
-								v129.Quo(v129, v134)
-								v124.Add(v124, v129)
-								v157 := int(v134.Cmp(v139))
-								v159 := (v157 >= 0)
-								var v160 bool
-								if v159 {
-									v162 := int(v129.Cmp(v143))
-									v164 := (v162 < 0)
-									v160 = v164
+								v136.SetInt64(int64(v150))
+								v131.Mul(v131, v66)
+								v131.Quo(v131, v136)
+								v126.Add(v126, v131)
+								v159 := int(v136.Cmp(v141))
+								v161 := (v159 >= 0)
+								var v162 bool
+								if v161 {
+									v164 := int(v131.Cmp(v145))
+									v166 := (v164 < 0)
+									v162 = v166
 								} else {
-									v160 = false
+									v162 = false
 								}
-								if v160 {
+								if v162 {
 									break
 								}
 								continue
 							}
-							v124.Add(v124, v129)
-							v171 := int(int(big.ToNegativeInf))
-							v172 := (new(big.Float))
-							v172.SetPrec(uint(v54))
-							v172.SetMode(big.RoundingMode(v171))
-							v172.SetInt64(int64(1))
-							v172.Quo(v172, v124)
-							v72 = v172
+							v126.Add(v126, v131)
+							v173 := int(int(big.ToNegativeInf))
+							v174 := (new(big.Float))
+							v174.SetPrec(uint(v56))
+							v174.SetMode(big.RoundingMode(v173))
+							v174.SetInt64(int64(1))
+							v174.Quo(v174, v126)
+							v74 = v174
 						}
-						v180 := (v72.Text(uint8(102), 20))
-						v181 := int(int(big.ToPositiveInf))
-						v182 := (new(big.Float))
-						v182.SetPrec(uint(v54))
-						v182.SetMode(big.RoundingMode(v181))
-						v182.SetString(v48)
-						v187 := int(v182.Sign())
-						v189 := (v187 >= 0)
-						var v190 *big.Float
-						if v189 {
-							v192 := int(int(big.ToPositiveInf))
-							v193 := (new(big.Float))
-							v193.SetPrec(uint(v54))
-							v193.SetMode(big.RoundingMode(v192))
-							v193.SetInt64(int64(1))
-							v198 := (new(big.Float))
-							v198.SetPrec(uint(v54))
-							v198.SetMode(big.RoundingMode(v192))
-							v198.SetInt64(int64(1))
-							v203 := (new(big.Float))
-							v203.SetPrec(uint(64))
-							v203.SetMode(big.RoundingMode(v192))
-							v207 := int(int(big.ToPositiveInf))
-							v208 := (new(big.Float))
-							v208.SetPrec(uint(v54))
-							v208.SetMode(big.RoundingMode(v207))
-							v208.Add(v182, v182)
-							v212 := (new(big.Float))
-							v212.SetMantExp(v193, (0 - v54))
-							var v217 int = 1
-							for ; ; v217 = (v217 + 1) {
-								if (v217 >= 1099511627776) {
+						v182 := (v74.Text(uint8(102), 20))
+						v183 := int(int(big.ToPositiveInf))
+						v184 := (new(big.Float))
+						v184.SetPrec(uint(v56))
+						v184.SetMode(big.RoundingMode(v183))
+						v184.SetString(v50)
+						v189 := int(v184.Sign())
+						v191 := (v189 >= 0)
+						var v192 *big.Float
+						if v191 {
+							v194 := int(int(big.ToPositiveInf))
+							v195 := (new(big.Float))
+							v195.SetPrec(uint(v56))
+							v195.SetMode(big.RoundingMode(v194))
+							v195.SetInt64(int64(1))
+							v200 := (new(big.Float))
+							v200.SetPrec(uint(v56))
+							v200.SetMode(big.RoundingMode(v194))
+							v200.SetInt64(int64(1))
+							v205 := (new(big.Float))
+							v205.SetPrec(uint(64))
+							v205.SetMode(big.RoundingMode(v194))
+							v209 := int(int(big.ToPositiveInf))
+							v210 := (new(big.Float))
+							v210.SetPrec(uint(v56))
+							v210.SetMode(big.RoundingMode(v209))
+							v210.Add(v184, v184)
+							v214 := (new(big.Float))
+							v214.SetMantExp(v195, (0 - v56))
+							var v219 int = 1
+							for ; ; v219 = (v219 + 1) {
+								if (v219 >= 1099511627776) {
 									break
 								}
-								v203.SetInt64(int64(v217))
-								v198.Mul(v198, v182)
-								v198.Quo(v198, v203)
-								v193.Add(v193, v198)
-								v226 := int(v203.Cmp(v208))
-								v228 := (v226 >= 0)
-								var v229 bool
-								if v228 {
-									v231 := int(v198.Cmp(v212))
-									v233 := (v231 < 0)
-									v229 = v233
+								v205.SetInt64(int64(v219))
+								v200.Mul(v200, v184)
+								v200.Quo(v200, v205)
+								v195.Add(v195, v200)
+								v228 := int(v205.Cmp(v210))
+								v230 := (v228 >= 0)
+								var v231 bool
+								if v230 {
+									v233 := int(v200.Cmp(v214))
+									v235 := (v233 < 0)
+									v231 = v235
 								} else {
-									v229 = false
+									v231 = false
 								}
-								if v229 {
+								if v231 {
 									break
 								}
 								continue
 							}
-							v193.Add(v193, v198)
-							v190 = v193
+							v195.Add(v195, v200)
+							v192 = v195
 						} else {
-							v182.Neg(v182)
-							v242 := int(int(big.ToNegativeInf))
-							v243 := (new(big.Float))
-							v243.SetPrec(uint(v54))
-							v243.SetMode(big.RoundingMode(v242))
-							v243.SetInt64(int64(1))
-							v248 := (new(big.Float))
-							v248.SetPrec(uint(v54))
-							v248.SetMode(big.RoundingMode(v242))
-							v248.SetInt64(int64(1))
-							v253 := (new(big.Float))
-							v253.SetPrec(uint(64))
-							v253.SetMode(big.RoundingMode(v242))
-							v257 := int(int(big.ToPositiveInf))
-							v258 := (new(big.Float))
-							v258.SetPrec(uint(v54))
-							v258.SetMode(big.RoundingMode(v257))
-							v258.Add(v182, v182)
-							v262 := (new(big.Float))
-							v262.SetMantExp(v243, (0 - v54))
-							var v267 int = 1
-							for ; ; v267 = (v267 + 1) {
-								if (v267 >= 1099511627776) {
+							v184.Neg(v184)
+							v244 := int(int(big.ToNegativeInf))
+							v245 := (new(big.Float))
+							v245.SetPrec(uint(v56))
+							v245.SetMode(big.RoundingMode(v244))
+							v245.SetInt64(int64(1))
+							v250 := (new(big.Float))
+							v250.SetPrec(uint(v56))
+							v250.SetMode(big.RoundingMode(v244))
+							v250.SetInt64(int64(1))
+							v255 := (new(big.Float))
+							v255.SetPrec(uint(64))
+							v255.SetMode(big.RoundingMode(v244))
+							v259 := int(int(big.ToPositiveInf))
+							v260 := (new(big.Float))
+							v260.SetPrec(uint(v56))
+							v260.SetMode(big.RoundingMode(v259))
+							v260.Add(v184, v184)
+							v264 := (new(big.Float))
+							v264.SetMantExp(v245, (0 - v56))
+							var v269 int = 1
+							for ; ; v269 = (v269 + 1) {
+								if (v269 >= 1099511627776) {
 									break
 								}
-								v253.SetInt64(int64(v267))
-								v248.Mul(v248, v182)
-								v248.Quo(v248, v253)
-								v243.Add(v243, v248)
-								v276 := int(v253.Cmp(v258))
-								v278 := (v276 >= 0)
-								var v279 bool
-								if v278 {
-									v281 := int(v248.Cmp(v262))
-									v283 := (v281 < 0)
-									v279 = v283
+								v255.SetInt64(int64(v269))
+								v250.Mul(v250, v184)
+								v250.Quo(v250, v255)
+								v245.Add(v245, v250)
+								v278 := int(v255.Cmp(v260))
+								v280 := (v278 >= 0)
+								var v281 bool
+								if v280 {
+									v283 := int(v250.Cmp(v264))
+									v285 := (v283 < 0)
+									v281 = v285
 								} else {
-									v279 = false
+									v281 = false
 								}
-								if v279 {
+								if v281 {
 									break
 								}
 								continue
 							}
-							v289 := int(int(big.ToPositiveInf))
-							v290 := (new(big.Float))
-							v290.SetPrec(uint(v54))
-							v290.SetMode(big.RoundingMode(v289))
-							v290.SetInt64(int64(1))
-							v290.Quo(v290, v243)
-							v190 = v290
+							v291 := int(int(big.ToPositiveInf))
+							v292 := (new(big.Float))
+							v292.SetPrec(uint(v56))
+							v292.SetMode(big.RoundingMode(v291))
+							v292.SetInt64(int64(1))
+							v292.Quo(v292, v245)
+							v192 = v292
 						}
-						v298 := (v190.Text(uint8(102), 20))
-						if ((v180 == v298)) {
-							fmt.Println(v180)
-							v53 = 0
+						v300 := (v192.Text(uint8(102), 20))
+						if ((v182 == v300)) {
+							fmt.Println(v182)
+							v55 = 0
 							break
 						}
-						v54 = (2 * v54)
+						v56 = (2 * v56)
 						continue
 					}
-					v45 = v53
+					v47 = v55
 				} else {
-					v307 := v0[2]
-					v308h, v309 := strconv.Atoi(v307)
-					v308 := int(v308h)
-					var v311 int
-					if (v309 == nil) {
-						var v321 int
-						if ((0 <= v308) && (v308 <= 100000)) {
-							v325 := v0[1]
-							var v334 int = ((4 * v308) + 128)
-							var v333 int
+					v309 := v0[2]
+					v310h, v311 := strconv.Atoi(v309)
+					v310 := int(v310h)
+					var v313 int
+					if (v311 == nil) {
+						var v325 int
+						if ((0 <= v310) && (v310 <= 100000)) {
+							v329 := v0[1]
+							var v338 int = ((4 * v310) + 128)
+							var v337 int
 							for {
-								if (v334 >= 8388608) {
-									v338 := (os.Stderr)
-									fmt.Fprintln(v338, "exp:", "too near the middle of two decimals")
-									v333 = 2
+								if (v338 >= 8388608) {
+									v342 := (os.Stderr)
+									fmt.Fprintln(v342, "exp:", "too near the middle of two decimals")
+									v337 = 2
 									break
 								}
-								v343 := int(int(big.ToNegativeInf))
-								v344 := (new(big.Float))
-								v344.SetPrec(uint(v334))
-								v344.SetMode(big.RoundingMode(v343))
-								v344.SetString(v325)
-								v349 := int(v344.Sign())
-								v351 := (v349 >= 0)
-								var v352 *big.Float
-								if v351 {
-									v354 := int(int(big.ToNegativeInf))
-									v355 := (new(big.Float))
-									v355.SetPrec(uint(v334))
-									v355.SetMode(big.RoundingMode(v354))
-									v355.SetInt64(int64(1))
-									v360 := (new(big.Float))
-									v360.SetPrec(uint(v334))
-									v360.SetMode(big.RoundingMode(v354))
-									v360.SetInt64(int64(1))
-									v365 := (new(big.Float))
-									v365.SetPrec(uint(64))
-									v365.SetMode(big.RoundingMode(v354))
-									v369 := int(int(big.ToPositiveInf))
-									v370 := (new(big.Float))
-									v370.SetPrec(uint(v334))
-									v370.SetMode(big.RoundingMode(v369))
-									v370.Add(v344, v344)
+								v347 := int(int(big.ToNegativeInf))
+								v348 := (new(big.Float))
+								v348.SetPrec(uint(v338))
+								v348.SetMode(big.RoundingMode(v347))
+								v348.SetString(v329)
+								v353 := int(v348.Sign())
+								v355 := (v353 >= 0)
+								var v356 *big.Float
+								if v355 {
+									v358 := int(int(big.ToNegativeInf))
+									v359 := (new(big.Float))
+									v359.SetPrec(uint(v338))
+									v359.SetMode(big.RoundingMode(v358))
+									v359.SetInt64(int64(1))
+									v364 := (new(big.Float))
+									v364.SetPrec(uint(v338))
+									v364.SetMode(big.RoundingMode(v358))
+									v364.SetInt64(int64(1))
+									v369 := (new(big.Float))
+									v369.SetPrec(uint(64))
+									v369.SetMode(big.RoundingMode(v358))
+									v373 := int(int(big.ToPositiveInf))
 									v374 := (new(big.Float))
-									v374.SetMantExp(v355, (0 - v334))
-									var v379 int = 1
-									for ; ; v379 = (v379 + 1) {
-										if (v379 >= 1099511627776) {
+									v374.SetPrec(uint(v338))
+									v374.SetMode(big.RoundingMode(v373))
+									v374.Add(v348, v348)
+									v378 := (new(big.Float))
+									v378.SetMantExp(v359, (0 - v338))
+									var v383 int = 1
+									for ; ; v383 = (v383 + 1) {
+										if (v383 >= 1099511627776) {
 											break
 										}
-										v365.SetInt64(int64(v379))
-										v360.Mul(v360, v344)
-										v360.Quo(v360, v365)
-										v355.Add(v355, v360)
-										v388 := int(v365.Cmp(v370))
-										v390 := (v388 >= 0)
-										var v391 bool
-										if v390 {
-											v393 := int(v360.Cmp(v374))
-											v395 := (v393 < 0)
-											v391 = v395
+										v369.SetInt64(int64(v383))
+										v364.Mul(v364, v348)
+										v364.Quo(v364, v369)
+										v359.Add(v359, v364)
+										v392 := int(v369.Cmp(v374))
+										v394 := (v392 >= 0)
+										var v395 bool
+										if v394 {
+											v397 := int(v364.Cmp(v378))
+											v399 := (v397 < 0)
+											v395 = v399
 										} else {
-											v391 = false
+											v395 = false
 										}
-										if v391 {
+										if v395 {
 											break
 										}
 										continue
 									}
-									v352 = v355
+									v356 = v359
 								} else {
-									v344.Neg(v344)
-									v403 := int(int(big.ToPositiveInf))
-									v404 := (new(big.Float))
-									v404.SetPrec(uint(v334))
-									v404.SetMode(big.RoundingMode(v403))
-									v404.SetInt64(int64(1))
-									v409 := (new(big.Float))
-									v409.SetPrec(uint(v334))
-									v409.SetMode(big.RoundingMode(v403))
-									v409.SetInt64(int64(1))
-									v414 := (new(big.Float))
-									v414.SetPrec(uint(64))
-									v414.SetMode(big.RoundingMode(v403))
-									v418 := int(int(big.ToPositiveInf))
-									v419 := (new(big.Float))
-									v419.SetPrec(uint(v334))
-									v419.SetMode(big.RoundingMode(v418))
-									v419.Add(v344, v344)
+									v348.Neg(v348)
+									v407 := int(int(big.ToPositiveInf))
+									v408 := (new(big.Float))
+									v408.SetPrec(uint(v338))
+									v408.SetMode(big.RoundingMode(v407))
+									v408.SetInt64(int64(1))
+									v413 := (new(big.Float))
+									v413.SetPrec(uint(v338))
+									v413.SetMode(big.RoundingMode(v407))
+									v413.SetInt64(int64(1))
+									v418 := (new(big.Float))
+									v418.SetPrec(uint(64))
+									v418.SetMode(big.RoundingMode(v407))
+									v422 := int(int(big.ToPositiveInf))
 									v423 := (new(big.Float))
-									v423.SetMantExp(v404, (0 - v334))
-									var v428 int = 1
-									for ; ; v428 = (v428 + 1) {
-										if (v428 >= 1099511627776) {
+									v423.SetPrec(uint(v338))
+									v423.SetMode(big.RoundingMode(v422))
+									v423.Add(v348, v348)
+									v427 := (new(big.Float))
+									v427.SetMantExp(v408, (0 - v338))
+									var v432 int = 1
+									for ; ; v432 = (v432 + 1) {
+										if (v432 >= 1099511627776) {
 											break
 										}
-										v414.SetInt64(int64(v428))
-										v409.Mul(v409, v344)
-										v409.Quo(v409, v414)
-										v404.Add(v404, v409)
-										v437 := int(v414.Cmp(v419))
-										v439 := (v437 >= 0)
-										var v440 bool
-										if v439 {
-											v442 := int(v409.Cmp(v423))
-											v444 := (v442 < 0)
-											v440 = v444
+										v418.SetInt64(int64(v432))
+										v413.Mul(v413, v348)
+										v413.Quo(v413, v418)
+										v408.Add(v408, v413)
+										v441 := int(v418.Cmp(v423))
+										v443 := (v441 >= 0)
+										var v444 bool
+										if v443 {
+											v446 := int(v413.Cmp(v427))
+											v448 := (v446 < 0)
+											v444 = v448
 										} else {
-											v440 = false
+											v444 = false
 										}
-										if v440 {
+										if v444 {
 											break
 										}
 										continue
 									}
-									v404.Add(v404, v409)
-									v451 := int(int(big.ToNegativeInf))
-									v452 := (new(big.Float))
-									v452.SetPrec(uint(v334))
-									v452.SetMode(big.RoundingMode(v451))
-									v452.SetInt64(int64(1))
-									v452.Quo(v452, v404)
-									v352 = v452
+									v408.Add(v408, v413)
+									v455 := int(int(big.ToNegativeInf))
+									v456 := (new(big.Float))
+									v456.SetPrec(uint(v338))
+									v456.SetMode(big.RoundingMode(v455))
+									v456.SetInt64(int64(1))
+									v456.Quo(v456, v408)
+									v356 = v456
 								}
-								v459 := (v352.Text(uint8(102), v308))
-								v460 := int(int(big.ToPositiveInf))
-								v461 := (new(big.Float))
-								v461.SetPrec(uint(v334))
-								v461.SetMode(big.RoundingMode(v460))
-								v461.SetString(v325)
-								v466 := int(v461.Sign())
-								v468 := (v466 >= 0)
-								var v469 *big.Float
-								if v468 {
-									v471 := int(int(big.ToPositiveInf))
-									v472 := (new(big.Float))
-									v472.SetPrec(uint(v334))
-									v472.SetMode(big.RoundingMode(v471))
-									v472.SetInt64(int64(1))
-									v477 := (new(big.Float))
-									v477.SetPrec(uint(v334))
-									v477.SetMode(big.RoundingMode(v471))
-									v477.SetInt64(int64(1))
-									v482 := (new(big.Float))
-									v482.SetPrec(uint(64))
-									v482.SetMode(big.RoundingMode(v471))
-									v486 := int(int(big.ToPositiveInf))
-									v487 := (new(big.Float))
-									v487.SetPrec(uint(v334))
-									v487.SetMode(big.RoundingMode(v486))
-									v487.Add(v461, v461)
+								v463 := (v356.Text(uint8(102), v310))
+								v464 := int(int(big.ToPositiveInf))
+								v465 := (new(big.Float))
+								v465.SetPrec(uint(v338))
+								v465.SetMode(big.RoundingMode(v464))
+								v465.SetString(v329)
+								v470 := int(v465.Sign())
+								v472 := (v470 >= 0)
+								var v473 *big.Float
+								if v472 {
+									v475 := int(int(big.ToPositiveInf))
+									v476 := (new(big.Float))
+									v476.SetPrec(uint(v338))
+									v476.SetMode(big.RoundingMode(v475))
+									v476.SetInt64(int64(1))
+									v481 := (new(big.Float))
+									v481.SetPrec(uint(v338))
+									v481.SetMode(big.RoundingMode(v475))
+									v481.SetInt64(int64(1))
+									v486 := (new(big.Float))
+									v486.SetPrec(uint(64))
+									v486.SetMode(big.RoundingMode(v475))
+									v490 := int(int(big.ToPositiveInf))
 									v491 := (new(big.Float))
-									v491.SetMantExp(v472, (0 - v334))
-									var v496 int = 1
-									for ; ; v496 = (v496 + 1) {
-										if (v496 >= 1099511627776) {
+									v491.SetPrec(uint(v338))
+									v491.SetMode(big.RoundingMode(v490))
+									v491.Add(v465, v465)
+									v495 := (new(big.Float))
+									v495.SetMantExp(v476, (0 - v338))
+									var v500 int = 1
+									for ; ; v500 = (v500 + 1) {
+										if (v500 >= 1099511627776) {
 											break
 										}
-										v482.SetInt64(int64(v496))
-										v477.Mul(v477, v461)
-										v477.Quo(v477, v482)
-										v472.Add(v472, v477)
-										v505 := int(v482.Cmp(v487))
-										v507 := (v505 >= 0)
-										var v508 bool
-										if v507 {
-											v510 := int(v477.Cmp(v491))
-											v512 := (v510 < 0)
-											v508 = v512
+										v486.SetInt64(int64(v500))
+										v481.Mul(v481, v465)
+										v481.Quo(v481, v486)
+										v476.Add(v476, v481)
+										v509 := int(v486.Cmp(v491))
+										v511 := (v509 >= 0)
+										var v512 bool
+										if v511 {
+											v514 := int(v481.Cmp(v495))
+											v516 := (v514 < 0)
+											v512 = v516
 										} else {
-											v508 = false
+											v512 = false
 										}
-										if v508 {
+										if v512 {
 											break
 										}
 										continue
 									}
-									v472.Add(v472, v477)
-									v469 = v472
+									v476.Add(v476, v481)
+									v473 = v476
 								} else {
-									v461.Neg(v461)
-									v521 := int(int(big.ToNegativeInf))
-									v522 := (new(big.Float))
-									v522.SetPrec(uint(v334))
-									v522.SetMode(big.RoundingMode(v521))
-									v522.SetInt64(int64(1))
-									v527 := (new(big.Float))
-									v527.SetPrec(uint(v334))
-									v527.SetMode(big.RoundingMode(v521))
-									v527.SetInt64(int64(1))
-									v532 := (new(big.Float))
-									v532.SetPrec(uint(64))
-									v532.SetMode(big.RoundingMode(v521))
-									v536 := int(int(big.ToPositiveInf))
-									v537 := (new(big.Float))
-									v537.SetPrec(uint(v334))
-									v537.SetMode(big.RoundingMode(v536))
-									v537.Add(v461, v461)
+									v465.Neg(v465)
+									v525 := int(int(big.ToNegativeInf))
+									v526 := (new(big.Float))
+									v526.SetPrec(uint(v338))
+									v526.SetMode(big.RoundingMode(v525))
+									v526.SetInt64(int64(1))
+									v531 := (new(big.Float))
+									v531.SetPrec(uint(v338))
+									v531.SetMode(big.RoundingMode(v525))
+									v531.SetInt64(int64(1))
+									v536 := (new(big.Float))
+									v536.SetPrec(uint(64))
+									v536.SetMode(big.RoundingMode(v525))
+									v540 := int(int(big.ToPositiveInf))
 									v541 := (new(big.Float))
-									v541.SetMantExp(v522, (0 - v334))
-									var v546 int = 1
-									for ; ; v546 = (v546 + 1) {
-										if (v546 >= 1099511627776) {
+									v541.SetPrec(uint(v338))
+									v541.SetMode(big.RoundingMode(v540))
+									v541.Add(v465, v465)
+									v545 := (new(big.Float))
+									v545.SetMantExp(v526, (0 - v338))
+									var v550 int = 1
+									for ; ; v550 = (v550 + 1) {
+										if (v550 >= 1099511627776) {
 											break
 										}
-										v532.SetInt64(int64(v546))
-										v527.Mul(v527, v461)
-										v527.Quo(v527, v532)
-										v522.Add(v522, v527)
-										v555 := int(v532.Cmp(v537))
-										v557 := (v555 >= 0)
-										var v558 bool
-										if v557 {
-											v560 := int(v527.Cmp(v541))
-											v562 := (v560 < 0)
-											v558 = v562
+										v536.SetInt64(int64(v550))
+										v531.Mul(v531, v465)
+										v531.Quo(v531, v536)
+										v526.Add(v526, v531)
+										v559 := int(v536.Cmp(v541))
+										v561 := (v559 >= 0)
+										var v562 bool
+										if v561 {
+											v564 := int(v531.Cmp(v545))
+											v566 := (v564 < 0)
+											v562 = v566
 										} else {
-											v558 = false
+											v562 = false
 										}
-										if v558 {
+										if v562 {
 											break
 										}
 										continue
 									}
-									v568 := int(int(big.ToPositiveInf))
-									v569 := (new(big.Float))
-									v569.SetPrec(uint(v334))
-									v569.SetMode(big.RoundingMode(v568))
-									v569.SetInt64(int64(1))
-									v569.Quo(v569, v522)
-									v469 = v569
+									v572 := int(int(big.ToPositiveInf))
+									v573 := (new(big.Float))
+									v573.SetPrec(uint(v338))
+									v573.SetMode(big.RoundingMode(v572))
+									v573.SetInt64(int64(1))
+									v573.Quo(v573, v526)
+									v473 = v573
 								}
-								v576 := (v469.Text(uint8(102), v308))
-								if ((v459 == v576)) {
-									fmt.Println(v459)
-									v333 = 0
+								v580 := (v473.Text(uint8(102), v310))
+								if ((v463 == v580)) {
+									fmt.Println(v463)
+									v337 = 0
 									break
 								}
-								v334 = (2 * v334)
+								v338 = (2 * v338)
 								continue
 							}
-							v321 = v333
+							v325 = v337
 						} else {
-							v583 := (os.Stderr)
-							fmt.Fprintln(v583, "exp:", "DIGITS is 0 to 100000")
-							v321 = 2
+							v587 := (os.Stderr)
+							fmt.Fprintln(v587, "exp:", "DIGITS is 0 to 100000")
+							v325 = 2
 						}
-						v311 = v321
+						v313 = v325
 					} else {
-						v590 := (os.Stderr)
-						fmt.Fprintln(v590, "exp:", v309)
-						v311 = 2
+						v596 := (os.Stderr)
+						fmt.Fprintln(v596, "exp:", v311)
+						v313 = 2
 					}
-					v45 = v311
+					v47 = v313
 				}
-				v32 = v45
+				v34 = v47
 			}
-			v25 = v32
+			v25 = v34
 		} else {
-			v596 := (os.Stderr)
-			fmt.Fprintln(v596, "exp:", "X is no number")
+			v604 := (os.Stderr)
+			fmt.Fprintln(v604, "exp:", "X is no number")
 			v25 = 2
 		}
 		v11 = v25

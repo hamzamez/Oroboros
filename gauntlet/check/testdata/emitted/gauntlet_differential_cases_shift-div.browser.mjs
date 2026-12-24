@@ -2,6 +2,6 @@
 
 export function genRun(v0) {
 	const v4 = (0 - (v0 + 1));
-	return (1000000 + (((((Math.trunc(v4 / 2) + 0)) * 100) + (((v4 % 8) + 0))) + ((Math.trunc((v0 * 300000000) / 4) + 0))));
+	return (1000000 + (((((Math.trunc(v4 / 2) + 0)) * 100 + 0) + (((v4 % 8) + 0))) + ((Math.trunc((v0 * 300000000) / 4) + 0))));
 }
 

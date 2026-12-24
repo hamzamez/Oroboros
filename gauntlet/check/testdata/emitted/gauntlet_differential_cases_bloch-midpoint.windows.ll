@@ -5,7 +5,6 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_mid(i64 %v0, i64 %v1) #0 {
 entry:
-  %v2 = icmp sle i64 %v0, %v1
   %v3 = or i64 %v1, 0
   %v4 = or i64 %v0, 0
   %v5 = sub i64 %v3, %v4

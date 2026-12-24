@@ -23,8 +23,7 @@ export function genMain() {
 			const v55 = ((v49) * 8.881784197001252e-16);
 			let v76;
 			if (((v24 * v24) === ((v11 + 1)))) {
-				const v78 = (v11 + 1);
-				const v81 = ((v24 * v24) - (v78));
+				const v81 = ((v24 * v24) - ((v11 + 1)));
 				const v84 = (0);
 				v76 = ((v81 <= v84) && (v81 >= (0 - v84)));
 			} else {

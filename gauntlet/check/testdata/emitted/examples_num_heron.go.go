@@ -46,8 +46,7 @@ func GenMain() int {
 			}
 			var v76 bool
 			if ((float64(v24 * v24)) == (float64((v11 + 1)))) {
-				v78 := (v11 + 1)
-				v81 := ((float64(v24 * v24)) - (float64(v78)))
+				v81 := ((float64(v24 * v24)) - (float64((v11 + 1))))
 				v84 := (float64(0))
 				v76 = ((v81 <= v84) && (v81 >= (0.0 - v84)))
 			} else {

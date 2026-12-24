@@ -15,6 +15,7 @@ import "net/netip"
 import "net/url"
 import "os"
 import "regexp"
+import "slices"
 import "sort"
 import "strconv"
 import "strings"
@@ -111,7 +112,7 @@ func GenMain() int {
 	v117 := (flag.String("path", "", "count the paths a `REGEXP` matches"))
 	v121 := (flag.Bool("csv", false, "every one, as rows of comma-separated values"))
 	flag.Parse()
-	v123 := (flag.Args())
+	v123 := (slices.Clone(flag.Args()))
 	v124 := len(v123)
 	v126 := (v124 == 0)
 	var v127 bool

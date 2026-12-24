@@ -14,7 +14,7 @@ export function genMain() {
 				if ((v14 < 6)) {
 					const v19 = orotblcef1671a06574f07_Int8Array;
 					const v20 = v19[v14];
-					v15 = (((-1000000000 < v15) && (v15 < 1000000000)) ? ((v15 * v4) + v20) : v15);
+					v15 = (((-1000000000 < v15) && (v15 < 1000000000)) ? ((v15 * v4 + 0) + v20) : v15);
 					continue;
 				}
 				break;
@@ -33,7 +33,7 @@ export function genMain() {
 						break;
 					}
 					const v79 = orotblcef1671a06574f07_Int8Array;
-					v42 = (v42 + (v79[v41] * v58));
+					v42 = (v42 + (v79[v41] * v58 + 0));
 					continue;
 				}
 				break;

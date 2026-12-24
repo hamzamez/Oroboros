@@ -5,7 +5,7 @@ export function genMain() {
 	try { v1 = document.querySelectorAll("[role=tab]"); v2 = null; } catch ($oroE) { v1 = null; v2 = $oroE; }
 	if ((v2 === null)) {
 		const v6 = (v7) => {
-			const v8 = (((x) => x instanceof HTMLElement ? x : null)(v7));
+			const v8 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v7));
 			if ((v8 === null)) {
 			} else {
 				const v13 = (v14) => {
@@ -24,7 +24,7 @@ export function genMain() {
 							let v41 = "";
 							const v42 = (v43) => {
 								const v44 = v41;
-								const v45 = (((x) => x instanceof HTMLElement ? x : null)(v43));
+								const v45 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v43));
 								let v47;
 								if ((v45 === null)) {
 									v47 = v44;
@@ -58,7 +58,7 @@ export function genMain() {
 						try { v79 = document.querySelectorAll("[role=tab]"); v80 = null; } catch ($oroE) { v79 = null; v80 = $oroE; }
 						if ((v80 === null)) {
 							const v84 = (v85) => {
-								const v86 = (((x) => x instanceof HTMLElement ? x : null)(v85));
+								const v86 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v85));
 								if ((v86 === null)) {
 								} else {
 									const v91 = (v86.getAttribute("aria-controls"));
@@ -69,7 +69,7 @@ export function genMain() {
 									const v106 = (document.getElementById(v93));
 									if ((v106 === null)) {
 									} else {
-										const v110 = (((x) => x instanceof HTMLElement ? x : null)(v106));
+										const v110 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v106));
 										if ((v110 === null)) {
 										} else {
 											v110.hidden = (!v97);
@@ -111,7 +111,7 @@ export function genMain() {
 									if (v151) {
 										continue;
 									}
-									const v158 = (((x) => x instanceof Element ? x : null)(v152));
+									const v158 = (((x) => typeof Element === "function" && x instanceof Element ? x : null)(v152));
 									const v159 = (v158 === null);
 									let v160;
 									if (v159) {
@@ -132,7 +132,7 @@ export function genMain() {
 								const v182 = (v132.item((((((v142 + v137) + 1) % v137) + 0))));
 								if ((v182 === null)) {
 								} else {
-									const v186 = (((x) => x instanceof HTMLElement ? x : null)(v182));
+									const v186 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v182));
 									if ((v186 === null)) {
 									} else {
 										const v190 = (window.history);
@@ -149,7 +149,7 @@ export function genMain() {
 												let v215 = "";
 												const v216 = (v217) => {
 													const v218 = v215;
-													const v219 = (((x) => x instanceof HTMLElement ? x : null)(v217));
+													const v219 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v217));
 													let v221;
 													if ((v219 === null)) {
 														v221 = v218;
@@ -183,7 +183,7 @@ export function genMain() {
 											try { v253 = document.querySelectorAll("[role=tab]"); v254 = null; } catch ($oroE) { v253 = null; v254 = $oroE; }
 											if ((v254 === null)) {
 												const v258 = (v259) => {
-													const v260 = (((x) => x instanceof HTMLElement ? x : null)(v259));
+													const v260 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v259));
 													if ((v260 === null)) {
 													} else {
 														const v265 = (v260.getAttribute("aria-controls"));
@@ -194,7 +194,7 @@ export function genMain() {
 														const v280 = (document.getElementById(v267));
 														if ((v280 === null)) {
 														} else {
-															const v284 = (((x) => x instanceof HTMLElement ? x : null)(v280));
+															const v284 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v280));
 															if ((v284 === null)) {
 															} else {
 																v284.hidden = (!v271);
@@ -237,7 +237,7 @@ export function genMain() {
 										if (v324) {
 											continue;
 										}
-										const v331 = (((x) => x instanceof Element ? x : null)(v325));
+										const v331 = (((x) => typeof Element === "function" && x instanceof Element ? x : null)(v325));
 										const v332 = (v331 === null);
 										let v333;
 										if (v332) {
@@ -258,7 +258,7 @@ export function genMain() {
 									const v355 = (v305.item((((((v315 + v310) + -1) % v310) + 0))));
 									if ((v355 === null)) {
 									} else {
-										const v359 = (((x) => x instanceof HTMLElement ? x : null)(v355));
+										const v359 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v355));
 										if ((v359 === null)) {
 										} else {
 											const v363 = (window.history);
@@ -275,7 +275,7 @@ export function genMain() {
 													let v388 = "";
 													const v389 = (v390) => {
 														const v391 = v388;
-														const v392 = (((x) => x instanceof HTMLElement ? x : null)(v390));
+														const v392 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v390));
 														let v394;
 														if ((v392 === null)) {
 															v394 = v391;
@@ -309,7 +309,7 @@ export function genMain() {
 												try { v426 = document.querySelectorAll("[role=tab]"); v427 = null; } catch ($oroE) { v426 = null; v427 = $oroE; }
 												if ((v427 === null)) {
 													const v431 = (v432) => {
-														const v433 = (((x) => x instanceof HTMLElement ? x : null)(v432));
+														const v433 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v432));
 														if ((v433 === null)) {
 														} else {
 															const v438 = (v433.getAttribute("aria-controls"));
@@ -320,7 +320,7 @@ export function genMain() {
 															const v453 = (document.getElementById(v440));
 															if ((v453 === null)) {
 															} else {
-																const v457 = (((x) => x instanceof HTMLElement ? x : null)(v453));
+																const v457 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v453));
 																if ((v457 === null)) {
 																} else {
 																	v457.hidden = (!v444);
@@ -357,7 +357,7 @@ export function genMain() {
 			let v492 = "";
 			const v493 = (v494) => {
 				const v495 = v492;
-				const v496 = (((x) => x instanceof HTMLElement ? x : null)(v494));
+				const v496 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v494));
 				let v498;
 				if ((v496 === null)) {
 					v498 = v495;
@@ -391,7 +391,7 @@ export function genMain() {
 		try { v530 = document.querySelectorAll("[role=tab]"); v531 = null; } catch ($oroE) { v530 = null; v531 = $oroE; }
 		if ((v531 === null)) {
 			const v535 = (v536) => {
-				const v537 = (((x) => x instanceof HTMLElement ? x : null)(v536));
+				const v537 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v536));
 				if ((v537 === null)) {
 				} else {
 					const v542 = (v537.getAttribute("aria-controls"));
@@ -402,7 +402,7 @@ export function genMain() {
 					const v557 = (document.getElementById(v544));
 					if ((v557 === null)) {
 					} else {
-						const v561 = (((x) => x instanceof HTMLElement ? x : null)(v557));
+						const v561 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v557));
 						if ((v561 === null)) {
 						} else {
 							v561.hidden = (!v548);
@@ -425,7 +425,7 @@ export function genMain() {
 		let v585 = "";
 		const v586 = (v587) => {
 			const v588 = v585;
-			const v589 = (((x) => x instanceof HTMLElement ? x : null)(v587));
+			const v589 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v587));
 			let v591;
 			if ((v589 === null)) {
 				v591 = v588;
@@ -459,7 +459,7 @@ export function genMain() {
 	try { v623 = document.querySelectorAll("[role=tab]"); v624 = null; } catch ($oroE) { v623 = null; v624 = $oroE; }
 	if ((v624 === null)) {
 		const v628 = (v629) => {
-			const v630 = (((x) => x instanceof HTMLElement ? x : null)(v629));
+			const v630 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v629));
 			if ((v630 === null)) {
 			} else {
 				const v635 = (v630.getAttribute("aria-controls"));
@@ -470,7 +470,7 @@ export function genMain() {
 				const v650 = (document.getElementById(v637));
 				if ((v650 === null)) {
 				} else {
-					const v654 = (((x) => x instanceof HTMLElement ? x : null)(v650));
+					const v654 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v650));
 					if ((v654 === null)) {
 					} else {
 						v654.hidden = (!v641);

@@ -4,106 +4,114 @@ export function genMain() {
 	const v1 = (document.getElementById("film"));
 	if ((v1 === null)) {
 	} else {
-		const v3 = (((x) => x instanceof HTMLVideoElement ? x : null)(v1));
+		const v3 = (((x) => typeof HTMLVideoElement === "function" && x instanceof HTMLVideoElement ? x : null)(v1));
 		if ((v3 === null)) {
 		} else {
-			const v5 = (({}));
-			v5.video = true;
-			const v8 = (window.navigator);
-			const v9 = (v8.mediaDevices);
-			const v10 = (v9.getUserMedia(v5));
-			const v11 = (v12) => {
-				v3.srcObject = v12;
-				const v14 = (v12.getVideoTracks());
-				let v18;
-				if ((v14.length === 0)) {
-					v18 = "";
+			const v5 = (window.navigator);
+			const v6 = ((v5.mediaDevices ?? null));
+			if ((v6 === null)) {
+				const v9 = (document.getElementById("state"));
+				if ((v9 === null)) {
 				} else {
-					const v24 = (v14[0].label);
-					v18 = v24;
+					v9.textContent = "no page has the camera over plain http";
 				}
-				const v26 = (document.getElementById("state"));
-				if ((v26 === null)) {
-				} else {
-					v26.textContent = v18;
-				}
-				const v29 = (v3.play());
-				const v30 = (v31) => {
-					const v32 = (v3.videoWidth);
-					const v36 = (v3.videoHeight);
-					const v38 = (((String(v32)) + " by ") + (String(v36)));
-					const v40 = (document.getElementById("size"));
-					if ((v40 === null)) {
+			} else {
+				const v13 = (({}));
+				v13.video = true;
+				const v16 = (v6.getUserMedia(v13));
+				const v17 = (v18) => {
+					v3.srcObject = v18;
+					const v20 = (v18.getVideoTracks());
+					let v24;
+					if ((v20.length === 0)) {
+						v24 = "";
 					} else {
-						v40.textContent = v38;
+						const v30 = (v20[0].label);
+						v24 = v30;
+					}
+					const v32 = (document.getElementById("state"));
+					if ((v32 === null)) {
+					} else {
+						v32.textContent = v24;
+					}
+					const v35 = (v3.play());
+					const v36 = (v37) => {
+						const v38 = (v3.videoWidth);
+						const v42 = (v3.videoHeight);
+						const v44 = (((String(v38)) + " by ") + (String(v42)));
+						const v46 = (document.getElementById("size"));
+						if ((v46 === null)) {
+						} else {
+							v46.textContent = v44;
+						}
+						return;
+					};
+					v35.then(v36);
+					return;
+				};
+				const v52 = (v53) => {
+					const v54 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v53));
+					let v56;
+					if ((v54 === null)) {
+						v56 = "no camera";
+					} else {
+						const v58 = (v54.name);
+						let v61;
+						if (((v58 === "NotAllowedError"))) {
+							v61 = "you have not let this page use the camera";
+						} else {
+							let v65;
+							if (((v58 === "NotFoundError"))) {
+								v65 = "there is no camera";
+							} else {
+								let v69;
+								if (((v58 === "NotReadableError"))) {
+									v69 = "another program has the camera";
+								} else {
+									const v71 = (v54.message);
+									v69 = ("no camera: " + v71);
+								}
+								v65 = v69;
+							}
+							v61 = v65;
+						}
+						v56 = v61;
+					}
+					const v75 = (document.getElementById("state"));
+					if ((v75 === null)) {
+					} else {
+						v75.textContent = v56;
 					}
 					return;
 				};
-				v29.then(v30);
-				return;
-			};
-			const v46 = (v47) => {
-				const v48 = (((x) => x instanceof Error ? x : null)(v47));
-				let v50;
-				if ((v48 === null)) {
-					v50 = "no camera";
-				} else {
-					const v52 = (v48.name);
-					let v55;
-					if (((v52 === "NotAllowedError"))) {
-						v55 = "you have not let this page use the camera";
-					} else {
-						let v59;
-						if (((v52 === "NotFoundError"))) {
-							v59 = "there is no camera";
-						} else {
-							let v63;
-							if (((v52 === "NotReadableError"))) {
-								v63 = "another program has the camera";
-							} else {
-								const v65 = (v48.message);
-								v63 = ("no camera: " + v65);
-							}
-							v59 = v63;
-						}
-						v55 = v59;
-					}
-					v50 = v55;
-				}
-				const v69 = (document.getElementById("state"));
-				if ((v69 === null)) {
-				} else {
-					v69.textContent = v50;
-				}
-				return;
-			};
-			v10.then(v11, v46);
-			const v75 = (document.getElementById("photo"));
-			if ((v75 === null)) {
+				v16.then(v17, v52);
+			}
+			const v81 = (document.getElementById("photo"));
+			if ((v81 === null)) {
 			} else {
-				const v77 = (((x) => x instanceof HTMLCanvasElement ? x : null)(v75));
-				if ((v77 === null)) {
+				const v83 = (((x) => typeof HTMLCanvasElement === "function" && x instanceof HTMLCanvasElement ? x : null)(v81));
+				if ((v83 === null)) {
 				} else {
-					const v80 = (v81) => {
-						const v82 = (v3.videoWidth);
-						const v83 = (v3.videoHeight);
-						if ((v82 === 0)) {
+					const v86 = (v87) => {
+						const v88 = (v3.videoWidth);
+						const v89 = (v3.videoHeight);
+						if ((v88 === 0)) {
 						} else {
-							v77.width = v82;
-							v77.height = v83;
-							const v91 = (v77.getContext("2d"));
-							if ((v91 === null)) {
+							v83.width = v88;
+							v83.height = v89;
+							const v97 = (v83.getContext("2d"));
+							if ((v97 === null)) {
 							} else {
-								const v93 = (((x) => x instanceof CanvasRenderingContext2D ? x : null)(v91));
-								if ((v93 === null)) {
+								const v99 = (((x) => typeof CanvasRenderingContext2D === "function" && x instanceof CanvasRenderingContext2D ? x : null)(v97));
+								if ((v99 === null)) {
 								} else {
-									v93.drawImage(v3, 0, 0);
+									v99.drawImage(v3, 0, 0);
 								}
 							}
 						}
 						return;
 					};
-					v3.addEventListener("click", v80);
+					v3.addEventListener("click", v86);
 				}
 			}
 		}

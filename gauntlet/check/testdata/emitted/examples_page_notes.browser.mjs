@@ -63,7 +63,7 @@ export function genMain() {
 					v76 = 1;
 					v77 = 0;
 				} else {
-					const v82 = (((x) => x instanceof HTMLButtonElement ? x : null)(v74));
+					const v82 = (((x) => typeof HTMLButtonElement === "function" && x instanceof HTMLButtonElement ? x : null)(v74));
 					if ((v82 === null)) {
 						v76 = 1;
 						v77 = 0;
@@ -71,7 +71,7 @@ export function genMain() {
 						const v88 = (v82.value);
 						const v89 = (Number.parseFloat(v88));
 						if ((Number.isSafeInteger(v89))) {
-							const v91 = (v89);
+							const v91 = (v89 + 0);
 							if (((v91 >= 0) && (v91 < 10000))) {
 								v76 = 0;
 								v77 = v91;
@@ -242,7 +242,7 @@ export function genMain() {
 				const v288 = (document.getElementById("text"));
 				if ((v288 === null)) {
 				} else {
-					const v292 = (((x) => x instanceof HTMLInputElement ? x : null)(v288));
+					const v292 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v288));
 					if ((v292 === null)) {
 					} else {
 						const v296 = (v292.value);

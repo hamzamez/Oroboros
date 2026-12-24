@@ -11,6 +11,7 @@ import "net/http"
 import "net/http/httputil"
 import "net/url"
 import "os"
+import "slices"
 import "strings"
 import "sync"
 import "unicode/utf8"
@@ -21,7 +22,7 @@ var oroGengenMain_slot1_mu sync.Mutex
 func GenMain() int {
 	v3 := (flag.String("a", "127.0.0.1:8080", "the address"))
 	flag.Parse()
-	v5 := (flag.Args())
+	v5 := (slices.Clone(flag.Args()))
 	v6 := len(v5)
 	v8 := (v6 == 0)
 	if v8 {

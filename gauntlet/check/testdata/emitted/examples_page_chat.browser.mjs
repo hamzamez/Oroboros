@@ -57,7 +57,7 @@ export function genMain() {
 			const v87 = (document.getElementById("say"));
 			if ((v87 === null)) {
 			} else {
-				const v91 = (((x) => x instanceof HTMLElement ? x : null)(v87));
+				const v91 = (((x) => typeof HTMLElement === "function" && x instanceof HTMLElement ? x : null)(v87));
 				if ((v91 === null)) {
 				} else {
 					const v95 = (v96) => {
@@ -65,7 +65,7 @@ export function genMain() {
 						const v99 = (document.getElementById("text"));
 						if ((v99 === null)) {
 						} else {
-							const v103 = (((x) => x instanceof HTMLInputElement ? x : null)(v99));
+							const v103 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v99));
 							if ((v103 === null)) {
 							} else {
 								const v107 = (v17.readyState);

@@ -40,14 +40,17 @@ func GenMain() {
 			}
 			v42 := (http.DefaultClient)
 			v43, v44 := v42.Do(v27)
+			var v46 int
+			var v47 http.Header
 			if (v44 == nil) {
-				v48 := (io.Discard)
-				io.Copy(v48, (v43.Body))
+				v50 := (io.Discard)
+				io.Copy(v50, (v43.Body))
 				(v43.Body).Close()
-				v30, v31 = int(v43.StatusCode), (v43.Header)
+				v46, v47 = int(v43.StatusCode), (v43.Header)
 			} else {
 				v7.Fatal(v44)
 			}
+			v30, v31 = v46, v47
 		} else {
 			v7.Fatal(v28)
 		}
@@ -60,197 +63,197 @@ func GenMain() {
 		}
 		return
 	}
-	v80 := (testing.InternalTest{Name: "TestFirstPage", F: v6})
-	v82 := func(v83 *testing.T)  {
-		var v85 int = 0
-		for ; ; v85 = (v85 + 1) {
-			if (v85 == 3) {
+	v82 := (testing.InternalTest{Name: "TestFirstPage", F: v6})
+	v84 := func(v85 *testing.T)  {
+		var v87 int = 0
+		for ; ; v87 = (v87 + 1) {
+			if (v87 == 3) {
 				break
 			}
-			v93 := []string{"/no-such-page", "/no/such/page.html", "/%20"}
-			v94 := v93[v85]
-			v97 := func(v98 *testing.T)  {
-				v98.Parallel()
-				v101 := (flag.Lookup("url"))
-				v102 := (v101 == nil)
-				var v103 string
-				if v102 {
-					v103 = v94
+			v95 := []string{"/no-such-page", "/no/such/page.html", "/%20"}
+			v96 := v95[v87]
+			v99 := func(v100 *testing.T)  {
+				v100.Parallel()
+				v103 := (flag.Lookup("url"))
+				v104 := (v103 == nil)
+				var v105 string
+				if v104 {
+					v105 = v96
 				} else {
-					v108 := (v101.Value)
-					v109 := (v108.String())
-					v111 := (strings.TrimSuffix(v109, "/"))
-					v103 = (fmt.Sprintf("%s%s", v111, v94))
+					v110 := (v103.Value)
+					v111 := (v110.String())
+					v113 := (strings.TrimSuffix(v111, "/"))
+					v105 = (fmt.Sprintf("%s%s", v113, v96))
 				}
-				v115 := (http.NoBody)
-				v117, v118 := http.NewRequest("GET", v103, v115)
-				var v120 int
-				if (v118 == nil) {
-					v124 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(""))
-					v126 := ((v124 == ""))
-					if v126 {
+				v117 := (http.NoBody)
+				v119, v120 := http.NewRequest("GET", v105, v117)
+				var v122 int
+				if (v120 == nil) {
+					v126 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(""))
+					v128 := ((v126 == ""))
+					if v128 {
 					} else {
-						(v117.Header).Set("If-None-Match", "")
+						(v119.Header).Set("If-None-Match", "")
 					}
-					v131 := (http.DefaultClient)
-					v132, v133 := v131.Do(v117)
-					var v135 int
-					if (v133 == nil) {
-						v138 := (io.Discard)
-						io.Copy(v138, (v132.Body))
-						(v132.Body).Close()
-						v135 = int(v132.StatusCode)
+					v133 := (http.DefaultClient)
+					v134, v135 := v133.Do(v119)
+					var v137 int
+					if (v135 == nil) {
+						v140 := (io.Discard)
+						io.Copy(v140, (v134.Body))
+						(v134.Body).Close()
+						v137 = int(v134.StatusCode)
 					} else {
-						v98.Fatal(v133)
+						v100.Fatal(v135)
 					}
-					v120 = v135
+					v122 = v137
 				} else {
-					v98.Fatal(v118)
+					v100.Fatal(v120)
 				}
-				if (v120 == 404) {
+				if (v122 == 404) {
 				} else {
-					v98.Errorf("GET %s answered %d", v94, v120)
+					v100.Errorf("GET %s answered %d", v96, v122)
 				}
 				return
 			}
-			v83.Run((strings.TrimPrefix(v94, "/")), v97)
+			v85.Run((strings.TrimPrefix(v96, "/")), v99)
 			continue
 		}
 		return
 	}
-	v165 := (testing.InternalTest{Name: "TestMissing", F: v82})
-	v167 := func(v168 *testing.T)  {
-		v170 := (flag.Lookup("url"))
-		v171 := (v170 == nil)
-		var v172 string
-		if v171 {
-			v172 = "/"
+	v167 := (testing.InternalTest{Name: "TestMissing", F: v84})
+	v169 := func(v170 *testing.T)  {
+		v172 := (flag.Lookup("url"))
+		v173 := (v172 == nil)
+		var v174 string
+		if v173 {
+			v174 = "/"
 		} else {
-			v178 := (v170.Value)
-			v179 := (v178.String())
-			v181 := (strings.TrimSuffix(v179, "/"))
-			v185 := (fmt.Sprintf("%s%s", v181, "/"))
-			v172 = v185
+			v180 := (v172.Value)
+			v181 := (v180.String())
+			v183 := (strings.TrimSuffix(v181, "/"))
+			v187 := (fmt.Sprintf("%s%s", v183, "/"))
+			v174 = v187
 		}
-		v186 := (http.NoBody)
-		v188, v189 := http.NewRequest("GET", v172, v186)
-		var v191 http.Header
-		if (v189 == nil) {
-			v195 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(""))
-			v197 := ((v195 == ""))
-			if v197 {
+		v188 := (http.NoBody)
+		v190, v191 := http.NewRequest("GET", v174, v188)
+		var v193 http.Header
+		if (v191 == nil) {
+			v197 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(""))
+			v199 := ((v197 == ""))
+			if v199 {
 			} else {
-				(v188.Header).Set("If-None-Match", "")
+				(v190.Header).Set("If-None-Match", "")
 			}
-			v202 := (http.DefaultClient)
-			v203, v204 := v202.Do(v188)
-			var v206 http.Header
-			if (v204 == nil) {
-				v209 := (io.Discard)
-				io.Copy(v209, (v203.Body))
-				(v203.Body).Close()
-				v206 = (v203.Header)
+			v204 := (http.DefaultClient)
+			v205, v206 := v204.Do(v190)
+			var v208 http.Header
+			if (v206 == nil) {
+				v211 := (io.Discard)
+				io.Copy(v211, (v205.Body))
+				(v205.Body).Close()
+				v208 = (v205.Header)
 			} else {
-				v168.Fatal(v204)
+				v170.Fatal(v206)
 			}
-			v191 = v206
+			v193 = v208
 		} else {
-			v168.Fatal(v189)
+			v170.Fatal(v191)
 		}
-		v225 := (v191.Get("ETag"))
-		if (((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v225)) == "")) {
-			v168.Skip("the first page has no ETag")
+		v227 := (v193.Get("ETag"))
+		if (((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v227)) == "")) {
+			v170.Skip("the first page has no ETag")
 		} else {
-			v233 := (flag.Lookup("url"))
-			v234 := (v233 == nil)
-			var v235 string
-			if v234 {
-				v235 = "/"
+			v235 := (flag.Lookup("url"))
+			v236 := (v235 == nil)
+			var v237 string
+			if v236 {
+				v237 = "/"
 			} else {
-				v241 := (v233.Value)
-				v242 := (v241.String())
-				v244 := (strings.TrimSuffix(v242, "/"))
-				v248 := (fmt.Sprintf("%s%s", v244, "/"))
-				v235 = v248
+				v243 := (v235.Value)
+				v244 := (v243.String())
+				v246 := (strings.TrimSuffix(v244, "/"))
+				v250 := (fmt.Sprintf("%s%s", v246, "/"))
+				v237 = v250
 			}
-			v249 := (http.NoBody)
-			v251, v252 := http.NewRequest("GET", v235, v249)
-			var v254 int
-			if (v252 == nil) {
-				if (((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v225)) == "")) {
+			v251 := (http.NoBody)
+			v253, v254 := http.NewRequest("GET", v237, v251)
+			var v256 int
+			if (v254 == nil) {
+				if (((func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(v227)) == "")) {
 				} else {
-					(v251.Header).Set("If-None-Match", v225)
+					(v253.Header).Set("If-None-Match", v227)
 				}
-				v263 := (http.DefaultClient)
-				v264, v265 := v263.Do(v251)
-				var v267 int
-				if (v265 == nil) {
-					v270 := (io.Discard)
-					io.Copy(v270, (v264.Body))
-					(v264.Body).Close()
-					v267 = int(v264.StatusCode)
+				v265 := (http.DefaultClient)
+				v266, v267 := v265.Do(v253)
+				var v269 int
+				if (v267 == nil) {
+					v272 := (io.Discard)
+					io.Copy(v272, (v266.Body))
+					(v266.Body).Close()
+					v269 = int(v266.StatusCode)
 				} else {
-					v168.Fatal(v265)
+					v170.Fatal(v267)
 				}
-				v254 = v267
+				v256 = v269
 			} else {
-				v168.Fatal(v252)
+				v170.Fatal(v254)
 			}
-			if (v254 == 304) {
+			if (v256 == 304) {
 			} else {
-				v168.Errorf("GET / of the page it had answered %d", v254)
+				v170.Errorf("GET / of the page it had answered %d", v256)
 			}
 		}
 		return
 	}
-	v293 := (testing.InternalTest{Name: "TestSamePage", F: v167})
-	v295 := func(v296 *testing.T)  {
-		v298 := (flag.Lookup("url"))
-		v299 := (v298 == nil)
-		var v300 string
-		if v299 {
-			v300 = "/"
+	v298 := (testing.InternalTest{Name: "TestSamePage", F: v169})
+	v300 := func(v301 *testing.T)  {
+		v303 := (flag.Lookup("url"))
+		v304 := (v303 == nil)
+		var v305 string
+		if v304 {
+			v305 = "/"
 		} else {
-			v306 := (v298.Value)
-			v307 := (v306.String())
-			v309 := (strings.TrimSuffix(v307, "/"))
-			v313 := (fmt.Sprintf("%s%s", v309, "/"))
-			v300 = v313
+			v311 := (v303.Value)
+			v312 := (v311.String())
+			v314 := (strings.TrimSuffix(v312, "/"))
+			v318 := (fmt.Sprintf("%s%s", v314, "/"))
+			v305 = v318
 		}
-		v314 := (http.NoBody)
-		v316, v317 := http.NewRequest("BREW", v300, v314)
-		var v319 int
-		if (v317 == nil) {
-			v323 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(""))
-			v325 := ((v323 == ""))
-			if v325 {
+		v319 := (http.NoBody)
+		v321, v322 := http.NewRequest("BREW", v305, v319)
+		var v324 int
+		if (v322 == nil) {
+			v328 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }(""))
+			v330 := ((v328 == ""))
+			if v330 {
 			} else {
-				(v316.Header).Set("If-None-Match", "")
+				(v321.Header).Set("If-None-Match", "")
 			}
-			v330 := (http.DefaultClient)
-			v331, v332 := v330.Do(v316)
-			var v334 int
-			if (v332 == nil) {
-				v337 := (io.Discard)
-				io.Copy(v337, (v331.Body))
-				(v331.Body).Close()
-				v334 = int(v331.StatusCode)
+			v335 := (http.DefaultClient)
+			v336, v337 := v335.Do(v321)
+			var v339 int
+			if (v337 == nil) {
+				v342 := (io.Discard)
+				io.Copy(v342, (v336.Body))
+				(v336.Body).Close()
+				v339 = int(v336.StatusCode)
 			} else {
-				v296.Fatal(v332)
+				v301.Fatal(v337)
 			}
-			v319 = v334
+			v324 = v339
 		} else {
-			v296.Fatal(v317)
+			v301.Fatal(v322)
 		}
-		if ((200 <= v319) && (v319 <= 299)) {
-			v296.Errorf("BREW / answered %d", v319)
+		if ((200 <= v324) && (v324 <= 299)) {
+			v301.Errorf("BREW / answered %d", v324)
 		}
 		return
 	}
-	v367 := (testing.InternalTest{Name: "TestUnknownMethod", F: v295})
-	v368 := []testing.InternalTest{v80, v165, v293, v367}
-	v369 := []testing.InternalBenchmark{}
-	v370 := []testing.InternalExample{}
-	testing.Main(v4, v368, v369, v370)
+	v372 := (testing.InternalTest{Name: "TestUnknownMethod", F: v300})
+	v373 := []testing.InternalTest{v82, v167, v298, v372}
+	v374 := []testing.InternalBenchmark{}
+	v375 := []testing.InternalExample{}
+	testing.Main(v4, v373, v374, v375)
 }
 

@@ -66,12 +66,10 @@ func GenMain() int {
 					break
 				}
 				if (int(((v102 % uint64(16)))) < 10) {
-					v118 := ((v102 >> 4))
-					v102, v103 = v118, ((string(rune((48 + int(((v102 % uint64(16)))))))) + v103)
+					v102, v103 = ((v102 >> 4)), ((string(rune((48 + int(((v102 % uint64(16)))))))) + v103)
 					continue
 				}
-				v132 := ((v102 >> 4))
-				v102, v103 = v132, ((string(rune((87 + int(((v102 % uint64(16)))))))) + v103)
+				v102, v103 = ((v102 >> 4)), ((string(rune((87 + int(((v102 % uint64(16)))))))) + v103)
 				continue
 			}
 			fmt.Println(v103)

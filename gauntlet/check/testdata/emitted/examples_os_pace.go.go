@@ -6,12 +6,13 @@ import "bufio"
 import "flag"
 import "fmt"
 import "os"
+import "slices"
 import "time"
 
 func GenMain() int {
 	v3 := (flag.Int("r", 10, "lines a second"))
 	flag.Parse()
-	v5 := (flag.Args())
+	v5 := (slices.Clone(flag.Args()))
 	v6 := int(*v3)
 	v8 := (v6 < 1)
 	var v16 int
@@ -31,75 +32,77 @@ func GenMain() int {
 			for {
 				v37 := (v35.Scan())
 				if v37 {
-					<-v28.C
-					v39 := (v35.Text())
-					fmt.Println(v39)
+					v38 := (v28.C)
+					<-v38
+					v41 := (v35.Text())
+					fmt.Println(v41)
 					continue
 				}
 				break
 			}
-			v43 := (v35.Err())
-			v44 := (v43 == nil)
-			var v45 bool
-			if v44 {
-				v45 = true
+			v45 := (v35.Err())
+			v46 := (v45 == nil)
+			var v47 bool
+			if v46 {
+				v47 = true
 			} else {
-				v51 := (os.Stderr)
-				fmt.Fprintln(v51, "pace:", v43)
-				v45 = false
+				v53 := (os.Stderr)
+				fmt.Fprintln(v53, "pace:", v45)
+				v47 = false
 			}
-			v32 = v45
+			v32 = v47
 		} else {
-			var v61 int = 0
-			var v62 bool = true
-			for ; ; v61 = (v61 + 1) {
-				v63 := len(v5)
-				if (v61 == v63) {
+			var v63 int = 0
+			var v64 bool = true
+			for ; ; v63 = (v63 + 1) {
+				v65 := len(v5)
+				if (v63 == v65) {
 					break
 				}
-				v70, v71 := os.Open(v5[v61])
-				var v73 bool
-				if (v71 == nil) {
-					v76 := (bufio.NewScanner(v70))
+				v72, v73 := os.Open(v5[v63])
+				var v75 bool
+				if (v73 == nil) {
+					v78 := (bufio.NewScanner(v72))
 					for {
-						v78 := (v76.Scan())
-						if v78 {
-							<-v28.C
-							v80 := (v76.Text())
-							fmt.Println(v80)
+						v80 := (v78.Scan())
+						if v80 {
+							v81 := (v28.C)
+							<-v81
+							v84 := (v78.Text())
+							fmt.Println(v84)
 							continue
 						}
 						break
 					}
-					v84 := (v76.Err())
-					var v86 bool
-					if (v84 == nil) {
-						v86 = true
+					v88 := (v78.Err())
+					var v90 bool
+					if (v88 == nil) {
+						v90 = true
 					} else {
-						v92 := (os.Stderr)
-						fmt.Fprintln(v92, "pace:", v84)
-						v86 = false
+						v96 := (os.Stderr)
+						fmt.Fprintln(v96, "pace:", v88)
+						v90 = false
 					}
-					v70.Close()
-					v73 = v86
+					v72.Close()
+					v75 = v90
 				} else {
-					v101 := (os.Stderr)
-					fmt.Fprintln(v101, "pace:", v71)
-					v73 = false
+					v105 := (os.Stderr)
+					fmt.Fprintln(v105, "pace:", v73)
+					v75 = false
 				}
-				v62 = (v62 && v73)
+				v64 = (v64 && v75)
 				continue
 			}
-			v32 = v62
+			v32 = v64
 		}
 		v28.Stop()
-		var v112 int
+		var v116 int
 		if v32 {
-			v112 = 0
+			v116 = 0
 		} else {
-			v112 = 1
+			v116 = 1
 		}
-		v16 = v112
+		v16 = v116
 	}
 	os.Exit(v16)
 	return v16

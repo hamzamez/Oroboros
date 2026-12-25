@@ -304,7 +304,7 @@ The host's own functions stay as they are, given both, for who wants them; a mod
 
 So the recommendation is that the right of `↦` says **what is held and nothing else**: `ensure k ↦ sound`. That is the book session's first point (B67) by another way, and simpler than its `k ∈ Queued(w)`. *Decided* (hamza, 2026-12-25): [ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md), "Item 1, settled".
 
-### A table of texts sent to a process (2026-12-25, not built)
+### A table of texts sent to a process (2026-12-25, [built](../gauntlet/results/sentwords-2026-12-25.md))
 
 A table of numbers sent is counted, and the last who has it gives it back. A table of texts is held for good, since its end must end its words. The end of a value of any shape is one definition by the shape, with the count asked at each storage it meets:
 
@@ -315,7 +315,11 @@ So two processes that have one table count the table once, and neither counts a 
 
 What makes the receiver's end right is a fact the receiver cannot see: **each word of a table received is that table's to end**. It must hold at every send. Three kinds of table do not have it today (share.go, `theirs`): one whose own words were moved about in it, which a sort's table is; one whose words are read as bytes that leave the function; one filled by who we do not know. For these the send is given a copy, `array { t[k] : k ∈ 0..len(t) - 1 }`, each word of it with a share, and the copy is the message's. It costs one walk, at a send, and a sort still pays nothing.
 
-The law to plant against: a receiver's end run on a table whose words are somebody else's is a text freed under its owner, which the run with storage sees at once. A table of numbers of any size is the same definition with "copy" for "share", their digits being that table's alone. Tables of tables wait for the first program that sends one.
+The law to plant against: a receiver's end run on a table whose words are somebody else's is a text freed under its owner.
+
+**As built** (`ir/sentwords.go`), three things are otherwise. A table whose words were moved about in it is not copied: once it is to be sent, each move is given its share, and the sort's table gives back all it has. A receiver whose table's words may have left it by a way it cannot see **keeps** the table: were its owner given up, another who has the table would end a word that is still read here. And a table that is not this function's to give, chosen between one made each round and one made before the loop, is given a share and is itself never given back.
+
+A table of numbers of any size is the same definition with "copy" for "share", their digits being that table's alone: not built. Tables of tables wait for the first program that sends one.
 
 ## Decided, not built
 

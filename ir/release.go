@@ -90,6 +90,8 @@ type relCtx struct {
 	strOwns     map[V]bool    // the classes of tables of Strings whose every element stored is a word or the empty literal
 	stored      []storedAt    // each String put in a table: a set's element, a rule's yield, a literal's entry
 	leaving     func(V) bool  // whether its class leaves the function as bytes (literal.go)
+	joins       map[V][]V     // of each value, the joins it is given to (onward)
+	received    map[V]bool    // the tables of texts a message or a process was given, which own their words (sentwords.go)
 	unknownFill map[V]bool    // the tables of Strings whose contents something this function does not see may hold (filled)
 	numRead     []elemAt      // each numeral read out of a table of them
 	users       map[V][]*Stmt // each value's statement uses
@@ -519,11 +521,18 @@ func (c *relCtx) containStrings() {
 		theirs[find(c.rootOf(v))] = true
 	}
 
+	received := map[V]bool{}
+	for v := range c.received {
+		received[find(c.rootOf(v))] = true
+		if _, ok := stores[find(c.rootOf(v))]; !ok {
+			stores[find(c.rootOf(v))] = nil
+		}
+	}
 	made := c.madeHere()
 	mine := func(v V) bool { return c.births[v] || !PlantPutBornAlone && made(v) } // a number's text is a choice of two made here
 	for cls, sts := range stores {
 		ok := !theirs[cls] || PlantFillUnread && !c.w11
-		some := false // a table of literals alone has none to give back
+		some := received[cls] // a table of literals alone has none to give back
 		put := map[storedAt]bool{}
 		for _, st := range sts {
 			if !mine(st.a) && !c.nobodys(st.a) {
@@ -554,6 +563,7 @@ func (c *relCtx) containStrings() {
 			c.strIn = append(c.strIn, keyMove{st.a, st.via})
 		}
 	}
+	c.keepReceived(find)
 	for _, e := range c.elemRead {
 		if c.strOwns[find(c.rootOf(e.tab))] && (!PlantStrElemUnborrowed || c.w11) {
 			c.lentBy(e.res, c.rootOf(e.tab))
@@ -619,7 +629,14 @@ var PlantKeptCapturesLent bool
 // known, the callee having filled it. With a store alone read, `if c { alloc(array { t[i] : … }) } else { v }`, v a table of words moved in, was one class that owned
 // its words, and the drop freed t's while t was read after: on windows a program printed blanks. PlantFillUnread reads the stores alone, and W11 refuses it.
 func (c *relCtx) filled() {
-	c.unknownFill = map[V]bool{}
+	c.unknownFill, c.received = map[V]bool{}, map[V]bool{}
+	if c.f.Process && c.messagesOwn() {
+		for _, p := range c.f.Params {
+			if c.sendable(p) && c.holdsWords(p) {
+				c.received[p] = true
+			}
+		}
+	}
 	holds := func(v V) bool { return c.table(v) && strings.HasSuffix(unbuffer(c.f.Types[v]), "array string") }
 	put := func(a, via V, at loc) {
 		// a text made here is another name of its table of bytes (stringbirths-2026-12-13), so it is a text by the name it is put by
@@ -646,8 +663,12 @@ func (c *relCtx) filled() {
 					for _, a := range s.Args {
 						put(a, v, loc{r, i})
 					}
-				case ONew, OSet, OFreeze, OThe, OLoop, OIf: // the zero table, and the moves of one
+				case ONew, OZero, OSet, OFreeze, OThe, OLoop, OIf: // the zero table, the empty one, and the moves of one
 				default:
+					if s.Op == OCall && c.tg.Prims.At(s.Name).Kind == emit.ProcessKind && c.messagesOwn() && c.sendable(v) {
+						c.received[v] = true
+						continue
+					}
 					if s.Op != OCall || storageOp(c.tg, s.Name) != textsGrow { // what it was given, moved
 						c.unknownFill[v] = true
 					}
@@ -833,7 +854,7 @@ func (c *relCtx) extendBorrows() {
 				for _, u := range append([]use(nil), c.uses[m]...) {
 					// a borrower's own release reads its storage, not the borrows in it
 					if st := stmtAt(u.at); st != nil && st.FromTerm && (st.Op == OStorage || st.Op == OLen ||
-						st.Op == OCall && (st.Name == "release" || st.Name == "release-keys" || st.Name == "release-strings" || st.Name == "release-numeral" || st.Name == "llvm/str.utf8")) {
+						st.Op == OCall && (st.Name == "release" || st.Name == "release-keys" || st.Name == releaseWords || st.Name == releaseWordsLast || st.Name == "release-numeral" || st.Name == "llvm/str.utf8")) {
 						continue
 					}
 					k := use{at: u.at, kind: useBorrow}
@@ -1404,8 +1425,13 @@ func Release(tg *emit.Target, f *Func) int {
 					out = dropNumerals(tg, f, out, v)
 				}
 				if c.dropOf[v] == -1 {
-					ok := fresh("bool")
-					out = append(out, Stmt{Op: OCall, Name: "release-strings", Args: []V{v}, Res: []V{ok}, FromTerm: true})
+					if ok := fresh("bool"); shared(v) && !PlantWordsUnasked {
+						p := fresh("ptr")
+						out = append(out, Stmt{Op: OStorage, Args: []V{v}, Res: []V{p}, FromTerm: true},
+							Stmt{Op: OCall, Name: releaseWordsLast, Args: []V{v, p}, Res: []V{ok}, FromTerm: true})
+					} else {
+						out = append(out, Stmt{Op: OCall, Name: releaseWords, Args: []V{v}, Res: []V{ok}, FromTerm: true})
+					}
 				}
 				if n := c.dropOf[v]; n > 0 {
 					sv, ok := fresh(fmt.Sprintf("int %d %d", n, n)), fresh("bool")
@@ -1738,7 +1764,7 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 	walk = func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op == OCall && (s.Name == "release-keys" || s.Name == "release-strings") {
+			if s.Op == OCall && (s.Name == "release-keys" || s.Name == releaseWords || s.Name == releaseWordsLast) {
 				drops = append(drops, loc{r, i})
 			}
 			// release(storage(t), len t, w): the table released is the one
@@ -1861,8 +1887,11 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			}
 		}
 		if at.i+4 >= len(at.r.Stmts) || at.r.Stmts[at.i+1].Op != OStorage || c.rootOf(at.r.Stmts[at.i+1].Args[0]) != t ||
-			at.r.Stmts[at.i+4].Name != "release" { // a table of texts is no text, so its own end asks no count
+			at.r.Stmts[at.i+4].Name != "release" && at.r.Stmts[at.i+4].Name != releaseText {
 			return fmt.Errorf("W11: %%%d's keys are released apart from its own release", t)
+		}
+		if last := at.r.Stmts[at.i+4].Name == releaseText; last != (s.Name == releaseWordsLast) {
+			return fmt.Errorf("W11: %%%d's words are ended by one that is not asked whether another has the table", t)
 		}
 		if ds[t] == 0 || ds[t] != n {
 			return fmt.Errorf("W11: %%%d's keys are released, and they are not all its own: a key moved into it may have another owner", t)

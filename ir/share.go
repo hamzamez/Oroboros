@@ -38,6 +38,9 @@ const (
 	releaseText = "release-text"
 	releaseWord = "release-word"
 	releaseKey  = "release-key"
+
+	releaseWords     = "release-strings"
+	releaseWordsLast = "release-strings-last"
 )
 
 // put is a word put in a table of texts at a place, and that table's class.
@@ -51,7 +54,7 @@ func Share(tg *emit.Target, f *Func) int {
 	if PlantNoShare || !termRealized(tg, shareName) || !Textual(tg) {
 		return 0
 	}
-	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f) + shareSent(tg, f)
+	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f) + copySent(tg, f) + shareSent(tg, f)
 }
 
 func sharePuts(tg *emit.Target, f *Func) int {
@@ -85,9 +88,13 @@ func (c *relCtx) owedShares() []put {
 	}
 	// A TABLE WHOSE OWN WORDS ARE MOVED ABOUT IN IT, `t[i] := t[j]`, a sort's, is left as it is: a share at each move and an end at each store would be two searches of the count for what changes no owner. Its
 	// words were not given back before either.
+	sent := c.wordsSent(find)
 	if !PlantSortShares {
 		for _, st := range stored {
 			cls := find(c.rootOf(st.via))
+			if sent[cls] {
+				continue // a message's table owns every word in it, so those moved about in it are shared
+			}
 			came := c.cameFrom(st.a)
 			for _, e := range c.elemRead {
 				if find(c.rootOf(e.tab)) == cls && (came[e.res] || PlantMovedByItsClass && find(e.res) == find(st.a)) {
@@ -96,7 +103,7 @@ func (c *relCtx) owedShares() []put {
 			}
 		}
 	}
-	mine, times := map[V]bool{}, map[storedAt]int{}
+	mine, times := sent, map[storedAt]int{}
 	for _, st := range stored {
 		if (c.births[st.a] || made(st.a)) && !c.nobodys(st.a) {
 			mine[find(c.rootOf(st.via))] = true
@@ -145,6 +152,9 @@ func shareJoins(tg *emit.Target, f *Func) int {
 	find := c.classes()
 	bytes := c.asBytes(find)
 	made, some := c.madeHere(), c.someMade()
+	for v := range c.outlivers() {
+		some[v] = true
+	}
 	var ps []put
 	for _, v := range sorted(c.uses) {
 		if c.def[v].r == nil {
@@ -177,6 +187,31 @@ func shareJoins(tg *emit.Target, f *Func) int {
 	return len(ps)
 }
 
+// A JOIN THAT OUTLIVES WHO LENDS IT A WORD HAS IT FOR ITS OWN: `loop last = "" { …; t = words(i); again(t[0]) }` reads a word of a round's table in the next round, when that table is gone. The table could end nowhere, and W11 refused
+// the program. outlivers are such joins: those a lent word reaches that are there where its owner is not yet.
+func (c *relCtx) outlivers() map[V]bool {
+	is := map[V]bool{}
+	if PlantOutlivedUnshared {
+		return is
+	}
+	for b, owners := range c.borrowOf {
+		for _, w := range c.onward(b)[1:] {
+			for _, o := range owners {
+				if d := c.def[o]; d.r != nil && c.def[w].r != nil {
+					at := c.chain(c.def[w])
+					if k := depth(at, d.r); k < 0 || at[k].i < d.i { // made elsewhere, or before the owner: a loop's variable
+						is[w] = true
+					}
+				}
+			}
+		}
+	}
+	return is
+}
+
+// PlantOutlivedUnshared gives such a join no share, as before (TestAWordOutlivesItsTable: W11 refuses the program).
+var PlantOutlivedUnshared bool
+
 // A TEXT PUT IN A MESSAGE IS THE MESSAGE'S (modes.go), so one that is another's too, a table's, a caller's, or read after, is given a share where it is sent. A literal needs none.
 //
 // A TABLE'S SHARE IS A STATEMENT AND NO VALUE: `share-table(storage t)`, just before the message it is for, gives t's storage one owner more, and the message is that owner (sharesBefore). A table a constant holds is asked for one too, since
@@ -186,7 +221,7 @@ func shareSent(tg *emit.Target, f *Func) int {
 		return 0
 	}
 	c := newRelCtx(tg, f)
-	made := c.madeHere()
+	made, owned := c.madeHere(), c.ownership()
 	var ps []put
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -201,7 +236,8 @@ func shareSent(tg *emit.Target, f *Func) int {
 				}
 			}
 			for _, v := range sorted(times) {
-				alone := made(v) && c.def[v].r != nil && !c.loopBetween(c.def[v].r, at)
+				// a table chosen between one made each round and one made before the loop is made here on every path, and is not this function's to give
+				alone := made(v) && (owned[v] || isString(f.Types[v]) || PlantMadeIsGiven) && c.def[v].r != nil && !c.loopBetween(c.def[v].r, at)
 				for _, u := range c.uses[v] {
 					alone = alone && (u.at == at || u.kind != useEscape && !c.mayFollow(c.def[v].r, at, u.at))
 				}
@@ -232,7 +268,7 @@ func CheckSent(tg *emit.Target, f *Func) error {
 		return nil
 	}
 	c := newRelCtxOf(tg, f, true)
-	owned := c.ownership()
+	owned, find := c.ownership(), c.classes()
 	var err error
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -246,6 +282,9 @@ func CheckSent(tg *emit.Target, f *Func) error {
 				v := c.rootOf(a)
 				if !c.sendable(a) || c.nobodys(v) {
 					continue
+				}
+				if c.holdsWords(a) && !c.ownWords(a, find) {
+					err = fmt.Errorf("W11: %%%d is given to %s, and a word in it may be another's", v, core.ShowName(s.Name))
 				}
 				if shares[v] > 0 {
 					shares[v]--
@@ -261,6 +300,9 @@ func CheckSent(tg *emit.Target, f *Func) error {
 	})
 	return err
 }
+
+// PlantMadeIsGiven gives a message every table made here, whether or not it is the function's to give (TestATableOfTextsInAMessageIsGivenBack: W11 refuses the program).
+var PlantMadeIsGiven bool
 
 // PlantSentUnshared gives it none (TestWhatAMessageHoldsIsGivenBack: W11 refuses it).
 var PlantSentUnshared bool

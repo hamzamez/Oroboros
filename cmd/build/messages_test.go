@@ -1,6 +1,7 @@
 package build
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"testing"
@@ -303,6 +304,128 @@ func messagesSays(t *testing.T, k int) (string, error) {
 	return runOnMayFail(t, head+c.defs+strings.NewReplacer("BEFORE", c.before, "ROUND", c.round).Replace(messagesMain), "windows")
 }
 
+// The same of a table of texts, which owns its words too: how many letters each program counts is what it says on Go.
+const wordsDefs = `fn words(i ∈ 0..1000) (Array(String)) { array { decimal(i * 1000 + j) ++ "!" : j ∈ 0..i mod 4 + 1 } }
+fn letters(t ∈ Array(String)) (0..1000) { loop i = 0, n = 0 { i >= len(t) || i >= 100 -> n; else -> again(i + 1, (n + len(utf8_encode(t[i]))) mod 1000) } }
+`
+
+var wordCases = []struct{ what, defs, before, round, says string }{
+	{"a table of texts, and back", wordsDefs + `set M = 'say(Array(String), Address(ToMain)) ∪ 'stop
+fn p() () receive M { loop { receive { 'say(s, to) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+`, `    e = start(p())`, `        send(e, 'say(words(i), self))
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "24111"},
+	{"one to two, and read after", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+`, `    e = start(p(self))
+    f = start(p(self))`, `        t = words(i)
+        send(e, 'say(t))
+        send(f, 'say(t))
+        g = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = (g * 3 + letters(t) + receive { 'n(x) -> x; 't(s) -> sum(s) }) mod 1000`, "120555"},
+	{"one whose words were moved about in it", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        var u := words(i)
+        x = u[0]
+        u[0] := u[1]
+        u[1] := x
+        t = u
+        send(e, 'say(t))
+        k = (letters(t) + receive { 'n(x) -> x; 't(s) -> sum(s) }) mod 1000`, "48222"},
+	{"one of a caller's words", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        t = words(i)
+        send(e, 'say(array { t[1], t[0], "end", t[0] }))
+        k = (letters(t) + receive { 'n(x) -> x; 't(s) -> sum(s) }) mod 1000`, "47772"},
+	{"a word kept past its table", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop last = "none" { receive { 'say(s) -> { send(to, 'n(len(utf8_encode(last)) mod 1000)); again(if len(s) > 1 { s[1] } else { "one" }) }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        send(e, 'say(words(i)))
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "6884"},
+	{"one to a process that ended", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { receive { 'say(s) -> send(to, 'n(letters(s))); 'stop -> send(to, 'n(1)) } }
+`, ``, `        e = start(p(self))
+        send(e, 'stop)
+        send(e, 'say(words(i)))
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "1000"},
+	{"begun with one, and one a crash held", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(name ∈ Array(String)) () receive M { loop n = 0 { receive { 'say(s) -> again(letters(s)); 'stop -> { if n > 3 { abandon("no") } else { ignore(letters(name)); () } } } } }
+`, ``, `        e = start(p(words(i)))
+        watch(e, fn(how) { case how { 'finished -> 'n(1); 'crashed -> 'n(7) } })
+        send(e, 'say(words(i)))
+        send(e, 'stop)
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "7000"},
+	{"one of literals", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        send(e, 'say(array { "a", "bc" }))
+        send(e, 'say(array { if i mod 2 == 0 { "even" } else { "odd" }, "x" }))
+        g = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = g + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "7500"},
+	{"one a function sends for its caller", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+fn tell(to ∈ Address(M), s ∈ Array(String)) () {
+    n = loop i = 0, n = 0 { i >= len(s) || i >= 100 -> n; else -> again(i + 1, if len(utf8_encode(s[i])) % 7 == 3 { n + 1 } else { n }) }
+    if n > 50 { send(to, 'stop) } else { send(to, 'say(s)) }
+}
+`, `    e = start(p(self))`, `        t = words(i)
+        tell(e, t)
+        tell(e, t)
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = (letters(t) + z + receive { 'n(x) -> x; 't(s) -> sum(s) }) mod 1000`, "72333"},
+	{"one a function sends and answers", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+fn made(to ∈ Address(M), i ∈ 0..1000) (Array(String)) {
+    t = array { decimal(i * 1000 + j) ++ "!" : j ∈ 0..i mod 4 + 1 }
+    if letters(t) > 900 { send(to, 'stop) } else { send(to, 'say(t)) }
+    t
+}
+`, `    e = start(p(self))`, `        t = made(e, i)
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = (letters(t) + z) mod 1000`, "48222"},
+	{"a map's keys", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        m = {
+            var b := map(8)
+            b[decimal(i)] := 1
+            b[decimal(i * 7) ++ "?"] := 2
+            b
+        }
+        t = keys(m)
+        send(e, 'say(t))
+        send(e, 'say(keys(m)))
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = (letters(t) + z + receive { 'n(x) -> x; 't(s) -> sum(s) }) mod 1000`, "23190"},
+	{"one of a map's keys, or one received", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain), d ∈ 0..9) () receive M {
+    var m := map(8)
+    m["one of a map"] := 1
+    m[decimal(d) ++ " more"] := 2
+    loop last = keys(m), n = 0 { receive { 'say(s) -> { send(to, 'n((letters(last) + len(s)) mod 1000)); again(if n % d2(d) == 0 { keys(m) } else { s }, (n + 1) mod 100) }; 'stop -> () } }
+}
+fn d2(d ∈ 0..9) (1..10) { d + 1 }
+`, `    e = start(p(self, 1))
+    f = start(p(self, 2))`, `        t = words(i)
+        send(e, 'say(t))
+        send(f, 'say(t))
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = (letters(t) + z + receive { 'n(x) -> x; 't(s) -> sum(s) }) mod 1000`, "75915"},
+	{"one made each round, or one made before", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        send(e, 'say(if i mod 3 == 1 { array { decimal(i) ++ "!", "x" } } else { array { "none" } }))
+        k = receive { 'n(x) -> x; 't(s) -> sum(s) }`, "4297"},
+	{"one of words whose bytes a function reads", wordsDefs + `set M = 'say(Array(String)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 'n(letters(s))); again() }; 'stop -> () } } }
+fn digest(b ∈ Array(0..255), n ∈ 0..9) (0..100000) {
+    h = loop i = 0, h = 7 { i >= len(b) || i >= 100 -> h; else -> again(i + 1, (h * 31 + b[i] * (n + 1)) mod 99991) }
+    g = loop i = 0, g = h { i >= len(b) || i >= 90 -> g; b[i] % 3 == 0 -> again(i + 1, (g * 17 + b[i]) mod 99989); else -> again(i + 1, (g * 5 + n) mod 99971) }
+    loop i = 0, f = g { i >= len(b) || i >= 80 -> f; b[i] % 5 == n -> again(i + 1, (f * 13 + b[i]) mod 99961); else -> again(i + 1, (f * 11 + h) mod 99929) }
+}
+`, `    e = start(p(self))`, `        x = decimal(i) ++ "!"
+        y = decimal(i * 7) ++ "?"
+        t = array { x, y, x }
+        d = digest(utf8_encode(x), i mod 7) + digest(utf8_encode(y), i mod 5)
+        send(e, 'say(t))
+        k = (d + letters(t) + receive { 'n(x) -> x; 't(s) -> sum(s) }) mod 1000`, "505190"},
+}
+
 // WHAT A MESSAGE HOLDS IS GIVEN BACK (docs/ownership-research.md §6, step 4): a text sent is the message's, one received is the process's, and one that reaches nobody is ended by the scheduler. A thousand rounds of each way a text
 // goes from one process to another keep nothing; before, each kept a text or two a round, for as long as the program ran.
 func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
@@ -410,5 +533,102 @@ export fn main() {
 		if out, err := runOn(t, src, tg); err != nil || strings.TrimSpace(out) != "10388" {
 			t.Errorf("%s: want 10388, got %q, %v", tg, out, err)
 		}
+	}
+}
+
+// A TABLE OF TEXTS IN A MESSAGE IS GIVEN BACK WITH ITS WORDS (docs/ownership-research.md, "A table of texts sent to a process"): whoever has it last ends each word and then the table. Each word of a table received is
+// that table's to end, so one whose words are another's too is sent as a table of its own, each word with a share. The last three are KEPT: joined with a table
+// of another's words, whose they are is not known, and a word of it may be read when another has ended the table; and one of two tables, of which one is not made each round, is not a round's to give; and
+// words whose bytes a function reads, which are given back in no program yet, message or none.
+func TestATableOfTextsInAMessageIsGivenBack(t *testing.T) {
+	planted.Beside(t)
+	says := func(k int, target string) (string, error) {
+		c, head := wordCases[k], tablesHead
+		if target == "go" { // which has no such heap to ask
+			head = strings.Replace(head, "use windows/heapapi\nfn live() (Int) { (s, ok) = heapapi.HeapSummary(heapapi.GetProcessHeap(), 0); if ok == 0 { 0 } else { s.cbAllocated } }", "fn live() (Int) { 0 }", 1)
+		}
+		return runOnMayFail(t, head+c.defs+strings.NewReplacer("BEFORE", c.before, "ROUND", c.round).Replace(messagesMain), target)
+	}
+	last := len(wordCases) - 3
+	for k, c := range wordCases {
+		want := c.says + " kept none"
+		if k >= last {
+			want = c.says + " lost"
+		}
+		if got, err := says(k, "windows"); err != nil || !strings.HasPrefix(got, want) {
+			t.Errorf("%s: %q, %v, want %q", c.what, got, err, want)
+		}
+	}
+	for _, k := range []int{0, last} {
+		if got, err := says(k, "go"); err != nil || got != wordCases[k].says+" kept none" {
+			t.Errorf("%s, go: %q, %v", wordCases[k].what, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, p := range []struct {
+		what  string
+		plant *bool
+		cases []int
+		says  string // of a refusal, "" where it loses, "exit" where the run is wrong
+	}{
+		{"a table of texts held for good", &ir.PlantTextsSentKept, []int{0, 1, 5}, ""},
+		// W11 refuses it where the function is kept, so it is staged again with the function opened, and then nothing is lost
+		{"another's words sent", &ir.PlantAnothersWordsSent, []int{last + 2}, "kept none"},
+		{"what is not its own given", &ir.PlantMadeIsGiven, []int{last + 1}, "W11"},
+		{"words ended unasked", &ir.PlantWordsUnasked, []int{1}, "W11"},
+		{"one received given up", &ir.PlantReceivedGivenUp, []int{last}, "W11"},
+		{"no share where the word outlives its table", &ir.PlantOutlivedUnshared, []int{4}, "W11"},
+	} {
+		for _, k := range p.cases {
+			*p.plant = true
+			got, err := says(k, "windows")
+			*p.plant = false
+			if err != nil {
+				got = err.Error()
+			}
+			if want := cmp.Or(p.says, "lost"); !strings.Contains(got, want) {
+				t.Errorf("%s, planted: %s: %q, want %s", p.what, wordCases[k].what, got, want)
+			}
+		}
+	}
+}
+
+// A WORD OUTLIVES ITS TABLE where a loop carries it to the next round: it is given a share, and the round's table is ended with the rest of its words. Windows refused the program.
+func TestAWordOutlivesItsTable(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use int
+use os
+use windows/heapapi
+fn live() (Int) { (s, ok) = heapapi.HeapSummary(heapapi.GetProcessHeap(), 0); if ok == 0 { 0 } else { s.cbAllocated } }
+fn sum(s ∈ String) (0..100000) { b = utf8_encode(s); loop i = 0, h = 0 { i >= len(b) || i >= 100 -> h; else -> again(i + 1, (h * 31 + b[i]) mod 99991) } }
+export fn main() () {
+    a = len(os.Args()) mod 2
+    was = live()
+    r = loop last = "none", i = 0, n = 0 { i >= 1000 -> n * 1000 + len(utf8_encode(last)); else -> {
+        m = (n * 7 + sum(last)) mod 1000
+        var b := array { "" : _ ∈ 0..3 }
+        loop j = 0 { j >= 4 -> (); else -> { b[j] := decimal(i * 1000 + j + a) ++ "!"; again(j + 1) } }
+        t = b
+        again(if i mod 3 < 2 { t[(i * 3 + a) mod 4] } else { "one" }, i + 1, m) } }
+    now = live()
+    ignore(io.print_line(int.decimal(r)))
+    ignore(io.print_line(if now - was > 10000 { "lost " ++ int.decimal(now - was) } else { "kept none" }))
+}
+`
+	const want = "307007"
+	if got, err := runOnMayFail(t, src, "windows"); err != nil || got != want+" kept none" {
+		t.Errorf("%q, %v, want %s kept none", got, err, want)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantOutlivedUnshared = true
+	got, err := runOnMayFail(t, src, "windows")
+	ir.PlantOutlivedUnshared = false
+	if err == nil || !strings.Contains(err.Error(), "W11") {
+		t.Errorf("no share, planted: %q, %v", got, err)
 	}
 }

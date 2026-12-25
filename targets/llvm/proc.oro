@@ -7,6 +7,7 @@ module `proc/vec` {
     use llvm/os as os
     use llvm/str as str
     use lang
+    use llvm/shares as shares
     pub set Vec(T) = host "ptr"
     pub fn empty(T ⊆ Any) { fn() (r ∈ Vec(T)) { host expr "${r} = alloca { ptr, i64, i64 }, align 8\nstore { ptr, i64, i64 } zeroinitializer, ptr ${r}, align 8" } }
     pub fn size(T ⊆ Any) { fn(v ∈ Vec(T)) (r ∈ 0..2^40) { host expr "%a${#} = getelementptr inbounds i8, ${v}, i64 8\n${r} = load i64, ptr %a${#}" } }
@@ -30,6 +31,9 @@ module `proc/vec` {
     pub fn drop(s ∈ String) (Bool) { lang.text_drop(llvm.pointer(str.address(s)), len(str.utf8(s)), 1) }
     // and a table, its n elements w bytes apart
     pub fn drop_table(p ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { lang.text_drop(p, n, w) }
+
+    // and a table of texts at p: the last to have it ends each word and then its storage
+    pub fn drop_texts(t ∈ Array(String), p ∈ ptr, w ∈ 1..16) (Bool) { if shares.alone(p) { ignore(lang.strs_drop(t)); lang.text_drop(p, len(t), w) } else { shares.last(p) } }
 
     // The n elements at p moved to a region with room for c, and p given back: exhaustion where there is none, as at any allocation.
     pub fn grow(p ∈ ptr, n ∈ 0..2^40, c ∈ 1..2^42) (ptr) {

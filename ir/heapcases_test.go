@@ -268,22 +268,25 @@ func TestTheCorpusRunWithStorage(t *testing.T) {
 func TestATextUsedAfterALoopTookIt(t *testing.T) {
 	const src = `export fn f(n ∈ 0..9) (Bool) {
     s = decimal(n * 1000)
-    y = loop i = 0, z = s { i >= 3 -> z; else -> again(i + 1, z ++ decimal(i)) }
+    y = loop i = 0, z = s { i >= 3 -> z; else -> again(i + 1, decimal(i) ++ z) }
     s ++ "-" == y
 }
 `
-	run := func() ownedRuns {
+	run := func(src string) ownedRuns {
 		o, err := ownedOf(t, program(t, src), [][]cval{ints(3), ints(0)}, nil)
 		if err != nil || len(o.faults) > 0 || o.runs == 0 {
 			t.Fatalf("%v, %v, %d runs, %v", err, o.faults, o.runs, o.ended)
 		}
 		return o
 	}
-	if o := run(); len(o.leaks) > 0 {
+	if o := run(src); len(o.leaks) > 0 {
 		t.Errorf("a text has a share where it is given and kept, and leaks: %v", o.leaks)
 	}
+	if o := run(strings.Replace(src, "decimal(i) ++ z", "z ++ decimal(i)", 1)); len(o.leaks) > 0 { // one that grows begins with a copy, and s stays its owner's
+		t.Errorf("a text that grows leaks: %v", o.leaks)
+	}
 	PlantNoShare = true
-	o := run()
+	o := run(src)
 	PlantNoShare = false
 	if len(o.leaks) == 0 {
 		t.Error("with no share, nothing leaks")

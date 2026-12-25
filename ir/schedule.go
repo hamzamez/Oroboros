@@ -221,6 +221,9 @@ func (w *world) dropAll(vs map[string][]V) {
 		name := "proc/vec.drop"
 		if !isString(cl) {
 			name = "proc/vec.drop-table"
+			if ElemOf(w.tg, cl) == "string" {
+				name = "proc/vec.drop-texts"
+			}
 		}
 		end, err := keepRealization(w.tg, name)
 		if err != nil {
@@ -233,6 +236,10 @@ func (w *world) dropAll(vs map[string][]V) {
 				continue
 			}
 			p := w.add(Stmt{Op: OStorage, Args: []V{v}, Res: []V{w.fresh("ptr")}})
+			if ElemOf(w.tg, cl) == "string" { // its words with it, and its length read only where it is the last (one it has not is nowhere)
+				w.call(end, v, p, w.num(int64(ElemBytes(w.tg, cl))))
+				continue
+			}
 			n := w.add(Stmt{Op: OLen, Args: []V{v}, Res: []V{w.fresh(word)}})
 			w.call(end, p, n, w.num(int64(ElemBytes(w.tg, cl))))
 		}

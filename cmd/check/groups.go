@@ -627,6 +627,9 @@ func (c *checker) compilerStep() result {
 					fmt.Printf("── memory: a group died for want of it, and runs again: %s\n", g.name())
 				}
 				if g.pkg != "" {
+					if stopped {
+						dropKilled(text, report)
+					}
 					maps.Copy(said, report)
 					before, spent = before+text, spent+took
 					left = unsaid(g, said)
@@ -801,6 +804,19 @@ func unsaid(g group, said map[testKey]testEvent) (left []string) {
 	}
 	return left
 }
+
+// dropKilled leaves out of a stopped group's report each test said to have failed that did not say so itself: test2json ends the one that was running as failed where its program is killed and it is not,
+// and so a test that had only been stopped was a failure, and a commit refused for it (sentwords-2026-12-25). It is run again with the rest.
+func dropKilled(text string, report map[testKey]testEvent) {
+	for k, e := range report {
+		if e.Action == "fail" && !strings.Contains(text, "--- FAIL: "+k.test+" ") && !PlantKilledIsFailed {
+			delete(report, k)
+		}
+	}
+}
+
+// PlantKilledIsFailed takes a test that was stopped for one that failed (TestAKilledTestHasNotFailed).
+var PlantKilledIsFailed bool
 
 // PlantStoppedGroupStartsOver runs every test of a stopped group again, as before (TestAStoppedGroupGoesOn).
 var PlantStoppedGroupStartsOver bool

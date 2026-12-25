@@ -602,6 +602,10 @@ func (f *Func) Clone() *Func {
 	return &out
 }
 
+// PlantCloneSharesStorage leaves a statement's storage the clone's and the original's, as before: a name changed in one was changed in the other, so a rule in two parts, each making a table, had one part's
+// storage named by the other's (TestACloneSharesNothing, TestARuleInTwoPartsMakesItsTables).
+var PlantCloneSharesStorage bool
+
 func cloneRegion(r *Region) *Region {
 	if r == nil {
 		return nil
@@ -614,6 +618,9 @@ func cloneRegion(r *Region) *Region {
 	for i, s := range out.Stmts {
 		s.Args = append([]V(nil), s.Args...)
 		s.Res = append([]V(nil), s.Res...)
+		if !PlantCloneSharesStorage {
+			s.Store = append([]V(nil), s.Store...)
+		}
 		if s.Sub != nil {
 			sub := make([]*Region, len(s.Sub))
 			for k, x := range s.Sub {

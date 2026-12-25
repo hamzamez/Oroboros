@@ -99,6 +99,20 @@ module `llvm/shares` {
         }
     }
 
+    // whether whoever asks is the only one that has what is at p, which `last` would then answer
+    pub fn alone(p ∈ ptr) (Bool) {
+        case {
+            nobodys(p) -> false
+            !any() -> true
+            used() == 0 -> true
+            else -> {
+                n = room()
+                a = llvm.address(p)
+                if n < 1 { true } else { whose(slots(), find(slots(), n, a)) != a }
+            }
+        }
+    }
+
     // One of those that have the text at p has it no more: whether it was the last, who is to give the storage back.
     pub fn last(p ∈ ptr) (Bool) {
         case {

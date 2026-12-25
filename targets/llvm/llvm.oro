@@ -111,6 +111,7 @@ realize alloc_raw = lang.allocate_raw
 realize release = lang.release
 realize release_keys = lang.maps_drop
 realize release_strings = lang.strs_drop
+realize release_strings_last = lang.strs_drop_last
 realize release_text = lang.text_drop
 realize release_word = lang.word_drop
 realize release_key = lang.key_drop

@@ -214,7 +214,7 @@ func (c *relCtx) messageModes(r *Region, i int, m *modes) {
 	}
 }
 
-// sendable says v is of a kind a message owns: a text, or a table whose elements have no storage of their own.
+// sendable says v is of a kind a message owns: a text, a table whose elements have no storage of their own, or a table of texts, which owns its words (sentwords.go).
 func (c *relCtx) sendable(v V) bool { return ownedInMessages(c.tg, c.f.Types[v]) }
 
 func ownedInMessages(tg *emit.Target, ty string) bool {
@@ -225,7 +225,10 @@ func ownedInMessages(tg *emit.Target, ty string) bool {
 		return false
 	}
 	e := ElemOf(tg, ty)
-	return e != "" && e != "string" && ElemOf(tg, e) == ""
+	if e == "string" {
+		return termRealized(tg, releaseWordsLast) && !PlantTextsSentKept
+	}
+	return e != "" && ElemOf(tg, e) == ""
 }
 
 // PlantTablesSentKept has a message hold a table for good, as before (TestWhatAMessageHoldsIsGivenBack).

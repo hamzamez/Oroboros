@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 892 planted faults, registered so that a memo can key on the active ones.
+// 900 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -14,6 +14,7 @@ func init() {
 		"PlantAlikeArmsKept":                &PlantAlikeArmsKept,
 		"PlantAloneUnasked":                 &PlantAloneUnasked,
 		"PlantAndOfNegatives":               &PlantAndOfNegatives,
+		"PlantAnothersWordsSent":            &PlantAnothersWordsSent,
 		"PlantAnswerEscapes":                &PlantAnswerEscapes,
 		"PlantAnswerHoldsNothing":           &PlantAnswerHoldsNothing,
 		"PlantAnswerRowLost":                &PlantAnswerRowLost,
@@ -112,6 +113,7 @@ func init() {
 		"PlantClaimsUncounted":              &PlantClaimsUncounted,
 		"PlantClassRootByOrder":             &PlantClassRootByOrder,
 		"PlantClimbsRoughly":                &PlantClimbsRoughly,
+		"PlantCloneSharesStorage":           &PlantCloneSharesStorage,
 		"PlantClosedHostWrite":              &PlantClosedHostWrite,
 		"PlantClosedHypsDecided":            &PlantClosedHypsDecided,
 		"PlantClosedLoopKept":               &PlantClosedLoopKept,
@@ -409,6 +411,7 @@ func init() {
 		"PlantLoopUnplaced":                 &PlantLoopUnplaced,
 		"PlantLowDigitRebuilt":              &PlantLowDigitRebuilt,
 		"PlantMadeAlikeIsOne":               &PlantMadeAlikeIsOne,
+		"PlantMadeIsGiven":                  &PlantMadeIsGiven,
 		"PlantMadeObjectTimeless":           &PlantMadeObjectTimeless,
 		"PlantMadeOnceForAll":               &PlantMadeOnceForAll,
 		"PlantMakerCalledAsLLVMs":           &PlantMakerCalledAsLLVMs,
@@ -524,6 +527,7 @@ func init() {
 		"PlantOrderSignUnread":              &PlantOrderSignUnread,
 		"PlantOthersWindowRead":             &PlantOthersWindowRead,
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
+		"PlantOutlivedUnshared":             &PlantOutlivedUnshared,
 		"PlantOutsideSends":                 &PlantOutsideSends,
 		"PlantOverIgnored":                  &PlantOverIgnored,
 		"PlantOverflowEndsTheProof":         &PlantOverflowEndsTheProof,
@@ -616,10 +620,12 @@ func init() {
 		"PlantReadAtEach":                   &PlantReadAtEach,
 		"PlantReadAtItsValue":               &PlantReadAtItsValue,
 		"PlantReadBackRingOnly":             &PlantReadBackRingOnly,
+		"PlantReadByItsArm":                 &PlantReadByItsArm,
 		"PlantReadKeyUntested":              &PlantReadKeyUntested,
 		"PlantReadWhileChanged":             &PlantReadWhileChanged,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,
 		"PlantReceivedDigitsSigned":         &PlantReceivedDigitsSigned,
+		"PlantReceivedGivenUp":              &PlantReceivedGivenUp,
 		"PlantRecombinePoints":              &PlantRecombinePoints,
 		"PlantRefutationUntried":            &PlantRefutationUntried,
 		"PlantRegionTripsIgnored":           &PlantRegionTripsIgnored,
@@ -805,6 +811,7 @@ func init() {
 		"PlantTextWidthOfAWord":             &PlantTextWidthOfAWord,
 		"PlantTextsAfterRelease":            &PlantTextsAfterRelease,
 		"PlantTextsAreBooleans":             &PlantTextsAreBooleans,
+		"PlantTextsSentKept":                &PlantTextsSentKept,
 		"PlantTextsUngrown":                 &PlantTextsUngrown,
 		"PlantTheUnconverted":               &PlantTheUnconverted,
 		"PlantTheoremKeyedByName":           &PlantTheoremKeyedByName,
@@ -878,6 +885,7 @@ func init() {
 		"PlantWordLengthTheirs":             &PlantWordLengthTheirs,
 		"PlantWordReadKept":                 &PlantWordReadKept,
 		"PlantWordReadsRewrittenTwice":      &PlantWordReadsRewrittenTwice,
+		"PlantWordsUnasked":                 &PlantWordsUnasked,
 		"PlantWrapIsItsTerm":                &PlantWrapIsItsTerm,
 		"PlantWrapMadeExact":                &PlantWrapMadeExact,
 		"PlantWrapOfOneWidth":               &PlantWrapOfOneWidth,

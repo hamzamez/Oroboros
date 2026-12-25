@@ -72,3 +72,31 @@ func TestAJoinIsTwoCopies(t *testing.T) {
 		t.Errorf("PlantSplitLengthAsked: %d lengths read, and %d without it", more, lengths)
 	}
 }
+
+// A RULE IN TWO PARTS MAKES ITS TABLES: each part's own, where each entry fills a buffer. One part's storage was named by the other's, and windows' text was no text (the clone, ir/decide.go).
+func TestARuleInTwoPartsMakesItsTables(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use int
+use os
+export fn main() () {
+  c = len(os.Args()) + 2
+  t = array { if k < c { b = { var b := array { 0 : _ ∈ 0..k mod 5 + 3 }; loop i = 0 { i >= 40 -> (); else -> { b[(i * 3 + k) mod len(b)] := (b[i mod len(b)] * 3 + i) mod 1000; again(i + 1) } }; b }; b[k mod len(b)] } else { b = { var b := array { 0 : _ ∈ 0..k mod 5 + 3 }; loop i = 0 { i >= 40 -> (); else -> { b[(i * 7 + k) mod len(b)] := (b[i mod len(b)] * 3 + i) mod 1000; again(i + 1) } }; b }; b[k mod len(b)] } : k ∈ 0..19 }
+  ignore(io.print_line(int.decimal(loop i = 0, n = 0 { i >= len(t) || i >= 100 -> n; else -> again(i + 1, (n * 7 + t[i]) mod 100003) })))
+}
+`
+	for _, target := range []string{"go", "windows"} {
+		if got, err := runOnMayFail(t, src, target); err != nil || strings.TrimSpace(got) != "32879" {
+			t.Errorf("%s: %.300q, %v, want 32879", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantCloneSharesStorage = true
+	got, err := runOnMayFail(t, src, "windows")
+	ir.PlantCloneSharesStorage = false
+	if err == nil {
+		t.Errorf("PlantCloneSharesStorage: windows says %q", got)
+	}
+}

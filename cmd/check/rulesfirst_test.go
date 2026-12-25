@@ -132,3 +132,34 @@ func TestC(t *testing.T) { mark("C") }
 		t.Error("started over, the group should run A again, so the test can fail")
 	}
 }
+
+// A TEST THAT WAS KILLED HAS NOT FAILED: a stopped group's stream as test2json ends it where the test's program is killed and test2json is not. A failed by its own word, and B was running.
+func TestAKilledTestHasNotFailed(t *testing.T) {
+	const stream = `{"Action":"run","Package":"p","Test":"TestA"}
+{"Action":"output","Package":"p","Test":"TestA","Output":"--- FAIL: TestA (0.01s)\n"}
+{"Action":"fail","Package":"p","Test":"TestA","Elapsed":0.01}
+{"Action":"run","Package":"p","Test":"TestB"}
+{"Action":"output","Package":"p","Test":"TestB","Output":"=== RUN   TestB\n"}
+{"Action":"fail","Package":"p","Test":"TestB","Elapsed":0.4}
+{"Action":"fail","Package":"p","Elapsed":0.5}
+`
+	left := func() []string {
+		text, report := readTestJSON([]byte(stream))
+		if len(report) != 2 {
+			t.Fatalf("the stream says %d tests, want 2", len(report))
+		}
+		dropKilled(text, report)
+		return unsaid(group{pkg: "p", tests: []string{"TestA", "TestB"}}, report)
+	}
+	if got := left(); !slices.Equal(got, []string{"TestB"}) {
+		t.Errorf("run again: %v, want TestB", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantKilledIsFailed = true
+	defer func() { PlantKilledIsFailed = false }()
+	if got := left(); len(got) != 0 {
+		t.Errorf("planted, %v is run again: the test cannot fail", got)
+	}
+}

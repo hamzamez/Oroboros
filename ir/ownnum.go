@@ -138,7 +138,33 @@ func (c *relCtx) numWrites() []storedAt {
 // under says region d is at or above a point.
 func (c *relCtx) under(d *Region, at loc) bool { return depth(c.chain(at), d) >= 0 }
 
-// outlives says the borrow e of a table is used where its table may have been written since it was read.
+// PlantReadByItsArm asks only of writes in the region e is read in, as before: `x = if i < n { t[i] } else { 0 }; t[i] := y; use(x)` used x when the store had ended it, on windows a wrong answer for a text and for a number
+// above the word (TestAReadInAnArmOutlivesItsPlace).
+var PlantReadByItsArm bool
+
+// onward are the names e may go by: itself, and each join it is given to, and what those are given to.
+func (c *relCtx) onward(e V) []V {
+	if c.joins == nil {
+		c.joins = map[V][]V{}
+		for w, from := range c.edges {
+			for _, v := range from {
+				c.joins[v] = append(c.joins[v], w)
+			}
+		}
+	}
+	out := []V{e}
+	for i := 0; i < len(out); i++ {
+		for _, w := range c.joins[out[i]] {
+			if !slices.Contains(out, w) {
+				out = append(out, w)
+			}
+		}
+	}
+	return out
+}
+
+// outlives says the borrow e of a table is used where its table may have been written since it was read: a write may stand between the making of a name it goes by and a use of that name. Asked of each name by itself, for one
+// that is read in an arm of a choice is used by the choice's own, and one a loop carries is there before the round's reads.
 func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
 	its := func(t V) bool {
 		return slices.ContainsFunc(c.borrowOf[e], func(o V) bool { return find(o) == find(t) })
@@ -166,12 +192,27 @@ func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
 		}
 	}
 	d := c.def[e]
+	var names []V
+	if !PlantReadByItsArm {
+		names = c.onward(e)
+	}
 	for _, w := range writes {
 		if !its(w.a) && !its(w.via) {
 			continue
 		}
-		if c.under(d.r, w.at) && w.at != d && c.mayFollow(d.r, d, w.at) && usedAfter(find(e), w.at) {
+		if PlantReadByItsArm && c.under(d.r, w.at) && w.at != d && c.mayFollow(d.r, d, w.at) && usedAfter(find(e), w.at) {
 			return true
+		}
+		for _, m := range names {
+			md := c.def[m]
+			if !c.under(md.r, w.at) || w.at == md || !c.mayFollow(md.r, md, w.at) {
+				continue
+			}
+			for _, u := range c.uses[m] {
+				if u.at != w.at && c.mayFollow(md.r, w.at, u.at) {
+					return true
+				}
+			}
 		}
 		for _, h := range held {
 			if h != find(w.a) && h != find(w.via) && usedAfter(h, w.at) {

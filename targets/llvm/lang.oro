@@ -905,7 +905,7 @@ module lang {
     // A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7): each element is a word moved into it or the empty
     // literal it was born full of, static data, so its release is the fold over its non-empty elements releasing each
     // word's bytes, then its own (the release pass's next statement). An owned empty word is skipped: it leaks, none is made.
-    fn strs_drop(t ∈ Array(String)) (Bool) {
+    pub fn strs_drop(t ∈ Array(String)) (Bool) {
         loop i = 0 {
             i >= len(t) -> true
             else -> {
@@ -915,6 +915,9 @@ module lang {
             }
         }
     }
+
+    // The same of a table at p that others may have: its last owner ends its words, and then its storage (text_drop).
+    fn strs_drop_last(t ∈ Array(String), p ∈ ptr) (Bool) { if shares.alone(p) { strs_drop(t) } else { true } }
 
     // A NUMERAL A TABLE HELD (ADR 0189 item 6): its storage given back, n digits of w bytes. One digit long is the zero, which every fresh table of numerals holds in
     // each place and is read-only data.

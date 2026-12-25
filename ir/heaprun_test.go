@@ -318,6 +318,17 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 			}
 		}
 		return one(cval{b: true})
+	case textGrow:
+		return one(h.text("", "a text that grows"))
+	case concatIn: // the text at the same place or another: what was given is no text any more, whichever it is, so a version read after a later one is a fault
+		t, x := a(0), a(1)
+		h.read(x, "its being written at a text's end")
+		if t.at.more > 0 {
+			panic(fmt.Errorf("%w: cell %d, %s, written at its end and another's too", errFreed, t.at.id, t.at.what))
+		}
+		u := h.text(bytesOf(t)+bytesOf(x), "a text that grew")
+		h.empty(t, "its growth")
+		return one(u)
 	case textsGrow: // lang.oro's texts_grow: a larger table with the same words, and t given back
 		t, i := a(0), a(1).i.Int64()
 		h.read(t, "the growth of a map's texts")

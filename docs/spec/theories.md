@@ -87,7 +87,7 @@ those it mentions, those above them by an axiom, and those they are inside of. S
 - **A name with a module** is an alias of a `use` and a member, `strings.ToUpper`, or a path written out, `` `go/strings`.ToUpper ``.
 - **A bare name** is looked for in its module, then in each enclosing one, then in the language. Enclosing is of paths: in `go/strconv/NumError` a bare `NumError` is `go/strconv.NumError`, whether the module
   was written inside the other or alone.
-- **A target's names are looked for once everything is glued**, so a set declared in one file is found from another.
+- **A target's names are looked for once everything is glued**, so a set declared in one file is found from another, and by one rule wherever they stand: a declaration's set, a range's end, a claim, a definition's body.
 - **A bare name two of a target's scopes give, as two symbols, is refused where it is written** (ADR 0218), naming both: a declaration added to one file never changes what another's bare name means. In a
   program's module the nearest wins, one file being one reader's.
 

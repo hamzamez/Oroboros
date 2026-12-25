@@ -1,6 +1,6 @@
 # Assessment: who owns a thing, said and held (2026-12-25)
 
-187 commits since [assessment-2026-12-24b](assessment-2026-12-24b.md), in two batches that entered together: over six times the rule of 30, workers' branches again. The full check passed on `3ef650e3`.
+192 commits since [assessment-2026-12-24b](assessment-2026-12-24b.md), in two batches that entered together: over six times the rule of 30, workers' branches again. The full check passed on `0c15bd1b`.
 
 ## 1. The plan, scored
 
@@ -39,9 +39,9 @@
 - **After the eight walls were mended, the second whole run failed nine, and took two hours to say so.** One was a declaration of the page's that did not say what it throws. Five were faults that a newer rule had made harmless: a share does what a copy did, a literal may be ended by anyone, a square has a third proof. Two were the bookkeeping again, and one a list kept in two places. None was a wrong answer, and each could have been known in minutes: *a rule that adds a way to prove or to own something is followed, in its own step, by every test whose fault is declared in the files it touches.*
 - **A search of the page held 12 GB**, a Chrome for each program, and the machine's own guard stopped other tests for it. It holds 1.6 GB now, and the check counts the browsers its tests start.
 - **The same search then failed two whole runs, each time on another declaration**, since it drew its cases from the clock. Each find was right; asking anew after each was wrong. A run that continues a failed one now asks what failed ([draws](../gauntlet/results/draws-2026-12-25.md)), and four draws of the whole were asked by hand, which found one more family.
-- **The whole run took over two hours beside other work**, for a rule of 26 minutes. Its memory was most of it: whole targets loaded by tests of small programs, and Go's collector running for ever under a bound it could not reach ([checkmemory](../gauntlet/results/checkmemory-2026-12-25.md)). The two batches' one run took an hour and a quarter with 5.8 GB.
-- **The second batch's first run failed three, none of them the compiler's**: a file a generator writes was mended by hand and not in its evidence, a test compared what a load remembers of itself, and a count.
-- **A change of one browser file has every test of the compiler run again**, since each is keyed on all the targets. *A test is to be keyed on the targets it reads.*
+- **The whole run took over two hours beside other work**, for a rule of 26 minutes. Its memory was most of it: whole targets loaded by tests of small programs, and Go's collector running for ever under a bound it could not reach ([checkmemory](../gauntlet/results/checkmemory-2026-12-25.md)). The two batches' one run took an hour and twelve minutes with 5.8 GB.
+- **The second batch's first run failed three, none of them the compiler's**: a file a generator writes was mended by hand and not in its evidence, a test compared what a load remembers of itself, and a count. The next failed one, a page given 50 ms to say a thing on a full machine.
+- **A change of one browser file, or of one line of the evidence that Windows' declarations are drafted from, has every test of the compiler run again**, an hour each time, since each is keyed on all of them. *A test is to be keyed on what it reads.*
 
 ## 5. The next plan
 

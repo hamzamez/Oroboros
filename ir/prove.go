@@ -22,7 +22,7 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
-	statesNamed map[string]State // what each object the logic names is at (statecount.go)
+	statesNamed map[string]*Stmt // what each object the logic names is at (statecount.go)
 	ofGoal      bool             // the formula being made is of the claim asked
 	tg          *emit.Target
 	f           *Func
@@ -754,14 +754,6 @@ func (x *prover) valueName(v V) string {
 	if isZ(x.f.Types[v]) {
 		return x.lin(v).String()
 	}
-	n := x.namedValue(v)
-	if StatesOn {
-		x.nameAtState(n, v)
-	}
-	return n
-}
-
-func (x *prover) namedValue(v V) string {
 	v = x.rep(v)
 	n := x.madeName(v)
 	if n == "" {
@@ -824,7 +816,11 @@ func (x *prover) madeName(v V) string {
 				defer func(was bool) { x.timeless = was }(x.timeless)
 				x.timeless = false
 			}
-			return s.Name + "(" + x.names(s.Args) + ")"
+			n := s.Name + "(" + x.names(s.Args) + ")"
+			if StatesOn {
+				x.nameAtState(n, s)
+			}
+			return n
 		}
 	}
 	return x.congruent(v)

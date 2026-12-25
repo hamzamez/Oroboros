@@ -52,22 +52,31 @@ func judged(f *Func, when string, err error) error {
 	return nil
 }
 
-// nameAtState asks that an object the prover names n where a pure call is given it is at one state wherever it is named so (spec/states.md §7): two readings the logic takes for one are of one content.
-func (x *prover) nameAtState(n string, v V) {
-	at, ok := x.points[x.now]
-	if !ok || at.at >= len(at.r.Stmts) || !x.tg.Object(x.f.Types[v]) {
-		return
-	}
-	s := &at.r.Stmts[at.at]
-	if s.Op != OCall || len(s.To) > 0 || len(s.At) != 1 || !slices.Contains(s.Args, v) {
+// nameAtState asks that two pure calls the logic names n alike are of one content (spec/states.md §7): of one object at one state, or of two that nothing has changed since each was made.
+func (x *prover) nameAtState(n string, s *Stmt) {
+	if s.Op != OCall || len(s.At) == 0 || len(s.To) > 0 {
 		return
 	}
 	if x.statesNamed == nil {
-		x.statesNamed = map[string]State{}
+		x.statesNamed = map[string]*Stmt{}
 	}
-	if was, ok := x.statesNamed[n]; ok && was != s.At[0] {
-		x.f.stateErr = fmt.Errorf("%s: the logic takes an object at %s and at %s for one (%s)", x.f.at(s), stateSaid(was), stateSaid(s.At[0]), n)
-	} else if !ok {
-		x.statesNamed[n] = s.At[0]
+	was := x.statesNamed[n]
+	if was == nil {
+		x.statesNamed[n] = s
+		return
 	}
+	if slices.Equal(was.At, s.At) || x.asBorn(was) && x.asBorn(s) {
+		return
+	}
+	x.f.stateErr = fmt.Errorf("%s: the logic takes %s of an object at %v and of one at %v for one answer", x.f.at(s), core.ShowName(s.Name), was.At, s.At)
+}
+
+// asBorn is whether each object s reads is as it was made.
+func (x *prover) asBorn(s *Stmt) bool {
+	for _, k := range s.At {
+		if !slices.ContainsFunc(s.Args, func(a V) bool { return x.f.born[a] == k || x.f.born[x.rep(a)] == k }) {
+			return false
+		}
+	}
+	return true
 }

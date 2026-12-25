@@ -502,11 +502,15 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	// THE CALLS' ARGUMENTS ON A COPY (factor.go): the entry itself is staged as it is compiled, its marks bare, since a value a
 	// mark reads is one every pass would see
 	var marked *ir.Region
+	reads := e.b.ReadsOf(params, body.Region)
 	if p.record {
 		marked = ir.CloneRegion(body.Region)
 		ir.StripBlockArgsIn(body.Region)
 	}
 	ir.Prune(p.Target, body.Region, params)
+	if err := e.b.ReadsKept(reads, params, body.Region); err != nil {
+		return nil, nil, false, err
+	}
 	e.tellCopies()
 	e.b.Process = slices.Contains(p.started, name)
 	f, err = e.b.Finish(irName, params, body.Region)

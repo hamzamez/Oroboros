@@ -47,10 +47,69 @@ type namer struct {
 	writes map[*Region][]int32
 }
 
+// ReadsOf is, of each statement's first result, the calls that made what it reads, and of −1 those that made what the function leaves: what taking a statement out may not change (spec/states.md §6).
+func (b *Builder) ReadsOf(params []V, body *Region) map[V]string {
+	if !StatesOn {
+		return nil
+	}
+	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body)}
+	var declared []string
+	if b.sig != nil {
+		if declared = b.sig.Results; len(declared) == 0 && b.sig.Result != "" {
+			declared = []string{b.sig.Result}
+		}
+	}
+	typeFunc(b.tg, f, b.decl, declared)
+	nameStates(b.tg, f)
+	made := map[State]string{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OCall {
+				for _, k := range s.To {
+					made[k] = fmt.Sprintf(" %s %v", s.Name, s.Args)
+				}
+			}
+		}
+	})
+	said := func(ks []State) (out string) {
+		for _, k := range ks {
+			out += made[k]
+		}
+		return out
+	}
+	reads := map[V]string{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; len(s.Res) > 0 && s.Op != OLoop && s.Op != OIf {
+				reads[s.Res[0]] = said(s.At)
+			}
+		}
+	})
+	if f.Body.T == TYield {
+		reads[-1] = said(f.Body.At)
+	}
+	return reads
+}
+
+// ReadsKept asks that what is left of the body reads what it read.
+func (b *Builder) ReadsKept(was map[V]string, params []V, body *Region) error {
+	if !StatesOn {
+		return nil
+	}
+	f := &Func{Params: params, Body: body}
+	for v, is := range b.ReadsOf(params, body) {
+		if old, ok := was[v]; ok && old != is {
+			return judged(f, "named", fmt.Errorf("states: %%%d read what was made by%s, and with a statement taken out what was made by%s", v, old, is))
+		}
+	}
+	return judged(f, "named", nil)
+}
+
 // nameStates names f's.
 func nameStates(tg *emit.Target, f *Func) {
 	n := &namer{tg: tg, f: f, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
 		last: make([]int32, StateOwn), cur: make([]int32, StateOwn), fns: map[V]*Stmt{}, given: map[V]bool{}, flow: map[V][]V{}, lent: map[V][]int32{}, mark: map[of]int32{}, held: map[V]int32{}, names: map[*Stmt][][]V{}, kept: map[V]bool{}, writes: map[*Region][]int32{}}
+	f.born = map[V]State{}
 	for i := range n.up {
 		n.up[i] = int32(i)
 	}
@@ -723,5 +782,12 @@ func (n *namer) stmt(s *Stmt) {
 	}
 	n.goes(s.To)
 	n.holds(s, was)
+	for _, v := range s.Res {
+		if n.mem(v) && !n.table(v) {
+			for _, p := range n.placesOf(v) {
+				n.f.born[v] = State{p, n.cur[p]}
+			}
+		}
+	}
 	n.marks(s.Res)
 }

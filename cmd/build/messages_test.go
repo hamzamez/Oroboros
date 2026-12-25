@@ -256,7 +256,7 @@ fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'big(n) -> { send(t
         k = z + b % 7 + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "994999"},
 	{"one to two processes, each of which puts it in a table", `set M = 'big(0..2^200) ∪ 'stop
 fn p(to ∈ Address(ToMain)) () receive M {
-  loop { receive { 'big(n) -> { var u := array { 0 : _ ∈ 0..2 }; u[0] := n; u[1] := n + 1; send(to, 'n((u[0] % 1000 + u[1] % 1000) % 1000)); again() }
+  loop { receive { 'big(n) -> { var u := array { 0 : _ ∈ 0..2 }; u[0] := n; u[1] := 7; send(to, 'n((u[0] % 1000 + u[1] % 1000) % 1000)); again() }
       'stop -> () } }
 }
 `,
@@ -266,7 +266,7 @@ fn p(to ∈ Address(ToMain)) () receive M {
         send(e, 'big(b))
         send(f, 'big(b))
         z = receive { 'n(x) -> x; 't(s) -> sum(s) }
-        k = z + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "994000"},
+        k = z + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "5997"},
 	{"an entry of a table, to two that put it in another", `set M = 'big(0..2^200) ∪ 'stop
 fn p(to ∈ Address(ToMain)) () receive M {
   loop { receive { 'big(n) -> { var u := array { 0 : _ ∈ 0..2 }; u[0] := n; u[1] := n + 1; send(to, 'n((u[0] % 1000 + u[1] % 1000) % 1000)); again() }

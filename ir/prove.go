@@ -36,6 +36,7 @@ type prover struct {
 	points    map[string]step
 	pointName map[step]string
 	makes     map[placeIn][]stateIn    // the states of each place a region makes, in order, and
+	born      map[V]State              // what the place of each object was at when it was made (stateat.go)
 	renamed   bool                     // whether they were named for this prover
 	place     map[*Region]*known.Place // as what is known holds there
 	param     map[V]*Stmt              // a loop's parameter ↦ its loop

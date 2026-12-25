@@ -107,7 +107,7 @@ func (b *Builder) ReadsKept(was map[V]string, params []V, body *Region) error {
 }
 
 // nameStates names f's; endless says which loops end has not been asked yet, so that each may be what the program stops at.
-func nameStates(tg *emit.Target, f *Func, endless bool) {
+func nameStates(tg *emit.Target, f *Func, endless bool) *namer {
 	n := &namer{endless: endless, tg: tg, f: f, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
 		last: make([]int32, StateOwn), cur: make([]int32, StateOwn), fns: map[V]*Stmt{}, given: map[V]bool{}, flow: map[V][]V{}, lent: map[V][]int32{}, mark: map[of]int32{}, held: map[V]int32{}, names: map[*Stmt][][]V{}, kept: map[V]bool{}, writes: map[*Region][]int32{}}
 	f.born = map[V]State{}
@@ -123,7 +123,7 @@ func nameStates(tg *emit.Target, f *Func, endless bool) {
 			n.hosts[n.root(V(v))] = true
 		}
 	}
-	todo := n.views
+	todo := slices.Clone(n.views)
 	for _, v := range todo {
 		if !n.plain(v) {
 			n.hosts[n.root(v)] = true
@@ -138,6 +138,9 @@ func nameStates(tg *emit.Target, f *Func, endless bool) {
 	for len(todo) > 0 { // what is made of a view is of its owners' too
 		v := todo[len(todo)-1]
 		todo = todo[:len(todo)-1]
+		if PlantWindowNotShared {
+			break
+		}
 		for _, w := range n.flow[v] {
 			if more := set32(append(slices.Clone(n.lent[w]), n.lent[v]...)); len(more) > len(n.lent[w]) {
 				n.lent[w] = more
@@ -148,6 +151,7 @@ func nameStates(tg *emit.Target, f *Func, endless bool) {
 	n.holding()
 	n.bear(f.Params)
 	n.region(f.Body)
+	return n
 }
 
 // tableKept is a call that keeps the table t with what is its component's, by.
@@ -217,7 +221,7 @@ func (n *namer) holding() {
 			seen[v] = true
 			n.held[v] = at
 			from := slices.ContainsFunc(back[v], n.plain)
-			if !from && !made[v] {
+			if !from && !made[v] && !PlantKeptTableOwn {
 				n.others = append(n.others, v)
 			}
 			todo = append(append(todo, back[v]...), n.flow[v]...)
@@ -395,12 +399,20 @@ func (n *namer) reach(r *Region, out []V, l *Stmt) {
 			}
 			for _, b := range s.Sub {
 				for _, p := range b.Params {
-					n.anyones(p) // what the host gives it
+					if !PlantGivenIsTheFunctions {
+						n.anyones(p) // what the host gives it
+					}
 				}
 				n.reach(b, nil, nil)
 			}
 			continue
 		default:
+			if (PlantElementApart || PlantElementUnowned) && s.Op == OIndex && !n.table(s.Res[0]) {
+				if PlantElementUnowned {
+					n.anyones(s.Res[0])
+				}
+				break
+			}
 			if PlantOwnerInATable && len(s.Res) == 1 && n.table(s.Res[0]) && !n.plain(s.Res[0]) {
 				break
 			}
@@ -428,7 +440,9 @@ func (n *namer) reach(r *Region, out []V, l *Stmt) {
 	case TBreak:
 		n.meetAll(r.Args, l.Res)
 	case TContinue:
-		n.meetAll(r.Args, l.Sub[0].Params)
+		if !PlantWindowBackEdge {
+			n.meetAll(r.Args, l.Sub[0].Params)
+		}
 	}
 }
 
@@ -445,7 +459,7 @@ func (n *namer) call(s *Stmt) {
 		if !n.mem(a) || !p.Lent(i).Keeps && !PlantGivenBackIsKept || ok && p.Pure {
 			continue
 		}
-		if !(i == 0 && len(p.Names) > 0 && p.Names[0] == "self") {
+		if !(i == 0 && len(p.Names) > 0 && p.Names[0] == "self") && !PlantWindowOwnerKept {
 			n.anyones(a)
 		}
 		if first >= 0 {
@@ -454,8 +468,14 @@ func (n *namer) call(s *Stmt) {
 		first = a
 	}
 	for j, v := range s.Res {
-		if PlantPureNewAnyones && p.Pure && p.Gives(j) {
+		if PlantPureNewAnyones && p.Pure && p.Gives(j) || PlantOwnerGraphUnbuilt {
 			n.anyones(v)
+		}
+		if PlantWindowOwnerNew {
+			continue
+		}
+		if PlantPureAnswerShared && p.Pure {
+			n.flows(s.Args[0], v)
 		}
 		if !n.mem(v) || p.Gives(j) && (!n.table(v) || n.plain(v) || PlantElementsGiven) { // of a table of objects the table is given, and what it holds was there before
 			continue
@@ -636,21 +656,31 @@ func set32(xs []int32) []int32 {
 	return out
 }
 
-// changes is the places running r may change.
+// changes is the places running r may change, for whoever goes on after it: nobody does after a path that ends the program. PlantEndFollowed.
 func (n *namer) changes(r *Region) []int32 {
 	if ws, ok := n.writes[r]; ok {
 		return ws
 	}
 	var ws []int32
-	for i := range r.Stmts {
-		ws = append(ws, n.stmtChanges(&r.Stmts[i])...)
-	}
-	if r.T == TBranch {
-		ws = append(append(ws, n.changes(r.Then)...), n.changes(r.Else)...)
+	if goesOn(r) {
+		if r.T == TBranch {
+			ws = append(append(ws, n.changes(r.Then)...), n.changes(r.Else)...)
+		}
+		for i := range r.Stmts {
+			ws = append(ws, n.stmtChanges(&r.Stmts[i])...)
+		}
 	}
 	ws = set32(ws)
 	n.writes[r] = ws
 	return ws
+}
+
+// goesOn is whether a path through r is left.
+func goesOn(r *Region) bool {
+	if r.T == TBranch {
+		return goesOn(r.Then) || goesOn(r.Else)
+	}
+	return r.T != TUnreachable || PlantEndFollowed
 }
 
 // round is the places a path through a loop's body that goes round may change, and whether one does: what is changed on the way out no round finds changed. PlantWayOutIsARound.
@@ -744,7 +774,9 @@ func (n *namer) region(r *Region) {
 	n.bear(r.Params)
 	for _, pi := range r.Pis {
 		for _, p := range n.lentOf(pi.V) {
-			n.mark[of{pi.V, p}] = n.mark[of{pi.Of, p}]
+			if n.mark[of{pi.V, p}] = n.mark[of{pi.Of, p}]; PlantPiForgetsItsWindow {
+				n.mark[of{pi.V, p}] = n.cur[p]
+			}
 		}
 	}
 	for i := range r.Stmts {

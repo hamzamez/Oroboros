@@ -145,11 +145,11 @@ export fn f(b ∈ Bool) (Int) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantEitherUnowned = true
+	ir.PlantElementApart = true
 	err := compile(either, printed)
-	ir.PlantEitherUnowned = false
+	ir.PlantElementApart = false
 	if err != nil {
-		t.Errorf("under PlantEitherUnowned one object's or anyone's is refused still: %v", err)
+		t.Errorf("under PlantElementApart one object's or anyone's is refused still: %v", err)
 	}
 	ir.PlantElementUnowned = true
 	defer func() { ir.PlantElementUnowned = false }()

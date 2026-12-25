@@ -52,7 +52,7 @@ func TestAnOrderIsRightByItsStates(t *testing.T) {
 		{"a function that asks of before its call, which changes it", "reads what (fn )", []Stmt{fn(sk(3), asks(0, 1)), call(sk(0), sk(5))}},
 		{"a function that changes, and its call does not say so", "is given a function that ends with a place changed", []Stmt{fn(sk(3), alters(3)), call(sk(0), nil)}},
 	}
-	order := func(ss []Stmt) error { return statesKept(&Func{Name: "f", Body: yields(ss...)}) }
+	order := func(ss []Stmt) error { return statesKept(&Func{Name: "f", Body: yields(ss...)}, nil) }
 	for _, c := range cases {
 		err := order(c.body)
 		if (err == nil) != (c.why == "") || err != nil && !strings.Contains(err.Error(), c.why) {

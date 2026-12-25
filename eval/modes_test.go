@@ -131,7 +131,7 @@ export fn main() {
 	}
 }
 
-// A PURE CALL'S NEW ANSWER IS NO WINDOW (ir/window.go, ADR 0191): bytes.Clone of a Buffer's window claims its answer new,
+// A PURE CALL'S NEW ANSWER IS NO WINDOW (ir/lent.go, ADR 0191): bytes.Clone of a Buffer's window claims its answer new,
 // `ensure r ↦ _`, so it shares no memory with the window, and a write to the Buffer between it and its read ends nothing of it. The path
 // for a call that is not pure read `p.New` already; a pure call's answers were each read as a part of its arguments.
 // PlantPureAnswerShared reads it so again, and the read after the write is refused.

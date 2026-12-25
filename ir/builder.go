@@ -282,11 +282,8 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if err := checkKinds(tg, f); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
-	if StatesOn {
-		nameStates(tg, f, false)
-		if err := judged(f, "named", statesKept(f)); err != nil {
-			return emit.BigPlan{}, nil, fmt.Errorf("states, as named: %w", err)
-		}
+	if err := judged(f, "named", CheckLent(tg, f)); err != nil {
+		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if err := hostJudged(tg, f, "named"); err != nil {
 		return emit.BigPlan{}, nil, err
@@ -295,12 +292,6 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	rereads(tg, f)
 	slotSets(tg, f)
 	if err := checkMapKeys(tg, f); err != nil {
-		return emit.BigPlan{}, nil, named(f.Name, err)
-	}
-	if err := CheckWindows(tg, f); err != nil {
-		return emit.BigPlan{}, nil, named(f.Name, err)
-	}
-	if err := CheckKeptTables(tg, f); err != nil {
 		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	if err := CheckTaken(tg, f); err != nil {
@@ -391,7 +382,7 @@ func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(
 		leg.Ran(n)
 	}
 	if StatesOn {
-		if err := judged(f, "moved", statesKept(f)); err != nil {
+		if err := judged(f, "moved", statesKept(f, nil)); err != nil {
 			return nil, nil, fmt.Errorf("states: %w", err)
 		}
 		sayStates(f)

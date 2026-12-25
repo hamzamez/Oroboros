@@ -90,7 +90,7 @@ fn note(t ∈ Array(0..255), k ∈ 1..40) (0..1000) { …; ignore(held.put(k, t)
 
 ### Said twice
 
-- What keeps an operand is `Lent`'s to say, and it is asked again, each time with exceptions of its own, by `window.go:324` (the receiver, what it was kept in), `given.go:159` (a niche's test), `keptin.go:168`, and `inorder.go:81`.
+- What keeps an operand is `Lent`'s to say, and it is asked again, each time with exceptions of its own, by `statename.go`'s `call`, `window.go:324` until 2026-12-25 (the receiver, what it was kept in), `given.go:159` (a niche's test), `keptin.go:168`, and `inorder.go:81`.
 - For Go's integers it is said three times: `objectModes` (`modes.go`), `borrows` (`bigpool.go:300`), and `holders` with `readAfter` (`bigreuse.go:383`, `:417`).
 - That what a kept function captures lives on is said by `callback.go:272` (its table is made for good), by `shared.go:19` (it may be shared), and by Go's printer, which copies the loop's variable and not the number it names.
 

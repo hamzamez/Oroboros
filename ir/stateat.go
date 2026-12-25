@@ -42,13 +42,13 @@ type placeIn struct {
 // bornAt is what the place of the object v was at when v was made.
 func (x *prover) bornAt(v V) (State, bool) {
 	x.states(false)
-	k, ok := x.f.born[v]
+	k, ok := x.born[v]
 	if !ok {
-		k, ok = x.f.born[x.rep(v)]
+		k, ok = x.born[x.rep(v)]
 	}
 	if !ok && !x.renamed { // a pass has made v since
 		x.states(true)
-		k, ok = x.f.born[v]
+		k, ok = x.born[v]
 	}
 	if PlantOneEpoch {
 		k.P = StateH
@@ -56,20 +56,26 @@ func (x *prover) bornAt(v V) (State, bool) {
 	return k, ok
 }
 
-// states has the function's states named, where they are first asked for, or again.
+// states has the function's states, where they are first asked for: as it was named, or, where it was not or a pass has made a value since, by naming a copy, since a function may share its statements with another.
 func (x *prover) states(again bool) {
-	if x.f.born == nil || again {
-		x.renamed = true
-		nameStates(x.tg, x.f, false)
-	} else if x.makes != nil {
+	if x.makes != nil && !again {
 		return
 	}
+	body := x.f.Body
+	x.born = x.f.born
+	if x.born == nil || again {
+		x.renamed = true
+		g := *x.f
+		g.Body = cloneRegion(body)
+		nameStates(x.tg, &g, false)
+		x.born, body = g.born, g.Body
+	}
 	x.makes = map[placeIn][]stateIn{}
-	x.making(x.f.Body)
+	x.making(x.f.Body, body)
 }
 
-// making gathers what each statement of r makes, in order, and is the places r changes. A call left out to say what a refusal rests on (ended.go) makes nothing.
-func (x *prover) making(r *Region) map[int32]bool {
+// making gathers what each statement of r makes, in order, as is, r or its copy, says, and is the places r changes. A call left out to say what a refusal rests on (ended.go) makes nothing.
+func (x *prover) making(r, is *Region) map[int32]bool {
 	out := map[int32]bool{}
 	if r == nil {
 		return out
@@ -83,13 +89,13 @@ func (x *prover) making(r *Region) map[int32]bool {
 		}
 	}
 	for i := range r.Stmts {
-		s := &r.Stmts[i]
+		s, as := &r.Stmts[i], &is.Stmts[i]
 		var in map[int32]bool
 		if s.Op != OCall {
 			in = map[int32]bool{}
-			for _, b := range s.Sub {
-				was := x.making(b)
-				add(b, -1, s.In, was)
+			for k, b := range s.Sub {
+				was := x.making(b, as.Sub[k])
+				add(b, -1, as.In, was)
 				for p := range was {
 					in[p] = true
 				}
@@ -100,15 +106,15 @@ func (x *prover) making(r *Region) map[int32]bool {
 		} else if x.f.spared[s] {
 			continue
 		}
-		add(r, i, s.To, in)
-		for _, k := range s.To {
+		add(r, i, as.To, in)
+		for _, k := range as.To {
 			if in == nil || in[k.P] {
 				out[k.P] = true
 			}
 		}
 	}
-	for _, arm := range [2]*Region{r.Then, r.Else} {
-		for p := range x.making(arm) {
+	for _, arm := range [2][2]*Region{{r.Then, is.Then}, {r.Else, is.Else}} {
+		for p := range x.making(arm[0], arm[1]) {
 			out[p] = true
 		}
 	}

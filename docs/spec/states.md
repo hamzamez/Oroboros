@@ -1,6 +1,6 @@
 # States: what a statement reads and makes
 
-Status: the specification of step 4 of [ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md), 2026-12-25. Built on a branch and judged ([states](../../gauntlet/results/states-2026-12-25.md)). The derivation is [middle-research](../middle-research.md) §2 and §7. The logic reads them, to name an object with its state (`ir/stateat.go`, [epochs](../../gauntlet/results/epochs-2026-12-25.md)); the check beside the old rules runs under `ORO_STATES=1`.
+Status: the specification of step 4 of [ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md), 2026-12-25. Built on a branch and judged ([states](../../gauntlet/results/states-2026-12-25.md)). The derivation is [middle-research](../middle-research.md) §2 and §7. Two things read them, in every compile: the logic, to name an object with its state (`ir/stateat.go`), and the rule that what is lent is read while it is what it was, W18 and W20 (`ir/lent.go`); [epochs](../../gauntlet/results/epochs-2026-12-25.md). That the passes keep the order is asked under `ORO_STATES=1`.
 
 ## 1. What there is
 

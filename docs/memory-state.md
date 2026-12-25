@@ -15,7 +15,7 @@ one is the compiler's (§3).
   to it by a call they shared. An owner not claimed new falls back to every impure call.* window-research §3 specifies it as a
   connection graph over the function's host values, with Theorem W: a value read from an object's memory means what a copy would until
   the first call that may write what its owners reach. That is the frame rule, with "reach" over-approximated by the graph.
-- **Built for windows** (tables a host answers): `ir/window.go`, W18, today ([conngraph](../gauntlet/results/conngraph-2026-12-21.md)).
+- **Built for windows** (tables a host answers): `ir/lent.go`, W18, by the states since 2026-12-25 ([epochs](../gauntlet/results/epochs-2026-12-25.md)), today ([conngraph](../gauntlet/results/conngraph-2026-12-21.md)).
 - **Not used for an object's own state.** ADR 0256 (2026-12-20, a day before the graph) names an object in the logic with its epoch,
   and began a new epoch at every call that is not pure, for every object; since 2026-12-25 the name has the state of its place (`ir/stateat.go`). Its "Why not" weighed the reach and
   set it aside: *"W18 follows them for one table, and gave up at the first that is handed on. Nothing measured asks for more."* Both

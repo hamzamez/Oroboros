@@ -8,7 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// A TABLE AN OBJECT KEEPS IS WRITTEN THROUGH IT (ir/keptin.go; keptin-2026-12-23): a call given a cell writes what the cell's object reaches, a table put in it before among that. The program
+// A TABLE AN OBJECT KEEPS IS WRITTEN THROUGH IT (ir/lent.go; keptin-2026-12-23): a call given a cell writes what the cell's object reaches, a table put in it before among that. The program
 // that printed `\a\bc` for "abc" is refused, and each that another table saves runs.
 func TestATableAnObjectKeepsIsWrittenThroughIt(t *testing.T) {
 	const head = "use go\nuse go/fmt\nuse go/bytes\nuse go/encoding/json\nuse go/encoding/pem\nuse go/encoding/pem/Block\n" +
@@ -41,11 +41,11 @@ func TestATableAnObjectKeepsIsWrittenThroughIt(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantKeptTableUnwritten = true
+	ir.PlantHeldUnnamed = true
 	if out, err := runOn(t, cases[0].src, "go"); err != nil || out == "abc" {
 		t.Errorf("unread, the table is as it was: %v, %q", err, out)
 	}
-	ir.PlantKeptTableUnwritten = false
+	ir.PlantHeldUnnamed = false
 	ir.PlantKeptTableOwn = true
 	if _, err := runOn(t, cases[5].src, "go"); err != nil {
 		t.Errorf("the function's to give, a constant is refused: %v", err)

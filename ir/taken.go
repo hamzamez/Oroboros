@@ -72,8 +72,7 @@ func CheckTaken(tg *emit.Target, f *Func) error {
 	if len(made)+len(takes) == 0 {
 		return nil
 	}
-	t := &takenCtx{tg: tg, f: f, w: newWinCtx(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}}
-	t.w.scan(f.Body)
+	t := &takenCtx{tg: tg, f: f, w: whereItGoes(tg, f), owner: map[*Region]loc{}, within: map[*Stmt]map[V]bool{}, from: map[V][]V{}, said: map[V]bool{}}
 	t.place(f.Body, loc{})
 	for a, bs := range t.w.same {
 		for _, b := range bs {
@@ -104,7 +103,7 @@ func CheckTaken(tg *emit.Target, f *Func) error {
 type takenCtx struct {
 	tg     *emit.Target
 	f      *Func
-	w      *winCtx
+	w      *goesTo
 	owner  map[*Region]loc      // the statement a region is of; the function's body has none
 	within map[*Stmt]map[V]bool // what is defined inside a statement
 	from   map[V][]V            // a value to those it is, by a π, a loop or a join
@@ -188,7 +187,7 @@ func (t *takenCtx) known(s *Stmt) error {
 		x := core.Spell(paramName(p, i))
 		rs := t.roots(a)
 		for _, r := range rs {
-			g := t.w.madeBy(r)
+			g := t.w.def[r]
 			if g != nil && g.Op == OZero {
 				continue // 'none's payload, which stands for nothing and is read on no path (sums.md): a program writes no zero of a host's kind
 			}
@@ -204,7 +203,7 @@ func (t *takenCtx) known(s *Stmt) error {
 				if PlantTakenIsAnyones {
 					continue
 				}
-				return fmt.Errorf("%s takes %s, `where %s ↦ _`, and it is %s: only what a call gave the function, `ensure r ↦ _`, is its to give up (ADR 0261)", t.w.text(s), x, x, t.whose(r, g))
+				return fmt.Errorf("%s takes %s, `where %s ↦ _`, and it is %s: only what a call gave the function, `ensure r ↦ _`, is its to give up (ADR 0261)", callText(s), x, x, t.whose(r, g))
 			}
 			// THE PAIR: what is given of an object is taken with it, GlobalLock(h) and GlobalUnlock(h, p). An argument of both, of one kind, is one value.
 			for k, b := range s.Args {
@@ -213,7 +212,7 @@ func (t *takenCtx) known(s *Stmt) error {
 						continue
 					}
 					if rb, rc := t.roots(b), t.roots(c); len(rb) != 1 || len(rc) != 1 || !t.one(rb[0], rc[0]) {
-						return fmt.Errorf("%s takes %s, which %s gave of its %s, and its own %s is not known to be the same one (ADR 0261)", t.w.text(s), x, t.w.text(g),
+						return fmt.Errorf("%s takes %s, which %s gave of its %s, and its own %s is not known to be the same one (ADR 0261)", callText(s), x, callText(g),
 							core.Spell(paramName(gp, m)), core.Spell(paramName(p, k)))
 					}
 				}
@@ -228,7 +227,7 @@ func (t *takenCtx) one(a, b V) bool {
 	if a == b {
 		return true
 	}
-	x, y := t.w.madeBy(a), t.w.madeBy(b)
+	x, y := t.w.def[a], t.w.def[b]
 	if x == nil || y == nil || x.Op != OCall || y.Op != OCall || x.Name != y.Name || len(x.Args)+len(y.Args) > 0 || PlantNullsApart {
 		return false
 	}
@@ -250,7 +249,7 @@ func (t *takenCtx) whose(v V, made *Stmt) string {
 	case made == nil:
 		return "not known to be its own"
 	case made.Op == OCall:
-		return "what " + t.w.text(made) + " answers, which does not say it gives it"
+		return "what " + callText(made) + " answers, which does not say it gives it"
 	case made.Op == OIndex || made.Op == ORead:
 		return "read out of a table, whose other readers have it"
 	}
@@ -304,7 +303,7 @@ func (t *takenCtx) ask(h lockState) {
 
 // paths walks every path from the call at `at`, which gives v.
 func (t *takenCtx) paths(at loc, v V) error {
-	t.seen, t.todo, t.source, t.by = map[string]bool{}, nil, v, t.w.text(stmtAt(at))
+	t.seen, t.todo, t.source, t.by = map[string]bool{}, nil, v, callText(stmtAt(at))
 	t.ask(lockState{at: loc{at.r, at.i + 1}, is: map[V]bool{v: true}, part: map[V]bool{}, truth: map[V]int64{}})
 	for len(t.todo) > 0 {
 		h := t.todo[len(t.todo)-1]
@@ -410,7 +409,7 @@ func (t *takenCtx) step(h lockState) error {
 		if p, ok := t.tg.Prims.Get(s.Name); ok && s.Op == OCall {
 			for i, a := range s.Args {
 				if p.Takes[i] && h.is[a] {
-					how = "given up again, by " + t.w.text(s) + ","
+					how = "given up again, by " + callText(s) + ","
 				}
 			}
 		}
@@ -463,11 +462,11 @@ func (t *takenCtx) step(h lockState) error {
 		}
 		for i, a := range s.Args {
 			if p.Takes[i] && h.is[a] {
-				next.taken = t.w.text(s)
+				next.taken = callText(s)
 			} else if h.is[a] && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !PlantTakenWhenKept {
 				// {p ↦ _} is the whole of it: what a host may hold a part of is not the function's to give up
 				return fmt.Errorf("what %s gives is given to %s, which may keep a part of it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0261)",
-					t.by, t.w.text(s), core.Spell(paramName(p, i)))
+					t.by, callText(s), core.Spell(paramName(p, i)))
 			}
 		}
 		t.makes(s, h, &next)
@@ -475,7 +474,7 @@ func (t *takenCtx) step(h lockState) error {
 		for _, sub := range s.Sub { // a rule's body, or a function the host calls: run as often as it is
 			reads, takes := t.mentions(sub, h)
 			if takes != nil {
-				return fmt.Errorf("%s takes what %s gives inside a function run more than once, or never: give it up where it was given (ADR 0261)", t.w.text(takes), t.by)
+				return fmt.Errorf("%s takes what %s gives inside a function run more than once, or never: give it up where it was given (ADR 0261)", callText(takes), t.by)
 			}
 			if reads {
 				if err := t.after(h, "read"); err != nil {

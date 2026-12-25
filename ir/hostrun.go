@@ -845,7 +845,7 @@ func (r *hostRun) holds(v hval, o *hostObj) {
 func (r *hostRun) apply(fn, by *Stmt, p emit.Prim, c *rand.Rand) {
 	r.inFn++
 	defer func() { r.inFn-- }()
-	r.reach(by.In)
+	r.reach(fn.In)
 	for _, b := range fn.Sub {
 		n := 0
 		if _, c, ok := r.tg.CallbackDecl(strings.Trim(strings.TrimPrefix(fn.Type, core.CallbackPrefix), `"`)); ok && c.Lent {

@@ -21,8 +21,8 @@ const (
 )
 
 // statesKept is the check: the function walked in its order, holding what state each place is at. It is one step a statement, and searches for nothing.
-func statesKept(f *Func) error {
-	w := &stateWalk{f: f, made: map[State]*Stmt{}, given: map[V]*Stmt{}, called: map[V]bool{}}
+func statesKept(f *Func, why func(s *Stmt, vs []V, k State, by *Stmt) error) error {
+	w := &stateWalk{f: f, why: why, made: map[State]*Stmt{}, given: map[V]*Stmt{}, called: map[V]bool{}}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -52,6 +52,7 @@ type stateWalk struct {
 	made   map[State]*Stmt
 	given  map[V]*Stmt // the functions to be given to calls
 	called map[V]bool
+	why    func(s *Stmt, vs []V, k State, by *Stmt) error // what to say of a read, in the program's words: nil, the states' own
 	err    error
 }
 
@@ -134,7 +135,11 @@ func (w *stateWalk) region(r *Region, in, loop *around) {
 		} else if loop != nil {
 			s = loop.s
 		}
-		w.reads(s, r.At)
+		if in != nil || loop != nil {
+			w.reads(s, s, r.Args, r.At)
+		} else {
+			w.reads(s, nil, r.Args, r.At)
+		}
 	}
 	switch r.T {
 	case TBranch:
@@ -164,11 +169,19 @@ func (w *stateWalk) region(r *Region, in, loop *around) {
 }
 
 // reads asks that each place is at the state s says.
-func (w *stateWalk) reads(s *Stmt, ks []State) {
+func (w *stateWalk) reads(s, told *Stmt, vs []V, ks []State) {
 	for _, k := range ks {
 		w.grow(k.P)
 		if at := w.cur[k.P]; at != k.K && !PlantStateUnread {
-			by := w.made[State{k.P, at}]
+			by := w.made[State{k.P, w.ended(k, at)}]
+			if w.why != nil && w.err == nil {
+				if k.K == during {
+					by = nil
+				}
+				if w.err = w.why(told, vs, k, by); w.err != nil {
+					return
+				}
+			}
 			if k.K == during {
 				w.fail(s, "is given a part of what it changes, which it reads at no one state (%s): copy it first", stateSaid(State{k.P, at}))
 			} else if by == nil {
@@ -181,11 +194,23 @@ func (w *stateWalk) reads(s *Stmt, ks []State) {
 	}
 }
 
+// ended is the state that k's place was changed to from k, the last time it was there, and at where it never was on the way here.
+func (w *stateWalk) ended(k State, at int32) int32 {
+	for i := len(w.trail) - 1; i >= 0; i-- {
+		if t := w.trail[i]; t == k {
+			return at
+		} else if t.P == k.P {
+			at = t.K
+		}
+	}
+	return w.cur[k.P]
+}
+
 func (w *stateWalk) stmt(s *Stmt, loop *around) {
 	if w.err != nil {
 		return
 	}
-	if w.reads(s, s.At); w.err != nil {
+	if w.reads(s, s, s.Args, s.At); w.err != nil {
 		return
 	}
 	body := func(b *Region, a *around, l *around) {

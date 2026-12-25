@@ -29,11 +29,11 @@ func TestAWindowIsAtAState(t *testing.T) {
 		right      bool // the program is, and the fault refuses it
 	}{
 		{"a view read after its object is written", "    b = bytes.NewBufferString(\"first\")\n    ignore(log.SetOutput(b))\n    v = Buffer.Bytes(b)\n    ignore(log.Output(1, \"hello\"))\n    fmt.Println(go.string_of_bytes(v))\n",
-			&ir.PlantWindowOwnerKept, &ir.PlantLentIsOwned, false},
+			nil, &ir.PlantLentIsOwned, false},
 		{"a view given to a call that may write it", "    r = bufio.NewReader(strings.NewReader(\"abc\"))\n    (m, e) = Reader.Peek(r, 2)\n    ignore(e)\n    ignore(File.Write(gos.Stdout(), m))\n",
-			&ir.PlantWindowOwnerNew, &ir.PlantReadWhileChanged, false},
+			nil, &ir.PlantReadWhileChanged, false},
 		{"a table read after what keeps it is written", "    t = go.bytes_of_string(\"abc\")\n    b = Block.ref(t, \"K\")\n    into(b)\n    ignore(fmt.Println(go.string_of_bytes(t)))\n",
-			&ir.PlantKeptTableUnwritten, &ir.PlantHeldUnnamed, false},
+			nil, &ir.PlantHeldUnnamed, false},
 		{"a call left out at the end, whose function prints", "    ignore(slices.EqualFunc(array { 3, 1 }, array { 3, 1 }, fn(x, y) { ignore(fmt.Println(x)); true }))\n",
 			&ir.PlantLatentEffectUnread, &ir.PlantEndReadsNothing, false},
 		{"a view read each round, its object written on the way out", "    b = bytes.NewBufferString(\"first\")\n    v = Buffer.Bytes(b)\n    loop i = 0 { i < 3 && i < len(v) -> { io.print_int(v[i]); again(i + 1) }; else -> { ignore(Buffer.WriteString(b, \"x\")); () } }\n",
@@ -43,7 +43,7 @@ func TestAWindowIsAtAState(t *testing.T) {
 			*c.old = true
 		}
 		err := compile(c.body)
-		if (err == nil) != c.right || err != nil && !strings.Contains(err.Error(), "states") {
+		if (err == nil) != c.right || err != nil && !strings.Contains(err.Error(), "states") && !strings.Contains(err.Error(), "is a window") && !strings.Contains(err.Error(), "keeps the table") {
 			t.Errorf("%s: %v", c.what, err)
 		}
 		*c.ours = true

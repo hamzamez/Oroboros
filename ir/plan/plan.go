@@ -1185,7 +1185,7 @@ func (p *Plan) effect(s *ir.Stmt) bool {
 }
 
 // windows are the values that may be a part of the host's memory (ADR 0191 item 2): what a call that is not pure answers where its
-// declaration does not claim it new, and what a value flows to from there. W18 (ir/window.go) has asked that each read of one come
+// declaration does not claim it new, and what a value flows to from there. W18 (ir/lent.go) has asked that each read of one come
 // before the call that ends it, of the IR's order, so a printer keeps that order.
 func (p *Plan) windows() map[ir.V]bool {
 	out := map[ir.V]bool{}

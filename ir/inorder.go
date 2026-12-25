@@ -58,11 +58,10 @@ func decideCarried(tg *emit.Target, f *Func) error {
 	if len(holds) == 0 {
 		return nil
 	}
-	w := newWinCtx(tg, f)
-	w.scan(f.Body)
+	w := whereItGoes(tg, f)
 	for more := true; more; {
 		more = false
-		for _, by := range []map[V][]V{w.flow, w.same, w.draws, w.into} {
+		for _, by := range []map[V][]V{w.flow, w.same} {
 			for a, bs := range by {
 				if holds[a] && hold(bs...) {
 					more = true

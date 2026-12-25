@@ -129,7 +129,8 @@ export fn main() {
 			t.Errorf("%s: %v; want it refused", name, err)
 		}
 	}
-	if _, err := buildOnly(t, "use go/bytes\nuse go/bytes/Buffer\nexport fn f(b ∈ bytes.Buffer) (Array(0..255)) { Buffer.Bytes(b) }\nexport fn main() { f(bytes.NewBufferString(\"x\")) }\n", "go"); err == nil || !strings.Contains(err.Error(), "leaves the function") {
+	const answered = "use go/bytes\nuse go/bytes/Buffer\nexport fn f(b ∈ bytes.Buffer) (Array(0..255)) { Buffer.Bytes(b) }\nexport fn main() { f(bytes.NewBufferString(\"x\")) }\n"
+	if _, err := buildOnly(t, answered, "go"); err == nil || !strings.Contains(err.Error(), "leaves the function") {
 		t.Errorf("a window answered: %v", err)
 	}
 
@@ -138,6 +139,12 @@ export fn main() {
 	emit.PlantNoWindows = false
 	if err != nil || out != "SECON" {
 		t.Errorf("planted, no window: %q, %v; want SECON, the next write's bytes", out, err)
+	}
+	ir.PlantWindowGivenAway = true
+	_, err = buildOnly(t, answered, "go")
+	ir.PlantWindowGivenAway = false
+	if err != nil {
+		t.Errorf("planted, a window answered is taken: %v", err)
 	}
 	for _, p := range []struct {
 		plant *bool
@@ -152,7 +159,7 @@ export fn main() {
 	}
 }
 
-// A HANDLE READ OUT OF A WINDOW IS A VALUE (ADR 0191, ir/window.go): the archive's table of entries is the host's, an entry is one wherever it is kept, and opening one is a call that
+// A HANDLE READ OUT OF A WINDOW IS A VALUE (ADR 0191, ir/lent.go): the archive's table of entries is the host's, an entry is one wherever it is kept, and opening one is a call that
 // leads back to the archive. So the table is not read after it, and its copy is, which the rule before refused too: a handle was read as the table's memory. The fault forgets the way
 // back, that an element is a part of its table's owner, and a read after the call is taken.
 func TestAHandleOfAWindowIsAValue(t *testing.T) {
@@ -202,9 +209,9 @@ export fn main() {
 		}
 	}
 	if planted.Due(t) {
-		ir.PlantElementUnowned, ir.PlantOwnerGraphUnbuilt = true, true
+		ir.PlantElementApart = true
 		_, err := buildOnly(t, prog("Archive.File(a)", through), "go")
-		ir.PlantElementUnowned, ir.PlantOwnerGraphUnbuilt = false, false
+		ir.PlantElementApart = false
 		if err != nil {
 			t.Errorf("with the way back forgotten, the late read is to be taken: %v", err)
 		}

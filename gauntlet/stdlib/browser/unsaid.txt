@@ -21,6 +21,7 @@ Element.replaceChildren	tree	((new AudioContext()).createMediaElementSource(docu
 Element.replaceWith	tree	document.documentElement.replaceWith(document.createElement("a"), document.createElement("b"))	HierarchyRequestError
 Element.replaceWith_Strings	tree	((new ViewTimeline({"subject": Document.parseHTML("a").documentElement})).subject).replaceWith(...[""])	HierarchyRequestError
 HTMLTableElement.set_caption	tree	(() => { const t = document.createElement("table"), c = document.createElement("caption"); c.append(t); t.caption = c })()	HierarchyRequestError
+InputEvent.new	tree	new InputEvent("a", {"targetRanges": [new StaticRange({"startContainer": document.body, "startOffset": 999, "endContainer": document.body, "endOffset": 999})]})	IndexSizeError
 Node.appendChild	tree	document.scrollingElement.appendChild(document.documentElement)	HierarchyRequestError
 Range.extractContents	tree	(() => { const r = document.createRange(); r.selectNodeContents(document); r.extractContents() })()	HierarchyRequestError
 Range.selectNodeContents	tree	document.createRange().selectNodeContents(document.doctype)	InvalidNodeTypeError

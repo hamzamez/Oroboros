@@ -46,7 +46,7 @@ optional argument alone, the row names the count, `HTMLTableElement.insertRow1`,
 
 Of 15,148 functions 859 answer a Result and 102 ask a `where` (2026-12-24).
 
-**What is left unsaid** is `unsaid.txt`, 140 of them, for hamza: a declaration, why, and a call that shows it. The reasons are `tree` (`appendChild` of a node into itself), `name` (`createElement` of what is no name), `state` (a canvas given away, a source started twice), `site` (the window of a frame another site fills), `float` (a number past 2^128 where the browser keeps 32 bits), `memory`,
+**What is left unsaid** is `unsaid.txt`, 138 of them, for hamza: a declaration, why, and a call that shows it. The reasons are `tree` (`appendChild` of a node into itself), `name` (`createElement` of what is no name), `state` (a canvas given away, a source started twice), `site` (the window of a frame another site fills), `float` (a number past 2^128 where the browser keeps 32 bits), `memory`,
 `kind` (a set wider than the browser's own, given at `browser.Value`), `chrome` (Chrome is not yet what the standard says) and `wall` (the compiler cannot say it yet).
 
 **Who looks for them** is `throws.js`, run by `browserthrows_test.go`: it calls each declaration in Chrome with the values of its sets, the ones at their edges and then at random, an object made by another call of the page's, and writes down what throws. A TypeError of a value outside the declaration's sets is the harness's own fault and never

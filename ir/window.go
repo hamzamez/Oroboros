@@ -220,6 +220,11 @@ func (w *winCtx) scan(r *Region) {
 			}
 		}
 		for _, sub := range s.Sub {
+			if s.Op == OFn && !PlantGivenIsTheFunctions { // what the host hands a function is no more the function's own than a parameter of ours is: the host has it, and so may whoever gave it to the host
+				for _, x := range sub.Params {
+					w.stored(x)
+				}
+			}
 			w.scan(sub)
 		}
 		switch s.Op {
@@ -412,6 +417,9 @@ func (w *winCtx) call(s *Stmt, at loc) {
 // PlantOwnerGraphUnbuilt takes every answer of a call not claimed new for one another name may have, as before the connection
 // graph (TestAWindowsOwnersAreAComponent).
 var PlantOwnerGraphUnbuilt bool
+
+// PlantGivenIsTheFunctions takes an object the host hands to a function for the function's own, as before (TestWhatAHostHandsAFunctionIsNotItsOwn).
+var PlantGivenIsTheFunctions bool
 
 // exits calls on with each terminator of a region, its branches' arms' included.
 func (w *winCtx) exits(r *Region, on func(*Region)) {
@@ -778,9 +786,6 @@ var PlantEitherUnowned bool
 // (TestAPureCallsNewObjectIsItsCallers).
 var PlantPureNewAnyones bool
 
-// PlantCrashEndsAWindow lets a call into ∅ end a window read "after" it, where no read is (TestACrashEndsNoWindow).
-var PlantCrashEndsAWindow bool
-
 func (w *winCtx) check(v V) error {
 	members := w.members(v)
 	var ms []V
@@ -810,7 +815,7 @@ func (w *winCtx) check(v V) error {
 	// every call a program's windows were its uses times its calls (bigcompile-2026-12-23)
 	var ending []int
 	for k, o := range w.calls {
-		if so := stmtAt(o); w.ends(so, owners) && (PlantCrashEndsAWindow || !w.tg.IsBottom(so.Name)) { // a call into ∅: nothing follows it (ADR 0090)
+		if so := stmtAt(o); w.ends(so, owners) { // a call into ∅ ends its region, and nothing follows it (mayFollow)
 			ending = append(ending, k)
 		}
 	}

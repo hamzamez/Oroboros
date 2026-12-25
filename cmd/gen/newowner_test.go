@@ -57,7 +57,7 @@ func TestAPureCallsNewObjectIsItsCallers(t *testing.T) {
 }
 
 // A CRASH ENDS NO WINDOW: 0 is initial (ADR 0090), so nothing follows a call into ∅, and a table of the host's read after an `abandon` in the text is read where the crash was not taken. A call that returns ends it.
-// Planted: PlantCrashEndsAWindow refuses the program that is right.
+// Planted: PlantEndFollowed refuses the program that is right.
 func TestACrashEndsNoWindow(t *testing.T) {
 	planted.Beside(t)
 	const reg = `provides go reg {
@@ -80,10 +80,10 @@ func TestACrashEndsNoWindow(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantCrashEndsAWindow = true
-	defer func() { ir.PlantCrashEndsAWindow = false }()
+	ir.PlantEndFollowed = true
+	defer func() { ir.PlantEndFollowed = false }()
 	if compile(`abandon("short")`) == nil {
-		t.Error("under PlantCrashEndsAWindow the program is still accepted: the test is vacuous")
+		t.Error("under PlantEndFollowed the program is still accepted: the test is vacuous")
 	}
 }
 

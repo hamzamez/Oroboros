@@ -85,6 +85,9 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 		}
 	case OCall:
 		c.callModes(s, &m, all, first, isText)
+		if !c.objects && c.messagesOwn() && !PlantMessageLent && c.tg.Prims.At(s.Name).Kind == emit.ProcessKind {
+			c.messageModes(r, i, &m)
+		}
 	}
 	// AN OBJECT PUT IN A TABLE IS THE TABLE'S (ztable.go): a store, a literal's entry, an insert keep it, so no variable owns it to write into. PlantStoredStillOwned borrows it.
 	if c.objects && PlantStoredStillOwned && (s.Op == OSet || s.Op == OArray || s.Op == OInsert) {
@@ -146,18 +149,7 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 			first(puts, tab)
 		}
 	case p.Kind == emit.ProcessKind && c.messagesOwn() && !PlantMessageLent:
-		// A MESSAGE OWNS THE TEXTS IT HOLDS, and a new process what it is begun with (docs/ownership-research.md §6, step 4): what is given to one is moved there, or a share of it is (share.go), and what one is received with is the
-		// process's own, ended by the rule that ends every text. A message left where it was, `#pass`, is read by it (passed, release.go).
-		for j, a := range s.Args {
-			if isText(a) {
-				m.args[j] = operand{takes, -1}
-			}
-		}
-		for _, v := range s.Res {
-			if isText(v) {
-				m.made = append(m.made, v)
-			}
-		}
+		// its modes are messageModes'
 	case p.Kind == emit.ProcessKind && !PlantMessageLent:
 		// WHAT IS SENT, or given to a process that starts, is where no one of this function follows it: in a message, and then in another's hands. Kept, so never given back while it is read; who gives it back when
 		// it is done with is owed (processes-2026-12-24)
@@ -196,6 +188,45 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		}
 	}
 }
+
+// A MESSAGE OWNS WHAT IT HOLDS, and a new process what it is begun with (docs/ownership-research.md §6, step 4): what is given to one is moved there, or a share of it is (share.go), and what one is received with is the process's own,
+// ended by the rule that ends every text and table. A message left where it was, `#pass`, is read by it (passed, release.go).
+func (c *relCtx) messageModes(r *Region, i int, m *modes) {
+	s := &r.Stmts[i]
+	shares := c.sharesBefore(r, i)
+	for j, a := range s.Args {
+		if v := c.rootOf(a); !c.sendable(a) {
+			continue
+		} else if shares[v] > 0 { // given one owner more for this, and lent here
+			shares[v]--
+			m.args[j] = operand{borrows, -1}
+		} else {
+			m.args[j] = operand{takes, -1}
+		}
+	}
+	for _, v := range s.Res {
+		if c.sendable(v) {
+			m.made = append(m.made, v)
+		}
+	}
+}
+
+// sendable says v is of a kind a message owns: a text, or a table whose elements have no storage of their own.
+func (c *relCtx) sendable(v V) bool { return ownedInMessages(c.tg, c.f.Types[v]) }
+
+func ownedInMessages(tg *emit.Target, ty string) bool {
+	if isString(ty) {
+		return true
+	}
+	if PlantTablesSentKept || !termRealized(tg, shareTable) || !strings.HasPrefix(ty, "array ") || ty == NumeralType(tg) || numeralTableType(tg, ty) {
+		return false
+	}
+	e := ElemOf(tg, ty)
+	return e != "" && e != "string" && ElemOf(tg, e) == ""
+}
+
+// PlantTablesSentKept has a message hold a table for good, as before (TestWhatAMessageHoldsIsGivenBack).
+var PlantTablesSentKept bool
 
 // messagesOwn says so of this layer: its storage is given back, and a text may have more owners than one.
 func (c *relCtx) messagesOwn() bool { return ownMessages(c.tg) }
@@ -268,6 +299,32 @@ func holdsOf(tg *emit.Target, f *Func) []bool {
 	var out []bool
 	for j, p := range f.Params {
 		if c.table(p) && kept[find(c.rootOf(p))] {
+			if out == nil {
+				out = make([]bool, len(f.Params))
+			}
+			out[j] = true
+		}
+	}
+	return out
+}
+
+// givesOf says of each of f's parameters that f may give the table one owner more, in a message it sends: so whoever ends it asks who has it (shared).
+func givesOf(tg *emit.Target, f *Func) []bool {
+	gives := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			gives = gives || s.Op == OCall && (s.Name == shareTable || tg.Prims.At(s.Name).Shares != nil)
+		}
+	})
+	if !gives {
+		return nil
+	}
+	c := newRelCtx(tg, f)
+	is := c.shared()
+	var out []bool
+	for j, p := range f.Params {
+		if c.table(p) && !isString(f.Types[p]) && is(p) {
 			if out == nil {
 				out = make([]bool, len(f.Params))
 			}

@@ -86,6 +86,8 @@ type Prim struct {
 	Made []bool
 	// Holds says, of each parameter of a program function, that the function may keep it or a part of it, having given it to one that does (ir's holdsOf); nil where it keeps none.
 	Holds []bool
+	// Shares says, of each table a program function is lent, that it may give it one owner more (ir's givesOf); nil where it gives none.
+	Shares []bool
 	// Factored says a program function is a definition kept at the hull of its calls (eval's factor.go): each call's arguments
 	// were proven in its parameters' sets, and its results in its `ensure`, where the program was decided with it inlined, so no
 	// call owes them again and each believes them (factor-research §2).
@@ -5383,7 +5385,7 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
 	// `!=` is ≠ = ¬ ∘ =, the one relation derived from a language operation a host declares as its own (ADR 0224)
-	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "release-numeral": true, "release-text": true, "release-word": true, "release-key": true, "share": true, "map-grow": true, "maps-grow": true, "texts-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
+	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "share-table": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "release-numeral": true, "release-text": true, "release-word": true, "release-key": true, "share": true, "map-grow": true, "maps-grow": true, "texts-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
 		// Δ at each sort whose equality a host computes or a target defines (ADR 0186, 0226)
 		"eq-bool": true, "eq-string": true, "eq-table": true, "eq-map": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)

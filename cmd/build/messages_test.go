@@ -1,6 +1,7 @@
 package build
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -169,16 +170,91 @@ fn p() () receive M { receive { 'say(s) -> (); 'stop -> () } }
         k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "3000"},
 }
 
+// The same of a table (hamza, 2026-12-24: one sent to two processes is counted), by programs whose texts are tables of numbers. What each says is what it says on Go.
+var tableCases = []struct{ what, defs, before, round, says string }{
+	{"a table, and back", `set M = 'say(Array(0..1000), Address(ToMain)) ∪ 'stop
+fn p() () receive M { loop { receive { 'say(s, to) -> { send(to, 't(s)); again() }; 'stop -> () } } }
+`, `    e = start(p())`, `        send(e, 'say(row(i), self))
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "989973"},
+	{"one table to two, and read after", `set M = 'say(Array(0..1000)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { var b := s
+ if len(b) > 1 { b[1] := 7 } else { () }
+ send(to, 't(b)); again() }; 'stop -> () } } }
+`, `    e = start(p(self))
+    f = start(p(self))`, `        var u := row(i)
+        u[3] := 5
+        t = u
+        send(e, 'say(t))
+        send(f, 'say(t))
+        send(e, 'say(array { 1, 2, 3 }))
+        g = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        h = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k0 = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = g + h * 3 + k0 * 5 + sum(t)`, "562365"},
+	{"a table to one that ended", `set M = 'say(Array(0..1000)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { receive { 'say(s) -> send(to, 'n(sum(s))); 'stop -> send(to, 'n(1)) } }
+`, ``, `        e = start(p(self))
+        send(e, 'stop)
+        send(e, 'say(row(i)))
+        send(e, 'say(row(i + 1)))
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "1000"},
+	{"a table begun with", `set M = 'go ∪ 'stop
+fn p(s ∈ Array(0..1000), u ∈ Array(0..1000), to ∈ Address(ToMain)) () receive M { receive { 'go -> send(to, 't(s)); 'stop -> () } }
+`, ``, `        send(start(p(row(i), array { 1, 2 }, self)), 'go)
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "989973"},
+	{"one place, a table or another", `set M = 'two(Array(0..1000), Array(0..1000)) ∪ 'one(0..9, Array(0..1000)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'two(a, b) -> { send(to, 't(if len(b) > 1 { b } else { a })); again() }; 'one(n, c) -> { send(to, 'n(n + sum(c))); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        if i mod 2 == 0 { send(e, 'two(row(i), array { 7 })) } else { send(e, 'one(3, row(i))) }
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "991473"},
+	{"a table a crash held", `set M = 'say(Array(0..1000)) ∪ 'stop
+fn p(name ∈ Array(0..1000)) () receive M { loop n = 0 { receive { 'say(s) -> again(sum(s)); 'stop -> { if n > 3 { abandon("no") } else { ignore(sum(name)); () } } } } }
+`, ``, `        e = start(p(row(i)))
+        watch(e, fn(how) { case how { 'finished -> 'n(1); 'crashed -> 't(row(i)) } })
+        send(e, 'say(row(i)))
+        send(e, 'stop)
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "989973"},
+	{"a table to a function that sends", `set M = 'say(Array(0..1000)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 't(s)); again() }; 'stop -> () } } }
+fn tell(to ∈ Address(M), s ∈ Array(0..1000)) () { send(to, 'say(s)) }
+`, `    e = start(p(self))`, `        var u := row(i)
+        u[3] := 5
+        t = u
+        tell(e, t)
+        tell(e, t)
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = z + receive { 'n(x) -> x; 't(t) -> sum(t) }`, "990946"},
+	{"a table kept", `set M = 'say(Array(0..1000)) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop last = array { 0 } { receive { 'say(s) -> { send(to, 'n(sum(last))); again(s) }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        send(e, 'say(row(i)))
+        k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "988803"},
+}
+
+const tablesHead = `use io
+use int
+use windows/heapapi
+fn live() (Int) { (s, ok) = heapapi.HeapSummary(heapapi.GetProcessHeap(), 0); if ok == 0 { 0 } else { s.cbAllocated } }
+fn say(s ∈ String) () { ignore(io.print_line(s)) }
+fn row(i ∈ 0..9999) (Array(0..1000)) { array { (i + k) mod 1000 : k ∈ 0..19 } }
+fn sum(t ∈ Array(0..1000)) (0..100000) { loop i = 0, s = 0 { i >= len(t) || i >= 100 -> s; else -> again(i + 1, s + t[i]) } }
+fn text(i ∈ 0..9999) (String) { "a text of some length, " ++ int.decimal(i) }
+fn size(s ∈ String) (0..2^20) { len(utf8_encode(s)) mod 2^20 }
+set ToMain = 'n(0..2^40) ∪ 't(Array(0..1000))
+`
+
 func messagesSays(t *testing.T, k int) (string, error) {
-	c := messagesCases[k]
-	return runOnMayFail(t, messagesHead+c.defs+strings.NewReplacer("BEFORE", c.before, "ROUND", c.round).Replace(messagesMain), "windows")
+	head, cs := messagesHead, messagesCases
+	if k >= len(cs) {
+		k, head, cs = k-len(cs), tablesHead, tableCases
+	}
+	c := cs[k]
+	return runOnMayFail(t, head+c.defs+strings.NewReplacer("BEFORE", c.before, "ROUND", c.round).Replace(messagesMain), "windows")
 }
 
 // WHAT A MESSAGE HOLDS IS GIVEN BACK (docs/ownership-research.md §6, step 4): a text sent is the message's, one received is the process's, and one that reaches nobody is ended by the scheduler. A thousand rounds of each way a text
 // goes from one process to another keep nothing; before, each kept a text or two a round, for as long as the program ran.
 func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 	planted.Beside(t)
-	for k, c := range messagesCases {
+	for k, c := range append(slices.Clone(messagesCases), tableCases...) {
 		if got, err := messagesSays(t, k); err != nil || got != c.says+" kept none" {
 			t.Errorf("%s: %q, %v, want %q", c.what, got, err, c.says+" kept none")
 		}
@@ -196,6 +272,9 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 		{"nobody's kept", &ir.PlantDroppedKept, []int{2, 4, 9, 14}, ""},
 		{"what a crash held kept", &ir.PlantCrashKeeps, []int{13}, ""},
 		{"a path's end followed", &ir.PlantEndFollowed, []int{13}, "released twice"},
+		{"a table held for good", &ir.PlantTablesSentKept, []int{21, 23, 24}, ""},
+		{"a table taken for its message's alone", &ir.PlantTableSentTwice, []int{22}, "W11"},
+		{"what a call sends unsaid", &ir.PlantGivesUnsaid, []int{27}, "W11"},
 		{"no share", &ir.PlantSentUnshared, []int{7, 8}, "W11"},
 		{"begun with one of its own", &ir.PlantBegunWithAlone, []int{12}, "W11"},
 		{"one place of two parts", &ir.PlantPlaceSharedByParts, []int{6}, "exit"},
@@ -205,8 +284,55 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 			got, err := messagesSays(t, k)
 			*p.plant = false
 			if p.says == "" && !strings.Contains(got, "lost") || p.says != "" && (err == nil || !strings.Contains(err.Error(), p.says)) {
-				t.Errorf("%s, planted: %s: %q, %v", p.what, messagesCases[k].what, got, err)
+				t.Errorf("%s, planted: %s: %q, %v", p.what, append(slices.Clone(messagesCases), tableCases...)[k].what, got, err)
 			}
 		}
+	}
+}
+
+// A VAR IS GIVEN AS OFTEN AS IT IS NAMED (ADR 0205, P3): one sent twice, or read after it was sent, has one value where nothing is stored into it after. It was refused on every target, for "a later store" the program has not. One with
+// such a store is refused still: what was sent is what it held then.
+func TestAVarIsGivenAsOftenAsItIsNamed(t *testing.T) {
+	planted.Beside(t)
+	const head = `use io
+use int
+set M = 'say(Array(0..1000)) ∪ 'stop
+fn sum(t ∈ Array(0..1000)) (0..100000) { loop i = 0, s = 0 { i >= len(t) || i >= 100 -> s; else -> again(i + 1, s + t[i]) } }
+fn p(to ∈ Address(0..100000)) () receive M { loop { receive { 'say(s) -> { send(to, sum(s)); again() }; 'stop -> () } } }
+export fn main() () receive 0..100000 {
+    e = start(p(self))
+    r = loop i = 0, r = 0 { i >= 3 -> r; else -> {
+        var u := array { i : _ ∈ 0..3 }
+        u[1] := 100
+        send(e, 'say(u))
+        if u[0] == 1 { send(e, 'say(u)) } else { send(self, 7) }
+LATER        t = u
+        a = receive { x -> x }
+        b = receive { x -> x }
+        again(i + 1, r + a + b + sum(t)) } }
+    ignore(io.print_line(int.decimal(r)))
+}
+`
+	says := func(target, later string) (string, error) {
+		return runOnMayFail(t, strings.Replace(head, "LATER", later, 1), target)
+	}
+	const want = "735"
+	for _, target := range []string{"go", "browser", "windows"} {
+		if got, err := says(target, ""); err != nil || got != want {
+			t.Errorf("%s: %q, %v, want %s", target, got, err, want)
+		}
+	}
+	const p3 = "a buffer is kept here as it was before a later store into it"
+	if _, err := says("go", "        u[2] := 9\n"); err == nil || !strings.Contains(err.Error(), p3) {
+		t.Errorf("a store after it was sent: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantFrozenAtEachUse = true
+	_, err := says("go", "")
+	ir.PlantFrozenAtEachUse = false
+	if err == nil || !strings.Contains(err.Error(), p3) {
+		t.Errorf("frozen at each use, planted: %v", err)
 	}
 }

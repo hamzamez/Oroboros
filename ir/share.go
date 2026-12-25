@@ -31,6 +31,7 @@ var PlantSortShares bool
 
 const (
 	shareName   = "share"
+	shareTable  = "share-table"
 	releaseText = "release-text"
 	releaseWord = "release-word"
 	releaseKey  = "release-key"
@@ -157,6 +158,9 @@ func shareJoins(tg *emit.Target, f *Func) int {
 }
 
 // A TEXT PUT IN A MESSAGE IS THE MESSAGE'S (modes.go), so one that is another's too, a table's, a caller's, or read after, is given a share where it is sent. A literal needs none.
+//
+// A TABLE'S SHARE IS A STATEMENT AND NO VALUE: `share-table(storage t)`, just before the message it is for, gives t's storage one owner more, and the message is that owner (sharesBefore). A table a constant holds is asked for one too, since
+// the count says it is nobody's.
 func shareSent(tg *emit.Target, f *Func) int {
 	if PlantSentUnshared || !ownMessages(tg) || !HasProcesses(f) {
 		return 0
@@ -172,14 +176,17 @@ func shareSent(tg *emit.Target, f *Func) int {
 			}
 			at, times := loc{r, i}, map[V]int{}
 			for _, a := range s.Args {
-				if isString(f.Types[a]) && !c.nobodys(c.rootOf(a)) {
+				if c.sendable(a) && !c.nobodys(c.rootOf(a)) {
 					times[c.rootOf(a)]++
 				}
 			}
 			for _, v := range sorted(times) {
 				alone := made(v) && c.def[v].r != nil && !c.loopBetween(c.def[v].r, at)
 				for _, u := range c.uses[v] {
-					alone = alone && (u.at == at || !c.mayFollow(c.def[v].r, at, u.at))
+					alone = alone && (u.at == at || u.kind != useEscape && !c.mayFollow(c.def[v].r, at, u.at))
+				}
+				if PlantTableSentTwice && !isString(f.Types[v]) {
+					alone = made(v)
 				}
 				n := times[v]
 				if alone {
@@ -214,11 +221,17 @@ func CheckSent(tg *emit.Target, f *Func) error {
 				continue
 			}
 			seen := map[V]bool{}
+			shares := c.sharesBefore(r, i)
 			for _, a := range s.Args {
-				if !isString(f.Types[a]) || c.nobodys(c.rootOf(a)) {
+				v := c.rootOf(a)
+				if !c.sendable(a) || c.nobodys(v) {
 					continue
 				}
-				if v := c.rootOf(a); !owned[v] || seen[v] {
+				if shares[v] > 0 {
+					shares[v]--
+					continue
+				}
+				if !owned[v] || seen[v] {
 					err = fmt.Errorf("W11: %%%d is given to %s, and is not this function's own to give once", v, core.ShowName(s.Name))
 				} else {
 					seen[v] = true
@@ -273,7 +286,16 @@ func insertShares(f *Func, c *relCtx, ps []put) {
 			}
 		}
 		for j := from; j < len(args); j++ {
-			if c.rootOf(args[j]) != p.a || !isString(f.Types[args[j]]) {
+			if c.rootOf(args[j]) != p.a {
+				continue
+			}
+			if !isString(f.Types[args[j]]) {
+				if c.sendable(args[j]) {
+					q, ok := V(len(f.Types)), V(len(f.Types)+1)
+					f.Types = append(f.Types, "ptr", "bool")
+					before[p.at] = append(before[p.at], Stmt{Op: OStorage, Args: []V{args[j]}, Res: []V{q}, FromTerm: true}, Stmt{Op: OCall, Name: shareTable, Args: []V{q}, Res: []V{ok}, FromTerm: true})
+					break
+				}
 				continue
 			}
 			w := V(len(f.Types))
@@ -304,20 +326,61 @@ func insertAt(before map[loc][]Stmt) {
 	}
 }
 
+// sharesBefore are the tables given an owner more just before statement i of r, for the message there, and how many times.
+func (c *relCtx) sharesBefore(r *Region, i int) map[V]int {
+	is := map[V]int{}
+	for k := i - 1; k > 0; k-- {
+		s := &r.Stmts[k]
+		if s.Op == OCall && s.Name == shareName {
+			continue // a text's, for the same message
+		}
+		st := &r.Stmts[k-1]
+		if s.Op != OCall || s.Name != shareTable || len(s.Args) != 1 || st.Op != OStorage || len(st.Res) != 1 || st.Res[0] != s.Args[0] {
+			break
+		}
+		is[c.rootOf(st.Args[0])]++
+		k--
+	}
+	return is
+}
+
+// PlantTableSentTwice takes every table made here for its message's alone (TestWhatAMessageHoldsIsGivenBack: W11 refuses it).
+var PlantTableSentTwice bool
+
+// PlantGivesUnsaid has a caller give back a table without asking, though what it called sent it (the same).
+var PlantGivesUnsaid bool
+
 // shared says, of each text of f, whether one other than its owner here may have it: given a share here, or given to or by a function of the program's, which may give it one.
 func (c *relCtx) shared() func(V) bool {
 	find := c.classes()
 	is := map[V]bool{}
 	if c.f.Process && c.messagesOwn() && !(PlantBegunWithAlone && !c.w11) {
 		for _, p := range c.f.Params { // whoever began the process may have given a share, or a literal
-			if isString(c.f.Types[p]) {
+			if c.sendable(p) {
 				is[find(p)] = true
 			}
 		}
 	}
+	mine := c.messagesOwn()
 	c.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if s.Op != OCall {
+				continue
+			}
+			if p := c.tg.Prims.At(s.Name); mine && p.Kind == emit.ProcessKind {
+				for _, v := range append(slices.Clone(s.Args), s.Res...) {
+					if c.sendable(v) {
+						is[find(c.rootOf(v))] = true
+					}
+				}
+			} else if !(PlantGivesUnsaid && !c.w11) {
+				for j, gives := range p.Shares {
+					if gives && j < len(s.Args) {
+						is[find(c.rootOf(s.Args[j]))] = true
+					}
+				}
+			}
 			if s.Op != OCall || s.Name != shareName && !c.tg.Prims.At(s.Name).Program && c.tg.Prims.At(s.Name).Kind != emit.ProcessKind {
 				continue
 			}

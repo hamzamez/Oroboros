@@ -271,6 +271,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if err := checkKinds(tg, f); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
+	onceFrozen(tg, f)
 	rereads(tg, f)
 	slotSets(tg, f)
 	if err := checkMapKeys(tg, f); err != nil {

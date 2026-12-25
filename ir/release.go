@@ -334,7 +334,7 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 	}
 	if f.Process && c.messagesOwn() && !c.objects { // what it is begun with is its own
 		for _, p := range f.Params {
-			if isString(f.Types[p]) {
+			if c.sendable(p) {
 				c.births[p], c.def[p] = true, loc{f.Body, -1}
 			}
 		}

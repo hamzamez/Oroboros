@@ -58,10 +58,13 @@ module `llvm/shares` {
         set_room(m)
     }
 
+    // in the program's image, or nowhere: a place of a message its constructor has not
+    fn nobodys(p ∈ ptr) (Bool) { llvm.is_null(p) || os.in_image(p) }
+
     // one more has the text at p
     pub fn add(p ∈ ptr) () {
-        set_any()
-        if os.in_image(p) { () } else {
+        if nobodys(p) { () } else {
+            set_any()
             ready = if 2 * (used() + 1) > room() { grow() } else { () }
             n = room()
             if n < 1 { () } else {
@@ -99,7 +102,7 @@ module `llvm/shares` {
     // One of those that have the text at p has it no more: whether it was the last, who is to give the storage back.
     pub fn last(p ∈ ptr) (Bool) {
         case {
-            os.in_image(p) -> false
+            nobodys(p) -> false
             !any() -> true
             used() == 0 -> true
             else -> {

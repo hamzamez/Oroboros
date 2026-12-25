@@ -181,29 +181,48 @@ const TakenOut = "proc/vec.take#"
 // A MESSAGE THAT REACHES NOBODY ENDS WHAT IT HOLDS (docs/ownership-research.md §6, step 4): one sent to a process that has ended, one its process left and never took, and of the two told of an end the other. The rest is each
 // process's own, whose function gives a text to a message, is given one by it, and ends it (modes.go), before its processes are made one function: a row holds what they hold as a register does.
 func (w *world) drop(q map[string]V, i V) {
-	if !ownMessages(w.tg) || w.msgs["string"] == 0 || PlantDroppedKept {
-		return
+	held := map[string][]V{}
+	for _, cl := range w.classes {
+		if !w.owns(cl) || PlantDroppedKept {
+			continue
+		}
+		b := w.offset(i, w.msgs[cl])
+		for j := range w.msgs[cl] {
+			held[cl] = append(held[cl], w.vec("at", cl, q[cl], w.plus(b, int64(j))))
+		}
 	}
-	b := w.offset(i, w.msgs["string"])
-	var held []V
-	for j := range w.msgs["string"] {
-		held = append(held, w.vec("at", "string", q["string"], w.plus(b, int64(j))))
-	}
-	w.dropAll(map[string][]V{"string": held})
+	w.dropAll(held)
+}
+
+// owns says a message owns what it holds of this class, and some message holds some.
+func (w *world) owns(cl string) bool {
+	return ownMessages(w.tg) && w.msgs[cl] > 0 && ownedInMessages(w.tg, cl)
 }
 
 // dropAll does so of one that was never put anywhere.
 func (w *world) dropAll(vs map[string][]V) {
-	if !ownMessages(w.tg) || len(vs["string"]) == 0 || PlantDroppedKept {
-		return
-	}
-	end, err := keepRealization(w.tg, "proc/vec.drop")
-	if err != nil {
-		w.fail("%v", err)
-		return
-	}
-	for _, v := range vs["string"] {
-		w.call(end, v)
+	for _, cl := range w.classes {
+		if !w.owns(cl) || len(vs[cl]) == 0 || PlantDroppedKept {
+			continue
+		}
+		name := "proc/vec.drop"
+		if !isString(cl) {
+			name = "proc/vec.drop-table"
+		}
+		end, err := keepRealization(w.tg, name)
+		if err != nil {
+			w.fail("%v", err)
+			return
+		}
+		for _, v := range vs[cl] {
+			if isString(cl) {
+				w.call(end, v)
+				continue
+			}
+			p := w.add(Stmt{Op: OStorage, Args: []V{v}, Res: []V{w.fresh("ptr")}})
+			n := w.add(Stmt{Op: OLen, Args: []V{v}, Res: []V{w.fresh(word)}})
+			w.call(end, p, n, w.num(int64(ElemBytes(w.tg, cl))))
+		}
 	}
 }
 
@@ -212,7 +231,7 @@ var PlantDroppedKept bool
 
 // dropLeft does so of a chain of those left, from the one numbered first, 0 being none.
 func (w *world) dropLeft(first V) {
-	if !ownMessages(w.tg) || w.msgs["string"] == 0 {
+	if !slices.ContainsFunc(w.classes, w.owns) {
 		return
 	}
 	zero := w.zero(word)
@@ -950,7 +969,7 @@ func (w *world) message(t *doing, b V) {
 			}
 		}
 		cl := w.class(types[i])
-		if cl == "string" && ownMessages(w.tg) && !PlantPlaceSharedByParts && w.placeShared(p.Msg, types, i, at) {
+		if w.owns(cl) && !PlantPlaceSharedByParts && w.placeShared(p.Msg, types, i, at) {
 			// A PLACE THAT IS TWO CONSTRUCTORS' DIFFERENT PARTS' IS READ AS THE ONE THAT CAME: each part is the process's own, and the other's is a text that is nobody's
 			from(cl) // before the arms, which both may read it
 			t.is[v] = w.either(w.has(num, who), []string{cl}, func() []V {

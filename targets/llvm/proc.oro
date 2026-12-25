@@ -28,6 +28,8 @@ module `proc/vec` {
 
     // a text of a message that reaches nobody has one owner less
     pub fn drop(s ∈ String) (Bool) { lang.text_drop(llvm.pointer(str.address(s)), len(str.utf8(s)), 1) }
+    // and a table, its n elements w bytes apart
+    pub fn drop_table(p ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { lang.text_drop(p, n, w) }
 
     // The n elements at p moved to a region with room for c, and p given back: exhaustion where there is none, as at any allocation.
     pub fn grow(p ∈ ptr, n ∈ 0..2^40, c ∈ 1..2^42) (ptr) {

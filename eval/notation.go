@@ -3,11 +3,13 @@ package eval
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // A NOTATION'S VALUE IS COMPUTED WHILE COMPILING (ADR 0251 item 3): k(args) { w } is k(args, w), a closed term. Where staging
@@ -22,6 +24,60 @@ func (e *ev) notation(t Notation, en *env) Val {
 	if e.logic != nil {
 		e.refuse("a notation's block stands where the program computes a value, not in a claim")
 	}
+	// A BLOCK OF A CONSTANT HAS ONE VALUE, whoever names the constant: nothing is bound around it, and what its run would do outside it is refused. Its text was read again at each use, 64 times for a
+	// table named 64 times, and a game of pictures compiled for 23 seconds (the raylib session's 11, 2026-12-25). The loops that ran are proven where it is used, as if they had run there. PlantBlockReadAgain.
+	a, _ := t.X.(App)
+	if en != nil || a.node == 0 || PlantBlockReadAgain {
+		return e.notationOf(t, en)
+	}
+	if k, ok := e.prog.blockOf[a.node]; ok {
+		for n := range k.ran {
+			e.ranLoop(n)
+		}
+		return k.v
+	}
+	BlocksRead.Inc()
+	if e.prog.ran == nil {
+		e.prog.ran = map[string]map[int]bool{}
+	}
+	was := e.prog.ran[e.fname]
+	e.prog.ran[e.fname] = nil
+	v := e.notationOf(t, en)
+	ran := e.prog.ran[e.fname]
+	e.prog.ran[e.fname] = was
+	for n := range ran {
+		e.ranLoop(n)
+	}
+	if literals(v) {
+		if e.prog.blockOf == nil {
+			e.prog.blockOf = map[int]block{}
+		}
+		e.prog.blockOf[a.node] = block{v, ran}
+	}
+	return v
+}
+
+// block is what a constant's notation gave, and the loops its run ended.
+type block struct {
+	v   Val
+	ran map[int]bool
+}
+
+// literals says v is a number, a text, a truth, or a product of these: what has no identity but its value, as a table has.
+func literals(v Val) bool {
+	if t, ok := v.(tup); ok {
+		return !slices.ContainsFunc(t.vs, func(x Val) bool { return !literals(x) }) && t.rel == nil
+	}
+	_, ok := v.(lit)
+	return ok
+}
+
+// PlantBlockReadAgain reads a constant's block at each use, as before, and BlocksRead counts the reads (TestAConstantsBlockIsReadOnce).
+var PlantBlockReadAgain bool
+
+var BlocksRead tally.N
+
+func (e *ev) notationOf(t Notation, en *env) Val {
 	var v Val
 	if PlantNotationLeftAsCode {
 		return e.eval(t.X, en)

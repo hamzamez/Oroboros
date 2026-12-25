@@ -274,6 +274,8 @@ type Stmt struct {
 	// Node is the application in the program's text a staged operation is an instance of, 0 where none is known: in memory only,
 	// as Src is (eval's factor.go reads an operation's instances by it)
 	Node int
+	// At are the states it reads, To those it makes, and In those a body it has begins at (states.go, spec/states.md). In memory only: no printer reads one.
+	At, To, In []State
 	// Line is the source line the statement was staged at, its module in the high bits (core.Where), 0 where none is known: what
 	// a refusal of it says. In memory only, as Src is, and nothing is decided by it.
 	Line int32

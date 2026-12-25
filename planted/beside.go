@@ -22,7 +22,7 @@ type Setting struct {
 }
 
 // reads are what a test may not even read beside another: counters and logs of the process, its memory, its clock.
-var reads = regexp.MustCompile(`^(ProveTotal|CopiesTaken|ClaimsAsked|Searches|EndsAsked|InstancesMade|CacheStats|HardTries|SameAsked|ModelsBelieved|MembersSaid|ProveOpen|RhoPredictions|RhoPredictedE|Factored|TargetClaimsAnswered|NatStagings|ExactN|` +
+var reads = regexp.MustCompile(`^(ProveTotal|CopiesTaken|ClaimsAsked|Searches|EndsAsked|InstancesMade|CacheStats|HardTries|SameAsked|ModelsBelieved|MembersSaid|ProveOpen|BodiesMade|RhoPredictions|RhoPredictedE|Factored|TargetClaimsAnswered|NatStagings|ExactN|` +
 	`QuickN|QuickOver|QuickOut|Rows|LibraryWalks|ImportReads|TreeResolutionCompared|TreeResolutionDiffs|ClosureMade|ReadMemStats|AllocsPerRun|NumGoroutine|SetGCPercent|SetMemoryLimit|GOMAXPROCS|FreeOSMemory|` +
 	`Setenv|Unsetenv|Chdir|ForgetLoads|WrittenLoads|WitnessLoads|LoadAlone|lastCode|lastOn|hostStats|libReads|Loads|Since)$`)
 

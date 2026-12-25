@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"hash/maphash"
 	"math/big"
+	"slices"
 	"sort"
 )
 
@@ -18,13 +19,20 @@ import (
 //
 //	F_B : (the facts of the values B can read, the zone, the pending conditions,
 //	       the held cells and lent buffers) → (the facts of the values B defines,
-//	       B's exit record, its inner loops' trips and halting, the zone, held and
-//	       lent after)
+//	       B's exit record, its inner loops' trips and halting, the held and lent
+//	       after, and what B learned of what is outside it)
 //
 // and 81% of render's evaluations repeated an argument already seen at the same
 // loop. So F_B is tabulated (Sharir and Pnueli 1981; Reps, Horwitz and Sagiv 1995):
 // keyed on its argument, an evaluation's writes are recorded, and a repeated
 // argument replays them.
+//
+// WHAT IT LEARNED OF OUTSIDE IS LEARNED AGAIN, NOT WRITTEN BACK (loops-2026-12-25). An
+// assumption at a loop's head narrows values and differences from outside the body, until
+// a region is left (holds.go). The difference was written back with nothing to take it
+// away, so `invariant x <= y` of a loop in an arm was believed past the arm; the value's
+// fact was not said again at all. A record holds each as it was learned (said), and a
+// replay learns it where it stands. PlantZoneReplayedStays, PlantNothingSaidAgain.
 //
 // THE ARGUMENT IS THE CONE. In structured SSA a region reads only values that
 // dominate it, so the scope (the function's parameters, and in each enclosing
@@ -80,7 +88,7 @@ type bodyRecord struct {
 	lc      exitFacts
 	trips   map[*Stmt]tripRec // the inner loops'
 	halts   map[*Stmt]haltRec
-	assumed map[[2]V]iv
+	said    []learned // what it learned of what is outside it
 	held    map[V]iv
 	lentOut map[V][]fact
 	left    int // the depth of the outermost region it looked at past its body (carried.go)
@@ -473,11 +481,13 @@ func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
 func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	*lc = exitFacts{params: body.Params, at: map[*Region][2][]fact{}}
 	if PlantBodyMemoOff {
+		BodiesMade.Inc()
 		a.region(body)
 		return
 	}
 	info := a.bodyInfos()[s]
-	if info == nil {
+	if info == nil || a.climbing && len(info.inner) > 0 { // what the loops inside give then is of where they stood too (goeson.go)
+		BodiesMade.Inc()
 		a.region(body)
 		return
 	}
@@ -489,7 +499,7 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 		return
 	}
 	info.misses++
-	assumed0, held0, lent0 := copyMap(a.assumed), copyMap(a.held), copyLent(a.lentOut)
+	held0, lent0 := copyMap(a.held), copyLent(a.lentOut)
 	var text *bodyText
 	var ck bodyKey
 	var found *carriedBody
@@ -505,19 +515,22 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 			}
 		}
 	}
-	outer := a.left
-	a.left = nowhere
+	outer, said := a.left, a.said
+	a.left, a.said = nowhere, nil
 	if found != nil {
 		a.apply(found, info, text, lc)
 	} else {
+		BodiesMade.Inc()
 		a.evals = append(a.evals, body)
 		a.region(body)
 		a.evals = a.evals[:len(a.evals)-1]
 	}
 	left := a.left
 	a.left = min(outer, left)
+	out := slices.DeleteFunc(a.said, func(l learned) bool { return l.at >= a.depthOf(body) })
+	a.said = append(said, out...)
 	rec := &bodyRecord{defs: make([]factNo, len(info.defs)), lc: copyExit(*lc),
-		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}, left: left}
+		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}, left: left, said: slices.Clone(out)}
 	for i, v := range info.defs {
 		if info.last != nil && (a.numbered.at[info.last.defs[i]] == a.fs[v] || PlantFactOfTheLast) {
 			rec.defs[i] = info.last.defs[i]
@@ -531,9 +544,6 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 		h, hok := a.halts[t]
 		rec.halts[t] = haltRec{h, hok}
 	}
-	if !sameMap(assumed0, a.assumed) {
-		rec.assumed = copyMap(a.assumed)
-	}
 	if !sameMap(held0, a.held) {
 		rec.held = copyMap(a.held)
 	}
@@ -546,7 +556,7 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	case found != nil:
 		a.carried.is[ck] = found
 	case left >= a.depthOf(body) || PlantCarriedLooksOut:
-		if c := a.keepBody(info, text, rec, assumed0, held0, lent0); c != nil {
+		if c := a.keepBody(info, text, rec, held0, lent0); c != nil {
 			a.carried.is[ck] = c
 		}
 	}
@@ -572,15 +582,13 @@ func (a *intervals) replay(info *bodyInfo, rec *bodyRecord, lc *exitFacts) {
 			delete(a.halts, t)
 		}
 	}
-	if rec.assumed != nil {
-		a.assumed = copyMap(rec.assumed)
-	}
 	if rec.held != nil {
 		a.held = copyMap(rec.held)
 	}
 	if rec.lentOut != nil {
 		a.lentOut = copyLent(rec.lentOut)
 	}
+	a.sayAgain(rec.said)
 }
 
 func copyExit(e exitFacts) exitFacts {

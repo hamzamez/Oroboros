@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 848 planted faults, registered so that a memo can key on the active ones.
+// 853 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -110,6 +110,7 @@ func init() {
 		"PlantClaimsTableNamed":             &PlantClaimsTableNamed,
 		"PlantClaimsUncounted":              &PlantClaimsUncounted,
 		"PlantClassRootByOrder":             &PlantClassRootByOrder,
+		"PlantClimbsRoughly":                &PlantClimbsRoughly,
 		"PlantClosedHostWrite":              &PlantClosedHostWrite,
 		"PlantClosedHypsDecided":            &PlantClosedHypsDecided,
 		"PlantClosedLoopKept":               &PlantClosedLoopKept,
@@ -272,6 +273,7 @@ func init() {
 		"PlantGlobalFactsDeclared":          &PlantGlobalFactsDeclared,
 		"PlantGlobalNotLifted":              &PlantGlobalNotLifted,
 		"PlantGlobalTableFixes":             &PlantGlobalTableFixes,
+		"PlantGoesOnBelieved":               &PlantGoesOnBelieved,
 		"PlantGrowEscapes":                  &PlantGrowEscapes,
 		"PlantGrowNotConsumed":              &PlantGrowNotConsumed,
 		"PlantGuardDiffAnyOther":            &PlantGuardDiffAnyOther,
@@ -314,6 +316,7 @@ func init() {
 		"PlantIndexByInterval":              &PlantIndexByInterval,
 		"PlantInlineAll":                    &PlantInlineAll,
 		"PlantInlinedHeld":                  &PlantInlinedHeld,
+		"PlantInnerFromNothing":             &PlantInnerFromNothing,
 		"PlantInnerKindsUnasked":            &PlantInnerKindsUnasked,
 		"PlantInnerLengthUnread":            &PlantInnerLengthUnread,
 		"PlantInnerRangeUnread":             &PlantInnerRangeUnread,
@@ -474,6 +477,7 @@ func init() {
 		"PlantNoValueUntyped":               &PlantNoValueUntyped,
 		"PlantNoWitness":                    &PlantNoWitness,
 		"PlantNoWordsOnImage":               &PlantNoWordsOnImage,
+		"PlantNothingSaidAgain":             &PlantNothingSaidAgain,
 		"PlantNullsApart":                   &PlantNullsApart,
 		"PlantNumberReturned":               &PlantNumberReturned,
 		"PlantNumeralNarrowed":              &PlantNumeralNarrowed,
@@ -849,6 +853,7 @@ func init() {
 		"PlantZeroTableUnplaced":            &PlantZeroTableUnplaced,
 		"PlantZeroUnnumbered":               &PlantZeroUnnumbered,
 		"PlantZerosOfAnyKind":               &PlantZerosOfAnyKind,
+		"PlantZoneReplayedStays":            &PlantZoneReplayedStays,
 		"plantChainFault":                   &plantChainFault,
 		"plantFuseFault":                    &plantFuseFault,
 		"plantGaloisFault":                  &plantGaloisFault,

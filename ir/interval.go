@@ -560,6 +560,7 @@ type intervals struct {
 	// frame is the region being evaluated with what leaving it takes back, and made is where each value is made (holds.go)
 	frame  *frame
 	made   map[V]place
+	said   []learned     // what the body being evaluated has learned (evalBody)
 	stayed map[V]*Region // what a region was let change outside it, and up to which region, nil for wherever it is read; for a test
 	// roots and written are what hosts write, by buffer (newbuf.go)
 	roots   func(V) V
@@ -569,10 +570,13 @@ type intervals struct {
 	maxLen  int64
 	fs      []fact
 	loops   []*exitFacts
-	def     map[V]*Stmt
-	piOf    names    // a π-parameter's source: the same value, renamed on an arm
-	piRel   map[V]Pi // a π-parameter itself: its guard's relation and other side
-	thresh  []ep     // the widening's thresholds (widenIVT), the function's
+	// climbing is whether a loop being evaluated is still ascending, and stood where each loop inside it was in its last round (goeson.go)
+	climbing bool
+	stood    map[*Stmt][]fact
+	def      map[V]*Stmt
+	piOf     names    // a π-parameter's source: the same value, renamed on an arm
+	piRel    map[V]Pi // a π-parameter itself: its guard's relation and other side
+	thresh   []ep     // the widening's thresholds (widenIVT), the function's
 	// loopT is each loop's own structural thresholds, its constants and its
 	// guards' images (loopThresholds); consts the function's integer constants.
 	loopT  map[*Stmt][]ep
@@ -2325,11 +2329,22 @@ func (a *intervals) loop(s *Stmt) {
 	cur := append([]fact(nil), init...)
 	lc := &exitFacts{}
 	a.loops = append(a.loops, lc)
-	round := func() []fact {
+	var at []fact // what the body was last evaluated under, and the held cells before that, while a loop climbs, when no body with loops inside is tabulated
+	var heldAt map[V]iv
+	eval := func() {
+		if a.climbing && slices.Equal(at, cur) && sameMap(a.held, heldAt) {
+			return
+		}
 		for i, q := range body.Params {
 			a.fs[q] = cur[i]
 		}
+		if a.climbing {
+			at, heldAt = slices.Clone(cur), copyMap(a.held)
+		}
 		a.evalBody(s, body, lc)
+	}
+	round := func() []fact {
+		eval()
 		if !lc.hasCont {
 			return append([]fact(nil), init...)
 		}
@@ -2337,7 +2352,7 @@ func (a *intervals) loop(s *Stmt) {
 	}
 	// THE INVARIANT THE LAST DECISION FOUND, ASKED FIRST (heads.go): held where the round gives it back, when the body stands evaluated under it
 	converged, held := false, false
-	if h := a.heads(s, init); h != nil {
+	if h := a.heads(s, init); h != nil && !a.climbing {
 		cur = h
 		next := round()
 		held = true
@@ -2351,6 +2366,10 @@ func (a *intervals) loop(s *Stmt) {
 		if converged = held; !held {
 			cur = append([]fact(nil), init...)
 		}
+	}
+	outer := a.climb(converged)
+	if from := a.goesOnFrom(s, init); from != nil { // where it was in the outer loop's last round (goeson.go)
+		cur, converged = from, PlantGoesOnBelieved
 	}
 	var last []ep // the guards' thresholds, where a parameter's own rounds are over
 	moved := make([]int, len(cur))
@@ -2386,13 +2405,14 @@ func (a *intervals) loop(s *Stmt) {
 			break
 		}
 	}
+	a.climbing = outer
 	if !converged {
 		// NOT A POST-FIXPOINT: nothing is known. ⊤ is sound; a truncated
 		// ascending chain is not.
 		for i := range cur {
 			cur[i] = topOf(cur[i])
 		}
-	} else if !held {
+	} else if !held && !(a.climbing && PlantClimbsRoughly) {
 		for k := 0; k < 2; k++ { // descending: cur ⊓ F(cur) ⊒ lfp from a post-fixpoint
 			next := round()
 			for i := range next {
@@ -2400,25 +2420,20 @@ func (a *intervals) loop(s *Stmt) {
 			}
 		}
 	}
-	if converged {
+	a.standsAt(s, cur)
+	if converged && !a.climbing {
 		a.keepHeads(s, init, cur)
 	}
 	if !held {
-		for i, q := range body.Params {
-			a.fs[q] = cur[i]
-		}
-		a.evalBody(s, body, lc)
+		eval()
 	}
 	// Trip-bounded parameters (trip.go): met into the post-fixpoint, and the
 	// body evaluated once more under the tighter facts.
 	// A narrowed cell narrows a step read from it (Theorem 3 feeds Theorem 1),
 	// so it is repeated while it tightens: each round meets sound facts into
 	// sound facts, and the body re-evaluated under them is sound.
-	for k := 0; converged && k < 4 && a.tripRefine(s, init, cur, lc); k++ {
-		for i, q := range body.Params {
-			a.fs[q] = cur[i]
-		}
-		a.evalBody(s, body, lc)
+	for k := 0; converged && !(a.climbing && PlantClimbsRoughly) && k < 4 && a.tripRefine(s, init, cur, lc); k++ {
+		eval()
 	}
 	// A VALUE PASSED TO A RECEIVER IS THE RECEIVER'S VALUE: narrowed top-down
 	// from the parameters' post-fixpoint facts (exitsNarrow).

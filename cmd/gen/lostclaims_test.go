@@ -365,3 +365,24 @@ func TestANotationsTableOfTruths(t *testing.T) {
 		t.Errorf("with a Boolean put as no integer the block should read false, so this test cannot see the rule:\n%s", got)
 	}
 }
+
+// AN EMPTY TABLE IS OF EVERY SET OF TABLES: in a record that holds a list of records, no items is a list of them, on a dialog of no controls among others (TestADialogIsAValue).
+func TestAnEmptyTableIsOfEverySet(t *testing.T) {
+	of := func(items string) string {
+		return "set C = record { id ∈ 0..65535, text ∈ String }\nset D = record { n ∈ Int, items ∈ Array(C) }\nfn modal(items ∈ Array(C)) (D) { record { n : 1, items : items } }\n" +
+			"export fn f(k ∈ 0..9) (Int) { d = modal(" + items + "); loop i = 0, n = 0 { i < len(d.items) && n < 1000000 -> again(i + 1, n + d.items[i].id); else -> n + k } }"
+	}
+	lostClaims(t, []lostClaim{
+		{"none", "", of("array { }"), "", nil, ""},
+		{"two", "", of("array { record { id : 3, text : \"a\" }, record { id : k, text : \"b\" } }"), "", nil, ""},
+		{"one out of its set", "", of("array { record { id : k - 1, text : \"a\" } }"), "modal's parameter items is in Array(", nil, ""},
+	})
+	if !planted.Due(t) {
+		return
+	}
+	planting(t, []*bool{&eval.PlantEmptyTableAsked}, func() {
+		if err := logicGen(t, of("array { }")); err == nil {
+			t.Error("the fault is not seen")
+		}
+	})
+}

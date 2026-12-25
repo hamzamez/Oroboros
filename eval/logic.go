@@ -932,6 +932,10 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		}
 	}
 	if el := core.ArrayElem(ty); el != "" && e.prog.saysOf(el) {
+		// AN EMPTY TABLE IS OF EVERY SET OF TABLES: `array { }` where records were wanted was asked of its elements as of the number an unwritten one is held as. PlantEmptyTableAsked.
+		if n, ok := e.length(e.read(v)).(lit); ok && n.t.Kind == core.KInt && n.t.Int == 0 && !PlantEmptyTableAsked {
+			return ir.All()
+		}
 		if g, ok := e.read(v).(graph); ok && e.prog.saysOfNumbers(el) { // each element written, which the numbers' passes decide, where at an index of its own it is a choice of all
 			var ps []*ir.Prop
 			for _, x := range g.vs {
@@ -957,6 +961,9 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 	}
 	return e.unsaid(v, ty)
 }
+
+// PlantEmptyTableAsked asks of a table of no elements that each is in its set, as before (TestAnEmptyTableIsOfEverySet).
+var PlantEmptyTableAsked bool
 
 // PlantPartHeldByOffset asks what a part holds at lo + k, as before (TestAChoiceOfSegmentsIsASegmentOfTheChoice).
 var PlantPartHeldByOffset bool

@@ -411,7 +411,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   [lambdagives](../../gauntlet/results/lambdagives-2026-12-21.md)).
 
 - walls ([walls](../../gauntlet/results/walls-2026-12-25.md), the raylib session's): a `call` to a name the DLL does not export builds, and Windows refuses to start the program: a build could read the DLL's names where it lies
-  in the folder; a constant made by a notation is made again at each use, 64 uses twice the compile; `h * (20 - h) <= 100` for h in 0..20, a quadratic's own bound; a definition without claims that nobody calls is not looked at,
+  in the folder; a constant made by a notation is made again at each use, 64 uses twice the compile; a definition without claims that nobody calls is not looked at,
   and nothing says so; a λ's held cells still count their widening's rounds together.
 
 ## 9. Waiting for a program

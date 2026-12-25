@@ -150,6 +150,7 @@ type pvar struct {
 	// lo and hi are a product's ends, by its factors' (envelope); nil for any other. box is what they rest on: the bounds of the values the factors are of, each a literal of the question where its value is
 	lo, hi *big.Int
 	box    []*presburger.Formula
+	root   *presburger.Lin // whose square it is, where it is one
 }
 
 type schema struct {
@@ -977,6 +978,11 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 				}
 			}
 			out = append(out, x.envelope(l, a, b)...)
+			if a.String() == b.String() && l.Len() == 1 {
+				if p := x.vars[l.Terms()[0].X]; p != nil {
+					p.root = &a
+				}
+			}
 			if a.String() == b.String() && !PlantSquareAbsUnread { // x² ≥ |x| on the integers
 				return append(out, presburger.Ge(l.Add(a, -1)), presburger.Ge(l.Add(a, 1)))
 			}
@@ -3224,6 +3230,9 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		// A MODEL OF EVERY HYPOTHESIS IS ONE OF EACH SUBSET (quicksat-2026-12-15): what follows asks the Omega test of these or of fewer, and each
 		// would find one. A false claim's every round asked it, where the products' envelopes made it the cost of the refusal. PlantModelUnbelieved.
 		if quick == presburger.Sat && !PlantModelUnbelieved {
+			if !x.quick && !again && x.curved(hyps) {
+				return k/2 + 1
+			}
 			ModelsBelieved.Inc()
 			continue
 		}
@@ -3266,6 +3275,72 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 	}
 	return 0
 }
+
+// curved says hyps have no model once what is known of a square is said where a model gets it wrong. A square is a symbol to the procedures, known by its ends (envelope), so between them a model may have h = 10 and
+// h² = 60, and `h * (20 - h) <= 100` was refused of h in 0..20, as every curve of a game is, whose top is in the middle (the raylib session's, 2026-12-25). (h − t)·(h − t − 1) ≥ 0 of every integer h, whatever t is, no
+// integer lying between the two; at the t the model has for h it cuts the model off, and the question is asked again: incremental linearization (Cimatti, Griggio, Irfan, Roveri and Sebastiani 2018), of squares
+// alone, whose cuts are no case of the search. A model that has every square right, or more than right, ends it. PlantSquareUncut.
+func (x *prover) curved(hyps []*presburger.Formula) bool {
+	if PlantSquareUncut {
+		return false
+	}
+	var names []string
+	seen := map[string]bool{}
+	for _, h := range hyps {
+		for n := range h.Free() {
+			if p := x.vars[n]; !seen[n] && p != nil && p.root != nil {
+				names = append(names, n)
+			}
+			seen[n] = true
+		}
+	}
+	if len(names) == 0 {
+		return false
+	}
+	sort.Strings(names)
+	for range tangentRounds {
+		ints, _ := x.ctx.Model(hyps, QuickChoices)
+		cut := false
+	squares:
+		for _, n := range names {
+			root := *x.vars[n].root
+			t := new(big.Int).Set(presburger.KOf(root))
+			for _, xc := range root.Terms() {
+				v := ints[xc.X]
+				if v == nil {
+					continue squares
+				}
+				t.Add(t, new(big.Int).Mul(xc.C.Big(), v))
+			}
+			l := ints[n]
+			if l == nil || l.Cmp(new(big.Int).Mul(t, t)) >= 0 {
+				continue
+			}
+			for _, at := range []*big.Int{t, new(big.Int).Sub(t, big.NewInt(1))} { // n − (2t + 1)·root + t·(t + 1) ≥ 0
+				next := new(big.Int).Add(at, big.NewInt(1))
+				w := presburger.Var(n).Plus(root, presburger.ZBig(new(big.Int).Neg(new(big.Int).Add(at, next)))).Add(presburger.ConstBig(new(big.Int).Mul(at, next)), 1)
+				if PlantTangentAbove {
+					w = w.Add(presburger.Const(1), -1)
+				}
+				hyps = append(hyps[:len(hyps):len(hyps)], presburger.Ge(w))
+			}
+			cut = true
+		}
+		if !cut {
+			return false
+		}
+		if x.ctx.Quick(hyps) == presburger.Unsat {
+			return true
+		}
+	}
+	return false
+}
+
+// tangentRounds bounds the tangents asked of one attempt.
+const tangentRounds = 8
+
+// PlantSquareUncut believes a model whatever its squares are (TestACurvesTopIsItsBound); PlantTangentAbove takes a tangent one above its square, (h − t)·(h − t − 1) ≥ 1 (the same).
+var PlantSquareUncut, PlantTangentAbove bool
 
 // SameAsked counts the attempts that were of the facts of the one before, and HardTries those that gather all that a claim reaches, for a test.
 var SameAsked, HardTries tally.N

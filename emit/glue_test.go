@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TARGET IS THE GLUE OF ITS LAYERS (ADR 0093, target-system.md §2.1). `glue
@@ -100,5 +102,41 @@ func TestAProjectsTargetGluesABuiltInOne(t *testing.T) {
 		if _, ok := tg.Prims.Get("go/strings.TrimSpace"); ok {
 			t.Error("looked for in one layer, go's declarations should be lost, the fault seen")
 		}
+	}
+}
+
+// A DEFINITION'S HEADER IS ITS OWN: over a base's name a nearer layer defines again, the nearer's sets are what its callers owe and what its body is held to. The last header written was
+// read, the base's, so `max_len() (0..100) { 500 }` was asked of nobody (claimends-2026-12-25). PlantFartherHeaderWins.
+func TestADefinitionsHeaderIsItsOwn(t *testing.T) {
+	planted.Beside(t)
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "windows"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "windows", "near.oro"), []byte("module llvm/os {\n    pub fn max_len() (0..100) { 500 }\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	read := func() (result string) {
+		tg, err := LoadTargetLayers("windows", []string{dir, "../targets"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range tg.Defs["llvm/os"] {
+			if f.Kind == "sig" && f.Name == "max-len" && f.Sig != nil {
+				result = f.Sig.Result
+			}
+		}
+		return result
+	}
+	if r := read(); r != "int 0 100" {
+		t.Errorf("a nearer definition is read under %q, and its own header says 0..100", r)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantFartherHeaderWins = true
+	defer func() { PlantFartherHeaderWins = false }()
+	if r := read(); r == "int 0 100" {
+		t.Error("with the farther header read, its set should be the base's, so the test can see the rule")
 	}
 }

@@ -275,6 +275,9 @@ func (e *ev) takesOf(t *core.Term) string {
 // underClause refuses a call of a function with a clause but under the same one: what it receives is its process's own (ADR 0272). Asked where the call is made, since a function given to a process is called in that process and not where it is written.
 func (e *ev) underClause(f clo) {
 	s := e.p.Sigs[f.def]
+	if s != nil && s.Takes == e.messages {
+		e.clauseKept(s)
+	}
 	if f.def == "" || s == nil || s.Takes == "" || s.Takes == e.messages || e.logic != nil || core.PlantClauseUnasked {
 		return
 	}

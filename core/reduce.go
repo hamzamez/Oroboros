@@ -378,6 +378,19 @@ type Module struct {
 	made map[string]bool
 	// trees are the definitions' declaration trees, by unqualified name, where the reader made them (Form.Tree)
 	trees map[string]Expr
+	// written are the claims written in each definition (claimno.go), by unqualified name
+	written map[string][]Written
+}
+
+// writes keeps the claims a definition writes, in place of those of the one it takes the name of.
+func (m *Module) writes(f Form) {
+	if f.Claims == nil && m.written[f.Name] == nil {
+		return
+	}
+	if m.written == nil {
+		m.written = map[string][]Written{}
+	}
+	m.written[f.Name] = f.Claims
 }
 
 // qualify joins a module path to a local name. The root module has no path, so
@@ -431,7 +444,13 @@ type Resolved struct {
 	trusted map[string]bool
 	// paths are the modules, and spread those that define the language's `spread`
 	spread []string
+	// Written are the claims each definition writes, by its name (claimno.go)
+	Written map[string][]Written
+	own     map[string]bool // which of those are the program's own modules'
 }
+
+// Library is whether a definition that writes claims is of a module the program uses, and not of its own.
+func (r *Resolved) Library(q string) bool { return !r.own[q] }
 
 // LoadResolved reads a program and its imports and resolves it.
 func LoadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Resolved, error) {
@@ -658,6 +677,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 						m.Order = append(m.Order, f.Name)
 					}
 					m.Defs[f.Name] = f.Term
+					m.writes(f)
 				case "sig":
 					// A DEFINITION'S HEADER (ADR 0089's terms carry their domain
 					// in one), as a module's own `sig` is.
@@ -1057,6 +1077,15 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			}
 		}
 	}
+	written, own := map[string][]Written{}, map[string]bool{}
+	for _, m := range mods {
+		for n, ws := range m.written {
+			written[m.qualified(n)] = ws
+			if entryPaths[m.Path] {
+				own[m.qualified(n)] = true
+			}
+		}
+	}
 	terms := make([]*Term, 0, len(entries))
 	for _, e := range entries {
 		t, err := e.mod.resolve(e.term, map[string]bool{}, mods)
@@ -1071,7 +1100,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			spread = append(spread, modLabel(m.Path))
 		}
 	}
-	return p, terms, &Resolved{Variadic: variadic, Cells: cells, Borrows: borrows, Callbacks: cbs, Segments: segs, trusted: trusted, spread: spread}, nil
+	return p, terms, &Resolved{Variadic: variadic, Cells: cells, Borrows: borrows, Callbacks: cbs, Segments: segs, trusted: trusted, spread: spread, Written: written, own: own}, nil
 }
 
 // LogicsOwn marks what is the logic's of a program's definitions, once the target says which names are its own (ADR 0268 item 1).
@@ -1322,6 +1351,7 @@ func partition(forms []Form) ([]*Module, []entry, error) {
 				}
 				cur.trees[f.Name] = f.Tree
 			}
+			cur.writes(f)
 		case "provides":
 			// A target fragment in a library file: read by emit.loadProvides, and
 			// not part of the program (target-system.md §8).

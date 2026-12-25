@@ -143,6 +143,7 @@ func (d *desugarer) liftClaimed(owner string, root *Lam, t *Term) (*Term, []*Ter
 						c.Params = append(c.Params, ClaimParam{Name: y, Set: sets[y]})
 					}
 					c.Params = append(c.Params, lam.Claim.Params...)
+					c.lent = len(ys)
 					lifted = append(lifted, d.sig(name, &c))
 				}
 				args := make([]*Term, len(params))
@@ -211,6 +212,14 @@ func termMentions(t *Term, name string) bool {
 
 // IsLifted is whether a definition's name is a λ lifted by ADR 0158, whose free locals carry no set.
 func IsLifted(n string) bool { return strings.Contains(n, lambdaMark) }
+
+// LiftedOutOf is the definition a lifted λ was written in, "" for another definition.
+func LiftedOutOf(n string) string {
+	if i := strings.Index(n, lambdaMark); i >= 0 {
+		return n[:i]
+	}
+	return ""
+}
 
 // showLifted is a lifted λ's name as a message writes it: `the λ at line 3`.
 func showLifted(n string) (string, bool) {

@@ -237,6 +237,7 @@ func (e *ev) started(t App, en *env) Val {
 		e.ofKind(as[i], p.Type, "in argument "+strconv.Itoa(i+1)+" of "+core.ShowName(name))
 	}
 	as = e.header(f, as)
+	e.clauseKept(sig)
 	if e.cur.closed {
 		return absent{}
 	}

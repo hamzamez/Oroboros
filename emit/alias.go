@@ -370,6 +370,9 @@ func (tg *Target) UnfoldType(mod, ty string) string {
 	return ty
 }
 
+// SetIn is a set as module mod's declarations write it, its names their keys.
+func (tg *Target) SetIn(mod, ty string) string { return tg.resolveSet(mod, ty) }
+
 // PlantFormerUnresolved leaves an applied set's constructor unresolved, so a former named bare in its module names nothing
 // (TestATargetsFormerIsAStaticFunction).
 var PlantFormerUnresolved bool

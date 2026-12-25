@@ -12,6 +12,17 @@ import (
 // read's. What may come between is the effects' (effect.go): any call that may run a function of the program's, a step's lock, a write of the leaf. A loop's body is entered with what the whole loop leaves
 // alone, a function's with nothing.
 
+// ReadForClaim says that what was read since from is read for a claim of the place and by no code of the program's: it is what is known to be there, where something is, and no
+// read of the program's is taken for it, which would move the program's own to where the claim is asked.
+func (b *Builder) ReadForClaim(from V) {
+	for v := from; v < b.Next(); v++ {
+		if b.forClaim == nil {
+			b.forClaim = map[V]bool{}
+		}
+		b.forClaim[v] = true
+	}
+}
+
 // PlantRereadBlind keeps a read across the calls between (TestAKeptCellsSetIsItsStores).
 var PlantRereadBlind bool
 
@@ -56,7 +67,9 @@ func rereads(tg *emit.Target, f *Func) {
 					same[s.Res[0]] = v
 					continue
 				}
-				in[at] = s.Res[0]
+				if !s.ForClaim {
+					in[at] = s.Res[0]
+				}
 				keep = append(keep, s)
 				continue
 			}

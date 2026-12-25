@@ -35,6 +35,11 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		c := e.eval(t.C, en)
 		if b, ok := truth(c); ok {
 			if b {
+				e.notTaken(t.inB)
+			} else {
+				e.notTaken(t.inA)
+			}
+			if b {
 				e.tail(t.A, en, xs, cs)
 			} else {
 				e.tail(t.B, en, xs, cs)
@@ -492,13 +497,14 @@ func (e *ev) loopSort(was, got Val) {
 var PlantLoopSortsUnchecked bool
 
 // snap and undo forget the code and the places of a round that did not settle.
-type snap struct{ stmts, nloc int }
+type snap struct{ stmts, nloc, led int }
 
-func (e *ev) snap() snap { return snap{len(e.cur.Stmts), e.nloc} }
+func (e *ev) snap() snap { return snap{len(e.cur.Stmts), e.nloc, e.prog.led.at()} }
 
 func (e *ev) undo(s snap) {
 	e.cur.Stmts = e.cur.Stmts[:s.stmts]
 	e.nloc = s.nloc
+	e.prog.led.back(s.led)
 }
 
 // liveAtoms are the atoms of v that are a buffer's version: a live table's or map's, or a fresh table's, whose storage the

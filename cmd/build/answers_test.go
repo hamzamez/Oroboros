@@ -48,7 +48,7 @@ func TestAFunctionGivenToAHostAnswersSeveral(t *testing.T) {
 		{"hx.two(fn(x) { (x, 3) })", "an integer literal is Int, but Bool is required here"},
 		{"hx.two(fn(x) { x })", "x is Int, but Int × Bool is required here"},
 		{"hx.res(fn(x) { result.'ok(\"a\") })", "a string literal is String, but Int is required here"},
-		{"hx.res(fn(x) { result.'err(3) })", "3 is Int, but error is required here"},
+		{"hx.res(fn(x) { result.'err(3) })", "an integer literal is Int, but error is required here"},
 		{"hx.narrow(fn(x) { (x + 300, true) })", "answers [300, 309], which is not proven inside 0..255"},
 		{"hx.split(fn(x) { result.'ok((x, array { 7, 700 })) })", "the function given to hx.split answers in Array(0..255), and is given a value outside it: entry 2 is 700"},
 	}
@@ -83,8 +83,12 @@ func TestALentFunctionsAnswerIsDecided(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantLentAnswerUndecided = true
-	defer func() { ir.PlantLentAnswerUndecided = false }()
+	ir.PlantLentAnswerUndecided, eval.ToldUnderPlants = true, true
+	defer func() { ir.PlantLentAnswerUndecided, eval.ToldUnderPlants = false, false }()
+	if _, err := runWith(t, answersFragment, src("300")); err == nil || !strings.Contains(err.Error(), "a claim was asked of nobody") || !strings.Contains(err.Error(), "of the function given it") {
+		t.Errorf("with the fault planted the claim is asked of nobody, and is told (ADR 0294): %v", err)
+	}
+	eval.ToldUnderPlants = false
 	if out, err := runWith(t, answersFragment, src("300")); err != nil || out != "52" {
 		t.Errorf("with the fault planted the host is given 48, and 52 is printed: %q, %v", out, err)
 	}

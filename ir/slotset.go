@@ -25,6 +25,9 @@ var PlantSlotOfTheWord bool
 // PlantSlotSigned lets a cell be of the signed word alone, as first built (TestAKeptCellsSetIsItsStores).
 var PlantSlotSigned bool
 
+// PlantSlotClimbShort gives an ascent up where the function writes more numbers than it has rounds, as before (TestAKeptCellsSetIsItsStores).
+var PlantSlotClimbShort bool
+
 // SlotSetsFound says that target tg's kept cells are given their sets here, so a cell no one gave a set is claimed of the evaluator to be in one of the host's words, and which is chosen here.
 func SlotSetsFound(tg *emit.Target) bool {
 	b, _ := tg.ResolveBackend()
@@ -81,27 +84,44 @@ func slotSets(tg *emit.Target, f *Func) {
 	if len(order) == 0 {
 		return
 	}
-	var ends []ep // what an end is widened to: the numbers written in the function, and their neighbours
+	// what an end is widened to: the numbers written in the function, and their neighbours; and where those are too many to climb, those a value is compared with, which
+	// alone stop it: a page's `if t < 2^50 { t + 1 }` was given up on for the digits its other functions write (claimends-2026-12-25). PlantSlotClimbShort.
+	var ends, guards []ep
+	compared, written := map[V]bool{}, map[V]int64{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if t := &r.Stmts[i]; t.Op == OConst && t.Lit != nil && t.Lit.Kind == core.KInt {
-				for d := int64(-1); d <= 1; d++ {
-					if e, ok := ei(t.Lit.Int).add(ei(d)); ok {
-						ends = append(ends, e)
-					}
+			t := &r.Stmts[i]
+			if t.Op == OConst && t.Lit != nil && t.Lit.Kind == core.KInt && len(t.Res) == 1 {
+				written[t.Res[0]] = t.Lit.Int
+			}
+			if t.Op == OLt || t.Op == OLe || t.Op == OGt || t.Op == OGe || t.Op == OEq || t.Op == ONe {
+				for _, a := range t.Args {
+					compared[a] = true
 				}
 			}
 		}
 	})
-	slices.SortFunc(ends, func(x, y ep) int {
-		switch {
-		case x.lt(y):
-			return -1
-		case y.lt(x):
-			return 1
+	for v, n := range written {
+		for d := int64(-1); d <= 1; d++ {
+			if e, ok := ei(n).add(ei(d)); ok {
+				ends = append(ends, e)
+				if compared[v] {
+					guards = append(guards, e)
+				}
+			}
 		}
-		return 0
-	})
+	}
+	for _, es := range [][]ep{ends, guards} {
+		slices.SortFunc(es, func(x, y ep) int {
+			switch {
+			case x.lt(y):
+				return -1
+			case y.lt(x):
+				return 1
+			}
+			return 0
+		})
+	}
 	// a slot is of the set its two calls are declared at, which the analysis reads
 	say := func(at slotLeaf, set string) {
 		_ = tg.RegisterSlotLeaf(at.n, at.k, set)
@@ -167,7 +187,14 @@ func slotSets(tg *emit.Target, f *Func) {
 		}
 	}
 	owed := map[*cell]bool{}
+	last := 32
+	if PlantSlotClimbShort {
+		last = 16
+	}
 	for round := 0; ; round++ {
+		if round > 16 {
+			ends = guards
+		}
 		fs, same := run(), true
 		for _, at := range order {
 			c := cells[at]
@@ -205,7 +232,7 @@ func slotSets(tg *emit.Target, f *Func) {
 					}
 				}
 			}
-			if whole(x) || round > 16 {
+			if whole(x) || round > last {
 				next(at, c)
 				continue
 			}

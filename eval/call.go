@@ -48,7 +48,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 				s = x
 				maybe[len(args)] = x
 			}
-			args = append(args, out{s})
+			args = append(args, out{ty: s})
 		}
 	}
 	if g, ok := f.(glob); ok { // an integer beside a place is a double where one is wanted, as in a call that lends none
@@ -163,7 +163,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 		case out:
 			declared := ty
 			ty = strings.TrimPrefix(e.tg.UnfoldType("", "cell "+a.ty), "cell ")
-			e.wholeCell(name, ty, declared)
+			e.wholeCell(name, ty, declared, a.no)
 			r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 			e.b.Declare(r.v, "cell "+ty)
 			outSets[r.v] = ty
@@ -179,7 +179,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 					vs = append(vs, r.v)
 				case out:
 					ty := strings.TrimPrefix(e.tg.UnfoldType("", "cell "+c.ty), "cell ")
-					e.wholeCell(name, ty, "")
+					e.wholeCell(name, ty, "", c.no)
 					r := e.one(ir.Stmt{Op: ir.OCellFresh, Type: ty})
 					e.b.Declare(r.v, "cell "+ty)
 					outSets[r.v] = ty
@@ -995,6 +995,10 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	of := e.callOf(c, cs)
 	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, many: true, fn: true}
 	st := ir.Stmt{Op: ir.OFn, Type: ty}
+	ans := int64(0)
+	if h, ok := e.tg.Prims.Get(c.name); ok && e.prog.led != nil && e.runs() {
+		ans = ansNo(e.prog.led.hostNo(c.name, h, e.paid()), i)
+	}
 	var lentParams []ir.V
 	for range c.lent {
 		lentParams = append(lentParams, e.b.Fresh())
@@ -1017,6 +1021,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		keep()
 		// ITS ANSWER IS IN THE CLAIM'S RESULT (ADR 0053, 0190): the host is given s ∘ f ∘ r, and s's payload is the host's own
 		// value, of the claim's result set. 'some(3) where WalkDirFunc answers Option(error) reached go build.
+		e.notReached(ans)
 		if res := d.Result; res != "" && res != core.UnitType && !e.cur.closed && !PlantCallbackAnswerUnread {
 			where := "the function given to " + core.ShowName(strings.TrimSuffix(c.name, emit.LendSuffix)) + " answers"
 			sets, vs := emit.AnswerSets(res), []Val{v}
@@ -1032,7 +1037,16 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			}
 			for i, res := range sets {
 				v := vs[i]
+				was := e.asks(ans, "the function's answer")
+				e.into(fmt.Sprintf("#%d", i+1))
+				if ans != 0 {
+					if st.Answers == nil {
+						st.Answers = &ir.Ends{}
+					}
+					*st.Answers = append(*st.Answers, e.ends(range_))
+				}
 				e.fits(v, res, where)
+				e.ofKind(v, res, where)
 				if e.prog.saysOf(res) && !PlantAnswerTableUnowed { // a number's range is decided on the IR (ir.CheckCallbackResults), a table's elements owed here
 					switch w := e.read(v).(type) {
 					case tab, rule, graph, seg, mapv, mapLit:
@@ -1045,6 +1059,8 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 				if e.opaqueHost(res) && e.setOfVal(v) != "" && e.tagOf(v) == "" && (PlantAnswerNoArgument || !e.languageAgrees(v, res)) {
 					e.refuse("%s: %s is %s, but %s is required here", where, e.showVal(v), e.setOfVal(v), core.ShowSet(res))
 				}
+				e.kindLeft(v, res, where)
+				e.on = was
 			}
 		}
 		if e.cur.closed {
@@ -2197,10 +2213,12 @@ var PlantPlaceLentTwice bool
 // the cell's type, 85 where S is 0..5, and what is read there was believed of S (outwhole-2026-12-23). A type is read by its
 // integers: one stands for the target's word, or the unsigned one, and a table's element for the narrow type its table is of. A
 // parameter whose set the declaration states is the host's word, and S holds that set.
-func (e *ev) wholeCell(name, ty, declared string) {
+func (e *ev) wholeCell(name, ty, declared string, no int64) {
 	if PlantOutsSetBelieved {
 		return
 	}
+	defer func(was asked) { e.on = was }(e.asks(no, ""))
+	defer e.ended(range_) // whatever it finds: refused, the compile is
 	fs := strings.Fields(ty)
 	if declared != "" && ty == declared {
 		return

@@ -69,7 +69,7 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	err = ran(checked, note, func(run map[string]bool) error {
 		us, err = compile(tg, r, prefix, checked, note, true, run, nil)
 		var o *ir.OpenClaims
-		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
+		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) && !errors.As(err, new(lostClaims)) { // the size dial never changes a verdict (general)
 			ir.ForgetBlocked(tg)
 			us, err = compile(tg, r, prefix, checked, note, false, run, nil)
 		}
@@ -179,6 +179,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	p := New(tg, r)
 	p.checked, p.run, p.unstaged = checked, run, map[string]bool{}
+	if all == nil {
+		p.led = newLedger(p)
+	}
 	p.env, p.all, p.prefix = env, all, prefix
 	defer p.noteCounts(note)
 	p.general = p.general && general
@@ -345,6 +348,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 	}
 	if err := p.Kinds(); err != nil {
+		return nil, err
+	}
+	if err := p.led.balance(); err != nil {
 		return nil, err
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })

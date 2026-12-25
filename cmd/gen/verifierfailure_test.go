@@ -32,9 +32,9 @@ func TestAVerifiersFailureIsTheCompilers(t *testing.T) {
 		return
 	}
 	for i, plant := range []*bool{&eval.PlantHostGivenExempt, &eval.PlantHostReadUnmade, &eval.PlantHostMadeAtHostsAlone} {
-		*plant = true
+		*plant, eval.PlantKindLeftUnasked = true, true // the typing, asked every claim of a kind the staging does not know (ADR 0294), says it too
 		got := genErr(t, cases[i].src, "go")
-		*plant = false
+		*plant, eval.PlantKindLeftUnasked = false, false
 		if !strings.Contains(got, "does not verify") {
 			t.Errorf("%s, its rule planted: %q; want the verifier's W5 again", cases[i].what, firstLine(got))
 		}

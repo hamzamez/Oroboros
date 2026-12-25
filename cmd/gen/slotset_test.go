@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -87,5 +88,21 @@ func TestAKeptCellsSetIsItsStores(t *testing.T) {
 	ir.PlantRereadBlind = false
 	if err != nil || strings.Count(s, "int(oroGengenMain_slot1_0)") == 3 {
 		t.Errorf("planted, a read kept across a call: the text reads the cell as often, %v", err)
+	}
+	// AN ASCENT IS NOT GIVEN UP FOR THE NUMBERS THE REST OF THE FUNCTION WRITES: past sixteen steps it goes by those a value is compared with, which alone stop it
+	many := "use io\nuse go/bufio\nuse go/bufio/Writer as buffered\nuse result\nfn up(k ∈ 0..100000) (Int) { k }\nexport fn main() {\nvar n := 0\n" +
+		"w = bufio.NewWriter(record { Write : fn(p) { n := if n < 100000 { n + 1 } else { 0 }; (len(p), result.'ok(())) } })\n"
+	for i := 1; i < 30; i++ {
+		many += fmt.Sprintf("ignore(io.print_int(n + %d))\n", 5*i)
+	}
+	many += "ignore(buffered.Flush(w))\nignore(io.print_int(up(n)))\n}\n"
+	if err := logicGen(t, many); err != nil {
+		t.Errorf("a count with its end, beside thirty numbers: %v", err)
+	}
+	ir.PlantSlotClimbShort = true
+	err = logicGen(t, many)
+	ir.PlantSlotClimbShort = false
+	if err == nil {
+		t.Error("planted, sixteen steps alone: the count beside thirty numbers is still proven")
 	}
 }

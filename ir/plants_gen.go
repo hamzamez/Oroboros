@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 860 planted faults, registered so that a memo can key on the active ones.
+// 865 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -261,6 +261,7 @@ func init() {
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
 		"PlantFootprintUnproven":            &PlantFootprintUnproven,
 		"PlantFormatUnasked":                &PlantFormatUnasked,
+		"PlantFractionAsInteger":            &PlantFractionAsInteger,
 		"PlantFrozenAtEachUse":              &PlantFrozenAtEachUse,
 		"PlantFuelRefilled":                 &PlantFuelRefilled,
 		"PlantFunctionsJudgedApart":         &PlantFunctionsJudgedApart,
@@ -563,6 +564,7 @@ func init() {
 		"PlantPredictedTwice":               &PlantPredictedTwice,
 		"PlantPredictedWithoutClaims":       &PlantPredictedWithoutClaims,
 		"PlantProductByLcm":                 &PlantProductByLcm,
+		"PlantProductKindUnasked":           &PlantProductKindUnasked,
 		"PlantProductOpaque":                &PlantProductOpaque,
 		"PlantProductSided":                 &PlantProductSided,
 		"PlantProductUnbounded":             &PlantProductUnbounded,
@@ -667,6 +669,7 @@ func init() {
 		"PlantRowsApart":                    &PlantRowsApart,
 		"PlantRowsJoined":                   &PlantRowsJoined,
 		"PlantRuleElemSigned":               &PlantRuleElemSigned,
+		"PlantRunClaimsUnasked":             &PlantRunClaimsUnasked,
 		"PlantRunShiftUnbuilt":              &PlantRunShiftUnbuilt,
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,
@@ -695,6 +698,7 @@ func init() {
 		"PlantSignedReadNatural":            &PlantSignedReadNatural,
 		"PlantSinkNothing":                  &PlantSinkNothing,
 		"PlantSinkReads":                    &PlantSinkReads,
+		"PlantSlotClimbShort":               &PlantSlotClimbShort,
 		"PlantSlotIsItsFirstUse":            &PlantSlotIsItsFirstUse,
 		"PlantSlotOfItsFirstValue":          &PlantSlotOfItsFirstValue,
 		"PlantSlotOfTheWord":                &PlantSlotOfTheWord,
@@ -794,6 +798,7 @@ func init() {
 		"PlantTruthOfAnyIndex":              &PlantTruthOfAnyIndex,
 		"PlantTruthPromiseUnseen":           &PlantTruthPromiseUnseen,
 		"PlantTruthReadOpaque":              &PlantTruthReadOpaque,
+		"PlantTruthsUnheld":                 &PlantTruthsUnheld,
 		"PlantTwinNamedApart":               &PlantTwinNamedApart,
 		"PlantTwinOfAnotherArm":             &PlantTwinOfAnotherArm,
 		"PlantTwinProvenAgain":              &PlantTwinProvenAgain,

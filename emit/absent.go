@@ -169,7 +169,7 @@ func (tg *Target) encodeCallback(q string, f *core.Term, lent bool) (*core.Term,
 			continue
 		}
 		rc.Types[i] = e
-		k := tg.resolveSet(c.Mod, e)
+		k := tg.SetIn(c.Mod, e)
 		if err := tg.nicheTest(k, fmt.Sprintf("%s's parameter %s", core.ShowSet(q), core.ShowName(c.Params[i]))); err != nil {
 			return nil, "", err
 		}
@@ -200,7 +200,7 @@ func (tg *Target) encodeCallback(q string, f *core.Term, lent bool) (*core.Term,
 	}
 	var none *core.Term
 	if e := core.OptionElem(c.Result); e != "" {
-		k := tg.resolveSet(c.Mod, e)
+		k := tg.SetIn(c.Mod, e)
 		var err error
 		if none, err = tg.absent(k); err != nil {
 			return nil, "", err

@@ -118,26 +118,9 @@ var PlantSpecNameBare bool
 // readSpecs reads every declaration's claims over specs: each name its module's or its import's, each spec in Bool its
 // equation. On the glued target, where another file's specs are there.
 func (tg *Target) readSpecs() error {
-	any, seen := false, map[string]map[string]string{}
+	any := false
 	for _, p := range tg.Prims.All() {
 		any = any || p.Spec
-	}
-	uses := func(mod string) map[string]string {
-		if u, ok := seen[mod]; ok {
-			return u
-		}
-		u := map[string]string{}
-		seen[mod] = u
-		for _, f := range tg.Defs[mod] {
-			if f.Kind == "use" {
-				a := f.Alias
-				if a == "" {
-					a = baseOfPath(f.Name)
-				}
-				u[a] = f.Name
-			}
-		}
-		return u
 	}
 	read := func(t *core.Term, mod string, names []string) *core.Term {
 		if t == nil {
@@ -148,10 +131,7 @@ func (tg *Target) readSpecs() error {
 			bound[n] = true
 		}
 		if !PlantSpecNameBare {
-			if any {
-				t = core.QualifySpecs(t, mod, uses(mod), bound, tg.Spec)
-			}
-			t = tg.libraryNames(t, uses(mod), bound)
+			t = tg.claimNames(mod, t, bound)
 		}
 		if !any {
 			return t
@@ -181,7 +161,7 @@ func (tg *Target) readSpecs() error {
 // PlantPromiseTakesItsResultsLibrary drops an import a declaration's result is said by, once a promise speaks through it too (TestAClaimOnAResultThatMayFail).
 var PlantPromiseTakesItsResultsLibrary bool
 
-// importsOfPromises takes out of each module the imports that its promises alone speak through: the names are the library's own now (libraryNames), and an import left would load the library, and prove it, in every program that uses the module, for a promise it says nothing of.
+// importsOfPromises takes out of each module the imports that its promises alone speak through: the names are the library's own now (claimNames), and an import left would load the library, and prove it, in every program that uses the module, for a promise it says nothing of.
 func (tg *Target) importsOfPromises() {
 	speaks := map[string]bool{} // module and path, by an `ensure`
 	owes := map[string]bool{}   // and by what is owed, which is asked in every program
@@ -228,10 +208,6 @@ func (tg *Target) importsOfPromises() {
 		var kept []core.Form
 		for _, f := range fs {
 			if f.Kind == "use" && speaks[mod+"\x00"+f.Name] && !owes[mod+"\x00"+f.Name] && tg.Defs[f.Name] == nil {
-				alias := f.Alias
-				if alias == "" {
-					alias = baseOfPath(f.Name)
-				}
 				in := map[string]bool{}
 				for _, g := range fs {
 					of(in, "", g.Term)
@@ -243,7 +219,7 @@ func (tg *Target) importsOfPromises() {
 						sets[mod] += " " + g.Sig.Result
 					}
 				}
-				if !in["\x00"+alias] && !strings.Contains(sets[mod], " "+alias+".") && !strings.Contains(sets[mod], " "+f.Name+".") {
+				if !in["\x00"+f.Alias] && !strings.Contains(sets[mod], " "+f.Alias+".") && !strings.Contains(sets[mod], " "+f.Name+".") {
 					continue
 				}
 			}
@@ -260,28 +236,24 @@ func (tg *Target) importsOfPromises() {
 // PlantPromiseLoadsItsLibrary keeps the import a promise alone speaks through (TestAHostsPromiseIsOfALibrarysFunction).
 var PlantPromiseLoadsItsLibrary bool
 
-// libraryNames is t with each `a.f` through the module's import a of a library its path's name, which is what the program calls it by.
+// claimNames is a claim written in mod with each name of a spec its symbol, and each `a.f` through mod's import a of a library its path's, which is what the program calls it by.
 //
 // A PROMISE IS OF THE PROGRAM'S OWN SYMBOLS (nearbits-2026-12-22). What `r == digits.weight(64, x)` says is of use to a claim that says weight, and a program with such a claim has loaded the library that defines it; in any other the conjunct says
 // nothing the program can ask, and is not believed or missed (eval's holds takes a conjunction apart). So a declaration may promise a library's function of what its host answers, and a program that does not speak of it pays nothing. Left as it was written, the
 // name was one nothing else says, in every program, and the promise was lost without a word (PlantLibraryNameAsWritten).
-func (tg *Target) libraryNames(t *core.Term, uses map[string]string, bound map[string]bool) *core.Term {
-	if t == nil || len(uses) == 0 || PlantLibraryNameAsWritten {
-		return t
-	}
+func (tg *Target) claimNames(mod string, t *core.Term, bound map[string]bool) *core.Term {
 	if t.Kind == core.KName {
-		i := strings.LastIndex(t.Name, ".")
-		if i <= 0 || bound[t.Name] || bound[t.Name[:i]] {
+		if a, _, _ := strings.Cut(t.Name, "."); bound[t.Name] || bound[a] { // a field of what is bound
 			return t
 		}
-		path, ok := uses[t.Name[:i]]
-		if !ok || tg.Defs[path] != nil {
+		q := tg.named(mod, t.Name, func(q string) bool { is, _ := tg.Spec(q); return is })
+		if q == "" && strings.Contains(t.Name, ".") && !PlantLibraryNameAsWritten {
+			q = tg.through([]string{mod}, t.Name, func(q string) bool { return tg.Defs[moduleOf(q)] == nil && !tg.declares(q) })
+		}
+		if q == "" {
 			return t
 		}
-		if _, host := tg.Prims.Get(path + t.Name[i:]); host {
-			return t
-		}
-		return core.Name(path + t.Name[i:])
+		return core.Name(q)
 	}
 	if len(t.Kids) == 0 {
 		return t
@@ -289,22 +261,13 @@ func (tg *Target) libraryNames(t *core.Term, uses map[string]string, bound map[s
 	out := *t
 	out.Kids = make([]*core.Term, len(t.Kids))
 	for i, k := range t.Kids {
-		out.Kids[i] = tg.libraryNames(k, uses, bound)
+		out.Kids[i] = tg.claimNames(mod, k, bound)
 	}
 	return &out
 }
 
 // PlantLibraryNameAsWritten leaves a library's name in a declaration's claim as its module's import spells it (TestAHostsPromiseIsOfALibrarysFunction).
 var PlantLibraryNameAsWritten bool
-
-func baseOfPath(p string) string {
-	for i := len(p) - 1; i >= 0; i-- {
-		if p[i] == '/' {
-			return p[i+1:]
-		}
-	}
-	return p
-}
 
 // PlantSizeWrong writes a struct's size one byte long (TestAWindowProcedureReadsWhatItIsLent).
 var PlantSizeWrong bool

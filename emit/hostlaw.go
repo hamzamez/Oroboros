@@ -2,7 +2,6 @@ package emit
 
 import (
 	"sort"
-	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -28,8 +27,6 @@ import (
 type hostLaws struct {
 	inverse map[string]string
 	encodes map[string]bool
-	// claims are the declarations whose `where` applies a conversion with a law
-	claims map[string]bool
 }
 
 // PlantHostLawUnread reads no law, so a `where` over a string's bytes is an
@@ -42,7 +39,7 @@ var PlantLawOfWhatChanges bool
 // readLaws takes each declaration's law off its `ensure`, which the refinement
 // layer does not read: it is an equation of tables and no linear fact.
 func (tg *Target) readLaws() {
-	tg.laws = hostLaws{inverse: map[string]string{}, encodes: map[string]bool{}, claims: map[string]bool{}}
+	tg.laws = hostLaws{inverse: map[string]string{}, encodes: map[string]bool{}}
 	var names []string
 	for n, p := range tg.Prims.All() {
 		if p.Ensures != nil && p.Pure && len(p.Args) == 1 {
@@ -79,11 +76,6 @@ func (tg *Target) readLaws() {
 			tg.SetPrim(n, p)
 		}
 	}
-	for n, p := range tg.Prims.All() {
-		if p.Where != nil && tg.mentionsLaw(moduleOf(spelled(n)), p.Where) {
-			tg.laws.claims[n] = true
-		}
-	}
 }
 
 // LawInverse is f where the target's declarations state g(f(x)) = x (string_of_bytes for bytes_of_string), or "".
@@ -96,24 +88,6 @@ func (tg *Target) LawInverse(g string) string {
 
 // LawEncodes is whether the target's declarations state g(s) = utf8_encode(s) of a text s.
 func (tg *Target) LawEncodes(g string) bool { return !PlantHostLawUnread && tg.laws.encodes[g] }
-
-// mentionsLaw says whether t applies a conversion with a law.
-func (tg *Target) mentionsLaw(mod string, t *core.Term) bool {
-	if t == nil {
-		return false
-	}
-	if t.Kind == core.KApp && len(t.Kids) == 2 && t.Kids[0].Kind == core.KName {
-		if g, ok := tg.hostFn(mod, t.Kids[0].Name); ok && (tg.laws.inverse[g] != "" || tg.laws.encodes[g]) {
-			return true
-		}
-	}
-	for _, k := range t.Kids {
-		if tg.mentionsLaw(mod, k) {
-			return true
-		}
-	}
-	return false
-}
 
 // lawInverse reads `g(result) == x`, g a declaration in scope of module mod.
 func (tg *Target) lawInverse(mod string, c *core.Term, x string) (string, bool) {
@@ -128,7 +102,8 @@ func (tg *Target) lawInverse(mod string, c *core.Term, x string) (string, bool) 
 		a.Kids[1].Kind != core.KName || !isResult(a.Kids[1].Name) {
 		return "", false
 	}
-	return tg.hostFn(mod, a.Kids[0].Name)
+	g := tg.named(mod, a.Kids[0].Name, tg.declares)
+	return g, g != ""
 }
 
 // isEncodeLaw reads `result == utf8_encode(x)`.
@@ -147,24 +122,4 @@ func isResult(n string) bool { return n == core.ResultName }
 
 func isApp(t *core.Term, op string, n int) bool {
 	return t.Kind == core.KApp && len(t.Kids) == n+1 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == op
-}
-
-// hostFn is the declaration n names in module mod: mod's own, or the nearest
-// enclosing module's (ADR 0025), or itself where it is qualified.
-func (tg *Target) hostFn(mod, n string) (string, bool) {
-	if strings.Contains(n, ".") {
-		_, ok := tg.Prims.Get(n)
-		return n, ok
-	}
-	for m := mod; ; {
-		if _, ok := tg.Prims.Get(qualify(m, n)); ok {
-			return qualify(m, n), true
-		}
-		i := strings.LastIndex(m, "/")
-		if i < 0 {
-			_, ok := tg.Prims.Get(n)
-			return n, ok
-		}
-		m = m[:i]
-	}
 }

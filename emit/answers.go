@@ -52,7 +52,7 @@ func (s *shape) sums() bool {
 func (tg *Target) zeroLeaves(s *shape, mod string) ([]*core.Term, error) {
 	var out []*core.Term
 	for _, ty := range s.host() {
-		z, err := tg.zeroOf(tg.resolveSet(mod, ty))
+		z, err := tg.zeroOf(tg.SetIn(mod, ty))
 		if err != nil {
 			return nil, err
 		}
@@ -126,15 +126,15 @@ func (tg *Target) answer(s *shape, mod string, v *core.Term, n *int, k func([]*c
 	case s.unit:
 		return k(nil), nil
 	case s.ty != "":
-		return k([]*core.Term{tg.asObject(tg.resolveSet(mod, s.ty), v)}), nil
+		return k([]*core.Term{tg.asObject(tg.SetIn(mod, s.ty), v)}), nil
 	case s.option != "":
-		none, err := tg.absent(tg.resolveSet(mod, s.option))
+		none, err := tg.absent(tg.SetIn(mod, s.option))
 		if err != nil {
 			return nil, err
 		}
 		e := fresh("e")
 		return k([]*core.Term{core.App(core.Name("case"), v,
-			core.App(core.Name(core.SomeName()), core.Name(e)), tg.asObject(tg.resolveSet(mod, s.option), core.Name(e)), core.Name(core.NoneName()), none)}), nil
+			core.App(core.Name(core.SomeName()), core.Name(e)), tg.asObject(tg.SetIn(mod, s.option), core.Name(e)), core.Name(core.NoneName()), none)}), nil
 	case s.elems != nil:
 		ns := make([]string, len(s.elems))
 		for i := range ns {
@@ -164,7 +164,7 @@ func (tg *Target) answer(s *shape, mod string, v *core.Term, n *int, k func([]*c
 		}
 		return core.App(v, core.Fn(ns, body)), nil
 	}
-	none, err := tg.absent(tg.resolveSet(mod, s.err))
+	none, err := tg.absent(tg.SetIn(mod, s.err))
 	if err != nil {
 		return nil, err
 	}

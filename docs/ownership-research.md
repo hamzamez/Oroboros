@@ -270,6 +270,40 @@ The set `Queued` says which kind of thing the three share, and k which one of th
 
 The other candidates each add something: a clause `until waveOutUnprepare(w)` names one function in the header of another, and says nothing on the path where that function fails (ADR 0191's "Why not" rejects it for `GlobalUnlock`); a scope that lends for its length cannot be left early, nor be held by a window procedure.
 
+### The window that plays a sound, written first (2026-12-25)
+
+ADR 0292 asked for this program before anything is built on `k ↦ (w, sound)`. A click starts a sound, Windows says later that it has ended, and between the two messages k rests in a cell:
+
+```oro
+var playing := 'none                                    // nothing, or the sound that plays
+fn answer(m, dev, sound) (LRESULT) {
+    case {
+        m == WM_LBUTTONDOWN -> case playing {
+            'some(k) -> { playing := 'some(k); 0 }      // one at a time
+            'none -> { k = prepare(dev, sound); play(k); playing := 'some(k); 0 }
+        }
+        m == MM_WOM_DONE -> case playing {
+            'some(k) -> { unprepare(k); playing := 'none; 0 }
+            'none -> 0
+        }
+        else -> …
+    }
+}
+```
+
+At `MM_WOM_DONE` k came out of a cell, and all that is known of it is its set. So **`where k ↦ (w, _)` cannot be proven there**: which device k was made with was a fact of the message before, and a cell keeps a set and no fact. As ADR 0292 has it, `unprepare(dev, k)` is refused in the one program it was made for. Three ways out:
+
+| | here | where it stops |
+|---|---|---|
+| the set names the device, `var playing ∈ Option(Queued(dev))` | works, `dev` being the same for the window's life | two devices, or a table of sounds each on its own: no one `dev` to name |
+| the cell keeps a formula beside its set | works | a new thing to say of a cell, and to prove at each store |
+| **k carries its device**: `Queued` is a record of the device and the header, and `unprepare(k)` is given k alone | works, for any number of them | nothing found |
+
+The third needs no logic. *Which one* is then not proven, but looked up: the second argument that could be wrong is gone. It costs a word in memory, which C's program keeps as well. The same for a lock: `l = lock(h)`, read by `l.p`, and `unlock(l)` calls `GlobalUnlock(l.h)`.
+The host's own functions stay as they are, given both, for who wants them; a module beside them has the pair.
+
+So the recommendation is that the right of `↦` says **what is held and nothing else**: `ensure k ↦ sound`. That is the book session's first point (B67) by another way, and simpler than its `k ∈ Queued(w)`. *For hamza.*
+
 ## For hamza
 
 ### A table never given back

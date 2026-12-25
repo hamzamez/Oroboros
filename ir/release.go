@@ -1216,6 +1216,7 @@ func Release(tg *emit.Target, f *Func) int {
 	}
 	freeOverwritten(tg, f)
 	endOverwritten(tg, f)
+	endRemoved(tg, f)
 	c := newRelCtx(tg, f)
 	owned := c.ownership()
 	c.dropOf = c.drops(func(v V) bool { return owned[v] })

@@ -33,6 +33,7 @@ const (
 	shareName   = "share"
 	releaseText = "release-text"
 	releaseWord = "release-word"
+	releaseKey  = "release-key"
 )
 
 // put is a word put in a table of texts at a place, and that table's class.
@@ -319,16 +320,93 @@ func endOverwritten(tg *emit.Target, f *Func) {
 	})
 }
 
+// A KEY TAKEN OUT OF ITS MAP is ended there, in a map that gives its keys back, where no text that is the map's is used after. The map's removal answers the key's address and has the statement `release-key` with it
+// (maps.go); here it is kept or taken away. A text of the map's that is used after, `ks = keys(m); remove(m, ks[0]); print(ks[0])`, keeps every key taken out there, as before: the map's own release ends no
+// key that is out of it.
+
+// PlantRemovedKeyKept ends none, as before; PlantAnyRemovedKey ends one whoever owns the map's keys, and PlantRemovedKeyRead whoever reads them after (the same: W11 refuses each).
+var PlantRemovedKeyKept, PlantAnyRemovedKey, PlantRemovedKeyRead bool
+
+// keyRead is a text of the map's that is used after a key is taken out of it at at, or -1.
+func (c *relCtx) keyRead(m V, at loc, find func(V) V) V {
+	for _, e := range sorted(c.borrowOf) {
+		if c.def[e].r != nil && c.outlives(e, find, []storedAt{{c.rootOf(m), m, at}}) {
+			return e
+		}
+	}
+	return -1
+}
+
+// ownedClass says some name of v's class is given back here.
+func (c *relCtx) ownedClass(v V, owned map[V]bool, find func(V) V) bool {
+	for o := range owned {
+		if owned[o] && find(o) == find(v) {
+			return true
+		}
+	}
+	return false
+}
+
+func endRemoved(tg *emit.Target, f *Func) {
+	c := newRelCtx(tg, f)
+	var owned map[V]bool
+	var drops map[V]int
+	find := c.classes()
+	keep := map[loc]bool{}
+	any := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall || s.Name != releaseKey {
+				continue
+			}
+			if !any {
+				owned = c.ownership()
+				drops = c.drops(func(v V) bool { return owned[v] })
+				any = true
+			}
+			m := c.rootOf(s.Args[1])
+			keep[loc{r, i}] = !PlantRemovedKeyKept && (PlantAnyRemovedKey || c.ownedClass(m, owned, find) && drops[m] > 0 && (PlantRemovedKeyRead || c.keyRead(m, loc{r, i}, find) < 0))
+		}
+	})
+	if !any {
+		return
+	}
+	f.Walk(func(r *Region) {
+		var out []Stmt
+		for i, s := range r.Stmts {
+			if k, is := keep[loc{r, i}]; !is || k {
+				out = append(out, s)
+			}
+		}
+		r.Stmts = out
+	})
+}
+
 // checkWords is W11's part for them, asked of the IR again: a word is ended only at once before the store that replaces it, in a table that gives its words back; and no word
 // read out of a table that ends one is used after its place may have been written. (The table itself lives on past the store, so no other rule sees that.)
 func (c *relCtx) checkWords() error {
 	find := c.classes()
 	var ends map[V]bool
+	var drops map[V]int
+	var owned map[V]bool
 	var err error
 	ending := map[V]bool{} // the reads that are there to end what they read
 	c.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op != OCall || s.Name != releaseWord || err != nil {
+			s := &r.Stmts[i]
+			if s.Op == OCall && storageOp(c.tg, s.Name) == releaseKey && err == nil {
+				if drops == nil {
+					owned = c.ownership()
+					drops = c.drops(func(v V) bool { return owned[v] })
+				}
+				if m := c.rootOf(s.Args[1]); !c.ownedClass(m, owned, find) || drops[m] <= 0 {
+					err = fmt.Errorf("W11: a key taken out of %%%d is ended, and the map does not own its keys", s.Args[1])
+				} else if e := c.keyRead(m, loc{r, i}, find); e >= 0 {
+					err = fmt.Errorf("W11: a key taken out of %%%d is ended, and %%%d, which may be it, is used after", s.Args[1], e)
+				}
+			}
+			if s.Op != OCall || storageOp(c.tg, s.Name) != releaseWord || err != nil {
 				continue
 			}
 			if ends == nil {

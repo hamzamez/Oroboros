@@ -120,6 +120,8 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		// A NUMERAL'S COPY reads its operand and makes its result, whether or not its instance is built yet: the one rule's fixed point asks it of a function whose copies are not made (contract.go)
 		all(borrows)
 		m.made = append(m.made, s.Res[0])
+	case storageOp(c.tg, s.Name) == releaseKey:
+		all(borrows)
 	case identityCoercion(p):
 		// A TEXT IS ITS TABLE (containment-research §3 item 1): a coercion of a table followed here is another name of it, as a π is, and the storage is given back once, after the last use of either. Of anything else (a literal, a host's string) it is kept.
 		switch {

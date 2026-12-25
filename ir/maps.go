@@ -334,6 +334,15 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				}
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
+				if byString(s.Args[0]) {
+					// the key taken out is ended, or not: Release says which (share.go)
+					key, ok := fresh("int"), fresh("bool")
+					out = call(out, probe(s.Args[0], op), []V{s.Args[0], s.Args[1], w}, []V{s.Res[0], key})
+					if termRealized(tg, releaseKey) {
+						out = append(out, Stmt{Op: OCall, Name: releaseKey, Args: []V{key, s.Res[0]}, Res: []V{ok}, FromTerm: true})
+					}
+					continue
+				}
 				out = call(out, probe(s.Args[0], op), []V{s.Args[0], s.Args[1], w}, s.Res)
 			case s.Op == OInsert && wide(s.Args[0]):
 				// insert(m, k, v₀ … v_{w−1}) ↦ x = claim(t, k, w); set(t, x, j, vⱼ) for each j

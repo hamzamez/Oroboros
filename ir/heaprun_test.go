@@ -251,6 +251,11 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 			h.end(a(0), "a store over it")
 		}
 		return one(cval{b: true})
+	case "release-key":
+		if k := a(0).i.Int64(); k > 0 && len(h.addrs[k-1].arr) > 0 {
+			h.end(h.addrs[k-1], "its being taken out of its map")
+		}
+		return one(cval{b: true})
 	case "share":
 		x := a(0)
 		h.read(x, "its being shared")

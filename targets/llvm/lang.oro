@@ -235,6 +235,13 @@ module lang {
 
     // a word a table held: the empty one is a literal's
     pub fn word_drop(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if n > 0 { text_drop(t, n, w) } else { true } }
+    // a key taken out of the map t, by its address
+    pub fn key_drop(p ∈ Int, t ∈ Array(Int)) (Bool) {
+        if p == 0 { true } else {
+            b = str.utf8(str.at(llvm.pointer(p)))
+            word_drop(llvm.pointer(p), len(b), 1)
+        }
+    }
 
     // REUSE (ADR 0096): release(p, b) followed by region(b) is the region p,
     // zeroed, up to its address, since nothing reaches p after its release
@@ -775,18 +782,25 @@ module lang {
     }
 
     fn maps_home(v ∈ Int) (Int) { maps_hash(str.at(llvm.pointer(v))) }
-    pub fn maps_remove(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) {
+    // both answer the address of the key taken out, 0 where there was none, for who ends it (ir/share.go)
+    pub fn maps_remove(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) (Int) {
         x = maps_find(t, k, w)
-        if x < 0 { () } else { map_shift(t, 2 + w, map_of_cell(x, 2 + w), maps_home) }
+        if x < 0 { 0 } else {
+            p = map_at(t, x - 1)
+            map_shift(t, 2 + w, map_of_cell(x, 2 + w), maps_home)
+            p
+        }
     }
-    pub fn maps_drop_dense(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) {
+    pub fn maps_drop_dense(t ∈ Array(Int) inout, k ∈ String, w ∈ 1..2^8) (Int) {
         x = maps_find(t, k, w)
         case {
-            x < 0 -> ()
+            x < 0 -> 0
             else -> {
                 j = map_at(t, x)
+                p = map_at(t, x - 1)
                 map_shift(t, 2 + w, map_of_cell(x, 2 + w), maps_home)
                 map_renumber(t, 2 + w, map_size(t), j)
+                p
             }
         }
     }

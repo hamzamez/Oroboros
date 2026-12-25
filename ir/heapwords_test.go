@@ -119,6 +119,11 @@ func (g *wordsGen) step() {
 			e, x := g.text()
 			g.say("%s[%s] := %d", m, e, k)
 			has[x] = true
+			if g.r.Intn(3) == 0 {
+				e, x := g.text()
+				g.say("remove(%s, %s)", m, e)
+				delete(has, x)
+			}
 		}
 		g.say("%s = keys(%s)", ks, m)
 		w := wordsVar{name: ks}

@@ -100,6 +100,9 @@ func (c *relCtx) containNumerals() {
 // PlantNumeralPutUncopied puts a value in a table as it is, whoever owns it. PlantNumeralReadKept keeps a read past a store to its table.
 var PlantNumeralsUnowned, PlantNumeralReadUnborrowed, PlantNumeralPutUncopied, PlantNumeralReadKept bool
 
+// PlantHeldUnseen forgets the tables a word was put in: a key taken out of its map is then ended while `keys(m)` holds it (TestAKeyTakenOutIsEnded, in a run with storage).
+var PlantHeldUnseen bool
+
 // twice says a is put at two places of one statement.
 func twice(ps []storedAt) map[storedAt]bool {
 	seen, out := map[storedAt]bool{}, map[storedAt]bool{}
@@ -140,20 +143,39 @@ func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
 	its := func(t V) bool {
 		return slices.ContainsFunc(c.borrowOf[e], func(o V) bool { return find(o) == find(t) })
 	}
-	d := c.def[e]
-	for _, w := range writes {
-		if !its(w.a) && !its(w.via) || !c.under(d.r, w.at) || !(w.at != d && c.mayFollow(d.r, d, w.at)) {
-			continue
-		}
+	usedAfter := func(cls V, at loc) bool {
 		for m := range c.uses {
-			if find(m) != find(e) {
+			if find(m) != cls {
 				continue
 			}
 			md := c.def[m].r
 			for _, u := range c.uses[m] {
-				if u.at != w.at && c.under(md, w.at) && c.mayFollow(md, w.at, u.at) {
+				if u.at != at && c.under(md, at) && c.mayFollow(md, at, u.at) {
 					return true
 				}
+			}
+		}
+		return false
+	}
+	var held []V // the tables it was put in, which have it as long as they are used, whatever region it was read in
+	if !PlantHeldUnseen {
+		for _, st := range append(slices.Clone(c.stored), c.keyed...) {
+			if find(st.a) == find(e) {
+				held = append(held, find(c.rootOf(st.via)))
+			}
+		}
+	}
+	d := c.def[e]
+	for _, w := range writes {
+		if !its(w.a) && !its(w.via) {
+			continue
+		}
+		if c.under(d.r, w.at) && w.at != d && c.mayFollow(d.r, d, w.at) && usedAfter(find(e), w.at) {
+			return true
+		}
+		for _, h := range held {
+			if h != find(w.a) && h != find(w.via) && usedAfter(h, w.at) {
+				return true
 			}
 		}
 	}

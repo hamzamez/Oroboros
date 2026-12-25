@@ -53,6 +53,17 @@ var shareCases = []struct {
     b[1] := "c" ++ decimal(n)
     x = "d" ++ decimal(n)
     len(utf8_encode(x)) + len(utf8_encode(r)) + len(utf8_encode(b[1])) + len(utf8_encode(s))`, false},
+	{"a word lent to a table, its place written after", `    var b := array { "a" ++ decimal(n + i) : i ∈ 0..2 }
+    t = array { b[0], b[1] }
+    b[0] := "c" ++ decimal(n)
+    x = "d" ++ decimal(n)
+    len(utf8_encode(x)) + len(utf8_encode(t[0])) + len(utf8_encode(b[0]))`, false},
+	{"words lent to a buffer in a loop, a place written after", `    var b := array { "a" ++ decimal(n + i) : i ∈ 0..2 }
+    var t := array { "" : i ∈ 0..2 }
+    loop i = 0 { i >= 3 -> (); else -> { t[i] := b[2 - i]; again(i + 1) } }
+    b[0] := "c" ++ decimal(n)
+    x = "d" ++ decimal(n)
+    len(utf8_encode(x)) + len(utf8_encode(t[n mod 3])) + len(utf8_encode(b[0]))`, false},
 	{"a map's key read after", `    var m := map(8)
     k = "a" ++ decimal(n)
     m[k] := 1
@@ -207,5 +218,69 @@ func TestAShareIsMadeWhereItBuys(t *testing.T) {
 		if sharesIn(t, moved) == 0 {
 			t.Error("its fault planted, a table whose words are moved about gets no share")
 		}
+	}
+}
+
+// A key taken out of its map is ended, by who takes it out, but where a text that may be it is read after.
+func TestAKeyTakenOutIsEnded(t *testing.T) {
+	points := [][]cval{ints(1), ints(4)}
+	run := func(src string) (ownedRuns, error) { return ownedOf(t, program(t, shareHead+src+"\n}\n"), points, nil) }
+	const (
+		out = `    var m := map(8)
+    m["a" ++ decimal(n)] := 1
+    m["b" ++ decimal(n)] := 2
+    remove(m, "a" ++ decimal(n))
+    remove(m, "c")
+    len(m)`
+		each = `    var m := map(8)
+    loop i = 0 {
+        i >= n -> len(m)
+        else -> { m["a" ++ decimal(i)] := i; remove(m, "a" ++ decimal(i)); again(i + 1) }
+    }`
+		read = `    var m := map(8)
+    m["a" ++ decimal(n)] := 1
+    ks = keys(m)
+    remove(m, "a" ++ decimal(n))
+    x = "z" ++ decimal(n)
+    len(m) + len(utf8_encode(x)) + if len(ks) > 0 { len(utf8_encode(ks[0])) } else { 0 }`
+	)
+	for _, src := range []string{out, each} {
+		if o, err := run(src); err != nil || len(o.faults)+len(o.leaks) > 0 || o.runs == 0 {
+			t.Errorf("%v %v %v\n%s", err, o.faults, o.leaks, src)
+		}
+	}
+	if o, err := run(read); err != nil || len(o.faults) > 0 || o.runs == 0 {
+		t.Errorf("a key read after: %v %v", err, o.faults)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantRemovedKeyKept = true
+	o, err := run(each)
+	PlantRemovedKeyKept = false
+	if err != nil || len(o.leaks) == 0 {
+		t.Errorf("no key ended: nothing is lost (%v)", err)
+	}
+	const another = `    var m := map(8)
+    m[if n > 2 { "a" ++ decimal(n) } else { "b" }] := 1
+    m["c"] := 2
+    remove(m, "c")
+    len(m)`
+	for _, c := range []struct {
+		plant     *bool
+		src, says string
+	}{{&PlantRemovedKeyRead, read, "which may be it, is used after"}, {&PlantAnyRemovedKey, another, "the map does not own its keys"}} {
+		*c.plant = true
+		_, err = run(c.src)
+		*c.plant = false
+		if err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("want %q: %v", c.says, err)
+		}
+	}
+	PlantHeldUnseen = true
+	o, err = run(read)
+	PlantHeldUnseen = false
+	if err != nil || len(o.faults) == 0 {
+		t.Errorf("the table of keys unseen: nothing is read after its end (%v)", err)
 	}
 }

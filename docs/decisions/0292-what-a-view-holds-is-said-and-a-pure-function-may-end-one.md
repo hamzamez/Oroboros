@@ -53,6 +53,7 @@ It is true of the stream, it asks nobody to judge what can be watched, no pass h
 
 **Item 1, two meanings on one side.** In `k ↦ (w, sound)` the sound is *held*, a share out until k ends, and w only says *which one* k is, which never changes and holds nothing. The reader of `p ↦ (h, _)` for `GlobalLock` is told that h lies in the memory where the program reads its own text. The language can say *which one* by a set made from a value, as `x ∈ elems(a)` is: `k ∈ Queued(w)` and `ensure k ↦ sound`; `p ∈ Locked(h)` and `ensure p ↦ _`.
 Not decided. It is asked again by a program written first: a window that plays a sound, k resting in a cell between the message that starts it and the one that says it has ended, where nothing is known of k today but its set.
+*Written, 2026-12-25* ([ownership-research.md](../ownership-research.md), "The window that plays a sound"): `where k ↦ (w, _)` cannot be proven of a k that comes out of a cell, so item 1's w is of no use where it was wanted. Recommended: k carries its device, a record of the two, and the right of `↦` says what is held and nothing else, `ensure k ↦ sound`. For hamza.
 
 ## Why not
 

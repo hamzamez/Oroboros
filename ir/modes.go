@@ -218,7 +218,7 @@ func ownedInMessages(tg *emit.Target, ty string) bool {
 	if isString(ty) {
 		return true
 	}
-	if PlantTablesSentKept || !termRealized(tg, shareTable) || !strings.HasPrefix(ty, "array ") || ty == NumeralType(tg) || numeralTableType(tg, ty) {
+	if PlantTablesSentKept || !termRealized(tg, shareTable) || !strings.HasPrefix(ty, "array ") || numeralTableType(tg, ty) {
 		return false
 	}
 	e := ElemOf(tg, ty)

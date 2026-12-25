@@ -1423,7 +1423,8 @@ func (c *relCtx) crashed(order []V, owned map[V]bool, plan map[*Region][]relIns)
 		}
 		d := c.def[v]
 		for _, a := range at {
-			if depth(c.chain(a), d.r) < 0 || !c.mayFollow(d.r, d, a) {
+			// MADE BEFORE THE CRASH, in the region it is made in: a crash in the loop, or the arm, whose result v is comes before v is
+			if k := depth(c.chain(a), d.r); k < 0 || !c.mayFollow(d.r, d, a) || c.chain(a)[k].i <= d.i && !PlantCrashBeforeMade {
 				continue
 			}
 			gone := false
@@ -1449,6 +1450,9 @@ func (c *relCtx) crashed(order []V, owned map[V]bool, plan map[*Region][]relIns)
 
 // PlantCrashKeeps gives back nothing there, as before (TestWhatAMessageHoldsIsGivenBack).
 var PlantCrashKeeps bool
+
+// PlantCrashBeforeMade gives back too what the crash's own loop would have answered: it is read where nothing has made it (the same; W2).
+var PlantCrashBeforeMade bool
 
 // PlantReleaseAnyOrder plans the releases in a map's order, as before, so one program has two texts (TestTwoTablesDieAtOneLoopsEnd).
 var PlantReleaseAnyOrder bool

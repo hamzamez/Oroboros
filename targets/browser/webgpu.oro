@@ -411,7 +411,7 @@ module browser/GPUCopyExternalImageSourceInfo {
     pub fn set_source_HTMLCanvasElement(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.HTMLCanvasElement) () { host stmt "${self}.source = ${value}" }
     pub fn set_source_OffscreenCanvas(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.OffscreenCanvas) () { host stmt "${self}.source = ${value}" }
     pub fn origin(self ∈ browser.GPUCopyExternalImageSourceInfo) (Option(browser.Value)) { host expr "(${self}.origin ?? null)" }
-    pub fn set_origin(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ Array(0..2^32-1)) () ensure value' == value { host stmt "${self}.origin = ${value}" }
+    pub fn set_origin(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ Array(0..2^32-1)) () where len(value) <= 2 ensure value' == value { host stmt "${self}.origin = ${value}" }
     pub fn set_origin_GPUOrigin2DDict(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ browser.GPUOrigin2DDict) () { host stmt "${self}.origin = ${value}" }
     pub fn flipY(self ∈ browser.GPUCopyExternalImageSourceInfo) (Option(Bool)) { host expr "(${self}.flipY ?? null)" }
     pub fn set_flipY(self ∈ browser.GPUCopyExternalImageSourceInfo, value ∈ Bool) () { host stmt "${self}.flipY = ${value}" }
@@ -820,7 +820,7 @@ module browser/GPURenderPassColorAttachment {
     pub fn set_resolveTarget(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUTexture) () { host stmt "${self}.resolveTarget = ${value}" }
     pub fn set_resolveTarget_GPUTextureView(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUTextureView) () { host stmt "${self}.resolveTarget = ${value}" }
     pub fn clearValue(self ∈ browser.GPURenderPassColorAttachment) (Option(browser.Value)) { host expr "(${self}.clearValue ?? null)" }
-    pub fn set_clearValue(self ∈ browser.GPURenderPassColorAttachment, value ∈ Array(F64)) () ensure value' == value { host stmt "${self}.clearValue = ${value}" }
+    pub fn set_clearValue(self ∈ browser.GPURenderPassColorAttachment, value ∈ Array(F64)) () where len(value) == 4 ensure value' == value { host stmt "${self}.clearValue = ${value}" }
     pub fn set_clearValue_GPUColorDict(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPUColorDict) () { host stmt "${self}.clearValue = ${value}" }
     pub fn loadOp(self ∈ browser.GPURenderPassColorAttachment) (browser.GPULoadOp) { host expr "${self}.loadOp" }
     pub fn set_loadOp(self ∈ browser.GPURenderPassColorAttachment, value ∈ browser.GPULoadOp) () { host stmt "${self}.loadOp = ${value}" }
@@ -1138,7 +1138,7 @@ module browser/GPUTexelCopyTextureInfo {
     pub fn mipLevel(self ∈ browser.GPUTexelCopyTextureInfo) (Option(0..2^32-1)) { host expr "(${self}.mipLevel ?? null)" }
     pub fn set_mipLevel(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ 0..2^32-1) () { host stmt "${self}.mipLevel = ${value}" }
     pub fn origin(self ∈ browser.GPUTexelCopyTextureInfo) (Option(browser.Value)) { host expr "(${self}.origin ?? null)" }
-    pub fn set_origin(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ Array(0..2^32-1)) () ensure value' == value { host stmt "${self}.origin = ${value}" }
+    pub fn set_origin(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ Array(0..2^32-1)) () where len(value) <= 3 ensure value' == value { host stmt "${self}.origin = ${value}" }
     pub fn set_origin_GPUOrigin3DDict(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ browser.GPUOrigin3DDict) () { host stmt "${self}.origin = ${value}" }
     pub fn aspect(self ∈ browser.GPUTexelCopyTextureInfo) (Option(browser.GPUTextureAspect)) { host expr "(${self}.aspect ?? null)" }
     pub fn set_aspect(self ∈ browser.GPUTexelCopyTextureInfo, value ∈ browser.GPUTextureAspect) () { host stmt "${self}.aspect = ${value}" }
@@ -1179,9 +1179,9 @@ module browser/GPUTextureBindingLayout {
 }
 
 module browser/GPUTextureDescriptor {
-    pub fn new(size ∈ Array(0..2^32-1), format ∈ browser.GPUTextureFormat, usage ∈ 0..2^32-1) (browser.GPUTextureDescriptor) { host expr "({ size: ${size}, format: ${format}, usage: ${usage} })" }
+    pub fn new(size ∈ Array(0..2^32-1), format ∈ browser.GPUTextureFormat, usage ∈ 0..2^32-1) (browser.GPUTextureDescriptor) where 1 <= len(size) && len(size) <= 3 { host expr "({ size: ${size}, format: ${format}, usage: ${usage} })" }
     pub fn size(self ∈ browser.GPUTextureDescriptor) (browser.Value) { host expr "${self}.size" }
-    pub fn set_size(self ∈ browser.GPUTextureDescriptor, value ∈ Array(0..2^32-1)) () ensure value' == value { host stmt "${self}.size = ${value}" }
+    pub fn set_size(self ∈ browser.GPUTextureDescriptor, value ∈ Array(0..2^32-1)) () where 1 <= len(value) && len(value) <= 3 ensure value' == value { host stmt "${self}.size = ${value}" }
     pub fn set_size_GPUExtent3DDict(self ∈ browser.GPUTextureDescriptor, value ∈ browser.GPUExtent3DDict) () { host stmt "${self}.size = ${value}" }
     pub fn mipLevelCount(self ∈ browser.GPUTextureDescriptor) (Option(0..2^32-1)) { host expr "(${self}.mipLevelCount ?? null)" }
     pub fn set_mipLevelCount(self ∈ browser.GPUTextureDescriptor, value ∈ 0..2^32-1) () { host stmt "${self}.mipLevelCount = ${value}" }

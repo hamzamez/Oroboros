@@ -84,8 +84,8 @@ var (
 )
 
 type record struct {
-	Must [][2]string `json:"must"`
-	May  [][2]string `json:"may"`
+	Must [][3]string `json:"must"` // a member, its set, and what its maker or its setter asks of the value
+	May  [][3]string `json:"may"`
 }
 
 // page is what the browser is told: the declarations in the order of their modules, and the sets.
@@ -127,7 +127,7 @@ func readPage(t *testing.T) *page {
 			} else if m := setAlias.FindStringSubmatch(line); m != nil {
 				p.Alias[m[1]] = m[2]
 			} else if m := setRecord.FindStringSubmatch(line); m != nil {
-				p.Records[m[1]] = &record{Must: [][2]string{}, May: [][2]string{}}
+				p.Records[m[1]] = &record{Must: [][3]string{}, May: [][3]string{}}
 			}
 			if m := regexp.MustCompile(`^ *pub set (\w+) = host`).FindStringSubmatch(line); m != nil {
 				names = append(names, m[1])
@@ -189,12 +189,12 @@ func readPage(t *testing.T) *page {
 				for _, m := range regexp.MustCompile(`(\w+): \$\{(\w+)\}`).FindAllStringSubmatch(d.Form, -1) {
 					for _, x := range d.Params {
 						if x[0] == m[2] {
-							r.Must = append(r.Must, [2]string{m[1], x[1]})
+							r.Must = append(r.Must, [3]string{m[1], x[1], regexp.MustCompile(`\b`+x[0]+`\b`).ReplaceAllString(d.Where, "value")})
 						}
 					}
 				}
 			} else if m := setsKey.FindStringSubmatch(d.Form); m != nil && len(d.Params) == 2 {
-				r.May = append(r.May, [2]string{m[1] + m[2], d.Params[1][1]})
+				r.May = append(r.May, [3]string{m[1] + m[2], d.Params[1][1], d.Where})
 			}
 			continue
 		}

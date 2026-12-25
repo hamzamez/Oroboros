@@ -147,9 +147,9 @@ function frame() { // runs in a frame: the declarations of one module, from the 
 	async function record(n, deep, which) {
 		const d = S.records[n], parts = [], vals = {};
 		let all = true;
-		const put = async (k, s, w) => { const e = await gen(s, k, deep + 1, w); if (!e) return false; parts.push([k, e]); all &&= e.lit; return true };
-		for (const [k, s] of d.must) if (!await put(k, s, which)) return null;
-		if (deep < 4) for (const [k, s] of d.may) if (which > 0 && rand(d.may.length) < 2) await put(k, s, rand(3) ? 0 : rand(12));
+		const put = async (k, s, w, where) => { const e = await gen(s, k, deep + 1, w); if (!e || where && !new Function("value", "return " + where)(await real(e))) return false; parts.push([k, e]); all &&= e.lit; return true };
+		for (const [k, s, w] of d.must) if (!await put(k, s, which, w)) return null;
+		if (deep < 4) for (const [k, s, w] of d.may) if (which > 0 && rand(d.may.length) < 2) await put(k, s, rand(3) ? 0 : rand(12), w);
 		const x = "{" + parts.map(([k, e]) => `${JSON.stringify(k)}: ${e.x}`).join(", ") + "}";
 		if (all) return lit(x);
 		for (const [k, e] of parts) vals[k] = await real(e);

@@ -470,8 +470,8 @@ func TestAPartsDeclarationsAreTheReaders(t *testing.T) {
 	}
 }
 
-// claimsPlace is a claim's place among the file's forms, which those left out are no part of.
-var claimsPlace = regexp.MustCompile(`At:\d+;`)
+// claimsPlace is a claim's number (core/claimno.go), given in the order what is read is read: a name, by which two readings are not told apart.
+var claimsPlace = regexp.MustCompile(`\b(Where|Result|Ensure|Takes)?No:\d+;`)
 
 // partedAsRead keeps some declarations of a file, one of twelve from the k-th and what those say, and says what its reader then reads otherwise than of the whole.
 func partedAsRead(f *partFile, k int) (kept, all int, bad []string) {

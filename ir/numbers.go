@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -173,6 +174,7 @@ type bound struct {
 	u, d V
 	mode string
 	line int32 // the source line of the statement it is of
+	by   V     // the divisor as the program has it, of which d is a multiple's size, and < 0 for none
 }
 
 // PlantQuotientSign loses the sign of a constant divisor's numerator
@@ -187,6 +189,7 @@ type nonzero struct {
 	v    V
 	what string
 	line int32
+	at   V // what the quotient gives, where v is asked
 }
 
 func (n *numbers) isNum(v V) bool { return n.f.Types[v] == core.NumType || decType(n.f.Types[v]) }
@@ -793,7 +796,7 @@ func (n *numbers) rational(r *Region, s Stmt) {
 		n.is(r, res, n.times2(r, a, b), s)
 		n.is(r, dr, n.times2(r, qa, qb), s)
 	case OQuo:
-		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + provText(&s), s.Line})
+		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + provText(&s), s.Line, res})
 		p, q := n.times2(r, a, qb), n.times2(r, qa, b)
 		if !PlantPairUnsigned {
 			p, q = n.positive(r, p, q)
@@ -1058,6 +1061,7 @@ func (n *numbers) round(r *Region, s Stmt) {
 	j, lo, hi, _ := gridOf(s.Type)
 	what := "round(" + core.ShowSet(s.Type) + ", …)"
 	var u, v V
+	by := V(-1)
 	unit := false // the divisor is 1: nothing to round
 	if len(s.Args) == 1 && n.inf[s.Args[0]] || len(s.Args) == 2 && (n.inf[s.Args[0]] || n.inf[s.Args[1]]) {
 		// p·j ÷ q of a rational, or p_a·q_b·j ÷ q_a·p_b of two
@@ -1065,7 +1069,8 @@ func (n *numbers) round(r *Region, s Stmt) {
 		u, v = n.times(r, a, j), n.denOf(r, a)
 		if len(s.Args) == 2 {
 			b := s.Args[1]
-			n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what, s.Line})
+			by = b
+			n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what, s.Line, s.Res[0]})
 			u, v = n.positive(r, n.times2(r, u, n.denOf(r, b)), n.times2(r, v, b))
 		}
 	} else if len(s.Args) == 1 {
@@ -1079,10 +1084,11 @@ func (n *numbers) round(r *Region, s Stmt) {
 		}
 	} else {
 		a, b := s.Args[0], s.Args[1]
+		by = b
 		top, bot := new(big.Int).Mul(n.sc(b), j), n.sc(a)
 		g := new(big.Int).GCD(nil, nil, top, bot)
 		u, v = n.times(r, a, new(big.Int).Quo(top, g)), n.times(r, b, new(big.Int).Quo(bot, g))
-		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what, s.Line})
+		n.nonzero = append(n.nonzero, nonzero{b, "the divisor of " + what, s.Line, s.Res[0]})
 		// A divisor of unknown sign is made positive: (u, v) ↦ (−u, −v) when v < 0.
 		u, v = n.positive(r, u, v)
 	}
@@ -1095,7 +1101,7 @@ func (n *numbers) round(r *Region, s Stmt) {
 		q = n.clamp(r, q, lo, hi)
 	} else if lo != nil {
 		n.within = append(n.within, bound{v: q, lo: lo, hi: hi, what: what + "'s value inside its set",
-			u: u, d: d, mode: s.Name, line: s.Line})
+			u: u, d: d, mode: s.Name, line: s.Line, by: by})
 	}
 	k := j
 	if len(s.Res) == 1 && n.isNum(s.Res[0]) {
@@ -1220,13 +1226,33 @@ func (n *numbers) decide() error {
 	fs := analyse(n.tg, n.f)
 	var bad []failed
 	proven := map[V]string{}
+	// A DIVISOR IS NOT 0 BY WHAT IS KNOWN, and not by its interval alone, which has no hole: `where b != 0` of a b in -20..20 (numbersets-2026-12-25). Asked only where the interval has 0 in it.
+	never, asked := map[V]bool{}, map[V]bool{}
+	apart := func(z nonzero) bool {
+		x := fs[z.v].v
+		if x.bot || !x.nlo && x.lo.sign() > 0 || !x.phi && x.hi.sign() < 0 {
+			return true
+		}
+		if !asked[z.at] {
+			asked[z.at], never[z.at] = true, !PlantDivisorByItsInterval && n.neverZero(z)
+		}
+		return never[z.at]
+	}
+	of := map[V]nonzero{}
+	for _, z := range n.nonzero {
+		of[z.v] = z
+	}
 	for _, b := range n.within {
 		x := fs[b.v].v
 		l, okl := fromBig(b.lo)
 		h, okh := fromBig(b.hi)
 		ok := okl && okh && x.within(l, h)
 		if !ok && b.d >= 0 {
-			if rl, rh, known := roundedHull(fs[b.u].v, fs[b.d].v, b.mode); known {
+			d := fs[b.d].v
+			if z, is := of[b.by]; is && b.by >= 0 && !d.nlo && d.lo.sign() == 0 && apart(z) { // and its multiple's size is 1 or more
+				d.lo = ei(1)
+			}
+			if rl, rh, known := roundedHull(fs[b.u].v, d, b.mode); known {
 				ok = rl.Cmp(b.lo) >= 0 && rh.Cmp(b.hi) <= 0
 				x = rangeE(mustEnd(rl), mustEnd(rh))
 			}
@@ -1250,14 +1276,8 @@ func (n *numbers) decide() error {
 		}
 	})
 	for _, z := range n.nonzero {
-		x := fs[z.v].v
-		if x.bot {
-			continue
-		}
-		positive := !x.nlo && x.lo.sign() > 0
-		negative := !x.phi && x.hi.sign() < 0
-		if !positive && !negative {
-			bad = append(bad, failed{z.line, fmt.Sprintf("%s may be 0: not proven (it is %s)", z.what, show(x))})
+		if !apart(z) {
+			bad = append(bad, failed{z.line, fmt.Sprintf("%s may be 0: not proven (it is %s)", z.what, show(fs[z.v].v))})
 		}
 	}
 	if len(n.divisors) > 0 {
@@ -1277,6 +1297,31 @@ func (n *numbers) decide() error {
 	}
 	return nil
 }
+
+// neverZero asks the claims' prover whether z's divisor is other than 0 where the quotient stands: a question, put there as a statement and taken out again (fit.go).
+func (n *numbers) neverZero(z nonzero) bool {
+	var at *Region
+	i := -1
+	n.f.Walk(func(r *Region) {
+		for k := range r.Stmts {
+			if i < 0 && slices.Contains(r.Stmts[k].Res, z.at) {
+				at, i = r, k
+			}
+		}
+	})
+	if i < 0 {
+		return false
+	}
+	was := at.Stmts
+	defer func() { at.Stmts = was }()
+	c := &Claim{Of: "a divisor", What: "a divisor", Asked: true, Unsought: true, P: Cmp("ne", &Expr{K: EArg}, Const(0))}
+	at.Stmts = slices.Insert(slices.Clone(was), i, Stmt{Op: ORequire, Claim: c, Args: []V{z.v}})
+	_, open := proveWith(n.tg, n.f, &at.Stmts[i], true, nil)
+	return len(open) == 0
+}
+
+// PlantDivisorByItsInterval takes a divisor for 0 where its interval has 0 in it, whatever is known of it, as before (TestADivisorKnownNotToBeZero).
+var PlantDivisorByItsInterval bool
 
 // failed is one obligation of a function not proven, and the source line it is of.
 type failed struct {

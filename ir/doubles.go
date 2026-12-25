@@ -249,7 +249,7 @@ func needsDoubles(f *Func) bool {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			switch {
-			case s.Op == ORound && core.IsF64Set(s.Type):
+			case s.Op == ORound && core.IsF64Set(s.Type), s.Claim != nil && asksASet(s.Claim.P):
 				found = true
 			case s.Op.IsCmp() || numberOp(s):
 				dbl, other := false, false
@@ -317,9 +317,58 @@ func f64Bounds(ty string) (rv, bool) {
 	return rv{lo: ratDown(lo.Rat()), hi: ratUp(hi.Rat()), g: formatOf(g)}.meet(rvF64), true
 }
 
+// negations makes 0 − x of a double, which is what `-x` is read as, its rounding onto F64, which is exact, F64 being closed under negation: the host's 0 − x, whose zero is F64's one. That is where something else than an operation of N reads it: under a rounding it is a part of the rounding's own term.
+func (d *doubles) negations() {
+	if PlantNegationUnheld {
+		return
+	}
+	read := map[V]bool{}
+	note := func(vs []V) {
+		for _, v := range vs {
+			read[v] = true
+		}
+	}
+	d.f.Walk(func(r *Region) {
+		note(r.Args)
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op != ORound && s.Op != OQuo && !numberOp(s) {
+				note(s.Args)
+			}
+		}
+	})
+	d.f.Walk(func(r *Region) {
+		var out []Stmt
+		for i, s := range r.Stmts {
+			if s.Op == OSub && numberOp(&s) && read[s.Res[0]] && d.isDouble(s.Args[1]) {
+				if q, ok := d.lit[s.Args[0]]; ok && q.Sign() == 0 {
+					if out == nil {
+						out = slices.Clone(r.Stmts[:i])
+					}
+					t, v := d.fresh(core.NumType), s.Res[0]
+					s.Res = []V{t}
+					d.def[t], d.f.Types[v] = s, core.F64Name
+					out = append(out, s)
+					s = Stmt{Op: ORound, Type: core.F64Name, Name: core.RoundNearest, Args: []V{t}, Res: []V{v}, Line: s.Line, Src: s.Src}
+					d.def[v] = s
+				}
+			}
+			if out != nil {
+				out = append(out, s)
+			}
+		}
+		if out != nil {
+			r.Stmts = out
+		}
+	})
+}
+
+// PlantNegationUnheld leaves `-x` of a double a number no representation holds, as before (TestANegationOfADoubleIsOne).
+var PlantNegationUnheld bool
+
 // closed retypes a negation of a double as the double it is: F64 is closed
 // under negation, so −x needs no rounding.
 func (d *doubles) closed() {
+	d.negations()
 	for changed := true; changed; {
 		changed = false
 		d.f.Walk(func(r *Region) {
@@ -352,7 +401,7 @@ func (d *doubles) region(r *Region) {
 		case s.Op.IsCmp() && (d.isDouble(s.Args[0]) || d.isDouble(s.Args[1])):
 			d.compare(r, s)
 		case s.Op == ORequire && s.Claim != nil && s.Claim.P.K == PSet && s.Claim.P.L.K == EArg &&
-			d.isDouble(s.Args[s.Claim.P.L.I]) && core.IsF64Set(s.Claim.P.X):
+			(d.isDouble(s.Args[s.Claim.P.L.I]) || d.isInt(s.Args[s.Claim.P.L.I])) && core.IsF64Set(s.Claim.P.X):
 			if !s.Claim.Assumed && d.f.claims > 0 {
 				d.f.claims-- // ended here, its obligation the double's own (claimsOwed)
 			}
@@ -1096,8 +1145,13 @@ func dir(op byte, x, y float64, up bool) float64 {
 }
 
 func addRV(a, b rv) rv { return rv{lo: dir('+', a.lo, b.lo, false), hi: dir('+', a.hi, b.hi, true)} }
-func subRV(a, b rv) rv { return rv{lo: dir('-', a.lo, b.hi, false), hi: dir('-', a.hi, b.lo, true)} }
-func negRV(a rv) rv    { return rv{lo: -a.hi, hi: -a.lo, g: a.g} }
+func subRV(a, b rv) rv {
+	if a.lo == 0 && a.hi == 0 { // −b, exactly, and in b's format
+		return negRV(b)
+	}
+	return rv{lo: dir('-', a.lo, b.hi, false), hi: dir('-', a.hi, b.lo, true)}
+}
+func negRV(a rv) rv { return rv{lo: -a.hi, hi: -a.lo, g: a.g} }
 
 func corners(op byte, a, b rv) rv {
 	out := rvBot
@@ -1198,6 +1252,15 @@ func (d *doubles) decide() error {
 		return nil
 	}
 	a := d.facts()
+	d.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Claim != nil && asksASet(s.Claim.P) {
+				c := *s.Claim
+				c.P = a.membersOf(c.P, s.Args)
+				s.Claim = &c
+			}
+		}
+	})
 	var bad []failed
 	calls := make([]*realized, 0, len(d.calls))
 	for _, c := range d.calls {
@@ -1212,6 +1275,9 @@ func (d *doubles) decide() error {
 	for _, w := range d.within {
 		if x := a.get(w.v); !x.within(w.in) {
 			f := failed{w.line, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x)}
+			if x.between(w.in) {
+				f.text = fmt.Sprintf("%s's value inside its set: not proven (it is in %s, a double of any digits, and the set's have fewer: round it onto the set)", w.what, x)
+			}
 			if w.of {
 				f.text = w.what + " is one rounding only where both its operands are in the set it rounds onto, which is not known of them: round each onto it first, or say the two roundings, the operation's onto F64 and then this one (ADR 0291)"
 			}

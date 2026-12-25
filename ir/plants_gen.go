@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 854 planted faults, registered so that a memo can key on the active ones.
+// 859 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -139,6 +139,7 @@ func init() {
 		"PlantConstantSpined":               &PlantConstantSpined,
 		"PlantConstantTableAgain":           &PlantConstantTableAgain,
 		"PlantConstantsApart":               &PlantConstantsApart,
+		"PlantConstantsOfALoopAlone":        &PlantConstantsOfALoopAlone,
 		"PlantCopiesUnrenumbered":           &PlantCopiesUnrenumbered,
 		"PlantCopyTwice":                    &PlantCopyTwice,
 		"PlantCopyUnweighed":                &PlantCopyUnweighed,
@@ -170,6 +171,7 @@ func init() {
 		"PlantDigitRowBySpelling":           &PlantDigitRowBySpelling,
 		"PlantDividedByNegative":            &PlantDividedByNegative,
 		"PlantDivisionByKernel":             &PlantDivisionByKernel,
+		"PlantDivisorByItsInterval":         &PlantDivisorByItsInterval,
 		"PlantDivisorPastTheWord":           &PlantDivisorPastTheWord,
 		"PlantDivisorUnproven":              &PlantDivisorUnproven,
 		"PlantDoorOpen":                     &PlantDoorOpen,
@@ -443,6 +445,7 @@ func init() {
 		"PlantNameAgainstEUnnamed":          &PlantNameAgainstEUnnamed,
 		"PlantNameBelowKeepsRow":            &PlantNameBelowKeepsRow,
 		"PlantNameIsAValue":                 &PlantNameIsAValue,
+		"PlantNamesCounted":                 &PlantNamesCounted,
 		"PlantNamesRepeat":                  &PlantNamesRepeat,
 		"PlantNarrowNumeral":                &PlantNarrowNumeral,
 		"PlantNarrowPairKept":               &PlantNarrowPairKept,
@@ -450,6 +453,7 @@ func init() {
 		"PlantNatCalled":                    &PlantNatCalled,
 		"PlantNatFault":                     &PlantNatFault,
 		"PlantNegClosed":                    &PlantNegClosed,
+		"PlantNegationUnheld":               &PlantNegationUnheld,
 		"PlantNegationUnspelled":            &PlantNegationUnspelled,
 		"PlantNeverIsTop":                   &PlantNeverIsTop,
 		"PlantNewStoreUnprinted":            &PlantNewStoreUnprinted,
@@ -570,6 +574,7 @@ func init() {
 		"PlantPrunedClaimUnheard":           &PlantPrunedClaimUnheard,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
 		"PlantPureNewAnyones":               &PlantPureNewAnyones,
+		"PlantPureWritesNoCell":             &PlantPureWritesNoCell,
 		"PlantPutBornAlone":                 &PlantPutBornAlone,
 		"PlantPutByItsRoot":                 &PlantPutByItsRoot,
 		"PlantPutInUnasked":                 &PlantPutInUnasked,

@@ -967,14 +967,22 @@ func rowSets(unfolded string) []string {
 	if core.ProdTypes(el) == nil && !core.IsRecord(el) {
 		return nil
 	}
-	sets := leaves(el)
+	sets, number := leaves(el), false
 	for _, t := range sets {
-		if _, _, ok := core.RangeEnds(t); !ok && t != "int" {
+		_, _, ok := core.RangeEnds(t)
+		if ok = ok || t == "int"; !ok && (PlantFlagEndsTheRow || core.ArrayElem(t) != "" || strings.HasPrefix(t, "buffer ") || strings.HasPrefix(t, "map ")) {
 			return nil
 		}
+		number = number || ok
+	}
+	if !number {
+		return nil
 	}
 	return sets
 }
+
+// PlantFlagEndsTheRow says nothing of a row that has a field of no integers, a Bool or a String, as before (TestAFlagBesideANumberKeepsItsSet).
+var PlantFlagEndsTheRow bool
 
 // PlantRangeByName declares a parameter whose set names a range by the name, as before (TestARefusalSaysWhatTheOldSaid).
 var PlantRangeByName bool

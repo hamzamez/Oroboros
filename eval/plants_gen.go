@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 341 planted faults, registered so that a memo can key on the active ones.
+// 344 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -92,6 +92,7 @@ func init() {
 		"PlantDomainUnowed":             &PlantDomainUnowed,
 		"PlantDomainUnsaid":             &PlantDomainUnsaid,
 		"PlantElementClaimUnowed":       &PlantElementClaimUnowed,
+		"PlantElementOfNumbersTaken":    &PlantElementOfNumbersTaken,
 		"PlantElementsUnstated":         &PlantElementsUnstated,
 		"PlantElemsDomainUnowed":        &PlantElemsDomainUnowed,
 		"PlantElemsUnassumed":           &PlantElemsUnassumed,
@@ -114,6 +115,7 @@ func init() {
 		"PlantFillUnstated":             &PlantFillUnstated,
 		"PlantFirstCallOnly":            &PlantFirstCallOnly,
 		"PlantFirstRefusalAlone":        &PlantFirstRefusalAlone,
+		"PlantFlagEndsTheRow":           &PlantFlagEndsTheRow,
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
 		"PlantFrozenMapWritten":         &PlantFrozenMapWritten,
@@ -209,6 +211,7 @@ func init() {
 		"PlantNotationLeftAsCode":       &PlantNotationLeftAsCode,
 		"PlantNotationUnreadUnasked":    &PlantNotationUnreadUnasked,
 		"PlantNumbersAreHostsInts":      &PlantNumbersAreHostsInts,
+		"PlantNumbersSayNothing":        &PlantNumbersSayNothing,
 		"PlantNumeralAtRunTime":         &PlantNumeralAtRunTime,
 		"PlantOneForSeveral":            &PlantOneForSeveral,
 		"PlantOpenBelieved":             &PlantOpenBelieved,

@@ -2,6 +2,7 @@ package eval
 
 import (
 	"math/big"
+	"slices"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
@@ -12,6 +13,73 @@ func ofNumbers(ty string) bool {
 	_, _, _, grid := core.GridRange(ty)
 	return grid || core.IsF64Set(ty) && ty != core.F64Name
 }
+
+// saysOfNumbers is whether a set says of a number in it that it is of a set of numbers, whatever stands around it.
+func (pr *Program) saysOfNumbers(ty string) bool {
+	ty = pr.denotes(ty)
+	if ofNumbers(ty) {
+		return true
+	}
+	parts := core.ProdTypes(ty)
+	if core.IsRecord(ty) {
+		_, parts = core.RecordFields(ty)
+	} else if el := core.ArrayElem(ty); el != "" {
+		parts = []string{el}
+	}
+	return slices.ContainsFunc(parts, pr.saysOfNumbers)
+}
+
+// owesPartsOfNumbers owes a set part by part where the logic has no word for what makes a number of it, a rounding: of a rule, each element where it is made, at an index any of its domain; of a tuple or a
+// record, each component. It says whether it did.
+func (e *ev) owesPartsOfNumbers(name string, v Val, ty string) bool {
+	if e.logic != nil || !e.prog.saysOfNumbers(ty) {
+		return false
+	}
+	switch w := v.(type) {
+	case rule:
+		el := core.ArrayElem(ty)
+		if el == "" {
+			return false
+		}
+		n := e.atom(w.n)
+		body := &region{Region: &ir.Region{Params: e.b.FreshN(1), T: ir.TYield}}
+		var none ir.V
+		e.within(body, func() {
+			e.owesSet(name, e.ruleAt(w, dyn{body.Params[0]}), el)
+			if !e.cur.closed {
+				none = e.atom(integer(0))
+			}
+		})
+		body.Args = []ir.V{none}
+		if body.closed {
+			body.T, body.Args = ir.TUnreachable, nil
+		}
+		e.one(ir.Stmt{Op: ir.OTabulate, Args: []ir.V{n}, Sub: []*ir.Region{body.Region}})
+		return true
+	case tup:
+		cs := core.ProdTypes(ty)
+		if cs == nil || len(cs) != len(w.vs) {
+			return false
+		}
+		for i := range cs {
+			e.owesSet(name, w.vs[i], cs[i])
+		}
+		return true
+	case rec:
+		if !core.IsRecord(ty) {
+			return false
+		}
+		ls, ts := core.RecordFields(ty)
+		for i, l := range ls {
+			e.owesSet(name, e.get(w, l), ts[i])
+		}
+		return true
+	}
+	return false
+}
+
+// PlantElementOfNumbersTaken takes a table's element for one of any set of numbers it is claimed in (TestAResultInASetOfNumbersIsOwed).
+var PlantElementOfNumbersTaken bool
 
 // inNumbers is membership in a set of numbers: of one written out, known; of any other, the numbers' pass's to decide.
 func (e *ev) inNumbers(v Val, ty string) *ir.Prop {
@@ -30,6 +98,11 @@ func (e *ev) inNumbers(v Val, ty string) *ir.Prop {
 		q.SetInt(w.n)
 	case dyn:
 		return &ir.Prop{K: ir.PSet, L: e.termOf(v), X: ty}
+	case term: // a table's element at an index of the claim's own
+		if PlantElementOfNumbersTaken {
+			return ir.True
+		}
+		return &ir.Prop{K: ir.PSet, L: w.x, X: ty}
 	default:
 		return ir.True
 	}
@@ -68,6 +141,9 @@ func (e *ev) owesNumbers(v Val, ty, def, param string) {
 		return
 	}
 	if p.K == ir.PFalse {
+		if q, ok := ratOf(v); ok {
+			e.refuse("%s is declared in %s, and %s is not in it", core.ShowParam(def, param), core.ShowSet(ty), core.ShowTerm(core.Decimal(core.DecOfRat(q))))
+		}
 		e.refuse("%s is declared in %s, and is given %s", core.ShowParam(def, param), core.ShowSet(ty), e.kindSaid(v))
 	}
 	e.require(p, args, def, e.what(p, args)+" at "+core.ShowName(param))

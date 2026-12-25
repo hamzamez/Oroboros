@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/llvm"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -46,12 +47,12 @@ const cfloatHeld = `provides TARGET held {
     pub set Curve = fn(x ∈ llvm.float) (r ∈ llvm.float) ordered
     repr Curve c(x, ctx)
     pub fn half(x ∈ llvm.float) (llvm.float) pure { host expr call half(x) lib "cfloat" }
-    pub fn moved(p ∈ V2, by ∈ llvm.float) (V2) { host expr call moved(p, by) lib "cfloat" }
+    pub fn moved(p ∈ V2, by ∈ llvm.float) (V2) pure { host expr call moved(p, by) lib "cfloat" }
     pub fn scaled(p ∈ V3, by ∈ llvm.float) (V3) { host expr call scaled(p, by) lib "cfloat" }
-    pub fn around(p ∈ V2, by ∈ llvm.float) (Rect) { host expr call around(&p, by) lib "cfloat" }
+    pub fn around(p ∈ V2, by ∈ llvm.float) (Rect) pure { host expr call around(&p, by) lib "cfloat" }
     pub fn faded(c ∈ Color, alpha ∈ llvm.float) (Color) { host expr call faded(c, alpha) lib "cfloat" }
     pub fn mixed(m ∈ Mixed) (Mixed) { host expr call mixed(m) lib "cfloat" }
-    pub fn split(x ∈ llvm.float) (whole ∈ llvm.float, rest ∈ llvm.float) { host stmt call split(x, &whole, &rest) lib "cfloat" }
+    pub fn split(x ∈ llvm.float) (whole ∈ llvm.float, rest ∈ llvm.float) pure { host stmt call split(x, &whole, &rest) lib "cfloat" }
     pub fn bump(x ∈ llvm.float inout) () { host stmt call bump(&x) lib "cfloat" }
     pub fn applied(f ∈ Curve, x ∈ llvm.float) (r ∈ llvm.float) ensure f' ↦ _ { host expr call applied(f, ctx(f), x) lib "cfloat" }
 }
@@ -171,4 +172,28 @@ func TestACFunctionAnswersAStruct(t *testing.T) {
 		t.Error("PlantStructAnsweredByAddress: a struct in a register was read through an address, and it prints the same")
 	}
 	llvm.PlantStructAnsweredByAddress = false
+}
+
+// A PURE CALL WRITES THE CELLS IT ANSWERS THROUGH (the book's finding 377): a C function that answers a struct, or writes its answers at places it is given, was left out where it was declared pure, and the struct was the zeros of its cell.
+func TestAPureCallWritesItsCells(t *testing.T) {
+	const body = `  p = held.moved(record { x : 1, y : 2 }, 0.5)
+  r = held.around(p, 2)
+  (w, _) = held.split(2.75)
+  ignore(io.print_line(show(p.x) ++ show(p.y) ++ show(r.x) ++ show(r.h) ++ show(w)))
+  s = loop i = 0, s = 0 { i < 3 -> { (_, part) = held.split(round(F32, i + 0.25)); again(i + 1, if num.of_double(part) == 'some(0.25) { s + 1 } else { s }) }; else -> s }
+  io.print_int(s)`
+	const want = "1.5 1.5 -0.5 4 2 \n3"
+	for _, target := range []string{"windows", "windows32"} {
+		if got := cfloatRun(t, target, body); got != want {
+			t.Errorf("%s: it prints\n%s\nwant\n%s", target, got, want)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPureWritesNoCell = true
+	if got := cfloatRun(t, "windows", body); got == want {
+		t.Error("PlantPureWritesNoCell: the calls were left out, and it prints the same")
+	}
+	ir.PlantPureWritesNoCell = false
 }

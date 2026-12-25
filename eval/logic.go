@@ -913,6 +913,13 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		}
 	}
 	if el := core.ArrayElem(ty); el != "" && e.prog.saysOf(el) {
+		if g, ok := e.read(v).(graph); ok && e.prog.saysOfNumbers(el) { // each element written, which the numbers' passes decide, where at an index of its own it is a choice of all
+			var ps []*ir.Prop
+			for _, x := range g.vs {
+				ps = append(ps, e.inSet(e.read(x), el))
+			}
+			return ir.All(ps...)
+		}
 		e.logic.n++
 		x := fmt.Sprintf("x%d", e.logic.n)
 		i := term{&ir.Expr{K: ir.EVar, X: x}}

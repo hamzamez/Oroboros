@@ -1,5 +1,5 @@
 // The older way to ask a server, by events: open, set what is to be sent, send, and load, error, abort or timeout answers once. open throws at an
-// address that is none and setRequestHeader at a value that is none, or before open or after send; responseText where responseType is another; send
+// address that is none and setRequestHeader at a value that is none, or before open or after send; responseText and responseXML where responseType is another; send
 // before open, and after open3 with async false, which waits, stops the page meanwhile and throws where there is no server: fetch is the way. Each
 // answers a Result. FormData is a list of names with values, a text or a file, in order, and a name may be there twice.
 module browser/FormData {
@@ -74,7 +74,7 @@ module browser/XMLHttpRequest {
     pub fn set_responseType(self ∈ browser.XMLHttpRequest, value ∈ browser.XMLHttpRequestResponseType) (result.Result((), js.Error)) throws { host stmt "${self}.responseType = ${value}" }
     pub fn response(self ∈ browser.XMLHttpRequest) (browser.Value) { host expr "${self}.response" }
     pub fn responseText(self ∈ browser.XMLHttpRequest) (result.Result(String, js.Error)) throws { host expr "${self}.responseText" }
-    pub fn responseXML(self ∈ browser.XMLHttpRequest) (Option(browser.Document)) { host expr "${self}.responseXML" }
+    pub fn responseXML(self ∈ browser.XMLHttpRequest) (result.Result(Option(browser.Document), js.Error)) throws { host expr "${self}.responseXML" }
 }
 
 module browser/XMLHttpRequestEventTarget {

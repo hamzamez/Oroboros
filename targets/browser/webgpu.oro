@@ -3,7 +3,7 @@
 // An adapter may be none, so requestAdapter's answer is asked by browser.as; a device may be lost. A mistake does not throw at the call: the thing made is invalid,
 // and the error is told by popErrorScope or an uncapturederror event. What throws on a page that is right: another site's video (SecurityError, of
 // importExternalTexture). So do, and each answers a Result, a buffer mapped at its making whose size is no multiple of 4, a range asked of a buffer that is
-// not mapped, a format whose feature the device was not asked for. An
+// not mapped, and a format whose feature the device was not asked for, wherever one is given: a texture, a view, a canvas, a layout, a pipeline, a bundle. An
 // extent is asked for 1 to 3 numbers by a `where`; a list too long inside a descriptor is unsaid.
 module browser/GPU {
     pub fn requestAdapter(self ∈ browser.GPU, options ∈ browser.GPURequestAdapterOptions optional) (browser.Promise(browser.Value)) { host expr "${self}.requestAdapter(${options})" }
@@ -457,19 +457,19 @@ module browser/GPUDevice {
     pub fn queue(self ∈ browser.GPUDevice) (browser.GPUQueue) { host expr "${self}.queue" }
     pub fn destroy(self ∈ browser.GPUDevice) () { host stmt "${self}.destroy()" }
     pub fn createBuffer(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBufferDescriptor) (result.Result(browser.GPUBuffer, js.Error)) throws { host expr "${self}.createBuffer(${descriptor})" }
-    pub fn createTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUTextureDescriptor) (browser.GPUTexture) { host expr "${self}.createTexture(${descriptor})" }
+    pub fn createTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUTextureDescriptor) (result.Result(browser.GPUTexture, js.Error)) throws { host expr "${self}.createTexture(${descriptor})" }
     pub fn createSampler(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUSamplerDescriptor optional) (browser.GPUSampler) { host expr "${self}.createSampler(${descriptor})" }
     pub fn importExternalTexture(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUExternalTextureDescriptor) (result.Result(browser.GPUExternalTexture, js.Error)) throws { host expr "${self}.importExternalTexture(${descriptor})" }
-    pub fn createBindGroupLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupLayoutDescriptor) (browser.GPUBindGroupLayout) { host expr "${self}.createBindGroupLayout(${descriptor})" }
+    pub fn createBindGroupLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupLayoutDescriptor) (result.Result(browser.GPUBindGroupLayout, js.Error)) throws { host expr "${self}.createBindGroupLayout(${descriptor})" }
     pub fn createPipelineLayout(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUPipelineLayoutDescriptor) (browser.GPUPipelineLayout) { host expr "${self}.createPipelineLayout(${descriptor})" }
     pub fn createBindGroup(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUBindGroupDescriptor) (browser.GPUBindGroup) { host expr "${self}.createBindGroup(${descriptor})" }
     pub fn createShaderModule(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUShaderModuleDescriptor) (browser.GPUShaderModule) { host expr "${self}.createShaderModule(${descriptor})" }
     pub fn createComputePipeline(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUComputePipelineDescriptor) (browser.GPUComputePipeline) { host expr "${self}.createComputePipeline(${descriptor})" }
-    pub fn createRenderPipeline(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (browser.GPURenderPipeline) { host expr "${self}.createRenderPipeline(${descriptor})" }
+    pub fn createRenderPipeline(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (result.Result(browser.GPURenderPipeline, js.Error)) throws { host expr "${self}.createRenderPipeline(${descriptor})" }
     pub fn createComputePipelineAsync(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUComputePipelineDescriptor) (browser.Promise(browser.GPUComputePipeline)) { host expr "${self}.createComputePipelineAsync(${descriptor})" }
     pub fn createRenderPipelineAsync(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderPipelineDescriptor) (browser.Promise(browser.GPURenderPipeline)) { host expr "${self}.createRenderPipelineAsync(${descriptor})" }
     pub fn createCommandEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUCommandEncoderDescriptor optional) (browser.GPUCommandEncoder) { host expr "${self}.createCommandEncoder(${descriptor})" }
-    pub fn createRenderBundleEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderBundleEncoderDescriptor) (browser.GPURenderBundleEncoder) { host expr "${self}.createRenderBundleEncoder(${descriptor})" }
+    pub fn createRenderBundleEncoder(self ∈ browser.GPUDevice, descriptor ∈ browser.GPURenderBundleEncoderDescriptor) (result.Result(browser.GPURenderBundleEncoder, js.Error)) throws { host expr "${self}.createRenderBundleEncoder(${descriptor})" }
     pub fn createQuerySet(self ∈ browser.GPUDevice, descriptor ∈ browser.GPUQuerySetDescriptor) (result.Result(browser.GPUQuerySet, js.Error)) throws { host expr "${self}.createQuerySet(${descriptor})" }
     pub fn lost(self ∈ browser.GPUDevice) (browser.Promise(browser.GPUDeviceLostInfo)) { host expr "${self}.lost" }
     pub fn pushErrorScope(self ∈ browser.GPUDevice, filter ∈ browser.GPUErrorFilter) () { host stmt "${self}.pushErrorScope(${filter})" }

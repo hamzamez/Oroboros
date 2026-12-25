@@ -466,8 +466,9 @@ func TestAGoalDisequalityIsItsAtom(t *testing.T) {
 	// PlantDisequalityOpaque); the old layer's emit.PlantNeGoalUnmatched is the census's (reducerdel-2026-12-06)
 	presburger.PlantDisequalityOpaque = true
 	defer func() { presburger.PlantDisequalityOpaque = false }()
-	if _, err := Instance(load(), "lang.div"); err == nil || !strings.Contains(err.Error(), "sdiv") {
-		t.Errorf("with a goal ≠ left to its strict sides: %v; want sdiv's where refused", err)
+	// an instance is staged with every claim of the target's definitions asked, so one that rests on a goal ≠ may be refused before sdiv's
+	if _, err := Instance(load(), "lang.div"); err == nil || !strings.Contains(err.Error(), "sdiv") && !strings.Contains(err.Error(), "does not establish its `ensure`") {
+		t.Errorf("with a goal ≠ left to its strict sides: %v; want sdiv's where refused, or a definition's claim", err)
 	}
 }
 

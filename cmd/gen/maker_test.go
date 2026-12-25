@@ -28,33 +28,32 @@ func TestAnObjectAnswersAnother(t *testing.T) {
 	type one struct {
 		name, h, main string
 		wants         []string // in the text, or in the refusal after "!"
-		plant         *bool
 	}
 	cases := []one{
 		{"its next", "fn h(n ∈ 0..9) (slog.Handler) { record { Enabled : fn(c, l) { n == 0 }, " + rest + "WithAttrs : fn(as) { h(if n < 9 { n + 1 } else { n }) }, WithGroup : fn(m) { h(0) } } }",
-			made, []string{"func GenH(", "= (GenH(0))", "= (GenH(1))", "slog.New(v"}, nil},
+			made, []string{"func GenH(", "= (GenH(0))", "= (GenH(1))", "slog.New(v"}},
 		{"each other's", "fn h(n ∈ 0..9) (slog.Handler) { record { Enabled : fn(c, l) { true }, " + rest + "WithAttrs : fn(as) { g(n) }, WithGroup : fn(m) { h(n) } } }\n" +
 			"fn g(n ∈ 0..9) (slog.Handler) { record { Enabled : fn(c, l) { false }, " + rest + "WithAttrs : fn(as) { h(n) }, WithGroup : fn(m) { g(0) } } }",
-			made, []string{"func GenH(", "func GenG(", "= (GenG(v0))", "= (GenH(v0))"}, nil},
+			made, []string{"func GenH(", "func GenG(", "= (GenG(v0))", "= (GenH(v0))"}},
 		{"an arm's", "fn h(n ∈ 0..9) (slog.Handler) { if n == 0 { slog.DiscardHandler() } else { record { Enabled : fn(c, l) { true }, " + rest + "WithAttrs : fn(as) { h(0) }, WithGroup : fn(m) { h(n) } } } }",
-			made, []string{"slog.DiscardHandler", "= (GenH(0))"}, nil},
+			made, []string{"slog.DiscardHandler", "= (GenH(0))"}},
 		{"where it runs", "fn h(n ∈ 0..9) (slog.Handler) { if n == 0 { h(1) } else { record { Enabled : fn(c, l) { true }, " + rest + "WithAttrs : fn(as) { h(n) }, WithGroup : fn(m) { h(n) } } } }",
-			made, []string{"!h answers an object, and names itself where it runs, which has no end"}, &core.PlantMakerAnywhere},
+			made, []string{"!h answers an object, and names itself where it runs, which has no end"}},
 		{"a cell of its own", "fn h(n ∈ 0..9) (slog.Handler) { var k := 0\n record { Enabled : fn(c, l) { true }, " + rest + "WithAttrs : fn(as) { h(k) }, WithGroup : fn(m) { h(n) } } }",
-			made, []string{"!h answers an object that answers others of its kind, and has a `var` of its own"}, &core.PlantMakersCell},
+			made, []string{"!h answers an object that answers others of its kind, and has a `var` of its own"}},
 		{"what is owed inside", "fn h(n ∈ 0..9) (slog.Handler) { record { Enabled : fn(c, l) { true }, " + rest + "WithAttrs : fn(as) { h(n + 1) }, WithGroup : fn(m) { h(n) } } }",
-			made, []string{"!h's parameter n is in 0..9, which is not proven here"}, &eval.PlantMakerOwesNothing},
+			made, []string{"!h's parameter n is in 0..9, which is not proven here"}},
 		{"what is owed outside", "fn h(n ∈ 0..9) (slog.Handler) { record { Enabled : fn(c, l) { true }, " + rest + "WithAttrs : fn(as) { h(n) }, WithGroup : fn(m) { h(n) } } }",
-			"slog.SetDefault(slog.New(h(12)))", []string{"!h's parameter n is declared in 0..9, and a call passes 12"}, nil},
+			"slog.SetDefault(slog.New(h(12)))", []string{"!h's parameter n is declared in 0..9, and a call passes 12"}},
 		{"what it holds", "fn h(a ∈ Array(0..9)) (slog.Handler) { record { Enabled : fn(c, l) { if 0 < len(a) { a[0] == 1 } else { false } }, " + rest + "WithAttrs : fn(as) { h(a) }, WithGroup : fn(m) { h(a) } } }",
 			"var b := array { 1, 2 }; slog.SetDefault(slog.New(h(b))); b[0] := 5; ignore(io.print_int(b[0]))",
-			[]string{"!a buffer is kept here as it was before a later store into it"}, nil},
+			[]string{"!a buffer is kept here as it was before a later store into it"}},
 		{"what may not be shared", "fn h(w ∈ bufio.Writer) (slog.Handler) { record { Enabled : fn(c, l) { true }, Handle : fn(c, r) { ignore(Writer.WriteString(w, \"x\")); result.'ok(()) }, WithAttrs : fn(as) { h(w) }, WithGroup : fn(m) { h(w) } } }",
-			"slog.SetDefault(slog.New(h(bufio.NewWriter(os.Stdout()))))", []string{"!its host may run two calls of it at once"}, nil},
+			"slog.SetDefault(slog.New(h(bufio.NewWriter(os.Stdout()))))", []string{"!its host may run two calls of it at once"}},
 		{"a function it is made with", "fn h(f ∈ fn(k ∈ 0..9) (Bool)) (slog.Handler) { record { Enabled : fn(c, l) { f(1) }, " + rest + "WithAttrs : fn(as) { h(f) }, WithGroup : fn(m) { h(f) } } }",
-			"slog.SetDefault(slog.New(h(fn(k) { k == 1 })))", []string{"!so it is a function of the program: its parameter f states the set of its values"}, nil},
+			"slog.SetDefault(slog.New(h(fn(k) { k == 1 })))", []string{"!so it is a function of the program: its parameter f states the set of its values"}},
 		{"a method left out", "fn h(n ∈ 0..9) (slog.Handler) { record { Enabled : fn(c, l) { true }, " + rest + "WithGroup : fn(m) { h(n) } } }",
-			made, []string{"!h answers a record with no WithAttrs"}, nil},
+			made, []string{"!h answers a record with no WithAttrs"}},
 	}
 	holds := func(c one) string {
 		got, err := onGo(t, sinks(c.h, c.main))
@@ -79,16 +78,22 @@ func TestAnObjectAnswersAnother(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	faults := map[string]*bool{"where it runs": &core.PlantMakerAnywhere, "a cell of its own": &core.PlantMakersCell, "what is owed inside": &eval.PlantMakerOwesNothing}
 	for _, c := range cases {
-		if c.plant == nil {
+		plant := faults[c.name]
+		if plant == nil {
 			continue
 		}
-		*c.plant = true
+		*plant = true
 		why := holds(c)
-		*c.plant = false
+		*plant = false
 		if why == "" {
 			t.Errorf("%s: its fault planted, it is refused still", c.name)
 		}
+		delete(faults, c.name)
+	}
+	if len(faults) > 0 {
+		t.Errorf("faults of no case: %v", faults)
 	}
 }
 

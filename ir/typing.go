@@ -50,7 +50,11 @@ type unifier struct {
 	aliases *aliases   // what a host atom inverts to (aliasOf)
 	nsort   map[V]bool // the values whose least sort is N (numSorts)
 	dbl     map[V]bool // the values held as doubles (numSorts)
+	process bool       // the function is a process, whose numbers are numerals of any length where it is begun with one, and are chosen after it is typed
 }
+
+// PlantBegunWithATable types a loop begun with a process's own big number as a table of limbs, as an entry point's is: its arithmetic is refused as a table's (TestAMessageHoldsANumberPastTheWord).
+var PlantBegunWithATable bool
 
 func newUnifier(tg *emit.Target) *unifier {
 	return &unifier{tg: tg, aliases: aliasesOf(tg)}
@@ -114,7 +118,11 @@ func (u *unifier) node(ty string) int {
 		return u.mk(core.F64Name) // F64 ∩ [lo, hi], held as F64 is (doubles.go)
 	}
 	if _, _, ok := core.IntRangeBig(ty); ok || ty == core.BigType {
-		switch s := sortOf(u.tg, ty); s {
+		s := sortOf(u.tg, ty)
+		if s == "array int" && u.process && !PlantBegunWithATable {
+			s = core.BigType // ℤ's own: a loop begun with it counts, and no limb of it is read yet
+		}
+		switch s {
 		case "int":
 			return u.mk("int")
 		case "array int":
@@ -307,6 +315,7 @@ func (u *unifier) render(i int, buffer bool) string {
 // lowering found, and results the signature's; the rest are solved for.
 func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	u := newUnifier(tg)
+	u.process = f.Process
 	nv := f.NV()
 	node := make([]int, nv)
 	for v := range node {

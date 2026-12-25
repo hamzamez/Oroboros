@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 837 planted faults, registered so that a memo can key on the active ones.
+// 844 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -45,7 +45,10 @@ func init() {
 		"PlantAssumptionLeftEarly":          &PlantAssumptionLeftEarly,
 		"PlantAssumptionStays":              &PlantAssumptionStays,
 		"PlantAssumptionWeighs":             &PlantAssumptionWeighs,
+		"PlantBegunOnItsOwnLimbs":           &PlantBegunOnItsOwnLimbs,
+		"PlantBegunWithATable":              &PlantBegunWithATable,
 		"PlantBegunWithAlone":               &PlantBegunWithAlone,
+		"PlantBegunWithWords":               &PlantBegunWithWords,
 		"PlantBigNoInteger":                 &PlantBigNoInteger,
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
@@ -133,6 +136,7 @@ func init() {
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
 		"PlantConstantPieces":               &PlantConstantPieces,
 		"PlantConstantSpined":               &PlantConstantSpined,
+		"PlantConstantTableAgain":           &PlantConstantTableAgain,
 		"PlantConstantsApart":               &PlantConstantsApart,
 		"PlantCopiesUnrenumbered":           &PlantCopiesUnrenumbered,
 		"PlantCopyTwice":                    &PlantCopyTwice,
@@ -140,6 +144,7 @@ func init() {
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
 		"PlantCounterGhostKept":             &PlantCounterGhostKept,
+		"PlantCrashBeforeMade":              &PlantCrashBeforeMade,
 		"PlantCrashEndsAWindow":             &PlantCrashEndsAWindow,
 		"PlantCrashKeeps":                   &PlantCrashKeeps,
 		"PlantCrashRealized":                &PlantCrashRealized,
@@ -477,6 +482,7 @@ func init() {
 		"PlantNumeralReadUnborrowed":        &PlantNumeralReadUnborrowed,
 		"PlantNumeralResultInt":             &PlantNumeralResultInt,
 		"PlantNumeralsApartBySort":          &PlantNumeralsApartBySort,
+		"PlantNumeralsAskedToEnd":           &PlantNumeralsAskedToEnd,
 		"PlantNumeralsUnowned":              &PlantNumeralsUnowned,
 		"PlantObjectsTimeless":              &PlantObjectsTimeless,
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
@@ -811,6 +817,7 @@ func init() {
 		"PlantW14TableUnread":               &PlantW14TableUnread,
 		"PlantW15Strict":                    &PlantW15Strict,
 		"PlantW5DoubleJoinRange":            &PlantW5DoubleJoinRange,
+		"PlantWideInTheWords":               &PlantWideInTheWords,
 		"PlantWideLiteralKept":              &PlantWideLiteralKept,
 		"PlantWidenedFromOneWord":           &PlantWidenedFromOneWord,
 		"PlantWidthAtKeptCall":              &PlantWidthAtKeptCall,

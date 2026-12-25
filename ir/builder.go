@@ -14,13 +14,14 @@ import (
 // Builder makes a function of the IR statement by statement: the evaluator's code (spec/eval.md), where the old compiler's
 // comes of lowering a residual (lower.go).
 type Builder struct {
-	tg     *emit.Target
-	l      *lowerer
-	sig    *core.Sig
-	decl   map[V]string
-	sorts  []sortClaim // that a value is of a kind (sorts.go)
-	rows   map[V][]string
-	copies *Copies // the definitions' bodies in what it makes (copies.go)
+	Process bool // the function is a process: a loop begun with its own big number is typed as ℤ's (typing.go)
+	tg      *emit.Target
+	l       *lowerer
+	sig     *core.Sig
+	decl    map[V]string
+	sorts   []sortClaim // that a value is of a kind (sorts.go)
+	rows    map[V][]string
+	copies  *Copies // the definitions' bodies in what it makes (copies.go)
 }
 
 // Refused is a construction the IR has no meaning for, raised as a panic.
@@ -104,7 +105,7 @@ func Rel(o Op) string          { return cmpRel[o] }
 // Finish is the function the statements made, typed and canonical.
 func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err error) {
 	sig, tg := b.sig, b.tg
-	f = &Func{Name: name, Params: params, Body: body, Types: make([]string, b.l.nv)}
+	f = &Func{Name: name, Params: params, Body: body, Types: make([]string, b.l.nv), Process: b.Process}
 	f.claims, f.copies, f.rows = claimsOwed(f), b.copies, b.rows
 	var declared []string
 	if sig != nil {

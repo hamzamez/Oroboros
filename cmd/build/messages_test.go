@@ -230,6 +230,30 @@ fn tell(to ∈ Address(M), s ∈ Array(0..1000)) () {
 fn p(to ∈ Address(ToMain)) () receive M { loop last = array { 0 } { receive { 'say(s) -> { send(to, 'n(sum(last))); again(s) }; 'stop -> () } } }
 `, `    e = start(p(self))`, `        send(e, 'say(row(i)))
         k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "988803"},
+	{"a number past the word, answered", `set M = 'big(0..2^200) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'big(n) -> { send(to, 'n(n % 1000)); again() }; 'stop -> () } } }
+`,
+		`    e = start(p(self))`,
+		`        send(e, 'big(2^150 + i * 2^80))
+        k = receive { 'n(x) -> x; 't(s) -> sum(s) }`, "496000"},
+	{"one left where it was, and asked by a guard", `set M = 'big(0..2^200) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop w = 0 { receive { 'big(n) if n % 2 == w -> { send(to, 'n(n % 1000)); again(1 - w) }; 'stop -> () } } }
+`,
+		`    e = start(p(self))`,
+		`        send(e, 'big(2^150 + 1))
+        send(e, 'big(2^150 + 2 * i))
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = z + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "123997"},
+	{"one to two processes", `set M = 'big(0..2^200) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'big(n) -> { send(to, 'n(n % 1000)); again() }; 'stop -> () } } }
+`,
+		`    e = start(p(self))
+    f = start(p(self))`,
+		`        b = 2^150 + i * 2^80
+        send(e, 'big(b))
+        send(f, 'big(b))
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = z + b % 7 + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "994999"},
 }
 
 const tablesHead = `use io
@@ -275,7 +299,7 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 		{"nobody's kept", &ir.PlantDroppedKept, []int{2, 4, 9, 14}, ""},
 		{"what a crash held kept", &ir.PlantCrashKeeps, []int{13}, ""},
 		{"a path's end followed", &ir.PlantEndFollowed, []int{13}, "released twice"},
-		{"a table held for good", &ir.PlantTablesSentKept, []int{21, 23, 24}, ""},
+		{"a table held for good", &ir.PlantTablesSentKept, []int{21, 23, 24, 29}, ""},
 		{"a table taken for its message's alone", &ir.PlantTableSentTwice, []int{22}, "W11"},
 		{"lent", &ir.PlantMessageLent, []int{2, 23}, "exit"},
 		{"no share", &ir.PlantSentUnshared, []int{7, 8}, "W11"},

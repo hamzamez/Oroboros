@@ -359,7 +359,7 @@ func endlessAt(tg *emit.Target, f *Func) string {
 			if s.Op == OLoop && !s.Halts {
 				at = core.Where(s.Line, f.Name)
 			} else if s.Op == OCall {
-				if p, ok := tg.Prims.Get(s.Name); ok && p.Program && p.Endless {
+				if p, ok := tg.Prims.Get(s.Name); ok && p.Program && p.Endless && (!strings.HasPrefix(s.Name, natPrefix) || PlantNumeralsAskedToEnd) {
 					at = core.Where(s.Line, f.Name) + ", in " + core.ShowName(s.Name)
 				}
 			}
@@ -367,6 +367,10 @@ func endlessAt(tg *emit.Target, f *Func) string {
 	})
 	return at
 }
+
+// PlantNumeralsAskedToEnd asks it of the numerals' own functions too: `decimal` of an integer of any size is total by what it means, and that its realization on K(ℕ*) ends is the target's to answer for, once, and not
+// each program's (TestAMessageHoldsANumberPastTheWord).
+var PlantNumeralsAskedToEnd bool
 
 // PlantStepWithoutEnd lets a process run a step not proven to end, as before (TestAProgramWhoseStepMayNotEndIsRefused).
 var PlantStepWithoutEnd bool

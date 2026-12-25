@@ -508,6 +508,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	}
 	ir.Prune(p.Target, body.Region, params)
 	e.tellCopies()
+	e.b.Process = slices.Contains(p.started, name)
 	f, err = e.b.Finish(irName, params, body.Region)
 	if f != nil {
 		f.ParamNames = e.paramNames(params)

@@ -78,6 +78,12 @@ var ErrNoLimbForm = errors.New("the limb library has no form for an operation")
 // smallWord is the largest one-pass multiplier or divisor, 2²⁸ − 1.
 var smallWord = ei(1<<28 - 1)
 
+// PlantBegunOnItsOwnLimbs lets a process read what it is begun with in limbs of a width it chose alone, so the number is another (TestAMessageHoldsANumberPastTheWord).
+var PlantBegunOnItsOwnLimbs bool
+
+// PlantBegunWithWords reads the digits of what a process is begun with as signed words, so nothing computed of it is proven to fit (TestAMessageHoldsANumberPastTheWord).
+var PlantBegunWithWords bool
+
 // LowerLimbs replaces f's bignum operations by instances of the limb library at
 // the width the program's one set gives (emit.LimbWidth), or, for an unbounded
 // set (rung.Var), by instances of K(ℕ*), numerals of any length (ADR 0099),
@@ -166,6 +172,13 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	}
 	plan := map[*Stmt]use{}
 	var widenings []*Stmt
+	if f.Process && !nat && !PlantBegunOnItsOwnLimbs {
+		for _, p := range f.Params {
+			if tg.ValueType(f.Types[p]) == core.BigType { // and what it is begun with was written by who started it
+				return 0, fmt.Errorf("%w: a process is begun with a numeral of any length, and not limbs of its own width", ErrNoLimbForm)
+			}
+		}
+	}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -384,8 +397,23 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	}
 	// A VALUE HELD EXACTLY IS A TABLE OF LIMBS here, which is ρ_T of a range
 	// above the word on this rung (spec §4.2).
+	given := map[V]bool{} // what a process is begun with is a numeral that another wrote, as what it receives is
+	if f.Process && nat && !PlantBegunWithWords {
+		for _, p := range f.Params {
+			given[p] = tg.ValueType(f.Types[p]) == core.BigType
+		}
+		f.Walk(func(r *Region) { // and what an arm knows of it is it: a region is walked after the one it is in
+			for _, p := range r.Pis {
+				if given[p.Of] {
+					given[p.V] = true
+				}
+			}
+		})
+	}
 	for v, ty := range f.Types {
-		if ty == core.BigType {
+		if given[V(v)] {
+			f.Types[v] = NumeralType(tg)
+		} else if ty == core.BigType || len(given) > 0 && tg.ValueType(ty) == core.BigType { // a loop begun with it has its set, and not ℤ's
 			f.Types[v] = "array int"
 			if numConsts[V(v)] {
 				f.Types[v] = NumeralType(tg)

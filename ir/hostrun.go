@@ -163,7 +163,7 @@ func runAgainst(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.
 	return r, true, nil
 }
 
-// hostTold is what was told outside in a run, whether to its end, and whether nothing of it was a guess.
+// hostTold is what was told outside in a run, whether to its end, and whether it was a run at all. What it guessed is the same in another of the same statements.
 type hostTold struct {
 	said      []string
 	whole, ok bool
@@ -201,7 +201,7 @@ func (b *Builder) told(params []V, body *Region, near []*big.Int) (out []hostTol
 	typeFunc(b.tg, f, b.decl, b.declared())
 	for seed := uint64(1); seed <= hostRuns; seed++ {
 		r, ran, err := runAgainst(b.tg, f, seed, false, near)
-		out = append(out, hostTold{r.told, r.left >= 0, ran && err == nil && !r.guess})
+		out = append(out, hostTold{r.told, r.left >= 0, ran && err == nil})
 	}
 	return out
 }
@@ -679,7 +679,7 @@ func (r *hostRun) compute(s *Stmt, a func(int) hval) {
 				one(t)
 				return
 			}
-			one(r.thing(s.Res[0], strconv.Itoa(r.left), nil))
+			one(r.thing(s.Res[0], r.asked(s, a), nil))
 			return
 		}
 		if s.Op == OIndex {
@@ -713,13 +713,26 @@ func (r *hostRun) compute(s *Stmt, a func(int) hval) {
 			g = r.join(g, h)
 		}
 	}
-	for _, v := range s.Res {
-		x := r.thing(v, fmt.Sprintf("%d.%d", r.left, v), g)
+	key := r.asked(s, a)
+	for j, v := range s.Res {
+		x := r.thing(v, fmt.Sprintf("%s.%d", key, j), g)
 		if r.tg.HasMemory(r.f.Types[v]) {
 			x.lies = lies
 		}
 		r.env[v] = x
 	}
+}
+
+// asked is what a statement of the language's own computes: the same of the same, whatever else is run.
+func (r *hostRun) asked(s *Stmt, a func(int) hval) string {
+	key := fmt.Sprintf("%s %s %s", s.Op, s.Name, s.Type)
+	if s.Lit != nil {
+		key += " " + s.Lit.String()
+	}
+	for k := range s.Args {
+		key += " " + r.is(a(k))
+	}
+	return key
 }
 
 // long is a table's length, and of one past the longest the run holds a part.

@@ -31,6 +31,7 @@ So a mistake in the first half costs a rerun, and not a wrong verdict.
 | `TestTheEvidenceIsTheSurveysAlone` | `PlantEvidenceKeyed`, `PlantProgramsAreEvidence` |
 | `TestATestIsKeyedOnTheTargetFilesItReaches`: 11 edits against 10 tests of a small tree | `PlantReachOfNoFile`: the programs in files left out, and the test of one keeps its key |
 | `TestARunSaysWhatItRead`: real processes, a path put together of two strings, a child, a load of the whole, a listing, a `sync.Once`, a file opened by hand | `PlantReachUnasked`, `core.PlantOnceIsOneTests` |
+| `TestTheStepRunsWhatReadsTheEdit`: the compiler step end to end; a file edited reruns the test that names it and the one that hides its name, and not the third | `PlantReachUnasked`: the one that hides it keeps its verdict |
 | `TestAStrangerIsKeyedFromThenOn` | `PlantStrangersUnkeyed` |
 | `TestWhatManyProgramsReadHoldsWhatEachDoes` (`emit`): the closure of many is asked against each program's own load | `PlantReadsUnsaid` |
 | `TestTheIndexIsOfTheTargetsFolder`, `TestAnIndexNobodyReadsGoes` | `PlantIndexOfEveryFolder`, `PlantIndexesKept` |
@@ -74,6 +75,10 @@ Beside them 644 of `emit`, `core`, `eval`, `cmd/check` and `planted` always run,
 - **Single declarations as the unit.** Of 23 commits that edit a file every program has, 14 left the text a program keeps as it was. But a line number, the list of a module's members and what was cut also reach a compile, and each would have to be in the key. Worth asking again if the last row above hurts.
 - **`examples/` and `lib/` the same way.** The closure needs their text and not only their names; they do not fall out of the same door. Not built.
 
+## What this does not reach
+
+A package whose tests are light enough to run whole in one command (`presburger` and the printers' packages, some 80 tests) is not asked, so it keeps the whole key and reruns as before; so does a group that Go's own cache answers.
+
 ## What this does not see
 
 A table of compiles that tests share with each other, under a path no string says: there is none today (every package variable of these packages' test files was listed), and nothing refuses one. A test that starts a process which reads `targets/` and is not our compiler, other than `go test`, which is known by its strings. The run from scratch is the oracle of both, as of every key.
@@ -81,7 +86,7 @@ A table of compiles that tests share with each other, under a path no string say
 ## Paid and bought
 
 - **Bought**: the table above. The store's 150,672 files to one a folder.
-- **Paid, code**: about 1,350 lines of Go added and 109 taken out, 860 of them in `cmd/check/testreads.go` and `core/opened.go`, and 670 of tests. The language, the emitted text, the proofs and the refusals: nothing changed.
+- **Paid, code**: about 1,350 lines of Go added and 109 taken out, 860 of them in `cmd/check/testreads.go` and `core/opened.go`, and about 800 of tests. The language, the emitted text, the proofs and the refusals: nothing changed.
 - **Paid, time**: about 4 s of the compiler step to work out the reaches; the asking itself is under this machine's noise: 42 tests of `cmd/gen` took 49.8 and 34.0 s of processor time unasked, 42.5 asked, other sessions running (their wall, three pairs before, was 13 to 23% longer asked). It is owed on a quiet machine. The next check runs every test once, its keys being new.
 - **Less general**: the tests that open `targets/` themselves no longer share a process with the others, up to two more groups a package.
 - **Owed**: a whole check on this branch, which no worker may run; the first such run says how many tests keep the narrow key. Of the 131 traced here in the packages that may, those that open `targets/` themselves apart, 104 kept it, 27 are on all by name, and none was found reading more.

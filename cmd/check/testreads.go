@@ -694,5 +694,5 @@ func (k treeKeys) also(files []string) string {
 	return "+" + k.over(func(p string) bool { return slices.Contains(files, p) }, func(string) bool { return true })
 }
 
-// PlantStrangersUnkeyed leaves them out all the same (TestARunSaysWhatItRead).
+// PlantStrangersUnkeyed leaves them out all the same (TestAStrangerIsKeyedFromThenOn).
 var PlantStrangersUnkeyed bool

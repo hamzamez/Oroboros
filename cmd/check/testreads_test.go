@@ -487,3 +487,111 @@ func TestAStrangerIsKeyedFromThenOn(t *testing.T) {
 		t.Error("PlantStrangersUnkeyed reruns the test, so this one cannot fail")
 	}
 }
+
+// THE STEP RUNS A TEST AGAIN WHERE WHAT IT READS CHANGED, AND NOT OTHERWISE, end to end: the compiler step over a module of one package whose three tests read a target's file by its name, another by a name put together, and none. The first run keeps each key by what it saw; then a file is edited and the step runs again
+// with what the first one recorded. The one that hid its file's name reruns whatever is edited there. The fault records the narrow key unasked, and that test's verdict stands though what it read has changed.
+func TestTheStepRunsWhatReadsTheEdit(t *testing.T) {
+	was := compilerPackages
+	compilerPackages = []string{"./presburger/"}
+	otherSteps[module+"presburger"] = map[string]bool{} // run by its list, and not whole, as a small package is, which nobody asks what it read
+	defer func() { compilerPackages = was; delete(otherSteps, module+"presburger") }()
+	reran := func(edits ...string) (out []string) {
+		root := t.TempDir()
+		tree := map[string]string{
+			"go.mod": "module " + strings.TrimSuffix(module, "/") + "\n\ngo 1.22\n", "presburger/p.go": "package presburger\n", "gauntlet/check/testtimes.txt": "\n",
+			"presburger/p_test.go": `package presburger
+
+import (
+	"os"
+	"testing"
+)
+
+var _ = os.Args
+
+func TestNames(t *testing.T) { os.ReadFile("../targets/w/a.oro") }
+func TestHides(t *testing.T) { n := "b"; os.ReadFile("../tar" + "gets/w/" + n + ".oro") }
+func TestNone(t *testing.T)  {}
+`}
+		for p, s := range readsTree {
+			if strings.HasPrefix(p, "targets/") {
+				tree[p] = s
+			}
+		}
+		step := func(prior runRecord) (runRecord, map[string]bool) {
+			var paths []string
+			for p, s := range tree {
+				at := filepath.Join(root, filepath.FromSlash(p))
+				if err := os.MkdirAll(filepath.Dir(at), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(at, []byte(s), 0o644); err != nil {
+					t.Fatal(err)
+				}
+				paths = append(paths, p)
+			}
+			c := &checker{root: root, work: filepath.Join(root, ".check"), testProcs: 1, incremental: true, prior: prior}
+			if err := os.MkdirAll(filepath.Join(c.work, "logs"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			c.keys = keysOf(paths, func(p string) ([]byte, bool) { return []byte(tree[p]), true }, "salt")
+			if r := c.compilerStep(); r.status != pass {
+				t.Fatalf("%s %s\n%s", r.status, r.detail, r.log)
+			}
+			rec := runRecord{Tests: maps.Clone(prior.Tests), Strangers: c.strangers}
+			if rec.Tests == nil {
+				rec.Tests = map[string]string{}
+			}
+			for n, ok := range c.testsPassed {
+				if ok {
+					rec.Tests[n] = c.testKeys[n]
+				}
+			}
+			return rec, c.testsPassed
+		}
+		// each in a process of its own, as a first run of one test is: together, the one that hides takes the others' keys
+		first := runRecord{Tests: map[string]string{}}
+		src := tree["presburger/p_test.go"]
+		for _, n := range []string{"TestNames", "TestHides", "TestNone"} {
+			only := src
+			for _, l := range strings.Split(src, "\n") {
+				if strings.HasPrefix(l, "func Test") && !strings.HasPrefix(l, "func "+n+"(") {
+					only = strings.Replace(only, l+"\n", "", 1)
+				}
+			}
+			tree["presburger/p_test.go"] = only
+			rec, _ := step(runRecord{})
+			for x, k := range rec.Tests {
+				first.Tests[x] = k
+			}
+		}
+		tree["presburger/p_test.go"] = src
+		if len(first.Tests) != 3 {
+			t.Fatalf("%d verdicts recorded, want 3", len(first.Tests))
+		}
+		for _, e := range edits {
+			had := tree[e]
+			tree[e] = strings.Replace(had, "(Int)", "(0..9)", 1)
+			_, ran := step(first)
+			tree[e] = had
+			var ns []string
+			for n := range ran {
+				ns = append(ns, n[strings.LastIndex(n, " Test")+5:])
+			}
+			slices.Sort(ns)
+			out = append(out, strings.Join(ns, " "))
+		}
+		return out
+	}
+	edits, want := []string{"targets/w/a.oro", "targets/w/b.oro", "targets/w/d.oro"}, []string{"Hides Names", "Hides", "Hides"}
+	if got := reran(edits...); !slices.Equal(got, want) {
+		t.Errorf("%q edited, each, reruns %q; want %q", edits, got, want)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantReachUnasked = true
+	defer func() { PlantReachUnasked = false }()
+	if got := reran("targets/w/b.oro"); got[0] != "" {
+		t.Errorf("PlantReachUnasked: b edited reruns %q, so this test cannot see it", got)
+	}
+}

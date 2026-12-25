@@ -166,7 +166,7 @@ func (a *intervals) stored(t fact, i V, x iv) columns {
 // PlantConstantsOfALoopAlone knows a constant's residue only where a loop's thresholds were asked (TestAFlagBesideANumberKeepsItsSet).
 var PlantConstantsOfALoopAlone bool
 
-// PlantNamesCounted counts each name of a place among the steps the residue may take, as before (TestARowOfManyFieldsIsPutInWhole).
+// PlantNamesCounted counts each name of a place among the steps the residue may take, as before (TestAPlaceNamedOftenIsInItsColumn).
 var PlantNamesCounted bool
 
 // residue is v mod w, where v's operations say it: a multiple of w and a constant, as the evaluator writes a row's place.

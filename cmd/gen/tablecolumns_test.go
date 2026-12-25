@@ -130,7 +130,7 @@ func TestAFlagBesideANumberKeepsItsSet(t *testing.T) {
 
 // THE LAST OF MANY FIELDS IS PUT IN ITS OWN COLUMN AS THE FIRST IS (wall 18): a row of twelve given to the function that puts it in the list.
 func TestARowOfManyFieldsIsPutInWhole(t *testing.T) {
-	planted.Beside(t)
+	t.Parallel()
 	const program = `use io
 set L = record { a ∈ 0..9, b ∈ 0..999, c ∈ 0..999, d ∈ 0..999, e ∈ 0..999, f ∈ 0..999, g ∈ 0..999, h ∈ 0..999, i ∈ 0..999, j ∈ 0..999, k ∈ 0..999, l ∈ 0..9 }
 fn line(k ∈ 0..36) (0..9, 0..9) { case { k == 0 -> (1, 2); k == 1 -> (3, 4); k > 20 -> (k % 10, 5); else -> (0, k / 4) } }
@@ -156,13 +156,5 @@ export fn main() {
 	}
 	if err := compiles(strings.Replace(program, "l : y", "l : k", 1)); err == nil || !strings.Contains(err.Error(), "put's parameter x.l is in 0..9") {
 		t.Errorf("a last field out of its set: %v", err)
-	}
-	if !planted.Due(t) {
-		return
-	}
-	ir.PlantNamesCounted = true
-	defer func() { ir.PlantNamesCounted = false }()
-	if compiles(program) == nil {
-		t.Error("the fault is not seen")
 	}
 }

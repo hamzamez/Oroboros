@@ -43,3 +43,27 @@ func TestAnUnknownPlaceIsInAnyColumn(t *testing.T) {
 		*p = false
 	}
 }
+
+// A NAME OF THE SAME VALUE COSTS NOTHING (wall 18): a place named a dozen times, as each field of a row put in once named it again, is in its column still. A program of twelve fields is
+// cmd/gen's TestARowOfManyFieldsIsPutInWhole, whose places are no longer named so often.
+func TestAPlaceNamedOftenIsInItsColumn(t *testing.T) {
+	const n, two, one, twice, next, first, often = V(0), V(1), V(2), V(3), V(4), V(5), 12
+	a := &intervals{f: &Func{Types: make([]string, int(first)+often)}, piOf: names{}, def: map[V]*Stmt{two: {Op: OConst, Lit: core.Int(2)}, one: {Op: OConst, Lit: core.Int(1)},
+		twice: {Op: OMul, Args: []V{n, two}}, next: {Op: OAdd, Args: []V{twice, one}}}}
+	of := next
+	for v := first; v < first+often; v++ {
+		a.piOf[v], of = of, v
+	}
+	row := fact{hasEl: true, el: rangeIV(0, 999), cols: toColumns([]iv{rangeIV(0, 999), rangeIV(0, 9)})}
+	if got := a.column(row, of); got != rangeIV(0, 9) {
+		t.Errorf("a place named %d times holds %v", often, got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantNamesCounted = true
+	defer func() { PlantNamesCounted = false }()
+	if a.column(row, of) == rangeIV(0, 9) {
+		t.Error("PlantNamesCounted is not seen")
+	}
+}

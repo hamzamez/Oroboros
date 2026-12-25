@@ -3,13 +3,14 @@ package ir
 import (
 	"testing"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/planted"
 )
 
 // A place whose residue nobody knows is in any column: a store there is in each, and a read of the hull. One that is known is a multiple of the row's width and a constant.
 func TestAnUnknownPlaceIsInAnyColumn(t *testing.T) {
 	const n, two, one, twice, next, m, free = V(0), V(1), V(2), V(3), V(4), V(5), V(6)
-	a := &intervals{f: &Func{Types: make([]string, 7)}, consts: map[V]int64{two: 2, one: 1}, piOf: names{m: next}, def: map[V]*Stmt{
+	a := &intervals{f: &Func{Types: make([]string, 7)}, piOf: names{m: next}, def: map[V]*Stmt{two: {Op: OConst, Lit: core.Int(2)}, one: {Op: OConst, Lit: core.Int(1)},
 		twice: {Op: OMul, Args: []V{n, two}}, next: {Op: OAdd, Args: []V{twice, one}}, free: {Op: OAdd, Args: []V{n, one}}}}
 	row := fact{hasEl: true, el: rangeIV(0, 999), cols: toColumns([]iv{rangeIV(0, 9), rangeIV(0, 999)})}
 	holds := func() bool {

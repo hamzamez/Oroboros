@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // quotients is ÷ as N's own operation (ADR 0188): a third three times, degrees
@@ -143,4 +144,39 @@ export fn main() {
 		t.Error("unproven, the answer should be wrong, so the test can fail")
 	}
 	t.Logf("unproven: %q, %v", out, err)
+}
+
+// A DIVISOR IS NOT 0 BY WHAT IS KNOWN OF IT (numbersets-2026-12-25): its interval has no hole, so a `where b != 0`, or a guard, was not read, and a definition that says what it answers was refused.
+func TestADivisorKnownNotToBeZero(t *testing.T) {
+	planted.Beside(t)
+	program := func(where, body string) string {
+		return "use io\nuse num\nfn part(a ∈ D(2, 0..1000), b ∈ -20..20) (D(2, -1000..1000))" + where + " { " + body + " }\nexport fn main() { io.print_line(num.decimal(part(100.0, -7), 2)) }\n"
+	}
+	const quo = "round(D(2, -1000..1000), a ÷ b)"
+	compiles := func(src string) error {
+		_, err := runOn(t, src, "go")
+		return err
+	}
+	for _, c := range []struct{ where, body, why string }{
+		{" where b != 0", quo, ""},
+		{" where b * b > 0", quo, ""},
+		{"", "if b == 0 { 0 } else { " + quo + " }", ""},
+		{"", quo, "may be 0"},
+		{" where b != 1", quo, "may be 0"},
+		{"", "if b == 0 { " + quo + " } else { 0 }", "may be 0"},
+		{" where b != 0", "round(D(2, -1000..1000), 2 * a ÷ b)", "value inside its set"},
+	} {
+		err := compiles(program(c.where, c.body))
+		if (err == nil) != (c.why == "") || err != nil && !strings.Contains(err.Error(), c.why) {
+			t.Errorf("%s { %s }: %v; want %q", c.where, c.body, err, c.why)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantDivisorByItsInterval = true
+	defer func() { ir.PlantDivisorByItsInterval = false }()
+	if compiles(program(" where b != 0", quo)) == nil {
+		t.Error("the fault is not seen")
+	}
 }

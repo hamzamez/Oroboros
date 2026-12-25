@@ -3,6 +3,7 @@ package ir
 import (
 	"unique"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/presburger"
 )
 
@@ -114,17 +115,23 @@ var PlantResidueOfASumUnread bool
 // rowsOf gives a parameter its columns' sets, unless a host may write in it.
 func (a *intervals) rowsOf(v V) {
 	sets := a.f.rows[v]
-	if len(sets) == 0 || PlantRowsJoined || !a.fs[v].hasEl {
+	if len(sets) == 0 || PlantRowsJoined {
 		return
 	}
 	if _, written := a.hostWritesTo(v); written {
 		return
 	}
+	// A FIELD OF NO INTEGERS, a Bool's or a String's, is a column nothing is known of, and of the whole row nothing is then known but by its columns
 	xs := make([]iv, len(sets))
 	for k, t := range sets {
-		if xs[k] = a.rangeOf(t); t == "int" {
+		if _, _, number := core.RangeEnds(t); t == "int" {
 			xs[k] = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
+		} else if xs[k] = ivTop; number {
+			xs[k] = a.rangeOf(t)
 		}
+	}
+	if !a.fs[v].hasEl {
+		a.fs[v].hasEl, a.fs[v].el = true, ivTop
 	}
 	a.fs[v].cols = toColumns(xs)
 }
@@ -156,15 +163,27 @@ func (a *intervals) stored(t fact, i V, x iv) columns {
 	return toColumns(xs)
 }
 
+// PlantConstantsOfALoopAlone knows a constant's residue only where a loop's thresholds were asked (TestAFlagBesideANumberKeepsItsSet).
+var PlantConstantsOfALoopAlone bool
+
+// PlantNamesCounted counts each name of a place among the steps the residue may take, as before (TestARowOfManyFieldsIsPutInWhole).
+var PlantNamesCounted bool
+
 // residue is v mod w, where v's operations say it: a multiple of w and a constant, as the evaluator writes a row's place.
 func (a *intervals) residue(v V, w, depth int) (int, bool) {
-	if k, ok := a.consts[v]; ok {
-		return int(((k % int64(w)) + int64(w)) % int64(w)), true
-	}
-	if of, ok := a.piOf[v]; ok && depth > 0 {
-		return a.residue(of, w, depth-1)
+	// A NAME OF THE SAME VALUE COSTS NOTHING: each field put in names the row's place again, so a row of eight had its last at a place not known, whichever field was last by the alphabet (the raylib session's wall 18). PlantNamesCounted.
+	if of, ok := a.piOf[v]; ok && (depth > 0 || !PlantNamesCounted) {
+		if PlantNamesCounted {
+			depth--
+		}
+		return a.residue(of, w, depth)
 	}
 	d := a.def[v]
+	// read where it stands: the constants gathered for a loop's thresholds are there only where a loop is, and in straight code no place was known (flagrow-2026-12-25). PlantConstantsOfALoopAlone.
+	if d != nil && d.Op == OConst && d.Lit.Kind == core.KInt && (!PlantConstantsOfALoopAlone || a.consts != nil) {
+		k := d.Lit.Int
+		return int(((k % int64(w)) + int64(w)) % int64(w)), true
+	}
 	if d == nil || depth == 0 || len(d.Args) != 2 || d.Mode == MWrap || d.Mode == MWrapPair || d.Op != OAdd && d.Op != OSub && d.Op != OMul {
 		return 0, false
 	}

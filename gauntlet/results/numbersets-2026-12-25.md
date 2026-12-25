@@ -20,6 +20,7 @@ A C function that answers a struct is a call that writes a cell (ADR 0291), and 
 
 - `-x` of a double is one: F64 and each format in it are closed under negation, so it is a rounding onto F64 that is exact.
 - A constant refused is said by its value, `0.1 is not in it`, and a double inside the ends of a set of fewer digits is told so and to be rounded.
+- A definition that answers a set of numbers is now decided on its own, and one was refused for a divisor its `where` says is not 0: the rule of a quotient asks what is known now ([flagrow](flagrow-2026-12-25.md)).
 
 ## Paid and bought
 

@@ -52,7 +52,7 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 	if def, ok := tg.Aliases[ty]; ok {
 		// its definition read in its own module, where `basetsd.UINT_PTR`
 		// is named (WPARAM's, in a program's header)
-		return tg.unboundSet(tg.resolveSet(moduleOf(ty), def), sums)
+		return tg.unboundSet(tg.SetIn(moduleOf(ty), def), sums)
 	}
 	// ∅ IS THE LANGUAGE'S ON EVERY TARGET (ADR 0090): it has no element, so
 	// it needs no representation.

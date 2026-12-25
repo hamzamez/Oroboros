@@ -86,9 +86,9 @@ func (tg *Target) CallbackDecl(q string) (core.CallbackDecl, CallbackSig, bool) 
 	if !ok {
 		return core.CallbackDecl{}, c, false
 	}
-	d := core.CallbackDecl{Names: c.Params, Result: tg.resolveSet(c.Mod, c.Result)}
+	d := core.CallbackDecl{Names: c.Params, Result: tg.SetIn(c.Mod, c.Result)}
 	for _, t := range c.Types {
-		d.Params = append(d.Params, tg.resolveSet(c.Mod, t))
+		d.Params = append(d.Params, tg.SetIn(c.Mod, t))
 	}
 	return d, c, true
 }
@@ -324,25 +324,16 @@ type ConstLeaf struct {
 	Value  int64
 }
 
-// CStruct resolves a set's name to a C type with a layout: its qualified name
-// and its record set, unfolded. ok is false for any other set.
+// CStruct is a C type with a layout, by its key, and its record set, unfolded. ok is false for any other set.
 func (tg *Target) CStruct(name string) (string, string, bool) {
-	k := name
-	if _, ok := tg.Layouts[k]; !ok {
-		kk, _, ok := tg.alias("", name)
-		if !ok {
-			return "", "", false
-		}
-		if _, ok := tg.Layouts[kk]; !ok {
-			return "", "", false
-		}
-		k = kk
+	if _, ok := tg.Layouts[name]; !ok {
+		return "", "", false
 	}
-	rec := tg.resolveSet(moduleOf(k), tg.Aliases[k])
+	rec := tg.SetIn("", tg.Aliases[name])
 	if !core.IsRecord(rec) {
 		return "", "", false
 	}
-	return k, rec, true
+	return name, rec, true
 }
 
 // Layout is the C type's layout on this target, or why it has none.
@@ -455,7 +446,7 @@ func (tg *Target) fold(k string) (folded, error) {
 			// A DETERMINED LENGTH IS ITS TABLE'S (ADR 0136 item 1): m a label
 			// of the record whose set is a table of bytes
 			mt, in := typeOf[d.Arg]
-			if _, cross, _, ok := tg.CType(tg.resolveSet(mod, mt)); !in || !ok || cross != "elems" {
+			if _, cross, _, ok := tg.CType(tg.SetIn(mod, mt)); !in || !ok || cross != "elems" {
 				return folded{}, fmt.Errorf("%s's %s = len(%s): a determined length is a table field's, and %s "+
 					"is no table of bytes of the record (ADR 0136 item 1)", k, core.Spell(l), core.Spell(d.Arg), core.Spell(d.Arg))
 			}
@@ -481,10 +472,10 @@ func (tg *Target) fold(k string) (folded, error) {
 		if d, ok := lay.Det[l]; ok {
 			fl.det = d.Kind
 			if d.Kind == "len" {
-				fl.lenOf, fl.lenSet = d.Arg, tg.resolveSet(mod, d.Type)
+				fl.lenOf, fl.lenSet = d.Arg, tg.SetIn(mod, d.Type)
 			}
 		}
-		if n, _, ok := tg.CStruct(tg.qualifyName(mod, ct)); ok && fl.det == "" {
+		if n, _, ok := tg.CStruct(tg.setNamed(mod, ct)); ok && fl.det == "" {
 			sub, err := tg.fold(n)
 			if err != nil {
 				return folded{}, err
@@ -499,9 +490,9 @@ func (tg *Target) fold(k string) (folded, error) {
 			}
 		} else if lay.ByPtr[l] {
 			return folded{}, fmt.Errorf("%s's &%s ∈ %s: a field by pointer is a nested C struct's, one with a layout "+
-				"(ADR 0136 item 2)", k, core.Spell(l), core.ShowSet(tg.resolveSet(mod, ct)))
+				"(ADR 0136 item 2)", k, core.Spell(l), core.ShowSet(tg.SetIn(mod, ct)))
 		} else {
-			u := tg.resolveSet(mod, ct)
+			u := tg.SetIn(mod, ct)
 			cll, cross, signed, ok := tg.CType(u)
 			// A LIST OF C STRINGS (ADR 0163) is C's PCZZSTR, a const char * to
 			// the prefix code's concatenation, which the call computes
@@ -560,35 +551,6 @@ func (tg *Target) fold(k string) (folded, error) {
 		}
 	}
 	return f, nil
-}
-
-// resolveSet is a set written in module mod read through the target's sets,
-// each definition in its own module, as unfoldAliases reads them: minwindef's
-// LPARAM is `basetsd.LONG_PTR` through minwindef's `use`, whatever module
-// named LPARAM.
-func (tg *Target) resolveSet(mod, ty string) string {
-	return mapTypeNames(ty, func(m string) string {
-		k, def, ok := tg.alias(mod, m)
-		if !ok {
-			// a host type, a handle kind among them (ADR 0146), by its key
-			if r := tg.ResolveTypeIn(mod, m); r != m {
-				if _, host := tg.Types[r]; host {
-					return r
-				}
-			}
-			return m
-		}
-		return tg.resolveSet(moduleOf(k), def)
-	})
-}
-
-// qualifyName resolves a set name written in module mod to its qualified key,
-// or returns it as written.
-func (tg *Target) qualifyName(mod, n string) string {
-	if k, _, ok := tg.alias(mod, n); ok {
-		return k
-	}
-	return n
 }
 
 // dataModel is the triple's data model, ILP32 or LLP64 (ADR 0122 item 2): a

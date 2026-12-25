@@ -1,9 +1,5 @@
 package core
 
-import (
-	"strings"
-)
-
 // A SPEC WITH NO BODY IS A SYMBOL OF THE LOGIC (ADR 0145, 0200). A target declares `spec f(x ∈ S, …) (R)`, a function
 // nobody computes: what a host promises of it, in a callback's claim or an `ensure`, is all that is known of it, and
 // congruence. An uninterpreted symbol proves nothing about an argument but what it was given: from message(m, w, l) alone,
@@ -58,40 +54,6 @@ func Unspec(t *Term, sp func(string) (bool, bool)) *Term {
 	out.Kids = make([]*Term, len(t.Kids))
 	for i, k := range t.Kids {
 		out.Kids[i] = Unspec(k, sp)
-	}
-	return &out
-}
-
-// QualifySpecs is t with each bare name that is a spec of the module mod its qualified one, and each `a.f` through the
-// module's import a; bound names are not specs.
-func QualifySpecs(t *Term, mod string, uses map[string]string, bound map[string]bool, sp func(string) (bool, bool)) *Term {
-	if t == nil {
-		return nil
-	}
-	if t.Kind == KName {
-		if bound[t.Name] {
-			return t
-		}
-		if i := strings.LastIndex(t.Name, "."); i > 0 {
-			if path, ok := uses[t.Name[:i]]; ok {
-				if is, _ := sp(path + "." + t.Name[i+1:]); is {
-					return Name(path + "." + t.Name[i+1:])
-				}
-			}
-			return t
-		}
-		if is, _ := sp(qualify(mod, t.Name)); is && mod != "" {
-			return Name(qualify(mod, t.Name))
-		}
-		return t
-	}
-	if len(t.Kids) == 0 {
-		return t
-	}
-	out := *t
-	out.Kids = make([]*Term, len(t.Kids))
-	for i, k := range t.Kids {
-		out.Kids[i] = QualifySpecs(k, mod, uses, bound, sp)
 	}
 	return &out
 }

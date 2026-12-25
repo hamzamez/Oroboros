@@ -583,7 +583,7 @@ func (tg *Target) setEnds(mod string, t *core.Term) *core.Term {
 		return t
 	}
 	if isSetEnd(t) {
-		if lo, hi, ok := core.IntRangeBig(tg.resolveSet(mod, t.Kids[1].Name)); ok {
+		if lo, hi, ok := core.IntRangeBig(tg.SetIn(mod, t.Kids[1].Name)); ok {
 			end := hi
 			if t.Kids[0].Name == "inf" {
 				end = lo

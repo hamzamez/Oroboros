@@ -1,7 +1,9 @@
 package emit
 
 import (
+	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -138,12 +140,12 @@ func TestABareNameTwoScopesGiveIsRefused(t *testing.T) {
 }`
 	}
 	for _, c := range []struct{ body, want string }{
-		{src("T"), "a bare T in m/k is declared by two scopes on its chain, m/k.T and m.T"},
+		{src("T"), "a bare T in m/k is given by two scopes on its chain, `m/k`.T and m.T"},
 		{`set T = host "t"
 module m {
     set T = host "u"
     fn f(a ∈ T) (Int) pure { host expr "f(${a})" }
-}`, "a bare T in m is declared by two scopes on its chain, m.T and T"},
+}`, "a bare T in m is given by two scopes on its chain, m.T and the target's own T"},
 	} {
 		_, err := loadNames(t, map[string]string{"m": c.body})
 		if err == nil || !strings.Contains(err.Error(), c.want) {
@@ -208,5 +210,63 @@ axiom ` + "`a`" + `.T ⊆ ` + "`b`" + `.I
 	defer func() { PlantAxiomSubjectUnchecked = false }()
 	if _, err := loadNames(t, map[string]string{"m": inside}); err != nil {
 		t.Errorf("planted (the subject unchecked): %v, so this test cannot see it", err)
+	}
+}
+
+// EVERY POSITION READS A NAME BY ONE RULE (theories.md §3.4, names-2026-12-25): a bound through a `use` is that module's constant, as a set through
+// one is its set; a sibling's name in a definition is looked for in each enclosing module, and refused where two scopes give it (ADR 0218); and what an
+// axiom gives an interface's subset is read where it is written, a.T and never b's own T. THE PLANTED FAULT: the nearest declaration, in silence.
+func TestEveryPositionReadsANameByOneRule(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "x")
+	writeTarget(t, dir, "a", `backend go`)
+	writeTarget(t, dir, "m", `set error = host "error"
+repr error niche host expr "${1} == nil"
+module a {
+    cap ∈ set { 9 } = host "Cap"
+    set T = host "t"
+    set I = host "i"
+    fn up(x ∈ Int) (Int) pure { host expr "up(${x})" }
+    fn two(x ∈ Int) (Int) pure { host expr "two(${x})" }
+    module I {
+        use result
+        fn f(self ∈ I) (result.Result(T, error)) { host expr "f(${self})" }
+        fn g(self ∈ I) (T) { host expr "g(${self})" }
+        fn two(x ∈ Int) (Int) pure { host expr "two(${x})" }
+    }
+}
+module b {
+    use a
+    set T = host "u"
+    set J = host "j"
+    axiom J ⊆ `+"`a`"+`.I
+    fn h(x ∈ 0..a.cap) (Int) pure { host expr "h(${x})" }
+}
+`)
+	tg, err := LoadTargetLayers("x", []string{filepath.Dir(dir)}, []string{"../lib"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for q, want := range map[string]string{"b/J.g": "[b.J] a.T", "#raw:b/J:f": "[b.J a.T error] ", "b.h": "[int 0 9] int"} {
+		p := tg.Prims.At(q)
+		if got := fmt.Sprint(append(slices.Clone(p.Args), p.Results...), " ", p.Result); got != want {
+			t.Errorf("%s is %s; want %s", q, got, want)
+		}
+	}
+	named := func(n string) string {
+		q, err := tg.Named("a/I", n, false, true)
+		return fmt.Sprint(q, " ", err)
+	}
+	for n, want := range map[string]string{"g": "a/I.g <nil>", "up": "a.up <nil>", "len": " <nil>", "h": " <nil>"} {
+		if got := named(n); got != want {
+			t.Errorf("a bare %s in a/I is %s; want %s", n, got, want)
+		}
+	}
+	if got := named("two"); !strings.Contains(got, "a bare two in a/I is given by two scopes on its chain, `a/I`.two and a.two") {
+		t.Errorf("a bare two in a/I is %s; want it refused, naming both", got)
+	}
+	core.PlantNearestWins = true
+	defer func() { core.PlantNearestWins = false }()
+	if got := named("two"); got != "a/I.two <nil>" {
+		t.Errorf("planted (nearest-wins): a bare two in a/I is %s; want a/I's in silence", got)
 	}
 }

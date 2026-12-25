@@ -63,3 +63,20 @@ func TestTheCoreFormIsUntouched(t *testing.T) {
 		}
 	}
 }
+
+// A NAME WITH NO MODULE IS NO IMPORT'S (names-2026-12-25): a claim speaks of its answer, `result`, and of a parameter by names a module may also import, and
+// only `a.x` goes through a `use`. Read without asking for the dot, `result == 0` in a program that uses result was a claim on that module's member "".
+func TestABareNameIsNoImports(t *testing.T) {
+	m := newModule("")
+	m.Uses["result"], m.Uses["hamming"] = "result", "lib/hamming"
+	claim := App(Name("="), Name("result"), App(Name("hamming.weight"), Name("hamming")))
+	got := m.qualifySig(&Sig{Params: []SigParam{{Name: "hamming", Type: "int"}}, Result: "int", Ensures: claim}).Ensures.String()
+	if want := "(= result (lib/hamming.weight hamming))"; got != want {
+		t.Errorf("the claim is %s; want %s", got, want)
+	}
+	for n, want := range map[string]string{"result": "result", "result.T": "result.T", "hamming.T": "lib/hamming.T", "0..9": "0..9"} {
+		if got := m.resolveSetAliases(n); got != want {
+			t.Errorf("the set %s is %s; want %s", n, got, want)
+		}
+	}
+}

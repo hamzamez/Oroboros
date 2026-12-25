@@ -142,10 +142,9 @@ func (tg *Target) substIn(t *core.Term, mod, file string) (*core.Term, error) {
 // is `(int v v)` denotes v and can denote nothing else, so the type already says
 // what the value is. `const` is the sugar that writes it once instead of twice.
 //
-// Resolution is a term's, and one rule for every name (names.go): the module's
-// own, then each enclosing module's, then the bare one — theories.md §3.4.
+// Its name is found as every name is (names.go), an import's alias too.
 func (tg *Target) constValue(mod, name, file string) (int64, error) {
-	if q, ok := tg.resolveIn(mod, name, func(k string) bool { _, ok := tg.Prims.Get(k); return ok }); ok {
+	if q := tg.named(mod, name, tg.declares); q != "" {
 		p := tg.Prims.At(q)
 		lo, hi, ok := core.IntRange(p.Result)
 		if !ok || lo != hi || len(p.Args) > 0 || len(p.Results) > 0 || !p.Pure {

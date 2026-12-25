@@ -51,7 +51,7 @@ func GivenAs(def string) (who, m string, ok bool) {
 	}
 	at := strings.LastIndex(d, ".")
 	comp, m := strings.ReplaceAll(d[:at], ".", "/"), d[at+1:]
-	return "the function given as " + baseOfPath(comp) + "'s " + m, m, true
+	return "the function given as " + comp[strings.LastIndexByte(comp, '/')+1:] + "'s " + m, m, true
 }
 
 // IsObjectClaim says a claim is a method's: what its function answers is owed by its definition (objectHeldDef).
@@ -149,7 +149,7 @@ func (tg *Target) declareObjects() error {
 			in = func(t *core.Term) {
 				if t != nil {
 					if t.Kind == core.KName {
-						speaks(comp, tg.resolveSet(comp, t.Name))
+						speaks(comp, tg.SetIn(comp, t.Name))
 					}
 					for _, k := range t.Kids {
 						in(k)

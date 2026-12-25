@@ -190,23 +190,9 @@ func (tg *Target) retract(q string) error {
 			}
 		}
 	}
-	// The types derived from the result as written resolve in its module, as
-	// every declaration's do (names.go); the declaration's own were resolved
-	// before this pass.
-	in := bindStatic(p.Static, func(n string) string {
-		r, ok := tg.resolveIn(mod, n, tg.hasType)
-		if !ok {
-			// through a `use`, as every set's name resolves (ADR 0073)
-			if k, ok := tg.throughUse(mod, n, func(k string) bool {
-				_, a := tg.Aliases[k]
-				_, h := tg.Types[k]
-				return a || h
-			}); ok {
-				return k
-			}
-		}
-		return r
-	})
+	// The types derived from the result as written resolve where it was written, as its variant does and as every declaration's do (names.go); the
+	// declaration's own were resolved before this pass, and before a companion was given it.
+	in := bindStatic(p.Static, func(n string) string { return tg.setNamed(home, n) })
 	sh.resolve(func(ty string) string { return mapTypeNames(ty, in) })
 	host := sh.host()
 	if len(host) == 0 {
@@ -589,7 +575,7 @@ func (tg *Target) shapeOf(t *core.Term, mod string) (*shape, error) {
 		}
 		// A TARGET'S OWN FORMER applied is a host set, not a variant (ADR 0220 item 4)
 		// its name found as every name is, the module's own first (ADR 0073): bare, it was read for a variant of the module `` (golib-net-2026-12-22)
-		if q, ok := tg.resolveIn(mod, head, func(k string) bool { _, ok := tg.Formers[k]; return ok && (k == head || !PlantFormerByPath) }); ok {
+		if q := tg.named(mod, head, func(k string) bool { _, ok := tg.Formers[k]; return ok && (k == head || !PlantFormerByPath) }); q != "" {
 			return &shape{ty: core.TypeTerm(core.App(core.Name(q), t.Kids[1:]...))}, nil
 		}
 		return tg.variantShape(head, t.Kids[1:], mod)
@@ -608,19 +594,10 @@ var PlantFormerByPath bool
 // module's `(use … as A)` names, marked (success s), with one other
 // constructor c whose payload is E.
 func (tg *Target) variantShape(head string, args []*core.Term, mod string) (*shape, error) {
-	alias, vname := "", head
-	if i := strings.LastIndex(head, "."); i >= 0 {
-		alias, vname = head[:i], head[i+1:]
-	}
-	path := ""
-	for _, f := range tg.Defs[mod] {
-		last := f.Name
-		if i := strings.LastIndex(last, "/"); i >= 0 {
-			last = last[i+1:]
-		}
-		if f.Kind == "use" && (f.Alias == alias || (f.Alias == "" && last == alias)) {
-			path = f.Name
-		}
+	alias, vname, path := "", head, ""
+	if strings.Contains(head, ".") { // by a `use` of its own module, which the definition the retraction makes speaks through
+		alias, vname, _ = strings.Cut(head, ".")
+		path = moduleOf(tg.through([]string{mod}, head, func(string) bool { return true }))
 	}
 	if path == "" && alias == "" {
 		return nil, fmt.Errorf("its result is in %s, which module %s neither declares nor is inside one that does", core.ShowSet(head), mod)

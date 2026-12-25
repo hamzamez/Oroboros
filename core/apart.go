@@ -58,10 +58,9 @@ type TargetTheory interface {
 	Realizes(name string) bool
 	// Hides says a target module's member is the target's own, not in the interface it marks `pub` (ADR 0078)
 	Hides(path, name string) bool
-	// Member says a target module declares name in its block: inside that module, a bare name is its own (ADR 0021)
-	Member(path, name string) bool
-	// Denotes is the symbol a bare name of R_T stands for: the declaration its one stated realization names, else itself
-	Denotes(name string) string
+	// Named is what a bare name is in a definition of the module path, a member of it (own: one the module defines) or of a module enclosing
+	// it, "" where it is neither, refused where it is two symbols (ADR 0021, 0218); open says path is a target's module, whose chain is asked
+	Named(path, name string, own, open bool) (string, error)
 }
 
 // PlainTheory is a target's library with no realization: a test's.
@@ -76,11 +75,13 @@ func (PlainTheory) Realizes(string) bool { return false }
 // Hides holds of no name.
 func (PlainTheory) Hides(string, string) bool { return false }
 
-// Member holds of no name.
-func (PlainTheory) Member(string, string) bool { return false }
-
-// Denotes is the name itself.
-func (PlainTheory) Denotes(n string) string { return n }
+// Named is the module's own.
+func (PlainTheory) Named(path, n string, own, open bool) (string, error) {
+	if own {
+		return qualify(path, n), nil
+	}
+	return "", nil
+}
 
 // qualified is the name a member of m has in the program: qualify's, and for a
 // definition kept apart its fresh symbol.
@@ -112,16 +113,11 @@ func (m *Module) keepApart(th TargetTheory) {
 		m.hidden = func(n string) bool { return th.Realizes(n) && !Prelude[n] }
 		m.private = th.Hides
 	}
-	if m.Path != "" {
-		m.member = func(n string) bool { return th.Member(m.Path, n) }
-	}
 	// A TARGET'S MODULE IS OPEN, glued from fragments and layers, and so is its root: a bare name both give, as two
 	// symbols, is refused where it is written (ADR 0218), the module's own as a type's. A program's module is one
 	// file, and its one enclosing scope the language's, which no fragment extends: there the nearest binder wins.
-	if m.glued && m.Path != "" {
-		m.ambiguous = func(n string) bool {
-			return !PlantNearestWins && th.Realizes(n) && th.Denotes(n) != qualify(m.Path, n)
-		}
+	if m.Path != "" {
+		m.named = func(n string, own bool) (string, error) { return th.Named(m.Path, n, own, m.glued) }
 	}
 }
 

@@ -367,11 +367,8 @@ type Module struct {
 	// private says a target module's member is the target's own (TargetTheory.Hides): a module the target did not
 	// contribute may not name it
 	private func(path, name string) bool
-	// member says the target declares a bare name in this module's own block (TargetTheory.Member): a module's
-	// symbols are in scope inside it, a host operation as a definition (ADR 0021)
-	member func(name string) bool
-	// ambiguous says a bare name the root gives as another symbol (ADR 0218), in a target's module
-	ambiguous func(name string) bool
+	// named is what the target says a bare name is in this module (TargetTheory.Named), nil in the root and where there is no target
+	named func(name string, own bool) (string, error)
 	// record, where set, collects each name resolve rewrites to another (CompareTreeResolution)
 	record *[]string
 	// made are the target's definitions that encode a host's declaration (Form.Made)
@@ -1572,16 +1569,12 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 			}
 			return r, nil
 		}
-		path, ok := m.Uses[alias]
+		// A qualified name in SOURCE always names an import. Letting this fall through silently made `(use …)` a no-op whenever the alias
+		// happened to equal the module path — `io.print-line` resolved to itself and worked with no import at all, which is precisely the
+		// "meaning depends on what is in scope" that qualified imports exist to prevent (modules.md §3).
+		path, _, ok := m.through(t.Name)
 		if !ok {
-			// A qualified name in SOURCE always names an import. Letting
-			// this fall through silently made `(use …)` a no-op whenever
-			// the alias happened to equal the module path — `io.print-line`
-			// resolved to itself and worked with no import at all, which
-			// is precisely the "meaning depends on what is in scope"
-			// that qualified imports exist to prevent (modules.md §3).
-			return nil, fmt.Errorf("%s is not imported: add `use %s` or `use PATH as %s`",
-				ShowName(alias), alias, ShowName(alias))
+			return nil, notImported(t.Name)
 		}
 		if err := checkExported(mods, path, rest); err != nil {
 			return nil, err
@@ -1593,19 +1586,18 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		}
 		return Name(qualify(path, rest)), nil
 	}
-	if _, ok := m.Defs[t.Name]; ok && !(m.made[t.Name] && LanguageSignature[t.Name]) {
-		if m.ambiguous != nil && m.ambiguous(t.Name) {
-			return nil, m.ambiguity(t.Name)
-		}
-		return Name(m.qualified(t.Name)), nil
-	}
+	_, own := m.Defs[t.Name]
+	own = own && !(m.made[t.Name] && LanguageSignature[t.Name])
 	// A MODULE'S OWN HOST OPERATION IS IN SCOPE INSIDE IT (ADR 0021: a module is one theory, its symbols its
 	// definitions' and its declarations' alike): a target's definition names its sibling FindClose bare
-	if m.member != nil && !bound[t.Name] && m.member(t.Name) && !PlantOwnHostUnbound {
-		if m.ambiguous != nil && m.ambiguous(t.Name) {
-			return nil, m.ambiguity(t.Name)
+	if m.named != nil && (own || !PlantOwnHostUnbound) {
+		if q, err := m.named(t.Name, own); err != nil {
+			return nil, err
+		} else if q != "" {
+			return Name(q), nil
 		}
-		return Name(qualify(m.Path, t.Name)), nil
+	} else if own {
+		return Name(m.qualified(t.Name)), nil
 	}
 	if m.hidden != nil && m.hidden(t.Name) {
 		// the same refusal on a target that holds the name and on one that
@@ -1623,13 +1615,6 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		return &u, nil
 	}
 	return t, nil // a primitive, or free
-}
-
-// ambiguity is the refusal of a bare name a target's module and its root give as two symbols (ADR 0218).
-func (m *Module) ambiguity(n string) error {
-	return fmt.Errorf("a bare %s in %s is given by two scopes on its chain, %s and the target's own %s, so it "+
-		"would mean one silently: write the one meant by its path (theories.md §3.4, ADR 0218)",
-		ShowName(n), m.Path, ShowName(qualify(m.Path, n)), ShowName(n))
 }
 
 // PlantLangSetUnbound refuses a language's set named in a term (TestALanguagesSetIsAStaticArgument).
@@ -1766,18 +1751,27 @@ func sigTypes(sig *Sig) []string {
 	return names
 }
 
+// through is `a.x` read by m's `use` whose alias is a: the module's path and x, ok false where a imports nothing.
+func (m *Module) through(n string) (path, x string, ok bool) {
+	a, x, dotted := strings.Cut(n, ".")
+	path, ok = m.Uses[a]
+	return path, x, ok && dotted // the claim's `result` is no import's, where the module says `use result`
+}
+
+func notImported(n string) error {
+	a, _, _ := strings.Cut(n, ".")
+	return fmt.Errorf("%s is not imported: add `use %s` or `use PATH as %s`", ShowName(a), a, ShowName(a))
+}
+
 // scope is the half of ρ_m every namespace shares: a spelling names a member of
 // m itself, or `alias.x` a member of the module the alias imports.
 func (m *Module) scope(sp string, byPath map[string]*Module) (*Module, string, error) {
-	i := strings.Index(sp, ".")
-	if i < 0 {
+	if !strings.Contains(sp, ".") {
 		return m, sp, nil
 	}
-	alias, local := sp[:i], sp[i+1:]
-	path, ok := m.Uses[alias]
+	path, local, ok := m.through(sp)
 	if !ok {
-		return nil, "", fmt.Errorf("%s is not imported: add `use %s` or `use PATH as %s`",
-			ShowName(alias), alias, ShowName(alias))
+		return nil, "", notImported(sp)
 	}
 	if byPath[path] == nil {
 		return nil, "", fmt.Errorf("%s names module %s, which has no source, so it declares "+
@@ -2654,15 +2648,10 @@ func (m *Module) resolveSetAliases(ty string) string {
 	}
 	var b strings.Builder
 	word := func(w string) string {
-		i := strings.Index(w, ".")
-		if i <= 0 {
-			return w
+		if path, x, ok := m.through(w); ok {
+			return qualify(path, x)
 		}
-		path, ok := m.Uses[w[:i]]
-		if !ok || path == w[:i] {
-			return w
-		}
-		return path + w[i:]
+		return w
 	}
 	start := 0
 	for i := 0; i <= len(ty); i++ {
@@ -2780,9 +2769,9 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 			// max_len through `use llvm/os as los` kept `los.max-len`, a
 			// name nothing defines, and the obligation never reduced
 			// (ADR 0122's readall).
-			if i := strings.Index(t.Name, "."); i > 0 && !bound[t.Name] && !PlantSigAliasUnresolved {
-				if path, ok := m.Uses[t.Name[:i]]; ok {
-					return Name(qualify(path, t.Name[i+1:]))
+			if !bound[t.Name] && !PlantSigAliasUnresolved {
+				if path, x, ok := m.through(t.Name); ok {
+					return Name(qualify(path, x))
 				}
 			}
 			return t

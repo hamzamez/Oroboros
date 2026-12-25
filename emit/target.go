@@ -279,7 +279,7 @@ type Target struct {
 	powerErr error
 
 	// ambiguous are the bare uses two scopes on their chain declare (ADR 0218), each refused naming both
-	ambiguous map[string]string
+	ambiguous map[string]error
 
 	// Misplaced are the fragments found out of their module's package (ADR
 	// 0184), by the module they provide: not read, named where it is unbound.
@@ -2547,9 +2547,6 @@ func (tg *Target) Hides(path, name string) bool {
 	return tg.Members[path][name] && !tg.Interface[path][name]
 }
 
-// Member says the target's module path declares name in its block (a host operation, a definition, a set, a constant).
-func (tg *Target) Member(path, name string) bool { return tg.Members[path][name] }
-
 // Denotes is the symbol a bare name of R_T stands for: the one declaration a stated realization names
 // (`realize release = lang.release` is lang.release), else the name itself, an operator ρ chooses per instance.
 // Two scopes that give one symbol are no ambiguity (ADR 0218).
@@ -4685,14 +4682,14 @@ func (tg *Target) resolveEdges() error {
 				continue
 			}
 			if former {
-				q, ok := tg.resolveIn(moduleOf(sub), i, func(n string) bool { _, ok := tg.Formers[n]; return ok })
-				if !ok {
+				q := tg.named(moduleOf(sub), i, func(n string) bool { _, ok := tg.Formers[n]; return ok })
+				if q == "" {
 					return fmt.Errorf("`axiom %s(…) ⊆ %s(…)`: no set of sets %s is declared", core.ShowSet(sub), core.ShowSet(i), core.ShowSet(i))
 				}
 				tg.Implements[sub][j] = q
 				continue
 			}
-			r := tg.ResolveTypeIn(moduleOf(sub), i)
+			r := tg.setNamed(moduleOf(sub), i)
 			if _, ok := tg.Types[r]; !ok {
 				return fmt.Errorf("`axiom %s ⊆ %s`: no set %s is declared", core.ShowSet(sub), core.ShowSet(i), core.ShowSet(i))
 			}

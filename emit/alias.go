@@ -2,8 +2,8 @@ package emit
 
 import (
 	"fmt"
+	"maps"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -140,73 +140,20 @@ func (tg *Target) unfoldAliases() error {
 				"a type has one definition", n)
 		}
 	}
-	names := make([]string, 0, len(tg.Aliases))
-	for n := range tg.Aliases {
-		names = append(names, n)
+	if err := tg.aliasesEnd(); err != nil {
+		return err
 	}
-	sort.Strings(names) // deterministic diagnostics
-	// δ TO A FIXPOINT, because an alias may be written in terms of another. It
-	// terminates unless the definitions are circular, and a cycle is REFUSED
-	// naming the chain — the same well-founded order theories.md §2 keeps for
-	// definitions, one level up.
-	var expand func(mod, n string, path []string) (string, error)
-	expand = func(mod, n string, path []string) (string, error) {
-		key, ty, ok := tg.alias(mod, n)
-		if !ok {
-			return n, nil
-		}
-		for _, p := range path {
-			if p == key {
-				return "", fmt.Errorf("manifest type %s is defined in terms of itself: %s",
-					key, strings.Join(append(path, key), " -> "))
-			}
-		}
-		var err error
-		out := mapTypeNames(ty, func(m string) string {
-			if err != nil {
-				return m
-			}
-			var e string
-			e, err = expand(moduleOf(key), m, append(path, key))
-			return e
-		})
-		return out, err
-	}
-	for _, n := range names {
-		if _, err := expand(moduleOf(n), baseOf(n), nil); err != nil {
-			return err
-		}
-	}
-	for n, p := range tg.Prims.All() {
-		mod := moduleOf(n)
-		var err error
+	for n, p := range tg.Prims.All() { // each name a set's key: a declaration a companion was given is read in no module
 		inStruct := false
 		sub := func(ty string) string {
-			// a cell of a C type with a layout keeps its name (UnfoldType); and
-			// a parameter whose set is one is `const T*`, the reference to a
-			// fresh copy of its encoding, a cell the host only reads (ADR 0084
-			// P2: `_In_` is a value passed)
-			elem := ty
-			if core.IsCell(ty) {
-				elem = core.CellElem(ty)
+			// a cell of a C type with a layout keeps its name (UnfoldType); and a parameter whose set is one is `const T*`, the reference to a
+			// fresh copy of its encoding, a cell the host only reads (ADR 0084 P2: `_In_` is a value passed); the call passes the copy's bytes or,
+			// under ref(x), its address (ADR 0130; cPrototypes decides which)
+			if tg.Layouts[ty].Fields != nil {
+				inStruct = true
+				return "cell " + ty
 			}
-			if k, _, ok := tg.alias(mod, elem); ok && tg.Layouts[k].Fields != nil {
-				// A bare struct set is a value passed, a fresh copy of the
-				// record's encoding; the call passes the copy's bytes or, under
-				// ref(x), its address (ADR 0130; cPrototypes decides which).
-				if !core.IsCell(ty) {
-					inStruct = true
-				}
-				return "cell " + k
-			}
-			return mapTypeNames(ty, func(m string) string {
-				if err != nil {
-					return m
-				}
-				var e string
-				e, err = expand(mod, m, nil)
-				return e
-			})
+			return tg.UnfoldType("", ty)
 		}
 		// WRITTEN IN LISTS OF ITS OWN: a copy of a loaded target has the loaded one's, which another compile may be reading (sideby-2026-12-23)
 		put := func(l *[]string, i int, v string) {
@@ -231,9 +178,6 @@ func (tg *Target) unfoldAliases() error {
 		if p.Result != "" {
 			p.Result = sub(p.Result)
 		}
-		if err != nil {
-			return err
-		}
 		// A STRUCT C ANSWERS (ADR 0291) is one the call writes, S → T being S → (T's cell → ()) with the cell the caller's: C's own calling convention does it so for a struct of most sizes, and the printer stores the register where it does not.
 		if p.CSym != "" && core.IsCell(p.Result) && !PlantStructAnsweredUnwritten {
 			p.Outs = append(slices.Clip(p.Outs), len(p.Args))
@@ -249,54 +193,32 @@ func (tg *Target) unfoldAliases() error {
 // PlantStructAnsweredUnwritten leaves a struct C answers a result of the call, which no instruction holds (TestACFunctionAnswersAStruct).
 var PlantStructAnsweredUnwritten bool
 
-// alias resolves a type name the way a term name resolves, by the one rule
-// (names.go): the module's own, each enclosing module's, then the bare one
-// (theories.md §3.4).
-func (tg *Target) alias(mod, n string) (string, string, bool) {
-	k, ok := tg.resolveIn(mod, n, func(k string) bool { _, ok := tg.Aliases[k]; return ok })
-	if !ok {
-		// A QUALIFIED NAME THROUGH A `use` of the module or an enclosing one,
-		// `basetsd.SIZE_T` under `use windows/basetsd`, as a term name resolves
-		// (ADR 0073: a set's name denotes a set, and names have one rule).
-		if k, ok = tg.aliasThroughUse(mod, n); !ok {
-			return "", "", false
+// aliasesEnd refuses manifest types in a circle, naming the chain: δ to a fixpoint ends unless the definitions are circular, the well-founded
+// order theories.md §2 keeps for definitions, one level up.
+func (tg *Target) aliasesEnd() error {
+	done := map[string]bool{}
+	var walk func(k string, path []string) error
+	walk = func(k string, path []string) error {
+		if done[k] || tg.Aliases[k] == "" {
+			return nil
 		}
-	}
-	return k, tg.Aliases[k], true
-}
-
-// aliasThroughUse resolves q.X, where q is a `use`'s alias (its path's last
-// segment when it names none) in mod or a module enclosing it, to that path's X.
-func (tg *Target) aliasThroughUse(mod, n string) (string, bool) {
-	return tg.throughUse(mod, n, func(k string) bool { _, ok := tg.Aliases[k]; return ok })
-}
-
-// throughUse resolves q.X through a `use` whose alias is q, in mod or a module
-// enclosing it, to that path's X where has holds of it: one rule for every
-// name of a set (ADR 0073), an alias's and a host type's alike (ADR 0146's
-// handle kinds, `windef.HWND` under `use windows/windef`).
-func (tg *Target) throughUse(mod, n string, has func(string) bool) (string, bool) {
-	q, x := moduleOf(n), baseOf(n)
-	if q == "" {
-		return "", false
-	}
-	for m := mod; ; m = moduleOf(m) {
-		for _, f := range tg.Defs[m] {
-			if f.Kind != "use" {
-				continue
-			}
-			a := f.Alias
-			if a == "" {
-				a = f.Name[strings.LastIndex(f.Name, "/")+1:]
-			}
-			if a == q && has(f.Name+"."+x) {
-				return f.Name + "." + x, true
+		if slices.Contains(path, k) {
+			return fmt.Errorf("manifest type %s is defined in terms of itself: %s", k, strings.Join(append(path, k), " -> "))
+		}
+		for _, n := range TypeNames(tg.Aliases[k]) {
+			if err := walk(n, append(path, k)); err != nil {
+				return err
 			}
 		}
-		if m == "" {
-			return "", false
+		done[k] = true
+		return nil
+	}
+	for _, n := range slices.Sorted(maps.Keys(tg.Aliases)) { // deterministic diagnostics
+		if err := walk(n, nil); err != nil {
+			return err
 		}
 	}
+	return nil
 }
 
 func moduleOf(n string) string {
@@ -338,40 +260,30 @@ func (tg *Target) unfoldSig(name string, sig *core.Sig) {
 	}
 }
 
-// UnfoldType is a set read through the target's manifest sets from module mod:
-// δ to a fixpoint, bounded, the definitions acyclic (unfoldAliases). A set no
-// alias names is itself.
+// UnfoldType is a set as module mod's declarations write it, read through the target's manifest sets: δ to a fixpoint, each definition in its own
+// module, where it is written (minwindef's WPARAM is `basetsd.UINT_PTR` there, whatever module named WPARAM). A set no alias names is its key.
+//
+// A CELL OF A C TYPE WITH A LAYOUT keeps the type's name (llvm.md §6b): the name denotes the record set and selects the layout, and unfolded to its
+// record the layout would be lost. Anywhere else the name unfolds to its set (SetIn).
 func (tg *Target) UnfoldType(mod, ty string) string {
-	if len(tg.Aliases) == 0 {
-		return ty
-	}
-	// A CELL OF A C TYPE WITH A LAYOUT keeps the type's name (llvm.md §6b): the
-	// name denotes the record set and selects the layout, and unfolded to its
-	// record the layout would be lost. Anywhere else the name unfolds to its set.
 	if core.IsCell(ty) {
-		if k, _, ok := tg.alias(mod, core.CellElem(ty)); ok && tg.Layouts[k].Fields != nil {
+		if k := tg.setNamed(mod, core.CellElem(ty)); tg.Layouts[k].Fields != nil {
 			return "cell " + k
 		}
 	}
-	for i := 0; i < 16; i++ {
-		next := mapTypeNames(ty, func(m string) string {
-			// the definition read in its own module, where it is written:
-			// minwindef's WPARAM is `basetsd.UINT_PTR` there
-			if k, def, ok := tg.alias(mod, m); ok {
-				return tg.resolveSet(moduleOf(k), def)
-			}
-			return m
-		})
-		if next == ty {
-			break
-		}
-		ty = next
-	}
-	return ty
+	return tg.SetIn(mod, ty)
 }
 
-// SetIn is a set as module mod's declarations write it, its names their keys.
-func (tg *Target) SetIn(mod, ty string) string { return tg.resolveSet(mod, ty) }
+// SetIn is UnfoldType with every name unfolded, a layout's too.
+func (tg *Target) SetIn(mod, ty string) string {
+	return mapTypeNames(ty, func(n string) string {
+		k := tg.setNamed(mod, n)
+		if def, ok := tg.Aliases[k]; ok {
+			return tg.SetIn("", def) // whose names are keys since resolveTypeNames
+		}
+		return k
+	})
+}
 
 // PlantFormerUnresolved leaves an applied set's constructor unresolved, so a former named bare in its module names nothing
 // (TestATargetsFormerIsAStaticFunction).

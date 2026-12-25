@@ -75,7 +75,9 @@ function frame() { // runs in a frame: the declarations of one module, from the 
 	let state = (S.seed * 2654435761 + from * 40503 + 1) >>> 0;
 	const rand = n => { state ^= state << 13; state >>>= 0; state ^= state >>> 17; state ^= state << 5; state >>>= 0; return state % n };
 	const later = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("LATE")), ms))]);
-	const value = x => later(new AsyncF("return (" + x + "\n)")(), 3000);
+	// one device of WebGPU a frame, and not one a term: Chrome keeps each, and forty of them held 3 GB
+	const DEVICE = "await (await navigator.gpu.requestAdapter()).requestDevice()";
+	const value = x => later(new AsyncF("return (" + x.replaceAll(DEVICE, "await (window.DEVICE ??= (async () => " + DEVICE + ")())") + "\n)")(), 3000);
 	const pool = {}, next = {}, bad = new Set();
 	const isA = (v, set) => { const c = window[set]; return typeof c === "function" ? v instanceof c : typeof v === "object" && v !== null };
 	const bare = s => s.replace(/^browser\./, "");
@@ -99,7 +101,7 @@ function frame() { // runs in a frame: the declarations of one module, from the 
 		case "F64": return ["1", "0", "-1", "0.5", "2", "1e300", "-1e300", "5e-324", "100"];
 		case "js.number": case "number": return ["1", "0", "-1", "0.5", "NaN", "Infinity", "-Infinity", "1e300", "2"];
 		case "Bool": return ["true", "false"];
-		case "Int": case "Word": return ["1", "0", "-1", "9007199254740991"];
+		case "Int": case "Word": return GPU ? ["1", "0", "-1", "256"] : ["1", "0", "-1", "9007199254740991"];
 		case "big": return ["1n", "0n", "-1n", "18446744073709551616n"];
 		case "Any": case "browser.Value": return PLAIN;
 		case "browser.Record": return ['{a: "b"}', "{}", '{"a b": "c"}', '{a: "\\u0100"}'];
@@ -110,7 +112,7 @@ function frame() { // runs in a frame: the declarations of one module, from the 
 		case "()": return ["undefined"];
 		}
 		const r = ends(set);
-		if (r) return ints(r).map(String);
+		if (r) return ints(r).filter(x => !GPU || x <= 256 || x === r[0]).map(String);
 		const vals = S.enums[bare(set)];
 		if (vals) return vals.map(v => JSON.stringify(v));
 		return null;
@@ -193,7 +195,14 @@ function frame() { // runs in a frame: the declarations of one module, from the 
 	const run = d => { let f = compiled.get(d); if (!f) { const args = d.params.map((_, i) => "$a" + i); f = []; for (let k = d.least; k <= args.length; k++) { const body = fill(d, args.slice(0, k)); f[k] = new Function(...args, d.stmt ? body : "return (" + body + ")") } compiled.set(d, f) } return f };
 	// call applies a declaration to terms: the answer or what is thrown, and the text of the call.
 	const conjuncts = w => { let depth = 0, from = 0, out = []; for (let i = 0; i < w.length; i++) { if (w[i] === "(") depth++; else if (w[i] === ")") depth--; else if (!depth && w.startsWith(" && ", i)) { out.push(w.slice(from, i)); from = i + 4 } } return [...out, w.slice(from)] };
+	// GPU says that a declaration of WebGPU is being called: its sizes are drawn up to 256, since the drawing done in software takes what it is asked for, a texture of 65536 by 65536 is 16 GB, and one refused is never heard of again.
+	let GPU = false;
 	async function call(d, deep, which, vary, self) {
+		const was = GPU;
+		GPU = /^GPU/.test(d.name);
+		try { return await calls(d, deep, which, vary, self) } finally { GPU = was }
+	}
+	async function calls(d, deep, which, vary, self) {
 		const es = [], n = d.least + (which ? rand(d.params.length - d.least + 1) : 0);
 		for (let i = 0; i < n; i++) { const e = i === 0 && self ? self : await gen(d.params[i][1], d.params[i][0], deep, vary === undefined ? which : vary === i ? which : 0); if (!e) return null; es.push(e) }
 		const vs = [];

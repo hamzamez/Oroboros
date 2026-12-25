@@ -3,6 +3,7 @@ package emit
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -4648,6 +4649,11 @@ func (tg *Target) checkKept() error {
 func (tg *Target) resolveEdges() error {
 	if PlantEdgesBare {
 		return nil
+	}
+	for _, s := range slices.Sorted(maps.Keys(tg.Memory)) {
+		if !core.IsF64Set(s) && (tg.Types[s] == "" || tg.Types[s] != tg.Types[core.F64Name]) {
+			return fmt.Errorf("`repr %s host …` chooses how a range, a set of floating numbers or the host's own set of them is held, and %s is none", core.ShowSet(s), core.ShowSet(s))
+		}
 	}
 	var subs []string
 	for s := range tg.Implements {

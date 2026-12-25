@@ -172,10 +172,10 @@ export fn main() {
 		"a loop's cell": {keptHead + "export fn main() {\n  loop i = 0 {\n    i < 2 -> again(i + 1)\n    else -> {\n      var n := 0\n" + on("up(n); show(n)") +
 			"    }\n  }\n}\n", "of a scope that runs more than once"},
 		"a buffer": {keptHead + "export fn main() {\n  var t := array { 1, 2 }\n" + on("show(t[0])") + "  t[0] := 5\n}\n",
-			"is a buffer|a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere"},
+			"a `var`, which holds a table: what such a function reads and writes later is a number"},
 		"a lent buffer": {keptHead + "fn make(t ∈ Array(0..9) inout) () where len(t) > 0 {\n" + on("show(t[0])") +
 			"  t[0] := 5\n}\nexport fn main() {\n  var t := array { 1, 2 }\n  make(t)\n}\n",
-			"is a buffer|a callback's state is given a set where it is lent, `s ∈ S inout`, and this one is lent nowhere"},
+			"a `var`, which holds a table: what such a function reads and writes later is a number"},
 		"another kept function's": {keptHead + "export fn main() {\n" + on("\nvar n := 0\n"+on("up(n); show(n)")) + "}\n", "of a scope that runs more than once"},
 		"no stated set":           {keptHead + "export fn main() {\n  var n := 4\n" + on("n := n + 1; show(n)") + "}\n", "the value given `n` is not proven to be in|the claim `main~slot1`"},
 	}

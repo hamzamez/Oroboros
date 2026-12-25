@@ -52,6 +52,9 @@ func TestTimingJudgesWithTheStoreOff(t *testing.T) {
 	if !has(sweepEnv(false), treeCompare) || has(sweepEnv(true), treeCompare) {
 		t.Error("the plain sweep compares resolution on the trees, and -timing's does not")
 	}
+	if !has(sweepEnv(false), hostsRun) || has(sweepEnv(true), hostsRun) {
+		t.Error("the plain sweep runs each function against made-up hosts, and -timing's does not")
+	}
 	if !has(pairEnv, "ORO_NOCACHE=1") {
 		t.Error("a paired compile keeps the instance store")
 	}

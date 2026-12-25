@@ -23,7 +23,7 @@ import (
 //
 // What it does not model it answers with a guess, and from there on it believes no claim is false. A run whose host can find no answer its promises allow is no run.
 
-// hostRuns is how many hosts a function is run against, and hostSteps the statements of a run.
+// hostRuns is how many hosts a function is run against where ORO_RUN gives no number, and hostSteps the statements of a run.
 const (
 	hostRuns  = 24
 	hostSteps = 6000
@@ -99,6 +99,16 @@ type hostRun struct {
 // HostsOn has every function run against made-up hosts as it is compiled; ORO_RUN sets it, and as "judge:FILE" has what each run found written there and nothing refused.
 var HostsOn = os.Getenv("ORO_RUN") != ""
 
+// hosts is how many: ORO_RUN's number, or ORO_HOSTS's beside a judge's file.
+var hosts = func() uint64 {
+	for _, e := range []string{"ORO_RUN", "ORO_HOSTS"} {
+		if n, err := strconv.ParseUint(os.Getenv(e), 10, 16); err == nil && n > 1 {
+			return n
+		}
+	}
+	return hostRuns
+}()
+
 // PlantHostWordUnread judges claims after a promise of the host's that has no reading here, as if it had made none (TestAHostSaysNoMore).
 var PlantHostWordUnread bool
 
@@ -112,7 +122,7 @@ func hostJudged(tg *emit.Target, f *Func, when string) error {
 	}
 	var err error
 	ran := 0
-	for seed := uint64(1); seed <= hostRuns && err == nil; seed++ {
+	for seed := uint64(1); seed <= hosts && err == nil; seed++ {
 		_, r, e := runAgainst(tg, f, seed, when == "proven", nil)
 		if err = e; r {
 			ran++
@@ -199,7 +209,7 @@ func constantsOf(r *Region, yield func(int64)) {
 func (b *Builder) told(params []V, body *Region, near []*big.Int) (out []hostTold) {
 	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body)}
 	typeFunc(b.tg, f, b.decl, b.declared())
-	for seed := uint64(1); seed <= hostRuns; seed++ {
+	for seed := uint64(1); seed <= hosts; seed++ {
 		r, ran, err := runAgainst(b.tg, f, seed, false, near)
 		out = append(out, hostTold{r.told, r.left >= 0, ran && err == nil})
 	}
@@ -316,6 +326,7 @@ func (r *hostRun) thing(v V, key string, g *hostGroup) hval {
 }
 
 func (r *hostRun) make(ty, key string, g *hostGroup, c *rand.Rand) hval {
+	key = brief(key)
 	x := hval{key: key}
 	switch {
 	case ty == "bool":
@@ -363,6 +374,16 @@ func (r *hostRun) number(lo, hi *big.Int, c *rand.Rand) *big.Int {
 	return new(big.Int)
 }
 
+// brief is a key, or the hash of a long one: the key of what is made of a value has that value's in it, and in a loop it would double each round.
+func brief(key string) string {
+	if len(key) <= 96 {
+		return key
+	}
+	h := fnv.New128a()
+	h.Write([]byte(key))
+	return fmt.Sprintf("%.24s…%x", key, h.Sum(nil))
+}
+
 // is says what v is, and of an object how it is: a pure call of the same is answered the same. Two objects that one pure call gave are two, and alike until either is changed.
 func (r *hostRun) is(v hval) string {
 	switch {
@@ -374,11 +395,12 @@ func (r *hostRun) is(v hval) string {
 		}
 		return fmt.Sprintf("%s~%d", v.key, v.obj.times)
 	case v.tab:
-		out := "["
+		var out strings.Builder
+		out.WriteString("[")
 		for _, e := range v.arr {
-			out += r.is(e) + " "
+			out.WriteString(r.is(e) + " ")
 		}
-		return out + v.key + "]"
+		return brief(out.String() + v.key + "]")
 	case v.i != nil:
 		return v.i.String()
 	}

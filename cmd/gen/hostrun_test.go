@@ -51,6 +51,20 @@ func TestAHostSaysNoMore(t *testing.T) {
 		ir.PlantHostKind = false
 		*c.old = false
 	}
+	// what is told outside is the same with statements taken out, and a function's printing is told
+	for _, c := range []struct{ what, body string }{
+		{"a call whose function prints", use + "use go/slices\nexport fn f(n ∈ 0..9) (Int) { ignore(slices.EqualFunc(array { 3, 1 }, array { 3, 1 }, fn(x, y) { ignore(fmt.Println(x)); true })); n }\n"},
+		{"and one that is read", use + "use go/slices\nexport fn f(n ∈ 0..9) (Int) { d = 0.5 * n; ignore(slices.EqualFunc(array { 3, 1 }, array { 3, 1 }, fn(x, y) { x == y })); if slices.EqualFunc(array { 3, 1 }, array { 3, 1 }, fn(x, y) { ignore(fmt.Println(x)); d > 1 }) { 1 } else { 0 } }\n"},
+	} {
+		if err := compile("go", c.body); err != nil {
+			t.Errorf("%s: a right program is stopped: %v", c.what, err)
+		}
+	}
+	ir.PlantLatentEffectUnread = true
+	if err := compile("go", use+"use go/slices\nexport fn f(n ∈ 0..9) (Int) { ignore(slices.EqualFunc(array { 3, 1 }, array { 3, 1 }, fn(x, y) { ignore(fmt.Println(x)); true })); n }\n"); err == nil || !strings.Contains(err.Error(), "with statements taken out") {
+		t.Errorf("a call that prints is taken out, want the run to stop, got %v", err)
+	}
+	ir.PlantLatentEffectUnread = false
 	// what the host promises in words the run has no reading for is not taken as unsaid
 	text, err := os.ReadFile("../../examples/callbacks/once.oro")
 	if err != nil {

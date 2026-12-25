@@ -74,7 +74,7 @@ func sweepEnv(timing bool) []string {
 		// and term resolve to different global names, and the sweep compares its output with the baseline's, so any
 		// difference is the emission step's to see. Off under -timing, which measures the compile alone.
 		// and every compile's states are named and kept (spec/states.md), one that is not a refusal the baseline does not have
-		return append(os.Environ(), treeCompare, statesKept)
+		return append(os.Environ(), treeCompare, statesKept, hostsRun)
 	}
 	return append(os.Environ(), noStore)
 }
@@ -84,6 +84,10 @@ const treeCompare = "ORO_TREECOMPARE=1"
 
 // statesKept has each compile name what its statements read and make, and check the order the passes leave by it.
 const statesKept = "ORO_STATES=1"
+
+// hostsRun has each function of a compile run against eight hosts that promise no more than their declarations say, the second judge of the order of
+// things (spec/states.md §7): one that a run stops is a refusal the baseline does not have. The note on compile time is of a compile with it on.
+const hostsRun = "ORO_RUN=8"
 
 // pairTimer times one compile: the gen binary, the tree it runs in, the source
 // and target. It is a variable so the decision can be tested without a compiler.

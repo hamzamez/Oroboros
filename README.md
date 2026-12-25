@@ -169,7 +169,8 @@ the rules written for each case can go.
    ([states](gauntlet/results/states-2026-12-25.md)): 15 of the 26 known faults are caught by it, 8 only refuse more than they should, and 3 are no question
    of order. It found a wrong answer and a false claim. A claim of a program can no longer be lost unseen, and twelve more wrong answers were found by that
    ([claimends](gauntlet/results/claimends-2026-12-25.md)); loops inside loops are analysed once.
-2. **The old rules go**, one at a time, each deletion asked of an interpreter that keeps the same names.
+2. **The old rules go**, one at a time. Three are gone ([epochs](gauntlet/results/epochs-2026-12-25.md)), and a second judge stands in their place: each function is run against
+   made-up platforms that promise no more than their declarations say. It found two mistakes that no test had.
 3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program.
 4. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,494 functions; and the
    [book](docs/book/README.md)'s findings as they come.

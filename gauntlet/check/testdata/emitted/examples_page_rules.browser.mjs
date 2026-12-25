@@ -3,121 +3,133 @@
 export function genMain() {
 	const v0 = (new CSSStyleSheet());
 	const v1 = [v0];
-	document.adoptedStyleSheets = v1;
-	const v4 = (document.getElementById("rules"));
+	let v2;
+	try { document.adoptedStyleSheets = v1; v2 = null; } catch ($oroE) { v2 = $oroE; }
+	let v3, v4;
+	try { v3 = v0.cssRules; v4 = null; } catch ($oroE) { v3 = null; v4 = $oroE; }
 	if ((v4 === null)) {
-	} else {
-		const v9 = (document.getElementById("rule"));
+		const v9 = (document.getElementById("rules"));
 		if ((v9 === null)) {
 		} else {
-			const v13 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v9));
-			if ((v13 === null)) {
+			const v14 = (document.getElementById("rule"));
+			if ((v14 === null)) {
 			} else {
-				const v18 = (v19) => {
-					const v20 = (v0.cssRules);
-					const v21 = (v20.length);
-					const v22 = (v13.value);
-					let v23, v24;
-					try { v23 = v0.insertRule(v22, v21); v24 = null; } catch ($oroE) { v23 = null; v24 = $oroE; }
-					if ((v24 === null)) {
-						v13.value = "";
-						const v30 = (document.getElementById("why"));
-						if ((v30 === null)) {
-						} else {
-							v30.textContent = "";
-						}
-					} else {
-						const v38 = (document.getElementById("why"));
-						if ((v38 === null)) {
-						} else {
-							const v42 = (String(v24?.message ?? ""));
-							v38.textContent = v42;
-						}
-					}
-					v4.textContent = "";
-					const v46 = (v0.cssRules);
-					const v47 = (v46.length);
-					let v49 = 0;
-					for (;; v49 = (v49 + 1)) {
-						if ((v49 >= v47)) {
-							break;
-						}
-						const v55 = (v46.item(v49));
-						if ((v55 === null)) {
-						} else {
-							const v60 = (document.createElement("li"));
-							const v61 = (v55.cssText);
-							v60.textContent = v61;
-							v4.append(v60);
-						}
-						continue;
-					}
-					return;
-				};
-				v13.addEventListener("change", v18);
-			}
-		}
-		const v70 = (v71) => {
-			const v72 = (v71.target);
-			if ((v72 === null)) {
-			} else {
-				const v76 = (((x) => typeof HTMLLIElement === "function" && x instanceof HTMLLIElement ? x : null)(v72));
-				if ((v76 === null)) {
+				const v18 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v14));
+				if ((v18 === null)) {
 				} else {
-					const v80 = (v76.previousElementSibling);
-					let v82;
-					let v83;
-					if ((v80 === null)) {
-						v82 = 1;
-						v83 = null;
-					} else {
-						v82 = 0;
-						v83 = v80;
-					}
-					let v89 = v82;
-					let v90 = v83;
-					let v91 = 0;
-					for (;; v91 = (v91 + 1)) {
-						if ((v91 >= 4294967295)) {
-							break;
+					const v23 = (v24) => {
+						const v25 = (v3.length);
+						const v26 = (v18.value);
+						let v27, v28;
+						try { v27 = v0.insertRule(v26, v25); v28 = null; } catch ($oroE) { v27 = null; v28 = $oroE; }
+						if ((v28 === null)) {
+							v18.value = "";
+							const v34 = (document.getElementById("why"));
+							if ((v34 === null)) {
+							} else {
+								v34.textContent = "";
+							}
+						} else {
+							const v42 = (document.getElementById("why"));
+							if ((v42 === null)) {
+							} else {
+								const v46 = (String(v28?.message ?? ""));
+								v42.textContent = v46;
+							}
 						}
-						if ((v89 === 1)) {
-							break;
-						}
-						const v100 = (v90.previousElementSibling);
-						if ((v100 === null)) {
-							v89 = 1;
-							v90 = null;
+						v9.textContent = "";
+						const v50 = (v3.length);
+						let v52 = 0;
+						for (;; v52 = (v52 + 1)) {
+							if ((v52 >= v50)) {
+								break;
+							}
+							const v58 = (v3.item(v52));
+							if ((v58 === null)) {
+							} else {
+								const v63 = (document.createElement("li"));
+								const v64 = (v58.cssText);
+								v63.textContent = v64;
+								v9.append(v63);
+							}
 							continue;
 						}
-						v89 = 0;
-						v90 = v100;
-						continue;
-					}
-					v0.deleteRule(v91);
-					v4.textContent = "";
-					const v110 = (v0.cssRules);
-					const v111 = (v110.length);
-					let v113 = 0;
-					for (;; v113 = (v113 + 1)) {
-						if ((v113 >= v111)) {
-							break;
-						}
-						const v119 = (v110.item(v113));
-						if ((v119 === null)) {
-						} else {
-							const v124 = (document.createElement("li"));
-							const v125 = (v119.cssText);
-							v124.textContent = v125;
-							v4.append(v124);
-						}
-						continue;
-					}
+						return;
+					};
+					v18.addEventListener("change", v23);
 				}
 			}
-			return;
-		};
-		v4.addEventListener("click", v70);
+			const v73 = (v74) => {
+				const v75 = (v74.target);
+				if ((v75 === null)) {
+				} else {
+					const v79 = (((x) => typeof HTMLLIElement === "function" && x instanceof HTMLLIElement ? x : null)(v75));
+					if ((v79 === null)) {
+					} else {
+						const v83 = (v79.previousElementSibling);
+						let v85;
+						let v86;
+						if ((v83 === null)) {
+							v85 = 1;
+							v86 = null;
+						} else {
+							v85 = 0;
+							v86 = v83;
+						}
+						let v92 = v85;
+						let v93 = v86;
+						let v94 = 0;
+						for (;; v94 = (v94 + 1)) {
+							if ((v94 >= 4294967295)) {
+								break;
+							}
+							if ((v92 === 1)) {
+								break;
+							}
+							const v103 = (v93.previousElementSibling);
+							if ((v103 === null)) {
+								v92 = 1;
+								v93 = null;
+								continue;
+							}
+							v92 = 0;
+							v93 = v103;
+							continue;
+						}
+						let v110;
+						try { v0.deleteRule(v94); v110 = null; } catch ($oroE) { v110 = $oroE; }
+						if ((v110 === null)) {
+						} else {
+							const v115 = (document.getElementById("why"));
+							if ((v115 === null)) {
+							} else {
+								const v119 = (String(v110?.message ?? ""));
+								v115.textContent = v119;
+							}
+						}
+						v9.textContent = "";
+						const v123 = (v3.length);
+						let v125 = 0;
+						for (;; v125 = (v125 + 1)) {
+							if ((v125 >= v123)) {
+								break;
+							}
+							const v131 = (v3.item(v125));
+							if ((v131 === null)) {
+							} else {
+								const v136 = (document.createElement("li"));
+								const v137 = (v131.cssText);
+								v136.textContent = v137;
+								v9.append(v136);
+							}
+							continue;
+						}
+					}
+				}
+				return;
+			};
+			v9.addEventListener("click", v73);
+		}
 	}
 	return;
 }

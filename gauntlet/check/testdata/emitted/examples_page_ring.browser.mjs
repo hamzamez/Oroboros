@@ -113,13 +113,16 @@ export function genMain() {
 								} else {
 									const v196 = (v192.cx);
 									const v197 = (v196.baseVal);
-									v197.value = 50;
+									let v199;
+									try { v197.value = 50; v199 = null; } catch ($oroE) { v199 = $oroE; }
 									const v200 = (v192.cy);
 									const v201 = (v200.baseVal);
-									v201.value = 50;
+									let v203;
+									try { v201.value = 50; v203 = null; } catch ($oroE) { v203 = $oroE; }
 									const v204 = (v192.r);
 									const v205 = (v204.baseVal);
-									v205.value = 40;
+									let v207;
+									try { v205.value = 40; v207 = null; } catch ($oroE) { v207 = $oroE; }
 								}
 								let v210;
 								try { v188.setAttribute("pathLength", (String(v44))); v210 = null; } catch ($oroE) { v210 = $oroE; }

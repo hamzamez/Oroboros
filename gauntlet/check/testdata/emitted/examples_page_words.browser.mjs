@@ -91,62 +91,89 @@ export function genMain() {
 									v87 = 0;
 									break;
 								}
-								const v97 = (v80.substringData(v88, v56));
-								if ((((v97.toLowerCase()) === v54))) {
-									v86 = 0;
-									v87 = v88;
-									break;
+								let v97, v98;
+								try { v97 = v80.substringData(v88, v56); v98 = null; } catch ($oroE) { v97 = null; v98 = $oroE; }
+								const v99 = (v98 === null);
+								let v100;
+								if (v99) {
+									v100 = v97;
+								} else {
+									v100 = null;
 								}
-								continue;
+								if (v99) {
+									if ((((v100.toLowerCase()) === v54))) {
+										v86 = 0;
+										v87 = v88;
+										break;
+									}
+									continue;
+								}
+								v86 = 1;
+								v87 = 0;
+								break;
 							}
 							if ((v86 === 1)) {
 								continue;
 							}
-							const v107 = (document.createRange());
-							v107.setStart(v80, v87);
-							v107.setEnd(v80, (v87 + v56));
-							const v112 = (document.createElement("mark"));
-							let v113;
-							try { v107.surroundContents(v112); v113 = null; } catch ($oroE) { v113 = $oroE; }
-							if ((!(v113 === null))) {
+							const v115 = (document.createRange());
+							const v117 = (document.createElement("mark"));
+							let v118;
+							try { v115.setStart(v80, v87); v118 = null; } catch ($oroE) { v118 = $oroE; }
+							let v120;
+							if ((v118 === null)) {
+								let v123;
+								try { v115.setEnd(v80, (v87 + v56)); v123 = null; } catch ($oroE) { v123 = $oroE; }
+								let v125;
+								if ((v123 === null)) {
+									let v127;
+									try { v115.surroundContents(v117); v127 = null; } catch ($oroE) { v127 = $oroE; }
+									v125 = ((v127 === null) ? 0 : 1);
+								} else {
+									v125 = 1;
+								}
+								v120 = v125;
+							} else {
+								v120 = 1;
+							}
+							if ((v120 === 1)) {
 								break;
 							}
-							const v120 = (v112.lastChild);
-							if ((v120 === null)) {
+							const v140 = (v117.lastChild);
+							if ((v140 === null)) {
 							} else {
-								v58.currentNode = v120;
+								v58.currentNode = v140;
 							}
 							v67 = (v67 + 1);
 							continue;
 						}
 						v61 = v67;
 					}
-					const v129 = ((v61 === 0) ? "" : (String(v61)));
-					const v135 = (document.getElementById("count"));
-					if ((v135 === null)) {
+					const v149 = ((v61 === 0) ? "" : (String(v61)));
+					const v155 = (document.getElementById("count"));
+					if ((v155 === null)) {
 					} else {
-						v135.textContent = v129;
+						v155.textContent = v149;
 					}
-					let v141, v142;
-					try { v141 = v4.querySelector("mark"); v142 = null; } catch ($oroE) { v141 = null; v142 = $oroE; }
-					let v144;
-					let v145;
-					if ((v142 === null)) {
-						const v146 = (v141 === null);
-						let v147;
-						if (v146) {
-							v147 = null;
+					let v161, v162;
+					try { v161 = v4.querySelector("mark"); v162 = null; } catch ($oroE) { v161 = null; v162 = $oroE; }
+					let v164;
+					let v165;
+					if ((v162 === null)) {
+						const v166 = (v161 === null);
+						let v167;
+						if (v166) {
+							v167 = null;
 						} else {
-							v147 = v141;
+							v167 = v161;
 						}
-						v144 = v147;
-						v145 = (!v146);
+						v164 = v167;
+						v165 = (!v166);
 					} else {
-						v144 = null;
-						v145 = false;
+						v164 = null;
+						v165 = false;
 					}
-					if (v145) {
-						v144.scrollIntoView();
+					if (v165) {
+						v164.scrollIntoView();
 					}
 					return;
 				};

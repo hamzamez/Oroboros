@@ -71,8 +71,11 @@ export function genMain() {
 								const v107 = (v17.readyState);
 								if ((v107 === 1)) {
 									const v111 = (v103.value);
-									v17.send(v111);
-									v103.value = "";
+									let v112;
+									try { v17.send(v111); v112 = null; } catch ($oroE) { v112 = $oroE; }
+									if ((v112 === null)) {
+										v103.value = "";
+									}
 								}
 							}
 						}
@@ -82,19 +85,19 @@ export function genMain() {
 				}
 			}
 		} else {
-			const v120 = (String(v18?.name ?? ""));
-			const v123 = ("no room: " + (v120.toWellFormed()));
-			const v125 = (document.getElementById("state"));
-			if ((v125 === null)) {
+			const v123 = (String(v18?.name ?? ""));
+			const v126 = ("no room: " + (v123.toWellFormed()));
+			const v128 = (document.getElementById("state"));
+			if ((v128 === null)) {
 			} else {
-				v125.textContent = v123;
+				v128.textContent = v126;
 			}
 		}
 		return;
 	};
 	v2.addEventListener("join", v4);
-	const v133 = (new Event("join"));
-	(v2.dispatchEvent(v133));
+	const v136 = (new Event("join"));
+	(v2.dispatchEvent(v136));
 	return;
 }
 

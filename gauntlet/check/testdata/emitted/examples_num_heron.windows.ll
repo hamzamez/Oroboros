@@ -38,7 +38,7 @@ entry:
   br i1 %v16, label %.then8, label %.else9
 .then8:
   %v19 = add nuw nsw i64 %v11, 1
-  %v20 = call double @"root~3ea5f2e49a"(i64 %v19)
+  %v20 = call double @"root~adca9f6a0b"(i64 %v19)
   %v22 = add nuw nsw i64 %v11, 1
   %v24 = add nuw nsw i64 %v11, 1
   %v25 = fmul double %v20, %v20
@@ -75,7 +75,7 @@ entry:
   br i1 %v50, label %.then35, label %.else36
 .then35:
   %v53 = add nuw nsw i64 %v11, 1
-  %v54 = call i1 @"near~9e87844f6a"(double %v20, i64 %v53)
+  %v54 = call i1 @"near~90bb66c3c9"(double %v20, i64 %v53)
   store i1 %v54, ptr %.s40
   br label %.join37
 .else36:
@@ -1636,7 +1636,7 @@ entry:
   ret ptr %v7
 }
 
-define internal i1 @"near~9e87844f6a"(double %v0, i64 range(i64 1, 101) %v1) #0 {
+define internal i1 @"near~90bb66c3c9"(double %v0, i64 range(i64 1, 101) %v1) #0 {
 entry:
   %.s12 = alloca i1
   %v2 = fmul double %v0, %v0
@@ -1659,7 +1659,7 @@ entry:
   ret i1 %v9
 }
 
-define internal double @"root~3ea5f2e49a"(i64 range(i64 1, 101) %v0) #0 {
+define internal double @"root~adca9f6a0b"(i64 range(i64 1, 101) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca double

@@ -46,8 +46,11 @@ export function genMain() {
 				}
 				return;
 			};
-			const v73 = (new IntersectionObserver(v15, v12));
-			v73.observe(v8);
+			let v73, v74;
+			try { v73 = new IntersectionObserver(v15, v12); v74 = null; } catch ($oroE) { v73 = null; v74 = $oroE; }
+			if ((v74 === null)) {
+				v73.observe(v8);
+			}
 		}
 	}
 	return;

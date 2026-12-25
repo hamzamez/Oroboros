@@ -51,82 +51,97 @@ export function genMain() {
 							v82.textContent = "this browser records nothing";
 						}
 					} else {
-						const v87 = (v5.captureStream(25));
-						const v88 = (({}));
-						v88.mimeType = v67;
-						let v90, v91;
-						try { v90 = new MediaRecorder(v87, v88); v91 = null; } catch ($oroE) { v90 = null; v91 = $oroE; }
-						if ((v91 === null)) {
-							const v93 = (v94) => {
-								const v95 = (v94.data);
-								const v96 = (URL.createObjectURL(v95));
-								const v103 = (((String((v95.size))) + " bytes of ") + ((v95.type).toWellFormed()));
-								const v105 = (document.getElementById("state"));
-								if ((v105 === null)) {
+						let v87, v88;
+						try { v87 = v5.captureStream(25); v88 = null; } catch ($oroE) { v87 = null; v88 = $oroE; }
+						let v90;
+						let v91;
+						if ((v88 === null)) {
+							const v92 = (({}));
+							v92.mimeType = v67;
+							let v94, v95;
+							try { v94 = new MediaRecorder(v87, v92); v95 = null; } catch ($oroE) { v94 = null; v95 = $oroE; }
+							if ((v95 === null)) {
+								v90 = 0;
+								v91 = v94;
+							} else {
+								v90 = 1;
+								v91 = null;
+							}
+						} else {
+							v90 = 1;
+							v91 = null;
+						}
+						if ((v90 === 1)) {
+							const v106 = (document.getElementById("state"));
+							if ((v106 === null)) {
+							} else {
+								v106.textContent = "this browser records nothing";
+							}
+						} else {
+							const v111 = (v112) => {
+								const v113 = (v112.data);
+								const v114 = (URL.createObjectURL(v113));
+								const v121 = (((String((v113.size))) + " bytes of ") + ((v113.type).toWellFormed()));
+								const v123 = (document.getElementById("state"));
+								if ((v123 === null)) {
 								} else {
-									v105.textContent = v103;
+									v123.textContent = v121;
 								}
-								const v109 = (document.getElementById("film"));
-								if ((v109 === null)) {
+								const v127 = (document.getElementById("film"));
+								if ((v127 === null)) {
 								} else {
-									const v111 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v109));
-									if ((v111 === null)) {
+									const v129 = (((x) => typeof HTMLMediaElement === "function" && x instanceof HTMLMediaElement ? x : null)(v127));
+									if ((v129 === null)) {
 									} else {
-										v111.src = v96;
+										v129.src = v114;
 									}
 								}
-								const v115 = (document.getElementById("keep"));
-								if ((v115 === null)) {
+								const v133 = (document.getElementById("keep"));
+								if ((v133 === null)) {
 								} else {
-									const v117 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v115));
-									if ((v117 === null)) {
+									const v135 = (((x) => typeof HTMLAnchorElement === "function" && x instanceof HTMLAnchorElement ? x : null)(v133));
+									if ((v135 === null)) {
 									} else {
-										v117.href = v96;
+										v135.href = v114;
 									}
 								}
 								return;
 							};
-							v90.ondataavailable = v93;
-							const v123 = (document.getElementById("record"));
-							if ((v123 === null)) {
+							v91.ondataavailable = v111;
+							const v141 = (document.getElementById("record"));
+							if ((v141 === null)) {
 							} else {
-								const v126 = (v127) => {
-									const v128 = (v90.state);
-									if (((v128 === ("recording")))) {
-										v90.stop();
-										const v133 = (document.getElementById("record"));
-										if ((v133 === null)) {
+								const v144 = (v145) => {
+									const v146 = (v91.state);
+									if (((v146 === ("recording")))) {
+										v91.stop();
+										const v151 = (document.getElementById("record"));
+										if ((v151 === null)) {
 										} else {
-											v133.textContent = "Record";
+											v151.textContent = "Record";
 										}
 									} else {
-										let v137;
-										try { v90.start(); v137 = null; } catch ($oroE) { v137 = $oroE; }
-										if ((v137 === null)) {
-											const v140 = (document.getElementById("record"));
-											if ((v140 === null)) {
+										let v155;
+										try { v91.start(); v155 = null; } catch ($oroE) { v155 = $oroE; }
+										if ((v155 === null)) {
+											const v158 = (document.getElementById("record"));
+											if ((v158 === null)) {
 											} else {
-												v140.textContent = "Stop";
+												v158.textContent = "Stop";
 											}
 										} else {
-											const v144 = (String(v137?.name ?? ""));
-											const v147 = ("nothing to record: " + (v144.toWellFormed()));
-											const v149 = (document.getElementById("state"));
-											if ((v149 === null)) {
+											const v162 = (String(v155?.name ?? ""));
+											const v165 = ("nothing to record: " + (v162.toWellFormed()));
+											const v167 = (document.getElementById("state"));
+											if ((v167 === null)) {
 											} else {
-												v149.textContent = v147;
+												v167.textContent = v165;
 											}
 										}
 									}
 									return;
 								};
-								v123.addEventListener("click", v126);
-							}
-						} else {
-							const v155 = (document.getElementById("state"));
-							if ((v155 === null)) {
-							} else {
-								v155.textContent = "this browser records nothing";
+								v141.addEventListener("click", v144);
 							}
 						}
 					}

@@ -75,62 +75,94 @@ export function genMain() {
 						if ((v74 === 1)) {
 						} else {
 							const v108 = (v43.getPreferredCanvasFormat());
-							const v109 = (({ device: v70, format: v108 }));
-							v75.configure(v109);
-							const v112 = (({ code: "@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1) * 4 - 1, f32(i >> 1) * 4 - 1, 0, 1); }@fragment fn colour(@builtin(position) at: vec4f) -> @location(0) vec4f { return select(vec4f(0, 0, 0, 1), vec4f(1, 0.6, 0, 1), distance(at.xy, vec2f(32, 32)) < 24); }" }));
-							const v113 = (v70.createShaderModule(v112));
-							const v114 = [];
-							const v115 = (({ bindGroupLayouts: v114 }));
-							const v116 = (v70.createPipelineLayout(v115));
-							const v117 = (({ module: v113 }));
-							const v118 = (({ vertex: v117, layout: v116 }));
-							const v119 = (({ format: v108 }));
-							const v120 = [v119];
-							const v121 = (({ targets: v120, module: v113 }));
-							v118.fragment = v121;
-							const v123 = (v70.createCommandEncoder());
-							const v124 = (v75.getCurrentTexture());
-							const v127 = (({ view: v124, loadOp: ("clear"), storeOp: ("store") }));
-							const v128 = [v127];
-							const v129 = (({ colorAttachments: v128 }));
-							const v130 = (v123.beginRenderPass(v129));
-							const v131 = (v70.createRenderPipeline(v118));
-							v130.setPipeline(v131);
-							v130.draw(3);
-							v130.end();
-							const v136 = (v70.queue);
-							const v137 = (v123.finish());
-							const v138 = [v137];
-							v136.submit(v138);
-							const v141 = (document.getElementById("why"));
-							if ((v141 === null)) {
+							const v110 = (({ code: "@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1) * 4 - 1, f32(i >> 1) * 4 - 1, 0, 1); }@fragment fn colour(@builtin(position) at: vec4f) -> @location(0) vec4f { return select(vec4f(0, 0, 0, 1), vec4f(1, 0.6, 0, 1), distance(at.xy, vec2f(32, 32)) < 24); }" }));
+							const v111 = (v70.createShaderModule(v110));
+							const v112 = [];
+							const v113 = (({ bindGroupLayouts: v112 }));
+							const v114 = (v70.createPipelineLayout(v113));
+							const v115 = (({ module: v111 }));
+							const v116 = (({ vertex: v115, layout: v114 }));
+							const v117 = (({ format: v108 }));
+							const v118 = [v117];
+							const v119 = (({ targets: v118, module: v111 }));
+							v116.fragment = v119;
+							const v121 = (({ device: v70, format: v108 }));
+							let v122;
+							try { v75.configure(v121); v122 = null; } catch ($oroE) { v122 = $oroE; }
+							let v124;
+							let v125;
+							if ((v122 === null)) {
+								let v127, v128;
+								try { v127 = v70.createRenderPipeline(v116); v128 = null; } catch ($oroE) { v127 = null; v128 = $oroE; }
+								if ((v128 === null)) {
+									let v131, v132;
+									try { v131 = v75.getCurrentTexture(); v132 = null; } catch ($oroE) { v131 = null; v132 = $oroE; }
+									if ((v132 === null)) {
+										const v135 = (v70.createCommandEncoder());
+										const v138 = (({ view: v131, loadOp: ("clear"), storeOp: ("store") }));
+										const v139 = [v138];
+										const v140 = (({ colorAttachments: v139 }));
+										const v141 = (v135.beginRenderPass(v140));
+										v141.setPipeline(v127);
+										v141.draw(3);
+										v141.end();
+										const v146 = (v70.queue);
+										const v147 = (v135.finish());
+										const v148 = [v147];
+										v146.submit(v148);
+										v124 = 0;
+										v125 = null;
+									} else {
+										v124 = 1;
+										v125 = v132;
+									}
+								} else {
+									v124 = 1;
+									v125 = v128;
+								}
 							} else {
-								v141.textContent = "drawn";
+								v124 = 1;
+								v125 = v122;
+							}
+							if ((v124 === 1)) {
+								const v161 = (String(v125?.message ?? ""));
+								const v162 = (v161.toWellFormed());
+								const v164 = (document.getElementById("why"));
+								if ((v164 === null)) {
+								} else {
+									v164.textContent = v162;
+								}
+							} else {
+								const v171 = (document.getElementById("why"));
+								if ((v171 === null)) {
+								} else {
+									v171.textContent = "drawn";
+								}
 							}
 						}
 						return;
 					};
-					const v148 = (v149) => {
-						const v151 = (document.getElementById("why"));
-						if ((v151 === null)) {
+					const v178 = (v179) => {
+						const v181 = (document.getElementById("why"));
+						if ((v181 === null)) {
 						} else {
-							v151.textContent = "no device";
+							v181.textContent = "no device";
 						}
 						return;
 					};
-					v68.then(v69, v148);
+					v68.then(v69, v178);
 				}
 				return;
 			};
-			const v160 = (v161) => {
-				const v163 = (document.getElementById("why"));
-				if ((v163 === null)) {
+			const v190 = (v191) => {
+				const v193 = (document.getElementById("why"));
+				if ((v193 === null)) {
 				} else {
-					v163.textContent = "no adapter";
+					v193.textContent = "no adapter";
 				}
 				return;
 			};
-			v54.then(v55, v160);
+			v54.then(v55, v190);
 		}
 	}
 	return;

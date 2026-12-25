@@ -143,69 +143,72 @@ export function genMain() {
 			const v264 = (document.title);
 			const v265 = (({}));
 			v265.title = v264;
-			const v267 = (new MediaMetadata(v265));
-			v263.metadata = v267;
-			const v270 = (v271) => {
-				const v272 = (v6.play());
-				const v273 = (v274) => {
-					const v276 = (document.getElementById("why"));
-					if ((v276 === null)) {
+			let v267, v268;
+			try { v267 = new MediaMetadata(v265); v268 = null; } catch ($oroE) { v267 = null; v268 = $oroE; }
+			if ((v268 === null)) {
+				v263.metadata = v267;
+			}
+			const v274 = (v275) => {
+				const v276 = (v6.play());
+				const v277 = (v278) => {
+					const v280 = (document.getElementById("why"));
+					if ((v280 === null)) {
 					} else {
-						v276.textContent = "";
+						v280.textContent = "";
 					}
 					return;
 				};
-				const v283 = (v284) => {
-					const v285 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v284));
-					if ((v285 === null)) {
+				const v287 = (v288) => {
+					const v289 = (((x) => typeof Error === "function" && x instanceof Error ? x : null)(v288));
+					if ((v289 === null)) {
 					} else {
-						const v289 = (String(v285?.name ?? ""));
-						if (((v289 === "NotAllowedError"))) {
-							const v293 = (document.getElementById("why"));
-							if ((v293 === null)) {
+						const v293 = (String(v289?.name ?? ""));
+						if (((v293 === "NotAllowedError"))) {
+							const v297 = (document.getElementById("why"));
+							if ((v297 === null)) {
 							} else {
-								v293.textContent = "press the button to hear it";
+								v297.textContent = "press the button to hear it";
 							}
 						}
 					}
 					return;
 				};
-				v272.then(v273, v283);
+				v276.then(v277, v287);
 				return;
 			};
-			let v302;
-			try { v263.setActionHandler(("play"), v270); v302 = null; } catch ($oroE) { v302 = $oroE; }
-			const v304 = (v305) => {
+			let v306;
+			try { v263.setActionHandler(("play"), v274); v306 = null; } catch ($oroE) { v306 = $oroE; }
+			const v308 = (v309) => {
 				v6.pause();
 				return;
 			};
-			let v308;
-			try { v263.setActionHandler(("pause"), v304); v308 = null; } catch ($oroE) { v308 = $oroE; }
-			const v309 = (v6.currentTime);
-			const v311 = (Math.floor((v309 + 0)));
-			let v313;
-			if ((Number.isSafeInteger(v311))) {
-				const v314 = (v311 + 0);
-				const v317 = ((v314 < 0) ? "-" : ((((String(((Math.trunc(v314 / 60) + 0)))) + ":") + (((((v314 % 60) + 0)) < 10) ? "0" : "")) + (String((((v314 % 60) + 0))))));
-				v313 = v317;
+			let v312;
+			try { v263.setActionHandler(("pause"), v308); v312 = null; } catch ($oroE) { v312 = $oroE; }
+			const v313 = (v6.currentTime);
+			const v315 = (Math.floor((v313 + 0)));
+			let v317;
+			if ((Number.isSafeInteger(v315))) {
+				const v318 = (v315 + 0);
+				const v321 = ((v318 < 0) ? "-" : ((((String(((Math.trunc(v318 / 60) + 0)))) + ":") + (((((v318 % 60) + 0)) < 10) ? "0" : "")) + (String((((v318 % 60) + 0))))));
+				v317 = v321;
 			} else {
-				v313 = "-";
+				v317 = "-";
 			}
-			const v343 = (v6.duration);
-			const v344 = (Math.floor(v343));
-			let v346;
-			if ((Number.isSafeInteger(v344))) {
-				const v347 = (v344 + 0);
-				const v350 = ((v347 < 0) ? "-" : ((((String(((Math.trunc(v347 / 60) + 0)))) + ":") + (((((v347 % 60) + 0)) < 10) ? "0" : "")) + (String((((v347 % 60) + 0))))));
-				v346 = v350;
+			const v347 = (v6.duration);
+			const v348 = (Math.floor(v347));
+			let v350;
+			if ((Number.isSafeInteger(v348))) {
+				const v351 = (v348 + 0);
+				const v354 = ((v351 < 0) ? "-" : ((((String(((Math.trunc(v351 / 60) + 0)))) + ":") + (((((v351 % 60) + 0)) < 10) ? "0" : "")) + (String((((v351 % 60) + 0))))));
+				v350 = v354;
 			} else {
-				v346 = "-";
+				v350 = "-";
 			}
-			const v374 = ((v313 + " of ") + v346);
-			const v376 = (document.getElementById("time"));
-			if ((v376 === null)) {
+			const v378 = ((v317 + " of ") + v350);
+			const v380 = (document.getElementById("time"));
+			if ((v380 === null)) {
 			} else {
-				v376.textContent = v374;
+				v380.textContent = v378;
 			}
 		}
 	}

@@ -94,7 +94,7 @@ entry:
   %.s75 = alloca i64
   %.st86 = alloca [40 x i8], align 4
   %.st117 = alloca [40 x i8], align 4
-  %.st157 = alloca [40 x i8], align 4
+  %.st158 = alloca [40 x i8], align 4
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = call ptr @CreateCompatibleDC(ptr %v0)
   %v2 = icmp eq ptr %v1, null
@@ -323,58 +323,61 @@ entry:
   %.c149 = trunc i64 13369376 to i32
   %.c150 = call i32 @StretchDIBits(ptr %v1, i32 %.c139, i32 %.c140, i32 %.c141, i32 %.c142, i32 %.c143, i32 %.c144, i32 %.c145, i32 %.c146, ptr %.c147, ptr %v148, i32 %.c148, i32 %.c149)
   %v159 = sext i32 %.c150 to i64
-  %v160 = call i64 @"told~f79ffbc66b"(i64 %v159)
-  br i1 %v134, label %.then152, label %.else153
-.then152:
-  br label %.join154
-.else153:
-  %v163 = call i64 @"windows/windowsx.SelectBitmap~3a8642f259"(ptr %v135, ptr %v1)
-  br label %.join154
-.join154:
-  %v166 = call ptr @"lang.reuse_fit~8c53f122e1"(i64 %v100, ptr %v99)
-  store i64 3072, ptr %v166
-  store [40 x i8] zeroinitializer, ptr %.st157, align 4
-  %.f158 = getelementptr i8, ptr %.st157, i64 0
-  store i32 40, ptr %.f158, align 4
-  %.c159 = trunc i64 32 to i16
-  %.f160 = getelementptr i8, ptr %.st157, i64 14
-  store i16 %.c159, ptr %.f160, align 2
-  %.c161 = trunc i64 0 to i32
-  %.f162 = getelementptr i8, ptr %.st157, i64 36
-  store i32 %.c161, ptr %.f162, align 4
-  %.c163 = trunc i64 0 to i32
-  %.f164 = getelementptr i8, ptr %.st157, i64 32
-  store i32 %.c163, ptr %.f164, align 4
-  %.c165 = trunc i64 0 to i32
-  %.f166 = getelementptr i8, ptr %.st157, i64 16
-  store i32 %.c165, ptr %.f166, align 4
-  %.c167 = trunc i64 24 to i32
-  %.f168 = getelementptr i8, ptr %.st157, i64 8
-  store i32 %.c167, ptr %.f168, align 4
-  %.c169 = trunc i64 1 to i16
-  %.f170 = getelementptr i8, ptr %.st157, i64 12
-  store i16 %.c169, ptr %.f170, align 4
-  %.c171 = trunc i64 0 to i32
-  %.f172 = getelementptr i8, ptr %.st157, i64 20
-  store i32 %.c171, ptr %.f172, align 4
-  %.c173 = trunc i64 32 to i32
-  %.f174 = getelementptr i8, ptr %.st157, i64 4
-  store i32 %.c173, ptr %.f174, align 4
-  %.c175 = trunc i64 0 to i32
-  %.f176 = getelementptr i8, ptr %.st157, i64 24
-  store i32 %.c175, ptr %.f176, align 4
-  %.c177 = trunc i64 0 to i32
-  %.f178 = getelementptr i8, ptr %.st157, i64 28
-  store i32 %.c177, ptr %.f178, align 4
-  %v180 = getelementptr i8, ptr %.st157, i64 0
-  %.c179 = trunc i64 0 to i32
-  %.c180 = trunc i64 24 to i32
-  %.c181 = getelementptr inbounds i8, ptr %v166, i64 8
-  %.c182 = trunc i64 0 to i32
-  %.c183 = call i32 @GetDIBits(ptr %v1, ptr %v61, i32 %.c179, i32 %.c180, ptr %.c181, ptr %v180, i32 %.c182)
-  %v184 = sext i32 %.c183 to i64
-  %v195 = call i64 @"told~343bc9ac86"(i64 %v184)
-  %v196 = call i64 @"colors~b3f2827398"(ptr %v166)
+  %v160 = getelementptr i8, ptr %v90, i64 0
+  %v161 = load i64, ptr %v90
+  %v163 = call i64 @"lang.release~8d66537008"(i64 %v161, ptr %v160)
+  %v164 = call i64 @"told~f79ffbc66b"(i64 %v159)
+  br i1 %v134, label %.then153, label %.else154
+.then153:
+  br label %.join155
+.else154:
+  %v167 = call i64 @"windows/windowsx.SelectBitmap~3a8642f259"(ptr %v135, ptr %v1)
+  br label %.join155
+.join155:
+  %v170 = call ptr @"lang.reuse_fit~8c53f122e1"(i64 %v100, ptr %v99)
+  store i64 3072, ptr %v170
+  store [40 x i8] zeroinitializer, ptr %.st158, align 4
+  %.f159 = getelementptr i8, ptr %.st158, i64 0
+  store i32 40, ptr %.f159, align 4
+  %.c160 = trunc i64 32 to i16
+  %.f161 = getelementptr i8, ptr %.st158, i64 14
+  store i16 %.c160, ptr %.f161, align 2
+  %.c162 = trunc i64 0 to i32
+  %.f163 = getelementptr i8, ptr %.st158, i64 36
+  store i32 %.c162, ptr %.f163, align 4
+  %.c164 = trunc i64 0 to i32
+  %.f165 = getelementptr i8, ptr %.st158, i64 32
+  store i32 %.c164, ptr %.f165, align 4
+  %.c166 = trunc i64 0 to i32
+  %.f167 = getelementptr i8, ptr %.st158, i64 16
+  store i32 %.c166, ptr %.f167, align 4
+  %.c168 = trunc i64 24 to i32
+  %.f169 = getelementptr i8, ptr %.st158, i64 8
+  store i32 %.c168, ptr %.f169, align 4
+  %.c170 = trunc i64 1 to i16
+  %.f171 = getelementptr i8, ptr %.st158, i64 12
+  store i16 %.c170, ptr %.f171, align 4
+  %.c172 = trunc i64 0 to i32
+  %.f173 = getelementptr i8, ptr %.st158, i64 20
+  store i32 %.c172, ptr %.f173, align 4
+  %.c174 = trunc i64 32 to i32
+  %.f175 = getelementptr i8, ptr %.st158, i64 4
+  store i32 %.c174, ptr %.f175, align 4
+  %.c176 = trunc i64 0 to i32
+  %.f177 = getelementptr i8, ptr %.st158, i64 24
+  store i32 %.c176, ptr %.f177, align 4
+  %.c178 = trunc i64 0 to i32
+  %.f179 = getelementptr i8, ptr %.st158, i64 28
+  store i32 %.c178, ptr %.f179, align 4
+  %v184 = getelementptr i8, ptr %.st158, i64 0
+  %.c180 = trunc i64 0 to i32
+  %.c181 = trunc i64 24 to i32
+  %.c182 = getelementptr inbounds i8, ptr %v170, i64 8
+  %.c183 = trunc i64 0 to i32
+  %.c184 = call i32 @GetDIBits(ptr %v1, ptr %v61, i32 %.c180, i32 %.c181, ptr %.c182, ptr %v184, i32 %.c183)
+  %v188 = sext i32 %.c184 to i64
+  %v199 = call i64 @"told~343bc9ac86"(i64 %v188)
+  %v200 = call i64 @"colors~b3f2827398"(ptr %v170)
   br label %.join51
 .join51:
   br label %.join28

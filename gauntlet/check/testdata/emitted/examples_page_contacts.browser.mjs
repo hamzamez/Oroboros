@@ -13,357 +13,541 @@ export function genMain() {
 			const v13 = (((x) => typeof IDBDatabase === "function" && x instanceof IDBDatabase ? x : null)(v12));
 			if ((v13 === null)) {
 			} else {
-				(v13.createObjectStore("people"));
+				let v18, v19;
+				try { v18 = v13.createObjectStore("people"); v19 = null; } catch ($oroE) { v18 = null; v19 = $oroE; }
+				if ((v19 === null)) {
+				} else {
+					const v23 = (String(v19?.name ?? ""));
+					const v24 = (v23.toWellFormed());
+					const v26 = (document.getElementById("why"));
+					if ((v26 === null)) {
+					} else {
+						v26.textContent = v24;
+					}
+				}
 			}
 			return;
 		};
 		v5.onupgradeneeded = v10;
-		const v21 = (v22) => {
-			const v23 = (v5.error);
-			if ((v23 === null)) {
+		const v33 = (v34) => {
+			const v35 = (v5.error);
+			if ((v35 === null)) {
 			} else {
-				const v27 = (String(v23?.name ?? ""));
-				const v28 = (v27.toWellFormed());
-				const v30 = (document.getElementById("why"));
-				if ((v30 === null)) {
+				const v39 = (String(v35?.name ?? ""));
+				const v40 = (v39.toWellFormed());
+				const v42 = (document.getElementById("why"));
+				if ((v42 === null)) {
 				} else {
-					v30.textContent = v28;
+					v42.textContent = v40;
 				}
 			}
 			return;
 		};
-		v5.onerror = v21;
-		const v37 = (v38) => {
-			const v39 = (v5.result);
-			const v40 = (((x) => typeof IDBDatabase === "function" && x instanceof IDBDatabase ? x : null)(v39));
-			if ((v40 === null)) {
+		v5.onerror = v33;
+		const v49 = (v50) => {
+			const v51 = (v5.result);
+			const v52 = (((x) => typeof IDBDatabase === "function" && x instanceof IDBDatabase ? x : null)(v51));
+			if ((v52 === null)) {
 			} else {
-				const v44 = (genMain_slot3_0);
-				const v47 = ((v44 < 9007199254740991) ? (v44 + 1) : 0);
-				genMain_slot3_0 = v47;
-				const v55 = (document.getElementById("with"));
-				let v57;
-				if ((v55 === null)) {
-					v57 = "";
+				const v56 = (genMain_slot3_0);
+				const v59 = ((v56 < 9007199254740991) ? (v56 + 1) : 0);
+				genMain_slot3_0 = v59;
+				const v67 = (document.getElementById("with"));
+				let v69;
+				if ((v67 === null)) {
+					v69 = "";
 				} else {
-					const v61 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v55));
-					let v63;
-					if ((v61 === null)) {
-						v63 = "";
+					const v73 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v67));
+					let v75;
+					if ((v73 === null)) {
+						v75 = "";
 					} else {
-						const v67 = (v61.value);
-						v63 = (v67.toWellFormed());
+						const v79 = (v73.value);
+						v75 = (v79.toWellFormed());
 					}
-					v57 = v63;
+					v69 = v75;
 				}
-				const v70 = (v40.transaction("people"));
-				const v72 = (v70.objectStore("people"));
-				let v75, v76;
-				try { v75 = IDBKeyRange.bound(v57, (v57 + "\uFFFF")); v76 = null; } catch ($oroE) { v75 = null; v76 = $oroE; }
-				if ((v76 === null)) {
-					const v80 = (v72.openCursor(v75));
-					const v82 = (document.getElementById("people"));
-					if ((v82 === null)) {
-					} else {
-						v82.textContent = "";
-					}
-					const v88 = (v89) => {
-						const v90 = (v80.result);
-						const v91 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v90));
-						if ((v91 === null)) {
+				let v82, v83;
+				try { v82 = v52.transaction("people"); v83 = null; } catch ($oroE) { v82 = null; v83 = $oroE; }
+				let v85;
+				let v86;
+				let v87;
+				if ((v83 === null)) {
+					let v90, v91;
+					try { v90 = v82.objectStore("people"); v91 = null; } catch ($oroE) { v90 = null; v91 = $oroE; }
+					if ((v91 === null)) {
+						let v96, v97;
+						try { v96 = IDBKeyRange.bound(v69, (v69 + "\uFFFF")); v97 = null; } catch ($oroE) { v96 = null; v97 = $oroE; }
+						if ((v97 === null)) {
+							let v100, v101;
+							try { v100 = v90.openCursor(v96); v101 = null; } catch ($oroE) { v100 = null; v101 = $oroE; }
+							if ((v101 === null)) {
+								v85 = 0;
+								v86 = v100;
+								v87 = null;
+							} else {
+								v85 = 1;
+								v86 = null;
+								v87 = v101;
+							}
 						} else {
-							const v95 = (genMain_slot3_0);
-							if ((v95 === v47)) {
-								const v99 = (v91.key);
-								const v101 = ((String(v99)).toWellFormed());
-								const v102 = (v91.value);
-								const v106 = ((String((v102["phone"]))).toWellFormed());
-								const v108 = (document.getElementById("people"));
-								if ((v108 === null)) {
+							v85 = 1;
+							v86 = null;
+							v87 = v97;
+						}
+					} else {
+						v85 = 1;
+						v86 = null;
+						v87 = v91;
+					}
+				} else {
+					v85 = 1;
+					v86 = null;
+					v87 = v83;
+				}
+				if ((v85 === 1)) {
+					const v119 = (String(v87?.name ?? ""));
+					const v120 = (v119.toWellFormed());
+					const v122 = (document.getElementById("why"));
+					if ((v122 === null)) {
+					} else {
+						v122.textContent = v120;
+					}
+				} else {
+					const v129 = (document.getElementById("people"));
+					if ((v129 === null)) {
+					} else {
+						v129.textContent = "";
+					}
+					const v135 = (v136) => {
+						const v137 = (v86.result);
+						const v138 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v137));
+						if ((v138 === null)) {
+						} else {
+							const v142 = (genMain_slot3_0);
+							if ((v142 === v59)) {
+								const v146 = (v138.key);
+								const v148 = ((String(v146)).toWellFormed());
+								const v149 = (v138.value);
+								const v153 = ((String((v149["phone"]))).toWellFormed());
+								const v155 = (document.getElementById("people"));
+								if ((v155 === null)) {
 								} else {
-									const v113 = (document.createElement("li"));
-									v113.textContent = ((v101 + ": ") + v106);
-									(v108.appendChild(v113));
+									const v160 = (document.createElement("li"));
+									v160.textContent = ((v148 + ": ") + v153);
+									(v155.appendChild(v160));
 								}
-								v91.continue();
-							}
-						}
-						return;
-					};
-					v80.onsuccess = v88;
-					const v124 = (v125) => {
-						const v126 = (v80.error);
-						if ((v126 === null)) {
-						} else {
-							const v130 = (String(v126?.name ?? ""));
-							const v131 = (v130.toWellFormed());
-							const v133 = (document.getElementById("why"));
-							if ((v133 === null)) {
-							} else {
-								v133.textContent = v131;
-							}
-						}
-						return;
-					};
-					v80.onerror = v124;
-				} else {
-					const v142 = (String(v76?.name ?? ""));
-					const v143 = (v142.toWellFormed());
-					const v145 = (document.getElementById("why"));
-					if ((v145 === null)) {
-					} else {
-						v145.textContent = v143;
-					}
-				}
-				const v151 = (document.getElementById("with"));
-				if ((v151 === null)) {
-				} else {
-					const v156 = (v157) => {
-						const v158 = (genMain_slot3_0);
-						const v161 = ((v158 < 9007199254740991) ? (v158 + 1) : 0);
-						genMain_slot3_0 = v161;
-						const v169 = (document.getElementById("with"));
-						let v171;
-						if ((v169 === null)) {
-							v171 = "";
-						} else {
-							const v175 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v169));
-							let v177;
-							if ((v175 === null)) {
-								v177 = "";
-							} else {
-								const v181 = (v175.value);
-								v177 = (v181.toWellFormed());
-							}
-							v171 = v177;
-						}
-						const v184 = (v40.transaction("people"));
-						const v186 = (v184.objectStore("people"));
-						let v189, v190;
-						try { v189 = IDBKeyRange.bound(v171, (v171 + "\uFFFF")); v190 = null; } catch ($oroE) { v189 = null; v190 = $oroE; }
-						if ((v190 === null)) {
-							const v194 = (v186.openCursor(v189));
-							const v196 = (document.getElementById("people"));
-							if ((v196 === null)) {
-							} else {
-								v196.textContent = "";
-							}
-							const v202 = (v203) => {
-								const v204 = (v194.result);
-								const v205 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v204));
-								if ((v205 === null)) {
+								let v166;
+								try { v138.continue(); v166 = null; } catch ($oroE) { v166 = $oroE; }
+								if ((v166 === null)) {
 								} else {
-									const v209 = (genMain_slot3_0);
-									if ((v209 === v161)) {
-										const v213 = (v205.key);
-										const v215 = ((String(v213)).toWellFormed());
-										const v216 = (v205.value);
-										const v220 = ((String((v216["phone"]))).toWellFormed());
-										const v222 = (document.getElementById("people"));
-										if ((v222 === null)) {
+									const v170 = (String(v166?.name ?? ""));
+									const v171 = (v170.toWellFormed());
+									const v173 = (document.getElementById("why"));
+									if ((v173 === null)) {
+									} else {
+										v173.textContent = v171;
+									}
+								}
+							}
+						}
+						return;
+					};
+					v86.onsuccess = v135;
+					const v182 = (v183) => {
+						const v184 = (v86.error);
+						if ((v184 === null)) {
+						} else {
+							const v188 = (String(v184?.name ?? ""));
+							const v189 = (v188.toWellFormed());
+							const v191 = (document.getElementById("why"));
+							if ((v191 === null)) {
+							} else {
+								v191.textContent = v189;
+							}
+						}
+						return;
+					};
+					v86.onerror = v182;
+				}
+				const v199 = (document.getElementById("with"));
+				if ((v199 === null)) {
+				} else {
+					const v204 = (v205) => {
+						const v206 = (genMain_slot3_0);
+						const v209 = ((v206 < 9007199254740991) ? (v206 + 1) : 0);
+						genMain_slot3_0 = v209;
+						const v217 = (document.getElementById("with"));
+						let v219;
+						if ((v217 === null)) {
+							v219 = "";
+						} else {
+							const v223 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v217));
+							let v225;
+							if ((v223 === null)) {
+								v225 = "";
+							} else {
+								const v229 = (v223.value);
+								v225 = (v229.toWellFormed());
+							}
+							v219 = v225;
+						}
+						let v232, v233;
+						try { v232 = v52.transaction("people"); v233 = null; } catch ($oroE) { v232 = null; v233 = $oroE; }
+						let v235;
+						let v236;
+						let v237;
+						if ((v233 === null)) {
+							let v240, v241;
+							try { v240 = v232.objectStore("people"); v241 = null; } catch ($oroE) { v240 = null; v241 = $oroE; }
+							if ((v241 === null)) {
+								let v246, v247;
+								try { v246 = IDBKeyRange.bound(v219, (v219 + "\uFFFF")); v247 = null; } catch ($oroE) { v246 = null; v247 = $oroE; }
+								if ((v247 === null)) {
+									let v250, v251;
+									try { v250 = v240.openCursor(v246); v251 = null; } catch ($oroE) { v250 = null; v251 = $oroE; }
+									if ((v251 === null)) {
+										v235 = 0;
+										v236 = v250;
+										v237 = null;
+									} else {
+										v235 = 1;
+										v236 = null;
+										v237 = v251;
+									}
+								} else {
+									v235 = 1;
+									v236 = null;
+									v237 = v247;
+								}
+							} else {
+								v235 = 1;
+								v236 = null;
+								v237 = v241;
+							}
+						} else {
+							v235 = 1;
+							v236 = null;
+							v237 = v233;
+						}
+						if ((v235 === 1)) {
+							const v269 = (String(v237?.name ?? ""));
+							const v270 = (v269.toWellFormed());
+							const v272 = (document.getElementById("why"));
+							if ((v272 === null)) {
+							} else {
+								v272.textContent = v270;
+							}
+						} else {
+							const v279 = (document.getElementById("people"));
+							if ((v279 === null)) {
+							} else {
+								v279.textContent = "";
+							}
+							const v285 = (v286) => {
+								const v287 = (v236.result);
+								const v288 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v287));
+								if ((v288 === null)) {
+								} else {
+									const v292 = (genMain_slot3_0);
+									if ((v292 === v209)) {
+										const v296 = (v288.key);
+										const v298 = ((String(v296)).toWellFormed());
+										const v299 = (v288.value);
+										const v303 = ((String((v299["phone"]))).toWellFormed());
+										const v305 = (document.getElementById("people"));
+										if ((v305 === null)) {
 										} else {
-											const v227 = (document.createElement("li"));
-											v227.textContent = ((v215 + ": ") + v220);
-											(v222.appendChild(v227));
+											const v310 = (document.createElement("li"));
+											v310.textContent = ((v298 + ": ") + v303);
+											(v305.appendChild(v310));
 										}
-										v205.continue();
-									}
-								}
-								return;
-							};
-							v194.onsuccess = v202;
-							const v238 = (v239) => {
-								const v240 = (v194.error);
-								if ((v240 === null)) {
-								} else {
-									const v244 = (String(v240?.name ?? ""));
-									const v245 = (v244.toWellFormed());
-									const v247 = (document.getElementById("why"));
-									if ((v247 === null)) {
-									} else {
-										v247.textContent = v245;
-									}
-								}
-								return;
-							};
-							v194.onerror = v238;
-						} else {
-							const v256 = (String(v190?.name ?? ""));
-							const v257 = (v256.toWellFormed());
-							const v259 = (document.getElementById("why"));
-							if ((v259 === null)) {
-							} else {
-								v259.textContent = v257;
-							}
-						}
-						return;
-					};
-					v151.addEventListener("input", v156);
-				}
-				const v267 = (document.getElementById("add"));
-				if ((v267 === null)) {
-				} else {
-					const v272 = (v273) => {
-						v273.preventDefault();
-						const v276 = (document.getElementById("name"));
-						let v278;
-						if ((v276 === null)) {
-							v278 = "";
-						} else {
-							const v282 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v276));
-							let v284;
-							if ((v282 === null)) {
-								v284 = "";
-							} else {
-								const v288 = (v282.value);
-								v284 = (v288.toWellFormed());
-							}
-							v278 = v284;
-						}
-						const v291 = (document.getElementById("phone"));
-						let v293;
-						if ((v291 === null)) {
-							v293 = "";
-						} else {
-							const v297 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v291));
-							let v299;
-							if ((v297 === null)) {
-								v299 = "";
-							} else {
-								const v303 = (v297.value);
-								v299 = (v303.toWellFormed());
-							}
-							v293 = v299;
-						}
-						if (((v278 === ""))) {
-							const v308 = (document.getElementById("why"));
-							if ((v308 === null)) {
-							} else {
-								v308.textContent = "a person has a name";
-							}
-						} else {
-							const v316 = (v40.transaction("people", ("readwrite")));
-							const v317 = (Object.create(null));
-							v317["phone"] = v293;
-							const v321 = (v316.objectStore("people"));
-							const v322 = (v321.put(v317, v278));
-							const v323 = (v324) => {
-								const v325 = (v322.error);
-								if ((v325 === null)) {
-								} else {
-									const v329 = (String(v325?.name ?? ""));
-									const v330 = (v329.toWellFormed());
-									const v332 = (document.getElementById("why"));
-									if ((v332 === null)) {
-									} else {
-										v332.textContent = v330;
-									}
-								}
-								return;
-							};
-							v322.onerror = v323;
-							const v339 = (v340) => {
-								const v342 = (document.getElementById("why"));
-								if ((v342 === null)) {
-								} else {
-									v342.textContent = "";
-								}
-								const v348 = (genMain_slot3_0);
-								const v351 = ((v348 < 9007199254740991) ? (v348 + 1) : 0);
-								genMain_slot3_0 = v351;
-								const v359 = (document.getElementById("with"));
-								let v361;
-								if ((v359 === null)) {
-									v361 = "";
-								} else {
-									const v365 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v359));
-									let v367;
-									if ((v365 === null)) {
-										v367 = "";
-									} else {
-										const v371 = (v365.value);
-										v367 = (v371.toWellFormed());
-									}
-									v361 = v367;
-								}
-								const v374 = (v40.transaction("people"));
-								const v376 = (v374.objectStore("people"));
-								let v379, v380;
-								try { v379 = IDBKeyRange.bound(v361, (v361 + "\uFFFF")); v380 = null; } catch ($oroE) { v379 = null; v380 = $oroE; }
-								if ((v380 === null)) {
-									const v384 = (v376.openCursor(v379));
-									const v386 = (document.getElementById("people"));
-									if ((v386 === null)) {
-									} else {
-										v386.textContent = "";
-									}
-									const v392 = (v393) => {
-										const v394 = (v384.result);
-										const v395 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v394));
-										if ((v395 === null)) {
+										let v316;
+										try { v288.continue(); v316 = null; } catch ($oroE) { v316 = $oroE; }
+										if ((v316 === null)) {
 										} else {
-											const v399 = (genMain_slot3_0);
-											if ((v399 === v351)) {
-												const v403 = (v395.key);
-												const v405 = ((String(v403)).toWellFormed());
-												const v406 = (v395.value);
-												const v410 = ((String((v406["phone"]))).toWellFormed());
-												const v412 = (document.getElementById("people"));
-												if ((v412 === null)) {
-												} else {
-													const v417 = (document.createElement("li"));
-													v417.textContent = ((v405 + ": ") + v410);
-													(v412.appendChild(v417));
-												}
-												v395.continue();
-											}
-										}
-										return;
-									};
-									v384.onsuccess = v392;
-									const v428 = (v429) => {
-										const v430 = (v384.error);
-										if ((v430 === null)) {
-										} else {
-											const v434 = (String(v430?.name ?? ""));
-											const v435 = (v434.toWellFormed());
-											const v437 = (document.getElementById("why"));
-											if ((v437 === null)) {
+											const v320 = (String(v316?.name ?? ""));
+											const v321 = (v320.toWellFormed());
+											const v323 = (document.getElementById("why"));
+											if ((v323 === null)) {
 											} else {
-												v437.textContent = v435;
+												v323.textContent = v321;
 											}
 										}
-										return;
-									};
-									v384.onerror = v428;
-								} else {
-									const v446 = (String(v380?.name ?? ""));
-									const v447 = (v446.toWellFormed());
-									const v449 = (document.getElementById("why"));
-									if ((v449 === null)) {
-									} else {
-										v449.textContent = v447;
 									}
 								}
 								return;
 							};
-							v316.oncomplete = v339;
+							v236.onsuccess = v285;
+							const v332 = (v333) => {
+								const v334 = (v236.error);
+								if ((v334 === null)) {
+								} else {
+									const v338 = (String(v334?.name ?? ""));
+									const v339 = (v338.toWellFormed());
+									const v341 = (document.getElementById("why"));
+									if ((v341 === null)) {
+									} else {
+										v341.textContent = v339;
+									}
+								}
+								return;
+							};
+							v236.onerror = v332;
 						}
 						return;
 					};
-					v267.addEventListener("submit", v272);
+					v199.addEventListener("input", v204);
+				}
+				const v351 = (document.getElementById("add"));
+				if ((v351 === null)) {
+				} else {
+					const v356 = (v357) => {
+						v357.preventDefault();
+						const v360 = (document.getElementById("name"));
+						let v362;
+						if ((v360 === null)) {
+							v362 = "";
+						} else {
+							const v366 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v360));
+							let v368;
+							if ((v366 === null)) {
+								v368 = "";
+							} else {
+								const v372 = (v366.value);
+								v368 = (v372.toWellFormed());
+							}
+							v362 = v368;
+						}
+						const v375 = (document.getElementById("phone"));
+						let v377;
+						if ((v375 === null)) {
+							v377 = "";
+						} else {
+							const v381 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v375));
+							let v383;
+							if ((v381 === null)) {
+								v383 = "";
+							} else {
+								const v387 = (v381.value);
+								v383 = (v387.toWellFormed());
+							}
+							v377 = v383;
+						}
+						if (((v362 === ""))) {
+							const v392 = (document.getElementById("why"));
+							if ((v392 === null)) {
+							} else {
+								v392.textContent = "a person has a name";
+							}
+						} else {
+							const v398 = (Object.create(null));
+							v398["phone"] = v377;
+							let v403, v404;
+							try { v403 = v52.transaction("people", ("readwrite")); v404 = null; } catch ($oroE) { v403 = null; v404 = $oroE; }
+							if ((v404 === null)) {
+								let v409, v410;
+								try { v409 = v403.objectStore("people"); v410 = null; } catch ($oroE) { v409 = null; v410 = $oroE; }
+								let v412;
+								let v413;
+								let v414;
+								if ((v410 === null)) {
+									let v416, v417;
+									try { v416 = v409.put(v398, v362); v417 = null; } catch ($oroE) { v416 = null; v417 = $oroE; }
+									if ((v417 === null)) {
+										v412 = 0;
+										v413 = v416;
+										v414 = null;
+									} else {
+										v412 = 1;
+										v413 = null;
+										v414 = v417;
+									}
+								} else {
+									v412 = 1;
+									v413 = null;
+									v414 = v410;
+								}
+								if ((v412 === 1)) {
+									const v429 = (String(v414?.name ?? ""));
+									const v430 = (v429.toWellFormed());
+									const v432 = (document.getElementById("why"));
+									if ((v432 === null)) {
+									} else {
+										v432.textContent = v430;
+									}
+								} else {
+									const v438 = (v439) => {
+										const v440 = (v413.error);
+										if ((v440 === null)) {
+										} else {
+											const v444 = (String(v440?.name ?? ""));
+											const v445 = (v444.toWellFormed());
+											const v447 = (document.getElementById("why"));
+											if ((v447 === null)) {
+											} else {
+												v447.textContent = v445;
+											}
+										}
+										return;
+									};
+									v413.onerror = v438;
+									const v454 = (v455) => {
+										const v457 = (document.getElementById("why"));
+										if ((v457 === null)) {
+										} else {
+											v457.textContent = "";
+										}
+										const v463 = (genMain_slot3_0);
+										const v466 = ((v463 < 9007199254740991) ? (v463 + 1) : 0);
+										genMain_slot3_0 = v466;
+										const v474 = (document.getElementById("with"));
+										let v476;
+										if ((v474 === null)) {
+											v476 = "";
+										} else {
+											const v480 = (((x) => typeof HTMLInputElement === "function" && x instanceof HTMLInputElement ? x : null)(v474));
+											let v482;
+											if ((v480 === null)) {
+												v482 = "";
+											} else {
+												const v486 = (v480.value);
+												v482 = (v486.toWellFormed());
+											}
+											v476 = v482;
+										}
+										let v489, v490;
+										try { v489 = v52.transaction("people"); v490 = null; } catch ($oroE) { v489 = null; v490 = $oroE; }
+										let v492;
+										let v493;
+										let v494;
+										if ((v490 === null)) {
+											let v497, v498;
+											try { v497 = v489.objectStore("people"); v498 = null; } catch ($oroE) { v497 = null; v498 = $oroE; }
+											if ((v498 === null)) {
+												let v503, v504;
+												try { v503 = IDBKeyRange.bound(v476, (v476 + "\uFFFF")); v504 = null; } catch ($oroE) { v503 = null; v504 = $oroE; }
+												if ((v504 === null)) {
+													let v507, v508;
+													try { v507 = v497.openCursor(v503); v508 = null; } catch ($oroE) { v507 = null; v508 = $oroE; }
+													if ((v508 === null)) {
+														v492 = 0;
+														v493 = v507;
+														v494 = null;
+													} else {
+														v492 = 1;
+														v493 = null;
+														v494 = v508;
+													}
+												} else {
+													v492 = 1;
+													v493 = null;
+													v494 = v504;
+												}
+											} else {
+												v492 = 1;
+												v493 = null;
+												v494 = v498;
+											}
+										} else {
+											v492 = 1;
+											v493 = null;
+											v494 = v490;
+										}
+										if ((v492 === 1)) {
+											const v526 = (String(v494?.name ?? ""));
+											const v527 = (v526.toWellFormed());
+											const v529 = (document.getElementById("why"));
+											if ((v529 === null)) {
+											} else {
+												v529.textContent = v527;
+											}
+										} else {
+											const v536 = (document.getElementById("people"));
+											if ((v536 === null)) {
+											} else {
+												v536.textContent = "";
+											}
+											const v542 = (v543) => {
+												const v544 = (v493.result);
+												const v545 = (((x) => typeof IDBCursorWithValue === "function" && x instanceof IDBCursorWithValue ? x : null)(v544));
+												if ((v545 === null)) {
+												} else {
+													const v549 = (genMain_slot3_0);
+													if ((v549 === v466)) {
+														const v553 = (v545.key);
+														const v555 = ((String(v553)).toWellFormed());
+														const v556 = (v545.value);
+														const v560 = ((String((v556["phone"]))).toWellFormed());
+														const v562 = (document.getElementById("people"));
+														if ((v562 === null)) {
+														} else {
+															const v567 = (document.createElement("li"));
+															v567.textContent = ((v555 + ": ") + v560);
+															(v562.appendChild(v567));
+														}
+														let v573;
+														try { v545.continue(); v573 = null; } catch ($oroE) { v573 = $oroE; }
+														if ((v573 === null)) {
+														} else {
+															const v577 = (String(v573?.name ?? ""));
+															const v578 = (v577.toWellFormed());
+															const v580 = (document.getElementById("why"));
+															if ((v580 === null)) {
+															} else {
+																v580.textContent = v578;
+															}
+														}
+													}
+												}
+												return;
+											};
+											v493.onsuccess = v542;
+											const v589 = (v590) => {
+												const v591 = (v493.error);
+												if ((v591 === null)) {
+												} else {
+													const v595 = (String(v591?.name ?? ""));
+													const v596 = (v595.toWellFormed());
+													const v598 = (document.getElementById("why"));
+													if ((v598 === null)) {
+													} else {
+														v598.textContent = v596;
+													}
+												}
+												return;
+											};
+											v493.onerror = v589;
+										}
+										return;
+									};
+									v403.oncomplete = v454;
+								}
+							} else {
+								const v609 = (String(v404?.name ?? ""));
+								const v610 = (v609.toWellFormed());
+								const v612 = (document.getElementById("why"));
+								if ((v612 === null)) {
+								} else {
+									v612.textContent = v610;
+								}
+							}
+						}
+						return;
+					};
+					v351.addEventListener("submit", v356);
 				}
 			}
 			return;
 		};
-		v5.onsuccess = v37;
+		v5.onsuccess = v49;
 	} else {
-		const v462 = (String(v6?.name ?? ""));
-		const v465 = ("this browser keeps nothing for this page: " + (v462.toWellFormed()));
-		const v467 = (document.getElementById("why"));
-		if ((v467 === null)) {
+		const v623 = (String(v6?.name ?? ""));
+		const v626 = ("this browser keeps nothing for this page: " + (v623.toWellFormed()));
+		const v628 = (document.getElementById("why"));
+		if ((v628 === null)) {
 		} else {
-			v467.textContent = v465;
+			v628.textContent = v626;
 		}
 	}
 	return;

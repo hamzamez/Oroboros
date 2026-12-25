@@ -77,15 +77,15 @@ entry:
   %.st107 = alloca [8 x i8], align 2
   %.st116 = alloca [4 x i8], align 2
   %.st121 = alloca [4 x i8], align 2
-  %.st132 = alloca [8 x i8], align 2
-  %.st141 = alloca [4 x i8], align 2
-  %.st146 = alloca [4 x i8], align 2
-  %.s158 = alloca i64
+  %.st133 = alloca [8 x i8], align 2
+  %.st142 = alloca [4 x i8], align 2
+  %.st147 = alloca [4 x i8], align 2
   %.s159 = alloca i64
-  %.s163 = alloca i64
-  %.s173 = alloca i64
+  %.s160 = alloca i64
+  %.s164 = alloca i64
   %.s174 = alloca i64
-  %.s178 = alloca i64
+  %.s175 = alloca i64
+  %.s179 = alloca i64
   %.agg1 = call { ptr, i1 } @"windows/consoleapi2.CreateConsoleScreenBuffer~ab49d4dfb4"()
   %v0 = extractvalue { ptr, i1 } %.agg1, 0
   %v1 = extractvalue { ptr, i1 } %.agg1, 1
@@ -294,101 +294,104 @@ entry:
   %.c128 = load i32, ptr %v117, align 1
   %.c129 = call i32 @WriteConsoleOutputA(ptr %v0, ptr %.c126, i32 %.c127, i32 %.c128, ptr %v111)
   %v118 = sext i32 %.c129 to i64
-  %v123 = call i64 @"told~2acf7a0e59"(i64 %v118)
-  %v126 = call ptr @"lang.reuse_fit~7a2caa9f69"(i64 %v30, ptr %v29)
-  store i64 48, ptr %v126
-  store [8 x i8] zeroinitializer, ptr %.st132, align 2
-  %.c133 = trunc i64 3 to i16
-  %.f134 = getelementptr i8, ptr %.st132, i64 6
-  store i16 %.c133, ptr %.f134, align 2
-  %.c135 = trunc i64 2 to i16
-  %.f136 = getelementptr i8, ptr %.st132, i64 0
-  store i16 %.c135, ptr %.f136, align 2
-  %.c137 = trunc i64 5 to i16
-  %.f138 = getelementptr i8, ptr %.st132, i64 4
-  store i16 %.c137, ptr %.f138, align 2
-  %.c139 = trunc i64 1 to i16
-  %.f140 = getelementptr i8, ptr %.st132, i64 2
-  store i16 %.c139, ptr %.f140, align 2
-  %v136 = getelementptr i8, ptr %.st132, i64 0
-  store [4 x i8] zeroinitializer, ptr %.st141, align 2
-  %.c142 = trunc i64 4 to i16
-  %.f143 = getelementptr i8, ptr %.st141, i64 0
-  store i16 %.c142, ptr %.f143, align 2
-  %.c144 = trunc i64 3 to i16
-  %.f145 = getelementptr i8, ptr %.st141, i64 2
-  store i16 %.c144, ptr %.f145, align 2
-  %v139 = getelementptr i8, ptr %.st141, i64 0
-  store [4 x i8] zeroinitializer, ptr %.st146, align 2
-  %.c147 = trunc i64 0 to i16
-  %.f148 = getelementptr i8, ptr %.st146, i64 0
-  store i16 %.c147, ptr %.f148, align 2
-  %.c149 = trunc i64 0 to i16
-  %.f150 = getelementptr i8, ptr %.st146, i64 2
-  store i16 %.c149, ptr %.f150, align 2
-  %v142 = getelementptr i8, ptr %.st146, i64 0
-  %.c151 = getelementptr inbounds i8, ptr %v126, i64 8
-  %.c152 = load i32, ptr %v139, align 1
-  %.c153 = load i32, ptr %v142, align 1
-  %.c154 = call i32 @ReadConsoleOutputA(ptr %v0, ptr %.c151, i32 %.c152, i32 %.c153, ptr %v136)
-  %v143 = sext i32 %.c154 to i64
-  %v148 = call i64 @"told~b34aa6a0ae"(i64 %v143)
-  store i64 0, ptr %.s158
+  %v119 = getelementptr i8, ptr %v99, i64 0
+  %v120 = load i64, ptr %v99
+  %v122 = call i64 @"lang.release~8d66537008"(i64 %v120, ptr %v119)
+  %v127 = call i64 @"told~2acf7a0e59"(i64 %v118)
+  %v130 = call ptr @"lang.reuse_fit~7a2caa9f69"(i64 %v30, ptr %v29)
+  store i64 48, ptr %v130
+  store [8 x i8] zeroinitializer, ptr %.st133, align 2
+  %.c134 = trunc i64 3 to i16
+  %.f135 = getelementptr i8, ptr %.st133, i64 6
+  store i16 %.c134, ptr %.f135, align 2
+  %.c136 = trunc i64 2 to i16
+  %.f137 = getelementptr i8, ptr %.st133, i64 0
+  store i16 %.c136, ptr %.f137, align 2
+  %.c138 = trunc i64 5 to i16
+  %.f139 = getelementptr i8, ptr %.st133, i64 4
+  store i16 %.c138, ptr %.f139, align 2
+  %.c140 = trunc i64 1 to i16
+  %.f141 = getelementptr i8, ptr %.st133, i64 2
+  store i16 %.c140, ptr %.f141, align 2
+  %v140 = getelementptr i8, ptr %.st133, i64 0
+  store [4 x i8] zeroinitializer, ptr %.st142, align 2
+  %.c143 = trunc i64 4 to i16
+  %.f144 = getelementptr i8, ptr %.st142, i64 0
+  store i16 %.c143, ptr %.f144, align 2
+  %.c145 = trunc i64 3 to i16
+  %.f146 = getelementptr i8, ptr %.st142, i64 2
+  store i16 %.c145, ptr %.f146, align 2
+  %v143 = getelementptr i8, ptr %.st142, i64 0
+  store [4 x i8] zeroinitializer, ptr %.st147, align 2
+  %.c148 = trunc i64 0 to i16
+  %.f149 = getelementptr i8, ptr %.st147, i64 0
+  store i16 %.c148, ptr %.f149, align 2
+  %.c150 = trunc i64 0 to i16
+  %.f151 = getelementptr i8, ptr %.st147, i64 2
+  store i16 %.c150, ptr %.f151, align 2
+  %v146 = getelementptr i8, ptr %.st147, i64 0
+  %.c152 = getelementptr inbounds i8, ptr %v130, i64 8
+  %.c153 = load i32, ptr %v143, align 1
+  %.c154 = load i32, ptr %v146, align 1
+  %.c155 = call i32 @ReadConsoleOutputA(ptr %v0, ptr %.c152, i32 %.c153, i32 %.c154, ptr %v140)
+  %v147 = sext i32 %.c155 to i64
+  %v152 = call i64 @"told~b34aa6a0ae"(i64 %v147)
   store i64 0, ptr %.s159
-  br label %.head156
-.head156:
-  %v152 = load i64, ptr %.s158
-  %v153 = load i64, ptr %.s159
-  %v155 = icmp samesign sge i64 %v152, 12
-  br i1 %v155, label %.then161, label %.else162
-.then161:
-  store i64 %v153, ptr %.s163
-  br label %.exit157
-.else162:
-  %v159 = add nuw nsw i64 %v152, 1
-  %v161 = mul nuw nsw i64 4, %v152
-  %.d166 = getelementptr inbounds i8, ptr %v126, i64 8
-  %.e167 = getelementptr inbounds i8, ptr %.d166, i64 %v161
-  %.b168 = load i8, ptr %.e167
-  %v162 = zext i8 %.b168 to i64
-  %v163 = add nuw nsw i64 %v153, %v162
-  store i64 %v159, ptr %.s158
+  store i64 0, ptr %.s160
+  br label %.head157
+.head157:
+  %v156 = load i64, ptr %.s159
+  %v157 = load i64, ptr %.s160
+  %v159 = icmp samesign sge i64 %v156, 12
+  br i1 %v159, label %.then162, label %.else163
+.then162:
+  store i64 %v157, ptr %.s164
+  br label %.exit158
+.else163:
+  %v163 = add nuw nsw i64 %v156, 1
+  %v165 = mul nuw nsw i64 4, %v156
+  %.d167 = getelementptr inbounds i8, ptr %v130, i64 8
+  %.e168 = getelementptr inbounds i8, ptr %.d167, i64 %v165
+  %.b169 = load i8, ptr %.e168
+  %v166 = zext i8 %.b169 to i64
+  %v167 = add nuw nsw i64 %v157, %v166
   store i64 %v163, ptr %.s159
-  br label %.head156
-.exit157:
-  %v151 = load i64, ptr %.s163
-  %v164 = call i64 @"told~fda0d1a058"(i64 %v151)
-  store i64 0, ptr %.s173
+  store i64 %v167, ptr %.s160
+  br label %.head157
+.exit158:
+  %v155 = load i64, ptr %.s164
+  %v168 = call i64 @"told~fda0d1a058"(i64 %v155)
   store i64 0, ptr %.s174
-  br label %.head171
-.head171:
-  %v168 = load i64, ptr %.s173
-  %v169 = load i64, ptr %.s174
-  %v171 = icmp samesign sge i64 %v168, 12
-  br i1 %v171, label %.then176, label %.else177
-.then176:
-  store i64 %v169, ptr %.s178
-  br label %.exit172
-.else177:
-  %v175 = add nuw nsw i64 %v168, 1
-  %v177 = mul nuw nsw i64 4, %v168
-  %v179 = add nuw nsw i64 %v177, 2
-  %.d182 = getelementptr inbounds i8, ptr %v126, i64 8
-  %.e183 = getelementptr inbounds i8, ptr %.d182, i64 %v179
-  %.b184 = load i8, ptr %.e183
-  %v180 = zext i8 %.b184 to i64
-  %v181 = add nuw nsw i64 %v169, %v180
-  store i64 %v175, ptr %.s173
-  store i64 %v181, ptr %.s174
-  br label %.head171
-.exit172:
-  %v167 = load i64, ptr %.s178
-  %v182 = getelementptr i8, ptr %v126, i64 0
-  %v183 = load i64, ptr %v126
-  %v185 = call i64 @"lang.release~8d66537008"(i64 %v183, ptr %v182)
-  %v186 = call i64 @"told~66095c3373"(i64 %v167)
-  %.c188 = call i32 @CloseHandle(ptr %v0)
-  %v187 = sext i32 %.c188 to i64
+  store i64 0, ptr %.s175
+  br label %.head172
+.head172:
+  %v172 = load i64, ptr %.s174
+  %v173 = load i64, ptr %.s175
+  %v175 = icmp samesign sge i64 %v172, 12
+  br i1 %v175, label %.then177, label %.else178
+.then177:
+  store i64 %v173, ptr %.s179
+  br label %.exit173
+.else178:
+  %v179 = add nuw nsw i64 %v172, 1
+  %v181 = mul nuw nsw i64 4, %v172
+  %v183 = add nuw nsw i64 %v181, 2
+  %.d183 = getelementptr inbounds i8, ptr %v130, i64 8
+  %.e184 = getelementptr inbounds i8, ptr %.d183, i64 %v183
+  %.b185 = load i8, ptr %.e184
+  %v184 = zext i8 %.b185 to i64
+  %v185 = add nuw nsw i64 %v173, %v184
+  store i64 %v179, ptr %.s174
+  store i64 %v185, ptr %.s175
+  br label %.head172
+.exit173:
+  %v171 = load i64, ptr %.s179
+  %v186 = getelementptr i8, ptr %v130, i64 0
+  %v187 = load i64, ptr %v130
+  %v189 = call i64 @"lang.release~8d66537008"(i64 %v187, ptr %v186)
+  %v190 = call i64 @"told~66095c3373"(i64 %v171)
+  %.c189 = call i32 @CloseHandle(ptr %v0)
+  %v191 = sext i32 %.c189 to i64
   br label %.join5
 .join5:
   ret void

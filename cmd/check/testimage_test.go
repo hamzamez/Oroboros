@@ -108,6 +108,9 @@ func TestATestIsKeyedOnTheBaselineItReads(t *testing.T) {
 	if got := moved(); got != "TestA by the bound;TestC by the witness;" {
 		t.Errorf("moved: %q", got)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	PlantImageOfNoBaseline = true
 	defer func() { PlantImageOfNoBaseline = false }()
 	if got := moved(); got != "" {

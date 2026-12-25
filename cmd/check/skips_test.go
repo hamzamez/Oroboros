@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A SKIP IS NO PASS in a run from scratch, and is one by day, where a test may leave what the merge asks.
@@ -46,6 +48,9 @@ func TestASkipIsNoPass(t *testing.T) {
 	if r := run(false); r.status != pass {
 		t.Errorf("by day: %s, %s", r.status, r.detail)
 	}
+	if !planted.Due(t) {
+		return
+	}
 	PlantASkipPasses = true
 	defer func() { PlantASkipPasses = false }()
 	if r := run(true); r.status != pass {
@@ -63,6 +68,9 @@ func TestNothingIsAcceptedBesideAFailure(t *testing.T) {
 	}
 	if got := failedStep(map[string]result{"compiler": {status: pass}, "emission": {status: review}, "book": {status: skip}}); got != "" {
 		t.Errorf("none failed: %q", got)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantAcceptBesideAFailure = true
 	defer func() { PlantAcceptBesideAFailure = false }()

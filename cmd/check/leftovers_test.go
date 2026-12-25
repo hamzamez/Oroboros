@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A run removes the directories earlier runs left, by the names its own programs make: not
@@ -68,6 +70,9 @@ func TestAWorktreeFindsTheFolderNotScanned(t *testing.T) {
 		if got := unscanned(d); got != side {
 			t.Errorf("%s: %q, want %s", d, got, side)
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantUnscannedBesideOnly = true
 	defer func() { PlantUnscannedBesideOnly = false }()

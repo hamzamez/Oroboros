@@ -175,7 +175,7 @@ out.push(...cells.map(c => { const n = Number(c.textContent); return c.id + " " 
 // A PLAYER (examples/page/player.oro): its button is what the music does, asked by a person or refused where nobody touched the page; its clock is the file's, and a dash of one that is no file.
 func TestPlayerInABrowser(t *testing.T) {
 	t.Parallel()
-	const listen = `const m = id("music"); await until(() => m.readyState > 0 || m.error); await wait(50);
+	const listen = `const m = id("music"); await until(() => m.readyState > 0 && id("time").textContent !== "" || m.error && id("why").textContent !== ""); await wait(50);
 out.push(id("time").textContent, id("why").textContent, navigator.mediaSession.metadata.title);
 if (!m.error) {
 	id("go").click(); await until(() => id("why").textContent !== "" || m.currentTime > 0.1); out.push(id("go").textContent, id("why").textContent);

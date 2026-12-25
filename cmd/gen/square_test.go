@@ -29,10 +29,10 @@ func TestASquareIsOneOperandTwice(t *testing.T) {
 			t.Errorf("%q should be refused at its claim: %v", src, err)
 		}
 	}
-	// the evaluator's claims are its prover's too, whose square is x² ≥ |x|: both faults planted there
-	ir.PlantSquareBox, ir.PlantSquareAbsUnread = true, true
+	// the evaluator's claims are its prover's too, whose square is x² ≥ |x|: both faults planted there, and its models are not cut by tangents
+	ir.PlantSquareBox, ir.PlantSquareAbsUnread, ir.PlantSquareUncut = true, true, true
 	_, err := surfaceGen(t, "go", map[string]string{"p.oro": exact})
-	ir.PlantSquareBox, ir.PlantSquareAbsUnread = false, false
+	ir.PlantSquareBox, ir.PlantSquareAbsUnread, ir.PlantSquareUncut = false, false, false
 	if err == nil {
 		t.Error("with x·x boxed as two factors the claims should be refused: the witness cannot fail")
 	}

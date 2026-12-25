@@ -199,6 +199,36 @@ func shareSent(tg *emit.Target, f *Func) int {
 	return len(ps)
 }
 
+// CheckSent is W11 of what is sent: a text given to a message is a literal, or the function's own, given once and read by nothing after.
+func CheckSent(tg *emit.Target, f *Func) error {
+	if !ownMessages(tg) || !HasProcesses(f) {
+		return nil
+	}
+	c := newRelCtxOf(tg, f, true)
+	owned := c.ownership()
+	var err error
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if n, _ := opOf(s); n == "" {
+				continue
+			}
+			seen := map[V]bool{}
+			for _, a := range s.Args {
+				if !isString(f.Types[a]) || c.nobodys(c.rootOf(a)) {
+					continue
+				}
+				if v := c.rootOf(a); !owned[v] || seen[v] {
+					err = fmt.Errorf("W11: %%%d is given to %s, and is not this function's own to give once", v, core.ShowName(s.Name))
+				} else {
+					seen[v] = true
+				}
+			}
+		}
+	})
+	return err
+}
+
 // PlantSentUnshared gives it none (TestWhatAMessageHoldsIsGivenBack: W11 refuses it).
 var PlantSentUnshared bool
 

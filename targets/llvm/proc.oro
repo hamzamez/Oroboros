@@ -5,6 +5,8 @@
 module `proc/vec` {
     use llvm
     use llvm/os as os
+    use llvm/str as str
+    use lang
     pub set Vec(T) = host "ptr"
     pub fn empty(T ⊆ Any) { fn() (r ∈ Vec(T)) { host expr "${r} = alloca { ptr, i64, i64 }, align 8\nstore { ptr, i64, i64 } zeroinitializer, ptr ${r}, align 8" } }
     pub fn size(T ⊆ Any) { fn(v ∈ Vec(T)) (r ∈ 0..2^40) { host expr "%a${#} = getelementptr inbounds i8, ${v}, i64 8\n${r} = load i64, ptr %a${#}" } }
@@ -23,6 +25,9 @@ module `proc/vec` {
     // the word at p, and written there
     fn word(p ∈ ptr) (-2^63..2^63-1) { host expr "load i64, ${p}" }
     fn write(p ∈ ptr, x ∈ -2^63..2^63-1) () { host stmt "store ${x}, ${p}" }
+
+    // a text of a message that reaches nobody has one owner less
+    pub fn drop(s ∈ String) (Bool) { lang.text_drop(llvm.pointer(str.address(s)), len(str.utf8(s)), 1) }
 
     // The n elements at p moved to a region with room for c, and p given back: exhaustion where there is none, as at any allocation.
     pub fn grow(p ∈ ptr, n ∈ 0..2^40, c ∈ 1..2^42) (ptr) {

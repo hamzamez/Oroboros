@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 826 planted faults, registered so that a memo can key on the active ones.
+// 831 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -180,6 +180,7 @@ func init() {
 		"PlantDoubleUnbounded":              &PlantDoubleUnbounded,
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
 		"PlantDropAnyMap":                   &PlantDropAnyMap,
+		"PlantDroppedKept":                  &PlantDroppedKept,
 		"PlantEConstantSupply":              &PlantEConstantSupply,
 		"PlantEachReadItsOwn":               &PlantEachReadItsOwn,
 		"PlantEffectsReordered":             &PlantEffectsReordered,
@@ -411,6 +412,7 @@ func init() {
 		"PlantMembersOpaque":                &PlantMembersOpaque,
 		"PlantMembersUnmade":                &PlantMembersUnmade,
 		"PlantMemoryBelieved":               &PlantMemoryBelieved,
+		"PlantMessageKept":                  &PlantMessageKept,
 		"PlantMessageLent":                  &PlantMessageLent,
 		"PlantMidpointOfAnyEnd":             &PlantMidpointOfAnyEnd,
 		"PlantMidpointUnread":               &PlantMidpointUnread,
@@ -516,6 +518,7 @@ func init() {
 		"PlantParamSetsUnassumed":           &PlantParamSetsUnassumed,
 		"PlantParamlessLoopHalts":           &PlantParamlessLoopHalts,
 		"PlantPassForgets":                  &PlantPassForgets,
+		"PlantPassUnread":                   &PlantPassUnread,
 		"PlantPastReadAsAWord":              &PlantPastReadAsAWord,
 		"PlantPastTheWordTested":            &PlantPastTheWordTested,
 		"PlantPastValueAlive":               &PlantPastValueAlive,
@@ -528,6 +531,7 @@ func init() {
 		"PlantPiOfAnInteger":                &PlantPiOfAnInteger,
 		"PlantPiOfPartKept":                 &PlantPiOfPartKept,
 		"PlantPiReadAsAtom":                 &PlantPiReadAsAtom,
+		"PlantPlaceSharedByParts":           &PlantPlaceSharedByParts,
 		"PlantPlacelessIsConstant":          &PlantPlacelessIsConstant,
 		"PlantPlacesFew":                    &PlantPlacesFew,
 		"PlantPlacesLeftOpen":               &PlantPlacesLeftOpen,
@@ -653,6 +657,7 @@ func init() {
 		"PlantSegmentCopyKept":              &PlantSegmentCopyKept,
 		"PlantSegmentForwardOnly":           &PlantSegmentForwardOnly,
 		"PlantSegmentTablesOff":             &PlantSegmentTablesOff,
+		"PlantSentUnshared":                 &PlantSentUnshared,
 		"PlantSetValueUnchecked":            &PlantSetValueUnchecked,
 		"PlantShapeOneClassOff":             &PlantShapeOneClassOff,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,

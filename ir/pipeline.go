@@ -368,6 +368,11 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 				return nil, named(name, err)
 			}
 		}
+		if round == 0 {
+			if err := CheckSent(tg, f); err != nil {
+				return nil, named(name, err)
+			}
+		}
 		if round == 0 && Release(tg, f) > 0 {
 			if err := CheckReleases(tg, f); err != nil && !PlantReleasesUnchecked {
 				return nil, named(name, err)

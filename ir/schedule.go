@@ -178,6 +178,41 @@ func finished(ty string) string {
 // TakenOut begins the name of the operation that reads one back.
 const TakenOut = "proc/vec.take#"
 
+// A MESSAGE THAT REACHES NOBODY ENDS WHAT IT HOLDS (docs/ownership-research.md §6, step 4): one sent to a process that has ended, one its process left and never took, and of the two told of an end the other. The rest is each
+// process's own, whose function gives a text to a message, is given one by it, and ends it (modes.go), before its processes are made one function: a row holds what they hold as a register does.
+func (w *world) drop(q map[string]V, i V) {
+	if !ownMessages(w.tg) || w.msgs["string"] == 0 || PlantDroppedKept {
+		return
+	}
+	end, err := keepRealization(w.tg, "proc/vec.drop")
+	if err != nil {
+		w.fail("%v", err)
+		return
+	}
+	b := w.offset(i, w.msgs["string"])
+	for j := range w.msgs["string"] {
+		w.call(end, w.vec("at", "string", q["string"], w.plus(b, int64(j))))
+	}
+}
+
+// PlantDroppedKept ends nothing of it (TestWhatAMessageHoldsIsGivenBack).
+var PlantDroppedKept bool
+
+// dropLeft does so of a chain of those left, from the one numbered first, 0 being none.
+func (w *world) dropLeft(first V) {
+	if !ownMessages(w.tg) || w.msgs["string"] == 0 {
+		return
+	}
+	zero := w.zero(word)
+	w.loop([]V{first}, func(ps []V) {
+		w.branch(w.op(OEq, ps[0], zero), func() { w.breaks(zero) }, func() {
+			i := w.op(OSub, ps[0], w.num(1))
+			w.drop(w.left, i)
+			w.continues(w.vec("at", word, w.links, i))
+		})
+	})
+}
+
 // keep puts what v is in its place in the row, and kept reads it back.
 func (w *world) keepIn(t *doing, v, x V) {
 	if w.live[v] {
@@ -833,7 +868,7 @@ func (w *world) take(st *doing) {
 				}
 				w.piece(u)
 			})
-		}, func() { w.goOn(t) })
+		}, func() { w.drop(t.src, t.idx); w.goOn(t) })
 	})
 }
 
@@ -873,10 +908,13 @@ func (w *world) message(t *doing, b V) {
 	p := w.tg.Prims.At(t.e.call)
 	types := w.partTypes(p)
 	starts := map[string]V{word: b}
-	read := func(s spot) V {
-		if _, ok := starts[s.class]; !ok {
-			starts[s.class] = w.offset(t.idx, w.msgs[s.class])
+	from := func(cl string) {
+		if _, ok := starts[cl]; !ok {
+			starts[cl] = w.offset(t.idx, w.msgs[cl])
 		}
+	}
+	read := func(s spot) V {
+		from(s.class)
 		return w.vec("at", s.class, t.src[s.class], w.plus(starts[s.class], int64(s.at)))
 	}
 	var num V
@@ -900,6 +938,14 @@ func (w *world) message(t *doing, b V) {
 			}
 		}
 		cl := w.class(types[i])
+		if cl == "string" && ownMessages(w.tg) && !PlantPlaceSharedByParts && w.placeShared(p.Msg, types, i, at) {
+			// A PLACE THAT IS TWO CONSTRUCTORS' DIFFERENT PARTS' IS READ AS THE ONE THAT CAME: each part is the process's own, and the other's is a text that is nobody's
+			from(cl) // before the arms, which both may read it
+			t.is[v] = w.either(w.has(num, who), []string{cl}, func() []V {
+				return []V{w.oneOf(num, who, cl, func(j int) V { return read(at[j]) })}
+			}, func() []V { return []V{w.zero(cl)} })[0]
+			continue
+		}
 		switch {
 		case len(at) == 0:
 			t.is[v] = w.zero(cl)
@@ -909,6 +955,37 @@ func (w *world) message(t *doing, b V) {
 			t.is[v] = w.oneOf(num, who, cl, func(j int) V { return read(at[j]) })
 		}
 	}
+}
+
+// PlantPlaceSharedByParts reads the place whichever came, as where no one owns what is read (TestWhatAMessageHoldsIsGivenBack).
+var PlantPlaceSharedByParts bool
+
+// placeShared says a constructor that has not part i has another where i is kept.
+func (w *world) placeShared(m *emit.Message, types []string, i int, at []spot) bool {
+	if len(at) == 0 {
+		return false
+	}
+	for _, k := range m.Ctors {
+		if slices.Contains(k.Took, i) {
+			continue
+		}
+		for _, s := range w.spots[w.ctorKey(k, types)] {
+			if slices.Contains(at, s) {
+				return true
+			}
+		}
+	}
+	return slices.ContainsFunc(at, func(x spot) bool { return x != at[0] }) && len(at) < len(m.Ctors) // read where the last has it, for want of another
+}
+
+// has says num is one of who.
+func (w *world) has(num V, who []int) V {
+	is := w.op(OEq, num, w.num(int64(who[0])))
+	for _, k := range who[1:] {
+		was := is
+		is = w.either(w.op(OEq, num, w.num(int64(k))), []string{"bool"}, func() []V { return []V{w.add(Stmt{Op: OConst, Lit: core.Bool(true), Res: []V{w.fresh("bool")}})} }, func() []V { return []V{was} })[0]
+	}
+	return is
 }
 
 // oneOf is f(j) where num is who[j].
@@ -1277,10 +1354,11 @@ func (w *world) tells(b V, crashed bool) {
 		second := w.vec("at", word, w.links, fin)
 		bad := w.op(OSub, second, w.num(1))
 		next := w.vec("at", word, w.links, bad)
-		say := fin
+		say, not := fin, bad
 		if crashed {
-			say = bad
+			say, not = bad, fin
 		}
+		w.drop(w.left, not)
 		vs := map[string][]V{}
 		for _, cl := range w.classes {
 			for j := range w.msgs[cl] {
@@ -1418,6 +1496,7 @@ func (w *world) dies(t *doing, crashed bool) {
 		w.either(w.op(OEq, w.vec("at", word, w.rowV[word], w.plus(b, rowFirst)), zero), nil, func() []V { return nil }, func() []V {
 			first := w.vec("at", word, w.rowV[word], w.plus(b, rowFirst))
 			last := w.vec("at", word, w.rowV[word], w.plus(b, rowLast))
+			w.dropLeft(first)
 			w.vec("put", word, w.links, w.op(OSub, last, w.num(1)), w.vec("at", word, w.loose, zero))
 			w.vec("put", word, w.loose, zero, first)
 			return nil

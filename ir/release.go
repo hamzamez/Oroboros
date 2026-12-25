@@ -335,7 +335,7 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 	if f.Process && c.messagesOwn() && !c.objects { // what it is begun with is its own
 		for _, p := range f.Params {
 			if isString(f.Types[p]) {
-				c.births[p] = true
+				c.births[p], c.def[p] = true, loc{f.Body, -1}
 			}
 		}
 	}
@@ -351,9 +351,9 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 }
 
 // A MESSAGE LEFT WHERE IT WAS IS A WAY BACK TO ITS `receive`: `#pass` waits again, and the next message is asked by the same guards. So what the message was received with is not the process's on that path, and what was made
-// before the `receive` and is read after it, by a guard, is read again: both are used at the `#pass`. Without this a text, or a table, whose last use is a guard was given back before the message was left.
+// before the `receive` and is read after it, by a guard, is read again: both are used at the `#pass`. Without this a table whose last use was a guard was given back before the message was left, and the next one read it (wrong-answers.md).
 func (c *relCtx) passed() {
-	if PlantPassUnread {
+	if PlantPassUnread && !c.w11 {
 		return
 	}
 	type passes struct{ at, from loc }
@@ -376,22 +376,27 @@ func (c *relCtx) passed() {
 		}
 	})
 	for _, p := range ps {
+		for _, v := range p.from.r.Stmts[p.from.i].Res { // one nobody reads too: it stays where it was
+			if c.table(v) {
+				c.uses[v] = append(c.uses[v], use{at: p.at, kind: useBorrow})
+			}
+		}
 		for v := range c.uses {
 			d, again := c.def[v], false
-			if d.r == nil || depth(c.chain(p.from), d.r) < 0 || d != p.from && !c.mayFollow(d.r, d, p.from) {
+			if d.r == nil || depth(c.chain(p.from), d.r) < 0 || !c.mayFollow(d.r, d, p.from) {
 				continue
 			}
 			for _, u := range c.uses[v] {
 				again = again || c.mayFollow(d.r, p.from, u.at)
 			}
-			if again || d == p.from {
+			if again {
 				c.uses[v] = append(c.uses[v], use{at: p.at, kind: useBorrow})
 			}
 		}
 	}
 }
 
-// PlantPassUnread reads nothing there, as before (TestAMessageLeftIsReadAgain).
+// PlantPassUnread reads nothing there, as before (TestAMessageLeftIsReadAgain: W11 refuses it).
 var PlantPassUnread bool
 
 // apply records what a statement does with its operands (modes.go) as their uses.
@@ -403,7 +408,9 @@ func (c *relCtx) apply(m modes, s *Stmt, at loc, add func(V, use), edge func(to,
 			add(a, use{at: at, kind: useBorrow})
 		case takes:
 			add(a, use{at: at, kind: useMove, to: o.to})
-			edge(o.to, a)
+			if o.to >= 0 { // a message has no name here
+				edge(o.to, a)
+			}
 		case renames:
 			c.alias[o.to] = c.rootOf(a)
 		case puts:

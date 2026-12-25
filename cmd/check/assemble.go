@@ -154,6 +154,7 @@ func (c *checker) assemble() result {
 	if err != nil {
 		return result{status: fail, detail: err.Error()}
 	}
+	declared["__ImageBase"], declared["___ImageBase"] = true, true // THE LINKER'S OWN: where the image is loaded, which it defines in every one (lld COFF's synthetic symbols), with i686's underscore before it
 	var names []string
 	for _, f := range files {
 		names = append(names, strings.TrimSuffix(f, ".ll")+".obj")

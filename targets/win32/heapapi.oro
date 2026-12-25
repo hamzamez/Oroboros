@@ -19,8 +19,8 @@ module windows/heapapi {
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
-    pub set HEAP_SUMMARY = record { cb ∈ minwindef.DWORD, cbAllocated ∈ basetsd.SIZE_T, cbCommitted ∈ basetsd.SIZE_T, cbReserved ∈ basetsd.SIZE_T, cbMaxReserve ∈ basetsd.SIZE_T }
-    repr HEAP_SUMMARY c(cb, cbAllocated, cbCommitted, cbReserved, cbMaxReserve)
+    pub set HEAP_SUMMARY = record { cbAllocated ∈ basetsd.SIZE_T, cbCommitted ∈ basetsd.SIZE_T, cbReserved ∈ basetsd.SIZE_T, cbMaxReserve ∈ basetsd.SIZE_T }
+    repr HEAP_SUMMARY c(cb ∈ minwindef.DWORD = size, cbAllocated, cbCommitted, cbReserved, cbMaxReserve)
     pub fn HeapCreate(flOptions ∈ minwindef.DWORD, dwInitialSize ∈ basetsd.SIZE_T, dwMaximumSize ∈ basetsd.SIZE_T) (r ∈ Option(winnt.HANDLE)) { host expr call HeapCreate stdcall lib "kernel32" niche NULL }
     pub fn HeapDestroy(hHeap ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HeapDestroy stdcall lib "kernel32" }
     pub fn HeapCompact(hHeap ∈ winnt.HANDLE, dwFlags ∈ minwindef.DWORD) (r ∈ basetsd.SIZE_T) { host expr call HeapCompact stdcall lib "kernel32" }

@@ -903,11 +903,12 @@ func (c *checker) evalGate() result {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer c.pool.take(gateClaim)()
 			logPath := filepath.Join(c.work, "logs", "eval-"+t+".log")
 			var out bytes.Buffer
 			cmd := exec.Command("go", "test", "./eval", "-run", "TestGate", "-count=1", "-timeout", "90m", "-v")
 			cmd.Dir = c.root
-			cmd.Env = append(os.Environ(), "ORO_GATE="+t, "ORO_CLAIMS="+indexPath)
+			cmd.Env = append(os.Environ(), "ORO_GATE="+t, "ORO_CLAIMS="+indexPath, "GOMEMLIMIT=1700MiB")
 			cmd.Stdout, cmd.Stderr = &out, &out
 			err := cmd.Run()
 			_ = os.WriteFile(logPath, out.Bytes(), 0o644)

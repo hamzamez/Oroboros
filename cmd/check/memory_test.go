@@ -146,3 +146,13 @@ func TestTheCheckEndsPastItsMemory(t *testing.T) {
 		t.Errorf("PlantNoGuard: still ended, %q, so the test cannot fail", over)
 	}
 }
+
+// Every step says what it claims, or why it claims nothing: the eval step did neither, and two checks from scratch ended themselves (2026-12-25).
+func TestEveryStepSaysItsMemory(t *testing.T) {
+	t.Parallel()
+	for _, s := range stepNames {
+		if (stepClaims[s] == 0) == (claimsApart[s] == "") {
+			t.Errorf("the %s step claims %d bytes, and is said to claim apart: %q", s, stepClaims[s], claimsApart[s])
+		}
+	}
+}

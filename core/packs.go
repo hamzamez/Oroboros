@@ -28,6 +28,9 @@ type Pack struct {
 // PacksName heads a signature's packs, (#packs (#pack AT "m" "op" "unit" …) …), a nested label's path joined by spaces.
 const PacksName = "#packs"
 
+// LawsName marks a signature whose `where` is its functions' laws alone (Sig.Laws).
+const LawsName = "#laws"
+
 // holdsArrow is whether a set is a record with a function's set among its labels', at any depth.
 func holdsArrow(e Expr) bool {
 	if _, s, _, ok := separation(e); ok {
@@ -212,6 +215,7 @@ func unpack(name string, l *Lam) (*Lam, error) {
 		binds = append(binds, LetBind{Pat: &PVar{Name: p.Name}, Value: r})
 		nc.packs = append(nc.packs, pack)
 	}
+	nc.laws = c.Pre == nil
 	var err error
 	if nc.Pre, err = put(c.Pre); err != nil {
 		return nil, err

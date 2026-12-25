@@ -337,15 +337,7 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		return e.logicPrim("go."+name, as)
 	}
 	if !known && e.prog.logicKind(name) == "spec" {
-		s := e.prog.spec(name)
-		if len(as) != len(s.Params) {
-			panic(undecided{fmt.Sprintf("%s is a function of %d, given %d", core.ShowName(name), len(s.Params), len(as))})
-		}
-		xs := make([]*ir.Expr, len(as))
-		for i, a := range as {
-			xs[i] = e.termOf(e.ruled(e.read(a)))
-		}
-		return term{&ir.Expr{K: ir.ESym, X: name, Args: xs, Spec: s}}
+		return e.symbolAt(name, as)
 	}
 	if !known {
 		if d := e.p.Defs[name]; d != nil {

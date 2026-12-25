@@ -338,6 +338,46 @@ func paren(s string, inner, min int) string {
 	return s
 }
 
+// ofPack is the parameter a record of its own parts is, as a header's record of functions is written where it was taken apart (packs.go).
+func ofPack(labels []string, parts []*Term) (string, bool) {
+	m := ""
+	for i, l := range labels {
+		if parts[i].Kind != KName {
+			return "", false
+		}
+		name, path, ok := strings.Cut(parts[i].Name, PackMark)
+		if !ok || path != l || m != "" && name != m {
+			return "", false
+		}
+		m = name
+	}
+	return m, m != ""
+}
+
+// inWritten is a record whose parts are bound in the order they are written, `record { unit : 1, op : f }`, as the record.
+func inWritten(t *Term) (*Term, bool) {
+	f := t.Kids[0]
+	if f.Kind != KFn || len(f.Params) != len(t.Kids)-1 || len(f.Params) == 0 || f.Params[0] != "#rc0" {
+		return nil, false
+	}
+	b := f.Body()
+	if b.Kind != KApp || len(b.Kids) != len(t.Kids)+1 || b.Kids[0].Kind != KName || b.Kids[0].Name != RecName {
+		return nil, false
+	}
+	at := map[string]*Term{}
+	for i, p := range f.Params {
+		at[p] = t.Kids[1+i]
+	}
+	out := App(b.Kids[0], b.Kids[1])
+	for _, k := range b.Kids[2:] {
+		if k.Kind != KName || at[k.Name] == nil {
+			return nil, false
+		}
+		out.Kids = append(out.Kids, at[k.Name])
+	}
+	return out, true
+}
+
 func showAt(t *Term, min int) string {
 	switch t.Kind {
 	case KName:
@@ -357,6 +397,9 @@ func showAt(t *Term, min int) string {
 	case KApp:
 		if v, ok := bigLiteralValue(t); ok {
 			return v
+		}
+		if r, ok := inWritten(t); ok {
+			return showAt(r, min)
 		}
 		// ℤ's ASCRIPTION is the compiler's spelling of a claim of `Int`
 		// (AscribedSet), at a binder: J wrote the claim
@@ -557,6 +600,9 @@ func showApp(t *Term, min int) string {
 		// projection and an override, never the core's #rec, #get and #with
 		case n == RecName && len(args) >= 1 && args[0].Kind == KStr && len(strings.Fields(args[0].Str)) == len(args)-1:
 			labels := strings.Fields(args[0].Str)
+			if m, ok := ofPack(labels, args[1:]); ok {
+				return ShowName(m)
+			}
 			parts := make([]string, len(labels))
 			for i, l := range labels {
 				parts[i] = Spell(l) + " : " + ShowTerm(args[1+i])

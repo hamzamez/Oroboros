@@ -90,8 +90,9 @@ func (p *Program) descends(name string) int {
 			continue
 		}
 		moves := true
+		w := amongWritten(sig, i)
 		for _, u := range uses {
-			if i >= len(u) || u[i].Kind == core.KName && u[i].Name == def.Params[i] {
+			if w < 0 || w >= len(u) || u[w].Kind == core.KName && u[w].Name == def.Params[i] {
 				moves = false
 			}
 		}
@@ -209,6 +210,7 @@ var PlantCaseWithoutItsNegation, PlantCaseInALoop bool
 // useLemma is `assert L(ā)`.
 func (e *ev) useLemma(name string, as []Val) {
 	sig := e.p.Sigs[name]
+	as = e.parts(clo{def: name}, as)
 	if sig == nil || len(sig.Params) != len(as) {
 		e.refuse("%s is a theorem of %d parameter(s), and is used at %d", core.ShowName(name), len(sig.Params), len(as))
 	}
@@ -236,7 +238,7 @@ func (p *Program) proveLemma(name string) {
 	p.inProof[name] = true
 	defer delete(p.inProof, name)
 	for _, q := range p.Sigs[name].Params {
-		if q.Type == "" || q.Type == "any" || q.Type == core.UnstatedResult {
+		if q.Arrow == nil && (q.Type == "" || q.Type == "any" || q.Type == core.UnstatedResult) {
 			panic(refusal{msg: fmt.Sprintf("%s says nothing of %s: a theorem is of every element of a set, so its parameters state theirs, `%s ∈ S` (ADR 0230)",
 				core.ShowName(name), core.ShowName(q.Name), core.ShowName(q.Name))})
 		}
@@ -285,20 +287,33 @@ func (p *Program) proveLogic() (err error) {
 }
 
 // spec is a spec's equation, its right side a term over its parameters.
-func (p *Program) spec(name string) *ir.Spec {
-	if s, ok := p.specs[name]; ok {
+func (p *Program) spec(name, sym string, fns []Val) *ir.Spec {
+	if s, ok := p.specs[sym]; ok {
 		return s
 	}
 	if p.specs == nil {
 		p.specs = map[string]*ir.Spec{}
 	}
 	def, sig := p.Defs[name], p.Sigs[name]
-	s := &ir.Spec{Name: name, Falls: p.descends(name)}
-	p.specs[name] = s // while its own right side is read, which names it
+	s := &ir.Spec{Name: sym, Falls: p.descends(name)}
+	if s.Falls >= 0 {
+		s.Falls = amongFirst(sig, s.Falls)
+	}
+	if n := 0; len(fns) > 0 {
+		for k, open := range p.specs {
+			if strings.HasPrefix(k, name+"⟨") && open.Body == nil {
+				n++
+			}
+		}
+		if n > 8 {
+			panic(refusal{msg: fmt.Sprintf("%s calls itself, so it is a function of the logic, and gives itself a new function at each use: what it hands on is the function it is given (ADR 0299)", core.ShowName(name))})
+		}
+	}
+	p.specs[sym] = s // while its own right side is read, which names it
 	defer func() {
 		if x := recover(); x != nil { // refused: no equation, so whoever asks again is told why, and not of a function of no parameters (the book's finding 347)
 			if !PlantRefusedSpecKept {
-				delete(p.specs, name)
+				delete(p.specs, sym)
 			}
 			panic(x)
 		}
@@ -309,7 +324,11 @@ func (p *Program) spec(name string) *ir.Spec {
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
 	var as []Val
-	for _, q := range def.Params {
+	for i, q := range def.Params {
+		if sig.Params[i].Arrow != nil {
+			as = append(as, fns[i-amongFirst(sig, i)])
+			continue
+		}
 		s.Params = append(s.Params, q)
 		as = append(as, term{&ir.Expr{K: ir.EVar, X: q}})
 	}
@@ -319,13 +338,16 @@ func (p *Program) spec(name string) *ir.Spec {
 	q, args, why := e.formula(func() Val {
 		return prop{ir.Cmp("eq", e.termOf(e.eval(c.lam.Body, &env{as, c.env})), ir.Const(0))}
 	})
+	if q == nil && strings.HasPrefix(why, core.ShowName(name)+" calls itself") { // said already, of a use of itself inside it
+		panic(refusal{msg: why})
+	}
 	if q == nil || len(args) > 0 {
 		panic(refusal{msg: fmt.Sprintf("%s calls itself, so it is a function of the logic, and it is no term of it: %s", core.ShowName(name), why)})
 	}
 	in, args, why := e.formula(func() Val {
 		var ps []*ir.Prop
 		for i, q := range sig.Params {
-			if p.saysOf(p.denotes(q.Type)) {
+			if q.Arrow == nil && p.saysOf(p.denotes(q.Type)) {
 				ps = append(ps, e.inSet(as[i], q.Type))
 			}
 		}
@@ -344,7 +366,9 @@ func (p *Program) spec(name string) *ir.Spec {
 
 // specFunction proves that a spec's equation defines one function: every application of itself is at a smaller argument.
 func (p *Program) specFunction(name string) {
-	s := p.spec(name)
+	defer p.arrows(name)()
+	fns := p.ownFns(name)
+	s := p.spec(name, p.ev(&core.Sig{Result: "any", Unstated: true}).symbolOf(name, fns), fns)
 	i := p.descends(name)
 	if i == -1 {
 		return
@@ -359,9 +383,12 @@ func (p *Program) specFunction(name string) {
 	var params []ir.V
 	var as []Val
 	for _, q := range sig.Params {
-		as = append(as, e.unknown(q.Type, &params))
+		if q.Arrow == nil {
+			as = append(as, e.unknown(q.Type, &params))
+		}
 	}
 	lo, _, _ := core.RangeEnds(p.denotes(sig.Params[i].Type))
+	i = amongFirst(sig, i)
 	m := map[string]Val{}
 	for k, q := range s.Params {
 		m[q] = as[k]

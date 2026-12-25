@@ -241,6 +241,8 @@ export fn main() (Int) { r = pick(array { 503, 87, 512, 61 }, fn(u, v) { u - v }
 			"export fn main() (Int) { first(array { 3, 9, 27, 81, 243, 729, 187, 561, 683, 49 }, fn(x, y) { x % 10 - y % 10 }) }")
 		return n
 	}
+	eval.PlantLawUncounted = true // a closed law is its cases since ADR 0298, and asks nothing of the prover: its terms are looked at here
+	defer func() { eval.PlantLawUncounted = false }()
 	few := choices()
 	eval.PlantLiteralByIndex = true
 	defer func() { eval.PlantLiteralByIndex = false }()

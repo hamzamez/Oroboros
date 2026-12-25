@@ -1121,7 +1121,7 @@ func (e *Env) LogicsOwn(p *Program) error {
 		if p.Logic[q] != "" || sig == nil || entry[q] || e.Prim[q] || PlantSelfCallRefused || !statesItsSets(sig) || !namesIt(p.Defs[q], q) {
 			continue
 		}
-		if sig.Written != nil || sig.Ensures != nil {
+		if sig.Written != nil && !sig.Laws || sig.Ensures != nil {
 			return fmt.Errorf("%s calls itself, so it is a function of the logic, which has a value at every element of its sets: it takes no `where` or `ensure`, "+
 				"and what is true of it is a theorem's to say, `fn L(…) () ensure φ { steps }` (ADR 0268)", ShowName(q))
 		}
@@ -1166,12 +1166,15 @@ var PlantSelfCallRefused bool
 // PlantEffectInAProof takes a theorem whose steps have an effect for a proof, which is never run (TestALemmaEndsAndDoesNothing).
 var PlantEffectInAProof bool
 
+// PlantLogicFirstOrder leaves a definition that calls itself and takes a function no function of the logic, as before ADR 0299 (TestAFoldHasItsLaws).
+var PlantLogicFirstOrder bool
+
 func statesItsSets(sig *Sig) bool {
 	if sig.Unstated || sig.Result == "" || sig.Result == "any" || sig.Result == UnitType {
 		return false
 	}
 	for _, q := range sig.Params {
-		if q.Type == "" || q.Type == "any" {
+		if q.Arrow == nil && (q.Type == "" || q.Type == "any") || q.Arrow != nil && PlantLogicFirstOrder {
 			return false
 		}
 	}

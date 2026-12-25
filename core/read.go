@@ -114,6 +114,8 @@ type Sig struct {
 	WhereNo, ResultNo, EnsureNo, TakesNo int64
 	// Packs are the parameters written as one, a record of functions (packs.go).
 	Packs []Pack
+	// Laws says Written is of its functions' sets alone, their laws and their codomains, and nothing the programmer asked of a call.
+	Laws bool
 }
 
 // Stated is the postcondition the author wrote, the `ensure`.
@@ -466,6 +468,10 @@ func toForm(t *Term) (Form, error) {
 				sig.Written = rest.Kids[1]
 				continue
 			}
+			if rest.Kind == KApp && rest.Kids[0].Kind == KName && rest.Kids[0].Name == LawsName {
+				sig.Laws = true
+				continue
+			}
 			if rest.Kind == KApp && rest.Kids[0].Kind == KName && rest.Kids[0].Name == PacksName {
 				sig.Packs = readPacks(rest)
 				continue
@@ -589,7 +595,7 @@ func toForm(t *Term) (Form, error) {
 						sig.Where = conj(sig.Where, c)
 					}
 					if sig.Written == nil {
-						sig.Written = c
+						sig.Written, sig.Laws = c, true
 					} else {
 						sig.Written = conj(sig.Written, c)
 					}

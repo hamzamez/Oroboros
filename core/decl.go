@@ -200,6 +200,9 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 	if c.Post != nil {
 		t.Kids = append(t.Kids, ensures(d, c))
 	}
+	if c.laws {
+		t.Kids = append(t.Kids, App(Name(LawsName)))
+	}
 	if q := packsTerm(c); q != nil {
 		t.Kids = append(t.Kids, q)
 	}
@@ -281,8 +284,10 @@ func separated(c *Claim) *Claim {
 		out.Result = s
 	}
 	earlier := map[string]bool{}
+	laws := out.Pre == nil || out.laws
 	for i, p := range out.Params {
 		if x, s, phi, ok := separation(p.Set); ok && p.Name != "" {
+			laws = laws && isArrow(p.Set)
 			out.Params[i].Set = s
 			out.Pre = and(renameExpr(phi, map[string]string{x: p.Name}), out.Pre)
 		}
@@ -292,17 +297,18 @@ func separated(c *Claim) *Claim {
 		// conjunct of the `where` (book finding 9; ADR 0061)
 		if s, phi, ok := openRange(p.Set, &Var{Name: p.Name}, earlier); ok && p.Name != "" && !PlantTelescopeRefused {
 			out.Params[i].Set = s
-			out.Pre = and(phi, out.Pre)
+			out.Pre, laws = and(phi, out.Pre), false
 		}
 		// A SEPARATION INSIDE A FORMER, the predicate lifted (lift.go)
 		if s, claim := lifted(out.Params[i].Set, &Var{Name: p.Name}); claim != nil && p.Name != "" {
 			out.Params[i].Set = s
 			if !PlantSeparationErased {
-				out.Pre = and(claim, out.Pre)
+				out.Pre, laws = and(claim, out.Pre), false
 			}
 		}
 		earlier[p.Name] = true
 	}
+	out.laws = laws && out.Pre != nil
 	if x, s, phi, ok := separation(out.Result); ok {
 		out.Result = s
 		out.Post = and(renameExpr(phi, map[string]string{x: ResultName}), out.Post)

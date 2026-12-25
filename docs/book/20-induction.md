@@ -503,6 +503,71 @@ export fn main() {
 The invariant has two parts that speak of the sum, one of the running total and one of every balance
 already written. It is chapter 19's running maximum with a word for what is being kept.
 
+### Any operation, once
+
+The largest mark, the product of the marks and their sum are one loop with another operation in it, and so is what each of them means. Chapter 19 named the operations a loop like this can take: a *monoid*, a
+value and an operation that groups as one likes. `total` takes one, as any definition does, and is a function of the logic all the same:
+
+<!-- file docs/book/code/induction/folds.oro -->
+```oro
+use io
+
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+
+fn total(m ∈ Monoid(Int), t ∈ Array(Int), n ∈ Nat) (Int) {
+    if n == 0 { m.unit } else { m.op(total(m, t, n - 1), t[n - 1]) }
+}
+
+fn fold(m ∈ Monoid(Int), t ∈ Array(Int)) (r ∈ Int) ensure r == total(m, t, len(t)) {
+    loop i = 0, a = m.unit invariant i <= len(t) && a == total(m, t, i) {
+        i >= len(t) -> a
+        else -> again(i + 1, m.op(a, t[i]))
+    }
+}
+
+fn from(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat, n ∈ Nat) (Int) {
+    if n == 0 { m.unit } else { m.op(from(m, t, k, n - 1), t[k + n - 1]) }
+}
+
+fn split(m ∈ Monoid(Int), t ∈ Array(Int), k ∈ Nat, n ∈ Nat) ()
+    ensure total(m, t, k + n) == m.op(total(m, t, k), from(m, t, k, n))
+{
+    if n > 0 { split(m, t, k, n - 1) }
+}
+
+export fn main() {
+    marks = array { 71, 100, 58, 93 }
+    io.print_int(fold(record { unit : 0, op : fn(a, b) { a + b } }, marks))
+    io.print_int(fold(record { unit : 1, op : fn(a, b) { a * b } }, marks))
+}
+```
+
+<!-- run go docs/book/code/induction/folds.oro -->
+```
+322
+38297400
+```
+
+`split` is the theorem worth having. The fold of a table is the operation of the folds of its two parts, wherever it is cut, so two workers may take a half each. It is proven once, of every monoid there is and
+of those no one has thought of, by an induction whose step is the law of grouping.
+
+The two parts keep their order, and a claim that forgets it says too much:
+
+<!-- part docs/book/code/induction/no-swap.oro -->
+```oro
+    ensure total(m, t, k + n) == m.op(from(m, t, k, n), total(m, t, k))
+```
+
+<!-- gen go docs/book/code/induction/no-swap.oro -->
+```
+oro: split, line 25: the body does not establish its `ensure`, total(m, t, k + n) == m.op(from(m, t, k, n), total(m, t, k))
+```
+
+Of a sum it would be true. Putting one text after another is a monoid too, and there the second half
+first is another text. A law that not every monoid has is no law of a monoid.
+
 ### The grid
 
 Chapter 14 laid a grid out as one table, row after row: cell (row, col) is at position
@@ -1088,7 +1153,8 @@ Not built, each waiting for a program that needs it:
   together.
 - **A choice before a proof's end.** The cases of a proof are its last step.
 
-The decisions behind the chapter, each with what was rejected: a function of the logic is a name with its
+The decisions behind the chapter, each with what was rejected: a function of the logic may take
+a function ([ADR 0299](../decisions/0299-a-function-of-the-logic-may-take-a-function.md)); a function of the logic is a name with its
 equation, and a theorem a definition never run ([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md),
 which gave each a word of its own, `spec` and `lemma`); both are written `fn`, and the old words are refused
 with the new spelling ([0268](../decisions/0268-a-proof-is-a-function-and-what-is-unsaid-of-a-function-is-the-top.md));

@@ -33,6 +33,7 @@ type prover struct {
 	// now is the point objects are read at (stateat.go), "" where there is none; timeless where a spec reads them
 	now       string
 	timeless  bool
+	three     int8 // lawOfThree, once asked
 	points    map[string]step
 	pointName map[step]string
 	makes     map[placeIn][]stateIn    // the states of each place a region makes, in order, and
@@ -3622,7 +3623,7 @@ func (x *prover) holds(r *Region, at int, p *Prop, args []V) bool {
 // the search among all there is at the join is asked last, when the exits have been. It failed there at its greatest cost, and then each exit followed
 // (proofcost-2026-12-19). PlantExitsAskedLast.
 func (x *prover) holdsFrom(r *Region, at int, p *Prop, args []V, depth int) bool {
-	chosen := !PlantExitsAskedLast && x.chosenTable(r, at, args)
+	chosen := !PlantExitsAskedLast && (x.chosenTable(r, at, args) || x.lawOfThree())
 	if chosen && (x.proveTo(r, at, p, args, 2) > 0 || x.atExits(r, at, p, args, depth)) {
 		return true
 	}
@@ -3637,6 +3638,33 @@ func (x *prover) holdsFrom(r *Region, at int, p *Prop, args []V, depth int) bool
 
 // PlantExitsAskedLast asks a claim of a chosen table at the join first, as before (TestAProofAsksWhereItIsKnown).
 var PlantExitsAskedLast bool
+
+// lawOfThree is whether something is known of any three values, as that an operation is associative: its instances at a join are of what every exit names, 7,781 facts where the one exit of a fold in two halves had
+// 4,001, and the search among them, which failed, was the most of the proof (foldlaws-2026-12-26).
+func (x *prover) lawOfThree() bool {
+	if x.three == 0 {
+		x.three = 1
+		x.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && s.Claim.Assumed && deepest(s.Claim.P) >= 3 {
+					x.three = 2
+				}
+			}
+		})
+	}
+	return x.three == 2
+}
+
+// deepest is how many ∀ stand one in another.
+func deepest(p *Prop) (n int) {
+	for _, q := range p.Subs {
+		n = max(n, deepest(q))
+	}
+	if p.K == PForall {
+		n++
+	}
+	return n
+}
 
 // chosenTable is whether one of the values is a table that arms of a choice ended with, or a loop left in more than one way, and of which nothing is said after it: where
 // something is, a called function's promise or an invariant, what is known of the table is at the point, and its exits know less.

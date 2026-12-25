@@ -1,7 +1,10 @@
 package ir
 
 import (
+	"fmt"
 	"math/big"
+
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A CLAIM A RUN MEETS IS ASKED OF THE RUN (claimends-2026-12-25). A notation's block that is not known by staging is run while compiling (notation.go), and its value is all that is kept: the code goes, and the claims
@@ -35,6 +38,50 @@ func (in *interp) asksClaim(s *Stmt) {
 	default:
 		panic(ClaimFalse{c.Say + ": the run while compiling does not decide it"})
 	}
+}
+
+// Sorts is how many claims of kinds b has been given.
+func (b *Builder) Sorts() int { return len(b.sorts) }
+
+// asksKinds decides claims of kinds by the values the run gave: a value's kind is one at every definition of it, so the last says it, and what the run never came to is not reached.
+func (in *interp) asksKinds(claims []sortClaim, inside map[V]bool) {
+	if PlantRunClaimsUnasked {
+		return
+	}
+	for _, c := range claims {
+		if !inside[c.v] {
+			continue
+		}
+		x := in.env[c.v]
+		have, want := x.kind(), in.tg.UnfoldType("", c.ty)
+		switch {
+		case x.unset || have == "" || kindHeld(in.tg, have, c.ty):
+			c.end.done()
+		case otherKind(have, want) && c.made != "":
+			panic(ClaimFalse{fmt.Sprintf("line %d: this table is made of %s, and its elements are in %s", c.line, c.made, kindShown(core.ArrayElem(have)))})
+		case otherKind(have, want) || objectsApart(in.tg, have, c.ty):
+			panic(ClaimFalse{fmt.Sprintf("line %d: %s is %s, but %s is required here", c.line, c.said, kindShown(have), kindShown(want))})
+		}
+	}
+}
+
+// kind is a value's type by what it is, "" where it says nothing: a slot not chosen, and a table of no entry.
+func (x cval) kind() string {
+	switch {
+	case x.none || x.tab && (len(x.arr) == 0 || x.fresh):
+		return ""
+	case x.tab && x.truths:
+		return "array bool"
+	case x.tab && x.arr[0] == nil:
+		return "array _"
+	case x.tab:
+		return "array int"
+	case x.text:
+		return "string"
+	case x.i != nil:
+		return "int"
+	}
+	return "bool"
 }
 
 // quantified are a formula's variables at a point.

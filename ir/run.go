@@ -25,6 +25,12 @@ type cval struct {
 	b   bool
 	arr []*big.Int // a table or a buffer
 	tab bool
+	// truths is of a table of Booleans, each entry 1 or 0
+	truths bool
+	// unset is of a value this run has not come to (askrun.go)
+	unset bool
+	// fresh is of a buffer nothing has been put in, whose zeros say no kind
+	fresh bool
 	// none says it is the table of a slot its constructor did not choose, which nothing reads: no fact is of it (prove.go, unchosen)
 	none bool
 	// where it is, in a run with storage (heaprun_test.go), and what a table of values with storage holds
@@ -207,6 +213,23 @@ func (in *interp) rest(r *Region, i int) exit {
 	}
 }
 
+// holds puts x at the end of a table. A Boolean is its 0 or 1: put as the integer it has none of, every entry read as false, and a notation that marks what it has seen answered as if it had seen nothing
+// (claimends-2026-12-25). PlantTruthsUnheld.
+func (t *cval) holds(x cval) {
+	if x.i == nil && !x.tab && !x.text && !x.ptr && !PlantTruthsUnheld {
+		n := int64(0)
+		if x.b {
+			n = 1
+		}
+		t.arr, t.truths = append(t.arr, bigOf(n)), true
+		return
+	}
+	t.arr = append(t.arr, x.i)
+}
+
+// PlantTruthsUnheld puts a Boolean in a table as no integer (TestANotationsTableOfTruths).
+var PlantTruthsUnheld bool
+
 func intv(x int64) cval { return cval{i: bigOf(x)} }
 
 // smalls are the integers a run mostly makes, made once: a value of a run is never written, each operation's result its own, so one stands for every occurrence. A notation's parse spent three fifths of its run making
@@ -365,13 +388,20 @@ func (in *interp) stmt(s *Stmt) {
 		if !k.IsInt64() || k.Int64() < 0 || k.Int64() >= int64(len(t.arr)) {
 			panic(outside("an index %s of a table of %d", k, len(t.arr)))
 		}
+		if t.truths {
+			one(cval{b: t.arr[k.Int64()].Sign() != 0})
+			return
+		}
+		if t.arr[k.Int64()] == nil && in.claims && !PlantTruthsUnheld { // of a text or a table, which this run does not hold in one
+			panic(fmt.Errorf("%w: an entry of a table of texts or of tables", errUnsupported))
+		}
 		one(cval{i: t.arr[k.Int64()]})
 	case OLen:
 		one(intv(int64(len(a(0).arr))))
 	case OArray:
 		out := cval{tab: true}
 		for k := range s.Args {
-			out.arr = append(out.arr, a(k).i)
+			out.holds(a(k))
 			if in.whole {
 				out.els = append(out.els, a(k))
 			}
@@ -388,7 +418,9 @@ func (in *interp) stmt(s *Stmt) {
 			}
 			t.arr = append([]*big.Int(nil), t.arr...)
 		}
-		t.arr[k.Int64()] = a(2).i
+		var x cval
+		x.holds(a(2))
+		t.arr[k.Int64()], t.truths, t.fresh = x.arr[0], x.truths, false
 		if in.claims && !in.versions { // the version before is no more, and a claim of it is not answered by this one
 			in.env[s.Args[0]].none = true
 		}
@@ -408,7 +440,7 @@ func (in *interp) stmt(s *Stmt) {
 			strings.HasPrefix(in.f.Types[s.Res[0]], "buffer")) {
 			one(cval{tab: true, none: true})
 		} else {
-			one(intv(0))
+			one(cval{i: bigOf(0), none: in.claims})
 		}
 	case ORequire, OAssume:
 		if s.Op == ORequire && in.claims {
@@ -455,7 +487,7 @@ func (in *interp) stmt(s *Stmt) {
 		if !n.IsInt64() || n.Int64() < 0 || n.Int64() > 1<<20 {
 			panic(fmt.Errorf("new of %s", n))
 		}
-		buf := cval{tab: true, arr: make([]*big.Int, n.Int64())}
+		buf := cval{tab: true, fresh: true, arr: make([]*big.Int, n.Int64())}
 		for k := range buf.arr {
 			buf.arr[k] = new(big.Int)
 		}
@@ -483,7 +515,7 @@ func (in *interp) stmt(s *Stmt) {
 		for k := int64(0); k < n.Int64(); k++ {
 			in.bind(body.Params[0], intv(k))
 			ex := in.region(body)
-			out.arr = append(out.arr, ex.args[0].i)
+			out.holds(ex.args[0])
 		}
 		one(out)
 	case OCall:

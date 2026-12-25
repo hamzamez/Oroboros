@@ -45,7 +45,7 @@ Three are not, and no rule was bent for them:
 
 ## 4. What it found
 
-Ten wrong answers, each a false program that compiled. Each has its test with its fault planted, and an entry in [wrong-answers](../../docs/wrong-answers.md):
+Eleven wrong answers, each a false program that compiled. Each has its test with its fault planted, and an entry in [wrong-answers](../../docs/wrong-answers.md):
 
 | | the program | the cause |
 |---|---|---|
@@ -59,6 +59,12 @@ Ten wrong answers, each a false program that compiled. Each has its test with it
 | 8 | numbers for an `Array(String)` whose length alone is read, and `'some("a")` for an `Array(Option(Int))` | a rule's kind was asked where a table was made, or where its elements are of one kind |
 | 9 | a nearer layer's `max_len() (0..100) { 500 }` | the last header written, the base's, was read for the nearer's |
 | 10 | a target's definition said to answer its module's `CODE`, 0..9, that answers 100 or a text | the name was read as the program's are, and was no set |
+| 11 | `invariant s <= 60 * i`, false, in what a notation's block calls | the block is run while compiling, its value kept and its code dropped before the prover sees it |
+
+A twelfth is no claim's. The same run held a Boolean in a table as no integer, so every one was read back false: a block that marks what it has seen, `seen[b[i] % 4] := true`, answered as if it had seen
+nothing (`TestANotationsTableOfTruths`).
+
+The run of a notation's block now decides each claim it meets, at the values it has (`ir/askrun.go`), and the kinds of what it made, and refuses what it cannot decide.
 
 Asking the first of them of a cell the host may change needed one thing more: the set found for such a cell (slotset) gave up after sixteen steps where its function writes many numbers. Past
 sixteen it now goes by the numbers a value is compared with, which alone stop it. Programs that were refused for it are accepted.
@@ -69,6 +75,7 @@ sixteen it now goes by the numbers a value is compared with, which alone stop it
 - **A definition proven by an earlier compile** first paid for its callers' arguments too.
 - **A read of the cell for the claim moved the program's own reads**: `bounce` and `metronome` changed their text on the browser. A load made for a claim is now no load of the program's.
 - **What the compiler tries and takes back** paid claims at four more places: a call of constants run for its value, a part of a program tried, a first look at what a function the host keeps touches, an assumption with no reading. One showed only where a proof was remembered: `io.print_int(7)` beside another call, on windows, from the second compile on.
+- **A host's operation has two names** where a table given to it is a part of a buffer: `vault` on windows32 was told of what the proof of its definition had asked under the other. It is counted where the proof called it.
 - **A program staged again with its definitions kept** (factor.go) owes nothing the second time, and was told of what it had not asked again.
 - **The second way to compile, tried where the first is refused**, hid a lost claim: the program compiled, its text another. A lost claim is no refusal, and is now told at once.
 
@@ -80,7 +87,7 @@ sixteen it now goes by the numbers a value is compared with, which alone stop it
 | emitted text | EMITTED |
 | IR text | IRTEXT |
 | proofs | PROOFS |
-| refusals changed | the ten above, and one correct program accepted (a cell's climb) |
+| refusals changed | the eleven above, a table of texts read in a notation's block, which is now said where a Boolean had been found in its place, and one correct program accepted (a cell's climb) |
 | lines | `core/claimno.go` 376, `eval/ledger.go` 813, in all LINES in the compiler; the language gains none |
 | rules less general | none; a table known only at run time in a set of numbers with fractions is refused as not proven, where nothing was asked before |
 

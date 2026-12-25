@@ -280,3 +280,89 @@ func TestAProofThatLostAClaimIsNotKept(t *testing.T) {
 		}
 	})
 }
+
+// A CLAIM IN A NOTATION'S BLOCK IS ASKED OF ITS RUN: the block's value is all that is kept of it, and what its code claimed went with the code, proven by nobody.
+func TestANotationsClaimsAreAskedOfItsRun(t *testing.T) {
+	planted.Beside(t)
+	block := func(set, body string) string {
+		return "use io\nfn far(g, src ∈ Array(" + set + ")) where len(src) < 100 {\n    " + body + "\n}\npub notation peg(w ∈ String) {\n    src = utf8_encode(w)\n    far(1, src)\n}\n" +
+			"export fn main() { io.print_int(peg { abc }) }"
+	}
+	sum := func(k string) string {
+		return "loop i = 0, s = 0 invariant s <= " + k + " * i { i >= len(src) -> s; else -> again(i + 1, s + src[i]) }"
+	}
+	for _, src := range []string{block("0..255", "src[0] + g"), block("0..255", sum("99"))} {
+		if err := logicGen(t, src); err != nil {
+			t.Errorf("a claim that holds at the run was refused: %v\n%s", err, src)
+		}
+	}
+	wrong := []logicCase{
+		{"a table", block("0..90", "src[0] + g"), "far's parameter src is in Array(0..90), and is given a value outside it: entry 2 is 97"},
+		{"an invariant", block("0..255", sum("60")), "a loop's invariant does not hold at every iteration"},
+	}
+	for _, c := range wrong {
+		if err := logicGen(t, c.src); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("want %q, got %v\n%s", c.want, err, c.src)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	planting([]*bool{&ir.PlantRunClaimsUnasked}, func() {
+		if err := logicGen(t, wrong[1].src); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
+			t.Errorf("want the claims of the block told, got %v", err)
+		}
+	})
+}
+
+// A HOST'S OPERATION IN A BODY PROVEN WHOLE IS COUNTED WHERE THE PROOF CALLED IT: a table that is a part of a buffer at the call was a table there, and the operation has two names.
+func TestAPartsOperationIsAskedInItsProof(t *testing.T) {
+	planted.Beside(t)
+	const src = "use io\nuse windows/bcrypt\nfn tagged(m ∈ Array(0..255), b ∈ Array(0..255)) {\n    var t := array { 0 : i ∈ 0..31 }\n" +
+		"    if bcrypt.BCryptHash(bcrypt.BCRYPT_HMAC_SHA256_ALG_HANDLE(), m, b, t) != 0 { t[0] := 1 }\n    t\n}\n" +
+		"export fn main() {\n    var k := array { i : i ∈ 0..63 }\n    x = tagged(k[0:32], k[32:64])\n    y = tagged(k[32:64], k[0:32])\n    io.print_int(x[0] + y[1])\n}\n"
+	gen := func() error {
+		_, err := surfaceGen(t, "windows32", map[string]string{"p.oro": src})
+		return err
+	}
+	if err := gen(); err != nil {
+		t.Fatal(err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	planting([]*bool{&eval.PlantBelievedCallCounted}, func() {
+		if err := gen(); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
+			t.Errorf("the call counted where its claims are believed: want it told, so this test cannot see the rule, got %v", err)
+		}
+	})
+}
+
+// A NOTATION'S TABLE HOLDS BOOLEANS: a run while compiling put each as no integer and read false, so a block that marks what it has seen had seen nothing.
+func TestANotationsTableOfTruths(t *testing.T) {
+	planted.Beside(t)
+	ask := func(to, answer, read string) string {
+		out, err := surfaceGen(t, "go", map[string]string{"p.oro": "use io\npub notation seen(w ∈ String) {\n    b = utf8_encode(w)\n    var s := array { false : _ ∈ 0..3 }\n" +
+			"    loop i = 0 { i >= len(b) -> (); else -> { s[b[i] % 4] := " + to + "; again(i + 1) } }\n    " + answer + "\n}\n" +
+			"export fn main() { t = seen { a }; io.print_int(if " + read + " { 7 } else { 8 }) }\n"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	for _, c := range []struct{ to, answer, read, want string }{
+		{"true", "s", "t[1]", `"7"`}, {"true", "s", "t[2]", `"8"`}, {"true", "s[1]", "t", `"7"`}, {"true", "if s[1] { 1 } else { 0 }", "t == 1", `"7"`}, {"false", "s", "t[1]", `"8"`},
+	} {
+		if got := ask(c.to, c.answer, c.read); !strings.Contains(got, c.want) {
+			t.Errorf("%s of a table marked %s, answered as %s: want %s in\n%s", c.read, c.to, c.answer, c.want, got)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantTruthsUnheld = true
+	defer func() { ir.PlantTruthsUnheld = false }()
+	if got := ask("true", "if s[1] { 1 } else { 0 }", "t == 1"); !strings.Contains(got, `"8"`) {
+		t.Errorf("with a Boolean put as no integer the block should read false, so this test cannot see the rule:\n%s", got)
+	}
+}

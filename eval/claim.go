@@ -1191,6 +1191,10 @@ func (e *ev) hostsOwn(a Val, ty, where string) {
 	switch sort {
 	case "num":
 		of = core.F64Name
+	case "int": // an integer is a number, embedded where a double is wanted: a struct's field of C's `float` is given 1
+		if e.tg.IsHostDouble(ty) {
+			of = core.F64Name
+		}
 	case "table":
 		of = e.tableType(e.read(a))
 	}

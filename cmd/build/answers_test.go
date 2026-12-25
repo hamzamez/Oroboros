@@ -48,7 +48,7 @@ func TestAFunctionGivenToAHostAnswersSeveral(t *testing.T) {
 		{"hx.two(fn(x) { (x, 3) })", "an integer literal is Int, but Bool is required here"},
 		{"hx.two(fn(x) { x })", "x is Int, but Int × Bool is required here"},
 		{"hx.res(fn(x) { result.'ok(\"a\") })", "a string literal is String, but Int is required here"},
-		{"hx.res(fn(x) { result.'err(3) })", "3 is Int, but error is required here"},
+		{"hx.res(fn(x) { result.'err(3) })", "an integer literal is Int, but error is required here"},
 		{"hx.narrow(fn(x) { (x + 300, true) })", "answers [300, 309], which is not proven inside 0..255"},
 		{"hx.split(fn(x) { result.'ok((x, array { 7, 700 })) })", "the function given to hx.split answers in Array(0..255), and is given a value outside it: entry 2 is 700"},
 	}

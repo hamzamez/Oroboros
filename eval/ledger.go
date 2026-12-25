@@ -160,8 +160,12 @@ func (e *ev) runs() bool {
 	return e.prog.led != nil && !e.decided() && e.logic == nil && !e.cur.closed && (!e.given_ || e.owesBody)
 }
 
-// paid is whether what is staged here has had its claims asked before: a body proven by an earlier compile, or the program staged again with its definitions kept (factor.go).
-func (e *ev) paid() bool { return e.fromMemo || e.decided() }
+// paid is whether what is staged here has had its claims asked elsewhere: a body proven whole, by this compile or an earlier one, or the program staged again with its definitions kept (factor.go).
+// A host's operation called there is counted where the proof called it, which may be under another name: a table that is a part of a buffer here was a table there (emit/segment.go).
+func (e *ev) paid() bool { return e.fromMemo || e.believed && !PlantBelievedCallCounted || e.decided() }
+
+// PlantBelievedCallCounted counts a host's operation as called in a body whose claims its proof has asked, so a program is told of what was asked under another name (TestAPartsOperationIsAskedInItsProof).
+var PlantBelievedCallCounted bool
 
 // asks begins a claim, and gives back the one before it.
 func (e *ev) asks(no int64, root string) asked {

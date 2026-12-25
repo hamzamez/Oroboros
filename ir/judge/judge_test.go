@@ -234,3 +234,17 @@ func TestAFunctionsParametersAreItsHeaders(t *testing.T) {
 	defer func() { judge.PlantHeaderUnread = false }()
 	ask("0 9", "owed")
 }
+
+// THE ZERO OF A TABLE IS THE EMPTY ONE, so how long it is, is said by it.
+func TestAZeroTableIsEmpty(t *testing.T) {
+	for says, wrong := range map[string]int{"0 0": 0, "1 1": 1} {
+		p, err := ir.Read(`(ir 1 (target windows) (stage P) (ops zero len yield)
+(func f (params) (results int) (region (val (%0 (array (int 0 9))) (zero)) (val (%1 (int ` + says + `)) (len %0)) (yield %1))))`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r := judge.Read(p, host); len(r.Owed) != 0 || len(r.Wrong) != wrong {
+			t.Errorf("said %s: owed %v, denied %v; want none and %d", says, r.Owed, r.Wrong, wrong)
+		}
+	}
+}

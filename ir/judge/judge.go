@@ -883,6 +883,10 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 	case ir.ONew: // each of its cells 0
 		j.long[s.Res[0]] = arg(0)
 		j.fills(what, s.Res[0], point(new(big.Int)))
+	case ir.OZero: // a table's, which is the empty one
+		if core.ArrayElem(j.f.Types[s.Res[0]]) != "" {
+			j.long[s.Res[0]] = point(new(big.Int))
+		}
 	case ir.OArray:
 		j.long[s.Res[0]] = point(big.NewInt(int64(len(s.Args))))
 		has := rng{none: true}

@@ -119,6 +119,54 @@ fn p(name ∈ String) () receive M { loop held = "" { receive { 'say(s) -> again
         send(e, 'say(text(i)))
         send(e, 'stop)
         k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "2000"},
+	{"watched when it had ended", `set M = 'go ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { receive { 'go -> { send(to, 'n(5)); () }; 'stop -> { send(to, 'n(6)); abandon("no") } } }
+`, ``, `        e = start(p(self))
+        send(e, if i mod 2 == 0 { 'go } else { 'stop })
+        z = receive { 'n(x) -> x; 's(s) -> size(s) }
+        watch(e, fn(how) { case how { 'finished -> 's(text(i)); 'crashed -> 's(text(i) ++ "crashed") } })
+        k = z + receive { 'n(x) -> x; 's(s) -> size(s) }`, "34890"},
+	{"two watch one", `set M = 'go ∪ 'stop
+fn p() () receive M { receive { 'go -> (); 'stop -> abandon("no") } }
+`, ``, `        e = start(p())
+        t = text(i)
+        watch(e, fn(how) { case how { 'finished -> 's(t); 'crashed -> 's(t) } })
+        watch(e, fn(how) { case how { 'finished -> 'n(1); 'crashed -> 's(t ++ "b") } })
+        send(e, if i mod 3 == 0 { 'stop } else { 'go })
+        z = receive { 'n(x) -> x; 's(s) -> size(s) }
+        k = z + receive { 'n(x) -> x; 's(s) -> size(s) }`, "35536"},
+	{"one text two parts", `set M = 'two(String, String) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'two(a, b) -> { send(to, 's(if size(a) mod 2 == 0 { a } else { b })); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        t = text(i)
+        send(e, 'two(t, t))
+        k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "25890"},
+	{"kept in a map", `set M = 'say(0..7, String) ∪ 'get(0..7) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { var m := map(8)
+    loop { receive { 'say(k, s) -> { if len(m) < 8 { m[k] := s } else { () }; again() }; 'get(k) -> { send(to, 's(case m[k] { 'some(s) -> s; 'none -> "" })); again() }; 'stop -> () } } }
+`, `    e = start(p(self))`, `        send(e, 'say(i mod 8, text(i)))
+        send(e, 'get(i mod 5))
+        k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "24000"},
+	{"passed along", `set M = 'say(String) ∪ 'stop
+fn q(to ∈ Address(ToMain)) () receive M { receive { 'say(s) -> send(to, 's(s)); 'stop -> () } }
+fn p(to ∈ Address(M)) () receive M { receive { 'say(s) -> { send(to, 'say(s)); send(to, 'stop) }; 'stop -> () } }
+`, ``, `        e = start(p(start(p(start(q(self))))))
+        send(e, 'say(text(i)))
+        k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "25890"},
+	{"a text to a function that sends", `set M = 'say(String) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 's(s)); again() }; 'stop -> () } } }
+fn tell(to ∈ Address(M), s ∈ String) () { send(to, 'say(s)) }
+`, `    e = start(p(self))`, `        t = text(i)
+        tell(e, t)
+        tell(e, t)
+        z = receive { 'n(x) -> x; 's(s) -> size(s) }
+        k = z + receive { 'n(x) -> x; 's(s) -> size(s) }`, "51780"},
+	{"later to one that ended", `set M = 'say(String) ∪ 'stop
+fn p() () receive M { receive { 'say(s) -> (); 'stop -> () } }
+`, ``, `        e = start(p())
+        send(e, 'stop)
+        send(e, 'say(text(i)), 1)
+        send(self, 'n(3), 1)
+        k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "3000"},
 }
 
 func messagesSays(t *testing.T, k int) (string, error) {
@@ -145,7 +193,7 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 		says  string // of a refusal, "" where it loses
 	}{
 		{"held for good", &ir.PlantMessageKept, []int{0, 3, 5, 9}, ""},
-		{"nobody's kept", &ir.PlantDroppedKept, []int{2, 4, 9}, ""},
+		{"nobody's kept", &ir.PlantDroppedKept, []int{2, 4, 9, 14}, ""},
 		{"what a crash held kept", &ir.PlantCrashKeeps, []int{13}, ""},
 		{"a path's end followed", &ir.PlantEndFollowed, []int{13}, "released twice"},
 		{"no share", &ir.PlantSentUnshared, []int{7, 8}, "W11"},

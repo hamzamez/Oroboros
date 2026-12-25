@@ -184,14 +184,26 @@ func (w *world) drop(q map[string]V, i V) {
 	if !ownMessages(w.tg) || w.msgs["string"] == 0 || PlantDroppedKept {
 		return
 	}
+	b := w.offset(i, w.msgs["string"])
+	var held []V
+	for j := range w.msgs["string"] {
+		held = append(held, w.vec("at", "string", q["string"], w.plus(b, int64(j))))
+	}
+	w.dropAll(map[string][]V{"string": held})
+}
+
+// dropAll does so of one that was never put anywhere.
+func (w *world) dropAll(vs map[string][]V) {
+	if !ownMessages(w.tg) || len(vs["string"]) == 0 || PlantDroppedKept {
+		return
+	}
 	end, err := keepRealization(w.tg, "proc/vec.drop")
 	if err != nil {
 		w.fail("%v", err)
 		return
 	}
-	b := w.offset(i, w.msgs["string"])
-	for j := range w.msgs["string"] {
-		w.call(end, w.vec("at", "string", q["string"], w.plus(b, int64(j))))
+	for _, v := range vs["string"] {
+		w.call(end, v)
 	}
 }
 
@@ -1335,7 +1347,15 @@ func (w *world) watched(t *doing, p emit.Prim, args []V) {
 		w.r = outer
 		found := w.add(loop)
 		_ = types
-		w.either(w.op(OEq, found, zero), nil, func() []V { w.asMessage(p, t.name, fin, w.post); return nil }, func() []V { w.asMessage(p, t.name, bad, w.post); return nil })
+		w.either(w.op(OEq, found, zero), nil, func() []V {
+			w.asMessage(p, t.name, fin, w.post)
+			w.asMessage(p, t.name, bad, w.dropAll)
+			return nil
+		}, func() []V {
+			w.asMessage(p, t.name, bad, w.post)
+			w.asMessage(p, t.name, fin, w.dropAll)
+			return nil
+		})
 		return nil
 	})
 }

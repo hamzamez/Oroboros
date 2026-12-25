@@ -651,11 +651,20 @@ type exitFacts struct {
 // at most two steps per end (Blanchet et al. 2003 delay and then widen by the
 // same schedule). What the jump loses, the descending iterations and the trip
 // bounds recover.
+//
+// EACH PARAMETER HAS ITS OWN ROUNDS (Blanchet et al. 2003, the delay of a variable that begins to move late). Counted for the loop, they were spent by the first to move: where a counter of 90 came
+// down before a flag let x move at all, x had no threshold left, and went past the 100 its own set says to the word's end, or to a guard of another variable's, and no descent brings back what
+// an arm gives on unchanged (the raylib session's wall 7). A parameter's round is the number of times it has moved, and never less than the loop's own less lateRounds, so all are over in the end: the
+// budget is what it was and lateRounds more. PlantRoundsOfTheLoop counts them for the loop.
 const (
-	loopBudget      = 80
 	thresholdRounds = 16
 	guardRounds     = 16
+	lateRounds      = 32
+	loopBudget      = 80 + lateRounds
 )
+
+// PlantRoundsOfTheLoop is one count of rounds for all of a loop's parameters (TestAParameterThatMovesLate).
+var PlantRoundsOfTheLoop bool
 
 // PlantGuardsNotLast widens plainly as soon as the thresholds' rounds are over, as before (TestAStacksBoundIsItsGuards).
 var PlantGuardsNotLast bool
@@ -2336,25 +2345,32 @@ func (a *intervals) loop(s *Stmt) {
 			cur = append([]fact(nil), init...)
 		}
 	}
-	var last []ep // the guards' thresholds, where the loop's own rounds are over
+	var last []ep // the guards' thresholds, where a parameter's own rounds are over
+	moved := make([]int, len(cur))
 	for it := 0; it < loopBudget && !converged; it++ {
 		next := round()
 		same := true
-		if it == 3+thresholdRounds {
-			last = a.guardThresholds(s)
-		}
 		for i := range next {
-			if it >= 3+thresholdRounds && it < 3+thresholdRounds+guardRounds && last != nil {
-				next[i] = widenFT(cur[i], joinF(cur[i], next[i]), last)
-			} else if it >= 3+thresholdRounds {
-				next[i] = widenF(cur[i], joinF(cur[i], next[i]))
-			} else if it >= 3 {
-				next[i] = widenFT(cur[i], joinF(cur[i], next[i]), lt)
-			} else {
-				next[i] = joinF(cur[i], next[i])
+			next[i] = joinF(cur[i], next[i])
+			if next[i] == cur[i] {
+				continue
 			}
-			if next[i] != cur[i] {
-				same = false
+			same = false
+			k := max(moved[i], it-lateRounds)
+			if PlantRoundsOfTheLoop {
+				k = it
+			}
+			moved[i]++
+			if k >= 3+thresholdRounds && k < 3+thresholdRounds+guardRounds && last == nil {
+				last = a.guardThresholds(s)
+			}
+			switch {
+			case k >= 3+thresholdRounds && k < 3+thresholdRounds+guardRounds && last != nil:
+				next[i] = widenFT(cur[i], next[i], last)
+			case k >= 3+thresholdRounds:
+				next[i] = widenF(cur[i], next[i])
+			case k >= 3:
+				next[i] = widenFT(cur[i], next[i], lt)
 			}
 		}
 		cur = next

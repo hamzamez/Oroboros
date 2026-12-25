@@ -3173,6 +3173,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		}
 	}
 	var asked []*presburger.Formula // what the attempt before was of, where it found nothing
+	quick := presburger.Unknown     // and what the quick decision said of it
 	for k, try := range []struct {
 		hard bool
 		n    int
@@ -3213,8 +3214,11 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if many && !again && (x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, x.final) == presburger.Unsat) {
 			return k/2 + 1
 		}
-		quick := presburger.Unknown
-		if !many && !again {
+		// its model too: forgotten, the same facts went on to the Omega test, which makes a system's shadows whole where it has a model, 622,000 rows a question, and a claim of one line was
+		// refused after eleven seconds, or not in a minute (the raylib session's wall 8). PlantModelForgotten.
+		if many || again && PlantModelForgotten {
+			quick = presburger.Unknown
+		} else if !again {
 			quick = x.ctx.Quick(hyps)
 		}
 		// A MODEL OF EVERY HYPOTHESIS IS ONE OF EACH SUBSET (quicksat-2026-12-15): what follows asks the Omega test of these or of fewer, and each
@@ -3285,6 +3289,9 @@ func quickOrExact(c *presburger.Context, hyps []*presburger.Formula) bool {
 
 // PlantRowLengthsApart gives each read of a row its own length, as before (TestARowsLengthIsItsTables).
 var PlantRowLengthsApart bool
+
+// PlantModelForgotten forgets the model an attempt found where the next is of the same facts (TestAFalseClaimIsRefusedSoon).
+var PlantModelForgotten bool
 
 // PlantModelUnbelieved asks the Omega test of hypotheses the quick decision has found a model of (TestAModelEndsTheRound).
 var PlantModelUnbelieved bool

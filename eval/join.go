@@ -254,9 +254,10 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			e.refuse("a choice gives %s", e.kindSaid(v))
 		}
 	}
-	// one φ for one value, however many names have it: a buffer the loop leaves with as its value and in its place is one
+	// one φ for one value, however many names have it: a buffer the loop leaves with as its value and in its place is one. Two tags of one number are not one value, each being of its set:
+	// `('melting(24), 'melt(n))` and `('falling, 'quiet)` have 1 and 0 in both halves (the raylib session's wall 6)
 	for i, c := range *cols {
-		if sames(c, vs, 1<<30) {
+		if sames(c, vs, 1<<30) && (e.sameTags(c, vs) || PlantTagsOfTwoSetsShared) {
 			return dyn{(*res)[i]}
 		}
 	}

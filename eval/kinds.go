@@ -252,6 +252,19 @@ func (e *ev) tagOf(v Val) string {
 	return ""
 }
 
+// PlantTagsOfTwoSetsShared joins two tags of one number into one, of the first's set (TestAPairOfTwoVariants).
+var PlantTagsOfTwoSetsShared bool
+
+// sameTags says two lists of values are tags of the same sets, or of none, one by one.
+func (e *ev) sameTags(vs, ws []Val) bool {
+	for i, v := range vs {
+		if e.tagOf(v) != e.tagOf(ws[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 // oneSet refuses a test of two variants' tags: two sets, whatever their shapes.
 func (e *ev) oneSet(a, b Val) {
 	x, y := e.tagOf(a), e.tagOf(b)

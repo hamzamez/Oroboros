@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 807 planted faults, registered so that a memo can key on the active ones.
+// 813 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -19,6 +19,7 @@ func init() {
 		"PlantAnswerTakenForNew":            &PlantAnswerTakenForNew,
 		"PlantAnsweredTextsUnowned":         &PlantAnsweredTextsUnowned,
 		"PlantAnyNoSort":                    &PlantAnyNoSort,
+		"PlantAnyRemovedKey":                &PlantAnyRemovedKey,
 		"PlantAnyRoundAStep":                &PlantAnyRoundAStep,
 		"PlantAnyWordEnded":                 &PlantAnyWordEnded,
 		"PlantAppliedSetBare":               &PlantAppliedSetBare,
@@ -282,6 +283,7 @@ func init() {
 		"PlantHeadsUnderChecked":            &PlantHeadsUnderChecked,
 		"PlantHeldTakenExactly":             &PlantHeldTakenExactly,
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
+		"PlantHeldUnseen":                   &PlantHeldUnseen,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
 		"PlantHostBigUnwidened":             &PlantHostBigUnwidened,
 		"PlantHostDiagonalUnread":           &PlantHostDiagonalUnread,
@@ -410,6 +412,7 @@ func init() {
 		"PlantModOutsideU":                  &PlantModOutsideU,
 		"PlantModPrimitive":                 &PlantModPrimitive,
 		"PlantModeCompared":                 &PlantModeCompared,
+		"PlantModelForgotten":               &PlantModelForgotten,
 		"PlantModelUnbelieved":              &PlantModelUnbelieved,
 		"PlantMoveInLoopRefused":            &PlantMoveInLoopRefused,
 		"PlantMovesByPlace":                 &PlantMovesByPlace,
@@ -590,6 +593,8 @@ func init() {
 		"PlantRemainderUnproposed":          &PlantRemainderUnproposed,
 		"PlantRemainderUnsaid":              &PlantRemainderUnsaid,
 		"PlantRemoveKeepsLength":            &PlantRemoveKeepsLength,
+		"PlantRemovedKeyKept":               &PlantRemovedKeyKept,
+		"PlantRemovedKeyRead":               &PlantRemovedKeyRead,
 		"PlantRenderEverywhere":             &PlantRenderEverywhere,
 		"PlantReportFirstFour":              &PlantReportFirstFour,
 		"PlantRepresentationRedecided":      &PlantRepresentationRedecided,
@@ -618,6 +623,7 @@ func init() {
 		"PlantRoundOfADouble":               &PlantRoundOfADouble,
 		"PlantRoundUnprinted":               &PlantRoundUnprinted,
 		"PlantRoundingUnset":                &PlantRoundingUnset,
+		"PlantRoundsOfTheLoop":              &PlantRoundsOfTheLoop,
 		"PlantRowClassesApart":              &PlantRowClassesApart,
 		"PlantRowDigitsUnread":              &PlantRowDigitsUnread,
 		"PlantRowHullOff":                   &PlantRowHullOff,

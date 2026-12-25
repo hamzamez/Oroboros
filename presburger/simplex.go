@@ -1064,7 +1064,9 @@ var PlantLazyShallow bool
 // integers branches on a variable whose value is no integer, a few times.
 func (q *quick) integers(n, depth int) (bool, uint64) {
 	if n == 0 || depth >= q.deepest() {
-		q.values()
+		if !q.dive(depth) {
+			q.values()
+		}
 		return false, 0
 	}
 	for v := range q.val {
@@ -1098,6 +1100,57 @@ func (q *quick) integers(n, depth int) (bool, uint64) {
 	q.model = true // every value an integer
 	return false, 0
 }
+
+// dive looks for a model and never for a refutation: the first value that is no integer is taken to the nearest one, or to the other where that has no model, and nothing is tried again, so it costs a check
+// for each such value (a primal heuristic of branch and bound; Achterberg 2007, ch. 9). Without it, eight branches that found neither sent a claim that is false to the Omega test, whose shadows
+// of a system that HAS a model are made whole: fifty facts about five products made 622,000 rows a question, and a one-line function was refused after eleven seconds (the raylib session's
+// wall 8). What it finds satisfies every bound asserted, being the simplex's, and is whole. PlantNoDive.
+func (q *quick) dive(depth int) bool {
+	if PlantNoDive {
+		return false
+	}
+	start := len(q.trail)
+	defer q.back(start)
+	me := bit(depth)
+	for v, steps := 0, 0; v < len(q.val); {
+		if q.val[v].whole() {
+			v++
+			continue
+		}
+		if steps++; steps > diveSteps {
+			return false
+		}
+		f := q.val[v].floor()
+		up := q.val[v].sub(ratOf(f)).less(rat{1, 2, nil}) // the nearer first
+		took := false
+		for _, hi := range []bool{up, !up} {
+			k := f
+			if !hi {
+				k = f.Add(zOne)
+			}
+			mark := len(q.trail)
+			if ok, _ := q.assert(v, hi, k, me); ok {
+				if ok, _ := q.check(); ok {
+					took = true
+					break
+				}
+			}
+			q.back(mark)
+		}
+		if !took {
+			return false
+		}
+		v = 0 // the others moved with it
+	}
+	q.values()
+	q.model = true
+	return true
+}
+
+const diveSteps = 64
+
+// PlantNoDive leaves what eight branches do not settle to the Omega test (TestAModelIsDivedFor).
+var PlantNoDive bool
 
 // values keeps what the search ends with, where it is asked for: what satisfies every formula it was given.
 func (q *quick) values() {

@@ -1,0 +1,13 @@
+use io
+use num
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(num.F32, 0.5) == 0.5))
+    io.print_int(bit(round(num.F32, 0.1) == 0.100000001490116119384765625))
+    io.print_int(bit(round(num.F32, 0.1) == round(F64, 0.1)))
+    io.print_int(bit(round(num.F32, 2^24) == 2^24))
+    io.print_int(bit(round(num.F32, 2^24 + 1) == 2^24))
+    io.print_int(bit(round(num.F32) { 0.1 + 0.2 } == round(num.F32, 0.3)))
+}

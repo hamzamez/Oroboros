@@ -1,0 +1,5 @@
+use crt
+
+export fn main() {
+    ignore(crt.sqrtf(0.1))
+}

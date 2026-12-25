@@ -1,0 +1,14 @@
+use crt
+use win/print
+
+export fn main() {
+    d = crt.div(17, 5)
+    print.print_int(d.quot)
+    print.print_int(d.rem)
+    e = crt.div(-17, 5)
+    print.print_int(e.quot)
+    print.print_int(e.rem)
+    w = crt.lldiv(10^18, 7)
+    print.print_int(w.quot)
+    print.print_int(w.rem)
+}

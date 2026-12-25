@@ -1,0 +1,31 @@
+use go
+use go/log/slog
+use go/log/slog/Attr
+use go/log/slog/Logger
+use go/log/slog/Record
+use go/log/slog/Value
+use io
+use result
+
+fn shown(a) { " " ++ go.text(Attr.Key(a)) ++ "=" ++ go.text(Value.String(Attr.Value(a))) }
+
+// before is what every line of this handler says after its message
+fn handler(before ∈ String) (slog.Handler) {
+    record {
+        Enabled : fn(ctx, level) { true },
+        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        WithAttrs : fn(as) {
+            handler(loop i = 0, t = before { i == len(as) -> t; else -> again(i + 1, t ++ shown(as[i])) })
+        },
+        WithGroup : fn(name) { handler(before) }
+    }
+}
+
+export fn main() {
+    log = slog.New(handler(""))
+    Logger.Info(log, "started")
+    ann = Logger.With(log, slog.String("who", "ann"))
+    Logger.Info(ann, "taken")
+    Logger.Info(Logger.With(ann, slog.Int("count", 3)), "paid")
+    Logger.Info(log, "done")
+}

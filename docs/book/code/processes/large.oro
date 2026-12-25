@@ -1,0 +1,20 @@
+use int
+use io
+
+set Ask = 'double(0..2^200) ∪ 'stop
+
+fn doubler(to ∈ Address(0..2^201)) () receive Ask {
+    loop n = 0 {
+        receive {
+            'double(x) -> { send(to, 2 * x); again(0) }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive 0..2^201 {
+    d = start(doubler(self))
+    send(d, 'double(2^199 + 1))
+    receive { x -> ignore(io.print_line(int.decimal(x))) }
+    send(d, 'stop)
+}

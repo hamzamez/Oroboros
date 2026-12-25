@@ -1,0 +1,8 @@
+use win/print
+use windows/shlwapi
+use windows/stringapiset
+
+export fn main() {
+    var a := array { 102, 0, 57, 0 }
+    print.print_int(shlwapi.StrCmpLogicalW(a, stringapiset.wide("f10")))
+}

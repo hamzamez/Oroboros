@@ -1,0 +1,20 @@
+use go
+use go/log/slog
+use go/log/slog/Logger
+use go/log/slog/Record
+use io
+use result
+
+fn handler(before ∈ String) (slog.Handler) {
+    louder = handler(before ++ "!")
+    record {
+        Enabled : fn(ctx, level) { true },
+        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        WithAttrs : fn(as) { louder },
+        WithGroup : fn(name) { louder }
+    }
+}
+
+export fn main() {
+    Logger.Info(slog.New(handler("")), "started")
+}

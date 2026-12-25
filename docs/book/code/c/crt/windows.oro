@@ -1,0 +1,10 @@
+provides windows crt {
+    use llvm
+    pub set Div = record { quot ∈ -2^31..2^31-1, rem ∈ -2^31..2^31-1 }
+    repr Div c(quot, rem)
+    pub set LLDiv = record { quot ∈ -2^63..2^63-1, rem ∈ -2^63..2^63-1 }
+    repr LLDiv c(quot, rem)
+    pub fn div(a ∈ -2^31..2^31-1, b ∈ -2^31..2^31-1) (Div) where b != 0 { host expr call div(a, b) lib "ucrtbase" }
+    pub fn lldiv(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (LLDiv) where b != 0 { host expr call lldiv(a, b) lib "ucrtbase" }
+    pub fn sqrtf(x ∈ llvm.float) (llvm.float) pure { host expr call sqrtf(x) lib "ucrtbase" }
+}

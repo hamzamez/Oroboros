@@ -1022,6 +1022,13 @@ making and that last use. Where it cannot show that, it does not free, and the m
 until the program ends. That can waste memory. It cannot
 read memory that was given back, which is the fault §24.1 counted.
 
+A text is the one thing with a second rule. The same word may be put in a table twice, be a
+map's key, and travel in a message, so it has no one owner to find. There the holders are
+counted: each put that is not the only one adds a holder, each end takes one away, and the last
+to let go gives the memory back. Nothing of it is written in a program. It is how a table of
+words, a map of them and a message that holds one end on windows without their words staying
+for ever.
+
 **Some history.** Freeing memory by where a value dies, and not by a collector, was worked out
 for the language ML by Mads Tofte and Jean-Pierre Talpin, whose paper "Region-Based Memory
 Management" appeared in 1997. Their compiler put every value in a *region*, and the regions

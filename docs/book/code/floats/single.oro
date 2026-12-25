@@ -1,0 +1,17 @@
+use double
+use io
+use num
+
+fn show(x ∈ num.F32) () { ignore(io.print_line(double.decimal(x))) }
+
+export fn main() {
+    third = round(num.F32, 1 ÷ 3)
+    show(16777216)
+    show(round(num.F32, 16777217))
+    show(0.5)
+    show(round(num.F32, 0.1))
+    show(third)
+    show(round(num.F32, third * 3))
+    show(round(num.F32) { 0.1 + 0.2 })
+    io.print_line(double.decimal(round(F64) { 0.1 + 0.2 }))
+}

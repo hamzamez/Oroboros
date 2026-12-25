@@ -1,0 +1,14 @@
+use io
+
+set Single = float(2, 24, -126, 127)
+set Half = float(2, 11, -14, 15)
+set Double = float(2, 53, -1022, 1023)
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(Half, 0.1) == 0.0999755859375))
+    io.print_int(bit(round(Half, 2049) == 2048))
+    io.print_int(bit(round(Single, 0.1) == 0.100000001490116119384765625))
+    io.print_int(bit(round(Double, 0.1) == round(F64, 0.1)))
+}

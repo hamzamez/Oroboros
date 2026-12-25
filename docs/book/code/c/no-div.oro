@@ -1,0 +1,7 @@
+use crt
+use win/print
+
+export fn main() {
+    d = crt.div(17, 0)
+    print.print_int(d.quot)
+}

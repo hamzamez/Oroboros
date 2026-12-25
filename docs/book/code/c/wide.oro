@@ -1,0 +1,16 @@
+use win/print
+use windows/shlwapi
+use windows/stringapiset
+
+fn after(a ∈ String, b ∈ String) (0..1) where nulfree(a) && nulfree(b) {
+    if shlwapi.StrCmpLogicalW(stringapiset.wide(a), stringapiset.wide(b)) > 0 { 1 } else { 0 }
+}
+
+export fn main() {
+    w = stringapiset.wide("né")
+    n = stringapiset.units(w)
+    print.print_int(n)
+    ignore(print.print_str(stringapiset.narrow(w, n)))
+    print.print_int(after("file9.txt", "file10.txt"))
+    print.print_int(after("file10.txt", "file9.txt"))
+}

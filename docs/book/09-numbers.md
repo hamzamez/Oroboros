@@ -1276,12 +1276,6 @@ do three roundings give?", and the trouble in other languages is only that the r
 invisible. Outside the block the same literals are exact (§9.2's `laws.oro` printed 1 for the
 same grouping test). The block's braces show you exactly which operations are approximate.
 
-In 1991 a Patriot missile battery in Dhahran failed to intercept an incoming missile, and 28
-soldiers died. Its clock counted tenths of a second and multiplied the count by a binary
-approximation of 0.1. The error per tick was about a ten-millionth of a second. After 100
-hours of continuous running it had grown to a third of a second, in which the target moved
-more than half a kilometre. One tenth is not a binary number.
-
 ### Doubles at run time
 
 Everything above was folded while compiling, exactly. Here is a function whose doubles arrive
@@ -1684,6 +1678,285 @@ way, so there is nothing to get slightly wrong.
 A double the *host* computed is another matter. Go's `math.Sqrt` may answer NaN, which this
 section said is no element of `F64`. Chapter 23 shows how such a value becomes one.
 
+### A narrower grid: C's `float`
+
+The double has a smaller brother, and a great deal of the world's numeric data is stored in it: C's
+`float`, thirty-two bits where the double has sixty-four. A graphics card computes in it, a
+sound file is often made of it, and a C library for games takes little else.
+
+It is the same kind of thing with smaller numbers. **A float is m × 2ᵉ where m is an integer
+of at most 24 bits.** The language has no word for it. It has a way to say *any* such format,
+and a format is four numbers:
+
+```
+ float(2, 24, -126, 127)
+       │   │     │    └── the largest exponent of the leading digit
+       │   │     └─────── the smallest
+       │   └───────────── how many digits m has
+       └───────────────── the base the digits are in
+```
+
+<!-- file docs/book/code/floats/format.oro -->
+```oro
+use io
+
+set Single = float(2, 24, -126, 127)
+set Half = float(2, 11, -14, 15)
+set Double = float(2, 53, -1022, 1023)
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(Half, 0.1) == 0.0999755859375))
+    io.print_int(bit(round(Half, 2049) == 2048))
+    io.print_int(bit(round(Single, 0.1) == 0.100000001490116119384765625))
+    io.print_int(bit(round(Double, 0.1) == round(F64, 0.1)))
+}
+```
+
+<!-- run go docs/book/code/floats/format.oro -->
+```
+1
+1
+1
+1
+```
+
+Three formats, each a set, each something to round onto. `Half` is the sixteen-bit format
+that graphics cards keep colours in: eleven digits, so the tenth it holds is right to four
+places, and 2049 is already between two of its marks. `Single` is C's `float`. And the last
+line says what `F64` has been all along: `float(2, 53, -1022, 1023)`. It is one set with two
+spellings, and `F64` is no more built in than the other two.
+
+The library names C's, so nobody has to remember the four numbers: `num.F32`.
+
+<!-- file docs/book/code/floats/float.oro -->
+```oro
+use io
+use num
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(num.F32, 0.5) == 0.5))
+    io.print_int(bit(round(num.F32, 0.1) == 0.100000001490116119384765625))
+    io.print_int(bit(round(num.F32, 0.1) == round(F64, 0.1)))
+    io.print_int(bit(round(num.F32, 2^24) == 2^24))
+    io.print_int(bit(round(num.F32, 2^24 + 1) == 2^24))
+    io.print_int(bit(round(num.F32) { 0.1 + 0.2 } == round(num.F32, 0.3)))
+}
+```
+
+<!-- run go docs/book/code/floats/float.oro -->
+```
+1
+1
+0
+1
+1
+1
+```
+
+1. A half is a float, as it is a double.
+2. The float nearest to a tenth is that 27-digit number. It is wrong in the ninth place, where
+   the double was wrong in the eighteenth.
+3. **A tenth as a float and a tenth as a double are two numbers.** This is the oldest
+   surprise in C: `float f = 0.1; if (f == 0.1)` is false, because the right side is a double.
+   Here both roundings are written, so there is nothing to be surprised by.
+4. 2²⁴ is 16,777,216, and it is a float.
+5. 16,777,217 is not. It is the first whole number a float cannot hold, as 2⁵³ + 1 was the
+   double's. A program that counts in a float stops counting here: add one and nothing
+   changes.
+6. The famous sum again, and this time it *is* 0.3, or rather the float nearest to it. The
+   errors of three roundings happen to cancel at 24 digits where they did not at 53. Nothing
+   about a narrower format makes it more wrong in every case. It makes it wrong in other
+   places.
+
+**A float is a double.** Every number with 24 digits is a number with 53, so `num.F32` lies
+inside `F64`, a coarser grid drawn on the same line. A float is therefore a *number* like any
+other, it prints by `double.decimal`, and what a function owes when it asks for one is that
+the number is on the coarser grid:
+
+<!-- file docs/book/code/floats/no-single.oro -->
+```oro
+use double
+use io
+use num
+
+fn show(x ∈ num.F32) () { ignore(io.print_line(double.decimal(x))) }
+
+export fn main() {
+    show(16777217)
+}
+```
+
+<!-- gen go docs/book/code/floats/no-single.oro -->
+```
+oro: main, line 8: show's parameter x is declared in float(2, 24, -126, 127), and is given an integer literal
+```
+
+Refused. 16,777,217 is a number, and it is not one of *those* numbers. C takes this call and
+passes 16,777,216, and says nothing. Here the program says which it means:
+
+<!-- file docs/book/code/floats/single.oro -->
+```oro
+use double
+use io
+use num
+
+fn show(x ∈ num.F32) () { ignore(io.print_line(double.decimal(x))) }
+
+export fn main() {
+    third = round(num.F32, 1 ÷ 3)
+    show(16777216)
+    show(round(num.F32, 16777217))
+    show(0.5)
+    show(round(num.F32, 0.1))
+    show(third)
+    show(round(num.F32, third * 3))
+    show(round(num.F32) { 0.1 + 0.2 })
+    io.print_line(double.decimal(round(F64) { 0.1 + 0.2 }))
+}
+```
+
+<!-- run go docs/book/code/floats/single.oro -->
+```
+16777216
+16777216
+0.5
+0.10000000149011612
+0.3333333432674408
+1
+0.30000001192092896
+0.30000000000000004
+```
+
+An integer up to 2²⁴ is a float and is given as it is, and so is a half. Everything else
+passes through a `round` that somebody wrote. The fourth line is the text C programmers
+know, a float printed with a double's digits: `0.10000000149011612`. The last two lines are one
+sum on two grids.
+
+**At run time a float is held as the double that it is.** That is not a shortcut of this
+compiler's. It is how C began. The C of 1978, the one in Kernighan and Ritchie's book, did
+*all* its floating arithmetic in double precision: a `float` in an expression was widened
+first, and narrowed again only when it was stored. A `float` was a way to keep a number, and
+not a way to compute with one. Later C let a compiler compute in the narrow format too. Do the two ways agree? Not obviously: the first rounds twice, onto the double and
+then onto the float, and two roundings can land on a different mark from one (round 1.49 to
+one place, then to none: 1.5, then 2; rounded once it is 1). For the four operations of
+arithmetic on two floats they do agree, always. Samuel Figueroa proved it in 1995: rounding
+twice is harmless when the wide format has at least twice the digits of the narrow one and
+two more, and 53 is more than 2 × 24 + 2.
+
+So the rounding you write is one instruction, or two that are proven to be that one:
+
+<!-- file docs/book/code/floats/no-mean.oro -->
+```oro
+use num
+
+export fn mean(x ∈ num.F32, y ∈ num.F32) (num.F32) {
+    round(num.F32) { (x + y) ÷ 2 }
+}
+```
+
+<!-- gen go docs/book/code/floats/no-mean.oro -->
+```
+oro: mean, line 4: round(float(2, 24, -126, 127), x + y) may overflow float(2, 24, -126, 127): its term within ±(2^128 - 2^103) is not proven (it is in [-6.805646932770577e+38, 6.805646932770577e+38]); narrow the operands' sets, set { x ∈ float(2, 24, -126, 127) : lo <= x && x <= hi } (ADR 0086, numbers.md §3, §5)
+```
+
+The refusal is the double's own, with the float's numbers in it. The largest float is 2¹²⁸ −
+2¹⁰⁴, about 3.4 × 10³⁸, and two of them add to twice that. Say how large the inputs are:
+
+<!-- file docs/book/code/floats/mean.oro -->
+```oro
+use num
+
+set Near = set { x ∈ num.F32 : -1e30 <= x && x <= 1e30 }
+
+export fn mean(x ∈ Near, y ∈ Near) (num.F32) {
+    round(num.F32) { (x + y) ÷ 2 }
+}
+```
+
+<!-- gen go docs/book/code/floats/mean.oro -->
+```go
+func FloatsMean(v0 float64, v1 float64) float64 {
+    return (float64(float32(((float64(float32((v0 + v1)))) / 2.0))))
+}
+```
+
+<!-- gen browser docs/book/code/floats/mean.oro -->
+```js
+export function floatsMean(v0, v1) {
+    return (Math.fround(((Math.fround((v0 + v1))) / 2)));
+}
+```
+
+<!-- gen windows docs/book/code/floats/mean.oro -->
+```llvm
+define double @floats_mean(double %v0, double %v1) #0 {
+entry:
+  %v2 = fadd double %v0, %v1
+  %s.2 = fptrunc double %v2 to float
+  %v3 = fpext float %s.2 to double
+  %v5 = fdiv double %v3, 0x4000000000000000
+  %s.4 = fptrunc double %v5 to float
+  %v6 = fpext float %s.4 to double
+  ret double %v6
+}
+```
+
+On each target the double's operation is followed by the narrowing: Go's `float32(…)`, the
+processor's `fptrunc`, and in the browser `Math.fround`. JavaScript has no float at all, only
+doubles, and that one function was added to it in 2015 so that programs compiled from C could
+have their floats. It works for the reason this page gave.
+
+The theorem is about two *floats*. Give the rounding two doubles and it has nothing to say:
+
+<!-- file docs/book/code/floats/no-area.oro -->
+```oro
+use num
+
+set Small = set { x ∈ F64 : -1e10 <= x && x <= 1e10 }
+
+export fn area(w ∈ Small, h ∈ Small) (num.F32) {
+    round(num.F32, w * h)
+}
+```
+
+<!-- gen go docs/book/code/floats/no-area.oro -->
+```
+oro: area, line 6: round(float(2, 24, -126, 127), w * h) is one rounding only where both its operands are in the set it rounds onto, which is not known of them: round each onto it first, or say the two roundings, the operation's onto F64 and then this one (ADR 0291) (ADR 0086, numbers.md §3, §5)
+```
+
+The product of two doubles has up to 106 digits. `round(num.F32, w * h)` asks for the float
+nearest to *that*, and no machine has an instruction for it. What a machine can do is multiply
+in doubles and narrow the answer, which is two roundings and now and then another float. So
+the program writes the two it gets:
+
+<!-- file docs/book/code/floats/area.oro -->
+```oro
+use num
+
+set Small = set { x ∈ F64 : -1e10 <= x && x <= 1e10 }
+
+export fn area(w ∈ Small, h ∈ Small) (num.F32) {
+    round(num.F32, round(F64, w * h))
+}
+```
+
+<!-- gen go docs/book/code/floats/area.oro -->
+```go
+func FloatsArea(v0 float64, v1 float64) float64 {
+    return (float64(float32((float64(v0 * v1)))))
+}
+```
+
+In C that is `(float)(w * h)`, and the two roundings are there too. Nobody sees them.
+
+**Where a float is thirty-two bits.** In a computation it is held in a double, since that
+costs nothing and loses nothing. It is narrowed to its four bytes where somebody else's
+format says so: an argument of a C function, a field of a C struct. Those are chapter 25's.
+
 ---
 
 ## 9.12 Which one to use
@@ -1702,6 +1975,9 @@ The rule of thumb: if the values were *written by someone* (a price list, a tax 
 are decimals and people will notice a wrong cent. If they were *measured* (a sensor, a
 position), they were never exact, and doubles give sixteen digits where the sensor gave four.
 
+And `num.F32`? Use it when somebody else's format says so: a C library, a file of samples, a
+graphics card. Seven digits are few, and they are the choice of whoever made the format.
+
 ---
 
 ## 9.13 What other languages do
@@ -1715,6 +1991,7 @@ position), they were never exact, and doubles give sixteen digits where the sens
 | exact decimals | the default | a library: `BigDecimal`, `decimal.Decimal`; allocated objects, slower | a library |
 | rounding a half | you say; ties-to-even by default | differs by language and by function | away from zero (`math.Round`) |
 | overflow of a double | must be proven impossible | becomes infinity | becomes infinity |
+| `float` | a set inside the doubles; a value enters it by a `round` that is written | a type; a double given for one is narrowed silently | a type, `float32`; a conversion is written, its rounding is not |
 | 0 ÷ 0 | the divisor must be proven nonzero | NaN, which is not equal to itself | NaN |
 
 Three notes on that table.
@@ -1755,6 +2032,9 @@ rounding mode. Here one third is a number like any other.
 - **A number is held as an integer numerator** over a denominator fixed when compiling. The
   numerator is an integer like any other, held where chapter 7 says integers are.
 - **A double is m × 2ᵉ with 53 bits of m; `F64` is the set of them.** 0.1 is not in it.
+- **`float(2, p, emin, emax)` is a format, and a set.** `F64` is `float(2, 53, -1022, 1023)`, and
+  C's `float` is `num.F32`, `float(2, 24, -126, 127)`. A float is a double, held as one, and
+  rounded onto by the double's operation and a narrowing.
 - **`round(F64) { … }` is IEEE arithmetic**: every operation inside is rounded to the nearest
   double. Outside the block nothing is.
 - **`double.decimal(x)` is a double's text**: the shortest decimal that rounds back to it, the
@@ -1765,8 +2045,11 @@ rounding mode. Here one third is a number like any other.
 
 Not built, each waiting for a program that needs it:
 
-- **`float(b, p, emin, emax)`**, a floating-point format as a set a program names, of which `F64`
-  would be one; and decimal floating point.
+- **A format that is not inside `F64`**: decimal floating point, `float(10, 16, -383, 384)`, and
+  the 128-bit binary format. Each is refused. A format inside `F64` is a set and can be rounded
+  onto, and only C's `float` has a place where it is stored at its own width.
+- **A table of `float` in four bytes an entry.** A table of them is a table of doubles today,
+  twice the memory, and cannot be handed to C as an array of `float`.
 - **A literal in another base**: `num.base` makes a number from its digits in any base (§9.4),
   and there is no way to write one as a literal, such as a binary or hexadecimal fraction.
 - **A number in a buffer or a map, or in a table read at a position known only when the program
@@ -1782,9 +2065,18 @@ the one place precision is lost
 the numbers are the fractions, `÷` is exact, and `fixed` names a grid
 ([0188](../decisions/0188-the-numeric-sort-is-the-field-q.md), with
 [bases-research.md](../bases-research.md) for why a number has no base); a double is written
-as its shortest decimal ([0274](../decisions/0274-a-double-is-written-as-its-shortest-decimal.md)).
+as its shortest decimal ([0274](../decisions/0274-a-double-is-written-as-its-shortest-decimal.md));
+a format within `F64` is a set, held as a double and narrowed where it is stored
+([0291](../decisions/0291-a-format-within-f64-is-a-set-held-as-a-double.md)).
 The specification is
 [spec/numbers.md](../spec/numbers.md).
+
+Findings 376, 378 and 379 in the [index](README.md) are the float's: a result declared in
+`num.F32` is not yet decided, so a function's body is what keeps that promise today, and two
+refusals say less than they could. That the first C computed every `float` in double precision
+is B. Kernighan and D. Ritchie, *The C Programming Language*, 1978, appendix A; that rounding
+twice is harmless for the four operations is S. Figueroa, "When is double rounding
+innocuous?", *SIGNUM Newsletter* 30(3), 1995.
 
 ---
 

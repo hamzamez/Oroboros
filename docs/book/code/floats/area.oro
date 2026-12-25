@@ -1,0 +1,7 @@
+use num
+
+set Small = set { x ∈ F64 : -1e10 <= x && x <= 1e10 }
+
+export fn area(w ∈ Small, h ∈ Small) (num.F32) {
+    round(num.F32, round(F64, w * h))
+}

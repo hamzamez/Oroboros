@@ -32,7 +32,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **II. What a program computes with** | |
 | 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, above the word |
 | 8 | [Bits](08-bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
-| 9 | [Numbers with a point](09-numbers.md) | exact fractions; `round` the one place precision is lost; `F64` |
+| 9 | [Numbers with a point](09-numbers.md) | exact fractions; `round` the one place precision is lost; `F64`, and C's `float` as a set inside it |
 | 10 | [Text](10-text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings and `==` with them |
 | 11 | [Tuples and variants](11-data.md) | "and" and "or" of data; `case` with patterns |
 | 12 | [Records](12-records.md) | a record is a function on its labels; `with`; the zero |
@@ -52,7 +52,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **VI. Hosts** | |
 | 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
 | 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
-| 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
+| 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text; an export as a C function |
 | | **VII. Many at once** | |
 | 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends |
 | | **VIII. Whole programs** | |
@@ -168,6 +168,8 @@ The compiler's session had changed nine quoted refusals to name the function the
 declarations; the sentences beside them needed nothing.
 On 2026-12-24 (L207) Processes was added as chapter 26, the day they ran on Go, the browser and windows, and the two whole programs moved up by one: A ledger is 27, Counting words 28. A finding keeps its day's number. Chapter 26 is `start`, `send`, `receive`, `self`, `watch`, `Address(M)`, `supervise.keep`, `clock`, a sieve of one process for each prime and a room; §16.6 is `remove m[k]`; §13.5 has a loop's body that is not arms; chapter 17 what is known after an `abandon`; §23.6 Go's own goroutines, channels and `select`; chapters 1, 15, 17 and 22 no longer say that processes are not built.
 
+On 2026-12-25 (L212) the book followed two batches of the compiler. §9.11 ends with "A narrower grid: C's `float`": `float(2, p, emin, emax)` is a format and a set, `F64` its instance at 53 and `num.F32` C's (`code/floats/`: three formats, a tenth as a float and as a double, the first whole number that is no float, a mean on three targets, and a product of two doubles whose two roundings are written); the Patriot's paragraph, told twice, is told once. §23.6 says whose a name is in a module of Go's, a capital Go's and a small letter ours, and "An object the host calls" ends with an object that answers objects of its kind, a handler of `slog`'s (`code/hosts/who.oro`, and `no-who.oro`, which names itself where it runs). §25.5 gained "A struct C answers", C's `div` and `lldiv` out of the C library of Windows, one answered in a register and one through a hidden pointer, and "C's `float`", `sqrtf`; §25.9 gained "Windows' other text: UTF-16", a function with no `A` form called through `stringapiset.wide`. §26.3 sends a number of sixty-one digits, and §26.8 waits on the one message `()`. Chapter 23 points at §26.8 for a function the host keeps that sends.
+
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
 chapter (concurrency); each is named in the last section of the chapter it
@@ -184,7 +186,7 @@ block of Oroboros is fenced as ```` ```oro ````** (2026-12-09; the VS Code exten
 too, and the site's highlighter reads the same tag); emitted Go, JavaScript, Java and LLVM IR keep their own tags, and
 what a tool prints has none. The checker does not read the tag. It
 was trusted after planted faults failed: three in chapter 0 (a false core term, IR line and proof
-count, one per directive added for it, 2026-11-23), seven in chapter 1, six in chapter 2, six in chapter 3, seven in chapter 4, seven in chapter 5, nine in chapter 6, ten in chapter 7, eleven in chapter 8, fifteen in chapter 9, fourteen in chapter 10, twelve in chapter 11, thirteen in chapter 13, sixteen in chapter 14, fifteen in chapter 15, thirteen in chapter 16, thirteen in chapter 17, ten in chapter 18 and ten in chapter 20, covering each kind of directive. `cmd/check`'s
+count, one per directive added for it, 2026-11-23), seven in chapter 1, six in chapter 2, six in chapter 3, seven in chapter 4, seven in chapter 5, nine in chapter 6, ten in chapter 7, eleven in chapter 8, fifteen in chapter 9, fourteen in chapter 10, twelve in chapter 11, thirteen in chapter 13, sixteen in chapter 14, fifteen in chapter 15, thirteen in chapter 16, thirteen in chapter 17, ten in chapter 18 and ten in chapter 20, covering each kind of directive; and a block with no line to compare, empty or `…` alone, which passed whatever was printed until 2026-12-25 and fails now (no chapter had one). `cmd/check`'s
 book step runs it over every chapter.
 
 **What staging leaves is printed in J**: `oro stage` writes each export's normal form in the surface's
@@ -1890,28 +1892,28 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      payload does not*. Its payload is nothing, so the set is `()`; and `fn main() () receive () { send(self, ()); receive {
      () -> … } }` is refused *main, line 4: a value is applied to a function*, on windows with *IR_P does not verify: W5: %2
      is int 0 0 and flows into #send:prod()'s argument 2, which is prod()* beside it, the verifier reached. The chapter's
-     waits take a set of two, `'up ∪ 'stop`. (`repro/finding-369/`.)
+     waits take a set of two, `'up ∪ 'stop`. (`repro/finding-369/`.) **Fixed** (2026-12-25, L212): it runs, and is §26.8's `wake.oro`.
 370. **A message for later in a function the host keeps is refused in words that allow it** (2026-12-24, §26.8):
      `time.AfterFunc(d, fn() { send(me, 'rang, 50) })` is refused *`send` in a function the host calls later … which can
      only send to one, `send(a, m)` written in the function itself*. It names `send` as what is wrong and `send` as what is
      right, and not the time, which is the difference. The chapter says the rule and quotes nothing.
-     (`repro/finding-370/`.)
+     (`repro/finding-370/`.) **Fixed** (2026-12-25, L212): *`send(a, m, ms)` in a function the host calls later … which can only send to one, `send(a, m)` written in the function itself*.
 371. **A buffer sent from a function the host keeps is refused as a window procedure's state** (2026-12-24, §26.8): with
      `var b := array { 1, 2, 3 }`, `time.AfterFunc(d, fn() { send(me, 'rows(b)) })` is refused *a callback's state is given
      a set where it is lent, `s ∈ S inout`, and this one is lent nowhere (ADR 0133)*. A cell read there is refused well, by
      ADR 0267's sentence (*n is read here, and a function given to a host that may run two calls of it at once touches it
-     too*). The chapter says a `var` stays where it is and quotes nothing. (`repro/finding-371/`.)
+     too*). The chapter says a `var` stays where it is and quotes nothing. (`repro/finding-371/`.) **Fixed** (2026-12-25, L212): *a function the host keeps touches b, a `var`, which holds a table: what such a function reads and writes later is a number, a Bool, or a value of a set that is said where the `var` is lent*.
 372. **Three refusals of `remove` end by saying that a map is a map** (2026-12-24, §16.6): `remove(club.members, 1)`, a
      record's part, and `f = remove; f(room, 1)` are both refused *… what is given here in the map's place is a map*; and
      where a program's own `remove(n, k)` hides the language's, `remove(room, 1)` is *remove's n: a map is a map, but 0..100
      is required here*. The first wants "a part of a record, which is not lent yet", the second "remove is given to nobody
      as a value", the third "a map" once. The chapter quotes the first and reads it for its first half. Beside these,
      `remove room[k]`, the form of two days, is *"room" after a statement*, which is fair to a form no book teaches any
-     more. (`repro/finding-372/`.)
+     more. (`repro/finding-372/`.) **Fixed** (2026-12-25, L212): *this map is given by none: a record's part is not lent yet, and `remove` is given to nobody as a value*.
 373. **A definition may be named `case`, `var`, `fn` or `receive`** (2026-12-24, §16.6): `fn loop(n) …` and `fn if(n) …`
      are refused, *the program defines `loop`, which is the language's own*. `fn case(n ∈ 0..9) (0..9) { n }`, and the same
      named `var`, `fn` or `receive`, compile where nothing calls them; a call is a syntax error at its own line. The
-     chapter says only that `if` and `loop` are words. (`repro/finding-373/`.)
+     chapter says only that `if` and `loop` are words. (`repro/finding-373/`.) **Fixed** (2026-12-25, L212): *a definition named `case`: the word begins a form of the language, so nothing could call it; choose another name*.
 374. **The chapter on processes said its programs have one output, and three had more** (2026-12-24, §26.12; found by the
      compiler's session, parallel-research §1, which ran each program in every order the five laws allow): `rally.oro`
      watched `bob`, so `main` could end before `ada` said that she had won, 332 orders of 1,000; `primes.oro` may tell
@@ -1924,6 +1926,26 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      half(n), b = half(a) { … }`, where the book writes `try result.'ok(a) = half(n)`, is refused *try: case: 'a is not a
      constructor of any variant type in scope*. The program wrote `a`, with no quote. com-research §1 writes its program
      this way. (`repro/finding-375/`.)
+376. **A result declared in `num.F32` is not decided** (2026-12-25, §9.11; a wrong answer): `fn half(x ∈ F64) (num.F32) {
+     round(F64, x ÷ 2) }` is accepted, and `half(round(F64, 0.2))` prints `0.1`, the double nearest a tenth, which is no
+     float. `export fn same(x ∈ F64) (num.F32) { x }` is accepted too. The same value at a *parameter* in `num.F32` is
+     refused. The chapter's functions round onto the set they declare, so none shows it. (`repro/finding-376/`.)
+377. **A C function that answers a struct and is declared `pure` is never called** (2026-12-25, §25.5; a wrong answer,
+     windows): with `pub fn div(a, b) (Div) pure where b != 0 { host expr call div(a, b) lib "ucrtbase" }`, `d = crt.div(17,
+     5)` gives `d.quot` 0 and `d.rem` 0. The LLVM has the cell, `store [8 x i8] zeroinitializer`, and no `call @div`.
+     Without `pure` it is 3 and 2. The chapter's `div` and `lldiv` do not say `pure`, though they are. (`repro/finding-377/`.)
+378. **A format outside `F64` is refused as an unbound name** (2026-12-25, §9.11): `round(float(10, 16, -383, 384), 0.1)`
+     and the same at `float(2, 113, -16382, 16383)` are *float is not bound — it is not a parameter, not a definition, and
+     not a primitive on this target*, with *round onto : a rounding's set is a grid restricted to an interval* after it; as
+     a result's set, *a result list is a tuple type — write (tuple A B …) (spec/data.md §10), got (float 10 16 -383 384)*,
+     the core's notation. The decision says each is refused saying so. The chapter says they are refused and quotes
+     nothing. (`repro/finding-378/`.)
+379. **A double given for a float is refused by an interval it lies in, and a float's negation is no float** (2026-12-25,
+     §9.11): `show(round(F64, 0.1))` at `x ∈ num.F32` is *show's value inside its set: not proven (it is in [0.1, 0.1])*:
+     0.1 is between the set's ends, and what is missing is that it has 24 digits. An integer and a literal are refused
+     well, *is declared in float(2, 24, -126, 127), and is given an integer literal* (the chapter quotes that one, and a
+     literal with a point is called "a float literal" there). And `-x`, x a float or a double, is *0 - x is a number of N
+     made from doubles and not rounded*, where the negation of a float is a float, exactly. (`repro/finding-379/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

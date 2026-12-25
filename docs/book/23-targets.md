@@ -799,6 +799,15 @@ is applied only during the call. `ensure mapping' ↦ _` is the declaration sayi
 is the function after the call, and nothing of Go's holds it then (§23.5 read the same arrow of
 memory). So the λ may read the values around it, here none, in place.
 
+Look at the two names' first letters. `Map` is Go's: look it up in the documentation of `strings`
+and it is there. `runeMap` is not. Go writes that type out, `func(rune) rune`, and gives it no
+name, and a declaration needs one. **In a module of Go's, a name with a capital is Go's own, and a
+name that begins small was made here.** Go itself reads the letter the same way, since a small
+name is one its package does not export: no small name can be mistaken for something to look up.
+The names made here are of a few kinds, all operations Go has and does not name: a conversion
+(`slog.levelOf(3)` for Go's `slog.Level(3)`), a field's store (`Client.setTimeout(c, d)` for
+`c.Timeout = d`), a zero value (`sync.newMutex()` for `sync.Mutex{}`), and the type of a function.
+
 What Go does *not* promise is the order or the number of its calls. Its documentation says what
 `Map` returns, not how it gets there. So a λ that does something, rather than computes
 something, is refused:
@@ -1245,6 +1254,10 @@ clicks and on nothing else.
 declaration is checked against the standard's interface file, against TypeScript's account of the same
 interface, and by asking a browser.
 
+A function the host keeps may do one thing more, and it needs chapter 26's processes: `send` a
+message to one. That is how a click, or a timer of Go's, reaches a program made of processes, and
+§26.8 has it.
+
 ### An object the host calls
 
 Some of a host's functions ask for more than one function. Go's `sort.Sort` sorts anything at all,
@@ -1538,10 +1551,106 @@ record of such functions over one of them are the same thing, seen from two side
 as a type with methods and this language as a record of `fn`s, and the compiler writes the one
 from the other.
 
-What is not here: this is built on Go alone. An object's method may not yet answer another
-object, which Go's `slog.Handler` asks; and an object that is kept may write a cell and not yet a
-table. `container/heap` asks five methods and gets them in `examples/lines/merge.oro`, which
-merges sorted files.
+**An object that answers objects.** Some methods answer another object of their own kind. Go's
+logger is the usual example. `log.With("who", "ann")` is a logger that says `who=ann` on every
+line, and the logger makes it by asking its *handler*, the object that writes the lines, for a
+handler that has the attribute too: `WithAttrs`. So a handler must be able to make handlers. The
+function that makes one is right there, and it is the one being written. Can it name itself?
+
+<!-- file docs/book/code/hosts/no-who.oro -->
+```oro
+use go
+use go/log/slog
+use go/log/slog/Logger
+use go/log/slog/Record
+use io
+use result
+
+fn handler(before ∈ String) (slog.Handler) {
+    louder = handler(before ++ "!")
+    record {
+        Enabled : fn(ctx, level) { true },
+        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        WithAttrs : fn(as) { louder },
+        WithGroup : fn(name) { louder }
+    }
+}
+
+export fn main() {
+    Logger.Info(slog.New(handler("")), "started")
+}
+```
+
+<!-- gen go docs/book/code/hosts/no-who.oro -->
+```
+oro: docs/book/code/hosts/no-who.oro: handler answers an object, and names itself where it runs, which has no end: it may name itself inside a function of the record it answers, which the host calls later (ADR 0289)
+```
+
+Not there. `louder` is made while `handler` runs, and making it makes another, without end: the
+recursion this language does not have (chapter 13). The message says where the name may stand:
+*inside* a function of the record. There nothing runs when the handler is made. The call waits
+until Go asks, and Go asks once for each `With`:
+
+<!-- file docs/book/code/hosts/who.oro -->
+```oro
+use go
+use go/log/slog
+use go/log/slog/Attr
+use go/log/slog/Logger
+use go/log/slog/Record
+use go/log/slog/Value
+use io
+use result
+
+fn shown(a) { " " ++ go.text(Attr.Key(a)) ++ "=" ++ go.text(Value.String(Attr.Value(a))) }
+
+// before is what every line of this handler says after its message
+fn handler(before ∈ String) (slog.Handler) {
+    record {
+        Enabled : fn(ctx, level) { true },
+        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        WithAttrs : fn(as) {
+            handler(loop i = 0, t = before { i == len(as) -> t; else -> again(i + 1, t ++ shown(as[i])) })
+        },
+        WithGroup : fn(name) { handler(before) }
+    }
+}
+
+export fn main() {
+    log = slog.New(handler(""))
+    Logger.Info(log, "started")
+    ann = Logger.With(log, slog.String("who", "ann"))
+    Logger.Info(ann, "taken")
+    Logger.Info(Logger.With(ann, slog.Int("count", 3)), "paid")
+    Logger.Info(log, "done")
+}
+```
+
+<!-- run go docs/book/code/hosts/who.oro -->
+```
+started
+taken who=ann
+paid who=ann count=3
+done
+```
+
+A handler here is its `before`, the text its lines end with, and nothing else. `WithAttrs` answers
+the handler whose `before` is longer. The first logger is untouched by the second, as the last
+line shows: nothing was changed, a new object was made from an old one. That is why this needs no
+`var`. What an object of this kind holds is what it was made with.
+
+Why is this not the recursion that was refused? Because the program never calls what `WithAttrs`
+answers. The host does, later, one step at a time, and each step ends. A definition like this is
+a rule for *unfolding*: given a state, here is an object, and here is the state of each object
+it can lead to. Mathematics calls the thing so defined a coinductive one and the condition, that
+the name stands under something only the other side opens, a *guard*; a stream, which is its
+first element and a rule for the rest, is the standard example.
+
+What is not here: this is built on Go alone. An object that names itself has no `var` of its
+own, so one that must change as it is used, a file that knows how far it was read, is not
+written this way yet; and an object that is kept may write a cell and not yet a table.
+`container/heap` asks five methods and gets them in `examples/lines/merge.oro`, which merges
+sorted files.
 
 ### Go's own goroutines and channels
 
@@ -2383,8 +2492,12 @@ value where an `Option` is taken
 ([0282](../decisions/0282-a-plain-value-given-where-an-option-is-taken-is-some-of-it.md)), an
 object the host calls
 ([0284](../decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md), measured in
-[objects-2026-12-24](../../gauntlet/results/objects-2026-12-24.md)) and a host's options as a
-record ([0285](../decisions/0285-a-hosts-product-is-written-as-a-record.md)).
+[objects-2026-12-24](../../gauntlet/results/objects-2026-12-24.md)), a host's options as a
+record ([0285](../decisions/0285-a-hosts-product-is-written-as-a-record.md)), an object that
+names itself in the functions of the object it answers
+([0289](../decisions/0289-a-definition-may-name-itself-in-the-object-it-answers.md), where the
+guard is T. Coquand's, "Infinite Objects in Type Theory", 1993), and whose a name is in a
+module of Go's ([0290](../decisions/0290-in-gos-modules-a-capital-is-gos-name.md)).
 
 The koan is A. van Straaten's, on the ll1-discuss list, June 2003, in the thread "What's so cool
 about Scheme?".

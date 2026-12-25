@@ -1,0 +1,17 @@
+use crt
+use double
+use io
+use num
+
+fn show(x) () {
+    case num.of_double(x) {
+        'some(y) -> ignore(io.print_line(double.decimal(y)))
+        'none -> ignore(io.print_line("no number"))
+    }
+}
+
+export fn main() {
+    show(crt.sqrtf(2))
+    show(crt.sqrtf(round(num.F32, 0.1)))
+    show(crt.sqrtf(-1))
+}

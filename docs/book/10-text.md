@@ -1415,8 +1415,9 @@ Not built, each waiting for a program that needs it:
 - **Graphemes**, what a reader calls a character (a flag, an accented letter in two parts), and
   the rest of Unicode's tables: case, normalization, collation by language. A host's library has
   them (§10.12).
-- **Windows' text as text**: a C string read from Windows goes back to Windows as bytes; turning
-  it into a `String` (it may be in a code page, or UTF-16 from the `W` functions) is not built.
+- **Windows' text in a code page**: a C string read from one of Windows' `A` functions goes back
+  to Windows as bytes, and is not turned into a `String`. Its UTF-16 text is: chapter 25 has the
+  four definitions that go between the two.
 - **A regular pattern as a set of strings**, so that "a date" or "an identifier" could be a
   claim, is in the research and not in the language.
 

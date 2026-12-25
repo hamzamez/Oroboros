@@ -289,6 +289,49 @@ A process may run for years, and a count that only grows has no bound. The rule 
 inside the word or the program is refused. The counter keeps its count below 1000; another
 would stop counting at a limit, as `mean` does in §26.9.
 
+The word is the bound of an *operation*, and not of a message. A set past the word is a set
+([chapter 8](08-bits.md)), and a number in it may be sent:
+
+<!-- file docs/book/code/processes/large.oro -->
+```oro
+use int
+use io
+
+set Ask = 'double(0..2^200) ∪ 'stop
+
+fn doubler(to ∈ Address(0..2^201)) () receive Ask {
+    loop n = 0 {
+        receive {
+            'double(x) -> { send(to, 2 * x); again(0) }
+            'stop -> ()
+        }
+    }
+}
+
+export fn main() () receive 0..2^201 {
+    d = start(doubler(self))
+    send(d, 'double(2^199 + 1))
+    receive { x -> ignore(io.print_line(int.decimal(x))) }
+    send(d, 'stop)
+}
+```
+
+<!-- run go docs/book/code/processes/large.oro -->
+```
+1606938044258990275541962092341162602522202993782792835301378
+```
+
+<!-- run browser docs/book/code/processes/large.oro -->
+```
+1606938044258990275541962092341162602522202993782792835301378
+```
+
+That is 2²⁰⁰ + 2, sixty-one digits, doubled in one process and printed in another. Inside a
+function the compiler holds a number as narrowly as its proven range allows. Between two
+processes it cannot, since each is compiled by itself and they would choose differently. So
+**the set written in the message chooses**, as the header of an exported function does: `0..2^200`
+travels as an integer of any size on every target, whatever each side does with it afterwards.
+
 ## 26.4 The first that matches
 
 A process's messages wait in the order they came. `receive` does not take the oldest. It takes
@@ -692,6 +735,26 @@ The number is an old acquaintance of anyone who has written for a browser: its o
 keeps the delay in a signed word of 32 bits, and a page that asks for a longer one is, in most
 browsers, called back at once. Here the same mistake does not compile. With `ms ∈ 0..60000` in
 the header, `nap` is accepted.
+
+`Wake` has a second message that nothing sends, because a variant of one constructor is refused:
+one alone says nothing. A process that only waits needs a message that says nothing, and there
+is a set for that, the one whose single element is `()`:
+
+<!-- file docs/book/code/processes/wake.oro -->
+```oro
+use io
+use time
+
+export fn main() () receive () {
+    time.after(50, self, ())
+    receive { () -> ignore(io.print_line("up")) }
+}
+```
+
+<!-- run go docs/book/code/processes/wake.oro -->
+```
+up
+```
 
 ### By their times, not by their order
 
@@ -1768,8 +1831,10 @@ and what was measured, is in
 Not built: the reports of §26.13, equality of addresses, the catch of a host's own failure
 (which ends the program), and the plain JVM. Findings 360 to 362 in the
 [index](README.md) are this chapter's, all three mended; 361 is the refusal of §26.9. Findings
-369 to 371 are §26.8's: a process whose one message is `()`, and two refusals of a function
-the host keeps that say less than they could.
+369 to 371 are §26.8's, all three mended: a process whose one message is `()`, which is
+`wake.oro` now, and two refusals of a function the host keeps that said less than they could.
+A number past the word in a message is
+[bigmessages-2026-12-25](../../gauntlet/results/bigmessages-2026-12-25.md).
 
 The history: the final report of the U.S.–Canada Power System Outage Task Force (April 2004)
 for the blackout, and K. Poulsen, "Tracking the blackout bug", SecurityFocus, April 2004, where

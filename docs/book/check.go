@@ -69,20 +69,24 @@ func pieces(block string) []string {
 
 // within reports whether the block's pieces are runs of whole lines of text,
 // in order.
+// A block with no line to compare, empty or elisions alone, is within nothing:
+// it would pass whatever the compiler printed.
 func within(block, text string) bool {
 	text = "\n" + text + "\n"
 	at := 0
+	compared := false
 	for _, p := range pieces(block) {
 		if strings.Trim(p, "\n") == "" {
 			continue
 		}
+		compared = true
 		k := strings.Index(text[at:], "\n"+strings.Trim(p, "\n")+"\n")
 		if k < 0 {
 			return false
 		}
 		at += k + len(p) + 1
 	}
-	return true
+	return compared
 }
 
 func run(name string, args ...string) string {

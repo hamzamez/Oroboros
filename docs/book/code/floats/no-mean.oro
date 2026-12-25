@@ -1,0 +1,5 @@
+use num
+
+export fn mean(x ∈ num.F32, y ∈ num.F32) (num.F32) {
+    round(num.F32) { (x + y) ÷ 2 }
+}

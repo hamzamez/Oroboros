@@ -83,15 +83,15 @@ sixteen it now goes by the numbers a value is compared with, which alone stop it
 
 | | |
 |---|---|
-| compile time | COMPILETIME |
-| emitted text | EMITTED |
-| IR text | IRTEXT |
-| proofs | PROOFS |
+| compile time | the least of seven compiles each, serially, on a busy machine: weblog 2,178 ms before and 2,182 after, total 185 and 185, freq 1,326 and 1,332. The medians of weblog, 3,245 and 3,805, are the machine's. `-timing` is owed |
+| emitted text | none: 2,180 pairs of a program and a target (Go, windows, the browser, the JVM) compiled, their text, outcome and refusals the baseline's; and 283 for windows32 and windows-v3 the same as before the change |
+| IR text | not compared here; no printer reads a number or an end, and the merge's check compares it |
+| proofs | the same counts in every outcome compared |
 | refusals changed | the eleven above, a table of texts read in a notation's block, which is now said where a Boolean had been found in its place, and one correct program accepted (a cell's climb) |
-| lines | `core/claimno.go` 376, `eval/ledger.go` 813, in all LINES in the compiler; the language gains none |
+| lines | `core/claimno.go` 376, `eval/ledger.go` 832, `ir/askrun.go` 275, in all 2,583 lines added and 118 taken out of the compiler; the language gains none |
 | rules less general | none; a table known only at run time in a set of numbers with fractions is refused as not proven, where nothing was asked before |
 
-COUNTS
+What a compile writes down, on Go: weblog 387 ends, of 59 host operations with 86 claims between them besides its own; total 34 ends, of 2; freq 102, of 11.
 
 ## 7. What was not built
 

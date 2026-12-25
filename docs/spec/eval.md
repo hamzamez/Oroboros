@@ -122,7 +122,8 @@ and the `ensure`, a `receive`'s, those of a λ's header, a set or a condition on
 is called. Each number has an end when the compile does: proven, asked at run time (`-checked`), believed on the host's word (an entry point's parameter, a host's `ensure`), or not reached,
 because the arm is not taken or nothing calls its definition; a refusal ends the compile. A claim of a set has an end for each part of the set, its kind and its range apart. **An end is written
 by what decides, and never by what meant to ask**, and code staged and thrown away takes its ends with it. A number with no end is a fault of the compiler, `internal: a claim was asked of
-nobody`, and names the claim and its line.
+nobody`, and names the claim and its line. A notation's block is run while compiling and its code dropped, so the run decides each claim it meets, at its own values (`ir/askrun.go`), and what it
+cannot decide is refused.
 
 ## 6. A host's call
 

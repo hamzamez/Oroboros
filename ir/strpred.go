@@ -68,7 +68,7 @@ func (x *prover) strPred(name string, v V, depth int) *presburger.Formula {
 		switch {
 		case s.Op == OConst && s.Lit.Kind == core.KStr:
 			return of(strLit(name, s.Lit.Str))
-		case s.Op == OCall && s.Name == "concat" && !PlantConcatUnread:
+		case s.Op == OCall && s.Name == core.ConcatName && !PlantConcatUnread:
 			a, b := x.strPred(name, s.Args[0], depth+1), x.strPred(name, s.Args[1], depth+1)
 			if name == "nonempty" {
 				return presburger.Or(a, b)

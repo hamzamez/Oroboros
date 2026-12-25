@@ -362,10 +362,10 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-mix.oro -->
 ```
-oro: main, line 4: in argument 1 of io.print_line: in argument 2 of concat: an integer literal is Int, but String is required here
+oro: main, line 4: in argument 1 of io.print_line: in argument 2 of `++`: an integer literal is Int, but String is required here
 ```
 
-5 is a number, and a number is not text. (`concat` is the compiler's own name for `++`.)
+5 is a number, and a number is not text.
 Turning one into the other is a computation, and `decimal` is the function that does it:
 `"n = " ++ decimal(5)` is `"n = 5"`. §10.6 writes one.
 
@@ -1250,7 +1250,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-host.oro -->
 ```
-oro: main, line 5: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is the host's go.bytestring, but String is required here: go.text(…) is a host's text as one
+oro: main, line 5: in argument 1 of `++`: `go/strings`.Repeat("ab", 3) is the host's go.bytestring, but String is required here: go.text(…) is a host's text as one
 ```
 
 `strings.Repeat` hands back whatever bytes it was given, repeated, so its result is typed as

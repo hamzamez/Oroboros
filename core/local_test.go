@@ -17,8 +17,8 @@ import (
 // too. (Before ADR 0086 it was IEEE's −0, and filled.)
 func TestAZeroOfASortIsBuildsFormAscribed(t *testing.T) {
 	for _, c := range []struct{ src, want string }{
-		{`{ var b := array { false : _ ∈ 0..n-1 }; b }`, `(build n (fn (b) ((fn (b) (#place b (fn (b) b))) (the "buffer bool" b))))`},
-		{`{ var b := array { 0.0 : _ ∈ 0..n-1 }; b }`, `(build n (fn (b) ((fn (b) (#place b (fn (b) b))) (the "buffer f64" b))))`},
+		{`{ var b := array { false : _ ∈ 0..n-1 }; b }`, `(#build n (fn (b) ((fn (b) (#place b (fn (b) b))) (the "buffer bool" b))))`},
+		{`{ var b := array { 0.0 : _ ∈ 0..n-1 }; b }`, `(#build n (fn (b) ((fn (b) (#place b (fn (b) b))) (the "buffer f64" b))))`},
 	} {
 		got, err := ReadTerm(c.src)
 		if err != nil {
@@ -32,7 +32,7 @@ func TestAZeroOfASortIsBuildsFormAscribed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `(build n (fn (b) ((fn (b) (#place b (fn (b) b))) (the "buffer f64" b))))`; got.String() != want {
+	if want := `(#build n (fn (b) ((fn (b) (#place b (fn (b) b))) (the "buffer f64" b))))`; got.String() != want {
 		t.Errorf("-0.0 is N's zero, a fresh buffer's:\n got  %s\n want %s", got, want)
 	}
 }

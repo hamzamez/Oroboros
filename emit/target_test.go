@@ -67,7 +67,7 @@ func TestTargetDirectoryMerges(t *testing.T) {
 		t.Errorf("merged target is named %q", tg.Name)
 	}
 	for _, n := range []string{"go.+", "go.%", "go.&^", "go.len", "go.delete",
-		"go/fmt.Println", "go/fmt.Sprintf", "loop", "if", "let"} {
+		"go/fmt.Println", "go/fmt.Sprintf", "loop", "if", core.TableName} {
 		if _, ok := tg.Prims.Get(n); !ok {
 			t.Errorf("merged target is missing %s", n)
 		}
@@ -100,7 +100,7 @@ func TestNativeTargetsAreThreeStructural(t *testing.T) {
 			t.Errorf("%s: %v", c.dir, err)
 			continue
 		}
-		for _, n := range append(c.names, "let", "if", "loop") {
+		for _, n := range append(c.names, "if", "loop") {
 			if _, ok := tg.Prims.Get(n); !ok {
 				t.Errorf("%s is missing %s", c.dir, n)
 			}
@@ -137,7 +137,7 @@ func TestEveryTargetHasTheLanguagesConstructs(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 		for _, want := range []struct{ n, k string }{
-			{"if", "cond"}, {"let", "let"}, {"loop", "iterate"},
+			{"if", "cond"}, {"loop", "iterate"},
 		} {
 			p, ok := tg.Prims.Get(want.n)
 			if !ok {
@@ -154,7 +154,7 @@ func TestEveryTargetHasTheLanguagesConstructs(t *testing.T) {
 func TestDeclaringALanguageConstructIsAnError(t *testing.T) {
 	t.Parallel()
 	for _, line := range []string{
-		"fn let(x ∈ Int) (Int) pure { host expr \"${x}\" }",
+		"fn len(x ∈ Int) (Int) pure { host expr \"${x}\" }",
 		"fn `loop`(x ∈ Int) (Int) pure { host expr \"${x}\" }",
 		"fn `if`(x ∈ Int) (Int) pure { host expr \"${x}\" }",
 	} {

@@ -294,7 +294,7 @@ func (e *ev) foldStr(name string, as []Val) (Val, bool) {
 		return l.t.Str, true
 	}
 	switch {
-	case name == "concat" && len(as) == 2:
+	case name == core.ConcatName && len(as) == 2:
 		a, ok1 := str(as[0])
 		b, ok2 := str(as[1])
 		if ok1 && ok2 {

@@ -48,7 +48,7 @@ const CapacityPrefix = "#cap-"
 // initializer, as localBinder makes it, with the region's binder a place.
 func localPlace(x string, e, body *Term) *Term {
 	inner := App(Name(PlaceName), Name(x), Fn([]string{x}, body))
-	if headIsName(e, "table") || headIsName(e, "array") {
+	if headIsName(e, TableName) || headIsName(e, "array") {
 		return localBinder(x, e, inner)
 	}
 	// A BUFFER HOLDING ANOTHER TABLE'S VALUE: (adopt e (fn (x) …)), a fresh
@@ -126,7 +126,7 @@ func localBinder(x string, e, body *Term) *Term {
 		return App(Fn([]string{x}, body), fill)
 	}
 	switch {
-	case head(e, "table") && len(e.Kids) == 3:
+	case head(e, TableName) && len(e.Kids) == 3:
 		n, f := e.Kids[1], e.Kids[2]
 		// THE ZERO OF A TYPE is what a fresh buffer holds (tables.md §14.3), so
 		// a table of it is build's own zero-filled form, with no fill loop.
@@ -134,13 +134,13 @@ func localBinder(x string, e, body *Term) *Term {
 		// `false` and `0.0` name the zero of one sort. Each is a claim, checked by
 		// ascribing the buffer. -0.0 is not a fresh buffer's zero.
 		if f.Kind == KInt && f.Int == 0 {
-			return App(Name("build"), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str(ZerosSet), Name(x)))))
+			return App(Name(BuildName), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str(ZerosSet), Name(x)))))
 		}
 		if elem, ok := zeroSort(f); ok {
-			return App(Name("build"), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str("buffer "+elem), Name(x)))))
+			return App(Name(BuildName), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str("buffer "+elem), Name(x)))))
 		}
 		if parts := zeroParts(f); parts != "" {
-			return App(Name("build"), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str(parts), Name(x)))))
+			return App(Name(BuildName), n, Fn([]string{x}, rebind(App(Name(AscribeName), Str(parts), Name(x)))))
 		}
 		// A FILL LOOP: element i is (f i), or v for a literal v (the constant
 		// table K v). The size is bound once, since the loop reads it again.
@@ -157,7 +157,7 @@ func localBinder(x string, e, body *Term) *Term {
 				App(Name("again"), App(Name("+"), Name("#i"), Int(1)),
 					App(Name("set"), Name(x), Name("#i"), elem)))),
 			Int(0), Name(x))
-		return App(Fn([]string{"#n"}, App(Name("build"), Name("#n"), Fn([]string{x}, rebind(loop)))), n)
+		return App(Fn([]string{"#n"}, App(Name(BuildName), Name("#n"), Fn([]string{x}, rebind(loop)))), n)
 	case head(e, "array"):
 		elems := e.Kids[1:]
 		var fill *Term = Name(x)
@@ -168,7 +168,7 @@ func localBinder(x string, e, body *Term) *Term {
 		if len(elems) > 0 {
 			inner = rebind(fill)
 		}
-		return App(Name("build"), Int(int64(len(elems))), Fn([]string{x}, inner))
+		return App(Name(BuildName), Int(int64(len(elems))), Fn([]string{x}, inner))
 	}
 	return App(Name(CellName), e, Fn([]string{x}, body))
 }
@@ -181,5 +181,5 @@ func FilledBy() *Term {
 			App(Name("again"), App(Name("+"), Name("#i"), Int(1)),
 				App(Name("set"), Name("#b"), Name("#i"), App(Name("#f"), Name("#i")))))),
 		Int(0), Name("#b"))
-	return Fn([]string{"#n", "#f"}, App(Name("build"), Name("#n"), Fn([]string{"#b"}, loop)))
+	return Fn([]string{"#n", "#f"}, App(Name(BuildName), Name("#n"), Fn([]string{"#b"}, loop)))
 }

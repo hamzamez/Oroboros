@@ -2083,7 +2083,7 @@ export fn main() {
 
 <!-- build go docs/book/code/hosts/no-fields.oro -->
 ```
-oro: main, line 6: in argument 1 of concat: `go/strings`.Fields("one two  three")[1] is the host's go.bytestring, but String is required here: go.text(…) is a host's text as one
+oro: main, line 6: in argument 1 of `++`: `go/strings`.Fields("one two  three")[1] is the host's go.bytestring, but String is required here: go.text(…) is a host's text as one
 ```
 
 Reading it out of the table did not change whose it is. With `go.text`:

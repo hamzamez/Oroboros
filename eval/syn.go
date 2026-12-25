@@ -493,7 +493,7 @@ func (r *reader) read(t *core.Term) Exp {
 		xs, _ := r.all(args[:len(args)-1])
 		b, _ := body(len(args) - 1)
 		return Borrow{r.any(b), xs, b}
-	case "build", "build-map":
+	case core.BuildName, "build-map":
 		if b, ok := body(1); ok {
 			n := r.exp(args[0])
 			return Build{r.any(n, b), n, b, h == "build-map", r.id()}

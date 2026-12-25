@@ -43,7 +43,7 @@ domains. So reading is application, the index's bound is the domain's, and two t
 | J | |
 |---|---|
 | `array { a, b }` | a graph |
-| `array { e : k ∈ 0..n-1 }` | a rule, e of k; `_` for k where e does not read it |
+| `array { e : k ∈ 0..n-1 }` | a rule, e of k (`#table`, its size and the function); `_` for k where e does not read it |
 | `t[i]` | the element at i |
 | `len(t)` | n |
 | `t[lo:hi]`, `t[lo:]` | a segment, `array { t[lo + k] : k ∈ 0..hi-lo-1 }` |
@@ -72,7 +72,7 @@ counter up to a length is proven in the word.
 ### 2.4 A buffer's scope
 
 `var b := array { 0 : _ ∈ 0..n-1 }` opens a scope to the end of its block, where b may be written; the block's value is a table again, or another value. The core's form is
-`build`, a size and the function of the buffer, which no program writes. Several buffers of one block are alive together.
+`#build`, a size and the function of the buffer, which no program writes. Several buffers of one block are alive together.
 
 ### 2.5 What a scope gives
 

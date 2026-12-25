@@ -139,7 +139,7 @@ is a function; two rows for one key is not one.
 
 ### 3.2 There is no rule form, and the reason is the algebra
 
-`(table n f)` exists because a table given by a rule needs **no memory** — the index set is `Fin n`
+`(#table n f)` exists because a table given by a rule needs **no memory** — the index set is `Fin n`
 and `n` is a number. A map's index set is the point of the map, so a "rule" form would still have to
 store the key set, and `(map-of keys f)` is then just a `build-map` over `keys`. It buys nothing and
 is refused.
@@ -148,13 +148,13 @@ is refused.
 
 ```
 (build-map m cap body)            ; a mutable map m, scoped. Returns an immutable map.
-(insert m k v)                    ; consumes m, returns m
+(#insert m k v)                    ; consumes m, returns m
 ```
 
 `(build-map m cap body)` is sugar for the core form `(build-map cap (fn (m) body))`, n-ary and
 sequential, by the law of [tables.md §2.4](tables.md): a scoped buffer's λ is a binder.
 
-Identical in discipline to `(local b (table n 0) …)` and for the reason arrays-revisited.md §6 derives:
+Identical in discipline to `(local b (#table n 0) …)` and for the reason arrays-revisited.md §6 derives:
 **the discipline is about aliasing, and aliasing does not care what the index set is.** So:
 
 - a **frozen map** is an immutable value; `(map K V)` reads are **pure**;
@@ -212,7 +212,7 @@ Go's is `delete`, JavaScript's `delete m[k]` of an object and `Map`'s own of a t
 
 ```
 (m k)          →  (option V)      indexing is APPLICATION
-(insert m k v) →  the buffer      only inside build-map
+(#insert m k v) →  the buffer      only inside build-map
 (remove m k)   →  the buffer      §3.4
 (len m)        →  |dom m|
 (keys m)       →  (array K)       ascending, §7.3
@@ -450,7 +450,7 @@ second table (until 2026-11-30 each key's rank was counted, n·slots).
 
 ```go
 m := make(map[int]int, cap)     // (build-map cap …); a constant cap above 256 is 256 (ADR 0215)
-m[k] = v                        // (insert m k v)
+m[k] = v                        // (#insert m k v)
 v, ok := m[k]                   // (m k) → the option, eliminated in place
 len(m)                          // (len m)
 ```

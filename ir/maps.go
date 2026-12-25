@@ -47,7 +47,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		}
 		return names[0], true
 	}
-	if _, ok := def("insert"); !ok {
+	if _, ok := def(core.InsertName); !ok {
 		return 0, nil
 	}
 	if split, err := splitTextMaps(tg, f); err != nil {
@@ -82,7 +82,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		name, ok := def(op)
 		if !ok {
 			if err == nil {
-				err = fmt.Errorf("a map's %s has no realization on target %s (ADR 0120)", op, tg.Name)
+				err = fmt.Errorf("a map's %s has no realization on target %s (ADR 0120)", strings.TrimPrefix(op, "#"), tg.Name)
 			}
 			return out
 		}
@@ -135,7 +135,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		return slotsOf(m)
 	}
 	helper := func(name string) string {
-		base, _ := def("insert")
+		base, _ := def(core.InsertName)
 		return base[:strings.LastIndex(base, ".")+1] + name
 	}
 	konst := func(out []Stmt, n int) ([]Stmt, V) {
@@ -414,7 +414,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				out, v = asCell(out, valueType(s.Args[0], 0), s.Args[2])
 				var g V
 				out, g = grow(out, s.Args[0], 3)
-				out = inline(out, "insert", []V{g, s.Args[1], v}, s.Res)
+				out = inline(out, core.InsertName, []V{g, s.Args[1], v}, s.Res)
 			case s.Op == ORead:
 				res, the := ascribed(s.Args[0], s.Res[1:])
 				out = inline(out, "read", s.Args, append([]V{s.Res[0]}, res...))

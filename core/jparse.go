@@ -2249,7 +2249,7 @@ func (p *parser) statementUnlined() (stmt, error) {
 func freshTable(e Expr) bool {
 	if a, ok := e.(*Apply); ok {
 		if v, ok := a.Fn.(*Var); ok {
-			return v.Name == "table" || v.Name == "array"
+			return v.Name == TableName || v.Name == "array"
 		}
 	}
 	return false
@@ -2428,7 +2428,7 @@ var binary = map[string]int{
 	"÷": pMul,
 }
 
-var opName = map[string]string{"==": "=", "++": "concat", "⇒": ImpliesName, "⇔": IffName}
+var opName = map[string]string{"==": "=", "++": ConcatName, "⇒": ImpliesName, "⇔": IffName}
 
 func (p *parser) expr() (Expr, error) { return p.exprAt(pLowest) }
 
@@ -2610,6 +2610,9 @@ func (p *parser) combine(op string, l, r Expr) Expr {
 	name := op
 	if n, ok := opName[op]; ok {
 		name = n
+		if PlantOperatorBare {
+			name = strings.TrimPrefix(n, "#")
+		}
 	}
 	return &Apply{Fn: &Var{Name: name}, Args: []Expr{l, r}}
 }
@@ -3132,7 +3135,7 @@ func (p *parser) arrayUnlined() (Expr, error) {
 			if a, ok := first.(*Apply); ok && len(a.Args) == 1 && p.indexed[a] {
 				if v, ok := a.Args[0].(*Var); ok && v.Name == Unspell(k) {
 					if t, ok := a.Fn.(*Var); ok && t.Name != v.Name {
-						return &Apply{Fn: &Var{Name: "table"}, Args: []Expr{n, t}}, nil
+						return &Apply{Fn: &Var{Name: TableName}, Args: []Expr{n, t}}, nil
 					}
 				}
 			}
@@ -3143,7 +3146,7 @@ func (p *parser) arrayUnlined() (Expr, error) {
 			// itself, which (table n e) would read it as.
 			f = &Lam{Params: []string{"_"}, Body: first}
 		}
-		return &Apply{Fn: &Var{Name: "table"}, Args: []Expr{n, f}}, nil
+		return &Apply{Fn: &Var{Name: TableName}, Args: []Expr{n, f}}, nil
 	}
 	elems := []Expr{first}
 	for p.accept(",") {
@@ -3892,7 +3895,7 @@ func (p *parser) outTables(f Expr, args []Expr) (Expr, bool, error) {
 	r := fmt.Sprintf("#res%d", p.nextAt())
 	call := append([]Expr(nil), args...)
 	call[at] = &Var{Name: o}
-	zero := &Apply{Fn: &Var{Name: "table"}, Args: []Expr{sup, &Lit{T: Int(0)}}}
+	zero := &Apply{Fn: &Var{Name: TableName}, Args: []Expr{sup, &Lit{T: Int(0)}}}
 	app := &Apply{Fn: f, Args: call}
 	body := &Let{Binds: []LetBind{{Pat: &PVar{Name: r}, Value: app}},
 		Body: &Apply{Fn: &Var{Name: "tuple"}, Args: []Expr{&Var{Name: o}, &Var{Name: r}}}}

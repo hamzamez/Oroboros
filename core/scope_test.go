@@ -26,7 +26,7 @@ func TestTheScopeIsSequential(t *testing.T) {
 	var builds []*Term
 	var walk func(t *Term)
 	walk = func(t *Term) {
-		if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == "build" {
+		if t.Kind == KApp && len(t.Kids) == 3 && t.Kids[0].Kind == KName && t.Kids[0].Name == BuildName {
 			builds = append(builds, t)
 		}
 		if t.Kind == KFn {
@@ -52,8 +52,8 @@ func TestTheScopeIsSequential(t *testing.T) {
 	}
 }
 
-// THE CORE FORM IS UNTOUCHED: `build` applied is the region's own constructor.
-func TestTheCoreFormIsUntouched(t *testing.T) {
+// `build` IS A PROGRAM'S NAME: applied, it is the program's own function, and no region's constructor, whose name no program can write.
+func TestBuildIsAProgramsName(t *testing.T) {
 	for _, c := range []struct{ src, want string }{
 		{`build(n, f)`, `(build n f)`},
 		{`build(n, fn(b) { b })`, `(build n (fn (b) b))`},

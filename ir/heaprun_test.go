@@ -450,7 +450,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		return one(cval{ptr: true, i: big.NewInt(1)}) // a handle, not null
 	}
 	switch s.Name {
-	case "concat":
+	case core.ConcatName:
 		h.read(a(0), "a ++")
 		h.read(a(1), "a ++")
 		return one(h.text(bytesOf(a(0))+bytesOf(a(1)), "a text"))

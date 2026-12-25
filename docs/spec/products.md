@@ -137,7 +137,7 @@ What is added is **one lowering pass**, `emit/product.go`, run before the type c
 (set b i (array v…))   ->  k nested stores
 (set (b i) j v)        ->  (set b (+ (* k i) j) v)
 (len t)                ->  (/ (len t) k)
-(build n f)            ->  (build (* k n) f)
+(#build n f)            ->  (#build (* k n) f)
 ```
 
 **After it the term is exactly what a hand-strided program is**, so the checker, the refinement

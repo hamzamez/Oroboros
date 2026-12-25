@@ -184,7 +184,7 @@ func TestASpelledRealizationIsCaught(t *testing.T) {
 // unstated is the first of the language's names a target realizes otherwise
 // than it states, or "".
 func unstated(tg *emit.Target) string {
-	for _, op := range []string{"+", "-", "*", "/", "%", "=", "<", "<=", ">", ">=", "&", "|", "⊕", "~", "<<", ">>", "mod", "string-of", "concat", "abandon", "trap-if"} {
+	for _, op := range []string{"+", "-", "*", "/", "%", "=", "<", "<=", ">", ">=", "&", "|", "⊕", "~", "<<", ">>", "mod", "string-of", core.ConcatName, "abandon", "trap-if"} {
 		r, ok := tg.Realized[op]
 		if !ok {
 			return op + " is not stated"

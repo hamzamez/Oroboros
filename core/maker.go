@@ -190,7 +190,7 @@ func (a *answering) term(t *Term, level int) *Term {
 			u.Kids = []*Term{h, t.Kids[1], a.term(t.Kids[2], level), a.term(t.Kids[3], level)}
 			return &u
 		}
-	case CellName, PlaceName, MapPlaceName, "build":
+	case CellName, PlaceName, MapPlaceName, BuildName:
 		a.cell = true
 		return kid(last, level)
 	case ClaimName, RequireWhereName, RequireName, AscribeName, BorrowName:

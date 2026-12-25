@@ -1204,7 +1204,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		case "array":
 			e.entriesOneSort(as)
 			return e.born(graph{as})
-		case "table":
+		case core.TableName:
 			return e.byRule(as[0], as[1])
 		case "len":
 			return e.length(e.read(as[0]))

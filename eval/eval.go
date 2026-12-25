@@ -1838,7 +1838,7 @@ func (e *ev) global(n string) Val {
 			e.refuse("elems(t) is the set of t's elements, and stands in a claim: in a computation a set has no representation (ADR 0049)")
 		}
 		return glob{n}
-	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon",
+	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", core.TableName, "len", "alloc", "abandon",
 		core.ReceiveName, core.PassName, core.SelfName, core.SendName, core.WatchName, core.AfterName:
 		return glob{n}
 	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)

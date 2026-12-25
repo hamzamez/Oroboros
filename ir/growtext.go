@@ -40,7 +40,7 @@ func textsInPlace(tg *emit.Target, f *Func) bool {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == OConst {
 				g.lit[s.Res[0]] = s.Lit
-			} else if s.Op == OCall && s.Name == "concat" && len(s.Args) == 2 {
+			} else if s.Op == OCall && s.Name == core.ConcatName && len(s.Args) == 2 {
 				g.sum[s.Res[0]] = s.Args
 			}
 		}
@@ -224,7 +224,7 @@ func (g *growing) region(r *Region, cur V, grew bool) ([]textExit, bool) {
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
 		switch {
-		case s.Op == OCall && s.Name == "concat" && len(s.Args) == 2 && g.now(s.Args[0], cur) && !g.is(s.Args[1]):
+		case s.Op == OCall && s.Name == core.ConcatName && len(s.Args) == 2 && g.now(s.Args[0], cur) && !g.is(s.Args[1]):
 			cur, grew = s.Res[0], true
 			g.class[cur] = true
 			g.appends[cur] = true

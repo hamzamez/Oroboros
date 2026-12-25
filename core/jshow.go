@@ -26,6 +26,12 @@ import (
 // ShowName is a name as J writes it: σ_J, a module path quoted
 // (“ `go/fmt`.Println “).
 func ShowName(n string) string {
+	switch n { // the four whose names no program writes (ADR 0296): `++` as it is written, the others' forms by their plain word
+	case ConcatName:
+		return Spell("++")
+	case InsertName, BuildName, TableName:
+		return n[1:]
+	}
 	// A C STRING'S VARIANT IS ITS DECLARATION (emit/cstrbuf.go, ADR 0168), `CreateFileA#nul1` the function a program called
 	// CreateFileA with a table where a C string is wanted: named by what it wrote, raw or not (the book's finding 343). PlantVariantNamed.
 	if i := strings.Index(n, "#nul"); i > 0 && len(n) > i+4 && strings.Trim(n[i+4:], "0123456789") == "" && !PlantVariantNamed {
@@ -317,7 +323,7 @@ var infix = map[string]struct {
 }{
 	"+": {"+", pAdd}, "-": {"-", pAdd}, "*": {"*", pMul}, "/": {"/", pMul}, "%": {"%", pMul},
 	"<": {"<", pCmp}, "<=": {"<=", pCmp}, "=": {"==", pCmp}, ">=": {">=", pCmp}, ">": {">", pCmp},
-	"!=": {"!=", pCmp}, "concat": {"++", pAdd},
+	"!=": {"!=", pCmp}, ConcatName: {"++", pAdd},
 	"&": {"&", pMul}, "<<": {"<<", pMul}, ">>": {">>", pMul}, "mod": {"mod", pMul},
 	"|": {"|", pAdd}, "⊕": {"⊕", pAdd}, "÷": {"÷", pMul},
 }
@@ -473,7 +479,7 @@ func infixOrForm(n string) bool {
 		return true
 	}
 	switch n {
-	case "if", "let", "loop", "again", "case", "try", "expect", "set", "build", "build-map":
+	case "if", "let", "loop", "again", "case", "try", "expect", "set", BuildName, "build-map":
 		return true
 	}
 	return false

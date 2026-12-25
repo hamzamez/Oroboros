@@ -109,7 +109,6 @@ text), D's output, and the module loader's dispatch.
 | word | status | where |
 |---|---|---|
 | `fn` | specified — the λ, the only binder of the core; J's `fn(x) { e }` | [core-0.md](core-0.md), [state.md](state.md) |
-| `let` | specified — the flat binding form, nested applications; J writes a block, `{ x = e; b }`; injected, and a structural kind | [binding.md](binding.md), [def.md](def.md) |
 | `and`, `cond` | specified — `and` is the IR's bitwise operation on integers, J's `&` (ADR 0082); `cond` a structural kind, `if`'s. J's connectives `&&`, `\|\|`, `!` and `case { φ -> a; else -> b }` are D's `if` directly, so `or` and `not` are no names of the language's since ADR 0160, nor `and` as a connective, a program's or a target's to define | [booleans.md](booleans.md) |
 | `tuple` | specified — `(fn (k) (k a b …))`, the tuple type, and a binding's left-hand side; J's `(a, b)`, `()` the unit, typed `prod()` | [data.md](data.md) §3.6, [binding.md §5](binding.md) |
 | `else` | specified — a clause word of `loop`, which `match` was sugar for; J's arm `else -> e` (`when`, its other, went with the old notation's last reader, the facts layer, 2026-12-10) | [match.md](match.md) |
@@ -166,16 +165,16 @@ A target may not declare one, and declaring one is an **error**.
 | `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` | specified — realized by each target's `realize` (ADR 0088), on the plain JVM by spelling | [integers.md](integers.md) |
 | `&`, `\|`, `⊕`, `~`, `<<`, `>>`, `mod` | specified — realized as the operators above; on JavaScript per result window (ADR 0082, 0225) | [integers.md](integers.md) §0b |
 | `^`, `÷`, `round` | specified — `^` the power, the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·) under `where n >= 0` (ADR 0185); `÷` the quotient in ℚ, exact (ADR 0188); `round(S, e, mode)` a number's one lossy operation, onto S (ADR 0086). Words of Σ_L the inventory missed until the reducer's deletion moved their reading to the evaluator (reducerdel-2026-12-06) | [numbers.md](numbers.md), [ADR 0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md), [ADR 0188](../decisions/0188-the-numeric-sort-is-the-field-q.md) |
-| `table`, `len` | specified — `table`, a table by its rule, J's `array { e : k ∈ 0..n-1 }`; `len` the same in J | [tables.md](tables.md) |
+| `#table`, `len` | specified — `#table`, a table by its rule, J's `array { e : k ∈ 0..n-1 }`; `len` the same in J | [tables.md](tables.md) |
 | `alloc`, `set` | specified — `set`, a store into a live buffer, J's `b[i] := v` | [tables.md](tables.md), [ADR 0018](../decisions/0018-immutable-values-linear-buffers.md) |
 | `local` | specified — a scope of local state, J's `var x := e` in a block: a binder initialized by a table is a buffer; by anything else, a cell, written in program order and translated into loop variables at load, so nothing below the loader sees one | [local.md](local.md), [ADR 0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md) |
 | `out` | specified — `(out τ)`, J's `out T` as an argument, at a cell parameter: a cell for that one call, holding τ's zero; the call's value is the cells' values, then the declared result's components. Anywhere else an ordinary application | [local.md](local.md) §6 |
 | `#out` | specified — what the reader makes of J's `out T`, a name no program can write, so a program's own `out` is its own ([base64](../../gauntlet/results/base64-2026-12-19.md)) | [local.md](local.md) §6 |
 | `#ref`, `#fresh`, `#deref` | specified — the cell translation's own: a reference to a fresh copy of a value, one to a type's zero, and the value a reference holds; impure, injected into every target, and out of a program's reach | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `#store-ref` | specified — a write through a reference, `(#store-ref r v)`, its value the unit: a cell a λ the host applies during a call writes, threaded in the host's order (ADR 0143, Theorem T₁); impure, and out of a program's reach | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
-| `build` | specified — the scoped buffer's core form `(build n (fn (b) …))`, made from J's `var`; also a target file's `build "cmd"` | [tables.md](tables.md), [build.md](build.md) |
-| `build-map`, `insert`, `keys` | specified — `build-map` made from J's `var m := map(cap)`, `insert` from `m[k] := v` | [maps.md](maps.md) |
-| `concat`, `string-of` | recorded — the free monoid's operation and its generator, J's `++` and `string_of`; derived in research and built, and no spec in `docs/spec/` states them | [string-operations.md](../string-operations.md), [render-2026-09-04](../../gauntlet/results/render-2026-09-04.md) |
+| `#build`, `build` | specified — `#build`, the scoped buffer's core form `(#build n (fn (b) …))`, made from J's `var`; `build`, a target file's `build "cmd"` | [tables.md](tables.md), [build.md](build.md) |
+| `build-map`, `#insert`, `keys` | specified — `build-map` made from J's `var m := map(cap)`, `#insert` from `m[k] := v` | [maps.md](maps.md) |
+| `#concat`, `string-of` | recorded — the free monoid's operation and its generator, J's `++` and `string_of`; derived in research and built, and no spec in `docs/spec/` states them | [string-operations.md](../string-operations.md), [render-2026-09-04](../../gauntlet/results/render-2026-09-04.md) |
 | `ascii` | specified — ι : (B₇)* ↪ Σ*, ASCII's inclusion: the word b[lo, lo+n) of a table whose elements are proven in 0..127, as text, total, a monoid homomorphism, one copy on every target; an observer of a live buffer by its meaning | [strings.md](strings.md) §10, [ADR 0095](../decisions/0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) |
 | `nulfree` | specified — ¬ν, the C strings' predicate: ν the monoid homomorphism true exactly on U+0000, decided by structure at a `where` | [strings.md](strings.md) §9, [ADR 0091](../decisions/0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) |
 | `utf8-decode` | specified — ι_V : V ↪ Σ*, the inverse of Σ*'s UTF-8 on the valid UTF-8: a byte table proven in V as text, `where utf8_valid(b)`, one copy on every target; `utf8_text` until ADR 0187 | [strings.md](strings.md) §11, [ADR 0112](../decisions/0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) |
@@ -266,7 +265,7 @@ What a declaration's `host KIND …` may say, and the kinds of the forms the lan
 | `expr`, `stmt` | specified — a statement's value is its first argument | [target-files.md](target-files.md) |
 | `iterate` | recorded — the structural kind of `loop`; named only in `emit/target.go` | `emit/target.go` `structuralKinds` |
 
-`let`, `cond`, `loop` and `build` are kinds as well; their rows are in §1.
+`cond` and `loop` are kinds as well; their rows are in §1.
 
 ### `repr` subjects and choices
 
@@ -383,6 +382,6 @@ the target's own layers (llvm.md §6a, ADR 0084 item 3).
    `iterate` is a kind), but a reader of a target file meets `iterate` and finds nothing.
 5. **Specified and not in the compiler**, named so they are not mistaken for gaps in this audit:
    `quote`, `with` and `view` (theories.md), and records.
-6. **`concat` and `string-of` are derived and built, and not specified.** string-operations.md derives
+6. **`#concat` and `string-of` are derived and built, and not specified.** string-operations.md derives
    them from the free monoid's universal property, and render-2026-09-04 built them on four targets;
    strings.md defers to that research rather than stating them.

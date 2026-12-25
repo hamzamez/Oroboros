@@ -278,7 +278,7 @@ func (c *cellTr) cstringList(t *Term, lf leaf) *Term {
 	i, acc := c.fresh(), c.fresh()
 	def := strings.Join(lf.path, ".")
 	part := func(s *Term, at string) *Term {
-		body := App(Name("concat"), s, Str("\x00"))
+		body := App(Name(ConcatName), s, Str("\x00"))
 		if PlantCStringNulDropped {
 			body = s
 		}
@@ -295,14 +295,14 @@ func (c *cellTr) cstringList(t *Term, lf leaf) *Term {
 		val := Name(acc)
 		for k := range cs {
 			ps[k] = c.fresh()
-			val = App(Name("concat"), val, part(Name(ps[k]), fmt.Sprintf("%s[i][%d]", def, k)))
+			val = App(Name(ConcatName), val, part(Name(ps[k]), fmt.Sprintf("%s[i][%d]", def, k)))
 		}
 		next = App(read, Fn(ps, App(Name("again"), App(Name("+"), Name(i), Int(1)), val)))
 	} else {
 		// the element bound by a let, so each part's claim names it: a claim
 		// on the projection itself is erased otherwise than the body is
 		x := c.fresh()
-		next = App(Fn([]string{x}, App(Name("again"), App(Name("+"), Name(i), Int(1)), App(Name("concat"), Name(acc), part(Name(x), def+"[i]")))), read)
+		next = App(Fn([]string{x}, App(Name("again"), App(Name("+"), Name(i), Int(1)), App(Name(ConcatName), Name(acc), part(Name(x), def+"[i]")))), read)
 	}
 	body := App(Name("if"), App(Name("<"), Name(i), App(Name("len"), t)), next, Name(acc))
 	return App(Name("loop"), Fn([]string{i, acc}, body), Int(0), Str(""))

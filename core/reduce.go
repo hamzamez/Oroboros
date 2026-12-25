@@ -998,6 +998,10 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 		for _, n := range m.Order {
 			// (a host's operation so named, a page's Cache.keys, is no definition of the program's: it is reached by its module, and inside it the bare name is the language's, resolveName)
 			if LanguageSignature[n] && (!m.made[n] || PlantMadeRedefines) && !(PlantLiteralsDefinable && (n == "true" || n == "false")) {
+				if n == "map" {
+					return nil, nil, nil, fmt.Errorf("%s defines map, which is the language's own: `map(cap)` makes an empty map. A function of each entry of a table t is a rule, "+
+						"`array { f(t[i]) : i ∈ 0..len(t)-1 }`, and a step of a fold is `mapping`; choose another name", modLabel(m.Path))
+				}
 				return nil, nil, nil, fmt.Errorf("%s defines %s, which is the language's own: J's reader "+
 					"writes its constructs with these names (`if c { a } else { b }` is `if`, `a + b` is "+
 					"`+`), so a definition would capture them in its module or be ignored beside the "+
@@ -1247,6 +1251,18 @@ func OptionSum() *Sum {
 // langOps, which a test holds inside this set): a construct promoted to the
 // language works on every target, and neither a target nor a program may
 // declare it.
+// The names of four of the language's operations, which J writes `++`, `m[k] := v`, `var b := array {…}` and `array { e : k ∈ … }`, so that a program may define their plain names (ADR 0296):
+// D writes them bare, and `#` begins no name of a program's.
+const (
+	ConcatName = "#concat"
+	InsertName = "#insert"
+	BuildName  = "#build"
+	TableName  = "#table"
+)
+
+// PlantOperatorBare has the reader write `++` under the plain name, which a program may define (TestAProgramDefinesTheFiveNames).
+var PlantOperatorBare = false
+
 var LanguageSignature = map[string]bool{
 	// the Boolean literals (ADR 0017): a term kind of their own, so a
 	// definition of `true` is read by nothing, accepted and ignored (book
@@ -1256,7 +1272,7 @@ var LanguageSignature = map[string]bool{
 	// (ADR 0160): J writes the connectives `&&`, `||` and `!`, which D makes
 	// `if`, so no reader or expansion emits the names, nothing gives them a
 	// meaning, and a program may define them as any fresh name
-	"if": true, "let": true, "loop": true,
+	"if": true, "loop": true,
 	// the integer operators and equality (ADR 0026, match.md)
 	"=": true, "+": true, "-": true, "*": true, "/": true, "%": true,
 	"<": true, "<=": true, ">": true, ">=": true,
@@ -1267,10 +1283,10 @@ var LanguageSignature = map[string]bool{
 	// the rounding and the real quotient at its root (ADR 0086, numbers.md §3)
 	RoundName: true, QuoName: true,
 	// tables, buffers and maps (tables.md, maps.md, ADR 0018)
-	"array": true, "table": true, "len": true, "alloc": true, "build": true, "set": true,
-	"map": true, "build-map": true, "insert": true, "keys": true,
+	"array": true, TableName: true, "len": true, "alloc": true, BuildName: true, "set": true,
+	"map": true, "build-map": true, InsertName: true, "keys": true,
 	// strings (string-operations.md)
-	"concat": true, "string-of": true, "nulfree": true, "ascii": true,
+	ConcatName: true, "string-of": true, "nulfree": true, "ascii": true,
 	// valid UTF-8 and its inclusion into Σ* (ADR 0112, strings.md §11)
 	"utf8-valid": true, "utf8-decode": true, "utf8-encode": true,
 	// a range on a term, the discard, and the crash `expect` expands into

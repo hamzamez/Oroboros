@@ -157,7 +157,7 @@ against its prototype ([winthree](gauntlet/results/winthree-2026-12-24.md)).
 
 ## Current work
 
-*Updated 2026-12-25.* [docs/assessment-2026-12-25.md](docs/assessment-2026-12-25.md) scored the last round and set this plan. Each
+*Updated 2026-12-26.* [docs/assessment-2026-12-25.md](docs/assessment-2026-12-25.md) scored the last round and set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
 The plan is **the middle of the compiler, made one design**. Most wrong answers of the last weeks were one mistake: something was read as it
@@ -174,7 +174,9 @@ the rules written for each case can go.
    rules with the new, before deleting them, found five programs that answered wrongly. A text that grows in a loop is now written in place on Go and Windows
    ([concat](gauntlet/results/concat-2026-12-25.md)).
 3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program.
-4. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,494 functions; and the
+4. **The standard library** is designed ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) and being built: sums and statistics in one pass over a table, files of
+   rows read and written, grammars whose errors a person can read. Each module enters with a program that needed it.
+5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,494 functions; and the
    [book](docs/book/README.md)'s findings as they come.
 
 The round that ended said **who owns a thing** ([ownership](docs/ownership-research.md)). 610 of the browser's functions that may throw answer

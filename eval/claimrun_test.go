@@ -340,7 +340,7 @@ func (r *runner) stmt(s *ir.Stmt, e renv) {
 func (r *runner) call(s *ir.Stmt, e renv) {
 	arg := func(k int) any { return e[s.Args[k]] }
 	switch s.Name {
-	case "concat":
+	case core.ConcatName:
 		e[s.Res[0]] = arg(0).(string) + arg(1).(string)
 	case "string-of":
 		n := num(r, arg(0))

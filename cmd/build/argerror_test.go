@@ -13,7 +13,7 @@ import (
 // statement had named the call and a definition had not.
 func TestAnArgumentsErrorIsItsCalls(t *testing.T) {
 	planted.Beside(t)
-	const concat = "in argument 2 of concat: an integer literal is Int, but String is required here"
+	const concat = "in argument 2 of `++`: an integer literal is Int, but String is required here"
 	for _, c := range []struct{ src, why string }{
 		// f reads its argument once, or not at all
 		{"fn f(s ∈ String) (Int) { 1 }\nexport fn main() { io.print_int(f(\"a\" ++ 3)) }", "main, line 3: in argument 1 of f: " + concat},

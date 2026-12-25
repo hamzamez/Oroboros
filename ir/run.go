@@ -644,7 +644,7 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 	// TEXT, made while compiling for a refusal to say: a notation's `abandon` tells the place of the fault in its text (pegplace-2026-12-19). No value of a run is text otherwise.
 	case "string-of":
 		return cval{text: true, str: string(rune(a(0).i.Int64()))}
-	case "concat":
+	case core.ConcatName:
 		out := ""
 		for k := range s.Args {
 			out += a(k).str

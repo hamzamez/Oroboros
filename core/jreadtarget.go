@@ -1838,6 +1838,12 @@ func (p *parser) realizeForm() (TargetForm, error) {
 	if t.kind != tQuoted {
 		f.Op = Unspell(f.Op)
 	}
+	switch f.Op { // two whose own names no program can write
+	case "++":
+		f.Op = ConcatName
+	case "insert":
+		f.Op = InsertName
+	}
 	if err := p.expect("="); err != nil {
 		return nil, err
 	}

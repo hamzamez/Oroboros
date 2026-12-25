@@ -45,11 +45,11 @@ import (
 func RealizeOps(tg *emit.Target, f *Func) (int, error) { return realizeOnly(tg, f, nil) }
 
 // textMakers are the language's operations that answer a text, or the table it is, on a layer where a text is a table (ADR 0117).
-var textMakers = map[string]bool{"concat": true, "decimal": true, "string-of": true, "ascii": true, "utf8-decode": true, "utf8-encode": true}
+var textMakers = map[string]bool{core.ConcatName: true, "decimal": true, "string-of": true, "ascii": true, "utf8-decode": true, "utf8-encode": true}
 
 // Textual says the target's texts are tables of its own, whose operations are terms it states.
 func Textual(tg *emit.Target) bool {
-	names, _, ok := tg.RealizedNames("concat")
+	names, _, ok := tg.RealizedNames(core.ConcatName)
 	return ok && tg.IsDefinition(names[0])
 }
 

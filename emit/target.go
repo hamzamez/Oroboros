@@ -672,7 +672,7 @@ type Target struct {
 
 // Kinds that the emitter implements in code rather than from a template.
 var structuralKinds = map[string]bool{
-	"cond": true, "let": true, "build": true,
+	"cond": true, "build": true,
 	// `iterate` is (loop (fn (x…) body) z…) — docs/spec/iteration.md
 	"iterate": true,
 }
@@ -1682,7 +1682,7 @@ var coreNames = map[string]bool{
 	// compiler finds the implementation; a target neither declines it nor
 	// declares it. The capability graph is for target-native names, where
 	// "this target cannot do it" is a true answer a program can be told.
-	"let": true, "loop": true,
+	"loop": true,
 	// `=` is integer equality, and it is here because `match` desugars to it
 	// (core/read.go). The language has no GENERAL equality — floats have NaN,
 	// which is not an equivalence relation, and strings have no portable
@@ -1721,7 +1721,7 @@ var coreNames = map[string]bool{
 	// There is no collision with a host's own `len`. `tg.Prims` is keyed by the
 	// QUALIFIED name, so `go.len` — which works on maps and channels too, and
 	// stays reachable — and a bare `len` are different keys.
-	"array": true, "table": true, "len": true,
+	"array": true, core.TableName: true, "len": true,
 	// CONCATENATION, which is the free monoid's operation and therefore the
 	// only string operation that is not derived from something else
 	// (string-operations.md §1). `empty` needs no name at all: it is `""`, the
@@ -1730,7 +1730,7 @@ var coreNames = map[string]bool{
 	// A target may not declare it under this name for the reason it may not
 	// declare `if`: the language owns it, and the compiler finds each host's own
 	// spelling — which on three of the four is `+` on their string type.
-	"concat": true,
+	core.ConcatName: true,
 	// AND THE GENERATOR INJECTION, η : Scalar → Scalar*, which the free monoid's
 	// universal property is stated in terms of — `f*(⟨c⟩) = f(c)` mentions the
 	// one-scalar string, so it is part of the structure rather than an extra
@@ -1765,15 +1765,14 @@ var coreNames = map[string]bool{
 	// in-place sorting, histograms, union-find and general dynamic programming
 	// are inexpressible portably AT ANY SPEED without this. That is what
 	// decided ADR 0018 — expressiveness, not the 2.7x.
-	"alloc": true, "build": true, "set": true,
-	"map": true, "build-map": true, "insert": true, "keys": true,
+	"alloc": true, core.BuildName: true, "set": true,
+	"map": true, "build-map": true, core.InsertName: true, "keys": true,
 }
 
 // coreStructural is what addCore injects: the language's own constructs, with
 // the structural KIND each backend already implements.
 var coreStructural = []Prim{
 	{Name: "if", Kind: "cond", Pure: true},
-	{Name: "let", Kind: "let", Pure: true},
 	{Name: "loop", Kind: "iterate", Pure: true},
 	// A RANGE ON A TERM (core.AscribeName). `(the "int 0 …" e)` says what set
 	// the value of `e` is in, and it exists because a declaration on a signature
@@ -1802,7 +1801,7 @@ var coreStructural = []Prim{
 	// separates `(array V)` from ADR 0018's `(buffer V)`, whose reads are impure
 	// precisely so that stores stay ordered.
 	{Name: "array", Kind: "array", Pure: true},
-	{Name: "table", Kind: "table", Pure: true},
+	{Name: core.TableName, Kind: "table", Pure: true},
 	{Name: "len", Kind: "len", Pure: true},
 	// A MAP LITERAL — a table given by its graph, where the index set is not
 	// implicit so the graph carries both columns (maps.md §3.1).
@@ -1828,7 +1827,7 @@ var coreStructural = []Prim{
 	// lengths); these declarations stated them too until owedsweep-2026-12-10, and
 	// removed nothing changed anywhere: one law, one statement.
 	{Name: "alloc", Kind: "table-alloc", Names: []string{"t"}},
-	{Name: "build", Kind: "table-build", Names: []string{"n", "f"}},
+	{Name: core.BuildName, Kind: "table-build", Names: []string{"n", "f"}},
 	{Name: "set", Kind: "table-set", Names: []string{"c", "i", "x"}},
 	// A MAP BUFFER and its store (maps.md §3.3). Identical in discipline to
 	// `build`/`set` and impure for the same reasons — allocation for the first,
@@ -1853,7 +1852,7 @@ var coreStructural = []Prim{
 	// AN INSERT ADDS AT MOST ONE KEY, len(m) <= len(m′) <= len(m) + 1 (maps.md §6,
 	// hamza's B′): the prover's own rule for the IR's insert (ir/prove.go), stated
 	// there alone (readers-2026-12-10).
-	{Name: "insert", Kind: "map-insert", Names: []string{"m", "k", "v"}},
+	{Name: core.InsertName, Kind: "map-insert", Names: []string{"m", "k", "v"}},
 	// m[k ↦ ⊥], `remove(m, k)` (ADR 0279, 0288): len(m) - 1 <= len(m′) <= len(m)
 	{Name: core.RemovedName, Kind: "map-remove", Names: []string{"m", "k"}},
 	{Name: core.RemoveName, Kind: "remove-call", Names: []string{"m", "k"}},
@@ -1993,14 +1992,14 @@ func (tg *Target) addCore() {
 			tg.Names = append(tg.Names, "ascii")
 		}
 	}
-	if _, have := tg.Prims.Get("concat"); !have {
-		if c, ok := tg.lookup("concat", func() (Prim, bool) { return tg.findBySpelling("concat", 2) }); ok {
-			c.Name = "concat"
+	if _, have := tg.Prims.Get(core.ConcatName); !have {
+		if c, ok := tg.lookup(core.ConcatName, func() (Prim, bool) { return tg.findBySpelling("concat", 2) }); ok {
+			c.Name = core.ConcatName
 			c.Args = []string{"string", "string"}
 			c.Result = "string"
 			c.Pure = true
-			tg.SetPrim("concat", c)
-			tg.Names = append(tg.Names, "concat")
+			tg.SetPrim(core.ConcatName, c)
+			tg.Names = append(tg.Names, core.ConcatName)
 		}
 	}
 	// AND THE REST OF INTEGER ARITHMETIC, on exactly `=`'s argument.
@@ -5397,11 +5396,11 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
 	// `!=` is ≠ = ¬ ∘ =, the one relation derived from a language operation a host declares as its own (ADR 0224)
-	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "share-table": true, "release-strings-last": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "release-numeral": true, "release-text": true, "release-word": true, "release-key": true, "share": true, "map-grow": true, "maps-grow": true, "texts-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
+	known := map[string]bool{"=": true, "!=": true, "string-of": true, core.ConcatName: true, "share-table": true, "release-strings-last": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "release-numeral": true, "release-text": true, "release-word": true, "release-key": true, "share": true, "map-grow": true, "maps-grow": true, "texts-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
 		// Δ at each sort whose equality a host computes or a target defines (ADR 0186, 0226)
 		"eq-bool": true, "eq-string": true, "eq-table": true, "eq-map": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)
-		"build-map": true, "insert": true, "read": true, "keys": true, "map-len": true, "map": true}
+		"build-map": true, core.InsertName: true, "read": true, "keys": true, "map-len": true, "map": true}
 	for _, op := range langOps {
 		known[op.name] = true
 	}
@@ -6150,7 +6149,7 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 			e.Static[n] = k
 		}
 	}
-	for _, n := range []string{"let", "inf", "sup", "..", "set", core.RoundName, core.QuoName, core.AnyName, core.IgnoreName,
+	for _, n := range []string{"inf", "sup", "..", "set", core.RoundName, core.QuoName, core.AnyName, core.IgnoreName,
 		core.CellName, core.PlaceName, core.MapPlaceName, core.BorrowName, core.SegmentName, core.OutName, core.SpreadName,
 		core.RequireName, core.RequireWhereName, core.ClaimName, core.SortClaimName, core.TypingName, "#false"} {
 		e.Prim[n], e.Pure[n] = true, true

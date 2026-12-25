@@ -50,6 +50,8 @@ type runRecord struct {
 	Packages map[string]string
 	// Tests is each compiler test that passed, "package test", with the key it passed under (testcorpus.go).
 	Tests map[string]string
+	// Strangers are the files each package's tests were seen to open that packageReads leaves out: they are in the keys above from then on (testreads.go).
+	Strangers map[string][]string `json:",omitempty"`
 	// Scratch is when the last run from scratch ended: every step run, none
 	// reused, all passing. The memo is trusted for a day after it (keys.go).
 	Scratch string
@@ -220,13 +222,16 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 			}
 		}
 	}
+	if v.Strangers = c.strangers; v.Strangers == nil {
+		v.Strangers = prior.Strangers
+	}
 	v.Packages = map[string]string{}
 	for p, k := range prior.Packages {
 		v.Packages[p] = k
 	}
 	for p, held := range c.packageRuns {
 		if delete(v.Packages, p); held {
-			v.Packages[p] = c.keys.pkg(p)
+			v.Packages[p] = c.keys.pkg(p) + c.keys.also(c.strangers[p])
 			if c.lightTier {
 				v.Packages[p] += lightMark // its light tests passed, not its heavy ones
 			}
@@ -296,7 +301,7 @@ const lightMark = "#light"
 // reusesPackage says a package's recorded key is this run's: its own, or, in a run of the light tier, its own as the light
 // tier ran it. A run of every test reuses no light tier's verdict (TestAPlainRunIsTheLightTier).
 func (c *checker) reusesPackage(recorded, p string) bool {
-	k := c.keys.pkg(p)
+	k := c.keys.pkg(p) + c.keys.also(c.prior.Strangers[p])
 	return recorded == k || (c.lightTier || PlantLightReusedWhole) && recorded == k+lightMark
 }
 

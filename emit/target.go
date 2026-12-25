@@ -1278,7 +1278,7 @@ func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, 
 		if d == "" {
 			continue
 		}
-		err := filepath.Walk(d, func(fp string, info os.FileInfo, err error) error {
+		err := core.WalkPaths(d, func(fp string, info os.FileInfo, err error) error {
 			if err != nil || info.IsDir() || !strings.HasSuffix(fp, ".oro") {
 				return nil
 			}
@@ -2416,7 +2416,7 @@ func (tg *Target) findEq() (Prim, bool) {
 }
 
 func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
-	src, err := os.ReadFile(path)
+	src, err := core.ReadSource(path)
 	if err != nil {
 		return nil, err
 	}
@@ -2638,7 +2638,7 @@ func (tg *Target) ResolveBackend() (string, error) {
 // halves of target loading agree.
 func loadTargetDir(im *core.Imports, dir string) (*Target, error) {
 	var files []string
-	err := filepath.Walk(dir, func(fp string, info os.FileInfo, err error) error {
+	err := core.WalkPaths(dir, func(fp string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -4555,7 +4555,7 @@ func (tg *Target) DigitBits() (int, error) {
 // target's library directories (ADR 0123).
 func (tg *Target) RuntimeText() ([]byte, error) {
 	for _, d := range tg.OwnLibs {
-		if b, err := os.ReadFile(filepath.Join(d, filepath.FromSlash(tg.Runtime))); err == nil {
+		if b, err := core.ReadSource(filepath.Join(d, filepath.FromSlash(tg.Runtime))); err == nil {
 			return b, nil
 		}
 	}

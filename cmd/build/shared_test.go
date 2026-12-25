@@ -40,7 +40,7 @@ func genOut(t *testing.T, src string, plants string) (string, error) {
 	}
 	out := p + ".go"
 	c := exec.Command(oroExe(t), "gen", "-root=../..", "-target=go", "-name=", "-package=gauntlet", "-o", out, p)
-	c.Env = append(os.Environ(), "ORO_PLANTS="+plants)
+	c.Env = append(os.Environ(), "ORO_PLANTS="+plants, planted.ReadsBy(t))
 	if b, err := c.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("%s", b)
 	}

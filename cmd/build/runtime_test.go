@@ -204,6 +204,7 @@ func TestTheRuntimeCallsNoHelper(t *testing.T) {
 	ll := filepath.Join(dir, "rt.ll")
 	gen := exec.Command("go", "run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-runtime", "x86_stdcallcc", "-name", "rt", "-target=windows32", "-o", ll, path)
 	gen.Dir = "../.."
+	gen.Env = append(os.Environ(), planted.ReadsBy(t))
 	if out, err := gen.CombinedOutput(); err != nil {
 		t.Fatalf("gen: %v\n%s", err, out)
 	}

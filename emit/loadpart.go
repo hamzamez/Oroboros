@@ -3,6 +3,7 @@ package emit
 import (
 	"crypto/sha256"
 	"fmt"
+	"hash"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -39,6 +40,7 @@ type part struct {
 	base    string
 	own     map[string]bool // the words that name what this program alone reads
 	key     string
+	read    []string            // the files of the target whose text it has, every program's and its own
 	members map[string][]string // of each host's product whose module is reached, every member it has, the ones left out too (MembersOf)
 }
 
@@ -48,6 +50,7 @@ func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Targe
 	if !whole && !PlantLoadsWhole {
 		p = partFor(src, name, dirs, libDirs)
 	}
+	sayLoad(p, dirs)
 	tg, err := loadLayers(p, name, dirs, libDirs)
 	return tg, p != nil && (err != nil || os.Getenv("ORO_PART") != ""), err
 }
@@ -60,6 +63,15 @@ func LoadTargetOf(src, name string, dirs, libDirs []string) (*Target, error) {
 		tg, _, err = LoadTargetFor(true, src, name, dirs, libDirs)
 	}
 	return tg, err
+}
+
+// sayLoad says what a load of a part of the target in dirs reads, or of all of it (core.SayLoad).
+func sayLoad(of *part, dirs []string) {
+	if of == nil {
+		core.SayLoad(true, dirs)
+		return
+	}
+	core.SayLoad(false, of.read)
 }
 
 // PartKey names the part of a target that src mentions, so that programs of one part share its load.
@@ -141,7 +153,7 @@ func fragmentText(p string, e fs.DirEntry) (text string, frag bool, err error) {
 		s := r.(string)
 		return s, s != "", nil
 	}
-	b, err := os.ReadFile(p)
+	b, err := core.ReadSource(p)
 	if err != nil {
 		return "", false, err
 	}
@@ -237,7 +249,7 @@ func (f *partFile) read() {
 	if f.of != nil {
 		return
 	}
-	b, err := os.ReadFile(f.path)
+	b, err := core.ReadSource(f.path)
 	if err != nil {
 		f.of = map[string]*modText{}
 		return // the load's to say
@@ -452,31 +464,34 @@ type reached struct {
 	elsewhere map[string][]taker
 	products  map[string][]string // a host's product to the modules that say it is one
 	named     map[string]bool     // the words of the program and of the declarations kept
+	did       *undo               // what it sets in the files, nil where nobody else reads them (Reads)
 }
 
 func (r *reached) text(s string, in *modText) {
 	for _, p := range mentions(s) {
 		r.path(p)
 	}
-	wordsOf(s, func(w string) {
-		if in != nil {
-			if p := in.aliases[w]; p != "" && !PlantPartNotClosed {
-				r.path(p)
-			}
+	wordsOf(s, func(w string) { r.word(w, in) })
+}
+
+func (r *reached) word(w string, in *modText) {
+	if in != nil {
+		if p := in.aliases[w]; p != "" && !PlantPartNotClosed {
+			r.path(p)
 		}
-		if (in != nil || r.own != nil) && !r.named[w] { // by the program or by a declaration it needs, not by the list of a target's sets, which has each
-			r.named[w] = true
-			r.product(w)
-		}
-		if r.words[w] {
-			return
-		}
-		r.words[w] = true
-		for _, d := range r.waiting[w] {
-			r.keep(d)
-		}
-		delete(r.waiting, w)
-	})
+	}
+	if (in != nil || r.own != nil) && !r.named[w] { // by the program or by a declaration it needs, not by the list of a target's sets, which has each
+		r.named[w] = true
+		r.product(w)
+	}
+	if r.words[w] {
+		return
+	}
+	r.words[w] = true
+	for _, d := range r.waiting[w] {
+		r.keep(d)
+	}
+	delete(r.waiting, w)
 }
 
 // product opens what makes a host's product of a record, where a record is written and the product named (ADR 0285).
@@ -504,6 +519,9 @@ func (r *reached) keep(d *decl) {
 		return
 	}
 	d.kept = true
+	if r.did != nil {
+		r.did.kept = append(r.did.kept, d)
+	}
 	if r.own != nil {
 		r.own[d.name] = true
 	}
@@ -566,6 +584,9 @@ func (r *reached) path(p string) {
 
 func (r *reached) open(m *modText) {
 	m.open = true
+	if r.did != nil {
+		r.did.opened, r.did.kept = append(r.did.opened, m), append(r.did.kept, m.decls...)
+	}
 	whole := slices.Contains(compilerMentions, m.path)
 	for _, d := range m.decls {
 		switch {
@@ -617,11 +638,30 @@ func (r *reached) follow() {
 
 // partFor is what src needs of the target's folders, nil where that is all of it.
 func partFor(src, name string, dirs, libDirs []string) *part {
+	b := partBase(name, dirs, libDirs)
+	if b == nil {
+		return nil
+	}
+	b.texts.file(src)
+	return b.of(b.texts.said)
+}
+
+// basePart is what a load of a target reads whatever the program says, from which each program's part is reached.
+type basePart struct {
+	*reached
+	files []*partFile
+	read  []string // the files of what belongs to the whole target
+	texts *libTexts
+	hash  hash.Hash // of what is read
+}
+
+// partBase is the target's, nil where it has no file of modules and so no part.
+func partBase(name string, dirs, libDirs []string) *basePart {
 	r := &reached{named: map[string]bool{}, products: map[string][]string{}, elsewhere: map[string][]taker{}, owner: map[string][]*partFile{}, up: map[string][]string{}, words: map[string]bool{}, asked: map[string]bool{}, waiting: map[string][]*decl{}}
 	base := sha256.New() // of what every program reads
 	var files []*partFile
-	var always []string
-	ix := indexOf(dirs)
+	var always, read []string
+	index := map[string]*partIndex{}
 	// the target's files and those of each it glues, windows' of win32 and of llvm, on every layer: what one mentions another declares
 	names := []string{name}
 	for i := 0; i < len(names); i++ {
@@ -629,11 +669,16 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 			if d == "" {
 				continue
 			}
+			ix := index[d]
+			if ix == nil {
+				ix = indexOf(d)
+				index[d] = ix
+			}
 			at := filepath.Join(d, names[i])
 			if _, err := os.Stat(at); err != nil {
 				at += ".oro"
 			}
-			filepath.WalkDir(at, func(p string, e fs.DirEntry, err error) error {
+			core.WalkDir(at, func(p string, e fs.DirEntry, err error) error {
 				if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 					return nil
 				}
@@ -660,10 +705,10 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 					return nil
 				}
 				if text == "" {
-					b, _ := os.ReadFile(p)
+					b, _ := core.ReadSource(p)
 					text = string(b)
 				}
-				always = append(always, text)
+				always, read = append(always, text), append(read, p)
 				fmt.Fprintf(base, "%s\x00%d\x00%s", p, len(text), text)
 				aboves(text, r.up)
 				for _, g := range glued(text) {
@@ -675,11 +720,16 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 			})
 		}
 	}
-	ix.save()
+	for _, ix := range index {
+		ix.save()
+	}
 	if len(files) == 0 {
 		return nil
 	}
-	mine, fragments := programTexts(src, libDirs)
+	texts := &libTexts{dirs: libDirs, read: map[string]bool{}}
+	texts.fragments()
+	fragments := texts.said
+	texts.said = nil
 	for _, t := range append(always, fragments...) {
 		r.text(t, nil)
 	}
@@ -692,7 +742,13 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 		}
 	}
 	r.follow()
-	out := &part{without: map[string]bool{}, text: map[string]string{}, cut: map[string]bool{}, own: map[string]bool{}}
+	return &basePart{r, files, read, texts, base}
+}
+
+// of is the part of a program of these texts.
+func (r *basePart) of(mine []string) *part {
+	files, base := r.files, r.hash
+	out := &part{read: r.read, without: map[string]bool{}, text: map[string]string{}, cut: map[string]bool{}, own: map[string]bool{}}
 	for _, f := range files {
 		if t := f.said(); t != "" {
 			fmt.Fprintf(base, "%s\x00%d\x00%s", f.path, len(t), t)
@@ -727,7 +783,7 @@ func partFor(src, name string, dirs, libDirs []string) *part {
 			out.without[f.path] = true
 			continue
 		}
-		out.text[f.path] = t
+		out.text[f.path], out.read = t, append(out.read, f.path)
 		fmt.Fprintf(key, "%s\x00%d\x00%s", f.path, len(t), t)
 	}
 	out.key = fmt.Sprintf("%x", key.Sum(nil))
@@ -841,48 +897,52 @@ func mentions(text string) []string {
 	return out
 }
 
-// programTexts are the program's text and those of each module along libDirs it uses and they use; and apart, the fragments there, which a load reads whatever the program says.
-func programTexts(src string, libDirs []string) (mine, fragments []string) {
-	read := map[string]bool{}
-	var text func(s string)
-	file := func(p string) {
-		if read[p] {
-			return
+// libTexts are texts and those of each module along dirs that they use and those use, each file once.
+type libTexts struct {
+	dirs []string
+	read map[string]bool
+	said []string
+}
+
+func (r *libTexts) file(p string) {
+	if r.read[p] {
+		return
+	}
+	r.read[p] = true
+	if b, err := core.ReadSource(p); err == nil {
+		r.text(string(b))
+	}
+}
+
+func (r *libTexts) text(s string) {
+	r.said = append(r.said, s)
+	for l := range strings.Lines(s) {
+		f := strings.Fields(l)
+		if len(f) < 2 || f[0] != "use" {
+			continue
 		}
-		read[p] = true
-		if b, err := os.ReadFile(p); err == nil {
-			text(string(b))
+		m := strings.Trim(f[1], "`;")
+		for _, d := range r.dirs {
+			if d != "" && core.ExactFile(d, m+".oro") {
+				r.file(filepath.Join(d, filepath.FromSlash(m)+".oro"))
+			}
 		}
 	}
-	text = func(s string) {
-		mine = append(mine, s)
-		for l := range strings.Lines(s) {
-			f := strings.Fields(l)
-			if len(f) < 2 || f[0] != "use" {
-				continue
-			}
-			m := strings.Trim(f[1], "`;")
-			for _, d := range libDirs {
-				if d != "" && core.ExactFile(d, m+".oro") {
-					file(filepath.Join(d, filepath.FromSlash(m)+".oro"))
-				}
-			}
-		}
-	}
-	for _, d := range libDirs {
+}
+
+// fragments reads the fragments along dirs, which a load reads whatever the program says.
+func (r *libTexts) fragments() {
+	for _, d := range r.dirs {
 		if d == "" {
 			continue
 		}
-		filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+		core.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
 			if err == nil && !e.IsDir() && strings.HasSuffix(p, ".oro") {
 				if _, frag, err := fragmentText(p, e); err == nil && frag {
-					file(p)
+					r.file(p)
 				}
 			}
 			return nil
 		})
 	}
-	fragments, mine = mine, nil
-	file(src)
-	return mine, fragments
 }

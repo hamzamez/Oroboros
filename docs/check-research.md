@@ -139,6 +139,8 @@ the Go links mostly, a few minutes of CPU per full run, for restructuring 160 te
 figure of §2 (88% the host's) was a small program's; a test's program is our compiler's. Not built;
 the compiler's own time in its tests is the larger lever, and a compile-time item of its own.
 
+- **Item 4, of a test and of `targets/`** (2026-12-25, [testreads](../gauntlet/results/testreads-2026-12-25.md)): what a test can read there is worked out from its strings by the loader's own closure, and the trace is asked whether it held. The trace alone is no key: a memo shared by two tests logs the first's reads, and every load asks each file what is in it.
+
 ## 5. For hamza (answered)
 
 1. **Cadence**: the check incremental per commit, and from scratch once a day (or before each

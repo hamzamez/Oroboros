@@ -102,3 +102,9 @@ func Beside(t *testing.T) {
 		t.Parallel()
 	}
 }
+
+// ReadsBy is what a test puts in the environment of a compiler it starts, so that what that one loads is said to be the test's (core.SayLoad): the outermost test's name, which the check keys.
+func ReadsBy(t testing.TB) string {
+	n, _, _ := strings.Cut(t.Name(), "/")
+	return "ORO_READS_BY=" + n
+}

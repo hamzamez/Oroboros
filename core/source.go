@@ -126,7 +126,7 @@ func ExactFile(dir, rel string) bool {
 	}
 	d := dir
 	for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
-		entries, err := os.ReadDir(d)
+		entries, err := ListDir(d)
 		if err != nil {
 			return false
 		}
@@ -162,7 +162,7 @@ func SearchPath(dirs []string) Resolver {
 		if !ok {
 			return nil, false, nil
 		}
-		b, err := os.ReadFile(file)
+		b, err := ReadSource(file)
 		if err != nil {
 			return nil, false, err
 		}
@@ -197,11 +197,11 @@ func saidUnder(d, path string) bool {
 		return false
 	}
 	found := false
-	filepath.WalkDir(filepath.Join(d, pkg), func(p string, e fs.DirEntry, err error) error {
+	WalkDir(filepath.Join(d, pkg), func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 			return nil
 		}
-		if b, err := os.ReadFile(p); err == nil && slices.Contains(FragmentModules(string(b)), path) {
+		if b, err := ReadSource(p); err == nil && slices.Contains(FragmentModules(string(b)), path) {
 			found = true
 			return fs.SkipAll
 		}

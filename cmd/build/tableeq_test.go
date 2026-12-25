@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TABLE OF TABLES IS EQUAL ROW BY ROW (eval/call.go, rowsEqual; ADR 0186, the book's finding 319): `==` of two tables of tables an export is given reached the IR's `eq`, a target's
@@ -22,7 +24,7 @@ func TestATableOfTablesIsEqualRowByRow(t *testing.T) {
 	gen := func(target, out string, env ...string) error {
 		c := exec.Command("go", append(append([]string{"run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-name=", "-target=" + target, "-o", out}, map[string][]string{"go": {"-package=gauntlet"}}[target]...), in)...)
 		c.Dir = "../.."
-		c.Env = append(os.Environ(), env...)
+		c.Env = append(append(os.Environ(), planted.ReadsBy(t)), env...)
 		if b, err := c.CombinedOutput(); err != nil {
 			return &genErr{string(b)}
 		}

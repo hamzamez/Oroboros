@@ -91,7 +91,7 @@ func TestEachFaultFailsItsWitness(t *testing.T) {
 			defer func() { <-sem }()
 			cmd := exec.Command("go", "test", "-count=1", "-run", "^"+w.test+"$", "./"+w.dir)
 			cmd.Dir = "../.."
-			cmd.Env = witnessEnv(w.plant)
+			cmd.Env = append(witnessEnv(w.plant), planted.ReadsBy(t))
 			out, err := cmd.CombinedOutput()
 			switch {
 			case err == nil:
@@ -160,7 +160,7 @@ func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
 		}
 		cmd := exec.Command(oro, append(args, src)...)
 		cmd.Dir = "../.."
-		cmd.Env = witnessEnv(plant)
+		cmd.Env = append(witnessEnv(plant), planted.ReadsBy(t))
 		if b, err := cmd.CombinedOutput(); err != nil {
 			return b, err
 		}

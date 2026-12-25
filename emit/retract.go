@@ -34,7 +34,6 @@ package emit
 import (
 	"fmt"
 	"github.com/hamzamez/oroboros/tally"
-	"os"
 	"slices"
 	"sort"
 	"strings"
@@ -732,7 +731,7 @@ func (tg *Target) readLibModule(path string) libModule {
 	if !ok {
 		return libModule{}
 	}
-	b, err := os.ReadFile(file)
+	b, err := core.ReadSource(file)
 	if err != nil {
 		return libModule{err: err, found: true}
 	}

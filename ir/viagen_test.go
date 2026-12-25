@@ -14,6 +14,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A PROGRAM AS THE COMPILER THAT SHIPS MAKES IT, READ THROUGH THE IR'S TEXT (ADR 0038; assessment-2026-12-06 §5 item 2). ir's
@@ -136,7 +137,7 @@ func compiledIn(t testing.TB, env []string, target, path string, flags ...string
 	cmd := exec.Command(gen, args...)
 	cmd.Dir = ".."
 	// the test's planted faults are the compiler's: a fault a test sets in this process is set in the one it runs
-	cmd.Env = append(os.Environ(), "ORO_IRA_DIR="+da, "ORO_IRB_DIR="+db, "ORO_IRC_DIR="+dc, "ORO_PLANTS="+core.ActivePlants())
+	cmd.Env = append(os.Environ(), "ORO_IRA_DIR="+da, "ORO_IRB_DIR="+db, "ORO_IRC_DIR="+dc, "ORO_PLANTS="+core.ActivePlants(), planted.ReadsBy(t))
 	cmd.Env = append(cmd.Env, env...)
 	if !ClosedLoopsRun { // a test's loops over constants kept as code, in the compiler it runs too (ADR 0250)
 		cmd.Env = append(cmd.Env, "ORO_CLOSED_LOOPS=0")

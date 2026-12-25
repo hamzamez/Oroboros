@@ -20,7 +20,7 @@ func emittedFor(t *testing.T, src, target, plants string) string {
 		t.Fatal(err)
 	}
 	c := exec.Command(oroExe(t), "gen", "-root=../..", "-target="+target, "-name=x", "-o", p+".out", p)
-	c.Env = append(os.Environ(), "ORO_PLANTS="+plants)
+	c.Env = append(os.Environ(), "ORO_PLANTS="+plants, planted.ReadsBy(t))
 	if b, err := c.CombinedOutput(); err != nil {
 		t.Fatalf("%s, %s: %s", target, plants, b)
 	}

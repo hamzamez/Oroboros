@@ -190,7 +190,7 @@ func lpt(jobs []string, w map[string]float64, k int) ([][]string, []float64) {
 }
 
 // plan is the schedule of every listed test onto m machines.
-func plan(listed map[string][]string, times map[testKey]float64, m int, byList map[string]bool, beside map[testKey]bool) []group {
+func plan(listed map[string][]string, times map[testKey]float64, m int, byList map[string]bool, beside, apart map[testKey]bool) []group {
 	median := medianTime(times)
 	weight := func(k testKey) float64 {
 		if t, ok := times[k]; ok {
@@ -227,12 +227,13 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 		for _, t := range listed[p] {
 			w[t] = weight(testKey{p, t})
 		}
-		// its tests that run beside others, and the rest, each split so that no group is much past τ
-		for _, wide := range []int{besideWide, 0} {
+		// its tests that run beside others, and the rest, and of both those that open the targets themselves, each split so that no group is much past τ
+		for i := range 4 {
+			wide, alone := []int{besideWide, 0}[i%2], i > 1
 			var ts []string
 			sum := 0.0
 			for _, t := range listed[p] {
-				if beside[testKey{p, t}] == (wide > 0) {
+				if beside[testKey{p, t}] == (wide > 0) && apart[testKey{p, t}] == alone {
 					ts, sum = append(ts, t), sum+w[t]
 				}
 			}
@@ -462,14 +463,24 @@ func (c *checker) compilerStep() result {
 	// EACH TEST BY ITS OWN KEY (testcorpus.go): a test that reaches no corpus file is keyed without the corpus, and a pass recorded
 	// under its key is reused; a run from scratch reuses none
 	c.testKeys = map[string]string{}
+	c.testReach, c.narrow = map[string]reach{}, map[string]string{}
+	apart := map[testKey]bool{}
 	if len(c.keys.files) > 0 {
 		global := moduleMarked(c.root)
+		reacher := newReacher(c.root, c.keys.files)
 		reused := 0
 		for p, ts := range listed {
 			dir := filepath.Join(c.root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/oroboros/")))
 			corpus := corpusTests(dir, global)
 			own := testImages(dir)
 			ks := map[bool]string{false: c.keys.pkgCode(p, false), true: c.keys.pkgCode(p, true)}
+			var rest map[bool]string
+			var reaches map[string]reach
+			if readsOwnTests(p) && !carriesLibrary[p] {
+				rest = map[bool]string{false: c.keys.pkgNoTarget(p, false), true: c.keys.pkgNoTarget(p, true)}
+				reaches = reacher.tests(strings.TrimPrefix(p, "github.com/hamzamez/oroboros/"), ts)
+			}
+			also := c.keys.also(c.prior.Strangers[p])
 			var keep []string
 			for _, t := range ts {
 				k := c.keys.pkgFree(p)
@@ -477,15 +488,22 @@ func (c *checker) compilerStep() result {
 					k = c.keys.pkg(p)
 				}
 				if img := own[t]; img != "" && readsOwnTests(p) {
-					k = ks[corpus[t]] + img // its own code, and not its neighbours' (testimage.go)
+					k = ks[corpus[t]] + img      // its own code, and not its neighbours' (testimage.go)
+					if r := reaches[t]; !r.all { // and the target files its programs can reach, where a run was seen to read no other (testreads.go)
+						c.testReach[p+" "+t] = r
+						c.narrow[p+" "+t] = rest[corpus[t]] + img + c.keys.reached(r)
+					}
 				}
 				c.testKeys[p+" "+t] = k
-				if c.incremental && c.prior.Tests[p+" "+t] == k {
+				if had := c.prior.Tests[p+" "+t]; c.incremental && (had == k+also || c.narrow[p+" "+t] != "" && had == c.narrow[p+" "+t]+also) {
 					reused++
 					byList[p] = true
 					continue
 				}
 				keep = append(keep, t)
+				if reaches[t].opens {
+					apart[testKey{p, t}] = true
+				}
 			}
 			if len(keep) == 0 {
 				delete(listed, p)
@@ -500,7 +518,7 @@ func (c *checker) compilerStep() result {
 	if len(listed) == 0 {
 		return result{status: pass, detail: "every test passed under its key before; " + c.testsReused}
 	}
-	groups := plan(listed, times, c.testProcs*c.groupsPerProc(), byList, widened(c.root, listed))
+	groups := plan(listed, times, c.testProcs*c.groupsPerProc(), byList, widened(c.root, listed), apart)
 	type ran struct {
 		g      group
 		text   string
@@ -516,6 +534,7 @@ func (c *checker) compilerStep() result {
 	faultsOf, everyFault := c.faultFiles()
 	diff, _ := c.sinceMain()
 	changed := strings.Join(diff, ";") // planted.Nightly
+	asked := c.newAsked()
 	var wg sync.WaitGroup
 	for i, g := range groups {
 		wg.Add(1)
@@ -540,13 +559,17 @@ func (c *checker) compilerStep() result {
 			// A GROUP STOPPED FOR THE MEMORY RUNS AGAIN, its claim twice what it was, so that it ends by running alone (memory.go, yielder)
 			once := func(claim uint64) (text string, err error, report map[testKey]testEvent, took time.Duration, stopped bool) {
 				defer c.pool.take(claim)()
+				var reads, opens string // where it says what it read, "" where nobody asks it
 				cmd := exec.Command("go", args...)
 				cmd.Dir = c.root
 				if g.pkg != "" {
 					cmd = exec.Command("go", append(args[:len(args):len(args)], "-run", only(left), g.pkg)...)
 					cmd.Dir = c.root
 					if bin := bins[g.pkg]; bin != "" && !cached(g, c.memoized()) {
-						cmd = linkedTest(c.root, g, bin, left)
+						if readsOwnTests(g.pkg) && !carriesLibrary[g.pkg] {
+							reads, opens = asked.folder()
+						}
+						cmd = linkedTest(c.root, g, bin, left, opens)
 					}
 				}
 				cmd.WaitDelay = 10 * time.Second // a stopped group's children hold its output
@@ -571,6 +594,9 @@ func (c *checker) compilerStep() result {
 				if !everyFault { // faults.go; planted.Due asks it
 					cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
 				}
+				if reads != "" {
+					cmd.Env = askedEnv(cmd.Env, reads)
+				}
 				var out bytes.Buffer
 				cmd.Stdout = &out
 				cmd.Stderr = &out
@@ -583,6 +609,9 @@ func (c *checker) compilerStep() result {
 				stopped = yields.leave(w)
 				took = time.Since(t0).Round(time.Second)
 				text, report = readTestJSON(out.Bytes())
+				if reads != "" && !stopped { // one stopped did not say all it read
+					asked.took(g.pkg, cmd.Dir, reads, opens, report)
+				}
 				return
 			}
 			// WHAT A STOPPED GROUP HAD SAID STANDS: each test that reported has its verdict, and the rest of them run (checkmemory-2026-12-25). It began again from its first, eight times in one run
@@ -627,6 +656,7 @@ func (c *checker) compilerStep() result {
 		}()
 	}
 	wg.Wait()
+	readsSaid := asked.end()
 
 	// every listed test reports, in exactly the group it was planned in
 	var log strings.Builder
@@ -747,6 +777,9 @@ func (c *checker) compilerStep() result {
 	if c.testsReused != "" {
 		detail += "; " + c.testsReused
 	}
+	if readsSaid != "" {
+		detail += "; " + readsSaid
+	}
 	return result{status: pass, detail: detail}
 }
 
@@ -808,11 +841,14 @@ func (c *checker) linkTests(groups []group) (map[string]string, error) {
 	return bins, firstErr
 }
 
-// linkedTest runs these tests of g's package by its linked program as `go test -json` does: in the package's directory, its events by test2json.
-func linkedTest(root string, g group, bin string, tests []string) *exec.Cmd {
+// linkedTest runs these tests of g's package by its linked program as `go test -json` does: in the package's directory, its events by test2json, its log of what it opens at opens where that is asked.
+func linkedTest(root string, g group, bin string, tests []string, opens string) *exec.Cmd {
 	args := []string{"tool", "test2json", "-t", "-p", g.pkg, bin, "-test.v=test2json", "-test.paniconexit0", "-test.timeout=40m", "-test.run=" + only(tests)}
 	if g.wide > 0 {
 		args = append(args, "-test.parallel="+strconv.Itoa(g.wide))
+	}
+	if opens != "" {
+		args = append(args, "-test.testlogfile="+opens)
 	}
 	cmd := exec.Command("go", args...)
 	cmd.Dir = root

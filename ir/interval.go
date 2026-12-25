@@ -992,6 +992,30 @@ func (a *intervals) cells(t, v V, f fact) iv {
 	return a.signedOr(f.el, a.f.Types[t])
 }
 
+// onlyZeros says v is the table of a slot no constructor selected, on every path to it. NO PROGRAM READS ITS LENGTH, so it has none in a join with the arms that chose the slot (OZero above); but a slot that is owned beside them is
+// a copy (contract.go), and the copy reads it: a `len` that runs is of the empty table, 0. Said to be of nothing, the copy was as long as the other arm's table, and its storage of 9 bytes was used again as one of 200,000
+// (reuse.go): a legal program ended in a segmentation fault on windows (corners-2026-12-25). PlantZeroCopiedLong.
+func (a *intervals) onlyZeros(v V) bool {
+	d := a.def[v]
+	if d == nil || PlantZeroCopiedLong {
+		return false
+	}
+	if d.Op != OIf || len(d.Res) != 1 {
+		return d.Op == OZero
+	}
+	for _, sub := range d.Sub {
+		for _, x := range exitsOf(sub, TYield) {
+			if len(x) != 1 || !a.onlyZeros(x[0]) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// PlantZeroCopiedLong says nothing of the length of such a table, as before (cmd/gen, TestARowFindsTheWrongAnswers).
+var PlantZeroCopiedLong bool
+
 // entries is what a literal table t may hold at an index in i: t(i) ∈ hull t([a, b]) for i ∈ [a, b], where the whole table's hull is the image of all its indices (α of a
 // composite is below the composite of the αs). At a known index it is that entry: a power of ten read from its table at 0 was known as 1..10^18 where an inlined definition is a
 // block and its argument a value, and a product by it left the words (intdecimal-2026-12-13). ⊤ where t is no literal, or is a place, whose entries a store may have changed, and past 64 indices.
@@ -1528,6 +1552,9 @@ func (a *intervals) stmt(s *Stmt) {
 		out := fact{v: rangeIV(0, a.maxLen)}
 		if args[0].hasLn {
 			out.v = meetIV(args[0].ln, out.v)
+		}
+		if a.onlyZeros(s.Args[0]) {
+			out.v = exactIV(0)
 		}
 		one(out)
 	case OArray:

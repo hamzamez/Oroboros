@@ -497,6 +497,18 @@ func (p *printer) define(v ir.V, expr string) {
 
 // ---------------------------------------------------------------- statements
 
+// shifted is x, the value a, where it is shifted: a constant held in a long is written one, since a shift has its left operand's width in Java, `1 << 32` being 1 and `-1 >>> 32`, U's 2⁶⁴ − 1, being −1
+// (corners-2026-12-25). PlantShiftedLiteralAnInt.
+func (p *printer) shifted(a ir.V, x string) string {
+	if p.tyOf(a) == "long" && p.constOf(a) != nil && !strings.Contains(x, "L") && !PlantShiftedLiteralAnInt {
+		return "((long) " + x + ")"
+	}
+	return x
+}
+
+// PlantShiftedLiteralAnInt writes a constant of a long that is shifted as Java's int, as before (cmd/gen, TestARowFindsTheWrongAnswers).
+var PlantShiftedLiteralAnInt bool
+
 // PlantShiftByItsCount takes a shift's width from its count too (TestAShiftHasItsOperandsWidth).
 var PlantShiftByItsCount bool
 
@@ -512,6 +524,9 @@ func (p *printer) arith(s *ir.Stmt, form string) string {
 		}
 		if rank(p.tyOf(a)) > rank(promoted) {
 			promoted = p.tyOf(a)
+		}
+		if i == 0 && (s.Op == ir.OShl || s.Op == ir.OShr) {
+			args[0] = p.shifted(a, args[0])
 		}
 	}
 	if s.Op.IsCmp() {
@@ -839,6 +854,9 @@ func (p *printer) call(s *ir.Stmt) {
 	args := make([]string, len(s.Args))
 	for i, a := range s.Args {
 		args[i] = p.ref(a)
+		if i == 0 && (s.Name == "u64<<" || s.Name == "u64>>") {
+			args[i] = p.shifted(a, args[i])
+		}
 		// the zero is written typed, `(Exception) null`, where an overload is
 		// chosen by its type (ADR 0190 item 2)
 		if v := p.pl.Res(a); p.pl.Zero[v] && args[i] == "null" {

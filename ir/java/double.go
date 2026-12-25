@@ -160,8 +160,21 @@ func (p *printer) halves(v ir.V) (h, l string) {
 	if p.f.Types[p.pl.Res(v)] == core.U64Type {
 		return "0L", x // the unsigned word's value, read unsigned
 	}
+	// AND AN ENTRY'S PARAMETER OF THAT WORD, which is given its own set for its type and is held in the same long: its sign's extension made x + y of a y past 2⁶³ less by 2⁶⁴ (corners-2026-12-25). PlantEntryWordSigned.
+	if p.entryWord(v) {
+		return "0L", x
+	}
 	return "(" + x + " >> 63)", x
 }
+
+// entryWord says v is an entry's parameter of the unsigned word by its own set, 0..N of an N past 2⁶³.
+func (p *printer) entryWord(v ir.V) bool {
+	lo, hi, ok := core.IntRangeBig(p.f.Types[p.pl.Res(v)])
+	return ok && lo.Sign() >= 0 && !hi.IsInt64() && !PlantEntryWordSigned
+}
+
+// PlantEntryWordSigned extends an entry's parameter of the unsigned word by the sign of the long that holds it, as before (cmd/gen, TestARowFindsTheWrongAnswers).
+var PlantEntryWordSigned bool
 
 // back is a long expression of a read-back's result, in its Java type.
 func (p *printer) back(res ir.V, e string) string { return coerce(e, "long", p.tyOf(res)) }
@@ -220,7 +233,7 @@ func (p *printer) dop(s *ir.Stmt) {
 		// unsigned correction mulhu = mulhs + (a >> 63 ∧ b) + (b >> 63 ∧ a) and the cross terms h_a·b + a·h_b cancel mod 2⁶⁴,
 		// whatever the signs. Otherwise (an intermediate's high digit, or a value of U, whose top bit is a digit) the terms are
 		// each written, the ones a digit of 0 makes vanish left out
-		word := func(v ir.V) bool { return !p.isDbl(v) && p.f.Types[p.pl.Res(v)] != core.U64Type }
+		word := func(v ir.V) bool { return !p.isDbl(v) && p.f.Types[p.pl.Res(v)] != core.U64Type && !p.entryWord(v) }
 		hi := fmt.Sprintf("Math.multiplyHigh(%s, %s)", l[0], l[1])
 		if !(word(s.Args[0]) && word(s.Args[1])) || ir.PlantSignedReadNatural {
 			hi += fmt.Sprintf(" + ((%s >> 63) & %s) + ((%s >> 63) & %s)", l[0], l[1], l[1], l[0])

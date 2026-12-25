@@ -811,11 +811,16 @@ func (p *printer) cvt(v ir.V, to, x string) string {
 	if c == nil || !ok || x != p.ref(v) || PlantConstantConvertedExactly {
 		return to + "(" + x + ")"
 	}
+	return to + "(" + residue(c, w, signed).String() + ")"
+}
+
+// residue is c's in a word of w bits.
+func residue(c *big.Int, w int, signed bool) *big.Int {
 	r := new(big.Int).Mod(c, new(big.Int).Lsh(big.NewInt(1), uint(w)))
 	if signed && r.Bit(w-1) == 1 {
 		r.Sub(r, new(big.Int).Lsh(big.NewInt(1), uint(w)))
 	}
-	return to + "(" + r.String() + ")"
+	return r
 }
 
 // goIntType is a Go integer type's width and signedness.
@@ -959,6 +964,15 @@ func (p *printer) stmt(s *ir.Stmt) {
 		if other, ok := p.identity(s); ok {
 			p.define(s.Res[0], p.ref(other))
 			return
+		}
+		// A CLOSED SHIFT IN THE RING IS ITS RESIDUE, computed here: Go's constants are ℤ's, and `562949953421312 << 32` is no int (corners-2026-12-25). PlantConstantConvertedExactly.
+		if s.Op == ir.OShl && s.Mode == ir.MWrap && p.constOf(s.Args[0]) != nil && !PlantConstantConvertedExactly {
+			if k := p.constOf(s.Args[1]); k != nil && k.Sign() >= 0 && k.BitLen() < 8 {
+				if w, signed, ok := goIntType(p, p.typeOf(s.Res[0])); ok {
+					p.define(s.Res[0], p.typeOf(s.Res[0])+"("+residue(new(big.Int).Lsh(p.constOf(s.Args[0]), uint(k.Int64())), w, signed).String()+")")
+					return
+				}
+			}
 		}
 		form := p.pl.Form(s)
 		f := form[0]

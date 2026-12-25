@@ -659,6 +659,90 @@ SECOND
 after the refill, and sees what the shelf holds now. Asking again is always allowed: it is the
 old answer that may not be read late.
 
+### A shelf under another name
+
+"A call that can reach its owner" has been easy to read so far, because the owner had one name.
+A host can give it a second. Here is one more function of Go's, three words long, that calls
+your function with the shelf you gave it:
+
+<!-- file docs/book/code/memory/desk/go.oro -->
+```oro
+provides go desk {
+    use shelf
+
+    // put a shelf in front of a function: f is called once, with b itself, and is not kept
+    pub fn show(b ∈ shelf.Shelf, f ∈ fn(s ∈ shelf.Shelf) () ordered) () ensure f' ↦ _ { host stmt "${f}(${b})" }
+}
+```
+
+<!-- file docs/book/code/memory/no-shown.oro -->
+```oro
+use desk
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    desk.show(a, fn(s) {
+        seen = shelf.look(s)
+        shelf.refill(a, "SECOND")                // a is refilled, and seen looks at s
+        ignore(fmt.Println(go.string_of_bytes(seen)))
+    })
+}
+```
+
+Inside the λ there are two names, `s` and `a`. The window is into `s`. The call that follows
+refills `a`. Read as the last program was read, they are two shelves, and `seen` is safe.
+
+<!-- gen go docs/book/code/memory/no-shown.oro -->
+```
+oro: main: shelf.look is a window into the host's memory, and it is read after shelf.refill, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+```
+
+They are one shelf, and the program would have printed `SECON`: the five bytes `seen` looks
+at, after six others were written over them. Nothing in the λ says so. Only `show`'s Go does,
+and the compiler does not read Go.
+
+So it reads the declaration, and the declaration is silent. **What a host hands to your
+function is anyone's.** It was not made by a call that says `↦ _`, so it is not new, and
+anything the program already holds may be the same memory: `a` here, or a part of `a`, or
+something reached through it. A window into it ends at *every* call that writes a host's
+memory, since any of them may be writing this one. (Today that includes a refill of a shelf made
+inside the λ itself, which cannot be `s`: the rule is cruder than it has to be, and errs on
+the side of refusing.) The same is true of an object that a host
+leaves in a variable you lent it, which is an answer by another door.
+
+This is not a rare shape. A walk over a tree calls your function with each node, and the first
+node of most walks is the root you passed in. A sort calls your comparison with two elements of
+the table you are still holding. The fix is the one the message gives:
+
+<!-- file docs/book/code/memory/shown.oro -->
+```oro
+use desk
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    desk.show(a, fn(s) {
+        seen = shelf.look(s)
+        ignore(fmt.Println(go.string_of_bytes(seen)))
+        shelf.refill(a, "SECOND")
+    })
+    ignore(fmt.Println(go.string_of_bytes(shelf.look(a))))
+}
+```
+
+<!-- run go docs/book/code/memory/shown.oro -->
+```
+first
+SECOND
+```
+
+Read, then write. The window is used while it is still true, and the refill comes after.
+
 ---
 
 ## 24.6 What a host does with what you give it
@@ -1084,6 +1168,8 @@ declaration.
 - **A host's answer is a window unless its declaration says `r ↦ _`**, whether the call that
   gave it is pure or not. A window ends at a call that can reach its owner. It may not leave the
   function, and may not be given to its owner.
+- **What a host hands to your function is anyone's**: it may be something you already hold
+  under another name, so a window into it ends at any call that writes a host's memory.
 - **A buffer given to a host that does not say `x' ↦ _` is handed on**, and is not yours after.
 - **On a host's declaration, `↦` is a promise you make for the host.** Left out, a correct
   program may be refused. Written falsely, a wrong program is accepted.
@@ -1120,7 +1206,11 @@ formula, and the default is the weakest
 [window-research](../window-research.md)); and storage is released at a value's death
 ([0096](../decisions/0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md)).
 What is designed and not built is in [ownership-research](../ownership-research.md) and
-[carried-research](../carried-research.md).
+[carried-research](../carried-research.md). That what a host hands to a function, and what it
+leaves in a cell, is anyone's was two faults found in the compiler by naming each state of a
+thing that changes ([states-2026-12-25](../../gauntlet/results/states-2026-12-25.md),
+[ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md)): §24.5's
+`no-shown.oro` printed `SECON` before it.
 
 The sources of the chapter's history: J. McCarthy, "Recursive Functions of Symbolic Expressions
 and Their Computation by Machine, Part I", *Communications of the ACM* 3(4), 1960; R. M. Burstall,

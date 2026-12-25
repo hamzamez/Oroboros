@@ -1,0 +1,6 @@
+provides go desk {
+    use shelf
+
+    // put a shelf in front of a function: f is called once, with b itself, and is not kept
+    pub fn show(b ∈ shelf.Shelf, f ∈ fn(s ∈ shelf.Shelf) () ordered) () ensure f' ↦ _ { host stmt "${f}(${b})" }
+}

@@ -1,0 +1,11 @@
+use double
+use io
+use num
+
+set Near = set { x ∈ num.F32 : -1e30 <= x && x <= 1e30 }
+
+fn third(x ∈ Near) (num.F32) { round(F64, x ÷ 3) }
+
+export fn main() {
+    io.print_line(double.decimal(third(1)))
+}

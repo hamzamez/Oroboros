@@ -412,7 +412,12 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 - walls ([walls](../../gauntlet/results/walls-2026-12-25.md), the raylib session's): ~~a `call` to a name the DLL does not export; a definition nobody calls, said~~ **built**; a λ's held cells still count their widening's rounds together.
 
-**The check** (2026-12-25). A test of the compiler is keyed on every target, so a change of one browser file has all 2,175 run again, over an hour: it is to be keyed on the targets it reads, traced as they are loaded. The memory budget is fixed at the start and does not grow when the machine is given back.
+- corners ([corners](../../gauntlet/results/corners-2026-12-25.md)): the rows of windows-v3 and windows32, of the fixed limbs and of N's scaled decimals not run at their corners; powers, which the interpreter has not. Refused, though they could be computed:
+  `/`, `%` and `mod` of a signed word by an unsigned one; `x mod y` of a y in 1..2^64-1; `x % 2^63` of an x past the words, on Go; a shift's count past 2^53 in the browser. `emit.PlanBig` takes the square of the entries.
+
+- loops ([loops](../../gauntlet/results/loops-2026-12-25.md)): what an outer analysis learnt of an inner loop is not carried to the next analysis.
+
+**The check** (2026-12-25). ~~A test keyed on the target files it reads~~ **built** ([testreads](../../gauntlet/results/testreads-2026-12-25.md)); `examples/` and `lib/` are still whole in every key, and 86 files are in every program's part. The memory budget is fixed at the start and does not grow when the machine is given back.
 
 **`oro run` builds what `oro gen` refuses** (the book's session, 2026-12-25): an `export fn` that `main` does not call, with a mistake of sorts in its body, since a run compiles what `main` reaches. It is to be said, as a function nothing calls is.
 

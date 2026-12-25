@@ -1601,6 +1601,15 @@ func (e *ev) boxed(x Val, el string) bool {
 
 // tableType is a table's set by its elements' sort, `array int` or `array string`, where they have one: what oneHostValue reads.
 func (e *ev) tableType(x Val) string {
+	switch s := e.elementSort(x); s {
+	case "int", "string", "bool":
+		return "array " + s
+	}
+	return ""
+}
+
+// elementSort is the sort of a table's elements, where they have one.
+func (e *ev) elementSort(x Val) string {
 	var el Val
 	switch t := x.(type) {
 	case graph:
@@ -1616,11 +1625,7 @@ func (e *ev) tableType(x Val) string {
 	default:
 		return ""
 	}
-	switch s := e.sortOf(el); s {
-	case "int", "string", "bool":
-		return "array " + s
-	}
-	return ""
+	return e.sortOf(el)
 }
 
 // showSet is a claim's set as written, each name of a constant of the program by its value (`0..cap` is `0..100`).

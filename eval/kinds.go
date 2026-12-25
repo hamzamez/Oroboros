@@ -134,6 +134,16 @@ func (e *ev) fits(v Val, ty, where string) {
 			want = set
 		}
 	}
+	if have == "table" && want == "" { // a set of the host's that is its own name of such a table, the JVM's double_array of Array(F64)
+		of := e.elementSort(e.peek(v))
+		if of == "num" {
+			of = core.F64Name
+		}
+		if of != "" && e.tg.Agrees("array "+of, ty) {
+			e.ended(kind_)
+			return
+		}
+	}
 	if have == "" || want == "" || have == want || have == "int" && want == "num" {
 		if have != "" && want != "" && want != "tuple" && want != "record" { // whose parts say more (ofSize, ofItsVariant)
 			e.ended(kind_)

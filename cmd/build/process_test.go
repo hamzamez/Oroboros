@@ -3,6 +3,7 @@ package build
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
@@ -46,5 +47,45 @@ func TestTheProgramsOfProcesses(t *testing.T) {
 		if err == nil && got == want["total"] {
 			t.Error("planted, and the sum is right still")
 		}
+	}
+}
+
+// A MESSAGE NO ARM TAKES IS LEFT, AND THE NEXT IS ASKED BY THE SAME GUARDS: a table only one of them reads is read again, so it is not given back where that guard is done. It was, on windows, and the program ended in the
+// heap's own check.
+func TestAMessageLeftIsReadAgain(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+use int
+set ToWait = 'a(0..1000) ∪ 'b(0..1000)
+set ToMain = 'got(0..100000) ∪ 'never
+fn wait(n ∈ 1..1000, to ∈ Address(ToMain)) () receive ToWait {
+    t = { var b := array { 0 : _ ∈ 0..29 }; loop i = 0 { i >= 30 -> (); else -> { b[i] := (n * i + 7) mod 101; again(i + 1) } }; b }
+    k = receive { 'a(x) if x == t[x mod 30] + 500 -> x; 'b(x) if x == 34 -> x }
+    send(to, 'got(k))
+}
+export fn main() () receive ToMain {
+    w = start(wait(20, self))
+    send(w, 'a(3))
+    send(w, 'a(5))
+    send(w, 'b(7))
+
+    send(w, 'a(3)); send(w, 'b(34))
+    loop i = 0 { i >= 30 -> (); else -> { send(w, 'a(i)); again(i + 1) } }
+    receive { 'got(k) -> ignore(io.print_line(int.decimal(k))); 'never -> () }
+}
+`
+	for _, target := range []string{"go", "browser", "windows"} {
+		if got, err := runOnMayFail(t, src, target); err != nil || got != "34" {
+			t.Errorf("on %s it says %q, %v, want 34", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPassUnread = true
+	_, err := runOnMayFail(t, src, "windows")
+	ir.PlantPassUnread = false
+	if err == nil || !strings.Contains(err.Error(), "W11") {
+		t.Errorf("with the way back unread, want W11's refusal, got %v", err)
 	}
 }

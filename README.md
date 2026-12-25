@@ -124,8 +124,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **12,100 of 12,102** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **2,948 of 3,030** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **13,136 of 13,138** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **3,438 of 3,522** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 127 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -140,9 +140,9 @@ list of functions:
 | Win32 | 91.2% | 43.9%, and 38.0% callable *and* linkable; up to 47.9% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
-declared by hand, with its preconditions, and checked against the package's source: 9,305 of the
+declared by hand, with its preconditions, and checked against the package's source: 9,307 of the
 9,439 names in 171 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
-131 declarations are written by hand and 6,447 drafted from the SDK's headers, each checked
+131 declarations are written by hand and 7,363 drafted from the SDK's headers, each checked
 against its prototype ([winthree](gauntlet/results/winthree-2026-12-24.md)).
 
 ## What is not built yet
@@ -157,34 +157,25 @@ against its prototype ([winthree](gauntlet/results/winthree-2026-12-24.md)).
 
 ## Current work
 
-*Updated 2026-12-24.* [docs/assessment-2026-12-24b.md](docs/assessment-2026-12-24b.md) scored the last round and kept this plan. Each
+*Updated 2026-12-25.* [docs/assessment-2026-12-25.md](docs/assessment-2026-12-25.md) scored the last round and set this plan. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is dependence's: a wrong answer first.
 
-The plan is **concurrency**, and it runs: a program is processes that send each other messages; one may die and the others go on; and a
-program says nothing of threads, sizes or copies ([ADR 0270](docs/decisions/0270-the-world-is-processes-and-a-death-loses-what-it-held.md)).
+The plan is **the middle of the compiler, made one design**. Most wrong answers of the last weeks were one mistake: something was read as it
+was before it changed, because the compiler has one name for a thing before and after a change. It is to have a new name at each change, as
+a variable has already. The order of reads and writes, where a copy is needed and when memory is given back then follow from the names, and
+the rules written for each case can go.
 
-1. **Processes** are built on every platform ([processes](gauntlet/results/processes-2026-12-24.md)): `start`, `send`, `receive`, an address and
-   `watch`; a supervisor and a clock in the library; and Go's own `go f()`, channels and `select` in Go's layer. Left: measuring them against
-   programs written by hand, Erlang and [Tokio](gauntlet/results/conc-tokio-2026-12-23.md).
-2. **Who has a table, and when it ends** ([ownership](docs/ownership-research.md)). On Windows, where nothing collects what a program drops, a
-   table sent to another process is never given back; it is to be counted, and ended by its last reader.
-3. **The browser's calls that may throw** say so: by the condition that avoids it, or by an answer that says it failed. 146 are left.
-4. **Methods a platform calls on the program's own value**: a reader, a writer, a flag, or something Go sorts or keeps as a heap, may be yours
-   ([objects](gauntlet/results/objects-2026-12-24.md)). Left: a logger's handler, and Windows' COM.
-5. **A platform's own files read as the language's trees** ([targettrees](gauntlet/results/targettrees-2026-12-24.md)). Left: names resolved in one way.
-6. **The platforms' libraries whole**. Go's is at 9,305 of 9,439 names, the browser's is done, and Windows' has 6,447 functions of the SDK's headers.
-7. **The book's findings** as they come. A program's mistakes are told all at once ([others](gauntlet/results/others-2026-12-23.md)).
+1. **Loops inside loops** are analysed once and not once for each round of the outer one; each platform's way to write an operation is tested
+   at the edges of its set; and no claim of a program can be lost unseen.
+2. **The new names**, with one check beside the old rules. Known faults, planted again, say whether it is right.
+3. **A definition is decided once**, however often it is used, which is the speed of compiling a large program.
+4. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,494 functions; and the
+   [book](docs/book/README.md)'s findings as they come.
 
-One item is done: a value of the wrong set is refused wherever a program puts it, asked of 1,501 programs, every place by every
-kind of value. The search found a wrong answer and a compile without end ([onekind](gauntlet/results/onekind-2026-12-23.md)).
-
-The round that ended made large programs compile: a tool of 2,709 lines in 18 to 20 s where it took 31
-([ownkit](gauntlet/results/ownkit-2026-12-23.md)), and `weblog`, a reader of web servers' logs and the largest program here, in 7
-where it did not end ([callhull](gauntlet/results/callhull-2026-12-23.md)). A function Go keeps and calls later is built, so a web
-server counts its visits in a variable its handlers share ([sharedcell](gauntlet/results/sharedcell-2026-12-23.md)); the language has
-six words fewer ([words](gauntlet/results/words-2026-12-23.md)); every refusal says its line
-([refusalline](gauntlet/results/refusalline-2026-12-23.md)); and a loop may go on with a part of its table, nothing copied
-([arms](gauntlet/results/arms-2026-12-23.md)).
+The round that ended said **who owns a thing** ([ownership](docs/ownership-research.md)). 610 of the browser's functions that may throw answer
+that they failed ([throws](gauntlet/results/throws-2026-12-24.md)); a text on Windows may have two owners, and the last gives it back
+([shares](gauntlet/results/shares-2026-12-25.md)), as may a table sent to two processes; a click, a timer and a thread of the platform's send a process messages; and C's `float`
+is a set of the language's.
 
 ## Try it
 

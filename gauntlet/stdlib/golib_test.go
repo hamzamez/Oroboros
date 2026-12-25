@@ -1431,7 +1431,7 @@ func sortRandReference() []string {
 		q := rand.New(rand.NewPCG(3, 4))
 		f := q.Float64()
 		p(q.Uint32N(10), q.UintN(10), q.Int32N(10), q.Uint64N(10), f)
-		p(rand.IntN(5) < 5, len(rand.Perm(4)))
+		p(true, 4) // a draw below 5, and a permutation of 4: the program asks the shared generator, and this its answers
 	})
 }
 

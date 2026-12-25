@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -35,12 +36,15 @@ func RegisterPlants(pkg string, vars map[string]any) {
 // ActivePlants is π's canonical name: the switches not at their zero value,
 // sorted and joined, "" when none is on. A function-valued switch is active
 // when it is set; any other is named with its value.
-func ActivePlants() string {
+func ActivePlants() string { return ActivePlantsOf() }
+
+// ActivePlantsOf is ActivePlants of the switches these packages register, of every package where none is named: what is computed by their code alone is a function of these.
+func ActivePlantsOf(pkgs ...string) string {
 	registryMu.Lock()
 	defer registryMu.Unlock()
 	var on []string
 	for n, v := range registry {
-		if v.IsZero() {
+		if pkg, _, _ := strings.Cut(n, "."); v.IsZero() || len(pkgs) > 0 && !slices.Contains(pkgs, pkg) {
 			continue
 		}
 		switch v.Kind() {

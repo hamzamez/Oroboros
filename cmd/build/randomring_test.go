@@ -124,7 +124,7 @@ func ringWrong(t *testing.T, target string, seed int64, n int) (wrong []string) 
 
 func TestATermOfTheRingIsItsValue(t *testing.T) {
 	planted.Beside(t)
-	seed, rounds := rand.Int63n(1<<40), 1
+	seed, rounds := planted.Seed(t)%(1<<40), 1
 	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil {
 		seed = v
 	}

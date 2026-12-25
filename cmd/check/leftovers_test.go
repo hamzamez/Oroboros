@@ -56,3 +56,22 @@ func TestARunSweepsItsLeftovers(t *testing.T) {
 		}
 	}
 }
+
+// A WORKTREE IN THE FOLDER THE SCAN LEAVES OUT USES IT, as a tree beside it does; a tree with none has none.
+func TestAWorktreeFindsTheFolderNotScanned(t *testing.T) {
+	dir := t.TempDir()
+	side := filepath.Join(dir, "oroboros-tmp")
+	for _, d := range []string{filepath.Join(side, "wt-a"), filepath.Join(dir, "oroboros")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if got := unscanned(d); got != side {
+			t.Errorf("%s: %q, want %s", d, got, side)
+		}
+	}
+	PlantUnscannedBesideOnly = true
+	defer func() { PlantUnscannedBesideOnly = false }()
+	if got := unscanned(filepath.Join(side, "wt-a")); got == side {
+		t.Error("looked for beside the tree alone, it is found")
+	}
+}

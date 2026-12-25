@@ -180,7 +180,7 @@ func residuesWrong(t *testing.T, target string, seeds []int64) (wrong []string) 
 }
 
 func TestRandomResiduesAnswer(t *testing.T) {
-	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(6))
+	fresh, count := planted.Seed(t)%(1<<40), int64(planted.Sample(6))
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}

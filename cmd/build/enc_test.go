@@ -11,6 +11,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // examples/io/enc.oro WRITES WHAT EACH OF GO'S ENCODERS DOES: random inputs of a fresh seed, each length about a line's and a group's, and none, against the same encoder in Go; gzip's, whose bytes are its level's, expanded.
@@ -34,12 +36,13 @@ func TestEncIsEachForm(t *testing.T) {
 		"base64": func(w io.Writer) io.WriteCloser { return base64.NewEncoder(base64.StdEncoding, w) },
 		"qp":     func(w io.Writer) io.WriteCloser { return quotedprintable.NewWriter(w) },
 	}
+	draw := rand.New(rand.NewSource(planted.Seed(t)))
 	for _, n := range []int{0, 1, 2, 3, 15, 16, 17, 76, 5000} {
 		in := make([]byte, n)
 		for i := range in {
-			in[i] = byte(rand.Intn(256))
-			if rand.Intn(4) > 0 {
-				in[i] = " =a\r\nz."[rand.Intn(7)]
+			in[i] = byte(draw.Intn(256))
+			if draw.Intn(4) > 0 {
+				in[i] = " =a\r\nz."[draw.Intn(7)]
 			}
 		}
 		for form, make := range forms {

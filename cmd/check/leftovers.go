@@ -40,3 +40,20 @@ func sweepLeftovers(dir string, names *regexp.Regexp, now time.Time) int {
 	}
 	return n
 }
+
+// unscanned is the folder oroboros-tmp for a tree at root: beside it, or the one the tree is itself in, as a merge's worktree is. Looked for beside alone, every run from scratch had the system's, which is scanned:
+// a new executable's first run takes 435 ms there and 71 to 114 here (reviewed-2026-12-25). PlantUnscannedBesideOnly.
+func unscanned(root string) string {
+	for at := root; filepath.Dir(at) != at; at = filepath.Dir(at) {
+		if side := filepath.Join(filepath.Dir(at), "oroboros-tmp"); dirExists(side) {
+			return side
+		}
+		if PlantUnscannedBesideOnly {
+			break
+		}
+	}
+	return ""
+}
+
+// PlantUnscannedBesideOnly looks beside the tree and nowhere above it.
+var PlantUnscannedBesideOnly bool

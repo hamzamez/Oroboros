@@ -4,12 +4,14 @@ import (
 	"math/big"
 	"math/rand"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE ORDER OF THE ENDS IS ℤ's (cmpPast): ends in E, past it on either side, one digit longer, one unit apart, and equal.
 func TestTheOrderOfEndsIsTheIntegers(t *testing.T) {
 	t.Parallel()
-	r := rand.New(rand.NewSource(rand.Int63()))
+	r := rand.New(rand.NewSource(planted.Seed(t)))
 	var vs []*big.Int
 	for _, b := range []uint{0, 63, 64, 189, 190, 191, 200, 201, 664, 665, 4423} {
 		p := new(big.Int).Lsh(big.NewInt(1), b)

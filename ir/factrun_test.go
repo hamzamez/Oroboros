@@ -502,7 +502,7 @@ func TestWhatAProofTakesAsKnownIsSo(t *testing.T) {
 	}
 	total := factRuns{}
 	for _, f := range files {
-		o, err := runFacts(t, f, "go", n, rand.Int63())
+		o, err := runFacts(t, f, "go", n, planted.Seed(t))
 		if os.Getenv("ORO_FACTS") != "" {
 			t.Logf("%-50s runs %5d points %6d said %7d silent %7d  %.80v", filepath.Base(f), o.runs, o.points, o.said, o.silent, err)
 		}
@@ -554,7 +554,7 @@ func TestRunningTheFactsFindsAFalseOne(t *testing.T) {
 
 // EVERY VALUE IS INSIDE WHAT IS KNOWN OF IT, in programs drawn at random whose arms' loops assume what their arm showed (holds-2026-12-14): a false claim has to lean on a false fact to find it, and a run does not.
 func TestEveryValueIsInsideItsFact(t *testing.T) {
-	n, from := 40, rand.Int63()
+	n, from := 40, planted.Seed(t)
 	if v, _ := strconv.Atoi(os.Getenv("ORO_FACTS")); v > 0 {
 		n = v
 	}

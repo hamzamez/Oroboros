@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // grep (examples/lines/grep.oro) IS THE FILTER OF A FILE'S LINES BY A PATTERN, Go's regexp: random files and patterns from a fresh seed against the filter written here, every set of flags; and the laws that make it one, that two files'
@@ -62,7 +64,7 @@ func TestGrepIsAFilterOfLines(t *testing.T) {
 		}
 		return b.String(), found
 	}
-	seed := rand.Int63()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	text := map[string]string{"none.txt": "", "empty.txt": "\n\n", "last.txt": "a\nno end"}
 	pieces := []string{"a", "b", "ab", " ", "", "Beta", "9", "é", "\r", "."}

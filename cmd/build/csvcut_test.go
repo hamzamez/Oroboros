@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // csvcut (examples/lines/csvcut.oro) IS Go's encoding/csv, cut: random records of fields that need quoting and do not, the columns asked by name and by number,
@@ -33,12 +35,13 @@ func TestCsvcutAgreesWithGo(t *testing.T) {
 		}
 		return b.String()
 	}
+	draw := rand.New(rand.NewSource(planted.Seed(t)))
 	pieces := []string{"", "a", "b c", "\"", ",", "\n", "é", " x", "12"}
 	rows, cut := [][]string{{"id", "two words", "a,b", "4"}}, [][]string(nil)
 	for i := 0; i < 300; i++ {
 		r := make([]string, 4)
 		for j := range r {
-			r[j] = pieces[rand.Intn(len(pieces))] + pieces[rand.Intn(len(pieces))]
+			r[j] = pieces[draw.Intn(len(pieces))] + pieces[draw.Intn(len(pieces))]
 		}
 		r[0] = "x" + r[0] // a record of nothing but empty fields is written as one, and read
 		rows = append(rows, r)

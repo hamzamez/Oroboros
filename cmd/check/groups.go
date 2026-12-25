@@ -37,6 +37,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/hamzamez/oroboros/planted"
 	"maps"
@@ -505,6 +506,10 @@ func (c *checker) compilerStep() result {
 		took   time.Duration
 	}
 	runs := make([]ran, len(groups))
+	bins, err := c.linkTests(groups)
+	if err != nil {
+		return result{status: fail, detail: err.Error()}
+	}
 	faultsOf, everyFault := c.faultFiles()
 	diff, _ := c.sinceMain()
 	changed := strings.Join(diff, ";") // planted.Nightly
@@ -524,20 +529,23 @@ func (c *checker) compilerStep() result {
 				// claims 1.2, so a check reached its cap (stdmerge-2026-12-22)
 				args = append(append(args, "-p", "4"), g.pkgs...)
 			} else {
-				quoted := make([]string, len(g.tests))
-				for j, t := range g.tests {
-					quoted[j] = regexp.QuoteMeta(t)
-				}
 				if g.wide > 0 {
 					args = append(args, "-parallel", strconv.Itoa(g.wide))
 				}
-				args = append(args, "-run", "^("+strings.Join(quoted, "|")+")$", g.pkg)
 			}
+			left := g.tests
 			// A GROUP STOPPED FOR THE MEMORY RUNS AGAIN, its claim twice what it was, so that it ends by running alone (memory.go, yielder)
 			once := func(claim uint64) (text string, err error, report map[testKey]testEvent, took time.Duration, stopped bool) {
 				defer c.pool.take(claim)()
 				cmd := exec.Command("go", args...)
 				cmd.Dir = c.root
+				if g.pkg != "" {
+					cmd = exec.Command("go", append(args[:len(args):len(args)], "-run", only(left), g.pkg)...)
+					cmd.Dir = c.root
+					if bin := bins[g.pkg]; bin != "" && !cached(g, c.memoized()) {
+						cmd = linkedTest(c.root, g, bin, left)
+					}
+				}
 				cmd.WaitDelay = 10 * time.Second // a stopped group's children hold its output
 				// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
 				// test's CPU, and with every processor taken that is the step's time
@@ -574,6 +582,10 @@ func (c *checker) compilerStep() result {
 				text, report = readTestJSON(out.Bytes())
 				return
 			}
+			// WHAT A STOPPED GROUP HAD SAID STANDS: each test that reported has its verdict, and the rest of them run (checkmemory-2026-12-25). It began again from its first, eight times in one run
+			var before string
+			said := map[testKey]testEvent{}
+			var spent time.Duration
 			again := 0
 			for claim := g.claim(); ; claim *= 2 {
 				text, err, report, took, stopped := once(claim)
@@ -581,6 +593,18 @@ func (c *checker) compilerStep() result {
 					again++
 					stopped = true
 					fmt.Printf("── memory: a group died for want of it, and runs again: %s\n", g.name())
+				}
+				if g.pkg != "" {
+					maps.Copy(said, report)
+					before, spent = before+text, spent+took
+					left = unsaid(g, said)
+					if stopped && len(left) == 0 {
+						stopped, err = false, nil
+					}
+					text, report, took = before, said, spent
+					if err == nil && anyFailed(said) {
+						err = errors.New("a test failed before the group was stopped")
+					}
 				}
 				if !stopped {
 					runs[i] = ran{g, text, err, report, took}
@@ -604,6 +628,7 @@ func (c *checker) compilerStep() result {
 	// every listed test reports, in exactly the group it was planned in
 	var log strings.Builder
 	var failed []string
+	var skipped []string
 	seen := map[testKey]bool{}
 	observed := map[testKey]float64{}
 	for i, r := range runs {
@@ -618,6 +643,9 @@ func (c *checker) compilerStep() result {
 				c.testsPassed = map[string]bool{}
 			}
 			c.testsPassed[k.pkg+" "+k.test] = e.Action == "pass" // a test's own verdict, whatever its group's others did
+			if mayNotSkip(c, k, e) {
+				skipped = append(skipped, strings.TrimPrefix(k.pkg, "github.com/hamzamez/oroboros/")+"."+k.test)
+			}
 		}
 		if r.err != nil {
 			failed = append(failed, fmt.Sprintf("group %d (%s): %v", i+1, r.g.name(), r.err))
@@ -645,7 +673,7 @@ func (c *checker) compilerStep() result {
 	}
 	for _, r := range runs {
 		for k, e := range r.report {
-			if e.Action == "fail" {
+			if e.Action == "fail" || mayNotSkip(c, k, e) {
 				c.packageRuns[k.pkg] = false
 			}
 		}
@@ -659,6 +687,7 @@ func (c *checker) compilerStep() result {
 		}
 	}
 	logPath := filepath.Join(c.work, "logs", "compiler.log")
+	_ = os.Rename(logPath, filepath.Join(c.work, "logs", "compiler-before.log")) // a run continued says what the one before it said
 	_ = os.WriteFile(logPath, []byte(log.String()), 0o644)
 	weights := maps.Clone(observed) // what ran, which alone is judged below: a test reused had its old time judged again
 	for k, t := range times {       // a package reused keeps the weights it had
@@ -687,6 +716,11 @@ func (c *checker) compilerStep() result {
 		return result{status: fail, detail: fmt.Sprintf("%d test(s) did not run: %s — %s",
 			len(missing), strings.Join(first(missing, 5), ", "), filepath.ToSlash(rel))}
 	}
+	if len(skipped) > 0 {
+		sort.Strings(skipped)
+		return result{status: fail, detail: fmt.Sprintf("%d test(s) of a run from scratch were skipped, and may not be (a tool missing from the path? maySkip): %s — %s",
+			len(skipped), strings.Join(first(skipped, 5), ", "), filepath.ToSlash(rel))}
+	}
 	if len(failed) > 0 {
 		var tails []string
 		for _, r := range runs {
@@ -711,6 +745,83 @@ func (c *checker) compilerStep() result {
 		detail += "; " + c.testsReused
 	}
 	return result{status: pass, detail: detail}
+}
+
+// only is the pattern of these tests alone.
+func only(tests []string) string {
+	quoted := make([]string, len(tests))
+	for i, t := range tests {
+		quoted[i] = regexp.QuoteMeta(t)
+	}
+	return "^(" + strings.Join(quoted, "|") + ")$"
+}
+
+// unsaid is the tests of g with no verdict yet.
+func unsaid(g group, said map[testKey]testEvent) (left []string) {
+	for _, t := range g.tests {
+		if _, ok := said[testKey{g.pkg, t}]; !ok || PlantStoppedGroupStartsOver {
+			left = append(left, t)
+		}
+	}
+	return left
+}
+
+// PlantStoppedGroupStartsOver runs every test of a stopped group again, as before (TestAStoppedGroupGoesOn).
+var PlantStoppedGroupStartsOver bool
+
+// linkTests links each package's test program that the groups run by its tests, once: `go test` keeps no linked program, so each of a package's groups linked the same one again, sixteen at once in a check that then held 3.2 GB of linkers and ended
+// itself (checkmemory-2026-12-25). Four at a time.
+func (c *checker) linkTests(groups []group) (map[string]string, error) {
+	bins := map[string]string{}
+	var firstErr error
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	four := make(chan struct{}, 4)
+	dir := filepath.Join(c.work, "tests")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	for _, g := range groups {
+		if _, asked := bins[g.pkg]; asked || g.pkg == "" || cached(g, c.memoized()) {
+			continue
+		}
+		bin := filepath.Join(dir, strings.ReplaceAll(strings.TrimPrefix(g.pkg, "github.com/hamzamez/oroboros/"), "/", "-")+".test.exe")
+		bins[g.pkg] = bin
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			four <- struct{}{}
+			defer func() { <-four }()
+			cmd := exec.Command("go", "test", "-c", "-o", bin, g.pkg)
+			cmd.Dir = c.root
+			if b, err := cmd.CombinedOutput(); err != nil {
+				mu.Lock()
+				firstErr = fmt.Errorf("go test -c %s: %v\n%s", g.pkg, err, b)
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	return bins, firstErr
+}
+
+// linkedTest runs these tests of g's package by its linked program as `go test -json` does: in the package's directory, its events by test2json.
+func linkedTest(root string, g group, bin string, tests []string) *exec.Cmd {
+	args := []string{"tool", "test2json", "-t", "-p", g.pkg, bin, "-test.v=test2json", "-test.paniconexit0", "-test.timeout=40m", "-test.run=" + only(tests)}
+	if g.wide > 0 {
+		args = append(args, "-test.parallel="+strconv.Itoa(g.wide))
+	}
+	cmd := exec.Command("go", args...)
+	cmd.Dir = root
+	if d := filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(g.pkg, "github.com/hamzamez/oroboros/"))); isDir(d) {
+		cmd.Dir = d
+	}
+	return cmd
+}
+
+func isDir(p string) bool {
+	s, err := os.Stat(p)
+	return err == nil && s.IsDir()
 }
 
 // testBudget and testBudgetRatio are a test's budget: past both, its time is a review. The ratio is over the recorded weight, a time measured in a check like this one, so a load that slows every test slows the

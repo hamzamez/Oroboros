@@ -386,7 +386,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				// and a host has no function of the language to give. Its unknown was a table's, and `k(n)` was refused as an indexing. PlantEntryArrowATable.
 				if orig := p.Sigs[name]; orig != nil && orig.Entry && i < len(orig.Params) && core.IsArrowSet(orig.Params[i].Arrow) && !PlantEntryArrowATable {
 					panic(refusal{fmt.Sprintf("%s's parameter %s is a function, and an entry point's parameters are given by its host, which has no function of the "+
-						"language to give: a function is a definition's parameter, given at each call (ADR 0178)", name, orig.Params[i].Name), true, false, 0})
+						"language to give: a function is a definition's parameter, given at each call (ADR 0178)", name, orig.Params[i].Name), true, false, 0, false})
 				}
 				from := len(params)
 				as = append(as, e.unknown(ty, &params))

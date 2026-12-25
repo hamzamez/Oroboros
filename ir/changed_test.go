@@ -137,7 +137,7 @@ func TestAClaimChangedIsRefusedOrTrue(t *testing.T) {
 	if v, _ := strconv.Atoi(os.Getenv("ORO_CHANGED")); v > 0 { // many: ORO_CHANGED=5000
 		n, by = v, time.Now().Add(6*time.Minute)
 	}
-	seed := rand.Int63()
+	seed := planted.Seed(t)
 	tried, accepted, runs, points, bad := changedRuns(t, rand.New(rand.NewSource(seed)), n, by)
 	for i, b := range bad {
 		if i < 8 {

@@ -52,6 +52,16 @@ func LoadTargetFor(whole bool, src, name string, dirs, libDirs []string) (*Targe
 	return tg, p != nil && (err != nil || os.Getenv("ORO_PART") != ""), err
 }
 
+// LoadTargetOf is the target a compile of src has: the part src mentions, and the whole where that does not load. What compiles a program without the driver asks it: a whole target is 285 MB and 5.6 s on windows, and the part of a small program 6 MB and
+// under half a second, so a process of tests that compiled on whole ones held more than its collector is given (checkmemory-2026-12-25).
+func LoadTargetOf(src, name string, dirs, libDirs []string) (*Target, error) {
+	tg, part, err := LoadTargetFor(false, src, name, dirs, libDirs)
+	if err != nil && part {
+		tg, _, err = LoadTargetFor(true, src, name, dirs, libDirs)
+	}
+	return tg, err
+}
+
 // PartKey names the part of a target that src mentions, so that programs of one part share its load.
 func PartKey(src, name string, dirs, libDirs []string) string {
 	if p := partFor(src, name, dirs, libDirs); p != nil {

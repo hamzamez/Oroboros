@@ -163,7 +163,7 @@ func firstCell(x Exp, stores map[int]int) (cell *Cell) {
 // The walk goes backward and settles a loop by its greatest answer, so the two share nothing.
 func TestStoresAgreeWithTheirPaths(t *testing.T) {
 	planted.Beside(t)
-	seed := rand.Int63n(1 << 40)
+	seed := planted.Seed(t) % (1 << 40)
 	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil {
 		seed = v
 	}

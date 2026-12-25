@@ -289,7 +289,10 @@ func main() {
 	// GOTMPDIR when it is set, so neither may name a folder inside. So TMP, TEMP
 	// and GOTMPDIR are the sibling folder oroboros-tmp when it exists, a folder
 	// the machine's owner chose to exclude; otherwise the system's, as before.
-	if side := filepath.Join(filepath.Dir(c.root), "oroboros-tmp"); dirExists(side) {
+	side := unscanned(c.root)
+	if side == "" {
+		fmt.Printf("── temporary files in %s, which a real-time scan may read: no folder oroboros-tmp stands beside the tree\n", os.TempDir())
+	} else {
 		sweepLeftovers(os.TempDir(), leftoverOurs, time.Now())
 		for _, k := range []string{"TMP", "TEMP", "TMPDIR", "GOTMPDIR"} {
 			os.Setenv(k, side)
@@ -440,6 +443,13 @@ func main() {
 			}
 		} else {
 			fmt.Println("── every step runs: no run of this tree is recorded")
+		}
+	}
+
+	if c.everything && !c.memoized() { // rulesfirst.go
+		if said := brokenRules(c.root); said != "" {
+			fmt.Printf("── the tree breaks a rule of its own, and nothing else ran (cmd/check/rulesfirst.go)\n%s\n", said)
+			os.Exit(1)
 		}
 	}
 
@@ -676,6 +686,12 @@ func (c *checker) acceptRun(reason string) {
 				detail: r.detail + fmt.Sprintf(" — NOT accepted: %s is %s", need, got.status)}
 			return
 		}
+	}
+	// NOTHING IS ACCEPTED BESIDE A STEP THAT FAILED (reviewed-2026-12-25): it asked two steps, and a baseline was written where the IR's text, the assembler, the gauntlet, vet or the book had failed. PlantAcceptBesideAFailure.
+	if name := failedStep(c.results); name != "" && !c.timing {
+		fmt.Printf("\n── accept: refused — the step %s failed in the same run\n", name)
+		c.results[es] = result{status: review, detail: r.detail + " — NOT accepted: " + name + " failed"}
+		return
 	}
 	tooling := c.results["tooling"].status
 	if c.results["acceptance"].status == fail {

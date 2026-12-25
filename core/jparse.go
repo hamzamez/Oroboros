@@ -707,6 +707,9 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		if t := p.peek(); t.kind == tIdent && formWords[t.text] && !PlantFormWordDefined {
 			return nil, nil, p.errorf("a definition named `%s`: the word begins a form of the language, so nothing could call it; choose another name", t.text)
 		}
+		if t := p.peek(); t.kind != tIdent && t.kind != tQuoted && !PlantAnyTokenNames {
+			return nil, nil, p.errorf("%s where a definition's name was expected", t)
+		}
 		name := p.name()
 		claimAt := p.nextAt()
 		lam, err := p.lamHeader(false)
@@ -2245,6 +2248,9 @@ func freshTable(e Expr) bool {
 	return false
 }
 
+// PlantAnyTokenNames takes any token for a definition's name, as before: `fn 5()` (TestADefinitionIsNamedByAName).
+var PlantAnyTokenNames bool
+
 // isWrite reports whether a statement is a write: places, `x`, `b[i]`,
 // `b[i][j]`, separated by commas, then `:=` (spec/j.md §2.6).
 func (p *parser) isWrite() bool {
@@ -2274,7 +2280,9 @@ func (p *parser) isWrite() bool {
 					break
 				}
 			}
-			k++
+			if k++; k >= len(p.toks) { // no `]`: the index's own reading says so, where it was the compiler's panic
+				return false
+			}
 		}
 		switch t := p.toks[k]; {
 		case t.kind == tSym && t.text == ":=":

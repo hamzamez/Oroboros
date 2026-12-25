@@ -288,7 +288,7 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	// toolchain and its environment, and a program emitted again byte for byte is most of what the book and the differential build
 	key, keyed := "", false
 	if tg.Build != "" && !keep {
-		key, keyed = hostKey(tg.Build, work, hostTools(strings.Fields(emit.Fill(tg.Build, out, work))[0], work))
+		key, keyed = hostKey(tg.Build, work, hostTools(buildArgs(tg.Build, out, work)[0], work))
 		if keyed && hostRecall(key, out) {
 			if lp := os.Getenv("ORO_BUILD_LOG"); lp != "" {
 				if f, err := os.OpenFile(lp, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
@@ -301,7 +301,7 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 		}
 	}
 	if tg.Build != "" {
-		argv := strings.Fields(emit.Fill(tg.Build, out, work))
+		argv := buildArgs(tg.Build, out, work)
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = work
 		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr // a toolchain's words are no output of the program's
@@ -341,3 +341,21 @@ func libDirs(entry, extra string) []string {
 	}
 	return dirs
 }
+
+// buildArgs is a target's build command as its arguments: split at its spaces and then filled, so that a path with a space is one argument. Filled first, `go build -o C:\Users\John Smith\…` was four, and nobody of that name ran a program.
+// PlantBuildFilledFirst (TestAFoldersNameMayHaveASpace).
+func buildArgs(command string, paths ...string) []string {
+	if PlantBuildFilledFirst {
+		return strings.Fields(emit.Fill(command, paths...))
+	}
+	args := strings.Fields(command)
+	for i, a := range args {
+		if n := strings.Count(a, "%s"); n > 0 && len(paths) >= n {
+			args[i], paths = emit.Fill(a, paths[:n]...), paths[n:]
+		}
+	}
+	return args
+}
+
+// PlantBuildFilledFirst fills the command and then splits it, as before.
+var PlantBuildFilledFirst bool

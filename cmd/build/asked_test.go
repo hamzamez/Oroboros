@@ -16,7 +16,7 @@ import (
 // the answers are one, and no function is refused, each being correct.
 func TestWhatIsAskedIsAnswered(t *testing.T) {
 	planted.Beside(t)
-	seed, rounds := rand.Int63n(1<<40), 1
+	seed, rounds := planted.Seed(t)%(1<<40), 1
 	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil {
 		seed = v
 	}

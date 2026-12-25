@@ -155,7 +155,7 @@ func TestAClosureIsAskedAsItIsMade(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	seed := rand.Int63()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	made := map[bool]int{}
 	answers := map[bool]int{}

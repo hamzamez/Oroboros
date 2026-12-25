@@ -154,7 +154,7 @@ func compiledIn(t testing.TB, env []string, target, path string, flags ...string
 	if err != nil {
 		return nil, err
 	}
-	tg, err := emit.LoadTargetLayers(target, layers, []string{filepath.Dir(path), filepath.Join("..", "lib")})
+	tg, err := emit.LoadTargetOf(path, target, layers, []string{filepath.Dir(path), filepath.Join("..", "lib")})
 	if err != nil {
 		return nil, err
 	}

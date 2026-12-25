@@ -13,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // examples/os/psum.oro READS ITS FILES ON MANY GOROUTINES (targets/go/sync.oro, sync/atomic.oro; golib-system-2026-12-23): each file's SHA-256 in the order the
@@ -24,7 +26,7 @@ func TestPsumSumsEachFileOnce(t *testing.T) {
 	if err := run("../../targets", "../../examples/os/psum.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatalf("build: %v", err)
 	}
-	rnd := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
+	rnd := rand.New(rand.NewPCG(uint64(planted.Seed(t)), 1))
 	var files []string
 	var want strings.Builder
 	for i := range 200 {

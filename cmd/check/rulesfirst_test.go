@@ -1,0 +1,134 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// THE RULES ASKED FIRST ARE TESTS THERE ARE (rulesfirst.go): `go test -run` of a name no test has passes, so a rule renamed would be asked no more.
+func TestTheRulesAskedFirstAreTests(t *testing.T) {
+	t.Parallel()
+	missing := func(pkg string, tests []string) (out []string) {
+		files := testFiles(filepath.Join("..", ".."), "github.com/hamzamez/oroboros/"+strings.Trim(pkg, "./"))
+		if len(files) == 0 {
+			return tests
+		}
+		for _, n := range tests {
+			if n != "." && files[n] == "" {
+				out = append(out, n)
+			}
+		}
+		return out
+	}
+	for pkg, tests := range rules {
+		if m := missing(pkg, tests); len(m) > 0 {
+			t.Errorf("%s has no test %v", pkg, m)
+		}
+	}
+	if len(missing("./cmd/check/", []string{"TestNoSuchRule"})) == 0 {
+		t.Error("a name no test has should be missing, so the test can fail")
+	}
+}
+
+// A STOPPED GROUP GOES ON (groups.go): the tests that had reported keep their verdicts and are run once, and what ran when it was stopped runs again. A test of a module of three marks each start in a file; the second waits, its first time, until the group is stopped.
+func TestAStoppedGroupGoesOn(t *testing.T) {
+	root := t.TempDir()
+	write := func(p, s string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, p)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, p), []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	marks := filepath.Join(root, "marks.txt")
+	write("go.mod", "module stopcheck\n\ngo 1.22\n")
+	write("p/p.go", "package p\n")
+	write("p/p_test.go", `package p
+
+import (
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+func mark(s string) string {
+	b, _ := os.ReadFile(os.Getenv("STOP_MARKS"))
+	_ = os.WriteFile(os.Getenv("STOP_MARKS"), append(b, s...), 0o644)
+	return string(b) + s
+}
+
+func TestA(t *testing.T) { mark("A") }
+func TestB(t *testing.T) {
+	if strings.Count(mark("B"), "B") == 1 {
+		time.Sleep(time.Minute)
+	}
+}
+func TestC(t *testing.T) { mark("C") }
+`)
+	write("gauntlet/check/testtimes.txt", "stopcheck/p TestA 0\nstopcheck/p TestB 10\nstopcheck/p TestC 0\n") // one group
+	t.Setenv("STOP_MARKS", marks)
+	old := compilerPackages
+	compilerPackages = []string{"./p/"}
+	otherSteps["stopcheck/p"] = map[string]bool{"TestNone": true} // so that it is run by its list
+	first := yields.enter(func() {})                              // a work alone is not stopped
+	defer func() {
+		compilerPackages = old
+		delete(otherSteps, "stopcheck/p")
+		yields.leave(first)
+	}()
+	run := func() (string, result, []string) {
+		t.Helper()
+		_ = os.Remove(marks)
+		_ = os.RemoveAll(filepath.Join(root, ".check"))
+		c := &checker{root: root, work: filepath.Join(root, ".check"), testProcs: 1}
+		if err := os.MkdirAll(filepath.Join(c.work, "logs"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		done := make(chan struct{})
+		go func() { // stopped once, when B has begun
+			for {
+				select {
+				case <-done:
+					return
+				case <-time.After(20 * time.Millisecond):
+				}
+				if b, _ := os.ReadFile(marks); strings.Contains(string(b), "B") {
+					yields.yield()
+					return
+				}
+			}
+		}()
+		r := c.compilerStep()
+		close(done)
+		b, _ := os.ReadFile(marks)
+		var passed []string
+		for n, ok := range c.testsPassed {
+			if ok {
+				passed = append(passed, n)
+			}
+		}
+		slices.Sort(passed)
+		return string(b), r, passed
+	}
+	got, r, passed := run()
+	if got != "ABBC" || r.status != pass || len(passed) != 3 {
+		t.Errorf("stopped in B, the group ran %q, its step %s (%s), and passed %v; want ABBC, all three", got, r.status, r.detail, passed)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantStoppedGroupStartsOver = true
+	defer func() { PlantStoppedGroupStartsOver = false }()
+	if got, _, _ := run(); got == "ABBC" {
+		t.Error("started over, the group should run A again, so the test can fail")
+	}
+}

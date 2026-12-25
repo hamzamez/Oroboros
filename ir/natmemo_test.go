@@ -44,7 +44,7 @@ func TestAnInstanceIsAFunctionOfItsTargetsValue(t *testing.T) {
 	}
 	load := func() *emit.Target {
 		t.Helper()
-		tg, err := emit.LoadTargetLayers("windows", layers, []string{dir, filepath.Join("..", "lib")})
+		tg, err := emit.LoadTargetOf(src, "windows", layers, []string{dir, filepath.Join("..", "lib")})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -76,7 +76,7 @@ func TestAnInstanceIsAFunctionOfItsTargetsValue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	answered, err := emit.LoadTargetLayers("windows", otherLayers, []string{other, filepath.Join("..", "lib")})
+	answered, err := emit.LoadTargetOf(src, "windows", otherLayers, []string{other, filepath.Join("..", "lib")})
 	if err != nil {
 		t.Fatal(err)
 	}

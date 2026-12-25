@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 167 planted faults, registered so that a memo can key on the active ones.
+// 171 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":                  &PlantATextIsAView,
@@ -45,6 +45,7 @@ func init() {
 		"PlantDiagonalOfWordsOnly":           &PlantDiagonalOfWordsOnly,
 		"PlantDiagonalSpelled":               &PlantDiagonalSpelled,
 		"PlantDigestNotDropped":              &PlantDigestNotDropped,
+		"PlantDigestOfTheLoad":               &PlantDigestOfTheLoad,
 		"PlantDigestWholeTarget":             &PlantDigestWholeTarget,
 		"PlantDoubleBoundIsARange":           &PlantDoubleBoundIsARange,
 		"PlantDoubleConstUnowed":             &PlantDoubleConstUnowed,
@@ -86,7 +87,10 @@ func init() {
 		"PlantLimbDivisorUnstated":           &PlantLimbDivisorUnstated,
 		"PlantLiteralPasted":                 &PlantLiteralPasted,
 		"PlantLoadKeyWithoutFiles":           &PlantLoadKeyWithoutFiles,
+		"PlantLoadKeyedOnEveryFault":         &PlantLoadKeyedOnEveryFault,
+		"PlantLoadKeyedOnNoFault":            &PlantLoadKeyedOnNoFault,
 		"PlantLoadShared":                    &PlantLoadShared,
+		"PlantLoadsKeptByCount":              &PlantLoadsKeptByCount,
 		"PlantLoadsWhole":                    &PlantLoadsWhole,
 		"PlantMadeSetNoHosts":                &PlantMadeSetNoHosts,
 		"PlantMapNotHandedOn":                &PlantMapNotHandedOn,

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // writesOf adds to the exemptions a hand file's writes of its struct's fields, SetF of each field F of names, spelled as fieldsOf's.
@@ -47,7 +49,7 @@ func TestAPictureIsItsCode(t *testing.T) {
 		SubImage(image.Rectangle) image.Image
 		PixOffset(x, y int) int
 	}
-	seed := time.Now().UnixNano()
+	seed := planted.Seed(t)
 	r := rand.New(rand.NewSource(seed))
 	b := func() uint8 { return uint8(r.Intn(256)) }
 	w := func() uint16 { return uint16(r.Intn(65536)) }

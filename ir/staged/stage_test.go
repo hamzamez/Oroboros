@@ -27,7 +27,7 @@ func staged(t *testing.T, target, src string, prepare ...func(*emit.Target) func
 		return nil, err
 	}
 	libs := []string{dir, filepath.Join("..", "..", "lib")}
-	tg, err := emit.LoadTargetLayers(target, layers, libs)
+	tg, err := emit.LoadTargetOf(path, target, layers, libs)
 	if err != nil {
 		return nil, err
 	}

@@ -17,6 +17,7 @@ import (
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/judge"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // finalText is the program at path, compiled for a target and read again from its text, with the target.
@@ -26,7 +27,7 @@ func finalText(path, target string) (*ir.Program, *emit.Target, error) {
 		return nil, nil, err
 	}
 	libs := []string{filepath.Dir(path), "../lib"}
-	tg, err := emit.LoadTargetLayers(target, layers, libs)
+	tg, err := emit.LoadTargetOf(path, target, layers, libs)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -64,20 +65,21 @@ func TestAFalseRangeIsNotBelieved(t *testing.T) {
 	if v, _ := strconv.Atoi(os.Getenv("ORO_JUDGED")); v > 0 {
 		n = v
 	}
+	draw := rand.New(rand.NewSource(planted.Seed(t)))
 	var files []string
 	for _, g := range []string{"../examples/logic/*.oro", "../examples/table/*.oro", "../examples/int/*.oro", "../gauntlet/differential/cases/*.oro"} {
 		fs, _ := filepath.Glob(g)
 		files = append(files, fs...)
 	}
 	if os.Getenv("ORO_JUDGED") == "" {
-		rand.Shuffle(len(files), func(i, j int) { files[i], files[j] = files[j], files[i] })
+		draw.Shuffle(len(files), func(i, j int) { files[i], files[j] = files[j], files[i] })
 	}
 	asked, funcs, kinds := 0, 0, map[string]int{}
 	for _, file := range files {
 		if funcs >= 8 && os.Getenv("ORO_JUDGED") == "" { // a sample, and of a size that says something
 			break
 		}
-		target := []string{"go", "browser", "windows"}[rand.Intn(3)]
+		target := []string{"go", "browser", "windows"}[draw.Intn(3)]
 		p, tg, err := finalText(file, target)
 		if err != nil {
 			continue
@@ -96,7 +98,7 @@ func TestAFalseRangeIsNotBelieved(t *testing.T) {
 			if owed[f.Name] != "" {
 				continue
 			}
-			ints, longs := ir.SeenOf(f, rand.New(rand.NewSource(rand.Int63())), 30)
+			ints, longs := ir.SeenOf(f, draw, 30)
 			given := map[ir.V]bool{} // what a function is given is asked at its calls
 			for _, v := range f.Params {
 				given[v] = true
@@ -159,8 +161,8 @@ func TestAFalseRangeIsNotBelieved(t *testing.T) {
 			funcs++
 			for k := 0; k < n; k++ {
 				whats := slices.Sorted(maps.Keys(could))
-				what := whats[rand.Intn(len(whats))]
-				c := could[what][rand.Intn(len(could[what]))]
+				what := whats[draw.Intn(len(whats))]
+				c := could[what][draw.Intn(len(could[what]))]
 				asked++
 				if c.long {
 					was := f.Long[c.v]

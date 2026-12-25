@@ -69,3 +69,48 @@ func TestATestIsKeyedOnItsOwnCode(t *testing.T) {
 		t.Errorf("PlantImageOfTheTestAlone: a helper edited still moves %v, so this test cannot see it", got)
 	}
 }
+
+// A TEST IS KEYED ON THE BASELINE IT READS, and on the witnesses it runs, neither of which its package's key holds.
+func TestATestIsKeyedOnTheBaselineItReads(t *testing.T) {
+	images := func(bound, witness string) map[string]string {
+		root := t.TempDir()
+		for p, s := range map[string]string{
+			"gauntlet/check/evalsize.txt": bound,
+			"p/a_test.go": "package p\n\nimport \"testing\"\n\nvar witnesses = []struct{ dir, plant, test string }{{\"q\", \"ir.PlantX\", \"TestW\"}}\n" +
+				"func TestA(t *testing.T) { open(\"evalsize.txt\") }\nfunc TestB(t *testing.T) { t.Log(1) }\nfunc TestC(t *testing.T) { t.Log(witnesses) }\n",
+			"q/w_test.go": "package q\n\nimport \"testing\"\n\nfunc TestW(t *testing.T) { t.Log(" + witness + ") }\n",
+		} {
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(root, p)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(root, p), []byte(s), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return testImages(filepath.Join(root, "p"))
+	}
+	moved := func() string {
+		base, out := images("10", "1"), ""
+		bound, witness := images("9", "1"), images("10", "2")
+		for _, n := range []string{"TestA", "TestB", "TestC"} {
+			if base[n] == "" {
+				t.Fatalf("%s has no image", n)
+			}
+			if bound[n] != base[n] {
+				out += n + " by the bound;"
+			}
+			if witness[n] != base[n] {
+				out += n + " by the witness;"
+			}
+		}
+		return out
+	}
+	if got := moved(); got != "TestA by the bound;TestC by the witness;" {
+		t.Errorf("moved: %q", got)
+	}
+	PlantImageOfNoBaseline = true
+	defer func() { PlantImageOfNoBaseline = false }()
+	if got := moved(); got != "" {
+		t.Errorf("planted, moved: %q", got)
+	}
+}

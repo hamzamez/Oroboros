@@ -186,7 +186,7 @@ func wordsProgram(seed, n int64) (string, string) {
 // RANDOM PROGRAMS OF TEXTS, RUN WITH STORAGE: a word read out of a table, a map's keys, one of two, handed round a loop, put in another table. No storage is read once it is given back and none is given back twice. What leaks is
 // counted and not refused. ORO_WORDS is how many programs, from ORO_SEED.
 func TestTheStorageOfAProgramsWords(t *testing.T) {
-	fresh, n := rand.Int63n(1<<40), planted.Sample(24)
+	fresh, n := planted.Seed(t)%(1<<40), planted.Sample(24)
 	if v, _ := strconv.Atoi(os.Getenv("ORO_WORDS")); v > 0 {
 		n = v
 	}

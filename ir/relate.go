@@ -2,7 +2,8 @@ package ir
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 	"sync"
 
@@ -51,24 +52,8 @@ func (a *intervals) relate(s *Stmt, r iv) iv {
 	if !ok || !tr.related() {
 		return r
 	}
-	// THE SAME QUESTION IS ASKED ONCE: the fixpoint evaluates a statement on
-	// each round, and the answer is a function of the term and its atoms'
-	// bounds, which is the key
-	key := tr.key(l)
-	if m, ok := a.related[s]; ok && m.key == key {
-		return meetIV(r, m.out)
-	}
-	out := tr.decide(l, wLo, wHi)
-	if a.related == nil {
-		a.related = map[*Stmt]relMemo{}
-	}
-	a.related[s] = relMemo{key, out}
-	return meetIV(r, out)
-}
-
-type relMemo struct {
-	key string
-	out iv
+	// the same question is asked once: validMemo's, by the whole sequent. One of this statement's own was kept by its term, its bounds and how many hypotheses there were, and not which (reviewed-2026-12-25)
+	return meetIV(r, tr.decide(l, wLo, wHi))
 }
 
 // decide is the set the term is proven in: the word, the unsigned word, or ⊤.
@@ -172,22 +157,6 @@ func (tr *relTr) box(l presburger.Lin) (iv, bool) {
 		out = addIV(out, mulIV(rangeE(e, e), tr.bound[p]))
 	}
 	return out, true
-}
-
-// key is the question: the term, its atoms' bounds and the definitions.
-func (tr *relTr) key(l presburger.Lin) string {
-	ps := make([]V, 0, len(tr.bound))
-	for p := range tr.bound {
-		ps = append(ps, p)
-	}
-	sort.Slice(ps, func(i, j int) bool { return ps[i] < ps[j] })
-	var b strings.Builder
-	b.WriteString(l.String())
-	for _, p := range ps {
-		fmt.Fprintf(&b, ";%d%s", p, show(tr.bound[p]))
-	}
-	fmt.Fprintf(&b, ";%d", len(tr.defs))
-	return b.String()
 }
 
 // PlantFailedDefsKept keeps what a reading past the node budget defined (TestARelationIsAskedOfItsWholeQuestion).
@@ -568,8 +537,8 @@ func (tr *relTr) anyArm() []*presburger.Formula {
 func (tr *relTr) hyps() []*presburger.Formula {
 	ps := tr.pairs() // first: a guard's other side may add atoms and definitions
 	out := append([]*presburger.Formula(nil), tr.defs...)
-	for p, b := range tr.bound {
-		out = append(out, boundF(presburger.Var(atomName(p)), b)...)
+	for _, p := range slices.Sorted(maps.Keys(tr.bound)) { // in one order: the sequent's text is its memo's key
+		out = append(out, boundF(presburger.Var(atomName(p)), tr.bound[p])...)
 	}
 	return append(out, ps...)
 }

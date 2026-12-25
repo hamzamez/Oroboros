@@ -60,7 +60,7 @@ func termsProgram(seeds []int64) (src string, want []string) {
 // is its length.
 func TestRandomTermsAnswerOnGoAndWindows(t *testing.T) {
 	t.Parallel()
-	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(72))
+	fresh, count := planted.Seed(t)%(1<<40), int64(planted.Sample(72))
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}

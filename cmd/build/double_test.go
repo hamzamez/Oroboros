@@ -1,6 +1,7 @@
 package build
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -79,7 +80,7 @@ func TestADoublesTextIsItsShortest(t *testing.T) {
 	if err := os.WriteFile(src, []byte("use double\nexport fn text(x ∈ F64) (String) { double.decimal(x) }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := program(withDriver(t, src, "x", doubleDriver)).CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "all as asked" {
+	if out, err := program(withDriver(t, src, "x", strings.Replace(doubleDriver, "SEED", fmt.Sprint(planted.Seed(t)), 1))).CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "all as asked" {
 		t.Errorf("%v\n%s", err, out)
 	}
 }
@@ -212,9 +213,10 @@ func main() {
 		ask(math.Float64frombits(b))
 		ask(float64(b))
 	}
+	draw := rand.New(rand.NewPCG(SEED, 1))
 	for i := 0; i < 1000000; i++ {
-		ask(math.Float64frombits(rand.Uint64()))
-		ask(float64(rand.IntN(1000000000)) / math.Pow10(rand.IntN(16)))
+		ask(math.Float64frombits(draw.Uint64()))
+		ask(float64(draw.IntN(1000000000)) / math.Pow10(draw.IntN(16)))
 	}
 	if wrong == 0 {
 		fmt.Println("all as asked")

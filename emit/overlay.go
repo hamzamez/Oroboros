@@ -1,6 +1,9 @@
 package emit
 
-import "iter"
+import (
+	"iter"
+	"reflect"
+)
 
 // A TARGET'S DECLARATIONS ARE A LOAD AND A PROGRAM'S, ONE OVER THE OTHER (checktrim-2026-12-18). A compile's signature is the
 // coproduct Σ_T ⊎ Σ_P: the target's operations as loaded, and the program's own, its outlined functions and the instances it makes,
@@ -114,6 +117,19 @@ func (o *Overlay[V]) frozen() Overlay[V] {
 		m[n] = v
 	}
 	return Overlay[V]{base: m, n: len(m)}
+}
+
+// untouched is whether every name load holds, a frozen table, is here as it is there: this is a layer over it that writes and deletes none of them.
+func (o *Overlay[V]) untouched(load *Overlay[V]) bool {
+	if len(o.gone) > 0 || reflect.ValueOf(o.base).UnsafePointer() != reflect.ValueOf(load.base).UnsafePointer() {
+		return false
+	}
+	for n := range o.own {
+		if _, ok := o.base[n]; ok {
+			return false
+		}
+	}
+	return true
 }
 
 // fork is a fresh layer over a frozen table: what each compile is handed.

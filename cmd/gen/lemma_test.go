@@ -268,3 +268,14 @@ func TestALemmaEndsAndDoesNothing(t *testing.T) {
 	logicPlanted(t, &ir.PlantStopInLemma, "with a lemma's stop believed passed", stops, "not proven to end")
 	logicPlantedTwo(t, &ir.PlantStopInLemma, &ir.PlantEndlessInLemma, "with a lemma's stop believed passed, and its call's end", stops, "")
 }
+
+// logicFault runs a check with a fault on, where faults are due.
+func logicFault(t *testing.T, p *bool, check func()) {
+	t.Helper()
+	if !planted.DueAt(t, 1) {
+		return
+	}
+	*p = true
+	defer func() { *p = false }()
+	check()
+}

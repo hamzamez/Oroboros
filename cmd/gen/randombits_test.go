@@ -13,6 +13,7 @@ import (
 
 	"github.com/hamzamez/oroboros/internal/randterm"
 	"github.com/hamzamez/oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // runBits compiles each seed's term for the browser, runs it in Node at eight points, and gives the seeds refused and those whose
@@ -82,7 +83,7 @@ func TestRandomBitTermsAnswer(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("no node")
 	}
-	fresh, count := rand.Int63n(1<<40), int64(24)
+	fresh, count := planted.Seed(t)%(1<<40), int64(24)
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}

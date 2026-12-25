@@ -20,7 +20,7 @@ import (
 // shifted down.
 func TestNoReaderCanTell(t *testing.T) {
 	programs := planted.Sample(100)
-	seed := rand.Int63n(1 << 40)
+	seed := planted.Seed(t) % (1 << 40)
 	if v, err := strconv.ParseInt(os.Getenv("ORO_SEED"), 10, 64); err == nil {
 		seed = v
 	}

@@ -216,7 +216,7 @@ type Env struct {
 	// InStructs are a host declaration's `_In_` struct parameters, by its name:
 	// each argument, a record, passed as a reference to a fresh copy of its
 	// encoding (llvm.md §6b, record.go's inStructArgs).
-	InStructs map[string][]InStruct
+	InStructs func(name string) []InStruct
 	// Segments are a C declaration's segment variants, by its name: a call
 	// whose table argument is a segment b[lo:hi] takes the variant over
 	// (b, lo, hi), before the segment is formed (ADR 0132).

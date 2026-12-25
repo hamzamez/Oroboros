@@ -41,6 +41,9 @@ var NoFlags bool
 // operands: the fault TestAFlagWithoutItsProofIsCaught plants.
 var plantNuwFault bool
 
+// PlantNuwByDoubles compares a subtraction's ends as doubles, as before (TestAFlagIsOfTheEndsThemselves).
+var PlantNuwByDoubles bool
+
 // PlantWideLiteralSigned spells U's literal past 2⁶³ as its 64 bits read signed, wrong where it flows into i128
 // (cmd/build's TestTheExamplesAnswerAlike).
 var PlantWideLiteralSigned bool
@@ -1398,7 +1401,10 @@ func (p *printer) flags(s *ir.Stmt, f string) string {
 		}
 	case ir.OSub:
 		// a − b leaves no unsigned wrap when 0 ≤ b ≤ a.
-		if p.lo(s.Args[1]) >= 0 && p.lo(s.Args[0]) >= p.hi(s.Args[1]) {
+		// Asked of the ends themselves: two of them past 2⁵³ are one double, and 2⁶² − b had it with b to 2⁶² + 1 (reviewed-2026-12-25). PlantNuwByDoubles.
+		lo, _ := p.ends(s.Args[0])
+		_, hi := p.ends(s.Args[1])
+		if p.lo(s.Args[1]) >= 0 && (lo != nil && hi != nil && lo.Cmp(hi) >= 0 || PlantNuwByDoubles && p.lo(s.Args[0]) >= p.hi(s.Args[1])) {
 			fl = "nuw nsw"
 		}
 	}

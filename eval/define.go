@@ -218,7 +218,7 @@ func (p *Program) decideClaim(name string) status {
 			if _, line, ok := strings.Cut(shown, " at line "); ok { // `the λ at line 1` has said it
 				said = strings.TrimPrefix(said, ", line "+line)
 			}
-			r := refusal{msg: shown + said}
+			r := refusal{msg: shown + said, claim: true}
 			if p.notProven == nil {
 				p.notProven = map[string]refusal{}
 			}
@@ -229,6 +229,9 @@ func (p *Program) decideClaim(name string) status {
 	}
 	return p.claimed[name]
 }
+
+// PlantNestedClaimSwallowed takes a false claim asked within another definition for a body that cannot be staged, as before (TestAFalseClaimIsRefusedWhereverItIsAsked).
+var PlantNestedClaimSwallowed bool
 
 // onUnknowns, where a test sets it, is given each definition staged by itself.
 var onUnknowns func(e *ev, name string, f *ir.Func)
@@ -269,6 +272,11 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		switch x := recover().(type) {
 		case nil:
 		case refusal:
+			// A CLAIM OF ANOTHER DEFINITION, asked here first, is that one's and false at its own sets: it is no trouble of staging this one at unknowns. It was taken for one, and `fn b(n ∈ 0..9) (0..5) { n }` was accepted
+			// where a definition before it in the alphabet called it (reviewed-2026-12-25). PlantNestedClaimSwallowed.
+			if x.claim && !PlantNestedClaimSwallowed {
+				panic(x)
+			}
 			f, err = nil, unknowns{x}
 		case ir.Refused:
 			f, err = nil, fmt.Errorf("%s", x.Msg)
@@ -367,7 +375,16 @@ type unknowns struct{ refusal }
 func (u unknowns) Error() string { return u.msg }
 
 // Kinds refuses a definition nothing calls whose body takes a value of one kind for another: every value of its sets does (ADR 0204).
-func (p *Program) Kinds() error {
+func (p *Program) Kinds() (err error) {
+	defer func() { // a claim of what one of them calls (atUnknowns)
+		switch x := recover().(type) {
+		case nil:
+		case refusal:
+			err = fmt.Errorf("%s", x.msg)
+		default:
+			panic(x)
+		}
+	}()
 	if err := p.proveLogic(); err != nil {
 		return err
 	}
@@ -418,7 +435,7 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		if t, ok := e.read(r).(tup); ok && len(t.vs) > 0 {
 			if got := e.tagOf(t.vs[0]); got != "" && got != want {
 				panic(refusal{fmt.Sprintf("%s answers a value of %s, and its header declares %s: two variants are two sets, whatever their shapes (ADR 0196)",
-					core.ShowName(name), core.ShowName(got), sig.Tags[0]), true, false, 0})
+					core.ShowName(name), core.ShowName(got), sig.Tags[0]), true, false, 0, false})
 			}
 		}
 	}

@@ -188,9 +188,10 @@ func TestB64AgreesWithGo(t *testing.T) {
 	if err := run("../../targets", "../../examples/codec/b64.oro", "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
+	draw := rand.New(rand.NewSource(planted.Seed(t)))
 	for _, n := range []int{0, 1, 2, 3, 4, 300001} {
 		x := make([]byte, n)
-		rand.Read(x)
+		draw.Read(x)
 		there := program(exe)
 		there.Stdin = bytes.NewReader(x)
 		y, err := there.Output()
@@ -228,9 +229,10 @@ func TestTheLibrarysBase64IsTheRFCs(t *testing.T) {
 	if err := run("../../targets", path, "go", exe, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
+	draw := rand.New(rand.NewSource(planted.Seed(t)))
 	for _, n := range []int{0, 1, 2, 3, 4, 5, 100, 10001} {
 		x := make([]byte, n)
-		rand.Read(x)
+		draw.Read(x)
 		c := program(exe)
 		c.Stdin = bytes.NewReader(x)
 		got, err := c.Output()

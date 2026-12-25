@@ -28,7 +28,7 @@ func init() {
 			return err
 		}
 		libs := []string{filepath.Dir(path), "../lib"}
-		tg, err := emit.LoadTargetLayers(target, layers, libs)
+		tg, err := emit.LoadTargetOf(path, target, layers, libs)
 		if err != nil {
 			return err
 		}

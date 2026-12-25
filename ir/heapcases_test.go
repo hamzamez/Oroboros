@@ -101,7 +101,7 @@ func ints(ns ...int64) []cval {
 
 // RANDOM LOOPS OVER INTEGERS OF ANY SIZE, RUN WITH STORAGE: no cell is read once it is given back, none is given back twice, and none is lost. The integers are read at the end by a word of them. ORO_OWNED is how many programs, from ORO_SEED.
 func TestTheStorageOfALoopsIntegers(t *testing.T) {
-	fresh, n := rand.Int63n(1<<40), planted.Sample(12) // more with ORO_OWNED: a search the check need not pay for whole each run
+	fresh, n := planted.Seed(t)%(1<<40), planted.Sample(12) // more with ORO_OWNED: a search the check need not pay for whole each run
 	if v, _ := strconv.Atoi(os.Getenv("ORO_OWNED")); v > 0 {
 		n = v
 	}
@@ -191,6 +191,7 @@ export fn f(n ∈ 0..12, k ∈ 1..9) (0..999999) { g(n, k) mod 1000000 }
 
 // THE CORPUS, RUN WITH STORAGE on windows: each entry of its programs of integers, tables and texts on random arguments in its sets. No storage is used once given back or given back twice; what leaks is counted, and named. ORO_OWNED_ALL runs every program.
 func TestTheCorpusRunWithStorage(t *testing.T) {
+	r := rand.New(rand.NewSource(planted.Seed(t)))
 	var files []string
 	for _, g := range []string{"../examples/big/*.oro", "../examples/logic/*.oro", "../examples/table/*.oro", "../examples/int/*.oro", "../gauntlet/differential/cases/*.oro",
 		"../examples/map/*.oro", "../examples/num/*.oro", "../examples/hash/*.oro", "../examples/json/*.oro", "../examples/io/*.oro", "../examples/os/*.oro",
@@ -199,12 +200,11 @@ func TestTheCorpusRunWithStorage(t *testing.T) {
 		files = append(files, fs...)
 	}
 	if os.Getenv("ORO_OWNED_ALL") == "" {
-		rand.Shuffle(len(files), func(i, j int) { files[i], files[j] = files[j], files[i] })
+		r.Shuffle(len(files), func(i, j int) { files[i], files[j] = files[j], files[i] })
 		files = files[:min(12, len(files))]
 	}
 	runs, seen, leaked := 0, 0, 0
 	ended, named := map[string]int{}, map[string]string{}
-	r := rand.New(rand.NewSource(rand.Int63()))
 	for _, file := range files {
 		var o ownedRuns
 		funcs := map[string]*Func{}

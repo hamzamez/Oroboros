@@ -3,17 +3,20 @@ package ir
 import (
 	"math/rand/v2"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A SET OF PLACES IS ONE: the union and Bernstein's condition against a map's, over every kind.
 func TestPlacesAreASet(t *testing.T) {
 	t.Parallel()
 	kinds := []Place{World, {kind: inCell, v: 1}, {kind: inCell, v: 2}, {kind: inObject, v: 1}, {kind: inSlot, slot: "a"}, {kind: inSlot, slot: "a", leaf: 1}, {kind: inSlot, slot: "b"}}
+	rnd := rand.New(rand.NewPCG(uint64(planted.Seed(t)), 1))
 	draw := func() (Places, map[Place]bool) {
 		var ps []Place
 		m := map[Place]bool{}
-		for range rand.IntN(6) {
-			p := kinds[rand.IntN(len(kinds))]
+		for range rnd.IntN(6) {
+			p := kinds[rnd.IntN(len(kinds))]
 			ps, m[p] = append(ps, p), true
 		}
 		return placesOf(ps...), m

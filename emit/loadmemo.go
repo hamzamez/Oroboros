@@ -34,8 +34,26 @@ var PlantLoadShared bool
 // (TestALoadIsKeyedOnItsFiles).
 var PlantLoadKeyWithoutFiles bool
 
-// loadMemoMost is how many loads a process keeps: a program's folder that says something of its target makes a load of its own (saysNothing); the last few are the ones asked again.
+// loadMemoMost is how many loads a process keeps: a program's folder that says something of its target makes a load of its own (saysNothing); those asked last are the ones asked again.
 const loadMemoMost = 8
+
+// loadMemoDecls is how many declarations they have between them: a small program's part of windows has 400 and holds 6 MB, the whole of it 32,804 and 285 MB, and eight of those are more than a process of tests is given. The last load is kept whatever it holds.
+const loadMemoDecls = 40000
+
+// kept is how many of the last loads, whose declarations these are, the memo keeps.
+func kept(decls []int) int {
+	n, sum := 0, 0
+	for i := len(decls) - 1; i >= 0 && n < loadMemoMost; i-- {
+		if sum += decls[i]; sum > loadMemoDecls && n > 0 && !PlantLoadsKeptByCount {
+			break
+		}
+		n++
+	}
+	return n
+}
+
+// PlantLoadsKeptByCount keeps the last eight loads whatever they hold, as before (TestTheMemoKeepsWhatItHasRoomFor).
+var PlantLoadsKeptByCount bool
 
 var loadMemo struct {
 	sync.Mutex
@@ -175,6 +193,9 @@ func memoLoad(what string, roots []string, load func() (*Target, error)) (*Targe
 	key := loadKey(what, roots)
 	loadMemo.Lock()
 	base := loadMemo.base[key]
+	if base != nil { // the last to go now
+		loadMemo.order = append(slices.DeleteFunc(loadMemo.order, func(k string) bool { return k == key }), key)
+	}
 	loadMemo.Unlock()
 	if base == nil {
 		tg, err := load()
@@ -188,11 +209,19 @@ func memoLoad(what string, roots []string, load func() (*Target, error)) (*Targe
 		}
 		if _, had := loadMemo.base[key]; !had {
 			loadMemo.order = append(loadMemo.order, key)
-			if len(loadMemo.order) > loadMemoMost {
-				delete(loadMemo.atLoad, loadMemo.base[loadMemo.order[0]])
-				delete(loadMemo.base, loadMemo.order[0])
-				loadMemo.order = loadMemo.order[1:]
+			decls := make([]int, len(loadMemo.order))
+			for i, k := range loadMemo.order {
+				if b := loadMemo.base[k]; b != nil {
+					decls[i] = b.Prims.Len()
+				} else {
+					decls[i] = base.Prims.Len()
+				}
 			}
+			for _, k := range loadMemo.order[:len(decls)-kept(decls)] {
+				delete(loadMemo.atLoad, loadMemo.base[k])
+				delete(loadMemo.base, k)
+			}
+			loadMemo.order = loadMemo.order[len(decls)-kept(decls):]
 		}
 		base.freezePrims() // shared from now on: each compile writes a layer above it
 		if WitnessLoads {
@@ -207,11 +236,29 @@ func memoLoad(what string, roots []string, load func() (*Target, error)) (*Targe
 	return base.copied(), nil
 }
 
-// loadKey is the load's arguments, the planted faults on, the environment's ORO_ switches, and each file under roots by its path,
+// A LOAD READS THE FAULTS OF ITS OWN CODE (checkmemory-2026-12-25). It runs core and emit and nothing above them, since Go's imports have no cycle; a fault of the prover or of the evaluator changes no load. Keyed on every fault on, each that a
+// test planted loaded its target again, and a process of ir's tests held eight of them, 1.85 GB, where its collector is told 1.2 and then does nothing but collect: 85% of the processors' time.
+// TestALoadReadsTheFaultsOfItsOwnCode holds loadReads to emit's imports. PlantLoadKeyedOnEveryFault keys on all, PlantLoadKeyedOnNoFault on none.
+var loadReads = []string{"core", "emit"}
+
+var PlantLoadKeyedOnEveryFault, PlantLoadKeyedOnNoFault bool
+
+// loadFaults is the part of a load's key that says which faults it was made under.
+func loadFaults() string {
+	switch {
+	case PlantLoadKeyedOnEveryFault:
+		return core.ActivePlants()
+	case PlantLoadKeyedOnNoFault:
+		return ""
+	}
+	return core.ActivePlantsOf(loadReads...)
+}
+
+// loadKey is the load's arguments, the planted faults on that its code reads, the environment's ORO_ switches, and each file under roots by its path,
 // size and time of writing.
 func loadKey(what string, roots []string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\x00%s\x00", what, core.ActivePlants())
+	fmt.Fprintf(&b, "%s\x00%s\x00", what, loadFaults())
 	var env []string
 	for _, kv := range os.Environ() {
 		if strings.HasPrefix(kv, "ORO_") {
@@ -263,7 +310,7 @@ func (tg *Target) copied() *Target {
 		}
 	}
 	c.forkPrims(tg)
-	c.printed = nil
+	c.printed, c.load = nil, tg
 	if !PlantCopySharesSigs {
 		for m, fs := range c.Defs {
 			own := make([]core.Form, len(fs))

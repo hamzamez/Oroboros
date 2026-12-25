@@ -249,7 +249,7 @@ var zeroRule = clo{lam: Lam{id: -1, Params: []string{"_"}, Body: Lit{T: core.Int
 
 // inStructs encodes each `_In_` struct argument (ADR 0130): a reference to a fresh copy, which the host only reads.
 func (e *ev) inStructs(name string, as []Val) []Val {
-	ins := e.prog.env.InStructs[name]
+	ins := e.prog.env.InStructs(name)
 	if len(ins) == 0 {
 		return as
 	}

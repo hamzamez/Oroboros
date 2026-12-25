@@ -3,7 +3,6 @@ package build
 import (
 	"fmt"
 	"math/big"
-	"math/rand"
 	"os"
 	"strconv"
 	"strings"
@@ -79,7 +78,7 @@ func bigLoopsWrong(t *testing.T, target string, seeds []int64) map[int64]string 
 
 func TestALoopsIntegersGoRound(t *testing.T) {
 	planted.Beside(t)
-	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(40)) // a quarter of the fresh draws in a plain run, the fixed 20 whole
+	fresh, count := planted.Seed(t)%(1<<40), int64(planted.Sample(40)) // a quarter of the fresh draws in a plain run, the fixed 20 whole
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}
@@ -117,7 +116,7 @@ func TestALoopsIntegersGoRound(t *testing.T) {
 // parameters' sets and decided where they were copied, until 2026-12-14 (law-2026-12-14, fits-2026-12-14).
 func TestALoopsIntegersOnWindows(t *testing.T) {
 	t.Parallel()
-	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(16))
+	fresh, count := planted.Seed(t)%(1<<40), int64(planted.Sample(16))
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}

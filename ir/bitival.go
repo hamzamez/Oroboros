@@ -204,33 +204,46 @@ func shlZ(a, k iv) iv {
 // PlantLongShiftAnything knows nothing of a shift by a count that may pass 124 (TestHalvingEnds).
 var PlantLongShiftAnything bool
 
+// PlantShiftCappedAt200 reads a count past 200 as 200, whatever the ends have (TestAShiftOfALongNumberKeepsItsEnds); PlantUnboundedEndZero reads an ascription's end that has no bound as 0 (TestAnEndWithNoBoundBoundsNothing).
+var PlantShiftCappedAt200, PlantUnboundedEndZero bool
+
 // shrZ is ⌊a/2ᵏ⌋ for k ∈ [k0, k1], k ≥ 0: monotone in a; in k, falling to 0 on
 // a non-negative a and rising to −1 on a negative one. So each end is the
-// floor at one of the counts' ends; a count past 200 is a's sign on every end
-// the domain holds (|a| < 2¹²⁶).
+// floor at one of the counts' ends; a count of more bits than a's ends have is a's sign, so a greater one is read as that.
+// It was read as 200, which is right of ends below 2²⁰⁰, and they have been exact past that since ADR 0179: x >> 255 of an x of 256 bits was said to be 2⁵⁵ at least, and is 1 (reviewed-2026-12-25). PlantShiftCappedAt200.
 func shrZ(a, k iv) iv {
 	if a.bot || k.bot {
 		return ivBot
+	}
+	most := int64(1)
+	if !a.nlo {
+		most = max(most, int64(a.lo.big().BitLen())+1)
+	}
+	if !a.phi {
+		most = max(most, int64(a.hi.big().BitLen())+1)
+	}
+	if PlantShiftCappedAt200 {
+		most = 200
 	}
 	k0 := int64(0)
 	if !k.nlo {
 		if v, ok := k.lo.i64(); ok && v > 0 {
 			k0 = v
 		} else if !ok && k.lo.sign() > 0 {
-			k0 = 200
+			k0 = most
 		}
 	}
-	k1 := int64(200)
+	k1 := most
 	if !k.phi {
-		if v, ok := k.hi.i64(); ok && v < 200 {
+		if v, ok := k.hi.i64(); ok && v < most {
 			k1 = v
 		}
 	}
 	if k1 < 0 {
 		k1 = 0
 	}
-	if k0 > 200 {
-		k0 = 200
+	if k0 > most {
+		k0 = most
 	}
 	at := func(x ep, k int64) ep {
 		e, _ := fromBig(new(big.Int).Rsh(x.big(), uint(k))) // Rsh floors a negative

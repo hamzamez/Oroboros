@@ -497,6 +497,9 @@ func (p *printer) define(v ir.V, expr string) {
 
 // ---------------------------------------------------------------- statements
 
+// PlantShiftByItsCount takes a shift's width from its count too (TestAShiftHasItsOperandsWidth).
+var PlantShiftByItsCount bool
+
 // arith spells an integer operation computed in its result's representation.
 func (p *printer) arith(s *ir.Stmt, form string) string {
 	res := p.tyOf(s.Res[0])
@@ -504,6 +507,9 @@ func (p *printer) arith(s *ir.Stmt, form string) string {
 	promoted := p.int32
 	for i, a := range s.Args {
 		args[i] = p.ref(a)
+		if i == 1 && (s.Op == ir.OShl || s.Op == ir.OShr) && !PlantShiftByItsCount {
+			continue // a shift has its left operand's width in Java, whatever its count's: 1000 >> 32 was 1000 where the count was held in a long (reviewed-2026-12-25)
+		}
 		if rank(p.tyOf(a)) > rank(promoted) {
 			promoted = p.tyOf(a)
 		}

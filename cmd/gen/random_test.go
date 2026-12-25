@@ -15,6 +15,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/judge"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // RANDOM PROGRAMS WITH AN ORACLE (loopcarry-2026-12-01 §4). A generator writes each construct as a pair, its text in J and its
@@ -752,7 +753,7 @@ func TestRandomProgramsAnswer(t *testing.T) {
 	}
 	// the faults below are each seen by one of these
 	seeds := []int64{100, 101, 102, 103, 105, 106, 108, 113, 116, 118, 120, 130}
-	fresh := rand.Int63n(1 << 40)
+	fresh := planted.Seed(t) % (1 << 40)
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}

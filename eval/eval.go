@@ -140,6 +140,7 @@ type refusal struct {
 	sort   bool  // of a value's kind, which no argument changes
 	placed bool  // named by the innermost call whose argument it is in (ADR 0195)
 	line   int32 // the line it was raised at, for a constant's claim, which is refused outside every entry point
+	claim  bool  // a definition's own claim its body does not establish: refused wherever it was asked first (ADR 0072)
 }
 
 // reshape restarts a buffer whose first store says its elements have another shape.

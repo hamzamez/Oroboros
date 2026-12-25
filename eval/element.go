@@ -69,12 +69,16 @@ func (p *Program) proveWhole(name string) bool {
 	if !PlantProofInTheProgram {
 		p.staticAt, p.hostAt, p.keep = map[int]slot{}, map[int]string{}, nil
 	}
-	p.owing = true
-	f, err := p.atUnknowns(name)
-	p.owing = false
-	if !PlantProofInTheProgram {
-		p.staticAt, p.hostAt, p.slots, p.cbs, p.keep = static, host, slots, cbs, keep
-	}
+	f, err := func() (*ir.Func, error) {
+		defer func() { // a claim refused within passes through (atUnknowns)
+			p.owing = false
+			if !PlantProofInTheProgram {
+				p.staticAt, p.hostAt, p.slots, p.cbs, p.keep = static, host, slots, cbs, keep
+			}
+		}()
+		p.owing = true
+		return p.atUnknowns(name)
+	}()
 	if err == nil {
 		err = ir.ProveDefinition(p.Target, f)
 	}

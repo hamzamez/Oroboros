@@ -1366,7 +1366,7 @@ func (e *ev) oneSort(a, b Val) {
 	// a definition nothing calls owes it too (Kinds, ADR 0204). PlantHandleKindsEqual.
 	if x != y && e.tg.HandleKind(x) && e.tg.HandleKind(y) && !PlantHandleKindsEqual {
 		panic(refusal{fmt.Sprintf("a handle's one operation is equality with a handle of its own kind, and these are %s and %s (ADR 0146)",
-			core.ShowSet(x), core.ShowSet(y)), true, false, 0})
+			core.ShowSet(x), core.ShowSet(y)), true, false, 0, false})
 	}
 	// A HOST'S TEXT AND A STRING ARE TWO SETS, as an argument's check says (hostmade-2026-12-21): the language's String and Go's
 	// string both read as texts here, and `s == os.Args()[0]` reached the verifier's W5 (found by the search of reach-2026-12-21).
@@ -1392,7 +1392,7 @@ func (e *ev) oneSort(a, b Val) {
 			ss, ms, hs := []string{x, y}, []string{ma, mb}, []bool{ha, hb}
 			if isString(ss[side[0]], ms[side[0]], hs[side[0]]) && hostText(ms[side[1]], hs[side[1]]) && e.tg.DiagonalOver("string", e.tg.UnfoldType("", ms[side[1]])) == "" {
 				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are a String and the host's %s%s (ADR 0186, 0030)",
-					core.ShowSet(ms[side[1]]), e.asText(ms[side[1]])), true, false, 0})
+					core.ShowSet(ms[side[1]]), e.asText(ms[side[1]])), true, false, 0, false})
 			}
 		}
 	}
@@ -1405,7 +1405,7 @@ func (e *ev) oneSort(a, b Val) {
 			e.sortOf(side[1]) == "string" && e.tg.DiagonalOver("string", e.tg.UnfoldType("", ty)) != "" {
 			continue
 		}
-		panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are the host's %s and %s, which no value is both of (ADR 0186)", core.ShowSet(ty), other), true, false, 0})
+		panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are the host's %s and %s, which no value is both of (ADR 0186)", core.ShowSet(ty), other), true, false, 0, false})
 	}
 	// TWO OF THE HOST'S SETS, neither within the other: no value is known to be of both, a page's DocumentReadyState and a ShadowRootMode. It reached the verifier. PlantTwoHostSetsUnsaid.
 	if ma, ha := e.hostGiven(a); ha && !PlantTwoHostSetsUnsaid {
@@ -1414,14 +1414,14 @@ func (e *ev) oneSort(a, b Val) {
 			_, _, hs := e.tg.HostDiagonal(s)
 			_, _, ht := e.tg.HostDiagonal(t)
 			if hs && ht && !e.tg.Subsumes(s, t) && !e.tg.Subsumes(t, s) {
-				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are the host's %s and %s, which no value is known to be both of (ADR 0186)", core.ShowSet(ma), core.ShowSet(mb)), true, false, 0})
+				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are the host's %s and %s, which no value is known to be both of (ADR 0186)", core.ShowSet(ma), core.ShowSet(mb)), true, false, 0, false})
 			}
 		}
 	}
 	if name[x] == "" || name[y] == "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
 		return
 	}
-	panic(refusal{fmt.Sprintf("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y]), true, false, 0})
+	panic(refusal{fmt.Sprintf("Δ_S is a relation on one sort S, and these are %s and %s, which no value is both of (ADR 0186)", name[x], name[y]), true, false, 0, false})
 }
 
 // A TABLE'S ENTRIES ARE OF ONE SORT (data.md: a table is a function [0, n) → S): a literal's entries are its values, so they
@@ -1452,7 +1452,7 @@ func (e *ev) ofOneSort(as []Val, said string) {
 		if strings.HasPrefix(said, "a map") { // it cited the table's (the book's finding 351)
 			why = "maps.md: a map is a finite function, its keys of one set and its values of one"
 		}
-		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (%s)", said, is(as[0]), said[i:], k+2, is(b), why), true, false, 0})
+		panic(refusal{fmt.Sprintf("%s 1 is %s%s %d %s (%s)", said, is(as[0]), said[i:], k+2, is(b), why), true, false, 0, false})
 	}
 }
 
@@ -1836,7 +1836,7 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 	case clo, glob:
 		// a refusal of sort, which no argument changes, so a definition nothing calls owes it too (Kinds, ADR 0204)
 		panic(refusal{"two functions are compared, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, " +
-			"which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)", true, false, 0})
+			"which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)", true, false, 0, false})
 	case graph:
 		if y, ok := b.(graph); ok {
 			if len(x.vs) != len(y.vs) {

@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"hash"
 	"io"
 	"reflect"
 	"sort"
@@ -150,11 +149,56 @@ var PlantBaseForEveryText bool
 
 func (tg *Target) loadedDigest() string {
 	h := sha256.New()
+	v := reflect.ValueOf(tg).Elem()
+	for i := range v.NumField() {
+		f := v.Type().Field(i)
+		if !f.IsExported() || digestExcluded[f.Name] {
+			continue
+		}
+		var d string
+		if tg.load != nil && !PlantDigestWholeTarget && (tg.asLoaded(i) || PlantDigestOfTheLoad) {
+			got, _ := tg.load.fieldDigests.LoadOrStore(f.Name, sync.OnceValue(func() string { return tg.load.fieldDigest(i, false) }))
+			d = got.(func() string)()
+		} else {
+			d = tg.fieldDigest(i, PlantDigestWholeTarget)
+		}
+		fmt.Fprintf(h, "\x00%s:%s", f.Name, d)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// EACH FIELD'S DIGEST IS MADE ONCE A LOAD (checkmemory-2026-12-25). A copy of a memoized load holds the load's own terms, so whether a field is as it was loaded is a comparison of pointers, a few milliseconds; its canonical print is a second on
+// windows, whose declarations are 32,804, and each compile of a process that asked made it again. A field written since is printed.
+// PlantDigestOfTheLoad takes the load's whatever was written (TestAWrittenDeclarationChangesTheDigest).
+var PlantDigestOfTheLoad bool
+
+// asLoaded is whether field i, on the domain it was loaded with, is the load's.
+func (tg *Target) asLoaded(i int) bool {
+	of := reflect.TypeOf(tg).Elem().Field(i)
+	if of.Name == "Prims" {
+		return tg.Prims.untouched(&tg.load.Prims)
+	}
+	now, was := reflect.ValueOf(tg).Elem().Field(i), reflect.ValueOf(tg.load).Elem().Field(i)
+	switch was.Kind() {
+	case reflect.Map:
+		it := was.MapRange()
+		for it.Next() {
+			if e := now.MapIndex(it.Key()); !e.IsValid() || !reflect.DeepEqual(e.Interface(), it.Value().Interface()) {
+				return false
+			}
+		}
+		return true
+	case reflect.Slice:
+		return now.Len() >= was.Len() && (was.Len() == 0 || reflect.DeepEqual(now.Slice(0, was.Len()).Interface(), was.Interface()))
+	}
+	return reflect.DeepEqual(now.Interface(), was.Interface())
+}
+
+// fieldDigest is the hash of field i's canonical form.
+func (tg *Target) fieldDigest(i int, whole bool) string {
+	h := sha256.New()
 	w := bufio.NewWriterSize(h, 1<<16)
-	tg.digestFields(func(name string) io.Writer {
-		fmt.Fprintf(w, "\x00%s:", name)
-		return w
-	}, PlantDigestWholeTarget)
+	tg.digestField(i, w, whole)
 	w.Flush()
 	return hex.EncodeToString(h.Sum(nil))
 }
@@ -162,69 +206,58 @@ func (tg *Target) loadedDigest() string {
 // FieldDigests is each exported field's hash, every key and element of it, a compile's additions included: what a test compares
 // to see that a compile wrote no field of a load it shares (cmd/gen's TestTheLoadMemoChangesNoEmission).
 func (tg *Target) FieldDigests() map[string]string {
-	hs := map[string]hash.Hash{}
-	tg.digestFields(func(name string) io.Writer {
-		hs[name] = sha256.New()
-		return hs[name]
-	}, true)
 	out := map[string]string{}
-	for n, h := range hs {
-		out[n] = hex.EncodeToString(h.Sum(nil))
+	t := reflect.TypeOf(tg).Elem()
+	for i := range t.NumField() {
+		if f := t.Field(i); f.IsExported() && !digestExcluded[f.Name] {
+			out[f.Name] = tg.fieldDigest(i, true)
+		}
 	}
 	return out
 }
 
-// digestFields writes each exported field's canonical form to the writer field gives for it; whole writes a compile's additions too.
-func (tg *Target) digestFields(field func(name string) io.Writer, whole bool) {
-	v := reflect.ValueOf(tg).Elem()
-	t := v.Type()
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
-		if !f.IsExported() || digestExcluded[f.Name] {
-			continue
+// digestField writes field i's canonical form; whole writes a compile's additions too.
+func (tg *Target) digestField(i int, h io.Writer, whole bool) {
+	f, fv := reflect.TypeOf(tg).Elem().Field(i), reflect.ValueOf(tg).Elem().Field(i)
+	if f.Name == "Prims" { // an overlay (overlay.go): its names in order, each declaration canonical
+		var names []string
+		for n := range tg.Prims.All() {
+			if whole || tg.dom == nil || tg.dom.keys["Prims"][n] {
+				names = append(names, n)
+			}
 		}
-		h := field(f.Name)
-		fv := v.Field(i)
-		if f.Name == "Prims" { // an overlay (overlay.go): its names in order, each declaration canonical
-			var names []string
-			for n := range tg.Prims.All() {
-				if whole || tg.dom == nil || tg.dom.keys["Prims"][n] {
-					names = append(names, n)
-				}
-			}
-			sort.Strings(names)
-			for _, n := range names {
-				fmt.Fprintf(h, "%q=", n)
-				canon(h, reflect.ValueOf(tg.Prims.At(n)), 0)
-				h.Write([]byte{1})
-			}
-			continue
+		sort.Strings(names)
+		for _, n := range names {
+			fmt.Fprintf(h, "%q=", n)
+			canon(h, reflect.ValueOf(tg.Prims.At(n)), 0)
+			h.Write([]byte{1})
 		}
-		switch fv.Kind() {
-		case reflect.Map:
-			keys := fv.MapKeys()
-			sort.Slice(keys, func(a, b int) bool { return fmt.Sprint(keys[a].Interface()) < fmt.Sprint(keys[b].Interface()) })
-			for _, k := range keys {
-				ks := fmt.Sprint(k.Interface())
-				if !whole && !tg.dom.keys[f.Name][ks] {
-					continue // a key a compile added: a fresh name, which T₀'s terms cannot reach
-				}
-				fmt.Fprintf(h, "%q=", ks)
-				canon(h, fv.MapIndex(k), 0)
-				h.Write([]byte{1})
+		return
+	}
+	switch fv.Kind() {
+	case reflect.Map:
+		keys := fv.MapKeys()
+		sort.Slice(keys, func(a, b int) bool { return fmt.Sprint(keys[a].Interface()) < fmt.Sprint(keys[b].Interface()) })
+		for _, k := range keys {
+			ks := fmt.Sprint(k.Interface())
+			if !whole && !tg.dom.keys[f.Name][ks] {
+				continue // a key a compile added: a fresh name, which T₀'s terms cannot reach
 			}
-		case reflect.Slice:
-			n := fv.Len()
-			if l, ok := tg.dom.lens[f.Name]; ok && l < n && !whole {
-				n = l
-			}
-			for j := 0; j < n; j++ {
-				canon(h, fv.Index(j), 0)
-				h.Write([]byte{1})
-			}
-		default:
-			canon(h, fv, 0)
+			fmt.Fprintf(h, "%q=", ks)
+			canon(h, fv.MapIndex(k), 0)
+			h.Write([]byte{1})
 		}
+	case reflect.Slice:
+		n := fv.Len()
+		if l, ok := tg.dom.lens[f.Name]; ok && l < n && !whole {
+			n = l
+		}
+		for j := 0; j < n; j++ {
+			canon(h, fv.Index(j), 0)
+			h.Write([]byte{1})
+		}
+	default:
+		canon(h, fv, 0)
 	}
 }
 

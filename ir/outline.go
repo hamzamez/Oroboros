@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/big"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -721,7 +722,7 @@ func (o *outliner) group(bs []*block) {
 			var out []Stmt
 			for i := range r.Stmts {
 				s := r.Stmts[i]
-				if len(s.Res) == 1 && blockConst(&s, g.Types[s.Res[0]]) {
+				if len(s.Res) == 1 && blockConst(&s, g.Types[s.Res[0]]) && !slices.Contains(g.Body.Args, s.Res[0]) { // shape's literals, which a constant that is a result is none of
 					c := ci
 					ci++
 					if varies[c] {

@@ -579,6 +579,9 @@ type Target struct {
 	dom *loadDom
 	// digest is LoadedDigest's last answer, kept until a write to a name of the load's domain (version.go)
 	digest string
+	// load is the memoized load this target is a copy of, nil where it is none's; fieldDigests is a load's own fields' digests, each made once
+	load         *Target
+	fieldDigests sync.Map
 	// version is the number the last write of a declaration left (version.go)
 	version int64
 	// cache is what the compiler has computed of this load, freed with it
@@ -6141,7 +6144,7 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 		core.RequireName, core.RequireWhereName, core.ClaimName, core.SortClaimName, core.TypingName, "#false"} {
 		e.Prim[n], e.Pure[n] = true, true
 	}
-	tg.envStructs(e)
+	e.InStructs = tg.inStructs
 	if len(tg.Objects) > 0 {
 		called, err := p.Makers(func(set string) bool { return tg.Objects[set] != nil })
 		if err != nil {
@@ -6161,31 +6164,27 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 	return e, e.CheckDefs()
 }
 
-// envStructs gives an environment the declarations' `_In_` struct parameters.
-func (tg *Target) envStructs(e *core.Env) {
-	// AN `_In_` STRUCT PARAMETER (llvm.md §6b): its argument, a record, is
-	// written into a fresh reference at the call, and nothing is read back.
-	for n, p := range tg.Prims.All() {
-		for _, i := range p.InStructs {
-			if k, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
-				if e.InStructs == nil {
-					e.InStructs = map[string][]core.InStruct{}
-				}
-				in := core.InStruct{Index: i, CType: k, LeafTypes: core.RecordLeafTypes(rec), Rec: rec}
-				if lay, err := tg.Layout(k); err == nil {
-					for j, lf := range lay.Leaves {
-						if lf.Inline > 0 {
-							if in.Fixed == nil {
-								in.Fixed = map[int]int64{}
-							}
-							in.Fixed[j] = lf.Inline
+// inStructs is what declaration n has of `_In_` struct parameters (llvm.md §6b): each argument, a record, is written into a fresh reference at the call, and nothing is read back. Asked of the one declaration called: an environment held every
+// declaration's, and making it walked windows' ten thousand at each theory staged, a quarter of a small program's compile (checkmemory-2026-12-25).
+func (tg *Target) inStructs(n string) (out []core.InStruct) {
+	p := tg.Prims.At(n)
+	for _, i := range p.InStructs {
+		if k, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
+			in := core.InStruct{Index: i, CType: k, LeafTypes: core.RecordLeafTypes(rec), Rec: rec}
+			if lay, err := tg.Layout(k); err == nil {
+				for j, lf := range lay.Leaves {
+					if lf.Inline > 0 {
+						if in.Fixed == nil {
+							in.Fixed = map[int]int64{}
 						}
+						in.Fixed[j] = lf.Inline
 					}
 				}
-				e.InStructs[n] = append(e.InStructs[n], in)
 			}
+			out = append(out, in)
 		}
 	}
+	return out
 }
 
 // loadTarget reads a target from a FILE or a DIRECTORY (LoadTarget, memoized).

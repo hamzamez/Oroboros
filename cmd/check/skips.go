@@ -12,6 +12,8 @@ var maySkip = map[string]bool{
 	"TestRandomProgramsAtScale": true, "TestWriteRandomPrograms": true,
 	"TestRhoDoubleWordPredicted": true, "TestRhoFactsAcrossThePasses": true, "TestWhatIsProvenIsTrue": true,
 	"TestTheCompilesRaced": true, "TestWhoMayRunBeside": true, "TestTheLoadMemoChangesNoEmission": true,
+	"TestReadsHelperA": true, "TestReadsHelperBuilt": true, "TestReadsHelperChild": true, "TestReadsHelperLists": true, // run by TestWhatATestReadsOfItsTargets, each in a process of its own
+	"TestReadsHelperOnce": true, "TestReadsHelperOpens": true, "TestReadsHelperWhole": true,
 }
 
 // PlantASkipPasses counts a skipped test as one that passed (TestASkipIsNoPass).

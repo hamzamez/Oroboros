@@ -24,35 +24,35 @@ export function genMain() {
 			const v36 = (v37) => {
 				const v39 = (v37.getChannelData(0));
 				if ((v39.length <= 1048576)) {
-					const v44 = (({}));
-					v44.type = "audio/wav";
-					const v47 = v39.length;
-					const v51 = (36 + (2 * v47));
-					const v53 = (2 * v47);
-					const n1 = (44 + (2 * v47));
-					const v58 = new Uint8Array(n1);
-					for (let v59 = 0; v59 < n1; v59++) {
+					const v44 = v39.length;
+					const v48 = (36 + (2 * v44));
+					const v50 = (2 * v44);
+					const n1 = (44 + (2 * v44));
+					const v55 = new Uint8Array(n1);
+					for (let v56 = 0; v56 < n1; v56++) {
 						let e2;
-						let v62;
-						if ((v59 < 44)) {
-							const v75 = Uint32Array.of(1179011410, v51, 1163280727, 544501094, 16, 65537, 44100, 88200, 1048578, 1635017060, v53);
-							v62 = ((((v75[(v59 >> 2)] >> (8 * (v59 & 3)))) & 255));
+						let v59;
+						if ((v56 < 44)) {
+							const v72 = Uint32Array.of(1179011410, v48, 1163280727, 544501094, 16, 65537, 44100, 88200, 1048578, 1635017060, v50);
+							v59 = ((((v72[(v56 >> 2)] >> (8 * (v56 & 3)))) & 255));
 						} else {
-							const v98 = (Math.round(((Math.min(1, (Math.max(-1, v39[((v59 - 44) >> 1)])))) * 32767)));
-							let v100;
-							if ((Number.isSafeInteger(v98))) {
-								const v101 = (v98 + 0);
-								v100 = ((v101 < -32767) ? -32767 : ((v101 > 32767) ? 32767 : v101));
+							const v95 = (Math.round(((Math.min(1, (Math.max(-1, v39[((v56 - 44) >> 1)])))) * 32767)));
+							let v97;
+							if ((Number.isSafeInteger(v95))) {
+								const v98 = (v95 + 0);
+								v97 = ((v98 < -32767) ? -32767 : ((v98 > 32767) ? 32767 : v98));
 							} else {
-								v100 = 0;
+								v97 = 0;
 							}
-							v62 = ((((v100 >> (8 * (v59 & 1)))) & 255));
+							v59 = ((((v97 >> (8 * (v56 & 1)))) & 255));
 						}
-						e2 = v62;
-						v58[v59] = e2;
+						e2 = v59;
+						v55[v56] = e2;
 					}
-					const v122 = [v58];
-					const v123 = (new Blob(v122, v44));
+					const v119 = (({}));
+					v119.type = "audio/wav";
+					const v122 = [v55];
+					const v123 = (new Blob(v122, v119));
 					const v124 = (URL.createObjectURL(v123));
 					const v126 = (document.getElementById("play"));
 					if ((v126 === null)) {
@@ -108,35 +108,35 @@ export function genMain() {
 				const v194 = (v195) => {
 					const v197 = (v195.getChannelData(0));
 					if ((v197.length <= 1048576)) {
-						const v202 = (({}));
-						v202.type = "audio/wav";
-						const v205 = v197.length;
-						const v209 = (36 + (2 * v205));
-						const v211 = (2 * v205);
-						const n3 = (44 + (2 * v205));
-						const v216 = new Uint8Array(n3);
-						for (let v217 = 0; v217 < n3; v217++) {
+						const v202 = v197.length;
+						const v206 = (36 + (2 * v202));
+						const v208 = (2 * v202);
+						const n3 = (44 + (2 * v202));
+						const v213 = new Uint8Array(n3);
+						for (let v214 = 0; v214 < n3; v214++) {
 							let e4;
-							let v220;
-							if ((v217 < 44)) {
-								const v233 = Uint32Array.of(1179011410, v209, 1163280727, 544501094, 16, 65537, 44100, 88200, 1048578, 1635017060, v211);
-								v220 = ((((v233[(v217 >> 2)] >> (8 * (v217 & 3)))) & 255));
+							let v217;
+							if ((v214 < 44)) {
+								const v230 = Uint32Array.of(1179011410, v206, 1163280727, 544501094, 16, 65537, 44100, 88200, 1048578, 1635017060, v208);
+								v217 = ((((v230[(v214 >> 2)] >> (8 * (v214 & 3)))) & 255));
 							} else {
-								const v256 = (Math.round(((Math.min(1, (Math.max(-1, v197[((v217 - 44) >> 1)])))) * 32767)));
-								let v258;
-								if ((Number.isSafeInteger(v256))) {
-									const v259 = (v256 + 0);
-									v258 = ((v259 < -32767) ? -32767 : ((v259 > 32767) ? 32767 : v259));
+								const v253 = (Math.round(((Math.min(1, (Math.max(-1, v197[((v214 - 44) >> 1)])))) * 32767)));
+								let v255;
+								if ((Number.isSafeInteger(v253))) {
+									const v256 = (v253 + 0);
+									v255 = ((v256 < -32767) ? -32767 : ((v256 > 32767) ? 32767 : v256));
 								} else {
-									v258 = 0;
+									v255 = 0;
 								}
-								v220 = ((((v258 >> (8 * (v217 & 1)))) & 255));
+								v217 = ((((v255 >> (8 * (v214 & 1)))) & 255));
 							}
-							e4 = v220;
-							v216[v217] = e4;
+							e4 = v217;
+							v213[v214] = e4;
 						}
-						const v280 = [v216];
-						const v281 = (new Blob(v280, v202));
+						const v277 = (({}));
+						v277.type = "audio/wav";
+						const v280 = [v213];
+						const v281 = (new Blob(v280, v277));
 						const v282 = (URL.createObjectURL(v281));
 						const v284 = (document.getElementById("play"));
 						if ((v284 === null)) {

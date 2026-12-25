@@ -37,11 +37,11 @@ public final class lib_num_u128.java {
 
 	public static Tup_long_long_int genAdd(long v0, long v1, long v2, long v3) {
 		final long v4l = (v1 + v3);
-		final long v4h = (v1 >> 63) + (v3 >> 63) + (((v1 & v3) | ((v1 | v3) & ~v4l)) >>> 63);
+		final long v4h = 0L + 0L + (((v1 & v3) | ((v1 | v3) & ~v4l)) >>> 63);
 		final long v6 = v4h;
 		final long v8 = v4l;
 		final long v9l = (v0 + v2);
-		final long v9h = (v0 >> 63) + (v2 >> 63) + (((v0 & v2) | ((v0 | v2) & ~v9l)) >>> 63);
+		final long v9h = 0L + 0L + (((v0 & v2) | ((v0 | v2) & ~v9l)) >>> 63);
 		final long v11 = v9h;
 		final long v13 = v9l;
 		final long v21l = (v13 + v6);
@@ -109,11 +109,11 @@ public final class lib_num_u128.java {
 
 	public static Tup_long_long_int genMulw(long v0, long v1, long v2) {
 		final long v3l = (v1 * v2);
-		final long v3h = Math.multiplyHigh(v1, v2);
+		final long v3h = Math.multiplyHigh(v1, v2) + ((v1 >> 63) & v2) + ((v2 >> 63) & v1);
 		final long v5 = v3h;
 		final long v7 = v3l;
 		final long v8l = (v0 * v2);
-		final long v8h = Math.multiplyHigh(v0, v2);
+		final long v8h = Math.multiplyHigh(v0, v2) + ((v0 >> 63) & v2) + ((v2 >> 63) & v0);
 		final long v10 = v8h;
 		final long v12 = v8l;
 		final long v18l = (v12 + v5);

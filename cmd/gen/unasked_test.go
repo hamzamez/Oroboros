@@ -11,8 +11,11 @@ import (
 
 const askedOfNobody = "a claim was asked of nobody"
 
-// planting switches faults on for one question.
-func planting(ps []*bool, ask func()) {
+// planting switches faults on for one question, where they are due.
+func planting(t *testing.T, ps []*bool, ask func()) {
+	if !planted.Due(t) {
+		return
+	}
 	for _, p := range ps {
 		*p = true
 	}
@@ -64,12 +67,12 @@ func TestEveryClaimWrittenIsAsked(t *testing.T) {
 		if err := logicGen(t, c.src); err == nil || strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("%s: the claim is false, and is to be refused as it always is: %v", c.what, err)
 		}
-		planting(c.plants, func() {
+		planting(t, c.plants, func() {
 			if err := logicGen(t, c.src); err == nil || !strings.Contains(err.Error(), askedOfNobody) || !strings.Contains(err.Error(), c.told) {
 				t.Errorf("%s, lost: want %q told, got %v", c.what, c.told, err)
 			}
 		})
-		planting(append([]*bool{&eval.PlantUnaskedUntold}, c.plants...), func() {
+		planting(t, append([]*bool{&eval.PlantUnaskedUntold}, c.plants...), func() {
 			if err := logicGen(t, c.src); err != nil {
 				t.Errorf("%s, lost and nobody told: it compiled, and now %v", c.what, err)
 			}

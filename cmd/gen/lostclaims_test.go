@@ -36,12 +36,12 @@ func lostClaims(t *testing.T, cases []lostClaim) {
 		if c.plant == nil || !planted.Due(t) {
 			continue
 		}
-		planting([]*bool{c.plant}, func() {
+		planting(t, []*bool{c.plant}, func() {
 			if err := gen(); err == nil || !strings.Contains(err.Error(), askedOfNobody) || !strings.Contains(err.Error(), c.told) {
 				t.Errorf("%s, lost: want %q told, got %v", c.what, c.told, err)
 			}
 		})
-		planting([]*bool{c.plant, &eval.PlantUnaskedUntold}, func() {
+		planting(t, []*bool{c.plant, &eval.PlantUnaskedUntold}, func() {
 			if err := gen(); err != nil {
 				t.Errorf("%s, lost and nobody told: it compiled, and now %v", c.what, err)
 			}
@@ -52,7 +52,6 @@ func lostClaims(t *testing.T, cases []lostClaim) {
 // WHAT A CELL HOLDS WHEN IT IS LENT IS IN THE SET IT IS LENT AT, `x ∈ S inout`, as what the body leaves in it is: a cell of 500 was lent to an x ∈ 0..5 and 500 answered. One the host may
 // change is asked of what is stored in it.
 func TestACellLentIsInItsSet(t *testing.T) {
-	planted.Beside(t)
 	const bump = "use io\nfn bump(x ∈ 0..5 inout) (0..5) { x }\n"
 	lostClaims(t, []lostClaim{
 		{"a cell past its set", "", bump + "export fn main() {\n    var x := 500\n    io.print_int(bump(x))\n}", "bump's parameter x is in 0..5, and is given a value outside it", &eval.PlantCellLentUnclaimed,
@@ -64,7 +63,6 @@ func TestACellLentIsInItsSet(t *testing.T) {
 
 // A MAP'S RECORDS ARE OF THEIR FIELDS' KINDS, asked once the map's columns are typed: a map given a number, or a record of a text and a text, was one of records of a number and a text.
 func TestAMapsRecordsAreOfTheirKinds(t *testing.T) {
-	planted.Beside(t)
 	const head = "use io\nset T = record { a ∈ Int, b ∈ String }\nfn f(m ∈ Map(String, T)) (Int) { len(m) }\n"
 	of := func(v string) string {
 		return head + "export fn main() {\n    var m := map(4)\n    m[\"x\"] := " + v + "\n    io.print_int(f(m))\n}"
@@ -88,7 +86,7 @@ func TestAProofWithinAProof(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting([]*bool{&eval.PlantProofForgets, &eval.PlantUnaskedUntold}, func() {
+	planting(t, []*bool{&eval.PlantProofForgets, &eval.PlantUnaskedUntold}, func() {
 		if err := logicGen(t, src); err != nil {
 			t.Errorf("with the proof forgotten it compiled, so this test cannot see the rule: %v", err)
 		}
@@ -97,7 +95,6 @@ func TestAProofWithinAProof(t *testing.T) {
 
 // A SET OF NUMBERS WITH FRACTIONS IS A CLAIM WHEREVER A SET IS WRITTEN, a definition's result and a table's elements as a parameter's.
 func TestANumbersSetIsAClaimEverywhere(t *testing.T) {
-	planted.Beside(t)
 	const price = "set Cents = 0..10^6\nset Price = set { n ÷ 100 : n ∈ 0..100 }\n"
 	const u = "set U = set { x ∈ F64 : 0 <= x && x <= 1 }\n"
 	lostClaims(t, []lostClaim{
@@ -124,7 +121,7 @@ func TestANumberIsNoInteger(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting([]*bool{&ir.PlantFractionAsInteger}, func() {
+	planting(t, []*bool{&ir.PlantFractionAsInteger}, func() {
 		if err := logicGen(t, of("i ÷ 2")); err != nil {
 			t.Errorf("with a number taken for an integer it compiled, so this test cannot see the rule: %v", err)
 		}
@@ -146,7 +143,7 @@ func TestAnOutTableIsInItsSet(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting([]*bool{&core.PlantOutTableUnclaimed, &eval.PlantUnaskedUntold}, func() {
+	planting(t, []*bool{&core.PlantOutTableUnclaimed, &eval.PlantUnaskedUntold}, func() {
 		for _, set := range []string{"Array(0..5) : len(t) <= 4", "Array(0..255) : len(t) <= 4 && t[0] == 7"} {
 			if err := logicGen(t, of(set)); err != nil {
 				t.Errorf("%s: read past, it compiled, so this test cannot see the rule: %v", set, err)
@@ -157,7 +154,6 @@ func TestAnOutTableIsInItsSet(t *testing.T) {
 
 // A FUNCTION IS OF THE HOST'S SETS THE HOST CALLS, and of no other: one was given for a `browser.Event`, and nothing said.
 func TestAFunctionIsOfNoOtherSet(t *testing.T) {
-	planted.Beside(t)
 	of := func(set string) string {
 		return "use browser\nuse browser/document\nuse browser/EventTarget\nfn on(id ∈ String, type ∈ String, f ∈ browser." + set + ") () {\n" +
 			"    case document.getElementById(id) { 'none -> (); 'some(e) -> EventTarget.addEventListener(e, type, f) }\n}\nexport fn main() { on(\"a\", \"click\", fn(_) { () }) }"
@@ -170,7 +166,6 @@ func TestAFunctionIsOfNoOtherSet(t *testing.T) {
 
 // A TABLE GIVEN BY A RULE IS OF ITS ENTRIES' KIND THOUGH NO TABLE IS MADE, its length alone being read.
 func TestARulesEntriesAreOfTheirKind(t *testing.T) {
-	planted.Beside(t)
 	of := func(e string) string {
 		return "fn w(n ∈ 0..100) (Array(String)) { array { " + e + " : k ∈ 0..n - 1 } }\nexport fn f(n ∈ 0..100) (Int) { len(w(n)) }"
 	}
@@ -189,7 +184,6 @@ func TestARulesEntriesAreOfTheirKind(t *testing.T) {
 // WHAT A TARGET'S DEFINITION ANSWERS IS IN ITS MODULE'S SET: `(CODE)` in windows/near is windows/near's 0..9. The name was read as the program's are and was no set, so one that answers 100, and one that answers a
 // text, were taken at their word.
 func TestADefinitionsAnswerIsInItsModulesSet(t *testing.T) {
-	planted.Beside(t)
 	for _, c := range []struct{ body, why, told string }{
 		{"n", "the body does not establish 0 <= result && result <= 9", ""}, // a name that is no set says no range, and nothing is told
 		{"\"a\"", "the body does not establish 0 <= result && result <= 9", "windows/near`.f, line 3: its result's set"},
@@ -215,7 +209,7 @@ func TestADefinitionsAnswerIsInItsModulesSet(t *testing.T) {
 		if c.why == "" || !planted.Due(t) {
 			continue
 		}
-		planting([]*bool{&eval.PlantAnswerInNoModule}, func() {
+		planting(t, []*bool{&eval.PlantAnswerInNoModule}, func() {
 			if err := gen(); c.told == "" && err != nil || c.told != "" && (err == nil || !strings.Contains(err.Error(), askedOfNobody) || !strings.Contains(err.Error(), c.told)) {
 				t.Errorf("%s, its set read as no module's: want %q told, got %v", c.body, c.told, err)
 			}
@@ -233,7 +227,7 @@ func TestALostNumberIsTold(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting([]*bool{&core.PlantBinderNumberDropped}, func() {
+	planting(t, []*bool{&core.PlantBinderNumberDropped}, func() {
 		if err := logicGen(t, src); err == nil || !strings.Contains(err.Error(), askedOfNobody) || !strings.Contains(err.Error(), "f, line 1: the claim on x") {
 			t.Errorf("a binder's number dropped on its way: want it told, got %v", err)
 		}
@@ -247,12 +241,12 @@ func TestWhatIsThrownAwayAskedNothing(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting([]*bool{&eval.PlantKindLeftUnasked}, func() {
+	planting(t, []*bool{&eval.PlantKindLeftUnasked}, func() {
 		if err := logicGen(t, src); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("the claim of its first value alone was asked: want it told, got %v", err)
 		}
 	})
-	planting([]*bool{&eval.PlantKindLeftUnasked, &eval.PlantThrownAwayAsked}, func() {
+	planting(t, []*bool{&eval.PlantKindLeftUnasked, &eval.PlantThrownAwayAsked}, func() {
 		if err := logicGen(t, src); err != nil {
 			t.Errorf("with what was thrown away counted it compiled, so this test cannot see the rule: %v", err)
 		}
@@ -269,12 +263,12 @@ func TestAProofThatLostAClaimIsNotKept(t *testing.T) {
 	}
 	lose := []*bool{&ir.PlantProofPruned, &ir.PlantPrunedClaimUnheard}
 	twice := func() (first, second error) { first = logicGen(t, src); return first, logicGen(t, src) }
-	planting(lose, func() {
+	planting(t, lose, func() {
 		if first, second := twice(); first == nil || second == nil || !strings.Contains(second.Error(), "nine, line 3: an `assert`") {
 			t.Errorf("an assertion lost in a proof is told at each compile: %v, then %v", first, second)
 		}
 	})
-	planting(append([]*bool{&eval.PlantMemoKeepsALoss}, lose...), func() {
+	planting(t, append([]*bool{&eval.PlantMemoKeepsALoss}, lose...), func() {
 		if _, second := twice(); second != nil {
 			t.Errorf("with the proof kept, the next compile should take it, so this test cannot see the rule: %v", second)
 		}
@@ -308,7 +302,7 @@ func TestANotationsClaimsAreAskedOfItsRun(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting([]*bool{&ir.PlantRunClaimsUnasked}, func() {
+	planting(t, []*bool{&ir.PlantRunClaimsUnasked}, func() {
 		if err := logicGen(t, wrong[1].src); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("want the claims of the block told, got %v", err)
 		}
@@ -331,7 +325,7 @@ func TestAPartsOperationIsAskedInItsProof(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting([]*bool{&eval.PlantBelievedCallCounted}, func() {
+	planting(t, []*bool{&eval.PlantBelievedCallCounted}, func() {
 		if err := gen(); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("the call counted where its claims are believed: want it told, so this test cannot see the rule, got %v", err)
 		}

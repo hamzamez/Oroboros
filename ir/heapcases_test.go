@@ -24,6 +24,7 @@ type ownedRuns struct {
 	runs   int
 	seen   int
 	cells  int
+	most   int // the most cells one run had at once
 	ended  map[string]int
 	wrong  []string
 }
@@ -61,6 +62,7 @@ func ownedOf(t *testing.T, path string, points [][]cval, want func(k int) string
 			}
 			r := runOwnedIn(at, f, args, funcs)
 			o.cells += r.cells
+			o.most = max(o.most, r.most)
 			switch {
 			case r.fault != nil:
 				o.faults = append(o.faults, fmt.Sprintf("%s at %s: %v", f.Name, argsText(args), r.fault))

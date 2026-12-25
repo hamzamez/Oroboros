@@ -19,6 +19,8 @@ import (
 // full, is a leak. W11 proves the first two of the text by its own reading of what an operation keeps; here nothing is read but what is done.
 type heap struct {
 	cells []*hcell
+	live  int // the cells made and not yet emptied
+	most  int // and the most of them at once
 	bits  int
 	steps int              // the run's regions, every call's together (interp's budget)
 	funcs map[string]*Func // the program's functions, each run by its body (runOwnedIn)
@@ -41,6 +43,10 @@ var (
 func (h *heap) make(what string) *hcell {
 	c := &hcell{id: len(h.cells), what: what}
 	h.cells = append(h.cells, c)
+	if what != "" { // one of no name is nobody's: a literal's
+		h.live++
+		h.most = max(h.most, h.live)
+	}
 	return c
 }
 
@@ -60,6 +66,9 @@ func (h *heap) empty(x cval, by string) {
 		panic(fmt.Errorf("%w: cell %d, %s, by %s and by %s", errTwice, x.at.id, x.at.what, x.at.freed, by))
 	default:
 		x.at.freed = by
+		if x.at.what != "" {
+			h.live--
+		}
 	}
 }
 
@@ -582,6 +591,7 @@ type ownRun struct {
 	leaked int
 	what   string
 	cells  int
+	most   int // the most of them at once
 }
 
 // runOwnedIn runs f where a call of one of funcs runs that function's own body, on the same heap: a library's step makes and gives back storage as the program's text says, and the model's layout of a numeral (digits) is
@@ -609,7 +619,7 @@ func runOwnedIn(tg *emit.Target, f *Func, args []cval, funcs map[string]*Func) (
 	}
 	in := &interp{tg: tg, f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, versions: true, heap: h, after: heapTrace, host: host}
 	defer func() {
-		o.cells = len(h.cells)
+		o.cells, o.most = len(h.cells), h.most
 		switch e := recover().(type) {
 		case nil:
 		case error:

@@ -322,7 +322,14 @@ func TestAMapEndsItsTexts(t *testing.T) {
     x = "z" ++ decimal(n)
     len(utf8_encode(s)) + len(utf8_encode(x)) + (case m[2] { 'some(s) -> len(utf8_encode(s)); 'none -> 0 })`
 	)
-	for _, src := range []string{over, many, named, read, literal, removed} {
+	// what is taken out is ended there, not where its place is written again: a second map's texts stand beside none of the first's
+	const after = `    var m := map(50)
+    loop i = 0 { i >= n || len(m) >= 50 -> (); else -> { m[i] := "a" ++ decimal(i); again(i + 1) } }
+    loop i = 0 { i >= n -> (); else -> { remove(m, i); again(i + 1) } }
+    var p := map(50)
+    loop i = 0 { i >= n || len(p) >= 50 -> (); else -> { p[i] := "b" ++ decimal(i); again(i + 1) } }
+    len(p) + (case m[1] { 'some(s) -> len(utf8_encode(s)); 'none -> 0 })`
+	for _, src := range []string{over, many, named, read, literal, removed, after} {
 		if o, err := run(src); err != nil || len(o.faults)+len(o.leaks) > 0 || o.runs != len(points) {
 			t.Errorf("%v %v %v\n%s", err, o.faults, o.leaks, src)
 		}
@@ -330,6 +337,12 @@ func TestAMapEndsItsTexts(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	was, _ := run(after)
+	PlantLastTextLeft = true
+	if o, err := run(after); err != nil || o.most < was.most+15 {
+		t.Errorf("the last place keeps its word, and %d cells are held at once where %d were (%v)", o.most, was.most, err)
+	}
+	PlantLastTextLeft = false
 	for _, c := range []struct {
 		plant *bool
 		src   string

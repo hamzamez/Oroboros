@@ -535,6 +535,10 @@ GPUCanvasContext.configure throws	(document.createElement("canvas").getContext("
 GPUCanvasContext.getCurrentTexture throws	(document.createElement("canvas").getContext("webgpu")).getCurrentTexture()	InvalidStateError
 GPUDevice.createBuffer throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createBuffer({"size": 4, "usage": 4, "size": 1, "mappedAtCreation": true})	RangeError
 GPUDevice.createQuerySet throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createQuerySet({"type": "timestamp", "count": 0, "count": 1})	TypeError
+GPUDevice.createTexture throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createTexture({size: [4, 4], format: "r16unorm", usage: 4})	TypeError
+GPUDevice.createBindGroupLayout throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createBindGroupLayout({entries: [{binding: 1, visibility: 4, storageTexture: {format: "r16unorm"}}]})	TypeError
+GPUDevice.createRenderPipeline throws	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(), module = d.createShaderModule({code: ""}); d.createRenderPipeline({layout: "auto", vertex: {module}, fragment: {module, targets: [{format: "r16unorm"}]}}) })()	TypeError
+GPUDevice.createRenderBundleEncoder throws	(await (await navigator.gpu.requestAdapter()).requestDevice()).createRenderBundleEncoder({colorFormats: ["r16unorm"]})	TypeError
 GPUQueue.writeBuffer throws	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.queue.writeBuffer(d.createBuffer({size: 16, usage: 8}), 0, new Uint8Array(3)) })()	OperationError
 GPUQueue.copyExternalImageToTexture throws	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); const b = await createImageBitmap(document.createElement("canvas")); b.close(); d.queue.copyExternalImageToTexture({source: b}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, [1]) })()	InvalidStateError
 GPUQueue.copyExternalImageToTexture_GPUExtent3DDict throws	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); const b = await createImageBitmap(document.createElement("canvas")); b.close(); d.queue.copyExternalImageToTexture({source: b}, {texture: d.createTexture({size: [4, 4], format: "rgba8unorm", usage: 31})}, {width: 1}) })()	InvalidStateError
@@ -583,6 +587,7 @@ XMLHttpRequest.getResponseHeader throws	(new XMLHttpRequest()).getResponseHeader
 XMLHttpRequest.overrideMimeType throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/x", false); x.send(); return x })().overrideMimeType("a")	InvalidStateError
 XMLHttpRequest.set_responseType throws	(() => { const x = new XMLHttpRequest(); x.open("GET", "/x", false); x.send(); return x })().responseType = ""	InvalidStateError
 XMLHttpRequest.responseText throws	(async () => { const $o = (() => { const x = new XMLHttpRequest(); x.open("GET", "/x"); x.send(); return x })(); $o.responseType = "json"; return $o.responseText })()	InvalidStateError
+XMLHttpRequest.responseXML throws	(async () => { const $o = (() => { const x = new XMLHttpRequest(); x.open("GET", "/x"); x.send(); return x })(); $o.responseType = "arraybuffer"; return $o.responseXML })()	InvalidStateError
 Animation.finish throws	(() => { const a = document.body.animate([], {duration: 1, iterations: Infinity}); a.finish() })()	InvalidStateError
 Animation.play throws	(() => { const a = document.body.animate([], {duration: 1, iterations: Infinity}); a.playbackRate = -1; a.cancel(); a.play() })()	InvalidStateError
 Animation.pause throws	(() => { const a = document.body.animate([], {duration: 1, iterations: Infinity}); a.playbackRate = -1; a.cancel(); a.pause() })()	InvalidStateError

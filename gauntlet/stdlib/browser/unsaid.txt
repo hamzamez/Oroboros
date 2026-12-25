@@ -71,8 +71,6 @@ Window.name	site	(async () => { const f = document.createElement("iframe"); f.sr
 GPUCommandEncoder.beginRenderPass	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createCommandEncoder().beginRenderPass(({ colorAttachments: [1] }))	TypeError
 GPUDevice.createComputePipeline	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createComputePipeline({layout: 1, compute: {module: d.createShaderModule({code: ""})}}) })()	TypeError
 GPUDevice.createPipelineLayout	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createPipelineLayout(({ bindGroupLayouts: [1] }))	TypeError
-GPUDevice.createRenderBundleEncoder	kind	(await (await navigator.gpu.requestAdapter()).requestDevice()).createRenderBundleEncoder(({ colorFormats: [1] }))	TypeError
-GPUDevice.createRenderPipeline	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createRenderPipeline({layout: 1, vertex: {module: d.createShaderModule({code: ""})}}) })()	TypeError
 GPUDevice.createShaderModule	kind	(async () => { const d = await (await navigator.gpu.requestAdapter()).requestDevice(); d.createShaderModule({code: "", compilationHints: 1}) })()	TypeError
 MediaMetadata.set_artwork	kind	(new MediaMetadata()).artwork = [1]	TypeError
 WebGL2RenderingContext.texSubImage3D_null	kind	(document.createElement("canvas").getContext("webgl2")).texSubImage3D(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, null, 1)	TypeError

@@ -321,11 +321,9 @@ The law to plant against: a receiver's end run on a table whose words are somebo
 
 A table of numbers of any size is the same definition with "copy" for "share", their digits being that table's alone: not built. Tables of tables wait for the first program that sends one.
 
-## Decided, not built
+### A table never given back (decided and [built](../gauntlet/results/keptgood-2026-12-26.md))
 
-### A table never given back
-
-A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees. Of the tables Win32's functions are given, 1,384 were read to be lent, 20 are kept until something later, 3 are kept, and for 69 the page does not say (`gauntlet/stdlib/win32/lends.tsv`); what nobody has read is taken to be kept. **Decided** (hamza, 2026-12-25): `oro check -v` says it, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
+A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees. Of the tables Win32's functions are given, 1,384 were read to be lent, 20 are kept until something later, 3 are kept, and for 69 the page does not say (`gauntlet/stdlib/win32/lends.tsv`); what nobody has read is taken to be kept. **Decided** (hamza, 2026-12-25): `oro check -v` says it, *line 7: SetSomething(t) may keep a table made here, which is then never given back*, and *one at each round* in a loop. Compiling says nothing, the program being correct.
 
 ## References
 

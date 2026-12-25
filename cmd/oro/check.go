@@ -128,6 +128,9 @@ func provenOn(whole bool, targetDir, src, target, path string, verbose bool) (bo
 			for _, m := range leg.Unproven {
 				fmt.Printf("      %s\n", m)
 			}
+			for _, m := range ir.KeptForGood(tg, u.Func) {
+				fmt.Printf("      %s\n", m)
+			}
 		}
 	}
 	pct := 0.0

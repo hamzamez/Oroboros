@@ -576,6 +576,9 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	if n := len(e.cur.Stmts); n > 0 && !p.Pure && !e.cur.closed {
 		if s := &e.cur.Stmts[n-1]; s.Op == ir.OCall {
 			s.Wrote = e.said_(name, as)
+			if s.Line == 0 {
+				s.Line = e.line
+			}
 			e.wrote = s.Wrote
 		}
 	}

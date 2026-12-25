@@ -292,6 +292,40 @@ t = {
 t[0] + t[%d]
 }`, l, r.Intn(9), l, r.Intn(21)-10, l, 2+r.Intn(5), l-1)
 	},
+	// LOOPS IN LOOPS (goeson.go): three, each starting from what the ones outside it have and giving them its own, with an arm that hands a variable on as it is, a step that is of the outer's variables alone, and a cap.
+	func(r *rand.Rand) string {
+		step := func(v, w string) string {
+			return []string{
+				fmt.Sprintf("if %s < %d { %s + %d } else { %s }", v, 3+r.Intn(60), v, 1+r.Intn(3), v),
+				fmt.Sprintf("(%s + %s) %% %d", v, w, 3+r.Intn(40)),
+				fmt.Sprintf("if %s < %s { %s } else { %d }", v, w, w, r.Intn(9)),
+				fmt.Sprintf("%s + %d", w, r.Intn(3)),
+				v,
+			}[r.Intn(5)]
+		}
+		return fmt.Sprintf(`{
+loop i = 0, x = %d {
+    i >= n -> x
+    i %% %d == 1 -> again(i + 1, x)
+    else -> {
+        t = loop j = 0, y = x {
+            j >= %s -> y
+            y > %d -> again(j + 1, %s)
+            else -> {
+                u = loop k = 0, z = %s {
+                    k >= %s -> z
+                    else -> again(k + 1, %s)
+                }
+                again(j + 1, %s)
+            }
+        }
+        again(i + 1, %s)
+    }
+}
+}`,
+			r.Intn(5), 2+r.Intn(3), []string{"n", "i", "3"}[r.Intn(3)], 5+r.Intn(90), step("y", "x"), []string{"y", "x", "0"}[r.Intn(3)], []string{"n", "j", "x"}[r.Intn(3)],
+			step("z", "y"), step("u", "x"), step("t", "x"))
+	},
 }
 
 func TestTheLoopRulesAreSound(t *testing.T) {

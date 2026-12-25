@@ -24,9 +24,9 @@ type frame struct {
 // until is the region on leaving which what is learned here of the values vs is to be taken back: nil where it holds wherever they are read, every run that makes the last of them coming here.
 //
 // A LOOP'S HEAD IS COME TO WHERE THE LOOP IS, once at least, so what is assumed there holds from the loop on, of the region the loop is in; an arm is not, nor a table's rule. A loop's variables are narrowed by what is known of them in a round, and each round's facts have the first head's values among them, for which the assumption is true:
-// so is what it says of a value from outside.
-func (a *intervals) until(vs ...V) *frame {
-	fr := a.frame
+// so is what it says of a value from outside. `at` is the region it is said in, as far out as it was carried.
+func (a *intervals) until(vs ...V) (fr, at *frame) {
+	fr = a.frame
 	for {
 		for ; fr.seen < fr.at; fr.seen++ {
 			if !a.ends(&fr.r.Stmts[fr.seen]) {
@@ -37,18 +37,18 @@ func (a *intervals) until(vs ...V) *frame {
 		for _, v := range vs {
 			if p, ok := a.made[v]; ok && p.r == fr.r {
 				if made = true; p.at+1 >= fr.stop { // made by the one that may not end, v is made where it does
-					return nil
+					return nil, fr
 				}
 			}
 		}
 		if made || fr.stop > 0 || fr.out == nil || PlantAssumptionLeftEarly {
-			return fr
+			return fr, fr
 		}
 		if fr.out.at >= len(fr.out.r.Stmts) {
-			return fr
+			return fr, fr
 		}
 		if s := &fr.out.r.Stmts[fr.out.at]; s.Op != OLoop || s.Sub[0] != fr.r {
-			return fr
+			return fr, fr
 		}
 		fr = fr.out
 		a.looksOut(fr.r)
@@ -64,7 +64,9 @@ func (a *intervals) learn(v V, f fact) {
 		return
 	}
 	if a.frame != nil && !PlantAssumptionStays {
-		if fr := a.until(v); fr != nil {
+		fr, at := a.until(v)
+		a.say(learned{at: a.depthOf(at.r), v: v, was: a.fs[v], is: f})
+		if fr != nil {
 			old := a.fs[v]
 			fr.saved = append(fr.saved, savedFact{v: v, full: &old})
 			a.stays(v, fr.r)
@@ -81,6 +83,54 @@ func (a *intervals) learnV(v V, x iv) {
 	a.learn(v, f)
 }
 
+// learned is one of them: a value's fact, or a difference's set, before and after, and how many regions the one it is said in stands in.
+type learned struct {
+	at      int
+	diff    bool
+	v       V
+	was, is fact
+	k       [2]V
+	had     bool
+	old, x  iv
+}
+
+func (a *intervals) say(l learned) {
+	if len(a.evals) > 0 { // else nothing is recorded
+		a.said = append(a.said, l)
+	}
+}
+
+// PlantZoneReplayedStays has a body replayed write the differences it learned as if nothing took them back (TestWhatABodyLearnedOfOutsideIsReplayedAsLearned).
+var PlantZoneReplayedStays bool
+
+// PlantNothingSaidAgain has a body replayed say nothing of what is outside it (TestABodyReplayedSaysWhatItLearned).
+var PlantNothingSaidAgain bool
+
+// sayAgain is what a body replayed says of what is outside it (bodymemo.go), learned again where it now stands, so that it is taken back where it would have been. What it was learned from is asked: of another fact, nothing is said.
+func (a *intervals) sayAgain(ls []learned) {
+	for _, l := range ls {
+		if PlantNothingSaidAgain {
+			break
+		}
+		if !l.diff {
+			if a.fs[l.v] == l.was {
+				a.learn(l.v, l.is)
+			}
+			continue
+		}
+		if old, had := a.assumed[l.k]; had == l.had && old == l.old {
+			if a.assumed == nil {
+				a.assumed = map[[2]V]iv{}
+			}
+			if PlantZoneReplayedStays {
+				a.assumed[l.k] = l.x
+				continue
+			}
+			a.learnDiff(l.k, l.x)
+		}
+	}
+}
+
 // learnDiff is learn of a difference, which is of both its values: read where both are.
 func (a *intervals) learnDiff(k [2]V, x iv) {
 	old, had := a.assumed[k]
@@ -88,7 +138,9 @@ func (a *intervals) learnDiff(k [2]V, x iv) {
 		return
 	}
 	if a.frame != nil && !PlantAssumptionStays {
-		if fr := a.until(k[0], k[1]); fr != nil {
+		fr, at := a.until(k[0], k[1])
+		a.say(learned{at: a.depthOf(at.r), diff: true, k: k, had: had, old: old, x: x})
+		if fr != nil {
 			fr.saved = append(fr.saved, savedFact{diff: true, dk: k, old: old, dhad: had})
 		}
 	}

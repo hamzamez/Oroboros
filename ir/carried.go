@@ -24,7 +24,7 @@ import (
 // guardsOf, which reads the guards above. An evaluation where one of them did is marked (looksOut), as are those it stands in up to the region looked at, and is of its own analysis alone. One that
 // looked and found nothing is kept: a guard only narrows, so what is true without it is true.
 //
-// A record holds what the body's evaluation wrote, and what it changed of the zone, the held and the lent; it is said in the new names by position, the texts being one. Those not asked for or made
+// A record holds what the body's evaluation wrote, and what it changed of the held and the lent (of the zone nothing that stays: a difference it learned of outside is of a body that looked out); it is said in the new names by position, the texts being one. Those not asked for or made
 // in an analysis are let go in the next.
 
 // PlantBodiesForgotten evaluates each body again in each analysis, as before (TestACarriedBodyIsTheOneEvaluated).
@@ -54,14 +54,13 @@ type bodyText struct {
 // carriedBody is an evaluation, everything in it by its position in the text: a value, a region, an inner loop. So it holds nothing of the analysis that made it, whose records and trees a pointer to its text or its loop
 // kept alive, 250 MB of the program of 2,700 lines; `keep` alone, the types and declarations the text says by their address, which must not be another's while the text is looked for.
 type carriedBody struct {
-	keep    []any
-	defs    []factNo
-	exit    carriedExit
-	trips   []tripRec // the inner loops', in order
-	halts   []haltRec
-	assumed []zoneDelta
-	held    []heldDelta
-	lent    []lentDelta
+	keep  []any
+	defs  []factNo
+	exit  carriedExit
+	trips []tripRec // the inner loops', in order
+	halts []haltRec
+	held  []heldDelta
+	lent  []lentDelta
 }
 
 // carriedExit is an exitFacts by position.
@@ -77,11 +76,6 @@ type exitAt struct {
 	args, param []factNo
 }
 
-type zoneDelta struct {
-	k   [2]int32
-	x   iv
-	has bool
-}
 type heldDelta struct {
 	v   int32
 	x   iv
@@ -440,7 +434,7 @@ func (a *intervals) carriedKey(t *bodyText, params []V) (bodyKey, bool) {
 }
 
 // keepBody is the evaluation just made, for the next analysis; nil where it changed what the text does not name.
-func (a *intervals) keepBody(info *bodyInfo, t *bodyText, rec *bodyRecord, assumed0 map[[2]V]iv, held0 map[V]iv, lent0 map[V][]fact) *carriedBody {
+func (a *intervals) keepBody(info *bodyInfo, t *bodyText, rec *bodyRecord, held0 map[V]iv, lent0 map[V][]fact) *carriedBody {
 	c := &carriedBody{keep: t.keep, defs: rec.defs, trips: make([]tripRec, len(info.inner)), halts: make([]haltRec, len(info.inner))}
 	for i, s := range info.inner {
 		c.trips[i], c.halts[i] = rec.trips[s], rec.halts[s]
@@ -473,18 +467,6 @@ func (a *intervals) keepBody(info *bodyInfo, t *bodyText, rec *bodyRecord, assum
 		n, ok := t.regNo[r]
 		named = named && ok
 		c.exit.at = append(c.exit.at, exitAt{n, facts(x[0]), facts(x[1])})
-	}
-	if rec.assumed != nil {
-		for k, x := range a.assumed {
-			if old, ok := assumed0[k]; !ok || old != x {
-				c.assumed = append(c.assumed, zoneDelta{[2]int32{no(k[0]), no(k[1])}, x, true})
-			}
-		}
-		for k := range assumed0 {
-			if _, ok := a.assumed[k]; !ok {
-				c.assumed = append(c.assumed, zoneDelta{k: [2]int32{no(k[0]), no(k[1])}})
-			}
-		}
 	}
 	if rec.held != nil {
 		for v, x := range a.held {
@@ -559,17 +541,6 @@ func (a *intervals) apply(c *carriedBody, info *bodyInfo, t *bodyText, lc *exitF
 		} else {
 			delete(a.halts, n)
 		}
-	}
-	for _, d := range c.assumed {
-		k := [2]V{at(d.k[0]), at(d.k[1])}
-		if !d.has {
-			delete(a.assumed, k)
-			continue
-		}
-		if a.assumed == nil {
-			a.assumed = map[[2]V]iv{}
-		}
-		a.assumed[k] = d.x
 	}
 	for _, d := range c.held {
 		if d.has {

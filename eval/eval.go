@@ -1915,7 +1915,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 			return f, as
 		}
 	}
-	modes := e.modes(g.Name, f)
+	modes := e.partsModes(f, len(t.Args), e.modes(g.Name, f))
 	as := make([]Val, len(t.Args))
 	refused := false
 	for i, a := range t.Args {
@@ -1947,6 +1947,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	if refused {
 		panic(already{})
 	}
+	as = e.parts(f, as)
 	e.apart(g.Name, as)
 	if p, ok := e.tg.Prims.Get(g.Name); ok && named && e.logic == nil {
 		e.readApart(g.Name, as)
@@ -2225,8 +2226,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 	case choice:
 		return e.branch(f.c, func() Val { return e.apply(f.a, as) }, func() Val { return e.apply(f.b, as) })
 	case clo:
+		as = e.parts(f, as)
 		if len(f.lam.Params) != len(as) {
-			e.refuse("a function of %d argument(s) is given %d", len(f.lam.Params), len(as))
+			e.refuse("a function of %d argument(s) is given %d", e.writtenArity(f), len(as))
 		}
 		if v, ok := e.step(f, as); ok {
 			return v

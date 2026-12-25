@@ -3,7 +3,13 @@ package core
 import "strconv"
 
 // FormsOf is D of a module's declarations as the forms the compiler reads.
-func FormsOf(decls []Decl) ([]Form, error) { return newDesugarer().forms(carryClaims(decls)) }
+func FormsOf(decls []Decl) ([]Form, error) {
+	decls, err := unpacked(carryClaims(decls))
+	if err != nil {
+		return nil, err
+	}
+	return newDesugarer().forms(decls)
+}
 
 // IntLiteral is the term a decimal integer is: an int64,
 // or past it Horner's form over 10¹⁵ (bigLiteral).

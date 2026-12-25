@@ -62,6 +62,9 @@ func ShowName(n string) string {
 			n = n[:i]
 		}
 	}
+	if a, b, ok := strings.Cut(n, PackMark); ok && a != "" { // a part of a parameter that was one record of functions
+		return Spell(a) + "." + b
+	}
 	if strings.HasPrefix(n, "#") {
 		if w, ok := processShown(n); ok {
 			return w
@@ -533,7 +536,11 @@ func showApp(t *Term, min int) string {
 			if n == ExistsName {
 				q = "∃"
 			}
-			return paren(q+" "+ShowName(args[1].Params[0])+" ∈ "+showAt(args[0], pCmp+1)+" : "+ShowTerm(args[1].Body()), pLowest, min)
+			over := showAt(args[0], pCmp+1)
+			if args[0].Kind == KName && isLangSpelling(args[0].Name) { // the language's set by its name, a program's of that name being none
+				over = args[0].Name
+			}
+			return paren(q+" "+ShowName(args[1].Params[0])+" ∈ "+over+" : "+ShowTerm(args[1].Body()), pLowest, min)
 		case n == MemberName && IsMember(t): // a separation inside a former (lift.go), as J writes it
 			return paren(showAt(args[1], pCmp+1)+" ∈ "+showMemberSet(args), pCmp, min)
 		case (n == ElemsName || n == "elems") && len(args) == 1: // the set of a table's elements, and what is in it

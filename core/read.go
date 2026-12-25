@@ -112,6 +112,8 @@ type Sig struct {
 	Derived bool
 	// WhereNo, ResultNo, EnsureNo and TakesNo are its claims' numbers, as the syntax gave them (claimno.go), 0 where it gave none.
 	WhereNo, ResultNo, EnsureNo, TakesNo int64
+	// Packs are the parameters written as one, a record of functions (packs.go).
+	Packs []Pack
 }
 
 // Stated is the postcondition the author wrote, the `ensure`.
@@ -449,6 +451,8 @@ func toForm(t *Term) (Form, error) {
 			(r.Kids[0].Name == "tuple" || r.Kids[0].Name == "array" || r.Kids[0].Name == "buffer" ||
 				r.Kids[0].Name == "map" || r.Kids[0].Name == "int"):
 			return Form{}, notAType(t.Kids[1].Name, r)
+		case holdsArrowTerm(r):
+			return Form{}, notAType(t.Kids[1].Name, r)
 		case r.Kind == KApp:
 			return Form{}, fmt.Errorf("sig %s: a result list is a tuple type — write (tuple A B …) "+
 				"(spec/data.md §10), got %s", t.Kids[1].Name, r)
@@ -460,6 +464,10 @@ func toForm(t *Term) (Form, error) {
 				rest.Kids[0].Name == "where" && len(rest.Kids) == 2 {
 				sig.Where = rest.Kids[1]
 				sig.Written = rest.Kids[1]
+				continue
+			}
+			if rest.Kind == KApp && rest.Kids[0].Kind == KName && rest.Kids[0].Name == PacksName {
+				sig.Packs = readPacks(rest)
 				continue
 			}
 			if rest.Kind == KApp && len(rest.Kids) == 2 && rest.Kids[0].Kind == KName && rest.Kids[0].Name == "receive" {
@@ -2089,6 +2097,10 @@ var PlantUnitNoClaim bool
 // are reversed is the empty set: no integer lies between them, so no value
 // inhabits it (book finding 25, where the message printed (int 9 0)).
 func notAType(name string, ty *Term) error {
+	if holdsArrowTerm(ty) { // PlantTheoryPlaceUnsaid
+		return fmt.Errorf("%s: a record of functions is the set of a definition's parameter alone, `fn f(m ∈ record { op ∈ fn(…) (S), … })`: functions are given while the program is "+
+			"compiled and are no value of the run, so none is in a table, in a place that is lent, in a variant or in what a definition answers (ADR 0298)", ShowName(name))
+	}
 	if ty.Kind == KApp && len(ty.Kids) == 3 && ty.Kids[0].Kind == KName && ty.Kids[0].Name == "int" {
 		lo, ok1 := EvalEndpoint(ty.Kids[1])
 		hi, ok2 := EvalEndpoint(ty.Kids[2])

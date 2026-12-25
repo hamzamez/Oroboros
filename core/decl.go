@@ -200,6 +200,9 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 	if c.Post != nil {
 		t.Kids = append(t.Kids, ensures(d, c))
 	}
+	if q := packsTerm(c); q != nil {
+		t.Kids = append(t.Kids, q)
+	}
 	if c.Takes != nil {
 		t.Kids = append(t.Kids, &Term{Kind: KApp, Kids: []*Term{Name("receive"), d.term(c.Takes)}})
 	}

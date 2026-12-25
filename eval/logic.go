@@ -26,6 +26,7 @@ type claimant struct {
 	elems []Val // the tables whose elements it speaks of as a set
 	args  []ir.V
 	n     int
+	cases int // how many more cases of the quantifier being run are staged, 0 where none is (quantified)
 	base  int // the places that were before the formula: what it may read and never write (ADR 0049)
 }
 
@@ -678,9 +679,59 @@ func (e *ev) quantified(name string, as []Val) Val {
 	if len(as) != 2 {
 		panic(undecided{"a quantifier of no body"})
 	}
-	if p, ok := e.each(name, as); ok {
+	if e.logic.cases > 0 { // within a quantifier run case by case
+		if p, ok := e.each(name, as); ok {
+			return prop{p}
+		}
+		return prop{e.quantifiedAt(name, as)}
+	}
+	run := func(cases int) (*ir.Prop, bool) {
+		e.logic.cases = cases
+		defer func() { e.logic.cases = 0 }()
+		return e.each(name, as)
+	}
+	// A FEW CASES ARE STAGED, each then known; more are arithmetic, the formula built once and its cases run compiled (ir.Closed); and what that does not say is staged as far as it goes,
+	// a table's reads or a definition of the logic's among them. PlantLawUncounted.
+	if p, ok := run(2048); ok {
 		return prop{p}
 	}
+	var p *ir.Prop
+	var no any // what has no formula, where something has none
+	func() {
+		defer func() {
+			if x := recover(); x != nil {
+				if _, ok := x.(undecided); !ok {
+					panic(x)
+				}
+				no = x
+			}
+		}()
+		p = e.quantifiedAt(name, as)
+	}()
+	if p != nil && !PlantLawUncounted {
+		if holds, known := ir.Closed(p); known && holds {
+			return prop{ir.True}
+		} else if known {
+			return prop{ir.False}
+		}
+	}
+	if PlantLawUncounted && p != nil {
+		return prop{p}
+	}
+	if q, ok := run(1 << 20); ok {
+		return prop{q}
+	}
+	if p == nil {
+		panic(no)
+	}
+	return prop{p}
+}
+
+// PlantLawUncounted leaves a law over a finite range to the prover's procedures, which have no product modulo a number (TestALawOverARangeIsItsCases).
+var PlantLawUncounted bool
+
+// quantifiedAt is the quantifier's formula at a variable.
+func (e *ev) quantifiedAt(name string, as []Val) *ir.Prop {
 	// ∀ u ∈ elems(t) : φ(u) IS ∀ k ∈ 0..len(t) - 1 : φ(t[k]), and ∃ alike, the quantifier along t : [0, n) → S, its image's: where it is owed. Where it is
 	// assumed, u ∈ elems(t) is a predicate of t and u with t's reads in it (isElement), which says no more: what is proven of every set that
 	// holds t's elements is proven of the least (ADR 0231)
@@ -693,14 +744,14 @@ func (e *ev) quantified(name string, as []Val) Val {
 			if name == core.ExistsName {
 				kind = ir.PExists
 			}
-			return prop{&ir.Prop{K: kind, X: k.x.X, Subs: []*ir.Prop{in, e.propOf(e.apply(as[1], []Val{k}))}}}
+			return &ir.Prop{K: kind, X: k.x.X, Subs: []*ir.Prop{in, e.propOf(e.apply(as[1], []Val{k}))}}
 		}
 		dom := ir.All(ir.Cmp("le", ir.Const(0), k.x), ir.Cmp("lt", k.x, e.termOf(e.length(t))))
 		kind := ir.PForall
 		if name == core.ExistsName {
 			kind = ir.PExists
 		}
-		return prop{&ir.Prop{K: kind, X: k.x.X, Subs: []*ir.Prop{dom, e.propOf(e.apply(as[1], []Val{e.elementAt(t, k)}))}}}
+		return &ir.Prop{K: kind, X: k.x.X, Subs: []*ir.Prop{dom, e.propOf(e.apply(as[1], []Val{e.elementAt(t, k)}))}}
 	}
 	e.logic.n++
 	x := fmt.Sprintf("x%d", e.logic.n)
@@ -711,7 +762,7 @@ func (e *ev) quantified(name string, as []Val) Val {
 	if name == core.ExistsName {
 		k = ir.PExists
 	}
-	return prop{&ir.Prop{K: k, X: x, Subs: []*ir.Prop{dom, body}}}
+	return &ir.Prop{K: k, X: x, Subs: []*ir.Prop{dom, body}}
 }
 
 // member is v ∈ S as a formula.
@@ -1092,6 +1143,10 @@ func (e *ev) each(name string, as []Val) (*ir.Prop, bool) {
 	}
 	all := name == core.ForallName
 	for k := lo.Int64(); k <= hi.Int64(); k++ {
+		if e.logic.cases == 1 { // no more cases are staged, and those around this one are none of them known
+			return nil, false
+		}
+		e.logic.cases--
 		p := e.propOf(e.apply(as[1], []Val{integer(k)}))
 		switch {
 		case p.K == ir.PTrue && !all:

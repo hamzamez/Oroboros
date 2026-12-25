@@ -1035,9 +1035,18 @@ func (p *Program) arrows(name string) func() {
 		for range sets {
 			pr.Args = append(pr.Args, "int")
 		}
+		owed := pure // each argument's set is a range, or ℤ, and so is owed where the function is applied (header)
 		for _, s := range sets {
 			_, of := core.ElemsOf(s) // a table's elements, whose arrow is of integers (the table's set says which)
 			ok = ok && (overInts(s) || of)
+			owed = owed && overInts(s) && !of
+		}
+		// ITS ANSWER IS IN THE ARROW'S SET, a fact as a host's declared result is: the ∀ of its codomain says so to the prover alone, and a table that keeps the
+		// answers, `b[i] := op(x, b[i])` with b ∈ Array(0..100), is asked it of the intervals. PlantArrowAnswerUnknown.
+		if ty := core.TypeTerm(res); owed && !PlantArrowAnswerUnknown {
+			if _, _, ranged := core.IntRangeBig(ty); ranged {
+				pr.Result = ty
+			}
 		}
 		if n := arrowName(q.Name); ok {
 			pr.Name = n
@@ -1055,6 +1064,9 @@ func (p *Program) arrows(name string) func() {
 		}
 	}
 }
+
+// PlantArrowAnswerUnknown leaves a function's answer any integer where the definition is proven, but in a claim (TestATableKeepsAFunctionsAnswers).
+var PlantArrowAnswerUnknown bool
 
 // PlantArrowUnscoped binds a definition's functions over those of the definition whose proof it is met in, and unbinds both (TestAFunctionsNameIsItsDefinitions).
 var PlantArrowUnscoped bool

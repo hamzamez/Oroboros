@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 const arrowLaws = "    where (∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == -c(v, u)) &&\n" +
@@ -77,7 +78,7 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 		// and a fact over c is shown as the program writes it (shownApps)
 		{"without the laws", strings.Replace(max3Src, arrowLaws, "", 1), "known: assumed -c(m, z) <= 0|does not establish its `ensure`, c(r, x) >= 0"},
 		{"outside the codomain", strings.Replace(codomainSrc, "fn(u) { u % 10 }", "fn(u) { u }", 1), "twice requires ∀ u"},
-		{"a codomain over Int", strings.Replace(codomainSrc, "fn(u ∈ Nat)", "fn(u ∈ Int)", 1), "twice requires ∀ u ∈ `Int`"},
+		{"a codomain over Int", strings.Replace(codomainSrc, "fn(u ∈ Nat)", "fn(u ∈ Int)", 1), "twice requires ∀ u ∈ Int"},
 	}
 	for _, c := range refused {
 		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, c.says) {
@@ -96,6 +97,9 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 	if out, err := runOn(t, pickSrc, "go"); err != nil || out != "7" {
 		t.Errorf("a claim over an impure arrow: %q, %v; want 7", out, err)
 	}
+	// the codomain is known twice, as a sentence of the `where` and as its applications' range (ADR 0298): the fault is the first's
+	eval.PlantArrowAnswerUnknown = true
+	defer func() { eval.PlantArrowAnswerUnknown = false }()
 	for _, f := range []struct {
 		name string
 		on   *bool

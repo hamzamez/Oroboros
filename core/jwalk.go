@@ -272,6 +272,11 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 		if x, ok := m[t.Name]; ok {
 			return x, true
 		}
+		if i := strings.Index(t.Name, "."); i > 0 { // a projection of a name put in: the part, or the projection of the part
+			if x, ok := m[t.Name[:i]]; ok {
+				return partOf(x, t.Name[i+1:]), true
+			}
+		}
 		return t, true
 	case *Lit:
 		return t, true
@@ -327,6 +332,30 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 		return &Not{X: x}, ok
 	}
 	return nil, false
+}
+
+// partOf is the part of x a projection's labels say, `op` or `a.op`: x's own where x is a record as written, or else its name's.
+func partOf(x Expr, labels string) Expr {
+	l, rest, more := strings.Cut(labels, ".")
+	if a, ok := x.(*Apply); ok {
+		if v, isVar := a.Fn.(*Var); isVar && v.Name == RecName {
+			for i, k := range strings.Fields(a.Args[0].(*Lit).T.Str) {
+				if k == l && more {
+					return partOf(a.Args[i+1], rest)
+				} else if k == l {
+					return a.Args[i+1]
+				}
+			}
+		}
+	}
+	if v, ok := x.(*Var); ok {
+		return &Var{Name: v.Name + "." + labels}
+	}
+	y := recordProjection(x, l)
+	if more {
+		return partOf(y, rest)
+	}
+	return y
 }
 
 func renameBinds(bs []LetBind, m map[string]string) ([]LetBind, map[string]string) {

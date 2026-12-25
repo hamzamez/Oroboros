@@ -699,6 +699,17 @@ func (e *ev) what(p *ir.Prop, args []ir.V) string {
 // PlantPromiseWhole gives a promise whole or not at all (TestASortIsOfALiteralTable).
 var PlantPromiseWhole bool
 
+// atWith is what a condition's names are at a call, where any is said, and atColon the same after a refusal's words.
+func atWith(at []string) string  { return listed(", with ", at) }
+func atColon(at []string) string { return listed(": ", at) }
+
+func listed(before string, at []string) string {
+	if len(at) == 0 {
+		return ""
+	}
+	return before + strings.Join(at, ", ")
+}
+
 // holds owes or assumes a condition at arguments.
 func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	defer func(was bool) { e.assuming = was }(e.assuming)
@@ -821,27 +832,23 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 		if c.src != nil && !PlantFalseUnsaid {
 			var at []string
 			for i, n := range c.ns {
-				if i < len(as) && core.Occurs(c.src, n) {
-					at = append(at, c.nameOf(n)+" = "+e.showVal(as[i]))
+				if i < len(as) && core.Occurs(c.src, n) && e.sortOf(as[i]) != "function" { // a function is not said, the instance saying what it did
+					at = append(at, core.ShowName(c.nameOf(n))+" = "+e.showVal(as[i]))
 				}
 			}
 			if strings.HasSuffix(c.key, "#where") {
 				// THE INSTANCE THAT IS FALSE: a conjunct, and in a ∀ over a range its first false instance, a witness of ¬∀
 				// (finitely many where the range's ends are known), said by its parameters (the old compiler's words)
 				if inst := e.falseInstance(c.src, c.ns, as, 0); inst != nil && !PlantInstanceUnsaid {
-					with := ""
-					if len(at) > 0 {
-						with = ", with " + strings.Join(at, ", ")
-					}
 					e.refuse("%s's `where` is false at a call: %s requires %s, which is false%s", core.ShowName(of), core.ShowName(of),
-						core.ShowTerm(inst), with) // by its parameters' names, and what they are here
+						core.ShowTerm(inst), atWith(at)) // by its parameters' names, and what they are here
 				}
-				e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold, with %s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+				e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold%s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), atWith(at))
 			}
 			if strings.HasSuffix(c.key, "#ensure") { // an `ensure` false where it is decided: the body's, by its kind
-				e.refuse("%s: the body does not establish its `ensure`, %s, which is false here: %s", core.ShowName(of), c.shown(), strings.Join(at, ", "))
+				e.refuse("%s: the body does not establish its `ensure`, %s, which is false here%s", core.ShowName(of), c.shown(), atColon(at))
 			}
-			e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+			e.refuse("%s requires %s, which is false here%s", core.ShowName(of), core.ShowTerm(c.src), atColon(at))
 		}
 		e.refuse("%s requires what does not hold here", core.ShowName(of))
 	}

@@ -83,7 +83,13 @@ func (p *parser) recordFormer() (Expr, error) {
 				"a value, its graph", first["∈"], first[":"])
 		}
 		kind = k
-		e, err := p.expr()
+		var e Expr
+		var err error
+		if k == "∈" && p.is("fn") && p.peekN(1).text == "(" {
+			e, err = p.arrowSet() // a function's set, a theory's operation (packs.go)
+		} else {
+			e, err = p.expr()
+		}
 		if err != nil {
 			p.close()
 			return nil, err

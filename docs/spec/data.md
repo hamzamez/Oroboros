@@ -228,6 +228,10 @@ member's name. An array written of such records is one of D's. It is the argumen
 
 Wherever a tuple may (§3.3).
 
+**A record with functions among its labels is the set of a definition's parameter alone** ([ADR 0298](../decisions/0298-a-record-of-functions-with-laws-is-a-parameters-set.md)), and its laws are a separation over it: `set Monoid(S) = set { m ∈ record { unit ∈ S,
+op ∈ fn(a ∈ S, b ∈ S) (S) pure } : … }`, `fn combine(t ∈ Array(Int), m ∈ Monoid(Int)) (Int)`. By currying it is one parameter a label, `m.unit` and `m.op`, and its laws the header's `where`: known in the body, owed at each call. A function is given while the
+program is compiled and is no value of the run, so in a result, a table, a variant or a lent place such a set is refused.
+
 ### 4.6 The zero
 
 `zero(T)` is the record whose every component is its set's zero:

@@ -184,6 +184,8 @@ type Claim struct {
 	// No is the number of its first claim, 0 where none was given (claimno.go), and lent how many of its parameters, the first, are a lifted λ's context's.
 	No   int64
 	lent int
+	// packs are the parameters that were one record of functions (packs.go).
+	packs []Pack
 	// ResultModes are the result binder's usage, one per component of a tuple
 	// result or one for a single result, and empty when none is written: a
 	// write-borrow hands its buffer back as a linear component (ADR 0050,

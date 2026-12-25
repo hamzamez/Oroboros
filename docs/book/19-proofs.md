@@ -165,7 +165,7 @@ export fn main() { io.print_int(if leap(2024) { 1 } else { 0 }) }
 
 <!-- gen go docs/book/code/claims/no-leap.oro -->
 ```
-oro: leap, line 6: the body does not establish its `ensure`, r ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)
+oro: leap, line 6: the body does not establish its `ensure`, r ⇔ (∃ k ∈ Int : y == 4 * k) && !(∃ k ∈ Int : y == 200 * k) || (∃ k ∈ Int : y == 400 * k)
 ```
 
 The year that shows the mistake is 1900: 100 divides it and 200 does not, so the body says "not a
@@ -1004,7 +1004,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger-call.oro -->
 ```
-oro: main, line 12: larger's `where` is false at a call: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u), which does not hold
+oro: main, line 12: larger's `where` is false at a call: larger requires ∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 The call also owes `pure`: a λ that writes a cell, or prints, is refused there, since its two answers
@@ -1186,6 +1186,61 @@ invariants and assertions do. A table only the claims read is the logic's, and t
 prints, so once every claim is decided the compiler takes the table out with what wrote it, and
 the Go it prints is the sort without its proof: two tables, and no trace of `rs`. (A sort promises
 more than order, that nothing is lost. Saying that takes a way to *count*, and chapter 20 has it.)
+
+### A record of functions, with its laws
+
+Some laws are about more than one thing. Adding up a table needs an operation and a place to start, and the two belong together: 0 changes nothing when it is added, 1 changes nothing when it is multiplied by. A
+value and an operation with those laws, and with the grouping of the operands free, are a *monoid*. It is a record, and its set is a separation over records:
+
+<!-- file docs/book/code/claims/monoid.oro -->
+```oro
+use io
+
+set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+
+fn combine(t ∈ Array(Int), m ∈ Monoid(Int)) (Int) {
+    loop i = 0, a = m.unit { i == len(t) -> a; else -> again(i + 1, m.op(a, t[i])) }
+}
+
+fn regrouped(x ∈ Int, y ∈ Int, z ∈ Int, m ∈ Monoid(Int)) (r ∈ Int)
+    ensure r == m.op(x, m.op(y, z))
+{
+    m.op(m.op(x, y), z)
+}
+
+sum = record { unit : 0, op : fn(a, b) { a + b } }
+product = record { unit : 1, op : fn(a, b) { a * b } }
+
+export fn main() {
+    io.print_int(combine(array { 3, 4, 5 }, sum))
+    io.print_int(combine(array { 3, 4, 5 }, product))
+    io.print_int(regrouped(1, 2, 3, sum))
+}
+```
+
+<!-- run go docs/book/code/claims/monoid.oro -->
+```
+12
+60
+6
+```
+
+`regrouped` is proven from the law of grouping, once, for every monoid. A call owes the laws of the record it gives. Start the product at 0, and every total would be 0; the call that would answer it is refused:
+
+<!-- part docs/book/code/claims/no-monoid.oro -->
+```oro
+product = record { unit : 0, op : fn(a, b) { a * b } }
+```
+
+<!-- gen go docs/book/code/claims/no-monoid.oro -->
+```
+oro: main, line 22: combine's `where` is false at a call: combine requires ∀ a ∈ Int : m.op(m.unit, a) == a && m.op(a, m.unit) == a, which does not hold
+```
+
+Such a record is given to a definition and is nothing more: it is no value of the running program, so it goes in no table and no definition gives one back. Nothing is paid for it either. Where the table is
+known only while the program runs, the Go that `combine` becomes is a loop with an addition in it, and no record, no function and no call.
 
 ---
 
@@ -1470,7 +1525,7 @@ export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/claims/no-every.oro -checked -->
 ```
-oro: f, line 2: an `assert` does not follow at its point: ∀ k ∈ `Int` : k * a != k * b + 1, and -checked cannot run it: it is of every integer, or of a set without end
+oro: f, line 2: an `assert` does not follow at its point: ∀ k ∈ Int : k * a != k * b + 1, and -checked cannot run it: it is of every integer, or of a set without end
 ```
 
 Arithmetic is tested the same way. Where a value must be held in a word, as an argument of Go's own
@@ -1809,7 +1864,8 @@ a named set of functions, an order read through its rank, and what a sort owes
 [0181](../decisions/0181-a-sort-owes-its-comparators-law-over-its-elements.md),
 [0177](../decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md)); a square
 is one number twice ([0110](../decisions/0110-a-square-is-the-products-quadratic-form-by-polarization.md));
-own decision procedures and no external prover, with what that gives up
+a record of functions with its laws
+([0298](../decisions/0298-a-record-of-functions-with-laws-is-a-parameters-set.md)); own decision procedures and no external prover, with what that gives up
 ([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md)); a claim not proven is run where it can
 be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)); a set with a
 property inside another, and a set by its elements' formula

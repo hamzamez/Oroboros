@@ -490,7 +490,8 @@ range       ::= expr ".." expr | expr ".." | ".." expr          an end omitted i
   TLA+'s; ADR 0079), `∅` or `\emptyset` (the empty set; a function into it never returns, ADR 0090),
   a former, the set operators `∪ ∩ ∖ ×`,
   a set-valued application (`result.Result(FileInfo, error)`, `elems(x)`), or an arrow (§2.4); a
-  separation may range over an arrow, `set { c ∈ fn(u ∈ S, v ∈ S) (Int) pure : φ }` (ADR 0180).
+  separation may range over an arrow, `set { c ∈ fn(u ∈ S, v ∈ S) (Int) pure : φ }` (ADR 0180), and a record set
+  may have an arrow at a label, as a definition's parameter's set (ADR 0298, data.md §4.5).
 - **A former always has its keyword**, and braces with none are a block (ADR 0065 item 4):
   `array { 2, 3, 5 }` a table's graph; `array { e : k ∈ 0..n-1 }` a table by a rule, the ordered image;
   `set { x ∈ S : φ }` separation, `set { e : x ∈ S }` replacement, by the binder's place (ADR 0061);

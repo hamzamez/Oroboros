@@ -39,7 +39,7 @@ The probe (`sort.by(t ∈ Array(Int), c ∈ order.Preorder(Int))`, every caller 
 |---|---|---|---|
 | book `by-digit` | `x % 10 - y % 10` | accepted, (A) and (T) proven over ℤ | 2 s |
 | differential `sort-by` | `x % 10 - y % 10` | accepted | < 1 s |
-| `freq`, first sort | `wcmp(src, sp, u, v)`, a loop | refused: "sort.by requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : loop …" | 4 s |
+| `freq`, first sort | `wcmp(src, sp, u, v)`, a loop | refused: "sort.by requires ∀ u ∈ Int : ∀ v ∈ Int : loop …" | 4 s |
 | `freq`, second sort | `dcount(dt, v) - dcount(dt, u)` | not reached | |
 
 Two causes for freq, and either refuses it: the law over **every integer**, where `wcmp` reads

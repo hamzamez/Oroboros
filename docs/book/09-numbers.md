@@ -1792,7 +1792,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/floats/no-single.oro -->
 ```
-oro: main, line 8: show's parameter x is declared in float(2, 24, -126, 127), and is given an integer literal
+oro: main, line 8: show's parameter x is declared in float(2, 24, -126, 127), and 16777217.0 is not in it
 ```
 
 Refused. 16,777,217 is a number, and it is not one of *those* numbers. C takes this call and

@@ -2018,6 +2018,14 @@ func (e *ev) pointwiseBy(x rule, b Val, eq func(p, q Val) Val) Val {
 	}, func() Val { return boolean(false) })
 }
 
+// foldBits is how long a number the compiler multiplies out: past it the operation is the program's, as a shift or a power past its own bound is. A constant squared forty times has more digits than a machine holds,
+// and the compiler had set out to write them. PlantFoldUnbounded has no such bound (TestAConstantTooLongIsTheProgramsToMake).
+const foldBits = 1 << 18
+
+var PlantFoldUnbounded bool
+
+func foldable(bits int) bool { return bits <= foldBits || PlantFoldUnbounded }
+
 // fold is an operation of the language at constants, exactly (ADR 0156).
 func fold(name string, as []Val) (Val, bool) {
 	if len(as) != 2 {
@@ -2038,6 +2046,9 @@ func fold(name string, as []Val) (Val, bool) {
 	case "-":
 		z.Sub(x, y)
 	case "*":
+		if !foldable(x.BitLen() + y.BitLen()) {
+			return nil, false
+		}
 		z.Mul(x, y)
 	case "/", "%", "mod":
 		if y.Sign() == 0 {
@@ -2067,7 +2078,7 @@ func fold(name string, as []Val) (Val, bool) {
 			z.Rsh(x, uint(y.Int64()))
 		}
 	case "^":
-		if y.Sign() < 0 || y.Cmp(big.NewInt(1<<14)) > 0 {
+		if y.Sign() < 0 || y.Cmp(big.NewInt(1<<14)) > 0 || !foldable(x.BitLen()*int(y.Int64())) {
 			return nil, false
 		}
 		z.Exp(x, y, nil)

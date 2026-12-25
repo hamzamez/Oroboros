@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -48,6 +49,7 @@ type outcome struct {
 	Hash    string   // hex SHA-256 of the emitted text; "" when refused
 	Lines   []string // everything the compiler printed on stderr, normalised
 	Died    bool     // the compiler ended without an answer (died): no outcome of the program
+	Stopped bool     // and it was stopped, having taken compileLimit
 
 	// What the compile COST, which is not part of an outcome: outcomes.txt must
 	// be byte-identical across runs, and a time never is. See compiletime.go.
@@ -199,7 +201,7 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	outs := pool(jobs)
 	// A COMPILE THAT DIED IS NO REFUSAL (sweepdied-2026-12-22): killed for want of memory it says nothing of the program. Asked again alone, and one that dies twice is said to have, kept by no memo.
 	for i, o := range outs {
-		if !o.Died {
+		if !o.Died || o.Stopped { // one that never ends is not asked again
 			continue
 		}
 		j, files := jobs[i], c.runFiles(dir, jobs[i].source, jobs[i].target)
@@ -226,8 +228,10 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	}
 	args = append(args, "-ir", filepath.Join(irDir(c.work), irName(source, target)))
 	args = append(args, "-claims", filepath.Join(claimsDir(c.work), emittedName(source, target)+".claims"))
-	cmd := exec.Command(gen, genArgs(source, target, file, args...)...)
-	cmd.Dir = c.root
+	ctx, cancel := context.WithTimeout(context.Background(), compileLimit)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, gen, genArgs(source, target, file, args...)...)
+	cmd.Dir, cmd.WaitDelay = c.root, time.Second
 	cmd.Env = sweepEnv(c.timing)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
@@ -240,7 +244,8 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	o.Lines = normalise(stderr.String(), c.root, dir)
 	if err != nil {
 		_ = os.Remove(file)
-		o.Died = died(cmd.ProcessState)
+		o.Stopped = ctx.Err() != nil && !PlantStoppedIsRefused
+		o.Died = o.Stopped || died(cmd.ProcessState)
 		return o
 	}
 	text, rerr := os.ReadFile(file)
@@ -251,6 +256,29 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	sum := sha256.Sum256(text)
 	o.Emitted, o.Hash = true, hex.EncodeToString(sum[:])
 	return o
+}
+
+// compileLimit is how long one compile of the sweep may take: the longest takes a tenth of it. One that never ends had held a check for 37 minutes, and nothing said so (2026-12-25).
+// PlantStoppedIsRefused reads one that was stopped by its exit code, which is a refusal's on Windows (TestACompileThatNeverEndsIsStopped).
+var compileLimit = 10 * time.Minute
+
+var PlantStoppedIsRefused bool
+
+// silent names the runs whose compiler gave no answer: no baseline is made of them, whoever accepts it.
+func silent(outs []outcome) error {
+	var said []string
+	for _, o := range outs {
+		switch {
+		case o.Stopped:
+			said = append(said, fmt.Sprintf("%s: not done in %s, and stopped", o.key(), compileLimit))
+		case o.Died:
+			said = append(said, o.key()+": the compiler died twice")
+		}
+	}
+	if len(said) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%d compile(s) gave no answer:\n%s", len(said), strings.Join(said, "\n"))
 }
 
 // died reports that the compiler ended without an answer: it was not started, or its exit code is neither 0, compiled, nor 1, refused; Go's runtime ends with 2 when it panics or finds no memory.
@@ -480,6 +508,9 @@ func (c *checker) emission() result {
 		summary += fmt.Sprintf(" (%d of the runs read from the sweep's memo, their inputs unchanged)", c.sweepHits)
 	}
 	c.summary = summary
+	if err := silent(outs); err != nil {
+		return result{status: fail, detail: err.Error()}
+	}
 
 	// COMPILE TIME, before the outcomes: it has to leave c.times set for -accept
 	// whether or not an outcomes baseline exists yet.

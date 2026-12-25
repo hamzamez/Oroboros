@@ -430,6 +430,11 @@ func (r *hostRun) region(b *Region) hostExit {
 		for i := range b.Stmts {
 			r.step()
 			r.stmt(b, i)
+			for _, v := range b.Stmts[i].Res { // and what it made, by its words
+				if x := r.env[v].i; x != nil && !PlantNumbersCostNothing {
+					r.left -= x.BitLen() / 64
+				}
+			}
 		}
 		if b.T != TBranch {
 			out := hostExit{t: b.T}

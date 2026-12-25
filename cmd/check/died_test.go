@@ -3,7 +3,9 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -36,6 +38,9 @@ func TestACompileThatDiedIsNoRefusal(t *testing.T) {
 	if o := c.compile(filepath.Join(dir, "nothing.exe"), dir, "examples/a.oro", "go", false); !o.Died || kept(o) {
 		t.Errorf("never started: %+v, kept %v", o, kept(o))
 	}
+	if err := silent([]outcome{{Source: "a", Target: "go"}, {Source: "b", Target: "go", Died: true}}); err == nil || !strings.Contains(err.Error(), "b go") || strings.Contains(err.Error(), "a go") {
+		t.Errorf("one of two compiles died: %v", err)
+	}
 	if !planted.Due(t) {
 		return
 	}
@@ -43,5 +48,34 @@ func TestACompileThatDiedIsNoRefusal(t *testing.T) {
 	defer func() { PlantDiedIsRefused = false }()
 	if o := ends("2"); o.Died || !kept(o) {
 		t.Errorf("PlantDiedIsRefused: %+v, kept %v; the plant unseen", o, kept(o))
+	}
+}
+
+// A COMPILE THAT NEVER ENDS IS STOPPED, and is no refusal, though what Windows stops ends with a refusal's code.
+func TestACompileThatNeverEndsIsStopped(t *testing.T) {
+	dir := t.TempDir()
+	c := &checker{root: dir, work: dir}
+	gen := filepath.Join(dir, "never.bat")
+	if err := os.WriteFile(gen, []byte("@echo off\r\n:a\r\ngoto a\r\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	was := compileLimit
+	defer func() { compileLimit = was }()
+	compileLimit = time.Second
+	start := time.Now()
+	o := c.compile(gen, dir, "examples/a.oro", "go", false)
+	if took := time.Since(start); !o.Stopped || !o.Died || took > 20*time.Second {
+		t.Errorf("after %s: %+v, want it stopped", took, o)
+	}
+	if err := silent([]outcome{o}); err == nil || !strings.Contains(err.Error(), "examples/a.oro go: not done in 1s") {
+		t.Errorf("it is said to be %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantStoppedIsRefused = true
+	defer func() { PlantStoppedIsRefused = false }()
+	if o := c.compile(gen, dir, "examples/a.oro", "go", false); o.Died {
+		t.Errorf("PlantStoppedIsRefused is not seen: %+v", o)
 	}
 }

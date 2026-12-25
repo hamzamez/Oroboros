@@ -131,11 +131,19 @@ func runFunc(f *Func, args []cval) (map[V]*obs, error) {
 	return in.seen, err
 }
 
+// PlantNumbersCostNothing has a run count its steps alone, whatever the numbers they make: one that squares doubles its digits each round, and never ends (TestARunCountsTheDigitsItMakes).
+var PlantNumbersCostNothing bool
+
 func (in *interp) bind(v V, x cval) {
 	if in.held != nil {
 		x = in.held(v, x)
 	}
 	in.env[v] = x
+	if x.i != nil && !PlantNumbersCostNothing { // a step costs what it makes, as a table's store does: a number of eight words is a step
+		if in.steps += x.i.BitLen() / 512; in.steps > in.limit() {
+			panic(fmt.Errorf("step budget"))
+		}
+	}
 	if in.quiet { // a run for its values alone (closed.go)
 		return
 	}

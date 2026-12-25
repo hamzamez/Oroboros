@@ -94,7 +94,7 @@ back edge changes is not a variable: conditional constant propagation (Wegman an
 **A loop whose state stays static is run** (ADR 0217). Where s₀ and every location in scope are static, the body is evaluated at s₀, and where the round
 makes no statement (a claim decided true is none), takes one edge and leaves the state static, at the state it reaches, again: the loop's value is the
 value of the exit its run reaches, Fᵏ(s₀) for the round F. The run is the proof that the loop ends from s₀; a run that does not reach an exit within
-the fuel (4,096 rounds, the compile's budget), or a round that does otherwise, and the loop is found by the rounds above. Its invariant is decided at
+the fuel (4,096 rounds, the compile's budget, no product or power past 2¹⁸ bits, which is the program's to make), or a round that does otherwise, and the loop is found by the rounds above. Its invariant is decided at
 each state the run reaches, and a round refused is the loop's to decide as code; under `-checked` every loop is code, its trap the run's.
 
 ## 5. Claims

@@ -45,16 +45,17 @@ fn pcm(x ∈ js.number) (-32767..32767) {
 fn byte(n ∈ Int, k ∈ 0..3) (0..255) { (n >> (8 * k)) & 255 }
 
 // the file: its head's three texts and five numbers, and the samples
-fn wav(s ∈ Array(js.number)) (Array(0..255)) where len(s) <= 2^20 {
+fn wav(s ∈ Array(js.number)) (r ∈ Array(0..255)) where len(s) <= 2^20 ensure r ↦ _ {
     n = len(s)
     head = array { 0x46464952, 36 + 2 * n, 0x45564157, 0x20746D66, 16, 0x00010001, rate, 2 * rate, 0x00100002, 0x61746164, 2 * n }
     array { if k < 44 { byte(head[k / 4], k % 4) } else { byte(pcm(s[(k - 44) / 2]), k % 2) } : k ∈ 0..44 + 2 * n - 1 }
 }
 
 fn offer(s ∈ Array(js.number)) () where len(s) <= 2^20 {
+    bytes = wav(s) // first: the samples are the browser's, which may change them at any call
     kind = BlobPropertyBag.new()
     BlobPropertyBag.set_type(kind, "audio/wav")
-    file = URL.createObjectURL(Blob.new(array { wav(s) }, kind))
+    file = URL.createObjectURL(Blob.new(array { bytes }, kind))
     case document.getElementById("play") {
         'none -> ()
         'some(e) -> case `browser.as`(browser.HTMLMediaElement)(e) { 'none -> (); 'some(p) -> HTMLMediaElement.set_src(p, file) }

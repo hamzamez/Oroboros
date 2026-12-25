@@ -22,7 +22,7 @@ func TestATestThatSetsRunsInNoWideGroup(t *testing.T) {
 	times := map[testKey]float64{{p, "TestA"}: 10, {p, "TestB"}: 10, {p, "TestC"}: 10, {p, "TestD"}: 10}
 	wrong := func() (bad []string) {
 		in := map[string]int{}
-		for _, g := range plan(listed, times, 4, nil, widened(root, listed)) {
+		for _, g := range plan(listed, times, 4, nil, widened(root, listed), nil) {
 			for _, n := range g.tests {
 				in[n]++
 				if (g.wide > 0) != (n == "TestA" || n == "TestB") {

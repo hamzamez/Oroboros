@@ -13,13 +13,21 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
+
+	"github.com/hamzamez/oroboros/core"
 )
 
 // WHICH FILE HAS WHICH MODULE IS KEPT ONCE A MACHINE (declpart-2026-12-24). A program names four modules of Win32, and to know that the other 385 files hold none of them each was opened and read. A file's modules are a function of its text, and its text of its size and its time of writing, as everywhere here
 // (fragmentText, loadKey): they are written down beside the stored instances, and the files are only listed.
 
-// partIndex is the modules of each file of some folders, as it was last read.
+//
+// ONE FILE A FOLDER OF TARGETS (testreads-2026-12-25). An index was kept for each list of folders a load names, and a program's own folder is the first of them: a test writes its program in a folder of its own, so each compile of a test read the 178 files of Go again and wrote down one more index that nobody
+// would read, 150,672 of them, some 4 GB. What a file holds is a function of the file, whatever stands beside it: the index is of the folder its files lie in, and a program's folder, which has few, has none.
+
+// partIndex is the modules of each file of a folder of targets, as it was last read.
 type partIndex struct {
+	dir  string // the folder, as the load names it
 	file string // "" where nothing is stored
 	at   map[fileAt]string
 	seen map[fileAt]string // this load's
@@ -32,24 +40,37 @@ var partIndexes sync.Map
 // PlantIndexOldTime reads the modules a file had whatever became of it since (TestTheIndexOfModulesIsOfTheFilesAsTheyAre).
 var PlantIndexOldTime bool
 
-func indexOf(dirs []string) *partIndex {
-	ix := &partIndex{at: map[fileAt]string{}, seen: map[fileAt]string{}}
+// PlantIndexOfEveryFolder keeps an index of a program's folder too (TestTheIndexIsOfTheTargetsFolder).
+var PlantIndexOfEveryFolder bool
+
+// indexedFrom is how many files a folder has for its index to be kept: fewer are read as fast as it is.
+const indexedFrom = 16
+
+// indexKept is how long an index that no load read stays: a worktree's, which is gone. PlantIndexesKept keeps each (TestAnIndexNobodyReadsGoes).
+const indexKept = 7 * 24 * time.Hour
+
+var PlantIndexesKept bool
+
+func indexOf(dir string) *partIndex {
+	ix := &partIndex{dir: dir, at: map[fileAt]string{}, seen: map[fileAt]string{}}
 	root := storeDir()
-	if root == "" {
+	abs, err := filepath.Abs(dir)
+	if root == "" || err != nil {
 		return ix
 	}
-	h := sha256.New()
-	for _, d := range dirs {
-		if a, err := filepath.Abs(d); err == nil && d != "" {
-			fmt.Fprintf(h, "%s\x00", a)
-		}
-	}
-	ix.file = filepath.Join(root, "modules", fmt.Sprintf("%x", h.Sum(nil)[:12]))
+	ix.file = filepath.Join(root, "parts", fmt.Sprintf("%x", sha256.Sum256([]byte(abs)))[:24])
 	if m, ok := partIndexes.Load(ix.file); ok {
 		ix.at = m.(map[fileAt]string)
 		return ix
 	}
-	b, _ := os.ReadFile(ix.file)
+	b, err := os.ReadFile(ix.file)
+	if err != nil {
+		return ix
+	}
+	if st, err := os.Stat(ix.file); err == nil && time.Since(st.ModTime()) > 24*time.Hour { // read still: its age is since it was last, to the day
+		now := time.Now()
+		_ = os.Chtimes(ix.file, now, now)
+	}
 	for l := range bytes.Lines(b) {
 		f := strings.Split(strings.TrimSuffix(string(l), "\n"), "\t")
 		if len(f) != 4 || strings.Count(f[3], ";") != 4 { // as it was written before it said who takes a kind, what an axiom says of another module's set, what a value is got out of, or which module is a product's
@@ -59,6 +80,7 @@ func indexOf(dirs []string) *partIndex {
 		when, _ := strconv.ParseInt(f[2], 10, 64)
 		ix.at[fileAt{f[0], size, when}] = f[3]
 	}
+	partIndexes.Store(ix.file, ix.at)
 	return ix
 }
 
@@ -80,12 +102,15 @@ func storeDir() string {
 // modules are the modules of the file p where it is a file of modules alone; else none, and its text where it was read.
 func (ix *partIndex) modules(p string, e fs.DirEntry) (ms []string, takers []taker, text string) {
 	k := fileAt{path: p}
+	if rel, err := filepath.Rel(ix.dir, p); err == nil {
+		k.path = filepath.ToSlash(rel)
+	}
 	if i, err := e.Info(); err == nil && !PlantIndexOldTime {
 		k.size, k.when = i.Size(), i.ModTime().UnixNano()
 	}
 	m, ok := ix.at[k]
 	if !ok {
-		b, err := os.ReadFile(p)
+		b, err := core.ReadListed(p)
 		if err != nil {
 			return nil, nil, ""
 		}
@@ -247,12 +272,12 @@ func (ix *partIndex) save() {
 	}
 	for k, m := range ix.at { // another target's of the same folders
 		if _, ok := ix.seen[k]; !ok {
-			if i, err := os.Stat(k.path); err == nil && i.Size() == k.size && i.ModTime().UnixNano() == k.when {
+			if i, err := os.Stat(filepath.Join(ix.dir, filepath.FromSlash(k.path))); err == nil && i.Size() == k.size && i.ModTime().UnixNano() == k.when {
 				ix.seen[k] = m
 			}
 		}
 	}
-	if ix.file == "" {
+	if ix.file == "" || len(ix.seen) < indexedFrom && !PlantIndexOfEveryFolder {
 		return
 	}
 	partIndexes.Store(ix.file, ix.seen)
@@ -263,6 +288,7 @@ func (ix *partIndex) save() {
 	if os.MkdirAll(filepath.Dir(ix.file), 0o755) != nil {
 		return
 	}
+	trimIndexes(filepath.Dir(filepath.Dir(ix.file)), 200)
 	t, err := os.CreateTemp(filepath.Dir(ix.file), "new")
 	if err != nil {
 		return
@@ -271,4 +297,47 @@ func (ix *partIndex) save() {
 	if t.Close() != nil || os.Rename(t.Name(), ix.file) != nil {
 		os.Remove(t.Name())
 	}
+}
+
+// trimIndexes takes out of the store the indexes nobody read for indexKept, and at most so many of those kept as they were before, one for each list of folders, which nothing reads: a compile takes a few at a time, and the check, which has the time, all (TrimIndexes).
+func trimIndexes(store string, most int) (gone int) {
+	if PlantIndexesKept {
+		return 0
+	}
+	if es, err := os.ReadDir(filepath.Join(store, "parts")); err == nil {
+		for _, e := range es {
+			if i, err := e.Info(); err == nil && time.Since(i.ModTime()) > indexKept && os.Remove(filepath.Join(store, "parts", e.Name())) == nil {
+				gone++
+			}
+		}
+	}
+	old := filepath.Join(store, "modules")
+	d, err := os.Open(old)
+	if err != nil {
+		return gone
+	}
+	for left := most; left > 0; {
+		names, err := d.Readdirnames(min(left, 1000))
+		for _, n := range names {
+			if os.Remove(filepath.Join(old, n)) == nil {
+				gone++
+			}
+		}
+		left -= len(names)
+		if err != nil { // no more
+			d.Close()
+			_ = os.Remove(old) // if it is empty
+			return gone
+		}
+	}
+	d.Close()
+	return gone
+}
+
+// TrimIndexes is the whole of it, for one who can wait, a minute the first time: how many files went.
+func TrimIndexes() int {
+	if s := storeDir(); s != "" {
+		return trimIndexes(s, 1<<30)
+	}
+	return 0
 }

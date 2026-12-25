@@ -450,7 +450,7 @@ func (im *Imports) file(path string) *importedFile {
 	}
 	f := &importedFile{}
 	if ExactFile(filepath.Dir(path), filepath.Base(path)) {
-		if b, err := os.ReadFile(path); err == nil {
+		if b, err := ReadSource(path); err == nil {
 			ImportReads.Inc()
 			f.present = true
 			f.notations = declaredNotations(string(b))
@@ -4322,7 +4322,7 @@ func declaredIn(path string) ([]string, bool) {
 	if v, ok := declaredMemo.Load(key); ok {
 		return v.([]string), true
 	}
-	b, err := os.ReadFile(path)
+	b, err := ReadSource(path)
 	if err != nil {
 		return nil, false
 	}

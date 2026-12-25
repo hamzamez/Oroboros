@@ -58,6 +58,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/hamzamez/oroboros/emit"
 )
 
 type status string
@@ -137,10 +139,13 @@ type checker struct {
 	sweepHits       int               // the sweep's runs read from its memo (sweepmemo.go)
 	testKeys        map[string]string // each compiler test's key, "package test" (testcorpus.go)
 	testsPassed     map[string]bool   // and whether it passed in this run
-	testsReused     string            // what reusing them reused
-	sweepUnmemoized bool              // a sweep run twice to compare: no memo read or written
-	heavySkipped    string            // what the light tier left
-	packageRuns     map[string]bool   // each compiler package run, and whether its tests all passed
+	testReach       map[string]reach  // the target files a test can reach, where they are not all, and its key on them (testreads.go)
+	narrow          map[string]string
+	strangers       map[string][]string // the files each package's tests opened that its key leaves out, this run's and those of the record
+	testsReused     string              // what reusing them reused
+	sweepUnmemoized bool                // a sweep run twice to compare: no memo read or written
+	heavySkipped    string              // what the light tier left
+	packageRuns     map[string]bool     // each compiler package run, and whether its tests all passed
 	chapterRuns     map[string]chapterRecord
 	chaptersReused  int
 	medianMovedBy   float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
@@ -290,6 +295,7 @@ func main() {
 	// GOTMPDIR when it is set, so neither may name a folder inside. So TMP, TEMP
 	// and GOTMPDIR are the sibling folder oroboros-tmp when it exists, a folder
 	// the machine's owner chose to exclude; otherwise the system's, as before.
+	go emit.TrimIndexes() // beside the steps: a cache's files that nobody reads (emit/partindex.go)
 	side := unscanned(c.root)
 	if side == "" {
 		fmt.Printf("── temporary files in %s, which a real-time scan may read: no folder oroboros-tmp stands beside the tree\n", os.TempDir())

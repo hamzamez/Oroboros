@@ -144,6 +144,7 @@ func TestEveryGeneratorIsClosedByItsTriplesRuntime(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		declared["__ImageBase"], declared["___ImageBase"] = true, true // the linker's own, as cmd/check's assemble has it
 		found := map[string][]string{}
 		printed := 0
 		var unprinted []string

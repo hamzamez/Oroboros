@@ -1,6 +1,10 @@
 package ir
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
+)
 
 // A place whose residue nobody knows is in any column: a store there is in each, and a read of the hull. One that is known is a multiple of the row's width and a constant.
 func TestAnUnknownPlaceIsInAnyColumn(t *testing.T) {
@@ -16,20 +20,25 @@ func TestAnUnknownPlaceIsInAnyColumn(t *testing.T) {
 	if !holds() {
 		t.Error("a read or a store is not of its column")
 	}
-	for name, p := range map[string]*bool{"an unknown place in no column": &PlantColumnStoredElsewhere, "a sum's residue its first operand's": &PlantResidueOfASumUnread} {
-		*p = true
-		if holds() {
-			t.Errorf("the fault is not seen: %s", name)
-		}
-		*p = false
-	}
 	wrapped := *a.def[next]
 	wrapped.Mode = MWrap
+	was := a.def[next]
 	a.def[next] = &wrapped
 	if a.column(row, m) != rangeIV(0, 999) {
 		t.Error("a wrapped sum")
 	}
 	if _, ok := a.residue(next, 2, 8); ok {
 		t.Error("a sum mod 2⁶⁴ has no residue mod a row's width")
+	}
+	a.def[next] = was
+	if !planted.Due(t) {
+		return
+	}
+	for name, p := range map[string]*bool{"an unknown place in no column": &PlantColumnStoredElsewhere, "a sum's residue its first operand's": &PlantResidueOfASumUnread} {
+		*p = true
+		if holds() {
+			t.Errorf("the fault is not seen: %s", name)
+		}
+		*p = false
 	}
 }

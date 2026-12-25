@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A MODEL IS DIVED FOR (the raylib session's wall 8, 2026-12-25). Quotients of quotients, xᵢ₊₁ = ⌊(aᵢ·xᵢ + bᵢ) / mᵢ⌋, have a model for any x₀, and the simplex's first point is whole in none of them: eight
@@ -38,19 +40,24 @@ func TestAModelIsDivedFor(t *testing.T) {
 		return n
 	}
 	with := found()
-	PlantNoDive = true
-	defer func() { PlantNoDive = false }()
-	without := found()
-	t.Logf("of %d systems with a model, %d are found one, and %d without the dive", len(drawn), with, without)
-	if with < 180 || without > with/2 {
-		t.Errorf("of %d systems with a model, %d are found one, and %d without the dive", len(drawn), with, without)
+	if with < 180 {
+		t.Errorf("of %d systems with a model, %d are found one", len(drawn), with)
 	}
-	PlantNoDive = false
 	for i := 0; i < 300; i++ { // and one that may have none: what is found is there
 		fs := chain(1 + r.Intn(2))
 		fs = append(fs, Ge(Var("x1").Add(Const(int64(r.Intn(900))), -1)), Ge(Const(int64(r.Intn(900))).Add(Var("x1"), -1)))
 		if a, b := Quick(fs), SatisfiesAll(fs); a == Sat && b == Unsat || a == Unsat && b == Sat {
 			t.Fatalf("%v: the quick decision says %v, the Omega test %v", fs, a, b)
 		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantNoDive = true
+	defer func() { PlantNoDive = false }()
+	without := found()
+	t.Logf("of %d systems with a model, %d are found one, and %d without the dive", len(drawn), with, without)
+	if without > with/2 {
+		t.Errorf("of %d systems with a model, %d are found one, and %d without the dive", len(drawn), with, without)
 	}
 }

@@ -1,0 +1,68 @@
+package gen
+
+import (
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// A PROGRAM IS RUN AGAINST A HOST THAT SAYS NO MORE THAN ITS DECLARATIONS DO (ir/hostrun.go), and the run stops where it reads what is gone or a claim taken as proven is false. Each old rule's fault is planted and the states
+// are off, so that the run speaks alone; and a host that changes nothing silences it.
+func TestAHostSaysNoMore(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	defer func(states, hosts bool) { ir.StatesOn, ir.HostsOn = states, hosts }(ir.StatesOn, ir.HostsOn)
+	ir.StatesOn, ir.HostsOn = false, true
+	const use = "use go\nuse go/bufio\nuse go/bufio/Reader\nuse go/bytes\nuse go/bytes/Buffer\nuse go/fmt\nuse go/log\nuse go/os as gos\nuse go/os/File\nuse go/strings\nuse io\n"
+	compile := func(target, src string) error {
+		t.Helper()
+		_, err := surfaceGen(t, target, map[string]string{"p.oro": src})
+		return err
+	}
+	const stops = "a run against a host"
+	for _, c := range []struct {
+		what, target, body string
+		old                *bool
+	}{
+		{"a view read after its object is written", "go", use + "export fn main() {\n    b = bytes.NewBufferString(\"first\")\n    ignore(log.SetOutput(b))\n    v = Buffer.Bytes(b)\n    ignore(log.Output(1, \"hello\"))\n    fmt.Println(go.string_of_bytes(v))\n}\n",
+			&ir.PlantWindowOwnerKept},
+		{"a view read in the next round", "go", use + "use go/bufio/Scanner\nexport fn main() {\n    s = bufio.NewScanner(gos.Stdin())\n    loop k = 0, prev = utf8_encode(\"\") {\n        k < 100 && Scanner.Scan(s) -> { v = Scanner.Bytes(s); fmt.Println(bytes.Equal(v, prev)); again(k + 1, v) }\n        else -> ()\n    }\n}\n",
+			&ir.PlantWindowBackEdge},
+		{"a claim of an object written since", "js", "use js/Set as S\nfn needs(s, n) where S.has(s, n) { 1 }\nexport fn g(n ∈ Int) (Int) { s = S.new(); if S.has(s, n) { ignore(S.delete(s, n)); needs(s, n) } else { 0 } }\n",
+			&ir.PlantObjectsTimeless},
+	} {
+		ir.HostsOn = false
+		if err := compile(c.target, c.body); err == nil {
+			t.Errorf("%s: its rule takes it", c.what)
+		}
+		ir.HostsOn = true
+		*c.old = true
+		if err := compile(c.target, c.body); err == nil || !strings.Contains(err.Error(), stops) {
+			t.Errorf("%s: its rule silent, want the run to stop, got %v", c.what, err)
+		}
+		ir.PlantHostKind = true
+		if err := compile(c.target, c.body); err != nil {
+			t.Errorf("%s: against a host that changes nothing, got %v", c.what, err)
+		}
+		ir.PlantHostKind = false
+		*c.old = false
+	}
+	// what the host promises in words the run has no reading for is not taken as unsaid
+	text, err := os.ReadFile("../../examples/callbacks/once.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	once := string(text)
+	if err := compile("windows", once); err != nil {
+		t.Errorf("a promise unread: %v", err)
+	}
+	ir.PlantHostWordUnread = true
+	defer func() { ir.PlantHostWordUnread = false }()
+	if err := compile("windows", once); err == nil || !strings.Contains(err.Error(), stops) {
+		t.Errorf("PlantHostWordUnread is not seen: %v", err)
+	}
+}

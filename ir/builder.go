@@ -288,6 +288,9 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 			return emit.BigPlan{}, nil, fmt.Errorf("states, as named: %w", err)
 		}
 	}
+	if err := hostJudged(tg, f, "named"); err != nil {
+		return emit.BigPlan{}, nil, err
+	}
 	onceFrozen(tg, f)
 	rereads(tg, f)
 	slotSets(tg, f)
@@ -306,7 +309,11 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if _, err := SelectNumbers(tg, f); err != nil {
 		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
+	asked := f.asAsked()
 	if err := decideClaims(tg, f, checked); err != nil {
+		return emit.BigPlan{}, nil, err
+	}
+	if err := asked(func(g *Func) error { return hostJudged(tg, g, "proven") }); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
 	plan, err := emit.PlanBig(tg, sig, holdsWide(tg, f), all...)
@@ -388,6 +395,9 @@ func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(
 			return nil, nil, fmt.Errorf("states: %w", err)
 		}
 		sayStates(f)
+	}
+	if err := hostJudged(tg, f, "moved"); err != nil {
+		return nil, nil, err
 	}
 	return f, leg, nil
 }

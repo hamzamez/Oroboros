@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 862 planted faults, registered so that a memo can key on the active ones.
+// 868 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -204,6 +204,7 @@ func init() {
 		"PlantEndFollowed":                  &PlantEndFollowed,
 		"PlantEndForgotten":                 &PlantEndForgotten,
 		"PlantEndInFull":                    &PlantEndInFull,
+		"PlantEndReadsNothing":              &PlantEndReadsNothing,
 		"PlantEndedAbsurd":                  &PlantEndedAbsurd,
 		"PlantEndedUnsaid":                  &PlantEndedUnsaid,
 		"PlantEndingLoopKept":               &PlantEndingLoopKept,
@@ -299,6 +300,7 @@ func init() {
 		"PlantHeadsUnderChecked":            &PlantHeadsUnderChecked,
 		"PlantHeldTakenExactly":             &PlantHeldTakenExactly,
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
+		"PlantHeldUnnamed":                  &PlantHeldUnnamed,
 		"PlantHeldUnseen":                   &PlantHeldUnseen,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
 		"PlantHostBigUnwidened":             &PlantHostBigUnwidened,
@@ -361,6 +363,7 @@ func init() {
 		"PlantLcmAsMax":                     &PlantLcmAsMax,
 		"PlantLcmOneShort":                  &PlantLcmOneShort,
 		"PlantLeavesByContinue":             &PlantLeavesByContinue,
+		"PlantLeftInACellIsNew":             &PlantLeftInACellIsNew,
 		"PlantLeftLost":                     &PlantLeftLost,
 		"PlantLemmaNoThreshold":             &PlantLemmaNoThreshold,
 		"PlantLenCopiedFree":                &PlantLenCopiedFree,
@@ -371,6 +374,7 @@ func init() {
 		"PlantLentByTheHolder":              &PlantLentByTheHolder,
 		"PlantLentFactFromOperand":          &PlantLentFactFromOperand,
 		"PlantLentIsNotLentOn":              &PlantLentIsNotLentOn,
+		"PlantLentIsOwned":                  &PlantLentIsOwned,
 		"PlantLentLengthUnknown":            &PlantLentLengthUnknown,
 		"PlantLentMarkCompared":             &PlantLentMarkCompared,
 		"PlantLentParamsFixed":              &PlantLentParamsFixed,
@@ -602,6 +606,7 @@ func init() {
 		"PlantReadAtItsValue":               &PlantReadAtItsValue,
 		"PlantReadBackRingOnly":             &PlantReadBackRingOnly,
 		"PlantReadKeyUntested":              &PlantReadKeyUntested,
+		"PlantReadWhileChanged":             &PlantReadWhileChanged,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,
 		"PlantReceivedDigitsSigned":         &PlantReceivedDigitsSigned,
 		"PlantRecombinePoints":              &PlantRecombinePoints,
@@ -833,6 +838,7 @@ func init() {
 		"PlantW14TableUnread":               &PlantW14TableUnread,
 		"PlantW15Strict":                    &PlantW15Strict,
 		"PlantW5DoubleJoinRange":            &PlantW5DoubleJoinRange,
+		"PlantWayOutIsARound":               &PlantWayOutIsARound,
 		"PlantWideInTheWords":               &PlantWideInTheWords,
 		"PlantWideLiteralKept":              &PlantWideLiteralKept,
 		"PlantWidenedFromOneWord":           &PlantWidenedFromOneWord,

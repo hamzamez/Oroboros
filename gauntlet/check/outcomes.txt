@@ -517,7 +517,7 @@
    note: main: 274 of 274 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/codec/base32law.oro java emitted 27d5b430d2f3246af250745906b2c5adeff58b5ed4f0600f1feb2240e8ffe2ff
    note: main: 274 of 274 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/codec/base32law.oro windows emitted df9c048f1fc68768526f75b5fc6f20e3c4cb660e300c856767789817aa53a192
+== examples/codec/base32law.oro windows emitted 00cc5f4d96bd08d99ddb713f8703e7ceeb674f651c26cd9666b6233c1220214c
    note: main: 275 of 275 integer operations bounded; 13 of 13 loop(s) proven terminating
 == examples/codec/base64law.oro go emitted 3f51d3b1de7a402606b6c2998ea21f22d396fa5e4df3a6bf821a9b63281cb3f3
    note: main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
@@ -525,7 +525,7 @@
    note: main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/codec/base64law.oro java emitted b795737b699c8558c221b24a22db16c10fd3aa851df008793c580d45e8a1764f
    note: main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/codec/base64law.oro windows emitted 96f29414822168c2a8debc8b82578192c4519418f5695ecba6995af7ef0b735c
+== examples/codec/base64law.oro windows emitted 8a33001f8d97e8eefbb0a2b89c50e5a1410cc944b2e755a3cc9f701ed3652334
    note: main: 106 of 106 integer operations bounded; 11 of 11 loop(s) proven terminating
 == examples/codec/postings.oro go emitted 460499cf65e9df685a88a66753911bb4bf60d3827607dfd08ddbfc95a0d45d79
    note: main: 7 operation(s) or conversion(s) in the unsigned word
@@ -2585,7 +2585,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/hash/crc32.oro java emitted 6e7deb1b56aac313ddb05749e0193666ff86c983fc4059b6c82aefc616355fea
    note: main: 12 of 12 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/hash/crc32.oro windows emitted 7137a5e4e72fbda052c18db230b7215605d758b5ee261411f4a12e01a619a418
+== examples/hash/crc32.oro windows emitted b56b612178b9edfe003fa1400a53be9a22f6e150f89522d1dab1eba379a61bed
    note: main: 96 of 96 integer operations bounded; 18 of 18 loop(s) proven terminating
 == examples/hash/fnv.oro go emitted 027d16a4f3c5b59ac53b38214a22c657c2c4a1952aeced54028304e5d5235a29
    note: main: 18 operation(s) or conversion(s) in the unsigned word
@@ -2596,7 +2596,7 @@
 == examples/hash/fnv.oro java emitted 0efd9e5ec1dc6845f9438e41f473a7adbdebfd72d937b8a785230920e253f96f
    note: main: 18 operation(s) or conversion(s) in the unsigned word
    note: main: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/hash/fnv.oro windows emitted b53e6adfcf18e8d05872ac5ed3b82e47b0158ebdab7146e72b47790edfc7aca5
+== examples/hash/fnv.oro windows emitted 38eca9630db1e76475ffc04d1828fdd6358f6e8855d49e0eabe24feb621c301e
    note: main: 18 operation(s) or conversion(s) in the unsigned word
    note: main: 89 of 89 integer operations bounded; 20 of 20 loop(s) proven terminating
 == examples/hash/near.oro go emitted ad4755fcf9b1344a8d8a0d0d2c9be08789fd2aa064262779ea0c3da87b9e03ee
@@ -3222,7 +3222,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/io/count.oro java emitted 494e94b136ced2f2a19c499ed5f6b0ff645cd9ad0ab5022a56210ba4bb5c6cc0
    note: main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/io/count.oro windows emitted e2f9a09d7aa697c2c55c2244ef8ce2513c7bf1d7cbddb32a113b07bc4b83a54f
+== examples/io/count.oro windows emitted 5622427c2626568596361e6ebc4cc36fda397908e6b238850aa0cb90890d5375
    note: main: 81 of 81 integer operations bounded; 14 of 14 loop(s) proven terminating
 == examples/io/enc.oro go emitted b467d3298baeec6df49a65a242b2644c234b68ef982857901d7e0bcf557c2f61
 == examples/io/enc.oro browser refused
@@ -3299,7 +3299,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/io/freq.oro java emitted db3ccdec32b422bf05680d7f3f08f2cfe800e918c131b666a6bca73583a23e5a
    note: main: 55 of 55 integer operations bounded; 16 of 16 loop(s) proven terminating
-== examples/io/freq.oro windows emitted ca048811bd347c2f7dbde212c07d9600cad4e23b5297e465a8f54e85593d0794
+== examples/io/freq.oro windows emitted 61b2441a002162ae7773d5b9ca1ff2ed92d59949fd20090156c5dca5b2db0f29
    note: main: 133 of 133 integer operations bounded; 31 of 31 loop(s) proven terminating
 == examples/io/gz.oro go emitted 012d9514d5291081237dd3dc94f3c87d6db263ba2913a34a4d9557f719d61a60
 == examples/io/gz.oro browser refused
@@ -3435,7 +3435,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/io/jsonfmt.oro java emitted a7b8b71046b13d6bdbe9c5a7b9cb1de5d7ff6c38a772e9f254bfb2b9a580909b
    note: main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/io/jsonfmt.oro windows emitted dd3c862eecee3a2b45dc0dfd32ed05c8d57575a7aea60aadd56621e19655d5b4
+== examples/io/jsonfmt.oro windows emitted ac271feebeae6a1b992ce4a8491b79e7f6ee7ca7b8dc453867c37a12f92dac1e
    note: main: 141 of 141 integer operations bounded; 21 of 21 loop(s) proven terminating
 == examples/io/lc.oro go emitted 4623e80bd328880b39e33796ad5ebc13a29171ecb1a29e117cffa597b7b4d1b2
    note: main: 5 operation(s) or conversion(s) in the unsigned word
@@ -3602,7 +3602,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/io/roundtrip.oro java emitted 4777edc7a7eef53853f1a6e58686b653e4d91d1156a1ead9a5e45c3279da8833
    note: main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/io/roundtrip.oro windows emitted 2560142fcc2ba061bfa29dafea7ef7f2b277eb6e20d12dcbd563983969cbe365
+== examples/io/roundtrip.oro windows emitted ebc08b66803d4c2e63b41a70c20a28d2ab0b8e8ad5aea22389fca54c513605f3
    note: main: 87 of 87 integer operations bounded; 39 of 39 loop(s) proven terminating
 == examples/io/wc.oro go emitted e5b88c7d0168149f6127db6acc3693a070626373c3813b14b0d8b6c20143bd94
    note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -3611,7 +3611,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/io/wc.oro java emitted c59beab75f5e65eeea8f5eec66096b3b7078af6e1243ead7773e6dc4dc857170
    note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/io/wc.oro windows emitted ada638585b7f7ef18b81a139d3a769ab29a7efd81b03262483d39f6dc2e553c1
+== examples/io/wc.oro windows emitted ae80d09d0cc3b0fbf68f182bdf1c5edcf2cb76303286949d91fe05943c0b327a
    note: main: 80 of 80 integer operations bounded; 14 of 14 loop(s) proven terminating
 == examples/json/jget.oro go emitted bcd96bccceed28e6aa2c59c66673aa6dbe86efba41c6b2df3a00b9d4b69db48e
    note: main: 21 of 21 integer operations bounded; 1 of 3 loop(s) proven terminating
@@ -5782,7 +5782,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted c09ef18e19b19bfe538fc653ec8df166865a76173766892ffc98cbb4734ea95f
    note: main: 21 of 21 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted 290539e3def6eea4860ca87c2020b630ed19e4aebf341e2be6e168fcfb16cc3a
+== examples/map/words.oro windows emitted 0f0999716f11571f186192d397da2c9d655d5825ece3a3abd4f5376faaddef45
    note: main: 99 of 99 integer operations bounded; 49 of 49 loop(s) proven terminating
 == examples/match/runs.oro go emitted 30530215149aaf765553609fade8e5fe7636a53f17c6c51fbf7dd5834108d5e1
    note: runs: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -8064,7 +8064,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/num/ledger.oro java emitted 4c41ebbada0cbbffcf085701462d0539406a1b74b6e8e7c770db0166afca54f7
    note: main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
-== examples/num/ledger.oro windows emitted 56291a866c473f61fc50f8dae13fef51bb9825c33d081fbda2eca8eb922b8dc4
+== examples/num/ledger.oro windows emitted fc1718508037726d73c604e2f4178926f65e105cecf52feaaa77bb8544dc2737
    note: main: 128 of 128 integer operations bounded; 24 of 24 loop(s) proven terminating
 == examples/num/quantile.oro go emitted 1969726f099ec4a2990c04fa11b82102a3f550395eeab9e088c786be677fe1d6
    note: main: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -11781,7 +11781,7 @@
    oro: in main, line 74: `browser/Element`.closest is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Element` matched no file on the search path and this target provides no module browser/Element either, so every name from it is unbound. Check the path.
 == examples/page/tone.oro go refused
-   oro: examples/page/tone.oro: in chosen, line 84: `browser/HTMLSelectElement`.selectedIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/page/tone.oro: in chosen, line 85: `browser/HTMLSelectElement`.selectedIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLSelectElement` matched no file on the search path and this target provides no module browser/HTMLSelectElement either, so every name from it is unbound. Check the path.
    oro: in say, line 35: `browser/Node`.set_textContent is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Node` matched no file on the search path and this target provides no module browser/Node either, so every name from it is unbound. Check the path.
@@ -11789,23 +11789,23 @@
      `use js/Math` matched no file on the search path and this target provides no module js/Math either, so every name from it is unbound. Check the path.
    oro: in pcm, line 42: js.safe is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
-   oro: in offer, line 56: `browser/BlobPropertyBag`.set_type is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 57: `browser/BlobPropertyBag`.set_type is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/BlobPropertyBag` matched no file on the search path and this target provides no module browser/BlobPropertyBag either, so every name from it is unbound. Check the path.
-   oro: in offer, line 57: `browser/URL`.createObjectURL is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 58: `browser/URL`.createObjectURL is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/URL` matched no file on the search path and this target provides no module browser/URL either, so every name from it is unbound. Check the path.
-   oro: in offer, line 57: `browser/Blob`.new is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 58: `browser/Blob`.new is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Blob` matched no file on the search path and this target provides no module browser/Blob either, so every name from it is unbound. Check the path.
-   oro: in offer, line 60: `browser/HTMLMediaElement`.set_src is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 61: `browser/HTMLMediaElement`.set_src is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLMediaElement` matched no file on the search path and this target provides no module browser/HTMLMediaElement either, so every name from it is unbound. Check the path.
-   oro: in offer, line 64: `browser/HTMLAnchorElement`.set_href is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 65: `browser/HTMLAnchorElement`.set_href is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLAnchorElement` matched no file on the search path and this target provides no module browser/HTMLAnchorElement either, so every name from it is unbound. Check the path.
-   oro: in render, line 72: `browser/OscillatorNode`.frequency is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in render, line 73: `browser/OscillatorNode`.frequency is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/OscillatorNode` matched no file on the search path and this target provides no module browser/OscillatorNode either, so every name from it is unbound. Check the path.
    oro: and 11 more
-== examples/page/tone.oro browser emitted 0592fda8e091035a71ab1db12e06effd00fa5e260e7644d00bc3021aa4f5478f
+== examples/page/tone.oro browser emitted 33fbe1667194e4ba405e597e12a650842cb726488c1733d3acba0d39f6632fac
    note: main: 11 of 11 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/page/tone.oro java refused
-   oro: examples/page/tone.oro: in chosen, line 84: `browser/HTMLSelectElement`.selectedIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/page/tone.oro: in chosen, line 85: `browser/HTMLSelectElement`.selectedIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLSelectElement` matched no file on the search path and this target provides no module browser/HTMLSelectElement either, so every name from it is unbound. Check the path.
    oro: in say, line 35: `browser/Node`.set_textContent is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Node` matched no file on the search path and this target provides no module browser/Node either, so every name from it is unbound. Check the path.
@@ -11813,21 +11813,21 @@
      `use js/Math` matched no file on the search path and this target provides no module js/Math either, so every name from it is unbound. Check the path.
    oro: in pcm, line 42: js.safe is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
-   oro: in offer, line 56: `browser/BlobPropertyBag`.set_type is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 57: `browser/BlobPropertyBag`.set_type is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/BlobPropertyBag` matched no file on the search path and this target provides no module browser/BlobPropertyBag either, so every name from it is unbound. Check the path.
-   oro: in offer, line 57: `browser/URL`.createObjectURL is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 58: `browser/URL`.createObjectURL is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/URL` matched no file on the search path and this target provides no module browser/URL either, so every name from it is unbound. Check the path.
-   oro: in offer, line 57: `browser/Blob`.new is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 58: `browser/Blob`.new is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Blob` matched no file on the search path and this target provides no module browser/Blob either, so every name from it is unbound. Check the path.
-   oro: in offer, line 60: `browser/HTMLMediaElement`.set_src is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 61: `browser/HTMLMediaElement`.set_src is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLMediaElement` matched no file on the search path and this target provides no module browser/HTMLMediaElement either, so every name from it is unbound. Check the path.
-   oro: in offer, line 64: `browser/HTMLAnchorElement`.set_href is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 65: `browser/HTMLAnchorElement`.set_href is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLAnchorElement` matched no file on the search path and this target provides no module browser/HTMLAnchorElement either, so every name from it is unbound. Check the path.
-   oro: in render, line 72: `browser/OscillatorNode`.frequency is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in render, line 73: `browser/OscillatorNode`.frequency is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/OscillatorNode` matched no file on the search path and this target provides no module browser/OscillatorNode either, so every name from it is unbound. Check the path.
    oro: and 11 more
 == examples/page/tone.oro windows refused
-   oro: examples/page/tone.oro: in chosen, line 84: `browser/HTMLSelectElement`.selectedIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/page/tone.oro: in chosen, line 85: `browser/HTMLSelectElement`.selectedIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLSelectElement` matched no file on the search path and this target provides no module browser/HTMLSelectElement either, so every name from it is unbound. Check the path.
    oro: in say, line 35: `browser/Node`.set_textContent is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Node` matched no file on the search path and this target provides no module browser/Node either, so every name from it is unbound. Check the path.
@@ -11835,17 +11835,17 @@
      `use js/Math` matched no file on the search path and this target provides no module js/Math either, so every name from it is unbound. Check the path.
    oro: in pcm, line 42: js.safe is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
-   oro: in offer, line 56: `browser/BlobPropertyBag`.set_type is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 57: `browser/BlobPropertyBag`.set_type is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/BlobPropertyBag` matched no file on the search path and this target provides no module browser/BlobPropertyBag either, so every name from it is unbound. Check the path.
-   oro: in offer, line 57: `browser/URL`.createObjectURL is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 58: `browser/URL`.createObjectURL is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/URL` matched no file on the search path and this target provides no module browser/URL either, so every name from it is unbound. Check the path.
-   oro: in offer, line 57: `browser/Blob`.new is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 58: `browser/Blob`.new is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/Blob` matched no file on the search path and this target provides no module browser/Blob either, so every name from it is unbound. Check the path.
-   oro: in offer, line 60: `browser/HTMLMediaElement`.set_src is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 61: `browser/HTMLMediaElement`.set_src is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLMediaElement` matched no file on the search path and this target provides no module browser/HTMLMediaElement either, so every name from it is unbound. Check the path.
-   oro: in offer, line 64: `browser/HTMLAnchorElement`.set_href is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in offer, line 65: `browser/HTMLAnchorElement`.set_href is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/HTMLAnchorElement` matched no file on the search path and this target provides no module browser/HTMLAnchorElement either, so every name from it is unbound. Check the path.
-   oro: in render, line 72: `browser/OscillatorNode`.frequency is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: in render, line 73: `browser/OscillatorNode`.frequency is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/OscillatorNode` matched no file on the search path and this target provides no module browser/OscillatorNode either, so every name from it is unbound. Check the path.
    oro: and 11 more
 == examples/page/transcript.oro go refused
@@ -12034,7 +12034,7 @@
 == examples/pe/pe.oro java emitted f88936d3768069b4fac134640da072dae96dd5b83396a651433ec7f262b085a2
    note: main: 14 operation(s) or conversion(s) in the unsigned word
    note: main: 107 of 107 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/pe/pe.oro windows emitted e1e9986c80c3469aaedb416fee833d14f519905dcb0dd26a32fbca1d3a9fc2e1
+== examples/pe/pe.oro windows emitted a2c90e54b1219edcad5136b867fbb87b9105303892758c69fe105f72628627c3
    note: main: 14 operation(s) or conversion(s) in the unsigned word
    note: main: 189 of 189 integer operations bounded; 54 of 54 loop(s) proven terminating
 == examples/processes/front.oro go emitted b308276eb76e4ab0d02d8cf908778009776e854155addc0fbf126fb54e618608
@@ -12420,7 +12420,7 @@
    note: main: 51 of 51 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/table/sudoku.oro java emitted 0e5576d3987c8dfc5c2d27eb008b1ec535b27fc13965092aa8e90980bf68bd5b
    note: main: 51 of 51 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/table/sudoku.oro windows emitted 033c8b2905ea9c39872f013ca8f8c35d2adeba08cead3d4b16ed19959cac4340
+== examples/table/sudoku.oro windows emitted 1054448cf7b0bcf5e6cc46cf6d711aef40d5d1460aac0984a0e70adf853d666a
    note: main: 52 of 52 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/tally/tally.oro go refused
    oro: examples/tally/tally.oro: in tallyhost.compile, line 27: `go/regexp`.MustCompile is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -14612,7 +14612,7 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/processenv`.GetStdHandle is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
-== examples/win/parent.oro windows emitted 105452f372a59aafd71c6ce7f22d3fa98c875e7949a18d2ff82f2226481a927f
+== examples/win/parent.oro windows emitted 31920ba6bd6b73ee844e4b5f01ab9c571c52bc8e3702c35fafdb78faa5e90418
    note: main: 4 of 4 integer operations bounded; 6 of 7 loop(s) proven terminating
 == examples/win/paths.oro go refused
    oro: examples/win/paths.oro: in after, line 31: `llvm/str`.text is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -15045,7 +15045,7 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 55: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/sniff.oro windows emitted 1dc07291b7bd3bb97ab32a16e51a869bb3d70f5a45a385be5be143dde51ab23d
+== examples/win/sniff.oro windows emitted 566fe26dbe3c98234f04229214be843aab87a1fa34b76a21267fd75510a2fcde
    note: main: 88 of 88 integer operations bounded; 18 of 18 loop(s) proven terminating
 == examples/win/sound.oro go refused
    oro: examples/win/sound.oro: in main, line 29: `windows/mmeapi`.midiInGetNumDevs is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -15153,7 +15153,7 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 55: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/squeeze.oro windows emitted d124eed976a76450de0236b2122e2e838d643299f34878110b07550d7cf5418a
+== examples/win/squeeze.oro windows emitted ee07593e79159932d4ab74a76174ab86da870a870fc0f3b4122e630e1a350cca
    note: main: 10 operation(s) or conversion(s) in the unsigned word
    note: main: 86 of 86 integer operations bounded; 21 of 21 loop(s) proven terminating
 == examples/win/streams.oro go refused
@@ -15425,7 +15425,7 @@
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
    oro: in `win/print`.print_int, line 55: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/vault.oro windows emitted 7cae7ed0e6cb501a2b1c3df453adf4353d96163a928a615f6dbac8a9f72069be
+== examples/win/vault.oro windows emitted d44d58e7d53b3c056573a998aaccdce1e6e90651f681264a574579b2a6b58c45
    note: main: 2 operation(s) or conversion(s) in the unsigned word
    note: main: 108 of 108 integer operations bounded; 27 of 27 loop(s) proven terminating
 == examples/win/version.oro go refused
@@ -15572,7 +15572,7 @@
      `use windows/ws2def` matched no file on the search path and this target provides no module windows/ws2def either, so every name from it is unbound. Check the path.
    oro: in get, line 77: `llvm/str`.text_ascii is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
-== examples/win/web.oro windows emitted 41a6a32d525c610b2ce8809cbec517ce1e9c9fd07bc0d4330a7d4c1474e4d6c9
+== examples/win/web.oro windows emitted 006e9377fdcad4b2af2a467ed42c42dc9d65debecbbbd27525843e5e55ec2f3a
    note: main: 122 of 122 integer operations bounded; 48 of 48 loop(s) proven terminating
 == examples/win/wellformed.oro go refused
    oro: examples/win/wellformed.oro: in main, line 19: `windows/webservices`.WsCreateHeap is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -15633,7 +15633,7 @@
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
    oro: in `win/print`.write, line 36: `windows/processenv`.GetStdHandle is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/processenv` matched no file on the search path and this target provides no module windows/processenv either, so every name from it is unbound. Check the path.
-== examples/win/words.oro windows emitted 380709e7e6457f20fc6b6793a44955940104000e21335e20a70ffc83da475839
+== examples/win/words.oro windows emitted dbf2a0547359cbe365463d24d24dedef32173e91541bf15ff12720e6bbc03735
    note: main: 8 operation(s) or conversion(s) in the unsigned word
    note: main: 102 of 102 integer operations bounded; 39 of 39 loop(s) proven terminating
 == examples/win/zones.oro go refused
@@ -15974,7 +15974,7 @@
 == gauntlet/differential/cases/asked.oro java emitted e39f36f43c83942bc2fc70fbb29d51508f044067527f5dfd952412a91c3c6bba
    note: run: 3 operation(s) or conversion(s) in the unsigned word
    note: run: 35 of 35 integer operations bounded; 2 of 2 loop(s) proven terminating
-== gauntlet/differential/cases/asked.oro windows emitted f0fe7742d18d3e6f130e395f18d4c5140c16782ac950af2905c0ef47dfead3fb
+== gauntlet/differential/cases/asked.oro windows emitted e9a047112abb768dc2ef9734a6a8d7c5551804b2e0da4b060b33fc7a378b3986
    note: run: 3 operation(s) or conversion(s) in the unsigned word
    note: run: 35 of 35 integer operations bounded; 2 of 2 loop(s) proven terminating
 == gauntlet/differential/cases/big-bits.oro go emitted 9e67a0976341f9ee332b95caf51a0c7853eb5bac1f7d77c252d14499b2c3dad5
@@ -16469,7 +16469,7 @@
    note: run: 15 of 15 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/payload-parts.oro java emitted 01cd9d862aa03d23e87cb14eee27476a89a101dbdfa491cd3b75d769235bc8b4
    note: run: 15 of 15 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/payload-parts.oro windows emitted 9705c8f342ef3c748e700902a27f8abd071df7c02b43961ff10783b56985a25a
+== gauntlet/differential/cases/payload-parts.oro windows emitted e6570a7489fd3edfeccc9514e3bb4734c6ef5795a9e8a4afc1ba01cb827e5b21
    note: run: 15 of 15 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/pow-big.oro go emitted e75ffec9c6112377f5164c8ca8c45782598c9686e48a049a97a29d0c1c86cc90
    note: calc: 8 operation(s) in arbitrary precision
@@ -16901,7 +16901,7 @@
    note: divw: 5 operation(s) in arbitrary precision
    note: decimal: 3 operation(s) past every word and the double word, held exactly: add; h * `18446744073709551616`; h * `18446744073709551616` + l
    note: decimal: 3 operation(s) in arbitrary precision
-== lib/num/u128.oro java emitted 2a5334a3662d68c8a601887455e7f8f0a6bf915cfdeca77bd9659cd60911ba0a
+== lib/num/u128.oro java emitted c2a4e81281b22feaf64f6fc05d74e47d03e9390600afc988a314395b0fdce4a7
    note: add: 10 operation(s) or conversion(s) in the unsigned word
    note: mulw: 12 operation(s) or conversion(s) in the unsigned word
    note: divw: 2 operation(s) or conversion(s) in the unsigned word

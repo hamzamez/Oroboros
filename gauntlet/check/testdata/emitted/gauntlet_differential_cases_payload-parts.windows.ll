@@ -10,7 +10,7 @@ declare void @llvm.trap()
 
 define i64 @gen_run(i64 range(i64 0, 10) %v0) #0 {
 entry:
-  %.agg1 = call { i64, i64, i64, i64, i64, ptr, i64, i64 } @"made~e8697180b1"(i64 %v0)
+  %.agg1 = call { i64, i64, i64, i64, i64, ptr, i64, i64 } @"made~d712dd5d90"(i64 %v0)
   %v1 = extractvalue { i64, i64, i64, i64, i64, ptr, i64, i64 } %.agg1, 0
   %v2 = extractvalue { i64, i64, i64, i64, i64, ptr, i64, i64 } %.agg1, 1
   %v3 = extractvalue { i64, i64, i64, i64, i64, ptr, i64, i64 } %.agg1, 2
@@ -24,7 +24,7 @@ entry:
 .then4:
   %v12 = getelementptr i8, ptr %v6, i64 0
   %v13 = load i64, ptr %v6
-  %v15 = call i64 @"lang.release~bacd6552a3"(i64 %v13, ptr %v12)
+  %v15 = call i64 @"lang.release~4d4c488e98"(i64 %v13, ptr %v12)
   ret i64 1
 .else5:
   %v19 = icmp eq i64 %v1, 1
@@ -32,7 +32,7 @@ entry:
 .then8:
   %v21 = getelementptr i8, ptr %v6, i64 0
   %v22 = load i64, ptr %v6
-  %v24 = call i64 @"lang.release~bacd6552a3"(i64 %v22, ptr %v21)
+  %v24 = call i64 @"lang.release~4d4c488e98"(i64 %v22, ptr %v21)
   %v26 = mul nuw nsw i64 %v2, 10
   %v27 = add nuw nsw i64 %v26, %v3
   ret i64 %v27
@@ -42,7 +42,7 @@ entry:
 .then14:
   %v32 = getelementptr i8, ptr %v6, i64 0
   %v33 = load i64, ptr %v6
-  %v35 = call i64 @"lang.release~bacd6552a3"(i64 %v33, ptr %v32)
+  %v35 = call i64 @"lang.release~4d4c488e98"(i64 %v33, ptr %v32)
   %v36 = add nuw nsw i64 %v5, %v4
   ret i64 %v36
 .else15:
@@ -67,13 +67,13 @@ entry:
   %v51 = load i64, ptr %v6
   %v52 = getelementptr i8, ptr %v6, i64 0
   %v53 = load i64, ptr %v6
-  %v55 = call i64 @"lang.release~bacd6552a3"(i64 %v53, ptr %v52)
+  %v55 = call i64 @"lang.release~4d4c488e98"(i64 %v53, ptr %v52)
   %v56 = add nuw nsw i64 %v50, %v51
   ret i64 %v56
 .else20:
   %v58 = getelementptr i8, ptr %v6, i64 0
   %v59 = load i64, ptr %v6
-  %v61 = call i64 @"lang.release~bacd6552a3"(i64 %v59, ptr %v58)
+  %v61 = call i64 @"lang.release~4d4c488e98"(i64 %v59, ptr %v58)
   %v63 = icmp eq i64 %v7, 0
   br i1 %v63, label %.then37, label %.else38
 .then37:
@@ -312,7 +312,7 @@ entry:
   ret ptr %v17
 }
 
-define internal ptr @"lang.allocate_raw~ae581304f1"(i64 %v0) #0 {
+define internal ptr @"lang.allocate_raw~7ac82dfe8b"(i64 range(i64 0, 1) %v0) #0 {
 entry:
   %.s6 = alloca i1
   %.s20 = alloca i64
@@ -332,7 +332,7 @@ entry:
   %.s90 = alloca i64
   %.s102 = alloca ptr
   %.s111 = alloca ptr
-  %v9 = icmp sge i64 %v0, 0
+  %v9 = icmp samesign sge i64 %v0, 0
   br i1 %v9, label %.then2, label %.else3
 .then2:
   %v13 = icmp sle i64 %v0, 576460752303423487
@@ -346,12 +346,12 @@ entry:
   br i1 %v10, label %.then7, label %.else8
 .then7:
   %v20 = mul nsw i64 %v0, 1
-  %v22 = add nsw i64 %v20, 9
-  %v24 = icmp sle i64 %v22, 140737488355328
+  %v22 = add nuw nsw i64 %v20, 9
+  %v24 = icmp samesign sle i64 %v22, 140737488355328
   br i1 %v24, label %.then13, label %.else14
 .then13:
   %v27 = call ptr @GetProcessHeap()
-  %v29 = icmp sle i64 %v22, 64
+  %v29 = icmp samesign sle i64 %v22, 64
   br i1 %v29, label %.then17, label %.else18
 .then17:
   store i64 64, ptr %.s20
@@ -524,7 +524,7 @@ entry:
 .join15:
   %v25 = load ptr, ptr %.s102
   %v136 = mul nsw i64 %v0, 1
-  %v138 = add nsw i64 %v136, 8
+  %v138 = add nuw nsw i64 %v136, 8
   %v139 = getelementptr inbounds i8, ptr %v25, i64 %v138
   store i8 0, ptr %v139
   %v142 = add nsw i64 %v0, 8
@@ -540,7 +540,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i64 @"lang.release~bacd6552a3"(i64 range(i64 3, 4) %v0, ptr %v1) #0 {
+define internal i64 @"lang.release~4d4c488e98"(i64 range(i64 0, 4) %v0, ptr %v1) #0 {
 entry:
   %.s7 = alloca i1
   %v12 = call ptr @GetProcessHeap()
@@ -567,7 +567,7 @@ entry:
   ret i64 0
 }
 
-define internal { i64, i64, i64, i64, i64, ptr, i64, i64 } @"made~e8697180b1"(i64 range(i64 0, 10) %v0) #0 {
+define internal { i64, i64, i64, i64, i64, ptr, i64, i64 } @"made~d712dd5d90"(i64 range(i64 0, 10) %v0) #0 {
 entry:
   %.s10 = alloca i64
   %.s19 = alloca i64
@@ -586,7 +586,7 @@ entry:
   br i1 %v2, label %.then2, label %.else3
 .then2:
   %v20 = load i64, ptr @oro.zerotable
-  %v22 = call ptr @"lang.allocate_raw~ae581304f1"(i64 %v20)
+  %v22 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v20)
   store i64 %v20, ptr %v22
   store i64 0, ptr %.s10
   br label %.tab6
@@ -625,7 +625,7 @@ entry:
 .then29:
   %v33 = add nuw nsw i64 %v0, 1
   %v41 = load i64, ptr @oro.zerotable
-  %v43 = call ptr @"lang.allocate_raw~ae581304f1"(i64 %v41)
+  %v43 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v41)
   store i64 %v41, ptr %v43
   store i64 0, ptr %.s37
   br label %.tab33
@@ -664,7 +664,7 @@ entry:
 .then48:
   %v55 = add nuw nsw i64 %v0, 3
   %v61 = load i64, ptr @oro.zerotable
-  %v63 = call ptr @"lang.allocate_raw~ae581304f1"(i64 %v61)
+  %v63 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v61)
   store i64 %v61, ptr %v63
   store i64 0, ptr %.s56
   br label %.tab52
@@ -703,7 +703,7 @@ entry:
 .then67:
   %v76 = mul nuw nsw i64 %v0, 100
   %v81 = load i64, ptr @oro.zerotable
-  %v83 = call ptr @"lang.allocate_raw~ae581304f1"(i64 %v81)
+  %v83 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v81)
   store i64 %v81, ptr %v83
   store i64 0, ptr %.s75
   br label %.tab71
@@ -768,7 +768,7 @@ entry:
   br label %.join4
 .else87:
   %v111 = load i64, ptr @oro.zerotable
-  %v113 = call ptr @"lang.allocate_raw~ae581304f1"(i64 %v111)
+  %v113 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v111)
   store i64 %v111, ptr %v113
   store i64 0, ptr %.s106
   br label %.tab102

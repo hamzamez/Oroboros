@@ -41,7 +41,7 @@ entry:
   %.dqr12 = call { i64, i64 } asm "divq $4", "={rax},={rdx},0,1,r,~{dirflag},~{fpsr},~{flags}"(i64 %.dl9, i64 %.dhi11, i64 %v6)
   %v7 = extractvalue { i64, i64 } %.dqr12, 0
   %v9 = srem i64 %v7, 1000003
-  %.dr15 = mul nuw nsw i128 %v2, %v2
+  %.dr15 = mul  i128 %v2, %v2
   %v10 = trunc i128 %.dr15 to i64
   %v12 = and i64 %v10, 1048575
   %v13 = add nuw nsw i64 %v9, %v12

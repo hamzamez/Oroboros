@@ -14960,3 +14960,38 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 - compiler output changed — `gauntlet/differential/cases/int-decimal.oro windows`
 - emitted text changed — `gauntlet/differential/cases/render.oro windows`
 - compiler output changed — `gauntlet/differential/cases/render.oro windows`
+
+## 2026-12-25 — on 4ca06799, with uncommitted changes
+
+**Reason:** rows at their corners mend four answers on windows; a table an object keeps is made where the page's tone is; the JVM's unsigned products; claims are numbered and the states kept, which print nothing
+
+2244 runs: 1171 emitted, 1073 refused; 13136 of 13138 integer operations bounded, 3438 of 3522 loops proven. compiler pass, differential pass, tooling pass.
+
+26 change(s):
+
+- emitted text changed — `examples/codec/base32law.oro windows`
+- emitted text changed — `examples/codec/base64law.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/page/tone.oro browser`
+- compiler output changed — `examples/page/tone.oro go`
+- compiler output changed — `examples/page/tone.oro java`
+- compiler output changed — `examples/page/tone.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/table/sudoku.oro windows`
+- emitted text changed — `examples/win/parent.oro windows`
+- emitted text changed — `examples/win/sniff.oro windows`
+- emitted text changed — `examples/win/squeeze.oro windows`
+- emitted text changed — `examples/win/vault.oro windows`
+- emitted text changed — `examples/win/web.oro windows`
+- emitted text changed — `examples/win/words.oro windows`
+- emitted text changed — `gauntlet/differential/cases/asked.oro windows`
+- emitted text changed — `gauntlet/differential/cases/payload-parts.oro windows`
+- emitted text changed — `lib/num/u128.oro java`

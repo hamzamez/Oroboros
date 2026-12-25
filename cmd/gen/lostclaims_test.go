@@ -158,9 +158,14 @@ func TestAFunctionIsOfNoOtherSet(t *testing.T) {
 		return "use browser\nuse browser/document\nuse browser/EventTarget\nfn on(id ∈ String, type ∈ String, f ∈ browser." + set + ") () {\n" +
 			"    case document.getElementById(id) { 'none -> (); 'some(e) -> EventTarget.addEventListener(e, type, f) }\n}\nexport fn main() { on(\"a\", \"click\", fn(_) { () }) }"
 	}
+	named := func(set string) string {
+		return strings.Replace(of(set), "fn(_) { () }) }", "heard) }\nfn heard(e ∈ browser.Event) () { () }", 1)
+	}
 	lostClaims(t, []lostClaim{
 		{"an event", "browser", of("Event"), "is a function, but browser.Event is required here", &eval.PlantFunctionAtAnySet, "on, line 4: the set of its parameter f"},
 		{"a listener", "browser", of("EventListener"), "", nil, ""},
+		{"an event, the function by its name", "browser", named("Event"), "is a function, but browser.Event is required here", &eval.PlantFunctionAtAnySet, "on, line 4: the set of its parameter f"},
+		{"a listener by its name", "browser", named("EventListener"), "", nil, ""},
 	})
 }
 

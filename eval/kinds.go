@@ -41,7 +41,7 @@ func (e *ev) sortOf(v Val) string {
 		return "record"
 	case tup:
 		return "tuple"
-	case clo:
+	case clo, glob: // written, or by its name
 		return "function"
 	}
 	return ""

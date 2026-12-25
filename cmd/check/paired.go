@@ -73,13 +73,17 @@ func sweepEnv(timing bool) []string {
 		// RESOLUTION ON THE TREES, COMPARED ON EVERY COMPILE (frontend-research step 3): gen prints a definition whose tree
 		// and term resolve to different global names, and the sweep compares its output with the baseline's, so any
 		// difference is the emission step's to see. Off under -timing, which measures the compile alone.
-		return append(os.Environ(), treeCompare)
+		// and every compile's states are named and kept (spec/states.md), one that is not a refusal the baseline does not have
+		return append(os.Environ(), treeCompare, statesKept)
 	}
 	return append(os.Environ(), noStore)
 }
 
 // treeCompare has gen resolve each definition's tree beside its term (ORO_TREECOMPARE).
 const treeCompare = "ORO_TREECOMPARE=1"
+
+// statesKept has each compile name what its statements read and make, and check the order the passes leave by it.
+const statesKept = "ORO_STATES=1"
 
 // pairTimer times one compile: the gen binary, the tree it runs in, the source
 // and target. It is a variable so the decision can be tested without a compiler.

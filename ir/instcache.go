@@ -112,7 +112,7 @@ func cacheDir() string {
 var changesNoInstance = map[string]bool{
 	"ORO_IRA_DIR": true, "ORO_IRB_DIR": true, "ORO_IRC_DIR": true, "ORO_IRA": true,
 	"ORO_NOCACHE": true, "ORO_CACHE_DIR": true, "ORO_NAT_LOG": true, "ORO_BUILD_LOG": true,
-	"ORO_PROPERTY": true, "ORO_SEED": true, "ORO_SEEDS": true, "ORO_FAULTS": true, "ORO_FAULT_FILES": true, "ORO_CHANGED": true,
+	"ORO_PROPERTY": true, "ORO_SEED": true, "ORO_SEEDS": true, "ORO_FAULTS": true, "ORO_FAULT_FILES": true, "ORO_CHANGED": true, "ORO_STATES": true,
 }
 
 // instanceCacheKey is the key of an instance of kind and name at its static arguments on tg, false where the store cannot

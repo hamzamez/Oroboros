@@ -55,13 +55,7 @@ func (b *Builder) ReadsOf(params []V, body *Region) map[V]string {
 		return nil
 	}
 	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body)}
-	var declared []string
-	if b.sig != nil {
-		if declared = b.sig.Results; len(declared) == 0 && b.sig.Result != "" {
-			declared = []string{b.sig.Result}
-		}
-	}
-	typeFunc(b.tg, f, b.decl, declared)
+	typeFunc(b.tg, f, b.decl, b.declared())
 	nameStates(b.tg, f, true)
 	made := map[State]string{}
 	f.Walk(func(r *Region) {
@@ -91,6 +85,17 @@ func (b *Builder) ReadsOf(params []V, body *Region) map[V]string {
 		reads[-1] = said(f.Body.At)
 	}
 	return reads
+}
+
+// declared is the sets of what the function answers, as its header says them.
+func (b *Builder) declared() []string {
+	if b.sig == nil || len(b.sig.Results) > 0 || b.sig.Result == "" {
+		if b.sig != nil {
+			return b.sig.Results
+		}
+		return nil
+	}
+	return []string{b.sig.Result}
 }
 
 // ReadsKept asks that what is left of the body reads what it read.
@@ -447,6 +452,9 @@ func (n *namer) reach(r *Region, out []V, l *Stmt) {
 	}
 }
 
+// PlantObjectOfATable has an object answered to a call given a table alone be the table's, and nobody else's (TestAnObjectsFactOutlivesACallThatCannotReachIt).
+var PlantObjectOfATable bool
+
 func (n *namer) call(s *Stmt) {
 	if _, _, _, slot := slotLeafOf(s.Name); slot {
 		return
@@ -485,7 +493,9 @@ func (n *namer) call(s *Stmt) {
 		for _, a := range s.Args {
 			if n.mem(a) {
 				n.flows(a, v)
-				of = true
+				if !n.plain(a) || n.plain(v) || PlantObjectOfATable { // a table of numbers has no object to hand out
+					of = true
+				}
 			}
 		}
 		if !of {
@@ -693,6 +703,9 @@ func (n *namer) round(r *Region) (ws []int32, goes bool) {
 // PlantWayOutIsARound has a loop's rounds begin after what only the way out of it changes (TestAWindowIsAtAState).
 var PlantWayOutIsARound bool
 
+// PlantRuleIsOnce has a table's rule done once, so that no entry sees what the ones before it changed (TestAnObjectsFactOutlivesACallThatCannotReachIt).
+var PlantRuleIsOnce bool
+
 func (n *namer) stmtChanges(s *Stmt) []int32 {
 	if s.Op == OFn { // the call's it is given to
 		return nil
@@ -816,6 +829,10 @@ func (n *namer) stmt(s *Stmt) {
 	case OLoop:
 		round, _ := n.round(s.Sub[0])
 		s.In = n.make(set32(round))
+	case OTabulate: // a rule's entries are its rounds
+		if !PlantRuleIsOnce {
+			s.In = n.make(n.changes(s.Sub[0]))
+		}
 	}
 	for _, b := range s.Sub {
 		n.within(b, s.In)

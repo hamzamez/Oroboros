@@ -389,7 +389,7 @@ module go/syscall {
         pub fn Addr(self ∈ `go/syscall`.SockaddrInet6) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "func(a [16]byte) []byte { return a[:] }(${self}.Addr)" }
     }
     module SockaddrUnix {
-        pub fn of(name ∈ bytestring) (`go/syscall`.SockaddrUnix) { host expr "&syscall.SockaddrUnix{Name: ${name}}" import "syscall" }
+        pub fn of(name ∈ bytestring) (r ∈ `go/syscall`.SockaddrUnix) ensure r ↦ _ { host expr "&syscall.SockaddrUnix{Name: ${name}}" import "syscall" }
         pub fn Name(self ∈ `go/syscall`.SockaddrUnix) (bytestring) pure { host expr "${self}.Name" }
     }
     // whether a close waits for what is not sent, and for how many seconds

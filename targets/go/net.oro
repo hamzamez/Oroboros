@@ -624,7 +624,7 @@ module go/net {
     // Each is the package's function of the same name, under a context
     module Resolver {
         use result
-        pub fn new(preferGo ∈ Bool, strictErrors ∈ Bool) (Resolver) { host expr "(&net.Resolver{PreferGo: ${preferGo}, StrictErrors: ${strictErrors}})" import "net" }
+        pub fn new(preferGo ∈ Bool, strictErrors ∈ Bool) (r ∈ Resolver) ensure r ↦ _ { host expr "(&net.Resolver{PreferGo: ${preferGo}, StrictErrors: ${strictErrors}})" import "net" }
         // how a name server is reached, in place of the address the system gives, which is `address`: read where PreferGo is
         pub set dialFunc = fn(ctx ∈ `go/context`.Context, network ∈ bytestring, address ∈ bytestring) (c ∈ result.Result(`go/net`.Conn, error))
         pub fn setDial(self ∈ Resolver, f ∈ dialFunc) (Resolver) { host stmt "${self}.Dial = ${f}" }

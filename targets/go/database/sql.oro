@@ -81,7 +81,7 @@ module go/database/sql {
     pub fn OpenDB(c ∈ `go/database/sql/driver`.Connector) (DB) { host expr "sql.OpenDB(${c})" import "database/sql" }
     // An argument for a placeholder with a name, @name where the driver writes it so
     pub fn Named(name ∈ bytestring, value ∈ go.Value) (NamedArg) { host expr "sql.Named(${name}, ${value})" import "database/sql" }
-    pub fn newTxOptions(isolation ∈ 0..7, readOnly ∈ Bool) (TxOptions) {
+    pub fn newTxOptions(isolation ∈ 0..7, readOnly ∈ Bool) (r ∈ TxOptions) ensure r ↦ _ {
         host expr "(&sql.TxOptions{Isolation: sql.IsolationLevel(${isolation}), ReadOnly: ${readOnly}})" import "database/sql"
     }
     // A level is its place in Go's list, a number: the more the stronger, but for WriteCommitted and Snapshot, which are some databases' own

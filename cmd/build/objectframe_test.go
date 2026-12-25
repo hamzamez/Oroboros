@@ -22,6 +22,7 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
     pub set T = host "*bytes.Buffer"
     pub fn new() (r ∈ T) ensure r ↦ _ { host expr "new(bytes.Buffer)" import "bytes" }
     pub fn shared() (T) { host expr "new(bytes.Buffer)" import "bytes" }
+    pub fn find(t ∈ Array(0..255)) (T) ensure t' == t && t' ↦ _ { host expr "bytes.NewBuffer(${t})" import "bytes" }
     pub fn view(self ∈ T) (Array(0..255)) { host expr "${self}.Bytes()" import "bytes" }
     pub fn of(t ∈ Array(0..255)) (r ∈ T) ensure r ↦ _ && t' == t { host expr "bytes.NewBuffer(${t})" import "bytes" }
     pub fn size(self ∈ T) (0..2^63-1) pure { host expr "${self}.Len()" import "bytes" }
@@ -51,6 +52,11 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
 		{"the window it was made of", "export fn main() { y = P.new(); x = P.of(P.view(y)); a = P.size(x); ignore(P.put(y, 3))" + same, false},
 		{"the buffer it was made over", "export fn main() { var b := array { 0 : k ∈ 0..7 }; x = P.of(b); a = P.size(x); b[1] := 3" + same, false},
 		{"anyone's", "export fn main() { x = P.shared(); y = P.new(); a = P.size(x); ignore(P.put(y, 3))" + same, false},
+		{"anyone's, found by a table", "export fn main() { x = P.find(P.bytes(3)); y = P.new(); a = P.size(x); ignore(P.put(P.shared(), 3))" + same, false},
+		{"another written by each entry", one + "t = array { { ignore(P.put(y, j)); assert P.size(x) == a; j } : j ∈ 0..4 }; ignore(t)" + same, true},
+		{"itself written by the entry before", one + "t = array { { assert P.size(x) == a; ignore(P.put(x, j)); j } : j ∈ 0..4 }; io.print_int(t[4]) }", false},
+		{"a view the entry before wrote", "export fn main() { x = P.of(array { 97, 98 }); v = P.view(x); " +
+			"if len(v) > 0 { t = array { { c = v[0]; ignore(P.put(x, j)); c } : j ∈ 0..4 }; ignore(io.print_int(t[4])) } else { () } }", false},
 	}
 	ask := func(body string) error {
 		dir := t.TempDir()
@@ -79,7 +85,8 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
 		fault string
 		on    *bool
 		holds bool // the cases that see it: it refuses one that holds, or accepts one that does not
-	}{{"PlantOneEpoch", &ir.PlantOneEpoch, true}, {"PlantOwnerInATable", &ir.PlantOwnerInATable, false}} {
+	}{{"PlantOneEpoch", &ir.PlantOneEpoch, true}, {"PlantOwnerInATable", &ir.PlantOwnerInATable, false},
+		{"PlantObjectOfATable", &ir.PlantObjectOfATable, false}, {"PlantRuleIsOnce", &ir.PlantRuleIsOnce, false}} {
 		*p.on = true
 		seen := false
 		for _, c := range cases {

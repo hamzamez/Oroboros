@@ -100,7 +100,7 @@ module go/net/rpc {
     }
     module Request {
         pub fn zero() (`go/net/rpc`.Request) { host expr "new(rpc.Request)" import "net/rpc" }
-        pub fn ref(serviceMethod ∈ bytestring, seq ∈ 0..2^64-1) (`go/net/rpc`.Request) { host expr "&rpc.Request{ServiceMethod: ${serviceMethod}, Seq: ${seq}}" import "net/rpc" }
+        pub fn ref(serviceMethod ∈ bytestring, seq ∈ 0..2^64-1) (r ∈ `go/net/rpc`.Request) ensure r ↦ _ { host expr "&rpc.Request{ServiceMethod: ${serviceMethod}, Seq: ${seq}}" import "net/rpc" }
         pub fn ServiceMethod(self ∈ `go/net/rpc`.Request) (bytestring) pure { host expr "${self}.ServiceMethod" }
         // the number a server answers with
         pub fn Seq(self ∈ `go/net/rpc`.Request) (0..2^64-1) pure { host expr "${self}.Seq" }
@@ -108,7 +108,7 @@ module go/net/rpc {
     module Response {
         pub fn zero() (`go/net/rpc`.Response) { host expr "new(rpc.Response)" import "net/rpc" }
         // an error of "" is an answer, and any other in the value's place
-        pub fn ref(serviceMethod ∈ bytestring, seq ∈ 0..2^64-1, error ∈ bytestring) (`go/net/rpc`.Response) {
+        pub fn ref(serviceMethod ∈ bytestring, seq ∈ 0..2^64-1, error ∈ bytestring) (r ∈ `go/net/rpc`.Response) ensure r ↦ _ {
             host expr "&rpc.Response{ServiceMethod: ${serviceMethod}, Seq: ${seq}, Error: ${error}}" import "net/rpc"
         }
         pub fn ServiceMethod(self ∈ `go/net/rpc`.Response) (bytestring) pure { host expr "${self}.ServiceMethod" }

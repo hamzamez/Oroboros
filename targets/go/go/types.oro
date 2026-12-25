@@ -270,7 +270,7 @@ module go/go/types {
     pub fn NewPkgName(pos ∈ 0..2^63-1, pkg ∈ Option(Package), name ∈ bytestring, imported ∈ Package) (PkgName) { host expr "types.NewPkgName(token.Pos(${pos}), ${pkg}, ${name}, ${imported})" import "go/types" "go/token" }
     pub fn NewPackage(path ∈ bytestring, name ∈ bytestring) (Package) { host expr "types.NewPackage(${path}, ${name})" import "go/types" }
     pub fn NewScope(parent ∈ Option(Scope), pos ∈ 0..2^63-1, end ∈ 0..2^63-1, comment ∈ bytestring) (Scope) { host expr "types.NewScope(${parent}, token.Pos(${pos}), token.Pos(${end}), ${comment})" import "go/types" "go/token" }
-    pub fn stdSizesOf(wordSize ∈ 4..64, maxAlign ∈ 1..64) (StdSizes) { host expr "&types.StdSizes{WordSize: int64(${wordSize}), MaxAlign: int64(${maxAlign})}" import "go/types" }
+    pub fn stdSizesOf(wordSize ∈ 4..64, maxAlign ∈ 1..64) (r ∈ StdSizes) ensure r ↦ _ { host expr "&types.StdSizes{WordSize: int64(${wordSize}), MaxAlign: int64(${maxAlign})}" import "go/types" }
     pub fn newHasher() (Hasher) pure { host expr "types.Hasher{}" import "go/types" }
     pub fn newHasherIgnoreTags() (HasherIgnoreTags) pure { host expr "types.HasherIgnoreTags{}" import "go/types" }
 

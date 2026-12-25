@@ -92,11 +92,11 @@ module go/crypto/rsa {
     }
     module OAEPOptions {
         // the label is kept, not copied
-        pub fn ref(hash ∈ `go/crypto`.Hash, mgf ∈ `go/crypto`.Hash, label ∈ Array(0..255)) (OAEPOptions) { host expr "&rsa.OAEPOptions{Hash: ${hash}, MGFHash: ${mgf}, Label: ${label}}" import "crypto/rsa" }
+        pub fn ref(hash ∈ `go/crypto`.Hash, mgf ∈ `go/crypto`.Hash, label ∈ Array(0..255)) (r ∈ OAEPOptions) ensure r ↦ _ { host expr "&rsa.OAEPOptions{Hash: ${hash}, MGFHash: ${mgf}, Label: ${label}}" import "crypto/rsa" }
     }
     module PKCS1v15DecryptOptions {
         // the length of a session key, whose failure Decrypt then hides behind a random one; 0 for a message
-        pub fn ref(sessionKeyLen ∈ Word) (PKCS1v15DecryptOptions) { host expr "&rsa.PKCS1v15DecryptOptions{SessionKeyLen: ${sessionKeyLen}}" import "crypto/rsa" }
+        pub fn ref(sessionKeyLen ∈ Word) (r ∈ PKCS1v15DecryptOptions) ensure r ↦ _ { host expr "&rsa.PKCS1v15DecryptOptions{SessionKeyLen: ${sessionKeyLen}}" import "crypto/rsa" }
     }
     // d mod p − 1, d mod q − 1 and q⁻¹ mod p, none of them where Precompute could not find them; and the same of each prime past the second
     module PrecomputedValues {

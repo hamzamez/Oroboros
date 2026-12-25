@@ -39,6 +39,7 @@ type hostEnd struct{}
 
 type hostObj struct {
 	changed int32
+	times   int // how often, which with how it was made is what it is called
 	by      *Stmt
 	of      *hostGroup
 }
@@ -83,7 +84,8 @@ type hostRun struct {
 	fns   map[V]*Stmt
 	keeps map[V]bool // the functions the host keeps
 	kept  []*Stmt
-	pool  []*big.Int
+	pool  []*big.Int // the numbers its host draws near
+	drawn bool       // the pool is given, and no run adds to it
 	guess bool
 	calls int
 	open  map[V]bool // what a call answers, not chosen yet
@@ -111,11 +113,16 @@ func hostJudged(tg *emit.Target, f *Func, when string) error {
 	var err error
 	ran := 0
 	for seed := uint64(1); seed <= hostRuns && err == nil; seed++ {
-		r, e := runAgainst(tg, f, seed, when == "proven")
+		_, r, e := runAgainst(tg, f, seed, when == "proven", nil)
 		if err = e; r {
 			ran++
 		}
 	}
+	return hostsFound(f.Name, when, ran, err)
+}
+
+// hostsFound is err, or nothing where what the runs found is written down.
+func hostsFound(name, when string, ran int, err error) error {
 	log, ok := strings.CutPrefix(os.Getenv("ORO_RUN"), "judge:")
 	if !ok {
 		return err
@@ -125,14 +132,14 @@ func hostJudged(tg *emit.Target, f *Func, when string) error {
 		return e
 	}
 	defer w.Close()
-	fmt.Fprintf(w, "%s\t%s\t%t\t%s\t%d\t%v\n", when, core.ActivePlants(), err != nil, f.Name, ran, err)
+	fmt.Fprintf(w, "%s\t%s\t%t\t%s\t%d\t%v\n", when, core.ActivePlants(), err != nil, name, ran, err)
 	return nil
 }
 
 // runAgainst runs f once: whether the run came to its end, and what it found.
-func runAgainst(tg *emit.Target, f *Func, seed uint64, claims bool) (ran bool, err error) {
-	r := &hostRun{claims: claims, tg: tg, f: f, seed: seed, env: make([]hval, len(f.Types)), left: hostSteps, world: &hostGroup{world: true}, state: map[State]int32{}, said: map[string]hval{}, slots: map[string]hval{}, fns: map[V]*Stmt{},
-		keeps: KeptFns(tg, f), pool: []*big.Int{big.NewInt(0), big.NewInt(1), big.NewInt(2), big.NewInt(7)}, open: map[V]bool{}}
+func runAgainst(tg *emit.Target, f *Func, seed uint64, claims bool, pool []*big.Int) (r *hostRun, ran bool, err error) {
+	r = &hostRun{claims: claims, tg: tg, f: f, seed: seed, env: make([]hval, len(f.Types)), left: hostSteps, world: &hostGroup{world: true}, state: map[State]int32{}, said: map[string]hval{}, slots: map[string]hval{}, fns: map[V]*Stmt{},
+		keeps: KeptFns(tg, f), pool: append([]*big.Int{big.NewInt(0), big.NewInt(1), big.NewInt(2), big.NewInt(7)}, pool...), drawn: pool != nil, open: map[V]bool{}}
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
@@ -150,8 +157,86 @@ func runAgainst(tg *emit.Target, f *Func, seed uint64, claims bool) (ran bool, e
 		r.env[p] = r.thing(p, "p"+strconv.Itoa(k), r.world)
 	}
 	r.answer(f.Params, "entry", f.Body, 0)
-	r.region(f.Body)
-	return true, nil
+	for _, v := range r.region(f.Body).args {
+		r.told = append(r.told, "answers "+r.is(v))
+	}
+	return r, true, nil
+}
+
+// hostTold is what was told outside in a run, whether to its end, and whether nothing of it was a guess.
+type hostTold struct {
+	said      []string
+	whole, ok bool
+}
+
+// hostTolds are those of each host, and the numbers they drew near: the same for what is left of the body, which may have lost one.
+type hostTolds struct {
+	of   []hostTold
+	near []*big.Int
+}
+
+// Told is what running a body tells the outside, against each of the hosts, in order: what taking a statement out may not change, nor moving one.
+func (b *Builder) Told(params []V, body *Region) *hostTolds {
+	if !HostsOn {
+		return nil
+	}
+	near := []*big.Int{big.NewInt(3)}
+	constantsOf(body, func(n int64) { near = append(near, big.NewInt(n)) })
+	return &hostTolds{b.told(params, body, near), near}
+}
+
+func constantsOf(r *Region, yield func(int64)) {
+	r.walkStmts(func(s *Stmt) {
+		if s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt {
+			yield(s.Lit.Int)
+		}
+		for _, b := range s.Sub {
+			constantsOf(b, yield)
+		}
+	})
+}
+
+func (b *Builder) told(params []V, body *Region, near []*big.Int) (out []hostTold) {
+	f := &Func{Params: params, Types: make([]string, b.l.nv), Body: cloneRegion(body)}
+	typeFunc(b.tg, f, b.decl, b.declared())
+	for seed := uint64(1); seed <= hostRuns; seed++ {
+		r, ran, err := runAgainst(b.tg, f, seed, false, near)
+		out = append(out, hostTold{r.told, r.left >= 0, ran && err == nil && !r.guess})
+	}
+	return out
+}
+
+// ToldStill asks that what is left of the body tells what it told.
+func (b *Builder) ToldStill(name string, was *hostTolds, params []V, body *Region) error {
+	if was == nil {
+		return nil
+	}
+	var err error
+	ran := 0
+	for k, is := range b.told(params, body, was.near) {
+		old := was.of[k]
+		if !old.ok || !is.ok {
+			continue
+		}
+		ran++
+		n := min(len(old.said), len(is.said))
+		if old.whole && is.whole {
+			n = max(len(old.said), len(is.said))
+		}
+		for i := 0; i < n && err == nil; i++ {
+			a, z := "nothing", "nothing"
+			if i < len(old.said) {
+				a = old.said[i]
+			}
+			if i < len(is.said) {
+				z = is.said[i]
+			}
+			if a != z {
+				err = fmt.Errorf("a run against a host: %s told it %s, and with statements taken out %s", name, a, z)
+			}
+		}
+	}
+	return hostsFound(name, "pruned", ran, err)
 }
 
 func (r *hostRun) stop(s *Stmt, format string, args ...any) {
@@ -196,7 +281,7 @@ func (r *hostRun) join(a, b *hostGroup) *hostGroup {
 
 func (r *hostRun) changes(g *hostGroup, s *Stmt) {
 	for _, o := range g.in {
-		o.changed, o.by = r.tick, s
+		o.changed, o.by, o.times = r.tick, s, o.times+1
 	}
 }
 
@@ -287,7 +372,7 @@ func (r *hostRun) is(v hval) string {
 		if v.obj.changed == 0 {
 			return v.key
 		}
-		return fmt.Sprintf("%p.%d", v.obj, v.obj.changed)
+		return fmt.Sprintf("%s~%d", v.key, v.obj.times)
 	case v.tab:
 		out := "["
 		for _, e := range v.arr {
@@ -417,7 +502,7 @@ func (r *hostRun) stmt(b *Region, i int) {
 		if p, ok := r.tg.Prims.Get(s.Name); ok && p.LendN > 0 {
 			chosen = chosen[p.LendN:]
 		}
-		r.answer(chosen, s.Name+" "+strconv.Itoa(r.calls), b, i+1)
+		r.answer(chosen, s.Name+" "+strconv.Itoa(len(r.told)), b, i+1)
 		if key != "" {
 			r.says(key, r.env[s.Res[0]])
 		}
@@ -490,7 +575,7 @@ func (r *hostRun) stmt(b *Region, i int) {
 		c := a(0)
 		*c.cell = a(1)
 		r.tick++
-		c.obj.changed, c.obj.by = r.tick, s
+		c.obj.changed, c.obj.by, c.obj.times = r.tick, s, c.obj.times+1
 		for _, g := range c.cell.things(nil) {
 			r.join(g, c.obj.of)
 		}
@@ -522,7 +607,7 @@ func (r *hostRun) compute(s *Stmt, a func(int) hval) {
 			return
 		case core.KInt:
 			x := big.NewInt(s.Lit.Int)
-			r.pool = append(r.pool, x)
+			r.near(x)
 			n(x)
 			return
 		case core.KStr:
@@ -710,8 +795,12 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 			}
 		}
 	}
+	// a call the compiler put in since the states were named, the allocator's, touches nothing the program has
+	ours := r.f.born != nil && len(s.To) == 0 && !p.Pure
 	change := func() {
-		r.tick++
+		if r.tick++; ours {
+			return
+		}
 		for i, a := range s.Args {
 			v := r.env[a]
 			cell := i < len(p.Args) && core.IsCell(p.Args[i])
@@ -723,14 +812,14 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 			}
 			switch {
 			case v.cell != nil && cell:
-				*v.cell = r.make(core.CellElem(r.f.Types[a]), fmt.Sprintf("%s.%d", key, r.tick), v.obj.of, r.rnd(key, int(r.tick)))
+				*v.cell = r.make(core.CellElem(r.f.Types[a]), fmt.Sprintf("%s.%d", key, len(r.told)), v.obj.of, r.rnd(key, len(r.told)))
 				if r.tg.HasMemory(core.CellElem(r.f.Types[a])) {
 					for _, t := range v.obj.of.holds {
 						t.changed, t.by = r.tick, s
 					}
 				}
 			case core.IsBuffer(r.f.Types[a]) && v.tab:
-				c := r.rnd(key, int(r.tick))
+				c := r.rnd(key, len(r.told))
 				w := hval{tab: true, arr: make([]hval, len(v.arr))}
 				e := strings.TrimPrefix(r.f.Types[a], "buffer ")
 				if i < len(p.Args) { // the set it is lent at, which may be less than what it holds
@@ -754,34 +843,21 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 	if !p.Pure {
 		r.told = append(r.told, key)
 		if len(r.kept) > 0 && r.inFn == 0 { // the host runs what it kept
-			fns = append(fns, r.kept[r.rnd(key, r.calls).Intn(len(r.kept))])
+			fns = append(fns, r.kept[r.rnd(key, len(r.told)).Intn(len(r.kept))])
 		}
 	}
-	c := r.rnd(key, -r.calls)
+	c := r.rnd(key, -len(r.told))
 	for _, fn := range fns {
 		for k := c.Intn(3); k > 0; k-- {
-			r.apply(fn, s, p, c)
+			r.apply(fn, s, p, c, key)
 			change()
 		}
-	}
-	// what it is given it may keep from here on
-	for i, a := range s.Args {
-		v := r.env[a]
-		if by == nil || !v.tab || !p.HostCall() || !p.Lent(i).Keeps || p.Pure || len(v.things(nil)) > 0 || core.IsBuffer(r.f.Types[a]) {
-			continue
-		}
-		o := v.mem
-		if o == nil {
-			o = &hostObj{}
-		}
-		by.holds = append(by.holds, o)
-		r.holds(v, o)
 	}
 	if s.Name == "abandon" || p.Result == core.EmptyType {
 		panic(hostEnd{})
 	}
 	if !p.Pure {
-		key = fmt.Sprintf("%s!%d", key, r.calls) // an answer of its own
+		key = fmt.Sprintf("%s!%d", key, len(r.told)) // an answer of its own
 	}
 	for j, v := range s.Res {
 		if j < p.LendN {
@@ -814,6 +890,24 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 		}
 		r.env[v] = x
 	}
+	// what it is given it may keep from here on, or what it answers does
+	for _, v := range s.Res {
+		if o := r.env[v].obj; by == nil && o != nil {
+			by = o.of
+		}
+	}
+	for i, a := range s.Args {
+		v := r.env[a]
+		if by == nil || !v.tab || !p.HostCall() || !p.Lent(i).Keeps || p.Pure || len(v.things(nil)) > 0 || core.IsBuffer(r.f.Types[a]) {
+			continue
+		}
+		o := v.mem
+		if o == nil {
+			o = &hostObj{}
+		}
+		by.holds = append(by.holds, o)
+		r.holds(v, o)
+	}
 	if p.Pure && len(s.Res) == 1 && !r.tg.HasMemory(r.f.Types[s.Res[0]]) && !r.tg.Object(r.f.Types[s.Res[0]]) {
 		return key
 	}
@@ -842,7 +936,7 @@ func (r *hostRun) holds(v hval, o *hostObj) {
 }
 
 // apply is the host's one run of a function it was given.
-func (r *hostRun) apply(fn, by *Stmt, p emit.Prim, c *rand.Rand) {
+func (r *hostRun) apply(fn, by *Stmt, p emit.Prim, c *rand.Rand, key string) {
 	r.inFn++
 	defer func() { r.inFn-- }()
 	r.reach(fn.In)
@@ -857,9 +951,9 @@ func (r *hostRun) apply(fn, by *Stmt, p emit.Prim, c *rand.Rand) {
 				r.env[v] = r.env[by.Args[p.LendArg+k-own]]
 				continue
 			}
-			r.env[v] = r.thing(v, fmt.Sprintf("arg %d %d %d", k, r.left, c.Intn(1000)), r.world)
+			r.env[v] = r.thing(v, fmt.Sprintf("%s arg %d %d", key, k, c.Intn(1000)), r.world)
 		}
-		r.answer(b.Params[:own], fmt.Sprintf("args %d", r.left), b, 0)
+		r.answer(b.Params[:own], fmt.Sprintf("%s args %d", key, c.Intn(1000)), b, 0)
 		ex := r.region(b)
 		for k := 0; k < n; k++ {
 			r.env[by.Args[p.LendArg+k]] = ex.args[k]
@@ -1038,7 +1132,13 @@ func (r *hostRun) says(key string, x hval) {
 	r.said[key] = x
 	r.names = append(r.names, key)
 	if x.i != nil {
-		r.pool = append(r.pool, x.i)
+		r.near(x.i)
+	}
+}
+
+func (r *hostRun) near(x *big.Int) {
+	if !r.drawn {
+		r.pool = append(r.pool, x)
 	}
 }
 

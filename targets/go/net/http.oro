@@ -694,12 +694,12 @@ module go/net/http {
         pub fn String(self ∈ Word) (bytestring) pure { host expr "http.ConnState(${self}).String()" import "net/http" }
     }
     module MaxBytesError {
-        pub fn new(limit ∈ -2^63..2^63-1) (MaxBytesError) { host expr "(&http.MaxBytesError{Limit: int64(${limit})})" import "net/http" }
+        pub fn new(limit ∈ -2^63..2^63-1) (r ∈ MaxBytesError) ensure r ↦ _ { host expr "(&http.MaxBytesError{Limit: int64(${limit})})" import "net/http" }
         pub fn Error(self ∈ MaxBytesError) (bytestring) pure { host expr "${self}.Error()" }
         pub fn Limit(self ∈ MaxBytesError) (-2^63..2^63-1) pure { host expr "int(${self}.Limit)" }
     }
     module ProtocolError {
-        pub fn new(errorString ∈ bytestring) (ProtocolError) { host expr "(&http.ProtocolError{ErrorString: ${errorString}})" import "net/http" }
+        pub fn new(errorString ∈ bytestring) (r ∈ ProtocolError) ensure r ↦ _ { host expr "(&http.ProtocolError{ErrorString: ${errorString}})" import "net/http" }
         pub fn Error(self ∈ ProtocolError) (bytestring) pure { host expr "${self}.Error()" }
         pub fn Is(self ∈ ProtocolError, err ∈ error) (Bool) pure { host expr "${self}.Is(${err})" }
         pub fn ErrorString(self ∈ ProtocolError) (bytestring) pure { host expr "${self}.ErrorString" }

@@ -29,7 +29,7 @@ module go/archive/tar {
     pub fn NewWriter(w ∈ `go/io`.Writer ordered) (Writer) { host expr "tar.NewWriter(${w})" import "archive/tar" }
     pub fn NewReader(r ∈ `go/io`.Reader ordered) (Reader) { host expr "tar.NewReader(${r})" import "archive/tar" }
     // a regular file's header, the struct's literal at three of its fields
-    pub fn headerOf(name ∈ bytestring, mode ∈ Word, size ∈ Word) (Header) where mode >= 0 && size >= 0 {
+    pub fn headerOf(name ∈ bytestring, mode ∈ Word, size ∈ Word) (r ∈ Header) where mode >= 0 && size >= 0 ensure r ↦ _ {
         host expr "&tar.Header{Name: ${name}, Mode: int64(${mode}), Size: int64(${size})}" import "archive/tar"
     }
     pub fn FileInfoHeader(fi ∈ `go/io/fs`.FileInfo, link ∈ bytestring) (r ∈ result.Result(Header, error)) ensure r ↦ _ {

@@ -21,7 +21,7 @@ module go/go/printer {
         host expr "printer.Fprint(${output}, ${fset}, ${node})" import "go/printer"
     }
     // the struct's literal; text/tabwriter, which prints, panics of a negative width
-    pub fn configOf(mode ∈ 0..15, tabwidth ∈ 0..2^31-1, indent ∈ 0..2^31-1) (Config) {
+    pub fn configOf(mode ∈ 0..15, tabwidth ∈ 0..2^31-1, indent ∈ 0..2^31-1) (r ∈ Config) ensure r ↦ _ {
         host expr "&printer.Config{Mode: printer.Mode(${mode}), Tabwidth: ${tabwidth}, Indent: ${indent}}" import "go/printer"
     }
     // the struct's literal

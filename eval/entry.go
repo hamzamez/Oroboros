@@ -564,13 +564,16 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	// THE CALLS' ARGUMENTS ON A COPY (factor.go): the entry itself is staged as it is compiled, its marks bare, since a value a
 	// mark reads is one every pass would see
 	var marked *ir.Region
-	reads := e.b.ReadsOf(params, body.Region)
+	reads, told := e.b.ReadsOf(params, body.Region), e.b.Told(params, body.Region)
 	if p.record {
 		marked = ir.CloneRegion(body.Region)
 		ir.StripBlockArgsIn(body.Region)
 	}
 	ir.Prune(p.Target, body.Region, params)
 	if err := e.b.ReadsKept(reads, params, body.Region); err != nil {
+		return nil, nil, false, err
+	}
+	if err := e.b.ToldStill(irName, told, params, body.Region); err != nil {
 		return nil, nil, false, err
 	}
 	e.tellCopies()

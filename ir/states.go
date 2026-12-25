@@ -154,6 +154,8 @@ func (w *stateWalk) region(r *Region, in, loop *around) {
 			if in.call != nil {
 				said = in.s.In
 				w.ends(in.mark, in.call, in.call.To, "is given a function that ends")
+			} else if in.s.Op == OTabulate { // an entry's end is the next one's beginning, and the rule's
+				w.ends(in.mark, in.s, in.s.In, "goes round")
 			}
 			w.ends(in.mark, in.s, said, "ends")
 		}
@@ -216,7 +218,7 @@ func (w *stateWalk) stmt(s *Stmt, loop *around) {
 	body := func(b *Region, a *around, l *around) {
 		mark := len(w.trail)
 		a.mark = mark
-		if a.loop || a.call != nil {
+		if a.loop || a.call != nil || s.Op == OTabulate {
 			w.set(a.s.In)
 		}
 		if a.loop {
@@ -235,14 +237,14 @@ func (w *stateWalk) stmt(s *Stmt, loop *around) {
 		for _, b := range s.Sub {
 			body(b, &around{s: s, call: s}, nil)
 		}
-	case OLoop:
+	case OLoop, OTabulate:
 		for _, k := range s.In {
 			if !hasPlace(s.To, k.P) {
 				w.fail(s, "begins a round at a state of a place (%s) and leaves it at none", stateSaid(k))
 			}
 		}
 		for _, b := range s.Sub {
-			body(b, &around{s: s, loop: true}, nil)
+			body(b, &around{s: s, loop: s.Op == OLoop}, nil)
 		}
 	default:
 		for _, b := range s.Sub {

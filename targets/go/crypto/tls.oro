@@ -191,7 +191,7 @@ module go/crypto/tls {
         repr `go/crypto/tls`.Config record
         use result
         // every field empty, Go's defaults
-        pub fn ref() (Config) { host expr "&tls.Config{}" import "crypto/tls" }
+        pub fn ref() (r ∈ Config) ensure r ↦ _ { host expr "&tls.Config{}" import "crypto/tls" }
         // a config of the same fields, for one in use is not changed
         pub fn Clone(self ∈ Config) (Config) { host expr "${self}.Clone()" }
         // the ticket keys, the first for new tickets and each for old ones; safe while a server runs
@@ -392,7 +392,7 @@ module go/crypto/tls {
     }
     module ClientHelloInfo {
         use result
-        pub fn of(cipherSuites ∈ Array(0..65535), serverName ∈ bytestring, supportedCurves ∈ Array(CurveID), supportedPoints ∈ Array(0..255), signatureSchemes ∈ Array(SignatureScheme), supportedProtos ∈ Array(bytestring), supportedVersions ∈ Array(0..65535), extensions ∈ Array(0..65535), helloRetryRequest ∈ Bool) (ClientHelloInfo) ensure cipherSuites' == cipherSuites && supportedCurves' == supportedCurves && supportedPoints' == supportedPoints && signatureSchemes' == signatureSchemes && supportedProtos' == supportedProtos && supportedVersions' == supportedVersions && extensions' == extensions {
+        pub fn of(cipherSuites ∈ Array(0..65535), serverName ∈ bytestring, supportedCurves ∈ Array(CurveID), supportedPoints ∈ Array(0..255), signatureSchemes ∈ Array(SignatureScheme), supportedProtos ∈ Array(bytestring), supportedVersions ∈ Array(0..65535), extensions ∈ Array(0..65535), helloRetryRequest ∈ Bool) (r ∈ ClientHelloInfo) ensure cipherSuites' == cipherSuites && supportedCurves' == supportedCurves && supportedPoints' == supportedPoints && signatureSchemes' == signatureSchemes && supportedProtos' == supportedProtos && supportedVersions' == supportedVersions && extensions' == extensions && r ↦ _ {
             host expr "&tls.ClientHelloInfo{CipherSuites: ${cipherSuites}, ServerName: ${serverName}, SupportedCurves: ${supportedCurves}, SupportedPoints: ${supportedPoints}, SignatureSchemes: ${signatureSchemes}, SupportedProtos: ${supportedProtos}, SupportedVersions: ${supportedVersions}, Extensions: ${extensions}, HelloRetryRequest: ${helloRetryRequest}}" import "crypto/tls"
         }
         // whether the certificate would do for this one, and why not
@@ -413,7 +413,7 @@ module go/crypto/tls {
     }
     module CertificateRequestInfo {
         use result
-        pub fn new(acceptableCAs ∈ Array(Array(0..255)), signatureSchemes ∈ Array(SignatureScheme), version ∈ 0..65535) (CertificateRequestInfo) ensure acceptableCAs' == acceptableCAs && signatureSchemes' == signatureSchemes {
+        pub fn new(acceptableCAs ∈ Array(Array(0..255)), signatureSchemes ∈ Array(SignatureScheme), version ∈ 0..65535) (r ∈ CertificateRequestInfo) ensure acceptableCAs' == acceptableCAs && signatureSchemes' == signatureSchemes && r ↦ _ {
             host expr "(&tls.CertificateRequestInfo{AcceptableCAs: ${acceptableCAs}, SignatureSchemes: ${signatureSchemes}, Version: uint16(${version})})" import "crypto/tls"
         }
         // whether the certificate would do for this one, and why not

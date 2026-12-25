@@ -349,11 +349,11 @@ func (g *bigs) fact(v V) fact {
 // heldInMessages is a process's operation as its message holds what it is given: a set past the signed word, on a target whose unsigned word is no type of the host's but a pair of digits, is held in the host's integer of any
 // size, as what the host passes to an entry point is (collect). Any other operation is as declared.
 func heldInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
-	if p.Kind != emit.ProcessKind || !tg.Word.Pair || PlantWideInTheWords {
+	if p.Kind != emit.ProcessKind || PlantWideInTheWords {
 		return p
 	}
 	held := func(ty string) string {
-		if tg.ValueType(ty) == core.U64Type {
+		if t := tg.ValueType(ty); t == core.BigType || t == core.U64Type && tg.Word.Pair {
 			return core.BigType
 		}
 		return ty
@@ -365,6 +365,41 @@ func heldInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
 		}
 	}
 	return p
+}
+
+// lowered is heldInMessages once the rung is lowered: where the target has no integer of any size of its own, one is K(ℕ*)'s numeral, which says its own length, since two processes may each hold their own in limbs of another width (LowerLimbs).
+func loweredInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
+	p = heldInMessages(tg, p)
+	if p.Kind != emit.ProcessKind || PlantWideInTheWords || tg.HasBig() {
+		return p
+	}
+	if p.Result == core.BigType {
+		p.Result = NumeralType(tg)
+	}
+	for _, tys := range [][]string{p.Args, p.Results} { // copies already
+		for i, ty := range tys {
+			if ty == core.BigType {
+				tys[i] = NumeralType(tg)
+			}
+		}
+	}
+	return p
+}
+
+// wideMessage says a statement is a process's operation one of whose numbers is held in the integers of any size.
+func wideMessage(tg *emit.Target, s *Stmt) bool {
+	p := heldInMessages(tg, tg.Prims.At(s.Name))
+	return p.Kind == emit.ProcessKind && (p.Result == core.BigType || slices.Contains(p.Args, core.BigType) || slices.Contains(p.Results, core.BigType))
+}
+
+func hasWideMessage(tg *emit.Target, f *Func) bool {
+	has := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			has = has || r.Stmts[i].Op == OCall && wideMessage(tg, &r.Stmts[i])
+		}
+	})
+	return has
 }
 
 func (g *bigs) bigType(ty string) bool {
@@ -1305,6 +1340,14 @@ func (g *bigs) declares(ty string) (int, bool) {
 // widen returns v held exactly: v itself when it is in B, otherwise
 // `big-of v`, the inclusion S ↪ ℤ, whose premise is that v lies in S.
 func (g *bigs) widen(v V, where string) V {
+	// the 0 of a slot no constructor of the message has, a constant of a set past the word: small as it is, it is held as the set is
+	if v >= 0 && !g.isB(v) && g.f.Types[v] != core.BigType && !PlantWideInTheWords {
+		if t := g.tg.ValueType(g.f.Types[v]); t == core.BigType || t == core.U64Type && g.tg.Word.Pair {
+			if c := g.fs[v].v; c.finite() && c.lo == c.hi {
+				return g.bigConst(c.lo.big())
+			}
+		}
+	}
 	// a value whose type is already the host's big integer (a host result
 	// declared `big`) needs no inclusion
 	if v < 0 || g.isB(v) || !g.integer(v) || g.bigType(g.f.Types[v]) {
@@ -1326,10 +1369,6 @@ func (g *bigs) widen(v V, where string) V {
 			}
 			return g.spine(c.lo.big())
 		}
-	}
-	// and one of the pair's set, small as it is, is the host's constant too: the 0 of a slot no constructor of the message has
-	if c := g.fs[v].v; g.tg.Word.Pair && g.tg.ValueType(g.f.Types[v]) == core.U64Type && c.finite() && c.lo == c.hi && !PlantWideInTheWords {
-		return g.bigConst(c.lo.big())
 	}
 	// A VALUE OF U ON A TARGET WHOSE U IS A PAIR (ADR 0151) is widened by the
 	// same name, which the pairs pass, running after, reads on the value's

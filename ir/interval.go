@@ -1461,7 +1461,7 @@ func (a *intervals) stmt(s *Stmt) {
 			// A KEPT DEFINITION'S NUMERAL is ℤ at the call and, once held,
 			// its carrier: the value's own type, its digits in [0, B)
 			// (keep.go's keptNumerals, LowerLimbs)
-			if ty == core.BigType && ElemOf(a.tg, a.f.Types[v]) != "" {
+			if (ty == core.BigType || p.Kind == emit.ProcessKind && a.tg.ValueType(ty) == core.BigType) && ElemOf(a.tg, a.f.Types[v]) != "" { // and a message's number (heldInMessages)
 				ty = a.f.Types[v]
 			}
 			a.fs[v] = a.declared(ty)

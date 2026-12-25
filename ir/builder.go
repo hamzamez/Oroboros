@@ -296,6 +296,9 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if err != nil {
 		return emit.BigPlan{}, nil, fmt.Errorf("%s: %w", f.Name, err)
 	}
+	if !plan.Holds() && hasWideMessage(tg, f) { // a message's number is held as its set is, whatever this function's own header says
+		plan = emit.BigPlan{Host: tg.HasBig(), Var: !tg.HasBig(), Signed: !tg.HasBig()}
+	}
 	plan.Inline = inline
 	if !plan.Holds() {
 		eraseWide(tg, f)

@@ -301,7 +301,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			case OSet, OInsert, ORestrict:
 				union(s.Res[0], s.Args[0]) // a restriction is a view: one representation
 			case OCall:
-				p := tg.Prims.At(s.Name)
+				p := loweredInMessages(tg, tg.Prims.At(s.Name)) // and a message's number is a numeral
 				who = "what " + core.ShowName(s.Name) + " takes"
 				// Δ'S SIDES ARE ONE CLASS (Theorem D): compared position by position, a literal table in read-only data and a
 				// host's []byte took two widths, and slices.Equal of an []int and a []byte did not build (ztable.go's the same)

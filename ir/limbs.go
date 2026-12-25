@@ -174,6 +174,10 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			}
 			// A KEPT DEFINITION'S NUMERAL (keep.go's keptNumerals) is K(ℕ*)'s,
 			// with no width: fixed limbs would read its digits as theirs
+			if !nat && wideMessage(tg, s) {
+				err = fmt.Errorf("%w: a message holds a numeral of any length, and not limbs of this function's width", ErrNoLimbForm)
+				continue
+			}
 			if !nat && keptNumeral(tg, s.Name) && !PlantNumeralOnFixedLimbs {
 				err = fmt.Errorf("%w: %s's result is a numeral of any length, read on fixed limbs", ErrNoLimbForm, s.Name)
 				continue

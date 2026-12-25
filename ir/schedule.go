@@ -129,9 +129,13 @@ const word = "int"
 func (w *world) class(ty string) string {
 	ty = numbered(ty)
 	if _, _, ok := core.IntRangeBig(ty); ok || ty == word {
-		if t := w.tg.ValueType(ty); t == core.U64Type && w.tg.Word.Pair && !PlantWideInTheWords {
-			return core.BigType // no type of the host's (heldInMessages)
-		} else if (t == core.BigType || t == core.U64Type) && !PlantWideInTheWords {
+		switch t := w.tg.ValueType(ty); {
+		case PlantWideInTheWords:
+		case t == core.BigType && !w.tg.HasBig():
+			return NumeralType(w.tg) // loweredInMessages
+		case t == core.BigType, t == core.U64Type && w.tg.Word.Pair: // a pair is no type of the host's (heldInMessages)
+			return core.BigType
+		case t == core.U64Type:
 			return t
 		}
 		return word
@@ -1059,18 +1063,52 @@ func (w *world) tagOf(m *emit.Message, types []string, num V) V {
 
 // piece writes t's entry's piece where w.r is.
 func (w *world) piece(t *doing) {
+	// A CONSTANT IS WRITTEN AGAIN WHERE IT IS READ, but for a table's, a numeral's digits, which is one table to all of the piece: what a guard says of its length is said of what the arm reads (Theorem E)
+	one := map[V]V{}
+	if !PlantConstantTableAgain {
+		tables := func(v V) {
+			s, ok := w.c.again[v]
+			if _, is := one[v]; ok && !is && s.Op == OConst && ElemOf(w.tg, w.f.Types[v]) != "" {
+				one[v] = w.made(t, v, s)
+			}
+		}
+		var in func(r *Region)
+		in = func(r *Region) {
+			for _, pi := range r.Pis {
+				tables(pi.Of)
+			}
+			for i := range r.Stmts {
+				for _, a := range r.Stmts[i].Args {
+					tables(a)
+				}
+				for _, sub := range r.Stmts[i].Sub {
+					in(sub)
+				}
+			}
+			if r.T == TBranch {
+				in(r.Then)
+				in(r.Else)
+			}
+		}
+		in(t.e.body)
+	}
 	to := func(v V) V {
 		if x, ok := t.is[v]; ok {
 			return x
 		}
+		if x, ok := one[v]; ok {
+			return x
+		}
 		if s, ok := w.c.again[v]; ok {
-			// made here: once, before the piece's first statement that reads it, in the region that does
 			return w.made(t, v, s)
 		}
 		return v
 	}
 	w.region(t, t.e.body, to)
 }
+
+// PlantConstantTableAgain writes a numeral of a constant at each place that reads it, as a number is: the length a guard asked is another table's than the arm reads, and the function does not verify (TestAMessageHoldsANumberPastTheWord).
+var PlantConstantTableAgain bool
 
 // made is a constant written again, or the process's own name.
 func (w *world) made(t *doing, v V, s Stmt) V {

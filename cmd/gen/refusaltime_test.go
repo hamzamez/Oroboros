@@ -6,6 +6,7 @@ import (
 
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A REFUSAL ASKS OF ONE CLAIM (refusaltime-2026-12-13): which part of it fails, and whether it is false. Each was asked by proving the whole function again, so a function of n claims
@@ -51,6 +52,9 @@ func TestARefusalIsDecidedOnce(t *testing.T) {
 		return ir.HardTries.Get(), err.Error()
 	}
 	once, said := ask(nil)
+	if !planted.Due(t) {
+		return
+	}
 	for name, p := range map[string]*bool{"decided again": &eval.PlantRefusedAgain, "explained to nobody": &eval.PlantUntoldExplained} {
 		if n, same := ask(p); n <= once || same != said {
 			t.Errorf("%s: %d attempts beside %d, and it says\n%s\nand\n%s", name, n, once, same, said)
@@ -77,10 +81,16 @@ func TestAnExplanationCostsNoMore(t *testing.T) {
 	} {
 		src := head + stores + "    assert " + c.claim + "\n    b[3]\n}\n"
 		few, said := ask(src)
+		if !strings.Contains(said, c.says) {
+			t.Errorf("%s: it says\n%s", c.what, said)
+		}
+		if !planted.Due(t) {
+			continue
+		}
 		ir.PlantExplainsForEver = true
 		many, all := ask(src)
 		ir.PlantExplainsForEver = false
-		if few > many || few == many && c.says != "is false" || !strings.Contains(said, c.says) || strings.SplitN(said, "\n", 2)[0] != strings.SplitN(all, "\n", 2)[0] {
+		if few > many || few == many && c.says != "is false" || strings.SplitN(said, "\n", 2)[0] != strings.SplitN(all, "\n", 2)[0] {
 			t.Errorf("%s: %d attempts beside %d, and it says\n%s\nand\n%s", c.what, few, many, said, all)
 		}
 	}

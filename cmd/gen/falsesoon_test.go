@@ -12,7 +12,6 @@ import (
 // A FALSE CLAIM IS REFUSED SOON (the raylib session's wall 8, 2026-12-25): the quick decision has a model of what is known, so the Omega test, whose work is worst where there is one, is asked of nothing. The claim is
 // false: the remainder of a number that may be negative may be negative. The second is the first with the numbers a sound needs, and was not refused in a minute.
 func TestAFalseClaimIsRefusedSoon(t *testing.T) {
-	planted.Beside(t)
 	asked := func(src string) int {
 		from := presburger.ExactN.Get()
 		if err := logicGen(t, src); err == nil || !strings.Contains(err.Error(), "does not establish") {

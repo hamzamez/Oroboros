@@ -327,6 +327,7 @@ func (c *checker) listTests() (map[string][]string, error) {
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	var firstErr error
+	four := make(chan struct{}, 4) // go links a package's test program to list it, 200 MB each: sixteen at once ended two checks that no test had failed (checkmemory-2026-12-25)
 	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
 		f := strings.Fields(l)
 		if len(f) != 3 || f[1] == "0" && f[2] == "0" {
@@ -336,6 +337,8 @@ func (c *checker) listTests() (map[string][]string, error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			four <- struct{}{}
+			defer func() { <-four }()
 			cmd := exec.Command("go", "test", "-list", ".", p)
 			cmd.Dir = c.root
 			b, err := cmd.Output()

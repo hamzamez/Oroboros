@@ -412,8 +412,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 - walls ([walls](../../gauntlet/results/walls-2026-12-25.md), the raylib session's): ~~a `call` to a name the DLL does not export; a definition nobody calls, said~~ **built**; a λ's held cells still count their widening's rounds together.
 
-**The check** (2026-12-25). A test of the compiler is keyed on every target, so a change of one browser file has all 2,175 run again, over an hour: it is to be keyed on the targets it reads, traced as they are loaded. Where the emission step is answered by its memo, every other step links its tests at once, 19 linkers of 200 MB, and the check reached its budget and ended with
-no test failed: a link is to have its claim on the memory as a test group has. The budget is fixed at the start and does not grow when the machine is given back.
+**The check** (2026-12-25). A test of the compiler is keyed on every target, so a change of one browser file has all 2,175 run again, over an hour: it is to be keyed on the targets it reads, traced as they are loaded. The memory budget is fixed at the start and does not grow when the machine is given back.
 
 **`oro run` builds what `oro gen` refuses** (the book's session, 2026-12-25): an `export fn` that `main` does not call, with a mistake of sorts in its body, since a run compiles what `main` reaches. It is to be said, as a function nothing calls is.
 

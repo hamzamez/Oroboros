@@ -27,6 +27,7 @@ What filled it was loaded targets, kept so that the next test need not load them
 - **A test's program is linked once.** `go test` linked it for each of the package's groups, about 26 links in a run.
 - **The rules a merge breaks most are asked first**: that every fault is registered and switched on, that a test says whether it may run beside others, that a word is in the inventory. They take seconds, and they failed after an hour.
 - **A group stopped for want of memory goes on where it was.** It began again from its first test, eight times in one run.
+- **The tests are listed four packages at a time.** `go test -list` links a package's test program to list it, and every package was asked at once: sixteen linkers of 200 MB, beside the other steps. Two continued runs reached their budget there and ended, no test having failed.
 - **The temporary folder is the one the real-time scan leaves out**, from a worktree inside it too.
 
 ## Measured

@@ -80,7 +80,7 @@ module windows/winldap {
     pub fn ldap_value_free(vals ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call ldap_value_free lib "wldap32" }
     pub fn ldap_get_dnA(ld ∈ LDAP, entry ∈ LDAPMessage) (r ∈ Option(winnt.HostText)) { host expr call ldap_get_dnA lib "wldap32" niche NULL }
     pub fn ldap_get_dn(ld ∈ LDAP, entry ∈ LDAPMessage) (r ∈ Option(winnt.HostText)) { host expr call ldap_get_dn lib "wldap32" niche NULL }
-    pub fn ldap_dn2ufnA(dn ∈ String) (r ∈ Option(winnt.HostText)) where nulfree(dn) { host expr call ldap_dn2ufnA lib "wldap32" niche NULL }
+    pub fn ldap_dn2ufnA(dn ∈ String) (r ∈ Option(winnt.HostText)) where nulfree(dn) ensure dn' ↦ _ { host expr call ldap_dn2ufnA lib "wldap32" niche NULL }
     pub fn ldap_dn2ufn(dn ∈ String) (r ∈ Option(winnt.HostText)) where nulfree(dn) { host expr call ldap_dn2ufn lib "wldap32" niche NULL }
     pub fn ldap_ufn2dnA(ufn ∈ String) (pDn ∈ Option(winnt.HostText), r ∈ minwindef.ULONG) where nulfree(ufn) { host expr call ldap_ufn2dnA(ufn, &pDn) lib "wldap32" }
     pub fn ldap_ufn2dn(ufn ∈ String) (pDn ∈ Option(winnt.HostText), r ∈ minwindef.ULONG) where nulfree(ufn) { host expr call ldap_ufn2dn(ufn, &pDn) lib "wldap32" }

@@ -42,6 +42,7 @@ bcrypt.BCryptGenerateSymmetricKey	pbKeyObject	keeps until BCryptDestroyKey	the k
 bcrypt.BCryptGetProperty	pszProperty	lends	C: signs, checks, hashes or ciphers into a buffer	-
 bcrypt.BCryptImportKey	pbKeyObject	keeps until BCryptDestroyKey	the key lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkey
 bcrypt.BCryptImportKeyPair	pbInput,pszBlobType	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptimportkeypair
+bcrypt.BCryptOpenAlgorithmProvider	pszAlgId,pszImplementation	silent	the names are of a provider it finds and loads, and the page does not say they are copied	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptopenalgorithmprovider
 bcrypt.BCryptQueryContextConfiguration	pszContext	lends	C: looks up	-
 bcrypt.BCryptQueryContextFunctionConfiguration	pszContext,pszFunction	lends	C: looks up	-
 bcrypt.BCryptQueryContextFunctionProperty	pszContext,pszFunction,pszProperty	lends	C: looks up	-
@@ -273,6 +274,7 @@ dsparse.DsMakeSpnA	InstanceName,Referrer,ServiceClass,ServiceName	lends	A	https:
 dsparse.DsQuoteRdnValueA	psUnquotedRdnValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsparse.DsUnquoteRdnValueA	psQuotedRdnValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 errhandlingapi.FatalAppExitA	lpMessageText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+esent.JetCreateDatabaseA	szConnect,szFilename	silent	the database stays attached under the name, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetcreatedatabase-function
 esent.JetCreateInstanceA	szInstanceName	silent	the page does not say the name is copied, and esent is not among the DLLs of rule A	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetcreateinstance-function
 esent.JetDetachDatabaseA	szFilename	silent	the page does not say the name is copied, and esent is not among the DLLs of rule A	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetdetachdatabase-function
 esent.JetGetColumnInfoA	pColumnNameOrId,szTableName	lends	C: looks up	-
@@ -281,6 +283,8 @@ esent.JetGetIndexInfoA	szIndexName,szTableName	lends	C: looks up	-
 esent.JetGetObjectInfoA	szContainerName,szObjectName	lends	C: looks up	-
 esent.JetGetTableColumnInfoA	szColumnName	lends	C: looks up	-
 esent.JetGetTableIndexInfoA	szIndexName	lends	C: looks up	-
+esent.JetOpenDatabaseA	szConnect,szFilename	silent	it opens a database already attached, and the page does not say what it does with the name	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetopendatabase-function
+esent.JetSetSystemParameterA	szParam	silent	it sets a setting to the text, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetsetsystemparameter-function
 evntrace.ControlTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 evntrace.EnumerateTraceGuidsEx	InBuffer	lends	P: event tracing, in the kernel	https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing
 evntrace.FlushTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1288,6 +1292,8 @@ wingdi.UpdateICMRegKeyA	lpszCMID,lpszFileName	lends	A	https://learn.microsoft.co
 wingdi.UpdateICMRegKeyW	lpszCMID,lpszFileName	lends	P: the color profiles installed in the system	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-updateicmregkeyw
 winhttp.WinHttpAddRequestHeaders	lpszHeaders	lends	page: copies the headers	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpaddrequestheaders
 winhttp.WinHttpConnect	pswzServerName	silent	the handle needs the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpconnect
+winhttp.WinHttpOpen	pszAgentW,pszProxyBypassW,pszProxyW	silent	the session uses them later, and the page does not say they are copied	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen
+winhttp.WinHttpOpenRequest	pwszObjectName,pwszReferrer,pwszVerb,pwszVersion	silent	the page says it stores the specified parameters in the handle, and not whether that is the text or its address	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopenrequest
 winhttp.WinHttpQueryHeaders	pwszName	lends	C: looks up	-
 winhttp.WinHttpReadData	lpBuffer	keeps until the read completes	asynchronous, told by its callback	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpreaddata
 winhttp.WinHttpSendRequest	lpOptional	keeps until WinHttpReceiveResponse or WinHttpCloseHandle	the data must be there until the response is received	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpsendrequest
@@ -1312,6 +1318,7 @@ winldap.ldap_compare_s	attr,dn,value	lends	page: a synchronous compare, answered
 winldap.ldap_compare_sA	attr,dn,value	lends	page: a synchronous compare, answered by its result	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_compare_s
 winldap.ldap_delete_s	dn	lends	page: does not return until it is complete	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_delete_s
 winldap.ldap_delete_sA	dn	lends	page: does not return until it is complete	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_delete_s
+winldap.ldap_dn2ufnA	dn	lends	page: it converts the name, and what it answers is allocated, there until ldap_memfree	https://learn.microsoft.com/en-us/windows/win32/api/winldap/nf-winldap-ldap_dn2ufn
 winldap.ldap_escape_filter_element	sourceFilterElement	lends	C: converts a text	-
 winldap.ldap_escape_filter_elementA	sourceFilterElement	lends	C: converts a text	-
 winnetwk.WNetAddConnection2A	lpPassword,lpUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

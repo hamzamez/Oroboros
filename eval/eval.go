@@ -93,6 +93,9 @@ type ev struct {
 	hostN     int
 	locks     []taken // the shared places the step staged now has (step.go)
 	entryOf   string
+	on        asked                   // the claim being asked, and its part in hand (ledger.go)
+	deep      bool                    // and what is owed next is everything of that part
+	fromMemo  bool                    // in a body a proof of before stands for
 	messages  string                  // what the process of the code being staged takes, "" where nothing is said (process.go)
 	defs      int                     // how many definitions the point is in, the entry point not counted
 	run       map[int]bool            // the places that are for the whole run
@@ -344,9 +347,13 @@ func (e *ev) joinShape(vs []Val) Val {
 	return out
 }
 
-// scratch evaluates f and forgets its code.
+// scratch evaluates f and forgets its code, and what its code asked.
 func (e *ev) scratch(f func()) {
 	sn := e.nloc
+	if l := e.prog.led; l != nil {
+		n := l.at()
+		defer func() { l.back(n) }()
+	}
 	e.within(&region{Region: &ir.Region{}}, f)
 	e.nloc = sn
 }
@@ -876,7 +883,7 @@ func (e *ev) lent(t Exp, en *env) Val {
 			return place{l: p.l, path: append(append([]string(nil), p.path...), t.L)}
 		}
 	case Out:
-		return out{t.Set}
+		return out{t.Set, t.No}
 	case Segment:
 		b := e.lent(t.B, en)
 		lo, hi := e.eval(t.Lo, en), e.eval(t.Hi, en)
@@ -943,7 +950,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		if v, ok := e.cases(t, en, func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) }); ok {
 			return v
 		}
-		return e.branch(e.eval(t.C, en), func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) })
+		return e.chosen(t, e.eval(t.C, en), func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) })
 	case Native:
 		return t.F(e, en)
 	case Loop:
@@ -1024,7 +1031,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		e.discarding(t.X, en, false)
 		return unit()
 	case Require:
-		return e.in(e.eval(t.X, en), t.Set, t.Def, t.Name)
+		v := e.eval(t.X, en)
+		defer func(was asked) { e.on = was }(e.mark(t.No, t.Set, t.Name))
+		return e.in(v, t.Set, t.Def, t.Name)
 	case Where:
 		e.where(t, en)
 		return e.eval(t.Body, en)
@@ -1056,7 +1065,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		}
 		return e.zero(t.Set)
 	case Out:
-		return out{t.Set}
+		return out{t.Set, t.No}
 	case App:
 		// A CHOICE UNDER AN APPLICATION DISTRIBUTES (the book's 5.10): (if c { f } else { g })(x̄) is
 		// if c { f(x̄) } else { g(x̄) }, each path evaluating c, its arm, the arguments and the call once, in that order. A function
@@ -1701,6 +1710,9 @@ var PlantBinderSetUnbound bool
 
 func (e *ev) the(t The, en *env) Val {
 	v := e.eval(t.X, en)
+	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr {
+		defer func(was asked) { e.on = was }(e.mark(t.No, l.T.Str, "the value"))
+	}
 	// A TABLE MADE OF A ZERO HOLDS VALUES OF THE ZERO'S SET (madeOf, onekind.go): of `0`, any set of numbers, the stores saying which
 	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr && e.logic == nil {
 		if m, ok := madeOf[l.T.Str]; ok {
@@ -1741,6 +1753,7 @@ func (e *ev) the(t The, en *env) Val {
 		if why != "" {
 			e.refuse("the claim names what the definition is given, and that is %s", why)
 		}
+		defer func(was asked) { e.on = was }(e.mark(t.No, ty, "the value"))
 		return e.in(v, ty, core.ClaimDef, "the value")
 	}
 	return v
@@ -2265,13 +2278,17 @@ func (e *ev) apply(f Val, as []Val) Val {
 			} else if k, ok := e.keptCall(f.def, as); ok {
 				v = k
 			} else {
+				memo := e.fromMemo
 				if whole && !e.takes() {
 					e.believed, e.promises = true, promised
+				}
+				if whole && e.prog.led != nil && (e.prog.led.stored[f.def] || e.prog.led.memo[f.def]) {
+					e.fromMemo = true
 				}
 				ends := e.copyOf(f.def, as)
 				v = e.blockOf(f.def, as, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
 				ends()
-				e.believed, e.promises = now, nowPromises
+				e.believed, e.promises, e.fromMemo = now, nowPromises, memo
 			}
 			e.defs--
 		} else {
@@ -2825,7 +2842,7 @@ func (e *ev) discarding(x Exp, en *env, relevance bool) Val {
 	if v, ok := e.cases(i, en, arm(i.A), arm(i.B)); ok {
 		return v
 	}
-	return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
+	return e.chosen(i, e.eval(i.C, en), arm(i.A), arm(i.B))
 }
 
 // PlantChoiceAppliedWhole and PlantDiscardedChoiceJoined undo the two commuting conversions of a choice

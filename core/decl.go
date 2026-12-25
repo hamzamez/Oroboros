@@ -44,6 +44,7 @@ func carryClaims(decls []Decl) []Decl {
 // Each is the declaration term D makes of its tree, read by toForm, today's
 // reader of declaration terms.
 func (d *desugarer) forms(decls []Decl) ([]Form, error) {
+	nos := numbered(decls)
 	terms, err := d.placed(decls)
 	if err != nil {
 		return nil, err
@@ -55,6 +56,7 @@ func (d *desugarer) forms(decls []Decl) ([]Form, error) {
 			return nil, err
 		}
 		f.Tree = d.treeOf[t]
+		f.Claims = nos[d.declOf[t]]
 		out[i] = f
 	}
 	return out, nil
@@ -97,12 +99,15 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 				d.treeOf = map[*Term]Expr{}
 			}
 			d.treeOf[def] = dc.Value
+			d.made(def, dc)
 			ts = append(ts, placed{dc.At, def})
 			if l, ok := dc.Value.(*Lam); ok && l.Claim != nil {
 				ts = append(ts, placed{l.Claim.At, d.sig(dc.Name, l.Claim)})
 			}
 		case *ClaimDecl:
-			ts = append(ts, placed{dc.Claim.At, d.sig(dc.Name, dc.Claim)})
+			t := d.sig(dc.Name, dc.Claim)
+			d.made(t, dc)
+			ts = append(ts, placed{dc.Claim.At, t})
 		case *VariantDecl:
 			ts = append(ts, placed{dc.At, d.variant(dc)})
 		case *ModuleDecl:
@@ -185,7 +190,10 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 	if c.Result != nil {
 		result = d.term(c.Result)
 	}
-	t := &Term{Kind: KApp, Kids: []*Term{Name("sig"), Name(name), params, result}}
+	// ITS CLAIMS' NUMBERS (claimno.go) ride on the `sig` itself: the first's, and how many of its parameters are a lifted λ's context's, which claim nothing of their own
+	head := Name("sig")
+	head.Int, head.Index = c.No, c.lent
+	t := &Term{Kind: KApp, Kids: []*Term{head, Name(name), params, result}}
 	if c.Pre != nil {
 		t.Kids = append(t.Kids, &Term{Kind: KApp, Kids: []*Term{Name("where"), d.term(c.Pre)}})
 	}
@@ -196,6 +204,14 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 		t.Kids = append(t.Kids, &Term{Kind: KApp, Kids: []*Term{Name("receive"), d.term(c.Takes)}})
 	}
 	return t
+}
+
+// made remembers which declaration a term is of, whose claims' numbers its form carries.
+func (d *desugarer) made(t *Term, dc Decl) {
+	if d.declOf == nil {
+		d.declOf = map[*Term]Decl{}
+	}
+	d.declOf[t] = dc
 }
 
 // PlantUnstatedParamIsAny spells an unstated parameter `any`, as before: a stated `Any` and no set are one again

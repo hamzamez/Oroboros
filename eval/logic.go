@@ -3,6 +3,7 @@ package eval
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -95,10 +96,25 @@ func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string
 		return
 	}
 	if p.K == ir.PTrue {
+		e.owedHere().Is()
 		return
 	}
 	if PlantClaimUnsaid {
 		say, false_ = "", ""
+	}
+	if p.K == ir.PAnd && slices.ContainsFunc(p.Subs, func(q *ir.Prop) bool { return q.K == ir.PSet }) { // a number in a set of its own is the numbers' passes' to answer, which read it alone
+		var rest []*ir.Prop
+		for _, q := range p.Subs {
+			if q.K == ir.PSet {
+				e.requireSaying(q, args, of, what, say, false_)
+			} else {
+				rest = append(rest, q)
+			}
+		}
+		if len(rest) > 0 {
+			e.requireSaying(ir.All(rest...), args, of, what, say, false_)
+		}
+		return
 	}
 	// A CONJUNCTION IS OWED WHOLE, AND NAMED BY THE CONJUNCT THAT FAILS: owed apart, φ ∧ ψ loses the strength induction draws
 	// from the whole (freq's store, 0 <= d ∧ d < len(dt), inductive where d < len(dt) alone is not), so each conjunct's text
@@ -111,9 +127,10 @@ func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string
 	}
 	k := e.keyOf(p, of, say)
 	if !e.takes() && e.runsClaim(k, p, args, of, what, say, false_) {
+		e.owedHere().Is()
 		return
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_, Parts: parts, Key: k}})
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_, Parts: parts, Key: k, End: e.owedUnless()}})
 }
 
 // requireParts owes a conjunction said by a sentence, each conjunct with its own text for the sentence to name the one that fails.
@@ -127,10 +144,11 @@ func (e *ev) requireParts(p *ir.Prop, args []ir.V, of, what, say, false_ string,
 	}
 	k := e.keyOf(p, of, say)
 	if !e.takes() && e.runsClaim(k, p, args, of, what, say, false_) {
+		e.owedHere().Is()
 		return
 	}
 	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_,
-		Parts: parts, SayPart: sayPart, FalsePart: falsePart, Key: k}})
+		Parts: parts, SayPart: sayPart, FalsePart: falsePart, Key: k, End: e.owedUnless()}})
 }
 
 // part is a conjunct as a refusal says it: an argument of SayPart's and FalsePart's %s, never a format, so its `%` is
@@ -444,7 +462,8 @@ func (p *Program) stands(name string) bool {
 		p.standing = map[string]bool{}
 	}
 	p.standing[name] = false // asked of itself, it does not
-	p.standing[name] = ir.Theorem(p.Target, name, p.reads(name), func() bool { return p.proveWhole(name) })
+	defer p.led.apart()()
+	p.standing[name] = p.theorem(name, p.reads(name), func() bool { return p.proveWhole(name) })
 	return p.standing[name]
 }
 

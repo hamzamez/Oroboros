@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -21,18 +22,24 @@ type sortClaim struct {
 	said string
 	line int32
 	made string // v is a buffer made of this value, and what is stored in it is to be of its set
+	end  *End   // the claim's, where the typing answers it
 }
 
 // OwesSort claims that v is of ty's kind, decided once v is typed.
 func (b *Builder) OwesSort(v V, ty, said string, line int32) {
-	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, ""})
+	b.OwesSortFor(v, ty, said, line, nil)
+}
+
+// OwesSortFor is OwesSort of a claim whose end is x, written where v's type is found to be of ty's kind at every depth.
+func (b *Builder) OwesSortFor(v V, ty, said string, line int32, x *End) {
+	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, "", x})
 }
 
 // OwesElement claims that v, a buffer made of a zero, holds values of the zero's set: a fresh buffer is the host's zeroed memory, and where a text or a truth value was
 // stored in one made of 0, what was never written read as that kind's zero, "" where the program says 0 (zeros-2026-12-23). PlantZerosOfAnyKind.
 func (b *Builder) OwesElement(v V, el, made string, line int32) {
 	if !PlantZerosOfAnyKind {
-		b.sorts = append(b.sorts, sortClaim{v, "array " + el, "", line, made})
+		b.sorts = append(b.sorts, sortClaim{v, "array " + el, "", line, made, nil})
 	}
 }
 
@@ -59,6 +66,18 @@ func inKind(ty string) string {
 	if el := core.ArrayElem(ty); el != "" {
 		return "array " + orAny(inKind(el))
 	}
+	if ps := productParts(ty); ps != nil && !PlantProductKindUnasked { // a row of a table or a map's value: its numbers of a row, each of its kind
+		ks := make([]string, len(ps))
+		for i, p := range ps {
+			if ks[i] = inKind(p); ks[i] == "" { // a set whose own parts are not known here, of one place or of several
+				return ""
+			}
+		}
+		if len(ks) == 1 {
+			return ks[0]
+		}
+		return "prod(" + strings.Join(ks, ", ") + ")"
+	}
 	switch {
 	case ty == "string" || ty == "bool":
 		return ty
@@ -69,6 +88,25 @@ func inKind(ty string) string {
 	}
 	return ""
 }
+
+// productParts are a product's or a record's parts, each itself in parts, nil for another set.
+func productParts(ty string) (out []string) {
+	ts := core.ProdTypes(ty)
+	if core.IsRecord(ty) {
+		_, ts = core.RecordFields(ty)
+	}
+	for _, t := range ts {
+		if ps := productParts(t); ps != nil {
+			out = append(out, ps...)
+		} else {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// PlantProductKindUnasked asks nothing of the kinds of a map's records and pairs, as before (TestAMapsRecordsAreOfTheirKinds).
+var PlantProductKindUnasked bool
 
 func orAny(k string) string {
 	if k == "" {
@@ -98,6 +136,14 @@ func apart(h, w string) bool {
 	if he, we := core.ArrayElem(h), core.ArrayElem(w); he != "" && we != "" {
 		return apart(he, we)
 	}
+	if hp, wp := core.ProdTypes(h), core.ProdTypes(w); len(hp) == len(wp) && hp != nil {
+		for i := range hp {
+			if apart(hp[i], wp[i]) {
+				return true
+			}
+		}
+		return false
+	}
 	return true
 }
 
@@ -117,18 +163,75 @@ func objectsApart(tg *emit.Target, have, want string) bool {
 	return (h || w) && have != "" && want != "" && want != "any" && !tg.Agrees(have, want)
 }
 
+// kindHeld says a value of have is of want's kind, at every depth: what is not apart is not yet of it, where one of the two is not known.
+func kindHeld(tg *emit.Target, have, want string) bool {
+	if want == "any" || tg.IsEmptyInterface(want) {
+		return true
+	}
+	have, want = held(tg.UnfoldType("", have)), held(tg.UnfoldType("", want))
+	if want == "" || want == "any" || tg.IsEmptyInterface(want) {
+		return true
+	}
+	hk, hx, hm := core.MapTypes(have)
+	wk, wx, wm := core.MapTypes(want)
+	if hm && wm {
+		return kindHeld(tg, hk, wk) && kindHeld(tg, hx, wx)
+	}
+	if he, we := core.ArrayElem(have), core.ArrayElem(want); he != "" && we != "" {
+		return kindHeld(tg, he, we)
+	}
+	if hp, wp := productParts(have), productParts(want); wp != nil {
+		if hp == nil {
+			hp = []string{have}
+		}
+		if len(hp) != len(wp) {
+			return false
+		}
+		for i := range hp {
+			if !kindHeld(tg, hp[i], wp[i]) {
+				return false
+			}
+		}
+		return !PlantProductKindUnasked
+	}
+	_, _, h := tg.HostDiagonal(have)
+	_, _, w := tg.HostDiagonal(want)
+	if h || w {
+		return !PlantHeaderTakesAnyObject && tg.Agrees(have, want)
+	}
+	hi, wi := inKind(have), inKind(want)
+	return hi != "" && wi != "" && !apart(hi, wi) || have != "" && have == want
+}
+
 // PlantHeaderTakesAnyObject gives a definition an object of whatever set the host made it at, as before (TestAHeadersSetIsAskedOfAnObject).
 var PlantHeaderTakesAnyObject bool
 
 // kindShown is a type's kind as a program writes it.
-func kindShown(ty string) string { return core.ShowSet(inKind(ty)) }
+func kindShown(ty string) string {
+	if k := inKind(ty); !strings.Contains(k, "prod(") {
+		return core.ShowSet(k)
+	}
+	return core.ShowSet(held(ty)) // a product by its own parts, a record by its labels
+}
 
 // checkSorts decides the claims of sorts, and asks each operation on a table or a map its own.
 func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 	if PlantInnerKindsUnasked {
 		return nil
 	}
+	var whole func(V) bool
 	for _, c := range claims {
+		// A NUMBER GIVEN WHERE AN INTEGER IS WANTED, of a type found by its uses: the digits a decimal is read from are added to by
+		// numbers, and are integers by the grid of what is stored in them, 1's, which the numbers' pass finds. PlantFractionAsInteger.
+		if int(c.v) < len(f.Types) && c.end != nil && inKind(f.Types[c.v]) == core.NumType && inKind(tg.UnfoldType("", c.ty)) == "int" {
+			if whole == nil {
+				whole = integers(tg, f)
+			}
+			if PlantFractionAsInteger || whole(c.v) {
+				c.end.done()
+				continue
+			}
+		}
 		if int(c.v) < len(f.Types) && otherKind(f.Types[c.v], tg.UnfoldType("", c.ty)) {
 			if c.made != "" {
 				return fmt.Errorf("%s: this table is made of %s, and its elements are in %s: make it of a value of that set", f.at(&Stmt{Line: c.line}), c.made, kindShown(core.ArrayElem(held(f.Types[c.v]))))
@@ -137,6 +240,9 @@ func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 		}
 		if int(c.v) < len(f.Types) && c.made == "" && !PlantHeaderTakesAnyObject && objectsApart(tg, f.Types[c.v], c.ty) {
 			return fmt.Errorf("%s: %s is %s, but %s is required here", f.at(&Stmt{Line: c.line}), c.said, core.ShowSet(held(f.Types[c.v])), core.ShowSet(c.ty))
+		}
+		if c.end != nil && int(c.v) < len(f.Types) && kindHeld(tg, f.Types[c.v], c.ty) {
+			c.end.done()
 		}
 	}
 	var err error
@@ -154,6 +260,22 @@ func checkSorts(tg *emit.Target, f *Func, claims []sortClaim) error {
 	}
 	region(f.Body)
 	return err
+}
+
+// PlantFractionAsInteger takes a number for an integer wherever its type was found by the decision and not by the staging, as before
+// (TestANumberIsNoInteger).
+var PlantFractionAsInteger bool
+
+// integers says which of f's numbers are held at the grid of 1, by the numbers' own pass on a copy: its fixed point is of the whole function.
+func integers(tg *emit.Target, f *Func) func(V) bool {
+	g := f.Clone()
+	n := &numbers{tg: tg, f: g, den: map[V]*big.Int{}, inf: map[V]bool{}, dn: map[V]V{}, konstOf: map[V]int64{}}
+	n.quotients()
+	g.Results = nil // whose grids are asked in their place
+	if n.err != nil || n.scales() != nil {
+		return func(V) bool { return false }
+	}
+	return func(v V) bool { return !n.inf[v] && n.sc(v).Cmp(bigOne) == 0 }
 }
 
 // asksKinds asks one operation on a table or a map that what it takes is of the kinds the table or the map holds.

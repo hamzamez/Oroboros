@@ -654,7 +654,7 @@ func (e *ev) ofConstants(f clo, as []Val) (v Val, ok bool) {
 			return nil, false
 		}
 	}
-	was, store, stmts, cur, ran := *e, copyStore(e.store), len(e.cur.Stmts), e.cur, maps.Clone(e.prog.ran[e.fname])
+	was, store, stmts, cur, ran, led := *e, copyStore(e.store), len(e.cur.Stmts), e.cur, maps.Clone(e.prog.ran[e.fname]), e.prog.led.at()
 	defer func() {
 		x := recover()
 		if x == nil && ok {
@@ -674,6 +674,7 @@ func (e *ev) ofConstants(f clo, as []Val) (v Val, ok bool) {
 		}
 		nloc := e.nloc
 		e.forget(len(was.log))
+		e.prog.led.back(led)
 		*e = was
 		e.nloc, e.store = nloc, store
 		cur.Stmts, cur.closed = cur.Stmts[:stmts], false

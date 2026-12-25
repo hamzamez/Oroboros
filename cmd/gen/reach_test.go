@@ -127,9 +127,9 @@ func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
 			plant *bool
 			e     string
 		}{{&eval.PlantHostMadeAtHostsAlone, found[1]}, {&eval.PlantHostTextEqualsString, found[4]}, {&eval.PlantHostBesideAnySort, found[5]}, {&eval.PlantHostTextBesideHostString, found[6]}, {&eval.PlantJoinOfTwoTextsForgotten, found[7]}} {
-			*c.plant, ir.PlantKindsLeftToTheVerifier = true, true // the rule of every value's kind, asked of the IR, sees some of these too
+			*c.plant, ir.PlantKindsLeftToTheVerifier, eval.PlantKindLeftUnasked = true, true, true // the rule of every value's kind, asked of the IR, sees some of these too
 			why := reached(c.e)
-			*c.plant, ir.PlantKindsLeftToTheVerifier = false, false
+			*c.plant, ir.PlantKindsLeftToTheVerifier, eval.PlantKindLeftUnasked = false, false, false
 			if why == "" {
 				t.Errorf("with its rule planted off, %s reaches nothing: the search cannot see the verifier", c.e)
 			}

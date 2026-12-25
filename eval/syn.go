@@ -47,6 +47,7 @@ type (
 		id     int
 		Params []string
 		Body   Exp
+		marks  span // the claims written in it
 	}
 	// Tuple is a product, its components under one binder (core's #k).
 	Tuple struct {
@@ -63,6 +64,8 @@ type (
 	If struct {
 		jump
 		C, A, B Exp
+		inA     span // the claims written in each arm
+		inB     span
 	}
 	// Loop's Body is under its variables.
 	Loop struct {
@@ -138,6 +141,7 @@ type (
 		jump
 		Def, Name, Set string
 		X              Exp
+		No             int64 // its claim's number (core/claimno.go)
 	}
 	Where struct {
 		jump
@@ -145,6 +149,7 @@ type (
 		Cond Exp
 		Body Exp
 		Src  *core.Term // the condition as written, its names the program's: what a refusal says it is
+		No   int64
 	}
 	Claim struct {
 		jump
@@ -152,12 +157,14 @@ type (
 		Set  Exp
 		X    Exp
 		Src  *core.Term // the set as written, for a message
+		No   int64
 	}
 	// The is a claim already proven or believed: X's value is in Set.
 	The struct {
 		jump
 		Set Exp
 		X   Exp
+		No  int64
 	}
 	// Notation is a notation's application (ADR 0251): X the definition applied to its arguments and the block's text, First the
 	// block's first line and Indent the columns removed from each of its lines, for a fault the notation finds in its text
@@ -194,8 +201,22 @@ type (
 	Out struct {
 		jump
 		Set string
+		No  int64
 	}
 )
+
+// span is a part of the reader's claims, those met between two moments of its reading.
+type span struct{ from, to int32 }
+
+// marked is a claim's number met, its place among those the reader has read.
+func (r *reader) marked(no int64) int64 {
+	if no != 0 {
+		r.marks = append(r.marks, no)
+	}
+	return no
+}
+
+func (r *reader) here() int32 { return int32(len(r.marks)) }
 
 // reader reads a core term as a tree.
 type reader struct {
@@ -206,6 +227,14 @@ type reader struct {
 	under *under        // the same names as a list, which a λ keeps
 	lams  map[int]lamAt // each λ's term and what it is under, by its id, for a message to quote it as written (written)
 	line  int32         // the line being read: the nearest enclosing term's that has one
+	marks []int64       // the numbers of the claims read, in the order they are met (ledger.go)
+	fnsAt []fnAt        // the functions a claim is written in, but one applied where it stands, which is a binding
+}
+
+// fnAt is a function that holds claims.
+type fnAt struct {
+	id int
+	span
 }
 
 // under is a scope's names as a list, innermost first, one cell for each binder however many λs are under it.
@@ -410,7 +439,12 @@ func (r *reader) read(t *core.Term) Exp {
 			r.lams = map[int]lamAt{}
 		}
 		r.lams[id] = lamAt{t, r.under}
-		return Lam{jump: r.at(false), id: id, Params: t.Params, Body: r.in(t, func() Exp { return r.exp(t.Closed()) })}
+		l := Lam{jump: r.at(false), id: id, Params: t.Params, marks: span{from: r.here()}}
+		l.Body = r.in(t, func() Exp { return r.exp(t.Closed()) })
+		if l.marks.to = r.here(); l.marks.to > l.marks.from {
+			r.fnsAt = append(r.fnsAt, fnAt{id, l.marks})
+		}
+		return l
 	}
 	if len(t.Kids) == 0 {
 		return Tuple{jump: r.at(false)}
@@ -426,8 +460,12 @@ func (r *reader) read(t *core.Term) Exp {
 	switch h {
 	case "if":
 		if len(args) == 3 {
-			c, a, b := r.exp(args[0]), r.exp(args[1]), r.exp(args[2])
-			return If{r.any(c, a, b), c, a, b}
+			c := r.exp(args[0])
+			n0 := r.here()
+			a := r.exp(args[1])
+			n1 := r.here()
+			b := r.exp(args[2])
+			return If{r.any(c, a, b), c, a, b, span{n0, n1}, span{n1, r.here()}}
 		}
 	case "loop":
 		if len(args) >= 1 && args[0].Kind == core.KFn {
@@ -482,22 +520,22 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.RequireName:
 		if len(args) == 4 {
 			x := r.exp(args[3])
-			return Require{r.any(x), args[0].Str, args[1].Str, args[2].Str, x}
+			return Require{r.any(x), args[0].Str, args[1].Str, args[2].Str, x, r.marked(args[0].Int)}
 		}
 	case core.RequireWhereName:
 		if len(args) == 3 {
 			b := r.exp(args[2])
-			return Where{r.any(b), args[0].Str, r.exp(args[1]), b, r.opened(args[1])}
+			return Where{r.any(b), args[0].Str, r.exp(args[1]), b, r.opened(args[1]), r.marked(args[0].Int)}
 		}
 	case core.ClaimName:
 		if len(args) >= 3 {
 			x := r.exp(args[2])
-			return Claim{r.any(x), args[0].Str, r.exp(args[1]), x, r.named(args[1], 0)}
+			return Claim{r.any(x), args[0].Str, r.exp(args[1]), x, r.named(args[1], 0), r.marked(args[0].Int)}
 		}
 	case core.AscribeName:
 		if len(args) == 2 {
 			x := r.exp(args[1])
-			return The{r.any(x), r.exp(args[0]), x}
+			return The{r.any(x), r.exp(args[0]), x, r.marked(t.Kids[0].Int)}
 		}
 	case core.NotationName:
 		if len(args) == 3 {
@@ -531,9 +569,12 @@ func (r *reader) read(t *core.Term) Exp {
 		}
 	}
 	if core.IsOut(h) && len(args) == 1 {
-		return Out{r.at(false), setText(args[0])}
+		return Out{r.at(false), setText(args[0]), r.marked(t.Kids[0].Int)}
 	}
 	f := r.exp(t.Kids[0])
+	if l, ok := f.(Lam); ok && len(r.fnsAt) > 0 && r.fnsAt[len(r.fnsAt)-1].id == l.id {
+		r.fnsAt = r.fnsAt[:len(r.fnsAt)-1]
+	}
 	xs, j := r.all(args)
 	// a λ applied, or an eliminator given, where it is written runs its body there: a tail's path goes through it
 	if l, ok := f.(Lam); ok && l.Body.jumps() {

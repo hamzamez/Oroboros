@@ -2965,6 +2965,11 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 					return fmt.Errorf("%s: %s's headers disagree: %s and %s", from, qualify(path, f.Name), a, b)
 				}
 			}
+			// THE HEADER OF A DEFINITION IS ITS OWN. What is written last is read, and that was the farther layer's: a nearer definition's sets and `where` were asked of nobody, `f(x ∈ 0..5)`
+			// over a base's `f(x ∈ Int)` called with 100 (claimends-2026-12-25). PlantFartherHeaderWins.
+			if f.Kind == "sig" && have[f.Name] && headers[f.Name] != nil && !PlantFartherHeaderWins {
+				continue
+			}
 			if f.Kind == "def" && have[f.Name] {
 				if how == glue {
 					return fmt.Errorf("%s: %s is defined twice in this target", from,
@@ -3006,6 +3011,9 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	}
 	return nil
 }
+
+// PlantFartherHeaderWins reads a definition under the header a farther layer gives its name, as before (TestADefinitionsHeaderIsItsOwn).
+var PlantFartherHeaderWins bool
 
 // PlantFragment rewrites a library fragment's source as it is read, a test's
 // planted fault in a cell written in J (ADR 0112's repair):

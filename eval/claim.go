@@ -34,6 +34,7 @@ func (e *ev) ownRules(given, as []Val) []Val {
 // header is a definition's arguments as its header says they are: each in its parameter's set (spec/eval.md §5).
 func (e *ev) header(f clo, as []Val) []Val {
 	sig := e.p.Sigs[f.def]
+	e.enters(f)
 	if f.def == "" || sig == nil || len(sig.Params) != len(as) {
 		return e.hostsOptions(f.def, as)
 	}
@@ -53,8 +54,20 @@ func (e *ev) header(f clo, as []Val) []Val {
 		as = out
 	}
 	for i, p := range sig.Params {
+		held := false // a cell whose kind is asked here, of what it holds
 		if pl, ok := as[i].(place); ok {
 			e.lentAt(pl, p.Type)
+			if el := core.CellElem(p.Type); el != "" && !e.decided() {
+				was := e.asks(p.No, p.Name)
+				if ty := e.prog.denotes(el); e.keptIn(pl, ty) {
+					e.ended(kinds_)
+					e.ended(whole_)
+				} else {
+					e.lentIn(e.peek(pl), ty, f.def, p.Name)
+				}
+				held = true
+				e.on = was
+			}
 		} else if e.logic == nil && !PlantModeTakesValue {
 			// A MODE IS A PLACE (spec/local.md §5): `x ∈ T inout` takes a cell in scope and `b ∈ Array(V) linear` a buffer, so a
 			// definition with a mode is called by its name, with a `var`. Given a value (bound to a name, handed on, a λ's
@@ -69,7 +82,16 @@ func (e *ev) header(f clo, as []Val) []Val {
 			}
 		}
 		e.owesPurity(f.def, i, p, as[i])
-		out[i] = e.intoSet(e.embedded(as[i], e.prog.denotes(p.Type)), p.Type, f.def, p.Name)
+		given := e.embedded(as[i], e.prog.denotes(p.Type))
+		was := e.asks(p.No, p.Name)
+		e.on.kind = held
+		out[i] = e.intoSet(given, p.Type, f.def, p.Name)
+		if p.Arrow != nil { // a function, whose sets are owed where it is applied and in the `where`
+			if s := e.sortOf(given); s == "function" || s == "" {
+				e.ended(kind_)
+			}
+		}
+		e.on = was
 		// AN ARROW'S DOMAIN IS OWED WHERE IT IS APPLIED (id_T ∘ f ∘ id_S): a λ given at `g ∈ fn(x ∈ 0..9) (Int)` carries the
 		// domain, and `g(500)` in the body owes 500 ∈ 0..9. Applied bare, the λ took 500 (TestAnArrowsDomainIsOwedWhereItIsApplied).
 		// PlantArrowDomainUnread.
@@ -102,7 +124,9 @@ func (e *ev) header(f clo, as []Val) []Val {
 		}
 	}
 	if sig.Written != nil && e.logic == nil {
+		was := e.asks(sig.WhereNo, "")
 		e.holds(e.over(f.def+"#where", sig.Written, names(sig)), out, f.def, false)
+		e.on = was
 	}
 	return out
 }
@@ -122,6 +146,42 @@ func (e *ev) intoSet(v Val, ty, def, param string) Val {
 	return out
 }
 
+// lentIn owes what a cell holds when it is lent to a parameter of set ty, `x ∈ S inout`: the parameter is the caller's place, whose every value is in S, the first with those the body
+// leaves (owesOwn). Nothing had asked it of the first: `fn bump(x ∈ 0..5 inout) (0..5) { x }` given a cell of 500 answered 500 (claimends-2026-12-25). PlantCellLentUnclaimed.
+func (e *ev) lentIn(x Val, ty, def, param string) {
+	if e.logic != nil || e.cur.closed || PlantCellLentUnclaimed {
+		return
+	}
+	e.partAt(param)
+	e.ofKind(x, ty, core.ShowPart(def, param))
+	if !e.prog.saysOf(ty) {
+		return
+	}
+	p, args, why := e.formula(func() Val { return prop{e.inSet(x, ty)} })
+	if p == nil {
+		e.refuse("%s's %s in %s is not decided: %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty), why)
+	}
+	defer func(was bool) { e.deep = was }(e.deep)
+	e.deep = true
+	said := fmt.Sprintf("%s is in %s", core.ShowParam(def, param), core.ShowSet(ty))
+	e.requireSaying(p, args, def, e.what(p, args)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
+}
+
+// keptIn is whether a place is a slot of set ty: what a function the host keeps leaves there is owed the set at every write, leaf by leaf (save), so whatever is read of it is in it.
+func (e *ev) keptIn(p place, ty string) bool {
+	s, ok := e.store[p.l].(slot)
+	if _, plain := e.prog.plainSlots[s.name]; !ok || plain || p.of != nil {
+		return false
+	}
+	for _, l := range p.path {
+		s = s.in(l)
+	}
+	return s.sub() != "" && e.prog.denotes(s.sub()) == ty
+}
+
+// PlantCellLentUnclaimed asks nothing of what a cell holds when it is lent, as before (TestACellLentIsInItsSet).
+var PlantCellLentUnclaimed bool
+
 // partInto is intoSet at a part of a value.
 func (e *ev) partInto(v Val, ty, def, param string) Val {
 	if PlantPartUnowed {
@@ -139,6 +199,16 @@ func (e *ev) tableIn(w Val, ty, def, param string) {
 	if PlantElementClaimUnowed {
 		return
 	}
+	e.partAt(param)
+	if g, ok := w.(graph); ok && ofNumbers(e.prog.denotes(core.ArrayElem(e.prog.denotes(ty)))) && !PlantNumbersSayNothing { // numbers written out, each by itself: that is what the numbers' own passes answer
+		defer func(was asked) { e.on = was }(e.into("[]"))
+		for i, x := range g.vs {
+			e.owesNumbers(x, e.prog.denotes(core.ArrayElem(e.prog.denotes(ty))), def, fmt.Sprintf("%s[%d]", param, i))
+		}
+		return
+	}
+	defer func(was bool) { e.deep = was }(e.deep)
+	e.deep = true
 	p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
 	if p == nil {
 		t := e.table(w)
@@ -289,7 +359,12 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 	if sig == nil || sig.Unstated || e.prog.normal || PlantAnswersKindUnasked || e.cur.closed || PlantHandedNotGiven {
 		return
 	}
+	on := e.on
+	defer func() { e.on = on }()
+	e.on = asked{}
 	v = e.withLent(def, sig, as, v)
+	no, _ := e.nosOf(def, sig)
+	e.asks(no, "")
 	its := core.ShowName(def) + "'s"
 	if who, m, ok := emit.GivenAs(def); ok {
 		its = who + ": " + m + "'s"
@@ -316,7 +391,9 @@ func (e *ev) answersKind(def string, sig *core.Sig, as []Val, v Val) {
 		e.ofKind(v, said[0], its+" answer")
 	} else if vs, ok := e.read(v).(tup); ok && len(said) > 1 && len(vs.vs) == len(said) {
 		for i, x := range vs.vs {
+			was := e.into(fmt.Sprintf("#%d", i+1))
 			e.ofKind(x, said[i], fmt.Sprintf("%s answer %d", its, i+1))
+			e.on = was
 		}
 	} else if ty := e.setOfVal(v); len(said) > 1 && ty != "" && !PlantOneForSeveral { // `(0..9, 0..9) { k }`, said where it is taken apart, of a table
 		sets := make([]string, len(said))
@@ -349,7 +426,14 @@ func (e *ev) saysWhich(v Val, ty, its string) {
 func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	sig := e.p.Sigs[f.def]
 	if f.def != "" && sig != nil && sig.Result == core.UnitType && !e.cur.closed && e.logic == nil {
+		no, _ := e.nosOf(f.def, sig)
+		was := e.asks(no, "")
 		e.in(v, core.UnitType, "", "") // 1 = {()}, a claim with no formula: its value's kind
+		e.on = was
+	}
+	if sig != nil { // of what never answers, nothing is said
+		e.notReached(sig.ResultNo)
+		e.notReached(sig.EnsureNo)
 	}
 	if f.def == "" || sig == nil || e.cur.closed || e.logic != nil {
 		return v
@@ -417,10 +501,15 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		if t, ok := e.read(v).(tup); !ok || len(t.vs) != 0 {
 			e.refuse("%s is %s, but () is required here", e.showVal(v), e.setOfVal(v))
 		}
+		e.ended(kind_)
 	}
+	e.partAt(param)
 	if def != "" && e.logic == nil {
 		if _, raw := e.tg.Prims.Get(emit.RawName(def)); !raw || e.sortOf(v) != "table" {
 			where := core.ShowPart(def, param)
+			if e.tg.IsDefinition(def) { // whose header names its own module's sets bare
+				ty = e.tg.SetIn(def[:max(strings.LastIndexByte(def, '.'), 0)], ty)
+			}
 			if def == core.ClaimDef { // an ascription, `x ∈ S = e`: the claim itself, no definition's parameter
 				where = "the claim ∈ " + core.ShowSet(ty)
 			}
@@ -430,6 +519,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 			if ty != "any" && !ir.PlantHeaderTakesAnyObject { // a header's set is a claim, of an object the host made too: `f(t ∈ Array(0..255))` was given a Blob, and its length was undefined
 				e.hostsOwn(v, e.prog.denotes(ty), where)
 			}
+			e.kindLeft(v, ty, where)
 		}
 	}
 	// A SET'S NAME DENOTES ITS SET (ADR 0073; the book's finding 176): `go.Word` is -2^63..2^63-1, owed at a call as the range
@@ -446,6 +536,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		}
 		if cs := core.ProdTypes(ty); len(cs) == len(w.vs) && cs != nil {
 			vs := make([]Val, len(cs))
+			e.ended(kind_)
 			for i := range cs {
 				vs[i] = e.partInto(w.vs[i], cs[i], def, fmt.Sprintf("%s.%d", param, i+1)) // a component, `x.1`
 			}
@@ -465,11 +556,13 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 				where = "this is"
 			}
 			e.isObject(w, ty, where)
+			e.ended(kind_)
 			return v
 		}
 		if core.IsRecord(ty) {
 			if e.logic == nil {
 				e.labels(w, ty, "")
+				e.ended(kind_)
 			}
 			ls, ts := core.RecordFields(ty)
 			vs := append([]Val(nil), w.vs...)
@@ -516,6 +609,9 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 				e.refuse("the claim %s ∈ %s is false: its value is %s", claimName(param), core.ShowSet(ty), n)
 			}
 			e.refuse("%s is declared in %s, and a call passes %s", core.ShowParam(def, param), core.ShowSet(ty), n)
+		}
+		if ok && isInt && def != "" && !PlantRangeUnowed {
+			e.ended(range_)
 		}
 	}
 	return v
@@ -755,15 +851,22 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 // where is a claim the program writes: an assertion, a case's coverage, a loop's invariant.
 func (e *ev) where(t Where, en *env) {
 	if l, ok := t.Cond.(Lam); ok && (t.Def == core.LoopInvariantDef || t.Def == core.LoopInvariantProven) {
-		e.inv = &clo{lam: l, env: en, src: t.Src, key: "#invariant"}
+		e.inv = &clo{lam: l, env: en, src: t.Src, key: "#invariant", no: t.No}
+		e.notReached(t.No)
 		return
 	}
 	if e.logic != nil {
 		return
 	}
+	e.notReached(t.No)
+	defer func(was asked) { e.on = was }(e.asks(t.No, ""))
 	if a, ok := t.Cond.(App); ok && t.Def == core.AssertDef { // a lemma used (lemma.go)
 		if g, ok := a.F.(Glob); ok && e.prog.logicKind(g.Name) == "lemma" {
-			e.useLemma(g.Name, e.terms(a.Args, en))
+			given := e.terms(a.Args, en)
+			on := e.on
+			e.useLemma(g.Name, given)
+			e.on = on
+			e.ended(range_) // proven where it is written, or refused
 			return
 		}
 	}
@@ -781,10 +884,15 @@ func (e *ev) where(t Where, en *env) {
 					e.refuse("%s ∈ %s is not decided: %s", t.Def, core.ShowSet(l.T.Str), why)
 				}
 				said := t.Def + " ∈ " + core.ShowSet(l.T.Str)
+				defer func(was bool) { e.deep = was }(e.deep)
+				e.deep = true
 				e.requireSaying(p, args, t.Def, e.what(p, args), said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false")
 				return
 			}
 		}
+	}
+	if strings.HasPrefix(t.Def, core.BinderClaim) {
+		e.into("[φ]")
 	}
 	p, args, why := e.owedFormula(func() Val { return e.eval(t.Cond, en) })
 	if p == nil && (e.believed || e.decided()) { // a claim of a body proven whole, which has no formula at this call's arguments
@@ -859,6 +967,10 @@ func (e *ev) invariant(inv *clo, vs []Val, owed, entry bool) {
 	was := e.inInvariant
 	e.inInvariant = true
 	defer func() { e.inInvariant = was }()
+	defer func(was asked) { e.on = was }(e.asks(inv.no, ""))
+	if !owed {
+		e.on = asked{}
+	}
 	e.holds(c, vs, core.LoopInvariantDef, !owed)
 	if !owed {
 		for _, c := range conjuncts(inv.lam.Body) {
@@ -873,6 +985,11 @@ func (e *ev) claimed(t Claim, en *env) Val {
 	if e.logic != nil {
 		return v
 	}
+	if e.notReached(t.No); t.No != 0 && e.prog.led != nil {
+		e.prog.led.need[t.No] = []claimPart{{"[φ]", range_}}
+	}
+	defer func(was asked) { e.on = was }(e.asks(t.No, ""))
+	e.into("[φ]")
 	p, args, why := e.formula(func() Val { return prop{e.member(v, e.eval(t.Set, en))} })
 	if p == nil {
 		e.refuse("the claim on %s is not decided: %s", core.ShowName(t.Name), why)
@@ -1036,6 +1153,9 @@ func (e *ev) asText(ty string) string {
 // the target says the language's are among them (`axiom String ⊆ bytestring`). It had reached the IR's verifier, in its words: W5, `%0 is int 7 7 and flows into`.
 func (e *ev) hostsOwn(a Val, ty, where string) {
 	if PlantHostsOwnUnsaid || ty == "" || e.tg.IsEmptyInterface(ty) || e.tagOf(a) != "" {
+		if ty != "" && e.tg.IsEmptyInterface(ty) { // which holds every value
+			e.ended(kind_)
+		}
 		return
 	}
 	_, _, host := e.tg.HostDiagonal(ty)
@@ -1048,6 +1168,9 @@ func (e *ev) hostsOwn(a Val, ty, where string) {
 	// or the host's integer for an Int: only a value of another kind, a text or an object for a table, is refused here)
 	if made, given := e.hostGiven(a); given && (host || !PlantHostMadeAtHostsAlone && !e.languagesOwn(made) && e.kindOf(made) != e.kindOf(ty)) {
 		if PlantHostGivenExempt || made == "" || e.tg.Agrees(made, ty) {
+			if !PlantHostGivenExempt && made != "" {
+				e.ended(kind_)
+			}
 			return
 		}
 		why := ", whose values only the host's functions make"
@@ -1072,6 +1195,9 @@ func (e *ev) hostsOwn(a Val, ty, where string) {
 		of = e.tableType(e.read(a))
 	}
 	if is == "" || of == "" || sort != "tuple" && e.tg.Agrees(of, ty) {
+		if is != "" && of != "" {
+			e.ended(kind_)
+		}
 		return
 	}
 	e.refuse("%s: %s is %s, but %s is required here, whose values only the host's functions make", where, e.nameOf(a), is, core.ShowSet(ty))
@@ -1105,6 +1231,19 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			}
 		}
 	}
+	no := int64(0)
+	if _, cmp := cmpOf(name); !cmp && e.prog.led != nil && e.runs() && !core.LanguageSignature[name] { // a comparison's two are of one sort, which it asks itself
+		no = e.prog.led.hostNo(name, p, e.paid())
+	}
+	defer func(was asked) { e.on = was }(e.on)
+	if no != 0 {
+		for i := len(as); i < len(p.Args); i++ { // a cell the call makes for one of its results
+			e.asks(argNo(no, i), "")
+			e.ended(kinds_)
+			e.ended(whole_)
+		}
+		e.on = asked{}
+	}
 	for i, a := range as { // a number given where the host wants its `float`
 		if i < len(p.Args) && i < len(p.Names) {
 			e.owesFormat(a, p.Args[i], name, p.Names[i])
@@ -1117,10 +1256,27 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		} else if i < len(p.Args) {
 			ty = p.Args[i]
 		}
+		if e.on = (asked{}); no != 0 {
+			e.asks(argNo(no, i), fmt.Sprintf("argument %d", i+1))
+		}
+		switch w := e.read(a).(type) {
+		case absent, out: // an Option's 'none in the host's own way, no value at all; and a cell the host is to fill, which nothing is given in
+			e.ended(kinds_)
+			e.ended(whole_)
+		case dyn: // a reference already made, to what was claimed as it was laid there
+			if w.v >= 0 && i < len(p.Args) && strings.HasPrefix(p.Args[i], "cell ") && strings.HasPrefix(e.b.Declared(w.v), "cell ") {
+				e.ended(kinds_)
+				e.ended(whole_)
+			}
+		}
 		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
 			e.fits(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
+			e.ofItsVariant(a, e.prog.denotes(ty), fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
 			e.fitsWithin(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
 			e.hostsOwn(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
+			if no != 0 {
+				e.kindLeft(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
+			}
 			// A HOST'S STRING IS THE HOST'S (ADR 0030): go.bytestring given where the language's String is wanted is refused by
 			// hostsOwn, as any value the host made at a type that does not agree with what is wanted (hostmade-2026-12-21); a rule of
 			// its own for it was shadowed by that one and reached by nothing, and went with its fault.
@@ -1182,8 +1338,15 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			}
 			continue
 		}
+		if _, x, ok := core.MapTypes(asTable(ty)); core.ArrayElem(ty) != "" && e.hostWide(ty) || ok && e.hostWide("array "+x) {
+			e.ended(whole_) // and what is in a table of words is held in words, which its representation's decision asks (literal-elements.md)
+		}
+		if strings.HasPrefix(ty, "cell ") { // what a cell holds is claimed to be in the set as its reference is made, a struct's each leaf as it is laid (placesCall, structRef)
+			e.ended(whole_)
+		}
 		lo, hi, ok := core.RangeEnds(ty)
 		if !ok || (lo == nil || lo.Cmp(big.NewInt(e.tg.Word.Lo)) <= 0) && (hi == nil || hi.Cmp(big.NewInt(e.tg.Word.Hi)) >= 0) {
+			e.ended(range_)
 			continue // what is in the word is the decision's
 		}
 		switch a.(type) {
@@ -1195,6 +1358,9 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		if f != nil {
 			e.require(f, args, name, e.what(f, args))
 		}
+	}
+	if e.on = (asked{}); no != 0 {
+		e.asks(no, "")
 	}
 	if p.Where != nil && len(p.Names) >= len(as) {
 		as = append([]Val(nil), as...)
@@ -1272,7 +1438,7 @@ func conjuncts(t Exp) []Exp {
 
 // assumed states a comparison where the program is, as a value the intervals read; what is no comparison is left to the logic.
 func (e *ev) assumed(c clo, as []Val) {
-	cur, n, st, depth, defs, outer, line := e.cur, len(e.cur.Stmts), e.store, e.depth, e.defs, len(e.outer), e.line
+	cur, n, st, depth, defs, outer, line, led := e.cur, len(e.cur.Stmts), e.store, e.depth, e.defs, len(e.outer), e.line, e.prog.led.at()
 	defer e.quiet()()
 	defer func() {
 		switch x := recover().(type) {
@@ -1280,6 +1446,7 @@ func (e *ev) assumed(c clo, as []Val) {
 		case refusal, ir.Refused:
 			e.cur, e.store, e.depth, e.defs, e.outer, e.line = cur, st, depth, defs, e.outer[:outer], line
 			e.cur.Stmts = e.cur.Stmts[:n]
+			e.prog.led.back(led)
 		default:
 			panic(x)
 		}

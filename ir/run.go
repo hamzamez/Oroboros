@@ -72,6 +72,8 @@ type interp struct {
 	whole bool
 	// budget is the regions a run may enter, 0 for the tests' 200,000 (closed.go gives a compile's)
 	budget int
+	// claims has the claims it meets asked of the run (askrun.go)
+	claims bool
 }
 
 // heapRun is a run with storage (heaprun_test.go): it runs the statements it models, and counts the run's regions, its calls'
@@ -387,6 +389,9 @@ func (in *interp) stmt(s *Stmt) {
 			t.arr = append([]*big.Int(nil), t.arr...)
 		}
 		t.arr[k.Int64()] = a(2).i
+		if in.claims && !in.versions { // the version before is no more, and a claim of it is not answered by this one
+			in.env[s.Args[0]].none = true
+		}
 		one(t)
 	// A CELL IS A REFERENCE TO ONE SLOT (ADR 0048), which a host operation
 	// writes through: a table of one entry, shared by its copies.
@@ -406,6 +411,9 @@ func (in *interp) stmt(s *Stmt) {
 			one(intv(0))
 		}
 	case ORequire, OAssume:
+		if s.Op == ORequire && in.claims {
+			in.asksClaim(s)
+		}
 	case ORestrict:
 		t, n := a(0), a(1).i
 		if n.IsInt64() && n.Int64() >= 0 && n.Int64() < int64(len(t.arr)) {

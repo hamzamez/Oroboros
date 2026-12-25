@@ -30,8 +30,11 @@ func (e *ev) inNumbers(v Val, ty string) *ir.Prop {
 		q.SetInt(w.n)
 	case dyn:
 		return &ir.Prop{K: ir.PSet, L: e.termOf(v), X: ty}
-	default:
-		return ir.True
+	default: // a table's element in a claim, which is a term of the logic's
+		if PlantNumbersSayNothing {
+			return ir.True
+		}
+		return &ir.Prop{K: ir.PSet, L: e.termOf(v), X: ty}
 	}
 	in := false
 	if d, lo, hi, ok := core.GridRange(ty); ok {
@@ -71,6 +74,7 @@ func (e *ev) owesNumbers(v Val, ty, def, param string) {
 		e.refuse("%s is declared in %s, and is given %s", core.ShowParam(def, param), core.ShowSet(ty), e.kindSaid(v))
 	}
 	e.require(p, args, def, e.what(p, args)+" at "+core.ShowName(param))
+
 }
 
 // A CONSTANT OF ℚ IS AN ELEMENT OF ℚ (ADR 0156 on the sort ADR 0188 made the numbers', numbers.md §4): staging is a homomorphism

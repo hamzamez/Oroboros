@@ -68,6 +68,7 @@ type (
 		src *core.Term // a condition's as written, its names and its key (over), for a message
 		ns  []string
 		key string
+		no  int64 // an invariant's number
 		// said is the way back from src's `result` and `result#j` to the names the header gives its results (core.Sig.Said)
 		said map[string]string
 		// dom is the arrow a definition's parameter binds it at, `g ∈ fn(x ∈ 0..9) (Int)`: each argument's set, "" where it
@@ -102,7 +103,10 @@ type (
 	// word is a variadic call's list, written as one.
 	word struct{ x Val }
 	// out is a host's cell for this one call.
-	out struct{ ty string }
+	out struct {
+		ty string
+		no int64 // its claim's number
+	}
 	// changes marks, in a loop's state, an atom a back edge changes.
 	changes struct{}
 )

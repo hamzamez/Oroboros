@@ -181,6 +181,9 @@ type Claim struct {
 	// say the `ensure` as written (the book's finding 313). Nil where no result is named.
 	Said map[string]string
 	At   int
+	// No is the number of its first claim, 0 where none was given (claimno.go), and lent how many of its parameters, the first, are a lifted λ's context's.
+	No   int64
+	lent int
 	// ResultModes are the result binder's usage, one per component of a tuple
 	// result or one for a single result, and empty when none is written: a
 	// write-borrow hands its buffer back as a linear component (ADR 0050,
@@ -216,6 +219,7 @@ type Apply struct {
 	Pos
 	Fn   Expr
 	Args []Expr
+	No   int64 // an `out S`'s claim's number (claimno.go)
 }
 
 // Index is a table's or map's application to a point (ADR 0050, decision 6).
@@ -270,6 +274,7 @@ type Loop struct {
 	// §2.8): Hoare's rule, I at entry, kept by every `again`, assumed in the
 	// body. Logic, decided and never run.
 	Invariant Expr
+	No        int64 // the invariant's number (claimno.go)
 }
 
 // LoopArm is one guarded alternative. A loop's clause has a Guard; a match's
@@ -345,6 +350,7 @@ type The struct {
 	// Name is the binder a block's `b ∈ S = e` claims S of; "" for an
 	// ascription the compiler writes. A named claim is an obligation (D).
 	Name string
+	No   int64 // the claim's number (claimno.go)
 }
 
 // EmptyList is `()` where a parameter list may be empty and the form around it

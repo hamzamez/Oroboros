@@ -181,6 +181,7 @@ func takeCopies(tg *emit.Target, f *Func) {
 					p := *s.Claim
 					p.Assumed, p.Theorem = true, true
 					s.Claim = &p
+					p.End.done() // proven, whether the theorem was proven now or is remembered
 					break
 				}
 			}

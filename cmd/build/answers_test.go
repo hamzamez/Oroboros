@@ -83,8 +83,12 @@ func TestALentFunctionsAnswerIsDecided(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantLentAnswerUndecided = true
-	defer func() { ir.PlantLentAnswerUndecided = false }()
+	ir.PlantLentAnswerUndecided, eval.ToldUnderPlants = true, true
+	defer func() { ir.PlantLentAnswerUndecided, eval.ToldUnderPlants = false, false }()
+	if _, err := runWith(t, answersFragment, src("300")); err == nil || !strings.Contains(err.Error(), "a claim was asked of nobody") || !strings.Contains(err.Error(), "of the function given it") {
+		t.Errorf("with the fault planted the claim is asked of nobody, and is told (ADR 0294): %v", err)
+	}
+	eval.ToldUnderPlants = false
 	if out, err := runWith(t, answersFragment, src("300")); err != nil || out != "52" {
 		t.Errorf("with the fault planted the host is given 48, and 52 is printed: %q, %v", out, err)
 	}

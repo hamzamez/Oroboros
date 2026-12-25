@@ -111,6 +111,9 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	if ab, ok := err.(ir.Abandoned); ok {
 		e.refuse("the notation at line %d refuses its text: %s", t.First, ab.Why)
 	}
+	if f, ok := err.(ir.ClaimFalse); ok { // a claim of its own, in the claim's words
+		e.refuse("%s, in the notation at line %d", f.Why, t.First)
+	}
 	if r.closed { // it ends in `abandon`, whose words the run has said above, or nowhere
 		e.refuse("the notation's application ends nowhere: it crashes or does not return, so it has no value (line %d)", t.First)
 	}

@@ -3910,7 +3910,26 @@ type OpenClaims struct {
 
 func (o *OpenClaims) Error() string { return o.Err.Error() }
 
+// claimEnds are the ends of the claims a function owes, which are in it when it is given to be proven: one a pass took out before then has none here.
+func claimEnds(f *Func) (xs Ends) {
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && s.Claim.End != nil && !s.Claim.Assumed && s.Claim.Memory == 0 {
+				xs = append(xs, s.Claim.End)
+			}
+		}
+	})
+	return xs
+}
+
+func (xs Ends) held() {
+	for _, x := range xs {
+		x.done()
+	}
+}
+
 func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
+	ends := claimEnds(f)
 	owed := claimsOwed(f)
 	if PlantClaimLost && owed > 0 {
 		loseClaim(f)
@@ -3937,6 +3956,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	if owed > 0 {
 		if key, keep = proofKey(tg, f, checked); keep && provenBefore(key) { // proven of this text before (verdict.go)
 			owed = 0
+			ends.held()
 		}
 	}
 	if owed == 0 {
@@ -4105,6 +4125,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	}
 	for s, m := range was {
 		s.Mode, s.Held = m.mode, m.held
+	}
+	if len(open) == 0 {
+		ends.held()
 	}
 	EraseClaims(f)
 	Prune(tg, f.Body, f.Params)

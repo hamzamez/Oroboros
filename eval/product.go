@@ -201,7 +201,7 @@ func (e *ev) asMember(f func(), said map[string]string) {
 
 // accepts runs a part of a program and takes it back, and says whether it was refused.
 func (e *ev) accepts(f func()) (ok bool) {
-	was, store, stmts, closed := *e, copyStore(e.store), len(e.cur.Stmts), e.cur.closed
+	was, store, stmts, closed, led := *e, copyStore(e.store), len(e.cur.Stmts), e.cur.closed, e.prog.led.at()
 	e.all = nil
 	defer func() {
 		x := recover()
@@ -211,6 +211,7 @@ func (e *ev) accepts(f func()) (ok bool) {
 			panic(x)
 		}
 		nloc := e.nloc
+		e.prog.led.back(led)
 		*e = was
 		e.nloc, e.store = nloc, store
 		e.cur.Stmts, e.cur.closed = e.cur.Stmts[:stmts], closed

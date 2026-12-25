@@ -117,6 +117,13 @@ says, where it says it** (ADR 0204).
 
 ε erases both statements; the one bridge is ρ (ADR 0049).
 
+**Every claim written is asked** (ADR 0294 step 3; `core/claimno.go`, `eval/ledger.go`). The syntax numbers the claims of a definition: a parameter's set and the `where`, a result's set
+and the `ensure`, a `receive`'s, those of a λ's header, a set or a condition on a name bound in a body, an `assert`, an `invariant`, an `out S`. A host operation's claims are numbered where it
+is called. Each number has an end when the compile does: proven, asked at run time (`-checked`), believed on the host's word (an entry point's parameter, a host's `ensure`), or not reached,
+because the arm is not taken or nothing calls its definition; a refusal ends the compile. A claim of a set has an end for each part of the set, its kind and its range apart. **An end is written
+by what decides, and never by what meant to ask**, and code staged and thrown away takes its ends with it. A number with no end is a fault of the compiler, `internal: a claim was asked of
+nobody`, and names the claim and its line.
+
 ## 6. A host's call
 
 A declaration is a morphism of the host's category, its header the caller's view. apply of a primitive **reifies** each argument by its set's representation

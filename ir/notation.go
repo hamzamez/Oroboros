@@ -57,7 +57,7 @@ func RunRegion(tg *emit.Target, r *Region, nv int, outside []*Region, extra []St
 			def[v] = &extra[i]
 		}
 	}
-	in := &interp{env: make([]cval, nv), quiet: true, tg: tg, budget: notationBudget}
+	in := &interp{env: make([]cval, nv), quiet: true, tg: tg, budget: notationBudget, claims: true}
 	defer func() {
 		if x := recover(); x != nil {
 			out = nil

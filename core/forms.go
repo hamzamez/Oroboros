@@ -22,7 +22,9 @@ func Desugar(a Tail) *Term { return newDesugarer().term(a) }
 // program's, and DeclTerms a target's before its definitions carried their trees (ADR 0220 step 4.5).
 func DeclForms(decls []Decl) ([]*Term, []Form, error) {
 	d := newDesugarer()
-	terms, err := d.placed(carryClaims(decls))
+	decls = carryClaims(decls)
+	nos := numbered(decls)
+	terms, err := d.placed(decls)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -33,6 +35,7 @@ func DeclForms(decls []Decl) ([]*Term, []Form, error) {
 			return nil, nil, err
 		}
 		f.Tree = d.treeOf[t]
+		f.Claims = nos[d.declOf[t]]
 		forms[i] = f
 	}
 	return terms, forms, nil

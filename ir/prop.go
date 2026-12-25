@@ -173,6 +173,34 @@ type Claim struct {
 	Known string
 	// Instance is values where the claim is false, a model of what is known with the goal negated (known.go's falseAt)
 	Instance string
+	// End is what the one who counts the program's claims is told of this one, by who decides it (eval's ledger, ADR 0294). In memory only.
+	End *End
+}
+
+// End is the end of a claim, or of a part of one: Done once somebody who decides such claims has found it to hold. A claim whose End nobody wrote was asked of nobody.
+type End struct {
+	Done bool
+	Told func() // called once, as Done is written
+}
+
+// Is writes that it holds.
+func (x *End) Is() { x.done() }
+
+func (x *End) done() {
+	if x != nil && !x.Done {
+		if x.Done = true; x.Told != nil {
+			x.Told()
+		}
+	}
+}
+
+// Ends are the ends a statement's own claims have.
+type Ends []*End
+
+func (xs *Ends) done(j int) {
+	if xs != nil && j < len(*xs) {
+		(*xs)[j].done()
+	}
 }
 
 // String is the claim's formula, its operands by their values.

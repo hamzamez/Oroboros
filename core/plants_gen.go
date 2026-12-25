@@ -2,7 +2,7 @@
 
 package core
 
-// 134 planted faults, registered so that a memo can key on the active ones.
+// 137 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressCarries":        &PlantAddressCarries,
@@ -17,6 +17,7 @@ func init() {
 		"PlantArrowCodomainDropped":  &PlantArrowCodomainDropped,
 		"PlantBegunIsCalled":         &PlantBegunIsCalled,
 		"PlantBinderAliasUnresolved": &PlantBinderAliasUnresolved,
+		"PlantBinderNumberDropped":   &PlantBinderNumberDropped,
 		"PlantBinderSetDropped":      &PlantBinderSetDropped,
 		"PlantBinderTableUnowed":     &PlantBinderTableUnowed,
 		"PlantBlockClosesToRoot":     &PlantBlockClosesToRoot,
@@ -32,6 +33,7 @@ func init() {
 		"PlantChildAbsolute":         &PlantChildAbsolute,
 		"PlantChildTwiceUnchecked":   &PlantChildTwiceUnchecked,
 		"PlantChildUnresolved":       &PlantChildUnresolved,
+		"PlantClaimsUnnumbered":      &PlantClaimsUnnumbered,
 		"PlantClauseUnasked":         &PlantClauseUnasked,
 		"PlantComponentIsTheResult":  &PlantComponentIsTheResult,
 		"PlantConstByItsSpelling":    &PlantConstByItsSpelling,
@@ -76,6 +78,7 @@ func init() {
 		"PlantOpenEndUnbound":        &PlantOpenEndUnbound,
 		"PlantOpenedIsTheEntry":      &PlantOpenedIsTheEntry,
 		"PlantOutIsAWord":            &PlantOutIsAWord,
+		"PlantOutTableUnclaimed":     &PlantOutTableUnclaimed,
 		"PlantOutsUnfilled":          &PlantOutsUnfilled,
 		"PlantOwnHostUnbound":        &PlantOwnHostUnbound,
 		"PlantOwnNameUnsaid":         &PlantOwnNameUnsaid,

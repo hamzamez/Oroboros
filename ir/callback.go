@@ -183,7 +183,10 @@ func CheckCallbackResults(tg *emit.Target, f *Func) error {
 			}
 			for j, set := range sets {
 				lo, hi, isRange := core.IntRangeBig(set)
-				if !isRange || err != nil {
+				if err != nil {
+					continue
+				}
+				if !isRange { // its kind, asked where it is staged, and its elements there too
 					continue
 				}
 				want := iv{}
@@ -203,7 +206,9 @@ func CheckCallbackResults(tg *emit.Target, f *Func) error {
 					err = fmt.Errorf("%s answers %s, which is not proven inside %s, the claim's result: the host "+
 						"receives it as that set (ADR 0053 item 4, ADR 0143). Narrow the λ's result, or guard it",
 						who, termShow(res), core.ShowSet(set))
+					continue
 				}
+				s.Answers.done(j)
 			}
 		}
 	})

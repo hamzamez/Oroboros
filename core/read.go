@@ -110,6 +110,8 @@ type Sig struct {
 	// Derived is a restricted definition's header (core/segdef.go): it states premises,
 	// owed at its calls, and nothing of its own to decide, its claims being its original's.
 	Derived bool
+	// WhereNo, ResultNo, EnsureNo and TakesNo are its claims' numbers, as the syntax gave them (claimno.go), 0 where it gave none.
+	WhereNo, ResultNo, EnsureNo, TakesNo int64
 }
 
 // Stated is the postcondition the author wrote, the `ensure`.
@@ -126,6 +128,8 @@ type SigParam struct {
 	// the logic reads a `pure` arrow's parameter as a function symbol, and a
 	// call owes the argument's membership.
 	Arrow *Term
+	// No is its claim's number (claimno.go).
+	No int64
 }
 
 // IsArrowSet recognises an arrow written as a parameter's set.
@@ -155,6 +159,8 @@ type Form struct {
 	Made bool
 	// Tree is a definition's declaration tree, the value D read, where a reader made one (frontend-research step 3)
 	Tree Expr
+	// Claims are the claims written in a definition, its header's with them (claimno.go).
+	Claims []Written
 }
 
 // Sum is a closed, finite, NON-RECURSIVE sum type — Σ over a finite index set,
@@ -627,6 +633,14 @@ func toForm(t *Term) (Form, error) {
 			if n := setOperatorIn(f); n != "" {
 				return Form{}, fmt.Errorf("%s's header: %w", ShowName(t.Kids[1].Name), setInTerm(n))
 			}
+		}
+		if no := t.Kids[0].Int; no != 0 { // its claims' numbers (claimno.go)
+			lent := t.Kids[0].Index
+			for i := lent; i < len(sig.Params); i++ {
+				sig.Params[i].No = no + int64(i-lent)
+			}
+			no += int64(len(sig.Params) - lent)
+			sig.WhereNo, sig.ResultNo, sig.EnsureNo, sig.TakesNo = no+whereNo, no+resultNo, no+ensureNo, no+receiveNo
 		}
 		return Form{Kind: "sig", Name: t.Kids[1].Name, Sig: sig}, nil
 	case "sum":

@@ -116,10 +116,28 @@ func (e *ev) apartBy(t tup) string {
 // fits refuses a value of another kind than a set's.
 func (e *ev) fits(v Val, ty, where string) {
 	have, want := e.sortOf(v), e.kindOf(ty)
+	if p, ok := v.(place); ok && p.of != nil { // a part of a buffer, b[lo:hi]
+		have = "table"
+	}
 	if have != want && e.tg.AddressWithin(have, want) { // Address is contravariant (spec/processes.md §2)
+		e.ended(kind_)
 		return
 	}
+	// A FUNCTION IS OF A HOST'S SET WHERE THE HOST CALLS WHAT IS GIVEN THERE, `f ∈ browser.EventListener`, and of no other: `f ∈ browser.Event` was given one and said nothing
+	// (claimends-2026-12-25). PlantFunctionAtAnySet.
+	if set := e.prog.denotes(ty); have == "function" && want == "" && set != "any" && !PlantFunctionAtAnySet {
+		if _, _, ok := e.tg.CallbackDecl(strings.TrimPrefix(set, core.CallbackPrefix)); ok || e.tg.IsEmptyInterface(set) {
+			e.ended(kind_)
+			return
+		}
+		if _, host := e.tg.Types[set]; host {
+			want = set
+		}
+	}
 	if have == "" || want == "" || have == want || have == "int" && want == "num" {
+		if have != "" && want != "" && want != "tuple" && want != "record" { // whose parts say more (ofSize, ofItsVariant)
+			e.ended(kind_)
+		}
 		return
 	}
 	if e.tagOf(v) != "" || want == "tuple" && have == "record" {
@@ -155,6 +173,9 @@ func (e *ev) fits(v Val, ty, where string) {
 	}
 	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here%s", where, e.nameOf(v), show[have], set, more), true, false, 0, false})
 }
+
+// PlantFunctionAtAnySet asks nothing of a function given where a host's set is claimed, as before (TestAFunctionIsOfNoOtherSet).
+var PlantFunctionAtAnySet bool
 
 // sortStmt gives what a statement makes its kind.
 func (e *ev) sortStmt(s *ir.Stmt) {

@@ -2,6 +2,7 @@ package eval
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -112,6 +113,12 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 		return w // an option alone was owed
 	}
 	for j, ty := range vr.slots {
+		if len(vr.of[j]) > 0 && e.on.no != 0 {
+			e.partAt(param)
+			if _, none := e.read(w.vs[j+1]).(absent); none || known && !slices.ContainsFunc(vr.of[j], func(c ctor) bool { return tag.IsInt64() && tag.Int64() == c.tag }) {
+				e.nothingIn("'" + vr.of[j][0].name)
+			}
+		}
 		if known {
 			for _, c := range vr.of[j] {
 				if tag.IsInt64() && tag.Int64() == c.tag {
@@ -119,7 +126,10 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 						ty = core.UnitType // its slot is a word, and what is given is (): 'some(()) was no Option(())
 					}
 					at := param + "'" + c.name // said as the old compiler said it: `o'some`
+					was := e.into("'" + vr.of[j][0].name)
+					e.on.root = at
 					out[j+1] = e.intoSet(w.vs[j+1], ty, def, at)
+					e.on = was
 				}
 			}
 			continue
@@ -140,6 +150,7 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 			if len(vr.unit) > j && vr.unit[j] {
 				ty = core.UnitType
 			}
+			e.partAt(param + "'" + vr.of[j][0].name)
 			e.ofKind(w.vs[j+1], ty, at)
 		}
 		if !e.prog.saysOf(ty) {
@@ -158,7 +169,11 @@ func (e *ev) payloads(w tup, vr variant, def, param string) Val {
 			said = "the claim " + strings.Trim(at, "`") + " ∈ " + core.ShowSet(ty)
 			say, false_ = said+" is not proven: "+e.what(p, args)+" does not follow", said+" is false"
 		}
+		e.partAt(at)
+		was := e.deep
+		e.deep = true
 		e.requireSaying(p, args, def, e.what(p, args)+" at "+at, say, false_)
+		e.deep = was
 	}
 	return w.with(out)
 }

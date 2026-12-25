@@ -127,6 +127,9 @@ func (pr *Program) saysOf(ty string) bool {
 	if lo, hi, ok := core.RangeEnds(ty); ok {
 		return lo != nil || hi != nil
 	}
+	if ofNumbers(ty) { // a set of numbers with fractions: its grid and its ends
+		return !PlantNumbersSayNothing
+	}
 	if core.IsRecord(ty) {
 		_, ts := core.RecordFields(ty)
 		for _, t := range ts {
@@ -157,6 +160,10 @@ func (pr *Program) saysOf(ty string) bool {
 	return false
 }
 
+// PlantNumbersSayNothing reads no claim in a set of numbers with fractions but where a parameter's or a binding's value is one, as before: a definition's result said to be a price, and a
+// table's elements, were asked of nobody (TestANumbersSetIsAClaimEverywhere).
+var PlantNumbersSayNothing bool
+
 // claim decides a definition's, once.
 func (p *Program) claim(name string) status {
 	if s := p.claimed[name]; s != unasked {
@@ -172,6 +179,9 @@ func (p *Program) claim(name string) status {
 		if v, ok := p.Target.Cache().Load(key); ok {
 			p.claimed[name] = v.(status)
 			TargetClaimsAnswered.Inc()
+			if p.led != nil {
+				p.led.stored[name] = true
+			}
 			return p.claimed[name]
 		}
 		s := p.decideClaim(name) // a refusal panics past the store
@@ -185,8 +195,9 @@ func (p *Program) claim(name string) status {
 func (p *Program) decideClaim(name string) status {
 	p.claimed[name] = each
 	defer p.arrows(name)()
+	defer p.led.apart()()
 	if p.takesFunction(name) && !PlantBodyProvenEachCall {
-		whole := ir.Theorem(p.Target, name, p.reads(name), func() bool { return p.proveWhole(name) })
+		whole := p.theorem(name, p.reads(name), func() bool { return p.proveWhole(name) })
 		if whole {
 			if p.wholes == nil {
 				p.wholes = map[string]bool{}
@@ -198,6 +209,9 @@ func (p *Program) decideClaim(name string) status {
 	f, err := p.atUnknowns(name)
 	if err != nil && os.Getenv("ORO_DEF") != "" {
 		fmt.Println("DEF", name, err)
+	}
+	if err != nil && p.led != nil {
+		p.led.left[name] = true
 	}
 	// A REFUSAL OF SORT AT THE UNKNOWNS IS THE DEFINITION'S (ADR 0204): no argument changes a value's kind, so it is not left to
 	// each call, which may take the value apart by its own variant (a header's false variant read by V's constructors,
@@ -236,10 +250,18 @@ var PlantNestedClaimSwallowed bool
 // onUnknowns, where a test sets it, is given each definition staged by itself.
 var onUnknowns func(e *ev, name string, f *ir.Func)
 
+// PlantProofForgets has a proof of a whole body learn that it is one after its header is read, which may have proven another definition and then said that nothing is being proven: what the
+// body states, a loop's invariant or an assertion, was then taken as known and the definition said to be proven whole (TestAProofWithinAProof).
+var PlantProofForgets bool
+
 // atUnknowns is a definition's body at unknowns of its sets, owing its claim and nothing else: what its body owes is each call's.
 func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	def, sig := p.Defs[name], p.Sigs[name]
-	if sig == nil && p.owing { // of a definition of no parameters, no header is no claim
+	owing := p.owing
+	if !PlantProofForgets { // this proof's, and no proof's within it
+		p.owing = false
+	}
+	if sig == nil && owing { // of a definition of no parameters, no header is no claim
 		sig = &core.Sig{Result: "any", Unstated: true}
 	}
 	if def == nil || def.Kind != core.KFn || sig == nil || len(def.Params) != len(sig.Params) {
@@ -315,7 +337,10 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		}
 		e.unknowns = &params
 	}
-	e.owesBody = p.owing
+	e.owesBody = owing
+	if PlantProofForgets {
+		e.owesBody = p.owing
+	}
 	e.arrowDom = map[string][]Val{}
 	for i, q := range sig.Params {
 		if q.Arrow != nil {
@@ -324,6 +349,8 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	before := e.reads(as)
 	r := e.eval(c.lam.Body, &env{as, c.env})
+	e.notReached(sig.ResultNo)
+	e.notReached(sig.EnsureNo)
 	if !e.cur.closed && e.proving == "" { // a lemma's conclusion was owed at its proof's ends
 		e.given_ = false
 		r = e.made(sig, r)
@@ -439,16 +466,27 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 			}
 		}
 	}
+	defer func(was asked) { e.on = was }(e.on)
+	e.on = asked{}
 	whole := e.withLent(name, sig, as, r)
+	each := func(i int, x Val, ty string) { // each result's set, counted by which it is
+		no, _ := e.nosOf(name, sig)
+		was := e.asks(no, "")
+		if i > 0 {
+			e.into(fmt.Sprintf("#%d", i))
+		}
+		e.owesSet(name, x, ty)
+		e.on = was
+	}
 	if len(sig.Whole) > 0 && !PlantVariantSaysNothing {
 		// A VARIANT AMONG THE RESULTS is one set, its claim its payloads' under its tag (sumclaim.go), where the flattened slots
 		// were each claimed whatever the tag was: 'none of Option(1..9) was refused, its unselected slot the integer 0
 		if len(sig.Whole) == 1 {
-			e.owesSet(name, whole, sig.Whole[0])
+			each(0, whole, sig.Whole[0])
 		} else if t, ok := e.read(whole).(tup); ok && len(t.vs) == len(sig.Whole) {
 			for i, x := range t.vs {
 				e.claimPart = i + 1
-				e.owesSet(name, x, sig.Whole[i])
+				each(i+1, x, sig.Whole[i])
 			}
 			e.claimPart = 0
 		}
@@ -456,12 +494,12 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		if t, ok := whole.(tup); ok && len(t.vs) == len(sig.Results) {
 			for i, x := range t.vs {
 				e.claimPart = i + 1
-				e.owesSet(name, x, sig.Results[i])
+				each(i+1, x, sig.Results[i])
 			}
 			e.claimPart = 0
 		}
 	} else {
-		e.owesSet(name, whole, sig.Result)
+		each(0, whole, sig.Result)
 	}
 	for i, p := range sig.Params { // what is left in what it was lent
 		if _, ok := as[i].(place); ok && holdsMany(p.Type) && e.prog.saysOf(p.Type) {
@@ -574,11 +612,17 @@ func (e *ev) owesSet(name string, v Val, ty string) {
 	if who, _, ok := emit.GivenAs(name); ok {
 		what = who
 	}
+	defer func(was bool) { e.deep = was }(e.deep)
+	e.deep = true
 	e.requireSaying(p, args, name, e.what(p, args)+" of its result", what+" does not establish "+resultIn(ty, e.claimPart), "")
 }
 
 // ofResult owes or assumes a header's `ensure`: over its parameters, each a lent one's value before it, and what it gives.
 func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val, r Val, assumed bool) {
+	_, no := e.nosOf(name, sig)
+	if !assumed {
+		defer func(was asked) { e.on = was }(e.asks(no, ""))
+	}
 	if t = e.ofMemory(name, sig, t, as, r, assumed); t == nil {
 		return
 	}
@@ -627,6 +671,7 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 // ofMemory owes what an `ensure` says of memory, `r ↦ _` and `x' ↦ _` (ADR 0261 item 4), and gives back the rest of it, nil where that was all. A host's is believed, read off its declaration; a function's own is decided at its body, on the connection graph (ir/given.go), and at a call
 // there is nothing to assume: the body is there.
 func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val, assumed bool) *core.Term {
+	_, no := e.nosOf(name, sig)
 	var rest []*core.Term
 	parts := whole(t)
 	for _, c := range parts {
@@ -667,11 +712,18 @@ func (e *ev) ofMemory(name string, sig *core.Sig, t *core.Term, as []Val, r Val,
 				others = append(others, e.memory(a)...)
 			}
 		}
+		var end *ir.End
+		if no != 0 && !assumed && e.runs() {
+			end = e.prog.led.end(endKey{no, "[mem]", range_})
+		}
 		if assumed || len(of) == 0 {
+			if !assumed { // of what has no memory
+				end.Is()
+			}
 			continue
 		}
 		e.emit(ir.Stmt{Op: ir.ORequire, Args: append(append([]ir.V(nil), of...), others...),
-			Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: name, What: shown + " ↦ _", Memory: mode, Subjects: len(of)}})
+			Claim: &ir.Claim{P: &ir.Prop{K: ir.PTrue}, Of: name, What: shown + " ↦ _", Memory: mode, Subjects: len(of), End: end}})
 	}
 	if len(rest) == len(parts) {
 		return t

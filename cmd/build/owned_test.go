@@ -116,8 +116,8 @@ func TestADefinitionKeepsWhatItsHostDoes(t *testing.T) {
     pub fn long(p ∈ -2^63..2^63-1) (r ∈ -2^31..2^31-1) { host expr call lstrlenA stdcall lib "kernel32" }
 }
 `
-	const src = `// a definition that gives the host, for good, a table it was itself given; its table a buffer frozen
-use io
+	// a definition that gives the host, for good, a table it was itself given; its table a buffer frozen
+	const src = `use io
 use int
 use held
 fn note(t ∈ Array(0..255), k ∈ 1..40) (0..1000) {

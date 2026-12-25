@@ -54,6 +54,11 @@ func TestAnObjectNamedByWhatMadeItHasItsState(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	ir.PlantElementsGiven = true
+	if err := compile(wrong["a table's element"]); err != nil {
+		t.Errorf("PlantElementsGiven: refused still, the plant unseen: %v", err)
+	}
+	ir.PlantElementsGiven = false
 	ir.PlantMadeObjectTimeless = true
 	defer func() { ir.PlantMadeObjectTimeless = false }()
 	for name, body := range wrong {

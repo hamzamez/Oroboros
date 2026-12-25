@@ -22,26 +22,21 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
-	statesNamed map[string]asked // what each object the logic names is at (statecount.go)
-	ofGoal      bool             // the formula being made is of the claim asked
-	tg          *emit.Target
-	f           *Func
-	def         map[V]*Stmt
-	pos         map[V]int     // the statement's place in its region
-	home        map[V]*Region // the region a value is of
-	pi          map[V]Pi
-	calls       []callAt        // the host's calls, and
-	givenTo     map[V][]callAt  // each value's, those it is given to (epoch.go)
-	up          map[*Region]rgn // a region's place in the text, and
-	// now is the point objects are read at (epoch.go), "" where there is none; timeless where a spec reads them
+	ofGoal bool // the formula being made is of the claim asked
+	tg     *emit.Target
+	f      *Func
+	def    map[V]*Stmt
+	pos    map[V]int     // the statement's place in its region
+	home   map[V]*Region // the region a value is of
+	pi     map[V]Pi
+	up     map[*Region]rgn // a region's place in the text, and
+	// now is the point objects are read at (stateat.go), "" where there is none; timeless where a spec reads them
 	now       string
 	timeless  bool
-	epochs    map[*Stmt]int
 	points    map[string]step
 	pointName map[step]string
-	win       *winCtx                  // the connection graph, built where an object is read
-	ownerOf   map[V]*owned             // an object to its component of it
-	anyones   *owned                   // of what may be anyone's
+	makes     map[placeIn][]stateIn    // the states of each place a region makes, in order, and
+	renamed   bool                     // whether they were named for this prover
 	place     map[*Region]*known.Place // as what is known holds there
 	param     map[V]*Stmt              // a loop's parameter ↦ its loop
 	nth       map[V]int                // which of its loop's parameters, or results
@@ -683,7 +678,6 @@ func (x *prover) lin(v V) presburger.Lin {
 				done := x.readAs(s.Res[0])
 				n := "s" + s.Name + "(" + x.names(s.Args) + ")"
 				done()
-				x.nameAtState(n[1:], s)
 				l := x.variable(n, nil, nil)
 				x.vars[n].v = v
 				if x.home[v] != nil && isZ(x.f.Types[v]) && !slices.Contains(x.vars[n].calls, v) {
@@ -762,12 +756,12 @@ func (x *prover) valueName(v V) string {
 	} else if PlantMadeObjectTimeless {
 		return n
 	}
-	// HOWEVER IT IS NAMED, an object is named as it is there: by the value it is, or by what made it (epoch.go)
+	// HOWEVER IT IS NAMED, an object is named as it is there: by the value it is, or by what made it (stateat.go)
 	if x.object(v) {
 		if x.apart(v) {
 			n = fmt.Sprintf("v%d", v)
 		} else if s := x.def[v]; s != nil && s.Op == OCall && !PlantMadeAlikeIsOne { // a pure call's answer, as it was made: madeName's
-			return n + x.stateMade(x.tg.Prims.At(s.Name), x.epochFor(v, step{x.home[v], x.pos[v]}))
+			return n + x.stateMade(x.tg.Prims.At(s.Name), v)
 		}
 		return n + x.stateOf(v)
 	}
@@ -818,7 +812,6 @@ func (x *prover) madeName(v V) string {
 				x.timeless = false
 			}
 			n := s.Name + "(" + x.names(s.Args) + ")"
-			x.nameAtState(n, s)
 			return n
 		}
 	}
@@ -1610,7 +1603,6 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				}
 				defer x.readAs(s.Res[0])()
 				name := "s" + s.Name + "(" + x.names(s.Args) + ")"
-				x.nameAtState(name[1:], s)
 				if h := x.home[s.Res[0]]; h != nil && !slices.Contains(x.answers[name], h) {
 					if x.answers == nil {
 						x.answers = map[string][]*Region{}
@@ -1721,7 +1713,7 @@ func (x *prover) say(r *Region) {
 		case s.Op == ORequire && s.Claim != nil && s.Claim.Asked && !PlantQuestionBelieved:
 		case s.Op == ORequire && s.Claim != nil:
 			p := miniscope(s.Claim.P)
-			out = append(out, fct{at: i, p: &stated{p: p, args: s.Args, state: x.epoch(r, i)}, hard: !conjunctive(p), said: s.Claim.Assumed})
+			out = append(out, fct{at: i, p: &stated{p: p, args: s.Args, state: x.point(r, i)}, hard: !conjunctive(p), said: s.Claim.Assumed})
 		case s.Op == ORequire || s.Op == OAssume:
 			if len(s.Args) == 1 && x.f.Types[s.Args[0]] == "bool" {
 				add(i, true, x.truthOf(s.Args[0]))
@@ -2897,7 +2889,7 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 		spec := e.Spec != nil || !ok || h.Spec || !h.Pure // the logic's own: of what never changes
 		state := ""
 		if !spec && x.tg.Object(h.Result) && !PlantObjectsTimeless && !PlantAskedWithoutState { // named as the value the same call would give here (valueName)
-			state = x.stateMade(h, x.epochHere(h))
+			state = x.stateHere(h)
 		}
 		if len(e.Args) == 0 && state == "" {
 			return e.X
@@ -2912,7 +2904,6 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 		}
 		name := e.X + "(" + strings.Join(ns, ",") + ")" + state
 		if !spec {
-			x.claimAtState(name, e, args)
 		}
 		return name
 	}
@@ -3167,7 +3158,7 @@ func (x *prover) proveAs(r *Region, at int, p *Prop, args []V, upto int) (how in
 			return 0
 		}
 	}
-	defer x.reading(x.epoch(r, at))()
+	defer x.reading(x.point(r, at))()
 	x.ofGoal = true
 	neg := x.formula(p, true, args, nil)
 	x.ofGoal = false

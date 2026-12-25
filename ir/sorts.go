@@ -25,12 +25,7 @@ type sortClaim struct {
 	end  *End   // the claim's, where the typing answers it
 }
 
-// OwesSort claims that v is of ty's kind, decided once v is typed.
-func (b *Builder) OwesSort(v V, ty, said string, line int32) {
-	b.OwesSortFor(v, ty, said, line, nil)
-}
-
-// OwesSortFor is OwesSort of a claim whose end is x, written where v's type is found to be of ty's kind at every depth.
+// OwesSortFor claims that v is of ty's kind, decided once v is typed, of a claim whose end is x, written where v's type is found to be of ty's kind at every depth.
 func (b *Builder) OwesSortFor(v V, ty, said string, line int32, x *End) {
 	b.sorts = append(b.sorts, sortClaim{v, ty, said, line, "", x})
 }

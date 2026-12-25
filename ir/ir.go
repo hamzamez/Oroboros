@@ -377,8 +377,6 @@ type Func struct {
 	rows map[V][]string
 	// numTables says the function holds a table of numerals (numeralTables), whose contents it keeps by ownnum.go's invariant. In memory only.
 	numTables bool
-	// stateErr is what the states found while the prover ran (statecount.go). In memory only.
-	stateErr error
 	// born is what each object's place was at when it was made (statename.go). In memory only.
 	born map[V]State
 	// fusedMasks are the masks Fuse wrote of a `mod 2ⁿ`, by their results, which a later Fuse does not take as roots again. In memory only.

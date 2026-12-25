@@ -95,12 +95,6 @@ func integerMap(tg *emit.Target, ty string) bool {
 // PlantMapValuesAWord: integerMap.
 var PlantMapValuesAWord bool
 
-// ExactMapValues says a map's values are integers of any size.
-func ExactMapValues(ty string) bool {
-	_, v, ok := core.MapTypes(ty)
-	return ok && v == core.BigType
-}
-
 // ExactElems says a table's elements are integers of any size.
 func ExactElems(ty string) bool { return unbuffer(ty) == "array "+core.BigType }
 

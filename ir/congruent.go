@@ -91,7 +91,7 @@ func (c *canon) stmt(s *Stmt) {
 		if !c.x.tg.Prims.At(s.Name).Pure {
 			c.bad = true
 		}
-		for _, a := range s.Args { // of an object, which is another thing where it stands (epoch.go)
+		for _, a := range s.Args { // of an object, which is another thing where it stands (stateat.go)
 			c.bad = c.bad || c.x.object(a)
 		}
 	case OSet, OInsert, OCellRef, OCellFresh, OCellGet, OCellSet, ONew, ONewMap, OCopyMap, OFn:

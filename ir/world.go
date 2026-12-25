@@ -102,9 +102,6 @@ func (w *Processes) Run() error {
 // errNothing is a world in which nothing can happen, main waiting.
 var errNothing = fmt.Errorf("nothing can happen: every process waits for a message, and none is on its way")
 
-// NothingCanHappen says a run ended so.
-func NothingCanHappen(err error) bool { return err == errNothing }
-
 // step has p go on to the next thing it does with another, or to its end.
 func (w *Processes) step(p *process) error {
 	p.go_ <- true

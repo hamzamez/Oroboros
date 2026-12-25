@@ -1,6 +1,6 @@
 # States: what a statement reads and makes
 
-Status: the specification of step 4 of [ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md), 2026-12-25. Built on a branch and judged ([states](../../gauntlet/results/states-2026-12-25.md)). The derivation is [middle-research](../middle-research.md) §2 and §7. Nothing reads the states but one check, beside the old rules, under `ORO_STATES=1`.
+Status: the specification of step 4 of [ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md), 2026-12-25. Built on a branch and judged ([states](../../gauntlet/results/states-2026-12-25.md)). The derivation is [middle-research](../middle-research.md) §2 and §7. The logic reads them, to name an object with its state (`ir/stateat.go`, [epochs](../../gauntlet/results/epochs-2026-12-25.md)); the check beside the old rules runs under `ORO_STATES=1`.
 
 ## 1. What there is
 
@@ -82,7 +82,7 @@ It was specified as the evaluator's, statement by statement. That is not needed:
 
 **A statement taken out** may be one whose state nobody reads: that is what "seen" was. So each reading is asked before and after whether the same calls made what it reads (`ReadsKept`).
 
-**What the logic names.** Two pure calls it gives one name are of one object at one state, or of two that nothing has changed since each was made (`oneContent`). A claim reads the places of what it speaks of.
+**What the logic names.** A pure call's answer is named by the call and what it is given, and an object by its value and the state of its place where it is read. Two calls written alike are one name only while the place of what they made is at the state it was made at.
 
 The IR's text says nothing of them, and no printer reads them.
 

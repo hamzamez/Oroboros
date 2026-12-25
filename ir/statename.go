@@ -240,6 +240,9 @@ func (n *namer) constant(s *Stmt) bool {
 	return true
 }
 
+// PlantElementsGiven takes the objects in a table a call gives for new, as the table is (TestAnObjectNamedByWhatMadeItHasItsState).
+var PlantElementsGiven bool
+
 // PlantHeldUnnamed names no state of the tables an object keeps (TestAWindowIsAtAState).
 var PlantHeldUnnamed bool
 
@@ -371,6 +374,12 @@ func (n *namer) reach(r *Region, out []V, l *Stmt) {
 		switch s.Op {
 		case OCall:
 			n.call(s)
+		case OCellGet: // an object a call left in the cell is an answer of its, and nothing says that it is new
+			for _, v := range s.Res {
+				if n.flows(s.Args[0], v); !PlantLeftInACellIsNew {
+					n.anyones(v)
+				}
+			}
 		case OLoop:
 			n.meetAll(s.Args, s.Sub[0].Params)
 			n.reach(s.Sub[0], nil, s)
@@ -392,6 +401,9 @@ func (n *namer) reach(r *Region, out []V, l *Stmt) {
 			}
 			continue
 		default:
+			if PlantOwnerInATable && len(s.Res) == 1 && n.table(s.Res[0]) && !n.plain(s.Res[0]) {
+				break
+			}
 			for _, a := range append(append([]V(nil), s.Args...), s.Res...) { // what is made of a thing with memory may share it
 				for _, b := range s.Res {
 					if a != b {
@@ -430,7 +442,7 @@ func (n *namer) call(s *Stmt) {
 	}
 	first := V(-1) // of what it is given and may keep
 	for i, a := range s.Args {
-		if !n.mem(a) || !p.Lent(i).Keeps || ok && p.Pure {
+		if !n.mem(a) || !p.Lent(i).Keeps && !PlantGivenBackIsKept || ok && p.Pure {
 			continue
 		}
 		if !(i == 0 && len(p.Names) > 0 && p.Names[0] == "self") {
@@ -442,7 +454,10 @@ func (n *namer) call(s *Stmt) {
 		first = a
 	}
 	for j, v := range s.Res {
-		if !n.mem(v) || p.Gives(j) {
+		if PlantPureNewAnyones && p.Pure && p.Gives(j) {
+			n.anyones(v)
+		}
+		if !n.mem(v) || p.Gives(j) && (!n.table(v) || n.plain(v) || PlantElementsGiven) { // of a table of objects the table is given, and what it holds was there before
 			continue
 		}
 		of := false
@@ -716,7 +731,7 @@ func (n *namer) within(b *Region, in []State) {
 // bear says what the places of vs are at here, where they are first had.
 func (n *namer) bear(vs []V) {
 	for _, v := range vs {
-		if n.mem(v) && !n.table(v) {
+		if n.mem(v) && !n.plain(v) {
 			for _, p := range n.placesOf(v) {
 				n.f.born[v] = State{p, n.cur[p]}
 			}

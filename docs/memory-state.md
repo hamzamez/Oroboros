@@ -17,7 +17,7 @@ one is the compiler's (§3).
   the first call that may write what its owners reach. That is the frame rule, with "reach" over-approximated by the graph.
 - **Built for windows** (tables a host answers): `ir/window.go`, W18, today ([conngraph](../gauntlet/results/conngraph-2026-12-21.md)).
 - **Not used for an object's own state.** ADR 0256 (2026-12-20, a day before the graph) names an object in the logic with its epoch,
-  and begins a new epoch at every call that is not pure, for every object (`ir/epoch.go`). Its "Why not" weighed the reach and
+  and began a new epoch at every call that is not pure, for every object; since 2026-12-25 the name has the state of its place (`ir/stateat.go`). Its "Why not" weighed the reach and
   set it aside: *"W18 follows them for one table, and gave up at the first that is handed on. Nothing measured asks for more."* Both
   premises are gone: the graph handles what is handed on since conngraph, and `occur` asks.
 
@@ -67,7 +67,7 @@ call reads of an object. A value of `Bytes(x)` or `Lookup(x, p)` is a read of x'
 | 0256 item 2 | no pass moves a pure call of an object past an impure one | **yes** (`ir/plan`) |
 | 0256 item 3 | the logic names an object with its epoch; **every impure call begins one, for every object** | **reversed** (ADR 0261): a statement begins one for the objects it may reach ([frame](../gauntlet/results/frame-2026-12-22.md)) |
 | 0256 item 4 | what never changes of an object is a `spec`, given the name alone | **yes** (gif's frames, cipher modes, a hash's size since today) |
-| 0256 "Why not" | the epoch on the IR, an object a value for each state, as a buffer is: "the right shape", carried-research's | **no** |
+| 0256 "Why not" | the epoch on the IR, an object a value for each state, as a buffer is: "the right shape", carried-research's | **yes**, 2026-12-25 (ADR 0294, `ir/stateat.go`) |
 
 ### 2.4 Callbacks and λs lent (ADR 0143, 0171, 0199, 0200, 0260)
 

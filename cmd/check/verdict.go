@@ -59,6 +59,8 @@ type runRecord struct {
 	Attempt string `json:",omitempty"`
 	// Resumable is "full" or "night" where that run failed and nothing but its own continuations wrote here since: the next -full, or -night, runs what it did not pass (resumes).
 	Resumable string `json:",omitempty"`
+	// Draws is what each package's random searches drew from in that run, which its continuations draw from too (draw.go).
+	Draws map[string]string `json:",omitempty"`
 }
 
 // resumes says a run asked from scratch continues the last one, which failed less than a day ago: it takes what passed there under its key, and runs every other test, heavy ones too, as a run from scratch does.
@@ -174,7 +176,7 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 	}
 	v := runRecord{Tree: began, When: time.Now().Format(time.RFC3339), Steps: map[string]status{},
 		Details: map[string]string{}, Emission: map[string]string{}, Keys: map[string]string{},
-		Ran: map[string]string{}, Chapters: map[string]chapterRecord{}, Scratch: prior.Scratch, Faults: prior.Faults, Attempt: prior.Attempt}
+		Ran: map[string]string{}, Chapters: map[string]chapterRecord{}, Scratch: prior.Scratch, Faults: prior.Faults, Attempt: prior.Attempt, Draws: c.drawn()}
 	switch {
 	case c.everything && c.resuming:
 		v.Resumable = prior.Resumable

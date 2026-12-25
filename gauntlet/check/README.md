@@ -91,7 +91,7 @@ step that passed under its current key, and each chapter that held; the emission
 edit in that chapter's time. **The memo's oracle is a run from scratch**, reusing nothing: `-full`, or
 any plain run when the last run from scratch ended over a day ago (a run from scratch is recorded as
 one only when every step ran and passed). An incremental run's compiler step samples the property
-tests: a quarter of their cases, drawn from the key of the code they read (`planted.Seed`, `ORO_DRAW`), so that a verdict is of the code, logged (`ORO_PROPERTY=sample`, `ORO_SEED`
+tests: a quarter of their cases, drawn from the key of the code they read (`planted.Seed`, `ORO_DRAW`), so that a verdict is of the code, and in a run that continues a failed one from the key they had there, so that the case that failed is asked again (`cmd/check/draw.go`), logged (`ORO_PROPERTY=sample`, `ORO_SEED`
 reproduces, `ir/property_test.go`); a run from scratch draws their fixed seeds whole. And in an
 incremental run **Go's test cache answers the traced packages' groups** (`ir/...`, `cmd/gen`;
 `cmd/check/groups.go`): `go test` records every file a test opens and every variable it

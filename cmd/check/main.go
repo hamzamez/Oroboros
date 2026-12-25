@@ -128,6 +128,7 @@ type checker struct {
 	prior           runRecord
 	incremental     bool
 	everything      bool              // every step was asked for, none by -only or -skip
+	draws           map[string]string // what each random search draws from (draw.go)
 	resuming        bool              // a run from scratch that continues a failed one (verdict.go)
 	night           bool              // the night's run: every planted fault, every random search whole (faults.go)
 	witnesses       bool              // the compiler step's tests that plant a fault, each fault planted, and nothing else (witnesses.go)
@@ -356,10 +357,10 @@ func main() {
 		// targets alone and are keyed on them (keys.go's toolingReads), and the acceptance programs, built by cmd/build, which read
 		// the whole compiler. One step, a change to the IR reran the declarations' 70 s with the programs' 145.
 		{"tooling", func(c *checker) result {
-			return c.command("tooling", c.root, "go", "test", "-count=1", "-timeout", "60m", "-skip", acceptanceTests, "./gauntlet/stdlib/")
+			return c.commandIn(c.surveyEnv("tooling"), "tooling", c.root, "go", "test", "-count=1", "-timeout", "60m", "-skip", acceptanceTests, "./gauntlet/stdlib/")
 		}},
 		{"acceptance", func(c *checker) result {
-			return c.command("acceptance", c.root, "go", "test", "-count=1", "-timeout", "60m", "-run", acceptanceTests, "./gauntlet/stdlib/")
+			return c.commandIn(c.surveyEnv("acceptance"), "acceptance", c.root, "go", "test", "-count=1", "-timeout", "60m", "-run", acceptanceTests, "./gauntlet/stdlib/")
 		}},
 		{"eval", (*checker).evalGate},
 	}
@@ -721,10 +722,16 @@ func (c *checker) acceptRun(reason string) {
 // command runs one external step, logs everything it prints to .check/logs, and
 // shows the tail of the log when it fails.
 func (c *checker) command(name, dir string, argv ...string) result {
+	return c.commandIn(nil, name, dir, argv...)
+}
+
+// commandIn is command in an environment, or in this one where env is nil.
+func (c *checker) commandIn(env []string, name, dir string, argv ...string) result {
 	logPath := filepath.Join(c.work, "logs", name+".log")
 	var out bytes.Buffer
 	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Dir = dir
+	cmd.Env = env
 	cmd.Stdout = &out
 	cmd.Stderr = &out
 	err := cmd.Run()

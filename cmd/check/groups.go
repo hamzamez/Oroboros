@@ -555,7 +555,7 @@ func (c *checker) compilerStep() result {
 					if from == "" {
 						from = "github.com/hamzamez/oroboros/cmd/build" // which reads the whole compiler
 					}
-					cmd.Env = append(cmd.Env, "ORO_DRAW="+c.keys.pkgCode(from, false))
+					cmd.Env = append(cmd.Env, "ORO_DRAW="+c.drawOf(from, c.keys.pkgCode(from, false)))
 				}
 				if !everyFault { // faults.go; planted.Due asks it
 					cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)

@@ -264,6 +264,13 @@ func (w *winCtx) scan(r *Region) {
 		case OCellSet:
 			w.edge(s.Args[1], s.Args[0])
 			w.stored(s.Args[1])
+		case OCellGet: // an object a call left in the cell is an answer of its, and nothing says that it is new
+			for _, v := range s.Res {
+				w.edge(s.Args[0], v)
+				if !PlantLeftInACellIsNew {
+					w.stored(v)
+				}
+			}
 		case OIndex, ORead:
 			for _, v := range s.Res {
 				if w.object(v) {
@@ -417,6 +424,9 @@ func (w *winCtx) call(s *Stmt, at loc) {
 // PlantOwnerGraphUnbuilt takes every answer of a call not claimed new for one another name may have, as before the connection
 // graph (TestAWindowsOwnersAreAComponent).
 var PlantOwnerGraphUnbuilt bool
+
+// PlantLeftInACellIsNew takes an object a host's call left in a cell for the function's own, as before (TestAnObjectLeftInACellIsAnyones).
+var PlantLeftInACellIsNew bool
 
 // PlantGivenIsTheFunctions takes an object the host hands to a function for the function's own, as before (TestWhatAHostHandsAFunctionIsNotItsOwn).
 var PlantGivenIsTheFunctions bool

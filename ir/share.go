@@ -47,7 +47,7 @@ func Share(tg *emit.Target, f *Func) int {
 	if PlantNoShare || !termRealized(tg, shareName) || !Textual(tg) {
 		return 0
 	}
-	return sharePuts(tg, f) + shareReads(tg, f)
+	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f)
 }
 
 func sharePuts(tg *emit.Target, f *Func) int {
@@ -92,7 +92,7 @@ func (c *relCtx) owedShares() []put {
 	}
 	mine, times := map[V]bool{}, map[storedAt]int{}
 	for _, st := range stored {
-		if (c.births[st.a] || made(st.a)) && !c.emptyLiteral(st.a) {
+		if (c.births[st.a] || made(st.a)) && !c.nobodys(st.a) {
 			mine[find(c.rootOf(st.via))] = true
 		}
 		times[storedAt{a: st.a, at: st.at}]++
@@ -100,7 +100,7 @@ func (c *relCtx) owedShares() []put {
 	var out []put
 	for _, st := range stored {
 		cls := find(c.rootOf(st.via))
-		if !mine[cls] || theirs[cls] || c.emptyLiteral(st.a) {
+		if !mine[cls] || theirs[cls] || c.nobodys(st.a) {
 			continue
 		}
 		alone := (c.births[st.a] || made(st.a)) && times[storedAt{a: st.a, at: st.at}] == 1 && !c.loopBetween(c.def[st.a].r, st.at)
@@ -113,6 +113,51 @@ func (c *relCtx) owedShares() []put {
 	}
 	return out
 }
+
+// A JOIN OF A TEXT MADE HERE WITH ONE THAT IS ANOTHER'S TOO, `case m[k] { 'some(s) -> s; 'none -> "a" ++ x }`, a table's word on one path: each text that is not the join's alone is given a share where it is
+// handed over, as one put in a table is, and the join then owns what it has on every path. A literal needs none (literal.go), and a join in which nothing is made here gets none: it borrows.
+func shareJoins(tg *emit.Target, f *Func) int {
+	if PlantJoinUnshared {
+		return 0
+	}
+	c := newRelCtx(tg, f)
+	find := c.classes()
+	bytes := c.asBytes(find)
+	made, some := c.madeHere(), c.someMade()
+	var ps []put
+	for _, v := range sorted(c.uses) {
+		if c.def[v].r == nil {
+			continue
+		}
+		times := map[loc]int{}
+		for _, u := range c.uses[v] {
+			if u.kind == useMove {
+				times[u.at]++
+			}
+		}
+		for _, u := range c.uses[v] {
+			if u.kind != useMove || u.to < 0 || !isString(f.Types[u.to]) || !some[u.to] || bytes[find(u.to)] || c.literalInto(u.to, v) {
+				continue
+			}
+			alone := made(v) && times[u.at] == 1 && !c.loopBetween(c.def[v].r, u.at)
+			for _, o := range c.uses[v] {
+				alone = alone && (o.at == u.at || !c.mayFollow(c.def[v].r, u.at, o.at))
+			}
+			if !alone {
+				ps = append(ps, put{storedAt{v, u.to, u.at}, find(u.to)})
+			}
+		}
+	}
+	if len(ps) == 0 {
+		return 0
+	}
+	insertShares(f, c, ps)
+	f.facts = nil
+	return len(ps)
+}
+
+// PlantJoinUnshared gives such a text none, as before (TestATextOrALiteralIsGivenBack).
+var PlantJoinUnshared bool
 
 // asBytes are the classes of tables that enter or leave f as bytes and not as text: whoever is at the other side ends them as a table, and asks no count, so no text of theirs is given a share.
 func (c *relCtx) asBytes(find func(V) V) map[V]bool {
@@ -200,6 +245,16 @@ func (c *relCtx) shared() func(V) bool {
 			}
 		}
 	})
+	if PlantLiteralUnasked && !c.w11 {
+		return func(v V) bool { return is[find(c.rootOf(v))] }
+	}
+	for v, from := range c.edges {
+		for _, s := range from {
+			if c.literalInto(v, s) {
+				is[find(v)] = true
+			}
+		}
+	}
 	return func(v V) bool { return is[find(c.rootOf(v))] }
 }
 
@@ -303,7 +358,7 @@ func endOverwritten(tg *emit.Target, f *Func) {
 		}
 		var out []Stmt
 		for _, s := range r.Stmts {
-			if s.Op == OSet && len(s.Args) == 3 && (ends[find(c.rootOf(s.Args[0]))] || PlantAnyWordEnded && isString(f.Types[s.Args[2]])) && !(s.FromTerm && c.emptyLiteral(s.Args[2])) { // not the fill of a fresh table
+			if s.Op == OSet && len(s.Args) == 3 && (ends[find(c.rootOf(s.Args[0]))] || PlantAnyWordEnded && isString(f.Types[s.Args[2]])) && !(s.FromTerm && emptyText(c.defOf[s.Args[2]])) { // not the fill of a fresh table
 				fresh := func(ty string) V { f.Types = append(f.Types, ty); return V(len(f.Types) - 1) }
 				old, b, p, ln, w, ok := fresh("string"), fresh("array int 0 255"), fresh("ptr"), fresh("int"), fresh("int"), fresh("bool")
 				out = append(out,

@@ -262,7 +262,7 @@ func TestAKeyTakenOutIsEnded(t *testing.T) {
 		t.Errorf("no key ended: nothing is lost (%v)", err)
 	}
 	const another = `    var m := map(8)
-    m[if n > 2 { "a" ++ decimal(n) } else { "b" }] := 1
+    m["a"] := n
     m["c"] := 2
     remove(m, "c")
     len(m)`
@@ -282,5 +282,115 @@ func TestAKeyTakenOutIsEnded(t *testing.T) {
 	PlantHeldUnseen = false
 	if err != nil || len(o.faults) == 0 {
 		t.Errorf("the table of keys unseen: nothing is read after its end (%v)", err)
+	}
+}
+
+// A map's texts are ended by the store over them, by their key's removal and by the map, however it was filled; and one read before is whole after.
+func TestAMapEndsItsTexts(t *testing.T) {
+	points := [][]cval{ints(1), ints(4), ints(40)}
+	run := func(src string) (ownedRuns, error) {
+		return ownedOf(t, program(t, "export fn f(n ∈ 0..60) (Int) {\n"+src+"\n}\n"), points, nil)
+	}
+	const (
+		over = `    var m := map(8)
+    loop i = 0 { i >= n || len(m) >= 8 -> len(m); else -> { m[1] := "a" ++ decimal(i); again(i + 1) } }`
+		many = `    var m := map(50)
+    loop i = 0 { i >= n || len(m) >= 50 -> (); else -> { m[i] := "a" ++ decimal(i); again(i + 1) } }
+    loop i = 0 { i >= n -> (); else -> { remove(m, 2 * i); again(i + 1) } }
+    len(m) + (case m[1] { 'some(s) -> len(utf8_encode(s)); 'none -> 0 })`
+		named = `    var m := map(8)
+    k = "k" ++ decimal(n)
+    m[k] := "a" ++ decimal(n)
+    m["l"] := k
+    m[k] := "b"
+    remove(m, "l")
+    len(m)`
+		read = `    var m := map(8)
+    m[1] := "a" ++ decimal(n)
+    s = case m[1] { 'some(s) -> s; 'none -> "" }
+    m[1] := "b" ++ decimal(n)
+    x = "z" ++ decimal(n)
+    len(utf8_encode(s)) + len(utf8_encode(x)) + len(m)`
+		literal = `    m = map { 1 : "a" ++ decimal(n), 2 : "b" }
+    len(m) + (case m[1] { 'some(s) -> len(utf8_encode(s)); 'none -> 0 })`
+		removed = `    var m := map(8)
+    m[1] := "a" ++ decimal(n)
+    m[2] := "b" ++ decimal(n)
+    s = case m[1] { 'some(s) -> s; 'none -> "" }
+    remove(m, 1)
+    remove(m, 7)
+    x = "z" ++ decimal(n)
+    len(utf8_encode(s)) + len(utf8_encode(x)) + (case m[2] { 'some(s) -> len(utf8_encode(s)); 'none -> 0 })`
+	)
+	for _, src := range []string{over, many, named, read, literal, removed} {
+		if o, err := run(src); err != nil || len(o.faults)+len(o.leaks) > 0 || o.runs != len(points) {
+			t.Errorf("%v %v %v\n%s", err, o.faults, o.leaks, src)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, c := range []struct {
+		plant *bool
+		src   string
+		leaks bool
+	}{{&PlantMapTextsInCells, over, true}, {&PlantTextsUngrown, many, false}, {&PlantUnreadDropShallow, read, true}} {
+		*c.plant = true
+		o, err := run(c.src)
+		*c.plant = false
+		if err == nil && len(o.faults) == 0 && o.runs == len(points) && !(c.leaks && len(o.leaks) > 0) {
+			t.Errorf("a fault planted, and nothing is lost or wrong\n%s", c.src)
+		}
+	}
+}
+
+// A text that is made here on one path and a literal, or another's, on another is given back, with no copy made, and nothing else is: a choice, a loop's variable, a table's word, and a text joined twice.
+func TestATextOrALiteralIsGivenBack(t *testing.T) {
+	points := [][]cval{ints(1), ints(4), ints(7)}
+	run := func(src string) (ownedRuns, error) {
+		return ownedOf(t, program(t, "export fn f(n ∈ 0..60) (Int) {\n"+src+"\n}\n"), points, nil)
+	}
+	const (
+		choice = `    b = array { 65 + (k mod 9) : k ∈ 0..n }
+    s = if n > 2 { ascii(b, 0, 2) } else { "b" }
+    loop i = 0, x = 0 { i >= n -> x; else -> again(i + 1, (x + len(utf8_encode(s))) mod 1000) }`
+		grown = `    loop i = 0, s = "" { i >= n -> len(utf8_encode(s)); else -> again(i + 1, s ++ decimal(i)) }`
+		lent  = `    var b := array { "" : _ ∈ 0..3 }
+    b[n mod 4] := "x" ++ decimal(n)
+    b[(n + 1) mod 4] := "z" ++ decimal(n)
+    loop i = 0, s = "" { i >= n -> len(utf8_encode(s)) + len(utf8_encode(b[1])); else -> again(i + 1, if i mod 2 == 0 { b[i mod 4] } else { s ++ "y" }) }`
+		twice = `    a = "a" ++ decimal(n)
+    loop i = 0, s = a, u = a { i >= n -> len(utf8_encode(s)) + len(utf8_encode(u)); else -> again(i + 1, u, if i > 2 { s } else { "k" ++ decimal(i) }) }`
+	)
+	for _, src := range []string{choice, grown, lent, twice} {
+		if o, err := run(src); err != nil || len(o.faults)+len(o.leaks) > 0 || o.runs != len(points) {
+			t.Errorf("%v %d %v %v\n%s", err, o.runs, o.faults, o.leaks, src)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	was, _ := run(lent)
+	PlantJoinUnshared = true
+	o, err := run(lent)
+	PlantJoinUnshared = false
+	if err != nil || o.cells <= was.cells { // each is then copied for the join, by the one rule of copies (contract.go)
+		t.Errorf("a join's texts unshared, and none is copied: %d allocations and %d (%v)", was.cells, o.cells, err)
+	}
+	const head = "export fn f(n ∈ 0..60) (Int) {\n"
+	if k := sharesIn(t, head+choice+"\n}\n"); k != 0 {
+		t.Errorf("a literal is given %d shares", k)
+	}
+	PlantLiteralNobodys = true
+	k := sharesIn(t, head+choice+"\n}\n")
+	PlantLiteralNobodys = false
+	if k == 0 {
+		t.Error("its fault planted, a literal is given no share")
+	}
+	PlantLiteralUnasked = true
+	_, err = run(choice)
+	PlantLiteralUnasked = false
+	if err == nil || !strings.Contains(err.Error(), "without asking who has it") {
+		t.Errorf("one given back as a text made here is accepted: %v", err)
 	}
 }

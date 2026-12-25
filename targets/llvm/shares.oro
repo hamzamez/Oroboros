@@ -99,8 +99,8 @@ module `llvm/shares` {
     // One of those that have the text at p has it no more: whether it was the last, who is to give the storage back.
     pub fn last(p ∈ ptr) (Bool) {
         case {
-            !any() -> true
             os.in_image(p) -> false
+            !any() -> true
             used() == 0 -> true
             else -> {
                 n = room()

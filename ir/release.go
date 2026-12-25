@@ -87,6 +87,7 @@ type relCtx struct {
 	strIn       []keyMove     // each String moved into a table of Strings that owns its elements
 	strOwns     map[V]bool    // the classes of tables of Strings whose every element stored is a word or the empty literal
 	stored      []storedAt    // each String put in a table: a set's element, a rule's yield, a literal's entry
+	leaving     func(V) bool  // whether its class leaves the function as bytes (literal.go)
 	unknownFill map[V]bool    // the tables of Strings whose contents something this function does not see may hold (filled)
 	numRead     []elemAt      // each numeral read out of a table of them
 	users       map[V][]*Stmt // each value's statement uses
@@ -419,16 +420,18 @@ func (c *relCtx) containStrings() {
 	mine := func(v V) bool { return c.births[v] || !PlantPutBornAlone && made(v) } // a number's text is a choice of two made here
 	for cls, sts := range stores {
 		ok := !theirs[cls] || PlantFillUnread && !c.w11
+		some := false // a table of literals alone has none to give back
 		put := map[storedAt]bool{}
 		for _, st := range sts {
-			if !mine(st.a) && !c.emptyLiteral(st.a) {
+			if !mine(st.a) && !c.nobodys(st.a) {
 				ok = false
 			}
+			some = some || mine(st.a)
 			k := storedAt{a: st.a, at: st.at} // one value at two places of a literal is neither's
-			ok = ok && (!put[k] || c.emptyLiteral(st.a))
+			ok = ok && (!put[k] || c.nobodys(st.a))
 			put[k] = true
 		}
-		if !ok && !(PlantStrDropAny && !c.w11) {
+		if !(ok && some) && !(PlantStrDropAny && !c.w11) {
 			continue
 		}
 		if c.strOwns == nil {
@@ -542,7 +545,9 @@ func (c *relCtx) filled() {
 					}
 				case ONew, OSet, OFreeze, OThe, OLoop, OIf: // the zero table, and the moves of one
 				default:
-					c.unknownFill[v] = true
+					if s.Op != OCall || storageOp(c.tg, s.Name) != textsGrow { // what it was given, moved
+						c.unknownFill[v] = true
+					}
 				}
 			}
 			// WHAT A CALL ANSWERS MAY BE A PART OF WHAT IT WAS GIVEN: `fn pick(t) (String) { t[0] }` kept as a function answers t's word, and one answering a table may
@@ -574,6 +579,9 @@ func yieldsOf(r *Region) []*Region {
 	return nil
 }
 
+// PlantUnreadDropShallow gives a table that nothing reads after its last store back without what it holds, as before (TestAMapEndsItsTexts).
+var PlantUnreadDropShallow bool
+
 // PlantPutBornAlone takes into a table of texts a text born in one place, and not one a choice gives: each number's was lost
 // (TestATableOfTextsFreesThem).
 var PlantPutBornAlone bool
@@ -584,11 +592,6 @@ var PlantPutByItsRoot bool
 
 // PlantFillUnread reads a table of Strings as filled by its stores alone (TestATableOwnsWhatWasMovedIn).
 var PlantFillUnread bool
-
-// emptyLiteral says v is the constant "", static data a table of Strings may be born full of.
-func (c *relCtx) emptyLiteral(v V) bool {
-	return emptyText(c.defOf[v])
-}
 
 // PlantStrElemUnborrowed reads an element read out of a table of Strings as no one's: the table, and its words, are released
 // before the element's last use, and W11 refuses it.
@@ -765,13 +768,29 @@ func (c *relCtx) drops(owned func(V) bool) map[V]int {
 	has := map[V]bool{}
 	for _, k := range c.keysIn {
 		cls := find(c.rootOf(k.tab))
+		if c.nobodys(k.k) {
+			continue // a map whose every key is a literal has none to give back
+		}
 		has[cls] = true
 		if !owned(k.k) {
 			bad[cls] = true
 		}
 	}
 	out := map[V]int{}
+	// each table there is, one that nothing reads after its last store among them: it had no use, and went without its words
+	all := map[V]bool{}
 	for v := range c.uses {
+		all[v] = true
+	}
+	if !PlantUnreadDropShallow {
+		for v := range c.births {
+			all[v] = true
+		}
+		for v := range c.edges {
+			all[v] = true
+		}
+	}
+	for v := range all {
 		cls := find(v)
 		if n := span[cls]; n > 0 && has[cls] && (!bad[cls] || PlantDropAnyMap && !c.w11) {
 			out[v] = n
@@ -784,7 +803,7 @@ func (c *relCtx) drops(owned func(V) bool) map[V]int {
 			strBad[find(c.rootOf(k.tab))] = true
 		}
 	}
-	for v := range c.uses {
+	for v := range all {
 		cls := find(v)
 		if c.strOwns[cls] && (!strBad[cls] || PlantStrDropAny && !c.w11) && out[v] == 0 {
 			out[v] = -1
@@ -1093,15 +1112,16 @@ func (c *relCtx) ownership() map[V]bool {
 	for v := range c.edges {
 		owned[v] = true
 	}
+	some := c.someMade()
 	for changed := true; changed; {
 		changed = false
 		for v := range owned {
-			ok := c.births[v] || len(c.edges[v]) > 0
+			ok := c.births[v] || some[v]
 			for _, u := range c.uses[v] {
 				ok = ok && u.kind != useEscape
 			}
 			for _, s := range c.edges[v] {
-				if !owned[s] {
+				if !owned[s] && !c.literalInto(v, s) {
 					ok = false
 				}
 			}
@@ -1251,7 +1271,7 @@ func Release(tg *emit.Target, f *Func) int {
 		return v
 	}
 	if !PlantReleasePerExit {
-		joinExitReleases(c, plan, fresh)
+		joinExitReleases(c, plan, fresh, shared)
 	}
 	for r, is := range plan {
 		at := map[int][]V{}
@@ -1325,7 +1345,7 @@ type relIns struct {
 // Two cases, as a value's scope says. A table made before the loop is in scope after it: the same one released at every exit is
 // released once after the loop, the loop unchanged (moved into the loop's result it would no longer be owned, a loop lying
 // between its definition and the move, W11). A table made inside the loop is not: it is carried out as one more result.
-func joinExitReleases(c *relCtx, plan map[*Region][]relIns, fresh func(string) V) {
+func joinExitReleases(c *relCtx, plan map[*Region][]relIns, fresh func(string) V, shared func(V) bool) {
 	f := c.f
 	type site struct {
 		r *Region
@@ -1395,7 +1415,7 @@ func joinExitReleases(c *relCtx, plan map[*Region][]relIns, fresh func(string) V
 			// table may be moved once, so one made in its loop is left to each exit
 			inside := c.news
 			for _, v := range vs {
-				inside = inside && c.within(v, s.Sub[0])
+				inside = inside && c.within(v, s.Sub[0]) && !shared(v) // its last owner's, or a literal: the join's name would say neither
 			}
 			if !outside && !inside {
 				continue // some made before the loop and some in it: left to each exit
@@ -1586,6 +1606,7 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 	}
 	// owned, re-derived: a birth, or an edge target every source of which is
 	// owned and moved in once, with nothing after the move and no loop between.
+	some := c.someMade()
 	var owned func(v V, seen map[V]bool) bool
 	owned = func(v V, seen map[V]bool) bool {
 		if seen[v] {
@@ -1615,10 +1636,13 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			return true
 		}
 		srcs := c.edges[v]
-		if len(srcs) == 0 {
+		if !some[v] {
 			return false
 		}
 		for _, s := range srcs {
+			if c.literalInto(v, s) {
+				continue
+			}
 			ms := c.moves[s]
 			if !owned(s, seen) || len(ms) == 0 || len(ms) > 1 && (!c.news && PlantJoinsForBuffersAlone || PlantJoinMovesTwice) {
 				return false

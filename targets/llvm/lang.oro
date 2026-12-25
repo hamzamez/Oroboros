@@ -943,6 +943,25 @@ module lang {
         }
     }
 
+    // THE TEXTS A MAP HOLDS ARE A TABLE BESIDE ITS PLACES (ir/mapnum.go), and it grows as the map does: with more than i places it is t, and otherwise twice as many or i + 1, t's words moved, "" in the others, and
+    // t's storage given back.
+    pub fn texts_grow(t ∈ Array(String), i ∈ Int) (Array(String)) {
+        n = len(t)
+        z = if i < 0 || i >= 2^45 || n >= 2^45 { 1 } else { if i >= 2 * n { i + 1 } else { 2 * n } }
+        case {
+            i < n || i >= 2^45 || n >= 2^45 || z >= os.max_len() -> t
+            else -> {
+                var u := array { "" : _ ∈ 0..z - 1 }
+                loop j = 0 {
+                    j >= n || j >= len(u) -> ()
+                    else -> { u[j] := t[j]; again(j + 1) }
+                }
+                r = release(llvm.texts_address(t), len(t), 8)
+                u
+            }
+        }
+    }
+
     // THE ORDER ON STRINGS, its bytes' (ADR 0187): is a below b
     pub fn maps_less(a ∈ String, b ∈ String) (Bool) {
         x = str.utf8(a)

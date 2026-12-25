@@ -6,6 +6,7 @@ import (
 	"hash/fnv"
 	"io"
 	"math/big"
+	"slices"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -53,6 +54,8 @@ func (h *heap) read(x cval, by string) {
 func (h *heap) empty(x cval, by string) {
 	switch {
 	case x.at == nil:
+	case x.at.static:
+		panic(fmt.Errorf("%w: a literal, emptied by %s", errFreed, by))
 	case x.at.freed != "":
 		panic(fmt.Errorf("%w: cell %d, %s, by %s and by %s", errTwice, x.at.id, x.at.what, x.at.freed, by))
 	default:
@@ -62,6 +65,9 @@ func (h *heap) empty(x cval, by string) {
 
 // end is one owner less of a text's storage, emptied by the last.
 func (h *heap) end(x cval, by string) {
+	if x.at != nil && x.at.static {
+		return // it is nobody's
+	}
 	if x.at != nil && x.at.freed == "" && x.at.more > 0 {
 		x.at.more--
 		return
@@ -128,7 +134,7 @@ func (h *heap) stmt(in *interp, s *Stmt) bool {
 	switch s.Op {
 	case OConst:
 		if s.Lit.Kind == core.KStr {
-			return one(cval{tab: true, arr: h.text(s.Lit.Str, "").arr})
+			return one(cval{tab: true, arr: h.text(s.Lit.Str, "").arr, at: &hcell{static: true, what: ""}})
 		}
 		if c, ok := ConstValue(s.Lit); ok && isTable(in.f.Types[s.Res[0]]) { // a numeral in read-only data
 			x := h.digits(c, "")
@@ -303,6 +309,19 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 			}
 		}
 		return one(cval{b: true})
+	case textsGrow: // lang.oro's texts_grow: a larger table with the same words, and t given back
+		t, i := a(0), a(1).i.Int64()
+		h.read(t, "the growth of a map's texts")
+		n := int64(len(t.els))
+		if i < n {
+			return one(t)
+		}
+		u := cval{tab: true, at: h.make("a map's grown texts"), els: slices.Clone(t.els)}
+		for z := max(2*n, i+1); int64(len(u.els)) < z; {
+			u.els = append(u.els, h.text("", ""))
+		}
+		h.end(t, "the growth of a map's texts")
+		return one(u)
 	case "map-grow", "maps-grow":
 		// A MAP'S GROWTH (ADR 0215), lang.oro's mapw_grow on the heap: where its slots are more than half full, a table of twice
 		// as many, each key put again at its first free slot from its own (linear probing, a key its own hash), and t given back

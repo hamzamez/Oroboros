@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 815 planted faults, registered so that a memo can key on the active ones.
+// 822 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -317,6 +317,7 @@ func init() {
 		"PlantJoinAnywhere":                 &PlantJoinAnywhere,
 		"PlantJoinMovesTwice":               &PlantJoinMovesTwice,
 		"PlantJoinOfHostsExact":             &PlantJoinOfHostsExact,
+		"PlantJoinUnshared":                 &PlantJoinUnshared,
 		"PlantJoinsForBuffersAlone":         &PlantJoinsForBuffersAlone,
 		"PlantKeptCapturesLent":             &PlantKeptCapturesLent,
 		"PlantKeptTableOwn":                 &PlantKeptTableOwn,
@@ -334,6 +335,7 @@ func init() {
 		"PlantLastFactsOfAnother":           &PlantLastFactsOfAnother,
 		"PlantLastIsSoonest":                &PlantLastIsSoonest,
 		"PlantLastProductIsTheLargest":      &PlantLastProductIsTheLargest,
+		"PlantLastTextLeft":                 &PlantLastTextLeft,
 		"PlantLatentEffectUnread":           &PlantLatentEffectUnread,
 		"PlantLaterKnown":                   &PlantLaterKnown,
 		"PlantLawPastItsSets":               &PlantLawPastItsSets,
@@ -364,9 +366,11 @@ func init() {
 		"PlantListOfAnyApart":               &PlantListOfAnyApart,
 		"PlantLiteralByLength":              &PlantLiteralByLength,
 		"PlantLiteralIntsAlone":             &PlantLiteralIntsAlone,
+		"PlantLiteralNobodys":               &PlantLiteralNobodys,
 		"PlantLiteralScalarsUnread":         &PlantLiteralScalarsUnread,
 		"PlantLiteralTwice":                 &PlantLiteralTwice,
 		"PlantLiteralUTF8Valid":             &PlantLiteralUTF8Valid,
+		"PlantLiteralUnasked":               &PlantLiteralUnasked,
 		"PlantLiveMapArrayTyped":            &PlantLiveMapArrayTyped,
 		"PlantLoadIsSeen":                   &PlantLoadIsSeen,
 		"PlantLongShiftAnything":            &PlantLongShiftAnything,
@@ -394,6 +398,7 @@ func init() {
 		"PlantMapReadFactLost":              &PlantMapReadFactLost,
 		"PlantMapSplitLate":                 &PlantMapSplitLate,
 		"PlantMapStrideOne":                 &PlantMapStrideOne,
+		"PlantMapTextsInCells":              &PlantMapTextsInCells,
 		"PlantMapValuesAWord":               &PlantMapValuesAWord,
 		"PlantMapsUnrealized":               &PlantMapsUnrealized,
 		"PlantMask64Rerooted":               &PlantMask64Rerooted,
@@ -738,6 +743,7 @@ func init() {
 		"PlantTextsAfterRelease":            &PlantTextsAfterRelease,
 		"PlantTextsAreBooleans":             &PlantTextsAreBooleans,
 		"PlantTextsUncopied":                &PlantTextsUncopied,
+		"PlantTextsUngrown":                 &PlantTextsUngrown,
 		"PlantTheUnconverted":               &PlantTheUnconverted,
 		"PlantTheoremKeyedByName":           &PlantTheoremKeyedByName,
 		"PlantTheoryOrdersKept":             &PlantTheoryOrdersKept,
@@ -773,6 +779,7 @@ func init() {
 		"PlantUnitOneComponent":             &PlantUnitOneComponent,
 		"PlantUnitUnwritten":                &PlantUnitUnwritten,
 		"PlantUnknownIsConstant":            &PlantUnknownIsConstant,
+		"PlantUnreadDropShallow":            &PlantUnreadDropShallow,
 		"PlantUnsignedNotDouble":            &PlantUnsignedNotDouble,
 		"PlantUnstatedResultFixes":          &PlantUnstatedResultFixes,
 		"PlantUntrappedAccepted":            &PlantUntrappedAccepted,

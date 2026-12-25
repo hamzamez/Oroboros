@@ -158,6 +158,7 @@ func (c *relCtx) owedCopies() []owed {
 		given, join, to, owes := map[loc]int{}, map[loc]bool{}, map[loc][]V{}, map[loc]bool{} // HOW MANY TIMES A PLACE GIVES IT, to whichever takers: one jump giving it to two variables gives it twice
 		for _, m := range ms {
 			switch {
+			case c.isJoinMove(m) && c.literalInto(m.to, v): // a text's join owns a literal as it is (literal.go)
 			case c.isJoinMove(m):
 				given[m.at]++
 				join[m.at] = true

@@ -136,7 +136,7 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 				m.lent, m.lender = s.Res[0], t
 			}
 		}
-	case (s.Name == "map-grow" || s.Name == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 && (!PlantGrowEscapes || c.w11):
+	case grows(s.Name) && len(s.Args) == 2 && len(s.Res) == 1 && (!PlantGrowEscapes || c.w11):
 		// A MAP'S GROWTH TAKES IT (ADR 0215): its result is the table's successor wherever its storage now lies; the old storage, where it grew, is given back inside the term
 		first(takes, s.Res[0])
 		m.args[1].mode = borrows
@@ -257,9 +257,10 @@ func holdsOf(tg *emit.Target, f *Func) []bool {
 // PlantProgramKeepsNothing takes a function of the program to keep nothing it is given, as before: a table given by it to a host that keeps it was given back (TestADefinitionKeepsWhatItsHostDoes).
 var PlantProgramKeepsNothing bool
 
-// madeHere says whether a value is made in the function on every path: born here, or a join of such values.
+// madeHere says whether a value is made in the function on every path: born here, or a join of such values and literals (literal.go).
 func (c *relCtx) madeHere() func(v V) bool {
 	memo := map[V]int8{} // 1 made, −1 not, 2 being asked: a join's cycle is made where every way into it is (the greatest fixed point)
+	some := c.someMade()
 	var made func(v V) bool
 	made = func(v V) bool {
 		v = c.rootOf(v)
@@ -270,9 +271,9 @@ func (c *relCtx) madeHere() func(v V) bool {
 			return false
 		}
 		memo[v] = 2
-		ok := c.births[v] || len(c.edges[v]) > 0
+		ok := c.births[v] || some[v]
 		for _, e := range c.edges[v] {
-			ok = ok && made(e)
+			ok = ok && (c.literalInto(v, e) || made(e))
 		}
 		if ok {
 			memo[v] = 1

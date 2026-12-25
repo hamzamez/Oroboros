@@ -50,6 +50,11 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	if _, ok := def("insert"); !ok {
 		return 0, nil
 	}
+	if split, err := splitTextMaps(tg, f); err != nil {
+		return 0, err
+	} else if split {
+		liveMap = buffers(tg, f)
+	}
 	isMap := func(v V) bool {
 		_, _, ok := core.MapTypes(f.Types[v])
 		return ok

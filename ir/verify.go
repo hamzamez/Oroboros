@@ -1342,7 +1342,7 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 			}
 			// A MAP'S GROWTH IS A MOVE (ADR 0215), B ⊸ B, called as its term's function (realize.go's storage callees) as
 			// it was inlined: the table it is given is consumed, and a read of it after is of a version gone
-			if op := storageOp(l.v.tg, s.Name); (op == "map-grow" || op == "maps-grow") && len(s.Args) > 0 && !PlantGrowNotConsumed {
+			if op := storageOp(l.v.tg, s.Name); grows(op) && len(s.Args) > 0 && !PlantGrowNotConsumed {
 				cons(s.Args[0], op)
 			}
 		case OLoop:

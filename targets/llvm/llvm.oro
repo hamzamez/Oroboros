@@ -118,6 +118,7 @@ realize share = lang.text_share
 realize release_numeral = lang.num_free
 realize map_grow = lang.mapw_grow
 realize maps_grow = lang.maps_grow
+realize texts_grow = lang.texts_grow
 realize reuse = lang.reuse
 realize reuse_raw = lang.reuse_raw
 realize reuse_fit = lang.reuse_fit

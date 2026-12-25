@@ -35,17 +35,27 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 	if PlantMapNumeralsInCells {
 		return false, nil
 	}
+	return splitMaps(tg, f, core.BigType)
+}
+
+// splitMaps factors the maps whose values are elem, a numeral or a text (maptext.go).
+func splitMaps(tg *emit.Target, f *Func, elem string) (bool, error) {
+	texts := elem == "string"
+	valued := func(ty string) bool {
+		_, v, ok := core.MapTypes(ty)
+		return ok && v == elem
+	}
 	comp := map[V]V{}
 	for v, ty := range f.Types {
-		if ExactMapValues(ty) {
+		if valued(ty) {
 			comp[V(v)] = -1
 		}
 	}
-	if len(comp) == 0 {
+	if len(comp) == 0 || texts && !mapsStay(f, comp) {
 		return false, nil
 	}
 	// a live map's table is a buffer, a frozen one's a table, as the maps' realization has them (typing.go's buffers)
-	tableTy := "buffer " + core.BigType
+	tableTy := "buffer " + elem
 	live := buffers(tg, f)
 	for v := range comp {
 		k, _, _ := core.MapTypes(f.Types[v])
@@ -54,7 +64,7 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 		if live[v] {
 			f.Types = append(f.Types, tableTy)
 		} else {
-			f.Types = append(f.Types, "array "+core.BigType)
+			f.Types = append(f.Types, "array "+elem)
 		}
 	}
 	for _, p := range f.Params {
@@ -63,7 +73,7 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 		}
 	}
 	for _, ty := range f.Results {
-		if ExactMapValues(ty) {
+		if valued(ty) {
 			return true, fmt.Errorf("%w: a map of integers past the word as a function's result", ErrNoLimbForm)
 		}
 	}
@@ -119,7 +129,12 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 				}
 			}
 			switch {
-			case s.Op == ONewMap && len(s.Res) == 1:
+			case s.Op == ONewMap && len(s.Res) == 1 && texts && comp[s.Res[0]] > 0:
+				var size V
+				out = append(out, s)
+				out, size = numberOf(f, out, firstPlaces)
+				out = emptyTexts(f, out, size, comp[s.Res[0]])
+			case s.Op == ONewMap && len(s.Res) == 1 && comp[s.Res[0]] > 0:
 				out = append(out, s)
 				one, c1 := fresh("int"), fresh("int")
 				out = append(out,
@@ -136,8 +151,14 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 					Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}, FromTerm: true},
 					Stmt{Op: OEq, Args: []V{tag, zero}, Res: []V{some}, FromTerm: true},
 					Stmt{Op: OIf, Args: []V{some}, Res: []V{j}, Sub: []*Region{then, els}, FromTerm: true},
-					Stmt{Op: OInsert, Args: []V{m, s.Args[1], j}, Res: s.Res},
-					Stmt{Op: OSet, Args: []V{comp[m], j, s.Args[2]}, Res: []V{comp[s.Res[0]]}, FromTerm: true})
+					Stmt{Op: OInsert, Args: []V{m, s.Args[1], j}, Res: s.Res})
+				t := comp[m]
+				if texts {
+					out, t = growTexts(f, out, t, j)
+				}
+				out = append(out, Stmt{Op: OSet, Args: []V{t, j, s.Args[2]}, Res: []V{comp[s.Res[0]]}, FromTerm: true})
+			case s.Removes() && m >= 0 && texts:
+				out = removeText(f, out, s, comp[m], comp[s.Res[0]])
 			case s.Removes() && m >= 0:
 				// m[k ↦ ⊥] = t ∘ m′[k ↦ ⊥], and m′'s values are the places 0..|dom m′|−1, each once, which the next insert takes the
 				// next of: so the place left, j, is given the last one's numeral, and the key that had the last has j (the realized
@@ -176,10 +197,16 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 				}
 				size := fresh("int")
 				t := fresh(tableTy)
-				out = append(out,
-					Stmt{Op: OMap, Args: args, Res: s.Res},
-					Stmt{Op: OConst, Lit: core.Int(int64(n + 1)), Res: []V{size}, FromTerm: true},
-					Stmt{Op: ONew, Args: []V{size}, Res: []V{t}, FromTerm: true})
+				if texts {
+					out = append(out, Stmt{Op: OMap, Args: args, Res: s.Res})
+					out, size = numberOf(f, out, n+1)
+					out = emptyTexts(f, out, size, t)
+				} else {
+					out = append(out,
+						Stmt{Op: OMap, Args: args, Res: s.Res},
+						Stmt{Op: OConst, Lit: core.Int(int64(n + 1)), Res: []V{size}, FromTerm: true},
+						Stmt{Op: ONew, Args: []V{size}, Res: []V{t}, FromTerm: true})
+				}
 				for i := 0; i < n; i++ {
 					next := comp[s.Res[0]]
 					if i < n-1 {
@@ -195,7 +222,7 @@ func splitNumeralMaps(tg *emit.Target, f *Func) (bool, error) {
 				// a copy: the map of indices the host's or the layer's copy, the table one of the same length, each numeral put
 				// in it read out of the source, so copied (contract.go)
 				out = append(out, Stmt{Op: OCopyMap, Args: []V{m}, Res: s.Res})
-				out = copyNumerals(f, out, comp[m], comp[s.Res[0]])
+				out = copyNumerals(f, out, comp[m], comp[s.Res[0]], elem)
 			default:
 				for _, a := range s.Args {
 					if _, ok := comp[a]; ok && err == nil && s.Op != OLoop {
@@ -229,14 +256,14 @@ var PlantPlacesLeftOpen bool
 const denseMap = "dense"
 
 // copyNumerals is to, a fresh table of from's length holding from's numerals, each put there and so copied.
-func copyNumerals(f *Func, out []Stmt, from, to V) []Stmt {
+func copyNumerals(f *Func, out []Stmt, from, to V, elem string) []Stmt {
 	fresh := func(ty string) V {
 		f.Types = append(f.Types, ty)
 		return V(len(f.Types) - 1)
 	}
 	ty := f.Types[to]
 	ln, made, i0 := fresh("int"), fresh(ty), fresh("int")
-	i, b, n, done, x, one, next, set := fresh("int"), fresh(ty), fresh("int"), fresh("bool"), fresh(core.BigType), fresh("int"), fresh("int"), fresh(ty)
+	i, b, n, done, x, one, next, set := fresh("int"), fresh(ty), fresh("int"), fresh("bool"), fresh(elem), fresh("int"), fresh("int"), fresh(ty)
 	body := &Region{Params: []V{i, b}, Stmts: []Stmt{
 		{Op: OLen, Args: []V{b}, Res: []V{n}, FromTerm: true},
 		{Op: OGe, Args: []V{i, n}, Res: []V{done}, FromTerm: true},

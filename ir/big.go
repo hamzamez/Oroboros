@@ -346,6 +346,27 @@ func (g *bigs) fact(v V) fact {
 	return g.fs[v]
 }
 
+// heldInMessages is a process's operation as its message holds what it is given: a set past the signed word, on a target whose unsigned word is no type of the host's but a pair of digits, is held in the host's integer of any
+// size, as what the host passes to an entry point is (collect). Any other operation is as declared.
+func heldInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
+	if p.Kind != emit.ProcessKind || !tg.Word.Pair || PlantWideInTheWords {
+		return p
+	}
+	held := func(ty string) string {
+		if tg.ValueType(ty) == core.U64Type {
+			return core.BigType
+		}
+		return ty
+	}
+	p.Args, p.Results, p.Result = slices.Clone(p.Args), slices.Clone(p.Results), held(p.Result)
+	for _, tys := range [][]string{p.Args, p.Results} {
+		for i := range tys {
+			tys[i] = held(tys[i])
+		}
+	}
+	return p
+}
+
 func (g *bigs) bigType(ty string) bool {
 	return ty == core.BigType || g.tg.ValueType(ty) == core.BigType
 }
@@ -582,7 +603,7 @@ func (g *bigs) collect(sig *core.Sig) {
 			case s.Op.IsCmp() && s.Name == "" && len(s.Args) == 2:
 				g.cmps = append(g.cmps, s)
 			case s.Op == OCall:
-				p := g.tg.Prims.At(s.Name)
+				p := heldInMessages(g.tg, g.tg.Prims.At(s.Name))
 				if s.Name == "u64-of" && !g.tg.Word.Unsigned && !PlantResidueRetracted {
 					g.residues = append(g.residues, s)
 				}
@@ -1306,6 +1327,10 @@ func (g *bigs) widen(v V, where string) V {
 			return g.spine(c.lo.big())
 		}
 	}
+	// and one of the pair's set, small as it is, is the host's constant too: the 0 of a slot no constructor of the message has
+	if c := g.fs[v].v; g.tg.Word.Pair && g.tg.ValueType(g.f.Types[v]) == core.U64Type && c.finite() && c.lo == c.hi && !PlantWideInTheWords {
+		return g.bigConst(c.lo.big())
+	}
 	// A VALUE OF U ON A TARGET WHOSE U IS A PAIR (ADR 0151) is widened by the
 	// same name, which the pairs pass, running after, reads on the value's
 	// digits as ι : U ↪ ℤ, d(h, l) = h·B + l (`pair-bigint`); a closed constant
@@ -1684,7 +1709,7 @@ func (g *bigs) stmt(s *Stmt) {
 		}
 		g.ops++
 	case s.Op == OCall:
-		p := g.tg.Prims.At(s.Name)
+		p := heldInMessages(g.tg, g.tg.Prims.At(s.Name))
 		for j, a := range s.Args {
 			// A STATEMENT'S TEMPLATE READS ITS ARGUMENTS as an expression's
 			// does, so its word parameter demands the word too: skipped, a big

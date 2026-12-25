@@ -124,14 +124,23 @@ type spot struct {
 
 const word = "int"
 
-// class is the representation a value of type ty is kept in: every integer of the word is one.
+// class is the representation a value of type ty is kept in: every integer of the word is one, and one past it is of the class the target holds it in, the unsigned word or the host's integer of any size, since what a message is
+// declared to hold is held so (ADR 0079), as at an entry point.
 func (w *world) class(ty string) string {
 	ty = numbered(ty)
 	if _, _, ok := core.IntRangeBig(ty); ok || ty == word {
+		if t := w.tg.ValueType(ty); t == core.U64Type && w.tg.Word.Pair && !PlantWideInTheWords {
+			return core.BigType // no type of the host's (heldInMessages)
+		} else if (t == core.BigType || t == core.U64Type) && !PlantWideInTheWords {
+			return t
+		}
 		return word
 	}
 	return ty
 }
+
+// PlantWideInTheWords keeps every integer of a message among the words, as before: one past the word was refused, in the verifier's words (TestAMessageHoldsANumberPastTheWord).
+var PlantWideInTheWords bool
 
 // numbered is ty with each address in it a process's name, a number of the word: a table of addresses is one of numbers.
 func numbered(ty string) string {
@@ -529,7 +538,7 @@ func (w *world) zero(class string) V {
 	}
 	s := Stmt{Op: OZero, Res: []V{w.fresh(class)}}
 	switch class {
-	case word:
+	case word, core.BigType, core.U64Type:
 		s.Op, s.Lit = OConst, core.Int(0)
 	case "string":
 		s.Op, s.Lit = OConst, core.Str("")

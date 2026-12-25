@@ -1031,6 +1031,7 @@ func (v *verifier) stmt(s *Stmt) {
 	// W4: arities.
 	if s.Op == OCall {
 		p, ok := v.tg.Prims.Get(s.Name)
+		p = heldInMessages(v.tg, p) // as SelectBig holds it (big.go)
 		if !ok {
 			v.add("W10: %s is not a primitive of target %s", s.Name, v.tg.Name)
 		} else {

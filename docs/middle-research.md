@@ -47,7 +47,7 @@ So a function is analysed 1.7 times on Go and 1.4 on Windows. The review's "8 to
 | `freq.oro`, Windows | 42,244 → 12,884 | 36.6 s → 32.4 s |
 | `weblog.oro`, Go | 39,260 → 20,268 | 14.6 s → 15.0 s |
 
-The emitted text and the notes were the same in all nine programs tried. That is no proof for the others; the emission check is.
+The emitted text and the notes were the same in all ten programs tried, the four depths and six of the corpus. That is no proof for the others; the emission check is.
 
 ## 2. The algebra
 
@@ -147,7 +147,7 @@ This is [modular-research](modular-research.md), and it gains one thing: a defin
 | windows, order, epochs, footprints, what is kept, what is shared, what is taken | 3,600 | the names, one check, and the rows of each call |
 | release, reuse, copies, shares, numerals, Go's two, functions | 6,500 | spans on one graph, and what each target does at an end |
 | the rewrites of representation | 11,900 | kept; tested by §2.4 |
-| facts kept between analyses | 850 | Theorem 3 |
+| facts kept between analyses | 800 | Theorem 3 |
 
 The middle is most of the 70,800 lines of `ir/`. I give no figure for what will be left: nothing measured says it.
 

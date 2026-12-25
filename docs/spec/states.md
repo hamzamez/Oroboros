@@ -1,6 +1,6 @@
 # States: what a statement reads and makes
 
-Status: the specification of step 4 of [ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md), 2026-12-25. Nothing of it is built. The derivation is [middle-research](../middle-research.md) §2 and §7. While it is built nothing reads the states but one check, beside the old rules.
+Status: the specification of step 4 of [ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md), 2026-12-25. Built on a branch and judged ([states](../../gauntlet/results/states-2026-12-25.md)). The derivation is [middle-research](../middle-research.md) §2 and §7. Nothing reads the states but one check, beside the old rules, under `ORO_STATES=1`.
 
 ## 1. What there is
 
@@ -13,9 +13,9 @@ Status: the specification of step 4 of [ADR 0294](../decisions/0294-a-thing-that
 | a leaf of a static slot | [ADR 0269](../decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md) |
 | **H** | every object that others may reach, as one |
 | **O** | what is seen outside: what is printed, and whether the program goes on |
-| **N** | the names not yet given, which whatever makes an object reads and writes |
+| a held table | the tables of numbers or texts that one object keeps, as one: a call given a cell of that object writes there, and no other does |
 
-Two objects are one place where one may reach the other. A buffer of the program's, `var b`, is no place here: the IR has a value for each of its versions, and that value is its state.
+Two objects are one place where one may reach the other. A table of numbers or texts reaches nothing, so it joins none: it has **owners**, whose states it is at (§3). A buffer of the program's, `var b`, is no place here: the IR has a value for each of its versions, and that value is its state.
 
 **A state** is a pair, a place and a number, given once in a function. `s₀` of each place is what it holds at the entry.
 
@@ -28,10 +28,10 @@ Two objects are one place where one may reach the other. A buffer of the program
 | arithmetic, a table's read and store, whatever is pure and given no place | – | – |
 | a call declared `pure` | the place of each object it is given | – |
 | a call that is not | the place of each object it is given, H, O | each of those but the ones its `ensure` leaves as they are, H, O |
-| a call that makes an object | N beside | N beside, and the new object's first state |
 | a cell's read; its write | the cell | the cell, where written |
 | a slot's load; its store | the leaf | the leaf, where stored |
 | a loop not proven to end, `abandon`, a trap | O | O |
+| the end of a path | H, O | – |
 | `send`, `start` | H, O | H, O |
 | `receive` | H, O | H, O: it may be anything a sender did |
 | a claim φ | the place of each object it speaks of | – |
@@ -46,10 +46,15 @@ A value may be **at** a state: an element of a host's table, a key of a map's, a
 
 So `at` of a statement is its row's, and that of each operand. Nothing else says who lends to whom.
 
+- **A call given a part of what it changes** reads it at no one state: some of it before, some after. It is refused, and says to copy it first.
+- **A length** is the window's own and reads nothing of what it shows.
+- **A table an object keeps** is held from after the call that keeps it, since what that call wrote was there before. One that others have too, a parameter or a constant, is read at the function's end.
+- **A buffer of the program's** is at what it is: one name at a time, which W7 checks.
+
 ## 4. Where control divides
 
 - **A choice.** Each arm begins at the states before it. The choice makes one state, `to`, for each place that an arm makes one of.
-- **A loop.** For each place its body makes a state of, the loop has a state `in`, which its body begins at, and one it makes, `to`. A read in the body of what the body changes is at `in` or later, and never at the state before the loop.
+- **A loop.** Its rounds begin after what a path that goes *round* changes, and not what the way out does: `in` is of the first alone. For each place its body makes a state of, the loop has a state `in`, which its body begins at, and one it makes, `to`. A read in the body of what the body changes is at `in` or later, and never at the state before the loop.
 - **A function given to a host's call.** Its body is a loop's: the places that the call, the function, and the call's other functions make states of are `in` for each of the functions. The call's `to` is after them all.
 - **A function a host keeps** has H and O for its own, and what it captured is in H from the call that keeps it.
 - **A process's step** begins at any state of H.
@@ -71,9 +76,13 @@ It holds no rule about windows, or ends, or what is kept: they are in the rows. 
 
 ## 6. Who writes them
 
-The evaluator, at the one place where it writes a statement (`ev.emit`), from what the call declares and what it knows of each object: its own, or H. A value it holds and has not written yet, a rule or a function, is at the states where it was made. Where it is needed at another, the program is refused, or it is made where it was said, as [ADR 0216](../decisions/0216-a-cells-value-that-is-a-table-is-a-copy.md) does for a table given to a `var`.
+One walk over the function the evaluator staged, before any pass (`ir/statename.go`). What may reach what is found first, over the whole function: a union of the objects one of which may be a part of another, and the owners of each table. Then each statement is given its states in the program's order.
 
-A pass that moves a statement moves its states with it, and the check says whether it might. One that copies a region gives the copy's states new numbers, where it gives its values new names. One that leaves a statement out may do so where its `to` is read by nobody: that is what "seen" was. One that puts in a statement that makes a state must say so; the check finds the one that does not.
+It was specified as the evaluator's, statement by statement. That is not needed: the evaluator already writes each statement where the program has it. A pure read inside a table's rule stands where the rule is written, a function reads when it is called, and a copy that is made only where it is needed, after its window ended, is refused.
+
+**A statement taken out** may be one whose state nobody reads: that is what "seen" was. So each reading is asked before and after whether the same calls made what it reads (`ReadsKept`).
+
+**What the logic names.** Two pure calls it gives one name are of one object at one state, or of two that nothing has changed since each was made (`oneContent`). A claim reads the places of what it speaks of.
 
 The IR's text says nothing of them, and no printer reads them.
 

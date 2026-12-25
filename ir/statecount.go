@@ -60,7 +60,7 @@ type asked struct {
 
 // nameAtState asks that two pure calls the logic names n alike are of one content (spec/states.md §7): of one object at one state, or of two that nothing has changed since each was made.
 func (x *prover) nameAtState(n string, s *Stmt) {
-	if StatesOn && !x.timeless && s.Op == OCall && len(s.At) > 0 && len(s.To) == 0 {
+	if StatesOn && s.Op == OCall && len(s.At) > 0 && len(s.To) == 0 {
 		x.oneContent(n, s, asked{s.Args, s.At})
 	}
 }

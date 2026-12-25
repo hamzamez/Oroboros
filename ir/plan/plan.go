@@ -90,6 +90,7 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 			}
 		}
 	})
+	p.aliasGrown(f.Body)
 	p.Spell = Spellings(tg)
 	p.CountUses()
 	return p

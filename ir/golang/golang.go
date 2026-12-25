@@ -1363,7 +1363,7 @@ func (p *printer) keys(s *ir.Stmt) {
 func (p *printer) declare(res []ir.V) []string {
 	dst := make([]string, len(res))
 	for j, v := range res {
-		if p.pl.Uses[p.pl.Res(v)] == 0 {
+		if p.pl.Uses[p.pl.Res(v)] == 0 || p.pl.Res(v) != v {
 			continue
 		}
 		dst[j] = p.name(v)
@@ -1481,6 +1481,9 @@ func (p *printer) loop(s *ir.Stmt) {
 	body := s.Sub[0]
 	lp := &loopCtx{op: s, post: map[int]bool{}}
 	for j, q := range body.Params {
+		if p.pl.Res(q) != q { // one variable with what it starts as (plan's grown)
+			continue
+		}
 		init := p.ref(s.Args[j])
 		// U's literal past int64 is written with its type already (ADR 0252)
 		typed := strings.HasPrefix(init, "uint64(") && p.typeOf(q) == "uint64"
@@ -1499,6 +1502,9 @@ func (p *printer) loop(s *ir.Stmt) {
 	// soleExit: a result that IS a parameter is that parameter.
 	lp.result = make([]string, len(s.Res))
 	for j, rv := range s.Res {
+		if p.pl.Res(rv) != rv {
+			continue
+		}
 		if k := d.Coalesced[j]; k >= 0 {
 			p.pl.Alias[rv] = body.Params[k]
 			continue

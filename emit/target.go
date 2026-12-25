@@ -2211,6 +2211,9 @@ var bigOps = []struct {
 	// IMPURE — an operation that can end the program is not one to duplicate or
 	// elide, which is exactly what ADR 0010's discipline is for.
 	{"trap-if", 1, false},
+
+	// A TEXT THAT GROWS (ir/growtext.go), where the host has one that is written at its end: made empty, written into, and read.
+	{"text-grow", 0, false}, {"concat!", 2, false}, {"text-grown", 1, false},
 }
 
 // findBySpelling returns the target's own primitive whose UNQUALIFIED name is

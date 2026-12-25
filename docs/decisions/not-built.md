@@ -154,7 +154,7 @@ and built; what remains is j.md's not-built column.
 | [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered` (a lent table is a window, `xml.CharData`'s bytes among them since [conngraph](../../gauntlet/results/conngraph-2026-12-21.md)) |
 | [0191](0191-what-a-call-is-lent-is-a-formula.md) | ~~`self' == self` of a host object: a call that leaves the object it is given as it was, so that it ends no window~~ **built** (the frame rule, [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md), [frame](../../gauntlet/results/frame-2026-12-22.md), with `occur`) ([unzip](../../gauntlet/results/unzip-2026-12-20.md) copies an archive's table for want of it; measured 2026-12-20, 100,000 entries copied in less than the clock shows, where their directory is read in 8.3 ms) | **built** |
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
-| [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |
+| [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | a program's own loop split at its guard (a table's rule is, `ir/splitrule.go`) | **trigger** |
 
 ## 3. Status lines corrected, 2026-11-23
 
@@ -279,6 +279,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | rows-research §4 | a relation between two tables' rows, of two loops in turn, of a loop that falls | **trigger** |
 | typevars §2 | ~~a set of types (`cmp.Ordered`), a host's generic type~~ **built** in declarations (`T ⊆ go/cmp.Ordered`, `unique.Handle(T)`); in a program, `S ⊆ T` is not (`subset-binder`) | **trigger** |
 | [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6 | a permission that is a part of a record (`CloseHandle` of a process's handle out of a struct, `EndPaint` of its PAINTSTRUCT), and one with no value (`OpenClipboard` to `CloseClipboard`) ([winpairs](../../gauntlet/results/winpairs-2026-12-22.md)) | **wall**, hamza's first |
+| [0295](0295-a-text-that-grows-is-written-in-place.md) | a text that grows written in place on Windows: an append that moves its storage, the capacity a second variable of the loop | the names of states read by ownership ([ownership-research](../ownership-research.md)) |
 | `trailing-block` | `f(a) { x -> b }`, and the formers (formers-research) | **hamza**: "let see the demand for it" |
 | design-direction §3 | a library declared portable, a name that is not refused in it | **trigger** |
 

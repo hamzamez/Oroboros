@@ -565,6 +565,7 @@ func ToP(tg *emit.Target, f *Func) error {
 		return err
 	}
 	oneZero(tg, f)
+	textsInPlace(tg, f)
 	if err := CheckStorageLayout(tg, f); err != nil {
 		return fmt.Errorf("%s: %v", f.Name, err)
 	}

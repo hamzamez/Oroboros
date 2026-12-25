@@ -275,6 +275,12 @@ module go {
     // ---- the language's string monoid on Go (string-operations.md §1), found by
     // spelling. V·V ⊆ V, so ours stays ours.
     pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
+    // A TEXT THAT GROWS (ir/growtext.go): Go's own, a slice written at its end. Its String is a view of what is written so far, no copy, and
+    // later writes leave that alone ("Builder.String returns the accumulated string", go/src/strings/builder.go: unsafe.String over the buffer).
+    set Growing = host "*strings.Builder"
+    fn `text-grow`() (Growing) { host expr "new(strings.Builder)" import "strings" }
+    fn `concat!`(b ∈ Growing, x ∈ String) (Growing) { host stmt "${b}.WriteString(${x})" }
+    fn `text-grown`(b ∈ Growing) (String) { host expr "${b}.String()" }
     // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where Go's equality computes it:
     // a representation injective on the sort makes the carrier's equality the
     // sort's. A string is its UTF-8, injective on Σ*; slices.Equal and

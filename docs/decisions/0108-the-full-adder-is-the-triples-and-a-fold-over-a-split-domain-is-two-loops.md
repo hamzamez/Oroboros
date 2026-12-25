@@ -69,7 +69,8 @@ carry through a register either way.
   loop's adder refused. A mask would recover it only as a clamp. The carry crosses as an argument.
 - **Index-set splitting by the compiler** (Wolfe 1996, *High Performance Compilers for Parallel Computing*): a loop whose clauses are guarded by a
   monotone predicate in the index split into loops. Only one library writes such loops, so the library
-  writes the split. It waits on a program that writes one.
+  writes the split. It waits on a program that writes one. **It was met on 2026-12-25**: Windows' `++` is such a rule, printed as one loop, 14 to 21 times slower than two copies. A table's rule whose clause is
+  guarded so is printed as two loops (`ir/splitrule.go`, [concat](../../gauntlet/results/concat-2026-12-25.md)); a program's own loop is not split.
 
 ## Consequences
 

@@ -255,6 +255,8 @@ The width is read off the table's representative's type, so every alias of a tab
 - **`set b i x`** stores x, narrowed with `trunc` (a Boolean with `zext`), which is exact because x is
   proven inside the element's range. A buffer is linear (ADR 0018, R0–R4), so the store is in place and
   the result is b.
+- **A rule on a split domain is two loops** (`ir/splitrule.go`; index-set splitting, Wolfe 1996): `array { if k < c { f } else { g } : k ∈ 0..n - 1 }` is f on [0, clamp(c, 0, n)) and then g on the rest, in the
+  same order, c computed before the table. The IR's text keeps the rule; the split is this printer's. `++` is such a rule over two texts, and is two copies.
 - **A table's storage** is an operation of the IR (ADR 0092, `ir.Storage`): before each `build`,
   `tabulate` and array literal of n elements of w bytes (`ir.ElemBytes`, the layout every access reads
   by), `p = alloc(n, w)`, which the statement takes as its storage (`store %p`). **w is the table's

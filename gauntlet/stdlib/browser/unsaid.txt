@@ -119,6 +119,7 @@ CanvasRenderingContext2D.createImageData2	memory	(document.createElement("canvas
 ImageData.new	memory	new ImageData(65536, 65536)	RangeError
 OffscreenCanvasRenderingContext2D.createImageData2	memory	(new OffscreenCanvas(10, 10).getContext("2d")).createImageData(1, 2147483647)	RangeError
 RTCPeerConnection.new	memory	-	UnknownError
+Animation.new	chrome	new Animation(new KeyframeEffect(null, null, {delay: 1}), new ViewTimeline({subject: document.body}))	NotSupportedError
 CSS.parseCommaValueList	chrome	CSS.parseCommaValueList("")	TypeError
 CSS.parseDeclarationList	chrome	CSS.parseDeclarationList("")	TypeError
 CSS.parseDeclarationList_ReadableStream	chrome	CSS.parseDeclarationList(new Response("ab").body)	TypeError

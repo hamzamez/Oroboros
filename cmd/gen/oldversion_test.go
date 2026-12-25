@@ -37,9 +37,13 @@ func TestAnOldVersionKeptIsSaid(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "W7") {
 		t.Errorf("unsaid, the refusal is the verifier's, got %v", err)
 	}
-	// one version twice is another refusal: nothing was written between
+	// two names of the version before the store
+	if _, err := prog("(Array(Int), Array(Int), Array(Int))", "    c = b\n    d = b\n    b[0] := 8\n    (c, d, b)\n"); err == nil || !strings.Contains(err.Error(), "kept here as it was before a later store") {
+		t.Errorf("want two names of the version before the store refused naming P3, got %v", err)
+	}
+	// and one version twice, nothing written after, is one table (ir/oncefrozen.go; TestAVarIsGivenAsOftenAsItIsNamed runs it)
 	twice := "    (p, q) = { var c := array { 0 : _ ∈ 0..3 }; loop i = 0 { i >= 4 -> (c, c); else -> { c[i] := n; again(i + 1) } } }\n    p[0] + q[0]\n"
-	if _, err := prog("(Int)", twice); err == nil || !strings.Contains(err.Error(), "a scope gives one buffer twice") {
-		t.Errorf("want one buffer given twice said, got %v", err)
+	if _, err := prog("(Int)", twice); err != nil {
+		t.Errorf("one buffer given twice: %v", err)
 	}
 }

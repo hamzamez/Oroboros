@@ -486,7 +486,7 @@ func TestATablesEntriesAreOfItsElementsKind(t *testing.T) {
 // prodresult_test.go: A STORE INTO A FROZEN VALUE IS REFUSED, a table's and a map's, and into a live buffer accepted; A MAP BUFFER
 // IS LINEAR, named twice refused and threaded accepted; A FROZEN COMPONENT KEEPS ITS LENGTH and ITS CONTENT through a tuple; a
 // join point and a scope, a variant out of a scope, accepted, a closure out of one refused; the same buffer twice in a tuple
-// refused. Its parameters state their sets (ADR 0206). (Its CheckJoins and the capacity mark's fault are the old layer's.)
+// one table (ir/oncefrozen.go), refused until 2026-12-25. Its parameters state their sets (ADR 0206). (Its CheckJoins and the capacity mark's fault are the old layer's.)
 func TestAScopesProductStaged(t *testing.T) {
 	content := func(g string) string {
 		return "export fn f(n ∈ 0..100) (Int) {\n    (b, k) = {\n        var b := array { 0 : _ ∈ 0..7 }\n" +
@@ -526,7 +526,7 @@ func TestAScopesProductStaged(t *testing.T) {
     g[0]
 }`, "out of its scope"},
 		{"the same buffer twice", "export fn f(n ∈ 0..100) (Int) {\n    (p, q) = {\n        var b := array { 0 : _ ∈ 0..3 }\n" +
-			"        loop i = 0 { i >= 4 -> (b, b); else -> { b[i] := n; again(i + 1) } }\n    }\n    p[0] + q[0]\n}", "twice"},
+			"        loop i = 0 { i >= 4 -> (b, b); else -> { b[i] := n; again(i + 1) } }\n    }\n    p[0] + q[0]\n}", ""},
 		// b[i] := i makes b[3] = 3 < 6, which the old layer proved by its per-index content facts and the compiler that ships
 		// refused (b's elements' hull, 0..7; emitstaged-2026-12-06) until a row's relation to its index was built
 		// (rows-2026-12-06); b[i] := i past 6 at index 7 is refused

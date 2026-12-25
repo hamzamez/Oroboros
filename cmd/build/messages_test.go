@@ -390,3 +390,25 @@ LATER        t = u
 		t.Errorf("frozen at each use, planted: %v", err)
 	}
 }
+
+// ONE BUFFER A SCOPE GIVES TWICE IS ONE TABLE WITH TWO NAMES (ADR 0205, P3; ir/oncefrozen.go), and it is given back once: a hundred rounds of it, each of another table, on windows a corrupt heap where each name ended it.
+func TestABufferGivenTwiceIsOneTable(t *testing.T) {
+	t.Parallel()
+	const src = `use io
+fn two(n ∈ 0..100) (Int) {
+    (p, q) = {
+        var b := array { 0 : _ ∈ 0..3 }
+        loop i = 0 { i >= 4 -> (b, b); else -> { b[i] := n + i; again(i + 1) } }
+    }
+    p[0] + q[3]
+}
+export fn main() {
+    io.print_line(decimal(loop i = 0, s = 0 { i >= 100 -> s; else -> again(i + 1, (s + two((7 + i) mod 101)) mod 1000003) }))
+}
+`
+	for _, tg := range []string{"go", "windows"} {
+		if out, err := runOn(t, src, tg); err != nil || strings.TrimSpace(out) != "10388" {
+			t.Errorf("%s: want 10388, got %q, %v", tg, out, err)
+		}
+	}
+}

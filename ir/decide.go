@@ -577,11 +577,9 @@ func ToP(tg *emit.Target, f *Func) error {
 		// written over is known only once what nothing reads is gone: `c = b; b[0] := 8; c` keeps b as it was, the store read by
 		// nothing. Said in the program's words (specj-2026-12-12); PlantOldVersionUnsaid leaves the verifier's, "W7: buffer %4 is
 		// used after it was consumed".
-		if strings.Contains(err.Error(), "is consumed twice on one path") && frozenTwice(f) && !PlantOldVersionUnsaid {
-			return fmt.Errorf("%s: a scope gives one buffer twice, `(b, b)`: give it once, and name it twice where it is received "+
-				"(ADR 0031)", f.Name)
-		}
-		if strings.Contains(err.Error(), "W7: buffer") && strings.Contains(err.Error(), "used after it was consumed") && !PlantOldVersionUnsaid {
+		// Two names of one version, both kept past the store, are frozen twice and it is the same thing: with no store after it, one version is one table however often it is named (oncefrozen.go).
+		said := strings.Contains(err.Error(), "used after it was consumed") || strings.Contains(err.Error(), "is consumed twice on one path") && frozenTwice(f)
+		if strings.Contains(err.Error(), "W7: buffer") && said && !PlantOldVersionUnsaid {
 			return fmt.Errorf("%s: a buffer is kept here as it was before a later store into it, and that store wrote over it: copy it "+
 				"before the store, `c = alloc(b)` (ADR 0205, P3; the IR's W7)", f.Name)
 		}

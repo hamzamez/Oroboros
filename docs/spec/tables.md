@@ -93,14 +93,15 @@ export fn digit_sum(n ∈ 0..2^62) (Int) {
 }
 ```
 
-**The freeze copies nothing** (ADR 0031), since at the scope's end the buffer is the one reference to its memory and no store can name it after. Four refusals make that so:
+**The freeze copies nothing** (ADR 0031), since at the scope's end the buffer is the one reference to its memory and no store can name it after. Three refusals make that so, and one rule:
 
 | | refused |
 |---|---|
 | **S** | a store into a table |
 | **R1** | a buffer inside another value that leaves: a table's element, a function |
-| **R2** | one buffer twice, `(b, b)` |
 | **R3** | a read or a store through a buffer an inner scope gave away |
+
+**R2**: a buffer given twice, `(b, b)`, is frozen once and is one table with two names, where nothing is stored after it. With a store after it, it is the version before the store, and is refused as one read (ADR 0205, P3).
 
 What is known of each component, a length, the range of its elements, is known of the name it is received by.
 
@@ -264,7 +265,7 @@ Each answer is the compiler's, asked 2026-12-12.
 | `array { k : k ∈ 1..4 }` | *"a table's index ranges over 0..n-1, so its binder's set starts at 0"* |
 | `array { 1, "two" }` | *"a table's elements are of one sort"* |
 | `array { }` | the empty table, of length 0 |
-| `(b, b)` of one buffer, from a scope | *"a scope gives one buffer twice"* |
+| `(b, b)` of one buffer, from a scope | one table, with two names |
 | a table of integers past the word, answered by an entry point on windows | refused at the operation that leaves the word: its caller is C's, which has none |
 
 **Not built**: a buffer that grows; a copy of a table into a buffer by the host's own copy where that is faster, an element at a time today.

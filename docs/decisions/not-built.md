@@ -415,6 +415,10 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - corners ([corners](../../gauntlet/results/corners-2026-12-25.md)): the rows of windows-v3 and windows32, of the fixed limbs and of N's scaled decimals not run at their corners; powers, which the interpreter has not. Refused, though they could be computed:
   `/`, `%` and `mod` of a signed word by an unsigned one; `x mod y` of a y in 1..2^64-1; `x % 2^63` of an x past the words, on Go; a shift's count past 2^53 in the browser. `emit.PlanBig` takes the square of the entries.
 
+- claimends ([claimends](../../gauntlet/results/claimends-2026-12-25.md)): one end is enough for a claim's number, and that each call's instance was asked is not known; `oro check -v` prints no count of the ends; a table known only at run time in a set of numbers with fractions is refused as not proven.
+
+- states ([states](../../gauntlet/results/states-2026-12-25.md)): a loop taken out because it is believed to end is no state's to see, and stays a rule of `ir/prune.go`; the order of a printed expression's parts is `ir/overlap.go`'s.
+
 - loops ([loops](../../gauntlet/results/loops-2026-12-25.md)): what an outer analysis learnt of an inner loop is not carried to the next analysis.
 
 **The check** (2026-12-25). ~~A test keyed on the target files it reads~~ **built** ([testreads](../../gauntlet/results/testreads-2026-12-25.md)); `examples/` and `lib/` are still whole in every key, and 86 files are in every program's part. The memory budget is fixed at the start and does not grow when the machine is given back.

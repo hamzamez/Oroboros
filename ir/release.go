@@ -332,7 +332,15 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 			}
 		}
 	}
+	if f.Process && c.messagesOwn() && !c.objects { // what it is begun with is its own
+		for _, p := range f.Params {
+			if isString(f.Types[p]) {
+				c.births[p] = true
+			}
+		}
+	}
 	walk(f.Body)
+	c.passed()
 	if !c.objects { // what a table holds, and what it lends, are the language's tables'
 		c.filled()
 		c.containStrings()
@@ -341,6 +349,50 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 	}
 	return c
 }
+
+// A MESSAGE LEFT WHERE IT WAS IS A WAY BACK TO ITS `receive`: `#pass` waits again, and the next message is asked by the same guards. So what the message was received with is not the process's on that path, and what was made
+// before the `receive` and is read after it, by a guard, is read again: both are used at the `#pass`. Without this a text, or a table, whose last use is a guard was given back before the message was left.
+func (c *relCtx) passed() {
+	if PlantPassUnread {
+		return
+	}
+	type passes struct{ at, from loc }
+	var ps []passes
+	c.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if n, _ := opOf(&r.Stmts[i]); n != core.PassName {
+				continue
+			}
+			ch := c.chain(loc{r, i})
+		search:
+			for k := len(ch) - 1; k >= 0; k-- {
+				for j := min(ch[k].i, len(ch[k].r.Stmts)) - 1; j >= 0; j-- {
+					if n, _ := opOf(&ch[k].r.Stmts[j]); n == core.ReceiveName {
+						ps = append(ps, passes{loc{r, i}, loc{ch[k].r, j}})
+						break search
+					}
+				}
+			}
+		}
+	})
+	for _, p := range ps {
+		for v := range c.uses {
+			d, again := c.def[v], false
+			if d.r == nil || depth(c.chain(p.from), d.r) < 0 || d != p.from && !c.mayFollow(d.r, d, p.from) {
+				continue
+			}
+			for _, u := range c.uses[v] {
+				again = again || c.mayFollow(d.r, p.from, u.at)
+			}
+			if again || d == p.from {
+				c.uses[v] = append(c.uses[v], use{at: p.at, kind: useBorrow})
+			}
+		}
+	}
+}
+
+// PlantPassUnread reads nothing there, as before (TestAMessageLeftIsReadAgain).
+var PlantPassUnread bool
 
 // apply records what a statement does with its operands (modes.go) as their uses.
 func (c *relCtx) apply(m modes, s *Stmt, at loc, add func(V, use), edge func(to, from V)) {

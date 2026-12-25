@@ -47,7 +47,7 @@ func Share(tg *emit.Target, f *Func) int {
 	if PlantNoShare || !termRealized(tg, shareName) || !Textual(tg) {
 		return 0
 	}
-	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f)
+	return sharePuts(tg, f) + shareReads(tg, f) + shareJoins(tg, f) + shareSent(tg, f)
 }
 
 func sharePuts(tg *emit.Target, f *Func) int {
@@ -156,6 +156,52 @@ func shareJoins(tg *emit.Target, f *Func) int {
 	return len(ps)
 }
 
+// A TEXT PUT IN A MESSAGE IS THE MESSAGE'S (modes.go), so one that is another's too, a table's, a caller's, or read after, is given a share where it is sent. A literal needs none.
+func shareSent(tg *emit.Target, f *Func) int {
+	if PlantSentUnshared || !ownMessages(tg) || !HasProcesses(f) {
+		return 0
+	}
+	c := newRelCtx(tg, f)
+	made := c.madeHere()
+	var ps []put
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if n, _ := opOf(s); n == "" {
+				continue
+			}
+			at, times := loc{r, i}, map[V]int{}
+			for _, a := range s.Args {
+				if isString(f.Types[a]) && !c.nobodys(c.rootOf(a)) {
+					times[c.rootOf(a)]++
+				}
+			}
+			for _, v := range sorted(times) {
+				alone := made(v) && c.def[v].r != nil && !c.loopBetween(c.def[v].r, at)
+				for _, u := range c.uses[v] {
+					alone = alone && (u.at == at || !c.mayFollow(c.def[v].r, at, u.at))
+				}
+				n := times[v]
+				if alone {
+					n--
+				}
+				for range n {
+					ps = append(ps, put{storedAt{v, -1, at}, -1})
+				}
+			}
+		}
+	})
+	if len(ps) == 0 {
+		return 0
+	}
+	insertShares(f, c, ps)
+	f.facts = nil
+	return len(ps)
+}
+
+// PlantSentUnshared gives it none (TestWhatAMessageHoldsIsGivenBack: W11 refuses it).
+var PlantSentUnshared bool
+
 // PlantJoinUnshared gives such a text none, as before (TestATextOrALiteralIsGivenBack).
 var PlantJoinUnshared bool
 
@@ -235,7 +281,7 @@ func (c *relCtx) shared() func(V) bool {
 	c.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op != OCall || s.Name != shareName && !c.tg.Prims.At(s.Name).Program {
+			if s.Op != OCall || s.Name != shareName && !c.tg.Prims.At(s.Name).Program && c.tg.Prims.At(s.Name).Kind != emit.ProcessKind {
 				continue
 			}
 			for _, v := range append(slices.Clone(s.Args), s.Res...) {

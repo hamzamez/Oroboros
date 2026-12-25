@@ -145,6 +145,19 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		if tab, ok := c.cellOf(s.Res[0]); ok && len(s.Args) == 1 && (!PlantKeyNotMoved || c.w11) {
 			first(puts, tab)
 		}
+	case p.Kind == emit.ProcessKind && c.messagesOwn():
+		// A MESSAGE OWNS THE TEXTS IT HOLDS, and a new process what it is begun with (docs/ownership-research.md §6, step 4): what is given to one is moved there, or a share of it is (share.go), and what one is received with is the
+		// process's own, ended by the rule that ends every text. A message left where it was, `#pass`, is read by it (passed, release.go).
+		for j, a := range s.Args {
+			if isText(a) {
+				m.args[j] = operand{takes, -1}
+			}
+		}
+		for _, v := range s.Res {
+			if isText(v) {
+				m.made = append(m.made, v)
+			}
+		}
 	case p.Kind == emit.ProcessKind && !PlantMessageLent:
 		// WHAT IS SENT, or given to a process that starts, is where no one of this function follows it: in a message, and then in another's hands. Kept, so never given back while it is read; who gives it back when
 		// it is done with is owed (processes-2026-12-24)
@@ -183,6 +196,16 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		}
 	}
 }
+
+// messagesOwn says so of this layer: its storage is given back, and a text may have more owners than one.
+func (c *relCtx) messagesOwn() bool { return ownMessages(c.tg) }
+
+func ownMessages(tg *emit.Target) bool {
+	return termRealized(tg, releaseText) && Textual(tg) && !PlantMessageKept
+}
+
+// PlantMessageKept has a message hold what it holds for good, as before (TestWhatAMessageHoldsIsGivenBack).
+var PlantMessageKept bool
 
 // PlantMessageLent takes what is sent for lent, as at first: it was given back at once, and the message read what came after it (TestTheProgramsOfProcesses on windows).
 var PlantMessageLent bool

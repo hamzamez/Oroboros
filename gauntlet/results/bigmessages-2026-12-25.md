@@ -67,3 +67,7 @@ What such a message holds is given back as a table is: a numeral is a table of d
 
 - A message whose set is `Int`, sent a number past the word, is refused still, in the old words: `Int` in a message is held in the word. By ADR 0147 `Int` is ℤ at an entry point; whether a message's is asks a decision, since every such message would then be held exactly.
 - A table of such numbers, or of texts, in a message is held for good.
+
+## The text's copy is gone
+
+A text given and kept had two rules: a copy, `c ++ ""` (law-2026-12-14), and since [shares](shares-2026-12-24.md) a share. The share runs first and leaves the copy nothing to do. The copy is deleted, with its planted fault: the faults that watched it now ask with no share. 136 programs of the corpus compile for windows to the same text without it, and 200 random programs of texts, 800 runs, allocate and lose what they did with it: seven of them lose a cell or more, the same seven, the same cells. Those leaks are open, and are not this rule's.

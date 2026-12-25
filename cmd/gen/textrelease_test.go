@@ -55,8 +55,8 @@ func TestATextMadeIsReleased(t *testing.T) {
 }
 
 // A TEXT BUILT IN A LOOP IS RELEASED, ROUND BY ROUND (textloop-2026-12-13). What a loop begins from is a constant, static data and nobody's, and what its round makes is the function's, so their
-// join had no owner and no round's text was ever freed: 160 bytes for a number of two digits. A constant goes into a join of texts made here as a copy, c ++ "" = c, and the join has one owner;
-// so does a choice between a constant and a text made. THE PLANTED FAULT joins the constant as it is. A join with a text of someone else's has its constants as they are: a copy buys nothing.
+// join had no owner and no round's text was ever freed: 160 bytes for a number of two digits. A constant goes into a join of texts made here as it is, owned by the join, and its end asks where it lies;
+// so does a choice between a constant and a text made. THE PLANTED FAULTS have a constant nobody's, and make no share. A join with a text of someone else's has its constants as they are: a copy buys nothing.
 func TestATextBuiltInALoopIsReleased(t *testing.T) {
 	frees := func(src string) int {
 		ll, err := genWin(t, "use io\n"+src)
@@ -74,11 +74,11 @@ func TestATextBuiltInALoopIsReleased(t *testing.T) {
 		"a loop's text in a loop's": "export fn f(n ∈ 0..99) (Int) { t = loop i = 0, s = \"a\" { i >= n -> s; else -> again(i + 1, loop j = 0, u = s { j >= n -> u; else -> again(j + 1, u ++ \".\") }) }" + read,
 	} {
 		owned := frees(src)
-		ir.PlantTextsUncopied, ir.PlantLiteralNobodys, ir.PlantNoShare = true, true, true // a literal in a join is owned as it is, and a share does what the copy did
+		ir.PlantLiteralNobodys, ir.PlantNoShare = true, true
 		left := frees(src)
-		ir.PlantTextsUncopied, ir.PlantLiteralNobodys, ir.PlantNoShare = false, false, false
+		ir.PlantLiteralNobodys, ir.PlantNoShare = false, false
 		if left >= owned {
-			t.Errorf("%s: %d release sites, and %d with texts neither copied nor shared; want fewer", what, owned, left)
+			t.Errorf("%s: %d release sites, and %d with a literal nobody's and no share; want fewer", what, owned, left)
 		}
 		// and the text handed to the inner loop on one path, the result on the other, moves once on each
 		if strings.HasPrefix(what, "a loop's text") {

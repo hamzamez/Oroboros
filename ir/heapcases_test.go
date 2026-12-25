@@ -280,13 +280,13 @@ func TestATextUsedAfterALoopTookIt(t *testing.T) {
 		return o
 	}
 	if o := run(); len(o.leaks) > 0 {
-		t.Errorf("a text is copied where it is given and kept, and leaks: %v", o.leaks)
+		t.Errorf("a text has a share where it is given and kept, and leaks: %v", o.leaks)
 	}
-	PlantTextsUncopied, PlantNoShare = true, true // a share does what the copy did
+	PlantNoShare = true
 	o := run()
-	PlantTextsUncopied, PlantNoShare = false, false
+	PlantNoShare = false
 	if len(o.leaks) == 0 {
-		t.Error("with texts neither copied nor shared, nothing leaks")
+		t.Error("with no share, nothing leaks")
 	}
 }
 

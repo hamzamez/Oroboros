@@ -383,12 +383,11 @@ func TestATextOrALiteralIsGivenBack(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	was, _ := run(lent)
 	PlantJoinUnshared = true
 	o, err := run(lent)
 	PlantJoinUnshared = false
-	if err != nil || o.cells <= was.cells { // each is then copied for the join, by the one rule of copies (contract.go)
-		t.Errorf("a join's texts unshared, and none is copied: %d allocations and %d (%v)", was.cells, o.cells, err)
+	if err != nil || len(o.leaks) == 0 { // the join is then no one's, and what is made for it is lost
+		t.Errorf("a join's texts unshared, and nothing is lost: %v (%v)", o.leaks, err)
 	}
 	const head = "export fn f(n ∈ 0..60) (Int) {\n"
 	if k := sharesIn(t, head+choice+"\n}\n"); k != 0 {

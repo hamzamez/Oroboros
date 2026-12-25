@@ -54,7 +54,7 @@ func genWin(t *testing.T, src string) (string, error) {
 // A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7, plan item 14): a table born full of the empty literal whose
 // every other element is a word moved in releases its words at its death (its drop glue's own release beside the table's),
 // each element read out a borrow of it. THE PLANTED FAULTS: every element an escape, as before (one release, the table's);
-// an element read out as no one's, and a drop glue over a table holding a literal, static data, each refused by W11.
+// an element read out as no one's, and a drop glue over a table holding a caller's text that was given no share, each refused by W11 (a literal is owned by whoever has it, and asked at its end: literal.go).
 func TestATableOfStringsOwnsItsWords(t *testing.T) {
 	// the table kept a table of copies, its subject (segtab.go would hold it as its words' segments, and nothing to drop)
 	ir.PlantSegmentTablesOff = true
@@ -74,21 +74,23 @@ func TestATableOfStringsOwnsItsWords(t *testing.T) {
 	if owns <= escaped {
 		t.Errorf("the table's words released: want more release sites than %d with every element an escape, got %d", escaped, owns)
 	}
-	literal := strings.Replace(wordsTableSrc, "ESCAPE", `ws[0] := "zz"`, 1)
+	const callers = "export fn f(s ∈ String, n ∈ 0..9) (Int) {\n    var b := array { \"\" : _ ∈ 0..3 }\n    b[n mod 4] := s\n    b[(n + 1) mod 4] := \"a\" ++ decimal(n)\n    len(utf8_encode(b[2]))\n}\n"
 	for _, c := range []struct {
-		name  string
-		plant *bool
-		src   string
+		name     string
+		plant    *bool
+		src      string
+		unshared bool
 	}{
-		{"an element read out as no one's", &ir.PlantStrElemUnborrowed, plain},
-		{"a drop glue over a table holding a literal", &ir.PlantStrDropAny, literal},
+		{"an element read out as no one's", &ir.PlantStrElemUnborrowed, plain, false},
+		{"a drop glue over a table holding a caller's text", &ir.PlantStrDropAny, callers, true},
 	} {
+		ir.PlantNoShare = c.unshared
 		if _, err := genWin(t, c.src); err != nil {
 			t.Fatalf("%s, without the fault: %v", c.name, err)
 		}
 		*c.plant = true
 		_, err := genWin(t, c.src)
-		*c.plant = false
+		*c.plant, ir.PlantNoShare = false, false
 		if err == nil || !strings.Contains(err.Error(), "W11") {
 			t.Errorf("%s: want W11's refusal, got %v", c.name, err)
 		}

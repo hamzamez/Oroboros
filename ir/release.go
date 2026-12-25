@@ -642,8 +642,8 @@ var PlantFillUnread bool
 // before the element's last use, and W11 refuses it.
 var PlantStrElemUnborrowed bool
 
-// PlantStrDropAny gives a table of Strings its drop glue whatever is stored into it: a literal stored there would be
-// released from static data, and W11 refuses it.
+// PlantStrDropAny gives a table of Strings its drop glue whatever is stored into it: a caller's text stored there with no
+// share (PlantNoShare) would be released under the caller, and W11 refuses it (TestATableOfStringsOwnsItsWords).
 var PlantStrDropAny bool
 
 // PlantStrElemsEscape keeps every String stored into a table an escape, as before plan item 14: no table of Strings

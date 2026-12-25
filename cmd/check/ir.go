@@ -202,7 +202,8 @@ func (c *checker) ir() result {
 // 4411: examples/page/reflex.oro's 159, the scheduler's positions on the page as every program of processes has them; examples/processes/late.oro 12 more, a message's time beside its place, where windows lost 1;
 // parts 5, mandel 4, patient 1; teams 6 fewer, `rand.Shuffle` saying its places are below n (outside-2026-12-24, later-2026-12-24).
 // 4459: fourteen programs join, twelve of them Windows' with 47 (`os/host.argv`'s lengths 3 in most, as those before), examples/os/orders.oro 1; the rest as it was (lentword-2026-12-24).
-const mostOwed = 4459
+// 4460: examples/processes/total.oro on windows, the length of a line read again where the line is given back, 1 or more by the test of it above (shares-2026-12-25).
+const mostOwed = 4460
 
 func countEmittedN(outs []outcome) int {
 	n := 0

@@ -60,6 +60,7 @@ func TestSplittingAFileChangesNothing(t *testing.T) {
 				t.Errorf("%d: two loads have one version", i)
 			}
 			whole.version, split.version = 0, 0
+			whole.load, split.load = nil, nil // which memoized load each is a copy of, two loads here
 		}
 		switch {
 		case (errWhole == nil) != (errSplit == nil):

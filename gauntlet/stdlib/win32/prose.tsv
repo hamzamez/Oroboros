@@ -7,6 +7,7 @@ consoleapi2.CreateConsoleScreenBuffer	niche	-1	its page: INVALID_HANDLE_VALUE wh
 fileapi.CreateDirectory2A	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 fileapi.FindFirstChangeNotificationA	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 handleapi.DuplicateHandle	sal	lpTargetHandle _Out_	its page: "A pointer to a variable that receives the duplicate handle"; it may be NULL, and the duplicate then belongs to nobody here
+heapapi.HEAP_SUMMARY	size	cb	asked of Windows: HeapSummary answers FALSE until it holds the structure's size (cmd/build's TestWhatAMessageHoldsIsGivenBack asks it)
 icmpapi.Icmp6CreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 icmpapi.IcmpCreateFile	niche	-1	its page: INVALID_HANDLE_VALUE where it fails
 ktmw32.OpenTransactionManagerById	niche	-1	its page: INVALID_HANDLE_VALUE where it fails

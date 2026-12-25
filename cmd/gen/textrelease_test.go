@@ -74,11 +74,11 @@ func TestATextBuiltInALoopIsReleased(t *testing.T) {
 		"a loop's text in a loop's": "export fn f(n ∈ 0..99) (Int) { t = loop i = 0, s = \"a\" { i >= n -> s; else -> again(i + 1, loop j = 0, u = s { j >= n -> u; else -> again(j + 1, u ++ \".\") }) }" + read,
 	} {
 		owned := frees(src)
-		ir.PlantTextsUncopied = true
+		ir.PlantTextsUncopied, ir.PlantLiteralNobodys, ir.PlantNoShare = true, true, true // a literal in a join is owned as it is, and a share does what the copy did
 		left := frees(src)
-		ir.PlantTextsUncopied = false
+		ir.PlantTextsUncopied, ir.PlantLiteralNobodys, ir.PlantNoShare = false, false, false
 		if left >= owned {
-			t.Errorf("%s: %d release sites, and %d with texts not copied; want fewer", what, owned, left)
+			t.Errorf("%s: %d release sites, and %d with texts neither copied nor shared; want fewer", what, owned, left)
 		}
 		// and the text handed to the inner loop on one path, the result on the other, moves once on each
 		if strings.HasPrefix(what, "a loop's text") {

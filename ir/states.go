@@ -127,6 +127,15 @@ func (w *stateWalk) region(r *Region, in, loop *around) {
 	for i := range r.Stmts {
 		w.stmt(&r.Stmts[i], loop)
 	}
+	if len(r.At) > 0 {
+		s := &Stmt{Op: OThe, Name: r.T.String()}
+		if in != nil {
+			s = in.s
+		} else if loop != nil {
+			s = loop.s
+		}
+		w.reads(s, r.At)
+	}
 	switch r.T {
 	case TBranch:
 		for _, arm := range [2]*Region{r.Then, r.Else} {
@@ -154,21 +163,30 @@ func (w *stateWalk) region(r *Region, in, loop *around) {
 	}
 }
 
-func (w *stateWalk) stmt(s *Stmt, loop *around) {
-	if w.err != nil {
-		return
-	}
-	for _, k := range s.At {
+// reads asks that each place is at the state s says.
+func (w *stateWalk) reads(s *Stmt, ks []State) {
+	for _, k := range ks {
 		w.grow(k.P)
 		if at := w.cur[k.P]; at != k.K && !PlantStateUnread {
 			by := w.made[State{k.P, at}]
-			if by == nil {
+			if k.K == during {
+				w.fail(s, "is given a part of what it changes, which it reads at no one state (%s): copy it first", stateSaid(State{k.P, at}))
+			} else if by == nil {
 				w.fail(s, "reads %s, which is not made here", stateSaid(k))
 			} else {
 				w.fail(s, "reads what (%s %s) at %s has changed (%s, now %s)", by.Op, by.Name, core.Where(by.Line, w.f.Name), stateSaid(k), stateSaid(State{k.P, at}))
 			}
 			return
 		}
+	}
+}
+
+func (w *stateWalk) stmt(s *Stmt, loop *around) {
+	if w.err != nil {
+		return
+	}
+	if w.reads(s, s.At); w.err != nil {
+		return
 	}
 	body := func(b *Region, a *around, l *around) {
 		mark := len(w.trail)

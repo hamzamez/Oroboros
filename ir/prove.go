@@ -22,16 +22,17 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
-	ofGoal  bool // the formula being made is of the claim asked
-	tg      *emit.Target
-	f       *Func
-	def     map[V]*Stmt
-	pos     map[V]int     // the statement's place in its region
-	home    map[V]*Region // the region a value is of
-	pi      map[V]Pi
-	calls   []callAt        // the host's calls, and
-	givenTo map[V][]callAt  // each value's, those it is given to (epoch.go)
-	up      map[*Region]rgn // a region's place in the text, and
+	statesNamed map[string]State // what each object the logic names is at (statecount.go)
+	ofGoal      bool             // the formula being made is of the claim asked
+	tg          *emit.Target
+	f           *Func
+	def         map[V]*Stmt
+	pos         map[V]int     // the statement's place in its region
+	home        map[V]*Region // the region a value is of
+	pi          map[V]Pi
+	calls       []callAt        // the host's calls, and
+	givenTo     map[V][]callAt  // each value's, those it is given to (epoch.go)
+	up          map[*Region]rgn // a region's place in the text, and
 	// now is the point objects are read at (epoch.go), "" where there is none; timeless where a spec reads them
 	now       string
 	timeless  bool
@@ -753,6 +754,14 @@ func (x *prover) valueName(v V) string {
 	if isZ(x.f.Types[v]) {
 		return x.lin(v).String()
 	}
+	n := x.namedValue(v)
+	if StatesOn {
+		x.nameAtState(n, v)
+	}
+	return n
+}
+
+func (x *prover) namedValue(v V) string {
 	v = x.rep(v)
 	n := x.madeName(v)
 	if n == "" {

@@ -348,8 +348,9 @@ type Region struct {
 	Pis        []Pi
 	Stmts      []Stmt
 	T          Term
-	Args       []V // yield, break, continue
-	Cond       V   // branch
+	Args       []V     // yield, break, continue
+	At         []State // the states what it gives is at (Stmt.At)
+	Cond       V       // branch
 	Then, Else *Region
 }
 
@@ -372,6 +373,8 @@ type Func struct {
 	rows map[V][]string
 	// numTables says the function holds a table of numerals (numeralTables), whose contents it keeps by ownnum.go's invariant. In memory only.
 	numTables bool
+	// stateErr is what the states found while the prover ran (statecount.go). In memory only.
+	stateErr error
 	// fusedMasks are the masks Fuse wrote of a `mod 2ⁿ`, by their results, which a later Fuse does not take as roots again. In memory only.
 	fusedMasks map[V]bool
 	// claims is how many claims the function was made with that it owes (claimsOwed), which the decision finds again or stops. In memory only.

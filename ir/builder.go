@@ -274,7 +274,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	}
 	if StatesOn {
 		nameStates(tg, f)
-		if err := statesKept(f); err != nil {
+		if err := judged(f, "named", statesKept(f)); err != nil {
 			return emit.BigPlan{}, nil, fmt.Errorf("states, as named: %w", err)
 		}
 	}
@@ -374,7 +374,7 @@ func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(
 		leg.Ran(n)
 	}
 	if StatesOn {
-		if err := statesKept(f); err != nil {
+		if err := judged(f, "moved", statesKept(f)); err != nil {
 			return nil, nil, fmt.Errorf("states: %w", err)
 		}
 		sayStates(f)

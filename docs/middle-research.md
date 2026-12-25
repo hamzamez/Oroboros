@@ -218,6 +218,26 @@ So it could about halve the work of deciding, and more in some programs. It is w
 
 **The order now**: steps 1 and 2 with the analysis's rules, and 6; then the states, named by the evaluator, judged by the 75 faults; then a definition decided once; then the readers and ownership; then facts carried, and the store.
 
+## 8. The lessons of Shen and of flexibility
+
+hamza asked whether they were taken into account. Read against [design-direction](design-direction.md) §2, [decidability-map](decidability-map.md) §5 and [flexibility-research](flexibility-research.md): in part. This document did not say so, and it left out three.
+
+| the lesson | in this design |
+|---|---|
+| Shen: what everything is lowered to sets the speed of every target | kept: a state is a name while compiling, and no printer writes it |
+| Shen: a search is no type checker; "I gave up" is no answer | kept: the order is a check of a graph, and searches for nothing |
+| Shen: a small kernel, and rules that are data | **left out**, item 1 |
+| flexibility §5: a fact carries its support | **left out**, item 2 |
+| §5: one cell for each value, to which every analysis adds | half: facts are met and never replaced, but the intervals and the prover keep a store each. The whole network waits for a second client, as decided |
+| §6: what is known of a value is layers over one walk | kept: its set, its representation, its state and its claims are apart, and each can be added alone |
+| §7: each fact has a second way to be checked | **half**, item 3 |
+
+1. **A rule is a row, written once.** What an operation is on the integers, what the analysis says of it, and each target's term for it are today in three places and in code. They are to be one row with its two laws, and step 2 tests the corners of that row. Carriers of several parts are terms of the language, which our own logic proves, as those of integers of any size are already. So the kernel gets smaller, and more of what the compiler knows is Oroboros.
+2. **A fact says what it rests on**: the names, the guards and the claims. Theorem 2 needs that to be known, and so it is to be kept with the fact. It buys two things a user sees: a refusal names the guard that was missing, and an edit asks again only the claims that rested on what changed.
+3. **When the old rules are deleted, a second judge must stay.** While both stand, one checks the other. After step 4 it is the interpreter that runs the IR (`ir/run.go`, `ir/heaprun_test.go`): it is to keep each place's content with its state, and to stop where a statement reads a state that is gone. It is written before the first old rule goes, and finds the 75 planted faults too.
+
+Declined still, for the reasons given there: the prover's rules written by a program, a search with a limit, and equality saturation, which nothing measured asks for.
+
 ## Appendix: the entries
 
 By their order in [wrong-answers.md](wrong-answers.md), the first being 1, from 59 to 136.

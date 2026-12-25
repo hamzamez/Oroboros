@@ -179,8 +179,7 @@ func (o *overlap) with(e Effect, s *Stmt) (Places, Places) {
 
 // places is what s itself touches, an object by its first name.
 func (o *overlap) places(s *Stmt) (Places, Places) {
-	q, ok := o.tg.Prims.Get(s.Name)
-	r, w := o.x.touches(s, q, ok)
+	r, w := o.x.alone(s)
 	root := func(ps Places) Places {
 		var out []Place
 		for _, p := range ps {

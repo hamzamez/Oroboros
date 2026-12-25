@@ -26,6 +26,7 @@ type of struct {
 type namer struct {
 	endless bool
 	tg      *emit.Target
+	fx      *Effects
 	f       *Func
 	up      []int32          // union-find over the values and, first, H
 	hosts   map[int32]bool   // the roots one of whose values is the host's, whose content changes
@@ -108,7 +109,7 @@ func (b *Builder) ReadsKept(was map[V]string, params []V, body *Region) error {
 
 // nameStates names f's; endless says which loops end has not been asked yet, so that each may be what the program stops at.
 func nameStates(tg *emit.Target, f *Func, endless bool) *namer {
-	n := &namer{endless: endless, tg: tg, f: f, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
+	n := &namer{endless: endless, tg: tg, f: f, fx: &Effects{tg: tg, tys: f.Types}, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
 		last: make([]int32, StateOwn), cur: make([]int32, StateOwn), fns: map[V]*Stmt{}, given: map[V]bool{}, flow: map[V][]V{}, lent: map[V][]int32{}, mark: map[of]int32{}, held: map[V]int32{}, names: map[*Stmt][][]V{}, kept: map[V]bool{}, writes: map[*Region][]int32{}}
 	f.born = map[V]State{}
 	for i := range n.up {
@@ -594,11 +595,6 @@ func (n *namer) named(k string) int32 {
 
 // row is the places a statement alone reads and writes, its bodies apart (spec §2).
 func (n *namer) row(s *Stmt) (reads, writes []int32) {
-	of := func(v V, to *[]int32) {
-		if !n.plain(v) || to == &writes {
-			*to = append(*to, n.placesOf(v)...)
-		}
-	}
 	switch s.Op {
 	case OLoop:
 		if n.endless && !s.Halts {
@@ -606,43 +602,33 @@ func (n *namer) row(s *Stmt) (reads, writes []int32) {
 		}
 	case ORequire, OAssume: // a claim speaks of each as it is there
 		for _, a := range s.Args {
-			of(a, &reads)
-		}
-	case OCellGet:
-		of(s.Args[0], &reads)
-	case OCellSet:
-		of(s.Args[0], &writes)
-	case OCellRef, OCellFresh:
-		of(s.Res[0], &writes)
-	case OCall:
-		if name, _, op, slot := slotLeafOf(s.Name); slot {
-			switch op {
-			case "get":
-				reads = append(reads, n.named(s.Name))
-			case "set":
-				writes = append(writes, n.named(s.Name[:len(s.Name)-len("set")]+"get"))
-			default:
-				writes = append(writes, n.named(name))
-				reads = writes
-			}
-			return reads, writes
-		}
-		p, ok := n.tg.Prims.Get(s.Name)
-		pure := ok && p.Pure
-		for i, a := range s.Args {
-			cell := i < len(p.Args) && core.IsCell(p.Args[i])
-			of(a, &reads)
-			if !pure && p.Lent(i).Writes || cell && p.Lent(i).Writes {
-				of(a, &writes)
+			if !n.plain(a) {
+				reads = append(reads, n.placesOf(a)...)
 			}
 		}
-		writes = append(writes, n.writesHeld(s, p)...)
-		if !pure {
-			writes = append(writes, StateH, StateO)
-			reads = append(reads, StateH, StateO)
+	case OCellGet, OCellSet, OCellRef, OCellFresh, OCall:
+		r, w := n.fx.alone(s)
+		reads, writes = n.at(r), n.at(w)
+		if p, ok := n.tg.Prims.Get(s.Name); ok && s.Op == OCall {
+			writes = append(writes, n.writesHeld(s, p)...)
 		}
 	}
 	return reads, writes
+}
+
+// at is the places of a footprint (effect.go), by their numbers: the world is what others reach and what is seen outside, and a lock its own.
+func (n *namer) at(ps Places) (out []int32) {
+	for _, p := range ps {
+		switch p.kind {
+		case inWorld:
+			out = append(out, StateH, StateO)
+		case inSlot:
+			out = append(out, n.named(fmt.Sprintf("slot %s %d", p.slot, p.leaf)))
+		default:
+			out = append(out, n.placesOf(p.v)...)
+		}
+	}
+	return out
 }
 
 func set32(xs []int32) []int32 {

@@ -85,6 +85,22 @@ func EffectsOf(tg *emit.Target, body *Region) *Effects {
 
 func (x *Effects) cell(v V) Place { return Place{kind: inCell, v: v} }
 
+// alone is what s itself reads and writes, its bodies apart: the one reading of a declaration's footprint, the states' too (statename.go).
+func (x *Effects) alone(s *Stmt) (reads, writes Places) {
+	switch s.Op {
+	case OCall:
+		q, ok := x.tg.Prims.Get(s.Name)
+		return x.touches(s, q, ok)
+	case OCellSet:
+		return nil, Places{x.cell(s.Args[0])}
+	case OCellRef, OCellFresh:
+		return nil, Places{x.cell(s.Res[0])}
+	case OCellGet:
+		return Places{x.cell(s.Args[0])}, nil
+	}
+	return nil, nil
+}
+
 // touches is what a host's call reads and writes: declared pure, what it is given is read and nothing is written; else it reads and writes what it is given and the world, but for what it says it leaves, `ensure x' == x`. A slot's load and store are
 // of their leaf alone. PlantStoreIsALoad.
 func (x *Effects) touches(s *Stmt, q emit.Prim, known bool) (reads, writes Places) {
@@ -169,19 +185,15 @@ func (x *Effects) Stmt(s *Stmt) Effect {
 				e.Out |= Abandons | Endless
 			}
 		}
-		e.Reads, e.Writes = x.touches(s, q, ok)
+		e.Reads, e.Writes = x.alone(s)
 		e.Written = ok && q.Kind == "stmt"
 		for _, a := range s.Args {
 			if b := x.fns[a]; b != nil && !PlantLatentEffectUnread {
 				e = e.Or(x.Region(b))
 			}
 		}
-	case OCellSet:
-		e.Writes = Places{x.cell(s.Args[0])}
-	case OCellRef, OCellFresh:
-		e.Writes = Places{x.cell(s.Res[0])}
-	case OCellGet:
-		e.Reads = Places{x.cell(s.Args[0])}
+	case OCellSet, OCellRef, OCellFresh, OCellGet:
+		e.Reads, e.Writes = x.alone(s)
 	case OSet, OInsert:
 		e.Stores = true
 	case ONew, ONewMap, OTabulate:

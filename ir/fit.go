@@ -137,7 +137,7 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool) (n, aske
 		}
 		r.Stmts = out
 	}
-	_, open := proveWith(tg, f, nil, true)
+	_, open := proveWith(tg, f, nil, true, nil)
 	left := map[*Claim]bool{}
 	for _, s := range open {
 		left[s.Claim] = true

@@ -182,6 +182,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	p.env, p.all, p.prefix = env, all, prefix
 	defer p.noteCounts(note)
 	p.general = p.general && general
+	p.untold = p.untoldWith(general, checked) && all == nil
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
 		sigs = append(sigs, s)
@@ -276,6 +277,9 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
 		if err != nil {
+			if p.untold {
+				return err
+			}
 			return runAtFalse(tg, r, q, u.Name, err)
 		}
 		u.Func, u.Leg = f, leg
@@ -381,14 +385,14 @@ func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (m
 		// ITS LEGALITY, KEPT TO BE CONTINUED where nothing is factored: what it notes said then, in its place
 		var notes []ir.Note
 		l, err := ir.LegalOf(p.Target, f, sig, sigs, checked, func(n ir.Note) { notes = append(notes, n) })
+		if p.phaseA == nil {
+			p.phaseA = map[string]*legalized{}
+		}
+		p.phaseA[q] = &legalized{l, notes, err}
 		if err != nil {
 			p.record = false
 			return nil, nil
 		}
-		if p.phaseA == nil {
-			p.phaseA = map[string]*legalized{}
-		}
-		p.phaseA[q] = &legalized{l, notes}
 		leg := l.Leg()
 		err = leg.RefusalUnder(qn[1], p.Target, checked)
 		// AN OPERATION IN U OR E IS DECIDED WITH ITS WORD, selected after legality (ADR 0033, 0103): counted proven here, it is
@@ -576,7 +580,16 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 	}
 	// WHERE NOTHING IS FACTORED, THE FIRST STAGING CONTINUED: its legality decided already, its representations chosen now, as
 	// Complete would have; where they fail, it is staged again, whose answer is the verdict
-	if pa != nil {
+	// AND A REFUSAL THERE IS THE PROGRAM'S: the same function is not decided again, which cost a refusal twice what it is (the raylib session's wall 8). PlantRefusedAgain.
+	if pa != nil && pa.err != nil && !PlantRefusedAgain {
+		for _, n := range pa.notes {
+			if s := n.Say(name); note != nil && s != "" {
+				note(s)
+			}
+		}
+		return nil, nil, false, pa.err
+	}
+	if pa != nil && pa.err == nil {
 		f := pa.l.Func()
 		var said []string
 		held := func(s string) { said = append(said, s) }
@@ -612,10 +625,22 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 	return g, leg, false, err
 }
 
-// legalized is an entry's first staging, its legality decided, and what that noted.
+// untoldWith is whether a refusal of this compile is told to nobody: with the size dial set, one is compiled again without it, and that one's is the program's. So why it is one is not looked for. PlantUntoldExplained.
+func (p *Program) untoldWith(general, checked bool) bool {
+	return general && !checked && byBlocks(p.Target) && !PlantGeneralVerdict && !PlantUntoldExplained
+}
+
+// PlantUntoldExplained looks for the reasons of a refusal nobody is told, as before (TestARefusalIsDecidedOnce).
+var PlantUntoldExplained bool
+
+// PlantRefusedAgain decides an entry again whose first staging was refused, as before (TestARefusalIsDecidedOnce).
+var PlantRefusedAgain bool
+
+// legalized is an entry's first staging, its legality decided or refused, and what that noted.
 type legalized struct {
 	l     *ir.Legalized
 	notes []ir.Note
+	err   error
 }
 
 // entryCount is an entry's legality, kept until every entry is decided.

@@ -97,6 +97,7 @@ type prover struct {
 	// lastHyps are the hypotheses of the last attempt decide made, the negated goal first, for a refusal's `known:` (known.go)
 	lastHyps  []*presburger.Formula
 	searching bool // the invariants' search, whose candidates are not yet facts
+	left      *int // how many attempts at a question it may still make, nil where as many as it needs (explainLeast)
 	asked     bool // its claims are questions, which may be left unanswered (fit.go)
 	shownVars map[string]string
 	saidVars  map[string]bool // the variables of the facts the last `known:` line said (known.go)
@@ -105,7 +106,11 @@ type prover struct {
 }
 
 // ProveStats counts a function's claims by what decided them.
-type ProveStats struct{ Claims, Near, Far, Arrays, Invariant, Open int }
+type ProveStats struct {
+	Claims, Near, Far, Arrays, Invariant, Open int
+	of                                         *prover // what left a claim open, its invariants found: one more question of the function is asked of it (isFalse)
+	Tries                                      int     // the attempts at a question, a proof's work whatever the machine (explainLeast)
+}
 
 // rgn is a region's place: in its parent, at a statement, or below its terminator; on a condition; a loop's body.
 type rgn struct {
@@ -3191,6 +3196,11 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if try.hard {
 			HardTries.Inc()
 		}
+		if x.Stats.Tries++; x.left != nil {
+			if *x.left--; *x.left < 0 {
+				return 0
+			}
+		}
 		q := x.query(way, try.hard)
 		q.last, q.ofAll = k == 3, len(x.named(neg)) > 0
 		q.suppose(neg)
@@ -3477,6 +3487,19 @@ func proves(tg *emit.Target, f *Func, s *Stmt) bool {
 	return !slices.Contains(open, s)
 }
 
+// isFalse is whether o's claim, now the negation of what was refused, follows: proven alone, as any question. Where the function's own proof was long, the invariants it found are asked and no more are sought, which cost
+// as much again (explainLeast).
+func (st *ProveStats) isFalse(tg *emit.Target, f *Func, o *Stmt) bool {
+	x := st.of
+	if x == nil || st.Tries <= explainLeast || PlantExplainsForEver {
+		return proves(tg, f, o)
+	}
+	at := x.claimAt[o]
+	follows := false
+	fits(func() { follows = x.prove(at.r, at.at, o.Claim.P, o.Args) > 0 })
+	return follows
+}
+
 // PlantEveryClaimAsked proves the function again for each question of a refusal (TestARefusalAsksOneClaim).
 var PlantEveryClaimAsked bool
 
@@ -3485,13 +3508,13 @@ var ClaimsAsked tally.N
 
 // proveOf is Prove of the claim of only, or of every one.
 func proveOf(tg *emit.Target, f *Func, only *Stmt) (*ProveStats, []*Stmt) {
-	return proveWith(tg, f, only, false)
+	return proveWith(tg, f, only, false, nil)
 }
 
 // proveWith is proveOf, and of questions (fit.go) where asked: one that the simplex does not answer is left, where a claim, which refuses its program, is given to the Omega test and its whole budget.
-func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, []*Stmt) {
+func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*ProveStats, []*Stmt) {
 	var x *prover
-	if !fits(func() { x = newProver(tg, f); x.asked = asked && !PlantQuestionPursued }) {
+	if !fits(func() { x = newProver(tg, f); x.asked, x.left = asked && !PlantQuestionPursued, left }) {
 		x = &prover{f: f}
 		var all []*Stmt
 		f.Walk(func(r *Region) {
@@ -3573,6 +3596,9 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 			}
 		}
 		open = still
+	}
+	if len(open) > 0 {
+		x.Stats.of = x
 	}
 	return &x.Stats, open
 }
@@ -3950,6 +3976,10 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
 	}
 	if len(open) > 0 {
+		if f.Unsaid && !checked {
+			*keys = nil
+			return fmt.Errorf("%s: %s", f.at(open[0]), open[0].Claim.What)
+		}
 		for i, o := range open {
 			if !checked || o.Claim.Key == "" {
 				*keys = nil
@@ -3982,7 +4012,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					if o.Claim == nil {
 						return "" // asked once the refusal is told, and what is refused may have been taken out of the function since: nothing stands there to ask of
 					}
-					return endedBy(tg, f, o)
+					return endedBy(tg, f, o, max(explainLeast, st.Tries))
 				}, func() bool {
 					if o.Claim == nil {
 						return false
@@ -4050,7 +4080,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			if c.False != "" && !PlantRefutationUntried {
 				p := c.P
 				c.P = Neg(p)
-				refuted := proves(tg, f, o)
+				refuted := st.isFalse(tg, f, o)
 				c.P = p
 				if refuted {
 					return fmt.Errorf("%s: %s", at, c.False)

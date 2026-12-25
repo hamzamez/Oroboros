@@ -16,8 +16,16 @@ import (
 // endedMost bounds the statements asked about: a refusal's cost, each question a proof of its one claim.
 const endedMost = 8
 
+// AN EXPLANATION COSTS NO MORE THAN WHAT IT EXPLAINS. Each question is a proof of its own, the invariants of the loops sought again with it, and in a program of a thousand lines eight of them took minutes after the refusal was
+// known: from outside, a compiler that hangs (the raylib session's wall 8). So all of them together may make as many attempts as the function's own proof did, and explainLeast where that made few. They are
+// counted and not timed, so that a refusal says the same on every machine.
+var explainLeast = 2000
+
+// PlantExplainsForEver gives them no end, as before (TestAnExplanationCostsNoMore).
+var PlantExplainsForEver bool
+
 // endedBy is the line that names what ended the fact a claim that does not follow rests on, "" where that is no reason.
-func endedBy(tg *emit.Target, f *Func, claim *Stmt) string {
+func endedBy(tg *emit.Target, f *Func, claim *Stmt, most int) string {
 	if PlantEndedUnsaid || f.spared != nil {
 		return ""
 	}
@@ -28,17 +36,21 @@ func endedBy(tg *emit.Target, f *Func, claim *Stmt) string {
 	defer func(p *Prop, k, i string) {
 		f.spared, claim.Claim.P, claim.Claim.Known, claim.Claim.Instance = nil, p, k, i
 	}(claim.Claim.P, claim.Claim.Known, claim.Claim.Instance)
+	left := &most
+	if PlantExplainsForEver {
+		left = nil
+	}
 	follows := func(ss []*Stmt) bool {
 		f.spared = map[*Stmt]bool{}
 		for _, s := range ss {
 			f.spared[s] = true
 		}
-		_, open := proveWith(tg, f, claim, true) // as a question is asked, the simplex's answer or none: it explains a refusal, and is not to cost what the refusal did
-		return len(open) == 0
+		_, open := proveWith(tg, f, claim, true, left) // as a question is asked, the simplex's answer or none: it explains a refusal, and is not to cost what the refusal did
+		return len(open) == 0                          // none, too, where the attempts are out
 	}
 	lo := 1
 	for ; !follows(cs[:lo]); lo++ {
-		if lo == min(len(cs), endedMost) {
+		if lo == min(len(cs), endedMost) || left != nil && *left < 0 {
 			return ""
 		}
 	}
@@ -140,3 +152,10 @@ var PlantEndedUnsaid bool
 
 // PlantEndedAbsurd names a statement whose sparing contradicts what is known after it (TestARefusalNamesWhatEndedItsFact).
 var PlantEndedAbsurd bool
+
+// ExplainLeast sets explainLeast for a test, and gives back what it was.
+func ExplainLeast(n int) int {
+	was := explainLeast
+	explainLeast = n
+	return was
+}

@@ -51,6 +51,7 @@ type Program struct {
 	prefix     string          // of its functions' names, the printer's
 	makers     []string        // the definitions whose objects are made while the program runs, in the order they are met (maker.go)
 	started    []string        // the definitions a process is begun with, in the order they are met (process.go)
+	untold     bool            // its refusal is told to nobody (untoldWith)
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
 	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
@@ -278,7 +279,7 @@ func (p *Program) Entry(name, irName string) (f *ir.Func, sig *core.Sig, err err
 		f, sig, more, err = p.entry(name, irName)
 		if !more {
 			if f != nil {
-				f.Process = slices.Contains(p.started, name)
+				f.Process, f.Unsaid = slices.Contains(p.started, name), p.untold
 				f.Within = func(line int32) string {
 					if in := p.Resolved.Within(line, name); in != name {
 						return in
@@ -773,6 +774,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	p.checked, p.run = checked, open
 	p.env, p.prefix = env, "oro"
 	p.general = p.general && general
+	p.untold = p.untoldWith(general, checked)
 	if entry == "" {
 		var sigs []*core.Sig
 		for _, s := range r.Sigs {

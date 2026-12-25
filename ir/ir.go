@@ -376,6 +376,8 @@ type Func struct {
 	claims int
 	// Process says it is what a process does, so its crash is the process's and no operation of the target's: the scheduler's jump (RealizeOps, schedule.go). In memory only.
 	Process bool
+	// Unsaid says a refusal of it is told to nobody, and is given no reasons (eval's untoldWith). In memory only.
+	Unsaid bool
 	// Within is the definition a line is written in, as a refusal names it: staging inlines, and what is refused in a definition is in the entry point that calls it. nil for one read from its text
 	Within func(line int32) string
 	// Every is given each claim not proven, where a refused program is asked for every refusal (eval/others.go); nil, the first is the function's

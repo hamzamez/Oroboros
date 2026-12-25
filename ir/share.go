@@ -29,6 +29,9 @@ var PlantNoShareOfKeys bool
 // PlantSortShares makes the shares of a table whose words are moved about in it too (TestAShareIsMadeWhereItBuys).
 var PlantSortShares bool
 
+// PlantMovedByItsClass takes a word for one moved about in its table where a join has it beside one read there, as before: `t = array { a, … }; loop z = a { …; again(t[2]) }` never gave a back (TestAShareIsMadeWhereItBuys).
+var PlantMovedByItsClass bool
+
 const (
 	shareName   = "share"
 	shareTable  = "share-table"
@@ -83,9 +86,11 @@ func (c *relCtx) owedShares() []put {
 	// A TABLE WHOSE OWN WORDS ARE MOVED ABOUT IN IT, `t[i] := t[j]`, a sort's, is left as it is: a share at each move and an end at each store would be two searches of the count for what changes no owner. Its
 	// words were not given back before either.
 	if !PlantSortShares {
-		for _, e := range c.elemRead {
-			for _, st := range stored {
-				if cls := find(c.rootOf(st.via)); find(e.res) == find(st.a) && find(c.rootOf(e.tab)) == cls {
+		for _, st := range stored {
+			cls := find(c.rootOf(st.via))
+			came := c.cameFrom(st.a)
+			for _, e := range c.elemRead {
+				if find(c.rootOf(e.tab)) == cls && (came[e.res] || PlantMovedByItsClass && find(e.res) == find(st.a)) {
 					theirs[cls] = true
 				}
 			}
@@ -113,6 +118,21 @@ func (c *relCtx) owedShares() []put {
 		}
 	}
 	return out
+}
+
+// cameFrom are the values v may be: itself, and what the joins it is read out of were given.
+func (c *relCtx) cameFrom(v V) map[V]bool {
+	is, todo := map[V]bool{v: true}, []V{v}
+	for len(todo) > 0 {
+		v, todo = todo[len(todo)-1], todo[:len(todo)-1]
+		for _, w := range append(slices.Clone(c.edges[v]), c.rootOf(v)) {
+			if !is[w] {
+				is[w] = true
+				todo = append(todo, w)
+			}
+		}
+	}
+	return is
 }
 
 // A JOIN OF A TEXT MADE HERE WITH ONE THAT IS ANOTHER'S TOO, `case m[k] { 'some(s) -> s; 'none -> "a" ++ x }`, a table's word on one path: each text that is not the join's alone is given a share where it is

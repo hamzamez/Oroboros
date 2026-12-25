@@ -212,7 +212,31 @@ func TestAShareIsMadeWhereItBuys(t *testing.T) {
 			t.Errorf("%s: %d shares", what, n)
 		}
 	}
+	// a word put in a table, and beside a word of that table in a join after, is not one moved about in it
+	const beside = `export fn f(n ∈ 0..5) (Int) {
+    a = "w" ++ decimal(n)
+    var t := array { a, "u", "v" ++ decimal(n) }
+    s = loop i = 0, z = a { i >= n -> z; else -> again(i + 1, t[2]) }
+    len(utf8_encode(s)) + len(utf8_encode(a))
+}
+`
+	run := func() ownedRuns {
+		o, err := ownedOf(t, program(t, beside), [][]cval{ints(0), ints(3)}, nil)
+		if err != nil || len(o.faults) > 0 || o.runs != 2 {
+			t.Fatalf("%v, %v, %d runs", err, o.faults, o.runs)
+		}
+		return o
+	}
+	if o := run(); len(o.leaks) > 0 {
+		t.Errorf("a word beside its table's is lost: %v", o.leaks)
+	}
 	if planted.Due(t) {
+		PlantMovedByItsClass = true
+		o := run()
+		PlantMovedByItsClass = false
+		if len(o.leaks) == 0 {
+			t.Error("its fault planted, a word beside its table's is given back")
+		}
 		PlantSortShares = true
 		defer func() { PlantSortShares = false }()
 		if sharesIn(t, moved) == 0 {

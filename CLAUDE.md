@@ -104,6 +104,7 @@ Read these before planning anything in their area. A document stays here until e
 | [messages-research.md](docs/messages-research.md): its meaning and surface, Erlang's model with messages first, nothing of the machine said: `start`, `send`, `receive M` in the header, `watch`; a death loses what it held | ADR 0270, 0272, 0273 | its §10 |
 | [methods-research.md](docs/methods-research.md): the host calls methods on the program's value, a record of functions over one cell, each held to its header read from the other side | hamza, 2026-12-24 | all of it |
 | [flexibility-research.md](docs/flexibility-research.md): Hanson and Sussman's flexibility moved to the static level: combinators with closure, codecs as pairs with a law, implementations chosen by proof, the compiler's facts as propagators with support | hamza, 2026-12-18, for guidance | §10: the propagator network, the library's rules, the leads |
+| [middle-research.md](docs/middle-research.md): a thing that changes has a name for each state, and order, copies, ends and the reach of a fact follow; its §7 and §8 above the rest | ADR 0294 | all of it |
 
 **Before changing one thing**, read what its soundness rests on: the logic, [logic-research.md](docs/logic-research.md) §3–4 and [sorted-research.md](docs/sorted-research.md); what a set means,
 [sets-are-claims-research.md](docs/sets-are-claims-research.md); the surface, [fit-research.md](docs/fit-research.md) and [words-audit.md](docs/words-audit.md) §6; modules and targets, [theories.md](docs/theories.md);

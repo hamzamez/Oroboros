@@ -1,6 +1,6 @@
 # The middle of the compiler: one design
 
-2026-12-25, for hamza. Nothing of it is built. The middle is what stands between the evaluator, which writes the IR, and the printers, which read it: the facts, the representations, who owns a storage, and in what order things are done.
+2026-12-25, for hamza, who agreed the same day: [ADR 0294](decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md) states what is decided and the order. Nothing of it is built. The middle is what stands between the evaluator, which writes the IR, and the printers, which read it: the facts, the representations, who owns a storage, and in what order things are done.
 
 **The book session reviewed it the same day** (`exchange/review-middle-2026-12-25.md`), and was right on most of it. §7 says what changes; where it and the rest disagree, §7 holds.
 

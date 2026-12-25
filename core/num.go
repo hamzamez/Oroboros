@@ -498,16 +498,8 @@ func gridOfExpr(s Expr) (Grid, *big.Rat, *big.Rat, bool) {
 	case *Apply:
 		f, ok := s.Fn.(*Var)
 		if ok && f.Name == FloatSetName && (len(s.Args) == 4 || len(s.Args) == 6) {
-			var n [4]int
-			for i := range n {
-				q, isConst := constRat(s.Args[i])
-				if !isConst || !q.IsInt() || !q.Num().IsInt64() || q.Num().BitLen() > 30 {
-					return Grid{}, nil, nil, false
-				}
-				n[i] = int(q.Num().Int64())
-			}
-			g := Grid{Kind: 'f', P: n[1], Emin: n[2], Emax: n[3]}
-			if n[0] != 2 || !WithinF64(g) {
+			b, g, isFormat := formatExpr(s)
+			if !isFormat || b != 2 || !WithinF64(g) {
 				break
 			}
 			m := g.Max()
@@ -549,6 +541,44 @@ func gridOfExpr(s Expr) (Grid, *big.Rat, *big.Rat, bool) {
 	}
 	return Grid{}, nil, nil, false
 }
+
+// formatExpr is float(b, p, emin, emax)'s four numbers, where they are constants.
+func formatExpr(s *Apply) (b int, g Grid, ok bool) {
+	var n [4]int
+	for i := range n {
+		q, isConst := constRat(s.Args[i])
+		if !isConst || !q.IsInt() || !q.Num().IsInt64() || q.Num().BitLen() > 30 {
+			return 0, Grid{}, false
+		}
+		n[i] = int(q.Num().Int64())
+	}
+	return n[0], Grid{Kind: 'f', P: n[1], Emin: n[2], Emax: n[3]}, true
+}
+
+// formatOutside says why float(b, p, emin, emax) is no set a program has yet, "" where it is one or is no such thing: it was a name nobody declared, and in a header the core's notation (the book's finding 378). PlantFormatUnbound.
+func formatOutside(e Expr) string {
+	s, ok := e.(*Apply)
+	if !ok || len(s.Args) != 4 || PlantFormatUnbound {
+		return ""
+	}
+	if f, isVar := s.Fn.(*Var); !isVar || f.Name != FloatSetName {
+		return ""
+	}
+	b, g, ok := formatExpr(s)
+	said := fmt.Sprintf("float(%d, %d, %d, %d)", b, g.P, g.Emin, g.Emax)
+	switch {
+	case !ok || b == 2 && WithinF64(g):
+		return ""
+	case b != 2:
+		return fmt.Sprintf("%s is a format of base %d, and a float is held as a double, whose base is 2: a decimal of so many places is fixed(10^k, lo..hi), or D(k, lo..hi) (ADR 0291)", said, b)
+	case g.P < 1 || g.Emin > g.Emax:
+		return fmt.Sprintf("%s has no element but 0: float(2, p, emin, emax) has p digits, 1 or more, and exponents emin to emax (ADR 0291)", said)
+	}
+	return fmt.Sprintf("%s has elements no double is, and a float is held as a double: at most 53 digits, exponents to 1023, and no digit below 2^-1074 (ADR 0291)", said)
+}
+
+// PlantFormatUnbound leaves such a format to be a name nobody declared, as before (TestAFormatOutsideDoublesIsSaid).
+var PlantFormatUnbound bool
 
 // floatExpr is a format within F64, between two ends where it is not whole, in the abstract syntax: float(2, p, emin, emax), its ends after them, which no program writes.
 func floatExpr(g Grid, lo, hi *big.Rat, whole bool) Expr {

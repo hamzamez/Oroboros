@@ -94,9 +94,13 @@ func (r *Resolved) Within(line int32, in string) string {
 	if r == nil || r.Program == nil || line <= 0 || line>>lineBits != 0 || PlantRefusalEntryNamed {
 		return in
 	}
+	own := OwnSuffix // a definition whose name the target has for its own is the program's still, `release`, `share`
+	if PlantOwnNameUnsaid {
+		own = ""
+	}
 	best, at, two := in, int32(0), false
 	for n, d := range r.Defs {
-		if d == nil || d.Line <= 0 || d.Line>>lineBits != 0 || d.Line > line || strings.ContainsAny(n, ".#") {
+		if d == nil || d.Line <= 0 || d.Line>>lineBits != 0 || d.Line > line || strings.ContainsAny(strings.TrimSuffix(n, own), ".#") {
 			continue
 		}
 		switch {
@@ -114,6 +118,9 @@ func (r *Resolved) Within(line int32, in string) string {
 
 // PlantRefusalEntryNamed names every refusal's entry point, whatever definition its line is in (TestARefusalNamesTheFunctionItsLineIsIn).
 var PlantRefusalEntryNamed bool
+
+// PlantOwnNameUnsaid passes over a definition renamed off the target's, as before: its line was said to be the definition's before it (TestARefusalNamesTheFunctionItsLineIsIn).
+var PlantOwnNameUnsaid bool
 
 // PlantLineModuleUnmarked marks no line with its module (TestAnInlinedRefusalNamesItsModule).
 var PlantLineModuleUnmarked bool

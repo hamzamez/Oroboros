@@ -37,11 +37,25 @@ func TestARefusalNamesTheFunctionItsLineIsIn(t *testing.T) {
 	if msg := rounded(); !strings.Contains(msg, "tax, line 2: round(") || strings.Contains(msg, "main") {
 		t.Errorf("want it said of tax alone, got %s", msg)
 	}
+	// and of one whose name the target has for its own, which is renamed off it and is the program's still (chapter 2's `share`, 2026-12-25)
+	own := func() string {
+		return refusedAs(t, map[string]string{"p.oro": "fn first(a, b) { a }\nexport fn release(total ∈ 0..100, people ∈ 0..10) (Int) {\n    first(total, total / people)\n}\n"})
+	}
+	const release = "release, line 3: `/` requires people != 0"
+	if msg := own(); !strings.Contains(msg, release) {
+		t.Errorf("want %q, got %s", release, msg)
+	}
 	if !planted.Due(t) {
 		return
 	}
+	core.PlantOwnNameUnsaid = true
+	msg := own()
+	core.PlantOwnNameUnsaid = false
+	if strings.Contains(msg, release) {
+		t.Errorf("planted: release is named still, so this test cannot see it: %s", msg)
+	}
 	ir.PlantLineNamedTwice = true
-	msg := rounded()
+	msg = rounded()
 	ir.PlantLineNamedTwice = false
 	if !strings.Contains(msg, "main") {
 		t.Errorf("planted: main is not named, so this test cannot see it: %s", msg)

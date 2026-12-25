@@ -88,5 +88,11 @@ func (c *checker) endings() result {
 	if bad := claudeMd(c.root); len(bad) > 0 { // the one step that reads prose
 		return result{status: fail, detail: "CLAUDE.md states where the project is, and not how it got there", log: "   " + strings.Join(bad, "\n   ")}
 	}
+	if stale, err := goneQuotes(c.root); err != nil {
+		return result{status: fail, detail: "the tests' quotes: " + err.Error()}
+	} else if len(stale) > 0 {
+		return result{status: fail, detail: fmt.Sprintf("%d quote(s) of a test are of a sentence this branch took away: write what is said now, or `// gone` on the line where the test asks that it is not said", len(stale)),
+			log: "   " + strings.Join(stale, "\n   ")}
+	}
 	return result{status: pass, detail: fmt.Sprintf("no carriage return in the %d tracked eol=lf files; CLAUDE.md a state", n)}
 }

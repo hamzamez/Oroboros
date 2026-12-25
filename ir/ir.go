@@ -366,6 +366,8 @@ type Func struct {
 	// ranNodes are the program's loops a closed loop's run ran, each counted proven to end, its run the proof (ADR 0250, 0217
 	// item 5). In memory only.
 	ranNodes []int
+	// rows are, of a parameter that is a table of products, its columns' sets, which its type has as one (columns.go). In memory only.
+	rows map[V][]string
 	// numTables says the function holds a table of numerals (numeralTables), whose contents it keeps by ownnum.go's invariant. In memory only.
 	numTables bool
 	// fusedMasks are the masks Fuse wrote of a `mod 2ⁿ`, by their results, which a later Fuse does not take as roots again. In memory only.

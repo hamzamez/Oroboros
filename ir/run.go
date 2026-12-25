@@ -664,6 +664,16 @@ func contained(f *Func, fs []fact, seen map[V]*obs) error {
 				}
 			}
 		}
+		if xs := fv.cols.list(); len(xs) > 0 && !strings.Contains(f.Types[v], "map ") { // a table's, each column's in its own (columns.go)
+			at := 0
+			for _, n := range o.lens {
+				for i := 0; i < n && at < len(o.elems); i, at = i+1, at+1 {
+					if x := o.elems[at]; !member(x, xs[i%len(xs)]) {
+						return fmt.Errorf("%%%d holds %s at %d, outside its column's fact %s", v, x, i, show(xs[i%len(xs)]))
+					}
+				}
+			}
+		}
 		if fv.hasLn {
 			for _, n := range o.lens {
 				if !member(big.NewInt(int64(n)), fv.ln) {

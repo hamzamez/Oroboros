@@ -855,6 +855,7 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 	a.thresh = thresholds(tg, f)
 	for _, x := range f.Params {
 		a.fs[x] = a.declared(f.Types[x])
+		a.rowsOf(x)
 	}
 	return a
 }
@@ -1341,6 +1342,7 @@ func (a *intervals) stmt(s *Stmt) {
 						out.el = rangeIV(lo, hi)
 					}
 				}
+				out.cols = columns{}
 			}
 			for i := 0; i < k; i++ {
 				a.fs[s.Res[i]] = topFact
@@ -1364,6 +1366,7 @@ func (a *intervals) stmt(s *Stmt) {
 						out.el = rangeIV(lo, hi)
 					}
 				}
+				out.cols = columns{}
 			}
 			one(out)
 			return
@@ -1519,7 +1522,7 @@ func (a *intervals) stmt(s *Stmt) {
 		case t.hasEl && holdsTables(a.tg, a.f, s.Args[0]) && !PlantInnerRangeUnread:
 			one(fact{v: ivTop, hasLn: true, ln: rangeIV(0, a.maxLen), hasEl: true, el: t.el}) // the inner table, its integers the whole's
 		case t.hasEl:
-			one(fact{v: meetIV(t.el, a.entries(s.Args[0], args[1].v))})
+			one(fact{v: meetIV(a.column(t, s.Args[1]), a.entries(s.Args[0], args[1].v))})
 		default:
 			one(topFact)
 		}
@@ -1561,7 +1564,9 @@ func (a *intervals) stmt(s *Stmt) {
 	case OSet:
 		out := args[0]
 		if out.hasEl {
-			out.el = joinIV(out.el, a.cells(s.Args[0], s.Args[2], args[2])) // a weak update: smashing
+			x := a.cells(s.Args[0], s.Args[2], args[2])
+			out.cols = a.stored(out, s.Args[1], x)
+			out.el = joinIV(out.el, x) // a weak update: smashing
 		}
 		one(out)
 	case OInsert:

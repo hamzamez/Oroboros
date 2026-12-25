@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 822 planted faults, registered so that a memo can key on the active ones.
+// 825 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -114,6 +114,7 @@ func init() {
 		"PlantClosureWhole":                 &PlantClosureWhole,
 		"PlantCoercionBorrows":              &PlantCoercionBorrows,
 		"PlantCoercionLate":                 &PlantCoercionLate,
+		"PlantColumnStoredElsewhere":        &PlantColumnStoredElsewhere,
 		"PlantColumnUnreduced":              &PlantColumnUnreduced,
 		"PlantColumnsJoined":                &PlantColumnsJoined,
 		"PlantComponentEnsuresIgnored":      &PlantComponentEnsuresIgnored,
@@ -604,6 +605,7 @@ func init() {
 		"PlantReportFirstFour":              &PlantReportFirstFour,
 		"PlantRepresentationRedecided":      &PlantRepresentationRedecided,
 		"PlantRereadBlind":                  &PlantRereadBlind,
+		"PlantResidueOfASumUnread":          &PlantResidueOfASumUnread,
 		"PlantResidueReadThrough":           &PlantResidueReadThrough,
 		"PlantResidueRedecided":             &PlantResidueRedecided,
 		"PlantResidueRetracted":             &PlantResidueRetracted,
@@ -636,6 +638,7 @@ func init() {
 		"PlantRowStoreUnread":               &PlantRowStoreUnread,
 		"PlantRowWidthUnchecked":            &PlantRowWidthUnchecked,
 		"PlantRowsApart":                    &PlantRowsApart,
+		"PlantRowsJoined":                   &PlantRowsJoined,
 		"PlantRuleElemSigned":               &PlantRuleElemSigned,
 		"PlantRunShiftUnbuilt":              &PlantRunShiftUnbuilt,
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,

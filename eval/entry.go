@@ -666,6 +666,7 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 		e.b.Declare(v, u) // the carrier's table of words, not ℤ's (entry's)
 	} else {
 		e.b.Declare(v, flatTable(u, ty))
+		e.b.Rows(v, rowSets(u))
 	}
 	e.sorts[v] = sortIn(e.tg.UnfoldType("", ty))
 	return e.known(v, ty)
@@ -952,6 +953,24 @@ func flatTable(unfolded, ty string) string {
 		return unfolded
 	}
 	return ty
+}
+
+// rowSets are the sets of a table of products' columns, where each is one of integers: what flatTable has as their hull.
+func rowSets(unfolded string) []string {
+	el, ok := strings.CutPrefix(unfolded, "buffer ")
+	if !ok {
+		el = core.ArrayElem(unfolded)
+	}
+	if core.ProdTypes(el) == nil && !core.IsRecord(el) {
+		return nil
+	}
+	sets := leaves(el)
+	for _, t := range sets {
+		if _, _, ok := core.RangeEnds(t); !ok && t != "int" {
+			return nil
+		}
+	}
+	return sets
 }
 
 // PlantRangeByName declares a parameter whose set names a range by the name, as before (TestARefusalSaysWhatTheOldSaid).

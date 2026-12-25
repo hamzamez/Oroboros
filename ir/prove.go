@@ -1464,7 +1464,11 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 		}
 		if e := x.fact(t); e.hasEl && !e.el.bot {
 			out = append(out, ofTable(e.el, l)...)
-			if c, ok := e.columnAt(i, x.width(t)); ok {
+			w := x.width(t)
+			if w == 0 { // a table's, of as many as are known
+				w = len(e.cols.list())
+			}
+			if c, ok := e.columnAt(i, w); ok {
 				out = append(out, ofTable(c, l)...)
 			}
 		}

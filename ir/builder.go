@@ -19,7 +19,8 @@ type Builder struct {
 	sig    *core.Sig
 	decl   map[V]string
 	sorts  []sortClaim // that a value is of a kind (sorts.go)
-	copies *Copies     // the definitions' bodies in what it makes (copies.go)
+	rows   map[V][]string
+	copies *Copies // the definitions' bodies in what it makes (copies.go)
 }
 
 // Refused is a construction the IR has no meaning for, raised as a panic.
@@ -45,6 +46,17 @@ func (b *Builder) Declare(v V, ty string) {
 	if ty != "" {
 		b.decl[v] = ty
 	}
+}
+
+// Rows says v is a table of products whose components are in these sets, side by side.
+func (b *Builder) Rows(v V, sets []string) {
+	if len(sets) < 2 {
+		return
+	}
+	if b.rows == nil {
+		b.rows = map[V][]string{}
+	}
+	b.rows[v] = sets
 }
 
 // Integer is the language's integer operation a primitive applied to n arguments is, where its operands need no typing to tell.
@@ -93,7 +105,7 @@ func Rel(o Op) string          { return cmpRel[o] }
 func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err error) {
 	sig, tg := b.sig, b.tg
 	f = &Func{Name: name, Params: params, Body: body, Types: make([]string, b.l.nv)}
-	f.claims, f.copies = claimsOwed(f), b.copies
+	f.claims, f.copies, f.rows = claimsOwed(f), b.copies, b.rows
 	var declared []string
 	if sig != nil {
 		declared = sig.Results

@@ -10,6 +10,10 @@ import (
 // join over the components too, so a count of 0..9 beside a total of 0..100 was 0..100. The reduced product (Cousot and Cousot 1979) keeps an interval for each column beside the join, which is what everyone who does not
 // know a column reads. No columns are every column's `el`.
 //
+// AND OF A TABLE OF PRODUCTS, held flat, row i's component j at w·i + j: its columns are the residues mod w, so a read or a store at an index known mod w is of one of them, and at any other of any (the set of a
+// table's elements a function of its index's class, Granger's congruences, 1989). A table's columns begin where a function is given one of a set that says them, `list ∈ Array(record { x ∈ 0..9, y ∈ 0..999 })`: held as one
+// interval, `list[n].x` was of 0..999, and what the body left in such a list was not known to be in its set, though it had written nothing (the raylib session's wall 16).
+//
 // They are interned, so that two facts are compared by ==, as every memo of the analysis does.
 type column struct {
 	at   iv
@@ -96,4 +100,87 @@ func (f fact) columnAt(i presburger.Lin, w int) (iv, bool) {
 		}
 	}
 	return iv{}, false
+}
+
+// PlantRowsJoined knows of a table's columns what is known of them all, as before (TestATablesColumnsAreEachInItsSet).
+var PlantRowsJoined bool
+
+// PlantColumnStoredElsewhere puts what is stored at an unknown index in no column (TestAnUnknownPlaceIsInAnyColumn).
+var PlantColumnStoredElsewhere bool
+
+// PlantResidueOfASumUnread takes a sum's residue for its first operand's (TestAnUnknownPlaceIsInAnyColumn).
+var PlantResidueOfASumUnread bool
+
+// rowsOf gives a parameter its columns' sets, unless a host may write in it.
+func (a *intervals) rowsOf(v V) {
+	sets := a.f.rows[v]
+	if len(sets) == 0 || PlantRowsJoined || !a.fs[v].hasEl {
+		return
+	}
+	if _, written := a.hostWritesTo(v); written {
+		return
+	}
+	xs := make([]iv, len(sets))
+	for k, t := range sets {
+		if xs[k] = a.rangeOf(t); t == "int" {
+			xs[k] = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
+		}
+	}
+	a.fs[v].cols = toColumns(xs)
+}
+
+// column is what a read of t at the index i gives.
+func (a *intervals) column(t fact, i V) iv {
+	if t.cols.none() {
+		return t.el
+	}
+	xs := t.read(len(t.cols.list()))
+	if c, ok := a.residue(i, len(xs), 8); ok {
+		return xs[c]
+	}
+	return t.el
+}
+
+// stored are t's columns with x put in at the index i: in its own, or, where that is not known, in each.
+func (a *intervals) stored(t fact, i V, x iv) columns {
+	xs := t.cols.list()
+	if len(xs) == 0 {
+		return t.cols
+	}
+	c, ok := a.residue(i, len(xs), 8)
+	for k := range xs {
+		if ok && k == c || !ok && !PlantColumnStoredElsewhere {
+			xs[k] = joinIV(xs[k], x)
+		}
+	}
+	return toColumns(xs)
+}
+
+// residue is v mod w, where v's operations say it: a multiple of w and a constant, as the evaluator writes a row's place.
+func (a *intervals) residue(v V, w, depth int) (int, bool) {
+	if k, ok := a.consts[v]; ok {
+		return int(((k % int64(w)) + int64(w)) % int64(w)), true
+	}
+	if of, ok := a.piOf[v]; ok && depth > 0 {
+		return a.residue(of, w, depth-1)
+	}
+	d := a.def[v]
+	if d == nil || depth == 0 || len(d.Args) != 2 || d.Mode == MWrap || d.Mode == MWrapPair || d.Op != OAdd && d.Op != OSub && d.Op != OMul {
+		return 0, false
+	}
+	x, okx := a.residue(d.Args[0], w, depth-1)
+	y, oky := a.residue(d.Args[1], w, depth-1)
+	switch {
+	case d.Op == OMul && (okx && x == 0 || oky && y == 0):
+		return 0, true
+	case !okx || !oky:
+		return 0, false
+	case d.Op == OAdd && PlantResidueOfASumUnread:
+		return x, true
+	case d.Op == OAdd:
+		return (x + y) % w, true
+	case d.Op == OSub:
+		return (x - y + w) % w, true
+	}
+	return x * y % w, true
 }

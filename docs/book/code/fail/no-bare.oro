@@ -1,0 +1,14 @@
+use io
+use result
+
+fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
+
+fn show(r) { case r { result.'ok(v) -> io.print_int(v); result.'err(e) -> io.print_int(-e) } }
+
+fn quarter(n ∈ 0..1000000) {
+    try a = half(n) { half(a) }
+}
+
+export fn main() {
+    show(quarter(80))
+}

@@ -1,0 +1,9 @@
+use io
+
+set Quad = float(2, 113, -16382, 16383)
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(Quad, 0.1) == 0.1))
+}

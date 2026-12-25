@@ -1,0 +1,13 @@
+use desk
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    desk.show(a, fn(s) {
+        seen = shelf.look(s)
+        shelf.refill(a, "SECOND")                // a is refilled, and seen looks at s
+        ignore(fmt.Println(go.string_of_bytes(seen)))
+    })
+}

@@ -172,7 +172,34 @@ would be a staircase off the edge of the screen, and nine of its lines would be 
 line. (Go programmers will recognize `if err != nil { return err }`, which is the same line
 in another spelling.)
 
-**`try`** is that line, written once:
+**`try`** is that line, written once. The first thing most people write is this:
+
+<!-- file docs/book/code/fail/no-bare.oro -->
+```oro
+use io
+use result
+
+fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
+
+fn show(r) { case r { result.'ok(v) -> io.print_int(v); result.'err(e) -> io.print_int(-e) } }
+
+fn quarter(n ∈ 0..1000000) {
+    try a = half(n) { half(a) }
+}
+
+export fn main() {
+    show(quarter(80))
+}
+```
+
+<!-- gen go docs/book/code/fail/no-bare.oro -->
+```
+oro: docs/book/code/fail/no-bare.oro: line 9: `try` takes a success apart, and `a` is a name alone: write its constructor, `try result.'ok(a) = …`, or `try 'some(a) = …` of an Option
+```
+
+A language with exceptions writes just that, and Rust's `let a = half(n)?` unwraps the success
+without naming it. Here the left side of a `try` is a pattern, as an arm of a `case` is, and it
+names the case the program goes on with. So the line says `'ok` where it means `'ok`:
 
 <!-- file docs/book/code/fail/try.oro -->
 ```oro

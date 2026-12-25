@@ -1728,6 +1728,53 @@ places, and 2049 is already between two of its marks. `Single` is C's `float`. A
 line says what `F64` has been all along: `float(2, 53, -1022, 1023)`. It is one set with two
 spellings, and `F64` is no more built in than the other two.
 
+Not any four numbers will do, though. The standard that defines the double defines a larger
+format too, of 128 bits and 113 digits:
+
+<!-- file docs/book/code/floats/no-quad.oro -->
+```oro
+use io
+
+set Quad = float(2, 113, -16382, 16383)
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(Quad, 0.1) == 0.1))
+}
+```
+
+<!-- gen go docs/book/code/floats/no-quad.oro -->
+```
+oro: docs/book/code/floats/no-quad.oro: line 5: float(2, 113, -16382, 16383) has elements no double is, and a float is held as a double: at most 53 digits, exponents to 1023, and no digit below 2^-1074 (ADR 0291)
+```
+
+A format is a set, and a set costs nothing to write. A *value* of it has to be kept somewhere,
+and what the machines of all four targets have is the double. So a format is one the double
+contains: fewer digits, a narrower range of exponents. Since its 2008 edition the standard
+also has formats in base ten, and the sixty-four-bit one has sixteen decimal digits:
+
+<!-- file docs/book/code/floats/no-decimal.oro -->
+```oro
+use io
+
+set Decimal64 = float(10, 16, -383, 384)
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(Decimal64, 0.1) == 0.1))
+}
+```
+
+<!-- gen go docs/book/code/floats/no-decimal.oro -->
+```
+oro: docs/book/code/floats/no-decimal.oro: line 5: float(10, 16, -383, 384) is a format of base 10, and a float is held as a double, whose base is 2: a decimal of so many places is fixed(10^k, lo..hi), or D(k, lo..hi) (ADR 0291)
+```
+
+No double is a tenth, so no set of doubles holds the decimals. The refusal points at what
+does, and you have met it: `D(k, lo..hi)`, §9.4's set of numbers with k places.
+
 The library names C's, so nobody has to remember the four numbers: `num.F32`.
 
 <!-- file docs/book/code/floats/float.oro -->
@@ -1835,6 +1882,64 @@ An integer up to 2²⁴ is a float and is given as it is, and so is a half. Ever
 passes through a `round` that somebody wrote. The fourth line is the text C programmers
 know, a float printed with a double's digits: `0.10000000149011612`. The last two lines are one
 sum on two grids.
+
+What a function asks of its argument, it owes of its answer. A third of a float:
+
+<!-- file docs/book/code/floats/no-third.oro -->
+```oro
+use double
+use io
+use num
+
+set Near = set { x ∈ num.F32 : -1e30 <= x && x <= 1e30 }
+
+fn third(x ∈ Near) (num.F32) { round(F64, x ÷ 3) }
+
+export fn main() {
+    io.print_line(double.decimal(third(1)))
+}
+```
+
+<!-- gen go docs/book/code/floats/no-third.oro -->
+```
+oro: third, line 7: third's value inside its set: not proven (it is in [-3.3333331316320085e+29, 3.3333331316320085e+29], a double of any digits, and the set's have fewer: round it onto the set) (ADR 0086, numbers.md §3, §5)
+```
+
+The header says the answer is a float, and the body rounds onto the double's grid. The
+quotient is small enough, as the message grants, and it is on the wrong marks: the double
+nearest to a third has 53 digits, and a float has 24. A declared result is a claim (§7.12
+said so of a range of integers), and this one is false for almost every x. The body rounds onto the set its header names:
+
+<!-- file docs/book/code/floats/third.oro -->
+```oro
+use double
+use io
+use num
+
+set Near = set { x ∈ num.F32 : -1e30 <= x && x <= 1e30 }
+
+fn third(x ∈ Near) (num.F32) { round(num.F32, x ÷ 3) }
+
+fn back(x ∈ num.F32) (num.F32) { -x }
+
+export fn main() {
+    io.print_line(double.decimal(third(1)))
+    io.print_line(double.decimal(back(third(1))))
+    io.print_line(double.decimal(back(0)))
+}
+```
+
+<!-- run go docs/book/code/floats/third.oro -->
+```
+0.3333333432674408
+-0.3333333432674408
+0
+```
+
+`back` has no `round` in it and is accepted. The marks of a grid lie the same on both sides of
+zero, so the negative of a float is a float, exactly, and there is nothing to round. It is
+the one operation of arithmetic of which that is true: a sum, a product and a quotient of two
+floats may each fall between two marks. And the last line is 0, not −0: there is one zero, as there was for the double.
 
 **At run time a float is held as the double that it is.** That is not a shortcut of this
 compiler's. It is how C began. The C of 1978, the one in Kernighan and Ritchie's book, did
@@ -2071,9 +2176,14 @@ a format within `F64` is a set, held as a double and narrowed where it is stored
 The specification is
 [spec/numbers.md](../spec/numbers.md).
 
-Findings 376, 378 and 379 in the [index](README.md) are the float's: a result declared in
-`num.F32` is not yet decided, so a function's body is what keeps that promise today, and two
-refusals say less than they could. That the first C computed every `float` in double precision
+That a set of numbers declared as a result is a claim like a range, and that a float's
+negative is a float, are measured in
+[numbersets-2026-12-25](../../gauntlet/results/numbersets-2026-12-25.md); findings 376, 378
+and 379 in the [index](README.md) were the float's, and are mended. Three are open, 380 to
+382: an *exported* function whose whole answer is `-x` does not compile for Go or for
+windows, a negative given a name is not yet a double to a later rounding, and the line a
+refused format names is the next declaration's (line 5 above, for a set written on line 3).
+The decimal formats came with IEEE 754-2008. That the first C computed every `float` in double precision
 is B. Kernighan and D. Ritchie, *The C Programming Language*, 1978, appendix A; that rounding
 twice is harmless for the four operations is S. Figueroa, "When is double rounding
 innocuous?", *SIGNUM Newsletter* 30(3), 1995.

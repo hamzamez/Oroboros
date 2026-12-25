@@ -32,7 +32,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **II. What a program computes with** | |
 | 7 | [Integers](07-integers.md) | ℤ, a range is a set, the word, proven or refused, the double word and ℤ, above the word |
 | 8 | [Bits](08-bits.md) | the bits are the integer's; wrapping is `mod 2ⁿ`; the same past the word |
-| 9 | [Numbers with a point](09-numbers.md) | exact fractions; `round` the one place precision is lost; `F64`, and C's `float` as a set inside it |
+| 9 | [Numbers with a point](09-numbers.md) | exact fractions; `round` the one place precision is lost; `F64`, and C's `float` as a set inside it, which formats are sets and which are refused |
 | 10 | [Text](10-text.md) | strings as sequences, `++`, equality and order, bytes, the host's strings and `==` with them |
 | 11 | [Tuples and variants](11-data.md) | "and" and "or" of data; `case` with patterns |
 | 12 | [Records](12-records.md) | a record is a function on its labels; `with`; the zero |
@@ -51,7 +51,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 22 | [State machines](22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **VI. Hosts** | |
 | 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
+| 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a buffer handed on, and reading `↦` |
 | 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text; an export as a C function |
 | | **VII. Many at once** | |
 | 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends |
@@ -169,6 +169,8 @@ declarations; the sentences beside them needed nothing.
 On 2026-12-24 (L207) Processes was added as chapter 26, the day they ran on Go, the browser and windows, and the two whole programs moved up by one: A ledger is 27, Counting words 28. A finding keeps its day's number. Chapter 26 is `start`, `send`, `receive`, `self`, `watch`, `Address(M)`, `supervise.keep`, `clock`, a sieve of one process for each prime and a room; §16.6 is `remove m[k]`; §13.5 has a loop's body that is not arms; chapter 17 what is known after an `abandon`; §23.6 Go's own goroutines, channels and `select`; chapters 1, 15, 17 and 22 no longer say that processes are not built.
 
 On 2026-12-25 (L212) the book followed two batches of the compiler. §9.11 ends with "A narrower grid: C's `float`": `float(2, p, emin, emax)` is a format and a set, `F64` its instance at 53 and `num.F32` C's (`code/floats/`: three formats, a tenth as a float and as a double, the first whole number that is no float, a mean on three targets, and a product of two doubles whose two roundings are written); the Patriot's paragraph, told twice, is told once. §23.6 says whose a name is in a module of Go's, a capital Go's and a small letter ours, and "An object the host calls" ends with an object that answers objects of its kind, a handler of `slog`'s (`code/hosts/who.oro`, and `no-who.oro`, which names itself where it runs). §25.5 gained "A struct C answers", C's `div` and `lldiv` out of the C library of Windows, one answered in a register and one through a hidden pointer, and "C's `float`", `sqrtf`; §25.9 gained "Windows' other text: UTF-16", a function with no `A` form called through `stringapiset.wide`. §26.3 sends a number of sixty-one digits, and §26.8 waits on the one message `()`. Chapter 23 points at §26.8 for a function the host keeps that sends.
+
+On 2026-12-25 (L213) the book followed the fourth batch, which mended its findings 375 to 379. §9.11's float says which formats are refused, a quadruple and a decimal one, in the compiler's new words (`no-quad.oro`, `no-decimal.oro`); that a result declared in `num.F32` is a claim like a range (`no-third.oro`, `third.oro`); and that the negative of a float is a float with nothing to round. §17.3 shows `try a = half(n)` refused before the working form (`no-bare.oro`). §24.5 ends with "A shelf under another name": what a host hands to your function is anyone's, with a program of four lines that the compiler before the batch answered `SECON` (`code/memory/desk/`, `no-shown.oro`, `shown.oro`). §25.5's `div` and `lldiv` say `pure` again.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1925,27 +1927,39 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 375. **A `try` that binds a plain name is refused as a constructor nobody wrote** (2026-12-24, chapter 17): `try a =
      half(n), b = half(a) { … }`, where the book writes `try result.'ok(a) = half(n)`, is refused *try: case: 'a is not a
      constructor of any variant type in scope*. The program wrote `a`, with no quote. com-research §1 writes its program
-     this way. (`repro/finding-375/`.)
+     this way. (`repro/finding-375/`.) **Fixed** (2026-12-25, L213): *`try` takes a success apart, and `a` is a name alone: write its constructor, `try result.'ok(a) = …`, or `try 'some(a) = …` of an Option*; §17.3 shows it before the working form (`no-bare.oro`).
 376. **A result declared in `num.F32` is not decided** (2026-12-25, §9.11; a wrong answer): `fn half(x ∈ F64) (num.F32) {
      round(F64, x ÷ 2) }` is accepted, and `half(round(F64, 0.2))` prints `0.1`, the double nearest a tenth, which is no
      float. `export fn same(x ∈ F64) (num.F32) { x }` is accepted too. The same value at a *parameter* in `num.F32` is
-     refused. The chapter's functions round onto the set they declare, so none shows it. (`repro/finding-376/`.)
+     refused. The chapter's functions round onto the set they declare, so none shows it. (`repro/finding-376/`.) **Fixed** (2026-12-25, L213): a set of numbers is a claim wherever it is declared; the mend was wider than the finding (decimals, options, records and tables of any set of numbers). §9.11 shows it, `no-third.oro` and `third.oro`.
 377. **A C function that answers a struct and is declared `pure` is never called** (2026-12-25, §25.5; a wrong answer,
      windows): with `pub fn div(a, b) (Div) pure where b != 0 { host expr call div(a, b) lib "ucrtbase" }`, `d = crt.div(17,
      5)` gives `d.quot` 0 and `d.rem` 0. The LLVM has the cell, `store [8 x i8] zeroinitializer`, and no `call @div`.
-     Without `pure` it is 3 and 2. The chapter's `div` and `lldiv` do not say `pure`, though they are. (`repro/finding-377/`.)
+     Without `pure` it is 3 and 2. The chapter's `div` and `lldiv` do not say `pure`, though they are. (`repro/finding-377/`.) **Fixed** (2026-12-25, L213): 3 and 2 with `pure`, and §25.5's two declarations say it. The mend also found an ordinary `&r` of a pure call lost.
 378. **A format outside `F64` is refused as an unbound name** (2026-12-25, §9.11): `round(float(10, 16, -383, 384), 0.1)`
      and the same at `float(2, 113, -16382, 16383)` are *float is not bound — it is not a parameter, not a definition, and
      not a primitive on this target*, with *round onto : a rounding's set is a grid restricted to an interval* after it; as
      a result's set, *a result list is a tuple type — write (tuple A B …) (spec/data.md §10), got (float 10 16 -383 384)*,
      the core's notation. The decision says each is refused saying so. The chapter says they are refused and quotes
-     nothing. (`repro/finding-378/`.)
+     nothing. (`repro/finding-378/`.) **Fixed** (2026-12-25, L213): each says why no double holds it, and §9.11 quotes both (`no-quad.oro`, `no-decimal.oro`).
 379. **A double given for a float is refused by an interval it lies in, and a float's negation is no float** (2026-12-25,
      §9.11): `show(round(F64, 0.1))` at `x ∈ num.F32` is *show's value inside its set: not proven (it is in [0.1, 0.1])*:
      0.1 is between the set's ends, and what is missing is that it has 24 digits. An integer and a literal are refused
      well, *is declared in float(2, 24, -126, 127), and is given an integer literal* (the chapter quotes that one, and a
      literal with a point is called "a float literal" there). And `-x`, x a float or a double, is *0 - x is a number of N
-     made from doubles and not rounded*, where the negation of a float is a float, exactly. (`repro/finding-379/`.)
+     made from doubles and not rounded*, where the negation of a float is a float, exactly. (`repro/finding-379/`.) **Fixed** (2026-12-25, L213): *a double of any digits, and the set's have fewer: round it onto the set*; a constant is named by its value, *and 0.1 is not in it*; and `-x` is accepted, which `third.oro` uses. What the negation still does not do is findings 380 and 381.
+380. **An exported function whose whole answer is `-x` of a double does not compile** (2026-12-25, §9.11): `export fn
+     back(x ∈ num.F32) (num.F32) { -x }`, and the same with `F64`, is accepted, and for Go it is written `func
+     FloatsBack(v0 float64) /*num?*/ { return (0.0 - v0) }`, which Go refuses, *too many return values*; for windows it is
+     refused *back: type num has no LLVM type on target windows*, the compiler's word. The browser's is right. Inside a
+     program, called and inlined, it is right on all three, which is how the chapter uses it; `round(num.F32, -x)` is right
+     everywhere. (`repro/finding-380/`.)
+381. **A negative given a name is no double to a later rounding** (2026-12-25, §9.11): `y = -x; round(F64, y + 1)`, x a
+     double, is refused *round(F64, 0 - x + 1): no declaration of target go realizes it*: the negation is read as the term
+     `0 - x`, where the mend of 379 says `-x` is a double, an exact rounding onto `F64`. (`repro/finding-381/`.)
+382. **The line a refused format names is the next declaration's** (2026-12-25, §9.11): `set Quad = float(2, 113,
+     -16382, 16383)` on line 3 is refused at *line 5*, where the next `fn` begins; as a file's last line, at the line after
+     the file's end. The chapter quotes the line as printed. (`repro/finding-382/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

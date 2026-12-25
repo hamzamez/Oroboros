@@ -1,0 +1,9 @@
+use io
+
+set Decimal64 = float(10, 16, -383, 384)
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    io.print_int(bit(round(Decimal64, 0.1) == 0.1))
+}

@@ -2138,6 +2138,9 @@ func (p *parser) statementUnlined() (stmt, error) {
 		return stmt{kind: "assert", value: phi}, err
 	case p.accept("expect"):
 		pat, err := p.exprAt(pCmp + 1)
+		if err == nil {
+			err = p.takesApart("expect", pat)
+		}
 		if err != nil {
 			return stmt{}, err
 		}
@@ -2779,6 +2782,9 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 				args = []Expr{&Apply{Fn: &Var{Name: "tuple"}, Args: args}}
 			}
 			e = &Apply{Fn: e, Args: args}
+			if why := formatOutside(e); why != "" {
+				return nil, p.errorf("%s", why)
+			}
 		case p.is("["):
 			p.next()
 			p.open(true)
@@ -3559,6 +3565,9 @@ func (p *parser) tryUnlined() (Tail, error) {
 	var binds [][2]Expr
 	for {
 		pat, err := p.exprAt(pCmp + 1)
+		if err == nil {
+			err = p.takesApart("try", pat)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -3593,6 +3602,18 @@ func (p *parser) tryUnlined() (Tail, error) {
 	}
 	return body, nil
 }
+
+// takesApart refuses a name alone where a `try` or an `expect` wants the constructor of its success: read as a constructor of no quote, it was said to be one of no variant (the book's finding 375). PlantBareNameAConstructor.
+func (p *parser) takesApart(form string, pat Expr) error {
+	v, ok := pat.(*Var)
+	if !ok || v.Tag || PlantBareNameAConstructor {
+		return nil
+	}
+	return p.errorf("`%s` takes a success apart, and `%s` is a name alone: write its constructor, `%s result.'ok(%s) = …`, or `%s 'some(%s) = …` of an Option", form, v.Name, form, v.Name, form, v.Name)
+}
+
+// PlantBareNameAConstructor reads a name alone there as a constructor, as before (TestATryOfANameAloneIsSaid).
+var PlantBareNameAConstructor bool
 
 // isVariantAt reports whether a set declaration's right side, after its
 // optional parameters and `=`, begins with a tag: a variant, not a host's

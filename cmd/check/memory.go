@@ -62,6 +62,15 @@ var stepClaims = map[string]uint64{
 	"ir": 5 * gigabyte / 2, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
 }
 
+// gateClaim is one target's gate, the eval step's: a process each, 1.4 and 1.8 GB measured of two at once (2026-12-25). It claimed nothing, the pool gave what they held to others, and two checks from scratch ended themselves a tenth under their budget.
+const gateClaim = 18 * gigabyte / 10
+
+// claimsApart are the steps with no claim of their own here, and why.
+var claimsApart = map[string]string{
+	"compiler": "its groups claim, one by one", "eval": "its targets' gates claim, one by one (gateClaim)",
+	"emission": "its compiles are as many as fit (sweepJobs)", "endings": "it starts nothing that holds memory",
+}
+
 // irLimit is where the collector works harder in the ir step, under its claim.
 const irLimit = 2 * gigabyte
 

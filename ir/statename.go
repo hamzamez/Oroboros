@@ -24,27 +24,28 @@ type of struct {
 }
 
 type namer struct {
-	tg     *emit.Target
-	f      *Func
-	up     []int32          // union-find over the values and, first, H
-	hosts  map[int32]bool   // the roots one of whose values is the host's, whose content changes
-	place  map[string]int32 // each other place's number, by its slot and leaf
-	places map[int32]int32  // a root's
-	last   []int32          // the last state made of each place
-	cur    []int32          // and what each is at
-	fns    map[V]*Stmt
-	given  map[V]bool // to a call
-	def    map[V]*Stmt
-	views  []V             // what a call answers of an object's memory
-	flow   map[V][]V       // a value to those that may be a part of it, or it
-	lent   map[V][]int32   // a part of what an object holds: at a state, and nothing once that is gone (spec §3)
-	mark   map[of]int32    // the state of a place a value was made at
-	keeps  []tableKept     // a table of numbers or texts a call keeps, and what else it was given or answered, which holds it from there on
-	held   map[V]int32     // such a table's place, of all that the component holds: a call given a cell of it writes there, and no other (keptin-2026-12-23)
-	names  map[*Stmt][][]V // of a call, the names of each table it keeps
-	kept   map[V]bool      // and those held already
-	others []V             // of these, the ones that are not the function's alone: a parameter, a constant
-	writes map[*Region][]int32
+	endless bool
+	tg      *emit.Target
+	f       *Func
+	up      []int32          // union-find over the values and, first, H
+	hosts   map[int32]bool   // the roots one of whose values is the host's, whose content changes
+	place   map[string]int32 // each other place's number, by its slot and leaf
+	places  map[int32]int32  // a root's
+	last    []int32          // the last state made of each place
+	cur     []int32          // and what each is at
+	fns     map[V]*Stmt
+	given   map[V]bool // to a call
+	def     map[V]*Stmt
+	views   []V             // what a call answers of an object's memory
+	flow    map[V][]V       // a value to those that may be a part of it, or it
+	lent    map[V][]int32   // a part of what an object holds: at a state, and nothing once that is gone (spec §3)
+	mark    map[of]int32    // the state of a place a value was made at
+	keeps   []tableKept     // a table of numbers or texts a call keeps, and what else it was given or answered, which holds it from there on
+	held    map[V]int32     // such a table's place, of all that the component holds: a call given a cell of it writes there, and no other (keptin-2026-12-23)
+	names   map[*Stmt][][]V // of a call, the names of each table it keeps
+	kept    map[V]bool      // and those held already
+	others  []V             // of these, the ones that are not the function's alone: a parameter, a constant
+	writes  map[*Region][]int32
 }
 
 // ReadsOf is, of each statement's first result, the calls that made what it reads, and of −1 those that made what the function leaves: what taking a statement out may not change (spec/states.md §6).
@@ -60,7 +61,7 @@ func (b *Builder) ReadsOf(params []V, body *Region) map[V]string {
 		}
 	}
 	typeFunc(b.tg, f, b.decl, declared)
-	nameStates(b.tg, f)
+	nameStates(b.tg, f, true)
 	made := map[State]string{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -105,9 +106,9 @@ func (b *Builder) ReadsKept(was map[V]string, params []V, body *Region) error {
 	return judged(f, "named", nil)
 }
 
-// nameStates names f's.
-func nameStates(tg *emit.Target, f *Func) {
-	n := &namer{tg: tg, f: f, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
+// nameStates names f's; endless says which loops end has not been asked yet, so that each may be what the program stops at.
+func nameStates(tg *emit.Target, f *Func, endless bool) {
+	n := &namer{endless: endless, tg: tg, f: f, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
 		last: make([]int32, StateOwn), cur: make([]int32, StateOwn), fns: map[V]*Stmt{}, given: map[V]bool{}, flow: map[V][]V{}, lent: map[V][]int32{}, mark: map[of]int32{}, held: map[V]int32{}, names: map[*Stmt][][]V{}, kept: map[V]bool{}, writes: map[*Region][]int32{}}
 	f.born = map[V]State{}
 	for i := range n.up {
@@ -132,7 +133,7 @@ func nameStates(tg *emit.Target, f *Func) {
 		n.lent[v] = set32(ps)
 	}
 	if PlantLentIsOwned {
-		todo = nil
+		todo, n.lent = nil, nil
 	}
 	for len(todo) > 0 { // what is made of a view is of its owners' too
 		v := todo[len(todo)-1]
@@ -145,6 +146,7 @@ func nameStates(tg *emit.Target, f *Func) {
 		}
 	}
 	n.holding()
+	n.bear(f.Params)
 	n.region(f.Body)
 }
 
@@ -331,7 +333,7 @@ func joined(up []int32, a, b int32) {
 func (n *namer) root(v V) int32 { return rootOf(n.up, int32(v)+1) }
 
 func (n *namer) mem(v V) bool {
-	return v >= 0 && int(v) < len(n.f.Types) && n.tg.HasMemory(n.f.Types[v])
+	return v >= 0 && int(v) < len(n.f.Types) && (n.tg.HasMemory(n.f.Types[v]) || n.tg.Object(n.f.Types[v])) // JavaScript's Set is an any
 }
 
 // meet says one of a and b may be a part of the other, or the other itself.
@@ -563,6 +565,14 @@ func (n *namer) row(s *Stmt) (reads, writes []int32) {
 		}
 	}
 	switch s.Op {
+	case OLoop:
+		if n.endless && !s.Halts {
+			reads, writes = append(reads, StateO), append(writes, StateO)
+		}
+	case ORequire, OAssume: // a claim speaks of each as it is there
+		for _, a := range s.Args {
+			of(a, &reads)
+		}
 	case OCellGet:
 		of(s.Args[0], &reads)
 	case OCellSet:
@@ -703,8 +713,20 @@ func (n *namer) within(b *Region, in []State) {
 	}
 }
 
+// bear says what the places of vs are at here, where they are first had.
+func (n *namer) bear(vs []V) {
+	for _, v := range vs {
+		if n.mem(v) && !n.table(v) {
+			for _, p := range n.placesOf(v) {
+				n.f.born[v] = State{p, n.cur[p]}
+			}
+		}
+	}
+}
+
 func (n *namer) region(r *Region) {
 	n.marks(r.Params)
+	n.bear(r.Params)
 	for _, pi := range r.Pis {
 		for _, p := range n.lentOf(pi.V) {
 			n.mark[of{pi.V, p}] = n.mark[of{pi.Of, p}]
@@ -782,12 +804,6 @@ func (n *namer) stmt(s *Stmt) {
 	}
 	n.goes(s.To)
 	n.holds(s, was)
-	for _, v := range s.Res {
-		if n.mem(v) && !n.table(v) {
-			for _, p := range n.placesOf(v) {
-				n.f.born[v] = State{p, n.cur[p]}
-			}
-		}
-	}
+	n.bear(s.Res)
 	n.marks(s.Res)
 }

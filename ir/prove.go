@@ -22,7 +22,7 @@ import (
 // arm says of its own values is said inside that arm's disjunct.
 
 type prover struct {
-	statesNamed map[string]*Stmt // what each object the logic names is at (statecount.go)
+	statesNamed map[string]asked // what each object the logic names is at (statecount.go)
 	ofGoal      bool             // the formula being made is of the claim asked
 	tg          *emit.Target
 	f           *Func
@@ -683,6 +683,7 @@ func (x *prover) lin(v V) presburger.Lin {
 				done := x.readAs(s.Res[0])
 				n := "s" + s.Name + "(" + x.names(s.Args) + ")"
 				done()
+				x.nameAtState(n[1:], s)
 				l := x.variable(n, nil, nil)
 				x.vars[n].v = v
 				if x.home[v] != nil && isZ(x.f.Types[v]) && !slices.Contains(x.vars[n].calls, v) {
@@ -817,9 +818,7 @@ func (x *prover) madeName(v V) string {
 				x.timeless = false
 			}
 			n := s.Name + "(" + x.names(s.Args) + ")"
-			if StatesOn {
-				x.nameAtState(n, s)
-			}
+			x.nameAtState(n, s)
 			return n
 		}
 	}
@@ -1611,6 +1610,7 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				}
 				defer x.readAs(s.Res[0])()
 				name := "s" + s.Name + "(" + x.names(s.Args) + ")"
+				x.nameAtState(name[1:], s)
 				if h := x.home[s.Res[0]]; h != nil && !slices.Contains(x.answers[name], h) {
 					if x.answers == nil {
 						x.answers = map[string][]*Region{}
@@ -2910,7 +2910,11 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 		for _, a := range e.Args {
 			ns = append(ns, x.exprName(a, args, env))
 		}
-		return e.X + "(" + strings.Join(ns, ",") + ")" + state
+		name := e.X + "(" + strings.Join(ns, ",") + ")" + state
+		if !spec {
+			x.claimAtState(name, e, args)
+		}
+		return name
 	}
 	if cs := x.term(e, args, env); len(cs) == 1 && len(cs[0].ex) == 0 {
 		return cs[0].l.String()

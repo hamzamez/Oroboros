@@ -115,8 +115,9 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// Process neither: whose crash is the scheduler's jump, asked while a program's own function is made, and no process is an instance (schedule.go)
 	// Unsaid neither: whether a refusal is told, and one stored is refused no more
 	// rows neither: the columns' sets of a definition's parameters, which the decision reads, and an instance's parameters are numerals (columns.go)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 44 {
-		t.Errorf("Func has %d fields where the store was written for 44: store the new one (store.go) or say why not", n)
+	// stateErr and born neither: what the states of a program's function say, read while the same compile goes on (statename.go)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 46 {
+		t.Errorf("Func has %d fields where the store was written for 46: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

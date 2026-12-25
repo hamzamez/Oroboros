@@ -99,9 +99,9 @@ func TestLastFactsCompareEveryField(t *testing.T) {
 		compared int
 		not      []string
 	}{
-		{Region{}, 8, []string{"Binders"}},
+		{Region{}, 8, []string{"Binders", "At"}},
 		{Pi{}, 5, nil},
-		{Stmt{}, 17, []string{"Binder", "Held", "Halts", "HaltsAsked", "heads", "Shown", "Src", "Of", "Node", "Wrote", "Line"}},
+		{Stmt{}, 17, []string{"Binder", "Held", "Halts", "HaltsAsked", "heads", "Shown", "Src", "Of", "Node", "Wrote", "Line", "At", "To", "In"}},
 		{Claim{}, 5, []string{"Of", "What", "Say", "False", "Parts", "SayPart", "FalsePart", "Key", "Known", "Instance", "Memory", "Subjects", "Copy"}},
 	} {
 		ty := reflect.TypeOf(c.of)

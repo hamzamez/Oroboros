@@ -273,7 +273,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 		return emit.BigPlan{}, nil, err
 	}
 	if StatesOn {
-		nameStates(tg, f)
+		nameStates(tg, f, false)
 		if err := judged(f, "named", statesKept(f)); err != nil {
 			return emit.BigPlan{}, nil, fmt.Errorf("states, as named: %w", err)
 		}

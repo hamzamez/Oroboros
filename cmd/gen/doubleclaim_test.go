@@ -99,15 +99,15 @@ func TestATablesElementHoldsItsEntries(t *testing.T) {
 	of := func(r, body string) string {
 		return "use go\nexport fn f(s ∈ String, h ∈ go.bytestring, n ∈ 0..3) (" + r + ") { " + body + " }"
 	}
-	const is = "body yields go.bytestring"
+	const is, answered = "body yields go.bytestring", "is go.bytestring, but String is required here"
 	first := of("String", "array { s, h }[n % 2]")
 	stored := "var t := array { \"\" : i ∈ 0..3 }; t[n] := h; "
 	logicAsk(t, []logicCase{
-		{"its second entry", first, is},
-		{"its first", of("String", "array { h, s }[n % 2]"), is},
-		{"what is stored", of("String", stored+"t[0]"), is},
-		{"what is stored in one of two columns", of("String", "var t := array { (0, \"\") : i ∈ 0..3 }; t[n] := (1, h); (a, b) = t[0]; b"), is},
-		{"a table in a table", of("String", "array { array { s, h }[(n + i) % 2] : i ∈ 0..3 }[n]"), is},
+		{"its second entry", first, answered},
+		{"its first", of("String", "array { h, s }[n % 2]"), answered},
+		{"what is stored", of("String", stored+"t[0]"), answered},
+		{"what is stored in one of two columns", of("String", "var t := array { (0, \"\") : i ∈ 0..3 }; t[n] := (1, h); (a, b) = t[0]; b"), answered},
+		{"a table in a table", of("String", "array { array { s, h }[(n + i) % 2] : i ∈ 0..3 }[n]"), answered},
 		{"a map's value", of("String", "t = map { 1: s, 2: h }; case t[n] { 'some(v) -> v; 'none -> s }"), is},
 		{"a map's, stored", of("String", "var t := map(4); t[1] := s; t[2] := h; case t[n] { 'some(v) -> v; 'none -> s }"), is},
 		{"stored in the caller's table of Strings", "use go\nexport fn f(t ∈ Array(String) inout, h ∈ go.bytestring) () where len(t) > 0 { t[0] := h }", "yields Array(go.bytestring)"},

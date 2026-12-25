@@ -92,8 +92,8 @@ refused: "no declaration of target go realizes it"
 export fn f(x ∈ D(2, 0..1000)) (F64) { round(F64, x) }
 
 ## float-set go
-`float(b, p, emin, emax)`, a floating-point format as a set (ADR 0188).
-refused: "is not a type"
+`float(b, p, emin, emax)` of another base than 2 (ADR 0188; a format whose numbers are all doubles is built, ADR 0291).
+refused: "a float is held as a double, whose base is 2"
 export fn f(x ∈ float(10, 7, -95, 96)) (Int) { 1 }
 
 ## f32 go

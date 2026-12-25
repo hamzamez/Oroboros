@@ -267,6 +267,11 @@ func (e *ev) ofKind(v Val, ty, where string) {
 			}
 			return
 		}
+		if _, ok := e.tg.Objects[ty]; ok { // the program's own, by its methods
+			e.isObject(w, ty, where+": this is")
+			e.ended(kind_)
+			return
+		}
 	}
 	e.fits(v, e.tg.UnfoldType("", ty), where)
 	e.fitsWithin(v, ty, where)

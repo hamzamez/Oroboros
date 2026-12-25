@@ -272,6 +272,12 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if err := checkKinds(tg, f); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
+	if StatesOn {
+		nameStates(tg, f)
+		if err := statesKept(f); err != nil {
+			return emit.BigPlan{}, nil, fmt.Errorf("states, as named: %w", err)
+		}
+	}
 	onceFrozen(tg, f)
 	rereads(tg, f)
 	slotSets(tg, f)
@@ -366,6 +372,12 @@ func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(
 	}
 	for _, n := range f.ranNodes { // a loop a closed run ran, its run its proof (ADR 0250, 0217 item 5)
 		leg.Ran(n)
+	}
+	if StatesOn {
+		if err := statesKept(f); err != nil {
+			return nil, nil, fmt.Errorf("states: %w", err)
+		}
+		sayStates(f)
 	}
 	return f, leg, nil
 }

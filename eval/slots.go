@@ -357,8 +357,11 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 	// what it touches, and the sets it is lent at
 	w := &seen{below: e.nloc, at: map[int]bool{}, sets: map[int]string{}, hosts: map[int]string{}}
 	// its body read here is a function the host keeps, run at each of its calls (kept): a `var` it binds is no slot's
-	sn := e.nloc
-	defer func() { e.nloc = sn }()
+	sn, led := e.nloc, e.prog.led.at()
+	defer func() {
+		e.nloc = sn
+		e.prog.led.back(led)
+	}()
 	e.within(&region{Region: &ir.Region{}, kept: !PlantKeptPlaceAnywhere}, func() {
 		was := e.watch
 		e.watch = w

@@ -92,6 +92,7 @@ func ForgetLoads() {
 // LoadTargetLayers is target name loaded from its layers dirs, nearest first, with the libraries libDirs (loadTargetLayers):
 // memoized, each caller given its own copy.
 func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
+	sayLoad(nil, dirs)
 	return loadLayers(nil, name, dirs, libDirs...)
 }
 
@@ -133,7 +134,7 @@ func loadLayers(of *part, name string, dirs []string, libDirs ...[]string) (*Tar
 func saysNothing(d string, layers []string) bool {
 	targets := map[string]bool{}
 	for _, l := range layers {
-		es, err := os.ReadDir(l)
+		es, err := core.ListDir(l)
 		if err != nil {
 			return false
 		}
@@ -141,7 +142,7 @@ func saysNothing(d string, layers []string) bool {
 			targets[strings.ToLower(strings.TrimSuffix(e.Name(), ".oro"))] = true
 		}
 	}
-	top, err := os.ReadDir(d)
+	top, err := core.ListDir(d)
 	if err != nil {
 		return false
 	}
@@ -151,7 +152,7 @@ func saysNothing(d string, layers []string) bool {
 		}
 	}
 	silent := true
-	filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+	core.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 			return nil
 		}
@@ -180,6 +181,7 @@ var PlantProgramsFolderKeyed, PlantFolderIsNoLayer, PlantFolderHasNoFragment, Pl
 // LoadTarget is the target in a file or a directory (loadTarget), memoized as LoadTargetLayers is: what it reads is the directory
 // that holds it, whose members it glues, and the library beside the targets (siblingLib).
 func LoadTarget(path string) (*Target, error) {
+	sayLoad(nil, []string{path})
 	roots := append([]string{filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator)))}, siblingLib(path)...)
 	return memoLoad("target\x00"+path, roots, func() (*Target, error) { return loadTarget(path) })
 }
@@ -276,7 +278,7 @@ func loadKey(what string, roots []string) string {
 			continue
 		}
 		seen[r] = true
-		filepath.WalkDir(r, func(p string, e fs.DirEntry, err error) error {
+		core.WalkDir(r, func(p string, e fs.DirEntry, err error) error {
 			if err != nil || e.IsDir() {
 				return nil
 			}

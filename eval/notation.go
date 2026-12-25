@@ -84,6 +84,7 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	}
 	r := &region{Region: &ir.Region{T: ir.TYield}}
 	gone := len(e.log)
+	kinds := e.b.Sorts()
 	written := 0 // what the application wrote down, before its value's atoms are lifted for the run
 	e.within(r, func() {
 		v = e.eval(t.X, en)
@@ -107,9 +108,12 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	for _, o := range append([]*region{e.cur}, e.outer...) {
 		extra = append(extra, o.pending...)
 	}
-	vals, err := ir.RunRegion(e.tg, r.Region, int(e.b.Next()), outside, extra)
+	vals, err := ir.RunRegion(e.tg, e.b, kinds, r.Region, int(e.b.Next()), outside, extra)
 	if ab, ok := err.(ir.Abandoned); ok {
 		e.refuse("the notation at line %d refuses its text: %s", t.First, ab.Why)
+	}
+	if f, ok := err.(ir.ClaimFalse); ok { // a claim of its own, in the claim's words
+		e.refuse("%s, in the notation at line %d", f.Why, t.First)
 	}
 	if r.closed { // it ends in `abandon`, whose words the run has said above, or nowhere
 		e.refuse("the notation's application ends nowhere: it crashes or does not return, so it has no value (line %d)", t.First)
@@ -244,13 +248,13 @@ func (e *ev) staticOf(v Val, next func() ir.Static, line int) Val {
 		if x.strided {
 			e.refuse("the notation at line %d gives a table a host laid out, which a notation's value is not", line)
 		}
-		cols := make([][]*big.Int, len(x.cols))
+		cols, truths := make([][]*big.Int, len(x.cols)), make([]bool, len(x.cols))
 		for c := range cols {
 			s := next()
 			if s.Kind != "table" {
 				e.refuse("the notation at line %d gives a table the run did not make", line)
 			}
-			cols[c] = s.Table
+			cols[c], truths[c] = s.Table, s.Truths
 		}
 		vs := make([]Val, len(cols[0]))
 		for i := range vs {
@@ -259,7 +263,11 @@ func (e *ev) staticOf(v Val, next func() ir.Static, line int) Val {
 				if i >= len(cols[c]) {
 					e.refuse("the notation at line %d gives a table whose columns differ in length", line)
 				}
-				leaves[c] = integerOf(cols[c][i])
+				if truths[c] {
+					leaves[c] = lit{core.Bool(cols[c][i].Sign() != 0)}
+				} else {
+					leaves[c] = integerOf(cols[c][i])
+				}
 			}
 			if len(cols) == 1 {
 				vs[i] = leaves[0]

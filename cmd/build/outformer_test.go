@@ -91,9 +91,9 @@ export fn last(db ∈ sql.DB) (go.bytestring) {
 		core.PlantSetsNamedOnly = true
 		refused("with a constructor's set asked as a call", last, "Null is not bound")
 		core.PlantSetsNamedOnly = false
-		eval.PlantOutsSetUnknown = true
+		eval.PlantOutsSetUnknown, eval.PlantKindLeftUnasked = true, true // the typing, asked every claim of a kind the staging does not know (ADR 0294), says it too
 		refused("with what a host wrote of no set", text, "does not verify")
-		eval.PlantOutsSetUnknown = false
+		eval.PlantOutsSetUnknown, eval.PlantKindLeftUnasked = false, false
 	}
 	if err := emit(last); err != nil {
 		t.Fatalf("gen: %v", err)

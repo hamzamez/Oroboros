@@ -84,6 +84,9 @@ func stepReads(step, p string) bool {
 	if step == "tooling" && !toolingReads(p) {
 		return false
 	}
+	if surveys(p) && !surveySteps[step] && !PlantEvidenceKeyed {
+		return false
+	}
 	if step == "vet" && !PlantCorpusInTheBase { // go vet and gofmt read Go alone: no file of the module embeds another
 		return strings.HasSuffix(p, ".go") || p == "go.mod" || p == "go.sum"
 	}
@@ -174,6 +177,27 @@ var PlantToolingReadsAll bool
 // the sweep (TestAnEditedTestRerunsItsPackage).
 var PlantTestsReadByAll bool
 
+// THE HOSTS' EVIDENCE IS READ BY WHAT DRAFTS AND ASKS THEM (testreads-2026-12-25). gauntlet/stdlib holds the surveys: what a header, a page or a library's source was read to say, in tables, and the Go that reads them. Its own tests read it, webidl's, and the check's, which hash
+// the whole tree; no compile does. Keyed on by every test, one line of win32/prose.tsv ran the compiler's 2,185 again, an hour. The acceptance programs beside them are programs, and are read as the corpus is.
+
+// surveys says a path is the surveys', their programs aside.
+func surveys(p string) bool {
+	return strings.HasPrefix(p, "gauntlet/stdlib/") && !strings.HasPrefix(p, "gauntlet/stdlib/acceptance/")
+}
+
+// surveySteps are the steps that read them: their own two, the compiler step, whose packages are keyed one by one (packageReads), and the two that read every file as text.
+var surveySteps = map[string]bool{"tooling": true, "acceptance": true, "compiler": true, "vet": true, "endings": true}
+
+// measured says a path is the gauntlet's beside its programs: the surveys' evidence, the references by hand and what was generated for their harnesses, the scripts and logs of the results. No package's tests read one but the check's and the surveys'.
+// What a package that walks the repository reads there is Go and programs, whatever the folder, and the lists it names.
+func measured(p string) bool {
+	return strings.HasPrefix(p, "gauntlet/") && !strings.HasPrefix(p, "gauntlet/check/") && !strings.HasSuffix(p, ".go") && !strings.HasSuffix(p, ".oro") &&
+		p != "gauntlet/notbuilt.txt" && p != "gauntlet/regen.txt"
+}
+
+// PlantEvidenceKeyed keys every step and every package on the surveys' evidence and the gauntlet's files, as before; PlantProgramsAreEvidence takes the gauntlet's programs for evidence too, which tests read (TestTheEvidenceIsTheSurveysAlone).
+var PlantEvidenceKeyed, PlantProgramsAreEvidence bool
+
 // packageReads says whether a compiler package's tests may read path p. emit, core and
 // cmd/check read the repository's Go as text (the inventory, the plants' registry, the
 // check's own steps), and so every file; the others run the compiler, over the programs,
@@ -184,6 +208,10 @@ func packageReads(pkg, p string) bool {
 	switch {
 	case PlantPackageReadsItself:
 		return strings.HasPrefix(p, dir+"/")
+	case PlantProgramsAreEvidence && strings.HasPrefix(p, "gauntlet/"):
+		return false
+	case measured(p) && dir != "cmd/check" && !strings.HasPrefix(dir, "gauntlet/") && !PlantEvidenceKeyed:
+		return false
 	case dir != "ir" && !strings.HasPrefix(dir, "ir/") && dir != "presburger" && dir != "cmd/build" && dir != "cmd/gen" &&
 		dir != "cmd/oro" && dir != "library":
 		return true
@@ -193,6 +221,8 @@ func packageReads(pkg, p string) bool {
 		strings.HasPrefix(p, "gauntlet/differential/") && strings.HasSuffix(p, ".go"),
 		strings.HasPrefix(p, "gauntlet/stdlib/") && strings.HasSuffix(p, ".go"):
 		return false
+	case strings.HasPrefix(p, "gauntlet/") && !PlantEvidenceKeyed: // these name what they read there, and it is these
+		return strings.HasPrefix(p, "gauntlet/differential/cases/") || p == "gauntlet/notbuilt.txt" || strings.HasPrefix(p, "gauntlet/stdlib/acceptance/")
 	}
 	return true
 }

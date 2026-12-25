@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 344 planted faults, registered so that a memo can key on the active ones.
+// 355 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -18,6 +18,7 @@ func init() {
 		"PlantAfterOneUnknown":          &PlantAfterOneUnknown,
 		"PlantAgainUses":                &PlantAgainUses,
 		"PlantAllocKeepsWindow":         &PlantAllocKeepsWindow,
+		"PlantAnswerInNoModule":         &PlantAnswerInNoModule,
 		"PlantAnswerLineIsTheCalls":     &PlantAnswerLineIsTheCalls,
 		"PlantAnswerMiscounted":         &PlantAnswerMiscounted,
 		"PlantAnswerNoArgument":         &PlantAnswerNoArgument,
@@ -38,6 +39,7 @@ func init() {
 		"PlantAscribedConstantUnread":   &PlantAscribedConstantUnread,
 		"PlantAssertUnwritten":          &PlantAssertUnwritten,
 		"PlantBeforeAlways":             &PlantBeforeAlways,
+		"PlantBelievedCallCounted":      &PlantBelievedCallCounted,
 		"PlantBelievedWhole":            &PlantBelievedWhole,
 		"PlantBigNoKind":                &PlantBigNoKind,
 		"PlantBinderMarkUnread":         &PlantBinderMarkUnread,
@@ -58,6 +60,7 @@ func init() {
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
 		"PlantCaseWithoutItsNegation":   &PlantCaseWithoutItsNegation,
 		"PlantCellLeftUnclaimed":        &PlantCellLeftUnclaimed,
+		"PlantCellLentUnclaimed":        &PlantCellLentUnclaimed,
 		"PlantCellTableShared":          &PlantCellTableShared,
 		"PlantCheckStagedOver":          &PlantCheckStagedOver,
 		"PlantChoiceAppliedWhole":       &PlantChoiceAppliedWhole,
@@ -119,6 +122,7 @@ func init() {
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
 		"PlantFrozenMapWritten":         &PlantFrozenMapWritten,
+		"PlantFunctionAtAnySet":         &PlantFunctionAtAnySet,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
 		"PlantFunctionWhereWritten":     &PlantFunctionWhereWritten,
 		"PlantFunctionsShareNothing":    &PlantFunctionsShareNothing,
@@ -164,6 +168,7 @@ func init() {
 		"PlantKeptInsideItsStep":        &PlantKeptInsideItsStep,
 		"PlantKeptOfAnyExport":          &PlantKeptOfAnyExport,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
+		"PlantKindLeftUnasked":          &PlantKindLeftUnasked,
 		"PlantKnownIndexOwed":           &PlantKnownIndexOwed,
 		"PlantLemmaImpure":              &PlantLemmaImpure,
 		"PlantLemmaUnnamed":             &PlantLemmaUnnamed,
@@ -195,6 +200,7 @@ func init() {
 		"PlantMapReadTagless":           &PlantMapReadTagless,
 		"PlantMapResultUnclaimed":       &PlantMapResultUnclaimed,
 		"PlantMapValuesUnowed":          &PlantMapValuesUnowed,
+		"PlantMemoKeepsALoss":           &PlantMemoKeepsALoss,
 		"PlantMethodPurityUnowed":       &PlantMethodPurityUnowed,
 		"PlantMixedEntriesRefused":      &PlantMixedEntriesRefused,
 		"PlantModeTakesValue":           &PlantModeTakesValue,
@@ -245,6 +251,7 @@ func init() {
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
 		"PlantPromiseOnItsBodysWord":    &PlantPromiseOnItsBodysWord,
 		"PlantPromiseWhole":             &PlantPromiseWhole,
+		"PlantProofForgets":             &PlantProofForgets,
 		"PlantProofInTheProgram":        &PlantProofInTheProgram,
 		"PlantProvenEachCopy":           &PlantProvenEachCopy,
 		"PlantRangeAsPair":              &PlantRangeAsPair,
@@ -273,6 +280,8 @@ func init() {
 		"PlantRuleEffectAtReads":        &PlantRuleEffectAtReads,
 		"PlantRuleGraphAlways":          &PlantRuleGraphAlways,
 		"PlantRuleGraphForgotten":       &PlantRuleGraphForgotten,
+		"PlantRuleKindUnasked":          &PlantRuleKindUnasked,
+		"PlantRuleOfVariantsUnasked":    &PlantRuleOfVariantsUnasked,
 		"PlantRuleReadAsRule":           &PlantRuleReadAsRule,
 		"PlantRuleReadsNow":             &PlantRuleReadsNow,
 		"PlantRuleReadsObjectLate":      &PlantRuleReadsObjectLate,
@@ -324,11 +333,13 @@ func init() {
 		"PlantTextsUncompared":          &PlantTextsUncompared,
 		"PlantTheoryBufferFrozen":       &PlantTheoryBufferFrozen,
 		"PlantTheoryHeaderIsHosts":      &PlantTheoryHeaderIsHosts,
+		"PlantThrownAwayAsked":          &PlantThrownAwayAsked,
 		"PlantTupleCounted":             &PlantTupleCounted,
 		"PlantTwoHostSetsUnsaid":        &PlantTwoHostSetsUnsaid,
 		"PlantTwoKindsTogether":         &PlantTwoKindsTogether,
 		"PlantTwoSortsEqual":            &PlantTwoSortsEqual,
 		"PlantUnaskedUnsaid":            &PlantUnaskedUnsaid,
+		"PlantUnaskedUntold":            &PlantUnaskedUntold,
 		"PlantUncanonical":              &PlantUncanonical,
 		"PlantUnitCallAValue":           &PlantUnitCallAValue,
 		"PlantUnitClaimUnread":          &PlantUnitClaimUnread,

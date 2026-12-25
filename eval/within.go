@@ -3,6 +3,7 @@ package eval
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
@@ -14,10 +15,19 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 	if e.logic != nil || ir.PlantInnerKindsUnasked {
 		return
 	}
-	ty = unbuffer(e.tg.UnfoldType("", ty))
+	ty = asTable(e.tg.UnfoldType("", ty))
 	el := core.ArrayElem(ty)
 	k, x, isMap := core.MapTypes(ty)
+	isKey := false
 	inner := func(v Val, ty, in string) {
+		at := "[]"
+		if strings.HasPrefix(in, "in row") {
+			at = "[v]"
+		}
+		if strings.HasPrefix(in, "in row") && isKey {
+			at = "[k]"
+		}
+		defer func(was asked) { e.on = was }(e.into(at))
 		if PlantInnerSizesUnasked {
 			e.fits(v, ty, where+": "+in)
 			e.fitsWithin(v, ty, where+": "+in)
@@ -27,7 +37,7 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 	}
 	claims := func(v Val, ty string) {
 		if d, ok := v.(dyn); ok && d.v >= 0 {
-			e.b.OwesSort(d.v, ty, where+": "+e.nameOf(v), e.line)
+			e.b.OwesSortFor(d.v, ty, where+": "+e.nameOf(v), e.line, e.ends(kinds_))
 		}
 	}
 	switch w := e.read(v).(type) {
@@ -35,21 +45,50 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		if el == "" {
 			return
 		}
+		if len(w.vs) == 0 {
+			e.nothingIn("[]")
+		}
 		for i, y := range w.vs {
 			inner(y, el, fmt.Sprintf("in entry %d of a table", i+1))
 		}
 	case rule:
-		if n, ok := w.n.(lit); ok && el != "" && e.kindOf(el) != "" && n.t.Kind == core.KInt && n.t.Int > 0 {
+		// (whose elements are of a variant, a set of no one kind, as any: `Array(Option(Int))` was given `array { 'some("a") : k ∈ 0..n }`)
+		says := el != "" && (e.kindOf(el) != "" || e.isVariant(el) && !PlantRuleOfVariantsUnasked)
+		if n, ok := w.n.(lit); ok && says && n.t.Kind == core.KInt && n.t.Int > 0 {
 			var y Val
 			e.scratch(func() { y = e.ruleElement(w, integer(0).(lit)) })
 			inner(y, el, "in entry 1 of a table")
+		} else if !ok && says && e.on.no != 0 && !PlantRuleKindUnasked {
+			// A RULE IS A TABLE THOUGH NO TABLE IS MADE OF IT, and its entry at an index nobody knows is what each is: one whose length alone was read, or an entry, was of
+			// strings where numbers were claimed, or numbers where strings were, and nothing was said (claimends-2026-12-25).
+			var y Val
+			e.scratch(func() {
+				i := e.b.Fresh()
+				e.sorts[i] = "int"
+				y = e.ruleAt(w, dyn{i})
+			})
+			inner(y, el, "in an entry of a table")
 		}
 	case seg:
 		e.fitsWithin(w.b, ty, where)
 	case tab:
-		if cs := core.ProdTypes(el); len(cs) == len(w.cols) && len(cs) > 1 {
+		cs := core.ProdTypes(el)
+		if leaves := e.prog.columnsOf(el, "[]"); len(leaves) == len(w.cols) && len(leaves) > 1 && !PlantInnerSizesUnasked {
 			for i, c := range w.cols {
-				claims(c, "array "+cs[i])
+				for _, over := range leaves[i].over {
+					was := e.into(over)
+					e.ended(kind_)
+					e.on = was
+				}
+				was := e.into(leaves[i].path)
+				switch leaves[i].set {
+				case "": // the tag, whose variant is ofItsVariant's
+				case core.UnitType:
+					e.ended(kind_)
+				default:
+					claims(c, "array "+leaves[i].set)
+				}
+				e.on = was
 			}
 		} else if flat := !slices.ContainsFunc(cs, func(c string) bool {
 			_, sum := e.prog.variant(c)
@@ -63,15 +102,72 @@ func (e *ev) fitsWithin(v Val, ty, where string) {
 		if isMap {
 			claims(w.v, ty)
 		}
+	case dyn: // of a kind the evaluator knows, and what is in it the typing
+		if (isMap || el != "") && !PlantKindLeftUnasked {
+			claims(w, ty)
+		}
 	case mapLit:
 		if !isMap {
 			return
 		}
+		if len(w.rows) == 0 {
+			e.nothingIn("[k]")
+			e.nothingIn("[v]")
+		}
 		for i, r := range w.rows {
+			isKey = true
 			inner(r[0], k, fmt.Sprintf("in row %d of a map", i+1))
+			isKey = false
 			inner(r[1], x, fmt.Sprintf("in row %d of a map", i+1))
 		}
 	}
+}
+
+// rowPart is one of the tables a table of rows is held as: the set of what it holds, "" of a variant's tag, the part of the row it is, and the parts it is the first of.
+type rowPart struct {
+	set, path string
+	over      []string
+}
+
+// columnsOf are the columns of rows in el, a pair's parts in turn, a record's by its labels' order and a variant's tag and slots.
+func (p *Program) columnsOf(el, path string) (out []rowPart) {
+	var over []string
+	var in func(ty, path string)
+	in = func(ty, path string) {
+		ty = p.denotes(asTable(ty))
+		if v, ok := p.variant(ty); ok {
+			out, over = append(out, rowPart{"", path, append(over, path)}), nil
+			for j, s := range v.slots {
+				if v.unit[j] {
+					s = core.UnitType
+				}
+				at := path
+				if len(v.of[j]) > 0 {
+					at += "'" + v.of[j][0].name
+				}
+				in(s, at)
+			}
+			return
+		}
+		if core.IsRecord(ty) {
+			over = append(over, path)
+			ls, ts := core.RecordFields(ty)
+			for i, l := range ls {
+				in(ts[i], path+"."+l)
+			}
+			return
+		}
+		if cs := core.ProdTypes(ty); len(cs) > 0 {
+			over = append(over, path)
+			for i, c := range cs {
+				in(c, fmt.Sprintf("%s.%d", path, i+1))
+			}
+			return
+		}
+		out, over = append(out, rowPart{ty, path, over}), nil
+	}
+	in(el, path)
+	return out
 }
 
 // ofSize asks that a product is of as many parts as its set, and a record of its set's labels. The rest of a value's kind is asked part by part, and a part more or less
@@ -87,13 +183,27 @@ func (e *ev) ofSize(v Val, ty, where string) {
 		}
 		if cs := core.ProdTypes(ty); cs != nil && len(cs) != len(w.vs) {
 			e.refuse("%s: %s is of %d values, but %s is required here, of %d", where, e.nameOf(v), len(w.vs), core.ShowSet(ty), len(cs))
+		} else if cs != nil {
+			e.ended(kind_)
 		}
 	case rec:
 		if core.IsRecord(ty) {
 			e.labels(w, ty, "")
+			e.ended(kind_)
 		}
 	}
 }
+
+// PlantRuleOfVariantsUnasked asks nothing of the entries of a rule where the set they are said to be of is a variant's, as before (TestARulesEntriesAreOfTheirKind).
+var PlantRuleOfVariantsUnasked bool
+
+func (e *ev) isVariant(ty string) bool {
+	_, ok := e.prog.variant(e.prog.denotes(ty))
+	return ok
+}
+
+// PlantRuleKindUnasked asks nothing of the entries of a table given by a rule whose length is not known, as before (TestARulesEntriesAreOfTheirKind).
+var PlantRuleKindUnasked bool
 
 // PlantInnerSizesUnasked asks nothing of how many parts a value in a table, a map or a payload has, as before (TestAProductIsOfItsSetsSize).
 var PlantInnerSizesUnasked bool
@@ -104,16 +214,20 @@ func (e *ev) ofKind(v Val, ty, where string) {
 	if e.logic != nil || ty == "" {
 		return
 	}
-	ty = e.prog.denotes(unbuffer(ty))
+	ty = e.prog.denotes(asTable(ty))
 	if ty == core.UnitType { // held as itself or, through a host or a join, as 0
 		if k := e.sortOf(v); k != "" && k != "int" && k != "tuple" {
 			e.refuse("%s: %s is %s, but () is required here", where, e.nameOf(v), e.setOfVal(v))
+		} else if k != "" {
+			e.ended(kind_)
 		}
 		return
 	}
 	e.ofItsVariant(v, ty, where)
 	switch w := e.read(v).(type) {
 	case absent:
+		e.ended(kinds_)
+		e.ended(whole_)
 		return
 	case tup:
 		if vr, ok := e.prog.variant(ty); ok {
@@ -122,14 +236,19 @@ func (e *ev) ofKind(v Val, ty, where string) {
 					s = core.UnitType
 				}
 				if len(w.vs) == len(vr.slots)+1 && len(vr.of[j]) > 0 {
+					was := e.into("'" + vr.of[j][0].name)
 					e.ofKind(w.vs[j+1], s, where+", '"+vr.of[j][0].name)
+					e.on = was
 				}
 			}
 			return
 		}
 		if cs := core.ProdTypes(ty); cs != nil && len(cs) == len(w.vs) {
+			e.ended(kind_)
 			for i, c := range cs {
+				was := e.into(fmt.Sprintf(".%d", i+1))
 				e.ofKind(w.vs[i], c, fmt.Sprintf("%s.%d", where, i+1))
+				e.on = was
 			}
 			return
 		}
@@ -140,7 +259,9 @@ func (e *ev) ofKind(v Val, ty, where string) {
 			for i, l := range ls {
 				for j, n := range w.labels {
 					if n == l {
+						was := e.into("." + l)
 						e.ofKind(w.vs[j], ts[i], where+"."+l)
+						e.on = was
 					}
 				}
 			}
@@ -152,6 +273,7 @@ func (e *ev) ofKind(v Val, ty, where string) {
 	if ty != "any" && !ir.PlantHeaderTakesAnyObject { // a parameter whose set is not said claims nothing
 		e.hostsOwn(v, ty, where)
 	}
+	e.kindLeft(v, ty, where)
 }
 
 // rowsOneSort asks a literal map's rows that its keys are of one sort, and its values, as a literal table's entries are.

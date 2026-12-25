@@ -67,7 +67,7 @@ func TestTheSizeDialKeepsTheVerdict(t *testing.T) {
 	eval.PlantGeneralVerdict = true
 	defer func() { eval.PlantGeneralVerdict = false }()
 	_, err := compileWith("windows", "../examples/num/ledger.oro", "", "a", false, nil)
-	if err == nil || !strings.Contains(err.Error(), "a number of N in a table, a map or a cell") {
+	if err == nil || !strings.Contains(err.Error(), "a number of N in a table, a map or a cell") && !strings.Contains(err.Error(), "a value is N, but Int is required here") {
 		t.Fatalf("under the planted fault: %v", err)
 	}
 }

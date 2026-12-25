@@ -59,7 +59,7 @@ func TestADefinitionCalledOnceIsInlined(t *testing.T) {
 		out := filepath.Join(t.TempDir(), "p.ll")
 		cmd := exec.Command("go", "run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-target=windows", "-o", out, "examples/native/caret-win.oro")
 		cmd.Dir = "../.."
-		cmd.Env = witnessEnv(plant)
+		cmd.Env = append(witnessEnv(plant), planted.ReadsBy(t))
 		if b, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("%q: %v\n%s", plant, err, b)
 		}

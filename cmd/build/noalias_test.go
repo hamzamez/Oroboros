@@ -80,6 +80,7 @@ func emittedLL(t *testing.T, src string) (string, error) {
 	}
 	cmd := exec.Command("go", "run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-name", "x", "-target=windows", "-o", out, in)
 	cmd.Dir = "../.."
+	cmd.Env = append(os.Environ(), planted.ReadsBy(t))
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", &genError{string(b)}
 	}

@@ -14,14 +14,15 @@ import (
 // Builder makes a function of the IR statement by statement: the evaluator's code (spec/eval.md), where the old compiler's
 // comes of lowering a residual (lower.go).
 type Builder struct {
-	Process bool // the function is a process: a loop begun with its own big number is typed as ℤ's (typing.go)
-	tg      *emit.Target
-	l       *lowerer
-	sig     *core.Sig
-	decl    map[V]string
-	sorts   []sortClaim // that a value is of a kind (sorts.go)
-	rows    map[V][]string
-	copies  *Copies // the definitions' bodies in what it makes (copies.go)
+	Process  bool // the function is a process: a loop begun with its own big number is typed as ℤ's (typing.go)
+	tg       *emit.Target
+	l        *lowerer
+	sig      *core.Sig
+	decl     map[V]string
+	sorts    []sortClaim // that a value is of a kind (sorts.go)
+	forClaim map[V]bool  // what is read for a claim alone (reread.go)
+	rows     map[V][]string
+	copies   *Copies // the definitions' bodies in what it makes (copies.go)
 }
 
 // Refused is a construction the IR has no meaning for, raised as a panic.
@@ -166,6 +167,15 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 				f.Results[j] = r
 			}
 		}
+	}
+	if b.forClaim != nil {
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OCall && len(s.Res) == 1 {
+					s.ForClaim = b.forClaim[s.Res[0]]
+				}
+			}
+		})
 	}
 	settleZeros(tg, f, declared)
 	Canonicalize(f)

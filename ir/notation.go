@@ -19,8 +19,10 @@ type Static struct {
 	Int   *big.Int
 	Bool  bool
 	Table []*big.Int
-	Text  string
-	Kind  string // "int", "bool", "text" or "table"
+	// Truths says its entries are Booleans, 1 and 0
+	Truths bool
+	Text   string
+	Kind   string // "int", "bool", "text" or "table"
 }
 
 // notationBudget is the regions a notation's run may enter: its parse and its fold, more than a closed loop's.
@@ -28,7 +30,8 @@ const notationBudget = 1 << 20
 
 // RunRegion runs r, a region whose terminator yields the value's atoms, with nv values numbered; outside are the regions around it
 // and extra the statements placed for it elsewhere (a constant table hoisted), whose definitions what it reads from outside are.
-func RunRegion(tg *emit.Target, r *Region, nv int, outside []*Region, extra []Stmt) (out []Static, err error) {
+// The claims of kinds b has been given since the from-th are of r's values, which no typing will see: they are asked of the run (askrun.go).
+func RunRegion(tg *emit.Target, b *Builder, from int, r *Region, nv int, outside []*Region, extra []Stmt) (out []Static, err error) {
 	def := map[V]*Stmt{}
 	pi := map[V]V{}
 	var index func(r *Region)
@@ -57,7 +60,7 @@ func RunRegion(tg *emit.Target, r *Region, nv int, outside []*Region, extra []St
 			def[v] = &extra[i]
 		}
 	}
-	in := &interp{env: make([]cval, nv), quiet: true, tg: tg, budget: notationBudget}
+	in := &interp{env: make([]cval, nv), quiet: true, tg: tg, budget: notationBudget, claims: true}
 	defer func() {
 		if x := recover(); x != nil {
 			out = nil
@@ -123,11 +126,18 @@ func RunRegion(tg *emit.Target, r *Region, nv int, outside []*Region, extra []St
 		in.stmt(d)
 	}
 	free(r, value)
+	kinds := b.sorts[min(from, len(b.sorts)):]
+	for _, c := range kinds {
+		if inside[c.v] {
+			in.env[c.v].unset = true
+		}
+	}
 	ex := in.region(r)
+	in.asksKinds(kinds, inside)
 	for _, x := range ex.args {
 		switch {
 		case x.tab:
-			out = append(out, Static{Table: x.arr, Kind: "table"})
+			out = append(out, Static{Table: x.arr, Truths: x.truths, Kind: "table"})
 		case x.text:
 			out = append(out, Static{Text: x.str, Kind: "text"})
 		case x.i != nil:

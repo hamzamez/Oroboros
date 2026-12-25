@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 171 planted faults, registered so that a memo can key on the active ones.
+// 175 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":                  &PlantATextIsAView,
@@ -57,6 +57,7 @@ func init() {
 		"PlantEntryTableIsWords":             &PlantEntryTableIsWords,
 		"PlantEveryArgumentRetyped":          &PlantEveryArgumentRetyped,
 		"PlantFamilyUntyped":                 &PlantFamilyUntyped,
+		"PlantFartherHeaderWins":             &PlantFartherHeaderWins,
 		"PlantFloatUnowed":                   &PlantFloatUnowed,
 		"PlantFolderHasNoFragment":           &PlantFolderHasNoFragment,
 		"PlantFolderIsNoLayer":               &PlantFolderIsNoLayer,
@@ -76,7 +77,9 @@ func init() {
 		"PlantHandleNoState":                 &PlantHandleNoState,
 		"PlantHeldNarrow":                    &PlantHeldNarrow,
 		"PlantHostLawUnread":                 &PlantHostLawUnread,
+		"PlantIndexOfEveryFolder":            &PlantIndexOfEveryFolder,
 		"PlantIndexOldTime":                  &PlantIndexOldTime,
+		"PlantIndexesKept":                   &PlantIndexesKept,
 		"PlantInlineAsPointer":               &PlantInlineAsPointer,
 		"PlantKaratsubaFault":                &PlantKaratsubaFault,
 		"PlantKeptStructUninit":              &PlantKeptStructUninit,
@@ -143,6 +146,7 @@ func init() {
 		"PlantPureReadNoWindow":              &PlantPureReadNoWindow,
 		"PlantRangeNameOpaque":               &PlantRangeNameOpaque,
 		"PlantRawTakesNothing":               &PlantRawTakesNothing,
+		"PlantReadsUnsaid":                   &PlantReadsUnsaid,
 		"PlantRealizationCaptures":           &PlantRealizationCaptures,
 		"PlantRecipOneCorrection":            &PlantRecipOneCorrection,
 		"PlantRefByValue":                    &PlantRefByValue,

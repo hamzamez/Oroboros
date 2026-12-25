@@ -116,7 +116,8 @@ func (p *Program) provesAt(name string, sets []string) bool {
 	if p.standingAt == nil {
 		p.standingAt = map[string]bool{}
 	}
-	ok := ir.Theorem(p.Target, name, text, func() bool {
+	defer p.led.apart()()
+	ok := p.theorem(name, text, func() bool {
 		was, had := p.Sigs[name]
 		s := core.Sig{Result: "any", Unstated: true}
 		if had && was != nil {

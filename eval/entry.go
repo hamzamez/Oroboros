@@ -3,6 +3,7 @@ package eval
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -29,6 +30,7 @@ type Program struct {
 	ran        map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish
 	*core.Resolved
 	Target     *emit.Target
+	led        *ledger // the ends of the claims written (ledger.go), nil where no compile asks
 	rd         *reader
 	claimed    map[string]status
 	unfolded   map[string]string   // each set read through its names (denotes)
@@ -96,8 +98,58 @@ func byBlocks(tg *emit.Target) bool {
 	return b == "llvm" && os.Getenv("ORO_NOBLOCKS") == ""
 }
 
+// ofTheirModules is a program's headers with what a target's definition answers in its own module's sets, their names being its module's: `(CODE)` in windows/near is
+// windows/near's CODE. Read bare it was no set at all, and the claim was asked of nobody: a definition said to answer 0..9 answered 100, and one said to answer an integer a text
+// (claimends-2026-12-25). What a parameter is in was read so where it is owed (in).
+func ofTheirModules(tg *emit.Target, sigs map[string]*core.Sig) map[string]*core.Sig {
+	if PlantAnswerInNoModule {
+		return sigs
+	}
+	var out map[string]*core.Sig
+	for n, s := range sigs {
+		mod := n[:max(strings.LastIndexByte(n, '.'), 0)]
+		if s == nil || s.Unstated || mod == "" || len(tg.Defs[mod]) == 0 || !tg.IsDefinition(n) {
+			continue
+		}
+		c := *s
+		same := true
+		in := func(ty string) string {
+			r := tg.SetIn(mod, ty)
+			same = same && r == ty
+			return r
+		}
+		c.Result = in(s.Result)
+		c.Results, c.Whole = slices.Clone(s.Results), slices.Clone(s.Whole)
+		for i, ty := range c.Results {
+			c.Results[i] = in(ty)
+		}
+		for i, ty := range c.Whole {
+			c.Whole[i] = in(ty)
+		}
+		if same {
+			continue
+		}
+		if out == nil {
+			out = maps.Clone(sigs)
+		}
+		out[n] = &c
+	}
+	if out == nil {
+		return sigs
+	}
+	return out
+}
+
+// PlantAnswerInNoModule reads the set a target's definition says it answers in as the program's names are read, as before (TestADefinitionsAnswerIsInItsModulesSet).
+var PlantAnswerInNoModule bool
+
 // New is a resolved program for its target.
 func New(tg *emit.Target, p *core.Resolved) *Program {
+	if sigs := ofTheirModules(tg, p.Sigs); len(sigs) > 0 {
+		q := *p
+		q.Sigs = sigs
+		p = &q
+	}
 	return &Program{Resolved: p, Target: tg, rd: &reader{memo: map[*core.Term]Exp{}}, claimed: map[string]status{}, hostAt: map[int]string{}, staticAt: map[int]slot{}, applied: map[string]bool{}, blocks: byBlocks(tg), general: byBlocks(tg) && os.Getenv("ORO_NOGEN") == ""}
 }
 
@@ -396,6 +448,10 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 					e.nameBound(params[from], c.lam.Params[i])
 				}
 			}
+			if p.led != nil {
+				p.led.believed[name] = true
+				e.clauseKept(p.Sigs[name])
+			}
 			e.places(name, v, as)
 			lent := e.modes(name, v)
 			e.given(name, as)
@@ -412,6 +468,10 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				before = e.before(own, as)
 			}
 			v = e.apply(v, as)
+			if s := p.Sigs[name]; s != nil {
+				e.notReached(s.ResultNo)
+				e.notReached(s.EnsureNo)
+			}
 			e.answersKind(name, p.Sigs[name], as, v)
 			if sg := p.Sigs[name]; sg != nil && !e.cur.closed {
 				v = e.made(sg, v)
@@ -425,7 +485,9 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				v = e.eta(v)
 			}
 			if s := p.Sigs[name]; s != nil && s.Result == core.UnitType && !e.cur.closed {
+				was := e.asks(s.ResultNo, "")
 				e.in(v, core.UnitType, "", "") // the entry's own `()`, 1 = {()} (claim.go)
+				e.on = was
 			}
 			var back []Val
 			for i := range as {
@@ -777,6 +839,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	}
 	p := New(tg, r)
 	p.checked, p.run = checked, open
+	p.led = newLedger(p)
 	p.env, p.prefix = env, "oro"
 	p.general = p.general && general
 	p.untold = p.untoldWith(general, checked)
@@ -899,6 +962,9 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		if _, err := ir.Outline(tg, p.outlineAt(b)); err != nil {
 			return nil, nil, nil, "", err
 		}
+	}
+	if err := p.led.balance(); err != nil {
+		return nil, nil, nil, "", err
 	}
 	return f, beside, leg, strings.TrimPrefix(entry, "#"), leg.SizeRefusal(entry, tg)
 }

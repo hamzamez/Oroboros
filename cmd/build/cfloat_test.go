@@ -125,6 +125,7 @@ func TestACFunctionTakesAFloat(t *testing.T) {
 	}
 	refused("held.half(0.1)", "is declared in float(2, 24, -126, 127)")
 	refused("held.moved(record { x : 0.1, y : 1 }, 1).x", "is declared in float(2, 24, -126, 127)")
+	refused("held.moved(record { x : 16777217, y : 1 }, 1).x", "value inside its set: not proven")
 	if !planted.Due(t) {
 		return
 	}

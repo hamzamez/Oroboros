@@ -249,6 +249,10 @@ type Stmt struct {
 	// Claim is an ORequire's formula over its operands (prop.go), where it is not one truth value: the evaluator's claims. In memory only,
 	// and gone once decided.
 	Claim *Claim
+	// Answers are the ends of what a function given to the host answers, a set each (CheckCallbackResults). In memory only.
+	Answers *Ends
+	// ForClaim is of a load made for a claim of the place alone (reread.go). In memory only.
+	ForClaim bool
 	// Store is the storage of a table a build, a tabulate or an array makes,
 	// on a target that realizes the allocator by a term (ADR 0092,
 	// ir/storage.go): the value `alloc` answered, one or none. Printed

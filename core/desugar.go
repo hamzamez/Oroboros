@@ -24,6 +24,8 @@ import (
 type desugarer struct {
 	// treeOf is each definition's term's declaration tree (Form.Tree, frontend-research step 3)
 	treeOf map[*Term]Expr
+	// declOf is the declaration a definition's term is of (made)
+	declOf map[*Term]Decl
 	memo   map[Tail]*Term
 	// lifting marks each anonymous λ that carries a claim (ClaimedLamName),
 	// which placed lifts to a definition of its own (liftClaimed); roots are
@@ -152,7 +154,11 @@ func (d *desugarer) build(a Tail) *Term {
 			}
 			return &Term{Kind: KApp, Kids: []*Term{Name(RoundName), set, d.term(a.Args[1]), mode}}
 		}
-		return &Term{Kind: KApp, Kids: append([]*Term{d.term(a.Fn)}, d.terms(a.Args)...)}
+		fn := d.term(a.Fn)
+		if a.No != 0 {
+			fn = numberedName(fn.Name, a.No)
+		}
+		return &Term{Kind: KApp, Kids: append([]*Term{fn}, d.terms(a.Args)...)}
 	case *Index:
 		return &Term{Kind: KApp, Kids: []*Term{d.term(a.Table), d.term(a.At)}}
 	case *Let:
@@ -232,6 +238,9 @@ func (d *desugarer) build(a Tail) *Term {
 		}
 		return t
 	case *The:
+		if PlantBinderNumberDropped && a.No != 0 {
+			return d.term(&The{Set: a.Set, E: a.E, Name: a.Name})
+		}
 		// THE CORE'S ASCRIPTION CARRIES ITS SET AS THE CANONICAL TYPE SPELLING,
 		// the form AscribeWide writes and every consumer reads (the checker,
 		// lowering, the rung above the word). Written as a term, a program's
@@ -240,7 +249,7 @@ func (d *desugarer) build(a Tail) *Term {
 		// A SET THE DEFINITION IS GIVEN, `fn id(E) { fn(v) { x ∈ E = v; x } }` (set-aside-2026-12-12 §3): E is a variable here, a static
 		// set at each application (ADR 0213), so the ascription carries it and not a spelling; the evaluator reads the set it is.
 		if v, ok := a.Set.(*Var); ok && d.binds(v.Name) && !PlantStaticSetUnread {
-			return &Term{Kind: KApp, Kids: []*Term{Name(AscribeName), Name(v.Name), d.term(a.E)}}
+			return &Term{Kind: KApp, Kids: []*Term{numberedName(AscribeName, a.No), Name(v.Name), d.term(a.E)}}
 		}
 		// A BINDER IN A SEPARATION, or in a union, an intersection or a difference of ranges (setalg.go): x ∈ {t ∈ S : φ} = e is
 		// x ∈ S = e and φ[x/t], owed where it is written, as a call owes a parameter's (separated). Read as a type's spelling, a
@@ -251,18 +260,18 @@ func (d *desugarer) build(a Tail) *Term {
 				s = n
 			}
 			if x, base, phi, ok := separation(s); ok {
-				return App(Fn([]string{a.Name}, App(Name(RequireWhereName), Str(BinderClaim+a.Name),
-					d.term(renameExpr(phi, map[string]string{x: a.Name})), Name(a.Name))), d.term(&The{Set: base, E: a.E, Name: a.Name}))
+				return App(Fn([]string{a.Name}, App(Name(RequireWhereName), numberedStr(BinderClaim+strings.TrimPrefix(a.Name, "#"), a.No),
+					d.term(renameExpr(phi, map[string]string{x: a.Name})), Name(a.Name))), d.term(&The{Set: base, E: a.E, Name: a.Name, No: a.No}))
 			}
 			if base, claim := lifted(s, &Var{Name: a.Name}); claim != nil {
 				if PlantSeparationErased {
-					return d.term(&The{Set: base, E: a.E, Name: a.Name})
+					return d.term(&The{Set: base, E: a.E, Name: a.Name, No: a.No})
 				}
-				return App(Fn([]string{a.Name}, App(Name(RequireWhereName), Str(BinderClaim+a.Name), d.term(claim), Name(a.Name))),
-					d.term(&The{Set: base, E: a.E, Name: a.Name}))
+				return App(Fn([]string{a.Name}, App(Name(RequireWhereName), numberedStr(BinderClaim+strings.TrimPrefix(a.Name, "#"), a.No), d.term(claim), Name(a.Name))),
+					d.term(&The{Set: base, E: a.E, Name: a.Name, No: a.No}))
 			}
 			if s != a.Set {
-				return d.term(&The{Set: s, E: a.E, Name: a.Name})
+				return d.term(&The{Set: s, E: a.E, Name: a.Name, No: a.No})
 			}
 		}
 		set := d.term(a.Set)
@@ -280,24 +289,24 @@ func (d *desugarer) build(a Tail) *Term {
 		// or the program is refused. Only once it is proven is the(S; e) a set
 		// the IR may read. Trusted, `x ∈ 0..5 = 10` compiled (ownbuf-2026-10-21).
 		if _, _, isRange := IntRangeBig(ty); isRange && a.Name != "" {
-			e = &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(a.Name), Str(ty), e}}
+			e = &Term{Kind: KApp, Kids: []*Term{Name(RequireName), numberedStr(ClaimDef, a.No), Str(a.Name), Str(ty), e}}
 		} else if _, _, sum := Applied(ty); (sum || IsProd(ty)) && a.Name != "" && !strings.HasPrefix(ty, CallbackPrefix) && !PlantStructuredClaimUnowed {
 			// A TUPLE'S OR A VARIANT'S SET: the claim is its components' (setclaim.go)
-			return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), Str(ClaimDef), Str(a.Name), Str(ty), e}}
+			return &Term{Kind: KApp, Kids: []*Term{Name(RequireName), numberedStr(ClaimDef, a.No), Str(a.Name), Str(ty), e}}
 		} else if ty == "" && a.Name != "" {
 			// A SET NAMING A CONSTANT, `0..size_buf`, is canonical only once
 			// reduction has unfolded it: the reducer makes the mark then (ClaimName).
 			// Its J spelling rides along: the reducer meets the set's ends as
 			// bound terms, which print as indices.
-			e = &Term{Kind: KApp, Kids: []*Term{Name(ClaimName), Str(a.Name), d.term(a.Set), e, Str(showSetTerm(d.term(a.Set)))}}
+			e = &Term{Kind: KApp, Kids: []*Term{Name(ClaimName), numberedStr(a.Name, a.No), d.term(a.Set), e, Str(showSetTerm(d.term(a.Set)))}}
 		}
-		t := &Term{Kind: KApp, Kids: []*Term{Name(AscribeName), set, e}}
+		t := &Term{Kind: KApp, Kids: []*Term{numberedName(AscribeName, a.No), set, e}}
 		// A TABLE'S SET IS A FORMULA (ADR 0170), a binder's as a parameter's: its value is
 		// bound, and the claim on the name is the one a call owes of an argument
 		if a.Name != "" && claimsElements(ty) && !PlantBinderTableUnowed {
 			claim := App(Name(SortClaimName), Str(ty), Name(a.Name), Str("1"))
-			return App(Fn([]string{a.Name}, App(Name(RequireWhereName), Str(BinderClaim+a.Name), claim,
-				&Term{Kind: KApp, Kids: []*Term{Name(AscribeName), set, Name(a.Name)}})), e)
+			return App(Fn([]string{a.Name}, App(Name(RequireWhereName), numberedStr(BinderClaim+strings.TrimPrefix(a.Name, "#"), a.No), claim,
+				&Term{Kind: KApp, Kids: []*Term{numberedName(AscribeName, a.No), set, Name(a.Name)}})), e)
 		}
 		return t
 	case *Case:
@@ -546,7 +555,7 @@ func (d *desugarer) loop(a *Loop) *Term {
 		// loop's state, I as a λ over its variables, decided by the refinement
 		// layer: I(z⃗) at entry, kept by every `again`, assumed in the body. A
 		// mark's value is its body's, and its condition is never run.
-		t = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(LoopInvariantDef), Fn(a.Vars, d.term(a.Invariant)), t}}
+		t = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), numberedStr(LoopInvariantDef, a.No), Fn(a.Vars, d.term(a.Invariant)), t}}
 	}
 	return t
 }

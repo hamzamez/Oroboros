@@ -166,6 +166,7 @@ type inSet struct {
 	what string
 	of   bool // v is an operand of the rounding `what`, which is one rounding of the set's own elements only
 	line int32
+	end  *End // the claim's
 }
 
 func (d *doubles) fail(format string, args ...any) {
@@ -406,7 +407,7 @@ func (d *doubles) region(r *Region) {
 				d.f.claims-- // ended here, its obligation the double's own (claimsOwed)
 			}
 			if b, ok := f64Bounds(s.Claim.P.X); ok && !s.Claim.Assumed {
-				d.within = append(d.within, inSet{v: s.Args[s.Claim.P.L.I], in: b, what: core.ShowName(s.Claim.Of), line: s.Line})
+				d.within = append(d.within, inSet{v: s.Args[s.Claim.P.L.I], in: b, what: core.ShowName(s.Claim.Of), line: s.Line, end: s.Claim.End})
 			}
 		default:
 			r.Stmts = append(r.Stmts, s)
@@ -1273,6 +1274,7 @@ func (d *doubles) decide() error {
 		}
 	}
 	for _, w := range d.within {
+		w.end.done() // here or refused below
 		if x := a.get(w.v); !x.within(w.in) {
 			f := failed{w.line, fmt.Sprintf("%s's value inside its set: not proven (it is in %s)", w.what, x)}
 			if x.between(w.in) {

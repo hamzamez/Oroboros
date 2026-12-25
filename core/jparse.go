@@ -106,6 +106,7 @@ type parser struct {
 type outScope struct {
 	region string
 	call   Expr
+	holds  Expr // the set of its elements, a claim of what the call wrote
 }
 
 func (p *parser) peek() token { return p.toks[p.i] }
@@ -450,7 +451,7 @@ func (im *Imports) file(path string) *importedFile {
 	}
 	f := &importedFile{}
 	if ExactFile(filepath.Dir(path), filepath.Base(path)) {
-		if b, err := os.ReadFile(path); err == nil {
+		if b, err := ReadSource(path); err == nil {
 			ImportReads.Inc()
 			f.present = true
 			f.notations = declaredNotations(string(b))
@@ -2028,8 +2029,11 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 						bind := loc.Binds[0]
 						bind.Name = pt.Names[0]
 						call := renameExpr(o.call, map[string]string{o.region: pt.Names[0]})
-						acc = &Local{Binds: []LocalBind{bind}, Body: &Let{Binds: []LetBind{{Pat: &PVar{Name: pt.Names[1]},
-							Value: call}}, Body: body}}
+						bs := []LetBind{{Pat: &PVar{Name: pt.Names[1]}, Value: call}}
+						if o.holds != nil { // S's elements, claimed of what the host wrote
+							bs = append(bs, LetBind{Pat: &PVar{Name: "#_"}, Value: &The{Name: outName(), Set: o.holds, E: &Var{Name: pt.Names[0]}}})
+						}
+						acc = &Local{Binds: []LocalBind{bind}, Body: &Let{Binds: bs, Body: body}}
 						markLine(acc, s.line)
 						continue
 					}
@@ -3839,7 +3843,7 @@ func writesElement(t any, x string) bool {
 // left to the cell translation (outcell.go).
 func (p *parser) outTables(f Expr, args []Expr) (Expr, bool, error) {
 	at := -1
-	var sup Expr
+	var sup, holds Expr
 	for i, a := range args {
 		ap, ok := a.(*Apply)
 		if !ok || len(ap.Args) != 1 {
@@ -3868,10 +3872,14 @@ func (p *parser) outTables(f Expr, args []Expr) (Expr, bool, error) {
 			return nil, false, p.errorf("`out S` allocates S's longest element, and S's formula bounds no " +
 				"length: write len(t) <= n, len(t) < n or len(t) == n among its conjuncts")
 		}
+		if _, more := sep.Args[2].(*And); more && !PlantOutTableUnclaimed { // nothing the host wrote is known of it, but what it is declared to write
+			return nil, false, p.errorf("`out S` is given a region of S's length, and what the host writes there is not known to be in a set that says more: say the length alone, " +
+				"and ask the rest with an `if`")
+		}
 		if at >= 0 {
 			return nil, false, p.errorf("one `out` table to a call; bind the others first")
 		}
-		at, sup = i, s
+		at, sup, holds = i, s, base
 	}
 	if at < 0 {
 		return nil, false, nil
@@ -3884,13 +3892,21 @@ func (p *parser) outTables(f Expr, args []Expr) (Expr, bool, error) {
 	app := &Apply{Fn: f, Args: call}
 	body := &Let{Binds: []LetBind{{Pat: &PVar{Name: r}, Value: app}},
 		Body: &Apply{Fn: &Var{Name: "tuple"}, Args: []Expr{&Var{Name: o}, &Var{Name: r}}}}
+	if PlantOutTableUnclaimed {
+		holds = nil
+	} else { // S's elements, claimed of what the host wrote
+		body.Body.(*Apply).Args[0] = &The{Name: outName(), Set: holds, E: &Var{Name: o}}
+	}
 	loc := &Local{Binds: []LocalBind{{Name: o, Init: zero, Place: true}}, Body: body}
 	if p.outScopes == nil {
 		p.outScopes = map[*Local]outScope{}
 	}
-	p.outScopes[loc] = outScope{region: o, call: app}
+	p.outScopes[loc] = outScope{region: o, call: app, holds: holds}
 	return loc, true, nil
 }
+
+// PlantOutTableUnclaimed reads of `out set { t ∈ Array(V) : φ }` its length and nothing else, as before: V, and what more φ says, were claims asked of nobody (TestAnOutTableIsInItsSet).
+var PlantOutTableUnclaimed bool
 
 // supLen is the greatest length φ allows t: a conjunct len(t) <= e, len(t) < e
 // (e − 1) or len(t) == e, e free of t.
@@ -4343,7 +4359,7 @@ func declaredIn(path string) ([]string, bool) {
 	if v, ok := declaredMemo.Load(key); ok {
 		return v.([]string), true
 	}
-	b, err := os.ReadFile(path)
+	b, err := ReadSource(path)
 	if err != nil {
 		return nil, false
 	}

@@ -166,6 +166,7 @@ func genGo(t *testing.T, src string) (string, error) {
 	}
 	out := filepath.Join(dir, "p.go")
 	c := exec.Command("go", "run", "-tags", "tree", "../oro", "gen", "-root=../..", "-target=go", "-o", out, path)
+	c.Env = append(os.Environ(), planted.ReadsBy(t))
 	if b, err := c.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("%v: %s", err, b)
 	}

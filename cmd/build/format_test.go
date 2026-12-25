@@ -26,6 +26,7 @@ func TestAFormatIsAsked(t *testing.T) {
 		{"say(f(16777216))", "16777216"},
 		{"say(f(round(F32, 0.1)))", "0.10000000149011612"},
 		{"say(f(round(F64, -round(F32, 0.1))))", "-0.10000000149011612"},
+		{"say(f(-round(F32, 0.1)))", "-0.10000000149011612"},
 		{"{ t = array { round(F32, 0.1), 0.25 }; loop i = 0 { i < len(t) -> { say(f(t[i])); again(i + 1) }; else -> () } }", "0.10000000149011612\n0.25"},
 		{"{ var x := round(F32, 1); loop i = 0 { i < 9 -> { x := round(F32, x ÷ 3); again(i + 1) }; else -> say(f(x)) } }", "0.0000508052617078647"},
 	}
@@ -44,7 +45,7 @@ func TestAFormatIsAsked(t *testing.T) {
 	refused(near, "f's value inside its set: not proven")
 	refused("say(f(16777217))", "is declared in float(2, 24, -126, 127)")
 	refused("say(round(F32, 2^130))", "overflows float(2, 24, -126, 127)")
-	const minus = "say(-round(F64, 0.1))"
+	const minus = "say(round(F64, 0.1) + round(F64, 0.2))"
 	refused(minus, "is a number of N made from doubles and not rounded")
 	if !planted.Due(t) {
 		return
@@ -123,4 +124,80 @@ func TestARoundingNamesASet(t *testing.T) {
 		t.Errorf("PlantRoundedSetUnread: a rounding reads its set's name alone, and it prints %q", got)
 	}
 	core.PlantRoundedSetUnread = false
+}
+
+// numbersRun is a program whose f takes a double of -1000..1000 and answers another, which it prints of 0.2.
+func numbersRun(t *testing.T, target, defs string) string {
+	t.Helper()
+	return ownedRun(t, target, "use io\nuse num\nuse double\nset S = set { y ∈ F64 : -1000 <= y && y <= 1000 }\nset C = fixed(100, 0..1000)\nset M = fixed(1000, 0..1000)\nset R = record { a ∈ C, n ∈ 0..9 }\n"+
+		"fn r(x ∈ S) (num.F32) { round(num.F32, x) }\n"+defs+"\nexport fn main() { ignore(io.print_line(double.decimal(f(round(F64, 0.2))))) }\n", "")
+}
+
+// A RESULT IN A SET OF NUMBERS IS OWED at its definition (ADR 0072, 0291; the book's finding 376), as a range of integers is: a double said to be a `float`, to lie between two ends, or a number of thousandths said to be of
+// hundredths was believed. So is what is in a tuple, a record, an option and a table, written, by a rule or lent.
+func TestAResultInASetOfNumbersIsOwed(t *testing.T) {
+	planted.Beside(t)
+	const opened = "fn f(x ∈ S) (F64) { t = g(x); if len(t) > 0 { t[0] } else { 0 } }"
+	const chosen = "fn f(x ∈ S) (F64) { case g(x) { 'some(y) -> y; 'none -> 0 } }"
+	const hundredths = "fn f(x ∈ S) (F64) { round(F64, g(0.255)) }"
+	const float = "0.20000000298023224"
+	for _, c := range []struct{ right, prints, wrong string }{
+		{"fn f(x ∈ S) (num.F32) { r(x) }", float, "fn f(x ∈ S) (num.F32) { x }"},
+		{"fn f(x ∈ S) (S) { x }", "0.2", "fn f(x ∈ F64) (S) { x }"},
+		{"fn g(n ∈ 0..3) (num.F32) { n }\nfn f(x ∈ S) (F64) { g(3) }", "3", "fn g(n ∈ 0..2^30) (num.F32) { n }\nfn f(x ∈ S) (F64) { g(3) }"},
+		{"fn g(x ∈ S) (num.F32, Int) { (r(x), 1) }\nfn f(x ∈ S) (F64) { (a, _) = g(x); a }", float, "fn g(x ∈ S) (num.F32, Int) { (x, 1) }\nfn f(x ∈ S) (F64) { (a, _) = g(x); a }"},
+		{"fn g(x ∈ S) (record { a ∈ num.F32 }) { record { a : r(x) } }\nfn f(x ∈ S) (F64) { g(x).a }", float, "fn g(x ∈ S) (record { a ∈ num.F32 }) { record { a : x } }\nfn f(x ∈ S) (F64) { g(x).a }"},
+		{"fn g(x ∈ S) (Option(num.F32)) { if x > 3 { 'none } else { 'some(r(x)) } }\n" + chosen, float, "fn g(x ∈ S) (Option(num.F32)) { if x > 3 { 'none } else { 'some(x) } }\n" + chosen},
+		{"fn g(x ∈ S) (Array(num.F32)) { array { r(x), 0.5 } }\n" + opened, float, "fn g(x ∈ S) (Array(num.F32)) { array { x, 0.5 } }\n" + opened},
+		{"fn g(x ∈ S) (Array(num.F32)) { array { r(x) : k ∈ 0..4 } }\n" + opened, float, "fn g(x ∈ S) (Array(num.F32)) { array { x : k ∈ 0..4 } }\n" + opened},
+		{"fn g(b ∈ Array(num.F32) inout, x ∈ S) () { if len(b) > 0 { b[0] := r(x) } }\nfn f(x ∈ S) (F64) { var b := array { 0.5, 0.25 }; g(b, x); b[0] }", float,
+			"fn g(b ∈ Array(num.F32) inout, x ∈ S) () { if len(b) > 0 { b[0] := x } }\nfn f(x ∈ S) (F64) { var b := array { 0.5, 0.25 }; g(b, x); b[0] }"},
+		{"fn g(t ∈ Array(num.F32)) (F64) { if len(t) > 0 { t[0] } else { 0 } }\nfn f(x ∈ S) (F64) { g(array { r(x) }) }", float, "fn g(t ∈ Array(num.F32)) (F64) { if len(t) > 0 { t[0] } else { 0 } }\nfn f(x ∈ S) (F64) { g(array { x }) }"},
+		{"fn g(x ∈ M) (M) { x }\n" + hundredths, "0.255", "fn g(x ∈ M) (C) { x }\n" + hundredths},
+		{"fn g(x ∈ C) (Array(R)) { array { record { a : x, n : k } : k ∈ 0..4 } }\nfn f(x ∈ S) (F64) { t = g(0.25); if len(t) > 0 { round(F64, t[0].a) } else { 0 } }", "0.25",
+			"fn g(x ∈ M) (Array(R)) { array { record { a : x, n : k } : k ∈ 0..4 } }\nfn f(x ∈ S) (F64) { t = g(0.255); if len(t) > 0 { round(F64, t[0].a) } else { 0 } }"},
+	} {
+		if got := numbersRun(t, "go", c.right); got != c.prints {
+			t.Errorf("%s\nprints %q, want %q", c.right, got, c.prints)
+		}
+		if got := numbersRun(t, "go", c.wrong); !strings.HasPrefix(got, "refused") || !strings.Contains(got, "does not establish") && !strings.Contains(got, "value inside its set: not proven") {
+			t.Errorf("%s\nis to be refused for its claim, and here\n%s", c.wrong, got)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	const answers = "fn f(x ∈ S) (num.F32) { x }"
+	eval.PlantNumbersSayNothing = true
+	if got := numbersRun(t, "go", answers); got != "0.2" {
+		t.Errorf("PlantNumbersSayNothing: the double was believed to be a float, and here\n%s", got)
+	}
+	eval.PlantNumbersSayNothing = false
+	const element = "fn g(b ∈ Array(num.F32) inout, x ∈ S) () { if len(b) > 0 { b[0] := x } }\nfn f(x ∈ S) (F64) { var b := array { 0.5, 0.25 }; g(b, x); b[0] }"
+	eval.PlantElementOfNumbersTaken = true
+	if got := numbersRun(t, "go", element); got != "0.2" {
+		t.Errorf("PlantElementOfNumbersTaken: what is left in the table was believed to be a float, and here\n%s", got)
+	}
+	eval.PlantElementOfNumbersTaken = false
+}
+
+// A NEGATION OF A DOUBLE IS ONE, F64 and each format in it being closed under it: `-x` was refused as an exact number no representation holds.
+func TestANegationOfADoubleIsOne(t *testing.T) {
+	planted.Beside(t)
+	const minus = "fn f(x ∈ S) (num.F32) { -r(x) }"
+	for _, target := range []string{"go", "browser", "windows"} {
+		for body, want := range map[string]string{minus: "-0.20000000298023224", "fn f(x ∈ S) (F64) { z = x - x; y = round(F64, z); -y }": "0", "fn f(x ∈ S) (F64) { round(F64, -x * 3) }": "-0.6000000000000001"} {
+			if got := numbersRun(t, target, body); got != want {
+				t.Errorf("%s on %s prints %q, want %q", body, target, got, want)
+			}
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantNegationUnheld = true
+	if got := numbersRun(t, "go", minus); !strings.Contains(got, "made from doubles and not rounded") {
+		t.Errorf("PlantNegationUnheld: no representation holds it, and here\n%s", got)
+	}
+	ir.PlantNegationUnheld = false
 }

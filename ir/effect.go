@@ -1,6 +1,11 @@
 package ir
 
-import "github.com/hamzamez/oroboros/emit"
+import (
+	"slices"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+)
 
 // WHAT DOING SOMETHING DOES beside giving its results (ADR 0269, effects-research §2): a footprint, what of the memory and the world is read, written and made, and
 // the ways it may not come back. Of two in sequence, of two arms, of a loop's rounds it is the union, so one pass over a region is it, and it is one meaning that every
@@ -109,8 +114,21 @@ func (x *Effects) touches(s *Stmt, q emit.Prim, known bool) (reads, writes Place
 	if !pure {
 		rs, ws = append(rs, World), append(ws, World)
 	}
+	// WHAT A CALL ANSWERS THROUGH A CELL IT WRITES THERE, pure or not (the book's finding 377): pure is of the declaration as a program sees it, whose answer the cell's content is, and here the cell is the caller's. A struct passed `_In_` is only read.
+	for i, a := range s.Args {
+		if i >= len(q.Args) || !core.IsCell(q.Args[i]) || PlantPureWritesNoCell {
+			continue
+		}
+		rs = append(rs, x.cell(a))
+		if !slices.Contains(q.InStructs, i) {
+			ws = append(ws, x.cell(a))
+		}
+	}
 	return placesOf(rs...), placesOf(ws...)
 }
+
+// PlantPureWritesNoCell takes a pure call for one that writes nothing: what it answers through a cell is lost with it (TestAPureCallWritesItsCells).
+var PlantPureWritesNoCell bool
 
 // Region is the effect of running r.
 func (x *Effects) Region(r *Region) Effect {

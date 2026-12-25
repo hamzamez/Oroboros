@@ -127,6 +127,9 @@ func (pr *Program) saysOf(ty string) bool {
 	if lo, hi, ok := core.RangeEnds(ty); ok {
 		return lo != nil || hi != nil
 	}
+	if ofNumbers(ty) && !PlantNumbersSayNothing {
+		return true
+	}
 	if core.IsRecord(ty) {
 		_, ts := core.RecordFields(ty)
 		for _, t := range ts {
@@ -156,6 +159,9 @@ func (pr *Program) saysOf(ty string) bool {
 	}
 	return false
 }
+
+// PlantNumbersSayNothing takes a declared result of a set of numbers for no claim, as before (the book's finding 376): `fn half(x ∈ F64) (num.F32) { x }` answered a double and its header a float (TestAResultInASetOfNumbersIsOwed).
+var PlantNumbersSayNothing bool
 
 // claim decides a definition's, once.
 func (p *Program) claim(name string) status {
@@ -564,6 +570,9 @@ func holdsMany(ty string) bool {
 func (e *ev) owesSet(name string, v Val, ty string) {
 	ty = e.prog.denotes(ty)
 	if !e.prog.saysOf(ty) {
+		return
+	}
+	if e.owesPartsOfNumbers(name, e.read(v), ty) {
 		return
 	}
 	p, args, why := e.formula(func() Val { return prop{e.inSet(e.read(v), ty)} })

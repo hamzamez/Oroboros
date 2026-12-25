@@ -308,6 +308,13 @@ func insertAt(before map[loc][]Stmt) {
 func (c *relCtx) shared() func(V) bool {
 	find := c.classes()
 	is := map[V]bool{}
+	if c.f.Process && c.messagesOwn() && !(PlantBegunWithAlone && !c.w11) {
+		for _, p := range c.f.Params { // whoever began the process may have given a share, or a literal
+			if isString(c.f.Types[p]) {
+				is[find(p)] = true
+			}
+		}
+	}
 	c.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -333,6 +340,9 @@ func (c *relCtx) shared() func(V) bool {
 	}
 	return func(v V) bool { return is[find(c.rootOf(v))] }
 }
+
+// PlantBegunWithAlone takes a text a process is begun with for one no other has, a literal too (TestWhatAMessageHoldsIsGivenBack).
+var PlantBegunWithAlone bool
 
 // WHAT A STORE WRITES OVER is ended by it, in a table that owns its words, and a word read out of the table is the table's: so one that is read after its place may have been written is made its own first,
 // by a share at the read (the numerals' rule, OwnNumerals, a share where they take a copy). `s = b[1]; b[1] := other; print(s)`.

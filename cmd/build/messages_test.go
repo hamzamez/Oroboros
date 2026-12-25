@@ -103,6 +103,14 @@ fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(t
 fn p(to ∈ Address(ToMain)) () receive M { loop last = "" { receive { 'say(s) -> { send(to, 'n(size(last))); again(s) }; 'stop -> () } } }
 `, `    e = start(p(self))`, `        send(e, 'say(text(i)))
         k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "25864"},
+	{"begun with a literal", `set M = 'say(String) ∪ 'stop
+fn p(name ∈ String, to ∈ Address(ToMain)) () receive M { receive { 'say(s) -> send(to, 's(name ++ s)); 'stop -> send(to, 's(name)) } }
+`, ``, `        e = start(p(if i mod 2 == 0 { "a literal" } else { text(i) }, self))
+        send(e, if i mod 3 == 0 { 'say(text(i)) } else { 'stop })
+        g = start(p("another", self))
+        send(g, 'stop)
+        k0 = receive { 'n(x) -> x; 's(s) -> size(s) }
+        k = k0 + receive { 'n(x) -> x; 's(s) -> size(s) }`, "?"},
 }
 
 func messagesSays(t *testing.T, k int) (string, error) {
@@ -131,6 +139,7 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 		{"held for good", &ir.PlantMessageKept, []int{0, 3, 5, 9}, ""},
 		{"nobody's kept", &ir.PlantDroppedKept, []int{2, 4, 9}, ""},
 		{"no share", &ir.PlantSentUnshared, []int{7, 8}, "W11"},
+		{"begun with one of its own", &ir.PlantBegunWithAlone, []int{12}, "W11"},
 		{"one place of two parts", &ir.PlantPlaceSharedByParts, []int{6}, "exit"},
 	} {
 		for _, k := range p.cases {

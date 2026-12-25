@@ -145,7 +145,7 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		if tab, ok := c.cellOf(s.Res[0]); ok && len(s.Args) == 1 && (!PlantKeyNotMoved || c.w11) {
 			first(puts, tab)
 		}
-	case p.Kind == emit.ProcessKind && c.messagesOwn():
+	case p.Kind == emit.ProcessKind && c.messagesOwn() && !PlantMessageLent:
 		// A MESSAGE OWNS THE TEXTS IT HOLDS, and a new process what it is begun with (docs/ownership-research.md §6, step 4): what is given to one is moved there, or a share of it is (share.go), and what one is received with is the
 		// process's own, ended by the rule that ends every text. A message left where it was, `#pass`, is read by it (passed, release.go).
 		for j, a := range s.Args {

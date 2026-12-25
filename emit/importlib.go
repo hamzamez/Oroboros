@@ -128,7 +128,7 @@ func (tg *Target) CName(q Prim) string {
 	n := q.CSym
 	if mine, err := tg.libOf(q); err == nil && !PlantSymbolIsItsName {
 		for _, p := range tg.Prims.All() {
-			if p.CSym != q.CSym {
+			if p.CSym != q.CSym && !declaresItself(p, q.CSym) {
 				continue
 			}
 			if l, err := tg.libOf(p); err == nil && l != mine {
@@ -162,7 +162,7 @@ func (tg *Target) dllOf(sym string) (lib, export string, err error) {
 		return dll, name, nil
 	}
 	for _, p := range tg.Prims.All() {
-		if p.CSym != sym && !(p.CSym == "" && p.Lib != "" && importsSymbol(p.Import, sym)) {
+		if p.CSym != sym && !declaresItself(p, sym) || p.CSym == sym && tg.CName(p) != sym { // the other DLL's says so in its symbol
 			continue
 		}
 		l, err := tg.libOf(p)
@@ -181,6 +181,11 @@ func (tg *Target) dllOf(sym string) (lib, export string, err error) {
 }
 
 // importsSymbol says that a template's `import` declares sym as a DLL's.
+// declaresItself says p's `import` declares the symbol and its `lib` is the symbol's DLL, as the target's own cosine does ucrtbase's.
+func declaresItself(p Prim, sym string) bool {
+	return p.CSym == "" && p.Lib != "" && strings.Contains(p.Import, "@"+sym) && importsSymbol(p.Import, sym)
+}
+
 func importsSymbol(text, sym string) bool {
 	for _, m := range declareRe.FindAllStringSubmatch(text, -1) {
 		if m[1] == sym {

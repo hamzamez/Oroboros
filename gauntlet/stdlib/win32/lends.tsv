@@ -93,6 +93,7 @@ clusapi.AddClusterResourceDependencyEx	lpszReason	lends	P: the cluster, by RPC	h
 clusapi.AddClusterResourceNodeEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.AddClusterStorageNode	lpszClusterStorageNodeDescription,lpszClusterStorageNodeLocation,lpszNodeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.AddCrossClusterGroupSetDependency	lpRemoteClusterName,lpRemoteGroupSetName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.BackupClusterDatabase	lpszPathName	lends	page: does nothing since Windows Server 2008, and answers that it is not implemented	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-backupclusterdatabase
 clusapi.ChangeClusterResourceGroupEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterAddGroupToAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterAddGroupToGroupSetWithDomainsEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -102,6 +103,7 @@ clusapi.ClusterControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	http
 clusapi.ClusterCreateAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterGroupControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterGroupControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterGroupOpenEnumEx	lpszProperties,lpszRoProperties	lends	page: the whole enumeration is gathered by one RPC, and its handle contains all it needs	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-clustergroupopenenumex
 clusapi.ClusterGroupSetControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterGroupSetControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterNetInterfaceControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -111,11 +113,13 @@ clusapi.ClusterNetworkControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by R
 clusapi.ClusterNodeControl	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterNodeControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterNodeReplacement	lpszNodeNameCurrent,lpszNodeNameNew	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegBatchAddCommand	lpData,wzName	silent	the batch is run by ClusterRegCloseBatch, later, and the page does not say what is given is copied	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-clusterregbatchaddcommand
 clusapi.ClusterRegDeleteKey	lpszSubKey	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterRegDeleteKeyEx	lpSubKey,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterRegDeleteValue	lpszValueName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterRegDeleteValueEx	lpszReason,lpszValueName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterRegQueryValue	lpszValueName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterRegReadBatchAddCommand	wzSubkeyName,wzValueName	silent	the batch is run later, and the page does not say the names are copied	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-clusterregreadbatchaddcommand
 clusapi.ClusterRegSetKeySecurityEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterRemoveAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterRemoveGroupFromAffinityRule	ruleName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -124,12 +128,16 @@ clusapi.ClusterResourceControl	lpInBuffer	lends	P: the cluster, by RPC	https://l
 clusapi.ClusterResourceControlAsUser	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterResourceControlAsUserEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterResourceControlEx	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.ClusterResourceOpenEnumEx	lpszProperties,lpszRoProperties	silent	ClusterGroupOpenEnumEx's page says its handle contains all it needs, and this one's does not	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-clusterresourceopenenumex
 clusapi.ClusterResourceTypeControl	lpInBuffer,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterResourceTypeControlAsUser	lpInBuffer,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterResourceTypeControlAsUserEx	lpInBuffer,lpszReason,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterResourceTypeControlEx	lpInBuffer,lpszReason,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterSetAccountAccess	szAccountSID	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.ClusterSharedVolumeSetSnapshotState	lpszVolumeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.CreateClusterNotifyPortV2	Filters	silent	the port keeps the filters, and the page does not say they are copied	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-createclusternotifyportv2
+clusapi.CreateClusterResource	lpszResourceName	silent	page: does not say; its example frees the name and only answers the handle	https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mscs/creating-physical-disk-resources
+clusapi.CreateClusterResource	lpszResourceType	silent	page: does not say; its example frees the name and only answers the handle	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-createclusterresource
 clusapi.CreateClusterResourceType	lpszDisplayName,lpszResourceTypeDll,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.CreateClusterResourceTypeEx	lpszDisplayName,lpszReason,lpszResourceTypeDll,lpszResourceTypeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.DeleteClusterGroupEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -141,6 +149,9 @@ clusapi.DestroyClusterGroupEx	lpszReason	lends	P: the cluster, by RPC	https://le
 clusapi.EvictClusterNodeEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.FailClusterResourceEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.GetClusterNetInterface	lpszNetworkName,lpszNodeName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.GetNodeCloudTypeDW	ppszNodeName	silent	it has no page	-
+clusapi.GetNodeClusterState	lpszNodeName	lends	C: looks up	-
+clusapi.IsFileOnClusterSharedVolume	lpszPathName	lends	C: looks up	-
 clusapi.MoveClusterGroupEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.MoveClusterGroupEx2	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.OfflineClusterGroupEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -151,7 +162,9 @@ clusapi.OnlineClusterGroupEx	lpInBuffer	lends	P: the cluster, by RPC	https://lea
 clusapi.OnlineClusterGroupEx2	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.OnlineClusterResourceEx	lpInBuffer	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.OnlineClusterResourceEx2	lpInBuffer,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.OpenCluster	lpszClusterName	lends	page: its example frees the name and then opens a resource and a node by the handle	https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mscs/using-object-handles
 clusapi.PauseClusterNodeEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RegisterClusterResourceTypeNotifyV2	resTypeName	silent	the port keeps what to tell of, and the page does not say the name is copied	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-registerclusterresourcetypenotifyv2
 clusapi.RemoveClusterGroupDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.RemoveClusterGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.RemoveClusterGroupToGroupSetDependencyEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -160,6 +173,7 @@ clusapi.RemoveClusterResourceNodeEx	lpszReason	lends	P: the cluster, by RPC	http
 clusapi.RemoveClusterStorageNode	lpszClusterStorageEnclosureName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.RemoveCrossClusterGroupSetDependency	lpRemoteClusterName,lpRemoteGroupSetName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.RestartClusterResourceEx	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
+clusapi.RestoreClusterDatabase	lpszPathName,lpszQuorumDriveLetter	lends	page: does nothing since Windows Server 2008, and answers that it is not implemented	https://learn.microsoft.com/en-us/windows/win32/api/clusapi/nf-clusapi-restoreclusterdatabase
 clusapi.ResumeClusterNodeEx2	lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.SetClusterGroupName	lpszGroupName	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
 clusapi.SetClusterGroupNameEx	lpszGroupName,lpszReason	lends	P: the cluster, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp/ba4117c0-530e-4e70-a085-4b4cf5bbf193
@@ -259,6 +273,8 @@ dsparse.DsMakeSpnA	InstanceName,Referrer,ServiceClass,ServiceName	lends	A	https:
 dsparse.DsQuoteRdnValueA	psUnquotedRdnValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsparse.DsUnquoteRdnValueA	psQuotedRdnValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 errhandlingapi.FatalAppExitA	lpMessageText	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+esent.JetCreateInstanceA	szInstanceName	silent	the page does not say the name is copied, and esent is not among the DLLs of rule A	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetcreateinstance-function
+esent.JetDetachDatabaseA	szFilename	silent	the page does not say the name is copied, and esent is not among the DLLs of rule A	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetdetachdatabase-function
 esent.JetGetColumnInfoA	pColumnNameOrId,szTableName	lends	C: looks up	-
 esent.JetGetDatabaseFileInfoA	szDatabaseName	lends	C: looks up	-
 esent.JetGetIndexInfoA	szIndexName,szTableName	lends	C: looks up	-
@@ -710,17 +726,33 @@ ras.RasSetCredentialsA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/w
 ras.RasSetCustomAuthDataA	pszEntry,pszPhonebook	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ras.RasSetEntryDialParamsA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ras.RasValidateEntryNameA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+resapi.ClusRemoveClusterHealthFault	id	silent	its page says TBD	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-clusremoveclusterhealthfault
+resapi.ClusterClearBackupStateForSharedVolume	lpszVolumePathName	lends	P: the state of the cluster's shared volume	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-clusterclearbackupstateforsharedvolume
 resapi.ClusterIsPathOnSharedVolume	lpszPathName	lends	C: makes a path or reads one	-
 resapi.ResUtilCreateDirectoryTree	pszPath	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
+resapi.ResUtilFindBinaryProperty	pPropertyList,pszPropertyName	lends	page: what it answers is a copy of the data in the list	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilfindbinaryproperty
 resapi.ResUtilFindDwordProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
+resapi.ResUtilFindExpandSzProperty	pPropertyList,pszPropertyName	lends	page: what it answers is a copy of the data in the list	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilfindexpandszproperty
+resapi.ResUtilFindExpandedSzProperty	pPropertyList,pszPropertyName	lends	page: what it answers is a copy of the data in the list	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilfindexpandedszproperty
 resapi.ResUtilFindFileTimeProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
 resapi.ResUtilFindLongProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
+resapi.ResUtilFindSzProperty	pPropertyList,pszPropertyName	lends	page: what it answers is a copy of the data in the list	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilfindszproperty
 resapi.ResUtilFindULargeIntegerProperty	pPropertyList,pszPropertyName	lends	C: looks up	-
 resapi.ResUtilGetDwordValue	pszValueName	lends	C: looks up	-
 resapi.ResUtilGetQwordValue	pszValueName	lends	C: looks up	-
 resapi.ResUtilIsPathValid	pszPath	lends	C: makes a path or reads one	-
 resapi.ResUtilResourceTypesEqual	lpszResourceTypeName	lends	C: looks up	-
+resapi.ResUtilSetBinaryValue	pbNewValue,pszValueName	lends	P: the cluster database	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilsetbinaryvalue
+resapi.ResUtilSetExpandSzValue	pszNewValue,pszValueName	lends	P: the cluster database	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilsetexpandszvalue
+resapi.ResUtilSetMultiSzValue	pszNewValue,pszValueName	lends	P: the cluster database	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilsetmultiszvalue
+resapi.ResUtilSetPrivatePropertyList	pInPropertyList	lends	P: the cluster database	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilsetprivatepropertylist
+resapi.ResUtilSetQwordValue	pszValueName	silent	its page says TBD	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilsetqwordvalue
+resapi.ResUtilSetSzValue	pszNewValue,pszValueName	lends	P: the cluster database	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilsetszvalue
+resapi.ResUtilSetValueEx	valueData,valueName	lends	P: the cluster database	https://learn.microsoft.com/en-us/windows/win32/api/resapi/nf-resapi-resutilsetvalueex
+resapi.ResUtilStopResourceService	pszServiceName	lends	P: the service control manager, by RPC	https://learn.microsoft.com/en-us/windows/win32/services/service-control-manager
 resapi.ResUtilVerifyPrivatePropertyList	pInPropertyList	lends	C: looks up	-
+resapi.ResUtilVerifyResourceService	pszServiceName	lends	C: looks up	-
+resapi.ResUtilsDeleteKeyTree	keyName	silent	it has no page	-
 richedit.CreateWindowExA	t	before	claimed by hand before this file, its reason not looked for again	-
 richedit.SendMessageA	s	before	claimed by hand before this file, its reason not looked for again	-
 rpcdce.RpcBindingFromStringBindingA	StringBinding	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1004,6 +1036,7 @@ usp10.ScriptXtoCP	piAdvance,psa,psva,pwLogClust	lends	C: breaks and shapes a tex
 uxtheme.GetThemeDocumentationProperty	pszPropertyName,pszThemeName	lends	C: looks up	-
 uxtheme.GetThemeTextExtent	pszText	lends	C: measures	-
 uxtheme.SetWindowTheme	pszSubAppName,pszSubIdList	silent	the window keeps the names for its next themes	https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-setwindowtheme
+webservices.WsReadXmlBufferFromBytes	bytes	lends	page: parses the entire contents and stores it into the XML buffer, allocated from the heap	https://learn.microsoft.com/en-us/windows/win32/api/webservices/nf-webservices-wsreadxmlbufferfrombytes
 webservices.WsVerifyXmlNCName	ncNameChars	lends	C: converts a text	-
 winbase.AccessCheckAndAuditAlarmA	ObjectName,ObjectTypeName,SubsystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.AddAtomA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1123,33 +1156,54 @@ wincred.CredUIPromptForCredentialsA	pszTargetName	lends	A	https://learn.microsof
 wincred.CredUnprotectA	pszProtectedCredentials	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CertAddEncodedCRLToStore	pbCrlEncoded	lends	page: copies the CRL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddencodedcrltostore
 wincrypt.CertAddEncodedCTLToStore	pbCtlEncoded	lends	page: copies the CTL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddencodedctltostore
+wincrypt.CertAddEncodedCertificateToSystemStoreA	pbCertEncoded	lends	page: calls CertAddEncodedCertificateToStore, which copies it, and closes the store before it returns	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddencodedcertificatetosystemstorea
 wincrypt.CertAddEncodedCertificateToSystemStoreA	szCertStoreName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CertAddEnhancedKeyUsageIdentifier	pszUsageIdentifier	silent	it adds the text to the certificate's property, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddenhancedkeyusageidentifier
+wincrypt.CertAddSerializedElementToStore	pbElement	silent	the page says it copies where no store is given, and does not say it of a store	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certaddserializedelementtostore
 wincrypt.CertCreateCRLContext	pbCrlEncoded	lends	page: copies the encoded CRL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certcreatecrlcontext
 wincrypt.CertCreateCTLContext	pbCtlEncoded	lends	page: copies the encoded CTL	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certcreatectlcontext
 wincrypt.CertIsWeakHash	pwszCNGHashAlgid,pwszFileName	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CertOIDToAlgId	pszObjId	lends	C: converts a text	-
+wincrypt.CertOpenStore	lpszStoreProvider	silent	it answers a store, and the page does not say the name of its provider is copied	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certopenstore
 wincrypt.CertOpenSystemStoreA	szSubsystemProtocol	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CertRemoveEnhancedKeyUsageIdentifier	pszUsageIdentifier	silent	it changes the certificate's property, and the page does not say what is kept	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certremoveenhancedkeyusageidentifier
 wincrypt.CertStrToNameA	pszX500	silent	on an error it answers an address in the text	-
 wincrypt.CryptAcquireContextA	szContainer,szProvider	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CryptBinaryToStringA	pbBinary	lends	C: converts a text	-
+wincrypt.CryptCreateKeyIdentifierFromCSP	pPubKeyStruc,pszPubKeyOID	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptDecodeMessage	pbEncodedBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptDecodeObject	lpszStructType	lends	C: names the structure	-
 wincrypt.CryptDecodeObject	pbEncoded	keeps until the decoded structure is given back	with CRYPT_DECODE_NOCOPY_FLAG what is decoded points into it	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptdecodeobject
 wincrypt.CryptDecodeObjectEx	lpszStructType	lends	C: names the structure	-
 wincrypt.CryptDecodeObjectEx	pbEncoded	keeps until the decoded structure is given back	with CRYPT_DECODE_NOCOPY_FLAG what is decoded points into it	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptdecodeobjectex
+wincrypt.CryptExportPKCS8	pszPrivateKeyObjId	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptExportPublicKeyInfoEx	pszPublicKeyObjId	silent	the CERT_PUBLIC_KEY_INFO it answers names its algorithm by an address, whose is not said	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptexportpublickeyinfoex
+wincrypt.CryptExportPublicKeyInfoFromBCryptKeyHandle	pszPublicKeyObjId	silent	the CERT_PUBLIC_KEY_INFO it answers names its algorithm by an address, whose is not said	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptexportpublickeyinfofrombcryptkeyhandle
 wincrypt.CryptFormatObject	lpszStructType,pbEncoded	lends	C: converts a text	-
+wincrypt.CryptGetAsyncParam	pszParamOid	silent	the page says that it sets a parameter, and its name that it gets one	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptgetasyncparam
+wincrypt.CryptGetMessageCertificates	pbSignedBlob	silent	it answers a store opened on the message, and the page does not say the message is copied	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptgetmessagecertificates
 wincrypt.CryptGetMessageSignerCount	pbSignedBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptGetOIDFunctionValue	pszFuncName,pszOID,pwszValueName	lends	C: looks up	-
 wincrypt.CryptHashCertificate	pbEncoded	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptHashCertificate2	pbEncoded,pwszCNGHashAlgid	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptHashData	pbData	lends	page: its example gives one buffer again and again, overwritten between	https://learn.microsoft.com/en-us/windows/win32/seccrypto/example-c-program--creating-an-md-5-hash-from-file-content
 wincrypt.CryptHashToBeSigned	pbEncoded	lends	C: signs, checks, hashes or ciphers into a buffer	-
+wincrypt.CryptImportKey	pbData	lends	page: its example frees the key BLOB and then decrypts with the key	https://learn.microsoft.com/en-us/windows/win32/seccrypto/example-c-program-decrypting-a-file
+wincrypt.CryptInitOIDFunctionSet	pszFuncName	silent	it makes a set of that name in the process, and the page does not say the name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptinitoidfunctionset
 wincrypt.CryptMsgUpdate	pbData	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-cryptmsgupdate
+wincrypt.CryptRegisterDefaultOIDFunction	pszFuncName,pwszDll	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
+wincrypt.CryptRegisterOIDFunction	pszFuncName,pszOID,pszOverrideFuncName,pwszDll	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
+wincrypt.CryptSetOIDFunctionValue	pbValueData,pszFuncName,pszOID,pwszValueName	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
 wincrypt.CryptSetProviderA	pszProvName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CryptSetProviderExA	pszProvName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CryptSignHashA	szDescription	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincrypt.CryptStringToBinaryA	pszString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.CryptUnregisterDefaultOIDFunction	pszFuncName,pwszDll	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
+wincrypt.CryptUnregisterOIDFunction	pszFuncName,pszOID	lends	P: the registry	https://learn.microsoft.com/en-us/windows/win32/seccrypto/registering-the-new-functionality
 wincrypt.CryptVerifyMessageSignatureWithKey	pbSignedBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptVerifySignatureA	pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
 wincrypt.CryptVerifySignatureA	szDescription	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincrypt.FindCertsByIssuer	pbEncodedIssuerName,pwszPurpose	silent	it has no page, and the chains it answers hold addresses	-
 winddi.EngMultiByteToUnicodeN	MultiByteString	lends	C: converts a text	-
 winddi.EngMultiByteToWideChar	MultiByteString	lends	C: converts a text	-
 winddi.EngUnicodeToMultiByteN	UnicodeString	lends	C: converts a text	-
@@ -1164,38 +1218,74 @@ winevt.EvtArchiveExportedLog	LogFilePath	lends	P: the event log's service	https:
 winevt.EvtClearLog	ChannelPath,TargetFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
 winevt.EvtExportLog	Path,Query,TargetFilePath	lends	P: the event log's service	https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging
 wingdi.AddFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.AddFontResourceExW	name	silent	a private font is the process's, and the page does not say its file's name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-addfontresourceexw
+wingdi.AnimatePalette	ppe	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-animatepalette
 wingdi.CheckColorsInGamut	lpRGBTriple	lends	C: measures	-
 wingdi.CopyEnhMetaFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CopyEnhMetaFileW	lpFileName	silent	it answers a metafile of that file, and the page does not say the name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-copyenhmetafilew
 wingdi.CopyMetaFileA	a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.CreateBitmap	lpBits	silent	the page does not say the bits are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createbitmap
 wingdi.CreateDCA	pszPort,pwszDevice,pwszDriver	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateDCW	pszPort,pwszDevice,pwszDriver	silent	the device context may use the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createdcw
 wingdi.CreateEnhMetaFileA	lpDesc,lpFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateEnhMetaFileW	lpDesc,lpFilename	silent	the device context may use the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createenhmetafilew
 wingdi.CreateFontA	pszFaceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateFontW	pszFaceName	silent	the font has the name after it answers, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createfontw
 wingdi.CreateICA	pszDevice,pszDriver,pszPort	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateICW	pszDevice,pszDriver,pszPort	silent	the device context may use the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createicw
 wingdi.CreateMetaFileA	pszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateMetaFileW	pszFile	silent	the device context may use the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createmetafilew
 wingdi.CreatePalette	plpal	silent	the page does not say the entries are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createpalette
+wingdi.CreatePolygonRgn	pptl	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createpolygonrgn
 wingdi.CreateScalableFontResourceA	lpszFile,lpszFont,lpszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.CreateScalableFontResourceW	lpszFile,lpszFont,lpszPath	lends	P: a font resource file, into which the name of the font is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createscalablefontresourcew
+wingdi.DrawEscape	lpIn	silent	the data goes to the display driver as it is, and the page does not say what the driver keeps	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-drawescape
+wingdi.Escape	pvIn	silent	the page says it is synchronous, and not what the driver keeps	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-escape
+wingdi.ExtCreatePen	pstyle	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-extcreatepen
+wingdi.ExtCreateRegion	lpData	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-extcreateregion
+wingdi.ExtEscape	lpInData	silent	the page says the driver caches the data of some escapes, and not that it copies it	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-extescape
+wingdi.ExtTextOutA	lpDx	silent	the page says that its calls are gathered in the process, and not that what they are given is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-exttextouta
 wingdi.ExtTextOutA	lpString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.ExtTextOutW	lpDx,lpString	silent	the page says that its calls are gathered in the process, and not that what they are given is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-exttextoutw
 wingdi.GetCharABCWidthsI	pgi	lends	C: measures	-
 wingdi.GetCharWidthI	pgi	lends	C: measures	-
 wingdi.GetEnhMetaFileA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.GetEnhMetaFileW	lpName	silent	it answers a metafile of that file, and the page does not say the name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-getenhmetafilew
 wingdi.GetGlyphIndicesA	lpstr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wingdi.GetGlyphIndicesW	lpstr	lends	C: measures	-
 wingdi.GetMetaFileA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.GetMetaFileW	lpName	silent	it answers a metafile of that file, and the page does not say the name is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-getmetafilew
 wingdi.GetTextExtentExPointI	lpwszString	lends	C: measures	-
 wingdi.GetTextExtentExPointW	lpszString	lends	C: measures	-
 wingdi.GetTextExtentPoint32A	s	before	claimed by hand before this file, its reason not looked for again	-
 wingdi.GetTextExtentPoint32W	lpString	lends	C: measures	-
 wingdi.GetTextExtentPointI	pgiIn	lends	C: measures	-
 wingdi.GetTextExtentPointW	lpString	lends	C: measures	-
+wingdi.PlgBlt	lpPoint	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
+wingdi.PolyBezier	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
+wingdi.PolyBezierTo	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
+wingdi.PolyDraw	aj,apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
 wingdi.Polygon	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
+wingdi.Polyline	apt	lends	page: its example writes over the points between two calls with nothing between that flushes	https://learn.microsoft.com/en-us/windows/win32/gdi/defining-the-clipping-region
+wingdi.PolylineTo	apt	silent	GDI may gather calls and draw later; the pages do not say the points are copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
 wingdi.RemoveFontResourceExA	name	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.RemoveFontResourceExW	name	silent	a private font is the process's, and the page does not say where the fonts are listed	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-removefontresourceexw
+wingdi.RemoveFontResourceW	lpFileName	lends	P: the system's font table	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-removefontresourcew
+wingdi.SetDIBColorTable	prgbq	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setdibcolortable
 wingdi.SetDIBits	lpBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
 wingdi.SetDIBitsToDevice	lpvBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
+wingdi.SetDeviceGammaRamp	lpRamp	lends	P: the display adapter, whose hardware has the ramp	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setdevicegammaramp
+wingdi.SetEnhMetaFileBits	pb	silent	a memory-based metafile made from the data, and the page does not say the data is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setenhmetafilebits
 wingdi.SetICMProfileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.SetICMProfileW	lpFileName	silent	the device context may use the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-seticmprofilew
+wingdi.SetMetaFileBitsEx	lpData	silent	a memory-based metafile made from the data, and the page does not say the data is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setmetafilebitsex
+wingdi.SetPaletteEntries	pPalEntries	silent	what it leaves is in a GDI object, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setpaletteentries
+wingdi.SetWinMetaFileBits	lpMeta16Data	lends	page: converts the metafile to the enhanced format and stores the new one	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setwinmetafilebits
 wingdi.StretchDIBits	lpBits	lends	G	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdisetbatchlimit
 wingdi.TextOutA	s	before	claimed by hand before this file, its reason not looked for again	-
+wingdi.TextOutW	lpString	silent	GDI may gather calls and draw later; the pages do not say the text is copied	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-gdiflush
 wingdi.UpdateICMRegKeyA	lpszCMID,lpszFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wingdi.UpdateICMRegKeyW	lpszCMID,lpszFileName	lends	P: the color profiles installed in the system	https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-updateicmregkeyw
 winhttp.WinHttpAddRequestHeaders	lpszHeaders	lends	page: copies the headers	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpaddrequestheaders
 winhttp.WinHttpConnect	pswzServerName	silent	the handle needs the name later, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpconnect
 winhttp.WinHttpQueryHeaders	pwszName	lends	C: looks up	-

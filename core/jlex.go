@@ -337,7 +337,8 @@ func lexBlock(src string, i, line int) (token, int, error) {
 		t.text, t.first, t.indent = strings.Join(lines, "\n"), line+1, indent
 		return t, after, nil
 	}
-	t.text, t.indent = raw, ^col // its first line's alone, said by its complement
+	// a line ends in \n whatever the file's ends are, here as above: a notation that reads lines gave another value where the file was checked out on Windows (the raylib session's 14; Go drops a raw string's returns too)
+	t.text, t.indent = strings.ReplaceAll(raw, "\r\n", "\n"), ^col // its first line's alone, said by its complement
 	return t, after, nil
 }
 

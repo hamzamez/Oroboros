@@ -3008,6 +3008,14 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 // TestTheRepairsGuardCatchesAWrongRepair sets it.
 var PlantFragment func(path, src string) string
 
+// hostsNumber is what a declaration writes for C's `double` or `float` where it wrote a set of numbers, which is none (the raylib session's GetTime, 2026-12-25).
+func (tg *Target) hostsNumber(set, then string) string {
+	if h := tg.Types[set]; h != "double" && h != "float" {
+		return ""
+	}
+	return ": C's numbers with a point are the host's, `llvm.double` and `llvm.float`, NaN and the infinities among them (ADR 0291)" + then
+}
+
 // CType is the C type a set is (ADR 0094, llvm.md §6a): its LLVM type and how a
 // value crosses, "trunc" for a narrow integer, "cstr" for a C string, "" as it
 // is, and whether a narrow integer is signed. Over C's integer types the map
@@ -3174,7 +3182,7 @@ func (tg *Target) cPrototypes() error {
 					}
 				case CParam:
 					if _, cross, _, ok := tg.CType(q.Args[c.I]); !ok {
-						return fmt.Errorf("%s: argument %s's set %s is no C type (ADR 0094)", core.ShowName(n), q.Names[c.I], core.ShowSet(q.Args[c.I]))
+						return fmt.Errorf("%s: argument %s's set %s is no C type (ADR 0094)%s", core.ShowName(n), q.Names[c.I], core.ShowSet(q.Args[c.I]), tg.hostsNumber(q.Args[c.I], ""))
 					} else if cross == "cstr" && !hasConjunct(q.Where, "nulfree", q.Names[c.I]) && !PlantCStringFault {
 						return fmt.Errorf("%s: %s is a C string, so it needs `where nulfree(%s)` (ADR 0091)", core.ShowName(n), q.Names[c.I], q.Names[c.I])
 					}
@@ -3217,7 +3225,7 @@ func (tg *Target) cPrototypes() error {
 		tg.SetPrim(n, q)
 		if q.Result != "" && q.Kind != "stmt" {
 			if ll, cross, _, ok := tg.CType(q.Result); !ok || cross == "cstr" || ll == "void" && q.Result != "empty" {
-				return fmt.Errorf("%s: its result's set %s is no C type it can return (ADR 0094)", core.ShowName(n), core.ShowSet(q.Result))
+				return fmt.Errorf("%s: its result's set %s is no C type it can return (ADR 0094)%s", core.ShowName(n), core.ShowSet(q.Result), tg.hostsNumber(q.Result, ", and `num.of_double` reads a number out of it"))
 			}
 		}
 	}

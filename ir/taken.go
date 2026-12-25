@@ -42,6 +42,9 @@ var PlantTakenOfAnother bool
 // PlantTakenWhenKept lets a call that may keep what was given have it before it is taken (TestWhatACallTakes).
 var PlantTakenWhenKept bool
 
+// PlantTakenPartKept asks of what was given alone whether a call may keep it, and not of a part of it (TestWhatACallTakes).
+var PlantTakenPartKept bool
+
 // PlantTakenPart reads what is made of what was taken (TestWhatACallTakes).
 var PlantTakenPart bool
 
@@ -463,10 +466,17 @@ func (t *takenCtx) step(h lockState) error {
 		for i, a := range s.Args {
 			if p.Takes[i] && h.is[a] {
 				next.taken = callText(s)
-			} else if h.is[a] && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !PlantTakenWhenKept {
+			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !PlantTakenWhenKept {
 				// {p ↦ _} is the whole of it: what a host may hold a part of is not the function's to give up
-				return fmt.Errorf("what %s gives is given to %s, which may keep a part of it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0261)",
-					t.by, callText(s), core.Spell(paramName(p, i)))
+				what := "what"
+				if d := t.w.def[a]; d != nil && d.Op == OFn {
+					return fmt.Errorf("what %s gives is read by a function that %s keeps, which may run after it is given up: read it before, and let the function have what was read (ADR 0261)", t.by, callText(s))
+				}
+				if !h.is[a] {
+					what = "a part of what"
+				}
+				return fmt.Errorf("%s %s gives is given to %s, which may keep a part of it, its declaration not saying `ensure %s' ↦ _`: it could not then be given up (ADR 0261)",
+					what, t.by, callText(s), core.Spell(paramName(p, i)))
 			}
 		}
 		t.makes(s, h, &next)
@@ -479,9 +489,6 @@ func (t *takenCtx) step(h lockState) error {
 			if reads {
 				if err := t.after(h, "read"); err != nil {
 					return err
-				}
-				if s.Op == OFn && KeptFns(t.tg, t.f)[s.Res[0]] && !PlantTakenUnderKept {
-					return fmt.Errorf("what %s gives is read by a function the host keeps, which may run after it is given up: read it before, and let the function have what was read (ADR 0261)", t.by)
 				}
 				for _, v := range s.Res {
 					next.part[v] = true
@@ -595,6 +602,3 @@ func (t *takenCtx) leave(h lockState) error {
 	t.ask(next)
 	return nil
 }
-
-// PlantTakenUnderKept lets a function the host keeps read what is given up after the call, as before (TestWhatACallTakes).
-var PlantTakenUnderKept bool

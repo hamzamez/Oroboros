@@ -794,7 +794,7 @@ func init() {
 		"PlantTakenIsRead":                  &PlantTakenIsRead,
 		"PlantTakenOfAnother":               &PlantTakenOfAnother,
 		"PlantTakenPart":                    &PlantTakenPart,
-		"PlantTakenUnderKept":               &PlantTakenUnderKept,
+		"PlantTakenPartKept":                &PlantTakenPartKept,
 		"PlantTakenWhenKept":                &PlantTakenWhenKept,
 		"PlantTangentAbove":                 &PlantTangentAbove,
 		"PlantTargetKept":                   &PlantTargetKept,

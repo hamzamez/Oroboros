@@ -1746,7 +1746,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/floats/no-quad.oro -->
 ```
-oro: docs/book/code/floats/no-quad.oro: line 5: float(2, 113, -16382, 16383) has elements no double is, and a float is held as a double: at most 53 digits, exponents to 1023, and no digit below 2^-1074 (ADR 0291)
+oro: docs/book/code/floats/no-quad.oro: line 3: float(2, 113, -16382, 16383) has elements no double is, and a float is held as a double: at most 53 digits, exponents to 1023, and no digit below 2^-1074 (ADR 0291)
 ```
 
 A format is a set, and a set costs nothing to write. A *value* of it has to be kept somewhere,
@@ -1769,7 +1769,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/floats/no-decimal.oro -->
 ```
-oro: docs/book/code/floats/no-decimal.oro: line 5: float(10, 16, -383, 384) is a format of base 10, and a float is held as a double, whose base is 2: a decimal of so many places is fixed(10^k, lo..hi), or D(k, lo..hi) (ADR 0291)
+oro: docs/book/code/floats/no-decimal.oro: line 3: float(10, 16, -383, 384) is a format of base 10, and a float is held as a double, whose base is 2: a decimal of so many places is fixed(10^k, lo..hi), or D(k, lo..hi) (ADR 0291)
 ```
 
 No double is a tenth, so no set of doubles holds the decimals. The refusal points at what
@@ -2178,11 +2178,8 @@ The specification is
 
 That a set of numbers declared as a result is a claim like a range, and that a float's
 negative is a float, are measured in
-[numbersets-2026-12-25](../../gauntlet/results/numbersets-2026-12-25.md); findings 376, 378
-and 379 in the [index](README.md) were the float's, and are mended. Three are open, 380 to
-382: an *exported* function whose whole answer is `-x` does not compile for Go or for
-windows, a negative given a name is not yet a double to a later rounding, and the line a
-refused format names is the next declaration's (line 5 above, for a set written on line 3).
+[numbersets-2026-12-25](../../gauntlet/results/numbersets-2026-12-25.md); findings 376 and
+378 to 382 in the [index](README.md) were the float's, and are mended.
 The decimal formats came with IEEE 754-2008. That the first C computed every `float` in double precision
 is B. Kernighan and D. Ritchie, *The C Programming Language*, 1978, appendix A; that rounding
 twice is harmless for the four operations is S. Figueroa, "When is double rounding

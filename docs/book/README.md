@@ -1947,19 +1947,19 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      0.1 is between the set's ends, and what is missing is that it has 24 digits. An integer and a literal are refused
      well, *is declared in float(2, 24, -126, 127), and is given an integer literal* (the chapter quotes that one, and a
      literal with a point is called "a float literal" there). And `-x`, x a float or a double, is *0 - x is a number of N
-     made from doubles and not rounded*, where the negation of a float is a float, exactly. (`repro/finding-379/`.) **Fixed** (2026-12-25, L213): *a double of any digits, and the set's have fewer: round it onto the set*; a constant is named by its value, *and 0.1 is not in it*; and `-x` is accepted, which `third.oro` uses. What the negation still does not do is findings 380 and 381.
+     made from doubles and not rounded*, where the negation of a float is a float, exactly. (`repro/finding-379/`.) **Fixed** (2026-12-25, L213): *a double of any digits, and the set's have fewer: round it onto the set*; a constant is named by its value, *and 0.1 is not in it*; and `-x` is accepted, which `third.oro` uses.
 380. **An exported function whose whole answer is `-x` of a double does not compile** (2026-12-25, §9.11): `export fn
      back(x ∈ num.F32) (num.F32) { -x }`, and the same with `F64`, is accepted, and for Go it is written `func
      FloatsBack(v0 float64) /*num?*/ { return (0.0 - v0) }`, which Go refuses, *too many return values*; for windows it is
      refused *back: type num has no LLVM type on target windows*, the compiler's word. The browser's is right. Inside a
      program, called and inlined, it is right on all three, which is how the chapter uses it; `round(num.F32, -x)` is right
-     everywhere. (`repro/finding-380/`.)
+     everywhere. (`repro/finding-380/`.) **Fixed** (2026-12-25): the function answers a double, on each target.
 381. **A negative given a name is no double to a later rounding** (2026-12-25, §9.11): `y = -x; round(F64, y + 1)`, x a
      double, is refused *round(F64, 0 - x + 1): no declaration of target go realizes it*: the negation is read as the term
-     `0 - x`, where the mend of 379 says `-x` is a double, an exact rounding onto `F64`. (`repro/finding-381/`.)
+     `0 - x`, where the mend of 379 says `-x` is a double, an exact rounding onto `F64`. (`repro/finding-381/`.) **Fixed** (2026-12-25): the negation is a double of its own there too, so the sum is one operation.
 382. **The line a refused format names is the next declaration's** (2026-12-25, §9.11): `set Quad = float(2, 113,
      -16382, 16383)` on line 3 is refused at *line 5*, where the next `fn` begins; as a file's last line, at the line after
-     the file's end. The chapter quotes the line as printed. (`repro/finding-382/`.)
+     the file's end. The chapter quotes the line as printed. (`repro/finding-382/`.) **Fixed** (2026-12-25): it is refused at the format's own line, which the chapter now quotes.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

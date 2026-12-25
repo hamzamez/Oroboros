@@ -243,6 +243,9 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	if out, err = filepath.Abs(out); err != nil {
 		return part, err
 	}
+	if err := asksDLLs(tg, code, out); err != nil {
+		return part, err
+	}
 	work, err := os.MkdirTemp("", "oro-build-")
 	if err != nil {
 		return part, err

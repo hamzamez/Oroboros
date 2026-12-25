@@ -181,12 +181,35 @@ func TestAResultInASetOfNumbersIsOwed(t *testing.T) {
 	eval.PlantElementOfNumbersTaken = false
 }
 
+// What a function answers is a double where `-x` is, on each target (the book's finding 380).
+func TestAFunctionAnswersANegation(t *testing.T) {
+	const export = "use num\nexport fn back(x ∈ num.F32) (num.F32) { -x }\nexport fn turn(x ∈ F64) (F64) { if x < 0 { x } else { -x } }\n" +
+		"set S = set { y ∈ F64 : -1000 <= y && y <= 1000 }\nexport fn next(x ∈ S) (F64) { y = -x; round(F64, y + 1) }\n"
+	if out, err := genOut(t, export, ""); err != nil || strings.Contains(out, "num?") || strings.Count(out, ") float64 {") != 3 {
+		t.Errorf("a function that answers -x: %v\n%s", err, out)
+	}
+	if _, err := genFor(t, "windows", export, ""); err != nil {
+		t.Errorf("on windows: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if out, err := genOut(t, export, "ir.PlantNegationUnanswered"); err != nil || !strings.Contains(out, "num?") {
+		t.Errorf("PlantNegationUnanswered: the answer is of no type of Go's, and here %v\n%s", err, out)
+	}
+	if _, err := genOut(t, export, "ir.PlantNegationInItsTerm"); err == nil || !strings.Contains(err.Error(), "no declaration of target go realizes it") {
+		t.Errorf("PlantNegationInItsTerm: the sum has a negation in it, and here %v", err)
+	}
+}
+
 // A NEGATION OF A DOUBLE IS ONE, F64 and each format in it being closed under it: `-x` was refused as an exact number no representation holds.
 func TestANegationOfADoubleIsOne(t *testing.T) {
 	planted.Beside(t)
 	const minus = "fn f(x ∈ S) (num.F32) { -r(x) }"
+	const sum = "fn f(x ∈ S) (F64) { y = -x; round(F64, y + 1) }"
 	for _, target := range []string{"go", "browser", "windows"} {
-		for body, want := range map[string]string{minus: "-0.20000000298023224", "fn f(x ∈ S) (F64) { z = x - x; y = round(F64, z); -y }": "0", "fn f(x ∈ S) (F64) { round(F64, -x * 3) }": "-0.6000000000000001"} {
+		for body, want := range map[string]string{minus: "-0.20000000298023224", "fn f(x ∈ S) (F64) { z = x - x; y = round(F64, z); -y }": "0", "fn f(x ∈ S) (F64) { round(F64, -x * 3) }": "-0.6000000000000001",
+			sum: "0.8", "fn f(x ∈ S) (F64) { round(F64, (-x) ÷ 4) }": "-0.05"} {
 			if got := numbersRun(t, target, body); got != want {
 				t.Errorf("%s on %s prints %q, want %q", body, target, got, want)
 			}

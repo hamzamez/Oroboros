@@ -34,12 +34,21 @@ fn hit(n ∈ 0..2^62 inout) (0..2^62) { if n < 2^62 { n := n + 1 }; n }
 
 func genOut(t *testing.T, src string, plants string) (string, error) {
 	t.Helper()
+	return genFor(t, "go", src, plants)
+}
+
+func genFor(t *testing.T, target, src, plants string) (string, error) {
+	t.Helper()
 	p := filepath.Join(t.TempDir(), "p.oro")
 	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	out := p + ".go"
-	c := exec.Command(oroExe(t), "gen", "-root=../..", "-target=go", "-name=", "-package=gauntlet", "-o", out, p)
+	args := []string{"gen", "-root=../..", "-target=" + target, "-name=", "-o", out}
+	if target == "go" {
+		args = append(args, "-package=gauntlet")
+	}
+	c := exec.Command(oroExe(t), append(args, p)...)
 	c.Env = append(os.Environ(), "ORO_PLANTS="+plants, planted.ReadsBy(t))
 	if b, err := c.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("%s", b)

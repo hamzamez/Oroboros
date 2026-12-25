@@ -580,6 +580,9 @@ func formatOutside(e Expr) string {
 // PlantFormatUnbound leaves such a format to be a name nobody declared, as before (TestAFormatOutsideDoublesIsSaid).
 var PlantFormatUnbound bool
 
+// PlantFormatNextLine says of a refused format the line of what is written after it (TestAFormatOutsideDoublesIsSaid).
+var PlantFormatNextLine bool
+
 // floatExpr is a format within F64, between two ends where it is not whole, in the abstract syntax: float(2, p, emin, emax), its ends after them, which no program writes.
 func floatExpr(g Grid, lo, hi *big.Rat, whole bool) Expr {
 	n := func(k int) Expr { return &Lit{T: Int(int64(k))} }

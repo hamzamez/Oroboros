@@ -60,6 +60,10 @@ func TestAFormatOutsideDoublesIsSaid(t *testing.T) {
 		{"float(2, 0, -14, 15)", "no element but 0"},
 		{"float(2, 11, 15, -14)", "no element but 0"},
 	}
+	const named = "use io\n\nset Quad = float(2, 113, -16382, 16383)\n\nexport fn main() { io.print_int(1) }\n"
+	if !saidOf(t, named, "line 3: ") {
+		t.Error("a format is refused at another line than its own (the book's finding 382)")
+	}
 	for _, c := range cases {
 		if !saidOf(t, program(c.f), c.why) {
 			_, err := surfaceGen(t, "go", map[string]string{"p.oro": program(c.f)})
@@ -69,6 +73,11 @@ func TestAFormatOutsideDoublesIsSaid(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	core.PlantFormatNextLine = true
+	if saidOf(t, named, "line 3: ") {
+		t.Error("PlantFormatNextLine: the fault is not seen")
+	}
+	core.PlantFormatNextLine = false
 	core.PlantFormatUnbound = true
 	defer func() { core.PlantFormatUnbound = false }()
 	if saidOf(t, program(cases[2].f), cases[2].why) {

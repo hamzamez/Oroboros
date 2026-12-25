@@ -214,6 +214,7 @@ func realizeDoubles(tg *emit.Target, f *Func) (*doubles, error) {
 	})
 	d.declare()
 	d.closed()
+	d.answers(d.f.Body)
 	d.region(f.Body)
 	f.Body.Stmts = append(d.hoisted, f.Body.Stmts...)
 	d.sweep()
@@ -318,7 +319,8 @@ func f64Bounds(ty string) (rv, bool) {
 	return rv{lo: ratDown(lo.Rat()), hi: ratUp(hi.Rat()), g: formatOf(g)}.meet(rvF64), true
 }
 
-// negations makes 0 − x of a double, which is what `-x` is read as, its rounding onto F64, which is exact, F64 being closed under negation: the host's 0 − x, whose zero is F64's one. That is where something else than an operation of N reads it: under a rounding it is a part of the rounding's own term.
+// negations makes 0 − x of a double, which is what `-x` is read as, its rounding onto F64, which is exact, F64 being closed under negation: the host's 0 − x, whose zero is F64's one. That is where
+// anything reads it but the rounding of it alone, which is that already.
 func (d *doubles) negations() {
 	if PlantNegationUnheld {
 		return
@@ -332,7 +334,7 @@ func (d *doubles) negations() {
 	d.f.Walk(func(r *Region) {
 		note(r.Args)
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op != ORound && s.Op != OQuo && !numberOp(s) {
+			if s := &r.Stmts[i]; s.Op != ORound && (!PlantNegationInItsTerm || s.Op != OQuo && !numberOp(s)) {
 				note(s.Args)
 			}
 		}
@@ -366,6 +368,9 @@ func (d *doubles) negations() {
 // PlantNegationUnheld leaves `-x` of a double a number no representation holds, as before (TestANegationOfADoubleIsOne).
 var PlantNegationUnheld bool
 
+// PlantNegationInItsTerm leaves `-x` a part of the sum that reads it, which no target has an operation for (TestAFunctionAnswersANegation).
+var PlantNegationInItsTerm bool
+
 // closed retypes a negation of a double as the double it is: F64 is closed
 // under negation, so −x needs no rounding.
 func (d *doubles) closed() {
@@ -384,6 +389,24 @@ func (d *doubles) closed() {
 		})
 	}
 }
+
+// answers types a result by what is answered, where that was a number and is a double now.
+func (d *doubles) answers(r *Region) {
+	switch r.T {
+	case TYield:
+		for j, v := range r.Args {
+			if j < len(d.f.Results) && d.f.Results[j] == core.NumType && d.isDouble(v) && !PlantNegationUnanswered {
+				d.f.Results[j] = core.F64Name
+			}
+		}
+	case TBranch:
+		d.answers(r.Then)
+		d.answers(r.Else)
+	}
+}
+
+// PlantNegationUnanswered leaves the function that answers `-x` a function to a number, which no target has (TestAFunctionAnswersANegation).
+var PlantNegationUnanswered bool
 
 // region rewrites r's statements in order, then its π-parameters' relations.
 func (d *doubles) region(r *Region) {

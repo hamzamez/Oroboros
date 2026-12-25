@@ -2787,7 +2787,11 @@ func (p *parser) postfix(e Expr) (Expr, error) {
 			}
 			e = &Apply{Fn: e, Args: args}
 			if why := formatOutside(e); why != "" {
-				return nil, p.errorf("%s", why)
+				at := p.toks[p.i-1].line // its last bracket's, the next token being another declaration's
+				if PlantFormatNextLine {
+					at = p.peek().line
+				}
+				return nil, fmt.Errorf("line %d: %s", at, why)
 			}
 		case p.is("["):
 			p.next()

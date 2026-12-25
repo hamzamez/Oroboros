@@ -1,7 +1,7 @@
 # 0295 — A text that grows in a loop is written in place
 
 Date: 2026-12-25
-Status: Accepted (hamza, 2026-12-25: "yes", to the compiler adding at the end in place, Go first, then Windows). Built on Go. Windows' half waits for the names of states ([0294](0294-a-thing-that-changes-has-a-name-for-each-state.md)).
+Status: Accepted (hamza, 2026-12-25: "yes", to the compiler adding at the end in place, Go first, then Windows). Built on Go and on Windows.
 
 ## Context
 
@@ -14,6 +14,9 @@ Status: Accepted (hamza, 2026-12-25: "yes", to the compiler adding at the end in
 3. **The versions are one object**, so a printer writes one variable: φ(x, x) = x (`ir/plan/grown.go`).
 4. **b ++ (x ++ y) = (b ++ x) ++ y**: a text made only to be added is not made, and each of its parts is written.
 
+5. **On Windows B is a text**, and `concat!` a term over the layer's operations that takes b and answers its successor, as a map's growth is (ADR 0215). **The room of a text is a function of its length**: b bytes lie in a region of 2^⌈log₂ b⌉ bytes at least, 64 or more. The heap answers
+   so by its classes up to a mebibyte (ADR 0244), and past it the term asks for twice the bytes. So nothing is carried beside the text, `text-grown` is the identity, and the text is given back as any other: `HeapFree` takes a whole block whatever the length says. With room for both, x is written after b; else b is moved, and its region given back.
+
 Nothing of the language changes, and no program can tell but by its speed.
 
 ## Why not
@@ -22,6 +25,8 @@ Nothing of the language changes, and no program can tell but by its speed.
 - **Measure first, then make it once.** The pieces are then computed twice or kept in a table. It is 3 to 5 times faster with pieces of 200 letters, and the same with short ones.
 - **Reading an old version while the text grows.** The law allows it on Go, since an old version is a prefix that later writes leave alone. None of the 51 texts found in the corpus is read so. It would ask that the text be read where the version is made and not where it is used, and it is false on Windows, whose length lies in the text.
 - **The piece on the left**, `x ++ s`, by filling a storage from its end. Those of the corpus are a numeral's digits, at most twenty.
+- **The capacity as a second variable of the loop**, on Windows, which this decision had planned. It is a word to carry through every jump, and it says what the length says already.
+- **The empty text as a literal until the first letter**, on Windows, which would spare a loop of no rounds its one region, some 25 ns. The passes that give storage back would have to know a text that owns none.
 - **A rule of Go's printer.** The IR's text is the printers' whole input ([0038](0038-the-irs-text-is-read-not-written.md)), and Windows needs the same analysis.
 
 ## Consequences

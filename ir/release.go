@@ -145,7 +145,10 @@ func isString(ty string) bool { return ty == "string" }
 // a literal it returns is static data.
 // No program reaches that rule today: ADR 0214 keeps a definition only where its values are words, and an outlined one is made
 // after this pass (ir/outline.go), so it is the conservative side, a leak and never a release of static data.
-func stringBirth(s *Stmt) bool { return s.Op == OCall && s.Name == "ascii" && len(s.Res) == 1 }
+// So is a text made empty with room to grow (growtext.go).
+func stringBirth(s *Stmt) bool {
+	return s.Op == OCall && (s.Name == "ascii" || s.Name == textGrow) && len(s.Res) == 1
+}
 
 // analyse indexes the function: its region tree, its definitions, the table
 // values' uses, and the edges a move follows.

@@ -816,7 +816,7 @@ another owned parameter's object, with no object bound twice. A printer may move
 a bignum only across no effect (§9.4).
 
 **A text that grows** ([ADR 0295](../decisions/0295-a-text-that-grows-is-written-in-place.md), `ir/growtext.go`), after the types are final, where the target states `text-grow`, `concat!` and `text-grown` with
-text(text-grow()) = "" and text(concat!(b, x)) = text(b) ++ x (Go's `strings.Builder`). A loop's parameter q of `string` is held as such a b where, along every path of the body, each read of a
+text(text-grow()) = "" and text(concat!(b, x)) = text(b) ++ x (Go's `strings.Builder`; where a text is a table of the target's, a text, `text-grown` the identity, chosen before texts are tables and kept where no proof is lost by it). A loop's parameter q of `string` is held as such a b where, along every path of the body, each read of a
 version of q is of the one current there, and is one of: the left of a `concat`, whose result is then the current one; the one place of an `if` or a loop within that hands it on at each of its exits;
 q's own place in a `continue`; a `break`, where `text-grown` reads the text. At least one path to a `continue` extends it. Its versions have B's type, and each `concat` is a `concat!`, of each part of a
 text made only to be added. A printer gives all of them one variable, since a φ of one variable is that variable. `concat!` is an effect on b, so nothing is moved across it.

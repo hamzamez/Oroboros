@@ -330,6 +330,14 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE OPERATIONS THAT MAKE A TEXT ARE THEIR TERMS FIRST (stringbirths-2026-12-13): a ++ b, the numeral of a word, a scalar's text, ι's copy and a table's are each a table made and
 	// handed on as its String, with what they made on the way, so as terms each is a table of the function's, born here and released where it dies. Left to ι's turn, after the release
 	// pass, the buffer a numeral was written in and the text itself were no one's, and a program that printed kept both for every line.
+	// A text that grows in a loop is written at its end (growtext.go), while `++` is still a word, and where nothing proven is lost by it
+	if Textual(tg) && !PlantTextsAfterRelease {
+		if g := f.Copy(); textsInPlace(tg, g) {
+			if l2 := Decide(tg, g, checked); noWorse(l2, leg) {
+				*f, leg = *g, l2
+			}
+		}
+	}
 	for n := 1; n > 0 && Textual(tg) && !PlantTextsAfterRelease; {
 		var err error
 		if n, err = realizeOnly(tg, f, textMakers); err != nil {

@@ -122,6 +122,55 @@ module lang {
         }
     }
 
+    // A TEXT WRITTEN AT ITS END (ADR 0295). THE ROOM OF A GROWING TEXT IS A FUNCTION OF ITS LENGTH: b = bytes(n, 1) bytes lie in a region of 2^⌈log₂ b⌉ at least, 64 or more,
+    // which is the heap's own class of b up to a mebibyte (os.heapclass) and is asked for past it. So nothing is kept beside the text, and it is given back as any other is.
+    // text_add(t, x) is t ++ x, t's storage taken: with room for both x is written after t, and otherwise t is moved to a region that has it, and its own given back.
+    fn text_byte(p ∈ ptr) (r ∈ -2^63..2^63-1) { host expr "%b${#} = load i8, ${p}\n${r} = zext i8 %b${#} to i64" }
+    fn text_put(p ∈ ptr, x ∈ -2^63..2^63-1) () { host stmt "%b${#} = trunc ${x} to i8\nstore i8 %b${#}, ${p}" }
+    fn text_size(p ∈ ptr, n ∈ -2^63..2^63-1) () { host stmt "store ${n}, ${p}" }
+    // the same power of two holds a and b bytes: a − 1 and b − 1 have one highest bit, those below 64 taken as 63
+    fn text_fits(a ∈ 1..2^48, b ∈ 1..2^48) (Bool) {
+        x = (a - 1) | 63
+        y = (b - 1) | 63
+        x & y > x ⊕ y
+    }
+    pub fn text_new() (String) {
+        p = if 64 <= os.max_bytes() { os.region_raw(64) } else { llvm.trap() }
+        text_size(p, 0)
+        z = llvm.store_zero(llvm.offset(p, 8))
+        str.at(p)
+    }
+    pub fn text_add(t ∈ String, x ∈ String) (String) {
+        y = str.utf8(x)
+        n = len(str.utf8(t))
+        m = len(y)
+        case {
+            n > 2^46 || m > 2^46 || n + m > os.max_len() -> llvm.trap()
+            else -> {
+                p = llvm.pointer(str.address(t))
+                a = bytes(n, 1)
+                b = bytes(n + m, 1)
+                q = if text_fits(a, b) { p } else {
+                    c = if b <= 2^20 || 2 * b > os.max_bytes() { b } else { 2 * b }
+                    u = if c <= os.max_bytes() { os.region_raw(c) } else { llvm.trap() }
+                    loop i = 0 {
+                        i >= n -> ()
+                        else -> { text_put(llvm.offset(u, 8 + i), text_byte(llvm.offset(p, 8 + i))); again(i + 1) }
+                    }
+                    r = release(p, n, 1)
+                    u
+                }
+                loop i = 0 {
+                    i >= m -> ()
+                    else -> { text_put(llvm.offset(q, 8 + n + i), y[i]); again(i + 1) }
+                }
+                z = llvm.store_zero(llvm.offset(q, 8 + n + m))
+                text_size(q, n + m)
+                str.at(q)
+            }
+        }
+    }
+
     // ι : (B₇)* ↪ Σ* (ADR 0095): the word b[lo, lo + n) as text, a copy of the
     // segment into a table of its own, ASCII's ρ⁻¹.
     pub fn ascii_of(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) where lo + n <= len(b) {

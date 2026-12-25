@@ -309,7 +309,7 @@ precision names the host rung needs: the target declares them, and the compiler 
 | `big-fit-signed` | specified — the same for a signed range, (−2ᵏ, 2ᵏ) | [ADR 0029](../decisions/0029-above-the-word-one-set-on-every-representation.md) |
 | `big-`, `big*`, `big/`, `big%`, `big<`, `big<=`, `big>`, `big>=`, `big=`, `big-of`, `decimal` | recorded — "`big+` and the rest" in target-files.md §3 names the family, not these words | [bigrep-2026-09-02](../../gauntlet/results/bigrep-2026-09-02.md) |
 | `big+!`, `big-!`, `big*!`, `big/!`, `big%!`, `big-of!` | recorded — the in-place forms | [bigreuse-2026-09-02](../../gauntlet/results/bigreuse-2026-09-02.md) |
-| `text-grow`, `concat!`, `text-grown` | specified — a text written at its end: made empty, added to, read (ADR 0295); Go's `strings.Builder` | [ir.md](ir.md) §7 |
+| `text-grow`, `concat!`, `text-grown` | specified — a text written at its end: made empty, added to, read (ADR 0295); Go's `strings.Builder`, and on Windows the text itself | [ir.md](ir.md) §7 |
 | `big-unsigned` | specified — the retraction r : ℤ ⇀ U onto the unsigned word, exact on U; applied only where the value's fact is inside U (ADR 0234) | [integers.md](integers.md) §1a |
 | `big-word` | specified — the retraction r : ℤ ⇀ S, the inclusion `big-of`'s partial inverse, exact on S; applied only where the value's fact is inside the word (ADR 0079 item 4) | [integers.md](integers.md) §1a |
 | `big-box` | specified — a value of U held exactly at a host's parameter of any type on a target whose U is a pair: its decimal string, as `pair-box` gives on the digits, since a representation changes no value (ADR 0151 item 7; JavaScript's `toString`) | [ADR 0151](../decisions/0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) |

@@ -279,7 +279,6 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | rows-research §4 | a relation between two tables' rows, of two loops in turn, of a loop that falls | **trigger** |
 | typevars §2 | ~~a set of types (`cmp.Ordered`), a host's generic type~~ **built** in declarations (`T ⊆ go/cmp.Ordered`, `unique.Handle(T)`); in a program, `S ⊆ T` is not (`subset-binder`) | **trigger** |
 | [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6 | a permission that is a part of a record (`CloseHandle` of a process's handle out of a struct, `EndPaint` of its PAINTSTRUCT), and one with no value (`OpenClipboard` to `CloseClipboard`) ([winpairs](../../gauntlet/results/winpairs-2026-12-22.md)) | **wall**, hamza's first |
-| [0295](0295-a-text-that-grows-is-written-in-place.md) | a text that grows written in place on Windows: an append that moves its storage, the capacity a second variable of the loop | the names of states read by ownership ([ownership-research](../ownership-research.md)) |
 | `trailing-block` | `f(a) { x -> b }`, and the formers (formers-research) | **hamza**: "let see the demand for it" |
 | design-direction §3 | a library declared portable, a name that is not refused in it | **trigger** |
 

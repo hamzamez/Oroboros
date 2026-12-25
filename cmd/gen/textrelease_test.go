@@ -71,7 +71,7 @@ func TestATextBuiltInALoopIsReleased(t *testing.T) {
 		"begun again on the way":    "export fn f(n ∈ 0..1000) (Int) { t = loop i = 0, s = \"a\" { i >= n -> s; i == 7 -> again(i + 1, \"b\"); else -> again(i + 1, s ++ decimal(i)) }" + read,
 		"a constant or a numeral":   "export fn f(n ∈ 0..1000) (Int) { t = if n == 3 { \"x\" } else { decimal(n) }" + read,
 		"a choice of a choice":      "export fn f(n ∈ 0..1000) (Int) { t = if n == 3 { \"x\" } else { if n > 9 { decimal(n) } else { \"y\" ++ decimal(n) } }" + read,
-		"a loop's text in a loop's": "export fn f(n ∈ 0..99) (Int) { t = loop i = 0, s = \"a\" { i >= n -> s; else -> again(i + 1, loop j = 0, u = s { j >= n -> u; else -> again(j + 1, u ++ \".\") }) }" + read,
+		"a loop's text in a loop's": "export fn f(n ∈ 0..99) (Int) { t = loop i = 0, s = \"a\" { i >= n -> s; else -> again(i + 1, loop j = 0, u = s { j >= n -> u; else -> again(j + 1, \".\" ++ u) }) }" + read, // before it: a text added to is written in place, and joins no constant (growtext.go)
 	} {
 		owned := frees(src)
 		ir.PlantLiteralNobodys, ir.PlantNoShare = true, true

@@ -6,11 +6,9 @@ import "github.com/hamzamez/oroboros/ir"
 // a loop's φ(x₀, q) = x₀ where every `continue` hands on q itself. The inner loops first, with their own variable taken for nothing known, so no conclusion rests on an assumption.
 
 func (p *Plan) aliasGrown(r *ir.Region) {
-	q, ok := p.Tg.Prims.Get("concat!")
-	if !ok || len(q.Args) != 2 || r == nil {
-		return
+	if ty, ok := ir.GrowingObject(p.Tg); ok && r != nil {
+		p.grown(r, ty)
 	}
-	p.grown(r, q.Args[0])
 }
 
 func (p *Plan) grown(r *ir.Region, ty string) {

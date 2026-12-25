@@ -3,6 +3,9 @@ package build
 import (
 	"fmt"
 	"math/rand"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -51,7 +54,7 @@ func growProgram(bodies []string) string {
 	return src.String()
 }
 
-// A TEXT A LOOP ADDS TO IS WRITTEN IN PLACE (ir/growtext.go), and is the text it was: each form, and random ones, against windows, which copies.
+// A TEXT A LOOP ADDS TO IS WRITTEN IN PLACE (ir/growtext.go), on Go and on windows, and is the text it was.
 func TestATextThatGrowsIsWrittenInPlace(t *testing.T) {
 	planted.Beside(t)
 	var bodies []string
@@ -61,55 +64,106 @@ func TestATextThatGrowsIsWrittenInPlace(t *testing.T) {
 	fixed := growProgram(bodies)
 	want := ownedRun(t, "windows", fixed, "")
 	if got := ownedRun(t, "go", fixed, ""); got != want {
-		t.Errorf("in place:\n%.900s\nand on windows:\n%.900s", got, want)
+		t.Errorf("on Go:\n%.900s\nand on windows:\n%.900s", got, want)
 	}
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantTextOldTaken = true
-	if got := ownedRun(t, "go", fixed, ""); got == want {
-		t.Error("PlantTextOldTaken: a version is written over, and it prints the same")
+	ir.PlantTextCopied = true
+	if got := ownedRun(t, "go", fixed, ""); got != want {
+		t.Errorf("in place:\n%.900s\nand copied:\n%.900s", want, got)
 	}
-	ir.PlantTextOldTaken = false
-	ir.PlantTextPartsSwapped = true
-	if got := ownedRun(t, "go", fixed, ""); got == want {
-		t.Error("PlantTextPartsSwapped: a text's parts are written the second first, and it prints the same")
+	ir.PlantTextCopied = false
+	for _, target := range []string{"go", "windows"} {
+		ir.PlantTextOldTaken = true
+		if got := ownedRun(t, target, fixed, ""); got == want {
+			t.Errorf("%s, PlantTextOldTaken: a version is written over, and it prints the same", target)
+		}
+		ir.PlantTextOldTaken = false
+		ir.PlantTextPartsSwapped = true
+		if got := ownedRun(t, target, fixed, ""); got == want {
+			t.Errorf("%s, PlantTextPartsSwapped: a text's parts are written the second first, and it prints the same", target)
+		}
+		ir.PlantTextPartsSwapped = false
 	}
-	ir.PlantTextPartsSwapped = false
 }
 
+// growTerm is a text of a random loop: how it is written, and what it is at i, c, s, t, w and an inner loop's u.
+type growTerm struct {
+	src string
+	is  func(e growEnv) string
+}
+
+type growEnv struct {
+	i, c       int
+	s, t, w, u string
+}
+
+// Random ones against what they mean, worked out here: neither target is the other's judge, both writing in place.
 func TestRandomTextsThatGrow(t *testing.T) {
 	t.Parallel()
 	r := rand.New(rand.NewSource(planted.Seed(t)))
-	var text func(d int) string
-	names := []string{"s", "t"}
-	text = func(d int) string {
+	leaf := []growTerm{{"s", func(e growEnv) string { return e.s }}, {"t", func(e growEnv) string { return e.t }}, {"w", func(e growEnv) string { return e.w }}, {`"k"`, func(growEnv) string { return "k" }}}
+	var text func(d int) growTerm
+	text = func(d int) growTerm {
 		if d == 0 || r.Intn(3) == 0 {
-			return []string{"s", "s", "s", "t", "t", "w", `"k"`}[r.Intn(7)]
+			return leaf[[]int{0, 0, 0, 1, 1, 2, 3}[r.Intn(7)]]
 		}
 		switch r.Intn(5) {
 		case 0:
-			return fmt.Sprintf("(if (i + %d) mod 3 == c { %s } else { %s })", r.Intn(3), text(d-1), text(d-1))
+			k, a, b := r.Intn(3), text(d-1), text(d-1)
+			return growTerm{fmt.Sprintf("(if (i + %d) mod 3 == c { %s } else { %s })", k, a.src, b.src), func(e growEnv) string {
+				if (e.i+k)%3 == e.c {
+					return a.is(e)
+				}
+				return b.is(e)
+			}}
 		case 1:
-			return fmt.Sprintf("(loop j = 0, u = %s { j == c -> u%s; else -> again(j + 1, u ++ %s) })", text(d-1), []string{"", ` ++ ")"`}[r.Intn(2)], text(0))
+			from, end, more := text(d-1), []string{"", ` ++ ")"`}[r.Intn(2)], text(0)
+			return growTerm{fmt.Sprintf("(loop j = 0, u = %s { j == c -> u%s; else -> again(j + 1, u ++ %s) })", from.src, end, more.src), func(e growEnv) string {
+				u := from.is(e) + strings.Repeat(more.is(e), e.c)
+				if end != "" {
+					u += ")"
+				}
+				return u
+			}}
 		case 2:
-			return "(" + text(d-1) + " ++ " + text(0) + " ++ " + text(0) + ")"
+			a, b, c := text(d-1), text(0), text(0)
+			return growTerm{"(" + a.src + " ++ " + b.src + " ++ " + c.src + ")", func(e growEnv) string { return a.is(e) + b.is(e) + c.is(e) }}
 		}
-		return "(" + names[r.Intn(2)] + " ++ " + text(d-1) + ")"
+		a, b := leaf[r.Intn(2)], text(d-1)
+		return growTerm{"(" + a.src + " ++ " + b.src + ")", func(e growEnv) string { return a.is(e) + b.is(e) }}
 	}
-	var bodies []string
+	args := []struct {
+		src  string
+		n, c int
+		w    string
+	}{{`0, one, "p"`, 0, 1, "p"}, {`one, 0, "αb"`, 1, 0, "αb"}, {`4 * one, one, "-"`, 4, 1, "-"}, {`3 * one, 2 * one, "yz"`, 3, 2, "yz"}} // a text that doubles stays short
+	var bodies, want []string
 	for range 16 {
-		bodies = append(bodies, fmt.Sprintf(`{ (s, t) = loop i = 0, s = "", t = w { i == n -> (%s, %s); %selse -> again(i + 1, %s, %s) }; s ++ "|" ++ t }`,
-			text(1), text(1), []string{"", "i == 6 -> (s, t); "}[r.Intn(2)], text(2), text(2)))
+		s0, t0, s1, t1, early := text(1), text(1), text(2), text(2), r.Intn(2) == 0
+		out := ""
+		if early {
+			out = "i == 2 -> (s, t); "
+		}
+		bodies = append(bodies, fmt.Sprintf(`{ (s, t) = loop i = 0, s = "", t = w { i == n -> (%s, %s); %selse -> again(i + 1, %s, %s) }; s ++ "|" ++ t }`, s0.src, t0.src, out, s1.src, t1.src))
+		for _, a := range args {
+			e := growEnv{c: a.c, t: a.w, w: a.w}
+			for ; e.i != a.n && !(early && e.i == 2); e.i++ {
+				e.s, e.t = s1.is(e), t1.is(e)
+			}
+			if e.i == a.n {
+				e.s, e.t = s0.is(e), t0.is(e)
+			}
+			want = append(want, e.s+"|"+e.t)
+		}
 	}
-	src := growProgram(bodies)
-	src = strings.ReplaceAll(src, "n ∈ 0..9", "n ∈ 0..4") // a text that doubles stays short
-	src = strings.ReplaceAll(src, `7 * one`, `3 * one`)
-	if got, want := ownedRun(t, "go", src, ""), ownedRun(t, "windows", src, ""); got != want {
-		g, w := strings.Split(got, "\n"), strings.Split(want, "\n")
-		for i := range w {
-			if i >= len(g) || g[i] != w[i] {
-				t.Fatalf("%s\nline %d: in place %q, on windows %q", bodies[i/4], i, g[min(i, len(g)-1)], w[i])
+	src := strings.ReplaceAll(strings.ReplaceAll(growProgram(bodies), "n ∈ 0..9", "n ∈ 0..4"), `7 * one`, `3 * one`)
+	for _, target := range []string{"go", "windows"} {
+		got := strings.Split(ownedRun(t, target, src, ""), "\n")
+		for i, w := range want {
+			if i >= len(got) || got[i] != w {
+				t.Fatalf("%s\n%s, line %d: %q, and it is %q", bodies[i/4], target, i, got[min(i, len(got)-1)], w)
 			}
 		}
 	}
@@ -128,6 +182,13 @@ func TestWhichTextsAreWrittenInPlace(t *testing.T) {
 			t.Errorf("%s\na version has a variable of its own:\n%s", f.body, out)
 		}
 	}
+	// and windows the same ones, whose text's room is a function of its length
+	for _, f := range growForms {
+		out := emittedFor(t, "export fn g(n ∈ 0..9, c ∈ 0..2, w ∈ String) (String) { "+f.body+" }\n", "windows", "")
+		if strings.Contains(out, "@term.lang.text_add(") != f.inPlace {
+			t.Errorf("%s\non windows in place: want %v", f.body, f.inPlace)
+		}
+	}
 	if !planted.Due(t) {
 		return
 	}
@@ -136,5 +197,85 @@ func TestWhichTextsAreWrittenInPlace(t *testing.T) {
 	}
 	if out := emitted(growForms[0].body, "ir.PlantTextCopied"); strings.Contains(out, "strings.Builder") {
 		t.Errorf("PlantTextCopied: written in place:\n%s", out)
+	}
+}
+
+// THE ROOM OF A GROWING TEXT IS A FUNCTION OF ITS LENGTH (targets/llvm/lang.oro, text_add): its region holds the next power of two of its bytes. Texts that stop at, before and past each such size are what they
+// should be, the heap is whole after them, and what they had is given back: 400 texts of 60,000 letters beside one of 4,000,000 take no more than the one.
+func TestAGrowingTextHasRoom(t *testing.T) {
+	lengths := []int{0, 1, 54, 55, 56, 118, 119, 120, 247, 248, 1015, 1016, 65527, 65528, 1048566, 1048567, 1048568, 2097143, 2097144, 2097145, 4000000}
+	var want, ns []string
+	h, at := 7, 0
+	for n := 0; at < len(lengths); n++ {
+		if n == lengths[at] {
+			want, ns = append(want, fmt.Sprintf("%d %d", n, h)), append(ns, fmt.Sprint(n))
+			at++
+		}
+		h = (h*31 + 'x') % 1000003
+	}
+	src := `use io
+use os
+use int
+use windows/heapapi
+use windows/psapi
+use windows/processthreadsapi
+fn row(n ∈ 0..4000000, w ∈ String) (String) { loop i = 0, s = "" { i == n -> s; else -> again(i + 1, s ++ w) } }
+fn sum(b ∈ Array(0..255)) (0..1000002) { loop i = 0, h = 7 { i < len(b) -> again(i + 1, (h * 31 + b[i]) mod 1000003); else -> h } }
+export fn main() {
+    one = len(os.Args()) mod 2
+    ns = array { ` + strings.Join(ns, ", ") + ` }
+    loop i = 0 { i >= len(ns) -> (); else -> { b = utf8_encode(row(ns[i] * one, "x")); io.print_line(int.decimal(len(b)) ++ " " ++ int.decimal(sum(b))); again(i + 1) } }
+    loop k = 0 { k == 400 -> (); else -> { if len(utf8_encode(row(20000 * one, "abc"))) != 60000 { io.print_line("no") } else { () }; again(k + 1) } }
+    io.print_line(if heapapi.HeapValidate(heapapi.GetProcessHeap(), 0, 'none) != 0 { "whole" } else { "broken" })
+    (c, r) = psapi.K32GetProcessMemoryInfo_ex(processthreadsapi.GetCurrentProcess())
+    io.print_line(if r != 0 && c.PeakWorkingSetSize < 20000000 { "given back" } else { "kept" })
+}
+`
+	want = append(want, "whole", "given back")
+	printed := func(targets string) string {
+		dir := t.TempDir()
+		path, exe := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.exe")
+		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := run(targets, path, "windows", exe, "../../lib", false, false, ""); err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.Command(exe).Output()
+		if err != nil {
+			return "stopped: " + err.Error()
+		}
+		return strings.ReplaceAll(strings.TrimSpace(string(out)), "\r", "")
+	}
+	got := strings.Split(printed("../../targets"), "\n")
+	for i, w := range want {
+		if i >= len(got) || got[i] != w {
+			t.Fatalf("line %d: want %q, got %q", i, w, got[min(i, len(got)-1)])
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	// a room taken for twice what it is, and a text moved whose old region is given back by nobody
+	for _, f := range [][]string{{"(a - 1) | 63", "(a - 1) | 127", "(b - 1) | 63", "(b - 1) | 127"}, {"r = release(p, n, 1)\n                    u", "u"}} {
+		targets := filepath.Join(t.TempDir(), "targets")
+		if err := os.CopyFS(targets, os.DirFS("../../targets")); err != nil {
+			t.Fatal(err)
+		}
+		lang := filepath.Join(targets, "llvm", "lang.oro")
+		b, err := os.ReadFile(lang)
+		if err != nil {
+			t.Fatal(err)
+		}
+		planted := strings.NewReplacer(f...).Replace(string(b))
+		if planted == string(b) {
+			t.Fatalf("no %q in the term: it is written otherwise", f[0])
+		}
+		if err := os.WriteFile(lang, []byte(planted), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := printed(targets); got == strings.Join(want, "\n") {
+			t.Errorf("%q changed, and it prints the same", f[0])
+		}
 	}
 }

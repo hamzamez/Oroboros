@@ -27,12 +27,12 @@ const (
 // where there is a later one, and PlantTextPartsSwapped writes the second part of a text first (TestATextThatGrowsIsWrittenInPlace).
 var PlantTextCopied, PlantTextOldTaken, PlantTextPartsSwapped bool
 
-func textsInPlace(tg *emit.Target, f *Func) {
-	p, ok := tg.Prims.Get(concatIn)
-	if !ok || len(p.Args) != 2 || PlantTextCopied {
-		return
+func textsInPlace(tg *emit.Target, f *Func) bool {
+	ty, ok := growingType(tg)
+	if !ok || PlantTextCopied {
+		return false
 	}
-	g := &growing{f: f, ty: p.Args[0], pi: map[V]V{}, lit: map[V]*core.Term{}, sum: map[V][]V{}, uses: useCounts(f)}
+	g := &growing{f: f, ty: ty, pi: map[V]V{}, lit: map[V]*core.Term{}, sum: map[V][]V{}, uses: useCounts(f)}
 	f.Walk(func(r *Region) {
 		for _, q := range r.Pis {
 			g.pi[q.V] = q.Of
@@ -45,9 +45,26 @@ func textsInPlace(tg *emit.Target, f *Func) {
 			}
 		}
 	})
-	if g.in(f.Body) {
+	any := g.in(f.Body)
+	if any {
 		Canonicalize(f)
 	}
+	return any
+}
+
+// growingType is B: a host's object, or, where a text is a table of the target's own, a text, whose room is a function of its length (targets/llvm/lang.oro) and whose move is `concat!`'s, a map's growth.
+func growingType(tg *emit.Target) (string, bool) {
+	if p, ok := tg.Prims.Get(concatIn); ok && len(p.Args) == 2 {
+		return p.Args[0], true
+	}
+	names, _, ok := tg.RealizedNames(concatIn)
+	return "string", ok && len(names) > 0 && tg.IsDefinition(names[0])
+}
+
+// GrowingObject is the host's object a growing text is held in, if the target has one: its versions are one variable to a printer. Where B is a text, a text that grows is a value as any other, and no printer's rule is asked of it.
+func GrowingObject(tg *emit.Target) (string, bool) {
+	ty, ok := growingType(tg)
+	return ty, ok && ty != "string"
 }
 
 type growing struct {
@@ -150,7 +167,7 @@ func (g *growing) loop(s *Stmt, j int) []Stmt {
 			continue
 		}
 		for k, a := range e.r.Args {
-			if g.is(a) {
+			if g.is(a) && g.ty != "string" {
 				t := g.f.fresh("string")
 				e.r.Stmts = append(e.r.Stmts, Stmt{Op: OCall, Name: textGrown, Args: []V{a}, Res: []V{t}})
 				e.r.Args[k] = t

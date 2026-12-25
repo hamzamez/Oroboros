@@ -813,7 +813,7 @@ func lastDot(s string) int {
 // iteratingStorage are the storage operations whose terms iterate: a map's growth, which places every key again, and the
 // drop glues, which release what a container owns. The loop-free ones (alloc, release, reuse) are inlined, which costs the
 // decision nothing.
-var iteratingStorage = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, "release-keys": true, "release-strings": true, "release-text": true, "release-word": true, "release-key": true, "share": true}
+var iteratingStorage = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, "release-keys": true, "release-strings": true, "release-text": true, "release-word": true, "release-key": true, "share": true}
 
 // storageLegs is each storage term function's legality on its target: what its decision proved, counted once a program at
 // the first entry that calls it, as a kept definition is (eval's compile).

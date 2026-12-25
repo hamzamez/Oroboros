@@ -48,18 +48,19 @@ fn paint(d ∈ browser.GPUDevice, c ∈ browser.GPUCanvasContext, format ∈ bro
     layout = GPUDevice.createPipelineLayout(d, GPUPipelineLayoutDescriptor.new(array {}))
     p = GPURenderPipelineDescriptor.new(GPUVertexState.new(m), layout)
     GPURenderPipelineDescriptor.set_fragment(p, GPUFragmentState.new(array { GPUColorTargetState.new(format) }, m))
-    case (try result.'ok(_) = GPUCanvasContext.configure(c, GPUCanvasConfiguration.new(d, format)) { GPUCanvasContext.getCurrentTexture(c) }) {
+    drawn = try result.'ok(_) = GPUCanvasContext.configure(c, GPUCanvasConfiguration.new(d, format)), result.'ok(q) = GPUDevice.createRenderPipeline(d, p), result.'ok(picture) = GPUCanvasContext.getCurrentTexture(c) {
+        encoder = GPUDevice.createCommandEncoder(d)
+        to = GPURenderPassColorAttachment.new(picture, GPULoadOp.clear(), GPUStoreOp.store())
+        pass = GPUCommandEncoder.beginRenderPass(encoder, GPURenderPassDescriptor.new(array { to }))
+        GPURenderPassEncoder.setPipeline(pass, q)
+        GPURenderPassEncoder.draw(pass, 3)
+        GPURenderPassEncoder.end(pass)
+        GPUQueue.submit(GPUDevice.queue(d), array { GPUCommandEncoder.finish(encoder) })
+        result.'ok(())
+    }
+    case drawn {
         result.'err(e) -> say(js.text(Error.message(e)))
-        result.'ok(picture) -> {
-            encoder = GPUDevice.createCommandEncoder(d)
-            to = GPURenderPassColorAttachment.new(picture, GPULoadOp.clear(), GPUStoreOp.store())
-            pass = GPUCommandEncoder.beginRenderPass(encoder, GPURenderPassDescriptor.new(array { to }))
-            GPURenderPassEncoder.setPipeline(pass, GPUDevice.createRenderPipeline(d, p))
-            GPURenderPassEncoder.draw(pass, 3)
-            GPURenderPassEncoder.end(pass)
-            GPUQueue.submit(GPUDevice.queue(d), array { GPUCommandEncoder.finish(encoder) })
-            say("drawn")
-        }
+        result.'ok(_) -> say("drawn")
     }
 }
 

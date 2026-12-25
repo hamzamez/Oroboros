@@ -347,9 +347,6 @@ func (c *relCtx) sharesBefore(r *Region, i int) map[V]int {
 // PlantTableSentTwice takes every table made here for its message's alone (TestWhatAMessageHoldsIsGivenBack: W11 refuses it).
 var PlantTableSentTwice bool
 
-// PlantGivesUnsaid has a caller give back a table without asking, though what it called sent it (the same).
-var PlantGivesUnsaid bool
-
 // shared says, of each text of f, whether one other than its owner here may have it: given a share here, or given to or by a function of the program's, which may give it one.
 func (c *relCtx) shared() func(V) bool {
 	find := c.classes()
@@ -372,12 +369,6 @@ func (c *relCtx) shared() func(V) bool {
 				for _, v := range append(slices.Clone(s.Args), s.Res...) {
 					if c.sendable(v) {
 						is[find(c.rootOf(v))] = true
-					}
-				}
-			} else if !(PlantGivesUnsaid && !c.w11) {
-				for j, gives := range p.Shares {
-					if gives && j < len(s.Args) {
-						is[find(c.rootOf(s.Args[j]))] = true
 					}
 				}
 			}

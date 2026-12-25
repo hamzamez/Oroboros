@@ -136,7 +136,7 @@ func provenOn(whole bool, targetDir, src, target, path string, verbose bool) (bo
 	}
 	fmt.Printf("%-24s %3d/%-3d ops (%5.1f%%)  loops %d/%d terminate\n",
 		filepath.Base(src), held, total, pct, halts, loops)
-	for _, l := range append(endless, order...) {
+	for _, l := range slices.Concat(endless, order, eval.Unasked(tg, r)) {
 		fmt.Println(l)
 	}
 	return part, nil

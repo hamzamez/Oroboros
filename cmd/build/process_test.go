@@ -40,7 +40,7 @@ func TestTheProgramsOfProcesses(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	for _, p := range []*bool{&ir.PlantMessageLent, &ir.PlantCrashRealized} {
+	for _, p := range []*bool{&ir.PlantCrashRealized} {
 		*p = true
 		got, err := says("total", "windows")
 		*p = false

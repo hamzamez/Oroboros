@@ -215,7 +215,10 @@ fn p(name ∈ Array(0..1000)) () receive M { loop n = 0 { receive { 'say(s) -> a
         k = receive { 'n(x) -> x; 't(t) -> sum(t) }`, "989973"},
 	{"a table to a function that sends", `set M = 'say(Array(0..1000)) ∪ 'stop
 fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'say(s) -> { send(to, 't(s)); again() }; 'stop -> () } } }
-fn tell(to ∈ Address(M), s ∈ Array(0..1000)) () { send(to, 'say(s)) }
+fn tell(to ∈ Address(M), s ∈ Array(0..1000)) () {
+    n = loop i = 0, n = 0 { i >= len(s) || i >= 100 -> n; else -> again(i + 1, if s[i] % 7 == 3 { n + 1 } else { n }) }
+    if n > 50 { send(to, 'stop) } else { send(to, 'say(s)) }
+}
 `, `    e = start(p(self))`, `        var u := row(i)
         u[3] := 5
         t = u
@@ -274,7 +277,7 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 		{"a path's end followed", &ir.PlantEndFollowed, []int{13}, "released twice"},
 		{"a table held for good", &ir.PlantTablesSentKept, []int{21, 23, 24}, ""},
 		{"a table taken for its message's alone", &ir.PlantTableSentTwice, []int{22}, "W11"},
-		{"what a call sends unsaid", &ir.PlantGivesUnsaid, []int{27}, "W11"},
+		{"lent", &ir.PlantMessageLent, []int{2, 23}, "exit"},
 		{"no share", &ir.PlantSentUnshared, []int{7, 8}, "W11"},
 		{"begun with one of its own", &ir.PlantBegunWithAlone, []int{12}, "W11"},
 		{"one place of two parts", &ir.PlantPlaceSharedByParts, []int{6}, "exit"},

@@ -238,7 +238,7 @@ func ownMessages(tg *emit.Target) bool {
 // PlantMessageKept has a message hold what it holds for good, as before (TestWhatAMessageHoldsIsGivenBack).
 var PlantMessageKept bool
 
-// PlantMessageLent takes what is sent for lent, as at first: it was given back at once, and the message read what came after it (TestTheProgramsOfProcesses on windows).
+// PlantMessageLent takes what is sent for lent, as at first: it was given back at once, and the message read what came after it (TestWhatAMessageHoldsIsGivenBack).
 var PlantMessageLent bool
 
 // PlantHostKeepsNothing takes a table a host's call may keep for one it was lent, wherever the call answers no table, as before ADR 0261: the storage is given back while the host has its address
@@ -299,32 +299,6 @@ func holdsOf(tg *emit.Target, f *Func) []bool {
 	var out []bool
 	for j, p := range f.Params {
 		if c.table(p) && kept[find(c.rootOf(p))] {
-			if out == nil {
-				out = make([]bool, len(f.Params))
-			}
-			out[j] = true
-		}
-	}
-	return out
-}
-
-// givesOf says of each of f's parameters that f may give the table one owner more, in a message it sends: so whoever ends it asks who has it (shared).
-func givesOf(tg *emit.Target, f *Func) []bool {
-	gives := false
-	f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			gives = gives || s.Op == OCall && (s.Name == shareTable || tg.Prims.At(s.Name).Shares != nil)
-		}
-	})
-	if !gives {
-		return nil
-	}
-	c := newRelCtx(tg, f)
-	is := c.shared()
-	var out []bool
-	for j, p := range f.Params {
-		if c.table(p) && !isString(f.Types[p]) && is(p) {
 			if out == nil {
 				out = make([]bool, len(f.Params))
 			}

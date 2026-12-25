@@ -203,7 +203,7 @@ func (c *checker) ir() result {
 // parts 5, mandel 4, patient 1; teams 6 fewer, `rand.Shuffle` saying its places are below n (outside-2026-12-24, later-2026-12-24).
 // 4459: fourteen programs join, twelve of them Windows' with 47 (`os/host.argv`'s lengths 3 in most, as those before), examples/os/orders.oro 1; the rest as it was (lentword-2026-12-24).
 // 4460: examples/processes/total.oro on windows, the length of a line read again where the line is given back, 1 or more by the test of it above (shares-2026-12-25).
-const mostOwed = 4460
+const mostOwed = 4450
 
 func countEmittedN(outs []outcome) int {
 	n := 0

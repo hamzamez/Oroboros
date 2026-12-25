@@ -241,7 +241,6 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 
 | where | what | blocker |
 |---|---|---|
-| theories.md §3.4 ([names](../../gauntlet/results/names-2026-12-25.md)) | whose a target module's `use` is, its own or also of the modules inside it (a set's name is looked for in both, a definition's in its own); one alias for two paths on a chain refused, where the nearest wins in silence | **hamza**; no shipped name depends on either |
 | sendmessage-research §6 (ADR 0191 item 4) | a variadic of places as a mode on its list, `a ∈ Array(go.Value) inout variadic`; `cell(T)` out of the target files | none: hamza, 2026-11-29 |
 | pointers-research §3.5 (ADR 0084 item 9) | what a host call does with a pointer, told to LLVM: `captures(none)`, `readonly`, `writeonly`, `initializes`, `dereferenceable` on a host's declaration | none; speed alone |
 | bits-research B4, B5 (ADR 0082 items 4, 5) | `lib/bits`: the signed residue, popcount, bit length, leading and trailing zeros, rotations, byte swap | **trigger** |

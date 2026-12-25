@@ -119,6 +119,7 @@ var PlantSpecNameBare bool
 // equation. On the glued target, where another file's specs are there.
 func (tg *Target) readSpecs() error {
 	any := false
+	defer func() { tg.definitions = nil }()
 	for _, p := range tg.Prims.All() {
 		any = any || p.Spec
 	}
@@ -236,6 +237,24 @@ func (tg *Target) importsOfPromises() {
 // PlantPromiseLoadsItsLibrary keeps the import a promise alone speaks through (TestAHostsPromiseIsOfALibrarysFunction).
 var PlantPromiseLoadsItsLibrary bool
 
+// defined are the definitions of the target's modules, `m.f`, while its claims are read.
+func (tg *Target) defined() map[string]bool {
+	if tg.definitions == nil {
+		tg.definitions = map[string]bool{}
+		for m, fs := range tg.Defs {
+			for _, f := range fs {
+				if f.Kind == "def" && m != "" {
+					tg.definitions[m+"."+f.Name] = true
+				}
+			}
+		}
+	}
+	return tg.definitions
+}
+
+// PlantClaimNamesNoDefinition leaves a target's own function in a host declaration's claim as it is written, a name nothing binds (TestAUseIsReadInside).
+var PlantClaimNamesNoDefinition bool
+
 // claimNames is a claim written in mod with each name of a spec its symbol, and each `a.f` through mod's import a of a library its path's, which is what the program calls it by.
 //
 // A PROMISE IS OF THE PROGRAM'S OWN SYMBOLS (nearbits-2026-12-22). What `r == digits.weight(64, x)` says is of use to a claim that says weight, and a program with such a claim has loaded the library that defines it; in any other the conjunct says
@@ -246,9 +265,11 @@ func (tg *Target) claimNames(mod string, t *core.Term, bound map[string]bool) *c
 		if a, _, _ := strings.Cut(t.Name, "."); bound[t.Name] || bound[a] { // a field of what is bound
 			return t
 		}
-		q := tg.named(mod, t.Name, func(q string) bool { is, _ := tg.Spec(q); return is })
+		q := tg.named(mod, t.Name, func(q string) bool { is, _ := tg.Spec(q); return is || tg.defined()[q] && !PlantClaimNamesNoDefinition })
 		if q == "" && strings.Contains(t.Name, ".") && !PlantLibraryNameAsWritten {
-			q = tg.through([]string{mod}, t.Name, func(q string) bool { return tg.Defs[moduleOf(q)] == nil && !tg.declares(q) })
+			q = tg.through(mod, t.Name, func(q string) bool {
+				return !tg.declares(q) && (tg.Defs[moduleOf(q)] == nil || !PlantClaimNamesNoDefinition)
+			})
 		}
 		if q == "" {
 			return t

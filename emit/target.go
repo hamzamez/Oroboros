@@ -280,6 +280,8 @@ type Target struct {
 
 	// ambiguous are the bare uses two scopes on their chain declare (ADR 0218), each refused naming both
 	ambiguous map[string]error
+	// definitions are its modules' definitions, while its claims are read (spec.go)
+	definitions map[string]bool
 
 	// Misplaced are the fragments found out of their module's package (ADR
 	// 0184), by the module they provide: not read, named where it is unbound.
@@ -735,6 +737,7 @@ func siblingLib(path string) []string {
 // resolved it. `wrap` is how a loader labels an error; the constants' own
 // messages already name their file.
 func (tg *Target) finish(wrap func(error) error) error {
+	tg.closeUses()
 	if err := tg.resolveDeferred(); err != nil {
 		return err
 	}

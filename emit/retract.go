@@ -597,7 +597,7 @@ func (tg *Target) variantShape(head string, args []*core.Term, mod string) (*sha
 	alias, vname, path := "", head, ""
 	if strings.Contains(head, ".") { // by a `use` of its own module, which the definition the retraction makes speaks through
 		alias, vname, _ = strings.Cut(head, ".")
-		path = moduleOf(tg.through([]string{mod}, head, func(string) bool { return true }))
+		path = moduleOf(tg.through(mod, head, func(string) bool { return true }))
 	}
 	if path == "" && alias == "" {
 		return nil, fmt.Errorf("its result is in %s, which module %s neither declares nor is inside one that does", core.ShowSet(head), mod)

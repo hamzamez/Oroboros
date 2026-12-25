@@ -50,6 +50,11 @@ the language's scope rule. This ADR is the general answer.
 5. **Written by its path.** A use R refuses names the one it means: `` `go/image/color`.RGBA `` in a type or constant
    position. An axiom's subject is its own module's and is no chain lookup.
 
+6. **An alias is a bare name** (2026-12-25, hamza: "why not? what does the algebra say?", and of two paths "sure"). For `a.x`
+   in module p, D(a) is the set of paths that the `use`s of the scopes on p's chain give a, and R is asked of it. So a `use`
+   is read inside its module, as what the module declares is. It had been read there for a set's name and not for a
+   function's, and the nearest of two paths won in silence. No shipped name depended on either.
+
 ## Why not
 
 - **Keep item 4 and rename** (`RGBAImage`, `MapHash`). It refuses programs no rebinding can reach. It cost each name a

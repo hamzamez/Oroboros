@@ -476,8 +476,8 @@ func (r *reached) text(s string, in *modText) {
 
 func (r *reached) word(w string, in *modText) {
 	if in != nil {
-		if p := in.aliases[w]; p != "" && !PlantPartNotClosed {
-			r.path(p)
+		if !PlantPartNotClosed {
+			r.alias(w, in)
 		}
 	}
 	if (in != nil || r.own != nil) && !r.named[w] { // by the program or by a declaration it needs, not by the list of a target's sets, which has each
@@ -493,6 +493,23 @@ func (r *reached) word(w string, in *modText) {
 	}
 	delete(r.waiting, w)
 }
+
+// alias opens what w is by a `use` of the module or of one it is inside of, all of which are open.
+func (r *reached) alias(w string, in *modText) {
+	if p := in.aliases[w]; p != "" {
+		r.path(p)
+	}
+	for i := strings.LastIndexByte(in.path, '/'); i > 0 && !PlantOuterUseUnread; i = strings.LastIndexByte(in.path[:i], '/') {
+		for _, f := range r.owner[in.path[:i]] {
+			if m := f.of[in.path[:i]]; m != nil && m.aliases[w] != "" {
+				r.path(m.aliases[w])
+			}
+		}
+	}
+}
+
+// PlantOuterUseUnread leaves out what a module says through the import of one it is inside of (TestAPartThatIsNotClosedIsSeen).
+var PlantOuterUseUnread bool
 
 // product opens what makes a host's product of a record, where a record is written and the product named (ADR 0285).
 func (r *reached) product(w string) {

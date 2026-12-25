@@ -19,6 +19,9 @@ import (
 //
 // WHAT IS ASKED FOR IS A SORT, a set or a value, and has says which symbols are of it: go/time/Time has the operation Month, and its result
 // is go/time's set of that name.
+//
+// A `use` IS READ BY THE SAME RULE, an alias being a bare name (hamza, 2026-12-25): `use p as a` says that a is p, in its module and in those inside it, and
+// an alias two scopes of a chain give, as two paths, is refused where it is written.
 
 // scopes is a module path followed by each of its enclosing paths, ending at the root, "".
 func scopes(mod string) []string {
@@ -38,7 +41,7 @@ func (tg *Target) denotes(in []string, n string, has func(q string) bool) (q, se
 		if has(n) {
 			return n, ""
 		}
-		return tg.through(in, n, has), ""
+		return tg.through(in[0], n, has), ""
 	}
 	for _, s := range in {
 		c := qualify(s, n)
@@ -54,17 +57,111 @@ func (tg *Target) denotes(in []string, n string, has func(q string) bool) (q, se
 	return q, ""
 }
 
-// through is the symbol `a.x` is by a `use` of the modules in, the first whose alias is a and whose module has x, or "".
-func (tg *Target) through(in []string, n string, has func(q string) bool) string {
+// through is the symbol `a.x` is by a `use` of mod or of a module it is inside of, or "" where none has it. One found through an enclosing module's is
+// written into mod's own, which is what core reads and what loads a library's module.
+func (tg *Target) through(mod, n string, has func(q string) bool) string {
 	a, x, _ := strings.Cut(n, ".")
-	for _, m := range in {
-		for _, f := range tg.Defs[m] {
-			if q := f.Name + "." + x; f.Kind == "use" && f.Alias == a && has(q) {
-				return q
-			}
+	paths := tg.imported(mod, a)
+	for _, p := range paths {
+		if q := p + "." + x; has(q) {
+			tg.imports(mod, a, paths)
+			return q
 		}
 	}
 	return ""
+}
+
+// PlantUseIsItsModulesOwn reads an alias in the module that writes it alone, so a set of the outer module's import was found and a function's was not
+// (TestAUseIsReadInside); and PlantNearestUseWins takes the nearest of two in silence (there).
+var PlantUseIsItsModulesOwn, PlantNearestUseWins bool
+
+// imported are the paths the scopes of mod give an alias, the nearest first.
+func (tg *Target) imported(mod, a string) (paths []string) {
+	for _, m := range scopes(mod) {
+		for _, f := range tg.Defs[m] {
+			if f.Kind == "use" && f.Alias == a && !slices.Contains(paths, f.Name) {
+				paths = append(paths, f.Name)
+			}
+		}
+		if PlantUseIsItsModulesOwn {
+			break
+		}
+	}
+	return paths
+}
+
+// imports has mod import what its scopes give the alias a, kept as refused where that is two paths.
+func (tg *Target) imports(mod, a string, paths []string) {
+	if len(paths) > 1 && !PlantNearestUseWins {
+		tg.refuse(mod+" "+a, fmt.Errorf("%s, written in %s, is given by two `use`s on its chain, of %s and of %s, so it would mean one silently: "+
+			"give one of them another name, `use … as …` (theories.md §3.4)", core.ShowName(a), mod, paths[0], paths[1]))
+	}
+	if u := (core.Form{Kind: "use", Name: paths[0], Alias: a}); !hasUse(tg.Defs[mod], u) {
+		tg.Defs[mod] = append(slices.Clip(tg.Defs[mod]), u)
+	}
+}
+
+// closeUses gives each module the imports of the modules it is inside of that its definitions speak through. A declaration's are found as it is resolved.
+func (tg *Target) closeUses() {
+	for _, mod := range slices.Sorted(maps.Keys(tg.Defs)) {
+		if mod == "" {
+			continue
+		}
+		seen := map[string]bool{}
+		word := func(n string) {
+			a, _, dotted := strings.Cut(n, ".")
+			if !dotted || seen[a] {
+				return
+			}
+			seen[a] = true
+			if paths := tg.imported(mod, a); len(paths) > 0 {
+				tg.imports(mod, a, paths)
+			}
+		}
+		var in func(t *core.Term, bound []string)
+		in = func(t *core.Term, bound []string) {
+			if t == nil {
+				return
+			}
+			if a, _, _ := strings.Cut(t.Name, "."); t.Kind == core.KName && !slices.Contains(bound, a) {
+				word(t.Name)
+			}
+			if t.Kind == core.KFn {
+				bound = append(slices.Clip(bound), t.Params...)
+			}
+			for _, k := range t.Kids {
+				in(k, bound)
+			}
+		}
+		for _, f := range tg.Defs[mod] {
+			in(f.Term, nil)
+			if f.Sig == nil {
+				continue
+			}
+			bound, sets := []string{core.ResultName}, append([]string{f.Sig.Result}, f.Sig.Results...)
+			for _, p := range f.Sig.Params {
+				bound, sets = append(bound, p.Name), append(sets, p.Type)
+			}
+			for _, s := range sets {
+				for _, w := range strings.FieldsFunc(s, func(r rune) bool { return strings.ContainsRune(" (),", r) }) {
+					word(w)
+				}
+			}
+			in(f.Sig.Where, bound)
+			in(f.Sig.Ensures, bound)
+			for _, p := range f.Sig.Params {
+				in(p.Arrow, bound)
+			}
+		}
+	}
+}
+
+// refuse keeps why what is written at a place has two meanings, which refuses the load (ambiguity).
+func (tg *Target) refuse(at string, why error) {
+	if tg.ambiguous == nil {
+		tg.ambiguous = map[string]error{}
+	}
+	tg.ambiguous[at] = why
 }
 
 // twoSymbols refuses a bare n in mod that is two symbols, naming both.
@@ -81,10 +178,7 @@ func twoSymbols(mod, n, q, second string) error {
 func (tg *Target) named(mod, n string, has func(q string) bool) string {
 	q, second := tg.denotes(scopes(mod), n, has)
 	if second != "" && !strings.Contains(n, "~") { // the claim a declaration writes in place (`Shuffle~swap`), which no one spells: its declaration's own
-		if tg.ambiguous == nil {
-			tg.ambiguous = map[string]error{}
-		}
-		tg.ambiguous[mod+" "+n] = twoSymbols(mod, n, q, second)
+		tg.refuse(mod+" "+n, twoSymbols(mod, n, q, second))
 	}
 	return q
 }

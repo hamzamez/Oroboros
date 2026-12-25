@@ -4,7 +4,7 @@ package emit
 
 import "github.com/hamzamez/oroboros/core"
 
-// 175 planted faults, registered so that a memo can key on the active ones.
+// 179 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantATextIsAView":                  &PlantATextIsAView,
@@ -29,6 +29,7 @@ func init() {
 		"PlantCallbackUnencoded":             &PlantCallbackUnencoded,
 		"PlantCallsLiteralUnread":            &PlantCallsLiteralUnread,
 		"PlantCellOfADoubleUntyped":          &PlantCellOfADoubleUntyped,
+		"PlantClaimNamesNoDefinition":        &PlantClaimNamesNoDefinition,
 		"PlantClaimSetUnread":                &PlantClaimSetUnread,
 		"PlantClaimUninstanced":              &PlantClaimUninstanced,
 		"PlantClaimWhereUnread":              &PlantClaimWhereUnread,
@@ -104,6 +105,7 @@ func init() {
 		"PlantNatBase64":                     &PlantNatBase64,
 		"PlantNaturalLayout":                 &PlantNaturalLayout,
 		"PlantNaturalsCType":                 &PlantNaturalsCType,
+		"PlantNearestUseWins":                &PlantNearestUseWins,
 		"PlantNestedByValue":                 &PlantNestedByValue,
 		"PlantNicheSwapped":                  &PlantNicheSwapped,
 		"PlantNoAddBack":                     &PlantNoAddBack,
@@ -124,6 +126,7 @@ func init() {
 		"PlantObserverFault":                 &PlantObserverFault,
 		"PlantOldGoLine":                     &PlantOldGoLine,
 		"PlantOneNameTwoPackages":            &PlantOneNameTwoPackages,
+		"PlantOuterUseUnread":                &PlantOuterUseUnread,
 		"PlantOutsideUnread":                 &PlantOutsideUnread,
 		"PlantOverlayWritesTheLoad":          &PlantOverlayWritesTheLoad,
 		"PlantPairKernelHost":                &PlantPairKernelHost,
@@ -180,6 +183,7 @@ func init() {
 		"PlantUnsaidGivenBack":               &PlantUnsaidGivenBack,
 		"PlantUnsaidIsNothing":               &PlantUnsaidIsNothing,
 		"PlantUnwrittenNotInherited":         &PlantUnwrittenNotInherited,
+		"PlantUseIsItsModulesOwn":            &PlantUseIsItsModulesOwn,
 		"PlantVariantNoSet":                  &PlantVariantNoSet,
 		"PlantZeroOfNoSet":                   &PlantZeroOfNoSet,
 	})

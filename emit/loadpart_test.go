@@ -309,6 +309,34 @@ func TestAPartThatIsNotClosedIsSeen(t *testing.T) {
 	}
 	PlantOutsideUnread = false
 
+	// a module that says one through the import of the module it is inside of
+	for n, text := range map[string]string{
+		"targets/o/w.oro": "module o/w {\n    pub fn g() (Int) { 1 }\n}\n", "targets/o/v.oro": "module o/v {\n    use o/w\n}\n",
+		"targets/o/v/u.oro": "module o/v/u {\n    pub fn f() (Int) { w.g() }\n}\n", "q.oro": "use o/v/u\nexport fn main() (Int) { u.f() }\n",
+	} {
+		p := filepath.Join(in, n)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	through := func() bool {
+		for p := range partFor(filepath.Join(in, "q.oro"), "o", []string{filepath.Join(in, "targets")}, nil).without {
+			if filepath.Base(p) == "w.oro" {
+				return false
+			}
+		}
+		return true
+	}
+	if !through() {
+		t.Error("what a module says through its outer one's import is left out")
+	}
+	PlantOuterUseUnread = true
+	if through() {
+		t.Error("PlantOuterUseUnread: it is there still, so the outer import is not asked")
+	}
+	PlantOuterUseUnread = false
+
 	// a target's module that only a module of the target it glues mentions, as win32's do windows' basetsd
 	dir := t.TempDir()
 	for n, text := range map[string]string{

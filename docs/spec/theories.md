@@ -85,6 +85,8 @@ those it mentions, those above them by an axiom, and those they are inside of. S
 ### 3.4 Names
 
 - **A name with a module** is an alias of a `use` and a member, `strings.ToUpper`, or a path written out, `` `go/strings`.ToUpper ``.
+- **A target module's `use` is read in the module and in those inside it**, for a set, a function and a claim alike: `use p as a` says that a is p, and what a module says is said inside it. It is not read outside.
+  An alias two scopes of a chain give, as two paths, is refused where it is written, the rule of a bare name (below).
 - **A bare name** is looked for in its module, then in each enclosing one, then in the language. Enclosing is of paths: in `go/strconv/NumError` a bare `NumError` is `go/strconv.NumError`, whether the module
   was written inside the other or alone.
 - **A target's names are looked for once everything is glued**, so a set declared in one file is found from another, and by one rule wherever they stand: a declaration's set, a range's end, a claim, a definition's body.

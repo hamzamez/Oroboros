@@ -106,7 +106,7 @@ func TestWhatACallTakes(t *testing.T) {
 		return func(body string) error {
 			dir := t.TempDir()
 			path := filepath.Join(dir, "p.oro")
-			if err := os.WriteFile(path, []byte("use go/probe as P\nexport fn f(n ∈ 0..9) (Int) { "+body+" }\n"), 0o644); err != nil {
+			if err := os.WriteFile(path, []byte("use go/probe as P\nuse go/bytes\nexport fn f(n ∈ 0..9) (Int) { "+body+" }\n"), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			return run(targets, path, "go", filepath.Join(dir, "p.go"), "", "../../lib", false, "")
@@ -119,6 +119,8 @@ func TestWhatACallTakes(t *testing.T) {
     pub fn part(t ∈ T) (U) pure { host expr "io.Reader(${t})" import "io" }
     pub fn read(u ∈ U) (Int) ensure u' ↦ _ { host expr "func() int { _, _ = ${u}.Read(nil); return 1 }()" import "io" }
     pub fn keep(t ∈ T) (Int) { host expr "${t}.Available()" import "bytes" }
+    pub fn later(q ∈ T, f ∈ fn(x ∈ 0..9) () ordered) () ensure q' ↦ _ { host stmt "func(*bytes.Buffer, func(uint8)) {}(${q}, ${f})" import "bytes" }
+    pub fn note(k ∈ Int) () { host stmt "println(${k})" }
 }
 `)
 	cases := []struct{ what, body, why string }{
@@ -126,6 +128,8 @@ func TestWhatACallTakes(t *testing.T) {
 		{"a part of it, read before", "t = P.open(); u = P.part(t); a = P.read(u); ignore(P.close(t)); a", ""},
 		{"a part of it, read after", "t = P.open(); u = P.part(t); ignore(P.close(t)); P.read(u)", "is read after"},
 		{"kept by a call", "t = P.open(); ignore(P.keep(t)); P.close(t)", "may keep a part of it"},
+		{"read by a function the host keeps", "t = P.open(); P.later(bytes.NewBufferString(\"\"), fn(x) { P.note(P.size(t)) }); P.close(t)", "is read by a function the host keeps"},
+		{"read before, and the function has what was read", "t = P.open(); a = P.size(t); P.later(bytes.NewBufferString(\"\"), fn(x) { P.note(a) }); P.close(t)", ""},
 		{"out of a table", "ts = alloc(array { P.open() : i ∈ 0..n }); P.close(ts[0])", "read out of a table"},
 	}
 	at := map[string]string{}
@@ -154,7 +158,7 @@ func TestWhatACallTakes(t *testing.T) {
 		name string
 		p    *bool
 		what string
-	}{{"PlantTakenPart", &ir.PlantTakenPart, "a part of it, read after"}, {"PlantTakenWhenKept", &ir.PlantTakenWhenKept, "kept by a call"}} {
+	}{{"PlantTakenPart", &ir.PlantTakenPart, "a part of it, read after"}, {"PlantTakenWhenKept", &ir.PlantTakenWhenKept, "kept by a call"}, {"PlantTakenUnderKept", &ir.PlantTakenUnderKept, "read by a function the host keeps"}} {
 		*c.p = true
 		err := ask(at[c.what])
 		*c.p = false

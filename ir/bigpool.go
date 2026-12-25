@@ -2,7 +2,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// A LOOP'S INTEGERS LIVE IN OBJECTS THAT GO ROUND WITH IT (pidigits-2026-12-13). reuseBig writes a result into the object of one of its own operands, where that operand is a loop's variable and dies.
+// A LOOP'S INTEGERS LIVE IN OBJECTS THAT GO ROUND WITH IT (pidigits-2026-12-13). A result written into the object of an operand that dies is the least of it.
 // What a round computes on the way, the terms of `4 * q + r - t < d * t`, was a fresh object each, and the digits of π took 2.1 times as long as by hand, all of it storage.
 //
 // THE ALGEBRA is register allocation (Chaitin 1981; on SSA, where interference is chordal and the greedy choice along dominance is optimal, Hack 2006) with one thing more, that the registers are carried
@@ -22,7 +22,7 @@ var PlantPoolLive bool
 // PlantPoolStored lets an object go round that a conditional or a table holds (the same).
 var PlantPoolStored bool
 
-// PlantNoPool makes an object for each result that is no operand's, as before (the same counts them).
+// PlantNoPool makes an object for each result (the same counts them).
 var PlantNoPool bool
 
 // bigBorrows are the operations that read an integer and keep nothing of it.
@@ -41,24 +41,24 @@ type pool struct {
 	grow   bool
 }
 
-// spare adds the loop's spare objects and has its round's operations take them; false where nothing goes round but what reuseBig does.
-func (u *reuse) pooled(l *Stmt, pre map[*Stmt][]Stmt) bool {
+// pooled adds the loop's spare objects, as many as a round asks for at once and none where each operand that dies serves, and has the round's operations take them.
+func (u *reuse) pooled(l *Stmt, pre map[*Stmt][]Stmt) {
 	if PlantNoPool || u.tg.Prims.At("big-of!").Name == "" || u.tg.Prims.At("big-of").Name == "" {
-		return false
+		return
 	}
 	p := &pool{u: u, l: l, body: l.Sub[0], owned: map[int]bool{}, root: map[V]V{}, class: map[V]map[V]bool{}, made: map[V]*Stmt{}}
 	if !p.structured(p.body) {
-		return false
+		return
 	}
 	p.names()
 	p.owners()
 	if len(p.made) == 0 {
-		return false
+		return
 	}
 	p.grow = true
 	p.walk(p.body, nil, p.atHead(), 0)
-	if p.demand == 0 || p.demand > 16 {
-		return false
+	if p.demand > 16 {
+		return
 	}
 	p.grow = false
 	var spare []V
@@ -77,7 +77,6 @@ func (u *reuse) pooled(l *Stmt, pre map[*Stmt][]Stmt) bool {
 	for r, vs := range p.slot {
 		r.Args = append(r.Args, vs...)
 	}
-	return true
 }
 
 // structured is whether the round leaves only by its branches: an `if` with an exit in it is left as it is.
@@ -148,12 +147,8 @@ func (p *pool) first(v V) V {
 }
 
 // owners is the greatest set of variables and results that own their objects: the one fixed point's (release.go, ownership; ownership-research §4 step 4),
-// of the results a round may compute into an object of its own. PlantOwnersOwn asks this pass's own rules, as before.
+// of the results a round may compute into an object of its own.
 func (p *pool) owners() {
-	if PlantOwnersOwn {
-		p.ownersOwn()
-		return
-	}
 	u := p.u
 	if u.objs == nil {
 		u.objs = newObjCtx(u.tg, u.f)
@@ -196,17 +191,6 @@ func (p *pool) candidates() map[V]*Stmt {
 	return out
 }
 
-// ownersOwn is owners by this pass's own rules, before the one fixed point.
-func (p *pool) ownersOwn() {
-	for j, v := range p.body.Params {
-		if p.u.f.Types[v] == "big" && j < len(p.l.Args) && p.u.fresh(p.l.Args[j]) != nil {
-			p.owned[j] = true
-		}
-	}
-	p.made = p.candidates()
-	p.round()
-}
-
 // round keeps of the owners those whose objects go round with this loop (the pool's law: the registers are carried by the loop): an object owned may
 // be handed on only through this round's choices, to a variable of the next round that holds it alone, or out at the break; given to an inner loop,
 // a host, a table or another region it is not the round's.
@@ -240,8 +224,8 @@ func (p *pool) round() {
 		visit = func(r *Region, own bool) {
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
-				for k, a := range s.Args {
-					if p.u.f.Types[a] == "big" && !p.borrows(s, k) {
+				for k, m := range p.u.objs.modesOf(r, i).args {
+					if a := s.Args[k]; p.u.f.Types[a] == "big" && m.mode != borrows && m.mode != renames {
 						drop(a)
 					}
 				}
@@ -294,28 +278,6 @@ func (p *pool) apart(s *Stmt) bool {
 		return d != nil && d.Op == OCall && (d.Name == "big-of" || d.Name == "big-of!")
 	}
 	return !word(s.Args[1]) && (s.Name != "big*" || !word(s.Args[0]))
-}
-
-// borrows is whether s reads its k-th operand and keeps nothing of it.
-func (p *pool) borrows(s *Stmt, k int) bool {
-	if s.Op != OCall {
-		return PlantPoolStored && s.Op == OSet
-	}
-	if _, ok := bigDest[s.Name]; ok || bigBorrows[s.Name] || s.Name == "big-fit" || s.Name == "big-fit-signed" {
-		return true
-	}
-	if _, ok := destSource(s.Name); ok {
-		return k > 0
-	}
-	if !p.u.tg.Prims.At(s.Name).Pure || len(s.Sub) > 0 {
-		return false
-	}
-	for _, v := range s.Res { // a host's function that answers no object keeps none of what it was given
-		if t := p.u.f.Types[v]; t != "bool" && t != "string" && !isInt(t) {
-			return false
-		}
-	}
-	return len(s.Res) > 0
 }
 
 // atHead are the names that own an object when a round begins.

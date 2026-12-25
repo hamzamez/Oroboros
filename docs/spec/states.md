@@ -40,7 +40,7 @@ A place that several threads have ([ADR 0267](../decisions/0267-a-function-whose
 
 **Whose an answer is.** Where the declaration says it is new, `r ↦ _`, it has a place of its own. Else it is of what the call was given that could hold it: a table is of any memory given, and an object of the *objects* given, since a table of numbers has none to hand out. Given none of these, it is anyone's, and its place is H.
 
-**An object leaves its place** where a call may keep it: from there its place is H. That is itself a making of H's next state, and the object's own place has no state after it.
+**An object leaves its place** where a call may keep it, or where a function the host keeps has it, since any call after may run that function: from there its place is H. That is itself a making of H's next state, and the object's own place has no state after it.
 
 ## 3. What is lent
 
@@ -50,6 +50,7 @@ So `at` of a statement is its row's, and that of each operand. Nothing else says
 
 - **A call given a part of what it changes** reads it at no one state: some of it before, some after. It is refused, and says to copy it first.
 - **A length** is the window's own and reads nothing of what it shows.
+- **A call given a cell writes what the cell held before**, and what it leaves there may be anyone's after. A cell made for `out T` holds T's zero, which holds nothing, so the first call given it writes no held table.
 - **A table an object keeps** is held from after the call that keeps it, since what that call wrote was there before. One that others have too, a parameter or a constant, is read at the function's end.
 - **A buffer of the program's** is at what it is: one name at a time, which W7 checks.
 

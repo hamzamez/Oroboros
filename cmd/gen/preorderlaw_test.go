@@ -63,9 +63,8 @@ func TestAClaimMayCallWhatLoops(t *testing.T) {
 	up := "use io\nfn up(n ∈ 0..99 inout) (r ∈ Int) ensure r == 3 { loop i = 0 invariant i <= 3 { i >= 3 -> i; else -> { n := i; again(i + 1) } } }\n" +
 		"export fn main() { var n := 50; assert up(n) == 3; io.print_int(n) }"
 	logicAsk(t, []logicCase{{"that prints", say, "is not decided"}, {"that writes", up, "is not decided"}})
-	// heard twice: what a host does may not come back, and what a claim calls is to end (ADR 0269)
-	logicPlanted(t, &eval.PlantClaimEffectRun, "with a claim's calls run whatever they do", say, "not proven to end")
-	logicPlantedTwo(t, &eval.PlantClaimEffectRun, &ir.PlantEndlessInClaim, "with a claim's calls run whatever they do, and none asked to end", say, "")
+	// heard by the states, before anything asks whether it ends: a claim's function leaves every place as it is (docs/spec/states.md)
+	logicPlanted(t, &eval.PlantClaimEffectRun, "with a claim's calls run whatever they do", say, "ends with a place changed")
 	// half of a conjunction proven is a comparator that is no order accepted
 	logicPlanted(t, &eval.PlantClaimHalfProven, "with φ ∧ ψ proven by ψ", strings.Replace(law, "wcmp(src, sp, u, v) }) }", "wcmp(src, sp, u, v) + 1 }) }", 1), "")
 }

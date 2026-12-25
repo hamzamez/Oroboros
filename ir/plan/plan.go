@@ -28,7 +28,8 @@ import (
 
 // Plan is the host-independent analysis of one function a printer reads.
 type Plan struct {
-	froze *[]frozenBuild // frozen's answer
+	froze *[]frozenBuild           // frozen's answer
+	ends  func(*ir.Stmt, int) bool // endsInItsRound's answer
 	Tg    *emit.Target
 	F     *ir.Func
 	Alias []ir.V // a π is its source; a store's or statement's value is its buffer
@@ -633,8 +634,10 @@ func (p *Plan) frozen() []frozenBuild {
 // decideReuse is Rule R (emit/target.go's LoopBufferReuse, 2.5–2.7× measured):
 // parameter j alternates with a spare when (1) the continue's argument j is a
 // build of literal length n, (2) j's initial value is a build of the same
-// length, (3) no other continue argument carries the old buffer, and (4) the
-// loop has exactly one continue.
+// length, (3) the table j holds ends with the round, in no message, no
+// table, no function the host keeps and under no other name that goes round
+// (ir.EndsInItsRound), and (4) the loop has exactly one
+// continue.
 func (p *Plan) decideReuse(s *ir.Stmt, out *Loop) {
 	body := s.Sub[0]
 	conts := Exits(body, ir.TContinue)
@@ -666,7 +669,7 @@ func (p *Plan) decideReuse(s *ir.Stmt, out *Loop) {
 		}
 		return 0, false
 	}
-	for j, q := range body.Params {
+	for j := range body.Params {
 		b, ok := builds[p.Res(conts[0][j])]
 		if !ok {
 			continue
@@ -682,17 +685,22 @@ func (p *Plan) decideReuse(s *ir.Stmt, out *Loop) {
 		if m, ok := constLen(ib); !ok || m != n {
 			continue // (2)
 		}
-		carried := false
-		for k, a := range conts[0] {
-			if k != j && p.Res(a) == p.Res(q) {
-				carried = true
-			}
-		}
-		if !carried { // (3)
+		if PlantSpareUnowned || p.endsInItsRound(s, j) { // (3)
 			out.Spare[j] = SpareBuild{Build: b, Len: n}
 		}
 	}
 }
+
+// endsInItsRound says the table l's j-th parameter holds ends with the round.
+func (p *Plan) endsInItsRound(l *ir.Stmt, j int) bool {
+	if p.ends == nil {
+		p.ends = ir.EndsInItsRound(p.Tg, p.F)
+	}
+	return p.ends(l, j)
+}
+
+// PlantSpareUnowned writes into a loop's last table whoever has it (TestALoopsTableThatIsKeptIsNotWrittenAgain).
+var PlantSpareUnowned bool
 
 // ---------------------------------------------------------------- expressions (L10)
 

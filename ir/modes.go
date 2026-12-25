@@ -1,8 +1,10 @@
 package ir
 
 import (
-	"github.com/hamzamez/oroboros/emit"
+	"slices"
 	"strings"
+
+	"github.com/hamzamez/oroboros/emit"
 
 	"github.com/hamzamez/oroboros/core"
 )
@@ -97,7 +99,7 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 		m.made = append(m.made, s.Res[0])
 	}
 	// the one table a storage-bearing statement makes
-	if len(s.Store) > 0 && (s.Op == OTabulate || s.Op == OArray || s.Op == ONew && c.news) {
+	if (len(s.Store) > 0 || c.collected) && (s.Op == OTabulate || s.Op == OArray || s.Op == ONew && c.news) {
 		var made []V
 		for _, v := range s.Res {
 			if c.table(v) {
@@ -176,6 +178,7 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		}
 		if !answers {
 			all(borrows)
+			c.held(s, m)
 		}
 		// AND ONE THAT DOES NOT SAY IT GIVES A TABLE BACK MAY KEEP IT (ADR 0261 item 1): a host that holds its address reads whatever the storage is given to next. A text
 		// is asked too: nothing writes it, so no window reads its row, and its bytes are storage given back at its death like any table's.
@@ -361,5 +364,22 @@ func (c *relCtx) objectModes(s *Stmt, m *modes, all func(mode), first func(mode,
 		first(renames, s.Res[0])
 	case !answers && c.tg.Prims.At(s.Name).Pure:
 		all(borrows)
+		c.held(s, m)
 	}
 }
+
+// held keeps what a call may hold in what it answers: `a = slog.Any("k", x)` changes nothing and a has x from there on, so x's storage is given to no one while a may be read (ownership-research §4: r ◁ x, and here r is
+// followed no further). A text or a number holds nothing, and `x' ↦ _` says that x is given back whole. PlantAnswerHoldsNothing lends them (TestWhatAPureAnswerHoldsIsKept).
+func (c *relCtx) held(s *Stmt, m *modes) {
+	p := c.tg.Prims.At(s.Name)
+	if !p.HostCall() || PlantAnswerHoldsNothing || !slices.ContainsFunc(s.Res, func(v V) bool { return c.tg.Object(c.f.Types[v]) }) {
+		return
+	}
+	for j, a := range s.Args {
+		if c.table(a) && p.Lent(j).Keeps {
+			m.args[j] = operand{keeps, -1}
+		}
+	}
+}
+
+var PlantAnswerHoldsNothing bool

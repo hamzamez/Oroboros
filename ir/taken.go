@@ -480,6 +480,9 @@ func (t *takenCtx) step(h lockState) error {
 				if err := t.after(h, "read"); err != nil {
 					return err
 				}
+				if s.Op == OFn && KeptFns(t.tg, t.f)[s.Res[0]] && !PlantTakenUnderKept {
+					return fmt.Errorf("what %s gives is read by a function the host keeps, which may run after it is given up: read it before, and let the function have what was read (ADR 0261)", t.by)
+				}
 				for _, v := range s.Res {
 					next.part[v] = true
 				}
@@ -592,3 +595,6 @@ func (t *takenCtx) leave(h lockState) error {
 	t.ask(next)
 	return nil
 }
+
+// PlantTakenUnderKept lets a function the host keeps read what is given up after the call, as before (TestWhatACallTakes).
+var PlantTakenUnderKept bool

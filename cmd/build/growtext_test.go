@@ -117,7 +117,6 @@ func TestRandomTextsThatGrow(t *testing.T) {
 
 // And which of them Go writes in place, as one variable declared once.
 func TestWhichTextsAreWrittenInPlace(t *testing.T) {
-	planted.Beside(t)
 	emitted := func(body, plants string) string {
 		t.Helper()
 		return emittedFor(t, "export fn g(n ∈ 0..9, c ∈ 0..2, w ∈ String) (String) { "+body+" }\n", "go", plants)

@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,7 +19,8 @@ func TestAFunctionSaysWhatItGives(t *testing.T) {
 		buf  = "{ var z := array { 0 : k ∈ 0..2 }; z[1] := n; z }"
 		scan = "use go/bytes\nuse go/bufio\nuse go/bufio/Scanner\nexport fn f(s ∈ bufio.Scanner) (r ∈ Array(0..255)) ensure r ↦ _ "
 	)
-	for _, c := range []struct{ what, src, why string }{
+	onlyHosts := []string{"a function the host keeps has it", "it is put in a table the caller has", "it is given to a process"}
+	cases := []struct{ what, src, why string }{
 		{"a table made here", to + "{ array { t[k] : k ∈ 0..len(t) - 1 } }", ""},
 		{"a buffer filled here", to + buf, ""},
 		{"a table of constants", to + "{ array { 1, 2 } }", ""},
@@ -40,10 +42,16 @@ func TestAFunctionSaysWhatItGives(t *testing.T) {
 		{"a table and a part of it", two + "{ x = " + buf + "; (x, bytes.TrimSpace(x)) }", "a part of another of its results"},
 		{"a parameter, answered", "export fn f(t ∈ Array(0..9)) (r ∈ Array(0..9)) ensure t' ↦ _ { t }", "its answer may be a part of it"},
 		{"a parameter, kept by an object", "use go/bytes\nuse go/bytes/Buffer\nexport fn f(t ∈ Array(0..255)) (r ∈ bytes.Buffer) ensure t' ↦ _ { bytes.NewBuffer(t) }", "may keep a part of it"},
+		{"a parameter, kept by a function the host keeps", "use go/sync\nuse go/sync/WaitGroup\nexport fn f(t ∈ Array(0..255), w ∈ sync.WaitGroup) () ensure t' ↦ _ { ignore(WaitGroup.Go(w, fn() { if len(t) > 0 { ignore(t[0]) } else { () } })) }", onlyHosts[0]},
+		{"a parameter, put in a table of the caller's", "export fn f(t ∈ Array(0..255), m ∈ Array(Array(0..255)) inout) () ensure t' ↦ _ { if len(m) > 0 { m[0] := t } else { () } }", onlyHosts[1]},
+		{"a parameter, put in a table made here", "export fn f(t ∈ Array(0..255), q ∈ Array(0..255)) (Int) ensure t' ↦ _ { var m := array { q : _ ∈ 0..1 }; m[0] := t; if len(m[0]) > 3 { 1 } else { 2 } }", ""},
+		{"a parameter, sent", "set Row = 'row(Array(0..255)) ∪ 'end\nfn give(t ∈ Array(0..255), p ∈ Address(Row)) (Int) ensure t' ↦ _ { send(p, 'row(t)); 1 }\n" +
+			"fn sink() () receive Row { loop { receive { 'row(_) -> again(); 'end -> () } } }\nexport fn f(n ∈ 0..9) () { p = start(sink()); ignore(give(array { k : k ∈ 0..n }, p)); send(p, 'end) }", onlyHosts[2]},
 		{"no parameter", "export fn f(t ∈ Array(0..9)) (Int) ensure q' ↦ _ { 1 }", "q is no parameter of its"},
 		{"no result", "export fn f(t ∈ Array(0..9)) (r ∈ Array(0..9)) ensure q ↦ _ { t }", "q is no result of its"},
 		{"in a where", "export fn f(t ∈ Array(0..9)) (Int) where t ↦ _ { 1 }", "stands in an `ensure`"},
-	} {
+	}
+	for _, c := range cases {
 		_, err := genGo(t, c.src)
 		switch {
 		case c.why == "" && err != nil:
@@ -71,6 +79,16 @@ func TestAFunctionSaysWhatItGives(t *testing.T) {
 	}
 	if !planted.Due(t) {
 		return
+	}
+	for _, c := range cases {
+		if !slices.Contains(onlyHosts, c.why) {
+			continue
+		}
+		ir.PlantOnlyHostsKeep = true
+		if _, err := genGo(t, c.src); err != nil {
+			t.Errorf("PlantOnlyHostsKeep: %s: want it believed, got %v", c.what, err)
+		}
+		ir.PlantOnlyHostsKeep = false
 	}
 	ir.PlantSaidNewPooled = true
 	got := pooled(said)

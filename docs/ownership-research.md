@@ -189,9 +189,9 @@ Go's integers read the same rows, their death being *spare* and not *free*. What
 
 ## 6. The steps
 
-Built (2026-12-15 and 16: [ownheap](../gauntlet/results/ownheap-2026-12-15.md), [ownrule](../gauntlet/results/ownrule-2026-12-15.md), [ownstep4](../gauntlet/results/ownstep4-2026-12-16.md)): the modes; the run with storage; one rule of copying; Go's two passes on the one fixed point, their liveness and lists still their own.
+Built (2026-12-15 and 16: [ownheap](../gauntlet/results/ownheap-2026-12-15.md), [ownrule](../gauntlet/results/ownrule-2026-12-15.md), [ownstep4](../gauntlet/results/ownstep4-2026-12-16.md)): the modes; the run with storage; one rule of copying; Go's two passes on the one fixed point, their liveness and lists still their own. The three wrong answers A, B and C were mended on 2026-12-24 and 25, with steps 2 and 3, and step 4 but for a table of texts in a message.
 
-Next, the wrong answers first:
+The steps, the wrong answers first:
 
 1. **The run sees them.** `ir/heaprun_test.go` found none of the three. It is to draw a map's keys, a function that is kept, a function of the program that keeps; and a host that keeps is modelled as one that reads the object again at the end.
    *Ends* when it finds A, B and C as they are, before anything is mended.
@@ -214,7 +214,7 @@ Next, the wrong answers first:
    *Its premise*: one thread touches the count. It is true of the scheduler and of a window's procedure, and is asked again by [parallel-research](parallel-research.md) before a second processor has any work.
    *Three things the book session's review adds* (B67, 2026-12-25). (a) **While a word lent by a table is read, its place is not written, or the word is first made its own**: `s = b[1]; b[1] := other; print(s)`. It is right today because a store gives nothing back. Before a store ends the word it replaces, and before `remove` ends a key and a value, each read that may still be used is given a share. The five programs are
    in the check. (b) `remove` had no row in §5: it borrows the key it is asked for, and drops the key and the value it finds. (c) A word that lies in memory of the host's is neither in the image nor counted: it is safe where a table takes it by a share, one more and one less, and only there.
-5. **One reader.** `keptBy`, the exceptions of `window.go` and `inorder.go`, `bigpool.borrows` and `readAfter` go, each into a row. *Ends* when one function calls `Lent(i).Keeps`, and no emitted byte changes.
+5. **One reader.** **Built in part** (2026-12-25, [oneowner](../gauntlet/results/oneowner-2026-12-25.md)): `bigpool.borrows` and the passes' own `ownersOwn` are gone, and the spare table of a loop asks the fixed point. `bigreuse`'s loop with its `holders` and `readAfter` is gone too, the pool's case of no spare object. `keptBy`, `taken.go` and the states ask a keeper that is no host's call, each in its own words still. Left: the one row they all read. *Ends* when one function calls `Lent(i).Keeps`, and no emitted byte changes.
 
 Steps 2, 3 and 4 owe a quiet machine their times: π's digits on Go for 2, the programs of `examples/processes/` for 4, and the copies made for a second reader. The fourteen files that answer these questions are 7,288 lines, counted again at the end of 5.
 

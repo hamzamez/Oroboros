@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 886 planted faults, registered so that a memo can key on the active ones.
+// 891 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -15,6 +15,7 @@ func init() {
 		"PlantAloneUnasked":                 &PlantAloneUnasked,
 		"PlantAndOfNegatives":               &PlantAndOfNegatives,
 		"PlantAnswerEscapes":                &PlantAnswerEscapes,
+		"PlantAnswerHoldsNothing":           &PlantAnswerHoldsNothing,
 		"PlantAnswerRowLost":                &PlantAnswerRowLost,
 		"PlantAnswerTakenForNew":            &PlantAnswerTakenForNew,
 		"PlantAnsweredTextsUnowned":         &PlantAnsweredTextsUnowned,
@@ -343,6 +344,7 @@ func init() {
 		"PlantJoinUnshared":                 &PlantJoinUnshared,
 		"PlantJoinsForBuffersAlone":         &PlantJoinsForBuffersAlone,
 		"PlantKeptCapturesLent":             &PlantKeptCapturesLent,
+		"PlantKeptFnRunsNow":                &PlantKeptFnRunsNow,
 		"PlantKeptTableOwn":                 &PlantKeptTableOwn,
 		"PlantKernelWordsExpanded":          &PlantKernelWordsExpanded,
 		"PlantKeyNotMoved":                  &PlantKeyNotMoved,
@@ -513,11 +515,13 @@ func init() {
 		"PlantOnePassByAnyWord":             &PlantOnePassByAnyWord,
 		"PlantOneRound":                     &PlantOneRound,
 		"PlantOneVersion":                   &PlantOneVersion,
+		"PlantOnlyHostsKeep":                &PlantOnlyHostsKeep,
 		"PlantOpenByItsLetters":             &PlantOpenByItsLetters,
 		"PlantOpenSetUnassumed":             &PlantOpenSetUnassumed,
 		"PlantOperandPastTheWord":           &PlantOperandPastTheWord,
 		"PlantOrderOfTwoWords":              &PlantOrderOfTwoWords,
 		"PlantOrderSignUnread":              &PlantOrderSignUnread,
+		"PlantOthersWindowRead":             &PlantOthersWindowRead,
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
 		"PlantOutsideSends":                 &PlantOutsideSends,
 		"PlantOverIgnored":                  &PlantOverIgnored,
@@ -527,7 +531,6 @@ func init() {
 		"PlantOwnStoreNamed":                &PlantOwnStoreNamed,
 		"PlantOwnerGraphUnbuilt":            &PlantOwnerGraphUnbuilt,
 		"PlantOwnerInATable":                &PlantOwnerInATable,
-		"PlantOwnersOwn":                    &PlantOwnersOwn,
 		"PlantPairCompareLowOnly":           &PlantPairCompareLowOnly,
 		"PlantPairDecimalOfTheWord":         &PlantPairDecimalOfTheWord,
 		"PlantPairEntryAsWord":              &PlantPairEntryAsWord,
@@ -791,6 +794,7 @@ func init() {
 		"PlantTakenIsRead":                  &PlantTakenIsRead,
 		"PlantTakenOfAnother":               &PlantTakenOfAnother,
 		"PlantTakenPart":                    &PlantTakenPart,
+		"PlantTakenUnderKept":               &PlantTakenUnderKept,
 		"PlantTakenWhenKept":                &PlantTakenWhenKept,
 		"PlantTangentAbove":                 &PlantTangentAbove,
 		"PlantTargetKept":                   &PlantTargetKept,
@@ -883,6 +887,7 @@ func init() {
 		"PlantZeroAnyEmpty":                 &PlantZeroAnyEmpty,
 		"PlantZeroCopiedLong":               &PlantZeroCopiedLong,
 		"PlantZeroFillNil":                  &PlantZeroFillNil,
+		"PlantZeroHolds":                    &PlantZeroHolds,
 		"PlantZeroTableUnplaced":            &PlantZeroTableUnplaced,
 		"PlantZeroUnnumbered":               &PlantZeroUnnumbered,
 		"PlantZerosOfAnyKind":               &PlantZerosOfAnyKind,

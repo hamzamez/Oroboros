@@ -1099,7 +1099,7 @@ entry:
   %.s360 = alloca i64
   %.s372 = alloca ptr
   %.s381 = alloca ptr
-  %.s387 = alloca i64
+  %.s383 = alloca i64
   %.s406 = alloca i1
   %.s411 = alloca i64
   %.s418 = alloca i1
@@ -1950,13 +1950,13 @@ entry:
 .join279:
   %v385 = load ptr, ptr %.s381
   store i64 %v268, ptr %v385
-  store i64 0, ptr %.s387
-  br label %.tab383
-.tab383:
-  %v515 = load i64, ptr %.s387
+  store i64 0, ptr %.s383
+  br label %.tab384
+.tab384:
+  %v515 = load i64, ptr %.s383
   %.c388 = icmp slt i64 %v515, %v268
-  br i1 %.c388, label %.tabbody384, label %.tabdone386
-.tabbody384:
+  br i1 %.c388, label %.tabbody385, label %.tabdone387
+.tabbody385:
   %v516 = add nuw nsw i64 %v195, %v515
   %.d390 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e391 = getelementptr inbounds i8, ptr %.d390, i64 %v516
@@ -1966,12 +1966,12 @@ entry:
   %.e394 = getelementptr inbounds i8, ptr %.d393, i64 %v515
   %.z395 = trunc i64 %v517 to i8
   store i8 %.z395, ptr %.e394
-  br label %.tabnext385
-.tabnext385:
+  br label %.tabnext386
+.tabnext386:
   %.k396 = add nuw nsw i64 %v515, 1
-  store i64 %.k396, ptr %.s387
-  br label %.tab383
-.tabdone386:
+  store i64 %.k396, ptr %.s383
+  br label %.tab384
+.tabdone387:
   %v518 = getelementptr i8, ptr %v385, i64 0
   %v519 = ptrtoint ptr %v518 to i64
   %.d399 = getelementptr inbounds i8, ptr %v271, i64 8

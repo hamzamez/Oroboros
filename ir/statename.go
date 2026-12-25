@@ -35,7 +35,9 @@ type namer struct {
 	last    []int32          // the last state made of each place
 	cur     []int32          // and what each is at
 	fns     map[V]*Stmt
-	given   map[V]bool // to a call
+	keptFns map[V]bool           // the functions the host keeps
+	zero    map[*Stmt]map[V]bool // the cells a call is given that hold the zero of their set, which holds nothing
+	given   map[V]bool           // to a call
 	def     map[V]*Stmt
 	views   []V             // what a call answers of an object's memory
 	flow    map[V][]V       // a value to those that may be a part of it, or it
@@ -114,7 +116,7 @@ func (b *Builder) ReadsKept(was map[V]string, params []V, body *Region) error {
 
 // nameStates names f's; endless says which loops end has not been asked yet, so that each may be what the program stops at.
 func nameStates(tg *emit.Target, f *Func, endless bool) *namer {
-	n := &namer{endless: endless, tg: tg, f: f, fx: &Effects{tg: tg, tys: f.Types}, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
+	n := &namer{endless: endless, tg: tg, f: f, keptFns: KeptFns(tg, f), zero: map[*Stmt]map[V]bool{}, fx: &Effects{tg: tg, tys: f.Types}, def: map[V]*Stmt{}, up: make([]int32, len(f.Types)+1), hosts: map[int32]bool{}, place: map[string]int32{}, places: map[int32]int32{},
 		last: make([]int32, StateOwn), cur: make([]int32, StateOwn), fns: map[V]*Stmt{}, given: map[V]bool{}, flow: map[V][]V{}, lent: map[V][]int32{}, mark: map[of]int32{}, held: map[V]int32{}, names: map[*Stmt][][]V{}, kept: map[V]bool{}, writes: map[*Region][]int32{}}
 	f.born = map[V]State{}
 	for i := range n.up {
@@ -376,10 +378,27 @@ func (n *namer) reach(r *Region, out []V, l *Stmt) {
 	for _, pi := range r.Pis {
 		n.flows(pi.Of, pi.V)
 	}
+	zeros := map[V]bool{} // the cells made here that no call was given
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
 		for _, v := range s.Res {
 			n.def[v] = s
+		}
+		switch {
+		case s.Op == OCellFresh && !PlantZeroHolds:
+			zeros[s.Res[0]] = true
+		case s.Op == OCall:
+			for _, a := range s.Args {
+				if zeros[a] {
+					if n.zero[s] == nil {
+						n.zero[s] = map[V]bool{}
+					}
+					n.zero[s][a] = true
+				}
+				delete(zeros, a)
+			}
+		case s.Op != OCellGet && (len(s.Sub) > 0 || slices.ContainsFunc(s.Args, func(a V) bool { return zeros[a] })):
+			clear(zeros)
 		}
 		switch s.Op {
 		case OCall:
@@ -402,6 +421,9 @@ func (n *namer) reach(r *Region, out []V, l *Stmt) {
 		case OFn:
 			if len(s.Res) == 1 {
 				n.fns[s.Res[0]] = s
+				if n.keptFns[s.Res[0]] && !PlantKeptFnRunsNow { // it runs in any call after, which reaches what it has
+					free(s.Sub[0], n.anyones)
+				}
 			}
 			for _, b := range s.Sub {
 				for _, p := range b.Params {
@@ -554,6 +576,9 @@ func (n *namer) isHeld(p int32) bool {
 // writesHeld is the places of held tables the call s writes: of what holds a cell it is given, and, a function of the program that has such a call, of all it is given.
 func (n *namer) writesHeld(s *Stmt, p emit.Prim) (out []int32) {
 	for _, a := range s.Args {
+		if n.zero[s][a] { // it writes what the cell held, and not what it leaves there
+			continue
+		}
 		if cell := core.IsCell(n.f.Types[a]) && n.tg.HasMemory(core.CellElem(n.f.Types[a])); cell && !p.Program || p.Program && p.WritesHeld && n.mem(a) && !n.plain(a) {
 			if at, ok := n.place[fmt.Sprintf("held %d", n.root(a))]; ok {
 				out = append(out, at)
@@ -786,7 +811,13 @@ func (n *namer) region(r *Region) {
 		r.At = append(r.At, State{StateH, n.cur[StateH]}, State{StateO, n.cur[StateO]})
 	}
 	if r == n.f.Body && r.T != TUnreachable {
-		r.At = append(r.At, n.lentAt(n.others)...)
+		for _, v := range n.others { // by what keeps it: of what else it is a part, its own reads ask
+			if p, ok := n.held[v]; ok && !PlantOthersWindowRead {
+				r.At = append(r.At, State{p, n.mark[of{v, p}]})
+			} else {
+				r.At = append(r.At, n.lentAt([]V{v})...)
+			}
+		}
 	}
 	r.At = states(r.At)
 	if r.T == TBranch {
@@ -857,3 +888,12 @@ func (n *namer) stmt(s *Stmt) {
 	n.bear(s.Res)
 	n.marks(s.Res)
 }
+
+// PlantKeptFnRunsNow has a function the host keeps run in the call it is given to and in no other, as before (TestWhatAKeptFunctionWritesEndsAWindow).
+var PlantKeptFnRunsNow bool
+
+// PlantZeroHolds has the first call given a fresh cell write what it leaves there (TestAnObjectsFactOutlivesACallThatCannotReachIt).
+var PlantZeroHolds bool
+
+// PlantOthersWindowRead reads a table others may have, at the function's end, in the host's memory too that it is a window on (TestAnObjectsFactOutlivesACallThatCannotReachIt).
+var PlantOthersWindowRead bool

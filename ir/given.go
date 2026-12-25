@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -155,27 +156,47 @@ func (w *goesTo) notGiven(v V) string {
 	return ""
 }
 
-// keptBy is the host's call that may keep one of the names, where no name of it is what the call answers: a value made of another is one with it.
+// keptBy is what keeps one of the names once the function is over: a function the host keeps, which has it; a table of the caller's, which it is put in; a message; or a call that may keep it, where no name of it is what the call answers:
+// a value made of another is one with it.
 func (w *goesTo) keptBy(names map[V]bool) (why string) {
+	kept, callers := KeptFns(w.tg, w.f), w.callers()
 	w.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op != OCall || why != "" {
+			if why != "" {
+				return
+			}
+			if !PlantOnlyHostsKeep {
+				switch {
+				case s.Op == OFn && kept[s.Res[0]]:
+					free(s.Sub[0], func(v V) {
+						if names[v] {
+							why = "a function the host keeps has it, and is run when this one is over"
+						}
+					})
+				case (s.Op == OSet || s.Op == OInsert) && callers(s.Args[0]) && slices.ContainsFunc(s.Args[1:], func(v V) bool { return names[v] }):
+					why = "it is put in a table the caller has. Put a copy"
+				}
+			}
+			if s.Op != OCall {
 				continue
 			}
 			p, ok := w.tg.Prims.Get(s.Name)
-			if ok && !p.HostCall() || emit.IsNiche(s.Name) && !PlantNicheKeeps {
+			ours := ok && (p.Program || p.Kind == emit.ProcessKind) && !PlantOnlyHostsKeep
+			if ok && !p.HostCall() && !ours || emit.IsNiche(s.Name) && !PlantNicheKeeps {
 				continue // a niche's test compares an address and keeps nothing
 			}
-			one := false
-			for _, v := range s.Res {
-				one = one || names[v]
-			}
-			if one {
+			if slices.ContainsFunc(s.Res, func(v V) bool { return names[v] }) {
 				continue
 			}
 			for k, a := range s.Args {
-				if names[a] && !(ok && !p.Lent(k).Keeps) {
+				switch {
+				case !names[a] || ok && !p.Lent(k).Keeps && p.Kind != emit.ProcessKind:
+				case ok && p.Kind == emit.ProcessKind:
+					why = "it is given to a process, which has it when this function is over"
+				case ours:
+					why = fmt.Sprintf("%s keeps it", callText(s))
+				default:
 					why = fmt.Sprintf("%s is given it and may keep a part of it, its declaration not saying `ensure %s' ↦ _`", callText(s), core.Spell(paramName(p, k)))
 				}
 			}
@@ -183,6 +204,36 @@ func (w *goesTo) keptBy(names map[V]bool) (why string) {
 	})
 	return why
 }
+
+// callers says which tables under change are the caller's: a parameter, after any of its changes, by any path.
+func (w *goesTo) callers() func(V) bool {
+	from := map[V][]V{}
+	for a, bs := range w.same {
+		for _, b := range bs {
+			from[b] = append(from[b], a)
+		}
+	}
+	for _, s := range w.def {
+		if s.Op == OSet || s.Op == OInsert {
+			from[s.Res[0]] = append(from[s.Res[0]], s.Args[0])
+		}
+	}
+	var is func(v V, on map[V]bool) bool
+	is = func(v V, on map[V]bool) bool {
+		if slices.Contains(w.f.Params, v) {
+			return true
+		}
+		if on[v] {
+			return false
+		}
+		on[v] = true
+		return slices.ContainsFunc(from[v], func(a V) bool { return is(a, on) })
+	}
+	return func(v V) bool { return is(v, map[V]bool{}) }
+}
+
+// PlantOnlyHostsKeep asks who keeps a value of the host's calls alone, as before (TestAFunctionSaysWhatItGives).
+var PlantOnlyHostsKeep bool
 
 func paramName(p emit.Prim, k int) string {
 	if k < len(p.Names) && p.Names[k] != "" {

@@ -10,8 +10,8 @@ import (
 )
 
 // A LOOP'S OBJECTS ARE THE FIXED POINT'S OWNERS (ir/bigreuse.go, ir/bigpool.go; ownership-research §4 step 4): who owns a host integer is the one fixed point
-// of the modes (release.go), its resources Go's *big.Int, restricted by the pool to what goes round with the loop. The passes' own rules saw an object only
-// where it was made by an operation they could rewrite, and not the factorial's, handed to the rendering's loop: its quotient was a new object each round.
+// of the modes (release.go), its resources Go's *big.Int, restricted by the pool to what goes round with the loop. The factorial's, handed to the rendering's
+// loop, is one: its quotient is no new object each round.
 func TestALoopsObjectsAreTheFixedPointsOwners(t *testing.T) {
 	src, err := os.ReadFile("../../gauntlet/differential/cases/render.oro")
 	if err != nil {
@@ -35,10 +35,10 @@ func TestALoopsObjectsAreTheFixedPointsOwners(t *testing.T) {
 	if n := strings.Count(gen(), "new(big.Int).Quo("); n != 0 {
 		t.Errorf("the rendering's quotient made a new object %d time(s); it computes into one the loop carries", n)
 	}
-	ir.PlantOwnersOwn = true
+	ir.PlantNoPool = true
 	n := strings.Count(gen(), "new(big.Int).Quo(")
-	ir.PlantOwnersOwn = false
+	ir.PlantNoPool = false
 	if n == 0 {
-		t.Error("with the passes' own rules, want the quotient a new object each round")
+		t.Error("with no object going round, want the quotient a new object each round")
 	}
 }

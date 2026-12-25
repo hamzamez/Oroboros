@@ -57,6 +57,10 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
 		{"itself written by the entry before", one + "t = array { { assert P.size(x) == a; ignore(P.put(x, j)); j } : j ∈ 0..4 }; io.print_int(t[4]) }", false},
 		{"a view the entry before wrote", "export fn main() { x = P.of(array { 97, 98 }); v = P.view(x); " +
 			"if len(v) > 0 { t = array { { c = v[0]; ignore(P.put(x, j)); c } : j ∈ 0..4 }; ignore(io.print_int(t[4])) } else { () } }", false},
+		{"a fresh cell: a host keeps a table, and a call fills a cell others may then reach", "use go\nuse go/bytes\nuse go/errors\nuse go/encoding/gob\nuse go/encoding/gob/Encoder\nuse go/encoding/gob/Decoder\n" +
+			"export fn main() { b = bytes.NewBufferString(\"\"); w = gob.NewEncoder(b); ignore(Encoder.Encode(w, go.ints(array { 5, 300 }))); r = gob.NewDecoder(b); " +
+			"(z, e) = Decoder.Decode(r, out go.Bytes); ignore(e); ignore(z); ignore(io.print_int(1)) }", true},
+		{"a window: kept by a pure call, and a line printed after", "use go/fmt\nuse go/crypto/x509/pkix\nuse go/reflect\nuse go/reflect/StructField\nuse go/reflect/StructTag\nuse go/reflect/Type\nfn told(f) {\n    kept = StructTag.Lookup(StructField.Tag(f), \"asn1\")\n    case kept { 'some(v) -> ignore(fmt.Println(\"asn1\", v)); 'none -> () }\n}\nfn fields(t) {\n    if Type.Kind(t) != reflect.Struct { () } else {\n        all = reflect.VisibleFields(t)\n        loop i = 0 { i < len(all) -> { told(Type.FieldByIndex(t, StructField.Index(all[i]))); again(i + 1) }; else -> () }\n    }\n}\nexport fn main() { fields(reflect.TypeFor(pkix.Extension)()) }", true},
 	}
 	ask := func(body string) error {
 		dir := t.TempDir()
@@ -67,7 +71,7 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
 		return run(targets, path, "go", filepath.Join(dir, "p.exe"), "../../lib", false, false, "")
 	}
 	refused := func(err error) bool { // by the compiler, which a build of the text by Go after it is not
-		return err != nil && (strings.Contains(err.Error(), "does not follow") || strings.Contains(err.Error(), "ADR 0191"))
+		return err != nil && (strings.Contains(err.Error(), "does not follow") || strings.Contains(err.Error(), "ADR 0191") || strings.Contains(err.Error(), "keeps the table it is given") || strings.Contains(err.Error(), "has changed (s"))
 	}
 	for _, c := range cases {
 		err := ask(c.body)
@@ -85,12 +89,13 @@ func TestAnObjectsFactOutlivesACallThatCannotReachIt(t *testing.T) {
 		fault string
 		on    *bool
 		holds bool // the cases that see it: it refuses one that holds, or accepts one that does not
-	}{{"PlantOneEpoch", &ir.PlantOneEpoch, true}, {"PlantOwnerInATable", &ir.PlantOwnerInATable, false},
-		{"PlantObjectOfATable", &ir.PlantObjectOfATable, false}, {"PlantRuleIsOnce", &ir.PlantRuleIsOnce, false}} {
+		only  string
+	}{{"PlantOneEpoch", &ir.PlantOneEpoch, true, ""}, {"PlantOwnerInATable", &ir.PlantOwnerInATable, false, ""},
+		{"PlantObjectOfATable", &ir.PlantObjectOfATable, false, ""}, {"PlantZeroHolds", &ir.PlantZeroHolds, true, "a fresh cell"}, {"PlantOthersWindowRead", &ir.PlantOthersWindowRead, true, "a window"}, {"PlantRuleIsOnce", &ir.PlantRuleIsOnce, false, ""}} {
 		*p.on = true
 		seen := false
 		for _, c := range cases {
-			if c.holds == p.holds && !seen {
+			if c.holds == p.holds && !seen && strings.HasPrefix(c.name, p.only) {
 				seen = refused(ask(c.body)) == c.holds
 			}
 		}

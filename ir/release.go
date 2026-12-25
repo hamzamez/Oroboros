@@ -64,16 +64,18 @@ type relCtx struct {
 	// THE KIND IS A PARAMETER (ownership-research §5): what has storage here, the language's tables, texts and numerals, or a host's integers that its
 	// operations write into (Go's *big.Int, its destination forms). The modes and the fixed point are the same; only what a resource is differs.
 	objects bool
-	parent  map[*Region]loc  // the statement or terminator a region is nested in
-	chains  map[loc][]loc    // each point's chain, memoized (chain)
-	loopOf  map[*Region]bool // a loop's body
-	def     map[V]loc        // a value's definition: a statement, or a region's start (i = −1)
-	uses    map[V][]use      // every use of a table
-	births  map[V]bool       // a build, tabulate or array literal with its storage
-	edges   map[V][]V        // a parameter's or result's incoming values
-	moves   map[V][]use      // each table's moves
-	alias   names            // a π's name: the reference it renames
-	w11     bool             // W11's context: the pass's planted faults are not its
+	// collected is where the host gives storage back itself: a table is born where it is made, and no storage is written beside it
+	collected bool
+	parent    map[*Region]loc  // the statement or terminator a region is nested in
+	chains    map[loc][]loc    // each point's chain, memoized (chain)
+	loopOf    map[*Region]bool // a loop's body
+	def       map[V]loc        // a value's definition: a statement, or a region's start (i = −1)
+	uses      map[V][]use      // every use of a table
+	births    map[V]bool       // a build, tabulate or array literal with its storage
+	edges     map[V][]V        // a parameter's or result's incoming values
+	moves     map[V][]use      // each table's moves
+	alias     names            // a π's name: the reference it renames
+	w11       bool             // W11's context: the pass's planted faults are not its
 	// THE CONTAINMENT (containment-research §3): each String moved into a map's cell, by its address; the tables a
 	// borrow read out of a map is stored into, whose uses are the map's too; and, after ownership, the slot span of each
 	// table released by its drop glue
@@ -155,8 +157,47 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx { return newCtx(tg,
 // newObjCtx is the relations of f's host integers of any size (bigreuse.go, bigpool.go): what each operation does with an object, and who owns one.
 func newObjCtx(tg *emit.Target, f *Func) *relCtx { return newCtx(tg, f, false, true) }
 
+// EndsInItsRound says, on a host that collects its own storage, whether the table a loop's j-th parameter holds ends with the round, so that a printer may write a later one into it: the parameter owns it, and wherever the
+// round moves it, it leaves the loop or stops. It is the fixed point that says where storage is given back: a table waiting in a message, or going round under another name, is read again.
+func EndsInItsRound(tg *emit.Target, f *Func) func(l *Stmt, j int) bool {
+	c := newCtxOf(tg, f, relCtx{collected: true})
+	owned := c.ownership()
+	return func(l *Stmt, j int) bool {
+		seen := map[V]bool{}
+		var ends func(v V) bool
+		ends = func(v V) bool {
+			v = c.rootOf(v)
+			if seen[v] {
+				return true
+			}
+			if seen[v] = true; !owned[v] {
+				return false
+			}
+			for _, m := range c.moves[v] {
+				r, last := m.at.r, m.at.i == len(m.at.r.Stmts)
+				switch {
+				case last && r.T == TYield && m.to < 0, last && r.T == TBreak && slices.Contains(l.Res, m.to):
+					// it leaves the loop, which writes no more
+				case slices.Contains(l.Sub[0].Params, m.to) || m.to < 0:
+					return false
+				case !last && r.Stmts[m.at.i].Op == OCall:
+					return false
+				case !ends(m.to):
+					return false
+				}
+			}
+			return true
+		}
+		return ends(l.Sub[0].Params[j])
+	}
+}
+
 func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
-	c := &relCtx{tg: tg, f: f, w11: w11, objects: objects, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
+	return newCtxOf(tg, f, relCtx{w11: w11, objects: objects})
+}
+
+func newCtxOf(tg *emit.Target, f *Func, of relCtx) *relCtx {
+	c := &relCtx{tg: tg, f: f, w11: of.w11, objects: of.objects, collected: of.collected, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
 		uses: map[V][]use{}, births: map[V]bool{}, edges: map[V][]V{}, moves: map[V][]use{}, alias: map[V]V{}}
 	c.users, c.defOf = map[V][]*Stmt{}, map[V]*Stmt{}
 	f.Walk(func(r *Region) {

@@ -231,11 +231,15 @@ func (p *printer) dop(s *ir.Stmt) {
 			}
 			p.line("%sh := %s0", n, hi)
 		case s.Op == ir.OSub && h[0] == "uint64(0)":
-			hi = ""
+			hi = "0 "
 			if h[1] != "uint64(0)" {
-				hi = "- " + h[1] + " "
+				hi += "- " + h[1] + " "
 			}
-			p.line("%sh := 0 %s- %sc", n, hi, n)
+			// a constant's digit, taken from 0 here and not by Go, whose constants are ℤ's: `0 - uint64(18446744073709551615)` is no uint64, and x − (−1) of the unsigned word did not compile (corners-2026-12-25)
+			if c := p.constOf(s.Args[1]); c != nil && c.Sign() < 0 && !PlantConstantConvertedExactly {
+				hi = "uint64(1) "
+			}
+			p.line("%sh := %s- %sc", n, hi, n)
 		default:
 			p.line("%sh := %s%sc", n, hi, n)
 		}

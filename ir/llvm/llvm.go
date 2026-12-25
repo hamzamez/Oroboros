@@ -1192,6 +1192,36 @@ func (p *printer) at128(v ir.V) string {
 	return t
 }
 
+// PlantResidueFlagged says of a wrapping operation of the double word that it does not wrap, as before (cmd/gen, TestARowFindsTheWrongAnswers).
+var PlantResidueFlagged bool
+
+// wrapped is what ℤ's own sum, difference or product of s's operands is between, nil where they do not say.
+func (p *printer) wrapped(s *ir.Stmt) (lo, hi *big.Int) {
+	al, ah := p.ends(s.Args[0])
+	bl, bh := new(big.Int), new(big.Int)
+	if len(s.Args) == 2 {
+		bl, bh = p.ends(s.Args[1])
+	}
+	if al == nil || ah == nil || bl == nil || bh == nil {
+		return nil, nil
+	}
+	op, out := (*big.Int).Add, []*big.Int(nil)
+	switch s.Op {
+	case ir.OSub:
+		op = (*big.Int).Sub
+	case ir.OMul:
+		op = (*big.Int).Mul
+	case ir.ONeg:
+		op = func(z, x, _ *big.Int) *big.Int { return z.Neg(x) }
+	}
+	for _, a := range []*big.Int{al, ah} {
+		for _, b := range []*big.Int{bl, bh} {
+			out = append(out, op(new(big.Int), a, b))
+		}
+	}
+	return slices.MinFunc(out, (*big.Int).Cmp), slices.MaxFunc(out, (*big.Int).Cmp)
+}
+
 // dop prints an operation of the double word (ADR 0103, llvm.md §3c) in
 // i128: a word operand extended by its sign, an intermediate kept there, any
 // other result truncated back to the word, a comparison an i1. Every
@@ -1215,6 +1245,13 @@ func (p *printer) dop(s *ir.Stmt) {
 	lo, hi := p.ends(res)
 	signedOK := s.Mode != ir.MDouble || lo != nil && hi != nil && lo.CmpAbs(bigS128) <= 0 && hi.CmpAbs(bigS128) <= 0
 	natRes := s.Mode != ir.MDouble || lo != nil && lo.Sign() >= 0
+	// A RESULT IN THE RING IS A RESIDUE, whose own range says nothing of the operation: ((x·y) mod 2⁶⁴ · x) mod 2⁶⁵ of an x of 101 bits multiplies it by a word past 2¹²⁷, and with the flag that is poison
+	// (corners-2026-12-25). It is asked of the operands. PlantResidueFlagged.
+	if s.Mode == ir.MWrap && !PlantResidueFlagged {
+		lo, hi = p.wrapped(s)
+		signedOK = lo != nil && lo.Cmp(new(big.Int).Neg(bigS128)) >= 0 && hi.Cmp(bigS128) < 0
+		natRes = lo != nil && lo.Sign() >= 0 && hi.BitLen() <= 128
+	}
 	flags := func(nuw bool) string {
 		f := []string{}
 		if nuw && natRes || plantNuwFault {

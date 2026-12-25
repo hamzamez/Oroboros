@@ -118,7 +118,7 @@ func sharesOf(t *testing.T, keys bool, plant *bool) {
 	}
 	*plant = true
 	for _, c := range shareCases {
-		if c.keys == keys {
+		if c.keys == keys && !strings.Contains(c.src, `"lit"`) { // a literal owes no share (literal.go)
 			if o := run(c.what, c.src); len(o.leaks) == 0 {
 				t.Errorf("%s, with no share made: nothing is lost, so it shows nothing", c.what)
 			}

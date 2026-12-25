@@ -333,9 +333,9 @@ const keysSrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where len(src)
 	"    loop k = 0, s = 0 { k >= len(ks) -> s; else -> again(k + 1, s + (if ks[k] == \"the\" { 1 } else { 0 })) }\n" +
 	"}\n"
 
-const literalKeySrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where len(src) <= 2^20 {\n" +
+const callersKeySrc = "export fn count(src ∈ Array(0..127), k ∈ String) (0..2^40) where len(src) <= 2^20 {\n" +
 	"    var m := map(8)\n" +
-	"    m[\"a\"] := len(src)\n" +
+	"    m[k] := len(src)\n" +
 	"    m[ascii(src, 0, if len(src) > 0 { 1 } else { 0 })] := 1\n" +
 	"    len(m)\n" +
 	"}\n"
@@ -344,7 +344,7 @@ const literalKeySrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where le
 // that found it, a new one is moved into its cell, and the map's drop glue releases its keys; the keys read out are
 // borrows the map outlives. THE PLANTED FAULTS that leak each count fewer frees: the address an escape (no key moved),
 // no release at the probe's other exits, the slot's span lost (no drop glue), a π registered late (keys(m)'s table
-// escaped), a map's growth read as any call answering a table (the map escapes). Those that would free a live key are refused by W11: a drop glue over a literal key, the key read out as
+// escaped), a map's growth read as any call answering a table (the map escapes). Those that would free a live key are refused by W11: a drop glue over a caller's key that was given no share, the key read out as
 // no one's (the map released before the keys' last use), a release at the probe's exit that moved the word.
 func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 	// the word copied where it is made, so that it meets the probe's exits (copysink.go makes the copy only where it is
@@ -377,7 +377,7 @@ func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 		plant *bool
 		src   string
 	}{
-		{"a drop glue over a literal key", &PlantDropAnyMap, literalKeySrc},
+		{"a drop glue over a caller's key", &PlantDropAnyMap, callersKeySrc},
 		{"a key read out as no one's", &PlantKeyReadUnborrowed, keysSrc},
 		{"a release at the exit that moved the word", &PlantLoopExitAnyRelease, keysSrc},
 	} {
@@ -385,8 +385,9 @@ func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 			t.Fatalf("%s, without the fault: %v", c.name, err)
 		}
 		*c.plant = true
+		PlantNoShareOfKeys = c.src == callersKeySrc
 		_, err := releaseEntry(t, c.src)
-		*c.plant = false
+		*c.plant, PlantNoShareOfKeys = false, false
 		if err == nil || !strings.Contains(err.Error(), "W11") {
 			t.Errorf("%s: want W11's refusal, got %v", c.name, err)
 		}

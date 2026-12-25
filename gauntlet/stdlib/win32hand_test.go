@@ -648,6 +648,10 @@ var readByAPerson = map[string]string{
 	"StretchDIBits":       "its header a BITMAPINFO, a struct whose last field is as long as another says",
 	"ReadConsoleOutputA":  "a table of cells whose count is a product of two fields of a struct given by value",
 	"WriteConsoleOutputA": "a table of cells whose count is a product of two fields of a struct given by value",
+	"FindNextFileNameW":   "UTF-16, read here as a table of its bytes and its length",
+	"FindNextStreamW":     "UTF-16, read here as a table of its bytes, its struct's",
+	"lstrcpynW":           "UTF-16, read here as a table of its bytes (winnt.HostWide)",
+	"lstrlenW":            "UTF-16, read here as a table of its bytes (winnt.HostWide)",
 	"PrivilegeCheck":      "a struct whose last field is as long as another says, taken here as its bytes",
 }
 

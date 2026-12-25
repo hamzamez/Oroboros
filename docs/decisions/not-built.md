@@ -410,8 +410,7 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   to `go.text` refused since [hostmade](../../gauntlet/results/hostmade-2026-12-21.md); a λ's literal answer and `calls 1` since
   [lambdagives](../../gauntlet/results/lambdagives-2026-12-21.md)).
 
-- walls ([walls](../../gauntlet/results/walls-2026-12-25.md), the raylib session's): ~~a `call` to a name the DLL does not export; a definition nobody calls, said~~ **built**;
-  and nothing says so; a λ's held cells still count their widening's rounds together.
+- walls ([walls](../../gauntlet/results/walls-2026-12-25.md), the raylib session's): ~~a `call` to a name the DLL does not export; a definition nobody calls, said~~ **built**; a λ's held cells still count their widening's rounds together.
 
 ## 9. Waiting for a program
 

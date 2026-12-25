@@ -40,6 +40,8 @@ What such a message holds is given back as a table is: a numeral is a table of d
 ## What failed first
 
 - **A wrong answer, in the draft only.** A process begun with 2^150 + 9 whose messages held no such number still chose limbs of its own width, base 2²⁴, and read digits `main` had written in base 2⁶⁴: it answered 585609 for 746633. The rule had been asked of the messages and not of what a process is begun with.
+- **A second wrong answer, in the draft only, and no test of mine saw it.** The digits of a number received were typed as integers, with no set, and such an entry is taken to be a signed word. A digit is as large as 2⁶⁴ − 1. `2^150 - 1` was read as another number; every number I had tried had small digits. It showed as a refusal of a program that should have compiled, whose facts were compared with those of one that did.
+- **A number sent to two processes, and put in a table by each, was freed twice.** What a table of such numbers holds is that table's alone, and is freed with it without asking who else has it. So a number another process may have is copied where it is put in a table; an entry of a table that is sent was copied already.
 - **What a crash gives back was not always made.** An `abandon` inside a loop that builds a table gave back that loop's own result, which nothing had made. The verifier refused it (W2). The rule of [shares](shares-2026-12-25.md) asked whether the crash may come after the value; it asks now that the value is made before it.
 - **A constant's digits were written again at each place that reads them**, as a small number is. A guard then asked the length of one table and its arm read another, and the function did not verify (W6). They are one table to each stretch of a process.
 - **A loop begun with what the process is begun with** was typed as a table, and `%` of it refused.
@@ -47,7 +49,7 @@ What such a message holds is given back as a table is: a numeral is a table of d
 
 ## Tests
 
-`TestAMessageHoldsANumberPastTheWord`: nine programs on three targets, and seven planted faults, one for each rule above. `TestWhatAMessageHoldsIsGivenBack` has three more ways a number of this kind goes from one process to another, each asked of the heap.
+`TestAMessageHoldsANumberPastTheWord`: ten programs on three targets, and eight planted faults, one for each rule above. `TestWhatAMessageHoldsIsGivenBack` has five more ways a number of this kind goes from one process to another, each asked of the heap.
 
 ## Paid and bought
 
@@ -56,7 +58,7 @@ What such a message holds is given back as a table is: a numeral is a table of d
 | bought | a process may be sent, and begun with, a number of any size, on every target |
 | compile time | owed: the machine ran the full check |
 | run time | owed. A program none of whose messages passes the word is emitted as before |
-| memory | a thousand rounds of each of the three ways leave nothing in the heap; they had left 64 bytes a message |
+| memory | a thousand rounds of each of the five ways leave nothing in the heap; they had left 64 bytes a message |
 | refusals | the sentence about the host's word is gone for these sets |
 | language | none |
 | rule made less general | none |

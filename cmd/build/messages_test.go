@@ -254,6 +254,32 @@ fn p(to ∈ Address(ToMain)) () receive M { loop { receive { 'big(n) -> { send(t
         send(f, 'big(b))
         z = receive { 'n(x) -> x; 't(s) -> sum(s) }
         k = z + b % 7 + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "994999"},
+	{"one to two processes, each of which puts it in a table", `set M = 'big(0..2^200) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M {
+  loop { receive { 'big(n) -> { var u := array { 0 : _ ∈ 0..2 }; u[0] := n; u[1] := n + 1; send(to, 'n((u[0] % 1000 + u[1] % 1000) % 1000)); again() }
+      'stop -> () } }
+}
+`,
+		`    e = start(p(self))
+    f = start(p(self))`,
+		`        b = 2^150 + i * 2^80
+        send(e, 'big(b))
+        send(f, 'big(b))
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = z + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "994000"},
+	{"an entry of a table, to two that put it in another", `set M = 'big(0..2^200) ∪ 'stop
+fn p(to ∈ Address(ToMain)) () receive M {
+  loop { receive { 'big(n) -> { var u := array { 0 : _ ∈ 0..2 }; u[0] := n; u[1] := n + 1; send(to, 'n((u[0] % 1000 + u[1] % 1000) % 1000)); again() }
+      'stop -> () } }
+}
+`,
+		`    e = start(p(self))
+    f = start(p(self))`,
+		`        t = array { 2^150 + i * 2^80 + j : j ∈ 0..3 }
+        send(e, 'big(t[1]))
+        send(f, 'big(t[1]))
+        z = receive { 'n(x) -> x; 't(s) -> sum(s) }
+        k = z + receive { 'n(x) -> x; 't(s) -> sum(s) }`, "998000"},
 }
 
 const tablesHead = `use io
@@ -301,6 +327,7 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 		{"a path's end followed", &ir.PlantEndFollowed, []int{13}, "released twice"},
 		{"a table held for good", &ir.PlantTablesSentKept, []int{21, 23, 24, 29}, ""},
 		{"a table taken for its message's alone", &ir.PlantTableSentTwice, []int{22}, "W11"},
+		{"another's number put as it is", &ir.PlantSharedNumeralPut, []int{32}, "exit"},
 		{"lent", &ir.PlantMessageLent, []int{2, 23}, "exit"},
 		{"no share", &ir.PlantSentUnshared, []int{7, 8}, "W11"},
 		{"begun with one of its own", &ir.PlantBegunWithAlone, []int{12}, "W11"},

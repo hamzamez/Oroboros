@@ -149,6 +149,7 @@ func (c *relCtx) owedCopies() []owed {
 		answers[y] = true
 	}
 	var out []owed
+	shared := c.shared()
 	for v, ms := range c.moves {
 		if !numeral(v) && !text[c.rootOf(v)] && !c.wordTable(v) || c.holdsNumerals(v) {
 			continue
@@ -181,6 +182,8 @@ func (c *relCtx) owedCopies() []owed {
 		}
 		for at, n := range given {
 			kept := !c.births[v] && len(c.edges[v]) == 0 || c.loopBetween(d, at) || owes[at] && !owned[v] && !PlantPutOwnedByShape
+			// WHAT ANOTHER PROCESS MAY HAVE IS NOT PUT AS IT IS: a table's numeral is that table's alone, and is freed with it, and no count is asked
+			kept = kept || numeral(v) && c.putAt(at, v) && shared(v) && !PlantSharedNumeralPut
 			for _, u := range c.uses[v] {
 				kept = kept || u.at != at && c.mayFollow(d, at, u.at)
 			}
@@ -194,6 +197,9 @@ func (c *relCtx) owedCopies() []owed {
 	}
 	return out
 }
+
+// PlantSharedNumeralPut puts a number another process has in a table as it is: the two free it (TestWhatAMessageHoldsIsGivenBack).
+var PlantSharedNumeralPut bool
 
 // wordTable says v is a frozen table whose elements have no storage: integers, doubles, Booleans. The one rule is its too: a table in
 // read-only data, a constant or what a closed loop left while compiling (ADR 0209, 0250), is no function's to give, so a loop's variable

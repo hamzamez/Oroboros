@@ -81,6 +81,9 @@ var smallWord = ei(1<<28 - 1)
 // PlantBegunOnItsOwnLimbs lets a process read what it is begun with in limbs of a width it chose alone, so the number is another (TestAMessageHoldsANumberPastTheWord).
 var PlantBegunOnItsOwnLimbs bool
 
+// PlantReceivedDigitsSigned takes the digits of a number received for signed words: one past 2⁶³ is read as another (TestAMessageHoldsANumberPastTheWord).
+var PlantReceivedDigitsSigned bool
+
 // PlantBegunWithWords reads the digits of what a process is begun with as signed words, so nothing computed of it is proven to fit (TestAMessageHoldsANumberPastTheWord).
 var PlantBegunWithWords bool
 
@@ -402,6 +405,19 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 		for _, p := range f.Params {
 			given[p] = tg.ValueType(f.Types[p]) == core.BigType
 		}
+	}
+	if nat && !PlantReceivedDigitsSigned { // and what a message holds: its digits go to 2⁶⁴ − 1, and a table said to be of integers alone has a word's
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OCall && wideMessage(tg, s) {
+					for _, v := range s.Res {
+						given[v] = f.Types[v] == core.BigType
+					}
+				}
+			}
+		})
+	}
+	if len(given) > 0 {
 		f.Walk(func(r *Region) { // and what an arm knows of it is it: a region is walked after the one it is in
 			for _, p := range r.Pis {
 				if given[p.Of] {

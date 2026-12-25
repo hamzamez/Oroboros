@@ -135,6 +135,7 @@ type checker struct {
 	night           bool              // the night's run: every planted fault, every random search whole (faults.go)
 	witnesses       bool              // the compiler step's tests that plant a fault, each fault planted, and nothing else (witnesses.go)
 	lightTier       bool              // a plain run: the heavy tests left to the run from scratch (groups.go)
+	askedFirst      bool              // the tree's rules were asked before anything ran (rulesfirst.go)
 	sweepDied       int               // the sweep's runs whose compiler died, each asked again alone (emission.go)
 	sweepHits       int               // the sweep's runs read from its memo (sweepmemo.go)
 	testKeys        map[string]string // each compiler test's key, "package test" (testcorpus.go)
@@ -366,7 +367,11 @@ func main() {
 		// targets alone and are keyed on them (keys.go's toolingReads), and the acceptance programs, built by cmd/build, which read
 		// the whole compiler. One step, a change to the IR reran the declarations' 70 s with the programs' 145.
 		{"tooling", func(c *checker) result {
-			return c.commandIn(c.surveyEnv("tooling"), "tooling", c.root, "go", "test", "-count=1", "-timeout", "60m", "-skip", acceptanceTests, "./gauntlet/stdlib/")
+			skip := acceptanceTests
+			if c.askedFirst {
+				skip += "|^(" + strings.Join(rules[ledgers], "|") + ")$"
+			}
+			return c.commandIn(c.surveyEnv("tooling"), "tooling", c.root, "go", "test", "-count=1", "-timeout", "60m", "-skip", skip, ledgers)
 		}},
 		{"acceptance", func(c *checker) result {
 			return c.commandIn(c.surveyEnv("acceptance"), "acceptance", c.root, "go", "test", "-count=1", "-timeout", "60m", "-run", acceptanceTests, "./gauntlet/stdlib/")
@@ -458,6 +463,7 @@ func main() {
 			fmt.Printf("── the tree breaks a rule of its own, and nothing else ran (cmd/check/rulesfirst.go)\n%s\n", said)
 			os.Exit(1)
 		}
+		c.askedFirst = true
 	}
 
 	// THE EMISSION STEP ALONE, then every other step at once, each reported as it
@@ -495,9 +501,28 @@ func main() {
 			fmt.Printf("── %d step(s) unchanged since a run they passed, their verdicts reused\n", n)
 		}
 	}
+	early := map[string]bool{}
+	if c.askedFirst { // rulesfirst.go
+		var wg sync.WaitGroup
+		for _, s := range steps {
+			if quickSteps[s.name] && !memo[s.name] && !skipped[s.name] && (len(only) == 0 || only[s.name]) && reused == nil {
+				early[s.name] = true
+				wg.Add(1)
+				go func() { defer wg.Done(); runStep(s) }()
+			}
+		}
+		wg.Wait()
+		for _, s := range steps {
+			if early[s.name] && c.results[s.name].status != pass {
+				fmt.Printf("── %s: nothing else ran (cmd/check/rulesfirst.go)\n", s.name)
+				os.Exit(1)
+			}
+		}
+	}
 	var rest, emissionLater []step
 	for _, s := range steps {
 		switch {
+		case early[s.name]:
 		case (len(only) > 0 && !only[s.name]) || skipped[s.name]:
 			c.results[s.name] = result{status: skip}
 		case memo[s.name]:

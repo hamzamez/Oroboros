@@ -123,7 +123,8 @@ the baselines are kept in the same run, which is recorded as one from scratch, s
 given to every chapter by `ORO_BOOK_TOOLS`; each chapter built its own six before (one chapter 11.4 s
 → 2.0 s).
 
-**Every step runs**, whatever the others did, so one run reports everything. Exit codes:
+**The quick rules are asked first** in a run from scratch ([rulesfirst.go](../../cmd/check/rulesfirst.go), [fewerruns](../results/fewerruns-2026-12-25.md)): the tests that read the sources alone, then `vet`, `endings` and `gauntlet`; what they refuse is mended before an hour is spent. After them, and in every other run,
+**every step runs**, whatever the others did, so one run reports everything. Exit codes:
 `0` all pass and emission is byte-identical, `1` a step failed, `2` emission changed or a compile got slower, and needs review.
 **Under `go run` a non-zero code shows as 1**, with the real one on the last line (`exit status 2`).
 The summary's `REVIEW` or `FAIL` is what to read; `go build ./cmd/check` gives a binary whose exit code

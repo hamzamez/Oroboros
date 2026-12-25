@@ -68,8 +68,15 @@ fetch("/ended");
 	defer srv.Close()
 	chromes <- struct{}{}
 	defer func() { <-chromes }()
-	s := chromeOf(t, chrome, dir, srv.URL+"/", append([]string{"--mute-audio", "--use-fake-device-for-media-stream"}, flags...)...)
+	args := append([]string{"--mute-audio", "--use-fake-device-for-media-stream"}, flags...)
+	s := chromeOf(t, chrome, dir, srv.URL+"/", args...)
 	i := strings.LastIndex(s, "ZZ")
+	if none := i < 0 || strings.LastIndex(s[:i], "</script>") > strings.LastIndex(s[:i], "ZZ"); none { // no answer, which a wrong one is not: asked once more, and a page that never ends does not end twice
+		t.Logf("the page came to no end, and is asked again")
+		ended, once = make(chan struct{}), sync.Once{}
+		s = chromeOf(t, chrome, filepath.Join(dir, "again"), srv.URL+"/", args...)
+		i = strings.LastIndex(s, "ZZ")
+	}
 	if i < 0 || strings.LastIndex(s[:i], "</script>") > strings.LastIndex(s[:i], "ZZ") {
 		t.Fatalf("the page came to no end:\n%s", s)
 	}

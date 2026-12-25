@@ -16,7 +16,16 @@ var rules = map[string][]string{
 		"TestAHistoryInClaudeMdIsSeen", "TestEveryStepSaysItsMemory", "TestTheWitnessesAreTheTestsThatPlant"},
 	"./ir/":   {"TestEveryPlantIsRegistered"},
 	"./eval/": {"TestEveryEvalPlantIsRegistered"},
+	"./emit/": {"TestTheInventoryIsTheWordsTheCompilerKnows"},
+	ledgers: {"TestPublishedCountsAreTheCounts", "TestEveryHandModuleIsListed", "TestWin32sDraftsAreTheirEvidences", "TestTheSurveysModelCallsWhatTheTargetDeclares",
+		"TestEveryCallbackMarkerIsItsHostsSentence"},
 }
+
+// ledgers are the declarations' own package, whose rules take most of a minute together and are not asked again in the tooling step. TestEverySharedTypeIsItsHostsSentence, minutes by itself, is asked there.
+const ledgers = "./gauntlet/stdlib/"
+
+// quickSteps are asked before the rest too, each half a minute at the most: what fails them is a file to format or to write again, and it was said beside an hour of tests.
+var quickSteps = map[string]bool{"vet": true, "endings": true, "gauntlet": true}
 
 // brokenRules is what the rules say of the tree at root, "" where it keeps them all.
 func brokenRules(root string) string {

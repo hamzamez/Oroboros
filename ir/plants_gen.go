@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 831 planted faults, registered so that a memo can key on the active ones.
+// 834 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -45,6 +45,7 @@ func init() {
 		"PlantAssumptionLeftEarly":          &PlantAssumptionLeftEarly,
 		"PlantAssumptionStays":              &PlantAssumptionStays,
 		"PlantAssumptionWeighs":             &PlantAssumptionWeighs,
+		"PlantBegunWithAlone":               &PlantBegunWithAlone,
 		"PlantBigNoInteger":                 &PlantBigNoInteger,
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
@@ -140,6 +141,7 @@ func init() {
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
 		"PlantCounterGhostKept":             &PlantCounterGhostKept,
 		"PlantCrashEndsAWindow":             &PlantCrashEndsAWindow,
+		"PlantCrashKeeps":                   &PlantCrashKeeps,
 		"PlantCrashRealized":                &PlantCrashRealized,
 		"PlantCrossesUnasked":               &PlantCrossesUnasked,
 		"PlantCutBeforeTheShift":            &PlantCutBeforeTheShift,
@@ -192,6 +194,7 @@ func init() {
 		"PlantElementUnowned":               &PlantElementUnowned,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
 		"PlantElemsUnmatched":               &PlantElemsUnmatched,
+		"PlantEndFollowed":                  &PlantEndFollowed,
 		"PlantEndForgotten":                 &PlantEndForgotten,
 		"PlantEndInFull":                    &PlantEndInFull,
 		"PlantEndedAbsurd":                  &PlantEndedAbsurd,

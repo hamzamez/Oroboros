@@ -8,7 +8,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-// Each says what its thousand rounds come to, and whether the process's heap holds more after them than before. ORO's own list of the processes that crashed is under 5,000 bytes.
+// Each says what its thousand rounds come to, and whether the process's heap holds more after them than before. Those that crashed are remembered, 8 bytes each, for one who watches later.
 const messagesHead = `use io
 use int
 use windows/heapapi
@@ -27,7 +27,7 @@ ROUND
         again(i + 1, (r + k) mod 1000003) } }
     b = live()
     say(int.decimal(r))
-    say(if b - a > 5000 { "lost " ++ int.decimal(b - a) } else { "kept none" })
+    say(if b - a > 10000 { "lost " ++ int.decimal(b - a) } else { "kept none" })
 }
 `
 
@@ -104,13 +104,21 @@ fn p(to ∈ Address(ToMain)) () receive M { loop last = "" { receive { 'say(s) -
 `, `    e = start(p(self))`, `        send(e, 'say(text(i)))
         k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "25864"},
 	{"begun with a literal", `set M = 'say(String) ∪ 'stop
-fn p(name ∈ String, to ∈ Address(ToMain)) () receive M { receive { 'say(s) -> send(to, 's(name ++ s)); 'stop -> send(to, 's(name)) } }
+fn p(name ∈ String, to ∈ Address(ToMain)) () receive M { receive { 'say(s) -> send(to, 's(name ++ s)); 'stop -> send(to, 's(name ++ "!")) } }
 `, ``, `        e = start(p(if i mod 2 == 0 { "a literal" } else { text(i) }, self))
         send(e, if i mod 3 == 0 { 'say(text(i)) } else { 'stop })
         g = start(p("another", self))
         send(g, 'stop)
         k0 = receive { 'n(x) -> x; 's(s) -> size(s) }
-        k = k0 + receive { 'n(x) -> x; 's(s) -> size(s) }`, "?"},
+        k = k0 + receive { 'n(x) -> x; 's(s) -> size(s) }`, "34757"},
+	{"crashed", `set M = 'say(String) ∪ 'stop
+fn p(name ∈ String) () receive M { loop held = "" { receive { 'say(s) -> again(s ++ name); 'stop -> { if size(held) > 3 { abandon("no") } else { () } } } } }
+`, ``, `        e = start(p(text(i)))
+        watch(e, fn(how) { case how { 'finished -> 'n(1); 'crashed -> 'n(2) } })
+        send(e, 'say(text(i)))
+        send(e, 'say(text(i)))
+        send(e, 'stop)
+        k = receive { 'n(x) -> x; 's(s) -> size(s) }`, "2000"},
 }
 
 func messagesSays(t *testing.T, k int) (string, error) {
@@ -138,6 +146,8 @@ func TestWhatAMessageHoldsIsGivenBack(t *testing.T) {
 	}{
 		{"held for good", &ir.PlantMessageKept, []int{0, 3, 5, 9}, ""},
 		{"nobody's kept", &ir.PlantDroppedKept, []int{2, 4, 9}, ""},
+		{"what a crash held kept", &ir.PlantCrashKeeps, []int{13}, ""},
+		{"a path's end followed", &ir.PlantEndFollowed, []int{13}, "released twice"},
 		{"no share", &ir.PlantSentUnshared, []int{7, 8}, "W11"},
 		{"begun with one of its own", &ir.PlantBegunWithAlone, []int{12}, "W11"},
 		{"one place of two parts", &ir.PlantPlaceSharedByParts, []int{6}, "exit"},

@@ -1079,7 +1079,7 @@ func (c *relCtx) leaves(ch []loc, kb int) bool {
 // mayFollow reports an execution in which b happens after a, both inside the
 // region d a value is defined in: b later in program order, or both inside a
 // loop entered below d, whose next iteration follows. Two arms of one choice
-// are exclusive.
+// are exclusive, and nothing follows what stands on a path that ends there, in `abandon` or a trap (PlantEndFollowed).
 func (c *relCtx) mayFollow(d *Region, a, b loc) bool {
 	if a == b {
 		return false
@@ -1095,7 +1095,7 @@ func (c *relCtx) mayFollow(d *Region, a, b loc) bool {
 			return false // two arms of one choice
 		}
 		if pa.i != pb.i {
-			return pb.i > pa.i
+			return pb.i > pa.i && !endsIn(ca[k+1:])
 		}
 		// one statement: a deeper point is inside it, after its arguments
 		if k+1 == len(ca) || k+1 == len(cb) {
@@ -1107,6 +1107,19 @@ func (c *relCtx) mayFollow(d *Region, a, b loc) bool {
 	}
 	return false
 }
+
+// endsIn says one of the regions a point lies in goes nowhere after it.
+func endsIn(in []loc) bool {
+	for _, p := range in {
+		if p.r.T == TUnreachable && !PlantEndFollowed {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantEndFollowed takes what stands after a path's end for what may follow it, as before (TestWhatAMessageHoldsIsGivenBack: what a crash gives back is refused as given back twice).
+var PlantEndFollowed bool
 
 // moveOK reports v's move m is its only one, nothing uses v after it, and no
 // loop lies between v's definition and it.
@@ -1323,6 +1336,7 @@ func Release(tg *emit.Target, f *Func) int {
 			}
 		}
 	}
+	c.crashed(order, owned, plan)
 	n := 0
 	fresh := func(ty string) V {
 		v := V(len(f.Types))
@@ -1382,6 +1396,59 @@ func Release(tg *emit.Target, f *Func) int {
 	}
 	return n
 }
+
+// WHAT A PROCESS HELD WHEN IT CRASHED is given back there. A path that ends in `abandon` ends the program, and nothing is placed on it; a process's ends the process alone, and the others go on (ADR 0270). So each value that is
+// there, owned, and neither given back nor moved on the way to it, dies just before it: after it nothing of this process is read. What the crash itself says is read by it, and is left.
+func (c *relCtx) crashed(order []V, owned map[V]bool, plan map[*Region][]relIns) {
+	if !c.f.Process || !c.messagesOwn() || PlantCrashKeeps {
+		return
+	}
+	var at []loc
+	c.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OCall && s.Name == "abandon" {
+				at = append(at, loc{r, i})
+			}
+		}
+	})
+	was := map[V][]loc{} // where each is given back: before the statement
+	for r, is := range plan {
+		for _, x := range is {
+			was[x.v] = append(was[x.v], loc{r, x.i})
+		}
+	}
+	for _, v := range order {
+		if !owned[v] || !c.table(v) {
+			continue
+		}
+		d := c.def[v]
+		for _, a := range at {
+			if depth(c.chain(a), d.r) < 0 || !c.mayFollow(d.r, d, a) {
+				continue
+			}
+			gone := false
+			for _, p := range was[v] {
+				if k := depth(c.chain(a), p.r); k >= 0 {
+					gone = gone || c.chain(a)[k].i >= p.i // what stands after the crash's own statement, or the loop it is in, is not done yet
+				} else {
+					gone = gone || c.mayFollow(d.r, loc{p.r, p.i - 1}, a)
+				}
+			}
+			for _, m := range c.moves[v] {
+				gone = gone || m.at == a || c.mayFollow(d.r, m.at, a)
+			}
+			for _, u := range c.uses[v] {
+				gone = gone || u.at == a
+			}
+			if !gone {
+				plan[a.r] = append(plan[a.r], relIns{v, a.i})
+			}
+		}
+	}
+}
+
+// PlantCrashKeeps gives back nothing there, as before (TestWhatAMessageHoldsIsGivenBack).
+var PlantCrashKeeps bool
 
 // PlantReleaseAnyOrder plans the releases in a map's order, as before, so one program has two texts (TestTwoTablesDieAtOneLoopsEnd).
 var PlantReleaseAnyOrder bool

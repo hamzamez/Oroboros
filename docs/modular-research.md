@@ -1,7 +1,7 @@
 # Research: a definition decided once, a program in parts
 
 Date: 2026-12-22. hamza, the same day, of a tool of 156 KB rewritten from Go: "our compiler eats a lot of memory, why is that? and what can we do about it?" It takes 4.4 GB and 2 min 38 s to rebuild after a small change, where Go takes 0.3 GB and 0.7 s.
-**For hamza: §6.** Its source is not here yet, so what is said of it is a hypothesis until it is measured (§5, M1).
+**Decided, §6** (hamza, 2026-12-22). Its source is not here yet, so what is said of it is a hypothesis until it is measured (§5, M1).
 
 ## 1. The cause, measured on programs made for it
 

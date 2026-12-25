@@ -1,7 +1,7 @@
 # 0292 — What a view holds is said, and a pure function may end one
 
 Date: 2026-12-24
-Status: Accepted (hamza, 2026-12-24: "I agree, the pure part we will see what happens it may bite us, or we may need a word for it"). **Item 2 was on trial and is amended by "Settled, 2026-12-25" below**: the word is `implicit`, not `pure` (hamza, 2026-12-25: "yes, go with implicit"). Not built. Extends [0191](0191-what-a-call-is-lent-is-a-formula.md) and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6; amends 0261, by which taking is an effect and a `pure` function takes nothing.
+Status: Accepted (hamza, 2026-12-24: "I agree, the pure part we will see what happens it may bite us, or we may need a word for it"). **Item 2 was on trial and is amended by "Settled, 2026-12-25" below**: the word is `implicit`, not `pure` (hamza, 2026-12-25: "yes, go with implicit"). **Item 1 is amended by "Item 1, settled" below**: the right of `↦` says what is held and nothing else, and k carries its device (hamza, 2026-12-25). Not built. Extends [0191](0191-what-a-call-is-lent-is-a-formula.md) and [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) item 6; amends 0261, by which taking is an effect and a `pure` function takes nothing.
 
 ## Context
 
@@ -53,7 +53,15 @@ It is true of the stream, it asks nobody to judge what can be watched, no pass h
 
 **Item 1, two meanings on one side.** In `k ↦ (w, sound)` the sound is *held*, a share out until k ends, and w only says *which one* k is, which never changes and holds nothing. The reader of `p ↦ (h, _)` for `GlobalLock` is told that h lies in the memory where the program reads its own text. The language can say *which one* by a set made from a value, as `x ∈ elems(a)` is: `k ∈ Queued(w)` and `ensure k ↦ sound`; `p ∈ Locked(h)` and `ensure p ↦ _`.
 Not decided. It is asked again by a program written first: a window that plays a sound, k resting in a cell between the message that starts it and the one that says it has ended, where nothing is known of k today but its set.
-*Written, 2026-12-25* ([ownership-research.md](../ownership-research.md), "The window that plays a sound"): `where k ↦ (w, _)` cannot be proven of a k that comes out of a cell, so item 1's w is of no use where it was wanted. Recommended: k carries its device, a record of the two, and the right of `↦` says what is held and nothing else, `ensure k ↦ sound`. For hamza.
+*Written, 2026-12-25* ([ownership-research.md](../ownership-research.md), "The window that plays a sound"): `where k ↦ (w, _)` cannot be proven of a k that comes out of a cell, so item 1's w is of no use where it was wanted. **Item 1, settled** (hamza, 2026-12-25: "agreed"): k carries its device, a record of the two, and the right of `↦` says what is held and nothing else:
+
+```oro
+fn prepare(w, sound) (k) ensure k ↦ sound
+fn unprepare(k) where k ↦ _
+```
+
+- *Bought*: the window's program works, for any number of devices; no second argument can be wrong; no fact about k has to outlive a cell.
+- *Paid*: one word of memory for each k, as in C. A program that calls the host's own functions, given both, is not told of a mismatched pair, nor is one that unlocks another handle's address: the first of the Consequences below falls.
 
 ## Why not
 

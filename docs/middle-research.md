@@ -192,7 +192,7 @@ Each is checked by the old compiler: the emitted text is the same, or the differ
 ## 6. For hamza
 
 1. **Do you agree to the design, and to steps 1, 2 and 3 now?** Step 3 changes no program and no text, and it decides the rest. *Recommended: yes.*
-2. Step 8 asks you for modular-research, which you have not decided. It can wait until 5 and 7 are done.
+2. Step 8 asks nothing: modular-research is decided (hamza, 2026-12-22, its §6). This line said otherwise until 2026-12-25.
 
 ## 7. What the review changed
 

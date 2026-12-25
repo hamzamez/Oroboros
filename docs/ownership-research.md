@@ -302,7 +302,7 @@ At `MM_WOM_DONE` k came out of a cell, and all that is known of it is its set. S
 The third needs no logic. *Which one* is then not proven, but looked up: the second argument that could be wrong is gone. It costs a word in memory, which C's program keeps as well. The same for a lock: `l = lock(h)`, read by `l.p`, and `unlock(l)` calls `GlobalUnlock(l.h)`.
 The host's own functions stay as they are, given both, for who wants them; a module beside them has the pair.
 
-So the recommendation is that the right of `↦` says **what is held and nothing else**: `ensure k ↦ sound`. That is the book session's first point (B67) by another way, and simpler than its `k ∈ Queued(w)`. *For hamza.*
+So the recommendation is that the right of `↦` says **what is held and nothing else**: `ensure k ↦ sound`. That is the book session's first point (B67) by another way, and simpler than its `k ∈ Queued(w)`. *Decided* (hamza, 2026-12-25): [ADR 0292](decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md), "Item 1, settled".
 
 ### A table of texts sent to a process (2026-12-25, not built)
 
@@ -317,11 +317,11 @@ What makes the receiver's end right is a fact the receiver cannot see: **each wo
 
 The law to plant against: a receiver's end run on a table whose words are somebody else's is a text freed under its owner, which the run with storage sees at once. A table of numbers of any size is the same definition with "copy" for "share", their digits being that table's alone. Tables of tables wait for the first program that sends one.
 
-## For hamza
+## Decided, not built
 
 ### A table never given back
 
-A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees, at 1,915 of Win32's declarations. Surely most of those hosts keep nothing, but nobody has read them for it. **Recommended: `oro check -v` says it**, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
+A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees. Of the tables Win32's functions are given, 1,384 were read to be lent, 20 are kept until something later, 3 are kept, and for 69 the page does not say (`gauntlet/stdlib/win32/lends.tsv`); what nobody has read is taken to be kept. **Decided** (hamza, 2026-12-25): `oro check -v` says it, *t is never given back: SetSomething may keep it*, and compiling says nothing, the program being correct.
 
 ## References
 

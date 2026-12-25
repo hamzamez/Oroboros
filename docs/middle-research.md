@@ -2,6 +2,8 @@
 
 2026-12-25, for hamza. Nothing of it is built. The middle is what stands between the evaluator, which writes the IR, and the printers, which read it: the facts, the representations, who owns a storage, and in what order things are done.
 
+**The book session reviewed it the same day** (`exchange/review-middle-2026-12-25.md`), and was right on most of it. §7 says what changes; where it and the rest disagree, §7 holds.
+
 ## In short
 
 - **The language does not change**, and neither do the reader, the evaluator, the prover's procedures or the printers.
@@ -188,6 +190,33 @@ Each is checked by the old compiler: the emitted text is the same, or the differ
 
 1. **Do you agree to the design, and to steps 1, 2 and 3 now?** Step 3 changes no program and no text, and it decides the rest. *Recommended: yes.*
 2. Step 8 asks you for modular-research, which you have not decided. It can wait until 5 and 7 are done.
+
+## 7. What the review changed
+
+**The sentence stands**: a thing that changes gets a new name at each change. Six things around it do not stand as I wrote them.
+
+1. **The evaluator gives the names, not a pass after it.** "The evaluator does not change" was wrong. Four of the entries (60, 81, 87, 120) were wrong before there was any IR: a table by a rule was read at another state than it was made at. So what the evaluator holds is at a state too, and the IR writes down what it threaded.
+2. **A function given to a host is a loop's body.** Theorem 1 takes a statement for one step, and a call that runs a function of ours is many. `slices.SortFunc(t, fn(a, b) { … t[0] … })` reads t while the host moves it, and as I wrote it the design accepts that. The places which the call, the function and the other functions of the call write are parameters of each, going round an unknown number of times.
+3. **A maker takes a supply.** `a = mk(3); b = mk(3)` are otherwise one value. What makes an object reads and writes N, the names not yet given. And a fact is of the object *and* its state, `size(a, s₁)`, never of the state alone, since a loop makes many objects at one place.
+4. **A write of H is a write of O.** Otherwise a loop that never ends and a write that another thread can see may change places. And a `receive` writes H.
+5. **Theorem 3 is of the passes that keep a value.** One that changes how it is held takes v to enc(v), and its fact to enc♯ of the fact. Old and new facts are met only where enc is the identity: a number in 2⁶⁴..2⁶⁵ held by its residue would otherwise have no value at all, and everything would be proven of it.
+6. **The judge of step 3 is the 75 planted faults** of the eight files it replaces: the new check is to fail under each where the old rule does. My "3 of 28" was sorted by eye, and by the review's eye the design as first written finds 10, and 6 more if it says what it left out. With 1 to 4 above, by the same reading, it would be 23. The five left are a declaration or a reach that was wrong (103, 106), a printer or a realization (72, 123), and an edge missing from the graph (131).
+
+ADR 0256 is reversed in two lines and not in one: "ask which calls change which objects" as well.
+
+**Its own proposal** adds three things, and I agree to look at each: one store for all that is remembered, whose keys are what was read and are written by nobody; the tests that only say "this text prints this" kept as files; and the rules of the analysis tested at their edges, as the rows of a target are. The third joins step 2.
+
+**Where we differ is the order.** It would decide each definition once *before* the states are named, since work is done for each copy of a definition. I counted the copies: instances of an operation against the operations of the text, in 70 programs of ten operations or more.
+
+| | Go (43) | Windows (27) |
+|---|---:|---:|
+| the median program | 1.4 | 2.0 |
+| one in ten; at most | 4.5; 8.8 | 2.7; 3.3 |
+| all together | 2.4 | 2.2 |
+
+So it could about halve the work of deciding, and more in some programs. It is worth building, and the review is right that nothing shows it to rest on ownership or on carried facts, as I had said. But it is speed, and the states are right answers. By your rule, a wrong answer goes first.
+
+**The order now**: steps 1 and 2 with the analysis's rules, and 6; then the states, named by the evaluator, judged by the 75 faults; then a definition decided once; then the readers and ownership; then facts carried, and the store.
 
 ## Appendix: the entries
 

@@ -60,6 +60,7 @@ func FromFunc(tg *emit.Target, f *ir.Func) (string, error) {
 // Func prints one IR_P function as an LLVM `define`. The module lines its
 // templates name go to emit.LLVMImports, which File writes.
 func Func(tg *emit.Target, f *ir.Func) (string, error) {
+	f = ir.SplitRules(f)
 	p := &printer{tg: tg, f: f, pl: plan.New(tg, f), slots: map[ir.V]string{}, names: map[ir.V]string{}, dbl: ir.Doubles(f), wideNow: map[ir.V]bool{}, own: ir.OwnReferences(f)}
 	p.adders()
 	out := p.function()
@@ -2058,13 +2059,31 @@ func (p *printer) tabulate(s *ir.Stmt, x exits) {
 	// THE INDEX is held as its range is (ADR 0127): [0, len) is S₃₂'s on a
 	// triple whose address space is 2³¹ bytes
 	it := p.ty(i)
-	cmpTy, iv := it, fmt.Sprintf("%%v%d", i)
-	if it == "i32" && !p.s32(n) {
+	cmpTy := it
+	if it == "i32" && (!p.s32(n) || len(s.Sub) > 1 && !p.s32(s.Args[1])) {
 		cmpTy = "i64" // n may be 2³¹, which no i32 holds: compared at the word
 	}
 	bound := p.as(n, cmpTy)
-	head, body, next, done := p.fresh("tab"), p.fresh("tabbody"), p.fresh("tabnext"), p.fresh("tabdone")
+	if len(s.Sub) > 1 { // ITS TWO PARTS, the second from where the first ends (ir.SplitRules)
+		first, m := "%"+p.fresh("c"), "%"+p.fresh("m")
+		p.line("%s = icmp slt %s %s, %s", first, cmpTy, p.as(s.Args[1], cmpTy), bound)
+		p.line("%s = select i1 %s, %s %s, %s %s", m, first, cmpTy, p.as(s.Args[1], cmpTy), cmpTy, bound)
+		p.line("store %s 0, ptr %s", it, p.slot(i))
+		p.entries(s, 0, it, cmpTy, m, x)
+		j := s.Sub[1].Params[0]
+		p.line("store %s %%v%d, ptr %s", it, i, p.slot(j))
+		p.entries(s, 1, it, cmpTy, bound, x)
+		return
+	}
 	p.line("store %s 0, ptr %s", it, p.slot(i))
+	p.entries(s, 0, it, cmpTy, bound, x)
+}
+
+// entries is the loop over the indices a rule's part has below bound, from what its index's slot holds.
+func (p *printer) entries(s *ir.Stmt, part int, it, cmpTy, bound string, x exits) {
+	res, i := s.Res[0], s.Sub[part].Params[0]
+	iv := fmt.Sprintf("%%v%d", i)
+	head, body, next, done := p.fresh("tab"), p.fresh("tabbody"), p.fresh("tabnext"), p.fresh("tabdone")
 	p.line("br label %%%s", head)
 	p.label(head)
 	p.load([]ir.V{i})
@@ -2077,7 +2096,7 @@ func (p *printer) tabulate(s *ir.Stmt, x exits) {
 	p.line("%s = icmp slt %s %s, %s", c, cmpTy, iv, bound)
 	p.line("br i1 %s, label %%%s, label %%%s", c, body, done)
 	p.label(body)
-	p.region(s.Sub[0], exits{brk: x.brk, cont: x.cont, tab: &tabulate{tab: res, idx: i, next: next}})
+	p.region(s.Sub[part], exits{brk: x.brk, cont: x.cont, tab: &tabulate{tab: res, idx: i, next: next}})
 	p.label(next)
 	k := "%" + p.fresh("k")
 	p.line("%s = add nuw nsw %s %%v%d, 1", k, it, i)

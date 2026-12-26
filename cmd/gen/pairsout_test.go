@@ -52,6 +52,12 @@ func TestAnEntryAnswersATableOfPairs(t *testing.T) {
 			t.Errorf("%s with the fault: accepted; the test sees nothing", c.set)
 		}
 	}
+	ir.PlantIntervalOfAName = true
+	_, err := onGo(t, of("Array((0..9, 0..5))", pairs))
+	ir.PlantIntervalOfAName = false
+	if err == nil || strings.HasSuffix(strings.TrimSpace(err.Error()), "Array(0..9 × 0..5)") {
+		t.Errorf("with the interval of a name its rule reads said to be its elements': %v; the test sees nothing", err)
+	}
 }
 
 // A HANDLE BY ANOTHER OF THE TARGET'S NAMES, `pub set RAS_SERVER_HANDLE = winnt.HANDLE`, is that handle where an entry point is given it, as where a definition is: compared, it was "W5: … flows into (eq …), which is int".

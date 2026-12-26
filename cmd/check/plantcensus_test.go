@@ -19,6 +19,7 @@ var switches = map[string]string{
 	"PlantDivisionByKernel":    "a quotient by a constant by the kernel's 2-by-1 division where it is emulated too: the same answers (expanddouble.go)",
 	"PlantRelateNoMemo":        "the Omega test asked every time, its memo off: the same verdicts (presburger)",
 	"PlantElemUnmemoized":      "a host alias searched for at every call: the same answers (ir/types.go)",
+	"PlantArmsNotKept":         "a conditional in a loop evaluated each time: only work is lost (bodymemo.go)",
 	"PlantPendingAllRoots":     "every pending condition's operands in the body memo's key: only hits are lost (bodymemo-2026-11-28)",
 	"PlantNoStaticTables":      "a table of constants made where it is read, not static data: the same values, its code (ADR 0209)",
 	"PlantSegmentCopyKept":     "each word's copy kept beside its pair at its store, made and never read: the same answers (segtab)",

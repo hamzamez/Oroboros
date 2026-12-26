@@ -47,6 +47,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -851,6 +852,9 @@ func (c *checker) compilerStep() result {
 		return result{status: review, detail: fmt.Sprintf("%d test(s) past their budget (%s, and %d times their recorded weight): %s; keep their times with -accept \"why\" -retest — %s",
 			len(slow), testBudget, testBudgetRatio, strings.Join(first(slow, 6), "; "), detail)}
 	}
+	if new := addedTests(observed, readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))); new != "" {
+		detail += "; " + new
+	}
 	if c.heavySkipped != "" {
 		detail += "; " + c.heavySkipped
 	}
@@ -1007,6 +1011,42 @@ func slowTests(observed, recorded map[testKey]float64) []string {
 	}
 	return names
 }
+
+// addedTests says what the tests cost that have no recorded weight, the ones written since the weights were last recorded: how many, their time together, and each of longTest or more by its name. THE CHECK GROWS BY ITS NEW TESTS, and each step that adds some should read what they
+// cost (exchange/check-time-2026-12-25.md, C1: 157 tests are half of the time).
+func addedTests(observed, recorded map[testKey]float64) string {
+	n, sum, long := 0, 0.0, map[testKey]float64{}
+	for k, s := range observed {
+		if _, was := recorded[k]; was || k.test == "" {
+			continue
+		}
+		n++
+		if sum += s; s >= longTest.Seconds() {
+			long[k] = s
+		}
+	}
+	if n == 0 {
+		return ""
+	}
+	said := fmt.Sprintf("%d of them new since the weights were recorded, %.0f minutes of their own time", n, sum/60)
+	if len(long) == 0 || PlantLongTestUnnamed {
+		return said
+	}
+	ks := slices.Collect(maps.Keys(long))
+	sort.Slice(ks, func(i, j int) bool {
+		return long[ks[i]] > long[ks[j]] || long[ks[i]] == long[ks[j]] && ks[i].test < ks[j].test
+	})
+	var names []string
+	for _, k := range ks {
+		names = append(names, fmt.Sprintf("%s.%s %.0f s", path.Base(k.pkg), k.test, long[k]))
+	}
+	return fmt.Sprintf("%s, %d of %s or more: %s", said, len(names), longTest, strings.Join(first(names, 8), ", "))
+}
+
+const longTest = 20 * time.Second
+
+// PlantLongTestUnnamed names no new test for its time (TestTheCheckSaysWhatItsNewTestsCost).
+var PlantLongTestUnnamed bool
 
 // PlantTestTimesUnjudged judges no test's time, as before (TestATestPastItsBudgetIsAReview).
 var PlantTestTimesUnjudged bool

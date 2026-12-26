@@ -58,7 +58,7 @@ export fn main() () {
         i >= 3 -> (p, q)
         else -> again(i + 1, p + k * 2^30 * 2^30 * 2^30, q + k)
     }
-    ignore(io.print_line(int.decimal(p - q)))
+    io.print_line(int.decimal(p - q))
 }
 `
 	const want = "3713820117856140824697372669"

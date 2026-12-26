@@ -484,9 +484,9 @@ export fn main() {
     (c1, g1) = r1.search(tail, head, 3, 0, r1.shortest(x))
     (c2, g2) = r2.search(tail, head, 3, 0, r2.shortest(x))
     (c3, g3) = r3.search(tail, head, 3, 0, r3.shortest(x))
-    ignore(io.print_line(said(c0, g0) ++ "," ++ said(c1, g1) ++ "," ++ said(c2, g2) ++ "," ++ said(c3, g3)))
+    io.print_line(said(c0, g0) ++ "," ++ said(c1, g1) ++ "," ++ said(c2, g2) ++ "," ++ said(c3, g3))
     seen = fn(worth) { if look.look(tail, head, 3, look.shortest(x), 2, array { 0, 1, 2 }, worth) { "good" } else { "a better way" } }
-    ignore(io.print_line(seen(array { 0, k, k }) ++ ", " ++ seen(array { 0, 1 + k, k })))
+    io.print_line(seen(array { 0, k, k }) ++ ", " ++ seen(array { 0, 1 + k, k }))
 }
 `
 

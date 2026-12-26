@@ -823,7 +823,7 @@ export fn main() () receive String {
     send(self, "third", 300)
     loop n = 0 {
         n >= 3 -> ()
-        else -> { receive { s -> ignore(io.print_line(s)) }; again(n + 1) }
+        else -> { receive { s -> io.print_line(s) }; again(n + 1) }
     }
 }
 ```

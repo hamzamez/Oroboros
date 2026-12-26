@@ -1,0 +1,576 @@
+// prolog: ANSWERS LOOKED FOR, by rules that take things apart and make them.
+//
+//   use next/prolog (prolog)
+//   r = prolog {
+//       append([], l, l)                                       // a rule that asks nothing: it holds
+//       append([h | t], l, [h | m]) if append(t, l, m)
+//   }
+//   append = prolog.called(r, "append")                      // before `with`, where the compiler can tell which it is
+//   prolog.with(r, 2^16, fn(p) {                               // room for 2^16 cells
+//       x = p.any()
+//       y = p.any()
+//       p.ask(append, array { x, y, p.list(array { p.number(1), p.number(2) }) })
+//       … p.next(1000) …                                      // 'yes: p.text(x) is `[]` and p.text(y) `[1, 2]`; asked again, the next answer
+//   })
+//
+// WHAT IS IN p. A thing is a word, made before the question is asked: `any()` an unknown, `number(n)`, `name(o)`, `term(o, parts)` and `list(things)`, o being
+// what `called` says of a name the rules have. `ask(o, things)` is the question, `next(steps)` looks. Of a word after an answer: `text(w)`, as the notation reads it, an
+// unknown as `_7`; `tree(w)`, a table of it to keep, each thing before its parts, an unknown its number, a name `name_word(o, parts)`; and piece by piece `look(w)`, with
+// `count(w)` parts, `part(w, k)` the k-th from 0. `letters(o)` is a name's own text. What a question gave its unknowns is taken back when the next one is asked, and `clear()` gives all
+// the room back, with every word made before it.
+//
+// THE TEXT OF RULES. A bare word, `x`, is anything, the same wherever it stands in its rule, and `_` is anything at all. A name is quoted, `'anna`, and may
+// have parts, `'to('int, b)`, 15 at most. A number is itself, 0 to 2^40: there is no reckoning with it. `[x, y]` is a list, and `[h | t]` one whose first
+// is h and whose rest is t. What `next/rules` reads means the same here. A text that is wrong is refused where the program is compiled, with line and column.
+//
+// WHAT IT IS. The things are a free algebra: made of names, numbers and unknowns by names that stand over parts, and two are equal only if they are written alike.
+// A substitution puts things for unknowns. What makes two things one is a unifier, and where there is one there is a MOST GENERAL one, of which every other is an
+// instance: it says no more than it must, and it is the only one but for how its unknowns are called (Robinson 1965). A rule is `this holds if those do`, whatever stands
+// for its unknowns; an answer is a substitution after which the question follows from the rules. One is found by taking the first goal, a rule whose head is made
+// one with it, and the rule's own goals in its place, until no goal is left (Kowalski 1974). Every answer so found follows from the rules, and every one that
+// follows is an instance of one that is found, IF THE LOOKING COMES TO IT.
+//
+// IT MAY NOT COME TO IT, and no program can tell beforehand: rules that make things can go on for ever. So `next(n)` takes at most n steps and says which of four it is:
+//   'yes            an answer; what the question's unknowns are now is there to be read, until it is asked for the next
+//   'no             there is no answer more. This is said only where everything was tried
+//   'out_of_steps   it is not known. `next` with more steps goes on where it stopped
+//   'out_of_room    it is not known, and will not be with this room: nothing but `clear` helps
+// Rules are tried in the order they stand in and the first goal first, so the order says what is found first, and what is never come to.
+//
+// next/rules OR THIS? Where the names are all given and a rule makes none, take `next/rules`: it always ends, says all that follows, and finds once what has many
+// ways. This one finds an answer as often as there are ways to it, and goes round for ever in `inside(x, z) if inside(x, y), inside(y, z)`. Take this one where
+// things have parts, where an unknown stands in the answer, or where one answer is enough.
+//
+// AN UNKNOWN IS NEVER GIVEN A THING IT IS IN: `x` and `'s(x)` are not one, since nothing finite is its own part. Every such gift is looked through first, word for word (the
+// occurs check). Most Prologs leave it out, and without it an answer can be false. It costs a tenth to a fifth of the time where what is given is small, and where a long thing
+// is given again and again it is the whole of the time: 1,000 times one of up to 1,000 cells, 3.6 ms and not 0.15 (gauntlet/results/prolog-2026-12-26.md).
+//
+// WHAT IS NOT HERE: `not`, the cut, reckoning, and rules made while it runs. None is a consequence of rules. What is proven is that it stays in its tables. That its
+// answers are the rules' is tried, on random rules, by another reading of them (cmd/build/nextprolog_test.go). It is a program's answer: no claim of the logic rests on it.
+//
+// HOW IT IS HELD. A word is an unknown or one bound, twice the cell that says what it is; a thing with parts, twice the cell of its name and one, its parts in the cells before; or a
+// name or a number, below 0. A rule is cells too, in an order in which each stands behind all that is in it, so that it is made anew by one pass over them, its
+// unknowns moved. It is made only where the question has an unknown in that place, and compared where it stands otherwise (as Warren's machine does, 1983).
+// What was given to an older unknown is written down, and taken back when another rule is tried.
+use next/list as lists
+use result
+
+ARGS = 15           // how many parts a thing has at most
+
+// the names every text of rules has, before its own: nothing yet, the empty list, a list's first and rest, the goals left, no goal left
+EMPTY = 1
+CONS = 2
+AND = 3
+DONE = 4
+FIRST = 5
+NONE = -1           // word(name 0, 0)
+
+fn letter(c) { c >= 97 && c <= 122 || c >= 65 && c <= 90 || c == 95 || c >= 48 && c <= 57 }
+fn digit(c) { c >= 48 && c <= 57 }
+fn blank(c) { c == 32 || c == 10 || c == 9 || c == 13 }
+fn ends(src, i) { loop j = i { j < len(src) && letter(src[j]) -> again(j + 1); else -> j } }
+fn among(src, st, ln, from, n, o, e) {
+    loop i = from {
+        i >= n -> n
+        ln[i] == e - o && (loop q = 0 { q >= e - o -> true; src[st[i] + q] != src[o + q] -> false; else -> again(q + 1) }) -> i
+        else -> again(i + 1)
+    }
+}
+
+pub fn name_word(k, a) { 0 - 1 - 16 * (2 * k) - a }
+pub fn number_word(n ∈ 0..2^40) (Int) { 0 - 1 - 16 * (2 * n + 1) }
+
+pub notation prolog(w ∈ String) {
+    src = utf8_encode(w)
+    L = len(src) + 2
+    table = fn(n) { array { 0 : _ ∈ 0..n - 1 } }
+    var code := table(4 * L)        // the cells, each block of parts before the name they are of, and each part's block before it
+    var low := table(4 * L)         // of a name with parts, where the first cell of all that is in it stands
+    var nc := 0
+    var ns := table(L + FIRST)      // the names
+    var nl := table(L + FIRST)
+    var nn := FIRST
+    var many := table(L + FIRST)    // of a relation, how many parts, and
+    var made := table(L + FIRST)    // how many rules make it; where it is asked first
+    var asked := table(L + FIRST)
+    var vs := table(L)              // this rule's names
+    var vl := table(L)
+    var nv := 0
+    var st := table(L)              // the parts read and not yet closed
+    var sl := table(L)
+    var ps := 0
+    var fk := table(L)              // what is open: 0 a relation, 1 a thing, 2 a list, 3 a list past its `|`; its name; where its parts begin
+    var fo := table(L)
+    var fb := table(L)
+    var d := 0
+    var goals := table(L)           // this rule's, the first the head
+    var ng := 0
+    var head := table(L)            // the rules
+    var body := table(L)
+    var vars := table(L)
+    var nr := 0
+    put = fn(x) { code[nc] := x; nc := nc + 1 }
+    part = fn(x, lo) { st[ps] := x; sl[ps] := lo; ps := ps + 1 }
+    // the parts from b on closed into one thing of the name o
+    close = fn(o, b) {
+        lo = if b < ps { sl[b] } else { nc }
+        loop i = b { i >= ps -> (); else -> { put(st[i]); again(i + 1) } }
+        low[nc] := lo
+        put(name_word(o, ps - b))
+        ps := b
+        part(2 * nc - 1, lo)
+    }
+    // the rule that is read, made: its goals in the reverse, each before what is left after it
+    done = fn() {
+        head[nr] := (goals[0] - 1) / 2
+        vars[nr] := nv + 1
+        ps := 0
+        part(2 * nv, nc)
+        loop j = ng - 1 { j < 1 -> (); else -> { rest = st[0]; ps := 0; lo = low[(goals[j] - 1) / 2]; part(goals[j], lo); part(rest, lo); close(3, 0); again(j - 1) } }
+        body[nr] := st[0]
+        nr := nr + 1
+    }
+    (bad, why) = loop i = 0, want = 0 {
+        i >= len(src) -> if want == 4 || want == 6 { done(); (0 - 1, "") } else if want == 0 { (0, "there is no rule") } else { (len(src), "the rules end in the middle of one") }
+        blank(src[i]) && want != 7 -> again(i + 1, want)
+        src[i] == 47 && i + 1 < len(src) && src[i + 1] == 47 && want != 7 -> again(loop j = i { j < len(src) && src[j] != 10 -> again(j + 1); else -> j }, want)
+        want == 1 || want == 7 && src[i] == 40 -> if src[i] == 40 { again(i + 1, 2) } else { (i, "what a relation is of stands in parentheses, `member(x, g)`") }
+        want == 7 -> { d := d - 1; part(name_word(fo[d], 0), nc); again(i, 3) }
+        want == 3 && src[i] == 44 -> if fk[d - 1] == 3 { (i, "a list ends after what stands behind `|`") } else if ps - fb[d - 1] >= ARGS && fk[d - 1] < 2 { (i, "a thing is of 15 parts at most") } else { again(i + 1, 2) }
+        want == 3 && src[i] == 41 && fk[d - 1] < 2 -> {
+            d := d - 1
+            o = fo[d]
+            n = ps - fb[d]
+            close(o, fb[d])
+            if fk[d] == 1 { again(i + 1, 3) } else if many[o] > 0 && many[o] != n { (ns[o], "this relation is of another number of things in another place") } else {
+                many[o] := n
+                goals[ng] := st[ps - 1]
+                ng := ng + 1
+                ps := ps - 1
+                again(i + 1, if ng == 1 { 4 } else { 6 })
+            }
+        }
+        want == 3 && src[i] == 124 && fk[d - 1] == 2 -> { fk[d - 1] := 3; again(i + 1, 2) }
+        src[i] == 93 && (want == 3 && fk[d - 1] >= 2 || want == 8) -> {
+            d := d - 1
+            b = fb[d]
+            if fk[d] == 2 { part(name_word(1, 0), nc) } else { () }
+            // from the last on, each before the rest
+            loop { ps <= b + 1 -> (); else -> { rest = st[ps - 1]; close(2, ps - 2); again() } }
+            again(i + 1, 3)
+        }
+        want == 3 -> (i, if fk[d - 1] == 3 { "a `]` ends the list" } else if fk[d - 1] == 2 { "a `,`, a `|` or a `]` stands after what is in a list" } else { "a `,` or a `)` stands after a part" })
+        want == 6 && src[i] == 44 -> again(i + 1, 5)
+        want == 2 || want == 8 -> {
+            c = src[i]
+            e = ends(src, i)
+            if c == 91 { fk[d] := 2; fb[d] := ps; d := d + 1; again(i + 1, 8) } else if c == 39 {
+                z = ends(src, i + 1)
+                if z == i + 1 || digit(src[i + 1]) { (i, "a name begins with a letter, `'anna`") } else {
+                    o = among(src, ns, nl, FIRST, nn, i + 1, z)
+                    if o == nn { ns[nn] := i + 1; nl[nn] := z - i - 1; nn := nn + 1 } else { () }
+                    fk[d] := 1
+                    fo[d] := o
+                    fb[d] := ps
+                    d := d + 1
+                    again(z, 7)
+                }
+            } else if digit(c) {
+                n = loop j = i, n = 0 { j >= e || n > 2^40 -> n; digit(src[j]) -> again(j + 1, 10 * n + src[j] - 48); else -> 2^41 }
+                if n == 2^41 { (i, "a number is of digits") } else if n > 2^40 { (i, "a number is 2^40 at most") } else { part(number_word(n), nc); again(e, 3) }
+            } else if letter(c) {
+                // `_` is another unknown each time
+                v = if e == i + 1 && c == 95 { nv } else { among(src, vs, vl, 0, nv, i, e) }
+                if v == nv { vs[nv] := i; vl[nv] := if e == i + 1 && c == 95 { 0 } else { e - i }; nv := nv + 1 } else { () }
+                part(2 * v, nc)
+                again(e, 3)
+            } else { (i, "a part is a letter's word, `x`, for anything, a name, `'anna`, a number, or a list, `[x, y]`") }
+        }
+        !letter(src[i]) || digit(src[i]) -> (i, "a name begins with a letter")
+        else -> {
+            e = ends(src, i)
+            if want == 4 && e == i + 2 && src[i] == 105 && src[i + 1] == 102 { again(e, 5) } else {
+                if want == 4 || want == 6 { done() } else { () }
+                if want != 5 { ng := 0; nv := 0 } else { () }
+                ps := 0
+                o = among(src, ns, nl, FIRST, nn, i, e)
+                if o == nn { ns[nn] := i; nl[nn] := e - i; nn := nn + 1 } else { () }
+                if want != 5 { made[o] := made[o] + 1 } else if asked[o] == 0 { asked[o] := i + 1 } else { () }
+                fk[0] := 0
+                fo[0] := o
+                fb[0] := 0
+                d := 1
+                again(e, 1)
+            }
+        }
+    }
+    // a relation no rule makes is a word mistaken
+    lost = loop k = FIRST { k >= nn -> 0 - 1; asked[k] > 0 && made[k] == 0 -> asked[k] - 1; else -> again(k + 1) }
+    if bad >= 0 { result.'err((bad, why)) } else if lost >= 0 { result.'err((lost, "no rule says when this holds")) } else {
+        // the rules by what they make, those of one relation in the order they are written in
+        var at := table(nn + 1)
+        loop k = 0 { k >= nn -> (); else -> { at[k + 1] := at[k] + made[k]; again(k + 1) } }
+        var to := array { at[k] : k ∈ 0..nn }
+        var order := table(nr)
+        relation = fn(r) { (0 - 1 - code[head[r]]) / 32 }
+        loop r = 0 { r >= nr -> (); else -> { o = relation(r); order[to[o]] := r; to[o] := to[o] + 1; again(r + 1) } }
+        // what a rule's first part is, a name and how many parts, or anything
+        key = fn(r) {
+            p = head[r]
+            x = code[p - many[relation(r)]]
+            if x >= 0 && x % 2 == 1 { code[(x - 1) / 2] } else { x }
+        }
+        most = loop r = 0, m = 1 { r >= nr -> m; else -> again(r + 1, if vars[r] > m { vars[r] } else { m }) }
+        cut = fn(t, n) { array { t[i] : i ∈ 0..n - 1 } }
+        result.'ok(record {
+            code : cut(code, nc + 1), low : cut(low, nc + 1), names : nn, letters : array { if src[i] < 128 { src[i] } else { 0 } : i ∈ 0..len(src) - 1 }, ns : cut(ns, nn), nl : cut(nl, nn), many : cut(many, nn), at : cut(at, nn + 1), most : most,
+            head : array { head[order[i]] : i ∈ 0..nr - 1 }, body : array { body[order[i]] : i ∈ 0..nr - 1 }, vars : array { vars[order[i]] : i ∈ 0..nr - 1 }, key : array { key(order[i]) : i ∈ 0..nr - 1 } })
+    }
+}
+
+// The number of a name the rules have; one they do not have is refused where the program is compiled.
+pub fn called(r, name) {
+    b = utf8_encode(name)
+    loop i = FIRST {
+        i >= r.names -> 0 - 1
+        r.nl[i] == len(b) && (loop q = 0 { q >= len(b) -> true; r.letters[r.ns[i] + q] != b[q] -> false; else -> again(q + 1) }) -> i
+        else -> again(i + 1)
+    }
+}
+
+// a name the rules have, and a relation asked of as many things as it is of
+fn known(name ∈ Nat) (r ∈ Nat) ensure r == name { name }
+fn asked(o ∈ Nat, it_is_of ∈ Nat, n ∈ Nat) (r ∈ Nat) where it_is_of == n ensure r == o { o }
+
+pub set Found = 'yes ∪ 'no ∪ 'out_of_steps ∪ 'out_of_room relevant
+pub set Shape = 'anything(Nat) ∪ 'number(Nat) ∪ 'thing(Nat)
+
+// how many parts a name stands over, of a cell, and which name it is
+fn parts(x) { if x < 0 { (0 - 1 - x) % 16 } else { 0 } }
+fn name_of(x) { (0 - 1 - x) / 32 }
+// a cell is a word of the machine's, whatever is said of it: this never changes one
+fn cell(x) { if x >= 0 - 2^46 && x <= 2^46 { x } else { 0 } }
+// what the machine's next step does
+IDLE = 0        // nothing is asked, or no answer is left
+TAKE = 1        // the first goal and a rule for it
+PAIR = 2        // two that are to be one
+MAKE = 3        // a cell of the rule, made anew
+LOOK = 4        // whether an unknown is in what it is to be given
+FAIL = 5        // another rule, or another of an earlier goal
+ASKED = 6       // a question, and what is left of the last
+// the numbers it is at
+STATE = 0
+FULL = 1        // 1 where there was no room
+TOP = 2         // how many cells there are, how many when the question began, how many unknowns the trail has, how many picks
+BASE = 3
+TRAIL = 4
+PICKED = 5
+GOALS = 6       // the goals left, and the first rule to be tried of the first
+NEXT = 7
+RULE = 8        // the rule that is tried, the one after it, before END, that may be tried too, and how high the trail and the cells stood
+THEN = 9
+END = 10
+HIGH = 11
+ROOF = 12
+PAIRS = 13      // how many pairs there are, and how many words to be looked at
+WORDS = 14
+AT = 15         // the cell of the rule that is made next, the last, how far from there it is made, and whether it is of the rule's goals
+LAST = 16
+OFF = 17
+WHOSE = 18
+UNKNOWN = 19    // the unknown that is given a word, and the word
+GIVEN = 20
+LONG = 2^20    // how many pieces a text is written of at most
+fn loose(w) { w >= 0 && w % 2 == 0 }
+
+fn get(t ∈ Array(Int), i ∈ Int) (Int) { if 0 <= i && i < len(t) { t[i] } else { 0 } }
+
+fn spelled(o ∈ Int, letters ∈ Array(0..127), from ∈ Array(Int), long ∈ Array(Int)) (String) {
+    a = get(from, o)
+    n = get(long, o)
+    if 0 <= a && 0 <= n && a <= len(letters) && n <= len(letters) - a { ascii(letters, a, n) } else { "" }
+}
+
+// what stands at w of the cells h, as the rules would have it: a text the notation reads, but for an unknown, `_7`, whose number is its cell's
+fn written(h ∈ Array(Int), w ∈ Int, letters ∈ Array(0..127), from ∈ Array(Int), long ∈ Array(Int)) (String) {
+    seen = fn(w) { loop w = w { w < 0 || w % 2 == 1 -> w; else -> { x = get(h, w / 2); if x == w { w } else { again(x) } } } }
+    // what is still to be written: 0 a word, 1 the rest of a list, 2 its end, 3 + i the parts of a thing from the i-th on
+    lists.with(record { w : 0, kind : 0 }, fn(todo) {
+        todo.push(record { w : w, kind : 0 })
+        loop s = "", k = 0 invariant todo.ok() && 0 <= k {
+            todo.size() == 0 -> s
+            k >= LONG -> s ++ "…"
+            else -> {
+                t = todo.pop()
+                w = seen(t.w)
+                p = (w - 1) / 2
+                f = if w < 0 { w } else { get(h, p) }
+                many = parts(f)
+                name = !loose(w) && (0 - 1 - f) / 16 % 2 == 0
+                o = if name { name_of(f) } else { 0 }
+                // what is written now, and what after it, the last first
+                (said, y, then, z, next) = case {
+                    t.kind == 2 -> ("]", 0, -1, 0, -1)
+                    t.kind > 2 -> if t.kind - 3 >= many { (")", 0, -1, 0, -1) } else { (if t.kind == 3 { "" } else { ", " }, w, t.kind + 1, get(h, p - many + t.kind - 3), 0) }
+                    o == 2 && many == 2 -> (if t.kind == 1 { ", " } else { "[" }, get(h, p - 1), 1, get(h, p - 2), 0)
+                    o == 1 -> (if t.kind == 1 { "]" } else { "[]" }, 0, -1, 0, -1)
+                    t.kind == 1 -> (" | ", 0, 2, w, 0)
+                    loose(w) -> ("_" ++ decimal(w / 2), 0, -1, 0, -1)
+                    !name -> (decimal((0 - 1 - f) / 32), 0, -1, 0, -1)
+                    many > 0 -> ("'" ++ spelled(o, letters, from, long) ++ "(", w, 3, 0, -1)
+                    else -> ("'" ++ spelled(o, letters, from, long), 0, -1, 0, -1)
+                }
+                if then >= 0 { todo.push(record { w : y, kind : then }) } else { () }
+                if next >= 0 { todo.push(record { w : z, kind : next }) } else { () }
+                again(s ++ said, k + 1)
+            }
+        }
+    })
+}
+
+// What stands at w of the cells h, copied: each thing before its parts, an unknown as the number of its cell and everything else as its word; nothing where it is of more than LONG.
+fn copied(h ∈ Array(Int), w ∈ Int) (Array(Int)) {
+    seen = fn(w) { loop w = w { w < 0 || w % 2 == 1 -> w; else -> { x = get(h, w / 2); if x == w { w } else { again(x) } } } }
+    lists.with(0, fn(out) {
+        lists.with(0, fn(todo) {
+            todo.push(w)
+            loop k = 0 invariant out.ok() && todo.ok() && 0 <= k {
+                todo.size() == 0 -> out.all()
+                k >= LONG -> { out.cut(0); out.all() }
+                else -> {
+                    w = seen(todo.pop())
+                    p = (w - 1) / 2
+                    f = if w < 0 { w } else { get(h, p) }
+                    many = if loose(w) { 0 } else { parts(f) }
+                    out.push(if loose(w) { w / 2 } else { f })
+                    loop i = 1 invariant todo.ok() && 1 <= i { i > many -> (); else -> { todo.push(get(h, p - i)); again(i + 1) } }
+                    again(k + 1)
+                }
+            }
+        })
+    })
+}
+
+pub fn with(r, room, use_it) {
+    STACK = room / 4 + 16
+    PICKS = room / 3 + 2
+    var h := array { 0 : _ ∈ 0..room - 1 }          // the cells
+    var env := array { 0 : _ ∈ 0..r.most - 1 }      // what each unknown of the rule stands for
+    var trail := array { 0 : _ ∈ 0..room - 1 }      // the unknowns that were given something
+    var ta := array { 0 : _ ∈ 0..STACK - 1 }        // pairs still to be made one: a word, of the rule or of the cells, and a word of the cells
+    var tr := array { false : _ ∈ 0..STACK - 1 }
+    var tb := array { 0 : _ ∈ 0..STACK - 1 }
+    var walk := array { 0 : _ ∈ 0..STACK - 1 }
+    var pg := array { 0 : _ ∈ 0..PICKS - 1 }        // where another rule may be tried: the goals, the rule, and how high the trail and the cells stood
+    var pn := array { 0 : _ ∈ 0..PICKS - 1 }
+    var pt := array { 0 : _ ∈ 0..PICKS - 1 }
+    var ph := array { 0 : _ ∈ 0..PICKS - 1 }
+    var g := array { 0 : _ ∈ 0..21 }                // the numbers the machine is at, by the names above
+
+    give = fn(i, x) { if 0 <= i && i < room { h[i] := cell(x) } else { () } }
+    put = fn(x) { i = g[TOP]; if 0 <= i && i < room { h[i] := cell(x); g[TOP] := cell(i + 1) } else { g[FULL] := 1 } }
+    held = fn(v) { if 0 <= v && v < r.most { env[v] } else { NONE } }
+    hold = fn(v, x) { if 0 <= v && v < r.most { env[v] := cell(x) } else { () } }
+    // what stands at w, a thing or an unknown of nothing yet
+    seen = fn(w) { loop w = w { w < 0 || w % 2 == 1 -> w; else -> { x = get(h, w / 2); if x == w { w } else { again(x) } } } }
+    // what was given since the trail stood at t is taken back
+    undo = fn(t) {
+        loop i = g[TRAIL] { i <= t || i < 1 || i > room -> (); else -> { give(trail[i - 1], 2 * trail[i - 1]); again(i - 1) } }
+        g[TRAIL] := cell(t)
+    }
+    // the first rule from c on, before e, whose first part may be one with k
+    fit = fn(c, e, k) { loop c = c { c >= e || c >= len(r.key) || c < 0 -> e; r.key[c] >= 0 || k >= 0 || r.key[c] == k -> c; else -> again(c + 1) } }
+    // p of the rule is to be made anew
+    make = fn(p, whose) {
+        at = get(r.low, p)
+        g[AT] := cell(at)
+        g[LAST] := cell(p)
+        g[OFF] := cell(g[TOP] - at)
+        g[WHOSE] := cell(whose)
+        g[STATE] := MAKE
+    }
+    // the unknown v is given x, once x is seen not to hold it
+    look = fn(v, x) {
+        g[UNKNOWN] := cell(v)
+        g[GIVEN] := cell(x)
+        walk[0] := cell(x)
+        g[WORDS] := 1
+        g[STATE] := LOOK
+    }
+    // many parts more for a stack of n, one after another, where there is room for them
+    stacked = fn(n, many, one) {
+        if 0 <= n && n <= STACK - many { loop k = 1 { k > many || n + k > STACK -> n + many; else -> { one(n + k - 1, k); again(k + 1) } } } else { g[FULL] := 1; 0 }
+    }
+    thing = fn(o, args) {
+        many = len(args)
+        top = g[TOP]
+        if many <= ARGS && 0 <= top && top < room - many {
+            loop i = 0 invariant 0 <= i { i >= many -> (); else -> { h[top + i] := cell(args[i]); again(i + 1) } }
+            h[top + many] := name_word(o, many)
+            g[TOP] := cell(top + many + 1)
+            2 * (top + many) + 1
+        } else { g[FULL] := 1; NONE }
+    }
+
+    // THE STEPS. The first goal, and the rules that may make it.
+    take = fn() {
+        p = (g[GOALS] - 1) / 2
+        w = seen(get(h, p - 2))
+        q = (w - 1) / 2
+        f = get(h, q)
+        o = name_of(f)
+        y = seen(get(h, q - parts(f)))
+        k = if y >= 0 && y % 2 == 1 { get(h, (y - 1) / 2) } else { y }
+        end = get(r.at, o + 1)
+        c = fit(if g[NEXT] > get(r.at, o) { g[NEXT] } else { get(r.at, o) }, end, k)
+        g[RULE] := cell(c)
+        g[THEN] := cell(if c < end { fit(c + 1, end, k) } else { end })
+        g[END] := cell(end)
+        g[HIGH] := cell(g[TRAIL])
+        g[ROOF] := cell(g[TOP])
+        if c >= end { g[STATE] := FAIL } else {
+            many = get(r.vars, c)
+            loop i = 0 { i >= many -> (); else -> { hold(i, NONE); again(i + 1) } }
+            hold(many - 1, get(h, p - 1))
+            ta[0] := cell(2 * get(r.head, c) + 1)
+            tr[0] := true
+            tb[0] := cell(w)
+            g[PAIRS] := 1
+            g[STATE] := PAIR
+        }
+    }
+    // the rule makes the goal: its own goals stand in the goal's place, and the rules after it may be tried later
+    made = fn(w) {
+        if g[THEN] < g[END] {
+            i = g[PICKED]
+            if 0 <= i && i < PICKS { pg[i] := cell(g[GOALS]); pn[i] := cell(g[THEN]); pt[i] := cell(g[HIGH]); ph[i] := cell(g[ROOF]); g[PICKED] := cell(i + 1) } else { g[FULL] := 1 }
+        } else { () }
+        g[GOALS] := cell(w)
+        g[NEXT] := 0
+        g[STATE] := TAKE
+    }
+    // one pair of two that are to be one
+    pair = fn() {
+        n = g[PAIRS] - 1
+        if n < 0 || n >= STACK {
+            b = get(r.body, g[RULE])
+            if b % 2 == 0 { made(held(b / 2)) } else { make((b - 1) / 2, 1) }
+        } else {
+            rule = tr[n]
+            a = if rule { ta[n] } else { seen(ta[n]) }
+            b = if rule && loose(a) { tb[n] } else { seen(tb[n]) }
+            old = if rule && loose(a) { held(a / 2) } else { NONE }
+            g[PAIRS] := cell(n)
+            case {
+                rule && loose(a) -> if old == NONE { hold(a / 2, b) } else { ta[n] := cell(old); tr[n] := false; g[PAIRS] := cell(n + 1) }
+                a == b && (a < 0 || !rule) -> ()
+                loose(b) && rule && a >= 0 -> { make((a - 1) / 2, 0); g[UNKNOWN] := cell(b) }
+                // the newer of two unknowns stands for the older
+                !rule && loose(a) && (!loose(b) || a > b) -> look(a, b)
+                loose(b) -> look(b, a)
+                a < 0 || b < 0 -> { g[STATE] := FAIL }
+                else -> {
+                    p = (a - 1) / 2
+                    q = (b - 1) / 2
+                    f = if rule { get(r.code, p) } else { get(h, p) }
+                    if f != get(h, q) { g[STATE] := FAIL } else {
+                        w = stacked(n, parts(f), fn(i, k) { ta[i] := cell(if rule { get(r.code, p - k) } else { get(h, p - k) }); tr[i] := rule; tb[i] := cell(get(h, q - k)) }); g[PAIRS] := cell(w)
+                    }
+                }
+            }
+        }
+    }
+    // what is of the rule made anew, its cells one after another
+    cells = fn() {
+        last = g[LAST]
+        off = g[OFF]
+        from = g[AT]
+        if 0 <= from && from + off >= 0 && last + off < room {
+            loop i = from {
+                i > last || i + off >= room || i + off < 0 -> ()
+                else -> {
+                    y = get(r.code, i)
+                    new = 2 * (i + off)
+                    z = if loose(y) { held(y / 2) } else { 0 }
+                    if loose(y) && z == NONE { hold(y / 2, new) } else { () }
+                    h[i + off] := cell(if y < 0 { y } else if y % 2 == 1 { y + 2 * off } else if z == NONE { new } else { z })
+                    again(i + 1)
+                }
+            }
+            g[TOP] := cell(last + off + 1)
+            w = 2 * (last + off) + 1
+            if g[WHOSE] == 1 { made(w) } else { look(g[UNKNOWN], w) }
+        } else { g[FULL] := 1 }
+    }
+    // one word of what an unknown is to be given: is it that unknown itself? Where none is left, it is given
+    look_at = fn() {
+        m = g[WORDS] - 1
+        v = g[UNKNOWN]
+        if m < 0 || m >= STACK {
+            give(v / 2, g[GIVEN])
+            t = g[TRAIL]
+            if v / 2 < g[ROOF] && 0 <= t && t < room { trail[t] := cell(v / 2); g[TRAIL] := cell(t + 1) } else { () }
+            g[STATE] := PAIR
+        } else {
+            w = seen(walk[m])
+            p = (w - 1) / 2
+            if w == v { g[STATE] := FAIL } else { m2 = stacked(m, if w < 0 || loose(w) { 0 } else { parts(get(h, p)) }, fn(i, k) { walk[i] := cell(get(h, p - k)) }); g[WORDS] := cell(m2) }
+        }
+    }
+    // another rule, or another of the last goal that has one; or no answer is left, and the question's unknowns are unknown again
+    fail = fn() {
+        (then, end, high, roof, now) = (g[THEN], g[END], g[HIGH], g[ROOF], g[GOALS])
+        i = g[PICKED] - 1
+        (goals, next, t, top, state) = case {
+            then < end -> (now, then, high, roof, TAKE)
+            i < 0 || i >= PICKS -> (0, 0, 0, g[BASE], IDLE)
+            else -> (pg[i], pn[i], pt[i], ph[i], TAKE)
+        }
+        if then >= end && i >= 0 { g[PICKED] := cell(i) } else { () }
+        undo(t)
+        g[GOALS] := cell(goals)
+        g[NEXT] := cell(next)
+        g[TOP] := cell(top)
+        g[STATE] := cell(state)
+    }
+
+    // At most this many steps more, or an answer before. A step is one pair compared, one word looked at, or one goal taken or thing made, each of no more work than
+    // the largest rule is long.
+    go = fn(steps) {
+        loop s = 0 invariant 0 <= s {
+            g[FULL] == 1 -> 'out_of_room
+            g[STATE] == IDLE -> 'no
+            s >= steps -> 'out_of_steps
+            g[STATE] == ASKED -> { undo(0); g[PICKED] := 0; g[BASE] := cell(g[TOP]); g[NEXT] := 0; w = thing(AND, array { g[GOALS], name_word(DONE, 0) }); g[GOALS] := cell(w); g[STATE] := TAKE; again(s + 1) }
+            g[STATE] == TAKE -> {
+                goals = seen(g[GOALS])
+                g[GOALS] := cell(goals)
+                if goals < 0 { g[THEN] := 0; g[END] := 0; g[STATE] := FAIL; 'yes } else { take(); again(s + 1) }
+            }
+            else -> {
+                case { g[STATE] == PAIR -> pair(); g[STATE] == MAKE -> cells(); g[STATE] == LOOK -> look_at(); else -> fail() }
+                again(s + 1)
+            }
+        }
+    }
+    use_it(record {
+        any : fn() { w = 2 * g[TOP]; put(w); w },
+        number : fn(n) { number_word(n) },
+        name : fn(o) { name_word(known(o), 0) },
+        term : fn(o, args) { thing(known(o), args) },
+        list : fn(args) { loop i = len(args), w = name_word(EMPTY, 0) invariant i <= len(args) { i < 1 -> w; else -> again(i - 1, thing(CONS, array { args[i - 1], w })) } },
+        ask : fn(o, args) {
+            w = thing(asked(o, if o < 0 { 0 } else { r.many[o] }, len(args)), args)
+            g[GOALS] := cell(w)
+            g[STATE] := ASKED
+        },
+        next : go,
+        look : fn(w) { x = seen(w); if loose(x) { 'anything(x / 2) } else { f = if x < 0 { x } else { get(h, (x - 1) / 2) }; m = (0 - 1 - f) / 16; if m % 2 == 1 { 'number(m / 2) } else { 'thing(m / 2) } } },
+        count : fn(w) { x = seen(w); if x >= 0 && x % 2 == 1 { parts(get(h, (x - 1) / 2)) } else { 0 } },
+        part : fn(w, k) { x = seen(w); p = (x - 1) / 2; get(h, p - parts(get(h, p)) + k) },
+        letters : fn(o) { spelled(o, r.letters, r.ns, r.nl) },
+        tree : fn(w) { copied(h, w) },
+        clear : fn() { g[TOP] := 0; g[TRAIL] := 0; g[PICKED] := 0; g[FULL] := 0; g[STATE] := IDLE },
+        text : fn(w) { written(h, w, r.letters, r.ns, r.nl) }
+    })
+}

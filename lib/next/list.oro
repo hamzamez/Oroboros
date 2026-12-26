@@ -21,14 +21,14 @@
 //
 // A table whose length is known before, or that can be counted first, is better made at once: `array { … }`. This is for what is not known until it has come.
 //
-// More than 2^40 things end the program, as a table does that finds no memory.
+// More than 2^30 things end the program, as a table does that finds no memory.
 
 // ---- of numbers, lent as a table and a count: what is proven, once -----------
 
 // x behind the others.
 pub fn push(t ∈ Array(Int) inout, n ∈ Nat inout, x ∈ Int) ()
     where n <= len(t)
-    ensure n' == n + 1 && n' <= len(t') && (len(t) <= 2^42 ⇒ len(t') <= 2^42) && t'[n] == x && (∀ k ∈ 0..n - 1 : t'[k] == t[k])
+    ensure n' == n + 1 && n' <= len(t') && (len(t) <= 2^30 + 16 ⇒ len(t') <= 2^30 + 16) && t'[n] == x && (∀ k ∈ 0..n - 1 : t'[k] == t[k])
 { put(t, n, x, 0) }
 
 // The last of them, which is then no more there.
@@ -57,13 +57,13 @@ pub fn with(e, use_it) {
         cut : fn(k) { n := upto(k, n) },
         size : fn() { n },
         all : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
-        ok : fn() { 0 <= n && n <= len(t) && len(t) <= 2^42 }
+        ok : fn() { 0 <= n && n <= len(t) && len(t) <= 2^30 + 16 }
     })
 }
 
 fn put(t inout, n inout, x, e) {
     if n >= len(t) {
-        if n > 2^40 { abandon("a list of more than 2^40 things") } else { () }
+        if n > 2^29 { abandon("a list of more than 2^30 things") } else { () }
         t := array { if i < n { t[i] } else { e } : i ∈ 0..2 * n + 15 }
     } else { () }
     t[n] := x

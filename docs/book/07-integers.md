@@ -335,13 +335,15 @@ the compiler chooses how to hold them. Four of the five functions above take a G
 takes every integer, and Go's type for every integer is `*big.Int` (§7.4).
 
 **A range is a set, and a set exists only while compiling.** You may ask a range for its ends,
-`inf(lo..hi)` and `sup(lo..hi)`, the least and the greatest member, and bind one to a name or
-pass it to a function. All of that is worked out by the compiler and none of it is left in the
+`inf(lo..hi)` and `sup(lo..hi)`, the least and the greatest member, by its name or written
+out, and pass it to a function. All of that is worked out by the compiler and none of it is left in the
 program:
 
 <!-- file docs/book/code/integers/range-value.oro -->
 ```oro
-export fn two_digit_numbers() (Int) { sup(10..99) - inf(10..99) + 1 }
+set TwoDigit = 10..99
+
+export fn two_digit_numbers() (Int) { sup(TwoDigit) - inf(TwoDigit) + 1 }
 ```
 
 <!-- gen go docs/book/code/integers/range-value.oro -->

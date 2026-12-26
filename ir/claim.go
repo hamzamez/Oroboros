@@ -23,6 +23,9 @@ import (
 // the table it realizes, as the unifier reads it (aliasOf). It is the second
 // line: the checker refuses these first, and in source terms.
 
+// PlantFactorsWhole compares two products by their text (TestAnEntryAnswersATableOfPairs).
+var PlantFactorsWhole bool
+
 // claimSorts reports that a yield of type got meets a declared result want.
 func claimSorts(tg *emit.Target, got, want string) bool {
 	if got == "" || want == "" || got == "any" || want == "any" || tg.Agrees(got, want) {
@@ -38,6 +41,14 @@ func claimSorts(tg *emit.Target, got, want string) bool {
 	we, wt := tableOf(tg, want)
 	if gt || wt {
 		return gt && wt && claimSorts(tg, ge, we)
+	}
+	if gs, ws := core.ProdTypes(got), core.ProdTypes(want); len(gs) > 0 && len(gs) == len(ws) && !PlantFactorsWhole { // a map's values, each part of its own set's sort
+		for i := range gs {
+			if !claimSorts(tg, gs[i], ws[i]) {
+				return false
+			}
+		}
+		return true
 	}
 	gk, gv, gm := core.MapTypes(got)
 	wk, wv, wm := core.MapTypes(want)

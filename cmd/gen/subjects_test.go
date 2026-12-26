@@ -30,7 +30,7 @@ func genErr(t *testing.T, src, target string) string {
 
 // A REFUSAL SAYS ITS SUBJECT AS THE PROGRAM WROTE IT (the book's finding 313): a conjunct's `%` once, being an argument of its
 // sentence and no format; an `ensure` by the result names its header gives (`r`, `a <= b`, where it said `result` and
-// `result#0`); a table by its name and a literal table as J writes it (where it said no name and
+// `result#0`, a component by its place now); a table by its name and a literal table as J writes it (where it said no name and
 // the core's application of `array` to 97, 98, 99); a discarded relevant value by the call the statement wrote (`os.WriteFile`, where it said the
 // library's innermost `result.err_map`). EACH PLANTED FAULT brings its old message back.
 func TestARefusalSaysItsSubject(t *testing.T) {
@@ -45,7 +45,7 @@ func TestARefusalSaysItsSubject(t *testing.T) {
 			"does not establish its `ensure`, r", "`ensure`, result", &core.PlantEnsureUnsaid},
 		{"components", "fn split(n ∈ 0..1000) (a ∈ 0..1000, b ∈ 0..1000) ensure a <= b && a + b == n { (n - n / 2, n / 2) }\n" +
 			"export fn main() (Int) { (a, b) = split(7); a * 10 + b }",
-			"`ensure`, a <= b && a + b == n", "result#0", &core.PlantEnsureUnsaid},
+			"`ensure`, a <= b", "component 1 of its result <= component 2 of its result", &core.PlantEnsureUnsaid},
 		{"table", "export fn bump(t ∈ Array(Int)) (Int) { t + 1 }",
 			"t is a table, but Int is required here", "in argument 1 of `+` is a table", &eval.PlantTableUnnamed},
 		{"relevant", "use os\n\nexport fn save(path ∈ String, data ∈ Array(0..255)) (Int) {\n    os.WriteFile(path, data)\n    0\n}",

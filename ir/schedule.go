@@ -1100,6 +1100,7 @@ func (w *world) piece(t *doing) {
 		}
 		in(t.e.body)
 	}
+	w.believes(t)
 	to := func(v V) V {
 		if x, ok := t.is[v]; ok {
 			return x
@@ -1114,6 +1115,33 @@ func (w *world) piece(t *doing) {
 	}
 	w.region(t, t.e.body, to)
 }
+
+// believes says in the text what was proven of the numbers a piece takes from where they were kept, a row, a message or the loop's own variables, each of which holds many values and says nothing of one. What is proven of a piece rests on
+// it, and a reader of the text alone (ir/judge) had no reason for it, or found an arm that no run takes to deny it. An assumption is no code.
+func (w *world) believes(t *doing) {
+	for _, v := range sorted(t.is) {
+		x := t.is[v]
+		lo, hi, ok := core.IntRangeBig(w.f.Types[v])
+		if !ok || PlantKeptRangeUnsaid {
+			continue
+		}
+		if a, b, said := core.IntRangeBig(w.f.Types[x]); said && lo.Cmp(a) <= 0 && b.Cmp(hi) <= 0 {
+			continue
+		}
+		for _, end := range []struct {
+			o  Op
+			at *big.Int
+		}{{OGe, lo}, {OLe, hi}} {
+			if !end.at.IsInt64() || w.tg.Word.Lo >= end.at.Int64() || w.tg.Word.Hi <= end.at.Int64() { // the word itself says nothing
+				continue
+			}
+			w.add(Stmt{Op: OAssume, Args: []V{w.op(end.o, x, w.num(end.at.Int64()))}})
+		}
+	}
+}
+
+// PlantKeptRangeUnsaid says nothing of them (TestWhatWasProvenOfAKeptValueIsSaid).
+var PlantKeptRangeUnsaid bool
 
 // PlantConstantTableAgain writes a numeral of a constant at each place that reads it, as a number is: the length a guard asked is another table's than the arm reads, and the function does not verify (TestAMessageHoldsANumberPastTheWord).
 var PlantConstantTableAgain bool

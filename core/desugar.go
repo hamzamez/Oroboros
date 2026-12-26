@@ -33,7 +33,8 @@ type desugarer struct {
 	lifting bool
 	roots   map[*Lam]bool
 	claimed []*Lam
-	bound   []string // the enclosing λs' parameters, the innermost last
+	bound   []string        // the enclosing λs' parameters, the innermost last
+	numbers map[string]ends // the file's constants that are numbers, for a set that ends at one of them and a parameter (telescope.go)
 }
 
 // binds is whether x is a parameter of a λ around the term in hand.

@@ -194,3 +194,33 @@ export fn main() () {
 		t.Errorf("%q %v", got, err)
 	}
 }
+
+// A JUMP NO RUN MAKES PASSES ANYTHING (seed 77310044 of the loops above, 2026-12-26): k ∈ 1..9 is given to b in an arm no run enters, and b, held in two words, is proven in 10^30..9·10^30 of the jumps that are made. windows' IR did not verify.
+func TestAJumpNoRunMakesPassesAnything(t *testing.T) {
+	planted.Beside(t)
+	const src = `use io
+fn f(n ∈ 0..12, k ∈ 1..9) (Int) {
+    loop i = 0, b = k * 10^30 {
+        i >= n -> 1
+        else -> { if b > 5 { b % 7 } else { if b % 2 == 0 { again(i + 1, k) } else { 0 } } }
+    }
+}
+export fn main() () {
+    loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(q, q + 3))); again(q + 1) } }
+}
+`
+	want := "1\n4\n5" // 4·10^30 mod 7 and 5·10^30 mod 7, 10^30 being 1
+	for _, target := range []string{"windows", "go", "browser"} {
+		if got, err := runOnMayFail(t, src, target); err != nil || strings.Join(strings.Fields(got), "\n") != want {
+			t.Errorf("%s: %q, %v; want %s", target, got, err, want)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantUnrunJumpTyped = true
+	defer func() { ir.PlantUnrunJumpTyped = false }()
+	if _, err := runOnMayFail(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "a loop parameter") {
+		t.Errorf("the jump passed as it is written: %v; the test sees nothing", err)
+	}
+}

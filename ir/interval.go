@@ -841,7 +841,7 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 	a.subPairs = map[[2]V]bool{}
 	for _, d := range a.def {
 		if d.Op == OSub && len(d.Args) == 2 {
-			x, y := a.pl(d.Args[0]), a.pl(d.Args[1])
+			x, y := a.itself(d.Args[0]), a.itself(d.Args[1])
 			a.subPairs[[2]V{x, y}], a.subPairs[[2]V{y, x}] = true, true
 		}
 	}
@@ -875,7 +875,7 @@ func (a *intervals) premisePairs(tg *emit.Target, s *Stmt) {
 	at := func(t *core.Term) (V, bool) {
 		for i, n := range p.Names {
 			if t.Kind == core.KName && n == t.Name && i < len(s.Args) {
-				return a.pl(s.Args[i]), true
+				return a.itself(s.Args[i]), true
 			}
 		}
 		return 0, false
@@ -2540,7 +2540,7 @@ func (a *intervals) assumeDiff(x, y V, rel string) {
 	if a.assumed == nil {
 		a.assumed = map[[2]V]iv{}
 	}
-	k := [2]V{a.pl(x), a.pl(y)}
+	k := [2]V{a.itself(x), a.itself(y)}
 	if old, ok := a.assumed[k]; ok {
 		a.learnDiff(k, meetIV(old, diffOf(rel)))
 	} else {
@@ -2977,7 +2977,7 @@ func (a *intervals) noteDiff(x, y V, d iv, saved []savedFact) []savedFact {
 	if PlantGuardZoneUnrecorded || d == ivTop {
 		return saved
 	}
-	px, py := a.pl(x), a.pl(y)
+	px, py := a.itself(x), a.itself(y)
 	if px == py || !a.subPairs[[2]V{px, py}] {
 		return saved
 	}
@@ -3417,6 +3417,22 @@ func (a *intervals) unconv(v V) V {
 
 func (a *intervals) pl(v V) V { return a.piOf.root(v) }
 
+// itself is the value v is, whatever name it has: a π's source, and what `the` is given, which is its answer. WHAT IS SAID OF A DIFFERENCE IS SAID OF THE VALUES AND NOT OF THEIR NAMES, so the zone is keyed by it: `a <= b` was lost
+// where b had gone through a definition's set, and `b - a` was below 0 to a host that takes none (ascribed-2026-12-26). Only the zone: the set `the` claims is of its answer until it is proven, and a claim read of its own operand would prove itself.
+func (a *intervals) itself(v V) V {
+	for {
+		v = a.pl(v)
+		d := a.def[v]
+		if d == nil || d.Op != OThe || PlantAscribedApart {
+			return v
+		}
+		v = d.Args[0]
+	}
+}
+
+// PlantAscribedApart keys it by the name (TestADifferenceIsOfTheValuesThemselves).
+var PlantAscribedApart bool
+
 func (a *intervals) constOf(v V) (int64, bool) {
 	d := a.def[v]
 	switch {
@@ -3771,11 +3787,11 @@ func (a *intervals) relSub(x, y V, r iv) iv {
 	if r.bot || (r.finite() && r.lo == r.hi) {
 		return r // nothing to tighten
 	}
-	px, py := a.pl(x), a.pl(y)
-	if d := a.deltaFrom(x, func(v V) bool { return a.pl(v) == py }, 4); !d.bot && d != ivTop {
+	px, py := a.itself(x), a.itself(y)
+	if d := a.deltaFrom(x, func(v V) bool { return a.itself(v) == py }, 4); !d.bot && d != ivTop {
 		r = meetIV(r, d)
 	}
-	if d := a.deltaFrom(y, func(v V) bool { return a.pl(v) == px }, 4); !d.bot && d != ivTop {
+	if d := a.deltaFrom(y, func(v V) bool { return a.itself(v) == px }, 4); !d.bot && d != ivTop {
 		r = meetIV(r, negIV(d))
 	}
 	r = meetIV(r, a.guardDiff(x, y))
@@ -3791,17 +3807,21 @@ func (a *intervals) relSub(x, y V, r iv) iv {
 // two values were compared. Euclid's subtraction, `p > q -> again(p - q, q)`,
 // is p − q ≥ 1 this way, and ⊤ by intervals. ⊤ when no π on x's chain names y.
 func (a *intervals) guardDiff(x, y V) iv {
-	out, py := ivTop, a.pl(y)
-	if d, ok := a.assumed[[2]V{a.pl(x), py}]; ok {
+	out, py := ivTop, a.itself(y)
+	if d, ok := a.assumed[[2]V{a.itself(x), py}]; ok {
 		out = meetIV(out, d)
 	}
 	for v, n := x, 0; n < 8; n++ {
-		if pi, ok := a.piRel[v]; ok && !pi.Len && (PlantGuardDiffAnyOther || a.pl(pi.Other) == py) {
+		if pi, ok := a.piRel[v]; ok && !pi.Len && (PlantGuardDiffAnyOther || a.itself(pi.Other) == py) {
 			out = meetIV(out, diffOf(pi.Rel))
 		}
 		src, ok := a.piOf[v]
 		if !ok {
-			break
+			d := a.def[v]
+			if d == nil || d.Op != OThe || PlantAscribedApart {
+				break
+			}
+			src = d.Args[0]
 		}
 		v = src
 	}

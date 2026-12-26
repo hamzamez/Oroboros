@@ -61,8 +61,14 @@ func (n Note) Say(name string) string {
 	return n.Text
 }
 
+// PlantNamedRangeAnyInteger takes a range an entry's header writes by the target's name for it, `n ∈ basetsd.SIZE_T`, for ℤ where the target has no integer of any size (TestASetsNameIsAValueToo).
+var PlantNamedRangeAnyInteger bool
+
 // EntryHeader is an entry point's header as the target holds it.
 func EntryHeader(tg *emit.Target, name string, sig *core.Sig) (*core.Sig, error) {
+	if sig != nil && sig.Entry && !PlantNamedRangeAnyInteger { // a range by a name of the target's is that range, here as below
+		sig = emit.RangesByName(tg, sig)
+	}
 	if err := entryIntegersAreC(tg, sig); err != nil {
 		return nil, named(name, err)
 	}

@@ -792,6 +792,9 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	}
 }
 
+// PlantEnsureWhole says an `ensure` of several conjuncts whole, as before (TestAnEnsureSaysTheConjunctThatFails).
+var PlantEnsureWhole bool
+
 // owes is a condition's formula p owed, said as the condition is written.
 func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 	say, false_ := "", ""
@@ -816,6 +819,15 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 		say = fmt.Sprintf("the body does not establish its `ensure`, %s", c.shown())
 		if who, m, ok := emit.GivenAs(of); ok {
 			say = fmt.Sprintf("%s does not establish %s's `ensure`, %s", who, m, c.shown())
+		} else if cs := termConjuncts(c.src); len(cs) > 1 && p.K == ir.PAnd && len(cs) == len(p.Subs) && !PlantEnsureWhole { // the one that fails, as a `where`'s
+			var parts []string
+			for _, t := range cs {
+				one := c
+				one.src = t
+				parts = append(parts, part(one.shown()))
+			}
+			e.requireParts(p, args, of, e.what(p, args), say, false_, parts, "the body does not establish its `ensure`, %s", "the body does not establish its `ensure`, %s, which does not hold")
+			return
 		}
 	case strings.HasPrefix(k, "keeps:"):
 		if who, m, ok := emit.GivenAs(of); ok {
@@ -840,7 +852,7 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 			var at []string
 			for i, n := range c.ns {
 				if i < len(as) && core.Occurs(c.src, n) && e.sortOf(as[i]) != "function" { // a function is not said, the instance saying what it did
-					at = append(at, core.ShowName(c.nameOf(n))+" = "+e.showVal(as[i]))
+					at = append(at, componentsSaid(core.ShowName(c.nameOf(n)))+" = "+e.showVal(as[i]))
 				}
 			}
 			if strings.HasSuffix(c.key, "#where") {

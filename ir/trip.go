@@ -550,70 +550,85 @@ func (a *intervals) linForm(v V, depth int) (lform, bool) {
 // each stored w is taken as w ≤ max(F, e + δ) (extreme), the max-plus form of which a fresh
 // value (δ = −∞) and an increment (F = −∞) are the ends. The induction is the one above.
 //
-// The reads are of p, the iteration's start, and never of a buffer the chain
-// has already stored into; so the bound is the iteration's MAX increment,
-// not a sum of them, which is where it is sharper than the term theorem's
-// T·s. A chain that passes anything but stores into p (a host call, an inner
-// loop's result) gives no bound.
+// Where the reads are of p, the iteration's start, the bound is the iteration's
+// MAX increment, not a sum of them, which is where it is sharper than the term
+// theorem's T·s; of a table the chain has already stored into, and through an
+// inner loop, it is their sum (growth). A chain that passes anything else for p (a
+// host call) gives no bound.
 func (a *intervals) elemInterval(conts [][]V, j int, p V, z iv, b *big.Int) iv {
-	pp := a.pl(p)
-	readOfP := func(x V) bool {
-		d := a.def[x]
-		return d != nil && (d.Op == OIndex ||
-			d.Op == ORead && len(d.Res) > 1 && d.Res[0] != x && !PlantMapElemUnread) && a.pl(d.Args[0]) == pp
-	}
-	var ws []V
+	g := noGrowth
 	for _, c := range conts {
-		if !a.storesInto(c[j], pp, 8, &ws) {
+		one, ok := a.grows(c[j], a.pl(p), 8)
+		if !ok {
 			return ivTop
 		}
+		g = g.or(one)
 	}
-	lo, hi := z, z // the fresh ends, starting from the initial cells
+	lo, hi := joinIV(z, g.lo), joinIV(z, g.hi)
 	if p >= 0 && int(p) < len(a.f.Types) && strings.HasPrefix(a.f.Types[p], "map ") {
-		lo, hi = joinIV(z, exactIV(0)), joinIV(z, exactIV(0)) // an absent key's payload
+		lo, hi = joinIV(lo, exactIV(0)), joinIV(hi, exactIV(0)) // an absent key's payload
 	}
-	step := exactIV(0)
-	for _, w := range ws {
-		f, d := a.fs[w].v, a.deltaFrom(w, readOfP, 4)
-		if f.bot {
-			continue
+	return tripInterval(iv{lo: lo.lo, nlo: lo.nlo, hi: hi.hi, phi: hi.phi}, g.step, b)
+}
+
+// growth bounds the cells of a table that was stored into by those of the table it was, M: each is at most max(M, F) + S, F the upper end of hi, the fresh values', and S of step, at least 0. Below is the mirror, of lo's lower end and step's.
+//
+// THEOREM 3 COMPOSES (ascribed-2026-12-26). A store of w ≤ max(F′, e + δ), e a read of the first table, gives (max(F, F′), max(S, δ⁺)), as in the theorem; where e is a read of the table stored into, so of one already bounded, (max(F, F′), S + δ⁺). A choice has the larger of each arm's. AN INNER LOOP whose variable starts at a table bounded
+// by (F, S), takes at most B back edges, each of them (F₁, S₁) of that variable, and breaks at (F₂, S₂) of it, gives (max(F, F₁, F₂), S + B·S₁ + S₂), by the theorem for the inner loop. So a cell a loop in a loop counts in grows by at most the product of their trips.
+type growth struct{ lo, hi, step iv }
+
+var noGrowth = growth{ivBot, ivBot, exactIV(0)}
+
+func (g growth) or(h growth) growth {
+	return growth{joinIV(g.lo, h.lo), joinIV(g.hi, h.hi), joinIV(g.step, h.step)}
+}
+
+func (g growth) then(h growth) growth {
+	return growth{joinIV(g.lo, h.lo), joinIV(g.hi, h.hi), addIV(g.step, h.step)}
+}
+
+// ofStore bounds a value stored by the reads base accepts, a fresh value, an increment, or both (extreme).
+func (a *intervals) ofStore(w V, base func(V) bool) (growth, bool) {
+	g := noGrowth
+	f, d := a.fs[w].v, a.deltaFrom(w, base, 4)
+	if f.bot {
+		return g, true
+	}
+	switch {
+	case !f.phi:
+		g.hi = iv{lo: f.hi, hi: f.hi}
+	case !d.phi && !d.bot:
+		g.step.hi = maxE(g.step.hi, d.hi)
+	default:
+		e, ok := a.extreme(w, base, 6, true)
+		if !ok || PlantElemFreshOrStep {
+			return g, false
 		}
-		switch {
-		case !f.phi:
-			hi = joinIV(hi, iv{lo: f.hi, hi: f.hi})
-		case !d.phi && !d.bot:
-			step.hi = maxE(step.hi, d.hi)
-		default:
-			e, ok := a.extreme(w, readOfP, 6, true)
-			if !ok || PlantElemFreshOrStep {
-				return ivTop
-			}
-			if e.hasF {
-				hi = joinIV(hi, iv{lo: e.fresh, hi: e.fresh})
-			}
-			if e.hasS {
-				step.hi = maxE(step.hi, e.step)
-			}
+		if e.hasF {
+			g.hi = iv{lo: e.fresh, hi: e.fresh}
 		}
-		switch {
-		case !f.nlo:
-			lo = joinIV(lo, iv{lo: f.lo, hi: f.lo})
-		case !d.nlo && !d.bot:
-			step.lo = minE(step.lo, d.lo)
-		default:
-			e, ok := a.extreme(w, readOfP, 6, false)
-			if !ok || PlantElemFreshOrStep {
-				return ivTop
-			}
-			if e.hasF {
-				lo = joinIV(lo, iv{lo: e.fresh, hi: e.fresh})
-			}
-			if e.hasS {
-				step.lo = minE(step.lo, e.step)
-			}
+		if e.hasS {
+			g.step.hi = maxE(g.step.hi, e.step)
 		}
 	}
-	return tripInterval(iv{lo: lo.lo, nlo: lo.nlo, hi: hi.hi, phi: hi.phi}, step, b)
+	switch {
+	case !f.nlo:
+		g.lo = iv{lo: f.lo, hi: f.lo}
+	case !d.nlo && !d.bot:
+		g.step.lo = minE(g.step.lo, d.lo)
+	default:
+		e, ok := a.extreme(w, base, 6, false)
+		if !ok || PlantElemFreshOrStep {
+			return g, false
+		}
+		if e.hasF {
+			g.lo = iv{lo: e.fresh, hi: e.fresh}
+		}
+		if e.hasS {
+			g.step.lo = minE(g.step.lo, e.step)
+		}
+	}
+	return g, true
 }
 
 // PlantMapElemUnread reads no map's read as a read of its cells, and PlantElemFreshOrStep
@@ -725,40 +740,117 @@ func (a *intervals) extreme(v V, base func(V) bool, depth int, up bool) (maxPlus
 	return maxPlus{}, false
 }
 
-// storesInto walks a continue's argument back to buffer p through stores,
-// the arms of an `if` and `restrict`, appending every stored value. It reports
-// false for anything else.
-func (a *intervals) storesInto(v, pp V, depth int, ws *[]V) bool {
+// readsOf is whether a value is a read of the table t.
+func (a *intervals) readsOf(t V) func(V) bool {
+	return func(x V) bool {
+		d := a.def[x]
+		return d != nil && (d.Op == OIndex ||
+			d.Op == ORead && len(d.Res) > 1 && d.Res[0] != x && !PlantMapElemUnread) && a.pl(d.Args[0]) == t
+	}
+}
+
+// grows walks a table v back to the table pp through stores, the arms of an `if`, `restrict` and the loops between, and bounds its cells by pp's (growth). It reports false for anything else.
+func (a *intervals) grows(v, pp V, depth int) (growth, bool) {
 	if a.pl(v) == pp {
-		return true
+		return noGrowth, true
 	}
 	d := a.def[v]
 	if d == nil || depth < 0 {
-		return false
+		return noGrowth, false
 	}
 	switch d.Op {
-	case OSet:
-		*ws = append(*ws, d.Args[2])
-		return a.storesInto(d.Args[0], pp, depth-1, ws)
-	case OInsert:
-		*ws = append(*ws, d.Args[2:]...)
-		return a.storesInto(d.Args[0], pp, depth-1, ws)
+	case OSet, OInsert:
+		g, ok := a.grows(d.Args[0], pp, depth-1)
+		if !ok {
+			return g, false
+		}
+		ws := d.Args[2:]
+		if d.Op == OSet {
+			ws = d.Args[2:3]
+		}
+		out := g
+		for _, w := range ws {
+			one, ok := a.ofStore(w, a.readsOf(pp))
+			if !ok {
+				if one, ok = a.ofStore(w, a.readsOf(a.pl(d.Args[0]))); !ok || PlantGrowthOfOneLoop {
+					return g, false
+				}
+				one = g.then(one)
+			}
+			out = out.or(one)
+		}
+		return out, true
 	case ORestrict:
-		return a.storesInto(d.Args[0], pp, depth-1, ws)
+		return a.grows(d.Args[0], pp, depth-1)
 	case OIf:
 		k := resIndex(d, v)
 		a.intoArms(d)
+		out := noGrowth
 		for _, arm := range d.Sub {
 			for _, y := range exitsOf(arm, TYield) {
-				if k >= len(y) || !a.storesInto(y[k], pp, depth-1, ws) {
-					return false
+				if k >= len(y) {
+					return out, false
 				}
+				one, ok := a.grows(y[k], pp, depth-1)
+				if !ok {
+					return out, false
+				}
+				out = out.or(one)
 			}
 		}
-		return true
+		return out, true
+	case OLoop:
+		if PlantGrowthOfOneLoop {
+			return noGrowth, false
+		}
+		k := resIndex(d, v)
+		inner := d.Sub[0]
+		a.intoArms(d)
+		for q, param := range inner.Params {
+			if q >= len(d.Args) || !a.fs[param].hasEl {
+				continue
+			}
+			if g, ok := a.growsInLoop(d, inner, q, k, pp, depth-1); ok {
+				return g, true
+			}
+		}
 	}
-	return false
+	return noGrowth, false
 }
+
+// growsInLoop is grows of a loop's result k by its variable q.
+func (a *intervals) growsInLoop(d *Stmt, inner *Region, q, k int, pp V, depth int) (growth, bool) {
+	of := a.pl(inner.Params[q])
+	turn, end := noGrowth, noGrowth
+	for _, b := range exitsOf(inner, TBreak) {
+		if k >= len(b) {
+			return end, false
+		}
+		one, ok := a.grows(b[k], of, depth)
+		if !ok {
+			return end, false
+		}
+		end = end.or(one)
+	}
+	for _, c := range exitsOf(inner, TContinue) {
+		one, ok := a.grows(c[q], of, depth)
+		if !ok {
+			return end, false
+		}
+		turn = turn.or(one)
+	}
+	g, ok := a.grows(d.Args[q], pp, depth)
+	if !ok {
+		return g, false
+	}
+	if !PlantInnerTripOnce {
+		turn.step = tripInterval(exactIV(0), turn.step, a.trips[d])
+	}
+	return g.then(turn).then(end), true
+}
+
+// PlantGrowthOfOneLoop bounds no table that a loop within the loop stored into, nor one stored into twice by its own reads, as before (TestATableCountedInALoopWithinALoop); PlantInnerTripOnce takes the inner loop's step once.
+var PlantGrowthOfOneLoop, PlantInnerTripOnce bool
 
 // delta is an interval containing ⟦v⟧ − ⟦p⟧ wherever v is evaluated, for a
 // loop parameter p: Theorem 1's step. It reads v's definition:

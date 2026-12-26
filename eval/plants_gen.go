@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 368 planted faults, registered so that a memo can key on the active ones.
+// 370 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -104,6 +104,7 @@ func init() {
 		"PlantEmptyRangeEnd":            &PlantEmptyRangeEnd,
 		"PlantEmptyTableAsked":          &PlantEmptyTableAsked,
 		"PlantEncodingApart":            &PlantEncodingApart,
+		"PlantEnsureWhole":              &PlantEnsureWhole,
 		"PlantEntriesTwoSorts":          &PlantEntriesTwoSorts,
 		"PlantEntryAnyValue":            &PlantEntryAnyValue,
 		"PlantEntryArrowATable":         &PlantEntryArrowATable,
@@ -225,6 +226,7 @@ func init() {
 		"PlantNumbersAreHostsInts":      &PlantNumbersAreHostsInts,
 		"PlantNumbersSayNothing":        &PlantNumbersSayNothing,
 		"PlantNumeralAtRunTime":         &PlantNumeralAtRunTime,
+		"PlantOnceCalledUnasked":        &PlantOnceCalledUnasked,
 		"PlantOneForSeveral":            &PlantOneForSeveral,
 		"PlantOneSymbolForAll":          &PlantOneSymbolForAll,
 		"PlantOpenBelieved":             &PlantOpenBelieved,
@@ -232,6 +234,7 @@ func init() {
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOpenRefused":              &PlantOpenRefused,
 		"PlantOperandByPlace":           &PlantOperandByPlace,
+		"PlantOtherNameDeclared":        &PlantOtherNameDeclared,
 		"PlantOutHandleNeverNull":       &PlantOutHandleNeverNull,
 		"PlantOutsSetBelieved":          &PlantOutsSetBelieved,
 		"PlantOutsSetUnknown":           &PlantOutsSetUnknown,
@@ -264,7 +267,6 @@ func init() {
 		"PlantProofInTheProgram":        &PlantProofInTheProgram,
 		"PlantProvenEachCopy":           &PlantProvenEachCopy,
 		"PlantRangeAsPair":              &PlantRangeAsPair,
-		"PlantRangeByName":              &PlantRangeByName,
 		"PlantRangeUnowed":              &PlantRangeUnowed,
 		"PlantRationalUnfolded":         &PlantRationalUnfolded,
 		"PlantReadsWhatIsWritten":       &PlantReadsWhatIsWritten,
@@ -286,6 +288,7 @@ func init() {
 		"PlantRowUnasked":               &PlantRowUnasked,
 		"PlantRowsEqualAsWords":         &PlantRowsEqualAsWords,
 		"PlantRowsShared":               &PlantRowsShared,
+		"PlantRowsUnflattened":          &PlantRowsUnflattened,
 		"PlantRuleClaimedAsFormula":     &PlantRuleClaimedAsFormula,
 		"PlantRuleEffectAtReads":        &PlantRuleEffectAtReads,
 		"PlantRuleGraphAlways":          &PlantRuleGraphAlways,
@@ -333,7 +336,6 @@ func init() {
 		"PlantTableMadeEachTurn":        &PlantTableMadeEachTurn,
 		"PlantTableOfATrialKept":        &PlantTableOfATrialKept,
 		"PlantTableOfIntWords":          &PlantTableOfIntWords,
-		"PlantTableOfRangeByName":       &PlantTableOfRangeByName,
 		"PlantTableUnnamed":             &PlantTableUnnamed,
 		"PlantTableZero":                &PlantTableZero,
 		"PlantTablesBlockReadAgain":     &PlantTablesBlockReadAgain,

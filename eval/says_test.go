@@ -73,17 +73,17 @@ func TestARefusalIsInTheProgramsWords(t *testing.T) {
 
 // A SET THAT IS A RANGE IS DECLARED AS ITS RANGE (eval/entry.go, flatTable): `go.Word` is -2^63..2^63-1, and an entry point's
 // parameter in it, declared by the name, reached the IR's verifier as a host type under -checked (the book's no-add, W5 at
-// go.wadd). PlantRangeByName declares it by the name again.
+// go.wadd). PlantOtherNameDeclared declares it by the name again.
 func TestARangeByNameIsItsRange(t *testing.T) {
 	const src = "../docs/book/code/claims/no-add.oro"
 	if _, err := compileWith("go", src, "", "gen", true, nil); err != nil {
 		t.Errorf("%s -checked: %v; want it compiled, its sum trapped", src, err)
 	}
-	eval.PlantRangeByName = true
+	eval.PlantOtherNameDeclared = true
 	_, err := compileWith("go", src, "", "gen", true, nil)
-	eval.PlantRangeByName = false
+	eval.PlantOtherNameDeclared = false
 	if err == nil {
-		t.Errorf("PlantRangeByName: %s compiled, so this test cannot see it", src)
+		t.Errorf("PlantOtherNameDeclared: %s compiled, so this test cannot see it", src)
 	}
 }
 

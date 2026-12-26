@@ -777,7 +777,7 @@ and the impostor does not keep the count:
 
 <!-- gen go docs/book/code/induction/no-lost.oro -->
 ```
-oro: firsts, line 6: the body does not establish its `ensure`, len(r) == len(t) && (∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x))
+oro: firsts, line 6: the body does not establish its `ensure`, ∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x)
 ```
 
 `sort.by` does. Its header is the whole of what a sort is, and it has been proven once, for every table

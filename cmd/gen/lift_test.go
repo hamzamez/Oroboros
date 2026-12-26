@@ -36,7 +36,7 @@ func TestASeparationInsideAFormer(t *testing.T) {
 		{"an entry point's result that is not in it", three + "export fn f(b ∈ Array(0..255)) (Option(U)) { 'some(b) }", "does not establish its `ensure`"},
 		{"a component of several", three + "fn g(n ∈ 0..9) (U, 0..9) { (array { 1, 2, n }, n) }\nexport fn f(n ∈ 0..9) (Int) { (b, k) = g(n); b[2] + k }", ""},
 		{"a component that is not in it", three + "fn g(n ∈ 0..9) (U, 0..9) { (array { 1, n }, n) }\nexport fn f(n ∈ 0..9) (Int) { (b, k) = g(n); b[1] + k }",
-			"result ∈ set { t ∈ Array(0..255) : len(t) == 3 } × 0..9"},
+			"component 1 of its result ∈ set { t ∈ Array(0..255) : len(t) == 3 }"},
 		{"a record's component", three + "set R = record { id ∈ U, n ∈ 0..9 }\nfn g(r ∈ R) (0..255) { r.id[2] }\n" + head("len(b) == 3") + "g(record { id : b, n : 2 }) }", ""},
 		{"a record's component that is not in it", three + "set R = record { id ∈ U, n ∈ 0..9 }\nfn g(r ∈ R) (0..255) { r.id[2] }\n" + head("len(b) == 2") + "g(record { id : b, n : 2 }) }",
 			"g requires r ∈ record { id ∈ set"},

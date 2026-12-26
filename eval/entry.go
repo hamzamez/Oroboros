@@ -54,6 +54,7 @@ type Program struct {
 	makers     []string        // the definitions whose objects are made while the program runs, in the order they are met (maker.go)
 	started    []string        // the definitions a process is begun with, in the order they are met (process.go)
 	untold     bool            // its refusal is told to nobody (untoldWith)
+	alone      bool            // each definition is asked whether it stands by itself, one called once too (attempt)
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
 	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
@@ -223,10 +224,28 @@ func (pr *Program) payloadParts(tys []string) bool {
 	return false
 }
 
+// PlantOtherNameDeclared declares what an entry point is given by the name its header writes, `RAS_SERVER_HANDLE = winnt.HANDLE`, which the verifier has for no handle (TestAnEntryTakesAHandleByAnotherName).
+var PlantOtherNameDeclared bool
+
+// PlantRowsUnflattened declares a table of products that an entry point answers as such, which nothing it yields is (TestAnEntryAnswersATableOfPairs).
+var PlantRowsUnflattened bool
+
+// rowsOf is whether a set is of tables, or maps to values, that are products.
+func rowsOf(u string) bool {
+	el := core.ArrayElem(u)
+	if _, v, ok := core.MapTypes(u); ok {
+		el = v
+	}
+	return el != "" && (core.ProdTypes(el) != nil || core.IsRecord(el))
+}
+
 // resultLeaves are the sets of a result's atoms, in order.
 func (pr *Program) resultLeaves(ty string) []string {
 	ts := pr.parts(ty)
 	if ts == nil {
+		if u := pr.Target.UnfoldType("", ty); rowsOf(u) && !PlantRowsUnflattened { // a table of products leaves as one comes in, its numbers beside each other
+			return []string{flatTable(u, ty)}
+		}
 		return []string{ty}
 	}
 	var out []string
@@ -736,7 +755,12 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	if u := e.tg.UnfoldType("", ty); e.prog.theory && !PlantTheoryHeaderIsHosts && (u == "array int" || u == "buffer int") {
 		e.b.Declare(v, u) // the carrier's table of words, not ℤ's (entry's)
 	} else {
-		e.b.Declare(v, flatTable(u, ty))
+		d := flatTable(u, ty)
+		// A SET UNDER A NAME OF THE TARGET'S IS THAT SET, as everywhere else it is met: `go.Word` is -2^63..2^63-1 and no host type, and declared by its name it reached the IR's verifier as one (W5 at go.wadd, the book's no-add); so is a table of one, and `RAS_SERVER_HANDLE` is winnt.HANDLE.
+		if d == ty && !PlantOtherNameDeclared {
+			d = u
+		}
+		e.b.Declare(v, d)
 		e.b.Rows(v, rowSets(u))
 	}
 	e.sorts[v] = sortIn(e.tg.UnfoldType("", ty))
@@ -793,11 +817,17 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	var leg *ir.Legality
 	var entry string
 	err := ran(checked, note, func(open map[string]bool) (err error) {
-		f, beside, leg, entry, err = run(tg, r, checked, note, true, open)
+		f, beside, leg, entry, err = run(tg, r, checked, note, attempt{general: true}, open)
 		var o *ir.OpenClaims
 		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
 			ir.ForgetBlocked(tg)
-			f, beside, leg, entry, err = run(tg, r, checked, note, false, open)
+			f, beside, leg, entry, err = run(tg, r, checked, note, attempt{}, open)
+		}
+		if mayStandAlone(err) {
+			ir.ForgetBlocked(tg)
+			if g, others, l, e, no := run(tg, r, checked, note, attempt{alone: true}, open); no == nil {
+				f, beside, leg, entry, err = g, others, l, e, nil
+			}
 		}
 		if err != nil && byBlocks(tg) {
 			ir.ForgetBlocked(tg)
@@ -809,7 +839,7 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	return f, beside, leg, entry, err
 }
 
-func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), general bool, open map[string]bool) (*ir.Func, []*ir.Func, *ir.Legality, string, error) {
+func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how attempt, open map[string]bool) (*ir.Func, []*ir.Func, *ir.Legality, string, error) {
 	entry := ""
 	for _, q := range r.Exports {
 		if q == "main" || strings.HasSuffix(q, ".main") {
@@ -844,8 +874,8 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	p.checked, p.run = checked, open
 	p.led = newLedger(p)
 	p.env, p.prefix = env, "oro"
-	p.general = p.general && general
-	p.untold = p.untoldWith(general, checked)
+	p.general, p.alone = p.general && how.general, how.alone
+	p.untold = p.untoldWith(how.general, checked)
 	if entry == "" {
 		var sigs []*core.Sig
 		for _, s := range r.Sigs {
@@ -997,9 +1027,6 @@ func flatTable(unfolded, ty string) string {
 	}
 	for _, p := range []string{"array ", "buffer "} {
 		el := strings.TrimPrefix(unfolded, p)
-		if el != unfolded && (el == "int" || strings.HasPrefix(el, "int ")) && unfolded != ty && !PlantTableOfRangeByName { // and a table of one, as a table of its range (below)
-			return unfolded
-		}
 		if el == unfolded || core.ProdTypes(el) == nil && !core.IsRecord(el) {
 			continue
 		}
@@ -1022,11 +1049,6 @@ func flatTable(unfolded, ty string) string {
 			return p + "int"
 		}
 		return p + "int " + lo.String() + " " + hi.String()
-	}
-	// A SET THAT IS A RANGE IS DECLARED AS ITS RANGE: `go.Word` is -2^63..2^63-1, no host type, and declared by its name it
-	// reached the IR's verifier under -checked as one (W5 at go.wadd, the book's no-add). A host type keeps its name.
-	if strings.HasPrefix(unfolded, "int") && unfolded != ty && !PlantRangeByName {
-		return unfolded
 	}
 	return ty
 }
@@ -1056,9 +1078,6 @@ func rowSets(unfolded string) []string {
 
 // PlantFlagEndsTheRow says nothing of a row that has a field of no integers, a Bool or a String, as before (TestAFlagBesideANumberKeepsItsSet).
 var PlantFlagEndsTheRow bool
-
-// PlantRangeByName declares a parameter whose set names a range by the name, as before (TestARefusalSaysWhatTheOldSaid).
-var PlantRangeByName bool
 
 // PlantNoEntryFirst says a program's want of a main before deciding what it says (TestEqualityIsTheDiagonal).
 var PlantNoEntryFirst bool
@@ -1170,9 +1189,6 @@ var PlantExportClaimLost bool
 
 // PlantExportClaimUnasked owes an export's claim at its entry under -checked alone (TestAnExportsClaimIsOwed).
 var PlantExportClaimUnasked bool
-
-// PlantTableOfRangeByName declares a table of a named range by the name, a set nothing is known of (TestANamedRangeIsItsRange).
-var PlantTableOfRangeByName bool
 
 // PlantParameterNamedInside leaves an entry's parameter to the first binder it meets, as before (TestATableHeldInTwoWaysSaysWhoAsks).
 var PlantParameterNamedInside bool

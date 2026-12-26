@@ -82,7 +82,7 @@ type parser struct {
 	// names its own set and the checker sees the set it denotes (ADR 0084).
 	setDefs map[string]Expr
 	// over is, in a block, each set of the enclosing module's whose definition says a name the block defines as its own (takesOver)
-	over map[string]string
+	over    map[string]string
 	unpub   map[string]string // the sets the modules it uses define and keep, by the name they would have here, each with its module
 	setAt   map[string]int    // the line each set of the file that is no variant is defined on
 	early   string            // what is wrong with the first one named before it
@@ -639,7 +639,10 @@ func (p *parser) items() ([]Decl, map[string][]string, error) {
 				}
 			}
 			for _, d := range ds {
-				if def, ok := d.(*DefDecl); ok {
+				if _, inner := d.(*ModuleDecl); inner && !PlantInnerNamesClash { // a module's names are its own, and were asked where it was read
+					break
+				}
+				if def, ok := d.(*DefDecl); ok && !def.OfSet {
 					n := Spell(def.Name)
 					if kinds[n] == "set" {
 						return nil, nil, fmt.Errorf("line %d: %s is a value here and a set above, in one module: a name is one or the other", p.toks[at].line, n)
@@ -853,6 +856,10 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			p.setDefs = map[string]Expr{}
 		}
 		p.setDefs[jn] = s
+		if v := setValue(s); v != nil && !p.target && !PlantSetNoValue {
+			public(Unspell(jn))
+			return []Decl{&DefDecl{Name: Unspell(jn), Value: v, At: p.nextAt(), OfSet: true}}, marked, nil
+		}
 		return nil, marked, nil
 	case p.is("set") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(" && !isVariantAt(p.toks, p.i+2):
 		// A SET-VALUED FUNCTION, `set F(x̄) = e` (j.md §2.2, ADR 0064 item 7):
@@ -1071,7 +1078,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	if err := distinct(lam.Params, "fn", line); err != nil {
 		return nil, err
 	}
-	results, backs, several := map[string]int{}, 0, false // the named results' places
+	results, several := map[string]int{}, false // the named results' places
 	if p.is("(") {
 		p.next()
 		p.open(true)
@@ -1085,7 +1092,11 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				switch {
 				case p.peek().kind == tIdent && p.peekN(1).text == "∈":
 					rname = p.next().text
-					results[rname] = len(parts) - backs
+					// ITS PLACE AMONG THEM ALL, which is how the loader and the evaluator count. A place handed back before it was left out here, so of `(b' ∈ S, c ∈ T, i ∈ U) ensure i < 5` c was asked, and i was 8 (ascribed-2026-12-26)
+					results[rname] = len(parts)
+					if PlantHandedBackUncounted {
+						results[rname] -= len(claim.Back)
+					}
 					p.next()
 				case p.peek().kind == tIdent && p.peekN(1).kind == tPrime && p.peekN(2).text == "∈":
 					// a primed result, `b' ∈ …`, the parameter b handed back (ADR 0140)
@@ -1116,8 +1127,11 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 					if !containsString(lam.Borrows, Unspell(base)) {
 						return nil, p.errorf("the result %s is primed, so it is the parameter %s handed back, and %s is no `inout` parameter of this definition (ADR 0140)", rname, base, base)
 					}
+					if claim.Back == nil {
+						claim.Back = map[int]string{}
+					}
+					claim.Back[len(parts)] = Unspell(base)
 					parts = append(parts, p.toSet(s, "linear"))
-					backs++
 					if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
 						return nil, err
 					}
@@ -1126,7 +1140,13 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 					}
 					continue
 				}
-				parts = append(parts, p.toSet(s, ""))
+				before := map[string]string{} // a result's set may name the results before it (telescope.go)
+				for n, j := range results {
+					if n != rname {
+						before[Unspell(n)] = ResultComponent(j)
+					}
+				}
+				parts = append(parts, renameExpr(p.toSet(s, ""), before))
 				if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
 					return nil, err
 				}
@@ -1135,7 +1155,13 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				}
 			}
 			claim.Result = parts[0]
-			several = len(parts)-backs > 1
+			several = len(parts) > 1
+			if several && len(results) > 0 { // each by its name, where a set of theirs is what a refusal says
+				claim.Said = map[string]string{}
+				for n, j := range results {
+					claim.Said[ResultComponent(j)] = Unspell(n)
+				}
+			}
 			if len(parts) > 1 {
 				claim.Result = &Apply{Fn: &Var{Name: "tuple"}, Args: parts}
 			}
@@ -1179,8 +1205,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			if err != nil {
 				return nil, err
 			}
-			// A NAMED RESULT is `result`, and one of several its component, by its
-			// place among the results that are no buffer handed back
+			// A NAMED RESULT is `result`, and one of several its component, by its place among them
 			sub := map[string]string{}
 			for n, j := range results {
 				sub[Unspell(n)] = ResultName
@@ -1524,6 +1549,31 @@ func (p *parser) coreFormer(e Expr) error {
 // PlantCoreFormerAccepted reads `cell(T)` and `buffer(V)` at a binder again, as
 // before ADR 0135 (TestACellIsAModeNotASet).
 var PlantCoreFormerAccepted bool
+
+// setValue is the static value a set's definition names (spec/typevalues.md §1: a set may be bound, passed and applied to, and a program names its own), nil for one no term spells: a range, and a set of another name. `set Byte = 0..255` was a set in a header and nothing in a term, so `sup(Byte)` and `codec(Byte, 'le)`
+// were "Byte is not bound", where `Byte = 0..255` was both. PlantSetNoValue.
+func setValue(s Expr) Expr {
+	switch s := s.(type) {
+	case *Var:
+		return s
+	case *Apply:
+		if v, ok := s.Fn.(*Var); ok && v.Name == "int" && len(s.Args) == 2 {
+			for _, a := range s.Args {
+				if l, ok := a.(*Lit); !ok || l.T == nil {
+					return nil
+				}
+			}
+			return &Apply{Fn: &Var{Name: ".."}, Args: s.Args}
+		}
+	}
+	return nil
+}
+
+// PlantInnerNamesClash takes a function of a module in a file for the file's own, so that it clashes with a set of the file's (TestASetsNameIsAValueToo).
+var PlantInnerNamesClash bool
+
+// PlantSetNoValue leaves a set's name nothing in a term (TestASetsNameIsAValueToo).
+var PlantSetNoValue bool
 
 // toSet reads a set expression back into today's spelling of a set: the
 // language's sets by name (Int is int), a range, a product, a variant's set by
@@ -2573,7 +2623,18 @@ var binary = map[string]int{
 
 var opName = map[string]string{"==": "=", "++": ConcatName, "⇒": ImpliesName, "⇔": IffName}
 
-func (p *parser) expr() (Expr, error) { return p.exprAt(pLowest) }
+// AN EXPRESSION IN A PROOF IS NO PROOF: `assert n == (if b { 1 } else { 2 })` is a step whose blocks have values, where a choice of steps is a
+// tail's. They were read as steps, "its block has no value". PlantProofInExpressions.
+func (p *parser) expr() (Expr, error) {
+	if p.proof && !PlantProofInExpressions {
+		defer func() { p.proof = true }()
+		p.proof = false
+	}
+	return p.exprAt(pLowest)
+}
+
+// PlantProofInExpressions reads the blocks of an expression in a proof as steps, as before (TestAnExpressionInAProofIsNoProof).
+var PlantProofInExpressions bool
 
 // tail reads an expression or a jump.
 func (p *parser) tailUnlined() (Tail, error) {

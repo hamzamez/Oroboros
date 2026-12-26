@@ -280,3 +280,141 @@ func TestAModulesHeaderNamesItsOwnVariant(t *testing.T) {
 		t.Errorf("with a header's variant as it is written: %v; want it no set", err)
 	}
 }
+
+// AN END IS A TERM WHEREVER A HEADER WRITES A SET (core/telescope.go): a result's over the parameters, a table's elements', a component's, and a function's result over its own parameters too. Each is a claim, known where the set is assumed and owed where
+// it is claimed. A function's was dropped, neither known nor owed.
+func TestAnEndIsATermWhereverASetIsWritten(t *testing.T) {
+	planted.Beside(t)
+	const apply = "fn app(n ∈ 1..9, m ∈ Nat, g ∈ fn(k ∈ Nat) (0..n - 1) pure) (r ∈ Int) ENSURE { g(m) }\nexport fn f(n ∈ 5..9) (Int) { app(n, 2, fn(k) { ANSWER }) }\n"
+	fill := func(ensure, answer string) string {
+		return strings.NewReplacer("ENSURE", ensure, "ANSWER", answer).Replace(apply)
+	}
+	for _, c := range []struct{ src, says string }{
+		{"fn g(n ∈ 1..9) (r ∈ 0..n - 1) { n / 2 }\nexport fn f(n ∈ 5..6) (Int) { r = g(n); assert r < n; r }\n", ""},
+		{"fn g(n ∈ 1..9) (r ∈ 0..n - 1) { if n < 9 { n } else { 0 } }\nexport fn f(n ∈ 5..6) (Int) { g(n) }\n", "does not establish"},
+		{"fn g(n ∈ 1..9, t ∈ Array(0..n - 1)) (r ∈ Int) ensure r < n { if len(t) > 0 { t[0] } else { 0 } }\nexport fn f(n ∈ 5..6) (Int) { g(n, array { 1, 4 }) }\n", ""},
+		{"fn g(n ∈ 1..9, t ∈ Array(0..n - 1)) (r ∈ Int) { if len(t) > 0 { t[0] } else { 0 } }\nexport fn f(n ∈ 5..6) (Int) { g(n, array { 1, 6 }) }\n", "g requires t ∈ Array(0..n - 1), which does not hold"},
+		{"fn g(n ∈ 1..9) (a ∈ 0..n - 1, t ∈ Array(0..n)) { (n - 1, array { n : _ ∈ 0..3 }) }\nexport fn f(n ∈ 5..6) (Int) { (a, t) = g(n); assert a < n; assert t[2] <= n; t[1] - a }\n", ""},
+		{"fn g(n ∈ 1..9) (a ∈ 0..n - 1, t ∈ Array(0..n)) { (n - 1, array { n + 1 : _ ∈ 0..3 }) }\nexport fn f(n ∈ 5..6) (Int) { (a, t) = g(n); a }\n", "does not establish"},
+		{fill("ensure r < n", "3"), ""},
+		{fill("", "5"), "app requires ∀ k ∈ Nat : g(k) ∈ 0..n - 1, which does not follow here"},
+		// each over the function's own parameters, and one over another
+		{"fn g(n ∈ 1..9, h ∈ fn(k ∈ 0..n - 1, j ∈ 0..k) (0..k + n) pure) (r ∈ Int) ensure r <= 2 * n - 1 { h(n - 1, 0) }\nexport fn f(n ∈ 5..6) (Int) { g(n, fn(k, j) { k + j }) }\n", ""},
+		{"fn g(n ∈ 1..9, h ∈ fn(k ∈ 0..n - 1, j ∈ 0..k) (0..k + n) pure) (r ∈ Int) { h(n - 1, 0) }\nexport fn f(n ∈ 5..6) (Int) { g(n, fn(k, j) { k + n + 1 }) }\n", "h(k, j) ∈ 0..k + n"},
+		// and a separation written out
+		{"fn app(n ∈ 1..9, m ∈ Nat, g ∈ fn(k ∈ Nat) (set { x ∈ 0..8 : x < n }) pure) (r ∈ Int) ensure r < n { g(m) }\nexport fn f(n ∈ 5..9) (Int) { app(n, 2, fn(k) { 3 }) }\n", ""},
+		{"fn g(a ∈ Array(0..9), t ∈ Array(0..len(a) - 1)) (r ∈ Int) { len(t) }\nexport fn f(n ∈ 5..6) (Int) { g(array { 1, 6 }, array { 1 }) }\n", "nothing before it says how large the ends of 0..len(a) - 1 are"},
+		// the file's numbers beside a parameter, and a parameter of the same name its own
+		{"CAP = 4 * SIDE\nSIDE = 4\nfn g(n ∈ 1..9, i ∈ 0..CAP * n - 1, t ∈ Array(0..CAP * n - 1)) (r ∈ 0..CAP * n - 1) { if len(t) > 0 { t[0] } else { i } }\nexport fn f(n ∈ 5..6) (Int) { g(n, 79, array { 30 }) }\n", ""},
+		{"CAP = 16\nfn g(n ∈ 1..9, i ∈ 0..CAP * n - 1) (Int) { i }\nexport fn f(n ∈ 5..6) (Int) { g(n, 80) }\n", "80 <= CAP * n - 1"},
+		{"CAP = 16\nfn g(n ∈ 1..9, CAP ∈ 0..3, i ∈ 0..CAP + n) (r ∈ 0..12) { i }\nexport fn f(n ∈ 5..6) (Int) { g(n, 2, 8) }\n", "8 <= 2 + n"},
+	} {
+		if _, err := onGo(t, c.src); (err == nil) != (c.says == "") || err != nil && !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantArrowSeparationErased = true
+	defer func() { core.PlantArrowSeparationErased = false }()
+	if _, err := onGo(t, fill("", "5")); err != nil {
+		t.Errorf("the function's end dropped, as before: %v; the test sees nothing", err)
+	}
+	core.PlantFileNumbersUnread = true
+	defer func() { core.PlantFileNumbersUnread = false }()
+	if _, err := onGo(t, "CAP = 16\nfn g(n ∈ 1..9, i ∈ 0..CAP * n - 1) (Int) { i }\nexport fn f(n ∈ 5..6) (Int) { g(n, 79) }\n"); err == nil {
+		t.Error("the file's numbers unread, as before: accepted; the test sees nothing")
+	}
+}
+
+// A LENT PLACE IS OF ITS SET WHEN IT IS LENT AND WHEN IT IS GIVEN BACK (ADR 0052, 0228): of a set between two numbers both were asked, of a separation the first alone of a table and neither of a number, which was refused.
+func TestALentPlaceIsOfItsSetWhenGivenBack(t *testing.T) {
+	planted.Beside(t)
+	table := func(set, stored string) string {
+		return "fn g(n ∈ 1..9, t ∈ Array(" + set + ") inout) () { if len(t) > 0 && n < 9 { t[0] := " + stored + " } }\nexport fn f(n ∈ 5..6) (Int) { var t := array { 0 : _ ∈ 0..3 }; g(n, t); g(n, t); t[0] }\n"
+	}
+	number := func(set, first, body string) string {
+		return "fn g(n ∈ 1..9, x ∈ " + set + " inout) () { " + body + " }\nexport fn f(n ∈ 7..8) (Int) { var x := " + first + "; g(n, x); assert x < n; x }\n"
+	}
+	const step = "if x + 1 < n { x := x + 1 }"
+	for _, c := range []struct{ src, says string }{
+		{table("0..n - 1", "n - 1"), ""},
+		{table("0..n - 1", "n"), "t' ∈ Array(0..n - 1)"},
+		{table("set { x ∈ 0..8 : x < n }", "n"), "t' ∈ Array(set { x ∈ 0..8 : x < n })"},
+		{number("0..n - 1", "0", step), ""},
+		{number("set { y ∈ 0..9 : y < n }", "0", step), ""},
+		{number("set { y ∈ 0..9 : y < n }", "0", "x := n"), "x' ∈ set { y ∈ 0..9 : y < n }"},
+		{number("0..n - 1", "8", step), "g requires 8 ∈ 0..n - 1, which does not hold"},
+	} {
+		if _, err := onGo(t, c.src); (err == nil) != (c.says == "") || err != nil && !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantPlaceLeftAsItIs = true
+	defer func() { core.PlantPlaceLeftAsItIs = false }()
+	if _, err := onGo(t, strings.Replace(table("0..n - 1", "n"), "g(n, t); g(n, t)", "g(n, t)", 1)); err != nil {
+		t.Errorf("asked at the call alone, as before: %v; the test sees nothing", err)
+	}
+}
+
+// A RESULT'S NAME IS ITS OWN beside a place that is handed back (the wrong answer of ascribed-2026-12-26): `ensure i < 5` was asked of the value before i, and a function that answers 8 was accepted. And a result's set may end at a result before it, and at the parameters.
+func TestAResultsNameIsItsOwn(t *testing.T) {
+	planted.Beside(t)
+	of := func(results, ensure, answer, use string) string {
+		return "fn g(n ∈ 1..9, b ∈ Array(0..9) inout) (" + results + ") " + ensure + " { if len(b) > 0 { b[0] := n }; " + answer + " }\nexport fn f(n ∈ 5..6) (Int) { var t := array { 0 : _ ∈ 0..3 }; " + use + " }\n"
+	}
+	const three = "b' ∈ Array(0..9), c ∈ 0..9, i ∈ 0..9"
+	false_ := of(three, "ensure i < 5", "(b, 3, n)", "(u, c, i) = g(8, t); i")
+	for _, c := range []struct{ src, says string }{
+		{false_, "does not establish its `ensure`, i < 5"},
+		{of(three, "ensure c < 5 && i == n", "(b, 3, n)", "(u, c, i) = g(8, t); assert i == 8; c"), ""},
+		{of("b' ∈ Array(0..9), c ∈ 1..9", "ensure c <= n", "(b, n)", "(u, c) = g(n, t); assert c <= n; c"), ""},
+		{of("c ∈ 1..9, b' ∈ Array(0..9), i ∈ 0..9", "ensure c <= n && i <= c", "(n, b, n - 1)", "(c, u, i) = g(n, t); assert i <= c; c"), ""},
+		{of("b' ∈ Array(0..9), c ∈ 1..n, i ∈ 0..c - 1", "", "(b, n, n - 1)", "(u, c, i) = g(n, t); assert i < c; i"), ""},
+		{of("b' ∈ Array(0..9), c ∈ 1..n, i ∈ 0..c - 1", "", "(b, n, if n < 9 { n } else { 0 })", "(u, c, i) = g(n, t); i"), "i ∈ 0..c - 1"},
+		{of("b' ∈ Array(0..n)", "", "b", "u = g(n, t); u[0]"), "b' ∈ Array(0..n)"},
+		{of("i ∈ 0..c - 1, c ∈ 1..n", "", "(0, n)", "(i, c) = g(n, t); i"), "no end of a range"}, // after it, and not before
+	} {
+		if _, err := onGo(t, c.src); (err == nil) != (c.says == "") || err != nil && !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantHandedBackUncounted = true
+	defer func() { core.PlantHandedBackUncounted = false }()
+	if _, err := onGo(t, false_); err != nil {
+		t.Errorf("the value before it asked, as before: %v; the test sees nothing", err)
+	}
+}
+
+// AN `ensure` OF SEVERAL CONJUNCTS SAYS THE ONE THAT FAILS, as a call's `where` does, and that it is false where its negation is proven; the results' own sets are in it, in the order they are written.
+func TestAnEnsureSaysTheConjunctThatFails(t *testing.T) {
+	planted.Beside(t)
+	of := func(results, ensure, answer string) string {
+		return "fn g(n ∈ 2..9) (" + results + ") " + ensure + " { " + answer + " }\nexport fn f(n ∈ 5..6) (Int) { (a, b) = g(n); a }\n"
+	}
+	last := of("a ∈ Int, b ∈ Int", "ensure a >= 0 && a + b == n && a <= b", "(n - n / 2, n / 2)")
+	for _, c := range []struct{ src, says, not string }{
+		{last, "does not establish its `ensure`, a <= b", "a + b == n"},
+		{of("a ∈ Int, b ∈ Int", "ensure a <= b && a + b == n", "(n / 2 - 1, n - n / 2)"), "a + b == n, which does not hold", "&&"},
+		{of("a ∈ 1..n - 1, b ∈ 1..a", "", "(n / 2, n - n / 2)"), "does not establish its `ensure`, b ∈ 1..a", "a ∈ 1..n - 1"},
+	} {
+		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.says) || strings.Contains(err.Error(), c.not) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantEnsureWhole = true
+	defer func() { eval.PlantEnsureWhole = false }()
+	if _, err := onGo(t, last); err == nil || !strings.Contains(err.Error(), "a + b == n && a <= b") {
+		t.Errorf("said whole, as before: %v; the test sees nothing", err)
+	}
+}

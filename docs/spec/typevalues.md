@@ -96,6 +96,8 @@ export fn last(a ∈ 0..9) (Int) {
 }
 ```
 
+A set's name is that value too, the program's and the target's: `set Byte = 0..255` is given to a function, `codec(Byte, 'le)`, and asked for its ends, `sup(Byte)`, `sup(basetsd.SIZE_T)`, as `0..255` written out is.
+
 Its ends are known while compiling, compared exactly in ℤ. ∅, `lo..hi` with lo > hi, has no least element and no greatest.
 
 ## 2. One namespace

@@ -213,10 +213,13 @@ func renameVar(p *Prop, a, b string) *Prop {
 	return &c
 }
 
+// rankName names the rank of a place under a comparator.
+func rankName(f string, a presburger.Lin) string { return fmt.Sprintf("ρ%s(%s)", f, a.String()) }
+
 // rankAxiom is the rank's axiom at the application n = f(s, t).
 func (x *prover) rankAxiom(r *rankInfo, f, n string, s, t presburger.Lin) *presburger.Formula {
 	rho := func(a presburger.Lin) presburger.Lin {
-		m := fmt.Sprintf("ρ%s(%s)", f, a.String())
+		m := rankName(f, a)
 		x.symAt(m, "#rank:"+f, []presburger.Lin{a})
 		return x.variable(m, nil, nil)
 	}

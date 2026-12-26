@@ -312,6 +312,10 @@ arrow       ::= "fn" params result? clause*
   name is a set; a named result needs `∈`.
 - **A binder list is a telescope**: a binder's set may name the binders before it,
   `fn get(a ∈ Array(Int), i ∈ 0..len(a)-1)` (ADR 0062 item 2). A relation between binders is a `where`.
+  So may a result's set, over every parameter, `(r ∈ 0..n-1)`, and a function's result, over the parameters before it and
+  its own, `h ∈ fn(k ∈ 0..n-1, j ∈ 0..k) (0..k+n) pure`; and a table's elements, `Array(0..n-1)`, where the parameters'
+  own sets bound the ends, since what an element is held in is chosen from them (`core/telescope.go`). A result's set may
+  name the results before it, `(count ∈ 1..n, i ∈ 0..count-1)`, and any end the file's numbers, `0..CAP * n - 1`.
 - **`x ∈ S` ranges over values, `E ⊆ S` over sets** (E ∈ 𝒫(S)), and a binder with neither claims
   nothing (ADR 0062 item 8; ADR 0066 item 1). Go's `[E any]` is `E ⊆ any`.
 - **A mode follows the set**: `c ∈ Array(Bool) inout`, `x ∈ Int inout`. `inout`, a place lent for the

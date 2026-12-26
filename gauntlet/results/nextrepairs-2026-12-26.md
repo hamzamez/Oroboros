@@ -59,9 +59,9 @@ A `}` too many ended a file in silence. On the browser a program that decodes a 
 | language | no word. Programs refused before are accepted; one shape that answered wrongly is refused |
 | compiler | about 2,850 lines more and 190 fewer, comments among them, the containers', grammars' and relations' repairs and the stored answers of [answers](answers-2026-12-26.md) included |
 | library | `csv.part`, `split.part` lose the run-time check of an end before a beginning, now proven; `csv.decode` states what it answers |
-| proofs | COUNTS |
-| emitted text | EMITTED |
-| compile time | COMPILETIME |
+| proofs | the corpus, with 89 sources more: 20,580 of 20,582 operations, 5,280 of 5,427 loops (13,151 of 13,153 and 3,444 of 3,528 before); none lost in a program that was there. The 63 new loops with no proven end are parsers, closures and worklists of 13 new programs |
+| emitted text | of 561 programs on three targets four differed, in the names of variables alone; with the rounds after it, `json/peg` (the grammar library's errors) and five programs of processes (who watches, the clock) |
+| compile time | before the last gain, on a busy machine, ms: Go `jsonfmt` 523 to 506, `msort` 352 to 374, `weblog` 3,461 to 3,417, `ledger` 948 to 1,013, `linkrev` 252 to 314; Windows `jsonfmt` 1,289 to 1,358, `linkrev` 259 to 263, `weblog` 226 to 229. `num/calc` on Windows 63.5 s to 30.2, `json/why` on Go 66 to 28. To be judged on a quiet machine |
 | the check | twenty-three tests, 1 to 20 s each beside three others |
 
 ## Not built

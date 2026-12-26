@@ -419,3 +419,20 @@ func TestAClaimCallsWhatEnds(t *testing.T) {
 	})
 	logicPlanted(t, &ir.PlantEndlessInClaim, "with the promise of one with no end believed", claim, "")
 }
+
+// AN INDUCTION OVER AN ORDER (the containers' sixth finding): each step's comparison with the hypothesis gives the next by the order's own transitivity, c(0, n − 1) <= 0 and c(n − 1, n) <= 0. The hypothesis shares no value with the goal, and was not asked of; with a premise it does not need, `0 <= n ⇒`, it was.
+func TestAnInductionOverAnOrder(t *testing.T) {
+	planted.Beside(t)
+	of := func(ensure, premise string) string {
+		return "use order\nfn up(n ∈ Nat, c ∈ order.Preorder(Int)) () where ∀ k ∈ Nat : " + premise + " ensure " + ensure + " { if n > 0 { up(n - 1, c) } }\nexport fn f(n ∈ 5..6) (Int) { n }\n"
+	}
+	const steps, all = "c(k, k + 1) <= 0", "c(0, n) <= 0"
+	logicAsk(t, []logicCase{
+		{"as it is said", of(all, steps), ""},
+		{"with a premise it does not need", of("0 <= n ⇒ "+all, steps), ""},
+		{"the other way round", of("c(n, 0) >= 0", steps), ""},
+		{"of steps that do not follow each other", of(all, "c(k, k + 2) <= 0"), "does not establish its `ensure`, " + all},
+		{"strictly, which 0 steps are not", of("c(0, n) < 0", "c(k, k + 1) < 0"), "does not establish its `ensure`, c(0, n) < 0"},
+	})
+	logicPlanted(t, &ir.PlantComparisonByValue, "a comparison touched by its value alone", of(all, steps), "does not establish its `ensure`")
+}

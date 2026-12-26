@@ -179,6 +179,8 @@ type Claim struct {
 	Takes Expr
 	// Said is the way back from Post's `result` and `result#j` to the names the header gives its results, for a refusal to
 	// say the `ensure` as written (the book's finding 313). Nil where no result is named.
+	// Back is the parameter each place handed back is, `(b' ∈ S, …)`, by its place among the results
+	Back map[int]string
 	Said map[string]string
 	At   int
 	// No is the number of its first claim, 0 where none was given (claimno.go), and lent how many of its parameters, the first, are a lifted λ's context's.
@@ -565,6 +567,7 @@ type DefDecl struct {
 	Name  string
 	Value Expr
 	At    int
+	OfSet bool // a set's static value (setValue), and no definition the file writes
 }
 
 // ClaimDecl is a claim written for a name with no λ to carry it: a `sig` whose

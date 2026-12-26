@@ -103,6 +103,64 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 // PlantConsoleAlways leaves every program the console the build script gives it, as before (TestAWindowsProgramOpensNoConsole).
 var PlantConsoleAlways bool
 
+// declaredOnce leaves one declaration of a host's function that the target declares twice, at an address here and at a word there, or with its answer and without: `SendMessageA` with a text and with a number. LLVM takes one of a name, and a call is at the types it is written
+// with (clang writes such calls of a C function without a prototype). They are one function to the machine where each place is of one size, and two that are not are left as they are, for LLVM to refuse. What is kept says nothing more of a place than its type, so nothing is
+// known of one call by another's.
+func declaredOnce(tg *emit.Target, lines []string) []string {
+	if PlantDeclaredTwice {
+		return lines
+	}
+	word := "i64"
+	if strings.HasPrefix(tg.Triple, "i686") {
+		word = "i32"
+	}
+	type sig struct {
+		ret  string
+		args string
+		at   int
+	}
+	place := func(ty string) string {
+		if ty == "ptr" {
+			return word
+		}
+		return ty
+	}
+	first := map[string]sig{}
+	out := lines[:0:0]
+	for _, l := range lines {
+		head, rest, ok := strings.Cut(l, "(")
+		at := strings.LastIndex(head, "@")
+		if !ok || !strings.HasPrefix(l, "declare ") || at < 0 || !strings.HasSuffix(rest, ")") || strings.Contains(rest, "(") {
+			out = append(out, l)
+			continue
+		}
+		before := strings.Fields(head[:at])
+		x := sig{ret: place(before[len(before)-1]), at: len(out)}
+		var args []string
+		for _, ty := range strings.Split(strings.TrimSuffix(rest, ")"), ", ") {
+			args = append(args, place(ty))
+		}
+		x.args = strings.Join(before[:len(before)-1], " ") + "(" + strings.Join(args, ", ")
+		name := head[at:]
+		was, two := first[name]
+		switch {
+		case !two:
+			first[name] = x
+		case was.args == x.args && (was.ret == x.ret || x.ret == "void"):
+			continue
+		case was.args == x.args && was.ret == "void":
+			out[was.at], x.at = l, was.at
+			first[name] = x
+			continue
+		}
+		out = append(out, l)
+	}
+	return out
+}
+
+// PlantDeclaredTwice writes each as before (TestAFunctionDeclaredAtTwoTypesIsOne).
+var PlantDeclaredTwice bool
+
 // Name is a function's LLVM name: its IR name with `-` made `_` (llvm.md §8),
 // so a C driver can name it, and quoted where it holds anything else.
 func Name(n string) string { return ir.LLVMName(n) }
@@ -145,6 +203,7 @@ func FileOf(tg *emit.Target, funcs map[string]string, entry string, inner map[st
 		}
 		return lines[i] < lines[j]
 	})
+	lines = declaredOnce(tg, lines)
 	names := make([]string, 0, len(funcs))
 	for n := range funcs {
 		names = append(names, n)

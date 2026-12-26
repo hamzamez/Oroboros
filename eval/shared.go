@@ -1,6 +1,11 @@
 package eval
 
-import "github.com/hamzamez/oroboros/core"
+import (
+	"errors"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
+)
 
 // PROVEN ONCE, TAKEN AT ITS COPIES (docs/modular-research.md §4). A definition's body is copied at each call, and every copy's claims were decided again, among all the others': the proof followed the copies
 // and not the source. A definition whose claims are proven at the unknowns of its sets has them at every argument of those sets, which is what an instance of a ∀ is, so its copies take them as a theorem's.
@@ -8,6 +13,24 @@ import "github.com/hamzamez/oroboros/core"
 
 // sharedAt is the call paths from which a definition is asked whether it stands: called once, its one copy is its proof.
 const sharedAt = 2
+
+// asksFrom is it for this attempt. A PROOF AMONG ITS CALLER'S FACTS MAY BE LOST IN THEM, there being a most that is asked: `reach.traced`, called once by a program that made its own graph, was refused, and called twice, proven by itself, it passed.
+// So before a program is refused each of its definitions is asked by itself (compile.go). PlantOnceCalledUnasked.
+func (p *Program) asksFrom() int {
+	if p.alone {
+		return 1
+	}
+	return sharedAt
+}
+
+// PlantOnceCalledUnasked refuses at the first attempt (TestADefinitionCalledOnceStandsAlone).
+var PlantOnceCalledUnasked bool
+
+// mayStandAlone is whether err is a claim's that was not proven, and not of one found false.
+func mayStandAlone(err error) bool {
+	var c *ir.ClaimRefused
+	return !PlantOnceCalledUnasked && errors.As(err, &c) && !c.False()
+}
 
 // PlantSharedUnproven takes the claims of a definition called twice whether or not they were proven (TestADefinitionProvenIsTakenAtItsCalls).
 var PlantSharedUnproven bool
@@ -23,7 +46,7 @@ func (p *Program) shared(name string) bool {
 	if d := p.Defs[name]; d == nil || d.Kind != core.KFn { // a host's, or a value
 		return false
 	}
-	if PlantProvenEachCopy || p.normal || p.logicKind(name) != "" || core.IsLifted(name) || p.paths(name) < sharedAt {
+	if PlantProvenEachCopy || p.normal || p.logicKind(name) != "" || core.IsLifted(name) || p.paths(name) < p.asksFrom() {
 		return false
 	}
 	if PlantSharedUnproven {

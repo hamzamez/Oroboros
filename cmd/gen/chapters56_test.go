@@ -23,8 +23,9 @@ func TestAValueProvenInTheWordComesBackIntoIt(t *testing.T) {
 			t.Fatalf("on %s: %v", tg, err)
 		}
 	}
-	ir.PlantNarrowRefused, ir.PlantRingUnread = true, true // what is asked of t is its word (ir/demand.go), and none is past it
-	defer func() { ir.PlantNarrowRefused, ir.PlantRingUnread = false, false }()
+	// what is asked of t is its word (ir/demand.go), and none is past it; and a result proven a word's is held in one (ascribed-2026-12-26)
+	ir.PlantNarrowRefused, ir.PlantRingUnread, ir.PlantResultStaysExact = true, true, true
+	defer func() { ir.PlantNarrowRefused, ir.PlantRingUnread, ir.PlantResultStaysExact = false, false, false }()
 	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "WIDER than the word") {
 		t.Errorf("with the fact unread: %v; want the result refused as above the word", err)
 	}

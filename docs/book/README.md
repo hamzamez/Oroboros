@@ -601,6 +601,7 @@ fixed, each avoided in the chapter:
     parameter, `p ∈ Int × Int`, is refused in the notation J replaced: *sig take: prod(int, int)
     is a product, and a product is an ELEMENT type — a TABLE of them is `(array (tuple int
     int))`*. The chapter's functions over variants take a parameter with no set.
+    **Fixed**: a variant's name (ADR 0165), and a product (ADR 0300, 2026-12-26).
 55. **A `case` with a scrutinee needs `=`, which the tutorial target lacks.** `oro -j
     -target=tutorial` on `case s { 'circle(r) -> … }` with `s` unknown: *in area: `=` is not
     bound*. So the chapter shows a variant's reduction on Go's emitted code, not as a residual.

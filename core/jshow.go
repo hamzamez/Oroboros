@@ -32,6 +32,11 @@ func ShowName(n string) string {
 	case InsertName, BuildName, TableName:
 		return n[1:]
 	}
+	if base, primed := strings.CutSuffix(n, "'"); primed && base != "" && !strings.ContainsAny(base, "'\"") { // what a call leaves in x is x', no word of odd characters
+		if b := ShowName(base); !strings.HasSuffix(b, "`") {
+			return b + "'"
+		}
+	}
 	// A C STRING'S VARIANT IS ITS DECLARATION (emit/cstrbuf.go, ADR 0168), `CreateFileA#nul1` the function a program called
 	// CreateFileA with a table where a C string is wanted: named by what it wrote, raw or not (the book's finding 343). PlantVariantNamed.
 	if i := strings.Index(n, "#nul"); i > 0 && len(n) > i+4 && strings.Trim(n[i+4:], "0123456789") == "" && !PlantVariantNamed {
@@ -594,6 +599,17 @@ func showApp(t *Term, min int) string {
 			return paren(showAt(args[0], pImp+1)+" ⇒ "+showAt(args[1], pImp), pImp, min)
 		case n == IffName && len(args) == 2:
 			return paren(showAt(args[0], pIff+1)+" ⇔ "+showAt(args[1], pIff+1), pIff, min)
+		case n == ".." && len(args) == 2 && (isInf(args[0], "-inf") || isInf(args[1], "+inf")): // an end that is none is left out (ADR 0077)
+			lo, hi := showAt(args[0], pRange+1), showAt(args[1], pRange+1)
+			switch below, above := isInf(args[0], "-inf"), isInf(args[1], "+inf"); {
+			case below && above:
+				return "Int"
+			case below:
+				return paren(".."+hi, pRange, min)
+			case lo == "0":
+				return "Nat"
+			}
+			return paren(lo+"..", pRange, min)
 		case n == ".." && len(args) == 2:
 			return paren(showAt(args[0], pRange+1)+".."+showAt(args[1], pRange+1), pRange, min)
 		// A RECORD'S FORMS AS J WRITES THEM (ADR 0128): the former, a
@@ -833,3 +849,5 @@ func SetJName(n string) string {
 
 // PlantVariantNamed shows a C string's variant and a segment's by its own name, `CreateFileA#nul1` and `Ints#seg0`, as before (TestACStringsVariantIsItsDeclaration, TestASegmentsVariantIsItsDeclaration).
 var PlantVariantNamed bool
+
+func isInf(t *Term, which string) bool { return t.Kind == KName && t.Name == which }

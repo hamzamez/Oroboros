@@ -669,7 +669,7 @@ fn always(pays ∈ Array(0..1000), n ∈ Nat) () where n <= len(pays) ensure 0 <
 
 <!-- gen go docs/book/code/machines/no-always.oro -->
 ```
-oro: always, line 10: the body does not establish its `ensure`, 0 <= left(pays, n) && left(pays, n) < 1000
+oro: always, line 10: the body does not establish its `ensure`, left(pays, n) < 1000, which does not hold
 ```
 
 Before anything is paid, the account holds exactly 1000.

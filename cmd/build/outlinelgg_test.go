@@ -39,8 +39,9 @@ export fn main() () {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantConstantsApart = true
-	defer func() { ir.PlantConstantsApart = false }()
+	// and a made function's π that no guard implies kept in it, which is dropped since (ascribed-2026-12-26)
+	ir.PlantConstantsApart, ir.PlantPiOfMadeKept = true, true
+	defer func() { ir.PlantConstantsApart, ir.PlantPiOfMadeKept = false, false }()
 	if _, err := runOnMayFail(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "W6") {
 		t.Errorf("with each constant a parameter of its own, windows still verifies (%v): the test cannot see the fault", err)
 	}

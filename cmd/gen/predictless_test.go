@@ -14,14 +14,14 @@ import (
 // since. The proof: the rung's rules close ℤ under every edge of E's (flow forward, need backward, a comparison's pair, a join's
 // inputs), so P ∖ Z is closed under E's rules after the rung, hence inside the greatest fixed point E′; and E′'s candidates are
 // C ∖ Z, so E′ ⊆ gfp(C) ∖ Z = P ∖ Z. The witness is a program where P ∩ Z is not empty: x·x and x·x + y lie in E by their facts and (x·x + y) / 2⁶² back in the word, and
-// y = p / 2⁵⁰ is held in ℤ (p is), so the rung takes the sum by flow and x·x by need. The fault drops need, the theorem's premise.
+// y = p / 2⁵⁰, a word's by its fact, is held in ℤ (p is, and is compared with it), so the rung takes the sum by flow and x·x by need. The fault drops need, the theorem's premise.
 func TestTheDoubleWordAfterTheRungIsThePredictionLessZ(t *testing.T) {
 	src := filepath.Join(t.TempDir(), "meet.oro")
 	if err := os.WriteFile(src, []byte(`export fn meet(p ∈ 0..2^100, x ∈ 0..2^62) (Nat) {
   y = p / 2^50
   v = x * x
   w = v + y
-  w / 2^62
+  if y < p { w / 2^62 } else { 0 }
 }
 `), 0o644); err != nil {
 		t.Fatal(err)

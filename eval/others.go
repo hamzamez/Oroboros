@@ -352,7 +352,7 @@ func others(tg *emit.Target, r *core.Resolved, prefix string, checked bool, firs
 	}()
 	delete(r.Defs, "#run")
 	delete(r.Sigs, "#run")
-	_, err := compile(tg, r, prefix, checked, nil, false, nil, all)
+	_, err := compile(tg, r, prefix, checked, nil, attempt{}, nil, all)
 	if err != nil {
 		all.takes(err)
 	}

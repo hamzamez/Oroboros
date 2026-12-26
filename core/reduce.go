@@ -375,6 +375,8 @@ type Module struct {
 	made map[string]bool
 	// trees are the definitions' declaration trees, by unqualified name, where the reader made them (Form.Tree)
 	trees map[string]Expr
+	// ofSet are the definitions that are the values of the module's sets (Form.OfSet), whose names a header may write
+	ofSet map[string]bool
 	// written are the claims written in each definition (claimno.go), by unqualified name
 	written map[string][]Written
 }
@@ -819,18 +821,17 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 		entries[i].term = x
 	}
 
-	// A PROGRAM CANNOT YET NAME ITS OWN SET (spec/typevalues.md §1). A type in a
-	// sig that names one of the program's definitions has no set to denote
-	// before step 2, and the checker read it as an opaque type: refused at its
-	// first use, or printed as an unknown host type (du-2026-10-14). Refused
-	// here, at the sig, by its own name.
+	// A HEADER'S SET IS NAMED BY `set` (spec/typevalues.md §1). A type in a
+	// sig that names one of the program's values has no set to denote, and the
+	// checker read it as an opaque type: refused at its first use, or printed as
+	// an unknown host type (du-2026-10-14). Refused here, at the sig, by its own
+	// name, with what names a set.
 	for _, m := range mods {
 		for n, sig := range m.Sigs {
 			for _, ty := range sigTypes(sig) {
 				if def, ok := m.definitionNamed(ty, byPath); ok {
-					return nil, nil, nil, fmt.Errorf("%s: its header names %s, a definition, as a set; "+
-						"a program cannot yet name its own set (spec/typevalues.md §1, step 2 of §10), "+
-						"so write the set where it is used, as 0..255", ShowName(qualify(m.Path, n)), ShowName(def))
+					return nil, nil, nil, fmt.Errorf("%s: its header names %s, a value, as a set: a name for a set is defined `set %s = …`, and is its value too "+
+						"(spec/typevalues.md §1)", ShowName(qualify(m.Path, n)), ShowName(def), ShowName(def[strings.LastIndexByte(def, '.')+1:]))
 				}
 			}
 		}
@@ -1364,6 +1365,12 @@ func partition(forms []Form) ([]*Module, []entry, error) {
 			}
 			cur.Defs[f.Name] = f.Term
 			cur.Order = append(cur.Order, f.Name)
+			if f.OfSet {
+				if cur.ofSet == nil {
+					cur.ofSet = map[string]bool{}
+				}
+				cur.ofSet[f.Name] = true
+			}
 			if f.Tree != nil {
 				if cur.trees == nil {
 					cur.trees = map[string]Expr{}
@@ -1744,7 +1751,7 @@ func (m *Module) definitionNamed(sp string, byPath map[string]*Module) (string, 
 	if err != nil || owner == nil {
 		return "", false
 	}
-	if _, ok := owner.Defs[local]; ok {
+	if _, ok := owner.Defs[local]; ok && !owner.ofSet[local] {
 		return qualify(owner.Path, local), true
 	}
 	return "", false

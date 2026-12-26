@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -899,6 +900,13 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			f.Types[x] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}
 	}
+	f.Walk(func(r *Region) { // and an arm no run enters is known by its π, whatever that is typed (typeNever)
+		for _, pi := range r.Pis {
+			if fs[pi.V].v.bot && f.Types[pi.V] != "int" && !PlantUnrunJumpTyped {
+				f.never = append(f.never, pi.V)
+			}
+		}
+	})
 	// A CELL'S RANGE (IR_P), a table's for one place: a reference only the program writes (ownReferences) holds its first
 	// value and what each cell-set puts there, so the hull of their facts contains every read, and the text says it where
 	// the judge reads a cell-get, which it checks each put against. Said as the bare word, a cell written in a λ left its
@@ -952,12 +960,57 @@ func typeNever(f *Func) bool {
 			}
 		}
 	})
+	never := map[V]bool{}
 	for _, v := range f.never {
-		f.Types[v] = fmt.Sprintf("int %d %d", is[v], is[v])
+		if never[v] = true; f.Types[v] == "int" {
+			f.Types[v] = fmt.Sprintf("int %d %d", is[v], is[v])
+		}
 	}
 	f.never = nil
+	jumpsNeverMade(f, never)
 	return true
 }
+
+// jumpsNeverMade has each jump in an arm no run enters pass the loop's own variable where what it passes is not of that variable's set. The variable's fact is the hull of what the jumps that are made give it, so what
+// one that is not passes may lie outside: k ∈ 1..9 into a variable proven in 10^30..9·10^30, held in two words (the random loops' seed 77310044).
+func jumpsNeverMade(f *Func, never map[V]bool) {
+	if PlantUnrunJumpTyped {
+		return
+	}
+	var walk func(r *Region, of []V, dead bool)
+	walk = func(r *Region, of []V, dead bool) {
+		if r == nil {
+			return
+		}
+		for _, pi := range r.Pis {
+			dead = dead || never[pi.V]
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, sub := range s.Sub {
+				if s.Op == OLoop {
+					walk(sub, sub.Params, false)
+				} else {
+					walk(sub, nil, false)
+				}
+			}
+		}
+		if dead && r.T == TContinue && len(r.Args) == len(of) {
+			r.Args = slices.Clone(r.Args)
+			for j, p := range of {
+				if _, _, ok := core.IntRangeBig(f.Types[p]); ok && f.Types[r.Args[j]] != f.Types[p] {
+					r.Args[j] = p
+				}
+			}
+		}
+		walk(r.Then, of, dead)
+		walk(r.Else, of, dead)
+	}
+	walk(f.Body, nil, false)
+}
+
+// PlantUnrunJumpTyped leaves what a jump no run makes passes as it is, as before (TestAJumpNoRunMakesPassesAnything).
+var PlantUnrunJumpTyped bool
 
 // PlantNoValueUntyped leaves a value no run makes of any integer, as before (TestWhatIsNeverRunVerifies).
 var PlantNoValueUntyped bool

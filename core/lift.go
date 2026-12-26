@@ -107,6 +107,9 @@ func showMemberSet(args []*Term) string {
 		said := "set { x ∈ " + ShowSet(args[i].Str) + " : … }"
 		if phi.Kind == KFn && len(phi.Params) == 1 {
 			said = "set { " + ShowName(phi.Params[0]) + " ∈ " + ShowSet(args[i].Str) + " : " + ShowTerm(phi.Body()) + " }"
+			if phi.Params[0] == endBinder {
+				said = shownRange(args[i].Str, phi.Body())
+			}
 		}
 		for _, atom := range []string{"`" + SepAtom(k) + "`", SepAtom(k)} {
 			set = replaceAtom(set, atom, said)

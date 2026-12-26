@@ -2,7 +2,7 @@
 
 package core
 
-// 152 planted faults, registered so that a memo can key on the active ones.
+// 160 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressCarries":        &PlantAddressCarries,
@@ -15,6 +15,7 @@ func init() {
 		"PlantArmLineLost":           &PlantArmLineLost,
 		"PlantArmLinesLost":          &PlantArmLinesLost,
 		"PlantArrowCodomainDropped":  &PlantArrowCodomainDropped,
+		"PlantArrowSeparationErased": &PlantArrowSeparationErased,
 		"PlantBareNameAConstructor":  &PlantBareNameAConstructor,
 		"PlantBegunIsCalled":         &PlantBegunIsCalled,
 		"PlantBinderAliasUnresolved": &PlantBinderAliasUnresolved,
@@ -50,6 +51,7 @@ func init() {
 		"PlantFarModuleTakes":        &PlantFarModuleTakes,
 		"PlantFieldInClaimUnread":    &PlantFieldInClaimUnread,
 		"PlantFileHidesFragment":     &PlantFileHidesFragment,
+		"PlantFileNumbersUnread":     &PlantFileNumbersUnread,
 		"PlantFirstSetUnread":        &PlantFirstSetUnread,
 		"PlantFoldImpure":            &PlantFoldImpure,
 		"PlantFormWordDefined":       &PlantFormWordDefined,
@@ -57,12 +59,14 @@ func init() {
 		"PlantFormatUnbound":         &PlantFormatUnbound,
 		"PlantFragmentIsTarget":      &PlantFragmentIsTarget,
 		"PlantGoneIsClaimed":         &PlantGoneIsClaimed,
+		"PlantHandedBackUncounted":   &PlantHandedBackUncounted,
 		"PlantHashQuotable":          &PlantHashQuotable,
 		"PlantHeaderSetUnqualified":  &PlantHeaderSetUnqualified,
 		"PlantHintPrimsOnly":         &PlantHintPrimsOnly,
 		"PlantIfArmUnchecked":        &PlantIfArmUnchecked,
 		"PlantImportsUnshared":       &PlantImportsUnshared,
 		"PlantIndexReadAfter":        &PlantIndexReadAfter,
+		"PlantInnerNamesClash":       &PlantInnerNamesClash,
 		"PlantInstanceNamed":         &PlantInstanceNamed,
 		"PlantLambdaClaimDropped":    &PlantLambdaClaimDropped,
 		"PlantLangSetUnbound":        &PlantLangSetUnbound,
@@ -97,11 +101,14 @@ func init() {
 		"PlantPayloadAliasRaw":       &PlantPayloadAliasRaw,
 		"PlantPayloadPartsRefused":   &PlantPayloadPartsRefused,
 		"PlantPayloadSetRefused":     &PlantPayloadSetRefused,
+		"PlantPlaceLeftAsItIs":       &PlantPlaceLeftAsItIs,
 		"PlantPlaceReadFirst":        &PlantPlaceReadFirst,
 		"PlantPlaceWrittenTwice":     &PlantPlaceWrittenTwice,
 		"PlantPrefixMinusUnary":      &PlantPrefixMinusUnary,
 		"PlantPrivateSetUnsaid":      &PlantPrivateSetUnsaid,
+		"PlantProductIsAnElement":    &PlantProductIsAnElement,
 		"PlantProjectionAsImport":    &PlantProjectionAsImport,
+		"PlantProofInExpressions":    &PlantProofInExpressions,
 		"PlantQuantifierSetUnread":   &PlantQuantifierSetUnread,
 		"PlantReaderFindsItsOwn":     &PlantReaderFindsItsOwn,
 		"PlantRefusalEntryNamed":     &PlantRefusalEntryNamed,
@@ -118,6 +125,7 @@ func init() {
 		"PlantSetFnUnfolded":         &PlantSetFnUnfolded,
 		"PlantSetFnsUnimported":      &PlantSetFnsUnimported,
 		"PlantSetNamedEarly":         &PlantSetNamedEarly,
+		"PlantSetNoValue":            &PlantSetNoValue,
 		"PlantSetReadWhereUsed":      &PlantSetReadWhereUsed,
 		"PlantSetsBinderCaptures":    &PlantSetsBinderCaptures,
 		"PlantSetsNamedOnly":         &PlantSetsNamedOnly,

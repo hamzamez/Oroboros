@@ -1,0 +1,9 @@
+fn split(n ∈ 2..1000) (big ∈ 1..n - 1, small ∈ 1..big) { (n - n / 2, n / 2) }
+
+fn ends(n ∈ 1..1000) (Array(0..n - 1)) { array { 0, n - 1 } }
+
+export fn picked(t ∈ Array(Int)) (Int) where 2 <= len(t) && len(t) <= 1000 {
+    (big, small) = split(len(t))
+    e = ends(len(t))
+    t[big] + t[big - small] + t[e[1]]
+}

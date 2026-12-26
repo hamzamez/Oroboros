@@ -57,6 +57,9 @@ func (d *desugarer) forms(decls []Decl) ([]Form, error) {
 		}
 		f.Tree = d.treeOf[t]
 		f.Claims = nos[d.declOf[t]]
+		if dc, ok := d.declOf[t].(*DefDecl); ok {
+			f.OfSet = dc.OfSet
+		}
 		out[i] = f
 	}
 	return out, nil
@@ -69,7 +72,7 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 		t  *Term
 	}
 	var ts []placed
-	d.lifting = true
+	d.lifting, d.numbers = true, fileNumbers(decls)
 	if err := noLanguageBinder(decls); err != nil {
 		return nil, err
 	}
@@ -159,7 +162,7 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 // claimed one parameter and left another, or left its result, reached D with no
 // set and crashed it (shape-2026-10-21).
 func (d *desugarer) sig(name string, c *Claim) *Term {
-	c = separated(c)
+	c = separated(c, d.numbers)
 	set := func(e Expr) *Term {
 		if e == nil {
 			return Name("any")
@@ -265,7 +268,7 @@ func (d *desugarer) variant(v *VariantDecl) *Term {
 //
 // which is ADR 0062 item 1 read backwards: a header is f ∈ Π(x̄ ∈ {x̄ ∈ S̄ : φ}).
 // {r ∈ U : ψ}, and a separation on one binder is its share of φ or ψ.
-func separated(c *Claim) *Claim {
+func separated(c *Claim, numbers map[string]ends) *Claim {
 	and := func(a, b Expr) Expr {
 		if b == nil {
 			return a
@@ -284,8 +287,19 @@ func separated(c *Claim) *Claim {
 		out.Result = s
 	}
 	earlier := map[string]bool{}
+	known := map[string]ends{} // what the parameters' sets say of them, for a set that ends at one (telescope.go)
+	for n, e := range numbers {
+		if !headerNames(c, n) {
+			earlier[n], known[n] = false, e
+		}
+	}
 	laws := out.Pre == nil || out.laws
 	for i, p := range out.Params {
+		known[p.Name] = saidEnds(p.Set, known)
+		if s, claim := arrowLifted(p.Set, p.Name, earlier, known); claim != nil && p.Name != "" {
+			p.Set, out.Params[i].Set = s, s
+			out.Pre = and(claim, out.Pre)
+		}
 		if x, s, phi, ok := separation(p.Set); ok && p.Name != "" {
 			laws = laws && isArrow(p.Set)
 			out.Params[i].Set = s
@@ -300,27 +314,81 @@ func separated(c *Claim) *Claim {
 			out.Pre, laws = and(phi, out.Pre), false
 		}
 		// A SEPARATION INSIDE A FORMER, the predicate lifted (lift.go)
-		if s, claim := lifted(out.Params[i].Set, &Var{Name: p.Name}); claim != nil && p.Name != "" {
-			out.Params[i].Set = s
+		set := out.Params[i].Set
+		at, place := lentSet(out.Params[i].Set)
+		if s, claim := lifted(opened(at, earlier, known), &Var{Name: p.Name}); claim != nil && p.Name != "" {
+			out.Params[i].Set = place(s)
 			if !PlantSeparationErased {
 				out.Pre, laws = and(claim, out.Pre), false
+				if at != set && !PlantPlaceLeftAsItIs { // a place lent is of its set when it is given back too
+					_, left := lifted(opened(at, earlier, known), &Var{Name: p.Name + "'"})
+					out.Post = and(left, out.Post)
+				}
 			}
 		}
 		earlier[p.Name] = true
 	}
 	out.laws = laws && out.Pre != nil
-	if x, s, phi, ok := separation(out.Result); ok {
+	if a, ok := out.Result.(*Apply); ok {
+		if v, ok := a.Fn.(*Var); ok && v.Name == "tuple" { // OF SEVERAL RESULTS each has its claim, by its own name, and may say the results before it
+			parts := append([]Expr(nil), a.Args...)
+			var said []Expr
+			for i, s := range parts {
+				at, place := lentSet(s)
+				name := ResultComponent(i)
+				if back := c.Back[i]; back != "" { // the place b handed back, b'
+					name = back + "'"
+				}
+				base, claim := lifted(opened(at, earlier, known), &Var{Name: name})
+				if claim != nil {
+					parts[i] = place(base)
+					said = append(said, claim)
+				}
+				earlier[name], known[name] = true, saidEnds(s, known)
+			}
+			out.Result = &Apply{Pos: a.Pos, Fn: a.Fn, Args: parts, No: a.No}
+			for i := len(said) - 1; i >= 0 && !PlantSeparationErased; i-- { // in the order written
+				out.Post = and(said[i], out.Post)
+			}
+		}
+	}
+	if x, s, phi, ok := separation(opened(out.Result, earlier, known)); ok {
 		out.Result = s
 		out.Post = and(renameExpr(phi, map[string]string{x: ResultName}), out.Post)
 	}
-	if s, claim := lifted(out.Result, &Var{Name: ResultName}); claim != nil {
-		out.Result = s
+	at, place := lentSet(out.Result)
+	one := ResultName
+	if back := c.Back[0]; back != "" {
+		one = back + "'"
+	}
+	if s, claim := lifted(opened(at, earlier, known), &Var{Name: one}); claim != nil {
+		out.Result = place(s)
 		if !PlantSeparationErased {
 			out.Post = and(claim, out.Post)
 		}
 	}
 	return &out
 }
+
+// lentSet is the set of what a lent place holds, a cell's S and a buffer's table of V, and that set as the place's again; any other set is itself.
+func lentSet(set Expr) (Expr, func(Expr) Expr) {
+	as := func(s Expr) Expr { return s }
+	a, ok := set.(*Apply)
+	if !ok || len(a.Args) != 1 {
+		return set, as
+	}
+	v, ok := a.Fn.(*Var)
+	switch {
+	case ok && v.Name == "cell":
+		return a.Args[0], func(s Expr) Expr { return &Apply{Pos: a.Pos, Fn: a.Fn, Args: []Expr{s}, No: a.No} }
+	case ok && v.Name == "buffer":
+		return &Apply{Pos: a.Pos, Fn: &Var{Name: "array"}, Args: a.Args}, func(s Expr) Expr { return &Apply{Pos: a.Pos, Fn: a.Fn, Args: s.(*Apply).Args, No: a.No} }
+	}
+	return set, as
+}
+
+// PlantPlaceLeftAsItIs asks a set written as a separation of what a lent place holds at the call, and not of what is left in it (TestALentPlaceIsOfItsSetWhenGivenBack).
+var PlantPlaceLeftAsItIs bool
 
 // openRange is a range with an end that is no literal, int(lo, hi), as its
 // separation: the range with that end infinite, and the formula lo ≤ x, x ≤ hi
@@ -336,10 +404,15 @@ func openRange(set Expr, x Expr, earlier map[string]bool) (Expr, Expr, bool) {
 		return nil, nil, false
 	}
 	lo, hi := a.Args[0], a.Args[1]
+	dependent := false // an end over the file's numbers alone is one, computed where the module is read
 	for _, end := range []Expr{lo, hi} {
 		if !literalEnd(end) && !namesOnly(end, earlier) {
 			return nil, nil, false
 		}
+		dependent = dependent || !literalEnd(end) && !namesOnly(end, numbersOf(earlier))
+	}
+	if !dependent {
+		return nil, nil, false
 	}
 	var phi Expr
 	and := func(q Expr) {
@@ -395,7 +468,8 @@ func namesOnly(e Expr, names map[string]bool) bool {
 	case *Lit:
 		return true
 	case *Var:
-		return names[e.Name] || e.Name == "+inf" || e.Name == "-inf"
+		_, ok := names[e.Name]
+		return ok || e.Name == "+inf" || e.Name == "-inf"
 	case *Apply:
 		if _, ok := e.Fn.(*Var); !ok {
 			return false

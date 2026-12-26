@@ -323,17 +323,18 @@ func TestALengthIsWhatMakesItStaged(t *testing.T) {
 	}
 }
 
-// product_test.go: A PRODUCT IS AN ELEMENT TYPE AND NOTHING ELSE (products.md): a table of a product of products refused, a bare
-// product parameter refused by name, a tuple inside a tuple result and a map of products refused; as an element, a type. And
+// product_test.go: A PRODUCT STANDS WHERE A RECORD DOES (ADR 0300): a table of a product of products, a product at a parameter, a
+// tuple inside a tuple result and a map of products are what they are with a record in its place; the unit is no factor. And
 // THE STRIDE IS PROVEN FROM THE GUARD, a table of pairs at an entry point read at 2w and 2w + 1 under w < len(sp). (Its
 // prodTable test is of the old layer's own function.)
-func TestAProductIsAnElementTypeStaged(t *testing.T) {
+func TestAProductIsASetStaged(t *testing.T) {
 	verdicts(t, []verdictCase{
-		{"a product of products as an element", "export fn f(x ∈ Array((0..9 × 0..9) × 0..9)) (Int) { 0 }", "is not a type"},
-		{"a bare product parameter", "export fn f(p ∈ 0..9 × 0..9) (Int) { 0 }", "ELEMENT type"},
-		{"a bare product parameter, inside", "fn g(p ∈ 0..9 × 0..9) (Int) { 0 }\nexport fn f(n ∈ 0..9) (Int) { g((n, n)) }", "ELEMENT type"},
-		{"a tuple inside a tuple result", "export fn f(n ∈ 0..9) ((0..9 × 0..9) × 0..9) { ((n, n), n) }", "is not a type"},
-		{"a map of products", "export fn f(m ∈ Map(Int, 0..9 × 0..9)) (Int) { 0 }", "is not a type"},
+		{"a product of products as an element", "export fn f(x ∈ Array((0..9 × 0..9) × 0..9)) (Int) { 0 }", ""},
+		{"a bare product parameter", "export fn f(p ∈ 0..9 × 0..9) (Int) { 0 }", ""},
+		{"a bare product parameter, inside", "fn g(p ∈ 0..9 × 0..9) (Int) { 0 }\nexport fn f(n ∈ 0..9) (Int) { g((n, n)) }", ""},
+		{"a tuple inside a tuple result", "export fn f(n ∈ 0..9) ((0..9 × 0..9) × 0..9) { ((n, n), n) }", ""},
+		{"the unit as a factor", "fn g(p ∈ (0..9, ())) (Int) { 0 }\nexport fn f(n ∈ 0..9) (Int) { g((n, ())) }", "is not a type"},
+		{"a map of products", "export fn f(m ∈ Map(Int, 0..9 × 0..9)) (Int) { 0 }", ""},
 		{"a table of pairs", "export fn f(x ∈ Array(0..9 × 0..9)) (Int) { 0 }", ""},
 		{"a table of triples", "export fn f(x ∈ Array(0..255 × 0..9 × 0..9)) (Int) { 0 }", ""},
 		{"the stride proven from the guard", `export fn f(sp ∈ Array(0..65535 × 0..65535)) (Int) where len(sp) < 1000 {

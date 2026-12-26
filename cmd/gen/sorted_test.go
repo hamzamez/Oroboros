@@ -121,7 +121,7 @@ func TestANamedRangeIsItsRange(t *testing.T) {
 	if !refusedWith(t, &emit.PlantRangeNameOpaque, result) {
 		t.Error("with the name left, no integer should be of it")
 	}
-	if !refusedWith(t, &eval.PlantTableOfRangeByName, table) {
+	if !refusedWith(t, &eval.PlantOtherNameDeclared, table) {
 		t.Error("with a table declared by the name, a store of 1 should be refused")
 	}
 }

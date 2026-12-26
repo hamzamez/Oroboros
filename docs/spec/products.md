@@ -73,24 +73,18 @@ parses back.
 
 ## 3. Where a product may appear, and where it may not
 
-**A PRODUCT IS AN ELEMENT TYPE.** It may be the element of an `(array …)` or a `(buffer …)`, and
-nowhere else. Every refusal below is by name, checked, and has a message that says what to write
-instead.
+**A PRODUCT STANDS WHERE A RECORD DOES** ([ADR 0300](../decisions/0300-a-product-stands-where-a-record-does.md)): it is the record of its parts, labelled by place, held as its leaves in order.
 
 | | |
 |---|---|
-| `(array (array A B))` | **yes** — a table of pairs, the case that has a representation |
-| `(buffer (array A B))` | **yes** — the workspace that builds one |
-| `(sig f ((p (array A B))) …)` | **no** — a bare product has no width the caller and callee could agree on |
-| a result of product type | **no** — `values` is the product at a function boundary, declared `(A B)` |
-| `(map K (array A B))` | **no** — §4's representation is *flattening an array*, and a map is not one |
-| `(array (buffer V) B)` | **no** — ADR 0020 rule 6: an observation must not extract an alias |
-| `(array (array A B) C)` | **no** — a nested product needs the layout §7 defers |
-
-Each of the first three was *accepted* before this spec was written, and writing it is what found
-them: a bare product parameter reached the emitter and a map of products emitted
-`map[int]/*prod(int, int)?*/` — **a Go type that does not exist**, and one that a host typing
-nothing would have taken silently. That is precisely why the rule exists.
+| `Array((A, B))` | **yes**, a table of pairs, flat (§4) |
+| `p ∈ (A, B)` at a parameter | **yes**, its parts one after another |
+| `((A, B), C)` | **yes**, its leaves in order |
+| `Map(K, (A, B))` | **yes**, a value of several numbers |
+| `'c((A, B), C)` | **yes**, and in a message |
+| a result `(A, B)` | **yes**, several results |
+| `(A, ())` | **no**: the unit holds nothing, and is no factor |
+| a table of tuples of buffers | **no**: an observation must not extract an alias (ADR 0020, rule 6) |
 
 **A product as a result emitted `[]int{n, n}`**, which happens to be the flat form and happens to be
 right. "Happens to" is not a specification, and it is refused: several results are `values`, the

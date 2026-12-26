@@ -42,6 +42,9 @@ func DeclForms(decls []Decl) ([]*Term, []Form, error) {
 		}
 		f.Tree = d.treeOf[t]
 		f.Claims = nos[d.declOf[t]]
+		if dc, ok := d.declOf[t].(*DefDecl); ok {
+			f.OfSet = dc.OfSet
+		}
 		forms[i] = f
 	}
 	return terms, forms, nil

@@ -1,0 +1,3 @@
+fn split(n ∈ 2..1000) (big ∈ 1..n - 1, small ∈ 1..big) { (n / 2, n - n / 2) }
+
+export fn first(n ∈ 2..1000) (Int) { (big, small) = split(n); big }

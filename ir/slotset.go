@@ -42,6 +42,12 @@ func EitherWord(tg *emit.Target) string {
 	return fmt.Sprintf("int %d %d", tg.Word.Lo, uint64(1<<64-1))
 }
 
+// PlantCellRoundsWhole evaluates every loop again in each round, as before (TestTheCellsRoundsEvaluateWhatChanged).
+var PlantCellRoundsWhole bool
+
+// PlantCellReadOfOldSet leaves a cell's read the set it had, so a loop that reads it is known as the one of the round before (the same).
+var PlantCellReadOfOldSet bool
+
 func slotSets(tg *emit.Target, f *Func) {
 	if !SlotSetsFound(tg) {
 		return
@@ -126,7 +132,9 @@ func slotSets(tg *emit.Target, f *Func) {
 	say := func(at slotLeaf, set string) {
 		_ = tg.RegisterSlotLeaf(at.n, at.k, set)
 		for _, v := range cells[at].gets {
-			f.Types[v] = set
+			if !PlantCellReadOfOldSet {
+				f.Types[v] = set
+			}
 		}
 	}
 	text := func(x iv) string { return fmt.Sprintf("int %d %d", x.lo.big(), x.hi.big()) }
@@ -138,9 +146,17 @@ func slotSets(tg *emit.Target, f *Func) {
 		unsigned := tg.Word.Unsigned && lo.Sign() >= 0 && hi.BitLen() <= 64 && !PlantSlotSigned // a generator's state, a hash: the word read unsigned holds it
 		return !unsigned && !tg.Word.Contains(lo, hi)
 	}
+	// WHAT READS NO CELL THAT CHANGED IS NOT EVALUATED AGAIN: a loop's body is known by its text (carried.go), which says each value's set, a cell's read with them (`say`). So one table serves every round,
+	// though each declares a cell again.
+	carry := &carriedBodies{tg: tg, repr: tg.BigRepr}
 	run := func() []fact {
 		a := newIntervals(tg, f)
+		if !PlantCellRoundsWhole {
+			a.carried, a.numbered = carry, &carry.facts
+			carry.was, carry.is = carry.is, map[bodyKey]*carriedBody{}
+		}
 		a.region(f.Body)
+		carry.was = nil
 		return a.fs
 	}
 	either, u64 := EitherWord(tg), fmt.Sprintf("int 0 %d", uint64(1<<64-1))

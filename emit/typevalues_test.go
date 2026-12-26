@@ -120,12 +120,11 @@ export fn f() { fmt.Println("error") }`); err != nil {
 	}
 }
 
-// A PROGRAM CANNOT YET NAME ITS OWN SET (§1): a type in a sig that names one of
-// the program's definitions is refused at the sig, before step 2 gives the
-// definition a set to denote. Accepted, it was an opaque type: refused at the
+// A HEADER'S SET IS NAMED BY `set` (§1): a type in a sig that names one of
+// the program's values is refused at the sig, and told how a set is named. Accepted, it was an opaque type: refused at the
 // first `+`, or printed as an unknown host type in a table (du-2026-10-14).
 func TestAProgramsOwnSetIsRefusedAtItsSig(t *testing.T) {
-	const want = "cannot yet name its own set"
+	const want = "a name for a set is defined `set "
 	for _, src := range []string{
 		`Byte = int(0, 255)
 export fn f(x ∈ Byte) (0..256) { x + 1 }`,

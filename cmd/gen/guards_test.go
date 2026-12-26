@@ -47,9 +47,9 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 		{"a constant divisor, beside a product the prover's arithmetic does not hold", "go",
 			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = n / 1099511627776; if v == n { w = 2^63 * (n - m); m + w * w } else { n } }", &ir.PlantOverflowEndsTheProof, []*bool{&presburger.PlantCoefficientWord, &eval.PlantPlainClaimOwed}},
 		{"a product where nothing arrives", "go",
-			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed, nil},
+			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed, []*bool{&ir.PlantResultStaysExact}},
 		{"a remainder known by a relation", "go",
-			"export fn f(m ∈ Int) (Int) { v = (m - m) % 4294967296; if m > 2 { w = 1 - 2147483648 * v; w * 4 } else { m } }", &ir.PlantRemainderUnsaid, nil},
+			"export fn f(m ∈ Int) (Int) { v = (m - m) % 4294967296; if m > 2 { w = 1 - 2147483648 * v; w * 4 } else { m } }", &ir.PlantRemainderUnsaid, []*bool{&ir.PlantResultStaysExact}},
 		{"a value the tests around it put in the signed word, held in the unsigned one", "go",
 			"export fn f(n ∈ Int, m ∈ 2^32..2^63-1) (Int) { v = 7 * m; if v < 9007199254740992 { n * (m + m) } else { n + v } }", &ir.PlantWidenedFromOneWord, nil},
 	} {

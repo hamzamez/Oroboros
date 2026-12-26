@@ -1928,6 +1928,9 @@ func (e *ev) global(n string) Val {
 	if _, ok := e.tg.Types[n]; ok {
 		return set{n}
 	}
+	if _, ok := e.tg.Aliases[n]; ok { // a target's set by a name of its own
+		return set{e.tg.SetIn("", n)}
+	}
 	// a language's set named in a term, `F64`, is the target's type of its core word (core's scope, LangSetWord)
 	if w := core.LangSetWord(n); w != "" && !core.PlantLangSetUnbound {
 		if _, ok := e.tg.Types[w]; ok {

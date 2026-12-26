@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 	"unicode/utf16"
@@ -20,9 +19,6 @@ import (
 
 // THE CODECS AND THE FORMATTING OF lib/next: hex, utf16, csv, split and format, each held to what its file says of itself, on random values, by programs that work them out as they run. The judge is Go's library where it has the function,
 // and the law itself where it has not. A fault is one line of the library changed in a copy of it, and must be seen.
-
-// letImport is a JavaScript helper that the printer imports as a module where it is called inside an expression, a fault of ir/js found here (nextcodec-2026-12-26): the program has the helper beside the line, so it is left out.
-var letImport = regexp.MustCompile(`(?m)^import \* as \S+ from "let .*\n`)
 
 // nextProgram builds src against the library in lib and answers how to run it.
 func nextProgram(t *testing.T, lib, src, target string) (func(args ...string) string, error) {
@@ -38,13 +34,6 @@ func nextProgram(t *testing.T, lib, src, target string) (func(args ...string) st
 	}
 	name := []string{art}
 	if target == "js" {
-		b, err := os.ReadFile(art)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(art, letImport.ReplaceAll(b, nil), 0o644); err != nil {
-			t.Fatal(err)
-		}
 		name = []string{"node", art}
 	}
 	return func(args ...string) string {

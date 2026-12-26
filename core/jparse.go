@@ -2019,7 +2019,11 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 		}
 	}
 	if last.kind != "expr" {
-		return nil, fmt.Errorf("a block ends in a %s, not a value", last.kind)
+		what := map[string]string{"bind": "a binding", "assert": "an `assert`"}[last.kind]
+		if what == "" {
+			what = "a statement"
+		}
+		return nil, fmt.Errorf("line %d: a block's value is its last line, and this block ends in %s, which has none: end it with `()` where it answers nothing", last.line, what)
 	}
 	acc := last.value
 	for i := len(stmts) - 2; i >= 0; i-- {

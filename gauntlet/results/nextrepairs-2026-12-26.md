@@ -1,0 +1,60 @@
+# What the library's first modules found in the compiler
+
+2026-12-26. The library is written in the language ([std-compare](../../docs/std-compare.md) §4, [ADR 0297](../../docs/decisions/0297-the-librarys-design.md)), and its first modules ([codec](nextcodec-2026-12-26.md), [folds](fold-2026-12-26.md)), the
+third round of Win32 ([winfive](winfive-2026-12-26.md)) and the book's session each brought what the compiler got wrong. One was a wrong answer. Each is mended at its cause, with a witness that fails without the mend (`cmd/build/nextrepairs_test.go`, `cmd/gen/nextrepairs_test.go`).
+
+## What was wrong, by its algebra
+
+**Who a term is.** A claim is asked of values, and one computation has to have one name wherever it is met.
+
+| what was refused, or stopped the compiler | why | now |
+|---|---|---|
+| `if fits(t, s) { join(t, s) }`, the condition of the `where` asked just before | two texts of one computation, by what its claims rest on | one maker of a computation's text, for a choice, a loop and a table's rule |
+| a function of the logic used in two claims | its table was named by its place in the first | an operand is the value it is, and has its place when the claim is whole |
+| two texts compared with one, by `\|\|` | the first arm's fact dropped by a name | a comparison's fact is of its values |
+| `p.lo` of a set of records in an `Option`: "p.lo is not bound" | a field and a module's name are written alike | the binder decides, as in a body |
+| a loop over a constant table's text, in a `where` | its claims, true by their constants, kept it from being run | a claim true by its constants is no claim |
+
+**What a claim covers.** An allocation's size and a row's elements are owed as an operation's fit is.
+
+| | why | now |
+|---|---|---|
+| `b[a:h]` copied under `a <= h` of a claim: "cannot be proven to have a size" | a size was decided by intervals alone | what they do not say the prover is asked (`ir/fit.go`) |
+| `var t := array { 1 : _ }` filled with 1 + i / 20 is not in `Array(1..9)`, "its elements are [0, 6]", and no table of pairs filled in a loop had a set | what a claim says of every element was never tried as what the loop keeps; and the storage, zeros at first, was owed the set | it is a candidate (`elemGoals`), and the set is asked where it stands |
+| `head(all[0])`, a row out of a `var` table | its elements were asked nothing (the book's finding 384), and the compiler stopped | a row is a table |
+| `round(F64, x + 1)`: may overflow (387) | the bound 2^1024 − 2^970, which is no double, rounded up | decided on ℚ |
+| one definition with a `var` table at two kinds of value | what a store said of a table was kept by its place in the source | it is of that table |
+
+**Who owns a storage.**
+
+| | why | now |
+|---|---|---|
+| **a table put in another and written after: 14 for 12** (383), every target | a store asked who holds the storage of names, messages and kept functions, not of tables | refused, both places named; `alloc` is the copy |
+| a round's text kept in a table beside the loop: the verifier stops it, on windows | the round's table was given back with the word | a table that outlives who lent it a word has its own |
+| a table made while a claim is proven, used after | the proof is put away with what it made | it is made again |
+| a text left in a cell by a function the host calls: clang refuses | the cell was made for a word | a cell holds its value as itself |
+
+**What a name reaches.** One alias of two modules refused every program of the folder, one that uses nothing of it included (385): it is told to who uses it. A file and a target's part under one path were two modules, the file taken in silence (386): refused, both named. `tea` lent and handed on was named `…` (388).
+A `}` too many ended a file in silence. On the browser a program that decodes a text inside an expression did not load. A map of tables is as its type says on Go and the browser, and refused in words on windows. A block that ends in an `assert` says its line.
+
+## What failed first
+
+1. **Two makers of a computation's text.** The one text of a choice and of a loop was made in one place and a table's rule's in another, which did not mark what it had read: `linkrev` and `freq`, both of the corpus, were refused. There is one maker now.
+2. **Asking for a name changed an answer.** The first form of that maker followed every name of a value, and following one writes in the prover's tables: `examples/win/mirror.oro` was refused, on windows alone. It follows only a renaming.
+3. **Weakening the storage's rule** is of the kind that has gone wrong here before (a relation relaxed for one check weakens every check that reads it), so ten false programs were written first: a host given zeros, a lent buffer left with one, a payload, a part, a read before the filling. Each is refused by the claim of its own.
+
+## Paid and bought
+
+| | |
+|---|---|
+| language | no word. Programs refused before are accepted; one shape that answered wrongly is refused |
+| compiler | COMPILERLINES |
+| library | `csv.part`, `split.part` lose the run-time check of an end before a beginning, now proven; `csv.decode` states what it answers |
+| proofs | COUNTS |
+| emitted text | EMITTED |
+| compile time | COMPILETIME |
+| the check | twenty-three tests, 1 to 20 s each beside three others |
+
+## Not built
+
+[not-built.md](../../docs/decisions/not-built.md), "From the library's first modules", with what the workers found and is left.

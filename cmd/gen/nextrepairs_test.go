@@ -53,3 +53,14 @@ func TestATablesStorageIsNoClaimOfIt(t *testing.T) {
 		{"zeros left", strings.Replace(strings.Replace(fill("1"), "1 : _", "0 : _", 1), "i > n", "i >= n", 1), "does not establish"}})
 	logicPlanted(t, &ir.PlantStorageOwedTheSet, "the storage asked", fill("1 + i / 20"), "its elements are only known to lie in [0, 6]")
 }
+
+// A BLOCK WITH NO VALUE SAYS ITS LINE and what to write. It said "a block ends in a assert, not a value", of no line.
+func TestABlockWithNoValueSaysItsLine(t *testing.T) {
+	t.Parallel()
+	const head = "export fn f(n ∈ Nat) () {\n    "
+	logicAsk(t, []logicCase{
+		{"an assert", head + "assert n >= 0\n}", "line 2: a block's value is its last line, and this block ends in an `assert`, which has none: end it with `()`"},
+		{"a binding", head + "ignore(n)\n    m = n + 1\n}", "line 3: a block's value is its last line, and this block ends in a binding"},
+		{"and ended", head + "assert n >= 0\n    ()\n}", ""},
+	})
+}

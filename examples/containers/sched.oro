@@ -67,11 +67,13 @@ pub export fn plan(text ∈ Array(0..255)) (String) {
             }
         }
     }
+    // how long each job waited after it came
+    var waited := array { 0 : _ ∈ 0..most - 1 }
     // the jobs by arrival
     come = sort.places(array { arrives[j] : j ∈ 0..n - 1 }, fn(x, y) { x - y })
     // those that wait for nothing and no worker, the lowest rank first, of one rank the first to arrive, then the first written
     before = fn(x, y) { in_turn(rank[x] - rank[y], arrives[x] - arrives[y], x - y) }
-    heap.with(most, most, before, fn(ready) {
+    (s, now) = heap.with(most, most, before, fn(ready) {
         // those that run, each its end and its number in one: the first to end is least
         heap.with(workers, never * most, fn(x, y) { x - y }, fn(running) {
             // one thing less for job f to wait for
@@ -89,7 +91,7 @@ pub export fn plan(text ∈ Array(0..255)) (String) {
                     less(after[e])
                     again(now, a, left, next[e], s)
                 }
-                left <= 0 -> s ++ "all done at " ++ decimal(now) ++ "\n"
+                left <= 0 -> (s, now)
                 running.size() > 0 && running.least() / most <= now -> { j = running.pop() mod most; again(now, a, left - 1, first[j], s) }
                 a < len(come) && arrives[come[a]] <= now -> {
                     less(come[a])
@@ -98,6 +100,7 @@ pub export fn plan(text ∈ Array(0..255)) (String) {
                 ready.size() > 0 && running.size() < workers -> {
                     j = ready.pop()
                     done = now + takes[j]
+                    if now >= arrives[j] { waited[j] := now - arrives[j] } else { () }
                     if done < never { running.push(done * most + j) } else { abandon("sched: the jobs end too late to count") }
                     again(now, a, left, e, s ++ name(text, from[j], size[j]) ++ " " ++ decimal(now) ++ " to " ++ decimal(done) ++ "\n")
                 }
@@ -110,6 +113,8 @@ pub export fn plan(text ∈ Array(0..255)) (String) {
             }
         })
     })
+    (sum, longest) = loop j = 0, sum = 0, longest = 0 { j < n && j < most -> again(j + 1, sum + waited[j], if waited[j] > longest { waited[j] } else { longest }); else -> (sum, longest) }
+    s ++ "all done at " ++ decimal(now) ++ ", waited " ++ decimal(sum) ++ " in all and " ++ decimal(longest) ++ " at most\n"
 }
 
 // a job's name, its letters below 128

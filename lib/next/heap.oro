@@ -41,14 +41,14 @@ pub fn push(h ∈ Array(Nat) inout, n ∈ Nat inout, x ∈ Nat, m ∈ Nat, c ∈
 // The least of them, which is then no more in it.
 pub fn pop(h ∈ Array(Nat) inout, n ∈ Nat inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (x ∈ Nat)
     where ok(h, n, m, c) && 0 < n
-    ensure ok(h', n', m, c) && n' == n - 1 && x == h[0] && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) &&
+    ensure ok(h', n', m, c) && n' == n - 1 && x == h[0] && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..n' - 1 : c(x, h'[k]) <= 0) &&
         (∀ y ∈ Int : sort.count(h', n', y) == sort.count(h, n, y) - (if y == x { 1 } else { 0 }))
 {
     assert least(h, n, m, c, n)
     x = h[0]
     swap(h, 0, n - 1, n)
     n := n - 1
-    if n > 0 { sink(h, n, m, c, fn(k) { (k - 1) / 2 }) }
+    if n > 0 { sink(h, n, x, m, c, fn(k) { (k - 1) / 2 }) }
     x
 }
 
@@ -98,30 +98,31 @@ fn rise(h ∈ Array(Nat) inout, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m 
 }
 
 // The first brought down to its place: while a child is before it, it and the lesser child change places.
-fn sink(h ∈ Array(Nat) inout, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
-    where 0 < n && n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != 0 ⇒ c(h[up(k)], h[k]) <= 0)
-    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 1..n - 1 : c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+// (x is one before them all, and stays so)
+fn sink(h ∈ Array(Nat) inout, n ∈ Nat, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where 0 < n && n <= len(h) && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != 0 ⇒ c(h[up(k)], h[k]) <= 0)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 0..n - 1 : c(x, h'[k]) <= 0) && (∀ k ∈ 1..n - 1 : c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
 {
     first = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
     assert sort.alike(first, h, n)
     loop i = 0
-        invariant 0 <= i && i < n && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+        invariant 0 <= i && i < n && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
             (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0)) && (∀ y ∈ Int : sort.count(h, n, y) == sort.count(first, n, y))
     {
         2 * i + 1 < n -> {
             j = child(h, i, n, m, c, up)
-            if c(h[j], h[i]) < 0 { down(h, i, j, n, m, c, up); again(j) } else { rests(h, i, n, m, c, up) }
+            if c(h[j], h[i]) < 0 { down(h, i, j, n, x, m, c, up); again(j) } else { rests(h, i, n, m, c, up) }
         }
         else -> { rests(h, i, n, m, c, up) }
     }
 }
 
 // one step of sink's
-fn down(h ∈ Array(Nat) inout, i ∈ Nat, j ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
-    where i < j && j < n && n <= len(h) && up(j) == i && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && c(h[j], h[i]) < 0 &&
+fn down(h ∈ Array(Nat) inout, i ∈ Nat, j ∈ Nat, n ∈ Nat, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where i < j && j < n && n <= len(h) && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && up(j) == i && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && c(h[j], h[i]) < 0 &&
         (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[j], h[k]) <= 0) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
         (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0))
-    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != j ⇒ c(h'[up(k)], h'[k]) <= 0) &&
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 0..n - 1 : c(x, h'[k]) <= 0) && (∀ k ∈ 1..n - 1 : up(k) != j ⇒ c(h'[up(k)], h'[k]) <= 0) &&
         (∀ k ∈ 1..n - 1 : up(k) == j ⇒ (j > 0 ⇒ c(h'[up(j)], h'[k]) <= 0)) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
 {
     swap(h, i, j, n)

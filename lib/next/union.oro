@@ -31,8 +31,11 @@ pub fn find(p ∈ Array(Int) inout, a ∈ Nat) (r ∈ Nat)
     assert alike(was, p, len(p))
     loop x = a invariant 0 <= x && x <= a && ok(p) && (∀ y ∈ 0..len(p) - 1 : root(p, y) == root(was, y)) && root(p, x) == root(was, a) &&
         (∀ y ∈ 0..len(p) - 1 : was[y] == y ⇒ p[y] == y) {
-        p[x] < x -> { if p[p[x]] < p[x] { halve(p, x); again(p[x]) } else { p[x] } }
-        else -> x
+        else -> {
+            y = p[x]
+            z = p[y]
+            if z < y { halve(p, x, z); again(z) } else { y }
+        }
     }
 }
 
@@ -77,13 +80,13 @@ pub fn with(n ∈ Nat, use_it) {
 // ---- why the classes are what is said ----------------------------------------
 
 // Something linked past the thing it was linked to.
-fn halve(p ∈ Array(Int) inout, x ∈ Nat) () where ok(p) && x < len(p) && p[x] < x
-    ensure ok(p') && p'[x] < x && p'[x] == p[p[x]] && (∀ y ∈ 0..len(p) - 1 : root(p', y) == root(p, y)) && root(p', p'[x]) == root(p, x) &&
+fn halve(p ∈ Array(Int) inout, x ∈ Nat, z ∈ Nat) () where ok(p) && x < len(p) && p[x] < x && z == p[p[x]]
+    ensure ok(p') && z < x && (∀ y ∈ 0..len(p) - 1 : root(p', y) == root(p, y)) && root(p', z) == root(p, x) &&
         (∀ y ∈ 0..len(p) - 1 : p[y] == y ⇒ p'[y] == y)
 {
     was = alloc(array { p[k] : k ∈ 0..len(p) - 1 })
     assert alike(was, p, len(p))
-    p[x] := p[p[x]]
+    p[x] := z
     assert halved(was, p, x, len(p))
     ()
 }

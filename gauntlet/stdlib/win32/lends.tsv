@@ -287,6 +287,7 @@ dhcpsapi.DhcpV4RemovePolicyRange	PolicyName,ServerIpAddress	lends	P: the DHCP se
 dhcpsapi.DhcpV4SetPolicyEnforcement	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
 dhcpsapi.DhcpV6SetStatelessStoreParams	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
 diagnosticdataquery.DdqIsDiagnosticRecordSampledIn	eventName,providerName	lends	C: looks up	-
+dpapi.RtlMoveMemory	d	lends	page: it copies the bytes and answers nothing	https://learn.microsoft.com/en-us/windows/win32/devnotes/rtlmovememory
 dsgetdc.DsDeregisterDnsHostRecordsA	DnsDomainName,DnsHostName,ServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsgetdc.DsEnumerateDomainTrustsA	ServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsgetdc.DsGetDcNameA	ComputerName,DomainName,SiteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

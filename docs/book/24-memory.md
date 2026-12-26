@@ -1304,13 +1304,14 @@ does. It asks Windows for the memory, and it gives it back after the buffer's la
 <!-- gen windows docs/book/code/memory/primes.oro -->
 ```llvm
 …
-  %v129 = call ptr @HeapAlloc(ptr %v28, i32 %.c96, i64 %v128)
+  %v4 = call ptr @term.lang.allocate(i64 %v2, i64 1)
 …
-  %.c152 = call i32 @HeapFree(ptr %v194, i32 %.c151, ptr %v182)
+  %v52 = call i1 @term.lang.release(ptr %v49, i64 %v50, i64 1)
 …
 ```
 
-One `HeapAlloc`, one `HeapFree`, both written by the compiler. It could place the second because
+The two functions are the Windows target's own, printed with the program: the first ends in Windows'
+`HeapAlloc`, the second in its `HeapFree`. One of each is called, and both calls are written by the compiler. It could place the second because
 of everything else in this chapter. `composite` is a `var`, so it has one name. It was lent to no
 host that might keep it. It does not leave the function. So after the last loop reads it, nobody
 can, and that is the place.
@@ -1328,13 +1329,13 @@ export fn squares(n ∈ 0..1000) (Array(0..10^6)) {
 <!-- gen windows docs/book/code/memory/table.oro -->
 ```llvm
 …
-  %v128 = call ptr @HeapAlloc(ptr %v27, i32 %.c96, i64 %v127)
+  %v2 = call ptr @term.lang.allocate_raw(i64 %v0, i64 4)
 …
-  ret ptr %v17
+  ret ptr %v2
 …
 ```
 
-Asked for, filled, answered. There is no `HeapFree` in this function, because the memory is the
+Asked for, filled, answered. There is no `release` in this function, because the memory is the
 caller's now.
 
 The rule the compiler follows is one-sided on purpose. It frees a table only where it can show

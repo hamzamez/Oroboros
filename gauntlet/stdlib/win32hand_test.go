@@ -644,6 +644,9 @@ var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSa
 
 // readByAPerson are functions a person declared off their pages, which say what the prototype's annotations do not: the survey reads those alone, and calls none it cannot.
 var readByAPerson = map[string]string{
+	"waveOutPrepareHeader":           "the header it is given is the driver's from this call to another, which its page says and no annotation does (windows/wave)",
+	"waveOutUnprepareHeader":         "the header it is given is the driver's from this call to another, which its page says and no annotation does (windows/wave)",
+	"waveOutWrite":                   "the header it is given is the driver's from this call to another, which its page says and no annotation does (windows/wave)",
 	"GetMonitorInfoA":                "either of two structs, by the size written in the first field, and the target declares the longer",
 	"LCMapStringA":                   "its length is of a second call that asks for it, `_Inexpressible_`",
 	"SCardListReadersA":              "its list allocated by the function or given to it, by the count's value before the call",

@@ -2152,6 +2152,9 @@ func (q *query) about(s *stated) bool {
 // PlantSpecPremiseByValue: see touches.
 var PlantSpecPremiseByValue bool
 
+// PlantComparisonByValue: see touches (TestAnInductionOverAnOrder).
+var PlantComparisonByValue bool
+
 func (q *query) touches(f *presburger.Formula) bool {
 	vs := q.x.symbols(f)
 	if len(vs) == 0 {
@@ -2165,6 +2168,13 @@ func (q *query) touches(f *presburger.Formula) bool {
 		// whose value is another (sieve). PlantSpecPremiseByValue takes it only where the value is the goal's.
 		if s, ok := q.x.syms[v]; ok && q.hard && q.x.specs[v] != nil && q.seen["F"+s.f] && !PlantSpecPremiseByValue {
 			return true
+		}
+		// AND WHAT A COMPARATOR SAYS OF TWO PLACES bears on what it says of one of them and a third: through its rank (rank.go) they are three numbers, and c(0, n - 1) <= 0, with c(n - 1, n) <= 0 beside it, gives
+		// c(0, n) <= 0. An induction's hypothesis was not asked of, sharing no value with the goal, where the same fact with a premise it does not need was. PlantComparisonByValue.
+		if s, ok := q.x.syms[v]; ok && q.hard && len(s.as) == 2 && q.seen["F"+s.f] && !PlantComparisonByValue {
+			if r := q.ranked(s.f); r != nil && r.ok && (q.seen[rankName(s.f, s.as[0])] || q.seen[rankName(s.f, s.as[1])]) {
+				return true
+			}
 		}
 		if r := q.x.reads[v]; r != nil && q.seen["every"+tableMark(r.t)] { // an element of a table something is said of every element of
 			return true

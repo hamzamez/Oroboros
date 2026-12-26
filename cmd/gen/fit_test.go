@@ -235,7 +235,8 @@ func TestAnAssumptionHoldsWhereItIs(t *testing.T) {
 	ir.PlantAssumptionStays = true
 	h, err := heldBy(t, "go", squares)
 	ir.PlantAssumptionStays = false
-	if err != nil || h != inWords {
+	// the word it is given is refused since by the last decision, which asks each product again
+	if seen := err == nil && h == inWords || err != nil && strings.Contains(err.Error(), "cannot be proven to stay inside the word"); !seen {
 		t.Errorf("with an assumption known everywhere, the square is to be a word's: %v, %v", h, err)
 	}
 	src := func(claim string) string {

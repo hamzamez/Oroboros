@@ -363,7 +363,7 @@ func TestAPageOfTheWebIsOneOnEveryHost(t *testing.T) {
 		{"go", "web/go.oro", "4999|/size/5000", "most + 1", "most"},                                                                                                     // a page cut to what was asked for
 		{"go", "web/go.oro", "/never", "{ 3 } else { k }", "{ k } else { k }"},                                                                                          // the time told as a failure
 		{"go", "web.oro", "/nowhere", "if redirects(status)", "if false"},                                                                                               // a redirect given as the page
-		{"go", "web.oro", "/page", "{ c + 32 } else { c }", "{ c } else { c }"},                                                                                         // a header's name by its letters' case
+		{"go", "web.oro", "/page", "chars.lower(b[a + i]) != chars.lower(w[i])", "b[a + i] != w[i]"},                                                                    // a header's name by its letters' case
 		{"go", "web.oro", "/page", "s ++ \", \" ++ v", "v"},                                                                                                             // the last of a header's values for all of them
 		{"browser", "web/browser.oro", "/never", "if AbortSignal.aborted(over) { 3 } else { k }", "k"},                                                                  // the time told as a failure
 		{"browser", "web/browser.oro", "/page", "(b[i + 1] + 64) % 256", "b[i + 1]"},                                                                                    // a header's bytes past ASCII

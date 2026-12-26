@@ -75,6 +75,9 @@ Each is a step with its own result, and 3 is of use without 4: the decision is s
 - **M3**: a heap profile of the 400 definitions: bytes a statement, by what holds them.
 - **M4**: on Go, seven gauntlet programs with K printed as functions, against today's: whether the host's inliner gives back what the copies gave.
 
+- **M5** ([decidedonce](../gauntlet/results/decidedonce-2026-12-26.md), 2026-12-26): what is left of the search once a loop's invariant is carried. No record of an answer wins more: a copy's loop has its twin's text and facts in 0.4% of the evaluations, since staging makes each copy its own text, and a loop in a climbing one is asked again what it was asked before in 6%.
+  The rest is one loop of `main` with ninety inlined ones in it, each climbing again at each of its rounds. So only a smaller text is left: a call that stays closed.
+
 **What kills it**: M2 finding that few definitions hold under their headers, as programs write them; or M4 finding a slower program that inlining small definitions does not cure.
 
 ## 6. For hamza

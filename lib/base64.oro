@@ -158,3 +158,8 @@ fn decoded(y, plus, slash) {
 // y's bytes, where y is whole groups of letters, the last padded; no line ends are passed over, and the unused bits of a last letter are not read
 pub fn decode(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^41 { decoded(y, 43, 47) }
 pub fn decode_url(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^41 { decoded(y, 45, 95) }
+
+// x's encoding as a text: the letters of `encode`, and those of `encode_url`, all below 128
+pub fn text(x ∈ Array(Byte)) (String) where len(x) <= 2^40 { shown(x, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/") }
+pub fn text_url(x ∈ Array(Byte)) (String) where len(x) <= 2^40 { shown(x, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_") }
+fn shown(x, s) { t = utf8_encode(s); y = encode_by(x, fn(d) { t[d] }); ascii(y, 0, len(y)) }

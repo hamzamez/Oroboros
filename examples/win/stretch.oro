@@ -5,13 +5,11 @@
 // It prints 32 bytes of HMAC-SHA-256. The time it takes is the count's: 600,000 is what is advised for a password today.
 use int
 use os
+use next/hex
 use win/print
 use llvm/str
 use windows/bcrypt
 use windows/stringapiset
-
-fn digit(n ∈ 0..15) { if n < 10 { 48 + n } else { 87 + n } }
-fn hex(b ∈ Array(0..255)) (String) { h = array { digit(if k % 2 == 0 { b[k / 2] / 16 } else { b[k / 2] % 16 }) : k ∈ 0..2 * len(b) - 1 }; ascii(h, 0, len(h)) }
 
 // a text as a number, 0 where it is none or more than 99,999,999
 fn number(s ∈ String) (0..99999999) { case int.read(s, 0..99999999) { 'some(n) -> n; 'none -> 0 } }
@@ -28,7 +26,7 @@ export fn main() {
             'some(a) -> {
                 var key := array { 0 : _ ∈ 0..31 }
                 no = bcrypt.BCryptDeriveKeyPBKDF2(a, p, q, n, key, 0)
-                ignore(print.print_str(if no == 0 { hex(key) } else { "no key, error " ++ decimal(no) }))
+                ignore(print.print_str(if no == 0 { hex.text(key) } else { "no key, error " ++ decimal(no) }))
                 ignore(bcrypt.BCryptCloseAlgorithmProvider(a, 0))
             }
         }

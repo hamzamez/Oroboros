@@ -1,7 +1,0 @@
-use io
-use os
-export fn main() {
-    n = len(os.Args()) % 2
-    var names := array { "" : _ ∈ 0..3 }
-    loop i = 0 invariant len(names) == 4 { i >= 3 -> ignore(io.print_line(names[1] ++ names[2])); else -> { p = alloc(array { decimal(i + n + k) ++ "a" : k ∈ 0..1 }); names[i] := p[1]; names[2] := names[0]; again(i + 1) } }
-}

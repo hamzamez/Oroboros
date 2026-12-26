@@ -1,3 +1,0 @@
-use m
-use io
-export fn main() { io.print_int(m.b()) }

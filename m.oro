@@ -1,3 +1,0 @@
-pub fn a() (Int) { 1 }
-}
-pub fn b() (Int) { 2 }

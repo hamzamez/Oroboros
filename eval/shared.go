@@ -107,3 +107,12 @@ func (p *Program) paths(name string) int {
 	}
 	return p.pathsOf[name]
 }
+
+// saysOfEach is whether a definition states what a run would ask of element after element: an invariant of a loop, or a promise. A NOTATION'S APPLICATION IS RUN, and a claim of a run is decided by its numbers, so a proof
+// of the body for any text buys nothing but for these, which the run then takes as known. Asked of every definition, the reader of `prolog#{ … }#` was tried for six seconds and never proven, in every program with a rule in it (modular-2026-12-26).
+func (p *Program) saysOfEach(name string) bool {
+	return statesInvariant(p.Defs[name]) || p.Sigs[name] != nil && p.Sigs[name].Stated() != nil
+}
+
+// PlantNotationProven tries the proof of every definition a notation's application calls, as before (TestANotationsReaderIsNotProven).
+var PlantNotationProven bool

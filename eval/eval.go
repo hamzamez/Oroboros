@@ -126,6 +126,7 @@ type ev struct {
 	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
 	owesBody  bool                // and its body's claims are owed there, all of them (whole),
 	believed  bool                // and taken at a call of it
+	inRun     bool                // a notation's application is staged, which is run and not printed (notation.go)
 	promises  bool                // where its `ensure` is all the call has of the proof (unneeded)
 	owning    bool                // a table's own elements are being stated (ownElements),
 	saidElems map[ir.V]bool       // and these tables' are, at the head
@@ -2410,7 +2411,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		var v Val
 		if f.def != "" && f.def != e.entryOf {
 			promised := e.logic == nil && e.prog.takesFunction(f.def) && e.prog.whole(f.def)
-			whole := promised || e.logic == nil && e.prog.shared(f.def)
+			whole := promised || e.logic == nil && (!e.inRun || e.prog.saysOfEach(f.def) || PlantNotationProven) && e.prog.shared(f.def)
 			as := as
 			if whole && !PlantClaimsTableRun {
 				as = e.ownRules(given, as)

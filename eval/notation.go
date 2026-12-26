@@ -115,6 +115,8 @@ func (e *ev) notationOf(t Notation, en *env) Val {
 	if PlantNotationLeftAsCode {
 		return e.eval(t.X, en)
 	}
+	defer func(was bool) { e.inRun = was }(e.inRun)
+	e.inRun = true
 	r := &region{Region: &ir.Region{T: ir.TYield}}
 	gone := len(e.log)
 	kinds := e.b.Sorts()

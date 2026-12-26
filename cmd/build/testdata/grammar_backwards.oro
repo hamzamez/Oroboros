@@ -4,22 +4,18 @@ use grammar
 use os
 use io
 
+// written close: a compile asks peg's loops their claims at each round, and that grows as the square of the text (grammar-2026-12-26, finding 1)
 small = grammar.peg {
-    skip <- (" " / "#" [^\n]* "\n")*
-    rule program <- (binding ";")* sum ","?
-    rule binding <- let name "=" sum
-    operators sum <- number / list / name / "(" sum ")" {
-        left plus "+" minus "-"
-        left times "*"
-        prefix negative "-"
-        right power "^"
-        postfix factorial "!"
-    }
-    rule list <- "[" (sum ("," sum)*)? "]"
-    token let <- "let" ![a-z]
-    token name <- !let [a-z]+
-    token number <- digits ("." digits)?
-    token digits <- [0-9]+
+skip <- (" " / "#" [^\n]* "\n")*
+rule all <- (bound ";")* sum ","?
+rule bound <- let name "=" sum
+operators sum <- number / list / name / "(" sum ")" {
+left a "+" s "-" left t "*" prefix n "-" right p "^" postfix f "!" }
+rule list <- "[" (sum ("," sum)*)? "]"
+token name <- !let [a-z]+
+token let <- "let" ![a-z]
+token number <- digits ("." digits)?
+token digits <- [0-9]+
 }
 
 export fn main() {

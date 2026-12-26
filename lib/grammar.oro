@@ -25,6 +25,10 @@
 // THE PARSE answers whether the whole input is in the grammar, and the events of the rules a program captures, in postorder: rule
 // r's open as 2r and its close as 2r + 1, each with the position it is at. A semantics is an algebra folded over them by a loop with
 // a stack (tower-research §3.3); no tree is made unless the semantics makes one.
+//
+// WHAT ELSE IS HERE: `wrong(g, bytes)` says where a text is no text of the grammar and what was expected there, by the names that
+// `add_named` and `add_token` give a rule; `unparse` writes a text of a parse; and `grammar.peg { … }` is a grammar as people write one,
+// with its operators by levels.
 
 use result
 
@@ -158,11 +162,11 @@ pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(In
     var ev := array { 0 : _ ∈ 0..2 * evcap - 1 }
     (ok, ne) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0
         invariant 0 <= pos && pos <= len(src) && 0 <= ne && ne <= evcap && 0 <= sp &&
-            (∀ i ∈ 0..stackcap - 1 : 0 - 256 <= kpos[i] && kpos[i] <= len(src)) && (∀ i ∈ 0..stackcap - 1 : 0 <= kev[i] && kev[i] <= evcap) &&
+            (∀ i ∈ 0..sp - 1 : 0 - 256 <= kpos[i] && kpos[i] <= len(src)) && (∀ i ∈ 0..sp - 1 : 0 <= kev[i] && kev[i] <= evcap) &&
             (∀ k ∈ 0..evcap - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
         fail == 1 -> {
             // back to the nearest backtrack point, past the returns above it
-            q = loop q = sp { q > 0 && kpos[q - 1] < 0 -> again(q - 1); else -> q }
+            q = loop q = sp invariant 0 <= q && q <= sp { q > 0 && kpos[q - 1] < 0 -> again(q - 1); else -> q }
             if q <= 0 { (0, ne) } else { again(kpc[q - 1], kpos[q - 1], q - 1, kev[q - 1], 0) }
         }
         pc < 0 || pc >= len(code) -> (0, ne)
@@ -249,8 +253,8 @@ fn trace(g, src ∈ Array(0..255)) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Arr
     none = len(src) + 1
     (far, nw, full) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0, quiet = 0, w = 0, x = 0, far = 0, nw = 0, goal = none, full = 0
             invariant 0 <= pos && pos <= len(src) && 0 <= w && w <= len(src) && 0 <= far && far <= len(src) && 0 <= sp && sp <= stackcap && 0 <= nw && nw <= wantcap && 0 <= goal && 0 <= full && full <= 2 && (goal == none || goal <= len(src)) && 0 <= ne && ne <= evcap &&
-                (∀ i ∈ 0..stackcap - 1 : 0 - 256 <= kpos[i] && kpos[i] <= len(src)) && (∀ i ∈ 0..stackcap - 1 : 0 <= kev[i] && kev[i] <= evcap) &&
-                (∀ i ∈ 0..stackcap - 1 : 0 <= kw[i] && kw[i] <= wantcap) && (∀ i ∈ 0..stackcap - 1 : 0 <= kat[i] && kat[i] <= len(src)) {
+                (∀ i ∈ 0..sp - 1 : 0 - 256 <= kpos[i] && kpos[i] <= len(src)) && (∀ i ∈ 0..sp - 1 : 0 <= kev[i] && kev[i] <= evcap) &&
+                (∀ i ∈ 0..sp - 1 : 0 <= kw[i] && kw[i] <= wantcap) && (∀ i ∈ 0..sp - 1 : 0 <= kat[i] && kat[i] <= len(src)) {
             // the run is over: the first says how far, and the second, with that as its goal, what was expected there
         fail >= 4 && goal != none -> (goal, nw, full)
         fail >= 4 -> again(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, far, fail - 4)
@@ -454,11 +458,14 @@ pub fn wrong(g, src ∈ Array(0..255)) (String) where len(src) < 2^24 {
     "line " ++ decimal(line) ++ ", column " ++ decimal(column) ++ ": " ++ why
 }
 
-// parse, and the farthest place a match failed at, which for a text in the grammar is its end
+// parse, and the place the text is wrong at, the farthest a match failed; of a text in the grammar, its end
 pub fn parse_far(g, src ∈ Array(0..255)) where len(src) < 2^24 {
     (ok, ne, ev) = parse(g, src)
-    (far, _, _, _) = trace(g, src)
-    (ok, ne, ev, far)
+    // of a text in the grammar `trace` is run on none of it, and not left out: called where a notation's run does not come, its claims are
+    // asked of nobody and the compiler stops (grammar-2026-12-26, finding 3)
+    n = if ok == 1 { 0 } else { len(src) }
+    (p, _, _, _) = trace(g, src[0:n])
+    (ok, ne, ev, if ok == 1 { len(src) } else { p })
 }
 
 // a place of a text in words: its line, from 1, and what stands there to the line's end

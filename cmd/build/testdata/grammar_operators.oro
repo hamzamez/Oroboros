@@ -4,17 +4,11 @@ use os
 use io
 
 sums = grammar.peg {
-    skip <- " "*
-    operators sum "an expression" <- number / "(" sum ")" {
-        none less "<" more ">"
-        prefix not "~"
-        left plus "+" minus "-"
-        left times "*"
-        prefix negative "-"
-        right power "^"
-        postfix factorial "!"
-    }
-    token number "a number" <- [0-9]+
+skip <- " "*
+operators sum "an expression" <- number / "(" sum ")" {
+none less "<" more ">" prefix not "~" left plus "+" minus "-"
+left times "*" prefix neg "-" right power "^" postfix fact "!" }
+token number "a number" <- [0-9]+
 }
 
 export fn main() {

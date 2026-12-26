@@ -368,11 +368,11 @@ func (p *Program) theorem(name, text string, prove func() bool) (ok bool) {
 			}
 		}()
 	}
-	held := ir.Theorem(p.Target, name, text, func() bool {
+	held := ir.Theorem(p.Target, name, text, func() (bool, bool) { // every asking is a trial: what fails is proven at each call
 		asked = true
 		ok := prove()
 		lost = ok && p.led != nil && !PlantMemoKeepsALoss && p.led.lost(name, true) != nil
-		return ok && !lost
+		return ok && !lost, !ok
 	})
 	ok = held || lost // a proof that lost a claim is kept for nobody, and the end of this compile tells of the claim
 	if ok && !asked && p.led != nil {

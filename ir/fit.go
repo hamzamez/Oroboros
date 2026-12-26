@@ -25,12 +25,13 @@ var PlantFitOfOneWord bool
 // PlantQuestionBelieved has a question taken as known by what is asked after it, as a program's claims are, one of which unproven refuses the program: 10^30 was then in a word (TestAFitIsAClaim).
 var PlantQuestionBelieved bool
 
-// fitsAsked is how many operations of one function are asked at a time. EACH IS ASKED, whatever the others are and however long the program: a round is followed by another while there is one that was not asked. Twelve operations of a body called twice were proven, and called
-// three times twelve of the thirty-six were asked nothing and the program refused (sharedproof-2026-12-23); then the round that left one unproven was the last, so where two sums were past every word nine tables behind them were allocated by a size nobody had asked of
-// (`text/expenses`, refused on Go: modular-2026-12-26). PlantOneRound, PlantUnprovenRoundIsTheLast.
+// fitsAsked is how many operations of one function are asked at a time. A ROUND THAT PROVED ALL IT ASKED IS FOLLOWED BY ANOTHER, so an operation is left in no word where it, or one before it, is not proven, and never for the program's length: twelve operations of a body
+// called twice were proven, and called three times twelve of the thirty-six were asked nothing and the program refused (sharedproof-2026-12-23). One that proves less is the last of the operations': what is left is an integer of any size, or refused, whatever the others are, and
+// asking them all the same took 1.1 to 1.5 times as long with an empty store and gave `big/stein` a longer text. A SIZE IS ASKED WHATEVER THE OPERATIONS ARE, since a table has no other: two sums past every word, and nine tables behind them were allocated by what nobody had asked of (`text/expenses`, refused on Go;
+// modular-2026-12-26). PlantOneRound, PlantUnprovenRoundIsTheLast.
 const fitsAsked = 24
 
-// PlantOneRound asks one round and no other (TestALongerProgramIsAskedAsAShorterOne), and PlantUnprovenRoundIsTheLast none after one that left something unproven (TestASizeBehindASumIsAsked).
+// PlantOneRound asks one round and no other (TestALongerProgramIsAskedAsAShorterOne), and PlantUnprovenRoundIsTheLast asks no size after one that left an operation unproven (TestASizeBehindASumIsAsked).
 var PlantOneRound, PlantUnprovenRoundIsTheLast bool
 
 // AskFits asks of each counted operation of f that its interval leaves in no word whether it is in one, and says how many are. f's claims are decided before.
@@ -42,8 +43,14 @@ func askAll(tg *emit.Target, f *Func, sig *core.Sig, onlySizes bool) (proven int
 	asked := map[tried]bool{}
 	for {
 		n, of := askFits(tg, f, sig, &held, onlySizes, asked)
-		if proven += n; of < fitsAsked || PlantOneRound || n < of && PlantUnprovenRoundIsTheLast {
+		if proven += n; of < fitsAsked || PlantOneRound {
 			return proven
+		}
+		if n < of {
+			if PlantUnprovenRoundIsTheLast {
+				return proven
+			}
+			onlySizes = true
 		}
 	}
 }
@@ -251,8 +258,8 @@ func digitAsked(tg *emit.Target, f *Func, s *Stmt) bool {
 // PlantSizeWithoutClaims asks a size of what is left when the claims are gone (TestASizeIsAClaim), and PlantSizeByItsNumber finds the answer by the value's number, which the passes between change (TestASizeIsFoundWhereItWasAsked).
 var PlantSizeWithoutClaims, PlantSizeByItsNumber bool
 
-// asked is a mark two copies of a statement share. was is the value's number when it was made, which only the fault reads.
-type asked struct{ was V }
+// sized is a mark two copies of a statement share. was is the value's number when it was made, which only the fault reads.
+type sized struct{ was V }
 
 // withClaims is f as it is before its claims are decided and taken out, for the sizes they say something of; nil where f allocates by no size it computes, or claims nothing.
 //
@@ -284,7 +291,7 @@ func (f *Func) withClaims() *Func {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; (s.Op == OSub || s.Op == OAdd || s.Op == OMul) && len(s.Res) == 1 && by[s.Res[0]] {
-				s.Asked, marked = &asked{was: s.Res[0]}, true
+				s.sized, marked = &sized{was: s.Res[0]}, true
 			}
 		}
 	})
@@ -299,14 +306,14 @@ func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int
 	claimTables(tg, g)
 	Decide(tg, g, checked)
 	askAll(tg, g, sig, true)
-	said, open, byNumber := map[*asked]string{}, map[*asked]bool{}, map[V]string{}
+	said, open, byNumber := map[*sized]string{}, map[*sized]bool{}, map[V]string{}
 	g.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Asked != nil {
+			if s := &r.Stmts[i]; s.sized != nil {
 				if s.Lemma {
-					said[s.Asked], byNumber[s.Asked.was] = s.Type, s.Type
+					said[s.sized], byNumber[s.sized.was] = s.Type, s.Type
 				} else { // of a statement copied, each copy
-					open[s.Asked] = true
+					open[s.sized] = true
 				}
 			}
 		}
@@ -321,8 +328,8 @@ func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int
 			ty, ok := "", false
 			if PlantSizeByItsNumber {
 				ty, ok = byNumber[s.Res[0]]
-			} else if s.Asked != nil && !open[s.Asked] {
-				ty, ok = said[s.Asked]
+			} else if s.sized != nil && !open[s.sized] {
+				ty, ok = said[s.sized]
 			}
 			if ok {
 				s.Lemma, s.Type = true, ty

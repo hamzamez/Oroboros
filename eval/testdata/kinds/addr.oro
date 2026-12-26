@@ -3,5 +3,6 @@ use windows/processenv
 
 // an integer as an optional pointer: no value of another set is an address (ADR 0084 item 3)
 export fn main() {
-    ignore(fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(1234567), 0))
+    expect 'some(out) = processenv.GetStdHandle(1) else "no output"
+    ignore(fileapi.SetFilePointerEx(out, 0, 'some(1234567), 0))
 }

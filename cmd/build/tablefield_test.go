@@ -16,7 +16,7 @@ import (
 // the struct, of the length it went with: 'O' 'n' at 0 and 3, the NUL at 4,
 // 64 long, and the program's own table still 0. Each fault must fail it: the
 // table passed uncopied (the program's table changes), its copy laid out at
-// the word (the text read as one 64-bit element), the length unwritten (no
+// the word (refused by W11: given back at another size), the length unwritten (no
 // text copied), and then the table read through the pointer the host left in
 // the field (another region), its length forgotten at the read (refused).
 func TestATableFieldIsCopiedWithItsStruct(t *testing.T) {
@@ -25,7 +25,7 @@ use windows/winuser
 use llvm
 
 export fn main() {
-    m = winuser.CreateMenu()
+    expect 'some(m) = winuser.CreateMenu() else "no menu"
     ignore(winuser.AppendMenuA(m, 0, 7, "Open"))
     buf = alloc(array { 0 : k ∈ 0..63 })
     var mii := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none, hbmpChecked : 'none,
@@ -56,17 +56,18 @@ export fn main() {
 	}
 	ir.PlantTableFieldWide = true
 	defer func() { ir.PlantTableFieldWide = false }()
-	n := numbers(t, src, "windows", 6)
+	// the copy is given back at the word's size, which W11 refuses before anything runs
+	_, err := buildAndRunNoExec(t, src, "windows")
 	ir.PlantTableFieldWide = false
-	if n[1] == 'O' {
-		t.Errorf("with the copy laid out at the word the first byte still reads %d: the case cannot fail", n[1])
+	if err == nil || !strings.Contains(err.Error(), "at 1 bytes an element and given back at 8") {
+		t.Errorf("with the copy laid out at the word: want it refused by W11, and got %v", err)
 	}
 	// cch unwritten is 0: no text is copied, and GetMenuItemInfoA rewrites
 	// dwTypeData, so a table read back through the field's pointer is the
 	// host's region, not the copy: a crash, or text that is no copy's
 	llvm.PlantNoDeterminedLength = true
 	defer func() { llvm.PlantNoDeterminedLength = false }()
-	n = numbers(t, src, "windows", 6)
+	n := numbers(t, src, "windows", 6)
 	if n[1] == 'O' || n[5] != 64 {
 		t.Errorf("with cch unwritten the text still came back (%v): the case cannot fail", n)
 	}
@@ -96,7 +97,7 @@ use windows/errhandlingapi
 use llvm
 
 export fn main() {
-    m = winuser.CreateMenu()
+    expect 'some(m) = winuser.CreateMenu() else "no menu"
     n = errhandlingapi.GetLastError() * 2
     var mii := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none, hbmpChecked : 'none,
         hbmpUnchecked : 'none, dwItemData : 0, dwTypeData : alloc(array { 0 : k ∈ 0..n }), hbmpItem : 'none }

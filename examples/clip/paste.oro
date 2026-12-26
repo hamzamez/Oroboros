@@ -23,8 +23,10 @@ fn write(h ∈ minwindef.HGLOBAL) (0..1) {
                 var b := array { 0 : k ∈ 0..n }          // its bytes, and the NUL lstrcpynA writes
                 ignore(winbase.LockedText(b, p, n + 1))
                 ignore(winbase.GlobalUnlock(h, p))
-                (put, ok) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), b[0:n])   // STD_OUTPUT_HANDLE
-                if ok != 0 && put == n { 0 } else { 1 }
+                case processenv.GetStdHandle(4294967285) {   // STD_OUTPUT_HANDLE
+                    'some(out) -> { (put, ok) = fileapi.WriteFile(out, b[0:n]); if ok != 0 && put == n { 0 } else { 1 } }
+                    'none -> 1
+                }
             }
         }
         'none -> 1

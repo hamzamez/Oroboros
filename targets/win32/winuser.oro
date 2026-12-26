@@ -11,8 +11,7 @@
 //
 // WHAT OPENS NOTHING: the monitors, EnumDisplayMonitors, GetMonitorInfoA and EnumDisplaySettingsA (examples/win/monitors.oro); GetSystemMetrics,
 // GetSysColor; the arithmetic of rectangles (IntersectRect, UnionRect, OffsetRect), on which ∩ is a rectangle again and ∪ the least one that holds both.
-// A HANDLE THAT MAY BE NONE is an Option, but in the declarations of TinyRetroPad's time: CreateMenu, CreatePopupMenu, GetMenu and GetSystemMenu
-// answer one that is not told from a good one.
+// A HANDLE THAT MAY BE NONE is an Option: CreateMenu and CreatePopupMenu answer NULL where they fail, GetMenu where the window has no menu, and GetSystemMenu where it is asked to put the menu back.
 module windows/winuser {
     use windows/errhandlingapi
     use windows/stringapiset
@@ -278,16 +277,16 @@ module windows/winuser {
     // MENUS. A menu is a handle; CheckMenuItem answers the item's previous
     // check state (MF_CHECKED 8 or MF_UNCHECKED 0), or −1 as a DWORD, 2³² − 1,
     // when there is no such item.
-    pub fn CreateMenu() (r ∈ windef.HMENU) { host expr call CreateMenu stdcall lib "user32" }
-    pub fn CreatePopupMenu() (r ∈ windef.HMENU) { host expr call CreatePopupMenu stdcall lib "user32" }
+    pub fn CreateMenu() (r ∈ Option(windef.HMENU)) { host expr call CreateMenu stdcall lib "user32" niche NULL }
+    pub fn CreatePopupMenu() (r ∈ Option(windef.HMENU)) { host expr call CreatePopupMenu stdcall lib "user32" niche NULL }
     pub fn DestroyMenu(m ∈ windef.HMENU) (r ∈ minwindef.BOOL) { host expr call DestroyMenu stdcall lib "user32" }
     pub fn AppendMenuA(m ∈ windef.HMENU, f ∈ minwindef.UINT, id ∈ basetsd.UINT_PTR, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) ensure t' ↦ _ { host expr call AppendMenuA stdcall lib "user32" }
     // AppendMenuA of a popup, MF_POPUP | MF_STRING, whose identifier is the menu it opens: the function's member there (ADR 0141)
     pub fn AppendPopupA(m ∈ windef.HMENU, popup ∈ windef.HMENU, t ∈ String) (r ∈ minwindef.BOOL) where nulfree(t) ensure t' ↦ _ { host expr call AppendMenuA(m, 16, popup, t) stdcall lib "user32" }
     pub fn CheckMenuItem(m ∈ windef.HMENU, id ∈ minwindef.UINT, c ∈ minwindef.UINT) (r ∈ minwindef.DWORD) { host expr call CheckMenuItem stdcall lib "user32" }
-    pub fn GetMenu(w ∈ windef.HWND) (r ∈ windef.HMENU) { host expr call GetMenu stdcall lib "user32" }
+    pub fn GetMenu(w ∈ windef.HWND) (r ∈ Option(windef.HMENU)) { host expr call GetMenu stdcall lib "user32" niche NULL }
     pub fn SetMenu(w ∈ windef.HWND, m ∈ Option(windef.HMENU)) (r ∈ minwindef.BOOL) { host expr call SetMenu stdcall lib "user32" }
-    pub fn GetSystemMenu(w ∈ windef.HWND, revert ∈ minwindef.BOOL) (r ∈ windef.HMENU) { host expr call GetSystemMenu stdcall lib "user32" }
+    pub fn GetSystemMenu(w ∈ windef.HWND, revert ∈ minwindef.BOOL) (r ∈ Option(windef.HMENU)) { host expr call GetSystemMenu stdcall lib "user32" niche NULL }
     pub fn TrackPopupMenu(m ∈ windef.HMENU, f ∈ minwindef.UINT, x ∈ minwindef.INT, y ∈ minwindef.INT, z ∈ minwindef.INT, w ∈ windef.HWND, rc ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call TrackPopupMenu stdcall lib "user32" }
     // typedef struct tagMENUITEMINFOA { UINT cbSize; UINT fMask; UINT fType;
     // UINT fState; UINT wID; HMENU hSubMenu; HBITMAP hbmpChecked; HBITMAP

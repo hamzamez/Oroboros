@@ -8,8 +8,14 @@ module windows/processenv {
 
     // A DWORD, so its full range: STD_INPUT_HANDLE, STD_OUTPUT_HANDLE and
     // STD_ERROR_HANDLE are ((DWORD)-10), ((DWORD)-11) and ((DWORD)-12), the
-    // integers 4294967286, 4294967285 and 4294967284.
-    pub fn GetStdHandle(n ∈ minwindef.DWORD) (r ∈ winnt.HANDLE) { host expr call GetStdHandle stdcall lib "kernel32" }
+    // integers 4294967286, 4294967285 and 4294967284. 'none is where there is no
+    // such handle, and its page has two values for it: INVALID_HANDLE_VALUE where
+    // the call fails, and NULL where the process has none, a window's program say.
+    fn standard(n ∈ minwindef.DWORD) (r ∈ Option(winnt.HANDLE)) { host expr call GetStdHandle stdcall lib "kernel32" niche -1 }
+    fn is_null(h ∈ winnt.HANDLE) (r ∈ Bool) pure { host expr "${r} = icmp eq ${h}, null" }
+    pub fn GetStdHandle(n ∈ minwindef.DWORD) (Option(winnt.HANDLE)) {
+        case standard(n) { 'some(h) -> if is_null(h) { 'none } else { 'some(h) }; 'none -> 'none }
+    }
 
     // THE COMMAND LINE, a C string Win32 owns, the process's and never freed: a view that
     // lasts (ADR 0084 item 13), so a kind of its own, as a handle is, of which a program holds the one

@@ -53,7 +53,7 @@ export fn main() {
         'none -> ignore(print.print_int(0))
     }
 
-    m = winuser.CreatePopupMenu()
+    expect 'some(m) = winuser.CreatePopupMenu() else "no menu"
     print.print_int(bit(winuser.AppendMenuA(m, 0, 7, "item") != 0)) // MF_STRING
     print.print_int(winuser.CheckMenuItem(m, 7, 8))
     print.print_int(winuser.CheckMenuItem(m, 7, 0))

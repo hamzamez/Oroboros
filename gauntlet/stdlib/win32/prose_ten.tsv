@@ -1,6 +1,7 @@
 # The tenth stage (gauntlet/results/winten-2026-12-26.md): what the programs written by use needed, each function's page read. The words are README.md's.
 ipexport.IP_OPTION_INFORMATION	zero	OptionsData	its page: "A pointer to options data", of OptionsSize bytes, and a record has none
 ipexport.IP_OPTION_INFORMATION	zero	OptionsSize	its page: "The size, in bytes, of IP options data", and a record has none
+shellapi.ShellExecuteA	number	-	its page: it "is not a true HINSTANCE", a number over 32 where it succeeds and which error where not
 wtsapi32.WTSDisconnectSession	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
 wtsapi32.WTSEnumerateProcessesA	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
 wtsapi32.WTSEnumerateProcessesExA	left	Windows answers half of each name	Windows 11 answers half of each name, "Sys" for "System", to a C program too (winten-2026-12-26.md): WTSEnumerateProcessesExW says them whole

@@ -39,7 +39,7 @@ module go/encoding/hex {
 | `axiom S ⊆ T` | a host's set given where another is wanted (§2a) |
 | `build "go build -o %s %s"`, `artifact "main.exe"` | how what is emitted becomes a program |
 | `triple "x86_64-pc-windows-msvc"`, `cpu`, `runtime` | a machine's, on the LLVM layer ([llvm.md](llvm.md)) |
-| ``window `windows/winuser`.GetMessageA``, ``console `windows/processenv`.GetStdHandle`` | the calls that make a program a window's, and those that make it a console's ([ADR 0264](../decisions/0264-a-windows-program-opens-no-console.md)) |
+| ``window `windows/winuser`.GetMessageA``, ``console `windows/processenv`.standard`` | the calls that make a program a window's, and those that make it a console's ([ADR 0264](../decisions/0264-a-windows-program-opens-no-console.md)) |
 
 | in a `module go/strings { … }` | |
 |---|---|

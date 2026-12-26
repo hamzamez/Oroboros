@@ -17,7 +17,7 @@ module windows/shlwapi {
     // THE BUFFER HOLDS A STRING ALREADY, which `_Inout_updates_(MAX_PATH)` does not say: its page does, "a null-terminated string", and the last
     // byte zero is enough. AddExtension's page tells no limit of the extension's own length: the program keeps it under what is left.
     pub fn PathAppendA(pszPath ∈ Array(0..255) inout, pszMore ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszMore) ensure pszMore' ↦ _ { host expr call PathAppendA stdcall lib "shlwapi" }
-    pub fn PathAddBackslashA(pszPath ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 { host expr call PathAddBackslashA stdcall lib "shlwapi" }
+    pub fn PathAddBackslashA(pszPath ∈ Array(0..255) inout) (r ∈ Option(winnt.LPSTR)) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 { host expr call PathAddBackslashA stdcall lib "shlwapi" niche NULL }
     pub fn PathAddExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszExt) ensure pszExt' ↦ _ { host expr call PathAddExtensionA stdcall lib "shlwapi" }
     pub fn PathRenameExtensionA(pszPath ∈ Array(0..255) inout, pszExt ∈ String) (r ∈ minwindef.BOOL) where len(pszPath) >= 260 && pszPath[len(pszPath)-1] == 0 && nulfree(pszExt) ensure pszExt' ↦ _ { host expr call PathRenameExtensionA stdcall lib "shlwapi" }
     pub fn PathQuoteSpacesA(lpsz ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(lpsz) >= 260 && lpsz[len(lpsz)-1] == 0 { host expr call PathQuoteSpacesA stdcall lib "shlwapi" }

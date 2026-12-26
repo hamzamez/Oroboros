@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,679 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,680 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
@@ -129,7 +129,7 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWhatFreesTakesNoTable` (`win32five_test.go`): a function whose name says it frees takes no text or table of the program's, which was made on another heap or on none.
 - `TestADraftTakesNoPrivateSet`: a record written by hand for its addresses is given to no drafted function.
 - `TestAHandlesFailureIsReadByAPerson` (`win32nine_test.go`): each drafted function that answers a handle has a row that says what it answers where it fails, and says that; the nine that said NULL for -1 are planted, and without its row each is no declaration.
-- `TestAHandDeclarationSaysWhatNoHandleIs` (`win32ten_test.go`): each hand declaration that answers a handle says what it answers where it fails, or is one of the fourteen listed there that do not; one more fails, and one mended and still listed.
+- `TestAHandDeclarationSaysWhatNoHandleIs` (`win32ten_test.go`): each hand declaration that answers a handle says what it answers where it fails, or is one of the seven listed there that do not, each with its reason; one more fails, and one mended and still listed.
 - `TestABlockIsGivenBackOnce` (`cmd/build/win32seven_test.go`): a million calls hold no more memory than one; a block not given back, given back twice, and a count read wrongly are each planted and seen. `TestEveryBlockIsDeclaredSoItCompiles`: each declaration of a block is called by a program that compiles.
 - `cmd/build/win32programs_test.go`, and `win32four_test.go` to `win32ten_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 

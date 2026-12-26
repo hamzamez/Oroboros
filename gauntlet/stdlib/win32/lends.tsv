@@ -994,7 +994,7 @@ shellapi.SHRemoveLocalizedName	pszPath	lends	P: files	https://learn.microsoft.co
 shellapi.SHSetLocalizedName	pszPath,pszResModule	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
 shellapi.SHSetUnreadMailCountW	pszMailAddress,pszShellExecuteCommand	lends	P: "in the registry"	https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shsetunreadmailcountw
 shellapi.ShellAboutA	szApp,szOtherStuff	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-shellapi.ShellExecuteA	a,d,f,op	before	claimed by hand before this file, its reason not looked for again	-
+shellapi.ShellExecuteA	lpDirectory,lpFile,lpOperation,lpParameters	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shlobj.PathIsSlowA	pszFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shlobj_core.ILCreateFromPathA	pszPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 shlobj_core.PathCleanupSpec	pszDir	lends	C: makes a path or reads one	-

@@ -47,7 +47,8 @@ fn show(name ∈ String) (Int) where nulfree(name) {
             }
             ignore(handleapi.CloseHandle(f))
             ignore(print.print_int(n))
-            (wrote, ok) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), b[0:n])
+            expect 'some(out) = processenv.GetStdHandle(4294967285) else "no output"
+            (wrote, ok) = fileapi.WriteFile(out, b[0:n])
             ignore(wrote)
             ignore(ok)
             n

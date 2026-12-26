@@ -275,7 +275,7 @@ use windows/fileapi
 use windows/processenv
 export fn main() {
     var b := array { 65 + k : k ∈ 0..3 }
-    h = processenv.GetStdHandle(2^32 - 11)
+    expect 'some(h) = processenv.GetStdHandle(2^32 - 11) else "no output"
     ignore(fileapi.WriteFile(h, b[0:4]))
     b[0] := 10
     ignore(fileapi.WriteFile(h, b[0:1]))

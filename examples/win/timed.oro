@@ -15,7 +15,7 @@ use windows/winnt
 
 fn say(s ∈ String) {
     line = str.utf8(s ++ "\n")
-    if len(line) <= 2^32-1 { ignore(fileapi.WriteFile(processenv.GetStdHandle(winbase.STD_ERROR_HANDLE), line)) } else { () }
+    case processenv.GetStdHandle(winbase.STD_ERROR_HANDLE) { 'some(to) -> if len(line) <= 2^32-1 { ignore(fileapi.WriteFile(to, line)) } else { () }; 'none -> () }
 }
 
 // where the command begins in the line that started this one: past the first word, which quotes may hold, and the spaces after it

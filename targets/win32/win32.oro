@@ -22,7 +22,7 @@ link "kernel32"
 // A PROGRAM THAT WAITS FOR A WINDOW'S MESSAGES AND USES NO CONSOLE OPENS NONE (ADR 0264): the first are the calls that wait, the second
 // those that use the console. What the runtime says at an end, out of memory, is not the program's use (os.oro's `std`).
 window `windows/winuser`.GetMessageA
-console `windows/processenv`.GetStdHandle
+console `windows/processenv`.standard
 
 // WIN32'S ERROR IS A DWORD (ADR 0112): GetLastError's code, the reason a call
 // failed. Win32 has no type-wide niche: a failure is each function's sentinel,

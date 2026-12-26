@@ -3,7 +3,7 @@ use windows/winuser
 use windows/errhandlingapi
 
 export fn main() {
-    m = winuser.CreateMenu()
+    expect 'some(m) = winuser.CreateMenu() else "no menu"
     n = errhandlingapi.GetLastError() * 2
     var item := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none,
         hbmpChecked : 'none, hbmpUnchecked : 'none, dwItemData : 0,

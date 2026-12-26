@@ -1,0 +1,85 @@
+// photos DIR [--do]: the pictures in the folder DIR named by when they were last changed, "2026-12-26 05.20.39.jpg", so that they stand in the order they were taken in whatever took them. Without
+// --do it says what it would do and does nothing. A second picture of the same second is "2026-12-26 05.20.39 2.jpg". No name that is there is taken from its file, one whose name begins with its
+// time already stays as it is, and so doing it twice is doing it once. The time is UTC, and it is the file's: what the camera wrote inside the picture is not read.
+use io
+use next/calendar
+use next/console
+use next/files
+use next/path
+use os
+use result
+
+// the letters A to Z as a to z, for a name in capitals is the same name on Windows
+fn small(s ∈ String) (String) {
+    b = utf8_encode(s)
+    f = alloc(array { if 65 <= b[i] && b[i] <= 90 { b[i] + 32 } else { b[i] } : i ∈ 0..len(b) - 1 })
+    if utf8_valid(f) { utf8_decode(f) } else { s }
+}
+
+fn picture(ending ∈ String) (r ∈ Bool) { ending == ".jpg" || ending == ".jpeg" || ending == ".png" || ending == ".heic" }
+
+// "05.20.39", for ":" is in no name of Windows
+fn time(m ∈ calendar.Moment) (String) {
+    b = utf8_encode(calendar.text(m))
+    f = alloc(array { if b[i] == 58 { 46 } else { b[i] } : i ∈ 0..len(b) - 1 })
+    if utf8_valid(f) { utf8_decode(f) } else { "" }
+}
+
+fn begins(s ∈ String, with ∈ String) (r ∈ Bool) {
+    a = utf8_encode(s)
+    b = utf8_encode(with)
+    loop i = 0 invariant 0 <= i { i >= len(b) -> true; i >= len(a) -> false; a[i] != b[i] -> false; else -> again(i + 1) }
+}
+
+fn renamed(dir ∈ String, from ∈ String, to ∈ String) (Bool) {
+    r = if path.one(from) { if path.one(to) { files.rename(path.at(dir, from), path.at(dir, to)) } else { result.'err(files.'no_name) } } else { result.'err(files.'no_name) }
+    case r { result.'ok(_) -> true; result.'err(f) -> { console.complain("photos: " ++ from ++ ": " ++ files.said(f)); false } }
+}
+
+fn work(dir ∈ String, sure ∈ Bool) (Bool) {
+    case files.list(dir) {
+        result.'err(f) -> { console.complain("photos: " ++ dir ++ ": " ++ files.said(f)); false }
+        result.'ok(l) -> {
+            t = l.entries
+            var names := map(65536)
+            var bad := false
+            if len(t) > 30000 { console.complain("photos: more than 30000 names in one folder"); bad := true } else {
+                loop i = 0 { i >= len(t) -> (); else -> { names[small(t[i].name)] := 1; again(i + 1) } }
+                loop i = 0 {
+                    i >= len(t) -> ()
+                    else -> {
+                        e = t[i]
+                        end = small(path.ending(e.name))
+                        case e.kind {
+                            files.'file -> if picture(end) && calendar.FIRST <= e.changed && e.changed <= calendar.LAST {
+                                stem = time(calendar.of(e.changed))
+                                to = loop k = if begins(e.name, stem) { len(t) + 2 } else { 1 } {
+                                    k > len(t) + 1 -> e.name
+                                    else -> {
+                                        c = stem ++ (if k == 1 { "" } else { " " ++ decimal(k) }) ++ end
+                                        case names[c] { 'none -> c; 'some(_) -> again(k + 1) }
+                                    }
+                                }
+                                if to == e.name { () } else {
+                                    ignore(io.print_line(e.name ++ " -> " ++ to))
+                                    names[to] := 1
+                                    if sure && !renamed(dir, e.name, to) { bad := true } else { () }
+                                }
+                            } else { () }
+                            else -> ()
+                        }
+                        again(i + 1)
+                    }
+                }
+            }
+            !bad
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { console.complain("usage: photos DIR [--do]"); console.finish(1) } else {
+        if work(a[1], len(a) > 2 && a[2] == "--do") { () } else { console.finish(1) }
+    }
+}

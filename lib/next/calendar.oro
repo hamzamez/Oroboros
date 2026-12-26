@@ -1,0 +1,83 @@
+// calendar: a moment as a date and a time of day, and back, on every target.
+//
+//   use next/calendar
+//   m = calendar.of(time.unix())          // record { year, month, day, weekday, hour, minute, second, ms }
+//   calendar.text(m)                      // "2026-12-26 05:20:39"
+//   calendar.moment(m)                    // the thousandths of a second it was made of
+//   calendar.days(2026, 12, 26)           // the days from 1970-01-01 to it
+//   calendar.real(2026, 2, 29)            // false: there is no such day
+//
+// WHAT IT IS. A moment is thousandths of a second since 1970 began, UTC, as time.unix and files.about give it, from 1601 to 9999. The date is the Gregorian calendar's, every day has 86400
+// seconds, as each host's own clock has it, and the time is UTC's. weekday is 1 for Monday to 7 for Sunday, as ISO 8601 counts it.
+//
+// The laws, asked of every day there is, 3,067,671 of them, against Go's own calendar (cmd/build/world_test.go):
+//   moment(of(t)) == t;   days(y, m, d) is one more from a day to the next, and real(y, m, d) says which three numbers are a day.
+//
+// NOT HERE: the time where the person is. What it differs from UTC by is a law's and changes with the year, and the tables are each host's: Go's `time`, Windows' GetTimeZoneInformation.
+//
+// HOW: the days are counted from 1601-01-01, for a Gregorian calendar repeats every 400 years, 146097 days, and 1601 begins such a time: of its four centuries the last is a day longer, of a century's
+// groups of four years the last is a day shorter, and of four years the last is a day longer. So each division is by the length all but the last have.
+
+pub FIRST = -11644473600000
+pub LAST = 253402300799999
+DAY = 86400000
+// from 1601-01-01 to 1970-01-01
+BEFORE = 134774
+
+pub set Moment = record { year ∈ 1601..9999, month ∈ 1..12, day ∈ 1..31, weekday ∈ 1..7, hour ∈ 0..23, minute ∈ 0..59, second ∈ 0..59, ms ∈ 0..999 }
+
+fn leap(y ∈ 1601..9999) (r ∈ Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
+
+// the days of the month m of the year y
+pub fn length(y ∈ 1601..9999, m ∈ 1..12) (28..31) {
+    case { m == 2 -> if leap(y) { 29 } else { 28 }; m == 4 || m == 6 || m == 9 || m == 11 -> 30; else -> 31 }
+}
+
+pub fn real(y ∈ Int, m ∈ Int, d ∈ Int) (Bool) {
+    if y < 1601 || y > 9999 || m < 1 || m > 12 || d < 1 { false } else { d <= length(y, m) }
+}
+
+// THE DAYS OF A YEAR WERE FEBRUARY OF 30: then (367 * m - 362) / 12 of them are before the month m, and a day of March or after is 1 further than it is in a leap year, 2 in another.
+fn before(x ∈ 0..1, m ∈ 1..12) (0..335) { (367 * m - 362) / 12 - (if m <= 2 { 0 } else { 2 - x }) }
+
+// the days from 1970-01-01 to that day, fewer than 0 before it
+pub fn days(y ∈ 1601..9999, m ∈ 1..12, d ∈ 1..31) (-134774..2932897) {
+    c = y - 1601
+    365 * c + c / 4 - c / 100 + c / 400 + before(if leap(y) { 1 } else { 0 }, m) + d - 1 - BEFORE
+}
+
+// the month and the day of the n-th day of a year, from 0, and x is 1 where the year is a leap one
+fn month(x ∈ 0..1, n ∈ 0..365) (m ∈ 1..12, d ∈ Int) where n < 365 + x ensure 1 <= d && d <= 31 {
+    k = if n < 59 + x { n } else { n + 2 - x }
+    m = (12 * k + 6) / 367 + 1
+    (m, k - (367 * m - 362) / 12 + 1)
+}
+
+fn least(a ∈ Int, b ∈ Int) (r ∈ Int) ensure r <= a && r <= b && (r == a || r == b) { if a < b { a } else { b } }
+
+pub fn of(t ∈ FIRST..LAST) (Moment) {
+    s = t + BEFORE * DAY
+    z = s / DAY
+    r = s % DAY
+    a = z / 146097
+    e = z % 146097
+    c = least(e / 36524, 3)
+    f = e - 36524 * c
+    q = f / 1461
+    g = f % 1461
+    x = least(g / 365, 3)
+    y = 1601 + 400 * a + 100 * c + 4 * q + x
+    (m, d) = month(if x == 3 && (q != 24 || c == 3) { 1 } else { 0 }, g - 365 * x)
+    record {
+        year : y, month : m, day : d, weekday : z % 7 + 1, hour : r / 3600000, minute : r / 60000 % 60, second : r / 1000 % 60, ms : r % 1000
+    }
+}
+
+pub fn moment(m ∈ Moment) (t ∈ Int) { ((days(m.year, m.month, m.day) * 24 + m.hour) * 60 + m.minute) * 60000 + m.second * 1000 + m.ms }
+
+fn two(n ∈ 0..99) (String) { if n < 10 { "0" ++ decimal(n) } else { decimal(n) } }
+
+pub fn date(m ∈ Moment) (String) { decimal(m.year) ++ "-" ++ two(m.month) ++ "-" ++ two(m.day) }
+pub fn clock(m ∈ Moment) (String) { two(m.hour) ++ ":" ++ two(m.minute) ++ ":" ++ two(m.second) }
+// in the order of their texts moments are in the order of time
+pub fn text(m ∈ Moment) (String) { date(m) ++ " " ++ clock(m) }

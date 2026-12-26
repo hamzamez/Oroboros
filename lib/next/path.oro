@@ -1,0 +1,133 @@
+// path: names, and the paths made of them.
+//
+//   use next/path
+//   path.at("photos", "2024.jpg")                    // "photos/2024.jpg", where path.one of the name
+//   path.names("a/b/c")                              // "a", "b", "c"
+//   path.of(array { "a", "b" })                      // "a/b", where every one is one name
+//   if path.inside(p) { path.under(dir, p) }         // a path that somebody else wrote, held inside dir
+//   if path.portable(name) { … }                     // a name on every host
+//
+// WHAT IT IS. A path is a sequence of names, one a folder and the next something in it. Written, the names stand with "/" between them, and since no name holds a "/" the two say the same:
+//
+//   names(of(t)) is t for every table of names that is not empty, and of(names(p)) is p where `inside(p)`.
+//
+// "/" divides on Windows too, whose own functions take it, so a path made here is one text on every host.
+//
+// WHAT IS A NAME. Two sets, one in the other:
+//   one(s)       it is one name: not empty, not "." nor "..", and holds no "/", no "\" and no character 0. Whatever is put together from such names stays inside the folder it began in.
+//   portable(s)  it is a name on every host. Windows takes no name that holds one of < > : " / \ | ? * or a character below 32, or that ends in a blank or a dot, and it keeps some for
+//                devices, whatever their case and ending: con, prn, aux, nul, com1 to com9, lpt1 to lpt9, conin$ and conout$. Linux takes at most 255 bytes.
+// Two names that differ only in their case are two on Linux and one on Windows. That is a fact of two names and not of one, and nothing here says it.
+//
+// A place that begins at a drive or at a root, `C:\photos` or `/home/me`, is a text of the host's own, from the command line or the environment. It is given to next/files as it is, and to
+// `at` and `under` to go on from; it is not taken apart.
+//
+// Tried on random names, and on Windows itself (cmd/build/world_test.go).
+use next/split
+
+set Byte = 0..255
+
+// b's a .. h - 1, small letters for capitals, is w
+fn is(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat, w ∈ String) (Bool) where a <= h && h <= len(b) {
+    t = utf8_encode(w)
+    if h - a != len(t) { false } else {
+        loop i = 0 invariant 0 <= i {
+            i >= len(t) || i >= h - a -> true
+            else -> { c = b[a + i]; if (if c >= 65 && c <= 90 { c + 32 } else { c }) == t[i] { again(i + 1) } else { false } }
+        }
+    }
+}
+
+// b holds c
+fn holds(b ∈ Array(Byte), c ∈ Byte) (Bool) { loop i = 0 { i >= len(b) -> false; b[i] == c -> true; else -> again(i + 1) } }
+
+// b's a .. h - 1 are nothing, a dot or two dots
+fn no_name(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (Bool) where a <= h && h <= len(b) { a == h || (b[a] == 46 && (h == a + 1 || (h == a + 2 && b[a + 1] == 46))) }
+
+pub fn one(s ∈ String) (r ∈ Bool) {
+    b = utf8_encode(s)
+    if no_name(b, 0, len(b)) { false } else { loop i = 0 { i >= len(b) -> true; b[i] == 47 || b[i] == 92 || b[i] == 0 -> false; else -> again(i + 1) } }
+}
+
+// what stands before the first dot, without blanks at its end, is a device's name on Windows
+fn device(b ∈ Array(Byte)) (Bool) {
+    dot = loop i = 0 invariant 0 <= i && i <= len(b) { i >= len(b) || b[i] == 46 -> i; else -> again(i + 1) }
+    h = loop h = dot invariant 0 <= h && h <= len(b) { h > 0 && b[h - 1] == 32 -> again(h - 1); else -> h }
+    port = if h > 3 && (is(b, 0, 3, "com") || is(b, 0, 3, "lpt")) {
+        (h == 4 && b[3] >= 49 && b[3] <= 57) || is(b, 3, h, "\u{B9}") || is(b, 3, h, "\u{B2}") || is(b, 3, h, "\u{B3}")
+    } else { false }
+    port || is(b, 0, h, "con") || is(b, 0, h, "prn") || is(b, 0, h, "aux") || is(b, 0, h, "nul") || is(b, 0, h, "conin$") || is(b, 0, h, "conout$")
+}
+
+// a name Windows takes and gives back as it is, `one` asked before
+pub fn windows(s ∈ String) (r ∈ Bool) {
+    b = utf8_encode(s)
+    n = len(b)
+    if n < 1 { false } else if b[n - 1] == 32 || b[n - 1] == 46 || device(b) { false } else {
+        loop i = 0 {
+            i >= n -> true
+            b[i] < 32 || b[i] == 34 || b[i] == 42 || b[i] == 47 || b[i] == 58 || b[i] == 60 || b[i] == 62 || b[i] == 63 || b[i] == 92 || b[i] == 124 -> false
+            else -> again(i + 1)
+        }
+    }
+}
+
+pub fn portable(s ∈ String) (r ∈ Bool) { one(s) && windows(s) && len(utf8_encode(s)) <= 255 }
+
+// every one is one name
+pub fn all_one(t ∈ Array(String)) (r ∈ Bool) { loop i = 0 { i >= len(t) -> true; one(t[i]) -> again(i + 1); else -> false } }
+
+// what is called name in the folder dir, "" being the one the program runs in
+pub fn at(dir ∈ String, name ∈ String) (String) where one(name) { joined(dir, name) }
+
+fn joined(dir ∈ String, rest ∈ String) (String) {
+    b = utf8_encode(dir)
+    n = len(b)
+    if n == 0 { "./" ++ rest } else if b[n - 1] == 47 || b[n - 1] == 92 { dir ++ rest } else { dir ++ "/" ++ rest }
+}
+
+// a path's names; the path of no name is ""
+pub fn names(p ∈ String) (Array(String)) { if p == "" { alloc(array { "" : _ ∈ 0..-1 }) } else { split.of(p, "/") } }
+
+pub fn of(t ∈ Array(String)) (String) where all_one(t) { loop i = 0, p = "" { i >= len(t) -> p; else -> again(i + 1, if i == 0 { t[i] } else { p ++ "/" ++ t[i] }) } }
+
+// p is names with "/" between them, and so stays inside what it is put under: "a/b" and no "../b", "/b", "a//b" nor "C:\b"
+pub fn inside(p ∈ String) (r ∈ Bool) {
+    b = utf8_encode(p)
+    n = len(b)
+    // a, where the name begins that i is in
+    loop i = 0, a = 0 invariant 0 <= a && a <= i && i <= n {
+        i >= n || b[i] == 47 -> {
+            if no_name(b, a, i) { false } else if i >= n { true } else { again(i + 1, i + 1) }
+        }
+        b[i] == 92 || b[i] == 0 -> false
+        else -> again(i + 1, a)
+    }
+}
+
+// the path p of the folder dir
+pub fn under(dir ∈ String, p ∈ String) (String) where inside(p) { joined(dir, p) }
+
+// the last of its names, whatever wrote it: after the last "/", or "\"
+pub fn last(p ∈ String) (String) {
+    b = utf8_encode(p)
+    n = len(b)
+    a = loop i = n invariant 0 <= i && i <= n { i > 0 && b[i - 1] != 47 && b[i - 1] != 92 -> again(i - 1); else -> i }
+    text(b, a, n)
+}
+
+// the ending of its last name, the dot with it: ".jpg" of "a.b.jpg", and "" of "a" and of ".profile"
+pub fn ending(p ∈ String) (String) {
+    b = utf8_encode(p)
+    n = len(b)
+    loop i = n invariant 0 <= i && i <= n {
+        i < 2 || b[i - 1] == 47 || b[i - 1] == 92 -> ""
+        b[i - 1] == 46 -> if b[i - 2] == 47 || b[i - 2] == 92 { "" } else { text(b, i - 1, n) }
+        else -> again(i - 1)
+    }
+}
+
+fn text(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
+    f = alloc(b[a:h])
+    if utf8_valid(f) { utf8_decode(f) } else { abandon("path: a text cut inside a character") }
+}

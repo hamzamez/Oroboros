@@ -1,0 +1,91 @@
+// copy FROM TO: the folder FROM and all that is in it, as a new folder TO. TO must not be there yet: nothing is ever written over. A file is copied by parts, so its size does
+// not matter; a link is told and not copied, for what it points to may be another place from there. How much was copied is said at the end, and the program ends with 1 where anything was not.
+use io
+use next/console
+use next/files
+use next/path
+use os
+use result
+
+PART = 1048576
+
+// the bytes of a at the new place b, or why not; what was half written is taken away
+fn copied(a ∈ String, b ∈ String) {
+    var unread := 'none
+    r = files.writing_new(b, fn(w) {
+        case files.reading(a, PART, fn(b, n) { w.put(b[0:n]); w.good() }) { result.'err(f) -> { unread := 'some(f) }; result.'ok(_) -> () }
+    })
+    case r {
+        result.'err(f) -> { case f { files.'exists(_) -> (); else -> ignore(files.remove(b)) }; 'some(f) }
+        result.'ok(_) -> { case unread { 'some(_) -> ignore(files.remove(b)); 'none -> () }; unread }
+    }
+}
+
+fn copy(from ∈ String, to ∈ String) (Bool) {
+    var bad := false
+    var count := 0
+    var bytes := 0
+    say = fn(place, f) { console.complain("copy: " ++ place ++ ": " ++ files.said(f)); bad := true }
+
+    // which folders there are is asked before one is made, so a TO that is inside FROM is not copied into itself without an end
+    var dirs := array { "" : _ ∈ 0..63 }
+    var n := 0
+    files.folders(from, fn(p, _, r) {
+        ignore(r) // what cannot be listed is said when it is copied
+        if n >= len(dirs) {
+            if n > 2^40 { abandon("copy: too many folders") } else { () }
+            var g := array { if i < n { dirs[i] } else { "" } : i ∈ 0..2 * n + 63 }
+            dirs := g
+        } else { () }
+        if n < len(dirs) { dirs[n] := p; n := n + 1 } else { () }
+    })
+
+    file = fn(place, there, e) {
+        if path.one(e.name) {
+            case copied(path.at(place, e.name), path.at(there, e.name)) {
+                'none -> { count := (count + 1) mod 2^53; bytes := (bytes + e.size) mod 2^62 }
+                'some(f) -> say(path.at(place, e.name), f)
+            }
+        } else { () }
+    }
+    loop i = 0 invariant 0 <= i {
+        i >= n || i >= len(dirs) -> ()
+        else -> {
+            p = dirs[i]
+            (place, there) = if path.inside(p) { (path.under(from, p), path.under(to, p)) } else { (from, to) }
+            case files.list(place) {
+                result.'err(f) -> say(place, f)
+                result.'ok(l) -> {
+                    case files.make(there) { result.'err(f) -> say(there, f); result.'ok(_) -> () }
+                    if l.unsaid > 0 { console.complain("copy: " ++ place ++ ": " ++ decimal(l.unsaid) ++ " whose names cannot be said"); bad := true } else { () }
+                    loop i = 0 {
+                        i >= len(l.entries) -> ()
+                        else -> {
+                            e = l.entries[i]
+                            case e.kind {
+                                files.'file -> file(place, there, e)
+                                files.'folder -> ()
+                                else -> { console.complain("copy: " ++ place ++ "/" ++ e.name ++ ": neither a file nor a folder, not copied"); bad := true }
+                            }
+                            again(i + 1)
+                        }
+                    }
+                }
+            }
+            again(i + 1)
+        }
+    }
+    ignore(io.print_line(decimal(count) ++ " files, " ++ decimal(bytes) ++ " bytes"))
+    !bad
+}
+
+export fn main() {
+    a = os.Args()
+    ok = if len(a) != 3 { console.complain("usage: copy FROM TO"); false } else {
+        case files.about(a[2]) {
+            result.'ok(_) -> { console.complain("copy: " ++ a[2] ++ " is there already"); false }
+            result.'err(_) -> copy(a[1], a[2])
+        }
+    }
+    if ok { () } else { console.finish(1) }
+}

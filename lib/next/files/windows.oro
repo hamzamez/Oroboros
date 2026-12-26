@@ -1,0 +1,314 @@
+// next/files on Windows, over kernel32: what each operation of lib/next/files.oro is here. A failure is Windows' own number, GetLastError's, and 0 is none.
+//
+// Each open says FILE_SHARE_READ, FILE_SHARE_WRITE and FILE_SHARE_DELETE, 7: this program keeps no other from a file. What another keeps for itself is refused with 32,
+// ERROR_SHARING_VIOLATION.
+provides win32 next/files/host {
+    use result
+    use llvm/os as los
+    use next/path
+    use os/host as store
+    use windows/errhandlingapi
+    use windows/fileapi
+    use windows/handleapi
+    use windows/minwindef
+    use windows/stringapiset
+    use windows/processthreadsapi
+    use windows/profileapi
+    use windows/winbase
+    use windows/winnt
+
+    pub set Handle = winnt.HANDLE
+
+    // THE KINDS OF A FAILURE, Go's own reading of Windows' numbers (syscall.Errno.Is), as lib/os/windows.oro's
+    pub fn missing?(e ∈ error) (Bool) { store.not_found?(e) }
+    pub fn there?(e ∈ error) (Bool) { store.exists?(e) }
+    pub fn denied?(e ∈ error) (Bool) { store.permission?(e) }
+
+    // the system's sentence for a number, without the line's end it closes with
+    pub fn said(e ∈ error) (String) {
+        var b := array { 0 : _ ∈ 0..1023 }
+        n = winbase.FormatMessageA_system(e, 0, b)
+        m = loop m = n invariant 0 <= m && m <= 1024 { m > 0 && b[m - 1] <= 32 -> again(m - 1); else -> m }
+        t = alloc(array { b[i] : i ∈ 0..m - 1 })
+        if m > 0 && utf8_valid(t) { utf8_decode(t) } else { "Windows' error " ++ decimal(e) }
+    }
+
+    fn code() (1..2^32-1) { store.failed(errhandlingapi.GetLastError()) }
+
+    // A PLACE LONGER THAN 260 CHARACTERS is taken only when written from its root after \\?\ (Microsoft, "Maximum Path Length Limitation"), 248 for a folder made, and nothing of it is worked out then: "/"
+    // is no "\", and "." and ".." are names. GetFullPathName does that before. Its A answers 206 of a text that long, so it is asked in UTF-16: the two functions below are declared here as this file
+    // needs them, from the prototypes of fileapi.h and stringapiset.h (SDK 10.0.26100), a count and a table of bytes for each PWSTR. WideCharToMultiByte is given NULL for its last two, which are of other code pages than UTF-8's.
+    // A short place is left as the person wrote it. `place` is asked once of what a program gives, and every other function here takes what it answered.
+    fn full_path(p ∈ Array(0..255), units ∈ minwindef.DWORD, b ∈ Array(0..255) inout) (n ∈ minwindef.DWORD) where len(p) >= 2 && p[len(p) - 1] == 0 && p[len(p) - 2] == 0 && 2 * units <= len(b) {
+        host expr call GetFullPathNameW(p, units, b, NULL) stdcall lib "kernel32"
+    }
+    fn narrow(page ∈ minwindef.UINT, flags ∈ minwindef.DWORD, w ∈ Array(0..255), n ∈ minwindef.INT, o ∈ Array(0..255) inout) (r ∈ minwindef.INT) where page == 65001 && (flags == 0 || flags == 128) && 0 <= n && 2 * n <= len(w) && len(o) <= 2^31 - 1 {
+        host expr call WideCharToMultiByte(page, flags, w, n, o, len(o), NULL, NULL) stdcall lib "kernel32"
+    }
+
+    pub fn place(p ∈ String) (String) { b = utf8_encode(p); if len(b) < 240 || len(b) > 32000 { p } else { from_root(b, p) } }
+    fn from_root(b ∈ Array(0..255), p ∈ String) (String) where len(b) <= 32000 {
+        var u := array { 0 : _ ∈ 0..65535 }
+        ignore(stringapiset.MultiByteToWideChar(65001, 0, b, u, 32767))
+        u[65534] := 0
+        u[65535] := 0
+        var w := array { 0 : _ ∈ 0..65535 }
+        m = full_path(u, 32768, w)
+        var o := array { 0 : _ ∈ 0..98303 }
+        n = if m > 32767 { 0 } else { narrow(65001, 0, w, m, o) }
+        if n < 3 || n > len(o) { p } else {
+            // what begins with two "\" is a machine's, \\?\UNC\, or has the mark already
+            machine = o[0] == 92 && o[1] == 92
+            marked = machine && (o[2] == 63 || o[2] == 46)
+            f = alloc(array { o[i] : i ∈ 0..n - 1 })
+            r = alloc(array { o[i + 1] : i ∈ 0..n - 2 })
+            if utf8_valid(f) && utf8_valid(r) { if marked { utf8_decode(f) } else if machine { "\\\\?\\UNC" ++ utf8_decode(r) } else { "\\\\?\\" ++ utf8_decode(f) } } else { p }
+        }
+    }
+
+    // CreateFileA of a place, or the reason: 123, ERROR_INVALID_NAME, of a text that holds a character 0
+    fn opened(p ∈ String, access ∈ minwindef.DWORD, how ∈ minwindef.DWORD, flags ∈ minwindef.DWORD) (result.Result(winnt.HANDLE, error)) {
+        if nulfree(p) { case fileapi.CreateFileA(p, access, 7, 'none, how, flags, 'none) { 'some(h) -> result.'ok(h); 'none -> result.'err(code()) } } else { result.'err(123) }
+    }
+
+    // GENERIC_READ, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN; GENERIC_WRITE, CREATE_NEW or CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL
+    pub fn to_read(p ∈ String) (result.Result(Handle, error)) { opened(p, 2^31, 3, 2^27) }
+    pub fn to_write(p ∈ String, new ∈ Bool) (result.Result(Handle, error)) { opened(p, 2^30, if new { 1 } else { 2 }, 128) }
+    pub fn close(h ∈ Handle) (Option(error)) { if handleapi.CloseHandle(h) == 0 { 'some(code()) } else { 'none } }
+
+    // b filled from h, but for its last part where the file ends
+    pub fn fill(h ∈ Handle, b ∈ Array(0..255) inout) (n ∈ 0..2^48, e ∈ Option(error)) ensure n <= len(b) && len(b') == len(b) {
+        (n, e) = store.readinto(h, b)
+        (if n <= len(b) { n } else { 0 }, if e == 0 { 'none } else { 'some(e) })
+    }
+    pub fn put(h ∈ Handle, b ∈ Array(0..255)) (Option(error)) { e = store.writeall(h, b); if e == 0 { 'none } else { 'some(e) } }
+
+    // the whole of it, as long as it was when it was opened; 8, ERROR_NOT_ENOUGH_MEMORY, of more than a table holds
+    pub fn read(p ∈ String) (result.Result(Array(0..255), error)) {
+        case to_read(p) {
+            result.'err(e) -> result.'err(e)
+            result.'ok(h) -> {
+                (n, ok) = fileapi.GetFileSizeEx(h)
+                (b, e) = whole(h, n, if ok == 0 { code() } else { 0 })
+                ignore(handleapi.CloseHandle(h))
+                if e == 0 { result.'ok(b) } else { result.'err(e) }
+            }
+        }
+    }
+    fn whole(h ∈ winnt.HANDLE, n ∈ winnt.LARGE_INTEGER, e ∈ error) (Array(0..255) × error) {
+        if e != 0 { (alloc(array { 0 : _ ∈ 0..-1 }), e) } else if n < 0 || n > los.max_len() { (alloc(array { 0 : _ ∈ 0..-1 }), 8) } else {
+            (b, m, e) = store.readall(h, n)
+            (if m >= len(b) { b } else { alloc(array { b[i] : i ∈ 0..m - 1 }) }, e)
+        }
+    }
+
+    pub fn write(p ∈ String, b ∈ Array(0..255)) (Option(error)) {
+        case to_write(p, false) {
+            result.'err(e) -> 'some(e)
+            result.'ok(h) -> { e = put(h, b); f = close(h); case e { 'some(_) -> e; 'none -> f } }
+        }
+    }
+
+    // --- what there is --------------------------------------------------------------------------------------------------------------------------
+
+    fn u16(b ∈ Array(0..255), i ∈ Nat) (0..65535) where i + 2 <= len(b) { b[i] + 256 * b[i + 1] }
+    fn u32(b ∈ Array(0..255), i ∈ Nat) (0..2^32-1) where i + 4 <= len(b) { b[i] + 256 * b[i + 1] + 65536 * b[i + 2] + 16777216 * b[i + 3] }
+
+    // FILETIME is tenths of a microsecond since 1601
+    fn moment(low ∈ 0..2^32-1, high ∈ 0..2^32-1) (-2^63..2^63-1) { (high * 2^32 + low) / 10000 - 11644473600000 }
+
+    // file 0, folder 1, link 2, something else 3. A reparse point, attribute 1024, is told by its tag as Go tells it (os/types_windows.go): a symbolic link 0xA000000C, a file whose parts are
+    // shared 0x80000013, and one that stands for another thing, a junction among them, by its bit 2^29.
+    fn kind(attributes ∈ 0..2^32-1, tag ∈ 0..2^32-1) (0..3) {
+        reparse = attributes / 1024 % 2 == 1
+        folder = attributes / 16 % 2 == 1
+        case {
+            reparse && tag == 2684354572 -> 2
+            reparse && tag / 536870912 % 2 == 1 -> 3
+            folder -> 1
+            reparse && tag != 2147483667 -> 3
+            else -> 0
+        }
+    }
+
+    fn sized(k ∈ 0..3, low ∈ 0..2^32-1, high ∈ 0..2^32-1) (0..2^63-1) { if k == 0 && high < 2^31 { high * 2^32 + low } else { 0 } }
+
+    // the tag of the reparse point at p, by FileAttributeTagInfo, 9; opened as itself, FILE_FLAG_OPEN_REPARSE_POINT, 2^21, with FILE_FLAG_BACKUP_SEMANTICS, 2^25, which a folder asks for
+    fn tag(p ∈ String) (0..2^32-1) {
+        case opened(p, 0, 3, 2^25 + 2^21) {
+            result.'err(_) -> 0
+            result.'ok(h) -> {
+                var b := array { 0 : _ ∈ 0..7 }
+                r = winbase.GetFileInformationByHandleEx(h, 9, b)
+                ignore(handleapi.CloseHandle(h))
+                if r == 0 { 0 } else { u32(b, 4) }
+            }
+        }
+    }
+
+    // whether a folder is at p, 1, or something else, 0; -1 of nothing. FILE_ATTRIBUTE_DIRECTORY is 16.
+    pub fn folder(p ∈ String) (-1..1) {
+        if nulfree(p) { a = fileapi.GetFileAttributesA(p); if a == 2^32 - 1 { -1 } else { a / 16 % 2 } } else { -1 }
+    }
+
+    pub fn about(p ∈ String) (k ∈ 0..3, size ∈ 0..2^63-1, changed ∈ -2^63..2^63-1, e ∈ Option(error)) {
+        if nulfree(p) {
+            (d, r) = fileapi.GetFileAttributesExA_standard(p)
+            if r == 0 { e = code(); (0, 0, 0, 'some(e)) } else {
+                k = kind(d.dwFileAttributes, if d.dwFileAttributes / 1024 % 2 == 1 { tag(p) } else { 0 })
+                (k, sized(k, d.nFileSizeLow, d.nFileSizeHigh), moment(d.ftLastWriteTime.dwLowDateTime, d.ftLastWriteTime.dwHighDateTime), 'none)
+            }
+        } else { (0, 0, 0, 'some(123)) }
+    }
+
+    // the n units at b[at] as a text, and "" where half a character stands alone: WC_ERR_INVALID_CHARS, 128, answers 0 of it. One unit is at most three bytes of UTF-8.
+    fn name(b ∈ Array(0..255), at ∈ Nat, n ∈ 0..255) (String) where at + 2 * n <= len(b) {
+        var o := array { 0 : _ ∈ 0..767 }
+        m = narrow(65001, 128, b[at:at + 2 * n], n, o)
+        t = alloc(array { o[i] : i ∈ 0..(if m < 0 || m > 768 { 0 } else { m }) - 1 })
+        if utf8_valid(t) { utf8_decode(t) } else { "" }
+    }
+
+    // THE LIST OF THE FOLDER p AS WINDOWS WRITES IT, as Go's own os.ReadDir asks for it: GetFileInformationByHandleEx fills a block of 65536 bytes with as many entries as it holds,
+    // FileFullDirectoryInfo, 14, until it answers 18, ERROR_NO_MORE_FILES. A name comes in UTF-16 with its length, so none is cut, where FindNextFileA has room for 259 bytes of one. The folder is
+    // closed before the first step, so a step may do with it what it will.
+    //
+    // step(name, kind, size, changed) of ONE ENTRY AFTER ANOTHER. Each says how far the next is, 0 for the last of its block. How many were passed over is answered: their names are no text,
+    // or none that Windows' own functions open again, "a." being taken for "a". holds() is what is true of the program's own at each step.
+    pub fn scan(p ∈ String, holds, step) (lost ∈ Nat, e ∈ Option(error)) { scanned(p, path.windows, holds, step) }
+
+    fn scanned(p ∈ String, takes, holds, step) (lost ∈ Nat, e ∈ Option(error)) {
+        case opened(p, 1, 3, 2^25) {
+            result.'err(e) -> (0, 'some(e))
+            result.'ok(h) -> {
+                var b := array { 0 : _ ∈ 0..131071 }
+                (n, e) = loop n = 0, e = 0 invariant 0 <= n && 65536 * n + 65536 <= len(b) && n < 2^28 {
+                    e != 0 -> (n, e)
+                    winbase.GetFileInformationByHandleEx(h, 14, b[65536 * n:65536 * n + 65536]) == 0 -> again(n, code())
+                    else -> {
+                        m = len(b)
+                        if n + 2 >= 2^28 { abandon("files: a folder whose list is more than 2^44 bytes") } else { () }
+                        if 65536 * n + 131072 > m { var g := array { if i < m { b[i] } else { 0 } : i ∈ 0..262144 * n + 262143 }; b := g } else { () }
+                        again(n + 1, 0)
+                    }
+                }
+                ignore(handleapi.CloseHandle(h))
+                if e != 18 && e != 2 { (0, 'some(e)) } else {
+                    // read from here on, and written no more
+                    f = alloc(array { b[i] : i ∈ 0..(if 65536 * n <= len(b) { 65536 * n } else { len(b) }) - 1 })
+                    var lost := 0
+                    loop at = 0 invariant 0 <= at && 0 <= lost && holds() {
+                        at + 68 > len(f) -> ()
+                        else -> {
+                            units = u32(f, at + 60) / 2
+                            s = if units <= 255 && at + 68 + 2 * units <= len(f) { name(f, at + 68, units) } else { "" }
+                            if s == "." || s == ".." { () } else {
+                                if takes(s) {
+                                    k = kind(u32(f, at + 56), u32(f, at + 64))
+                                    step(s, k, sized(k, u32(f, at + 40), u32(f, at + 44)), moment(u32(f, at + 24), u32(f, at + 28)))
+                                } else { lost := lost + 1 }
+                            }
+                            next = u32(f, at)
+                            again(if next == 0 { (at / 65536 + 1) * 65536 } else { at + next })
+                        }
+                    }
+                    (lost, 'none)
+                }
+            }
+        }
+    }
+
+    // --- what is changed ------------------------------------------------------------------------------------------------------------------------
+
+    // the last name of p is one Windows keeps as it is written
+    pub fn keeps(p ∈ String) (Bool) { path.windows(path.last(p)) }
+
+    fn done(r ∈ minwindef.BOOL) (Option(error)) { if r == 0 { 'some(code()) } else { 'none } }
+
+    pub fn make(p ∈ String) (Option(error)) {
+        if nulfree(p) { done(fileapi.CreateDirectoryA(p, 'none)) } else { 'some(123) }
+    }
+
+    // A FILE, A LINK ITSELF OR AN EMPTY FOLDER, as Go's os.Remove: one that may only be read is set free first, since on Linux it is the folder that says what may leave it
+    pub fn remove(p ∈ String) (Option(error)) {
+        if nulfree(p) {
+            if fileapi.DeleteFileA(p) != 0 { 'none } else {
+                e = code()
+                a = fileapi.GetFileAttributesA(p)
+                case {
+                    a == 2^32 - 1 -> 'some(e)
+                    a / 16 % 2 == 1 -> done(fileapi.RemoveDirectoryA(p))
+                    a % 2 == 1 -> if fileapi.SetFileAttributesA(p, a - 1) == 0 { 'some(e) } else if fileapi.DeleteFileA(p) != 0 { 'none } else { ignore(fileapi.SetFileAttributesA(p, a)); 'some(e) }
+                    else -> 'some(e)
+                }
+            }
+        } else { 'some(123) }
+    }
+
+    // p from its root after the mark, however short it is, so that every name put after it is taken as it is written
+    fn marked(p ∈ String) (String) { b = utf8_encode(p); if len(b) > 32000 { p } else { from_root(b, p) } }
+
+    // Every folder is listed before those in it, so removed from the last to the first each is empty when its turn comes. What is no folder goes as it is met, a link itself with it. The first failure
+    // is kept, and the rest is removed still. Windows has no call that does this from an open folder, so a folder that another program puts a link in the place of, between its list and its own turn, is
+    // followed. A name that is no text stays, and the folders to it with it.
+    pub fn remove_all(p ∈ String) (Option(error)) {
+        (k, _, _, e) = about(p)
+        case e {
+            'some(_) -> e
+            'none -> if k != 1 { remove(p) } else {
+                var dirs := array { "" : _ ∈ 0..15 }
+                dirs[0] := marked(p)
+                var n := 1
+                var bad := 0
+                keep = fn(o) { case o { 'some(e) -> if bad == 0 { bad := e } else { () }; 'none -> () } }
+                loop i = 0 invariant 0 <= i {
+                    i >= n || i >= len(dirs) -> ()
+                    else -> {
+                        dir = dirs[i]
+                        (_, e) = scanned(dir, fn(s) { s != "" }, fn() { true }, fn(name, k, _, _) {
+                            q = dir ++ "\\" ++ name
+                            if k != 1 { keep(remove(q)) } else {
+                                if n >= len(dirs) {
+                                    m = len(dirs)
+                                    if m > 2^40 { abandon("files: more than a million million folders") } else { () }
+                                    var g := array { if i < m { dirs[i] } else { "" } : i ∈ 0..2 * m - 1 }
+                                    dirs := g
+                                } else { () }
+                                if n < len(dirs) { dirs[n] := q; n := n + 1 } else { () }
+                            }
+                        })
+                        keep(e)
+                        again(i + 1)
+                    }
+                }
+                loop i = if n <= len(dirs) { n } else { len(dirs) } { i < 1 || i > len(dirs) -> (); else -> { keep(remove(dirs[i - 1])); again(i - 1) } }
+                if bad == 0 { 'none } else { 'some(bad) }
+            }
+        }
+    }
+
+    // MOVEFILE_REPLACE_EXISTING, 1
+    pub fn rename(a ∈ String, b ∈ String) (Option(error)) {
+        if nulfree(a) { if nulfree(b) { done(winbase.MoveFileExA(a, b, 1)) } else { 'some(123) } } else { 'some(123) }
+    }
+
+    // A NEW FOLDER in the place Windows keeps for what does not last: a number after a name, and another where that is taken, which CreateDirectoryA says in one act with the making
+    pub fn fresh() (result.Result(String, error)) {
+        var b := array { 0 : _ ∈ 0..32767 }
+        n = fileapi.GetTempPath2A(b)
+        if n == 0 || n > 32767 { result.'err(code()) } else {
+            dir = store.text_of(alloc(array { b[i] : i ∈ 0..n - 1 }))
+            (q, _) = profileapi.QueryPerformanceCounter()
+            seed = (if q < 0 { 0 } else { q % 1000000007 }) + processthreadsapi.GetCurrentProcessId() * 1000003
+            // the answer of the loop is a pair, so that what is done with the folder is not staged inside it
+            (p, e) = loop i = 0 invariant 0 <= i && i <= 1000 {
+                p = dir ++ "oro-" ++ decimal((seed + 7919 * i) % 10000000000)
+                case make(p) {
+                    'none -> (p, 0)
+                    'some(e) -> if there?(e) && i < 1000 { again(i + 1) } else { (p, e) }
+                }
+            }
+            if e == 0 { result.'ok(p) } else { result.'err(e) }
+        }
+    }
+}

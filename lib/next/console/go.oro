@@ -1,0 +1,19 @@
+// next/console on Go
+provides go next/console/host {
+    use go
+    use go/fmt
+    use go/io as gio
+    use go/os as gos
+    use result
+
+    // the next byte of the input, and -1 where there is none
+    pub fn byte() (-1..255) {
+        var b := array { 0 : _ ∈ 0..0 }
+        (n, r) = gio.ReadFull(gos.Stdin(), b)
+        ignore(r)
+        if n == 1 { b[0] } else { -1 }
+    }
+    pub fn complain(s ∈ String) () { ignore(fmt.Fprintln(gos.Stderr(), s)) }
+    pub fn variable(k ∈ String) (Option(String)) { (v, there) = gos.LookupEnv(k); if there { 'some(go.text(v)) } else { 'none } }
+    pub fn finish(code ∈ 0..255) (∅) { gos.Exit(code) }
+}

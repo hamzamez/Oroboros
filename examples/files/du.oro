@@ -1,0 +1,51 @@
+// du [DIR]: the bytes of the files under each folder, every folder after those in it, as du says them, and the whole at the end. A link counts for nothing and is not followed; a folder that cannot
+// be read is said, and the program ends with 1.
+//
+// `files.folders` comes to a folder before those in it, so the folders on the way to the one it is at are open, each with what is counted so far, at its depth: coming to one at depth d
+// closes all that are at d or deeper, each printed and added to the one above.
+use io
+use next/console
+use next/files
+use next/path
+use os
+use result
+
+// a place has at most 32767 characters on Windows and 4096 bytes on Linux, so no folder is deeper
+DEEP = 32768
+
+fn plus(a ∈ 0..2^62-1, b ∈ 0..2^63-1) (0..2^62-1) { if b >= 2^62 - 1 - a { 2^62 - 1 } else { a + b } }
+
+export fn main() {
+    a = os.Args()
+    root = if len(a) < 2 { "." } else { a[1] }
+    var sum := array { 0 : _ ∈ 0..DEEP - 1 }
+    var name := array { "" : _ ∈ 0..DEEP - 1 }
+    var open := 0
+    var bad := false
+    close = fn(to) {
+        loop more = true invariant 0 <= open && open <= DEEP {
+            open <= to || open < 1 -> ()
+            else -> {
+                open := open - 1
+                ignore(io.print_line(decimal(sum[open]) ++ "\t" ++ name[open]))
+                if open > 0 { sum[open - 1] := plus(sum[open - 1], sum[open]) } else { () }
+                again(true)
+            }
+        }
+    }
+    files.folders(root, fn(p, place, r) {
+        close(if p == "" { 0 } else { len(path.names(p)) })
+        case r {
+            result.'ok(l) -> {
+                if open < DEEP {
+                    name[open] := place
+                    sum[open] := loop i = 0, s = 0 invariant 0 <= s && s <= 2^62 - 1 { i >= len(l.entries) -> s; else -> again(i + 1, plus(s, l.entries[i].size)) }
+                    open := open + 1
+                } else { () }
+            }
+            result.'err(f) -> { console.complain("du: " ++ place ++ ": " ++ files.said(f)); bad := true }
+        }
+    })
+    close(0)
+    if bad { console.finish(1) } else { () }
+}

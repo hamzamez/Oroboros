@@ -1,0 +1,42 @@
+// ls [DIR…]: what is in each folder, and in every folder in it. One line for each entry: its kind (- a file, d a folder, l a link, ? something else), its size in bytes, when it was changed, UTC,
+// and its name; the names in the order of their bytes. A link is told and not followed.
+//
+// The same lines on Go and on Windows, where examples/os/ls.oro is Go's alone. In a page there is no folder, and it is refused there.
+use io
+use next/calendar
+use next/console
+use next/files
+use os
+use result
+
+fn letter(k ∈ files.Kind) (String) { case k { files.'file -> "-"; files.'folder -> "d"; files.'link -> "l"; files.'special -> "?" } }
+
+fn right(s ∈ String, width ∈ 0..100) (String) { loop s = s, k = len(utf8_encode(s)) { k >= width -> s; else -> again(" " ++ s, k + 1) } }
+
+fn when(t ∈ Int) (String) { if calendar.FIRST <= t && t <= calendar.LAST { calendar.text(calendar.of(t)) } else { "                   " } }
+
+fn show(root ∈ String) () {
+    files.folders(root, fn(p, place, r) {
+        if p != "" { ignore(io.print_line("")) } else { () }
+        ignore(io.print_line((if p == "" { root } else { p }) ++ ":"))
+        case r {
+            result.'ok(l) -> {
+                loop i = 0 {
+                    i >= len(l.entries) -> ()
+                    else -> {
+                        e = l.entries[i]
+                        ignore(io.print_line(letter(e.kind) ++ " " ++ right(decimal(e.size), 12) ++ " " ++ when(e.changed) ++ " " ++ e.name))
+                        again(i + 1)
+                    }
+                }
+                if l.unsaid > 0 { console.complain("ls: " ++ place ++ ": " ++ decimal(l.unsaid) ++ " more, whose names cannot be said") } else { () }
+            }
+            result.'err(f) -> console.complain("ls: " ++ place ++ ": " ++ files.said(f))
+        }
+    })
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { show(".") } else { loop i = 1 { i >= len(a) -> (); else -> { show(a[i]); again(i + 1) } } }
+}

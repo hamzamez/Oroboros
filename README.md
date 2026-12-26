@@ -142,7 +142,7 @@ list of functions:
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
 declared by hand, with its preconditions, and checked against the package's source: 9,307 of the
 9,439 names in 171 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
-131 declarations are written by hand and 7,662 drafted from the SDK's headers, each checked
+131 declarations are written by hand and 7,679 drafted from the SDK's headers, each checked
 against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## What is not built yet

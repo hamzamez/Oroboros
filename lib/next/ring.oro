@@ -4,7 +4,7 @@
 //   ring.with(8, fn(waiting) {          room for 8 whole numbers
 //       waiting.put(x)                  where waiting.size() < 8
 //       x = waiting.take()              the first of them, which is then no more in it, where waiting.size() > 0
-//       waiting.nth(k)                  the one k places behind the first
+//       waiting.nth(k)                  the one k places behind the first, where k < waiting.size()
 //   })
 //
 // A put into a full queue is refused by the compiler unless the program asked whether there is room, and what it does where there is
@@ -38,6 +38,9 @@ pub fn take(items ∈ Array(Int), head ∈ Nat inout, n ∈ Nat inout) (x ∈ In
     x
 }
 
+// k, one of the n there are.
+fn one(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k < n ensure r == k { k }
+
 // A queue of its own, room for cap, for as long as use_it runs.
 pub fn with(cap ∈ Nat, use_it) {
     var items := array { 0 : _ ∈ 0..cap - 1 }
@@ -47,7 +50,7 @@ pub fn with(cap ∈ Nat, use_it) {
         put : fn(x) { put(items, head, n, x) },
         take : fn() { take(items, head, n) },
         size : fn() { n },
-        nth : fn(k) { items[at(head, k, cap)] },
+        nth : fn(k) { items[at(head, one(k, n), cap)] },
         ok : fn() { len(items) == cap && 0 <= head && head < cap && 0 <= n && n <= cap }
     })
 }

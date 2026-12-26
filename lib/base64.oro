@@ -133,8 +133,8 @@ pub fn digit(l ∈ Byte, plus ∈ Byte) (Digit) {
 fn written(plus ∈ Byte, slash ∈ Byte) { alloc(array { letter(d, plus, slash) : d ∈ 0..63 }) }
 fn read(plus ∈ Byte, slash ∈ Byte) { alloc(array { if digit(l, plus) == 63 && l != slash { 64 } else { digit(l, plus) } : l ∈ 0..255 }) }
 
-pub fn encode(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(43, 47); encode_by(x, fn(d) { t[d] }) }
-pub fn encode_url(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(45, 95); encode_by(x, fn(d) { t[d] }) }
+pub fn encode(x ∈ Array(Byte)) (r ∈ Array(Byte)) where len(x) <= 2^40 ensure len(r) == (len(x) + 2) / 3 * 4 { t = written(43, 47); encode_by(x, fn(d) { t[d] }) }
+pub fn encode_url(x ∈ Array(Byte)) (r ∈ Array(Byte)) where len(x) <= 2^40 ensure len(r) == (len(x) + 2) / 3 * 4 { t = written(45, 95); encode_by(x, fn(d) { t[d] }) }
 
 // how many of y's bytes are letters before its padding, or -1 where y is no encoding by the alphabet t reads
 fn letters(y ∈ Array(Byte), t ∈ Array(0..64)) (r ∈ Int) where len(t) == 256 ensure -1 <= r && r <= len(y) {

@@ -154,7 +154,7 @@ pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < count(t) && j 
 }
 
 // the column of the first row whose field is name
-pub fn column(t ∈ Table, name ∈ String) (r ∈ Option(Nat)) {
+pub fn column(t ∈ Table, name ∈ String) (r ∈ Option(Nat)) ensure ∀ j ∈ Nat : r == 'some(j) ⇒ 0 < count(t) && j < width(t, 0) {
     if count(t) == 0 { 'none } else {
         loop j = 0 { j >= width(t, 0) -> 'none; text(t, 0, j) == name -> 'some(j); else -> again(j + 1) }
     }

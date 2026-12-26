@@ -4,7 +4,7 @@
 //   heap.with(100, len(jobs), fn(x, y) { jobs[x].rank - jobs[y].rank }, fn(ready) {       room for 100 of the numbers 0..len(jobs) - 1
 //       ready.push(j)          where ready.size() < 100
 //       j = ready.pop()        the least, which is then no more in it, where ready.size() > 0
-//       ready.least()          the least, looked at
+//       ready.least()          the least, looked at, where ready.size() > 0
 //   })
 //
 // IT HOLDS NUMBERS below an m it is given: the places of things in a table, which the order reads, as sort.places sorts by, or keys
@@ -70,11 +70,14 @@ pub fn with(cap ∈ Nat, m ∈ Nat, c, use_it) {
     use_it(record {
         push : fn(x) { push(h, n, x, m, c) },
         pop : fn() { pop(h, n, m, c) },
-        least : fn() { h[0] },
+        least : fn() { h[top(n)] },
         size : fn() { n },
         ok : fn() { ok(h, n, m, c) && len(h) == cap && 0 <= n }
     })
 }
+
+// The place of the first, of n: there is one.
+fn top(n ∈ Nat) (r ∈ Nat) where 0 < n ensure r == 0 { 0 }
 
 // ---- the tree ---------------------------------------------------------------
 

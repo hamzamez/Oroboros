@@ -28,10 +28,14 @@ export fn main() {
                 (ok, ne, ev) = grammar.parse(small, src)
                 if ok == 0 { ignore(io.print_line("wrong")) } else {
                     ignore(io.print_line(loop k = 0, s = "" { k >= ne -> s; else -> again(k + 1, s ++ string_of(48 + ev[2 * k] / 10) ++ string_of(48 + ev[2 * k] % 10) ++ string_of(33 + ev[2 * k + 1] % 90)) }))
-                    (tight, n, out) = grammar.unparse(small, src, ne, ev, "")
-                    ignore(io.print_line(if tight == 1 && utf8_valid(out[0:n]) { utf8_decode(out[0:n]) } else { "refused" }))
-                    (loose, m, out2) = grammar.unparse(small, src, ne, ev, " ")
-                    ignore(io.print_line(if loose == 1 && utf8_valid(out2[0:m]) { utf8_decode(out2[0:m]) } else { "refused" }))
+                    loop spaces = 0 {
+                        spaces > 1 -> ()
+                        else -> {
+                            (done, n, out) = grammar.unparse(small, src, ne, ev, if spaces == 0 { "" } else { " " })
+                            ignore(io.print_line(if done == 1 && utf8_valid(out[0:n]) { utf8_decode(out[0:n]) } else { "refused" }))
+                            again(spaces + 1)
+                        }
+                    }
                 }
             }
             again(i + 1)

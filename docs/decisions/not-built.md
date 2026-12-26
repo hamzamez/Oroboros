@@ -569,3 +569,8 @@ cell are followed as an interval alone ([slotset](../../gauntlet/results/slotset
 - a program that defines `any` cannot write a record's set in a header; `P.n` of a constant record is "not imported" in its own file;
 - **a claim beside an associative law** had not ended after 300 s, and has no limit; through a lemma of plain numbers it takes 0.4 s;
 - `Codec` for `base32law` and `base64law`.
+
+**What a program is given that is no memory** (the raylib binding's wall 19, 2026-12-26, [structgiven](../../gauntlet/results/structgiven-2026-12-26.md)): a C struct answered by value, whose *number* or pointer inside is what the library wants back (raylib's `Texture`, `Sound`, `Image`, `Font`). `ensure r ↦ _` and `where x ↦ _` are of an object, and a struct is its leaves, so the claim is refused today and the binding says nothing.
+By the algebra an owner is a token named by a value, and `k ↦ (w, sound)` (ADR 0292) is one already: what is missing is a token whose name is a record's leaf, `ensure image ↦ _` read as *the image named by these leaves*. The same is COM's, GDI's and a file number's. A research section first ([ownership-research](../ownership-research.md)), then hamza.
+
+**From the book, 2026-12-26** (B84): 389, `main` ending in a value is refused with no line and an empty sort (*main: sum is , but () is required here*); 390, a store that `k ↦ b` forbids is dropped as dead before W19 looks, so a wrong program is accepted, and does no harm; 391, `oro run -orders=N` came to no end twice, with no child process and no processor time, the first run of a file just written on a busy machine, and was not repeated: **its goroutines are wanted** (Ctrl+Break in its console prints them), the start of a program being the one wait with no limit.

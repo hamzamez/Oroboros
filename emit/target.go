@@ -848,6 +848,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.checkHolding(); err != nil {
 		return wrap(err)
 	}
+	if err := tg.checkGivenHasMemory(); err != nil {
+		return wrap(err)
+	}
 	if err := tg.checkImplicit(); err != nil {
 		return wrap(err)
 	}

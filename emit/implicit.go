@@ -135,3 +135,40 @@ func cutLast(s, sep string) (before, after string, ok bool) {
 
 // PlantImplicitAnywhere lets any module say how another's values end (TestHowAKindEndsIsItsModules).
 var PlantImplicitAnywhere bool
+
+// checkGivenHasMemory refuses `ensure r ↦ _` of an answer that is no one object: a C struct answered by value is copied into its leaves where the call returns, a number is itself, and nothing in either is owed back. The claim was
+// taken and nobody kept it: an image never given back was a program accepted (PlantGivenOfAStruct).
+func (tg *Target) checkGivenHasMemory() error {
+	var said []string
+	for n, p := range tg.Prims.All() {
+		for _, j := range p.New {
+			ty := p.Result
+			if j >= 0 && j < len(p.Results) {
+				ty = p.Results[j]
+			}
+			struck := false
+			if j < 0 && p.StructRet { // the struct is in the caller's cell, the last of the call's outs
+				ty = p.Args[len(p.Args)-1]
+			}
+			if core.IsCell(ty) {
+				ty = core.CellElem(ty)
+				struck = tg.Layouts[ty].Fields != nil
+			}
+			if (struck || strings.HasPrefix(ty, "int ") || ty == "bool") && !PlantGivenOfAStruct {
+				what := "a value and no memory"
+				if struck {
+					what = "a C struct answered by value, whose parts are copied where the call returns"
+				}
+				said = append(said, fmt.Sprintf("%s claims that what it answers is given, `ensure r ↦ _`, and %s is %s: nothing would hold the program to giving it back, so the claim is refused and not ignored (ADR 0191)", core.ShowName(n), core.ShowSet(ty), what))
+			}
+		}
+	}
+	if said == nil {
+		return nil
+	}
+	sort.Strings(said)
+	return fmt.Errorf("%s", said[0])
+}
+
+// PlantGivenOfAStruct takes the claim, as it was (TestAStructIsNotGiven).
+var PlantGivenOfAStruct bool

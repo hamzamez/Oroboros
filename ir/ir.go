@@ -253,6 +253,8 @@ type Stmt struct {
 	Answers *Ends
 	// ForClaim is of a load made for a claim of the place alone (reread.go). In memory only.
 	ForClaim bool
+	// Asked is one mark on this statement and on the copy of it in the function as it was with its claims (withClaims), by which what is proven of the one is found on the other. In memory only.
+	Asked *asked
 	// Store is the storage of a table a build, a tabulate or an array makes,
 	// on a target that realizes the allocator by a term (ADR 0092,
 	// ir/storage.go): the value `alloc` answered, one or none. Printed

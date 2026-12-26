@@ -248,19 +248,23 @@ func digitAsked(tg *emit.Target, f *Func, s *Stmt) bool {
 	return x.finite() && !x.lo.lt(ep{}) && !x.within(ep{}, u64Max) && d.within(ei(1), u64Max) && !digitQuotient(tg, f, f.facts, s)
 }
 
-// PlantSizeWithoutClaims asks a size of what is left when the claims are gone (TestASizeIsAClaim).
-var PlantSizeWithoutClaims bool
+// PlantSizeWithoutClaims asks a size of what is left when the claims are gone (TestASizeIsAClaim), and PlantSizeByItsNumber finds the answer by the value's number, which the passes between change (TestASizeIsFoundWhereItWasAsked).
+var PlantSizeWithoutClaims, PlantSizeByItsNumber bool
+
+// asked is a mark two copies of a statement share. was is the value's number when it was made, which only the fault reads.
+type asked struct{ was V }
 
 // withClaims is f as it is before its claims are decided and taken out, for the sizes they say something of; nil where f allocates by no size it computes, or claims nothing.
 //
 // A PROVEN CLAIM IS KNOWN AFTER ITS POINT, and out of the function it is known nowhere: b[a:h]'s own claim says a ≤ h, and a copy's size h − a was asked once it was gone, so a file
-// that owed a ≤ h by its `where` was refused (`next/csv.part`, whose helper for it was taken away on the strength of the question). The values keep their names in f, so an answer is
-// brought back by the name. It is asked only where the intervals and what is left of the text have both failed.
+// that owed a ≤ h by its `where` was refused (`next/csv.part`, whose helper for it was taken away on the strength of the question). It is asked only where the intervals and what is
+// left of the text have both failed. AN ANSWER IS BROUGHT BACK BY THE STATEMENT AND NOT BY THE VALUE'S NUMBER: the passes between number a function again, and six answers of twelve
+// were left behind (`text/expenses`), where one may as well have been given to another difference, which nobody had proven.
 func (f *Func) withClaims() *Func {
 	if PlantSizeWithoutClaims || PlantSizeUnasked {
 		return nil
 	}
-	claims, by, computed := false, map[V]bool{}, map[V]bool{}
+	claims, by := false, map[V]bool{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			switch s := &r.Stmts[i]; s.Op {
@@ -270,21 +274,24 @@ func (f *Func) withClaims() *Func {
 				if len(s.Args) > 0 {
 					by[s.Args[0]] = true
 				}
-			case OSub, OAdd, OMul:
-				if len(s.Res) == 1 {
-					computed[s.Res[0]] = true
-				}
 			}
 		}
 	})
-	if claims {
-		for v := range by {
-			if computed[v] {
-				return f.Clone()
+	if !claims || len(by) == 0 {
+		return nil
+	}
+	marked := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; (s.Op == OSub || s.Op == OAdd || s.Op == OMul) && len(s.Res) == 1 && by[s.Res[0]] {
+				s.Asked, marked = &asked{was: s.Res[0]}, true
 			}
 		}
+	})
+	if !marked {
+		return nil
 	}
-	return nil
+	return f.Clone()
 }
 
 // sizesOfClaims asks of g, f with its claims, what f's tables are allocated by, and says in f what is proven.
@@ -292,11 +299,15 @@ func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int
 	claimTables(tg, g)
 	Decide(tg, g, checked)
 	askAll(tg, g, sig, true)
-	said := map[V]*Stmt{}
+	said, open, byNumber := map[*asked]string{}, map[*asked]bool{}, map[V]string{}
 	g.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Lemma && len(s.Res) == 1 {
-				said[s.Res[0]] = s
+			if s := &r.Stmts[i]; s.Asked != nil {
+				if s.Lemma {
+					said[s.Asked], byNumber[s.Asked.was] = s.Type, s.Type
+				} else { // of a statement copied, each copy
+					open[s.Asked] = true
+				}
 			}
 		}
 	})
@@ -304,11 +315,17 @@ func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if len(s.Res) != 1 || s.Lemma || s.Mode == MWrap || s.Mode == MWrapPair { // one computed modulo the word is another number (Fuse)
+			if len(s.Res) != 1 || s.Lemma || s.Mode == MWrap || s.Mode == MWrapPair || s.Op != OSub && s.Op != OAdd && s.Op != OMul { // one computed modulo the word is another number (Fuse)
 				continue
 			}
-			if by := said[s.Res[0]]; by != nil && by.Op == s.Op && (s.Op == OSub || s.Op == OAdd || s.Op == OMul) {
-				s.Lemma, s.Type = true, by.Type
+			ty, ok := "", false
+			if PlantSizeByItsNumber {
+				ty, ok = byNumber[s.Res[0]]
+			} else if s.Asked != nil && !open[s.Asked] {
+				ty, ok = said[s.Asked]
+			}
+			if ok {
+				s.Lemma, s.Type = true, ty
 				n++
 			}
 		}

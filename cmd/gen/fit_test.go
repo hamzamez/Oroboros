@@ -349,3 +349,24 @@ func TestALongerProgramIsAskedAsAShorterOne(t *testing.T) {
 		t.Errorf("asked one round, thirty sums are to be refused, got %v", err)
 	}
 }
+
+// TestASizeBehindASumIsAsked: twenty-four sums that no word holds are asked first and not proven, and the size of the table after them is asked all the same.
+func TestASizeBehindASumIsAsked(t *testing.T) {
+	planted.Beside(t)
+	src := "export fn f(a ∈ Int, n ∈ 0..2^20) (Int) {\n    x0 = a\n"
+	for k := range 26 {
+		src += fmt.Sprintf("    x%d = x%d + a + %d\n", k+1, k, k)
+	}
+	src += "    lo = n % 3\n    hi = (lo * 7 + 3) % 6\n    l = if lo > hi { 0 } else { len(alloc(array { k : k ∈ 0..2 * hi - lo - lo - 1 })) }\n    x26 + l\n}\n"
+	if _, err := surfaceGen(t, "browser", map[string]string{"p.oro": src}); err != nil {
+		t.Errorf("not asked: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantUnprovenRoundIsTheLast = true
+	defer func() { ir.PlantUnprovenRoundIsTheLast = false }()
+	if _, err := surfaceGen(t, "browser", map[string]string{"p.oro": src}); err == nil || !strings.Contains(err.Error(), "cannot be proven to have a size") {
+		t.Errorf("with a round that proved not all the last, it is to be refused: %v", err)
+	}
+}

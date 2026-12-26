@@ -436,6 +436,40 @@ export fn main() {
 	ir.PlantMapOfTablesUntold = false
 }
 
+// TestASizeIsFoundWhereItWasAsked: what is proven of a table's size in the function with its claims is brought back to the statement it was asked of, where a pass between has numbered the function again (a residue's product); by the number it was refused, or another
+// difference would have had the answer.
+func TestASizeIsFoundWhereItWasAsked(t *testing.T) {
+	const src = `use io
+use os
+use go/bytes
+fn after(b ∈ Array(0..255), at ∈ Nat, n ∈ Nat) (String) where len(b) <= 2^20 && at <= len(b) - n {
+    f = alloc(array { b[at + n + k] : k ∈ 0..len(b) - n - at - 1 })
+    if utf8_valid(f) { utf8_decode(f) } else { "?" }
+}
+export fn main() {
+    k = len(os.Args()) % 3
+    h = ((k + 14695981039346656037) * 1099511628211) mod 2^64
+    io.print_int(h % 7)
+    b = utf8_encode("abcde")[0:5]
+    w = utf8_encode(if len(os.Args()) % 2 == 3 { "x" } else { "bc" })
+    i = bytes.Index(b, w)
+    io.print_line(if i < 0 { "none" } else { after(b, i, len(w)) })
+}
+`
+	got, ok := answeredOn(t, src, "6 de", "go")
+	if !ok {
+		t.Errorf("it answers %q", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantSizeByItsNumber = true
+	defer func() { ir.PlantSizeByItsNumber = false }()
+	if _, ok := answeredOn(t, src, "6 de", "go"); ok {
+		t.Error("brought back by its number it is found all the same")
+	}
+}
+
 // THE SIZE OF AN ALLOCATION IS A CLAIM: what the intervals do not say of it the prover is asked, as it is of an operation's fit.
 func TestASizeIsAClaim(t *testing.T) {
 	const src = `use io

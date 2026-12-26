@@ -15,6 +15,7 @@ import (
 
 // ev evaluates one entry point.
 type ev struct {
+	inOne int        // how many of the target's own definitions the call being made is inside of (oneThing)
 	wrote *core.Term // the last call that may write, as the program says it
 	anew  bool       // a table made here is one a header says is new (made)
 	node  int        // the application being applied, its node in the program's text (factor.go)
@@ -2369,6 +2370,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 	case choice:
 		return e.branch(f.c, func() Val { return e.apply(f.a, as) }, func() Val { return e.apply(f.b, as) })
 	case clo:
+		if e.tg.Orders != nil && e.tg.IsDefinition(f.def) {
+			defer e.oneThing()()
+		}
 		as = e.parts(f, as)
 		if len(f.lam.Params) != len(as) {
 			e.refuse("a function of %d argument(s) is given %d", e.writtenArity(f), len(as))

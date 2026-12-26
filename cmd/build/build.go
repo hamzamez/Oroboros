@@ -33,7 +33,8 @@ type Options struct {
 	IR            string // a file for the IR's text, or the reason to FILE.err; it changes nothing that is built
 	BigRepr       string // `limbs` or `host`, in place of what the target declares
 	Checked, Keep bool
-	Notes         io.Writer // where what the compiler remarks is written, standard error where nil
+	Orders        *emit.Orders // where it is not nil, an order drawn for a program's processes (ir/orders.go), and what is learned of them
+	Notes         io.Writer    // where what the compiler remarks is written, standard error where nil
 }
 
 // Run builds o.Src, and says what was wrong with it.
@@ -110,6 +111,7 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 		}
 		tg.BigRepr = o.BigRepr
 	}
+	tg.Orders = o.Orders
 	if tg.Build == "" && tg.Artifact == "" {
 		return part, fmt.Errorf("target %q declares neither `build \"cmd\"` nor `artifact \"file\"`, so it can "+
 			"emit source but not produce a deliverable; use `oro gen` instead", target)
@@ -180,6 +182,9 @@ func buildOn(whole bool, notes *heldNotes, o Options, emitted func(code string))
 	}
 	if err := leg.SizeRefusal(entry, tg); err != nil {
 		return part, err
+	}
+	if s := o.Orders.Said(); s != "" {
+		fmt.Fprintln(notes, "note: "+s)
 	}
 	// DIVISION BY A POWER OF TWO IS A SHIFT (ir/shift.go, cmd/gen).
 	if shifts := ir.SelectShifts(tg, fA); shifts > 0 {

@@ -551,6 +551,9 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	}
 	as = e.inStructs(name, as)
 	c := &applied{name: name, p: p}
+	if e.tg.Orders != nil && !p.Pure && p.Kind != emit.ProcessKind {
+		e.oneThing()()
+	}
 	vs := e.hostArgs(c, as)
 	if e.cur.closed {
 		return nil

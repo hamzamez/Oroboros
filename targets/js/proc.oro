@@ -32,3 +32,9 @@ module `proc/outside` {
     pub fn wait(d ∈ Door) () { host stmt "await new Promise((go) => { ${d}.bell = go; })" }
     pub fn until(d ∈ Door, us ∈ 0..2^53-1) () { host stmt "await new Promise((go) => { ${d}.bell = go; setTimeout(go, Math.min(Math.ceil(${us} / 1000), 2147483647)); })" }
 }
+
+// Which of a program's orders it is run in (ir/orders.go): the seed ORO_ORDER says, −1 where it says none. A page has no environment, and is run in the order it was built with.
+module `proc/order` {
+    use js
+    pub fn seed() (-1..2^31-3) { host expr "((n) => Number.isInteger(n) && 0 <= n && n < 2147483646 ? n : -1)(parseInt(globalThis.process?.env?.ORO_ORDER ?? \"-1\", 10))" }
+}

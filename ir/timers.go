@@ -59,17 +59,28 @@ func (w *world) falls() {
 		w.either(again, nil, func() []V { w.vec("put", word, w.asked, one, taken); return nil }, func() []V { w.vec("put", word, w.asked, one, zero); return nil })
 		return []V{again}
 	})[0]
-	w.either(idle, nil, func() []V { return nil }, func() []V {
-		w.loop(nil, func([]V) {
-			now := w.call("proc/clock.micros")
-			w.due(now)
-			w.branch(w.op(OGt, w.vec("size", word, w.next[word]), zero), func() { w.breaks() }, func() {
-				w.call("proc/clock.pause", w.op(OSub, w.timerPart(zero, 0), now)) // there is one, nothing having been sent, and the first is after now
-				w.continues()
-			})
+	w.either(idle, nil, func() []V { return nil }, func() []V { w.waits(zero); return nil })
+}
+
+// waits is until more than n words of messages are on their way, there being one for later.
+func (w *world) waits(n V) {
+	zero := w.zero(word)
+	w.loop(nil, func([]V) {
+		now := w.call("proc/clock.micros")
+		w.due(now)
+		w.branch(w.op(OGt, w.onWay(), n), func() { w.breaks() }, func() {
+			w.call("proc/clock.pause", w.op(OSub, w.timerPart(zero, 0), now)) // there is one, nothing having been sent, and the first is after now
+			w.continues()
 		})
-		return nil
 	})
+}
+
+// onWay is how much is on its way: the words of the next turn's messages, or how many may be drawn.
+func (w *world) onWay() V {
+	if w.drawn != nil {
+		return w.vec("size", word, w.drawn.ways)
+	}
+	return w.vec("size", word, w.next[word])
 }
 
 // due sends those whose time is not after now.
@@ -78,7 +89,11 @@ func (w *world) due(now V) {
 	w.loop(nil, func([]V) {
 		w.branch(w.op(OEq, w.vec("size", word, w.timers), zero), func() { w.breaks() }, func() {
 			w.branch(w.op(OGt, w.timerPart(zero, 0), now), func() { w.breaks() }, func() {
-				w.sentNow(w.timerPart(zero, 2))
+				if n := w.timerPart(zero, 2); w.drawn != nil {
+					w.push(word, w.drawn.ways, n) // in order with none
+				} else {
+					w.sentNow(n)
+				}
 				w.soonest()
 				w.continues()
 			})

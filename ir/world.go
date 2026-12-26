@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"math/big"
@@ -19,10 +20,13 @@ type Processes struct {
 	Pick  func(n int) int // which of n things that can happen does
 	Say   func(name string, args []*big.Int)
 	Limit int // the things that may happen
+	// Met, where it is not nil, is asked before each choice whether the world as it is has been met: then the run ends with ErrMet, what can come of it being known
+	Met func(world string) bool
 
-	procs []*process
-	links []link
-	watch []watched
+	procs   []*process
+	links   []link
+	watch   []watched
+	telling bool
 }
 
 // link is what from has sent to and it has not been given.
@@ -46,11 +50,8 @@ func (a sent) before(b sent) bool {
 	return a.by >= 0 && b.by >= 0 && !PlantCauseForgotten && a.was[a.by] <= b.was[a.by] && a.was[a.by] > 0
 }
 
-// tells is a message of p's, one thing more that p has done.
-func (p *process) tells(m []cval) sent {
-	p.knows[p.id]++
-	return sent{m, p.id, maps.Clone(p.knows)}
-}
+// tells is a message of p's, sent by the last thing it has done.
+func (p *process) tells(m []cval) sent { return sent{m, p.id, maps.Clone(p.knows)} }
 
 type watched struct {
 	of, who int
@@ -62,8 +63,9 @@ type process struct {
 	w       *Processes
 	id      int
 	waiting []sent
-	knows   map[int]int // how much of what each process has sent is before what it does next
-	seen    int         // the waiting ones its `receive` has looked at and left
+	past    strings.Builder // what it was begun with, each thing it has done with another and what it was sent: all that it is a function of
+	knows   map[int]int     // how much of what each process has sent is before what it does next
+	seen    int             // the waiting ones its `receive` has looked at and left
 	wants   bool
 	go_     chan bool // true: go on; false: the world has ended
 	did     chan bool // false: it has ended
@@ -113,6 +115,9 @@ func (w *Processes) Run() error {
 		if len(can) == 0 {
 			return errNothing
 		}
+		if w.Met != nil && w.Met(w.state()) {
+			return ErrMet
+		}
 		if err := can[w.Pick(len(can))](); err != nil {
 			return err
 		}
@@ -133,14 +138,65 @@ func (w *Processes) first(i int) bool {
 	return true
 }
 
-// Arrivals is how many messages may arrive next: they are the last of what a chooser chooses among.
+// Arrivals is how many messages may arrive next: they are the last of what a chooser chooses among, but where it is asked which of those a death tells is told first.
 func (w *Processes) Arrivals() (n int) {
+	if w.telling {
+		return 0
+	}
 	for i := range w.links {
 		if len(w.links[i].sent) > 0 && w.first(i) {
 			n++
 		}
 	}
 	return n
+}
+
+// ErrMet is a run ended where Met said so.
+var ErrMet = errors.New("this world was met before")
+
+// state is the world, written: of each process all that it is a function of, and what waits and is on its way.
+func (w *Processes) state() string {
+	var b strings.Builder
+	for _, p := range w.procs {
+		fmt.Fprintf(&b, "%v %v %v %d %s", p.did != nil, p.err, p.wants, p.seen, p.past.String())
+		for _, s := range p.waiting {
+			b.WriteString(s.String())
+		}
+		fmt.Fprintf(&b, "%v\n", p.knows)
+	}
+	for _, l := range w.links {
+		if len(l.sent) > 0 {
+			fmt.Fprintf(&b, "%d>%d", l.from, l.to)
+			for _, s := range l.sent {
+				b.WriteString(s.String())
+			}
+		}
+	}
+	for _, x := range w.watch {
+		fmt.Fprintf(&b, "|%d %d", x.of, x.who)
+		writeVals(&b, x.say[0])
+		writeVals(&b, x.say[1])
+	}
+	return b.String()
+}
+
+func (s sent) String() string {
+	var b strings.Builder
+	writeVals(&b, s.m)
+	fmt.Fprintf(&b, "%d%v", s.by, s.was)
+	return b.String()
+}
+
+func writeVals(b *strings.Builder, vs []cval) {
+	b.WriteByte('(')
+	for _, v := range vs {
+		if v.tab {
+			fmt.Fprint(b, v.arr, " ")
+		} else {
+			fmt.Fprint(b, v.i, v.b, " ")
+		}
+	}
+	b.WriteByte(')')
 }
 
 // errNothing is a world in which nothing can happen, main waiting.
@@ -156,10 +212,22 @@ func (w *Processes) step(p *process) error {
 	if _, own := p.err.(Abandoned); p.err != nil && !own {
 		return p.err // the run's own failure, no crash of the program's
 	}
+	var told []watched
 	for _, x := range w.watch {
 		if x.of == p.id {
-			w.send(p, x.who, x.say[p.how()])
+			told = append(told, x)
 		}
+	}
+	p.knows[p.id]++     // its end is one step, which sends them all: whatever comes of one is after each (ADR 0293)
+	for len(told) > 0 { // a set's: of two told by one death neither is first
+		i := 0
+		if len(told) > 1 {
+			w.telling = true
+			i = w.Pick(len(told))
+			w.telling = false
+		}
+		w.sends(p, told[i].who, told[i].say[p.how()])
+		told = append(told[:i:i], told[i+1:]...)
 	}
 	return nil
 }
@@ -173,6 +241,13 @@ func (p *process) how() int {
 }
 
 func (w *Processes) send(by *process, to int, m []cval) {
+	if w.procs[to].did != nil {
+		by.knows[by.id]++
+		w.sends(by, to, m)
+	}
+}
+
+func (w *Processes) sends(by *process, to int, m []cval) {
 	if w.procs[to].did == nil {
 		return
 	}
@@ -190,6 +265,7 @@ func (w *Processes) begin(name string, args []cval) int {
 	f := w.Funcs[name]
 	p := &process{w: w, id: len(w.procs), go_: make(chan bool), did: make(chan bool), knows: map[int]int{}}
 	w.procs = append(w.procs, p)
+	p.saw(name, args...)
 	did := p.did
 	go func() {
 		defer func() {
@@ -208,7 +284,11 @@ func (w *Processes) begin(name string, args []cval) int {
 		}
 		in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, world: p, quiet: true, budget: 1 << 30}
 		in.host = func(n string, args []cval) ([]cval, bool) {
-			return says(w.Say, n, args)
+			out, ok := says(w.Say, n, args)
+			if ok && !PlantOutsideWithNext {
+				p.happens() // another may do something on the outside before this one does its next
+			}
+			return out, ok
 		}
 		for i, v := range f.Params {
 			in.bind(v, args[i])
@@ -217,6 +297,9 @@ func (w *Processes) begin(name string, args []cval) int {
 	}()
 	return p.id
 }
+
+// PlantOutsideWithNext has a process do what it does on the outside and what follows as one thing, as before (TestAnOrderDrawnIsOneTheMeaningAllows).
+var PlantOutsideWithNext bool
 
 // says is a host's operation as a run has it: said, and answered by 0.
 func says(say func(string, []*big.Int), n string, args []cval) ([]cval, bool) {
@@ -236,7 +319,12 @@ func says(say func(string, []*big.Int), n string, args []cval) ([]cval, bool) {
 }
 
 // RunOne runs the one function a program of processes is made into (schedule.go), the tables that grow by their laws: T*'s, targets/go/proc.oro's.
-func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) (err error) {
+func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) error {
+	return RunOneFrom(f, budget, -1, say)
+}
+
+// RunOneFrom is RunOne in the order drawn from seed, where the function was made to draw one (orders.go), below 0 the one it was made with.
+func RunOneFrom(f *Func, budget int, seed int64, say func(name string, args []*big.Int)) (err error) {
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
@@ -251,6 +339,8 @@ func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) (err er
 	var clock int64 // one that goes on by what is waited, and by nothing else, so two times asked for may be one
 	in.host = func(n string, args []cval) ([]cval, bool) {
 		switch n {
+		case "proc/order.seed":
+			return []cval{intv(seed)}, true
 		case "proc/clock.micros":
 			return []cval{intv(clock)}, true
 		case "proc/clock.pause":
@@ -298,6 +388,14 @@ func RunOne(f *Func, budget int, say func(name string, args []*big.Int)) (err er
 	return nil
 }
 
+// saw keeps what p is a function of, where it is asked whether a world was met.
+func (p *process) saw(what string, vs ...cval) {
+	if p.w.Met != nil {
+		p.past.WriteString(what)
+		writeVals(&p.past, vs)
+	}
+}
+
 // awaits stops p until the world has it go on.
 func (p *process) awaits() {
 	if !<-p.go_ {
@@ -307,6 +405,7 @@ func (p *process) awaits() {
 
 // happens has the world choose again, p having done something.
 func (p *process) happens() {
+	p.saw(".")
 	p.did <- true
 	p.awaits()
 }
@@ -325,6 +424,7 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 		q := p.w.begin(of, args)
 		maps.Copy(p.w.procs[q].knows, p.knows) // what its starter did is before all it does
 		in.bind(s.Res[0], intv(int64(q)))
+		p.saw("", intv(int64(q)))
 		p.happens()
 	case core.SendName:
 		p.w.send(p, int(args[0].i.Int64()), args[1:])
@@ -343,6 +443,8 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 			p.w.links = append(p.w.links, link{-1 - len(p.w.links), to, []sent{{m: args[1 : len(args)-1], by: -1}}})
 		}
 		p.happens()
+	case core.YieldName:
+		p.happens()
 	case core.PassName:
 		panic(passed{})
 	case core.ReceiveName:
@@ -352,6 +454,7 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 			p.happens()
 			p.wants = false
 			m := p.waiting[p.seen]
+			p.saw("", m.m...)
 			for k, v := range s.Res {
 				in.bind(v, m.m[k])
 			}

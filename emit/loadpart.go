@@ -172,7 +172,7 @@ type fileAt struct {
 var fragmentTexts sync.Map
 
 // compilerMentions are the modules of a target that the compiler itself asks for by name, whatever the program says: each string of its source that has one's path (TestWhatTheCompilerNamesIsInEveryPart).
-var compilerMentions = []string{"big/limb", "big/limb/host", "big/nat", "dbl/e", "llvm/isa", "llvm/os", "llvm/str", "proc/clock", "proc/outside", "proc/vec"}
+var compilerMentions = []string{"big/limb", "big/limb/host", "big/nat", "dbl/e", "llvm/isa", "llvm/os", "llvm/str", "proc/clock", "proc/order", "proc/outside", "proc/vec"}
 
 // PlantCompilerUnread leaves out what only the compiler names (TestWhatTheCompilerNamesIsInEveryPart).
 var PlantCompilerUnread bool

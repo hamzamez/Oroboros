@@ -44,6 +44,13 @@ const (
 
 // Schedule makes the program whose processes' functions are fs, by their names, the one function of main. Each is IR_P.
 func Schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) {
+	if tg.Orders != nil {
+		return drawnOrder(tg, fs, main)
+	}
+	return schedule(tg, fs, main)
+}
+
+func schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) {
 	m := fs[main]
 	if m == nil {
 		return nil, fmt.Errorf("no function %s", core.ShowName(main))
@@ -52,7 +59,10 @@ func Schedule(tg *emit.Target, fs map[string]*Func, main string) (*Func, error) 
 	out.Types, out.Params, out.Body, out.facts, out.final = nil, nil, nil, nil, true
 	out.last, out.bodies, out.Long, out.same = nil, nil, nil, nil
 	c := &cutter{f: &out, main: main, jumps: map[*Region]*jump{}, ren: names{}, again: map[V]Stmt{}}
-	w := &world{tg: tg, c: c, f: &out, units: map[string]*procUnit{}, ctor: map[string]int{}, spots: map[string][]spot{}, rows: map[string]int{}, msgs: map[string]int{}, live: map[V]bool{}, outside: map[V]bool{}, goSlots: map[string]int{}}
+	w := &world{tg: tg, c: c, f: &out, units: map[string]*procUnit{}, ctor: map[string]int{}, spots: map[string][]spot{}, rows: map[string]int{}, msgs: map[string]int{}, msgHead: msgHead, live: map[V]bool{}, outside: map[V]bool{}, goSlots: map[string]int{}}
+	if tg.Orders != nil {
+		w.drawn, w.msgHead = &drawn{}, msgOrders
+	}
 	if err := w.gather(fs, main); err != nil {
 		return nil, err
 	}
@@ -89,6 +99,7 @@ type world struct {
 	classes []string       // the words' first
 	rows    map[string]int // a row's places of a class, the row's head among the words'
 	msgs    map[string]int // a message's
+	msgHead int            // the words of a message before its parts
 	goSlots map[string]int // the loop's variables of a class, for a piece gone to
 	live    map[V]bool     // the buffers and maps still written
 	ctor    map[string]int // a constructor's number in the program
@@ -101,6 +112,8 @@ type world struct {
 	next map[string]V
 	free V
 	cons map[string]V
+
+	drawn *drawn // of a program run in an order drawn (orders.go), nil otherwise
 
 	saves, watches bool       // a process may leave a message; one is watched
 	delays         bool       // a message is sent for later
@@ -195,6 +208,9 @@ const TakenOut = "proc/vec.take#"
 // A MESSAGE THAT REACHES NOBODY ENDS WHAT IT HOLDS (docs/ownership-research.md §6, step 4): one sent to a process that has ended, one its process left and never took, and of the two told of an end the other. The rest is each
 // process's own, whose function gives a text to a message, is given one by it, and ends it (modes.go), before its processes are made one function: a row holds what they hold as a register does.
 func (w *world) drop(q map[string]V, i V) {
+	if w.drawn != nil {
+		w.unpast(past{q[word], w.plus(w.offset(i, w.msgs[word]), msgPast)})
+	}
 	held := map[string][]V{}
 	for _, cl := range w.classes {
 		if !w.owns(cl) || PlantDroppedKept {
@@ -252,7 +268,7 @@ var PlantDroppedKept bool
 
 // dropLeft does so of a chain of those left, from the one numbered first, 0 being none.
 func (w *world) dropLeft(first V) {
-	if !slices.ContainsFunc(w.classes, w.owns) {
+	if !slices.ContainsFunc(w.classes, w.owns) && w.drawn == nil {
 		return
 	}
 	zero := w.zero(word)
@@ -323,6 +339,7 @@ func (w *world) gather(fs map[string]*Func, main string) error {
 		u := &procUnit{name: n, f: g}
 		w.units[n], w.order = u, append(w.order, u)
 		w.c.unit(u)
+		u.passes = u.passes || w.drawn != nil // what comes to one that is stopped at a `yield` waits
 		if w.c.err != nil {
 			return w.c.err
 		}
@@ -369,7 +386,10 @@ func (w *world) measure() {
 	if w.watches {
 		w.head = rowHand + 1
 	}
-	w.rows[word], w.msgs[word] = w.head, msgHead
+	if w.drawn != nil {
+		w.drawn.row, w.head = int64(w.head), w.head+1
+	}
+	w.rows[word], w.msgs[word] = w.head, w.msgHead
 	have := func(cl string) {
 		if !seen[cl] {
 			seen[cl] = true
@@ -440,7 +460,7 @@ func (w *world) placed(k emit.Ctor, types []string, have func(string)) {
 		return
 	}
 	w.ctor[key] = len(w.ctor) + 1
-	n := map[string]int{word: msgHead}
+	n := map[string]int{word: w.msgHead}
 	for _, i := range k.Took {
 		cl := w.class(types[i])
 		have(cl)
@@ -636,7 +656,7 @@ func (w *world) write(m *Func) error {
 		}
 	}
 	w.free = w.vec("empty", word)
-	if w.saves || w.watches || w.delays {
+	if w.saves || w.watches || w.delays || w.drawn != nil {
 		w.left = map[string]V{}
 		for _, cl := range w.classes {
 			if w.msgs[cl] > 0 {
@@ -655,6 +675,9 @@ func (w *world) write(m *Func) error {
 	}
 	if w.open {
 		w.opens()
+	}
+	if w.drawn != nil {
+		w.beginsDrawn()
 	}
 	mu := w.units[w.c.main]
 	w.f.Params = mu.f.Params
@@ -848,7 +871,9 @@ func (w *world) take(st *doing) {
 		done = over()
 	}
 	w.branch(done, func() { // the turn is over
-		if w.open {
+		if w.drawn != nil {
+			w.draws()
+		} else if w.open {
 			w.hears()
 		} else if w.delays {
 			w.falls()
@@ -917,6 +942,9 @@ func (w *world) take(st *doing) {
 				}
 				if e.kind == receives {
 					w.message(u, b)
+				} else if w.drawn != nil { // it waits for nothing: what comes meanwhile is left
+					w.branch(w.op(OEq, w.vec("at", word, u.src[word], w.plus(b, msgCtor)), w.zero(word)), func() { w.piece(u.arm()) }, func() { w.leaves(u.arm()) })
+					return
 				}
 				w.piece(u)
 			})
@@ -1199,16 +1227,20 @@ func (w *world) stmt(t *doing, s Stmt, to func(V) V) {
 	}
 	switch name {
 	case core.StartName:
+		w.learns(t)
 		t.is[s.Res[0]] = w.start(w.units[of], args)
+		w.inherits(t, t.is[s.Res[0]])
 		return
 	case core.SendName:
 		if w.out {
 			w.sendIn(w.tg.Prims.At(s.Name), args)
 			return
 		}
-		w.send(w.tg.Prims.At(s.Name), args)
+		w.learns(t)
+		w.send(t, w.tg.Prims.At(s.Name), args)
 		return
 	case core.WatchName:
+		w.learns(t)
 		w.watched(t, w.tg.Prims.At(s.Name), args)
 		return
 	case core.AfterName:
@@ -1267,8 +1299,9 @@ func (w *world) inner(t *doing, r *Region, to func(V) V) {
 }
 
 // send puts a message at the end of what is sent this turn.
-func (w *world) send(p emit.Prim, args []V) {
-	w.asMessage(p, args[0], args[1:], func(vs map[string][]V) { w.post(vs) })
+func (w *world) send(t *doing, p emit.Prim, args []V) {
+	from := w.pastOf(t)
+	w.asMessage(p, args[0], args[1:], func(vs map[string][]V) { w.sentBy(from, vs) })
 }
 
 // asMessage gives f a message's places, each class's in order: which constructor it is is known where it was written, most often, and is asked where not.
@@ -1277,6 +1310,9 @@ func (w *world) asMessage(p emit.Prim, whom V, parts []V, f func(map[string][]V)
 	of := func(k emit.Ctor) {
 		key := w.ctorKey(k, types)
 		vs := map[string][]V{word: {whom, w.num(int64(w.ctor[key]))}}
+		for len(vs[word]) < w.msgHead {
+			vs[word] = append(vs[word], w.zero(word))
+		}
 		for j, i := range k.Took {
 			vs[w.spots[key][j].class] = append(vs[w.spots[key][j].class], parts[i])
 		}
@@ -1451,11 +1487,13 @@ func (w *world) watched(t *doing, p emit.Prim, args []V) {
 		found := w.add(loop)
 		_ = types
 		w.either(w.op(OEq, found, zero), nil, func() []V {
-			w.asMessage(p, t.name, fin, w.post)
+			from := w.pastOfDead(a)
+			w.asMessage(p, t.name, fin, func(vs map[string][]V) { w.sentBy(from, vs) })
 			w.asMessage(p, t.name, bad, w.dropAll)
 			return nil
 		}, func() []V {
-			w.asMessage(p, t.name, bad, w.post)
+			from := w.pastOfDead(a)
+			w.asMessage(p, t.name, bad, func(vs map[string][]V) { w.sentBy(from, vs) })
 			w.asMessage(p, t.name, fin, w.dropAll)
 			return nil
 		})
@@ -1533,7 +1571,11 @@ func (w *world) tells(b V, crashed bool) {
 				vs[cl] = append(vs[cl], w.vec("at", cl, w.left[cl], w.plus(w.offset(say, w.msgs[cl]), int64(j))))
 			}
 		}
-		w.post(vs)
+		if w.drawn != nil {
+			w.told(vs)
+		} else {
+			w.post(vs)
+		}
 		w.vec("put", word, w.links, bad, w.vec("at", word, w.loose, zero))
 		w.vec("put", word, w.loose, zero, i)
 		w.r.T, w.r.Args = TContinue, []V{next}
@@ -1589,6 +1631,10 @@ func (w *world) set(u *procUnit, row V, args []V) V {
 			w.vec("put", w.classOf(p), w.rowV[w.classOf(p)], w.place(t, p), args[i])
 		}
 	}
+	if w.drawn != nil {
+		w.goesOn(name)
+		return name
+	}
 	w.post(map[string][]V{word: {name}})
 	return name
 }
@@ -1599,6 +1645,9 @@ func (w *world) jump(t *doing, j *jump, to func(V) V) {
 			return to(a)
 		}
 		return to(v)
+	}
+	if j.how != passes {
+		w.learns(t)
 	}
 	switch j.how {
 	case ends, crashes:
@@ -1630,6 +1679,11 @@ func (w *world) jump(t *doing, j *jump, to func(V) V) {
 		}
 		if j.to != t.e {
 			w.vec("put", word, w.rowV[word], w.plus(w.at(t, word), rowAt), w.num(int64(j.to.code)))
+		}
+		if j.to.kind == offered {
+			w.goesOn(t.name)
+			w.goOn(t)
+			return
 		}
 		w.stopped(t)
 	case goTo:
@@ -1682,6 +1736,7 @@ func (w *world) dies(t *doing, crashed bool) {
 			w.push(word, w.crashed, t.name)
 		}
 	}
+	w.buried(t, b)
 	// A NAME IS NEVER GIVEN TWICE: a row whose names are all given, 2^32 processes after one another on Go and 2^27 in the browser, is no one's again, −1 being no name.
 	w.either(w.op(OGt, t.name, w.num(w.lastName())), nil, func() []V { w.vec("put", word, w.rowV[word], b, w.num(-1)); return nil }, func() []V {
 		if !PlantNamesRepeat {

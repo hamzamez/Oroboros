@@ -24,6 +24,7 @@ import (
 	"github.com/hamzamez/oroboros/cmd/build"
 	"github.com/hamzamez/oroboros/cmd/gen"
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/library"
@@ -41,7 +42,8 @@ var commands []*command
 func init() {
 	commands = []*command{
 		{name: "run", args: "FILE [ARGUMENT…]", about: "build a program and run it", run: runCmd,
-			more: "The words after FILE are the program's, and so is everything after `--`. It ends as the program ends.\nA program for the browser is run by Node, and one for the JVM by java."},
+			more: "The words after FILE are the program's, and so is everything after `--`. It ends as the program ends.\nA program for the browser is run by Node, and one for the JVM by java.\n" +
+				"A program that starts processes may have several orders, and is always run in the same one: -order and -orders are how the others are met."},
 		{name: "build", args: "FILE", about: "build a program", run: buildCmd,
 			more: "The artifact is named for the source where -o says nothing."},
 		{name: "gen", args: "FILE", about: "print the host's source a program compiles to", run: genCmd,
@@ -178,6 +180,8 @@ type flags struct {
 
 	target, out, lib, root, layers       string
 	checked, verbose, keep, steps, terms bool
+	order                                int64
+	orders                               int
 	name, pkg                            string
 	ir, claims, runtime, bigRepr, prof   string
 }
@@ -207,8 +211,12 @@ func newFlags(command string) *flags {
 	if command != "stage" && command != "check" {
 		s.BoolVar(&f.checked, "checked", false, "an integer operation that cannot be proven inside the machine's word stops the program, where it leaves it")
 	}
+	if command == "run" || command == "build" {
+		s.Int64Var(&f.order, "order", 0, "take the messages of the program's processes in the order drawn from `SEED`, one that the program may have")
+	}
 	switch command {
 	case "run":
+		s.IntVar(&f.orders, "orders", 0, "run the program in `N` orders, and say whether two of them give two answers")
 		s.BoolVar(&f.verbose, "v", false, "say what the compiler remarks")
 	case "build":
 		s.BoolVar(&f.keep, "keep", false, "keep the host's source, and say where it is")
@@ -332,7 +340,14 @@ func stem(src string) string { return strings.TrimSuffix(filepath.Base(src), ".o
 
 func (f *flags) buildOptions(src, out string) (build.Options, error) {
 	targets, path, err := f.folders()
-	return build.Options{Targets: targets, Path: path, Src: src, Target: f.target, Out: out, IR: f.ir, BigRepr: f.bigRepr, Checked: f.checked, Keep: f.keep}, err
+	o := build.Options{Targets: targets, Path: path, Src: src, Target: f.target, Out: out, IR: f.ir, BigRepr: f.bigRepr, Checked: f.checked, Keep: f.keep}
+	if err == nil && f.said("order") {
+		if f.order < 0 || f.order > emit.LastSeed {
+			return o, &usageError{fmt.Sprintf("-order=%d: a seed is from 0 to %d", f.order, emit.LastSeed)}
+		}
+		o.Orders = &emit.Orders{Seed: f.order}
+	}
+	return o, err
 }
 
 func buildCmd(c *command, args []string) error {

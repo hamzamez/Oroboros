@@ -916,7 +916,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 		return nil, nil, nil, "", err
 	}
 	var legA map[string]*ir.Legality
-	if b, _ := tg.ResolveBackend(); Factor && p.blocks && b == "llvm" && !p.normal {
+	if b, _ := tg.ResolveBackend(); Factor && p.blocks && b == "llvm" && !p.normal && tg.Orders == nil { // a process is stopped in the middle of no function
 		if legA, err = p.factor([][2]string{{entry, "oro-main"}}, sigs, checked); err != nil {
 			return nil, nil, nil, "", err
 		}
@@ -975,6 +975,9 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how
 			return nil, nil, nil, "", err
 		}
 		us = append(us, Unit{Name: f.Name, Local: q, def: q, Func: f})
+	}
+	if tg.Orders != nil && !slices.ContainsFunc(us, func(u Unit) bool { return ir.HasProcesses(u.Func) }) {
+		ir.Unyielded(f)
 	}
 	if slices.ContainsFunc(us, func(u Unit) bool { return ir.HasProcesses(u.Func) }) {
 		if us, err = scheduled(tg, "main", us); err != nil {

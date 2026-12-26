@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 954 planted faults, registered so that a memo can key on the active ones.
+// 960 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -95,6 +95,7 @@ func init() {
 		"PlantCarrierUnfollowed":            &PlantCarrierUnfollowed,
 		"PlantCaseOfCaseOutlined":           &PlantCaseOfCaseOutlined,
 		"PlantCauseForgotten":               &PlantCauseForgotten,
+		"PlantCauseOvertaken":               &PlantCauseOvertaken,
 		"PlantCellCountedHalf":              &PlantCellCountedHalf,
 		"PlantCellReadOfOldSet":             &PlantCellReadOfOldSet,
 		"PlantCellReadUnjoined":             &PlantCellReadUnjoined,
@@ -174,6 +175,7 @@ func init() {
 		"PlantDeadComputed":                 &PlantDeadComputed,
 		"PlantDeadTableHoldsNothing":        &PlantDeadTableHoldsNothing,
 		"PlantDeadWatchersKept":             &PlantDeadWatchersKept,
+		"PlantDeathToldEarly":               &PlantDeathToldEarly,
 		"PlantDecidedFault":                 &PlantDecidedFault,
 		"PlantDecimalAlwaysBig":             &PlantDecimalAlwaysBig,
 		"PlantDecimalAtDoubleRounded":       &PlantDecimalAtDoubleRounded,
@@ -228,6 +230,7 @@ func init() {
 		"PlantEndFollowed":                  &PlantEndFollowed,
 		"PlantEndForgotten":                 &PlantEndForgotten,
 		"PlantEndInFull":                    &PlantEndInFull,
+		"PlantEndInSteps":                   &PlantEndInSteps,
 		"PlantEndReadsNothing":              &PlantEndReadsNothing,
 		"PlantEndedAbsurd":                  &PlantEndedAbsurd,
 		"PlantEndedUnsaid":                  &PlantEndedUnsaid,
@@ -504,6 +507,7 @@ func init() {
 		"PlantNegationUnheld":               &PlantNegationUnheld,
 		"PlantNegationUnspelled":            &PlantNegationUnspelled,
 		"PlantNeverIsTop":                   &PlantNeverIsTop,
+		"PlantNeverStopped":                 &PlantNeverStopped,
 		"PlantNewStoreUnprinted":            &PlantNewStoreUnprinted,
 		"PlantNewUnreleased":                &PlantNewUnreleased,
 		"PlantNextRoundUnread":              &PlantNextRoundUnread,
@@ -564,6 +568,7 @@ func init() {
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
 		"PlantOutlivedUnshared":             &PlantOutlivedUnshared,
 		"PlantOutsideSends":                 &PlantOutsideSends,
+		"PlantOutsideWithNext":              &PlantOutsideWithNext,
 		"PlantOverIgnored":                  &PlantOverIgnored,
 		"PlantOverflowEndsTheProof":         &PlantOverflowEndsTheProof,
 		"PlantOverwrittenKept":              &PlantOverwrittenKept,
@@ -744,6 +749,7 @@ func init() {
 		"PlantSegmentCopyKept":              &PlantSegmentCopyKept,
 		"PlantSegmentForwardOnly":           &PlantSegmentForwardOnly,
 		"PlantSegmentTablesOff":             &PlantSegmentTablesOff,
+		"PlantSenderUnordered":              &PlantSenderUnordered,
 		"PlantSentUnshared":                 &PlantSentUnshared,
 		"PlantSetValueUnchecked":            &PlantSetValueUnchecked,
 		"PlantShapeOneClassOff":             &PlantShapeOneClassOff,

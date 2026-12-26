@@ -108,7 +108,7 @@ A **crash** is an `abandon`, a check that fails under `-checked`, or something t
 What follows of it, and a program may rest on:
 1. **Between two processes the order is kept**: ℒ(p, q) is a list.
 2. **A message does not overtake what caused it** ([0293](../decisions/0293-a-message-does-not-overtake-what-caused-it.md)). a → b where they are steps of one process and a is before b, or a sends what b receives, and through any chain of these; of two messages to q, the one whose sending is before the other's by → arrives first. Of two senders neither of which wrote because of the other, nothing is said; nor of a message for later or from outside, which no process sends.
-3. **A death told comes after all the dead one sent**, being at the end of the same list; and so does what was sent because of it.
+3. **A death told comes after all the dead one sent**, being at the end of the same list; and so does what was sent because of it. All that it tells is sent by one step, the *end*: none of it is before another, and what comes of telling one arrives after what it tells another ([0293](../decisions/0293-a-message-does-not-overtake-what-caused-it.md)). So who began a worker again and whoever hears of the new one hear first that the old one died.
 4. **A message is lost only by the death of who would take it.**
 5. **A death touches no one else**: only p leaves 𝒫.
 6. **A process alone is a program alone.** What it holds no other reads or writes, so its steps are those of a sequential program whose messages are inputs.
@@ -132,6 +132,10 @@ The meaning is one, and **a target's run is one of §4's**. The language promise
 So `start`, `send`, `receive`, `watch`, `self` and `Address` are Tier 1. A target's own, Go's `go f()`, a channel, `select`, a browser's `Worker`, are its layer's names, with its meaning, and no part of this.
 
 **How it is held is no part of the meaning** (0270 item 4): how long the waiting list may be, which thread takes a step, whether a table in a message is moved, copied or counted.
+
+**A program may be run in another of its runs** ([0301](../decisions/0301-several-processors-give-one-processors-run.md) item 4, `ir/orders.go`), on Go, the browser and windows. `oro run -order=SEED` takes the one drawn from the seed, the same for a seed on each target; `oro run -orders=N` takes those of seeds 1 to N, says whether two gave two answers, with a seed for each answer and the first line where two differ, and ends with status 1 where they did. `oro build -order=SEED` makes a program that does so, and the variable `ORO_ORDER` of its environment says another seed. Without the flag nothing of this is in what is built.
+What is drawn is each choice §4 leaves: which *arrive* comes next, of those it allows, and which process goes on. A process is stopped before each thing it does on the outside, a call of the target's being one thing whatever it is made of, and `main` before its end; to stop it elsewhere would show nothing more ([orders](../../gauntlet/results/orders-2026-12-26.md) §1). Not drawn, though §4 allows it: a crash the program did not write; a message for later before its time, or while others are on their way more than a second before it; two runs of the host's functions in another order than they came. A program that reads a clock or the outside may do otherwise under one seed.
+**That N orders give one answer proves nothing of the others.**
 
 ## 7. How it is lowered
 

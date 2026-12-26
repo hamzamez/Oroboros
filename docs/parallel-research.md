@@ -222,7 +222,7 @@ By dependence. Each step has a program and what would end it.
 | | step | its program | what would end it |
 |---|---|---|---|
 | 1 | **The law of causes**, if it is agreed (§10), in processes.md, ir/world.go and the tests; the book's `rally` mended | `told`, `left`, `primes` | |
-| 2 | **`oro run` in another order**, a seed, on one thread; and `oro check` says that a program was found to have two answers. M5 of concurrency-research | the four of §1 | nothing: it is wanted with one processor |
+| 2 | **`oro run` in another order**, a seed, on one thread. M5 of concurrency-research. *Built ([orders](../gauntlet/results/orders-2026-12-26.md)): `oro run -order=SEED`, and `-orders=N` that says when two answers were met; `oro check` runs nothing, so it is not the one that says it* | the four of §1 | nothing: it is wanted with one processor |
 | 3 | **windows gives back a table sent**, by the plain count | a server that sends tables for an hour | the count seen in a message's time |
 | 4 | **A dear table on several**, Go | a picture computed whole and then written, against goroutines by hand | slower than the plain loop, for any size, by more than the noise; under 3 times faster on 4 like cores |
 | 5 | **Turns shared out**, Go, with the share | a service whose every request is worth 100 µs: files read, checked, compressed; against `net/http` with a lock by hand | one thread more than 5% slower for the share; under 2.5 times faster on 4 where §4 says it pays |

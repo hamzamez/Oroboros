@@ -1,6 +1,10 @@
 package emit
 
-import "github.com/hamzamez/oroboros/core"
+import (
+	"fmt"
+
+	"github.com/hamzamez/oroboros/core"
+)
 
 // AddressWithin is Address(N) ⊆ Address(M), which is M ⊆ N (spec/processes.md §2): who takes all of N takes all of M.
 func (tg *Target) AddressWithin(got, want string) bool {
@@ -42,4 +46,27 @@ type Ctor struct {
 	Key  string
 	Tag  int64 // −1 for the one of a set that is no variant
 	Took []int
+}
+
+// LastSeed is the greatest seed: s + 1 is a residue of the generator's modulus, 2^31 − 1, and none is 0, which it never leaves.
+const LastSeed = 1<<31 - 3
+
+// Orders is a program's order drawn: from which seed, where the environment (ORO_ORDER) says no other, and what is learned of the program as it is built.
+type Orders struct {
+	Seed      int64
+	Processes bool  // it has processes
+	Whole     error // why each step of a process is taken whole, nil where it is parted at each thing it does on the outside
+}
+
+// Said is what whoever asked for an order is told of a program compiled, "" where it may have any.
+func (o *Orders) Said() string {
+	switch {
+	case o == nil:
+		return ""
+	case !o.Processes:
+		return "the program starts no process, so it has one order"
+	case o.Whole != nil:
+		return fmt.Sprintf("a process is stopped only where it waits, so what it does on the outside in one step is never parted: %v", o.Whole)
+	}
+	return ""
 }

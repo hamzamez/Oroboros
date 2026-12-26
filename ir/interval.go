@@ -572,11 +572,14 @@ type intervals struct {
 	loops   []*exitFacts
 	// climbing is whether a loop being evaluated is still ascending, and stood where each loop inside it was in its last round (goeson.go)
 	climbing bool
-	stood    map[*Stmt][]fact
-	def      map[V]*Stmt
-	piOf     names    // a π-parameter's source: the same value, renamed on an arm
-	piRel    map[V]Pi // a π-parameter itself: its guard's relation and other side
-	thresh   []ep     // the widening's thresholds (widenIVT), the function's
+	// haltsLater asks whether a loop ends, of one inside a loop that is climbing, and loopReads what each loop reads and defines (thresholds)
+	haltsLater map[*Stmt]func() bool
+	loopReads  map[*Stmt]*loopReads
+	stood      map[*Stmt][]fact
+	def        map[V]*Stmt
+	piOf       names    // a π-parameter's source: the same value, renamed on an arm
+	piRel      map[V]Pi // a π-parameter itself: its guard's relation and other side
+	thresh     []ep     // the widening's thresholds (widenIVT), the function's
 	// loopT is each loop's own structural thresholds, its constants and its
 	// guards' images (loopThresholds); consts the function's integer constants.
 	loopT  map[*Stmt][]ep
@@ -745,6 +748,94 @@ func (a *intervals) guardThresholds(s *Stmt) []ep {
 
 // EndsAsked counts the proofs that a loop ends, for a test.
 var EndsAsked tally.N
+
+// loopReads is what a loop reads of outside itself, a function of its text: the values, those whose length and whose elements it reads, and the ends its ascriptions state.
+type loopReads struct {
+	used    []V
+	ends    []ep
+	len, el map[V]bool
+}
+
+func (a *intervals) outerReads(s *Stmt) *loopReads {
+	defined := map[V]bool{}
+	var used []V
+	var lemmaEnds []ep
+	// the components of a table the loop reads: its length by `len`, its
+	// elements by a read
+	readsLen, readsEl := map[V]bool{}, map[V]bool{}
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		for _, p := range r.Params {
+			defined[p] = true
+		}
+		for _, pi := range r.Pis {
+			defined[pi.V] = true
+			used = append(used, pi.Of)
+			if pi.Other >= 0 {
+				used = append(used, pi.Other)
+			}
+		}
+		for i := range r.Stmts {
+			t := &r.Stmts[i]
+			for _, v := range t.Res {
+				defined[v] = true
+			}
+			used = append(used, t.Args...)
+			used = append(used, t.Store...)
+			// A TERM'S LEMMA BOUND IS ONE OF ITS CONSTANTS (pow.go): a power's
+			// products lie in [−M, M], so its loop's variables, joined from them,
+			// do too, and the widening stops there rather than at ∞
+			// AN ASCRIPTION'S ENDS ARE CONSTANTS THE LOOP STATES: `mod`'s definition (ADR 0182) has the remainder in
+			// `the (int 3 20)`, where the `mod` had its divisor, and a variable another arm passes through was bounded by it
+			if t.Lemma && t.Type != "" && !PlantLemmaNoThreshold || t.Op == OThe && t.Type != "" && !PlantAscriptionNoThreshold {
+				if b := a.rangeOf(t.Type); !b.bot && b.finite() {
+					lemmaEnds = append(lemmaEnds, b.lo, b.hi)
+				}
+			}
+			if len(t.Args) > 0 {
+				switch t.Op {
+				case OLen:
+					readsLen[t.Args[0]] = true
+				case ORead:
+					readsEl[t.Args[0]] = true
+				}
+			}
+			for _, sb := range t.Sub {
+				walk(sb)
+			}
+		}
+		used = append(used, r.Args...)
+		if r.T == TBranch {
+			used = append(used, r.Cond)
+			walk(r.Then)
+			walk(r.Else)
+		}
+	}
+	walk(s.Sub[0])
+	used = append(used, s.Args...)
+	out := &loopReads{ends: lemmaEnds, len: readsLen, el: readsEl}
+	seen := map[V]bool{}
+	for _, v := range used {
+		if v >= 0 && !defined[v] && !seen[v] {
+			seen[v] = true
+			out.used = append(out.used, v)
+		}
+	}
+	return out
+}
+
+// PlantHaltsAskedEachRound proves that a loop ends in each round of the loop outside it, as before (TestAProgramsLoopsAreSearchedOnce).
+var PlantHaltsAskedEachRound bool
+
+// halted is whether s is proven to end, asked now where it was left to who reads it.
+func (a *intervals) halted(s *Stmt) bool {
+	if ask := a.haltsLater[s]; ask != nil {
+		delete(a.haltsLater, s)
+		EndsAsked.Inc()
+		a.halts[s] = ask()
+	}
+	return a.halts[s]
+}
 
 // PlantHaltsAskedAgain proves a loop's end at every analysis, as before (TestAnAnalysisForTheFactsProvesNoEnd).
 var PlantHaltsAskedAgain bool
@@ -2484,7 +2575,16 @@ func (a *intervals) loop(s *Stmt) {
 	// WHETHER A LOOP ENDS IS THE DECISION'S QUESTION, and its answer is noted on the loop: an analysis for the facts alone, which a pass makes, takes it. A loop proven to end ends whatever the
 	// passes made of it, and one that is not was asked of as much. One compile of a grammar analysed its parser eight times, and more than half of each was this proof, which
 	// fails (pegplace-2026-12-19). PlantHaltsAskedAgain.
-	if a.halting || !s.HaltsAsked || PlantHaltsAskedAgain {
+	delete(a.haltsLater, s)
+	if (a.halting || !s.HaltsAsked) && a.climbing && !PlantHaltsAskedEachRound {
+		// WHILE THE LOOP OUTSIDE IS STILL CLIMBING it is asked by who reads it (halted): the proof is a fifth of a loop's analysis, it was made in each of the outer's rounds, and the last alone is the decision's
+		// (decidedonce-2026-12-26). PlantHaltsAskedEachRound.
+		if a.haltsLater == nil {
+			a.haltsLater = map[*Stmt]func() bool{}
+		}
+		a.haltsLater[s] = func() bool { return a.terminates(s, cur, lc) }
+		delete(a.halts, s)
+	} else if a.halting || !s.HaltsAsked || PlantHaltsAskedAgain {
 		EndsAsked.Inc()
 		a.halts[s] = a.terminates(s, cur, lc)
 	} else {
@@ -4041,62 +4141,15 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 			set[u] = true
 		}
 	}
-	defined := map[V]bool{}
-	var used []V
-	var lemmaEnds []ep
-	// the components of a table the loop reads: its length by `len`, its
-	// elements by a read
-	readsLen, readsEl := map[V]bool{}, map[V]bool{}
-	var walk func(r *Region)
-	walk = func(r *Region) {
-		for _, p := range r.Params {
-			defined[p] = true
+	lr := a.loopReads[s]
+	if lr == nil {
+		lr = a.outerReads(s)
+		if a.loopReads == nil {
+			a.loopReads = map[*Stmt]*loopReads{}
 		}
-		for _, pi := range r.Pis {
-			defined[pi.V] = true
-			used = append(used, pi.Of)
-			if pi.Other >= 0 {
-				used = append(used, pi.Other)
-			}
-		}
-		for i := range r.Stmts {
-			t := &r.Stmts[i]
-			for _, v := range t.Res {
-				defined[v] = true
-			}
-			used = append(used, t.Args...)
-			used = append(used, t.Store...)
-			// A TERM'S LEMMA BOUND IS ONE OF ITS CONSTANTS (pow.go): a power's
-			// products lie in [−M, M], so its loop's variables, joined from them,
-			// do too, and the widening stops there rather than at ∞
-			// AN ASCRIPTION'S ENDS ARE CONSTANTS THE LOOP STATES: `mod`'s definition (ADR 0182) has the remainder in
-			// `the (int 3 20)`, where the `mod` had its divisor, and a variable another arm passes through was bounded by it
-			if t.Lemma && t.Type != "" && !PlantLemmaNoThreshold || t.Op == OThe && t.Type != "" && !PlantAscriptionNoThreshold {
-				if b := a.rangeOf(t.Type); !b.bot && b.finite() {
-					lemmaEnds = append(lemmaEnds, b.lo, b.hi)
-				}
-			}
-			if len(t.Args) > 0 {
-				switch t.Op {
-				case OLen:
-					readsLen[t.Args[0]] = true
-				case ORead:
-					readsEl[t.Args[0]] = true
-				}
-			}
-			for _, sb := range t.Sub {
-				walk(sb)
-			}
-		}
-		used = append(used, r.Args...)
-		if r.T == TBranch {
-			used = append(used, r.Cond)
-			walk(r.Then)
-			walk(r.Else)
-		}
+		a.loopReads[s] = lr
 	}
-	walk(s.Sub[0])
-	used = append(used, s.Args...)
+	used, lemmaEnds, readsLen, readsEl := lr.used, lr.ends, lr.len, lr.el
 	base, ok := a.loopT[s]
 	if !ok {
 		set := map[ep]bool{ei(a.tg.Word.Lo): true, ei(a.tg.Word.Hi): true, {}: true}
@@ -4162,7 +4215,7 @@ func (a *intervals) loopThresholds(s *Stmt) []ep {
 		set[k] = true
 	}
 	for _, v := range used {
-		if v < 0 || defined[v] || int(v) >= len(a.fs) {
+		if int(v) >= len(a.fs) {
 			continue
 		}
 		if _, isC := a.consts[v]; isC {

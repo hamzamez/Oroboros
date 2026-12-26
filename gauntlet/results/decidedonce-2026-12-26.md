@@ -27,13 +27,25 @@ The first five were left out because the claims, which are there until they are 
 
 Under `-checked` nothing is carried, as before: there the premise is false.
 
+## And within the one search
+
+**Whether a loop ends** is the decision's question, and its proof was a fifth of a loop's analysis. It was made in each round of the loop outside, where what a round answers is thrown away with the round. While the outer loop climbs it is now left to who reads it, which is one place: what is known past a loop is known only
+if the loop ends (`intervals.halted`). **What a loop reads of outside itself** is a function of its text, and was walked for at each of its searches; it is walked once.
+
+| of the search's processor time | before | now |
+|---|---:|---:|
+| `json/squeeze` | 7.8 s | 6.5 s |
+| `types/infer` | 19.2 s | 17.3 s |
+
+**What the search is made of** in `types/infer`: 47 loops of the source are 92 in `main`, and their bodies are evaluated 4,836 times, 3,154 of them in a second or later copy of a loop. In `squeeze`, 30, 40, 2,286 and 704. So a definition decided once is worth two thirds of the first and a third of the second.
+
 ## What failed first
 
 The test asked for Go, whose definitions are not kept as functions, so there is no copy and the second fault did nothing.
 
 ## Paid and bought
 
-- **Lines**: 28 of `ir/heads.go`, 4 elsewhere, 60 of a test (`TestAProgramsLoopsAreSearchedOnce`, with `PlantVerdictsHeadsUnasked` and `PlantCopysHeadsUnread`).
+- **Lines**: 28 of `ir/heads.go`, 45 of `ir/interval.go`, 4 elsewhere, 70 of a test (`TestAProgramsLoopsAreSearchedOnce`, with `PlantVerdictsHeadsUnasked`, `PlantCopysHeadsUnread` and `PlantHaltsAskedEachRound`).
 - **Compile time**: `json/squeeze` on windows, analyses 13.9 to 6.4 s of processor time, on a machine in use; `types/infer` 62 to 22 s of all analyses' time, the same. To be timed on a quiet machine.
 - **Emitted text, proofs, refusals**: COMPARED
 

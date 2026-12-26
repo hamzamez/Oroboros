@@ -169,7 +169,7 @@ func (a *intervals) ends(s *Stmt) bool {
 		return true
 	}
 	switch {
-	case s.Op == OLoop && !a.halts[s]:
+	case s.Op == OLoop && !a.halted(s):
 		return false
 	case s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && !PlantClaimEnds:
 		return false

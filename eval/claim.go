@@ -2085,7 +2085,7 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 				l, k1 := intOf(lo)
 				h, k2 := intOf(hi)
 				if ok1 && ok2 && k1 && k2 && l.IsInt64() && h.IsInt64() {
-					for k := l.Int64(); k <= h.Int64() && k <= l.Int64()+4096; k++ {
+					for n, k := min(ir.CasesOf(l.Int64(), h.Int64()), 4097), l.Int64(); n > 0; n, k = n-1, k+1 {
 						inst := fn.OpenWith([]*core.Term{core.Int(k)})
 						if isFalse(inst) {
 							if deeper := e.falseInstance(inst, ns, as, depth+1); deeper != nil {

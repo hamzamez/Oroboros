@@ -179,7 +179,8 @@ func TestAQuestionIsLeft(t *testing.T) {
 	ir.PlantModelUnbelieved = true
 	defer func() { ir.PlantModelUnbelieved = false }()
 	t0, n := time.Now(), asked()
-	if h, err := heldBy(t, "go", cube); h != inWords || time.Since(t0) > 20*time.Second {
+	// the twelve pursued are twelve minutes; a loaded machine takes 40 s for what a quiet one does in 5 (2026-12-26), so the limit is far from both
+	if h, err := heldBy(t, "go", cube); h != inWords || time.Since(t0) > 3*time.Minute {
 		t.Errorf("held %v after %v, %v", h, time.Since(t0), err)
 	}
 	left := asked() - n

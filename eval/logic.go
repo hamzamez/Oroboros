@@ -1172,11 +1172,11 @@ func (e *ev) each(name string, as []Val) (*ir.Prop, bool) {
 	}
 	lo, ok1 := intOf(r.vs[0])
 	hi, ok2 := intOf(r.vs[1])
-	if !ok1 || !ok2 || !lo.IsInt64() || !hi.IsInt64() || hi.Int64()-lo.Int64() > 255 {
+	if !ok1 || !ok2 || !lo.IsInt64() || !hi.IsInt64() || ir.CasesOf(lo.Int64(), hi.Int64()) > 256 {
 		return nil, false
 	}
 	all := name == core.ForallName
-	for k := lo.Int64(); k <= hi.Int64(); k++ {
+	for n, k := ir.CasesOf(lo.Int64(), hi.Int64()), lo.Int64(); n > 0; n, k = n-1, k+1 {
 		if e.logic.cases == 1 { // no more cases are staged, and those around this one are none of them known
 			return nil, false
 		}

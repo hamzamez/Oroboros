@@ -1,6 +1,9 @@
 package ir
 
-import "math/bits"
+import (
+	"math"
+	"math/bits"
+)
 
 // A CLOSED FORMULA OVER FINITE RANGES IS DECIDED BY ITS CASES: ∀ a ∈ 0..100 : ∀ b ∈ 0..100 : ∀ c ∈ 0..100 : op(op(a, b), c) == op(a, op(b, c)) names nothing of the
 // program, so it is true or false here, and its 1,030,301 cases are arithmetic on machine integers, a formula compiled once and run. The evaluator staged each case instead, 14 µs
@@ -87,7 +90,8 @@ func (f *finite) prop(p *Prop, cases int64) func() bool {
 		return func() bool { return !g() }
 	case PForall, PExists:
 		lo, hi, ok := constantEnds(p.Subs[0], p.X)
-		if !ok || hi-lo >= MostCases || hi >= lo && cases*(hi-lo+1) > MostCases {
+		width := CasesOf(lo, hi)
+		if !ok || width > MostCases || cases*width > MostCases {
 			return f.none()
 		}
 		k, had := f.n, -1
@@ -96,7 +100,7 @@ func (f *finite) prop(p *Prop, cases int64) func() bool {
 		}
 		f.n++
 		f.at[p.X] = k
-		dom, body := f.prop(p.Subs[0], cases*max(hi-lo+1, 1)), f.prop(p.Subs[1], cases*max(hi-lo+1, 1))
+		dom, body := f.prop(p.Subs[0], cases*max(width, 1)), f.prop(p.Subs[1], cases*max(width, 1))
 		if had >= 0 {
 			f.at[p.X] = had
 		} else {
@@ -107,7 +111,7 @@ func (f *finite) prop(p *Prop, cases int64) func() bool {
 		}
 		all := p.K == PForall
 		return func() bool {
-			for v := lo; v <= hi; v++ {
+			for n, v := int64(0), lo; n < width; n, v = n+1, v+1 { // counted by n: v+1 past the last of a word is its first again
 				if f.ran++; f.ran > 2*MostCases {
 					f.no = true
 				}
@@ -275,3 +279,21 @@ func constantEnds(d *Prop, x string) (lo, hi int64, ok bool) {
 	}
 	return lo, hi, hasLo && hasHi
 }
+
+// CasesOf is how many integers lo..hi holds, 0 where hi is below lo, and the greatest int64 where they are more than one can count. hi - lo is no int64 of itself: of -2^63..2^62 it is below 0, "few cases", and a true claim over
+// them had the compiler never end; so had one whose last case is 2^63 - 1, after which the next is the first of the word (PlantCasesWrap).
+func CasesOf(lo, hi int64) int64 {
+	if PlantCasesWrap {
+		return max(hi-lo+1, 0)
+	}
+	if hi < lo {
+		return 0
+	}
+	if n := uint64(hi) - uint64(lo); n < math.MaxInt64 {
+		return int64(n) + 1
+	}
+	return math.MaxInt64
+}
+
+// PlantCasesWrap counts the cases of a range in the word, as it was (TestTheCasesOfARangeAreCounted).
+var PlantCasesWrap bool

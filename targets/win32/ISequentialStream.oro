@@ -1,0 +1,61 @@
+// COM's ISequentialStream, as the Windows SDK 10.0.26100.0 declares it in objidlbase.h: each method's place and prototype are its line of gauntlet/stdlib/win32/objidlbase.tsv (docs/com-research.md §4).
+module windows/objidlbase/ISequentialStream {
+    use result
+    use windows/minwindef
+    use windows/object
+    use windows/winerror
+    use windows/winnt
+
+    set Bytes = fn(This ∈ ptr, pv ∈ ptr, cb ∈ minwindef.ULONG, done ∈ ptr) (r ∈ winnt.HRESULT)
+    repr Bytes c(This, pv, cb, done) stdcall
+    set Methods = record { QueryInterface ∈ object.Query, AddRef ∈ object.Count, Release ∈ object.Count, Read ∈ Bytes, Write ∈ Bytes }
+    repr Methods c(QueryInterface, AddRef, Release, Read, Write)
+    fn put(p ∈ ptr, m ∈ Methods) () { host stmt call RtlMoveMemory(p, &m, size(m)) stdcall lib "kernel32" }
+    fn known(p ∈ ptr) (s ∈ ISequentialStream) ensure s ↦ _ { host expr "getelementptr i8, ${p}, i64 0" }
+
+    // A STREAM OF THE PROGRAM'S OWN. Read is asked for the next bytes, at most n of them, and answers none of them at the end; Write is given bytes, and answers how many it took. Either may answer why not. Windows asks for
+    // as many as it likes, and is given at most 65536 at a time, as the interface allows. 'none is that there is no memory
+    pub fn new(x ∈ record { Read ∈ fn(n ∈ 0..65536) (result.Result(Array(0..255), winnt.HRESULT)), Write ∈ fn(d ∈ Array(0..255)) (result.Result(minwindef.ULONG, winnt.HRESULT)) }) (Option(ISequentialStream)) {
+        case object.block(5) {
+            'none -> 'none
+            'some((p, t)) -> {
+                put(t, record {
+                    QueryInterface : fn(This, riid, ppv) { object.query(This, riid, ppv, IID) },
+                    AddRef : fn(This) { object.add(This) },
+                    Release : fn(This) { object.release(This) },
+                    Read : fn(_, pv, cb, done) {
+                        n = if cb < 65536 { cb } else { 65536 }
+                        case x.Read(n) {
+                            result.'ok(d) -> if len(d) <= n { object.give(pv, d, done); 0 } else { winerror.E_UNEXPECTED }
+                            result.'err(e) -> { object.say(done, 0); e }
+                        }
+                    },
+                    Write : fn(_, pv, cb, done) {
+                        case x.Write(object.taken(pv, if cb < 1048576 { cb } else { 1048576 })) {
+                            result.'ok(n) -> { object.say(done, n); 0 }
+                            result.'err(e) -> { object.say(done, 0); e }
+                        }
+                    }
+                })
+                'some(known(p))
+            }
+        }
+    }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/objidlbase/ISequentialStream {
+    use result
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ISequentialStream = host "ISequentialStream*"
+    axiom ISequentialStream ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ISequentialStream) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 208878128, Data2 : 10780, Data3 : 4558, Data4 : array { 173, 229, 0, 170, 0, 68, 119, 61 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ISequentialStream), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ISequentialStream, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn Read(This ∈ ISequentialStream, pv ∈ Array(0..255) inout) (pcbRead ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where len(pv) <= 2^32-1 ensure This' ↦ _ && pv' ↦ _ { host expr call This[0][3](This, pv, len(pv), &pcbRead) stdcall }
+    pub fn Write(This ∈ ISequentialStream, pv ∈ Array(0..255)) (pcbWritten ∈ minwindef.ULONG, r ∈ winnt.HRESULT) where len(pv) <= 2^32-1 ensure This' ↦ _ && pv' == pv && pv' ↦ _ { host expr call This[0][4](This, pv, len(pv), &pcbWritten) stdcall }
+}

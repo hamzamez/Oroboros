@@ -53,6 +53,11 @@ func WriteEvidence(dir, targets string) error {
 	for h := range m.fns {
 		want[h] = true
 	}
+	for _, r := range rows { // and of each interface asked for
+		if r.Kind == "interface" {
+			want[r.Header] = true
+		}
+	}
 	consts, not, err := Constants(clang, sdk, units, macros, want)
 	if err != nil {
 		return err

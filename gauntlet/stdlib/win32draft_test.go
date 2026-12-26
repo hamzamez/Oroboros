@@ -17,6 +17,7 @@ import (
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/gauntlet/stdlib/winhdr"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT gauntlet/stdlib/wingen.go DRAFTS IS HELD TO THREE THINGS, by three tests, each of which refuses something false first:
@@ -582,7 +583,7 @@ func signature(tg *emit.Target, p emit.Prim) (string, error) {
 		return s
 	}
 	var as []string
-	if len(p.CArgs) == 0 {
+	if p.CArgs == nil {
 		for i, a := range p.Args {
 			as = append(as, ty(a, slices.Contains(p.ByValue, i)))
 		}
@@ -981,4 +982,76 @@ func TestWin32sDraftsAreClangs(t *testing.T) {
 			t.Errorf("%s: planted %v, and caught %v", target, slices.Sorted(maps.Keys(names)), slices.Sorted(maps.Keys(got)))
 		}
 	}
+}
+
+// A FUNCTION HAS ONE WIDTH AT EACH PLACE, whoever declares it: one that is a macro in the SDK, RtlMoveMemory, is asked of no header, and was given a length of 32 bits by one module and of 64 by the others, whose
+// upper half is then what the register held (2026-12-26).
+func TestAFunctionHasOneWidthAtAPlace(t *testing.T) {
+	t.Parallel()
+	for _, target := range []string{"windows", "windows32"} {
+		tg, err := emit.LoadTarget(filepath.Join(root, "targets", target))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bad := widthsApart(t, tg); len(bad) > 0 {
+			t.Errorf("%s: %s", target, strings.Join(bad, "; "))
+		}
+		if target == "windows" && planted.Due(t) {
+			for n, p := range tg.Prims.All() {
+				if p.CSym == "RtlMoveMemory" && strings.HasPrefix(n, "windows/bstr.") {
+					p.Name = n + "-planted"
+					p.Args, p.CArgs = slices.Clone(p.Args), nil
+					p.Args[len(p.Args)-1] = "int 0 4294967295"
+					tg.SetPrim(p.Name, p)
+					break
+				}
+			}
+			if bad := widthsApart(t, tg); len(bad) != 1 {
+				t.Errorf("planted, a length of 32 bits: %q, and this test sees nothing", bad)
+			}
+		}
+	}
+}
+
+func widthsApart(t *testing.T, tg *emit.Target) (bad []string) {
+	word := "i64"
+	if tg.Name == "windows32" {
+		word = "i32"
+	}
+	type at struct {
+		name   string
+		places []string
+	}
+	first := map[string]at{}
+	names := slices.Collect(maps.Keys(maps.Collect(tg.Prims.All())))
+	slices.Sort(names)
+	asked := 0
+	for _, n := range names {
+		p := tg.Prims.At(n)
+		if p.CSym == "" || p.CAt != nil || p.LendOf != "" || strings.Contains(n, "#") {
+			continue
+		}
+		sig, err := signature(tg, p)
+		if err != nil {
+			t.Fatalf("%s: %v", n, err)
+		}
+		_, list, _ := strings.Cut(strings.TrimSuffix(sig, ")"), "(")
+		ps := strings.Split(strings.ReplaceAll(list, "ptr", word), ", ")
+		was, ok := first[p.CSym]
+		if !ok {
+			first[p.CSym] = at{n, ps}
+			continue
+		}
+		asked++
+		for i := range ps {
+			if len(ps) != len(was.places) || ps[i] != was.places[i] && !strings.HasSuffix(ps[i], "word") && !strings.HasSuffix(was.places[i], "word") && ps[i] != "record" && was.places[i] != "record" {
+				bad = append(bad, fmt.Sprintf("%s is given (%s) by %s and (%s) by %s", p.CSym, strings.Join(was.places, ", "), was.name, strings.Join(ps, ", "), n))
+				break
+			}
+		}
+	}
+	if asked < 100 {
+		t.Fatalf("%d functions are declared twice, and there are hundreds", asked)
+	}
+	return bad
 }

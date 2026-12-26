@@ -1,0 +1,66 @@
+// AN OBJECT OF THE PROGRAM'S OWN, WHICH WINDOWS CALLS (docs/com-research.md §7): what each interface's module makes one of, and no program names. An object is a block of memory whose first word is the address of a table
+// of functions, one for each method in its place, and here the table is in the block:
+//
+//	p     the table's address, p + 16
+//	p+8   how many have it (p+4 on i686)
+//	p+16  the methods: QueryInterface, AddRef, Release, and the interface's
+//
+// Its first three methods are written once, here, and are the count's. The functions a program gives hold cells of main's, which are where they were for as long as the program runs (ADR 0133), so the block is all
+// that ends with the last Release. A program is one thread, and its apartment too, so the count is a plain number.
+module windows/object {
+    use llvm
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/winnt
+
+    pub set Query = fn(This ∈ ptr, riid ∈ ptr, ppv ∈ ptr) (r ∈ winnt.HRESULT)
+    repr Query c(This, riid, ppv) stdcall
+    pub set Count = fn(This ∈ ptr) (r ∈ minwindef.ULONG)
+    repr Count c(This) stdcall
+    set Head = record { lpVtbl ∈ ptr, count ∈ minwindef.ULONG }
+    repr Head c(lpVtbl, count)
+    set Address = record { p ∈ ptr }
+    repr Address c(p)
+    set Number = record { n ∈ minwindef.ULONG }
+    repr Number c(n)
+
+    fn GlobalAlloc(flags ∈ minwindef.UINT, n ∈ basetsd.SIZE_T) (p ∈ Option(ptr)) { host expr call GlobalAlloc stdcall lib "kernel32" niche NULL }
+    fn GlobalFree(p ∈ ptr) () { host stmt call GlobalFree stdcall lib "kernel32" }
+    fn put_head(p ∈ ptr, h ∈ Head) () { host stmt call RtlMoveMemory(p, &h, size(h)) stdcall lib "kernel32" }
+    fn head(p ∈ ptr) (h ∈ Head) { host stmt call RtlMoveMemory(&h, p, size(h)) stdcall lib "kernel32" }
+    fn put_address(p ∈ ptr, a ∈ Address) () { host stmt call RtlMoveMemory(p, &a, size(a)) stdcall lib "kernel32" }
+    fn put_number(p ∈ ptr, a ∈ Number) () { host stmt call RtlMoveMemory(p, &a, size(a)) stdcall lib "kernel32" }
+    fn guid(p ∈ ptr) (g ∈ guiddef.GUID) { host stmt call RtlMoveMemory(&g, p, size(g)) stdcall lib "kernel32" }
+    fn put_bytes(p ∈ ptr, d ∈ Array(0..255), n ∈ basetsd.SIZE_T) () where n <= len(d) ensure d' == d && d' ↦ _ { host stmt call RtlMoveMemory(p, d, n) stdcall lib "kernel32" }
+    fn bytes(d ∈ Array(0..255) inout, p ∈ ptr, n ∈ basetsd.SIZE_T) () where n <= len(d) ensure d' ↦ _ { host stmt call RtlMoveMemory stdcall lib "kernel32" }
+
+    unknown = record { Data1 : 0, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } } // IUnknown's, which every object is
+
+    // a block for an object of n methods, its count 1, and where its methods go
+    pub fn block(n ∈ 0..1000) (Option(ptr × ptr)) {
+        case GlobalAlloc(0, 16 + 8 * n) {
+            'none -> 'none
+            'some(p) -> { t = llvm.offset(p, 16); put_head(p, record { lpVtbl : t, count : 1 }); 'some((p, t)) }
+        }
+    }
+    fn counted(p ∈ ptr, by ∈ -1..1) (minwindef.ULONG) {
+        h = head(p)
+        n = h.count + by
+        if n < 0 || n > 2^31 { 0 } else { put_head(p, h with { count : n }); n }
+    }
+    pub fn add(p ∈ ptr) (minwindef.ULONG) { counted(p, 1) }
+    pub fn release(p ∈ ptr) (minwindef.ULONG) { n = counted(p, -1); if n == 0 { GlobalFree(p) }; n }
+    // the object by the interface asked for, where it is its own or IUnknown's: one more has it. Else NULL, and E_NOINTERFACE
+    pub fn query(p ∈ ptr, riid ∈ ptr, ppv ∈ ptr, own ∈ guiddef.GUID) (winnt.HRESULT) {
+        g = guid(riid)
+        if g == own || g == unknown { ignore(add(p)); put_address(ppv, record { p : p }); 0 } else { put_address(ppv, record { p : llvm.null() }); -2147467262 }
+    }
+    // a table given back where the caller has a place for it, and how much of it, where the caller asks
+    pub fn give(p ∈ ptr, d ∈ Array(0..255), done ∈ ptr) () where len(d) <= 2^32-1 {
+        put_bytes(p, d, len(d))
+        say(done, len(d))
+    }
+    pub fn say(done ∈ ptr, n ∈ minwindef.ULONG) () { if !llvm.is_null(done) { put_number(done, record { n : n }) } }
+    pub fn taken(p ∈ ptr, n ∈ 0..2^20) (d ∈ Array(0..255)) ensure len(d) == n { var d := array { 0 : _ ∈ 0..n-1 }; bytes(d, p, n); d }
+}

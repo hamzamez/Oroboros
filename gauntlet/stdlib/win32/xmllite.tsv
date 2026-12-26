@@ -1,8 +1,157 @@
 fn	CreateXmlReader	dll=xmllite x86=12	extern HRESULT __stdcall CreateXmlReader(_In_ const IID *const riid, _Outptr_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
-fn	CreateXmlReaderInputWithEncodingCodePage	dll=xmllite x86=24	extern HRESULT __stdcall CreateXmlReaderInputWithEncodingCodePage(_In_ void *pInputStream, _In_opt_ IMalloc *pMalloc, _In_ UINT nEncodingCodePage, _In_ BOOL fEncodingHint, _In_opt_ LPCWSTR pwszBaseUri, _Out_ IXmlReaderInput **ppInput)
-fn	CreateXmlReaderInputWithEncodingName	dll=xmllite x86=24	extern HRESULT __stdcall CreateXmlReaderInputWithEncodingName(_In_ void *pInputStream, _In_opt_ IMalloc *pMalloc, _In_ LPCWSTR pwszEncodingName, _In_ BOOL fEncodingHint, _In_opt_ LPCWSTR pwszBaseUri, _Out_ IXmlReaderInput **ppInput)
+fn	CreateXmlReaderInputWithEncodingCodePage	dll=xmllite x86=24	extern HRESULT __stdcall CreateXmlReaderInputWithEncodingCodePage(_In_ IUnknown *pInputStream, _In_opt_ IMalloc *pMalloc, _In_ UINT nEncodingCodePage, _In_ BOOL fEncodingHint, _In_opt_ LPCWSTR pwszBaseUri, _Out_ IXmlReaderInput **ppInput)
+fn	CreateXmlReaderInputWithEncodingName	dll=xmllite x86=24	extern HRESULT __stdcall CreateXmlReaderInputWithEncodingName(_In_ IUnknown *pInputStream, _In_opt_ IMalloc *pMalloc, _In_ LPCWSTR pwszEncodingName, _In_ BOOL fEncodingHint, _In_opt_ LPCWSTR pwszBaseUri, _Out_ IXmlReaderInput **ppInput)
 fn	CreateXmlWriter	dll=xmllite x86=12	extern HRESULT __stdcall CreateXmlWriter(_In_ const IID *const riid, _Out_ void **ppvObject, _In_opt_ IMalloc *pMalloc)
-fn	CreateXmlWriterOutputWithEncodingCodePage	dll=xmllite x86=16	extern HRESULT __stdcall CreateXmlWriterOutputWithEncodingCodePage(_In_ void *pOutputStream, _In_opt_ IMalloc *pMalloc, _In_ UINT nEncodingCodePage, _Out_ IXmlWriterOutput **ppOutput)
-fn	CreateXmlWriterOutputWithEncodingName	dll=xmllite x86=16	extern HRESULT __stdcall CreateXmlWriterOutputWithEncodingName(_In_ void *pOutputStream, _In_opt_ IMalloc *pMalloc, _In_ LPCWSTR pwszEncodingName, _Out_ IXmlWriterOutput **ppOutput)
-type	IXmlReaderInput		typedef void IXmlReaderInput
-type	IXmlWriterOutput		typedef void IXmlWriterOutput
+fn	CreateXmlWriterOutputWithEncodingCodePage	dll=xmllite x86=16	extern HRESULT __stdcall CreateXmlWriterOutputWithEncodingCodePage(_In_ IUnknown *pOutputStream, _In_opt_ IMalloc *pMalloc, _In_ UINT nEncodingCodePage, _Out_ IXmlWriterOutput **ppOutput)
+fn	CreateXmlWriterOutputWithEncodingName	dll=xmllite x86=16	extern HRESULT __stdcall CreateXmlWriterOutputWithEncodingName(_In_ IUnknown *pOutputStream, _In_opt_ IMalloc *pMalloc, _In_ LPCWSTR pwszEncodingName, _Out_ IXmlWriterOutput **ppOutput)
+interface	IXmlReader	iid=7279FC81-709D-4095-B63D-69FE4B0D9030 base=IUnknown	
+method	IXmlReader.SetInput	place=3	HRESULT __stdcall IXmlReader_SetInput(IXmlReader *This, _In_opt_ IUnknown *pInput)
+method	IXmlReader.GetProperty	place=4	HRESULT __stdcall IXmlReader_GetProperty(IXmlReader *This, _In_ UINT nProperty, _Out_ LONG_PTR *ppValue)
+method	IXmlReader.SetProperty	place=5	HRESULT __stdcall IXmlReader_SetProperty(IXmlReader *This, _In_ UINT nProperty, _In_opt_ LONG_PTR pValue)
+method	IXmlReader.Read	place=6	HRESULT __stdcall IXmlReader_Read(IXmlReader *This, _Out_opt_ XmlNodeType *pNodeType)
+method	IXmlReader.GetNodeType	place=7	HRESULT __stdcall IXmlReader_GetNodeType(IXmlReader *This, _Out_ XmlNodeType *pNodeType)
+method	IXmlReader.MoveToFirstAttribute	place=8	HRESULT __stdcall IXmlReader_MoveToFirstAttribute(IXmlReader *This)
+method	IXmlReader.MoveToNextAttribute	place=9	HRESULT __stdcall IXmlReader_MoveToNextAttribute(IXmlReader *This)
+method	IXmlReader.MoveToAttributeByName	place=10	HRESULT __stdcall IXmlReader_MoveToAttributeByName(IXmlReader *This, _In_ LPCWSTR pwszLocalName, _In_opt_ LPCWSTR pwszNamespaceUri)
+method	IXmlReader.MoveToElement	place=11	HRESULT __stdcall IXmlReader_MoveToElement(IXmlReader *This)
+method	IXmlReader.GetQualifiedName	place=12	HRESULT __stdcall IXmlReader_GetQualifiedName(IXmlReader *This, _Outptr_result_buffer_maybenull_(*pcwchQualifiedName + 1) LPCWSTR *ppwszQualifiedName, _Out_opt_ UINT *pcwchQualifiedName)
+method	IXmlReader.GetNamespaceUri	place=13	HRESULT __stdcall IXmlReader_GetNamespaceUri(IXmlReader *This, _Outptr_result_buffer_maybenull_(*pcwchNamespaceUri + 1) LPCWSTR *ppwszNamespaceUri, _Out_opt_ UINT *pcwchNamespaceUri)
+method	IXmlReader.GetLocalName	place=14	HRESULT __stdcall IXmlReader_GetLocalName(IXmlReader *This, _Outptr_result_buffer_maybenull_(*pcwchLocalName + 1) LPCWSTR *ppwszLocalName, _Out_opt_ UINT *pcwchLocalName)
+method	IXmlReader.GetPrefix	place=15	HRESULT __stdcall IXmlReader_GetPrefix(IXmlReader *This, _Outptr_result_buffer_maybenull_(*pcwchPrefix + 1) LPCWSTR *ppwszPrefix, _Out_opt_ UINT *pcwchPrefix)
+method	IXmlReader.GetValue	place=16	HRESULT __stdcall IXmlReader_GetValue(IXmlReader *This, _Outptr_result_buffer_maybenull_(*pcwchValue + 1) LPCWSTR *ppwszValue, _Out_opt_ UINT *pcwchValue)
+method	IXmlReader.ReadValueChunk	place=17	HRESULT __stdcall IXmlReader_ReadValueChunk(IXmlReader *This, _Out_writes_to_(cwchChunkSize, *pcwchRead) WCHAR *pwchBuffer, _In_ UINT cwchChunkSize, _Inout_ UINT *pcwchRead)
+method	IXmlReader.GetBaseUri	place=18	HRESULT __stdcall IXmlReader_GetBaseUri(IXmlReader *This, _Outptr_result_buffer_maybenull_(*pcwchBaseUri + 1) LPCWSTR *ppwszBaseUri, _Out_opt_ UINT *pcwchBaseUri)
+method	IXmlReader.IsDefault	place=19	BOOL __stdcall IXmlReader_IsDefault(IXmlReader *This)
+method	IXmlReader.IsEmptyElement	place=20	BOOL __stdcall IXmlReader_IsEmptyElement(IXmlReader *This)
+method	IXmlReader.GetLineNumber	place=21	HRESULT __stdcall IXmlReader_GetLineNumber(IXmlReader *This, _Out_ UINT *pnLineNumber)
+method	IXmlReader.GetLinePosition	place=22	HRESULT __stdcall IXmlReader_GetLinePosition(IXmlReader *This, _Out_ UINT *pnLinePosition)
+method	IXmlReader.GetAttributeCount	place=23	HRESULT __stdcall IXmlReader_GetAttributeCount(IXmlReader *This, _Out_ UINT *pnAttributeCount)
+method	IXmlReader.GetDepth	place=24	HRESULT __stdcall IXmlReader_GetDepth(IXmlReader *This, _Out_ UINT *pnDepth)
+method	IXmlReader.IsEOF	place=25	BOOL __stdcall IXmlReader_IsEOF(IXmlReader *This)
+type	IXmlReader		typedef struct IXmlReader IXmlReader
+type	IXmlReaderInput		typedef IUnknown IXmlReaderInput
+type	IXmlWriterOutput		typedef IUnknown IXmlWriterOutput
+type	XmlNodeType		typedef enum XmlNodeType { XmlNodeType_None = 0, XmlNodeType_Element = 1, XmlNodeType_Attribute = 2, XmlNodeType_Text = 3, XmlNodeType_CDATA = 4, XmlNodeType_ProcessingInstruction = 7, XmlNodeType_Comment = 8, XmlNodeType_DocumentType = 10, XmlNodeType_Whitespace = 13, XmlNodeType_EndElement = 15, XmlNodeType_XmlDeclaration = 17, _XmlNodeType_Last = 17 } XmlNodeType
+const	XmlNodeType_None	0
+const	XmlNodeType_Element	1
+const	XmlNodeType_Attribute	2
+const	XmlNodeType_Text	3
+const	XmlNodeType_CDATA	4
+const	XmlNodeType_ProcessingInstruction	7
+const	XmlNodeType_Comment	8
+const	XmlNodeType_DocumentType	10
+const	XmlNodeType_Whitespace	13
+const	XmlNodeType_EndElement	15
+const	XmlNodeType_XmlDeclaration	17
+const	XmlConformanceLevel_Auto	0
+const	XmlConformanceLevel_Fragment	1
+const	XmlConformanceLevel_Document	2
+const	DtdProcessing_Prohibit	0
+const	DtdProcessing_Parse	1
+const	XmlReadState_Initial	0
+const	XmlReadState_Interactive	1
+const	XmlReadState_Error	2
+const	XmlReadState_EndOfFile	3
+const	XmlReadState_Closed	4
+const	XmlReaderProperty_MultiLanguage	0
+const	XmlReaderProperty_ConformanceLevel	1
+const	XmlReaderProperty_RandomAccess	2
+const	XmlReaderProperty_XmlResolver	3
+const	XmlReaderProperty_DtdProcessing	4
+const	XmlReaderProperty_ReadState	5
+const	XmlReaderProperty_MaxElementDepth	6
+const	XmlReaderProperty_MaxEntityExpansion	7
+const	MX_E_MX	-1072894464
+const	MX_E_INPUTEND	-1072894463
+const	MX_E_ENCODING	-1072894462
+const	MX_E_ENCODINGSWITCH	-1072894461
+const	MX_E_ENCODINGSIGNATURE	-1072894460
+const	WC_E_WC	-1072894432
+const	WC_E_WHITESPACE	-1072894431
+const	WC_E_SEMICOLON	-1072894430
+const	WC_E_GREATERTHAN	-1072894429
+const	WC_E_QUOTE	-1072894428
+const	WC_E_EQUAL	-1072894427
+const	WC_E_LESSTHAN	-1072894426
+const	WC_E_HEXDIGIT	-1072894425
+const	WC_E_DIGIT	-1072894424
+const	WC_E_LEFTBRACKET	-1072894423
+const	WC_E_LEFTPAREN	-1072894422
+const	WC_E_XMLCHARACTER	-1072894421
+const	WC_E_NAMECHARACTER	-1072894420
+const	WC_E_SYNTAX	-1072894419
+const	WC_E_CDSECT	-1072894418
+const	WC_E_COMMENT	-1072894417
+const	WC_E_CONDSECT	-1072894416
+const	WC_E_DECLATTLIST	-1072894415
+const	WC_E_DECLDOCTYPE	-1072894414
+const	WC_E_DECLELEMENT	-1072894413
+const	WC_E_DECLENTITY	-1072894412
+const	WC_E_DECLNOTATION	-1072894411
+const	WC_E_NDATA	-1072894410
+const	WC_E_PUBLIC	-1072894409
+const	WC_E_SYSTEM	-1072894408
+const	WC_E_NAME	-1072894407
+const	WC_E_ROOTELEMENT	-1072894406
+const	WC_E_ELEMENTMATCH	-1072894405
+const	WC_E_UNIQUEATTRIBUTE	-1072894404
+const	WC_E_TEXTXMLDECL	-1072894403
+const	WC_E_LEADINGXML	-1072894402
+const	WC_E_TEXTDECL	-1072894401
+const	WC_E_XMLDECL	-1072894400
+const	WC_E_ENCNAME	-1072894399
+const	WC_E_PUBLICID	-1072894398
+const	WC_E_PESINTERNALSUBSET	-1072894397
+const	WC_E_PESBETWEENDECLS	-1072894396
+const	WC_E_NORECURSION	-1072894395
+const	WC_E_ENTITYCONTENT	-1072894394
+const	WC_E_UNDECLAREDENTITY	-1072894393
+const	WC_E_PARSEDENTITY	-1072894392
+const	WC_E_NOEXTERNALENTITYREF	-1072894391
+const	WC_E_PI	-1072894390
+const	WC_E_SYSTEMID	-1072894389
+const	WC_E_QUESTIONMARK	-1072894388
+const	WC_E_CDSECTEND	-1072894387
+const	WC_E_MOREDATA	-1072894386
+const	WC_E_DTDPROHIBITED	-1072894385
+const	WC_E_INVALIDXMLSPACE	-1072894384
+const	NC_E_NC	-1072894368
+const	NC_E_QNAMECHARACTER	-1072894367
+const	NC_E_QNAMECOLON	-1072894366
+const	NC_E_NAMECOLON	-1072894365
+const	NC_E_DECLAREDPREFIX	-1072894364
+const	NC_E_UNDECLAREDPREFIX	-1072894363
+const	NC_E_EMPTYURI	-1072894362
+const	NC_E_XMLPREFIXRESERVED	-1072894361
+const	NC_E_XMLNSPREFIXRESERVED	-1072894360
+const	NC_E_XMLURIRESERVED	-1072894359
+const	NC_E_XMLNSURIRESERVED	-1072894358
+const	SC_E_SC	-1072894336
+const	SC_E_MAXELEMENTDEPTH	-1072894335
+const	SC_E_MAXENTITYEXPANSION	-1072894334
+const	WR_E_WR	-1072894208
+const	WR_E_NONWHITESPACE	-1072894207
+const	WR_E_NSPREFIXDECLARED	-1072894206
+const	WR_E_NSPREFIXWITHEMPTYNSURI	-1072894205
+const	WR_E_DUPLICATEATTRIBUTE	-1072894204
+const	WR_E_XMLNSPREFIXDECLARATION	-1072894203
+const	WR_E_XMLPREFIXDECLARATION	-1072894202
+const	WR_E_XMLURIDECLARATION	-1072894201
+const	WR_E_XMLNSURIDECLARATION	-1072894200
+const	WR_E_NAMESPACEUNDECLARED	-1072894199
+const	WR_E_INVALIDXMLSPACE	-1072894198
+const	WR_E_INVALIDACTION	-1072894197
+const	WR_E_INVALIDSURROGATEPAIR	-1072894196
+const	XML_E_INVALID_DECIMAL	-1072898019
+const	XML_E_INVALID_HEXIDECIMAL	-1072898018
+const	XML_E_INVALID_UNICODE	-1072898017
+const	XML_E_INVALIDENCODING	-1072897938
+const	XmlStandalone_Omit	0
+const	XmlStandalone_Yes	1
+const	XmlStandalone_No	2
+const	XmlWriterProperty_MultiLanguage	0
+const	XmlWriterProperty_Indent	1
+const	XmlWriterProperty_ByteOrderMark	2
+const	XmlWriterProperty_OmitXmlDeclaration	3
+const	XmlWriterProperty_ConformanceLevel	4
+const	XmlWriterProperty_CompactEmptyElement	5

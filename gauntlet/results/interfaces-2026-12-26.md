@@ -50,4 +50,4 @@ It printed the 227 tasks in 154 folders that `schtasks` lists on this machine, w
 - **Language**: a definition may be named `string`, `int`, `bool`, `f64`, `option` or `buffer`, and the module still says those sets.
 - **Emitted text of other programs**: none should change; the batch's check says.
 - **A rule made less general**: none. One made stricter: a handle left through a pointer is of its own kind. No program of the corpus relied on it; the batch's check says.
-- **Not built**: a text or a date in a `VARIANT`; a `VARIANT` answered; a method whose number is a floating-point one (a task's last run); an `HRESULT` as a `Result`, which is left as the integer and `hr < 0` asked; a second owner, `AddRef`; `IDispatch` by name; an object of the program's own, §9's step 6.
+- **Not built**: a text or a date in a `VARIANT`; a `VARIANT` answered; a method whose number is a floating-point one (a task's last run); an `HRESULT` as a `Result`, which is left as the integer and `hr < 0` asked; a second owner, `AddRef`; `IDispatch` by name. An object of the program's own, §9's step 6, is the next document's ([ownobject](ownobject-2026-12-26.md)).

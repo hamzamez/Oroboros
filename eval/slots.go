@@ -318,6 +318,19 @@ func (e *ev) kept(f Val, q string) Val {
 		}
 	}
 	ids, held := e.statics(f, d)
+	// KEPT IN AN ARM OR A LOOP, what it touches is static from where it is made, so that the other arm and the next round find it there: the entry point again, knowing it, as for a function a host's own call keeps
+	// (callback). PlantStaticFromAnArm.
+	if !PlantStaticFromAnArm && e.logic == nil && !e.given_ {
+		again := false
+		for _, l := range ids {
+			if _, is := e.store[l].(slot); !is && e.home[l] != e.cur {
+				e.prog.staticAt[l], again = held[l], true
+			}
+		}
+		if again {
+			panic(restart{})
+		}
+	}
 	e.prog.cbs++
 	name := fmt.Sprintf("%s~%d~cb", e.fname, e.prog.cbs)
 	if e.prog.keep == nil {
@@ -486,6 +499,9 @@ func (e *ev) statics(f Val, d core.CallbackDecl) ([]int, map[int]slot) {
 	}
 	return ids, held
 }
+
+// PlantStaticFromAnArm makes a place static in the arm or the round its function is given to the host in, as before (TestAFunctionIsKeptInOneArm).
+var PlantStaticFromAnArm bool
 
 // etaOf is a name's function, written out.
 func (e *ev) etaOf(g glob, n int) Val {

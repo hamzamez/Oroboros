@@ -1,0 +1,141 @@
+// xmllite.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/xmllite.tsv.
+module windows/xmllite {
+    use result
+    use windows/guiddef
+    use windows/winnt
+    use windows/xmllite/IXmlReader
+
+    // A READER OF XML, in the default allocator's memory. It needs no apartment
+    fn CreateXmlReader(riid ∈ guiddef.GUID) (p ∈ Option(IXmlReader.IXmlReader), r ∈ winnt.HRESULT) ensure p ↦ _ { host expr call CreateXmlReader(&riid, &p, NULL) stdcall lib "xmllite" }
+    pub fn new() (result.Result(IXmlReader.IXmlReader, winnt.HRESULT)) { (p, r) = CreateXmlReader(IXmlReader.IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/xmllite {
+    use windows/guiddef
+    pub set XmlNodeType = -2^31..2^31-1
+    pub XmlNodeType_None = 0
+    pub XmlNodeType_Element = 1
+    pub XmlNodeType_Attribute = 2
+    pub XmlNodeType_Text = 3
+    pub XmlNodeType_CDATA = 4
+    pub XmlNodeType_ProcessingInstruction = 7
+    pub XmlNodeType_Comment = 8
+    pub XmlNodeType_DocumentType = 10
+    pub XmlNodeType_Whitespace = 13
+    pub XmlNodeType_EndElement = 15
+    pub XmlNodeType_XmlDeclaration = 17
+    pub XmlConformanceLevel_Auto = 0
+    pub XmlConformanceLevel_Fragment = 1
+    pub XmlConformanceLevel_Document = 2
+    pub DtdProcessing_Prohibit = 0
+    pub DtdProcessing_Parse = 1
+    pub XmlReadState_Initial = 0
+    pub XmlReadState_Interactive = 1
+    pub XmlReadState_Error = 2
+    pub XmlReadState_EndOfFile = 3
+    pub XmlReadState_Closed = 4
+    pub XmlReaderProperty_MultiLanguage = 0
+    pub XmlReaderProperty_ConformanceLevel = 1
+    pub XmlReaderProperty_RandomAccess = 2
+    pub XmlReaderProperty_XmlResolver = 3
+    pub XmlReaderProperty_DtdProcessing = 4
+    pub XmlReaderProperty_ReadState = 5
+    pub XmlReaderProperty_MaxElementDepth = 6
+    pub XmlReaderProperty_MaxEntityExpansion = 7
+    pub MX_E_MX = -1072894464
+    pub MX_E_INPUTEND = -1072894463
+    pub MX_E_ENCODING = -1072894462
+    pub MX_E_ENCODINGSWITCH = -1072894461
+    pub MX_E_ENCODINGSIGNATURE = -1072894460
+    pub WC_E_WC = -1072894432
+    pub WC_E_WHITESPACE = -1072894431
+    pub WC_E_SEMICOLON = -1072894430
+    pub WC_E_GREATERTHAN = -1072894429
+    pub WC_E_QUOTE = -1072894428
+    pub WC_E_EQUAL = -1072894427
+    pub WC_E_LESSTHAN = -1072894426
+    pub WC_E_HEXDIGIT = -1072894425
+    pub WC_E_DIGIT = -1072894424
+    pub WC_E_LEFTBRACKET = -1072894423
+    pub WC_E_LEFTPAREN = -1072894422
+    pub WC_E_XMLCHARACTER = -1072894421
+    pub WC_E_NAMECHARACTER = -1072894420
+    pub WC_E_SYNTAX = -1072894419
+    pub WC_E_CDSECT = -1072894418
+    pub WC_E_COMMENT = -1072894417
+    pub WC_E_CONDSECT = -1072894416
+    pub WC_E_DECLATTLIST = -1072894415
+    pub WC_E_DECLDOCTYPE = -1072894414
+    pub WC_E_DECLELEMENT = -1072894413
+    pub WC_E_DECLENTITY = -1072894412
+    pub WC_E_DECLNOTATION = -1072894411
+    pub WC_E_NDATA = -1072894410
+    pub WC_E_PUBLIC = -1072894409
+    pub WC_E_SYSTEM = -1072894408
+    pub WC_E_NAME = -1072894407
+    pub WC_E_ROOTELEMENT = -1072894406
+    pub WC_E_ELEMENTMATCH = -1072894405
+    pub WC_E_UNIQUEATTRIBUTE = -1072894404
+    pub WC_E_TEXTXMLDECL = -1072894403
+    pub WC_E_LEADINGXML = -1072894402
+    pub WC_E_TEXTDECL = -1072894401
+    pub WC_E_XMLDECL = -1072894400
+    pub WC_E_ENCNAME = -1072894399
+    pub WC_E_PUBLICID = -1072894398
+    pub WC_E_PESINTERNALSUBSET = -1072894397
+    pub WC_E_PESBETWEENDECLS = -1072894396
+    pub WC_E_NORECURSION = -1072894395
+    pub WC_E_ENTITYCONTENT = -1072894394
+    pub WC_E_UNDECLAREDENTITY = -1072894393
+    pub WC_E_PARSEDENTITY = -1072894392
+    pub WC_E_NOEXTERNALENTITYREF = -1072894391
+    pub WC_E_PI = -1072894390
+    pub WC_E_SYSTEMID = -1072894389
+    pub WC_E_QUESTIONMARK = -1072894388
+    pub WC_E_CDSECTEND = -1072894387
+    pub WC_E_MOREDATA = -1072894386
+    pub WC_E_DTDPROHIBITED = -1072894385
+    pub WC_E_INVALIDXMLSPACE = -1072894384
+    pub NC_E_NC = -1072894368
+    pub NC_E_QNAMECHARACTER = -1072894367
+    pub NC_E_QNAMECOLON = -1072894366
+    pub NC_E_NAMECOLON = -1072894365
+    pub NC_E_DECLAREDPREFIX = -1072894364
+    pub NC_E_UNDECLAREDPREFIX = -1072894363
+    pub NC_E_EMPTYURI = -1072894362
+    pub NC_E_XMLPREFIXRESERVED = -1072894361
+    pub NC_E_XMLNSPREFIXRESERVED = -1072894360
+    pub NC_E_XMLURIRESERVED = -1072894359
+    pub NC_E_XMLNSURIRESERVED = -1072894358
+    pub SC_E_SC = -1072894336
+    pub SC_E_MAXELEMENTDEPTH = -1072894335
+    pub SC_E_MAXENTITYEXPANSION = -1072894334
+    pub WR_E_WR = -1072894208
+    pub WR_E_NONWHITESPACE = -1072894207
+    pub WR_E_NSPREFIXDECLARED = -1072894206
+    pub WR_E_NSPREFIXWITHEMPTYNSURI = -1072894205
+    pub WR_E_DUPLICATEATTRIBUTE = -1072894204
+    pub WR_E_XMLNSPREFIXDECLARATION = -1072894203
+    pub WR_E_XMLPREFIXDECLARATION = -1072894202
+    pub WR_E_XMLURIDECLARATION = -1072894201
+    pub WR_E_XMLNSURIDECLARATION = -1072894200
+    pub WR_E_NAMESPACEUNDECLARED = -1072894199
+    pub WR_E_INVALIDXMLSPACE = -1072894198
+    pub WR_E_INVALIDACTION = -1072894197
+    pub WR_E_INVALIDSURROGATEPAIR = -1072894196
+    pub XML_E_INVALID_DECIMAL = -1072898019
+    pub XML_E_INVALID_HEXIDECIMAL = -1072898018
+    pub XML_E_INVALID_UNICODE = -1072898017
+    pub XML_E_INVALIDENCODING = -1072897938
+    pub XmlStandalone_Omit = 0
+    pub XmlStandalone_Yes = 1
+    pub XmlStandalone_No = 2
+    pub XmlWriterProperty_MultiLanguage = 0
+    pub XmlWriterProperty_Indent = 1
+    pub XmlWriterProperty_ByteOrderMark = 2
+    pub XmlWriterProperty_OmitXmlDeclaration = 3
+    pub XmlWriterProperty_ConformanceLevel = 4
+    pub XmlWriterProperty_CompactEmptyElement = 5
+}
+// left out, a COM interface: CreateXmlReaderInputWithEncodingCodePage, CreateXmlReaderInputWithEncodingName, CreateXmlWriterOutputWithEncodingCodePage, CreateXmlWriterOutputWithEncodingName
+// left out, an address answered through a pointer: CreateXmlWriter

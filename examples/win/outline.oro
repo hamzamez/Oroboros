@@ -1,0 +1,61 @@
+// AN XML DOCUMENT'S OUTLINE, read from standard input by Windows' own reader, XmlLite: each element at its depth with its attributes and what text it holds. The reader takes a stream, any object that has a `Read`,
+// and here it is the program's: Windows calls the function below for the next bytes when it wants them (docs/com-research.md §7). Where the document is not well formed it says the line and the place.
+use int
+use io
+use result
+use windows/fileapi
+use windows/objidlbase/ISequentialStream
+use windows/processenv
+use windows/winbase
+use windows/winerror
+use windows/winnt
+use windows/xmllite
+use windows/xmllite/IXmlReader
+
+fn indent(n ∈ Int) (String) { loop i = 0, s = "" { i >= n || i >= 100 -> s; else -> again(i + 1, s ++ "  ") } }
+
+fn attributes(r ∈ IXmlReader.IXmlReader) (String) {
+    loop i = 0, hr = IXmlReader.MoveToFirstAttribute(r), s = "" {
+        hr != 0 || i >= 1000 -> s
+        else -> { t = " " ++ IXmlReader.GetQualifiedName(r) ++ "=\"" ++ IXmlReader.GetValue(r) ++ "\""; again(i + 1, IXmlReader.MoveToNextAttribute(r), s ++ t) }
+    }
+}
+
+fn outline(r ∈ IXmlReader.IXmlReader) (winnt.HRESULT) {
+    loop i = 0 {
+        i >= 2^31-1 -> 0
+        else -> {
+            (node, hr) = IXmlReader.Read(r)
+            (depth, _) = IXmlReader.GetDepth(r)
+            case {
+                hr != 0 -> hr
+                node == xmllite.XmlNodeType_Element -> { name = IXmlReader.GetQualifiedName(r); io.print_line(indent(depth) ++ name ++ attributes(r)); again(i + 1) }
+                node == xmllite.XmlNodeType_Text -> { io.print_line(indent(depth) ++ "\"" ++ IXmlReader.GetValue(r) ++ "\""); again(i + 1) }
+                else -> again(i + 1)
+            }
+        }
+    }
+}
+
+export fn main() () {
+    var bytes := 0
+    input = ISequentialStream.new(record {
+        Read : fn(n) {
+            var b := array { 0 : _ ∈ 0..n-1 }
+            got = case processenv.GetStdHandle(winbase.STD_INPUT_HANDLE) { 'some(h) -> { (got, _) = fileapi.ReadFile(h, b); got }; 'none -> 0 }
+            bytes := (bytes + got) mod 2^31
+            result.'ok(b[0:got])
+        },
+        Write : fn(_) { result.'err(winerror.E_NOTIMPL) }
+    })
+    case xmllite.new() {
+        result.'err(e) -> io.print_line("no reader: " ++ decimal(e))
+        result.'ok(r) -> {
+            ignore(IXmlReader.SetInput(r, input))
+            hr = outline(r)
+            (line, _) = IXmlReader.GetLineNumber(r)
+            (place, _) = IXmlReader.GetLinePosition(r)
+            io.print_line(if hr < 0 { "line " ++ decimal(line) ++ ", place " ++ decimal(place) ++ ": " ++ decimal(hr) } else { decimal(bytes) ++ " bytes" })
+        }
+    }
+}

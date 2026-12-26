@@ -9,3 +9,5 @@ ITaskFolderCollection
 IRegisteredTaskCollection
 IRegisteredTask
 class TaskScheduler ITaskService
+ISequentialStream
+IXmlReader

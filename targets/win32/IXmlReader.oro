@@ -1,0 +1,55 @@
+// COM's IXmlReader, as the Windows SDK 10.0.26100.0 declares it in xmllite.h: each method's place and prototype are its line of gauntlet/stdlib/win32/xmllite.tsv (docs/com-research.md §4).
+module windows/xmllite/IXmlReader {
+    use windows/stringapiset
+    use windows/winnt
+
+    // A TEXT OF THE READER'S, which is the reader's until it moves, and so is copied: one of XML holds no U+0000. "" where the node has none
+    fn said(p ∈ Option(winnt.HostWide)) (String) { case p { 'some(t) -> stringapiset.read(t); 'none -> "" } }
+    fn GetQualifiedName_raw(This ∈ IXmlReader) (p ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][12](This, &p, NULL) stdcall }
+    pub fn GetQualifiedName(This ∈ IXmlReader) (String) { (p, _) = GetQualifiedName_raw(This); said(p) }
+    fn GetNamespaceUri_raw(This ∈ IXmlReader) (p ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][13](This, &p, NULL) stdcall }
+    pub fn GetNamespaceUri(This ∈ IXmlReader) (String) { (p, _) = GetNamespaceUri_raw(This); said(p) }
+    fn GetLocalName_raw(This ∈ IXmlReader) (p ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][14](This, &p, NULL) stdcall }
+    pub fn GetLocalName(This ∈ IXmlReader) (String) { (p, _) = GetLocalName_raw(This); said(p) }
+    fn GetPrefix_raw(This ∈ IXmlReader) (p ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][15](This, &p, NULL) stdcall }
+    pub fn GetPrefix(This ∈ IXmlReader) (String) { (p, _) = GetPrefix_raw(This); said(p) }
+    fn GetValue_raw(This ∈ IXmlReader) (p ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][16](This, &p, NULL) stdcall }
+    pub fn GetValue(This ∈ IXmlReader) (String) { (p, _) = GetValue_raw(This); said(p) }
+    fn GetBaseUri_raw(This ∈ IXmlReader) (p ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][18](This, &p, NULL) stdcall }
+    pub fn GetBaseUri(This ∈ IXmlReader) (String) { (p, _) = GetBaseUri_raw(This); said(p) }
+}
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/xmllite/IXmlReader {
+    use result
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    use windows/xmllite
+    pub set IXmlReader = host "IXmlReader*"
+    axiom IXmlReader ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IXmlReader) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 1920597121, Data2 : 28829, Data3 : 16533, Data4 : array { 182, 61, 105, 254, 75, 13, 144, 48 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IXmlReader), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IXmlReader, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn SetInput(This ∈ IXmlReader, pInput ∈ Option(IUnknown.IUnknown)) (r ∈ winnt.HRESULT) ensure This' ↦ _ && pInput' ↦ _ { host expr call This[0][3](This, pInput) stdcall }
+    pub fn GetProperty(This ∈ IXmlReader, nProperty ∈ minwindef.UINT) (ppValue ∈ basetsd.LONG_PTR, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][4](This, nProperty, &ppValue) stdcall }
+    pub fn SetProperty(This ∈ IXmlReader, nProperty ∈ minwindef.UINT, pValue ∈ basetsd.LONG_PTR) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][5](This, nProperty, pValue) stdcall }
+    pub fn Read(This ∈ IXmlReader) (pNodeType ∈ xmllite.XmlNodeType, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][6](This, &pNodeType) stdcall }
+    pub fn GetNodeType(This ∈ IXmlReader) (pNodeType ∈ xmllite.XmlNodeType, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][7](This, &pNodeType) stdcall }
+    pub fn MoveToFirstAttribute(This ∈ IXmlReader) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][8](This) stdcall }
+    pub fn MoveToNextAttribute(This ∈ IXmlReader) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][9](This) stdcall }
+    pub fn MoveToAttributeByName(This ∈ IXmlReader, pwszLocalName ∈ Array(0..255), pwszNamespaceUri ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwszLocalName) >= 2 && len(pwszLocalName) % 2 == 0 && pwszLocalName[len(pwszLocalName)-1] == 0 && pwszLocalName[len(pwszLocalName)-2] == 0 && len(pwszNamespaceUri) >= 2 && len(pwszNamespaceUri) % 2 == 0 && pwszNamespaceUri[len(pwszNamespaceUri)-1] == 0 && pwszNamespaceUri[len(pwszNamespaceUri)-2] == 0 ensure This' ↦ _ && pwszLocalName' == pwszLocalName && pwszNamespaceUri' == pwszNamespaceUri && pwszLocalName' ↦ _ && pwszNamespaceUri' ↦ _ { host expr call This[0][10](This, pwszLocalName, pwszNamespaceUri) stdcall }
+    pub fn MoveToAttributeByName_null(This ∈ IXmlReader, pwszLocalName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pwszLocalName) >= 2 && len(pwszLocalName) % 2 == 0 && pwszLocalName[len(pwszLocalName)-1] == 0 && pwszLocalName[len(pwszLocalName)-2] == 0 ensure This' ↦ _ && pwszLocalName' == pwszLocalName && pwszLocalName' ↦ _ { host expr call This[0][10](This, pwszLocalName, NULL) stdcall }
+    pub fn MoveToElement(This ∈ IXmlReader) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][11](This) stdcall }
+    pub fn ReadValueChunk(This ∈ IXmlReader, pwchBuffer ∈ Array(0..255) inout, cwchChunkSize ∈ minwindef.UINT, pcwchRead ∈ minwindef.UINT inout) (r ∈ winnt.HRESULT) where 2 * cwchChunkSize <= len(pwchBuffer) ensure This' ↦ _ && pwchBuffer' ↦ _ { host expr call This[0][17](This, pwchBuffer, cwchChunkSize, &pcwchRead) stdcall }
+    pub fn IsDefault(This ∈ IXmlReader) (r ∈ minwindef.BOOL) ensure This' ↦ _ { host expr call This[0][19](This) stdcall }
+    pub fn IsEmptyElement(This ∈ IXmlReader) (r ∈ minwindef.BOOL) ensure This' ↦ _ { host expr call This[0][20](This) stdcall }
+    pub fn GetLineNumber(This ∈ IXmlReader) (pnLineNumber ∈ minwindef.UINT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][21](This, &pnLineNumber) stdcall }
+    pub fn GetLinePosition(This ∈ IXmlReader) (pnLinePosition ∈ minwindef.UINT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][22](This, &pnLinePosition) stdcall }
+    pub fn GetAttributeCount(This ∈ IXmlReader) (pnAttributeCount ∈ minwindef.UINT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][23](This, &pnAttributeCount) stdcall }
+    pub fn GetDepth(This ∈ IXmlReader) (pnDepth ∈ minwindef.UINT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][24](This, &pnDepth) stdcall }
+    pub fn IsEOF(This ∈ IXmlReader) (r ∈ minwindef.BOOL) ensure This' ↦ _ { host expr call This[0][25](This) stdcall }
+}

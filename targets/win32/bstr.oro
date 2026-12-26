@@ -15,8 +15,8 @@ module windows/bstr {
     // how many bytes one has, two for each unit: a symbol of the logic, which size answers
     pub fn extent(b ∈ Text) (basetsd.SIZE_T)
     pub fn size(b ∈ Text) (r ∈ minwindef.UINT) pure ensure r == extent(b) && b' ↦ _ { host expr call SysStringByteLen stdcall lib "oleaut32" }
-    // the first len(d) of them
-    pub fn copy(b ∈ Text, d ∈ Array(0..255) inout) () where len(d) <= 2^31-1 && len(d) <= extent(b) ensure b' ↦ _ && d' ↦ _ { host stmt call RtlMoveMemory(d, b, len(d)) stdcall lib "kernel32" }
+    // the first n of them
+    pub fn copy(b ∈ Text, d ∈ Array(0..255) inout, n ∈ basetsd.SIZE_T) () where n <= len(d) && n <= extent(b) ensure b' ↦ _ && d' ↦ _ { host stmt call RtlMoveMemory(d, b, n) stdcall lib "kernel32" }
     // a text as one, 'none where there is no memory for it or it is too long; and one as a text, which is empty where its units are no text
     pub fn from(s ∈ String) (Option(Text)) where nulfree(s) {
         w = stringapiset.wide(s)
@@ -26,7 +26,7 @@ module windows/bstr {
         n = size(b)
         if n > 1000000000 { "" } else {
             var d := array { 0 : _ ∈ 0..n-1 }
-            copy(b, d)
+            copy(b, d, n)
             stringapiset.narrow(d, n / 2)
         }
     }

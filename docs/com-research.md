@@ -1,6 +1,6 @@
 # COM: an object the host gives, counted
 
-*2026-12-24, for hamza. **§9's steps 1 to 5 are built** ([shortcut](../gauntlet/results/shortcut-2026-12-26.md), [interfaces](../gauntlet/results/interfaces-2026-12-26.md), 2026-12-26): §1's program runs, nobody writes `Release`, an interface is drafted by its name, and the scheduled tasks are listed. Left: an object of the program's own, step 6, and a `VARIANT` with a text or answered. In §5, a `BSTR` is a kind of its own with `from` and `read`, not a `String` at each header, and a `VARIANT` given is C's record under a `where`. It rests on [ownership-research](ownership-research.md) §4 and §5, [ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) (what a call gives and takes), [ADR 0146](decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) (a handle is a kind)
+*2026-12-24, for hamza. **§9 is built** ([shortcut](../gauntlet/results/shortcut-2026-12-26.md), [interfaces](../gauntlet/results/interfaces-2026-12-26.md), [ownobject](../gauntlet/results/ownobject-2026-12-26.md), 2026-12-26): §1's program runs, nobody writes `Release`, an interface is drafted by its name, the scheduled tasks are listed, and Windows' XML reader reads a stream of the program's. Left: a `VARIANT` with a text or answered, and §6's wait. In §5, a `BSTR` is a kind of its own with `from` and `read`, not a `String` at each header, and a `VARIANT` given is C's record under a `where`. It rests on [ownership-research](ownership-research.md) §4 and §5, [ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) (what a call gives and takes), [ADR 0146](decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) (a handle is a kind)
 and [ADR 0284](decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md) (an object of the program's is a record of functions).*
 
 **The answer in short.** An interface pointer is a handle of a kind, and a method is a C function whose address is read out of the object. Each reference is a resource with one owner, so the ownership table already says when to release it. A program that makes a Windows shortcut, saves it, loads it and reads its target back **runs today** (§2), its methods declared by hand as LLVM's text.
@@ -151,6 +151,8 @@ And a call of the program's may be entered again during another, as a window's p
 
 ## 7. An object of the program's own
 
+*Built 2026-12-26 ([ownobject](../gauntlet/results/ownobject-2026-12-26.md)), with nothing in the compiler: a module of the target makes the object in the language itself. `Read` answers its bytes and does not write them in a table it is lent, and its captures are `main`'s cells, so at 0 the block alone is freed. The text below is the design as it stood.*
+
 ADR 0284's record, with nothing new to write. XmlLite reads its input from an `ISequentialStream`, which a program can be:
 
 ```oro
@@ -167,7 +169,7 @@ What is never released is a cycle, an object whose captures hold the host's obje
 
 ## 8. What the compiler lacks
 
-*Items 1 to 5 are built; 6 is the library's `stringapiset.wide` and `narrow`; 7 is not.*
+*Items 1 to 5 are built; 6 is the library's `stringapiset.wide` and `narrow`; 7 needed nothing of the compiler.*
 
 1. **`ensure p ↦ _` of a result written through `&p`.** Wanted by any Win32 function too.
 2. **A gift that passes through a variant is still owed**: §2's last line, a leak accepted. W19 loses it at the join.

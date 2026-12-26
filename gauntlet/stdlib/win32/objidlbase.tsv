@@ -1,6 +1,10 @@
+interface	ISequentialStream	iid=0c733a30-2a1c-11ce-ade5-00aa0044773d base=IUnknown	
+method	ISequentialStream.Read	place=3	HRESULT __stdcall ISequentialStream_Read(ISequentialStream *This, _Out_writes_bytes_to_(cb, *pcbRead) void *pv, _In_ ULONG cb, _Out_opt_ ULONG *pcbRead)
+method	ISequentialStream.Write	place=4	HRESULT __stdcall ISequentialStream_Write(ISequentialStream *This, _In_reads_bytes_(cb) const void *pv, _In_ ULONG cb, _Out_opt_ ULONG *pcbWritten)
 type	IMarshal		typedef struct IMarshal IMarshal
 type	IActivationFilter		typedef struct IActivationFilter IActivationFilter
 type	IMalloc		typedef struct IMalloc IMalloc
+type	ISequentialStream		typedef struct ISequentialStream ISequentialStream
 type	IStream		typedef struct IStream IStream
 type	IChannelHook		typedef struct IChannelHook IChannelHook
 type	ISurrogate		typedef struct ISurrogate ISurrogate

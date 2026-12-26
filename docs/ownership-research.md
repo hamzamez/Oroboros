@@ -325,7 +325,53 @@ A table of numbers of any size is the same definition with "copy" for "share", t
 
 A table that a host may keep is never given back. Is the program told? In a loop it is a leak nobody sees. Of the tables Win32's functions are given, 1,384 were read to be lent, 20 are kept until something later, 3 are kept, and for 69 the page does not say (`gauntlet/stdlib/win32/lends.tsv`); what nobody has read is taken to be kept. **Decided** (hamza, 2026-12-25): `oro check -v` says it, *line 7: SetSomething(t) may keep a table made here, which is then never given back*, and *one at each round* in a loop. Compiling says nothing, the program being correct.
 
+### What a C struct owns (2026-12-26, for hamza)
+
+The raylib binding's wall 19. C answers a texture, an image, a sound as a struct by value, and what has to be given back is a number or a pointer *in* it. Nothing can say so today, so a program that forgets one is accepted. Windows has the same twice over: `CreateProcess` answers a struct with two handles in it, each to be closed, and a socket is a number.
+
+**The algebra.** What is owned is an element of a kind: a value that only its host's functions take, and of which nothing is known but that. A product owns what its parts own,
+
+> own(S × T) = own(S) ∗ own(T)
+
+and a number owns nothing: 5 is 5 whoever has it, and 5 + 0 as well. So there are not two questions but one, and it has a small answer:
+
+1. **The number that names a thing is not a number.** It is an element of a kind *whose representation is a number*, as a handle is one whose representation is an address (Mitchell and Plotkin 1988: an abstract type is given with its operations, and what it is made of is not known). Nobody adds 1 to a texture's name.
+
+```oro
+pub set TextureId = host "unsigned int"
+pub set Texture = record { id ∈ TextureId, width ∈ CInt, height ∈ CInt, mipmaps ∈ CInt, format ∈ CInt }
+```
+
+2. **The claim is said of that part.** The struct is its leaves, as everywhere else, and the leaf has one name in the IR, which is all the ownership table reads.
+
+```oro
+fn LoadTexture(file ∈ String) (t ∈ Texture) ensure t.id ↦ _
+fn UnloadTexture(t ∈ Texture) () where t.id ↦ _
+fn UpdateTexture(t ∈ Texture, pixels ∈ Array(0..255)) ()          // lent, as anything is of which nothing is said
+```
+
+A font is a texture and two tables, and one can be given back without the others only by naming it:
+
+```oro
+fn LoadFont(file ∈ String) (f ∈ Font) ensure f.texture.id ↦ _ && f.recs ↦ _ && f.glyphs ↦ _
+fn CreateProcessA(…) (p ∈ PROCESS_INFORMATION, r ∈ Bool) ensure p.hProcess ↦ _ && p.hThread ↦ _
+```
+
+**What a program sees.** `t.width` is a number as it was. `t.id` is not one any more: it is compared and given to the host's functions, and is not printed or added to. Forgetting `UnloadTexture(t)` is refused, as with a file; twice is refused; after `t with { width : 3 }` the name is the same one and the texture can still be given back, which is what raylib does.
+Where 0 is C's word for *it failed*, the kind says it (`niche 0`), and the header answers an `Option`, so a program that never asked whether the file was there is refused.
+
+**`implicit` stays of a kind alone.** The compiler can write the ending of `t.id` wherever that leaf dies; it could not write `UnloadTexture(t)`, since a program may have kept the leaf and dropped the rest. So the function that ends it takes the leaf, and raylib has them: `rlUnloadTexture(id)`, `MemFree(data)`; Windows has `CloseHandle(h)`.
+
+**Against, and why not.**
+- *The struct is one thing with an owner*, `ensure t ↦ _` (what [not-built](decisions/not-built.md) said, a token named by its leaves together). Then a font cannot give back its texture alone, `t with { … }` is another thing that nobody can end, and a process's two handles, closed one by one in every program ever written, are a case apart. It is worth having as a short form where exactly one leaf is of a kind; not now.
+- *A token named by the number*, which stays a number. The analysis would have to follow it through arithmetic, two textures with the number 5 would be one, and nothing would be bought: no program computes with it.
+- *Nothing is said, and the binding wraps each in a record of its own.* It is what it does today, and the program keeps count.
+
+**To build it**: a kind over a C number, in the target's reader and the LLVM printer (its values are pointers alone today); `x.l ↦ _` in a host's header, where `&q`'s owner is said already ([shortcut](../gauntlet/results/shortcut-2026-12-26.md)); then `SOCKET` and `PROCESS_INFORMATION` of ours, with a program that starts another and waits for it, and raylib's binding as the second.
+
+**For hamza.** *Is a texture's `id` to stop being a number in the program's eyes?* It is the one thing a program could notice, and none of raylib's examples and games reads it. **Recommended: yes**, and the claim said of the leaf.
+
 ## References
 
 Girard, *Linear logic*, 1987. Wadler, *Linear types can change the world!*, 1990. Boyland, *Checking interference with fractional permissions*, 2003. Bornat, Calcagno, O'Hearn and Parkinson, *Permission accounting in separation logic*, POPL 2005. Ullrich and de Moura, *Counting immutable beans*, IFL 2019 (read: §5.2 and §7).
-Reinking, Xie, de Moura and Leijen, *Perceus: garbage free reference counting with reuse*, 2021 (read: the report's §2.7 and §3). The first four are cited as the documents beside this one cite them, and were not read again.
+Reinking, Xie, de Moura and Leijen, *Perceus: garbage free reference counting with reuse*, 2021 (read: the report's §2.7 and §3). The first four are cited as the documents beside this one cite them, and were not read again. Mitchell and Plotkin, *Abstract types have existential type*, 1988, cited from memory.

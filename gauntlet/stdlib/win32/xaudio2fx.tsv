@@ -1,2 +1,2 @@
-fn	CreateAudioVolumeMeter	x86=4 no=it is in several DLLs, xaudio2_8.dll and xaudio2_9.dll	extern HRESULT __stdcall CreateAudioVolumeMeter(_Outptr_ void **ppApo)
-fn	CreateAudioReverb	x86=4 no=it is in several DLLs, xaudio2_8.dll and xaudio2_9.dll	extern HRESULT __stdcall CreateAudioReverb(_Outptr_ void **ppApo)
+fn	CreateAudioVolumeMeter	x86=4 no=it is in several DLLs, xaudio2_8.dll and xaudio2_9.dll	extern HRESULT __stdcall CreateAudioVolumeMeter(_Outptr_ IUnknown **ppApo)
+fn	CreateAudioReverb	x86=4 no=it is in several DLLs, xaudio2_8.dll and xaudio2_9.dll	extern HRESULT __stdcall CreateAudioReverb(_Outptr_ IUnknown **ppApo)

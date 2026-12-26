@@ -96,10 +96,11 @@ type Header struct {
 	IsSDK  []bool // of each file, that it is of the SDK's um or shared
 }
 
-// IN, OUT and OPTIONAL are defined as nothing by a dozen headers, most of them where nobody has: each stands for itself before every header read.
+// IN, OUT and OPTIONAL are defined as nothing by a dozen headers, most of them where nobody has: each stands for itself before every header read. And ddraw.h
+// defines IUnknown as void, which every header after it was read with: an object was any address.
 var standing = regexp.MustCompile(`(?m)^#include `)
 
-const words3 = "#undef IN\n#define IN IN\n#undef OUT\n#define OUT OUT\n#undef OPTIONAL\n#define OPTIONAL OPTIONAL\n"
+const words3 = "#undef IUnknown\n#undef IN\n#define IN IN\n#undef OUT\n#define OUT OUT\n#undef OPTIONAL\n#define OPTIONAL OPTIONAL\n"
 
 // Preprocess is the unit after clang's preprocessor, its macros kept.
 func Preprocess(clang, sdk, triple string, u Unit) ([]byte, error) {

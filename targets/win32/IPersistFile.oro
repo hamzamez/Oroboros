@@ -3,17 +3,18 @@ module windows/objidl/IPersistFile {
     use result
     use windows/guiddef
     use windows/minwindef
-    use windows/shobjidl_core/IShellLinkW as link
+    use windows/unknwnbase/IUnknown
     use windows/winnt
 
     pub set IPersistFile = host "IPersistFile*"
+    axiom IPersistFile ⊆ `windows/unknwnbase/IUnknown`.IUnknown
     IID = record { Data1 : 267, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
 
     fn Release(p ∈ IPersistFile) () implicit where p ↦ _ { host stmt call p[0][2](p) stdcall }
-    fn QueryInterface(p ∈ link.IShellLinkW, riid ∈ guiddef.GUID) (q ∈ Option(IPersistFile), r ∈ winnt.HRESULT) ensure q ↦ p && p' ↦ _ { host expr call p[0][0](p, &riid, &q) stdcall }
+    fn QueryInterface(p ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (q ∈ Option(IPersistFile), r ∈ winnt.HRESULT) ensure q ↦ p && p' ↦ _ { host expr call p[0][0](p, &riid, &q) stdcall }
 
     // the same object, by this interface; 'err where it has none
-    pub fn of(p ∈ link.IShellLinkW) (result.Result(IPersistFile, winnt.HRESULT)) { (q, r) = QueryInterface(p, IID); case q { 'some(f) -> result.'ok(f); 'none -> result.'err(r) } }
+    pub fn of(p ∈ IUnknown.IUnknown) (result.Result(IPersistFile, winnt.HRESULT)) { (q, r) = QueryInterface(p, IID); case q { 'some(f) -> result.'ok(f); 'none -> result.'err(r) } }
 
     pub fn Load(p ∈ IPersistFile, pszFileName ∈ Array(0..255), dwMode ∈ minwindef.DWORD) (r ∈ winnt.HRESULT)
         where len(pszFileName) >= 2 && len(pszFileName) % 2 == 0 && pszFileName[len(pszFileName)-1] == 0 && pszFileName[len(pszFileName)-2] == 0

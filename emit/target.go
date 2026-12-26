@@ -5679,7 +5679,7 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 		if lens[i] == 1 && u != 1 {
 			return nil, fmt.Errorf("len(%s) is among the C arguments and %s's address is not: a table's length goes with its address (ADR 0132)", core.ShowName(nameAt(q.Names, i)), core.ShowName(nameAt(q.Names, i)))
 		}
-		if u != 1 && !(u == 0 && (PlantCArgDropped || ghost[i] || q.Takes[i])) {
+		if u != 1 && !(u == 0 && (PlantCArgDropped || ghost[i] || q.Takes[i] || q.heldToken(i))) {
 			return nil, fmt.Errorf("its parameter %s appears %d times among the C arguments; each is used exactly once, so the call is a function of all of them and of nothing else", core.ShowName(nameAt(q.Names, i)), u)
 		}
 	}

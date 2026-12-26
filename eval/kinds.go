@@ -87,6 +87,9 @@ func (e *ev) kindOf(ty string) string {
 	return sortIn(ty)
 }
 
+// PlantHandlesUnordered has every two kinds of handle apart, an inclusion declared or not (TestAnInterfaceIsItsBase).
+var PlantHandlesUnordered bool
+
 // PlantAddressNoKind gives an address no kind, as before: an integer passes for one to the IR (TestAProgramHasNoAddresses).
 var PlantAddressNoKind bool
 
@@ -120,6 +123,11 @@ func (e *ev) fits(v Val, ty, where string) {
 		have = "table"
 	}
 	if have != want && e.tg.AddressWithin(have, want) { // Address is contravariant (spec/processes.md §2)
+		e.ended(kind_)
+		return
+	}
+	// ONE KIND OF OBJECT MAY BE ANOTHER, `axiom IShellLinkW ⊆ IUnknown`: an object that has the one's functions has the other's (com-research §4)
+	if have != want && e.tg.HandleKind(have) && e.tg.HandleKind(want) && e.tg.Subsumes(have, want) && !PlantHandlesUnordered {
 		e.ended(kind_)
 		return
 	}

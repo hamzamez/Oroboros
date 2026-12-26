@@ -25,6 +25,19 @@ func (p *Prim) outNamed(t *core.Term) int {
 	return -1
 }
 
+// heldToken says that q's answer holds its parameter i, `ensure p ↦ a`. A call that C is not given a says so of a right that has no address: an apartment, which an object is made in and which is left after it.
+func (p *Prim) heldToken(i int) bool {
+	if _, held := p.Holding[i]; held {
+		return true
+	}
+	for _, holds := range p.OutNew {
+		if slices.Contains(holds, p.Names[i]) {
+			return true
+		}
+	}
+	return false
+}
+
 // GivenOutName is the step for what q writes into the cell that is its argument i.
 func GivenOutName(q string, i int) string {
 	if _, raw := DeclaredName(q); !raw {

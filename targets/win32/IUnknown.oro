@@ -1,0 +1,5 @@
+// unknwnbase.h's IUnknown, which every interface is: an object that is asked for its other interfaces, and counted.
+module windows/unknwnbase/IUnknown {
+    pub set IUnknown = host "IUnknown*"
+    fn Release(p ∈ IUnknown) () implicit where p ↦ _ { host stmt call p[0][2](p) stdcall }
+}

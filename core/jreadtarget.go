@@ -771,6 +771,10 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 			// the host signals failure by throwing, the declaration a Kleisli arrow whose run is the target's (ADR 0222)
 			d.Throws = true
 			continue
+		case p.accept("implicit"):
+			// THE COMPILER MAY WRITE THE CALL, where a value of the kind is used for the last time, or is had twice (ADR 0292; emit/implicit.go)
+			d.Implicit = true
+			continue
 		case p.accept("where"):
 			if err := p.oneClause(d.Name, "where", d.Where != nil, "write one, `where a && b`"); err != nil {
 				return err
@@ -823,6 +827,9 @@ func (p *parser) hostSigRest(d *HostDecl, statics []string) error {
 	}
 	if said := host.bodySaid(d.Name); said != "" {
 		return p.errorf("%s", said)
+	}
+	if d.Pure && d.Implicit {
+		return p.errorf("%s is `pure` and `implicit`: `pure` says that nothing of the call can be watched, and `implicit` that the compiler may write it, of a call that takes or gives an object. It is one or the other (ADR 0292)", d.Name)
 	}
 	d.Body = host
 	if optional >= 0 {

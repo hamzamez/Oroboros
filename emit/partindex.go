@@ -179,6 +179,7 @@ func productsIn(text string) (out []string) {
 
 var (
 	reTaken = regexp.MustCompile("([\\w`-]+) ↦ _")
+	reTwice = regexp.MustCompile(`^[^(]*\([^()]* ∈ (\S+)\) \([^()]*\) implicit ensure `)
 	reGiven = regexp.MustCompile("ensure [^{]*[\\w`] ↦ [\\w`]")
 )
 
@@ -210,6 +211,10 @@ func takersIn(text string) (out []string) {
 	for _, m := range f.of {
 		for _, d := range m.decls {
 			says := text[d.from:d.to]
+			if x := reTwice.FindStringSubmatch(says); x != nil && d.name != "" { // and who has one twice (ADR 0292)
+				out = append(out, x[1][strings.LastIndexByte(x[1], '.')+1:]+"|"+m.path+"|"+d.name)
+				continue
+			}
 			_, where, _ := strings.Cut(says, " where ")
 			where, _, _ = strings.Cut(where, " ensure ")
 			for _, x := range reTaken.FindAllStringSubmatch(where, -1) {

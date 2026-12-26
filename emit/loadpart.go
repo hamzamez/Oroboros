@@ -384,7 +384,7 @@ func declared(l string) string {
 			rest = strings.TrimPrefix(rest, "fn ")
 		}
 		return lastWord(rest)
-	case "where", "ensure", "pure", "throws", "host", "import", "calls", "ordered", "lib", "index":
+	case "where", "ensure", "pure", "implicit", "throws", "host", "import", "calls", "ordered", "lib", "index":
 		return ""
 	}
 	if strings.HasPrefix(rest, "∈ ") || strings.HasPrefix(rest, "= ") || strings.HasPrefix(rest, ":= ") {

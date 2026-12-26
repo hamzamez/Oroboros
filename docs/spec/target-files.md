@@ -161,6 +161,22 @@ and what was read out of it is read again after a call that may run another of t
 
 The declaration is refused where nothing takes k, where x is no table, where the call is `pure`, and where `x' == x` is not said: a host that writes what it holds, as a recording does, is not built.
 
+### A kind the compiler ends
+
+    pub fn free(b ∈ Text) () implicit where b ↦ _ { … }                              // how one ends
+    pub fn AddRef(p ∈ IUnknown) (q ∈ IUnknown) implicit ensure q == p && q ↦ _ { … }  // how one is had twice
+
+`implicit` says that the compiler may write the call. A program that has such a value says nothing, and nothing of it can be forgotten:
+
+- **the ending** is written at the value's last use on every path, and no later: after the call, or as an arm that does not use it is entered. An arm that only stops the program, an `abandon`'s, ends nothing;
+- a value a host may answer as NULL is asked first, but where the path knows;
+- **the program may write it too**, and its call is then the last use, which is how a value is held longer. What reads the value after it is refused, as for anything taken;
+- **a second owner** is made where a value is given away, by `where p ↦ _`, by a choice or by a loop's round, and is used after, and where what is given away was only lent to the function. A kind with no such call has one owner, and the program that needs two is refused;
+- put in a cell of the program's state, the value is the cell's: what the cell had is the program's to end, as above.
+
+Refused where the target loads: `implicit` on a call that is neither of the two, or of anything beside one host object, or that is `pure`; an ending, or a sharing, said twice for one kind; a sharing where nothing ends the kind; and either said by a module that does not declare the set, for it would change every program that uses it.
+Such a call is not `pure`, so it is never dropped, merged, moved or made twice ([views](../../gauntlet/results/views-2026-12-26.md)).
+
 ### A result's set
 
 `(0..64)` is known of what the call gives. A host's operation has no body to derive it from, so without it nothing is known and nothing may be computed of it in the word.

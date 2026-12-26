@@ -2741,7 +2741,7 @@ func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 // rangeEnds are the header's contextual words (j.md §2.4), which may follow a
 // range in a binder and would otherwise be read as its bound: `n ∈ 0.. inout`.
 var rangeEnds = map[string]bool{
-	"where": true, "ensure": true, "pure": true, "index": true, "variadic": true,
+	"where": true, "ensure": true, "pure": true, "implicit": true, "index": true, "variadic": true,
 	"linear": true, "kept": true, "inout": true, "out": true,
 }
 

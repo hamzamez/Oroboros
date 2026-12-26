@@ -59,6 +59,7 @@ bcrypt.BCryptSetContextFunctionProperty	pbValue,pszContext,pszFunction,pszProper
 bcrypt.BCryptSetProperty	pbInput,pszProperty	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptsetproperty
 bcrypt.BCryptSignHash	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
 bcrypt.BCryptVerifySignature	pbHash,pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
+bstr.SysAllocStringByteLen	units	lends	page: the string to copy	https://learn.microsoft.com/en-us/windows/win32/api/oleauto/nf-oleauto-sysallocstringbytelen
 cfapi.CfConvertToPlaceholder	FileIdentity	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/cfapi/nf-cfapi-cfconverttoplaceholder
 cfapi.CfGetSyncRootInfoByPath	FilePath	lends	C: looks up	-
 cfapi.CfOpenFileWithOplock	FilePath	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/cfapi/nf-cfapi-cfopenfilewithoplock

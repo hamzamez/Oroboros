@@ -79,6 +79,7 @@ func init() {
 		"PlantHandleNoState":                 &PlantHandleNoState,
 		"PlantHeldNarrow":                    &PlantHeldNarrow,
 		"PlantHostLawUnread":                 &PlantHostLawUnread,
+		"PlantImplicitAnywhere":              &PlantImplicitAnywhere,
 		"PlantIndexOfEveryFolder":            &PlantIndexOfEveryFolder,
 		"PlantIndexOldTime":                  &PlantIndexOldTime,
 		"PlantIndexesKept":                   &PlantIndexesKept,

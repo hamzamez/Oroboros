@@ -5,6 +5,7 @@ import (
 	"math/big"
 
 	"github.com/hamzamez/oroboros/presburger"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // A LOOP'S INVARIANTS ARE FOUND, NOT STATED (Houdini, Flanagan and Leino 2001): every candidate of every loop is assumed at its head,
@@ -803,6 +804,7 @@ func (x *prover) houdini(open []*Stmt) {
 		}
 	}
 	todo = append(todo, next...)
+	StatesAsked.Add(len(todo))
 	x.joins = nil
 	done := todo[:0:0]
 	for len(todo) > 0 {
@@ -849,7 +851,7 @@ func (x *prover) houdini(open []*Stmt) {
 }
 
 // unmoved says a next state has c's variables, and its table, as this one has them, so c is so of it because it is so here, and nothing is asked. A machine's loop has a way round for each thing it does, thirty in
-// `next/prolog`, and each moves two or three of its twenty variables: every candidate was asked of every way (terms-2026-12-26). PlantUnmovedAsked asks; PlantMovedTaken takes any next state for this one.
+// `next/prolog`, and each moves two or three of its twenty variables: every candidate was asked of every way (modular-2026-12-26).
 func (x *prover) unmoved(c *cand, vs []V) bool {
 	if PlantMovedTaken {
 		return true
@@ -878,7 +880,11 @@ func (x *prover) unmoved(c *cand, vs []V) bool {
 	return true
 }
 
+// PlantUnmovedAsked asks a candidate of every next state, and PlantMovedTaken of none, as if no way moved anything (TestAWayThatMovesNothingIsNotAsked).
 var PlantUnmovedAsked, PlantMovedTaken bool
+
+// StatesAsked counts the first and next states the loops' candidates are owed of, for tests.
+var StatesAsked tally.N
 
 // leaves are the regions below r that end in t.
 func leaves(r *Region, t Term) []*Region {

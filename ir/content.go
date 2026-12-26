@@ -27,7 +27,7 @@ func (q *query) contents() bool {
 	x := q.x
 	before := q.known.Len()
 	var rs []*read
-	if len(q.seen) < len(x.order) { // THE READS OF THE QUESTION, and not of the program: every question walked them all, a tenth of a program's compile (terms-2026-12-26)
+	if len(q.seen) < len(x.order) { // THE READS OF THE QUESTION, and not of the program: every question walked them all, a tenth of a program's compile (modular-2026-12-26)
 		var at []int
 		for n := range q.seen {
 			if i, ok := x.at[n]; ok {

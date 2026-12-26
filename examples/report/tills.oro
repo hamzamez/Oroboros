@@ -1,0 +1,66 @@
+// tills: TWO TILLS' ROLLS MADE ONE LEDGER, AND WHAT EACH DAY OF IT CAME TO.
+//
+// Each till keeps its sales as they were made, so each roll is in order of time and no sort is needed: the two are merged, of two
+// sales of one minute the first till's first. In the ledger a day is a run, the sales whose minute is in it one after the other,
+// and "since Thursday" is a place found by halving. A day's figures are one pass over its run: how many, how much, the least, the
+// greatest.
+//
+// WHAT IS PROVEN. That a roll is in order is the merge's to ask and `roll`'s to prove: its minutes only go on. That the ledger is
+// in order is the merge's promise, and the search asks for it.
+//
+// A PROGRAM THAT NEEDED next/ordered and next/fold. The week is made by a generator, so every target prints the same.
+use io
+use num
+use order
+use next/fold
+use next/ordered
+
+N    = 118      // the sales of a till
+DAY  = 1440
+LAST = 10079    // the week's last minute
+
+fn day(d ∈ 0..6) (String) { array { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" }[d] }
+fn money(cents ∈ Int) (String) { num.decimal(cents ÷ 100, 2) }
+
+fn next(s ∈ 0..2^31-2) (0..2^31-2) { s * 48271 mod (2^31 - 1) }
+
+// the minutes of a till's sales, from the week's first
+fn roll(seed ∈ 1..2^31-2) (t ∈ Array(0..LAST)) ensure len(t) == N && (∀ i ∈ 0..N - 1 : ∀ j ∈ 0..N - 1 : i <= j ⇒ t[i] <= t[j]) {
+    var t := array { 0 : _ ∈ 0..N - 1 }
+    loop i = 0, now = 0, s = seed
+        invariant 0 <= i && i <= N && len(t) == N && 0 <= now && now <= 84 * i && (∀ a ∈ 0..i - 1 : ∀ b ∈ 0..i - 1 : a <= b ⇒ t[a] <= t[b]) &&
+            (∀ a ∈ 0..i - 1 : t[a] <= now)
+    {
+        i >= N -> t
+        else -> {
+            now = now + 40 + next(s) mod 45
+            t[i] := now
+            again(i + 1, now, next(s))
+        }
+    }
+}
+
+export fn main() {
+    a = roll(7)
+    b = roll(1961)
+    minute = alloc(array { if i < N { a[i] } else { b[i - N] } : i ∈ 0..2 * N - 1 })
+    amount = array { 100 + (i * 7919 + 13) mod 4900 : i ∈ 0..2 * N - 1 }
+    // the ledger: the sales' places, in order of time
+    by_time = order.key(fn(i) { minute[i] })
+    ledger = ordered.merge(array { i : i ∈ 0..2 * N - 1 }, N, by_time)
+    loop i = 0 {
+        i >= len(ledger) -> ()
+        else -> {
+            d = minute[ledger[i]] / DAY
+            end = ordered.run(ledger, i, order.key(fn(i) { minute[i] / DAY }))
+            (whole, ends) = fold.over(ledger[i:end],
+                fold.mapping(fn(k) { amount[k] })(fold.both(fold.both(fold.count(), fold.sum()), fold.both(fold.least(5000), fold.most(0)))))
+            (n, sum) = whole
+            (least, most) = ends
+            ignore(io.print_line(day(d) ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", from " ++ money(least) ++ " to " ++ money(most)))
+            again(end)
+        }
+    }
+    since = ordered.first(ledger, fn(i) { minute[i] >= 3 * DAY })
+    ignore(io.print_line("since Thursday: " ++ decimal(len(ledger) - since)))
+}

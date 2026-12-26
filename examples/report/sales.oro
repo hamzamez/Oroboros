@@ -1,0 +1,82 @@
+// sales: A REPORT OVER A MILLION SALES: how much in all, the mean and how far from it, the median, each region's, and the ten largest.
+//
+// ONE PASS WHERE ONE PASS CAN DO IT. How many, the sum and the sum of the squares of each region, and the ten largest, are one loop
+// over the sales. The whole is had from the regions, for the three numbers of two tables are those
+// of both added; so are the mean and the deviation, which are read off them. A median is of no such kind: it is chosen out of a copy.
+//
+// WHAT IS PROVEN. That each region's sum is that of its own sales, `assert`ed in main; and what the library asks: that no sum is
+// too large for its square to be below n times the squares' sum, without which a deviation has no root.
+//
+// A PROGRAM THAT NEEDED next/fold, next/ordered AND next/stat. The sales are made here, by a generator, so every target prints the
+// same. Amounts are in cents.
+use io
+use num
+use order
+use next/fold
+use next/ordered
+use next/stat
+
+N       = 1000000
+REGIONS = 8
+
+set Region = 0..7
+set Sale = record { region ∈ Region, amount ∈ 1..90000 }
+
+fn name(g ∈ Region) (String) { array { "north", "south", "east", "west", "islands", "coast", "hills", "capital" }[g] }
+
+// the sales, from a generator: Lehmer's, s := s · 48271 mod 2³¹ − 1, two draws a sale
+fn sales(n ∈ 0..N) {
+    var t := array { record { region : 0, amount : 1 } : _ ∈ 0..n - 1 }
+    loop i = 0, s = 20261226 {
+        i >= n -> t
+        else -> {
+            a = s * 48271 mod (2^31 - 1)
+            b = a * 48271 mod (2^31 - 1)
+            t[i] := record { region : (a / 1024) mod REGIONS, amount : 1 + b mod 90000 }
+            again(i + 1, b)
+        }
+    }
+}
+
+fn money(cents ∈ Int) (String) { num.decimal(cents ÷ 100, 2) }
+
+// how many, how much, the mean, and the deviation from it
+fn line(what ∈ String, n ∈ 0..2^23, sum ∈ 0..2^40, squares ∈ 0..2^60) () where sum * sum <= n * squares {
+    if n > 0 {
+        v ∈ 0..2^60 = stat.variance(n, sum, squares)
+        ignore(io.print_line(what ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", mean " ++ money(stat.mean(n, sum)) ++
+            ", deviation " ++ money(stat.root(v))))
+    } else { ignore(io.print_line(what ++ ": none")) }
+}
+
+export fn main() {
+    t = sales(N)
+    amount = fn(i) { t[i].amount }
+    // one pass: each region's figures, and the ten largest
+    (regions, largest) = fold.over(array { i : i ∈ 0..len(t) - 1 }, fold.both(
+        fold.by(REGIONS, fn(i) { t[i].region }, fold.mapping(amount)(stat.moments())),
+        fold.top(10, order.reversed(order.key(amount)))))
+    // each region's sum is that of its own sales and of no other
+    assert ∀ g ∈ Region : regions[g].sum == fold.total_in(array { t[i].amount : i ∈ 0..len(t) - 1 }, array { t[i].region : i ∈ 0..len(t) - 1 }, g, len(t))
+    all = fold.joined(regions, stat.moments())
+    loop g = 0 {
+        g > REGIONS -> ()
+        else -> {
+            m = if g < REGIONS { regions[g] } else { all }
+            line(if g < REGIONS { name(g) } else { "all" }, m.n, m.sum, m.squares)
+            again(g + 1)
+        }
+    }
+    if len(t) > 0 {
+        half = len(t) / 2
+        ignore(io.print_line("median: " ++ money(ordered.part(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half])))
+    } else { () }
+    loop p = 0 {
+        p >= len(largest) -> ()
+        else -> {
+            i = largest[p]
+            ignore(io.print_line(decimal(p + 1) ++ ". sale " ++ decimal(i) ++ ", " ++ name(t[i].region) ++ ", " ++ money(t[i].amount)))
+            again(p + 1)
+        }
+    }
+}

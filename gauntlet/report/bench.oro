@@ -1,0 +1,63 @@
+// bench: THE TWO PARTS OF examples/report/sales.oro TIMED, the pass and the median, beside hand.go's: the least of twelve rounds,
+// the pass fifty times a round (gauntlet/results/fold-2026-12-26.md).
+use io
+use time
+use os
+use order
+use next/fold
+use next/ordered
+use next/stat
+
+N       = 1000000
+REGIONS = 8
+
+set Region = 0..7
+set Sale = record { region ∈ Region, amount ∈ 1..90000 }
+
+fn name(g ∈ Region) (String) { array { "north", "south", "east", "west", "islands", "coast", "hills", "capital" }[g] }
+
+// the sales, from a generator: Lehmer's, s := s · 48271 mod 2³¹ − 1, two draws a sale
+fn sales(n ∈ 0..N) {
+    var t := array { record { region : 0, amount : 1 } : _ ∈ 0..n - 1 }
+    loop i = 0, s = 20261226 {
+        i >= n -> t
+        else -> {
+            a = s * 48271 mod (2^31 - 1)
+            b = a * 48271 mod (2^31 - 1)
+            t[i] := record { region : (a / 1024) mod REGIONS, amount : 1 + b mod 90000 }
+            again(i + 1, b)
+        }
+    }
+}
+
+
+export fn main() {
+    t = sales(N)
+    amount = fn(i) { t[i].amount }
+    (one, two, sum) = loop r = 0, one = 2^40, two = 2^40, sum = 0 {
+        r >= 12 -> (one, two, sum)
+        else -> {
+            t0 = time.micros()
+            x = loop k = 0, x = 0 {
+                k >= 50 -> x
+                else -> {
+                    (regions, largest) = fold.over(array { i : i ∈ 0..len(t) - 1 }, fold.both(
+                        fold.by(REGIONS, fn(i) { t[i].region }, fold.mapping(amount)(stat.moments())),
+                        fold.top(10, order.reversed(order.key(amount)))))
+                    all = fold.joined(regions, stat.moments())
+                    again(k + 1, (x + all.n + all.sum + all.squares mod 2^31 + (if len(largest) > 0 { largest[0] } else { 0 })) mod 2^31)
+                }
+            }
+            t1 = time.micros()
+            half = len(t) / 2
+            m = ordered.part(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half]
+            t2 = time.micros()
+            a = t1 - t0
+            b = t2 - t1
+            again(r + 1, if a < one { a } else { one }, if b < two { b } else { two }, (sum + x + m) mod 2^31)
+        }
+    }
+    ignore(io.print_line("pass " ++ decimal(one / 50) ++ " us"))
+    ignore(io.print_line("median " ++ decimal(two) ++ " us"))
+    ignore(io.print_line(decimal(sum)))
+}

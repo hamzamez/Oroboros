@@ -1,0 +1,117 @@
+// stat: HOW MANY, THE MEAN, AND HOW FAR FROM IT, of whole numbers and exactly.
+//
+//   use next/fold
+//   use next/stat
+//   m = fold.over(t, stat.moments())                     m.n, m.sum, m.squares: how many, their sum, the sum of their squares
+//   if m.n > 0 { stat.mean(m.n, m.sum) } else { … }
+//   stat.root(stat.variance(m.n, m.sum, m.squares))      the standard deviation
+//
+// WHAT IT IS. The mean and the variance of n numbers are read off three sums, and sums join: of two tables the three sums of both
+// are the sums' sums, where two means have no mean of both without the two counts. So the one fold here is `moments`, and the rest
+// are functions of its answer. No digit is lost on the way, and no order of adding gives another answer, on any target.
+//
+// EACH ANSWER IS THE GREATEST WHOLE NUMBER NOT ABOVE THE EXACT ONE, in the unit of what was counted: for two more digits, count in
+// hundredths. The sums must fit what the program can hold: the squares of a million amounts up to 90,000 are below 2⁵³.
+//
+// THE MOMENTS OF ANY TABLE OBEY sum² <= n · squares (Cauchy's inequality for the table and the table of ones). The fold keeps it, a
+// step and a join at a time, so whoever has the answer has it, and `variance` asks for it: with it the variance is at least 0 and
+// has a root. It is the variance of the table (each number of it counted once, the divisor n), and not the estimate from a sample.
+use next/fold
+
+// ---- the quotient ----------------------------------------------------------
+
+// k <= s / n exactly where k · n <= s
+fn fits(n ∈ 1.., s ∈ Nat, k ∈ Int) () ensure (k <= s / n ⇒ k * n <= s) && (k * n <= s ⇒ k <= s / n) { }
+
+fn share(n ∈ 1.., s ∈ Nat) (m ∈ Nat) ensure m * n <= s && s < m * n + n {
+    m = s / n
+    assert fits(n, s, m)
+    assert fits(n, s, m + 1)
+    m
+}
+
+// ---- read off the sums -----------------------------------------------------
+
+// the mean of n numbers whose sum is s
+pub fn mean(n ∈ 1.., s ∈ Int) (m ∈ Int) ensure m * n <= s && s < m * n + n {
+    if s >= 0 { share(n, s) } else { -share(n, -s + (n - 1)) }
+}
+
+// the variance of n numbers whose sum is s and whose squares' sum is q: (n·q − s²) ÷ n²
+pub fn variance(n ∈ 1.., s ∈ Int, q ∈ Nat) (v ∈ Nat) where s * s <= n * q
+    ensure v * (n * n) <= n * q - s * s && n * q - s * s < v * (n * n) + n * n && v <= q
+{
+    assert n * n >= 1
+    v = share(n * n, n * q - s * s)
+    assert below(n, v, q)
+    v
+}
+
+// the square root of v
+pub fn root(v ∈ Nat) (r ∈ Nat) ensure r * r <= v && v < (r + 1) * (r + 1) {
+    loop lo = 0, hi = v + 1 invariant 0 <= lo && lo < hi && hi <= v + 1 && lo * lo <= v && v < hi * hi {
+        hi - lo <= 1 -> lo
+        else -> {
+            m = lo + (hi - lo) / 2
+            if m * m <= v { again(m, hi) } else { again(lo, m) }
+        }
+    }
+}
+
+// ---- why sum² <= n · squares -----------------------------------------------
+
+fn cancel(n ∈ 1.., y ∈ Int) () where n * y >= 0 ensure y >= 0 { if y < 0 { assert n * y <= y } }
+
+fn below(n ∈ 1.., v ∈ Nat, q ∈ Nat) () where v * (n * n) <= n * q ensure v <= q {
+    assert n * (q - n * v) >= 0
+    assert cancel(n, q - n * v)
+    assert v <= n * v
+}
+
+// with one number more, x: n times what is to be shown is (n + 1)(n·q − s²) + (s − n·x)²
+fn one_more(n ∈ Nat, s ∈ Int, q ∈ Int, x ∈ Int) () where s * s <= n * q && (n == 0 ⇒ s == 0 && q == 0)
+    ensure (s + x) * (s + x) <= (n + 1) * (q + x * x)
+{
+    if n > 0 {
+        assert (s - n * x) * (s - n * x) >= 0
+        assert (n + 1) * (n * q - s * s) >= 0
+        assert n * ((n + 1) * (q + x * x) - (s + x) * (s + x)) >= 0
+        assert cancel(n, (n + 1) * (q + x * x) - (s + x) * (s + x))
+    }
+}
+
+// and of two tables together: n·m times it is m²(n·q − s²) + n²(m·r − t²) + (n·t − m·s)², and what is there already
+fn together(n ∈ Nat, s ∈ Int, q ∈ Int, m ∈ Nat, t ∈ Int, r ∈ Int) ()
+    where s * s <= n * q && t * t <= m * r && (n == 0 ⇒ s == 0 && q == 0) && (m == 0 ⇒ t == 0 && r == 0)
+    ensure (s + t) * (s + t) <= (n + m) * (q + r)
+{
+    if n > 0 && m > 0 {
+        assert (n * t - m * s) * (n * t - m * s) >= 0
+        assert m * m * (n * q - s * s) >= 0
+        assert n * n * (m * r - t * t) >= 0
+        assert n * m >= 1
+        assert (n * m) * (n * r + m * q - 2 * s * t) >= 0
+        assert cancel(n * m, n * r + m * q - 2 * s * t)
+    }
+}
+
+// ---- the fold --------------------------------------------------------------
+
+// how many, their sum, and the sum of their squares: a record of n, sum and squares. It joins.
+pub fn moments() {
+    fold.made(record {
+        start : fn() { record { n : 0, sum : 0, squares : 0 } },
+        step : fn(a, x) {
+            assert one_more(a.n, a.sum, a.squares, x)
+            record { n : a.n + 1, sum : a.sum + x, squares : a.squares + x * x }
+        },
+        join : fn(a, b) {
+            assert together(a.n, a.sum, a.squares, b.n, b.sum, b.squares)
+            record { n : a.n + b.n, sum : a.sum + b.sum, squares : a.squares + b.squares }
+        },
+        full : fn(a) { false },
+        holds : fn(a) { 0 <= a.n && a.sum * a.sum <= a.n * a.squares && (a.n == 0 ⇒ a.sum == 0 && a.squares == 0) },
+        says : fn(a, s) { a.n == fold.added(s, fn(x) { 1 }) && a.sum == fold.added(s, fn(x) { x }) && a.squares == fold.added(s, fn(x) { x * x }) },
+        answer : fn(a) { a }
+    })
+}

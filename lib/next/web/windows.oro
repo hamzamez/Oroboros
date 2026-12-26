@@ -1,0 +1,132 @@
+// next/web on Windows, over its own client, winhttp.h: a page is waited for where it is asked, since nothing of Windows' calls a function of the program's later (not-built.md), and what comes of it is sent as on any
+// host. The proxy is the one the person set.
+provides win32 next/web/host {
+    use time
+    use windows/errhandlingapi
+    use windows/minwindef
+    use windows/stringapiset
+    use windows/wininet
+    use windows/winhttp
+
+    set Byte = 0..255
+    fn nothing() (Array(Byte)) { alloc(array { 0 : _ ∈ 0..-1 }) }
+
+    fn four(n ∈ Byte) (r ∈ Array(Byte)) ensure len(r) == 4 { alloc(array { if i == 0 { n } else { 0 } : i ∈ 0..3 }) }
+
+    fn text(e ∈ minwindef.DWORD) (String) {
+        case e {
+            12007 -> "there is no server of this name"
+            12029 -> "the server is not reached"
+            12030 -> "the connection broke"
+            12152 -> "what the server sends is not as HTTP has it"
+            12156 -> "more than 20 redirects, or one that leads nowhere"
+            12175 -> "the server does not show who it is, or not well"
+            _ -> "Windows' error " ++ decimal(e)
+        }
+    }
+
+    // the headers as the server wrote them, without the first line, which is the status
+    fn head(request) (Array(Byte)) {
+        var size := 0
+        ignore(winhttp.WinHttpQueryHeaders_null_tables(request, winhttp.WINHTTP_QUERY_RAW_HEADERS_CRLF, size, 'none))
+        n = size
+        if n < 2 || n > 2^26 { nothing() } else {
+            var b := array { 0 : _ ∈ 0..n - 1 }
+            var k := n
+            if winhttp.WinHttpQueryHeaders_null_pwszName(request, winhttp.WINHTTP_QUERY_RAW_HEADERS_CRLF, b, k, 'none) == 0 { nothing() } else {
+                t = utf8_encode(stringapiset.narrow(b, n / 2))
+                a = loop i = 0 invariant 0 <= i && i <= len(t) { i >= len(t) -> i; t[i] == 10 -> i + 1; else -> again(i + 1) }
+                alloc(array { t[a + i] : i ∈ 0..len(t) - a - 1 })
+            }
+        }
+    }
+
+    fn status(request) (0..65535) {
+        var word := array { 0 : _ ∈ 0..3 }
+        var four := 4
+        if winhttp.WinHttpQueryHeaders_null_pwszName(request, winhttp.WINHTTP_QUERY_STATUS_CODE + winhttp.WINHTTP_QUERY_FLAG_NUMBER, word, four, 'none) == 0 { 0 } else { word[0] + 256 * word[1] }
+    }
+
+    // how long the server said the body is, 0 where it did not. Windows gives a shorter one as whole, and does not say it: the connection just ended
+    fn promised(request) (0..2^32-1) {
+        k = status(request)
+        var room := 0
+        ignore(winhttp.WinHttpQueryHeaders_null_tables(request, winhttp.WINHTTP_QUERY_TRANSFER_ENCODING, room, 'none))
+        var word := array { 0 : _ ∈ 0..7 }
+        var eight := 8
+        if room > 0 || k == 204 || k == 304 { 0 }
+        else if winhttp.WinHttpQueryHeaders_null_pwszName(request, winhttp.WINHTTP_QUERY_CONTENT_LENGTH + winhttp.WINHTTP_QUERY_FLAG_NUMBER64, word, eight, 'none) == 0 { 0 }
+        else if word[4] + word[5] + word[6] + word[7] > 0 { 2^32 - 1 }    // more than anybody asks for
+        else { word[0] + 256 * word[1] + 65536 * word[2] + 16777216 * word[3] }
+    }
+
+    // Windows is asked for no coded body, though it could undo one: of a coded body cut short it gives what it has as if it were all
+    pub decodes = false
+
+    // how many of ms are left of a time that is over at `over`
+    fn left(over, ms) { n = over - time.now(); if n < 1 { 0 } else if n < ms { n } else { ms } }
+    fn limit(h, over, ms) () { n = left(over, ms); m = if n < 1 { 1 } else { n }; ignore(winhttp.WinHttpSetTimeouts(h, m, m, m, m)) }
+
+    // how it went, as web.oro has it: k, the status, the headers, the body, and why there is none
+    fn failed(k, over, ms) { e = errhandlingapi.GetLastError(); if left(over, ms) < 1 { (3, 0, nothing(), nothing(), "") } else { (k, 0, nothing(), nothing(), text(e)) } }
+
+    pub fn get(u, parts, ms, most, hear) () {
+        over = time.now() + ms
+        p = parts()
+        (k, code, head, body, why) = case winhttp.WinHttpOpen_blocking(stringapiset.wide("oroboros"), winhttp.WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY) {
+            'none -> failed(1, over, ms)
+            'some(session) -> {
+                // more redirects than ten, and nothing said of the person: no cookie kept from one redirect to the next, and no name and password given unasked
+                ignore(winhttp.WinHttpSetOption_number(session, winhttp.WINHTTP_OPTION_MAX_HTTP_AUTOMATIC_REDIRECTS, four(20)))
+                r = case (if nulfree(p.name) { winhttp.WinHttpConnect_blocking(session, stringapiset.wide(p.name), p.port) } else { 'none }) {
+                    'none -> failed(1, over, ms)
+                    'some(server) -> {
+                        r = case (if nulfree(p.asks) { winhttp.WinHttpOpenRequest_blocking(server, stringapiset.wide("GET"), stringapiset.wide(p.asks), if p.secure { winhttp.WINHTTP_FLAG_SECURE } else { 0 }) } else { 'none }) {
+                            'none -> failed(1, over, ms)
+                            'some(request) -> { r = asked(request, most, over, ms); ignore(winhttp.WinHttpCloseHandle(request)); r }
+                        }
+                        ignore(winhttp.WinHttpCloseHandle(server))
+                        r
+                    }
+                }
+                ignore(winhttp.WinHttpCloseHandle(session))
+                r
+            }
+        }
+        hear(k, code, head, body, why)
+    }
+
+    fn asked(request, most, over, ms) {
+        ignore(winhttp.WinHttpSetOption_number(request, winhttp.WINHTTP_OPTION_DISABLE_FEATURE, four(winhttp.WINHTTP_DISABLE_COOKIES + winhttp.WINHTTP_DISABLE_AUTHENTICATION)))
+        plain = stringapiset.wide("Accept-Encoding: identity\r\n")
+        limit(request, over, ms)
+        sent = winhttp.WinHttpSendRequest(request, plain, stringapiset.units(plain), 0, 0, 0) != 0
+        if sent { limit(request, over, ms) } else { () }
+        if sent && winhttp.WinHttpReceiveResponse(request) != 0 { read(request, most, over, ms) } else { failed(1, over, ms) }
+    }
+
+    // the body as it comes: how much is there is asked before it is read, so that a server that sends a little at a time does not hold the program past its time
+    fn read(request, most, over, ms) {
+        var b := array { 0 : _ ∈ 0..4095 }
+        var n := 0
+        // how it ended: 0 all of it is here, 2 it broke, 3 the time is over, 4 it is more than most, 5 it is shorter than it was said to be
+        end = loop end = -1 invariant 0 <= n && n <= len(b) && n <= most && len(b) <= 2^32 {
+            end >= 0 -> end
+            else -> {
+                limit(request, over, ms)
+                (there, ok) = winhttp.WinHttpQueryDataAvailable(request)
+                if left(over, ms) < 1 { again(3) } else if ok == 0 { again(2) } else if there == 0 { again(if n < promised(request) { 5 } else { 0 }) } else if there > most - n { again(4) } else {
+                    if n + there > len(b) { b := array { if i < n && i < len(b) { b[i] } else { 0 } : i ∈ 0..2 * (n + there) - 1 } } else { () }
+                    (got, ok) = winhttp.WinHttpReadData(request, b[n:n + there])
+                    if ok == 0 || got < 1 { again(2) } else { n := n + got; again(-1) }
+                }
+            }
+        }
+        case end {
+            0 -> (0, status(request), head(request), alloc(array { b[i] : i ∈ 0..n - 1 }), "")
+            2 -> failed(2, over, ms)
+            5 -> (2, 0, nothing(), nothing(), "it is shorter than the server said")
+            _ -> (end, 0, nothing(), nothing(), "")
+        }
+    }
+}

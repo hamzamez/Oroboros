@@ -1,0 +1,57 @@
+// pages ADDRESS…: IS EACH OF THESE PAGES THERE? All are asked for at once, ten seconds each at most, and then a line is written for each, in the order they were given:
+//
+//   oro run examples/net/pages.oro -- https://go.dev/ http://127.0.0.1:8080/no-such-page
+//   ok      62480  text/html; charset=utf-8  https://go.dev/
+//   404        19  text/plain; charset=utf-8  http://127.0.0.1:8080/no-such-page
+//
+// Status 0 where every page is there, 1 where one is not, and 2 where none was asked for. On Windows they are asked one after another (lib/next/web.oro).
+use io
+use next/console
+use next/format
+use next/web
+use os
+use result
+
+MOST = 200       // addresses at a time
+BYTES = 2^24     // of a page
+
+set Heard = 'page(0..199, web.Page) ∪ 'failed(0..199, web.Fault)
+
+fn line(k ∈ String, bytes ∈ String, what ∈ String, u ∈ String) (String) { format.left(k, 4) ++ format.right(bytes, 9) ++ "  " ++ what ++ "  " ++ u }
+
+export fn main() () receive Heard {
+    av = os.Args()
+    n = len(av) - 1
+    if n < 1 || n > MOST { console.complain("usage: pages ADDRESS…, at most " ++ decimal(MOST)); console.finish(2) } else {
+        me = self
+        var said := array { "" : _ ∈ 0..n - 1 }
+        var bad := false
+        asked = loop k = 0, asked = 0 invariant 0 <= asked && asked <= k {
+            k >= n -> asked
+            else -> {
+                u = av[k + 1]
+                if web.good(u) {
+                    web.get(u, 10000, BYTES, me, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
+                    again(k + 1, asked + 1)
+                } else { said[k] := line("no", "", "this is no address", u); bad := true; again(k + 1, asked) }
+            }
+        }
+        loop i = 0 {
+            i >= asked -> ()
+            else -> {
+                receive {
+                    'page(k, p) -> {
+                        there = p.status == 200
+                        kind = case web.header(p, "Content-Type") { 'some(s) -> s; 'none -> "of no kind it says" }
+                        if k < n { said[k] := line(if there { "ok" } else { decimal(p.status) }, decimal(len(p.body)), kind, av[k + 1]) } else { () }
+                        if !there { bad := true } else { () }
+                    }
+                    'failed(k, f) -> { if k < n { said[k] := line("no", "", web.said(f), av[k + 1]) } else { () }; bad := true }
+                }
+                again(i + 1)
+            }
+        }
+        loop k = 0 { k >= n -> (); else -> { ignore(io.print_line(said[k])); again(k + 1) } }
+        if bad { console.finish(1) } else { () }
+    }
+}

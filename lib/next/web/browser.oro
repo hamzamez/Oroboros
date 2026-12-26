@@ -1,0 +1,58 @@
+// next/web in a page, over its fetch. Its answers are promises, whose functions the page runs while the program waits for a message, and what they send is that message.
+provides browser next/web/host {
+    use browser
+    use browser/AbortSignal
+    use browser/Headers
+    use browser/Promise
+    use browser/RequestCache
+    use browser/RequestCredentials
+    use browser/RequestInit
+    use browser/Response
+    use browser/window
+    use js
+
+    set Byte = 0..255
+    fn nothing() (Array(Byte)) { alloc(array { 0 : _ ∈ 0..-1 }) }
+
+    // it undoes every coding it knows and leaves the header that names it
+    pub decodes = true
+
+    // a page gives each byte of a header as the character of its number: the bytes again, of which UTF-8 has two for a number of 128 or more, 194 or 195 first
+    fn wire(s ∈ String) (Array(Byte)) {
+        b = utf8_encode(s)
+        var t := array { 0 : _ ∈ 0..len(b) - 1 }
+        n = loop i = 0, n = 0 invariant 0 <= n && n <= i && i <= len(b) {
+            i >= len(b) -> n
+            b[i] == 195 && i + 1 < len(b) -> { t[n] := (b[i + 1] + 64) % 256; again(i + 2, n + 1) }
+            b[i] == 194 && i + 1 < len(b) -> { t[n] := b[i + 1]; again(i + 2, n + 1) }
+            else -> { t[n] := b[i]; again(i + 1, n + 1) }
+        }
+        alloc(array { t[i] : i ∈ 0..n - 1 })
+    }
+
+    fn head(r) (Array(Byte)) {
+        var s := ""
+        Headers.forEach(Response.headers(r), fn(value, name) { s := s ++ name ++ ": " ++ value ++ "\n" })
+        wire(s)
+    }
+
+    pub fn get(u, _, ms, most, hear) () {
+        over = AbortSignal.timeout(ms)
+        how = RequestInit.new()
+        RequestInit.set_signal(how, 'some(over))
+        RequestInit.set_credentials(how, RequestCredentials.omit())
+        RequestInit.set_cache(how, RequestCache.no_store())
+        fail = fn(k, e) { hear(if AbortSignal.aborted(over) { 3 } else { k }, 0, nothing(), nothing(), js.text(js.String(e))) }
+        Promise.then2(browser.Response)(window.fetch_String(u, how), fn(r) {
+            Promise.then2(browser.ArrayBuffer)(Response.arrayBuffer(r), fn(a) {
+                case browser.bytes(a) {
+                    'some(b) -> if len(b) > most { hear(4, 0, nothing(), nothing(), "") } else {
+                        body = alloc(array { b[i] : i ∈ 0..len(b) - 1 })
+                        hear(0, Response.status(r), head(r), body, "")
+                    }
+                    'none -> hear(2, 0, nothing(), nothing(), "it is no bytes")
+                }
+            }, fn(e) { fail(2, e) })
+        }, fn(e) { fail(1, e) })
+    }
+}

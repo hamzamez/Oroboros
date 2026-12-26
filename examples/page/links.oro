@@ -1,0 +1,58 @@
+// The dead links of a page, found by the page itself: each link's address is asked for, five seconds each at most, and one that leads to no page has why written behind it. All are asked at once, and each is marked
+// when its answer comes. A link to another site is asked too, which that site may not allow: then it is not known to be dead, and is left as it is, as
+// is one that leads to no page at all, a letter's. The page is links.html beside this file:
+//
+//   oro build -target=browser -o=links.mjs examples/page/links.oro
+use browser
+use browser/Element
+use browser/HTMLAnchorElement
+use browser/HTMLCollection
+use browser/Node
+use browser/document
+use browser/window
+use browser/Location
+use js
+use next/split
+use next/web
+use result
+
+set Heard = 'page(0..999, web.Page) ∪ 'failed(0..999, web.Fault)
+
+fn write(id ∈ String, s ∈ String) () { case document.getElementById(id) { 'none -> (); 'some(e) -> Node.set_textContent(e, s) } }
+
+fn mark(k ∈ 0..999, why ∈ String) () {
+    case HTMLCollection.item(document.links(), k) { 'none -> (); 'some(e) -> Element.after_Strings(e, " (" ++ why ++ ")") }
+}
+
+// the k-th link's address, without what follows a #, which is a place in the page and no page's
+fn address(k ∈ 0..999) (String) {
+    case HTMLCollection.item(document.links(), k) {
+        'none -> ""
+        'some(e) -> case `browser.as`(browser.HTMLAnchorElement)(e) { 'none -> ""; 'some(a) -> split.of(js.text(HTMLAnchorElement.href(a)), "#")[0] }
+    }
+}
+
+export fn main() () receive Heard {
+    me = self
+    here = js.text(Location.origin(window.location())) ++ "/"
+    asked = loop k = 0, asked = 0 invariant 0 <= asked && asked <= k {
+        k >= 1000 || k >= HTMLCollection.length(document.links()) -> asked
+        else -> {
+            u = address(k)
+            if web.good(u) {
+                web.get(u, 5000, 2^24, me, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
+                again(k + 1, asked + 1)
+            } else { again(k + 1, asked) }
+        }
+    }
+    dead = loop i = 0, dead = 0 invariant 0 <= dead && dead <= i {
+        i >= asked -> dead
+        else -> {
+            receive {
+                'page(k, p) -> if p.status < 400 { again(i + 1, dead) } else { mark(k, decimal(p.status)); again(i + 1, dead + 1) }
+                'failed(k, f) -> if split.of(address(k) ++ "/", here)[0] == "" { mark(k, web.said(f)); again(i + 1, dead + 1) } else { again(i + 1, dead) }
+            }
+        }
+    }
+    write("dead", decimal(asked) ++ " asked, " ++ decimal(dead) ++ " dead")
+}

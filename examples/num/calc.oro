@@ -118,5 +118,5 @@ fn answer(text ∈ String) (String) {
 
 export fn main() {
     av = os.Args()
-    loop i = 1 { i >= len(av) -> (); else -> { ignore(io.print_line(answer(av[i]))); again(i + 1) } }
+    loop i = 1 { i >= len(av) -> (); else -> { io.print_line(answer(av[i])); again(i + 1) } }
 }

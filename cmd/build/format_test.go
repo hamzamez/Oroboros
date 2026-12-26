@@ -11,7 +11,7 @@ import (
 	"github.com/hamzamez/oroboros/planted"
 )
 
-const f32 = "set F32 = float(2, 24, -126, 127)\nuse io\nuse double\nfn f(x ∈ F32) (F64) { x }\nfn say(x ∈ F64) () { ignore(io.print_line(double.decimal(x))) }\n"
+const f32 = "set F32 = float(2, 24, -126, 127)\nuse io\nuse double\nfn f(x ∈ F32) (F64) { x }\nfn say(x ∈ F64) () { io.print_line(double.decimal(x)) }\n"
 
 func f32Says(t *testing.T, target, body string) string {
 	t.Helper()
@@ -111,7 +111,7 @@ func TestARoundingOntoAFloatIsOne(t *testing.T) {
 func TestARoundingNamesASet(t *testing.T) {
 	planted.Beside(t)
 	run := func() string {
-		return ownedRun(t, "go", "use io\nuse num\nset P = fixed(100, 0..1000)\nexport fn main() { ignore(io.print_line(num.decimal(round(P, 10 ÷ 3), 2))) }\n", "")
+		return ownedRun(t, "go", "use io\nuse num\nset P = fixed(100, 0..1000)\nexport fn main() { io.print_line(num.decimal(round(P, 10 ÷ 3), 2)) }\n", "")
 	}
 	if got := run(); got != "3.33" {
 		t.Errorf("10 ÷ 3 to the nearest hundredth prints %q, want 3.33", got)
@@ -130,7 +130,7 @@ func TestARoundingNamesASet(t *testing.T) {
 func numbersRun(t *testing.T, target, defs string) string {
 	t.Helper()
 	return ownedRun(t, target, "use io\nuse num\nuse double\nset S = set { y ∈ F64 : -1000 <= y && y <= 1000 }\nset C = fixed(100, 0..1000)\nset M = fixed(1000, 0..1000)\nset R = record { a ∈ C, n ∈ 0..9 }\n"+
-		"fn r(x ∈ S) (num.F32) { round(num.F32, x) }\n"+defs+"\nexport fn main() { ignore(io.print_line(double.decimal(f(round(F64, 0.2))))) }\n", "")
+		"fn r(x ∈ S) (num.F32) { round(num.F32, x) }\n"+defs+"\nexport fn main() { io.print_line(double.decimal(f(round(F64, 0.2)))) }\n", "")
 }
 
 // A RESULT IN A SET OF NUMBERS IS OWED at its definition (ADR 0072, 0291; the book's finding 376), as a range of integers is: a double said to be a `float`, to lie between two ends, or a number of thousandths said to be of

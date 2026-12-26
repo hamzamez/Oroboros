@@ -222,7 +222,7 @@ pub notation twice(w ∈ String) { var n := array { 0 : _ ∈ 0..0 }; loop i = 0
 		}
 	}
 	path, exe := filepath.Join(dir, "t.oro"), filepath.Join(dir, "t.exe")
-	if err := os.WriteFile(path, []byte("use io\nuse nd\nexport fn main() () { ignore(io.print_line(nd.twice{ab})) }\n"), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte("use io\nuse nd\nexport fn main() () { io.print_line(nd.twice{ab}) }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if out, err := runOnPath(path, exe); err != nil || out != "abab" {

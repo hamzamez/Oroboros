@@ -44,7 +44,7 @@ two
 
 Ask what `io.print_line("one")` *is*. In chapters 2 to 5 the answer to that question was always a
 value: `3 < 4` is `true`, `h(1, 2)` is whatever `h` gives for 1 and 2. This call has a value too
-(it is the string it was given, §6.12). But nobody wrote it for its value. It was written because,
+(it is `()`, the value that says nothing, §5.9). But nobody wrote it for its value. It was written because,
 when it is evaluated, a line appears on a screen.
 
 > **An effect is anything an expression does besides having a value.** Printing is one. So is
@@ -723,12 +723,12 @@ func EffectsWasted(v0 int, v1 int) int {
 - `report`: three prints in the order written, and the sum computed once and used twice.
 - `wasted`: `product = a * b` is gone, and so is its multiplication. `shown` is read by nobody,
   and its print is there.
-- `shown_twice`: one print, and its value used twice. **The value of a print is what it
+- `shown_twice`: one print, and its value used twice. **The value of `io.print_int` is what it
   printed**, so `n` is `a`, and the compiler wrote `v0 + v0`. That is a convention of host
   operations that are statements (their value is their first argument), and `io.print_int` keeps
   it: it is defined as printing its integer's decimal text, `strconv.Itoa` on Go, and then being
   that integer. It is occasionally handy: `io.print_int(x)` can be dropped around any integer
-  expression to watch it go by.
+  expression to watch it go by. `io.print_line` answers `()`: a line is said and nothing is kept.
 
 And a whole program, run on three targets:
 

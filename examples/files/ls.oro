@@ -17,15 +17,15 @@ fn when(t ∈ Int) (String) { if calendar.FIRST <= t && t <= calendar.LAST { cal
 
 fn show(root ∈ String) () {
     files.folders(root, fn(p, place, r) {
-        if p != "" { ignore(io.print_line("")) } else { () }
-        ignore(io.print_line((if p == "" { root } else { p }) ++ ":"))
+        if p != "" { io.print_line("") } else { () }
+        io.print_line((if p == "" { root } else { p }) ++ ":")
         case r {
             result.'ok(l) -> {
                 loop i = 0 {
                     i >= len(l.entries) -> ()
                     else -> {
                         e = l.entries[i]
-                        ignore(io.print_line(letter(e.kind) ++ " " ++ right(decimal(e.size), 12) ++ " " ++ when(e.changed) ++ " " ++ e.name))
+                        io.print_line(letter(e.kind) ++ " " ++ right(decimal(e.size), 12) ++ " " ++ when(e.changed) ++ " " ++ e.name)
                         again(i + 1)
                     }
                 }

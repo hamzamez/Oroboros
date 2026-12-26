@@ -133,7 +133,7 @@ A library's definition serves every target. Where a host has the operation, the 
 provides go io {
     use io
     use go/fmt
-    pub fn print_line(s ∈ String) (String) { fmt.Println(s); s }
+    pub fn print_line(s ∈ String) () { fmt.Println(s); () }
 }
 ```
 

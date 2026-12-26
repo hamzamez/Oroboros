@@ -35,7 +35,7 @@ export fn main() () {
     a = live()
     s = rounds(n)
     b = live()
-    ignore(io.print_line(int.decimal(w) ++ " " ++ int.decimal(s) ++ " " ++ (if b - a > 10000 { "lost " ++ int.decimal(b - a) } else { "kept none" })))
+    io.print_line(int.decimal(w) ++ " " ++ int.decimal(s) ++ " " ++ (if b - a > 10000 { "lost " ++ int.decimal(b - a) } else { "kept none" }))
 }
 `
 

@@ -79,7 +79,7 @@ fn stepped(member ∈ rel.Relation, granted ∈ rel.Relation) (rel.Relation) {
 }
 
 // each document with the people it is read by; whoever has no one in it is no group
-fn show(names ∈ Array(String), member ∈ rel.Relation, reads ∈ rel.Relation) (String) {
+fn show(names ∈ Array(String), member ∈ rel.Relation, reads ∈ rel.Relation) () {
     text = fn(i) { if i < len(names) { names[i] } else { "?" } }
     groups = rel.turned(member)
     group = fn(i) { k = rel.place(groups, i * 2^23); k < len(groups) && rel.first(groups[k]) == i }
@@ -90,7 +90,7 @@ fn show(names ∈ Array(String), member ∈ rel.Relation, reads ∈ rel.Relation
             d = rel.first(by[i])
             who = rel.second(by[i])
             begins = i == 0 || rel.first(by[i - 1]) != d
-            if begins && i > 0 { ignore(io.print_line(line)) } else { () }
+            if begins && i > 0 { io.print_line(line) } else { () }
             start = if begins { text(d) ++ ":" } else { line }
             again(i + 1, if group(who) { start } else { start ++ " " ++ text(who) })
         }
@@ -100,11 +100,11 @@ fn show(names ∈ Array(String), member ∈ rel.Relation, reads ∈ rel.Relation
 export fn main() {
     (all, member, granted, editors) = read(time.unix())
     reads = follows(member, granted)
-    ignore(show(all, member, reads))
+    show(all, member, reads)
 
     // what would change: without the line `editors in staff`, and by the other way of writing it
-    ignore(io.print_line("without `editors in staff` these are lost:"))
-    ignore(show(all, member, rel.minus(reads, stepped(rel.minus(member, editors), granted))))
+    io.print_line("without `editors in staff` these are lost:")
+    show(all, member, rel.minus(reads, stepped(rel.minus(member, editors), granted)))
 
     same = stepped(member, granted)
     io.print_line(if len(rel.minus(reads, same)) + len(rel.minus(same, reads)) == 0 { "both ways agree" } else { "THE TWO WAYS DO NOT AGREE" })

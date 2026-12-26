@@ -7,9 +7,9 @@ import "strings"
 // known of a word is seen through a reader that asks, and this is one.
 const wordText = `fn show(n ∈ Int) {
     case {
-        n < -9223372036854775808 -> ignore(io.print_line(decimal(n)))
-        n > 9223372036854775807 && n / 2 > 9223372036854775807 -> ignore(io.print_line(decimal(n)))
-        n < -9223372036854775807 -> ignore(io.print_line("-9223372036854775808"))
+        n < -9223372036854775808 -> io.print_line(decimal(n))
+        n > 9223372036854775807 && n / 2 > 9223372036854775807 -> io.print_line(decimal(n))
+        n < -9223372036854775807 -> io.print_line("-9223372036854775808")
         else -> {
             (b, start) = {
                 var b := array { 48 : _ ∈ 0..21 }
@@ -20,7 +20,7 @@ const wordText = `fn show(n ∈ Int) {
                     else -> { b[21 - k] := 48 + m % 10; again(m / 10, k + 1, if m > 0 { 20 - k } else { p }) }
                 }
             }
-            if start < 0 || start > 21 { abandon("more than 20 digits") } else { ignore(io.print_line(ascii(b, start, 22 - start))) }
+            if start < 0 || start > 21 { abandon("more than 20 digits") } else { io.print_line(ascii(b, start, 22 - start)) }
         }
     }
 }

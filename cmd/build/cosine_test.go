@@ -20,7 +20,7 @@ func TestACFunctionAnswersADouble(t *testing.T) {
 use io
 use num
 export fn main() {
-    ignore(io.print_line(case num.of_double(held.cosine(0.0)) { 'some(v) if v == 1.0 -> "one"; 'some(_) -> "another"; 'none -> "no number" }))
+    io.print_line(case num.of_double(held.cosine(0.0)) { 'some(v) if v == 1.0 -> "one"; 'some(_) -> "another"; 'none -> "no number" })
 }
 `
 	if got := ownedRun(t, "windows", src, held); got != "one" {

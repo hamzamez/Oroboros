@@ -10,7 +10,7 @@ export fn main() () receive Msg {
     loop {
         receive {
             'rang(n) -> { ignore(io.print_int(n)); again() }
-            'closed  -> ignore(io.print_line("closed"))
+            'closed  -> io.print_line("closed")
         }
     }
 }

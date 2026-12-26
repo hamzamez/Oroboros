@@ -3,5 +3,5 @@ use time
 
 export fn main() () receive () {
     time.after(50, self, ())
-    receive { () -> ignore(io.print_line("up")) }
+    receive { () -> io.print_line("up") }
 }

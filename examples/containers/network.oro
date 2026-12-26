@@ -38,5 +38,5 @@ export fn main() () {
             }
         }
     })
-    ignore(io.print_line(decimal(built) ++ " of " ++ decimal(roads) ++ " roads, " ++ decimal(total) ++ " long, leave " ++ decimal(towns - built) ++ " piece(s)"))
+    io.print_line(decimal(built) ++ " of " ++ decimal(roads) ++ " roads, " ++ decimal(total) ++ " long, leave " ++ decimal(towns - built) ++ " piece(s)")
 }

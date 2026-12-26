@@ -7,10 +7,10 @@ use io
 use result
 export fn main() () {
     args = os.Args()
-    if len(args) < 2 { ignore(io.print_line("a file is given")) } else {
+    if len(args) < 2 { io.print_line("a file is given") } else {
         case os.ReadFile(args[1]) {
-            result.'ok(b) -> ignore(io.print_line(sched.plan(b)))
-            result.'err(_) -> ignore(io.print_line("the file cannot be read"))
+            result.'ok(b) -> io.print_line(sched.plan(b))
+            result.'err(_) -> io.print_line("the file cannot be read")
         }
     }
 }

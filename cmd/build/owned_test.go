@@ -50,7 +50,7 @@ export fn main() () {
     w = sync.newWaitGroup()
     loop i = 1, x = 3 { i > 6 -> (); else -> {
         y = x * x + i
-        ignore(WaitGroup.Go(w, fn() { ignore(io.print_line(int.decimal(i) ++ " " ++ int.decimal(y))) }))
+        ignore(WaitGroup.Go(w, fn() { io.print_line(int.decimal(i) ++ " " ++ int.decimal(y)) }))
         again(i + 1, y) } }
     ignore(WaitGroup.Wait(w))
 }
@@ -86,9 +86,9 @@ fn next(i ∈ 0..9) (String) {
     if len(ks) > 0 { ks[0] } else { "none" }
 }
 export fn main() {
-    loop i = 0, s = "" { i >= 5 -> ignore(io.print_line(s)); else -> {
+    loop i = 0, s = "" { i >= 5 -> io.print_line(s); else -> {
         k = next(i)
-        ignore(io.print_line("text number " ++ int.decimal(i)))
+        io.print_line("text number " ++ int.decimal(i))
         again(i + 1, k ++ ", " ++ s) } }
 }
 `
@@ -131,13 +131,13 @@ fn made(k ∈ 0..5, c ∈ 0..255) (Array(0..255)) {
     b
 }
 export fn main() () {
-    loop k = 1, s = 0 { k > 5 -> ignore(io.print_line(int.decimal(s))); else -> {
+    loop k = 1, s = 0 { k > 5 -> io.print_line(int.decimal(s)); else -> {
         t = made(k, 97)
         x = note(t, k)
         u = made(6 - k, 98)
         y = note(u, k + 10)
         again(k + 1, (s + x + y + t[3] + u[5]) % 1000) } }
-    loop k = 1 { k > 5 -> (); else -> { ignore(io.print_line(int.decimal(held.long(held.at(k))) ++ " " ++ int.decimal(held.long(held.at(k + 10))))); again(k + 1) } }
+    loop k = 1 { k > 5 -> (); else -> { io.print_line(int.decimal(held.long(held.at(k))) ++ " " ++ int.decimal(held.long(held.at(k + 10)))); again(k + 1) } }
 }
 `
 	const want = "530\n100 500\n200 400\n300 300\n400 200\n500 100"
@@ -178,7 +178,7 @@ fn mail(t ∈ Array(0..999), k ∈ 0..9) (0..9) receive M {
 export fn main() () receive M {
     n = loop i = 0, s = 0 { i > 4 -> s; else -> { t = made(i, 3); x = mail(t, i); u = made(i, 5); y = mail(u, i); again(i + 1, (s + x + y + t[7] + u[7]) % 100) } }
     send(self, 'stop)
-    loop s = 0 { receive { 'job(t) -> { x = if len(t) > 101 { t[101] } else { 0 }; again((s + x) % 100000) }; 'stop -> ignore(io.print_line(int.decimal(s) ++ " " ++ int.decimal(n))) } }
+    loop s = 0 { receive { 'job(t) -> { x = if len(t) > 101 { t[101] } else { 0 }; again((s + x) % 100000) }; 'stop -> io.print_line(int.decimal(s) ++ " " ++ int.decimal(n)) } }
 }
 `
 	if got := ownedRun(t, "windows", src, ""); got != "40 60" {

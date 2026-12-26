@@ -29,11 +29,11 @@ export fn main() () {
     loop n = 0 {
         n > 5 -> ()
         else -> {
-            ignore(io.print_line(decimal(lehmer(n))))
-            ignore(io.print_line(decimal(pcg(n))))
+            io.print_line(decimal(lehmer(n)))
+            io.print_line(decimal(pcg(n)))
             again(n + 1)
         }
     }
-    ignore(io.print_line(decimal(lehmer(1000000))))
-    ignore(io.print_line(decimal(pcg(1000000))))
+    io.print_line(decimal(lehmer(1000000)))
+    io.print_line(decimal(pcg(1000000)))
 }

@@ -27,7 +27,7 @@ export fn main() () {
     if i < 8 { b[i] := 2^145 + 7 * q } else { () }
     y = b[(i + 1) mod 8]
     again(q + 1, (s * 31 + x % 1000003 + y % 1000033) mod 1000000007) } }
-  ignore(io.print_line(int.decimal(r)))
+  io.print_line(int.decimal(r))
 }
 `},
 		{"a text", "308210052", `use io
@@ -45,7 +45,7 @@ export fn main() () {
     if i < 8 { b[i] := decimal(q * 7) ++ "+" } else { () }
     y = b[(i + 1) mod 8]
     again(q + 1, (s * 31 + h(x) + h(y) * 3) mod 1000000007) } }
-  ignore(io.print_line(int.decimal(r)))
+  io.print_line(int.decimal(r))
 }
 `},
 		{"a number a loop carries", "9617969", `use io
@@ -59,7 +59,7 @@ export fn main() () {
     b[(q * 3) mod 8] := 2^141 + q * 2^64
     m = (s * 31 + last % 1000003) mod 1000000007
     again(q + 1, m, b[(q * 7 + 5) mod 8]) } }
-  ignore(io.print_line(int.decimal(r)))
+  io.print_line(int.decimal(r))
 }
 `},
 		{"a text a loop carries", "660099134", `use io
@@ -74,7 +74,7 @@ export fn main() () {
     b[(q * 3) mod 8] := decimal(q * 7) ++ "+"
     m = (s * 31 + h(last)) mod 1000000007
     again(q + 1, m, b[(q * 7 + 5) mod 8]) } }
-  ignore(io.print_line(int.decimal(r)))
+  io.print_line(int.decimal(r))
 }
 `},
 	}

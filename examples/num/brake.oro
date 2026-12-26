@@ -18,8 +18,8 @@ export fn main() {
         k > 130 -> ()
         else -> {
             v = units.times(units.number(k), KMH)
-            ignore(io.print_line(decimal(k) ++ " km/h: " ++ num.decimal(units.in(way(v), units.metres(1)), 1) ++ " m, " ++
-                num.decimal(units.in(energy(units.kilograms(1400), v), units.joules(1000)), 0) ++ " kJ"))
+            io.print_line(decimal(k) ++ " km/h: " ++ num.decimal(units.in(way(v), units.metres(1)), 1) ++ " m, " ++
+                num.decimal(units.in(energy(units.kilograms(1400), v), units.joules(1000)), 0) ++ " kJ")
             again(k + 20)
         }
     }

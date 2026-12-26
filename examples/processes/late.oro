@@ -24,6 +24,6 @@ export fn main() () receive String {
     ignore(start(asks("c", 100, 600, self)))
     loop n = 0 {
         n >= 3 -> ()
-        else -> { receive { line -> ignore(io.print_line(line)) }; again(n + 1) }
+        else -> { receive { line -> io.print_line(line) }; again(n + 1) }
     }
 }

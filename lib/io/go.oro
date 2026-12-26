@@ -21,8 +21,8 @@
 provides go io {
     use io
     use go/fmt
-    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3)
-    pub fn print_line(s ∈ String) (String) { fmt.Println(s); s }
+    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3). A line said answers nothing (ADR 0297).
+    pub fn print_line(s ∈ String) () { fmt.Println(s); () }
     // ---- and the same without the newline
     //
     // A program that BUILDS its whole output as text — jsonfmt and freq both do —
@@ -35,7 +35,7 @@ provides go io {
     // decimal numeral, one function, realized by the value's representation:
     // the host's own formatting in the word, its integer of any size above it.
     pub fn print_int(n ∈ Int) (Int) {
-        ignore(io.print_line(decimal(n)))
+        io.print_line(decimal(n))
         n
     }
 }

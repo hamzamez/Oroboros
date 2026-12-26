@@ -463,13 +463,13 @@ you believe near where you believe it, and the refusal moves there.
 
 <!-- gen go docs/book/code/whole/purchases.oro -->
 ```go
-func WholeMain() string {
+func WholeMain() {
     v2, v3 := os.ReadFile("docs/book/code/whole/purchases.txt")
     if (v3 == nil) {
         if (len(v2) >= 65536) {
             fmt.Println("file is too large")
-            return "file is too large"
-        }
+        } else {
+            var v27 int = 0
 ```
 
 The first seven lines of the Go, and the rest follows the source as closely.

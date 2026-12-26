@@ -19,11 +19,11 @@ export fn main() {
             src = utf8_encode(av[i])
             if len(src) >= 1000 { () } else {
                 (ok, ne, ev) = grammar.parse(sums, src)
-                if ok == 0 { ignore(io.print_line(grammar.wrong(sums, src))) } else {
+                if ok == 0 { io.print_line(grammar.wrong(sums, src)) } else {
                     loop k = 0 { k >= ne -> (); else -> { ignore(io.print_int(ev[2 * k] * 1000 + ev[2 * k + 1])); again(k + 1) } }
                 }
             }
-            ignore(io.print_line("."))
+            io.print_line(".")
             again(i + 1)
         }
     }

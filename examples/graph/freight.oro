@@ -57,11 +57,11 @@ export fn main() {
     heavy = ways.close(ways.table(n, tail, head, array { if tonnes[e] >= 40 { km[e] } else { ways.FAR } : e ∈ 0..len(km) - 1 }, ways.shortest), n, ways.shortest)
 
     (worst, at) = loop p = 0, worst = 0, at = 0 invariant 0 <= p && 0 <= at && at < n * n { p >= len(far) -> (worst, at); far[p] > worst && far[p] < ways.FAR -> again(p + 1, far[p], p); else -> again(p + 1, worst, at) }
-    ignore(io.print_line("farthest apart: town " ++ decimal(at / n) ++ " and town " ++ decimal(at % n) ++ ", " ++ decimal(worst) ++ " km"))
+    io.print_line("farthest apart: town " ++ decimal(at / n) ++ " and town " ++ decimal(at % n) ++ ", " ++ decimal(worst) ++ " km")
     (d, way) = road.best(tail, head, n, at / n, at % n, road.shortest(km))
-    ignore(io.print_line("by the towns" ++ loop i = 0, s = "" invariant 0 <= i { i >= len(way) -> s; else -> again(i + 1, s ++ " " ++ decimal(head[way[i]])) } ++ (if d == worst { "" } else { ", WHICH IS " ++ decimal(d) ++ " km" })))
-    ignore(io.print_line("the heaviest lorry from the one to the other: " ++ decimal(load[at]) ++ " tonnes"))
-    ignore(io.print_line("and one of 40 tonnes: " ++ (if heavy[at] == ways.FAR { "no way" } else { decimal(heavy[at]) ++ " km" })))
+    io.print_line("by the towns" ++ loop i = 0, s = "" invariant 0 <= i { i >= len(way) -> s; else -> again(i + 1, s ++ " " ++ decimal(head[way[i]])) } ++ (if d == worst { "" } else { ", WHICH IS " ++ decimal(d) ++ " km" }))
+    io.print_line("the heaviest lorry from the one to the other: " ++ decimal(load[at]) ++ " tonnes")
+    io.print_line("and one of 40 tonnes: " ++ (if heavy[at] == ways.FAR { "no way" } else { decimal(heavy[at]) ++ " km" }))
     closed = loop p = 0, c = 0 { p >= len(heavy) -> c; heavy[p] == ways.FAR -> again(p + 1, c + 1); else -> again(p + 1, c) }
     io.print_line("pairs a lorry of 40 tonnes cannot do: " ++ decimal(closed) ++ " of " ++ decimal(n * n))
 }

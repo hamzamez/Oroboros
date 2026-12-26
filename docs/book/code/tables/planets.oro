@@ -5,7 +5,7 @@ fn show(p ∈ Array((String, Int))) {
         i >= len(p) -> ()
         else -> {
             (name, moons) = p[i]
-            ignore(io.print_line(name))
+            io.print_line(name)
             ignore(io.print_int(moons))
             again(i + 1)
         }

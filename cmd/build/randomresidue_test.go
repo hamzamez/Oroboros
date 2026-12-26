@@ -226,9 +226,9 @@ export fn main() () {
         q > 2 -> ()
         else -> {
             v = loop i = 0, v = q + 3 { i >= 5 -> v; else -> again(i + 1, (0 - v) * 0xda942042e4dd58b5da942042e4dd58b5) }
-            ignore(io.print_line(decimal((v + q) mod 2^32)))
-            ignore(io.print_line(decimal((v * 7 - q) mod 2^64)))
-            ignore(io.print_line(decimal(((v >> 64) * 3) mod 2^64)))
+            io.print_line(decimal((v + q) mod 2^32))
+            io.print_line(decimal((v * 7 - q) mod 2^64))
+            io.print_line(decimal(((v >> 64) * 3) mod 2^64))
             again(q + 1)
         }
     }

@@ -41,7 +41,7 @@ func TestAProgramIsRunInAnotherOrder(t *testing.T) {
 		return strings.ReplaceAll(<-read, "\r\n", "\n"), code
 	}
 	// two processes that print, and main ends with either's word not said
-	const two = `fn p() () { io.print_line("a"); ignore(io.print_line("b")) }
+	const two = `fn p() () { io.print_line("a"); io.print_line("b") }
 export fn main() { ignore(start(p())); io.print_line("main") }
 `
 	targets := []string{"go"}

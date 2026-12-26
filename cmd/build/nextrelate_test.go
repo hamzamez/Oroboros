@@ -256,7 +256,7 @@ export fn main() {
             (s, g) = given(s0, rules.called(r, "e"), rules.called(r, "f"), rules.called(r, "u"))
             case rules.follow(r, g, 40) {
                 'some(all) -> ignore(row_of(sort.by(all, fn(x, y) { x - y })))
-                'none -> ignore(io.print_line("full"))
+                'none -> io.print_line("full")
             }
             again(k + 1, s)
         }
@@ -545,11 +545,11 @@ fn line(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), s ∈ 0..9)
     where len(tail) <= 2^26 && len(head) == len(tail) && (∀ i ∈ 0..len(tail) - 1 : ∀ j ∈ 0..len(tail) - 1 : i <= j ⇒ tail[i] <= tail[j]) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < 10 && head[e] < 10)
 {
     (count, order, place, via, back) = reach.traced(tail, head, 10, s)
-    ignore(io.print_line(loop v = 0, l = "" invariant 0 <= v {
+    io.print_line(loop v = 0, l = "" invariant 0 <= v {
         v >= 10 -> l
         place[v] >= count -> again(v + 1, l ++ " -")
         else -> again(v + 1, l ++ " " ++ decimal(len(reach.way(tail, head, order, via, back, place[v]))))
-    }))
+    })
 }
 export fn main() {
     loop k = 0, s0 = SEED invariant 0 <= k {

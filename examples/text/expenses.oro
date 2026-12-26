@@ -29,7 +29,7 @@ set Sum = -10^18..10^18
 most = 10^6
 kinds = 64
 
-fn say(s) { ignore(io.print_line("expenses: " ++ s)); 1 }
+fn say(s) { io.print_line("expenses: " ++ s); 1 }
 
 // the separator a sheet's first line uses: a tab, a semicolon or a comma
 fn separator(b ∈ Array(Byte)) (r ∈ Byte) ensure r == 9 || r == 44 || r == 59 {

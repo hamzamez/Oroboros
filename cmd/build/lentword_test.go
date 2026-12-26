@@ -28,7 +28,7 @@ fn pick(c ∈ Bool, n ∈ 0..100) (Int) {
     var b := array { "a word of the second " ++ int.decimal(n + i) : i ∈ 0..3 }
     w = if c { a[1] } else { b[2] }
     x = fill(n)
-    ignore(io.print_line(w))
+    io.print_line(w)
     x
 }
 export fn main() {
@@ -60,7 +60,7 @@ fn waiter(to ∈ Address(String)) () receive () { receive { () -> send(to, "up")
 export fn main() () receive String {
     w = start(waiter(self))
     send(w, ())
-    receive { s -> ignore(io.print_line(s)) }
+    receive { s -> io.print_line(s) }
 }
 `
 	for _, target := range []string{"go", "browser", "windows", "windows32"} {
@@ -82,7 +82,7 @@ export fn main() () receive String {
 func TestADefinitionIsNoFormsWord(t *testing.T) {
 	planted.Beside(t)
 	word := func(w string) string {
-		return ownedRun(t, "go", "use io\nfn "+w+"(n ∈ 0..9) (0..9) { n }\nexport fn main() { ignore(io.print_line(\"ran\")) }\n", "")
+		return ownedRun(t, "go", "use io\nfn "+w+"(n ∈ 0..9) (0..9) { n }\nexport fn main() { io.print_line(\"ran\") }\n", "")
 	}
 	for _, w := range []string{"case", "var", "fn", "try", "expect", "again"} {
 		if got := word(w); !strings.Contains(got, "a definition named `"+w+"`: the word begins a form of the language") {

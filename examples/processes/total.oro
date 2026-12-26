@@ -53,5 +53,5 @@ fn total(n ∈ 0..100000, to ∈ Address(Report)) () receive ToBoss {
 
 export fn main() () receive Report {
     ignore(start(total(1000, self)))
-    receive { 'counted(sum, bad) -> ignore(io.print_line(int.decimal(sum) ++ " and " ++ int.decimal(bad) ++ " lines lost")); 'nothing -> () }
+    receive { 'counted(sum, bad) -> io.print_line(int.decimal(sum) ++ " and " ++ int.decimal(bad) ++ " lines lost"); 'nothing -> () }
 }

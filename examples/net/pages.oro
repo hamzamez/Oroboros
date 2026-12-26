@@ -51,7 +51,7 @@ export fn main() () receive Heard {
                 again(i + 1)
             }
         }
-        loop k = 0 { k >= n -> (); else -> { ignore(io.print_line(said[k])); again(k + 1) } }
+        loop k = 0 { k >= n -> (); else -> { io.print_line(said[k]); again(k + 1) } }
         if bad { console.finish(1) } else { () }
     }
 }

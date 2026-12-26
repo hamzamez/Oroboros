@@ -23,5 +23,5 @@ export fn main() () receive ToMain {
     receive { 'at(n) -> ignore(io.print_int(n)) }
     send(w, 'walk(3))
     send(w, 'stop)
-    receive { 'ended(_) -> ignore(io.print_line("stopped on its way")) }
+    receive { 'ended(_) -> io.print_line("stopped on its way") }
 }

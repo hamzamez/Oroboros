@@ -3,7 +3,7 @@ use int
 
 set Mail = 'letter(0..99) ∪ 'urgent(0..99) ∪ 'go
 
-fn say(what ∈ String, n ∈ 0..99) () { ignore(io.print_line(what ++ " " ++ int.decimal(n))) }
+fn say(what ∈ String, n ∈ 0..99) () { io.print_line(what ++ " " ++ int.decimal(n)) }
 
 export fn main() () receive Mail {
     send(self, 'letter(1))

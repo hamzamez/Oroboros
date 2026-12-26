@@ -203,7 +203,7 @@ fn framed(src ∈ Array(0..255)) where len(src) == 3 {
 export fn main() {
     (b, n) = framed(array { 1, 171, 255 })
     ignore(io.print_int(n))
-    ignore(io.print_line(go.text(go.string_of_bytes(b))))
+    io.print_line(go.text(go.string_of_bytes(b)))
 }
 `
 	if _, err := onGo(t, frozen); err != nil {

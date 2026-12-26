@@ -40,8 +40,8 @@ export fn main() {
             again(y + 1, n + k)
         }
     }
-    ignore(io.print_line(decimal(sum) ++ " " ++ decimal(bad) ++ " " ++ decimal(n)))
-    ignore(io.print_line(calendar.text(calendar.of(951782400000)) ++ " " ++ calendar.text(calendar.of(calendar.FIRST)) ++ " " ++ calendar.text(calendar.of(calendar.LAST))))
+    io.print_line(decimal(sum) ++ " " ++ decimal(bad) ++ " " ++ decimal(n))
+    io.print_line(calendar.text(calendar.of(951782400000)) ++ " " ++ calendar.text(calendar.of(calendar.FIRST)) ++ " " ++ calendar.text(calendar.of(calendar.LAST)))
 }
 `
 
@@ -100,7 +100,7 @@ export fn main() {
             whole = if path.all_one(t) { path.join(t) } else { "?" }
             n = path.names(whole)
             same = if len(n) != len(t) { false } else { loop j = 0 { j >= len(t) || j >= len(n) -> true; n[j] == t[j] -> again(j + 1); else -> false } }
-            ignore(io.print_line(yes(path.one(s)) ++ yes(path.windows(s)) ++ yes(path.portable(s)) ++ yes(path.inside(s)) ++ yes(same) ++ " " ++ decimal(len(t)) ++ " " ++ whole ++ "|" ++ path.last(s) ++ "|" ++ path.ending(s) ++ "|"))
+            io.print_line(yes(path.one(s)) ++ yes(path.windows(s)) ++ yes(path.portable(s)) ++ yes(path.inside(s)) ++ yes(same) ++ " " ++ decimal(len(t)) ++ " " ++ whole ++ "|" ++ path.last(s) ++ "|" ++ path.ending(s) ++ "|")
             again(i + 1)
         }
     }
@@ -201,9 +201,9 @@ use next/console
 export fn main() {
     loop more = true {
         !more -> ()
-        else -> case console.read_line() { 'some(s) -> { ignore(io.print_line("[" ++ s ++ "]")); again(true) }; 'none -> again(false) }
+        else -> case console.read_line() { 'some(s) -> { io.print_line("[" ++ s ++ "]"); again(true) }; 'none -> again(false) }
     }
-    say = fn(k) { case console.variable(k) { 'some(v) -> { ignore(io.print_line(k ++ "=" ++ v ++ ".")) }; 'none -> { ignore(io.print_line(k ++ " is none")) } } }
+    say = fn(k) { case console.variable(k) { 'some(v) -> { io.print_line(k ++ "=" ++ v ++ ".") }; 'none -> { io.print_line(k ++ " is none") } } }
     say("ORO_WORLD")
     say("ORO_EMPTY")
     say("ORO_NONE_SUCH")
@@ -270,7 +270,7 @@ func TestAProgramOfFilesIsRefusedInAPage(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	alone := filepath.Join(dir, "alone.oro")
-	os.WriteFile(alone, []byte("use io\nuse next/files\nuse result\nexport fn main() { case files.make(\"d\") { result.'ok(_) -> (); result.'err(f) -> { ignore(io.print_line(files.said(f))) } } }\n"), 0o644)
+	os.WriteFile(alone, []byte("use io\nuse next/files\nuse result\nexport fn main() { case files.make(\"d\") { result.'ok(_) -> (); result.'err(f) -> { io.print_line(files.said(f)) } } }\n"), 0o644)
 	// the compiler says the first part it does not find: of the four programs, the console's or the files'
 	refused := func(src, target, part string) {
 		err := run("../../targets", src, target, filepath.Join(dir, "p"), "../../lib", false, false, "")

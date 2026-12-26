@@ -48,9 +48,9 @@ export fn main() () receive ToMain {
     loop i = 0 { i == 12 -> (); else -> { ignore(start(client(i, f, self))); again(i + 1) } }
     // every one of the first twelve is answered, by a page or by not now
     n = loop i = 0, n = 0 { i == 12 -> n; else -> { receive { 'done(_) -> again(i + 1, n + 1); 'refused(_) -> again(i + 1, n) } } }
-    ignore(io.print_line(if n <= 12 { "twelve are answered" } else { "" }))
+    io.print_line(if n <= 12 { "twelve are answered" } else { "" })
     // and the fourteenth's worker dies: it is not answered, and the server goes on
     ignore(start(client(13, f, self)))
     ignore(start(client(14, f, self)))
-    receive { 'done(k) -> ignore(io.print_line("read " ++ int.decimal(k))); 'refused(k) -> ignore(io.print_line("not now " ++ int.decimal(k))) }
+    receive { 'done(k) -> io.print_line("read " ++ int.decimal(k)); 'refused(k) -> io.print_line("not now " ++ int.decimal(k)) }
 }

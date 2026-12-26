@@ -32,7 +32,7 @@ set Done = 'done ∪ 'nothing
 fn printer(to ∈ Address(Done)) () receive Row {
     loop {
         receive {
-            'row(t) -> { ignore(io.print_line((if len(t) > 0 { int.decimal(t[0]) } else { "-" }) ++ " of " ++ int.decimal(len(t)))); again() }
+            'row(t) -> { io.print_line((if len(t) > 0 { int.decimal(t[0]) } else { "-" }) ++ " of " ++ int.decimal(len(t))); again() }
             'end -> send(to, 'done)
         }
     }
@@ -64,7 +64,7 @@ export fn main() () {
     loop i = 0, t = row(len(os.Args()) mod 2) {
         i == 6 -> ()
         else -> {
-            ignore(WaitGroup.Go(w, fn() { ignore(io.print_line(int.decimal(i) ++ " " ++ (if len(t) > 0 { int.decimal(t[0]) } else { "-" }))) }))
+            ignore(WaitGroup.Go(w, fn() { io.print_line(int.decimal(i) ++ " " ++ (if len(t) > 0 { int.decimal(t[0]) } else { "-" })) }))
             again(i + 1, row((i + 1) mod 200))
         }
     }
@@ -86,12 +86,12 @@ export fn main() {
         i == 6 -> ()
         else -> {
             next = row((i + 1) mod 200)
-            ignore(io.print_line((if len(next) > 0 { int.decimal(next[0]) } else { "-" }) ++ " " ++ int.decimal(sum(t)) ++ " " ++ int.decimal(sum(seg))))
+            io.print_line((if len(next) > 0 { int.decimal(next[0]) } else { "-" }) ++ " " ++ int.decimal(sum(t)) ++ " " ++ int.decimal(sum(seg)))
             again(i + 1, next, if len(t) >= 2 { t[0:2] } else { t })
         }
     }
     x = loop i = 0, t = row(one), s = 0 { i == 9 -> s; else -> again(i + 1, row((i + 2) mod 200), s + sum(t)) }
-    ignore(io.print_line(int.decimal(x)))
+    io.print_line(int.decimal(x))
 }
 `, "1 4 0\n180\n2 4 2\n3 8 2\n4 12 4\n5 16 6\n6 20 8"},
 	}

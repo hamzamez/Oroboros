@@ -24,7 +24,7 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 		"    av = os.Args()\n" +
 		"    if len(av) < 2 { io.print_line(\"usage\") } else {\n" +
 		"        case os.ReadFile(av[1]) {\n" +
-		"            result.'ok(src) -> io.print(os.text_of(src))\n" +
+		"            result.'ok(src) -> ignore(io.print(os.text_of(src)))\n" +
 		"            result.'err(k) -> io.print_line(\"cannot read\")\n" +
 		"        }\n" +
 		"    }\n}\n"

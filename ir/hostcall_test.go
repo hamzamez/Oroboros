@@ -16,7 +16,7 @@ func TestARunWithStorageReachesItsHostsCalls(t *testing.T) {
 		"export fn f(n ∈ 1..30) (0..999999) {\n" +
 		"    x = loop i = 0, x = 1 {\n" +
 		"        i >= n -> x\n" +
-		"        else -> { ignore(io.print_line(decimal(x))); again(i + 1, x * 1000003 + i) }\n" +
+		"        else -> { io.print_line(decimal(x)); again(i + 1, x * 1000003 + i) }\n" +
 		"    }\n" +
 		"    x mod 1000000\n" +
 		"}\n"

@@ -22,7 +22,7 @@ export fn main() () {
             again(i + 1, array { at(j - 1) + at(j) : j ∈ 0..i })
         }
     }
-    ignore(io.print_line(int.decimal(r[11])))
+    io.print_line(int.decimal(r[11]))
 }
 `
 	const long = `use io
@@ -30,7 +30,7 @@ use int
 fn inner(k ∈ 0..4000) (0..1008) { loop j = 0, s = k % 1009 { j >= 3000 -> s; else -> again(j + 1, (s * 31 + j) % 1009) } }
 export fn main() () {
     r = loop i = 0, s = 0 { i >= 3500 -> s; else -> again(i + 1, (s * 7 + inner(i)) % 1009) }
-    ignore(io.print_line(int.decimal(r)))
+    io.print_line(int.decimal(r))
 }
 `
 	for _, c := range []struct{ what, src, want string }{{"a row of the row above", row, "1352078"}, {"ten million steps", long, "463"}} {

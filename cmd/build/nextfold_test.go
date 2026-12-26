@@ -98,7 +98,7 @@ fn values(n ∈ 0..12, seed ∈ 0..2^31-2) (Array(-4..4)) {
     }
 }
 
-fn say(x ∈ Int) () { ignore(io.print_line(decimal(x))) }
+fn say(x ∈ Int) () { io.print_line(decimal(x)) }
 fn yes(b) { if b { say(1) } else { say(0) } }
 fn or(a, z) { case a { 'none -> z; 'some(x) -> x } }
 
@@ -302,7 +302,7 @@ use os
 use next/stat
 
 fn next(s ∈ 0..2^31-2) (0..2^31-2) { s * 48271 mod (2^31 - 1) }
-fn say(x ∈ Int) () { ignore(io.print_line(decimal(x))) }
+fn say(x ∈ Int) () { io.print_line(decimal(x)) }
 
 export fn main() {
     loop r = 0, s = SEED {

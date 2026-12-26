@@ -5,8 +5,8 @@ use num
 
 fn show(x) () {
     case num.of_double(x) {
-        'some(y) -> ignore(io.print_line(double.decimal(y)))
-        'none -> ignore(io.print_line("no number"))
+        'some(y) -> io.print_line(double.decimal(y))
+        'none -> io.print_line("no number")
     }
 }
 

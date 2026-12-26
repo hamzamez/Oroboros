@@ -45,9 +45,9 @@ fn money(cents ∈ Int) (String) { num.decimal(cents ÷ 100, 2) }
 fn line(what ∈ String, n ∈ 0..2^23, sum ∈ 0..2^40, squares ∈ 0..2^60) () where sum * sum <= n * squares {
     if n > 0 {
         v ∈ 0..2^60 = stat.variance(n, sum, squares)
-        ignore(io.print_line(what ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", mean " ++ money(stat.mean(n, sum)) ++
-            ", deviation " ++ money(int.root(v))))
-    } else { ignore(io.print_line(what ++ ": none")) }
+        io.print_line(what ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", mean " ++ money(stat.mean(n, sum)) ++
+            ", deviation " ++ money(int.root(v)))
+    } else { io.print_line(what ++ ": none") }
 }
 
 export fn main() {
@@ -70,13 +70,13 @@ export fn main() {
     }
     if len(t) > 0 {
         half = len(t) / 2
-        ignore(io.print_line("median: " ++ money(ordered.part(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half])))
+        io.print_line("median: " ++ money(ordered.part(array { t[i].amount : i ∈ 0..len(t) - 1 }, half, order.key(fn(x) { x }))[half]))
     } else { () }
     loop p = 0 {
         p >= len(largest) -> ()
         else -> {
             i = largest[p]
-            ignore(io.print_line(decimal(p + 1) ++ ". sale " ++ decimal(i) ++ ", " ++ name(t[i].region) ++ ", " ++ money(t[i].amount)))
+            io.print_line(decimal(p + 1) ++ ". sale " ++ decimal(i) ++ ", " ++ name(t[i].region) ++ ", " ++ money(t[i].amount))
             again(p + 1)
         }
     }

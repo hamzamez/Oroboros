@@ -9,7 +9,7 @@ fn handler(before ∈ String) (slog.Handler) {
     louder = handler(before ++ "!")
     record {
         Enabled : fn(ctx, level) { true },
-        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        Handle : fn(ctx, r) { io.print_line(go.text(Record.Message(r)) ++ before); result.'ok(()) },
         WithAttrs : fn(as) { louder },
         WithGroup : fn(name) { louder }
     }

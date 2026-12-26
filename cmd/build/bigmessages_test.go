@@ -27,7 +27,7 @@ export fn main() () receive 0..9 {
     loop i = 0 { i >= 70 -> (); else -> { send(e, 'num(2^150 + i * 3)); send(e, 'other(2^160 + i)); again(i + 1) } }
     s = loop i = 0, s = 0 { i >= 40 -> s; else -> { a = receive { x -> x }; again(i + 1, (s * 10 + a) % 1000000007) } }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(s)))
+    io.print_line(int.decimal(s))
 }
 `, "115892657"},
 	{"one past the signed word alone", `use io
@@ -47,7 +47,7 @@ export fn main() () receive 0..9 {
     loop i = 0 { i >= 70 -> (); else -> { send(e, 'num(1000 + i * 3)); send(e, 'other(2000 + i)); again(i + 1) } }
     s = loop i = 0, s = 0 { i >= 40 -> s; else -> { a = receive { x -> x }; again(i + 1, (s * 10 + a) % 1000000007) } }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(s)))
+    io.print_line(int.decimal(s))
 }
 `, "133469719"},
 	{"told from a constant", `use io
@@ -76,7 +76,7 @@ export fn main() () receive 0..10^9 {
     send(e, 'say)
     r = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(r)))
+    io.print_line(int.decimal(r))
 }
 `, "864098751"},
 	{"with a sign", `use io
@@ -91,7 +91,7 @@ export fn main() () receive 0..10^9 {
     send(e, 'say)
     r = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(r)))
+    io.print_line(int.decimal(r))
 }
 `, "54"},
 	{"in the unsigned word", `use io
@@ -106,7 +106,7 @@ export fn main() () receive 0..10^9 {
     send(e, 'say)
     r = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(r)))
+    io.print_line(int.decimal(r))
 }
 `, "4692"},
 	{"answered alone, and printed by a process", `use io
@@ -120,7 +120,7 @@ export fn main() () receive 0..2^100 {
     a = receive { x -> x }
     b = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(a + b)))
+    io.print_line(int.decimal(a + b))
 }
 `, "1267650600228229401496703205377"},
 	// printed by no `int.decimal`, whose parameter is of any size: with it in the program every numeral is of any length already, and what the process is begun with has no width to mistake
@@ -148,7 +148,7 @@ export fn main() () receive 0..10^9 {
     send(e, 'say)
     r = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(r)))
+    io.print_line(int.decimal(r))
 }
 `, "746633"},
 	{"whose digits pass 2^63", `use io
@@ -162,7 +162,7 @@ export fn main() () receive 0..10^6 {
     e = start(p(self))
     r = loop i = 0, r = 0 { i >= 9 -> r; else -> { send(e, 'big(2^150 - 1 - i)); a = receive { x -> x }; again(i + 1, (r * 7 + a) % 1000003) } }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(r)))
+    io.print_line(int.decimal(r))
 }
 `, "520584"},
 	{"of a set with one end, of two kinds of message", `use io
@@ -172,7 +172,7 @@ fn sends(to ∈ Address(M)) () { send(to, 'a(1)); send(to, 'b(2^70)); send(to, '
 export fn main() () receive M {
     ignore(start(sends(self)))
     loop n = 0, s = 0 {
-        n >= 3 -> ignore(io.print_line(int.decimal(s + 5)))
+        n >= 3 -> io.print_line(int.decimal(s + 5))
         else -> { x = receive { 'a(k) -> k; 'b(k) -> k; 'less(k) -> k }; again(n + 1, s + x) }
     }
 }
@@ -191,7 +191,7 @@ export fn main() () receive 0..2^100 {
     a = receive { x -> x }
     b = receive { x -> x }
     send(e, 'say(7))
-    ignore(io.print_line(int.decimal(a + b)))
+    io.print_line(int.decimal(a + b))
 }
 `, "1267650600228229401496703205384"},
 }

@@ -16,7 +16,7 @@ export fn main() {
     v = os.Args()
     a = if len(v) > 1 { v[1] } else { "" }
     b = int.decimal(len(v)) ++ a
-    if GUARD { ignore(io.print_line(at(a) ++ at(b))) } else { () }
+    if GUARD { io.print_line(at(a) ++ at(b)) } else { () }
 }
 `
 

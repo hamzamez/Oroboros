@@ -137,12 +137,12 @@ list of functions:
 |---|---:|---:|
 | Go's standard library | 88.2% | 61.0% |
 | the JDK | 81.6% | 61.0% |
-| Win32 | 91.2% | 43.9%, and 38.0% callable *and* linkable; up to 47.9% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
+| Win32 | 91.2% | 44.2%, and 38.3% callable *and* linkable; up to 47.9% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
 declared by hand, with its preconditions, and checked against the package's source: 9,307 of the
 9,439 names in 171 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
-131 declarations are written by hand and 7,475 drafted from the SDK's headers, each checked
+131 declarations are written by hand and 7,462 drafted from the SDK's headers, each checked
 against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## What is not built yet

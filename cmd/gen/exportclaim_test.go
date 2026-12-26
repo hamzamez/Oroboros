@@ -70,7 +70,7 @@ func TestWhatIsHandedBackIsOfItsSet(t *testing.T) {
 		"and of a definition":       {"fn g(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255), k ∈ 0..3) where 1 <= len(w) { w[0] := n; n }\nexport fn f(n ∈ 0..99) (Int) { var b := array { 0 : _ ∈ 0..3 }\n g(b, n) }", "component 2 of its result is in 0..3", true},
 		"its own, false":            {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..9)) where 1 <= len(w) { w[0] := n }", "in Array(0..9)", false},
 		"the second's, false":       {"export fn f(v ∈ Array(0..255) inout, " + w + ", n ∈ 0..99) (v' ∈ Array(0..255), w' ∈ Array(0..9)) where 1 <= len(w) { w[0] := n }", "component 2 of its result is in", true},
-		"its ensure, false":         {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255)) where 1 <= len(w) ensure w'[0] == 7 { w[0] := n }", "`w'`(0) == 7", false},
+		"its ensure, false":         {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255)) where 1 <= len(w) ensure w'[0] == 7 { w[0] := n }", "w'(0) == 7", false},
 		"its ensure, true":          {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255)) where 1 <= len(w) ensure w'[0] == n { w[0] := n }", "", false},
 		"a number beside it, true":  {"export fn f(" + w + ", n ∈ 0..99) (w' ∈ Array(0..255), k ∈ 0..3) where 1 <= len(w) { w[0] := n; n % 4 }", "", false},
 		"of a definition, true":     {"fn g(" + w + ", n ∈ 0..9) (w' ∈ Array(0..255)) where 1 <= len(w) { w[0] := n }\nexport fn f(n ∈ 0..9) (Int) { var b := array { 0 : _ ∈ 0..3 }\n g(b, n)\n b[0] }", "", false},

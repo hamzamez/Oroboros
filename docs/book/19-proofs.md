@@ -680,7 +680,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-fill.oro -->
 ```
-oro: fill, line 4: the body does not establish its `ensure`, ∀ i ∈ 0..len(b) - 1 : `b'`(i) == v
+oro: fill, line 4: the body does not establish its `ensure`, ∀ i ∈ 0..len(b) - 1 : b'(i) == v
 ```
 
 The loop begins at 1, so `b[0]` is whatever it was. Begun at 0, the invariant at the loop's end is the claim:
@@ -754,7 +754,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-packet.oro -->
 ```
-oro: packet, line 14: the body does not establish its `ensure`, `b'`(0) == n
+oro: packet, line 14: the body does not establish its `ensure`, b'(0) == n
 ```
 
 The refusal is right. `packet` stores the length in `b[0]` and then lends the *whole* buffer to `body`, which
@@ -831,7 +831,7 @@ export fn main() (Int) {
 
 <!-- gen go docs/book/code/claims/no-skip.oro -->
 ```
-oro: rest, line 3: the body does not establish its `ensure`, `b'`(0) == b(0)
+oro: rest, line 3: the body does not establish its `ensure`, b'(0) == b(0)
 ```
 
 This claim is true. The loop steps over position 0 by a test, and never stores there. But its positions run from 0,

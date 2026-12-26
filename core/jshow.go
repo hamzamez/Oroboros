@@ -32,6 +32,11 @@ func ShowName(n string) string {
 	case InsertName, BuildName, TableName:
 		return n[1:]
 	}
+	if base, primed := strings.CutSuffix(n, "'"); primed && base != "" && !strings.ContainsAny(base, "'\"") { // what a call leaves in x is x', no word of odd characters
+		if b := ShowName(base); !strings.HasSuffix(b, "`") {
+			return b + "'"
+		}
+	}
 	// A C STRING'S VARIANT IS ITS DECLARATION (emit/cstrbuf.go, ADR 0168), `CreateFileA#nul1` the function a program called
 	// CreateFileA with a table where a C string is wanted: named by what it wrote, raw or not (the book's finding 343). PlantVariantNamed.
 	if i := strings.Index(n, "#nul"); i > 0 && len(n) > i+4 && strings.Trim(n[i+4:], "0123456789") == "" && !PlantVariantNamed {

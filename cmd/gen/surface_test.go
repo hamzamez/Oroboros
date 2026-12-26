@@ -318,3 +318,36 @@ func TestAnEndIsATermWhereverASetIsWritten(t *testing.T) {
 		t.Errorf("the function's end dropped, as before: %v; the test sees nothing", err)
 	}
 }
+
+// A LENT PLACE IS OF ITS SET WHEN IT IS LENT AND WHEN IT IS GIVEN BACK (ADR 0052, 0228): of a set between two numbers both were asked, of a separation the first alone of a table and neither of a number, which was refused.
+func TestALentPlaceIsOfItsSetWhenGivenBack(t *testing.T) {
+	planted.Beside(t)
+	table := func(set, stored string) string {
+		return "fn g(n ∈ 1..9, t ∈ Array(" + set + ") inout) () { if len(t) > 0 && n < 9 { t[0] := " + stored + " } }\nexport fn f(n ∈ 5..6) (Int) { var t := array { 0 : _ ∈ 0..3 }; g(n, t); g(n, t); t[0] }\n"
+	}
+	number := func(set, first, body string) string {
+		return "fn g(n ∈ 1..9, x ∈ " + set + " inout) () { " + body + " }\nexport fn f(n ∈ 7..8) (Int) { var x := " + first + "; g(n, x); assert x < n; x }\n"
+	}
+	const step = "if x + 1 < n { x := x + 1 }"
+	for _, c := range []struct{ src, says string }{
+		{table("0..n - 1", "n - 1"), ""},
+		{table("0..n - 1", "n"), "t' ∈ Array(0..n - 1)"},
+		{table("set { x ∈ 0..8 : x < n }", "n"), "t' ∈ Array(set { x ∈ 0..8 : x < n })"},
+		{number("0..n - 1", "0", step), ""},
+		{number("set { y ∈ 0..9 : y < n }", "0", step), ""},
+		{number("set { y ∈ 0..9 : y < n }", "0", "x := n"), "x' ∈ set { y ∈ 0..9 : y < n }"},
+		{number("0..n - 1", "8", step), "g requires 8 ∈ 0..n - 1, which does not hold"},
+	} {
+		if _, err := onGo(t, c.src); (err == nil) != (c.says == "") || err != nil && !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantPlaceLeftAsItIs = true
+	defer func() { core.PlantPlaceLeftAsItIs = false }()
+	if _, err := onGo(t, strings.Replace(table("0..n - 1", "n"), "g(n, t); g(n, t)", "g(n, t)", 1)); err != nil {
+		t.Errorf("asked at the call alone, as before: %v; the test sees nothing", err)
+	}
+}

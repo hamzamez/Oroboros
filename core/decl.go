@@ -306,10 +306,16 @@ func separated(c *Claim) *Claim {
 			out.Pre, laws = and(phi, out.Pre), false
 		}
 		// A SEPARATION INSIDE A FORMER, the predicate lifted (lift.go)
-		if s, claim := lifted(opened(out.Params[i].Set, earlier, known), &Var{Name: p.Name}); claim != nil && p.Name != "" {
-			out.Params[i].Set = s
+		set := out.Params[i].Set
+		at, place := lentSet(out.Params[i].Set)
+		if s, claim := lifted(opened(at, earlier, known), &Var{Name: p.Name}); claim != nil && p.Name != "" {
+			out.Params[i].Set = place(s)
 			if !PlantSeparationErased {
 				out.Pre, laws = and(claim, out.Pre), false
+				if at != set && !PlantPlaceLeftAsItIs { // a place lent is of its set when it is given back too
+					_, left := lifted(opened(at, earlier, known), &Var{Name: p.Name + "'"})
+					out.Post = and(left, out.Post)
+				}
 			}
 		}
 		earlier[p.Name] = true
@@ -327,6 +333,26 @@ func separated(c *Claim) *Claim {
 	}
 	return &out
 }
+
+// lentSet is the set of what a lent place holds, a cell's S and a buffer's table of V, and that set as the place's again; any other set is itself.
+func lentSet(set Expr) (Expr, func(Expr) Expr) {
+	as := func(s Expr) Expr { return s }
+	a, ok := set.(*Apply)
+	if !ok || len(a.Args) != 1 {
+		return set, as
+	}
+	v, ok := a.Fn.(*Var)
+	switch {
+	case ok && v.Name == "cell":
+		return a.Args[0], func(s Expr) Expr { return &Apply{Pos: a.Pos, Fn: a.Fn, Args: []Expr{s}, No: a.No} }
+	case ok && v.Name == "buffer":
+		return &Apply{Pos: a.Pos, Fn: &Var{Name: "array"}, Args: a.Args}, func(s Expr) Expr { return &Apply{Pos: a.Pos, Fn: a.Fn, Args: s.(*Apply).Args, No: a.No} }
+	}
+	return set, as
+}
+
+// PlantPlaceLeftAsItIs asks a set written as a separation of what a lent place holds at the call, and not of what is left in it (TestALentPlaceIsOfItsSetWhenGivenBack).
+var PlantPlaceLeftAsItIs bool
 
 // openRange is a range with an end that is no literal, int(lo, hi), as its
 // separation: the range with that end infinite, and the formula lo ≤ x, x ≤ hi

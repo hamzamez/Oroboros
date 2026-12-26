@@ -1,0 +1,87 @@
+// format: texts for a person to read: a number in a base, its digits in threes, a text set to a width, rows set in columns.
+//
+//   use next/format
+//   format.right(decimal(n), 8)                                   // "      42"
+//   format.grouped(num.decimal(x, 2), ",")                        // "-1,234,567.50"
+//   format.in_base(255, 16)                                       // "ff"
+//   format.columns(n, array { 'left, 'right }, fn(i, j) { … })    // n lines of two columns
+//
+// WHAT IT IS. Each is a function to a text, so they are put together by calling one with another's answer and by `++`, and there is no language of `%8.2f` to learn or to get
+// wrong. A number with a fixed count of decimals is `num.decimal`, which is exact.
+//
+// What each says of its answer is tried on random values (cmd/build/nextcodec_test.go):
+//   width(right(s, w)) == max(w, width(s)), and s is its end; `left`, its beginning. A text wider than w is never cut.
+//   the digits of in_base(n, b), read in base b, are n.
+//   grouped(s, sep) with its separators taken out is s.
+//   what stands after the columns of `columns` begins at one place in every line.
+//
+// A WIDTH IS A NUMBER OF CHARACTERS, each taken as one place. It is not so on a screen for Chinese letters, which take two, nor for a mark that stands on the letter before it.
+use int
+
+pub fn width(s ∈ String) (Nat) {
+    b = utf8_encode(s)
+    loop i = 0, n = 0 invariant 0 <= n && n <= i { i >= len(b) -> n; b[i] >= 128 && b[i] < 192 -> again(i + 1, n); else -> again(i + 1, n + 1) }
+}
+
+// s, n times
+pub fn repeated(s ∈ String, n ∈ Int) (String) { loop i = 0, r = "" { i >= n -> r; else -> again(i + 1, r ++ s) } }
+
+// s in w places, blanks after it, or before it, or on both sides; s where it is wider
+pub fn left(s ∈ String, w ∈ Nat) (String) { s ++ repeated(" ", w - width(s)) }
+pub fn right(s ∈ String, w ∈ Nat) (String) { filled(s, w, " ") }
+pub fn center(s ∈ String, w ∈ Nat) (String) { n = w - width(s); if n <= 0 { s } else { repeated(" ", n / 2) ++ s ++ repeated(" ", n - n / 2) } }
+
+// and with something else than blanks before it: filled("7", 3, "0") is "007"
+pub fn filled(s ∈ String, w ∈ Nat, fill ∈ String) (String) { repeated(fill, w - width(s)) ++ s }
+
+fn letter(d ∈ 0..35) (String) { string_of(if d < 10 { 48 + d } else { 87 + d }) }
+
+// n in base b, its digits 0 to 9 and then the small letters
+pub fn in_base(n ∈ Int, b ∈ 2..36) (String) {
+    a = if n < 0 { 0 - n } else { n }
+    s = loop m = a / b, s = letter(a % b) { m > 0 -> again(m / b, letter(m % b) ++ s); else -> s }
+    if n < 0 { "-" ++ s } else { s }
+}
+
+// a numeral's digits before its point in threes, sep between them: "-1234567.5" is "-1,234,567.5". What is no numeral is itself.
+pub fn grouped(s ∈ String, sep ∈ String) (String) {
+    b = utf8_encode(s)
+    n = len(b)
+    a = if n > 0 && b[0] == 45 { 1 } else { 0 }
+    e = loop i = a invariant a <= i && i <= n { i >= n || b[i] < 48 || b[i] > 57 -> i; else -> again(i + 1) }
+    good = a < e && (e >= n || b[e] == 46) && loop i = e + 1 { i >= n -> true; b[i] < 48 || b[i] > 57 -> false; else -> again(i + 1) }
+    if !good { s } else {
+        loop i = 0, r = "" {
+            i >= n || b[i] > 127 -> r
+            i > a && i < e && (e - i) % 3 == 0 -> again(i + 1, r ++ sep ++ string_of(b[i]))
+            else -> again(i + 1, r ++ string_of(b[i]))
+        }
+    }
+}
+
+pub set Align = 'left ∪ 'right ∪ 'center
+
+// n lines, one for each row, of len(set) columns: cell(i, j) in the j-th, as wide as the widest there, set to its left, its right or its middle, two blanks between columns
+// and none at a line's end
+pub fn columns(n ∈ 0..2^31, set_to ∈ Array(Align), cell) (String) where len(set_to) <= 2^20 {
+    m = len(set_to)
+    ts = alloc(array { cell(q / m, q % m) : q ∈ 0..n * m - 1 })
+    ws = alloc(array { width(ts[q]) : q ∈ 0..n * m - 1 })
+    var most := array { 0 : _ ∈ 0..m - 1 }
+    loop q = 0 { q >= n * m -> (); else -> { if ws[q] > most[q % m] { most[q % m] := ws[q] } else { () }; again(q + 1) } }
+    loop i = 0, r = "" {
+        i >= n -> r
+        else -> again(i + 1, loop j = 0, l = r, gap = 0 {
+            j >= m -> l ++ "\n"
+            else -> {
+                k = i * m + j
+                b = most[j] - ws[k]
+                case set_to[j] {
+                    'left -> again(j + 1, l ++ repeated(" ", gap) ++ ts[k], b + 2)
+                    'right -> again(j + 1, l ++ repeated(" ", gap + b) ++ ts[k], 2)
+                    'center -> again(j + 1, l ++ repeated(" ", gap + b / 2) ++ ts[k], b - b / 2 + 2)
+                }
+            }
+        })
+    }
+}

@@ -1,0 +1,37 @@
+// hexd FILE: A FILE'S BYTES, sixteen to a line, each as its two letters and, where it is one, as its character.
+//
+//   00000000  4F 72 6F 62 6F 72 6F 73  20 C3 A9 0A              |Oroboros ...|
+//
+// Status 0; 1 where the file is not read, or is over a gigabyte.
+use io
+use os
+use result
+use next/format
+use next/hex
+
+fn line(b ∈ Array(0..255), at ∈ 0..2^30) (String) where at < len(b) && len(b) <= 2^30 {
+    (codes, letters) = loop j = 0, c = "", l = "" {
+        j >= 16 -> (c, l)
+        else -> {
+            gap = if j == 8 { "  " } else { " " }
+            if at + j < len(b) {
+                x = b[at + j]
+                again(j + 1, c ++ gap ++ string_of(hex.capital(x / 16)) ++ string_of(hex.capital(x % 16)), l ++ (if x >= 32 && x < 127 { string_of(x) } else { "." }))
+            } else { again(j + 1, c ++ gap ++ "  ", l) }
+        }
+    }
+    format.filled(format.in_base(at, 16), 8, "0") ++ " " ++ codes ++ "  |" ++ letters ++ "|"
+}
+
+export fn main() {
+    av = os.Args()
+    if len(av) != 2 { ignore(io.print_line("usage: hexd FILE")); 1 } else {
+        case os.ReadFile(av[1]) {
+            result.'err(e) -> { ignore(io.print_line("hexd: cannot read " ++ av[1])); 1 }
+            result.'ok(b) ->
+                if len(b) > 2^30 { ignore(io.print_line("hexd: over a gigabyte")); 1 } else {
+                    loop at = 0 { at >= len(b) -> 0; else -> { ignore(io.print_line(line(b, at))); again(at + 16) } }
+                }
+        }
+    }
+}

@@ -41,7 +41,7 @@ func TestAFamilyIsOneDeclarationPerMember(t *testing.T) {
 	emit.PlantFamilyUntyped = true
 	_, err = buildOnly(t, string(src), "windows")
 	emit.PlantFamilyUntyped = false
-	if err == nil || !strings.Contains(err.Error(), "member of SendMessageA's family") {
+	if err == nil || !strings.Contains(err.Error(), "'s family (ADR 0141)") {
 		t.Errorf("with the family untyped every member should be refused naming it, got %v", err)
 	}
 	// a constant outside the prototype's set: UINT's 2^32

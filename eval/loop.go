@@ -702,7 +702,7 @@ func (e *ev) carried(vs []Val) {
 	}
 	for i, v := range vs {
 		if i < len(e.turn.Params) {
-			e.bound(e.turn.Params[i], v, e.turn.Body, i)
+			e.bound(e.turn.Params[i], v, e.turn.Body, i, nil)
 		}
 	}
 }

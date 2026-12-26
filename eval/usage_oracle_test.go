@@ -96,7 +96,7 @@ func usageAgreement(t *testing.T) (disagree []string, params, programs int) {
 							continue // a cell lent: what it held is the caller's, asked where the cell is (cellOwes), and a body may write it unread
 						}
 						spec := u.ParamUsage(n, j).Relevant()
-						walk := everyPath(lam.Body, j, nil, nil)
+						walk := everyPath(lam.Body, j, nil, nil, nil)
 						params++
 						if spec != walk {
 							note := ""

@@ -72,6 +72,7 @@ type known struct {
 	path []string
 	fn   *Lam
 	at   *binders
+	tag  bool // the tag of the variant whose payload is asked of
 }
 
 // binders are the binders around a tree, innermost first.
@@ -98,6 +99,7 @@ type uses struct {
 	again bool
 	after map[int]bool // of each store, by its node: whether what it wrote is read on every path from there
 	mute  bool         // a walk that only asks, and records nothing
+	of    *payload     // what is asked of, where a case bound it: a constructor's payload
 	wrote bool
 }
 
@@ -163,6 +165,51 @@ func (u *uses) writes(l Lam, n *binders) bool {
 	return w
 }
 
+// payload is a variant's slot, by the case that binds it: the constructors whose payload stands there, of which a walk rules out one after another.
+type payload struct{ holds map[string]bool }
+
+// arms is U of a conditional's two arms. A CONSTRUCTOR'S PAYLOAD IS THERE WHERE THE VALUE IS OF IT (errors.md §7): in the arm of another there is nothing to use. `case r { 'err(e) -> …; 'ok(inner) -> inner }`, inner a Result, was refused, since the first arm does not read it. PlantPayloadEverywhere asks
+// it of every arm.
+func (u *uses) arms(t If, n *binders, k bool) (bool, bool) {
+	c, ok := tagTest(t.C, n)
+	if !ok || u.of == nil {
+		return u.before(t.A, n, k), u.before(t.B, n, k)
+	}
+	a := !u.of.holds[c] || u.before(t.A, n, k)
+	if !u.of.holds[c] {
+		return a, u.before(t.B, n, k)
+	}
+	was := u.of
+	defer func() { u.of = was }()
+	rest := map[string]bool{}
+	for x := range was.holds {
+		if x != c {
+			rest[x] = true
+		}
+	}
+	u.of = &payload{rest}
+	return a, len(rest) == 0 || u.before(t.B, n, k)
+}
+
+// tagTest is the constructor a case's test asks its tag of.
+func tagTest(c Exp, n *binders) (string, bool) {
+	a, ok := c.(App)
+	if !ok || len(a.Args) != 2 {
+		return "", false
+	}
+	f, isF := a.F.(Glob)
+	v, isV := a.Args[0].(Var)
+	g, isG := a.Args[1].(Glob)
+	if !isF || f.Name != "=" || !isV || !isG || !n.get(v).tag {
+		return "", false
+	}
+	w, ok := strings.CutSuffix(core.TagWord(g.Name), "#tag")
+	return w[strings.LastIndexByte(w, '.')+1:], ok
+}
+
+// PlantPayloadEverywhere asks a payload of every arm of its case, as before (TestAResultHoldsAResult).
+var PlantPayloadEverywhere bool
+
 // before is U(x, k).
 func (u *uses) before(x Exp, n *binders, k bool) bool {
 	under := func(body Exp, of ...known) bool { return u.before(body, &binders{of, n}, k) }
@@ -187,7 +234,7 @@ func (u *uses) before(x Exp, n *binders, k bool) bool {
 	case App:
 		return u.call(t, n, k)
 	case If:
-		a, b := u.before(t.A, n, k), u.before(t.B, n, k)
+		a, b := u.arms(t, n, k)
 		if PlantEveryPathOneArm {
 			return u.before(t.C, n, a || b)
 		}
@@ -386,10 +433,11 @@ func (u *uses) callee(name string) (*Lam, func(int) bool) {
 }
 
 // everyPath is whether every path through a λ's body that ends uses its i-th binder, or the component of it at path.
-func everyPath(body Exp, i int, path []string, unrun func(App, int) bool) bool {
+func everyPath(body Exp, i int, path []string, unrun func(App, int) bool, holds *payload) bool {
 	of := make([]known, i+1)
+	of[0].tag = holds != nil
 	of[i].held = true
-	u := &uses{path: path, unrun: unrun, again: PlantAgainUses}
+	u := &uses{path: path, unrun: unrun, again: PlantAgainUses, of: holds}
 	return u.before(body, &binders{of, nil}, false)
 }
 
@@ -424,8 +472,26 @@ var PlantRoundUnasked, PlantStoreKeeps, PlantOverrideReads bool
 // PlantFunctionWhereWritten counts what a function reads of a `var` where the function is written, not where it is applied (TestAFailureHeldIsUsed).
 var PlantFunctionWhereWritten bool
 
+// payloadOf is the constructors whose payload the i-th of a case's binders holds, nil where the binders are no case's.
+func (e *ev) payloadOf(l Lam, as []Val, i int) *payload {
+	if i == 0 || !strings.HasPrefix(l.Params[0], "#t") || !strings.HasPrefix(l.Params[i], "#p") || PlantPayloadEverywhere {
+		return nil
+	}
+	sum := e.prog.Sums[e.tagOf(as[0])]
+	if sum == nil {
+		return nil
+	}
+	out := map[string]bool{}
+	for _, v := range sum.Variants {
+		if sum.SlotOf(v.Name) == i-1 {
+			out[v.Name] = true
+		}
+	}
+	return &payload{out}
+}
+
 // bound refuses a relevant value its binder does not use on every path.
-func (e *ev) bound(x string, v Val, body Exp, i int) {
+func (e *ev) bound(x string, v Val, body Exp, i int, holds *payload) {
 	// A CASE IS ITS SCRUTINEE'S USE (ADR 0043, 0162): the parts a pattern's expansion binds (core/pattern.go's #v, #q) are taken
 	// apart by the case whatever arm is chosen, an arm `_` the program's own, so (url.Parse(a), url.Parse(b)) matched with a `_`
 	// arm is used, where the expansion tests the second only when the first succeeds. PlantCasePartsOwed.
@@ -436,7 +502,7 @@ func (e *ev) bound(x string, v Val, body Exp, i int) {
 		return
 	}
 	for _, path := range owes(v) {
-		if everyPath(body, i, path, e.unrun) {
+		if everyPath(body, i, path, e.unrun, holds) {
 			continue
 		}
 		// said as the checker says it (core/reduce.go): what the value is, and how it is lost

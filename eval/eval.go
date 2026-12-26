@@ -3032,7 +3032,7 @@ var PlantTailBindsUnread bool
 func (e *ev) binds(f clo, as []Val) {
 	for i, a := range as {
 		if e.logic == nil {
-			e.bound(f.lam.Params[i], a, f.lam.Body, i)
+			e.bound(f.lam.Params[i], a, f.lam.Body, i, e.payloadOf(f.lam, as, i))
 		}
 	}
 	for i, a := range as {

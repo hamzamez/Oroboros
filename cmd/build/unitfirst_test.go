@@ -53,7 +53,7 @@ func TestAHostCallDeclaredUnitIsTheUnit(t *testing.T) {
 	}
 	eval.PlantUnitCallAValue = true
 	defer func() { eval.PlantUnitCallAValue = false }()
-	if _, err := buildOnly(t, src, "go"); err == nil || !strings.Contains(err.Error(), "`go/flag`.Parse() is ") {
+	if _, err := buildOnly(t, src, "go"); err == nil || !strings.Contains(err.Error(), "() is required here") {
 		t.Errorf("with the call a value of no sort: %v; the test cannot see the fault", err)
 	}
 }

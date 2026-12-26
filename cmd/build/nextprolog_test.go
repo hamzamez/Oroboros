@@ -471,7 +471,7 @@ TEXT    }
     ps = array { rules.called(s, "two"), rules.called(s, "near"), rules.called(s, "both"), rules.called(s, "path"), rules.called(s, "ring") }
     case rules.follow(s, given, 4096) {
         'none -> io.print_line("no room")
-        'some(all) -> loop i = 0 { i >= 5 -> ""; else -> { io.print_line(said(marked(rules.rows(all, ps[i])))); again(i + 1) } }
+        'some(all) -> loop i = 0 { i >= 5 -> (); else -> { io.print_line(said(marked(rules.rows(all, ps[i])))); again(i + 1) } }
     }
 }
 `

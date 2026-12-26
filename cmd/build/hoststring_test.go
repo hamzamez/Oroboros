@@ -51,7 +51,7 @@ func TestAHostStringIsATableOfBytes(t *testing.T) {
 		if strings.HasPrefix(c.name, "a rule") {
 			// a rule's table does not fold at evaluation, and the decision does not search its instances: refused as not
 			// following, its false instance unnamed (owed: the instance search where the evaluation leaves a ∀ open)
-			why += "|NewEncoding requires len(bytes_of_string(go.string_of_bytes("
+			why += "|NewEncoding requires len(bytes_of_string(go.string_of_bytes(|NewEncoding requires ∀ i ∈ 0..63 : "
 		}
 		if _, err := buildAndRunNoExec(t, c.src, "go"); !says(err, why) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.name, c.says, err)

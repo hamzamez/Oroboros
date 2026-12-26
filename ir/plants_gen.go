@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 945 planted faults, registered so that a memo can key on the active ones.
+// 957 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -93,6 +93,7 @@ func init() {
 		"PlantCaseOfCaseOutlined":           &PlantCaseOfCaseOutlined,
 		"PlantCauseForgotten":               &PlantCauseForgotten,
 		"PlantCellCountedHalf":              &PlantCellCountedHalf,
+		"PlantCellNamesLast":                &PlantCellNamesLast,
 		"PlantCellReadOfOldSet":             &PlantCellReadOfOldSet,
 		"PlantCellReadUnjoined":             &PlantCellReadUnjoined,
 		"PlantCellRoundsWhole":              &PlantCellRoundsWhole,
@@ -100,6 +101,7 @@ func init() {
 		"PlantCellTableFree":                &PlantCellTableFree,
 		"PlantCellTop":                      &PlantCellTop,
 		"PlantCellTripsIgnored":             &PlantCellTripsIgnored,
+		"PlantCellUnasked":                  &PlantCellUnasked,
 		"PlantCellsUnranged":                &PlantCellsUnranged,
 		"PlantChainUnmemoized":              &PlantChainUnmemoized,
 		"PlantChoiceBoundsEverywhere":       &PlantChoiceBoundsEverywhere,
@@ -326,11 +328,14 @@ func init() {
 		"PlantHeadsForgotten":               &PlantHeadsForgotten,
 		"PlantHeadsUnderChecked":            &PlantHeadsUnderChecked,
 		"PlantHeldByHostType":               &PlantHeldByHostType,
+		"PlantHeldTableLent":                &PlantHeldTableLent,
+		"PlantHeldTableWritten":             &PlantHeldTableWritten,
 		"PlantHeldTakenExactly":             &PlantHeldTakenExactly,
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
 		"PlantHeldUnnamed":                  &PlantHeldUnnamed,
 		"PlantHeldUnseen":                   &PlantHeldUnseen,
 		"PlantHeldWrittenOver":              &PlantHeldWrittenOver,
+		"PlantHoldingUnsaid":                &PlantHoldingUnsaid,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
 		"PlantHostBigUnwidened":             &PlantHostBigUnwidened,
 		"PlantHostDiagonalUnread":           &PlantHostDiagonalUnread,
@@ -585,6 +590,7 @@ func init() {
 		"PlantPairsSearched":                &PlantPairsSearched,
 		"PlantParamSetsUnassumed":           &PlantParamSetsUnassumed,
 		"PlantParamlessLoopHalts":           &PlantParamlessLoopHalts,
+		"PlantPartGivenBack":                &PlantPartGivenBack,
 		"PlantPassForgets":                  &PlantPassForgets,
 		"PlantPassUnread":                   &PlantPassUnread,
 		"PlantPastReadAsAWord":              &PlantPastReadAsAWord,
@@ -824,6 +830,7 @@ func init() {
 		"PlantTableKindless":                &PlantTableKindless,
 		"PlantTableNoDouble":                &PlantTableNoDouble,
 		"PlantTableOfNobody":                &PlantTableOfNobody,
+		"PlantTableOfNumbersIsAPart":        &PlantTableOfNumbersIsAPart,
 		"PlantTableResultFixed":             &PlantTableResultFixed,
 		"PlantTableRulesOpaque":             &PlantTableRulesOpaque,
 		"PlantTableSentTwice":               &PlantTableSentTwice,
@@ -836,6 +843,7 @@ func init() {
 		"PlantTaintIgnored":                 &PlantTaintIgnored,
 		"PlantTaintThroughATest":            &PlantTaintThroughATest,
 		"PlantTaintThroughAWord":            &PlantTaintThroughAWord,
+		"PlantTakenForgetsNothing":          &PlantTakenForgetsNothing,
 		"PlantTakenIsAnyones":               &PlantTakenIsAnyones,
 		"PlantTakenIsKept":                  &PlantTakenIsKept,
 		"PlantTakenIsRead":                  &PlantTakenIsRead,

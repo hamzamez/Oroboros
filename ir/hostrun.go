@@ -938,6 +938,9 @@ func (r *hostRun) call(s *Stmt) (asked string) {
 	}
 	for i, a := range s.Args {
 		v := r.env[a]
+		if _, held := p.Holding[i]; held {
+			continue // read by the host until what holds it ends, and never written (ADR 0292)
+		}
 		if by == nil || !v.tab || !p.HostCall() || !p.Lent(i).Keeps || p.Pure || len(v.things(nil)) > 0 || core.IsBuffer(r.f.Types[a]) {
 			continue
 		}

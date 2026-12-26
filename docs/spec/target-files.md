@@ -140,7 +140,26 @@ module go/strconv {
 | `ensure x' == x` | leaves x as it was |
 | `ensure x' ↦ _` | keeps no part of x |
 | `where x ↦ _` | takes x, a host object, and does not give it back: a program gives it up once, on every path, and reads it no more ([lock](../../gauntlet/results/lock-2026-12-22.md)) |
+| `ensure k ↦ x && x' == x` | gives k, a host object that holds the table x: the host reads x until a call takes k ([ADR 0292](../decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md)), as below |
 | `ensure r ↦ _` | gives memory no one writes after; without it a table it answers is a **window**, the host's to write again ([ADR 0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)) |
+
+### What an answer holds
+
+    pub fn prepare(w ∈ mmeapi.HWAVEOUT, sound ∈ Array(0..255)) (k ∈ Option(Queued), r ∈ mmsyscom.MMRESULT) … ensure k ↦ sound { … }
+    pub fn unprepare(k ∈ Queued) () { … }        // its last call takes k, `where k ↦ _`
+
+`k ↦ sound` says that k is new, and that it has the sound's permission until a call takes it. The right of `↦` says what is held, and nothing else: what k is used with, its device, is in k itself, one word or a record of several. In a record, a pair or an `Option`, what is
+held is by the parts some call takes. So of a program:
+
+- the table is read while k is held, and no store is made in it, by any of its names, a call that may write it included;
+- k is given up once, on every path, and used no more, as anything a call gives is ([lock](../../gauntlet/results/lock-2026-12-22.md));
+- after that the table is the program's, to write or to be given back. Its storage is given back after k's end and not before;
+- a definition that answers such a k says so in its own header, `ensure k ↦ x`, and is refused where it does not.
+
+**In a cell of the program's state**, `s.playing ∈ Option(Queued)`, the cell is `'none` or has what it names, wherever a function of the program's may begin. So what it has is taken out, `s.playing := 'none`, and ended after; the cell is asked what it has before it is written over;
+and what was read out of it is read again after a call that may run another of the program's functions. A table held by what is put there is kept until the program ends.
+
+The declaration is refused where nothing takes k, where x is no table, where the call is `pure`, and where `x' == x` is not said: a host that writes what it holds, as a recording does, is not built.
 
 ### A result's set
 

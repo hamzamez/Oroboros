@@ -635,7 +635,7 @@ func ensureParts(sig *core.Sig) (ps []claimPart) {
 	mem, rest := false, sig.Stated() == nil
 	if !rest {
 		for _, c := range whole(sig.Stated()) {
-			if c.Kind == core.KApp && len(c.Kids) == 2 && c.Kids[0].Kind == core.KName && c.Kids[0].Name == core.GivenName {
+			if _, _, ok := core.Given(c); ok {
 				mem = true
 			} else {
 				rest = true

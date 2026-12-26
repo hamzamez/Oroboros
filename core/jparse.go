@@ -2712,7 +2712,18 @@ func (p *parser) binaryFrom(left Expr, min int) (Expr, error) {
 			next = prec
 		}
 		if t.text == "↦" {
-			if v, ok := left.(*Var); !ok || v.Name == "" || !(p.ensures || p.taking) || !p.accept("_") {
+			v, ok := left.(*Var)
+			ok = ok && v.Name != "" && (p.ensures || p.taking)
+			if ok && !p.accept("_") { // WHAT IT HOLDS, and nothing else (ADR 0292): a parameter
+				x, err := p.exprAt(next)
+				held, name := x.(*Var)
+				if err != nil || !name || held.Name == "" || !p.ensures {
+					return nil, p.errorf("on the right of `↦` stands `_`, or in an `ensure` the parameter that is held: `ensure k ↦ x` says that k is new and that x is the call's until k is given up, `where k ↦ _` (ADR 0292)")
+				}
+				left = &Apply{Fn: &Var{Name: GivenName}, Args: []Expr{left, held}}
+				continue
+			}
+			if !ok {
 				return nil, p.errorf("`x ↦ _` says a call gives the memory of its result x, new, or x', a parameter's, " +
 					"back, and stands in an `ensure`; or, in a host declaration's `where`, that the call takes the memory of its parameter x (ADR 0191, 0261)")
 			}

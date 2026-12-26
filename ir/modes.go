@@ -35,7 +35,14 @@ type modes struct {
 	made   []V
 	lent   V // −1 for none
 	lender V
+	lends  []lending // what holds an operand, and which
 }
+
+// lending is an answer that holds a table it was given.
+type lending struct{ to, of V }
+
+// PlantHeldTableLent lends a call the table its answer holds, for as long as the call runs: the table is given back while the host has its address (TestATableIsHeldUntilItsHolderEnds).
+var PlantHeldTableLent bool
 
 // modesOf are the modes of statement i of r, what stands around it read where the statement alone does not say (a cell's one read, an address's one use). A loop's and a choice's jumps are no statement's: their operands are taken by what they join (relCtx's walk).
 func (c *relCtx) modesOf(r *Region, i int) modes {
@@ -182,7 +189,22 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		}
 		// AND ONE THAT DOES NOT SAY IT GIVES A TABLE BACK MAY KEEP IT (ADR 0261 item 1): a host that holds its address reads whatever the storage is given to next. A text
 		// is asked too: nothing writes it, so no window reads its row, and its bytes are storage given back at its death like any table's.
-		if p.HostCall() && !p.Pure && !PlantHostKeepsNothing {
+		if _, op := leafAt(s); op == "set" || p.Kind == emit.ProcessKind && !PlantMessageLent {
+			for j, a := range s.Args {
+				if c.tracked(a) {
+					m.args[j] = operand{keeps, -1} // the program's state has it after the function is over
+				}
+			}
+		}
+		if len(p.Holding) > 0 && len(s.Res) > 0 && !PlantHeldTableLent {
+			// WHAT AN ANSWER HOLDS LENDS IT (ADR 0292, ownership-research §4): k ◁ x, so x is used wherever k is, by the call that takes k the last
+			for j, k := range p.Holding {
+				if c.table(s.Args[j]) {
+					m.args[j] = operand{borrows, -1}
+					m.lends = append(m.lends, lending{s.Res[max(k, 0)], s.Args[j]})
+				}
+			}
+		} else if p.HostCall() && !p.Pure && !PlantHostKeepsNothing {
 			for j, a := range s.Args {
 				if c.table(a) && p.Lent(j).Keeps && !(PlantHostKeepsNoText && isText(a)) {
 					m.args[j] = operand{keeps, -1}

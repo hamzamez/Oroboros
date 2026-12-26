@@ -81,14 +81,23 @@ func (tg *Target) hostPrims() error {
 		h.Name, h.InPlace, h.Host, h.Ensures, h.Retract = HostName(n), nil, "", nil, nil
 		if len(p.New) > 0 && !PlantGiftUnmoved { // what is given is said by its place among the header's answers, and the host has none of the buffers handed back before it
 			h.New = nil
-			for _, j := range p.New {
+			moved := func(j int) int {
 				at := j
 				for _, ip := range p.InPlace {
 					if ip.Result < j {
 						at--
 					}
 				}
-				h.New = append(h.New, at)
+				return at
+			}
+			for _, j := range p.New {
+				h.New = append(h.New, moved(j))
+			}
+			if len(p.Holding) > 0 {
+				h.Holding = map[int]int{}
+				for i, j := range p.Holding {
+					h.Holding[i] = moved(j)
+				}
 			}
 		}
 		h.Result, h.Results = "", nil

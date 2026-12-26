@@ -33,8 +33,11 @@ func takeUnwritten(p *Prim, path string) error {
 	var rest []*core.Term
 	claimed := false
 	for _, c := range conjuncts(p.Ensures) {
-		if c.Kind == core.KApp && len(c.Kids) == 2 && c.Kids[0].Kind == core.KName && c.Kids[0].Name == core.GivenName {
+		if _, holds, ok := core.Given(c); ok {
 			at, err := p.givenResult(c.Kids[1])
+			if err == errBack && holds != "" {
+				err = fmt.Errorf("claims %s ↦ %s, and %s is a parameter: what holds something is new, a result (ADR 0292)", core.ShowTerm(c.Kids[1]), core.Spell(holds), core.ShowTerm(c.Kids[1]))
+			}
 			if err == errBack {
 				claimed = true
 				continue
@@ -43,6 +46,11 @@ func takeUnwritten(p *Prim, path string) error {
 				return fmt.Errorf("%s: %s: %w", path, core.ShowName(p.Name), err)
 			}
 			p.New = append(append([]int(nil), p.New...), at)
+			if holds != "" {
+				if err := p.holding(holds, at); err != nil {
+					return fmt.Errorf("%s: %s: %w", path, core.ShowName(p.Name), err)
+				}
+			}
 			continue
 		}
 		x, ok := unwrittenClaim(c)

@@ -179,7 +179,7 @@ func productsIn(text string) (out []string) {
 
 var (
 	reTaken = regexp.MustCompile("([\\w`-]+) ↦ _")
-	reGiven = regexp.MustCompile("ensure [^{]*[\\w`] ↦ _")
+	reGiven = regexp.MustCompile("ensure [^{]*[\\w`] ↦ [\\w`]")
 )
 
 var reElsewhere = regexp.MustCompile("(?m)^axiom `([^`]+)`\\.(\\S+) ⊆ (.*)$")

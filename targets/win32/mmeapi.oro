@@ -3,7 +3,7 @@
 // What a device is, its name and what it takes, is a record the function fills, whose size it is told: waveOutCaps and its kin are waveOutGetDevCapsA and its kin with the size said, so that a program cannot say more of the record than there is. A function answers MMSYSERR_NOERROR, 0, where it did it.
 // Opened, a device is a handle of its kind, closed by that kind's own function.
 // A buffer given to a device is the device's until it has said it is done, after the call has answered: waveOutWrite, waveInAddBuffer, midiInAddBuffer, midiOutLongMsg and midiStreamOut and those that prepare one for them,
-// would keep what a program goes on using, so they are left out.
+// would keep what a program goes on using, so they are left out. A sound that is played is windows/wave's, which says what is held and until when.
 module windows/mmeapi {
     use windows/basetsd
     use windows/minwindef

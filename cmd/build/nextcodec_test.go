@@ -338,7 +338,7 @@ export fn main() {
             again(i + 1, z)
         }
     }
-    ignore(io.print_line(format.columns(3, array { format.'left, format.'right, format.'center, format.'left }, fn(i, j) { if j == 3 { "|" } else { some(draw(1 + SEED % 1000000 + 8 * i + j)) } })))
+    ignore(io.print_line(format.columns(3, array { format.'left, format.'right, format.'center, format.'left }, fn(i, j) { if j == 3 { "|" } else { some(draw(1 + SEED % 1000000 + 8 * i + j)) ++ (if i == 0 && j == 0 { "............" } else { "" }) } })))
 }
 `
 

@@ -301,6 +301,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 		return emit.BigPlan{}, nil, named(f.Name, err)
 	}
 	asked := f.asAsked()
+	claimed := f.withClaims()
 	if err := decideClaims(tg, f, checked); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
@@ -320,7 +321,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	}
 	shiftsByNothing(f)
 	Fuse(tg, f)
-	leg := decideFits(tg, f, sig, checked)
+	leg := decideFits(tg, f, claimed, sig, checked)
 	if err := CheckCallbackResults(tg, f); err != nil {
 		return emit.BigPlan{}, nil, named(f.Name, err)
 	}

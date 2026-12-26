@@ -464,6 +464,21 @@ export fn main() {
     io.print_line(cut(utf8_encode("abcde")[0:5], alloc(array { k + n : k ∈ 0..2 })))
 }
 `
+	// what follows a part of a table: a claim of the definition says it is inside, and once proven it is gone from the text
+	const owed = `use io
+use os
+use go/bytes
+fn after(b ∈ Array(0..255), at ∈ Nat, n ∈ Nat) (String) where len(b) <= 2^20 && at <= len(b) - n {
+    f = alloc(array { b[at + n + k] : k ∈ 0..len(b) - n - at - 1 })
+    if utf8_valid(f) { utf8_decode(f) } else { "?" }
+}
+export fn main() {
+    b = utf8_encode("abcde")[0:5]
+    w = utf8_encode(if len(os.Args()) % 2 == 3 { "x" } else { "bc" })
+    i = bytes.Index(b, w)
+    io.print_line(if i < 0 { "none" } else { after(b, i, len(w)) })
+}
+`
 	const wrong = `use io
 use os
 export fn main() {
@@ -474,6 +489,7 @@ export fn main() {
 `
 	answersOn(t, src, "bcd", "go", "windows")
 	answersOn(t, stated, "b", "go", "windows")
+	answersOn(t, owed, "de", "go")
 	answersOn(t, wrong, "!cannot be proven to have a size", "go")
 	if !planted.Due(t) {
 		return
@@ -481,6 +497,9 @@ export fn main() {
 	ir.PlantSizeUnasked = true
 	notWithout(t, src, "bcd", "go")
 	ir.PlantSizeUnasked = false
+	ir.PlantSizeWithoutClaims = true
+	notWithout(t, owed, "de", "go")
+	ir.PlantSizeWithoutClaims = false
 }
 
 // A CELL HOLDS ITS VALUE AS ITSELF: a text left by a function the host calls was stored as a word, which clang refuses.

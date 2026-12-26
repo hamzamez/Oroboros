@@ -37,15 +37,15 @@ var PlantOneRound bool
 func AskFits(tg *emit.Target, f *Func, sig *core.Sig) (proven int) {
 	var held map[V]bool // what two words hold, on the facts of the first round: it says how a value is asked, and no answer rests on it
 	for {
-		n, asked := askFits(tg, f, sig, &held)
+		n, asked := askFits(tg, f, sig, &held, false)
 		if proven += n; n < asked || asked < fitsAsked || PlantOneRound {
 			return proven
 		}
 	}
 }
 
-// askFits is one round: how many it proved, of how many.
-func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool) (n, asked int) {
+// askFits is one round: how many it proved, of how many; of what a table is allocated by and nothing else, where only sizes are asked.
+func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySizes bool) (n, asked int) {
 	if PlantFitUnasked || len(f.facts) != f.NV() {
 		return 0, 0
 	}
@@ -76,7 +76,7 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool) (n, aske
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op == ORem && len(s.Args) == 2 && len(asks) < fitsAsked && !s.Digit && HasTwoByOne(tg) && digitAsked(tg, f, s) {
+			if !onlySizes && s.Op == ORem && len(s.Args) == 2 && len(asks) < fitsAsked && !s.Digit && HasTwoByOne(tg) && digitAsked(tg, f, s) {
 				// its quotient is a digit: 0 ≤ x < d·2⁶⁴ (a quotient's law)
 				asks = append(asks, ask{r: r, i: i, digit: true, cs: []*Claim{{Of: "a fit", What: "a digit", Asked: true, P: All(Cmp("ge", &Expr{K: EArg}, Const(0)),
 					Cmp("lt", &Expr{K: EArg}, Binary(EMul, &Expr{K: EArg, I: 1}, ConstBig(new(big.Int).Add(u64Max.big(), big.NewInt(1))))))}}})
@@ -91,7 +91,7 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool) (n, aske
 					P: All(Cmp("ge", &Expr{K: EArg}, Const(0)), Cmp("le", &Expr{K: EArg}, ConstBig(length.hi.big())))}}})
 				continue
 			}
-			if v.bot || in(v, s64) {
+			if onlySizes || v.bot || in(v, s64) {
 				continue
 			}
 			if tg.Word.Unsigned && in(v, natural) {
@@ -237,10 +237,86 @@ func digitAsked(tg *emit.Target, f *Func, s *Stmt) bool {
 	return x.finite() && !x.lo.lt(ep{}) && !x.within(ep{}, u64Max) && d.within(ei(1), u64Max) && !digitQuotient(tg, f, f.facts, s)
 }
 
+// PlantSizeWithoutClaims asks a size of what is left when the claims are gone (TestASizeIsAClaim).
+var PlantSizeWithoutClaims bool
+
+// withClaims is f as it is before its claims are decided and taken out, for the sizes they say something of; nil where f allocates by no size it computes, or claims nothing.
+//
+// A PROVEN CLAIM IS KNOWN AFTER ITS POINT, and out of the function it is known nowhere: b[a:h]'s own claim says a ≤ h, and a copy's size h − a was asked once it was gone, so a file
+// that owed a ≤ h by its `where` was refused (`next/csv.part`, whose helper for it was taken away on the strength of the question). The values keep their names in f, so an answer is
+// brought back by the name. It is asked only where the intervals and what is left of the text have both failed.
+func (f *Func) withClaims() *Func {
+	if PlantSizeWithoutClaims || PlantSizeUnasked {
+		return nil
+	}
+	claims, by, computed := false, map[V]bool{}, map[V]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			switch s := &r.Stmts[i]; s.Op {
+			case ORequire:
+				claims = claims || s.Claim != nil
+			case OTabulate, ONew:
+				if len(s.Args) > 0 {
+					by[s.Args[0]] = true
+				}
+			case OSub, OAdd, OMul:
+				if len(s.Res) == 1 {
+					computed[s.Res[0]] = true
+				}
+			}
+		}
+	})
+	if claims {
+		for v := range by {
+			if computed[v] {
+				return f.Clone()
+			}
+		}
+	}
+	return nil
+}
+
+// sizesOfClaims asks of g, f with its claims, what f's tables are allocated by, and says in f what is proven.
+func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int {
+	claimTables(tg, g)
+	Decide(tg, g, checked)
+	var held map[V]bool
+	for {
+		if n, asked := askFits(tg, g, sig, &held, true); n < asked || asked < fitsAsked {
+			break
+		}
+	}
+	said := map[V]*Stmt{}
+	g.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Lemma && len(s.Res) == 1 {
+				said[s.Res[0]] = s
+			}
+		}
+	})
+	n := 0
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if len(s.Res) != 1 || s.Lemma || s.Mode == MWrap || s.Mode == MWrapPair { // one computed modulo the word is another number (Fuse)
+				continue
+			}
+			if by := said[s.Res[0]]; by != nil && by.Op == s.Op && (s.Op == OSub || s.Op == OAdd || s.Op == OMul) {
+				s.Lemma, s.Type = true, by.Type
+				n++
+			}
+		}
+	})
+	return n
+}
+
 // decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
-func decideFits(tg *emit.Target, f *Func, sig *core.Sig, checked bool) *Legality {
+func decideFits(tg *emit.Target, f, claimed *Func, sig *core.Sig, checked bool) *Legality {
 	leg := DecideExpanded(tg, f, checked)
 	if (leg.Proven < leg.Ops || len(leg.SizeUnproven) > 0) && AskFits(tg, f, sig) > 0 {
+		leg = Decide(tg, f, checked)
+	}
+	if len(leg.SizeUnproven) > 0 && claimed != nil && sizesOfClaims(tg, f, claimed, sig, checked) > 0 {
 		leg = Decide(tg, f, checked)
 	}
 	if leg.Proven < leg.Ops && HoldResidues(tg, f) > 0 {

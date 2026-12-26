@@ -307,7 +307,8 @@ func TestANotationsClaimsAreAskedOfItsRun(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	planting(t, []*bool{&ir.PlantRunClaimsUnasked}, func() {
+	// the invariant's first instance, 0 <= 0, is true by its constants, and one instance answered is the claim heard of: the fault that owes it stands beside
+	planting(t, []*bool{&ir.PlantRunClaimsUnasked, &eval.PlantPlainClaimOwed}, func() {
 		if err := logicGen(t, wrong[1].src); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("want the claims of the block told, got %v", err)
 		}

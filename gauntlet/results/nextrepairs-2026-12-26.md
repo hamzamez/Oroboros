@@ -19,7 +19,7 @@ third round of Win32 ([winfive](winfive-2026-12-26.md)) and the book's session e
 
 | | why | now |
 |---|---|---|
-| `b[a:h]` copied under `a <= h` of a claim: "cannot be proven to have a size" | a size was decided by intervals alone | what they do not say the prover is asked (`ir/fit.go`) |
+| `b[a:h]` copied under `a <= h` of a claim: "cannot be proven to have a size" | a size was decided by intervals alone | what they do not say the prover is asked, of the function as it was before its proven claims were taken out of it: `next/csv` was refused where `a <= h` had been proven one line above and was gone (`ir/fit.go`, `withClaims`) |
 | `var t := array { 1 : _ }` filled with 1 + i / 20 is not in `Array(1..9)`, "its elements are [0, 6]", and no table of pairs filled in a loop had a set | what a claim says of every element was never tried as what the loop keeps; and the storage, zeros at first, was owed the set | it is a candidate (`elemGoals`), and the set is asked where it stands |
 | `head(all[0])`, a row out of a `var` table | its elements were asked nothing (the book's finding 384), and the compiler stopped | a row is a table |
 | `round(F64, x + 1)`: may overflow (387) | the bound 2^1024 − 2^970, which is no double, rounded up | decided on ℚ |

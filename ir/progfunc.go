@@ -230,7 +230,7 @@ func natDecided(tg *emit.Target, fn, of, name string) (*Func, core.Sig, *Legalit
 	if err := decideClaims(tg, f, false); err != nil {
 		return nil, none, nil, fmt.Errorf("the built-in K(ℕ*)'s %s does not check: %v", fn, err)
 	}
-	leg := decideFits(tg, f, nil, false)
+	leg := decideFits(tg, f, nil, nil, false)
 	if !PlantTwinProvenAgain {
 		if reg.natStages == nil {
 			reg.natStages = map[[2]string]natStage{}

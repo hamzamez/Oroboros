@@ -27,7 +27,7 @@ export fn main() {
             if len(src) >= 1000 { () } else {
                 (ok, ne, ev) = grammar.parse(small, src)
                 if ok == 0 { ignore(io.print_line("wrong")) } else {
-                    ignore(io.print_line(loop k = 0, s = "" { k >= ne -> s; else -> again(k + 1, s ++ string_of(48 + ev[2 * k] / 10) ++ string_of(48 + ev[2 * k] % 10) ++ string_of(33 + ev[2 * k + 1] % 90)) }))
+                    ignore(io.print_line(loop k = 0, s = "" { k >= ne -> s; else -> again(k + 1, s ++ string_of(48 + ev[2 * k] / 10) ++ string_of(48 + ev[2 * k] % 10) ++ string_of(33 + ev[2 * k + 1] % 900)) }))
                     loop spaces = 0 {
                         spaces > 1 -> ()
                         else -> {

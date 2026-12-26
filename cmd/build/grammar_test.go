@@ -524,9 +524,9 @@ func TestOperatorsAreTheLadder(t *testing.T) {
 }
 
 // tree is a parse's tree as testdata/grammar_backwards.oro prints it over its text s: each node by its rule's number, a token by its letters. A name's predicate runs `let` and leaves
-// nothing of it.
-func tree(events, s string) string {
-	out := ""
+// nothing of it. A place is one letter, 33 on from it, of more than a byte past place 93: a text of 89 letters is longer once its spaces are written, and a tree read by bytes and places modulo 90 failed on one draw in some hundreds.
+func tree(told, s string) string {
+	events, out := []rune(told), ""
 	for i := 0; i+3 <= len(events); i += 3 {
 		r, at := int(events[i]-'0')*10+int(events[i+1]-'0'), int(events[i+2]-33)
 		if r%2 == 1 {

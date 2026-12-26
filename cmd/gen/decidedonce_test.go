@@ -61,3 +61,54 @@ export fn f(t ∈ Array(0..99), m ∈ 0..50) (Int) where len(t) <= 1000 {
 		}
 	}
 }
+
+// A TEXT HAS NO END TO FIND (fact.open): a loop that builds one, or fills a table of texts or of truths, is asked its invariant in the next decision as any other. Its text's fact says nothing, and was taken for a number whose ends are not known, so that such a loop, and all inside it, was searched from nothing in
+// every decision: half the time of a program of two hundred lines. An end of a number not known is searched for still. PlantTextsEndOpen.
+func TestATextHasNoEndToFind(t *testing.T) {
+	const src = `use int
+export fn f(n ∈ 0..50) (String) {
+    var seen := array { false : _ ∈ 0..50 }
+    loop i = 0, s = "" {
+        i < n -> {
+            k = loop j = 0, k = 0 { j < 40 -> again(j + 1, (k + i) mod 100); else -> k }
+            seen[i] := k > 50
+            again(i + 1, if seen[i] { s } else { s ++ int.decimal(k) })
+        }
+        else -> s
+    }
+}
+`
+	defer func(was bool) { ir.NoCache, ir.HeadsAsked = was, nil }(ir.NoCache)
+	ir.NoCache = true
+	asked := func() (string, int64) {
+		ir.BodiesMade.Zero()
+		held := 0
+		ir.HeadsAsked = func(ok bool) {
+			if ok {
+				held++
+			}
+		}
+		out, err := surfaceGen(t, "windows", map[string]string{"p.oro": src})
+		ir.HeadsAsked = nil
+		if err != nil {
+			t.Fatal(err)
+		}
+		if held == 0 {
+			t.Fatal("no invariant was asked, so the test sees nothing")
+		}
+		return out, int64(ir.BodiesMade.Get())
+	}
+	text, n := asked()
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantTextsEndOpen = true
+	text2, n2 := asked()
+	ir.PlantTextsEndOpen = false
+	if n2 < n*5/4 {
+		t.Errorf("a text taken for a number: %d bodies evaluated, against %d, want a quarter more", n2, n)
+	}
+	if text2 != text {
+		t.Errorf("the program is another:\n%s\nwas\n%s", text2, text)
+	}
+}

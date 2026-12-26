@@ -2,6 +2,7 @@ package ir
 
 import (
 	"slices"
+	"strings"
 	"sync/atomic"
 )
 
@@ -20,7 +21,7 @@ import (
 // new program is.
 //
 // Five things it is not asked of. A loop that begins from another first value than it did. A variable whose type changed, an integer become a numeral, whose fact was the integer's and is now of its digits. One with an
-// open end, since ⊤ is a fixed point of every round and would stay where a search now finds an end. And another function's loop: each compile of a function has a
+// open end, a number's, since ⊤ is a fixed point of every round and would stay where a search now finds an end. And another function's loop: each compile of a function has a
 // tag, its copy's the same.
 //
 // THE DECISIONS BEFORE THE VERDICT ASK THEM TOO (decidedonce-2026-12-26). They were left out because the claims, there until they are proven, tell the analysis more; but what held under a claim now proven holds without it, and it is asked. A program
@@ -107,7 +108,7 @@ func (a *intervals) heads(s *Stmt, init []fact) []fact {
 	out := make([]fact, len(init))
 	for i, p := range s.Sub[0].Params {
 		k := slices.Index(h.vs, p)
-		if k < 0 || h.ty[k] != a.f.Types[p] || h.fs[k].open() || h.init[k] != init[i] || joinF(h.fs[k], init[i]) != h.fs[k] {
+		if k < 0 || h.ty[k] != a.f.Types[p] || h.fs[k].open(h.ty[k]) || h.init[k] != init[i] || joinF(h.fs[k], init[i]) != h.fs[k] {
 			return nil
 		}
 		out[i] = h.fs[k]
@@ -115,8 +116,25 @@ func (a *intervals) heads(s *Stmt, init []fact) []fact {
 	return out
 }
 
-// open says a fact leaves an end open.
-func (x fact) open() bool {
+// PlantTextsEndOpen takes a text, a truth, an address, or a table of them for a number whose ends are not known, as before: a loop with one among its variables was asked nothing (TestATextHasNoEndToFind).
+var PlantTextsEndOpen bool
+
+// open says a fact of a value of type ty leaves an end open, which another search might find. A text, a truth value and an address have none, nor has a table of them but its length.
+func (x fact) open(ty string) bool {
+	base := ty
+	for {
+		in, ok := strings.CutPrefix(base, "array ")
+		if !ok {
+			in, ok = strings.CutPrefix(base, "buffer ")
+		}
+		if !ok {
+			break
+		}
+		base = in
+	}
+	if (base == "string" || base == "bool" || base == "ptr") && !PlantTextsEndOpen {
+		return x.hasLn && !x.ln.bot && !x.ln.finite()
+	}
 	end := func(i iv) bool { return !i.bot && !i.finite() }
 	return !x.hasLn && !x.hasEl && end(x.v) || x.hasLn && end(x.ln) || x.hasEl && end(x.el)
 }

@@ -123,8 +123,8 @@ export fn main() () receive 0..2^100 {
     ignore(io.print_line(int.decimal(a + b)))
 }
 `, "1267650600228229401496703205377"},
+	// printed by no `int.decimal`, whose parameter is of any size: with it in the program every numeral is of any length already, and what the process is begun with has no width to mistake
 	{"two a process is begun with, one of them with a sign", `use io
-use int
 set M = 'say ∪ 'stop
 fn p(to ∈ Address(0..10^9), n ∈ 0..2^64-1, m ∈ -(2^90)..2^90) () receive M {
   loop { receive { 'say -> { send(to, n % 1000003 + (if m < 0 { 1 } else { 0 }) + (if m == -(2^89) { 10 } else { 0 })); again() }; 'stop -> () } }
@@ -134,7 +134,7 @@ export fn main() () receive 0..10^9 {
     send(e, 'say)
     r = receive { x -> x }
     send(e, 'stop)
-    ignore(io.print_line(int.decimal(r)))
+    ignore(io.print_int(r))
 }
 `, "687701"},
 	{"a loop begun with what the process is", `use io

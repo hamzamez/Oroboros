@@ -228,45 +228,35 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 			arg = d.Args[0]
 			d = a.def[arg]
 		}
-		add := new(big.Int)
-		if d != nil && d.Op == OAdd && d.Name == "" && len(d.Args) == 2 && !PlantNoHornerBound {
-			m, g := d.Args[0], d.Args[1]
-			if x := a.def[m]; x == nil || x.Op != OMul {
-				m, g = g, m
-			}
-			undo := a.atContinue(body.Params, rec[1])
-			giv := a.fs[g].v
-			undo()
-			if giv.bot {
-				continue
-			}
-			if giv.nlo || giv.lo.sign() < 0 || giv.phi {
-				return ivTop
-			}
-			d, add = a.def[m], giv.hi.big()
-		}
-		if d == nil || d.Op != OMul || d.Name != "" || len(d.Args) != 2 {
-			return ivTop
-		}
-		var fv V
-		switch {
-		case a.pl(d.Args[0]) == a.pl(p):
-			fv = d.Args[1]
-		case a.pl(d.Args[1]) == a.pl(p):
-			fv = d.Args[0]
-		default:
+		by, fv, rest, side, ok := a.horner(arg, p)
+		if !ok {
 			return ivTop
 		}
 		undo := a.atContinue(body.Params, rec[1])
-		fiv := a.fs[fv].v
-		par := -1
-		for k, q := range body.Params {
-			if a.pl(q) == a.pl(fv) {
-				par = k
-				fiv = meetIV(fiv, rec[1][k].v)
-			}
+		giv := rest.eval(a)
+		if side >= 0 {
+			giv = meetIV(giv, a.fs[side].v)
 		}
 		undo()
+		if giv.bot {
+			continue
+		}
+		if giv.nlo || giv.lo.sign() < 0 || giv.phi {
+			return ivTop
+		}
+		add := giv.hi.big()
+		fiv, par := by, -1
+		if fv >= 0 {
+			undo = a.atContinue(body.Params, rec[1])
+			fiv = a.fs[fv].v
+			for k, q := range body.Params {
+				if a.pl(q) == a.pl(fv) {
+					par = k
+					fiv = meetIV(fiv, rec[1][k].v)
+				}
+			}
+			undo()
+		}
 		if fiv.bot {
 			continue
 		}
@@ -373,6 +363,58 @@ func (a *intervals) productInterval(body *Region, init []fact, steps []iv, lc *e
 	return out.norm()
 }
 
+// horner reads a value as p · f + rest, off its linear form, so that where the sum's
+// parentheses stand is nothing to it: `10 * n + b[i] - 48` is (10·n + b[i]) − 48, and was no
+// step of Horner's, where `10 * n + (b[i] - 48)` was one (PlantHornerByShape). f is a constant, by, or a
+// value, fv, which is −1 for a constant; side is a term of the sum that is the whole rest,
+// whose own fact may say more than its form, and −1 where there is none.
+func (a *intervals) horner(arg, p V) (by iv, fv V, rest lform, side V, ok bool) {
+	form, pp := a.linForm(arg, 8), a.pl(p)
+	fv, side = -1, -1
+	at := V(-1) // the atom that is p's product, or p
+	if c := form.terms[pp]; c != nil && c.Sign() > 0 {
+		e, fits := fromBig(c)
+		if !fits {
+			return by, fv, rest, side, false
+		}
+		by, at = iv{lo: e, hi: e}, pp
+	} else {
+		for v, c := range form.terms {
+			d := a.def[v]
+			if d == nil || d.Op != OMul || d.Name != "" || len(d.Args) != 2 || c.Cmp(big.NewInt(1)) != 0 {
+				continue
+			}
+			for k := range d.Args {
+				if a.pl(d.Args[k]) == pp && (at < 0 || v < at) { // the least, so that the answer is one whatever order the map is read in
+					fv, at = d.Args[1-k], v
+				}
+			}
+		}
+	}
+	if at < 0 {
+		return by, fv, rest, side, false
+	}
+	rest = lform{terms: map[V]*big.Int{}, names: form.names, k: form.k}
+	for v, c := range form.terms {
+		if v != at {
+			rest.terms[v] = c
+		}
+	}
+	if d := a.def[arg]; d != nil && d.Op == OAdd && len(d.Args) == 2 {
+		for _, m := range d.Args {
+			if rest.is(a.linForm(m, 7)) {
+				side = m
+			}
+		}
+	} else if PlantHornerByShape && d != nil && d.Op == OSub {
+		return by, fv, rest, side, false
+	}
+	return by, fv, rest, side, true
+}
+
+// PlantHornerByShape reads no step of Horner's in a difference (TestANumeralInABase).
+var PlantHornerByShape bool
+
 // PlantFirstFactorIsTheLargest and PlantLastProductIsTheLargest are Theorem 3 as it was built: the
 // factorial in 0..1 over 0..70000, and a product by a counter from 0 in 0..0, each accepted
 // (TestAProductsBoundHoldsAtEveryIteration).
@@ -424,7 +466,7 @@ func (a *intervals) pairRefine(body *Region, init, cur []fact, lc *exitFacts, be
 		undo := a.atContinue(ps, lc.at[cr][1])
 		for j, v := range cr.Args {
 			forms[j] = a.linForm(v, 6)
-			forms[j].add(a.pl(ps[j]), -1)
+			forms[j].add(a.pl(ps[j]), big.NewInt(-1))
 		}
 		for i := range step {
 			if asked[i] {
@@ -450,34 +492,88 @@ func (a *intervals) pairRefine(body *Region, init, cur []fact, lc *exitFacts, be
 }
 
 // lform is Σ cₐ·a + k: an integer-coefficient combination of atoms (values,
-// by their π-source) plus an interval constant.
+// by their π-source) plus an interval constant. The coefficients are ℤ's: held in 64
+// bits, k · 2³⁰ · 2³⁰ · 2³⁰ was 0 · k, and a loop that adds it was believed never to
+// grow (PlantFormWraps). An atom is cancelled by its source and known by its names: `b[i]`
+// under `48 <= b[i]` is a π of the read, and what the guard says is the π's (names).
 type lform struct {
-	terms map[V]int64
+	terms map[V]*big.Int
+	names map[V][]V
 	k     iv
 }
 
+// named adds m's names of atoms to l's.
+func (l *lform) named(m lform) {
+	for v, ns := range m.names {
+		for _, n := range ns {
+			if !slices.Contains(l.names[v], n) {
+				if l.names == nil {
+					l.names = map[V][]V{}
+				}
+				l.names[v] = append(l.names[v][:len(l.names[v]):len(l.names[v])], n)
+			}
+		}
+	}
+}
+
+// PlantAtomsUnnamed knows an atom by its source alone, as it was (TestANumeralInABase).
+var PlantAtomsUnnamed bool
+
+// PlantFormWraps holds a linear form's coefficients in 64 bits, as they were (TestAFormsCoefficientIsAnInteger).
+var PlantFormWraps bool
+
+func (l *lform) add(v V, c *big.Int) {
+	n := new(big.Int).Set(c)
+	if o := l.terms[v]; o != nil {
+		n.Add(n, o)
+	}
+	if PlantFormWraps {
+		n.SetInt64(int64(new(big.Int).And(n, new(big.Int).SetUint64(1<<64-1)).Uint64()))
+	}
+	l.terms[v] = n
+}
+
 func (l lform) sub(m lform) lform {
-	out := lform{terms: map[V]int64{}, k: subIV(l.k, m.k)}
+	out := lform{terms: map[V]*big.Int{}, k: subIV(l.k, m.k)}
 	for v, c := range l.terms {
-		out.terms[v] += c
+		out.add(v, c)
 	}
 	for v, c := range m.terms {
-		out.terms[v] -= c
+		out.add(v, new(big.Int).Neg(c))
 	}
+	out.named(l)
+	out.named(m)
 	return out
 }
 
-func (l *lform) add(v V, c int64) { l.terms[v] += c }
+// is: the two forms are one, so their values are equal.
+func (l lform) is(m lform) bool {
+	d := l.sub(m)
+	for _, c := range d.terms {
+		if c.Sign() != 0 {
+			return false
+		}
+	}
+	return !d.k.bot && !d.k.nlo && !d.k.phi && d.k.lo.sign() == 0 && d.k.hi.sign() == 0
+}
 
 // eval is the form's interval: each atom with a nonzero coefficient by its
 // fact, times the coefficient.
 func (l lform) eval(a *intervals) iv {
 	out := l.k
 	for v, c := range l.terms {
-		if c == 0 {
+		if c.Sign() == 0 {
 			continue
 		}
-		out = addIV(out, mulIV(exactIV(c), a.fs[v].v))
+		e, ok := fromBig(c)
+		if !ok {
+			return ivTop
+		}
+		of := a.fs[v].v
+		for _, n := range l.names[v] {
+			of = meetIV(of, a.fs[n].v)
+		}
+		out = addIV(out, mulIV(iv{lo: e, hi: e}, of))
 	}
 	return out
 }
@@ -488,7 +584,10 @@ func (l lform) eval(a *intervals) iv {
 // word) is an atom. Depth bounds the walk; past it the value is an atom too,
 // which is exact, only less cancelling.
 func (a *intervals) linForm(v V, depth int) lform {
-	atom := lform{terms: map[V]int64{a.pl(v): 1}, k: exactIV(0)}
+	atom := lform{terms: map[V]*big.Int{a.pl(v): big.NewInt(1)}, k: exactIV(0)}
+	if u := a.pl(v); u != v && !PlantAtomsUnnamed {
+		atom.names = map[V][]V{u: {v}}
+	}
 	d := a.def[v]
 	if depth < 0 || d == nil || (d.Name != "" && d.Op.IsArith() && !a.inWord(a.fs[v].v)) {
 		return atom
@@ -496,22 +595,23 @@ func (a *intervals) linForm(v V, depth int) lform {
 	switch d.Op {
 	case OConst:
 		if c, ok := a.constOf(v); ok {
-			return lform{terms: map[V]int64{}, k: exactIV(c)}
+			return lform{terms: map[V]*big.Int{}, k: exactIV(c)}
 		}
 	case OAdd, OSub:
 		x, y := a.linForm(d.Args[0], depth-1), a.linForm(d.Args[1], depth-1)
 		if d.Op == OAdd {
-			y = lform{terms: map[V]int64{}, k: exactIV(0)}.sub(y)
+			y = lform{terms: map[V]*big.Int{}, k: exactIV(0)}.sub(y)
 		}
 		return x.sub(y)
 	case OMul:
 		for _, pr := range [][2]V{{d.Args[0], d.Args[1]}, {d.Args[1], d.Args[0]}} {
 			if c, ok := a.constOf(pr[1]); ok && c > -1<<31 && c < 1<<31 {
 				x := a.linForm(pr[0], depth-1)
-				out := lform{terms: map[V]int64{}, k: mulIV(exactIV(c), x.k)}
+				out := lform{terms: map[V]*big.Int{}, k: mulIV(exactIV(c), x.k)}
 				for u, cu := range x.terms {
-					out.terms[u] = cu * c
+					out.add(u, new(big.Int).Mul(cu, big.NewInt(c)))
 				}
+				out.named(x)
 				return out
 			}
 		}

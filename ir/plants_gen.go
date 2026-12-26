@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 992 planted faults, registered so that a memo can key on the active ones.
+// 995 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -52,6 +52,7 @@ func init() {
 		"PlantAssumptionLeftEarly":          &PlantAssumptionLeftEarly,
 		"PlantAssumptionStays":              &PlantAssumptionStays,
 		"PlantAssumptionWeighs":             &PlantAssumptionWeighs,
+		"PlantAtomsUnnamed":                 &PlantAtomsUnnamed,
 		"PlantBegunOnItsOwnLimbs":           &PlantBegunOnItsOwnLimbs,
 		"PlantBegunWithATable":              &PlantBegunWithATable,
 		"PlantBegunWithAlone":               &PlantBegunWithAlone,
@@ -296,6 +297,7 @@ func init() {
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
 		"PlantFootprintUnproven":            &PlantFootprintUnproven,
+		"PlantFormWraps":                    &PlantFormWraps,
 		"PlantFormatUnasked":                &PlantFormatUnasked,
 		"PlantFractionAsInteger":            &PlantFractionAsInteger,
 		"PlantFrozenAtEachUse":              &PlantFrozenAtEachUse,
@@ -347,6 +349,7 @@ func init() {
 		"PlantHeldUnseen":                   &PlantHeldUnseen,
 		"PlantHeldWrittenOver":              &PlantHeldWrittenOver,
 		"PlantHoldingUnsaid":                &PlantHoldingUnsaid,
+		"PlantHornerByShape":                &PlantHornerByShape,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
 		"PlantHostBigUnwidened":             &PlantHostBigUnwidened,
 		"PlantHostDiagonalUnread":           &PlantHostDiagonalUnread,

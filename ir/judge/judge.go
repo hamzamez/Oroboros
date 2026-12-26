@@ -317,6 +317,9 @@ func (j *reader) at(v ir.V) rng {
 	if !j.mute[v] {
 		r, _ = said(j.f.Types[v])
 	}
+	if l, ok := j.f.Long[v]; ok && l[1] == ir.NoMost {
+		r.lo = big.NewInt(l[0])
+	}
 	if o, ok := j.own[v]; ok {
 		r = both(r, o)
 	}
@@ -927,7 +930,10 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 					if says, isInt := said(g.Types[p]); isInt && !says.all() {
 						j.tally(g.Name+"'s argument", p, says, arg(k), func() bool { return j.given(val(x), says, -1) })
 					}
-					if l, ok := g.Long[p]; ok {
+					if l, ok := g.Long[p]; ok && l[1] == ir.NoMost {
+						says := rng{lo: big.NewInt(l[0])}
+						j.tally(g.Name+"'s argument, and not 0", p, says, arg(k), func() bool { return j.given(val(x), says, -1) })
+					} else if ok {
 						says := rng{lo: big.NewInt(l[0]), hi: big.NewInt(l[1])}
 						j.tally(g.Name+"'s argument, how long", p, says, j.length(x), func() bool { return j.given(long(x), says, -1) })
 					}

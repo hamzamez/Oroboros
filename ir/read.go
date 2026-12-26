@@ -152,6 +152,17 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 	}
 	f.Body = body
 	for _, l := range long {
+		if l.Kind == core.KApp && len(l.Kids) == 2 && l.Kids[1].Kind == core.KInt && l.Kids[1].Int > 0 { // an unsigned word's least
+			v, err := rd.value(l.Kids[0])
+			if err != nil {
+				return nil, err
+			}
+			if f.Long == nil {
+				f.Long = map[V][2]int64{}
+			}
+			f.Long[v] = [2]int64{l.Kids[1].Int, NoMost}
+			continue
+		}
 		if l.Kind != core.KApp || len(l.Kids) != 3 || l.Kids[1].Kind != core.KInt || l.Kids[2].Kind != core.KInt || l.Kids[1].Int < 0 || l.Kids[1].Int > l.Kids[2].Int {
 			return nil, fmt.Errorf("%s: %s is not a table's length, (%%N lo hi)", f.Name, l)
 		}

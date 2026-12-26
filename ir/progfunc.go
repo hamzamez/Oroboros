@@ -565,6 +565,9 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 			}
 		})
 	}
+	calleeMu.Lock()
+	regOf(tg).text = byName
+	calleeMu.Unlock()
 	// WHAT IT CALLS FIRST: what a function does is what its calls do (funcPure), and one not registered yet is taken to do anything. None does by any way round (ADR 0014) but one that makes an object, whose call is the host's, later (ADR 0289)
 	done := map[string]bool{}
 	var register func(f *Func)

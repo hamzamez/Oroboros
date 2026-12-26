@@ -10,7 +10,9 @@ import "github.com/hamzamez/oroboros/emit"
 // held it in global maps keyed by the target, and every target a process loaded
 // stayed reachable: a test process loads one per compile.
 type registry struct {
-	callees  map[calleeKey]*Func
+	callees map[calleeKey]*Func
+	// text is the functions of the program read from its text last (RegisterProgram), whose guards the verifier reads as it does those of one it compiled
+	text     map[string]*Func
 	calleeEr map[calleeKey]error
 	// natStages are the instances of K(ℕ*) decided whose twin is not built yet (natDecided)
 	natStages map[[2]string]natStage

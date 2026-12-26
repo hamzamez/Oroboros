@@ -3,6 +3,7 @@ package ir
 import (
 	"os"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/tally"
 )
@@ -31,7 +32,10 @@ func Theorem(tg *emit.Target, name, text string, prove func() (ok, no bool)) boo
 	if PlantTheoremKeyedByName {
 		text = ""
 	}
+	// with a fault planted a proof is made each time, or its witness sees it once in the life of a test program, and the next run reads what the first proved (TestAProofWithinAProof); the store's own two are asked of it
+	planted := !PlantTheoremKeyedByName && !PlantTrialFailedForgotten && core.ActivePlants() != ""
 	key, ok := instanceCacheKey(tg, "theorem", name, text, text)
+	ok = ok && !planted
 	if ok {
 		if b, ok := readCached(key); ok && (string(b) == "proven" || string(b) == "tried") {
 			CacheStats.Hits.Inc()

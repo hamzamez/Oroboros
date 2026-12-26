@@ -43,6 +43,9 @@ const clockEvery = 64
 // PlantClockUnread never reads it while a message is on its way (TestAMessageForLaterComesWhereOthersDo).
 var PlantClockUnread bool
 
+// PlantNoTimeIsATime sends a message with no time to wait through the timers, behind what is sent after it, as before (TestAnOrderDrawnIsOneTheMeaningAllows).
+var PlantNoTimeIsATime bool
+
 // falls sends those whose time has come, and waits where that is all there is to do.
 func (w *world) falls() {
 	zero := w.zero(word)
@@ -62,13 +65,23 @@ func (w *world) falls() {
 	w.either(idle, nil, func() []V { return nil }, func() []V { w.waits(zero); return nil })
 }
 
-// waits is until more than n words of messages are on their way, there being one for later.
+// waits is until more than n words of messages are on their way, there being one for later, or, where orders are drawn, until the time of one has come.
 func (w *world) waits(n V) {
 	zero := w.zero(word)
+	var before V
+	if w.drawn != nil {
+		before = w.vec("size", word, w.timers)
+	}
 	w.loop(nil, func([]V) {
 		now := w.call("proc/clock.micros")
 		w.due(now)
-		w.branch(w.op(OGt, w.onWay(), n), func() { w.breaks() }, func() {
+		var come V
+		if w.drawn != nil { // one has come, though it may wait for another (timeCame)
+			come = w.op(OLt, w.vec("size", word, w.timers), before)
+		} else {
+			come = w.op(OGt, w.onWay(), n)
+		}
+		w.branch(come, func() { w.breaks() }, func() {
 			w.call("proc/clock.pause", w.op(OSub, w.timerPart(zero, 0), now)) // there is one, nothing having been sent, and the first is after now
 			w.continues()
 		})
@@ -90,7 +103,7 @@ func (w *world) due(now V) {
 		w.branch(w.op(OEq, w.vec("size", word, w.timers), zero), func() { w.breaks() }, func() {
 			w.branch(w.op(OGt, w.timerPart(zero, 0), now), func() { w.breaks() }, func() {
 				if n := w.timerPart(zero, 2); w.drawn != nil {
-					w.push(word, w.drawn.ways, n) // in order with none
+					w.timeCame(n)
 				} else {
 					w.sentNow(n)
 				}

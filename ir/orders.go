@@ -39,6 +39,7 @@ const (
 	stateFree           // the first cell that is free
 	stateOutside        // the past of what comes from outside, which is in order as it comes
 	stateTold           // what a death being told has sent so far
+	stateTimed          // the last message for later whose time has come, for each it is to
 	stateWords
 )
 
@@ -56,6 +57,7 @@ var (
 	PlantCauseOvertaken  bool // what was sent because of a message arrives before it
 	PlantDeathToldEarly  bool // a death is told before what the dead one sent
 	PlantEndInSteps      bool // what a death tells is of a step each, so what comes of one overtakes another
+	PlantTimesUnordered  bool // two messages for later to one process arrive in any order, once the time of both has come
 	PlantNeverStopped    bool // a process is never stopped but where it waits, so what it does on the outside in one step is never parted
 )
 
@@ -405,6 +407,26 @@ func (w *world) toldAll(from past) {
 	w.setState(stateTold, w.zero(word))
 }
 
+// timeCame puts on its way n, a message for later whose time has come. OF TWO TO ONE PROCESS THE ONE DUE FIRST ARRIVES FIRST (ADR 0303), and they come here in that order: it waits for the one before it to the same process, and for nothing else, being
+// in order with no other. What it waits for has arrived where it does, so who takes it learns nothing by it.
+func (w *world) timeCame(n V) {
+	zero := w.zero(word)
+	if PlantTimesUnordered {
+		w.push(word, w.drawn.ways, n)
+		return
+	}
+	id, whom := w.nextStep(), w.vec("at", word, w.left[word], w.leftWord(n, msgTo))
+	out := w.eachPast(w.stateAt(stateTimed), []V{zero, zero}, func(c, slot, id, next V, vs []V) {
+		w.branch(w.onItsWay(slot, id), func() {
+			w.branch(w.op(OEq, w.vec("at", word, w.left[word], w.leftWord(slot, msgTo)), whom), func() { w.linked(c, zero); w.continues(next, vs[0], c) }, func() { w.linked(c, vs[0]); w.continues(next, c, vs[1]) })
+		}, func() { w.freed(c); w.continues(next, vs[0], vs[1]) })
+	})
+	w.vec("put", word, w.left[word], w.leftWord(n, msgID), id)
+	w.vec("put", word, w.left[word], w.leftWord(n, msgPast), out[1])
+	w.setState(stateTimed, w.cell(n, id, out[0]))
+	w.waitsFor(n)
+}
+
 // waitsFor puts the message n among those that may arrive, or among those that wait for one of its past.
 func (w *world) waitsFor(n V) {
 	zero := w.zero(word)
@@ -458,7 +480,11 @@ func (w *world) draws() {
 				return w.either(w.op(OLe, ms, w.num(SoonLater)), []string{word}, func() []V { return []V{w.num(1)} }, func() []V { return []V{zero} })
 			})[0]
 			i = w.draw(w.op(OAdd, k, soon))
-			w.either(w.op(OLt, i, k), nil, func() []V { return nil }, func() []V { w.waits(k); return nil })
+			i = w.either(w.op(OLt, i, k), []string{word}, func() []V { return []V{i} }, func() []V {
+				w.waits(k)
+				// what has come may wait for one that is on its way already, and then one of those is drawn
+				return w.either(w.op(OGt, w.vec("size", word, d.ways), k), []string{word}, func() []V { return []V{k} }, func() []V { return []V{w.draw(k)} })
+			})[0]
 		} else {
 			i = w.draw(k)
 		}

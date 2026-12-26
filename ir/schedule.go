@@ -1255,7 +1255,25 @@ func (w *world) stmt(t *doing, s Stmt, to func(V) V) {
 		w.watched(t, w.tg.Prims.At(s.Name), args)
 		return
 	case core.AfterName:
-		w.later(w.tg.Prims.At(s.Name), args)
+		p, ms := w.tg.Prims.At(s.Name), args[len(args)-1]
+		if n, ok := w.known(ms); ok && n != 0 || PlantNoTimeIsATime {
+			w.later(p, args)
+			return
+		}
+		// NO TIME IS NOW: `send(a, m, 0)` is `send(a, m)`, in its order with what the process sends (ADR 0303)
+		now := func() {
+			if w.out {
+				w.sendIn(p, args[:len(args)-1])
+				return
+			}
+			w.learns(t)
+			w.send(t, p, args[:len(args)-1])
+		}
+		if n, ok := w.known(ms); ok && n == 0 {
+			now()
+			return
+		}
+		w.either(w.op(OEq, ms, w.zero(word)), nil, func() []V { now(); return nil }, func() []V { w.later(p, args); return nil })
 		return
 	}
 	s.Args = args

@@ -35,7 +35,7 @@ export fn main() () receive Int {
 | `self` | a name the clause binds, in `Address(M)` | the process's own address |
 | `start(f(x))` | a function, whose argument is a call not made here; f or x may be a function | a new process that does f(x); its address |
 | `send(a, m)` | a function, answers `()` | m goes to the process of a. It never waits, and never fails |
-| `send(a, m, ms)` | the same, ms ∈ 0..2^31−1 | m goes to the process of a, to arrive no sooner than in ms thousandths of a second ([0286](../decisions/0286-a-message-may-be-sent-for-later.md)) |
+| `send(a, m, ms)` | the same, ms ∈ 0..2^31−1 | m goes to the process of a, to arrive no sooner than in ms thousandths of a second ([0286](../decisions/0286-a-message-may-be-sent-for-later.md)); `send(a, m, 0)` is `send(a, m)` |
 | `watch(a, m)` | a function, answers `()` | the caller is sent m when the process of a ends, or at once where it has |
 | `Address(M)` | a set | who may be sent an element of M |
 
@@ -94,7 +94,7 @@ It begins with one process, `main`. One thing happens at a time:
 | *compute* | p has a step that is none of the below | p after it. An effect on the outside happens here |
 | *start* | p does `start(f(v))` | a new name q, doing f(v), none waiting; p has q |
 | *send* | p does `send(q, v)` | v at the end of ℒ(p, q), or nothing where q has ended; p has `()` |
-| *later* | p does `send(a, v, ms)`, a the name q | v at the end of a list of its own, ℒ of no process and q, so it arrives at any later step and in order with none. The world has no clock: that a run has it no sooner than its time, and two of one time as they were asked for, is the lowering's |
+| *later* | p does `send(a, v, ms)`, a the name q | v at the end of a list of its own, ℒ of no process and q, so it arrives at any later step, in order with no message sent for now; ms = 0 is *send*. Of two for later to q the one due first arrives first, and of two due at one moment the one asked for first ([0303](../decisions/0303-of-two-messages-for-later-the-one-due-first-arrives-first.md)). How late one comes is not said: that none comes before its time is the lowering's |
 | *outside* | the host runs a function it was given, whose `send`s are of v₁, v₂, … | each vᵢ at the end of a list of that run's own, one for each it sends to. The host may do so at any step, or never ([0287](../decisions/0287-the-outside-is-a-sender.md)), so "nothing can happen" is said only of a program that gives it no such function |
 | *arrive* | ℒ(p, q) begins with v, and nothing sent to q before v, by → below, is still on its way | v is taken off it and put at the end of q's waiting |
 | *receive* | p does `receive { pᵢ -> eᵢ }` and v is the first waiting that some pᵢ matches | v out of the waiting; p goes on as eᵢ, for the first such i |
@@ -109,9 +109,10 @@ What follows of it, and a program may rest on:
 1. **Between two processes the order is kept**: ℒ(p, q) is a list.
 2. **A message does not overtake what caused it** ([0293](../decisions/0293-a-message-does-not-overtake-what-caused-it.md)). a → b where they are steps of one process and a is before b, or a sends what b receives, and through any chain of these; of two messages to q, the one whose sending is before the other's by → arrives first. Of two senders neither of which wrote because of the other, nothing is said; nor of a message for later or from outside, which no process sends.
 3. **A death told comes after all the dead one sent**, being at the end of the same list; and so does what was sent because of it. All that it tells is sent by one step, the *end*: none of it is before another, and what comes of telling one arrives after what it tells another ([0293](../decisions/0293-a-message-does-not-overtake-what-caused-it.md)). So who began a worker again and whoever hears of the new one hear first that the old one died.
-4. **A message is lost only by the death of who would take it.**
-5. **A death touches no one else**: only p leaves 𝒫.
-6. **A process alone is a program alone.** What it holds no other reads or writes, so its steps are those of a sequential program whose messages are inputs.
+4. **Of two messages for later to one process, the one due first arrives first**, however late both are ([0303](../decisions/0303-of-two-messages-for-later-the-one-due-first-arrives-first.md)). Due is the moment of sending and ms after it, and the moments of a run do not go back along →; so where `send(a, m, x)` is before `send(a, n, y)` by → and x ≤ y, m is first in every run. Of one for later and one for now nothing is said.
+5. **A message is lost only by the death of who would take it.**
+6. **A death touches no one else**: only p leaves 𝒫.
+7. **A process alone is a program alone.** What it holds no other reads or writes, so its steps are those of a sequential program whose messages are inputs.
 
 `main`'s end ends the world†: the others stop where they are, and are told nothing. A `main` that crashes ends it with the program's failure.
 
@@ -119,7 +120,7 @@ What follows of it, and a program may rest on:
 
 **A message is an input**: at an arm, what is known of it is what its set says and its pattern, and no more. **What is sent is owed its set**, where it is sent, as an argument is; so `send(room, 'left(k))` with `'left(0..999)` owes 0 ≤ k ≤ 999.
 
-By item 6 of §4 every fact of a process's own state stands across a `receive`: an invariant of its loop is proven as any loop's, and no proof mentions another process. A count that only grows, in a loop that never ends, has no bound: the program keeps it in a set, as `% 1000` does in §1, or claims one above the word.
+By item 7 of §4 every fact of a process's own state stands across a `receive`: an invariant of its loop is proven as any loop's, and no proof mentions another process. A count that only grows, in a loop that never ends, has no bound: the program keeps it in a set, as `% 1000` does in §1, or claims one above the word.
 
 **What must end is a step**: what a process does from one `receive` to the next. A back edge that a `receive` stands before owes no descent; every other does. A loop may so run for ever, and no process keeps another from its turn for ever.
 

@@ -40,18 +40,25 @@ type sent struct {
 	m   []cval
 	by  int // the process that sent it, below 0 where none did
 	was map[int]int
+	ms  int64 // for later, by so many thousandths of a second; 0 for now
 }
 
 // PlantCauseForgotten lets a message overtake what caused it (TestAMessageDoesNotOvertakeItsCause).
 var PlantCauseForgotten bool
 
 // before says that a's sending is before b's, or is no other's.
+//
+// AND OF TWO FOR LATER, THE ONE DUE FIRST ARRIVES FIRST (ADR 0303). There is no clock here, and how long a step takes is anything: so it is known of two that one is due first where it was asked for before the other by what caused it and has no longer to go. One
+// for later and one for now are in no order.
 func (a sent) before(b sent) bool {
+	if (a.ms > 0) != (b.ms > 0) || a.ms > b.ms {
+		return false
+	}
 	return a.by >= 0 && b.by >= 0 && !PlantCauseForgotten && a.was[a.by] <= b.was[a.by] && a.was[a.by] > 0
 }
 
 // tells is a message of p's, sent by the last thing it has done.
-func (p *process) tells(m []cval) sent { return sent{m, p.id, maps.Clone(p.knows)} }
+func (p *process) tells(m []cval) sent { return sent{m: m, by: p.id, was: maps.Clone(p.knows)} }
 
 type watched struct {
 	of, who int
@@ -183,7 +190,7 @@ func (w *Processes) state() string {
 func (s sent) String() string {
 	var b strings.Builder
 	writeVals(&b, s.m)
-	fmt.Fprintf(&b, "%d%v", s.by, s.was)
+	fmt.Fprintf(&b, "%d%v+%d", s.by, s.was, s.ms)
 	return b.String()
 }
 
@@ -438,9 +445,15 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 			p.w.watch = append(p.w.watch, x)
 		}
 		p.happens()
-	case core.AfterName: // on its way by itself: when it arrives is the chooser's, and no other message is in order with it
-		if to := int(args[0].i.Int64()); p.w.procs[to].did != nil {
-			p.w.links = append(p.w.links, link{-1 - len(p.w.links), to, []sent{{m: args[1 : len(args)-1], by: -1}}})
+	case core.AfterName: // on its way by itself, in a list of its own
+		to, m, ms := int(args[0].i.Int64()), args[1:len(args)-1], args[len(args)-1].i.Int64()
+		if ms == 0 { // for now, and so as any is
+			p.w.send(p, to, m)
+		} else if p.w.procs[to].did != nil {
+			p.knows[p.id]++
+			s := p.tells(m)
+			s.ms = ms
+			p.w.links = append(p.w.links, link{-1 - len(p.w.links), to, []sent{s}})
 		}
 		p.happens()
 	case core.YieldName:
@@ -461,8 +474,10 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 			at := p.seen
 			p.waiting = append(append([]sent(nil), p.waiting[:at]...), p.waiting[at+1:]...)
 			knew := maps.Clone(p.knows)
-			for q, n := range m.was {
-				p.knows[q] = max(p.knows[q], n)
+			if m.ms == 0 { // one for later is sent by no one, and tells nothing of what was before it (ADR 0293)
+				for q, n := range m.was {
+					p.knows[q] = max(p.knows[q], n)
+				}
 			}
 			out, left := p.arms(in, r, i+1)
 			if !left {

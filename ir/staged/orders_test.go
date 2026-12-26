@@ -180,6 +180,15 @@ export fn main() () receive Int {
     b = receive { n -> n }
     fmt.Println(a % 100, b % 100)
 }`},
+	{"of those for later the one due first arrives first", `
+export fn main() () receive Int { send(self, 1, 10); send(self, 2, 10); send(self, 3, 20); receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) } }`},
+	{"no time is now", `
+export fn main() () receive Int { send(self, 1, 0); send(self, 2); receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) } }`},
+	{"one for later is in no order with one for now", `
+export fn main() () receive Int { send(self, 1, 10); send(self, 2); receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) } }`},
+	{"nor with one for another", `
+fn q(to ∈ Address(Int)) () receive Bool { receive { _ -> send(to, 1) } }
+export fn main() () receive Int { y = start(q(self)); send(y, true, 10); send(self, 2, 20); receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) } }`},
 }
 
 // AN ORDER DRAWN IS ONE THE MEANING ALLOWS, AND EACH THAT IT ALLOWS IS DRAWN (ADR 0301 item 4): every run of §4 is had by the interpreter, one after another, and what the program made to draw its order says is asked to be the same set.
@@ -205,7 +214,7 @@ func TestAnOrderDrawnIsOneTheMeaningAllows(t *testing.T) {
 	for _, f := range []struct {
 		plant *bool
 		laws  []int
-	}{{&ir.PlantSenderUnordered, []int{0, 1}}, {&ir.PlantCauseOvertaken, []int{1, 2}}, {&ir.PlantDeathToldEarly, []int{4}}, {&ir.PlantEndInSteps, []int{6}}, {&ir.PlantNeverStopped, []int{8, 9}}} {
+	}{{&ir.PlantSenderUnordered, []int{0, 1}}, {&ir.PlantCauseOvertaken, []int{1, 2}}, {&ir.PlantDeathToldEarly, []int{4}}, {&ir.PlantEndInSteps, []int{6}}, {&ir.PlantNeverStopped, []int{8, 9}}, {&ir.PlantTimesUnordered, []int{13}}, {&ir.PlantNoTimeIsATime, []int{14}}} {
 		*f.plant = true
 		for _, i := range f.laws {
 			if try(i) == nil {

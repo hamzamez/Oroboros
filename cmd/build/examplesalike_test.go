@@ -23,24 +23,29 @@ var (
 	entryPoint = regexp.MustCompile(`(?m)^export fn main\(\)`)
 	portable   = map[string]bool{"io": true, "num": true, "int": true, "sort": true, "order": true, "result": true, "grammar": true, "text": true,
 		"next/heap": true, "next/ring": true, "next/fenwick": true, "next/union": true, "next/algebra": true, "next/fold": true, "next/matrix": true, "next/ways": true, "next/ratio": true}
+	// and the later modules, whose examples are compared beside the others: one test of all of them took seven minutes
+	portableToo = map[string]bool{"next/road": true, "next/reach": true, "next/residue": true, "next/random": true, "next/units": true, "next/ordered": true, "next/stat": true, "next/list": true, "next/prolog": true,
+		"next/hex": true, "next/utf16": true, "base64": true, "base32": true}
 )
 
-func printsOnly(src string) bool {
+// printsOnly is whether a program prints and does nothing else, and later whether it uses one of the later modules.
+func printsOnly(src string) (prints, later bool) {
 	uses := useLine.FindAllStringSubmatch(src, -1)
 	if len(uses) == 0 || !entryPoint.MatchString(src) {
-		return false
+		return false, false
 	}
 	for _, u := range uses {
-		if !portable[u[1]] {
-			return false
+		if !portable[u[1]] && !portableToo[u[1]] {
+			return false, false
 		}
+		later = later || portableToo[u[1]]
 	}
 	for _, n := range ioName.FindAllStringSubmatch(src, -1) {
 		if !strings.HasPrefix(n[1], "print") {
-			return false
+			return false, false
 		}
 	}
-	return true
+	return true, later
 }
 
 func TestTheExamplesAnswerAlike(t *testing.T) {
@@ -48,16 +53,47 @@ func TestTheExamplesAnswerAlike(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds every printing example on three targets")
 	}
+	out := answerAlike(t, false, 25)
+	if !planted.Due(t) {
+		return
+	}
+	// the fault that passed every other step
+	src, err := os.ReadFile("../../examples/hash/random.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	llvm.PlantWideLiteralSigned = true
+	got, err := runOnMayFail(t, string(src), "windows")
+	llvm.PlantWideLiteralSigned = false
+	if want := out[filepath.Join("../../examples", "hash", "random.oro")]["go"]; err != nil || want == "" || got == want {
+		t.Errorf("with a wide literal spelled signed, random should print other numbers on windows, so the witness can fail: %v", err)
+	}
+}
+
+// THE EXAMPLES OF THE LATER MODULES: hexlaw, freight, period, strangers, sales, infer and their like were compared by nobody (libowed-2026-12-26).
+func TestTheLibrarysExamplesAnswerAlike(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("builds an example of each module on three targets")
+	}
+	answerAlike(t, true, 12)
+}
+
+// answerAlike builds and runs the examples that print, those of the later modules or the others, and asks that there be so many and that what each prints is one on every target; and gives it.
+func answerAlike(t *testing.T, later bool, least int) map[string]map[string]string {
+	t.Helper()
 	var names []string
 	filepath.WalkDir("../../examples", func(p string, d os.DirEntry, err error) error {
 		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".oro") {
-			if b, err := os.ReadFile(p); err == nil && printsOnly(string(b)) {
-				names = append(names, p)
+			if b, err := os.ReadFile(p); err == nil {
+				if prints, l := printsOnly(string(b)); prints && l == later {
+					names = append(names, p)
+				}
 			}
 		}
 		return nil
 	})
-	if len(names) < 25 {
+	if len(names) < least {
 		t.Fatalf("%d examples print and do nothing else: the rule that finds them lost some (33 on 2026-12-19): %v", len(names), names)
 	}
 	// THE BUILDS SHARE A PROCESS'S STATE, so they are in order, and the runs beside them
@@ -111,18 +147,5 @@ func TestTheExamplesAnswerAlike(t *testing.T) {
 			t.Errorf("%s prints nothing", p)
 		}
 	}
-	if !planted.Due(t) {
-		return
-	}
-	// the fault that passed every other step
-	src, err := os.ReadFile("../../examples/hash/random.oro")
-	if err != nil {
-		t.Fatal(err)
-	}
-	llvm.PlantWideLiteralSigned = true
-	got, err := runOnMayFail(t, string(src), "windows")
-	llvm.PlantWideLiteralSigned = false
-	if want := out[filepath.Join("../../examples", "hash", "random.oro")]["go"]; err != nil || want == "" || got == want {
-		t.Errorf("with a wide literal spelled signed, random should print other numbers on windows, so the witness can fail: %v", err)
-	}
+	return out
 }

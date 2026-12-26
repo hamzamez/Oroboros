@@ -246,3 +246,33 @@ export fn f(n ∈ 0..9) (Int) {
     if n > 3 { t := array { record { a : n, b : i } : i ∈ 0..n } } else { () }
     if len(t) > 0 { t[0].a } else { 0 }
 }
+
+## logic-name-of-the-host go
+A function of the logic named as a bare name of the target's, here `go.value`, is not unfolded; `total` is, and so is `value` in a page.
+refused: "an `assert` does not follow at its point: value(0) == 0"
+fn value(n ∈ Nat) (Int) { if n == 0 { 0 } else { value(n - 1) + 1 } }
+export fn f() (Int) { assert value(0) == 0; 1 }
+
+## option-of-a-number-with-places go
+The bounds of a number with places are lost inside an Option whose tag the run decides. An integer's are kept, and so are the number's without the Option.
+refused: "an operand of mod is [-inf, +inf]"
+use num
+export fn g(n ∈ 0..99) (String) { o = if n == 7 { 'none } else { 'some(n * 0.01) }; case o { 'some(x) -> num.decimal(x, 2); 'none -> "" } }
+
+## map-exchanged-in-an-arm go
+A map in a `var` exchanged for a larger one in one arm of a choice. A table can be.
+refused: "a choice gives a map"
+export fn f(n ∈ 0..9) (Nat) { var m := map(16); m[n] := 1; if n > 3 { m := map(32) } else { () }; len(m) }
+
+## every-record-in-a-header go
+A ∀ over a set of records in an `ensure`.
+refused: "#recset is not bound"
+set P = record { a ∈ 0..9 }
+fn f(n ∈ 0..9) (r ∈ P) ensure ∀ p ∈ P : r == p ⇒ p.a == n { record { a : n } }
+export fn g(n ∈ 0..9) (Int) { f(n).a }
+
+## abandon-in-a-loop go
+What a loop's one exit knows is lost where another arm ends the program and the loop's value says nothing. It is kept where the exit answers i, and where the choice is in no loop.
+refused: "does not establish its `ensure`, n <= 9"
+fn small(n ∈ 0..99) () ensure n <= 9 { loop i = 0 invariant 0 <= i && i <= 9 && i <= n { i >= n -> (); i < 9 -> again(i + 1); else -> abandon("too long") } }
+export fn f(n ∈ 0..99) (0..9) { small(n); n }

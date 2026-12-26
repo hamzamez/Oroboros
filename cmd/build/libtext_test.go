@@ -6,6 +6,9 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/big"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -366,7 +369,8 @@ func TestADateIsReadAsGoReadsIt(t *testing.T) {
 			layout = time.DateTime
 		}
 		said := "none"
-		if m, err := time.Parse(layout, string(w)); err == nil && m.Year() >= 1601 {
+		// Go reads an hour of one figure, and more spaces than one, so that what it read is asked to be what is written
+		if m, err := time.Parse(layout, string(w)); err == nil && m.Year() >= 1601 && m.Format(layout) == string(w) {
 			days++
 			said = fmt.Sprintf("%s %d %d", m.Format(time.DateTime), (int(m.Weekday())+6)%7+1, m.UnixMilli())
 		} else {
@@ -424,18 +428,21 @@ func TestBytesAsATextAreGosLetters(t *testing.T) {
 	seen(t, src, want.String(), "../base32.oro", [2]string{"XYZ234567\")", "XYZ123456\")"})
 }
 
-// THE BEST ROAD IS THE BEST, AND A ROAD: on random maps, where some places are not come to, what `best` says a way is worth is Floyd's, by lengths and by what a way bears, and the roads it answers go from the one place
-// to the other, each from where the one before came to, and are worth it one after another.
-const roadProgram = `use next/road
-use io
-` + drawing + `
-fn told(tail, head, n, a, b, w) (String) {
+// what one is told of the way from a to b: what it is worth, where its roads go from the one to the other and are worth it
+const roadTold = `fn told(tail, head, n, a, b, w) (String) {
     (d, way) = road.best(tail, head, n, a, b, w)
     (at, worth) = loop i = 0, at = a, x = w.start invariant 0 <= i { i >= len(way) -> (at, x); else -> { e = way[i]; if tail[e] != at { (-1, x) } else { again(i + 1, head[e], w.along(x, e)) } } }
     good = if d == w.none { len(way) == 0 } else { at == b && worth == d }
     if good { decimal(d) } else { "no way: " ++ decimal(d) }
 }
-export fn main() {
+`
+
+// THE BEST ROAD IS THE BEST, AND A ROAD: on random maps, where some places are not come to, what `best` says a way is worth is Floyd's, by lengths and by what a way bears, and the roads it answers go from the one place
+// to the other, each from where the one before came to, and are worth it one after another.
+const roadProgram = `use next/road
+use io
+` + drawing + `
+` + roadTold + `export fn main() {
     loop k = 0, s0 = SEED invariant 0 <= k {
         k >= 40 -> ()
         else -> {
@@ -457,8 +464,74 @@ export fn main() {
 }
 `
 
+// THE SEARCH AND THE LOOK, EACH ALONE. next/road is a search of which nothing is proven and a look at what it found, whose answer is (`from`'s ensure). So a fault of the search is asked of the roads it finds, before anything
+// looks, and a fault of the look of the compiler. Each is a part of the module's own text, cut at its margins: whole, the module is proven again under each fault, and with a look that does not look the proof of `from` alone
+// is 47 s (libowed-2026-12-26).
+//
+// The network is the least that shows every fault of the search, from place 0: two roads to one place, the longer first, and one that gives no way. By a search of all of them: none of fewer roads or fewer places shows all three.
+const searchesProgram = `use next/road0 as r0
+use next/road1 as r1
+use next/road2 as r2
+use next/road3 as r3
+use next/look
+use io
+use os
+fn said(count, got) (String) { loop i = 1, s = "" invariant 1 <= i { i >= count || i >= len(got) -> s; else -> again(i + 1, s ++ " " ++ decimal(got[i])) } }
+export fn main() {
+    k = if len(os.Args()) > 1000 { 1 } else { 0 }
+    (tail, head, x) = (array { 0, 0, 0 }, array { 1, 1, 2 }, array { 1, k, r0.FAR })
+    (c0, g0) = r0.search(tail, head, 3, 0, r0.shortest(x))
+    (c1, g1) = r1.search(tail, head, 3, 0, r1.shortest(x))
+    (c2, g2) = r2.search(tail, head, 3, 0, r2.shortest(x))
+    (c3, g3) = r3.search(tail, head, 3, 0, r3.shortest(x))
+    ignore(io.print_line(said(c0, g0) ++ "," ++ said(c1, g1) ++ "," ++ said(c2, g2) ++ "," ++ said(c3, g3)))
+    seen = fn(worth) { if look.look(tail, head, 3, look.shortest(x), 2, array { 0, 1, 2 }, worth) { "good" } else { "a better way" } }
+    ignore(io.print_line(seen(array { 0, k, k }) ++ ", " ++ seen(array { 0, 1 + k, k })))
+}
+`
+
+// roadsParts is a library where the search of next/road is next/road0, the look next/look, and road1 to road3 the search with one line changed.
+func roadsParts(t *testing.T, faults [3][2]string, look [2]string) string {
+	t.Helper()
+	dir := changedLibrary(t, "road.oro", "\npub fn best(", "\npub fn best(")
+	b, err := os.ReadFile(filepath.Join(dir, "next", "road.oro"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(b)
+	at := func(mark string) int {
+		if strings.Count(text, mark) != 1 {
+			t.Fatalf("road.oro has %q %d times, and is cut there", mark, strings.Count(text, mark))
+		}
+		return strings.Index(text, mark)
+	}
+	find, found, said, from := at("\nfn search("), at("\nfn inverse("), at("\npub fn closed("), at("\npub fn from(")
+	uses := at("use next/heap\nuse next/reach\n") // the look reads neither, and the search the first
+	head := text[:uses] + strings.TrimPrefix(text[uses:find], "use next/heap\nuse next/reach\n")
+	search := "use next/heap\n" + head + strings.Replace(text[find:found], "\nfn search(", "\npub fn search(", 1)
+	put := func(name, text string, f [2]string) {
+		if strings.Count(text, f[0]) != 1 {
+			t.Fatalf("%s has %q %d times, and the fault changes it once", name, f[0], strings.Count(text, f[0]))
+		}
+		if err := os.WriteFile(filepath.Join(dir, "next", name), []byte(strings.Replace(text, f[0], f[1], 1)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("road0.oro", search, [2]string{"pub fn search(", "pub fn search("})
+	for i, f := range faults {
+		put(fmt.Sprintf("road%d.oro", i+1), search, f)
+	}
+	put("look.oro", head+strings.Replace(text[said:from], "\nfn look(", "\npub fn look(", 1), look)
+	return dir
+}
+
+// together runs a part of a test beside its other parts: each builds of files of its own, and none changes the compiler.
+func together(t *testing.T, name string, part func(t *testing.T)) {
+	t.Run(name, func(t *testing.T) { t.Parallel(); part(t) })
+}
+
 func TestTheBestRoadIsTheBest(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	const far = 1<<31 - 1
 	var want strings.Builder
@@ -502,9 +575,36 @@ func TestTheBestRoadIsTheBest(t *testing.T) {
 	if none < 100 || some < 400 {
 		t.Fatalf("from %d there are %d ways and %d that are not", seed, some, none)
 	}
-	relateHolds(t, strings.ReplaceAll(roadProgram, "SEED", fmt.Sprint(seed)), want.String(), "road.oro",
-		[2]string{"if key[x] != key[y] { key[x] - key[y] }", "if key[x] != key[y] { key[y] - key[x] }"}, // what is found is looked at, and the program ends
-		[2]string{"then[e - 1] := x;", "then[e - 1] := m;"},
-		[2]string{"come[head[e]] == 1 || a == w.none || k > m", "come[head[e]] == 1 || k > m"},
-		[2]string{"w.rank(worth[j]) <= w.rank(a) { again(e + 1) }", "true { again(e + 1) }"})
+	src := strings.ReplaceAll(roadProgram, "SEED", fmt.Sprint(seed))
+	for _, target := range []string{"go", "windows", "browser"} {
+		together(t, target, func(t *testing.T) {
+			if _, err := exec.LookPath("node"); target == "browser" && err != nil {
+				t.Skip(err)
+			}
+			if got := relateRun(t, "../../lib", src, target); got != want.String() {
+				t.Error(firstDifference(got, want.String()))
+			}
+		})
+	}
+	if !planted.Due(t) {
+		return
+	}
+	faults := [3][2]string{
+		{"if key[x] != key[y] { key[x] - key[y] }", "if key[x] != key[y] { key[y] - key[x] }"}, // the worst first: the longer road
+		{"then[e - 1] := x;", "then[e - 1] := m;"},                                             // one road of each place, and the longer
+		{"come[head[e]] == 1 || a == w.none || k > m", "come[head[e]] == 1 || k > m"},          // the road that is none, taken
+	}
+	together(t, "faults of the search", func(t *testing.T) {
+		const right = " 1, 0, 0, 1 2\ngood, a better way\n"
+		if got := relateRun(t, roadsParts(t, faults, [2]string{"pub fn look(", "pub fn look("}), searchesProgram, "go"); got != right {
+			t.Errorf("the roads found, without a fault and with each, and what the look says of a right answer and a wrong one: %q, and it is to be %q", got, right)
+		}
+	})
+	together(t, "a look that does not look", func(t *testing.T) {
+		dir := roadsParts(t, faults, [2]string{"w.rank(worth[j]) <= w.rank(a) { again(e + 1) }", "true { again(e + 1) }"})
+		src := "use next/look\nuse io\nexport fn main() { io.print_line(if look.look(array { 0 }, array { 1 }, 2, look.shortest(array { 3 }), 2, array { 0, 1 }, array { 0, 9 }) { \"good\" } else { \"a better way\" }) }\n"
+		if got := relateRun(t, dir, src, "go"); !strings.Contains(got, "of module next/look: a loop's invariant does not hold at every iteration") {
+			t.Errorf("a look that does not look is to be refused for its invariant: %q", got)
+		}
+	})
 }

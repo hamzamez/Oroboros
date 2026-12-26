@@ -2,7 +2,7 @@
 //
 //   use next/csv
 //   case csv.decode(b) { result.'ok(t) -> …; result.'err(e) -> io.print_line(csv.said(b, e)) }
-//   csv.text(t, i, j)                                             // field j of row i, both from 0; csv.count(t) rows, csv.width(t, i) fields
+//   csv.text(t, i, j)                                             // field j of row i, both from 0; csv.rows(t) rows, csv.width(t, i) fields
 //   case csv.column(t, "Amount") { 'some(j) -> …; 'none -> … }    // which field of the first row says so
 //   w = w ++ csv.row(array { "Rent, December", "950" })           // `"Rent, December",950` and the line's end
 //
@@ -84,9 +84,9 @@ fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
         (∀ i ∈ 0..len(r.t.rows) - 1 : ∀ j ∈ 0..len(r.t.rows) - 1 : i < j ⇒ r.t.rows[i] < r.t.rows[j])
 {
     n = len(b)
-    lines = occurs.of(b, 10)
+    lines = occurs.count(b, 10)
     var out := array { 0 : _ ∈ 0..n - 1 }
-    var ends := array { 0 : _ ∈ 0..occurs.of(b, sep) + lines }
+    var ends := array { 0 : _ ∈ 0..occurs.count(b, sep) + lines }
     var rows := array { 0 : _ ∈ 0..lines }
     loop i = 0, p = 0, k = 0, r = 0, more = false
         invariant 0 <= p && p <= i && i <= n && 0 <= r && r <= k && r <= sort.count(b, i, 10) && k <= sort.count(b, i, sep) + sort.count(b, i, 10) &&
@@ -132,12 +132,12 @@ pub fn decode(b ∈ Array(Byte)) (result.Result(Table, Fault)) where len(b) <= 2
 // --- a table read --------------------------------------------------------------------------------------------------------------------------
 
 // how many rows, and how many fields row i has
-pub fn count(t ∈ Table) (r ∈ Nat) ensure r == len(t.rows) { len(t.rows) }
+pub fn rows(t ∈ Table) (r ∈ Nat) ensure r == len(t.rows) { len(t.rows) }
 
 // the number of row i's first field, among all of them
 fn first(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < len(t.rows) ensure r < t.rows[i] { if i == 0 { 0 } else { t.rows[i - 1] } }
 
-pub fn width(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < count(t) ensure 1 <= r && first(t, i) + r <= len(t.ends) { t.rows[i] - first(t, i) }
+pub fn width(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < rows(t) ensure 1 <= r && first(t, i) + r <= len(t.ends) { t.rows[i] - first(t, i) }
 
 // b's bytes a .. h - 1 as a text
 fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
@@ -146,7 +146,7 @@ fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= l
 }
 
 // field j of row i
-pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < count(t) && j < width(t, i) {
+pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < rows(t) && j < width(t, i) {
     k = first(t, i) + j
     lo = if k == 0 { 0 } else { t.ends[k - 1] }
     hi = t.ends[k]
@@ -154,8 +154,8 @@ pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < count(t) && j 
 }
 
 // the column of the first row whose field is name
-pub fn column(t ∈ Table, name ∈ String) (r ∈ Option(Nat)) ensure ∀ j ∈ Nat : r == 'some(j) ⇒ 0 < count(t) && j < width(t, 0) {
-    if count(t) == 0 { 'none } else {
+pub fn column(t ∈ Table, name ∈ String) (r ∈ Option(Nat)) ensure ∀ j ∈ Nat : r == 'some(j) ⇒ 0 < rows(t) && j < width(t, 0) {
+    if rows(t) == 0 { 'none } else {
         loop j = 0 { j >= width(t, 0) -> 'none; text(t, 0, j) == name -> 'some(j); else -> again(j + 1) }
     }
 }
@@ -212,7 +212,7 @@ pub fn encode_by(t ∈ Table, sep ∈ Separator) (Array(Byte)) {
     if n > 2^40 { abandon("csv: more than a terabyte") } else { () }
     if len(t.ends) > 2^42 { abandon("csv: more than a terabyte") } else { () }
     if len(t.rows) > 2^42 { abandon("csv: more than a terabyte") } else { () }
-    var out := array { 0 : _ ∈ 0..n + occurs.of(b, 34) + 3 * len(t.ends) + len(t.rows) - 1 }
+    var out := array { 0 : _ ∈ 0..n + occurs.count(b, 34) + 3 * len(t.ends) + len(t.rows) - 1 }
     loop k = 0, r = 0, p = 0, a = 0
         invariant 0 <= k && k <= 2^42 && k <= len(t.ends) && 0 <= r && r <= 2^42 && r <= len(t.rows) && (r < len(t.rows) ⇒ k < t.rows[r]) &&
             0 <= a && a <= n && (k < len(t.ends) ⇒ a <= t.ends[k]) && 0 <= p && p <= 2^50 && p <= a + sort.count(b, a, 34) + 3 * k + r &&

@@ -110,7 +110,7 @@ export fn main() {
             a = (x * 32768 + u % 32768) % n
             b = (y * 32768 + u / 32768 % 32768) % n
             io.print_line(decimal(residue.plus(a, b, n)) ++ " " ++ decimal(residue.minus(a, b, n)) ++ " " ++ decimal(residue.times(a, b, n)) ++ " " ++
-                decimal(residue.power(a, u, n)) ++ " " ++ decimal(residue.inverse(a, n)))
+                decimal(residue.power(a, u, n)) ++ " " ++ decimal(case residue.inverse(a, n) { 'some(x) -> x; 'none -> 0 }))
             again(k + 1, s4)
         }
     })
@@ -333,13 +333,14 @@ func TestRandomNumbersAreXoshirosAndAShuffleKnuths(t *testing.T) {
 		[2]string{"turned(d, 11)", "turned(d, 12)"}, [2]string{"q = 2^32 / n", "q = 2^32 / n / 2 + 1"})
 }
 
-const matrixProgram = `use next/matrix
+const matrixProgram = `use next/algebra
+use next/matrix
 use next/residue
 use io
 ` + wording + `
 P = 10007
-R = matrix.ring(0, 1, fn(a, b) { (a + b) mod P }, fn(a, b) { a * b mod P })
-F = matrix.field(R, fn(a) { a == 0 }, fn(c, x, y) { (c + (P - x) * y) mod P }, fn(a, b) { a * residue.inverse(b mod P, P) mod P })
+R = algebra.modulo(P)
+F = matrix.field(R, fn(a) { a == 0 }, fn(c, x, y) { (c + (P - x) * y) mod P }, fn(a, b) { case residue.inverse(b mod P, P) { 'some(x) -> a * x mod P; 'none -> 0 } })
 fn drawn(rows, cols, s0) {
     var t := array { 0 : _ ∈ 0..rows * cols - 1 }
     s = loop i = 0, s = s0 invariant 0 <= i { i >= rows * cols -> s; else -> { (x, s1) = word(s); t[i] := if x % 3 == 0 { 0 } else { x mod P }; again(i + 1, s1) } }
@@ -353,10 +354,10 @@ export fn main() {
             m = 1 + k % 4
             (a, s1) = drawn(n, m, s0)
             (b, s2) = drawn(m, n, s1)
-            c = matrix.times(R, a, b)
+            c = matrix.times(a, b, R)
             row_of(c.t)
-            row_of(matrix.power(R, c, k).t)
-            (e, rank) = matrix.reduced(F, a)
+            row_of(matrix.power(c, k, R).t)
+            (e, rank) = matrix.reduced(a, F)
             row_of(e.t)
             io.print_line(decimal(rank))
             again(k + 1, s2)
@@ -446,7 +447,7 @@ func TestWhatTheNumbersClaimIsProven(t *testing.T) {
 		lcm   = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { int.lcm(a, b) }\n"
 		root  = "use int\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { int.root(a) }\n"
 		digit = "use next/numeral\nfn f(a ∈ 1..1000, b ∈ 2..1000) (Int) { len(numeral.digits(a, b)) }\n"
-		inv   = "use next/residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { residue.inverse(a, 1009) }\n"
+		inv   = "use next/residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { case residue.inverse(a, 1009) { 'some(x) -> x; 'none -> 0 } }\n"
 		pow   = "use next/residue\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { residue.power(a, b, 1009) }\n"
 		frac  = "use next/ratio\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { ratio.of(a, b).n }\n"
 		mix   = "use next/random\nfn f(a ∈ 1..1000, b ∈ 1..1000) (Int) { (p, s) = random.order(a, random.seed(b)); p[0] }\n"

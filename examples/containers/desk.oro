@@ -17,7 +17,7 @@ export fn main() () {
         // the desk is free from the second `free` on
         loop now = 0, s = 1, free = 0, served = 0, away = 0, longest = 0
             invariant 0 <= now && now <= seconds && waiting.ok() && 0 <= longest && longest <= seconds &&
-                (∀ k ∈ 0..waiting.size() - 1 : 0 <= waiting.nth(k) && waiting.nth(k) <= now)
+                (∀ k ∈ 0..waiting.size() - 1 : 0 <= waiting.at(k) && waiting.at(k) <= now)
         {
             now >= seconds -> (served, away, longest)
             // one is called

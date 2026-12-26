@@ -295,7 +295,8 @@ func TestAFoldsWordsAreAProgramsClaim(t *testing.T) {
 	}
 }
 
-const statAnswers = `use io
+const statAnswers = `use int
+use io
 use num
 use os
 use next/stat
@@ -314,7 +315,7 @@ export fn main() {
             assert sum * sum <= n * (sum * sum)
             v = stat.variance(n, sum, q)
             say(v)
-            say(stat.root(v))
+            say(int.root(v))
             again(r + 1, next(next(next(s))))
         }
     }

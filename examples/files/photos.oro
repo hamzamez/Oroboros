@@ -32,7 +32,7 @@ fn begins(s ∈ String, with ∈ String) (r ∈ Bool) {
 }
 
 fn renamed(dir ∈ String, from ∈ String, to ∈ String) (Bool) {
-    r = if path.one(from) { if path.one(to) { files.rename(path.at(dir, from), path.at(dir, to)) } else { result.'err(files.'no_name) } } else { result.'err(files.'no_name) }
+    r = if path.one(from) { if path.one(to) { files.rename(path.in(dir, from), path.in(dir, to)) } else { result.'err(files.'no_name) } } else { result.'err(files.'no_name) }
     case r { result.'ok(_) -> true; result.'err(f) -> { console.complain("photos: " ++ from ++ ": " ++ files.said(f)); false } }
 }
 

@@ -7,10 +7,11 @@
 //
 // A PROGRAM THAT NEEDED fractions kept in a table (next/ratio), and a matrix of them (next/matrix).
 use io
+use next/algebra
 use next/matrix
 use next/ratio
 
-Q = matrix.field(matrix.ring(ratio.whole(0), ratio.whole(1), fn(a, b) { ratio.plus(a, b) }, fn(a, b) { ratio.times(a, b) }),
+Q = matrix.field(algebra.semiring(algebra.monoid(ratio.whole(0), fn(a, b) { ratio.plus(a, b) }), algebra.monoid(ratio.whole(1), fn(a, b) { ratio.times(a, b) })),
     fn(a) { a.n == 0 }, fn(c, x, y) { ratio.less_times(c, x, y) }, fn(a, b) { ratio.over(a, b) })
 
 MOST = 12       // molecules, and elements, in one reaction
@@ -48,7 +49,7 @@ fn read(b ∈ Array(0..255)) {
 
 fn balanced(s ∈ String) (String) {
     (count, es, ms, left) = read(utf8_encode(s))
-    (a, rank) = matrix.reduced(Q, matrix.of(es, ms, fn(i, j) { c = count[i * MOST + j]; ratio.whole(if j < left { c } else { -c }) }))
+    (a, rank) = matrix.reduced(matrix.of(es, ms, fn(i, j) { c = count[i * MOST + j]; ratio.whole(if j < left { c } else { -c }) }), Q)
     if rank >= ms { "cannot be" } else if rank < ms - 1 { "is more than one reaction" } else {
         // each row begins with a one at its own molecule; the one no row begins at is taken once
         var x := array { ratio.whole(0) : _ ∈ 0..ms - 1 }

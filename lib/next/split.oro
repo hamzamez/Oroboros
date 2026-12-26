@@ -1,12 +1,12 @@
 // split: a text cut at each place a separator stands, and the pieces joined again.
 //
 //   use next/split
-//   t = split.of("a/b//c", "/")                                   // "a", "b", "", "c"
+//   t = split.cut("a/b//c", "/")                                  // "a", "b", "", "c"
 //   s = split.join(t, "/")                                        // and back
 //
 // WHAT IT IS. For every text s and every sep but the empty one,
 //
-//   join(of(s, sep), sep) == s,   and   of(join(t, sep), sep) == t where fits(t, sep).
+//   join(cut(s, sep), sep) == s,   and   cut(join(t, sep), sep) == t where fits(t, sep).
 //
 // So a separator makes texts and the tables that fit it one to one. `fits` is what it must be for the second to hold, and no more: there is a piece, the last holds no sep, and in
 // each other one followed by sep, the first sep is the one that follows. With a separator of one character that is to say no piece holds it. With a longer one it is
@@ -39,31 +39,31 @@ fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= l
     if utf8_valid(f) { utf8_decode(f) } else { abandon("split: a text cut inside a character") }
 }
 
-pub fn of(s ∈ String, sep ∈ String) (r ∈ Array(String)) where sep != "" ensure len(r) >= 1 {
+pub fn cut(s ∈ String, sep ∈ String) (r ∈ Array(String)) where sep != "" ensure len(r) >= 1 {
     b = utf8_encode(s)
     p = utf8_encode(sep)
     n = len(b)
     m = len(p)
-    if n > 2^40 { abandon("split.of: a text of more than a terabyte") } else { () }
-    if m > 2^40 { abandon("split.of: a separator of more than a terabyte") } else { () }
+    if n > 2^40 { abandon("split.cut: a text of more than a terabyte") } else { () }
+    if m > 2^40 { abandon("split.cut: a separator of more than a terabyte") } else { () }
     // the places where a separator begins, none before the end e of the one before it
-    var cut := array { 0 : _ ∈ 0..n - 1 }
-    loop i = 0, e = 0 invariant 0 <= i && i <= n && len(cut) == n {
+    var at := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0, e = 0 invariant 0 <= i && i <= n && len(at) == n {
         i >= n -> ()
-        i >= e && i <= n - m && here(b, p, i) -> { cut[i] := 1; again(i + 1, i + m) }
+        i >= e && i <= n - m && here(b, p, i) -> { at[i] := 1; again(i + 1, i + m) }
         else -> again(i + 1, e)
     }
-    c = occurs.of(cut, 1)
+    c = occurs.count(at, 1)
     var t := array { "" : _ ∈ 0..c }
-    loop i = 0, a = 0, k = 0 invariant 0 <= a && a <= i && i <= n && len(t) == c + 1 && len(cut) == n && c == sort.count(cut, n, 1) && 0 <= k && k <= sort.count(cut, i, 1) {
+    loop i = 0, a = 0, k = 0 invariant 0 <= a && a <= i && i <= n && len(t) == c + 1 && len(at) == n && c == sort.count(at, n, 1) && 0 <= k && k <= sort.count(at, i, 1) {
         i >= n -> { assert k <= c; t[k] := part(b, a, n); t }
-        cut[i] == 1 && i <= n - m && m > 0 -> {
-            assert occurs.grows(cut, i + 1, n, 1)
-            assert occurs.grows(cut, i + 1, i + m, 1)
+        at[i] == 1 && i <= n - m && m > 0 -> {
+            assert occurs.grows(at, i + 1, n, 1)
+            assert occurs.grows(at, i + 1, i + m, 1)
             t[k] := part(b, a, i)
             again(i + m, i + m, k + 1)
         }
-        else -> { assert occurs.grows(cut, i, n, 1); again(i + 1, a, k) }
+        else -> { assert occurs.grows(at, i, n, 1); again(i + 1, a, k) }
     }
 }
 

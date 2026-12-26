@@ -9,6 +9,7 @@
 //
 // A PROGRAM THAT NEEDED next/fold, next/ordered AND next/stat. The sales are made here, by a generator, so every target prints the
 // same. Amounts are in cents.
+use int
 use io
 use num
 use order
@@ -45,7 +46,7 @@ fn line(what ∈ String, n ∈ 0..2^23, sum ∈ 0..2^40, squares ∈ 0..2^60) ()
     if n > 0 {
         v ∈ 0..2^60 = stat.variance(n, sum, squares)
         ignore(io.print_line(what ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", mean " ++ money(stat.mean(n, sum)) ++
-            ", deviation " ++ money(stat.root(v))))
+            ", deviation " ++ money(int.root(v))))
     } else { ignore(io.print_line(what ++ ": none")) }
 }
 

@@ -96,7 +96,7 @@ fn steps(src ∈ Array(0..255), ne ∈ Nat, ev ∈ Array(Int)) (result.Result(Ar
                     }
                 }
             }
-            if bad < 0 { result.'ok(out.all()) } else {
+            if bad < 0 { result.'ok(out.table()) } else {
                 result.'err(loop i = bad, s = "" { i >= end || i < 0 || i >= len(src) -> s; else -> again(i + 1, s ++ ascii(array { code(i) }, 0, 1)) })
             }
         })

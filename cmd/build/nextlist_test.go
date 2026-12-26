@@ -27,9 +27,9 @@ export fn main() {
                 again(i + 1, next(s))
             }
         }
-        t = a.all()
-        u = b.all()
-        v = c.all()
+        t = a.table()
+        u = b.table()
+        v = c.table()
         loop i = 0 invariant 0 <= i { i >= len(t) || i >= len(u) || i >= len(v) -> (); else -> { ignore(io.print_line(t[i] ++ " " ++ decimal(u[i]) ++ " " ++ decimal(v[i].x) ++ " " ++ v[i].s)); again(i + 1) } }
         io.print_line(decimal(len(t)) ++ " " ++ decimal(len(u)) ++ " " ++ decimal(len(v)))
     }) }) })
@@ -79,7 +79,7 @@ func TestAListIsWhatWasPutIntoIt(t *testing.T) {
 		[2]string{"pop : fn() { n := one(n - 1, n); t[n] }", "pop : fn() { n := one(n - 1, n); t[0] }"},
 		[2]string{"cut : fn(k) { n := upto(k, n) }", "cut : fn(k) { ignore(upto(k, n)) }"},
 		[2]string{"set : fn(k, x) { t[one(k, n)] := x }", "set : fn(k, x) { t[one(k, n) / 2] := x }"},
-		[2]string{"all : fn() { alloc(array { t[k]", "all : fn() { alloc(array { t[n - 1 - k]"})
+		[2]string{"table : fn() { alloc(array { t[k]", "table : fn() { alloc(array { t[n - 1 - k]"})
 }
 
 // What is asked of a place that is not there is refused, texts and numbers alike; and what is proven once of numbers is known to who lends the two cells.
@@ -105,7 +105,7 @@ fn doubled(w ∈ Array(Int)) (r ∈ Array(Int)) ensure len(r) == len(w) && (∀ 
     list.push(t, n, 7)
     x = list.pop(t, n)
     assert x == 7
-    list.all(t, n)
+    list.table(t, n)
 }
 export fn main() { r = doubled(array { time.now() mod 2 + 2 * k : k ∈ 0..99 }); io.print_line(decimal(r[99] / 4)) }
 `

@@ -97,7 +97,7 @@ export fn main() {
         else -> {
             s = a[i]
             t = path.names(s)
-            whole = if path.all_one(t) { path.of(t) } else { "?" }
+            whole = if path.all_one(t) { path.join(t) } else { "?" }
             n = path.names(whole)
             same = if len(n) != len(t) { false } else { loop j = 0 { j >= len(t) || j >= len(n) -> true; n[j] == t[j] -> again(j + 1); else -> false } }
             ignore(io.print_line(yes(path.one(s)) ++ yes(path.windows(s)) ++ yes(path.portable(s)) ++ yes(path.inside(s)) ++ yes(same) ++ " " ++ decimal(len(t)) ++ " " ++ whole ++ "|" ++ path.last(s) ++ "|" ++ path.ending(s) ++ "|"))

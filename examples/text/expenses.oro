@@ -55,7 +55,7 @@ fn money(c) (String) { format.grouped(num.decimal(c * 0.01, 2), ",") }
 
 // s with no blanks at its ends
 fn trimmed(s ∈ String) (String) {
-    t = split.of(s, " ")
+    t = split.cut(s, " ")
     loop i = 0, w = "", gap = "" {
         i >= len(t) -> w
         t[i] == "" -> again(i + 1, w, if w == "" { "" } else { gap ++ " " })
@@ -65,13 +65,13 @@ fn trimmed(s ∈ String) (String) {
 
 // a category as it is written again: `Home / Rent` is Home/Rent
 fn tidy(s ∈ String) (String) {
-    t = split.of(s, "/")
+    t = split.cut(s, "/")
     p = alloc(array { trimmed(t[i]) : i ∈ 0..len(t) - 1 })
     if split.fits(p, "/") { split.join(p, "/") } else { s }
 }
 
 // and its first part, what it is counted under
-fn kind(s ∈ String) (String) { trimmed(split.of(s, "/")[0]) }
+fn kind(s ∈ String) (String) { trimmed(split.cut(s, "/")[0]) }
 
 // the place of name among the first m names, or m
 fn place(names, m, name) { loop k = 0 { k >= m || k >= len(names) -> m; names[k] == name -> k; else -> again(k + 1) } }
@@ -100,7 +100,7 @@ fn row(t, i, jc, category, more) {
 
 // the sheet t read once: each category's rows and amounts, and the text to write
 fn spent(t, jc, ja, out) {
-    n = csv.count(t)
+    n = csv.rows(t)
     var names := array { "" : _ ∈ 0..kinds - 1 }
     var counts := array { 0 : _ ∈ 0..kinds - 1 }
     var sums := array { 0 : _ ∈ 0..kinds - 1 }
@@ -131,7 +131,7 @@ fn spent(t, jc, ja, out) {
 }
 
 fn read(t, out) {
-    n = csv.count(t)
+    n = csv.rows(t)
     if n == 0 { say("the sheet is empty") } else if n > most { say("more than a million rows") } else {
         case csv.column(t, "Category") {
             'none -> say("no column is named Category")

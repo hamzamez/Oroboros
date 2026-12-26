@@ -108,7 +108,7 @@ fn wrong(seed ∈ 1..2147483646, sep ∈ csv.Separator) (0..9) {
         case csv.decode_by(b, sep) {
             result.'err(e) -> 1
             result.'ok(t) ->
-                if csv.count(t) != 3 { 2 } else {
+                if csv.rows(t) != 3 { 2 } else {
                     bad = loop i = 0 {
                         i >= 3 -> 0
                         csv.width(t, i) != widths[i] -> 3
@@ -189,7 +189,7 @@ export fn main() {
                     result.'err(e) -> { ignore(io.print_line(csv.said(b, e))); 0 }
                     result.'ok(t) -> {
                         ignore(io.print_line(loop i = 0, w = "" {
-                            i >= csv.count(t) -> w
+                            i >= csv.rows(t) -> w
                             else -> again(i + 1, loop j = 0, w = w ++ (if i == 0 { "" } else { "\n" }) { j >= csv.width(t, i) -> w; else -> again(j + 1, w ++ "." ++ shown(csv.text(t, i, j))) })
                         }))
                         case os.WriteFile(av[2], csv.encode(t)) { result.'ok(u) -> 0; result.'err(e) -> 1 }
@@ -310,7 +310,7 @@ fn units(s ∈ String) (String) {
 }
 
 fn cut(s ∈ String, sep ∈ String) (String) where sep != "" {
-    t = split.of(s, sep)
+    t = split.cut(s, sep)
     list = loop i = 0, w = "" { i >= len(t) -> w; else -> again(i + 1, w ++ "." ++ shown(utf8_encode(t[i]))) }
     list ++ (if split.fits(t, sep) { if split.join(t, sep) == s { " back" } else { " not back" } } else { " unfit" })
 }

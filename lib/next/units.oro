@@ -20,6 +20,7 @@ pub fn seconds(v)   { of(v, 0, 0, 1) }
 pub fn newtons(v)   { of(v, 1, 1, -2) }
 pub fn joules(v)    { of(v, 2, 1, -2) }
 
+// of one unit, whatever the numbers
 pub fn alike(a, b) { a.m == b.m && a.kg == b.kg && a.s == b.s }
 
 pub fn plus(a, b) where alike(a, b) { of(a.v + b.v, a.m, a.kg, a.s) }

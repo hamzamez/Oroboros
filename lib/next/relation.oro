@@ -15,7 +15,8 @@
 // and `compose` it is proven that the result is a relation; which rows it has is tried on random ones (cmd/build/nextrelate_test.go).
 //
 // WHAT IT COSTS. The walks look at each row once, `has` at log n of them, `of` and `turned` sort. A join looks up each row of r in s and sorts
-// what it makes. What follows by going round and round, a group's groups' groups, is next/rules'.
+// what it makes. `union`, `minus` and `common` end the program at 2^30 rows of either; `join` and `compose` answer 'none past 2^26. What follows by going round and round, a group's groups' groups, is next/rules'.
+use next/ordered as o
 use sort
 
 pub set Name = 0..2^23-1
@@ -43,9 +44,9 @@ pub fn absent(t ∈ Array(Int), n ∈ Nat, x ∈ Int) () where n <= len(t) && (�
 { if n > 0 { assert absent(t, n - 1, x) } }
 
 // two tables alike below n have the same among them
-pub fn alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
+pub fn among_alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
     ensure ∀ x ∈ Int : among(a, n, x) == among(b, n, x)
-{ if n > 0 { assert alike(a, b, n - 1) } }
+{ if n > 0 { assert among_alike(a, b, n - 1) } }
 
 // what is among them is what is counted there at least once
 pub fn counted(t ∈ Array(Int), n ∈ Nat) () ensure ∀ x ∈ Int : sort.count(t, n, x) >= 0 && (among(t, n, x) == 1 ⇔ sort.count(t, n, x) > 0)
@@ -67,7 +68,7 @@ pub fn of(t ∈ Array(Row)) (r ∈ Relation)
         else -> { b[k] := a[i]; again(i + 1, k + 1) }
     }
     u = alloc(b[0:n])
-    assert alike(u, b, n)
+    assert among_alike(u, b, n)
     assert counted(a, len(t))
     assert counted(t, len(t))
     u
@@ -77,12 +78,7 @@ pub fn of(t ∈ Array(Row)) (r ∈ Relation)
 pub fn place(r ∈ Relation, x ∈ Int) (i ∈ Int)
     ensure 0 <= i && i <= len(r) && (∀ k ∈ 0..i - 1 : r[k] < x) && (∀ k ∈ i..len(r) - 1 : x <= r[k])
 {
-    loop lo = 0, hi = len(r)
-        invariant 0 <= lo && lo <= hi && hi <= len(r) && (∀ k ∈ 0..lo - 1 : r[k] < x) && (∀ k ∈ hi..len(r) - 1 : x <= r[k])
-    {
-        lo == hi -> lo
-        else -> { mid = lo + (hi - lo) / 2; if r[mid] < x { again(mid + 1, hi) } else { again(lo, mid) } }
-    }
+    o.first(r, fn(y) { y >= x })
 }
 
 pub fn has(r ∈ Relation, x ∈ Row) (b ∈ Bool)
@@ -122,7 +118,7 @@ fn beside(r ∈ Relation, s ∈ Relation, keep ∈ fn(a ∈ Bool, b ∈ Bool) (B
             else -> k
         }
         t = alloc(b[0:n])
-        assert alike(t, b, n)
+        assert among_alike(t, b, n)
         assert few(t, n)
         t
     }
@@ -150,7 +146,7 @@ pub fn select(r ∈ Relation, keep ∈ fn(x ∈ Row) (Bool) pure) (t ∈ Relatio
         else -> again(i + 1, k)
     }
     t = alloc(b[0:n])
-    assert alike(t, b, n)
+    assert among_alike(t, b, n)
     assert few(t, n)
     t
 }

@@ -16,9 +16,10 @@ func TestALibraryAsksForWhatItAnswersOf(t *testing.T) {
 		t.Skip("refuses programs")
 	}
 	matrix := func(a, b, what string) string {
-		return `use next/matrix
+		return `use next/algebra
+use next/matrix
 use io
-R = matrix.ring(0, 1, fn(a, b) { (a + b) mod 97 }, fn(a, b) { a * b mod 97 })
+R = algebra.modulo(97)
 export fn main() {
     a = matrix.of(` + a + `, fn(i, j) { i + j })
     b = matrix.of(` + b + `, fn(i, j) { i + 2 * j })
@@ -30,17 +31,17 @@ export fn main() {
 		return "use next/heap\nuse io\nexport fn main() { heap.with(4, 50, fn(x, y) { x - y }, fn(q) { q.push(7); " + at + "ignore(io.print_line(decimal(q.least()))) }) }\n"
 	}
 	ring := func(k string) string {
-		return "use next/ring\nuse io\nexport fn main() { ring.with(4, fn(q) { q.put(5); q.put(6); ignore(io.print_line(decimal(q.nth(" + k + ")))) }) }\n"
+		return "use next/ring\nuse io\nexport fn main() { ring.with(4, fn(q) { q.put(5); q.put(6); ignore(io.print_line(decimal(q.at(" + k + ")))) }) }\n"
 	}
 	day := func(d string) string {
 		return "use next/calendar\nuse io\nexport fn main() { ignore(io.print_line(decimal(calendar.days(2026, 2, " + d + ")))) }\n"
 	}
 	for _, c := range []struct{ what, src, why string }{
-		{"two by three times three by two", matrix("2, 3", "3, 2", "matrix.times(R, a, b)"), ""},
-		{"two by three times two by three", matrix("2, 3", "2, 3", "matrix.times(R, a, b)"), "times requires a.cols == b.rows"},
-		{"a sum of one shape", matrix("2, 3", "2, 3", "matrix.plus(R, a, b)"), ""},
-		{"a sum of two shapes", matrix("2, 3", "3, 2", "matrix.plus(R, a, b)"), "plus requires a.rows == b.rows"},
-		{"a power of one that is not square", matrix("2, 3", "2, 3", "matrix.power(R, a, 3)"), "power requires m.rows == m.cols"},
+		{"two by three times three by two", matrix("2, 3", "3, 2", "matrix.times(a, b, R)"), ""},
+		{"two by three times two by three", matrix("2, 3", "2, 3", "matrix.times(a, b, R)"), "times requires a.cols == b.rows"},
+		{"a sum of one shape", matrix("2, 3", "2, 3", "matrix.plus(a, b, R)"), ""},
+		{"a sum of two shapes", matrix("2, 3", "3, 2", "matrix.plus(a, b, R)"), "plus requires a.rows == b.rows"},
+		{"a power of one that is not square", matrix("2, 3", "2, 3", "matrix.power(a, 3, R)"), "power requires m.rows == m.cols"},
 		{"the least of one", heap(""), ""},
 		{"the least of none", heap("ignore(q.pop()); "), "top requires 0 < n"},
 		{"the second of two", ring("1"), ""},

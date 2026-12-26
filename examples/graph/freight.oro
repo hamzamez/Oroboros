@@ -2,7 +2,7 @@
 //
 // A road has a length and the weight its weakest bridge bears. The two questions are one: of all the ways between two towns take the best, where
 // a way is its roads one after the other. For lengths the best is the least and one road after another adds; for weights the best is the most, and
-// a way bears what its weakest road does. So one function answers both, and what it asks of `either` and `then` is written with it (next/ways).
+// a way bears what its weakest road does. So one function answers both, and what it asks of the two ways, one after the other and a choice, is written with it (next/ways).
 //
 // The towns and roads are made here, by a generator, so every target prints the same.
 use io
@@ -48,11 +48,11 @@ fn network() {
 export fn main() {
     (tail, head, km, tonnes) = network()
     n = TOWNS
-    far = ways.close(ways.shortest, ways.table(ways.shortest, n, tail, head, km), n)
-    load = ways.close(ways.widest, ways.table(ways.widest, n, tail, head, tonnes), n)
+    far = ways.close(ways.table(n, tail, head, km, ways.shortest), n, ways.shortest)
+    load = ways.close(ways.table(n, tail, head, tonnes, ways.widest), n, ways.widest)
 
     // what a lorry of forty tonnes may drive on
-    heavy = ways.close(ways.shortest, ways.table(ways.shortest, n, tail, head, array { if tonnes[e] >= 40 { km[e] } else { ways.FAR } : e ∈ 0..len(km) - 1 }), n)
+    heavy = ways.close(ways.table(n, tail, head, array { if tonnes[e] >= 40 { km[e] } else { ways.FAR } : e ∈ 0..len(km) - 1 }, ways.shortest), n, ways.shortest)
 
     (worst, at) = loop p = 0, worst = 0, at = 0 { p >= len(far) -> (worst, at); far[p] > worst && far[p] < ways.FAR -> again(p + 1, far[p], p); else -> again(p + 1, worst, at) }
     ignore(io.print_line("farthest apart: town " ++ decimal(at / n) ++ " and town " ++ decimal(at % n) ++ ", " ++ decimal(worst) ++ " km"))

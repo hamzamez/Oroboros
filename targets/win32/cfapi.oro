@@ -38,8 +38,8 @@ module windows/cfapi {
     pub set CF_SYNC_REGISTRATION = record { ProviderName ∈ basetsd.ULONG_PTR, ProviderVersion ∈ basetsd.ULONG_PTR, SyncRootIdentity ∈ basetsd.ULONG_PTR, SyncRootIdentityLength ∈ minwindef.DWORD, FileIdentity ∈ basetsd.ULONG_PTR, FileIdentityLength ∈ minwindef.DWORD, ProviderId ∈ guiddef.GUID }
     repr CF_SYNC_REGISTRATION c(StructSize ∈ minwindef.ULONG = size, ProviderName, ProviderVersion, SyncRootIdentity, SyncRootIdentityLength, FileIdentity, FileIdentityLength, ProviderId)
     pub set CF_SYNC_ROOT_INFO_CLASS = -2^31..2^31-1
-    pub set CF_SYNC_STATUS = record { Code ∈ minwindef.ULONG, DescriptionOffset ∈ minwindef.ULONG, DescriptionLength ∈ minwindef.ULONG, DeviceIdOffset ∈ minwindef.ULONG, DeviceIdLength ∈ minwindef.ULONG }
-    repr CF_SYNC_STATUS c(StructSize ∈ minwindef.ULONG = size, Code, DescriptionOffset, DescriptionLength, DeviceIdOffset, DeviceIdLength)
+    pub set CF_SYNC_STATUS = record { Code ∈ minwindef.ULONG }
+    repr CF_SYNC_STATUS c(StructSize ∈ minwindef.ULONG = size, Code, DescriptionOffset ∈ minwindef.ULONG = 0, DescriptionLength ∈ minwindef.ULONG = 0, DeviceIdOffset ∈ minwindef.ULONG = 0, DeviceIdLength ∈ minwindef.ULONG = 0)
     pub set CF_TRANSFER_KEY = -2^63..2^63-1
     pub set CF_UPDATE_FLAGS = -2^31..2^31-1
     pub fn CfGetPlatformInfo() (PlatformVersion ∈ CF_PLATFORM_INFO, r ∈ winnt.HRESULT) { host expr call CfGetPlatformInfo(&PlatformVersion) stdcall lib "cldapi" }

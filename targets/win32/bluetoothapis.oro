@@ -12,16 +12,14 @@ module windows/bluetoothapis {
     pub set BLUETOOTH_AUTHENTICATE_RESPONSE = record { bthAddressRemote ∈ BLUETOOTH_ADDRESS_STRUCT, authMethod ∈ BLUETOOTH_AUTHENTICATION_METHOD, u ∈ Array(0..255), negativeResponse ∈ minwindef.UCHAR }
     repr BLUETOOTH_AUTHENTICATE_RESPONSE c(bthAddressRemote, authMethod, u[32], negativeResponse)
     pub set BLUETOOTH_AUTHENTICATION_METHOD = -2^31..2^31-1
-    pub set BLUETOOTH_DEVICE_INFO_STRUCT = record { dwSize ∈ minwindef.DWORD, Address ∈ BLUETOOTH_ADDRESS_STRUCT, ulClassofDevice ∈ minwindef.ULONG, fConnected ∈ minwindef.BOOL, fRemembered ∈ minwindef.BOOL, fAuthenticated ∈ minwindef.BOOL, stLastSeen ∈ minwinbase.SYSTEMTIME, stLastUsed ∈ minwinbase.SYSTEMTIME, szName ∈ Array(0..255) }
-    repr BLUETOOTH_DEVICE_INFO_STRUCT c(dwSize, Address, ulClassofDevice, fConnected, fRemembered, fAuthenticated, stLastSeen, stLastUsed, szName[496])
-    pub set BLUETOOTH_DEVICE_SEARCH_PARAMS = record { dwSize ∈ minwindef.DWORD, fReturnAuthenticated ∈ minwindef.BOOL, fReturnRemembered ∈ minwindef.BOOL, fReturnUnknown ∈ minwindef.BOOL, fReturnConnected ∈ minwindef.BOOL, fIssueInquiry ∈ minwindef.BOOL, cTimeoutMultiplier ∈ minwindef.UCHAR, hRadio ∈ Option(winnt.HANDLE) }
-    repr BLUETOOTH_DEVICE_SEARCH_PARAMS c(dwSize, fReturnAuthenticated, fReturnRemembered, fReturnUnknown, fReturnConnected, fIssueInquiry, cTimeoutMultiplier, hRadio)
-    pub set BLUETOOTH_FIND_RADIO_PARAMS = record { dwSize ∈ minwindef.DWORD }
-    repr BLUETOOTH_FIND_RADIO_PARAMS c(dwSize)
+    pub set BLUETOOTH_DEVICE_INFO_STRUCT = record { Address ∈ BLUETOOTH_ADDRESS_STRUCT, ulClassofDevice ∈ minwindef.ULONG, fConnected ∈ minwindef.BOOL, fRemembered ∈ minwindef.BOOL, fAuthenticated ∈ minwindef.BOOL, stLastSeen ∈ minwinbase.SYSTEMTIME, stLastUsed ∈ minwinbase.SYSTEMTIME, szName ∈ Array(0..255) }
+    repr BLUETOOTH_DEVICE_INFO_STRUCT c(dwSize ∈ minwindef.DWORD = size, Address, ulClassofDevice, fConnected, fRemembered, fAuthenticated, stLastSeen, stLastUsed, szName[496])
+    pub set BLUETOOTH_DEVICE_SEARCH_PARAMS = record { fReturnAuthenticated ∈ minwindef.BOOL, fReturnRemembered ∈ minwindef.BOOL, fReturnUnknown ∈ minwindef.BOOL, fReturnConnected ∈ minwindef.BOOL, fIssueInquiry ∈ minwindef.BOOL, cTimeoutMultiplier ∈ minwindef.UCHAR, hRadio ∈ Option(winnt.HANDLE) }
+    repr BLUETOOTH_DEVICE_SEARCH_PARAMS c(dwSize ∈ minwindef.DWORD = size, fReturnAuthenticated, fReturnRemembered, fReturnUnknown, fReturnConnected, fIssueInquiry, cTimeoutMultiplier, hRadio)
     pub set BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT = record { Enabled ∈ minwindef.BOOL, btAddr ∈ BLUETOOTH_ADDRESS_STRUCT, szName ∈ Array(0..255), szDeviceString ∈ Array(0..255) }
     repr BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT c(Enabled, btAddr, szName[512], szDeviceString[512])
-    pub set BLUETOOTH_RADIO_INFO = record { dwSize ∈ minwindef.DWORD, address ∈ BLUETOOTH_ADDRESS_STRUCT, szName ∈ Array(0..255), ulClassofDevice ∈ minwindef.ULONG, lmpSubversion ∈ minwindef.USHORT, manufacturer ∈ minwindef.USHORT }
-    repr BLUETOOTH_RADIO_INFO c(dwSize, address, szName[496], ulClassofDevice, lmpSubversion, manufacturer)
+    pub set BLUETOOTH_RADIO_INFO = record { address ∈ BLUETOOTH_ADDRESS_STRUCT, szName ∈ Array(0..255), ulClassofDevice ∈ minwindef.ULONG, lmpSubversion ∈ minwindef.USHORT, manufacturer ∈ minwindef.USHORT }
+    repr BLUETOOTH_RADIO_INFO c(dwSize ∈ minwindef.DWORD = size, address, szName[496], ulClassofDevice, lmpSubversion, manufacturer)
     pub set HBLUETOOTH_AUTHENTICATION_REGISTRATION = winnt.HANDLE
     pub set HBLUETOOTH_CONTAINER_ELEMENT = winnt.HANDLE
     pub set HBLUETOOTH_DEVICE_FIND = winnt.HANDLE
@@ -30,7 +28,6 @@ module windows/bluetoothapis {
     repr SDP_ELEMENT_DATA c(type, specificType, LowPart, HighPart)
     pub set SDP_STRING_TYPE_DATA = record { encoding ∈ minwindef.USHORT, mibeNum ∈ minwindef.USHORT, attributeId ∈ minwindef.USHORT }
     repr SDP_STRING_TYPE_DATA c(encoding, mibeNum, attributeId)
-    pub fn BluetoothFindFirstRadio(pbtfrp ∈ BLUETOOTH_FIND_RADIO_PARAMS) (phRadio ∈ Option(winnt.HANDLE), r ∈ Option(HBLUETOOTH_RADIO_FIND)) { host expr call BluetoothFindFirstRadio(&pbtfrp, &phRadio) stdcall lib "bluetoothapis" niche NULL }
     pub fn BluetoothFindNextRadio(hFind ∈ HBLUETOOTH_RADIO_FIND) (phRadio ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call BluetoothFindNextRadio(hFind, &phRadio) stdcall lib "bluetoothapis" }
     pub fn BluetoothFindRadioClose(hFind ∈ HBLUETOOTH_RADIO_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindRadioClose stdcall lib "bluetoothapis" }
     pub fn BluetoothGetRadioInfo(hRadio ∈ winnt.HANDLE, pRadioInfo ∈ BLUETOOTH_RADIO_INFO inout) (r ∈ minwindef.DWORD) { host expr call BluetoothGetRadioInfo(hRadio, &pRadioInfo) stdcall lib "bluetoothapis" }
@@ -87,6 +84,7 @@ module windows/bluetoothapis {
     pub BLUETOOTH_MITM_ProtectionRequiredGeneralBonding = 5
     pub BLUETOOTH_MITM_ProtectionNotDefined = 255
 }
+// left out, BLUETOOTH_FIND_RADIO_PARAMS: it has no field a program gives: BluetoothFindFirstRadio
 // left out, a handle of the program's written again through a pointer: BluetoothSdpGetContainerElementData
 // left out, it is given a function, and SAL does not say until when the host calls it: BluetoothSdpEnumAttributes
 // left out, it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169): BluetoothAuthenticateDevice, BluetoothAuthenticateDeviceEx, BluetoothAuthenticateMultipleDevices, BluetoothDisplayDeviceProperties, BluetoothSelectDevices, BluetoothSelectDevicesFree

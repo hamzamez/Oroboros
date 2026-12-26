@@ -9,12 +9,12 @@ module windows/winnetwk {
     repr CONNECTDLGSTRUCTA c(cbStructure, hwndOwner, lpConnRes, dwFlags, dwDevNum)
     pub set CONNECTDLGSTRUCTW = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpConnRes ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwDevNum ∈ minwindef.DWORD }
     repr CONNECTDLGSTRUCTW c(cbStructure, hwndOwner, lpConnRes, dwFlags, dwDevNum)
-    pub set DISCDLGSTRUCTA = record { cbStructure ∈ minwindef.DWORD, hwndOwner ∈ Option(windef.HWND), lpLocalName ∈ Option(String), lpRemoteName ∈ Option(String), dwFlags ∈ minwindef.DWORD }
-    repr DISCDLGSTRUCTA c(cbStructure, hwndOwner, lpLocalName, lpRemoteName, dwFlags)
-    pub set NETCONNECTINFOSTRUCT = record { cbStructure ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwSpeed ∈ minwindef.DWORD, dwDelay ∈ minwindef.DWORD, dwOptDataSize ∈ minwindef.DWORD }
-    repr NETCONNECTINFOSTRUCT c(cbStructure, dwFlags, dwSpeed, dwDelay, dwOptDataSize)
-    pub set NETINFOSTRUCT = record { cbStructure ∈ minwindef.DWORD, dwProviderVersion ∈ minwindef.DWORD, dwStatus ∈ minwindef.DWORD, dwCharacteristics ∈ minwindef.DWORD, dwHandle ∈ basetsd.ULONG_PTR, wNetType ∈ minwindef.WORD, dwPrinters ∈ minwindef.DWORD, dwDrives ∈ minwindef.DWORD }
-    repr NETINFOSTRUCT c(cbStructure, dwProviderVersion, dwStatus, dwCharacteristics, dwHandle, wNetType, dwPrinters, dwDrives)
+    pub set DISCDLGSTRUCTA = record { hwndOwner ∈ Option(windef.HWND), lpLocalName ∈ Option(String), lpRemoteName ∈ Option(String), dwFlags ∈ minwindef.DWORD }
+    repr DISCDLGSTRUCTA c(cbStructure ∈ minwindef.DWORD = size, hwndOwner, lpLocalName, lpRemoteName, dwFlags)
+    pub set NETCONNECTINFOSTRUCT = record { dwFlags ∈ minwindef.DWORD, dwSpeed ∈ minwindef.DWORD, dwDelay ∈ minwindef.DWORD, dwOptDataSize ∈ minwindef.DWORD }
+    repr NETCONNECTINFOSTRUCT c(cbStructure ∈ minwindef.DWORD = size, dwFlags, dwSpeed, dwDelay, dwOptDataSize)
+    pub set NETINFOSTRUCT = record { dwProviderVersion ∈ minwindef.DWORD, dwStatus ∈ minwindef.DWORD, dwCharacteristics ∈ minwindef.DWORD, dwHandle ∈ basetsd.ULONG_PTR, wNetType ∈ minwindef.WORD, dwPrinters ∈ minwindef.DWORD, dwDrives ∈ minwindef.DWORD }
+    repr NETINFOSTRUCT c(cbStructure ∈ minwindef.DWORD = size, dwProviderVersion, dwStatus, dwCharacteristics, dwHandle, wNetType, dwPrinters, dwDrives)
     pub set NETRESOURCEA = record { dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwDisplayType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpLocalName ∈ Option(String), lpRemoteName ∈ Option(String), lpComment ∈ Option(String), lpProvider ∈ Option(String) }
     repr NETRESOURCEA c(dwScope, dwType, dwDisplayType, dwUsage, lpLocalName, lpRemoteName, lpComment, lpProvider)
     pub set NETRESOURCEW = record { dwScope ∈ minwindef.DWORD, dwType ∈ minwindef.DWORD, dwDisplayType ∈ minwindef.DWORD, dwUsage ∈ minwindef.DWORD, lpLocalName ∈ basetsd.ULONG_PTR, lpRemoteName ∈ basetsd.ULONG_PTR, lpComment ∈ basetsd.ULONG_PTR, lpProvider ∈ basetsd.ULONG_PTR }

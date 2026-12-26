@@ -9,15 +9,15 @@ module windows/werapi {
     pub set HREPORTSTORE = host "HREPORTSTORE__*"
     pub set REPORT_STORE_TYPES = -2^31..2^31-1
     pub set WER_CONSENT = -2^31..2^31-1
-    pub set WER_DUMP_CUSTOM_OPTIONS = record { dwSize ∈ minwindef.DWORD, dwMask ∈ minwindef.DWORD, dwDumpFlags ∈ minwindef.DWORD, bOnlyThisThread ∈ minwindef.BOOL, dwExceptionThreadFlags ∈ minwindef.DWORD, dwOtherThreadFlags ∈ minwindef.DWORD, dwExceptionThreadExFlags ∈ minwindef.DWORD, dwOtherThreadExFlags ∈ minwindef.DWORD, dwPreferredModuleFlags ∈ minwindef.DWORD, dwOtherModuleFlags ∈ minwindef.DWORD, wzPreferredModuleList ∈ Array(0..255) }
-    repr WER_DUMP_CUSTOM_OPTIONS c(dwSize, dwMask, dwDumpFlags, bOnlyThisThread, dwExceptionThreadFlags, dwOtherThreadFlags, dwExceptionThreadExFlags, dwOtherThreadExFlags, dwPreferredModuleFlags, dwOtherModuleFlags, wzPreferredModuleList[512])
+    pub set WER_DUMP_CUSTOM_OPTIONS = record { dwMask ∈ minwindef.DWORD, dwDumpFlags ∈ minwindef.DWORD, bOnlyThisThread ∈ minwindef.BOOL, dwExceptionThreadFlags ∈ minwindef.DWORD, dwOtherThreadFlags ∈ minwindef.DWORD, dwExceptionThreadExFlags ∈ minwindef.DWORD, dwOtherThreadExFlags ∈ minwindef.DWORD, dwPreferredModuleFlags ∈ minwindef.DWORD, dwOtherModuleFlags ∈ minwindef.DWORD, wzPreferredModuleList ∈ Array(0..255) }
+    repr WER_DUMP_CUSTOM_OPTIONS c(dwSize ∈ minwindef.DWORD = size, dwMask, dwDumpFlags, bOnlyThisThread, dwExceptionThreadFlags, dwOtherThreadFlags, dwExceptionThreadExFlags, dwOtherThreadExFlags, dwPreferredModuleFlags, dwOtherModuleFlags, wzPreferredModuleList[512])
     pub set WER_DUMP_TYPE = -2^31..2^31-1
     pub set WER_EXCEPTION_INFORMATION = record { pExceptionPointers ∈ basetsd.ULONG_PTR, bClientPointers ∈ minwindef.BOOL }
     repr WER_EXCEPTION_INFORMATION c(pExceptionPointers, bClientPointers)
     pub set WER_FILE_TYPE = -2^31..2^31-1
     pub set WER_REGISTER_FILE_TYPE = -2^31..2^31-1
-    pub set WER_REPORT_INFORMATION = record { dwSize ∈ minwindef.DWORD, hProcess ∈ Option(winnt.HANDLE), wzConsentKey ∈ Array(0..255), wzFriendlyEventName ∈ Array(0..255), wzApplicationName ∈ Array(0..255), wzApplicationPath ∈ Array(0..255), wzDescription ∈ Array(0..255), hwndParent ∈ Option(windef.HWND) }
-    repr WER_REPORT_INFORMATION c(dwSize, hProcess, wzConsentKey[128], wzFriendlyEventName[256], wzApplicationName[256], wzApplicationPath[520], wzDescription[1024], hwndParent)
+    pub set WER_REPORT_INFORMATION = record { hProcess ∈ Option(winnt.HANDLE), wzConsentKey ∈ Array(0..255), wzFriendlyEventName ∈ Array(0..255), wzApplicationName ∈ Array(0..255), wzApplicationPath ∈ Array(0..255), wzDescription ∈ Array(0..255), hwndParent ∈ Option(windef.HWND) }
+    repr WER_REPORT_INFORMATION c(dwSize ∈ minwindef.DWORD = size, hProcess, wzConsentKey[128], wzFriendlyEventName[256], wzApplicationName[256], wzApplicationPath[520], wzDescription[1024], hwndParent)
     pub set WER_REPORT_TYPE = -2^31..2^31-1
     pub set WER_REPORT_UI = -2^31..2^31-1
     pub set WER_SUBMIT_RESULT = -2^31..2^31-1

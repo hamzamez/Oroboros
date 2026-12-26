@@ -468,7 +468,9 @@ func (d *decl) draft() string {
 			}
 			as = append(as, a)
 		}
-		text += write(d.row.Name+"_"+strings.TrimSuffix(d.names[i], "_"), ps, as, d.where, d.ensure, false)
+		form := "_" + strings.TrimSuffix(d.names[i], "_")
+		where := slices.Concat(d.where, d.m.claimsOf(full+form, "where")) // a field of the record, which this form alone is given
+		text += write(d.row.Name+form, ps, as, where, d.ensure, false)
 	}
 	switch { // a table that may be left out: the one there is, or each by its name, and all of them
 	case len(d.tabOpt) == 1 && len(d.strOpt) == 0:

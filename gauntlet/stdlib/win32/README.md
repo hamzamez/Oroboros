@@ -1,13 +1,13 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,475 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,462 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, and `prose_five.tsv` the fifth's |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, `prose_five.tsv` the fifth's, and `prose_six.tsv` the sixth's |
 | `lends.tsv` | what a function keeps, once it has answered, of a table or a text it was given: a row a function, "What is lent" below |
 | `unlinked.tsv` | what a header declares and no import library has |
 | `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |
@@ -60,6 +60,9 @@ declared. `host`, `fixed` and `left` leave a function out. `address F`, a record
 
 And since the fourth: `within P`, a text the host writes over with no size said: a person read that what it writes is no longer than what it was given. `text` of a text in UTF-16 is `Option(winnt.HostWide)`, read by `stringapiset.read`.
 
+And since the sixth: `zero F`, a record's field `F` says how many bytes follow the record, or where they lie, and none does, so the layout writes 0; and `where` of `F_p`, the form that is given record `p`, says it of a field of `p`.
+**A record is as long as it is, and the host is told no more**: a field that is the record's own size is the layout's to write (`size`), and a number beside a record that says how long its memory is leaves the function out (`head`). `TestARecordIsAsLongAsTheHostIsTold` asks both of every declaration.
+
 Four questions the header does not answer, each of which let the host read past what it was given until it was asked: is a record the first field of another in the SDK (`head`); does an integer hold an address (`address`); does another argument, a flag or a field, say that there is more (`where`, `size`); does a function write what its header says it reads (`is`: `FindMimeFromData` puts a zero over the last byte and takes it back, and a table that is a constant is in memory nobody may write).
 
 ## What is lent
@@ -89,7 +92,7 @@ A rule is a judgement of a person about a family, and weaker than a sentence abo
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_five.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles), has a file of its own, which no header is asked about. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_six.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s

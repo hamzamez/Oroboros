@@ -9,8 +9,8 @@ module windows/clusapi {
     pub set CLUSAPI_REASON_HANDLER = record { lpParameter ∈ basetsd.ULONG_PTR, pfnHandler ∈ basetsd.ULONG_PTR }
     repr CLUSAPI_REASON_HANDLER c(lpParameter, pfnHandler)
     pub set CLUSGROUP_TYPE = -2^31..2^31-1
-    pub set CLUSTERVERSIONINFO = record { dwVersionInfoSize ∈ minwindef.DWORD, MajorVersion ∈ minwindef.WORD, MinorVersion ∈ minwindef.WORD, BuildNumber ∈ minwindef.WORD, szVendorId ∈ Array(0..255), szCSDVersion ∈ Array(0..255), dwClusterHighestVersion ∈ minwindef.DWORD, dwClusterLowestVersion ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD }
-    repr CLUSTERVERSIONINFO c(dwVersionInfoSize, MajorVersion, MinorVersion, BuildNumber, szVendorId[128], szCSDVersion[128], dwClusterHighestVersion, dwClusterLowestVersion, dwFlags, dwReserved)
+    pub set CLUSTERVERSIONINFO = record { MajorVersion ∈ minwindef.WORD, MinorVersion ∈ minwindef.WORD, BuildNumber ∈ minwindef.WORD, szVendorId ∈ Array(0..255), szCSDVersion ∈ Array(0..255), dwClusterHighestVersion ∈ minwindef.DWORD, dwClusterLowestVersion ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD }
+    repr CLUSTERVERSIONINFO c(dwVersionInfoSize ∈ minwindef.DWORD = size, MajorVersion, MinorVersion, BuildNumber, szVendorId[128], szCSDVersion[128], dwClusterHighestVersion, dwClusterLowestVersion, dwFlags, dwReserved)
     pub set CLUSTER_AVAILABILITY_SET_CONFIG = record { dwVersion ∈ minwindef.DWORD, dwUpdateDomains ∈ minwindef.DWORD, dwFaultDomains ∈ minwindef.DWORD, bReserveSpareNode ∈ minwindef.BOOL }
     repr CLUSTER_AVAILABILITY_SET_CONFIG c(dwVersion, dwUpdateDomains, dwFaultDomains, bReserveSpareNode)
     pub set CLUSTER_BATCH_COMMAND = record { Command ∈ CLUSTER_REG_COMMAND, dwOptions ∈ minwindef.DWORD, wzName ∈ basetsd.ULONG_PTR, lpData ∈ basetsd.ULONG_PTR, cbData ∈ minwindef.DWORD }

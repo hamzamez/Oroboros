@@ -292,14 +292,8 @@ esent.JetGetTableColumnInfoA	szColumnName	lends	C: looks up	-
 esent.JetGetTableIndexInfoA	szIndexName	lends	C: looks up	-
 esent.JetOpenDatabaseA	szConnect,szFilename	silent	it opens a database already attached, and the page does not say what it does with the name	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetopendatabase-function
 esent.JetSetSystemParameterA	szParam	silent	it sets a setting to the text, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/jetsetsystemparameter-function
-evntrace.ControlTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 evntrace.EnumerateTraceGuidsEx	InBuffer	lends	P: event tracing, in the kernel	https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing
-evntrace.FlushTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-evntrace.QueryTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-evntrace.StartTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-evntrace.StopTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 evntrace.TraceSetInformation	TraceInformation	lends	P: event tracing, in the kernel	https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing
-evntrace.UpdateTraceA	InstanceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 fileapi.CreateDirectory2A	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 fileapi.CreateFile2	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
 fileapi.CreateFile3	lpFileName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o
@@ -734,7 +728,6 @@ ras.RasEnumEntriesW	a1,a2	lends	C: looks up	-
 ras.RasGetAutodialAddressW	a1	lends	C: looks up	-
 ras.RasGetCredentialsA	a1,a2	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ras.RasGetCustomAuthDataA	pszEntry,pszPhonebook	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-ras.RasGetEapUserDataW	pszEntry,pszPhonebook	lends	C: looks up	-
 ras.RasGetEntryDialParamsA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ras.RasGetEntryPropertiesW	a1,a2	lends	C: looks up	-
 ras.RasGetSubEntryPropertiesW	a1,a2	lends	C: looks up	-

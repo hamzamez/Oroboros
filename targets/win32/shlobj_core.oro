@@ -11,8 +11,8 @@ module windows/shlobj_core {
     use windows/windef
     use windows/winnt
     // CABINETSTATE.bits, by its bits: fFullPathTitle 0, fSaveLocalView 1, fNotShell 2, fSimpleDefault 3, fDontShowDescBar 4, fNewWindowMode 5, fShowCompColor 6, fDontPrettyNames 7, fAdminsCreateCommonGroups 8, fUnusedFlags 9..15
-    pub set CABINETSTATE = record { cLength ∈ minwindef.WORD, nVersion ∈ minwindef.WORD, bits ∈ minwindef.BOOL, fMenuEnumFilter ∈ minwindef.UINT }
-    repr CABINETSTATE c(cLength, nVersion, bits, fMenuEnumFilter) pack(1)
+    pub set CABINETSTATE = record { nVersion ∈ minwindef.WORD, bits ∈ minwindef.BOOL, fMenuEnumFilter ∈ minwindef.UINT }
+    repr CABINETSTATE c(cLength ∈ minwindef.WORD = size, nVersion, bits, fMenuEnumFilter) pack(1)
     pub set GPFIDL_FLAGS = -2^31..2^31-1
     pub set HPSXA = host "HPSXA__*"
     pub set KNOWN_FOLDER_FLAG = -2^31..2^31-1

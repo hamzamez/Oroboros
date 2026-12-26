@@ -15,8 +15,8 @@ module windows/cfgmgr32 {
     use windows/winreg
     pub set CM_NOTIFY_FILTER_TYPE = -2^31..2^31-1
     pub set CONFIGRET = 0..2^32-1
-    pub set CONFLICT_DETAILS_A = record { CD_ulSize ∈ minwindef.ULONG, CD_ulMask ∈ minwindef.ULONG, CD_dnDevInst ∈ DEVINST, CD_rdResDes ∈ RES_DES, CD_ulFlags ∈ minwindef.ULONG, CD_szDescription ∈ Array(0..255) }
-    repr CONFLICT_DETAILS_A c(CD_ulSize, CD_ulMask, CD_dnDevInst, CD_rdResDes, CD_ulFlags, CD_szDescription[260])
+    pub set CONFLICT_DETAILS_A = record { CD_ulMask ∈ minwindef.ULONG, CD_dnDevInst ∈ DEVINST, CD_rdResDes ∈ RES_DES, CD_ulFlags ∈ minwindef.ULONG, CD_szDescription ∈ Array(0..255) }
+    repr CONFLICT_DETAILS_A c(CD_ulSize ∈ minwindef.ULONG = size, CD_ulMask, CD_dnDevInst, CD_rdResDes, CD_ulFlags, CD_szDescription[260])
     pub set CONFLICT_LIST = basetsd.ULONG_PTR
     pub set DEVINST = 0..2^32-1
     pub set DEVNODE = 0..2^32-1

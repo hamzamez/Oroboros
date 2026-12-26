@@ -49,8 +49,7 @@ func GenMain() {
 			break
 		}
 		v61 := v10[v48]
-		v62 := (v61 - v49)
-		v67 := int(binary.PutUvarint(v51[v50:len(v51):len(v51)], uint64(uint64(v62))))
+		v67 := int(binary.PutUvarint(v51[v50:len(v51):len(v51)], uint64(uint64((v61 - v49)))))
 		v49, v50 = v61, (v50 + v67)
 		continue
 	}

@@ -970,74 +970,61 @@ public final class examples_pe_pe.java {
 										v1384[v1383] = (byte) v1392;
 										continue;
 									}
-									final int v1395 = v1384.length;
-									final byte[] v1396 = new byte[v1395];
-									int v1399 = 0;
-									byte[] v1400 = v1396;
-									for (;; v1399 = (v1399 + 1)) {
-										final boolean v1401 = (v1399 >= v1395);
+									final long v1395 = (v1281 & 4294967295L);
+									int v1398 = 0;
+									byte[] v1399 = v1384;
+									for (;; v1398 = (v1398 + 1)) {
+										final boolean v1401 = (v1398 < 4);
 										if (v1401) {
-											break;
-										}
-										final int v1406 = (v1384[v1399] & 0xFF);
-										v1400[v1399] = (byte) v1406;
-										continue;
-									}
-									final long v1411 = (v1281 & 4294967295L);
-									int v1414 = 0;
-									byte[] v1415 = v1400;
-									for (;; v1414 = (v1414 + 1)) {
-										final boolean v1417 = (v1414 < 4);
-										if (v1417) {
-											final int v1420 = (8 * v1414);
-											final long v1421 = (v1411 >> Math.min(v1420, 63));
-											final int v1423 = (int) ((v1421 & 255));
-											final int v1424 = (v1140 + v1414);
-											v1415[v1424] = (byte) v1423;
+											final int v1404 = (8 * v1398);
+											final long v1405 = (v1395 >> Math.min(v1404, 63));
+											final int v1407 = (int) ((v1405 & 255));
+											final int v1408 = (v1140 + v1398);
+											v1399[v1408] = (byte) v1407;
 											continue;
 										}
 										break;
 									}
-									final String v1430 = v0[2];
-									final String[] v1431 = new String[]{};
-									java.nio.file.Path v1432;
-									Exception v1433;
-									try { v1432 = java.nio.file.Path.of(v1430, v1431); v1433 = null; } catch (Exception $oroE) { v1432 = null; v1433 = $oroE; }
-									final boolean v1434 = (v1433 == null);
-									int v1435 = 0;
-									if (v1434) {
-										final java.nio.file.OpenOption[] v1437 = new java.nio.file.OpenOption[]{};
-										java.nio.file.Path v1438;
-										Exception v1439;
-										try { v1438 = java.nio.file.Files.write(v1432, v1415, v1437); v1439 = null; } catch (Exception $oroE) { v1438 = null; v1439 = $oroE; }
-										final boolean v1440 = (v1439 == null);
-										int v1441 = 0;
-										if (v1440) {
-											v1441 = 0;
+									final String v1414 = v0[2];
+									final String[] v1415 = new String[]{};
+									java.nio.file.Path v1416;
+									Exception v1417;
+									try { v1416 = java.nio.file.Path.of(v1414, v1415); v1417 = null; } catch (Exception $oroE) { v1416 = null; v1417 = $oroE; }
+									final boolean v1418 = (v1417 == null);
+									int v1419 = 0;
+									if (v1418) {
+										final java.nio.file.OpenOption[] v1421 = new java.nio.file.OpenOption[]{};
+										java.nio.file.Path v1422;
+										Exception v1423;
+										try { v1422 = java.nio.file.Files.write(v1416, v1399, v1421); v1423 = null; } catch (Exception $oroE) { v1422 = null; v1423 = $oroE; }
+										final boolean v1424 = (v1423 == null);
+										int v1425 = 0;
+										if (v1424) {
+											v1425 = 0;
 										} else {
-											v1441 = 1;
+											v1425 = 1;
 										}
-										v1435 = v1441;
+										v1419 = v1425;
 									} else {
-										v1435 = 1;
+										v1419 = 1;
 									}
-									final boolean v1449 = (v1435 == 0);
-									int v1450 = 0;
-									if (v1449) {
-										v1450 = 0;
+									final boolean v1433 = (v1419 == 0);
+									int v1434 = 0;
+									if (v1433) {
+										v1434 = 0;
 									} else {
-										v1450 = 1;
+										v1434 = 1;
 									}
-									final boolean v1456 = (v1450 == 1);
-									if (v1456) {
-										final String v1459 = v0[2];
-										final String v1461 = ("pe: cannot write ".concat(v1459));
-										final String v1463 = (v1461.concat("\n"));
-										final byte[] v1464 = (v1463.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-										final java.io.PrintStream v1465 = (java.lang.System.out);
-										final int v1466 = v1464.length;
-										v1465.write(v1464, 0, v1466);
-										v1465.flush();
+									final boolean v1440 = (v1434 == 1);
+									if (v1440) {
+										final String v1443 = v0[2];
+										final String v1445 = ("pe: cannot write ".concat(v1443));
+										final String v1447 = (v1445.concat("\n"));
+										final byte[] v1448 = (v1447.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+										final java.io.PrintStream v1449 = (java.lang.System.out);
+										final int v1450 = v1448.length;
+										v1449.write(v1448, 0, v1450);
+										v1449.flush();
 									}
 								}
 							}
@@ -1045,10 +1032,10 @@ public final class examples_pe_pe.java {
 					}
 				}
 			} else {
-				final java.io.PrintStream v1472 = (java.lang.System.out);
-				final byte[] v1473 = orotbl38a51db7872a6f8e_byte__;
-				v1472.write(v1473, 0, 26);
-				v1472.flush();
+				final java.io.PrintStream v1456 = (java.lang.System.out);
+				final byte[] v1457 = orotbl38a51db7872a6f8e_byte__;
+				v1456.write(v1457, 0, 26);
+				v1456.flush();
 			}
 		}
 		return 0;

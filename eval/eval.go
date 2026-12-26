@@ -1548,6 +1548,15 @@ func (e *ev) newBuffer(t Build, en *env) Val {
 
 // building evaluates a buffer's scope, again if a store says its elements have another shape.
 func (e *ev) building(t Build, f func() Val) (v Val) {
+	// WHAT A STORE SAID IS OF THIS BUFFER, not of the place in the source that makes it: a definition opened in two calls makes one of numbers and one of a variant's values there
+	if was, had := e.shape[t.id]; !PlantShapeOfThePlace {
+		delete(e.shape, t.id)
+		defer func() {
+			if delete(e.shape, t.id); had {
+				e.shape[t.id] = was
+			}
+		}()
+	}
 	for {
 		again := false
 		func() {
@@ -1581,6 +1590,9 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 		}
 	}
 }
+
+// PlantShapeOfThePlace keeps a buffer's shape for whatever the same place in the source makes next, as before (TestADefinitionsTableIsOfItsCallsSet).
+var PlantShapeOfThePlace bool
 
 // PlantAdoptShares takes a frozen table a name holds as the buffer's storage, no copy (cmd/build's
 // TestAResultThatIsItsParameterIsACopy).

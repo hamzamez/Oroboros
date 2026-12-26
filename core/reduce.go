@@ -656,6 +656,9 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 				switch f.Kind {
 				case "use":
 					if prev, dup := m.Uses[f.Alias]; dup && prev != f.Name {
+						if slices.ContainsFunc(dt[path], func(g Form) bool { return g.Kind == "use" && g.Alias == f.Alias && g.Name == prev }) { // both the target's
+							return nil, nil, nil, fmt.Errorf("module %s, which the program uses, binds %s to both %s and %s: in the target's file of it, give one of them a different alias, `use … as …`", path, ShowName(f.Alias), prev, f.Name)
+						}
 						return nil, nil, nil, fmt.Errorf("a target's `provides … %s { … }` binds %s to %s, "+
 							"and the module binds it to %s", path, ShowName(f.Alias), f.Name, prev)
 					}

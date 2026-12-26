@@ -81,6 +81,9 @@ func (tg *Target) imported(mod, a string) (paths []string) {
 		for _, f := range tg.Defs[m] {
 			if f.Kind == "use" && f.Alias == a && !slices.Contains(paths, f.Name) {
 				paths = append(paths, f.Name)
+				if !PlantTwiceInOneScopeRefusesAll {
+					break // two of one scope are that module's own fault, told where a program uses it (core's gluing), and not of every program beside it
+				}
 			}
 		}
 		if PlantUseIsItsModulesOwn {
@@ -89,6 +92,9 @@ func (tg *Target) imported(mod, a string) (paths []string) {
 	}
 	return paths
 }
+
+// PlantTwiceInOneScopeRefusesAll refuses every program of a folder for one module's alias of two paths, as before (TestAnAliasOfTwoModulesIsItsModulesFault).
+var PlantTwiceInOneScopeRefusesAll bool
 
 // imports has mod import what its scopes give the alias a, kept as refused where that is two paths.
 func (tg *Target) imports(mod, a string, paths []string) {

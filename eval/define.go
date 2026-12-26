@@ -502,6 +502,7 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		each(0, whole, sig.Result)
 	}
 	for i, p := range sig.Params { // what is left in what it was lent
+		e.lentAndHandedOn(name, p.Name, as[i])
 		if _, ok := as[i].(place); ok && holdsMany(p.Type) && e.prog.saysOf(p.Type) {
 			ty := p.Type
 			if strings.HasPrefix(ty, "map ") && !PlantLentMapUnclaimed {
@@ -589,6 +590,27 @@ func (e *ev) withLent(name string, sig *core.Sig, as []Val, r Val) Val {
 	}
 	return tup{vs: out}
 }
+
+// lentAndHandedOn refuses a definition that gives what it was lent to a call that may keep it: the storage is its caller's, who reads it after. Said here, where it is the lender's; read by the claim of its set, it was a
+// buffer with no name "used after", where nothing the program wrote uses it (the book's finding 388).
+func (e *ev) lentAndHandedOn(name, param string, v Val) {
+	p, ok := v.(place)
+	if !ok || PlantLentHandedUnnamed {
+		return
+	}
+	for _, s := range storage(e.store[p.l]) {
+		if by, handed := e.handed[s]; handed && !by.keeps {
+			e.refuse("%s is lent %s and gives it to %s, whose declaration does not say it is as it was (`ensure %s' == %s`): the host may have written it, which a parameter `inout` says (ADR 0261)", core.ShowName(name),
+				core.ShowName(param), core.ShowName(strings.SplitN(by.call, "#", 2)[0]), by.param, by.param)
+		} else if handed {
+			e.refuse("%s is lent %s, which its caller has again after it, and gives it to %s, whose declaration does not give it back (`ensure %s' ↦ _`): the host may keep it (ADR 0191). Give the call a copy",
+				core.ShowName(name), core.ShowName(param), core.ShowName(strings.SplitN(by.call, "#", 2)[0]), by.param)
+		}
+	}
+}
+
+// PlantLentHandedUnnamed leaves it to whatever reads the place next, as before (TestWhatIsLentAndHandedOnIsNamed).
+var PlantLentHandedUnnamed bool
 
 // PlantHandedNotGiven claims a header's results of the body's value alone (TestWhatIsHandedBackIsOfItsSet).
 var PlantHandedNotGiven bool

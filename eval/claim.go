@@ -142,9 +142,16 @@ func (e *ev) intoSet(v Val, ty, def, param string) Val {
 	switch w := e.read(v).(type) {
 	case tab, rule, graph, seg, mapv, mapLit:
 		e.tableIn(w, ty, def, param)
+	case dyn: // a row, read out of a table of tables: a table all the same, whose elements are owed as any's
+		if core.ArrayElem(e.prog.denotes(ty)) != "" && !PlantRowUnasked {
+			e.tableIn(e.tableLike(w), ty, def, param)
+		}
 	}
 	return out
 }
+
+// PlantRowUnasked asks nothing of a row read out of a table of tables, as before (TestARowIsInItsSet).
+var PlantRowUnasked bool
 
 // lentIn owes what a cell holds when it is lent to a parameter of set ty, `x ∈ S inout`: the parameter is the caller's place, whose every value is in S, the first with those the body
 // leaves (owesOwn). Nothing had asked it of the first: `fn bump(x ∈ 0..5 inout) (0..5) { x }` given a cell of 500 answered 500 (claimends-2026-12-25). PlantCellLentUnclaimed.

@@ -1407,7 +1407,8 @@ func (a *dfacts) obligations(c *realized) []string {
 		}
 		return bad
 	}
-	if m := maxOf(c.r.onto); c.r.onto != core.GridF64 && !t.between(m) {
+	if m := maxOf(c.r.onto); !t.between(m) && a.roundsInside(c) {
+	} else if c.r.onto != core.GridF64 && !t.between(m) {
 		bad = append(bad, fmt.Sprintf("%s may overflow %s: its term within ±(%s) is not proven (it is in %s); narrow the operands' sets, set { x ∈ %[2]s : lo <= x && x <= hi }", c.what,
 			core.ShowSet(core.FloatType(c.r.onto, nil, nil)), showMax(c.r.onto), t))
 	} else if !t.between(rvF64) {
@@ -1417,6 +1418,71 @@ func (a *dfacts) obligations(c *realized) []string {
 	}
 	return bad
 }
+
+// roundsInside decides on ℚ what the term's double ends cannot say: whether it lies strictly inside ±(2^(emax+1) − 2^(emax−p)), where rounding answers a number of the format. An end past MAX is +∞ as a double, and MAX + 1
+// is no overflow, being nearer MAX than what comes after. PlantTermEndRounded.
+func (a *dfacts) roundsInside(c *realized) bool {
+	type interval struct{ lo, hi *big.Rat }
+	var walk func(t *core.Term) *interval
+	walk = func(t *core.Term) *interval {
+		if t.Kind == core.KName {
+			x := a.get(c.args[t.Name])
+			lo, hi := new(big.Rat).SetFloat64(x.lo), new(big.Rat).SetFloat64(x.hi)
+			if lo == nil || hi == nil || x.empty() {
+				return nil
+			}
+			return &interval{lo, hi}
+		}
+		x, y := walk(t.Kids[1]), walk(t.Kids[2])
+		if x == nil || y == nil {
+			return nil
+		}
+		var of func(z, x, y *big.Rat) *big.Rat
+		switch t.Kids[0].Name {
+		case "+":
+			of = (*big.Rat).Add
+		case "-":
+			of = (*big.Rat).Sub
+		case "*":
+			of = (*big.Rat).Mul
+		case core.QuoName:
+			if y.lo.Sign() <= 0 && y.hi.Sign() >= 0 {
+				return nil
+			}
+			of = (*big.Rat).Quo
+		default:
+			return nil
+		}
+		var out *interval // each is monotone in each operand, or is so on either side of 0: its ends are at the corners
+		for _, p := range []*big.Rat{x.lo, x.hi} {
+			for _, q := range []*big.Rat{y.lo, y.hi} {
+				z := of(new(big.Rat), p, q)
+				if out == nil {
+					out = &interval{z, z}
+				}
+				if z.Cmp(out.lo) < 0 {
+					out.lo = z
+				}
+				if z.Cmp(out.hi) > 0 {
+					out.hi = z
+				}
+			}
+		}
+		return out
+	}
+	t := walk(c.r.term)
+	if t == nil || PlantTermEndRounded {
+		return false
+	}
+	g := c.r.onto
+	end := new(big.Int).Lsh(big.NewInt(1), uint(g.Emax+1))
+	end.Sub(end, new(big.Int).Lsh(big.NewInt(1), uint(g.Emax-g.P)))
+	m := new(big.Rat).SetInt(end)
+	return t.hi.Cmp(m) < 0 && t.lo.Cmp(new(big.Rat).Neg(m)) > 0
+}
+
+// PlantTermEndRounded reads the term's end as the double above it alone, as before (TestTheLargestDoublePlusOneRounds).
+var PlantTermEndRounded bool
 
 func (a *dfacts) set(v V, x rv) {
 	if a.relevant(v) {

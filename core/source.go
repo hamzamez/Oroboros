@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"io/fs"
 	"math/big"
 	"os"
@@ -162,6 +163,10 @@ func SearchPath(dirs []string) Resolver {
 		if !ok {
 			return nil, false, nil
 		}
+		if part := fragmentOf(strings.TrimSuffix(file, filepath.FromSlash(path)+".oro"), path); part != "" && !PlantFileHidesFragment {
+			return nil, false, fmt.Errorf("%s is two modules: the file %s, and what a target provides of that name in %s. A path names one module (ADR 0166): rename the file, a program's own among them, or the target's part, "+
+				"`%s/host` as the library's", path, filepath.ToSlash(file), filepath.ToSlash(part), path)
+		}
 		b, err := ReadSource(file)
 		if err != nil {
 			return nil, false, err
@@ -191,24 +196,30 @@ func OnPath(dirs []string, path string) (string, bool) { return onPath(dirs, pat
 var PlantFarModuleTakes bool
 
 // saidUnder is whether a fragment in root d's package of path provides that module: `provides go clock` in d/clock/go.oro, of `clock`.
-func saidUnder(d, path string) bool {
+func saidUnder(d, path string) bool { return fragmentOf(d, path) != "" }
+
+// fragmentOf is a file under root d that provides the module path, "" where none does.
+func fragmentOf(d, path string) string {
 	pkg, _, _ := strings.Cut(path, "/")
 	if st, err := os.Stat(filepath.Join(d, pkg)); err != nil || !st.IsDir() {
-		return false
+		return ""
 	}
-	found := false
+	found := ""
 	WalkDir(filepath.Join(d, pkg), func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() || !strings.HasSuffix(p, ".oro") {
 			return nil
 		}
 		if b, err := ReadSource(p); err == nil && slices.Contains(FragmentModules(string(b)), path) {
-			found = true
+			found = p
 			return fs.SkipAll
 		}
 		return nil
 	})
 	return found
 }
+
+// PlantFileHidesFragment takes a module's file in silence where a target's part beside it provides the same module, as before (TestAPathNamesOneModule).
+var PlantFileHidesFragment bool
 
 // Root is the directory holding go.mod above dir, whose lib/ a source's imports
 // are read from, or "." where none is above it.

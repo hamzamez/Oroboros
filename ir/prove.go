@@ -3229,7 +3229,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if again {
 			SameAsked.Inc()
 		}
-		if many && !again && (x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, x.final) == presburger.Unsat) {
+		if many && !again && x.refuted(hyps, x.final) {
 			return k/2 + 1
 		}
 		// its model too: forgotten, the same facts went on to the Omega test, which makes a system's shadows whole where it has a model, 622,000 rows a question, and a claim of one line was

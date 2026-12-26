@@ -10,7 +10,7 @@ declare void @llvm.trap()
 
 define internal nonnull dereferenceable(8) align 8 ptr @"bn_fact~22930de090"() #0 {
 entry:
-  %.s6 = alloca i64
+  %.s2 = alloca i64
   %.s18 = alloca ptr
   %.s19 = alloca i64
   %.s20 = alloca ptr
@@ -18,13 +18,13 @@ entry:
   %v5 = load i64, ptr @orotbl89cef1813c0ba724_i8
   %v7 = call ptr @"lang.allocate_raw~c4024cdc85"(i64 %v5)
   store i64 %v5, ptr %v7
-  store i64 0, ptr %.s6
-  br label %.tab2
-.tab2:
-  %v9 = load i64, ptr %.s6
+  store i64 0, ptr %.s2
+  br label %.tab3
+.tab3:
+  %v9 = load i64, ptr %.s2
   %.c7 = icmp slt i64 %v9, %v5
-  br i1 %.c7, label %.tabbody3, label %.tabdone5
-.tabbody3:
+  br i1 %.c7, label %.tabbody4, label %.tabdone6
+.tabbody4:
   %.d8 = getelementptr inbounds i8, ptr @orotbl89cef1813c0ba724_i8, i64 8
   %.e9 = getelementptr inbounds i8, ptr %.d8, i64 %v9
   %.b10 = load i8, ptr %.e9
@@ -33,12 +33,12 @@ entry:
   %.e12 = getelementptr inbounds i32, ptr %.d11, i64 %v9
   %.z13 = trunc i64 %v10 to i32
   store i32 %.z13, ptr %.e12
-  br label %.tabnext4
-.tabnext4:
+  br label %.tabnext5
+.tabnext5:
   %.k14 = add nuw nsw i64 %v9, 1
-  store i64 %.k14, ptr %.s6
-  br label %.tab2
-.tabdone5:
+  store i64 %.k14, ptr %.s2
+  br label %.tab3
+.tabdone6:
   %v11 = getelementptr i8, ptr null, i64 0
   store ptr %v7, ptr %.s18
   store i64 2, ptr %.s19

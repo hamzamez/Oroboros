@@ -4,6 +4,7 @@ package gauntlet
 
 import "fmt"
 import "strconv"
+import "strings"
 
 func GenMain() {
 	v1 := make([]byte, 100)
@@ -38,70 +39,70 @@ func GenMain() {
 		v17 = v41
 		continue
 	}
-	var v60 int = 2
-	var v61 string = ""
-	for ; ; v60 = (v60 + 1) {
-		if (v60 >= len(v17)) {
+	v59 := (new(strings.Builder))
+	var v61 int = 2
+	var v60 string
+	for ; ; v61 = (v61 + 1) {
+		if (v61 >= len(v17)) {
+			v67 := (v59.String())
+			v60 = v67
 			break
 		}
-		var v73 string
-		if (int(v17[v60]) == 1) {
-			var v77 string
-			if (v60 == 2) {
-				v77 = ""
+		if (int(v17[v61]) == 1) {
+			var v79 string
+			if (v61 == 2) {
+				v79 = ""
 			} else {
-				v77 = " "
+				v79 = " "
 			}
-			v73 = ((v61 + v77) + (strconv.Itoa(v60)))
-		} else {
-			v73 = v61
+			v59.WriteString(v79)
+			v59.WriteString((strconv.Itoa(v61)))
 		}
-		v61 = v73
 		continue
 	}
-	fmt.Println(v61)
-	v89 := make([]byte, 1000000)
-	var v92 int = 0
-	v93 := v89
-	for ; ; v92 = (v92 + 1) {
-		if (v92 >= 1000000) {
+	fmt.Println(v60)
+	v91 := make([]byte, 1000000)
+	var v94 int = 0
+	v95 := v91
+	for ; ; v94 = (v94 + 1) {
+		if (v94 >= 1000000) {
 			break
 		}
-		v93[v92] = byte(1)
+		v95[v94] = byte(1)
 		continue
 	}
-	var v104 int = 2
-	v105 := v93
-	for ; ; v104 = (v104 + 1) {
-		if ((v104 * v104) >= 1000000) {
+	var v106 int = 2
+	v107 := v95
+	for ; ; v106 = (v106 + 1) {
+		if ((v106 * v106) >= 1000000) {
 			break
 		}
-		if (int(v105[v104]) == 0) {
+		if (int(v107[v106]) == 0) {
 			continue
 		}
-		var v128 int = (v104 * v104)
-		v129 := v105
+		var v130 int = (v106 * v106)
+		v131 := v107
 		for {
-			if (v128 >= 1000000) {
+			if (v130 >= 1000000) {
 				break
 			}
-			v129[v128] = byte(0)
-			v128 = (v128 + v104)
+			v131[v130] = byte(0)
+			v130 = (v130 + v106)
 			continue
 		}
-		v105 = v129
+		v107 = v131
 		continue
 	}
-	var v148 int = 2
-	var v149 int = 0
-	for ; ; v148 = (v148 + 1) {
-		if (v148 >= len(v105)) {
+	var v150 int = 2
+	var v151 int = 0
+	for ; ; v150 = (v150 + 1) {
+		if (v150 >= len(v107)) {
 			break
 		}
-		v149 = (v149 + int(v105[v148]))
+		v151 = (v151 + int(v107[v150]))
 		continue
 	}
-	fmt.Println((strconv.Itoa(v149)))
+	fmt.Println((strconv.Itoa(v151)))
 	return 
 }
 

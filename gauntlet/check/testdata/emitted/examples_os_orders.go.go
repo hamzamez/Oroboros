@@ -119,31 +119,41 @@ func GenHandler(v0 string, v1 string) slog.Handler {
 		return v45
 	}
 	v49 := func(v50 []slog.Attr) slog.Handler {
-		var v53 int = 0
-		v54 := v0
-		for ; ; v53 = (v53 + 1) {
-			if (v53 == len(v50)) {
+		v52 := (new(strings.Builder))
+		v52.WriteString(v0)
+		var v55 int = 0
+		var v54 string
+		for ; ; v55 = (v55 + 1) {
+			if (v55 == len(v50)) {
+				v61 := (v52.String())
+				v54 = v61
 				break
 			}
-			v63 := v50[v53]
-			v54 = (v54 + ((((" " + v1) + (oroGentext((v63.Key)))) + "=") + (oroGentext(((v63.Value).String())))))
+			v66 := v50[v55]
+			v69 := (v66.Key)
+			v75 := ((v66.Value).String())
+			v52.WriteString(" ")
+			v52.WriteString(v1)
+			v52.WriteString((oroGentext(v69)))
+			v52.WriteString("=")
+			v52.WriteString((oroGentext(v75)))
 			continue
 		}
-		v76 := (GenHandler(v54, v1))
-		return v76
+		v83 := (GenHandler(v54, v1))
+		return v83
 	}
-	v77 := func(v78 string) slog.Handler {
-		var v81 string
-		if ((v78 == "")) {
-			v81 = v1
+	v84 := func(v85 string) slog.Handler {
+		var v88 string
+		if ((v85 == "")) {
+			v88 = v1
 		} else {
-			v81 = ((v1 + (oroGentext(v78))) + ".")
+			v88 = ((v1 + (oroGentext(v85))) + ".")
 		}
-		v86 := (GenHandler(v0, v81))
-		return v86
+		v93 := (GenHandler(v0, v88))
+		return v93
 	}
-	v87 := (&oroGenLogSlogHandlerKept{v2, v8, v49, v77})
-	return v87
+	v94 := (&oroGenLogSlogHandlerKept{v2, v8, v49, v84})
+	return v94
 }
 
 func GenMain() {

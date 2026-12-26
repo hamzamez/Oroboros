@@ -3,6 +3,7 @@
 package gauntlet
 
 import "fmt"
+import "strings"
 
 var oroGentbl91cc7f34c694f726___byte = []byte{90, 109, 57, 33}
 var oroGentblea3e057b8ddbbcc9___byte = []byte{102, 111, 111, 98, 97, 114}
@@ -576,168 +577,177 @@ func GenMain() {
 			v666[((3 * v665) + 2)] = byte((((v997 & 3) * 64) + v1051))
 			continue
 		}
-		var v1128 int = 0
-		var v1129 string = ""
-		for ; ; v1128 = (v1128 + 1) {
-			if (v1128 >= len(v66)) {
+		v1127 := (new(strings.Builder))
+		var v1129 int = 0
+		var v1128 string
+		for ; ; v1129 = (v1129 + 1) {
+			if (v1129 >= len(v66)) {
+				v1135 := (v1127.String())
+				v1128 = v1135
 				break
 			}
-			v1129 = (v1129 + (string(rune(int(v66[v1128])))))
+			v1127.WriteString((string(rune(int(v66[v1129])))))
 			continue
 		}
-		var v1148 int = 0
-		var v1149 string = ""
-		for ; ; v1148 = (v1148 + 1) {
-			if (v1148 >= len(v664)) {
+		v1149 := (new(strings.Builder))
+		var v1151 int = 0
+		var v1150 string
+		for ; ; v1151 = (v1151 + 1) {
+			if (v1151 >= len(v664)) {
+				v1157 := (v1149.String())
+				v1150 = v1157
 				break
 			}
-			v1149 = (v1149 + (string(rune(int(v664[v1148])))))
+			v1149.WriteString((string(rune(int(v664[v1151])))))
 			continue
 		}
-		fmt.Println((((("\"" + v1129) + "\" \"") + v1149) + "\""))
+		fmt.Println((((("\"" + v1128) + "\" \"") + v1150) + "\""))
 		continue
 	}
-	v1168 := oroGentbl91cc7f34c694f726___byte
-	var n1170 int = 256
-	v1170 := make([]byte, n1170)
-	for v1171 := 0; v1171 < n1170; v1171++ {
-		var e1170 int
-		var v1181 int
-		if ((v1171 >= 97) && (v1171 <= 122)) {
-			v1181 = (v1171 - 71)
+	v1172 := oroGentbl91cc7f34c694f726___byte
+	var n1174 int = 256
+	v1174 := make([]byte, n1174)
+	for v1175 := 0; v1175 < n1174; v1175++ {
+		var e1174 int
+		var v1185 int
+		if ((v1175 >= 97) && (v1175 <= 122)) {
+			v1185 = (v1175 - 71)
 		} else {
-			var v1195 int
-			if ((v1171 >= 65) && (v1171 <= 90)) {
-				v1195 = (v1171 - 65)
+			var v1199 int
+			if ((v1175 >= 65) && (v1175 <= 90)) {
+				v1199 = (v1175 - 65)
 			} else {
-				var v1209 int
-				if ((v1171 >= 48) && (v1171 <= 57)) {
-					v1209 = (v1171 + 4)
+				var v1213 int
+				if ((v1175 >= 48) && (v1175 <= 57)) {
+					v1213 = (v1175 + 4)
 				} else {
-					var v1216 int
-					if (v1171 == 43) {
-						v1216 = 62
+					var v1220 int
+					if (v1175 == 43) {
+						v1220 = 62
 					} else {
-						v1216 = 63
+						v1220 = 63
 					}
-					v1209 = v1216
+					v1213 = v1220
 				}
-				v1195 = v1209
+				v1199 = v1213
 			}
-			v1181 = v1195
+			v1185 = v1199
 		}
-		var v1235 int
-		if ((v1181 == 63) && (!(v1171 == 47))) {
-			v1235 = 64
+		var v1239 int
+		if ((v1185 == 63) && (!(v1175 == 47))) {
+			v1239 = 64
 		} else {
-			var v1248 int
-			if ((v1171 >= 97) && (v1171 <= 122)) {
-				v1248 = (v1171 - 71)
+			var v1252 int
+			if ((v1175 >= 97) && (v1175 <= 122)) {
+				v1252 = (v1175 - 71)
 			} else {
-				var v1262 int
-				if ((v1171 >= 65) && (v1171 <= 90)) {
-					v1262 = (v1171 - 65)
+				var v1266 int
+				if ((v1175 >= 65) && (v1175 <= 90)) {
+					v1266 = (v1175 - 65)
 				} else {
-					var v1276 int
-					if ((v1171 >= 48) && (v1171 <= 57)) {
-						v1276 = (v1171 + 4)
+					var v1280 int
+					if ((v1175 >= 48) && (v1175 <= 57)) {
+						v1280 = (v1175 + 4)
 					} else {
-						var v1283 int
-						if (v1171 == 43) {
-							v1283 = 62
+						var v1287 int
+						if (v1175 == 43) {
+							v1287 = 62
 						} else {
-							v1283 = 63
+							v1287 = 63
 						}
-						v1276 = v1283
+						v1280 = v1287
 					}
-					v1262 = v1276
+					v1266 = v1280
 				}
-				v1248 = v1262
+				v1252 = v1266
 			}
-			v1235 = v1248
+			v1239 = v1252
 		}
-		e1170 = v1235
-		v1170[v1171] = byte(e1170)
+		e1174 = v1239
+		v1174[v1175] = byte(e1174)
 	}
-	var v1292 int
-	if (int(v1168[3]) == 61) {
-		var v1298 int
-		if (int(v1168[2]) == 61) {
-			v1298 = 2
+	var v1296 int
+	if (int(v1172[3]) == 61) {
+		var v1302 int
+		if (int(v1172[2]) == 61) {
+			v1302 = 2
 		} else {
-			v1298 = 1
+			v1302 = 1
 		}
-		v1292 = v1298
+		v1296 = v1302
 	} else {
-		v1292 = 0
+		v1296 = 0
 	}
-	var v1307 int = 0
-	var v1306 int
-	for ; ; v1307 = (v1307 + 1) {
-		if (v1307 >= (4 - v1292)) {
-			v1306 = v1307
+	var v1311 int = 0
+	var v1310 int
+	for ; ; v1311 = (v1311 + 1) {
+		if (v1311 >= (4 - v1296)) {
+			v1310 = v1311
 			break
 		}
-		if (int(v1170[int(v1168[v1307])]) == 64) {
-			v1306 = -1
+		if (int(v1174[int(v1172[v1311])]) == 64) {
+			v1310 = -1
 			break
 		}
 		continue
 	}
-	var v1326 []byte
-	if (v1306 < 0) {
-		v1326 = nil
+	var v1330 []byte
+	if (v1310 < 0) {
+		v1330 = nil
 	} else {
-		v1332 := (v1306 >> 2)
-		v1337 := make([]byte, ((v1306 * 3) >> 2))
-		var v1340 int = 0
-		v1341 := v1337
-		var v1339 []byte
-		for ; ; v1340 = (v1340 + 1) {
-			if (v1340 >= v1332) {
-				var v1359 []byte
-				if ((v1306 - (4 * v1332)) >= 2) {
-					v1374 := (int(v1170[int(v1168[((4 * v1332) + 1)])]) & 63)
-					v1341[(3 * v1332)] = byte((((int(v1170[int(v1168[(4 * v1332)])]) & 63) * 4) + (v1374 >> 4)))
-					var v1388 []byte
-					if ((v1306 - (4 * v1332)) >= 3) {
-						v1341[((3 * v1332) + 1)] = byte((((v1374 & 15) * 16) + ((int(v1170[int(v1168[((4 * v1332) + 2)])]) & 63) >> 2)))
-						v1388 = v1341
+		v1336 := (v1310 >> 2)
+		v1341 := make([]byte, ((v1310 * 3) >> 2))
+		var v1344 int = 0
+		v1345 := v1341
+		var v1343 []byte
+		for ; ; v1344 = (v1344 + 1) {
+			if (v1344 >= v1336) {
+				var v1363 []byte
+				if ((v1310 - (4 * v1336)) >= 2) {
+					v1378 := (int(v1174[int(v1172[((4 * v1336) + 1)])]) & 63)
+					v1345[(3 * v1336)] = byte((((int(v1174[int(v1172[(4 * v1336)])]) & 63) * 4) + (v1378 >> 4)))
+					var v1392 []byte
+					if ((v1310 - (4 * v1336)) >= 3) {
+						v1345[((3 * v1336) + 1)] = byte((((v1378 & 15) * 16) + ((int(v1174[int(v1172[((4 * v1336) + 2)])]) & 63) >> 2)))
+						v1392 = v1345
 					} else {
-						v1388 = v1341
+						v1392 = v1345
 					}
-					v1359 = v1388
+					v1363 = v1392
 				} else {
-					v1359 = v1341
+					v1363 = v1345
 				}
-				v1339 = v1359
+				v1343 = v1363
 				break
 			}
-			v1427 := (int(v1170[int(v1168[((4 * v1340) + 1)])]) & 63)
-			v1435 := (int(v1170[int(v1168[((4 * v1340) + 2)])]) & 63)
-			v1341[(3 * v1340)] = byte((((int(v1170[int(v1168[(4 * v1340)])]) & 63) * 4) + (v1427 >> 4)))
-			v1341[((3 * v1340) + 1)] = byte((((v1427 & 15) * 16) + (v1435 >> 2)))
-			v1341[((3 * v1340) + 2)] = byte((((v1435 & 3) * 64) + (int(v1170[int(v1168[((4 * v1340) + 3)])]) & 63)))
+			v1431 := (int(v1174[int(v1172[((4 * v1344) + 1)])]) & 63)
+			v1439 := (int(v1174[int(v1172[((4 * v1344) + 2)])]) & 63)
+			v1345[(3 * v1344)] = byte((((int(v1174[int(v1172[(4 * v1344)])]) & 63) * 4) + (v1431 >> 4)))
+			v1345[((3 * v1344) + 1)] = byte((((v1431 & 15) * 16) + (v1439 >> 2)))
+			v1345[((3 * v1344) + 2)] = byte((((v1439 & 3) * 64) + (int(v1174[int(v1172[((4 * v1344) + 3)])]) & 63)))
 			continue
 		}
-		v1326 = v1339
+		v1330 = v1343
 	}
-	var v1480 string
-	if (v1306 >= 0) {
-		var v1485 int = 0
-		var v1486 string = ""
-		for ; ; v1485 = (v1485 + 1) {
-			if (v1485 >= len(v1326)) {
+	var v1484 string
+	if (v1310 >= 0) {
+		v1488 := (new(strings.Builder))
+		var v1490 int = 0
+		var v1489 string
+		for ; ; v1490 = (v1490 + 1) {
+			if (v1490 >= len(v1330)) {
+				v1496 := (v1488.String())
+				v1489 = v1496
 				break
 			}
-			v1486 = (v1486 + (string(rune(int(v1326[v1485])))))
+			v1488.WriteString((string(rune(int(v1330[v1490])))))
 			continue
 		}
-		v1480 = v1486
+		v1484 = v1489
 	} else {
-		v1480 = "no encoding"
+		v1484 = "no encoding"
 	}
-	fmt.Println(v1480)
+	fmt.Println(v1484)
 	return 
 }
 

@@ -201,11 +201,11 @@ entry:
 
 define i64 @gen_run(i64 range(i64 0, 101) %v0) #0 {
 entry:
-  %.s6 = alloca i64
-  %.s19 = alloca i64
-  %.s32 = alloca i64
+  %.s2 = alloca i64
+  %.s15 = alloca i64
+  %.s28 = alloca i64
   %.s39 = alloca i64
-  %.s50 = alloca i64
+  %.s46 = alloca i64
   %.s63 = alloca i64
   %.s67 = alloca i1
   %.s77 = alloca i64
@@ -299,55 +299,55 @@ entry:
   %.s710 = alloca i64
   %v3 = call ptr @"lang.allocate_raw~5dd9d094f7"(i64 8)
   store i64 3, ptr %v3
-  store i64 0, ptr %.s6
-  br label %.tab2
-.tab2:
-  %v5 = load i64, ptr %.s6
+  store i64 0, ptr %.s2
+  br label %.tab3
+.tab3:
+  %v5 = load i64, ptr %.s2
   %.c7 = icmp slt i64 %v5, 3
-  br i1 %.c7, label %.tabbody3, label %.tabdone5
-.tabbody3:
+  br i1 %.c7, label %.tabbody4, label %.tabdone6
+.tabbody4:
   %v7 = add nuw nsw i64 9000000000000, %v0
   %v8 = add nuw nsw i64 %v7, %v5
   %v9 = call ptr @"cube~729bf11020"(i64 %v8)
   %.d11 = getelementptr inbounds i8, ptr %v3, i64 8
   %.e12 = getelementptr inbounds ptr, ptr %.d11, i64 %v5
   store ptr %v9, ptr %.e12
-  br label %.tabnext4
-.tabnext4:
+  br label %.tabnext5
+.tabnext5:
   %.k13 = add nuw nsw i64 %v5, 1
-  store i64 %.k13, ptr %.s6
-  br label %.tab2
-.tabdone5:
+  store i64 %.k13, ptr %.s2
+  br label %.tab3
+.tabdone6:
   %v12 = call ptr @"lang.allocate_raw~5dd9d094f7"(i64 8)
   store i64 3, ptr %v12
-  store i64 0, ptr %.s19
-  br label %.tab15
-.tab15:
-  %v14 = load i64, ptr %.s19
+  store i64 0, ptr %.s15
+  br label %.tab16
+.tab16:
+  %v14 = load i64, ptr %.s15
   %.c20 = icmp slt i64 %v14, 3
-  br i1 %.c20, label %.tabbody16, label %.tabdone18
-.tabbody16:
+  br i1 %.c20, label %.tabbody17, label %.tabdone19
+.tabbody17:
   %v16 = add nuw nsw i64 9000000000000, %v0
   %v17 = add nuw nsw i64 %v16, %v14
   %v18 = call ptr @"cube~729bf11020"(i64 %v17)
   %.d24 = getelementptr inbounds i8, ptr %v12, i64 8
   %.e25 = getelementptr inbounds ptr, ptr %.d24, i64 %v14
   store ptr %v18, ptr %.e25
-  br label %.tabnext17
-.tabnext17:
+  br label %.tabnext18
+.tabnext18:
   %.k26 = add nuw nsw i64 %v14, 1
-  store i64 %.k26, ptr %.s19
-  br label %.tab15
-.tabdone18:
+  store i64 %.k26, ptr %.s15
+  br label %.tab16
+.tabdone19:
   %v21 = call ptr @"lang.allocate_raw~5dd9d094f7"(i64 8)
   store i64 3, ptr %v21
-  store i64 0, ptr %.s32
-  br label %.tab28
-.tab28:
-  %v23 = load i64, ptr %.s32
+  store i64 0, ptr %.s28
+  br label %.tab29
+.tab29:
+  %v23 = load i64, ptr %.s28
   %.c33 = icmp slt i64 %v23, 3
-  br i1 %.c33, label %.tabbody29, label %.tabdone31
-.tabbody29:
+  br i1 %.c33, label %.tabbody30, label %.tabdone32
+.tabbody30:
   %v25 = add nuw nsw i64 9000000000000, %v0
   %v27 = icmp eq i64 %v23, 2
   br i1 %v27, label %.then36, label %.else37
@@ -364,32 +364,32 @@ entry:
   %.d42 = getelementptr inbounds i8, ptr %v21, i64 8
   %.e43 = getelementptr inbounds ptr, ptr %.d42, i64 %v23
   store ptr %v33, ptr %.e43
-  br label %.tabnext30
-.tabnext30:
+  br label %.tabnext31
+.tabnext31:
   %.k44 = add nuw nsw i64 %v23, 1
-  store i64 %.k44, ptr %.s32
-  br label %.tab28
-.tabdone31:
+  store i64 %.k44, ptr %.s28
+  br label %.tab29
+.tabdone32:
   %v36 = call ptr @"lang.allocate_raw~5dd9d094f7"(i64 1)
   store i64 3, ptr %v36
-  store i64 0, ptr %.s50
-  br label %.tab46
-.tab46:
-  %v38 = load i64, ptr %.s50
+  store i64 0, ptr %.s46
+  br label %.tab47
+.tab47:
+  %v38 = load i64, ptr %.s46
   %.c51 = icmp slt i64 %v38, 3
-  br i1 %.c51, label %.tabbody47, label %.tabdone49
-.tabbody47:
+  br i1 %.c51, label %.tabbody48, label %.tabdone50
+.tabbody48:
   %v39 = add nuw nsw i64 %v0, %v38
   %.d53 = getelementptr inbounds i8, ptr %v36, i64 8
   %.e54 = getelementptr inbounds i8, ptr %.d53, i64 %v38
   %.z55 = trunc i64 %v39 to i8
   store i8 %.z55, ptr %.e54
-  br label %.tabnext48
-.tabnext48:
+  br label %.tabnext49
+.tabnext49:
   %.k56 = add nuw nsw i64 %v38, 1
-  store i64 %.k56, ptr %.s50
-  br label %.tab46
-.tabdone49:
+  store i64 %.k56, ptr %.s46
+  br label %.tab47
+.tabdone50:
   %v40 = load i64, ptr %v3
   %v41 = load i64, ptr %v12
   %v42 = icmp eq i64 %v40, %v41

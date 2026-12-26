@@ -4,6 +4,7 @@ package gauntlet
 
 import "fmt"
 import "strconv"
+import "strings"
 
 func GenMain() {
 	var n1 int = 20
@@ -13,233 +14,249 @@ func GenMain() {
 		e1 = ((v2 * 389) % 1000)
 		v1[v2] = uint16(e1)
 	}
-	var v10 int = 0
-	var v11 string = ""
-	for ; ; v10 = (v10 + 1) {
-		if (v10 >= 20) {
+	v9 := (new(strings.Builder))
+	var v11 int = 0
+	var v10 string
+	for ; ; v11 = (v11 + 1) {
+		if (v11 >= 20) {
+			v16 := (v9.String())
+			v10 = v16
 			break
 		}
-		var v20 string
-		if (v10 == 0) {
-			v20 = ""
+		var v22 string
+		if (v11 == 0) {
+			v22 = ""
 		} else {
-			v20 = " "
+			v22 = " "
 		}
-		v11 = ((v11 + v20) + (strconv.Itoa(int(v1[v10]))))
+		v9.WriteString(v22)
+		v9.WriteString((strconv.Itoa(int(v1[v11]))))
 		continue
 	}
-	fmt.Println(v11)
-	var n32 int = 20
-	v32 := make([]byte, n32)
-	for v33 := 0; v33 < n32; v33++ {
-		var e32 int
-		e32 = (int(v1[v33]) % 10)
-		v32[v33] = byte(e32)
+	fmt.Println(v10)
+	var n34 int = 20
+	v34 := make([]byte, n34)
+	for v35 := 0; v35 < n34; v35++ {
+		var e34 int
+		e34 = (int(v1[v35]) % 10)
+		v34[v35] = byte(e34)
 	}
-	v38 := make([]uint16, 20)
-	var v42 int = 0
-	var v43 int = 0
-	v44 := v38
-	for ; ; v42 = (v42 + 1) {
-		if (v42 > 9) {
+	v40 := make([]uint16, 20)
+	var v44 int = 0
+	var v45 int = 0
+	v46 := v40
+	for ; ; v44 = (v44 + 1) {
+		if (v44 > 9) {
 			break
 		}
-		var v59 int = 0
-		var v60 int = v43
-		v61 := v44
-		for ; ; v59 = (v59 + 1) {
-			if (v59 >= 20) {
+		var v61 int = 0
+		var v62 int = v45
+		v63 := v46
+		for ; ; v61 = (v61 + 1) {
+			if (v61 >= 20) {
 				break
 			}
-			if (int(v32[v59]) == v42) {
-				v61[v60] = uint16(int(v1[v59]))
-				v60 = (v60 + 1)
+			if (int(v34[v61]) == v44) {
+				v63[v62] = uint16(int(v1[v61]))
+				v62 = (v62 + 1)
 				continue
 			}
 			continue
 		}
-		v43, v44 = v60, v61
+		v45, v46 = v62, v63
 		continue
 	}
-	var v95 int = 0
-	var v96 string = ""
-	for ; ; v95 = (v95 + 1) {
-		if (v95 >= len(v44)) {
+	v96 := (new(strings.Builder))
+	var v98 int = 0
+	var v97 string
+	for ; ; v98 = (v98 + 1) {
+		if (v98 >= len(v46)) {
+			v104 := (v96.String())
+			v97 = v104
 			break
 		}
-		var v107 string
-		if (v95 == 0) {
-			v107 = ""
+		var v111 string
+		if (v98 == 0) {
+			v111 = ""
 		} else {
-			v107 = " "
+			v111 = " "
 		}
-		v96 = ((v96 + v107) + (strconv.Itoa(int(v44[v95]))))
+		v96.WriteString(v111)
+		v96.WriteString((strconv.Itoa(int(v46[v98]))))
 		continue
 	}
-	fmt.Println(v96)
-	v118 := len(v44)
-	var n119 int = v118
-	v119 := make([]byte, n119)
-	for v120 := 0; v120 < n119; v120++ {
-		var e119 int
-		e119 = ((int(v44[v120]) / 10) % 10)
-		v119[v120] = byte(e119)
+	fmt.Println(v97)
+	v122 := len(v46)
+	var n123 int = v122
+	v123 := make([]byte, n123)
+	for v124 := 0; v124 < n123; v124++ {
+		var e123 int
+		e123 = ((int(v46[v124]) / 10) % 10)
+		v123[v124] = byte(e123)
 	}
-	v126 := make([]uint16, v118)
-	var v130 int = 0
-	var v131 int = 0
-	v132 := v126
-	for ; ; v130 = (v130 + 1) {
-		if (v130 > 9) {
+	v130 := make([]uint16, v122)
+	var v134 int = 0
+	var v135 int = 0
+	v136 := v130
+	for ; ; v134 = (v134 + 1) {
+		if (v134 > 9) {
 			break
 		}
-		var v146 int = 0
-		var v147 int = v131
-		v148 := v132
-		for ; ; v146 = (v146 + 1) {
-			if (v146 >= v118) {
+		var v150 int = 0
+		var v151 int = v135
+		v152 := v136
+		for ; ; v150 = (v150 + 1) {
+			if (v150 >= v122) {
 				break
 			}
-			if (int(v119[v146]) == v130) {
-				v148[v147] = uint16(int(v44[v146]))
-				v147 = (v147 + 1)
+			if (int(v123[v150]) == v134) {
+				v152[v151] = uint16(int(v46[v150]))
+				v151 = (v151 + 1)
 				continue
 			}
 			continue
 		}
-		v131, v132 = v147, v148
+		v135, v136 = v151, v152
 		continue
 	}
-	var v181 int = 0
-	var v182 string = ""
-	for ; ; v181 = (v181 + 1) {
-		if (v181 >= len(v132)) {
+	v184 := (new(strings.Builder))
+	var v186 int = 0
+	var v185 string
+	for ; ; v186 = (v186 + 1) {
+		if (v186 >= len(v136)) {
+			v192 := (v184.String())
+			v185 = v192
 			break
 		}
-		var v193 string
-		if (v181 == 0) {
-			v193 = ""
+		var v199 string
+		if (v186 == 0) {
+			v199 = ""
 		} else {
-			v193 = " "
+			v199 = " "
 		}
-		v182 = ((v182 + v193) + (strconv.Itoa(int(v132[v181]))))
+		v184.WriteString(v199)
+		v184.WriteString((strconv.Itoa(int(v136[v186]))))
 		continue
 	}
-	fmt.Println(v182)
-	var n205 int = 20
-	v205 := make([]byte, n205)
-	for v206 := 0; v206 < n205; v206++ {
-		var e205 int
-		e205 = (int(v1[v206]) % 10)
-		v205[v206] = byte(e205)
+	fmt.Println(v185)
+	var n211 int = 20
+	v211 := make([]byte, n211)
+	for v212 := 0; v212 < n211; v212++ {
+		var e211 int
+		e211 = (int(v1[v212]) % 10)
+		v211[v212] = byte(e211)
 	}
-	v211 := make([]uint16, 20)
-	var v215 int = 0
-	var v216 int = 0
-	v217 := v211
-	for ; ; v215 = (v215 + 1) {
-		if (v215 > 9) {
+	v217 := make([]uint16, 20)
+	var v221 int = 0
+	var v222 int = 0
+	v223 := v217
+	for ; ; v221 = (v221 + 1) {
+		if (v221 > 9) {
 			break
 		}
-		var v232 int = 0
-		var v233 int = v216
-		v234 := v217
-		for ; ; v232 = (v232 + 1) {
-			if (v232 >= 20) {
+		var v238 int = 0
+		var v239 int = v222
+		v240 := v223
+		for ; ; v238 = (v238 + 1) {
+			if (v238 >= 20) {
 				break
 			}
-			if (int(v205[v232]) == v215) {
-				v234[v233] = uint16(int(v1[v232]))
-				v233 = (v233 + 1)
+			if (int(v211[v238]) == v221) {
+				v240[v239] = uint16(int(v1[v238]))
+				v239 = (v239 + 1)
 				continue
 			}
 			continue
 		}
-		v216, v217 = v233, v234
+		v222, v223 = v239, v240
 		continue
 	}
-	v265 := len(v217)
-	var n266 int = v265
-	v266 := make([]byte, n266)
-	for v267 := 0; v267 < n266; v267++ {
-		var e266 int
-		e266 = ((int(v217[v267]) / 10) % 10)
-		v266[v267] = byte(e266)
+	v271 := len(v223)
+	var n272 int = v271
+	v272 := make([]byte, n272)
+	for v273 := 0; v273 < n272; v273++ {
+		var e272 int
+		e272 = ((int(v223[v273]) / 10) % 10)
+		v272[v273] = byte(e272)
 	}
-	v273 := make([]uint16, v265)
-	var v277 int = 0
-	var v278 int = 0
-	v279 := v273
-	for ; ; v277 = (v277 + 1) {
-		if (v277 > 9) {
+	v279 := make([]uint16, v271)
+	var v283 int = 0
+	var v284 int = 0
+	v285 := v279
+	for ; ; v283 = (v283 + 1) {
+		if (v283 > 9) {
 			break
 		}
-		var v293 int = 0
-		var v294 int = v278
-		v295 := v279
-		for ; ; v293 = (v293 + 1) {
-			if (v293 >= v265) {
+		var v299 int = 0
+		var v300 int = v284
+		v301 := v285
+		for ; ; v299 = (v299 + 1) {
+			if (v299 >= v271) {
 				break
 			}
-			if (int(v266[v293]) == v277) {
-				v295[v294] = uint16(int(v217[v293]))
-				v294 = (v294 + 1)
+			if (int(v272[v299]) == v283) {
+				v301[v300] = uint16(int(v223[v299]))
+				v300 = (v300 + 1)
 				continue
 			}
 			continue
 		}
-		v278, v279 = v294, v295
+		v284, v285 = v300, v301
 		continue
 	}
-	v325 := len(v279)
-	var n326 int = v325
-	v326 := make([]byte, n326)
-	for v327 := 0; v327 < n326; v327++ {
-		var e326 int
-		e326 = (int(v279[v327]) / 100)
-		v326[v327] = byte(e326)
+	v331 := len(v285)
+	var n332 int = v331
+	v332 := make([]byte, n332)
+	for v333 := 0; v333 < n332; v333++ {
+		var e332 int
+		e332 = (int(v285[v333]) / 100)
+		v332[v333] = byte(e332)
 	}
-	v331 := make([]uint16, v325)
-	var v335 int = 0
-	var v336 int = 0
-	v337 := v331
-	for ; ; v335 = (v335 + 1) {
-		if (v335 > 9) {
+	v337 := make([]uint16, v331)
+	var v341 int = 0
+	var v342 int = 0
+	v343 := v337
+	for ; ; v341 = (v341 + 1) {
+		if (v341 > 9) {
 			break
 		}
-		var v351 int = 0
-		var v352 int = v336
-		v353 := v337
-		for ; ; v351 = (v351 + 1) {
-			if (v351 >= v325) {
+		var v357 int = 0
+		var v358 int = v342
+		v359 := v343
+		for ; ; v357 = (v357 + 1) {
+			if (v357 >= v331) {
 				break
 			}
-			if (int(v326[v351]) == v335) {
-				v353[v352] = uint16(int(v279[v351]))
-				v352 = (v352 + 1)
+			if (int(v332[v357]) == v341) {
+				v359[v358] = uint16(int(v285[v357]))
+				v358 = (v358 + 1)
 				continue
 			}
 			continue
 		}
-		v336, v337 = v352, v353
+		v342, v343 = v358, v359
 		continue
 	}
-	var v386 int = 0
-	var v387 string = ""
-	for ; ; v386 = (v386 + 1) {
-		if (v386 >= len(v337)) {
+	v391 := (new(strings.Builder))
+	var v393 int = 0
+	var v392 string
+	for ; ; v393 = (v393 + 1) {
+		if (v393 >= len(v343)) {
+			v399 := (v391.String())
+			v392 = v399
 			break
 		}
-		var v398 string
-		if (v386 == 0) {
-			v398 = ""
+		var v406 string
+		if (v393 == 0) {
+			v406 = ""
 		} else {
-			v398 = " "
+			v406 = " "
 		}
-		v387 = ((v387 + v398) + (strconv.Itoa(int(v337[v386]))))
+		v391.WriteString(v406)
+		v391.WriteString((strconv.Itoa(int(v343[v393]))))
 		continue
 	}
-	fmt.Println(v387)
+	fmt.Println(v392)
 	return 
 }
 

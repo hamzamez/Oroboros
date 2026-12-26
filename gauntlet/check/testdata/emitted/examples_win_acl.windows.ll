@@ -35,7 +35,7 @@ entry:
   %.s49 = alloca i1
   %.s75 = alloca i1
   %.s102 = alloca i1
-  %.s134 = alloca i64
+  %.s130 = alloca i64
   %.s146 = alloca i64
   %.s157 = alloca i64
   %.s176 = alloca ptr
@@ -227,13 +227,13 @@ entry:
 .else123:
   %v142 = call ptr @"lang.allocate_raw~94f427efa1"()
   store i64 144, ptr %v142
-  store i64 0, ptr %.s134
-  br label %.tab130
-.tab130:
-  %v144 = load i64, ptr %.s134
+  store i64 0, ptr %.s130
+  br label %.tab131
+.tab131:
+  %v144 = load i64, ptr %.s130
   %.c135 = icmp slt i64 %v144, 144
-  br i1 %.c135, label %.tabbody131, label %.tabdone133
-.tabbody131:
+  br i1 %.c135, label %.tabbody132, label %.tabdone134
+.tabbody132:
   %v146 = urem i64 %v144, 2
   %v148 = icmp eq i64 %v146, 0
   br i1 %v148, label %.then138, label %.else139
@@ -273,12 +273,12 @@ entry:
   %.e160 = getelementptr inbounds i8, ptr %.d159, i64 %v144
   %.z161 = trunc i64 %v164 to i8
   store i8 %.z161, ptr %.e160
-  br label %.tabnext132
-.tabnext132:
+  br label %.tabnext133
+.tabnext133:
   %.k162 = add nuw nsw i64 %v144, 1
-  store i64 %.k162, ptr %.s134
-  br label %.tab130
-.tabdone133:
+  store i64 %.k162, ptr %.s130
+  br label %.tab131
+.tabdone134:
   %v171 = getelementptr i8, ptr %v142, i64 0
   %v172 = getelementptr i8, ptr %v171, i64 0
   %v174 = call i64 @"win/print.write~70436a3c98"(ptr %v172, ptr %v142)

@@ -18,7 +18,9 @@ func GenValue(v0 []int8, v1 int) *big.Int {
 		if (v9 <= 0) {
 			break
 		}
-		v9, v10 = (v9 - 1), (new(big.Int).Add((new(big.Int).Mul(v10, (big.NewInt(int64(v1))))), (big.NewInt(int64(int(v0[(v9 - 1)]))))))
+		v22 := (v10.Mul(v10, (big.NewInt(int64(v1)))))
+		v27 := (v22.Add(v22, (big.NewInt(int64(int(v0[(v9 - 1)]))))))
+		v9, v10 = (v9 - 1), v27
 		continue
 	}
 	return v10

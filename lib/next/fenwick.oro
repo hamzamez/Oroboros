@@ -1,0 +1,298 @@
+// fenwick: THE FIRST k THINGS PUT TOGETHER, asked again and again while the things change.
+//
+//   use next/fenwick
+//   count = record { unit : 0, op : fn(x, y) { (x + y) mod 2^32 } }
+//   fenwick.with(1000, 2^32, count, fn(seen) {            1000 things, each `unit` at first
+//       seen.add(i, 1)          1 put with thing i
+//       n = seen.upto(k)        things 0 to k - 1 put together, here added up
+//   })
+//
+// A table answers the one in a step and the other in k; this answers both in as many steps as k has digits in base 2 that are 1, or
+// n digits in all (Peter M. Fenwick, 1994).
+//
+// THE PROGRAM SAYS WHAT PUTTING TOGETHER IS: `op` on the numbers 0..size - 1, and `unit`. A sum is one modulo size, which is the sum
+// itself while that is below size: a bound is part of what is said, so what the tree holds is known to fit. Also the greatest or
+// the least of two, the greatest common divisor, `&`, `|` and `⊕`. What each operation needs of it is asked, and no more:
+//   - `upto` needs that grouping does not matter and that unit changes nothing (Joined). Order may matter.
+//   - `add` needs that neither grouping nor order matters (Mixed): x goes in the middle of what a node has already put together.
+// So a program that gives `add` an `op` whose order matters is refused. Things i to k - 1 together are had where what is put in can be
+// taken out: of sums, upto(k) - upto(i). Of a greatest they are not.
+//
+// A loop that uses the tree says `seen.ok()` in its invariant, and there upto(k) is `seen.total(k)`, the fold of the first k one by one.
+
+// ---- the laws ---------------------------------------------------------------
+
+// The numbers 0..size - 1 and a way to put two of them together that gives one of them.
+set Closed(size) = set { m ∈ record { unit ∈ 0..size - 1, op ∈ fn(a ∈ 0..size - 1, b ∈ 0..size - 1) (0..size - 1) pure } : (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : 0 <= m.op(a, b) && m.op(a, b) < size) }
+
+// Put together one after another, however they are grouped; and unit changes nothing.
+pub set Joined(size) = set { m ∈ record { unit ∈ 0..size - 1, op ∈ fn(a ∈ 0..size - 1, b ∈ 0..size - 1) (0..size - 1) pure } : (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : 0 <= m.op(a, b) && m.op(a, b) < size) &&
+    (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : ∀ c ∈ 0..size - 1 : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) && (∀ a ∈ 0..size - 1 : m.op(m.unit, a) == a && m.op(a, m.unit) == a) }
+
+// Put together in any order, however they are grouped.
+pub set Mixed(size) = set { m ∈ record { unit ∈ 0..size - 1, op ∈ fn(a ∈ 0..size - 1, b ∈ 0..size - 1) (0..size - 1) pure } : (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : 0 <= m.op(a, b) && m.op(a, b) < size) &&
+    (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : ∀ c ∈ 0..size - 1 : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) && (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : m.op(a, b) == m.op(b, a)) }
+
+// ---- the tree ---------------------------------------------------------------
+
+// What the nodes of t say of the first k things: node k, t[k - 1], is of those from k & (k - 1) to k - 1, and the nodes before it
+// say the others.
+pub fn before(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, t ∈ Array(Int), k ∈ Nat) (Int) {
+    if k <= 0 { m.unit } else { m.op(before(m, t, k & (k - 1)), t[k - 1]) }
+}
+
+// The first k things, put together.
+pub fn upto(t ∈ Array(Int), k ∈ Nat, size ∈ Nat, m ∈ Joined(size)) (r ∈ Int)
+    where k <= len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
+    ensure r == before(m, t, k) && 0 <= r && r < size
+{
+    assert held(size, m, t, len(t))
+    assert m.op(before(m, t, k), m.unit) == before(m, t, k)
+    loop j = k, a = m.unit invariant 0 <= j && j <= k && 0 <= a && a < size && m.op(before(m, t, j), a) == before(m, t, k) {
+        j > 0 -> {
+            assert read(size, m, t, j, a)
+            again(j & (j - 1), m.op(t[j - 1], a))
+        }
+        else -> a
+    }
+}
+
+// x put with thing i.
+pub fn add(t ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ Mixed(size)) ()
+    where i < len(t) && x < size && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
+    ensure (∀ k ∈ 0..len(t) - 1 : 0 <= t'[k] && t'[k] < size) &&
+        (∀ k ∈ 0..len(t) : before(m, t', k) == (if k > i { m.op(before(m, t, k), x) } else { before(m, t, k) }))
+{
+    // what t was, and the numbers j & (j - 1): read by the proof alone, so neither is made
+    was = alloc(array { t[k] : k ∈ 0..len(t) - 1 })
+    d = alloc(array { (k + 1) & k : k ∈ 0..len(t) - 1 })
+    assert alike(m, was, t, len(t))
+    loop j = i + 1
+        invariant i < j && j & (j - 1) <= i && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size) &&
+            (∀ p ∈ 1..len(t) : t[p - 1] == (if p < j && p > i && d[p - 1] <= i { m.op(was[p - 1], x) } else { was[p - 1] }))
+    {
+        j <= len(t) -> { visit(t, was, d, i, j, x, size, m); again(j + (j - (j & (j - 1)))) }
+        else -> ()
+    }
+    assert moved(size, m, was, t, i, x, len(t))
+    ()
+}
+
+// ---- the tree of a table ----------------------------------------------------
+
+// a's first n things put together, one after another: what a tree is asked to know.
+pub fn total(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), n ∈ Nat) (Int) { if n <= 0 { m.unit } else { m.op(total(m, a, n - 1), a[n - 1]) } }
+
+// A tree whose nodes are all unit is that of a table of units.
+pub fn empty(size ∈ Nat, m ∈ Joined(size), t ∈ Array(Int), n ∈ Nat) ()
+    where n <= len(t) && (∀ k ∈ 0..len(t) - 1 : t[k] == m.unit)
+    ensure ∀ k ∈ 0..n : before(m, t, k) == m.unit && total(m, t, k) == m.unit
+{
+    if n > 0 { assert empty(size, m, t, n - 1) }
+}
+
+// b is a with x put with thing i: what add does to a tree, done to the table it is of
+pub fn put(size ∈ Nat, m ∈ Mixed(size), a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat) ()
+    where n <= len(a) && len(b) == len(a) && i < len(a) && x < size && (∀ k ∈ 0..len(a) - 1 : 0 <= a[k] && a[k] < size) &&
+        b[i] == m.op(a[i], x) && (∀ k ∈ 0..len(a) - 1 : k != i ⇒ b[k] == a[k])
+    ensure ∀ k ∈ 0..n : 0 <= total(m, a, k) && total(m, a, k) < size && total(m, b, k) == (if k > i { m.op(total(m, a, k), x) } else { total(m, a, k) })
+{
+    if n > 0 {
+        assert put(size, m, a, b, i, x, n - 1)
+        assert next(size, m, a, b, i, x, n, total(m, a, n - 1), a[n - 1])
+    }
+}
+fn next(size ∈ Nat, m ∈ Mixed(size), a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, p ∈ Nat, q ∈ Nat) ()
+    where 0 < n && n <= len(a) && len(b) == len(a) && x < size && p < size && q < size && p == total(m, a, n - 1) && q == a[n - 1] &&
+        b[n - 1] == (if n - 1 == i { m.op(q, x) } else { q }) && total(m, b, n - 1) == (if n - 1 > i { m.op(p, x) } else { p })
+    ensure 0 <= total(m, a, n) && total(m, a, n) < size && total(m, b, n) == (if n > i { m.op(total(m, a, n), x) } else { total(m, a, n) })
+{
+    assert turn(size, m, p, q, x)
+    assert longer(m, a, b, i, x, n, p, q)
+}
+fn longer(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, p ∈ Int, q ∈ Int) ()
+    where 0 < n && n <= len(a) && len(b) == len(a) && p == total(m, a, n - 1) && q == a[n - 1] &&
+        b[n - 1] == (if n - 1 == i { m.op(q, x) } else { q }) && total(m, b, n - 1) == (if n - 1 > i { m.op(p, x) } else { p }) &&
+        m.op(m.op(p, x), q) == m.op(m.op(p, q), x) && m.op(p, m.op(q, x)) == m.op(m.op(p, q), x)
+    ensure total(m, a, n) == m.op(p, q) && total(m, b, n) == (if n > i { m.op(total(m, a, n), x) } else { total(m, a, n) }) { }
+
+// whether t is the tree of the table a
+pub fn ok(m, size, t, a) {
+    len(a) == len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size) && (∀ k ∈ 0..len(a) - 1 : 0 <= a[k] && a[k] < size) &&
+        (∀ k ∈ 0..len(t) : before(m, t, k) == total(m, a, k))
+}
+
+// A tree of its own and what it is the tree of.
+pub fn with(n ∈ Nat, size ∈ Nat, m, use_it) {
+    var t := array { m.unit : _ ∈ 0..n - 1 }
+    var a := array { m.unit : _ ∈ 0..n - 1 }
+    assert empty(size, m, t, n)
+    assert empty(size, m, a, n)
+    use_it(record {
+        add : fn(i, x) { put_in(t, a, i, x, size, m) },
+        upto : fn(k) { upto(t, k, size, m) },
+        ok : fn() { len(t) == n && ok(m, size, t, a) },
+        total : fn(k) { total(m, a, k) },
+        at : fn(i) { a[i] }
+    })
+}
+fn put_in(t ∈ Array(Int) inout, a ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ Mixed(size)) ()
+    where i < len(t) && x < size && ok(m, size, t, a)
+    ensure ok(m, size, t', a') && a'[i] == m.op(a[i], x) && (∀ k ∈ 0..len(a) - 1 : k != i ⇒ a'[k] == a[k])
+{
+    old = alloc(array { a[k] : k ∈ 0..len(a) - 1 })
+    was = alloc(array { t[k] : k ∈ 0..len(t) - 1 })
+    assert alike(m, was, t, len(t))
+    assert equal(m, old, a, len(a))
+    add(t, i, x, size, m)
+    a[i] := m.op(a[i], x)
+    assert put(size, m, old, a, i, x, len(a))
+    assert both(m, was, t, old, a, i, x, len(a))
+    ()
+}
+fn both(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, was ∈ Array(Int), t ∈ Array(Int), old ∈ Array(Int), a ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat) ()
+    where (∀ k ∈ 0..n : before(m, was, k) == total(m, old, k)) &&
+        (∀ k ∈ 0..n : before(m, t, k) == (if k > i { m.op(before(m, was, k), x) } else { before(m, was, k) })) &&
+        (∀ k ∈ 0..n : total(m, a, k) == (if k > i { m.op(total(m, old, k), x) } else { total(m, old, k) }))
+    ensure ∀ k ∈ 0..n : before(m, t, k) == total(m, a, k) { }
+fn equal(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) ()
+    where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
+    ensure ∀ k ∈ 0..n : total(m, a, k) == total(m, b, k)
+{
+    if n > 0 { assert equal(m, a, b, n - 1) }
+}
+
+// ---- why it is so: the nodes that have thing i ------------------------------
+
+// Node j changed: the next that has thing i is j and its lowest digit again, and none between has it.
+fn visit(t ∈ Array(Int) inout, was ∈ Array(Int), d ∈ Array(Int), i ∈ Nat, j ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ Closed(size)) ()
+    where i < j && j <= len(t) && x < size && len(was) == len(t) && len(d) == len(t) && j & (j - 1) <= i &&
+        (∀ p ∈ 1..len(d) : d[p - 1] == p & (p - 1)) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size) &&
+        (∀ p ∈ 1..len(t) : t[p - 1] == (if p < j && p > i && d[p - 1] <= i { m.op(was[p - 1], x) } else { was[p - 1] }))
+    ensure (j + (j - (j & (j - 1)))) & (j + (j - (j & (j - 1))) - 1) <= i && j < j + (j - (j & (j - 1))) &&
+        (∀ k ∈ 0..len(t) - 1 : 0 <= t'[k] && t'[k] < size) &&
+        (∀ p ∈ 1..len(t) : t'[p - 1] == (if p < j + (j - (j & (j - 1))) && p > i && d[p - 1] <= i { m.op(was[p - 1], x) } else { was[p - 1] }))
+{
+    assert above(j)
+    assert between(j, len(t), d)
+    t[j - 1] := m.op(t[j - 1], x)
+}
+
+// one step of upto's
+fn read(size ∈ Nat, m ∈ Joined(size), t ∈ Array(Int), j ∈ Nat, a ∈ Nat) ()
+    where 0 < j && j <= len(t) && a < size && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
+    ensure m.op(before(m, t, j & (j - 1)), m.op(t[j - 1], a)) == m.op(before(m, t, j), a) && 0 <= m.op(t[j - 1], a) && m.op(t[j - 1], a) < size
+{
+    assert held(size, m, t, j)
+    assert grouped(size, m, t, j, a, before(m, t, j & (j - 1)), t[j - 1])
+}
+// (p and q name what is in the way: the prover asks nothing of them it does not need)
+fn grouped(size ∈ Nat, m ∈ Joined(size), t ∈ Array(Int), j ∈ Nat, a ∈ Nat, p ∈ Nat, q ∈ Nat) ()
+    where 0 < j && j <= len(t) && a < size && p < size && q < size && p == before(m, t, j & (j - 1)) && q == t[j - 1]
+    ensure m.op(p, m.op(q, a)) == m.op(before(m, t, j), a) && 0 <= m.op(q, a) && m.op(q, a) < size
+{
+    assert m.op(m.op(p, q), a) == m.op(p, m.op(q, a))
+}
+
+// ---- and what their change does to each answer ------------------------------
+
+fn turn(size ∈ Nat, m ∈ Mixed(size), a ∈ Nat, b ∈ Nat, x ∈ Nat) () where a < size && b < size && x < size
+    ensure m.op(m.op(a, x), b) == m.op(m.op(a, b), x) && m.op(a, m.op(b, x)) == m.op(m.op(a, b), x)
+{
+    assert m.op(m.op(a, x), b) == m.op(a, m.op(x, b))
+    assert m.op(m.op(a, b), x) == m.op(a, m.op(b, x))
+    assert m.op(x, b) == m.op(b, x)
+}
+
+// (a and b name what is in the way: the prover asks nothing of them it does not need)
+fn join(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, a ∈ Int, b ∈ Int) ()
+    where 0 < n && n <= len(t) && len(was) == len(t) && a == before(m, was, n & (n - 1)) && b == was[n - 1] &&
+        t[n - 1] == (if n > i && n & (n - 1) <= i { m.op(b, x) } else { b }) &&
+        before(m, t, n & (n - 1)) == (if n & (n - 1) > i { m.op(a, x) } else { a }) &&
+        m.op(m.op(a, x), b) == m.op(m.op(a, b), x) && m.op(a, m.op(b, x)) == m.op(m.op(a, b), x)
+    ensure before(m, t, n) == (if n > i { m.op(before(m, was, n), x) } else { before(m, was, n) }) { }
+
+fn node(size ∈ Nat, m ∈ Mixed(size), was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, a ∈ Nat, b ∈ Nat) ()
+    where 0 < n && n <= len(t) && len(was) == len(t) && a == before(m, was, n & (n - 1)) && b == was[n - 1] &&
+        a < size && b < size && x < size &&
+        t[n - 1] == (if n > i && n & (n - 1) <= i { m.op(b, x) } else { b }) &&
+        before(m, t, n & (n - 1)) == (if n & (n - 1) > i { m.op(a, x) } else { a })
+    ensure before(m, t, n) == (if n > i { m.op(before(m, was, n), x) } else { before(m, was, n) })
+{
+    assert turn(size, m, a, b, x)
+    assert join(m, was, t, i, x, n, a, b)
+}
+
+fn at(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat) ()
+    where 0 < n && (∀ k ∈ 0..n - 1 : before(m, t, k) == (if k > i { m.op(before(m, was, k), x) } else { before(m, was, k) }))
+    ensure before(m, t, n & (n - 1)) == (if n & (n - 1) > i { m.op(before(m, was, n & (n - 1)), x) } else { before(m, was, n & (n - 1)) }) { }
+
+fn moved(size ∈ Nat, m ∈ Mixed(size), was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat) ()
+    where n <= len(t) && len(was) == len(t) && x < size && (∀ k ∈ 0..len(was) - 1 : 0 <= was[k] && was[k] < size) &&
+        (∀ p ∈ 1..len(t) : t[p - 1] == (if p > i && p & (p - 1) <= i { m.op(was[p - 1], x) } else { was[p - 1] }))
+    ensure ∀ k ∈ 0..n : before(m, t, k) == (if k > i { m.op(before(m, was, k), x) } else { before(m, was, k) })
+{
+    if n > 0 {
+        assert moved(size, m, was, t, i, x, n - 1)
+        assert at(m, was, t, i, x, n)
+        assert held(size, m, was, n)
+        assert node(size, m, was, t, i, x, n, before(m, was, n & (n - 1)), was[n - 1])
+    }
+}
+
+// every answer is one of 0..size - 1
+fn held(size ∈ Nat, m ∈ Closed(size), t ∈ Array(Int), n ∈ Nat) ()
+    where n <= len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
+    ensure ∀ k ∈ 0..n : 0 <= before(m, t, k) && before(m, t, k) < size
+{
+    if n > 0 { assert held(size, m, t, n - 1) }
+}
+
+// tables whose nodes are equal say the same
+fn alike(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) ()
+    where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
+    ensure ∀ k ∈ 0..n : before(m, a, k) == before(m, b, k)
+{
+    if n > 0 { assert alike(m, a, b, n - 1) }
+}
+
+// ---- the lowest digit that is 1: j & (j - 1) is j without it, and 2j - (j & (j - 1)) is j and it again ----
+
+fn same(k ∈ Nat) () ensure k & k == k {
+    if k > 0 { assert same(k / 2); assert (k & k) / 2 == (k / 2) & (k / 2) && (k & k) % 2 == k % 2 }
+}
+fn even(k ∈ Nat) () where k > 1 && k % 2 == 0 ensure k & (k - 1) == 2 * ((k / 2) & (k / 2 - 1)) {
+    assert (k - 1) / 2 == k / 2 - 1
+    assert (k & (k - 1)) / 2 == (k / 2) & ((k - 1) / 2) && (k & (k - 1)) % 2 == 0
+}
+fn odd(k ∈ Nat) () where k % 2 == 1 ensure k & (k - 1) == k - 1 {
+    assert same(k / 2)
+    assert (k & (k - 1)) / 2 == (k / 2) & ((k - 1) / 2) && (k & (k - 1)) % 2 == 0
+}
+
+// the node after j's is of no fewer
+fn above(j ∈ Nat) () where 0 < j ensure (j + (j - (j & (j - 1)))) & (j + (j - (j & (j - 1))) - 1) <= j & (j - 1) {
+    if j % 2 == 1 { assert odd(j); assert even(j + 1) } else {
+        assert even(j)
+        assert above(j / 2)
+        assert even(j + (j - (j & (j - 1))))
+    }
+}
+
+// and those between them are of none before j
+fn skipped(j ∈ Nat, p ∈ Nat) () where 0 < j && j < p && p < j + (j - (j & (j - 1))) ensure p & (p - 1) >= j {
+    if j % 2 == 1 { assert odd(j) } else {
+        assert even(j)
+        if p % 2 == 1 { assert odd(p) } else { assert even(p); assert skipped(j / 2, p / 2) }
+    }
+}
+// (d is the numbers j & (j - 1), read so that the prover has a thing to ask it at)
+fn between(j ∈ Nat, n ∈ Nat, d ∈ Array(Int)) ()
+    where 0 < j && n <= len(d) && (∀ p ∈ 1..len(d) : d[p - 1] == p & (p - 1))
+    ensure ∀ p ∈ 1..n : j < p && p < j + (j - (j & (j - 1))) ⇒ d[p - 1] >= j
+{
+    if n > 0 {
+        assert between(j, n - 1, d)
+        if j < n && n < j + (j - (j & (j - 1))) { assert skipped(j, n) }
+    }
+}

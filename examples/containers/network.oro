@@ -1,0 +1,42 @@
+// network: THE SHORTEST ROADS THAT CONNECT EVERY TOWN, of those that may be built.
+//
+// The roads are taken shortest first, and one is built where its two towns are not connected yet (Kruskal, 1956). Whether they are is
+// lib/next/union.oro's to know. Where the roads cannot connect them all, the pieces left are counted.
+use next/union
+use sort
+use io
+
+towns = 300
+roads = 3000
+
+fn next(s) { s * 48271 mod 2147483647 }
+
+export fn main() () {
+    // roads between towns, each from[r] to to[r], long[r]
+    var from := array { 0 : _ ∈ 0..roads - 1 }
+    var to := array { 0 : _ ∈ 0..roads - 1 }
+    var long := array { 0 : _ ∈ 0..roads - 1 }
+    loop r = 0, s = 1 {
+        r < roads -> {
+            a = next(s)
+            b = next(a)
+            c = next(b)
+            from[r] := a mod towns
+            to[r] := b mod towns
+            long[r] := 1 + c mod 1000
+            again(r + 1, c)
+        }
+        else -> ()
+    }
+    shortest = sort.places(long, fn(x, y) { x - y })
+    (built, total) = union.with(towns, fn(net) {
+        loop i = 0, built = 0, total = 0 invariant 0 <= i && net.ok() {
+            i >= roads -> (built, total)
+            else -> {
+                r = shortest[i]
+                if net.join(from[r], to[r]) { again(i + 1, built + 1, total + long[r]) } else { again(i + 1, built, total) }
+            }
+        }
+    })
+    ignore(io.print_line(decimal(built) ++ " of " ++ decimal(roads) ++ " roads, " ++ decimal(total) ++ " long, leave " ++ decimal(towns - built) ++ " piece(s)"))
+}

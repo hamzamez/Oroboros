@@ -1,0 +1,7 @@
+2 workers
+wake 0 5 3
+boil 0 1 7 wake
+toast 2 1 4 wake
+milk 1 9 2
+tea 4 2 1 boil milk
+eat 4 3 10 toast tea

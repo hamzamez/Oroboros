@@ -1,0 +1,175 @@
+// heap: THE LEAST OF WHAT IS THERE, AGAIN AND AGAIN, while more is put in: a queue by rank.
+//
+//   use next/heap
+//   heap.with(100, len(jobs), fn(x, y) { jobs[x].rank - jobs[y].rank }, fn(ready) {       room for 100 of the numbers 0..len(jobs) - 1
+//       ready.push(j)          where ready.size() < 100
+//       j = ready.pop()        the least, which is then no more in it, where ready.size() > 0
+//       ready.least()          the least, looked at
+//   })
+//
+// IT HOLDS NUMBERS below an m it is given: the places of things in a table, which the order reads, as sort.places sorts by, or keys
+// that are numbers. The order is sort.by's: c(x, y) is above 0, 0 or below 0 as x comes after, beside or before y, asked only of
+// numbers below m (order.Preorder). Of two beside each other either may come first; an order that ends in `x - y` leaves none.
+// What the order reads of a number must not change while it is in the heap.
+//
+// push and pop take time as the logarithm of how many there are. least takes none. A loop that uses the heap says `ready.ok()` in
+// its invariant, and there each of them is proven to do what it says:
+//   - the first is before or beside every other (`pop`'s and `least`'s), and
+//   - what is put in is there and nothing else changed, each number as often as it was (sort.count).
+//
+// WHAT IT IS. h[0..n - 1] is a tree, the parent of k being (k - 1) / 2, with no parent after its child (J. W. J. Williams, 1964). So the
+// first is least, by the way up from any other. A tree of four children a node was measured beside it and is not here: it was
+// slower where the heap is small or the keys are the numbers, and faster only for a million numbers whose keys are elsewhere.
+use order
+use sort
+
+// Whether the first n of h are a heap in c's order, and all of it below m.
+pub fn ok(h, n, m, c) { n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : c(h[(k - 1) / 2], h[k]) <= 0) }
+
+// x put in.
+pub fn push(h ∈ Array(Nat) inout, n ∈ Nat inout, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) ()
+    where ok(h, n, m, c) && n < len(h) && x < m
+    ensure ok(h', n', m, c) && n' == n + 1 && (∀ y ∈ Int : sort.count(h', n', y) == sort.count(h, n, y) + (if y == x { 1 } else { 0 }))
+{
+    was = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    h[n] := x
+    assert sort.alike(was, h, n)
+    rise(h, n, m, c, fn(k) { (k - 1) / 2 })
+    n := n + 1
+}
+
+// The least of them, which is then no more in it.
+pub fn pop(h ∈ Array(Nat) inout, n ∈ Nat inout, m ∈ Nat, c ∈ order.Preorder(0..m - 1)) (x ∈ Nat)
+    where ok(h, n, m, c) && 0 < n
+    ensure ok(h', n', m, c) && n' == n - 1 && x == h[0] && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..n' - 1 : c(x, h'[k]) <= 0) &&
+        (∀ y ∈ Int : sort.count(h', n', y) == sort.count(h, n, y) - (if y == x { 1 } else { 0 }))
+{
+    assert least(h, n, m, c, n)
+    x = h[0]
+    swap(h, 0, n - 1, n)
+    n := n - 1
+    if n > 0 { sink(h, n, x, m, c, fn(k) { (k - 1) / 2 }) }
+    x
+}
+
+// The first of a heap is before or beside every other: j of them, by the parent of the last.
+pub fn least(h ∈ Array(Nat), n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), j ∈ Nat) ()
+    where ok(h, n, m, c) && j <= n
+    ensure ∀ k ∈ 0..j - 1 : c(h[0], h[k]) <= 0
+{
+    if j > 1 { assert least(h, n, m, c, j - 1); assert through(h, n, m, c, j - 1, (j - 2) / 2) } else if j > 0 { assert c(h[0], h[0]) == 0 }
+}
+fn through(h ∈ Array(Nat), n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), k ∈ Nat, p ∈ Nat) ()
+    where ok(h, n, m, c) && p < k && k < n && c(h[0], h[p]) <= 0 && c(h[p], h[k]) <= 0
+    ensure c(h[0], h[k]) <= 0 { }
+
+// A heap of its own, room for cap numbers below m in c's order, for as long as use_it runs.
+pub fn with(cap ∈ Nat, m ∈ Nat, c, use_it) {
+    var h := array { 0 : _ ∈ 0..cap - 1 }
+    var n := 0
+    use_it(record {
+        push : fn(x) { push(h, n, x, m, c) },
+        pop : fn() { pop(h, n, m, c) },
+        least : fn() { h[0] },
+        size : fn() { n },
+        ok : fn() { ok(h, n, m, c) && len(h) == cap && 0 <= n }
+    })
+}
+
+// ---- the tree ---------------------------------------------------------------
+
+// Each k above 0 has a parent before it, and no parent more than two children. The proofs read no more of (k - 1) / 2 than this.
+set Tree = set { up ∈ fn(k ∈ Nat) (Nat) pure : ∀ k ∈ 1.. : 2 * up(k) < k && k <= 2 * up(k) + 2 }
+
+// The last, n, brought up to its place: while it is before its parent they change places.
+fn rise(h ∈ Array(Nat) inout, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where n < len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : c(h[up(k)], h[k]) <= 0)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 1..n : c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n + 1, y) == sort.count(h, n + 1, y))
+{
+    first = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    assert sort.alike(first, h, n + 1)
+    loop i = n
+        invariant 0 <= i && i <= n && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n : k != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+            (∀ k ∈ 1..n : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0)) && (∀ y ∈ Int : sort.count(h, n + 1, y) == sort.count(first, n + 1, y))
+    {
+        i > 0 && c(h[i], h[up(i)]) < 0 -> { swap(h, up(i), i, n + 1); again(up(i)) }
+        else -> ()
+    }
+}
+
+// The first brought down to its place: while a child is before it, it and the lesser child change places.
+// (x is one before them all, and stays so)
+fn sink(h ∈ Array(Nat) inout, n ∈ Nat, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where 0 < n && n <= len(h) && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != 0 ⇒ c(h[up(k)], h[k]) <= 0)
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 0..n - 1 : c(x, h'[k]) <= 0) && (∀ k ∈ 1..n - 1 : c(h'[up(k)], h'[k]) <= 0) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+{
+    first = alloc(array { h[k] : k ∈ 0..len(h) - 1 })
+    assert sort.alike(first, h, n)
+    loop i = 0
+        invariant 0 <= i && i < n && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+            (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0)) && (∀ y ∈ Int : sort.count(h, n, y) == sort.count(first, n, y))
+    {
+        2 * i + 1 < n -> {
+            j = child(h, i, n, m, c, up)
+            if c(h[j], h[i]) < 0 { down(h, i, j, n, x, m, c, up); again(j) } else { rests(h, i, n, m, c, up) }
+        }
+        else -> { rests(h, i, n, m, c, up) }
+    }
+}
+
+// one step of sink's
+fn down(h ∈ Array(Nat) inout, i ∈ Nat, j ∈ Nat, n ∈ Nat, x ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where i < j && j < n && n <= len(h) && x < m && (∀ k ∈ 0..n - 1 : c(x, h[k]) <= 0) && up(j) == i && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && c(h[j], h[i]) < 0 &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[j], h[k]) <= 0) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ (i > 0 ⇒ c(h[up(i)], h[k]) <= 0))
+    ensure (∀ k ∈ 0..len(h) - 1 : h'[k] < m) && (∀ k ∈ 0..n - 1 : c(x, h'[k]) <= 0) && (∀ k ∈ 1..n - 1 : up(k) != j ⇒ c(h'[up(k)], h'[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == j ⇒ (j > 0 ⇒ c(h'[up(j)], h'[k]) <= 0)) && (∀ y ∈ Int : sort.count(h', n, y) == sort.count(h, n, y))
+{
+    swap(h, i, j, n)
+}
+
+// where it stops: nothing below i is before it
+fn rests(h ∈ Array(Nat), i ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) ()
+    where i < n && n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m) && (∀ k ∈ 1..n - 1 : up(k) != i ⇒ c(h[up(k)], h[k]) <= 0) &&
+        (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[i], h[k]) <= 0)
+    ensure ∀ k ∈ 1..n - 1 : c(h[up(k)], h[k]) <= 0 { }
+
+// the child of i that is before the other or beside it
+fn child(h ∈ Array(Nat), i ∈ Nat, n ∈ Nat, m ∈ Nat, c ∈ order.Preorder(0..m - 1), up ∈ Tree) (j ∈ Nat)
+    where 2 * i + 1 < n && n <= len(h) && (∀ k ∈ 0..len(h) - 1 : h[k] < m)
+    ensure i < j && j < n && up(j) == i && (∀ k ∈ 1..n - 1 : up(k) == i ⇒ c(h[j], h[k]) <= 0)
+{
+    a = 2 * i + 1
+    if a + 1 < n && c(h[a + 1], h[a]) < 0 { a + 1 } else { a }
+}
+
+// ---- the same numbers in another order --------------------------------------
+
+// b is a but at i: one x more where b[i] is x, one fewer where a[i] was
+fn changed(a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, n ∈ Nat) ()
+    where i < n && n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : k != i ⇒ a[k] == b[k])
+    ensure ∀ x ∈ Int : sort.count(b, n, x) + (if a[i] == x { 1 } else { 0 }) == sort.count(a, n, x) + (if b[i] == x { 1 } else { 0 })
+{
+    if n - 1 > i { assert changed(a, b, i, n - 1) } else { assert sort.alike(a, b, n - 1) }
+}
+
+// b is a with the elements at i and j in each other's places: each x as often
+fn exchanged(a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, j ∈ Nat, n ∈ Nat) ()
+    where i <= j && j < n && n <= len(a) && n <= len(b) && b[i] == a[j] && b[j] == a[i] && (∀ k ∈ 0..n - 1 : k != i && k != j ⇒ a[k] == b[k])
+    ensure ∀ x ∈ Int : sort.count(b, n, x) == sort.count(a, n, x)
+{
+    if n - 1 > j { assert exchanged(a, b, i, j, n - 1) } else if i < j { assert changed(a, b, i, n - 1) } else { assert sort.alike(a, b, n) }
+}
+
+fn swap(a ∈ Array(Nat) inout, i ∈ Nat, j ∈ Nat, n ∈ Nat) () where i <= j && j < n && n <= len(a)
+    ensure (∀ x ∈ Int : sort.count(a', n, x) == sort.count(a, n, x)) && a'[i] == a[j] && a'[j] == a[i] &&
+        (∀ k ∈ 0..len(a) - 1 : k != i && k != j ⇒ a'[k] == a[k])
+{
+    was = alloc(array { a[k] : k ∈ 0..len(a) - 1 })
+    assert sort.alike(was, a, n)
+    x = a[i]
+    a[i] := a[j]
+    a[j] := x
+    assert exchanged(was, a, i, j, n)
+    ()
+}

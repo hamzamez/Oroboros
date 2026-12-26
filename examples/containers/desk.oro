@@ -1,0 +1,40 @@
+// desk: ONE DESK, FIVE CHAIRS, and people who come when they come. How many are served, how many find no chair free and leave, and the
+// longest anybody waited.
+//
+// The chairs are a ring (lib/next/ring.oro): first come, first served. What a full one means is the program's to say: here a person
+// lost, and a count of them. That nobody waits from before the start or after now is claimed of the ring's contents, and proven.
+use next/ring
+use io
+
+chairs = 5
+seconds = 100000
+
+fn next(s) { s * 48271 mod 2147483647 }
+
+export fn main() () {
+    // who waits, by the second each came
+    (served, away, longest) = ring.with(chairs, fn(waiting) {
+        // the desk is free from the second `free` on
+        loop now = 0, s = 1, free = 0, served = 0, away = 0, longest = 0
+            invariant 0 <= now && now <= seconds && waiting.ok() && 0 <= longest && longest <= seconds &&
+                (∀ k ∈ 0..waiting.size() - 1 : 0 <= waiting.nth(k) && waiting.nth(k) <= now)
+        {
+            now >= seconds -> (served, away, longest)
+            // one is called
+            free <= now && waiting.size() > 0 -> {
+                came = waiting.take()
+                w = now - came
+                t = next(s)
+                again(now, t, now + 20 + t mod 60, served + 1, away, if w > longest { w } else { longest })
+            }
+            // or a second passes, and in one of fifty somebody comes
+            else -> {
+                t = next(s)
+                if t mod 50 != 0 { again(now + 1, t, free, served, away, longest) }
+                else if waiting.size() < chairs { waiting.put(now); again(now + 1, t, free, served, away, longest) }
+                else { again(now + 1, t, free, served, away + 1, longest) }
+            }
+        }
+    })
+    ignore(io.print_line(decimal(served) ++ " served, " ++ decimal(away) ++ " turned away, the longest wait " ++ decimal(longest) ++ " s"))
+}

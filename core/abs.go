@@ -567,6 +567,7 @@ type DefDecl struct {
 	Name  string
 	Value Expr
 	At    int
+	OfSet bool // a set's static value (setValue), and no definition the file writes
 }
 
 // ClaimDecl is a claim written for a name with no λ to carry it: a `sig` whose

@@ -639,7 +639,10 @@ func (p *parser) items() ([]Decl, map[string][]string, error) {
 				}
 			}
 			for _, d := range ds {
-				if def, ok := d.(*DefDecl); ok && (at >= len(p.toks) || p.toks[at].text != "set") { // a set's own value (setValue) is the set
+				if _, inner := d.(*ModuleDecl); inner && !PlantInnerNamesClash { // a module's names are its own, and were asked where it was read
+					break
+				}
+				if def, ok := d.(*DefDecl); ok && !def.OfSet {
 					n := Spell(def.Name)
 					if kinds[n] == "set" {
 						return nil, nil, fmt.Errorf("line %d: %s is a value here and a set above, in one module: a name is one or the other", p.toks[at].line, n)
@@ -855,7 +858,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		p.setDefs[jn] = s
 		if v := setValue(s); v != nil && !p.target && !PlantSetNoValue {
 			public(Unspell(jn))
-			return []Decl{&DefDecl{Name: Unspell(jn), Value: v, At: jtok.line}}, marked, nil
+			return []Decl{&DefDecl{Name: Unspell(jn), Value: v, At: p.nextAt(), OfSet: true}}, marked, nil
 		}
 		return nil, marked, nil
 	case p.is("set") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(" && !isVariantAt(p.toks, p.i+2):
@@ -1565,6 +1568,9 @@ func setValue(s Expr) Expr {
 	}
 	return nil
 }
+
+// PlantInnerNamesClash takes a function of a module in a file for the file's own, so that it clashes with a set of the file's (TestASetsNameIsAValueToo).
+var PlantInnerNamesClash bool
 
 // PlantSetNoValue leaves a set's name nothing in a term (TestASetsNameIsAValueToo).
 var PlantSetNoValue bool

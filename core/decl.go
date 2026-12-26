@@ -57,6 +57,9 @@ func (d *desugarer) forms(decls []Decl) ([]Form, error) {
 		}
 		f.Tree = d.treeOf[t]
 		f.Claims = nos[d.declOf[t]]
+		if dc, ok := d.declOf[t].(*DefDecl); ok {
+			f.OfSet = dc.OfSet
+		}
 		out[i] = f
 	}
 	return out, nil

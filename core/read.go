@@ -163,6 +163,8 @@ type Form struct {
 	Made bool
 	// Tree is a definition's declaration tree, the value D read, where a reader made one (frontend-research step 3)
 	Tree Expr
+	// OfSet says a definition is the value of a set the file defines (setValue).
+	OfSet bool
 	// Claims are the claims written in a definition, its header's with them (claimno.go).
 	Claims []Written
 }

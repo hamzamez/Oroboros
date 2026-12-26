@@ -22,6 +22,8 @@ func TestASetsNameIsAValueToo(t *testing.T) {
 		{"and a set in a header still", "go", "set S = 0..78\nfn g(a ∈ S) (S) { a }\n" + of + "g(sup(S)) }\n", ""},
 		{"another module's", "go", "use other\n" + of + "sup(other.Up) }\n", ""},
 		{"another module's own", "go", "use other\n" + of + "sup(other.Own) }\n", "Own"},
+		{"a module's function of the name of a set beside it", "go", "set S = 0..78\nmodule m {\n    fn S(n) { n }\n    pub fn g(n) { S(n) }\n}\n" + of + "sup(S) }\n", ""},
+		{"a set and a function of a module's", "go", "module m {\n    set S = 0..78\n    fn S(n) { n }\n}\n" + of + "78 }\n", "S is a value here and a set above"},
 		{"a number it is not", "go", "set S = 0..78\n" + of + "S + 1 }\n", "0..78 is a set, a static value, and has no value at run time"},
 		{"the target's", "windows", "use windows/minwindef\nexport fn f() (r ∈ Int) ensure r == 65535 { sup(minwindef.WORD) }\n", ""},
 		{"the target's, of the machine", "windows", "use windows/basetsd\nexport fn f(n ∈ basetsd.SIZE_T) (Bool) { n <= sup(basetsd.SIZE_T) }\n", ""},
@@ -48,9 +50,12 @@ func TestASetsNameIsAValueToo(t *testing.T) {
 	refused("the program's set no value", 0, "not bound")
 	core.PlantSetNoValue = false
 	emit.PlantAliasNoValue = true
-	refused("the target's no value", 8, "not bound")
+	refused("the target's no value", 10, "not bound")
 	emit.PlantAliasNoValue = false
+	core.PlantInnerNamesClash = true
+	refused("a module's names the file's", 7, "a value here and a set above")
+	core.PlantInnerNamesClash = false
 	ir.PlantNamedRangeAnyInteger = true
 	defer func() { ir.PlantNamedRangeAnyInteger = false }()
-	refused("the target's name for ℤ", 9, "is any integer")
+	refused("the target's name for ℤ", 11, "is any integer")
 }

@@ -77,6 +77,24 @@ type group struct {
 	tests []string // these
 	load  float64  // its planned seconds
 	wide  int      // how many of its tests run at once: 0, as they come, of tests that may set what is the process's
+	short bool     // each of shortTest or less, and asked before the rest
+}
+
+// SHORT TESTS ARE ASKED FIRST (shortfirst-2026-12-26). The longest first is the shortest schedule (Graham), and it has a test of no time at all speak last: one that counts a struct's fields said after two hours that a field was new. Two tests of three take three seconds or less, 19 minutes of the 258 of one
+// processor, so they are groups of their own, before the others, each half longest first. A list schedule ends within total/m + the longest whatever its order, so it costs the last processors' idling and no more.
+const shortTest = 3.0
+
+// PlantLongestFirst asks the longest first whatever they are, as before (TestShortTestsAreAskedFirst).
+var PlantLongestFirst bool
+
+// inOrder puts groups in the order they are asked in.
+func inOrder(groups []group) {
+	sort.SliceStable(groups, func(i, j int) bool {
+		if a, b := groups[i], groups[j]; a.short != b.short {
+			return a.short
+		}
+		return groups[i].load > groups[j].load
+	})
 }
 
 // TESTS SIDE BY SIDE (sideby-2026-12-23). A process was one test at a time, since a test that plants a fault changes the compiler for all, and each held its own copy of the targets and the library: the memory let two or three run, on
@@ -243,13 +261,16 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 		for _, t := range listed[p] {
 			w[t] = weight(testKey{p, t})
 		}
-		// its tests that run beside others, and the rest, and of both those that open the targets themselves, each split so that no group is much past τ
-		for i := range 4 {
-			wide, alone := []int{besideWide, 0}[i%2], i > 1
+		// its tests that run beside others, and the rest, of both those that open the targets themselves, and of all four the short ones, each split so that no group is much past τ
+		for i := range 8 {
+			wide, alone, short := []int{besideWide, 0}[i%2], i/2%2 == 1, i > 3
+			if short && PlantLongestFirst {
+				break
+			}
 			var ts []string
 			sum := 0.0
 			for _, t := range listed[p] {
-				if beside[testKey{p, t}] == (wide > 0) && apart[testKey{p, t}] == alone {
+				if beside[testKey{p, t}] == (wide > 0) && apart[testKey{p, t}] == alone && (w[t] <= shortTest && !PlantLongestFirst) == short {
 					ts, sum = append(ts, t), sum+w[t]
 				}
 			}
@@ -257,7 +278,7 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 			parts, loads := lpt(ts, w, max(1, int(math.Ceil(sum/at/tau))))
 			for i, ts := range parts {
 				if len(ts) > 0 {
-					out = append(out, group{pkg: p, tests: ts, load: loads[i] / at, wide: wide})
+					out = append(out, group{pkg: p, tests: ts, load: loads[i] / at, wide: wide, short: short})
 				}
 			}
 		}
@@ -588,8 +609,8 @@ func (c *checker) compilerStep() result {
 	changed := strings.Join(diff, ";") // planted.Nightly
 	asked := c.newAsked()
 	var wg sync.WaitGroup
-	// THE LONGEST ASKS FIRST: three to seven of twenty run at once, and Graham's bound is of a list in that order. Each asked when its goroutine began, in no order
-	sort.SliceStable(groups, func(i, j int) bool { return groups[i].load > groups[j].load })
+	// THE LONGEST ASKS FIRST, of the short tests' groups and then of the rest: three to seven of twenty run at once, and Graham's bound is of a list in that order. Each asked when its goroutine began, in no order
+	inOrder(groups)
 	for i, g := range groups {
 		wg.Add(1)
 		place := c.pool.ask(g.claim())

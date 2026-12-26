@@ -62,6 +62,44 @@ func TestAGroupIsPlannedAtTheWidthItReached(t *testing.T) {
 	}
 }
 
+// SHORT TESTS ARE ASKED FIRST: every test is in one group, those of three seconds or less in groups of their own, and those come first.
+func TestShortTestsAreAskedFirst(t *testing.T) {
+	const p = "mixed"
+	listed := map[string][]string{p: strings.Fields("a b c d e f g h i j")}
+	times := map[testKey]float64{}
+	for i, n := range listed[p] {
+		times[testKey{p, n}] = []float64{120, 0.1}[i%2]
+	}
+	// the place of the last group that holds a short test, and the first of a long one
+	order := func() (last, first, tests int) {
+		gs := plan(listed, times, 4, nil, nil, nil)
+		inOrder(gs)
+		first = -1
+		for i, g := range gs {
+			tests += len(g.tests)
+			for _, n := range g.tests {
+				if times[testKey{p, n}] <= shortTest {
+					last = i
+				} else if first < 0 {
+					first = i
+				}
+			}
+		}
+		return
+	}
+	if last, first, n := order(); last >= first || n != 10 {
+		t.Errorf("a short test is in group %d and a long one in %d, of %d tests planned", last, first, n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantLongestFirst = true
+	defer func() { PlantLongestFirst = false }()
+	if last, first, n := order(); last < first || n != 10 {
+		t.Errorf("the longest first, and the short ones still are: this cannot see it (%d, %d, %d)", last, first, n)
+	}
+}
+
 // THE POOL'S QUEUE IS IN THE ORDER ASKED, whoever waits first.
 func TestAPlaceInThePoolsQueueIsTakenWhenAsked(t *testing.T) {
 	p := newPool(100)

@@ -368,11 +368,11 @@ func (a *intervals) carriedKey(t *bodyText, params []V) (bodyKey, bool) {
 		b = binary.LittleEndian.AppendUint64(b, t.hash[1])
 	}
 	for _, v := range t.outs {
-		b = putFact(b, a.fs[v])
+		b = a.putNo(b, v)
 	}
 	b = append(b, 1)
 	for _, q := range params {
-		b = putFact(b, a.fs[q])
+		b = a.putNo(b, q)
 	}
 	for _, d := range t.fns {
 		if a.regionEnds(d.Sub[0]) {
@@ -479,7 +479,7 @@ func (a *intervals) keepBody(info *bodyInfo, t *bodyText, rec *bodyRecord, held0
 		named = named && ok
 		c.exit.at = append(c.exit.at, exitAt{n, facts(x[0]), facts(x[1])})
 	}
-	if rec.held != nil {
+	if rec.heldSet {
 		for v, x := range a.held {
 			if old, ok := held0[v]; !ok || old != x {
 				c.held = append(c.held, heldDelta{no(v), x, true})
@@ -491,7 +491,7 @@ func (a *intervals) keepBody(info *bodyInfo, t *bodyText, rec *bodyRecord, held0
 			}
 		}
 	}
-	if rec.lentOut != nil {
+	if rec.lentSet {
 		for v, fs := range a.lentOut {
 			if !sameLent(map[V][]fact{v: lent0[v]}, map[V][]fact{v: fs}) {
 				c.lent = append(c.lent, lentDelta{no(v), append([]fact(nil), fs...)})

@@ -597,6 +597,7 @@ type intervals struct {
 	// which the call it is given to hands back as b′ (emit/lend.go)
 	lentOut  map[V][]fact
 	together map[*Stmt][]*Stmt // the functions given to one call, by each (ofOneCall)
+	nos      []factNo          // each value's fact's number, when it was last asked (noOf)
 	numbered *factTable        // of the records of loops' bodies (bodymemo.go)
 	// carried is what the last analysis found of the loops' bodies, evals the bodies being evaluated, left the depth of the outermost region one of them looked at (carried.go)
 	carried *carriedBodies
@@ -1245,6 +1246,22 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 	return nil, false
 }
 
+// arms evaluates a conditional statement: each arm under its condition, and what it gives the join of what they yield.
+func (a *intervals) arms(s *Stmt) {
+	y1, ok1 := a.arm(s.Args[0], true, s.Sub[0])
+	y2, ok2 := a.arm(s.Args[0], false, s.Sub[1])
+	switch {
+	case ok1 && ok2:
+		a.set(s.Res, joinAll(y1, true, y2))
+	case ok1:
+		a.set(s.Res, y1)
+	case ok2:
+		a.set(s.Res, y2)
+	default:
+		a.never(s.Res) // neither arm yields: the join of no exits
+	}
+}
+
 func (a *intervals) stmt(s *Stmt) {
 	args := a.facts(s.Args)
 	one := func(f fact) {
@@ -1687,18 +1704,7 @@ func (a *intervals) stmt(s *Stmt) {
 		}
 		one(out)
 	case OIf:
-		y1, ok1 := a.arm(s.Args[0], true, s.Sub[0])
-		y2, ok2 := a.arm(s.Args[0], false, s.Sub[1])
-		switch {
-		case ok1 && ok2:
-			a.set(s.Res, joinAll(y1, true, y2))
-		case ok1:
-			a.set(s.Res, y1)
-		case ok2:
-			a.set(s.Res, y2)
-		default:
-			a.never(s.Res) // neither arm yields: the join of no exits
-		}
+		a.evalIf(s)
 	case OZero:
 		// a slot no constructor selected, which nothing reads (Theorem R): a table of no elements, the join's unit
 		if core.ArrayElem(a.f.Types[s.Res[0]]) != "" {

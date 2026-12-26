@@ -98,6 +98,19 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 	if hits == 0 {
 		t.Fatal("the memo answered no evaluation, so the comparison cannot see it")
 	}
+	kept := 0
+	for _, u := range units {
+		a := newIntervals(u.tg, u.f)
+		a.region(u.f.Body)
+		for s, info := range a.bodies {
+			if s.Op == OIf {
+				kept += info.hits
+			}
+		}
+	}
+	if kept == 0 {
+		t.Error("no conditional's evaluation was answered by the memo")
+	}
 	t.Logf("%d functions, %d evaluations answered by the memo; the analyses %v without it, %v with", len(units), hits, off.Round(time.Millisecond), on.Round(time.Millisecond))
 	if inSample() {
 		return // the faults are seen on the whole corpus
@@ -107,6 +120,12 @@ func TestTheBodyMemoChangesNoFact(t *testing.T) {
 	PlantBodyKeyNoParams = false
 	if len(differ) == 0 {
 		t.Error("with the parameters out of the key, some fact should differ, so the witness can fail")
+	}
+	PlantOneArmsCone = true
+	differ, _, _, _ = compare()
+	PlantOneArmsCone = false
+	if len(differ) == 0 {
+		t.Error("with a conditional's second arm out of its key, some fact should differ, so the witness can fail")
 	}
 	PlantConeNotClosed = true
 	differ, _, _, _ = compare()

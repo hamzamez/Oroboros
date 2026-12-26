@@ -3,6 +3,7 @@ package ir
 import (
 	"encoding/binary"
 	"hash/maphash"
+	"maps"
 	"math/big"
 	"slices"
 	"sort"
@@ -84,21 +85,22 @@ type bodyKey [2]uint64
 
 // bodyRecord is what one evaluation of a body wrote.
 type bodyRecord struct {
-	defs    []factNo // the facts of the values the body defines, in defsOf's order, by their numbers (factTable)
-	lc      exitFacts
-	trips   map[*Stmt]tripRec // the inner loops'
-	halts   map[*Stmt]haltRec
-	said    []learned // what it learned of what is outside it
-	held    map[V]iv
-	lentOut map[V][]fact
-	left    int // the depth of the outermost region it looked at past its body (carried.go)
+	defs             []factNo // the facts of the values the body defines, in defsOf's order, by their numbers (factTable)
+	lc               exitFacts
+	trips            map[*Stmt]tripRec // the inner loops'
+	halts            map[*Stmt]haltRec
+	said             []learned // what it learned of what is outside it
+	held             map[V]iv
+	lentOut          map[V][]fact
+	heldSet, lentSet bool // whether it changed them, to nothing too
+	left             int  // the depth of the outermost region it looked at past its body (carried.go)
 }
 
 // factNo is a fact's number in its analysis's table.
 type factNo uint32
 
 // A FACT IS KEPT ONCE. Records are many and what they hold is not: round after round most values of a body have the fact they had, and an outer loop's record holds its inner loops' values again. Written out, 280 bytes a value, the records were three quarters of what a compile of
-// 2,700 lines held at its most (ownkit-2026-12-23); numbered, four bytes each. A number is asked first of the loop's last record, whose fact there is most often the same, and of the table after.
+// 2,700 lines held at its most (ownkit-2026-12-23); numbered, four bytes each. A number is asked first of what the value had when last asked, most often the same, and of the table after. The argument is hashed by its facts' numbers.
 type factTable struct {
 	at []fact
 	no map[fact]factNo
@@ -114,6 +116,24 @@ func (t *factTable) number(f fact) factNo {
 	n := factNo(len(t.at))
 	t.at, t.no[f] = append(t.at, f), n
 	return n
+}
+
+// noOf is the number of v's fact, asked first of the number it last had, for between two askings most facts stand.
+func (a *intervals) noOf(v V) factNo {
+	if a.nos == nil {
+		a.nos = make([]factNo, len(a.fs))
+	}
+	if n := a.nos[v]; int(n) < len(a.numbered.at) && a.numbered.at[n] == a.fs[v] {
+		return n
+	}
+	n := a.numbered.number(a.fs[v])
+	a.nos[v] = n
+	return n
+}
+
+// putNo appends the number of v's fact: two facts are equal where their numbers are.
+func (a *intervals) putNo(b []byte, v V) []byte {
+	return binary.LittleEndian.AppendUint32(b, uint32(a.noOf(v)))
 }
 
 // PlantFactOfTheLast takes each fact for the one of the loop's last record (TestAFactIsKeptOnce).
@@ -168,8 +188,8 @@ func (a *intervals) bodyInfos() map[*Stmt]*bodyInfo {
 		return a.bodies
 	}
 	a.bodies = map[*Stmt]*bodyInfo{}
-	var walk func(r *Region, vis []V)
-	walk = func(r *Region, vis []V) {
+	var walk func(r *Region, vis []V, round bool)
+	walk = func(r *Region, vis []V, round bool) {
 		vis = append(vis, r.Params...)
 		for _, p := range r.Pis {
 			vis = append(vis, p.V)
@@ -188,18 +208,128 @@ func (a *intervals) bodyInfos() map[*Stmt]*bodyInfo {
 				info.cone, info.inCone = a.coneOf(free, info.defs)
 				a.bodies[s] = info
 			}
+			if s.Op == OIf && round && !PlantArmsNotKept {
+				a.ifInfo(s)
+			}
 			for _, sub := range s.Sub {
-				walk(sub, vis[:len(vis):len(vis)])
+				walk(sub, vis[:len(vis):len(vis)], round || s.Op == OLoop)
 			}
 			vis = append(vis, s.Res...)
 		}
 		if r.T == TBranch {
-			walk(r.Then, vis[:len(vis):len(vis)])
-			walk(r.Else, vis[:len(vis):len(vis)])
+			walk(r.Then, vis[:len(vis):len(vis)], round)
+			walk(r.Else, vis[:len(vis):len(vis)], round)
 		}
 	}
-	walk(a.f.Body, append([]V(nil), a.f.Params...))
+	walk(a.f.Body, append([]V(nil), a.f.Params...), false)
 	return a.bodies
+}
+
+// A CONDITIONAL STATEMENT IN A LOOP IS TABULATED AS A BODY IS. It has no exit but its end, so its evaluation is a function of the same argument, the facts of its cone and what is assumed where it stands, and it is asked again in every round of every loop around it: of what the analysis
+// evaluated for a program over files on windows, 73% stood in a conditional whose argument it had met (arms-2026-12-26). A small one is evaluated sooner than its argument is hashed. PlantArmsNotKept evaluates each.
+func (a *intervals) ifInfo(s *Stmt) {
+	info := &bodyInfo{memo: map[bodyKey]*bodyRecord{}}
+	own := map[V]bool{}
+	for _, r := range s.Sub {
+		d, in := defsOf(r)
+		info.defs, info.inner = append(info.defs, d...), append(info.inner, in...)
+	}
+	if len(info.defs) < leastKept {
+		return
+	}
+	info.defs = append(info.defs, s.Res...)
+	for _, d := range info.defs {
+		own[d] = true
+	}
+	free := []V{s.Args[0]}
+	for i, r := range s.Sub {
+		if i > 0 && PlantOneArmsCone {
+			break
+		}
+		for _, v := range freeOf(r) {
+			if !own[v] {
+				free = append(free, v)
+			}
+		}
+	}
+	for _, d := range info.defs {
+		if w, ok := a.earlier[d]; ok {
+			free = append(free, w)
+		}
+	}
+	info.cone, info.inCone = a.coneOf(free, info.defs)
+	a.bodies[s] = info
+}
+
+// leastKept is how many values a conditional defines, at least, to be kept.
+const leastKept = 12
+
+// PlantOneArmsCone keys a conditional on what its first arm reads (TestTheBodyMemoChangesNoFact).
+var PlantOneArmsCone bool
+
+// PlantArmsNotKept evaluates a conditional statement each time, as before: only work is lost, so this plant is a measure.
+var PlantArmsNotKept bool
+
+// evalIf evaluates conditional s, or replays a recorded evaluation of the same argument.
+func (a *intervals) evalIf(s *Stmt) {
+	info := (*bodyInfo)(nil)
+	if !PlantBodyMemoOff {
+		info = a.bodyInfos()[s]
+	}
+	if info == nil || a.climbing && len(info.inner) > 0 {
+		a.arms(s)
+		return
+	}
+	k := a.bodyKeyOf(info, nil)
+	var none exitFacts
+	if rec, ok := info.memo[k]; ok {
+		info.hits++
+		a.left = min(a.left, rec.left)
+		a.replay(info, rec, &none)
+		return
+	}
+	info.misses++
+	held0, lent0 := heldNow(a), copyLent(a.lentOut)
+	rec, _ := a.recorded(info, s.Sub[0], &none, held0, lent0, func() { a.arms(s) })
+	info.memo[k], info.last = rec, rec
+}
+
+// recorded runs an evaluation of info's, whose region is r, and gives what it wrote.
+func (a *intervals) recorded(info *bodyInfo, r *Region, lc *exitFacts, held0 map[V]iv, lent0 map[V][]fact, run func()) (*bodyRecord, int) {
+	outer, said := a.left, a.said
+	a.left, a.said = nowhere, nil
+	a.evals = append(a.evals, r)
+	run()
+	a.evals = a.evals[:len(a.evals)-1]
+	left := a.left
+	a.left = min(outer, left)
+	out := slices.DeleteFunc(a.said, func(l learned) bool { return l.at >= a.depthOf(r) })
+	a.said = append(said, out...)
+	rec := &bodyRecord{defs: make([]factNo, len(info.defs)), lc: copyExit(*lc),
+		left: left, said: slices.Clone(out)}
+	if len(info.inner) > 0 {
+		rec.trips, rec.halts = make(map[*Stmt]tripRec, len(info.inner)), make(map[*Stmt]haltRec, len(info.inner))
+	}
+	for i, v := range info.defs {
+		if info.last != nil && PlantFactOfTheLast {
+			rec.defs[i] = info.last.defs[i]
+			continue
+		}
+		rec.defs[i] = a.noOf(v)
+	}
+	for _, t := range info.inner {
+		n, ok := a.trips[t]
+		rec.trips[t] = tripRec{n, ok}
+		h, hok := a.halts[t]
+		rec.halts[t] = haltRec{h, hok}
+	}
+	if !sameMap(held0, a.held) {
+		rec.held, rec.heldSet = heldNow(a), true
+	}
+	if !sameLent(lent0, a.lentOut) {
+		rec.lentOut, rec.lentSet = copyLent(a.lentOut), true
+	}
+	return rec, left
 }
 
 // freeOf is the values region r uses and does not define, at any depth.
@@ -389,17 +519,17 @@ func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
 	// what two passes over the argument gave, at one pass's cost (TestARationalOfAnySize spent a third of its time here)
 	b := a.keyBuf[:0]
 	for _, v := range info.cone {
-		b = putFact(b, a.fs[v])
+		b = a.putNo(b, v)
 	}
 	b = append(b, 1)
 	// the pending conditions' own cones: a condition applied again reads them
 	for _, v := range pend {
 		b = putV(b, v)
-		b = putFact(b, a.fs[v])
+		b = a.putNo(b, v)
 	}
 	if !PlantBodyKeyNoParams {
 		for _, q := range params {
-			b = putFact(b, a.fs[q])
+			b = a.putNo(b, q)
 		}
 	}
 	b = append(b, 2)
@@ -499,7 +629,7 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 		return
 	}
 	info.misses++
-	held0, lent0 := copyMap(a.held), copyLent(a.lentOut)
+	held0, lent0 := heldNow(a), copyLent(a.lentOut)
 	var text *bodyText
 	var ck bodyKey
 	var found *carriedBody
@@ -515,41 +645,14 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 			}
 		}
 	}
-	outer, said := a.left, a.said
-	a.left, a.said = nowhere, nil
-	a.evals = append(a.evals, body)
-	if found != nil {
-		a.apply(found, info, text, lc)
-	} else {
-		BodiesMade.Inc()
-		a.region(body)
-	}
-	a.evals = a.evals[:len(a.evals)-1]
-	left := a.left
-	a.left = min(outer, left)
-	out := slices.DeleteFunc(a.said, func(l learned) bool { return l.at >= a.depthOf(body) })
-	a.said = append(said, out...)
-	rec := &bodyRecord{defs: make([]factNo, len(info.defs)), lc: copyExit(*lc),
-		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}, left: left, said: slices.Clone(out)}
-	for i, v := range info.defs {
-		if info.last != nil && (a.numbered.at[info.last.defs[i]] == a.fs[v] || PlantFactOfTheLast) {
-			rec.defs[i] = info.last.defs[i]
-			continue
+	rec, left := a.recorded(info, body, lc, held0, lent0, func() {
+		if found != nil {
+			a.apply(found, info, text, lc)
+		} else {
+			BodiesMade.Inc()
+			a.region(body)
 		}
-		rec.defs[i] = a.numbered.number(a.fs[v])
-	}
-	for _, t := range info.inner {
-		n, ok := a.trips[t]
-		rec.trips[t] = tripRec{n, ok}
-		h, hok := a.halts[t]
-		rec.halts[t] = haltRec{h, hok}
-	}
-	if !sameMap(held0, a.held) {
-		rec.held = copyMap(a.held)
-	}
-	if !sameLent(lent0, a.lentOut) {
-		rec.lentOut = copyLent(a.lentOut)
-	}
+	})
 	info.memo[k], info.last = rec, rec
 	switch {
 	case !keep:
@@ -582,13 +685,22 @@ func (a *intervals) replay(info *bodyInfo, rec *bodyRecord, lc *exitFacts) {
 			delete(a.halts, t)
 		}
 	}
-	if rec.held != nil {
-		a.held = copyMap(rec.held)
+	if rec.heldSet {
+		a.held = make(map[V]iv, len(rec.held))
+		maps.Copy(a.held, rec.held)
 	}
-	if rec.lentOut != nil {
+	if rec.lentSet {
 		a.lentOut = copyLent(rec.lentOut)
 	}
 	a.sayAgain(rec.said)
+}
+
+// heldNow is a copy of what a's cells hold, nothing for none.
+func heldNow(a *intervals) map[V]iv {
+	if len(a.held) == 0 {
+		return nil
+	}
+	return copyMap(a.held)
 }
 
 func copyExit(e exitFacts) exitFacts {
@@ -631,7 +743,7 @@ func sameMap[K comparable, T comparable](x, y map[K]T) bool {
 
 // copyLent is a copy of what each lent λ leaves in its buffers, sharing nothing.
 func copyLent(m map[V][]fact) map[V][]fact {
-	if m == nil {
+	if len(m) == 0 {
 		return nil
 	}
 	out := make(map[V][]fact, len(m))

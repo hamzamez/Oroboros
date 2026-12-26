@@ -43,6 +43,9 @@ type Model struct {
 	Value map[string]string // a constant's value, where one name has one
 	Hand  map[string]*Hand
 
+	coms    map[string]Row // each interface asked for
+	classes []Row
+	head    map[string]string // what an interface's module has beside its methods
 	fd      map[string]*Decl
 	packs   map[string][2]int
 	mod     map[string]string // a typedef's or a tag's header
@@ -84,6 +87,7 @@ func NewModel(rows []Row, claims []Claim, hand map[string]*Hand) *Model {
 		named: map[string]string{}, layouts: map[string]*rlayout{}, recs: map[string]*recSet{}, inUse: map[string]bool{}, claims: map[string][]Claim{}, Used: map[string]bool{},
 		sets: map[string]map[string]string{}, uses: map[string]map[string]bool{}, fns: map[string][]string{}, left: map[string]map[string]string{}, ok: map[string][]string{}, alln: map[string]map[string]bool{}}
 	m.told, m.notes = map[string]string{}, map[string][]string{}
+	m.coms, m.head = map[string]Row{}, map[string]string{}
 	m.CPath, m.CName, m.home = map[string]map[string]string{}, map[string]string{}, map[string]string{}
 	for mod, h := range hand {
 		for s := range h.Sets {
@@ -111,7 +115,13 @@ func NewModel(rows []Row, claims []Claim, hand map[string]*Hand) *Model {
 			m.Const[r.Header] = append(m.Const[r.Header], r)
 			m.Value[r.Name] = r.Facts["value"]
 			continue
-		case "fn":
+		case "interface":
+			m.coms[r.Name] = r
+			continue
+		case "class":
+			m.classes = append(m.classes, r)
+			continue
+		case "fn", "method":
 			m.Fns = append(m.Fns, r)
 		}
 		n := len(m.R.Decls)
@@ -124,8 +134,8 @@ func NewModel(rows []Row, claims []Claim, hand map[string]*Hand) *Model {
 		}
 		m.R.Read(Lex(nil, r.Text+";", 0, r.Pack(false)))
 		for _, d := range m.R.Decls[n:] {
-			if r.Kind == "fn" {
-				m.fd[r.Name] = d
+			if r.Kind == "fn" || r.Kind == "method" {
+				m.fd[r.symbol()] = d
 				continue
 			}
 			for _, t := range d.Tags {
@@ -269,6 +279,7 @@ type class struct {
 	Why     string
 	addr    string // the typedef that names an address, PSID
 	unknown bool
+	com     bool   // an interface that is asked for (com.go)
 	table   *class // a pointer a person says is a handle, as the pointer it is: with a count it is a table of the program's, and no handle
 }
 
@@ -475,7 +486,7 @@ func (m *Model) ref(from, mod, name string) string {
 		m.uses[from] = map[string]bool{}
 	}
 	m.uses[from][mod] = true
-	return mod + "." + name
+	return last(mod) + "." + name
 }
 
 func intRange(z Size, signed bool) string {
@@ -1073,7 +1084,7 @@ func ReadHand(targets string) (map[string]*Hand, error) {
 }
 
 var (
-	reModule = regexp.MustCompile(`^module windows/([a-z0-9_]+) \{`)
+	reModule = regexp.MustCompile(`^module windows/([\w/]+) \{`)
 	reSet    = regexp.MustCompile(`^\s+(?:pub )?set (\w+) = (.*)$`)
 	reFn     = regexp.MustCompile(`^\s+(?:pub )?(?:fn )?(\w+)(?:\(| = )`)
 	reCall   = regexp.MustCompile(`\bcall (\w+)`)

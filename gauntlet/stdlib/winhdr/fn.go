@@ -65,12 +65,16 @@ func (m *Model) Draft() {
 	for _, r := range m.Fns {
 		have[r.Name] = true
 	}
-	var twins, first []Row
+	var twins, first, methods []Row
 	for _, r := range m.Fns {
 		if m.left[r.Header] == nil {
 			m.left[r.Header] = map[string]string{}
 		}
 		if h := m.Hand[r.Header]; h != nil && h.Fns[r.Name] {
+			continue
+		}
+		if r.Kind == "method" {
+			methods = append(methods, r)
 			continue
 		}
 		if a, ok := strings.CutSuffix(r.Name, "W"); ok && have[a+"A"] {
@@ -103,6 +107,8 @@ func (m *Model) Draft() {
 		alone = append(alone, r)
 	}
 	m.draftAll(alone)
+	m.draftAll(methods)
+	m.heads()
 }
 
 // draftAll drafts functions together: what one gives a record to hold is known before any is written.
@@ -150,7 +156,7 @@ const whyTwin = "the UTF-16 form of a function whose other form, A, is declared:
 
 // read takes the prototype apart.
 func (d *decl) read() {
-	x := d.m.fd[d.row.Name]
+	x := d.m.fd[d.row.symbol()]
 	no := d.row.Facts["no"]
 	if ds, ok := strings.CutPrefix(no, "it is in several DLLs, "); ok { // a person says which, by its page
 		if a, ok := d.m.claim(d.mod+"."+d.row.Name, "dll"); ok && slices.Contains(strings.Split(ds, " and "), a+".dll") {
@@ -162,7 +168,7 @@ func (d *decl) read() {
 		out("its prototype is not read")
 	case no != "":
 		out("%s", no)
-	case !identifier(d.mod):
+	case !isModule(d.mod):
 		out("its header's name is no module's")
 	case d.row.Facts["x86"] == "none":
 		out("only x86_64 has it, and a module here is of both")
@@ -228,7 +234,7 @@ func (d *decl) read() {
 		if c.K == cPtr && !dir.In && !dir.Out && isConst(d.m, c.To) {
 			dir.In = true
 		}
-		d.dirs, d.cls = append(d.dirs, dir), append(d.cls, c)
+		d.dirs, d.cls = append(d.dirs, dir), append(d.cls, d.object(c))
 	}
 	// what the counts read
 	uses := map[int]int{}
@@ -387,9 +393,9 @@ func (d *decl) draft() string {
 	if d.form == "" {
 		d.check86()
 	}
-	if _, back := d.m.claim(full, "back"); back { // what it is lent is the program's again when it answers
+	if _, back := d.m.claim(full, "back"); back || d.row.Kind == "method" { // what it is lent is the program's again when it answers
 		for _, p := range d.params {
-			if n, s, _ := strings.Cut(p, " ∈ "); s == "String" || s == "Array(0..255)" {
+			if n, s, _ := strings.Cut(p, " ∈ "); s == "String" || s == "Array(0..255)" || d.row.Kind == "method" && s == "Array(0..255) inout" {
 				d.ensure = append(d.ensure, n+"' ↦ _")
 			}
 		}
@@ -425,6 +431,10 @@ func (d *decl) draft() string {
 		}
 		if len(ensure) > 0 {
 			b.WriteString(" ensure " + strings.Join(ensure, " && "))
+		}
+		if d.row.Kind == "method" { // through its object's table
+			b.WriteString(" { host " + kind + " call " + d.names[0] + "[0][" + d.row.Facts["place"] + "](" + strings.Join(args, ", ") + ")" + conv + niche + " }\n")
+			return b.String()
 		}
 		b.WriteString(" { host " + kind + " call " + d.row.Name)
 		if !plain {
@@ -679,6 +689,9 @@ func (d *decl) parameter(i int) {
 		}
 		d.add(n, set)
 		d.arg(n)
+		if c.com {
+			d.ensure = append(d.ensure, n+"' ↦ _")
+		}
 		return
 	case cRec:
 		r := m.record(c)
@@ -763,7 +776,7 @@ func (d *decl) parameter(i int) {
 		}
 		out("a COM interface")
 	}
-	p := m.classOf(c.To)
+	p := d.object(m.classOf(c.To))
 	narrow, wide := m.charOf(c.To)
 	if k := m.classOf(c.To); dir.Z && !wide && k.K == cInt && k.Size.S == 1 { // `_Null_terminated_ unsigned char *`, rpc's strings: a byte that ends in a zero is a character
 		narrow = true
@@ -780,6 +793,9 @@ func (d *decl) parameter(i int) {
 			a := d.answer(n)
 			d.outs = append(d.outs, a+" ∈ Option("+m.ref(d.mod, p.Mod, p.Name)+")")
 			d.arg("&" + a)
+			if p.com {
+				d.ensure = append(d.ensure, a+" ↦ "+d.names[0])
+			}
 			d.plain = false
 			return
 		}
@@ -1234,9 +1250,12 @@ func (m *Model) Files() map[string]string {
 	for k := range m.Const {
 		mods[k] = true
 	}
+	for k := range m.head {
+		mods[k] = true
+	}
 	files := map[string]string{}
 	for mod := range mods {
-		if !identifier(mod) {
+		if !isModule(mod) {
 			continue
 		}
 		var b strings.Builder
@@ -1248,11 +1267,16 @@ func (m *Model) Files() map[string]string {
 				cs = append(cs, c)
 			}
 		}
-		if len(m.sets[mod])+len(m.fns[mod])+len(cs) > 0 {
+		if len(m.sets[mod])+len(m.fns[mod])+len(cs)+len(m.head[mod]) > 0 {
 			b.WriteString("module windows/" + mod + " {\n")
 			for _, u := range sorted(m.uses[mod]) {
+				if n, ok := strings.CutPrefix(u, "../"); ok { // the library's
+					b.WriteString("    use " + n + "\n")
+					continue
+				}
 				b.WriteString("    use windows/" + u + "\n")
 			}
+			b.WriteString(m.head[mod])
 			for _, s := range sorted(m.sets[mod]) {
 				b.WriteString(m.sets[mod][s])
 			}

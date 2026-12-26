@@ -21,7 +21,7 @@ type Row struct {
 }
 
 // factOrder is the order a row's facts are written in.
-var factOrder = []string{"dll", "x86", "pack", "other", "value", "no"}
+var factOrder = []string{"dll", "x86", "pack", "other", "place", "iid", "base", "clsid", "makes", "value", "no"}
 
 func (r Row) String() string {
 	var fs []string
@@ -37,7 +37,11 @@ func (r Row) String() string {
 	if r.Kind == "const" {
 		return r.Kind + "\t" + r.Name + "\t" + strings.Join(fs, " ")
 	}
-	return r.Kind + "\t" + r.Name + "\t" + strings.Join(fs, " ") + "\t" + r.Text
+	n := r.Name
+	if r.Kind == "method" {
+		n = last(r.Header) + "." + n
+	}
+	return r.Kind + "\t" + n + "\t" + strings.Join(fs, " ") + "\t" + r.Text
 }
 
 func parseRow(header, line string) (Row, error) {
@@ -48,6 +52,13 @@ func parseRow(header, line string) (Row, error) {
 	r := Row{Header: header, Kind: f[0], Name: f[1], Facts: map[string]string{}}
 	if len(f) > 3 {
 		r.Text = f[3]
+	}
+	switch r.Kind { // of a module inside the header's
+	case "method":
+		i, n, _ := strings.Cut(r.Name, ".")
+		r.Header, r.Name = header+"/"+i, n
+	case "interface", "class":
+		r.Header = header + "/" + r.Name
 	}
 	if r.Kind == "const" {
 		r.Facts["value"] = f[2]
@@ -100,7 +111,8 @@ func ReadRows(dir string) ([]Row, error) {
 func FileRows(rows []Row) map[string]string {
 	out := map[string]string{}
 	for _, r := range rows {
-		out[r.Header] += r.String() + "\n"
+		h, _, _ := strings.Cut(r.Header, "/")
+		out[h] += r.String() + "\n"
 	}
 	return out
 }
@@ -200,10 +212,10 @@ func keyOf(d *Decl) string {
 
 // Gather makes the rows of the units read on both triples. The first unit that declares a name is the one it is read from.
 // Asked are types no prototype reaches and a person's sentence names: USER_INFO_1, which NetUserEnum's page alone says is there.
-func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Linkage, asked map[string]bool) (rows []Row, unlinked []Row, macros []Macro, err error) {
+func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Linkage, asked map[string]bool, coms Wanted) (rows []Row, unlinked []Row, macros []Macro, err error) {
 	fns, types := map[string]bool{}, map[string]string{} // a type's name to its text where it is first read
 	named := map[string]string{}                         // and each of its names to the same
-	seenMacro := map[string]bool{}
+	seenMacro, seenCom := map[string]bool{}, map[string]bool{}
 	mod := func(h *Header, d *Decl) string {
 		if !h.IsSDK[d.File] {
 			return "c"
@@ -258,6 +270,11 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 				h.reach(d, need)
 			}
 		}
+		of, err := h.comRows(h86, coms, seenCom, need)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		rows = append(rows, of...)
 		var ds []*Decl
 		for d := range need {
 			ds = append(ds, d)

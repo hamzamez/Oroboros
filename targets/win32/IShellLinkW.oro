@@ -1,41 +1,38 @@
-// shobjidl_core.h's IShellLinkW, a shortcut, and its class ShellLink, which makes one.
+// COM's IShellLinkW, as the Windows SDK 10.0.26100.0 declares it in shobjidl_core.h: each method's place and prototype are its line of gauntlet/stdlib/win32/shobjidl_core.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/shobjidl_core/IShellLinkW {
+    use result
+    use windows/guiddef
+    use windows/minwinbase
     use windows/minwindef
+    use windows/shtypes
+    use windows/unknwnbase/IUnknown
+    use windows/windef
     use windows/winnt
-
     pub set IShellLinkW = host "IShellLinkW*"
     axiom IShellLinkW ⊆ `windows/unknwnbase/IUnknown`.IUnknown
-    fn Release(p ∈ IShellLinkW) () implicit where p ↦ _ { host stmt call p[0][2](p) stdcall }
-
-    // what it points to, as UTF-16 with its zero; fFlags is one of shobjidl_core's SLGP_. The fourth argument is a WIN32_FIND_DATAW, or nothing
-    fn GetPath_raw(p ∈ IShellLinkW, pszFile ∈ Array(0..255) inout, cch ∈ minwindef.INT, pfd ∈ Option(ptr), fFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT)
-        where cch >= 1 && 2 * cch <= len(pszFile) ensure p' ↦ _ && pszFile' ↦ _ { host expr call p[0][3](p, pszFile, cch, pfd, fFlags) stdcall }
-    pub fn GetPath(p ∈ IShellLinkW, pszFile ∈ Array(0..255) inout, fFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pszFile) >= 2 && len(pszFile) <= 65536 {
-        GetPath_raw(p, pszFile, len(pszFile) / 2, 'none, fFlags)
-    }
-    pub fn SetDescription(p ∈ IShellLinkW, pszName ∈ Array(0..255)) (r ∈ winnt.HRESULT)
-        where len(pszName) >= 2 && len(pszName) % 2 == 0 && pszName[len(pszName)-1] == 0 && pszName[len(pszName)-2] == 0
-        ensure p' ↦ _ && pszName' == pszName && pszName' ↦ _ { host expr call p[0][7](p, pszName) stdcall }
-    pub fn GetHotkey(p ∈ IShellLinkW) (pwHotkey ∈ minwindef.WORD, r ∈ winnt.HRESULT) ensure p' ↦ _ { host expr call p[0][12](p, &pwHotkey) stdcall }
-    pub fn SetHotkey(p ∈ IShellLinkW, wHotkey ∈ minwindef.WORD) (r ∈ winnt.HRESULT) ensure p' ↦ _ { host expr call p[0][13](p, wHotkey) stdcall }
-    pub fn SetPath(p ∈ IShellLinkW, pszFile ∈ Array(0..255)) (r ∈ winnt.HRESULT)
-        where len(pszFile) >= 2 && len(pszFile) % 2 == 0 && pszFile[len(pszFile)-1] == 0 && pszFile[len(pszFile)-2] == 0
-        ensure p' ↦ _ && pszFile' == pszFile && pszFile' ↦ _ { host expr call p[0][20](p, pszFile) stdcall }
-}
-module windows/shobjidl_core/ShellLink {
-    use result
-    use windows/com
-    use windows/guiddef
-    use windows/minwindef
-    use windows/shobjidl_core/IShellLinkW as link
-    use windows/winnt
-
-    CLSID = record { Data1 : 136193, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
+    fn Release(This ∈ IShellLinkW) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
     IID = record { Data1 : 136441, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
-    fn CoCreateInstance(a ∈ com.Apartment, rclsid ∈ guiddef.GUID, dwClsContext ∈ minwindef.DWORD, riid ∈ guiddef.GUID) (ppv ∈ Option(link.IShellLinkW), r ∈ winnt.HRESULT) ensure ppv ↦ a && a' ↦ _ {
-        host expr call CoCreateInstance(&rclsid, NULL, dwClsContext, &riid, &ppv) stdcall lib "ole32"
-    }
-
-    // a shortcut with nothing in it
-    pub fn new(a ∈ com.Apartment) (result.Result(link.IShellLinkW, winnt.HRESULT)) { (p, r) = CoCreateInstance(a, CLSID, 1, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IShellLinkW), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IShellLinkW, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn GetPath(This ∈ IShellLinkW, pszFile ∈ Array(0..255) inout, cch ∈ minwindef.INT, pfd ∈ Option(ptr), fFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where cch >= 0 && 2 * cch <= len(pszFile) ensure This' ↦ _ && pszFile' ↦ _ { host expr call This[0][3](This, pszFile, cch, pfd, fFlags) stdcall }
+    pub fn GetPath_pfd(This ∈ IShellLinkW, pszFile ∈ Array(0..255) inout, cch ∈ minwindef.INT, pfd ∈ minwinbase.WIN32_FIND_DATAW inout, fFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where cch >= 0 && 2 * cch <= len(pszFile) ensure This' ↦ _ && pszFile' ↦ _ { host expr call This[0][3](This, pszFile, cch, &pfd, fFlags) stdcall }
+    pub fn GetIDList(This ∈ IShellLinkW, ppidl ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][4](This, ppidl) stdcall }
+    pub fn SetIDList(This ∈ IShellLinkW, pidl ∈ Option(shtypes.LPCITEMIDLIST)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][5](This, pidl) stdcall }
+    pub fn GetDescription(This ∈ IShellLinkW, pszName ∈ Array(0..255) inout, cch ∈ minwindef.INT) (r ∈ winnt.HRESULT) where cch >= 0 && 2 * cch <= len(pszName) ensure This' ↦ _ && pszName' ↦ _ { host expr call This[0][6](This, pszName, cch) stdcall }
+    pub fn SetDescription(This ∈ IShellLinkW, pszName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszName) >= 2 && len(pszName) % 2 == 0 && pszName[len(pszName)-1] == 0 && pszName[len(pszName)-2] == 0 ensure This' ↦ _ && pszName' == pszName && pszName' ↦ _ { host expr call This[0][7](This, pszName) stdcall }
+    pub fn GetWorkingDirectory(This ∈ IShellLinkW, pszDir ∈ Array(0..255) inout, cch ∈ minwindef.INT) (r ∈ winnt.HRESULT) where cch >= 0 && 2 * cch <= len(pszDir) ensure This' ↦ _ && pszDir' ↦ _ { host expr call This[0][8](This, pszDir, cch) stdcall }
+    pub fn SetWorkingDirectory(This ∈ IShellLinkW, pszDir ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszDir) >= 2 && len(pszDir) % 2 == 0 && pszDir[len(pszDir)-1] == 0 && pszDir[len(pszDir)-2] == 0 ensure This' ↦ _ && pszDir' == pszDir && pszDir' ↦ _ { host expr call This[0][9](This, pszDir) stdcall }
+    pub fn GetArguments(This ∈ IShellLinkW, pszArgs ∈ Array(0..255) inout, cch ∈ minwindef.INT) (r ∈ winnt.HRESULT) where cch >= 0 && 2 * cch <= len(pszArgs) ensure This' ↦ _ && pszArgs' ↦ _ { host expr call This[0][10](This, pszArgs, cch) stdcall }
+    pub fn SetArguments(This ∈ IShellLinkW, pszArgs ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszArgs) >= 2 && len(pszArgs) % 2 == 0 && pszArgs[len(pszArgs)-1] == 0 && pszArgs[len(pszArgs)-2] == 0 ensure This' ↦ _ && pszArgs' == pszArgs && pszArgs' ↦ _ { host expr call This[0][11](This, pszArgs) stdcall }
+    pub fn GetHotkey(This ∈ IShellLinkW) (pwHotkey ∈ minwindef.WORD, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][12](This, &pwHotkey) stdcall }
+    pub fn SetHotkey(This ∈ IShellLinkW, wHotkey ∈ minwindef.WORD) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][13](This, wHotkey) stdcall }
+    pub fn GetShowCmd(This ∈ IShellLinkW) (piShowCmd ∈ minwindef.INT, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][14](This, &piShowCmd) stdcall }
+    pub fn SetShowCmd(This ∈ IShellLinkW, iShowCmd ∈ minwindef.INT) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][15](This, iShowCmd) stdcall }
+    pub fn GetIconLocation(This ∈ IShellLinkW, pszIconPath ∈ Array(0..255) inout, cch ∈ minwindef.INT) (piIcon ∈ minwindef.INT, r ∈ winnt.HRESULT) where cch >= 0 && 2 * cch <= len(pszIconPath) ensure This' ↦ _ && pszIconPath' ↦ _ { host expr call This[0][16](This, pszIconPath, cch, &piIcon) stdcall }
+    pub fn SetIconLocation(This ∈ IShellLinkW, pszIconPath ∈ Array(0..255), iIcon ∈ minwindef.INT) (r ∈ winnt.HRESULT) where len(pszIconPath) >= 2 && len(pszIconPath) % 2 == 0 && pszIconPath[len(pszIconPath)-1] == 0 && pszIconPath[len(pszIconPath)-2] == 0 ensure This' ↦ _ && pszIconPath' == pszIconPath && pszIconPath' ↦ _ { host expr call This[0][17](This, pszIconPath, iIcon) stdcall }
+    pub fn SetRelativePath(This ∈ IShellLinkW, pszPathRel ∈ Array(0..255), dwReserved ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pszPathRel) >= 2 && len(pszPathRel) % 2 == 0 && pszPathRel[len(pszPathRel)-1] == 0 && pszPathRel[len(pszPathRel)-2] == 0 ensure This' ↦ _ && pszPathRel' == pszPathRel && pszPathRel' ↦ _ { host expr call This[0][18](This, pszPathRel, dwReserved) stdcall }
+    pub fn Resolve(This ∈ IShellLinkW, hwnd ∈ Option(windef.HWND), fFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][19](This, hwnd, fFlags) stdcall }
+    pub fn SetPath(This ∈ IShellLinkW, pszFile ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszFile) >= 2 && len(pszFile) % 2 == 0 && pszFile[len(pszFile)-1] == 0 && pszFile[len(pszFile)-2] == 0 ensure This' ↦ _ && pszFile' == pszFile && pszFile' ↦ _ { host expr call This[0][20](This, pszFile) stdcall }
 }

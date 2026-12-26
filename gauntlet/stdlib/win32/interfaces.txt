@@ -1,0 +1,5 @@
+# The interfaces and classes of COM that are declared, each because a program wants it (docs/com-research.md §4). `I`, or `class C I`, a class and the interface it is made at.
+IUnknown
+IPersistFile
+IShellLinkW
+class ShellLink IShellLinkW

@@ -44,6 +44,8 @@ module windows/minwinbase {
     pub set READ_DIRECTORY_NOTIFY_INFORMATION_CLASS = -2^31..2^31-1
     pub set SECURITY_ATTRIBUTES = record { lpSecurityDescriptor ∈ basetsd.ULONG_PTR, bInheritHandle ∈ minwindef.BOOL }
     repr SECURITY_ATTRIBUTES c(nLength ∈ minwindef.DWORD = size, lpSecurityDescriptor, bInheritHandle)
+    pub set WIN32_FIND_DATAW = record { dwFileAttributes ∈ minwindef.DWORD, ftCreationTime ∈ minwindef.FILETIME, ftLastAccessTime ∈ minwindef.FILETIME, ftLastWriteTime ∈ minwindef.FILETIME, nFileSizeHigh ∈ minwindef.DWORD, nFileSizeLow ∈ minwindef.DWORD, dwReserved0 ∈ minwindef.DWORD, dwReserved1 ∈ minwindef.DWORD, cFileName ∈ Array(0..255), cAlternateFileName ∈ Array(0..255) }
+    repr WIN32_FIND_DATAW c(dwFileAttributes, ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh, nFileSizeLow, dwReserved0, dwReserved1, cFileName[520], cAlternateFileName[28])
     pub FIND_FIRST_EX_CASE_SENSITIVE = 1
     pub FIND_FIRST_EX_LARGE_FETCH = 2
     pub FIND_FIRST_EX_ON_DISK_ENTRIES_ONLY = 4

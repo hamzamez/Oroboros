@@ -1,6 +1,7 @@
 fn	IUnknown_QueryInterface_Proxy	dll=rpcrt4 x86=12	HRESULT __stdcall IUnknown_QueryInterface_Proxy(IUnknown *This, const IID *const riid, _COM_Outptr_ void **ppvObject)
 fn	IUnknown_AddRef_Proxy	dll=rpcrt4 x86=4	ULONG __stdcall IUnknown_AddRef_Proxy(IUnknown *This)
 fn	IUnknown_Release_Proxy	dll=rpcrt4 x86=4	ULONG __stdcall IUnknown_Release_Proxy(IUnknown *This)
+interface	IUnknown	iid=00000000-0000-0000-C000-000000000046	
 type	IUnknown		typedef struct IUnknown IUnknown
 type	IClassFactory		typedef struct IClassFactory IClassFactory
 type	LPUNKNOWN		typedef IUnknown *LPUNKNOWN

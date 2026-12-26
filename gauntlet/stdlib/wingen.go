@@ -38,16 +38,20 @@ func run(sdk bool, dir, targets string) error {
 	if err != nil {
 		return err
 	}
+	drafts := map[string]string{}
+	for mod, text := range files {
+		drafts[strings.TrimSuffix(winhdr.FileOf(mod), ".oro")] = text
+	}
 	old, _ := filepath.Glob(filepath.Join(targets, "win32", "*.oro"))
 	for _, p := range old { // what was drafted for a header that has nothing now
-		if mod := strings.TrimSuffix(filepath.Base(p), ".oro"); files[mod] == "" && winhdr.OnlyDraft(p) {
+		if mod := strings.TrimSuffix(filepath.Base(p), ".oro"); drafts[mod] == "" && winhdr.OnlyDraft(p) {
 			if err := os.Remove(p); err != nil {
 				return err
 			}
 		}
 	}
 	for mod, text := range files {
-		p := filepath.Join(targets, "win32", mod+".oro")
+		p := filepath.Join(targets, "win32", winhdr.FileOf(mod))
 		if err := os.WriteFile(p, []byte(winhdr.Merge(p, text)), 0o644); err != nil {
 			return err
 		}

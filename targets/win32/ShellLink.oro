@@ -1,0 +1,17 @@
+// COM's ShellLink, as the Windows SDK 10.0.26100.0 declares it in shobjidl_core.h: each method's place and prototype are its line of gauntlet/stdlib/win32/shobjidl_core.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/shobjidl_core/ShellLink {
+    use result
+    use windows/com
+    use windows/guiddef
+    use windows/minwindef
+    use windows/shobjidl_core/IShellLinkW
+    use windows/winnt
+    CLSID = record { Data1 : 136193, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
+    IID = record { Data1 : 136441, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
+    fn CoCreateInstance(a ∈ com.Apartment, rclsid ∈ guiddef.GUID, dwClsContext ∈ minwindef.DWORD, riid ∈ guiddef.GUID) (ppv ∈ Option(IShellLinkW.IShellLinkW), r ∈ winnt.HRESULT) ensure ppv ↦ a && a' ↦ _ {
+        host expr call CoCreateInstance(&rclsid, NULL, dwClsContext, &riid, &ppv) stdcall lib "ole32"
+    }
+    // a new one, by this process or by a server of its own on this machine; 'err is why there is none
+    pub fn new(a ∈ com.Apartment) (result.Result(IShellLinkW.IShellLinkW, winnt.HRESULT)) { (p, r) = CoCreateInstance(a, CLSID, 5, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}

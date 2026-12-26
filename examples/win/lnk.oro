@@ -22,7 +22,7 @@ fn target(path ∈ String) (result.Result(String, winnt.HRESULT)) where nulfree(
     try result.'ok(a) = com.enter(), result.'ok(link) = ShellLink.new(a), result.'ok(file) = IPersistFile.of(link),
         result.'ok(_) = passed(IPersistFile.Load(file, stringapiset.wide(path), 0)) {
         var b := array { 0 : _ ∈ 0..65535 }
-        try result.'ok(_) = passed(IShellLinkW.GetPath(link, b, shobjidl_core.SLGP_RAWPATH)) { result.'ok(stringapiset.narrow(b, stringapiset.units(b))) }
+        try result.'ok(_) = passed(IShellLinkW.GetPath(link, b, 32768, 'none, shobjidl_core.SLGP_RAWPATH)) { result.'ok(stringapiset.narrow(b, stringapiset.units(b))) }
     }
 }
 

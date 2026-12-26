@@ -1,5 +1,6 @@
-// unknwnbase.h's IUnknown, which every interface is: an object that is asked for its other interfaces, and counted.
+// COM's IUnknown, as the Windows SDK 10.0.26100.0 declares it in unknwnbase.h: each method's place and prototype are its line of gauntlet/stdlib/win32/unknwnbase.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/unknwnbase/IUnknown {
     pub set IUnknown = host "IUnknown*"
-    fn Release(p ∈ IUnknown) () implicit where p ↦ _ { host stmt call p[0][2](p) stdcall }
+    fn Release(This ∈ IUnknown) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
 }

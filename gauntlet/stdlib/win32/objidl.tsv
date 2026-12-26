@@ -46,12 +46,20 @@ fn	STGMEDIUM_UserSize64	dll=ole32 x86=none	unsigned long __stdcall STGMEDIUM_Use
 fn	STGMEDIUM_UserMarshal64	dll=ole32 x86=none	unsigned char *__stdcall STGMEDIUM_UserMarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__inout_xcount", "", "1.2") _Group_(_Inout_ _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
 fn	STGMEDIUM_UserUnmarshal64	dll=ole32 x86=none	unsigned char *__stdcall STGMEDIUM_UserUnmarshal64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in_xcount", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) _Pre_readable_size_(0) _SAL_nop_impl_) unsigned char *, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) STGMEDIUM *)
 fn	STGMEDIUM_UserFree64	dll=ole32 x86=none	void __stdcall STGMEDIUM_UserFree64(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) unsigned long *, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) STGMEDIUM *)
+interface	IPersistFile	iid=0000010b-0000-0000-C000-000000000046 base=IPersist	
+method	IPersistFile.GetClassID	place=3	HRESULT __stdcall IPersistFile_GetClassID(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IPersistFile *This, _SA_annotes3(SAL_name, "__RPC__out", "", "1.2") _Group_(_Out_ _SAL_nop_impl_) CLSID *pClassID)
+method	IPersistFile.IsDirty	place=4	HRESULT __stdcall IPersistFile_IsDirty(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IPersistFile *This)
+method	IPersistFile.Load	place=5	HRESULT __stdcall IPersistFile_Load(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IPersistFile *This, _SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) LPCOLESTR pszFileName, DWORD dwMode)
+method	IPersistFile.Save	place=6	HRESULT __stdcall IPersistFile_Save(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IPersistFile *This, _SA_annotes3(SAL_name, "__RPC__in_opt", "", "1.2") _Group_(_Pre_ _Notref_ _Maybenull_ _Pre_ _Valid_ _SAL_nop_impl_) LPCOLESTR pszFileName, BOOL fRemember)
+method	IPersistFile.SaveCompleted	place=7	HRESULT __stdcall IPersistFile_SaveCompleted(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IPersistFile *This, _SA_annotes3(SAL_name, "__RPC__in_opt", "", "1.2") _Group_(_Pre_ _Notref_ _Maybenull_ _Pre_ _Valid_ _SAL_nop_impl_) LPCOLESTR pszFileName)
+method	IPersistFile.GetCurFile	place=8	HRESULT __stdcall IPersistFile_GetCurFile(_SA_annotes3(SAL_name, "__RPC__in", "", "1.2") _Group_(_Pre_ _Notref_ _Notnull_ _Pre_ _Valid_ _SAL_nop_impl_) IPersistFile *This, _SA_annotes3(SAL_name, "__RPC__deref_out_opt", "", "1.2") _Group_(_SA_annotes3(SAL_name, "__RPC__deref_out", "", "1.2") _Group_(_Outptr_ _SAL_nop_impl_) _SAL_nop_impl_) LPOLESTR *ppszFileName)
 type	IMallocSpy		typedef struct IMallocSpy IMallocSpy
 type	IBindCtx		typedef struct IBindCtx IBindCtx
 type	IRunningObjectTable		typedef struct IRunningObjectTable IRunningObjectTable
 type	IPersistStream		typedef struct IPersistStream IPersistStream
 type	IMoniker		typedef struct IMoniker IMoniker
 type	IStorage		typedef struct IStorage IStorage
+type	IPersistFile		typedef struct IPersistFile IPersistFile
 type	IPersistStorage		typedef struct IPersistStorage IPersistStorage
 type	ILockBytes		typedef struct ILockBytes ILockBytes
 type	IEnumFORMATETC		typedef struct IEnumFORMATETC IEnumFORMATETC

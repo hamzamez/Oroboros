@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -30,7 +31,11 @@ func WriteEvidence(dir, targets string) error {
 	if err != nil {
 		return err
 	}
-	rows, unlinked, macros, err := Gather(units, func(u Unit, t string) (*Header, error) { return ReadUnit(clang, sdk, Triples[t], u) }, lk, lk86, TypesSaid(claims))
+	coms, err := ReadWanted(dir)
+	if err != nil {
+		return err
+	}
+	rows, unlinked, macros, err := Gather(units, func(u Unit, t string) (*Header, error) { return ReadUnit(clang, sdk, Triples[t], u) }, lk, lk86, TypesSaid(claims), coms)
 	if err != nil {
 		return err
 	}
@@ -123,6 +128,9 @@ func Merge(path, draft string) string {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		h := strings.TrimSuffix(filepath.Base(path), ".oro")
+		if m := regexp.MustCompile(`(?m)^module windows/(\w+)/`).FindStringSubmatch(draft); m != nil { // COM's
+			return "// COM's " + h + ", as the Windows SDK 10.0.26100.0 declares it in " + m[1] + ".h: each method's place and prototype are its line of gauntlet/stdlib/win32/" + m[1] + ".tsv (docs/com-research.md §4).\n" + draft
+		}
 		return "// " + h + ".h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/" + h + ".tsv.\n" + draft
 	}
 	hand, _, _ := strings.Cut(string(b), Mark)

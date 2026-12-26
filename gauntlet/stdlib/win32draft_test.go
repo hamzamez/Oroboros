@@ -46,8 +46,10 @@ func draftDiffers(t *testing.T, change func([]winhdr.Row), read func(string) ([]
 	m := winhdr.NewModel(rows, claims, hand)
 	m.Draft()
 	files := m.Files()
+	drafts := map[string]string{}
 	for _, mod := range slices.Sorted(maps.Keys(files)) {
-		p := filepath.Join(targets, "win32", mod+".oro")
+		drafts[winhdr.FileOf(mod)] = files[mod]
+		p := filepath.Join(targets, "win32", winhdr.FileOf(mod))
 		b, err := read(p)
 		if err != nil || string(b) != winhdr.Merge(p, files[mod]) {
 			bad = append(bad, mod+".oro is not its draft: go run gauntlet/stdlib/wingen.go")
@@ -55,7 +57,7 @@ func draftDiffers(t *testing.T, change func([]winhdr.Row), read func(string) ([]
 	}
 	old, _ := filepath.Glob(filepath.Join(targets, "win32", "*.oro"))
 	for _, p := range old {
-		if files[strings.TrimSuffix(filepath.Base(p), ".oro")] == "" && winhdr.OnlyDraft(p) {
+		if drafts[filepath.Base(p)] == "" && winhdr.OnlyDraft(p) {
 			bad = append(bad, filepath.Base(p)+" is of a header nothing is drafted of")
 		}
 	}
@@ -141,6 +143,29 @@ func drafted(t *testing.T, row func(*winhdr.Row), keep func(winhdr.Claim) bool) 
 			return "left out, " + m.Left()[mod][base]
 		}
 		return ""
+	}
+}
+
+// TestAMethodIsThroughItsTable: a method of an interface that is asked for is called through its place, and the object it leaves is held with its own; a function of a library that is given an object says nothing of
+// whose it is, COM's rules being of methods (com-research §4). PLANTED: a place that is another's, and the method read as a library's function.
+func TestAMethodIsThroughItsTable(t *testing.T) {
+	t.Parallel()
+	all := func(winhdr.Claim) bool { return true }
+	line := drafted(t, func(*winhdr.Row) {}, all)
+	const load = "This[0][5](This, pszFileName, dwMode) stdcall"
+	if l := line("objidl/IPersistFile", "Load"); !strings.Contains(l, load) || !strings.Contains(l, "ensure This' ↦ _") {
+		t.Errorf("Load is not through the sixth place of its table, its object the caller's still: %s", l)
+	}
+	if l := line("shlwapi", "SHSetThreadRef"); !strings.Contains(l, "punk ∈ Option(ptr)") || strings.Contains(l, "punk'") {
+		t.Errorf("SHSetThreadRef keeps an object with no owner of its own, and is drafted so: %s", l)
+	}
+	moved := drafted(t, func(r *winhdr.Row) {
+		if r.Kind == "method" && r.Name == "Load" {
+			r.Facts["place"] = "6"
+		}
+	}, all)
+	if l := moved("objidl/IPersistFile", "Load"); strings.Contains(l, load) {
+		t.Errorf("planted, a place that is another's: %s", l)
 	}
 }
 
@@ -291,9 +316,13 @@ func TestWin32sEvidenceIsTheSDKs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	coms, err := winhdr.ReadWanted(win32Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	read, _, _, err := winhdr.Gather(units, func(u winhdr.Unit, on string) (*winhdr.Header, error) {
 		return winhdr.ReadUnit(clang, sdk, winhdr.Triples[on], u)
-	}, lk, lk86, winhdr.TypesSaid(claims))
+	}, lk, lk86, winhdr.TypesSaid(claims), coms)
 	if err != nil {
 		t.Fatal(err)
 	}

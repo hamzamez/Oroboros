@@ -22,8 +22,10 @@
 //	                                   printed: a program it refuses to build
 //	<!-- run TARGET PATH [-checked] --> the block is what the built program printed
 //	<!-- portable PATH -->             the block is a run of lines of `oro check -target=all`
+//	<!-- orders TARGET PATH N -->      the block is a run of lines of `oro run -orders=N`: a program
+//	                                   of processes in N drawn orders, and whether two answers differ
 //
-// In a `part`, `gen`, `oro`, `core`, `ir`, `intervals`, `run` or `portable` block a line holding only `…` stands for
+// In a `part`, `gen`, `oro`, `core`, `ir`, `intervals`, `run`, `portable` or `orders` block a line holding only `…` stands for
 // lines left out: the pieces around it must appear in that order. Tabs compare
 // as four spaces and trailing blanks are dropped; nothing else is forgiven.
 //
@@ -33,15 +35,17 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 )
 
-var directive = regexp.MustCompile(`^<!--\s+(file|part|gen|oro|core|ir|intervals|build|run|portable)\s+(.*?)\s*-->$`)
+var directive = regexp.MustCompile(`^<!--\s+(file|part|gen|oro|core|ir|intervals|build|run|portable|orders)\s+(.*?)\s*-->$`)
 
 func norm(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
@@ -89,11 +93,23 @@ func within(block, text string) bool {
 	return compared
 }
 
+// limit, where it is not zero, is how long the next command may take: one that runs a
+// program many times is stopped there, and says so in what is compared.
+var limit time.Duration
+
 func run(name string, args ...string) string {
 	var buf bytes.Buffer
 	cmd := exec.Command(name, args...)
+	if limit != 0 {
+		ctx, cancel := context.WithTimeout(context.Background(), limit)
+		defer cancel()
+		cmd = exec.CommandContext(ctx, name, args...)
+	}
 	cmd.Stdout, cmd.Stderr = &buf, &buf
-	cmd.Run() // a refusal is an exit code, and its text is what is compared
+	err := cmd.Run() // a refusal is an exit code, and its text is what is compared
+	if limit != 0 && err != nil && strings.Contains(err.Error(), "killed") {
+		fmt.Fprintf(&buf, "\nstopped after %v\n", limit)
+	}
 	return buf.String()
 }
 
@@ -256,6 +272,21 @@ func main() {
 			}
 		case "portable":
 			got = norm(oro("check", "-target=all", args[0]))
+			ok = within(block, got)
+		case "orders":
+			// the seeds are 1 to N, so the same program gives the same counts; a program that
+			// reads a clock does not, and its chapter shows one order by `run … -order=SEED`
+			// asked once more where it came to no end: `oro run -orders` was seen to wait
+			// for nothing, twice in some twenty runs, and to answer in seconds when asked again
+			oro("env") // the compiler is built before the limit begins
+			limit = time.Minute
+			for try := 0; try < 2; try++ {
+				got = norm(oro("run", "-target="+args[0], "-orders="+args[2], args[1]))
+				if !strings.Contains(got, "stopped after") {
+					break
+				}
+			}
+			limit = 0
 			ok = within(block, got)
 		}
 		if !ok {

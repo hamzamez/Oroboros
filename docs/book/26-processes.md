@@ -783,8 +783,57 @@ third
 Three sends, one after the other, and none of them waits. The messages arrive by their times.
 §26.2 said that two messages from one process to another arrive in the order they were sent:
 that is a rule about messages sent for *now*. A message for later is on its way by itself, and
-comes when its time has come. Of two for the same moment, the one asked for first arrives
-first.
+comes when its time has come.
+
+What is promised of it is one rule. A message for later is *due* at the moment it was sent plus
+its milliseconds. **Of two messages for later to the same process, the one due first arrives
+first**, however late both are. Of two due at the same moment, the one asked for first arrives
+first. And `send(a, m, 0)` is `send(a, m)`: no time at all is now.
+
+Two things are not promised, and the program above leans on both of them.
+
+Nothing is said between a message for later and one for now. "first" was sent for now, and on
+any machine it will usually be there before a message a tenth of a second away. No rule says it
+must be. The same program can be run so that it is not, and §26.12 says what this flag asks
+for:
+
+<!-- run go docs/book/code/processes/in-order.oro -order=1 -->
+```
+second
+third
+first
+```
+
+And the rule orders two messages by when they are *due*, which is not the same as by their
+numbers. "third" was sent before "second", so its clock started earlier. Its 300 milliseconds
+end later than the other's 100 unless the machine stood still for a fifth of a second between
+the two lines. It almost never does, and nothing forbids it.
+
+Send them the other way round, the smaller time first, and all three for later, and the order
+is certain whatever the machine does. A message sent later with a larger time is due later, and
+that needs no clock to know:
+
+<!-- file docs/book/code/processes/by-due.oro -->
+```oro
+use io
+
+export fn main() () receive String {
+    send(self, "first", 1)
+    send(self, "second", 100)
+    send(self, "third", 300)
+    loop n = 0 {
+        n >= 3 -> ()
+        else -> { receive { s -> ignore(io.print_line(s)) }; again(n + 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/processes/by-due.oro -->
+```
+first
+second
+third
+```
 
 ### To wait is to send yourself a message
 
@@ -912,7 +961,7 @@ workers of a group do.
 
 A program that prints by the clock is the one kind whose output this chapter cannot promise in
 general. In these three programs the times are far apart, so the order is the same on every
-machine.
+machine that keeps up. §26.12 comes back to what that is worth.
 
 ### What time it is, and how long it took
 
@@ -1720,25 +1769,152 @@ Three things about it.
   sent. In `keep.oro` the first worker reports job 1 and then dies on job 2; the second worker
   exists only because of that death, so its "a worker begins" cannot come before "job 1 is
   done", though the two lines have two senders.
-- **A message for later is on its way by itself** (§26.8). It arrives by its time, and this
-  law does not speak of it.
+- **A message for later is on its way by itself** (§26.8). Of two for later the one due first
+  arrives first, and between one for later and one for now this law says nothing.
 - **So is a message from outside.** When the host calls is nobody's to say.
 
 ### Every run
 
-A program is right when *every* run allowed by those six gives an answer you accept. The
-programs of this chapter were written so that every run gives the same output. In
+A program is right when *every* run allowed by those six gives an answer you accept. Most of
+the programs of this chapter were written so that every run gives the same output. In
 `primes.oro` each stage tells `main` its own prime, so 2 and 3 come from two senders; but 3
 was only found because the first stage passed it on, after it had reported 2, and the second
 law puts them in order. In `keep.oro` it is the same law, as above. In `rally.oro` every line
-is caused by the one before it, and `main` waits for the last. In `late.oro` it is the clock
-that decides, and the times are far apart. Where a program adds up what several workers send,
-the sum is the same in any order because `+` does not care about order; had it printed each
-number as it came, two runs could differ, and both would be correct runs of that program.
+is caused by the one before it, and `main` waits for the last.
 
 So the habit to form is this: **when two processes send to a third, and neither wrote because
 of the other, ask whether the answer depends on who is first.** If it does and should not, the
 program is wrong on every target, including the one where it happens to pass.
+
+### Asking for another run
+
+A target gives one run of the many, and the same one every time you ask. That is pleasant, and
+it is how a wrong program lives for years: its one run happens to be a good one.
+
+Go met this with its maps. The order in which a loop walks a map was never promised, but each
+early implementation had one, programs came to lean on it, and tests that passed on one machine
+failed on another. Go 1, in 2012, made the order unpredictable on purpose, so that a program
+leaning on it fails early, at home.
+
+`oro run` does the same for processes, when asked. `-order=7` runs the program in another of
+its runs, chosen by the number: one number is one run, the same on every target. `-orders=30`
+runs it in thirty drawn orders and compares what was printed.
+
+Two workers each square a number and tell `main`, which prints what it is told as it comes:
+
+<!-- file docs/book/code/processes/as-they-come.oro -->
+```oro
+use io
+
+// a worker squares its number and tells whoever asked
+fn worker(n ∈ 0..99, to ∈ Address(Int)) () { send(to, n * n) }
+
+export fn main() () receive Int {
+    ignore(start(worker(3, self)))
+    ignore(start(worker(4, self)))
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> io.print_int(n) }; again(k + 1) } }
+}
+```
+
+<!-- run go docs/book/code/processes/as-they-come.oro -->
+```
+9
+16
+```
+
+It prints that today, tomorrow, and on Windows and in the browser. Now ask:
+
+<!-- orders go docs/book/code/processes/as-they-come.oro 30 -->
+```
+as-they-come.oro: 2 answers in 30 orders
+      12  without -order
+      18  -order=1
+they differ first in line 1:
+  without -order   9
+  -order=1         16
+```
+
+Two answers. Twelve of the thirty orders printed what the plain run prints, and eighteen
+printed something else, of which `-order=1` is an example to look at:
+
+<!-- run go docs/book/code/processes/as-they-come.oro -order=1 -->
+```
+16
+9
+```
+
+This is the third law. The two squares come to `main` from two senders, and neither wrote
+because of the other, so either may be first. Both outputs are right runs of this program. If
+the order matters to whoever reads them, the program was wrong on the day it printed 9 and 16,
+and on every day since. The command ends with status 1 when two answers differ, so a script can
+ask it too.
+
+What to do about it depends on what was meant. If it was the total, add them up:
+
+<!-- file docs/book/code/processes/summed.oro -->
+```oro
+use io
+
+// a worker squares its number and tells whoever asked
+fn worker(n ∈ 0..99, to ∈ Address(Int)) () { send(to, n * n) }
+
+export fn main() () receive Int {
+    ignore(start(worker(3, self)))
+    ignore(start(worker(4, self)))
+    sum = loop k = 0, s = 0 {
+        k >= 2 -> s
+        else -> { n = receive { n -> n }; again(k + 1, s + n) }
+    }
+    ignore(io.print_int(sum))
+}
+```
+
+<!-- orders go docs/book/code/processes/summed.oro 30 -->
+```
+summed.oro: one answer in 30 orders
+```
+
+**One answer in thirty orders proves nothing.** Thirty were drawn from a set that may hold
+millions, and the one bad run need not be among them. Edsger Dijkstra said it of all testing in
+his Turing lecture of 1972: a test can show that a bug is there, and can never show that none
+is. Two answers are a proof: there they are, each with a number to see it again. That `summed`
+has one answer in *every* run is known the other way, by an argument. The two squares arrive
+in some order, and 9 + 16 is 16 + 9.
+
+**The room has two answers.** Ask the same of the chat room of §26.11:
+
+<!-- orders go docs/book/code/processes/room.oro 30 -->
+```
+room.oro: 2 answers in 30 orders
+      15  without -order
+      15  -order=1
+they differ first in line 1:
+  without -order   1 hello
+  -order=1         2 hello
+```
+
+§26.11 printed "1 hello" above "2 hello", and an earlier state of this chapter said that every
+run of its programs prints the same. The room does not, and the six laws say why. The room
+tells member 1 and then member 2. From there each line goes through its own member and its own
+screen to `main`: two senders to `main`, neither of which wrote because of the other. For a
+chat room that is as it should be, since nobody was promised to see a line before their
+neighbour does. But the output shown there is one run of two, and it was written by someone
+who knew the laws and had applied the habit above to every other program. A tool that asks for
+the other runs is for exactly that.
+
+**A program that leans on time has more.** The meaning has no clock: a step may take any time.
+So among the runs of `late.oro` there is one where a quick server is slow and `c`, with all its
+patience, is told `'late`; and among those of `beats.oro` one where the stop is due before the
+first beat.
+`-orders` draws such runs, and finds several answers for each. They are not faults of those
+programs. They are what the programs do on a machine that does not keep up, and a time limit
+never promised more than that. A program whose *rightness* must not depend on the machine uses
+times in rising order, as `by-due.oro` does, and that one has a single answer:
+
+<!-- orders go docs/book/code/processes/by-due.oro 30 -->
+```
+by-due.oro: one answer in 30 orders
+```
 
 ## 26.13 What is not here
 
@@ -1789,8 +1965,9 @@ program is wrong on every target, including the one where it happens to pass.
   program ends with a failure that says so.
 - `supervise.keep(most, child)` begins a crashed child again, from nothing. Keep what must
   survive in a process that does little.
-- `send(a, m, ms)` sends for later, and `time.after(ms, a, m)` is the same. Messages for later
-  arrive by their times, no sooner than asked.
+- `send(a, m, ms)` sends for later, and `time.after(ms, a, m)` is the same. No sooner than asked.
+  Of two for later to one process, the one due first arrives first; between one for later and one
+  for now nothing is promised.
 - To wait is to send oneself a message and receive it, so a process that waits still hears. A
   thing that may come too late is raced against a message to oneself.
 - `time.now()` is for how long, on a clock that only goes on; `time.unix()` is for what day, on
@@ -1804,6 +1981,8 @@ program is wrong on every target, including the one where it happens to pass.
 - Order is kept between two processes, and a message cannot overtake what caused it. Between
   senders that have nothing to do with each other nothing is said: ask of every program whether
   its answer depends on who was first.
+- `oro run -orders=30` runs a program in thirty of its orders and says when two answers differ;
+  `-order=N` shows one of them again. Two answers prove a race. One answer proves nothing.
 
 ## Not built yet, and the decisions
 
@@ -1818,13 +1997,17 @@ clause on the header
 `start` is given, and the supervisor as a definition
 ([0276](../decisions/0276-a-process-is-begun-with-a-computation-and-a-supervisor-is-a-definition.md));
 a message for later
-([0286](../decisions/0286-a-message-may-be-sent-for-later.md)), and one from outside
+([0286](../decisions/0286-a-message-may-be-sent-for-later.md)), which of two arrives first
+([0303](../decisions/0303-of-two-messages-for-later-the-one-due-first-arrives-first.md)), and one from outside
 ([0287](../decisions/0287-the-outside-is-a-sender.md)); what may be
 shared
 ([0267](../decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md));
 `remove`
 ([0279](../decisions/0279-a-key-is-removed-by-writing-that-it-is-absent.md),
-[0288](../decisions/0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md)). How it is built,
+[0288](../decisions/0288-a-key-is-removed-by-a-function-that-is-lent-the-map.md)); a run in another
+order ([0301](../decisions/0301-several-processors-give-one-processors-run.md), built and held to a
+second judge in [orders-2026-12-26](../../gauntlet/results/orders-2026-12-26.md), which also says
+which orders are drawn and which are not). How it is built,
 and what was measured, is in
 [processes-2026-12-24](../../gauntlet/results/processes-2026-12-24.md).
 

@@ -1,0 +1,10 @@
+use io
+
+// a worker squares its number and tells whoever asked
+fn worker(n ∈ 0..99, to ∈ Address(Int)) () { send(to, n * n) }
+
+export fn main() () receive Int {
+    ignore(start(worker(3, self)))
+    ignore(start(worker(4, self)))
+    loop k = 0 { k >= 2 -> (); else -> { receive { n -> io.print_int(n) }; again(k + 1) } }
+}

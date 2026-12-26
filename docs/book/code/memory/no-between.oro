@@ -1,0 +1,12 @@
+use ended
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70                       // F
+    k = ended.over(line)
+    io.print_int(ended.next(k))
+    line[1] := 73                       // I, and the reader is used once more below
+    io.print_int(ended.next(k))
+    io.print_int(line[1])
+}

@@ -1,0 +1,12 @@
+use win/print
+use windows/bstr
+
+export fn main() {
+    case bstr.of(array { 104, 0, 105, 0 }) {
+        'some(t) -> {
+            bstr.free(t)
+            ignore(print.print_int(bstr.size(t)))
+        }
+        'none -> ()
+    }
+}

@@ -1,0 +1,11 @@
+use io
+
+export fn main() {
+    var pages := array { array { 0 } : _ ∈ 0..1 }
+    var line := array { 5, 5 }
+    pages[0] := line
+    line[0] := 7
+    kept = pages[0]
+    io.print_int(if len(kept) > 0 { kept[0] } else { 0 })
+    io.print_int(line[0])
+}

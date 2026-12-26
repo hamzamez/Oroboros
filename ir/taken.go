@@ -1158,6 +1158,23 @@ func (h *lockState) flow(from lockState, a, b V) {
 	}
 }
 
+// endsWell is whether a region that control never leaves ends the program with status 0: the end of a program that did what it was to do, and not a stop. WHAT IT WAS GIVEN IT HAS GIVEN UP THERE, as where `main` returns (ADR 0302). A windows
+// program's `main` leaves by its own exit of 0, read as a stop is, and what it borrowed and kept was refused on Go and in a loop and not there. A program's `abandon`, a trap, an exit of any other status, owe nothing: the program is not where it was to end. PlantEndOwesNothing.
+func (w *goesTo) endsWell(r *Region) bool {
+	if r.T != TUnreachable || len(r.Stmts) == 0 || PlantEndOwesNothing {
+		return false
+	}
+	s := &r.Stmts[len(r.Stmts)-1]
+	if s.Op != OCall || len(s.Args) != 1 {
+		return false
+	}
+	d := w.def[s.Args[0]]
+	return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt && d.Lit.Int == 0
+}
+
+// PlantEndOwesNothing asks nothing of what is held where a program ends by an exit, as before (TestAProgramThatEndsHasGivenBack).
+var PlantEndOwesNothing bool
+
 // leave is the end of a region.
 func (t *takenCtx) leave(h lockState) error {
 	r := h.at.r
@@ -1168,7 +1185,10 @@ func (t *takenCtx) leave(h lockState) error {
 	}
 	switch r.T {
 	case TUnreachable:
-		return nil
+		if h.leaf != "" || !t.w.endsWell(r) {
+			return nil
+		}
+		return t.kept(h)
 	case TBranch:
 		b, sure := h.truth[r.Cond]
 		for k, sub := range []*Region{r.Then, r.Else} {

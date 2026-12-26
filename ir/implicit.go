@@ -388,9 +388,9 @@ func (c *ender) walk(r *Region, i int, ex lives, v V, null int8) {
 	}
 }
 
-// stops is an arm that only stops the program, a trap's or an `abandon`'s: nothing is ended there, as no table is released. A path that comes to no end after doing more, a windows program's `main`, which leaves by ExitProcess, ends what it has at its last use as any other.
+// stops is an arm that only stops the program, a trap's or an `abandon`'s, and no program's end (ADR 0302): nothing is ended there, as no table is released. A path that comes to no end after doing more, a windows program's `main`, which leaves by ExitProcess, ends what it has at its last use as any other.
 func (c *ender) stops(r *Region) bool {
-	return r.T == TUnreachable && !slices.ContainsFunc(r.Stmts[:max(0, len(r.Stmts)-1)], func(s Stmt) bool {
+	return r.T == TUnreachable && !c.w.endsWell(r) && !slices.ContainsFunc(r.Stmts[:max(0, len(r.Stmts)-1)], func(s Stmt) bool {
 		p, _ := c.tg.Prims.Get(s.Name)
 		return s.Op == OCall && !p.Pure || len(s.Sub) > 0
 	})

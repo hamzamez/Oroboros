@@ -424,7 +424,7 @@ a verifier, run after lowering and after every pass that rewrites the IR.
   function's own: new at every call it comes from, and only ever a receiver.
 - **W19 (what is taken).** A value a host's call gives, `ensure p ↦ _`, of a kind some call takes, `where p ↦ _`, is taken once on every path from the one, and neither it nor
   what is made of it is an operand after; what is taken is such a value, given of the object it is taken with (ADR 0261 item 6,
-  [lock-2026-12-22](../../gauntlet/results/lock-2026-12-22.md)). `CheckTaken`, asked before the decision.
+  [lock-2026-12-22](../../gauntlet/results/lock-2026-12-22.md)). `CheckTaken`, asked before the decision. A path that ends the program with status 0 is an end as a return is; one that stops it, by `abandon` or another status, owes nothing (ADR 0302).
 - **W20 (a table an object keeps).** A table given to a host's call that does not give it back is no operand after a call given a reference to a cell of an object that may hold it, and where such a
   call may follow, the table was made new by a call: it is no constant, parameter or element ([keptin-2026-12-23](../../gauntlet/results/keptin-2026-12-23.md)). `CheckLent`, with W18: one sentence, that a table is read at the state it was had at.
 

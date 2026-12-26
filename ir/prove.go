@@ -3880,13 +3880,18 @@ func EraseClaims(f *Func) { // and a proof's own regions with them
 }
 
 // AfterName names an OThe that is its operand after a call wrote it in place: the same storage, whose contents are another's. It is for
-// the claims, whose terms are of contents, and is gone before the storage is planned.
+// the claims and the fits, whose terms are of contents, and is gone before the storage is planned.
 const AfterName = "#after"
 
 // PlantOneVersion reads a buffer a host wrote in place as it was before.
 var PlantOneVersion bool
 
-func eraseAfter(f *Func) {
+// PlantNamesGoneBeforeFits erases the names with the claims, and asks the fits without them, as before (TestWhatAHostWroteIsNoZero).
+var PlantNamesGoneBeforeFits bool
+
+// eraseAfter takes the names out and says whether there were any. THE LAST WHO ASKS OF CONTENTS IS THE FITS, and they were asked with the names gone: a buffer is made zeros, Windows writes the command line in it, and by the one name both had it was zeros still. Every argument was then empty, a loop over one
+// ran no step, and in a step that is none everything is proven: 10^29 fitted a word (libtext-2026-12-26, fitnames-2026-12-26). A function that has lost them says so, and no fit is asked of it (askFits).
+func eraseAfter(f *Func) bool {
 	as := map[V]V{}
 	f.Walk(func(r *Region) {
 		out := r.Stmts[:0]
@@ -3899,7 +3904,12 @@ func eraseAfter(f *Func) {
 		}
 		r.Stmts = out
 	})
+	if len(as) == 0 {
+		return false
+	}
 	f.rename(as)
+	f.nameless = true
+	return true
 }
 
 // ProveTotal is the sum of every function's claims, and ProveOpen the claims not proven, for a measurement.
@@ -3909,8 +3919,17 @@ var (
 	ProveWhere string
 )
 
-// decideClaims decides f's claims and takes them out, or says the first not proven.
+// decideClaims decides f's claims and takes them out, with the names of what a call wrote, or says the first not proven.
 func decideClaims(tg *emit.Target, f *Func, checked bool) error {
+	defer eraseAfter(f)
+	return decideNamed(tg, f, checked)
+}
+
+// decideNamed is decideClaims for one who asks more of f, and then erases the names itself.
+func decideNamed(tg *emit.Target, f *Func, checked bool) error {
+	if PlantNamesGoneBeforeFits {
+		defer eraseAfter(f)
+	}
 	if err := decideMemory(tg, f); err != nil {
 		return err
 	}
@@ -4030,7 +4049,6 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			}
 		}
 	})
-	defer eraseAfter(f)
 	if n == 0 {
 		return nil
 	}

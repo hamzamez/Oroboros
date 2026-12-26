@@ -306,7 +306,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	}
 	asked := f.asAsked()
 	claimed := f.withClaims()
-	if err := decideClaims(tg, f, checked); err != nil {
+	if err := decideNamed(tg, f, checked); err != nil {
 		return emit.BigPlan{}, nil, err
 	}
 	if err := asked(func(g *Func) error { return hostJudged(tg, g, "proven") }); err != nil {
@@ -326,6 +326,10 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	shiftsByNothing(f)
 	Fuse(tg, f)
 	leg := decideFits(tg, f, claimed, sig, checked)
+	if eraseAfter(f) { // two names are one value now, and the facts of neither are its
+		f.facts = nil
+		leg = Decide(tg, f, checked)
+	}
 	if err := CheckCallbackResults(tg, f); err != nil {
 		return emit.BigPlan{}, nil, named(f.Name, err)
 	}

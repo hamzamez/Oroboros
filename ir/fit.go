@@ -63,7 +63,7 @@ type tried struct {
 
 // askFits is one round, of what was not tried before: how many it proved, of how many; of what a table is allocated by and nothing else, where only sizes are asked.
 func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool, onlySizes bool, was map[tried]bool) (n, asked int) {
-	if PlantFitUnasked || len(f.facts) != f.NV() {
+	if PlantFitUnasked || len(f.facts) != f.NV() || f.nameless && !PlantNamesGoneBeforeFits {
 		return 0, 0
 	}
 	s64 := iv{lo: ei(tg.Word.Lo), hi: ei(tg.Word.Hi)}

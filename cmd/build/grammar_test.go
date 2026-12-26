@@ -273,7 +273,7 @@ func TestFailuresAreASemilattice(t *testing.T) {
 // WHERE A TEXT IS WRONG AND WHAT WAS EXPECTED IS THE JOIN OF EVERY FAILURE OF THE GRAMMAR'S MEANING (lib/grammar.oro, trace): the library's machine, which keeps its log in a second and a
 // third run, against the meaning written down above, on random texts of a small language and near it. Each rule of the log is planted out of a copy of the library.
 func TestAFailureIsTheJoinOfWhatWasTried(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	texts := smallTexts(rand.New(rand.NewSource(planted.Seed(t))), 400)
 	differ := func(lib string) (int, string) {
 		t.Helper()
@@ -433,7 +433,7 @@ func isDigit(c byte) bool { return c >= '0' && c <= '9' }
 // the same things expected, on random expressions and texts near them. One code serves every level, and what says which was called, how a level leans and where a prefix operator's operand
 // ends are each planted.
 func TestOperatorsAreTheLadder(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	r := rand.New(rand.NewSource(planted.Seed(t)))
 	texts := []string{"1+2*3", "2^3^2", "10-4-3", "2^-1*3", "~1<2<3", "~1<2", "-2^2!", "1<2<3", "1 + ~ 2 + 3 < 4", "(1", "", "3!!", "- -1", "1 2"}
 	for len(texts) < 600 {
@@ -546,7 +546,7 @@ func tree(events, s string) string {
 // A TREE IS WRITTEN AS A TEXT WHOSE TREE IT IS (lib/grammar.oro, unparse), on random texts of a language with operators, a word that is no name, comments, an optional comma no event tells
 // of and a token within a token: written with a space, each text has the tree it was written of, and writes itself again; written with nothing, it is the text without its spaces.
 func TestAGrammarReadBackwards(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	r := rand.New(rand.NewSource(planted.Seed(t)))
 	sp := func() string { return []string{"", "", "", " ", "  ", "#a 1\n"}[r.Intn(6)] }
 	var sum func(deep int) string

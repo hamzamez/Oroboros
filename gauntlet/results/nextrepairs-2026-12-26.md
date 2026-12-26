@@ -42,6 +42,7 @@ A `}` too many ended a file in silence. On the browser a program that decodes a 
 | what was slow, or refused | why | now |
 |---|---|---|
 | `examples/json/why.oro`, 66 s for Go | a constant's block is read once ([ADR 0251](../../docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md)), but not one whose value holds a table, and a grammar is a record of tables: it was run at each place that names it, six times, each asked every claim | read once, and each place has a copy of the tables: 28 s, the emitted text the same (`eval/notation.go`) |
+| a grammar's program for windows, `examples/num/calc.oro`, 64 s | whether a loop ends is asked of each pair of its variables across each jump back, and what is known at the jump was set up and undone for each pair | set up once a jump: 30 s, the emitted text the same (`ir/sct.go`) |
 | a block with a call in an arm its run does not take: "internal: a claim was asked of nobody" | the run ends the claims it comes to | what it never reached is thrown away with its code, and nothing is owed of it (`ir/askrun.go`, `unreached`) |
 
 ## What failed first
@@ -49,13 +50,14 @@ A `}` too many ended a file in silence. On the browser a program that decodes a 
 1. **Two makers of a computation's text.** The one text of a choice and of a loop was made in one place and a table's rule's in another, which did not mark what it had read: `linkrev` and `freq`, both of the corpus, were refused. There is one maker now.
 2. **Asking for a name changed an answer.** The first form of that maker followed every name of a value, and following one writes in the prover's tables: `examples/win/mirror.oro` was refused, on windows alone. It follows only a renaming.
 3. **Weakening the storage's rule** is of the kind that has gone wrong here before (a relation relaxed for one check weakens every check that reads it), so ten false programs were written first: a host given zeros, a lent buffer left with one, a payload, a part, a read before the filling. Each is refused by the claim of its own.
+4. **And it went wrong all the same**, by a road none of the ten took: the rule asked whether the wider set is *held as* the narrower by comparing the host's types, and on windows every table's is one, a pointer. A join of the library wrote its rows eight bytes each and gave them to a kept search that reads four; the join came out empty. A random test of the library's found it, on this branch, and it reached no other. Two types are held alike now where the host's type **and** the bytes of an element are the same, the rule asks that, and **the verifier asks it of every table handed to a function or answered by one**, which it had not: either stops the program alone (`TestATableHandedOnIsReadAtOneWidth`).
 
 ## Paid and bought
 
 | | |
 |---|---|
 | language | no word. Programs refused before are accepted; one shape that answered wrongly is refused |
-| compiler | COMPILERLINES |
+| compiler | about 2,850 lines more and 190 fewer, comments among them, the containers', grammars' and relations' repairs and the stored answers of [answers](answers-2026-12-26.md) included |
 | library | `csv.part`, `split.part` lose the run-time check of an end before a beginning, now proven; `csv.decode` states what it answers |
 | proofs | COUNTS |
 | emitted text | EMITTED |

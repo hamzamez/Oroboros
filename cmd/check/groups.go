@@ -421,6 +421,7 @@ type testEvent struct {
 	Test    string
 	Elapsed float64
 	Output  string
+	Time    time.Time
 }
 
 // editedTests are the test files the working tree changes, by `;`: a commit's own, and the
@@ -667,6 +668,9 @@ func (c *checker) compilerStep() result {
 				stopped = yields.leave(w)
 				took = time.Since(t0).Round(time.Second)
 				text, report = readTestJSON(out.Bytes())
+				if stopped {
+					dropAfter(yields.at(w), report)
+				}
 				if reads != "" && !stopped { // one stopped did not say all it read
 					asked.took(g.pkg, cmd.Dir, reads, opens, report)
 				}
@@ -882,6 +886,19 @@ func dropKilled(text string, report map[testKey]testEvent) {
 		}
 	}
 }
+
+// dropAfter leaves out what a group said once it was being stopped: its tree is ended a process at a time, and a test whose program was ended before it says in its own words that it failed
+// (TestAGrammarReadBackwards, arms-2026-12-26).
+func dropAfter(at time.Time, report map[testKey]testEvent) {
+	for k, e := range report {
+		if !e.Time.IsZero() && !e.Time.Before(at) && !PlantSaidWhileStopping {
+			delete(report, k)
+		}
+	}
+}
+
+// PlantSaidWhileStopping believes a test that saw its own program ended (TestWhatIsSaidWhileStoppingIsNoVerdict).
+var PlantSaidWhileStopping bool
 
 // PlantKilledIsFailed takes a test that was stopped for one that failed (TestAKilledTestHasNotFailed).
 var PlantKilledIsFailed bool

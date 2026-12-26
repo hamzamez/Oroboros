@@ -7,7 +7,7 @@
 //       names.set(k, s)                 s in its place, where k < names.size()
 //       names.pop()                     the last, which is then no more in it, where names.size() > 0
 //       names.cut(n)                    the first n are kept, where n <= names.size()
-//       names.all()                     a table of them, for whoever wants one
+//       names.table()                   a table of them, for whoever wants one
 //   })
 //
 // A loop that uses a list says `names.ok()` in its invariant. What is asked of a place that is not there is refused by the compiler.
@@ -31,6 +31,8 @@ pub fn push(t ∈ Array(Int) inout, n ∈ Nat inout, x ∈ Int) ()
     ensure n' == n + 1 && n' <= len(t') && (len(t) <= 2^30 + 16 ⇒ len(t') <= 2^30 + 16) && t'[n] == x && (∀ k ∈ 0..n - 1 : t'[k] == t[k])
 { put(t, n, x, 0) }
 
+// `push` and `pop` are a list's and a heap's, where one end is worked at or what comes out is chosen; `put` and `take` a ring's, in at one end and out at the other.
+
 // The last of them, which is then no more there.
 pub fn pop(t ∈ Array(Int), n ∈ Nat inout) (x ∈ Int)
     where 0 < n && n <= len(t)
@@ -38,7 +40,7 @@ pub fn pop(t ∈ Array(Int), n ∈ Nat inout) (x ∈ Int)
 { n := n - 1; t[n] }
 
 // A table of them alone.
-pub fn all(t ∈ Array(Int), n ∈ Nat) (r ∈ Array(Int))
+pub fn table(t ∈ Array(Int), n ∈ Nat) (r ∈ Array(Int))
     where n <= len(t)
     ensure len(r) == n && (∀ k ∈ 0..n - 1 : r[k] == t[k])
 { alloc(array { t[k] : k ∈ 0..n - 1 }) }
@@ -56,7 +58,7 @@ pub fn with(e, use_it) {
         pop : fn() { n := one(n - 1, n); t[n] },
         cut : fn(k) { n := upto(k, n) },
         size : fn() { n },
-        all : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
+        table : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
         ok : fn() { 0 <= n && n <= len(t) && len(t) <= 2^30 + 16 }
     })
 }

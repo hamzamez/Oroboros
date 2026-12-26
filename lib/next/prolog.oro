@@ -335,8 +335,8 @@ fn copied(h ∈ Array(Int), w ∈ Int) (Array(Int)) {
         lists.with(0, fn(todo) {
             todo.push(w)
             loop k = 0 invariant out.ok() && todo.ok() && 0 <= k {
-                todo.size() == 0 -> out.all()
-                k >= LONG -> { out.cut(0); out.all() }
+                todo.size() == 0 -> out.table()
+                k >= LONG -> { out.cut(0); out.table() }
                 else -> {
                     w = seen(todo.pop())
                     p = (w - 1) / 2

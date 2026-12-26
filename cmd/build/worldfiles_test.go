@@ -91,7 +91,7 @@ export fn main() {
         else -> case console.read_line() {
             'none -> again(false)
             'some(s) -> {
-                q = split.of(s, "|")
+                q = split.cut(s, "|")
                 if len(q) == 4 { ignore(io.print_line(answer(q[0], q[1], q[2], number(q[3])))) } else { console.complain("what|place|word|number") }
                 again(true)
             }
@@ -625,10 +625,10 @@ export fn main() {
     a = os.Args()
     if len(a) > 1 { case files.remove_all(a[1]) { result.'ok(_) -> say("ok"); result.'err(f) -> say(files.said(f)) } } else {
         r = files.temporary(fn(dir) {
-            sub = path.at(dir, "sub")
+            sub = path.in(dir, "sub")
             case files.make(sub) { result.'ok(_) -> (); result.'err(f) -> say(files.said(f)) }
-            case files.write(path.at(sub, "f"), array { 1, 2, 3 }) { result.'ok(_) -> (); result.'err(f) -> say(files.said(f)) }
-            case files.about(path.at(sub, "f")) { result.'ok(a) -> say(decimal(a.size)); result.'err(f) -> say(files.said(f)) }
+            case files.write(path.in(sub, "f"), array { 1, 2, 3 }) { result.'ok(_) -> (); result.'err(f) -> say(files.said(f)) }
+            case files.about(path.in(sub, "f")) { result.'ok(a) -> say(decimal(a.size)); result.'err(f) -> say(files.said(f)) }
             say(dir)
             7
         })

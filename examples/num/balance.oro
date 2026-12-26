@@ -48,7 +48,7 @@ fn read(b ∈ Array(0..255)) {
 
 fn balanced(s ∈ String) (String) {
     (count, es, ms, left) = read(utf8_encode(s))
-    (a, rank) = matrix.reduced(Q, matrix.of(es, ms, fn(i, j) { c = count[i * MOST + j]; ratio.whole(if j < left { c } else { -c }) }))
+    (a, rank) = matrix.reduced(matrix.of(es, ms, fn(i, j) { c = count[i * MOST + j]; ratio.whole(if j < left { c } else { -c }) }), Q)
     if rank >= ms { "cannot be" } else if rank < ms - 1 { "is more than one reaction" } else {
         // each row begins with a one at its own molecule; the one no row begins at is taken once
         var x := array { ratio.whole(0) : _ ∈ 0..ms - 1 }

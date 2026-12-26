@@ -47,7 +47,7 @@ export fn main() () receive Heard {
     loop k = FIRST {
         k >= len(av) || k > 999 -> ()
         else -> {
-            q = split.of(av[k], "|")
+            q = split.cut(av[k], "|")
             said = if len(q) != 3 { "?" } else if !web.good(q[2]) { "no address" } else {
                 ms = number(q[0])
                 t = time.now()
@@ -73,7 +73,7 @@ export fn main() () receive Heard {
 func webSource(target string) string {
 	uses, args, first := "use os\nuse time", "os.Args()", "1"
 	if target == "browser" {
-		uses, args, first = "use browser/window\nuse js\nuse time", `split.of(js.text(window.name()), " ")`, "0"
+		uses, args, first = "use browser/window\nuse js\nuse time", `split.cut(js.text(window.name()), " ")`, "0"
 	}
 	return strings.NewReplacer("USES", uses, "ARGS", args, "FIRST", first).Replace(webDriver)
 }

@@ -1,15 +1,15 @@
 // path: names, and the paths made of them.
 //
 //   use next/path
-//   path.at("photos", "2024.jpg")                    // "photos/2024.jpg", where path.one of the name
+//   path.in("photos", "2024.jpg")                    // "photos/2024.jpg", where path.one of the name
 //   path.names("a/b/c")                              // "a", "b", "c"
-//   path.of(array { "a", "b" })                      // "a/b", where every one is one name
+//   path.join(array { "a", "b" })                    // "a/b", where every one is one name
 //   if path.inside(p) { path.under(dir, p) }         // a path that somebody else wrote, held inside dir
 //   if path.portable(name) { … }                     // a name on every host
 //
 // WHAT IT IS. A path is a sequence of names, one a folder and the next something in it. Written, the names stand with "/" between them, and since no name holds a "/" the two say the same:
 //
-//   names(of(t)) is t for every table of names that is not empty, and of(names(p)) is p where `inside(p)`.
+//   names(join(t)) is t for every table of names that is not empty, and join(names(p)) is p where `inside(p)`.
 //
 // "/" divides on Windows too, whose own functions take it, so a path made here is one text on every host.
 //
@@ -20,7 +20,7 @@
 // Two names that differ only in their case are two on Linux and one on Windows. That is a fact of two names and not of one, and nothing here says it.
 //
 // A place that begins at a drive or at a root, `C:\photos` or `/home/me`, is a text of the host's own, from the command line or the environment. It is given to next/files as it is, and to
-// `at` and `under` to go on from; it is not taken apart.
+// `in` and `under` to go on from; it is not taken apart.
 //
 // Tried on random names, and on Windows itself (cmd/build/world_test.go).
 use next/split
@@ -74,7 +74,7 @@ pub fn portable(s ∈ String) (r ∈ Bool) { one(s) && windows(s) && len(utf8_en
 pub fn all_one(t ∈ Array(String)) (r ∈ Bool) { loop i = 0 { i >= len(t) -> true; one(t[i]) -> again(i + 1); else -> false } }
 
 // what is called name in the folder dir, "" being the one the program runs in
-pub fn at(dir ∈ String, name ∈ String) (String) where one(name) { joined(dir, name) }
+pub fn in(dir ∈ String, name ∈ String) (String) where one(name) { joined(dir, name) }
 
 fn joined(dir ∈ String, rest ∈ String) (String) {
     b = utf8_encode(dir)
@@ -83,9 +83,9 @@ fn joined(dir ∈ String, rest ∈ String) (String) {
 }
 
 // a path's names; the path of no name is ""
-pub fn names(p ∈ String) (Array(String)) { if p == "" { alloc(array { "" : _ ∈ 0..-1 }) } else { split.of(p, "/") } }
+pub fn names(p ∈ String) (Array(String)) { if p == "" { alloc(array { "" : _ ∈ 0..-1 }) } else { split.cut(p, "/") } }
 
-pub fn of(t ∈ Array(String)) (String) where all_one(t) { loop i = 0, p = "" { i >= len(t) -> p; else -> again(i + 1, if i == 0 { t[i] } else { p ++ "/" ++ t[i] }) } }
+pub fn join(t ∈ Array(String)) (String) where all_one(t) { loop i = 0, p = "" { i >= len(t) -> p; else -> again(i + 1, if i == 0 { t[i] } else { p ++ "/" ++ t[i] }) } }
 
 // p is names with "/" between them, and so stays inside what it is put under: "a/b" and no "../b", "/b", "a//b" nor "C:\b"
 pub fn inside(p ∈ String) (r ∈ Bool) {

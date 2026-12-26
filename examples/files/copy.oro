@@ -34,14 +34,14 @@ fn copy(from ∈ String, to ∈ String) (Bool) {
             ignore(r) // what cannot be listed is said when it is copied
             l.push(p)
         })
-        l.all()
+        l.table()
     })
 
     file = fn(place, there, e) {
         if path.one(e.name) {
-            case copied(path.at(place, e.name), path.at(there, e.name)) {
+            case copied(path.in(place, e.name), path.in(there, e.name)) {
                 'none -> { count := (count + 1) mod 2^53; bytes := (bytes + e.size) mod 2^62 }
-                'some(f) -> say(path.at(place, e.name), f)
+                'some(f) -> say(path.in(place, e.name), f)
             }
         } else { () }
     }

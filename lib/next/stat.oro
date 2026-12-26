@@ -4,7 +4,7 @@
 //   use next/stat
 //   m = fold.over(t, stat.moments())                     m.n, m.sum, m.squares: how many, their sum, the sum of their squares
 //   if m.n > 0 { stat.mean(m.n, m.sum) } else { … }
-//   stat.root(stat.variance(m.n, m.sum, m.squares))      the standard deviation
+//   int.root(stat.variance(m.n, m.sum, m.squares))      the standard deviation
 //
 // WHAT IT IS. The mean and the variance of n numbers are read off three sums, and sums join: of two tables the three sums of both
 // are the sums' sums, where two means have no mean of both without the two counts. So the one fold here is `moments`, and the rest
@@ -45,17 +45,6 @@ pub fn variance(n ∈ 1.., s ∈ Int, q ∈ Nat) (v ∈ Nat) where s * s <= n * 
     v = share(n * n, n * q - s * s)
     assert below(n, v, q)
     v
-}
-
-// the square root of v
-pub fn root(v ∈ Nat) (r ∈ Nat) ensure r * r <= v && v < (r + 1) * (r + 1) {
-    loop lo = 0, hi = v + 1 invariant 0 <= lo && lo < hi && hi <= v + 1 && lo * lo <= v && v < hi * hi {
-        hi - lo <= 1 -> lo
-        else -> {
-            m = lo + (hi - lo) / 2
-            if m * m <= v { again(m, hi) } else { again(lo, m) }
-        }
-    }
 }
 
 // ---- why sum² <= n · squares -----------------------------------------------

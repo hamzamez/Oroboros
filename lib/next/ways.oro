@@ -1,9 +1,9 @@
 // ways: THE BEST OF ALL WAYS FROM ANY PLACE TO ANY OTHER, for what one means by best.
 //
 //   use next/ways
-//   d = ways.close(ways.shortest, ways.table(ways.shortest, n, from, to, km), n)     d[i * n + j] is how far it is from i to j
-//   d = ways.close(ways.widest, ways.table(ways.widest, n, from, to, tonnes), n)     and what the best way there bears
-//   v = ways.onward(ways.longest, start, from, to, days)                             roads that only go on: when each can begin
+//   d = ways.close(ways.table(n, from, to, km, ways.shortest), n, ways.shortest)     d[i * n + j] is how far it is from i to j
+//   d = ways.close(ways.table(n, from, to, tonnes, ways.widest), n, ways.widest)     and what the best way there bears
+//   v = ways.onward(start, from, to, days, ways.longest)                             roads that only go on: when each can begin
 //
 // WHAT IT IS. A road is worth a number. `then(a, b)` is what one is worth after another, `either(a, b)` what a choice of the two is, `here`
 // what it is to stay, `none` that there is no way. A way is worth its roads by `then`; two places are worth all the ways between them by
@@ -45,7 +45,7 @@ pub widest = record { none : 0, here : FAR, either : fn(a, b) { if a >= b { a } 
 
 // The best of all ways between any two of n places, out of a table of what the road from i to j is worth at i * n + j. By the k-th round
 // d[i * n + j] is the best of the ways whose places between are below k.
-pub fn close(w ∈ Choice(0..2^31-1), e ∈ Array(Weight), n ∈ 0..2^12) (d ∈ Array(Weight))
+pub fn close(e ∈ Array(Weight), n ∈ 0..2^12, w ∈ Choice(0..2^31-1)) (d ∈ Array(Weight))
     where len(e) == n * n
     ensure len(d) == len(e) && (∀ p ∈ 0..len(e) - 1 : w.either(d[p], e[p]) == d[p])
 {
@@ -77,7 +77,7 @@ pub counted = record { either : fn(a, b) { capped(a, b) }, along : fn(a, x) { a 
 
 // What each place is worth: start[v], or what a road brings to v out of what the place it leaves is worth. The roads stand in order of the
 // place they leave, so that place is done with when its first road is looked at.
-pub fn onward(w ∈ Onward(0..2^31-1), start ∈ Array(Weight), tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), cost ∈ Array(Weight)) (v ∈ Array(Weight))
+pub fn onward(start ∈ Array(Weight), tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), cost ∈ Array(Weight), w ∈ Onward(0..2^31-1)) (v ∈ Array(Weight))
     where len(head) == len(tail) && len(cost) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < head[e] && head[e] < len(start)) &&
         (∀ e ∈ 0..len(tail) - 1 : ∀ f ∈ 0..len(tail) - 1 : e <= f ⇒ tail[e] <= tail[f])
     ensure len(v) == len(start)
@@ -93,7 +93,7 @@ pub fn onward(w ∈ Onward(0..2^31-1), start ∈ Array(Weight), tail ∈ Array(0
 }
 
 // The table `close` reads, out of roads: none between two places that no road joins, here from a place to itself, and either where two do.
-pub fn table(w ∈ Choice(0..2^31-1), n ∈ 0..2^12, tail ∈ Array(0..2^12-1), head ∈ Array(0..2^12-1), cost ∈ Array(Weight)) (d ∈ Array(Weight))
+pub fn table(n ∈ 0..2^12, tail ∈ Array(0..2^12-1), head ∈ Array(0..2^12-1), cost ∈ Array(Weight), w ∈ Choice(0..2^31-1)) (d ∈ Array(Weight))
     where len(head) == len(tail) && len(cost) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n && head[e] < n)
     ensure len(d) == n * n
 {

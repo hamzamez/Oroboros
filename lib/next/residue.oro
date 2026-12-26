@@ -3,7 +3,7 @@
 //   use next/residue
 //   residue.plus(a, b, n)   minus   times       a and b in 0..n - 1, and so is the answer
 //   residue.power(a, e, n)                      a · a · … · a, e of them
-//   residue.inverse(a, n)                       the x with a · x = 1, or 0 where there is none
+//   residue.inverse(a, n)                       'some of the x with a · x = 1, and 'none where there is none
 //   residue.prime(n)                            whether n is prime: decided, not guessed
 //   residue.factors(n)                          the primes n is the product of, in no order
 //
@@ -90,7 +90,7 @@ fn meant(k ∈ Nat, u ∈ Nat, b ∈ Nat, n ∈ 1..) () where u < n ensure upon(
 
 pub fn power(a ∈ Word, e ∈ Nat, n ∈ 2..2^63-1) (r ∈ Word) where a < n ensure r < n && r == int.rest(raised(a, e), n) {
     assert meant(e, 1, a, n)
-    p.by(record {
+    p.by(a, e, record {
         unit : fn() { 1 },
         op : fn(x, y) { times(x, y, n) },
         within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n },
@@ -99,7 +99,7 @@ pub fn power(a ∈ Word, e ∈ Nat, n ∈ 2..2^63-1) (r ∈ Word) where a < n en
             assert squared(k, r, b, n)
             times(b, b, n)
         }
-    }, a, e)
+    })
 }
 
 // ---- an inverse -------------------------------------------------------------
@@ -142,7 +142,7 @@ fn closes(y ∈ Nat, x ∈ Nat, c ∈ Nat, d ∈ Nat, k ∈ 0..1, n ∈ 2.., a �
         assert no_part(n, a - i)
         if k == 0 { assert a * (n - c) >= 0; assert int.only(a * (n - c), n, a - i, 1) } else { assert a * c >= 0; assert int.only(a * c, n, i, 1) } } }
 }
-pub fn inverse(a ∈ Word, n ∈ 2..2^63-1) (r ∈ Word) where a < n
+fn or_none(a ∈ Word, n ∈ 2..2^63-1) (r ∈ Word) where a < n
     ensure r < n && (int.common(a, n) == 1 ⇒ int.rest(a * r, n) == 1) && (int.common(a, n) != 1 ⇒ r == 0)
 {
     assert closes(a, n, 0, 1, 0, n, a, 1, 0)
@@ -159,6 +159,13 @@ pub fn inverse(a ∈ Word, n ∈ 2..2^63-1) (r ∈ Word) where a < n
         else -> c
     }
 }
+pub fn inverse(a ∈ Word, n ∈ 2..2^63-1) (r ∈ Option(Word)) where a < n
+    ensure (∀ x ∈ Word : r == 'some(x) ⇒ x < n && int.rest(a * x, n) == 1) && (r == 'none ⇔ int.common(a, n) != 1)
+{
+    x = or_none(a, n)
+    assert int.only(0, n, 0, 0)
+    if x == 0 { 'none } else { 'some(x) }
+}
 
 // ---- primes -----------------------------------------------------------------
 
@@ -169,7 +176,7 @@ TRIED = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 }
 // n - 1 is 2^s · d, d odd. Of a prime n, a taken d times is 1, or squared fewer than s times it comes to n - 1 (Miller 1976, Rabin 1980).
 // The power is the loop of `power` without what it proves, which would be proven again in each place this stands: a factoring compiles in 2.5 s and not 12.
 fn passes(a ∈ Word, d ∈ Word, s ∈ Word, n ∈ 3..2^63-1) (Bool) where a < n {
-    x = p.by(p.of(1, fn(x, y) { times(x, y, n) }) with { within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n } }, a, d)
+    x = p.by(a, d, p.of(1, fn(x, y) { times(x, y, n) }) with { within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n } })
     if x == 1 { true } else {
         loop i = 1, y = x invariant 0 <= y && y < n {
             y == n - 1 -> true

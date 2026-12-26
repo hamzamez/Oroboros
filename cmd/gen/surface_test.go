@@ -392,3 +392,29 @@ func TestAResultsNameIsItsOwn(t *testing.T) {
 		t.Errorf("the value before it asked, as before: %v; the test sees nothing", err)
 	}
 }
+
+// AN `ensure` OF SEVERAL CONJUNCTS SAYS THE ONE THAT FAILS, as a call's `where` does, and that it is false where its negation is proven; the results' own sets are in it, in the order they are written.
+func TestAnEnsureSaysTheConjunctThatFails(t *testing.T) {
+	planted.Beside(t)
+	of := func(results, ensure, answer string) string {
+		return "fn g(n ∈ 2..9) (" + results + ") " + ensure + " { " + answer + " }\nexport fn f(n ∈ 5..6) (Int) { (a, b) = g(n); a }\n"
+	}
+	last := of("a ∈ Int, b ∈ Int", "ensure a >= 0 && a + b == n && a <= b", "(n - n / 2, n / 2)")
+	for _, c := range []struct{ src, says, not string }{
+		{last, "does not establish its `ensure`, a <= b", "a + b == n"},
+		{of("a ∈ Int, b ∈ Int", "ensure a <= b && a + b == n", "(n / 2 - 1, n - n / 2)"), "a + b == n, which does not hold", "&&"},
+		{of("a ∈ 1..n - 1, b ∈ 1..a", "", "(n / 2, n - n / 2)"), "does not establish its `ensure`, b ∈ 1..a", "a ∈ 1..n - 1"},
+	} {
+		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.says) || strings.Contains(err.Error(), c.not) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantEnsureWhole = true
+	defer func() { eval.PlantEnsureWhole = false }()
+	if _, err := onGo(t, last); err == nil || !strings.Contains(err.Error(), "a + b == n && a <= b") {
+		t.Errorf("said whole, as before: %v; the test sees nothing", err)
+	}
+}

@@ -591,6 +591,39 @@ oro: third, line 3: at requires 2 <= len(t) - 1, which does not follow here
   false at: len(t) = 2
 ```
 
+A result's set may mention the parameters, and a result before it, and so may a table's elements. `split` cuts `n`
+things into two shares, the first the larger; and `ends` says of its answer what its caller needs to use it:
+
+<!-- file docs/book/code/claims/share.oro -->
+```oro
+fn split(n ∈ 2..1000) (big ∈ 1..n - 1, small ∈ 1..big) { (n - n / 2, n / 2) }
+
+fn ends(n ∈ 1..1000) (Array(0..n - 1)) { array { 0, n - 1 } }
+
+export fn picked(t ∈ Array(Int)) (Int) where 2 <= len(t) && len(t) <= 1000 {
+    (big, small) = split(len(t))
+    e = ends(len(t))
+    t[big] + t[big - small] + t[e[1]]
+}
+```
+
+Every lookup in `picked` is proven from the two headers alone: `big` from `big ∈ 1..n - 1`, `big - small` from
+`small ∈ 1..big` beside it, and `e[1]` because each element of `e` is in `0..n - 1`. The two functions owe it in their
+bodies. An odd number has no two equal shares, and it matters which
+of them takes the one left over:
+
+<!-- file docs/book/code/claims/no-share.oro -->
+```oro
+fn split(n ∈ 2..1000) (big ∈ 1..n - 1, small ∈ 1..big) { (n / 2, n - n / 2) }
+
+export fn first(n ∈ 2..1000) (Int) { (big, small) = split(n); big }
+```
+
+<!-- gen go docs/book/code/claims/no-share.oro -->
+```
+oro: split, line 1: the body does not establish its `ensure`, small ∈ 1..big && big ∈ 1..n - 1
+```
+
 **Conditions.** In `either`, the `if` splits the facts. In the first branch `n > 50`, so
 `n - 50` is in 1..50. In the second `n <= 50`. With `len(t) >= 51` both lookups are inside.
 Every `if`, every `case` arm and every loop guard adds a fact to its own branch and the

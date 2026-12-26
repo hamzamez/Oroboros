@@ -329,6 +329,7 @@ func separated(c *Claim, numbers map[string]ends) *Claim {
 	if a, ok := out.Result.(*Apply); ok {
 		if v, ok := a.Fn.(*Var); ok && v.Name == "tuple" { // OF SEVERAL RESULTS each has its claim, by its own name, and may say the results before it
 			parts := append([]Expr(nil), a.Args...)
+			var said []Expr
 			for i, s := range parts {
 				at, place := lentSet(s)
 				name := ResultComponent(i)
@@ -338,13 +339,14 @@ func separated(c *Claim, numbers map[string]ends) *Claim {
 				base, claim := lifted(opened(at, earlier, known), &Var{Name: name})
 				if claim != nil {
 					parts[i] = place(base)
-					if !PlantSeparationErased {
-						out.Post = and(claim, out.Post)
-					}
+					said = append(said, claim)
 				}
 				earlier[name], known[name] = true, saidEnds(s, known)
 			}
 			out.Result = &Apply{Pos: a.Pos, Fn: a.Fn, Args: parts, No: a.No}
+			for i := len(said) - 1; i >= 0 && !PlantSeparationErased; i-- { // in the order written
+				out.Post = and(said[i], out.Post)
+			}
 		}
 	}
 	if x, s, phi, ok := separation(opened(out.Result, earlier, known)); ok {

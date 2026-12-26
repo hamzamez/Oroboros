@@ -1371,6 +1371,11 @@ func (x *prover) length(t V) presburger.Lin {
 		if f := x.fact(r); f.hasLn {
 			out = append(out, ofTable(f.ln, l)...)
 		}
+		if s != nil && x.pureTable(s) && !PlantTwinsLengthApart { // `len(utf8_encode(b)) > 0` asked in the arm of an `&&` is of the b read after it, whose bytes are made again
+			if w := x.spelled(r); w != r {
+				out = append(out, presburger.EqF(x.length(w).Add(l, -1)))
+			}
+		}
 		return out
 	})
 	x.vars[n].v = -1
@@ -4370,6 +4375,9 @@ func (x *prover) cellRead(s *Stmt) string {
 // PlantCellCountedHalf names a table while the calls given each cell are being counted, and PlantTwinNamedOnce leaves a table under the name it first had. Either alone is mended by the other: a table's text asked for another's name while the
 // other's was being found, and one table by one rule had two names, by the order of the questions (TestATableHasOneNameWhoeverAsksFirst).
 var PlantCellCountedHalf, PlantTwinNamedOnce bool
+
+// PlantTwinsLengthApart gives a table made again after an arm that made it a length of its own, as before (TestALengthAskedInAnAndIsKnown).
+var PlantTwinsLengthApart bool
 
 // PlantIntervalOfAName says of a table's elements the interval of a name their rule reads (TestAnEntryAnswersATableOfPairs).
 var PlantIntervalOfAName bool

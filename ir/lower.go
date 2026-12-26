@@ -546,6 +546,9 @@ func handleEqs(tg *emit.Target, f *Func) bool {
 	return true
 }
 
+// PlantDiagonalUnsaid leaves an equality of texts as the bytes it compares where the target writes it out, as before (TestAGuardOnATextIsKnown).
+var PlantDiagonalUnsaid bool
+
 // diagonals makes each `==` at a sort other than ℤ's that sort's diagonal
 // (ADR 0186): the host's equality, a call, where its representation is
 // injective on the sort; the derived term otherwise, its instance checked once
@@ -618,6 +621,14 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 				continue
 			}
 			out = inlineInto(f, out, c, s.Args, s.Res, ren)
+			// WHAT THE TERM COMPUTES IS THE EQUALITY IT STANDS FOR (ADR 0186: e is injective, so s = t iff e(s) = e(t)). A guard `if s != "."` had become two tables' lengths and bytes, and the claim `s != "."` under it, a text's, did not follow
+			// from it: refused on windows, where Go's own `==` stays a call and is read as the equation. PlantDiagonalUnsaid.
+			if key == "string" && !PlantDiagonalUnsaid {
+				v, same := &Expr{K: EArg}, Cmp("eq", &Expr{K: EArg, I: 1}, &Expr{K: EArg, I: 2})
+				is := &Prop{K: PBool, L: v}
+				out = append(out, Stmt{Op: ORequire, Args: []V{s.Res[0], s.Args[0], s.Args[1]}, Line: s.Line, Claim: &Claim{Of: "an equality", Assumed: true,
+					P: Any(All(is, same), All(Neg(is), Neg(same)))}})
+			}
 		}
 		r.Stmts = out
 		if r.T == TBranch {

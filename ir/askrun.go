@@ -3,8 +3,10 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/tally"
 )
 
 // A CLAIM A RUN MEETS IS ASKED OF THE RUN (claimends-2026-12-25). A notation's block that is not known by staging is run while compiling (notation.go), and its value is all that is kept: the code goes, and the claims
@@ -225,6 +227,100 @@ func (in *interp) propAt(p *Prop, args []V, at *quantified) (holds, said bool) {
 	case PNot:
 		h, s := in.propAt(p.Subs[0], args, at)
 		return !h, s
+	case PForall, PExists:
+		if at == nil {
+			return in.overAll(p, args)
+		}
+		return in.each(p, args, at)
+	}
+	return false, false
+}
+
+// overAll is the last answer of a quantified formula, and what it read.
+type overAll struct {
+	of          []cval // the values of reads, a table's entries copied
+	reads       []int
+	holds, said bool
+}
+
+// THE ANSWER STANDS WHILE NOTHING IT READS HAS CHANGED: a formula is a function of the values it names, and an invariant over a table is asked at every turn of a loop that seldom writes it. A grammar's run asked 2,080 entries at 8,464 turns, and wrote one at 697
+// (modular-2026-12-26). A number is no number's place, so a table is as it was where each entry is the same number still: looked at and not computed.
+func (in *interp) overAll(p *Prop, args []V) (holds, said bool) {
+	was := in.overs[p]
+	if was == nil {
+		was = &overAll{reads: argsRead(p)}
+		if in.overs == nil {
+			in.overs = map[*Prop]*overAll{}
+		}
+		in.overs[p] = was
+	} else if in.same(was, args) {
+		return was.holds, was.said
+	}
+	was.holds, was.said = in.each(p, args, nil)
+	was.of = was.of[:0]
+	for _, i := range was.reads {
+		x := in.env[args[i]]
+		x.arr = slices.Clone(x.arr)
+		was.of = append(was.of, x)
+	}
+	return was.holds, was.said
+}
+
+// PlantTableAsItWas answers of a table that was written since as of the one before (TestANotationsClaimsAreAskedOfItsRun).
+var PlantTableAsItWas bool
+
+// OversAsked counts the quantified formulas asked of a run, and those answered as before.
+var OversAsked, OversKept tally.N
+
+func (in *interp) same(was *overAll, args []V) bool {
+	OversAsked.Inc()
+	for k, i := range was.reads {
+		x, y := in.env[args[i]], was.of[k]
+		if x.tab != y.tab || x.text != y.text || x.none != y.none || x.b != y.b || (x.i == nil) != (y.i == nil) || x.i != nil && x.i.Cmp(y.i) != 0 ||
+			!PlantTableAsItWas && !slices.Equal(x.arr, y.arr) {
+			return false
+		}
+	}
+	OversKept.Inc()
+	return true
+}
+
+// argsRead are the places among a statement's arguments that a formula names.
+func argsRead(p *Prop) []int {
+	var out []int
+	var ofE func(e *Expr)
+	var ofP func(p *Prop)
+	ofE = func(e *Expr) {
+		if e == nil {
+			return
+		}
+		if e.K == EArg && !slices.Contains(out, e.I) {
+			out = append(out, e.I)
+		}
+		ofE(e.L)
+		ofE(e.R)
+		ofP(e.Cond)
+		for _, x := range e.Args {
+			ofE(x)
+		}
+	}
+	ofP = func(p *Prop) {
+		if p == nil {
+			return
+		}
+		ofE(p.L)
+		ofE(p.R)
+		for _, q := range p.Subs {
+			ofP(q)
+		}
+	}
+	ofP(p)
+	return out
+}
+
+// each asks a quantified formula of every value of its variable.
+func (in *interp) each(p *Prop, args []V, at *quantified) (holds, said bool) {
+	switch p.K {
 	case PForall, PExists:
 		// over the values its domain bounds: 0 <= x && x < len(t), whose two ends the run has
 		lo, hi := in.endsOf(p.Subs[0], p.X, args, at)

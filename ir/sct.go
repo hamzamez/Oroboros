@@ -227,20 +227,14 @@ func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region
 	n := len(body.Params)
 	// Each step aⱼ − pᵢ at each taken continue: the symbolic step against
 	// base pᵢ, met with the facts' difference there (tripRefine's reading).
-	type edge struct {
-		cr   *Region
-		i, j int
-	}
-	known := map[edge]iv{}
+	known, had := make([]iv, len(taken)*n*n), make([]bool, len(taken)*n*n)
 	var ask func(cr *Region, i, j int) iv
-	step := func(cr *Region, i, j int) iv { // a function of the back edge and the pair, while the facts stand: asked again for the second orientation
-		k := edge{cr, i, j}
-		d, ok := known[k]
-		if !ok {
-			d = ask(cr, i, j)
-			known[k] = d
+	step := func(c, i, j int) iv { // a function of the back edge and the pair, while the facts stand: asked again for the second orientation
+		k := (c*n+i)*n + j
+		if !had[k] {
+			known[k], had[k] = ask(taken[c], i, j), true
 		}
-		return d
+		return known[k]
 	}
 	// WHAT IS KNOWN AT A BACK EDGE IS SET UP ONCE FOR IT, and every pair of variables is asked there: set up and undone for each pair, it was a third of the compile of a grammar's
 	// program, whose loops carry a dozen variables over a dozen edges (nextrepairs-2026-12-26). So the pairs are asked edge by edge, and what was set up is undone when another is come to.
@@ -311,9 +305,9 @@ func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region
 	for j := range across {
 		across[j] = ivBot
 	}
-	for _, cr := range taken {
+	for c := range taken {
 		for j := range across {
-			across[j] = joinIV(across[j], step(cr, j, j))
+			across[j] = joinIV(across[j], step(c, j, j))
 		}
 	}
 	for j, joined := range across {
@@ -339,7 +333,7 @@ func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region
 var PlantOneOrientation bool
 
 // changesSize is the theorem over a loop's measures: σⱼ·pⱼ for each parameter, and both signs for one that wavers.
-func (a *intervals) changesSize(body *Region, cur []fact, taken []*Region, step func(*Region, int, int) iv, orient []int, wavers []bool) bool {
+func (a *intervals) changesSize(body *Region, cur []fact, taken []*Region, step func(c, i, j int) iv, orient []int, wavers []bool) bool {
 	type measure struct{ p, sign int }
 	var ms []measure
 	for j, o := range orient {
@@ -350,14 +344,14 @@ func (a *intervals) changesSize(body *Region, cur []fact, taken []*Region, step 
 	}
 	n := len(ms)
 	var edges []scGraph
-	for _, cr := range taken {
+	for c := range taken {
 		g := newSCGraph(n)
 		for i := 0; i < n; i++ {
 			for j := 0; j < n; j++ {
 				if ms[i].sign != ms[j].sign {
 					continue
 				}
-				d := step(cr, ms[i].p, ms[j].p)
+				d := step(c, ms[i].p, ms[j].p)
 				if d.bot {
 					continue
 				}

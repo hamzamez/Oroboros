@@ -317,7 +317,26 @@ export fn main() { io.print_int(k { abc }) }
 	if err := logicGen(t, unmet); err != nil {
 		t.Errorf("a claim of an arm the run does not take was refused: %v", err)
 	}
+	// a table asked of at every turn and written at one: what was answered of it stands until then
+	filled := func(least string) string {
+		return `use io
+pub notation k(w) {
+    b = utf8_encode(w)
+    var c := array { 5 : _ ∈ 0..63 }
+    loop i = 0 invariant 0 <= i && (∀ j ∈ 0..63 : c[j] >= ` + least + `) {
+        i >= len(b) -> ()
+        else -> { if b[i] == 98 { c[7] := 3 } else { () }; again(i + 1) }
+    }
+    c[7]
+}
+export fn main() { io.print_int(k { aaaabaaa }) }
+`
+	}
+	if err := logicGen(t, filled("3")); err != nil {
+		t.Errorf("an invariant over a table, true at each turn, was refused: %v", err)
+	}
 	wrong := []logicCase{
+		{"a table written since", filled("4"), "a loop's invariant does not hold at every iteration"},
 		{"a table", block("0..90", "src[0] + g"), "far's parameter src is in Array(0..90), and is given a value outside it: entry 2 is 97"},
 		{"an invariant", block("0..255", sum("60")), "a loop's invariant does not hold at every iteration"},
 	}
@@ -335,8 +354,13 @@ export fn main() { io.print_int(k { abc }) }
 			t.Errorf("with the fault planted the claim of the arm not taken is told as lost, got %v", err)
 		}
 	})
+	planting(t, []*bool{&ir.PlantTableAsItWas}, func() {
+		if err := logicGen(t, wrong[0].src); err != nil {
+			t.Errorf("with a written table taken as it was, still refused, by another rule: %v", err)
+		}
+	})
 	planting(t, []*bool{&ir.PlantRunClaimsUnasked, &eval.PlantPlainClaimOwed}, func() {
-		if err := logicGen(t, wrong[1].src); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
+		if err := logicGen(t, wrong[2].src); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("want the claims of the block told, got %v", err)
 		}
 	})

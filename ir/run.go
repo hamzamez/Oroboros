@@ -80,6 +80,8 @@ type interp struct {
 	budget int
 	// claims has the claims it meets asked of the run (askrun.go)
 	claims bool
+	// overs are the answers of its claims' quantified parts (askrun.go)
+	overs map[*Prop]*overAll
 }
 
 // heapRun is a run with storage (heaprun_test.go): it runs the statements it models, and counts the run's regions, its calls'

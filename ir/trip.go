@@ -128,16 +128,15 @@ func (a *intervals) tripRefine(s *Stmt, init, cur []fact, lc *exitFacts) bool {
 		if !taken {
 			continue // a dead arm's continue is never taken: it adds no step
 		}
+		undo := a.atContinue(body.Params, rec[1])
 		for j, q := range body.Params {
 			// Two sound bounds on v − p at this continue, met: the symbolic
 			// step, and the difference of the two facts there, each under
 			// this arm's guards. The second is what a reset to a literal has:
 			// `(again 0 …)` under v ∈ [1, 9] steps by [−9, −1].
-			undo := a.atContinue(body.Params, rec[1])
-			d := meetIV(a.delta(cr.Args[j], q, 4), subIV(rec[0][j].v, rec[1][j].v))
-			undo()
-			steps[j] = joinIV(steps[j], d)
+			steps[j] = joinIV(steps[j], meetIV(a.delta(cr.Args[j], q, 4), subIV(rec[0][j].v, rec[1][j].v)))
 		}
+		undo()
 	}
 	var best *big.Int
 	consider := func(b *big.Int, ok bool) {
@@ -410,27 +409,37 @@ func (a *intervals) pairRefine(body *Region, init, cur []fact, lc *exitFacts, be
 		return false
 	}
 	ps := body.Params
+	n := len(ps)
+	// the steps of every pair, back edge by back edge: what is known at one is set up once for it, and each argument has one form there. Set up for each pair, it was a seventh of the compile of a grammar's program (modular-2026-12-26)
+	step, asked := make([]iv, n*n), make([]bool, n*n)
+	for j := range ps {
+		for k := range ps {
+			step[j*n+k] = ivBot
+			// a difference unbounded both ways at entry is so at every turn
+			asked[j*n+k] = j != k && !init[j].hasEl && !init[k].hasEl && subIV(init[j].v, init[k].v) != ivTop
+		}
+	}
+	forms := make([]lform, n)
+	for _, cr := range taken {
+		undo := a.atContinue(ps, lc.at[cr][1])
+		for j, v := range cr.Args {
+			forms[j] = a.linForm(v, 6)
+			forms[j].add(a.pl(ps[j]), -1)
+		}
+		for i := range step {
+			if asked[i] {
+				step[i] = joinIV(step[i], forms[i/n].sub(forms[i%n]).eval(a))
+			}
+		}
+		undo()
+	}
 	refined := false
 	for j := range ps {
 		for k := range ps {
-			if j == k || init[j].hasEl || init[k].hasEl {
+			if !asked[j*n+k] || step[j*n+k].bot {
 				continue
 			}
-			step, ok := ivBot, true
-			for _, cr := range taken {
-				undo := a.atContinue(ps, lc.at[cr][1])
-				d, dok := a.formStep(cr.Args[j], ps[j], cr.Args[k], ps[k])
-				undo()
-				if !dok {
-					ok = false
-					break
-				}
-				step = joinIV(step, d)
-			}
-			if !ok || step.bot {
-				continue
-			}
-			phi := tripInterval(subIV(init[j].v, init[k].v), step, best)
+			phi := tripInterval(subIV(init[j].v, init[k].v), step[j*n+k], best)
 			if m := meetIV(cur[j].v, addIV(phi, cur[k].v)); m != cur[j].v {
 				cur[j].v = m
 				refined = true
@@ -438,20 +447,6 @@ func (a *intervals) pairRefine(body *Region, init, cur []fact, lc *exitFacts, be
 		}
 	}
 	return refined
-}
-
-// formStep is (aⱼ − pⱼ) − (aₖ − pₖ) on lform forms, evaluated by the facts:
-// the step of pⱼ − pₖ across one continue.
-func (a *intervals) formStep(aj, pj, ak, pk V) (iv, bool) {
-	fj, ok1 := a.linForm(aj, 6)
-	fk, ok2 := a.linForm(ak, 6)
-	if !ok1 || !ok2 {
-		return iv{}, false
-	}
-	d := fj.sub(fk)
-	d.add(a.pl(pj), -1)
-	d.add(a.pl(pk), +1)
-	return d.eval(a), true
 }
 
 // lform is Σ cₐ·a + k: an integer-coefficient combination of atoms (values,
@@ -492,37 +487,36 @@ func (l lform) eval(a *intervals) iv {
 // parameter, a loop's result, a read, a promoted host operation outside the
 // word) is an atom. Depth bounds the walk; past it the value is an atom too,
 // which is exact, only less cancelling.
-func (a *intervals) linForm(v V, depth int) (lform, bool) {
+func (a *intervals) linForm(v V, depth int) lform {
 	atom := lform{terms: map[V]int64{a.pl(v): 1}, k: exactIV(0)}
 	d := a.def[v]
 	if depth < 0 || d == nil || (d.Name != "" && d.Op.IsArith() && !a.inWord(a.fs[v].v)) {
-		return atom, true
+		return atom
 	}
 	switch d.Op {
 	case OConst:
 		if c, ok := a.constOf(v); ok {
-			return lform{terms: map[V]int64{}, k: exactIV(c)}, true
+			return lform{terms: map[V]int64{}, k: exactIV(c)}
 		}
 	case OAdd, OSub:
-		x, _ := a.linForm(d.Args[0], depth-1)
-		y, _ := a.linForm(d.Args[1], depth-1)
+		x, y := a.linForm(d.Args[0], depth-1), a.linForm(d.Args[1], depth-1)
 		if d.Op == OAdd {
 			y = lform{terms: map[V]int64{}, k: exactIV(0)}.sub(y)
 		}
-		return x.sub(y), true
+		return x.sub(y)
 	case OMul:
 		for _, pr := range [][2]V{{d.Args[0], d.Args[1]}, {d.Args[1], d.Args[0]}} {
 			if c, ok := a.constOf(pr[1]); ok && c > -1<<31 && c < 1<<31 {
-				x, _ := a.linForm(pr[0], depth-1)
+				x := a.linForm(pr[0], depth-1)
 				out := lform{terms: map[V]int64{}, k: mulIV(exactIV(c), x.k)}
 				for u, cu := range x.terms {
 					out.terms[u] = cu * c
 				}
-				return out, true
+				return out
 			}
 		}
 	}
-	return atom, true
+	return atom
 }
 
 // THEOREM 3 (bounded increments; smashfd-2026-09-16's, on the IR). Let a

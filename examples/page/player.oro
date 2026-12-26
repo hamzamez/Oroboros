@@ -64,6 +64,7 @@ export fn main() {
                 on("timeupdate", fn() { show(m) })
                 on("durationchange", fn() { show(m) })
                 on("error", fn() { wrong(m) })
+                wrong(m) // the file may have failed before anybody listened
                 case document.getElementById("go") {
                     'none -> ()
                     'some(b) -> EventTarget.addEventListener(b, "click", fn(_) { if HTMLMediaElement.paused(m) { play(m) } else { HTMLMediaElement.pause(m) } })

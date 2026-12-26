@@ -1,0 +1,37 @@
+// DECODING UNDOES ENCODING, proven: hexadecimal (lib/next/hex.oro, RFC 4648 §8), of bytes of any number and of every alphabet.
+//
+// A byte is the two digits it is cut into, x = 16·(x / 16) + x % 16, and where v undoes a, the digits read back are the digits written.
+use io
+use next/hex
+
+set Byte = 0..255
+set Digit = 0..15
+
+fn back(x ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure, v ∈ fn(l ∈ Byte) (Digit) pure) (r ∈ Array(Byte))
+    where len(x) <= 2^40 && (∀ d ∈ 0..15 : v(a(d)) == d)
+    ensure len(r) == len(x) && (∀ i ∈ 0..len(x) - 1 : r[i] == x[i])
+{
+    y = hex.encode_by(x, a)
+    r = hex.decode_by(y, v)
+    assert ∀ i ∈ 0..len(x) - 1 : v(y[2 * i]) == x[i] / 16
+    assert ∀ i ∈ 0..len(x) - 1 : v(y[2 * i + 1]) == x[i] % 16
+    r
+}
+
+fn text(t ∈ Array(Byte)) (String) { if utf8_valid(t) { utf8_decode(t) } else { "?" } }
+
+export fn main() () {
+    // the RFC's own vectors (§10)
+    f = utf8_encode("foobar")
+    loop n = 0 {
+        n > 6 -> ()
+        else -> {
+            x = alloc(array { f[i] : i ∈ 0..n - 1 })
+            y = hex.encode_by(x, fn(d) { hex.capital(d) })
+            z = back(x, fn(d) { hex.letter(d) }, fn(l) { hex.digit(l) % 16 })
+            ignore(io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\""))
+            again(n + 1)
+        }
+    }
+    ignore(io.print_line(case hex.decode(utf8_encode("CaFe0")) { 'some(b) -> decimal(len(b)); 'none -> "no encoding" }))
+}

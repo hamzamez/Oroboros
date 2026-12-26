@@ -1,0 +1,162 @@
+// expenses IN.csv OUT.csv: WHAT WAS SPENT, BY CATEGORY, and the same rows written again with a running total.
+//
+//   Date,What,Category,Amount                      Category  Rows     Total   Share
+//   2026-12-01,"Rent, December",Home / Rent,-950   Home         2  1,012.40   78.0%
+//   2026-12-03,"6"" pan",Home,-62.40               Food         1    286.10   22.0%
+//   2026-12-04,Market,Food,-286.10                 All          3  1,298.50  100.0%
+//
+// The columns stand in any order and are found by their names; others are carried over. A category may have parts, `Home / Rent`, and is counted under the first, its blanks taken out in
+// what is written. The file may be as a sheet saves it: separated by commas, semicolons or tabs, in UTF-8 or in Windows' UTF-16.
+//
+// WHAT IT IS. A sheet is a word of rows and a report is the image of it in (ℤ × ℤ, +), one for each category: how many rows and how much, in hundredths, exactly. So the parts' totals are the
+// whole's, and the order of the rows changes nothing but the running total. What is written is read again to the same rows, which is csv's law and is not asked here.
+//
+// Status 0; 1 where a file is not read or written, is no sheet, lacks a column or has an amount that is none, said with its line. It reads a million rows and sixty-four categories.
+use io
+use num
+use os
+use result
+use next/csv
+use next/format
+use next/split
+use next/utf16
+
+set Byte = 0..255
+set Cents = -10^12..10^12
+set Sum = -10^18..10^18
+
+most = 10^6
+kinds = 64
+
+fn say(s) { ignore(io.print_line("expenses: " ++ s)); 1 }
+
+// the separator a sheet's first line uses: a tab, a semicolon or a comma
+fn separator(b ∈ Array(Byte)) (r ∈ Byte) ensure r == 9 || r == 44 || r == 59 {
+    loop i = 0 { i >= len(b) || b[i] == 10 || b[i] == 44 -> 44; b[i] == 59 -> 59; b[i] == 9 -> 9; else -> again(i + 1) }
+}
+
+// the hundredths a text says: "-1,234.5", with at most two decimals and nine digits before them
+fn cents(s ∈ String) (Option(Cents)) {
+    b = utf8_encode(s)
+    n = len(b)
+    minus = n > 0 && b[0] == 45
+    from = if minus { 1 } else { 0 }
+    // a: the digits read, as a number; d: how many after the point, -1 before there is one
+    loop i = from, a = 0, d = -1, any = false {
+        i >= n -> if !any { 'none } else { v = a * (if d == 2 { 1 } else if d == 1 { 10 } else { 100 }); 'some(if minus { 0 - v } else { v }) }
+        b[i] >= 48 && b[i] <= 57 && a < 10^9 && d < 2 -> again(i + 1, a * 10 + b[i] - 48, if d >= 0 { d + 1 } else { d }, true)
+        b[i] == 46 && d < 0 -> again(i + 1, a, 0, any)
+        b[i] == 44 && d < 0 && any -> again(i + 1, a, d, any)
+        else -> 'none
+    }
+}
+
+fn money(c) (String) { format.grouped(num.decimal(c * 0.01, 2), ",") }
+
+// s with no blanks at its ends
+fn trimmed(s ∈ String) (String) {
+    t = split.of(s, " ")
+    loop i = 0, w = "", gap = "" {
+        i >= len(t) -> w
+        t[i] == "" -> again(i + 1, w, if w == "" { "" } else { gap ++ " " })
+        else -> again(i + 1, w ++ gap ++ t[i], " ")
+    }
+}
+
+// a category as it is written again: `Home / Rent` is Home/Rent
+fn tidy(s ∈ String) (String) {
+    t = split.of(s, "/")
+    p = alloc(array { trimmed(t[i]) : i ∈ 0..len(t) - 1 })
+    if split.fits(p, "/") { split.join(p, "/") } else { s }
+}
+
+// and its first part, what it is counted under
+fn kind(s ∈ String) (String) { trimmed(split.of(s, "/")[0]) }
+
+// the place of name among the first m names, or m
+fn place(names, m, name) { loop k = 0 { k >= m || k >= len(names) -> m; names[k] == name -> k; else -> again(k + 1) } }
+
+// the report: a line for each of the m names in the order they were met, and one for all
+fn report(names ∈ Array(String), counts ∈ Array(0..most), sums ∈ Array(Sum), m ∈ 0..kinds, n ∈ 0..most, all ∈ Sum) where len(names) == kinds && len(counts) == kinds && len(sums) == kinds {
+    cell = fn(i, j) {
+        k = i - 1
+        count = if k >= 0 && k < m { counts[k] } else { n }
+        sum = if k >= 0 && k < m { sums[k] } else { all }
+        case j {
+            0 -> if i == 0 { "Category" } else if k >= 0 && k < m { names[k] } else { "All" }
+            1 -> if i == 0 { "Rows" } else { decimal(count) }
+            2 -> if i == 0 { "Total" } else { money(0 - sum) }
+            _ -> if i == 0 { "Share" } else if all == 0 { "" } else { num.decimal(100 * sum ÷ all, 1) ++ "%" }
+        }
+    }
+    ignore(io.print(format.columns(m + 2, array { format.'left, format.'right, format.'right, format.'right }, cell)))
+}
+
+// row i of t written again with one field more
+fn row(t, i, jc, category, more) {
+    m = csv.width(t, i)
+    csv.row(alloc(array { if j >= m { more } else if j == jc { category } else { csv.text(t, i, j) } : j ∈ 0..m }))
+}
+
+// the sheet t read once: each category's rows and amounts, and the text to write
+fn spent(t, jc, ja, out) {
+    n = csv.count(t)
+    var names := array { "" : _ ∈ 0..kinds - 1 }
+    var counts := array { 0 : _ ∈ 0..kinds - 1 }
+    var sums := array { 0 : _ ∈ 0..kinds - 1 }
+    (bad, m, all, text) = loop i = 1, m = 0, all = 0, w = row(t, 0, jc, "Category", "Total")
+        invariant 1 <= i && 0 <= m && m <= kinds && len(names) == kinds && len(counts) == kinds && len(sums) == kinds
+    {
+        i >= n || i >= most -> (0, m, all, w)
+        csv.width(t, i) <= jc || csv.width(t, i) <= ja -> (i + 1, m, all, w)
+        else -> case cents(csv.text(t, i, ja)) {
+            'none -> (i + 1, m, all, w)
+            'some(v) -> {
+                category = csv.text(t, i, jc)
+                name = kind(category)
+                k = place(names, m, name)
+                if k >= kinds { (i + 1, m, all, w) } else {
+                    if k == m { names[k] := name } else { () }
+                    counts[k] := counts[k] + 1
+                    sums[k] := sums[k] + v
+                    again(i + 1, if k == m { m + 1 } else { m }, all + v, w ++ row(t, i, jc, tidy(category), num.decimal((all + v) * 0.01, 2)))
+                }
+            }
+        }
+    }
+    if bad > 0 { say("row " ++ decimal(bad) ++ " lacks a column or its amount is none, or it is of a sixty-fifth category") } else {
+        report(names, counts, sums, m, n - 1, all)
+        case os.WriteFile(out, utf8_encode(text)) { result.'ok(u) -> 0; result.'err(e) -> say("cannot write " ++ out) }
+    }
+}
+
+fn read(t, out) {
+    n = csv.count(t)
+    if n == 0 { say("the sheet is empty") } else if n > most { say("more than a million rows") } else {
+        case csv.column(t, "Category") {
+            'none -> say("no column is named Category")
+            'some(jc) -> case csv.column(t, "Amount") { 'none -> say("no column is named Amount"); 'some(ja) -> spent(t, jc, ja, out) }
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    if len(av) != 3 { say("usage: expenses IN.csv OUT.csv") } else {
+        case os.ReadFile(av[1]) {
+            result.'err(e) -> say("cannot read " ++ av[1])
+            result.'ok(raw) -> case utf16.of_file(raw) {
+                'none -> say(av[1] ++ " is no text")
+                'some(s) -> {
+                    b = utf8_encode(s)
+                    if len(b) > 2^40 { say("more than a terabyte") } else {
+                        case csv.decode_by(b, separator(b)) {
+                            result.'err(e) -> say(csv.said(b, e))
+                            result.'ok(t) -> read(t, av[2])
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

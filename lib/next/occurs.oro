@@ -1,0 +1,21 @@
+// occurs: how many of a table's bytes are one byte, counted by a loop, with what a second loop over the same bytes needs to know of the count.
+//
+//   use next/occurs
+//   n = occurs.of(b, 10)                                          // the newlines of b
+//
+// WHAT IT IS. Read twice, once to count and once to write, is how a table is made of its right size at once. The second loop writes at a k it has counted so far, and must know that
+// k is below the first loop's answer: k is sort.count(b, i, x), the answer sort.count(b, len(b), x), and `grows` says that a count grows with i. Both are proven, here once.
+use sort
+
+set Byte = 0..255
+
+pub fn of(b ∈ Array(Byte), x ∈ Byte) (r ∈ Nat) ensure r == sort.count(b, len(b), x) && r <= len(b) {
+    loop i = 0, c = 0 invariant 0 <= i && i <= len(b) && 0 <= c && c <= i && c == sort.count(b, i, x) {
+        i >= len(b) -> c
+        else -> again(i + 1, if b[i] == x { c + 1 } else { c })
+    }
+}
+
+pub fn grows(b ∈ Array(Byte), i ∈ Nat, n ∈ Nat, x ∈ Byte) () where i <= n && n <= len(b) ensure sort.count(b, i, x) <= sort.count(b, n, x) {
+    if i < n { assert grows(b, i, n - 1, x) }
+}

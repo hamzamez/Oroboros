@@ -1,0 +1,72 @@
+// hex: bytes as pairs of letters, sixteen to the alphabet (RFC 4648 §8), and back.
+//
+//   use next/hex
+//   y = hex.encode(x)                                             // 0xCA 0xFE to `cafe`
+//   case hex.decode(y) { 'some(b) -> …; 'none -> … }              // and back, `CAFE` too, where y is an encoding
+//
+// WHAT IT IS. A byte is a pair of digits below 16, x = 16·h + l, and an alphabet a writes a digit as a byte. So
+//
+//   (∀ d ∈ 0..15 : v(a(d)) == d) ⇒ decode_by(v) ∘ encode_by(a) = id
+//
+// proven of every alphabet in examples/codec/hexlaw.oro. The other half holds where one digit has one letter: `decode` reads both cases, so what it reads is the
+// encoding of what it answers only where y is in small letters, and `encode(decode(y))` is y in small letters.
+set Byte = 0..255
+set Digit = 0..15
+
+pub fn encode_by(x ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure) (r ∈ Array(Byte))
+    where len(x) <= 2^40
+    ensure len(r) == 2 * len(x) && (∀ i ∈ 0..len(x) - 1 : r[2 * i] == a(x[i] / 16) && r[2 * i + 1] == a(x[i] % 16))
+{
+    var b := array { 0 : _ ∈ 0..2 * len(x) - 1 }
+    loop h = 0
+        invariant 0 <= h && h <= len(x) && len(b) == 2 * len(x) && (∀ i ∈ 0..h - 1 : b[2 * i] == a(x[i] / 16) && b[2 * i + 1] == a(x[i] % 16))
+    {
+        h >= len(x) -> b
+        else -> {
+            c1 ∈ Byte = a(x[h] / 16)
+            c2 ∈ Byte = a(x[h] % 16)
+            b[2 * h] := c1
+            b[2 * h + 1] := c2
+            again(h + 1)
+        }
+    }
+}
+
+// the bytes whose digits y's letters are; the last letter of an odd y is not read
+pub fn decode_by(y ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (r ∈ Array(Byte))
+    ensure len(r) == len(y) / 2 && (∀ i ∈ 0..len(y) / 2 - 1 : r[i] == 16 * v(y[2 * i]) + v(y[2 * i + 1]))
+{
+    n = len(y) / 2
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    loop h = 0
+        invariant 0 <= h && h <= n && len(b) == n && (∀ i ∈ 0..h - 1 : b[i] == 16 * v(y[2 * i]) + v(y[2 * i + 1]))
+    {
+        h >= n -> b
+        else -> {
+            p ∈ Digit = v(y[2 * h])
+            q ∈ Digit = v(y[2 * h + 1])
+            b[h] := 16 * p + q
+            again(h + 1)
+        }
+    }
+}
+
+// the digit's small letter, and its capital
+pub fn letter(d ∈ Digit) (r ∈ 48..102) ensure (d < 10 ⇒ r == 48 + d) && (d >= 10 ⇒ r == 87 + d) { if d < 10 { 48 + d } else { 87 + d } }
+pub fn capital(d ∈ Digit) (r ∈ 48..70) ensure (d < 10 ⇒ r == 48 + d) && (d >= 10 ⇒ r == 55 + d) { if d < 10 { 48 + d } else { 55 + d } }
+
+// the digit a letter of either case is, and 16 where the byte is none
+pub fn digit(l ∈ Byte) (0..16) {
+    case { l >= 48 && l <= 57 -> l - 48; l >= 97 && l <= 102 -> l - 87; l >= 65 && l <= 70 -> l - 55; else -> 16 }
+}
+
+fn read() { alloc(array { digit(l) : l ∈ 0..255 }) }
+
+pub fn encode(x ∈ Array(Byte)) (r ∈ Array(0..127)) where len(x) <= 2^40 ensure len(r) == 2 * len(x) { t = alloc(array { letter(d) : d ∈ 0..15 }); encode_by(x, fn(d) { t[d] }) }
+
+// y's bytes, where y is pairs of letters of either case and nothing else
+pub fn decode(y ∈ Array(Byte)) (Option(Array(Byte))) {
+    t = read()
+    good = len(y) % 2 == 0 && loop i = 0 { i >= len(y) -> true; t[y[i]] == 16 -> false; else -> again(i + 1) }
+    if good { 'some(decode_by(y, fn(l) { t[l] % 16 })) } else { 'none }
+}

@@ -1,0 +1,29 @@
+// THE BYTES OF UTF-16 GIVE BACK ITS UNITS, proven: lib/next/utf16.oro, in either order, of any number of units. A unit is u = 256·(u / 256) + u % 256.
+//
+// The program is the Unicode Standard's own table (§3.9, Table 3-9) and the letter outside the first plane of RFC 2781 §5.
+use io
+use next/hex
+use next/utf16
+
+set Unit = 0..65535
+
+fn little_back(u ∈ Array(Unit)) (r ∈ Array(Unit)) where len(u) <= 2^40 ensure len(r) == len(u) && (∀ i ∈ 0..len(u) - 1 : r[i] == u[i]) { utf16.of_little(utf16.little(u)) }
+fn big_back(u ∈ Array(Unit)) (r ∈ Array(Unit)) where len(u) <= 2^40 ensure len(r) == len(u) && (∀ i ∈ 0..len(u) - 1 : r[i] == u[i]) { utf16.of_big(utf16.big(u)) }
+
+fn show(s ∈ String) {
+    u = utf16.encode(s)
+    if len(u) > 1000 { abandon("a long text") } else { () }
+    l = hex.encode(utf16.little(little_back(u)))
+    b = hex.encode(utf16.big(big_back(u)))
+    ignore(io.print_line(ascii(l, 0, len(l)) ++ " " ++ ascii(b, 0, len(b)) ++ " " ++ (case utf16.decode(u) { 'some(t) -> if t == s { t } else { "another text" }; 'none -> "no text" })))
+}
+
+export fn main() () {
+    loop k = 0 {
+        k > 4 -> ()
+        else -> { show(array { "M", "\u{430}", "\u{4E8C}", "\u{10302}", "\u{12345}=Ra" }[k]); again(k + 1) }
+    }
+    // a surrogate alone, at the end and before a letter
+    ignore(io.print_line(case utf16.decode(array { 0x4D, 0xD800 }) { 'some(t) -> t; 'none -> "no text" }))
+    ignore(io.print_line(case utf16.decode(array { 0xDF02, 0x4D }) { 'some(t) -> t; 'none -> "no text" }))
+}

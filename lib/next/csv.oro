@@ -1,0 +1,260 @@
+// csv: a table of texts as a file, a row to a line and commas between a row's fields (RFC 4180), and back.
+//
+//   use next/csv
+//   case csv.decode(b) { result.'ok(t) -> …; result.'err(e) -> io.print_line(csv.said(b, e)) }
+//   csv.text(t, i, j)                                             // field j of row i, both from 0; csv.count(t) rows, csv.width(t, i) fields
+//   case csv.column(t, "Amount") { 'some(j) -> …; 'none -> … }    // which field of the first row says so
+//   w = w ++ csv.row(array { "Rent, December", "950" })           // `"Rent, December",950` and the line's end
+//
+// WHAT IT IS. A field holding a separator, a line's end or a quote is written between quotes, each quote of its own twice, so nothing in a field is taken for what divides them:
+//
+//   decode(what `row` writes for each of t's rows) is t, and decode(encode(t)) is t,
+//
+// for every table of texts with a field in each row. Rows need not be of one width. The other half does not hold: many files are one table, `"a"` and `a` or lines that end in LF
+// and in CRLF. What is written has quotes only where they are needed and lines that end in CRLF.
+//
+// AN EMPTY LINE IS A ROW OF ONE EMPTY FIELD, since a table of one column has such rows; `row` writes it `""`, which readers that pass over empty lines read too. A line's end within a
+// field is kept as it is. The last row may lack its line's end. What is refused is said in `Fault`, with the byte it was met at.
+//
+// A table is held as three tables: the bytes of all fields one after another, where each field ends, and up to which field each row goes. `decode` proves it makes one, so `text`
+// needs no more than i and j in their ranges.
+//
+// The law is tried on random tables, and against Go's encoding/csv (cmd/build/nextcodec_test.go).
+use next/occurs
+use result
+use sort
+
+set Byte = 0..255
+set Place = 0..2^41
+set Far = 0..2^50 // a place in what is written
+pub set Separator = set { c ∈ 0..127 : c != 10 && c != 13 && c != 34 } // what stands between fields: a comma, a semicolon, a tab
+
+set Flat = record { bytes ∈ Array(Byte), ends ∈ Array(Place), rows ∈ Array(Place) }
+pub set Table = set { t ∈ Flat : len(t.bytes) <= 2^40 && len(t.ends) <= 2^42 && len(t.rows) <= 2^42 &&
+    (∀ k ∈ 0..len(t.ends) - 1 : t.ends[k] <= len(t.bytes)) &&
+    (∀ i ∈ 0..len(t.ends) - 1 : ∀ j ∈ 0..len(t.ends) - 1 : i <= j ⇒ t.ends[i] <= t.ends[j]) &&
+    (∀ k ∈ 0..len(t.rows) - 1 : 1 <= t.rows[k] && t.rows[k] <= len(t.ends)) &&
+    (∀ i ∈ 0..len(t.rows) - 1 : ∀ j ∈ 0..len(t.rows) - 1 : i < j ⇒ t.rows[i] < t.rows[j]) }
+
+// what is no table: a quote with no other, a quote in a field that begins without one, more after a field's last quote, a carriage return alone, bytes that are no UTF-8; each at
+// the place in the file where it was met
+pub set Fault = 'open(Nat) ∪ 'inside(Nat) ∪ 'after(Nat) ∪ 'alone(Nat) ∪ 'no_text
+
+// the field whose first quote is at i, its text to out from p: the place after its last quote, or i where it has none, and where its text ends
+fn quoted(b ∈ Array(Byte), i ∈ Nat, out ∈ Array(Byte) inout, p ∈ Nat) (j ∈ Nat, q ∈ Nat) where i < len(b) && p <= i && len(out) == len(b)
+    ensure i <= j && j <= len(b) && p <= q && (j > i ⇒ q < j)
+{
+    n = len(b)
+    loop j = i + 1, q = p invariant i < j && j <= n && p <= q && q < j {
+        j >= n -> (i, q)
+        b[j] != 34 -> { out[q] := b[j]; again(j + 1, q + 1) }
+        j < n - 1 && b[j + 1] == 34 -> { out[q] := 34; again(j + 2, q + 1) }
+        else -> (j + 1, q)
+    }
+}
+
+// the field without quotes that begins at i, as far as a separator, a line's end or a quote
+fn plain(b ∈ Array(Byte), sep ∈ Byte, i ∈ Nat, out ∈ Array(Byte) inout, p ∈ Nat) (j ∈ Nat, q ∈ Nat) where i <= len(b) && p <= i && len(out) == len(b)
+    ensure i <= j && j <= len(b) && p <= q && q <= j
+{
+    n = len(b)
+    loop j = i, q = p invariant i <= j && j <= n && p <= q && q <= j {
+        j >= n -> (j, q)
+        b[j] == sep || b[j] == 10 || b[j] == 13 || b[j] == 34 -> (j, q)
+        else -> { out[q] := b[j]; again(j + 1, q + 1) }
+    }
+}
+
+// a table, or the fault's number and place: a sum's payload may not be a set with a claim yet (nextcodec-2026-12-26), so they stand side by side and `decode_by` makes the sum
+set Read = record { t ∈ Flat, bad ∈ 0..4, at ∈ Nat }
+
+fn no(bad, at) { record { t : record { bytes : alloc(array { 0 : _ ∈ 0..-1 }), ends : alloc(array { 0 : _ ∈ 0..-1 }), rows : alloc(array { 0 : _ ∈ 0..-1 }) }, bad : bad, at : at } }
+
+// the first n of t, said to be so: the part alone, written where it is used, was not known on Windows to hold places
+fn exact(t ∈ Array(Place), n ∈ Nat) (r ∈ Array(Place)) where n <= len(t) ensure len(r) == n && (∀ i ∈ 0..n - 1 : r[i] == t[i]) {
+    t[0:n]
+}
+
+fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
+    where len(b) <= 2^40
+    ensure len(r.t.bytes) <= 2^40 && len(r.t.ends) <= 2^42 && len(r.t.rows) <= 2^42 &&
+        (∀ k ∈ 0..len(r.t.ends) - 1 : r.t.ends[k] <= len(r.t.bytes)) &&
+        (∀ i ∈ 0..len(r.t.ends) - 1 : ∀ j ∈ 0..len(r.t.ends) - 1 : i <= j ⇒ r.t.ends[i] <= r.t.ends[j]) &&
+        (∀ k ∈ 0..len(r.t.rows) - 1 : 1 <= r.t.rows[k] && r.t.rows[k] <= len(r.t.ends)) &&
+        (∀ i ∈ 0..len(r.t.rows) - 1 : ∀ j ∈ 0..len(r.t.rows) - 1 : i < j ⇒ r.t.rows[i] < r.t.rows[j])
+{
+    n = len(b)
+    lines = occurs.of(b, 10)
+    var out := array { 0 : _ ∈ 0..n - 1 }
+    var ends := array { 0 : _ ∈ 0..occurs.of(b, sep) + lines }
+    var rows := array { 0 : _ ∈ 0..lines }
+    loop i = 0, p = 0, k = 0, r = 0, more = false
+        invariant 0 <= p && p <= i && i <= n && 0 <= r && r <= k && r <= sort.count(b, i, 10) && k <= sort.count(b, i, sep) + sort.count(b, i, 10) &&
+            len(out) == n && len(ends) == sort.count(b, n, sep) + sort.count(b, n, 10) + 1 && len(rows) == sort.count(b, n, 10) + 1 &&
+            (∀ u ∈ 0..k - 1 : ends[u] <= p) && (∀ u ∈ 0..k - 1 : ∀ v ∈ 0..k - 1 : u <= v ⇒ ends[u] <= ends[v]) &&
+            (∀ u ∈ 0..r - 1 : 1 <= rows[u] && rows[u] <= k) && (∀ u ∈ 0..r - 1 : ∀ v ∈ 0..r - 1 : u < v ⇒ rows[u] < rows[v])
+    {
+        i >= n && !more -> record { t : record { bytes : out, ends : exact(ends, k), rows : exact(rows, r) }, bad : 0, at : 0 }
+        else -> {
+            assert occurs.grows(b, i, n, sep)
+            assert occurs.grows(b, i, n, 10)
+            (j, q) = if i < n && b[i] == 34 { quoted(b, i, out, p) } else { plain(b, sep, i, out, p) }
+            ends[k] := q
+            case {
+                i < n && b[i] == 34 && j == i -> no(1, i)
+                j >= n -> { rows[r] := k + 1; record { t : record { bytes : out, ends : exact(ends, k + 1), rows : exact(rows, r + 1) }, bad : 0, at : 0 } }
+                b[j] == sep -> { assert occurs.grows(b, i, j, sep); assert occurs.grows(b, i, j + 1, 10); again(j + 1, q, k + 1, r, true) }
+                b[j] == 10 -> { rows[r] := k + 1; assert occurs.grows(b, i, j, 10); assert occurs.grows(b, i, j + 1, sep); again(j + 1, q, k + 1, r + 1, false) }
+                b[j] == 13 && j < n - 1 && b[j + 1] == 10 -> { rows[r] := k + 1; assert occurs.grows(b, i, j + 1, 10); assert occurs.grows(b, i, j + 2, sep); again(j + 2, q, k + 1, r + 1, false) }
+                b[j] == 13 -> no(4, j)
+                b[i] == 34 -> no(3, j)
+                else -> no(2, j)
+            }
+        }
+    }
+}
+
+// b's table, its fields divided by sep
+pub fn decode_by(b ∈ Array(Byte), sep ∈ Separator) where len(b) <= 2^40 {
+    r = parsed(b, sep)
+    case {
+        r.bad == 1 -> result.'err('open(r.at))
+        r.bad == 2 -> result.'err('inside(r.at))
+        r.bad == 3 -> result.'err('after(r.at))
+        r.bad == 4 -> result.'err('alone(r.at))
+        !utf8_valid(b) -> result.'err('no_text)
+        else -> result.'ok(r.t)
+    }
+}
+
+pub fn decode(b ∈ Array(Byte)) where len(b) <= 2^40 { decode_by(b, 44) }
+
+// --- a table read --------------------------------------------------------------------------------------------------------------------------
+
+// how many rows, and how many fields row i has
+pub fn count(t ∈ Table) (r ∈ Nat) ensure r == len(t.rows) { len(t.rows) }
+
+// the number of row i's first field, among all of them
+fn first(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < len(t.rows) ensure r < t.rows[i] { if i == 0 { 0 } else { t.rows[i - 1] } }
+
+pub fn width(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < count(t) ensure 1 <= r && first(t, i) + r <= len(t.ends) { t.rows[i] - first(t, i) }
+
+// b's bytes a .. h - 1 as a text. That a <= h is proven of every call, but not where the size of what is allocated is decided, so it is asked again.
+fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
+    if a > h { abandon("csv: a part that ends before it begins") } else { () }
+    f = alloc(b[a:h])
+    if utf8_valid(f) { utf8_decode(f) } else { abandon("csv: a text cut inside a character") }
+}
+
+// field j of row i
+pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < count(t) && j < width(t, i) {
+    k = first(t, i) + j
+    lo = if k == 0 { 0 } else { t.ends[k - 1] }
+    hi = t.ends[k]
+    part(t.bytes, lo, hi)
+}
+
+// the column of the first row whose field is name
+pub fn column(t ∈ Table, name ∈ String) (r ∈ Option(Nat)) {
+    if count(t) == 0 { 'none } else {
+        loop j = 0 { j >= width(t, 0) -> 'none; text(t, 0, j) == name -> 'some(j); else -> again(j + 1) }
+    }
+}
+
+// what is wrong, and in which line of b, for a person to read
+pub fn said(b ∈ Array(Byte), e ∈ Fault) (String) {
+    at = fn(i) { "line " ++ decimal(loop k = 0, n = 1 { k >= len(b) || k >= i -> n; else -> again(k + 1, if b[k] == 10 { n + 1 } else { n }) }) ++ ": " }
+    case e {
+        'open(i) -> at(i) ++ "a field begins with a quote and has no other"
+        'inside(i) -> at(i) ++ "a quote in a field that does not begin with one"
+        'after(i) -> at(i) ++ "a field goes on after its last quote"
+        'alone(i) -> at(i) ++ "a carriage return with no newline after it"
+        'no_text -> "the bytes are no UTF-8"
+    }
+}
+
+// --- a table written -----------------------------------------------------------------------------------------------------------------------
+
+// t's bytes a .. h - 1 written to out from p as they are, and the place after them; -1 where one of them asks for quotes
+fn bare(t ∈ Array(Byte), sep ∈ Separator, a ∈ Nat, h ∈ Nat, out ∈ Array(Byte) inout, p ∈ Far) (r ∈ -1..2^50)
+    where a <= h && h <= len(t) && p + (h - a) <= len(out) && len(out) <= 2^50
+    ensure len(out') == len(out) && r >= -1 && (r >= 0 ⇒ r == p + (h - a))
+{
+    loop i = a invariant a <= i && i <= h {
+        i >= h -> p + (h - a)
+        t[i] == sep || t[i] == 10 || t[i] == 13 || t[i] == 34 -> -1
+        else -> { out[p + (i - a)] := t[i]; again(i + 1) }
+    }
+}
+
+// and between quotes, each quote of theirs twice
+fn wrapped(t ∈ Array(Byte), a ∈ Nat, h ∈ Nat, out ∈ Array(Byte) inout, p ∈ Far) (r ∈ Far)
+    where a <= h && h <= len(t) && p + (h - a) + (sort.count(t, h, 34) - sort.count(t, a, 34)) + 2 <= len(out) && len(out) <= 2^50
+    ensure len(out') == len(out) && p <= r && r <= p + (h - a) + (sort.count(t, h, 34) - sort.count(t, a, 34)) + 2
+{
+    assert occurs.grows(t, a, h, 34)
+    out[p] := 34
+    loop i = a, q = p + 1 invariant a <= i && i <= h && p < q && q <= 2^50 && len(out) >= p + 2 && q <= p + 1 + (i - a) + (sort.count(t, i, 34) - sort.count(t, a, 34)) {
+        i >= h -> { out[q] := 34; q + 1 }
+        else -> {
+            assert occurs.grows(t, i, h, 34)
+            assert occurs.grows(t, i + 1, h, 34)
+            out[q] := t[i]
+            if t[i] == 34 { out[q + 1] := 34; again(i + 1, q + 2) } else { again(i + 1, q + 1) }
+        }
+    }
+}
+
+// t as a file
+pub fn encode_by(t ∈ Table, sep ∈ Separator) (Array(Byte)) {
+    b = t.bytes
+    n = len(b)
+    // the set of t says it, and the size of what is allocated is decided without it
+    if n > 2^40 { abandon("csv: more than a terabyte") } else { () }
+    if len(t.ends) > 2^42 { abandon("csv: more than a terabyte") } else { () }
+    if len(t.rows) > 2^42 { abandon("csv: more than a terabyte") } else { () }
+    var out := array { 0 : _ ∈ 0..n + occurs.of(b, 34) + 3 * len(t.ends) + len(t.rows) - 1 }
+    loop k = 0, r = 0, p = 0, a = 0
+        invariant 0 <= k && k <= 2^42 && k <= len(t.ends) && 0 <= r && r <= 2^42 && r <= len(t.rows) && (r < len(t.rows) ⇒ k < t.rows[r]) &&
+            0 <= a && a <= n && (k < len(t.ends) ⇒ a <= t.ends[k]) && 0 <= p && p <= 2^50 && p <= a + sort.count(b, a, 34) + 3 * k + r &&
+            len(out) == n + sort.count(b, n, 34) + 3 * len(t.ends) + len(t.rows)
+    {
+        r >= len(t.rows) -> out[0:p]
+        else -> {
+            h = t.ends[k]
+            assert occurs.grows(b, a, h, 34)
+            assert occurs.grows(b, h, n, 34)
+            lone = k + 1 == t.rows[r] && a == h && (if r == 0 { k == 0 } else { t.rows[r - 1] == k })
+            u = if lone { -1 } else { bare(b, sep, a, h, out, p) }
+            q = if u >= 0 { u } else { wrapped(b, a, h, out, p) }
+            if k + 1 == t.rows[r] { out[q] := 13; out[q + 1] := 10; again(k + 1, r + 1, q + 2, h) } else { out[q] := sep; again(k + 1, r, q + 1, h) }
+        }
+    }
+}
+
+pub fn encode(t ∈ Table) (Array(Byte)) { encode_by(t, 44) }
+
+// --- one row as a text ---------------------------------------------------------------------------------------------------------------------
+
+// a field as it is written: itself, or between quotes where it holds a separator, a line's end or a quote
+fn field(s ∈ String, sep ∈ Separator) (String) {
+    b = utf8_encode(s)
+    n = len(b)
+    asks = loop i = 0 { i >= n -> false; b[i] == sep || b[i] == 10 || b[i] == 13 || b[i] == 34 -> true; else -> again(i + 1) }
+    if !asks { s } else {
+        loop i = 0, a = 0, w = "\"" invariant 0 <= a && a <= i && i <= n {
+            i >= n -> w ++ part(b, a, n) ++ "\""
+            b[i] == 34 -> again(i + 1, i, w ++ part(b, a, i) ++ "\"")
+            else -> again(i + 1, a, w)
+        }
+    }
+}
+
+// one row, its line's end with it
+pub fn row_by(fields ∈ Array(String), sep ∈ Separator) (String) where len(fields) >= 1 {
+    if len(fields) == 1 && fields[0] == "" { "\"\"\r\n" } else {
+        loop j = 0, w = "" { j >= len(fields) -> w ++ "\r\n"; else -> again(j + 1, w ++ (if j == 0 { "" } else { string_of(sep) }) ++ field(fields[j], sep)) }
+    }
+}
+
+pub fn row(fields ∈ Array(String)) (String) where len(fields) >= 1 { row_by(fields, 44) }

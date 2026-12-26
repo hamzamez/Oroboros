@@ -189,7 +189,7 @@ Go's integers read the same rows, their death being *spare* and not *free*. What
 
 ## 6. The steps
 
-Built (2026-12-15 and 16: [ownheap](../gauntlet/results/ownheap-2026-12-15.md), [ownrule](../gauntlet/results/ownrule-2026-12-15.md), [ownstep4](../gauntlet/results/ownstep4-2026-12-16.md)): the modes; the run with storage; one rule of copying; Go's two passes on the one fixed point, their liveness and lists still their own. The three wrong answers A, B and C were mended on 2026-12-24 and 25, with steps 2 and 3, and step 4 but for a table of texts in a message.
+Built (2026-12-15 and 16: [ownheap](../gauntlet/results/ownheap-2026-12-15.md), [ownrule](../gauntlet/results/ownrule-2026-12-15.md), [ownstep4](../gauntlet/results/ownstep4-2026-12-16.md)): the modes; the run with storage; one rule of copying; Go's two passes on the one fixed point, their liveness and lists still their own. The three wrong answers A, B and C were mended on 2026-12-24 and 25, with steps 2 and 3, and step 4 with its tables of texts and of numbers of any size (2026-12-25 and 26).
 
 The steps, the wrong answers first:
 
@@ -198,7 +198,7 @@ The steps, the wrong answers first:
    **Built in half** (2026-12-24): random programs of texts, tables, buffers, maps' keys, choices and loops (`ir/heapwords_test.go`), which find B, and the word that is one of two tables' ([lentword](../gauntlet/results/lentword-2026-12-24.md)), each planted. The run knows a map keyed by texts, and that a length is read from the storage. Left: a function that is kept, and one of the program's that keeps.
 2. **◁ is transitive** (A, B). *Deletes* the condition at `release.go:434`, `consumer`'s special place, and `bigreuse`'s `holders`. *Shown by* the programs of §1 on every target, each with its planted fault, and step 1's run clean. What it may cost: a map held a little longer, and one of Go's numbers made anew where a kept function has it. Each is a change of emission, to be read.
 3. **A program function's row** (C). *Deletes* `if p.Program { return Lent{} }`, the `Program` case of `modes.go`, and `!p.Program` in `keptin.go:176`. W13 becomes the check that a body does no more than its row. *Ends* when C prints the same with and without `ORO_NOFACTOR`, and no program of the corpus that compiled is refused.
-4. **The queue and the row are containers.** **Built on windows** for texts and for tables of numbers (2026-12-25, [shares](../gauntlet/results/shares-2026-12-25.md)); left, a table of texts or of numbers of any size. *Deletes* the `ProcessKind` case, `PlantMessageLent`, and [not-built](decisions/not-built.md)'s line. A definition that sends is not kept as a function, which ends §3's first refusal; that half is small and can go first.
+4. **The queue and the row are containers.** **Built on windows** for texts and for tables of numbers (2026-12-25, [shares](../gauntlet/results/shares-2026-12-25.md)), of a table of texts ([sentwords](../gauntlet/results/sentwords-2026-12-25.md)) and of numbers of any size ([widetables](../gauntlet/results/widetables-2026-12-26.md)). *Deletes* the `ProcessKind` case, `PlantMessageLent`, and [not-built](decisions/not-built.md)'s line. A definition that sends is not kept as a function, which ends §3's first refusal; that half is small and can go first.
    *Ends* when the first four programs of §3 each hold within twice what the fifth does, and a table sent to two processes, one of which writes a `var` made of it, still prints right (it does today, on both).
    *How, read off the scheduler* (2026-12-24, not built). It writes one function in the IR, so what it needs is three rows and no pass of its own: reading a table out of a queue **makes** it, putting one in a queue or a row **takes** it, and a value a piece was lent by its row, needed no more by the entry it stops at, is **dropped** there. The release
    pass and the copies are then the ones that every function has. Two questions it leaves:
@@ -319,7 +319,7 @@ The law to plant against: a receiver's end run on a table whose words are somebo
 
 **As built** (`ir/sentwords.go`), three things are otherwise. A table whose words were moved about in it is not copied: once it is to be sent, each move is given its share, and the sort's table gives back all it has. A receiver whose table's words may have left it by a way it cannot see **keeps** the table: were its owner given up, another who has the table would end a word that is still read here. And a table that is not this function's to give, chosen between one made each round and one made before the loop, is given a share and is itself never given back.
 
-A table of numbers of any size is the same definition with "copy" for "share", their digits being that table's alone: not built. Tables of tables wait for the first program that sends one.
+A table of numbers of any size is the same definition with "copy" for "share", their digits being that table's alone: [built](../gauntlet/results/widetables-2026-12-26.md), whoever has the table last ending its numbers with it. Tables of tables wait for the first program that sends one.
 
 ### A table never given back (decided and [built](../gauntlet/results/keptgood-2026-12-26.md))
 

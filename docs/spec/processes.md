@@ -50,7 +50,7 @@ The library has two more, written over these: `time.after(ms, a, m)`, which is `
 **What crosses from a process to another is in `Shared`** (0267 item 2): a number, a text, a frozen table, an address, a product or a variant of such, and a host's object whose type is declared so. It is asked of what `start` is given and of what is sent. A `var` is not, nor a buffer.
 An address is in `Shared` whatever its M is.
 
-**A number is held in a message as its set says** ([bigmessages](../../gauntlet/results/bigmessages-2026-12-25.md)): one of a set past the machine's word as an integer of any size, whatever each process would choose for it alone, and so is what a process is begun with.
+**A number is held in a message as its set says** ([bigmessages](../../gauntlet/results/bigmessages-2026-12-25.md)): one of a set past the machine's word as an integer of any size, whatever each process would choose for it alone, and so is what a process is begun with. A table's numbers are held the same way, by the set of its entries ([widetables](../../gauntlet/results/widetables-2026-12-26.md)).
 
 ## 3. What is well formed
 

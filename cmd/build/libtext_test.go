@@ -193,7 +193,7 @@ export fn main() {
 `
 
 func TestATextsPartsAreGos(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	piece := []string{" ", "\t", "\n", "\r", "\u00a0", "é", "è", "𝄞", "Z", "A", "z", "@[", "a"}
 	made := func(z, n int64) (string, int64) {

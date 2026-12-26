@@ -142,7 +142,7 @@ list of functions:
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
 declared by hand, with its preconditions, and checked against the package's source: 9,307 of the
 9,439 names in 171 packages so far ([golib3](gauntlet/results/golib3-refl-2026-12-23.md)). On Windows,
-131 declarations are written by hand and 7,680 drafted from the SDK's headers, each checked
+131 declarations are written by hand and 7,727 drafted from the SDK's headers, each checked
 against its prototype ([winfive](gauntlet/results/winfive-2026-12-26.md)).
 
 ## What is not built yet
@@ -178,7 +178,7 @@ the rules written for each case can go.
    and a proof looks only at what its claim rests on, so a program over the Prolog of the library compiles in 25 seconds and not 103 ([modular](gauntlet/results/modular-2026-12-26.md)).
 4. **The standard library** is designed ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) and being built: sums and statistics in one pass over a table, files of
    rows read and written, heaps and other containers with their laws proven, relations asked by rules, the shortest ways of a graph, grammars whose errors a person can read, Prolog with its steps counted. A monoid is now a set, a record of functions with its laws, and a call that gives a wrong one is refused by the law it breaks. Each module enters with a program that needed it.
-5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,680 functions drafted and 131 by hand; and the
+5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,727 functions drafted and 131 by hand; and the
    [book](docs/book/README.md)'s findings as they come.
 
 The round that ended said **who owns a thing** ([ownership](docs/ownership-research.md)). 610 of the browser's functions that may throw answer

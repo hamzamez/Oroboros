@@ -283,7 +283,7 @@ fn answer(m, dev, sound) (LRESULT) {
             'none -> { k = prepare(dev, sound); play(k); playing := 'some(k); 0 }
         }
         m == MM_WOM_DONE -> case playing {
-            'some(k) -> { unprepare(k); playing := 'none; 0 }
+            'some(k) -> { playing := 'none; unprepare(k); 0 }
             'none -> 0
         }
         else -> …

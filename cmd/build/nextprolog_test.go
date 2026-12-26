@@ -325,7 +325,7 @@ func plCalled(line string) string {
 }
 
 func TestPrologAnswersWhatItsRulesDo(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	g := &draws{relateSeed(t)}
 	rules, text := plRules(g)
 	src := strings.NewReplacer("RULES", text, "SETS", fmt.Sprint(3*plSets)).Replace(prologProgram)

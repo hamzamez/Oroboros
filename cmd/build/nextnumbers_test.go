@@ -33,11 +33,9 @@ const intProgram = `use int
 use next/numeral
 use io
 ` + drawing + `
-// the k-th draw's two numbers, a loop of its own for each function: what is proven of one is then no weight on the next
 fn each(show) {
     ignore(loop k = 0, s0 = SEED { k >= 60 -> s0; else -> { x = next(s0); y = next(x); show(x >> (k % 31), y >> (k * 7 % 31), k % 50 + 2); again(k + 1, y) } })
 }
-// and of 70 bits
 fn wide(show) { ignore(loop k = 0, s0 = SEED { k >= 60 -> s0; else -> { x = next(s0); y = next(x); show(x * 2^40, y * 2^30, k % 50 + 2); again(k + 1, y) } }) }
 export fn main() {
     io.print_line(decimal(int.gcd(0, 0)) ++ decimal(int.gcd(0, 5)) ++ decimal(int.gcd(5, 0)) ++ decimal(int.lcm(0, 0)) ++ decimal(int.lcm(0, 5)) ++ decimal(int.root(0)) ++ decimal(len(numeral.digits(0, 2))))

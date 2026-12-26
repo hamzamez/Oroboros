@@ -3,6 +3,8 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // TestANewProgramsRefusalIsSeen: an example refused where it has its names fails the step unless the list says why, a line of the list has to be of one that is, and a target that has not the names is not asked.
@@ -27,6 +29,9 @@ func TestANewProgramsRefusalIsSeen(t *testing.T) {
 		if err := refusals(outs, c[0]); err == nil || !strings.Contains(err.Error(), c[1]) {
 			t.Errorf("%q: got %v, want %q", c[0], err, c[1])
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantNewRefusalUnseen = true
 	defer func() { PlantNewRefusalUnseen = false }()

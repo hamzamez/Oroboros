@@ -121,7 +121,10 @@ func TestAKindEndsItself(t *testing.T) {
 			t.Errorf("%s: want %q, got %q", c.what, ws[i], gs[min(i, len(gs)-1)])
 		}
 	}
-	if !planted.Due(t) || t.Failed() {
+	if t.Failed() {
+		return
+	}
+	if !planted.Due(t) {
 		return
 	}
 	// W19 finds each of the faults where the program is compiled, so it is let say nothing, and what is seen is the program's own count

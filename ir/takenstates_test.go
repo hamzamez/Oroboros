@@ -134,11 +134,10 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 	}
 	rnd := rand.New(rand.NewSource(planted.Seed(t)))
 	verdicts := map[bool]int{}
-	due := planted.Due(t)
+	if !planted.Due(t) { // the other side of the comparison is the walk that forgets nothing
+		return
+	}
 	for range 400 {
-		if !due { // the other side of the comparison is the walk that forgets nothing
-			break
-		}
 		g := &takenText{n: 2, rnd: rnd, left: 14}
 		g.b.WriteString(takenGives)
 		g.stmts(nil, 3)
@@ -155,15 +154,13 @@ func TestWhatIsTakenIsAskedOnce(t *testing.T) {
 		}
 		verdicts[err == nil]++
 	}
-	if due {
-		if t.Logf("%d given up once on every path, %d not", verdicts[true], verdicts[false]); min(verdicts[true], verdicts[false]) < 10 {
-			t.Errorf("the draw is of one kind: %v", verdicts)
-		}
-		PlantTakenForgetsNothing = true
-		a, b := states(6), states(9)
-		PlantTakenForgetsNothing = false
-		if b < 5*a {
-			t.Errorf("keeping every truth, 6 choices are walked in %d states and 9 in %d", a, b)
-		}
+	if t.Logf("%d given up once on every path, %d not", verdicts[true], verdicts[false]); min(verdicts[true], verdicts[false]) < 10 {
+		t.Errorf("the draw is of one kind: %v", verdicts)
+	}
+	PlantTakenForgetsNothing = true
+	a, b := states(6), states(9)
+	PlantTakenForgetsNothing = false
+	if b < 5*a {
+		t.Errorf("keeping every truth, 6 choices are walked in %d states and 9 in %d", a, b)
 	}
 }

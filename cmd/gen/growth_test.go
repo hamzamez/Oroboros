@@ -126,8 +126,7 @@ func TestATablesGrowthHoldsOfEveryRun(t *testing.T) {
 			if one && bad > 0 {
 				return
 			}
-			name := 0
-			step := growSteps(r, 3, &name)
+			step := growSteps(r, 3, new(int))
 			src := "export fn count(n ∈ 0..5, m ∈ 0..4, s ∈ 0..4) (r ∈ Array(100000..100001)) {\n    var t := array { 0 : _ ∈ 0..3 }\n    loop i = 0 { i >= n -> (); else -> { " + step.text + "; again(i + 1) } }\n    t\n}\n"
 			_, err := onGo(t, src)
 			if err == nil {

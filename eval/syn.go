@@ -47,7 +47,8 @@ type (
 		id     int
 		Params []string
 		Body   Exp
-		marks  span // the claims written in it
+		marks  span   // the claims written in it
+		again  []bool // of each parameter, whether it is used more than once
 	}
 	// Tuple is a product, its components under one binder (core's #k).
 	Tuple struct {
@@ -99,7 +100,6 @@ type (
 		jump
 		Init, Body Exp
 		Name       string // the binder's, for a message
-		Held       bool   // Init a name used elsewhere in its scope: the cell's value is not its alone to move
 	}
 	// Borrow is a definition's body under the places its caller lends.
 	Borrow struct {
@@ -118,7 +118,6 @@ type (
 	Adopt struct {
 		jump
 		X, Body Exp
-		Held    bool // X a name used elsewhere in its scope: the buffer is a copy, never X's storage
 	}
 	Assign struct {
 		jump
@@ -222,8 +221,12 @@ func (r *reader) here() int32 { return int32(len(r.marks)) }
 type reader struct {
 	memo  map[*core.Term]Exp
 	n     int
-	scope [][]string    // the binders' names the term being read is inside, innermost last: what a message names a variable by
-	fns   []*core.Term  // the λ terms those binders are, innermost last: a binder's scope is its body
+	scope [][]string   // the binders' names the term being read is inside, innermost last: what a message names a variable by
+	fns   []*core.Term // the λ terms those binders are, innermost last: a binder's scope is its body
+	uses  [][]int      // of each, how often each of its names has been read, and used, of the last one read
+	used  []int
+	many  []bool        // of each, whether its body is run more than once: a function not applied where it stands, a loop's round
+	once  *core.Term    // the function about to be applied where it stands
 	under *under        // the same names as a list, which a λ keeps
 	lams  map[int]lamAt // each λ's term and what it is under, by its id, for a message to quote it as written (written)
 	line  int32         // the line being read: the nearest enclosing term's that has one
@@ -265,41 +268,44 @@ func (r *reader) written(id int) *core.Term {
 }
 
 // in reads under a binder of the names ps.
-func (r *reader) in(fn *core.Term, f func() Exp) Exp {
+func (r *reader) in(fn *core.Term, many bool, f func() Exp) Exp {
 	r.scope, r.fns, r.under = append(r.scope, fn.Params), append(r.fns, fn), &under{fn.Params, r.under}
-	defer func() { r.scope, r.fns, r.under = r.scope[:len(r.scope)-1], r.fns[:len(r.fns)-1], r.under.up }()
+	r.uses, r.many = append(r.uses, make([]int, len(fn.Params))), append(r.many, many)
+	defer func() {
+		r.scope, r.fns, r.under = r.scope[:len(r.scope)-1], r.fns[:len(r.fns)-1], r.under.up
+		r.used, r.uses, r.many = r.uses[len(r.uses)-1], r.uses[:len(r.uses)-1], r.many[:len(r.many)-1]
+	}()
 	return f()
 }
 
-// boundUses counts the uses in t of the i-th name of the binder d binders out (locally nameless: a λ's closed body names its
-// own parameters by index, depth 0 the nearest).
-func boundUses(t *core.Term, d, i int) int {
+// usesOf counts the uses in t, d binders inside where the reader stands, of the names bound there: a term met again is read once, and is used where it stands.
+func (r *reader) usesOf(t *core.Term, d int) {
 	if t == nil {
-		return 0
+		return
 	}
 	switch t.Kind {
 	case core.KBound:
-		if t.Depth == d && t.Index == i {
-			return 1
-		}
-		return 0
+		r.use(t.Depth-d, t.Index)
 	case core.KFn:
-		return boundUses(t.Closed(), d+1, i)
+		r.usesOf(t.Closed(), d+1)
+	default:
+		for _, k := range t.Kids {
+			r.usesOf(k, d)
+		}
 	}
-	n := 0
-	for _, k := range t.Kids {
-		n += boundUses(k, d, i)
-	}
-	return n
 }
 
-// heldElsewhere says x is a name used somewhere else in its binder's scope, so a value it holds is not the adopting
-// buffer's alone.
-func (r *reader) heldElsewhere(x *core.Term) bool {
-	if x == nil || x.Kind != core.KBound || x.Depth >= len(r.fns) {
-		return false
+func (r *reader) use(d, i int) {
+	at := len(r.uses) - 1 - d
+	if d < 0 || at < 0 || i >= len(r.uses[at]) {
+		return
 	}
-	return boundUses(r.fns[len(r.fns)-1-x.Depth].Closed(), 0, x.Index) > 1
+	r.uses[at][i]++
+	for _, m := range r.many[at+1:] { // read each time what stands between is run
+		if m {
+			r.uses[at][i]++
+		}
+	}
 }
 
 // named is t with each variable bound outside it by its binder's name, for a message (`lo..hi - 1`, not `#0.0..#0.1 - 1`).
@@ -370,6 +376,7 @@ func (r *reader) all(ts []*core.Term) ([]Exp, jump) {
 
 func (r *reader) exp(t *core.Term) Exp {
 	if x, ok := r.memo[t]; ok {
+		r.usesOf(t, 0)
 		return x
 	}
 	// the line being read is the nearest enclosing term's that has one: D's attribute, read into every node made here
@@ -424,6 +431,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.KInt, core.KDec, core.KStr, core.KBool:
 		return Lit{jump: r.at(false), T: t}
 	case core.KBound:
+		r.use(t.Depth, t.Index)
 		return Var{jump: r.at(false), D: t.Depth, I: t.Index}
 	case core.KName:
 		return Glob{jump: r.at(false), Name: t.Name}
@@ -431,7 +439,7 @@ func (r *reader) read(t *core.Term) Exp {
 		if parts, ok := tupleParts(t); ok {
 			var xs []Exp
 			var j jump
-			r.in(t, func() Exp { xs, j = r.all(parts); return nil })
+			r.in(t, false, func() Exp { xs, j = r.all(parts); return nil })
 			return Tuple{j, xs, core.IsRelevantBinder(t.Params[0])}
 		}
 		id := r.id()
@@ -440,7 +448,10 @@ func (r *reader) read(t *core.Term) Exp {
 		}
 		r.lams[id] = lamAt{t, r.under}
 		l := Lam{jump: r.at(false), id: id, Params: t.Params, marks: span{from: r.here()}}
-		l.Body = r.in(t, func() Exp { return r.exp(t.Closed()) })
+		l.Body = r.in(t, r.once != t, func() Exp { return r.exp(t.Closed()) })
+		for _, n := range r.used {
+			l.again = append(l.again, n > 1)
+		}
 		if l.marks.to = r.here(); l.marks.to > l.marks.from {
 			r.fnsAt = append(r.fnsAt, fnAt{id, l.marks})
 		}
@@ -452,7 +463,7 @@ func (r *reader) read(t *core.Term) Exp {
 	args := t.Kids[1:]
 	body := func(i int) (Exp, bool) {
 		if i < len(args) && args[i].Kind == core.KFn && len(args[i].Params) >= 1 {
-			return r.in(args[i], func() Exp { return r.exp(args[i].Closed()) }), true
+			return r.in(args[i], false, func() Exp { return r.exp(args[i].Closed()) }), true
 		}
 		return nil, false
 	}
@@ -470,7 +481,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case "loop":
 		if len(args) >= 1 && args[0].Kind == core.KFn {
 			in, j := r.all(args[1:])
-			return Loop{j, args[0].Params, in, r.in(args[0], func() Exp { return r.exp(args[0].Closed()) }), r.id()}
+			return Loop{j, args[0].Params, in, r.in(args[0], true, func() Exp { return r.exp(args[0].Closed()) }), r.id()}
 		}
 	case "again":
 		xs, _ := r.all(args)
@@ -487,7 +498,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.CellName, core.PlaceName, core.MapPlaceName:
 		if b, ok := body(1); ok {
 			x := r.exp(args[0])
-			return Cell{r.any(x, b), x, b, binderName(args[1]), r.heldElsewhere(args[0])}
+			return Cell{r.any(x, b), x, b, binderName(args[1])}
 		}
 	case core.BorrowName:
 		xs, _ := r.all(args[:len(args)-1])
@@ -501,7 +512,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case core.AdoptName:
 		if b, ok := body(1); ok {
 			x := r.exp(args[0])
-			return Adopt{r.any(x, b), x, b, r.heldElsewhere(args[0])}
+			return Adopt{r.any(x, b), x, b}
 		}
 	case "set":
 		if len(args) == 2 {
@@ -571,6 +582,7 @@ func (r *reader) read(t *core.Term) Exp {
 	if core.IsOut(h) && len(args) == 1 {
 		return Out{r.at(false), setText(args[0]), r.marked(t.Kids[0].Int)}
 	}
+	r.once = t.Kids[0]
 	f := r.exp(t.Kids[0])
 	if l, ok := f.(Lam); ok && len(r.fnsAt) > 0 && r.fnsAt[len(r.fnsAt)-1].id == l.id {
 		r.fnsAt = r.fnsAt[:len(r.fnsAt)-1]

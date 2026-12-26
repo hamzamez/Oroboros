@@ -5,6 +5,7 @@ import (
 	"hash/fnv"
 	"math/big"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -47,8 +48,7 @@ type ev struct {
 	// tabler is the function that fills a table by a rule, in order (inOrder)
 	tabler *Lam
 	// held is each place's scope, where what is written in it is asked for (held.go)
-	held     map[int]*heldScope
-	heldInit map[int]bool // a cell whose initial value a name still holds: lent to be written, it is copied, never moved
+	held map[int]*heldScope
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
 	turn  *Loop // the loop whose round is evaluated (carried)
@@ -838,6 +838,37 @@ func (e *ev) write(v Val, x Val) {
 	e.store[p.l] = at(e.store[p.l], p.path)
 }
 
+// inBuffer is x as a buffer where p holds one and x is a table nobody else has. A `var` given a table where it is declared holds it in a buffer, and one given another later held a value: `if n >= len(t) { t := array { … } }` joined a buffer and a value, which is
+// a value, and every store after it was into a new copy (ADR 0216), so a table that grows cost its length at each store. A table that something else holds stays a value, copied where it is written. PlantAssignedIsAValue.
+func (e *ev) inBuffer(p place, x Val) Val {
+	was, ok := e.store[p.l]
+	if !ok || p.of != nil || e.logic != nil || e.cur == nil || e.cur.closed || PlantAssignedIsAValue {
+		return x
+	}
+	for _, l := range p.path {
+		was = e.get(was, l)
+	}
+	if t, ok := was.(tab); !ok || !t.live {
+		return x
+	}
+	switch t := x.(type) {
+	case rule:
+		return e.adopt(x)
+	case graph:
+		if len(t.vs) > 0 {
+			return e.adopt(x)
+		}
+	case tab:
+		if _, ok := e.moves(t); ok && !t.live {
+			return e.adopt(x)
+		}
+	}
+	return x
+}
+
+// PlantAssignedIsAValue leaves a table given to a `var` that holds a buffer a value, as before (TestATableThatGrowsIsNotCopied).
+var PlantAssignedIsAValue bool
+
 func (e *ev) get(v Val, l string) Val {
 	switch r := v.(type) {
 	case rec:
@@ -999,12 +1030,6 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			return e.eval(t.Body, in)
 		})
 	case Adopt:
-		// A NAME THAT HOLDS THE VALUE ELSEWHERE KEEPS IT (mapvalue-2026-12-07's finding): the buffer is a copy, never the
-		// value's storage, which a move takes only where nothing else holds it. `before = make(); var after := before`
-		// with before read after had moved before's table into after, and P3 refused the read. PlantAdoptHeldMoved moves it.
-		if t.Held && !PlantAdoptHeldMoved {
-			return e.eval(t.Body, &env{[]Val{e.adoptCopy(e.eval(t.X, en))}, en})
-		}
 		return e.eval(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en})
 	case Assign:
 		p := e.lent(t.P, en)
@@ -1020,6 +1045,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 				"(ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name", t.Said)
 		}
 		x := e.eval(t.X, en)
+		if q, ok := p.(place); ok {
+			x = e.inBuffer(q, x)
+		}
 		e.write(p, x)
 		if q, ok := p.(place); ok && !e.cur.closed {
 			e.stored(q, x, t.node, t.X.at())
@@ -1133,12 +1161,6 @@ func (e *ev) cell(t Cell, en *env) *env {
 	e.opens(e.nloc, t.Body)
 	if e.cur == nil || !e.cur.closed {
 		e.stored(place{l: e.nloc}, v, 0, t.Init.at())
-	}
-	if t.Held {
-		if e.heldInit == nil {
-			e.heldInit = map[int]bool{}
-		}
-		e.heldInit[e.nloc] = true
 	}
 	e.whole(e.nloc)
 	if s, ok := e.prog.staticAt[e.nloc]; ok && e.logic == nil && !e.given_ {
@@ -1681,31 +1703,107 @@ var PlantRowsShared bool
 // PlantBorrowUnowned lends a definition the place as it holds its value, a frozen table included.
 var PlantBorrowUnowned bool
 
+// heldBy is as, the parameters of l bound to them. A NAME THAT IS USED AGAIN HOLDS ITS TABLE (mapvalue-2026-12-07's finding): a buffer that takes it is a copy, never its storage, whatever way the table comes to it: `before = made(); var after := id(before)`, before read
+// after. It was asked of what is written after the `:=`, so a definition that handed the table back, a record's part and a function's tail had it moved, and P3 refused the program. PlantAdoptHeldMoved moves it.
+func heldBy(l Lam, as []Val) []Val {
+	if PlantAdoptHeldMoved {
+		return as
+	}
+	out, own := as, false
+	for i, a := range as {
+		if i < len(l.again) && l.again[i] {
+			if b, is := named(a); is {
+				if !own {
+					out, own = append([]Val(nil), as...), true
+				}
+				out[i] = b
+			}
+		}
+	}
+	return out
+}
+
+// named is v with each fresh table in it held by a name, and whether there is one.
+func named(v Val) (Val, bool) {
+	each := func(vs []Val) ([]Val, bool) {
+		var out []Val
+		for i, x := range vs {
+			if y, is := named(x); is {
+				if out == nil {
+					out = append([]Val(nil), vs...)
+				}
+				out[i] = y
+			}
+		}
+		return out, out != nil
+	}
+	switch t := v.(type) {
+	case tab:
+		if len(t.fresh) > 0 && !t.named {
+			t.named = true
+			return t, true
+		}
+	case tup:
+		if vs, is := each(t.vs); is {
+			t.vs = vs
+			return t, true
+		}
+	case rec:
+		if vs, is := each(t.vs); is {
+			t.vs = vs
+			return t, true
+		}
+	}
+	return v, false
+}
+
 // PlantAdoptHeldMoved moves a table a name still holds into the adopting buffer, as before: a read of the name after the
 // buffer's store is refused by P3 (cmd/build's TestAMapValueIntoAVarIsACopy).
 var PlantAdoptHeldMoved bool
+
+// moves is where the statements begin that end t's buffer, and whether nothing has read the table since: after them stand claims of it alone, what the function that made it ensures. A function with an `ensure` gave a table that was
+// copied into the `var` that took it. PlantPromisedIsCopied.
+func (e *ev) moves(t tab) (int, bool) {
+	k, n := len(t.fresh), len(e.cur.Stmts)
+	for ; n > 0 && e.cur.Stmts[n-1].Op == ir.ORequire && !PlantPromisedIsCopied; n-- {
+	}
+	if k == 0 || k != len(t.cols) || n < k || t.named {
+		return 0, false
+	}
+	for i, c := range t.cols {
+		s := e.cur.Stmts[n-k+i]
+		if d, ok := c.(dyn); !ok || s.Op != ir.OFreeze || s.Res[0] != d.v {
+			return 0, false
+		}
+	}
+	return n - k, true
+}
+
+// PlantPromisedIsCopied copies a table whose maker promises something of it, as before (TestATableThatGrowsIsNotCopied).
+var PlantPromisedIsCopied bool
 
 // adopt is a buffer that begins with a table's contents: the table's own storage where nothing else holds it, else a copy.
 func (e *ev) adopt(v Val) Val {
 	switch t := v.(type) {
 	case tab:
-		k := len(t.fresh)
-		n := len(e.cur.Stmts)
-		if k > 0 && k == len(t.cols) && n >= k {
-			own := true
-			for i, c := range t.cols {
-				s := e.cur.Stmts[n-k+i]
-				d, ok := c.(dyn)
-				own = own && ok && s.Op == ir.OFreeze && s.Res[0] == d.v
+		if at, ok := e.moves(t); ok {
+			out, is := tab{shape: t.shape, live: true}, map[ir.V]ir.V{}
+			for i, x := range t.fresh {
+				out.cols = append(out.cols, dyn{x})
+				is[e.cur.Stmts[at+i].Res[0]] = x
 			}
-			if own {
-				e.cur.Stmts = e.cur.Stmts[:n-k]
-				out := tab{shape: t.shape, live: true}
-				for _, x := range t.fresh {
-					out.cols = append(out.cols, dyn{x})
+			said := e.cur.Stmts[at+len(t.fresh):]
+			e.cur.Stmts = e.cur.Stmts[:at]
+			for _, s := range said { // of the table's contents, which the buffer has until it is written
+				s.Args = slices.Clone(s.Args)
+				for i, a := range s.Args {
+					if b, ok := is[a]; ok {
+						s.Args[i] = b
+					}
 				}
-				return out
+				e.cur.Stmts = append(e.cur.Stmts, s)
 			}
+			return out
 		}
 		if t.live {
 			return t
@@ -2300,7 +2398,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		given := as
 		e.underClause(f)
-		as = e.header(f, as)
+		as = heldBy(f.lam, e.header(f, as))
 		before := e.before(f, as)
 		e.binds(f, as)
 		if f.def != "" && f.def != e.entryOf {

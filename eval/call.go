@@ -303,10 +303,6 @@ func (e *ev) own(p place) {
 	default:
 		return
 	}
-	if e.heldInit[p.l] && !PlantAdoptHeldMoved {
-		e.write(whole, e.adoptCopy(e.read(whole)))
-		return
-	}
 	e.write(whole, e.adopt(e.read(whole)))
 }
 

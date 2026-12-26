@@ -88,8 +88,36 @@ export fn main() {
 }
 `
 
+// heldAwaySrc takes a held table by other ways than the name written after the `:=`: handed back by a definition, a record's part, a name read once in a function called twice, and in a loop's round. Each but the third was refused by P3, its table moved.
+const heldAwaySrc = `use io
+use os
+
+fn made(n ∈ 1..9) (r ∈ Array(0..100)) { var u := array { 0 : _ ∈ 0..n - 1 }; u[0] := n; u }
+fn id(t) { t }
+fn of(t ∈ Array(0..100)) (0..100) { if len(t) > 0 { t[0] } else { 0 } }
+
+export fn main() {
+    n = len(os.Args()) % 2 + 1
+    y = made(n)
+    var u := id(y)
+    if len(u) > 0 { u[0] := 5 } else { () }
+    p = record { t : made(n) }
+    var v := array { 7 : _ ∈ 0..n }
+    v := p.t
+    if len(v) > 0 { v[0] := 6 } else { () }
+    z = made(n)
+    f = fn(k ∈ 0..9) { var w := z; if len(w) > 0 { w[0] := of(w) + k; w[0] } else { 0 } }
+    a = f(1)
+    b = f(2)
+    q = made(n)
+    var s := 0
+    loop k = 0 { k > 1 -> (); else -> { var w := q; if len(w) > 0 { w[0] := (of(w) + k) % 9; s := s % 50 + w[0] } else { () }; again(k + 1) } }
+    ignore(io.print_int(of(y) * 10000000 + of(u) * 1000000 + of(p.t) * 100000 + of(v) * 10000 + a * 1000 + b * 100 + s))
+}
+`
+
 // A TABLE A NAME STILL HOLDS IS COPIED, NEVER MOVED: a binder used elsewhere in its scope keeps its value, so a var begun with
-// it, or a cell lent to a definition that writes it, holds a copy (the reader's count of the binder's uses, eval/syn.go).
+// it, or a cell lent to a definition that writes it, holds a copy (heldBy, by the reader's count of the binder's uses, eval/syn.go).
 // THE PLANTED FAULTS: the held table moved, and the borrow lending the frozen table as it is; each refused.
 func TestATableANameHoldsIsCopied(t *testing.T) {
 	planted.Beside(t)
@@ -102,6 +130,9 @@ func TestATableANameHoldsIsCopied(t *testing.T) {
 		if got, err := runOn(t, heldDirectSrc, target); err != nil || got != "75" {
 			t.Errorf("%s, the var written itself: %q, %v; want 75", target, got, err)
 		}
+		if got, err := runOn(t, heldAwaySrc, target); err != nil || got != "25263405" {
+			t.Errorf("%s, taken by another way: %q, %v; want 25263405", target, got, err)
+		}
 	}
 	if !planted.Due(t) {
 		return
@@ -110,11 +141,11 @@ func TestATableANameHoldsIsCopied(t *testing.T) {
 		name  string
 		plant *bool
 		src   string
-	}{{"moved", &eval.PlantAdoptHeldMoved, heldDirectSrc}, {"lent unowned", &eval.PlantBorrowUnowned, heldTableSrc}} {
+	}{{"moved", &eval.PlantAdoptHeldMoved, heldDirectSrc}, {"moved by another way", &eval.PlantAdoptHeldMoved, heldAwaySrc}, {"lent unowned", &eval.PlantBorrowUnowned, heldTableSrc}} {
 		*c.plant, eval.PlantValueStored = true, true // a store into a table that is a value goes into its copy too (ADR 0216), which would hide either
 		got, err := runOnMayFail(t, c.src, "go")
 		*c.plant, eval.PlantValueStored = false, false
-		if err == nil && got == "75" {
+		if err == nil && (got == "75" || got == "25263405") {
 			t.Errorf("the held table %s: Go still printed %q", c.name, got)
 		}
 	}

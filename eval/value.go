@@ -50,6 +50,8 @@ type (
 		fresh []ir.V // the columns as they were before their freezing
 		// strided is a table a host gave: one column, an element's atoms beside each other in it
 		strided bool
+		// named is a fresh one a name used again holds: read wherever the name is, so its storage is nobody's to take (heldBy)
+		named bool
 	}
 	// mapv is a map, its value's shape beside it: nil where nothing is in it yet.
 	mapv struct {

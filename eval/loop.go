@@ -84,7 +84,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 			switch g := f.(type) {
 			case clo:
 				e.underClause(g)
-				as = e.header(g, as)
+				as = heldBy(g.lam, e.header(g, as))
 				if len(g.lam.Params) != len(as) {
 					e.refuse("a function of %d argument(s) is given %d", len(g.lam.Params), len(as))
 				}

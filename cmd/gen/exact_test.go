@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // genChecked is surfaceGen with the build's -checked.
@@ -79,5 +80,50 @@ func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 	ir.PlantTaintIgnored = false
 	if err == nil || !strings.Contains(err.Error(), "held in arbitrary precision") {
 		t.Errorf("with the sink ignored, the product should be held exactly and refused at the call: %v", err)
+	}
+}
+
+// A RESULT PROVEN A WORD'S IS HELD IN ONE (ADR 0079, ir/big.go), whatever its operands are held in: a quotient of two integers past every word, claimed below 2^60, and what is computed of it. Where what is held exactly reads it, it stays there
+// and nothing is converted back. The fault holds all of it exactly.
+func TestAResultProvenAWordsIsAWord(t *testing.T) {
+	const src = "export fn f(n ∈ 1..2^20, s ∈ 0..2^40, q ∈ 0..2^60) (0..2^60) where s * s <= n * q { v ∈ 0..2^60 = (n * q - s * s) / (n * n) + LATER; v / 2 + 1 }\n"
+	last := func(code string) string { // the statement that answers, after its quotient
+		_, after, _ := strings.Cut(code, "Quo(")
+		return after
+	}
+	plain := strings.Replace(src, " + LATER", "", 1)
+	code, err := onGo(t, plain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(code, "big.Int") || strings.Contains(last(code), "Quo(") || !strings.Contains(last(code), ">> 1") {
+		t.Errorf("half of a quotient that is a word is not a word's:\n%s", code)
+	}
+	// read by a product past every word, it is held as that is
+	kept, err := onGo(t, "export fn f(n ∈ 1..2^20, a ∈ 0..2^62, b ∈ 0..2^62, c ∈ 1..2^62) (Int) { x = a * b * c - a * b * 7; y = x - x + n; if y * a * b * c > 5 { 1 } else { 0 } }\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(kept, "Int64()") {
+		t.Errorf("a value only big integers read is brought to a word and back:\n%s", kept)
+	}
+	// and computed of one operand held exactly and one that two words hold, both are held exactly
+	const two = "export fn g(p ∈ 1..2^100, x ∈ 0..2^62) (Int) { y = p / 2^50; v = x * x; if y < p && x < 2^20 { m ∈ 0..2^60 = v + y; if v / 2^70 > 1 { 5 } else { m + 1 } } else { if v / 2^66 > 5 { 1 } else { 0 } } }\n"
+	if _, err := onGo(t, two); err != nil {
+		t.Errorf("a sum of a double word and what is held exactly, that is a word: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantRungNeedsNothing = true
+	_, err = onGo(t, two)
+	ir.PlantRungNeedsNothing = false
+	if err == nil || !strings.Contains(err.Error(), "not inside target go's signed word") {
+		t.Errorf("with nothing needed of its operands: %v; the test sees nothing", err)
+	}
+	ir.PlantResultStaysExact = true
+	defer func() { ir.PlantResultStaysExact = false }()
+	if code, err := onGo(t, plain); err != nil || !strings.Contains(last(code), "Quo(") {
+		t.Errorf("held exactly, as before, half of it is a big integer's: %v; the test sees nothing\n%s", err, code)
 	}
 }

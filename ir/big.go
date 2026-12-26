@@ -858,6 +858,9 @@ func ownExits(r *Region, t Term) [][]V {
 // (TestTheDoubleWordAfterTheRungIsThePredictionLessZ).
 var PlantRungNeedsNothing bool
 
+// PlantResultStaysExact holds in ℤ every result of an operand held there, a quotient proven below 2^60 and all that is computed of it (TestAResultProvenAWordsIsAWord).
+var PlantResultStaysExact bool
+
 func (g *bigs) solve() {
 	promotable := map[V]bool{}
 	for _, s := range g.ariths {
@@ -884,11 +887,15 @@ func (g *bigs) solve() {
 		if s.Op == ORem && len(s.Args) == 2 {
 			sys.flow(v, s.Args[1:2], nil) // a remainder is exact where its divisor is
 		} else {
-			sys.flow(v, s.Args, nil)
+			// A RESULT PROVEN A WORD'S IS HELD IN ONE (ADR 0079), whatever its operands are held in, unless what is held exactly reads it (lowerRing)
+			sys.flow(v, s.Args, func() bool { return PlantResultStaysExact || g.dem[g.r(v)] || !g.fits(v) })
 		}
 		sys.take(v, demanded(v))
 		if !PlantRungNeedsNothing {
 			sys.need(v, s.Args)
+			if s.Op != ORem && len(s.Args) == 2 { // and one computed there and brought to a word needs both of its operands so
+				sys.pair(s.Args[0], s.Args[1])
+			}
 		}
 	}
 	// THE BIT OPERATIONS (ADR 0082): exact when an operand is, and held exactly unless the fact of the result lies in S, where r
@@ -1308,11 +1315,14 @@ func (g *bigs) lowerRing(s *Stmt) {
 		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: []V{w}, Src: s.Src}, Stmt{Op: OThe, Name: backName, Type: ty, Args: []V{w}, Res: s.Res})
 		return
 	}
-	if name, ok := g.upperRow().ops[s.Op]; ok && g.offPair(s) && len(s.Args) == 2 {
+	if name, ok := g.upperRow().ops[s.Op]; ok && (g.offPair(s) && len(s.Args) == 2 || langOp(s) && g.fits(s.Res[0]) && slices.ContainsFunc(s.Args, g.isB)) {
 		g.ops++
 		x, t := g.fs[s.Res[0]].v, g.fresh(core.BigType)
 		g.fs[t] = fact{v: x}
-		args := []V{g.widen(s.Args[0], "an operand"), g.widen(s.Args[1], "an operand")}
+		var args []V
+		for _, a := range s.Args {
+			args = append(args, g.widen(a, "an operand"))
+		}
 		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: name, Args: args, Res: []V{t}, Src: s.Src})
 		g.back(t, s.Res[0], x)
 		return

@@ -150,8 +150,8 @@ type haltRec struct{ h, ok bool }
 // body defines, the loops inside it, and its table.
 type bodyInfo struct {
 	cone   []V // the static cone: B's free values closed upward
-	inCone map[V]bool
 	own    map[V]bool
+	bits   []uint64 // the cone and the defs, a bit each (reading)
 	scope  []V
 	defs   []V
 	inner  []*Stmt
@@ -162,6 +162,19 @@ type bodyInfo struct {
 	misses int
 }
 
+// reading is the values the evaluation reads or makes, a bit for each of the function's n.
+func (info *bodyInfo) reading(n int) []uint64 {
+	if info.bits == nil {
+		info.bits = make([]uint64, (n+63)/64)
+		for _, vs := range [][]V{info.cone, info.defs} {
+			for _, v := range vs {
+				info.bits[v>>6] |= 1 << (v & 63)
+			}
+		}
+	}
+	return info.bits
+}
+
 func (info *bodyInfo) isOwn(v V) bool {
 	if info.own == nil {
 		info.own = map[V]bool{}
@@ -170,15 +183,6 @@ func (info *bodyInfo) isOwn(v V) bool {
 		}
 	}
 	return info.own[v]
-}
-
-func containsV(vs []V, v V) bool {
-	for _, x := range vs {
-		if x == v {
-			return true
-		}
-	}
-	return false
 }
 
 // bodyInfos is computed once per analysis: each loop statement's scope by a
@@ -205,7 +209,7 @@ func (a *intervals) bodyInfos() map[*Stmt]*bodyInfo {
 						free = append(free, w)
 					}
 				}
-				info.cone, info.inCone = a.coneOf(free, info.defs)
+				info.cone = a.coneOf(free, info.defs)
 				a.bodies[s] = info
 			}
 			if s.Op == OIf && round && !PlantArmsNotKept {
@@ -257,7 +261,7 @@ func (a *intervals) ifInfo(s *Stmt) {
 			free = append(free, w)
 		}
 	}
-	info.cone, info.inCone = a.coneOf(free, info.defs)
+	info.cone = a.coneOf(free, info.defs)
 	a.bodies[s] = info
 }
 
@@ -388,7 +392,7 @@ var PlantConeNotClosed bool
 // coneOf closes roots under the analysis's upward dependence, v ↦ def(v)'s
 // arguments and v ↦ its π's source and other side, stopping at parameters and
 // leaving out the body's own values.
-func (a *intervals) coneOf(roots, defs []V) ([]V, map[V]bool) {
+func (a *intervals) coneOf(roots, defs []V) []V {
 	own := map[V]bool{}
 	for _, v := range defs {
 		own[v] = true
@@ -424,7 +428,7 @@ func (a *intervals) coneOf(roots, defs []V) ([]V, map[V]bool) {
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
-	return out, in
+	return out
 }
 
 // defsOf is every value region r defines, at any depth, and every loop inside it.
@@ -513,8 +517,19 @@ func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
 			roots = append(roots, p.c)
 		}
 	}
-	pend, _ := a.coneOf(roots, nil)
-	reads := func(v V) bool { return info.inCone[v] || info.isOwn(v) || containsV(pend, v) }
+	var pend []V
+	if len(roots) > 0 {
+		pend = a.coneOf(roots, nil)
+	}
+	mine := info.reading(len(a.fs))
+	if a.pendAt == nil {
+		a.pendAt = make([]int32, len(a.fs))
+	}
+	a.pendNow++
+	for _, v := range pend {
+		a.pendAt[v] = a.pendNow
+	}
+	reads := func(v V) bool { return v >= 0 && (mine[v>>6]&(1<<(v&63)) != 0 || a.pendAt[v] == a.pendNow) }
 	// THE ARGUMENT SERIALIZED ONCE, then hashed under each seed: the two hashes are of one byte string, so the 128-bit key is
 	// what two passes over the argument gave, at one pass's cost (TestARationalOfAnySize spent a third of its time here)
 	b := a.keyBuf[:0]

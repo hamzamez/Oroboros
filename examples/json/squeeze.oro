@@ -1,0 +1,40 @@
+// squeeze: A JSON DOCUMENT WITHOUT ITS SPACES.
+//
+//   $ squeeze '{ "a" : [ 1, 2 ] }'
+//   {"a":[1,2]}
+//
+// One grammar, read forwards and then backwards: `parse` makes the document's tree, and `unparse` writes a text of that tree, with nothing
+// where the grammar allows spaces. No line of this program says where a comma goes.
+use grammar
+use os
+use io
+
+json = grammar.peg {
+    skip <- [ \t\n\r]*
+    rule value "a value" <- object / array / string / number / "true" / "false" / "null"
+    rule object <- "{" (pair ("," pair)*)? "}"
+    rule pair <- string ":" value
+    rule array <- "[" (value ("," value)*)? "]"
+    token string "a string" <- '"' [^"\\\x00-\x1f]* (escape [^"\\\x00-\x1f]*)* '"'
+    token escape "an escape" <- "\\" (["\\/bfnrt] / "u" hex hex hex hex)
+    token hex "a hexadecimal digit" <- [0-9a-fA-F]
+    token number "a number" <- "-"? ("0" / [1-9] [0-9]*) ("." [0-9]+)? ([eE] [+\-]? [0-9]+)?
+}
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            src = utf8_encode(av[i])
+            ignore(io.print_line(if len(src) >= 2^20 { "too long" } else {
+                (ok, ne, ev) = grammar.parse(json, src)
+                if ok == 0 { grammar.wrong(json, src) } else {
+                    (done, n, out) = grammar.unparse(json, src, ne, ev, "")
+                    if done == 1 && utf8_valid(out[0:n]) { utf8_decode(out[0:n]) } else { "too deep, or too long" }
+                }
+            }))
+            again(i + 1)
+        }
+    }
+}

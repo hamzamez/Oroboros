@@ -1,0 +1,44 @@
+// A GRAMMAR READ BACKWARDS (TestAGrammarReadBackwards). For each argument, a line each: its events, a rule and an end of it with a place, or `wrong`; its plain text
+// with nothing where there may be spaces, and with a space.
+use grammar
+use os
+use io
+
+small = grammar.peg {
+    skip <- (" " / "#" [^\n]* "\n")*
+    rule program <- (binding ";")* sum ","?
+    rule binding <- let name "=" sum
+    operators sum <- number / list / name / "(" sum ")" {
+        left plus "+" minus "-"
+        left times "*"
+        prefix negative "-"
+        right power "^"
+        postfix factorial "!"
+    }
+    rule list <- "[" (sum ("," sum)*)? "]"
+    token let <- "let" ![a-z]
+    token name <- !let [a-z]+
+    token number <- digits ("." digits)?
+    token digits <- [0-9]+
+}
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            src = utf8_encode(av[i])
+            if len(src) >= 1000 { () } else {
+                (ok, ne, ev) = grammar.parse(small, src)
+                if ok == 0 { ignore(io.print_line("wrong")) } else {
+                    ignore(io.print_line(loop k = 0, s = "" { k >= ne -> s; else -> again(k + 1, s ++ string_of(48 + ev[2 * k] / 10) ++ string_of(48 + ev[2 * k] % 10) ++ string_of(33 + ev[2 * k + 1] % 90)) }))
+                    (tight, n, out) = grammar.unparse(small, src, ne, ev, "")
+                    ignore(io.print_line(if tight == 1 && utf8_valid(out[0:n]) { utf8_decode(out[0:n]) } else { "refused" }))
+                    (loose, m, out2) = grammar.unparse(small, src, ne, ev, " ")
+                    ignore(io.print_line(if loose == 1 && utf8_valid(out2[0:m]) { utf8_decode(out2[0:m]) } else { "refused" }))
+                }
+            }
+            again(i + 1)
+        }
+    }
+}

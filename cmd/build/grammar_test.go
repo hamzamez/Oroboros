@@ -1,6 +1,8 @@
 package build
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"os"
@@ -518,5 +520,224 @@ func TestOperatorsAreTheLadder(t *testing.T) {
 		if n, _, _ := differ(libraryWith(t, change[0], change[1]), short); n == 0 {
 			t.Errorf("planted: %s, and no text of %d says so", what, len(texts))
 		}
+	}
+}
+
+// tree is a parse's tree as testdata/grammar_backwards.oro prints it over its text s: each node by its rule's number, a token by its letters. A name's predicate runs `let` and leaves
+// nothing of it.
+func tree(events, s string) string {
+	out := ""
+	for i := 0; i+3 <= len(events); i += 3 {
+		r, at := int(events[i]-'0')*10+int(events[i+1]-'0'), int(events[i+2]-33)
+		if r%2 == 1 {
+			out += ")"
+			continue
+		}
+		out += fmt.Sprintf("(%d", r/2)
+		if i+6 <= len(events) && int(events[i+3]-'0')*10+int(events[i+4]-'0') == r+1 {
+			if end := int(events[i+5] - 33); s[at:end] != "" && s[at] != '[' { // `[ ]` is `[]`
+				out += " " + s[at:end]
+			}
+		}
+	}
+	return out
+}
+
+// A TREE IS WRITTEN AS A TEXT WHOSE TREE IT IS (lib/grammar.oro, unparse), on random texts of a language with operators, a word that is no name, comments, an optional comma no event tells
+// of and a token within a token: written with a space, each text has the tree it was written of, and writes itself again; written with nothing, it is the text without its spaces.
+func TestAGrammarReadBackwards(t *testing.T) {
+	t.Parallel()
+	r := rand.New(rand.NewSource(planted.Seed(t)))
+	sp := func() string { return []string{"", "", "", " ", "  ", "#a 1\n"}[r.Intn(6)] }
+	var sum func(deep int) string
+	operand := func(deep int) string {
+		s := []string{"", "", "", "-", "- -"}[r.Intn(5)] + sp()
+		switch k := r.Intn(6); {
+		case k == 0 && deep > 0:
+			s += "(" + sum(deep-1) + ")"
+		case k == 1 && deep > 0:
+			s += "[" + sum(deep-1) + sp() + "," + sum(deep-1) + "]"
+		case k == 2:
+			s += "[" + sp() + "]"
+		case k == 3:
+			s += []string{"x", "lets", "le"}[r.Intn(3)]
+		default:
+			s += []string{"1", "20", "3.50"}[r.Intn(3)]
+		}
+		return s + sp() + []string{"", "", "!"}[r.Intn(3)]
+	}
+	sum = func(deep int) string {
+		s := sp() + operand(deep)
+		for n := r.Intn(3); n > 0; n-- {
+			s += sp() + []string{"+", "-", "*", "^"}[r.Intn(4)] + sp() + operand(deep)
+		}
+		return s
+	}
+	var texts []string
+	for len(texts) < 300 {
+		s := ""
+		for r.Intn(3) == 0 {
+			s += sp() + "let " + sp() + "a" + sp() + "=" + sum(0) + ";"
+		}
+		if s += sum(2) + sp() + []string{"", ","}[r.Intn(2)] + sp(); len(s) < 90 { // a place is one letter of the program's output
+			texts = append(texts, s)
+		}
+	}
+	bare := strings.NewReplacer("#a 1\n", "", " ", "")
+	differ := func(lib string) (int, string) {
+		t.Helper()
+		exe := filepath.Join(t.TempDir(), "b.exe")
+		if err := run("../../targets", "testdata/grammar_backwards.oro", "go", exe, lib, false, false, ""); err != nil {
+			t.Fatal(err)
+		}
+		answers := func(texts []string) [][]string { // each text's events, its plain text with nothing and with a space
+			var all [][]string
+			for i := 0; i < len(texts); i += 50 {
+				out, err := program(exe, texts[i:i+50]...).Output()
+				if err != nil {
+					t.Fatal(err)
+				}
+				lines := strings.Split(strings.ReplaceAll(string(out), "\r\n", "\n"), "\n")
+				for len(lines) > 1 {
+					n := 3
+					if lines[0] == "wrong" {
+						n = 1
+					}
+					all, lines = append(all, append(lines[:n:n], "", "")[:3]), lines[n:]
+				}
+			}
+			if len(all) != len(texts) {
+				t.Fatalf("%d answers of %d", len(all), len(texts))
+			}
+			return all
+		}
+		n, first := 0, ""
+		bad := func(format string, args ...any) {
+			if n++; first == "" {
+				first = fmt.Sprintf(format, args...)
+			}
+		}
+		once := answers(texts)
+		spaced := make([]string, len(texts))
+		for i, a := range once {
+			if a[0] == "wrong" {
+				t.Fatalf("%q is no text of the language, and it was drawn as one", texts[i])
+			}
+			if want := strings.TrimSuffix(bare.Replace(texts[i]), ","); a[1] != want {
+				bad("%q with nothing between is %q, want %q", texts[i], a[1], want)
+			}
+			spaced[i] = a[2]
+		}
+		for i, a := range answers(spaced) {
+			switch {
+			case a[0] == "wrong":
+				bad("%q is written %q, no text of the language", texts[i], spaced[i])
+			case tree(a[0], spaced[i]) != tree(once[i][0], texts[i]):
+				bad("%q is written %q, of another tree:\n%s\n%s", texts[i], spaced[i], tree(once[i][0], texts[i]), tree(a[0], spaced[i]))
+			case a[2] != spaced[i]:
+				bad("%q is written again as %q", spaced[i], a[2])
+			}
+		}
+		return n, first
+	}
+	if n, first := differ("../../lib"); n > 0 {
+		t.Errorf("%d of %d texts, the first %s", n, len(texts), first)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for what, change := range map[string][2]string{
+		"a comma no event tells of is written": {"if d > 1 { (0, n) } else { again(pc, k, sp, n, rd, wait, quiet, 1) }", "again(pc + d, k, sp - 1, n, rd, wait, quiet, 0)"},
+		"a gap forgotten when a choice fails":  {"kw[sp] := wait", "kw[sp] := 0"},
+	} {
+		if n, _ := differ(libraryWith(t, change[0], change[1])); n == 0 {
+			t.Errorf("planted: %s, and no text of %d says so", what, len(texts))
+		}
+	}
+}
+
+// A TREE A PROGRAM MADE is written by the grammar, its tokens by the letters it points at; one the grammar has no text of, or that does not tell which of two texts it is, is refused
+// and not guessed.
+func TestAGrammarWritesAProgramsTree(t *testing.T) {
+	t.Parallel()
+	exe := filepath.Join(t.TempDir(), "t.exe")
+	if err := run("../../targets", "testdata/grammar_tree.oro", "go", exe, "../../lib", false, false, ""); err != nil {
+		t.Fatal(err)
+	}
+	out, err := program(exe).Output()
+	const want = "[12,7]\n[ 12 , 7 ]\nrefused\nrefused\nrefused"
+	if got := strings.TrimSpace(strings.ReplaceAll(string(out), "\r\n", "\n")); err != nil || got != want {
+		t.Errorf("%q (%v), want %q", got, err, want)
+	}
+}
+
+// answered is what a program of examples/, built for Go, prints for its arguments.
+func answered(t *testing.T, source string, args ...string) string {
+	t.Helper()
+	exe := filepath.Join(t.TempDir(), "p.exe")
+	if err := run("../../targets", source, "go", exe, "../../lib", false, false, ""); err != nil {
+		t.Fatal(err)
+	}
+	out, err := program(exe, args...).Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.TrimSpace(strings.ReplaceAll(string(out), "\r\n", "\n"))
+}
+
+// EXPRESSIONS BY LEVELS OF OPERATORS (examples/num/calc.oro), each answer worked by hand.
+func TestTheCalculatorAnswers(t *testing.T) {
+	t.Parallel()
+	cases := [][2]string{{"2 + 3 * 4", "14"}, {"10 - 4 - 3", "3"}, {"2 ^ 3 ^ 2", "512"}, {"-2 ^ 2", "-4"}, {"2 * -3 + 1", "-5"}, {"7 % 4 * 2", "6"},
+		{"-(1 + 2)", "-3"}, {"(1 + 2", "line 1, column 7: expected `^`, `*`, `/`, `%`, `+`, `-` or `)`, the text ends there"},
+		{"7 / (3 - 3)", "line 1, column 3: nothing is divided by zero"}, {"99999999999 * 99999999999", "line 1, column 13: a number of more than fifteen digits"}}
+	var args, want []string
+	for _, c := range cases {
+		args, want = append(args, c[0]), append(want, c[1])
+	}
+	if got := answered(t, "../../examples/num/calc.oro", args...); got != strings.Join(want, "\n") {
+		t.Errorf("printed\n%s\nwant\n%s", got, strings.Join(want, "\n"))
+	}
+}
+
+// WHY A DOCUMENT IS NO JSON, IN WORDS A PERSON READS (examples/json/why.oro).
+func TestWhyADocumentIsNoJSON(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	var args, want []string
+	for i, c := range [][2]string{{`{"a": [1, 2.5e-3, "\u00e9 é"], "b": true}`, "right"},
+		{"{\n  \"tls\": true\n  \"port\": 8080\n}", "line 3, column 3: expected `,` or `}`, found `\"port\": 8080`"},
+		{"[1, 2, ]", "line 1, column 8: expected a value, found `]`"},
+		{`{"é": .5}`, "line 1, column 7: expected a value, found `.5}`"},
+		{`{a: 1}`, "line 1, column 2: expected a string or `}`, found `a: 1}`"},
+		{`["\u12g4"]`, "line 1, column 7: expected a hexadecimal digit, found `g4\"]`"},
+		{"[1, [2, 3]", "line 1, column 11: expected `,` or `]`, the text ends there"},
+		{"{\"a\": \"xyz\n}", "line 1, column 11: expected an escape or `\"`, the line ends there"},
+		{"{} {}", "line 1, column 4: expected the end of the text, found `{}`"}} {
+		path := filepath.Join(dir, fmt.Sprint(i))
+		if err := os.WriteFile(path, []byte(c[0]), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		args, want = append(args, path), append(want, path+": "+c[1])
+	}
+	if got := answered(t, "../../examples/json/why.oro", args...); got != strings.Join(want, "\n") {
+		t.Errorf("printed\n%s\nwant\n%s", got, strings.Join(want, "\n"))
+	}
+}
+
+// A DOCUMENT WITHOUT ITS SPACES (examples/json/squeeze.oro) is what Go's own json.Compact makes of it.
+func TestSqueezeIsGosCompact(t *testing.T) {
+	t.Parallel()
+	docs := []string{`{ "a" : [ 1 , 2 ] , "b c" : { } }`, " [ [ ] , [ true , false , null ] ]\n", `{"x\"y" : -1.5e+3 , "é" : "a  b"}`, `7`}
+	var want []string
+	for _, d := range docs {
+		var b bytes.Buffer
+		if err := json.Compact(&b, []byte(d)); err != nil {
+			t.Fatal(err)
+		}
+		want = append(want, b.String())
+	}
+	if got := answered(t, "../../examples/json/squeeze.oro", docs...); got != strings.Join(want, "\n") {
+		t.Errorf("printed\n%s\nwant\n%s", got, strings.Join(want, "\n"))
 	}
 }

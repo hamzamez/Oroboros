@@ -4,9 +4,8 @@
 //
 //   14
 //   -4
-//   line 1, column 7: expected `)`, the text ends there
-//   7 / (3 - 3)
-//     ^ nothing is divided by zero
+//   line 1, column 7: expected `^`, `*`, `/`, `%`, `+`, `-` or `)`, the text ends there
+//   line 1, column 3: nothing is divided by zero
 //
 // The grammar says how tightly each operator holds, a level a line, the loosest first, and which side a run of equal ones leans to:
 // 10 - 4 - 3 is 3, 2 ^ 3 ^ 2 is 2 ^ 9. An operator is a node of the parse, closed after its right operand, so the events in order are

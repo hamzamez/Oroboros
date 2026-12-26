@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A STORAGE TERM THAT ITERATES IS A FUNCTION, DECIDED ONCE (storagecall-2026-12-07): a map's growth and the drop glue of its
@@ -43,5 +44,41 @@ func TestAStorageTermIsDecidedOnce(t *testing.T) {
 	}
 	if strings.Contains(inl, "@term.lang.") {
 		t.Errorf("with the storage terms inlined, the module still calls one")
+	}
+}
+
+// AN ALLOCATION IS A CALL (arms-2026-12-26): a program that makes and gives back four tables calls the allocator's term and the release's, each defined once. THE PLANTED FAULT writes
+// each where it is used, as before, and the module is half as long again.
+func TestAnAllocationIsACall(t *testing.T) {
+	const src = `
+export fn f(n ∈ 1..1000, k ∈ 0..999) (0..8000) {
+  a = alloc(array { (j * j + k) mod 1000 : j ∈ 0..n-1 })
+  b = alloc(array { (a[j] * k) mod 1000 : j ∈ 0..n-1 })
+  c = alloc(array { (b[j] + j) mod 70000 : j ∈ 0..n-1 })
+  d = alloc(array { (c[j] * 3 + a[j]) mod 1000 : j ∈ 0..n-1 })
+  a[k mod n] + b[(k + 1) mod n] + c[(k + 2) mod n] mod 1000 + d[(k + 3) mod n]
+}
+`
+	defines := func(ll, fn string) int { return strings.Count(ll, "@"+fn+"(") - strings.Count(ll, "call ptr @"+fn+"(") - strings.Count(ll, "call i1 @"+fn+"(") }
+	ll, err := genWin(t, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, fn := range []string{"term.lang.allocate_raw", "term.lang.release"} {
+		if n, calls := defines(ll, fn), strings.Count(ll, " @"+fn+"(")-1; n != 1 || calls < 2 {
+			t.Errorf("%s: defined %d times and called %d", fn, n, calls)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantAllocatorInlined = true
+	defer func() { ir.PlantAllocatorInlined = false }()
+	inl, err := genWin(t, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(inl, "@term.lang.") || 2*len(inl) < 3*len(ll) {
+		t.Errorf("written where they are used: %d bytes against %d", len(inl), len(ll))
 	}
 }

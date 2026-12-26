@@ -291,11 +291,11 @@ func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int
 				out = append(out, *s)
 				continue
 			}
-			// A STORAGE OPERATION THAT ITERATES IS A FUNCTION, decided once (storagecall-2026-12-07): growth and the drop glues
-			// are d's identity, placed by the release pass after the program was decided, so inlined they give the decision no
-			// fact and cost it their loops' fixpoints in every decision after, round and kept definition; their Hoare triple,
+			// A STORAGE OPERATION IS A FUNCTION, decided once (storagecall-2026-12-07, arms-2026-12-26): growth, the drop glues, a table's making and its release
+			// are d's identity, placed after the program was decided, so inlined they give the decision no
+			// fact and cost it their statements in every decision after, round and kept definition; their Hoare triple,
 			// decided under their parameters' sets, is all a site needs (ADR 0113's kept definition, the double word's callee)
-			if s.Op == OCall && iteratingStorage[s.Name] && !PlantStorageInlined {
+			if s.Op == OCall && storageTerms[s.Name] && !PlantStorageInlined && !(PlantAllocatorInlined && loopFree[s.Name]) {
 				name, e := termCallee(tg, def)
 				if e != nil {
 					err = e
@@ -810,10 +810,17 @@ func lastDot(s string) int {
 	return len(s)
 }
 
-// iteratingStorage are the storage operations whose terms iterate: a map's growth, which places every key again, and the
-// drop glues, which release what a container owns. The loop-free ones (alloc, release, reuse) are inlined, which costs the
-// decision nothing.
-var iteratingStorage = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, "release-keys": true, releaseWords: true, releaseWordsLast: true, "release-text": true, "release-word": true, "release-key": true, "share": true}
+// storageTerms are the operations whose terms are functions of the program: a map's growth, which places every key again, the drop glues, which release what a container owns, a table's
+// making and its release. The loop-free ones were inlined, "which costs the decision nothing": in a program over files they were 23,000 of the 37,670 statements three decisions read (arms-2026-12-26).
+// And `utf8_valid`, whose loop is no storage's: its claim is decided with the program's, and nothing after reads into it.
+var storageTerms = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, "release-keys": true, releaseWords: true, releaseWordsLast: true, "release-text": true,
+	"release-word": true, "release-key": true, "share": true, "alloc-raw": true, "alloc": true, "release": true, "utf8-valid": true}
+
+// loopFree are those that were inlined, PlantAllocatorInlined's: it writes each where it is used, as before (TestAnAllocationIsACall).
+var loopFree = map[string]bool{"alloc-raw": true, "alloc": true, "release": true, "utf8-valid": true}
+
+// PlantAllocatorInlined is a measure's: the answers are the same.
+var PlantAllocatorInlined bool
 
 // storageLegs is each storage term function's legality on its target: what its decision proved, counted once a program at
 // the first entry that calls it, as a kept definition is (eval's compile).
@@ -827,8 +834,8 @@ func StorageLegality(tg *emit.Target, name string) (Legality, bool) {
 	return Legality{}, false
 }
 
-// storageOp is the storage operation a call realizes: its own name, or, for `term.D` with D the target's realization of an
-// iterating storage operation, that operation. It reads the name and the target's declarations alone, so the IR's text says
+// storageOp is the storage operation a call realizes: its own name, or, for `term.D` with D the target's realization of a
+// storage operation, that operation. It reads the name and the target's declarations alone, so the IR's text says
 // it (ADR 0038): the check's `ir` step verifies each program read back from its text in another process.
 func storageOp(tg *emit.Target, name string) string {
 	if def, ok := strings.CutPrefix(name, termPrefix); ok && tg != nil {
@@ -899,9 +906,9 @@ func buildTermCallee(tg *emit.Target, def, name string, rec *depRec) (*Func, *Le
 	return f, leg, nil
 }
 
-// storageOfDef is the iterating storage operation whose realization def is.
+// storageOfDef is the storage operation whose realization def is.
 func storageOfDef(tg *emit.Target, def string) string {
-	for op := range iteratingStorage {
+	for op := range storageTerms {
 		if names, _, ok := tg.RealizedNames(op); ok && len(names) > 0 && names[0] == def {
 			return op
 		}

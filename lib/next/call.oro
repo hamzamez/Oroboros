@@ -1,0 +1,77 @@
+// call: ASK ANOTHER PROCESS AND WAIT FOR ITS ANSWER, AND NEVER FOR EVER.
+//
+//   use next/call
+//   fn customer(shop ∈ Address(Shop)) () receive call.Reply(Said) {
+//       call.with(500, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {     no answer is waited for longer than 500 ms
+//           to = me.knows(shop)
+//           case to.ask('price(3)) {
+//               call.'is(said) -> …         the answer
+//               call.'refused -> …          nothing was done of it: it may be asked again
+//               call.'lost    -> …          it was begun, and who did it died
+//               call.'late    -> …          nothing came in time: it may be done, or not, or be done yet
+//               call.'dead    -> …          who was asked has ended: the same
+//           }
+//       })
+//   }
+//
+// Who is asked takes `call.To(Q, A, T)`: what is asked and what is answered, and what it is told that wants no answer. next/server writes
+// one, and next/pool.
+//
+// WHAT IS PROMISED of an ask, whoever is asked:
+//   - its question is sent once, and never again by this module. So what is asked is done once at most, if who is asked does what it is given once;
+//   - it ends: by an answer, or by the end of who was asked, or by the time, which is not given up sooner than ms;
+//   - an answer is of the question it answers. Each has its number, and what comes for an earlier one, too late, is dropped by the next ask;
+//   - of one who has ended the next ask is told at once, and sends nothing.
+// 'late AND 'dead ARE NOT "it was not done". No one who only waits can tell (Birrell and Nelson, 1984): a question that may be done twice may be
+// asked again, and one that may not carries a name of its own that who does it can look at.
+//
+// A process has one `with`, which counts its questions, and knows thirty others at most. It waits: what it is asked itself, meanwhile, waits too. Two that ask each
+// other wait until the time is over.
+//
+// THREE THINGS OF THE PROCESS ARE GIVEN here and in next/server and next/pool, because a library's function cannot say `receive`: its own address, how it
+// takes a message, and how it watches. They are always written as they are above.
+use time
+
+// The last number of a question: after it they begin again at 0, in 142 years at a million a second.
+FAR = 2^52 - 1
+
+// What one who asks takes. An answer, a refusal and a loss say of which question.
+pub set Reply(A) = 'answer(0..FAR, A) ∪ 'refusal(0..FAR) ∪ 'loss(0..FAR) ∪ 'alarm ∪ 'ended(0..29)
+
+// What one who is asked takes.
+pub set To(Q, A, T) = 'ask(0..FAR, Q, Address(Reply(A))) ∪ 'tell(T) ∪ 'stop
+
+pub set Answer(A) = 'is(A) ∪ 'refused ∪ 'lost ∪ 'late ∪ 'dead
+
+pub fn with(ms ∈ 0..2^31-1, me, take, hear, use_it) {
+    var n := 0             // the number of the last question
+    var ringing := false   // an alarm is on its way: one at most, whatever is asked
+    var known := 0
+    var dead := 0          // a bit for each one known that has ended
+    use_it(record { knows : fn(who) {
+        k = place(known)
+        known := known + 1
+        hear(who, 'ended(k))
+        record { ask : fn(q) {
+            if dead & (1 << k) != 0 { 'dead } else {
+                n := if n < FAR { n + 1 } else { 0 }
+                send(who, 'ask(n, q, me))
+                until = time.now() + ms
+                if !ringing { ringing := true; send(me, 'alarm, ms) } else { () }
+                loop {
+                    case take() {
+                        'answer(m, a) -> if m == n { 'is(a) } else { again() }
+                        'refusal(m) -> if m == n { 'refused } else { again() }
+                        'loss(m) -> if m == n { 'lost } else { again() }
+                        'alarm -> {    // which may have been set for an earlier question: then it is set again for what is left
+                            left = until - time.now()
+                            if left > 0 { send(me, 'alarm, if left < ms { left } else { ms }); again() } else { ringing := false; 'late }
+                        }
+                        'ended(j) -> { dead := dead | (1 << j); if j == k { 'dead } else { again() } }
+                    }
+                }
+            }
+        } }
+    } })
+}
+fn place(k ∈ 0..29) (0..29) { k }

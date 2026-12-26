@@ -1,0 +1,141 @@
+// THE BOX OFFICE OF A SMALL HALL, whose printers may die at a ticket: an evening of ten seats and six orders.
+//
+// Whoever orders holds the seats at the office, has the ticket printed, and gives the seats back where no ticket came of it. An order with no name kills
+// the printer that reads it, as what nobody expected does. Both printers die so here; the others who ordered are served, a printer is begun again in the
+// place of each, whoever's ticket was lost hears that it was, and its seats are sold to who comes after.
+//
+// The office keeps what must not be lost, does little, and is one server: that the seats free and those held are ten together is proven, whatever it is asked and in
+// whatever order. The printers are a pool, and hold nothing.
+//
+// The first four order at once, so which holds first and which booking it is given are nobody's to say, and are not printed. What is printed is one in every run: ten seats are
+// enough for the four, and the last two come when the four have ended.
+use int
+use io
+use next/call
+use next/fold
+use next/pool
+use next/server
+use supervise
+
+SEATS = 10
+BOOKS = 100      // bookings in an evening, 0 to LAST
+LAST = 99
+
+set Asked  = 'hold(1..SEATS) ∪ 'give_back(0..LAST)
+set Order  = 'print(String, 0..SEATS) ∪ 'test
+set Said   = 'held(0..LAST) ∪ 'too_few(0..SEATS) ∪ 'given_back ∪ 'ticket(String)
+set Office = server.To(Asked, Said, ())
+set Press  = pool.To(Order, Said)
+set ToMain = 'line(0..9, String) ∪ 'late
+
+fn office() () receive Office {
+    var held := array { 0 : _ ∈ 0..BOOKS - 1 }   // the seats of each booking
+    var next := 0
+    assert empty(held, BOOKS)
+    ignore(server.run(fn() { receive { m -> m } }, record {
+        first : SEATS,                           // the seats that are free
+        holds : fn(free) { 0 <= free && free <= SEATS && free + fold.total(held, BOOKS) == SEATS && (∀ b ∈ 0..BOOKS - 1 : 0 <= held[b]) && 0 <= next },
+        asked : fn(free, q) {
+            case q {
+                'hold(n) ->
+                    if n <= free && next < BOOKS && held[next] == 0 {
+                        b = next
+                        book(held, b, n)
+                        next := next + 1
+                        (free - n, 'held(b))
+                    } else { (free, 'too_few(free)) }
+                'give_back(b) -> {
+                    n = held[b]
+                    assert part(held, b, BOOKS)
+                    book(held, b, 0)              // so given back again it is none
+                    (more(free, n), 'given_back)
+                }
+            }
+        },
+        told : fn(free, _) { free }
+    }))
+}
+fn more(free ∈ 0..SEATS, n ∈ Nat) (r ∈ 0..SEATS) where free + n <= SEATS ensure r == free + n { free + n }
+
+fn printer(k ∈ 0..1, press ∈ Address(Press)) () receive pool.ToWorker(Order) {
+    pool.work(k, press, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(order) {
+        case order {
+            'print(name, n) -> {
+                if name == "" { abandon("a ticket with no name") } else { () }
+                'ticket(name ++ ", " ++ int.decimal(n) ++ (if n == 1 { " seat" } else { " seats" }))
+            }
+            'test -> 'ticket("test")
+        }
+    })
+}
+fn press() () receive Press {
+    here = self
+    pool.run(2, 50, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(k) { start(supervise.keep(5, fn() { printer(k, here) })) })
+}
+
+// orders is who wants n seats in a name: its k-th line is said to main, whatever happens
+fn orders(k ∈ 0..9, name ∈ String, n ∈ 1..SEATS, to_office ∈ Address(Office), to_press ∈ Address(Press), main ∈ Address(ToMain)) () receive call.Reply(Said) {
+    call.with(10000, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(me) {
+        office = me.knows(to_office)
+        press = me.knows(to_press)
+        send(main, 'line(k, case office.ask('hold(n)) {
+            call.'is(said) -> case said {
+                'held(b) -> case press.ask('print(name, n)) {
+                    call.'is(said) -> case said { 'ticket(text) -> text; else -> "no ticket" }
+                    why -> {
+                        ignore(office.ask('give_back(b)))
+                        int.decimal(n) ++ " seats given back: " ++ (case why { call.'lost -> "the ticket was lost with its printer"; call.'refused -> "the press has too much to do"; else -> "nothing was heard of the ticket" })
+                    }
+                }
+                'too_few(free) -> "not " ++ int.decimal(n) ++ ", only " ++ int.decimal(free) ++ " are free"
+                else -> "the office says another thing"
+            }
+            else -> "the office is closed"
+        }))
+    })
+}
+
+export fn main() () receive ToMain {
+    o = start(office())
+    p = start(press())
+    ignore(start(orders(0, "Ada", 2, o, p, self)))
+    ignore(start(orders(1, "", 3, o, p, self)))
+    ignore(start(orders(2, "Bob", 1, o, p, self)))
+    ignore(start(orders(3, "", 4, o, p, self)))
+    var said := array { "" : _ ∈ 0..9 }
+    loop i = 0 { i == 4 -> (); else -> { receive { 'line(k, text) -> { said[k] := text } }; again(i + 1) } }
+    loop i = 0 { i == 4 -> (); else -> { ignore(io.print_line(said[i])); again(i + 1) } }
+    ignore(start(orders(4, "Eve", 7, o, p, self)))
+    receive { 'line(_, text) -> ignore(io.print_line(text)) }
+    ignore(start(orders(5, "Fay", 1, o, p, self)))
+    receive { 'line(_, text) -> ignore(io.print_line(text)) }
+}
+
+// ---- the sum of the bookings, for the proof ---------------------------------
+
+// t[b] is made x: the sum is less by what was there and more by x
+fn book(t ∈ Array(Int) inout, b ∈ Nat, x ∈ Nat) ()
+    where b < len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k])
+    ensure fold.total(t', len(t)) == fold.total(t, len(t)) - t[b] + x && (∀ k ∈ 0..len(t) - 1 : 0 <= t'[k])
+{
+    was = alloc(array { t[k] : k ∈ 0..len(t) - 1 })
+    assert but_one(was, t, b, len(t))
+    t[b] := x
+    assert but_one(was, t, b, len(t))
+    ()
+}
+fn but_one(t ∈ Array(Int), u ∈ Array(Int), b ∈ Nat, n ∈ Nat) ()
+    where len(t) == len(u) && b < len(t) && n <= len(t) && (∀ k ∈ 0..len(t) - 1 : k != b ⇒ u[k] == t[k])
+    ensure fold.total(u, n) == fold.total(t, n) + (if b < n { u[b] - t[b] } else { 0 })
+{ if n > 0 { assert but_one(t, u, b, n - 1) } }
+
+// one of them is no more than them all
+fn part(t ∈ Array(Int), b ∈ Nat, n ∈ Nat) ()
+    where b < n && n <= len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k])
+    ensure t[b] <= fold.total(t, n)
+{ assert none_less(t, n - 1); if b < n - 1 { assert part(t, b, n - 1) } }
+fn none_less(t ∈ Array(Int), n ∈ Nat) ()
+    where n <= len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k])
+    ensure 0 <= fold.total(t, n)
+{ if n > 0 { assert none_less(t, n - 1) } }
+fn empty(t ∈ Array(Int), n ∈ Nat) () where n <= len(t) && (∀ k ∈ 0..len(t) - 1 : t[k] == 0) ensure fold.total(t, n) == 0 { if n > 0 { assert empty(t, n - 1) } }

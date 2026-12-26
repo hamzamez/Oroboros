@@ -1,0 +1,34 @@
+// server: A PROCESS THAT ANSWERS, given what it is of the program's: where it starts and what a question does.
+//
+//   use next/server
+//   fn shop() () receive server.To(Ask, Said, Told) {
+//       ignore(server.run(fn() { receive { m -> m } }, record {
+//           first : 0,                                  its state before anything
+//           holds : fn(s) { 0 <= s && s <= 100 },       what is true of its state always: proven of `first` and of each step
+//           asked : fn(s, q) { … (s2, answer) },        a question's: the state after it, and the answer
+//           told  : fn(s, t) { … s2 }                   of what it is told, and answers nobody
+//       }))
+//   }
+//
+// Who asks it uses next/call. `send(shop, call.'tell(t))` tells it, and so does `watch(a, call.'tell(t))`, written in `asked` or `told`, of
+// a's end. `send(shop, call.'stop)` ends it after all it was sent before, and `run` answers its last state.
+//
+// WHAT IT IS. A Mealy machine, a state and an answer from a state and a question (Mealy, 1955), and Erlang's gen_server with functions in the place of a
+// module of names. Its last state is what `asked` and `told` make of `first` and the messages, one by one in the order it took them.
+// Each question is answered once, since `asked` has no way to leave out an answer nor to give two.
+//
+// ONE THING AT A TIME: a question that takes long keeps the others waiting, and one that crashes ends the server, its state with it. So what may crash or
+// takes long is next/pool's to do, and what must not be lost is kept by a server that does little.
+use next/call
+
+pub set To(Q, A, T) = call.To(Q, A, T)
+
+pub fn run(take, m) {
+    loop s = m.first invariant m.holds(s) {
+        case take() {
+            call.'ask(n, q, from) -> { (t, a) = m.asked(s, q); send(from, call.'answer(n, a)); again(t) }
+            call.'tell(x) -> again(m.told(s, x))
+            call.'stop -> s
+        }
+    }
+}

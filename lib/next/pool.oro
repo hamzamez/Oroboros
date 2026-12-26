@@ -1,0 +1,146 @@
+// pool: WORK GIVEN TO SEVERAL PROCESSES OF ONE KIND, ANY OF WHICH MAY DIE AT IT.
+//
+//   use next/pool
+//   set Press = pool.To(Name, Ticket)
+//   fn press() () receive Press {                         three printers, and at most 100 pieces of work held
+//       here = self
+//       pool.run(3, 100, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(k) {
+//           start(supervise.keep(5, fn() { printer(k, here) }))
+//       })
+//   }
+//   fn printer(k ∈ 0..2, press ∈ Address(Press)) () receive pool.ToWorker(Name) {
+//       pool.work(k, press, self, fn() { receive { m -> m } }, fn(a, m) { watch(a, m) }, fn(name) { … the ticket })
+//   }
+//
+// Who asks it uses next/call, as of a server. The address stays whichever worker dies.
+//
+// WHAT IS PROMISED. Each piece of work asked of it is answered once, while the pool lives, by one of three:
+//   'is(a)      a worker did it, once;
+//   'refused    no worker began it: the pool held as many as it may, or the worker it was given to died first;
+//   'lost       a worker began it and died: a part of it may be done. No other is given it, since it may be what killed the worker.
+// So nothing is begun twice, and nothing asked is forgotten. A worker says it begins before it does, and the pool hears a worker's death after all that worker
+// sent and before anything its successor does (a message does not overtake what caused it), which is what tells the three apart. What the pool holds when it ends itself is told by its end: `ask` answers 'dead.
+//
+// It is begun first come, first served. How long it takes, and which of two that run at once ends first, nobody says.
+//
+// WHO BEGINS A WORKER AGAIN is the program's to say: `begin(k)` starts worker k, or one that keeps it, and answers the address of what it started. A worker
+// may die and say it is ready again as often as that lives. When the last of these has ended no work can be done, and the pool crashes, for
+// whoever keeps the pool to decide.
+//
+// A worker ends when the pool has, once it has done what it is at.
+//
+// WHAT IT IS NOT, yet: faster. A program's processes take turns on one processor, so a pool keeps one's death from the others, and lets one that waits not keep the
+// others waiting; work that only computes takes as long as in a loop.
+//
+// A number in a piece of work is of a set that holds 0, `0..10` and not `1..10`: a table of them is not known to hold only what was put there, and the program is refused.
+use next/call
+
+pub set ToWorker(W) = 'work(W) ∪ 'rest
+
+// What a pool is told, by its workers and of their end.
+pub set Inside(W, A) = 'ready(0..65535, Address(ToWorker(W))) ∪ 'begun(0..65535) ∪ 'done(0..65535, A) ∪ 'down(0..65535) ∪ 'gone(0..65535)
+
+pub set To(W, A) = call.To(W, A, Inside(W, A))
+
+pub fn run(workers ∈ 1..65536, room ∈ 1..2^20, take, hear, begin) {
+    // The pieces of work, each in a place of its own from when it is asked until it is answered. The empty places are a list from `spare`, and those that wait one
+    // from `first` to `last`, each by the one behind it.
+    var which := array { 0 : _ ∈ 0..room - 1 }
+    var behind := array { if p + 1 < room { p + 1 } else { none } : p ∈ 0..room - 1 }
+    var spare := 0
+    var first := none
+    var last := none
+    // The workers. What one is at goes round: away, idle, given, begun, idle; and to away from any.
+    var how := array { away : _ ∈ 0..workers - 1 }
+    var has := array { 0 : _ ∈ 0..workers - 1 }          // the place of what it was given
+    var after := array { none : _ ∈ 0..workers - 1 }     // the idle are a list from `free`
+    var free := none
+    var left := workers
+    var open := true
+    // the tables of 'none stand last, and what is stored in one is written above where it is read (servers-2026-12-26, findings)
+    var work := array { 'none : _ ∈ 0..room - 1 }
+    var whom := array { 'none : _ ∈ 0..room - 1 }
+    var at := array { 'none : _ ∈ 0..workers - 1 }
+
+    rests = fn(k) { how[k] := idle; after[k] := free; free := k }
+    // worker k, idle, is so no more
+    unlist = fn(k) {
+        if free == k { free := after[k] } else {
+            loop j = free, trips = 0 {
+                j < 0 || trips >= workers -> ()
+                after[j] == k -> { after[j] := after[k] }
+                else -> again(after[j], trips + 1)
+            }
+        }
+    }
+    // what worker k has is answered, and its place is empty
+    ends = fn(k, answer) {
+        p = has[k]
+        case whom[p] { 'some(c) -> send(c, answer(which[p])); 'none -> () }
+        whom[p] := 'none
+        behind[p] := spare
+        spare := p
+    }
+
+    loop k = 0 { k >= workers -> (); else -> { hear(begin(k), call.'tell('gone(k))); again(k + 1) } }
+    loop {
+        case take() {
+            call.'ask(n, w, from) ->
+                if spare < 0 { send(from, call.'refusal(n)) } else {
+                    p = spare
+                    spare := behind[p]
+                    work[p] := 'some(w)
+                    whom[p] := 'some(from)
+                    which[p] := n
+                    behind[p] := none
+                    if last < 0 { first := p } else { behind[last] := p }
+                    last := p
+                }
+            call.'tell(t) -> case t {
+                'ready(k, a) -> if k < workers && how[k] == away { at[k] := 'some(a); hear(a, call.'tell('down(k))); rests(k) } else { () }
+                'begun(k) -> if k < workers && how[k] == given { how[k] := begun } else { () }
+                'done(k, a) -> if k < workers && how[k] == begun { ends(k, fn(n) { call.'answer(n, a) }); rests(k) } else { () }
+                'down(k) ->
+                    if k < workers {
+                        was = how[k]
+                        how[k] := away
+                        if was == begun { ends(k, fn(n) { call.'loss(n) }) }
+                        else if was == given { ends(k, fn(n) { call.'refusal(n) }) }
+                        else if was == idle { unlist(k) }
+                        else { () }
+                    } else { () }
+                'gone(_) -> { left := left - 1; if left == 0 { abandon("next/pool: no worker is left") } else { () } }
+            }
+            call.'stop -> { open := false }
+        }
+        if free >= 0 && first >= 0 {
+            k = free
+            p = first
+            free := after[k]
+            first := behind[p]
+            if first < 0 { last := none } else { () }
+            how[k] := given
+            has[k] := p
+            case work[p] { 'some(w) -> case at[k] { 'some(a) -> send(a, 'work(w)); 'none -> () }; 'none -> () }
+            work[p] := 'none
+        } else { () }
+        if open { again() } else { () }
+    }
+}
+none = -1
+away = 0
+idle = 1
+given = 2
+begun = 3
+
+// What a worker does: it says that it is ready, and does what it is given, one after another.
+pub fn work(k, pool, me, take, hear, act) {
+    hear(pool, 'rest)
+    send(pool, call.'tell('ready(k, me)))
+    loop {
+        case take() {
+            'work(w) -> { send(pool, call.'tell('begun(k))); a = act(w); send(pool, call.'tell('done(k, a))); again() }
+            'rest -> ()
+        }
+    }
+}

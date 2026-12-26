@@ -223,3 +223,26 @@ export fn f(n ∈ 1..9, k ∈ 0..8) (Int) where k < n {
   loop i = 0 { i >= n -> (); else -> { t[i] := need(t[i]) + 1; again(i + 1) } }
   need(t[k])
 }
+
+## stored-text go
+A text put into a table is not known to be there; a number, a pair and a record of numbers are.
+refused: "does not establish its `ensure`"
+fn put(t ∈ Array(String) inout, n ∈ Nat, x ∈ String) () where n < len(t) ensure t'[n] == x { t[n] := x }
+export fn f(x ∈ String) (String) { var t := array { "" : _ ∈ 0..3 }; put(t, 1, x); t[1] }
+
+## record-with-a-table-lent go
+A record that holds a table, lent and written through: one name for a table and its count.
+refused: "a write indexes a table and then names a record's component"
+set List = record { t ∈ Array(Int), n ∈ Nat }
+fn push(l ∈ List inout, x ∈ Int) () where l.n < len(l.t) { l.t[l.n] := x; l.n := l.n + 1 }
+export fn f(x ∈ 0..9) (Int) { var l := record { t : array { 0 : _ ∈ 0..3 }, n : 0 }; push(l, x); l.t[0] }
+
+## empty-table-of-records go
+An empty table of records has no columns.
+refused: "gives a table of one shape and another of another"
+set P = record { a ∈ Int, b ∈ Int }
+export fn f(n ∈ 0..9) (Int) {
+    var t := array { record { a : 0, b : 0 } : _ ∈ 0..-1 }
+    if n > 3 { t := array { record { a : n, b : i } : i ∈ 0..n } } else { () }
+    if len(t) > 0 { t[0].a } else { 0 }
+}

@@ -369,7 +369,7 @@ func endlessAt(tg *emit.Target, f *Func) string {
 }
 
 // PlantNumeralsAskedToEnd asks it of the numerals' own functions too: `decimal` of an integer of any size is total by what it means, and that its realization on K(ℕ*) ends is the target's to answer for, once, and not
-// each program's (TestAMessageHoldsANumberPastTheWord).
+// each program's (TestAMessagesNumberIsHeldBySet).
 var PlantNumeralsAskedToEnd bool
 
 // PlantStepWithoutEnd lets a process run a step not proven to end, as before (TestAProgramWhoseStepMayNotEndIsRefused).

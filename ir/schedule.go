@@ -142,7 +142,7 @@ const word = "int"
 // declared to hold is held so (ADR 0079), as at an entry point.
 func (w *world) class(ty string) string {
 	ty = numbered(ty)
-	if _, _, ok := core.IntRangeBig(ty); ok || ty == word {
+	if _, _, ok := core.IntRangeBig(ty); ok || ty == word || core.UnboundedRange(ty) && !PlantNaturalsApart {
 		switch t := w.tg.ValueType(ty); {
 		case PlantWideInTheWords:
 		case t == core.BigType && !w.tg.HasBig():
@@ -162,7 +162,10 @@ func (w *world) class(ty string) string {
 	return ty
 }
 
-// PlantWideInTheWords keeps every integer of a message among the words, as before: one past the word was refused, in the verifier's words (TestAMessageHoldsANumberPastTheWord).
+// PlantNaturalsApart has the numbers of a set with one end, `Nat`, a class of their own and no representation's, as before: a program with such a message was refused on windows in the verifier's words (TestAMessagesNumberIsHeldBySet).
+var PlantNaturalsApart bool
+
+// PlantWideInTheWords keeps every integer of a message among the words, as before: one past the word was refused, in the verifier's words (TestAMessagesNumberIsHeldBySet).
 var PlantWideInTheWords bool
 
 // numbered is ty with each address in it a process's name, a number of the word: a table of addresses is one of numbers.
@@ -1182,7 +1185,7 @@ func (w *world) believes(t *doing) {
 // PlantKeptRangeUnsaid says nothing of them (TestWhatWasProvenOfAKeptValueIsSaid).
 var PlantKeptRangeUnsaid bool
 
-// PlantConstantTableAgain writes a numeral of a constant at each place that reads it, as a number is: the length a guard asked is another table's than the arm reads, and the function does not verify (TestAMessageHoldsANumberPastTheWord).
+// PlantConstantTableAgain writes a numeral of a constant at each place that reads it, as a number is: the length a guard asked is another table's than the arm reads, and the function does not verify (TestAMessagesNumberIsHeldBySet).
 var PlantConstantTableAgain bool
 
 // made is a constant written again, or the process's own name.

@@ -1708,7 +1708,15 @@ func (g *bigs) recvOf(res []V) []int {
 	return out
 }
 
+// PlantWordOfAWideSet leaves an operation computed in a word the type of a set past it, as before (TestAWordInAWideSet).
+var PlantWordOfAWideSet bool
+
 func (g *bigs) stmt(s *Stmt) {
+	// WHAT IS COMPUTED IN A WORD IS A WORD, whatever set it was staged in: `if x > 3 { x } else { 2 * k }` of a natural x and a digit k has its arm in ℕ, held exactly, and the product, a word's, was taken for one that is held so already. It was given to the
+	// join as it was, and what was printed no host took (naturals-2026-12-26).
+	if (s.Op.IsArith() || s.Op.IsBit()) && len(s.Res) == 1 && !g.isB(s.Res[0]) && g.bigType(g.f.Types[s.Res[0]]) && g.integer(s.Res[0]) && !PlantWordOfAWideSet {
+		g.f.Types[s.Res[0]] = "int"
+	}
 	switch {
 	case s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt && len(s.Res) == 1 && g.isB(s.Res[0]) && !g.fits(s.Res[0]) && !PlantConstantSpined:
 		// the constant held exactly is the host's own constant (ADR 0157)

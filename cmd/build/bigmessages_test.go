@@ -165,6 +165,18 @@ export fn main() () receive 0..10^6 {
     ignore(io.print_line(int.decimal(r)))
 }
 `, "520584"},
+	{"of a set with one end, of two kinds of message", `use io
+use int
+set M = 'a(Nat) ∪ 'b(Nat) ∪ 'less(..0)
+fn sends(to ∈ Address(M)) () { send(to, 'a(1)); send(to, 'b(2^70)); send(to, 'less(0 - 2^70)) }
+export fn main() () receive M {
+    ignore(start(sends(self)))
+    loop n = 0, s = 0 {
+        n >= 3 -> ignore(io.print_line(int.decimal(s + 5)))
+        else -> { x = receive { 'a(k) -> k; 'b(k) -> k; 'less(k) -> k }; again(n + 1, s + x) }
+    }
+}
+`, "6"},
 	{"one from a loop that may end its process", `use io
 use int
 set M = 'say(0..9) ∪ 'stop
@@ -187,14 +199,21 @@ export fn main() () receive 0..2^100 {
 // A MESSAGE HOLDS A NUMBER PAST THE WORD (spec/processes.md §8): its set says how it is held, as an entry point's does, so two processes compiled each by itself read one the same: the host's own integer on Go and in the
 // browser, a numeral of any length on windows, never limbs of a width one of them chose.
 func TestAMessageHoldsANumberPastTheWord(t *testing.T) {
-	planted.Beside(t)
-	for _, c := range bigMessages {
-		for _, target := range []string{"go", "browser", "windows"} {
-			if got, err := runOnMayFail(t, c.src, target); err != nil || got != c.says {
-				t.Errorf("%s, on %s: %q, %v, want %s", c.what, target, got, err, c.says)
+	t.Parallel()
+	for _, target := range []string{"go", "browser", "windows"} {
+		t.Run(target, func(t *testing.T) {
+			for _, c := range bigMessages {
+				if got, err := runOnMayFail(t, c.src, target); err != nil || got != c.says {
+					t.Errorf("%s: %q, %v, want %s", c.what, got, err, c.says)
+				}
 			}
-		}
+		})
 	}
+}
+
+// Each fault of it is seen by one of the programs.
+func TestAMessagesNumberIsHeldBySet(t *testing.T) {
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}
@@ -208,6 +227,7 @@ func TestAMessageHoldsANumberPastTheWord(t *testing.T) {
 		{"kept in the words' table", &ir.PlantWideInTheWords, 1, "windows", "W"},
 		{"a constant's digits written at each place", &ir.PlantConstantTableAgain, 2, "windows", "W6"},
 		{"its digits taken for signed", &ir.PlantReceivedDigitsSigned, 9, "windows", ""},
+		{"of one end, of a class of its own", &ir.PlantNaturalsApart, 10, "windows", "W5"},
 		{"given back before it is made", &ir.PlantCrashBeforeMade, len(bigMessages) - 1, "windows", "W2"},
 		{"a numeral's own function asked to end", &ir.PlantNumeralsAskedToEnd, 6, "windows", "not proven to end"},
 		{"begun with signed words", &ir.PlantBegunWithWords, 8, "windows", "cannot be proven"},

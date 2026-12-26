@@ -54,7 +54,7 @@ type unifier struct {
 	process bool       // the function is a process, whose numbers are numerals of any length where it is begun with one, and are chosen after it is typed
 }
 
-// PlantBegunWithATable types a loop begun with a process's own big number as a table of limbs, as an entry point's is: its arithmetic is refused as a table's (TestAMessageHoldsANumberPastTheWord).
+// PlantBegunWithATable types a loop begun with a process's own big number as a table of limbs, as an entry point's is: its arithmetic is refused as a table's (TestAMessagesNumberIsHeldBySet).
 var PlantBegunWithATable bool
 
 func newUnifier(tg *emit.Target) *unifier {

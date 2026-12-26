@@ -78,13 +78,13 @@ var ErrNoLimbForm = errors.New("the limb library has no form for an operation")
 // smallWord is the largest one-pass multiplier or divisor, 2²⁸ − 1.
 var smallWord = ei(1<<28 - 1)
 
-// PlantBegunOnItsOwnLimbs lets a process read what it is begun with in limbs of a width it chose alone, so the number is another (TestAMessageHoldsANumberPastTheWord).
+// PlantBegunOnItsOwnLimbs lets a process read what it is begun with in limbs of a width it chose alone, so the number is another (TestAMessagesNumberIsHeldBySet).
 var PlantBegunOnItsOwnLimbs bool
 
-// PlantReceivedDigitsSigned takes the digits of a number received for signed words: one past 2⁶³ is read as another (TestAMessageHoldsANumberPastTheWord).
+// PlantReceivedDigitsSigned takes the digits of a number received for signed words: one past 2⁶³ is read as another (TestAMessagesNumberIsHeldBySet).
 var PlantReceivedDigitsSigned bool
 
-// PlantBegunWithWords reads the digits of what a process is begun with as signed words, so nothing computed of it is proven to fit (TestAMessageHoldsANumberPastTheWord).
+// PlantBegunWithWords reads the digits of what a process is begun with as signed words, so nothing computed of it is proven to fit (TestAMessagesNumberIsHeldBySet).
 var PlantBegunWithWords bool
 
 // LowerLimbs replaces f's bignum operations by instances of the limb library at

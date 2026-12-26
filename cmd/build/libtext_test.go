@@ -1,11 +1,15 @@
 package build
 
 import (
+	"encoding/base32"
+	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"math/big"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -244,4 +248,178 @@ func TestATextsPartsAreGos(t *testing.T) {
 	if relateRun(t, lib, src, "windows") == want.String() {
 		t.Error("an end looked for at the beginning on Windows is not seen")
 	}
+}
+
+// A NAME'S NUMBER IS WHEN IT FIRST CAME, whatever came between and however often the table was exchanged for a larger one, and the number's name is it: as a map of Go's numbers the same names. Two of them, costarring and liquid, have one hash.
+const namesProgram = `use next/names
+use io
+` + drawing + `
+fn name(z) (String) { k = z / 64 % 900; if k % 7 == 0 { decimal(k) ++ "é" } else if k % 11 == 0 { "" } else if k % 13 == 0 { "costarring" } else if k % 17 == 0 { "liquid" } else { "n" ++ decimal(k) } }
+export fn main() {
+    names.with(fn(ns) {
+        loop i = 0, z = SEED, line = "" invariant 0 <= i && ns.ok() {
+            i >= 2500 -> ignore(io.print_line(line))
+            i % 5 == 4 -> { s = name(z); again(i + 1, next(z), line ++ (case ns.known(s) { 'some(k) -> if ns.name(k) == s { decimal(k) } else { "another's" }; 'none -> "-" }) ++ " ") }
+            else -> { s = name(z); k = ns.number(s); again(i + 1, next(z), line ++ (if ns.name(k) == s { decimal(k) } else { "another's" }) ++ " ") }
+        }
+        t = ns.all()
+        loop i = 0, line = decimal(ns.size()) { i >= len(t) -> ignore(io.print_line(line)); else -> again(i + 1, line ++ " " ++ t[i]) }
+    })
+}
+`
+
+func TestANamesNumberIsWhenItCame(t *testing.T) {
+	t.Parallel()
+	seed := relateSeed(t)
+	number, all := map[string]int{}, []string{}
+	var want strings.Builder
+	z := seed
+	for i := range 2500 {
+		s := fmt.Sprintf("n%d", z/64%900)
+		if k := z / 64 % 900; k%7 == 0 {
+			s = fmt.Sprintf("%dé", k)
+		} else if k%11 == 0 {
+			s = ""
+		} else if k%13 == 0 {
+			s = "costarring"
+		} else if k%17 == 0 {
+			s = "liquid"
+		}
+		k, there := number[s]
+		switch {
+		case !there && i%5 == 4:
+			want.WriteString("- ")
+		case !there:
+			k = len(all)
+			number[s], all = k, append(all, s)
+			fallthrough
+		default:
+			fmt.Fprintf(&want, "%d ", k)
+		}
+		z = lehmer(z)
+	}
+	if len(all) < 400 {
+		t.Fatalf("from %d only %d names", seed, len(all))
+	}
+	want.WriteString("\n" + strings.Join(append([]string{fmt.Sprint(len(all))}, all...), " ") + "\n")
+	relateHolds(t, strings.ReplaceAll(namesProgram, "SEED", fmt.Sprint(seed)), want.String(), "names.oro",
+		[2]string{"slot[free(slot, h[i])] := i;", "slot[free(slot, 0)] := i;"},
+		[2]string{"t := array { if i < n { t[i] } else { \"\" }", "t := array { if i < n - 1 { t[i] } else { \"\" }"},
+		[2]string{"i < n && h[i] == a && t[i] == s", "i < n && h[i] == a"},
+		[2]string{"        n := n + 1\n        n - 1", "        n := n + 1\n        n - 2"})
+	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { names.with(fn(ns) { ignore(ns.number(\"a\")); ignore(io.print_line(ns.name(len(os.Args())))) }) }\n", nil, "requires k < n")
+}
+
+// A MOMENT READ IS THE ONE WRITTEN, and a text that is no date, or a day there is not, is none, as Go's time.Parse has it: random moments, days that nearly are, and one letter changed.
+const datesProgram = `use next/calendar
+use io
+` + drawing + `
+fn two(n) (String) { decimal(n / 10 % 10) ++ decimal(n % 10) }
+export fn main() {
+    loop i = 0, s = SEED invariant 0 <= i {
+        i >= 900 -> ()
+        else -> {
+            a = next(s); b = next(a); c = next(b); d = next(c)
+            day = decimal(1590 + a / 64 % 8420) ++ "-" ++ two(b / 64 % 14) ++ "-" ++ two(27 + c / 64 % 6)
+            t = if i % 3 == 0 { m = calendar.of((a * 2^31 + b) % 265046774400000 - 11644473600000); if i % 2 == 0 { calendar.text(m) } else { calendar.date(m) } } else if i % 3 == 1 { day } else { day ++ " " ++ two(b / 64 % 25) ++ ":" ++ two(c / 64 % 61) ++ ":" ++ two(d / 64 % 61) }
+            j = d / 1024 % 76
+            w = utf8_encode(t)
+            u = if j < len(w) && w[j] < 128 { ascii(array { if k == j { array { 45, 32, 58, 47, 65, 48 }[d / 64 % 6] } else { w[k] % 128 } : k ∈ 0..len(w) - 1 }, 0, len(w)) } else { t }
+            ignore(io.print_line(u ++ "|" ++ (case calendar.read(u) { 'some(m) -> calendar.text(m) ++ " " ++ decimal(m.weekday) ++ " " ++ decimal(calendar.moment(m)); 'none -> "none" })))
+            again(i + 1, next(d))
+        }
+    }
+}
+`
+
+func TestADateIsReadAsGoReadsIt(t *testing.T) {
+	t.Parallel()
+	seed := relateSeed(t)
+	const asked = "%d-%02d-%02d"
+	var want strings.Builder
+	days, none := 0, 0
+	s := seed
+	for i := range 900 {
+		a := lehmer(s)
+		b := lehmer(a)
+		c := lehmer(b)
+		d := lehmer(c)
+		day := fmt.Sprintf(asked, 1590+a/64%8420, b/64%14, 27+c/64%6)
+		var u string
+		switch i % 3 {
+		case 0:
+			m := time.UnixMilli((a<<31+b)%265046774400000 - 11644473600000).UTC()
+			if u = m.Format(time.DateOnly); i%2 == 0 {
+				u = m.Format(time.DateTime)
+			}
+		case 1:
+			u = day
+		default:
+			u = day + fmt.Sprintf(" %02d:%02d:%02d", b/64%25, c/64%61, d/64%61)
+		}
+		w := []byte(u)
+		if j := d / 1024 % 76; j < int64(len(w)) {
+			w[j] = "- :/A0"[d/64%6]
+		}
+		layout := time.DateOnly
+		if len(w) == 19 {
+			layout = time.DateTime
+		}
+		said := "none"
+		if m, err := time.Parse(layout, string(w)); err == nil && m.Year() >= 1601 {
+			days++
+			said = fmt.Sprintf("%s %d %d", m.Format(time.DateTime), (int(m.Weekday())+6)%7+1, m.UnixMilli())
+		} else {
+			none++
+		}
+		fmt.Fprintf(&want, "%s|%s\n", w, said)
+		s = lehmer(d)
+	}
+	if days < 200 || none < 200 {
+		t.Fatalf("from %d there are %d days and %d that are none", seed, days, none)
+	}
+	relateHolds(t, strings.ReplaceAll(datesProgram, "SEED", fmt.Sprint(seed)), want.String(), "calendar.oro",
+		[2]string{"(days(y, m, d) + BEFORE) % 7 + 1", "(days(y, m, d) + BEFORE + 1) % 7 + 1"},
+		[2]string{"b[4] != 45 || b[7] != 45", "b[4] != 45"},
+		[2]string{"i < 0 || i > 59", "i < 0 || i > 60"},
+		[2]string{"(number(b, 11, 13), number(b, 14, 16), number(b, 17, 19))", "(number(b, 11, 13), number(b, 14, 16), number(b, 18, 19))"},
+		[2]string{"if !real(y, m, d) ||", "if m < 1 || m > 12 || d < 1 || d > 31 || y < 1601 ||"})
+}
+
+// BYTES THAT ARE LETTERS, AS A TEXT, are Go's hex, base64 and base32 of them, of every length from none to forty.
+const lettersProgram = `use base32
+use base64
+use next/hex
+use io
+` + drawing + `
+export fn main() {
+    loop n = 0, s = SEED invariant 0 <= n {
+        n > 40 -> ()
+        else -> {
+            var b := array { 0 : _ ∈ 0..n - 1 }
+            z = loop i = 0, z = s invariant 0 <= i { i >= n -> z; else -> { b[i] := z / 64 % 256; again(i + 1, next(z)) } }
+            x = alloc(b)
+            ignore(io.print_line(hex.text(x) ++ " " ++ base64.text(x) ++ " " ++ base64.text_url(x) ++ " " ++ base32.text(x) ++ " " ++ base32.text_hex(x)))
+            again(n + 1, z)
+        }
+    }
+}
+`
+
+func TestBytesAsATextAreGosLetters(t *testing.T) {
+	t.Parallel()
+	seed := relateSeed(t)
+	var want strings.Builder
+	z := seed
+	for n := range 41 {
+		b := make([]byte, n)
+		for i := range b {
+			b[i], z = byte(z/64), lehmer(z)
+		}
+		fmt.Fprintln(&want, hex.EncodeToString(b), base64.StdEncoding.EncodeToString(b), base64.URLEncoding.EncodeToString(b), base32.StdEncoding.EncodeToString(b), base32.HexEncoding.EncodeToString(b))
+	}
+	src := strings.ReplaceAll(lettersProgram, "SEED", fmt.Sprint(seed))
+	relateHolds(t, src, want.String(), "hex.oro", [2]string{"{ y = encode(x); ascii(y, 0, len(y)) }", "{ y = encode(x); ascii(y, 0, len(y) / 2) }"})
+	seen(t, src, want.String(), "../base64.oro", [2]string{"0123456789-_\"", "0123456789-+\""})
+	seen(t, src, want.String(), "../base32.oro", [2]string{"XYZ234567\")", "XYZ123456\")"})
 }

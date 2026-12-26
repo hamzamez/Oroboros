@@ -1,0 +1,4 @@
+// next/names on Go: the hash of a text's UTF-8
+provides go next/names/host {
+    pub fn hash(s ∈ String) (0..2^32-1) { b = utf8_encode(s); loop i = 0, a = 2166136261 { i >= len(b) -> a; else -> again(i + 1, (a ⊕ b[i]) * 16777619 mod 2^32) } }
+}

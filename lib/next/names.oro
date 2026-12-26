@@ -1,0 +1,88 @@
+// names: A NUMBER FOR EACH NAME, the smallest that is free, for whatever counts in numbers: a relation's rows, a fold's keys, a map's towns.
+//
+//   use next/names
+//   names.with(fn(ns) {
+//       ns.number(s)                    s's number: the one it has, or the next, from 0
+//       ns.known(s)                     'some(its number), or 'none where s was never numbered
+//       ns.name(k)                      the name whose number is k, where k < ns.size()
+//       ns.size()                       how many names there are
+//       ns.all()                        a table of them, the k-th that whose number is k
+//   })
+//
+// A loop that numbers says `ns.ok()` in its invariant. What is asked of a number no name has is refused by the compiler.
+//
+// WHAT IT IS. A one-to-one map of the names met so far onto 0 .. size() - 1, made as they come: name(number(s)) is s, and number(name(k)) is k. Two texts have one number where they are the
+// same text, character by character: "Ann" and "ann" are two. A number once given is never another's, so a table made of the numbers stays right when more names come. The numbers follow the
+// order in which the names were first met, so the same names in the same order have the same numbers everywhere.
+//
+// THAT A NUMBER IS BELOW size() is known to the compiler wherever `number` answers it; the two laws are tried (cmd/build/libtext_test.go).
+//
+// HOW IT IS FOUND. By a table of slots, twice as many as there is room for names: a name's place is its hash's (Fowler, Noll and Vo's), or the next free one behind it (Knuth, vol. 3, §6.4,
+// algorithm L). When the names fill their room it is made twice as large and the slots are filled again from the hashes, which are kept. So a number costs the same over many, however many
+// names there are, and no name is hashed twice. The language's own map would do where how many names come is known before; it can not be exchanged for a larger one.
+//
+// It holds 2^23 names at most, as many as next/relation has room for, and one more ends the program.
+use next/names/host
+
+pub fn with(use_it) {
+    var t := array { "" : _ ∈ 0..15 }       // the names,
+    var h := array { 0 : _ ∈ 0..15 }        // their hashes,
+    var slot := array { -1 : _ ∈ 0..31 }    // and where they are found: a name's number, or -1
+    var n := 0
+    use_it(record {
+        number : fn(s) { number(t, h, slot, n, s) },
+        known : fn(s) { a = host.hash(s); k = slot[place(t, h, slot, n, s, a)]; if k < 0 { 'none } else { 'some(held(k, n)) } },
+        name : fn(k) { t[one(k, n)] },
+        size : fn() { n },
+        all : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
+        ok : fn() { 0 <= n && n <= len(t) && 16 <= len(t) && len(t) <= 2^23 && len(h) == len(t) && len(slot) == 2 * len(t) }
+    })
+}
+
+fn number(t ∈ Array(String) inout, h ∈ Array(0..2^32-1) inout, slot ∈ Array(-1..2^23-1) inout, n ∈ Nat inout, s ∈ String) (r ∈ 0..2^23-1)
+    where n <= len(t) && 16 <= len(t) && len(t) <= 2^23 && len(h) == len(t) && len(slot) == 2 * len(t)
+    ensure r < n' && n' <= len(t') && 16 <= len(t') && len(t') <= 2^23 && len(h') == len(t') && len(slot') == 2 * len(t')
+{
+    a = host.hash(s)
+    k = slot[place(t, h, slot, n, s, a)]
+    if k >= 0 { held(k, n) } else {
+        if n >= len(t) {
+            if n > 2^22 { abandon("more than 2^23 names") } else { () }
+            t := array { if i < n { t[i] } else { "" } : i ∈ 0..2 * n - 1 }
+            h := array { if i < n { h[i] } else { 0 } : i ∈ 0..2 * n - 1 }
+            slot := array { -1 : _ ∈ 0..4 * n - 1 }
+            loop i = 0 invariant 0 <= i { i >= n -> (); else -> { slot[free(slot, h[i])] := i; again(i + 1) } }
+        } else { () }
+        t[n] := s
+        h[n] := a
+        slot[free(slot, a)] := n
+        n := n + 1
+        n - 1
+    }
+}
+
+// where s is, or the free place it would have
+fn place(t ∈ Array(String), h ∈ Array(0..2^32-1), slot ∈ Array(-1..2^23-1), n ∈ Nat, s ∈ String, a ∈ 0..2^32-1) (r ∈ Nat) where 0 < len(slot) && n <= len(t) && n <= len(h) ensure r < len(slot) {
+    loop j = a % len(slot), k = 0 invariant 0 <= j && j < len(slot) && 0 <= k {
+        k > len(slot) -> abandon("names: no place is free")
+        else -> {
+            i = slot[j]
+            if i < 0 || i < n && h[i] == a && t[i] == s { j } else { again(if j + 1 < len(slot) { j + 1 } else { 0 }, k + 1) }
+        }
+    }
+}
+
+// the first free place for the hash a
+fn free(slot ∈ Array(-1..2^23-1), a ∈ 0..2^32-1) (r ∈ Nat) where 0 < len(slot) ensure r < len(slot) {
+    loop j = a % len(slot), k = 0 invariant 0 <= j && j < len(slot) && 0 <= k {
+        k > len(slot) -> abandon("names: no place is free")
+        slot[j] < 0 -> j
+        else -> again(if j + 1 < len(slot) { j + 1 } else { 0 }, k + 1)
+    }
+}
+
+// k is below n, for what the slots hold are the numbers given: asked, for no fact of a table that changes is kept of all of it
+fn held(k ∈ Int, n ∈ Nat) (r ∈ 0..2^23-1) where n <= 2^23 ensure r < n { if 0 <= k && k < n { k } else { abandon("names: a number that was never given") } }
+
+// k, a number there is
+fn one(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k < n ensure r == k { k }

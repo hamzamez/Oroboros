@@ -1,0 +1,6 @@
+// next/names on JavaScript: the hash of a text's units, for they are at hand and its UTF-8 would be a copy. Which hash it is no program sees: a name's number is when it came.
+provides js next/names/host {
+    use js/String as text
+
+    pub fn hash(s ∈ String) (0..2^32-1) { n = text.length(s); loop i = 0, a = 2166136261 { i >= n -> a; else -> again(i + 1, (a ⊕ text.charCodeAt(s, i)) * 16777619 mod 2^32) } }
+}

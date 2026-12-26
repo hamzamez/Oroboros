@@ -26,6 +26,9 @@ func readTargetForms(im *Imports, src, target, dir, root string) ([]TargetForm, 
 // targetForms is the file's forms, each module's axioms lifted to its top level.
 func (p *parser) targetForms() ([]TargetForm, error) {
 	forms, err := p.targetItems()
+	if err == nil {
+		err = p.wholeFile()
+	}
 	if err != nil {
 		return nil, err
 	}

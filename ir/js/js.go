@@ -662,6 +662,19 @@ func numerals(xs []*big.Int) []string {
 // PlantListSpread writes a list given at a call as a table and spreads it, `console.log(...[a, b])`, as before (TestAListIsTheCallsArguments).
 var PlantListSpread bool
 
+// imports has the file say what an operation needs: a module, or a name of the page's own, `let …`. The call written inside an expression took every one for a module, and the page did not load
+// (the codecs' finding 4). PlantLetIsAModule.
+func (p *printer) imports(what string) {
+	if strings.HasPrefix(what, "let ") && !PlantLetIsAModule {
+		p.tg.Printed().JSGlobals[what] = true
+	} else if what != "" {
+		p.tg.Printed().JSImports[what] = true
+	}
+}
+
+// PlantLetIsAModule writes a page's own name among the modules (TestATextIsReadInsideAnExpression).
+var PlantLetIsAModule bool
+
 func (p *printer) call(s *ir.Stmt) {
 	// a lending variant is its host's own call (plan.HostCall)
 	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
@@ -675,11 +688,7 @@ func (p *printer) call(s *ir.Stmt) {
 	if strings.HasPrefix(s.Name, emit.HandedBack) { // the host reads what it lent when the function returns
 		return
 	}
-	if strings.HasPrefix(q.Import, "let ") {
-		p.tg.Printed().JSGlobals[q.Import] = true
-	} else if q.Import != "" {
-		p.tg.Printed().JSImports[q.Import] = true
-	}
+	p.imports(q.Import)
 	args := p.refs(s.Args)
 	if n := len(s.Args) - 1; q.Variadic && n >= 0 && p.words[s.Args[n]] != nil {
 		q.Form, args = plan.Listed(q, q.Form, args[:n], p.elements(p.words[s.Args[n]]))
@@ -1073,9 +1082,7 @@ func (p *printer) Len(v ir.V, t string) string {
 
 func (p *printer) Call(s *ir.Stmt, args []string) string {
 	q := p.tg.Prims.At(s.Name)
-	if q.Import != "" {
-		p.tg.Printed().JSImports[q.Import] = true
-	}
+	p.imports(q.Import)
 	return "(" + emit.Fill(q.Form, args...) + ")"
 }
 

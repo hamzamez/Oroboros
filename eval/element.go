@@ -3,6 +3,7 @@ package eval
 import (
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 
@@ -444,7 +445,7 @@ func (e *ev) asTables(as []Val) []Val {
 		}
 		found := false
 		for k, was := range e.byCode.rules {
-			if same(was, r, 1<<30) {
+			if same(was, r, 1<<30) && (e.madeBefore(e.byCode.tabs[k]) || PlantTableOfATrialKept) {
 				out[i], found = e.byCode.tabs[k], true
 				break
 			}
@@ -457,6 +458,41 @@ func (e *ev) asTables(as []Val) []Val {
 	}
 	return out
 }
+
+// madeBefore is whether what made each column of a table is before this point: in a region around it, or put in front of one. A loop is run by staging to see whether it stays static, and what was made in
+// the run is taken back where it does not (staticLoop); a table made in one arm is not in the other. The proof of a claim by code kept the tables it had made and gave one back all the same, a value that
+// nothing defines: the compiler stopped at it in one program (the codecs' finding 1), and a smaller number would have been another value's. PlantTableOfATrialKept.
+func (e *ev) madeBefore(v Val) bool {
+	t, ok := v.(tab)
+	if !ok {
+		return true
+	}
+	made := func(v ir.V) bool {
+		in := func(ss []ir.Stmt) bool {
+			for i := len(ss) - 1; i >= 0; i-- {
+				if slices.Contains(ss[i].Res, v) {
+					return true
+				}
+			}
+			return false
+		}
+		for _, r := range append([]*region{e.cur}, e.outer...) {
+			if in(r.Stmts) || in(r.pending) || slices.Contains(r.Params, v) {
+				return true
+			}
+		}
+		return slices.ContainsFunc(e.hoisted, func(s ir.Stmt) bool { return slices.Contains(s.Res, v) })
+	}
+	for _, c := range t.cols {
+		if d, ok := c.(dyn); ok && !made(d.v) {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantTableOfATrialKept gives a claim's proof a table back wherever it was made (TestATableOfATrialIsMadeAgain).
+var PlantTableOfATrialKept bool
 
 // PlantClaimHalfProven proves of φ ∧ ψ, at elements, ψ alone (TestAClaimMayCallWhatLoops).
 var PlantClaimHalfProven bool

@@ -197,6 +197,9 @@ func readProgram(im *Imports, src, module, dir, root string) (read []Decl, err e
 		decls = append(decls, &ModuleDecl{Path: module, At: p.nextAt()})
 	}
 	items, marked, err := p.items()
+	if err == nil {
+		err = p.wholeFile()
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -582,6 +585,17 @@ func (p *parser) items() ([]Decl, map[string][]string, error) {
 
 // PlantBlockClosesToRoot ends a library file's block in the program and not in the file (TestALibraryFilesBlockClosesIntoIt).
 var PlantBlockClosesToRoot bool
+
+// wholeFile refuses a `}` that closes nothing: the declarations of a file ended there, and what follows was not read and not said, so a module lost the rest of its names (the codecs' finding 10). PlantBraceEndsFile.
+func (p *parser) wholeFile() error {
+	if p.is("}") && !PlantBraceEndsFile {
+		return p.errorf("this `}` closes nothing: what is open here is the file")
+	}
+	return nil
+}
+
+// PlantBraceEndsFile ends a file at a `}` too many, and says nothing (TestABraceTooManyIsRefused).
+var PlantBraceEndsFile bool
 
 // interfaceDecls are a module's two relations (ADR 0078): its interface, always
 // present for a library or a nested module so that an empty one hides every

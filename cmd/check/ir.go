@@ -209,7 +209,8 @@ func (c *checker) ir() result {
 // find a place, each known to be in its word and by no statement of the text; the rest are parsers' and containers' places. What was proven of a value a process keeps is said since the same day (ir/schedule.go, believes), 275 fewer.
 // 8446: twenty programs join with 473, examples/num/balance.oro 115 of them on windows, a reader's and a printer's places, period.oro 40 on a target and infer.oro 29 or fewer; the rest are thirty programs of
 // Windows' whose blocks are read through `held` (reread-2026-12-26).
-const mostOwed = 8446
+// 8594: ten programs join, examples/net/pages.oro with 75 on two targets, examples/page/links.oro 26, six of Windows' the rest of 122; and examples/types/infer.oro on windows was not read back before and has its 21; five are not found, the programs looked at owing what they did (the batch's changed ones).
+const mostOwed = 8594
 
 func countEmittedN(outs []outcome) int {
 	n := 0

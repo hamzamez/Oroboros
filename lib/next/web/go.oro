@@ -1,0 +1,46 @@
+// next/web on Go, over its net/http: a goroutine for each page, by the one client a program of Go's has by default, which keeps its connections and takes the proxy the environment names.
+provides go next/web/host {
+    use go
+    use go/bytes
+    use go/bytes/Buffer
+    use go/context
+    use go/errors
+    use go/fmt
+    use go/io as gio
+    use go/io/ReadCloser
+    use go/net/http
+    use go/net/http/Client
+    use go/net/http/Header
+    use go/net/http/Response
+    use result
+
+    fn text(e) (String) { go.text(fmt.Sprint(e)) }
+    fn nothing() (Array(0..255)) { alloc(array { 0 : _ ∈ 0..-1 }) }
+    // which of the module's: 3 where the time was over, and else k
+    fn late(e, k) { if errors.Is(e, context.DeadlineExceeded()) { 3 } else { k } }
+
+    // it undoes what it asked for, gzip, and then says no more of it; another coding is left as it came
+    pub decodes = false
+
+    pub fn get(u, _, ms, most, hear) () {
+        go.go(fn() {
+            c = Client.setCheckRedirect(Client.setTimeout(http.newClient(), ms * 1000000), fn(_, via) { if len(via) > 20 { 'some(errors.New("more than 20 redirects")) } else { 'none } })
+            case Client.Get(c, u) {
+                result.'err(e) -> hear(late(e, 1), 0, nothing(), nothing(), text(e))
+                result.'ok(r) -> {
+                    (b, e) = gio.ReadAll(gio.LimitReader(Response.Body(r), most + 1))
+                    ignore(ReadCloser.Close(Response.Body(r)))
+                    case e {
+                        result.'err(e) -> hear(late(e, 2), 0, nothing(), nothing(), text(e))
+                        result.'ok(_) -> if len(b) > most { hear(4, 0, nothing(), nothing(), "") } else {
+                            head = bytes.NewBufferString("")
+                            ignore(Header.Write(Response.Header(r), head))
+                            w = Buffer.Bytes(head)
+                            hear(0, Response.StatusCode(r), alloc(array { w[i] : i ∈ 0..len(w) - 1 }), b, "")
+                        }
+                    }
+                }
+            }
+        })
+    }
+}

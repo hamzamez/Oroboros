@@ -1,0 +1,238 @@
+// web: A PAGE ASKED OF A SERVER, on every host: Go, Windows and the browser.
+//
+//   use next/web
+//   set Heard = 'page(0..9, web.Page) ∪ 'failed(0..9, web.Fault)
+//   …
+//   if web.good(u) {
+//       web.get(u, 10000, 2^20, self, fn(r) { case r { result.'ok(p) -> 'page(k, p); result.'err(f) -> 'failed(k, f) } })
+//   } else { … }                              u is asked for, k is which question it was: ten seconds, and a million bytes at most
+//   receive {
+//       'page(k, p) -> …                      p.status, 404 too, and p.body, its bytes
+//       'failed(k, f) -> io.print_line(web.said(f))
+//   }
+//   web.text(p)                               // 'some(s), or 'none where the bytes are no UTF-8
+//   web.header(p, "Content-Type")             // 'some("text/html"), 'none where the server said none
+//
+// WHAT IT IS. A partial function that the world computes, from an address to a page, or why there is none. `get` asks and does not wait: the answer is a message, m(r) sent to a, as `watch` and `time.after` send theirs,
+// so a program asks for many and takes them as they come. Of each `get` one message comes, a page or a Fault. It is HTTP's GET, which changes nothing at the server and may be asked again.
+//
+// WHAT IS THE SAME ON EVERY HOST (cmd/build/nextweb_test.go asks each of the three, of servers that do these things):
+//   - the server is asked for what stands behind its name in u, letter for letter;
+//   - body is the server's bytes, and what a coding like gzip did to them on the way is undone;
+//   - status is 200 to 599. A redirect, 301, 302, 303, 307 or 308, is followed, 20 of them one after another at most, and is never the answer: one more, or one that leads nowhere, is 'unanswered;
+//   - a server that says nothing, or that has no such status, or speaks no HTTP, or is not there, or does not show who it is where u begins https, is 'unanswered. One that ends in the body before
+//     what it said is sent is 'cut. A body of `most` bytes is a page and one of more is 'large;
+//   - what is not whole after ms thousandths of a second is 'late, and not before. The time is of all of it, the redirects and the body too;
+//   - a header's name is asked for in capitals or small letters as one likes, and where the server said it more than once the values stand with ", " between them;
+//   - the server is told nothing of the person: no cookie goes with a question, nor from one redirect to the next, and no name or password. A header that sets a cookie is not told, and neither are those that
+//     say how the bytes came and not what they are, such as Content-Length and Content-Encoding. An answer kept from before is not given in the place of a new one.
+//
+// WHERE THE HOSTS DIFFER:
+//   - A page may ask its own server, and another where that one allows it (CORS). What is not allowed is 'unanswered, headers that were not allowed are 'none, and a page asks no port that its browser keeps from it.
+//   - WINDOWS WAITS WHERE IT IS ASKED: `get` returns when the answer is there, so the program's other processes stand still until then, and ten pages take the time of ten. Go and the browser ask all at once.
+//   - Windows' own clock goes by steps of four seconds: of a server that says nothing at all 'late comes up to four seconds after its time, or a little more. Go and the browser say it at its time.
+//   - The bound `most` is of what is given. A browser takes the whole body first and then says 'large; the others stop reading.
+//   - An answer that breaks off among its headers is 'unanswered on Go and Windows, and Chrome takes those that came for all of them, over http.
+//   - A coded body that is cut short where nothing else shows it: 'cut on Go, and a browser may give the part. Windows asks for none.
+//   - Why, in the text of 'unanswered and 'cut, is the host's own; a browser says no more than that it failed. So is the way through a proxy: Go's is the environment's, Windows' the person's settings, a browser its own.
+//   - From https to http a redirect is followed or not as the host likes. Two headers of one name are told in the server's order; of a header that goes on in a second line, which HTTP gave up, nothing is said.
+//
+// Not here yet: anything but GET, headers of the program's own, a body by parts. A host's own modules have them: go/net/http, windows/winhttp, browser/window.
+use next/web/host
+use result
+
+set Byte = 0..255
+
+// head is the headers as this host tells them, and only `header` reads it alike everywhere
+pub set Page = record { status ∈ 200..599, head ∈ Array(Byte), body ∈ Array(Byte) }
+
+//   'unanswered(why)  no page came: nobody is there, or what is there answers no HTTP, or its redirects lead nowhere
+//   'cut(why)         one began and did not come whole
+//   'late             not all of it came in time
+//   'large            it is of more bytes than was asked for
+pub set Fault = 'unanswered(String) ∪ 'cut(String) ∪ 'late ∪ 'large
+
+pub fn said(f ∈ Fault) (String) {
+    case f {
+        'unanswered(why) -> "no answer: " ++ why
+        'cut(why) -> "the answer is cut short: " ++ why
+        'late -> "no whole answer in time"
+        'large -> "more than was asked for"
+    }
+}
+
+// ---- addresses --------------------------------------------------------------
+
+// AN ADDRESS HERE is one that every host reads alike: http:// or https:// in small letters, the server's name or its four numbers, a port behind ":" or none, and then nothing, or a path from "/", or a question from "?".
+// It is of ASCII letters: any other character, and a blank, a quote, #, <, >, [, ], \, ^, `, {, | and }, is written %XX. No name in the path is "." or "..", nor is a dot written %2E, which one host takes away and another sends.
+// Nobody's name or password stands in it.
+
+fn letter(c ∈ Byte) (Bool) { (97 <= c && c <= 122) || (65 <= c && c <= 90) }
+fn digit(c ∈ Byte) (Bool) { 48 <= c && c <= 57 }
+fn hex(c ∈ Byte) (Bool) { digit(c) || (97 <= c && c <= 102) || (65 <= c && c <= 70) }
+
+// what stands in a path as itself: letters, digits and ! $ & ( ) * + , - . / : ; = ? @ _ ~
+fn plain(c ∈ Byte) (Bool) { (40 <= c && c <= 59) || (63 <= c && c <= 90) || (97 <= c && c <= 122) || c == 61 || c == 95 || c == 33 || c == 36 || c == 38 || c == 126 }
+
+// where c first stands in b from a on, and h where it stands nowhere before that
+fn next(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat, c ∈ Byte) (r ∈ Nat) where a <= h && h <= len(b) ensure a <= r && r <= h {
+    loop i = a invariant a <= i && i <= h { i >= h -> h; b[i] == c -> i; else -> again(i + 1) }
+}
+
+fn begins(b ∈ Array(Byte), w ∈ Array(Byte)) (Bool) {
+    loop i = 0 { i >= len(w) -> true; i >= len(b) -> false; b[i] != w[i] -> false; else -> again(i + 1) }
+}
+
+// b's a .. h - 1 are names with dots between, or four numbers of 0 to 255
+fn host_name(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (Bool) where a <= h && h <= len(b) {
+    // at i: where its name began, whether all so far of it are digits, their number, how many names were before it and whether each was a number an address of four may have
+    loop i = a, from = a, digits = true, n = 0, before = 0, small = true invariant a <= from && from <= i && i <= h && 0 <= n && n <= 9999 && 0 <= before && before <= i {
+        i >= h || b[i] == 46 -> {
+            one = digits && n <= 255 && (i - from == 1 || (i > from && b[from] != 48))
+            if i == from || i - from > 63 { false }
+            else if i < h { again(i + 1, i + 1, true, 0, before + 1, small && one) }
+            else if digits { before == 3 && small && one }
+            else { !(i - from >= 2 && b[from] == 48 && (b[from + 1] == 120 || b[from + 1] == 88)) && h - a <= 253 }
+        }
+        digit(b[i]) -> again(i + 1, from, digits, if n < 1000 { 10 * n + b[i] - 48 } else { n }, before, small)
+        letter(b[i]) || b[i] == 45 || b[i] == 95 -> again(i + 1, from, false, n, before, small)
+        else -> false
+    }
+}
+
+// a port's number, 1 to 65535 with no 0 before it, and 0 of what is none
+fn port_of(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (r ∈ 0..65535) where a <= h && h <= len(b) {
+    if a >= h || b[a] == 48 { 0 } else {
+        loop i = a, n = 0 invariant a <= i && 0 <= n && n <= 65535 {
+            i >= h -> n
+            digit(b[i]) && 10 * n + b[i] - 48 <= 65535 -> again(i + 1, 10 * n + b[i] - 48)
+            else -> 0
+        }
+    }
+}
+
+// b from a on is of characters that stand for themselves and of %XX, but %2e, a dot, which never needs it
+fn written(b ∈ Array(Byte), a ∈ Nat) (Bool) where a <= len(b) {
+    loop i = a invariant a <= i {
+        i >= len(b) -> true
+        b[i] == 37 -> if i + 2 >= len(b) { false } else if !hex(b[i + 1]) || !hex(b[i + 2]) || (b[i + 1] == 50 && hex_dot(b[i + 2])) { false } else { again(i + 3) }
+        plain(b[i]) -> again(i + 1)
+        else -> false
+    }
+}
+fn hex_dot(c ∈ Byte) (Bool) { c == 69 || c == 101 }
+
+// no name of the path that begins at a is "." or "..", which a page takes away before it asks
+fn no_dots(b ∈ Array(Byte), a ∈ Nat) (Bool) where a <= len(b) {
+    // dots: how many the name has so far, and 3 where it has anything else
+    loop i = a, dots = 3 invariant a <= i && 0 <= dots && dots <= 3 {
+        i >= len(b) -> dots == 0 || dots == 3
+        b[i] == 63 -> dots == 0 || dots == 3
+        b[i] == 47 -> if dots == 1 || dots == 2 { false } else { again(i + 1, 0) }
+        b[i] == 46 && dots < 3 -> again(i + 1, dots + 1)
+        else -> again(i + 1, 3)
+    }
+}
+
+fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
+    t = alloc(b[a:h])
+    if utf8_valid(t) { utf8_decode(t) } else { "" }
+}
+
+// where in b, an address's bytes, its host's name begins, 0 where it is none, and ends, and where the rest does; https or not, and the port, 0 where it is none
+fn marks(b ∈ Array(Byte)) {
+    secure = len(b) >= 8 && begins(b, utf8_encode("https://"))
+    a = if secure { 8 } else if len(b) >= 7 && begins(b, utf8_encode("http://")) { 7 } else { 0 }
+    e = loop i = a invariant a <= i && i <= len(b) { i >= len(b) -> i; b[i] == 47 || b[i] == 63 -> i; else -> again(i + 1) }
+    c = next(b, a, e, 58)
+    record { secure : secure, a : a, c : c, e : e, port : if c < e { port_of(b, c + 1, e) } else if secure { 443 } else { 80 } }
+}
+
+// u is an address, as said above
+pub fn good(u ∈ String) (r ∈ Bool) {
+    b = utf8_encode(u)
+    m = marks(b)
+    m.a > 0 && m.port > 0 && host_name(b, m.a, m.c) && written(b, m.e) && no_dots(b, m.e)
+}
+
+// u taken apart, for a host that takes no address whole: https or not, the host's name, its port, and what the server is asked for
+fn apart(u ∈ String) {
+    b = utf8_encode(u)
+    m = marks(b)
+    record { secure : m.secure, name : part(b, m.a, m.c), port : m.port, asks : if m.e < len(b) && b[m.e] == 47 { part(b, m.e, len(b)) } else { "/" ++ part(b, m.e, len(b)) } }
+}
+
+// ---- asking -----------------------------------------------------------------
+
+fn redirects(k) { k == 301 || k == 302 || k == 303 || k == 307 || k == 308 }
+
+// ask for the page at u, and m(r) is sent to a: r is result.'ok(page) or result.'err(fault)
+pub fn get(u ∈ String, ms ∈ 1..2^31-1, most ∈ 0..2^30, a, m) () where good(u) {
+    host.get(u, fn() { apart(u) }, ms, most, fn(k, status, head, body, why) {
+        r = case k {
+            0 ->
+                if redirects(status) { result.'err('unanswered("a redirect that leads nowhere")) }
+                else if !host.decodes && coded(head) { result.'err('unanswered("the page is in a coding nobody asked for")) }
+                else if 200 <= status && status <= 599 { result.'ok(record { status : status, head : head, body : body }) }
+                else { result.'err('unanswered("the status " ++ decimal(status) ++ ", which there is not")) }
+            1 -> result.'err('unanswered(why))
+            2 -> result.'err('cut(why))
+            3 -> result.'err('late)
+            _ -> result.'err('large)
+        }
+        send(a, m(r))
+    })
+}
+
+// ---- a page -----------------------------------------------------------------
+
+// the body as text, where it is UTF-8. What the server says of its letters is in the header Content-Type, and is not looked at
+pub fn text(p) (Option(String)) { if utf8_valid(p.body) { 'some(utf8_decode(p.body)) } else { 'none } }
+
+fn low(c ∈ Byte) (Byte) { if 65 <= c && c <= 90 { c + 32 } else { c } }
+
+// b's a .. h - 1 are the name w, whatever the case of either
+fn named(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat, w ∈ Array(Byte)) (Bool) where a <= h && h <= len(b) {
+    if h - a != len(w) { false } else { loop i = 0 { i >= len(w) -> true; low(b[a + i]) != low(w[i]) -> false; else -> again(i + 1) } }
+}
+
+// names of what the wire was and not the page, and the cookies, which a page's program is never told
+HIDDEN = array { "set-cookie", "set-cookie2", "content-encoding", "content-length", "transfer-encoding", "connection", "keep-alive", "trailer", "upgrade" }
+fn hidden(w ∈ Array(Byte)) (Bool) {
+    loop k = 0 { k >= len(HIDDEN) -> false; else -> { t = utf8_encode(HIDDEN[k]); if named(t, 0, len(t), w) { true } else { again(k + 1) } } }
+}
+
+fn blank(c ∈ Byte) (Bool) { c == 32 || c == 9 || c == 13 }
+
+// b's a .. h - 1 as text, without the blanks round it. Bytes that are no UTF-8 are each the character of its number
+fn value(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
+    i = loop i = a invariant a <= i && i <= h { i < h && blank(b[i]) -> again(i + 1); else -> i }
+    j = loop j = h invariant i <= j && j <= h { j > i && blank(b[j - 1]) -> again(j - 1); else -> j }
+    t = alloc(b[i:j])
+    if utf8_valid(t) { utf8_decode(t) } else { loop k = 0, s = "" { k >= len(t) -> s; t[k] > 0 -> again(k + 1, s ++ string_of(t[k])); else -> again(k + 1, s) } }
+}
+
+// what b's lines say of the name w, in small letters or not: each value, with ", " between
+fn field(b ∈ Array(Byte), w ∈ Array(Byte)) (Option(String)) {
+    var found := false
+    var s := ""
+    // a: where i's line begins; c: where its first colon stands, or i where none has come
+    loop i = 0, a = 0, c = 0, colon = false invariant 0 <= a && a <= c && c <= i && i <= len(b) {
+        i >= len(b) -> ()
+        b[i] == 10 -> {
+            if colon && c < i && named(b, a, c, w) { v = value(b, c + 1, i); s := if found { s ++ ", " ++ v } else { v }; found := true } else { () }
+            again(i + 1, i + 1, i + 1, false)
+        }
+        b[i] == 58 && !colon -> again(i + 1, a, i, true)
+        else -> again(i + 1, a, if colon { c } else { i + 1 }, colon)
+    }
+    if found { 'some(s) } else { 'none }
+}
+
+fn coded(b ∈ Array(Byte)) (Bool) { case field(b, utf8_encode("content-encoding")) { 'some(s) -> s != "" && s != "identity"; 'none -> false } }
+
+// what the server said under this name
+pub fn header(p, name ∈ String) (Option(String)) {
+    w = utf8_encode(name)
+    if hidden(w) { 'none } else { field(p.head, w) }
+}

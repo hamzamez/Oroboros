@@ -148,6 +148,9 @@ makes it real, and that is [g7](../derivations/g7-aliasing.md)'s open question.
 | the last name of a new place, in `next/files` | **1 where `path.portable`** | elsewhere the host keeps it or `'no_name` says it does not |
 | `next/files`' `host_said`, `rename` over a folder, the kind of failure of a place under a file, `remove` of a file that is open | **2** | the host's answer, and said so in the file |
 | `next/console`: `read_line`, `variable`, `complain`, `finish` | **1** on Go and Windows | `TestTheConsoleIsLines`; letters outside ASCII typed at a Windows console are **2** |
+| `next/web`: `good`, `text`, `header`, `said` | **1** | `good` and `text` are functions of their arguments; `header` of a page is asked of Go, Windows, Node and Chrome |
+| `next/web`: `get` | **1 by its laws**, where the host has a client | the laws at the head of `lib/next/web.oro`, asked of servers that do each thing an answer may do (`cmd/build/nextweb_test.go`). The plain JVM has none, and the program is refused there |
+| the text in `'unanswered` and `'cut`, how soon after its time `'late` is told, whether other processes go on meanwhile, headers that break off, another site's answer in a page | **2** | said in the file, under WHERE THE HOSTS DIFFER |
 | `print-line` | **2** | `1`, `1`, `1.0` for the same value |
 | `num/*`, `logic.*` | **1** | within ±(2⁵³−1) for `int` |
 | `round(S, e, mode)`, `÷`, `sqrt` under a rounding, `round(S) { … }` | **1** | the language's (ADR 0086, 0188, [numbers.md](numbers.md)): `÷` exact on ℚ, and each a function of its arguments on every target, a rounding realized by a target declaration's `ensure` or by the compiler; conformance in numbers.md §8 |

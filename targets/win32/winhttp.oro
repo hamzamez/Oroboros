@@ -32,6 +32,12 @@ module windows/winhttp {
         host expr call WinHttpWriteData(h, s, len(s), &put) stdcall lib "winhttp"
     }
 
+    // An option that is a number, written as C holds a DWORD, the lowest byte first: how many redirects are followed, and what the client does unasked. Set of a session it is of every request after,
+    // and of a request, of it. Every other option is a text, a struct or an address, and none is taken here.
+    pub fn WinHttpSetOption_number(h ∈ wininet.HINTERNET, option ∈ minwindef.DWORD, value ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(value) == 4 && len(value) <= 2^32-1 && (option == WINHTTP_OPTION_DISABLE_FEATURE || option == WINHTTP_OPTION_REDIRECT_POLICY || option == WINHTTP_OPTION_MAX_HTTP_AUTOMATIC_REDIRECTS) ensure value' == value {
+        host expr call WinHttpSetOption(h, option, value, len(value)) stdcall lib "winhttp"
+    }
+
     // THE PROXY A PERSON SET for themselves, person(), and the one WinHTTP was set to for the machine, machine(), each `(bad, r)`, bad 0 or Windows' error: a list of servers and of what is asked with none, "" where there is none. And
     // proxy_for, the one a page is asked through, by a script: the one at `script`, a URL in UTF-16, or with proxy_found the one the network's own DHCP and DNS name. WINHTTP_ACCESS_TYPE_NO_PROXY is 1 and _NAMED_PROXY 3.
     // Their pages have each text freed by GlobalFree, and it is, after it is copied out.

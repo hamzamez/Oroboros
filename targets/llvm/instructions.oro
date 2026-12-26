@@ -65,6 +65,8 @@ module llvm {
     // ---- shifts: poison for a count of 64 or more (LangRef), so the count's
     // set is 0..63. `shl` is a·2ᵇ mod 2⁶⁴; `ashr` is ⌊a/2ᵇ⌋.
     pub fn shl(a ∈ Word, b ∈ 0..63) (Word) pure { host expr "shl ${a}, ${b:v}" }
+    // the zeros above a number's first one
+    pub fn ctlz(a ∈ 1..2^63-1) (1..63) pure { host expr "call i64 @llvm.ctlz.i64(${a}, i1 true)" import "declare i64 @llvm.ctlz.i64(i64, i1)" }
     pub fn ashr(a ∈ Word, b ∈ 0..63) (Word) pure { host expr "ashr ${a}, ${b:v}" }
 
     // ---- the overflow intrinsics: W × W → W × 𝔹, (a, b) ↦ (s, o) with o

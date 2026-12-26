@@ -39,25 +39,13 @@ module llvm/os {
     // numeral one digit longer than the one just freed is the same class, where an
     // exact size never fits (measured cold: the growing product's allocations 66–81
     // ms exact, 19 ms by class). ⌈b/4096⌉ is ⌊(b − 1)/4096⌋ + 1, written so that no
-    // step leaves the word.
+    // step leaves the word. ⌈log₂ b⌉ is the length of b − 1 in binary, 64 less the zeros above its first one: sixteen comparisons in a chain said it before, written out wherever a program
+    // allocates, 13% of what clang made of a program over files (arms-2026-12-26).
+    fn block(s ∈ 7..20) (r ∈ 128..1048576) pure ensure r == 2^s { host expr "shl nuw nsw i64 1, ${s:v}" }
     pub fn heapclass(b ∈ 0..2^48) (64..2^48+4096) {
-        case {
-            b <= 64 -> 64
-            b <= 128 -> 128
-            b <= 256 -> 256
-            b <= 512 -> 512
-            b <= 1024 -> 1024
-            b <= 2048 -> 2048
-            b <= 4096 -> 4096
-            b <= 8192 -> 8192
-            b <= 16384 -> 16384
-            b <= 32768 -> 32768
-            b <= 65536 -> 65536
-            b <= 131072 -> 131072
-            b <= 262144 -> 262144
-            b <= 524288 -> 524288
-            b <= 1048576 -> 1048576
-            else -> (llvm.udiv_nat(b - 1, 4096) + 1) * 4096
+        if b <= 64 { 64 } else {
+            s = 64 - llvm.ctlz(b - 1)
+            if s <= 20 { if s <= 6 { 64 } else { block(s) } } else { (llvm.udiv_nat(b - 1, 4096) + 1) * 4096 }
         }
     }
 

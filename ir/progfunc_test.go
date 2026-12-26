@@ -24,12 +24,12 @@ func lowerOn(t *testing.T, src string) (*emit.Target, *Func) {
 // true.
 func TestAProgramFunctionReturnsATableBornInIt(t *testing.T) {
 	t.Parallel()
-	_, f := lowerOn(t, "export fn f(a ∈ Array(-2^63..2^63-1)) (Array(-2^63..2^63-1)) { a }\n")
-	if err := CheckBornIn(nil, f); err == nil || !strings.Contains(err.Error(), "W13") {
+	tg, f := lowerOn(t, "export fn f(a ∈ Array(-2^63..2^63-1)) (Array(-2^63..2^63-1)) { a }\n")
+	if err := CheckBornIn(tg, f); err == nil || !strings.Contains(err.Error(), "W13") {
 		t.Errorf("a function returning its parameter: want W13's refusal, got %v", err)
 	}
-	_, g := lowerOn(t, "export fn f(n ∈ 1..10) (Array(Int)) { var b := array { 0 : _ ∈ 0..n-1 }; b }\n")
-	if err := CheckBornIn(nil, g); err != nil {
+	tg, g := lowerOn(t, "export fn f(n ∈ 1..10) (Array(Int)) { var b := array { 0 : _ ∈ 0..n-1 }; b }\n")
+	if err := CheckBornIn(tg, g); err != nil {
 		t.Errorf("a function returning a table it made is refused: %v", err)
 	}
 }

@@ -1,4 +1,83 @@
 // winldap.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winldap.tsv.
+module windows/winldap {
+    use llvm
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
+    use windows/stringapiset
+
+    // AN OPTION THAT IS A NUMBER, LDAP_OPT_PROTOCOL_VERSION's 3 or LDAP_OPT_REFERRALS' 0: ldap_set_option reads through its last argument what the option asks for, an int of these two. 0, or an error of LDAP's.
+    fn ldap_set_option(ld ∈ LDAP, option ∈ minwindef.INT, invalue ∈ minwindef.ULONG inout) (r ∈ minwindef.ULONG) { host expr call ldap_set_option(ld, option, &invalue) lib "wldap32" }
+    pub fn version(ld ∈ LDAP, n ∈ 2..3) (minwindef.ULONG) { var v := n; ldap_set_option(ld, 17, v) }
+    pub fn referrals(ld ∈ LDAP, followed ∈ Bool) (minwindef.ULONG) { var v := if followed { 1 } else { 0 }; ldap_set_option(ld, 8, v) }
+
+    // WHAT A SEARCH FINDS, each entry with all its attributes: ldap_search_s with NULL for their names. Its page has a message to be given back even where it fails, and `entries` gives it back once, after the last entry.
+    fn ldap_search_sA(ld ∈ LDAP, base ∈ String, scope ∈ minwindef.ULONG, filter ∈ String, attrs ∈ Option(ptr), attrsonly ∈ minwindef.ULONG) (res ∈ basetsd.ULONG_PTR, r ∈ minwindef.ULONG) where nulfree(base) && nulfree(filter) {
+        host expr call ldap_search_sA(ld, base, scope, filter, attrs, attrsonly, &res) lib "wldap32"
+    }
+    fn first_of(ld ∈ LDAP, res ∈ ptr) (r ∈ ptr) { host expr call ldap_first_entry lib "wldap32" }
+    fn next_of(ld ∈ LDAP, entry ∈ ptr) (r ∈ ptr) { host expr call ldap_next_entry lib "wldap32" }
+    fn give(res ∈ ptr) (r ∈ minwindef.ULONG) { host expr call ldap_msgfree lib "wldap32" }
+    fn name_of(ld ∈ LDAP, entry ∈ ptr) (r ∈ basetsd.ULONG_PTR) { host expr call ldap_get_dnA lib "wldap32" }
+    fn first_attribute(ld ∈ LDAP, entry ∈ ptr) (at ∈ basetsd.ULONG_PTR, r ∈ ptr) { host expr call ldap_first_attributeA(ld, entry, &at) lib "wldap32" }
+    fn next_attribute(ld ∈ LDAP, entry ∈ ptr, at ∈ ptr) (r ∈ ptr) { host expr call ldap_next_attributeA lib "wldap32" }
+    fn values_of(ld ∈ LDAP, entry ∈ ptr, name ∈ ptr) (r ∈ ptr) { host expr call ldap_get_values_lenA lib "wldap32" }
+    fn ldap_value_free_len(vals ∈ ptr) (r ∈ minwindef.ULONG) { host expr call ldap_value_free_len lib "wldap32" }
+    fn text_free(p ∈ ptr) () { host stmt call ldap_memfreeA lib "wldap32" }
+    fn ber_free(p ∈ ptr, fbuf ∈ minwindef.INT) () { host stmt call ber_free lib "wldap32" }
+
+    // the values of one attribute: a list of addresses, NULL at its end, each of a berval, a length and where so many bytes lie. A message's length is of four bytes, and a value has two or more, an attribute four, an entry
+    // nine, so what bounds each loop below is more than a message can hold.
+    fn values(ld, entry, name, z, step) {
+        p = values_of(ld, entry, name)
+        if llvm.address(p) == 0 { z } else {
+            r = loop i = 0, r = z {
+                i >= 2^28 -> r
+                else -> {
+                    at = held.address(held.past(p, i * basetsd.POINTER_BYTES))
+                    if at == 0 { r } else {
+                        v = llvm.pointer_of(at)
+                        again(i + 1, case held.table(held.address(held.past(v, basetsd.POINTER_BYTES)), held.number(v)) { 'none -> r; 'some(b) -> step(r, b) })
+                    }
+                }
+            }
+            ignore(ldap_value_free_len(p))
+            r
+        }
+    }
+
+    // step(acc, e) from z for each value of each attribute of each entry, in the server's order: e.dn whose it is, e.name the attribute's, e.value its bytes; and once for an entry before its values, e.name "" and no bytes, for one
+    // may have none. 0, or the error of LDAP's that says why the search ended before its end: what was found until then is told.
+    pub fn entries(ld ∈ LDAP, base ∈ String, scope ∈ minwindef.ULONG, filter ∈ String, z, step) where nulfree(base) && nulfree(filter) {
+        (res, bad) = ldap_search_sA(ld, base, scope, filter, 'none, 0)
+        if res == 0 { (bad, z) } else {
+            m = llvm.pointer_of(res)
+            r = loop e = first_of(ld, m), r = z, i = 0 {
+                llvm.address(e) == 0 || i >= 2^30 -> r
+                else -> {
+                    d = name_of(ld, e)
+                    dn = held.told(d)
+                    if d != 0 { text_free(llvm.pointer_of(d)) } else { () }
+                    r = step(r, record { dn : dn, name : "", value : array { 0 : _ ∈ 0..-1 } })
+                    (ber, first) = first_attribute(ld, e)
+                    r = loop p = first, r = r, j = 0 {
+                        llvm.address(p) == 0 || j >= 2^30 -> r
+                        else -> {
+                            name = stringapiset.bytes_at(p)
+                            r = values(ld, e, p, r, fn(r, b) { step(r, record { dn : dn, name : name, value : b }) })
+                            text_free(p)
+                            again(next_attribute(ld, e, llvm.pointer_of(ber)), r, j + 1)
+                        }
+                    }
+                    if ber != 0 { ber_free(llvm.pointer_of(ber), 0) } else { () }
+                    again(next_of(ld, e), r, i + 1)
+                }
+            }
+            ignore(give(m))
+            (bad, r)
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winldap {
     use windows/basetsd
@@ -328,10 +407,10 @@ module windows/winldap {
     pub LDAP_REFERRAL_LIMIT_EXCEEDED = 97
 }
 // left out, LDAP_BERVAL: it holds an address, and a program has none to give: ldap_sasl_bindA, ldap_sasl_bindW, ldap_sasl_bind_sA, ldap_sasl_bind_sW
-// left out, a pointer to what the header does not say: ldap_set_option, ldap_set_optionW
-// left out, a pointer whose direction the header does not say: ber_bvfree, ldap_add, ldap_addA, ldap_addW, ldap_add_ext, ldap_add_extA, ldap_add_extW, ldap_add_ext_s, ldap_add_ext_sA, ldap_add_ext_sW, ldap_add_s, ldap_add_sA, ldap_add_sW, ldap_control_free, ldap_control_freeA, ldap_control_freeW, ldap_controls_free, ldap_controls_freeA, ldap_controls_freeW, ldap_count_values_len, ldap_create_page_control, ldap_create_page_controlA, ldap_create_page_controlW, ldap_create_sort_control, ldap_create_sort_controlA, ldap_create_sort_controlW, ldap_create_vlv_controlA, ldap_create_vlv_controlW, ldap_encode_sort_controlA, ldap_encode_sort_controlW, ldap_extended_operation_sA, ldap_extended_operation_sW, ldap_first_attribute, ldap_first_attributeA, ldap_first_attributeW, ldap_free_controls, ldap_free_controlsA, ldap_free_controlsW, ldap_get_next_page_s, ldap_get_option, ldap_get_optionW, ldap_get_paged_count, ldap_modify, ldap_modifyA, ldap_modifyW, ldap_modify_ext, ldap_modify_extA, ldap_modify_extW, ldap_modify_ext_s, ldap_modify_ext_sA, ldap_modify_ext_sW, ldap_modify_s, ldap_modify_sA, ldap_modify_sW, ldap_next_attribute, ldap_next_attributeA, ldap_next_attributeW, ldap_parse_extended_resultA, ldap_parse_extended_resultW, ldap_parse_page_control, ldap_parse_page_controlA, ldap_parse_page_controlW, ldap_parse_reference, ldap_parse_resultA, ldap_parse_resultW, ldap_parse_sort_control, ldap_parse_sort_controlA, ldap_parse_sort_controlW, ldap_parse_vlv_controlA, ldap_parse_vlv_controlW, ldap_rename_ext, ldap_rename_extA, ldap_rename_extW, ldap_rename_ext_s, ldap_rename_ext_sA, ldap_rename_ext_sW, ldap_search_init_page, ldap_startup, ldap_value_free_len
-// left out, an address answered through a pointer: ldap_parse_referenceA, ldap_parse_referenceW, ldap_search, ldap_searchA, ldap_searchW, ldap_search_ext, ldap_search_extA, ldap_search_extW, ldap_search_ext_s, ldap_search_ext_sA, ldap_search_ext_sW, ldap_search_init_pageA, ldap_search_init_pageW, ldap_search_s, ldap_search_sA, ldap_search_sW, ldap_search_st, ldap_search_stA, ldap_search_stW
+// left out, a pointer to what the header does not say: ldap_set_optionW
+// left out, a pointer whose direction the header does not say: ber_bvfree, ldap_add, ldap_addA, ldap_addW, ldap_add_ext, ldap_add_extA, ldap_add_extW, ldap_add_ext_s, ldap_add_ext_sA, ldap_add_ext_sW, ldap_add_s, ldap_add_sA, ldap_add_sW, ldap_control_free, ldap_control_freeA, ldap_control_freeW, ldap_controls_free, ldap_controls_freeA, ldap_controls_freeW, ldap_count_values_len, ldap_create_page_control, ldap_create_page_controlA, ldap_create_page_controlW, ldap_create_sort_control, ldap_create_sort_controlA, ldap_create_sort_controlW, ldap_create_vlv_controlA, ldap_create_vlv_controlW, ldap_encode_sort_controlA, ldap_encode_sort_controlW, ldap_extended_operation_sA, ldap_extended_operation_sW, ldap_first_attribute, ldap_first_attributeA, ldap_first_attributeW, ldap_free_controls, ldap_free_controlsA, ldap_free_controlsW, ldap_get_next_page_s, ldap_get_option, ldap_get_optionW, ldap_get_paged_count, ldap_modify, ldap_modifyA, ldap_modifyW, ldap_modify_ext, ldap_modify_extA, ldap_modify_extW, ldap_modify_ext_s, ldap_modify_ext_sA, ldap_modify_ext_sW, ldap_modify_s, ldap_modify_sA, ldap_modify_sW, ldap_next_attribute, ldap_next_attributeA, ldap_next_attributeW, ldap_parse_extended_resultA, ldap_parse_extended_resultW, ldap_parse_page_control, ldap_parse_page_controlA, ldap_parse_page_controlW, ldap_parse_reference, ldap_parse_resultA, ldap_parse_resultW, ldap_parse_sort_control, ldap_parse_sort_controlA, ldap_parse_sort_controlW, ldap_parse_vlv_controlA, ldap_parse_vlv_controlW, ldap_rename_ext, ldap_rename_extA, ldap_rename_extW, ldap_rename_ext_s, ldap_rename_ext_sA, ldap_rename_ext_sW, ldap_search_init_page, ldap_startup
+// left out, an address answered through a pointer: ldap_parse_referenceA, ldap_parse_referenceW, ldap_search, ldap_searchA, ldap_searchW, ldap_search_ext, ldap_search_extA, ldap_search_extW, ldap_search_ext_s, ldap_search_ext_sA, ldap_search_ext_sW, ldap_search_init_pageA, ldap_search_init_pageW, ldap_search_s, ldap_search_st, ldap_search_stA, ldap_search_stW
 // left out, characters, and the header does not say where they end: ldap_memfree, ldap_memfreeA, ldap_memfreeW, ldap_perror
 // left out, it answers an address: ldap_explode_dn, ldap_explode_dnA, ldap_explode_dnW, ldap_get_values, ldap_get_valuesA, ldap_get_valuesW, ldap_get_values_len, ldap_get_values_lenA, ldap_get_values_lenW
 // left out, it is given a function, and SAL does not say until when the host calls it: ldap_set_dbg_routine
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): cldap_openW, ldap_bindW, ldap_bind_sW, ldap_check_filterW, ldap_compareW, ldap_compare_extW, ldap_compare_ext_sW, ldap_compare_sW, ldap_count_valuesW, ldap_deleteW, ldap_delete_extW, ldap_delete_ext_sW, ldap_delete_sW, ldap_dn2ufnW, ldap_err2stringW, ldap_escape_filter_elementW, ldap_extended_operationW, ldap_get_dnW, ldap_initW, ldap_modrdn2W, ldap_modrdn2_sW, ldap_modrdnW, ldap_modrdn_sW, ldap_openW, ldap_simple_bindW, ldap_simple_bind_sW, ldap_sslinitW, ldap_start_tls_sW, ldap_ufn2dnW, ldap_value_freeW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): cldap_openW, ldap_bindW, ldap_bind_sW, ldap_check_filterW, ldap_compareW, ldap_compare_extW, ldap_compare_ext_sW, ldap_compare_sW, ldap_count_valuesW, ldap_deleteW, ldap_delete_extW, ldap_delete_ext_sW, ldap_delete_sW, ldap_dn2ufnW, ldap_err2stringW, ldap_escape_filter_elementW, ldap_extended_operationW, ldap_get_dnW, ldap_initW, ldap_modrdn2W, ldap_modrdn2_sW, ldap_modrdnW, ldap_modrdn_sW, ldap_openW, ldap_search_sW, ldap_simple_bindW, ldap_simple_bind_sW, ldap_sslinitW, ldap_start_tls_sW, ldap_ufn2dnW, ldap_value_freeW

@@ -1,4 +1,51 @@
 // msacm.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/msacm.tsv.
+module windows/msacm {
+    use llvm
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
+    use windows/mmsyscom
+    use windows/winnt
+
+    // SOUND THROUGH A CONVERTER. ACMSTREAMHEADER names where the sound lies and where the converted is to lie, and its page has both stay where they are, and the header with them, from acmStreamPrepareHeader to
+    // acmStreamUnprepareHeader. So the three are in one room of Windows' own, which nothing moves and nothing frees between: the sound is copied in and what came of it copied out, and a program holds no address of it.
+    // The header is what is before its last field, which is the driver's: 60 bytes on x86_64 and 40 on i686, so of one word's bytes P the whole is 44 + 10P.
+    set ACMSTREAMHEADER_head = record {
+        cbStruct ∈ minwindef.DWORD, fdwStatus ∈ minwindef.DWORD, dwUser ∈ basetsd.ULONG_PTR,
+        pbSrc ∈ ptr, cbSrcLength ∈ minwindef.DWORD, cbSrcLengthUsed ∈ minwindef.DWORD, dwSrcUser ∈ basetsd.ULONG_PTR,
+        pbDst ∈ ptr, cbDstLength ∈ minwindef.DWORD, cbDstLengthUsed ∈ minwindef.DWORD, dwDstUser ∈ basetsd.ULONG_PTR }
+    repr ACMSTREAMHEADER_head c(cbStruct, fdwStatus, dwUser, pbSrc, cbSrcLength, cbSrcLengthUsed, dwSrcUser, pbDst, cbDstLength, cbDstLengthUsed, dwDstUser) pack(1)
+    fn head_at(p ∈ ptr) (e ∈ ACMSTREAMHEADER_head) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn head_to(p ∈ ptr, e ∈ ACMSTREAMHEADER_head) () { host stmt call RtlMoveMemory(p, &e, size(e)) stdcall lib "kernel32" }
+    fn put(p ∈ ptr, d ∈ Array(0..255), n ∈ basetsd.SIZE_T) () where n <= len(d) ensure d' == d && d' ↦ _ { host stmt call RtlMoveMemory stdcall lib "kernel32" }
+    fn acmStreamPrepareHeader(has ∈ HACMSTREAM, pash ∈ ptr, fdwPrepare ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamPrepareHeader stdcall lib "msacm32" }
+    fn acmStreamConvert(has ∈ HACMSTREAM, pash ∈ ptr, fdwConvert ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamConvert stdcall lib "msacm32" }
+    fn acmStreamUnprepareHeader(has ∈ HACMSTREAM, pash ∈ ptr, fdwUnprepare ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamUnprepareHeader stdcall lib "msacm32" }
+
+    // the sound, converted: 0 or the number of an error (7 where there is no memory), how many of its bytes were read, and what they became, `most` bytes and no more. acmStreamSize says how many a sound of so many bytes may
+    // become. The stream is one that is waited for, opened with no callback: `flags` is what is said of this piece, ACM_STREAMCONVERTF_START of the first and ACM_STREAMCONVERTF_END of the last.
+    pub fn converted(has ∈ HACMSTREAM, sound ∈ Array(0..255), most ∈ 1..2^30, flags ∈ 0..2^32-1) (r ∈ minwindef.DWORD, used ∈ minwindef.DWORD, made ∈ Array(0..255)) where len(sound) <= 2^30 {
+        whole = 44 + 10 * basetsd.POINTER_BYTES
+        at = 128
+        to = at + len(sound)
+        none = array { 0 : _ ∈ 0..-1 }
+        held.room(to + most, (7, 0, none), fn(p) {
+            put(llvm.offset(p, at), sound, len(sound))
+            head_to(p, record { cbStruct : whole, fdwStatus : 0, dwUser : 0, pbSrc : llvm.offset(p, at), cbSrcLength : len(sound), cbSrcLengthUsed : 0, dwSrcUser : 0,
+                pbDst : llvm.offset(p, to), cbDstLength : most, cbDstLengthUsed : 0, dwDstUser : 0 })
+            r = acmStreamPrepareHeader(has, p, 0)
+            if r != 0 { (r, 0, none) } else {
+                r = acmStreamConvert(has, p, flags)
+                h = head_at(p)
+                n = if r == 0 && h.cbDstLengthUsed <= most { h.cbDstLengthUsed } else { 0 }
+                var b := array { 0 : _ ∈ 0..n - 1 }
+                winnt.Copy(b, llvm.offset(p, to), n)
+                ignore(acmStreamUnprepareHeader(has, p, 0))
+                (r, h.cbSrcLengthUsed, b)
+            }
+        })
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/msacm {
     use windows/basetsd
@@ -33,7 +80,7 @@ module windows/msacm {
     pub fn acmFormatTagDetailsA(had ∈ HACMDRIVER, paftd ∈ ACMFORMATTAGDETAILSA inout, fdwDetails ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmFormatTagDetailsA(had, &paftd, fdwDetails) stdcall lib "msacm32" }
     pub fn acmFormatSuggest(had ∈ Option(HACMDRIVER), pwfxSrc ∈ mmeapi.WAVEFORMATEX, pwfxDst ∈ mmeapi.WAVEFORMATEX inout, cbwfxDst ∈ minwindef.DWORD, fdwSuggest ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) where cbwfxDst <= 18 && pwfxSrc.cbSize == 0 { host expr call acmFormatSuggest(had, &pwfxSrc, &pwfxDst, cbwfxDst, fdwSuggest) stdcall lib "msacm32" }
     pub fn acmFilterTagDetailsA(had ∈ HACMDRIVER, paftd ∈ ACMFILTERTAGDETAILSA inout, fdwDetails ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmFilterTagDetailsA(had, &paftd, fdwDetails) stdcall lib "msacm32" }
-    pub fn acmStreamOpen(had ∈ Option(HACMDRIVER), pwfxSrc ∈ mmeapi.WAVEFORMATEX, pwfxDst ∈ mmeapi.WAVEFORMATEX, pwfltr ∈ Option(ptr), dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phas ∈ Option(HACMSTREAM), r ∈ mmsyscom.MMRESULT) where fdwOpen / 65536 % 8 != 3 && pwfxSrc.cbSize == 0 && pwfxDst.cbSize == 0 { host expr call acmStreamOpen(&phas, had, &pwfxSrc, &pwfxDst, pwfltr, dwCallback, dwInstance, fdwOpen) stdcall lib "msacm32" }
+    pub fn acmStreamOpen(had ∈ Option(HACMDRIVER), pwfxSrc ∈ mmeapi.WAVEFORMATEX, pwfxDst ∈ mmeapi.WAVEFORMATEX, pwfltr ∈ Option(ptr), dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phas ∈ Option(HACMSTREAM), r ∈ mmsyscom.MMRESULT) where fdwOpen / 65536 % 8 != 3 && pwfxSrc.cbSize == 0 && pwfxDst.cbSize == 0 && fdwOpen / 2 % 2 == 0 { host expr call acmStreamOpen(&phas, had, &pwfxSrc, &pwfxDst, pwfltr, dwCallback, dwInstance, fdwOpen) stdcall lib "msacm32" }
     pub fn acmStreamClose(has ∈ HACMSTREAM, fdwClose ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamClose stdcall lib "msacm32" }
     pub fn acmStreamSize(has ∈ HACMSTREAM, cbInput ∈ minwindef.DWORD, fdwSize ∈ minwindef.DWORD) (pdwOutputBytes ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call acmStreamSize(has, cbInput, &pdwOutputBytes, fdwSize) stdcall lib "msacm32" }
     pub fn acmStreamReset(has ∈ HACMSTREAM, fdwReset ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamReset stdcall lib "msacm32" }
@@ -166,5 +213,5 @@ module windows/msacm {
     pub ACM_STREAMCONVERTF_START = 16
     pub ACM_STREAMCONVERTF_END = 32
 }
-// left out, a pointer whose direction the header does not say: acmFilterChooseA, acmFilterChooseW, acmFilterDetailsA, acmFilterDetailsW, acmFilterEnumA, acmFilterEnumW, acmFilterTagEnumA, acmFilterTagEnumW, acmFormatChooseA, acmFormatChooseW, acmFormatDetailsA, acmFormatDetailsW, acmFormatEnumA, acmFormatEnumW, acmFormatTagEnumA, acmFormatTagEnumW, acmStreamConvert, acmStreamPrepareHeader, acmStreamUnprepareHeader
+// left out, a pointer whose direction the header does not say: acmFilterChooseA, acmFilterChooseW, acmFilterDetailsA, acmFilterDetailsW, acmFilterEnumA, acmFilterEnumW, acmFilterTagEnumA, acmFilterTagEnumW, acmFormatChooseA, acmFormatChooseW, acmFormatDetailsA, acmFormatDetailsW, acmFormatEnumA, acmFormatEnumW, acmFormatTagEnumA, acmFormatTagEnumW
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): acmDriverAddW, acmDriverDetailsW, acmFilterTagDetailsW, acmFormatTagDetailsW

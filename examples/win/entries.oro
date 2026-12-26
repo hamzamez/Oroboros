@@ -1,0 +1,66 @@
+// What a directory server says of whoever a filter finds: each entry's name and its attributes, as LDIF (RFC 2849), which other programs read. A value that is no plain text is written in base 64, after two colons.
+//
+//   oro run examples/win/entries.oro ldap.example.com dc=example,dc=com "(mail=a*)"
+//   oro run examples/win/entries.oro 127.0.0.1:3890 dc=example,dc=com
+//
+// The server is asked as nobody in particular: no name is given and no password, so it tells what it tells everybody. A filter left out finds every entry.
+use base64
+use os
+use win/print
+use llvm/str
+use windows/processthreadsapi
+use windows/winldap
+
+fn stop(why) { ignore(print.print_str("entries: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+// whether bytes may be written after one colon: ASCII with no end of a line and no zero, not begun by a space, a colon or a less than, and not ended by a space
+fn safe(b ∈ Array(0..255)) {
+    if len(b) == 0 { true } else if b[0] == 32 || b[0] == 58 || b[0] == 60 || b[len(b) - 1] == 32 { false } else {
+        loop i = 0 { i >= len(b) -> true; b[i] == 0 || b[i] == 10 || b[i] == 13 || b[i] >= 128 -> false; else -> again(i + 1) }
+    }
+}
+
+fn line(name ∈ String, b ∈ Array(0..255)) where len(b) <= 2^30 {
+    ignore(print.print_str(if safe(b) { name ++ ": " ++ (if utf8_valid(b) { str.text(b) } else { "" }) } else { name ++ ":: " ++ base64.text(b) }))
+}
+
+// a server's name and its port, 389 where none is said
+fn port(b ∈ Array(0..255), i ∈ 0..2^30) {
+    loop i = i, n = 0 { i >= len(b) -> n; b[i] < 48 || b[i] > 57 || n > 6553 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) }
+}
+
+fn ask(host ∈ String, at ∈ 1..65535, base ∈ String, filter ∈ String) where nulfree(host) && nulfree(base) && nulfree(filter) {
+    case winldap.ldap_initA(host, at) {
+        'none -> stop("no word with a server can begin")
+        'some(ld) -> {
+            ignore(winldap.version(ld, 3))
+            ignore(winldap.referrals(ld, false))
+            bad = winldap.ldap_connect_timeout(ld, record { tv_sec : 10, tv_usec : 0 })
+            if bad != 0 { stop("no server answers there, error " ++ decimal(bad)) } else {
+                (bad, n) = winldap.entries(ld, base, winldap.LDAP_SCOPE_SUBTREE, filter, 0, fn(n, e) {
+                    if e.name == "" {
+                        if n > 0 { ignore(print.print_str("")) } else { () }
+                        dn = utf8_encode(e.dn)
+                        if len(dn) <= 2^30 { line("dn", dn) } else { () }
+                        if n < 2^20 { n + 1 } else { n }
+                    } else { if len(e.value) <= 2^30 { line(e.name, e.value) } else { () }; n }
+                })
+                ignore(winldap.ldap_unbind(ld))
+                if bad != 0 { stop("the server says no, or not all, error " ++ decimal(bad)) } else if n == 0 { stop("nobody") } else { () }
+            }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 3 { stop("SERVER[:PORT] BASE [FILTER]") } else {
+        filter = if len(a) > 3 { a[3] } else { "(objectClass=*)" }
+        b = utf8_encode(a[1])
+        colon = loop i = 0 { i >= len(b) || b[i] == 58 -> i; else -> again(i + 1) }
+        at = if colon < len(b) && colon < 2^30 { port(b, colon + 1) } else { 389 }
+        host = b[0:colon]
+        name = if utf8_valid(host) { str.text(host) } else { "" }
+        if at == 0 || at > 65535 || name == "" || !nulfree(name) || !nulfree(a[2]) || !nulfree(filter) { stop("no server's name, or no port") } else { ask(name, at, a[2], filter) }
+    }
+}

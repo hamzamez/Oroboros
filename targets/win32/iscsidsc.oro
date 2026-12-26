@@ -6,7 +6,10 @@ module windows/iscsidsc {
     use windows/winnt
     pub set ISCSI_SECURITY_FLAGS = 0..2^64-1
     pub set ISCSI_TARGET_FLAGS = 0..2^32-1
+    pub set ISCSI_VERSION_INFO = record { MajorVersion ∈ minwindef.ULONG, MinorVersion ∈ minwindef.ULONG, BuildNumber ∈ minwindef.ULONG }
+    repr ISCSI_VERSION_INFO c(MajorVersion, MinorVersion, BuildNumber)
     pub set TARGET_INFORMATION_CLASS = -2^31..2^31-1
+    pub fn GetIScsiVersionInformation() (VersionInfo ∈ ISCSI_VERSION_INFO, r ∈ iscsierr.ISDSC_STATUS) { host expr call GetIScsiVersionInformation(&VersionInfo) stdcall lib "iscsidsc" }
     pub fn AddIScsiStaticTargetA(TargetName ∈ String, TargetAlias ∈ String, TargetFlags ∈ ISCSI_TARGET_FLAGS, Persist ∈ winnt.BOOLEAN, Mappings ∈ Option(ptr), LoginOptions ∈ Option(ptr), PortalGroup ∈ Option(ptr)) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(TargetName) && nulfree(TargetAlias) { host expr call AddIScsiStaticTargetA stdcall lib "iscsidsc" }
     pub fn AddIScsiStaticTargetA_null(TargetName ∈ String, TargetFlags ∈ ISCSI_TARGET_FLAGS, Persist ∈ winnt.BOOLEAN, Mappings ∈ Option(ptr), LoginOptions ∈ Option(ptr), PortalGroup ∈ Option(ptr)) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(TargetName) { host expr call AddIScsiStaticTargetA(TargetName, NULL, TargetFlags, Persist, Mappings, LoginOptions, PortalGroup) stdcall lib "iscsidsc" }
     pub fn RemoveIScsiStaticTargetA(TargetName ∈ String) (r ∈ iscsierr.ISDSC_STATUS) where nulfree(TargetName) { host expr call RemoveIScsiStaticTargetA stdcall lib "iscsidsc" }
@@ -80,6 +83,5 @@ module windows/iscsidsc {
     pub TargetFlags = 6
     pub LoginOptions = 7
 }
-// left out, a pointer whose direction the header does not say: GetIScsiVersionInformation
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): AddISNSServerW, AddIScsiStaticTargetW, AddPersistentIScsiDeviceW, AddRadiusServerW, GetIScsiInitiatorNodeNameW, RefreshISNSServerW, RemoveISNSServerW, RemoveIScsiStaticTargetW, RemovePersistentIScsiDeviceW, RemoveRadiusServerW, SetIScsiInitiatorNodeNameW, SetIScsiTunnelModeOuterAddressW
 // left out, the header says IN or OUT of it, and not that it is one: AddIScsiConnectionA, AddIScsiConnectionW, AddIScsiSendTargetPortalA, AddIScsiSendTargetPortalW, GetDevicesForIScsiSessionA, GetDevicesForIScsiSessionW, GetIScsiIKEInfoA, GetIScsiIKEInfoW, GetIScsiSessionListA, GetIScsiSessionListEx, GetIScsiSessionListW, GetIScsiTargetInformationA, GetIScsiTargetInformationW, LoginIScsiTargetA, LoginIScsiTargetW, LogoutIScsiTarget, RefreshIScsiSendTargetPortalA, RefreshIScsiSendTargetPortalW, RemoveIScsiConnection, RemoveIScsiPersistentTargetA, RemoveIScsiPersistentTargetW, RemoveIScsiSendTargetPortalA, RemoveIScsiSendTargetPortalW, ReportActiveIScsiTargetMappingsA, ReportActiveIScsiTargetMappingsW, ReportISNSServerListA, ReportISNSServerListW, ReportIScsiInitiatorListA, ReportIScsiInitiatorListW, ReportIScsiPersistentLoginsA, ReportIScsiPersistentLoginsW, ReportIScsiSendTargetPortalsA, ReportIScsiSendTargetPortalsExA, ReportIScsiSendTargetPortalsExW, ReportIScsiSendTargetPortalsW, ReportIScsiTargetPortalsA, ReportIScsiTargetPortalsW, ReportIScsiTargetsA, ReportIScsiTargetsW, ReportPersistentIScsiDevicesA, ReportPersistentIScsiDevicesW, ReportRadiusServerListA, ReportRadiusServerListW, SendScsiInquiry, SendScsiReadCapacity, SendScsiReportLuns, SetIScsiGroupPresharedKey, SetIScsiIKEInfoA, SetIScsiIKEInfoW, SetIScsiInitiatorCHAPSharedSecret, SetIScsiInitiatorRADIUSSharedSecret

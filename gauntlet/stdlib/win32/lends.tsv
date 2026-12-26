@@ -515,6 +515,7 @@ mprapi.MprAdminInterfaceSetCredentials	lpwsDomainName,lpwsInterfaceName,lpwsPass
 mprapi.MprAdminIsServiceRunning	lpwsServerName	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
 mprapi.MprAdminSendUserMessage	lpwszMessage	lends	P: the router administered	https://learn.microsoft.com/en-us/windows/win32/api/mprapi/nf-mprapi-mpradminserverconnect
 mrmresourceindexer.MrmGetPriFileContentChecksum	priFile	lends	C: sums a file	-
+msacm.RtlMoveMemory	d	lends	page: it copies the bytes and answers nothing	https://learn.microsoft.com/en-us/windows/win32/devnotes/rtlmovememory
 mscat.CryptCATAdminRemoveCatalog	pwszCatalogFile	lends	P: "the Windows catalog database"	https://learn.microsoft.com/en-us/windows/win32/api/mscat/nf-mscat-cryptcatadminremovecatalog
 mscat.IsCatalogFile	pwszFileName	lends	C: makes a path or reads one	-
 msdelta.ApplyDeltaA	lpDeltaName,lpSourceName,lpTargetName	lends	P: files	https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-buffered-i-o

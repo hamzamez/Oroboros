@@ -22,8 +22,8 @@ module windows/oleauto {
     pub fn SysFreeString(bstrString ∈ wtypes.BSTR) () { host stmt call SysFreeString stdcall lib "oleaut32" }
     pub fn SysStringLen(pbstr ∈ Option(wtypes.BSTR)) (r ∈ minwindef.UINT) { host expr call SysStringLen stdcall lib "oleaut32" }
     pub fn SysStringByteLen(bstr ∈ Option(wtypes.BSTR)) (r ∈ minwindef.UINT) { host expr call SysStringByteLen stdcall lib "oleaut32" }
-    pub fn SysAllocStringByteLen(psz ∈ String, len_ ∈ minwindef.UINT) (r ∈ Option(wtypes.BSTR)) where nulfree(psz) ensure psz' ↦ _ { host expr call SysAllocStringByteLen stdcall lib "oleaut32" niche NULL }
-    pub fn SysAllocStringByteLen_null(len_ ∈ minwindef.UINT) (r ∈ Option(wtypes.BSTR)) { host expr call SysAllocStringByteLen(NULL, len_) stdcall lib "oleaut32" niche NULL }
+    pub fn SysAllocStringByteLen(psz ∈ Array(0..255)) (r ∈ Option(wtypes.BSTR)) where len(psz) <= 2^32-1 ensure psz' == psz && psz' ↦ _ { host expr call SysAllocStringByteLen(psz, len(psz)) stdcall lib "oleaut32" niche NULL }
+    pub fn SysAllocStringByteLen_null(len_ ∈ minwindef.UINT) (r ∈ Option(wtypes.BSTR)) where len_ == 0 { host expr call SysAllocStringByteLen(NULL, len_) stdcall lib "oleaut32" niche NULL }
     pub fn VarUI1FromI2(sIn ∈ winnt.SHORT) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromI2(sIn, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromI4(lIn ∈ winnt.LONG) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromI4(lIn, &pbOut) stdcall lib "oleaut32" }
     pub fn VarUI1FromI8(i64In ∈ basetsd.LONG64) (pbOut ∈ minwindef.BYTE, r ∈ winnt.HRESULT) { host expr call VarUI1FromI8(i64In, &pbOut) stdcall lib "oleaut32" }

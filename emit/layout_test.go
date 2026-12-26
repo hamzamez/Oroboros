@@ -45,7 +45,7 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		}
 		sort.Strings(names)
 		var b strings.Builder
-		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <winsock2.h>\n#include <ws2tcpip.h>\n#include <windows.h>\n#include <wintrust.h>\n#include <winhttp.h>\n#include <lm.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <mmsystem.h>\n#include <msi.h>\n#include <psapi.h>\n#include <lm.h>\n#include <wincred.h>\n#include <winevt.h>\n#include <wtsapi32.h>\n#include <wlanapi.h>\n#include <windns.h>\n#include <wininet.h>\n#include <stddef.h>\n" +
+		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <winsock2.h>\n#include <ws2tcpip.h>\n#include <windows.h>\n#include <wintrust.h>\n#include <winhttp.h>\n#include <lm.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <mmsystem.h>\n#include <mmreg.h>\n#include <msacm.h>\n#include <msi.h>\n#include <psapi.h>\n#include <lm.h>\n#include <wincred.h>\n#include <winevt.h>\n#include <wtsapi32.h>\n#include <wlanapi.h>\n#include <windns.h>\n#include <wininet.h>\n#include <stddef.h>\n" +
 			// a WM_COPYDATA's struct as it is sent, its bytes a table, and as it is received, their address
 			"typedef COPYDATASTRUCT COPYDATA;\n" +
 			// what lies at an address, an address and a number (targets/win32/held.oro), which no header names
@@ -69,8 +69,8 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 			if i := strings.LastIndex(c, "_"); i > 0 && c[i+1:] != "" && strings.ToLower(c[i+1:]) == c[i+1:] && strings.Trim(c[i+1:], "0123456789") != "" {
 				fmt.Fprintf(&b, "typedef %s %s;\n", c[:i], c)
 			}
-			// A HEAD IS A STRUCT'S FIELDS UP TO ONE, a union no set says, and is copied out of it: its bytes are those before that field, and its alignment is its own
-			if next := (map[string]string{"DNS_RECORDA_head": "Data"})[c]; next != "" {
+			// A HEAD IS A STRUCT'S FIELDS UP TO ONE, a union no set says or what is the host's own, and is copied out of it: its bytes are those before that field, and its alignment is its own
+			if next := (map[string]string{"DNS_RECORDA_head": "Data", "ACMSTREAMHEADER_head": "dwReservedDriver"})[c]; next != "" {
 				fmt.Fprintf(&b, "_Static_assert(offsetof(%s, %s) == %d, \"%s's bytes on %s\");\n", c, next, size, c, target)
 			} else {
 				fmt.Fprintf(&b, "_Static_assert(sizeof(%s) == %d, \"%s's size on %s\");\n", c, size, c, target)

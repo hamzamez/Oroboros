@@ -836,6 +836,8 @@ func (d *decl) parameter(i int) {
 				d.tabOpt = append(d.tabOpt, i)
 			}
 		})
+	case (dir.In || dir.Out) && !dir.Counted && m.total(p) != "":
+		try(func() { d.sized(p, dir, n) })
 	case dir.ZZ && !(dir.Out && !dir.In && dir.Counted):
 		try(func() { out("a list of strings, each and the whole ended by a zero") })
 	case p.K == cCOM:
@@ -920,6 +922,33 @@ func (d *decl) parameter(i int) {
 			d.plain = false
 		})
 	}
+}
+
+// total is a record's field that says how many bytes of memory it has, with what follows its fields, where a person says so: `total F`.
+func (m *Model) total(p class) string {
+	if p.K != cRec {
+		return ""
+	}
+	f, _ := m.claim(p.Mod+"."+p.Name, "total")
+	return f
+}
+
+// sized gives a record with what follows it as the bytes it lies in, where a person read of the function that it writes there, and is done when it answers. The host reads and writes as far as the record says it has room, so what it says is no more than the table's length: its first field, four bytes, the lowest first.
+func (d *decl) sized(p class, dir Dir, n string) {
+	rc, l := d.m.R.Recs[p.Tag], d.m.layout(p.Tag)
+	at := slices.IndexFunc(rc.Fields, func(f Param) bool { return f.Name == d.m.total(p) })
+	if at != 0 || l.err != nil {
+		out("%s: its first field is not how much room it has", p.Name)
+	}
+	if c := d.m.classOf(rc.Fields[0].Type); c.K != cInt || c.Signed || c.Size.S != 4 || c.Size.S86 != 4 {
+		out("%s: its first field is not how much room it has", p.Name)
+	}
+	if !dir.Out {
+		out("%s: it says where in it more lies, and the host may read there", p.Name)
+	}
+	d.say("len(%s) >= 4 && %s[0] + 2^8 * %s[1] + 2^16 * %s[2] + 2^24 * %s[3] <= len(%s)", n, n, n, n, n, n)
+	d.add(n, "Array(0..255) inout")
+	d.arg(n)
 }
 
 // within asks for a text the host writes over, whose size its header does not say, that a person read that what is written is no longer than what it was given. PathQualify makes a name a whole path, in a

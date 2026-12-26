@@ -196,9 +196,9 @@ export fn main() {
 	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
 		t.Fatalf("a table of 64 + len(t) under len(s) <= 64 && len(t) <= 1000: %v; want it compiled", err)
 	}
-	eval.PlantArmLengthUnread = true
+	eval.PlantArmLengthUnread, ir.PlantSizeUnasked = true, true // the prover says it of a size too, since 2026-12-26
 	_, err := compileWith("go", src, "", "gen", false, nil)
-	eval.PlantArmLengthUnread = false
+	eval.PlantArmLengthUnread, ir.PlantSizeUnasked = false, false
 	if err == nil || !strings.Contains(err.Error(), "UNSIGNED word") {
 		t.Errorf("PlantArmLengthUnread: %v; want the size refused, held in the unsigned word", err)
 	}

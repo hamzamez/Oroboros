@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/golang"
 	"github.com/hamzamez/oroboros/ir/plan"
@@ -44,7 +45,7 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 		{"an unsigned word's remainder by a negative constant", "go",
 			"export fn f(x ∈ 0..2^64-1) (Int) { x % -5 + x / -7 }", &ir.PlantDividedByNegative, []*bool{&ir.PlantFitUnasked}},
 		{"a constant divisor, beside a product the prover's arithmetic does not hold", "go",
-			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = n / 1099511627776; if v == n { w = 2^63 * (n - m); m + w * w } else { n } }", &ir.PlantOverflowEndsTheProof, []*bool{&presburger.PlantCoefficientWord}},
+			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = n / 1099511627776; if v == n { w = 2^63 * (n - m); m + w * w } else { n } }", &ir.PlantOverflowEndsTheProof, []*bool{&presburger.PlantCoefficientWord, &eval.PlantPlainClaimOwed}},
 		{"a product where nothing arrives", "go",
 			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed, nil},
 		{"a remainder known by a relation", "go",

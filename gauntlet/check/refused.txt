@@ -12,3 +12,4 @@ examples/table/certified.oro go     a claim the prover does not decide, as the f
 examples/table/certified.oro browser the same
 examples/table/certified.oro java   the same
 examples/table/certified.oro windows the same
+examples/text/expenses.oro java      the JVM's tables end at 2^31 - 1, and no bound is known of what a sheet's texts add up to

@@ -20,8 +20,11 @@ import (
 // new program is.
 //
 // Five things it is not asked of. A loop that begins from another first value than it did. A variable whose type changed, an integer become a numeral, whose fact was the integer's and is now of its digits. One with an
-// open end, since ⊤ is a fixed point of every round and would stay where a search now finds an end. Another function's loop: each compile of a function has a
-// tag. And the decisions before the verdict, where the claims still tell the analysis more.
+// open end, since ⊤ is a fixed point of every round and would stay where a search now finds an end. And another function's loop: each compile of a function has a
+// tag, its copy's the same.
+//
+// THE DECISIONS BEFORE THE VERDICT ASK THEM TOO (decidedonce-2026-12-26). They were left out because the claims, there until they are proven, tell the analysis more; but what held under a claim now proven holds without it, and it is asked. A program
+// of 300 lines was decided five times at the whole price before its representations were chosen, and a dozen times after at a twelfth of it. PlantVerdictsHeadsUnasked.
 
 // loopHeads is a loop's invariant as the analysis before the trip bounds found it: each variable's type and fact.
 type loopHeads struct {
@@ -39,12 +42,41 @@ var headTags atomic.Int64
 // (TestACarriedInvariantIsAsked). PlantHeadsUnderChecked carries them where an operation may trap (TestAPowerPastTheWordIsHeldInZ).
 var PlantHeadsForgotten, PlantHeadsBelieved, PlantHeadsUnderChecked bool
 
-// headsAsked, when a test sets it, is told whether each invariant carried held.
-var headsAsked func(held bool)
+// PlantVerdictsHeadsUnasked searches each loop again in the decisions before the verdict, and PlantCopysHeadsUnread in the entry's first after its copy's, as before (TestAProgramsLoopsAreSearchedOnce).
+var PlantVerdictsHeadsUnasked, PlantCopysHeadsUnread bool
+
+// HeadsAsked, when a test sets it, is told whether each invariant carried held.
+var HeadsAsked func(held bool)
 
 // remember has f keep its last analysis (lastfacts.go) and its loops' invariants while it is compiled; `carries` has the second read, its verdict taken;
 // forget ends both.
-func (f *Func) remember() { f.remembers, f.tag = true, headTags.Add(1) }
+func (f *Func) remember() {
+	f.remembers = true
+	if f.tag == 0 { // but where it was given its copy's (HeadsOf)
+		f.tag = headTags.Add(1)
+	}
+}
+
+// HeadsOf gives f the invariants found of g, the copy of it whose marks carry their calls' arguments (CallFacts): one program, its loops' variables of one name in both, so what holds of a loop there holds here, and is asked here as any other carried.
+// PlantCopysHeadsUnread.
+func (f *Func) HeadsOf(g *Func) {
+	if g.tag == 0 || PlantCopysHeadsUnread {
+		return
+	}
+	of := map[V]*loopHeads{}
+	each := func(f *Func, do func(*Stmt)) {
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OLoop && len(s.Sub) > 0 && len(s.Sub[0].Params) > 0 {
+					do(s)
+				}
+			}
+		})
+	}
+	each(g, func(s *Stmt) { of[s.Sub[0].Params[0]] = s.heads })
+	each(f, func(s *Stmt) { s.heads = of[s.Sub[0].Params[0]] })
+	f.tag = g.tag
+}
 func (f *Func) forget() {
 	f.remembers, f.carries, f.last, f.tag, f.bodies = false, false, nil, 0, nil
 	f.Walk(func(r *Region) {

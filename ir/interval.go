@@ -2398,8 +2398,8 @@ func (a *intervals) loop(s *Stmt) {
 		for i := range next {
 			held = held && next[i] == cur[i]
 		}
-		if headsAsked != nil {
-			headsAsked(held)
+		if HeadsAsked != nil {
+			HeadsAsked(held)
 		}
 		held = held || PlantHeadsBelieved
 		if converged = held; !held {

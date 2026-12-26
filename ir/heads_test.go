@@ -13,7 +13,7 @@ import (
 // A CARRIED INVARIANT IS ASKED (heads.go). Two loops one in the other, decided, and decided again: the invariants hold, and the facts are the same as a search finds. Then the outer's
 // end is written over, 10 become 1000, as no pass may do: the invariant carried, i in 0..10, no longer holds, the loop is searched, and i is in 0..1000. Believed, it would be in 0..10.
 func TestACarriedInvariantIsAsked(t *testing.T) {
-	defer func() { headsAsked = nil }()
+	defer func() { HeadsAsked = nil }()
 	const src = `(ir 1 (target go) (stage A) (ops const add lt loop yield break continue branch)
   (func f (params) (results int)
     (region
@@ -60,7 +60,7 @@ func TestACarriedInvariantIsAsked(t *testing.T) {
 			}
 		})
 		held, fell := 0, 0
-		headsAsked = func(ok bool) {
+		HeadsAsked = func(ok bool) {
 			if ok {
 				held++
 			} else {
@@ -68,7 +68,7 @@ func TestACarriedInvariantIsAsked(t *testing.T) {
 			}
 		}
 		Decide(tg, f, false)
-		headsAsked = nil
+		HeadsAsked = nil
 		var said string
 		f.Walk(func(r *Region) {
 			for _, q := range r.Params {

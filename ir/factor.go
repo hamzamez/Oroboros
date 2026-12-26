@@ -172,6 +172,7 @@ func CallFacts(tg *emit.Target, f *Func, checked bool) error {
 	if _, err := SelectNumbers(tg, f); err != nil {
 		return err
 	}
+	f.remember()
 	Decide(tg, f, checked)
 	return nil
 }

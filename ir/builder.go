@@ -278,6 +278,7 @@ func (l *Legalized) Represent(tg *emit.Target, note func(Note)) (*Func, *Legalit
 func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note),
 	inline map[string]bool) (emit.BigPlan, *Legality, error) {
 	f.remember() // one who asks for facts is given the last analysis's where nothing changed f since (lastfacts.go)
+	f.carries = !PlantVerdictsHeadsUnasked && (!checked || PlantHeadsUnderChecked)
 	f.unstated = sig == nil || sig.Unstated
 	if err := checkKinds(tg, f); err != nil {
 		return emit.BigPlan{}, nil, err

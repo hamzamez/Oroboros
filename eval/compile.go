@@ -397,6 +397,7 @@ func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (m
 			p.record = false
 			return nil, nil
 		}
+		f.HeadsOf(marked)
 		// ITS LEGALITY, KEPT TO BE CONTINUED where nothing is factored: what it notes said then, in its place
 		var notes []ir.Note
 		l, err := ir.LegalOf(p.Target, f, sig, sigs, checked, func(n ir.Note) { notes = append(notes, n) })

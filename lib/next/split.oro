@@ -33,9 +33,8 @@ fn next(b ∈ Array(Byte), p ∈ Array(Byte)) {
     loop i = 0 { i >= len(b) -> i; here(b, p, i) -> i; else -> again(i + 1) }
 }
 
-// b's bytes a .. h - 1 as a text. That a <= h is proven of every call, but not where the size of what is allocated is decided, so it is asked again.
+// b's bytes a .. h - 1 as a text
 fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
-    if a > h { abandon("split: a part that ends before it begins") } else { () }
     f = alloc(b[a:h])
     if utf8_valid(f) { utf8_decode(f) } else { abandon("split: a text cut inside a character") }
 }

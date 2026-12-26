@@ -139,9 +139,8 @@ fn first(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < len(t.rows) ensure r < 
 
 pub fn width(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < count(t) ensure 1 <= r && first(t, i) + r <= len(t.ends) { t.rows[i] - first(t, i) }
 
-// b's bytes a .. h - 1 as a text. That a <= h is proven of every call, but not where the size of what is allocated is decided, so it is asked again.
+// b's bytes a .. h - 1 as a text
 fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
-    if a > h { abandon("csv: a part that ends before it begins") } else { () }
     f = alloc(b[a:h])
     if utf8_valid(f) { utf8_decode(f) } else { abandon("csv: a text cut inside a character") }
 }

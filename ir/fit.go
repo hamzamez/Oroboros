@@ -16,6 +16,9 @@ import (
 // PlantFitUnasked asks the prover of no operation's fit (TestAFitIsAClaim).
 var PlantFitUnasked bool
 
+// PlantSizeUnasked asks nothing of what a table is allocated by, as before (TestASizeIsAClaim).
+var PlantSizeUnasked bool
+
 // PlantFitOfOneWord asks whether a value fits one word and never whether it fits two (TestTheDoubleWordsRing).
 var PlantFitOfOneWord bool
 
@@ -59,6 +62,17 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool) (n, aske
 	}
 	var asks []ask
 	handed := handedAsInt(tg, f, sig)
+	sizes := map[V]bool{} // what a table is allocated by: wanted in [0, max-len], where any other is wanted in a word
+	if !PlantSizeUnasked {
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; (s.Op == OTabulate || s.Op == ONew) && len(s.Args) > 0 {
+					sizes[s.Args[0]] = true
+				}
+			}
+		})
+	}
+	length := iv{hi: ei(tg.MaxLenOf())}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -67,10 +81,16 @@ func askFits(tg *emit.Target, f *Func, sig *core.Sig, held *map[V]bool) (n, aske
 				asks = append(asks, ask{r: r, i: i, digit: true, cs: []*Claim{{Of: "a fit", What: "a digit", Asked: true, P: All(Cmp("ge", &Expr{K: EArg}, Const(0)),
 					Cmp("lt", &Expr{K: EArg}, Binary(EMul, &Expr{K: EArg, I: 1}, ConstBig(new(big.Int).Add(u64Max.big(), big.NewInt(1))))))}}})
 			}
-			if !countedOp(s) && s.Op != ORem && s.Op != OMod || len(s.Res) != 1 || s.Lemma || len(asks) >= fitsAsked || !isZ(f.Types[s.Res[0]]) {
+			size := len(s.Res) == 1 && sizes[s.Res[0]] && (s.Op == OSub || s.Op == OAdd || s.Op == OMul)
+			if !countedOp(s) && s.Op != ORem && s.Op != OMod && !size || len(s.Res) != 1 || s.Lemma || len(asks) >= fitsAsked || !isZ(f.Types[s.Res[0]]) {
 				continue
 			}
 			v := f.facts[s.Res[0]].v
+			if size = size && !v.bot && !in(v, length); size {
+				asks = append(asks, ask{r: r, i: i, ws: []iv{length}, cs: []*Claim{{Of: "a fit", What: "a size", Asked: true,
+					P: All(Cmp("ge", &Expr{K: EArg}, Const(0)), Cmp("le", &Expr{K: EArg}, ConstBig(length.hi.big())))}}})
+				continue
+			}
 			if v.bot || in(v, s64) {
 				continue
 			}
@@ -220,7 +240,7 @@ func digitAsked(tg *emit.Target, f *Func, s *Stmt) bool {
 // decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
 func decideFits(tg *emit.Target, f *Func, sig *core.Sig, checked bool) *Legality {
 	leg := DecideExpanded(tg, f, checked)
-	if leg.Proven < leg.Ops && AskFits(tg, f, sig) > 0 {
+	if (leg.Proven < leg.Ops || len(leg.SizeUnproven) > 0) && AskFits(tg, f, sig) > 0 {
 		leg = Decide(tg, f, checked)
 	}
 	if leg.Proven < leg.Ops && HoldResidues(tg, f) > 0 {

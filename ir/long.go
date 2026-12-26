@@ -13,6 +13,16 @@ func (f *Func) knowLengths(tg *emit.Target, fs []fact) {
 	}
 	for i, t := range f.Types {
 		v := V(i)
+		// AN UNSIGNED WORD THAT IS NOT 0, whose type says no range: a block cut out where a test of it had been answered has an arm nothing enters, and the text is to say why (reread-2026-12-26)
+		if t == "u64" && i < len(fs) && !PlantUnsignedLeastUnsaid {
+			if lo, ok := fs[v].v.lo.i64(); ok && lo > 0 && !fs[v].v.bot && !fs[v].v.nlo {
+				if f.Long == nil {
+					f.Long = map[V][2]int64{}
+				}
+				f.Long[v] = [2]int64{lo, NoMost}
+			}
+			continue
+		}
 		if !isTable(t) || i >= len(fs) || !fs[v].hasLn {
 			continue
 		}
@@ -37,6 +47,10 @@ func (f *Func) joinLengths(g *Func) {
 			delete(f.Long, v)
 			continue
 		}
+		if l[1] == NoMost {
+			f.Long[v] = [2]int64{min(l[0], m[0]), NoMost}
+			continue
+		}
 		f.Long[v] = [2]int64{min(l[0], m[0]), max(l[1], m[1])}
 	}
 }
@@ -49,13 +63,17 @@ func (f *Func) saidLengths() map[V]bool {
 	out := map[V]bool{}
 	cut := func(vs []V) {
 		for _, v := range vs {
-			if _, known := f.Long[v]; known {
+			if l, known := f.Long[v]; known && l[1] != NoMost {
 				out[v] = true
 			}
 		}
 	}
 	if f.Internal { // an entry's argument is its caller's, and what its `where` says is assumed in the body
-		cut(f.Params)
+		for _, v := range f.Params {
+			if _, known := f.Long[v]; known {
+				out[v] = true
+			}
+		}
 	}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -69,6 +87,12 @@ func (f *Func) saidLengths() map[V]bool {
 	})
 	return out
 }
+
+// NoMost stands for the most of an unsigned word, of which only its least is said.
+const NoMost = -1
+
+// PlantUnsignedLeastUnsaid says no unsigned word's least (TestAnUnsignedWordsLeastIsSaid).
+var PlantUnsignedLeastUnsaid bool
 
 // PlantLengthUnsaid says no table's length, as before (TestATablesLengthIsSaidWhereTheReadingIsCut).
 var PlantLengthUnsaid bool

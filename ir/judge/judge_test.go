@@ -248,3 +248,31 @@ func TestAZeroTableIsEmpty(t *testing.T) {
 		}
 	}
 }
+
+// WHAT AN UNSIGNED WORD IS SAID TO BE AT LEAST (ir/long.go) is asked of each call, and read by the function: its arm for 0 is one no run comes to.
+func TestAnUnsignedWordsLeastIsAsked(t *testing.T) {
+	t.Parallel()
+	reads := func(least, given string) judge.Report {
+		p, err := ir.Read(`(ir 1 (target windows) (stage P) (ops const call if yield)
+  (func f (params (%0 u64)) (results (int 0 0)) (final) (internal)` + least + `
+    (region (val (%1 (int 0 0)) (const 0)) (val (%2 u64) (call u64-of %1)) (val (%3 bool) (call "u64=" %0 %2))
+      (val (%4 (int 0 0)) (if %3 (region (val (%5 int) (const 1)) (yield %5)) (region (yield %1)))) (yield %4)))
+  (func main (params) (results int) (final)
+    (region (val (%0 (int ` + given + ` ` + given + `)) (const ` + given + `)) (val (%1 u64) (call u64-of %0)) (val (%2 (int 0 0)) (call f %1)) (yield %2))))`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := host
+		h.Unsigned, h.Call = true, func(n string) judge.Call { return judge.Call{As: n} }
+		return judge.Read(p, h)
+	}
+	if r := reads(" (long (%0 1))", "7"); len(r.Wrong)+len(r.Owed) != 0 {
+		t.Errorf("of 7, said to be 1 or more: %v %v", r.Owed, r.Wrong)
+	}
+	if r := reads("", "7"); len(r.Wrong) == 0 {
+		t.Errorf("with nothing said, the arm for 0 is one a run may take, and the text was believed")
+	}
+	if r := reads(" (long (%0 1))", "0"); len(r.Wrong)+len(r.Owed) == 0 {
+		t.Errorf("0 given to one said to be 1 or more was believed")
+	}
+}

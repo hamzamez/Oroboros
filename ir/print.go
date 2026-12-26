@@ -139,6 +139,10 @@ func funcLines(f *Func) []string {
 		if len(vs) > 0 {
 			head += " (long"
 			for _, v := range vs {
+				if f.Long[v][1] == NoMost {
+					head += fmt.Sprintf(" (%s %d)", pr.v(v), f.Long[v][0])
+					continue
+				}
 				head += fmt.Sprintf(" (%s %d %d)", pr.v(v), f.Long[v][0], f.Long[v][1])
 			}
 			head += ")"

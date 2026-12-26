@@ -10,8 +10,15 @@ package ir
 func (v *verifier) calleeOf(name string) *Func {
 	calleeMu.Lock()
 	defer calleeMu.Unlock()
-	return regOf(v.tg).callees[calleeKey{name, false}]
+	reg := regOf(v.tg)
+	if f := reg.text[name]; f != nil && !PlantTextsCalleesUnread {
+		return f
+	}
+	return reg.callees[calleeKey{name, false}]
 }
+
+// PlantTextsCalleesUnread has a program read back from its text say nothing of what a call's truth value implies (TestAGuardOfACallIsReadBack).
+var PlantTextsCalleesUnread bool
 
 // view is a function's definitions and renamings, for its guards' literals; nothing of it is checked.
 func view(v *verifier, g *Func) *verifier {

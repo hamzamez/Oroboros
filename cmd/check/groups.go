@@ -656,6 +656,11 @@ func (c *checker) compilerStep() result {
 						}
 						sort.Strings(names)
 						fmt.Printf("── ALREADY FAILED, the rest runs on: %s (%s)\n", strings.Join(names, ", "), g.name())
+						for _, n := range names[:min(len(names), 6)] {
+							if why := whyFailed(text, n); why != "" {
+								fmt.Println(why)
+							}
+						}
 					}
 					return
 				}

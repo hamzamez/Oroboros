@@ -300,6 +300,14 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				}
 			case OSet, OInsert, ORestrict:
 				union(s.Res[0], s.Args[0]) // a restriction is a view: one representation
+				// WHAT A MAP HOLDS IS AS ITS TYPE SAYS: a map's values are of one representation, the map's, so a table put in one takes it. Its width chosen by itself, a table of fives was bytes in a map of words
+				if s.Op == OInsert && len(s.Args) == 3 && isTable(s.Args[2]) && !PlantMapRowsApart {
+					if _, el, ok := core.MapTypes(unbuffer(f.Types[s.Args[0]])); ok {
+						who = "a map's value"
+						fixAt(s.Args[2], el, true)
+						fix(s.Args[2], el)
+					}
+				}
 			case OCall:
 				p := loweredInMessages(tg, tg.Prims.At(s.Name)) // and a message's number is a numeral
 				who = "what " + core.ShowName(s.Name) + " takes"
@@ -979,6 +987,9 @@ func holdings(tg *emit.Target, f *Func) []holding {
 	})
 	return out
 }
+
+// PlantMapRowsApart chooses the width of a table put in a map by itself, as before (TestATableInAMapIsAsTheMapHoldsIt).
+var PlantMapRowsApart bool
 
 // PlantRowsApart chooses a width for each row of a table of tables by itself, as before (TestATableOfTablesIsReadAtItsRowsWidth).
 var PlantRowsApart bool

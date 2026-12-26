@@ -50,6 +50,13 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	if _, ok := def(core.InsertName); !ok {
 		return 0, nil
 	}
+	if !PlantMapOfTablesUntold {
+		for _, ty := range f.Types {
+			if _, el, ok := core.MapTypes(unbuffer(ty)); ok && core.ArrayElem(el) != "" {
+				return 0, fmt.Errorf("a map whose values are tables is not built on %s (docs/decisions/not-built.md): keep the tables in a table, and in the map the place of each", tg.Name)
+			}
+		}
+	}
 	if split, err := splitTextMaps(tg, f); err != nil {
 		return 0, err
 	} else if split {
@@ -497,6 +504,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	f.facts = nil
 	return count, nil
 }
+
+// PlantMapOfTablesUntold lets a map of tables go on to a verifier's fault, as before (TestATableInAMapIsAsTheMapHoldsIt).
+var PlantMapOfTablesUntold bool
 
 // PlantMapGrowNone inserts with no growth: a map's table keeps the 16 slots it starts with, and a map holding more keys
 // answers wrongly (cmd/build's TestAMapsTableGrowsWithItsContents).

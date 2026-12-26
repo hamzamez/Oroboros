@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 )
@@ -187,5 +188,36 @@ func TestAShapeIsOneEntrys(t *testing.T) {
 	eval.PlantShapeAcrossEntries = false
 	if !got {
 		t.Errorf("PlantShapeAcrossEntries: tree_measure still calls no kept walk, so the rule is not seen")
+	}
+}
+
+// WHAT THE PROVER SAID OF AN OPERATION IS SAID AGAIN (arms-2026-12-26): a program that keeps a definition is staged twice, and what only the prover puts in a word was asked of it both times. THE PLANTED
+// FAULT asks again; the code is the same.
+func TestAFitIsAskedOnce(t *testing.T) {
+	const src = `
+fn step(t ∈ Array(0..999), k ∈ 1..50) (0..1000002) where len(t) <= 1000 { loop i = 0, s = 0 { i >= len(t) -> s; else -> again(i + 1, if t[i] > k { (s * 31 + k * t[i]) % 1000003 } else { (s + t[i]) % 1000003 }) } }
+export fn f(t ∈ Array(0..999), u ∈ Array(0..999), a ∈ 0..2^63-1, b ∈ 0..2^63-1, c ∈ 0..2^63-1, k ∈ 1..49) (Int) where len(t) <= 1000 && len(u) <= 1000 && a + b - c <= 1000 && a + b - c >= 0 {
+  a - c + 1 + b + step(t, k) + step(u, k) + step(t, k + 1)
+}
+`
+	asked := 0
+	ir.FitsAsked = func(tg *emit.Target, f *ir.Func) { asked++ }
+	defer func() { ir.FitsAsked = nil }()
+	ask := func() (int, string) {
+		asked = 0
+		n, back, code, err := factored(t, src)
+		if err != nil || n == 0 || back != 0 {
+			t.Fatalf("factored %d, fell back %d, %v", n, back, err)
+		}
+		return asked, code
+	}
+	n, code := ask()
+	if n == 0 {
+		t.Fatal("the prover is asked nothing")
+	}
+	ir.PlantAskedAgain = true
+	defer func() { ir.PlantAskedAgain = false }()
+	if m, again := ask(); m <= n || again != code {
+		t.Errorf("asked %d times, and %d with the fault; the same code: %v", n, m, again == code)
 	}
 }

@@ -1,7 +1,6 @@
 package gen
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir"
@@ -27,7 +26,7 @@ export fn tally(src ∈ Array(0..127)) (0..2^61) where 1 <= len(src) && len(src)
 		if err != nil {
 			t.Fatal(err)
 		}
-		return strings.Count(ll, "call i32 @HeapFree(")
+		return releasesIn(ll)
 	}
 	want := frees()
 	if want == 0 {

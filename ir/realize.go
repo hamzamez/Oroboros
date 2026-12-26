@@ -295,7 +295,7 @@ func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int
 			// are d's identity, placed after the program was decided, so inlined they give the decision no
 			// fact and cost it their statements in every decision after, round and kept definition; their Hoare triple,
 			// decided under their parameters' sets, is all a site needs (ADR 0113's kept definition, the double word's callee)
-			if s.Op == OCall && storageTerms[s.Name] && !PlantStorageInlined && !(PlantAllocatorInlined && loopFree[s.Name]) {
+			if s.Op == OCall && storageTerms[s.Name] && !isInstance(f.Name) && !PlantStorageInlined && !(PlantAllocatorInlined && loopFree[s.Name]) {
 				name, e := termCallee(tg, def)
 				if e != nil {
 					err = e
@@ -815,6 +815,12 @@ func lastDot(s string) int {
 // And `utf8_valid`, whose loop is no storage's: its claim is decided with the program's, and nothing after reads into it.
 var storageTerms = map[string]bool{"map-grow": true, "maps-grow": true, textsGrow: true, concatIn: true, "release-keys": true, releaseWords: true, releaseWordsLast: true, "release-text": true,
 	"release-word": true, "release-key": true, "share": true, "alloc-raw": true, "alloc": true, "release": true, "utf8-valid": true}
+
+// isInstance says name is a theory's instance, whose terms stay where they are used: it is built once a machine and read back in another process, so it calls nothing the program it is
+// read into has not defined; and it is built under the lock that termCallee takes.
+func isInstance(name string) bool {
+	return strings.HasPrefix(name, natPrefix) || strings.HasPrefix(name, doublePrefix)
+}
 
 // loopFree are those that were inlined, PlantAllocatorInlined's: it writes each where it is used, as before (TestAnAllocationIsACall).
 var loopFree = map[string]bool{"alloc-raw": true, "alloc": true, "release": true, "utf8-valid": true}

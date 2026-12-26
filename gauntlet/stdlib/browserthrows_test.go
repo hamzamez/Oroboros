@@ -255,7 +255,7 @@ type pageAnswers struct {
 
 // inChrome opens an address in a Chrome of its own, with no window, a drawing engine in software and a camera that is none, until over says so.
 func inChrome(t *testing.T, address string, over func() bool) {
-	cmd := exec.Command(chromePath(), "--headless=new", "--no-first-run", "--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+	cmd := exec.Command(chromePath(), "--headless=new", "--disable-component-update", "--disable-background-networking", "--no-first-run", "--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
 		"--autoplay-policy=no-user-gesture-required", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"), address)
 	end, err := startCapped(cmd, 3<<30)
 	if err != nil {

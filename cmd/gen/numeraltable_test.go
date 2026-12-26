@@ -29,7 +29,7 @@ func TestATableOfNumerals(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return strings.Count(ll, "num_free") + strings.Count(ll, "call i32 @HeapFree(") // the term is a function of the module where it is called often
+		return strings.Count(ll, "num_free") + releasesIn(ll) // the term is a function of the module where it is called often
 	}
 	all := frees()
 	for _, p := range []struct {

@@ -321,6 +321,7 @@ func (p *Program) keepDefs(ks map[string]keptDef, order []string, sigs []*core.S
 		}
 		if err == nil {
 			ir.HoldNodes(f, p.proven)
+			ir.SayAgain(p.Target, f, p.said, p.folded)
 		}
 		if err == nil {
 			name := f.Name

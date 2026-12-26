@@ -376,7 +376,7 @@ func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (m
 	legs := map[string]*ir.Legality{}
 	callsOf := map[string][]ir.BlockCall{}
 	in, out := map[int]bool{}, map[int]bool{}
-	p.folded = map[int]bool{}
+	p.folded, p.said = map[int]bool{}, ir.Said{}
 	p.counters = map[string][2]int{}
 	p.record = true
 	for _, qn := range entries {
@@ -445,6 +445,7 @@ func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (m
 		legs[q] = leg
 		callsOf[q] = ir.BlockCalls(p.Target, marked)
 		ir.OpNodes(p.Target, marked, in, out)
+		p.said.Read(p.Target, l.Func())
 	}
 	p.record = false
 	p.proven = map[int]bool{}
@@ -526,6 +527,7 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 		p.factored = false
 		if err == nil {
 			ir.HoldNodes(f, p.proven)
+			ir.SayAgain(p.Target, f, p.said, p.folded)
 		}
 		var g *ir.Func
 		var leg, first *ir.Legality

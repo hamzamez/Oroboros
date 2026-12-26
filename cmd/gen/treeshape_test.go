@@ -43,7 +43,7 @@ func TestTheTreesScanIsOneSwitch(t *testing.T) {
 		at := strings.Index(text, `@"`+m[1]+`"(`)
 		body := text[at:]
 		body = body[:strings.Index(body, "\n}\n")]
-		return strings.Count(body, `call i64 @"lang.release~`)
+		return releasesIn(body)
 	}
 	text := gen()
 	if predicate.MatchString(text) {

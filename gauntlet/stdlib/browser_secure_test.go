@@ -65,7 +65,7 @@ document.getElementById("r").textContent = "ZZ" + (isSecureContext ? "S" : "P") 
 	}))
 	defer srv.Close()
 	ask := func(url, context string) string {
-		cmd := exec.Command(chromePath(), "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"),
+		cmd := exec.Command(chromePath(), "--headless=new", "--disable-component-update", "--disable-background-networking", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(t.TempDir(), "profile"),
 			"--host-resolver-rules=MAP plain.test 127.0.0.1", "--dump-dom", url)
 		timer := time.AfterFunc(60*time.Second, func() { _ = cmd.Process.Kill() })
 		b, _ := cmd.Output()

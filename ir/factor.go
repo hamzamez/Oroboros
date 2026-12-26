@@ -280,6 +280,91 @@ func OpNodes(tg *emit.Target, f *Func, in, out map[int]bool) {
 	})
 }
 
+// WHAT THE PROVER SAID OF AN OPERATION IS SAID AGAIN (arms-2026-12-26). An operation that only the prover puts in a word was asked of it in the program inlined and again in the program staged
+// again, 4.5 seconds each in a program over files. It says a word and not the hull of what the instances were proven to be: an instance that was a constant is no operation of the program, so no
+// hull has it, and it is known of one only that it is in the signed word, and whether it is below 0 (Below).
+
+// Said is, by application, what the prover was asked of its instances.
+type Said map[int]said
+
+type said struct {
+	asked bool // of one instance
+	wide  bool // one instance is not in the signed word
+	past  bool // or not below 2^64
+	below bool // or may be below 0
+}
+
+// Read adds what the prover was asked of the operations of f, decided.
+func (a Said) Read(tg *emit.Target, f *Func) {
+	var fs []fact
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if !countedOp(s) || s.Node == 0 {
+				continue
+			}
+			if fs == nil {
+				if fs = f.facts; len(fs) != f.NV() {
+					fs = analyse(tg, f)
+				}
+			}
+			x, v := a[s.Node], fs[s.Res[0]].v
+			x.asked = x.asked || s.Lemma
+			x.wide = x.wide || !v.bot && !v.within(ei(tg.Word.Lo), ei(tg.Word.Hi))
+			x.past = x.past || !v.bot && (v.phi || u64Max.lt(v.hi))
+			x.below = x.below || !v.bot && (v.nlo || v.lo.sign() < 0)
+			a[s.Node] = x
+		}
+	})
+}
+
+// Below says an instance of application n was a constant below 0.
+func (a Said) Below(n int) {
+	if PlantBelowUnsaid {
+		return
+	}
+	x := a[n]
+	x.below = true
+	a[n] = x
+}
+
+// PlantBelowUnsaid forgets that an instance was a constant below 0 (TestAnInstanceBelowZeroIsInNoUnsignedWord).
+var PlantBelowUnsaid bool
+
+// SayAgain says of each operation of f, staged again, the word that every instance of its application was proven to be in, where the prover was asked: the signed one, or the unsigned. Of one of
+// folded nothing: an instance of it was a constant no word holds. It is how many.
+func SayAgain(tg *emit.Target, f *Func, a Said, folded map[int]bool) (n int) {
+	if PlantAskedAgain {
+		return 0
+	}
+	signed := rangeText(iv{lo: ei(tg.Word.Lo), hi: ei(tg.Word.Hi)})
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if !countedOp(s) || s.Node == 0 || s.Lemma || s.Mode == MTrap || !a[s.Node].asked {
+				continue
+			}
+			switch {
+			case folded[s.Node]:
+				continue
+			case !a[s.Node].wide && a[s.Node].below:
+				s.Lemma, s.Type = true, signed
+			case !a[s.Node].wide:
+				s.Lemma, s.Type = true, rangeText(iv{hi: ei(tg.Word.Hi)})
+			case tg.Word.Unsigned && !a[s.Node].past && !a[s.Node].below:
+				s.Lemma, s.Type = true, rangeText(iv{hi: u64Max})
+			default:
+				continue
+			}
+			n++
+		}
+	})
+	return n
+}
+
+// PlantAskedAgain asks the prover again of the program staged again, a measure's: the answers are the same (TestAFitIsAskedOnce).
+var PlantAskedAgain bool
+
 // HoldNodes marks proven each operation of f that is an instance of an application of proven: the program staged again computes
 // what it computed inlined (factor-research §2), where every instance of it was proven inside the signed word.
 func HoldNodes(f *Func, proven map[int]bool) {

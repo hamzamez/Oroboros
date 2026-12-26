@@ -80,6 +80,7 @@ type Program struct {
 	// folded are the applications some instance of which staging folded, and proven those whose every instance staged is an
 	// operation the decision proved inside the signed word, decided inlined (factor.go)
 	folded, proven map[int]bool
+	said           ir.Said // what the prover was asked of them there, said again of the program staged again
 	// cbKept are the functions the host keeps that are kept already, by their name, λ and slots (slots.go's kept)
 	cbKept map[string]bool
 	// counters are the slots' and callbacks' counters each entry's first staging began with, its others' (factor.go): its places

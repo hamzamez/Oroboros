@@ -120,10 +120,9 @@ func TestWindowsHasTables(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"call ptr @HeapAlloc(",              // the allocator's term (ADR 0092), inlined: the heap's, one allocator (ADR 0244)
-		"i64 %v0, 4",                        // n·w, proven inside the word by the term's guard
-		"getelementptr inbounds i8, ptr %",  // the elements, past the length header
-		"getelementptr inbounds i32, ptr %", // each four bytes, i*i being in 0..998001
+		"call ptr @term.lang.allocate_raw(i64 %v0, i64 4)", // the allocator's term (ADR 0092), a function of the module (arms-2026-12-26): of n elements of four bytes
+		"getelementptr inbounds i8, ptr %",                 // the elements, past the length header
+		"getelementptr inbounds i32, ptr %",                // each four bytes, i*i being in 0..998001
 	} {
 		if !strings.Contains(code, want) {
 			t.Errorf("wanted %q in:\n%s", want, code)

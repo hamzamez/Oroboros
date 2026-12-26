@@ -65,7 +65,7 @@ func TestATableOfStringsOwnsItsWords(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return strings.Count(ll, "call i32 @HeapFree(")
+		return releasesIn(ll)
 	}
 	owns := frees()
 	ir.PlantStrElemsEscape = true

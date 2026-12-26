@@ -369,6 +369,7 @@ func allocatorCall(s *Stmt) string {
 	if i := strings.IndexByte(name, '~'); i >= 0 {
 		name = name[:i]
 	}
+	name = strings.ReplaceAll(strings.TrimPrefix(name, termPrefix), "_", "-")
 	switch {
 	case name == "lang.allocate", name == "lang.allocate-raw", strings.HasSuffix(name, "HeapAlloc"), strings.HasSuffix(name, "VirtualAlloc"):
 		return "alloc"

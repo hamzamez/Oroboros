@@ -16,7 +16,7 @@ func TestATextMadeIsReleased(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%v\n%s", err, src)
 		}
-		return strings.Count(ll, "call ptr @HeapAlloc("), strings.Count(ll, "call i32 @HeapFree(")
+		return makingsIn(ll), releasesIn(ll)
 	}
 	for _, c := range []struct {
 		what, src string
@@ -63,7 +63,7 @@ func TestATextBuiltInALoopIsReleased(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%v\n%s", err, src)
 		}
-		return strings.Count(ll, "call i32 @HeapFree(")
+		return releasesIn(ll)
 	}
 	const read = "; len(utf8_encode(t)) }\n"
 	for what, src := range map[string]string{

@@ -83,7 +83,7 @@ func TestTheEvaluatorsBuffersAreReleased(t *testing.T) {
 		}
 		n := 0
 		for _, u := range us {
-			n += strings.Count(u.Code, "@HeapFree") + strings.Count(u.Code, "@VirtualFree")
+			n += strings.Count(u.Code, "@HeapFree(") + strings.Count(u.Code, "@term.lang.release(")
 		}
 		return n
 	}

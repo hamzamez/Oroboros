@@ -361,7 +361,7 @@ func TestASortIsTwoBuffers(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return strings.Count(out, "@\"lang.allocate")
+		return makingsIn(out)
 	}
 	two := tables()
 	ir.PlantGhostsAfterStorage, ir.PlantCounterGhostKept = true, true // the counters' erasure takes them sooner still

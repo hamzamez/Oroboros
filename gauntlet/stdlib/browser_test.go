@@ -520,7 +520,7 @@ func inBrowser(t *testing.T, pg *webidl.Page) {
 		if err := os.WriteFile(page, []byte(html), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		cmd := exec.Command(chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(dir, "profile"),
+		cmd := exec.Command(chrome, "--headless=new", "--disable-component-update", "--disable-background-networking", "--disable-gpu", "--no-first-run", "--user-data-dir="+filepath.Join(dir, "profile"),
 			"--dump-dom", "file:///"+filepath.ToSlash(page))
 		timer := time.AfterFunc(60*time.Second, func() { _ = cmd.Process.Kill() })
 		b, _ := cmd.Output()

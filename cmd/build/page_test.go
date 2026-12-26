@@ -52,10 +52,11 @@ func inChrome(t *testing.T, name, script string, handle map[string]http.HandlerF
 	return chromeOf(t, chrome, dir, srv.URL+"/", "--virtual-time-budget=5000")
 }
 
+// It downloads nothing: each run on a new profile fetched Chrome's components, 9 MB, and left them, 3.5 GB in two days (2026-12-26).
 // chromeOf is a page as Chrome leaves it, headless, its profile in dir. Where Chrome ends well and a child of its holds the output a little longer, the page is whole.
 func chromeOf(t *testing.T, chrome, dir, url string, flags ...string) string {
 	t.Helper()
-	args := append([]string{"--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir=" + filepath.Join(dir, "profile")}, flags...)
+	args := append([]string{"--headless=new", "--disable-component-update", "--disable-background-networking", "--disable-gpu", "--no-first-run", "--user-data-dir=" + filepath.Join(dir, "profile")}, flags...)
 	b, err := program(chrome, append(args, "--dump-dom", url)...).Output()
 	if err != nil && !errors.Is(err, exec.ErrWaitDelay) { // Chrome itself hung and was killed, once in the runs of a full check: asked once more, in a profile of its own
 		t.Logf("Chrome is asked again: %v", err)

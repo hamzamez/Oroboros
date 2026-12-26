@@ -1244,6 +1244,8 @@ func (e *ev) prim(name string, as []Val) Val {
 		// AN INSTANCE FOLDED is one whose value is known: inside the signed word, as good as one proven there (factor.go)
 		if l, ok := v.(lit); e.prog.record && e.node != 0 && !(ok && l.t.Kind == core.KInt) {
 			e.prog.folded[e.node] = true
+		} else if ok && e.prog.record && e.node != 0 && l.t.Int < 0 {
+			e.prog.said.Below(e.node)
 		}
 		return v
 	}

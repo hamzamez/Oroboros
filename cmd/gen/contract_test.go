@@ -35,7 +35,7 @@ func TestAValueGivenAndKeptIsCopied(t *testing.T) {
 			t.Fatalf("%v\n%s", err, src)
 		}
 		body := ll[strings.Index(ll, "f(i64"):]
-		return strings.Count(ll, "call i32 @HeapFree("), strings.Count(body, "@\"nat.copy\"") + strings.Count(body, "@nat.copy(")
+		return releasesIn(ll), strings.Count(body, "@\"nat.copy\"") + strings.Count(body, "@nat.copy(")
 	}
 	f := func(body string) string { return "export fn f(n ∈ 0..1000, k ∈ 1..9) (Int) { " + body + " }" }
 	for what, src := range map[string]string{

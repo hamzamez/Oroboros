@@ -2,6 +2,7 @@ package gen
 
 import (
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -59,7 +60,9 @@ export fn f(n ∈ 1..1000, k ∈ 0..999) (0..8000) {
   a[k mod n] + b[(k + 1) mod n] + c[(k + 2) mod n] mod 1000 + d[(k + 3) mod n]
 }
 `
-	defines := func(ll, fn string) int { return strings.Count(ll, "@"+fn+"(") - strings.Count(ll, "call ptr @"+fn+"(") - strings.Count(ll, "call i1 @"+fn+"(") }
+	defines := func(ll, fn string) int {
+		return strings.Count(ll, "@"+fn+"(") - strings.Count(ll, "call ptr @"+fn+"(") - strings.Count(ll, "call i1 @"+fn+"(")
+	}
 	ll, err := genWin(t, src)
 	if err != nil {
 		t.Fatal(err)
@@ -81,4 +84,16 @@ export fn f(n ∈ 1..1000, k ∈ 0..999) (0..8000) {
 	if strings.Contains(inl, "@term.lang.") || 2*len(inl) < 3*len(ll) {
 		t.Errorf("written where they are used: %d bytes against %d", len(inl), len(ll))
 	}
+}
+
+var allocatorsOwn = regexp.MustCompile(`(?ms)^define [^\n]*@term\.lang\.(allocate|allocate_raw|release)\(.*?^}`)
+var makingsRead = regexp.MustCompile(`call ptr @(HeapAlloc|term\.lang\.allocate|term\.lang\.allocate_raw)\(`)
+var releasesRead = regexp.MustCompile(`call \w+ @(HeapFree|term\.lang\.release)\(`)
+
+// makingsIn and releasesIn are the places a windows module makes a table at and gives one back at: a call of the host's, or of the target's term, whose own body is not one.
+func makingsIn(ll string) int {
+	return len(makingsRead.FindAllString(allocatorsOwn.ReplaceAllString(ll, ""), -1))
+}
+func releasesIn(ll string) int {
+	return len(releasesRead.FindAllString(allocatorsOwn.ReplaceAllString(ll, ""), -1))
 }

@@ -20,11 +20,13 @@ import (
 // π's source, its earlier name, and theirs, which is all the analysis walks upward by; the differences someone asks of two of them; what hosts write in the buffers; and the facts, the zone, the held
 // and the lent, as the memo's.
 //
-// WHAT IS OUTSIDE THE KEY IS NOT READ, OR THE EVALUATION IS NOT KEPT. Two procedures look past the body, at the regions it stands in: `until`, which asks how far out something learned holds, and
-// guardsOf, which reads the guards above. An evaluation where one of them did is marked (looksOut), as are those it stands in up to the region looked at, and is of its own analysis alone. One that
-// looked and found nothing is kept: a guard only narrows, so what is true without it is true.
+// WHAT IS OUTSIDE THE KEY IS NOT READ, OR THE EVALUATION IS NOT KEPT: one that read a guard above the body (guardsOf), or a step through the arms of an `if` outside, is marked (looksOut), as are those it stands in up to the region
+// looked at, and is of its own analysis alone. No guard of the corpus read by a step stands outside its body: it names the loop's own variables (edits-2026-12-26).
 //
-// A record holds what the body's evaluation wrote, and what it changed of the held and the lent (of the zone nothing that stays: a difference it learned of outside is of a body that looked out); it is said in the new names by position, the texts being one. Those not asked for or made
+// WHAT A BODY LEARNED of a value from outside, `n < 10` assumed at its head, changes nothing inside that the record does not say, and is learned again where the body now stands (sayAgain), which asks how far out it holds there. Until
+// 2026-12-26 an evaluation that learned anything was not kept: the outer loops, half the bodies of a program of 300 lines.
+//
+// A record holds what the body's evaluation wrote, and what it changed of the held and the lent; it is said in the new names by position, the texts being one. Those not asked for or made
 // in an analysis are let go in the next.
 
 // PlantBodiesForgotten evaluates each body again in each analysis, as before (TestACarriedBodyIsTheOneEvaluated).
@@ -33,8 +35,8 @@ var PlantBodiesForgotten bool
 // PlantCarriedTextUnread leaves the body's text out of the key (TestACarriedBodyIsOfItsText).
 var PlantCarriedTextUnread bool
 
-// PlantCarriedLooksOut keeps an evaluation that read what is outside its key (TestACarriedBodyLooksAtNothingElse).
-var PlantCarriedLooksOut bool
+// PlantCarriedUnsaid has a body carried say nothing of what it learned outside it (TestACarriedBodyLearnsAgain).
+var PlantCarriedUnsaid bool
 
 // CarriedAsked, when a test sets it, is told whether each body not in the analysis's own table was in the one carried.
 var CarriedAsked func(hit bool)
@@ -61,6 +63,15 @@ type carriedBody struct {
 	halts []haltRec
 	held  []heldDelta
 	lent  []lentDelta
+	said  []saidNo
+}
+
+// saidNo is a learned by position.
+type saidNo struct {
+	diff, had bool
+	v, x, y   int32
+	was, is   factNo
+	old, now  iv
 }
 
 // carriedExit is an exitFacts by position.
@@ -492,6 +503,13 @@ func (a *intervals) keepBody(info *bodyInfo, t *bodyText, rec *bodyRecord, held0
 			}
 		}
 	}
+	for _, l := range rec.said {
+		if l.diff {
+			c.said = append(c.said, saidNo{diff: true, had: l.had, x: no(l.k[0]), y: no(l.k[1]), old: l.old, now: l.x})
+		} else {
+			c.said = append(c.said, saidNo{v: no(l.v), was: a.numbered.number(l.was), is: a.numbered.number(l.is)})
+		}
+	}
 	if !named {
 		return nil
 	}
@@ -555,4 +573,16 @@ func (a *intervals) apply(c *carriedBody, info *bodyInfo, t *bodyText, lc *exitF
 		}
 		a.lentOut[at(d.v)] = append([]fact(nil), d.fs...)
 	}
+	if PlantCarriedUnsaid {
+		return
+	}
+	ls := make([]learned, len(c.said))
+	for i, l := range c.said {
+		if l.diff {
+			ls[i] = learned{diff: true, had: l.had, k: [2]V{at(l.x), at(l.y)}, old: l.old, x: l.now}
+		} else {
+			ls[i] = learned{v: at(l.v), was: a.numbered.at[l.was], is: a.numbered.at[l.is]}
+		}
+	}
+	a.sayAgain(ls)
 }

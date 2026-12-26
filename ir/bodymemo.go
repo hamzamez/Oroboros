@@ -517,14 +517,14 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	}
 	outer, said := a.left, a.said
 	a.left, a.said = nowhere, nil
+	a.evals = append(a.evals, body)
 	if found != nil {
 		a.apply(found, info, text, lc)
 	} else {
 		BodiesMade.Inc()
-		a.evals = append(a.evals, body)
 		a.region(body)
-		a.evals = a.evals[:len(a.evals)-1]
 	}
+	a.evals = a.evals[:len(a.evals)-1]
 	left := a.left
 	a.left = min(outer, left)
 	out := slices.DeleteFunc(a.said, func(l learned) bool { return l.at >= a.depthOf(body) })
@@ -555,7 +555,7 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	case !keep:
 	case found != nil:
 		a.carried.is[ck] = found
-	case left >= a.depthOf(body) || PlantCarriedLooksOut:
+	case left >= a.depthOf(body):
 		if c := a.keepBody(info, text, rec, held0, lent0); c != nil {
 			a.carried.is[ck] = c
 		}

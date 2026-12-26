@@ -874,6 +874,15 @@ func termCallee(tg *emit.Target, def string) (string, error) {
 	calleeMu.Unlock()
 	ck, stored := instanceCacheKey(tg, "termfn", def, "", "")
 	f, leg, err := cachedBuild(ck, stored, tg.OwnLibs, func(rec *depRec) (*Func, *Legality, error) { return buildTermCallee(tg, def, name, rec) })
+	if err == nil && !PlantTermCalledUnbuilt { // THE TERMS IT CALLS: read back from the disk it names them, and another process built them
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; err == nil && s.Op == OCall && s.Name != name && strings.HasPrefix(s.Name, termPrefix) {
+					_, err = termCallee(tg, strings.TrimPrefix(s.Name, termPrefix))
+				}
+			}
+		})
+	}
 	calleeMu.Lock()
 	defer calleeMu.Unlock()
 	if err != nil {
@@ -911,6 +920,9 @@ func buildTermCallee(tg *emit.Target, def, name string, rec *depRec) (*Func, *Le
 	}
 	return f, leg, nil
 }
+
+// PlantTermCalledUnbuilt leaves the terms a term calls to be built by whoever built it, which another process did (cmd/build's TestATermReadBackBringsItsOwn).
+var PlantTermCalledUnbuilt bool
 
 // storageOfDef is the storage operation whose realization def is.
 func storageOfDef(tg *emit.Target, def string) string {

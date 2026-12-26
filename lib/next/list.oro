@@ -1,0 +1,75 @@
+// list: THINGS ONE AFTER ANOTHER, AND ALWAYS ROOM FOR ONE MORE, where how many there will be is not known before.
+//
+//   use next/list
+//   list.with("", fn(names) {           a list of texts; "" is any text, and stands where nothing is yet
+//       names.push(s)                   s behind the others
+//       names.at(k)                     the k-th, from 0, where k < names.size()
+//       names.set(k, s)                 s in its place, where k < names.size()
+//       names.pop()                     the last, which is then no more in it, where names.size() > 0
+//       names.cut(n)                    the first n are kept, where n <= names.size()
+//       names.all()                     a table of them, for whoever wants one
+//   })
+//
+// A loop that uses a list says `names.ok()` in its invariant. What is asked of a place that is not there is refused by the compiler.
+//
+// WHAT IT IS. A finite sequence of things of one set, any sequence: the free monoid over the set, with the empty one its unit. It is held as a table and a count,
+// (t, n) with n <= len(t), and what it is is t[0] … t[n - 1] and nothing else: what stands behind is nobody's, and no function here answers it. So the
+// laws are said of the elements, and never of the table: `push` puts x at n and leaves the others, `pop` takes away what the last `push` put, `cut(n)` leaves the first n.
+//
+// HOW IT GROWS. A full table is exchanged for one of twice the length and sixteen more, and what is there is copied. So n pushes copy fewer than 2 n things
+// in all, however they come: a push is of constant time over many, though one of them may copy everything (Tarjan 1985). A list never gives room back while it is.
+//
+// A table whose length is known before, or that can be counted first, is better made at once: `array { … }`. This is for what is not known until it has come.
+//
+// More than 2^30 things end the program, as a table does that finds no memory.
+
+// ---- of numbers, lent as a table and a count: what is proven, once -----------
+
+// x behind the others.
+pub fn push(t ∈ Array(Int) inout, n ∈ Nat inout, x ∈ Int) ()
+    where n <= len(t)
+    ensure n' == n + 1 && n' <= len(t') && (len(t) <= 2^30 + 16 ⇒ len(t') <= 2^30 + 16) && t'[n] == x && (∀ k ∈ 0..n - 1 : t'[k] == t[k])
+{ put(t, n, x, 0) }
+
+// The last of them, which is then no more there.
+pub fn pop(t ∈ Array(Int), n ∈ Nat inout) (x ∈ Int)
+    where 0 < n && n <= len(t)
+    ensure n' == n - 1 && x == t[n - 1]
+{ n := n - 1; t[n] }
+
+// A table of them alone.
+pub fn all(t ∈ Array(Int), n ∈ Nat) (r ∈ Array(Int))
+    where n <= len(t)
+    ensure len(r) == n && (∀ k ∈ 0..n - 1 : r[k] == t[k])
+{ alloc(array { t[k] : k ∈ 0..n - 1 }) }
+
+// ---- of things of any set, for as long as use_it runs ------------------------
+
+// e is any thing of the set.
+pub fn with(e, use_it) {
+    var t := array { e : _ ∈ 0..15 }
+    var n := 0
+    use_it(record {
+        push : fn(x) { put(t, n, x, e) },
+        at : fn(k) { t[one(k, n)] },
+        set : fn(k, x) { t[one(k, n)] := x },
+        pop : fn() { n := one(n - 1, n); t[n] },
+        cut : fn(k) { n := upto(k, n) },
+        size : fn() { n },
+        all : fn() { alloc(array { t[k] : k ∈ 0..n - 1 }) },
+        ok : fn() { 0 <= n && n <= len(t) && len(t) <= 2^30 + 16 }
+    })
+}
+
+fn put(t inout, n inout, x, e) {
+    if n >= len(t) {
+        if n > 2^29 { abandon("a list of more than 2^30 things") } else { () }
+        t := array { if i < n { t[i] } else { e } : i ∈ 0..2 * n + 15 }
+    } else { () }
+    t[n] := x
+    n := n + 1
+}
+
+// k, one of the n places there are, and k, how many are kept of n
+fn one(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k < n ensure r == k { k }
+fn upto(k ∈ Nat, n ∈ Nat) (r ∈ Nat) where k <= n ensure r == k { k }

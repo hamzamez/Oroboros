@@ -260,7 +260,7 @@ func TestTheConsoleIsLines(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	if len(wrong("go", changedLibrary(t, "console.oro", "if last && n == 0", "if last"))) == 0 {
+	if len(wrong("go", changedLibrary(t, "console.oro", "if last && b.size() == 0", "if last"))) == 0 {
 		t.Error("a last line without an end that is lost is not seen")
 	}
 }

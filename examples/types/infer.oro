@@ -1,0 +1,209 @@
+// infer: WHAT TYPE A PROGRAM HAS, AND WHICH PROGRAM HAS A TYPE, by one set of rules.
+//
+//   f => x => f (f x)                   (a -> a) -> a -> a
+//   x => x x                            has no type
+//   ? (b -> c) -> (a -> b) -> a -> c    a => b => c => a (b c)
+//   ? a -> b                            none found in 2000000 steps
+//
+// A LINE is a program of functions, `x => …`, calls, `f x`, and numbers; or a question, `?` and a type, where a letter is a type nothing is known of.
+//
+// THE THREE RULES OF `of` are the whole of what is said about types: a name has the type it was given where it was bound, a function goes from its name's type
+// to its body's, and a call is of a function whose first type is its argument's (Curry; Hindley 1969). No rule says how a type is found. Asked with the program
+// they answer its type, the most general there is, since what makes two things one there is the most general. Asked with the type they answer a program, and
+// so a proof of the formula the type is (Howard 1969).
+//
+// HOW DEEP THEY MAY GO is the first thing of `of`, 's('s(…)), one less at each rule. A program is as deep as it is, and there it is left open. A program that is
+// looked for may be of any depth, and looked for without it the first call of a call of a call would be gone into for ever, and what stands beside it never tried. So it is
+// asked for a program of depth 1, then 2, and so on: each is a question that ends, and the first answer is of the least depth. For `a -> b` there is none of any
+// depth, which no number of questions says, and so the steps are counted.
+//
+// WHY NOT `next/rules`, which always ends: a type is a thing with parts, and there is no end of them.
+use grammar
+use io
+use next/list
+use next/prolog (prolog)
+use result
+
+typing = prolog {
+    of('s(_), g, 'name(x), t) if at(x, g, t)
+    of('s(n), g, 'fn(x, e), 'to(a, b)) if of(n, ['is(x, a) | g], e, b)
+    of('s(n), g, 'call(f, e), b) if of(n, g, f, 'to(a, b)), of(n, g, e, a)
+    of(_, _, 'number(_), 'int)
+
+    at(x, ['is(x, t) | _], t)
+    at(x, [_ | g], t) if at(x, g, t)
+
+    // a type of which nothing is known, by its letter
+    letter('like(_))
+}
+STEPS = 2000000
+
+lines = array {
+    "x => x", "f => x => f (f x)", "f => g => x => f (g x)", "f => g => x => f x (g x)", "x => y => x", "(f => f 1) (x => x)",
+    "x => x x", "f => (x => f (x x)) (x => f (x x))", "1 2", "x => y", "x => (x", "f => x => y => z => f (f (f x y) z) (f y (f z x))",
+    "? a -> a", "? (b -> c) -> (a -> b) -> a -> c", "? (a -> b -> c) -> (a -> b) -> a -> c", "? ((a -> b) -> c) -> b -> c", "? a -> b", "? a -> -> b"
+}
+
+text = grammar.peg {
+    skip <- [ \n]*
+    rule line <- "?" type / term
+    rule term "a program" <- function / calls
+    rule function <- bound "=>" term
+    rule calls <- one given*
+    rule given <- one
+    rule one "a program" <- name / number / "(" term ")"
+    token bound "a name" <- [a-z]+
+    token name "a name" <- [a-z]+
+    token number "a number" <- [0-9]+
+    operators type "a type" <- letter / "(" type ")" { right to "->" }
+    token letter "a letter" <- [a-z]
+}
+// the rules by their numbers, from 2 as they are written
+function = 4
+given = 6
+bound = 8
+name = 9
+number = 10
+to = 12
+letter = 13
+
+// What a line says, as what is done with a stack: a name puts itself there, and a function, a call and an arrow take off what they are of. Each is its rule and a number,
+// a name's being which binding it is of, counted as they are written; or a name that is bound nowhere.
+ONE = 2^20
+fn steps(src ∈ Array(0..255), ne ∈ Nat, ev ∈ Array(Int)) (result.Result(Array(Int), String)) where len(src) < 2^10 && ne <= 2^16 && 2 * ne <= len(ev) {
+    code = fn(i) { if 0 <= i && i < len(src) && src[i] < 128 { src[i] } else { 63 } }
+    list.with(0, fn(out) {
+        // the bindings around this place, the innermost last
+        list.with(record { a : 0, b : 0, n : 0 }, fn(scope) {
+            (bad, end) = loop k = 0, a = 0, n = 0 invariant out.ok() && scope.ok() && 0 <= k && k <= ne && 0 <= n && n <= k {
+                k >= ne -> (0 - 1, 0)
+                ev[2 * k] % 2 == 0 -> again(k + 1, ev[2 * k + 1], n)
+                else -> {
+                    r = ev[2 * k] / 2
+                    b = ev[2 * k + 1]
+                    same = fn(s) { s.b - s.a == b - a && (loop q = 0 { q >= b - a -> true; code(s.a + q) != code(a + q) -> false; else -> again(q + 1) }) }
+                    i = if r != name { 0 } else { loop i = scope.size() invariant scope.ok() && 0 <= i && i <= scope.size() { i < 1 -> 0 - 1; same(scope.at(i - 1)) -> scope.at(i - 1).n; else -> again(i - 1) } }
+                    if i < 0 { (a, b) } else {
+                        if r == bound { scope.push(record { a : a, b : b, n : n }) } else { () }
+                        case {
+                            r == name -> out.push(name * ONE + i mod ONE)
+                            r == letter -> out.push(letter * ONE + code(a))
+                            r == number || r == given || r == to -> out.push(r * ONE)
+                            r == function && scope.size() > 0 -> out.push(function * ONE + scope.pop().n mod ONE)
+                            else -> ()
+                        }
+                        again(k + 1, a, if r == bound { n + 1 } else { n })
+                    }
+                }
+            }
+            if bad < 0 { result.'ok(out.all()) } else {
+                result.'err(loop i = bad, s = "" { i >= end || i < 0 || i >= len(src) -> s; else -> again(i + 1, s ++ ascii(array { code(i) }, 0, 1)) })
+            }
+        })
+    })
+}
+
+fn answer(line ∈ String) (String) {
+    src = utf8_encode(line)
+    if len(src) >= 2^10 { "a line of more than a thousand letters" } else {
+        (ok, ne, ev) = grammar.parse(text, src)
+        if ok == 0 || ne > 2^16 || 2 * ne > len(ev) { grammar.wrong(text, src) } else {
+            case steps(src, ne, ev) {
+                result.'err(name) -> name ++ " is bound nowhere"
+                result.'ok(todo) -> found(todo, len(src) > 0 && src[0] == 63)
+            }
+        }
+    }
+}
+
+// A type or a program as it is written, its unknowns by letters in the order they are met. `tree` has each thing before its parts.
+fn show(tree ∈ Array(Int)) (String) {
+    arrow = prolog.name_word(prolog.called(typing, "to"), 2)
+    fns = prolog.name_word(prolog.called(typing, "fn"), 2)
+    call = prolog.name_word(prolog.called(typing, "call"), 2)
+    named = prolog.name_word(prolog.called(typing, "name"), 1)
+    int = prolog.name_word(prolog.called(typing, "int"), 0)
+    var met := array { 0 : _ ∈ 0..25 }
+    // what comes after what is written: ALL a thing, FIRST one before an arrow or called, GIVEN one that a function is given, or a mark
+    ALL = 0
+    FIRST = 1
+    GIVEN = 2
+    CLOSE = 3
+    list.with(0, fn(todo) {
+        todo.push(ALL)
+        loop i = 0, s = "", n = 0, k = 0 invariant todo.ok() && 0 <= i && 0 <= n && n <= 26 && 0 <= k {
+            todo.size() == 0 || k > 100000 -> s
+            else -> {
+                t = todo.pop()
+                x = if i < len(tree) { tree[i] } else { 0 }
+                closed = t == FIRST && (x == arrow || x == fns) || t == GIVEN && (x == arrow || x == fns || x == call)
+                case {
+                    t >= CLOSE -> again(i, s ++ (case { t == CLOSE -> ")"; t == 4 -> " -> "; t == 5 -> " => "; else -> " " }), n, k + 1)
+                    closed -> { todo.push(CLOSE); todo.push(ALL); again(i, s ++ "(", n, k + 1) }
+                    x == arrow || x == fns || x == call -> {
+                        todo.push(if x == call { GIVEN } else { ALL })
+                        todo.push(if x == arrow { 4 } else if x == fns { 5 } else { 6 })
+                        todo.push(if x == fns { ALL } else { FIRST })
+                        again(i + 1, s, n, k + 1)
+                    }
+                    x == named -> { todo.push(ALL); again(i + 1, s, n, k + 1) }
+                    x < 0 -> again(i + 1, s ++ (if x == int { "int" } else { "?" }), n, k + 1)
+                    else -> {
+                        c = loop c = 0 { c >= n || c >= 26 -> c; met[c] == x -> c; else -> again(c + 1) }
+                        if c == n && n < 26 { met[n] := x } else { () }
+                        again(i + 1, s ++ (if c < 26 { ascii(array { 97 + c }, 0, 1) } else { "?" }), if c == n && n < 26 { n + 1 } else { n }, k + 1)
+                    }
+                }
+            }
+        }
+    })
+}
+
+fn found(todo ∈ Array(Int), asked ∈ Bool) (String) {
+    of = prolog.called(typing, "of")
+    s = prolog.called(typing, "s")
+    names = prolog.called(typing, "name")
+    fns = prolog.called(typing, "fn")
+    calls = prolog.called(typing, "call")
+    numbers = prolog.called(typing, "number")
+    tos = prolog.called(typing, "to")
+    likes = prolog.called(typing, "like")
+    // each step puts one thing there at most
+    var done := array { 0 : _ ∈ 0..len(todo) }
+    prolog.with(typing, 2^16, fn(p) {
+        // depth 0 is any
+        loop depth = (if asked { 1 } else { 0 }) invariant 0 <= depth && depth <= 1000 {
+            none = p.list(array { 0 : _ ∈ 0..-1 })
+            n = loop k = 0, n = 0 invariant 0 <= n && n <= k && k <= len(todo) {
+                k >= len(todo) -> n
+                else -> {
+                    r = todo[k] / ONE
+                    x = p.number(todo[k] mod ONE)
+                    takes = if r == name || r == number || r == letter { 0 } else if r == function { 1 } else { 2 }
+                    at = if n < takes { 0 } else { n - takes }
+                    last = done[at + takes - (if takes > 0 { 1 } else { 0 })]
+                    done[at] := case {
+                        r == name -> p.term(names, array { x })
+                        r == number -> p.term(numbers, array { x })
+                        r == letter -> p.term(likes, array { x })
+                        r == function -> p.term(fns, array { x, last })
+                        else -> p.term(if r == given { calls } else { tos }, array { done[at], last })
+                    }
+                    again(k + 1, at + 1)
+                }
+            }
+            it = if n > 0 { done[n - 1] } else { none }
+            deep = loop i = 0, w = if depth == 0 { p.any() } else { p.number(0) } { i >= depth -> w; else -> again(i + 1, p.term(s, array { w })) }
+            x = p.any()
+            p.ask(of, if asked { array { deep, none, x, it } } else { array { deep, none, it, x } })
+            case p.next(STEPS) {
+                prolog.'yes -> show(p.tree(x))
+                prolog.'no -> if asked && depth < 1000 { p.clear(); again(depth + 1) } else if asked { "there is no such program" } else { "has no type" }
+                prolog.'out_of_steps -> "none found in " ++ decimal(STEPS) ++ " steps"
+                prolog.'out_of_room -> "no room"
+            }
+        }
+    })
+}
+
+export fn main() { loop i = 0 { i >= len(lines) -> (); else -> { io.print_line(lines[i] ++ "\t" ++ answer(lines[i])); again(i + 1) } } }

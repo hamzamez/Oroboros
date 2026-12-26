@@ -3,6 +3,7 @@
 use io
 use next/console
 use next/files
+use next/list
 use next/path
 use os
 use result
@@ -28,16 +29,12 @@ fn copy(from ∈ String, to ∈ String) (Bool) {
     say = fn(place, f) { console.complain("copy: " ++ place ++ ": " ++ files.said(f)); bad := true }
 
     // which folders there are is asked before one is made, so a TO that is inside FROM is not copied into itself without an end
-    var dirs := array { "" : _ ∈ 0..63 }
-    var n := 0
-    files.folders(from, fn(p, _, r) {
-        ignore(r) // what cannot be listed is said when it is copied
-        if n >= len(dirs) {
-            if n > 2^40 { abandon("copy: too many folders") } else { () }
-            var g := array { if i < n { dirs[i] } else { "" } : i ∈ 0..2 * n + 63 }
-            dirs := g
-        } else { () }
-        if n < len(dirs) { dirs[n] := p; n := n + 1 } else { () }
+    dirs = list.with("", fn(l) {
+        files.folders(from, fn(p, _, r) {
+            ignore(r) // what cannot be listed is said when it is copied
+            l.push(p)
+        })
+        l.all()
     })
 
     file = fn(place, there, e) {
@@ -49,7 +46,7 @@ fn copy(from ∈ String, to ∈ String) (Bool) {
         } else { () }
     }
     loop i = 0 invariant 0 <= i {
-        i >= n || i >= len(dirs) -> ()
+        i >= len(dirs) -> ()
         else -> {
             p = dirs[i]
             (place, there) = if path.inside(p) { (path.under(from, p), path.under(to, p)) } else { (from, to) }

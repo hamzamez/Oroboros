@@ -39,7 +39,7 @@ func TestTheEnvironmentIsWhatWasGiven(t *testing.T) {
 	for _, target := range bothWindows {
 		for _, c := range []struct{ asked, want []string }{{nil, given}, {[]string{"alpha", "\u00c9T\u00c9", "gamma"}, []string{"ALPHA=one", "\u00e9t\u00e9=\U0001d11e"}}} {
 			r := exec.Command(program[target], c.asked...)
-			r.Env = given
+			r.Env = given // no compiler: the program that was built
 			out, err := r.CombinedOutput()
 			if err != nil {
 				t.Fatalf("%s: %v\n%s", target, err, out)

@@ -269,7 +269,7 @@ func TestATestIsKeyedOnTheTargetFilesItReaches(t *testing.T) {
 	if n < 1000 || whole*10 > n {
 		t.Errorf("of %d tests %d are keyed on all of targets/, more than a tenth: some name that many reach is taken for a read of it", n, whole)
 	}
-	// a compiler that a test starts is told to say what it reads: no test makes an environment of its own
+	// a compiler that a test starts is told to say what it reads: no test makes an environment of its own, but for a program that is none, and says so
 	envs := 0
 	for _, d := range []string{"cmd/build", "cmd/gen", "ir", "ir/*", "presburger"} {
 		files, _ := filepath.Glob(filepath.Join(root, d, "*.go"))
@@ -281,7 +281,7 @@ func TestATestIsKeyedOnTheTargetFilesItReaches(t *testing.T) {
 			for l := range strings.Lines(string(b)) {
 				if _, e, ok := strings.Cut(l, ".Env = "); ok {
 					envs++
-					if !strings.Contains(e, "os.Environ()") && !strings.Contains(e, "witnessEnv(") && !strings.Contains(e, ".Env,") {
+					if !strings.Contains(e, "os.Environ()") && !strings.Contains(e, "witnessEnv(") && !strings.Contains(e, "// no compiler: ") && !strings.Contains(e, ".Env,") {
 						t.Errorf("%s starts a process in an environment that is not this one's and more, so nobody would hear what a compiler reads there: %s", f, strings.TrimSpace(l))
 					}
 				}

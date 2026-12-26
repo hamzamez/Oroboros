@@ -149,7 +149,8 @@ type haltRec struct{ h, ok bool }
 // bodyInfo is a loop's static data for the memo: its scope, the values its
 // body defines, the loops inside it, and its table.
 type bodyInfo struct {
-	cone   []V // the static cone: B's free values closed upward
+	parts  []*Region // the body, or a conditional's arms
+	cone   []V       // the static cone: B's free values closed upward
 	own    map[V]bool
 	bits   []uint64 // the cone and the defs, a bit each (reading)
 	scope  []V
@@ -201,7 +202,7 @@ func (a *intervals) bodyInfos() map[*Stmt]*bodyInfo {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if s.Op == OLoop && len(s.Sub) > 0 {
-				info := &bodyInfo{scope: append([]V(nil), vis...), memo: map[bodyKey]*bodyRecord{}}
+				info := &bodyInfo{parts: s.Sub[:1], scope: append([]V(nil), vis...), memo: map[bodyKey]*bodyRecord{}}
 				info.defs, info.inner = defsOf(s.Sub[0])
 				free := freeOf(s.Sub[0])
 				for _, d := range info.defs { // and the names from outside that an operation of the body starts from (onevalue.go)
@@ -232,7 +233,7 @@ func (a *intervals) bodyInfos() map[*Stmt]*bodyInfo {
 // A CONDITIONAL STATEMENT IN A LOOP IS TABULATED AS A BODY IS. It has no exit but its end, so its evaluation is a function of the same argument, the facts of its cone and what is assumed where it stands, and it is asked again in every round of every loop around it: of what the analysis
 // evaluated for a program over files on windows, 73% stood in a conditional whose argument it had met (arms-2026-12-26). A small one is evaluated sooner than its argument is hashed. PlantArmsNotKept evaluates each.
 func (a *intervals) ifInfo(s *Stmt) {
-	info := &bodyInfo{memo: map[bodyKey]*bodyRecord{}}
+	info := &bodyInfo{parts: s.Sub, memo: map[bodyKey]*bodyRecord{}}
 	own := map[V]bool{}
 	for _, r := range s.Sub {
 		d, in := defsOf(r)
@@ -284,18 +285,8 @@ func (a *intervals) evalIf(s *Stmt) {
 		a.arms(s)
 		return
 	}
-	k := a.bodyKeyOf(info, nil)
 	var none exitFacts
-	if rec, ok := info.memo[k]; ok {
-		info.hits++
-		a.left = min(a.left, rec.left)
-		a.replay(info, rec, &none)
-		return
-	}
-	info.misses++
-	held0, lent0 := heldNow(a), copyLent(a.lentOut)
-	rec, _ := a.recorded(info, s.Sub[0], &none, held0, lent0, func() { a.arms(s) })
-	info.memo[k], info.last = rec, rec
+	a.evaluated(info, nil, &none, func() { a.arms(s) })
 }
 
 // recorded runs an evaluation of info's, whose region is r, and gives what it wrote.
@@ -504,6 +495,19 @@ func putEP(b []byte, e ep) []byte {
 
 func putV(b []byte, v V) []byte { return binary.LittleEndian.AppendUint64(b, uint64(v)) }
 
+// condCone is what condition c is read from, found once.
+func (a *intervals) condCone(c V) []V {
+	vs, ok := a.cones[c]
+	if !ok {
+		if a.cones == nil {
+			a.cones = map[V][]V{}
+		}
+		vs = a.coneOf([]V{c}, nil)
+		a.cones[c] = vs
+	}
+	return vs
+}
+
 // bodyKeyOf is F_B's argument hashed: the scope's facts, the body's parameters',
 // and the analysis state an evaluation reads.
 func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
@@ -511,24 +515,22 @@ func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
 	// the values the pending conditions read, beyond the static cone: only a
 	// LOSSY one is applied again inside the body (arm's Granger step), so only
 	// its operands can be read; the others' identity is in the key below
-	var roots []V
-	for _, p := range a.pending {
-		if p.lossy || PlantPendingAllRoots {
-			roots = append(roots, p.c)
-		}
-	}
-	var pend []V
-	if len(roots) > 0 {
-		pend = a.coneOf(roots, nil)
-	}
-	mine := info.reading(len(a.fs))
+	a.pendNow++
 	if a.pendAt == nil {
 		a.pendAt = make([]int32, len(a.fs))
 	}
-	a.pendNow++
-	for _, v := range pend {
-		a.pendAt[v] = a.pendNow
+	var pend []V
+	for _, p := range a.pending {
+		if !p.lossy && !PlantPendingAllRoots {
+			continue
+		}
+		for _, v := range a.condCone(p.c) {
+			if a.pendAt[v] != a.pendNow {
+				a.pendAt[v], pend = a.pendNow, append(pend, v)
+			}
+		}
 	}
+	mine := info.reading(len(a.fs))
 	reads := func(v V) bool { return v >= 0 && (mine[v>>6]&(1<<(v&63)) != 0 || a.pendAt[v] == a.pendNow) }
 	// THE ARGUMENT SERIALIZED ONCE, then hashed under each seed: the two hashes are of one byte string, so the 128-bit key is
 	// what two passes over the argument gave, at one pass's cost (TestARationalOfAnySize spent a third of its time here)
@@ -636,7 +638,15 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 		a.region(body)
 		return
 	}
-	k := a.bodyKeyOf(info, body.Params)
+	a.evaluated(info, body.Params, lc, func() {
+		BodiesMade.Inc()
+		a.region(body)
+	})
+}
+
+// evaluated is one evaluation of info's, a loop's body or a conditional's arms: a record of this analysis replayed, or one carried from the last applied (carried.go), or run.
+func (a *intervals) evaluated(info *bodyInfo, params []V, lc *exitFacts, run func()) {
+	k := a.bodyKeyOf(info, params)
 	if rec, ok := info.memo[k]; ok {
 		info.hits++
 		a.left = min(a.left, rec.left)
@@ -649,9 +659,9 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	var ck bodyKey
 	var found *carriedBody
 	keep := false
-	if a.carried != nil {
-		text = a.textOf(info, body)
-		if ck, keep = a.carriedKey(text, body.Params); keep {
+	if a.carried != nil && len(info.parts) == 1 { // a conditional's is of its analysis alone: carried, it won nothing and cost a tenth of the memory (arms-2026-12-26)
+		text = a.textOf(info, info.parts[0])
+		if ck, keep = a.carriedKey(text, params); keep {
 			if found = a.carried.is[ck]; found == nil {
 				found = a.carried.was[ck]
 			}
@@ -660,12 +670,11 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 			}
 		}
 	}
-	rec, left := a.recorded(info, body, lc, held0, lent0, func() {
+	rec, left := a.recorded(info, info.parts[0], lc, held0, lent0, func() {
 		if found != nil {
 			a.apply(found, info, text, lc)
 		} else {
-			BodiesMade.Inc()
-			a.region(body)
+			run()
 		}
 	})
 	info.memo[k], info.last = rec, rec
@@ -673,7 +682,7 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	case !keep:
 	case found != nil:
 		a.carried.is[ck] = found
-	case left >= a.depthOf(body):
+	case left >= a.depthOf(info.parts[0]):
 		if c := a.keepBody(info, text, rec, held0, lent0); c != nil {
 			a.carried.is[ck] = c
 		}

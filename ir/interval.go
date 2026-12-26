@@ -600,6 +600,7 @@ type intervals struct {
 	nos      []factNo          // each value's fact's number, when it was last asked (noOf)
 	pendAt   []int32           // the last asking whose pending conditions read each value, and the asking now (bodyKeyOf)
 	pendNow  int32
+	cones    map[V][]V  // of the conditions pending (condCone)
 	numbered *factTable // of the records of loops' bodies (bodymemo.go)
 	// carried is what the last analysis found of the loops' bodies, evals the bodies being evaluated, left the depth of the outermost region one of them looked at (carried.go)
 	carried *carriedBodies

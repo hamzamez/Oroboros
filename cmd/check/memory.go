@@ -80,6 +80,9 @@ const ownMemory = gigabyte / 2
 // claim is what a group of the compiler step claims.
 func (g group) claim() uint64 {
 	if g.wide > 0 {
+		if strings.HasSuffix(g.pkg, "/emit") { // each loads a target whole, windows' 7,644 drafted functions with it: 3.8 GB measured, and a check ended for it (2026-12-26)
+			return 4 * gigabyte
+		}
 		return besideClaim
 	}
 	return groupClaim(g.pkg)

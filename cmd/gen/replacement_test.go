@@ -132,18 +132,15 @@ fn rounded(c ∈ 0..100000) (Cash) { (c + 2) / 5 * 5 }
 fn francs(c ∈ Cash) (set { 100 * f : f ∈ 0..1000 }, set { 5 * n : n ∈ 0..19 }) { (c - c % 100, c % 100) }
 fn price(c ∈ 0..100000) (D(2, 0..1000)) { c ÷ 100 }
 fn coin(n ∈ 0..1000) { if n > 0 { () } else { () } }
-fn pay(c ∈ Cash) {
-    (f, rest) = francs(c)
-    assert f % 500 % 200 % 100 == ` + want + `
-    coin(rest % 50 % 20 % 10 / 5)
-}
 export fn receipt(total ∈ 0..100000) {
     c = rounded(total)
     io.print_line("total " ++ num.decimal(price(total), 2))
     io.print_line("cash  " ++ num.decimal(price(c), 2))
     io.print_line("half  " ++ num.decimal(price(total / 2), 2))
     io.print_line("third " ++ num.decimal(price(total / 3), 2))
-    pay(c)
+    (f, rest) = francs(c)
+    assert f % 500 % 200 % 100 == ` + want + `
+    coin(rest % 50 % 20 % 10 / 5)
 }
 `
 	}

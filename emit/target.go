@@ -5875,8 +5875,9 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 				args[i].Set = set
 			}
 			if ok && bll == "ptr" && strings.HasPrefix(hll, "i") && !PlantAddressUncarried {
-				// and the pointer an integer carries, a message's lParam (ADR 0200)
-				args[i].Set = set
+				// and the pointer an integer carries, a message's lParam (ADR 0200): an address, whatever the declaration asked holds there. It is the first by name of
+				// those in scope, so its set was another in a part of the target than in the whole (nextrepairs-2026-12-26)
+				args[i].Set = "ptr"
 			}
 		}
 	}

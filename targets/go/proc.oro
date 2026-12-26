@@ -35,3 +35,9 @@ module `proc/outside` {
     pub fn wait(d ∈ Door) () { host stmt "<-${d}.bell" }
     pub fn until(d ∈ Door, us ∈ 0..2^53-1) () { host stmt "select {\ncase <-${d}.bell:\ncase <-time.After(time.Duration(${us}) * time.Microsecond):\n}" import "time" }
 }
+
+// Which of a program's orders it is run in (ir/orders.go): the seed ORO_ORDER says, −1 where it says none. Asked only by a program built to be run so.
+module `proc/order` {
+    use go
+    pub fn seed() (-1..2^31-3) { host expr "ordered()" import "os" "strconv" "func ordered() int {\n\tif n, err := strconv.Atoi(os.Getenv(\"ORO_ORDER\")); err == nil && 0 <= n && n < 1<<31-2 {\n\t\treturn n\n\t}\n\treturn -1\n}" }
+}

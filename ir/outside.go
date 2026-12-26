@@ -80,6 +80,10 @@ func (w *world) hears() {
 	zero := w.zero(word)
 	w.loop(nil, func([]V) {
 		w.behind(func() {
+			if w.drawn != nil {
+				w.heard()
+				return
+			}
 			for _, cl := range w.classes {
 				if w.msgs[cl] == 0 {
 					continue
@@ -102,7 +106,7 @@ func (w *world) hears() {
 			now = w.call("proc/clock.micros")
 			w.due(now)
 		}
-		w.branch(w.op(OGt, w.vec("size", word, w.next[word]), zero), func() { w.breaks() }, func() {
+		w.branch(w.op(OGt, w.onWay(), zero), func() { w.breaks() }, func() {
 			if !w.delays {
 				w.call(door+"wait", w.door)
 				w.continues()

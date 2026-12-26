@@ -133,6 +133,10 @@ So `start`, `send`, `receive`, `watch`, `self` and `Address` are Tier 1. A targe
 
 **How it is held is no part of the meaning** (0270 item 4): how long the waiting list may be, which thread takes a step, whether a table in a message is moved, copied or counted.
 
+**A program may be run in another of its runs** ([0301](../decisions/0301-several-processors-give-one-processors-run.md) item 4, `ir/orders.go`), on Go, the browser and windows. `oro run -order=SEED` takes the one drawn from the seed, the same for a seed on each target; `oro run -orders=N` takes those of seeds 1 to N, says whether two gave two answers, with a seed for each answer and the first line where two differ, and ends with status 1 where they did. `oro build -order=SEED` makes a program that does so, and the variable `ORO_ORDER` of its environment says another seed. Without the flag nothing of this is in what is built.
+What is drawn is each choice §4 leaves: which *arrive* comes next, of those it allows, and which process goes on. A process is stopped before each thing it does on the outside, a call of the target's being one thing whatever it is made of, and `main` before its end; to stop it elsewhere would show nothing more ([orders](../../gauntlet/results/orders-2026-12-26.md) §1). Not drawn, though §4 allows it: a crash the program did not write; a message for later before its time, or while others are on their way more than a second before it; two runs of the host's functions in another order than they came. A program that reads a clock or the outside may do otherwise under one seed.
+**That N orders give one answer proves nothing of the others.**
+
 ## 7. How it is lowered
 
 By default as [0081](../decisions/0081-concurrency-is-typed-processes.md) item 5 has it, one translation for every target, on the IR. With no recursion a process waits at finitely many places, its `receive`s, so it is

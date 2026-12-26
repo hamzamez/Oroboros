@@ -120,4 +120,20 @@ module llvm/os {
 
     // Sleep counts thousandths, rounded up; a longer wait is made of more than one, since who waits asks the clock again.
     pub fn pause(us ∈ 0..2^53-1) (Bool) { synchapi.Sleep(if us < 2^40 { llvm.udiv_nat(us, 1000) + 1 } else { 2^30 }); true }
+
+    // THE NUMBER ORO_ORDER SAYS, −1 where it is no number below 2^31 − 2. The call answers how many bytes it wrote, or how many it asked for where there was no room, and 0 where there is no such variable; by a declaration of its own, as `std` is.
+    fn environment(k ∈ String, p ∈ ptr, n ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(k) { host expr call GetEnvironmentVariableA stdcall lib "kernel32" }
+    fn digit(p ∈ ptr) (r ∈ 0..255) { host expr "%b${#} = load i8, ${p}\n${r} = zext i8 %b${#} to i64" }
+    pub fn order() (-1..2^31-3) {
+        p = region(16)
+        n = environment("ORO_ORDER", p, 16)
+        x = if n > 15 { -1 } else {
+            loop i = 0, x = -1 {
+                i >= n -> if x <= 2^31 - 3 { x } else { -1 }
+                else -> { d = digit(llvm.offset(p, i)); if d < 48 || d > 57 || x > 2^31 { -1 } else { again(i + 1, 10 * (if x < 0 { 0 } else { x }) + (d - 48)) } }
+            }
+        }
+        done = heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p)
+        x
+    }
 }

@@ -12,6 +12,17 @@ import (
 	"github.com/hamzamez/oroboros/cmd/build"
 )
 
+// argv is how what was built is run.
+func (f *flags) argv(out string) []string {
+	switch {
+	case strings.HasSuffix(out, ".mjs"):
+		return []string{"node", out}
+	case f.target == "java":
+		return []string{"java", "-cp", out, "Main"}
+	}
+	return []string{out}
+}
+
 // runCmd builds a program in a folder of its own and runs it where it was asked: its standard output is the program's alone, and it ends as the program does.
 func runCmd(c *command, args []string) error {
 	f := newFlags(c.name)
@@ -36,17 +47,23 @@ func runCmd(c *command, args []string) error {
 	if !f.verbose {
 		o.Notes = io.Discard
 	}
+	if f.said("orders") {
+		if f.orders < 1 || f.said("order") {
+			return &usageError{"-orders takes how many orders to try, 1 or more, and is given without -order"}
+		}
+		return tried(f, o, words)
+	}
 	if err := build.Run(o); err != nil {
 		return err
 	}
-	argv := []string{out}
-	switch {
-	case strings.HasSuffix(out, ".mjs"):
-		argv = []string{"node", out}
-	case f.target == "java":
-		argv = []string{"java", "-cp", out, "Main"}
-	}
+	argv := f.argv(out)
 	p := exec.Command(argv[0], append(argv[1:], words[1:]...)...)
+	if o.Orders != nil {
+		p.Env = append(os.Environ(), fmt.Sprintf("ORO_ORDER=%d", f.order)) // the flag's, whatever this process was given
+		if s := o.Orders.Said(); s != "" && !f.verbose {
+			fmt.Fprintln(os.Stderr, "note: "+s)
+		}
+	}
 	p.Stdin, p.Stdout, p.Stderr = os.Stdin, os.Stdout, os.Stderr
 	err = p.Run()
 	var ended *exec.ExitError

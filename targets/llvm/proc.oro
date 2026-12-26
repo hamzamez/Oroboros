@@ -54,3 +54,9 @@ module `proc/clock` {
     pub fn unix() (-(2^53)+1..2^53-1) { os.unix() }
     pub fn pause(us ∈ 0..2^53-1) (Bool) { os.pause(us) }
 }
+
+// Which of a program's orders it is run in (ir/orders.go): the seed ORO_ORDER says, −1 where it says none. Asked only by a program built to be run so.
+module `proc/order` {
+    use llvm/os as os
+    pub fn seed() (-1..2^31-3) { os.order() }
+}

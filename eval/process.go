@@ -273,6 +273,16 @@ func (p *Program) begins(f string) {
 	p.started = append(p.started, f)
 }
 
+// oneThing is said before a call of the target's, where the program is run in an order drawn (ir/orders.go): another process may go first, `#yield`. A definition of the target's is ONE thing done on the outside, whatever it is made of:
+// a line printed is one call of Go's and several of Windows', and nobody's line stands in the middle of another's. What is returned ends it.
+func (e *ev) oneThing() func() {
+	if e.inOne == 0 && e.logic == nil && !e.prog.theory && !e.cur.closed {
+		e.b.Call(e.cur.Region, core.YieldName, e.operation(core.YieldName, emit.Prim{Result: core.UnitType}), nil)
+	}
+	e.inOne++
+	return func() { e.inOne-- }
+}
+
 // PlantProcessesPrinted gives a printer the calls of a process's operations, which none has a word for (TestAProgramOfProcessesIsDecided).
 var PlantProcessesPrinted bool
 

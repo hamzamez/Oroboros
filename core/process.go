@@ -17,6 +17,8 @@ const (
 	WatchName   = "#watch"
 	// AfterName is `send(a, m, ms)`: m goes to a, and arrives no sooner than ms thousandths of a second from now (ADR 0286).
 	AfterName = "#after"
+	// YieldName is no program's: where a program is run in another of its orders, a place its process may stop at though it waits for nothing (ir/orders.go).
+	YieldName = "#yield"
 	// AddressType heads the set of who may be sent an element of M.
 	AddressType = "#address" // no name a target or a program writes: `mail.Address` is a set of Go's
 	AddressSet  = "Address"

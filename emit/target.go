@@ -424,6 +424,9 @@ type Target struct {
 	// faster the thing that changes is a target file and no program moves.
 	BigRepr string
 
+	// Orders, where it is not nil, has a program of processes run in an order drawn from a seed (ir/orders.go): no target says it, who builds the program does.
+	Orders *Orders
+
 	// ShiftWidth is the largest N for which this host's `>>` and `&` are exact
 	// on every value in [0, 2^N). Zero means the target declares nothing and
 	// the compiler will not rewrite a division into a shift there.

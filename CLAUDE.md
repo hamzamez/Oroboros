@@ -98,7 +98,7 @@ Read these before planning anything in their area. A document stays here until e
 | [rewrite-research.md](docs/rewrite-research.md) §2–3: the compiler's faults by their algebra, and its design | ADR 0203 to 0207 | §3.6 and §3.7, one decision and one choice of representation |
 | [bases-research.md](docs/bases-research.md): a number has no base; grids, formats, ℚ their union | ADR 0188, 0291 | a table of `float` in four bytes an entry |
 | [modular-research.md](docs/modular-research.md): a definition decided once under its triple, a caller by the triple, the body opened where that is not enough | hamza, 2026-12-22 | §4's items 2 to 5 |
-| [kept-research.md](docs/kept-research.md): a function the host keeps is run later on the program's thread, or elsewhere; a cell lent to steps is a process, a lock where it only answers | hamza, not yet | §9 |
+| [kept-research.md](docs/kept-research.md): a function the host keeps is run later on the program's thread, or elsewhere; a cell lent to steps is a process, a lock where it only answers | ADR 0267, built on Go | windows: a function run on another thread |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine, a crash an effect, a supervisor its handler | ADR 0081 | processes between threads |
 | [messages-research.md](docs/messages-research.md): its meaning and surface, Erlang's model with messages first, nothing of the machine said: `start`, `send`, `receive M` in the header, `watch`; a death loses what it held | ADR 0270, 0272, 0273 | its §10 |
 | [methods-research.md](docs/methods-research.md): the host calls methods on the program's value, a record of functions over one cell, each held to its header read from the other side | hamza, 2026-12-24 | all of it |

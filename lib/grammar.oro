@@ -29,8 +29,9 @@
 use result
 
 // the machine's instructions: a sum, each tag's payload its own set (ADR 0247)
-set Ins = 'byte(0..255) ∪ 'set(0..4095) ∪ 'span(0..4095) ∪ 'any ∪ 'choice(-65536..65536) ∪ 'commit(-65536..65536) ∪
-    'call(0..255) ∪ 'ret ∪ 'open(0..255) ∪ 'close(0..255) ∪ 'failtwice ∪ 'fail ∪ 'end
+// 'next is a byte of a text past its first, matched as 'byte is: a text is one thing to a reader, and where it does not match, it is not there at its start
+pub set Ins = 'byte(0..255) ∪ 'set(0..4095) ∪ 'span(0..4095) ∪ 'any ∪ 'choice(-65536..65536) ∪ 'commit(-65536..65536) ∪
+    'call(0..255) ∪ 'ret ∪ 'open(0..255) ∪ 'close(0..255) ∪ 'failtwice ∪ 'fail ∪ 'end ∪ 'next(0..255) ∪ 'level(0..255)
 
 // --- tables, at the static level ------------------------------------------------------------------------------------
 fn cat(a, b) { array { if k < len(a) { a[k] } else { b[k - len(a)] } : k ∈ 0..len(a) + len(b) - 1 } }
@@ -60,7 +61,7 @@ pub fn anybyte() { frag(array { 'any }) }
 // the bytes of a text, in order
 pub fn text(s) {
     b = utf8_encode(s)
-    frag(array { 'byte(b[k]) : k ∈ 0..len(b) - 1 })
+    frag(array { if k == 0 { 'byte(b[k]) } else { 'next(b[k]) } : k ∈ 0..len(b) - 1 })
 }
 
 // a single class's number, or -1: the laws' subject
@@ -118,16 +119,23 @@ pub fn capture(r, f) {
 }
 
 // --- a grammar: rules in the order of their numbers, the first the start --------------------------------------------
-// (code, classes, starts, n). THE RULES ARE A TOTAL FUNCTION on a call's numbers, 0..255: a number no rule was added for starts at a
-// `fail`, so `starts[r]` is defined at every r a call may hold, and the machine needs no test of it. The code begins with the call
-// of rule 0, the end, and that `fail`.
-pub fn empty() { (array { 'call(0), 'end, 'fail }, array { 0 : _ ∈ 0..-1 }, array { 2 : _ ∈ 0..255 }, 0) }
+// (code, classes, starts, n, names, at). THE RULES ARE A TOTAL FUNCTION on a call's numbers, 0..255: a number no rule was added for
+// starts at a `fail`, so `starts[r]` is defined at every r a call may hold, and the machine needs no test of it. The code begins with
+// the call of rule 0, the end, and that `fail`. Rule r's name for a reader, "a number", is the bytes names[at[r]..at[r + 1]), none for
+// a rule that is not named, and a byte 1 before them where it is a token.
+pub fn empty() { (array { 'call(0), 'end, 'fail }, array { 0 : _ ∈ 0..-1 }, array { 2 : _ ∈ 0..255 }, 0, array { 0 : _ ∈ 0..-1 }, array { 0 : _ ∈ 0..256 }) }
 // rule n added: its code, then a return
-pub fn add(g, f) {
-    (code, cls, starts, n) = g
+pub fn add(g, f) { added(g, utf8_encode(""), f) }
+// rule n added, and what a reader calls it, "a number", which a failure says in place of what the rule is made of
+pub fn add_named(g, name, f) { added(g, utf8_encode(name), f) }
+// rule n added, a token: one thing to a reader, `12` and not two digits, so nobody is told how it might have gone on
+pub fn add_token(g, name, f) { added(g, cat(array { 1 }, utf8_encode(name)), f) }
+fn added(g, b, f) {
+    (code, cls, starts, n, names, at) = g
     (a, ca) = f
     (cat(code, cat(shifted(a, len(cls) / 256), array { 'ret })), cat(cls, ca),
-        array { if k == n { len(code) } else { starts[k] } : k ∈ 0..255 }, n + 1)
+        array { if k == n { len(code) } else { starts[k] } : k ∈ 0..255 }, n + 1,
+        cat(names, b), array { if k > n { len(names) + len(b) } else { at[k] } : k ∈ 0..256 })
 }
 
 // --- the machine -----------------------------------------------------------------------------------------------------
@@ -139,67 +147,318 @@ pub fn add(g, f) {
 // past a byte there is, or back to a saved one; a saved count of events is an ne, and ne stops at evcap.
 stackcap = 1024
 
-fn machine(g, src ∈ Array(0..255), told) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(Int), far ∈ Nat) where len(src) < 2^24
+pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(Int)) where len(src) < 2^24
     ensure 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
-    (code, cls, starts, _) = g
+    (code, cls, starts, _, _, _) = g
     evcap = 4 * len(src) + 64
     var kpc := array { 0 : _ ∈ 0..stackcap - 1 }
     var kpos := array { 0 : _ ∈ 0..stackcap - 1 }
     var kev := array { 0 : _ ∈ 0..stackcap - 1 }
     var ev := array { 0 : _ ∈ 0..2 * evcap - 1 }
-    (ok, ne, far) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0, far = 0
-        invariant 0 <= pos && pos <= len(src) && 0 <= ne && ne <= evcap && 0 <= sp && 0 <= far && far <= len(src) &&
-            (∀ i ∈ 0..stackcap - 1 : 0 - 1 <= kpos[i] && kpos[i] <= len(src)) && (∀ i ∈ 0..stackcap - 1 : 0 <= kev[i] && kev[i] <= evcap) &&
+    (ok, ne) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0
+        invariant 0 <= pos && pos <= len(src) && 0 <= ne && ne <= evcap && 0 <= sp &&
+            (∀ i ∈ 0..stackcap - 1 : 0 - 256 <= kpos[i] && kpos[i] <= len(src)) && (∀ i ∈ 0..stackcap - 1 : 0 <= kev[i] && kev[i] <= evcap) &&
             (∀ k ∈ 0..evcap - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
         fail == 1 -> {
             // back to the nearest backtrack point, past the returns above it
             q = loop q = sp { q > 0 && kpos[q - 1] < 0 -> again(q - 1); else -> q }
-            f = if told == 1 && pos > far { pos } else { far }
-            if q <= 0 { (0, ne, f) } else { again(kpc[q - 1], kpos[q - 1], q - 1, kev[q - 1], 0, f) }
+            if q <= 0 { (0, ne) } else { again(kpc[q - 1], kpos[q - 1], q - 1, kev[q - 1], 0) }
         }
-        pc < 0 || pc >= len(code) -> (0, ne, far)
-        sp >= stackcap || ne >= evcap -> (0, ne, far)
+        pc < 0 || pc >= len(code) -> (0, ne)
+        sp >= stackcap || ne >= evcap -> (0, ne)
         else -> case code[pc] {
-            'byte(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0, far) } else { again(pc, pos, sp, ne, 1, far) }
-            'set(c) -> if pos < len(src) && cls[c * 256 + src[pos]] == 1 { again(pc + 1, pos + 1, sp, ne, 0, far) } else { again(pc, pos, sp, ne, 1, far) }
+            'byte(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'set(c) -> if pos < len(src) && cls[c * 256 + src[pos]] == 1 { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
             'span(c) -> {
                 p = loop p = pos { p < len(src) && cls[c * 256 + src[p]] == 1 -> again(p + 1); else -> p }
-                again(pc + 1, p, sp, ne, 0, far)
+                again(pc + 1, p, sp, ne, 0)
             }
-            'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0, far) } else { again(pc, pos, sp, ne, 1, far) }
+            'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
             'choice(d) -> {
                 kpc[sp] := pc + d
                 kpos[sp] := pos
                 kev[sp] := ne
-                again(pc + 1, pos, sp + 1, ne, 0, far)
+                again(pc + 1, pos, sp + 1, ne, 0)
             }
-            'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0, far)
-            'failtwice -> again(pc, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 1, far)
-            'fail -> again(pc, pos, sp, ne, 1, far)
+            'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0)
+            'failtwice -> again(pc, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 1)
+            'fail -> again(pc, pos, sp, ne, 1)
             'call(r) -> {
                 kpc[sp] := pc + 1
-                kpos[sp] := 0 - 1
+                kpos[sp] := 0 - 1 - r
                 kev[sp] := ne
-                again(starts[r], pos, sp + 1, ne, 0, far)
+                again(starts[r], pos, sp + 1, ne, 0)
             }
-            'ret -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0, far) } else { (0, ne, far) }
-            'open(r) -> { ev[2 * ne] := 2 * r; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0, far) }
-            'close(r) -> { ev[2 * ne] := 2 * r + 1; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0, far) }
-            'end -> (if pos == len(src) { 1 } else { 0 }, ne, if told == 1 && pos > far { pos } else { far })
+            'ret -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0) } else { (0, ne) }
+            'open(r) -> { ev[2 * ne] := 2 * r; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0) }
+            'close(r) -> { ev[2 * ne] := 2 * r + 1; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0) }
+            'end -> (if pos == len(src) { 1 } else { 0 }, ne)
+            'next(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            // operators looser than the rule called are its caller's: the frame above is that call's, and the instruction after this one a return
+            'level(q) -> again(if sp > 0 && 0 - 1 - kpos[sp - 1] > q { pc + 1 } else { pc + 2 }, pos, sp, ne, 0)
         }
     }
-    (ok, ne, ev, far)
-}
-
-pub fn parse(g, src ∈ Array(0..255)) (ok ∈ 0..1, ne ∈ Nat, ev ∈ Array(Int)) where len(src) < 2^24
-    ensure 2 * ne <= len(ev) && (∀ k ∈ 0..ne - 1 : 0 <= ev[2 * k + 1] && ev[2 * k + 1] <= len(src)) {
-    (ok, ne, ev, _) = machine(g, src, 0)
     (ok, ne, ev)
 }
 
-// parse, and the farthest place a match failed at: a backtracking parse gives up where it began, and the place a reader would point to is the farthest it ever came
-// (Ford 2002; Maidl, Mascarenhas and Ierusalimschy 2013). Where the text is in the grammar it says nothing.
-pub fn parse_far(g, src ∈ Array(0..255)) where len(src) < 2^24 { machine(g, src, 1) }
+// --- where a text is wrong, and what was expected there --------------------------------------------------------------
+//
+// A FAILURE IS A PLACE AND A SET: how far the parse had come, and the things it would have taken there, (p, W). TWO ARE JOINED by the
+// farther, and at one place by the union of their sets:
+//
+//   (p, W) ⊔ (q, V) = (p, W) where p > q, (q, V) where q > p, (p, W ∪ V) where p = q
+//
+// which is a semilattice, the places' chain and at each place the subsets: ⊔ is associative, commutative and idempotent, and nothing
+// yet, (0, ∅), is its zero. A parse is a run with a log in it (a writer over this monoid), and its laws say what matters of the log:
+// not the order a grammar tries things in, nor how often it tries one again. So the log may be kept by a second run, and `parse`,
+// which a text that is right pays for, keeps none.
+//
+// A NAMED RULE says its name in place of what it is made of, where it does not begin: of a rule called at s that fails, what was
+// expected at s becomes {its name}, and what was expected past s stays, for the text did begin one. A TOKEN is one thing to a
+// reader besides: of one that matches and ends at e, what was expected at e is dropped, how it might have gone on (`12` might have
+// had a third digit). Each is a homomorphism of ⊔ on failures at s or past it, so where in the run it is done does not matter; and
+// neither moves the place: after e the run goes on, and fails at e or past it, or the text is right. SO A NAME CHANGES WHAT IS SAID,
+// AND NEVER WHERE, and the place is found by one run, and the set by another that looks at that place alone.
+//
+// Inside a not-predicate a failure is what was wanted, and is logged nowhere; the predicate itself fails at its start, of nothing (s, ∅).
+//
+// What is expected is written as a number: an instruction's address, or 65536 + r, rule r by its name.
+
+fn token?(names, at, r) { at[r + 1] > at[r] && at[r] < len(names) && names[at[r]] == 1 }
+
+// the run of `parse` twice again: how far it came, then what it expected there; and what stopped it, 0 the text, 1 the stack's room,
+// 2 the events'
+wantcap = 64
+
+fn trace(g, src ∈ Array(0..255)) (far ∈ Nat, nw ∈ 0..wantcap, want ∈ Array(Int), full ∈ 0..2) where len(src) < 2^24 ensure far <= len(src) && nw <= len(want) {
+    (code, cls, starts, _, names, at) = g
+    evcap = 4 * len(src) + 64
+    // a frame of the stack: a backtrack point its instruction, place, events and whether it is in a not-predicate; a return its
+    // address and -1 - r, and how many things were expected when rule r was called and where it was called
+    var kpc := array { 0 : _ ∈ 0..stackcap - 1 }
+    var kpos := array { 0 : _ ∈ 0..stackcap - 1 }
+    var kev := array { 0 : _ ∈ 0..stackcap - 1 }
+    var kq := array { 0 : _ ∈ 0..stackcap - 1 }
+    var kw := array { 0 : _ ∈ 0..stackcap - 1 }
+    var kat := array { 0 : _ ∈ 0..stackcap - 1 }
+    var want := array { 0 : _ ∈ 0..wantcap - 1 }
+    // goal: the place whose expected things are kept, none in the first run
+    // fail: 0 none; 1 the frame above is to be taken; 2 a failure at place w that expected the thing x, to be noted and then taken; 3 a
+    // repetition's end, noted, and the run goes on; 4 and past it the run is over, and fail - 4 what stopped it. Between a text's bytes w and x are its start
+    none = len(src) + 1
+    (far, nw, full) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0, quiet = 0, w = 0, x = 0, far = 0, nw = 0, goal = none, full = 0
+            invariant 0 <= pos && pos <= len(src) && 0 <= w && w <= len(src) && 0 <= far && far <= len(src) && 0 <= sp && sp <= stackcap && 0 <= nw && nw <= wantcap && 0 <= goal && 0 <= full && full <= 2 && (goal == none || goal <= len(src)) && 0 <= ne && ne <= evcap &&
+                (∀ i ∈ 0..stackcap - 1 : 0 - 256 <= kpos[i] && kpos[i] <= len(src)) && (∀ i ∈ 0..stackcap - 1 : 0 <= kev[i] && kev[i] <= evcap) &&
+                (∀ i ∈ 0..stackcap - 1 : 0 <= kw[i] && kw[i] <= wantcap) && (∀ i ∈ 0..stackcap - 1 : 0 <= kat[i] && kat[i] <= len(src)) {
+            // the run is over: the first says how far, and the second, with that as its goal, what was expected there
+        fail >= 4 && goal != none -> (goal, nw, full)
+        fail >= 4 -> again(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, far, fail - 4)
+        fail >= 2 -> {
+                f = if quiet == 0 && w > far { w } else { far }
+                if quiet == 0 && w == goal && x >= 0 && nw < wantcap && !held(want, nw, x) {
+                    want[nw] := x
+                    again(pc, pos, sp, ne, if fail == 2 { 1 } else { 0 }, quiet, w, x, f, nw + 1, goal, full)
+                } else { again(pc, pos, sp, ne, if fail == 2 { 1 } else { 0 }, quiet, w, x, f, nw, goal, full) }
+            }
+            fail == 1 && sp <= 0 -> again(0, 0, 0, 0, 4, 0, w, x, far, nw, goal, full)
+            fail == 1 -> {
+                p = kpos[sp - 1]
+                if p >= 0 { again(kpc[sp - 1], p, sp - 1, kev[sp - 1], 0, kq[sp - 1], w, x, far, nw, goal, full) } else {
+                    // rule -1 - p has failed: of the place it was called at, its name is what was expected
+                    r = 0 - 1 - p
+                    if quiet == 0 && at[r + 1] > at[r] && kat[sp - 1] == goal {
+                        again(pc, pos, sp - 1, ne, 2, quiet, kat[sp - 1], 65536 + r, far, kw[sp - 1], goal, full)
+                    } else { again(pc, pos, sp - 1, ne, 1, quiet, w, x, far, nw, goal, full) }
+                }
+            }
+            pc < 0 || pc >= len(code) -> again(0, 0, 0, 0, 4, 0, w, x, far, nw, goal, full)
+            sp >= stackcap -> again(0, 0, 0, 0, 5, 0, w, x, pos, nw, goal, full)
+            ne >= evcap -> again(0, 0, 0, 0, 6, 0, w, x, pos, nw, goal, full)
+            else -> case code[pc] {
+                'byte(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0, quiet, pos, pc, far, nw, goal, full) } else { again(pc, pos, sp, ne, 2, quiet, pos, pc, far, nw, goal, full) }
+                'next(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0, quiet, w, x, far, nw, goal, full) } else { again(pc, pos, sp, ne, 2, quiet, w, x, far, nw, goal, full) }
+                'set(c) -> if pos < len(src) && cls[c * 256 + src[pos]] == 1 { again(pc + 1, pos + 1, sp, ne, 0, quiet, w, x, far, nw, goal, full) } else { again(pc, pos, sp, ne, 2, quiet, pos, pc, far, nw, goal, full) }
+                'span(c) -> {
+                    p = loop p = pos { p < len(src) && cls[c * 256 + src[p]] == 1 -> again(p + 1); else -> p }
+                    again(pc + 1, p, sp, ne, 3, quiet, p, pc, far, nw, goal, full)
+                }
+                'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0, quiet, w, x, far, nw, goal, full) } else { again(pc, pos, sp, ne, 2, quiet, pos, pc, far, nw, goal, full) }
+                'choice(d) -> {
+                    kpc[sp] := pc + d
+                    kpos[sp] := pos
+                    kev[sp] := ne
+                    kq[sp] := quiet
+                    // a not-predicate's point is past its `failtwice`
+                    n = if pc + d >= 1 && pc + d <= len(code) { case code[pc + d - 1] { 'failtwice -> 1; _ -> quiet } } else { quiet }
+                    again(pc + 1, pos, sp + 1, ne, 0, n, w, x, far, nw, goal, full)
+                }
+                'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0, quiet, w, x, far, nw, goal, full)
+                // what is not to be is here: the predicate fails at its start, of nothing
+                'failtwice -> if sp > 0 && kpos[sp - 1] >= 0 { again(pc, pos, sp - 1, ne, 2, kq[sp - 1], kpos[sp - 1], 0 - 1, far, nw, goal, full) } else { again(0, 0, 0, 0, 4, 0, w, x, far, nw, goal, full) }
+                'fail -> again(pc, pos, sp, ne, 2, quiet, pos, 0 - 1, far, nw, goal, full)
+                'call(r) -> {
+                    kpc[sp] := pc + 1
+                    kpos[sp] := 0 - 1 - r
+                    kev[sp] := ne
+                    kw[sp] := nw
+                    kat[sp] := pos
+                    again(starts[r], pos, sp + 1, ne, 0, quiet, w, x, far, nw, goal, full)
+                }
+                'ret -> if sp > 0 && kpos[sp - 1] < 0 {
+                    r = 0 - 1 - kpos[sp - 1]
+                    again(kpc[sp - 1], pos, sp - 1, ne, 0, quiet, w, x, far, if quiet == 0 && pos == goal && token?(names, at, r) { kw[sp - 1] } else { nw }, goal, full)
+                } else { again(0, 0, 0, 0, 4, 0, w, x, far, nw, goal, full) }
+                'level(q) -> again(if sp > 0 && 0 - 1 - kpos[sp - 1] > q { pc + 1 } else { pc + 2 }, pos, sp, ne, 0, quiet, w, x, far, nw, goal, full)
+                'open(r) -> again(pc + 1, pos, sp, ne + 1, 0, quiet, w, x, far, nw, goal, full)
+                'close(r) -> again(pc + 1, pos, sp, ne + 1, 0, quiet, w, x, far, nw, goal, full)
+                'end -> if pos == len(src) { again(0, 0, 0, 0, 4, 0, w, x, pos, nw, goal, full) } else { again(pc, pos, 0, ne, 2, quiet, pos, pc, far, nw, goal, full) }
+            }
+        }
+    (far, nw, want, full)
+}
+fn held(want, nw, x) { loop i = 0 { i >= nw || i >= wantcap -> false; want[i] == x -> true; else -> again(i + 1) } }
+
+// --- the words -------------------------------------------------------------------------------------------------------
+
+// n bytes, `byte(k)` each, as a reader sees them: the text they are, or, where they are none, each letter or `?`. They are written in a
+// table first: given as a rule over the code, each of the reads below staged the rule again, and one grammar took minutes to compile
+fn shown(n, byte) (String) {
+    b = {
+        var w := array { 0 : _ ∈ 0..n - 1 }
+        loop k = 0 { k >= n -> (); else -> { w[k] := byte(k); again(k + 1) } }
+        w
+    }
+    plain = loop i = 0 { i >= len(b) -> true; b[i] < 32 || b[i] == 127 -> false; else -> again(i + 1) }
+    if utf8_valid(b) && plain { utf8_decode(b) } else {
+        loop i = 0, s = "" {
+            i >= len(b) -> s
+            else -> again(i + 1, s ++ (case { b[i] == 10 -> "\\n"; b[i] == 13 -> "\\r"; b[i] == 9 -> "\\t"; b[i] < 32 || b[i] > 126 -> "?"; else -> string_of(b[i]) }))
+        }
+    }
+}
+
+// a byte of a class, by itself
+fn letter(c) (String) {
+    case { c == 32 -> "a space"; c == 9 -> "a tab"; c == 10 -> "a line's end"; c == 13 -> "a carriage return"; c > 32 && c < 127 -> "`" ++ string_of(c) ++ "`"; else -> "byte " ++ decimal(c) }
+}
+// the letters whose entry in a class is `is`, as runs
+fn runs(cls, c, is) (String) {
+    loop i = 0, s = "" {
+        i >= 256 -> s
+        cls[c * 256 + i] != is -> again(i + 1, s)
+        else -> {
+            j = loop j = i { j < 255 && cls[c * 256 + j + 1] == is -> again(j + 1); else -> j }
+            again(j + 2, s ++ (if s == "" { "" } else { ", " }) ++ (case { j == i -> letter(i); i == 48 && j == 57 -> "a digit"; i >= 128 -> "a character past ASCII"; else -> letter(i) ++ " to " ++ letter(j) }))
+        }
+    }
+}
+// how many characters a class holds
+fn size(cls, c) { loop i = 0, n = 0 { i >= 256 -> n; else -> again(i + 1, if cls[c * 256 + i] == 1 { n + 1 } else { n }) } }
+
+// an expected thing in words, and 1 where it is most letters there are
+fn said(g, x) (text ∈ String, wide ∈ 0..1) {
+    (code, cls, _, _, names, at) = g
+    case {
+        x >= 65536 && x < 65536 + 256 -> {
+            a = at[x - 65536] + (if token?(names, at, x - 65536) { 1 } else { 0 })
+            n = loop n = 0 { a + n < at[x - 65536 + 1] && a + n < len(names) -> again(n + 1); else -> n }
+            (shown(n, fn(k) { names[a + k] }), 0)
+        }
+        x < 0 || x >= len(code) -> ("nothing", 1)
+        else -> {
+            // its kind and class: 1 a text, 2 a class, 3 any character, 4 the end
+            (kind, c) = case code[x] { 'byte(c) -> (1, c); 'set(c) -> (2, c); 'span(c) -> (2, c); 'any -> (3, 0); _ -> (4, 0) }
+            case {
+                kind == 1 -> {
+                    n = loop n = 1 { x + n < len(code) -> case code[x + n] { 'next(_) -> again(n + 1); _ -> n }; else -> n }
+                    ("`" ++ shown(n, fn(k) { case code[x + k] { 'byte(c) -> c; 'next(c) -> c; _ -> 63 } }) ++ "`", 0)
+                }
+                kind == 2 -> {
+                    // by what is in it, or by what is not where that is most letters
+                    n = loop i = 0, n = 0 { i >= 256 -> n; else -> again(i + 1, if cls[c * 256 + i] == 1 { n + 1 } else { n }) }
+                    if n > 128 { ("any character but " ++ runs(cls, c, 0), 1) } else { (runs(cls, c, 1), 0) }
+                }
+                kind == 3 -> ("any character", 1)
+                else -> ("the end of the text", 0)
+            }
+        }
+    }
+}
+
+// what was expected, joined: "a value", "`,` or `}`", "`+`, `-` or the end of the text". A thing two rules expect is said once, and one
+// that is most letters there are only where nothing else is, where it would help nobody
+fn expected(g, want, nw ∈ 0..wantcap) (String) {
+    var words := array { "" : _ ∈ 0..wantcap - 1 }
+    var most := array { 0 : _ ∈ 0..wantcap - 1 }
+    narrow = loop i = 0, narrow = 0 {
+        i >= nw || i >= wantcap -> narrow
+        else -> {
+            (s, w) = said(g, want[i])
+            words[i] := s
+            most[i] := w
+            again(i + 1, if w == 0 { 1 } else { narrow })
+        }
+    }
+    n = loop i = 0, n = 0 {
+        i >= nw || i >= wantcap -> n
+        else -> {
+            s = words[i]
+            seen = loop j = 0 { j >= n || j >= wantcap -> false; words[j] == s -> true; else -> again(j + 1) }
+            if seen || narrow == 1 && most[i] == 1 { again(i + 1, n) } else { words[n] := s; again(i + 1, n + 1) }
+        }
+    }
+    loop i = 0, s = "something else" { i >= n || i >= wantcap -> s; else -> again(i + 1, case { i == 0 -> words[i]; i == n - 1 -> s ++ " or " ++ words[i]; else -> s ++ ", " ++ words[i] }) }
+}
+
+// what stands at a place, in words: the end, a line's end, or the text to the line's end, 24 bytes of it at most and no letter cut
+fn standing(src ∈ Array(0..255), p) (String) {
+    case {
+        p >= len(src) -> "the text ends there"
+        src[p] == 10 || src[p] == 13 -> "the line ends there"
+        else -> {
+            n = loop n = 0 { n >= 24 || p + n >= len(src) -> n; src[p + n] == 10 || src[p + n] == 13 -> n; else -> again(n + 1) }
+            m = loop m = n { m > 1 && p + m < len(src) -> if src[p + m] >= 128 && src[p + m] < 192 { again(m - 1) } else { m }; else -> m }
+            "found `" ++ shown(m, fn(k) { src[p + k] }) ++ "`"
+        }
+    }
+}
+
+// WHERE A TEXT IS NO TEXT OF THE GRAMMAR, AND WHAT IS WRONG THERE: a place of it, the farthest the parse came to, and the words, "expected
+// a value, found `]`". Of a text that `parse` refuses; it costs two runs more, which a text that is right does not pay.
+pub fn failure(g, src ∈ Array(0..255)) (at ∈ Nat, why ∈ String) where len(src) < 2^24 ensure at <= len(src) {
+    (far, nw, want, full) = trace(g, src)
+    // at a letter's first byte
+    p = loop p = far { p > 0 && p < len(src) && src[p] >= 128 && src[p] < 192 -> again(p - 1); else -> p }
+    (p, case {
+        full == 1 -> "it is nested too deep to be read"
+        full == 2 -> "it has more parts than there is room for"
+        else -> "expected " ++ expected(g, want, nw) ++ ", " ++ standing(src, p)
+    })
+}
+
+// a place of a text as a person counts it: its line and its column, from 1, the column in characters and not in bytes
+pub fn spot(src ∈ Array(0..255), at ∈ Nat) (line ∈ Nat, column ∈ Nat) where at <= len(src) && len(src) < 2^24 ensure 1 <= line && 1 <= column {
+    loop i = 0, line = 1, column = 1 invariant 0 <= i && 1 <= line && line <= i + 1 && 1 <= column && column <= i + 1 {
+        i >= at -> (line, column)
+        src[i] == 10 -> again(i + 1, line + 1, 1)
+        src[i] >= 128 && src[i] < 192 -> again(i + 1, line, column)
+        else -> again(i + 1, line, column + 1)
+    }
+}
+
+// a failure in a sentence: "line 3, column 14: expected `,` or `}`, found `"b": 2`"
+pub fn wrong(g, src ∈ Array(0..255)) (String) where len(src) < 2^24 {
+    (p, why) = failure(g, src)
+    (line, column) = spot(src, p)
+    "line " ++ decimal(line) ++ ", column " ++ decimal(column) ++ ": " ++ why
+}
+
+// parse, and the farthest place a match failed at, which for a text in the grammar is its end
+pub fn parse_far(g, src ∈ Array(0..255)) where len(src) < 2^24 {
+    (ok, ne, ev) = parse(g, src)
+    (far, _, _, _) = trace(g, src)
+    (ok, ne, ev, far)
+}
 
 // a place of a text in words: its line, from 1, and what stands there to the line's end
 pub fn place(src ∈ Array(0..255), at ∈ Nat) (String) where at <= len(src) && len(src) < 2^24 {
@@ -234,7 +493,7 @@ pub fn place(src ∈ Array(0..255), at ∈ Nat) (String) where at <= len(src) &&
 pg_sp = many(alt(class(" \t\r\n"), seq(text("//"), many(seq(not(byte(10)), anybyte())))))
 pg_alpha = alt(alt(range(97, 122), range(65, 90)), byte(95))
 pg_ident = seq(pg_alpha, many(alt(pg_alpha, range(48, 57))))
-pg_kw = seq(alt(alt(text("rule"), text("token")), text("skip")), not(alt(pg_alpha, range(48, 57))))
+pg_kw = seq(alt(alt(text("rule"), text("token")), alt(text("skip"), text("operators"))), not(alt(pg_alpha, range(48, 57))))
 pg_quoted = alt(seq(byte(34), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(34)), anybyte()))), byte(34))),
     seq(byte(39), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(39)), anybyte()))), byte(39))))
 pg_set = seq(byte(91), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(93)), anybyte()))), byte(93)))
@@ -244,7 +503,12 @@ pg_suffix = alt(capture(5, seq(pg_primary, seq(pg_sp, class("*+?")))), pg_primar
 pg_prefix = alt(capture(4, seq(class("!&"), seq(pg_sp, pg_suffix))), pg_suffix)
 pg_seq = capture(3, many(seq(pg_sp, pg_prefix)))
 pg_alt = capture(2, seq(pg_seq, many(seq(seq(pg_sp, byte(47)), pg_seq))))
-pg_def = capture(1, seq(seq(pg_sp, capture(10, pg_kw)), seq(seq(pg_sp, opt(capture(11, pg_ident))), seq(seq(pg_sp, text("<-")), call(1)))))
+pg_def = capture(1, seq(seq(pg_sp, capture(10, pg_kw)), seq(seq(pg_sp, opt(capture(11, pg_ident))), seq(seq(pg_sp, opt(capture(12, pg_quoted))), seq(seq(pg_sp, text("<-")), seq(call(1), opt(seq(seq(pg_sp, byte(123)), seq(many1(pg_level), seq(pg_sp, byte(125)))))))))))
+// a level of operators, its word and then each operator, a name and its text
+pg_letter = alt(pg_alpha, range(48, 57))
+pg_word = seq(alt(alt(alt(text("left"), text("right")), text("none")), alt(text("prefix"), text("postfix"))), not(pg_letter))
+pg_mark = alt(alt(capture(7, pg_quoted), capture(8, pg_set)), seq(seq(byte(40), pg_sp), seq(call(1), seq(pg_sp, byte(41)))))
+pg_level = seq(seq(pg_sp, capture(14, pg_word)), many1(capture(15, seq(seq(pg_sp, capture(13, pg_ident)), seq(pg_sp, pg_mark)))))
 pg_grammar = add(add(empty(), seq(many(pg_def), pg_sp)), pg_alt)
 
 pg_codecap = 16384
@@ -278,8 +542,12 @@ fn pg_same(src, a, b, n) {
     }
 }
 
-// a fragment's code written at pos, its class numbers past kpos / 256 classes, and its return; its classes at kpos
-fn pg_put(gc inout, gk inout, code, cl, lo, hi, klo, khi, pos, kpos) {
+// a fragment's code written at pos, its class numbers past kpos / 256 classes; its classes at kpos
+fn pg_put(gc inout, gk inout, code, cl, fs, fk, i, nf, ct, kt, pos, kpos) {
+    lo = fs[i]
+    hi = if i + 1 < nf { fs[i + 1] } else { ct }
+    klo = fk[i]
+    khi = if i + 1 < nf { fk[i + 1] } else { kt }
     ignore(loop q = 0 {
         q >= hi - lo -> 0
         else -> {
@@ -288,25 +556,119 @@ fn pg_put(gc inout, gk inout, code, cl, lo, hi, klo, khi, pos, kpos) {
             again(q + 1)
         }
     })
-    gc[pos + hi - lo] := 'ret
     ignore(loop q = 0 { q >= khi - klo -> 0; else -> { gk[kpos + q] := cl[klo + q]; again(q + 1) } })
-    (pos + hi - lo + 1, kpos + khi - klo)
+    (pos + hi - lo, kpos + khi - klo)
 }
+
+// AN EXPRESSION'S OPERATORS, by levels 1 to n, the loosest first. The grammar they stand for is the ladder, a rule a level:
+//
+//   E(k) <- E(k + 1) (o E(k + 1))*      a level of `left` operators o, each a node of the operator and its right operand
+//   E(k) <- E(k + 1) (o E(k))?          `right`
+//   E(k) <- E(k + 1) (o E(k + 1))?      `none`: a < b < c is no expression
+//   E(k) <- E(k + 1) o*                 `postfix`
+//   E(n + 1) <- o E(k) / … / operand    each `prefix` operator o of any level k, wherever an operand may stand: nothing else is meant
+//
+// Unfolded into each other, E(k) is the operand and then the tails of the levels n, n - 1, … k, so every E(k) is a beginning of
+// E(1)'s code, and one code serves them all: before each level's tail, `level(k)` returns where the rule called was a tighter one.
+// Which was called is in the call's frame, so a precedence costs the stack nothing and a grammar without operators nothing at all.
+// Rule r is E(1) between its events, and q .. q + n are E(1) .. E(n + 1).
+fn pg_climb(gc inout, gk inout, gs inout, code, cl, fs, fk, i, nf, ct, kt, on, oa, ol, ox, r, q, p0, p1, n, at, kat) {
+    var pos := at + 5
+    var kp := kat
+    var pj := array { 0 : _ ∈ 0..255 }
+    gs[r] := at
+    gc[at] := 'open(r)
+    gc[at + 1] := 'call(1)
+    gc[at + 2] := 'call(q)
+    gc[at + 3] := 'close(r)
+    gc[at + 4] := 'ret
+    loop k = 0 { k > n -> (); else -> { gs[q + k] := at + 5; again(k + 1) } }
+    loop j = p0 {
+        j >= p1 -> ()
+        oa[j] != 112 -> again(j + 1)
+        else -> {
+            c = pos
+            gc[c + 1] := 'open(on[j])
+            (a, b) = pg_put(gc, gk, code, cl, fs, fk, ox[j], nf, ct, kt, c + 2, kp)
+            kp := b
+            gc[a] := 'call(1)
+            gc[a + 1] := 'call(q + ol[j] - 1)
+            gc[a + 2] := 'close(on[j])
+            pj[j] := a + 3
+            pos := a + 4
+            gc[c] := 'choice(a + 4 - c)
+            again(j + 1)
+        }
+    }
+    (pa, ka) = pg_put(gc, gk, code, cl, fs, fk, i, nf, ct, kt, pos, kp)
+    pos := pa
+    kp := ka
+    // the levels' tails, the tightest first; hi past the level's last operator
+    loop hi = p1 {
+        hi <= p0 -> ()
+        else -> {
+            k = ol[hi - 1]
+            how = oa[hi - 1]
+            lo = loop lo = hi - 1 { lo > p0 -> if ol[lo - 1] == k { again(lo - 1) } else { lo }; else -> lo }
+            if how == 112 {
+                // a prefix operator's operand has had every tail as tight as it: the looser ones are next
+                loop j = lo { j >= hi -> (); else -> { gc[pj[j]] := 'commit(pos - pj[j]); again(j + 1) } }
+            } else {
+                g = pos + 2
+                gc[g - 2] := 'level(q + k - 1)
+                gc[g - 1] := 'ret
+                gc[g + 1] := 'call(1)
+                pos := g + 2
+                loop j = lo {
+                    j >= hi -> ()
+                    else -> {
+                        c = pos
+                        more = if j < hi - 1 { 1 } else { 0 }
+                        gc[c + more] := 'open(on[j])
+                        (a, b) = pg_put(gc, gk, code, cl, fs, fk, ox[j], nf, ct, kt, c + more + 1, kp)
+                        kp := b
+                        e = if how == 111 { a } else {
+                            gc[a] := 'call(1)
+                            gc[a + 1] := 'call(if how == 114 { q + k - 1 } else { q + k })
+                            a + 2
+                        }
+                        gc[e] := 'close(on[j])
+                        if more == 1 { pj[j] := e + 1; gc[c] := 'choice(e + 2 - c) } else { () }
+                        pos := e + 1 + more
+                        again(j + 1)
+                    }
+                }
+                t = pos
+                loop j = lo { j >= hi - 1 -> (); else -> { gc[pj[j]] := 'commit(t - pj[j]); again(j + 1) } }
+                gc[t] := 'commit(if how == 108 || how == 111 { g - t } else { 1 })
+                gc[g] := 'choice(t + 1 - g)
+                pos := t + 1
+            }
+            again(lo)
+        }
+    }
+    gc[pos] := 'ret
+    (pos + 1, kp)
+}
+
+// a text's byte, its first or one past it
+fn pg_byte(c, first?) { if first? { 'byte(c) } else { 'next(c) } }
 
 // the byte a text's escape stands for
 fn pg_escaped(c) { if c == 110 { 10 } else { if c == 116 { 9 } else { if c == 114 { 13 } else { c } } } }
 
-// the rule or token the bytes o..p - 1 name, of nn of them, or -1
-fn pg_named(src, nst, nln, nn, o, p) {
+// the rule or token the bytes o..p - 1 name, of nn names, or -1; an operator is none
+fn pg_named(src, nst, nln, nop, nn, o, p) {
     loop i = 0 {
         i >= nn -> 0 - 1
-        nln[i] == p - o && pg_same(src, nst[i], o, p - o) -> i
+        nop[i] == 0 && nln[i] == p - o && pg_same(src, nst[i], o, p - o) -> i
         else -> again(i + 1)
     }
 }
 
-// a grammar, or the place in its text where it is none and why
-pub notation peg(w ∈ String) {
+// a grammar, or the place in its text where it is none and why. `w` is given no set, though a notation's text is a String: with one, a grammar a program
+// names twice had this proven of every text there is, minutes that end in no proof (grammar-2026-12-26, finding 2)
+pub notation peg(w) {
     src = utf8_encode(w)
     (ok, ne, ev, far) = parse_far(pg_grammar, src)
     if ok == 0 { result.'err((far, "the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`")) } else { pg_folded(src, ne, ev) }
@@ -317,19 +679,37 @@ fn pg_folded(src, ne, ev) {
     // the names of the rules and tokens, in order: rule 2 + i is the i-th
     var nst := array { 0 : _ ∈ 0..255 }
     var nln := array { 0 : _ ∈ 0..255 }
+    var nop := array { 0 : _ ∈ 0..255 }
     nn = loop k = 0, o = 0, n = 0 {
         k >= ne -> n
-        ev[2 * k] == 22 -> again(k + 1, ev[2 * k + 1], n)
-        ev[2 * k] == 23 -> { nst[n] := o; nln[n] := ev[2 * k + 1] - o; again(k + 1, o, n + 1) }
+        ev[2 * k] == 22 || ev[2 * k] == 26 -> again(k + 1, ev[2 * k + 1], n)
+        ev[2 * k] == 23 || ev[2 * k] == 27 -> {
+            nst[n] := o
+            nln[n] := ev[2 * k + 1] - o
+            nop[n] := if ev[2 * k] == 27 { 1 } else { 0 }
+            again(k + 1, o, n + 1)
+        }
         else -> again(k + 1, o, n)
     }
     // the place of the first name that nothing defines, or -1
     lost = loop k = 0, o = 0 {
         k >= ne -> 0 - 1
         ev[2 * k] == 12 -> again(k + 1, ev[2 * k + 1])
-        ev[2 * k] == 13 && pg_named(src, nst, nln, nn, o, ev[2 * k + 1]) < 0 -> o
+        ev[2 * k] == 13 && pg_named(src, nst, nln, nop, nn, o, ev[2 * k + 1]) < 0 -> o
         else -> again(k + 1, o)
     }
+    // the place of the first definition whose operators are missing, or are not its to have; and how many rules the levels are
+    (odd, nq) = loop k = 0, o = 0, ops = 0, lv = 0, nq = 0 {
+        k >= ne -> (0 - 1, nq)
+        ev[2 * k] == 20 -> again(k + 1, ev[2 * k + 1], 0, 0, nq)
+        ev[2 * k] == 21 -> again(k + 1, o, if src[o] == 111 { 1 } else { 0 }, lv, nq)
+        ev[2 * k] == 29 -> again(k + 1, o, ops, lv + 1, nq)
+        ev[2 * k] == 3 && (ops == 1 && lv == 0 || ops == 0 && lv > 0) -> (o, nq)
+        ev[2 * k] == 3 -> again(k + 1, o, ops, lv, if ops == 1 { nq + lv + 1 } else { nq })
+        else -> again(k + 1, o, ops, lv, nq)
+    }
+    if odd >= 0 { result.'err((odd, "operators and their levels go together: `operators NAME <- operand { left plus \"+\" … }`")) } else {
+    if 2 + nn + nq > 255 { result.'err((0, "more than 253 rules, tokens, operators and levels")) } else {
     if lost >= 0 { result.'err((lost, "a name no `rule` or `token` defines")) } else { if nn == 0 { result.'err((0, "no `rule` or `token`")) } else {
     var code := array { 'fail : _ ∈ 0..pg_codecap - 1 }
     var cl := array { 0 : _ ∈ 0..pg_codecap * 4 - 1 }
@@ -337,7 +717,31 @@ fn pg_folded(src, ne, ev) {
     var fk := array { 0 : _ ∈ 0..pg_fragcap - 1 }
     var mk := array { 0 : _ ∈ 0..pg_fragcap - 1 }
     var mo := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    // of a fragment: 1 a rule's code, 2 the operand of operators; its rule's number; and of operators, the first and the last past, their
+    // levels and the first of the levels' rules
     var dk := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var dn := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var df := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var dt := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var dl := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var dq := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    // of an operator: its number, its level's word by a letter (l r n, p a prefix, o a postfix), its level, its text's fragment
+    var on := array { 0 : _ ∈ 0..255 }
+    var oa := array { 0 : _ ∈ 0..255 }
+    var ol := array { 0 : _ ∈ 0..255 }
+    var ox := array { 0 : _ ∈ 0..255 }
+    // whether rule r is a token, and where its name for a reader is written
+    var tk := array { 0 : _ ∈ 0..255 }
+    var ls := array { 0 : _ ∈ 0..255 }
+    var le := array { 0 : _ ∈ 0..255 }
+    // the definition's number, the names met, the operators met and the first of this definition's, its levels, the level's word, the next level's rule
+    var cur := 0
+    var met := 0
+    var np := 0
+    var p0 := 0
+    var lv := 0
+    var how := 0
+    var qn := 2 + nn
     // the fold: k the event, nf the fragments, ct and kt the code's and the classes' tops, d the open nodes, kind the definition's
     // (1 rule, 2 token, 3 skip), nr the rules and tokens folded, si skip's fragment
     (nf, ct, kt, si) = loop k = 0, nf = 0, ct = 0, kt = 0, d = 0, kind = 0, nr = 0, si = 0 - 1 {
@@ -350,8 +754,28 @@ fn pg_folded(src, ne, ev) {
             m = if d > 0 { mk[d - 1] } else { 0 }
             o = if d > 0 { mo[d - 1] } else { 0 }
             case {
-                r == 10 -> again(k + 1, nf, ct, kt, d - 1, if src[o] == 114 { 1 } else { if src[o] == 116 { 2 } else { 3 } }, nr, si)
-                r == 11 -> again(k + 1, nf, ct, kt, d - 1, kind, nr, si)
+                r == 10 -> {
+                    cur := 1
+                    p0 := np
+                    lv := 0
+                    again(k + 1, nf, ct, kt, d - 1, if src[o] == 114 || src[o] == 111 { 1 } else { if src[o] == 116 { 2 } else { 3 } }, nr, si)
+                }
+                r == 11 -> {
+                    // a token's name for a reader is its own, unless it gives another
+                    cur := 2 + met
+                    met := met + 1
+                    if kind == 2 { tk[cur] := 1; ls[cur] := o; le[cur] := p } else { () }
+                    again(k + 1, nf, ct, kt, d - 1, kind, nr, si)
+                }
+                r == 12 -> { ls[cur] := o + 1; le[cur] := p - 1; again(k + 1, nf, ct, kt, d - 1, kind, nr, si) }
+                r == 13 -> { on[np] := 2 + met; met := met + 1; again(k + 1, nf, ct, kt, d - 1, kind, nr, si) }
+                r == 14 -> {
+                    // an operator's text is a token's: the spaces before it are skipped once for its level
+                    how := if src[o] == 112 { if src[o + 1] == 111 { 111 } else { 112 } } else { src[o] }
+                    lv := lv + 1
+                    again(k + 1, nf, ct, kt, d - 1, 2, nr, si)
+                }
+                r == 15 -> { oa[np] := how; ol[np] := lv; ox[np] := nf - 1; np := np + 1; again(k + 1, nf, ct, kt, d - 1, kind, nr, si) }
                 r == 6 || r == 7 || r == 8 || r == 9 -> {
                     // a primary: its code at ct, its class at kt
                     fs[nf] := ct
@@ -359,14 +783,14 @@ fn pg_folded(src, ne, ev) {
                     (ct2, kt2) = case {
                         r == 9 -> { code[ct] := 'any; (ct + 1, kt) }
                         r == 6 -> {
-                            code[ct] := 'call(pg_named(src, nst, nln, nn, o, p) + 2)
+                            code[ct] := 'call(pg_named(src, nst, nln, nop, nn, o, p) + 2)
                             (ct + 1, kt)
                         }
                         r == 7 -> {
                             c2 = loop j = o + 1, c = ct {
                                 j >= p - 1 -> c
-                                src[j] == 92 -> { code[c] := 'byte(pg_escaped(src[j + 1])); again(j + 2, c + 1) }
-                                else -> { code[c] := 'byte(src[j]); again(j + 1, c + 1) }
+                                src[j] == 92 -> { code[c] := pg_byte(pg_escaped(src[j + 1]), c == ct); again(j + 2, c + 1) }
+                                else -> { code[c] := pg_byte(src[j], c == ct); again(j + 1, c + 1) }
                             }
                             (c2, kt)
                         }
@@ -470,13 +894,25 @@ fn pg_folded(src, ne, ev) {
                     a = if nf > 0 { fs[nf - 1] } else { 0 }
                     if kind == 3 {
                         again(k + 1, nf, ct, kt, d - 1, 0, nr, nf - 1)
+                    } else { if lv > 0 {
+                        dk[m] := 2
+                        dn[m] := cur
+                        df[m] := p0
+                        dt[m] := np
+                        dl[m] := lv
+                        dq[m] := qn
+                        // an operand is an expression: each level's rule goes by the name of the whole
+                        loop j = 0 { j > lv -> (); else -> { ls[qn + j] := ls[cur]; le[qn + j] := le[cur]; again(j + 1) } }
+                        qn := qn + lv + 1
+                        again(k + 1, nf, ct, kt, d - 1, 0, nr, si)
                     } else {
                         pg_open(code, a, ct)
-                        code[a] := 'open(nr + 2)
-                        code[ct + 1] := 'close(nr + 2)
+                        code[a] := 'open(cur)
+                        code[ct + 1] := 'close(cur)
                         dk[if nf > 0 { nf - 1 } else { 0 }] := 1
+                        dn[if nf > 0 { nf - 1 } else { 0 }] := cur
                         again(k + 1, nf, ct + 2, kt, d - 1, 0, nr + 1, si)
-                    }
+                    } }
                 }
                 else -> again(k + 1, nf, ct, kt, d - 1, kind, nr, si)
             }
@@ -495,18 +931,45 @@ fn pg_folded(src, ne, ev) {
     gc[4] := 'call(1)
     gc[5] := 'ret
     gs[1] := 6
-    (p1, k1) = if si >= 0 {
-        pg_put(gc, gk, code, cl, fs[si], if si + 1 < nf { fs[si + 1] } else { ct }, fk[si], if si + 1 < nf { fk[si + 1] } else { kt }, 6, 0)
-    } else { gc[6] := 'ret; (7, 0) }
-    (pn, kn, rn) = loop i = 0, pos = p1, kpos = k1, r = 2 {
-        i >= nf -> (pos, kpos, r)
+    (p1, k1) = if si >= 0 { pg_put(gc, gk, code, cl, fs, fk, si, nf, ct, kt, 6, 0) } else { (6, 0) }
+    gc[p1] := 'ret
+    (pn, kn) = loop i = 0, pos = p1 + 1, kpos = k1 {
+        i >= nf -> (pos, kpos)
         dk[i] == 1 -> {
-            gs[r] := pos
-            (p2, k2) = pg_put(gc, gk, code, cl, fs[i], if i + 1 < nf { fs[i + 1] } else { ct }, fk[i], if i + 1 < nf { fk[i + 1] } else { kt }, pos, kpos)
-            again(i + 1, p2, k2, r + 1)
+            gs[dn[i]] := pos
+            (p2, k2) = pg_put(gc, gk, code, cl, fs, fk, i, nf, ct, kt, pos, kpos)
+            gc[p2] := 'ret
+            again(i + 1, p2 + 1, k2)
         }
-        else -> again(i + 1, pos, kpos, r)
+        dk[i] == 2 -> {
+            (p2, k2) = pg_climb(gc, gk, gs, code, cl, fs, fk, i, nf, ct, kt, on, oa, ol, ox, dn[i], dq[i], df[i], dt[i], dl[i], pos, kpos)
+            again(i + 1, p2, k2)
+        }
+        else -> again(i + 1, pos, kpos)
     }
-    result.'ok((array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..kn - 1 }, array { gs[q] : q ∈ 0..255 }, rn))
-    } }
+    // the rules' names, in the order of their numbers; the spaces' is "space" where the grammar gives none. A token's, and
+    // the spaces', begins with a byte 1
+    var gn := array { 0 : _ ∈ 0..pg_codecap - 1 }
+    var ga := array { 0 : _ ∈ 0..256 }
+    space = utf8_encode("space")
+    nb = loop r = 0, n = 0 {
+        r >= 256 -> n
+        else -> {
+            t = if r == 1 || tk[r] == 1 { gn[n] := 1; n + 1 } else { n }
+            e = if r == 1 && le[1] == 0 {
+                ignore(loop j = 0 { j >= 5 -> 0; else -> { gn[t + j] := space[j]; again(j + 1) } })
+                t + 5
+            } else {
+                loop j = ls[r], n = t {
+                    j >= le[r] -> n
+                    src[j] == 92 -> { gn[n] := pg_escaped(src[j + 1]); again(j + 2, n + 1) }
+                    else -> { gn[n] := src[j]; again(j + 1, n + 1) }
+                }
+            }
+            ga[r + 1] := e
+            again(r + 1, e)
+        }
+    }
+    result.'ok((array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..kn - 1 }, array { gs[q] : q ∈ 0..255 }, qn, array { gn[q] : q ∈ 0..nb - 1 }, array { ga[q] : q ∈ 0..256 }))
+    } } } }
 }

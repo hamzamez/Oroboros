@@ -1,0 +1,123 @@
+// calc: WHAT AN EXPRESSION IS WORTH, IN WHOLE NUMBERS.
+//
+//   calc "2 + 3 * 4" "-2 ^ 2" "(1 + 2" "7 / (3 - 3)"
+//
+//   14
+//   -4
+//   line 1, column 7: expected `)`, the text ends there
+//   7 / (3 - 3)
+//     ^ nothing is divided by zero
+//
+// The grammar says how tightly each operator holds, a level a line, the loosest first, and which side a run of equal ones leans to:
+// 10 - 4 - 3 is 3, 2 ^ 3 ^ 2 is 2 ^ 9. An operator is a node of the parse, closed after its right operand, so the events in order are
+// the expression in postfix and one stack of values is the whole of the arithmetic.
+use grammar
+use os
+use io
+
+sums = grammar.peg {
+    skip <- [ \t\n\r]*
+    operators sum "an expression" <- number / "(" sum ")" {
+        left plus "+" minus "-"
+        left times "*" over "/" rest "%"
+        prefix negative "-"
+        right power "^"
+    }
+    token number "a number" <- [0-9]+
+}
+// rules are numbered as they are written, from 2, an operator as a rule is
+plus = 3
+minus = 4
+times = 5
+over = 6
+rest = 7
+negative = 8
+power = 9
+number = 10
+
+// a value is a whole number of at most fifteen digits
+cap = 10^15 - 1
+set Value = -(10^15 - 1)..10^15 - 1
+// what went wrong: 0 nothing, 1 a number too large, 2 a division by zero, 3 a power below one
+set Fault = 0..3
+
+fn product(a ∈ Value, b ∈ Value) (Value, Fault) {
+    c = a * b
+    if c > cap || c < 0 - cap { (0, 1) } else { (c, 0) }
+}
+// a to the b, by squaring: x to the n times r is what is left to know
+fn raised(a ∈ Value, b ∈ Value) (Value, Fault) {
+    if b < 0 { (0, 3) } else {
+        loop x = a, n = b, r = 1, bad = 0 invariant 0 - cap <= x && x <= cap && 0 - cap <= r && r <= cap && 0 <= bad && bad <= 3 && 0 <= n && n <= cap {
+            n == 0 || bad > 0 -> (r, bad)
+            n % 2 == 1 -> { (s, f) = product(r, x); again(x, n - 1, s, f) }
+            else -> { (y, f) = product(x, x); again(y, n / 2, r, f) }
+        }
+    }
+}
+fn applied(o, a ∈ Value, b ∈ Value) (Value, Fault) {
+    case {
+        o == plus || o == minus -> { c = if o == plus { a + b } else { a - b }; if c > cap || c < 0 - cap { (0, 1) } else { (c, 0) } }
+        o == times -> product(a, b)
+        o == power -> raised(a, b)
+        b == 0 -> (0, 2)
+        o == over -> (a / b, 0)
+        else -> (a % b, 0)
+    }
+}
+
+fn why(f) (String) {
+    case { f == 1 -> "a number of more than fifteen digits"; f == 2 -> "nothing is divided by zero"; else -> "a power below zero is no whole number" }
+}
+
+deepest = 256
+
+// what the expression is worth, or what is wrong with it
+fn answer(text ∈ String) (String) {
+    src = utf8_encode(text)
+    if len(src) >= 2^10 { "an expression of more than a thousand letters" } else {
+        (ok, ne, ev) = grammar.parse(sums, src)
+        if ok == 0 { grammar.wrong(sums, src) } else {
+            // the values not yet used, and where each operator not yet closed was written
+            var at := array { 0 : _ ∈ 0..deepest - 1 }
+            var v := array { 0 : _ ∈ 0..deepest - 1 }
+            (value, bad, place) = loop k = 0, n = 0, d = 0 invariant 0 <= n && 0 <= d && 0 <= k && (∀ i ∈ 0..deepest - 1 : 0 - cap <= v[i] && v[i] <= cap) {
+                k >= ne -> (if n > 0 { v[0] } else { 0 }, 0, 0)
+                n >= deepest || d >= deepest - 1 -> (0, 4, 0)
+                ev[2 * k] % 2 == 0 -> { at[d] := ev[2 * k + 1]; again(k + 1, n, d + 1) }
+                else -> {
+                    r = ev[2 * k] / 2
+                    o = if d > 0 { at[d - 1] } else { 0 }
+                    case {
+                        r == number -> {
+                            (x, f) = loop i = o, x = 0 invariant 0 <= x && x <= cap {
+                                i < 0 || i >= ev[2 * k + 1] || i >= len(src) -> (x, 0)
+                                x > (cap - 9) / 10 -> (0, 1)
+                                else -> again(i + 1, x * 10 + (if src[i] >= 48 && src[i] <= 57 { src[i] - 48 } else { 0 }))
+                            }
+                            v[n] := x
+                            if f > 0 { (0, f, o) } else { again(k + 1, n + 1, if d > 0 { d - 1 } else { 0 }) }
+                        }
+                        r == negative && n > 0 -> { v[n - 1] := 0 - v[n - 1]; again(k + 1, n, if d > 0 { d - 1 } else { 0 }) }
+                        r >= plus && r <= power && n > 1 -> {
+                            (x, f) = applied(r, v[n - 2], v[n - 1])
+                            v[n - 2] := x
+                            if f > 0 { (0, f, o) } else { again(k + 1, n - 1, if d > 0 { d - 1 } else { 0 }) }
+                        }
+                        else -> again(k + 1, n, if d > 0 { d - 1 } else { 0 })
+                    }
+                }
+            }
+            case {
+                bad == 0 -> decimal(value)
+                bad == 4 -> "an expression deeper than this reads"
+                else -> { (line, column) = grammar.spot(src, if place >= 0 && place <= len(src) { place } else { 0 }); "line " ++ decimal(line) ++ ", column " ++ decimal(column) ++ ": " ++ why(bad) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 { i >= len(av) -> (); else -> { ignore(io.print_line(answer(av[i]))); again(i + 1) } }
+}

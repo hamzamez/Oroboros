@@ -37,6 +37,13 @@ third round of Win32 ([winfive](winfive-2026-12-26.md)) and the book's session e
 **What a name reaches.** One alias of two modules refused every program of the folder, one that uses nothing of it included (385): it is told to who uses it. A file and a target's part under one path were two modules, the file taken in silence (386): refused, both named. `tea` lent and handed on was named `…` (388).
 A `}` too many ended a file in silence. On the browser a program that decodes a text inside an expression did not load. A map of tables is as its type says on Go and the browser, and refused in words on windows. A block that ends in an `assert` says its line.
 
+**A notation's block.** Its value is computed while compiling, by a run.
+
+| what was slow, or refused | why | now |
+|---|---|---|
+| `examples/json/why.oro`, 66 s for Go | a constant's block is read once ([ADR 0251](../../docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md)), but not one whose value holds a table, and a grammar is a record of tables: it was run at each place that names it, six times, each asked every claim | read once, and each place has a copy of the tables: 28 s, the emitted text the same (`eval/notation.go`) |
+| a block with a call in an arm its run does not take: "internal: a claim was asked of nobody" | the run ends the claims it comes to | what it never reached is thrown away with its code, and nothing is owed of it (`ir/askrun.go`, `unreached`) |
+
 ## What failed first
 
 1. **Two makers of a computation's text.** The one text of a choice and of a loop was made in one place and a table's rule's in another, which did not mark what it had read: `linkrev` and `freq`, both of the corpus, were refused. There is one maker now.

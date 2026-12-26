@@ -57,7 +57,7 @@ A shared machine, least of 21 runs in the process, two such series, milliseconds
 | their join, 801,470 rows, sorted | 63 | 56 | 46 |
 | their union | 1.5 | 2.5 | below the clock |
 | walk of a million places, three million steps, with its ways | 30 | 29 | 35 |
-| rules, 502,510 facts, the whole process | 58 | 41 | 68 |
+| rules, 502,510 facts (by hand one less, a row of zeros), the whole process | 58 | 41 | 68 |
 
 The hand's closure, walk and rules are the same algorithm; its sort is `slices.Sort`, pattern-defeating quicksort, and ours the library's stable merge sort: that is the difference of the two rows with a sort, 1.2 to 1.5 times, and `lib/sort`'s to answer. The union on windows is not profiled: **owed**.
 
@@ -68,7 +68,7 @@ The hand's closure, walk and rules are the same algorithm; its sort is `slices.S
 2. **An outlined block that answers a table's length loses it** (`ir/outline.go`): `if done < len(r)` after a block that computed `len(r)` leaves `π (len %0) le …` on a guard that now reads the call's result, and IR_P does not verify (W6) on windows. Met in `join`, called through an `Option`; written by hand in 12 lines it did not come again.
 3. **A difference proven not below 0 by a claim is −309..309 to the browser's `ascii`** (W5): `ascii(src, from[i], upto[i] - from[i])` with `from[i] <= upto[i]` known. Go takes it. The program holds lengths instead. Not made small either.
 4. **A definition called once is proven among its caller's facts**, and refused in a large caller though it stands alone (`eval/shared.go`, `sharedAt = 2`): `reach.traced` in a program that builds its own graph. Called at two places it is proven by itself, and passes. A right program refused: the thought cause is the prover's limit of 400 facts.
-5. **Proving is not linear in a program**: eight operations of `relation` in one `main` took 35 s, the same in two halves 5 s and 1 s.
+5. **Proving is not linear in a program**: eight operations of `relation` in one `main` took 35 s, the first four 5 s, and the others two at a time 1 s each.
 6. **A notation's value as a constant of the file costs 5 s, in a function 0.4 s**: the constant is proven as a definition (`stands`).
 7. **What an invariant says of a length is not read where a number's representation is chosen**: a union of tables a loop carries was refused, "a size is [0, 2⁶³ + …]", with `len(all) <= 2^46` in the loop's invariant. `beside` says it again as a guard no relation fails.
 8. Sets: `Array(0..top) inout` with `top` a parameter, "is not a type"; `set Weight = 0..FAR` with FAR a constant, "FAR is no end of a range"; `Choice(Weight)`, "Weight is not bound". And `access.called(…)` where `access` is a constant that is a record is read as a module's.

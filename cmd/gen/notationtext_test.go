@@ -43,7 +43,7 @@ func TestANotationReadsBytesAsText(t *testing.T) {
 		return surfaceGen(t, "go", map[string]string{"p.oro": "use io\npub notation k(w ∈ String) {\n    b = utf8_encode(w)\n" + body + "\n}\nexport fn main() { r = k {aéb}; ignore(io.print_line(" + use + ")) }\n"})
 	}
 	for _, c := range [][3]string{
-		{"    x = array { b[i] : i ∈ 0..len(b) - 2 }\n    if utf8_valid(x) { utf8_decode(x) } else { \"none\" }", "r", `"aé"`},
+		{"    x = array { b[i] : i ∈ 0..len(b) - 2 }\n    if utf8_valid(x) { utf8_decode(x) } else { \"none\" }", "r", `"a\u00E9"`},
 		{"    x = array { b[i] : i ∈ 0..1 }\n    if utf8_valid(x) { utf8_decode(x) } else { \"none\" }", "r", `"none"`},
 		{"    var t := array { \"\" : _ ∈ 0..3 }\n    loop i = 0 { i >= len(b) -> (); else -> { t[b[i] % 4] := t[b[i] % 4] ++ string_of(if b[i] < 128 { b[i] } else { 63 }); again(i + 1) } }\n    t[0] ++ \"|\" ++ t[1] ++ \"|\" ++ t[2] ++ \"|\" ++ t[3]", "r", `"|a?|b|?"`},
 	} {

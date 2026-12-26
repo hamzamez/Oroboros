@@ -1565,6 +1565,17 @@ var PlantBinderAliasUnresolved bool
 // PlantMadeRedefines refuses a module of a host's whole where one of its operations is named as a word of the language is and answers an Option, as before (TestAHostsOperationNamedAsAWord).
 var PlantMadeRedefines bool
 
+// projected is r.l₁.….lₙ.
+func projected(r *Term, labels string) *Term {
+	for _, l := range strings.Split(labels, ".") {
+		r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}
+	}
+	return r
+}
+
+// PlantConstantNotProjected reads `r.l` of a module's own constant r as an import's, as it was (TestAConstantsFieldIsRead).
+var PlantConstantNotProjected bool
+
 // resolveName is resolve's rule for one name t, bound the names an enclosing binder binds: the term and the tree resolve
 // by it alike (frontend-research step 3), so it is stated once.
 func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*Term, error) {
@@ -1592,18 +1603,32 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		// module is qualified. One namespace (spec/typevalues.md §2), so a
 		// local binder shadows an import's alias as it shadows any name.
 		if bound[alias] && !PlantProjectionAsImport && !(strings.HasPrefix(rest, "'") && !PlantTagIsALabel) { // no label is a tag: `result.'ok` in a claim is the module's
-			r := Name(alias)
-			for _, l := range strings.Split(rest, ".") {
-				r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}
-			}
-			return r, nil
+			return projected(Name(alias), rest), nil
 		}
 		// A qualified name in SOURCE always names an import. Letting this fall through silently made `(use …)` a no-op whenever the alias
 		// happened to equal the module path — `io.print-line` resolved to itself and worked with no import at all, which is precisely the
 		// "meaning depends on what is in scope" that qualified imports exist to prevent (modules.md §3).
 		path, _, ok := m.through(t.Name)
+		// A MODULE'S OWN CONSTANT IS BOUND TOO, by the module: r.l of it is its projection, where no import has the name; and so is a.r.l, of a constant r of the module a
+		if _, own := m.Defs[alias]; !ok && own && !strings.HasPrefix(rest, "'") && !PlantConstantNotProjected {
+			r, err := m.resolveName(Name(alias), bound, mods)
+			if err != nil {
+				return nil, err
+			}
+			return projected(r, rest), nil
+		}
 		if !ok {
 			return nil, notImported(t.Name)
+		}
+		if head, labels, more := strings.Cut(rest, "."); more && !PlantConstantNotProjected {
+			i := slices.IndexFunc(mods, func(o *Module) bool { return o.Path == path })
+			if i >= 0 && mods[i].Defs[head] != nil && mods[i].Defs[rest] == nil {
+				r, err := m.resolveName(Name(alias+"."+head), bound, mods)
+				if err != nil {
+					return nil, err
+				}
+				return projected(r, labels), nil
+			}
 		}
 		if err := checkExported(mods, path, rest); err != nil {
 			return nil, err
@@ -2818,6 +2843,10 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 				if path, x, ok := m.through(t.Name); ok {
 					return Name(qualify(path, x))
 				}
+			}
+			// and r.l of the module's own constant r its projection, as in a body (resolveName)
+			if r, l, dotted := strings.Cut(t.Name, "."); dotted && m.Defs[r] != nil && !bound[r] && !params[r] && !strings.HasPrefix(l, "'") && !PlantConstantNotProjected {
+				return projected(Name(m.qualified(r)), l)
 			}
 			return t
 		case KFn:

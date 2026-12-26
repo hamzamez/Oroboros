@@ -21,12 +21,17 @@ import (
 // (notationfault-2026-12-20). A region the interpreter cannot run, or a value of another kind, is refused. PlantNotationLeftAsCode leaves the
 // value as the region computes it, code (TestANotationIsComputedWhileCompiling).
 func (e *ev) notation(t Notation, en *env) Val {
-	if e.logic != nil {
-		e.refuse("a notation's block stands where the program computes a value, not in a claim")
-	}
 	// A BLOCK OF A CONSTANT HAS ONE VALUE, whoever names the constant: nothing is bound around it, and what its run would do outside it is refused. Its text was read again at each use, 64 times for a
 	// table named 64 times, and a game of pictures compiled for 23 seconds (the raylib session's 11, 2026-12-25). The loops that ran are proven where it is used, as if they had run there. PlantBlockReadAgain.
 	a, _ := t.X.(App)
+	if e.logic != nil {
+		// a claim may name a constant that a block gives, `units.Of(S, SPEED)` in a header with `SPEED = unit { m/s }`: its value is one, worked out as the program's is
+		if en != nil || a.node == 0 || PlantNoBlockInAClaim {
+			e.refuse("a notation's block stands where the program computes a value, not in a claim: give it a name, a constant of the module, and say that name there")
+		}
+		defer func(was *claimant) { e.logic = was }(e.logic)
+		e.logic = nil
+	}
 	if en != nil || a.node == 0 || PlantBlockReadAgain {
 		return e.notationOf(t, en)
 	}
@@ -104,6 +109,9 @@ func anew(v Val) Val {
 
 // PlantTablesBlockReadAgain remembers no block whose value holds a table (TestAConstantsBlockIsReadOnce).
 var PlantTablesBlockReadAgain bool
+
+// PlantNoBlockInAClaim refuses a constant's block where a claim names the constant, as it was (TestAClaimNamesAUnitWrittenAsABlock).
+var PlantNoBlockInAClaim bool
 
 // PlantBlockReadAgain reads a constant's block at each use, as before, and BlocksRead counts the reads (TestAConstantsBlockIsReadOnce).
 var PlantBlockReadAgain bool

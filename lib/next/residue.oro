@@ -67,6 +67,12 @@ fn halves(h ∈ Nat, u ∈ Nat, b ∈ Nat, n ∈ 1..) () ensure upon(2 * h, u, b
         assert upon(2 * h - 1, int.rest(u * b, n), b, n) == upon(2 * h - 2, int.rest(int.rest(u * b, n) * b, n), b, n)
     }
 }
+fn squared(k ∈ 1.., u ∈ Nat, b ∈ Nat, n ∈ 1..) ()
+    ensure upon(k, u, b, n) == (if k % 2 == 1 { upon(k / 2, int.rest(u * b, n), int.rest(b * b, n), n) } else { upon(k / 2, u, int.rest(b * b, n), n) })
+{
+    assert grouped(n, u, b)
+    if k % 2 == 1 { assert upon(k, u, b, n) == upon(2 * (k / 2), int.rest(u * b, n), b, n); assert halves(k / 2, int.rest(u * b, n), b, n) } else { assert halves(k / 2, u, b, n) }
+}
 // b · b · … · b, k of them, an integer
 pub fn raised(b ∈ Int, k ∈ Nat) (Int) { if k == 0 { 1 } else { raised(b, k - 1) * b } }
 fn positive(b ∈ Nat, k ∈ Nat) () ensure raised(b, k) >= 0 { if k > 0 { assert positive(b, k - 1) } }
@@ -90,8 +96,7 @@ pub fn power(a ∈ Word, e ∈ Nat, n ∈ 2..2^63-1) (r ∈ Word) where a < n en
         within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n },
         kept : fn(r, b, k) { upon(k, r, b, n) == upon(e, 1, a, n) },
         twice : fn(r, b, k) {
-            assert halves(k / 2, r, b, n)
-            assert halves(k / 2, int.rest(r * b, n), b, n)
+            assert squared(k, r, b, n)
             times(b, b, n)
         }
     }, a, e)
@@ -162,8 +167,9 @@ pub fn inverse(a ∈ Word, n ∈ 2..2^63-1) (r ∈ Word) where a < n
 TRIED = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 }
 
 // n - 1 is 2^s · d, d odd. Of a prime n, a taken d times is 1, or squared fewer than s times it comes to n - 1 (Miller 1976, Rabin 1980).
+// The power is the loop of `power` without what it proves, which would be proven again in each place this stands: a factoring compiles in 2.5 s and not 12.
 fn passes(a ∈ Word, d ∈ Word, s ∈ Word, n ∈ 3..2^63-1) (Bool) where a < n {
-    x = power(a, d, n)
+    x = p.by(p.of(1, fn(x, y) { times(x, y, n) }) with { within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n } }, a, d)
     if x == 1 { true } else {
         loop i = 1, y = x invariant 0 <= y && y < n {
             y == n - 1 -> true

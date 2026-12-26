@@ -1,0 +1,60 @@
+// period: HOW LONG THE DIGITS OF 1/n GO ON BEFORE THEY COME AGAIN: 1/7 = 0.142857 142857 …, a period of 6.
+//
+// Long division leaves r · 10 mod n at each digit, so the period is the least k ≥ 1 with 10^k = 1 modulo n, the order of 10 in ℤ/n, where n has no
+// factor of 2 or 5: those are only digits before the first period. No digit is computed. The order divides φ(n), Euler's count of the numbers below n
+// that share no factor with it, so it is φ(n) with every prime taken out of it that can be: 19 digits' n is as quick as 2 digits'.
+//
+// A PROGRAM THAT NEEDED powers modulo n, primes, and what a number is made of (next/residue, and gcd under it).
+use io
+use next/residue
+
+set Word = 0..2^63-1
+
+// n with every factor p taken out
+fn without(n ∈ 1..2^63-1, p ∈ 2..5) (m ∈ 1..2^63-1) ensure m <= n {
+    loop m = n invariant 1 <= m && m <= n { m % p == 0 -> again(m / p); else -> m }
+}
+
+// n less a p-th of it for each prime p of it, once: φ(n)
+fn phi(n ∈ 1..2^63-1) (m ∈ Word) {
+    (t, k) = residue.factors(n)
+    loop i = 0, m = n invariant 0 <= i && 0 <= m && m <= n {
+        i >= k -> m
+        else -> {
+            p = t[i]
+            // the same prime again counts once
+            seen = loop j = 0 invariant 0 <= j { j >= i -> false; t[j] == p -> true; else -> again(j + 1) }
+            if seen || p < 2 { again(i + 1, m) } else { again(i + 1, m / p * (p - 1)) }
+        }
+    }
+}
+
+// the least k ≥ 1 with a^k = 1 modulo n, where a^m = 1
+fn order(a ∈ Word, n ∈ 2..2^63-1, m ∈ Word) (k ∈ Word) where a < n && 1 <= m {
+    (t, c) = residue.factors(m)
+    loop i = 0, k = m invariant 0 <= i && 0 <= k && k <= m {
+        i >= c -> k
+        else -> {
+            p = t[i]
+            if p >= 2 && residue.power(a, k / p, n) == 1 { again(i + 1, k / p) } else { again(i + 1, k) }
+        }
+    }
+}
+
+fn period(n ∈ 1..2^63-1) (Word) {
+    m = without(without(n, 2), 5)
+    if m == 1 { 0 } else {
+        ten = 10 % m
+        f = phi(m)
+        if f < 1 { 0 } else { order(ten, m, f) }
+    }
+}
+
+// n = 1, 3, 7, 15, …, one less than each power of two that is a word
+export fn main() {
+    loop n = 1 invariant 1 <= n && n <= 2^63 - 1 {
+        k = period(n)
+        ignore(io.print_line("1/" ++ decimal(n) ++ (if k == 0 { " ends" } else { " has a period of " ++ decimal(k) }) ++ (if residue.prime(n) { ", and is of a prime" } else { "" })))
+        if n > 2^62 - 1 { () } else { again(2 * n + 1) }
+    }
+}

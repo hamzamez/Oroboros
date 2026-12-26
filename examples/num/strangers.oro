@@ -1,0 +1,37 @@
+// strangers: HATS GIVEN BACK BY CHANCE. n people leave their hats and are given them back in any order: how often does nobody get his own?
+//
+// Montmort asked it in 1708. The answer is nearly the same for ten people as for a thousand, 1 / e = 0.36787944…: the count of such orders of n is
+// the whole number nearest n! / e. Here it is tried: a hundred thousand shuffles for each n, and beside it the count.
+//
+// A PROGRAM THAT NEEDED next/random: a shuffle, which is proven to lose no hat, and draws that are no likelier for one number than another. The seed
+// is in the program, so every target prints the same.
+use io
+use num
+use next/random
+
+TRIES = 100000
+
+// how many orders of n leave nothing in its place: (n - 1) · (those of n - 1 and of n - 2) (Euler)
+fn none_own(n ∈ 0..20) {
+    loop k = 0, a = 1, b = 0 { k >= n -> a; else -> again(k + 1, b, (k + 1) * (a + b)) }
+}
+fn factorial(n ∈ 0..20) { loop k = 1, f = 1 { k > n -> f; else -> again(k + 1, f * k) } }
+
+export fn main() {
+    ignore(loop n = 2, s = random.seed(1708) invariant 2 <= n {
+        n > 12 -> s
+        else -> {
+            var hats := array { i : i ∈ 0..n - 1 }
+            (found, s) = loop i = 0, found = 0, s = s invariant 0 <= i && 0 <= found && found <= i {
+                i >= TRIES -> (found, s)
+                else -> {
+                    s = random.shuffle(hats, s)
+                    own = loop k = 0 invariant 0 <= k { k >= n -> false; hats[k] == k -> true; else -> again(k + 1) }
+                    again(i + 1, if own { found } else { found + 1 }, s)
+                }
+            }
+            ignore(io.print_line(decimal(n) ++ ": " ++ num.decimal(found ÷ TRIES, 4) ++ " of the shuffles, " ++ decimal(none_own(n)) ++ " of " ++ decimal(factorial(n)) ++ " orders"))
+            again(n + 1, s)
+        }
+    })
+}

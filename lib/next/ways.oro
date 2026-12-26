@@ -1,6 +1,32 @@
-// ways
+// ways: THE BEST OF ALL WAYS FROM ANY PLACE TO ANY OTHER, for what one means by best.
+//
+//   use next/ways
+//   d = ways.close(ways.shortest, ways.table(ways.shortest, n, from, to, km), n)     d[i * n + j] is how far it is from i to j
+//   d = ways.close(ways.widest, ways.table(ways.widest, n, from, to, tonnes), n)     and what the best way there bears
+//   v = ways.onward(ways.longest, start, from, to, days)                             roads that only go on: when each can begin
+//
+// WHAT IT IS. A road is worth a number. `then(a, b)` is what one is worth after another, `either(a, b)` what a choice of the two is, `here`
+// what it is to stay, `none` that there is no way. A way is worth its roads by `then`; two places are worth all the ways between them by
+// `either`, of which there are infinitely many as soon as roads go round.
+//
+// WHAT IT ASKS, and why those (`Choice`). That `either` is of a set of ways and not of a list of them: a choice does not depend on the order,
+// and `none` adds nothing. That `then` is of a row of roads: it does not matter which are put together first, `here` adds nothing and `none`
+// ends it. That a road after a choice is a choice of what the road is after each, on both sides. And that NOTHING IS BETTER THAN BEING HERE
+// ALREADY, either(here, a) = here. So going round never makes a way better, the best way comes to no place twice, and n steps suffice
+// (Carré 1971; Mohri 2002). Without that last law one would need the worth of going round a ring as often as one likes, Lehmann's star
+// (1977), of which Kleene's, Warshall's and Floyd's algorithms are this one loop; no program has asked for it.
+// The laws are asked of the record where it is given, for every number: the longest of ways that go round is refused where it is compiled.
+//
+// WHAT IS PROVEN of `close`, for every such record: between any two places it answers nothing worse than the road there is. That it is the
+// best of all ways is the theorem above, and tried on random graphs against the best of every walk (cmd/build/nextrelate_test.go).
+//
+// WHAT IT COSTS: n · n · n, and n · n numbers. For whether there is a way at all, or the fewest steps, from one place or a few, next/reach
+// looks at each step once. Where roads only go on, from a place to a later one, `onward` does too, and then nothing need be bounded: the most
+// days a plan takes and in how many ways it is reached are numbers, `longest` and `counted`.
+
 pub set Weight = 0..2^31-1
 
+// a choice of ways: see above, one law a line
 pub set Choice(S) = set { w ∈ record { none ∈ S, here ∈ S, either ∈ fn(a ∈ S, b ∈ S) (S) pure, then ∈ fn(a ∈ S, b ∈ S) (S) pure } :
     (∀ a ∈ S : ∀ b ∈ S : w.either(a, b) == w.either(b, a)) &&
     (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : w.either(w.either(a, b), c) == w.either(a, w.either(b, c))) &&
@@ -12,16 +38,19 @@ pub set Choice(S) = set { w ∈ record { none ∈ S, here ∈ S, either ∈ fn(a
     (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : w.then(a, w.either(b, c)) == w.either(w.then(a, b), w.then(a, c))) &&
     (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : w.then(w.either(a, b), c) == w.either(w.then(a, c), w.then(b, c))) }
 
+// Lengths add, and FAR, two thousand million, is no way, as is all that is as far. A way bears what its weakest road does.
 pub FAR = 2^31 - 1
 pub shortest = record { none : FAR, here : 0, either : fn(a, b) { if a <= b { a } else { b } }, then : fn(a, b) { if a + b >= FAR { FAR } else { a + b } } }
 pub widest = record { none : 0, here : FAR, either : fn(a, b) { if a >= b { a } else { b } }, then : fn(a, b) { if a <= b { a } else { b } } }
 
-// either twice of one is it: either(a, a) = then(a, either(here, here)) = a
+// The best of all ways between any two of n places, out of a table of what the road from i to j is worth at i * n + j. By the k-th round
+// d[i * n + j] is the best of the ways whose places between are below k.
 pub fn close(w ∈ Choice(0..2^31-1), e ∈ Array(Weight), n ∈ 0..2^12) (d ∈ Array(Weight))
     where len(e) == n * n
     ensure len(d) == len(e) && (∀ p ∈ 0..len(e) - 1 : w.either(d[p], e[p]) == d[p])
 {
     var d := array { e[p] : p ∈ 0..n * n - 1 }
+    // a choice of one with itself is it: either(a, a) = then(a, either(here, here)) = then(a, here)
     assert ∀ p ∈ 0..len(e) - 1 : w.then(e[p], w.either(w.here, w.here)) == w.either(w.then(e[p], w.here), w.then(e[p], w.here))
     loop k = 0 invariant 0 <= k && len(d) == n * n && (∀ p ∈ 0..len(e) - 1 : w.either(d[p], e[p]) == d[p]) { k >= n -> ()
         else -> { loop i = 0 invariant 0 <= i && (∀ p ∈ 0..len(e) - 1 : w.either(d[p], e[p]) == d[p]) { i >= n -> ()
@@ -34,15 +63,20 @@ pub fn close(w ∈ Choice(0..2^31-1), e ∈ Array(Weight), n ∈ 0..2^12) (d ∈
     alloc(d)
 }
 
+// ROADS THAT ONLY GO ON, each to a later place. Then a way has an end, and `either` need not be bounded: what is asked is only that a road
+// after a choice is a choice of the road after each.
 pub set Onward(S) = set { w ∈ record { either ∈ fn(a ∈ S, b ∈ S) (S) pure, along ∈ fn(a ∈ S, x ∈ S) (S) pure } :
     (∀ a ∈ S : ∀ b ∈ S : w.either(a, b) == w.either(b, a)) &&
     (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : w.either(w.either(a, b), c) == w.either(a, w.either(b, c))) &&
     (∀ a ∈ S : ∀ b ∈ S : ∀ x ∈ S : w.along(w.either(a, b), x) == w.either(w.along(a, x), w.along(b, x))) }
 
 fn capped(a, b) { if a + b >= FAR { FAR } else { a + b } }
+// the most of what comes before with what the road takes; and how many ways there are, FAR where they are that many or more
 pub longest = record { either : fn(a, b) { if a >= b { a } else { b } }, along : fn(a, x) { capped(a, x) } }
 pub counted = record { either : fn(a, b) { capped(a, b) }, along : fn(a, x) { a } }
 
+// What each place is worth: start[v], or what a road brings to v out of what the place it leaves is worth. The roads stand in order of the
+// place they leave, so that place is done with when its first road is looked at.
 pub fn onward(w ∈ Onward(0..2^31-1), start ∈ Array(Weight), tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), cost ∈ Array(Weight)) (v ∈ Array(Weight))
     where len(head) == len(tail) && len(cost) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < head[e] && head[e] < len(start)) &&
         (∀ e ∈ 0..len(tail) - 1 : ∀ f ∈ 0..len(tail) - 1 : e <= f ⇒ tail[e] <= tail[f])
@@ -56,4 +90,17 @@ pub fn onward(w ∈ Onward(0..2^31-1), start ∈ Array(Weight), tail ∈ Array(0
         else -> { v[head[e]] := w.either(v[head[e]], w.along(v[tail[e]], cost[e])); again(e + 1) }
     }
     alloc(v)
+}
+
+// The table `close` reads, out of roads: none between two places that no road joins, here from a place to itself, and either where two do.
+pub fn table(w ∈ Choice(0..2^31-1), n ∈ 0..2^12, tail ∈ Array(0..2^12-1), head ∈ Array(0..2^12-1), cost ∈ Array(Weight)) (d ∈ Array(Weight))
+    where len(head) == len(tail) && len(cost) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n && head[e] < n)
+    ensure len(d) == n * n
+{
+    var d := array { if p % (n + 1) == 0 { w.here } else { w.none } : p ∈ 0..n * n - 1 }
+    loop e = 0 invariant 0 <= e && len(d) == n * n {
+        e >= len(tail) -> ()
+        else -> { p = tail[e] * n + head[e]; d[p] := w.either(d[p], cost[e]); again(e + 1) }
+    }
+    alloc(d)
 }

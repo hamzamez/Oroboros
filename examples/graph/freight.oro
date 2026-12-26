@@ -1,0 +1,63 @@
+// freight: HOW FAR IT IS FROM ANY TOWN TO ANY OTHER, AND HOW HEAVY A LORRY GETS THERE.
+//
+// A road has a length and the weight its weakest bridge bears. The two questions are one: of all the ways between two towns take the best, where
+// a way is its roads one after the other. For lengths the best is the least and one road after another adds; for weights the best is the most, and
+// a way bears what its weakest road does. So one function answers both, and what it asks of `either` and `then` is written with it (next/ways).
+//
+// The towns and roads are made here, by a generator, so every target prints the same.
+use io
+use next/ways
+
+TOWNS = 240
+ROADS = 5           // out of each town, each both ways
+
+fn next(s) { s * 48271 mod (2^31 - 1) }
+
+fn network() {
+    var tail := array { 0 : _ ∈ 0..2 * ROADS * TOWNS - 1 }
+    var head := array { 0 : _ ∈ 0..2 * ROADS * TOWNS - 1 }
+    var km := array { 0 : _ ∈ 0..2 * ROADS * TOWNS - 1 }
+    var tonnes := array { 0 : _ ∈ 0..2 * ROADS * TOWNS - 1 }
+    loop i = 0, s = 20261226
+        invariant 0 <= i && len(tail) == 2 * ROADS * TOWNS && len(head) == 2 * ROADS * TOWNS && len(km) == 2 * ROADS * TOWNS && len(tonnes) == 2 * ROADS * TOWNS &&
+            (∀ e ∈ 0..2 * ROADS * TOWNS - 1 : tail[e] < TOWNS && head[e] < TOWNS)
+    {
+        i >= ROADS * TOWNS -> ()
+        else -> {
+            a = next(s)
+            b = next(a)
+            c = next(b)
+            from = i % TOWNS
+            to = (from + 1 + a / 64 % 24) % TOWNS       // no farther than two dozen towns on
+            far = 5 + b / 64 % 90
+            bears = array { 3, 7, 12, 26, 40, 60 }[c / 64 % 6]
+            tail[2 * i] := from
+            head[2 * i] := to
+            km[2 * i] := far
+            tonnes[2 * i] := bears
+            tail[2 * i + 1] := to
+            head[2 * i + 1] := from
+            km[2 * i + 1] := far
+            tonnes[2 * i + 1] := bears
+            again(i + 1, c)
+        }
+    }
+    (alloc(tail), alloc(head), alloc(km), alloc(tonnes))
+}
+
+export fn main() {
+    (tail, head, km, tonnes) = network()
+    n = TOWNS
+    far = ways.close(ways.shortest, ways.table(ways.shortest, n, tail, head, km), n)
+    load = ways.close(ways.widest, ways.table(ways.widest, n, tail, head, tonnes), n)
+
+    // what a lorry of forty tonnes may drive on
+    heavy = ways.close(ways.shortest, ways.table(ways.shortest, n, tail, head, array { if tonnes[e] >= 40 { km[e] } else { ways.FAR } : e ∈ 0..len(km) - 1 }), n)
+
+    (worst, at) = loop p = 0, worst = 0, at = 0 { p >= len(far) -> (worst, at); far[p] > worst && far[p] < ways.FAR -> again(p + 1, far[p], p); else -> again(p + 1, worst, at) }
+    ignore(io.print_line("farthest apart: town " ++ decimal(at / n) ++ " and town " ++ decimal(at % n) ++ ", " ++ decimal(worst) ++ " km"))
+    ignore(io.print_line("the heaviest lorry from the one to the other: " ++ decimal(load[at]) ++ " tonnes"))
+    ignore(io.print_line("and one of 40 tonnes: " ++ (if heavy[at] == ways.FAR { "no way" } else { decimal(heavy[at]) ++ " km" })))
+    closed = loop p = 0, c = 0 { p >= len(heavy) -> c; heavy[p] == ways.FAR -> again(p + 1, c + 1); else -> again(p + 1, c) }
+    io.print_line("pairs a lorry of 40 tonnes cannot do: " ++ decimal(closed) ++ " of " ++ decimal(n * n))
+}

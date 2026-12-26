@@ -1,4 +1,28 @@
-// rules: what follows from what is known, by rules written as one says them
+// rules: WHAT FOLLOWS FROM WHAT IS KNOWN, by rules written as one says them.
+//
+//   use next/rules (rules)
+//   access = rules {
+//       inside(who, g) if member(who, g)
+//       inside(who, h) if member(who, g), inside(g, h)          // as far as groups go, and round, if they do
+//   }
+//   given = rules.told(rules.nothing, rules.called(access, "member"), member)
+//   case rules.follow(access, given, room) { 'some(all) -> rules.rows(all, rules.called(access, "inside")); 'none -> … }
+//
+// WHAT IT IS. A rule says that one thing holds if others do, for whatever names stand in it. The answer is the least set of facts that has the
+// given ones and of which every rule is true: all that follows, and nothing else. There is one, and it is come to, since rules make no names:
+// facts are of the names given, which are so many. This is Datalog (van Emden and Kowalski 1976) with relations of one or two names.
+//
+// A RULE IS OF THREE NAMES AT MOST, each of what it asks tied to the others by a name, and what it makes is of names it asks for. So a rule is a
+// new fact and at most two looked up, and nothing is made of all names at all. A rule that would need more is two rules, and the notation
+// says so where the program is compiled, with line and column. There is no `not`: `minus` between two answers says it, and which of the two
+// is asked first stands in the program (examples/access/who.oro). A name in a rule is any name; one certain name is a relation of one row.
+//
+// HOW IT IS DONE. Each fact is taken up once, in the order they are found, and with it everything it makes with those before it (semi-naive
+// evaluation, a fact at a time; Bancilhon 1986). The rules are read while the program is compiled, into a line for each rule and each thing
+// it asks, the new fact being that one; what is run is one loop over those lines, whatever the rules.
+//
+// WHAT IS PROVEN is that it stays in its tables. That it says all that follows and no more is tried, on random facts, against every name in every
+// place (cmd/build/nextrelate_test.go). It is a program's answer and no proof: no claim of the logic rests on it.
 use next/relation as rel
 use result
 
@@ -142,7 +166,7 @@ pub notation rules(w ∈ String) {
                         }
                     }
                 }
-                free = if far >= 0 { far } else if name[code[3 * h + 1]] == 9 { pos[3 * h + 1] } else if name[code[3 * h + 2]] == 9 { pos[3 * h + 2] } else { 0 - 1 }
+                free = if far >= 0 { 2 * far } else if name[code[3 * h + 1]] == 9 { 2 * pos[3 * h + 1] + 1 } else if name[code[3 * h + 2]] == 9 { 2 * pos[3 * h + 2] + 1 } else { 0 - 1 }
                 if free >= 0 { free } else {
                     hp[l] := code[3 * h]
                     ha[l] := name[code[3 * h + 1]]
@@ -153,7 +177,7 @@ pub notation rules(w ∈ String) {
                 }
             }
         }
-        if far >= 0 { result.'err((far, "nothing the rule asks ties this to its other names")) } else {
+        if far >= 0 { result.'err((far / 2, if far % 2 == 0 { "nothing the rule asks ties this to its other names" } else { "nothing after `if` says what this is" })) } else {
             table = fn(t, n) { array { t[i] : i ∈ 0..n - 1 } }
             result.'ok(record {
                 np : np, src : src, ps : table(ps, np), pl : table(pl, np), at : table(at, np + 1),
@@ -196,7 +220,8 @@ pub fn rows(all ∈ Array(Fact), p ∈ 0..31) (rel.Relation)
     rel.of(alloc(b[0:n]))
 }
 
-// EVERYTHING THAT FOLLOWS from the given facts, themselves among it, each once; none where it is more than `room`.
+// EVERYTHING THAT FOLLOWS from the given facts, themselves among it, each once and in the order found; none where it is more than `room`.
+// A fact of a relation the rules do not name says nothing to them, and is left out.
 pub fn follow(r, given ∈ Array(Fact), room ∈ 0..2^26) {
     S = 2 * r.np
     // the names are below n
@@ -223,7 +248,8 @@ pub fn follow(r, given ∈ Array(Fact), room ∈ 0..2^26) {
         (∀ i ∈ 0..2 * room - 1 : 0 <= name[i] && name[i] < n) && (∀ i ∈ 0..2 * room - 1 : 0 <= older[i] && older[i] <= i) &&
         (∀ x ∈ 0..S * n - 1 : 0 <= newest[x] && newest[x] <= 2 * c) }
     // THE KEY OF A FACT is a number of its own with its last bits stirred, b's by an odd number and the rest's added, both
-    // undone by who knows the rest: Windows' map takes a key's last bits for its place, and there every (a, b) of one b met.
+    // undone by who knows the rest: Windows' map takes a key's last bits for its
+    // place, and there every (a, b) of one b met: 90,000 pairs of 300 names took a thousand times as long.
     key = fn(p, a, b) { h = p * 2^23 + a; h * 2^23 + (h * 5184303 + b * 3474677) % 2^23 }
     has = fn(p, a, b) { case seen[key(p, a, b)] { 'some(_) -> true; 'none -> false } }
     put = fn(p, a, b) {

@@ -9,19 +9,17 @@
 // steps stand in order of tail. What is reached from s is the least set that has s and, with the place a step leaves, the place it
 // comes to. `order` is every place once, those reached first, in the order they were come to; `place` is where each stands in it.
 //
-// WHAT IS PROVEN, once, of every graph.
-//   Nothing is missed: a step from a place reached comes to a place reached. So whoever walks from s is always at one, however
-//   long the walk (`always`, by induction).
-//   Nothing is made up (`traced`): the i-th place reached, i above 0, is come to by the step via[i], from the place that stands at
-//   back[i], before it. `way` follows them back to s, and what it answers is proven to be a way: its first step leaves s, each
-//   step after it leaves where the one before came to, and the last comes to the place asked for.
-// Not proven, and tried on random graphs: that the way has as few steps as there can be. It has, since the places are looked at in
-// the order they are come to (Moore 1959).
+// WHAT IS PROVEN, once, of every graph. Two halves, and each function proves one, of the same walk:
+//   `from`: nothing is missed. A step from a place reached comes to a place reached, so whoever walks from s is always at one, however long
+//   the walk (`always`, by induction).
+//   `traced`: nothing is made up. The i-th place reached, i above 0, is come to by the step via[i], from the place that stands at back[i],
+//   before it. `way` follows them back to s, and what it answers is proven to be a way: its first step leaves s, each step after it leaves
+//   where the one before came to, and the last comes to the place asked for.
+// Not proven, and tried on random graphs (cmd/build/nextrelate_test.go): that a way has as few steps as there can be. It has, since the
+// places are looked at in the order they are come to (Moore 1959).
 //
 // WHAT IT COSTS. Each step is looked at once at most: n + m. Whoever wants every pair of places calls it n times, n · (n + m), and
 // needs next/ways' table of n · n numbers only where a way has a length to compare.
-
-set Place = 0..2^26-1
 
 // where the steps from each place begin: those from v are at[v] up to at[v + 1]
 fn starts(tail ∈ Array(0..2^26-1), n ∈ 1..2^26) (at ∈ Array(0..2^26))
@@ -82,6 +80,7 @@ fn walk(tail, head, n, s, kept) {
     (t, order, place)
 }
 
+// The places reached from s, `count` of them and first in `order`: closed under the steps.
 pub fn from(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s ∈ 0..2^26-1) (count ∈ 1..2^26, order ∈ Array(0..2^26-1), place ∈ Array(0..2^26-1))
     where s < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ i ∈ 0..len(tail) - 1 : ∀ j ∈ 0..len(tail) - 1 : i <= j ⇒ tail[i] <= tail[j]) &&
         (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n)
@@ -103,6 +102,7 @@ pub fn from(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26,
     })
 }
 
+// The same with the step each was come to by, via, and where the place that step leaves stands, back.
 pub fn traced(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s ∈ 0..2^26-1)
     (count ∈ 1..2^26, order ∈ Array(0..2^26-1), place ∈ Array(0..2^26-1), via ∈ Array(0..2^26-1), back ∈ Array(0..2^26-1))
     where s < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ i ∈ 0..len(tail) - 1 : ∀ j ∈ 0..len(tail) - 1 : i <= j ⇒ tail[i] <= tail[j]) &&

@@ -1,4 +1,21 @@
-// relation: who is tied to whom, as a table of pairs
+// relation: WHO IS TIED TO WHOM, a table of pairs of names, each once and in order.
+//
+//   use next/relation as rel
+//   member = rel.of(array { rel.row(ann, editors), rel.row(editors, staff) })
+//   rel.has(member, rel.row(ann, editors))                      rel.union(r, s)  rel.minus(r, s)  rel.common(r, s)
+//   rel.compose(member, member)                                 'some of (a, c) for each (a, b) and (b, c): ann in staff
+//   rel.turned(member)                                          (staff, editors), (editors, ann)
+//
+// WHAT IT IS. A set of pairs. A name is a number below 2^23 and a pair one number, first · 2^23 + second, so a relation is a table of numbers
+// that only goes up, and two that hold the same pairs are the same table. What begins with one name stands together. A set of names is the
+// relation of each with itself: composed with r it leaves of r what begins with one of them.
+//
+// WHAT IS PROVEN. Of `of`, `union`, `minus`, `common` and `select`, everything there is to say: the result is a relation, and which rows it has, for
+// every number x. The three of two relations are one walk of both side by side, given whether to keep a row by where it is. Of `turned`, `join`
+// and `compose` it is proven that the result is a relation; which rows it has is tried on random ones (cmd/build/nextrelate_test.go).
+//
+// WHAT IT COSTS. The walks look at each row once, `has` at log n of them, `of` and `turned` sort. A join looks up each row of r in s and sorts
+// what it makes. What follows by going round and round, a group's groups' groups, is next/rules'.
 use sort
 
 pub set Name = 0..2^23-1
@@ -7,9 +24,10 @@ pub set Row = 0..2^46-1
 // rows in order, none twice
 pub set Relation = set { r ∈ Array(0..2^46-1) : len(r) <= 2^46 && (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i < j ⇒ r[i] < r[j]) }
 
-// what a table must be to be one, for a loop's invariant: the one a round makes is a relation as the one before was
+// that a table is one, for the invariant of a loop whose rounds make relations
 pub fn ordered(r) { len(r) <= 2^46 && (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i < j ⇒ r[i] < r[j]) }
 
+// a row, and its two names
 pub fn row(a ∈ Name, b ∈ Name) (r ∈ Row) ensure r == a * 2^23 + b { a * 2^23 + b }
 pub fn first(r ∈ Row) (a ∈ Name) { r / 2^23 }
 pub fn second(r ∈ Row) (b ∈ Name) { r % 2^23 }

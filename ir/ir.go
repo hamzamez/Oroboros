@@ -471,6 +471,8 @@ type Func struct {
 	// tag names this compile of the function, whose loops' invariants are its own, and carries says a decision asks them (heads.go). In memory only.
 	tag     int64
 	carries bool
+	// nameless says a buffer a call wrote has one name for what it held before and holds after (eraseAfter). In memory only.
+	nameless bool
 }
 
 // Tok is a token variant's token and its count, its two last parameters as they are numbered now: ResultTok marks the

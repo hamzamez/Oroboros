@@ -196,9 +196,9 @@ Step 2 alone gives programs COM, with the refusals of §2 to keep them right.
    try link = ShellLink.new(com), file = IPersistFile.of(link) { … }      // both are ended at their last use, on every path
    ```
 
-2. **`J.of(p)`, for `QueryInterface`?** It reads *the IPersistFile of link*, and the kind asked for is the module's, so no program holds an IID. **Recommended.** The other is the host's name, `IUnknown.QueryInterface(link, IPersistFile.IID)`, whose answer's kind would depend on a value, which no header here can say.
+2. **`J.of(p)`, for `QueryInterface`?** *Yes (hamza, 2026-12-26).* It reads *the IPersistFile of link*, and the kind asked for is the module's, so no program holds an IID. **Recommended.** The other is the host's name, `IUnknown.QueryInterface(link, IPersistFile.IID)`, whose answer's kind would depend on a value, which no header here can say.
 
-3. **Is COM next, or after ownership's steps?** Steps 1 and 2 of §9 need none of them, and `lnk` runs in its longer form. Step 4 does. **Recommended: ownership's three wrong answers first**, then §9 in order.
+3. **Is COM next, or after ownership's steps?** Steps 1 and 2 of §9 need none of them, and `lnk` runs in its longer form. Step 4 does. **Recommended: ownership's three wrong answers first**, then §9 in order. *Ownership's steps are built (ADR 0294's step 5), so nothing stands before it.*
 
 ## References
 

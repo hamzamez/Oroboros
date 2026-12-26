@@ -537,9 +537,9 @@ export fn main() {
 }
 
 // A TABLE OF TEXTS IN A MESSAGE IS GIVEN BACK WITH ITS WORDS (docs/ownership-research.md, "A table of texts sent to a process"): whoever has it last ends each word and then the table. Each word of a table received is
-// that table's to end, so one whose words are another's too is sent as a table of its own, each word with a share. The last three are KEPT: joined with a table
-// of another's words, whose they are is not known, and a word of it may be read when another has ended the table; and one of two tables, of which one is not made each round, is not a round's to give; and
-// words whose bytes a function reads, which are given back in no program yet, message or none.
+// that table's to end, so one whose words are another's too is sent as a table of its own, each word with a share. The last but one and the one before it are KEPT: joined with a table
+// of another's words, whose they are is not known, and a word of it may be read when another has ended the table; and one of two tables, of which one is not made each round, is not a round's to give. The last, words whose
+// bytes a function reads, is given back since the bytes are a table of their own (widetables-2026-12-26).
 func TestATableOfTextsInAMessageIsGivenBack(t *testing.T) {
 	planted.Beside(t)
 	says := func(k int, target string) (string, error) {
@@ -552,7 +552,7 @@ func TestATableOfTextsInAMessageIsGivenBack(t *testing.T) {
 	last := len(wordCases) - 3
 	for k, c := range wordCases {
 		want := c.says + " kept none"
-		if k >= last {
+		if k == last || k == last+1 {
 			want = c.says + " lost"
 		}
 		if got, err := says(k, "windows"); err != nil || !strings.HasPrefix(got, want) {

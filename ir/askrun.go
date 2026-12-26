@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"slices"
+	"strings"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/tally"
@@ -238,27 +239,21 @@ func (in *interp) propAt(p *Prop, args []V, at *quantified) (holds, said bool) {
 
 // overAll is the last answer of a quantified formula, and what it read.
 type overAll struct {
-	of          []cval // the values of reads, a table's entries copied
-	reads       []int
+	of          []cval // the values it read, a table's entries copied; nil before the first
 	holds, said bool
 }
 
 // THE ANSWER STANDS WHILE NOTHING IT READS HAS CHANGED: a formula is a function of the values it names, and an invariant over a table is asked at every turn of a loop that seldom writes it. A grammar's run asked 2,080 entries at 8,464 turns, and wrote one at 697
 // (modular-2026-12-26). A number is no number's place, so a table is as it was where each entry is the same number still: looked at and not computed.
 func (in *interp) overAll(p *Prop, args []V) (holds, said bool) {
-	was := in.overs[p]
-	if was == nil {
-		was = &overAll{reads: argsRead(p)}
-		if in.overs == nil {
-			in.overs = map[*Prop]*overAll{}
-		}
-		in.overs[p] = was
-	} else if in.same(was, args) {
+	r := in.readOf(p)
+	was := r.all
+	if in.same(was, r.reads, args) {
 		return was.holds, was.said
 	}
 	was.holds, was.said = in.each(p, args, nil)
-	was.of = was.of[:0]
-	for _, i := range was.reads {
+	was.of = make([]cval, 0, len(r.reads))
+	for _, i := range r.reads {
 		x := in.env[args[i]]
 		x.arr = slices.Clone(x.arr)
 		was.of = append(was.of, x)
@@ -272,9 +267,12 @@ var PlantTableAsItWas bool
 // OversAsked counts the quantified formulas asked of a run, and those answered as before.
 var OversAsked, OversKept tally.N
 
-func (in *interp) same(was *overAll, args []V) bool {
+func (in *interp) same(was *overAll, reads []int, args []V) bool {
 	OversAsked.Inc()
-	for k, i := range was.reads {
+	if was.of == nil {
+		return false
+	}
+	for k, i := range reads {
 		x, y := in.env[args[i]], was.of[k]
 		if x.tab != y.tab || x.text != y.text || x.none != y.none || x.b != y.b || (x.i == nil) != (y.i == nil) || x.i != nil && x.i.Cmp(y.i) != 0 ||
 			!PlantTableAsItWas && !slices.Equal(x.arr, y.arr) {
@@ -285,37 +283,64 @@ func (in *interp) same(was *overAll, args []V) bool {
 	return true
 }
 
-// argsRead are the places among a statement's arguments that a formula names.
-func argsRead(p *Prop) []int {
-	var out []int
+// readOf is a formula read once: the places among a statement's arguments that it names, in the order it names them, and its answers, which are of its form, whichever claim holds it: a loop's invariant is a claim at each of its ways round.
+type readOf struct {
+	reads []int
+	all   *overAll
+}
+
+func (in *interp) readOf(p *Prop) readOf {
+	if r, ok := in.reads[p]; ok {
+		return r
+	}
+	var reads []int
+	var b strings.Builder
 	var ofE func(e *Expr)
 	var ofP func(p *Prop)
 	ofE = func(e *Expr) {
 		if e == nil {
+			b.WriteByte('_')
 			return
 		}
-		if e.K == EArg && !slices.Contains(out, e.I) {
-			out = append(out, e.I)
+		at := e.I
+		if e.K == EArg {
+			if at = slices.Index(reads, e.I); at < 0 {
+				at, reads = len(reads), append(reads, e.I)
+			}
 		}
+		fmt.Fprintf(&b, "(%d %d %q %v ", e.K, at, e.X, e.N)
 		ofE(e.L)
 		ofE(e.R)
 		ofP(e.Cond)
 		for _, x := range e.Args {
 			ofE(x)
 		}
+		b.WriteByte(')')
 	}
 	ofP = func(p *Prop) {
 		if p == nil {
+			b.WriteByte('_')
 			return
 		}
+		fmt.Fprintf(&b, "[%d %s %q ", p.K, p.Rel, p.X)
 		ofE(p.L)
 		ofE(p.R)
 		for _, q := range p.Subs {
 			ofP(q)
 		}
+		b.WriteByte(']')
 	}
 	ofP(p)
-	return out
+	if in.overs == nil {
+		in.overs, in.reads = map[string]*overAll{}, map[*Prop]readOf{}
+	}
+	k := b.String()
+	if in.overs[k] == nil {
+		in.overs[k] = &overAll{}
+	}
+	r := readOf{reads, in.overs[k]}
+	in.reads[p] = r
+	return r
 }
 
 // each asks a quantified formula of every value of its variable.

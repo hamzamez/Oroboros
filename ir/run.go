@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -81,7 +82,10 @@ type interp struct {
 	// claims has the claims it meets asked of the run (askrun.go)
 	claims bool
 	// overs are the answers of its claims' quantified parts (askrun.go)
-	overs map[*Prop]*overAll
+	overs map[string]*overAll
+	reads map[*Prop]readOf
+	// globals are the entries of the tables of constants it met
+	globals map[*Stmt][]*big.Int
 }
 
 // heapRun is a run with storage (heaprun_test.go): it runs the statements it models, and counts the run's regions, its calls'
@@ -506,15 +510,17 @@ func (in *interp) stmt(s *Stmt) {
 		one(a(0))
 	case OGlobal:
 		// A TABLE OF CONSTANTS IS STATIC DATA (ADR 0209): its entries are its literal
-		xs, ok := GlobalInts(s)
+		xs, ok := in.globals[s]
 		if !ok {
-			panic(fmt.Errorf("%w: the global %s", errUnsupported, s.Name))
+			if xs, ok = GlobalInts(s); !ok {
+				panic(fmt.Errorf("%w: the global %s", errUnsupported, s.Name))
+			}
+			if in.globals == nil {
+				in.globals = map[*Stmt][]*big.Int{}
+			}
+			in.globals[s] = xs
 		}
-		out := cval{tab: true}
-		for _, x := range xs {
-			out.arr = append(out.arr, x)
-		}
-		one(out)
+		one(cval{tab: true, arr: slices.Clone(xs)})
 	case OTabulate:
 		n := a(0).i
 		if !n.IsInt64() || n.Int64() < 0 || n.Int64() > 1<<20 {

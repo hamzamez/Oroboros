@@ -98,7 +98,7 @@ func TestWhoIsAllowedIsIcaclss(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{
-		{dir, "/grant", "*S-1-5-32-546:(OI)(CI)(RX)", "*S-1-5-32-545:(OI)(IO)(NP)(M)"},
+		{dir, "/grant", "*S-1-5-32-546:(OI)(CI)(RX)", "*S-1-5-32-545:(OI)(IO)(NP)(M)", "*S-1-5-32-552:(OI)(CI)(IO)(DE,GR,GW,GE)", "*S-1-5-32-551:(OI)(CI)(IO)(GA)", "*S-1-5-32-547:(OI)(CI)(IO)(GR,GE)"},
 		{file, "/deny", "*S-1-5-32-546:(W)", "/grant", "*S-1-15-3-65536-1-2-3-4294967295-5-6-7-8:(R)", "*S-1-5-32-547:(RX,W)", "*S-1-5-32-551:(WDAC,DE,RD)", "*S-1-5-32-552:(D)"},
 	} {
 		if out, err := exec.Command("icacls", args...).CombinedOutput(); err != nil {

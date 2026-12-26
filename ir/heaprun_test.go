@@ -471,6 +471,10 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		}
 		return one(h.text(a(0).i.String(), "a numeral's text"))
 	}
+	// a pointer asked whether it is null, by its form (windows/processenv.GetStdHandle)
+	if f := in.tg.Prims.At(s.Name).Form; len(s.Args) == 1 && a(0).ptr && strings.HasSuffix(f, "null") && strings.Contains(f, "icmp eq ") && !hostCallsUnmodelled {
+		return one(cval{b: a(0).i == nil})
+	}
 	// a coercion is the identity on the representation by its form, whatever ownership reads of it (PlantStringEscapes reads
 	// one as an escape, and the run must still go on)
 	if q := in.tg.Prims.At(s.Name); identityCoercion(q) || len(s.Args) == 1 && strings.TrimSpace(q.Form) == "getelementptr i8, %1, i64 0" {

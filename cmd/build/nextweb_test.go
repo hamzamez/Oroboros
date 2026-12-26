@@ -517,6 +517,8 @@ func TestTheServerIsAskedForWhatTheAddressSays(t *testing.T) {
 	var said strings.Builder // what is owed
 	var questions []string
 	right := 0
+	// what each of the faults below takes for an address, asked in every draw: a run whose draw had none saw nothing with the fault on
+	certain := []string{"http://a/x/../y", "http://a/./y", "http://1.2.3/", "http://a/x..y/"}
 	for i := 0; i < 260; i++ {
 		var u string
 		if i%2 == 0 { // near an address, and judged alone: it is asked with no time, so nothing is looked for outside
@@ -530,6 +532,9 @@ func TestTheServerIsAskedForWhatTheAddressSays(t *testing.T) {
 			u = []string{"http://", "https://", "http:/", "HTTP://", "ftp://", ""}[max(0, r.Intn(12)-6)] + host + []string{"", "", "", ":", ":80", ":0", ":080", ":65535", ":65536", ":8x"}[r.Intn(10)] + path
 			if u == "" || strings.ContainsAny(u, " |") {
 				u = strings.NewReplacer(" ", "^", "|", "^").Replace(u) + "^"
+			}
+			if i/2 < len(certain) {
+				u = certain[i/2]
 			}
 			if webGood(u) {
 				right++

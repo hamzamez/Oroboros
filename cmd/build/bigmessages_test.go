@@ -165,6 +165,23 @@ export fn main() () receive 0..10^6 {
     ignore(io.print_line(int.decimal(r)))
 }
 `, "520584"},
+	{"one from a loop that may end its process", `use io
+use int
+set M = 'say(0..9) ∪ 'stop
+fn p(to ∈ Address(0..2^100)) () receive M { loop { receive {
+    'say(n) -> { x = loop i = 0, x = 2^99 { i >= 3 -> x + 1; else -> if n > 5 { abandon("no") } else { again(i + 1, (x + n) % 2^100) } }; send(to, x); again() }
+    'stop -> ()
+} } }
+export fn main() () receive 0..2^100 {
+    e = start(p(self))
+    send(e, 'say(1))
+    send(e, 'say(1))
+    a = receive { x -> x }
+    b = receive { x -> x }
+    send(e, 'say(7))
+    ignore(io.print_line(int.decimal(a + b)))
+}
+`, "1267650600228229401496703205384"},
 }
 
 // A MESSAGE HOLDS A NUMBER PAST THE WORD (spec/processes.md §8): its set says how it is held, as an entry point's does, so two processes compiled each by itself read one the same: the host's own integer on Go and in the
@@ -191,7 +208,7 @@ func TestAMessageHoldsANumberPastTheWord(t *testing.T) {
 		{"kept in the words' table", &ir.PlantWideInTheWords, 1, "windows", "W"},
 		{"a constant's digits written at each place", &ir.PlantConstantTableAgain, 2, "windows", "W6"},
 		{"its digits taken for signed", &ir.PlantReceivedDigitsSigned, 9, "windows", ""},
-		{"given back before it is made", &ir.PlantCrashBeforeMade, 6, "windows", "W2"},
+		{"given back before it is made", &ir.PlantCrashBeforeMade, len(bigMessages) - 1, "windows", "W2"},
 		{"a numeral's own function asked to end", &ir.PlantNumeralsAskedToEnd, 6, "windows", "not proven to end"},
 		{"begun with signed words", &ir.PlantBegunWithWords, 8, "windows", "cannot be proven"},
 		{"begun on limbs of its own", &ir.PlantBegunOnItsOwnLimbs, 7, "windows", ""},

@@ -284,8 +284,14 @@ func separated(c *Claim) *Claim {
 		out.Result = s
 	}
 	earlier := map[string]bool{}
+	known := map[string]ends{} // what the parameters' sets say of them, for a set that ends at one (telescope.go)
 	laws := out.Pre == nil || out.laws
 	for i, p := range out.Params {
+		known[p.Name] = saidEnds(p.Set, known)
+		if s, claim := arrowLifted(p.Set, p.Name, earlier, known); claim != nil && p.Name != "" {
+			p.Set, out.Params[i].Set = s, s
+			out.Pre = and(claim, out.Pre)
+		}
 		if x, s, phi, ok := separation(p.Set); ok && p.Name != "" {
 			laws = laws && isArrow(p.Set)
 			out.Params[i].Set = s
@@ -300,7 +306,7 @@ func separated(c *Claim) *Claim {
 			out.Pre, laws = and(phi, out.Pre), false
 		}
 		// A SEPARATION INSIDE A FORMER, the predicate lifted (lift.go)
-		if s, claim := lifted(out.Params[i].Set, &Var{Name: p.Name}); claim != nil && p.Name != "" {
+		if s, claim := lifted(opened(out.Params[i].Set, earlier, known), &Var{Name: p.Name}); claim != nil && p.Name != "" {
 			out.Params[i].Set = s
 			if !PlantSeparationErased {
 				out.Pre, laws = and(claim, out.Pre), false
@@ -309,11 +315,11 @@ func separated(c *Claim) *Claim {
 		earlier[p.Name] = true
 	}
 	out.laws = laws && out.Pre != nil
-	if x, s, phi, ok := separation(out.Result); ok {
+	if x, s, phi, ok := separation(opened(out.Result, earlier, known)); ok {
 		out.Result = s
 		out.Post = and(renameExpr(phi, map[string]string{x: ResultName}), out.Post)
 	}
-	if s, claim := lifted(out.Result, &Var{Name: ResultName}); claim != nil {
+	if s, claim := lifted(opened(out.Result, earlier, known), &Var{Name: ResultName}); claim != nil {
 		out.Result = s
 		if !PlantSeparationErased {
 			out.Post = and(claim, out.Post)

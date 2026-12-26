@@ -280,3 +280,41 @@ func TestAModulesHeaderNamesItsOwnVariant(t *testing.T) {
 		t.Errorf("with a header's variant as it is written: %v; want it no set", err)
 	}
 }
+
+// AN END IS A TERM WHEREVER A HEADER WRITES A SET (core/telescope.go): a result's over the parameters, a table's elements', a component's, and a function's result over its own parameters too. Each is a claim, known where the set is assumed and owed where
+// it is claimed. A function's was dropped, neither known nor owed.
+func TestAnEndIsATermWhereverASetIsWritten(t *testing.T) {
+	planted.Beside(t)
+	const apply = "fn app(n ∈ 1..9, m ∈ Nat, g ∈ fn(k ∈ Nat) (0..n - 1) pure) (r ∈ Int) ENSURE { g(m) }\nexport fn f(n ∈ 5..9) (Int) { app(n, 2, fn(k) { ANSWER }) }\n"
+	fill := func(ensure, answer string) string {
+		return strings.NewReplacer("ENSURE", ensure, "ANSWER", answer).Replace(apply)
+	}
+	for _, c := range []struct{ src, says string }{
+		{"fn g(n ∈ 1..9) (r ∈ 0..n - 1) { n / 2 }\nexport fn f(n ∈ 5..6) (Int) { r = g(n); assert r < n; r }\n", ""},
+		{"fn g(n ∈ 1..9) (r ∈ 0..n - 1) { if n < 9 { n } else { 0 } }\nexport fn f(n ∈ 5..6) (Int) { g(n) }\n", "does not establish"},
+		{"fn g(n ∈ 1..9, t ∈ Array(0..n - 1)) (r ∈ Int) ensure r < n { if len(t) > 0 { t[0] } else { 0 } }\nexport fn f(n ∈ 5..6) (Int) { g(n, array { 1, 4 }) }\n", ""},
+		{"fn g(n ∈ 1..9, t ∈ Array(0..n - 1)) (r ∈ Int) { if len(t) > 0 { t[0] } else { 0 } }\nexport fn f(n ∈ 5..6) (Int) { g(n, array { 1, 6 }) }\n", "g requires t ∈ Array(0..n - 1), which does not hold"},
+		{"fn g(n ∈ 1..9) (a ∈ 0..n - 1, t ∈ Array(0..n)) { (n - 1, array { n : _ ∈ 0..3 }) }\nexport fn f(n ∈ 5..6) (Int) { (a, t) = g(n); assert a < n; assert t[2] <= n; t[1] - a }\n", ""},
+		{"fn g(n ∈ 1..9) (a ∈ 0..n - 1, t ∈ Array(0..n)) { (n - 1, array { n + 1 : _ ∈ 0..3 }) }\nexport fn f(n ∈ 5..6) (Int) { (a, t) = g(n); a }\n", "does not establish"},
+		{fill("ensure r < n", "3"), ""},
+		{fill("", "5"), "app requires ∀ k ∈ Nat : g(k) ∈ 0..n - 1, which does not follow here"},
+		// each over the function's own parameters, and one over another
+		{"fn g(n ∈ 1..9, h ∈ fn(k ∈ 0..n - 1, j ∈ 0..k) (0..k + n) pure) (r ∈ Int) ensure r <= 2 * n - 1 { h(n - 1, 0) }\nexport fn f(n ∈ 5..6) (Int) { g(n, fn(k, j) { k + j }) }\n", ""},
+		{"fn g(n ∈ 1..9, h ∈ fn(k ∈ 0..n - 1, j ∈ 0..k) (0..k + n) pure) (r ∈ Int) { h(n - 1, 0) }\nexport fn f(n ∈ 5..6) (Int) { g(n, fn(k, j) { k + n + 1 }) }\n", "h(k, j) ∈ 0..k + n"},
+		// and a separation written out
+		{"fn app(n ∈ 1..9, m ∈ Nat, g ∈ fn(k ∈ Nat) (set { x ∈ 0..8 : x < n }) pure) (r ∈ Int) ensure r < n { g(m) }\nexport fn f(n ∈ 5..9) (Int) { app(n, 2, fn(k) { 3 }) }\n", ""},
+		{"fn g(a ∈ Array(0..9), t ∈ Array(0..len(a) - 1)) (r ∈ Int) { len(t) }\nexport fn f(n ∈ 5..6) (Int) { g(array { 1, 6 }, array { 1 }) }\n", "nothing before it says how large the ends of 0..len(a) - 1 are"},
+	} {
+		if _, err := onGo(t, c.src); (err == nil) != (c.says == "") || err != nil && !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantArrowSeparationErased = true
+	defer func() { core.PlantArrowSeparationErased = false }()
+	if _, err := onGo(t, fill("", "5")); err != nil {
+		t.Errorf("the function's end dropped, as before: %v; the test sees nothing", err)
+	}
+}

@@ -2130,7 +2130,14 @@ func notAType(name string, ty *Term) error {
 			if e.Kind == KApp && e.Kids[0].Kind == KName && e.Kids[0].Name == NotationName {
 				what = "a notation's answer"
 			}
-			return fmt.Errorf("%s: %s is no end of a range, which is a number where the program is read, a numeral or a constant that is one: %s", ShowName(name), what, say)
+			return fmt.Errorf("%s: %s is no end of a range, which is a number where the program is read, a numeral or a constant that is one, or in a header a term over the parameters before it: %s", ShowName(name), what, say)
+		}
+	}
+	if ty.Kind == KApp && len(ty.Kids) == 2 && ty.Kids[0].Kind == KName && ty.Kids[0].Name == "array" && ty.Kids[1].Kind == KApp && TypeTerm(ty.Kids[1]) == "" {
+		if e := ty.Kids[1]; len(e.Kids) == 3 && e.Kids[0].Kind == KName && e.Kids[0].Name == "int" {
+			set := ShowTerm(e.Kids[1]) + ".." + ShowTerm(e.Kids[2]) // what a table's elements are held in is chosen from the ends (opened)
+			return fmt.Errorf("%s: a table's elements are held in what their set needs, and nothing before it says how large the ends of %s are: give each parameter in them a range, or the elements one, `t ∈ Array(0..2^31 - 1)`, and say the rest in a "+
+				"`where`", ShowName(name), set)
 		}
 	}
 	return fmt.Errorf("%s: %s is not a type", ShowName(name), shown)

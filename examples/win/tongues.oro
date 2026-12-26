@@ -1,0 +1,31 @@
+// The days of the week as another language has them: a calendar for a reader who is not at this machine.
+//
+//   oro run examples/win/tongues.oro 1025
+//
+// The number is Microsoft's of a language and a place (LCID): 1025 Arabic, 1036 French, 1041 Japanese. In UTF-16, since the function's other form answers in the code page of the language asked for: Arabic's days came as bytes of
+// Windows-1256, which are no text of a program's.
+use llvm/str
+use os
+use win/print
+use windows/stringapiset
+use windows/winnls
+
+fn number(s ∈ String) (0..65535) { // 0, this machine's own, where it is no number
+    b = str.utf8(s)
+    loop i = 0, v = 0 { i >= len(b) -> v; b[i] < 48 || b[i] > 57 || v > 6552 -> 0; else -> again(i + 1, 10 * v + b[i] - 48) }
+}
+
+export fn main() {
+    a = os.Args()
+    of = if len(a) > 1 { number(a[1]) } else { 0 }
+    var name := array { 0 : _ ∈ 0..159 } // 80 characters, the most a day has
+    // 42 to 48, LOCALE_SDAYNAME1 and the six after it: Monday first
+    loop d = 42 {
+        d > 48 -> ()
+        else -> {
+            n = winnls.GetLocaleInfoW(of, d, name, 80)
+            ignore(print.print_str(if n > 0 && n <= 80 { stringapiset.narrow(name, n - 1) } else { "no such language" }))
+            again(d + 1)
+        }
+    }
+}

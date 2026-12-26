@@ -1,0 +1,30 @@
+// How many places a text takes on a console: a table's column is right only where that is known, and é takes one, and 漢 and 😀 two each.
+//
+//   oro run examples/win/cells.oro "a漢é"
+//
+// The text is written on a screen of the program's own, which is never the one shown, and Windows says where it came to. In UTF-16, since the function's other form reads the console's code page, which is seldom UTF-8.
+use os
+use win/print
+use windows/consoleapi
+use windows/consoleapi2
+use windows/handleapi
+use windows/stringapiset
+
+fn told(s ∈ String) (String) where nulfree(s) {
+    w = stringapiset.wide(s)
+    // both ways a screen is opened, shared by none; 1, that it is text
+    case consoleapi2.CreateConsoleScreenBuffer(3221225472, 0, 'none, 1) {
+        'none -> "no console"
+        'some(h) -> {
+            (_, r) = consoleapi.WriteConsoleW(h, w, stringapiset.units(w))
+            (i, k) = consoleapi2.GetConsoleScreenBufferInfo(h)
+            ignore(handleapi.CloseHandle(h))
+            if r != 0 && k != 0 && i.dwCursorPosition.X >= 0 { decimal(i.dwCursorPosition.X) } else { "not told" }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    loop i = 1 { i >= len(a) -> (); else -> { ignore(print.print_str(if nulfree(a[i]) { a[i] ++ ": " ++ told(a[i]) } else { "" })); again(i + 1) } }
+}

@@ -1,0 +1,20 @@
+// The ciphers this machine offers for TLS, in the order it prefers them: what an administrator checks before a server is let out.
+//
+//   oro run examples/win/suites.oro
+//
+// A list whose block begins with how many there are and where they are, each a text. A size of 0 and no buffer of the program's: Windows makes the block, and has it back.
+use win/print
+use windows/bcrypt
+use windows/ncrypt
+use windows/stringapiset
+
+fn or(t ∈ Option(String)) (String) { case t { 'some(s) -> s; 'none -> "-" } }
+
+export fn main() {
+    var size := 0
+    (n, bad) = bcrypt.BCryptEnumContextFunctions(bcrypt.CRYPT_LOCAL, stringapiset.wide("SSL"), ncrypt.NCRYPT_SCHANNEL_INTERFACE, size, 0, fn(n, s) {
+        ignore(print.print_str(or(s)))
+        if n < 2^31 - 1 { n + 1 } else { n }
+    })
+    ignore(print.print_str(if bad == 0 { decimal(n) ++ " suites" } else { "not told, " ++ decimal(bad) }))
+}

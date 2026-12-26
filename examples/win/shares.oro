@@ -1,0 +1,25 @@
+// What this machine shares with others, and what it calls itself and its domain or workgroup.
+//
+//   oro run examples/win/shares.oro
+use win/print
+use windows/lmjoin
+use windows/lmshare
+use windows/lmwksta
+
+fn or(t ∈ Option(String)) (String) { case t { 'some(s) -> s; 'none -> "-" } }
+
+export fn main() {
+    (w, _) = lmwksta.NetWkstaGetInfo_null_100()
+    case w {
+        'some(i) -> ignore(print.print_str(or(i.wki100_computername) ++ ", Windows " ++ decimal(i.wki100_ver_major) ++ "." ++ decimal(i.wki100_ver_minor)))
+        'none -> ignore(print.print_str("a machine of no name"))
+    }
+    (name, status, _) = lmjoin.NetGetJoinInformation_null()
+    // NETSETUP_JOIN_STATUS: 2 a workgroup, 3 a domain
+    ignore(print.print_str(case { status == 2 -> "in the workgroup "; status == 3 -> "in the domain "; else -> "in neither " } ++ or(name)))
+    // the last eight bits are the kind, 0 a disk, 1 a printer, 2 a device, 3 what programs talk through; and the first bit, that it is Windows' own
+    (_, n, _, bad) = lmshare.NetShareEnum_null_1(2^32 - 1, 'none, (), fn(_, s) {
+        ignore(print.print_str(or(s.shi1_netname) ++ ", kind " ++ decimal(s.shi1_type % 256) ++ ", " ++ or(s.shi1_remark)))
+    })
+    ignore(print.print_str(if bad == 0 { decimal(n) ++ " shared" } else { "not told, " ++ decimal(bad) }))
+}

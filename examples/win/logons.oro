@@ -1,0 +1,23 @@
+// Who has logged on to this machine since it was started, each logon with its account, its kind and its session. Windows tells a person of theirs alone, and an administrator of all.
+//
+//   oro run examples/win/logons.oro
+//
+// One block lists the logons' numbers, and each logon is a block of its own, whose texts are beside it and are as long as a number says, with no zero to end them.
+use win/print
+use windows/ntsecapi
+
+fn or(t ∈ Option(String)) (String) { case t { 'some(s) -> s; 'none -> "" } }
+
+export fn main() {
+    (n, told, bad) = ntsecapi.LsaEnumerateLogonSessions(0, fn(k, id) {
+        (d, _) = ntsecapi.LsaGetLogonSessionData(id)
+        case d {
+            'none -> k
+            'some(s) -> {
+                ignore(print.print_str(or(s.LogonDomain.Buffer) ++ "\\" ++ or(s.UserName.Buffer) ++ ", kind " ++ decimal(s.LogonType) ++ ", session " ++ decimal(s.Session) ++ ", by " ++ or(s.AuthenticationPackage.Buffer)))
+                if k < 2^31 - 1 { k + 1 } else { k }
+            }
+        }
+    })
+    ignore(print.print_str(if bad == 0 { decimal(told) ++ " told of " ++ decimal(n) } else { "not told, " ++ decimal(bad) }))
+}

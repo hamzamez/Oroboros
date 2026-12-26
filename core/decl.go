@@ -69,7 +69,7 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 		t  *Term
 	}
 	var ts []placed
-	d.lifting = true
+	d.lifting, d.numbers = true, fileNumbers(decls)
 	if err := noLanguageBinder(decls); err != nil {
 		return nil, err
 	}
@@ -159,7 +159,7 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 // claimed one parameter and left another, or left its result, reached D with no
 // set and crashed it (shape-2026-10-21).
 func (d *desugarer) sig(name string, c *Claim) *Term {
-	c = separated(c)
+	c = separated(c, d.numbers)
 	set := func(e Expr) *Term {
 		if e == nil {
 			return Name("any")
@@ -265,7 +265,7 @@ func (d *desugarer) variant(v *VariantDecl) *Term {
 //
 // which is ADR 0062 item 1 read backwards: a header is f ∈ Π(x̄ ∈ {x̄ ∈ S̄ : φ}).
 // {r ∈ U : ψ}, and a separation on one binder is its share of φ or ψ.
-func separated(c *Claim) *Claim {
+func separated(c *Claim, numbers map[string]ends) *Claim {
 	and := func(a, b Expr) Expr {
 		if b == nil {
 			return a
@@ -285,6 +285,11 @@ func separated(c *Claim) *Claim {
 	}
 	earlier := map[string]bool{}
 	known := map[string]ends{} // what the parameters' sets say of them, for a set that ends at one (telescope.go)
+	for n, e := range numbers {
+		if !headerNames(c, n) {
+			earlier[n], known[n] = false, e
+		}
+	}
 	laws := out.Pre == nil || out.laws
 	for i, p := range out.Params {
 		known[p.Name] = saidEnds(p.Set, known)
@@ -394,10 +399,15 @@ func openRange(set Expr, x Expr, earlier map[string]bool) (Expr, Expr, bool) {
 		return nil, nil, false
 	}
 	lo, hi := a.Args[0], a.Args[1]
+	dependent := false // an end over the file's numbers alone is one, computed where the module is read
 	for _, end := range []Expr{lo, hi} {
 		if !literalEnd(end) && !namesOnly(end, earlier) {
 			return nil, nil, false
 		}
+		dependent = dependent || !literalEnd(end) && !namesOnly(end, numbersOf(earlier))
+	}
+	if !dependent {
+		return nil, nil, false
 	}
 	var phi Expr
 	and := func(q Expr) {
@@ -453,7 +463,8 @@ func namesOnly(e Expr, names map[string]bool) bool {
 	case *Lit:
 		return true
 	case *Var:
-		return names[e.Name] || e.Name == "+inf" || e.Name == "-inf"
+		_, ok := names[e.Name]
+		return ok || e.Name == "+inf" || e.Name == "-inf"
 	case *Apply:
 		if _, ok := e.Fn.(*Var); !ok {
 			return false

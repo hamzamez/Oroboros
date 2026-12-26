@@ -304,6 +304,10 @@ func TestAnEndIsATermWhereverASetIsWritten(t *testing.T) {
 		// and a separation written out
 		{"fn app(n ∈ 1..9, m ∈ Nat, g ∈ fn(k ∈ Nat) (set { x ∈ 0..8 : x < n }) pure) (r ∈ Int) ensure r < n { g(m) }\nexport fn f(n ∈ 5..9) (Int) { app(n, 2, fn(k) { 3 }) }\n", ""},
 		{"fn g(a ∈ Array(0..9), t ∈ Array(0..len(a) - 1)) (r ∈ Int) { len(t) }\nexport fn f(n ∈ 5..6) (Int) { g(array { 1, 6 }, array { 1 }) }\n", "nothing before it says how large the ends of 0..len(a) - 1 are"},
+		// the file's numbers beside a parameter, and a parameter of the same name its own
+		{"CAP = 4 * SIDE\nSIDE = 4\nfn g(n ∈ 1..9, i ∈ 0..CAP * n - 1, t ∈ Array(0..CAP * n - 1)) (r ∈ 0..CAP * n - 1) { if len(t) > 0 { t[0] } else { i } }\nexport fn f(n ∈ 5..6) (Int) { g(n, 79, array { 30 }) }\n", ""},
+		{"CAP = 16\nfn g(n ∈ 1..9, i ∈ 0..CAP * n - 1) (Int) { i }\nexport fn f(n ∈ 5..6) (Int) { g(n, 80) }\n", "80 <= CAP * n - 1"},
+		{"CAP = 16\nfn g(n ∈ 1..9, CAP ∈ 0..3, i ∈ 0..CAP + n) (r ∈ 0..12) { i }\nexport fn f(n ∈ 5..6) (Int) { g(n, 2, 8) }\n", "8 <= 2 + n"},
 	} {
 		if _, err := onGo(t, c.src); (err == nil) != (c.says == "") || err != nil && !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
@@ -316,6 +320,11 @@ func TestAnEndIsATermWhereverASetIsWritten(t *testing.T) {
 	defer func() { core.PlantArrowSeparationErased = false }()
 	if _, err := onGo(t, fill("", "5")); err != nil {
 		t.Errorf("the function's end dropped, as before: %v; the test sees nothing", err)
+	}
+	core.PlantFileNumbersUnread = true
+	defer func() { core.PlantFileNumbersUnread = false }()
+	if _, err := onGo(t, "CAP = 16\nfn g(n ∈ 1..9, i ∈ 0..CAP * n - 1) (Int) { i }\nexport fn f(n ∈ 5..6) (Int) { g(n, 79) }\n"); err == nil {
+		t.Error("the file's numbers unread, as before: accepted; the test sees nothing")
 	}
 }
 

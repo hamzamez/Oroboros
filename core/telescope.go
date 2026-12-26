@@ -66,6 +66,57 @@ func opened(set Expr, names map[string]bool, known map[string]ends) Expr {
 	return in(set, false)
 }
 
+// fileNumbers are the constants of a file that are integers, `CAP = 16`, each by the ones it is computed of: what a set that ends at `CAP * n - 1` is held in.
+func fileNumbers(decls []Decl) map[string]ends {
+	out := map[string]ends{}
+	for again := true; again && !PlantFileNumbersUnread; {
+		again = false
+		for _, dc := range decls {
+			d, ok := dc.(*DefDecl)
+			if !ok {
+				continue
+			}
+			if _, done := out[d.Name]; done {
+				continue
+			}
+			v := d.Value
+			if a, ok := v.(*Apply); ok && len(a.Args) == 2 {
+				if the, ok := a.Fn.(*Var); ok && the.Name == "the" {
+					v = a.Args[1]
+				}
+			}
+			if e := endsOf(v, out); e.lo != nil && e.hi != nil && e.lo.Cmp(e.hi) == 0 {
+				out[d.Name], again = e, true
+			}
+		}
+	}
+	return out
+}
+
+// numbersOf are the names of a header that are no parameter's, but the file's numbers.
+func numbersOf(names map[string]bool) map[string]bool {
+	out := map[string]bool{}
+	for n, parameter := range names {
+		if !parameter {
+			out[n] = false
+		}
+	}
+	return out
+}
+
+// headerNames says a header gives a name of its own to n.
+func headerNames(c *Claim, n string) bool {
+	for _, p := range c.Params {
+		if p.Name == n {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantFileNumbersUnread knows no constant of the file where a header's sets are read, as before (TestAnEndIsATermWhereverASetIsWritten).
+var PlantFileNumbersUnread bool
+
 // endBinder binds the element of a separation that was written as a range: no name of a program's, so it captures none, and a message shows the range (shownRange).
 const endBinder = "#in"
 
@@ -179,8 +230,8 @@ func arrowLifted(set Expr, name string, names map[string]bool, known map[string]
 	}
 	own := a.Args[3].(*Apply).Args
 	inner, us := map[string]bool{}, make([]Expr, len(own))
-	for n := range names {
-		inner[n] = true
+	for n, parameter := range names {
+		inner[n] = parameter
 	}
 	for i, n := range own {
 		u := n.(*Lit).T.Str

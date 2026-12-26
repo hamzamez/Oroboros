@@ -162,7 +162,7 @@ func (tg *Target) dllOf(sym string) (lib, export string, err error) {
 		return dll, name, nil
 	}
 	for _, p := range tg.Prims.All() {
-		if p.CSym != sym && !declaresItself(p, sym) || p.CSym == sym && tg.CName(p) != sym { // the other DLL's says so in its symbol
+		if p.CAt != nil || p.CSym != sym && !declaresItself(p, sym) || p.CSym == sym && tg.CName(p) != sym { // the other DLL's says so in its symbol
 			continue
 		}
 		l, err := tg.libOf(p)

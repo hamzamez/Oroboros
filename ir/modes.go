@@ -203,10 +203,13 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		}
 		if len(p.Holding) > 0 && len(s.Res) > 0 && !PlantHeldTableLent {
 			// WHAT AN ANSWER HOLDS LENDS IT (ADR 0292, ownership-research §4): k ◁ x, so x is used wherever k is, by the call that takes k the last
-			for j, k := range p.Holding {
-				if c.table(s.Args[j]) {
+			for j, a := range s.Args {
+				if k, ok := p.Holding[j]; !c.table(a) {
+				} else if ok {
 					m.args[j] = operand{borrows, -1}
-					m.lends = append(m.lends, lending{s.Res[max(k, 0)], s.Args[j]})
+					m.lends = append(m.lends, lending{s.Res[max(k, 0)], a})
+				} else if p.HostCall() && !p.Pure && p.Lent(j).Keeps && !PlantHostKeepsNothing { // and what else it is given it may keep, as any call may
+					m.args[j] = operand{keeps, -1}
 				}
 			}
 		} else if p.HostCall() && !p.Pure && !PlantHostKeepsNothing {

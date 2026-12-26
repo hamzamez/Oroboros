@@ -1,0 +1,46 @@
+// A SHORTCUT OF WINDOWS', READ AND MADE, by COM's objects (docs/com-research.md §1).
+//
+//     lnk FILE.lnk            what it points to
+//     lnk FILE.lnk TARGET     makes one that points to TARGET
+//
+// One object is asked for two of its interfaces: a shortcut's own, and a file's. Each step may fail. What ends them is not written, and need not be.
+use io
+use os
+use result
+use windows/com
+use windows/objidl/IPersistFile
+use windows/shobjidl_core
+use windows/shobjidl_core/IShellLinkW
+use windows/shobjidl_core/ShellLink
+use windows/stringapiset
+use windows/winbase
+use windows/winnt
+
+fn passed(r ∈ winnt.HRESULT) (result.Result(winnt.HRESULT, winnt.HRESULT)) { if r < 0 { result.'err(r) } else { result.'ok(r) } }
+
+fn target(path ∈ String) (result.Result(String, winnt.HRESULT)) where nulfree(path) {
+    try result.'ok(a) = com.enter(), result.'ok(link) = ShellLink.new(a), result.'ok(file) = IPersistFile.of(link),
+        result.'ok(_) = passed(IPersistFile.Load(file, stringapiset.wide(path), 0)) {
+        var b := array { 0 : _ ∈ 0..65535 }
+        try result.'ok(_) = passed(IShellLinkW.GetPath(link, b, shobjidl_core.SLGP_RAWPATH)) { result.'ok(stringapiset.narrow(b, stringapiset.units(b))) }
+    }
+}
+
+fn made(path ∈ String, to ∈ String) (result.Result(String, winnt.HRESULT)) where nulfree(path) && nulfree(to) {
+    try result.'ok(a) = com.enter(), result.'ok(link) = ShellLink.new(a), result.'ok(file) = IPersistFile.of(link),
+        result.'ok(_) = passed(IShellLinkW.SetPath(link, stringapiset.wide(to))),
+        result.'ok(_) = passed(IPersistFile.Save(file, stringapiset.wide(path), 1)) { result.'ok(path) }
+}
+
+fn told(r ∈ result.Result(String, winnt.HRESULT)) () {
+    case r { result.'ok(t) -> io.print_line(t); result.'err(e) -> io.print_line("lnk: error " ++ decimal(e)) }
+}
+
+export fn main() {
+    a = os.Args()
+    case {
+        len(a) == 2 && nulfree(a[1]) -> told(target(a[1]))
+        len(a) == 3 && nulfree(a[1]) && nulfree(a[2]) -> told(made(a[1], a[2]))
+        else -> io.print_line("lnk FILE.lnk [TARGET]")
+    }
+}

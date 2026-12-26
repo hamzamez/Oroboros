@@ -1,0 +1,41 @@
+// shobjidl_core.h's IShellLinkW, a shortcut, and its class ShellLink, which makes one.
+module windows/shobjidl_core/IShellLinkW {
+    use windows/minwindef
+    use windows/winnt
+
+    pub set IShellLinkW = host "IShellLinkW*"
+    fn Release(p ∈ IShellLinkW) () implicit where p ↦ _ { host stmt call p[0][2](p) stdcall }
+
+    // what it points to, as UTF-16 with its zero; fFlags is one of shobjidl_core's SLGP_. The fourth argument is a WIN32_FIND_DATAW, or nothing
+    fn GetPath_raw(p ∈ IShellLinkW, pszFile ∈ Array(0..255) inout, cch ∈ minwindef.INT, pfd ∈ Option(ptr), fFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT)
+        where cch >= 1 && 2 * cch <= len(pszFile) ensure p' ↦ _ && pszFile' ↦ _ { host expr call p[0][3](p, pszFile, cch, pfd, fFlags) stdcall }
+    pub fn GetPath(p ∈ IShellLinkW, pszFile ∈ Array(0..255) inout, fFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pszFile) >= 2 && len(pszFile) <= 65536 {
+        GetPath_raw(p, pszFile, len(pszFile) / 2, 'none, fFlags)
+    }
+    pub fn SetDescription(p ∈ IShellLinkW, pszName ∈ Array(0..255)) (r ∈ winnt.HRESULT)
+        where len(pszName) >= 2 && len(pszName) % 2 == 0 && pszName[len(pszName)-1] == 0 && pszName[len(pszName)-2] == 0
+        ensure p' ↦ _ && pszName' == pszName && pszName' ↦ _ { host expr call p[0][7](p, pszName) stdcall }
+    pub fn GetHotkey(p ∈ IShellLinkW) (pwHotkey ∈ minwindef.WORD, r ∈ winnt.HRESULT) ensure p' ↦ _ { host expr call p[0][12](p, &pwHotkey) stdcall }
+    pub fn SetHotkey(p ∈ IShellLinkW, wHotkey ∈ minwindef.WORD) (r ∈ winnt.HRESULT) ensure p' ↦ _ { host expr call p[0][13](p, wHotkey) stdcall }
+    pub fn SetPath(p ∈ IShellLinkW, pszFile ∈ Array(0..255)) (r ∈ winnt.HRESULT)
+        where len(pszFile) >= 2 && len(pszFile) % 2 == 0 && pszFile[len(pszFile)-1] == 0 && pszFile[len(pszFile)-2] == 0
+        ensure p' ↦ _ && pszFile' == pszFile && pszFile' ↦ _ { host expr call p[0][20](p, pszFile) stdcall }
+}
+module windows/shobjidl_core/ShellLink {
+    use result
+    use windows/com
+    use windows/guiddef
+    use windows/minwindef
+    use windows/shobjidl_core/IShellLinkW as link
+    use windows/winnt
+
+    CLSID = record { Data1 : 136193, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
+    IID = record { Data1 : 136441, Data2 : 0, Data3 : 0, Data4 : array { 192, 0, 0, 0, 0, 0, 0, 70 } }
+    fn CoCreateInstance(rclsid ∈ guiddef.GUID, pUnkOuter ∈ Option(ptr), dwClsContext ∈ minwindef.DWORD, riid ∈ guiddef.GUID) (p ∈ Option(link.IShellLinkW), r ∈ winnt.HRESULT) ensure p ↦ _ {
+        host expr call CoCreateInstance(&rclsid, pUnkOuter, dwClsContext, &riid, &p) stdcall lib "ole32"
+    }
+    // p, which holds the apartment it was made in
+    fn made(p ∈ link.IShellLinkW, a ∈ com.Apartment) (k ∈ link.IShellLinkW) where p ↦ _ ensure k ↦ a { host expr "%a${#} = ptrtoint ${a} to i64\n${k} = getelementptr inbounds i8, ${p}, i32 0" }
+    // a shortcut with nothing in it
+    pub fn new(a ∈ com.Apartment) (result.Result(link.IShellLinkW, winnt.HRESULT)) { (p, r) = CoCreateInstance(CLSID, 'none, 1, IID); case p { 'some(q) -> result.'ok(made(q, a)); 'none -> result.'err(r) } }
+}

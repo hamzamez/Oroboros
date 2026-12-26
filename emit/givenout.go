@@ -1,0 +1,73 @@
+package emit
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/hamzamez/oroboros/core"
+)
+
+// WHAT A C CALL LEAVES IN A CELL IS NEW, OR HOLDS WHAT IT WAS GIVEN (com-research §8, item 1). `CreateObject(…) (q ∈ Option(K), r ∈ S) ensure q ↦ _ { … F(…, &q) }` answers q by writing it, so q is no answer of F's: it is read out
+// of the cell once, after the call, and the claim is of what is read. So the claim is a step of its own after the reading,
+//
+//	{emp}  f(&c)  {c ↦ q ∗ q ↦ _}      q = read c;  k = given(q)  {k ↦ _}
+//
+// an identity, which LLVM folds and which says what a call that answers k would have said, `ensure k ↦ x` and `ensure k ↦ _`. Who asks what is given up, what holds what, and what the compiler ends, sees one more call and no new thing.
+
+// outNamed is the cell parameter that the result t is written into, or −1.
+func (p *Prim) outNamed(t *core.Term) int {
+	if t.Kind != core.KName {
+		return -1
+	}
+	if i := slices.Index(p.Names, t.Name); i >= 0 && slices.Contains(p.Outs, i) {
+		return i
+	}
+	return -1
+}
+
+// GivenOutName is the step for what q writes into the cell that is its argument i.
+func GivenOutName(q string, i int) string {
+	if _, raw := DeclaredName(q); !raw {
+		q = RawName(q)
+	}
+	return fmt.Sprintf("%s#given%d", q, i)
+}
+
+// givenOuts makes the steps.
+func (tg *Target) givenOuts() error {
+	var names []string
+	for n, p := range tg.Prims.All() {
+		if len(p.OutNew) > 0 {
+			names = append(names, n)
+		}
+	}
+	slices.Sort(names)
+	for _, n := range names {
+		p := tg.Prims.At(n)
+		for i, holds := range p.OutNew {
+			if p.Pure {
+				return fmt.Errorf("%s is pure, and says that %s is new: a pure call gives nothing (ADR 0191)", core.ShowName(n), core.Spell(p.Names[i]))
+			}
+			k := core.CellElem(p.Args[i])
+			g := Prim{Name: GivenOutName(n, i), Args: []string{k}, Names: []string{p.Names[i]}, Result: k, New: []int{-1}, Kind: "expr", Form: "select i1 true, %1, %1", CellList: -1, Unwritten: map[string]bool{}}
+			for _, x := range holds {
+				at := slices.Index(p.Names, x)
+				if at < 0 || slices.Contains(p.Outs, at) {
+					return fmt.Errorf("%s: claims that what it answers holds %s, and %s is no parameter of its (ADR 0292)", core.ShowName(n), core.Spell(x), core.Spell(x))
+				}
+				if g.Holding == nil {
+					g.Holding = map[int]int{}
+				}
+				g.Holding[len(g.Args)] = -1
+				if p.Unwritten[x] {
+					g.Unwritten[x] = true
+				}
+				g.Args, g.Names = append(g.Args, p.Args[at]), append(g.Names, x)
+			}
+			tg.SetPrim(g.Name, g)
+			tg.Names = append(tg.Names, g.Name)
+		}
+	}
+	slices.Sort(tg.Names)
+	return nil
+}

@@ -867,6 +867,27 @@ func (p *parser) hostBody(name string, params, statics []string, result string) 
 			return nil, p.errorf("`host expr call F(…)` names the C function, got %s", p.peek())
 		}
 		c := &CCall{Sym: p.next().text}
+		// THROUGH AN ADDRESS, `call p[0][12](p, …)`: the function is the twelfth word of the table that is the first word at p, as C writes a call through an object's table (com-research §4)
+		for p.is("[") {
+			p.next()
+			k, err := strconv.Atoi(p.peek().text)
+			if p.peek().kind != tInt || err != nil {
+				return nil, p.errorf("`%s[k]` in a call reads the k-th word there, k a number that is written, got %s", c.Sym, p.peek())
+			}
+			p.next()
+			if !p.accept("]") {
+				return nil, p.errorf("`%s[%d]` closes with `]`, got %s", c.Sym, k, p.peek())
+			}
+			c.Path = append(c.Path, k)
+		}
+		if c.Path != nil {
+			if c.Sym = Unspell(c.Sym); !slices.ContainsFunc(params, func(x string) bool { return x == c.Sym }) {
+				return nil, p.errorf("`call %s[…]` reads the function's address from a parameter, and %s is none: its header has %s", c.Sym, c.Sym, saidNames(params))
+			}
+			if !p.is("(") {
+				return nil, p.errorf("a call through an address writes its arguments, `call %s[…](…)`, got %s", c.Sym, p.peek())
+			}
+		}
 		if p.accept("(") {
 			c.Written = true
 			ident := func(what string) (string, error) {
@@ -2050,11 +2071,18 @@ func (p *parser) cOutsAhead(params []string) map[string]bool {
 		if t.kind == tEOF || k > 0 && t.nl && declWords[t.text] {
 			return out // the next declaration: this one has no C call
 		}
-		if t.text != "call" || p.peekN(k+1).kind != tIdent || p.peekN(k+2).text != "(" {
+		if t.text != "call" || p.peekN(k+1).kind != tIdent {
+			continue
+		}
+		at := k + 2
+		for p.peekN(at).text == "[" && p.peekN(at+2).text == "]" { // through an address, `call p[0][12](…)`
+			at += 3
+		}
+		if p.peekN(at).text != "(" {
 			continue
 		}
 		depth := 1
-		for j := k + 3; ; j++ {
+		for j := at + 1; ; j++ {
 			a := p.peekN(j)
 			switch {
 			case a.kind == tEOF:

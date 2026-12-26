@@ -88,8 +88,6 @@ func (p *Prim) holding(x string, at int) error {
 		return fmt.Errorf("claims that what it answers holds %s, and %s is no parameter of its (ADR 0292)", core.Spell(x), core.Spell(x))
 	case p.Pure:
 		return fmt.Errorf("is pure, and what it answers holds %s: holding is an effect (ADR 0292)", core.Spell(x))
-	case !strings.HasPrefix(p.Args[i], "array "):
-		return fmt.Errorf("claims that what it answers holds %s, and %s is no table (ADR 0292): not built", core.Spell(x), core.Spell(x))
 	}
 	held := map[int]int{i: at}
 	for k, v := range p.Holding {
@@ -145,15 +143,19 @@ func (tg *Target) checkHolding() error {
 		p := tg.Prims.At(n)
 		for i, j := range p.Holding {
 			x, name, k, taken := core.Spell(p.Names[i]), core.ShowName(n), p.answer(j), false
+			table, ends := strings.HasPrefix(p.Args[i], "array "), false
 			for _, q := range tg.Prims.All() {
 				for a := range q.Takes {
 					taken = taken || q.Args[a] == k
+					ends = ends || q.Args[a] == p.Args[i]
 				}
 			}
 			switch {
+			case !table && !ends:
+				return fmt.Errorf("%s says that its answer holds %s, and %s is neither a table nor an object that a call takes, `where %s ↦ _`: nothing could end it too early, and there is nothing to hold (ADR 0292)", name, x, x, x)
 			case p.Back[p.Names[i]]:
 				return fmt.Errorf("%s says that its answer holds %s and that %s is given back when it answers, `%s' ↦ _`: it is one or the other (ADR 0292)", name, x, x, x)
-			case !p.Unwritten[p.Names[i]]:
+			case table && !p.Unwritten[p.Names[i]]:
 				return fmt.Errorf("%s says that its answer holds %s, and not that it leaves %s as it was, `%s' == %s`: what the host writes while it holds a table is not built (ADR 0292)", name, x, x, x, x)
 			case !taken:
 				return fmt.Errorf("%s says that its answer holds %s, and no call takes a %s, `where k ↦ _`: %s would never come back, which is what a declaration that does not say so means (ADR 0292)", name, x, core.ShowSet(k), x)

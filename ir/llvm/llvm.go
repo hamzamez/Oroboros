@@ -1780,12 +1780,29 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 	if q.CConv == "stdcall" && p.x86() {
 		cc = "x86_stdcallcc "
 	}
-	sym := p.tg.CName(q)
-	if sym != q.CSym {
-		sym = strconv.Quote(sym)
+	callee := ""
+	if q.CAt != nil { // through an address: each word read at its place, the last the function's (com-research §4)
+		at := p.val(s.Args[q.COf])
+		for _, k := range q.CAt {
+			if k != 0 && !PlantTableAtItsStart {
+				r := "%" + p.fresh("c")
+				p.line("%s = getelementptr ptr, ptr %s, i64 %d", r, at, k)
+				at = r
+			}
+			r := "%" + p.fresh("c")
+			p.line("%s = load ptr, ptr %s", r, at)
+			at = r
+		}
+		callee = at
+	} else {
+		sym := p.tg.CName(q)
+		if sym != q.CSym {
+			sym = strconv.Quote(sym)
+		}
+		p.tg.Printed().LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, sym, strings.Join(tys, ", "))] = true
+		callee = "@" + sym
 	}
-	p.tg.Printed().LLVMImports[fmt.Sprintf("declare %s%s%s @%s(%s)", storage, cc, ret, sym, strings.Join(tys, ", "))] = true
-	call := fmt.Sprintf("call %s%s @%s(%s)", cc, ret, sym, strings.Join(ops, ", "))
+	call := fmt.Sprintf("call %s%s %s(%s)", cc, ret, callee, strings.Join(ops, ", "))
 	// A CALLBACK WITH NO CONTEXT WORD finds E through its slot (fn.go):
 	// written here, and restored after, so a nested call sees its own
 	var restore []string
@@ -1819,6 +1836,9 @@ func (p *printer) cCall(q emit.Prim, s *ir.Stmt) {
 		p.line("%%v%d = %s", s.Res[0], call)
 	}
 }
+
+// PlantTableAtItsStart reads each word of a call's path at its table's start, whatever its place (TestAFunctionIsCalledThroughItsAddress).
+var PlantTableAtItsStart bool
 
 // PlantStructAnsweredByAddress has C write every struct it answers through a hidden argument, whatever its size (TestACFunctionAnswersAStruct).
 var PlantStructAnsweredByAddress bool

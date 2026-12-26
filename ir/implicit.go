@@ -57,6 +57,9 @@ var PlantNothingEnded bool
 // PlantEndedLate ends a value where the region it is made in ends, as a table's release may, and PlantEndedInOneArm leaves out the arm that does not use it (TestAKindEndsItself).
 var PlantEndedLate, PlantEndedInOneArm bool
 
+// PlantHeldForgotten ends an object where it is last used itself, whatever holds it (TestAnObjectIsHeldUntilItsHolderEnds).
+var PlantHeldForgotten bool
+
 // PlantNoSecondOwner gives away what is used after with no second owner made (TestAKindIsHadTwice).
 var PlantNoSecondOwner bool
 
@@ -206,6 +209,10 @@ func (c *ender) made(s *Stmt) {
 	host := s.Op == OCall && ok && p.HostCall()
 	for k, a := range s.Args {
 		for j, v := range s.Res {
+			if at, ok := p.Holding[k]; host && ok && (at < 0 || at == j) && !PlantHeldForgotten { // v holds a, which is live while v is, and is ended after it
+				c.parts[a] = append(c.parts[a], v)
+				continue
+			}
 			if host && !p.Lent(k).Keeps && !strings.HasPrefix(c.f.Types[v], "array ") || host && p.Gives(j) || !c.w.mem(v) {
 				continue
 			}
@@ -272,6 +279,13 @@ func (c *ender) names(v V) (is, near map[V]bool) {
 		for a, bs := range c.parts {
 			for _, b := range bs {
 				add(near, a, b)
+			}
+		}
+		for b, as := range c.in { // what a choice makes of a part, or of what holds v, may be it; what one makes of v itself has v, and is a value of its own
+			for _, a := range as {
+				if !is[a] && !PlantHeldForgotten {
+					add(near, a, b)
+				}
 			}
 		}
 	}

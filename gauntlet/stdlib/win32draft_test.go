@@ -346,6 +346,25 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 			continue
 		}
 		mod, base, _ := strings.Cut(strings.TrimPrefix(n, "windows/"), ".")
+		if p.CAt != nil { // AN INTERFACE'S METHOD, `windows/HEADER/I.m`: its place in I's table, and its type, both the header's
+			h, of, _ := strings.Cut(mod, "/")
+			m, _, _ := strings.Cut(strings.ReplaceAll(base, "-", "_"), "_") // m_raw, m_null: m, given otherwise
+			sig, err := signature(tg, p)
+			if err != nil {
+				t.Fatalf("%s: %v", n, err)
+			}
+			if len(p.CAt) != 2 || p.CAt[0] != 0 || p.COf != 0 {
+				t.Errorf("%s is called through %s, and a method is through the table at the first word of its object, the first argument", n, p.CSym)
+				continue
+			}
+			if p.Kind == "stmt" && len(p.Args) == 1 { // Release, whose count is not kept: its place alone
+				sig = ""
+			}
+			as := fmt.Sprintf("%s_%s_%d", of, m, len(out))
+			out = append(out, question{h, as, fmt.Sprintf(`_Static_assert(__builtin_offsetof(%[1]sVtbl, %[2]s) == %[3]d * sizeof(void *), "place"); extern __typeof__(*((%[1]sVtbl *)0)->%[2]s) %[4]s; void *a_%[5]d(void) { return (void *)%[4]s; }`,
+				of, m, p.CAt[1], as, len(out)), sig})
+			continue
+		}
 		if strings.HasSuffix(base, "-block") { // what frees a block, declared again where the block is made
 			mod, seen[base] = header[p.CSym], false
 		}
@@ -844,6 +863,16 @@ func TestWin32sDraftsAreClangs(t *testing.T) {
 		}
 		if bad := bitsRefused(t, clang, units, of, on, tg, m, hs); len(bad) > 0 {
 			t.Errorf("%s: %d fields of bits elsewhere for clang:\n%s", target, len(bad), strings.Join(bad[:min(len(bad), 40)], "\n"))
+		}
+		// PLANTED: a method one place further
+		hot := slices.IndexFunc(qs, func(q question) bool { return strings.Contains(q.line, "IShellLinkWVtbl, SetHotkey) == 13 ") })
+		if hot < 0 {
+			t.Fatal("no SetHotkey at its place to plant in")
+		}
+		further := []question{qs[hot]}
+		further[0].line = strings.Replace(further[0].line, "== 13 ", "== 14 ", 1)
+		if bad := clangRefuses(t, clang, units, of, on, further); len(bad) != 1 || !strings.Contains(bad[0], "SetHotkey") {
+			t.Errorf("%s: planted, SetHotkey one place further: %v", target, bad)
 		}
 		// PLANTED: a field of bits one further
 		one := slices.IndexFunc(hs, func(h held) bool { return h.rec == "DCB" })

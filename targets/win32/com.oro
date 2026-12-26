@@ -1,0 +1,22 @@
+// COM, AS A PROGRAM USES IT (docs/com-research.md). An object of Windows' is known by the address of a table of functions, one table for each interface it has, and counts those who have it. An interface is a kind of the
+// language's, a module of its own, whose functions are called through that table, `call p[0][12](p, …)`: the word at p is the table, and its twelfth is the function.
+//
+// NOBODY WRITES Release. It is `implicit` in each interface's module: the compiler calls it where a value of the kind is used for the last time, on every path.
+//
+// An APARTMENT is a thread's right to use objects, CoInitializeEx's, and is asked for where one is made, so a program that has not entered one is refused. Objects hold it (`ensure p ↦ com`), and it is left after the last.
+// A program is one thread, and so is this kind of apartment: what an object calls is called on that thread, when the thread asks for messages.
+module windows/com {
+    use result
+    use windows/combaseapi
+    use windows/winnt
+
+    pub set Apartment = host "COM_APARTMENT*"
+    fn token() (com ∈ Apartment) ensure com ↦ _ { host expr "inttoptr i64 1 to ptr" }
+    fn leave(com ∈ Apartment) () implicit where com ↦ _ { host stmt call CoUninitialize() stdcall lib "ole32" }
+
+    // 'err is a thread that is in an apartment of the other kind
+    pub fn enter() (r ∈ result.Result(Apartment, winnt.HRESULT)) {
+        hr = combaseapi.CoInitializeEx('none, 2)
+        if hr < 0 { result.'err(hr) } else { result.'ok(token()) }
+    }
+}

@@ -50,6 +50,7 @@ type HostBody struct {
 // CCall is `call F(a…) [stdcall]`: the symbol, its convention, and its arguments, terms over the parameters and results; nil where none are written.
 type CCall struct {
 	Sym, Conv string
+	Path      []int // `p[0][12](…)`, a function whose address is read from the parameter Sym: the words of memory followed, each by its place
 	Args      []*Term
 	Written   bool // the arguments are written, `F()` too
 }

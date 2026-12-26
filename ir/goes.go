@@ -158,6 +158,7 @@ func callText(s *Stmt) string {
 	if d, ok := emit.DeclaredName(name); ok {
 		name = d
 	}
+	name, _, _ = strings.Cut(name, "#given")
 	name, _, _ = strings.Cut(name, "#object") // at which of its parameters it was given a record is the compiler's to know
 	return core.ShowName(name)
 }

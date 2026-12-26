@@ -1,6 +1,6 @@
 # COM: an object the host gives, counted
 
-*2026-12-24, for hamza. A design, nothing built. It rests on [ownership-research](ownership-research.md) §4 and §5, [ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) (what a call gives and takes), [ADR 0146](decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) (a handle is a kind)
+*2026-12-24, for hamza. **§9's steps 1, 2 and 4 are built** ([shortcut](../gauntlet/results/shortcut-2026-12-26.md), 2026-12-26): §1's program runs, and nobody writes `Release`. Left: the generator, `BSTR` and `VARIANT`, an object of the program's own. It rests on [ownership-research](ownership-research.md) §4 and §5, [ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) (what a call gives and takes), [ADR 0146](decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) (a handle is a kind)
 and [ADR 0284](decisions/0284-an-object-the-host-calls-is-a-record-of-functions.md) (an object of the program's is a record of functions).*
 
 **The answer in short.** An interface pointer is a handle of a kind, and a method is a C function whose address is read out of the object. Each reference is a resource with one owner, so the ownership table already says when to release it. A program that makes a Windows shortcut, saves it, loads it and reads its target back **runs today** (§2), its methods declared by hand as LLVM's text.
@@ -166,6 +166,8 @@ So the count answers what a kept object could not on windows: *who gives it back
 What is never released is a cycle, an object whose captures hold the host's object that holds it. COM leaks it in every language, and a person breaks it with the host's own `Unadvise` or `SetInput('none)`.
 
 ## 8. What the compiler lacks
+
+*Items 1 to 5 are built; 6 is the library's `stringapiset.wide` and `narrow`; 7 is not.*
 
 1. **`ensure p ↦ _` of a result written through `&p`.** Wanted by any Win32 function too.
 2. **A gift that passes through a variant is still owed**: §2's last line, a leak accepted. W19 loses it at the join.

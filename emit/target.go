@@ -56,6 +56,10 @@ type Prim struct {
 	// is derived by the C ABI from the declaration's sets on the triple, so Form
 	// is empty. CConv is its convention, "stdcall", "cdecl" or "".
 	CSym, CConv string
+	// CAt, of a call through an address, `call p[0][12](p, …)`: the words of memory followed from the parameter COf, each by its place, to the
+	// function's address. CSym is then the path as it is written, and names no export: nothing is imported for it.
+	CAt []int
+	COf int
 	// CArgs are the C arguments as terms over the parameters, when the
 	// declaration writes them as C does, `call F(h, s, len(s), &got, NULL)`: the
 	// C ABI's in is then no product of per-parameter maps, a segment's address
@@ -151,6 +155,8 @@ type Prim struct {
 	Back map[string]bool
 	// Holding are the parameters an answer holds, `ensure k ↦ x`, each with k's component, −1 for the whole result: x's view is out until a call takes k (ADR 0292).
 	Holding map[int]int
+	// OutNew are the results a C call leaves in a cell, `&q`, that are said to be new, `ensure q ↦ _` or `ensure q ↦ x`: each cell's argument, and what it holds.
+	OutNew map[int][]string
 	// Takes are the parameters whose view the call takes and does not give back, `where x ↦ _` with no `ensure x' ↦ _` (ADR 0191 item 1): what
 	// GlobalLock gave, GlobalUnlock takes (ir/taken.go).
 	Takes map[int]bool
@@ -843,6 +849,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 	}
 	tg.closeImplements()
 	if err := tg.checkAlone(); err != nil {
+		return wrap(err)
+	}
+	if err := tg.givenOuts(); err != nil {
 		return wrap(err)
 	}
 	if err := tg.checkHolding(); err != nil {
@@ -3164,6 +3173,12 @@ func (tg *Target) cPrototypes() error {
 		if b, err := tg.ResolveBackend(); err != nil || b != "llvm" {
 			return fmt.Errorf("%s: `host … call` is a C function, which only an LLVM target calls", core.ShowName(n))
 		}
+		// THROUGH AN ADDRESS: what is read must be there, so the parameter is a kind whose value is an address, and never C's null
+		if q.CAt != nil {
+			if ll, cross, _, ok := tg.CType(q.Args[q.COf]); !ok || ll != "ptr" || cross != "" || containsInt(q.OptArgs, q.COf) {
+				return fmt.Errorf("%s: %s reads a function's address from %s, whose set %s is no address that is always there: it is a kind's, `pub set K = host \"ptr\"`", core.ShowName(n), q.CSym, q.Names[q.COf], core.ShowSet(q.Args[q.COf]))
+			}
+		}
 		// THE C ARGUMENTS AS TERMS (files' successor, ADR 0094's in): each a
 		// parameter, elem(b, lo) or null, and every parameter in exactly one
 		// of them, so the call's inputs are a function of all the declared
@@ -3855,6 +3870,17 @@ func primOf(d *core.HostDecl, path string) (Prim, error) {
 	p.Kind, p.Form, p.Import, p.Externs, p.Lib, p.Checked, p.CommaOk, p.Niche = h.Kind, h.Template, h.Import, h.Externs, h.Lib, h.Checked, h.CommaOk, h.Niche
 	if c := h.Call; c != nil { // a C function by its symbol (ADR 0094), its arguments terms over the parameters when written
 		p.CSym, p.CConv = c.Sym, c.Conv
+		if c.Path != nil {
+			if p.CAt, p.COf = c.Path, slices.Index(p.Names, c.Sym); p.COf < 0 {
+				return Prim{}, fmt.Errorf("%s: %s calls through %s, which is no parameter that C is given", path, core.ShowName(p.Name), c.Sym)
+			}
+			if p.Lib != "" {
+				return Prim{}, fmt.Errorf("%s: %s is called through an address, so it is of no library: the `lib` is not read", path, core.ShowName(p.Name))
+			}
+			for _, k := range c.Path {
+				p.CSym += fmt.Sprintf("[%d]", k)
+			}
+		}
 		p.cargs, p.cargsWritten = c.Args, c.Written
 	}
 	if c := h.Segment; c != nil {
@@ -5533,6 +5559,9 @@ const (
 // out: TestACCallsArgumentsAreTermsOverItsParameters must catch it.
 var PlantCArgDropped bool
 
+// PlantNoArgumentsIsAll passes every parameter where a call is written with none, `call CoUninitialize()` of a token (TestATokenIsNoArgument).
+var PlantNoArgumentsIsAll bool
+
 // resolveCArgs is q's written C arguments, each name a parameter's index, and
 // every parameter used exactly once among them.
 func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
@@ -5555,6 +5584,9 @@ func (tg *Target) resolveCArgs(q Prim) ([]CArg, error) {
 		return i, nil
 	}
 	var out []CArg
+	if !PlantNoArgumentsIsAll {
+		out = []CArg{} // `call F()` gives C nothing, and is no call with nothing written
+	}
 	if q.StructRet {
 		used[len(q.Args)-1]++ // answered, and no argument C is written
 	}
@@ -5861,6 +5893,9 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 	}
 	if !member {
 		return nil
+	}
+	if q.CAt != nil {
+		return fmt.Errorf("%s: a constant among the arguments is typed by the declaration of the function it is given to, and a call through an address has no other declaration: make it a parameter, given by a definition", core.ShowName(n))
 	}
 	var base *Prim
 	names := make([]string, 0)

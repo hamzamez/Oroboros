@@ -988,7 +988,7 @@ func (t *takenCtx) step(h lockState) error {
 			if p.Takes[i] && h.is[a] {
 				next.taken = callText(s)
 				next.out = map[V]bool{} // what it held is the program's again
-			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !PlantTakenWhenKept {
+			} else if (h.is[a] || h.part[a] && !PlantTakenPartKept) && !p.Pure && p.HostCall() && p.Lent(i).Keeps && !holdsArg(p, i) && !PlantTakenWhenKept {
 				// {p ↦ _} is the whole of it: what a host may hold a part of is not the function's to give up
 				what := ""
 				if d := t.w.def[a]; d != nil && d.Op == OFn {
@@ -1056,7 +1056,7 @@ func (t *takenCtx) makes(s *Stmt, h lockState, next *lockState) {
 	// `x' ↦ _` says that no part of x is in the answer (given.go): a device read out of what carries it is the device. A table is a window all the same (emit/window.go)
 	kept := !(s.Op == OCall && ok && p.HostCall()) || PlantPartGivenBack
 	for i, a := range s.Args {
-		kept = kept || (h.is[a] || h.part[a]) && p.Lent(i).Keeps
+		kept = kept || (h.is[a] || h.part[a]) && p.Lent(i).Keeps && !holdsArg(p, i)
 	}
 	for j, v := range s.Res {
 		if !kept && !strings.HasPrefix(t.f.Types[v], "array ") {
@@ -1079,7 +1079,16 @@ func (h *lockState) chosen(c V, b int64) {
 	}
 }
 
-// writesHeld refuses a store in a table that what was given holds.
+// holdsArg says that a call's answer holds what it is given as argument i, and the call keeps no more of it.
+func holdsArg(p emit.Prim, i int) bool {
+	_, ok := p.Holding[i]
+	return ok
+}
+
+// PlantHeldEndedFirst lets an object that another holds be given up first (TestAnObjectIsHeldUntilItsHolderEnds).
+var PlantHeldEndedFirst bool
+
+// writesHeld refuses a store in a table that what was given holds, and the giving up of an object that it does.
 func (t *takenCtx) writesHeld(h lockState, s *Stmt) error {
 	if len(h.out) == 0 {
 		return nil
@@ -1095,7 +1104,10 @@ func (t *takenCtx) writesHeld(h lockState, s *Stmt) error {
 	case OCall:
 		p, _ := t.tg.Prims.Get(s.Name)
 		for i, a := range s.Args {
-			if h.out[a] && (p.HostCall() && p.Lent(i).Writes || i < len(p.Args) && core.IsBuffer(p.Args[i])) {
+			if h.out[a] && p.Takes[i] && !PlantHeldEndedFirst { // an object held, as a shortcut holds its thread's apartment
+				return fmt.Errorf("%s holds what it was made from, `ensure k ↦ %s`, and %s gives that up before %s ends what holds it (ADR 0292)", t.by, t.held, callText(s), t.takers())
+			}
+			if h.out[a] && !t.w.object(a) && (p.HostCall() && p.Lent(i).Writes || i < len(p.Args) && core.IsBuffer(p.Args[i])) {
 				return refuse("given to " + callText(s) + ", which may write it,")
 			}
 		}

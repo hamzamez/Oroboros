@@ -465,6 +465,12 @@ one result not written so is the C function's own return. **A segment** b[lo:hi]
 table parameter s is not formed as a table: s is &b[lo] and len(s) is hi − lo, its domain the
 segment's own, 0 ≤ lo ≤ hi ≤ len b, decided where the program writes it (ADR 0084, 0132).
 
+**Through an address.** `host expr call p[0][12](p, …)` calls a function that no DLL exports by name and an object has: p an address, `p[0]`
+the first word there, and `p[0][12]` the thirteenth word of the table that is there, each read as C reads it, `getelementptr ptr, ptr t, i64 k` and
+`load ptr`. p is a parameter of a kind whose value is an address, never `Option`'s, and each place is a number that is written. The arguments are
+written, are typed as any call's, and hold no constant, there being no other declaration to type one; `lib` is refused, for nothing is imported. The
+convention is the declaration's, as ever. It is the form of a method of COM's ([com-research](../com-research.md) §4), and names nothing of COM.
+
 Refused when the target loads: a parameter unused or used twice; `&x` of a set with no C layout
 (a scalar the host writes is `cell(T)`, `_Inout_`); `len` of no byte table, or with no `where`
 bounding it by a C integer type's top; `&b[lo]` of a table not of bytes, a signed offset, or a

@@ -40,7 +40,6 @@ winsock2.WSAAsyncGetHostByName	later	buf	its page: it answers at once, and the b
 winsock2.WSAAsyncGetProtoByName	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
 winsock2.WSAAsyncGetProtoByNumber	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
 winsock2.WSAAsyncGetServByName	later	buf	its page: it answers at once, and the buffer is written when the answer comes, before the message wMsg is posted
-winsock2.WSAPoll	sal	fdArray _Inout_updates_(fds)	its page: fds is how many entries the array has; the header says one, and the host would read and write past it
 winsock2.WSAStartup	sal	lpWSAData _Out_writes_bytes_(408)	its page: it receives a WSADATA, which is 408 bytes on x86_64 and 400 on i686 (winsock2.h)
 winsock2.ioctlsocket	sal	argp _Inout_	its page: the command's argument, in and out
 winsock2.send	back		WSASend's page, whose blocking is send's: the bytes are copied to the transport's own buffer

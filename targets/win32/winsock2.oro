@@ -4,7 +4,31 @@
 // A stream is a sequence of bytes and no sequence of messages: send answers how many it took and recv how many it gave, any part of what is left, 0 where the other has shut down; so each is a
 // loop, and what they answer is bounded by asking (neither page gives the bound). SOCKET_ERROR is -1, and WSAGetLastError says why, unless another call came between.
 // A SOCKET is a number and not a kind: INVALID_SOCKET is all ones, 2^64-1 on x86_64 and 2^32-1 on i686, which no one constant is; given to connect, bind or recv it fails there.
-// Not here: WSAPoll and select (a table of records, and one of handles), WSASend and WSARecv (an address in a WSABUF), and whatever is told later by a routine.
+// Not here: select (a table of sockets that is counted), WSASend and WSARecv (an address in a WSABUF), and whatever is told later by a routine.
+module windows/winsock2 {
+    use llvm
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+
+    // WHICH OF SEVERAL SOCKETS IS READY: WSAPoll takes a table of WSAPOLLFD, a socket, what is asked of it and what it answers, made here of a table of sockets. `poll(sockets, asked, timeout)` answers what WSAPoll does,
+    // how many are ready, 0 where none was in `timeout` milliseconds and -1 where it failed, and for each socket its bits, POLLRDNORM, POLLHUP, …, 0 where it is not. A timeout below 0 is for ever.
+    set WSAPOLLFD = record { fd ∈ basetsd.ULONG_PTR, events ∈ winnt.SHORT, revents ∈ winnt.SHORT }
+    repr WSAPOLLFD c(fd, events, revents)
+    fn WSAPoll(fdArray ∈ Array(0..255) inout, fds ∈ minwindef.ULONG, timeout ∈ minwindef.INT) (r ∈ minwindef.INT) where 2 * basetsd.POINTER_BYTES * fds <= len(fdArray) { host expr call WSAPoll stdcall lib "ws2_32" }
+    fn put(d ∈ Array(0..255) inout, e ∈ WSAPOLLFD) () where len(d) >= 16 { host stmt call RtlMoveMemory(d, &e, size(e)) stdcall lib "kernel32" }
+    pub fn poll(sockets ∈ Array(basetsd.ULONG_PTR), asked ∈ winnt.SHORT, timeout ∈ minwindef.INT) (minwindef.INT, Array(0..65535)) where len(sockets) <= 65536 {
+        n = len(sockets)
+        w = 2 * basetsd.POINTER_BYTES
+        var b := array { 0 : _ ∈ 0..w * n + 15 }
+        loop i = 0 { i >= n -> (); else -> { put(b[w * i : w * i + 16], record { fd : sockets[i], events : asked, revents : 0 }); again(i + 1) } }
+        r = WSAPoll(b, n, timeout)
+        // revents, its low byte first: after the socket and the two bytes of events, and on x86_64 four bytes of nothing follow it
+        var a := array { 0 : _ ∈ 0..n - 1 }
+        loop i = 0 { i >= n -> (); else -> { a[i] := b[w * i + basetsd.POINTER_BYTES + 2] + 256 * b[w * i + basetsd.POINTER_BYTES + 3]; again(i + 1) } }
+        (r, a)
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winsock2 {
     use windows/basetsd
@@ -381,7 +405,6 @@ module windows/winsock2 {
 // left out, WSASERVICECLASSINFOW: it holds an address, and a program has none to give: WSAInstallServiceClassW
 // left out, a handle of the program's written again through a pointer: WSAProviderConfigChange
 // left out, a pointer whose direction the header does not say: __WSAFDIsSet
-// left out, a table of WSAPOLLFD, and a C table here is of bytes: WSAPoll
 // left out, a table of handles: WSAWaitForMultipleEvents
 // left out, characters, and the header does not say where they end: WSAAsyncGetServByPort
 // left out, it answers an address: gethostbyaddr, gethostbyname, getprotobyname, getprotobynumber, getservbyname, getservbyport

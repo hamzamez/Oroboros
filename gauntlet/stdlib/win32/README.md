@@ -92,7 +92,7 @@ A rule is a judgement of a person about a family, and weaker than a sentence abo
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_six.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles), has a file of its own, which no header is asked about. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_six.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s

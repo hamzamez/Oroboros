@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/exec"
@@ -14,8 +15,10 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
+	"time"
 	"unsafe"
 )
 
@@ -350,4 +353,105 @@ func TestAReasonIsSaidInWords(t *testing.T) {
 		want += fmt.Sprintf("%d: %s\n", c, said)
 	}
 	program.says(t, want, codes...)
+}
+
+// PowerShell is asked of the same files: one of Windows' own as it is, the same with one byte of its text changed, and one nobody signed.
+func TestASignatureIsWhatPowerShellSays(t *testing.T) {
+	program := forBoth(t, "signed")
+	dir := t.TempDir()
+	b, err := os.ReadFile(filepath.Join(os.Getenv("SystemRoot"), "explorer.exe"))
+	if err != nil {
+		t.Skip(err)
+	}
+	changed := bytes.Clone(b)
+	changed[len(b)/3] ^= 1
+	self, _ := os.Executable()
+	mine, err := os.ReadFile(self)
+	if err != nil {
+		t.Fatal(err)
+	}
+	said := map[string]string{"Valid": "good", "HashMismatch": "changed since it was signed", "NotSigned": "no signature"}
+	want, paths := "", []string{}
+	for _, f := range []struct {
+		name string
+		b    []byte
+	}{{"as it is é.exe", b}, {"changed.exe", changed}, {"mine.exe", mine}} {
+		path := filepath.Join(dir, f.name)
+		if err := os.WriteFile(path, f.b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		c := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", "(Get-AuthenticodeSignature -LiteralPath $env:ORO_ASKED).Status")
+		c.Env = append(os.Environ(), "ORO_ASKED="+path, "PSModulePath=") // Windows PowerShell's own modules, and not another's
+		out, err := c.Output()
+		status := strings.TrimSpace(string(out))
+		if err != nil || said[status] == "" {
+			t.Skipf("PowerShell says %q, %v", status, err)
+		}
+		want += path + ": " + said[status] + "\n"
+		paths = append(paths, path)
+	}
+	program.says(t, want, paths...)
+}
+
+// Each server speaks only when it is told to, so the order is known: two that are open at once are heard as they speak, and one that ends does not end the others.
+func TestSeveralServersAreHeardAsTheySpeak(t *testing.T) {
+	program := forBoth(t, "gather")
+	for _, target := range bothWindows {
+		turn := []chan string{make(chan string), make(chan string), make(chan string)}
+		var ports []string
+		var all sync.WaitGroup
+		for i := range turn {
+			l, err := net.Listen("tcp4", "127.0.0.1:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer l.Close()
+			_, port, _ := net.SplitHostPort(l.Addr().String())
+			ports = append(ports, port)
+			all.Add(1)
+			go func() {
+				c, err := l.Accept()
+				all.Done()
+				if err != nil {
+					return
+				}
+				for s := range turn[i] {
+					c.Write([]byte(s))
+				}
+				c.Close()
+			}()
+		}
+		c := exec.Command(program[target], ports...)
+		out, err := c.StdoutPipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := c.Start(); err != nil {
+			t.Fatal(err)
+		}
+		late := time.AfterFunc(time.Minute, func() { c.Process.Kill() })
+		all.Wait()
+		heard := func(want string) {
+			b := make([]byte, len(want))
+			if _, err := io.ReadFull(out, b); err != nil || string(b) != want {
+				t.Errorf("%s: heard %q and not %q, %v", target, b, want, err)
+			}
+		}
+		for _, s := range []struct {
+			who  int
+			says string
+		}{{2, "third"}, {0, "first é"}, {2, "again"}, {1, ""}, {0, "last"}, {2, ""}, {0, ""}} {
+			if s.says == "" {
+				close(turn[s.who])
+				heard(ports[s.who] + " ended\n")
+			} else {
+				turn[s.who] <- s.says
+				heard(ports[s.who] + ": " + s.says + "\n")
+			}
+		}
+		if err := c.Wait(); err != nil {
+			t.Errorf("%s: %v", target, err)
+		}
+		late.Stop()
+	}
 }

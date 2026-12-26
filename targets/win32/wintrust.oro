@@ -1,6 +1,25 @@
 // wintrust.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wintrust.tsv.
 // Whether a file is signed by whom it says. WinVerifyTrust is asked with a record that holds the addresses of a file's name and of the state it keeps between two calls, so it is not here,
 // nor what walks that state. What is left reads and sets the policy: WintrustGetRegPolicyFlags is the WTPF_ bits in force, and each setter changes the machine's or the person's own trust.
+module windows/wintrust {
+    use windows/guiddef
+    use windows/minwindef
+
+    // WHETHER A FILE IS ITS SIGNER'S AND THE SIGNER TRUSTED HERE: WinVerifyTrust, asked of a file with no window, WTD_UI_NONE, and of nobody over the network, WTD_CACHE_ONLY_URL_RETRIEVAL, so whether a certificate was taken back
+    // since is not asked. `signed` answers 0, or why not: TRUST_E_NOSIGNATURE, which is also said of a file that is signed in one of Windows' catalogs and not in itself, TRUST_E_BAD_DIGEST, changed since it was signed,
+    // CERT_E_UNTRUSTEDROOT, … (winerror.h). path is UTF-16 (stringapiset.wide). Its records hold the path's address, so the path is not freed.
+    set WINTRUST_FILE_INFO = record { pcwszFilePath ∈ Array(0..255) }
+    repr WINTRUST_FILE_INFO c(cbStruct ∈ minwindef.DWORD = size, pcwszFilePath, hFile ∈ ptr = 0, pgKnownSubject ∈ ptr = 0)
+    set WINTRUST_DATA = record { dwUIChoice ∈ minwindef.DWORD, dwUnionChoice ∈ minwindef.DWORD, pFile ∈ WINTRUST_FILE_INFO, dwProvFlags ∈ minwindef.DWORD }
+    repr WINTRUST_DATA c(cbStruct ∈ minwindef.DWORD = size, pPolicyCallbackData ∈ ptr = 0, pSIPClientData ∈ ptr = 0, dwUIChoice, fdwRevocationChecks ∈ minwindef.DWORD = 0, dwUnionChoice, &pFile,
+        dwStateAction ∈ minwindef.DWORD = 0, hWVTStateData ∈ ptr = 0, pwszURLReference ∈ ptr = 0, dwProvFlags, dwUIContext ∈ minwindef.DWORD = 0, pSignatureSettings ∈ ptr = 0)
+    fn WinVerifyTrust(pgActionID ∈ guiddef.GUID, pWVTData ∈ WINTRUST_DATA) (r ∈ minwindef.INT) { host expr call WinVerifyTrust(NULL, &pgActionID, &pWVTData) stdcall lib "wintrust" }
+    // WINTRUST_ACTION_GENERIC_VERIFY_V2, softpub.h's: a file by Authenticode's rules
+    pub fn signed(path ∈ Array(0..255)) (minwindef.INT) where len(path) >= 2 && len(path) % 2 == 0 && path[len(path)-1] == 0 && path[len(path)-2] == 0 {
+        WinVerifyTrust(record { Data1 : 11191659, Data2 : 52548, Data3 : 4560, Data4 : array { 140, 194, 0, 192, 79, 194, 149, 238 } },
+            record { dwUIChoice : 2, dwUnionChoice : 1, pFile : record { pcwszFilePath : path }, dwProvFlags : 4096 })
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wintrust {
     use windows/basetsd
@@ -150,6 +169,6 @@ module windows/wintrust {
     pub WT_TRUSTDBDIALOG_WRITE_IEAK_STORE_FLAG = 512
 }
 // left out, CRYPT_REGISTER_ACTIONID: it holds an address, and a program has none to give: WintrustAddActionID
-// left out, a pointer whose direction the header does not say: WTHelperCertCheckValidSignature, WTHelperCertIsSelfSigned, WTHelperGetProvCertFromChain, WTHelperGetProvPrivateDataFromChain, WTHelperGetProvSignerFromChain, WinVerifyTrust, WinVerifyTrustEx, WintrustLoadFunctionPointers
+// left out, a pointer whose direction the header does not say: WTHelperCertCheckValidSignature, WTHelperCertIsSelfSigned, WTHelperGetProvCertFromChain, WTHelperGetProvPrivateDataFromChain, WTHelperGetProvSignerFromChain, WinVerifyTrustEx, WintrustLoadFunctionPointers
 // left out, characters, and the header does not say where they end: WintrustAddDefaultForUsage, WintrustGetDefaultForUsage
 // left out, it answers an address: WTHelperProvDataFromStateData

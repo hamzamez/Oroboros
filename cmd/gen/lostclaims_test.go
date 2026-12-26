@@ -295,6 +295,28 @@ func TestANotationsClaimsAreAskedOfItsRun(t *testing.T) {
 			t.Errorf("a claim that holds at the run was refused: %v\n%s", err, src)
 		}
 	}
+	// what the run does not come to is thrown away with the code, and nothing is owed of it
+	const unmet = `use io
+fn trace(b ∈ Array(0..255), goal) (far ∈ Nat, t ∈ Array(Int)) where len(b) < 2^24 ensure far <= len(b) {
+    var c := array { 0 : _ ∈ 0..7 }
+    far = loop i = 0, far = 0 invariant 0 <= i && 0 <= far && far <= len(b) {
+        i >= len(b) -> far
+        b[i] == goal -> { c[i % 8] := b[i]; again(i + 1, i) }
+        else -> again(i + 1, far)
+    }
+    (far, c)
+}
+pub notation k(w) {
+    b = utf8_encode(w)
+    var c := array { 0 : _ ∈ 0..7 }
+    loop i = 0 { i >= len(b) -> (); else -> { c[0] := b[i]; again(i + 1) } }
+    if c[0] == 32 { 0 } else { (p, _) = trace(b, 98); (q, _) = trace(b, 97); p + q }
+}
+export fn main() { io.print_int(k { abc }) }
+`
+	if err := logicGen(t, unmet); err != nil {
+		t.Errorf("a claim of an arm the run does not take was refused: %v", err)
+	}
 	wrong := []logicCase{
 		{"a table", block("0..90", "src[0] + g"), "far's parameter src is in Array(0..90), and is given a value outside it: entry 2 is 97"},
 		{"an invariant", block("0..255", sum("60")), "a loop's invariant does not hold at every iteration"},
@@ -308,6 +330,11 @@ func TestANotationsClaimsAreAskedOfItsRun(t *testing.T) {
 		return
 	}
 	// the invariant's first instance, 0 <= 0, is true by its constants, and one instance answered is the claim heard of: the fault that owes it stands beside
+	planting(t, []*bool{&ir.PlantUnreachedOwed}, func() {
+		if err := logicGen(t, unmet); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
+			t.Errorf("with the fault planted the claim of the arm not taken is told as lost, got %v", err)
+		}
+	})
 	planting(t, []*bool{&ir.PlantRunClaimsUnasked, &eval.PlantPlainClaimOwed}, func() {
 		if err := logicGen(t, wrong[1].src); err == nil || !strings.Contains(err.Error(), askedOfNobody) {
 			t.Errorf("want the claims of the block told, got %v", err)

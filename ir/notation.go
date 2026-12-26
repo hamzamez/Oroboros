@@ -134,6 +134,7 @@ func RunRegion(tg *emit.Target, b *Builder, from int, r *Region, nv int, outside
 	}
 	ex := in.region(r)
 	in.asksKinds(kinds, inside)
+	unreached(r)
 	for _, x := range ex.args {
 		switch {
 		case x.tab:

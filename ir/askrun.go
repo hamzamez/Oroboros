@@ -40,6 +40,24 @@ func (in *interp) asksClaim(s *Stmt) {
 	}
 }
 
+// unreached ends the claims of a block whose run is over: one the run never came to, in an arm it did not take, is of code that is thrown away, and owed of nothing. Told as lost, a right
+// program was refused with a message of the compiler's own (grammar-2026-12-26). PlantUnreachedOwed.
+func unreached(r *Region) {
+	if PlantRunClaimsUnasked || PlantUnreachedOwed {
+		return
+	}
+	(&Func{Body: r}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Claim != nil {
+				s.Claim.End.done()
+			}
+		}
+	})
+}
+
+// PlantUnreachedOwed owes the claims of an arm that a notation's run did not take (TestANotationsClaimsAreAskedOfItsRun).
+var PlantUnreachedOwed bool
+
 // Sorts is how many claims of kinds b has been given.
 func (b *Builder) Sorts() int { return len(b.sorts) }
 

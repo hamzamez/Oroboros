@@ -461,11 +461,7 @@ pub fn wrong(g, src ∈ Array(0..255)) (String) where len(src) < 2^24 {
 // parse, and the place the text is wrong at, the farthest a match failed; of a text in the grammar, its end
 pub fn parse_far(g, src ∈ Array(0..255)) where len(src) < 2^24 {
     (ok, ne, ev) = parse(g, src)
-    // of a text in the grammar `trace` is run on none of it, and not left out: called where a notation's run does not come, its claims are
-    // asked of nobody and the compiler stops (grammar-2026-12-26, finding 3)
-    n = if ok == 1 { 0 } else { len(src) }
-    (p, _, _, _) = trace(g, src[0:n])
-    (ok, ne, ev, if ok == 1 { len(src) } else { p })
+    (ok, ne, ev, if ok == 1 { len(src) } else { (p, _, _, _) = trace(g, src); p })
 }
 
 // a place of a text in words: its line, from 1, and what stands there to the line's end

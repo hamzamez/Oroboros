@@ -34,7 +34,7 @@ func (e *ev) notation(t Notation, en *env) Val {
 		for n := range k.ran {
 			e.ranLoop(n)
 		}
-		return k.v
+		return anew(k.v)
 	}
 	BlocksRead.Inc()
 	if e.prog.ran == nil {
@@ -48,11 +48,11 @@ func (e *ev) notation(t Notation, en *env) Val {
 	for n := range ran {
 		e.ranLoop(n)
 	}
-	if literals(v) {
+	if ofBlock(v) {
 		if e.prog.blockOf == nil {
 			e.prog.blockOf = map[int]block{}
 		}
-		e.prog.blockOf[a.node] = block{v, ran}
+		e.prog.blockOf[a.node] = block{anew(v), ran}
 	}
 	return v
 }
@@ -63,14 +63,47 @@ type block struct {
 	ran map[int]bool
 }
 
-// literals says v is a number, a text, a truth, or a product of these: what has no identity but its value, as a table has.
-func literals(v Val) bool {
-	if t, ok := v.(tup); ok {
-		return !slices.ContainsFunc(t.vs, func(x Val) bool { return !literals(x) }) && t.rel == nil
+// ofBlock says v is made of numbers, texts, truths and tables of them, which nothing the program does can change.
+func ofBlock(v Val) bool {
+	switch x := v.(type) {
+	case tup:
+		return x.rel == nil && !slices.ContainsFunc(x.vs, func(y Val) bool { return !ofBlock(y) })
+	case rec:
+		return !slices.ContainsFunc(x.vs, func(y Val) bool { return !ofBlock(y) })
+	case graph:
+		return !PlantTablesBlockReadAgain && !slices.ContainsFunc(x.vs, func(y Val) bool { return !ofBlock(y) })
+	case lit, num:
+		return true
 	}
-	_, ok := v.(lit)
-	return ok
+	return false
 }
+
+// anew is v, its tables others of the same entries: a table is one thing wherever it is named (where it is placed is asked of it), and a block read twice gave two. A grammar is a
+// record of tables, and was read at each place that names it: six times in one program, two thirds of its compile (grammar-2026-12-26).
+func anew(v Val) Val {
+	of := func(vs []Val) []Val {
+		out := make([]Val, len(vs))
+		for i, y := range vs {
+			out[i] = anew(y)
+		}
+		return out
+	}
+	switch x := v.(type) {
+	case tup:
+		x.vs = of(x.vs)
+		return x
+	case rec:
+		x.vs = of(x.vs)
+		return x
+	case graph:
+		x.vs = of(x.vs)
+		return x
+	}
+	return v
+}
+
+// PlantTablesBlockReadAgain remembers no block whose value holds a table (TestAConstantsBlockIsReadOnce).
+var PlantTablesBlockReadAgain bool
 
 // PlantBlockReadAgain reads a constant's block at each use, as before, and BlocksRead counts the reads (TestAConstantsBlockIsReadOnce).
 var PlantBlockReadAgain bool

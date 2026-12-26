@@ -185,7 +185,7 @@ type Claim struct {
 	No   int64
 	lent int
 	// packs are the parameters that were one record of functions (packs.go).
-	laws bool // its Pre is of its functions' sets alone, a law of each, and no word of the programmer's
+	laws  bool // its Pre is of its functions' sets alone, a law of each, and no word of the programmer's
 	packs []Pack
 	// ResultModes are the result binder's usage, one per component of a tuple
 	// result or one for a single result, and empty when none is written: a

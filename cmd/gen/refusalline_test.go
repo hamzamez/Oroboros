@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -145,7 +146,15 @@ func TestARefusedFunctionOfTheLogicSaysWhyAgain(t *testing.T) {
 	}
 	eval.PlantRefusedSpecKept = true
 	defer func() { eval.PlantRefusedSpecKept = false }()
-	if msg := says(); strings.Contains(msg, "calls itself") {
+	msg := func() (said string) {
+		defer func() {
+			if x := recover(); x != nil { // the half read equation has no right side, and whoever writes it down meets that
+				said = fmt.Sprint(x)
+			}
+		}()
+		return says()
+	}()
+	if strings.Contains(msg, "calls itself") {
 		t.Errorf("eval.PlantRefusedSpecKept: still the reason, so this test cannot see it: %s", msg)
 	}
 }

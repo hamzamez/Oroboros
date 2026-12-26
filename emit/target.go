@@ -5897,8 +5897,7 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 	return nil
 }
 
-// PlantAddressUncarried passes the integer itself where the prototype takes a pointer: on i686 its two words
-// are then two arguments (TestAWindowProcedureReadsWhatItIsLent).
+// PlantAddressUncarried passes the integer itself where the prototype takes a pointer (TestAWindowProcedureReadsWhatItIsLent).
 var PlantAddressUncarried bool
 
 // PlantFamilyUntyped refuses every member of a family, as if its C function's

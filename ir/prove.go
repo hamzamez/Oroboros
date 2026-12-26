@@ -4382,6 +4382,39 @@ var PlantTwinsLengthApart bool
 // PlantIntervalOfAName says of a table's elements the interval of a name their rule reads (TestAnEntryAnswersATableOfPairs).
 var PlantIntervalOfAName bool
 
+// entries is the hull of a table's entries where p asks its set of them one by one, `if i = 0 { $0 } else { 3 }`, each an operand or a number.
+func (f *Func) entries(p *Prop, args []V) (iv, bool) {
+	var arms func(x *Expr) (iv, bool)
+	arms = func(x *Expr) (iv, bool) {
+		switch x.K {
+		case EConst:
+			return pointIV(x.N), true
+		case EArg:
+			if x.I < len(args) && !f.facts[args[x.I]].v.bot {
+				return f.facts[args[x.I]].v, true
+			}
+		case EIte:
+			a, ok := arms(x.L)
+			b, is := arms(x.R)
+			return joinIV(a, b), ok && is
+		}
+		return iv{}, false
+	}
+	for q := p.Subs[1]; q != nil; {
+		switch {
+		case q.K == PAnd && len(q.Subs) > 0:
+			q = q.Subs[0]
+		case q.K == PCmp && q.L.K == EIte:
+			return arms(q.L)
+		case q.K == PCmp && q.R.K == EIte:
+			return arms(q.R)
+		default:
+			return iv{}, false
+		}
+	}
+	return iv{}, false
+}
+
 // resultSaid is what a result's claim not established says of the result: its interval, as the decision has it, where the
 // claim reads one integer ("; its result is [0, 200]", as the old compiler said it). PlantResultIntervalUnsaid says nothing.
 func resultSaid(f *Func, s *Stmt) string {
@@ -4402,6 +4435,9 @@ func resultSaid(f *Func, s *Stmt) string {
 		return ""
 	}
 	if c.P != nil && c.P.K == PForall && !PlantIntervalOfAName { // a table by a rule: what is asked is a ∀, and the value is a name in it, no element
+		if el, ok := f.entries(c.P, s.Args); ok { // but of one written entry by entry, `array { n, 3 }`, whose entries are the names
+			return ": its elements are " + termShow(el)
+		}
 		return ""
 	}
 	if strings.Contains(c.Say, " does not establish that its result is in") { // one of a table's or a map's

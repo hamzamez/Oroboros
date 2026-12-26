@@ -76,12 +76,20 @@ func TestAWindowProcedureReadsWhatItIsLent(t *testing.T) {
 			t.Errorf("with %s the program should be refused, so the witness can fail", p.name)
 		}
 	}
-	// a pointer carried by an integer passed as the integer is two arguments on i686
-	emit.PlantAddressUncarried = true
-	got, err := runOnMayFail(t, src, "windows32")
-	emit.PlantAddressUncarried = false
-	if err == nil && got == want {
-		t.Error("with an address uncarried the program still prints what it should on windows32, so the witness cannot fail")
+	// a pointer carried by an integer, passed as the integer: where the two are of one size the machine takes it, and LLVM is told that no address is given
+	asInteger := func(plants string) bool {
+		for _, l := range strings.Split(emittedFor(t, src, "windows32", plants), "\n") {
+			if strings.Contains(l, "call") && strings.Contains(l, "@RtlMoveMemory(ptr %") && strings.Contains(l, ", i32 %.c") && !strings.Contains(l, ", ptr ") {
+				return true
+			}
+		}
+		return false
+	}
+	if asInteger("") {
+		t.Error("an address a message carries is given to RtlMoveMemory as an integer")
+	}
+	if !asInteger("emit.PlantAddressUncarried") {
+		t.Error("with an address uncarried none is given as an integer, so the witness cannot fail")
 	}
 }
 

@@ -34,7 +34,8 @@ pub fn read_line() (Option(String)) {
                 else -> {
                     if n >= len(b) {
                         if n >= 2^38 { abandon("console: a line of more than 2^38 bytes") } else { () }
-                        b := array { if i < n { b[i] } else { 0 } : i ∈ 0..2 * n - 1 }
+                        var g := array { if i < n { b[i] } else { 0 } : i ∈ 0..2 * n - 1 }
+                        b := g
                     } else { () }
                     b[n] := c
                     again(n + 1)

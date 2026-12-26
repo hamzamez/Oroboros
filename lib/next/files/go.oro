@@ -24,6 +24,9 @@ provides go next/files/host {
 
     fn failure(r) (Option(error)) { case r { result.'ok(_) -> 'none; result.'err(e) -> 'some(e) } }
 
+    // the place as this host is to be told it: Go's os makes a long one ready for Windows itself
+    pub fn place(p ∈ String) (String) { p }
+
     pub fn read(p ∈ String) (result.Result(Array(0..255), error)) { gos.ReadFile(p) }
     pub fn write(p ∈ String, b ∈ Array(0..255)) (Option(error)) { failure(gos.WriteFile(p, b, 438)) }
 

@@ -3,6 +3,9 @@ package build
 import (
 	"fmt"
 	"math/rand"
+	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -13,16 +16,16 @@ import (
 
 // THE WORLD OUTSIDE (lib/next: path, calendar, files, console), each held to what its file says of itself. The judge is Go's library, or the law, and for the files the disk, looked at by Go.
 
-// calendarLaw prints a sum over days A, A + 1, … before B, each with a time of day of its own, of everything `of` answers, and counts the days whose way back is another moment, or whose `days` is not
+// calendarLaw prints a sum over days BEGIN, BEGIN + 1, … before END, each with a time of day of its own, of everything `of` answers, and counts the days whose way back is another moment, or whose `days` is not
 // the day, or that `real` denies.
 const calendarLaw = `use io
 use next/calendar
 
 export fn main() {
-    (sum, bad) = loop d = A, sum = 0, bad = 0 invariant A <= d && 0 <= sum && sum < 1000000007 && 0 <= bad {
-        d >= B || bad > 1000 -> (sum, bad)
+    (sum, bad) = loop d = BEGIN, sum = 0, bad = 0 invariant BEGIN <= d && 0 <= sum && sum < 1000000007 && 0 <= bad {
+        d >= END || bad > 1000 -> (sum, bad)
         else -> {
-            t = d * 86400000 + (d - A) * 7919 % 86400000
+            t = d * 86400000 + (d - BEGIN) * 7919 % 86400000
             m = calendar.of(t)
             s = (((((((sum * 31 + m.year) % 1000000007 * 31 + m.month) % 1000000007 * 31 + m.day) % 1000000007 * 31 + m.weekday) % 1000000007 * 31 + m.hour) % 1000000007 * 31 + m.minute) % 1000000007 * 31 + m.second) % 1000000007
             ok = calendar.moment(m) == t && calendar.days(m.year, m.month, m.day) == d && calendar.real(m.year, m.month, m.day) && m.ms == t % 1000 + (if t % 1000 < 0 { 1000 } else { 0 })
@@ -55,7 +58,7 @@ func TestTheCalendarIsGos(t *testing.T) {
 	}
 	// 401 years from 1601, of which 97 are leap ones
 	want := fmt.Sprintf("%d 0 %d\n2000-02-29 00:00:00 1601-01-01 00:00:00 9999-12-31 23:59:59\n", sum, 401*365+97)
-	src := strings.ReplaceAll(strings.ReplaceAll(calendarLaw, "A", fmt.Sprint(first)), "B", fmt.Sprint(last+1))
+	src := strings.ReplaceAll(strings.ReplaceAll(calendarLaw, "BEGIN", fmt.Sprint(first)), "END", fmt.Sprint(last+1))
 	for _, target := range codecTargets() {
 		p, err := nextProgram(t, "../../lib", src, target)
 		if err != nil {
@@ -188,6 +191,124 @@ func TestAPathIsItsNames(t *testing.T) {
 	} {
 		if len(wrong("go", changedLibrary(t, "path.oro", f[1], f[2]))) == 0 {
 			t.Errorf("%s is not seen", f[0])
+		}
+	}
+}
+
+const consoleLaw = `use io
+use next/console
+
+export fn main() {
+    loop more = true {
+        !more -> ()
+        else -> case console.read_line() { 'some(s) -> { ignore(io.print_line("[" ++ s ++ "]")); again(true) }; 'none -> again(false) }
+    }
+    say = fn(k) { case console.variable(k) { 'some(v) -> { ignore(io.print_line(k ++ "=" ++ v ++ ".")) }; 'none -> { ignore(io.print_line(k ++ " is none")) } } }
+    say("ORO_WORLD")
+    say("ORO_EMPTY")
+    say("ORO_NONE_SUCH")
+    console.complain("é to the error output")
+    console.finish(3)
+}
+`
+
+// THE INPUT IS LINES, the last with an end or without one; a variable that is empty is not one that is none; what is complained of is on the error output alone; and the program says how it went.
+func TestTheConsoleIsLines(t *testing.T) {
+	planted.Beside(t)
+	r := rand.New(rand.NewSource(planted.Seed(t)))
+	inputs := []string{"", "\n", "a", "a\n", "a\r\nb", "\r\n\r\n", "a\rb\r\r\n", "é😀\n\xffx", strings.Repeat("long ", 100) + "\nx"}
+	for i := 0; i < 6; i++ {
+		var b strings.Builder
+		for n := r.Intn(12); n > 0; n-- {
+			b.WriteString([]string{"\n", "\r", "x", "é", strings.Repeat("y", 130)}[r.Intn(5)])
+		}
+		inputs = append(inputs, b.String())
+	}
+	wrong := func(target, lib string) (out []string) {
+		dir := t.TempDir()
+		src, exe := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.exe")
+		os.WriteFile(src, []byte(consoleLaw), 0o644)
+		if err := run("../../targets", src, target, exe, lib, false, false, ""); err != nil {
+			return []string{err.Error()}
+		}
+		for _, in := range inputs {
+			want := ""
+			lines := strings.Split(in, "\n")
+			if lines[len(lines)-1] == "" {
+				lines = lines[:len(lines)-1]
+			}
+			for _, l := range lines {
+				want += "[" + strings.ToValidUTF8(strings.TrimSuffix(l, "\r"), "\uFFFD") + "]\n"
+			}
+			want += "ORO_WORLD=é b.\nORO_EMPTY=.\nORO_NONE_SUCH is none\n"
+			c := program(exe)
+			var got, bad strings.Builder
+			c.Stdin, c.Stdout, c.Stderr = strings.NewReader(in), &got, &bad
+			c.Env = append(os.Environ(), "ORO_WORLD=é b", "ORO_EMPTY=")
+			c.Run()
+			if got.String() != want || bad.String() != "é to the error output\n" || c.ProcessState.ExitCode() != 3 {
+				out = append(out, fmt.Sprintf("%s: of %q: %q, %q, %d, and the output is %q", target, in, got.String(), bad.String(), c.ProcessState.ExitCode(), want))
+			}
+		}
+		return out
+	}
+	for _, target := range []string{"go", "windows"} {
+		for _, w := range wrong(target, "../../lib") {
+			t.Error(w)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	if len(wrong("go", changedLibrary(t, "console.oro", "if last && n == 0", "if last"))) == 0 {
+		t.Error("a last line without an end that is lost is not seen")
+	}
+}
+
+// A PAGE HAS NO FOLDER, and a program that asks for one is refused there by the part that is not there; what is of names and of dates alone is taken on every target.
+func TestAProgramOfFilesIsRefusedInAPage(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	alone := filepath.Join(dir, "alone.oro")
+	os.WriteFile(alone, []byte("use io\nuse next/files\nuse result\nexport fn main() { case files.make(\"d\") { result.'ok(_) -> (); result.'err(f) -> { ignore(io.print_line(files.said(f))) } } }\n"), 0o644)
+	// the compiler says the first part it does not find: of the four programs, the console's or the files'
+	refused := func(src, target, part string) {
+		err := run("../../targets", src, target, filepath.Join(dir, "p"), "../../lib", false, false, "")
+		if err == nil || !strings.Contains(err.Error(), "this target provides no module next/"+part) || !strings.Contains(err.Error(), "/host either") {
+			t.Errorf("%s on %s: %v", src, target, err)
+		}
+	}
+	for _, target := range []string{"browser", "js", "java"} {
+		refused(alone, target, "files/host")
+		for _, name := range []string{"ls", "du", "copy", "photos"} {
+			refused("../../examples/files/"+name+".oro", target, "")
+		}
+	}
+	// and the one program is one that a host with files takes
+	if err := run("../../targets", alone, "go", filepath.Join(dir, "p.exe"), "../../lib", false, false, ""); err != nil {
+		t.Error(err)
+	}
+}
+
+// EACH HOST'S PART OF files AND console HAS THE SAME NAMES, so that a program that one of them takes is taken by the other.
+func TestTheWorldsPartsHaveTheSameNames(t *testing.T) {
+	t.Parallel()
+	public := regexp.MustCompile(`(?m)^    pub (?:fn |set )?([a-z_A-Z?]+)`)
+	for _, m := range []string{"files", "console"} {
+		names := func(target string) string {
+			b, err := os.ReadFile("../../lib/next/" + m + "/" + target + ".oro")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var out []string
+			for _, f := range public.FindAllStringSubmatch(string(b), -1) {
+				out = append(out, f[1])
+			}
+			slices.Sort(out)
+			return strings.Join(out, " ")
+		}
+		if g, w := names("go"), names("windows"); g != w || g == "" {
+			t.Errorf("%s: Go has %s, and windows %s", m, g, w)
 		}
 	}
 }

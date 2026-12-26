@@ -229,7 +229,7 @@ func filesLaws(t *testing.T, exe string, seed int64) (wrong []string) {
 	is(w.ask("write", at("f/in"), "x", 0), "ok")
 	is(w.ask("remove", at("f"), "", 0), there)
 	is(w.ask("read", at("f"), "", 0), kind)
-	is(w.ask("parts", at("f"), "", 10), kind)
+	is(w.ask("parts", at("f"), "", 10), kind+" 0 0")
 	is(w.ask("write", at("f"), "x", 0), kind)
 	is(w.ask("new", at("a.txt"), "new", 1), there)
 	disk("a.txt", "x")
@@ -314,7 +314,7 @@ func TestAFileIsReadAsItWasWrittenAndAFailureIsNamed(t *testing.T) {
 		return
 	}
 	for _, f := range [][3]string{
-		{"a file read by parts and never closed", "            ignore(host.close(h))\n            case bad { 'some(e) -> result.'err(refused(p, 0, e)); 'none -> result.'ok(()) }", "            case bad { 'some(e) -> result.'err(refused(p, 0, e)); 'none -> result.'ok(()) }"},
+		{"a file read by parts and never closed", "            ignore(host.close(h))\n            case bad { 'some(e) -> result.'err(refused(q, 0, e)); 'none -> result.'ok(()) }", "            case bad { 'some(e) -> result.'err(refused(q, 0, e)); 'none -> result.'ok(()) }"},
 		{"a failure in the middle taken for the end", "                    bad := e\n", ""},
 	} {
 		if len(filesLaws(t, build(changedLibrary(t, "files.oro", f[1], f[2]), "go"), seed)) == 0 {

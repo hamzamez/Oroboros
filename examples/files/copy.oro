@@ -34,7 +34,8 @@ fn copy(from ∈ String, to ∈ String) (Bool) {
         ignore(r) // what cannot be listed is said when it is copied
         if n >= len(dirs) {
             if n > 2^40 { abandon("copy: too many folders") } else { () }
-            dirs := array { if i < n { dirs[i] } else { "" } : i ∈ 0..2 * n + 63 }
+            var g := array { if i < n { dirs[i] } else { "" } : i ∈ 0..2 * n + 63 }
+            dirs := g
         } else { () }
         if n < len(dirs) { dirs[n] := p; n := n + 1 } else { () }
     })

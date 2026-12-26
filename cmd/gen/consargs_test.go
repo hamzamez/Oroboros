@@ -20,6 +20,10 @@ func TestAConstructorOfSeveralArgumentsIsOfTheirProduct(t *testing.T) {
 		return "set M(T) = 'one(T) ∪ 'two(T, 0..5) ∪ 'no\nfn mk(n ∈ 0..9) (M(String)) { if n > 3 { " + made + " } else { 'one(\"b\") } }\n" +
 			"export fn f(n ∈ 0..9) (Int) { case mk(n) { 'two(_, b) -> b; 'one(s) -> 1; 'no -> 0 } }"
 	}
+	held := func(answer string) string {
+		return "set A = 'x(record { p ∈ 0..9, q ∈ String }) ∪ 'n\nset M = 'came(0..99, A) ∪ 'z\nfn mk(n ∈ 0..9) (M) { if n > 3 { 'came(n, 'x(record { p : n, q : \"a\" })) } else { 'z } }\n" +
+			"export fn f(n ∈ 0..9) (Int) { case mk(n) { 'came(k, a) -> case a { 'x(r) -> " + answer + "; 'n -> 0 }; 'z -> 1 } }"
+	}
 	right := msg(`'say(n, "a")`, "'say(from, text) -> from")
 	logicAsk(t, []logicCase{
 		{"two arguments", right, ""},
@@ -30,6 +34,8 @@ func TestAConstructorOfSeveralArgumentsIsOfTheirProduct(t *testing.T) {
 		{"a pattern of one too many", msg(`'say(n, "a")`, "'say(a, b, c) -> a"), "a pattern of 3 name(s) takes apart a value of 2 components"},
 		{"a part of another set", msg(`'say(n, 3)`, "'say(from, text) -> from"), "String is required here"},
 		{"a part outside its range", msg(`'say(n + 995, "a")`, "'say(from, text) -> from"), "does not establish"},
+		{"a part that is a variant holding a record", held("k + r.p"), ""},
+		{"and its record's part of another set", held("k + r.q"), "Int is required here"},
 		{"a parameter of its own", two(`'two("a", 5)`), ""},
 		{"a parameter of its own, a part outside its range", two(`'two("a", 6)`), "does not establish"},
 		{"a parameter of its own, a part of another set", two(`'two(1, 5)`), "String is required here"},
@@ -38,6 +44,7 @@ func TestAConstructorOfSeveralArgumentsIsOfTheirProduct(t *testing.T) {
 		return
 	}
 	logicPlanted(t, &core.PlantTagOfOneArgument, "one argument alone", right, "expected")
+	logicPlanted(t, &core.PlantProductOfPartsRefused, "a product of an instance unread", held("k + r.p"), "a constructor is a tag")
 }
 
 // A MODULE'S SET IS NAMED FROM ANOTHER (ADR 0271): `pub set Point = record { … }` is an abbreviation, unfolded where it is used in its module or out of it, as a pub

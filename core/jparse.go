@@ -1447,7 +1447,7 @@ func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
 		// record, a table's or a variant's instance alike, F applied to an object being F applied to that object whatever it is made of
 		// (payloadparts-2026-12-23). A function is no set of values a variant holds. PlantPayloadPartsRefused.
 		if t := newDesugarer().term(it.Payload); !holdsSep(it.Payload) && !strings.HasPrefix(TypeName(t), "int ") &&
-			(t.Kind == KName || TypeName(t) == "" && !(t.Kind == KApp && t.Kids[0].Kind == KName && !headIs(t, "∪")) || strings.HasPrefix(TypeName(t), "fn") || PlantPayloadPartsRefused) {
+			(t.Kind == KName || TypeName(t) == "" && !(t.Kind == KApp && t.Kids[0].Kind == KName && !headIs(t, "∪")) && !(t.Kind == KFn && !PlantProductOfPartsRefused) || strings.HasPrefix(TypeName(t), "fn") || PlantPayloadPartsRefused) {
 			continue
 		}
 		if PlantPayloadSetRefused {
@@ -1514,6 +1514,9 @@ func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
 
 // PlantTagOfOneArgument leaves a constructor of several arguments refused, as before (TestAConstructorOfSeveralArgumentsIsOfTheirProduct).
 var PlantTagOfOneArgument bool
+
+// PlantProductOfPartsRefused refuses `'came(0..99, A)` where A is a variant that holds a record: a product, which is a function of the core's, of a set and an instance that no type's name says (TestAConstructorOfSeveralArgumentsIsOfTheirProduct).
+var PlantProductOfPartsRefused bool
 
 // PlantPayloadPartsRefused refuses a payload of several parts, as before payloadparts-2026-12-23 (TestAPayloadOfSeveralPartsIsTheVariantsParameter).
 var PlantPayloadPartsRefused bool

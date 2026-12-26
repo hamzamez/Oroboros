@@ -833,7 +833,7 @@ func quoteJ(s string) string {
 // unsetName: each `-`-separated part of the last segment capitalized and
 // joined, `os-error` is OsError and `shape` Shape.
 func SetJName(n string) string {
-	prefix, last := "", n
+	prefix, last := "", strings.TrimSuffix(n, SetsSuffix) // the reader's own name of a variant it lifted the sets of
 	if i := strings.LastIndex(n, "."); i >= 0 {
 		prefix, last = n[:i+1], n[i+1:]
 	}

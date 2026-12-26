@@ -4738,6 +4738,9 @@ func (tg *Target) IsShared(ty string) bool {
 			return false
 		}
 	}
+	if _, ok := core.AddressOf(ty); ok && !PlantAddressByItsMessages {
+		return true // a process's name, whatever it may be sent: `Address(result.Result(Int, Int))` was read as a type of a module's
+	}
 	if x := core.ArrayElem(ty); x != "" {
 		return tg.IsShared(x)
 	}
@@ -4766,6 +4769,9 @@ func (tg *Target) IsShared(ty string) bool {
 	}
 	return false
 }
+
+// PlantAddressByItsMessages reads an address for what may be sent to it, as before (TestAnAddressIsSharedWhateverItsMessages).
+var PlantAddressByItsMessages bool
 
 // PlantTextHolds counts a text among what a value is put in, so the calls that take a text and any value are refused (TestWhatASharedObjectHoldsIsShared).
 var PlantTextHolds bool

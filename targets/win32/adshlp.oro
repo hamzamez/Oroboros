@@ -5,6 +5,7 @@ module windows/adshlp {
     use windows/guiddef
     use windows/held
     use windows/minwindef
+    use windows/oaidl
     use windows/winnt
     fn FreeADsMem_block(a1 ∈ ptr) (r ∈ minwindef.BOOL) { host expr call FreeADsMem stdcall lib "activeds" }
     pub fn ADsGetLastError(lpErrorBuf ∈ Array(0..255) inout, dwErrorBufLen ∈ minwindef.DWORD, lpNameBuf ∈ Array(0..255) inout, dwNameBufLen ∈ minwindef.DWORD) (lpError ∈ minwindef.DWORD, r ∈ winnt.HRESULT) where 2 * dwErrorBufLen <= len(lpErrorBuf) && 2 * dwNameBufLen <= len(lpNameBuf) { host expr call ADsGetLastError(&lpError, lpErrorBuf, dwErrorBufLen, lpNameBuf, dwNameBufLen) stdcall lib "activeds" }
@@ -12,9 +13,8 @@ module windows/adshlp {
     fn ADsEncodeBinaryData_made(pbSrcData ∈ Array(0..255)) (ppszDestData ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) where len(pbSrcData) <= 2^32-1 ensure pbSrcData' == pbSrcData { host expr call ADsEncodeBinaryData(pbSrcData, len(pbSrcData), &ppszDestData) stdcall lib "activeds" }
     pub fn ADsEncodeBinaryData(pbSrcData ∈ Array(0..255)) (ppszDestData ∈ Option(String), r ∈ winnt.HRESULT) where len(pbSrcData) <= 2^32-1 { (ppszDestData, r) = ADsEncodeBinaryData_made(pbSrcData); (held.once(ppszDestData, r >= 0, false, held.wide, fn(p) { ignore(FreeADsMem_block(p)) }), r) }
 }
-// left out, VARIANT: it differs between x86_64 and i686: SecurityDescriptorToBinarySD
 // left out, a COM interface: ADsBuildEnumerator, ADsEnumerateNext, ADsFreeEnumerator
-// left out, a pointer whose direction the header does not say: ADsBuildVarArrayInt, ADsDecodeBinaryData, ADsGetObject, ADsOpenObject, AdsFreeAdsValues, AdsTypeToPropVariant, BinarySDToSecurityDescriptor, FreeADsMem, PropVariantToAdsType, ReallocADsMem
+// left out, a pointer whose direction the header does not say: ADsBuildVarArrayInt, ADsDecodeBinaryData, ADsGetObject, ADsOpenObject, AdsFreeAdsValues, AdsTypeToPropVariant, BinarySDToSecurityDescriptor, FreeADsMem, PropVariantToAdsType, ReallocADsMem, SecurityDescriptorToBinarySD
 // left out, a table of addresses: ADsBuildVarArrayStr
 // left out, an address answered through a pointer: ReallocADsStr
 // left out, it answers an address: AllocADsMem, AllocADsStr

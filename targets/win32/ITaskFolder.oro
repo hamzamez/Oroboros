@@ -1,0 +1,34 @@
+// COM's ITaskFolder, as the Windows SDK 10.0.26100.0 declares it in taskschd.h: each method's place and prototype are its line of gauntlet/stdlib/win32/taskschd.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/taskschd/ITaskFolder {
+    use result
+    use windows/bstr
+    use windows/guiddef
+    use windows/oaidl
+    use windows/taskschd
+    use windows/taskschd/IRegisteredTask
+    use windows/taskschd/IRegisteredTaskCollection
+    use windows/taskschd/ITaskFolderCollection
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set ITaskFolder = host "ITaskFolder*"
+    axiom ITaskFolder ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ITaskFolder) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2365243490, Data2 : 41088, Data3 : 19477, Data4 : array { 154, 136, 170, 124, 42, 248, 13, 252 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ITaskFolder), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ITaskFolder, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn get_Name(This ∈ ITaskFolder) (pName ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pName ↦ _ { host expr call This[0][7](This, &pName) stdcall }
+    pub fn get_Path(This ∈ ITaskFolder) (pPath ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pPath ↦ _ { host expr call This[0][8](This, &pPath) stdcall }
+    pub fn GetFolder(This ∈ ITaskFolder, path ∈ bstr.Text) (ppFolder ∈ Option(ITaskFolder), r ∈ winnt.HRESULT) ensure This' ↦ _ && path' ↦ _ && ppFolder ↦ This { host expr call This[0][9](This, path, &ppFolder) stdcall }
+    pub fn GetFolders(This ∈ ITaskFolder, flags ∈ winnt.LONG) (ppFolders ∈ Option(ITaskFolderCollection.ITaskFolderCollection), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppFolders ↦ This { host expr call This[0][10](This, flags, &ppFolders) stdcall }
+    pub fn CreateFolder(This ∈ ITaskFolder, subFolderName ∈ bstr.Text, sddl ∈ oaidl.VARIANT) (ppFolder ∈ Option(ITaskFolder), r ∈ winnt.HRESULT) where (sddl.vt <= 7 || sddl.vt == 10 || sddl.vt == 11 || 16 <= sddl.vt && sddl.vt <= 23) ensure This' ↦ _ && subFolderName' ↦ _ && ppFolder ↦ This { host expr call This[0][11](This, subFolderName, sddl, &ppFolder) stdcall }
+    pub fn DeleteFolder(This ∈ ITaskFolder, subFolderName ∈ bstr.Text, flags ∈ winnt.LONG) (r ∈ winnt.HRESULT) ensure This' ↦ _ && subFolderName' ↦ _ { host expr call This[0][12](This, subFolderName, flags) stdcall }
+    pub fn GetTask(This ∈ ITaskFolder, path ∈ bstr.Text) (ppTask ∈ Option(IRegisteredTask.IRegisteredTask), r ∈ winnt.HRESULT) ensure This' ↦ _ && path' ↦ _ && ppTask ↦ This { host expr call This[0][13](This, path, &ppTask) stdcall }
+    pub fn GetTasks(This ∈ ITaskFolder, flags ∈ winnt.LONG) (ppTasks ∈ Option(IRegisteredTaskCollection.IRegisteredTaskCollection), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppTasks ↦ This { host expr call This[0][14](This, flags, &ppTasks) stdcall }
+    pub fn DeleteTask(This ∈ ITaskFolder, name ∈ bstr.Text, flags ∈ winnt.LONG) (r ∈ winnt.HRESULT) ensure This' ↦ _ && name' ↦ _ { host expr call This[0][15](This, name, flags) stdcall }
+    pub fn RegisterTask(This ∈ ITaskFolder, path ∈ bstr.Text, xmlText ∈ bstr.Text, flags ∈ winnt.LONG, userId ∈ oaidl.VARIANT, password ∈ oaidl.VARIANT, logonType ∈ taskschd.TASK_LOGON_TYPE, sddl ∈ oaidl.VARIANT) (ppTask ∈ Option(IRegisteredTask.IRegisteredTask), r ∈ winnt.HRESULT) where (userId.vt <= 7 || userId.vt == 10 || userId.vt == 11 || 16 <= userId.vt && userId.vt <= 23) && (password.vt <= 7 || password.vt == 10 || password.vt == 11 || 16 <= password.vt && password.vt <= 23) && (sddl.vt <= 7 || sddl.vt == 10 || sddl.vt == 11 || 16 <= sddl.vt && sddl.vt <= 23) ensure This' ↦ _ && path' ↦ _ && xmlText' ↦ _ && ppTask ↦ This { host expr call This[0][16](This, path, xmlText, flags, userId, password, logonType, sddl, &ppTask) stdcall }
+    pub fn RegisterTaskDefinition(This ∈ ITaskFolder, path ∈ bstr.Text, pDefinition ∈ Option(ptr), flags ∈ winnt.LONG, userId ∈ oaidl.VARIANT, password ∈ oaidl.VARIANT, logonType ∈ taskschd.TASK_LOGON_TYPE, sddl ∈ oaidl.VARIANT) (ppTask ∈ Option(IRegisteredTask.IRegisteredTask), r ∈ winnt.HRESULT) where (userId.vt <= 7 || userId.vt == 10 || userId.vt == 11 || 16 <= userId.vt && userId.vt <= 23) && (password.vt <= 7 || password.vt == 10 || password.vt == 11 || 16 <= password.vt && password.vt <= 23) && (sddl.vt <= 7 || sddl.vt == 10 || sddl.vt == 11 || 16 <= sddl.vt && sddl.vt <= 23) ensure This' ↦ _ && path' ↦ _ && ppTask ↦ This { host expr call This[0][17](This, path, pDefinition, flags, userId, password, logonType, sddl, &ppTask) stdcall }
+    pub fn GetSecurityDescriptor(This ∈ ITaskFolder, securityInformation ∈ winnt.LONG) (pSddl ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pSddl ↦ _ { host expr call This[0][18](This, securityInformation, &pSddl) stdcall }
+    pub fn SetSecurityDescriptor(This ∈ ITaskFolder, sddl ∈ bstr.Text, flags ∈ winnt.LONG) (r ∈ winnt.HRESULT) ensure This' ↦ _ && sddl' ↦ _ { host expr call This[0][19](This, sddl, flags) stdcall }
+}

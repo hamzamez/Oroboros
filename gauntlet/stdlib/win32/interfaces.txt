@@ -3,3 +3,9 @@ IUnknown
 IPersistFile
 IShellLinkW
 class ShellLink IShellLinkW
+ITaskService
+ITaskFolder
+ITaskFolderCollection
+IRegisteredTaskCollection
+IRegisteredTask
+class TaskScheduler ITaskService

@@ -829,6 +829,9 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	for _, m := range mods {
 		for n, sig := range m.Sigs {
 			for _, ty := range sigTypes(sig) {
+				if (LangSetName(ty) != "" || ty == "buffer") && !PlantLangSetTaken { // the core's word of a set of the language's, `String` or an `inout`: a program's own `set string` was read before
+					continue
+				}
 				if def, ok := m.definitionNamed(ty, byPath); ok {
 					return nil, nil, nil, fmt.Errorf("%s: its header names %s, a value, as a set: a name for a set is defined `set %s = …`, and is its value too "+
 						"(spec/typevalues.md §1)", ShowName(qualify(m.Path, n)), ShowName(def), ShowName(def[strings.LastIndexByte(def, '.')+1:]))
@@ -1769,6 +1772,9 @@ func (m *Module) sumType(sp string, byPath map[string]*Module) (sumRef, bool) {
 	}
 	return sumRef{}, false
 }
+
+// PlantLangSetTaken has a definition named by the core's word of a set take the language's: a module with `fn string` could not say String in a header.
+var PlantLangSetTaken bool
 
 // definitionNamed reports whether a name written in one of m's signatures as a
 // type resolves to a definition of the program, m's own or, through a `use`, an

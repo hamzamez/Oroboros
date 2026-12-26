@@ -3,6 +3,7 @@
 module windows/uiautomationcoreapi {
     use windows/guiddef
     use windows/minwindef
+    use windows/oaidl
     use windows/uiautomationcore
     use windows/windef
     use windows/winnt
@@ -127,7 +128,6 @@ module windows/uiautomationcoreapi {
     pub AsyncContentLoadedState_Completed = 2
 }
 // left out, UiaPoint: its field x is a floating-point number: TextPattern_RangeFromPoint
-// left out, VARIANT: it differs between x86_64 and i686: ItemContainerPattern_FindItemByProperty, TextRange_FindAttribute
 // left out, a COM interface: UiaDisconnectProvider, UiaIAccessibleFromProvider, UiaNodeFromProvider, UiaProviderFromIAccessible, UiaRaiseActiveTextPositionChangedEvent, UiaRaiseAsyncContentLoadedEvent, UiaRaiseAutomationEvent, UiaRaiseAutomationPropertyChangedEvent, UiaRaiseChangesEvent, UiaRaiseNotificationEvent, UiaRaiseStructureChangedEvent, UiaRaiseTextEditTextChangedEvent, UiaReturnRawElementProvider
 // left out, a floating-point number, which no C call takes here: RangeValuePattern_SetValue, ScrollPattern_SetScrollPercent, TransformPattern_Move, TransformPattern_Resize, TransformPattern_Rotate, UiaNodeFromPoint
-// left out, a pointer whose direction the header does not say: LegacyIAccessiblePattern_GetIAccessible, TextPattern_GetSelection, TextPattern_GetVisibleRanges, TextRange_CompareEndpoints, TextRange_GetAttributeValue, TextRange_GetBoundingRectangles, TextRange_GetChildren, UiaAddEvent, UiaFind, UiaGetErrorDescription, UiaGetPropertyValue, UiaGetReservedMixedAttributeValue, UiaGetReservedNotSupportedValue, UiaGetRootNode, UiaGetRuntimeId, UiaGetUpdatedCache, UiaHPatternObjectFromVariant, UiaHTextRangeFromVariant, UiaHUiaNodeFromVariant, UiaHostProviderFromHwnd, UiaNavigate, UiaNodeFromFocus, UiaNodeFromHandle, UiaProviderForNonClient, UiaRegisterProviderCallback
+// left out, a pointer whose direction the header does not say: ItemContainerPattern_FindItemByProperty, LegacyIAccessiblePattern_GetIAccessible, TextPattern_GetSelection, TextPattern_GetVisibleRanges, TextRange_CompareEndpoints, TextRange_FindAttribute, TextRange_GetAttributeValue, TextRange_GetBoundingRectangles, TextRange_GetChildren, UiaAddEvent, UiaFind, UiaGetErrorDescription, UiaGetPropertyValue, UiaGetReservedMixedAttributeValue, UiaGetReservedNotSupportedValue, UiaGetRootNode, UiaGetRuntimeId, UiaGetUpdatedCache, UiaHPatternObjectFromVariant, UiaHTextRangeFromVariant, UiaHUiaNodeFromVariant, UiaHostProviderFromHwnd, UiaNavigate, UiaNodeFromFocus, UiaNodeFromHandle, UiaProviderForNonClient, UiaRegisterProviderCallback

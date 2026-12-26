@@ -7,9 +7,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // TYPES AS STATIC VALUES, step 1 (spec/typevalues.md, ADR 0063): a type is a
@@ -117,6 +119,25 @@ export fn f() { fmt.Println("error") }`); err != nil {
 	// found the refusal on `the`, which J does not have, ADR 0062.)
 	if _, _, err := normalizeOn(t, goNative(t), `export fn f(n ∈ 0..5) (0..9) { n + 1 }`); err != nil {
 		t.Errorf("a set in a claim position was refused as a value: %v", err)
+	}
+}
+
+// A SET OF THE LANGUAGE'S IS SAID BESIDE A DEFINITION OF ITS NAME WRITTEN SMALL: `fn string` leaves String as it is, and `Array(Int) inout` stands beside `fn buffer` and `fn int`. A program's own `set string` is its own.
+func TestASetOfTheLanguagesIsNoDefinitions(t *testing.T) {
+	const src = `fn string(n ∈ Int) (String) { decimal(n) }
+fn int(s ∈ String) (Int) { len(utf8_encode(s)) }
+fn buffer(b ∈ Array(Int) inout) () { b[0] := 1 }
+export fn f(n ∈ 0..9) (String) { var b := array { 0 }; buffer(b); string(int(string(n)) + b[0]) }`
+	if _, _, err := normalizeOn(t, goNative(t), src); err != nil {
+		t.Errorf("a definition named by a set's word, small: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantLangSetTaken = true
+	defer func() { core.PlantLangSetTaken = false }()
+	if _, _, err := normalizeOn(t, goNative(t), src); err == nil {
+		t.Error("planted, the small word takes the set's: accepted, and this test sees nothing")
 	}
 }
 

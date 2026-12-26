@@ -1,0 +1,95 @@
+// THE TASKS WINDOWS RUNS BY ITSELF, each its path and what it is doing, as `schtasks /query` lists them, asked of the scheduler by COM's automation: a folder has tasks and folders, both are counted from 1, a name
+// is a BSTR and a place a VARIANT (docs/com-research.md §9, step 5). The folders waiting are a queue. Nothing here is given back by hand: neither an object, nor a name, nor the apartment.
+use io
+use result
+use windows/bstr
+use windows/com
+use windows/oaidl
+use windows/taskschd/IRegisteredTask
+use windows/taskschd/IRegisteredTaskCollection
+use windows/taskschd/ITaskFolder
+use windows/taskschd/ITaskFolderCollection
+use windows/taskschd/ITaskService
+use windows/taskschd/TaskScheduler
+use windows/winnt
+
+cap = 4096
+
+fn state(n ∈ Int) (String) { case { n == 1 -> "Disabled"; n == 2 -> "Queued"; n == 3 -> "Ready"; n == 4 -> "Running"; else -> "Unknown" } }
+
+fn named(b ∈ Option(bstr.Text)) (String) { case b { 'some(t) -> bstr.read(t); 'none -> "" } }
+
+// the tasks of a folder, each said, and how many
+fn tasks(f ∈ ITaskFolder.ITaskFolder) (Nat) {
+    (ts, _) = ITaskFolder.GetTasks(f, 1)
+    case ts {
+        'none -> 0
+        'some(ts) -> {
+            (n, _) = IRegisteredTaskCollection.get_Count(ts)
+            loop i = 1, said = 0 {
+                i > n || i >= 2^31-1 -> said
+                else -> {
+                    (t, _) = IRegisteredTaskCollection.get_Item(ts, oaidl.int(i))
+                    case t {
+                        'none -> again(i + 1, said)
+                        'some(t) -> {
+                            (path, _) = IRegisteredTask.get_Path(t)
+                            (s, _) = IRegisteredTask.get_State(t)
+                            io.print_line(named(path) ++ "  " ++ state(s))
+                            again(i + 1, said + 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn all(service ∈ ITaskService.ITaskService) () {
+    var waiting := array { "\\" : _ ∈ 0..cap-1 }
+    (folders, count) = loop k = 0, n = 1, count = 0 {
+        k >= n || k >= cap -> (k, count)
+        else -> {
+            at = waiting[k]
+            (f, _) = if nulfree(at) { ITaskService.GetFolder(service, bstr.from(at)) } else { ('none, 0) }
+            case f {
+                'none -> again(k + 1, n, count)
+                'some(f) -> {
+                    said = tasks(f)
+                    (fs, _) = ITaskFolder.GetFolders(f, 0)
+                    more = case fs {
+                        'none -> n
+                        'some(fs) -> {
+                            (m, _) = ITaskFolderCollection.get_Count(fs)
+                            loop i = 1, n = n {
+                                i > m || i >= 2^31-1 || n >= cap -> n
+                                else -> {
+                                    (g, _) = ITaskFolderCollection.get_Item(fs, oaidl.int(i))
+                                    case g {
+                                        'none -> again(i + 1, n)
+                                        'some(g) -> {
+                                            (path, _) = ITaskFolder.get_Path(g)
+                                            waiting[n] := named(path)
+                                            again(i + 1, n + 1)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    again(k + 1, more, count + said)
+                }
+            }
+        }
+    }
+    io.print_line(decimal(count) ++ " tasks in " ++ decimal(folders) ++ " folders")
+}
+
+export fn main() {
+    r = try result.'ok(a) = com.enter(), result.'ok(service) = TaskScheduler.new(a) {
+        hr = ITaskService.Connect(service, oaidl.empty, oaidl.empty, oaidl.empty, oaidl.empty)
+        if hr >= 0 { all(service) }
+        result.'ok(hr)
+    }
+    case r { result.'ok(hr) -> if hr < 0 { io.print_line("not connected: " ++ decimal(hr)) }; result.'err(e) -> io.print_line("no scheduler: " ++ decimal(e)) }
+}

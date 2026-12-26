@@ -5,6 +5,7 @@
 module windows/bstr {
     use windows/basetsd
     use windows/minwindef
+    use windows/stringapiset
 
     pub set Text = host "OLECHAR_BSTR__*"
 
@@ -16,5 +17,18 @@ module windows/bstr {
     pub fn size(b ∈ Text) (r ∈ minwindef.UINT) pure ensure r == extent(b) && b' ↦ _ { host expr call SysStringByteLen stdcall lib "oleaut32" }
     // the first len(d) of them
     pub fn copy(b ∈ Text, d ∈ Array(0..255) inout) () where len(d) <= 2^31-1 && len(d) <= extent(b) ensure b' ↦ _ && d' ↦ _ { host stmt call RtlMoveMemory(d, b, len(d)) stdcall lib "kernel32" }
+    // a text as one, 'none where there is no memory for it or it is too long; and one as a text, which is empty where its units are no text
+    pub fn from(s ∈ String) (Option(Text)) where nulfree(s) {
+        w = stringapiset.wide(s)
+        if len(w) <= 2^31 { of(w[0:len(w)-2]) } else { 'none }
+    }
+    pub fn read(b ∈ Text) (String) {
+        n = size(b)
+        if n > 1000000000 { "" } else {
+            var d := array { 0 : _ ∈ 0..n-1 }
+            copy(b, d)
+            stringapiset.narrow(d, n / 2)
+        }
+    }
     pub fn free(b ∈ Text) () implicit where b ↦ _ { host stmt call SysFreeString stdcall lib "oleaut32" }
 }

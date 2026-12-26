@@ -14,6 +14,9 @@ import (
 //
 // an identity, which LLVM folds and which says what a call that answers k would have said, `ensure k ↦ x` and `ensure k ↦ _`. Who asks what is given up, what holds what, and what the compiler ends, sees one more call and no new thing.
 
+// PlantOutIsItsKind reads the cell an object of a kind with others below it is left in as a value of the kind, as Go's interfaces are given a cell (TestAnInterfaceIsItsBase).
+var PlantOutIsItsKind bool
+
 // outNamed is the cell parameter that the result t is written into, or −1.
 func (p *Prim) outNamed(t *core.Term) int {
 	if t.Kind != core.KName {
@@ -44,6 +47,22 @@ func GivenOutName(q string, i int) string {
 		q = RawName(q)
 	}
 	return fmt.Sprintf("%s#given%d", q, i)
+}
+
+// GivenOut is that step, and which arguments of q it is told of. q is asked for by its name, or by its raw call's where the target took it apart (retract.go).
+func (tg *Target) GivenOut(q string, i int) (step Prim, from []int, ok bool) {
+	step, ok = tg.Prims.Get(GivenOutName(q, i))
+	if !ok {
+		return step, nil, false
+	}
+	p, own := tg.Prims.Get(q)
+	if !own {
+		p = tg.Prims.At(RawName(q))
+	}
+	for _, x := range step.Names[1:] {
+		from = append(from, slices.Index(p.Names, x))
+	}
+	return step, from, true
 }
 
 // givenOuts makes the steps.

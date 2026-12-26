@@ -3,6 +3,7 @@
 module windows/olectl {
     use windows/guiddef
     use windows/minwindef
+    use windows/oaidl
     use windows/ocidl
     use windows/windef
     use windows/winnt
@@ -238,6 +239,5 @@ module windows/olectl {
     pub triChecked = 1
     pub triGray = 2
 }
-// left out, VARIANT: it differs between x86_64 and i686: OleLoadPictureFile, OleLoadPictureFileEx
 // left out, a COM interface: OleLoadPicturePath
-// left out, a pointer whose direction the header does not say: OleCreateFontIndirect, OleCreatePictureIndirect, OleCreatePropertyFrame, OleCreatePropertyFrameIndirect, OleLoadPicture, OleLoadPictureEx
+// left out, a pointer whose direction the header does not say: OleCreateFontIndirect, OleCreatePictureIndirect, OleCreatePropertyFrame, OleCreatePropertyFrameIndirect, OleLoadPicture, OleLoadPictureEx, OleLoadPictureFile, OleLoadPictureFileEx

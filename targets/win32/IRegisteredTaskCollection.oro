@@ -1,0 +1,20 @@
+// COM's IRegisteredTaskCollection, as the Windows SDK 10.0.26100.0 declares it in taskschd.h: each method's place and prototype are its line of gauntlet/stdlib/win32/taskschd.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/taskschd/IRegisteredTaskCollection {
+    use result
+    use windows/guiddef
+    use windows/oaidl
+    use windows/taskschd/IRegisteredTask
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    pub set IRegisteredTaskCollection = host "IRegisteredTaskCollection*"
+    axiom IRegisteredTaskCollection ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IRegisteredTaskCollection) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2254601908, Data2 : 17063, Data3 : 16868, Data4 : array { 164, 217, 172, 51, 167, 47, 45, 82 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IRegisteredTaskCollection), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IRegisteredTaskCollection, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn get_Count(This ∈ IRegisteredTaskCollection) (pCount ∈ winnt.LONG, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][7](This, &pCount) stdcall }
+    pub fn get_Item(This ∈ IRegisteredTaskCollection, index ∈ oaidl.VARIANT) (ppRegisteredTask ∈ Option(IRegisteredTask.IRegisteredTask), r ∈ winnt.HRESULT) where (index.vt <= 7 || index.vt == 10 || index.vt == 11 || 16 <= index.vt && index.vt <= 23) ensure This' ↦ _ && ppRegisteredTask ↦ This { host expr call This[0][8](This, index, &ppRegisteredTask) stdcall }
+    pub fn get__NewEnum(This ∈ IRegisteredTaskCollection) (ppEnum ∈ Option(IUnknown.IUnknown), r ∈ winnt.HRESULT) ensure This' ↦ _ && ppEnum ↦ This { host expr call This[0][9](This, &ppEnum) stdcall }
+}

@@ -1,0 +1,17 @@
+// COM's TaskScheduler, as the Windows SDK 10.0.26100.0 declares it in taskschd.h: each method's place and prototype are its line of gauntlet/stdlib/win32/taskschd.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/taskschd/TaskScheduler {
+    use result
+    use windows/com
+    use windows/guiddef
+    use windows/minwindef
+    use windows/taskschd/ITaskService
+    use windows/winnt
+    CLSID = record { Data1 : 260519583, Data2 : 42213, Data3 : 19708, Data4 : array { 189, 62, 115, 230, 21, 69, 114, 221 } }
+    IID = record { Data1 : 799777991, Data2 : 19881, Data3 : 16403, Data4 : array { 150, 151, 32, 204, 63, 212, 15, 133 } }
+    fn CoCreateInstance(a ∈ com.Apartment, rclsid ∈ guiddef.GUID, dwClsContext ∈ minwindef.DWORD, riid ∈ guiddef.GUID) (ppv ∈ Option(ITaskService.ITaskService), r ∈ winnt.HRESULT) ensure ppv ↦ a && a' ↦ _ {
+        host expr call CoCreateInstance(&rclsid, NULL, dwClsContext, &riid, &ppv) stdcall lib "ole32"
+    }
+    // a new one, by this process or by a server of its own on this machine; 'err is why there is none
+    pub fn new(a ∈ com.Apartment) (result.Result(ITaskService.ITaskService, winnt.HRESULT)) { (p, r) = CoCreateInstance(a, CLSID, 5, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+}

@@ -362,9 +362,13 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		t.Fatal(err)
 	}
 	rowed, headered, drafted := map[string]bool{}, map[string]bool{}, map[string]bool{} // the functions and headers read, and the records asked of as drafted
+	methods := map[string][]string{}                                                    // an interface's
 	header := map[string]string{}                                                       // a function's
 	for _, r := range rows {
 		headered[r.Header] = true
+		if r.Kind == "method" {
+			methods[r.Header] = append(methods[r.Header], r.Name)
+		}
 		if rowed[r.Header+"."+r.Name] = r.Kind == "fn"; r.Kind == "fn" {
 			header[r.Name] = r.Header
 		}
@@ -377,7 +381,12 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		mod, base, _ := strings.Cut(strings.TrimPrefix(n, "windows/"), ".")
 		if p.CAt != nil { // AN INTERFACE'S METHOD, `windows/HEADER/I.m`: its place in I's table, and its type, both the header's
 			h, of, _ := strings.Cut(mod, "/")
-			m, _, _ := strings.Cut(strings.ReplaceAll(base, "-", "_"), "_") // m_raw, m_null: m, given otherwise
+			m, said := "", strings.ReplaceAll(base, "-", "_")
+			for _, x := range append(methods[mod], "QueryInterface", "AddRef", "Release") { // get_Item is one, and m_raw, m_null are m, given otherwise
+				if (said == x || strings.HasPrefix(said, x+"_")) && len(x) > len(m) {
+					m = x
+				}
+			}
 			sig, err := signature(tg, p)
 			if err != nil {
 				t.Fatalf("%s: %v", n, err)
@@ -485,6 +494,9 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		if err != nil {
 			t.Fatalf("%s: %v", n, err)
 		}
+		if base == "VARIANT" && target == "windows32" { // eight there, of its union's widest: it goes by value alone, and a stdcall of i686 has its arguments at four, clang's own `byval align 4`
+			align = 8
+		}
 		var b strings.Builder
 		if head == "" {
 			fmt.Fprintf(&b, `_Static_assert(sizeof(%s) == %d, "size"); _Static_assert(_Alignof(%s) == %d, "alignment");`, base, size, base, align)
@@ -516,6 +528,7 @@ var handHeads = map[string][2]string{"DNS_RECORDA_head": {"DNS_RECORDA", "Data"}
 
 // handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
 var handSaid = map[string]string{
+	"lo": "llVal", "hi": "pRecInfo", // a VARIANT's two words, the second a record's second address
 	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "INTERNET_CACHE_ENTRY_INFOA_told": "INTERNET_CACHE_ENTRY_INFOA", "STARTUPINFOW_shown": "STARTUPINFOW",
 	"WINHTTP_AUTOPROXY_OPTIONS_network": "WINHTTP_AUTOPROXY_OPTIONS", "WINHTTP_AUTOPROXY_OPTIONS_script": "WINHTTP_AUTOPROXY_OPTIONS",
 	"Written": "CREDENTIALA", "LastWrittenLow": "LastWritten.dwLowDateTime", "LastWrittenHigh": "LastWritten.dwHighDateTime", "COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}

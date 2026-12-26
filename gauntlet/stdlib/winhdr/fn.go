@@ -601,6 +601,9 @@ func (d *decl) pointee(i int, c class) string {
 		if _, head := d.m.claim(c.Mod+"."+c.Name, "head"); head {
 			out("%s: it is the head of a longer one, which the host reads past it", c.Name)
 		}
+		if _, given := d.m.claim(c.Mod+"."+c.Name, "given"); given {
+			out("%s: it may hold an address, and by its address the host may write it", c.Name)
+		}
 		r := d.m.record(c)
 		if r.why != "" {
 			out("%s: %s", c.Name, r.why)
@@ -707,6 +710,9 @@ func (d *decl) parameter(i int) {
 		d.bytes86 += max86(r.size.S86)
 		d.add(n, m.ref(d.mod, c.Mod, c.Name))
 		d.arg(n)
+		if g, ok := m.claim(c.Mod+"."+c.Name, "given"); ok { // which of a sum's values a program may give: a VARIANT's with no address in them
+			d.say("%s", strings.ReplaceAll(g, "@", n))
+		}
 		return
 	case cFloat:
 		out("a floating-point number, which no C call takes here")
@@ -793,7 +799,9 @@ func (d *decl) parameter(i int) {
 			a := d.answer(n)
 			d.outs = append(d.outs, a+" ∈ Option("+m.ref(d.mod, p.Mod, p.Name)+")")
 			d.arg("&" + a)
-			if p.com {
+			if p.whole {
+				d.ensure = append(d.ensure, a+" ↦ _")
+			} else if p.com {
 				d.ensure = append(d.ensure, a+" ↦ "+d.names[0])
 			}
 			d.plain = false

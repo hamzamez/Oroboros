@@ -945,6 +945,7 @@ func (tg *Target) cellParams() error {
 				p.CellParams = append(p.CellParams, i)
 			}
 			switch {
+			case containsInt(p.Outs, i) && !PlantOutIsItsKind: // what a C call leaves by its address, a cell of whatever kind, one with others below it (IUnknown) as well
 			case tg.HasSubtypes(x) && !tg.isDouble(x): // an interface, which a cell's address is a value of; F64 is below the host's doubles and is no such value
 				if list {
 					p.Args[i] = "array " + x

@@ -2,6 +2,7 @@ package winhdr
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -182,10 +183,12 @@ func (d *Dir) one(a Ann) {
 	}
 	if m := reOld.FindStringSubmatch(n); m != nil {
 		k := map[string]string{"in": "In", "out": "Out", "inout": "Inout"}[m[3]]
-		if m[1] != "" && k != "In" {
+		ws := strings.Split(strings.Trim(m[4], "_"), "_")
+		if m[1] != "" && k != "In" { // `__deref_out_opt`: what is answered may be NULL; that its pointer may is `__deref_opt_out`
 			k = "Outptr"
+			ws = slices.DeleteFunc(ws, func(w string) bool { return w == "opt" })
 		}
-		d.words(k, strings.Split(strings.Trim(m[4], "_"), "_"), a.Args, true)
+		d.words(k, ws, a.Args, true)
 		if m[2] != "" {
 			d.Opt = true
 		}

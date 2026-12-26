@@ -13,12 +13,11 @@ module windows/objidl/IPersistFile {
     fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IPersistFile), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
     // the same object, by this interface; 'err where it has none
     pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IPersistFile, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
-    pub fn GetClassID(This ∈ IPersistFile) (pClassID ∈ guiddef.GUID, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][3](This, &pClassID) stdcall }
     pub fn IsDirty(This ∈ IPersistFile) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][4](This) stdcall }
     pub fn Load(This ∈ IPersistFile, pszFileName ∈ Array(0..255), dwMode ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where len(pszFileName) >= 2 && len(pszFileName) % 2 == 0 && pszFileName[len(pszFileName)-1] == 0 && pszFileName[len(pszFileName)-2] == 0 ensure This' ↦ _ && pszFileName' == pszFileName && pszFileName' ↦ _ { host expr call This[0][5](This, pszFileName, dwMode) stdcall }
     pub fn Save(This ∈ IPersistFile, pszFileName ∈ Array(0..255), fRemember ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(pszFileName) >= 2 && len(pszFileName) % 2 == 0 && pszFileName[len(pszFileName)-1] == 0 && pszFileName[len(pszFileName)-2] == 0 ensure This' ↦ _ && pszFileName' == pszFileName && pszFileName' ↦ _ { host expr call This[0][6](This, pszFileName, fRemember) stdcall }
     pub fn Save_null(This ∈ IPersistFile, fRemember ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][6](This, NULL, fRemember) stdcall }
     pub fn SaveCompleted(This ∈ IPersistFile, pszFileName ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszFileName) >= 2 && len(pszFileName) % 2 == 0 && pszFileName[len(pszFileName)-1] == 0 && pszFileName[len(pszFileName)-2] == 0 ensure This' ↦ _ && pszFileName' == pszFileName && pszFileName' ↦ _ { host expr call This[0][7](This, pszFileName) stdcall }
     pub fn SaveCompleted_null(This ∈ IPersistFile) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][7](This, NULL) stdcall }
-    pub fn GetCurFile(This ∈ IPersistFile, ppszFileName ∈ Option(ptr)) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][8](This, ppszFileName) stdcall }
 }
+// left out, an address answered through a pointer: GetCurFile

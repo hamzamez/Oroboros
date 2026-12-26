@@ -280,6 +280,7 @@ type class struct {
 	addr    string // the typedef that names an address, PSID
 	unknown bool
 	com     bool   // an interface that is asked for (com.go)
+	whole   bool   // and what holds nothing: a BSTR
 	table   *class // a pointer a person says is a handle, as the pointer it is: with a count it is a table of the program's, and no handle
 }
 

@@ -244,15 +244,15 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 			if !strings.HasPrefix(ty, "int") && !PlantOutsTableUntyped {
 				e.b.Declare(got.v, ty) // the host's own type, as an answer's is: a byte of a []byte is read as a byte, and go.Ints goes where a box is asked
 			}
-			if g, ok := e.tg.Prims.Get(emit.GivenOutName(name, outAt[k])); ok { // said to be new, or to hold what the call was given: a step that says so (emit/givenout.go)
+			if g, from, ok := e.tg.GivenOut(name, outAt[k]); ok { // said to be new, or to hold what the call was given: a step that says so (emit/givenout.go)
 				s := ir.Stmt{Op: ir.OCall, Name: g.Name, Args: []ir.V{got.v}}
-				for _, x := range g.Names[1:] {
-					s.Args = append(s.Args, e.atom(args[slices.Index(e.tg.Prims.At(name).Names, x)]))
+				for _, i := range from {
+					s.Args = append(s.Args, e.atom(args[i]))
 				}
 				got = e.one(s)
 			}
 			if x := maybe[outAt[k]]; x != "" && !PlantOutHandleNeverNull {
-				val = append(val, e.retraction(got, x))
+				val = append(val, e.retraction(e.known(got.v, ty), x)) // of its kind, which `'some(k)` has it by: a window's handle went where a menu's is asked
 				continue
 			}
 			val = append(val, e.known(got.v, ty))

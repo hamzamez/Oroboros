@@ -1,4 +1,16 @@
 // oaidl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/oaidl.tsv.
+module windows/oaidl {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/winnt
+    use windows/wtypes
+
+    // A VARIANT: a value with its kind beside it, vt, one of wtypes' VT_. The union is its two words here, which on i686 a number of 64 bits fills and on x86_64 the first holds. What a method is given is a number, or nothing
+    pub set VARIANT = record { vt ∈ wtypes.VARTYPE, wReserved1 ∈ minwindef.WORD, wReserved2 ∈ minwindef.WORD, wReserved3 ∈ minwindef.WORD, lo ∈ basetsd.ULONG_PTR, hi ∈ basetsd.ULONG_PTR }
+    repr VARIANT c(vt, wReserved1, wReserved2, wReserved3, lo, hi)
+    pub empty = record { vt : 0, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, lo : 0, hi : 0 }
+    pub fn int(n ∈ winnt.LONG) (VARIANT) { record { vt : 3, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, lo : n mod 2^32, hi : 0 } }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/oaidl {
     use windows/basetsd
@@ -10,8 +22,152 @@ module windows/oaidl {
     pub set SAFEARRAYBOUND = record { cElements ∈ minwindef.ULONG, lLbound ∈ winnt.LONG }
     repr SAFEARRAYBOUND c(cElements, lLbound)
     pub set SYSKIND = -2^31..2^31-1
+    pub FADF_AUTO = 1
+    pub FADF_STATIC = 2
+    pub FADF_EMBEDDED = 4
+    pub FADF_FIXEDSIZE = 16
+    pub FADF_RECORD = 32
+    pub FADF_HAVEIID = 64
+    pub FADF_HAVEVARTYPE = 128
+    pub FADF_BSTR = 256
+    pub FADF_UNKNOWN = 512
+    pub FADF_DISPATCH = 1024
+    pub FADF_VARIANT = 2048
+    pub FADF_RESERVED = 61448
+    pub PARAMFLAG_NONE = 0
+    pub PARAMFLAG_FIN = 1
+    pub PARAMFLAG_FOUT = 2
+    pub PARAMFLAG_FLCID = 4
+    pub PARAMFLAG_FRETVAL = 8
+    pub PARAMFLAG_FOPT = 16
+    pub PARAMFLAG_FHASDEFAULT = 32
+    pub PARAMFLAG_FHASCUSTDATA = 64
+    pub IDLFLAG_NONE = 0
+    pub IDLFLAG_FIN = 1
+    pub IDLFLAG_FOUT = 2
+    pub IDLFLAG_FLCID = 4
+    pub IDLFLAG_FRETVAL = 8
+    pub IMPLTYPEFLAG_FDEFAULT = 1
+    pub IMPLTYPEFLAG_FSOURCE = 2
+    pub IMPLTYPEFLAG_FRESTRICTED = 4
+    pub IMPLTYPEFLAG_FDEFAULTVTABLE = 8
+    pub DISPID_UNKNOWN = -1
+    pub DISPID_VALUE = 0
+    pub DISPID_PROPERTYPUT = -3
+    pub DISPID_NEWENUM = -4
+    pub DISPID_EVALUATE = -5
+    pub DISPID_CONSTRUCTOR = -6
+    pub DISPID_DESTRUCTOR = -7
+    pub DISPID_COLLECT = -8
+    pub SF_ERROR = 10
+    pub SF_I1 = 16
+    pub SF_I2 = 2
+    pub SF_I4 = 3
+    pub SF_I8 = 20
+    pub SF_BSTR = 8
+    pub SF_UNKNOWN = 13
+    pub SF_DISPATCH = 9
+    pub SF_VARIANT = 12
+    pub SF_RECORD = 36
+    pub SF_HAVEIID = 32781
+    pub TKIND_ENUM = 0
+    pub TKIND_RECORD = 1
+    pub TKIND_MODULE = 2
+    pub TKIND_INTERFACE = 3
+    pub TKIND_DISPATCH = 4
+    pub TKIND_COCLASS = 5
+    pub TKIND_ALIAS = 6
+    pub TKIND_UNION = 7
+    pub TKIND_MAX = 8
+    pub CC_FASTCALL = 0
+    pub CC_CDECL = 1
+    pub CC_MSCPASCAL = 2
+    pub CC_PASCAL = 2
+    pub CC_MACPASCAL = 3
+    pub CC_STDCALL = 4
+    pub CC_FPFASTCALL = 5
+    pub CC_SYSCALL = 6
+    pub CC_MPWCDECL = 7
+    pub CC_MPWPASCAL = 8
+    pub CC_MAX = 9
+    pub FUNC_VIRTUAL = 0
+    pub FUNC_PUREVIRTUAL = 1
+    pub FUNC_NONVIRTUAL = 2
+    pub FUNC_STATIC = 3
+    pub FUNC_DISPATCH = 4
+    pub INVOKE_FUNC = 1
+    pub INVOKE_PROPERTYGET = 2
+    pub INVOKE_PROPERTYPUT = 4
+    pub INVOKE_PROPERTYPUTREF = 8
+    pub VAR_PERINSTANCE = 0
+    pub VAR_STATIC = 1
+    pub VAR_CONST = 2
+    pub VAR_DISPATCH = 3
+    pub TYPEFLAG_FAPPOBJECT = 1
+    pub TYPEFLAG_FCANCREATE = 2
+    pub TYPEFLAG_FLICENSED = 4
+    pub TYPEFLAG_FPREDECLID = 8
+    pub TYPEFLAG_FHIDDEN = 16
+    pub TYPEFLAG_FCONTROL = 32
+    pub TYPEFLAG_FDUAL = 64
+    pub TYPEFLAG_FNONEXTENSIBLE = 128
+    pub TYPEFLAG_FOLEAUTOMATION = 256
+    pub TYPEFLAG_FRESTRICTED = 512
+    pub TYPEFLAG_FAGGREGATABLE = 1024
+    pub TYPEFLAG_FREPLACEABLE = 2048
+    pub TYPEFLAG_FDISPATCHABLE = 4096
+    pub TYPEFLAG_FREVERSEBIND = 8192
+    pub TYPEFLAG_FPROXY = 16384
+    pub FUNCFLAG_FRESTRICTED = 1
+    pub FUNCFLAG_FSOURCE = 2
+    pub FUNCFLAG_FBINDABLE = 4
+    pub FUNCFLAG_FREQUESTEDIT = 8
+    pub FUNCFLAG_FDISPLAYBIND = 16
+    pub FUNCFLAG_FDEFAULTBIND = 32
+    pub FUNCFLAG_FHIDDEN = 64
+    pub FUNCFLAG_FUSESGETLASTERROR = 128
+    pub FUNCFLAG_FDEFAULTCOLLELEM = 256
+    pub FUNCFLAG_FUIDEFAULT = 512
+    pub FUNCFLAG_FNONBROWSABLE = 1024
+    pub FUNCFLAG_FREPLACEABLE = 2048
+    pub FUNCFLAG_FIMMEDIATEBIND = 4096
+    pub VARFLAG_FREADONLY = 1
+    pub VARFLAG_FSOURCE = 2
+    pub VARFLAG_FBINDABLE = 4
+    pub VARFLAG_FREQUESTEDIT = 8
+    pub VARFLAG_FDISPLAYBIND = 16
+    pub VARFLAG_FDEFAULTBIND = 32
+    pub VARFLAG_FHIDDEN = 64
+    pub VARFLAG_FRESTRICTED = 128
+    pub VARFLAG_FDEFAULTCOLLELEM = 256
+    pub VARFLAG_FUIDEFAULT = 512
+    pub VARFLAG_FNONBROWSABLE = 1024
+    pub VARFLAG_FREPLACEABLE = 2048
+    pub VARFLAG_FIMMEDIATEBIND = 4096
+    pub DESCKIND_NONE = 0
+    pub DESCKIND_FUNCDESC = 1
+    pub DESCKIND_VARDESC = 2
+    pub DESCKIND_TYPECOMP = 3
+    pub DESCKIND_IMPLICITAPPOBJ = 4
+    pub DESCKIND_MAX = 5
+    pub SYS_WIN16 = 0
+    pub SYS_WIN32 = 1
+    pub SYS_MAC = 2
+    pub SYS_WIN64 = 3
+    pub LIBFLAG_FRESTRICTED = 1
+    pub LIBFLAG_FCONTROL = 2
+    pub LIBFLAG_FHIDDEN = 4
+    pub LIBFLAG_FHASDISKIMAGE = 8
+    pub CHANGEKIND_ADDMEMBER = 0
+    pub CHANGEKIND_DELETEMEMBER = 1
+    pub CHANGEKIND_SETNAMES = 2
+    pub CHANGEKIND_SETDOCUMENTATION = 3
+    pub CHANGEKIND_GENERAL = 4
+    pub CHANGEKIND_INVALIDATE = 5
+    pub CHANGEKIND_CHANGEFAILED = 6
+    pub CHANGEKIND_MAX = 7
 }
-// left out, VARIANT: it differs between x86_64 and i686: VARIANT_UserFree, VARIANT_UserSize
+// left out, VARIANT: it may hold an address, and by its address the host may write it: VARIANT_UserFree, VARIANT_UserSize
 // left out, a count written SAL_name: BSTR_UserMarshal, BSTR_UserUnmarshal, VARIANT_UserMarshal, VARIANT_UserUnmarshal
 // left out, a handle of the program's written again through a pointer: BSTR_UserFree, BSTR_UserSize
 // left out, only x86_64 has it, and a module here is of both: BSTR_UserFree64, BSTR_UserMarshal64, BSTR_UserSize64, BSTR_UserUnmarshal64, VARIANT_UserFree64, VARIANT_UserMarshal64, VARIANT_UserSize64, VARIANT_UserUnmarshal64

@@ -1,0 +1,28 @@
+// COM's ITaskService, as the Windows SDK 10.0.26100.0 declares it in taskschd.h: each method's place and prototype are its line of gauntlet/stdlib/win32/taskschd.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/taskschd/ITaskService {
+    use result
+    use windows/bstr
+    use windows/guiddef
+    use windows/minwindef
+    use windows/oaidl
+    use windows/taskschd/ITaskFolder
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    use windows/wtypes
+    pub set ITaskService = host "ITaskService*"
+    axiom ITaskService ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ ITaskService) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 799777991, Data2 : 19881, Data3 : 16403, Data4 : array { 150, 151, 32, 204, 63, 212, 15, 133 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(ITaskService), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(ITaskService, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn GetFolder(This ∈ ITaskService, path ∈ Option(bstr.Text)) (ppFolder ∈ Option(ITaskFolder.ITaskFolder), r ∈ winnt.HRESULT) ensure This' ↦ _ && path' ↦ _ && ppFolder ↦ This { host expr call This[0][7](This, path, &ppFolder) stdcall }
+    pub fn Connect(This ∈ ITaskService, serverName ∈ oaidl.VARIANT, user ∈ oaidl.VARIANT, domain ∈ oaidl.VARIANT, password ∈ oaidl.VARIANT) (r ∈ winnt.HRESULT) where (serverName.vt <= 7 || serverName.vt == 10 || serverName.vt == 11 || 16 <= serverName.vt && serverName.vt <= 23) && (user.vt <= 7 || user.vt == 10 || user.vt == 11 || 16 <= user.vt && user.vt <= 23) && (domain.vt <= 7 || domain.vt == 10 || domain.vt == 11 || 16 <= domain.vt && domain.vt <= 23) && (password.vt <= 7 || password.vt == 10 || password.vt == 11 || 16 <= password.vt && password.vt <= 23) ensure This' ↦ _ { host expr call This[0][10](This, serverName, user, domain, password) stdcall }
+    pub fn get_Connected(This ∈ ITaskService) (pConnected ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][11](This, &pConnected) stdcall }
+    pub fn get_TargetServer(This ∈ ITaskService) (pServer ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pServer ↦ _ { host expr call This[0][12](This, &pServer) stdcall }
+    pub fn get_ConnectedUser(This ∈ ITaskService) (pUser ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pUser ↦ _ { host expr call This[0][13](This, &pUser) stdcall }
+    pub fn get_ConnectedDomain(This ∈ ITaskService) (pDomain ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pDomain ↦ _ { host expr call This[0][14](This, &pDomain) stdcall }
+    pub fn get_HighestVersion(This ∈ ITaskService) (pVersion ∈ minwindef.DWORD, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][15](This, &pVersion) stdcall }
+}
+// left out, a COM interface: GetRunningTasks, NewTask

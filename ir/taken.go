@@ -463,8 +463,8 @@ func (t *takenCtx) known(s *Stmt) error {
 		rs := t.roots(a)
 		for _, r := range rs {
 			g := t.w.def[r]
-			if g != nil && g.Op == OZero {
-				continue // 'none's payload, which stands for nothing and is read on no path (sums.md): a program writes no zero of a host's kind
+			if g != nil && (g.Op == OZero || g.Op == OCall && strings.HasPrefix(g.Name, "#null:")) {
+				continue // 'none's payload, which stands for nothing and is read on no path (sums.md): a program writes no zero of a host's kind, and what gives one up is under the test that it is there
 			}
 			if g != nil {
 				if l, _ := leafAt(g); l != "" {

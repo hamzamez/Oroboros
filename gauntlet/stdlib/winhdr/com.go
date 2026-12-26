@@ -16,6 +16,8 @@ import (
 //	an object given   the caller's still: who wants it longer asks for an owner of his own (AddRef)
 //	memory given      the caller's still, who may free it when the call has answered
 //	an object left    new, the caller's to end, and of the apartment the object is, which it so holds
+//	a BSTR given      the caller's still; one left is new and the caller's, and of no apartment
+//	a VARIANT given   by value, its tag and its two words; one that has an address in it is not given (automation.oro)
 //
 // (Microsoft, Rules for Managing Reference Counts; Memory Management Rules.) What the C text has lost, an interface's number and its base, is in the header's C++ half, and a class's number beside it.
 //
@@ -83,16 +85,24 @@ func (h *Header) comRows(h86 *Header, a Wanted, done map[string]bool, need map[*
 		if err != nil {
 			return nil, err
 		}
+		from := len(base) // the methods of what it extends are that interface's, and are had by asking for it
+		if up := h.TagD["struct "+m[2]+"Vtbl"]; up != nil {
+			ups, err := methods(m[2], up.Text)
+			if err != nil {
+				return nil, err
+			}
+			from = len(ups)
+		}
 		of86 := ""
 		if e := h86.TagD["struct "+i+"Vtbl"]; e != nil {
 			of86 = e.Text
 		}
 		ms86, _ := methods(i, of86)
 		for k, f := range ms {
-			if k < len(base) {
-				if f[0] != base[k] {
-					return nil, fmt.Errorf("%s: its place %d is %s, and every interface has %s there", i, k, f[0], base[k])
-				}
+			if k < len(base) && f[0] != base[k] {
+				return nil, fmt.Errorf("%s: its place %d is %s, and every interface has %s there", i, k, f[0], base[k])
+			}
+			if k < from {
 				continue
 			}
 			r := Row{Header: mod, Kind: "method", Name: f[0], Text: f[1], Facts: map[string]string{"place": strconv.Itoa(k)}}
@@ -101,7 +111,7 @@ func (h *Header) comRows(h86 *Header, a Wanted, done map[string]bool, need map[*
 			}
 			rows = append(rows, r)
 		}
-		for _, f := range h.Recs["struct "+i+"Vtbl"].Fields {
+		for _, f := range h.Recs["struct "+i+"Vtbl"].Fields[from:] {
 			h.reach(&Decl{Names: []Param{f}}, need)
 		}
 	}
@@ -170,7 +180,13 @@ func (r Row) symbol() string {
 // object is what a method is given or leaves where it is the address of an interface that is asked for: an object, by that interface. A function of a library is not read so: COM's rules bind an interface's
 // methods, and SHSetThreadRef keeps an object with no owner of its own, so of a function a person reads whose the object is.
 func (d *decl) object(c class) class {
-	if d.row.Kind != "method" || c.K != cPtr {
+	if d.row.Kind != "method" {
+		return c
+	}
+	if c.K == cHandle && c.Mod == "wtypes" && c.Name == "BSTR" { // a kind that ends itself, and wtypes' is the word of it
+		return class{K: cHandle, Mod: "bstr", Name: "Text", Const: c.Const, com: true, whole: true}
+	}
+	if c.K != cPtr {
 		return c
 	}
 	if p := d.m.classOf(c.To); p.K == cCOM {

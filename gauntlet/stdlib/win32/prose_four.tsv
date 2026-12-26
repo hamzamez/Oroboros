@@ -43,3 +43,4 @@ winbase.FindFirstStreamTransactedW	left	its search is closed by FindClose, which
 winbase.FindFirstFileNameTransactedW	left	its search is closed by FindClose, which is the target's own	fileapi.oro: a search used after it is closed crashes (finding 219), so one is a fold, `links` and `streams`
 urlmon.FindMimeFromData	is	pBuffer _Inout_updates_bytes_opt_(cbSize)	measured on a read-only page: it writes a zero over the last byte it looks at and puts the byte back, so a table that is a constant makes it fault; the header says it reads
 urlmon.FindMimeFromData	back		measured: the bytes are as they were, and its page says nothing of them being kept
+oaidl.VARIANT	given	(@.vt <= 7 || @.vt == 10 || @.vt == 11 || 16 <= @.vt && @.vt <= 23)	oaidl.h and wtypes.h: VT_EMPTY, NULL, I2, I4, R4, R8, CY, DATE, ERROR, BOOL, and I1 to UINT are numbers in the union; BSTR 8, DISPATCH 9, UNKNOWN 13, an array and a BYREF are addresses

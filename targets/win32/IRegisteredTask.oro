@@ -1,0 +1,35 @@
+// COM's IRegisteredTask, as the Windows SDK 10.0.26100.0 declares it in taskschd.h: each method's place and prototype are its line of gauntlet/stdlib/win32/taskschd.tsv (docs/com-research.md §4).
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/taskschd/IRegisteredTask {
+    use result
+    use windows/bstr
+    use windows/guiddef
+    use windows/minwinbase
+    use windows/minwindef
+    use windows/oaidl
+    use windows/taskschd
+    use windows/unknwnbase/IUnknown
+    use windows/winnt
+    use windows/wtypes
+    pub set IRegisteredTask = host "IRegisteredTask*"
+    axiom IRegisteredTask ⊆ `windows/unknwnbase/IUnknown`.IUnknown
+    fn Release(This ∈ IRegisteredTask) () implicit where This ↦ _ { host stmt call This[0][2](This) stdcall }
+    IID = record { Data1 : 2626089760, Data2 : 57059, Data3 : 19921, Data4 : array { 185, 114, 163, 3, 242, 107, 6, 30 } }
+    fn QueryInterface(This ∈ IUnknown.IUnknown, riid ∈ guiddef.GUID) (ppvObject ∈ Option(IRegisteredTask), r ∈ winnt.HRESULT) ensure ppvObject ↦ This && This' ↦ _ { host expr call This[0][0](This, &riid, &ppvObject) stdcall }
+    // the same object, by this interface; 'err where it has none
+    pub fn of(This ∈ IUnknown.IUnknown) (result.Result(IRegisteredTask, winnt.HRESULT)) { (p, r) = QueryInterface(This, IID); case p { 'some(k) -> result.'ok(k); 'none -> result.'err(r) } }
+    pub fn get_Name(This ∈ IRegisteredTask) (pName ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pName ↦ _ { host expr call This[0][7](This, &pName) stdcall }
+    pub fn get_Path(This ∈ IRegisteredTask) (pPath ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pPath ↦ _ { host expr call This[0][8](This, &pPath) stdcall }
+    pub fn get_State(This ∈ IRegisteredTask) (pState ∈ taskschd.TASK_STATE, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][9](This, &pState) stdcall }
+    pub fn get_Enabled(This ∈ IRegisteredTask) (pEnabled ∈ wtypes.VARIANT_BOOL, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][10](This, &pEnabled) stdcall }
+    pub fn put_Enabled(This ∈ IRegisteredTask, enabled ∈ wtypes.VARIANT_BOOL) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][11](This, enabled) stdcall }
+    pub fn get_LastTaskResult(This ∈ IRegisteredTask) (pLastTaskResult ∈ winnt.LONG, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][16](This, &pLastTaskResult) stdcall }
+    pub fn get_NumberOfMissedRuns(This ∈ IRegisteredTask) (pNumberOfMissedRuns ∈ winnt.LONG, r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][17](This, &pNumberOfMissedRuns) stdcall }
+    pub fn get_Xml(This ∈ IRegisteredTask) (pXml ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pXml ↦ _ { host expr call This[0][20](This, &pXml) stdcall }
+    pub fn GetSecurityDescriptor(This ∈ IRegisteredTask, securityInformation ∈ winnt.LONG) (pSddl ∈ Option(bstr.Text), r ∈ winnt.HRESULT) ensure This' ↦ _ && pSddl ↦ _ { host expr call This[0][21](This, securityInformation, &pSddl) stdcall }
+    pub fn SetSecurityDescriptor(This ∈ IRegisteredTask, sddl ∈ bstr.Text, flags ∈ winnt.LONG) (r ∈ winnt.HRESULT) ensure This' ↦ _ && sddl' ↦ _ { host expr call This[0][22](This, sddl, flags) stdcall }
+    pub fn Stop(This ∈ IRegisteredTask, flags ∈ winnt.LONG) (r ∈ winnt.HRESULT) ensure This' ↦ _ { host expr call This[0][23](This, flags) stdcall }
+}
+// left out, a COM interface: GetInstances, Run, RunEx, get_Definition
+// left out, a floating-point number, which no C call takes here: get_LastRunTime, get_NextRunTime
+// left out, an address answered through a pointer: GetRunTimes

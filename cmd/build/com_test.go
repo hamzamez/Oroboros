@@ -3,9 +3,11 @@
 package build
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -46,6 +48,62 @@ func TestAShortcutIsMadeAndRead(t *testing.T) {
 		}
 		if got := say(filepath.Join(dir, "none.lnk")); got != "lnk: error -2147024894" { // ERROR_FILE_NOT_FOUND as an HRESULT
 			t.Errorf("%s: of a file there is none of it says %q", target, got)
+		}
+	}
+}
+
+// THE SCHEDULED TASKS ARE THOSE schtasks LISTS (examples/win/schedule.oro): four interfaces the generator drafted, names left as BSTRs and places given as VARIANTs by value, which each triple passes in its own way. A task
+// may come or go between the two, so a difference is asked again.
+func TestTheScheduledTasksAreListed(t *testing.T) {
+	t.Parallel()
+	for _, target := range []string{"windows", "windows32"} {
+		exe := filepath.Join(t.TempDir(), "schedule.exe")
+		if err := run("../../targets", "../../examples/win/schedule.oro", target, exe, "../../lib", false, false, ""); err != nil {
+			t.Fatal(err)
+		}
+		var apart []string
+		for range 3 {
+			b, err := program(exe).Output()
+			if err != nil {
+				t.Fatalf("%s: %v", target, err)
+			}
+			ours := map[string]bool{}
+			ls := strings.Split(strings.TrimSpace(strings.ReplaceAll(string(b), "\r", "")), "\n")
+			for _, l := range ls[:len(ls)-1] {
+				at, state, ok := strings.Cut(l, "  ")
+				if !ok || !slices.Contains([]string{"Disabled", "Queued", "Ready", "Running"}, state) {
+					t.Fatalf("%s: the line %q is no task and its state", target, l)
+				}
+				ours[at] = true
+			}
+			b, err = exec.Command("schtasks", "/query", "/fo", "csv", "/nh").Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			theirs := map[string]bool{}
+			for _, l := range strings.Split(string(b), "\n") {
+				if at, _, ok := strings.Cut(strings.TrimPrefix(l, `"`), `","`); ok {
+					theirs[at] = true
+				}
+			}
+			if len(theirs) < 20 {
+				t.Fatalf("schtasks lists %d tasks, and Windows has more of its own", len(theirs))
+			}
+			apart = nil
+			for at := range theirs {
+				if !ours[at] && !strings.ContainsFunc(at, func(r rune) bool { return r > 126 }) { // it writes the console's code page
+					apart = append(apart, "not listed: "+at)
+				}
+			}
+			if len(ours) != len(theirs) {
+				apart = append(apart, fmt.Sprintf("%d listed, and schtasks lists %d", len(ours), len(theirs)))
+			}
+			if len(apart) == 0 {
+				break
+			}
+		}
+		if len(apart) > 0 {
+			t.Errorf("%s: %s", target, strings.Join(apart[:min(len(apart), 10)], "; "))
 		}
 	}
 }

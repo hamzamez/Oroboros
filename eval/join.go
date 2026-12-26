@@ -2,6 +2,7 @@ package eval
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -468,6 +469,9 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 		for k, x := range open {
 			vals[k] = x.store[id]
 		}
+		if !PlantSlotOfOneArm {
+			e.heldInOne(open, vals)
+		}
 		st[id] = e.join(vals, mark, &cols, &res)
 		if crashed {
 			st[id] = e.refined(st[id], open[0].ren, &cols, &res)
@@ -484,6 +488,27 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 	}
 	return v, st, res
 }
+
+// heldInOne is a place of which one arm made the program's static state, by giving the host a function that keeps it: every other arm leaves there what it has in it, and it is
+// static after them all, where that function finds it.
+func (e *ev) heldInOne(open []exit, vals []Val) {
+	at := slices.IndexFunc(vals, func(v Val) bool { _, ok := v.(slot); return ok })
+	if at < 0 {
+		return
+	}
+	cur, ren := e.cur, e.ren
+	defer func() { e.cur, e.ren = cur, ren }()
+	for k, v := range vals {
+		if _, ok := v.(slot); !ok {
+			e.cur, e.ren = open[k].r, open[k].ren
+			e.begin(vals[at].(slot), v)
+			vals[k] = vals[at]
+		}
+	}
+}
+
+// PlantSlotOfOneArm joins a place kept in one arm alone as it stands, as before (TestAFunctionIsKeptInOneArm).
+var PlantSlotOfOneArm bool
 
 // within evaluates f in region r, from the state here, and leaves the state as it was.
 //

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/ir/llvm"
 	"github.com/hamzamez/oroboros/planted"
@@ -146,5 +147,90 @@ func TestWhatACallLeavesIsNewWhereItIsSaid(t *testing.T) {
 		if c[2] == "" && err != nil || c[2] != "" && (err == nil || !strings.Contains(err.Error(), c[2])) {
 			t.Errorf("%q, then %s: %v, want %q", c[0], c[1], err, c[2])
 		}
+	}
+}
+
+// again enters an apartment and asks a shortcut's file for its shortcut again, the object known by its file's interface.
+const again = `use result
+use windows/com
+use windows/objidl/IPersistFile
+use windows/shobjidl_core/IShellLinkW
+use windows/shobjidl_core/ShellLink
+use windows/windef
+export fn main() () {
+    case com.enter() {
+        result.'err(_) -> ()
+        result.'ok(a) -> case ShellLink.new(a) {
+            result.'err(_) -> ()
+            result.'ok(k) -> case IPersistFile.of(k) { result.'err(_) -> (); result.'ok(f) -> case IShellLinkW.of(f) { result.'err(_) -> (); result.'ok(l) -> ignore(IShellLinkW.SetHotkey(l, 7)) } }
+        }
+    }
+}
+`
+
+// AN INTERFACE IS ITS BASE, `axiom IShellLinkW ⊆ IUnknown`: an object is given where any is asked for, and a handle that is none is refused. The faults have every two kinds apart, and the cell an IUnknown is left in,
+// which has kinds below it, as no cell.
+func TestAnInterfaceIsItsBase(t *testing.T) {
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": again}); err != nil {
+		t.Errorf("a shortcut is an object, and was refused as one: %v", err)
+	}
+	const window = `use windows/objidl/IPersistFile
+use windows/windef
+use windows/winuser
+export fn main() () { case winuser.GetForegroundWindow() { 'some(w) -> ignore(IPersistFile.of(w)); 'none -> () } }
+`
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": window}); err == nil || !strings.Contains(err.Error(), "HWND, but") {
+		t.Errorf("a window is no object of COM's: %v", err)
+	}
+	const enum = `use result
+use windows/com
+use windows/taskschd/ITaskFolder
+use windows/taskschd/ITaskFolderCollection
+use windows/taskschd/ITaskService
+use windows/taskschd/TaskScheduler
+export fn main() () {
+    case com.enter() {
+        result.'err(_) -> ()
+        result.'ok(a) -> case TaskScheduler.new(a) {
+            result.'err(_) -> ()
+            result.'ok(s) -> {
+                (f, _) = ITaskService.GetFolder(s, 'none)
+                case f { 'none -> (); 'some(f) -> { (c, _) = ITaskFolder.GetFolders(f, 0); case c { 'none -> (); 'some(c) -> ignore(ITaskFolderCollection.get__NewEnum(c)) } } }
+            }
+        }
+    }
+}
+`
+	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": enum}); err != nil {
+		t.Errorf("an IUnknown left through an address: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	planting(t, []*bool{&eval.PlantHandlesUnordered}, func() {
+		if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": again}); err == nil {
+			t.Error("planted, no kind below another: a shortcut passes as any object, and this test sees nothing")
+		}
+	})
+	planting(t, []*bool{&emit.PlantOutIsItsKind}, func() {
+		if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": enum}); err == nil {
+			t.Error("planted, the cell of an IUnknown read as one: the call is as it was, and this test sees nothing")
+		}
+	})
+}
+
+// A VARIANT WITH AN ADDRESS IN IT IS NOT GIVEN: what a method takes is a number or nothing, by its tag, 8 being a text's address (oaidl.oro).
+func TestAVariantIsGivenANumber(t *testing.T) {
+	t.Parallel()
+	ask := func(v string) error {
+		_, err := surfaceGen(t, "windows", map[string]string{"p.oro": "use result\nuse windows/com\nuse windows/oaidl\nuse windows/taskschd/ITaskService\nuse windows/taskschd/TaskScheduler\nexport fn main() () {\n" +
+			"case com.enter() { result.'err(_) -> (); result.'ok(a) -> case TaskScheduler.new(a) { result.'err(_) -> (); result.'ok(s) -> ignore(ITaskService.Connect(s, " + v + ", oaidl.empty, oaidl.empty, oaidl.empty)) } }\n}\n"})
+		return err
+	}
+	if err := ask("oaidl.int(1)"); err != nil {
+		t.Errorf("a number: %v", err)
+	}
+	if err := ask("record { vt : 8, wReserved1 : 0, wReserved2 : 0, wReserved3 : 0, lo : 1234567, hi : 0 }"); err == nil || !strings.Contains(err.Error(), "serverName") {
+		t.Errorf("a number said to be a text's address: %v", err)
 	}
 }

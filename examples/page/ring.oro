@@ -15,21 +15,16 @@ use browser/Node
 use browser/SVGAnimatedLength
 use browser/SVGCircleElement
 use browser/SVGLength
+use int
 use js
 
 most = 64          // rows
 svg = "http://www.w3.org/2000/svg"
 
-// The number a text begins with, at most 99999, and 0 where it begins with none.
+// The number a text begins with, and 0 where it begins with none or with one past 99999.
 fn number(s ∈ String) (0..99999) {
     b = utf8_encode(s)
-    loop i = 0, v = 0 {
-        i < len(b) && v < 10000 -> {
-            d = b[i]
-            if 48 <= d && d <= 57 { again(i + 1, v * 10 + d - 48) } else { v }
-        }
-        else -> v
-    }
+    case int.read_in(b, 0, int.digits_end(b, 0), 0..99999) { 'some(n) -> n; 'none -> 0 }
 }
 
 // what a row says in a column, and nothing where it has none

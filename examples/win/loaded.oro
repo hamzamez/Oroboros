@@ -2,7 +2,7 @@
 //
 //   oro run examples/win/loaded.oro        this process
 //   oro run examples/win/loaded.oro 4711   that one, if it is this user's
-use llvm/str
+use int
 use os
 use win/print
 use windows/handleapi
@@ -12,14 +12,7 @@ use windows/winnt
 
 fn stop(why) { ignore(print.print_str("loaded: " ++ why)); processthreadsapi.ExitProcess(1) }
 
-fn number(s ∈ String) (r ∈ 0..2^32-1) {
-    b = str.utf8(s)
-    loop i = 0, n = 0 {
-        i >= len(b) && i > 0 && n < 2^32 -> n
-        i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^32 -> { stop("no number: " ++ s); 0 }
-        else -> again(i + 1, n * 10 + b[i] - 48)
-    }
-}
+fn number(s ∈ String) (r ∈ 0..2^32-1) { case int.read(s, 0..2^32-1) { 'some(n) -> n; 'none -> { stop("no number: " ++ s); 0 } } }
 
 fn all(process) { imagehlp.modules(process, 0, fn(k, path, base, bytes) { ignore(print.print_str(decimal(if base < 2^63 { base } else { 0 }) ++ " " ++ decimal(bytes) ++ " " ++ path)); if k < 2^30 { k + 1 } else { k } }) }
 

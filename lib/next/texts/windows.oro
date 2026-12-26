@@ -1,0 +1,8 @@
+// next/texts on Windows, where a string is its UTF-8 (ADR 0117) and utf8_encode copies nothing
+provides win32 next/texts/host {
+    pub fn begins(s ∈ String, p ∈ String) (Bool) { a = utf8_encode(s); b = utf8_encode(p); len(b) <= len(a) && at(a, b, 0) }
+    pub fn ends(s ∈ String, p ∈ String) (Bool) { a = utf8_encode(s); b = utf8_encode(p); len(b) <= len(a) && at(a, b, len(a) - len(b)) }
+
+    // b stands in a from i on
+    fn at(a ∈ Array(0..255), b ∈ Array(0..255), i ∈ Nat) (Bool) where i + len(b) <= len(a) { loop k = 0 { k >= len(b) -> true; a[i + k] != b[k] -> false; else -> again(k + 1) } }
+}

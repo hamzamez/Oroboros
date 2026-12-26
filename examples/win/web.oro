@@ -4,6 +4,7 @@
 //	web serve FILE                    FILE, to the first who asks at 127.0.0.1 and the port it says
 //
 // A socket is a stream of bytes: what a send took, or a recv gave, is any part of what is left, so each is a loop. HTTP/1.0 ends a page where the server closes.
+use int
 use llvm/str
 use os
 use result
@@ -29,14 +30,7 @@ fn sockaddr(text ∈ String, port ∈ 0..2^16-1) where nulfree(text) {
     } else { stop("no address in numbers: " ++ text) }
 }
 
-fn number(s ∈ String) (r ∈ 0..2^16-1) {
-    b = str.utf8(s)
-    loop i = 0, n = 0 {
-        i >= len(b) && i > 0 && n < 2^16 -> n
-        i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^16 -> { stop("no port: " ++ s); 0 }
-        else -> again(i + 1, n * 10 + b[i] - 48)
-    }
-}
+fn number(s ∈ String) (r ∈ 0..2^16-1) { case int.read(s, 0..2^16-1) { 'some(n) -> n; 'none -> { stop("no port: " ++ s); 0 } } }
 
 // all of b, sent
 fn sent(s, b ∈ Array(0..255)) {

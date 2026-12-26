@@ -1,18 +1,15 @@
 // What a server answers before it sends a page: its status and its headers, asked by HEAD of a machine, a port and a path, by the system's own HTTP.
 //
 //   oro run examples/win/reply.oro localhost 8080 /
+use int
 use os
 use win/print
-use llvm/str
 use windows/errhandlingapi
 use windows/stringapiset
 use windows/winhttp
 use windows/wininet
 
-fn number(s ∈ String) {
-    b = str.utf8(s)
-    if len(b) > 5 { 0 } else { loop i = 0, n = 0 { i >= len(b) || i >= 5 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) } }
-}
+fn number(s ∈ String) (0..99999) { case int.read(s, 0..99999) { 'some(n) -> n; 'none -> 0 } }
 
 fn failed(what ∈ String) { ignore(print.print_str(what ++ ", error " ++ decimal(errhandlingapi.GetLastError()))) }
 

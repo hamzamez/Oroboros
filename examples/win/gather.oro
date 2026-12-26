@@ -3,6 +3,7 @@
 //   oro run examples/win/gather.oro 8001 8002 8003
 //
 // One program waits for all of them at once, and no thread: Windows is asked which has something, and that one is read.
+use int
 use llvm/str
 use os
 use win/print
@@ -13,14 +14,7 @@ use windows/ws2def
 
 fn stop(why) { ignore(print.print_str("gather: " ++ why)); processthreadsapi.ExitProcess(1) }
 
-fn port(s ∈ String) (r ∈ 0..2^16-1) {
-    b = str.utf8(s)
-    loop i = 0, n = 0 {
-        i >= len(b) && i > 0 && n < 2^16 -> n
-        i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^16 -> { stop("no port: " ++ s); 0 }
-        else -> again(i + 1, n * 10 + b[i] - 48)
-    }
-}
+fn port(s ∈ String) (r ∈ 0..2^16-1) { case int.read(s, 0..2^16-1) { 'some(n) -> n; 'none -> { stop("no port: " ++ s); 0 } } }
 
 fn opened(p ∈ 0..2^16-1) (r ∈ winsock2.SOCKET) {
     s = winsock2.socket(ws2def.AF_INET, ws2def.SOCK_STREAM, ws2def.IPPROTO_TCP)

@@ -154,7 +154,7 @@ func TestATableOfTextsReadsBackAsItWasWritten(t *testing.T) {
 	}
 	for _, f := range [][2]string{
 		// a quote within a field written once
-		{`b[i] == 34 -> again(i + 1, i, w ++ part(b, a, i) ++ "\"")`, `b[i] == 34 -> again(i + 1, i, w ++ part(b, a, i))`},
+		{`b[i] == 34 -> again(i + 1, i, w ++ texts.part(b, a, i) ++ "\"")`, `b[i] == 34 -> again(i + 1, i, w ++ texts.part(b, a, i))`},
 		// a lone carriage return left bare
 		{`b[i] == sep || b[i] == 10 || b[i] == 13 || b[i] == 34 -> true; else -> again(i + 1) }
     if !asks`, `b[i] == sep || b[i] == 10 || b[i] == 34 -> true; else -> again(i + 1) }

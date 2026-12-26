@@ -24,6 +24,7 @@
 //
 // Tried on random names, and on Windows itself (cmd/build/world_test.go).
 use next/split
+use next/texts
 
 set Byte = 0..255
 
@@ -109,7 +110,7 @@ pub fn last(p ∈ String) (String) {
     b = utf8_encode(p)
     n = len(b)
     a = loop i = n invariant 0 <= i && i <= n { i > 0 && b[i - 1] != 47 && b[i - 1] != 92 -> again(i - 1); else -> i }
-    text(b, a, n)
+    texts.part(b, a, n)
 }
 
 // the ending of its last name, the dot with it: ".jpg" of "a.b.jpg", and "" of "a" and of ".profile"
@@ -118,12 +119,7 @@ pub fn ending(p ∈ String) (String) {
     n = len(b)
     loop i = n invariant 0 <= i && i <= n {
         i < 2 || b[i - 1] == 47 || b[i - 1] == 92 -> ""
-        b[i - 1] == 46 -> if b[i - 2] == 47 || b[i - 2] == 92 { "" } else { text(b, i - 1, n) }
+        b[i - 1] == 46 -> if b[i - 2] == 47 || b[i - 2] == 92 { "" } else { texts.part(b, i - 1, n) }
         else -> again(i - 1)
     }
-}
-
-fn text(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
-    f = alloc(b[a:h])
-    if utf8_valid(f) { utf8_decode(f) } else { abandon("path: a text cut inside a character") }
 }

@@ -1,26 +1,20 @@
 // shades RRGGBB…: a colour as a web page writes it, its hue, how light it is and how strong, each of 240, and the same hue darker and lighter, a fifth of the way to black or to white at each step.
 use os
-use llvm/str
+use next/hex
 use win/print
 use windows/shlwapi
 use windows/windef
 
-fn digit(c ∈ 0..255) (-1..15) { case { c >= 48 && c <= 57 -> c - 48; c >= 97 && c <= 102 -> c - 87; c >= 65 && c <= 70 -> c - 55; else -> -1 } }
-
 // a COLORREF of six digits: red is its low byte, where a page writes it first
 fn colour(s ∈ String) (Option(windef.COLORREF)) {
-    t = str.utf8(s)
-    if len(t) != 6 { 'none } else {
-        a = digit(t[0]); b = digit(t[1]); c = digit(t[2]); d = digit(t[3]); e = digit(t[4]); f = digit(t[5])
-        if a < 0 || b < 0 || c < 0 || d < 0 || e < 0 || f < 0 { 'none } else { 'some(a * 16 + b + (c * 16 + d) * 256 + (e * 16 + f) * 65536) }
+    case hex.decode(utf8_encode(s)) {
+        'some(b) -> if len(b) == 3 { 'some(b[0] + b[1] * 256 + b[2] * 65536) } else { 'none }
+        'none -> 'none
     }
 }
 
-fn hex(n ∈ 0..15) (0..255) { if n < 10 { 48 + n } else { 87 + n } }
-
 fn written(c ∈ windef.COLORREF) (String) {
-    p = array { c & 255, (c >> 8) & 255, (c >> 16) & 255 }
-    ascii(array { hex(if k mod 2 == 0 { p[k / 2] / 16 } else { p[k / 2] mod 16 }) : k ∈ 0..5 }, 0, 6)
+    hex.text(array { c & 255, (c >> 8) & 255, (c >> 16) & 255 })
 }
 
 export fn main() {

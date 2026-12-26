@@ -1,0 +1,279 @@
+// road: THE BEST WAY FROM A PLACE, one road after another, for what one means by best, and not only what it is worth.
+//
+//   use next/road
+//   (km, way) = road.best(tail, head, n, a, b, road.shortest(length))      the roads to take from a to b, and how far it is
+//   (t, way) = road.best(tail, head, n, a, b, road.widest(tonnes))         the way that bears the most, and what
+//   (count, order, place, via, back, worth) = road.from(tail, head, n, a, road.shortest(length))      to every place there is a way to
+//   way = reach.way(tail, head, order, via, back, place[v])                                           and the one to v, where place[v] < count
+//
+// Road e goes from tail[e] to head[e], and they stand in any order; one that can be driven both ways is two. next/reach finds the way of the fewest roads, next/ways how far it is between any
+// two places. Where b can not be come to the worth is `none` and the way is empty; where b is a it is empty too.
+//
+// WHAT IT IS. One stands somewhere with a worth, `start` at first, and a road makes another of it, along(a, e). `rank` says which of two is better, the less the better. The answer to every place is the
+// best worth one can come to it with. TWO LAWS ARE ASKED (`Journey`), for every worth and every road, and they are all it takes (Dijkstra 1959; Sobrinho 2002):
+//   a road makes nothing better, rank(a) <= rank(along(a, e)), so the best of all that can be come to next is settled, and
+//   who comes with better goes on with better, rank(a) <= rank(b) ⇒ rank(along(a, e)) <= rank(along(b, e)), so the best way to a place is part of the best way beyond it.
+// `none` is worse than anything else, and a road that gives it is not taken. A road may ask what one comes with: where worths are the time of day, along(a, e) may be when the next train arrives.
+//
+// WHAT IS PROVEN, of every such record and every map.
+//   NOTHING IS MADE UP. The i-th place come to, i above 0, is come to by the road via[i] from the place that stands at back[i], before it, and its worth is what that road makes of that place's. So `best`
+//   answers roads that go from a to b, each from where the one before came to.
+//   NOTHING IS BETTER. A road from a place come to, unless it gives none, comes to one that is, whose worth is as good as the road brings (`from`). So whoever goes any way from a, however long, comes nowhere
+//   with better than what is answered of it (`no_better`, by induction).
+//
+// HOW. Dijkstra's search finds which roads to take, and nothing is proven of it but that they are roads. What it found is then gone through once, and looked at beside every road: a certificate and its
+// check (McConnell, Mehlhorn, Näher and Schweitzer 2011). The two sentences above are of whatever passes, and what did not pass would end the program; that none ever fails is tried (cmd/build/libtext_test.go).
+//
+// Of ways as good as each other the answer is one, the same on every target: of two roads that bring as much the one found first is taken.
+//
+// WHAT IT COSTS. Each road is put in a heap once and looked at twice: m log m.
+use next/heap
+use next/reach
+
+pub set Weight = 0..2^31-1
+
+pub set Journey(E) = set { w ∈ record { none ∈ Weight, start ∈ Weight, rank ∈ fn(a ∈ Weight) (Weight) pure, along ∈ fn(a ∈ Weight, e ∈ E) (Weight) pure } :
+    (∀ a ∈ Weight : a != w.none ⇒ w.rank(a) < w.rank(w.none)) &&
+    (∀ a ∈ Weight : ∀ e ∈ E : w.rank(a) <= w.rank(w.along(a, e))) &&
+    (∀ a ∈ Weight : ∀ b ∈ Weight : ∀ e ∈ E : w.rank(a) <= w.rank(b) ⇒ w.rank(w.along(a, e)) <= w.rank(w.along(b, e))) }
+
+// Lengths add, and FAR, two thousand million, is no way, as is all that is as far. A way bears what its weakest road does, and one that bears 0 is none.
+pub FAR = 2^31 - 1
+pub fn shortest(length) { record { none : FAR, start : 0, rank : fn(a) { a }, along : fn(a, e) { if a + length[e] >= FAR { FAR } else { a + length[e] } } } }
+pub fn widest(bears) { record { none : 0, start : FAR, rank : fn(a) { FAR - a }, along : fn(a, e) { if a <= bears[e] { a } else { bears[e] } } } }
+
+// ---- the search -------------------------------------------------------------
+
+// The roads by which the places are come to, the best next each time: got[1] .. got[count - 1].
+fn search(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s ∈ 0..2^26-1, w ∈ Journey(0..len(tail) - 1)) (count ∈ 1..2^26, got ∈ Array(0..2^26))
+    where s < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n)
+    ensure count <= n && len(got) == n
+{
+    m = len(tail)
+    (first, then) = lists(tail, n)
+    var got := array { m : _ ∈ 0..n - 1 }
+    var worth := array { w.none : _ ∈ 0..n - 1 }        // of each place come to
+    var come := array { 0 : _ ∈ 0..n - 1 }              // 1 where it is
+    // What has been found, numbered from 1 to k - 1, each road once: the road, what it brings and the rank of that. The heap holds their numbers, the best first; 0 is never in it.
+    var by := array { m : _ ∈ 0..m }
+    var brings := array { w.none : _ ∈ 0..m }
+    var key := array { 0 : _ ∈ 0..m }
+    var h := array { 0 : _ ∈ 0..m }
+    var q := 0
+    var k := 1
+    come[s] := 1
+    worth[s] := w.start
+    t = loop t = 1, e = first[s]
+        invariant 1 <= t && t <= n && e <= m && len(got) == n && len(worth) == n && len(come) == n &&
+            q < k && k <= m + 1 && len(h) == m + 1 && len(by) == m + 1 && len(brings) == m + 1 && len(key) == m + 1 && heap.ok(h, q, k, better(key))
+    {
+        // the roads from the place come to last
+        e < m -> {
+            a = w.along(worth[tail[e]], e)
+            if come[head[e]] == 1 || a == w.none || k > m { again(t, then[e]) } else {
+                by[k] := e
+                brings[k] := a
+                put(key, h, q, k, w.rank(a))
+                again(t, then[e])
+            }
+        }
+        q == 0 || t >= n -> t
+        // and the best of all that was found
+        else -> {
+            x = heap.pop(h, q, k, better(key))
+            e = by[x]
+            if e >= m { again(t, m) } else {
+                v = head[e]
+                if come[v] == 1 { again(t, m) } else {
+                    come[v] := 1
+                    worth[v] := brings[x]
+                    got[t] := e
+                    again(t + 1, first[v])
+                }
+            }
+        }
+    }
+    (t, alloc(got))
+}
+
+// which of two found is before the other: the one that ranks before, and of two that rank the same the one found before
+fn better(key) { fn(x, y) { if key[x] != key[y] { key[x] - key[y] } else { x - y } } }
+
+// one more found, of rank r, and in the heap
+fn put(key ∈ Array(Weight) inout, h ∈ Array(Nat) inout, q ∈ Nat inout, k ∈ Nat inout, r ∈ Weight) ()
+    where k < len(key) && q < len(h) && heap.ok(h, q, k, better(key))
+    ensure k' == k + 1 && q' == q + 1 && len(h') == len(h) && len(key') == len(key) && heap.ok(h', q', k', better(key'))
+{
+    key[k] := r
+    assert heap.ok(h, q, k + 1, better(key))
+    heap.push(h, q, k, k + 1, better(key))
+    k := k + 1
+}
+
+// The roads from each place, one leading to the next: first[v] is one, then[e] the one after e, and m, how many roads there are, is none.
+fn lists(tail ∈ Array(0..2^26-1), n ∈ 1..2^26) (first ∈ Array(0..2^26), then ∈ Array(0..2^26))
+    where len(tail) <= 2^26 && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n)
+    ensure len(first) == n && len(then) == len(tail) && (∀ v ∈ 0..n - 1 : first[v] <= len(tail)) && (∀ e ∈ 0..len(tail) - 1 : e < then[e] && then[e] <= len(tail))
+{
+    m = len(tail)
+    var first := array { m : _ ∈ 0..n - 1 }
+    var then := array { m : _ ∈ 0..m - 1 }
+    loop e = m
+        invariant 0 <= e && e <= m && len(first) == n && len(then) == m && (∀ v ∈ 0..n - 1 : e <= first[v] && first[v] <= m) && (∀ f ∈ 0..m - 1 : f < then[f] && then[f] <= m)
+    {
+        e == 0 -> ()
+        else -> { v = tail[e - 1]; x = first[v]; then[e - 1] := x; first[v] := e - 1; again(e - 1) }
+    }
+    (first, then)
+}
+
+// ---- what was found, gone through -------------------------------------------
+
+// `order` a permutation of the n places and `place` its inverse (as next/reach's walk)
+fn inverse(order, place, n) {
+    len(order) == n && len(place) == n && (∀ i ∈ 0..n - 1 : 0 <= order[i] && order[i] < n && place[order[i]] == i) && (∀ v ∈ 0..n - 1 : 0 <= place[v] && place[v] < n && order[place[v]] == v)
+}
+
+// v come to, the t-th: it and what stood there change places
+fn settle(order ∈ Array(0..2^26-1) inout, place ∈ Array(0..2^26-1) inout, n ∈ 1..2^26, t ∈ Nat, v ∈ Nat) ()
+    where t < n && v < n && inverse(order, place, n) && place[v] >= t
+    ensure inverse(order', place', n) && order'[t] == v && (∀ i ∈ 0..t - 1 : order'[i] == order[i])
+{
+    j = place[v]
+    u = order[t]
+    order[t] := v
+    order[j] := u
+    place[u] := j
+    place[v] := t
+}
+
+// The places in the order they are come to, and by which road from where.
+fn followed(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s ∈ 0..2^26-1, w ∈ Journey(0..len(tail) - 1), count ∈ 1..2^26, got ∈ Array(0..2^26))
+    (order ∈ Array(0..2^26-1), place ∈ Array(0..2^26-1), via ∈ Array(0..2^26-1), back ∈ Array(0..2^26-1), worth ∈ Array(Weight))
+    where s < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n) && count <= n && len(got) == n
+    ensure inverse(order, place, n) && len(via) == n && len(back) == n && len(worth) == n && order[0] == s && worth[0] == w.start &&
+        (∀ i ∈ 1..count - 1 : 0 <= back[i] && back[i] < i && 0 <= via[i] && via[i] < len(tail) && tail[via[i]] == order[back[i]] && head[via[i]] == order[i]) &&
+        (∀ i ∈ 1..count - 1 : worth[i] == w.along(worth[back[i]], via[i]))
+{
+    var place := array { v : v ∈ 0..n - 1 }
+    var order := array { v : v ∈ 0..n - 1 }
+    settle(order, place, n, 0, s)
+    var via := array { 0 : _ ∈ 0..n - 1 }
+    var back := array { 0 : _ ∈ 0..n - 1 }
+    var worth := array { w.start : _ ∈ 0..n - 1 }
+    loop t = 1
+        invariant 1 <= t && t <= count && inverse(order, place, n) && len(via) == n && len(back) == n && len(worth) == n && order[0] == s && worth[0] == w.start &&
+            (∀ i ∈ 1..t - 1 : 0 <= back[i] && back[i] < i && 0 <= via[i] && via[i] < len(tail) && tail[via[i]] == order[back[i]] && head[via[i]] == order[i]) &&
+            (∀ i ∈ 1..t - 1 : worth[i] == w.along(worth[back[i]], via[i]))
+    {
+        t >= count -> ()
+        else -> {
+            e = got[t]
+            if e >= len(tail) { abandon("road: a place come to by no road") } else {
+                i = place[tail[e]]
+                if i >= t || place[head[e]] < t { abandon("road: a road from nowhere") } else {
+                    settle(order, place, n, t, head[e])
+                    via[t] := e
+                    back[t] := i
+                    worth[t] := w.along(worth[i], e)
+                    again(t + 1)
+                }
+            }
+        }
+    }
+    (order, place, via, back, worth)
+}
+
+// what is said of the road e where nothing is better: from a place come to it gives none, or comes to one that is, with nothing better than is known of it
+pub fn closed(tail, head, count, place, worth, w, e) {
+    place[tail[e]] < count && w.along(worth[place[tail[e]]], e) != w.none ⇒ place[head[e]] < count && w.rank(worth[place[head[e]]]) <= w.rank(w.along(worth[place[tail[e]]], e))
+}
+
+// every road looked at: whether nothing is better
+fn look(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, w ∈ Journey(0..len(tail) - 1), count ∈ 1..2^26, place ∈ Array(0..2^26-1), worth ∈ Array(Weight)) (r ∈ Bool)
+    where len(head) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n) && count <= n && len(place) == n && len(worth) == n
+    ensure r ⇒ (∀ e ∈ 0..len(tail) - 1 : closed(tail, head, count, place, worth, w, e))
+{
+    loop e = 0 invariant 0 <= e && e <= len(tail) && (∀ f ∈ 0..e - 1 : closed(tail, head, count, place, worth, w, f)) {
+        e >= len(tail) -> true
+        else -> {
+            i = place[tail[e]]
+            j = place[head[e]]
+            if i >= count { again(e + 1) } else {
+                a = w.along(worth[i], e)
+                if a == w.none || j < count && w.rank(worth[j]) <= w.rank(a) { again(e + 1) } else { false }
+            }
+        }
+    }
+}
+
+pub fn from(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s ∈ 0..2^26-1, w ∈ Journey(0..len(tail) - 1))
+    (count ∈ 1..2^26, order ∈ Array(0..2^26-1), place ∈ Array(0..2^26-1), via ∈ Array(0..2^26-1), back ∈ Array(0..2^26-1), worth ∈ Array(Weight))
+    where s < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n)
+    ensure count <= n && inverse(order, place, n) && len(via) == n && len(back) == n && len(worth) == n && order[0] == s && worth[0] == w.start &&
+        (∀ i ∈ 1..count - 1 : 0 <= back[i] && back[i] < i && 0 <= via[i] && via[i] < len(tail) && tail[via[i]] == order[back[i]] && head[via[i]] == order[i]) &&
+        (∀ i ∈ 1..count - 1 : worth[i] == w.along(worth[back[i]], via[i])) &&
+        (∀ e ∈ 0..len(tail) - 1 : closed(tail, head, count, place, worth, w, e))
+{
+    (count, got) = search(tail, head, n, s, w)
+    (order, place, via, back, worth) = followed(tail, head, n, s, w, count, got)
+    if !look(tail, head, n, w, count, place, worth) { abandon("road: a better way was not seen") } else { () }
+    (count, order, place, via, back, worth)
+}
+
+// The best way from a to b: what it is worth, and its roads, one after another.
+pub fn best(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, a ∈ 0..2^26-1, b ∈ 0..2^26-1, w ∈ Journey(0..len(tail) - 1)) (d ∈ Weight, way ∈ Array(0..2^26-1))
+    where a < n && b < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n)
+    ensure (∀ k ∈ 0..len(way) - 1 : 0 <= way[k] && way[k] < len(tail)) && (∀ k ∈ 0..len(way) - 2 : tail[way[k + 1]] == head[way[k]]) &&
+        (len(way) > 0 ⇒ tail[way[0]] == a && head[way[len(way) - 1]] == b)
+{
+    (count, order, place, via, back, worth) = from(tail, head, n, a, w)
+    there = place[b] < count
+    (if there { worth[place[b]] } else { w.none }, reach.way(tail, head, order, via, back, if there { place[b] } else { 0 }))
+}
+
+// ---- nothing is better, by induction ----------------------------------------
+
+// one road more from a place come to, with what is as good as x or better
+fn one_more(w ∈ Journey(0..len(tail) - 1), tail ∈ Array(Int), head ∈ Array(Int), count ∈ Int, place ∈ Array(Int), worth ∈ Array(Weight), x ∈ Weight, e ∈ Nat) ()
+    where len(head) == len(tail) && e < len(tail) && 0 <= tail[e] && tail[e] < len(place) && 0 <= head[e] && head[e] < len(place) && 0 <= place[tail[e]] && place[tail[e]] < count && count <= len(worth) && 0 <= place[head[e]] &&
+        closed(tail, head, count, place, worth, w, e) && w.rank(worth[place[tail[e]]]) <= w.rank(x) && w.along(x, e) != w.none
+    ensure place[head[e]] < count && w.rank(worth[place[head[e]]]) <= w.rank(w.along(x, e))
+{
+    a = worth[place[tail[e]]]
+    assert w.rank(w.along(a, e)) <= w.rank(w.along(x, e))
+    assert w.rank(w.along(x, e)) < w.rank(w.none)
+    assert w.along(a, e) != w.none
+}
+
+// the same where it is not known that the road gives something
+fn further(w ∈ Journey(0..len(tail) - 1), tail ∈ Array(Int), head ∈ Array(Int), count ∈ Int, place ∈ Array(Int), worth ∈ Array(Weight), x ∈ Weight, e ∈ Nat) ()
+    where len(head) == len(tail) && e < len(tail) && 0 <= tail[e] && tail[e] < len(place) && 0 <= head[e] && head[e] < len(place) && 0 <= place[tail[e]] && count <= len(worth) && 0 <= place[head[e]] &&
+        closed(tail, head, count, place, worth, w, e) && (x != w.none ⇒ place[tail[e]] < count && w.rank(worth[place[tail[e]]]) <= w.rank(x))
+    ensure w.along(x, e) != w.none ⇒ place[head[e]] < count && w.rank(worth[place[head[e]]]) <= w.rank(w.along(x, e))
+{
+    if w.along(x, e) != w.none {
+        assert w.rank(x) <= w.rank(w.along(x, e))
+        assert x != w.none
+        assert one_more(w, tail, head, count, place, worth, x, e)
+    }
+}
+
+// What one comes with who goes the first k roads of r, from the start.
+pub fn brought(w ∈ record { none ∈ Int, start ∈ Int, rank ∈ fn(a ∈ Int) (Int) pure, along ∈ fn(a ∈ Int, e ∈ Int) (Int) pure }, r ∈ Array(Int), k ∈ Nat) (Int) { if k == 0 { w.start } else { w.along(brought(w, r, k - 1), r[k - 1]) } }
+
+// NOTHING IS BETTER: who goes any way r from s, of k roads, and comes somewhere with something, comes to a place that is come to, and with nothing better than is known of it.
+pub fn no_better(w ∈ Journey(0..len(tail) - 1), tail ∈ Array(Int), head ∈ Array(Int), count ∈ Int, place ∈ Array(Int), worth ∈ Array(Weight), r ∈ Array(Nat), s ∈ Nat, k ∈ Nat) ()
+    where k <= len(r) && len(head) == len(tail) && (∀ i ∈ 0..len(r) - 1 : 0 <= r[i] && r[i] < len(tail)) && (∀ i ∈ 0..len(r) - 2 : tail[r[i + 1]] == head[r[i]]) && (len(r) > 0 ⇒ tail[r[0]] == s) &&
+        s < len(place) && place[s] == 0 && 0 < count && count <= len(worth) && worth[0] == w.start &&
+        (∀ e ∈ 0..len(tail) - 1 : 0 <= tail[e] && tail[e] < len(place)) && (∀ e ∈ 0..len(tail) - 1 : 0 <= head[e] && head[e] < len(place)) && (∀ v ∈ 0..len(place) - 1 : 0 <= place[v]) &&
+        (∀ e ∈ 0..len(tail) - 1 : closed(tail, head, count, place, worth, w, e))
+    ensure 0 <= brought(w, r, k) && brought(w, r, k) < 2^31 && (brought(w, r, k) != w.none && k == 0 ⇒ w.rank(worth[place[s]]) <= w.rank(brought(w, r, k))) &&
+        (brought(w, r, k) != w.none && k > 0 ⇒ place[head[r[k - 1]]] < count && w.rank(worth[place[head[r[k - 1]]]]) <= w.rank(brought(w, r, k)))
+{
+    if k > 0 {
+        assert no_better(w, tail, head, count, place, worth, r, s, k - 1)
+        assert w.rank(brought(w, r, k - 1)) <= w.rank(w.along(brought(w, r, k - 1), r[k - 1]))
+        assert further(w, tail, head, count, place, worth, brought(w, r, k - 1), r[k - 1])
+    }
+}

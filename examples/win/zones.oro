@@ -3,18 +3,15 @@
 //   oro run examples/win/zones.oro 2026 7 1
 //
 // Each line is a zone's key, `Tokyo Standard Time`, and its day and time.
+use int
 use os
 use win/print
-use llvm/str
 use windows/stringapiset
 use windows/sysinfoapi
 use windows/timezoneapi
 
 // a text as a number of at most four digits, 0 where it is none
-fn number(s ∈ String) {
-    b = str.utf8(s)
-    if len(b) > 4 { 0 } else { loop i = 0, n = 0 { i >= len(b) || i >= 4 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) } }
-}
+fn number(s ∈ String) (0..9999) { case int.read(s, 0..9999) { 'some(n) -> n; 'none -> 0 } }
 fn two(n) (String) { if n < 10 { "0" ++ decimal(n) } else { decimal(n) } }
 
 export fn main() {

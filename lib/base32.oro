@@ -298,3 +298,8 @@ fn decoded(y, hex) {
 // y's bytes, where y is whole groups of letters, the last padded; no line ends are passed over, and the unused bits of a last letter are not read
 pub fn decode(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^43 { decoded(y, false) }
 pub fn decode_hex(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^43 { decoded(y, true) }
+
+// x's encoding as a text: the letters of `encode`, and those of `encode_hex`, all below 128
+pub fn text(x ∈ Array(Byte)) (String) where len(x) <= 2^40 { shown(x, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") }
+pub fn text_hex(x ∈ Array(Byte)) (String) where len(x) <= 2^40 { shown(x, "0123456789ABCDEFGHIJKLMNOPQRSTUV") }
+fn shown(x, s) { t = utf8_encode(s); y = encode_by(x, fn(d) { t[d] }); ascii(y, 0, len(y)) }

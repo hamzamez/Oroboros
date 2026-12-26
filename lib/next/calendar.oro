@@ -18,6 +18,8 @@
 // HOW: the days are counted from 1601-01-01, for a Gregorian calendar repeats every 400 years, 146097 days, and 1601 begins such a time: of its four centuries the last is a day longer, of a century's
 // groups of four years the last is a day shorter, and of four years the last is a day longer. So each division is by the length all but the last have.
 
+use int
+
 pub FIRST = -11644473600000
 pub LAST = 253402300799999
 DAY = 86400000
@@ -96,3 +98,33 @@ pub fn date(m ∈ Moment) (String) { decimal(m.year) ++ "-" ++ two(m.month) ++ "
 pub fn clock(m ∈ Moment) (String) { two(m.hour) ++ ":" ++ two(m.minute) ++ ":" ++ two(m.second) }
 // in the order of their texts moments are in the order of time
 pub fn text(m ∈ Moment) (String) { date(m) ++ " " ++ clock(m) }
+
+// ---- a date read, and the day of the week -----------------------------------
+
+// a moment whose date is a day there is
+pub set Real = set { m ∈ Moment : m.day <= length(m.year, m.month) }
+
+// The day of the week of a day there is, 1 for Monday to 7 for Sunday.
+pub fn weekday(y ∈ 1601..9999, m ∈ 1..12, d ∈ 1..31) (1..7) where d <= length(y, m) { (days(y, m, d) + BEFORE) % 7 + 1 }
+
+// THE MOMENT A TEXT SAYS, as `date` and `text` write it: "2026-12-26", the day's midnight, or "2026-12-26 05:20:39". 'none where it is written any other way or there is no such day or time.
+//
+//   case calendar.read("2026-02-29") { 'some(m) -> …; 'none -> … }          // there is none
+//
+// What is read is proven a day there is, so `moment` and `days` take it. That read(text(m)) is m without its thousandths is asked of random moments (cmd/build/libtext_test.go).
+pub fn read(s ∈ String) (Option(Real)) {
+    b = utf8_encode(s)
+    n = len(b)
+    if n != 10 && n != 19 || b[4] != 45 || b[7] != 45 { 'none } else {
+        y = number(b, 0, 4)
+        m = number(b, 5, 7)
+        d = number(b, 8, 10)
+        (h, i, c) = if n == 10 { (0, 0, 0) } else if b[10] == 32 && b[13] == 58 && b[16] == 58 { (number(b, 11, 13), number(b, 14, 16), number(b, 17, 19)) } else { (-1, -1, -1) }
+        if !real(y, m, d) || h < 0 || h > 23 || i < 0 || i > 59 || c < 0 || c > 59 { 'none } else {
+            'some(record { year : y, month : m, day : d, weekday : weekday(y, m, d), hour : h, minute : i, second : c, ms : 0 })
+        }
+    }
+}
+
+// what b's bytes a to h - 1 say, at most four digits, and -1 where they are not digits
+fn number(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat) (-1..9999) where a <= h && h <= len(b) && h - a <= 4 { case int.read_in(b, a, h, 0..9999) { 'some(n) -> n; 'none -> -1 } }

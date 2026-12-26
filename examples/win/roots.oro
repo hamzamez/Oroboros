@@ -1,9 +1,8 @@
 // The certificates this machine trusts to vouch for others, its ROOT store: the SHA-256 of each and its name, then how many.
 use llvm/str
+use next/hex
 use win/print
 use windows/wincrypt
-
-fn hex(d ∈ 0..15) { if d < 10 { 48 + d } else { 87 + d } }
 
 // a certificate's line
 fn line(c) {
@@ -12,7 +11,7 @@ fn line(c) {
     known = wincrypt.CertGetCertificateContextProperty(c, wincrypt.CERT_SHA256_HASH_PROP_ID, h, n)
     var name := array { 0 : k ∈ 0..511 }
     m = wincrypt.CertGetNameStringA(c, wincrypt.CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, 'none, name)
-    print.print_str((if known != 0 && n == 32 { str.text(alloc(array { hex(if k % 2 == 0 { h[k / 2] / 16 } else { h[k / 2] % 16 }) : k ∈ 0..63 })) } else { "?" })
+    print.print_str((if known != 0 && n == 32 { hex.text(h) } else { "?" })
         ++ " " ++ (if m < 1 || m > len(name) { "?" } else if utf8_valid(name[0:m - 1]) { str.text(name[0:m - 1]) } else { "?" }))
 }
 

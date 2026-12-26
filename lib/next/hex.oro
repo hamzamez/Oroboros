@@ -70,3 +70,6 @@ pub fn decode(y ∈ Array(Byte)) (Option(Array(Byte))) {
     good = len(y) % 2 == 0 && loop i = 0 { i >= len(y) -> true; t[y[i]] == 16 -> false; else -> again(i + 1) }
     if good { 'some(decode_by(y, fn(l) { t[l] % 16 })) } else { 'none }
 }
+
+// the bytes in small letters as a text, `cafe`: what a program shows of a hash
+pub fn text(x ∈ Array(Byte)) (String) where len(x) <= 2^40 { y = encode(x); ascii(y, 0, len(y)) }

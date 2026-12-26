@@ -6,15 +6,9 @@ use next/calendar
 use next/console
 use next/files
 use next/path
+use next/texts
 use os
 use result
-
-// the letters A to Z as a to z, for a name in capitals is the same name on Windows
-fn small(s ∈ String) (String) {
-    b = utf8_encode(s)
-    f = alloc(array { if 65 <= b[i] && b[i] <= 90 { b[i] + 32 } else { b[i] } : i ∈ 0..len(b) - 1 })
-    if utf8_valid(f) { utf8_decode(f) } else { s }
-}
 
 fn picture(ending ∈ String) (r ∈ Bool) { ending == ".jpg" || ending == ".jpeg" || ending == ".png" || ending == ".heic" }
 
@@ -23,12 +17,6 @@ fn time(m ∈ calendar.Moment) (String) {
     b = utf8_encode(calendar.text(m))
     f = alloc(array { if b[i] == 58 { 46 } else { b[i] } : i ∈ 0..len(b) - 1 })
     if utf8_valid(f) { utf8_decode(f) } else { "" }
-}
-
-fn begins(s ∈ String, with ∈ String) (r ∈ Bool) {
-    a = utf8_encode(s)
-    b = utf8_encode(with)
-    loop i = 0 invariant 0 <= i { i >= len(b) -> true; i >= len(a) -> false; a[i] != b[i] -> false; else -> again(i + 1) }
 }
 
 fn renamed(dir ∈ String, from ∈ String, to ∈ String) (Bool) {
@@ -44,16 +32,16 @@ fn work(dir ∈ String, sure ∈ Bool) (Bool) {
             var names := map(65536)
             var bad := false
             if len(t) > 30000 { console.complain("photos: more than 30000 names in one folder"); bad := true } else {
-                loop i = 0 { i >= len(t) -> (); else -> { names[small(t[i].name)] := 1; again(i + 1) } }
+                loop i = 0 { i >= len(t) -> (); else -> { names[texts.small(t[i].name)] := 1; again(i + 1) } }
                 loop i = 0 {
                     i >= len(t) -> ()
                     else -> {
                         e = t[i]
-                        end = small(path.ending(e.name))
+                        end = texts.small(path.ending(e.name))
                         case e.kind {
                             files.'file -> if picture(end) && calendar.FIRST <= e.changed && e.changed <= calendar.LAST {
                                 stem = time(calendar.of(e.changed))
-                                to = loop k = if begins(e.name, stem) { len(t) + 2 } else { 1 } {
+                                to = loop k = if texts.begins(e.name, stem) { len(t) + 2 } else { 1 } {
                                     k > len(t) + 1 -> e.name
                                     else -> {
                                         c = stem ++ (if k == 1 { "" } else { " " ++ decimal(k) }) ++ end

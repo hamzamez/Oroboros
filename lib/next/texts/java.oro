@@ -1,0 +1,7 @@
+// next/texts on the JVM, whose units are JavaScript's
+provides java next/texts/host {
+    use java/String as text
+
+    pub fn begins(s ∈ String, p ∈ String) (Bool) { text.startsWith(s, p) }
+    pub fn ends(s ∈ String, p ∈ String) (Bool) { text.endsWith(s, p) }
+}

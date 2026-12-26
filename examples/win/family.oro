@@ -1,6 +1,7 @@
 // family [ID]: a process, this one where none is named, and every process it started, and those they started: each one's number, how deep it is, its program and what it holds, in KB: what
 // of its memory is present, and what it alone has committed. A process of another's is told with no counts where it may not be asked.
 // The picture of the processes lists each with its parent's number. A number is used again, so a child is one that was made after its parent.
+use int
 use llvm/str
 use os
 use win/print
@@ -60,22 +61,9 @@ fn tell(shot, root ∈ minwindef.DWORD) {
 }
 
 // the number a text is, none where it is none or no process's
-fn number(s ∈ String) (Option(0..2^32-1)) {
-    b = str.utf8(s)
-    if len(b) == 0 { 'none } else {
-        loop i = 0, n = 0 {
-            i >= len(b) -> 'some(n)
-            else -> {
-                digit = b[i] - 48
-                if digit < 0 || digit > 9 || n >= 2^32 / 10 { 'none } else { again(i + 1, n * 10 + digit) }
-            }
-        }
-    }
-}
-
 export fn main() {
     av = os.Args()
-    case if len(av) < 2 { 'some(processthreadsapi.GetCurrentProcessId()) } else { number(av[1]) } {
+    case if len(av) < 2 { 'some(processthreadsapi.GetCurrentProcessId()) } else { int.read(av[1], 0..2^32-1) } {
         'none -> ignore(print.print_str("family [ID]"))
         'some(root) -> case tlhelp32.CreateToolhelp32Snapshot(tlhelp32.TH32CS_SNAPPROCESS, 0) {
             'none -> ignore(print.print_str("no picture"))

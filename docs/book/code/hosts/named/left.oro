@@ -1,0 +1,5 @@
+use io
+use once
+use go/strings
+
+export fn main() { io.print_int(once.left(strings.NewReader("tea"))) }

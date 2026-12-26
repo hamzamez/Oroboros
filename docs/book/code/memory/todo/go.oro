@@ -1,0 +1,13 @@
+provides go todo {
+    // a list of things to do later: Go's slice of functions
+    pub set List = host "*[]func()"
+
+    // a new list, with nothing on it
+    pub fn list() (q ∈ List) ensure q ↦ _ { host expr "new([]func())" }
+
+    // put f at the end of the list: Go keeps it, and nothing is called yet
+    pub fn add(q ∈ List, f ∈ fn() () ordered) () ensure q' ↦ _ { host stmt "*${q} = append(*${q}, ${f})" }
+
+    // call each function on the list, in the order they were put there
+    pub fn do(q ∈ List) () ensure q' ↦ _ { host stmt "for _, f := range *${q} { f() }" }
+}

@@ -1,0 +1,4 @@
+// put a line first in a table of lines, and say that the line is given back
+export fn first(line ∈ Array(0..255), all ∈ Array(Array(0..255)) inout) () where len(all) > 0 ensure line' ↦ _ {
+    all[0] := line
+}

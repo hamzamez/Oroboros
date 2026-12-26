@@ -37,7 +37,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 11 | [Tuples and variants](11-data.md) | "and" and "or" of data; `case` with patterns |
 | 12 | [Records](12-records.md) | a record is a function on its labels; `with`; the zero |
 | | **III. Repetition and storage** | |
-| 13 | [`loop`](13-loop.md) | the one iteration; termination |
+| 13 | [`loop`](13-loop.md) | the one iteration; termination; a text that grows in a loop, written in place |
 | 14 | [Tables](14-tables.md) | a table is a function on `0..len-1`; an index is proven; a rule, and `alloc` |
 | 15 | [State](15-state.md) | `var`, buffers, `inout`; why a table never changes under you |
 | 16 | [Maps](16-maps.md) | a table with keys you choose, integers or text; a capacity is a promise; `remove(m, k)`, a function that is lent the map |
@@ -51,7 +51,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 22 | [State machines](22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 | | **VI. Hosts** | |
 | 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, an object the host calls, options as a record, portability computed |
-| 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a buffer handed on, and reading `↦` |
+| 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, what a host hands to your function, a function the host kept, a buffer handed on, and reading `↦` |
 | 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records, taken and answered; C's `float`; a window procedure; UTF-16 text; an export as a C function |
 | | **VII. Many at once** | |
 | 26 | [Processes](26-processes.md) | a function running on its own, messages, a death that touches no one else; `start`, `send`, `receive`, `watch`; a supervisor; a message for later, two clocks, a message from outside; a step that ends |
@@ -171,6 +171,8 @@ On 2026-12-24 (L207) Processes was added as chapter 26, the day they ran on Go, 
 On 2026-12-25 (L212) the book followed two batches of the compiler. §9.11 ends with "A narrower grid: C's `float`": `float(2, p, emin, emax)` is a format and a set, `F64` its instance at 53 and `num.F32` C's (`code/floats/`: three formats, a tenth as a float and as a double, the first whole number that is no float, a mean on three targets, and a product of two doubles whose two roundings are written); the Patriot's paragraph, told twice, is told once. §23.6 says whose a name is in a module of Go's, a capital Go's and a small letter ours, and "An object the host calls" ends with an object that answers objects of its kind, a handler of `slog`'s (`code/hosts/who.oro`, and `no-who.oro`, which names itself where it runs). §25.5 gained "A struct C answers", C's `div` and `lldiv` out of the C library of Windows, one answered in a register and one through a hidden pointer, and "C's `float`", `sqrtf`; §25.9 gained "Windows' other text: UTF-16", a function with no `A` form called through `stringapiset.wide`. §26.3 sends a number of sixty-one digits, and §26.8 waits on the one message `()`. Chapter 23 points at §26.8 for a function the host keeps that sends.
 
 On 2026-12-25 (L213) the book followed the fourth batch, which mended its findings 375 to 379. §9.11's float says which formats are refused, a quadruple and a decimal one, in the compiler's new words (`no-quad.oro`, `no-decimal.oro`); that a result declared in `num.F32` is a claim like a range (`no-third.oro`, `third.oro`); and that the negative of a float is a float with nothing to round. §17.3 shows `try a = half(n)` refused before the working form (`no-bare.oro`). §24.5 ends with "A shelf under another name": what a host hands to your function is anyone's, with a program of four lines that the compiler before the batch answered `SECON` (`code/memory/desk/`, `no-shown.oro`, `shown.oro`). §25.5's `div` and `lldiv` say `pure` again.
+
+On 2026-12-26 (L214) the book followed the fifth batch, which mended its findings 380 to 382 and wrote those mends into chapter 9 itself. §13.4 says what `s ++ "*"` in a loop costs, with Shlemiel the painter and the `strings.Builder` the compiler now writes (`many-stars.oro`); §13.10 has the second limit of a loop run while compiling, a number past 2¹⁸ bits (`long.oro`). §23.3 ends with "A short name means one path", an alias given to two paths in a fragment (`code/hosts/alias/`, `code/hosts/named/`). §24.5 gained "A window read by a rule", whose entries are rounds (`no-entries.oro`, `entries.oro`), and "A function the host kept", which may run at any call that is not pure (`code/memory/todo/`, `no-kept.oro`, `no-kept-line.oro`, `kept.oro`); §24.7 shows `x' ↦ _` on a function of one's own refused where a table of the caller's keeps x, and proven with a copy (`no-first.oro`, `first.oro`). Writing them found 383 to 388, the first a wrong answer.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1960,6 +1962,44 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 382. **The line a refused format names is the next declaration's** (2026-12-25, §9.11): `set Quad = float(2, 113,
      -16382, 16383)` on line 3 is refused at *line 5*, where the next `fn` begins; as a file's last line, at the line after
      the file's end. The chapter quotes the line as printed. (`repro/finding-382/`.) **Fixed** (2026-12-25): it is refused at the format's own line, which the chapter now quotes.
+383. **A buffer stored as an entry of a table of tables, and written after, is seen changed through the table: a wrong
+     answer** (2026-12-26, §24.7): `var all := array { array { 0 } : _ ∈ 0..1 }; var line := array { 5, 5 }; all[0] :=
+     line; line[0] := 7`, and then `all[0][0]` is 7 on Go, windows and in the browser, where the entry is the value
+     `line` had when it was stored, 5. The emitted Go is `v5[0] = v15; v15[0] = byte(7)`: one slice under two names.
+     The same through a function that stores its parameter, `fn first(line, all inout) { all[0] := line }`. `old =
+     draft; draft[2] := 99; old[2]` is refused for exactly this (§24.2, *a buffer's contents are read here as they were
+     before a store*), and a store into a table of tables is not asked. With a copy, `all[0] := alloc(array { … })`, it
+     is 5 and 7, which is what §24.7's `first.oro` runs. At 325ea254 too. (`repro/finding-383/`.)
+384. **A table read out of a table of tables and given to a function is refused with the compiler's own words**
+     (2026-12-26): `fn head(r ∈ Array(0..255)) (0..255) { … }`, `var all := array { array { 0 } : _ ∈ 0..1 }; all[0]
+     := array { 5, 5 }; head(all[0])` is *internal: a claim was asked of nobody, and whether it holds is not known (ADR
+     0294): head, line 3: the set of its parameter r ([], its range)*. Named first, `r = all[0]; head(r)`, it is
+     refused alike. Out of a table of tables that is no `var`, or with the test written in `main` in place of the
+     call, it compiles. At 325ea254 too. (`repro/finding-384/`.)
+385. **A fragment that is refused refuses every program of the folder above it** (2026-12-26, §23.3): with
+     `crate2/go.oro` beside it, whose two `use` lines give one alias to two paths, a program of three lines that names
+     only `io` is refused *b, written in crate2, is given by two `use`s on its chain …*. The compiler at 325ea254
+     refused only a program that used the module. The message names no file and no line. And where the alias is
+     never written in the fragment the older message is still the one given, *a target's `provides … twice { … }`
+     binds b to go/strings, and the module binds it to go/bytes*, to a program that uses the module and to no other:
+     one fault, two messages, two reaches. The chapter keeps its two examples in folders of their own for this.
+     (`repro/finding-385/`.)
+386. **A file and a fragment that both name a module: the file is taken, silently** (2026-12-26, §23.3): `tea.oro`
+     beside `tea/go.oro`, which provides `tea.brew`. A program `cup.oro` with `use tea` is told *module tea has no
+     member brew*, and so is `tea.oro` itself, which is the commoner way to meet it: a program named after the module
+     it was written to try. Chapter 4 says a path names one module, and a file beside a block of its name is refused;
+     this pair is not. Met twice writing this round (`later.oro`, `once.oro`). (`repro/finding-386/`.)
+387. **`round(F64, x + 1)`, x any double, is refused as an overflow** (2026-12-26, §9.11): *its term within ±(2^1024
+     - 2^970) is not proven (it is in [-1.7976931348623157e+308, +Inf])*. The largest double plus one is far inside
+     the bound, 2^1024 − 2^971 + 1, and rounds to the largest double; the interval's upper end was rounded up to the
+     next double, which is +Inf. `x + y` of two doubles may overflow and is rightly refused; a constant smaller than
+     half a unit in the last place of the largest double, 2^969, cannot. (`repro/finding-387/`; finding 381's repro
+     met it, and `named-bounded.oro` there shows 381 mended.)
+388. **A false `x' ↦ _` on a buffer the body hands on is refused in the caller's words, with `…` for the name**
+     (2026-12-26, §24.7): `export fn wrap(line ∈ Array(0..255) inout) (b ∈ bytes.Buffer) ensure line' ↦ _ {
+     held.over(line) }` is refused *wrap, line 5: the buffer `…` is used after it has already been handed on, to
+     held.over …*. The buffer is `line`, nothing uses it after, and what is false is the claim: with Go's own
+     `bytes.NewBuffer(t)` the message is the claim's, *may keep a part of it*. (`repro/finding-388/`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

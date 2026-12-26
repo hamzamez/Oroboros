@@ -341,6 +341,74 @@ func HostsUnused() int {
 And `v1 - v0` was proven to fit the word, from the claimed `(0..2^62)`. The header you wrote
 is where that fact came from.
 
+### A short name means one path
+
+A fragment has `use` lines of its own between its braces, as any module has, and they may give
+short names with `as` (chapter 4). Go makes it easy to want the same short name twice: its
+`strings` package has a `Reader`, and its `bytes` package has another.
+
+<!-- file docs/book/code/hosts/alias/twice/go.oro -->
+```oro
+provides go twice {
+    use go/strings as r
+    use go/bytes as r
+
+    // how many bytes a reader has left to give
+    pub fn left(x ∈ r.Reader) (0..2^62) { host expr "${x}.Len()" }
+}
+```
+
+<!-- file docs/book/code/hosts/alias/no-twice.oro -->
+```oro
+use io
+use twice
+use go/strings
+
+export fn main() { io.print_int(twice.left(strings.NewReader("tea"))) }
+```
+
+Which `Reader` does `left` take? Whichever `use` the compiler read last, if it were allowed
+to choose, and then moving a line would change what a declaration means:
+
+<!-- gen go docs/book/code/hosts/alias/no-twice.oro -->
+```
+oro: r, written in twice, is given by two `use`s on its chain, of go/strings and of go/bytes, so it would mean one silently: give one of them another name, `use … as …` (theories.md §3.4)
+```
+
+"On its chain" is the other half of the rule. In a host's files a module may be written
+inside another, as `Buffer`'s functions are inside `go/bytes`, and it reads the `use` lines of
+the one around it as well as its own. (A program's own `module` blocks do not: chapter 4.) So
+the two lines need not stand side by side to collide. One short name, one path:
+
+<!-- file docs/book/code/hosts/named/once/go.oro -->
+```oro
+provides go once {
+    use go/strings as r
+    use go/bytes as b
+
+    // how many bytes a reader has left to give
+    pub fn left(x ∈ r.Reader) (0..2^62) { host expr "${x}.Len()" }
+}
+```
+
+<!-- file docs/book/code/hosts/named/left.oro -->
+```oro
+use io
+use once
+use go/strings
+
+export fn main() { io.print_int(once.left(strings.NewReader("tea"))) }
+```
+
+<!-- run go docs/book/code/hosts/named/left.oro -->
+```
+3
+```
+
+(The two examples are in folders of their own, `alias` and `named`, and not beside this
+chapter's other programs. A fragment that is refused is refused for every program in the
+folder above it, whether the program names it or not.)
+
 ---
 
 ## 23.4 One name, several hosts
@@ -2470,7 +2538,10 @@ module keeps the host's path ([0025](../decisions/0025-a-module-path-is-the-host
 library's part for one target lives in its own package
 ([0184](../decisions/0184-a-fragment-is-its-packages.md),
 [0195](../decisions/0195-an-arguments-error-is-reported-at-its-call.md)), where it calls what its
-target already declares ([0221](../decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)); a host
+target already declares ([0221](../decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)); a name
+that two scopes give is refused where it is written, and a `use` is its module's and that of
+the modules inside it ([0218](../decisions/0218-a-bare-name-two-scopes-give-is-refused-where-it-is-written.md),
+[names-2026-12-25](../../gauntlet/results/names-2026-12-25.md)); a host
 that fails by throwing ([0222](../decisions/0222-a-throwing-method-is-a-kleisli-arrow-and-its-run-is-the-targets.md)); a function the host
 calls during the call, and its promises
 ([0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md),

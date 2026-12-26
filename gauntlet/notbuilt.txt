@@ -185,3 +185,22 @@ A block given to a definition after its arguments (formers-research).
 refused: "after a statement"
 fn twice(g) { g(1) + g(2) }
 export fn f(n ∈ 0..9) (Int) { twice() { x -> x + n } }
+
+## payload-of-a-table-of-options go
+What an `'some` in a table holds, known by its stores alone: a place of `'none` holds 0, and is read as if it said it of the others (servers-2026-12-26, finding 6).
+refused: "parameter n is in 1..10, which is not proven"
+fn g(n ∈ 1..10) (Int) { n * 2 }
+export fn f(k ∈ 0..1) (Int) {
+    var q := array { 'none : _ ∈ 0..15 }
+    loop i = 0 { i == 5 -> (); else -> { q[i + 1 + k] := 'some(i + 1); again(i + 1) } }
+    loop i = 0, t = 0 { i == 16 -> t; else -> again(i + 1, t + (case q[i] { 'some(n) -> g(n); 'none -> 0 })) }
+}
+
+## pair-in-a-message-beside-an-address go
+A pair as what a message of several parts holds (servers-2026-12-26, finding 9).
+refused: "what its process takes is a set"
+use io
+set Reply(A) = 'is(A) ∪ 'late
+set To(Q, A) = 'ask(Q, Address(Reply(A))) ∪ 'stop
+fn serve() () receive To((String, 0..9), Int) { receive { 'ask(q, from) -> { (s, n) = q; send(from, 'is(len(s) + n)) }; 'stop -> () } }
+export fn main() () receive Reply(Int) { c = start(serve()); send(c, 'ask(("abc", 4), self)); receive { 'is(n) -> ignore(io.print_int(n)); 'late -> () } }

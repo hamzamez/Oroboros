@@ -42,8 +42,8 @@ func TestAGuardOfALengthIsOfEachReadOfIt(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantComputedAgainApart = true
-	defer func() { ir.PlantComputedAgainApart = false }()
+	ir.PlantComputedAgainApart, ir.PlantSizeUnasked = true, true // a size is asked of the prover too
+	defer func() { ir.PlantComputedAgainApart, ir.PlantSizeUnasked = false, false }()
 	for _, p := range yes {
 		if err := guardAsk(t, p[0], p[1]); err == nil {
 			t.Errorf("planted, and %s { %s } is accepted still", p[0], p[1])

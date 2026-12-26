@@ -268,7 +268,7 @@ func TestABrokenContainerIsRefused(t *testing.T) {
 	}
 	for _, c := range []struct{ what, module, of, to, why string }{
 		{"the greater child", "heap", "c(h[a + 1], h[a]) < 0 { a + 1 } else { a }", "c(h[a + 1], h[a]) < 0 { a } else { a + 1 }", "child"},
-		{"the last lost at a pop", "heap", "    swap(h, 0, n - 1, n)\n", "", "pop"},
+		{"the last lost at a pop", "heap", "    swap(h, 0, size - 1, size)\n", "", "pop"},
 		{"the ring's end not gone round", "ring", "if head + k < cap {", "if head + k <= cap {", "next/ring"},
 		{"the node after, one too few", "fenwick", "again(j + (j - (j & (j - 1))))", "again(j + 1)", "invariant"},
 		{"what is put, put after", "fenwick", "        j > 0 -> {\n", "        j > 1 -> {\n", "upto"},
@@ -301,8 +301,8 @@ func TestAContainerAsksWhatItNeeds(t *testing.T) {
 	for _, c := range []struct{ what, module, of, to, why string }{
 		{"a put into a queue that may be full", "ring", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "n < len(items)"},
 		{"a take from a queue that may be empty", "ring", "i < 200 && q.size() > 0 ->", "i < 200 ->", ""},
-		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "n < len(h)"},
-		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "push requires x <"},
+		{"a push into a heap that may be full", "heap", "i < 200 && q.size() < 9 ->", "i < 200 && i % 2 == 0 ->", "size < len(h)"},
+		{"a number the heap was not made for", "heap", "i * 7 % 100", "i * 7", "x < 100, which does not follow"},
 		{"an order that is none", "heap", "fn(x, y) { x - y }", "fn(x, y) { x + y }", "next/heap"},
 		{"an op whose order matters", "fenwick", "(x + y) mod 2^20", "if x == 0 { y } else { x }", "m.op(b, a)"},
 		{"an op grouping matters to", "fenwick", "(x + y) mod 2^20", "(x * y + 1) mod 2^20", "m.op"},

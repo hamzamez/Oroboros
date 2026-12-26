@@ -126,7 +126,10 @@ func WrittenExpr(src string, names []string) (f *Term, over []int, err error) {
 		}
 	}
 	for n := range in {
-		if !LanguageSignature[n] && !strings.HasPrefix(n, "#") {
+		if formWords[n] && n != "again" { // the forms that a program's load expands, which has gone by
+			return nil, nil, fmt.Errorf("a `%s` cannot stand in a notation's text: name what it answers before the block, and write the name", n)
+		}
+		if !LanguageSignature[n] && !strings.HasPrefix(n, "#") && n != "again" { // the reader keeps `again` in a loop's tail
 			return nil, nil, fmt.Errorf("%s is no name in scope here", ShowName(n))
 		}
 	}

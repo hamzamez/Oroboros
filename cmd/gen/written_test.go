@@ -18,6 +18,8 @@ pub notation sum(w ∈ String) with value {
     n = loop i = 0 { i >= len(b) || b[i] == 124 -> i; else -> again(i + 1) }
     record { b : array { b[i] : i ∈ 0..n }, n : n }
 }
+pub notation whole(w ∈ String) with all { len(utf8_encode(w)) }
+fn all(n, of) { of(0, n) }
 fn value(t, of) {
     f = loop i = 0, a = 0, f = fn() { 0 } {
         i > t.n -> f
@@ -44,6 +46,9 @@ fn value(t, of) {
 		{"sum { int.abs(a - 5) |}", "(v0 - 5)"},                       // another module's function
 		{"q.own(1)", "return 50"},                                     // a block in a module reads that module's names, hidden or not
 		{"sum { if a < f { a } else { f } |}", "if (v0 < v1)"},
+		{"s.whole { loop i = 0 { i >= a -> i; else -> again(i + 1) } }", "for ; ; "},
+		{"s.whole { again(a) }", "!`again`"},
+		{"s.whole { case int.abs(a) { 'some(v) -> v; 'none -> 0 } }", "!a `case` cannot stand in a notation's text"},
 		{"sum { nobody; a |}", "!nobody is not bound"},
 		{"sum { a; f f |}", "!`f f |`: \"f\" after an expression"},
 		{"sum { a | g }", "return v0"}, // the function's own name, and no call of it

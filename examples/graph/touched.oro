@@ -1,0 +1,47 @@
+// touched: ONE FILE CHANGES; WHAT IS BUILT AGAIN, AND WHY.
+//
+// A file is built again when one it needs is. So what a change touches is what can be reached from it along `is needed by`, however the
+// needs go round, and why is the shortest chain from the one to the other. `traced` finds both in one walk of the graph (next/reach): the
+// files touched, the nearest first, and for each the need by which it was first come to. That the chain printed is one, need after need from
+// the file that changed, is not hoped: `way` promises it. Nothing here is n files times n files: the walk looks at each need once.
+//
+// Fifty thousand files, made here by a generator, so every target prints the same.
+use io
+use next/reach
+
+FILES = 50000
+NEEDS = 3           // the most a file needs
+
+fn next(s) { s * 48271 mod (2^31 - 1) }
+
+// The needs, by the file needed: from[e] is needed by to[e], and `from` goes up. A file is needed by up to three of the thousand after it, and one
+// need in a hundred is of any file at all, so there are rings.
+fn needs() {
+    var from := array { 0 : _ ∈ 0..NEEDS * FILES - 1 }
+    var to := array { 0 : _ ∈ 0..NEEDS * FILES - 1 }
+    m = loop f = 0, k = 0, m = 0, s = 7
+        invariant 0 <= f && f <= FILES && 0 <= k && k < NEEDS && 0 <= m && m <= NEEDS * f + k && (f == FILES ⇒ k == 0) && len(from) == NEEDS * FILES && len(to) == NEEDS * FILES &&
+            (∀ i ∈ 0..m - 1 : from[i] <= f && from[i] < FILES && to[i] < FILES) && (∀ i ∈ 0..m - 1 : ∀ j ∈ 0..m - 1 : i <= j ⇒ from[i] <= from[j])
+    {
+        f >= FILES -> m
+        else -> {
+            r = next(s)
+            to_f = if r / 8 % 100 == 0 { r % FILES } else { (f + 1 + r / 8 % 1000) % FILES }
+            (f2, k2) = if k + 1 == NEEDS { (f + 1, 0) } else { (f, k + 1) }
+            if r / 1024 % 3 > 0 { from[m] := f; to[m] := to_f; again(f2, k2, m + 1, r) } else { again(f2, k2, m, r) }
+        }
+    }
+    (alloc(from[0:m]), alloc(to[0:m]))
+}
+
+export fn main() {
+    (from, to) = needs()
+    changed = 1000
+    (count, order, place, via, back) = reach.traced(from, to, FILES, changed)
+    ignore(io.print_line(decimal(len(from)) ++ " needs among " ++ decimal(FILES) ++ " files"))
+    ignore(io.print_line("file " ++ decimal(changed) ++ " changed: " ++ decimal(count) ++ " are built again"))
+    last = order[count - 1]
+    w = reach.way(from, to, order, via, back, place[last])
+    ignore(io.print_line("one of the farthest is " ++ decimal(last) ++ ", " ++ decimal(len(w)) ++ " needs away:"))
+    io.print_line(loop i = 0, s = decimal(changed) invariant 0 <= i { i >= len(w) -> s; else -> again(i + 1, s ++ " " ++ decimal(to[w[i]])) })
+}

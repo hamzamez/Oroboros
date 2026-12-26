@@ -1,0 +1,313 @@
+// rules: WHAT FOLLOWS FROM WHAT IS KNOWN, by rules written as one says them.
+//
+//   use next/rules (rules)
+//   access = rules {
+//       inside(who, g) if member(who, g)
+//       inside(who, h) if member(who, g), inside(g, h)          // as far as groups go, and round, if they do
+//   }
+//   given = rules.told(rules.nothing, rules.called(access, "member"), member)
+//   case rules.follow(access, given, room) { 'some(all) -> rules.rows(all, rules.called(access, "inside")); 'none -> … }
+//
+// WHAT IT IS. A rule says that one thing holds if others do, for whatever names stand in it. The answer is the least set of facts that has the
+// given ones and of which every rule is true: all that follows, and nothing else. There is one, and it is come to, since rules make no names:
+// facts are of the names given, which are so many. This is Datalog (van Emden and Kowalski 1976) with relations of one or two names.
+//
+// A RULE IS OF THREE NAMES AT MOST, each of what it asks tied to the others by a name, and what it makes is of names it asks for. So a rule is a
+// new fact and at most two looked up, and nothing is made of all names at all. A rule that would need more is two rules, and the notation
+// says so where the program is compiled, with line and column. There is no `not`: `minus` between two answers says it, and which of the two
+// is asked first stands in the program (examples/access/who.oro). A name in a rule is any name; one certain name is a relation of one row.
+//
+// HOW IT IS DONE. Each fact is taken up once, in the order they are found, and with it everything it makes with those before it (semi-naive
+// evaluation, a fact at a time; Bancilhon 1986). The rules are read while the program is compiled, into a line for each rule and each thing
+// it asks, the new fact being that one; what is run is one loop over those lines, whatever the rules.
+//
+// WHAT IS PROVEN is that it stays in its tables. That it says all that follows and no more is tried, on random facts, against every name in every
+// place (cmd/build/nextrelate_test.go). It is a program's answer and no proof: no claim of the logic rests on it.
+use next/relation as rel
+use result
+
+WORDS = 32          // how many relations, and
+ASKS = 8            // how many things one rule may ask
+
+fn letter(c) { c >= 97 && c <= 122 || c >= 65 && c <= 90 || c == 95 || c >= 48 && c <= 57 }
+fn blank(c) { c == 32 || c == 10 || c == 9 || c == 13 }
+
+// the end of the word that begins at i
+fn ends(src, i) { loop j = i { j < len(src) && letter(src[j]) -> again(j + 1); else -> j } }
+
+// which of the n words at (st, ln) is src[o..e - 1]; n where none is
+fn among(src, st, ln, n, o, e) {
+    loop i = 0 {
+        i >= n -> n
+        ln[i] == e - o && (loop q = 0 { q >= e - o -> true; src[st[i] + q] != src[o + q] -> false; else -> again(q + 1) }) -> i
+        else -> again(i + 1)
+    }
+}
+
+// THE NOTATION. Reading it is a machine that looks for one thing at a time; what it answers is where the text is wrong
+// and why, or the rules made into tables, one line for each rule and each thing it asks (`follow` reads them).
+pub notation rules(w ∈ String) {
+    src = utf8_encode(w)
+    A = loop i = 0, n = 1 { i >= len(src) -> n; else -> again(i + 1, if src[i] == 40 { n + 1 } else { n }) }
+    // an atom, `member(x, g)`, is three numbers, its relation and its two names; `head` says which atom each rule begins with
+    var code := array { 0 : _ ∈ 0..3 * A - 1 }
+    var pos := array { 0 : _ ∈ 0..3 * A - 1 }       // where each stands in the text
+    var head := array { 0 : _ ∈ 0..A }
+    var ps := array { 0 : _ ∈ 0..A }                // the relations: where the name is first, how long, how many names it is of
+    var pl := array { 0 : _ ∈ 0..A }
+    var pn := array { 0 : _ ∈ 0..A }
+    var vs := array { 0 : _ ∈ 0..4 }                // this rule's names
+    var vl := array { 0 : _ ∈ 0..4 }
+    var np := 0
+    var nr := 0
+    var nv := 0
+    var na := 0         // how many atoms are read, this one with them
+    var m := 0          // how many atoms this rule has with it
+    var k := 0          // how many of its names are read
+    // want: 0 a rule, 1 `(`, 2 a name, 3 `,` or `)`, 4 `if`, 5 an atom, 6 `,` or a rule
+    (bad, why) = loop i = 0, want = 0 {
+        i >= len(src) -> if want == 0 { (0, "there is no rule") } else if want == 6 { (0 - 1, "") } else { (len(src), "the rules end in the middle of one") }
+        blank(src[i]) -> again(i + 1, want)
+        src[i] == 47 && i + 1 < len(src) && src[i + 1] == 47 -> again(loop j = i { j < len(src) && src[j] != 10 -> again(j + 1); else -> j }, want)
+        want == 1 -> if src[i] == 40 { again(i + 1, 2) } else { (i, "a relation's names stand in parentheses, `member(x, g)`") }
+        want == 3 && src[i] == 44 -> if k == 2 { (i, "a relation is of one name or of two") } else { again(i + 1, 2) }
+        want == 3 && src[i] == 41 -> {
+            p = code[3 * na - 3]
+            if pn[p] == 0 { pn[p] := k } else { () }
+            if pn[p] != k { (pos[3 * na - 3], "this relation had another number of names where it was first written") } else {
+                if k == 1 { code[3 * na - 1] := code[3 * na - 2]; pos[3 * na - 1] := pos[3 * na - 2] } else { () }
+                again(i + 1, if m == 0 { 4 } else { 6 })
+            }
+        }
+        want == 3 -> (i, "a `,` or a `)` stands after a name")
+        want == 6 && src[i] == 44 -> again(i + 1, 5)
+        !letter(src[i]) || src[i] >= 48 && src[i] <= 57 -> (i, "a name begins with a letter")
+        else -> {
+            e = ends(src, i)
+            if want == 4 {
+                if e == i + 2 && src[i] == 105 && src[i + 1] == 102 { again(e, 5) } else { (i, "`if` stands after what a rule makes") }
+            } else if want == 2 {
+                v = among(src, vs, vl, nv, i, e)
+                if v == 3 { (i, "a rule is of three names at most: make a part of it a rule of its own") } else {
+                    if v == nv { vs[nv] := i; vl[nv] := e - i; nv := nv + 1 } else { () }
+                    code[3 * na - 2 + k] := v
+                    pos[3 * na - 2 + k] := i
+                    k := k + 1
+                    again(e, 3)
+                }
+            } else {
+                if want == 6 { nr := nr + 1 } else { () }
+                if want == 5 { m := m + 1 } else { nv := 0; m := 0 }
+                q = among(src, ps, pl, np, i, e)
+                if na == A { (i, "a relation's names stand in parentheses, `member(x, g)`") } else if m > ASKS { (i, "a rule asks 8 things at most") } else if q == WORDS { (i, "there are 32 relations at most") } else {
+                    if q == np { ps[np] := i; pl[np] := e - i; np := np + 1 } else { () }
+                    if m == 0 { head[nr] := na } else { () }
+                    code[3 * na] := q
+                    pos[3 * na] := i
+                    na := na + 1
+                    k := 0
+                    again(e, 1)
+                }
+            }
+        }
+    }
+    n = nr + 1
+    if bad >= 0 { result.'err((bad, why)) } else {
+        // THE LINES. A new fact is of the thing asked in place k: its names are 0 and 1, or 0 alone. The others are taken
+        // one that has a name known and one not, which is looked up, and those with both known, which are asked at the end.
+        var one := array { 0 : _ ∈ 0..na - 1 }       // 1 where the fact's two names must be one
+        var l1 := array { 0 : _ ∈ 0..na - 1 }        // what is looked up for name 1, 0 nothing: 1 + 2 * relation + side
+        var l2 := array { 0 : _ ∈ 0..na - 1 }        // and for name 2, by name k2
+        var k2 := array { 0 : _ ∈ 0..na - 1 }
+        var hp := array { 0 : _ ∈ 0..na - 1 }        // what is made
+        var ha := array { 0 : _ ∈ 0..na - 1 }
+        var hb := array { 0 : _ ∈ 0..na - 1 }
+        var cs := array { 0 : _ ∈ 0..na }            // the things asked at the end: from cs[line] to cs[line + 1]
+        var cp := array { 0 : _ ∈ 0..ASKS * na - 1 }
+        var ca := array { 0 : _ ∈ 0..ASKS * na - 1 }
+        var cb := array { 0 : _ ∈ 0..ASKS * na - 1 }
+        var at := array { 0 : _ ∈ 0..np }        // the lines of a new fact of relation p: from at[p] to at[p + 1]
+        head[n] := na
+        var nl := 0
+        var nc := 0
+        far = loop p = 0, r = 0, a = 0 {
+            p == np -> 0 - 1
+            r == n -> { at[p + 1] := nl; again(p + 1, 0, 0) }
+            head[r] + 1 + a == head[r + 1] -> again(p, r + 1, 0)
+            code[3 * (head[r] + 1 + a)] != p -> again(p, r, a + 1)
+            else -> {
+                h = head[r]
+                many = head[r + 1] - h - 1
+                ask = fn(i, x) { code[3 * (h + 1 + i) + x] }
+                l = nl
+                var name := array { 9 : _ ∈ 0..2 }      // each of the rule's names, as the line numbers them
+                var left := array { if i < many && i != a { 1 } else { 0 } : i ∈ 0..ASKS - 1 }
+                name[ask(a, 1)] := 0
+                if ask(a, 1) == ask(a, 2) { one[l] := 1 } else { name[ask(a, 2)] := 1 }
+                far = loop i = 0, known = (if ask(a, 1) == ask(a, 2) { 1 } else { 2 }), missed = 0 - 1 {
+                    i == many -> missed
+                    left[i] == 0 -> again(i + 1, known, missed)
+                    else -> {
+                        x = name[ask(i, 1)]
+                        y = name[ask(i, 2)]
+                        if x == 9 && y == 9 { again(i + 1, known, pos[3 * (h + 1 + i)]) } else if x < 9 && y < 9 {
+                            cp[nc] := ask(i, 0)
+                            ca[nc] := x
+                            cb[nc] := y
+                            nc := nc + 1
+                            left[i] := 0
+                            again(i + 1, known, missed)
+                        } else {
+                            find = 1 + 2 * ask(i, 0) + (if x < 9 { 0 } else { 1 })
+                            if known == 1 { l1[l] := find } else { l2[l] := find; k2[l] := if x < 9 { x } else { y } }
+                            if x < 9 { name[ask(i, 2)] := known } else { name[ask(i, 1)] := known }
+                            left[i] := 0
+                            again(0, known + 1, 0 - 1)
+                        }
+                    }
+                }
+                free = if far >= 0 { 2 * far } else if name[code[3 * h + 1]] == 9 { 2 * pos[3 * h + 1] + 1 } else if name[code[3 * h + 2]] == 9 { 2 * pos[3 * h + 2] + 1 } else { 0 - 1 }
+                if free >= 0 { free } else {
+                    hp[l] := code[3 * h]
+                    ha[l] := name[code[3 * h + 1]]
+                    hb[l] := name[code[3 * h + 2]]
+                    nl := l + 1
+                    cs[nl] := nc
+                    again(p, r, a + 1)
+                }
+            }
+        }
+        if far >= 0 { result.'err((far / 2, if far % 2 == 0 { "nothing the rule asks ties this to its other names" } else { "nothing after `if` says what this is" })) } else {
+            table = fn(t, n) { array { t[i] : i ∈ 0..n - 1 } }
+            result.'ok(record {
+                np : np, src : src, ps : table(ps, np), pl : table(pl, np), at : table(at, np + 1),
+                one : table(one, nl), l1 : table(l1, nl), l2 : table(l2, nl), k2 : table(k2, nl), hp : table(hp, nl), ha : table(ha, nl), hb : table(hb, nl),
+                cs : table(cs, nl + 1), cp : table(cp, nc + 1), ca : table(ca, nc + 1), cb : table(cb, nc + 1) })
+        }
+    }
+}
+
+// The number of a relation the rules name; a name they do not have is refused where the program is compiled.
+pub fn called(r, name) {
+    b = utf8_encode(name)
+    loop i = 0 {
+        i >= r.np -> 0 - 1
+        r.pl[i] == len(b) && (loop q = 0 { q >= len(b) -> true; r.src[r.ps[i] + q] != b[q] -> false; else -> again(q + 1) }) -> i
+        else -> again(i + 1)
+    }
+}
+
+pub set Fact = 0..2^51-1
+
+// (a, b) as a fact of relation p; and what is given, with a relation's rows told as facts of p after it.
+pub fn fact(p ∈ 0..31, a ∈ rel.Name, b ∈ rel.Name) (f ∈ Fact) ensure f == (p * 2^23 + a) * 2^23 + b { (p * 2^23 + a) * 2^23 + b }
+pub nothing = array { 0 : _ ∈ 0..-1 }
+pub fn told(given ∈ Array(Fact), p ∈ 0..31, r ∈ Array(rel.Row)) (t ∈ Array(Fact)) ensure len(t) == len(given) + len(r)
+{ alloc(array { if i < len(given) { given[i] } else { fact(p, rel.first(r[i - len(given)]), rel.second(r[i - len(given)])) } : i ∈ 0..len(given) + len(r) - 1 }) }
+
+// the facts of relation p among these, as its rows
+pub fn rows(all ∈ Array(Fact), p ∈ 0..31) (rel.Relation)
+    where len(all) <= 2^26
+{
+    var b := array { 0 : _ ∈ 0..len(all) - 1 }
+    n = loop i = 0, k = 0
+        invariant 0 <= k && k <= i && i <= len(all) && len(b) == len(all)
+    {
+        i >= len(all) -> k
+        all[i] / 2^46 == p -> { b[k] := rel.row(all[i] / 2^23 % 2^23, all[i] % 2^23); again(i + 1, k + 1) }
+        else -> again(i + 1, k)
+    }
+    rel.of(alloc(b[0:n]))
+}
+
+// EVERYTHING THAT FOLLOWS from the given facts, themselves among it, each once and in the order found; none where it is more than `room`.
+// A fact of a relation the rules do not name says nothing to them, and is left out.
+pub fn follow(r, given ∈ Array(Fact), room ∈ 0..2^26) {
+    S = 2 * r.np
+    // the names are below n
+    n = loop i = 0, n = 1 invariant 0 <= i && 1 <= n && (∀ k ∈ 0..i - 1 : k < len(given) ⇒ given[k] / 2^23 % 2^23 < n && given[k] % 2^23 < n) {
+        i >= len(given) -> n
+        else -> {
+            a = given[i] / 2^23 % 2^23
+            b = given[i] % 2^23
+            m = if a >= n { a + 1 } else { n }
+            again(i + 1, if b >= m { b + 1 } else { m })
+        }
+    }
+    var seen := map(room)
+    var fp := array { 0 : _ ∈ 0..room - 1 }             // the facts, as they came
+    // fact i's two names, and for each the fact before it of its relation that has that name on that side:
+    // 1 + 2 * that fact + side, 0 where there is none; `newest` is where each name's begin
+    var name := array { 0 : _ ∈ 0..2 * room - 1 }
+    var older := array { 0 : _ ∈ 0..2 * room - 1 }
+    var newest := array { 0 : _ ∈ 0..S * n - 1 }
+    var c := 0
+    var full := false
+    ok = fn() { 0 <= c && c <= room && len(fp) == room && len(name) == 2 * room && len(older) == 2 * room && len(newest) == S * n &&
+        (∀ i ∈ 0..room - 1 : 0 <= fp[i] && fp[i] < r.np) &&
+        (∀ i ∈ 0..2 * room - 1 : 0 <= name[i] && name[i] < n) && (∀ i ∈ 0..2 * room - 1 : 0 <= older[i] && older[i] <= i) &&
+        (∀ x ∈ 0..S * n - 1 : 0 <= newest[x] && newest[x] <= 2 * c) }
+    // THE KEY OF A FACT is a number of its own with its last bits stirred, b's by an odd number and the rest's added, both
+    // undone by who knows the rest: Windows' map takes a key's last bits for its
+    // place, and there every (a, b) of one b met: 90,000 pairs of 300 names took a thousand times as long.
+    key = fn(p, a, b) { h = p * 2^23 + a; h * 2^23 + (h * 5184303 + b * 3474677) % 2^23 }
+    has = fn(p, a, b) { case seen[key(p, a, b)] { 'some(_) -> true; 'none -> false } }
+    put = fn(p, a, b) {
+        if has(p, a, b) { () } else if c < room && len(seen) < room {
+            seen[key(p, a, b)] := 1
+            fp[c] := p
+            name[2 * c] := a
+            name[2 * c + 1] := b
+            older[2 * c] := newest[S * a + 2 * p]
+            older[2 * c + 1] := newest[S * b + 2 * p + 1]
+            newest[S * a + 2 * p] := 2 * c + 1
+            newest[S * b + 2 * p + 1] := 2 * c + 2
+            c := c + 1
+        } else { full := true }
+    }
+    loop i = 0 invariant ok() && 0 <= i {
+        i >= len(given) -> ()
+        else -> { p = given[i] / 2^46; if p < r.np { put(p, given[i] / 2^23 % 2^23, given[i] % 2^23) } else { () }; again(i + 1) }
+    }
+    loop t = 0 invariant ok() && 0 <= t && t <= c {
+        t >= c || full -> ()
+        else -> {
+            a = name[2 * t]
+            b = name[2 * t + 1]
+            p = fp[t]
+            stop = r.at[p + 1]
+            loop l = r.at[p] invariant ok() && 0 <= l && t < c {
+                l >= stop -> ()
+                r.one[l] == 1 && a != b -> again(l + 1)
+                else -> {
+                    // name 1 is each that is looked up, or b, once
+                    loop q = (if r.l1[l] == 0 { ONCE } else { newest[S * a + r.l1[l] - 1] }) invariant ok() && t < c && 0 <= q && (q == ONCE || q <= 2 * c) {
+                        q == 0 -> ()
+                        else -> {
+                            x = if q == ONCE { b } else { name[q - 1 + 1 - 2 * ((q - 1) % 2)] }
+                            next = if q == ONCE { 0 } else { older[q - 1] }
+                            loop u = (if r.l2[l] == 0 { ONCE } else { newest[S * (if r.k2[l] == 0 { a } else { x }) + r.l2[l] - 1] })
+                                invariant ok() && t < c && 0 <= u && (u == ONCE || u <= 2 * c) && 0 <= x && x < n && 0 <= next && next <= 2 * c {
+                                u == 0 -> ()
+                                else -> {
+                                    y = if u == ONCE { 0 } else { name[u - 1 + 1 - 2 * ((u - 1) % 2)] }
+                                    rest = if u == ONCE { 0 } else { older[u - 1] }
+                                    of = fn(i) { if i == 0 { a } else if i == 1 { x } else { y } }
+                                    e = r.cs[l + 1]
+                                    if loop j = r.cs[l] { j >= e -> true; has(r.cp[j], of(r.ca[j]), of(r.cb[j])) -> again(j + 1); else -> false }
+                                    { put(r.hp[l], of(r.ha[l]), of(r.hb[l])) } else { () }
+                                    again(rest)
+                                }
+                            }
+                            again(next)
+                        }
+                    }
+                    again(l + 1)
+                }
+            }
+            again(t + 1)
+        }
+    }
+    if full { 'none } else { 'some(array { fact(fp[i], name[2 * i], name[2 * i + 1]) : i ∈ 0..c - 1 }) }
+}
+ONCE = 2^30

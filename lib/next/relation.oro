@@ -1,0 +1,234 @@
+// relation: WHO IS TIED TO WHOM, a table of pairs of names, each once and in order.
+//
+//   use next/relation as rel
+//   member = rel.of(array { rel.row(ann, editors), rel.row(editors, staff) })
+//   rel.has(member, rel.row(ann, editors))                      rel.union(r, s)  rel.minus(r, s)  rel.common(r, s)
+//   rel.compose(member, member)                                 'some of (a, c) for each (a, b) and (b, c): ann in staff
+//   rel.turned(member)                                          (staff, editors), (editors, ann)
+//
+// WHAT IT IS. A set of pairs. A name is a number below 2^23 and a pair one number, first · 2^23 + second, so a relation is a table of numbers
+// that only goes up, and two that hold the same pairs are the same table. What begins with one name stands together. A set of names is the
+// relation of each with itself: composed with r it leaves of r what begins with one of them.
+//
+// WHAT IS PROVEN. Of `of`, `union`, `minus`, `common` and `select`, everything there is to say: the result is a relation, and which rows it has, for
+// every number x. The three of two relations are one walk of both side by side, given whether to keep a row by where it is. Of `turned`, `join`
+// and `compose` it is proven that the result is a relation; which rows it has is tried on random ones (cmd/build/nextrelate_test.go).
+//
+// WHAT IT COSTS. The walks look at each row once, `has` at log n of them, `of` and `turned` sort. A join looks up each row of r in s and sorts
+// what it makes. What follows by going round and round, a group's groups' groups, is next/rules'.
+use sort
+
+pub set Name = 0..2^23-1
+pub set Row = 0..2^46-1
+
+// rows in order, none twice
+pub set Relation = set { r ∈ Array(0..2^46-1) : len(r) <= 2^46 && (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i < j ⇒ r[i] < r[j]) }
+
+// that a table is one, for the invariant of a loop whose rounds make relations
+pub fn ordered(r) { len(r) <= 2^46 && (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i < j ⇒ r[i] < r[j]) }
+
+// a row, and its two names
+pub fn row(a ∈ Name, b ∈ Name) (r ∈ Row) ensure r == a * 2^23 + b { a * 2^23 + b }
+pub fn first(r ∈ Row) (a ∈ Name) { r / 2^23 }
+pub fn second(r ∈ Row) (b ∈ Name) { r % 2^23 }
+
+// a relation is no longer than there are rows, its i-th being i at least
+fn few(r ∈ Array(0..2^46-1), n ∈ Nat) () where n <= len(r) && (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i < j ⇒ r[i] < r[j]) ensure n > 0 ⇒ r[n - 1] >= n - 1 { if n > 0 { assert few(r, n - 1) } }
+
+// 1 where x is among the first n of t, else 0
+pub fn among(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else if t[n - 1] == x { 1 } else { among(t, n - 1, x) } }
+
+// what no place holds is not among them
+pub fn absent(t ∈ Array(Int), n ∈ Nat, x ∈ Int) () where n <= len(t) && (∀ k ∈ 0..n - 1 : t[k] != x) ensure among(t, n, x) == 0
+{ if n > 0 { assert absent(t, n - 1, x) } }
+
+// two tables alike below n have the same among them
+pub fn alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) () where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
+    ensure ∀ x ∈ Int : among(a, n, x) == among(b, n, x)
+{ if n > 0 { assert alike(a, b, n - 1) } }
+
+// what is among them is what is counted there at least once
+pub fn counted(t ∈ Array(Int), n ∈ Nat) () ensure ∀ x ∈ Int : sort.count(t, n, x) >= 0 && (among(t, n, x) == 1 ⇔ sort.count(t, n, x) > 0)
+{ if n > 0 { assert counted(t, n - 1) } }
+
+// The rows of a table in any order, some perhaps twice.
+pub fn of(t ∈ Array(Row)) (r ∈ Relation)
+    where len(t) <= 2^46
+    ensure len(r) <= len(t) && (∀ x ∈ Int : among(r, len(r), x) == 1 ⇔ among(t, len(t), x) == 1)
+{
+    a = sort.by(t, fn(x, y) { x - y })
+    var b := array { 0 : _ ∈ 0..len(t) - 1 }
+    n = loop i = 0, k = 0
+        invariant 0 <= k && k <= i && i <= len(t) && len(b) == len(t) && (i > 0 ⇒ k > 0 && b[k - 1] == a[i - 1]) && (∀ p ∈ 0..k - 1 : ∀ q ∈ 0..k - 1 : p < q ⇒ b[p] < b[q]) &&
+            (∀ x ∈ Int : among(b, k, x) == 1 ⇔ among(a, i, x) == 1)
+    {
+        i >= len(t) -> k
+        k > 0 && b[k - 1] == a[i] -> again(i + 1, k)
+        else -> { b[k] := a[i]; again(i + 1, k + 1) }
+    }
+    u = alloc(b[0:n])
+    assert alike(u, b, n)
+    assert counted(a, len(t))
+    assert counted(t, len(t))
+    u
+}
+
+// where the first row stands that is x or after it
+pub fn place(r ∈ Relation, x ∈ Int) (i ∈ Int)
+    ensure 0 <= i && i <= len(r) && (∀ k ∈ 0..i - 1 : r[k] < x) && (∀ k ∈ i..len(r) - 1 : x <= r[k])
+{
+    loop lo = 0, hi = len(r)
+        invariant 0 <= lo && lo <= hi && hi <= len(r) && (∀ k ∈ 0..lo - 1 : r[k] < x) && (∀ k ∈ hi..len(r) - 1 : x <= r[k])
+    {
+        lo == hi -> lo
+        else -> { mid = lo + (hi - lo) / 2; if r[mid] < x { again(mid + 1, hi) } else { again(lo, mid) } }
+    }
+}
+
+pub fn has(r ∈ Relation, x ∈ Row) (b ∈ Bool)
+    ensure (b ⇒ x ∈ elems(r)) && (!b ⇒ (∀ i ∈ 0..len(r) - 1 : r[i] != x))
+{ i = place(r, x); i < len(r) && r[i] == x }
+
+// Two relations read side by side, and a row kept by where it stands, keep(is it in r, is it in s).
+fn beside(r ∈ Relation, s ∈ Relation, keep ∈ fn(a ∈ Bool, b ∈ Bool) (Bool) pure) (t ∈ Relation)
+    where !keep(false, false)
+    ensure len(t) <= len(r) + len(s) && (∀ x ∈ Int : among(t, len(t), x) == 1 ⇔ keep(among(r, len(r), x) == 1, among(s, len(s), x) == 1))
+{
+    // never so, by what a relation is: said to the machine's numbers, which are chosen without reading a loop's invariant
+    if len(r) > 2^46 || len(s) > 2^46 { abandon("a relation has more rows than there are") } else {
+        var b := array { 0 : _ ∈ 0..len(r) + len(s) - 1 }
+        n = loop i = 0, j = 0, k = 0
+            invariant 0 <= i && i <= len(r) && 0 <= j && j <= len(s) && 0 <= k && k <= i + j && len(b) == len(r) + len(s) &&
+                (∀ p ∈ 0..k - 1 : ∀ q ∈ i..len(r) - 1 : b[p] < r[q]) && (∀ p ∈ 0..k - 1 : ∀ q ∈ j..len(s) - 1 : b[p] < s[q]) &&
+                (∀ p ∈ 0..i - 1 : ∀ q ∈ j..len(s) - 1 : r[p] < s[q]) && (∀ p ∈ 0..j - 1 : ∀ q ∈ i..len(r) - 1 : s[p] < r[q]) &&
+                (∀ p ∈ 0..k - 1 : ∀ q ∈ 0..k - 1 : p < q ⇒ b[p] < b[q]) &&
+                (∀ x ∈ Int : among(b, k, x) == 1 ⇔ keep(among(r, i, x) == 1, among(s, j, x) == 1))
+        {
+            i < len(r) && (j >= len(s) || r[i] < s[j]) -> {
+                assert absent(s, j, r[i])
+                assert absent(r, i, r[i])
+                if keep(true, false) { b[k] := r[i]; again(i + 1, j, k + 1) } else { again(i + 1, j, k) }
+            }
+            j < len(s) && (i >= len(r) || s[j] < r[i]) -> {
+                assert absent(r, i, s[j])
+                assert absent(s, j, s[j])
+                if keep(false, true) { b[k] := s[j]; again(i, j + 1, k + 1) } else { again(i, j + 1, k) }
+            }
+            i < len(r) && j < len(s) -> {
+                assert absent(r, i, r[i])
+                assert absent(s, j, s[j])
+                if keep(true, true) { b[k] := r[i]; again(i + 1, j + 1, k + 1) } else { again(i + 1, j + 1, k) }
+            }
+            else -> k
+        }
+        t = alloc(b[0:n])
+        assert alike(t, b, n)
+        assert few(t, n)
+        t
+    }
+}
+
+pub fn union(r ∈ Relation, s ∈ Relation) (t ∈ Relation)
+    ensure len(t) <= len(r) + len(s) && (∀ x ∈ Int : among(t, len(t), x) == 1 ⇔ among(r, len(r), x) == 1 || among(s, len(s), x) == 1) { beside(r, s, fn(a, b) { a || b }) }
+pub fn minus(r ∈ Relation, s ∈ Relation) (t ∈ Relation)
+    ensure ∀ x ∈ Int : among(t, len(t), x) == 1 ⇔ among(r, len(r), x) == 1 && among(s, len(s), x) != 1 { beside(r, s, fn(a, b) { a && !b }) }
+pub fn common(r ∈ Relation, s ∈ Relation) (t ∈ Relation)
+    ensure ∀ x ∈ Int : among(t, len(t), x) == 1 ⇔ among(r, len(r), x) == 1 && among(s, len(s), x) == 1 { beside(r, s, fn(a, b) { a && b }) }
+
+// The rows that `keep` says yes to.
+pub fn select(r ∈ Relation, keep ∈ fn(x ∈ Row) (Bool) pure) (t ∈ Relation)
+    ensure len(t) <= len(r) && (∀ x ∈ Row : among(t, len(t), x) == 1 ⇔ among(r, len(r), x) == 1 && keep(x))
+{
+    var b := array { 0 : _ ∈ 0..len(r) - 1 }
+    n = loop i = 0, k = 0
+        invariant 0 <= k && k <= i && i <= len(r) && len(b) == len(r) &&
+            (∀ p ∈ 0..k - 1 : ∀ q ∈ i..len(r) - 1 : b[p] < r[q]) && (∀ p ∈ 0..k - 1 : ∀ q ∈ 0..k - 1 : p < q ⇒ b[p] < b[q]) &&
+            (∀ x ∈ Row : among(b, k, x) == 1 ⇔ among(r, i, x) == 1 && keep(x))
+    {
+        i >= len(r) -> k
+        keep(r[i]) -> { b[k] := r[i]; again(i + 1, k + 1) }
+        else -> again(i + 1, k)
+    }
+    t = alloc(b[0:n])
+    assert alike(t, b, n)
+    assert few(t, n)
+    t
+}
+
+// Every row the other way round, (b, a) for each (a, b).
+pub fn turned(r ∈ Relation) (t ∈ Relation)
+    ensure len(t) <= len(r)
+{ of(array { row(second(r[i]), first(r[i])) : i ∈ 0..len(r) - 1 }) }
+
+// where the rows of s that begin with b are, and how many they are
+fn begun(s ∈ Relation, b ∈ Name) (lo ∈ 0..2^46, many ∈ 0..2^46) ensure lo + many <= len(s) {
+    lo = place(s, b * 2^23)
+    hi = place(s, (b + 1) * 2^23)
+    assert hi < lo ⇒ s[hi] < b * 2^23 && (b + 1) * 2^23 <= s[hi]
+    (lo, hi - lo)
+}
+
+// One row, made(a, b, c), for every (a, b) in r and (b, c) in s; none where they are more than 2^26.
+pub fn join(r ∈ Relation, s ∈ Relation, made ∈ fn(a ∈ Name, b ∈ Name, c ∈ Name) (Row) pure) (Option(Relation))
+{
+    // for each row of r: the first place of s its second has, how many it has there, and how many rows come of those before it
+    var from := array { 0 : _ ∈ 0..len(r) - 1 }
+    var many := array { 0 : _ ∈ 0..len(r) - 1 }
+    var before := array { 0 : _ ∈ 0..len(r) - 1 }
+    (whole, done, all) = loop i = 0, t = 0
+        invariant 0 <= i && i <= len(r) && len(from) == len(r) && len(many) == len(r) && len(before) == len(r) && 0 <= t && t <= 2^26 &&
+            (∀ p ∈ 0..i - 1 : 0 <= from[p] && from[p] + many[p] <= len(s) && 0 <= before[p] && 0 <= many[p] && before[p] + many[p] <= t)
+    {
+        i >= len(r) -> (true, i, t)
+        else -> {
+            (lo, m) = begun(s, second(r[i]))
+            if m > 2^26 - t { (false, i, t) } else {
+                from[i] := lo
+                many[i] := m
+                before[i] := t
+                again(i + 1, t + m)
+            }
+        }
+    }
+    if !whole { 'none } else {
+        var b := array { 0 : _ ∈ 0..all - 1 }
+        loop i = 0 invariant 0 <= i && len(b) == all {
+            i >= done -> ()
+            else -> {
+                loop k = 0 invariant 0 <= k {
+                    k >= many[i] -> ()
+                    else -> { b[before[i] + k] := made(first(r[i]), second(r[i]), second(s[from[i] + k])); again(k + 1) }
+                }
+                again(i + 1)
+            }
+        }
+        'some(of(b))
+    }
+}
+
+// (a, c) for every (a, b) in r and (b, c) in s: one after the other.
+pub fn compose(r ∈ Relation, s ∈ Relation) (Option(Relation)) { join(r, s, fn(a, b, c) { row(a, c) }) }
+
+// A relation as a graph, for next/reach: where each tie begins and ends, and a number no name reaches.
+pub fn graph(r ∈ Relation) (tail ∈ Array(Name), head ∈ Array(Name), n ∈ 1..2^23)
+    ensure len(tail) == len(r) && len(head) == len(r) && (∀ i ∈ 0..len(r) - 1 : tail[i] == r[i] / 2^23 && head[i] == r[i] % 2^23) &&
+        (∀ i ∈ 0..len(r) - 1 : ∀ j ∈ 0..len(r) - 1 : i <= j ⇒ tail[i] <= tail[j]) && (∀ i ∈ 0..len(r) - 1 : tail[i] < n && head[i] < n)
+{
+    var tail := array { 0 : _ ∈ 0..len(r) - 1 }
+    var head := array { 0 : _ ∈ 0..len(r) - 1 }
+    n = loop i = 0, n = 1
+        invariant 0 <= i && i <= len(r) && 1 <= n && n <= 2^23 && len(tail) == len(r) && len(head) == len(r) &&
+            (∀ k ∈ 0..i - 1 : tail[k] == r[k] / 2^23 && head[k] == r[k] % 2^23) && (∀ k ∈ 0..i - 1 : tail[k] < n && head[k] < n)
+    {
+        i >= len(r) -> n
+        else -> {
+            a = first(r[i])
+            b = second(r[i])
+            tail[i] := a
+            head[i] := b
+            m = if a >= n { a + 1 } else { n }
+            again(i + 1, if b >= m { b + 1 } else { m })
+        }
+    }
+    (alloc(tail), alloc(head), n)
+}

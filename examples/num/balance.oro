@@ -6,6 +6,7 @@
 // is none but nothing at all the reaction cannot be, and where there are more it is two reactions written as one.
 //
 // A PROGRAM THAT NEEDED fractions kept in a table (next/ratio), and a matrix of them (next/matrix).
+use int
 use io
 use next/matrix
 use next/ratio
@@ -17,7 +18,6 @@ MOST = 12       // molecules, and elements, in one reaction
 
 fn upper(c) { c >= 65 && c <= 90 }
 fn lower(c) { c >= 97 && c <= 122 }
-fn digit(c) { c >= 48 && c <= 57 }
 
 // The counts, count[e · MOST + m] of element e in molecule m; how many elements, molecules, and molecules before the `=` there are. A capital begins an element, a number after it is how many,
 // `+` ends a molecule and `=` ends the left side.
@@ -30,10 +30,9 @@ fn read(b ∈ Array(0..255)) {
         upper(b[i]) -> {
             two = i + 1 < len(b) && lower(b[i + 1])
             key = if two { b[i] * 256 + b[i + 1] } else { b[i] }
-            (j, n) = loop j = if two { i + 2 } else { i + 1 }, n = 0 invariant i < j && 0 <= n && n <= 9999 {
-                j < len(b) && digit(b[j]) && n < 1000 -> again(j + 1, n * 10 + (b[j] - 48))
-                else -> (j, if n == 0 { 1 } else { n })
-            }
+            a = if two { i + 2 } else { i + 1 }
+            j = int.digits_end(b, a)
+            n = case int.read_in(b, a, j, 1..9999) { 'some(n) -> n; 'none -> 1 }
             e = loop e = 0 invariant 0 <= e && e <= es { e >= es -> es; name[e] == key -> e; else -> again(e + 1) }
             if e < MOST {
                 name[e] := key

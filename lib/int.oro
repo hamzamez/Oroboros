@@ -167,3 +167,53 @@ pub fn root(n ∈ Nat) (r ∈ Nat) ensure r * r <= n && n < (r + 1) * (r + 1) {
         }
     }
 }
+
+// ---- read -------------------------------------------------------------------
+//
+//   case int.read(s, 0..65535) { 'some(n) -> …; 'none -> … }      the number s writes, where it is one of that set
+//   int.read_in(b, a, h, S)                                        the same of the bytes a to h - 1 of b
+//   int.digits_end(b, a)                                           where the digits that begin at a end, and a where there is none
+//
+// The inverse of decimal: read(decimal(n), S) is 'some(n) for every n of S. A numeral is digits and nothing else, one at least, and where S has numbers below 0 a "-" may
+// stand before them. Zeros in front change nothing, as in 007. Everything else is 'none: an empty text, a blank, a "+", a letter, and a number that is not in S, however long it
+// is. S is a range of two ends that are known while compiling, and the program knows what it was given to be in it.
+//
+// PROVEN: what is answered is in S and is what the digits say. That nothing of S is refused is tried (cmd/build/libtext_test.go).
+
+// what the bytes a to h - 1 of b say in base ten
+pub fn said(b ∈ Array(Int), a ∈ Nat, h ∈ Nat) (Int) { if h <= a { 0 } else { 10 * said(b, a, h - 1) + b[h - 1] - 48 } }
+
+fn natural(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat, top ∈ Nat) (r ∈ Option(Int)) where a <= h && h <= len(b)
+    ensure ∀ v ∈ Int : r == 'some(v) ⇒ 0 <= v && v <= top && a < h && v == said(b, a, h)
+{
+    if a >= h { 'none } else {
+        loop i = a, n = 0 invariant a <= i && i <= h && 0 <= n && n <= top && n == said(b, a, i) {
+            i >= h -> 'some(n)
+            else -> {
+                d = b[i] - 48
+                if d < 0 || d > 9 || n > top / 10 || (n == top / 10 && d > top % 10) { 'none } else { again(i + 1, n * 10 + d) }
+            }
+        }
+    }
+}
+
+pub fn read_in(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat, S) (r ∈ Option(Int)) where a <= h && h <= len(b)
+    ensure ∀ v ∈ Int : r == 'some(v) ⇒ inf(S) <= v && v <= sup(S) && a < h && (if inf(S) < 0 && b[a] == 45 { v == -said(b, a + 1, h) } else { v == said(b, a, h) })
+{
+    lo = inf(S)
+    hi = sup(S)
+    if lo < 0 && a < h && b[a] == 45 {
+        case natural(b, a + 1, h, 0 - lo) { 'none -> 'none; 'some(n) -> if 0 - n > hi { 'none } else { 'some(0 - n) } }
+    } else if hi < 0 { 'none } else {
+        case natural(b, a, h, hi) { 'none -> 'none; 'some(n) -> if n < lo { 'none } else { 'some(n) } }
+    }
+}
+
+pub fn read(s ∈ String, S) (r ∈ Option(Int)) ensure ∀ v ∈ Int : r == 'some(v) ⇒ inf(S) <= v && v <= sup(S) {
+    b = utf8_encode(s)
+    read_in(b, 0, len(b), S)
+}
+
+pub fn digits_end(b ∈ Array(0..255), a ∈ Nat) (h ∈ Nat) where a <= len(b) ensure a <= h && h <= len(b) && (∀ i ∈ a..h - 1 : 48 <= b[i] && b[i] <= 57) && (h < len(b) ⇒ b[h] < 48 || b[h] > 57) {
+    loop h = a invariant a <= h && h <= len(b) && (∀ i ∈ a..h - 1 : 48 <= b[i] && b[i] <= 57) { h < len(b) && 48 <= b[h] && b[h] <= 57 -> again(h + 1); else -> h }
+}

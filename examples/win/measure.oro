@@ -3,18 +3,15 @@
 //   oro run examples/win/measure.oro "Courier New" 20 hello héllo 日本
 //
 // The font's height is in pixels. Nothing is drawn: the measuring is a device context's of memory.
+use int
 use os
 use win/print
-use llvm/str
 use windows/stringapiset
 use windows/windef
 use windows/windowsx
 use windows/wingdi
 
-fn number(s ∈ String) {
-    b = str.utf8(s)
-    if len(b) > 3 { 0 } else { loop i = 0, n = 0 { i >= len(b) || i >= 3 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) } }
-}
+fn number(s ∈ String) (0..999) { case int.read(s, 0..999) { 'some(n) -> n; 'none -> 0 } }
 
 fn said(dc ∈ windef.HDC, s ∈ String) where nulfree(s) {
     w = stringapiset.wide(s)

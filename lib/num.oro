@@ -90,3 +90,42 @@ pub fn sexagesimal(x, k ∈ 0..10) (String) {
 
 // of_double is a host's double as a number, where it is one: its own value, −0 as 0, and none at NaN and the infinities (numbers.md §6.3).
 pub fn of_double(x) (Option(F64)) { host.read(x) }
+
+// ---- read -------------------------------------------------------------------
+//
+//   case num.scaled(s, 2, -10^11..10^11) { 'some(n) -> …; 'none -> … }        how many hundredths s says: 1250 of "12.5", -5 of "-0.05", 300 of "3"
+//   num.scaled_in(b, a, h, k, S)                                               the same of the bytes a to h - 1 of b
+//
+// The number s says is n · 10⁻ᵏ, `n * 0.01` for hundredths, and n is in S. It is the inverse of decimal: scaled(decimal(n ÷ 10^k, k), k, S) is 'some(n) for every n of S. A digit stands
+// before a point and after it, and where S has numbers below 0 a "-" before them all. Zeros at either end change nothing. 'none is everything else, and more than k places too, for nothing is
+// rounded here; and a number that is not in S.
+//
+// The answer is n and not the number, for a number with places in an 'some loses its bounds (libtext-2026-12-26 §1).
+pub fn scaled(s ∈ String, k ∈ 0..18, S) (r ∈ Option(Int)) ensure ∀ v ∈ Int : r == 'some(v) ⇒ inf(S) <= v && v <= sup(S) {
+    b = utf8_encode(s)
+    scaled_in(b, 0, len(b), k, S)
+}
+
+pub fn scaled_in(b ∈ Array(0..255), a ∈ Nat, h ∈ Nat, k ∈ 0..18, S) (r ∈ Option(Int)) where a <= h && h <= len(b)
+    ensure ∀ v ∈ Int : r == 'some(v) ⇒ inf(S) <= v && v <= sup(S)
+{
+    lo = inf(S)
+    hi = sup(S)
+    top = if hi >= 0 - lo { hi } else { 0 - lo }
+    minus = lo < 0 && a < h && b[a] == 45
+    from = if minus { a + 1 } else { a }
+    // n, what the digits say so far, and how many of them stand after the point, -1 before there is one
+    r = loop i = from, n = 0, places = 0 - 1 invariant from <= i && i <= h && 0 <= n && n <= top && 0 - 1 <= places && places <= k {
+        i >= h -> {
+            if i == from || places == 0 { 'none } else {
+                loop j = if places > 0 { places } else { 0 }, n = n invariant 0 <= j && j <= k && 0 <= n && n <= top { j >= k -> 'some(n); n > top / 10 -> 'none; else -> again(j + 1, n * 10) }
+            }
+        }
+        b[i] == 46 && places < 0 && i > from -> again(i + 1, n, 0)
+        else -> {
+            d = b[i] - 48
+            if d < 0 || d > 9 || places == k || n > top / 10 || (n == top / 10 && d > top % 10) { 'none } else { again(i + 1, n * 10 + d, if places < 0 { places } else { places + 1 }) }
+        }
+    }
+    case r { 'none -> 'none; 'some(n) -> { v = if minus { 0 - n } else { n }; if v < lo || v > hi { 'none } else { 'some(v) } } }
+}

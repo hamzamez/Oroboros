@@ -1,21 +1,11 @@
 // What Windows says of an error's number, each argument one, in decimal.
 //
 //   oro run examples/win/explain.oro 2 5 32
+use int
 use os
 use win/print
 use llvm/str
 use windows/winbase
-
-fn number(b) (Option(0..2^32-1)) {
-    loop i = 0, n = 0 {
-        i >= len(b) -> if len(b) == 0 { 'none } else { 'some(n) }
-        else -> {
-            digit = b[i] - 48
-            m = n * 10 + digit
-            if digit < 0 || digit > 9 || m > 2^32-1 { 'none } else { again(i + 1, m) }
-        }
-    }
-}
 
 // Windows ends its text with a full stop, a carriage return and a line feed.
 fn trimmed(b, n) {
@@ -34,7 +24,7 @@ export fn main() {
     loop i = 1 {
         i >= len(a) -> ()
         else -> {
-            case number(utf8_encode(a[i])) {
+            case int.read(a[i], 0..2^32-1) {
                 'none -> ignore(print.print_str(a[i] ++ ": no number"))
                 'some(id) -> ignore(print.print_str(decimal(id) ++ ": " ++ said(id)))
             }

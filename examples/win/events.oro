@@ -4,7 +4,7 @@
 //   oro run examples/win/events.oro Application 20 "*[System[Level<=2]]"     those the query says, here errors and worse
 //
 // A query is Windows' own XPath over an event; a log that only an administrator may read, Security, is refused.
-use llvm/str
+use int
 use os
 use win/print
 use windows/errhandlingapi
@@ -15,10 +15,7 @@ use windows/winevt
 
 fn stop(why) { ignore(print.print_str("events: " ++ why)); processthreadsapi.ExitProcess(1) }
 
-fn number(s ∈ String) (r ∈ 0..100000) {
-    b = str.utf8(s)
-    loop i = 0, n = 0 { i >= len(b) && i > 0 && n <= 100000 -> n; i >= len(b) || b[i] < 48 || b[i] > 57 || n > 100000 -> { stop("no number: " ++ s); 0 }; else -> again(i + 1, n * 10 + b[i] - 48) }
-}
+fn number(s ∈ String) (r ∈ 0..100000) { case int.read(s, 0..100000) { 'some(n) -> n; 'none -> { stop("no number: " ++ s); 0 } } }
 
 // one event, printed: how long its text is, asked first
 fn said(e) {

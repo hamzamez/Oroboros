@@ -4,7 +4,7 @@
 //   oro run examples/win/fetch.oro HOST PORT PATH OUT IN       POST IN's bytes to PATH
 //
 // It says the server's status and how many bytes there were. A session opened to block does each call to its end, so what is read is the program's when the call answers, which the declarations prove (winhttp.oro).
-use llvm/str
+use int
 use os
 use result
 use win/print
@@ -16,14 +16,7 @@ use windows/winhttp
 fn stop(why) { ignore(print.print_str("fetch: " ++ why)); processthreadsapi.ExitProcess(1) }
 fn failed(what) { stop(what ++ ", error " ++ decimal(errhandlingapi.GetLastError())) }
 
-fn number(s ∈ String) (r ∈ 0..2^16-1) {
-    b = str.utf8(s)
-    loop i = 0, n = 0 {
-        i >= len(b) && i > 0 && n < 2^16 -> n
-        i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^16 -> { stop("no port: " ++ s); 0 }
-        else -> again(i + 1, n * 10 + b[i] - 48)
-    }
-}
+fn number(s ∈ String) (r ∈ 0..2^16-1) { case int.read(s, 0..2^16-1) { 'some(n) -> n; 'none -> { stop("no port: " ++ s); 0 } } }
 
 // all of b to the server, a megabyte at a time
 fn sent(request, b ∈ Array(0..255)) {

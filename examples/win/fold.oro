@@ -1,24 +1,14 @@
 // fold FONT WIDTH TEXT…: the words of the texts in lines no wider than WIDTH in FONT, each line after its own width. Both are in 2048ths of the font's height, its em: 20480 is ten ems.
 // Windows measures: a font is chosen in a context that draws nowhere, and asked how much of a text a line holds. A word wider than a line is broken where the line ends.
 // The text and the font's name are given in UTF-16: gdi32's other forms read them in the system's code page, where é is two other characters.
+use int
 use os
-use llvm/str
 use win/print
 use windows/wingdi
 use windows/windowsx
 use windows/stringapiset
 
 em = 2048
-
-fn number(s ∈ String) {
-    b = str.utf8(s)
-    loop i = 0, n = 0 {
-        n > 10000000 -> 'none
-        i >= len(b) -> if i > 0 { 'some(n) } else { 'none }
-        b[i] >= 48 && b[i] <= 57 -> again(i + 1, n * 10 + b[i] - 48)
-        else -> 'none
-    }
-}
 
 // a unit of UTF-16 that is the second half of a character
 fn half(t ∈ Array(0..255), i ∈ 0..2^30) (Bool) where 2 * i + 1 < len(t) { t[2 * i + 1] >= 220 && t[2 * i + 1] < 224 }
@@ -54,7 +44,7 @@ fn fold(dc, t ∈ Array(0..255), n ∈ 0..500000000, wide ∈ 0..2^30) where 2 *
 
 export fn main() {
     av = os.Args()
-    wide = if len(av) < 4 { 'none } else { number(av[2]) }
+    wide = if len(av) < 4 { 'none } else { int.read(av[2], 0..10000000) }
     case wide {
         'none -> ignore(print.print_str("usage: fold FONT WIDTH TEXT…"))
         'some(w) -> {

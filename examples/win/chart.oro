@@ -1,9 +1,9 @@
 // chart OUT N…: the numbers as bars, side by side, in a picture written to OUT as a BMP.
 // The picture is drawn by Windows in memory and read back as its pixels. A bar is 24 wide with 4 of white on each side, the greatest number's is as high as the picture, and a grey line crosses the white each 50.
+use int
 use bytes
 use os
 use result
-use llvm/str
 use win/print
 use windows/wingdi
 use windows/windowsx
@@ -19,16 +19,6 @@ u16 = bytes.codec(0..2^16-1, bytes.'le)
 u32 = bytes.codec(0..2^32-1, bytes.'le)
 
 // the number its digits write, none where it is not that or is past a million
-fn number(s ∈ String) {
-    b = str.utf8(s)
-    loop i = 0, n = 0 {
-        n > 1000000 -> 'none
-        i >= len(b) -> if i > 0 { 'some(n) } else { 'none }
-        b[i] >= 48 && b[i] <= 57 -> again(i + 1, n * 10 + b[i] - 48)
-        else -> 'none
-    }
-}
-
 // v's bar's height, of a picture where top's is all of it
 fn tall(v ∈ 0..2^20, top ∈ 0..2^20) (0..high) { case { top == 0 -> 0; v >= top -> high; else -> v * high / top } }
 
@@ -110,7 +100,7 @@ export fn main() {
         var v := array { 0 : _ ∈ 0..most-1 }
         good = loop k = 0, good = true {
             k >= n -> good
-            else -> case number(av[k + 2]) { 'none -> again(k + 1, false); 'some(x) -> { v[k] := x; again(k + 1, good) } }
+            else -> case int.read(av[k + 2], 0..1000000) { 'none -> again(k + 1, false); 'some(x) -> { v[k] := x; again(k + 1, good) } }
         }
         if good { ignore(chart(av[1], v, n)) } else { ignore(print.print_str("chart: a number is digits, a million at most")) }
     }

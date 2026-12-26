@@ -4,6 +4,7 @@
 //
 // A packet says how many machines may pass it on, its time to live, and each takes one off; the one that comes to none throws it away and says so. So an echo that may live 1 is answered by the first machine of the way,
 // one that may live 2 by the second, until the address itself answers. A machine that says nothing is asked twice more, and is a `*`.
+use int
 use os
 use win/print
 use windows/icmpapi
@@ -53,11 +54,7 @@ fn walk(h, a, most ∈ 1..255) {
 }
 
 // a number of a person's, 30 where it is none from 1 to 255
-fn number(s ∈ String) {
-    b = utf8_encode(s)
-    n = loop i = 0, n = 0 { i >= len(b) || n > 255 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) }
-    if n >= 1 && n <= 255 { n } else { 30 }
-}
+fn number(s ∈ String) { case int.read(s, 1..255) { 'some(n) -> n; 'none -> 30 } }
 
 export fn main() {
     a = os.Args()

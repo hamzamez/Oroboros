@@ -3,6 +3,7 @@
 //   oro run examples/win/stretch.oro password salt 4096
 //
 // It prints 32 bytes of HMAC-SHA-256. The time it takes is the count's: 600,000 is what is advised for a password today.
+use int
 use os
 use win/print
 use llvm/str
@@ -13,12 +14,7 @@ fn digit(n ∈ 0..15) { if n < 10 { 48 + n } else { 87 + n } }
 fn hex(b ∈ Array(0..255)) (String) { h = array { digit(if k % 2 == 0 { b[k / 2] / 16 } else { b[k / 2] % 16 }) : k ∈ 0..2 * len(b) - 1 }; ascii(h, 0, len(h)) }
 
 // a text as a number, 0 where it is none or more than 99,999,999
-fn number(s ∈ String) {
-    b = str.utf8(s)
-    if len(b) > 8 { 0 } else {
-        loop i = 0, n = 0 { i >= len(b) || i >= 8 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) }
-    }
-}
+fn number(s ∈ String) (0..99999999) { case int.read(s, 0..99999999) { 'some(n) -> n; 'none -> 0 } }
 
 export fn main() {
     x = os.Args()

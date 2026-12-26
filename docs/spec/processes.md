@@ -108,7 +108,7 @@ A **crash** is an `abandon`, a check that fails under `-checked`, or something t
 What follows of it, and a program may rest on:
 1. **Between two processes the order is kept**: ℒ(p, q) is a list.
 2. **A message does not overtake what caused it** ([0293](../decisions/0293-a-message-does-not-overtake-what-caused-it.md)). a → b where they are steps of one process and a is before b, or a sends what b receives, and through any chain of these; of two messages to q, the one whose sending is before the other's by → arrives first. Of two senders neither of which wrote because of the other, nothing is said; nor of a message for later or from outside, which no process sends.
-3. **A death told comes after all the dead one sent**, being at the end of the same list; and so does what was sent because of it.
+3. **A death told comes after all the dead one sent**, being at the end of the same list; and so does what was sent because of it. All that it tells is sent by one step, the *end*: none of it is before another, and what comes of telling one arrives after what it tells another ([0293](../decisions/0293-a-message-does-not-overtake-what-caused-it.md)). So who began a worker again and whoever hears of the new one hear first that the old one died.
 4. **A message is lost only by the death of who would take it.**
 5. **A death touches no one else**: only p leaves 𝒫.
 6. **A process alone is a program alone.** What it holds no other reads or writes, so its steps are those of a sequential program whose messages are inputs.

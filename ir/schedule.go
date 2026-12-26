@@ -1572,11 +1572,7 @@ func (w *world) tells(b V, crashed bool) {
 			}
 		}
 		if w.drawn != nil {
-			from := past{w.rowV[word], w.plus(b, w.drawn.row)}
-			if PlantDeathToldEarly {
-				from = past{w.drawn.state, w.num(stateOutside)}
-			}
-			w.told(from, vs)
+			w.told(vs)
 		} else {
 			w.post(vs)
 		}

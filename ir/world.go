@@ -50,11 +50,8 @@ func (a sent) before(b sent) bool {
 	return a.by >= 0 && b.by >= 0 && !PlantCauseForgotten && a.was[a.by] <= b.was[a.by] && a.was[a.by] > 0
 }
 
-// tells is a message of p's, one thing more that p has done.
-func (p *process) tells(m []cval) sent {
-	p.knows[p.id]++
-	return sent{m, p.id, maps.Clone(p.knows)}
-}
+// tells is a message of p's, sent by the last thing it has done.
+func (p *process) tells(m []cval) sent { return sent{m, p.id, maps.Clone(p.knows)} }
 
 type watched struct {
 	of, who int
@@ -221,6 +218,7 @@ func (w *Processes) step(p *process) error {
 			told = append(told, x)
 		}
 	}
+	p.knows[p.id]++     // its end is one step, which sends them all: whatever comes of one is after each (ADR 0293)
 	for len(told) > 0 { // a set's: of two told by one death neither is first
 		i := 0
 		if len(told) > 1 {
@@ -228,7 +226,7 @@ func (w *Processes) step(p *process) error {
 			i = w.Pick(len(told))
 			w.telling = false
 		}
-		w.send(p, told[i].who, told[i].say[p.how()])
+		w.sends(p, told[i].who, told[i].say[p.how()])
 		told = append(told[:i:i], told[i+1:]...)
 	}
 	return nil
@@ -243,6 +241,13 @@ func (p *process) how() int {
 }
 
 func (w *Processes) send(by *process, to int, m []cval) {
+	if w.procs[to].did != nil {
+		by.knows[by.id]++
+		w.sends(by, to, m)
+	}
+}
+
+func (w *Processes) sends(by *process, to int, m []cval) {
 	if w.procs[to].did == nil {
 		return
 	}

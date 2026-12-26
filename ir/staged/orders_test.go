@@ -138,6 +138,16 @@ export fn main() () receive Int { y = start(q(self)); watch(y, 3); send(y, true)
 	{"and so to who watches it after it", `
 fn q(to ∈ Address(Int)) () { send(to, 1) }
 export fn main() () receive Int { y = start(q(self)); watch(y, 2); watch(y, 3); receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) } }`},
+	{"an end is one step, so what comes of telling one is after what it tells another", `
+fn q() () receive Bool { receive { _ -> () } }
+fn r(to ∈ Address(Int), y ∈ Address(Bool)) () receive Bool { watch(y, true); send(to, 0); receive { _ -> send(to, 2) } }
+export fn main() () receive Int {
+    y = start(q()); watch(y, 1); ignore(start(r(self, y)))
+    receive { n -> fmt.Println(n) }
+    send(y, true)
+    receive { n -> fmt.Println(n) }
+    receive { n -> fmt.Println(n) }
+}`},
 	{"two senders are in any order", `
 fn q(to ∈ Address(Int), n ∈ 0..9) () { send(to, n) }
 export fn main() () receive Int { ignore(start(q(self, 1))); ignore(start(q(self, 2))); receive { n -> fmt.Println(n) }; receive { n -> fmt.Println(n) } }`},
@@ -195,7 +205,7 @@ func TestAnOrderDrawnIsOneTheMeaningAllows(t *testing.T) {
 	for _, f := range []struct {
 		plant *bool
 		laws  []int
-	}{{&ir.PlantSenderUnordered, []int{0, 1}}, {&ir.PlantCauseOvertaken, []int{1, 2}}, {&ir.PlantDeathToldEarly, []int{4}}, {&ir.PlantNeverStopped, []int{7, 8}}} {
+	}{{&ir.PlantSenderUnordered, []int{0, 1}}, {&ir.PlantCauseOvertaken, []int{1, 2}}, {&ir.PlantDeathToldEarly, []int{4}}, {&ir.PlantEndInSteps, []int{6}}, {&ir.PlantNeverStopped, []int{8, 9}}} {
 		*f.plant = true
 		for _, i := range f.laws {
 			if try(i) == nil {
@@ -206,8 +216,8 @@ func TestAnOrderDrawnIsOneTheMeaningAllows(t *testing.T) {
 	}
 	ir.PlantOutsideWithNext = true
 	defer func() { ir.PlantOutsideWithNext = false }()
-	may[7] = nil
-	if try(7) == nil {
+	may[8] = nil
+	if try(8) == nil {
 		t.Error("planted in the interpreter, what is done on the outside is with what follows, and nothing is said")
 	}
 }

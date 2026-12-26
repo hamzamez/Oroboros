@@ -26,7 +26,7 @@ import (
 
 // the words of a message before its parts, in such a program
 const (
-	msgID     = msgHead + iota // which message it is, from 1 and never the same: 0 where it has arrived
+	msgID     = msgHead + iota // the step that sent it, from 1 and never the same: 0 where it has arrived. Those a death tells are of one step
 	msgPast                    // its past
 	msgHeld                    // the first of those that wait for it, linked as those left are
 	msgOrders                  // how many words there are
@@ -55,6 +55,7 @@ var (
 	PlantSenderUnordered bool // two messages of one process to another arrive in any order
 	PlantCauseOvertaken  bool // what was sent because of a message arrives before it
 	PlantDeathToldEarly  bool // a death is told before what the dead one sent
+	PlantEndInSteps      bool // what a death tells is of a step each, so what comes of one overtakes another
 	PlantNeverStopped    bool // a process is never stopped but where it waits, so what it does on the outside in one step is never parted
 )
 
@@ -273,8 +274,9 @@ func (w *world) learns(t *doing) {
 	own := w.pastOf(t)
 	w.eachPast(w.first(its), nil, func(c, slot, id, next V, _ []V) {
 		w.branch(w.onItsWay(slot, id), func() {
-			known := w.eachPast(w.first(own), []V{w.zero(word)}, func(_, _, had, after V, _ []V) {
-				w.branch(w.op(OEq, had, id), func() { w.breaks(w.zero(word), w.num(1)) }, func() { w.continues(after, w.zero(word)) })
+			known := w.eachPast(w.first(own), []V{w.zero(word)}, func(_, at, by, after V, _ []V) {
+				other := func() { w.continues(after, w.zero(word)) }
+				w.branch(w.op(OEq, by, id), func() { w.branch(w.op(OEq, at, slot), func() { w.breaks(w.zero(word), w.num(1)) }, other) }, other)
 			})[0]
 			w.either(w.op(OEq, known, w.zero(word)), nil, func() []V { w.linked(c, w.first(own)); w.setPast(own, c); return nil }, func() []V { w.freed(c); return nil })
 			w.continues(next)
@@ -349,7 +351,8 @@ func (w *world) sentBy(from past, vs map[string][]V) {
 		w.post(vs)
 		return
 	}
-	n, id := w.onItsWayFrom(from, vs)
+	id := w.nextStep()
+	n := w.onItsWayFrom(id, w.copied(from), vs)
 	// and from here it is in its sender's past, in the place of those to the same process
 	whom := vs[word][msgTo]
 	rest := w.eachPast(w.first(from), []V{w.zero(word)}, func(c, slot, id, next V, vs []V) {
@@ -359,23 +362,46 @@ func (w *world) sentBy(from past, vs map[string][]V) {
 	w.waitsFor(n)
 }
 
-// onItsWayFrom keeps a message with the past it is sent from, and gives its number and which it is.
-func (w *world) onItsWayFrom(from past, vs map[string][]V) (n, id V) {
-	id = w.plus(w.stateAt(stateSent), 1)
+// nextStep names one more step that sends.
+func (w *world) nextStep() V {
+	id := w.plus(w.stateAt(stateSent), 1)
 	w.setState(stateSent, id)
-	vs[word][msgID], vs[word][msgPast] = id, w.copied(from)
-	return w.keep(vs, w.zero(word)), id
+	return id
 }
 
-// told is one of the messages a death is told by, each after all the dead one sent and in no order with the others: 𝒲 is a set. toldAll adds them to what it sent.
-func (w *world) told(from past, vs map[string][]V) {
-	n, id := w.onItsWayFrom(from, vs)
-	w.setState(stateTold, w.cell(n, id, w.stateAt(stateTold)))
-	w.waitsFor(n)
+// onItsWayFrom keeps a message sent by the step id with its past, and gives its number.
+func (w *world) onItsWayFrom(id, its V, vs map[string][]V) V {
+	vs[word][msgID], vs[word][msgPast] = id, its
+	return w.keep(vs, w.zero(word))
+}
+
+// told is one of the messages a death is told by. They are of one step, the end: none is before another, and each is before all that comes of any (ADR 0293), so toldAll has each carry them all, once they are all there.
+func (w *world) told(vs map[string][]V) {
+	id := w.plus(w.stateAt(stateSent), 1)
+	w.setState(stateTold, w.cell(w.onItsWayFrom(id, w.zero(word), vs), id, w.stateAt(stateTold)))
 }
 
 func (w *world) toldAll(from past) {
-	w.eachPast(w.stateAt(stateTold), nil, func(c, _, _, next V, _ []V) { w.linked(c, w.first(from)); w.setPast(from, c); w.continues(next) })
+	w.nextStep()
+	all, its := w.stateAt(stateTold), from
+	if PlantDeathToldEarly {
+		its = past{w.drawn.state, w.num(stateOutside)}
+	}
+	sent := func() {
+		w.eachPast(all, nil, func(_, slot, id, next V, _ []V) { w.setPast(from, w.cell(slot, id, w.first(from))); w.continues(next) })
+	}
+	if !PlantEndInSteps {
+		sent()
+	}
+	w.eachPast(all, nil, func(_, slot, _, next V, _ []V) {
+		w.vec("put", word, w.left[word], w.leftWord(slot, msgPast), w.copied(its))
+		w.waitsFor(slot)
+		w.continues(next)
+	})
+	if PlantEndInSteps {
+		sent()
+	}
+	w.eachPast(all, nil, func(c, _, _, next V, _ []V) { w.freed(c); w.continues(next) })
 	w.setState(stateTold, w.zero(word))
 }
 
@@ -383,10 +409,14 @@ func (w *world) toldAll(from past) {
 func (w *world) waitsFor(n V) {
 	zero := w.zero(word)
 	whom := w.vec("at", word, w.left[word], w.leftWord(n, msgTo))
+	own := w.vec("at", word, w.left[word], w.leftWord(n, msgID))
 	b := w.eachPast(w.vec("at", word, w.left[word], w.leftWord(n, msgPast)), []V{zero}, func(_, slot, id, next V, _ []V) {
+		on := func() { w.continues(next, zero) }
 		w.branch(w.onItsWay(slot, id), func() {
-			w.branch(w.op(OEq, w.vec("at", word, w.left[word], w.leftWord(slot, msgTo)), whom), func() { w.breaks(zero, slot) }, func() { w.continues(next, zero) })
-		}, func() { w.continues(next, zero) })
+			w.branch(w.op(OEq, w.vec("at", word, w.left[word], w.leftWord(slot, msgTo)), whom), func() {
+				w.branch(w.op(OEq, id, own), on, func() { w.breaks(zero, slot) })
+			}, on)
+		}, on)
 	})[0]
 	if PlantSenderUnordered {
 		b = zero

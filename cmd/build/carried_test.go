@@ -4,15 +4,16 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TABLE A LOOP CARRIES LEAVES THE WORD, AND SO DOES A ROW OF A TABLE OF TABLES (ir/ztable.go, classesOf; ADR 0189, the book's finding 320): Pascal's
 // triangle to row 69, whose middle is past the word, two ways. A row carried by a loop from a literal was in the class of the literal's static data, held
 // in the word, and a row read out of a buffer of rows was in a class apart from the rows stored; each was refused at its first sum, by its range. The
 // faults: the static data fixing its class, and the rows apart.
-func TestATableALoopCarriesLeavesTheWord(t *testing.T) {
-	const src = `
+const carriedRows = `
 use io
 use int
 
@@ -51,15 +52,34 @@ export fn main() {
     carried(70)
 }
 `
-	const want = "56093138908331422716 56093138908331422716"
+
+const carriedRowsSay = "56093138908331422716 56093138908331422716"
+
+// Staging runs both loops, whose state is known (ADR 0217), and the program is two prints.
+func TestATableALoopCarriesIsKnown(t *testing.T) {
+	t.Parallel()
 	for _, target := range []string{"go", "browser", "java", "windows", "windows32"} {
-		if out, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(out), " ") != want {
-			t.Errorf("%s: printed %q, %v; want %s", target, out, err, want)
+		if out, err := runOn(t, carriedRows, target); err != nil || strings.Join(strings.Fields(out), " ") != carriedRowsSay {
+			t.Errorf("%s: printed %q, %v; want %s", target, out, err, carriedRowsSay)
+		}
+	}
+}
+
+// As code, the two loops are the classes'.
+func TestATableALoopCarriesLeavesTheWord(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantLoopNeverRun = true
+	defer func() { eval.PlantLoopNeverRun = false }()
+	for _, target := range []string{"go", "browser", "java", "windows", "windows32"} {
+		if out, err := runOn(t, carriedRows, target); err != nil || strings.Join(strings.Fields(out), " ") != carriedRowsSay {
+			t.Errorf("%s, as loops: printed %q, %v; want %s", target, out, err, carriedRowsSay)
 		}
 	}
 	for _, plant := range []*bool{&ir.PlantGlobalTableFixes, &ir.PlantRowClassesApart} {
 		*plant = true
-		_, err := runOn(t, src, "go")
+		_, err := runOn(t, carriedRows, "go")
 		*plant = false
 		if err == nil || !strings.Contains(err.Error(), "only a value in the signed word widens") {
 			t.Errorf("with the fault, want the sum refused by its range, got %v", err)

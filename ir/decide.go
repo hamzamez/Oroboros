@@ -588,7 +588,7 @@ func ToP(tg *emit.Target, f *Func) error {
 		}
 		return fmt.Errorf("%s: IR_P does not verify:\n%v", f.Name, err)
 	}
-	return nil
+	return CheckHeld(tg, f)
 }
 
 // Clone is a deep copy of f: its regions, statements and types. Provenance is

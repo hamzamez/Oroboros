@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 902 planted faults, registered so that a memo can key on the active ones.
+// 907 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -109,6 +109,7 @@ func init() {
 		"PlantClaimUnnamed":                 &PlantClaimUnnamed,
 		"PlantClaimUnprinted":               &PlantClaimUnprinted,
 		"PlantClaimsFactLeft":               &PlantClaimsFactLeft,
+		"PlantClaimsOperandsWritten":        &PlantClaimsOperandsWritten,
 		"PlantClaimsTableNamed":             &PlantClaimsTableNamed,
 		"PlantClaimsUncounted":              &PlantClaimsUncounted,
 		"PlantClassRootByOrder":             &PlantClassRootByOrder,
@@ -166,6 +167,7 @@ func init() {
 		"PlantDepsUnchecked":                &PlantDepsUnchecked,
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
 		"PlantDiagonalCallOpaque":           &PlantDiagonalCallOpaque,
+		"PlantDiagonalFactByName":           &PlantDiagonalFactByName,
 		"PlantDiagonalIsAWords":             &PlantDiagonalIsAWords,
 		"PlantDiagonalOfReferences":         &PlantDiagonalOfReferences,
 		"PlantDiagonalSidesApart":           &PlantDiagonalSidesApart,
@@ -205,6 +207,7 @@ func init() {
 		"PlantElementsGiven":                &PlantElementsGiven,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
 		"PlantElemsUnmatched":               &PlantElemsUnmatched,
+		"PlantEmptyProofStays":              &PlantEmptyProofStays,
 		"PlantEndFollowed":                  &PlantEndFollowed,
 		"PlantEndForgotten":                 &PlantEndForgotten,
 		"PlantEndInFull":                    &PlantEndInFull,
@@ -308,6 +311,7 @@ func init() {
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
 		"PlantHeldUnnamed":                  &PlantHeldUnnamed,
 		"PlantHeldUnseen":                   &PlantHeldUnseen,
+		"PlantHeldWrittenOver":              &PlantHeldWrittenOver,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
 		"PlantHostBigUnwidened":             &PlantHostBigUnwidened,
 		"PlantHostDiagonalUnread":           &PlantHostDiagonalUnread,
@@ -600,6 +604,7 @@ func init() {
 		"PlantPutByItsRoot":                 &PlantPutByItsRoot,
 		"PlantPutInUnasked":                 &PlantPutInUnasked,
 		"PlantPutOwnedByShape":              &PlantPutOwnedByShape,
+		"PlantPutPastItsOwner":              &PlantPutPastItsOwner,
 		"PlantQuantifierWhole":              &PlantQuantifierWhole,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
 		"PlantQuestionPursued":              &PlantQuestionPursued,

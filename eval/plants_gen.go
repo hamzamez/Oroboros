@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 360 planted faults, registered so that a memo can key on the active ones.
+// 363 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentModuleEach":         &PlantAbsentModuleEach,
@@ -229,6 +229,7 @@ func init() {
 		"PlantOpenDefinitionLaw":        &PlantOpenDefinitionLaw,
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOpenRefused":              &PlantOpenRefused,
+		"PlantOperandByPlace":           &PlantOperandByPlace,
 		"PlantOutHandleNeverNull":       &PlantOutHandleNeverNull,
 		"PlantOutsSetBelieved":          &PlantOutsSetBelieved,
 		"PlantOutsSetUnknown":           &PlantOutsSetUnknown,
@@ -246,6 +247,7 @@ func init() {
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
 		"PlantPhiUnderConditionKept":    &PlantPhiUnderConditionKept,
 		"PlantPlaceLentTwice":           &PlantPlaceLentTwice,
+		"PlantPlainClaimOwed":           &PlantPlainClaimOwed,
 		"PlantPlainInAnyOption":         &PlantPlainInAnyOption,
 		"PlantPlainNoOption":            &PlantPlainNoOption,
 		"PlantPredicateKept":            &PlantPredicateKept,
@@ -325,6 +327,7 @@ func init() {
 		"PlantStringIndexed":            &PlantStringIndexed,
 		"PlantSumComponentWhole":        &PlantSumComponentWhole,
 		"PlantTableMadeEachTurn":        &PlantTableMadeEachTurn,
+		"PlantTableOfATrialKept":        &PlantTableOfATrialKept,
 		"PlantTableOfIntWords":          &PlantTableOfIntWords,
 		"PlantTableOfRangeByName":       &PlantTableOfRangeByName,
 		"PlantTableUnnamed":             &PlantTableUnnamed,

@@ -338,11 +338,7 @@ func (x *prover) tableText(v V) string {
 		x.tabText[v] = x.constants(s)
 		return x.tabText[v]
 	}
-	c := &canon{x: x, at: map[V]int{}}
-	c.stmt(x.def[v])
-	if !c.bad {
-		x.tabText[v] = c.b.String()
-	}
+	x.tabText[v] = x.textOf(x.def[v])
 	return x.tabText[v]
 }
 

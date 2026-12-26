@@ -18,14 +18,8 @@ func (x *prover) congruent(v V) string {
 	if s == nil || s.Op != OIf && s.Op != OLoop {
 		return ""
 	}
-	c := &canon{x: x, at: map[V]int{}, read: map[V]bool{}}
-	for _, r := range s.Sub {
-		c.reads(r)
-	}
-	c.stmt(s)
 	n := ""
-	if !c.bad {
-		text := c.b.String()
+	if text := x.textOf(s); text != "" {
 		k, ok := x.texts[text]
 		if !ok {
 			k = len(x.texts)
@@ -41,6 +35,18 @@ func (x *prover) congruent(v V) string {
 		}
 	}
 	return x.same_[v]
+}
+
+// textOf is what s computes, as a text two that compute alike share, "" where s is not pure or is large.
+func (x *prover) textOf(s *Stmt) string {
+	c := &canon{x: x, at: map[V]int{}, read: map[V]bool{}}
+	for _, r := range s.Sub {
+		c.reads(r)
+	}
+	if c.stmt(s); c.bad {
+		return ""
+	}
+	return c.b.String()
 }
 
 type canon struct {

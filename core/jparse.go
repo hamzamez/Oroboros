@@ -82,7 +82,7 @@ type parser struct {
 	// names its own set and the checker sees the set it denotes (ADR 0084).
 	setDefs map[string]Expr
 	// over is, in a block, each set of the enclosing module's whose definition says a name the block defines as its own (takesOver)
-	over map[string]string
+	over    map[string]string
 	unpub   map[string]string // the sets the modules it uses define and keep, by the name they would have here, each with its module
 	setAt   map[string]int    // the line each set of the file that is no variant is defined on
 	early   string            // what is wrong with the first one named before it

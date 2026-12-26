@@ -36,5 +36,5 @@ In a run, write a → b where a and b are steps of one process and a is before b
 
 - **A lowering that gathers messages by processor and hands each batch over on its own is not allowed**, since the batch for one processor may pass the batch that caused it. A message is put at once in the queue of whom it is for, or batches are handed over together at the end of a turn.
 - Across two machines it would have to be paid for, by sending with each message what it comes after. 0270 leaves two machines out.
-- `primes`, `keep` and `room` have one answer as written. A true race has two still: in `rally`, `main` hears that bob has ended and may end the program before ada says that she has won.
+- `primes` and `keep` have one answer as written; `room` has two, found when a program could be run in another order ([orders](../../gauntlet/results/orders-2026-12-26.md) §4): two screens each tell `main` what they saw, and neither because of the other. A true race has two still: in `rally`, `main` hears that bob has ended and may end the program before ada says that she has won.
 - The book teaches it as the second of §26.12's laws.

@@ -460,7 +460,7 @@ the hypothesis to try to kill, not a decision. CLAUDE.md's rule applies: **a pro
 | M2 | **a program**: a supervised pipeline. A reader per input, workers that crash on a host failure and are restarted, and an aggregator whose step is a commutative monoid action (§2.6). Written in C2's proposed surface, with a hand-written Go, Erlang and JavaScript version as the bar | whether C2's surface writes it; whether the result is determinate; whether the bar is met | proposed |
 | M3 | the live sets at the receive points of M2 and of the corpus's loops, as the IR computes them | the state size per suspension (C2's kill condition 1) | proposed: the IR has exact live sets |
 | M4 | a step making a blocking host call (`os.File.Read`) under a stackless scheduler, against a goroutine, on Go | the hybrid lowering on Go | proposed |
-| M5 | a seeded deterministic scheduler on all four targets, giving one trace per seed | whether the differential suite extends to nondeterminate programs | proposed |
+| M5 | a seeded deterministic scheduler on all four targets, giving one trace per seed | whether the differential suite extends to nondeterminate programs | built 2026-12-26 on Go, the browser and windows: `oro run -order=SEED` ([orders](../gauntlet/results/orders-2026-12-26.md)) |
 | M6 | reductions counted at back edges, against none | the cost of preemption (C2(b)) | proposed |
 
 ---

@@ -12,7 +12,7 @@ A program of processes has a set of runs ([processes.md](../spec/processes.md) ย
 1. **The language promises the set of runs**, as before. A program may not rely on more.
 2. **The first lowering to several processors gives the run that one gives**, by turns shared out (parallel-research ยง3, theorem 2). Whether first come first done takes its place is decided by timing both on a real server, and not before.
 3. **`export fn main` may take every processor of the machine**, less where who runs it says so. **An exported function that a host calls takes one**, unless who builds it asks for more.
-4. **`oro run` in another order comes first**, with one processor: a seed, and any run the set allows. It is how an author finds that a program has two answers, and `oro check` says when one was found.
+4. **`oro run` in another order comes first**, with one processor: a seed, and any run the set allows. It is how an author finds that a program has two answers, and `oro check` says when one was found. **Built 2026-12-26** ([orders](../../gauntlet/results/orders-2026-12-26.md)): `oro run -order=SEED`, and `-orders=N`, which says when two answers differ; `oro check` runs nothing, so it is `oro run` that says it.
 
 ## Why not
 

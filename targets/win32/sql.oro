@@ -28,6 +28,7 @@ module windows/sql {
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/sql {
+    use windows/basetsd
     use windows/sqltypes
     pub fn SQLAllocConnect(EnvironmentHandle ∈ sqltypes.SQLHENV) (ConnectionHandle ∈ Option(sqltypes.SQLHDBC), r ∈ sqltypes.SQLRETURN) { host expr call SQLAllocConnect(EnvironmentHandle, &ConnectionHandle) stdcall lib "odbc32" }
     pub fn SQLAllocEnv() (EnvironmentHandle ∈ Option(sqltypes.SQLHENV), r ∈ sqltypes.SQLRETURN) { host expr call SQLAllocEnv(&EnvironmentHandle) stdcall lib "odbc32" }
@@ -87,6 +88,7 @@ module windows/sql {
     pub fn SQLSetConnectAttr(ConnectionHandle ∈ sqltypes.SQLHDBC, Attribute ∈ sqltypes.SQLINTEGER, Value ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(Value) <= 2^31-1 ensure Value' == Value { host expr call SQLSetConnectAttr(ConnectionHandle, Attribute, Value, len(Value)) stdcall lib "odbc32" }
     pub fn SQLSetConnectAttr_null(ConnectionHandle ∈ sqltypes.SQLHDBC, Attribute ∈ sqltypes.SQLINTEGER, StringLength ∈ sqltypes.SQLINTEGER) (r ∈ sqltypes.SQLRETURN) where StringLength == 0 { host expr call SQLSetConnectAttr(ConnectionHandle, Attribute, NULL, StringLength) stdcall lib "odbc32" }
     pub fn SQLSetCursorName(StatementHandle ∈ sqltypes.SQLHSTMT, CursorName ∈ Array(0..255)) (r ∈ sqltypes.SQLRETURN) where len(CursorName) <= 2^15-1 ensure CursorName' == CursorName && CursorName' ↦ _ { host expr call SQLSetCursorName(StatementHandle, CursorName, len(CursorName)) stdcall lib "odbc32" }
+    pub fn SQLSetStmtAttr(StatementHandle ∈ sqltypes.SQLHSTMT, Attribute ∈ sqltypes.SQLINTEGER, Value ∈ basetsd.ULONG_PTR, StringLength ∈ sqltypes.SQLINTEGER) (r ∈ sqltypes.SQLRETURN) where (Attribute == 0 || Attribute == 1 || Attribute == 2 || Attribute == 3 || Attribute == 6 || Attribute == 7 || Attribute == 8 || Attribute == 11 || Attribute == 12 || Attribute == -1 || Attribute == -2) { host expr call SQLSetStmtAttr stdcall lib "odbc32" }
     pub fn SQLSpecialColumns(StatementHandle ∈ sqltypes.SQLHSTMT, IdentifierType ∈ sqltypes.SQLUSMALLINT, CatalogName ∈ Array(0..255), SchemaName ∈ Array(0..255), TableName ∈ Array(0..255), Scope ∈ sqltypes.SQLUSMALLINT, Nullable ∈ sqltypes.SQLUSMALLINT) (r ∈ sqltypes.SQLRETURN) where len(CatalogName) <= 2^15-1 && len(SchemaName) <= 2^15-1 && len(TableName) <= 2^15-1 ensure CatalogName' == CatalogName && SchemaName' == SchemaName && TableName' == TableName && CatalogName' ↦ _ && SchemaName' ↦ _ && TableName' ↦ _ { host expr call SQLSpecialColumns(StatementHandle, IdentifierType, CatalogName, len(CatalogName), SchemaName, len(SchemaName), TableName, len(TableName), Scope, Nullable) stdcall lib "odbc32" }
     pub fn SQLSpecialColumns_null_CatalogName(StatementHandle ∈ sqltypes.SQLHSTMT, IdentifierType ∈ sqltypes.SQLUSMALLINT, NameLength1 ∈ sqltypes.SQLSMALLINT, SchemaName ∈ Array(0..255), TableName ∈ Array(0..255), Scope ∈ sqltypes.SQLUSMALLINT, Nullable ∈ sqltypes.SQLUSMALLINT) (r ∈ sqltypes.SQLRETURN) where NameLength1 == 0 && len(SchemaName) <= 2^15-1 && len(TableName) <= 2^15-1 ensure SchemaName' == SchemaName && TableName' == TableName && SchemaName' ↦ _ && TableName' ↦ _ { host expr call SQLSpecialColumns(StatementHandle, IdentifierType, NULL, NameLength1, SchemaName, len(SchemaName), TableName, len(TableName), Scope, Nullable) stdcall lib "odbc32" }
     pub fn SQLSpecialColumns_null_SchemaName(StatementHandle ∈ sqltypes.SQLHSTMT, IdentifierType ∈ sqltypes.SQLUSMALLINT, CatalogName ∈ Array(0..255), NameLength2 ∈ sqltypes.SQLSMALLINT, TableName ∈ Array(0..255), Scope ∈ sqltypes.SQLUSMALLINT, Nullable ∈ sqltypes.SQLUSMALLINT) (r ∈ sqltypes.SQLRETURN) where len(CatalogName) <= 2^15-1 && NameLength2 == 0 && len(TableName) <= 2^15-1 ensure CatalogName' == CatalogName && TableName' == TableName && CatalogName' ↦ _ && TableName' ↦ _ { host expr call SQLSpecialColumns(StatementHandle, IdentifierType, CatalogName, len(CatalogName), NULL, NameLength2, TableName, len(TableName), Scope, Nullable) stdcall lib "odbc32" }
@@ -436,7 +438,7 @@ module windows/sql {
     pub SQL_NC_HIGH = 0
     pub SQL_NC_LOW = 1
 }
-// left out, a pointer to what the header does not say: SQLPutData, SQLSetDescField, SQLSetParam, SQLSetStmtAttr
+// left out, a pointer to what the header does not say: SQLPutData, SQLSetDescField, SQLSetParam
 // left out, a pointer whose direction the header does not say: SQLBindParam, SQLGetConnectOption, SQLGetStmtOption
 // left out, its value may be an address, held as a number: SQLSetConnectOption, SQLSetStmtOption
 // left out, memory the host writes after the call has answered: SQLBindCol, SQLSetDescRec

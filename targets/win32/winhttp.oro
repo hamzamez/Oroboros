@@ -2,6 +2,11 @@
 // HTTP for a program that is no browser: a session, a connection, a request, each a handle, and WinHttpCloseHandle takes each. Every name it is given is UTF-16 (stringapiset.wide), and it has no other form.
 // examples/win/fetch.oro asks for a page and sends one.
 module windows/winhttp {
+    use llvm
+    use windows/basetsd
+    use windows/errhandlingapi
+    use windows/held
+    use windows/stringapiset
     use windows/minwindef
     use windows/wininet
 
@@ -26,6 +31,36 @@ module windows/winhttp {
     pub fn WinHttpWriteData(h ∈ wininet.HINTERNET, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where blocks(h) && len(s) <= 2^32-1 ensure put <= len(s) && s' == s && s' ↦ _ {
         host expr call WinHttpWriteData(h, s, len(s), &put) stdcall lib "winhttp"
     }
+
+    // THE PROXY A PERSON SET for themselves, person(), and the one WinHTTP was set to for the machine, machine(), each `(bad, r)`, bad 0 or Windows' error: a list of servers and of what is asked with none, "" where there is none. And
+    // proxy_for, the one a page is asked through, by a script: the one at `script`, a URL in UTF-16, or with proxy_found the one the network's own DHCP and DNS name. WINHTTP_ACCESS_TYPE_NO_PROXY is 1 and _NAMED_PROXY 3.
+    // Their pages have each text freed by GlobalFree, and it is, after it is copied out.
+    set WINHTTP_CURRENT_USER_IE_PROXY_CONFIG = record { fAutoDetect ∈ minwindef.BOOL, lpszAutoConfigUrl ∈ basetsd.ULONG_PTR, lpszProxy ∈ basetsd.ULONG_PTR, lpszProxyBypass ∈ basetsd.ULONG_PTR }
+    repr WINHTTP_CURRENT_USER_IE_PROXY_CONFIG c(fAutoDetect, lpszAutoConfigUrl, lpszProxy, lpszProxyBypass)
+    set WINHTTP_PROXY_INFO = record { dwAccessType ∈ minwindef.DWORD, lpszProxy ∈ basetsd.ULONG_PTR, lpszProxyBypass ∈ basetsd.ULONG_PTR }
+    repr WINHTTP_PROXY_INFO c(dwAccessType, lpszProxy, lpszProxyBypass)
+    set WINHTTP_AUTOPROXY_OPTIONS_script = record { dwFlags ∈ minwindef.DWORD, lpszAutoConfigUrl ∈ Array(0..255), fAutoLogonIfChallenged ∈ minwindef.BOOL }
+    repr WINHTTP_AUTOPROXY_OPTIONS_script c(dwFlags, dwAutoDetectFlags ∈ minwindef.DWORD = 0, lpszAutoConfigUrl, lpvReserved ∈ ptr = 0, dwReserved ∈ minwindef.DWORD = 0, fAutoLogonIfChallenged)
+    set WINHTTP_AUTOPROXY_OPTIONS_network = record { dwFlags ∈ minwindef.DWORD, dwAutoDetectFlags ∈ minwindef.DWORD, fAutoLogonIfChallenged ∈ minwindef.BOOL }
+    repr WINHTTP_AUTOPROXY_OPTIONS_network c(dwFlags, dwAutoDetectFlags, lpszAutoConfigUrl ∈ ptr = 0, lpvReserved ∈ ptr = 0, dwReserved ∈ minwindef.DWORD = 0, fAutoLogonIfChallenged)
+    fn WinHttpGetIEProxyConfigForCurrentUser() (c ∈ WINHTTP_CURRENT_USER_IE_PROXY_CONFIG, r ∈ minwindef.BOOL) { host expr call WinHttpGetIEProxyConfigForCurrentUser(&c) stdcall lib "winhttp" }
+    fn WinHttpGetDefaultProxyConfiguration() (c ∈ WINHTTP_PROXY_INFO, r ∈ minwindef.BOOL) { host expr call WinHttpGetDefaultProxyConfiguration(&c) stdcall lib "winhttp" }
+    fn WinHttpGetProxyForUrl_script(h ∈ wininet.HINTERNET, url ∈ Array(0..255), o ∈ WINHTTP_AUTOPROXY_OPTIONS_script) (c ∈ WINHTTP_PROXY_INFO, r ∈ minwindef.BOOL)
+        where len(url) >= 2 && len(url) % 2 == 0 && url[len(url)-1] == 0 && url[len(url)-2] == 0 ensure url' == url { host expr call WinHttpGetProxyForUrl(h, url, &o, &c) stdcall lib "winhttp" }
+    fn WinHttpGetProxyForUrl_network(h ∈ wininet.HINTERNET, url ∈ Array(0..255), o ∈ WINHTTP_AUTOPROXY_OPTIONS_network) (c ∈ WINHTTP_PROXY_INFO, r ∈ minwindef.BOOL)
+        where len(url) >= 2 && len(url) % 2 == 0 && url[len(url)-1] == 0 && url[len(url)-2] == 0 ensure url' == url { host expr call WinHttpGetProxyForUrl(h, url, &o, &c) stdcall lib "winhttp" }
+    fn taken(at) { if at == 0 { "" } else { p = llvm.pointer_of(at); s = stringapiset.read_at(p); ignore(held.GlobalFree(p)); s } }
+    fn told(c, ok) { bad = errhandlingapi.why(ok); (bad, if ok == 0 { record { access : 0, proxy : "", bypass : "" } } else { record { access : c.dwAccessType, proxy : taken(c.lpszProxy), bypass : taken(c.lpszProxyBypass) } }) }
+    pub fn person() {
+        (c, ok) = WinHttpGetIEProxyConfigForCurrentUser()
+        bad = errhandlingapi.why(ok)
+        (bad, if ok == 0 { record { detect : 0, script : "", proxy : "", bypass : "" } } else {
+            record { detect : c.fAutoDetect, script : taken(c.lpszAutoConfigUrl), proxy : taken(c.lpszProxy), bypass : taken(c.lpszProxyBypass) }
+        })
+    }
+    pub fn machine() { (c, ok) = WinHttpGetDefaultProxyConfiguration(); told(c, ok) }
+    pub fn proxy_for(h, url, script) { (c, ok) = WinHttpGetProxyForUrl_script(h, url, record { dwFlags : 2, lpszAutoConfigUrl : script, fAutoLogonIfChallenged : 0 }); told(c, ok) }
+    pub fn proxy_found(h, url) { (c, ok) = WinHttpGetProxyForUrl_network(h, url, record { dwFlags : 1, dwAutoDetectFlags : 3, fAutoLogonIfChallenged : 0 }); told(c, ok) }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winhttp {
@@ -810,4 +845,4 @@ module windows/winhttp {
 // left out, an address answered through a pointer: WinHttpQueryConnectionGroup
 // left out, it is given a function, and SAL does not say until when the host calls it: WinHttpRegisterProxyChangeNotification, WinHttpSetStatusCallback
 // left out, memory the host writes after the call has answered: WinHttpReadDataEx, WinHttpWebSocketSend
-// left out, the header says IN or OUT of it, and not that it is one: WinHttpGetDefaultProxyConfiguration, WinHttpGetIEProxyConfigForCurrentUser, WinHttpGetProxyForUrl, WinHttpSetDefaultProxyConfiguration
+// left out, the header says IN or OUT of it, and not that it is one: WinHttpGetProxyForUrl, WinHttpSetDefaultProxyConfiguration

@@ -2,6 +2,15 @@
 //
 // THE RESTART MANAGER says which programs hold a file. Each answer is the error itself, 0 for success; a user has at most 64 sessions. A session's key is UTF-16 and
 // the files a table of addresses, so no session is begun here yet, and what is declared waits for that.
+module windows/restartmanager {
+    use windows/minwindef
+    // ONE FILE TOLD OF, by its whole path in UTF-16 (stringapiset.wide), to a session RmStartSession opened: RmGetList then says which programs hold it. RmRegisterResources takes an array of such texts' addresses, here of one, and may be called
+    // for each file: its page has it add to what the session has. 0, or Windows' error.
+    set ONE_PATH = record { path ∈ Array(0..255) }
+    repr ONE_PATH c(path)
+    pub fn RmRegisterResources_file(session ∈ minwindef.DWORD, path ∈ Array(0..255)) (r ∈ minwindef.DWORD) where len(path) >= 2 && len(path) % 2 == 0 && path[len(path)-1] == 0 && path[len(path)-2] == 0 { register(session, 1, record { path : path }, 0, 'none, 0, 'none) }
+    fn register(session ∈ minwindef.DWORD, n ∈ minwindef.UINT, f ∈ ONE_PATH, programs ∈ minwindef.UINT, program ∈ Option(ptr), services ∈ minwindef.UINT, service ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call RmRegisterResources(session, n, &f, programs, program, services, service) stdcall lib "rstrtmgr" }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/restartmanager {
     use windows/minwindef

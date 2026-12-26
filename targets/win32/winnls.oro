@@ -17,13 +17,15 @@
 // callback stops it at the first nation or lets it run through all 250, so its
 // answer does not show the λ's.
 module windows/winnls {
+    use windows/held
+    use windows/basetsd
     use windows/errhandlingapi
     use windows/stringapiset
     use windows/minwindef
     use windows/winnt
 
     pub set GEOID = winnt.LONG
-    pub set GEO_ENUMPROC = fn(g ∈ GEOID) (r ∈ minwindef.BOOL)
+    pub set GEO_ENUMPROC = fn(g ∈ GEOID) (r ∈ minwindef.BOOL) ordered // its page: it goes on until the last place, or until one answers FALSE, so they are one after another
     repr GEO_ENUMPROC c(g) stdcall
     pub fn EnumSystemGeoID(c ∈ minwindef.DWORD, parent ∈ GEOID, f ∈ GEO_ENUMPROC) (r ∈ minwindef.BOOL) ensure f' ↦ _ {
         host expr call EnumSystemGeoID stdcall lib "kernel32"
@@ -48,6 +50,13 @@ module windows/winnls {
     pub fn calendarNumber(Locale ∈ winnt.LCID, Calendar ∈ CALID, CalType ∈ CALTYPE) (minwindef.DWORD, minwindef.INT) { GetCalendarInfoDefaultA(Locale, Calendar, CalType, 0) }
     fn GetCalendarInfoDefaultA(Locale ∈ winnt.LCID, Calendar ∈ CALID, CalType ∈ CALTYPE, cchData ∈ minwindef.INT) (lpValue ∈ minwindef.DWORD, r ∈ minwindef.INT) where cchData == 0 {
         host expr call GetCalendarInfoA(Locale, Calendar, CalType, NULL, cchData, &lpValue) stdcall lib "kernel32"
+    }
+
+    // THE PLACES WINDOWS KNOWS, nations 16, regions 14 or every one 0, by their numbers, which GetGeoInfoA tells of: step(acc, place), from z, and `(bad, r)` as below. EnumSystemGeoID's page: 0 where it fails.
+    pub fn places(class, z, step) {
+        var acc := z
+        ok = EnumSystemGeoID(class, 0, fn(g) { acc := step(acc, g); 1 })
+        (errhandlingapi.why(ok), acc)
     }
 
     // THE NAMES OF THE LOCALES, "en-US" and the rest, in the system's order: step(acc, name) for each, from z, and `(bad, r)`, bad 0 or Windows' error, as of each list below: ERROR_INVALID_FLAGS 1004, or ERROR_INVALID_PARAMETER 87 for a locale there is none of. The text Windows calls with is its own and only while it calls, so the callback is the target's and a step is given a copy.
@@ -94,6 +103,16 @@ module windows/winnls {
     pub fn languages(z, step) {
         var acc := z
         ok = EnumUILanguagesW(fn(name) { acc := step(acc, stringapiset.read(name)); 1 }, 8)
+        (errhandlingapi.why(ok), acc)
+    }
+
+    // THE CODE PAGES, those installed, CP_INSTALLED 1, or those there may be, CP_SUPPORTED 2, by their numbers in decimal: step(acc, name), from z, and `(bad, r)`. typedef BOOL (CALLBACK *CODEPAGE_ENUMPROCA)(LPSTR)
+    set EACH_PAGE = fn(name ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
+    repr EACH_PAGE c(name) stdcall
+    fn EnumSystemCodePagesA(f ∈ EACH_PAGE, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumSystemCodePagesA(f, flags) stdcall lib "kernel32" }
+    pub fn code_pages(flags, z, step) {
+        var acc := z
+        ok = EnumSystemCodePagesA(fn(name) { acc := step(acc, held.told(name)); 1 }, flags)
         (errhandlingapi.why(ok), acc)
     }
 }
@@ -822,7 +841,7 @@ module windows/winnls {
     pub NormalizationKC = 5
     pub NormalizationKD = 6
 }
-// left out, it is given a function, and SAL does not say until when the host calls it: EnumCalendarInfoA, EnumCalendarInfoExA, EnumCalendarInfoExW, EnumCalendarInfoW, EnumDateFormatsA, EnumDateFormatsExA, EnumDateFormatsExW, EnumDateFormatsW, EnumLanguageGroupLocalesA, EnumLanguageGroupLocalesW, EnumSystemCodePagesA, EnumSystemCodePagesW, EnumSystemGeoNames, EnumSystemLanguageGroupsA, EnumSystemLanguageGroupsW, EnumSystemLocalesA, EnumSystemLocalesW, EnumTimeFormatsA, EnumTimeFormatsW, EnumUILanguagesA
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumCalendarInfoA, EnumCalendarInfoExA, EnumCalendarInfoExW, EnumCalendarInfoW, EnumDateFormatsA, EnumDateFormatsExA, EnumDateFormatsExW, EnumDateFormatsW, EnumLanguageGroupLocalesA, EnumLanguageGroupLocalesW, EnumSystemGeoNames, EnumSystemLanguageGroupsA, EnumSystemLanguageGroupsW, EnumSystemLocalesA, EnumSystemLocalesW, EnumTimeFormatsA, EnumTimeFormatsW, EnumUILanguagesA
 // left out, its page says that its text is in another code page than the program's, and its UTF-16 form is declared: GetCurrencyFormatA, GetNumberFormatA, SetCalendarInfoA, SetLocaleInfoA
 // left out, no DLL of this Windows exports it where the SDK says: RestoreThreadPreferredUILanguages, SetThreadPreferredUILanguages2
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetCPInfoExW, GetGeoInfoW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): EnumSystemCodePagesW, GetCPInfoExW, GetGeoInfoW

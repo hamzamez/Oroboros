@@ -441,8 +441,10 @@ lmaccess.NetGroupDelUser	GroupName,Username,servername	lends	NET	https://learn.m
 lmaccess.NetIsServiceAccount	AccountName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetIsServiceAccount2	AccountName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetLocalGroupAddMember	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetLocalGroupAddMembers	group	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetLocalGroupDel	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetLocalGroupDelMember	groupname,servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmaccess.NetLocalGroupDelMembers	group	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetLocalGroupGetMembers	localgroupname	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetRemoveServiceAccount	AccountName,ServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmaccess.NetUserChangePassword	domainname,newpassword,oldpassword,username	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
@@ -1648,6 +1650,7 @@ winver.GetFileVersionInfoExA	lpwstrFilename	lends	A	https://learn.microsoft.com/
 winver.GetFileVersionInfoSizeExA	lpwstrFilename	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winver.VerFindFileA	szAppDir,szFileName,szWinDir	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winver.VerInstallFileA	szCurDir,szDestDir,szDestFileName,szSrcDir,szSrcFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winver.VerQueryValueA	name	lends	C: looks a name up in the block it is given, and answers an address in that	https://learn.microsoft.com/en-us/windows/win32/api/winver/nf-winver-verqueryvaluea
 wlanapi.WlanDeleteProfile	strProfileName	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
 wlanapi.WlanDeviceServiceCommand	pInBuffer	lends	P: the WLAN service	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle
 wlanapi.WlanGetProfile	strProfileName	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofile

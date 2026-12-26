@@ -6,12 +6,50 @@ module windows/winevt {
     pub set EVT_HANDLE = host "EVT_HANDLE__*"
 }
 module windows/winevt {
+    use windows/errhandlingapi
     use windows/minwindef
+    use windows/stringapiset
 
     // THE NEXT EVENT OF A QUERY OR A SUBSCRIPTION, which EvtClose closes, or 'none: none is left (GetLastError ERROR_NO_MORE_ITEMS), or none came in `timeout` milliseconds (ERROR_TIMEOUT), of which 2^32-1 is for ever.
     // EvtNext gives a table of handles, as many as are asked for, and here one is.
     fn EvtNext(results ∈ EVT_HANDLE, size ∈ minwindef.DWORD, timeout ∈ minwindef.DWORD, flags ∈ minwindef.DWORD) (event ∈ Option(EVT_HANDLE), returned ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where size == 1 { host expr call EvtNext(results, size, &event, timeout, flags, &returned) stdcall lib "wevtapi" }
     pub fn next(results ∈ EVT_HANDLE, timeout ∈ minwindef.DWORD) (Option(EVT_HANDLE)) { (event, n, ok) = EvtNext(results, 1, timeout, 0); ignore(n + ok); event }
+
+    // EVERY EVENT OF A QUERY, or of a subscription for as long as they come within `timeout` milliseconds: step(acc, e), from z, and `(bad, r)`, bad 0 where none was left, ERROR_NO_MORE_ITEMS, 259, by EvtNext's page, and else
+    // Windows' error, ERROR_TIMEOUT 1460 among them. e is closed after its step. AND THE LOGS THERE ARE, their providers, and what a provider says it may write, each the same way: their pages have FALSE for both, and the same
+    // error for the end. A name has room for 1024 units, and one longer ends the list with ERROR_INSUFFICIENT_BUFFER, 122.
+    pub fn events(results ∈ EVT_HANDLE, timeout, z, step) {
+        loop acc = z {
+            else -> case next(results, timeout) { 'none -> (errhandlingapi.ended(259), acc); 'some(e) -> { r = step(acc, e); ignore(EvtClose(e)); again(r) } }
+        }
+    }
+    fn names(opened, z, step, logs) {
+        case opened {
+            'none -> (errhandlingapi.why(0), z)
+            'some(h) -> {
+                var b := array { 0 : _ ∈ 0..2047 }
+                (bad, r) = loop acc = z {
+                    else -> { (n, ok) = if logs { EvtNextChannelPath(h, 1024, b) } else { EvtNextPublisherId(h, 1024, b) }; if ok == 0 { (errhandlingapi.ended(259), acc) } else { ignore(n); again(step(acc, stringapiset.narrow(b, stringapiset.units(b)))) } }
+                }
+                ignore(EvtClose(h))
+                (bad, r)
+            }
+        }
+    }
+    pub fn channels(session, z, step) { names(EvtOpenChannelEnum(session, 0), z, step, true) }
+    pub fn publishers(session, z, step) { names(EvtOpenPublisherEnum(session, 0), z, step, false) }
+    pub fn metadata(publisher ∈ EVT_HANDLE, z, step) {
+        case EvtOpenEventMetadataEnum(publisher, 0) {
+            'none -> (errhandlingapi.why(0), z)
+            'some(h) -> {
+                (bad, r) = loop acc = z {
+                    else -> case EvtNextEventMetadata(h, 0) { 'none -> (errhandlingapi.ended(259), acc); 'some(e) -> { r = step(acc, e); ignore(EvtClose(e)); again(r) } }
+                }
+                ignore(EvtClose(h))
+                (bad, r)
+            }
+        }
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winevt {

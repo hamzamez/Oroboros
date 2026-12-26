@@ -6,7 +6,6 @@ module windows/dciman {
     pub set HWINWATCH = host "HWINWATCH__*"
     pub fn DCIOpenProvider() (r ∈ Option(windef.HDC)) { host expr call DCIOpenProvider stdcall lib "dciman32" niche NULL }
     pub fn DCICloseProvider(hdc ∈ windef.HDC) () { host stmt call DCICloseProvider stdcall lib "dciman32" }
-    pub fn WinWatchOpen(hwnd ∈ windef.HWND) (r ∈ Option(HWINWATCH)) { host expr call WinWatchOpen stdcall lib "dciman32" niche NULL }
     pub fn WinWatchClose(hWW ∈ HWINWATCH) () { host stmt call WinWatchClose stdcall lib "dciman32" }
     pub fn WinWatchDidStatusChange(hWW ∈ HWINWATCH) (r ∈ minwindef.BOOL) { host expr call WinWatchDidStatusChange stdcall lib "dciman32" }
     pub WINWATCHNOTIFY_START = 0
@@ -16,4 +15,5 @@ module windows/dciman {
     pub WINWATCHNOTIFY_CHANGED = 4
 }
 // left out, a pointer whose direction the header does not say: DCIBeginAccess, DCICreateOffscreen, DCICreateOverlay, DCICreatePrimary, DCIDestroy, DCIDraw, DCIEndAccess, DCIEnum, DCISetClipList, DCISetDestination, DCISetSrcDestClip, GetDCRegionData, GetWindowRegionData, WinWatchGetClipList
+// left out, it answers a handle, and nobody says what it answers where it fails: WinWatchOpen
 // left out, it is given a function, and SAL does not say until when the host calls it: WinWatchNotify

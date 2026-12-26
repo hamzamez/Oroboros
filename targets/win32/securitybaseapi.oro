@@ -78,6 +78,7 @@ module windows/securitybaseapi {
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/securitybaseapi {
+    use windows/basetsd
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
@@ -161,6 +162,8 @@ module windows/securitybaseapi {
     pub fn AccessCheckAndAuditAlarmW_null(SubsystemName ∈ Array(0..255), HandleId ∈ Option(ptr), ObjectTypeName ∈ Array(0..255), SecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, DesiredAccess ∈ minwindef.DWORD, GenericMapping ∈ winnt.GENERIC_MAPPING, ObjectCreation ∈ minwindef.BOOL) (GrantedAccess ∈ minwindef.DWORD, AccessStatus ∈ minwindef.BOOL, pfGenerateOnClose ∈ minwindef.BOOL, r ∈ minwindef.BOOL) where len(SubsystemName) >= 2 && len(SubsystemName) % 2 == 0 && SubsystemName[len(SubsystemName)-1] == 0 && SubsystemName[len(SubsystemName)-2] == 0 && len(ObjectTypeName) >= 2 && len(ObjectTypeName) % 2 == 0 && ObjectTypeName[len(ObjectTypeName)-1] == 0 && ObjectTypeName[len(ObjectTypeName)-2] == 0 ensure SubsystemName' == SubsystemName && ObjectTypeName' == ObjectTypeName && SubsystemName' ↦ _ && ObjectTypeName' ↦ _ { host expr call AccessCheckAndAuditAlarmW(SubsystemName, HandleId, ObjectTypeName, NULL, SecurityDescriptor, DesiredAccess, &GenericMapping, ObjectCreation, &GrantedAccess, &AccessStatus, &pfGenerateOnClose) stdcall lib "advapi32" }
     pub fn GetFileSecurityW(lpFileName ∈ Array(0..255), RequestedInformation ∈ winnt.SECURITY_INFORMATION, pSecurityDescriptor ∈ Array(0..255) inout) (lpnLengthNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 && len(pSecurityDescriptor) <= 2^32-1 ensure lpFileName' == lpFileName && lpFileName' ↦ _ { host expr call GetFileSecurityW(lpFileName, RequestedInformation, pSecurityDescriptor, len(pSecurityDescriptor), &lpnLengthNeeded) stdcall lib "advapi32" }
     pub fn GetFileSecurityW_null(lpFileName ∈ Array(0..255), RequestedInformation ∈ winnt.SECURITY_INFORMATION, nLength ∈ minwindef.DWORD) (lpnLengthNeeded ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 && nLength == 0 ensure lpFileName' == lpFileName && lpFileName' ↦ _ { host expr call GetFileSecurityW(lpFileName, RequestedInformation, NULL, nLength, &lpnLengthNeeded) stdcall lib "advapi32" }
+    pub fn ObjectCloseAuditAlarmW(SubsystemName ∈ Array(0..255), HandleId ∈ basetsd.ULONG_PTR, GenerateOnClose ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where len(SubsystemName) >= 2 && len(SubsystemName) % 2 == 0 && SubsystemName[len(SubsystemName)-1] == 0 && SubsystemName[len(SubsystemName)-2] == 0 ensure SubsystemName' == SubsystemName { host expr call ObjectCloseAuditAlarmW stdcall lib "advapi32" }
+    pub fn ObjectDeleteAuditAlarmW(SubsystemName ∈ Array(0..255), HandleId ∈ basetsd.ULONG_PTR, GenerateOnClose ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where len(SubsystemName) >= 2 && len(SubsystemName) % 2 == 0 && SubsystemName[len(SubsystemName)-1] == 0 && SubsystemName[len(SubsystemName)-2] == 0 ensure SubsystemName' == SubsystemName { host expr call ObjectDeleteAuditAlarmW stdcall lib "advapi32" }
     pub fn SetFileSecurityW(lpFileName ∈ Array(0..255), SecurityInformation ∈ winnt.SECURITY_INFORMATION, pSecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR) (r ∈ minwindef.BOOL) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpFileName' == lpFileName && lpFileName' ↦ _ { host expr call SetFileSecurityW stdcall lib "advapi32" }
     pub SIGNING_LEVEL_FILE_CACHE_FLAG_NOT_VALIDATED = 1
     pub SIGNING_LEVEL_FILE_CACHE_FLAG_VALIDATE_ONLY = 4
@@ -170,7 +173,7 @@ module windows/securitybaseapi {
 // left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: PrivilegedServiceAuditAlarmW
 // left out, a count written _Inexpressible_(GetSidLengthRequired(nSubAuthorityCount)): InitializeSid
 // left out, a handle of the program's written again through a pointer: DestroyPrivateObjectSecurity, SetPrivateObjectSecurity, SetPrivateObjectSecurityEx
-// left out, a pointer to what the header does not say: AccessCheckByTypeAndAuditAlarmW, AccessCheckByTypeResultListAndAuditAlarmByHandleW, AccessCheckByTypeResultListAndAuditAlarmW, ObjectCloseAuditAlarmW, ObjectDeleteAuditAlarmW, ObjectOpenAuditAlarmW, ObjectPrivilegeAuditAlarmW
+// left out, a pointer to what the header does not say: AccessCheckByTypeAndAuditAlarmW, AccessCheckByTypeResultListAndAuditAlarmByHandleW, AccessCheckByTypeResultListAndAuditAlarmW, ObjectOpenAuditAlarmW, ObjectPrivilegeAuditAlarmW
 // left out, a table of handles: SetCachedSigningLevel
 // left out, an address answered through a pointer: DeriveCapabilitySidsFromName, GetSecurityDescriptorDacl, GetSecurityDescriptorSacl
 // left out, it answers an address: FreeSid, GetSidIdentifierAuthority, GetSidSubAuthority, GetSidSubAuthorityCount

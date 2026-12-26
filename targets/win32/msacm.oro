@@ -11,6 +11,10 @@ module windows/msacm {
     repr ACMDRIVERDETAILSA c(cbStruct ∈ minwindef.DWORD = size, fccType, fccComp, wMid, wPid, vdwACM, vdwDriver, fdwSupport, cFormatTags, cFilterTags, hicon, szShortName[32], szLongName[128], szCopyright[80], szLicensing[128], szFeatures[512]) pack(1)
     pub set ACMDRIVERENUMCB = fn(hadid ∈ HACMDRIVERID, fdwSupport ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ordered
     repr ACMDRIVERENUMCB c(hadid, ctx, fdwSupport) stdcall
+    pub set ACMFILTERTAGDETAILSA = record { dwFilterTagIndex ∈ minwindef.DWORD, dwFilterTag ∈ minwindef.DWORD, cbFilterSize ∈ minwindef.DWORD, fdwSupport ∈ minwindef.DWORD, cStandardFilters ∈ minwindef.DWORD, szFilterTag ∈ Array(0..255) }
+    repr ACMFILTERTAGDETAILSA c(cbStruct ∈ minwindef.DWORD = size, dwFilterTagIndex, dwFilterTag, cbFilterSize, fdwSupport, cStandardFilters, szFilterTag[48]) pack(1)
+    pub set ACMFORMATTAGDETAILSA = record { dwFormatTagIndex ∈ minwindef.DWORD, dwFormatTag ∈ minwindef.DWORD, cbFormatSize ∈ minwindef.DWORD, fdwSupport ∈ minwindef.DWORD, cStandardFormats ∈ minwindef.DWORD, szFormatTag ∈ Array(0..255) }
+    repr ACMFORMATTAGDETAILSA c(cbStruct ∈ minwindef.DWORD = size, dwFormatTagIndex, dwFormatTag, cbFormatSize, fdwSupport, cStandardFormats, szFormatTag[48]) pack(1)
     pub set HACMDRIVER = host "HACMDRIVER__*"
     pub set HACMDRIVERID = host "HACMDRIVERID__*"
     pub set HACMOBJ = host "HACMOBJ__*"
@@ -26,7 +30,9 @@ module windows/msacm {
     pub fn acmDriverMessage(had ∈ HACMDRIVER, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call acmDriverMessage stdcall lib "msacm32" }
     pub fn acmDriverPriority(hadid ∈ HACMDRIVERID, dwPriority ∈ minwindef.DWORD, fdwPriority ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverPriority stdcall lib "msacm32" }
     pub fn acmDriverDetailsA(hadid ∈ HACMDRIVERID, fdwDetails ∈ minwindef.DWORD) (padd ∈ ACMDRIVERDETAILSA, r ∈ mmsyscom.MMRESULT) { host expr call acmDriverDetailsA(hadid, &padd, fdwDetails) stdcall lib "msacm32" }
+    pub fn acmFormatTagDetailsA(had ∈ HACMDRIVER, paftd ∈ ACMFORMATTAGDETAILSA inout, fdwDetails ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmFormatTagDetailsA(had, &paftd, fdwDetails) stdcall lib "msacm32" }
     pub fn acmFormatSuggest(had ∈ Option(HACMDRIVER), pwfxSrc ∈ mmeapi.WAVEFORMATEX, pwfxDst ∈ mmeapi.WAVEFORMATEX inout, cbwfxDst ∈ minwindef.DWORD, fdwSuggest ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) where cbwfxDst <= 18 && pwfxSrc.cbSize == 0 { host expr call acmFormatSuggest(had, &pwfxSrc, &pwfxDst, cbwfxDst, fdwSuggest) stdcall lib "msacm32" }
+    pub fn acmFilterTagDetailsA(had ∈ HACMDRIVER, paftd ∈ ACMFILTERTAGDETAILSA inout, fdwDetails ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmFilterTagDetailsA(had, &paftd, fdwDetails) stdcall lib "msacm32" }
     pub fn acmStreamOpen(had ∈ Option(HACMDRIVER), pwfxSrc ∈ mmeapi.WAVEFORMATEX, pwfxDst ∈ mmeapi.WAVEFORMATEX, pwfltr ∈ Option(ptr), dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phas ∈ Option(HACMSTREAM), r ∈ mmsyscom.MMRESULT) where fdwOpen / 65536 % 8 != 3 && pwfxSrc.cbSize == 0 && pwfxDst.cbSize == 0 { host expr call acmStreamOpen(&phas, had, &pwfxSrc, &pwfxDst, pwfltr, dwCallback, dwInstance, fdwOpen) stdcall lib "msacm32" }
     pub fn acmStreamClose(has ∈ HACMSTREAM, fdwClose ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamClose stdcall lib "msacm32" }
     pub fn acmStreamSize(has ∈ HACMSTREAM, cbInput ∈ minwindef.DWORD, fdwSize ∈ minwindef.DWORD) (pdwOutputBytes ∈ minwindef.DWORD, r ∈ mmsyscom.MMRESULT) { host expr call acmStreamSize(has, cbInput, &pdwOutputBytes, fdwSize) stdcall lib "msacm32" }
@@ -160,5 +166,5 @@ module windows/msacm {
     pub ACM_STREAMCONVERTF_START = 16
     pub ACM_STREAMCONVERTF_END = 32
 }
-// left out, a pointer whose direction the header does not say: acmFilterChooseA, acmFilterChooseW, acmFilterDetailsA, acmFilterDetailsW, acmFilterEnumA, acmFilterEnumW, acmFilterTagDetailsA, acmFilterTagDetailsW, acmFilterTagEnumA, acmFilterTagEnumW, acmFormatChooseA, acmFormatChooseW, acmFormatDetailsA, acmFormatDetailsW, acmFormatEnumA, acmFormatEnumW, acmFormatTagDetailsA, acmFormatTagDetailsW, acmFormatTagEnumA, acmFormatTagEnumW, acmStreamConvert, acmStreamPrepareHeader, acmStreamUnprepareHeader
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): acmDriverAddW, acmDriverDetailsW
+// left out, a pointer whose direction the header does not say: acmFilterChooseA, acmFilterChooseW, acmFilterDetailsA, acmFilterDetailsW, acmFilterEnumA, acmFilterEnumW, acmFilterTagEnumA, acmFilterTagEnumW, acmFormatChooseA, acmFormatChooseW, acmFormatDetailsA, acmFormatDetailsW, acmFormatEnumA, acmFormatEnumW, acmFormatTagEnumA, acmFormatTagEnumW, acmStreamConvert, acmStreamPrepareHeader, acmStreamUnprepareHeader
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): acmDriverAddW, acmDriverDetailsW, acmFilterTagDetailsW, acmFormatTagDetailsW

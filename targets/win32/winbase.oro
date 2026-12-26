@@ -1,9 +1,13 @@
 // WinBase.h (ADR 0126), the names its partition kept.
 module windows/winbase {
+    use windows/held
+    use llvm/str
     use windows/basetsd
+    use windows/errhandlingapi
     use windows/fileapi
     use windows/minwindef
     use windows/processenv
+    use windows/processthreadsapi
     use windows/winnt
 
     // A C STRING WIN32 OWNS, INTO OURS (ADR 0091's other half, ADR 0112):
@@ -75,6 +79,54 @@ module windows/winbase {
     // Its size is high · 2^32 + low, and is said, where a file's own would do.
     fn no_file() (winnt.HANDLE) pure { host expr "inttoptr i64 -1 to ptr" }
     pub fn CreateFileMappingA_memory(protect, high, low, name) where high + low >= 1 { CreateFileMappingA(no_file(), 'none, protect, high, low, name) }
+
+    // THE MOUNTED FOLDERS OF A VOLUME, named as \\?\Volume{…}\ is, by their paths from its root: step(acc, path), from z, and `(bad, r)`, bad 0 or Windows' error; ERROR_ACCESS_DENIED, 5, of a volume whose list only an administrator reads.
+    // The page of FindNextVolumeMountPointW: ERROR_NO_MORE_FILES, 18, where there is no more, and of the first it is the same where there is none.
+    fn first_text(b ∈ Array(0..255)) (String) {
+        k = loop i = 0 { i >= len(b) || b[i] == 0 -> i; else -> again(i + 1) }
+        if utf8_valid(b[0:k]) { str.text(b[0:k]) } else { "" }
+    }
+    pub fn mount_points(volume ∈ String, z, step) where nulfree(volume) {
+        var b := array { 0 : _ ∈ 0..1023 }
+        case FindFirstVolumeMountPointA(volume, b) {
+            'none -> (errhandlingapi.ended(18), z)
+            'some(h) -> {
+                (bad, r) = loop acc = z, more = 1 {
+                    more == 0 -> (errhandlingapi.ended(18), acc)
+                    else -> { r = step(acc, first_text(b)); again(r, FindNextVolumeMountPointA(h, b)) }
+                }
+                ignore(FindVolumeMountPointClose(h))
+                (bad, r)
+            }
+        }
+    }
+
+    // HOW THIS PROCESS WAS STARTED, as its parent asked: the title and the desktop it was given, where its window was to be and how large, how it was to be shown, SW_SHOWNORMAL and the like, and which of it all was said, the bits of dwFlags,
+    // STARTF_USESHOWWINDOW 1 for the last. GetStartupInfoA's page: it answers always, and its texts are Windows'.
+    set STARTUPINFOA_told = record { cb ∈ minwindef.DWORD, lpDesktop ∈ basetsd.ULONG_PTR, lpTitle ∈ basetsd.ULONG_PTR, dwX ∈ minwindef.DWORD, dwY ∈ minwindef.DWORD, dwXSize ∈ minwindef.DWORD, dwYSize ∈ minwindef.DWORD,
+        dwXCountChars ∈ minwindef.DWORD, dwYCountChars ∈ minwindef.DWORD, dwFillAttribute ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, wShowWindow ∈ minwindef.WORD, cbReserved2 ∈ minwindef.WORD,
+        hStdInput ∈ Option(winnt.HANDLE), hStdOutput ∈ Option(winnt.HANDLE), hStdError ∈ Option(winnt.HANDLE) }
+    repr STARTUPINFOA_told c(cb, lpReserved ∈ ptr = 0, lpDesktop, lpTitle, dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags, wShowWindow, cbReserved2, lpReserved2 ∈ ptr = 0, hStdInput, hStdOutput, hStdError)
+    fn GetStartupInfoA() (s ∈ STARTUPINFOA_told) { host stmt call GetStartupInfoA(&s) stdcall lib "kernel32" }
+    pub fn started() {
+        s = GetStartupInfoA()
+        record { desktop : held.told(s.lpDesktop), title : held.told(s.lpTitle), x : s.dwX, y : s.dwY, width : s.dwXSize, height : s.dwYSize, columns : s.dwXCountChars, rows : s.dwYCountChars, colors : s.dwFillAttribute, flags : s.dwFlags, show : s.wShowWindow }
+    }
+
+    // A PROGRAM STARTED AS SOMEBODY ELSE, as `runas` does it: the person, the domain, "." for this machine, and the password in UTF-16, and a command line, whose first word is the program and which Windows writes over. LOGON_WITH_PROFILE, 1,
+    // has the person's part of the registry loaded first. The handles answered are the caller's to close. Its page: 0 where it fails, ERROR_LOGON_FAILURE, 1326, where the name or the password is wrong.
+    set STARTUPINFOW_shown = record { dwFlags ∈ minwindef.DWORD, wShowWindow ∈ minwindef.WORD }
+    repr STARTUPINFOW_shown c(cb ∈ minwindef.DWORD = size, lpReserved ∈ ptr = 0, lpDesktop ∈ ptr = 0, lpTitle ∈ ptr = 0, dwX ∈ minwindef.DWORD = 0, dwY ∈ minwindef.DWORD = 0, dwXSize ∈ minwindef.DWORD = 0, dwYSize ∈ minwindef.DWORD = 0,
+        dwXCountChars ∈ minwindef.DWORD = 0, dwYCountChars ∈ minwindef.DWORD = 0, dwFillAttribute ∈ minwindef.DWORD = 0, dwFlags, wShowWindow, cbReserved2 ∈ minwindef.WORD = 0, lpReserved2 ∈ ptr = 0, hStdInput ∈ ptr = 0, hStdOutput ∈ ptr = 0, hStdError ∈ ptr = 0)
+    fn start_as(lpUsername ∈ Array(0..255), lpDomain ∈ Array(0..255), lpPassword ∈ Array(0..255), dwLogonFlags ∈ minwindef.DWORD, program ∈ Option(ptr), lpCommandLine ∈ Array(0..255) inout, dwCreationFlags ∈ minwindef.DWORD, environment ∈ Option(ptr), directory ∈ Option(ptr), lpStartupInfo ∈ STARTUPINFOW_shown)
+        (lpProcessInformation ∈ processthreadsapi.PROCESS_INFORMATION, r ∈ minwindef.BOOL)
+        ensure lpUsername' == lpUsername && lpDomain' == lpDomain && lpPassword' == lpPassword {
+        host expr call CreateProcessWithLogonW(lpUsername, lpDomain, lpPassword, dwLogonFlags, program, lpCommandLine, dwCreationFlags, environment, directory, &lpStartupInfo, &lpProcessInformation) stdcall lib "advapi32"
+    }
+    pub fn CreateProcessWithLogonW_null(user ∈ Array(0..255), domain ∈ Array(0..255), password ∈ Array(0..255), flags ∈ minwindef.DWORD, command ∈ Array(0..255) inout, creation ∈ minwindef.DWORD) (processthreadsapi.PROCESS_INFORMATION, minwindef.BOOL)
+        where len(user) >= 2 && len(user) % 2 == 0 && user[len(user)-1] == 0 && user[len(user)-2] == 0 && len(domain) >= 2 && len(domain) % 2 == 0 && domain[len(domain)-1] == 0 && domain[len(domain)-2] == 0 && len(password) >= 2 && len(password) % 2 == 0 && password[len(password)-1] == 0 && password[len(password)-2] == 0 && len(command) >= 2 && len(command) % 2 == 0 && command[len(command)-1] == 0 && command[len(command)-2] == 0 {
+        start_as(user, domain, password, flags, 'none, command, creation, 'none, 'none, record { dwFlags : 0, wShowWindow : 0 })
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winbase {
@@ -1354,7 +1406,6 @@ module windows/winbase {
 // left out, JOB_SET_ARRAY: it holds an address, and a program has none to give: CreateJobSet
 // left out, PRIVILEGE_SET: its last field, Privilege, is as long as the rest of it: PrivilegedServiceAuditAlarmA
 // left out, REASON_CONTEXT: it holds a union no one member of which says it whole: PowerCreateRequest
-// left out, STARTUPINFOA: it holds strings a program gives, and an answer of it is not read: GetStartupInfoA
 // left out, STARTUPINFOW: it holds an address, and a program has none to give: CreateProcessWithLogonW, CreateProcessWithTokenW
 // left out, a count written _String_length_(lpString1) + _String_length_(lpString2) + 1: lstrcatA, lstrcatW
 // left out, a count written _String_length_(lpString2) + 1: lstrcpyA, lstrcpyW

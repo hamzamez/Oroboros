@@ -233,6 +233,8 @@ module windows/wingdi {
     repr GLYPHMETRICS c(gmBlackBoxX, gmBlackBoxY, gmptGlyphOrigin, gmCellIncX, gmCellIncY)
     pub set KERNINGPAIR = record { wFirst ∈ minwindef.WORD, wSecond ∈ minwindef.WORD, iKernAmount ∈ minwindef.INT }
     repr KERNINGPAIR c(wFirst, wSecond, iKernAmount)
+    pub set LAYERPLANEDESCRIPTOR = record { nVersion ∈ minwindef.WORD, dwFlags ∈ minwindef.DWORD, iPixelType ∈ minwindef.BYTE, cColorBits ∈ minwindef.BYTE, cRedBits ∈ minwindef.BYTE, cRedShift ∈ minwindef.BYTE, cGreenBits ∈ minwindef.BYTE, cGreenShift ∈ minwindef.BYTE, cBlueBits ∈ minwindef.BYTE, cBlueShift ∈ minwindef.BYTE, cAlphaBits ∈ minwindef.BYTE, cAlphaShift ∈ minwindef.BYTE, cAccumBits ∈ minwindef.BYTE, cAccumRedBits ∈ minwindef.BYTE, cAccumGreenBits ∈ minwindef.BYTE, cAccumBlueBits ∈ minwindef.BYTE, cAccumAlphaBits ∈ minwindef.BYTE, cDepthBits ∈ minwindef.BYTE, cStencilBits ∈ minwindef.BYTE, cAuxBuffers ∈ minwindef.BYTE, iLayerPlane ∈ minwindef.BYTE, bReserved ∈ minwindef.BYTE, crTransparent ∈ windef.COLORREF }
+    repr LAYERPLANEDESCRIPTOR c(nSize ∈ minwindef.WORD = size, nVersion, dwFlags, iPixelType, cColorBits, cRedBits, cRedShift, cGreenBits, cGreenShift, cBlueBits, cBlueShift, cAlphaBits, cAlphaShift, cAccumBits, cAccumRedBits, cAccumGreenBits, cAccumBlueBits, cAccumAlphaBits, cDepthBits, cStencilBits, cAuxBuffers, iLayerPlane, bReserved, crTransparent)
     pub set LCSCSTYPE = -2^31..2^31-1
     pub set LCSGAMUTMATCH = -2^31..2^31-1
     pub set LOGBRUSH = record { lbStyle ∈ minwindef.UINT, lbColor ∈ windef.COLORREF, lbHatch ∈ basetsd.ULONG_PTR }
@@ -451,8 +453,10 @@ module windows/wingdi {
     pub fn UpdateColors(hdc ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure hdc' ↦ _ { host expr call UpdateColors stdcall lib "gdi32" }
     pub fn AlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call AlphaBlend stdcall lib "msimg32" }
     pub fn TransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call TransparentBlt stdcall lib "msimg32" }
+    pub fn GradientFill(hdc ∈ windef.HDC, pVertex ∈ Array(0..255), nVertex ∈ minwindef.ULONG, pMesh ∈ Array(0..255), nMesh ∈ minwindef.ULONG, ulMode ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) where 16 * nVertex <= len(pVertex) && 12 * nMesh <= len(pMesh) ensure pVertex' == pVertex && pMesh' == pMesh { host expr call GradientFill stdcall lib "msimg32" }
     pub fn GdiAlphaBlend(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, ftn ∈ BLENDFUNCTION) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call GdiAlphaBlend stdcall lib "gdi32" }
     pub fn GdiTransparentBlt(hdcDest ∈ windef.HDC, xoriginDest ∈ minwindef.INT, yoriginDest ∈ minwindef.INT, wDest ∈ minwindef.INT, hDest ∈ minwindef.INT, hdcSrc ∈ windef.HDC, xoriginSrc ∈ minwindef.INT, yoriginSrc ∈ minwindef.INT, wSrc ∈ minwindef.INT, hSrc ∈ minwindef.INT, crTransparent ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure hdcDest' ↦ _ && hdcSrc' ↦ _ { host expr call GdiTransparentBlt stdcall lib "gdi32" }
+    pub fn GdiGradientFill(hdc ∈ windef.HDC, pVertex ∈ Array(0..255), nVertex ∈ minwindef.ULONG, pMesh ∈ Array(0..255), nCount ∈ minwindef.ULONG, ulMode ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) where 16 * nVertex <= len(pVertex) && 12 * nCount <= len(pMesh) ensure pVertex' == pVertex && pMesh' == pMesh { host expr call GdiGradientFill stdcall lib "gdi32" }
     pub fn CloseEnhMetaFile(hdc ∈ windef.HDC) (r ∈ Option(windef.HENHMETAFILE)) { host expr call CloseEnhMetaFile stdcall lib "gdi32" niche NULL }
     // its text is read in the system's code page and not as UTF-8, or written so: CopyEnhMetaFileW has any
     pub fn CopyEnhMetaFileA(hEnh ∈ windef.HENHMETAFILE, lpFileName ∈ String) (r ∈ Option(windef.HENHMETAFILE)) where nulfree(lpFileName) ensure lpFileName' ↦ _ { host expr call CopyEnhMetaFileA stdcall lib "gdi32" niche NULL }
@@ -575,6 +579,7 @@ module windows/wingdi {
     pub fn wglShareLists(a1 ∈ windef.HGLRC, a2 ∈ windef.HGLRC) (r ∈ minwindef.BOOL) { host expr call wglShareLists stdcall lib "opengl32" }
     pub fn wglUseFontBitmapsA(a1 ∈ windef.HDC, a2 ∈ minwindef.DWORD, a3 ∈ minwindef.DWORD, a4 ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglUseFontBitmapsA stdcall lib "opengl32" }
     pub fn SwapBuffers(a1 ∈ windef.HDC) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call SwapBuffers stdcall lib "gdi32" }
+    pub fn wglDescribeLayerPlane(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.INT, a4 ∈ minwindef.UINT) (a5 ∈ LAYERPLANEDESCRIPTOR, r ∈ minwindef.BOOL) where a4 == 32 { host expr call wglDescribeLayerPlane(a1, a2, a3, a4, &a5) stdcall lib "opengl32" }
     pub fn wglSetLayerPaletteEntries(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.INT, a4 ∈ minwindef.INT, a5 ∈ windef.COLORREF inout) (r ∈ minwindef.INT) ensure a1' ↦ _ { host expr call wglSetLayerPaletteEntries(a1, a2, a3, a4, &a5) stdcall lib "opengl32" }
     pub fn wglRealizeLayerPalette(a1 ∈ windef.HDC, a2 ∈ minwindef.INT, a3 ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglRealizeLayerPalette stdcall lib "opengl32" }
     pub fn wglSwapLayerBuffers(a1 ∈ windef.HDC, a2 ∈ minwindef.UINT) (r ∈ minwindef.BOOL) ensure a1' ↦ _ { host expr call wglSwapLayerBuffers stdcall lib "opengl32" }
@@ -2165,8 +2170,8 @@ module windows/wingdi {
 // left out, XFORM: its field eM11 is a floating-point number: CombineTransform, GetWorldTransform, SetWorldTransform
 // left out, a count beside it says how many it is, which SAL does not tie to it: wglSwapMultipleBuffers
 // left out, a floating-point number, which no C call takes here: AngleArc, GetMiterLimit, SetMiterLimit, wglUseFontOutlinesA, wglUseFontOutlinesW
-// left out, a pointer to what the header does not say: CreateDIBPatternBrushPt, GdiGradientFill, GradientFill
-// left out, a pointer whose direction the header does not say: wglDescribeLayerPlane, wglGetLayerPaletteEntries
+// left out, a pointer to what the header does not say: CreateDIBPatternBrushPt
+// left out, a pointer whose direction the header does not say: wglGetLayerPaletteEntries
 // left out, a table of what is not read, and a C table here is of bytes: GetCharWidthFloatA, GetCharWidthFloatW
 // left out, it answers an address: wglGetProcAddress
 // left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontFamiliesW, EnumFontsA, EnumFontsW, EnumICMProfilesA, EnumICMProfilesW, EnumMetaFile, EnumObjects, SetAbortProc

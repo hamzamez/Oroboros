@@ -144,6 +144,8 @@ func (m *Model) draftAll(rows []Row) {
 // gdiText finds a text among the parameters of one of gdi32's A functions.
 var gdiText = regexp.MustCompile(`\bLPC?STR\b`)
 
+const whyFails = "it answers a handle, and nobody says what it answers where it fails"
+
 const whyTwin = "the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091)"
 
 // read takes the prototype apart.
@@ -336,14 +338,18 @@ func (d *decl) draft() string {
 	case cInt:
 		outs = append(outs, res+" ∈ "+d.m.intSet(d.mod, rc))
 	case cHandle:
+		if slices.Contains(d.m.claimsOf(full, "number"), "-") { // a handle in name alone: FindExecutableA's is over 32 where it found one, and else says why not
+			outs = append(outs, res+" ∈ "+d.m.ref(d.mod, "basetsd", "ULONG_PTR"))
+			break
+		}
+		// WHAT IT ANSWERS WHERE IT FAILS is not in the type: NULL of most, -1 of some, and a handle to a program that was told the other. So somebody says it of each, or it is no declaration
 		set := d.m.ref(d.mod, rc.Mod, rc.Name)
-		_, bare := d.m.claim(full, "notnull")
-		if v, ok := d.m.claim(full, "niche"); ok {
+		v, said := d.m.claim(full, "niche")
+		if _, bare := d.m.claim(full, "notnull"); said {
 			niche = " niche " + v
 			set = "Option(" + set + ")"
 		} else if !bare && !rd.NotNull {
-			niche = " niche NULL"
-			set = "Option(" + set + ")"
+			out("%s", whyFails)
 		}
 		outs = append(outs, res+" ∈ "+set)
 	case cPtr:

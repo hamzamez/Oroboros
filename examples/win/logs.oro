@@ -1,0 +1,48 @@
+// The logs Windows keeps, each with how many events are in it, for whoever does not know which one to read: those that hold as many as the number given or more, 1 where none is, and then how many logs there are and how many of them
+// this person may not open.
+//
+//   oro run examples/win/logs.oro 1000
+use llvm/str
+use os
+use win/print
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/winevt
+
+fn say(s) { ignore(print.print_str(s)) }
+fn stop(why) { say("logs: " ++ why); processthreadsapi.ExitProcess(1) }
+fn next(n) { if n < 2^30 { n + 1 } else { n } }
+
+fn number(s ∈ String) (r ∈ 0..2^30) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 { i >= len(b) && i > 0 && n <= 2^30 -> n; i >= len(b) || b[i] < 48 || b[i] > 57 || n > 2^30 -> { stop("no number: " ++ s); 0 }; else -> again(i + 1, n * 10 + b[i] - 48) }
+}
+
+// how many events a log holds, 'none where it is not told: an EVT_VARIANT, whose number is its first eight bytes, and the lower four hold more events than a log does
+fn events(name ∈ String) {
+    if !nulfree(name) { 'none } else {
+        case winevt.EvtOpenLog('none, stringapiset.wide(name), winevt.EvtOpenChannelPath) {
+            'none -> 'none
+            'some(log) -> {
+                var v := array { 0 : _ ∈ 0..15 }
+                (_, ok) = winevt.EvtGetLogInfo(log, winevt.EvtLogNumberOfLogRecords, v)
+                ignore(winevt.EvtClose(log))
+                if ok == 0 { 'none } else { 'some(v[0] + v[1] * 2^8 + v[2] * 2^16 + v[3] * 2^24) }
+            }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    least = if len(a) > 1 { number(a[1]) } else { 1 }
+    (bad, r) = winevt.channels('none, (0, 0), fn(r, name) {
+        (all, shut) = r
+        case events(name) {
+            'none -> (next(all), next(shut))
+            'some(n) -> { if n >= least { say(decimal(n) ++ " " ++ name) }; (next(all), shut) }
+        }
+    })
+    (all, shut) = r
+    if bad != 0 { stop("the list ended early: error " ++ decimal(bad)) } else { say(decimal(all) ++ " logs, " ++ decimal(shut) ++ " not opened") }
+}

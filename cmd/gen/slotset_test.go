@@ -106,3 +106,38 @@ func TestAKeptCellsSetIsItsStores(t *testing.T) {
 		t.Error("planted, sixteen steps alone: the count beside thirty numbers is still proven")
 	}
 }
+
+// THE ROUNDS THAT FIND A CELL'S SET EVALUATE WHAT READS IT. Each round analysed the whole of a function's body again, 21% of the compile of examples/lines/weblog.oro when nothing is left to prove (edits-2026-12-26); a loop that reads no cell which changed is the one it was.
+func TestTheCellsRoundsEvaluateWhatChanged(t *testing.T) {
+	src := slotSetHead + "var n := 1\nw = bufio.NewWriter(record { Write : fn(p) { loop i = 0 { i < 3 -> { n := if n > 500 { 1 } else { n * 2 }; again(i + 1) } else -> () }\n(len(p), result.'ok(())) } })\n" +
+		"ignore(io.print_int(loop i = 0, s = 0 { i < 9 -> again(i + 1, s + i); else -> s }))\nignore(buffered.Flush(w))\nignore(io.print_int(n))\n}\n"
+	made := func() (text string, evaluated int) {
+		ir.CarriedAsked = func(hit bool) {
+			if !hit {
+				evaluated++
+			}
+		}
+		defer func() { ir.CarriedAsked = nil }()
+		s, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+		return fmt.Sprint(s, err), evaluated
+	}
+	text, few := made()
+	if !strings.Contains(text, "* 2)") {
+		t.Fatalf("the cell is not doubled:\n%s", text)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantCellReadOfOldSet = true
+	stale, _ := made()
+	ir.PlantCellReadOfOldSet = false
+	ir.PlantCellRoundsWhole = true
+	whole, _ := made()
+	ir.PlantCellRoundsWhole = false
+	if whole != text {
+		t.Errorf("evaluated whole each round:\n%s\nand what changed alone:\n%s", whole, text)
+	}
+	if stale == text {
+		t.Errorf("a read of the set it had gives the same text: the test sees nothing (%d bodies evaluated)\n%s", few, text)
+	}
+}

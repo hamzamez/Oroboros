@@ -63,6 +63,11 @@ type (
 	// mapLit is a map given by its rows.
 	mapLit struct{ rows [][2]Val }
 	// clo is a λ where it is; def is the definition it is, whose header its calls owe.
+	saidOf struct {
+		at  int
+		set string
+		phi Val
+	}
 	clo struct {
 		lam Lam
 		env *env
@@ -76,6 +81,10 @@ type (
 		// dom is the arrow a definition's parameter binds it at, `g ∈ fn(x ∈ 0..9) (Int)`: each argument's set, "" where it
 		// says nothing, owed where the λ is applied (id_T ∘ f ∘ id_S), said as domOf's parameter domParam
 		dom []string
+		// cod is the set the arrow says its answer is in, owed of each answer where it is applied; "" where that is a range, which a sentence of the `where` says of every argument, or says nothing
+		cod string
+		// says are what the header says of the arguments together beyond their sets, `fn(i ∈ 0..len(a) - 1)`, each with the place and the set of the one it is of (core.AppliedTo)
+		says []saidOf
 		// given says it is the function a call gave a definition's arrow (element.go, whole)
 		given bool
 		// into says of each parameter that it is lent, of a function given as a method that writes what it is lent (object.go)

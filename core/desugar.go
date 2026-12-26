@@ -131,6 +131,9 @@ func (d *desugarer) build(a Tail) *Term {
 		if v, ok := a.Fn.(*Var); ok && v.Name == MemberName && len(a.Args) == 2 {
 			return d.member(a.Args[0], a.Args[1]) // a separation inside a former (lift.go)
 		}
+		if v, ok := a.Fn.(*Var); ok && v.Name == MemberName && len(a.Args) == 4 { // what a function is applied to (domainsLifted)
+			return App(Name(MemberName), d.term(a.Args[0]), d.term(a.Args[1]), Str(TypeTerm(d.term(a.Args[2]))), d.term(a.Args[3]))
+		}
 		// THE PRODUCT FORMER, Σ₀'s `tuple`: a tuple is a function on Fin n, and
 		// its Church presentation makes the eliminator β itself (data.md §1).
 		// `#k` starts no identifier, so nothing a program writes is captured.

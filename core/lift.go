@@ -101,6 +101,9 @@ var PlantSeparationErased bool
 
 // showMemberSet is a lifted claim's set as the header wrote it, args its "T" x "S₀" φ₀ ….
 func showMemberSet(args []*Term) string {
+	if strings.HasPrefix(args[0].Str, AppliedAt) && args[3].Kind == KFn {
+		return "{ applied where " + ShowTerm(args[3].Body()) + " }"
+	}
 	set := ShowSet(args[0].Str)
 	for i, k := 2, 0; i+1 < len(args); i, k = i+2, k+1 { // atom k's set may hold atoms after it, met next
 		phi := args[i+1]

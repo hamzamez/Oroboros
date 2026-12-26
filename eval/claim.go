@@ -104,13 +104,25 @@ func (e *ev) header(f clo, as []Val) []Val {
 			out[i] = c
 		}
 		if c, ok := out[i].(clo); ok && p.Arrow != nil && core.IsArrowSet(p.Arrow) && !PlantArrowDomainUnread {
-			doms, _, _ := core.ArrowParts(p.Arrow)
+			doms, cod, _ := core.ArrowParts(p.Arrow)
+			if ty := core.TypeTerm(cod); !PlantArrowSetsOfRangesAlone && !isRange(ty) && arrowSays(cod, ty) {
+				c.cod, c.domOf, c.domParam = ty, f.def, p.Name
+				out[i] = c
+			}
+			if at, sets, says := core.AppliedTo(sig.Written, p.Name); len(at) > 0 && e.logic == nil {
+				var all []saidOf
+				for j, t := range says {
+					all = append(all, saidOf{at[j], sets[j], e.apply(e.over(fmt.Sprintf("%s#applied%d.%d", f.def, i, j), t, names(sig)), out)})
+				}
+				c.says, c.domOf, c.domParam = all, f.def, p.Name
+				out[i] = c
+			}
 			if len(doms) == len(c.lam.Params) {
 				var ds []string
 				any := false
 				for _, d := range doms {
 					ty := core.TypeTerm(d)
-					if _, _, ok := core.IntRangeBig(ty); !ok {
+					if _, _, ok := core.IntRangeBig(ty); !ok && (PlantArrowSetsOfRangesAlone || !arrowSays(d, ty)) {
 						ty = ""
 					}
 					any = any || ty != ""
@@ -1990,6 +2002,31 @@ func (e *ev) tableName(t Val) string {
 	return kind(t)
 }
 
+// owesApplied owes what a header says of the arguments of a function it is given, where the function is applied.
+func (e *ev) owesApplied(f clo, as []Val) {
+	for _, s := range f.says {
+		if e.cur.closed || s.at >= len(as) {
+			return
+		}
+		param := fmt.Sprintf("%s(%d)", f.domParam, s.at+1)
+		p, args, why := e.formula(func() Val { return prop{ir.All(e.inSet(as[s.at], s.set), e.propOf(e.apply(s.phi, as)))} })
+		if p == nil {
+			e.refuse("%s's `%s`: what its header says of it is not decided: %s", core.ShowName(f.domOf), param, why)
+		}
+		said := fmt.Sprintf("%s is applied where its header says: %s", core.ShowPart(f.domOf, f.domParam), e.what(p, args))
+		e.requireSaying(p, args, f.domOf, e.what(p, args)+" at "+core.ShowName(f.domParam), said+", which is not proven here", said+", which is false here")
+	}
+}
+
+// arrowSays says a set of a function a definition is given is one its application owes: ty is d as a type. The elements of a table are owed beside it (owesElements), and a set not said claims nothing.
+func arrowSays(d *core.Term, ty string) bool {
+	_, of := core.ElemsOf(d)
+	return !of && ty != "" && ty != "any" && ty != core.UnstatedResult
+}
+
+// PlantArrowSetsOfRangesAlone owes of a function given to a definition the sets that are ranges of integers, and of a table, a pair, an option and a double nothing, as before (TestAGivenFunctionsSetsAreOwed).
+var PlantArrowSetsOfRangesAlone bool
+
 // PlantArrowDomainUnread applies a λ given at an arrow's parameter bare, its domain owed nowhere (TestAnArrowsDomainIsOwedWhereItIsApplied).
 var PlantArrowDomainUnread bool
 
@@ -2083,3 +2120,9 @@ var PlantLentNameIsAfter bool
 
 // PlantReferenceOwed asks a wrapped host's `where` of a cell's reference, of which nothing is known, as before (TestAnOptionalArgumentBesideACell).
 var PlantReferenceOwed bool
+
+// isRange says a type is the integers or a range of them.
+func isRange(ty string) bool {
+	_, _, ok := core.IntRangeBig(ty)
+	return ok || ty == "int" || strings.HasPrefix(ty, "int ")
+}

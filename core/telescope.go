@@ -1,7 +1,9 @@
 package core
 
 import (
+	"fmt"
 	"math/big"
+	"strconv"
 	"strings"
 )
 
@@ -249,6 +251,80 @@ func arrowLifted(set Expr, name string, names map[string]bool, known map[string]
 	}
 	return &Apply{Pos: a.Pos, Fn: a.Fn, Args: []Expr{a.Args[0], r, a.Args[2], a.Args[3]}, No: a.No}, claim
 }
+
+// AppliedAt is the mark of what a function's argument is, by its place from 0: (#member "#applied:1" f "S" (fn (u₁ … uₙ) φ)) says f is applied where u₂ ∈ S and φ alone. It is no claim of f, whose set says nothing of it elsewhere: it is owed where f is applied (id_T ∘ f ∘ id_S).
+const AppliedAt = "#applied:"
+
+// domainsLifted is, of a function's set, what its arguments are said to be beyond a range of constants, `fn(i ∈ 0..len(a) - 1)` and `fn(e ∈ Even)`, each a sentence marked so. They were dropped with nothing said.
+func domainsLifted(set Expr, name string, names map[string]bool, known map[string]ends) Expr {
+	for {
+		_, s, _, ok := separation(set)
+		if !ok {
+			break
+		}
+		set = s
+	}
+	if !isArrow(set) || PlantArrowConditionDropped || name == "" {
+		return nil
+	}
+	a := set.(*Apply)
+	sets, ok := a.Args[0].(*Apply)
+	if !ok || len(a.Args) != 4 {
+		return nil
+	}
+	own := a.Args[3].(*Apply).Args
+	inner, us := map[string]bool{}, make([]string, len(own))
+	for n, parameter := range names {
+		inner[n] = parameter
+	}
+	for i, n := range own {
+		us[i] = n.(*Lit).T.Str
+		if us[i] == name { // the function's own name, which the sentence is of
+			return nil
+		}
+	}
+	var all Expr
+	for i, s := range sets.Args {
+		if i >= len(us) || isArrow(s) {
+			break
+		}
+		base, claim := lifted(opened(s, inner, known), &Var{Name: us[i]})
+		inner[us[i]] = true
+		if claim != nil {
+			said := &Apply{Fn: &Var{Name: MemberName}, Args: []Expr{&Lit{T: Str(fmt.Sprintf("%s%d", AppliedAt, i))}, &Var{Name: name}, base, &Lam{Params: us, Body: claim}}}
+			if all == nil {
+				all = said
+			} else {
+				all = &And{Xs: []Expr{all, said}}
+			}
+		}
+	}
+	return all
+}
+
+// AppliedTo are a condition's sentences of what the function f is applied to: each argument's place, its set, and what is said of the arguments, a function of them.
+func AppliedTo(t *Term, f string) (at []int, sets []string, says []*Term) {
+	if t == nil {
+		return
+	}
+	if IsMember(t) && strings.HasPrefix(t.Kids[1].Str, AppliedAt) {
+		if t.Kids[2].Kind == KName && t.Kids[2].Name == f {
+			n, _ := strconv.Atoi(t.Kids[1].Str[len(AppliedAt):])
+			return []int{n}, []string{t.Kids[3].Str}, []*Term{t.Kids[4]}
+		}
+		return
+	}
+	if t.Kind == KApp {
+		for _, k := range t.Kids {
+			a, s, p := AppliedTo(k, f)
+			at, sets, says = append(at, a...), append(sets, s...), append(says, p...)
+		}
+	}
+	return
+}
+
+// PlantArrowConditionDropped asks nothing of an argument's set but its range of constants, as before (TestAGivenFunctionsSetsAreOwed).
+var PlantArrowConditionDropped bool
 
 // ranged is a header's set as a quantifier writes it.
 func ranged(s Expr) Expr {

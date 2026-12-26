@@ -296,6 +296,7 @@ func separated(c *Claim, numbers map[string]ends) *Claim {
 	laws := out.Pre == nil || out.laws
 	for i, p := range out.Params {
 		known[p.Name] = saidEnds(p.Set, known)
+		applied := domainsLifted(p.Set, p.Name, earlier, known)
 		if s, claim := arrowLifted(p.Set, p.Name, earlier, known); claim != nil && p.Name != "" {
 			p.Set, out.Params[i].Set = s, s
 			out.Pre = and(claim, out.Pre)
@@ -325,6 +326,9 @@ func separated(c *Claim, numbers map[string]ends) *Claim {
 					out.Post = and(left, out.Post)
 				}
 			}
+		}
+		if applied != nil {
+			out.Pre = and(applied, out.Pre)
 		}
 		earlier[p.Name] = true
 	}

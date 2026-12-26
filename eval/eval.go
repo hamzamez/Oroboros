@@ -2408,9 +2408,12 @@ func (e *ev) apply(f Val, as []Val) Val {
 			as = append([]Val(nil), as...)
 			for j, ty := range f.dom {
 				if ty != "" {
-					as[j] = e.in(as[j], ty, f.domOf, fmt.Sprintf("%s(%d)", f.domParam, j+1))
+					as[j] = e.intoSet(as[j], ty, f.domOf, fmt.Sprintf("%s(%d)", f.domParam, j+1))
 				}
 			}
+		}
+		if f.says != nil && e.logic == nil {
+			e.owesApplied(f, as)
 		}
 		given := as
 		e.underClause(f)
@@ -2464,6 +2467,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		if e.logic != nil && f.def != "" && f.def != e.entryOf {
 			v = e.promised(f, as, v)
+		}
+		if f.cod != "" && e.logic == nil && !e.cur.closed {
+			v = e.intoSet(v, f.cod, f.domOf, f.domParam+"(…)")
 		}
 		return e.answers(f, as, before, e.ofVariant(f.def, v))
 	case glob:

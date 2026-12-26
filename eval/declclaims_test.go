@@ -61,7 +61,10 @@ func TestEveryDeclarationsClaimIsAFormula(t *testing.T) {
 func declarationClaims(t *testing.T, target string, layers []string) map[string]string {
 	t.Helper()
 	// the libraries a promise speaks of (sort.Ints' count, OnesCount64's weight), which a program that uses neither does not load, and then has no claim to read
-	const uses = "use sort\nuse hamming\n"
+	uses := "use sort\nuse hamming\n"
+	if strings.HasPrefix(target, "windows") { // and how wide an address is, which a table of records' length is said by (WSAPoll)
+		uses += "use windows/basetsd\n"
+	}
 	tg, err := emit.LoadTargetLayers(target, layers, []string{filepath.Join("..", "lib")})
 	if err != nil {
 		t.Fatal(target, err)

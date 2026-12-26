@@ -569,7 +569,7 @@ entry:
 
 define internal { i64, i64, i64, i64, i64, ptr, i64, i64 } @"made~d712dd5d90"(i64 range(i64 0, 10) %v0) #0 {
 entry:
-  %.s10 = alloca i64
+  %.s6 = alloca i64
   %.s19 = alloca i64
   %.s20 = alloca i64
   %.s21 = alloca i64
@@ -578,23 +578,23 @@ entry:
   %.s24 = alloca ptr
   %.s25 = alloca i64
   %.s26 = alloca i64
-  %.s37 = alloca i64
-  %.s56 = alloca i64
-  %.s75 = alloca i64
-  %.s106 = alloca i64
+  %.s33 = alloca i64
+  %.s52 = alloca i64
+  %.s71 = alloca i64
+  %.s102 = alloca i64
   %v2 = icmp eq i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
   %v20 = load i64, ptr @oro.zerotable
   %v22 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v20)
   store i64 %v20, ptr %v22
-  store i64 0, ptr %.s10
-  br label %.tab6
-.tab6:
-  %v24 = load i64, ptr %.s10
+  store i64 0, ptr %.s6
+  br label %.tab7
+.tab7:
+  %v24 = load i64, ptr %.s6
   %.c11 = icmp slt i64 %v24, %v20
-  br i1 %.c11, label %.tabbody7, label %.tabdone9
-.tabbody7:
+  br i1 %.c11, label %.tabbody8, label %.tabdone10
+.tabbody8:
   %.d12 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
   %.e13 = getelementptr inbounds i8, ptr %.d12, i64 %v24
   %.b14 = load i8, ptr %.e13
@@ -603,12 +603,12 @@ entry:
   %.e16 = getelementptr inbounds i8, ptr %.d15, i64 %v24
   %.z17 = trunc i64 %v25 to i8
   store i8 %.z17, ptr %.e16
-  br label %.tabnext8
-.tabnext8:
+  br label %.tabnext9
+.tabnext9:
   %.k18 = add nuw nsw i64 %v24, 1
-  store i64 %.k18, ptr %.s10
-  br label %.tab6
-.tabdone9:
+  store i64 %.k18, ptr %.s6
+  br label %.tab7
+.tabdone10:
   store i64 0, ptr %.s19
   store i64 0, ptr %.s20
   store i64 0, ptr %.s21
@@ -627,13 +627,13 @@ entry:
   %v41 = load i64, ptr @oro.zerotable
   %v43 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v41)
   store i64 %v41, ptr %v43
-  store i64 0, ptr %.s37
-  br label %.tab33
-.tab33:
-  %v45 = load i64, ptr %.s37
+  store i64 0, ptr %.s33
+  br label %.tab34
+.tab34:
+  %v45 = load i64, ptr %.s33
   %.c38 = icmp slt i64 %v45, %v41
-  br i1 %.c38, label %.tabbody34, label %.tabdone36
-.tabbody34:
+  br i1 %.c38, label %.tabbody35, label %.tabdone37
+.tabbody35:
   %.d39 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
   %.e40 = getelementptr inbounds i8, ptr %.d39, i64 %v45
   %.b41 = load i8, ptr %.e40
@@ -642,12 +642,12 @@ entry:
   %.e43 = getelementptr inbounds i8, ptr %.d42, i64 %v45
   %.z44 = trunc i64 %v46 to i8
   store i8 %.z44, ptr %.e43
-  br label %.tabnext35
-.tabnext35:
+  br label %.tabnext36
+.tabnext36:
   %.k45 = add nuw nsw i64 %v45, 1
-  store i64 %.k45, ptr %.s37
-  br label %.tab33
-.tabdone36:
+  store i64 %.k45, ptr %.s33
+  br label %.tab34
+.tabdone37:
   store i64 4, ptr %.s19
   store i64 0, ptr %.s20
   store i64 0, ptr %.s21
@@ -666,13 +666,13 @@ entry:
   %v61 = load i64, ptr @oro.zerotable
   %v63 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v61)
   store i64 %v61, ptr %v63
-  store i64 0, ptr %.s56
-  br label %.tab52
-.tab52:
-  %v65 = load i64, ptr %.s56
+  store i64 0, ptr %.s52
+  br label %.tab53
+.tab53:
+  %v65 = load i64, ptr %.s52
   %.c57 = icmp slt i64 %v65, %v61
-  br i1 %.c57, label %.tabbody53, label %.tabdone55
-.tabbody53:
+  br i1 %.c57, label %.tabbody54, label %.tabdone56
+.tabbody54:
   %.d58 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
   %.e59 = getelementptr inbounds i8, ptr %.d58, i64 %v65
   %.b60 = load i8, ptr %.e59
@@ -681,12 +681,12 @@ entry:
   %.e62 = getelementptr inbounds i8, ptr %.d61, i64 %v65
   %.z63 = trunc i64 %v66 to i8
   store i8 %.z63, ptr %.e62
-  br label %.tabnext54
-.tabnext54:
+  br label %.tabnext55
+.tabnext55:
   %.k64 = add nuw nsw i64 %v65, 1
-  store i64 %.k64, ptr %.s56
-  br label %.tab52
-.tabdone55:
+  store i64 %.k64, ptr %.s52
+  br label %.tab53
+.tabdone56:
   store i64 1, ptr %.s19
   store i64 %v0, ptr %.s20
   store i64 %v55, ptr %.s21
@@ -705,13 +705,13 @@ entry:
   %v81 = load i64, ptr @oro.zerotable
   %v83 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v81)
   store i64 %v81, ptr %v83
-  store i64 0, ptr %.s75
-  br label %.tab71
-.tab71:
-  %v85 = load i64, ptr %.s75
+  store i64 0, ptr %.s71
+  br label %.tab72
+.tab72:
+  %v85 = load i64, ptr %.s71
   %.c76 = icmp slt i64 %v85, %v81
-  br i1 %.c76, label %.tabbody72, label %.tabdone74
-.tabbody72:
+  br i1 %.c76, label %.tabbody73, label %.tabdone75
+.tabbody73:
   %.d77 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
   %.e78 = getelementptr inbounds i8, ptr %.d77, i64 %v85
   %.b79 = load i8, ptr %.e78
@@ -720,12 +720,12 @@ entry:
   %.e81 = getelementptr inbounds i8, ptr %.d80, i64 %v85
   %.z82 = trunc i64 %v86 to i8
   store i8 %.z82, ptr %.e81
-  br label %.tabnext73
-.tabnext73:
+  br label %.tabnext74
+.tabnext74:
   %.k83 = add nuw nsw i64 %v85, 1
-  store i64 %.k83, ptr %.s75
-  br label %.tab71
-.tabdone74:
+  store i64 %.k83, ptr %.s71
+  br label %.tab72
+.tabdone75:
   store i64 2, ptr %.s19
   store i64 0, ptr %.s20
   store i64 0, ptr %.s21
@@ -770,13 +770,13 @@ entry:
   %v111 = load i64, ptr @oro.zerotable
   %v113 = call ptr @"lang.allocate_raw~7ac82dfe8b"(i64 %v111)
   store i64 %v111, ptr %v113
-  store i64 0, ptr %.s106
-  br label %.tab102
-.tab102:
-  %v115 = load i64, ptr %.s106
+  store i64 0, ptr %.s102
+  br label %.tab103
+.tab103:
+  %v115 = load i64, ptr %.s102
   %.c107 = icmp slt i64 %v115, %v111
-  br i1 %.c107, label %.tabbody103, label %.tabdone105
-.tabbody103:
+  br i1 %.c107, label %.tabbody104, label %.tabdone106
+.tabbody104:
   %.d108 = getelementptr inbounds i8, ptr @oro.zerotable, i64 8
   %.e109 = getelementptr inbounds i8, ptr %.d108, i64 %v115
   %.b110 = load i8, ptr %.e109
@@ -785,12 +785,12 @@ entry:
   %.e112 = getelementptr inbounds i8, ptr %.d111, i64 %v115
   %.z113 = trunc i64 %v116 to i8
   store i8 %.z113, ptr %.e112
-  br label %.tabnext104
-.tabnext104:
+  br label %.tabnext105
+.tabnext105:
   %.k114 = add nuw nsw i64 %v115, 1
-  store i64 %.k114, ptr %.s106
-  br label %.tab102
-.tabdone105:
+  store i64 %.k114, ptr %.s102
+  br label %.tab103
+.tabdone106:
   store i64 4, ptr %.s19
   store i64 0, ptr %.s20
   store i64 0, ptr %.s21

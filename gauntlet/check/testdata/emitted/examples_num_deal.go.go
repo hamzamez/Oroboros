@@ -6,6 +6,7 @@ import "fmt"
 import "math/rand/v2"
 import "os"
 import "strconv"
+import "strings"
 
 type oroGenMathRandV2SourceKept struct {
 	uint64 func() uint64
@@ -92,45 +93,52 @@ func GenMain() {
 				v114 = v120
 			}
 			v132 := (13 * v107)
-			var v136 int = 3
-			var v137 string = ""
+			v135 := (new(strings.Builder))
+			var v137 int = 3
+			var v136 string
 			for {
-				if (v136 < 0) {
+				if (v137 < 0) {
+					v142 := (v135.String())
+					v136 = v142
 					break
 				}
-				var v153 int = 12
-				var v154 string = ""
+				v135.WriteString(" ")
+				v135.WriteString(v92[v137])
+				v135.WriteString(":")
+				v154 := (new(strings.Builder))
+				var v156 int = 12
+				var v155 string
 				for {
-					if (v153 < 0) {
+					if (v156 < 0) {
+						v161 := (v154.String())
+						v155 = v161
 						break
 					}
-					v163 := ((4 * v153) + v136)
-					var v166 int = 0
-					var v165 bool
-					for ; ; v166 = (v166 + 1) {
-						if (v166 >= 13) {
-							v165 = false
+					v167 := ((4 * v156) + v137)
+					var v170 int = 0
+					var v169 bool
+					for ; ; v170 = (v170 + 1) {
+						if (v170 >= 13) {
+							v169 = false
 							break
 						}
-						if (int(v51[(v132 + v166)]) == v163) {
-							v165 = true
+						if (int(v51[(v132 + v170)]) == v167) {
+							v169 = true
 							break
 						}
 						continue
 					}
-					var v182 string
-					if v165 {
-						v182 = (v154 + v106[v153])
-					} else {
-						v182 = v154
+					if v169 {
+						v154.WriteString(v106[v156])
 					}
-					v153, v154 = (v153 - 1), v182
+					v156 = (v156 - 1)
 					continue
 				}
-				v136, v137 = (v136 - 1), ((((v137 + " ") + v92[v136]) + ":") + v154)
+				v135.WriteString(v155)
+				v137 = (v137 - 1)
 				continue
 			}
-			fmt.Println(v114, v137)
+			fmt.Println(v114, v136)
 			continue
 		}
 	} else {

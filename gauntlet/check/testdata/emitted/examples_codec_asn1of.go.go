@@ -60,10 +60,10 @@ func oroGentext(s string) string {
 func GenMain() {
 	var v55c int
 	var v57c bool
-	var v176c string
-	var v191c string
-	var v218c bool
-	var v314c bool
+	var v178c string
+	var v193c string
+	var v220c bool
+	var v316c bool
 	v0 := (reflect.TypeFor[*pkix.CertificateList]())
 	v1 := int(int(v0.Kind()))
 	v2 := int(int(reflect.Pointer))
@@ -113,335 +113,341 @@ func GenMain() {
 							v70 = ""
 						}
 						v75 := ((v59.Tag).Get("asn1"))
-						v80 := (v59.Type)
-						var v81 string = ""
+						v76 := (v59.Type)
+						v78 := (new(strings.Builder))
+						v81 := v76
+						var v80 string
 						for {
-							v83 := int(int(reflect.Slice))
-							var v85 bool
-							if (int(int(v80.Kind())) == v83) {
-								v88 := (v80.String())
-								var v91 int
-								if (v88 == "asn1.ObjectIdentifier") {
-									v91 = 0
+							v84 := int(int(reflect.Slice))
+							var v86 bool
+							if (int(int(v81.Kind())) == v84) {
+								v89 := (v81.String())
+								var v92 int
+								if (v89 == "asn1.ObjectIdentifier") {
+									v92 = 0
 								} else {
-									var v96 int
-									if (v88 == "asn1.BitString") {
-										v96 = 0
+									var v97 int
+									if (v89 == "asn1.BitString") {
+										v97 = 0
 									} else {
-										var v106 int
-										if ((v88 == "asn1.RawValue") || (int(int(v80.Kind())) == int(int(reflect.Interface)))) {
-											v106 = 0
+										var v107 int
+										if ((v89 == "asn1.RawValue") || (int(int(v81.Kind())) == int(int(reflect.Interface)))) {
+											v107 = 0
 										} else {
-											var v111 int
-											if (v88 == "time.Time") {
-												v111 = 0
+											var v112 int
+											if (v89 == "time.Time") {
+												v112 = 0
 											} else {
-												var v130 int
-												if ((v88 == "*big.Int") || ((int(int(v80.Kind())) == int(int(reflect.Int))) || (int(int(v80.Kind())) == int(int(reflect.Int64))))) {
-													v130 = 0
+												var v131 int
+												if ((v89 == "*big.Int") || ((int(int(v81.Kind())) == int(int(reflect.Int))) || (int(int(v81.Kind())) == int(int(reflect.Int64))))) {
+													v131 = 0
 												} else {
-													var v135 int
-													if (v88 == "[]uint8") {
-														v135 = 0
+													var v136 int
+													if (v89 == "[]uint8") {
+														v136 = 0
 													} else {
-														v139 := int(int(reflect.Bool))
-														var v141 int
-														if (int(int(v80.Kind())) == v139) {
-															v141 = 0
+														v140 := int(int(reflect.Bool))
+														var v142 int
+														if (int(int(v81.Kind())) == v140) {
+															v142 = 0
 														} else {
-															v149 := int(int(reflect.String))
-															var v151 int
-															if (int(int(v80.Kind())) == v149) {
-																v151 = 0
+															v150 := int(int(reflect.String))
+															var v152 int
+															if (int(int(v81.Kind())) == v150) {
+																v152 = 0
 															} else {
-																v151 = 1
+																v152 = 1
 															}
-															v141 = v151
+															v142 = v152
 														}
-														v135 = v141
+														v136 = v142
 													}
-													v130 = v135
+													v131 = v136
 												}
-												v111 = v130
+												v112 = v131
 											}
-											v106 = v111
+											v107 = v112
 										}
-										v96 = v106
+										v97 = v107
 									}
-									v91 = v96
+									v92 = v97
 								}
-								v85 = (v91 == 1)
+								v86 = (v92 == 1)
 							} else {
-								v85 = false
+								v86 = false
 							}
-							if v85 {
-								var v170 string
-								if (strings.HasSuffix((v80.Name()), "SET")) {
-									v170 = "SET OF "
+							if v86 {
+								v167 := (v81.Elem())
+								var v171 string
+								if (strings.HasSuffix((v81.Name()), "SET")) {
+									v171 = "SET OF "
 								} else {
-									v170 = "SEQUENCE OF "
+									v171 = "SEQUENCE OF "
 								}
-								v80, v81 = (v80.Elem()), (v81 + v170)
+								v78.WriteString(v171)
+								v81 = v167
+								continue
+							}
+							v175 := (v78.String())
+							v80 = v175
+							break
+						}
+						v178c = ""
+						v178 := &v178c
+						v179 := func(v180 string) bool {
+							v181 := *v178
+							var v184 string
+							if (strings.HasPrefix(v180, "tag:")) {
+								v184 = (oroGentext((strings.TrimPrefix(v180, "tag:"))))
+							} else {
+								v184 = v181
+							}
+							*v178 = v184
+							return true
+						}
+						strings.SplitSeq(v75, ",")(v179)
+						v190 := *v178
+						v193c = ""
+						v193 := &v193c
+						v194 := func(v195 string) bool {
+							v196 := *v193
+							var v199 string
+							if (strings.HasPrefix(v195, "default:")) {
+								v199 = (oroGentext((strings.TrimPrefix(v195, "default:"))))
+							} else {
+								v199 = v196
+							}
+							*v193 = v199
+							return true
+						}
+						strings.SplitSeq(v75, ",")(v194)
+						v205 := *v193
+						v206 := (v59.Name)
+						v211 := ((v190 == ""))
+						var v212 string
+						if v211 {
+							v212 = ""
+						} else {
+							v215 := ("[" + v190)
+							v217 := (v215 + "] ")
+							v220c = false
+							v220 := &v220c
+							v221 := func(v222 string) bool {
+								v223 := *v220
+								*v220 = ((v222 == "explicit") || v223)
+								return true
+							}
+							strings.SplitSeq(v75, ",")(v221)
+							v230 := *v220
+							var v231 string
+							if v230 {
+								v231 = "EXPLICIT "
+							} else {
+								v231 = ""
+							}
+							v212 = (v217 + v231)
+						}
+						v237 := (v81.String())
+						var v240 int
+						var v241 string
+						if (v237 == "asn1.ObjectIdentifier") {
+							v240, v241 = 0, "OBJECT IDENTIFIER"
+						} else {
+							if (v237 == "asn1.BitString") {
+								v240, v241 = 0, "BIT STRING"
+							} else {
+								if ((v237 == "asn1.RawValue") || (int(int(v81.Kind())) == int(int(reflect.Interface)))) {
+									v240, v241 = 0, "ANY"
+								} else {
+									if (v237 == "time.Time") {
+										v240, v241 = 0, "Time"
+									} else {
+										if ((v237 == "*big.Int") || ((int(int(v81.Kind())) == int(int(reflect.Int))) || (int(int(v81.Kind())) == int(int(reflect.Int64))))) {
+											v240, v241 = 0, "INTEGER"
+										} else {
+											if (v237 == "[]uint8") {
+												v240, v241 = 0, "OCTET STRING"
+											} else {
+												v284 := int(int(reflect.Bool))
+												if (int(int(v81.Kind())) == v284) {
+													v240, v241 = 0, "BOOLEAN"
+												} else {
+													v293 := int(int(reflect.String))
+													if (int(int(v81.Kind())) == v293) {
+														v240, v241 = 0, "DirectoryString"
+													} else {
+														v240, v241 = 1, ""
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+						var v305 string
+						if (v240 == 0) {
+							v305 = v241
+						} else {
+							v305 = (oroGentext((v81.Name())))
+						}
+						v312 := ((v205 == ""))
+						var v313 string
+						if v312 {
+							v316c = false
+							v316 := &v316c
+							v317 := func(v318 string) bool {
+								v319 := *v316
+								*v316 = ((v318 == "optional") || v319)
+								return true
+							}
+							strings.SplitSeq(v75, ",")(v317)
+							v326 := *v316
+							var v327 string
+							if v326 {
+								v327 = " OPTIONAL"
+							} else {
+								v327 = ""
+							}
+							v313 = v327
+						} else {
+							v331 := (" DEFAULT " + v205)
+							v313 = v331
+						}
+						fmt.Printf("%s\n    %s", v70, ((((((oroGentext(v206)) + " ") + v212) + v80) + v305) + v313))
+						v339 := (v59.Type)
+						for {
+							v341 := int(int(reflect.Slice))
+							var v343 bool
+							if (int(int(v339.Kind())) == v341) {
+								v346 := (v339.String())
+								var v349 int
+								if (v346 == "asn1.ObjectIdentifier") {
+									v349 = 0
+								} else {
+									var v354 int
+									if (v346 == "asn1.BitString") {
+										v354 = 0
+									} else {
+										var v364 int
+										if ((v346 == "asn1.RawValue") || (int(int(v339.Kind())) == int(int(reflect.Interface)))) {
+											v364 = 0
+										} else {
+											var v369 int
+											if (v346 == "time.Time") {
+												v369 = 0
+											} else {
+												var v388 int
+												if ((v346 == "*big.Int") || ((int(int(v339.Kind())) == int(int(reflect.Int))) || (int(int(v339.Kind())) == int(int(reflect.Int64))))) {
+													v388 = 0
+												} else {
+													var v393 int
+													if (v346 == "[]uint8") {
+														v393 = 0
+													} else {
+														v397 := int(int(reflect.Bool))
+														var v399 int
+														if (int(int(v339.Kind())) == v397) {
+															v399 = 0
+														} else {
+															v407 := int(int(reflect.String))
+															var v409 int
+															if (int(int(v339.Kind())) == v407) {
+																v409 = 0
+															} else {
+																v409 = 1
+															}
+															v399 = v409
+														}
+														v393 = v399
+													}
+													v388 = v393
+												}
+												v369 = v388
+											}
+											v364 = v369
+										}
+										v354 = v364
+									}
+									v349 = v354
+								}
+								v343 = (v349 == 1)
+							} else {
+								v343 = false
+							}
+							if v343 {
+								v339 = (v339.Elem())
 								continue
 							}
 							break
 						}
-						v176c = ""
-						v176 := &v176c
-						v177 := func(v178 string) bool {
-							v179 := *v176
-							var v182 string
-							if (strings.HasPrefix(v178, "tag:")) {
-								v182 = (oroGentext((strings.TrimPrefix(v178, "tag:"))))
-							} else {
-								v182 = v179
-							}
-							*v176 = v182
-							return true
-						}
-						strings.SplitSeq(v75, ",")(v177)
-						v188 := *v176
-						v191c = ""
-						v191 := &v191c
-						v192 := func(v193 string) bool {
-							v194 := *v191
-							var v197 string
-							if (strings.HasPrefix(v193, "default:")) {
-								v197 = (oroGentext((strings.TrimPrefix(v193, "default:"))))
-							} else {
-								v197 = v194
-							}
-							*v191 = v197
-							return true
-						}
-						strings.SplitSeq(v75, ",")(v192)
-						v203 := *v191
-						v204 := (v59.Name)
-						v209 := ((v188 == ""))
-						var v210 string
-						if v209 {
-							v210 = ""
+						v426 := (v339.String())
+						var v429 int
+						if (v426 == "asn1.ObjectIdentifier") {
+							v429 = 0
 						} else {
-							v213 := ("[" + v188)
-							v215 := (v213 + "] ")
-							v218c = false
-							v218 := &v218c
-							v219 := func(v220 string) bool {
-								v221 := *v218
-								*v218 = ((v220 == "explicit") || v221)
-								return true
-							}
-							strings.SplitSeq(v75, ",")(v219)
-							v228 := *v218
-							var v229 string
-							if v228 {
-								v229 = "EXPLICIT "
+							var v434 int
+							if (v426 == "asn1.BitString") {
+								v434 = 0
 							} else {
-								v229 = ""
-							}
-							v210 = (v215 + v229)
-						}
-						v235 := (v80.String())
-						var v238 int
-						var v239 string
-						if (v235 == "asn1.ObjectIdentifier") {
-							v238, v239 = 0, "OBJECT IDENTIFIER"
-						} else {
-							if (v235 == "asn1.BitString") {
-								v238, v239 = 0, "BIT STRING"
-							} else {
-								if ((v235 == "asn1.RawValue") || (int(int(v80.Kind())) == int(int(reflect.Interface)))) {
-									v238, v239 = 0, "ANY"
+								var v444 int
+								if ((v426 == "asn1.RawValue") || (int(int(v339.Kind())) == int(int(reflect.Interface)))) {
+									v444 = 0
 								} else {
-									if (v235 == "time.Time") {
-										v238, v239 = 0, "Time"
+									var v449 int
+									if (v426 == "time.Time") {
+										v449 = 0
 									} else {
-										if ((v235 == "*big.Int") || ((int(int(v80.Kind())) == int(int(reflect.Int))) || (int(int(v80.Kind())) == int(int(reflect.Int64))))) {
-											v238, v239 = 0, "INTEGER"
+										var v468 int
+										if ((v426 == "*big.Int") || ((int(int(v339.Kind())) == int(int(reflect.Int))) || (int(int(v339.Kind())) == int(int(reflect.Int64))))) {
+											v468 = 0
 										} else {
-											if (v235 == "[]uint8") {
-												v238, v239 = 0, "OCTET STRING"
+											var v473 int
+											if (v426 == "[]uint8") {
+												v473 = 0
 											} else {
-												v282 := int(int(reflect.Bool))
-												if (int(int(v80.Kind())) == v282) {
-													v238, v239 = 0, "BOOLEAN"
+												v477 := int(int(reflect.Bool))
+												var v479 int
+												if (int(int(v339.Kind())) == v477) {
+													v479 = 0
 												} else {
-													v291 := int(int(reflect.String))
-													if (int(int(v80.Kind())) == v291) {
-														v238, v239 = 0, "DirectoryString"
+													v487 := int(int(reflect.String))
+													var v489 int
+													if (int(int(v339.Kind())) == v487) {
+														v489 = 0
 													} else {
-														v238, v239 = 1, ""
+														v489 = 1
 													}
+													v479 = v489
 												}
+												v473 = v479
 											}
+											v468 = v473
 										}
+										v449 = v468
 									}
+									v444 = v449
 								}
+								v434 = v444
 							}
+							v429 = v434
 						}
-						var v303 string
-						if (v238 == 0) {
-							v303 = v239
-						} else {
-							v303 = (oroGentext((v80.Name())))
-						}
-						v310 := ((v203 == ""))
-						var v311 string
-						if v310 {
-							v314c = false
-							v314 := &v314c
-							v315 := func(v316 string) bool {
-								v317 := *v314
-								*v314 = ((v316 == "optional") || v317)
-								return true
-							}
-							strings.SplitSeq(v75, ",")(v315)
-							v324 := *v314
-							var v325 string
-							if v324 {
-								v325 = " OPTIONAL"
-							} else {
-								v325 = ""
-							}
-							v311 = v325
-						} else {
-							v329 := (" DEFAULT " + v203)
-							v311 = v329
-						}
-						fmt.Printf("%s\n    %s", v70, ((((((oroGentext(v204)) + " ") + v210) + v81) + v303) + v311))
-						v337 := (v59.Type)
-						for {
-							v339 := int(int(reflect.Slice))
-							var v341 bool
-							if (int(int(v337.Kind())) == v339) {
-								v344 := (v337.String())
-								var v347 int
-								if (v344 == "asn1.ObjectIdentifier") {
-									v347 = 0
-								} else {
-									var v352 int
-									if (v344 == "asn1.BitString") {
-										v352 = 0
-									} else {
-										var v362 int
-										if ((v344 == "asn1.RawValue") || (int(int(v337.Kind())) == int(int(reflect.Interface)))) {
-											v362 = 0
-										} else {
-											var v367 int
-											if (v344 == "time.Time") {
-												v367 = 0
-											} else {
-												var v386 int
-												if ((v344 == "*big.Int") || ((int(int(v337.Kind())) == int(int(reflect.Int))) || (int(int(v337.Kind())) == int(int(reflect.Int64))))) {
-													v386 = 0
-												} else {
-													var v391 int
-													if (v344 == "[]uint8") {
-														v391 = 0
-													} else {
-														v395 := int(int(reflect.Bool))
-														var v397 int
-														if (int(int(v337.Kind())) == v395) {
-															v397 = 0
-														} else {
-															v405 := int(int(reflect.String))
-															var v407 int
-															if (int(int(v337.Kind())) == v405) {
-																v407 = 0
-															} else {
-																v407 = 1
-															}
-															v397 = v407
-														}
-														v391 = v397
-													}
-													v386 = v391
-												}
-												v367 = v386
-											}
-											v362 = v367
-										}
-										v352 = v362
-									}
-									v347 = v352
-								}
-								v341 = (v347 == 1)
-							} else {
-								v341 = false
-							}
-							if v341 {
-								v337 = (v337.Elem())
-								continue
-							}
-							break
-						}
-						v424 := (v337.String())
-						var v427 int
-						if (v424 == "asn1.ObjectIdentifier") {
-							v427 = 0
-						} else {
-							var v432 int
-							if (v424 == "asn1.BitString") {
-								v432 = 0
-							} else {
-								var v442 int
-								if ((v424 == "asn1.RawValue") || (int(int(v337.Kind())) == int(int(reflect.Interface)))) {
-									v442 = 0
-								} else {
-									var v447 int
-									if (v424 == "time.Time") {
-										v447 = 0
-									} else {
-										var v466 int
-										if ((v424 == "*big.Int") || ((int(int(v337.Kind())) == int(int(reflect.Int))) || (int(int(v337.Kind())) == int(int(reflect.Int64))))) {
-											v466 = 0
-										} else {
-											var v471 int
-											if (v424 == "[]uint8") {
-												v471 = 0
-											} else {
-												v475 := int(int(reflect.Bool))
-												var v477 int
-												if (int(int(v337.Kind())) == v475) {
-													v477 = 0
-												} else {
-													v485 := int(int(reflect.String))
-													var v487 int
-													if (int(int(v337.Kind())) == v485) {
-														v487 = 0
-													} else {
-														v487 = 1
-													}
-													v477 = v487
-												}
-												v471 = v477
-											}
-											v466 = v471
-										}
-										v447 = v466
-									}
-									v442 = v447
-								}
-								v432 = v442
-							}
-							v427 = v432
-						}
-						if ((v427 == 1) && (int(int(v337.Kind())) == int(int(reflect.Struct)))) {
-							var v508 int = 0
-							var v507 bool
-							for ; ; v508 = (v508 + 1) {
-								if ((v508 < v61) && (v508 < 64)) {
-									if (v28[v508] == v337) {
-										v507 = true
+						if ((v429 == 1) && (int(int(v339.Kind())) == int(int(reflect.Struct)))) {
+							var v510 int = 0
+							var v509 bool
+							for ; ; v510 = (v510 + 1) {
+								if ((v510 < v61) && (v510 < 64)) {
+									if (v28[v510] == v339) {
+										v509 = true
 										break
 									}
 									continue
 								}
-								v507 = false
+								v509 = false
 								break
 							}
-							if ((!v507) && (v61 < 64)) {
-								v28[v61] = v337
+							if ((!v509) && (v61 < 64)) {
+								v28[v61] = v339
 								v68, v69 = (v61 + 1), true
 							} else {
 								v68, v69 = v61, true
@@ -455,9 +461,9 @@ func GenMain() {
 					return true
 				}
 				v43.Fields()(v58)
-				v547 := *v55
+				v549 := *v55
 				fmt.Println("\n}")
-				v29 = v547
+				v29 = v549
 				continue
 			}
 			continue

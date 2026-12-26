@@ -9,8 +9,8 @@ declare void @llvm.trap()
 
 define i64 @gen_run(i64 range(i64 0, 13) %v0) #0 {
 entry:
-  %.s8 = alloca i64
-  %.s24 = alloca i64
+  %.s4 = alloca i64
+  %.s20 = alloca i64
   %.s40 = alloca i64
   %.s41 = alloca i64
   %.s45 = alloca i64
@@ -19,13 +19,13 @@ entry:
   %v4 = add nuw nsw i64 %v2, 1
   %v6 = call ptr @"lang.allocate_raw~d8d8f8b159"(i64 %v4)
   store i64 %v4, ptr %v6
-  store i64 0, ptr %.s8
-  br label %.tab4
-.tab4:
-  %v8 = load i64, ptr %.s8
+  store i64 0, ptr %.s4
+  br label %.tab5
+.tab5:
+  %v8 = load i64, ptr %.s4
   %.c9 = icmp slt i64 %v8, %v4
-  br i1 %.c9, label %.tabbody5, label %.tabdone7
-.tabbody5:
+  br i1 %.c9, label %.tabbody6, label %.tabdone8
+.tabbody6:
   %v10 = mul nuw nsw i64 %v8, 377
   %v12 = mul nuw nsw i64 %v0, 91
   %v13 = add nuw nsw i64 %v10, %v12
@@ -34,23 +34,23 @@ entry:
   %.e15 = getelementptr inbounds i16, ptr %.d14, i64 %v8
   %.z16 = trunc i64 %v15 to i16
   store i16 %.z16, ptr %.e15
-  br label %.tabnext6
-.tabnext6:
+  br label %.tabnext7
+.tabnext7:
   %.k17 = add nuw nsw i64 %v8, 1
-  store i64 %.k17, ptr %.s8
-  br label %.tab4
-.tabdone7:
+  store i64 %.k17, ptr %.s4
+  br label %.tab5
+.tabdone8:
   %v17 = call ptr @"sort.by~e4780ec018"(ptr %v6)
   %v18 = load i64, ptr %v17
   %v20 = call ptr @"lang.allocate_raw~d8d8f8b159"(i64 %v18)
   store i64 %v18, ptr %v20
-  store i64 0, ptr %.s24
-  br label %.tab20
-.tab20:
-  %v22 = load i64, ptr %.s24
+  store i64 0, ptr %.s20
+  br label %.tab21
+.tab21:
+  %v22 = load i64, ptr %.s20
   %.c25 = icmp slt i64 %v22, %v18
-  br i1 %.c25, label %.tabbody21, label %.tabdone23
-.tabbody21:
+  br i1 %.c25, label %.tabbody22, label %.tabdone24
+.tabbody22:
   %.d26 = getelementptr inbounds i8, ptr %v17, i64 8
   %.e27 = getelementptr inbounds i8, ptr %.d26, i64 %v22
   %.b28 = load i8, ptr %.e27
@@ -63,12 +63,12 @@ entry:
   %.e33 = getelementptr inbounds i16, ptr %.d32, i64 %v22
   %.z34 = trunc i64 %v24 to i16
   store i16 %.z34, ptr %.e33
-  br label %.tabnext22
-.tabnext22:
+  br label %.tabnext23
+.tabnext23:
   %.k35 = add nuw nsw i64 %v22, 1
-  store i64 %.k35, ptr %.s24
-  br label %.tab20
-.tabdone23:
+  store i64 %.k35, ptr %.s20
+  br label %.tab21
+.tabdone24:
   %v25 = getelementptr i8, ptr %v6, i64 0
   %v26 = load i64, ptr %v6
   %v28 = call i64 @"lang.release~7d31621887"(i64 %v26, ptr %v25, i64 2)

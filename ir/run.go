@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/emit"
@@ -40,7 +41,8 @@ type cval struct {
 	ptr bool
 	// str is a text, a constant's or one made of them: what `abandon` says when a run while compiling meets it (ADR 0251)
 	str  string
-	text bool // a text, whatever its letters: the empty one is no Boolean
+	text bool     // a text, whatever its letters: the empty one is no Boolean
+	strs []string // a table of texts' entries, one for each of arr, which says nothing of them; nil of any other table
 }
 
 type obs struct {
@@ -238,11 +240,29 @@ func (t *cval) holds(x cval) {
 		t.arr, t.truths = append(t.arr, bigOf(n)), true
 		return
 	}
+	if (x.text || t.strs != nil) && !PlantTextsUnheld { // an entry nothing was put in is no text yet, and reads as the empty one
+		t.strs = append(append(t.strs, make([]string, len(t.arr)-len(t.strs))...), x.str)
+	}
 	t.arr = append(t.arr, x.i)
 }
 
+// PlantTextsUnheld puts a text in a table as no integer and nothing else, as it was: a grammar could not say while compiling what it had expected (TestANotationSaysWhatItsGrammarExpected).
+var PlantTextsUnheld bool
+
 // PlantTruthsUnheld puts a Boolean in a table as no integer (TestANotationsTableOfTruths).
 var PlantTruthsUnheld bool
+
+// bytesIn is a table's entries as bytes, and whether each is one.
+func bytesIn(t cval) ([]byte, bool) {
+	b := make([]byte, len(t.arr))
+	for k, x := range t.arr {
+		if x == nil || x.Sign() < 0 || x.BitLen() > 8 {
+			return nil, false
+		}
+		b[k] = byte(x.Int64())
+	}
+	return b, t.tab && !t.none
+}
 
 func intv(x int64) cval { return cval{i: bigOf(x)} }
 
@@ -382,7 +402,7 @@ func (in *interp) stmt(s *Stmt) {
 		var c int
 		// TWO TEXTS ARE ONE WHERE THEIR LETTERS ARE: with neither an integer they were compared as Booleans, both false, so every two were equal, and a notation that chose by `s == "x"` chose the
 		// first arm always (pegplace-2026-12-19). PlantTextsAreBooleans.
-		if a(0).text && !PlantTextsAreBooleans {
+		if (a(0).text || a(1).text) && !PlantTextsAreBooleans {
 			if s.Op != OEq && s.Op != ONe {
 				panic(fmt.Errorf("%w: an order of texts", errUnsupported))
 			}
@@ -404,6 +424,10 @@ func (in *interp) stmt(s *Stmt) {
 		}
 		if t.truths {
 			one(cval{b: t.arr[k.Int64()].Sign() != 0})
+			return
+		}
+		if t.strs != nil {
+			one(cval{text: true, str: t.strs[k.Int64()]})
 			return
 		}
 		if t.arr[k.Int64()] == nil && in.claims && !PlantTruthsUnheld { // of a text or a table, which this run does not hold in one
@@ -430,10 +454,16 @@ func (in *interp) stmt(s *Stmt) {
 			if in.steps += len(t.arr) / 8; in.steps > 200000 {
 				panic(fmt.Errorf("step budget"))
 			}
-			t.arr = append([]*big.Int(nil), t.arr...)
+			t.arr, t.strs = append([]*big.Int(nil), t.arr...), slices.Clone(t.strs)
 		}
 		var x cval
 		x.holds(a(2))
+		if x.strs != nil {
+			if t.strs == nil {
+				t.strs = make([]string, len(t.arr))
+			}
+			t.strs[k.Int64()] = x.strs[0]
+		}
 		t.arr[k.Int64()], t.truths, t.fresh = x.arr[0], x.truths, false
 		if in.claims && !in.versions { // the version before is no more, and a claim of it is not answered by this one
 			in.env[s.Args[0]].none = true
@@ -464,6 +494,9 @@ func (in *interp) stmt(s *Stmt) {
 		t, n := a(0), a(1).i
 		if n.IsInt64() && n.Int64() >= 0 && n.Int64() < int64(len(t.arr)) {
 			t.arr = t.arr[:n.Int64()]
+			if t.strs != nil {
+				t.strs = t.strs[:n.Int64()]
+			}
 		}
 		one(t)
 	case OIf:
@@ -660,6 +693,25 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 		return cval{text: true, str: out}
 	case "decimal":
 		return cval{text: true, str: a(0).i.String()}
+	// and what a text's bytes are, each way: a grammar shows what stands where it expected something else
+	case "utf8-encode":
+		out := cval{tab: true}
+		for _, c := range []byte(a(0).str) {
+			out.arr = append(out.arr, bigOf(int64(c)))
+		}
+		return out
+	case "utf8-valid", "utf8-decode":
+		b, ok := bytesIn(a(0))
+		if !ok {
+			panic(fmt.Errorf("%w: the call %s of what is no byte", errUnsupported, s.Name))
+		}
+		if s.Name == "utf8-valid" {
+			return cval{b: utf8.Valid(b)}
+		}
+		if !utf8.Valid(b) {
+			panic(outside("a text of bytes that are no UTF-8"))
+		}
+		return cval{text: true, str: string(b)}
 	case "u64-of":
 		return cval{i: rU(a(0).i)}
 	case "int-of-u64":

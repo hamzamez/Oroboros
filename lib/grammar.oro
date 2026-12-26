@@ -30,6 +30,7 @@
 // `add_named` and `add_token` give a rule; `unparse` writes a text of a parse; and `grammar.peg { … }` is a grammar as people write one,
 // with its operators by levels.
 
+use next/chars
 use result
 
 // the machine's instructions: a sum, each tag's payload its own set (ADR 0247)
@@ -849,12 +850,11 @@ fn pg_byte(c, first?) { if first? { 'byte(c) } else { 'next(c) } }
 fn pg_char(src, j) {
     if src[j] != 92 { (src[j], j + 1) } else {
         c = src[j + 1]
-        if c == 120 { (pg_hex(src[j + 2]) * 16 + pg_hex(src[j + 3]), j + 4) } else {
+        if c == 120 { (chars.value(src[j + 2]) * 16 + chars.value(src[j + 3]), j + 4) } else {
             (if c == 110 { 10 } else { if c == 116 { 9 } else { if c == 114 { 13 } else { c } } }, j + 2)
         }
     }
 }
-fn pg_hex(c) { case { c >= 48 && c <= 57 -> c - 48; c >= 97 && c <= 102 -> c - 87; c >= 65 && c <= 70 -> c - 55; else -> 0 } }
 
 // the rule or token the bytes o..p - 1 name, of nn names, or -1; an operator is none
 fn pg_named(src, nst, nln, nop, nn, o, p) {

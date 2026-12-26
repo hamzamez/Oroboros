@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/tally"
@@ -193,6 +194,11 @@ func (in *interp) propAt(p *Prop, args []V, at *quantified) (holds, said bool) {
 		if p.L != nil && p.L.K == EArg {
 			if x := in.env[args[p.L.I]]; !x.tab && !x.text && x.i == nil {
 				return x.b, true
+			}
+		}
+		if p.L != nil && p.L.K == ESym && p.L.X == "utf8-valid" && len(p.L.Args) == 1 && p.L.Args[0].K == EArg { // as `utf8_decode` asks of what it is given
+			if b, ok := bytesIn(in.env[args[p.L.Args[0].I]]); ok {
+				return utf8.Valid(b), true
 			}
 		}
 	case PCmp:

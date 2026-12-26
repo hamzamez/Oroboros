@@ -18,6 +18,7 @@
 // other letters the answer changes with the language and with Unicode's year, and is the host's.
 //
 // PROVEN, of `inner`: before it and after it there are blanks alone, and it begins and ends with none. The rest is tried beside Go's strings (cmd/build/libtext_test.go).
+use next/chars
 use next/texts/host
 
 set Byte = 0..255
@@ -31,14 +32,12 @@ pub fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h 
     if utf8_valid(f) { utf8_decode(f) } else { abandon("a text cut inside a character") }
 }
 
-pub fn blank(c ∈ Int) (r ∈ Bool) ensure r ⇔ c == 32 || 9 <= c && c <= 13 { c == 32 || 9 <= c && c <= 13 }
-
 pub fn inner(b ∈ Array(Byte)) (a ∈ Nat, h ∈ Nat)
-    ensure a <= h && h <= len(b) && (∀ i ∈ 0..a - 1 : blank(b[i])) && (∀ i ∈ h..len(b) - 1 : blank(b[i])) && (a < h ⇒ !blank(b[a]) && !blank(b[h - 1]))
+    ensure a <= h && h <= len(b) && (∀ i ∈ 0..a - 1 : chars.blank(b[i])) && (∀ i ∈ h..len(b) - 1 : chars.blank(b[i])) && (a < h ⇒ !chars.blank(b[a]) && !chars.blank(b[h - 1]))
 {
     n = len(b)
-    a = loop a = 0 invariant 0 <= a && a <= n && (∀ i ∈ 0..a - 1 : blank(b[i])) { a < n && blank(b[a]) -> again(a + 1); else -> a }
-    h = loop h = n invariant a <= h && h <= n && (∀ i ∈ h..n - 1 : blank(b[i])) { h > a && blank(b[h - 1]) -> again(h - 1); else -> h }
+    a = loop a = 0 invariant 0 <= a && a <= n && (∀ i ∈ 0..a - 1 : chars.blank(b[i])) { a < n && chars.blank(b[a]) -> again(a + 1); else -> a }
+    h = loop h = n invariant a <= h && h <= n && (∀ i ∈ h..n - 1 : chars.blank(b[i])) { h > a && chars.blank(b[h - 1]) -> again(h - 1); else -> h }
     (a, h)
 }
 

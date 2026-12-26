@@ -11,6 +11,8 @@
 //
 // proven of every alphabet, once, in examples/codec/base64law.oro, and the two of the RFC are its instances. A last group of one or two bytes is cut as if
 // followed by zeros, its letters past the bytes' bits `=`.
+
+use next/chars
 set Byte = 0..255
 set Digit = 0..63
 
@@ -121,9 +123,9 @@ pub fn letter(d ∈ Digit, plus ∈ Byte, slash ∈ Byte) (Byte) {
 // its inverse on the letters, and 63 of any other byte
 pub fn digit(l ∈ Byte, plus ∈ Byte) (Digit) {
     case {
-        l >= 97 && l <= 122 -> l - 71
-        l >= 65 && l <= 90 -> l - 65
-        l >= 48 && l <= 57 -> l + 4
+        chars.small(l) -> l - 71
+        chars.capital(l) -> l - 65
+        chars.digit(l) -> l + 4
         l == plus -> 62
         else -> 63
     }

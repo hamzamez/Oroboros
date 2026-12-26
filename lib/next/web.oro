@@ -38,6 +38,7 @@
 //   - From https to http a redirect is followed or not as the host likes. Two headers of one name are told in the server's order; of a header that goes on in a second line, which HTTP gave up, nothing is said.
 //
 // Not here yet: anything but GET, headers of the program's own, a body by parts. A host's own modules have them: go/net/http, windows/winhttp, browser/window.
+use next/chars
 use next/web/host
 use result
 
@@ -67,9 +68,6 @@ pub fn said(f ∈ Fault) (String) {
 // It is of ASCII letters: any other character, and a blank, a quote, #, <, >, [, ], \, ^, `, {, | and }, is written %XX. No name in the path is "." or "..", nor is a dot written %2E, which one host takes away and another sends.
 // Nobody's name or password stands in it.
 
-fn letter(c ∈ Byte) (Bool) { (97 <= c && c <= 122) || (65 <= c && c <= 90) }
-fn digit(c ∈ Byte) (Bool) { 48 <= c && c <= 57 }
-fn hex(c ∈ Byte) (Bool) { digit(c) || (97 <= c && c <= 102) || (65 <= c && c <= 70) }
 
 // what stands in a path as itself: letters, digits and ! $ & ( ) * + , - . / : ; = ? @ _ ~
 fn plain(c ∈ Byte) (Bool) { (40 <= c && c <= 59) || (63 <= c && c <= 90) || (97 <= c && c <= 122) || c == 61 || c == 95 || c == 33 || c == 36 || c == 38 || c == 126 }
@@ -94,8 +92,8 @@ fn host_name(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (Bool) where a <= h && h <
             else if digits { before == 3 && small && one }
             else { !(i - from >= 2 && b[from] == 48 && (b[from + 1] == 120 || b[from + 1] == 88)) && h - a <= 253 }
         }
-        digit(b[i]) -> again(i + 1, from, digits, if n < 1000 { 10 * n + b[i] - 48 } else { n }, before, small)
-        letter(b[i]) || b[i] == 45 || b[i] == 95 -> again(i + 1, from, false, n, before, small)
+        chars.digit(b[i]) -> again(i + 1, from, digits, if n < 1000 { 10 * n + b[i] - 48 } else { n }, before, small)
+        chars.letter(b[i]) || b[i] == 45 || b[i] == 95 -> again(i + 1, from, false, n, before, small)
         else -> false
     }
 }
@@ -105,7 +103,7 @@ fn port_of(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (r ∈ 0..65535) where a <= 
     if a >= h || b[a] == 48 { 0 } else {
         loop i = a, n = 0 invariant a <= i && 0 <= n && n <= 65535 {
             i >= h -> n
-            digit(b[i]) && 10 * n + b[i] - 48 <= 65535 -> again(i + 1, 10 * n + b[i] - 48)
+            chars.digit(b[i]) && 10 * n + b[i] - 48 <= 65535 -> again(i + 1, 10 * n + b[i] - 48)
             else -> 0
         }
     }
@@ -115,7 +113,7 @@ fn port_of(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (r ∈ 0..65535) where a <= 
 fn written(b ∈ Array(Byte), a ∈ Nat) (Bool) where a <= len(b) {
     loop i = a invariant a <= i {
         i >= len(b) -> true
-        b[i] == 37 -> if i + 2 >= len(b) { false } else if !hex(b[i + 1]) || !hex(b[i + 2]) || (b[i + 1] == 50 && hex_dot(b[i + 2])) { false } else { again(i + 3) }
+        b[i] == 37 -> if i + 2 >= len(b) { false } else if chars.value(b[i + 1]) >= 16 || chars.value(b[i + 2]) >= 16 || (b[i + 1] == 50 && hex_dot(b[i + 2])) { false } else { again(i + 3) }
         plain(b[i]) -> again(i + 1)
         else -> false
     }
@@ -189,11 +187,9 @@ pub fn get(u ∈ String, ms ∈ 1..2^31-1, most ∈ 0..2^30, a, m) () where good
 // the body as text, where it is UTF-8. What the server says of its letters is in the header Content-Type, and is not looked at
 pub fn text(p) (Option(String)) { if utf8_valid(p.body) { 'some(utf8_decode(p.body)) } else { 'none } }
 
-fn low(c ∈ Byte) (Byte) { if 65 <= c && c <= 90 { c + 32 } else { c } }
-
 // b's a .. h - 1 are the name w, whatever the case of either
 fn named(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat, w ∈ Array(Byte)) (Bool) where a <= h && h <= len(b) {
-    if h - a != len(w) { false } else { loop i = 0 { i >= len(w) -> true; low(b[a + i]) != low(w[i]) -> false; else -> again(i + 1) } }
+    if h - a != len(w) { false } else { loop i = 0 { i >= len(w) -> true; chars.lower(b[a + i]) != chars.lower(w[i]) -> false; else -> again(i + 1) } }
 }
 
 // names of what the wire was and not the page, and the cookies, which a page's program is never told
@@ -202,6 +198,7 @@ fn hidden(w ∈ Array(Byte)) (Bool) {
     loop k = 0 { k >= len(HIDDEN) -> false; else -> { t = utf8_encode(HIDDEN[k]); if named(t, 0, len(t), w) { true } else { again(k + 1) } } }
 }
 
+// what stands round a value on its line and is none of it: the two HTTP allows (RFC 9110 §5.6.3), and the first half of the line's end
 fn blank(c ∈ Byte) (Bool) { c == 32 || c == 9 || c == 13 }
 
 // b's a .. h - 1 as text, without the blanks round it. Bytes that are no UTF-8 are each the character of its number

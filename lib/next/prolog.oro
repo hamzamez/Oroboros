@@ -52,6 +52,7 @@
 // name or a number, below 0. A rule is cells too, in an order in which each stands behind all that is in it, so that it is made anew by one pass over them, its
 // unknowns moved. It is made only where the question has an unknown in that place, and compared where it stands otherwise (as Warren's machine does, 1983).
 // What was given to an older unknown is written down, and taken back when another rule is tried.
+use next/chars
 use next/list as lists
 use result
 
@@ -65,9 +66,8 @@ DONE = 4
 FIRST = 5
 NONE = -1           // word(name 0, 0)
 
-fn letter(c) { c >= 97 && c <= 122 || c >= 65 && c <= 90 || c == 95 || c >= 48 && c <= 57 }
-fn digit(c) { c >= 48 && c <= 57 }
-fn blank(c) { c == 32 || c == 10 || c == 9 || c == 13 }
+// what a name is written with
+fn letter(c) { chars.letter(c) || chars.digit(c) || c == 95 }
 fn ends(src, i) { loop j = i { j < len(src) && letter(src[j]) -> again(j + 1); else -> j } }
 fn among(src, st, ln, from, n, o, e) {
     loop i = from {
@@ -132,7 +132,7 @@ pub notation prolog(w ∈ String) {
     }
     (bad, why) = loop i = 0, want = 0 {
         i >= len(src) -> if want == 4 || want == 6 { done(); (0 - 1, "") } else if want == 0 { (0, "there is no rule") } else { (len(src), "the rules end in the middle of one") }
-        blank(src[i]) && want != 7 -> again(i + 1, want)
+        chars.blank(src[i]) && want != 7 -> again(i + 1, want)
         src[i] == 47 && i + 1 < len(src) && src[i + 1] == 47 && want != 7 -> again(loop j = i { j < len(src) && src[j] != 10 -> again(j + 1); else -> j }, want)
         want == 1 || want == 7 && src[i] == 40 -> if src[i] == 40 { again(i + 1, 2) } else { (i, "what a relation is of stands in parentheses, `member(x, g)`") }
         want == 7 -> { d := d - 1; part(name_word(fo[d], 0), nc); again(i, 3) }
@@ -166,7 +166,7 @@ pub notation prolog(w ∈ String) {
             e = ends(src, i)
             if c == 91 { fk[d] := 2; fb[d] := ps; d := d + 1; again(i + 1, 8) } else if c == 39 {
                 z = ends(src, i + 1)
-                if z == i + 1 || digit(src[i + 1]) { (i, "a name begins with a letter, `'anna`") } else {
+                if z == i + 1 || chars.digit(src[i + 1]) { (i, "a name begins with a letter, `'anna`") } else {
                     o = among(src, ns, nl, FIRST, nn, i + 1, z)
                     if o == nn { ns[nn] := i + 1; nl[nn] := z - i - 1; nn := nn + 1 } else { () }
                     fk[d] := 1
@@ -175,8 +175,8 @@ pub notation prolog(w ∈ String) {
                     d := d + 1
                     again(z, 7)
                 }
-            } else if digit(c) {
-                n = loop j = i, n = 0 { j >= e || n > 2^40 -> n; digit(src[j]) -> again(j + 1, 10 * n + src[j] - 48); else -> 2^41 }
+            } else if chars.digit(c) {
+                n = loop j = i, n = 0 { j >= e || n > 2^40 -> n; chars.digit(src[j]) -> again(j + 1, 10 * n + src[j] - 48); else -> 2^41 }
                 if n == 2^41 { (i, "a number is of digits") } else if n > 2^40 { (i, "a number is 2^40 at most") } else { part(number_word(n), nc); again(e, 3) }
             } else if letter(c) {
                 // `_` is another unknown each time
@@ -186,7 +186,7 @@ pub notation prolog(w ∈ String) {
                 again(e, 3)
             } else { (i, "a part is a letter's word, `x`, for anything, a name, `'anna`, a number, or a list, `[x, y]`") }
         }
-        !letter(src[i]) || digit(src[i]) -> (i, "a name begins with a letter")
+        !letter(src[i]) || chars.digit(src[i]) -> (i, "a name begins with a letter")
         else -> {
             e = ends(src, i)
             if want == 4 && e == i + 2 && src[i] == 105 && src[i + 1] == 102 { again(e, 5) } else {

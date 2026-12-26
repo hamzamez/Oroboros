@@ -6,12 +6,24 @@
 //   units.plus(v, e)                                            refused: a speed and an energy are not added
 //   units.in(e, units.joules(1))                                how many joules: a number again
 //
+// In a header a unit is a set, given the numbers it may have, and a formula of the wrong unit is refused where it is written:
+//
+//   fn twice(d ∈ units.Metres(0..1000)) (units.Metres(0..2000)) { units.plus(d, d) }
+//
 // WHAT IT IS. A number with three whole exponents, m^a · kg^b · s^c: a product adds them, a quotient takes them away, and a sum is of two that are
 // alike. The exponents are ℤ³, a group, and a formula keeps to it or is refused where it is written.
 //
 // IT COSTS NOTHING: the exponents are known while the program is compiled, so nothing of them is in it, and the numbers are the ones the formula has
 // without them. A loop that changes a unit each time round has none that is known, and `plus` after it is refused.
 pub fn of(v, m, kg, s) { record { v : v, m : m, kg : kg, s : s } }
+
+// the numbers of S with these exponents
+pub set Of(S, m, kg, s) = set { x ∈ record { v ∈ S, m ∈ Int, kg ∈ Int, s ∈ Int } : x.m == m && x.kg == kg && x.s == s }
+pub set Metres(S)    = Of(S, 1, 0, 0)
+pub set Kilograms(S) = Of(S, 0, 1, 0)
+pub set Seconds(S)   = Of(S, 0, 0, 1)
+pub set Newtons(S)   = Of(S, 1, 1, -2)
+pub set Joules(S)    = Of(S, 2, 1, -2)
 
 pub fn number(v)    { of(v, 0, 0, 0) }
 pub fn metres(v)    { of(v, 1, 0, 0) }

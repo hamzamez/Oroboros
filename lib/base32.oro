@@ -18,6 +18,8 @@
 // encoding/base32 too (TestBase32IsGosOnEveryTarget). A last group of k = 1, 2, 3 or 4
 // bytes is cut as if followed by zeros into ⌈8k/5⌉ = 2, 4, 5 or 7 letters, the rest of its eight `=`; so an encoding of n bytes has
 // (8n + 4)/5 letters before its padding, and m letters are m·5/8 bytes.
+
+use next/chars
 set Byte = 0..255
 set Digit = 0..31
 
@@ -258,9 +260,9 @@ pub fn letter(d ∈ Digit, hex ∈ Bool) (Byte) {
 // its inverse on the letters, and 32 of any other byte
 pub fn digit(l ∈ Byte, hex ∈ Bool) (0..32) {
     if hex {
-        case { l >= 48 && l <= 57 -> l - 48; l >= 65 && l <= 86 -> l - 55; else -> 32 }
+        case { chars.digit(l) || l >= 65 && l <= 86 -> chars.value(l); else -> 32 }
     } else {
-        case { l >= 65 && l <= 90 -> l - 65; l >= 50 && l <= 55 -> l - 24; else -> 32 }
+        case { chars.capital(l) -> l - 65; l >= 50 && l <= 55 -> l - 24; else -> 32 }
     }
 }
 

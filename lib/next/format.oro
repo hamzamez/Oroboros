@@ -16,6 +16,7 @@
 //   what stands after the columns of `columns` begins at one place in every line.
 //
 // A WIDTH IS A NUMBER OF CHARACTERS, each taken as one place. It is not so on a screen for Chinese letters, which take two, nor for a mark that stands on the letter before it.
+use next/chars
 use int
 
 pub fn width(s ∈ String) (Nat) {
@@ -34,7 +35,7 @@ pub fn center(s ∈ String, w ∈ Nat) (String) { n = w - width(s); if n <= 0 { 
 // and with something else than blanks before it: filled("7", 3, "0") is "007"
 pub fn filled(s ∈ String, w ∈ Nat, fill ∈ String) (String) { repeated(fill, w - width(s)) ++ s }
 
-fn letter(d ∈ 0..35) (String) { string_of(if d < 10 { 48 + d } else { 87 + d }) }
+fn letter(d ∈ 0..35) (String) { string_of(chars.digit_of(d)) }
 
 // n in base b, its digits 0 to 9 and then the small letters
 pub fn in_base(n ∈ Int, b ∈ 2..36) (String) {
@@ -48,8 +49,8 @@ pub fn grouped(s ∈ String, sep ∈ String) (String) {
     b = utf8_encode(s)
     n = len(b)
     a = if n > 0 && b[0] == 45 { 1 } else { 0 }
-    e = loop i = a invariant a <= i && i <= n { i >= n || b[i] < 48 || b[i] > 57 -> i; else -> again(i + 1) }
-    good = a < e && (e >= n || b[e] == 46) && loop i = e + 1 { i >= n -> true; b[i] < 48 || b[i] > 57 -> false; else -> again(i + 1) }
+    e = loop i = a invariant a <= i && i <= n { i >= n || !chars.digit(b[i]) -> i; else -> again(i + 1) }
+    good = a < e && (e >= n || b[e] == 46) && loop i = e + 1 { i >= n -> true; !chars.digit(b[i]) -> false; else -> again(i + 1) }
     if !good { s } else {
         loop i = 0, r = "" {
             i >= n || b[i] > 127 -> r

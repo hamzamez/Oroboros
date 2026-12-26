@@ -23,14 +23,15 @@
 //
 // WHAT IS PROVEN is that it stays in its tables. That it says all that follows and no more is tried, on random facts, against every name in every
 // place (cmd/build/nextrelate_test.go). It is a program's answer and no proof: no claim of the logic rests on it.
+use next/chars
 use next/relation as rel
 use result
 
 WORDS = 32          // how many relations, and
 ASKS = 8            // how many things one rule may ask
 
-fn letter(c) { c >= 97 && c <= 122 || c >= 65 && c <= 90 || c == 95 || c >= 48 && c <= 57 }
-fn blank(c) { c == 32 || c == 10 || c == 9 || c == 13 }
+// what a name is written with
+fn letter(c) { chars.letter(c) || chars.digit(c) || c == 95 }
 
 // the end of the word that begins at i
 fn ends(src, i) { loop j = i { j < len(src) && letter(src[j]) -> again(j + 1); else -> j } }
@@ -67,7 +68,7 @@ pub notation rules(w ∈ String) {
     // want: 0 a rule, 1 `(`, 2 a name, 3 `,` or `)`, 4 `if`, 5 an atom, 6 `,` or a rule
     (bad, why) = loop i = 0, want = 0 {
         i >= len(src) -> if want == 0 { (0, "there is no rule") } else if want == 6 { (0 - 1, "") } else { (len(src), "the rules end in the middle of one") }
-        blank(src[i]) -> again(i + 1, want)
+        chars.blank(src[i]) -> again(i + 1, want)
         src[i] == 47 && i + 1 < len(src) && src[i + 1] == 47 -> again(loop j = i { j < len(src) && src[j] != 10 -> again(j + 1); else -> j }, want)
         want == 1 -> if src[i] == 40 { again(i + 1, 2) } else { (i, "a relation's names stand in parentheses, `member(x, g)`") }
         want == 3 && src[i] == 44 -> if k == 2 { (i, "a relation is of one name or of two") } else { again(i + 1, 2) }
@@ -81,7 +82,7 @@ pub notation rules(w ∈ String) {
         }
         want == 3 -> (i, "a `,` or a `)` stands after a name")
         want == 6 && src[i] == 44 -> again(i + 1, 5)
-        !letter(src[i]) || src[i] >= 48 && src[i] <= 57 -> (i, "a name begins with a letter")
+        !letter(src[i]) || chars.digit(src[i]) -> (i, "a name begins with a letter")
         else -> {
             e = ends(src, i)
             if want == 4 {

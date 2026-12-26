@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -280,6 +281,115 @@ func (x *Expr) show(arg func(int) string) string {
 
 // Show is the formula as a message has it, each operand as arg says.
 func (p *Prop) Show(arg func(int) string) string { return p.show(arg) }
+
+// Plain is whether p is true by its constants alone: `0 <= 97 && 97 <= 255`, and so for every k.
+func (p *Prop) Plain() bool {
+	switch p.K {
+	case PTrue:
+		return true
+	case PCmp:
+		ls, rs := p.L.choices(nil), p.R.choices(nil)
+		for _, l := range ls {
+			for _, r := range rs {
+				if !compares(p.Rel, l.Cmp(r)) {
+					return false
+				}
+			}
+		}
+		return len(ls) > 0 && len(rs) > 0
+	case PAnd:
+		return !slices.ContainsFunc(p.Subs, func(q *Prop) bool { return !q.Plain() })
+	case POr:
+		return slices.ContainsFunc(p.Subs, (*Prop).Plain)
+	case PForall:
+		return p.Subs[1].Plain()
+	}
+	return false
+}
+
+func compares(rel string, c int) bool {
+	switch rel {
+	case "lt":
+		return c < 0
+	case "le":
+		return c <= 0
+	case "gt":
+		return c > 0
+	case "ge":
+		return c >= 0
+	case "eq":
+		return c == 0
+	case "ne":
+		return c != 0
+	}
+	return false
+}
+
+// choices are the integers x is one of, an entry of a table of literals being one of its entries, and none where it is not known.
+func (x *Expr) choices(ns []*big.Int) []*big.Int {
+	switch {
+	case x.K == EConst:
+		return append(ns, x.N)
+	case x.K == EIte:
+		if ls := x.L.choices(ns); len(ls) > len(ns) {
+			if rs := x.R.choices(ls); len(rs) > len(ls) {
+				return rs
+			}
+		}
+	}
+	return nil
+}
+
+// Placed is p with each operand at the place at says of it, sharing what has none.
+func (p *Prop) Placed(at func(int) int) *Prop {
+	q := *p
+	q.L, q.R = p.L.placed(at), p.R.placed(at)
+	moved := q.L != p.L || q.R != p.R
+	for i, s := range p.Subs {
+		if t := s.Placed(at); t != s {
+			if &q.Subs[0] == &p.Subs[0] {
+				q.Subs = append([]*Prop(nil), p.Subs...)
+			}
+			q.Subs[i], moved = t, true
+		}
+	}
+	if !moved {
+		return p
+	}
+	return &q
+}
+
+func (x *Expr) placed(at func(int) int) *Expr {
+	if x == nil {
+		return nil
+	}
+	y := *x
+	if x.K == EArg {
+		if y.I = at(x.I); y.I == x.I {
+			return x
+		}
+		return &y
+	}
+	y.L, y.R = x.L.placed(at), x.R.placed(at)
+	moved := y.L != x.L || y.R != x.R
+	if x.Cond != nil {
+		y.Cond = x.Cond.Placed(at)
+		moved = moved || y.Cond != x.Cond
+	}
+	own := false
+	for i, a := range x.Args {
+		if b := a.placed(at); b != a {
+			if !own {
+				y.Args, own = append([]*Expr(nil), x.Args...), true
+			}
+			y.Args[i], moved = b, true
+		}
+	}
+	if !moved {
+		return x
+	}
+	return &y
+}
 
 // exprs visits a formula's terms.
 func (p *Prop) exprs(f func(*Expr)) {

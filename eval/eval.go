@@ -66,7 +66,8 @@ type ev struct {
 	depth       int
 	steps       int
 	// logic is the formula being made, where a tree means one (logic.go)
-	logic *claimant
+	logic  *claimant
+	around *claimant // the claim being made, where its table is made before it too (ruled)
 	// all is where every refusal is kept, and at the entry they are said of (others.go)
 	all     *refusals
 	ofEntry string

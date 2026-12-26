@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -17,7 +18,10 @@ func (x *prover) congruent(v V) string {
 	if s == nil || s.Op != OIf && s.Op != OLoop {
 		return ""
 	}
-	c := &canon{x: x, at: map[V]int{}}
+	c := &canon{x: x, at: map[V]int{}, read: map[V]bool{}}
+	for _, r := range s.Sub {
+		c.reads(r)
+	}
 	c.stmt(s)
 	n := ""
 	if !c.bad {
@@ -45,6 +49,49 @@ type canon struct {
 	at  map[V]int
 	n   int
 	bad bool
+	// read are the values the answer is computed of: what a claim alone reads is no part of the computation
+	read map[V]bool
+}
+
+// PlantClaimsOperandsWritten has a computation's text hold what its claims are made of (TestAConditionAskedTwiceIsOneCondition).
+var PlantClaimsOperandsWritten bool
+
+// reads notes what region r reads, its statements last to first, and of a statement that only computes nothing where nobody reads it.
+func (c *canon) reads(r *Region) {
+	note := func(vs ...V) {
+		for _, v := range vs {
+			for p, ok := c.x.pi[v]; ok && !c.read[v]; p, ok = c.x.pi[v] {
+				c.read[v] = true
+				v = p.Of
+			}
+			c.read[v] = true
+		}
+	}
+	note(r.Args...)
+	if r.T == TBranch {
+		note(r.Cond)
+		c.reads(r.Then)
+		c.reads(r.Else)
+	}
+	for i := len(r.Stmts) - 1; i >= 0; i-- {
+		s := &r.Stmts[i]
+		if s.Op == ORequire || s.Op == OAssume || c.idle(s) || len(s.Res) == 1 && c.constant(s.Res[0]) != "" {
+			continue
+		}
+		note(s.Args...)
+		for _, q := range s.Sub {
+			c.reads(q)
+		}
+	}
+}
+
+// idle is a statement that computes what nobody reads.
+func (c *canon) idle(s *Stmt) bool {
+	switch s.Op {
+	case OCall, OSet, OInsert, OCellRef, OCellFresh, OCellGet, OCellSet, ONew, ONewMap, OCopyMap, OFn, OThe, OFreeze:
+		return false
+	}
+	return !PlantClaimsOperandsWritten && len(s.Sub) == 0 && !slices.ContainsFunc(s.Res, func(v V) bool { return c.read[v] })
 }
 
 func (c *canon) bind(vs []V) {
@@ -72,11 +119,62 @@ func (c *canon) use(v V) {
 		fmt.Fprintf(&c.b, " #%d", k)
 		return
 	}
+	if k := c.constant(v); k != "" {
+		c.b.WriteString(" =" + k)
+		return
+	}
+	if s := c.x.def[v]; c.written(s) { // a table given by its entries is them, wherever it was made
+		if c.n += len(s.Args); c.n > 120 {
+			c.bad = true
+			return
+		}
+		c.b.WriteString(" [")
+		for _, a := range s.Args {
+			c.use(a)
+		}
+		c.b.WriteString("]")
+		return
+	}
 	c.b.WriteString(" ")
 	c.b.WriteString(c.x.valueName(v))
 }
 
+// constant is what v is, where it is known while compiling: a literal, a table of literals, or an entry of one at a literal. IT HAS NO PLACE, being the same wherever it is written: one copy of a function
+// reads '/' as 47 and another reads a table's entry 0, made inside the loop or before it, as each was staged.
+func (c *canon) constant(v V) string {
+	s := c.x.def[v]
+	if s == nil || PlantClaimsOperandsWritten {
+		return ""
+	}
+	switch s.Op {
+	case OConst:
+		if s.Lit != nil {
+			return s.Lit.String()
+		}
+	case OGlobal:
+		if _, ok := GlobalInts(s); ok {
+			return s.Lit.String()
+		}
+	case OIndex:
+		t, i := c.x.def[c.x.rep(s.Args[0])], c.x.def[s.Args[1]]
+		if t == nil || i == nil || i.Op != OConst || i.Lit == nil {
+			return ""
+		}
+		if xs, ok := GlobalInts(t); ok {
+			if k, ok := ConstValue(i.Lit); ok && k.Sign() >= 0 && k.IsInt64() && k.Int64() < int64(len(xs)) {
+				return xs[k.Int64()].String()
+			}
+		}
+	}
+	return ""
+}
+
+func (c *canon) written(s *Stmt) bool { return s != nil && s.Op == OArray && !PlantClaimsOperandsWritten }
+
 func (c *canon) stmt(s *Stmt) {
+	if c.idle(s) || c.written(s) || len(s.Res) == 1 && c.constant(s.Res[0]) != "" {
+		return
+	}
 	c.n++
 	if c.n > 120 || c.bad {
 		c.bad = true

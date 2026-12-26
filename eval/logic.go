@@ -30,14 +30,45 @@ type claimant struct {
 	base  int // the places that were before the formula: what it may read and never write (ADR 0049)
 }
 
+// arg is the operand v, named by the value it is. AN OPERAND HAS A PLACE ONCE THE CLAIM IS WHOLE (placed), since a term is kept by whoever was given it, a rule or a function made in the claim, and may be
+// read in another: a rule's table is made before the claim that names it (ruled), and what its entries owe is a claim of its own. With its place in the first one's operands it was, in the second, an operand
+// that was not there, and the compiler stopped (the folds' finding 2), or another value, of which something else was then proven. PlantOperandByPlace.
 func (c *claimant) arg(v ir.V) *ir.Expr {
 	for i, a := range c.args {
 		if a == v {
-			return &ir.Expr{K: ir.EArg, I: i}
+			if PlantOperandByPlace {
+				return &ir.Expr{K: ir.EArg, I: i}
+			}
+			return &ir.Expr{K: ir.EArg, I: int(v)}
 		}
 	}
 	c.args = append(c.args, v)
-	return &ir.Expr{K: ir.EArg, I: len(c.args) - 1}
+	if PlantOperandByPlace {
+		return &ir.Expr{K: ir.EArg, I: len(c.args) - 1}
+	}
+	return &ir.Expr{K: ir.EArg, I: int(v)}
+}
+
+// PlantOperandByPlace has a term speak of its operand by its place in the claim it was first in (TestATermIsOfItsValueInAnyClaim).
+var PlantOperandByPlace bool
+
+// placed is p with its operands by their places in args.
+func (c *claimant) placed(p *ir.Prop) *ir.Prop {
+	if PlantOperandByPlace {
+		return p
+	}
+	at := make(map[int]int, len(c.args))
+	for i, v := range c.args {
+		at[int(v)] = i
+	}
+	return p.Placed(func(v int) int {
+		i, ok := at[v]
+		if !ok { // a term of another claim, of a value this one had not named
+			i = len(c.args)
+			at[v], c.args = i, append(c.args, ir.V(v))
+		}
+		return i
+	})
 }
 
 // undecided is a formula the logic has no form for.
@@ -45,16 +76,20 @@ type undecided struct{ what string }
 
 // formula is t as a formula, and its operands; ok is false where the logic has no form for it.
 func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
-	was := e.logic
+	was, around := e.logic, e.around
 	e.logic = &claimant{base: e.nloc}
 	if was != nil { // a formula inside a formula writes none of the outer's places either
 		e.logic.base = was.base
 	}
+	if around != nil && !PlantOperandByPlace { // and names no variable of its
+		e.logic.n = around.n
+	}
+	e.around = e.logic
 	cur, st, outer, depth, defs, n := e.cur, e.store, len(e.outer), e.depth, e.defs, len(e.cur.Stmts)
 	closed := e.cur.closed
 	defer func() {
 		c := e.logic
-		e.logic = was
+		e.logic, e.around = was, around
 		if x := recover(); x != nil {
 			e.cur, e.store, e.outer, e.depth, e.defs = cur, st, e.outer[:outer], depth, defs
 			e.cur.Stmts = e.cur.Stmts[:n]
@@ -69,6 +104,7 @@ func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 			}
 			panic(x)
 		}
+		p = c.placed(p)
 		args = c.args
 		if was == nil && !e.assuming && !e.owning && len(c.elems) > 0 && !e.cur.closed {
 			e.owning = true
@@ -91,12 +127,15 @@ func (e *ev) require(p *ir.Prop, args []ir.V, of, what string) {
 	e.requireSaying(p, args, of, what, "", "")
 }
 
+// PlantPlainClaimOwed owes a claim of constants alone, `∀ k, 0 <= 97 && 97 <= 255`, so a loop that makes one is no loop staging runs (TestATableOfTextsIsReadInALoopThatIsRun).
+var PlantPlainClaimOwed bool
+
 // requireSaying owes p, saying say where it is not proven and false where its negation is (ir.Claim).
 func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string) {
 	if e.unneeded(p) {
 		return
 	}
-	if p.K == ir.PTrue {
+	if p.K == ir.PTrue || !PlantPlainClaimOwed && p.Plain() {
 		e.owedHere().Is()
 		return
 	}
@@ -606,7 +645,10 @@ func (e *ev) computed(v Val, c *claimant) Val {
 		case ir.EConst:
 			return num{x.N}
 		case ir.EArg:
-			return dyn{c.args[x.I]}
+			if PlantOperandByPlace {
+				return dyn{c.args[x.I]}
+			}
+			return dyn{ir.V(x.I)}
 		case ir.ELen:
 			return e.length(of(x.L))
 		}

@@ -3957,6 +3957,9 @@ func (xs Ends) held() {
 	}
 }
 
+// PlantEmptyProofStays leaves a proof's region where no claim is left in it (TestATableOfTextsIsReadInALoopThatIsRun).
+var PlantEmptyProofStays bool
+
 func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	ends := claimEnds(f)
 	owed := claimsOwed(f)
@@ -3970,7 +3973,8 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	n := 0
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if r.Stmts[i].Op == ORequire && r.Stmts[i].Claim != nil {
+			// and a proof's own region, though every claim in it was decided as it was made: left, it was a function of the program's, of no type
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil || s.Op == OFn && s.Type == ProofRegion && !PlantEmptyProofStays {
 				n++
 			}
 		}

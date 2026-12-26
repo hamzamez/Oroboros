@@ -21,6 +21,7 @@ module windows/held {
     pub fn address(p ∈ ptr) (basetsd.ULONG_PTR) { address_at(p).at }
     pub fn number(p ∈ ptr) (minwindef.DWORD) { number_at(p).n }
     pub fn LocalFree(p ∈ ptr) (r ∈ ptr) { host expr call LocalFree stdcall lib "kernel32" }
+    pub fn GlobalFree(p ∈ ptr) (r ∈ ptr) { host expr call GlobalFree stdcall lib "kernel32" }
 
     pub fn past(p ∈ ptr, n ∈ 0..2^31-1) (ptr) { llvm.offset(p, n) }
     pub fn count(n) { if n < 0 { 0 } else { n } }
@@ -54,6 +55,20 @@ module windows/held {
     pub fn sid(at ∈ basetsd.ULONG_PTR) (Option(Array(0..255))) { if at == 0 { 'none } else { table(at, 8 + 4 * (number(llvm.pointer_of(at)) / 256 mod 256)) } }
     pub fn one(at, read) { if at == 0 { 'none } else { 'some(read(llvm.pointer_of(at))) } }
     pub fn there(p, read) { read(address(p)) }
+
+    // ROOM OF n BYTES of Windows' own, all 0, for what is read by address: read(p) is its value, and the room is given back after it. z where there is none. LocalAlloc's page: LPTR, 0x40, is fixed and zeroed, and NULL where it fails.
+    fn LocalAlloc(flags ∈ minwindef.UINT, n ∈ basetsd.SIZE_T) (at ∈ basetsd.ULONG_PTR) { host expr call LocalAlloc stdcall lib "kernel32" }
+    pub fn room(n, z, read) {
+        at = LocalAlloc(64, n)
+        if at == 0 { z } else {
+            p = llvm.pointer_of(at)
+            r = read(p)
+            ignore(LocalFree(p))
+            r
+        }
+    }
+    // a text at an address, "" where it is 0
+    pub fn told(at ∈ basetsd.ULONG_PTR) (String) { case text(at) { 'none -> ""; 'some(t) -> t } }
 
     pub fn once(at, good, also, read, free) {
         if at == 0 || !(good || also) { 'none } else {

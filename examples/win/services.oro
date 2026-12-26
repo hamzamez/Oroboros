@@ -1,0 +1,56 @@
+// The services of this machine that run, each with its process, its name and the name a person sees, then how many there are; or, of the names given, what each is: how it is, how it is started, who it runs as, its program and what it
+// says it is for.
+//
+//   oro run examples/win/services.oro
+//   oro run examples/win/services.oro EventLog Spooler
+use os
+use win/print
+use windows/errhandlingapi
+use windows/processthreadsapi
+use windows/winerror
+use windows/winnt
+use windows/winsvc
+
+fn say(s) { ignore(print.print_str(s)) }
+fn stop(why) { say("services: " ++ why); processthreadsapi.ExitProcess(1) }
+
+fn state(n) { case { n == 1 -> "stopped"; n == 2 -> "starting"; n == 3 -> "stopping"; n == 4 -> "running"; n == 5 -> "resuming"; n == 6 -> "pausing"; n == 7 -> "paused"; else -> "state " ++ decimal(n) } }
+fn start(n) { case { n == 0 -> "by the loader"; n == 1 -> "by the kernel"; n == 2 -> "with Windows"; n == 3 -> "when asked"; n == 4 -> "never"; else -> "start " ++ decimal(n) } }
+
+fn running(m) {
+    (bad, n) = winsvc.services(m, winnt.SERVICE_WIN32, winsvc.SERVICE_STATE_ALL, 0, fn(n, s) {
+        if s.status.dwCurrentState != winsvc.SERVICE_RUNNING { n } else {
+            say(decimal(s.status.dwProcessId) ++ " " ++ s.name ++ " | " ++ s.display)
+            if n < 2^30 { n + 1 } else { n }
+        }
+    })
+    if bad != 0 { stop("Windows says no: error " ++ decimal(bad)) } else { say(decimal(n) ++ " running") }
+}
+
+fn told(m, name ∈ String) {
+    if !nulfree(name) { say("no name") } else {
+        case winsvc.OpenServiceA(m, name, winsvc.SERVICE_QUERY_CONFIG + winsvc.SERVICE_QUERY_STATUS) {
+            'none -> { bad = errhandlingapi.GetLastError(); say(name ++ ": " ++ (if bad == winerror.ERROR_SERVICE_DOES_NOT_EXIST { "there is none" } else { "error " ++ decimal(bad) })) }
+            'some(s) -> {
+                (now, ok) = winsvc.QueryServiceStatus(s)
+                how = if ok == 0 { "not told" } else { state(now.dwCurrentState) }
+                case winsvc.config(s) {
+                    'none -> say(name ++ ": " ++ how ++ ", and the rest not told")
+                    'some(c) -> { say(name ++ ": " ++ c.display); say("  " ++ how ++ ", started " ++ start(c.start) ++ ", as " ++ c.account); say("  " ++ c.program); say("  " ++ winsvc.description(s)) }
+                }
+                ignore(winsvc.CloseServiceHandle(s))
+            }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    case winsvc.OpenSCManagerA_null(winsvc.SC_MANAGER_CONNECT + winsvc.SC_MANAGER_ENUMERATE_SERVICE) {
+        'none -> stop("no list of services: error " ++ decimal(errhandlingapi.GetLastError()))
+        'some(m) -> {
+            if len(a) < 2 { running(m) } else { loop i = 1 { i >= len(a) -> (); else -> { told(m, a[i]); again(i + 1) } } }
+            ignore(winsvc.CloseServiceHandle(m))
+        }
+    }
+}

@@ -1,4 +1,15 @@
 // lmshare.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmshare.tsv.
+module windows/lmshare {
+    use windows/basetsd
+    use windows/minwindef
+    // A FOLDER SHARED with the network under a name, which an administrator may alone: 0, or an error, ERROR_ACCESS_DENIED 5, NERR_DuplicateShare 2118, NERR_UnknownDevDir 2116, and which field was wrong. The texts are in UTF-16. `most` people at once,
+    // 2^32 - 1 for any number. NetShareAdd's page: at level 2, permissions are not used where the shares are by user, and there is no password.
+    set SHARE_INFO_2 = record { shi2_netname ∈ Array(0..255), shi2_type ∈ minwindef.DWORD, shi2_remark ∈ Array(0..255), shi2_max_uses ∈ minwindef.DWORD, shi2_path ∈ Array(0..255) }
+    repr SHARE_INFO_2 c(shi2_netname, shi2_type, shi2_remark, shi2_permissions ∈ minwindef.DWORD = 0, shi2_max_uses, shi2_current_uses ∈ minwindef.DWORD = 0, shi2_path, shi2_passwd ∈ ptr = 0)
+    fn share_add(server ∈ Option(ptr), level ∈ minwindef.DWORD, s ∈ SHARE_INFO_2) (field ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetShareAdd(server, level, &s, &field) stdcall lib "netapi32" }
+    pub fn NetShareAdd_2(name ∈ Array(0..255), path ∈ Array(0..255), remark ∈ Array(0..255), most ∈ minwindef.DWORD) (minwindef.DWORD, minwindef.DWORD)
+        where len(name) >= 2 && len(name) % 2 == 0 && name[len(name)-1] == 0 && name[len(name)-2] == 0 && len(path) >= 2 && len(path) % 2 == 0 && path[len(path)-1] == 0 && path[len(path)-2] == 0 && len(remark) >= 2 && len(remark) % 2 == 0 && remark[len(remark)-1] == 0 && remark[len(remark)-2] == 0 { share_add('none, 2, record { shi2_netname : name, shi2_type : 0, shi2_remark : remark, shi2_max_uses : most, shi2_path : path }) }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lmshare {
     use windows/basetsd

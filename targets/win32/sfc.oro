@@ -1,4 +1,17 @@
 // sfc.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/sfc.tsv.
+module windows/sfc {
+    use windows/errhandlingapi
+    use windows/stringapiset
+    // THE FILES WINDOWS KEEPS AS THEY ARE, by their paths: step(acc, path), from z, and `(bad, r)`, bad 0 or Windows' error. SfcGetNextProtectedFile's page: ERROR_NO_MORE_FILES, 18, after the last; the first is asked for with FileNumber 0.
+    pub fn protected(z, step) {
+        loop acc = z, last = 0 {
+            else -> {
+                var f := record { FileName : array { 0 : _ ∈ 0..519 }, FileNumber : last }
+                if SfcGetNextProtectedFile(f) == 0 { (errhandlingapi.ended(18), acc) } else { again(step(acc, stringapiset.narrow(f.FileName, stringapiset.units(f.FileName))), f.FileNumber) }
+            }
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/sfc {
     use windows/minwindef

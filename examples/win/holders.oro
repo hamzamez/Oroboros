@@ -1,0 +1,74 @@
+// Who has a file open, so that it can be neither replaced nor removed: each program that holds one of the files given, by its process, its name and its service's, off Windows' Restart Manager, which an installer asks the same.
+//
+//   oro run examples/win/holders.oro report.docx
+//
+// Nothing is stopped and nothing is changed. A program that another person runs is told of to an administrator alone.
+use llvm/str
+use os
+use win/print
+use windows/errhandlingapi
+use windows/fileapi
+use windows/processthreadsapi
+use windows/restartmanager
+use windows/stringapiset
+
+room = 1024
+row = 668 // RM_PROCESS_INFO: a process and when it was started, 12 bytes, its name, 256 units, its service's, 64, and four numbers
+
+fn say(s) { ignore(print.print_str(s)) }
+fn stop(why) { say("holders: " ++ why); processthreadsapi.ExitProcess(1) }
+
+// a path as Windows has it whole, "" where it has none
+fn whole(path ∈ String) (String) where nulfree(path) {
+    var b := array { 0 : _ ∈ 0..room - 1 }
+    n = fileapi.GetFullPathNameA(path, b)
+    if n == 0 || n >= room { "" } else { t = b[0:n]; if utf8_valid(t) { str.text(t) } else { "" } }
+}
+
+fn text(b ∈ Array(0..255)) (String) { stringapiset.narrow(b, stringapiset.units(b)) }
+
+// what the session holds: how many programs there are is asked first, and may have grown when they are asked for
+fn shown(session) {
+    var none := 0
+    (needed, _, _) = restartmanager.RmGetList_null(session, none)
+    k = if needed > 1000 { 1000 } else { needed } + 8
+    var rows := array { 0 : _ ∈ 0..row * k - 1 }
+    var n := k
+    (all, _, bad) = restartmanager.RmGetList(session, n, rows)
+    if bad != 0 { stop("Windows cannot say: error " ++ decimal(bad)) } else {
+        loop i = 0 {
+            i >= n || i >= k -> ()
+            else -> {
+                at = row * i
+                id = rows[at] + rows[at + 1] * 2^8 + rows[at + 2] * 2^16 + rows[at + 3] * 2^24
+                service = text(rows[at + 524:at + 652])
+                say(decimal(id) ++ " " ++ text(rows[at + 12:at + 524]) ++ (if service == "" { "" } else { ", the service " ++ service }))
+                again(i + 1)
+            }
+        }
+        say(if all == 0 { "held by none" } else { "held by " ++ decimal(all) })
+    }
+}
+
+fn told(session, path ∈ String) {
+    file = if nulfree(path) { whole(path) } else { "" }
+    if file == "" || !nulfree(file) { stop("no path: " ++ path) } else {
+        if fileapi.GetFileAttributesA(file) == 2^32 - 1 { stop(file ++ ": error " ++ decimal(errhandlingapi.GetLastError())) } else {
+            bad = restartmanager.RmRegisterResources_file(session, stringapiset.wide(file))
+            if bad != 0 { stop(file ++ ": error " ++ decimal(bad)) }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { stop("FILE...") } else {
+        var key := array { 0 : _ ∈ 0..65 }
+        (session, bad) = restartmanager.RmStartSession(0, key)
+        if bad != 0 { stop("no session: error " ++ decimal(bad)) } else {
+            loop i = 1 { i >= len(a) -> (); else -> { told(session, a[i]); again(i + 1) } }
+            shown(session)
+            ignore(restartmanager.RmEndSession(session))
+        }
+    }
+}

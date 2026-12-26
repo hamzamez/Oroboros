@@ -7,6 +7,7 @@
 // CertOpenSystemStoreA(0, "ROOT") is what the person's programs trust, and a name that is none of the system's makes a new store. A handle of the older cryptography is a number, and its hash is made in pieces.
 module windows/wincrypt {
     use llvm
+    use llvm/str
     use windows/errhandlingapi
     use windows/basetsd
     use windows/stringapiset
@@ -52,6 +53,22 @@ module windows/wincrypt {
         }))
         acc
     }
+    // THE OLDER CRYPTOGRAPHY'S PROVIDERS, their names and what kind each is: step(acc, name, kind), from z, and `(bad, r)`, bad 0 or Windows' error. CryptEnumProvidersA's page: ERROR_NO_MORE_ITEMS, 259, after the last, and
+    // ERROR_MORE_DATA, 234, for a name longer than its room, of 1024 bytes. AND THEIR KINDS, a number and a name, the same way.
+    fn listed_names(z, step, kinds) {
+        var b := array { 0 : _ ∈ 0..1023 }
+        loop i = 0, acc = z {
+            i >= 2^32 - 1 -> (31, acc)
+            else -> {
+                var n := 1024
+                (kind, ok) = if kinds { CryptEnumProviderTypesA(i, 0, b, n) } else { CryptEnumProvidersA(i, 0, b, n) }
+                if ok == 0 { (errhandlingapi.ended(259), acc) } else { again(i + 1, step(acc, named(b, n), kind)) }
+            }
+        }
+    }
+    fn named(b, n ∈ minwindef.DWORD) (String) { k = if n >= 1 && n <= 1024 { n - 1 } else { 0 }; if utf8_valid(b[0:k]) { str.text(b[0:k]) } else { "" } }
+    pub fn providers(z, step) { listed_names(z, step, false) }
+    pub fn provider_types(z, step) { listed_names(z, step, true) }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wincrypt {
@@ -142,8 +159,10 @@ module windows/wincrypt {
     pub fn CryptGenKey(hProv ∈ HCRYPTPROV, Algid ∈ ALG_ID, dwFlags ∈ minwindef.DWORD) (phKey ∈ HCRYPTKEY, r ∈ minwindef.BOOL) { host expr call CryptGenKey(hProv, Algid, dwFlags, &phKey) stdcall lib "advapi32" }
     pub fn CryptDeriveKey(hProv ∈ HCRYPTPROV, Algid ∈ ALG_ID, hBaseData ∈ HCRYPTHASH, dwFlags ∈ minwindef.DWORD) (phKey ∈ HCRYPTKEY, r ∈ minwindef.BOOL) { host expr call CryptDeriveKey(hProv, Algid, hBaseData, dwFlags, &phKey) stdcall lib "advapi32" }
     pub fn CryptDestroyKey(hKey ∈ HCRYPTKEY) (r ∈ minwindef.BOOL) { host expr call CryptDestroyKey stdcall lib "advapi32" }
+    pub fn CryptSetKeyParam(hKey ∈ HCRYPTKEY, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pbData) >= 16 && (dwParam == 1 || dwParam == 3 || dwParam == 4 || dwParam == 5 || dwParam == 6 || dwParam == 19) ensure pbData' == pbData { host expr call CryptSetKeyParam stdcall lib "advapi32" }
     pub fn CryptGetKeyParam(hKey ∈ HCRYPTKEY, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255) inout, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen <= len(pbData) { host expr call CryptGetKeyParam(hKey, dwParam, pbData, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
     pub fn CryptGetKeyParam_null(hKey ∈ HCRYPTKEY, dwParam ∈ minwindef.DWORD, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen == 0 { host expr call CryptGetKeyParam(hKey, dwParam, NULL, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
+    pub fn CryptSetHashParam(hHash ∈ HCRYPTHASH, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(pbData) >= 64 && dwParam == 2 ensure pbData' == pbData { host expr call CryptSetHashParam stdcall lib "advapi32" }
     pub fn CryptGetHashParam(hHash ∈ HCRYPTHASH, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255) inout, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen <= len(pbData) { host expr call CryptGetHashParam(hHash, dwParam, pbData, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
     pub fn CryptGetHashParam_null(hHash ∈ HCRYPTHASH, dwParam ∈ minwindef.DWORD, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen == 0 { host expr call CryptGetHashParam(hHash, dwParam, NULL, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
     pub fn CryptGetProvParam(hProv ∈ HCRYPTPROV, dwParam ∈ minwindef.DWORD, pbData ∈ Array(0..255) inout, pdwDataLen ∈ minwindef.DWORD inout, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where pdwDataLen <= len(pbData) { host expr call CryptGetProvParam(hProv, dwParam, pbData, &pdwDataLen, dwFlags) stdcall lib "advapi32" }
@@ -202,7 +221,7 @@ module windows/wincrypt {
     pub fn CryptGetOIDFunctionValue_null_tables(dwEncodingType ∈ minwindef.DWORD, pszFuncName ∈ String, pszOID ∈ String, pcbValueData ∈ minwindef.DWORD inout) (pdwValueType ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pszFuncName) && nulfree(pszOID) && pcbValueData == 0 ensure pszFuncName' ↦ _ && pszOID' ↦ _ { host expr call CryptGetOIDFunctionValue(dwEncodingType, pszFuncName, pszOID, NULL, &pdwValueType, NULL, &pcbValueData) stdcall lib "crypt32" }
     pub fn CryptFindLocalizedName(pwszCryptName ∈ Array(0..255)) (r ∈ Option(winnt.HostWide)) where len(pwszCryptName) >= 2 && len(pwszCryptName) % 2 == 0 && pwszCryptName[len(pwszCryptName)-1] == 0 && pwszCryptName[len(pwszCryptName)-2] == 0 ensure pwszCryptName' == pwszCryptName { host expr call CryptFindLocalizedName stdcall lib "crypt32" niche NULL }
     pub fn CryptMsgOpenToDecode(dwMsgEncodingType ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwMsgType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY, pStreamInfo ∈ Option(ptr)) (r ∈ Option(HCRYPTMSG)) { host expr call CryptMsgOpenToDecode(dwMsgEncodingType, dwFlags, dwMsgType, hCryptProv, NULL, pStreamInfo) stdcall lib "crypt32" niche NULL }
-    pub fn CryptMsgDuplicate(hCryptMsg ∈ Option(HCRYPTMSG)) (r ∈ Option(HCRYPTMSG)) { host expr call CryptMsgDuplicate stdcall lib "crypt32" niche NULL }
+    pub fn CryptMsgDuplicate(hCryptMsg ∈ Option(HCRYPTMSG)) (r ∈ HCRYPTMSG) { host expr call CryptMsgDuplicate stdcall lib "crypt32" }
     pub fn CryptMsgClose(hCryptMsg ∈ Option(HCRYPTMSG)) (r ∈ minwindef.BOOL) { host expr call CryptMsgClose stdcall lib "crypt32" }
     pub fn CryptMsgUpdate(hCryptMsg ∈ HCRYPTMSG, pbData ∈ Array(0..255), fFinal ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where len(pbData) <= 2^32-1 ensure pbData' == pbData { host expr call CryptMsgUpdate(hCryptMsg, pbData, len(pbData), fFinal) stdcall lib "crypt32" }
     pub fn CryptMsgUpdate_null(hCryptMsg ∈ HCRYPTMSG, cbData ∈ minwindef.DWORD, fFinal ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where cbData == 0 { host expr call CryptMsgUpdate(hCryptMsg, NULL, cbData, fFinal) stdcall lib "crypt32" }
@@ -210,7 +229,7 @@ module windows/wincrypt {
     pub fn CryptMsgGetParam_null(hCryptMsg ∈ HCRYPTMSG, dwParamType ∈ minwindef.DWORD, dwIndex ∈ minwindef.DWORD, pcbData ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) where pcbData == 0 { host expr call CryptMsgGetParam(hCryptMsg, dwParamType, dwIndex, NULL, &pcbData) stdcall lib "crypt32" }
     pub fn CryptMsgControl(hCryptMsg ∈ HCRYPTMSG, dwFlags ∈ minwindef.DWORD, dwCtrlType ∈ minwindef.DWORD, pvCtrlPara ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call CryptMsgControl stdcall lib "crypt32" }
     pub fn CertOpenStore(lpszStoreProvider ∈ String, dwEncodingType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY, dwFlags ∈ minwindef.DWORD, pvPara ∈ Option(ptr)) (r ∈ Option(HCERTSTORE)) where nulfree(lpszStoreProvider) { host expr call CertOpenStore stdcall lib "crypt32" niche NULL }
-    pub fn CertDuplicateStore(hCertStore ∈ HCERTSTORE) (r ∈ Option(HCERTSTORE)) { host expr call CertDuplicateStore stdcall lib "crypt32" niche NULL }
+    pub fn CertDuplicateStore(hCertStore ∈ HCERTSTORE) (r ∈ HCERTSTORE) { host expr call CertDuplicateStore stdcall lib "crypt32" }
     pub fn CertCloseStore(hCertStore ∈ Option(HCERTSTORE), dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call CertCloseStore stdcall lib "crypt32" }
     pub fn CertFindCertificateInStore(hCertStore ∈ HCERTSTORE, dwCertEncodingType ∈ minwindef.DWORD, dwFindFlags ∈ minwindef.DWORD, dwFindType ∈ minwindef.DWORD, pvFindPara ∈ Option(ptr), pPrevCertContext ∈ Option(PCCERT_CONTEXT)) (r ∈ Option(PCCERT_CONTEXT)) { host expr call CertFindCertificateInStore stdcall lib "crypt32" niche NULL }
     pub fn CertGetIssuerCertificateFromStore(hCertStore ∈ HCERTSTORE, pSubjectContext ∈ PCCERT_CONTEXT, pPrevIssuerContext ∈ Option(PCCERT_CONTEXT), pdwFlags ∈ minwindef.DWORD inout) (r ∈ Option(PCCERT_CONTEXT)) { host expr call CertGetIssuerCertificateFromStore(hCertStore, pSubjectContext, pPrevIssuerContext, &pdwFlags) stdcall lib "crypt32" niche NULL }
@@ -2055,7 +2074,7 @@ module windows/wincrypt {
 // left out, a table of addresses: CertVerifyRevocation
 // left out, a table of handles: CertGetValidUsages
 // left out, an address answered through a pointer: CertEnumSubjectInSortedCTL, CertFindCertificateInCRL, CertRetrieveLogoOrBiometricInfo, CertSelectCertificateChains, CryptGetDefaultOIDFunctionAddress, CryptGetOIDFunctionAddress, CryptRetrieveObjectByUrlA, CryptRetrieveObjectByUrlW, CryptRetrieveTimeStamp, CryptVerifyTimeStampSignature
-// left out, bytes, and the header does not say how many: CryptSetHashParam, CryptSetKeyParam, CryptSetProvParam
+// left out, bytes, and the header does not say how many: CryptSetProvParam
 // left out, it answers an address: CertCreateContext, CertGetServerOcspResponseContext, CryptMemAlloc, CryptMemRealloc
 // left out, it is given a function, and SAL does not say until when the host calls it: CertEnumSystemStoreLocation, CryptEnumKeyIdentifierProperties, CryptEnumOIDFunction, CryptInstallCancelRetrieval, CryptSetAsyncParam
 // left out, its CRYPT_OID_INFO holds the addresses of two texts, and a program has none to give: CryptRegisterOIDInfo, CryptUnregisterOIDInfo

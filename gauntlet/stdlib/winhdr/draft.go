@@ -165,7 +165,11 @@ func (m *Model) claimsOf(name, says string) []string {
 	for _, c := range m.claims[name] {
 		if c.Says == says {
 			m.Used[name+" "+says] = true
-			out = append(out, c.Arg)
+			if arg := c.Arg; says == "where" && strings.Contains(arg, "||") {
+				out = append(out, "("+arg+")") // it is one conjunct beside others
+			} else {
+				out = append(out, arg)
+			}
 		}
 	}
 	return out
@@ -183,9 +187,9 @@ func (m *Model) Numbers(mod, fn string) (out []int) {
 	return
 }
 
-// AnswersABlock says a function's own answer is the address of a block it made, which crosses as an integer of an address's width.
+// AnswersABlock says a function's own answer is the address of a block it made, or a handle in name alone, which crosses as an integer of an address's width.
 func (m *Model) AnswersABlock(mod, fn string) bool {
-	return slices.ContainsFunc(m.claimsOf(mod+"."+fn, "freed by"), func(a string) bool { return strings.HasPrefix(a, "- ") })
+	return slices.Contains(m.claimsOf(mod+"."+fn, "number"), "-") || slices.ContainsFunc(m.claimsOf(mod+"."+fn, "freed by"), func(a string) bool { return strings.HasPrefix(a, "- ") })
 }
 
 // claim is a person's sentence of a kind about a name, and marks it asked for.

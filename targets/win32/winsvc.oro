@@ -3,6 +3,56 @@
 // SERVICES. OpenSCManagerA answers the manager, OpenServiceA a service of it, each an SC_HANDLE, a kind of its own that CloseServiceHandle closes and CloseHandle
 // does not. What asks for a list or a structure answers the size needed, and that may be more than the table: compare it before the bytes are read.
 // A service itself is not written here: its functions are the host's to keep and call.
+module windows/winsvc {
+    use windows/errhandlingapi
+    use windows/held
+    use windows/basetsd
+    use windows/minwindef
+    // THE SERVICES THERE ARE, of the kinds and the states asked for, SERVICE_WIN32 48 and SERVICE_STATE_ALL 3: step(acc, s) for each, s its name, the name a person sees and how it is, from z; and `(bad, r)`, bad 0 or Windows' error,
+    // ERROR_ACCESS_DENIED 5 where the manager was not opened with SC_MANAGER_ENUMERATE_SERVICE, 4. EnumServicesStatusExA's page: 0 and ERROR_MORE_DATA, 234, where there are more than the room holds, and it goes on from
+    // lpResumeHandle; the rows are at the front of the room and their texts behind them, so it is read by address, in room of Windows' own.
+    set ENUM_SERVICE_STATUS_PROCESSA = record { lpServiceName ∈ basetsd.ULONG_PTR, lpDisplayName ∈ basetsd.ULONG_PTR, ServiceStatusProcess ∈ SERVICE_STATUS_PROCESS }
+    repr ENUM_SERVICE_STATUS_PROCESSA c(lpServiceName, lpDisplayName, ServiceStatusProcess)
+    fn entry_at(p ∈ ptr) (e ∈ ENUM_SERVICE_STATUS_PROCESSA) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn EnumServicesStatusExA_at(m ∈ SC_HANDLE, level ∈ minwindef.INT, kind ∈ minwindef.DWORD, state ∈ minwindef.DWORD, room ∈ ptr, n ∈ minwindef.DWORD, resume ∈ minwindef.DWORD inout, group ∈ Option(ptr)) (needed ∈ minwindef.DWORD, found ∈ minwindef.DWORD, r ∈ minwindef.BOOL) {
+        host expr call EnumServicesStatusExA(m, level, kind, state, room, n, &needed, &found, &resume, group) stdcall lib "advapi32"
+    }
+    pub fn services(m ∈ SC_HANDLE, kind, state, z, step) {
+        held.room(262144, (8, z), fn(p) {
+            loop acc = z, resume = 0 {
+                else -> {
+                    var from := resume
+                    (_, found, ok) = EnumServicesStatusExA_at(m, 0, kind, state, p, 262144, from, 'none)
+                    bad = errhandlingapi.why(ok)
+                    r = loop i = 0, acc2 = acc {
+                        i >= found || i >= 4096 -> acc2
+                        else -> {
+                            e = entry_at(held.past(p, i * (3 * basetsd.POINTER_BYTES + 32)))
+                            again(i + 1, step(acc2, record { name : held.told(e.lpServiceName), display : held.told(e.lpDisplayName), status : e.ServiceStatusProcess }))
+                        }
+                    }
+                    if bad == 234 && found > 0 { again(r, from) } else { (bad, r) }
+                }
+            }
+        })
+    }
+    // WHAT A SERVICE IS MADE OF: its program's command line, who it runs as, the services it needs first, each in a text of its own that a / parts, and its kind, how it is started and what is done where it fails. 'none where Windows
+    // says no, and errhandlingapi.why(0) says why. QueryServiceConfigA's page: 8K bytes is the most it writes.
+    fn QueryServiceConfigA_at(s ∈ SC_HANDLE, room ∈ ptr, n ∈ minwindef.DWORD) (needed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call QueryServiceConfigA(s, room, n, &needed) stdcall lib "advapi32" }
+    fn config_at(p ∈ ptr) (e ∈ QUERY_SERVICE_CONFIGA) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn config(s ∈ SC_HANDLE) {
+        held.room(8192, 'none, fn(p) {
+            (_, ok) = QueryServiceConfigA_at(s, p, 8192)
+            if ok == 0 { 'none } else {
+                c = config_at(p)
+                'some(record { program : held.told(c.lpBinaryPathName), account : held.told(c.lpServiceStartName), display : held.told(c.lpDisplayName), group : held.told(c.lpLoadOrderGroup), kind : c.dwServiceType, start : c.dwStartType, error : c.dwErrorControl })
+            }
+        })
+    }
+    // and what it says it is for, "" where it says nothing: SERVICE_CONFIG_DESCRIPTION, 1, a structure of one text's address
+    fn QueryServiceConfig2A_at(s ∈ SC_HANDLE, level ∈ minwindef.DWORD, room ∈ ptr, n ∈ minwindef.DWORD) (needed ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call QueryServiceConfig2A(s, level, room, n, &needed) stdcall lib "advapi32" }
+    pub fn description(s ∈ SC_HANDLE) { held.room(8192, "", fn(p) { (_, ok) = QueryServiceConfig2A_at(s, 1, p, 8192); if ok == 0 { "" } else { held.told(held.address(p)) } }) }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winsvc {
     use windows/basetsd

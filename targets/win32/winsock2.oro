@@ -6,6 +6,7 @@
 // A SOCKET is a number and not a kind: INVALID_SOCKET is all ones, 2^64-1 on x86_64 and 2^32-1 on i686, which no one constant is; given to connect, bind or recv it fails there.
 // Not here: select (a table of sockets that is counted), WSASend and WSARecv (an address in a WSABUF), and whatever is told later by a routine.
 module windows/winsock2 {
+    use windows/held
     use llvm
     use windows/basetsd
     use windows/minwindef
@@ -27,6 +28,17 @@ module windows/winsock2 {
         var a := array { 0 : _ ∈ 0..n - 1 }
         loop i = 0 { i >= n -> (); else -> { a[i] := b[w * i + basetsd.POINTER_BYTES + 2] + 256 * b[w * i + basetsd.POINTER_BYTES + 3]; again(i + 1) } }
         (r, a)
+    }
+
+    // A SERVICE'S PORT BY ITS NAME, "http" over "tcp" 80, and its name by its port, off this machine's own list, `services`. 'none where the list has none, or WSAStartup was not called. What is answered is read where Windows has it, a
+    // `servent` of this thread's which the next call writes over: the name, the other names, and then the port and the protocol, whose places differ between 64 bits and 32 (winsock2.h). A port is in the network's order there.
+    fn getservbyname(name ∈ String, proto ∈ String) (at ∈ Option(ptr)) where nulfree(name) && nulfree(proto) { host expr call getservbyname stdcall lib "ws2_32" niche NULL }
+    fn getservbyport(port ∈ minwindef.INT, proto ∈ String) (at ∈ Option(ptr)) where nulfree(proto) { host expr call getservbyport stdcall lib "ws2_32" niche NULL }
+    pub fn service_port(name, proto) {
+        case getservbyname(name, proto) { 'none -> 'none; 'some(p) -> { n = held.number(llvm.offset(p, 4 * basetsd.POINTER_BYTES - 8)); 'some(n mod 256 * 256 + n / 256 mod 256) } }
+    }
+    pub fn service_name(port ∈ 0..65535, proto ∈ String) (Option(String)) where nulfree(proto) {
+        case getservbyport(port mod 256 * 256 + port / 256, proto) { 'none -> 'none; 'some(p) -> held.text(held.address(p)) }
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
@@ -407,7 +419,7 @@ module windows/winsock2 {
 // left out, a pointer whose direction the header does not say: __WSAFDIsSet
 // left out, a table of handles: WSAWaitForMultipleEvents
 // left out, characters, and the header does not say where they end: WSAAsyncGetServByPort
-// left out, it answers an address: gethostbyaddr, gethostbyname, getprotobyname, getprotobynumber, getservbyname, getservbyport
+// left out, it answers an address: gethostbyaddr, gethostbyname, getprotobyname, getprotobynumber
 // left out, it is given a function, and SAL does not say until when the host calls it: WSASetBlockingHook
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: WSAGetOverlappedResult
 // left out, memory the host writes after the call has answered: WSAAsyncGetHostByAddr, WSAAsyncGetHostByName, WSAAsyncGetProtoByName, WSAAsyncGetProtoByNumber, WSAAsyncGetServByName

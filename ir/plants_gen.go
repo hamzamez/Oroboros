@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 948 planted faults, registered so that a memo can key on the active ones.
+// 953 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -483,6 +483,7 @@ func init() {
 		"PlantModelUnbelieved":              &PlantModelUnbelieved,
 		"PlantMoveInLoopRefused":            &PlantMoveInLoopRefused,
 		"PlantMovedByItsClass":              &PlantMovedByItsClass,
+		"PlantMovedTaken":                   &PlantMovedTaken,
 		"PlantMovesByPlace":                 &PlantMovesByPlace,
 		"PlantMultipleIsItself":             &PlantMultipleIsItself,
 		"PlantMultipleUnread":               &PlantMultipleUnread,
@@ -848,6 +849,7 @@ func init() {
 		"PlantTakenWhenKept":                &PlantTakenWhenKept,
 		"PlantTangentAbove":                 &PlantTangentAbove,
 		"PlantTargetKept":                   &PlantTargetKept,
+		"PlantTermCalledUnbuilt":            &PlantTermCalledUnbuilt,
 		"PlantTermEndRounded":               &PlantTermEndRounded,
 		"PlantTextCopied":                   &PlantTextCopied,
 		"PlantTextOldTaken":                 &PlantTextOldTaken,
@@ -868,6 +870,7 @@ func init() {
 		"PlantTokenOneAllocation":           &PlantTokenOneAllocation,
 		"PlantTokenTakenBeforeAppend":       &PlantTokenTakenBeforeAppend,
 		"PlantTrapWordUnmet":                &PlantTrapWordUnmet,
+		"PlantTrialFailedForgotten":         &PlantTrialFailedForgotten,
 		"PlantTrimRemovesNothing":           &PlantTrimRemovesNothing,
 		"PlantTruthArmsForgotten":           &PlantTruthArmsForgotten,
 		"PlantTruthOfAnyIndex":              &PlantTruthOfAnyIndex,
@@ -896,6 +899,7 @@ func init() {
 		"PlantUnitOneComponent":             &PlantUnitOneComponent,
 		"PlantUnitUnwritten":                &PlantUnitUnwritten,
 		"PlantUnknownIsConstant":            &PlantUnknownIsConstant,
+		"PlantUnmovedAsked":                 &PlantUnmovedAsked,
 		"PlantUnreachedOwed":                &PlantUnreachedOwed,
 		"PlantUnreadDropShallow":            &PlantUnreadDropShallow,
 		"PlantUnrunJumpTyped":               &PlantUnrunJumpTyped,
@@ -905,6 +909,7 @@ func init() {
 		"PlantUpsertAcross":                 &PlantUpsertAcross,
 		"PlantUpsertNone":                   &PlantUpsertNone,
 		"PlantVariableByName":               &PlantVariableByName,
+		"PlantVariablesSliceUnread":         &PlantVariablesSliceUnread,
 		"PlantVerdictOfASet":                &PlantVerdictOfASet,
 		"PlantVerdictWithoutClaims":         &PlantVerdictWithoutClaims,
 		"PlantVerdictWithoutHost":           &PlantVerdictWithoutHost,

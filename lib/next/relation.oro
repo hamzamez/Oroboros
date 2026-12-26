@@ -94,8 +94,8 @@ fn beside(r ∈ Relation, s ∈ Relation, keep ∈ fn(a ∈ Bool, b ∈ Bool) (B
     where !keep(false, false)
     ensure len(t) <= len(r) + len(s) && (∀ x ∈ Int : among(t, len(t), x) == 1 ⇔ keep(among(r, len(r), x) == 1, among(s, len(s), x) == 1))
 {
-    // never so, by what a relation is: said to the machine's numbers, which are chosen without reading a loop's invariant
-    if len(r) > 2^46 || len(s) > 2^46 { abandon("a relation has more rows than there are") } else {
+    // what both hold is first put in one table, and a table of the JVM's has fewer than 2^31 places
+    if len(r) >= 2^30 || len(s) >= 2^30 { abandon("two relations of 2^30 rows or more are not read side by side") } else {
         var b := array { 0 : _ ∈ 0..len(r) + len(s) - 1 }
         n = loop i = 0, j = 0, k = 0
             invariant 0 <= i && i <= len(r) && 0 <= j && j <= len(s) && 0 <= k && k <= i + j && len(b) == len(r) + len(s) &&

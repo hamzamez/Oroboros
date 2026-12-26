@@ -221,6 +221,9 @@ func (p *printer) hostTy(t string) string {
 		return "[]uint64" // two digits a position (double.go)
 	}
 	if strings.HasPrefix(t, "array ") {
+		if e := core.ArrayElem(t); strings.Contains(e, "prod(") && !strings.HasPrefix(e, "prod(") && !PlantMapInATableUntyped {
+			return "[]" + p.hostTy(e) // a table of maps to products, as a program of processes holds each process's map
+		}
 		return p.hostType(t)
 	}
 	if _, _, ok := core.IntRangeBig(t); ok {
@@ -1785,3 +1788,6 @@ var notStatementBuiltin = map[string]bool{"append": true, "cap": true, "complex"
 
 // PlantKeptCapturesVariable lets a kept λ capture a loop's variable, whose value has moved on when the host calls it (TestAFunctionGoKeeps).
 var PlantKeptCapturesVariable bool
+
+// PlantMapInATableUntyped leaves the type of a map to products in a table to the target's own spelling, which has none for a product (TestAProcessKeepsAMapOfProducts).
+var PlantMapInATableUntyped bool

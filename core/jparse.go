@@ -1638,6 +1638,10 @@ func (p *parser) set(e Expr) Expr {
 					if v, ok := p.consts[c.Name]; ok {
 						ends[i] = p.fold(new(big.Int).Set(v))
 					}
+				} else if _, app := a.(*Apply); app && !PlantConstEndOpaque && !PlantEndsArithmeticLeft { // and so its arithmetic, `0..N - 1`, wherever the range stands: a header reads its ends itself, and an argument's of an argument nobody did
+					if v, ok := p.closed(a); ok {
+						ends[i] = p.fold(new(big.Int).Set(v))
+					}
 				}
 			}
 			return &Apply{Fn: &Var{Name: "int"}, Args: ends}
@@ -1682,6 +1686,9 @@ func (p *parser) constantsIn(e Expr) Expr {
 	}
 	return e
 }
+
+// PlantEndsArithmeticLeft leaves a constant's arithmetic at a range's end to who reads the set (TestASetOfMessagesIsWhatItsArgumentsSay).
+var PlantEndsArithmeticLeft bool
 
 // PlantSetsParameterCaptured reads a set's parameter as the file's set of its name, and PlantSetReadWhereUsed what a set's definition names as the names are where the set is used (TestASetsNamesAreItsOwn).
 var PlantSetsParameterCaptured, PlantSetReadWhereUsed bool

@@ -14,6 +14,7 @@
 // A HANDLE THAT MAY BE NONE is an Option, but in the declarations of TinyRetroPad's time: CreateMenu, CreatePopupMenu, GetMenu and GetSystemMenu
 // answer one that is not told from a good one.
 module windows/winuser {
+    use windows/stringapiset
     use windows/basetsd
     use windows/minwindef
     use windows/windef
@@ -355,6 +356,26 @@ module windows/winuser {
     // Their pages: "the maximum" is 5000 ms; the count of a menu's items, or -1 where it fails.
     pub fn GetDoubleClickTime() (r ∈ minwindef.UINT) ensure r <= 5000 { host expr call GetDoubleClickTime stdcall lib "user32" }
     pub fn GetMenuItemCount(hMenu ∈ Option(windef.HMENU)) (r ∈ minwindef.INT) ensure r >= -1 { host expr call GetMenuItemCount stdcall lib "user32" }
+
+    // THE DESKTOPS OF THE PROCESS'S WINDOW STATION and the window stations of its session, by name: step(acc, name), from z. typedef BOOL (CALLBACK *NAMEENUMPROCW)(LPWSTR, LPARAM), a DESKTOPENUMPROCW and a WINSTAENUMPROCW.
+    // The page has a station of NULL be the process's own, and given it Windows 11 (26300) tells the names of the stations and not of the desktops, whoever asks: so the station is named.
+    set EACH_NAME = fn(name ∈ winnt.HostWide) (r ∈ minwindef.BOOL) ordered
+    repr EACH_NAME c(name, ctx) stdcall
+    fn EnumDesktopsW(station ∈ Option(minwindef.HWINSTA), f ∈ EACH_NAME) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumDesktopsW(station, f, ctx(f)) stdcall lib "user32" }
+    fn EnumWindowStationsW(f ∈ EACH_NAME) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumWindowStationsW(f, ctx(f)) stdcall lib "user32" }
+    pub fn desktops(z, step) {
+        var acc := z
+        case GetProcessWindowStation() {
+            'none -> ()
+            'some(h) -> ignore(EnumDesktopsW('some(h), fn(name) { acc := step(acc, stringapiset.read(name)); 1 }))
+        }
+        acc
+    }
+    pub fn window_stations(z, step) {
+        var acc := z
+        ignore(EnumWindowStationsW(fn(name) { acc := step(acc, stringapiset.read(name)); 1 }))
+        acc
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winuser {
@@ -3970,7 +3991,7 @@ module windows/winuser {
 // left out, a table of addresses: DefRawInputProc
 // left out, a table of handles: SetAdditionalForegroundBoostProcesses
 // left out, it answers an address: CharNextA, CharNextExA, CharNextW, CharPrevA, CharPrevExA, CharPrevW
-// left out, it is given a function, and SAL does not say until when the host calls it: CallWindowProcA, CallWindowProcW, EnumDesktopsA, EnumDesktopsW, EnumPropsA, EnumPropsExA, EnumPropsExW, EnumPropsW, EnumWindowStationsA, EnumWindowStationsW, SendMessageCallbackA, SendMessageCallbackW, SetWinEventHook, SetWindowsHookA, SetWindowsHookExA, SetWindowsHookExW, SetWindowsHookW, UnhookWindowsHook
+// left out, it is given a function, and SAL does not say until when the host calls it: CallWindowProcA, CallWindowProcW, EnumDesktopsA, EnumPropsA, EnumPropsExA, EnumPropsExW, EnumPropsW, EnumWindowStationsA, SendMessageCallbackA, SendMessageCallbackW, SetWinEventHook, SetWindowsHookA, SetWindowsHookExA, SetWindowsHookExW, SetWindowsHookW, UnhookWindowsHook
 // left out, it takes any number of arguments: wsprintfA, wsprintfW
 // left out, it writes its lpPathSpec over, and the header does not say how much it may write: DlgDirListA, DlgDirListComboBoxA, DlgDirListComboBoxW, DlgDirListW
 // left out, only x86_64 has it, and a module here is of both: GetClassLongPtrA, GetClassLongPtrW, GetWindowLongPtrA, GetWindowLongPtrW, SetClassLongPtrA, SetClassLongPtrW, SetWindowLongPtrA, SetWindowLongPtrW

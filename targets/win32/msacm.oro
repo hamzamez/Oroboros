@@ -4,7 +4,11 @@ module windows/msacm {
     use windows/basetsd
     use windows/minwindef
     use windows/mmeapi
+    use windows/mmiscapi
     use windows/mmsyscom
+    use windows/windef
+    pub set ACMDRIVERDETAILSA = record { fccType ∈ mmiscapi.FOURCC, fccComp ∈ mmiscapi.FOURCC, wMid ∈ minwindef.WORD, wPid ∈ minwindef.WORD, vdwACM ∈ minwindef.DWORD, vdwDriver ∈ minwindef.DWORD, fdwSupport ∈ minwindef.DWORD, cFormatTags ∈ minwindef.DWORD, cFilterTags ∈ minwindef.DWORD, hicon ∈ Option(windef.HICON), szShortName ∈ Array(0..255), szLongName ∈ Array(0..255), szCopyright ∈ Array(0..255), szLicensing ∈ Array(0..255), szFeatures ∈ Array(0..255) }
+    repr ACMDRIVERDETAILSA c(cbStruct ∈ minwindef.DWORD = size, fccType, fccComp, wMid, wPid, vdwACM, vdwDriver, fdwSupport, cFormatTags, cFilterTags, hicon, szShortName[32], szLongName[128], szCopyright[80], szLicensing[128], szFeatures[512]) pack(1)
     pub set ACMDRIVERENUMCB = fn(hadid ∈ HACMDRIVERID, fdwSupport ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ordered
     repr ACMDRIVERENUMCB c(hadid, ctx, fdwSupport) stdcall
     pub set HACMDRIVER = host "HACMDRIVER__*"
@@ -12,13 +16,16 @@ module windows/msacm {
     pub set HACMOBJ = host "HACMOBJ__*"
     pub set HACMSTREAM = host "HACMSTREAM__*"
     pub fn acmGetVersion() (r ∈ minwindef.DWORD) { host expr call acmGetVersion stdcall lib "msacm32" }
+    pub fn acmMetrics(hao ∈ HACMOBJ, uMetric ∈ minwindef.UINT, pMetric ∈ Array(0..255) inout) (r ∈ mmsyscom.MMRESULT) where len(pMetric) >= 4 { host expr call acmMetrics stdcall lib "msacm32" }
     pub fn acmDriverEnum(fnCallback ∈ ACMDRIVERENUMCB, fdwEnum ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) ensure fnCallback' ↦ _ { host expr call acmDriverEnum(fnCallback, ctx(fnCallback), fdwEnum) stdcall lib "msacm32" }
     pub fn acmDriverID(hao ∈ HACMOBJ, fdwDriverID ∈ minwindef.DWORD) (phadid ∈ Option(HACMDRIVERID), r ∈ mmsyscom.MMRESULT) { host expr call acmDriverID(hao, &phadid, fdwDriverID) stdcall lib "msacm32" }
+    pub fn acmDriverAddA(hinstModule ∈ minwindef.HINSTANCE, lParam ∈ minwindef.LPARAM, dwPriority ∈ minwindef.DWORD, fdwAdd ∈ minwindef.DWORD) (phadid ∈ Option(HACMDRIVERID), r ∈ mmsyscom.MMRESULT) { host expr call acmDriverAddA(&phadid, hinstModule, lParam, dwPriority, fdwAdd) stdcall lib "msacm32" }
     pub fn acmDriverRemove(hadid ∈ HACMDRIVERID, fdwRemove ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverRemove stdcall lib "msacm32" }
     pub fn acmDriverOpen(hadid ∈ HACMDRIVERID, fdwOpen ∈ minwindef.DWORD) (phad ∈ Option(HACMDRIVER), r ∈ mmsyscom.MMRESULT) { host expr call acmDriverOpen(&phad, hadid, fdwOpen) stdcall lib "msacm32" }
     pub fn acmDriverClose(had ∈ HACMDRIVER, fdwClose ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverClose stdcall lib "msacm32" }
     pub fn acmDriverMessage(had ∈ HACMDRIVER, uMsg ∈ minwindef.UINT, lParam1 ∈ minwindef.LPARAM, lParam2 ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) { host expr call acmDriverMessage stdcall lib "msacm32" }
     pub fn acmDriverPriority(hadid ∈ HACMDRIVERID, dwPriority ∈ minwindef.DWORD, fdwPriority ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmDriverPriority stdcall lib "msacm32" }
+    pub fn acmDriverDetailsA(hadid ∈ HACMDRIVERID, fdwDetails ∈ minwindef.DWORD) (padd ∈ ACMDRIVERDETAILSA, r ∈ mmsyscom.MMRESULT) { host expr call acmDriverDetailsA(hadid, &padd, fdwDetails) stdcall lib "msacm32" }
     pub fn acmFormatSuggest(had ∈ Option(HACMDRIVER), pwfxSrc ∈ mmeapi.WAVEFORMATEX, pwfxDst ∈ mmeapi.WAVEFORMATEX inout, cbwfxDst ∈ minwindef.DWORD, fdwSuggest ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) where cbwfxDst <= 18 && pwfxSrc.cbSize == 0 { host expr call acmFormatSuggest(had, &pwfxSrc, &pwfxDst, cbwfxDst, fdwSuggest) stdcall lib "msacm32" }
     pub fn acmStreamOpen(had ∈ Option(HACMDRIVER), pwfxSrc ∈ mmeapi.WAVEFORMATEX, pwfxDst ∈ mmeapi.WAVEFORMATEX, pwfltr ∈ Option(ptr), dwCallback ∈ basetsd.DWORD_PTR, dwInstance ∈ basetsd.DWORD_PTR, fdwOpen ∈ minwindef.DWORD) (phas ∈ Option(HACMSTREAM), r ∈ mmsyscom.MMRESULT) where fdwOpen / 65536 % 8 != 3 && pwfxSrc.cbSize == 0 && pwfxDst.cbSize == 0 { host expr call acmStreamOpen(&phas, had, &pwfxSrc, &pwfxDst, pwfltr, dwCallback, dwInstance, fdwOpen) stdcall lib "msacm32" }
     pub fn acmStreamClose(has ∈ HACMSTREAM, fdwClose ∈ minwindef.DWORD) (r ∈ mmsyscom.MMRESULT) { host expr call acmStreamClose stdcall lib "msacm32" }
@@ -153,4 +160,5 @@ module windows/msacm {
     pub ACM_STREAMCONVERTF_START = 16
     pub ACM_STREAMCONVERTF_END = 32
 }
-// left out, a pointer whose direction the header does not say: acmDriverAddA, acmDriverAddW, acmDriverDetailsA, acmDriverDetailsW, acmFilterChooseA, acmFilterChooseW, acmFilterDetailsA, acmFilterDetailsW, acmFilterEnumA, acmFilterEnumW, acmFilterTagDetailsA, acmFilterTagDetailsW, acmFilterTagEnumA, acmFilterTagEnumW, acmFormatChooseA, acmFormatChooseW, acmFormatDetailsA, acmFormatDetailsW, acmFormatEnumA, acmFormatEnumW, acmFormatTagDetailsA, acmFormatTagDetailsW, acmFormatTagEnumA, acmFormatTagEnumW, acmMetrics, acmStreamConvert, acmStreamPrepareHeader, acmStreamUnprepareHeader
+// left out, a pointer whose direction the header does not say: acmFilterChooseA, acmFilterChooseW, acmFilterDetailsA, acmFilterDetailsW, acmFilterEnumA, acmFilterEnumW, acmFilterTagDetailsA, acmFilterTagDetailsW, acmFilterTagEnumA, acmFilterTagEnumW, acmFormatChooseA, acmFormatChooseW, acmFormatDetailsA, acmFormatDetailsW, acmFormatEnumA, acmFormatEnumW, acmFormatTagDetailsA, acmFormatTagDetailsW, acmFormatTagEnumA, acmFormatTagEnumW, acmStreamConvert, acmStreamPrepareHeader, acmStreamUnprepareHeader
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): acmDriverAddW, acmDriverDetailsW

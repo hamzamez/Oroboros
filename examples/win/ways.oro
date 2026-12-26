@@ -1,0 +1,29 @@
+// The ways a language and a country write: a locale's months, its dates and its hours, in the order Windows keeps them, its own choice first.
+//
+//   oro run examples/win/ways.oro fr-FR
+//   oro run examples/win/ways.oro        the locales there are, and the languages Windows speaks here
+//
+// The dates are pictures, d for a day and M for a month, which GetDateFormatEx fills.
+use os
+use win/print
+use windows/stringapiset
+use windows/winnls
+
+export fn main() {
+    a = os.Args()
+    say = fn(k, s) { ignore(print.print_str(s)); if k < 2^30 { k + 1 } else { k } }
+    if len(a) < 2 { 
+        ignore(winnls.locales(winnls.LOCALE_ALL, 0, say))
+        ignore(winnls.languages(0, fn(k, s) { say(k, "speaks " ++ s) }))
+    } else if nulfree(a[1]) {
+        l = stringapiset.wide(a[1])
+        dated = fn(k, s, c) { say(k, s ++ (if c == 1 { "" } else { ", calendar " ++ decimal(c) })) }
+        loop i = 0 {
+            i >= 12 -> ()
+            else -> { ignore(winnls.calendar_texts(l, winnls.CAL_GREGORIAN, winnls.CAL_SMONTHNAME1 + i, 0, fn(k, s, c) { ignore(c); say(k, s) })); again(i + 1) }
+        }
+        n = winnls.date_pictures(l, winnls.DATE_LONGDATE, 0, dated)
+        h = winnls.time_pictures(l, winnls.TIME_NOSECONDS, 0, say)
+        ignore(print.print_str(decimal(n) ++ " long dates, " ++ decimal(h) ++ " hours"))
+    }
+}

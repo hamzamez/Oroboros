@@ -18,9 +18,7 @@ winhttp.WinHttpQueryAuthSchemes	one	lpdwFirstScheme	[out], "An unsigned integer 
 winhttp.WinHttpQueryAuthSchemes	one	pdwAuthTarget	[out], "An unsigned integer that specifies a flag"
 winhttp.WinHttpReceiveResponse	is	lpReserved _Reserved_	"This parameter is reserved and must be NULL"
 winhttp.WinHttpQueryOption	one	lpdwBufferLength	[in, out], "an unsigned long integer variable that contains the length of lpBuffer, in bytes"
-winhttp.WinHttpReadData	later	lpBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
 winhttp.WinHttpReadDataEx	later	lpBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
-winhttp.WinHttpWriteData	later	lpBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
 winhttp.WinHttpWebSocketSend	later	pvBuffer	its page: the buffer must remain valid until the call has completed, which under an asynchronous session is after it has answered
 tlhelp32.Heap32ListFirst	sal	lphl _Inout_	its page: a HEAPLIST32, whose dwSize the caller sets
 tlhelp32.Heap32ListNext	sal	lphl _Inout_	its page: a HEAPLIST32, whose dwSize the caller sets

@@ -16,6 +16,7 @@ module windows/diagnosticdataquery {
     pub fn DdqCloseSession(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION) (r ∈ winnt.HRESULT) { host expr call DdqCloseSession stdcall lib "diagnosticdataquery" }
     pub fn DdqGetSessionAccessLevel(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION) (accessLevel ∈ diagnosticdataquerytypes.DdqAccessLevel, r ∈ winnt.HRESULT) { host expr call DdqGetSessionAccessLevel(hSession, &accessLevel) stdcall lib "diagnosticdataquery" }
     pub fn DdqGetDiagnosticDataAccessLevelAllowed() (accessLevel ∈ diagnosticdataquerytypes.DdqAccessLevel, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticDataAccessLevelAllowed(&accessLevel) stdcall lib "diagnosticdataquery" }
+    pub fn DdqGetDiagnosticRecordPayload(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION, rowId ∈ basetsd.INT64) (payload ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordPayload(hSession, rowId, &payload) stdcall lib "diagnosticdataquery" }
     pub fn DdqGetDiagnosticRecordLocaleTags(hSession ∈ HDIAGNOSTIC_DATA_QUERY_SESSION, locale ∈ Array(0..255)) (hTagDescription ∈ Option(HDIAGNOSTIC_EVENT_TAG_DESCRIPTION), r ∈ winnt.HRESULT) where len(locale) >= 2 && len(locale) % 2 == 0 && locale[len(locale)-1] == 0 && locale[len(locale)-2] == 0 ensure locale' == locale { host expr call DdqGetDiagnosticRecordLocaleTags(hSession, locale, &hTagDescription) stdcall lib "diagnosticdataquery" }
     pub fn DdqFreeDiagnosticRecordLocaleTags(hTagDescription ∈ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION) (r ∈ winnt.HRESULT) { host expr call DdqFreeDiagnosticRecordLocaleTags stdcall lib "diagnosticdataquery" }
     pub fn DdqGetDiagnosticRecordLocaleTagAtIndex(hTagDescription ∈ HDIAGNOSTIC_EVENT_TAG_DESCRIPTION, index ∈ basetsd.UINT32) (tagDescription ∈ diagnosticdataquerytypes.DIAGNOSTIC_DATA_EVENT_TAG_DESCRIPTION, r ∈ winnt.HRESULT) { host expr call DdqGetDiagnosticRecordLocaleTagAtIndex(hTagDescription, index, &tagDescription) stdcall lib "diagnosticdataquery" }
@@ -48,4 +49,3 @@ module windows/diagnosticdataquery {
 // left out, DIAGNOSTIC_DATA_SEARCH_CRITERIA: it holds an address, and a program has none to give: DdqGetDiagnosticRecordPage, DdqGetDiagnosticRecordStats
 // left out, DIAGNOSTIC_REPORT_DATA: its field signature is a DIAGNOSTIC_REPORT_SIGNATURE: its layout is one `repr` cannot say: DdqGetDiagnosticReportAtIndex
 // left out, a table of addresses: DdqGetDiagnosticRecordBinaryDistribution, DdqGetDiagnosticRecordSummary, DdqGetDiagnosticRecordTagDistribution
-// left out, an address answered through a pointer: DdqGetDiagnosticRecordPayload

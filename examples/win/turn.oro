@@ -1,0 +1,39 @@
+// Whether a file may be had now: `read`, beside others who read it, or `write`, alone. It asks for a lock of the first gigabyte, is told at once, and gives it back.
+//
+//   oro run examples/win/turn.oro read notes.txt
+//   oro run examples/win/turn.oro write notes.txt
+//
+// A lock is of bytes, not of a file, and is no less one past the file's end. Who has one is a handle: a second one is refused even to the process that has the first.
+use os
+use win/print
+use windows/errhandlingapi
+use windows/fileapi
+use windows/handleapi
+use windows/minwinbase
+use windows/processthreadsapi
+use windows/winerror
+use windows/winnt
+
+fn stop(why) { ignore(print.print_str("turn: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn asked(path ∈ String, alone ∈ Bool) where nulfree(path) {
+    case fileapi.CreateFileA(path, winnt.GENERIC_READ + winnt.GENERIC_WRITE, winnt.FILE_SHARE_READ + winnt.FILE_SHARE_WRITE, 'none, fileapi.OPEN_EXISTING, 0, 'none) {
+        'none -> stop("cannot open " ++ path)
+        'some(h) -> {
+            if fileapi.LockFileEx_now(h, minwinbase.LOCKFILE_FAIL_IMMEDIATELY + (if alone { minwinbase.LOCKFILE_EXCLUSIVE_LOCK } else { 0 }), 2^30, 0, zero(minwinbase.OVERLAPPED)) != 0 {
+                ignore(print.print_str("yes"))
+                if fileapi.UnlockFile(h, 0, 0, 2^30, 0) == 0 { stop("not given back") }
+            } else {
+                why = errhandlingapi.GetLastError()
+                if why == winerror.ERROR_LOCK_VIOLATION { ignore(print.print_str("not now")) } else { stop("error " ++ decimal(why)) }
+            }
+            ignore(handleapi.CloseHandle(h))
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) != 3 || !nulfree(a[2]) { stop("read FILE, or write FILE") }
+    else if a[1] == "read" { asked(a[2], false) } else if a[1] == "write" { asked(a[2], true) } else { stop("read FILE, or write FILE") }
+}

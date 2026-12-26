@@ -213,6 +213,14 @@ module windows/fileapi {
             }
         }
     }
+
+    // LockFileEx locks low + high · 2^32 bytes from o's offset, for reading together, or for one with LOCKFILE_EXCLUSIVE_LOCK, 2. Its page: it "operates asynchronously if the file handle was
+    // opened for asynchronous I/O, unless the LOCKFILE_FAIL_IMMEDIATELY flag is specified", 1; so with that flag o is the program's again when it answers, whatever the handle, and this is the
+    // form with it: 0 where the lock is not to be had now. UnlockFile gives one back.
+    fn LockFileEx(h ∈ winnt.HANDLE, flags ∈ minwindef.DWORD, reserved ∈ minwindef.DWORD, low ∈ minwindef.DWORD, high ∈ minwindef.DWORD, o ∈ ptr) (r ∈ minwindef.BOOL) { host expr call LockFileEx stdcall lib "kernel32" }
+    pub fn LockFileEx_now(h ∈ winnt.HANDLE, flags ∈ minwindef.DWORD, low ∈ minwindef.DWORD, high ∈ minwindef.DWORD, o ∈ minwinbase.OVERLAPPED) (r ∈ minwindef.BOOL) where flags % 2 == 1 {
+        host expr call LockFileEx(h, flags, 0, low, high, &o) stdcall lib "kernel32"
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/fileapi {
@@ -315,5 +323,5 @@ module windows/fileapi {
     pub DIRECTORY_FLAGS_DISALLOW_PATH_REDIRECTS = 1
 }
 // left out, bytes, and the header does not say how many: SetFileIoOverlappedRange
-// left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: LockFileEx, ReadFileEx, ReadFileScatter, UnlockFileEx, WriteFileEx, WriteFileGather
+// left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: ReadFileEx, ReadFileScatter, UnlockFileEx, WriteFileEx, WriteFileGather
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CreateDirectory2W, CreateDirectoryW, CreateFileW, DeleteFile2W, DeleteFileW, FindFirstChangeNotificationW, FindFirstFileExW, FindFirstFileW, FindNextFileW, GetCompressedFileSizeW, GetDiskFreeSpaceExW, GetDiskFreeSpaceW, GetDiskSpaceInformationW, GetDriveTypeW, GetFileAttributesExW, GetFileAttributesW, GetFinalPathNameByHandleW, GetFullPathNameW, GetLongPathNameW, GetTempFileNameW, GetTempPath2W, GetTempPathW, GetVolumeInformationW, RemoveDirectory2W, RemoveDirectoryW, SetFileAttributesW

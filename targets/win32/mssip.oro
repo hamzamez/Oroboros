@@ -1,0 +1,14 @@
+// mssip.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/mssip.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/mssip {
+    use windows/basetsd
+    use windows/guiddef
+    use windows/minwindef
+    use windows/wincrypt
+    use windows/winnt
+    pub fn CryptSIPRetrieveSubjectGuid(FileName ∈ Array(0..255), hFileIn ∈ Option(winnt.HANDLE)) (pgSubject ∈ guiddef.GUID, r ∈ minwindef.BOOL) where len(FileName) >= 2 && len(FileName) % 2 == 0 && FileName[len(FileName)-1] == 0 && FileName[len(FileName)-2] == 0 ensure FileName' == FileName { host expr call CryptSIPRetrieveSubjectGuid(FileName, hFileIn, &pgSubject) stdcall lib "crypt32" }
+    pub fn CryptSIPRetrieveSubjectGuidForCatalogFile(FileName ∈ Array(0..255), hFileIn ∈ Option(winnt.HANDLE)) (pgSubject ∈ guiddef.GUID, r ∈ minwindef.BOOL) where len(FileName) >= 2 && len(FileName) % 2 == 0 && FileName[len(FileName)-1] == 0 && FileName[len(FileName)-2] == 0 ensure FileName' == FileName { host expr call CryptSIPRetrieveSubjectGuidForCatalogFile(FileName, hFileIn, &pgSubject) stdcall lib "crypt32" }
+    pub fn CryptSIPRemoveProvider(pgProv ∈ guiddef.GUID) (r ∈ minwindef.BOOL) { host expr call CryptSIPRemoveProvider(&pgProv) stdcall lib "crypt32" }
+}
+// left out, SIP_SUBJECTINFO: it holds a union no one member of which says it whole: CryptSIPGetCaps, CryptSIPGetSealedDigest
+// left out, the header says IN or OUT of it, and not that it is one: CryptSIPAddProvider, CryptSIPCreateIndirectData, CryptSIPGetSignedDataMsg, CryptSIPLoad, CryptSIPPutSignedDataMsg, CryptSIPRemoveSignedDataMsg, CryptSIPVerifyIndirectData

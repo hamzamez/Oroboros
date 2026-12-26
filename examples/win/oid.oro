@@ -1,0 +1,22 @@
+// What the numbers in a certificate mean: each object identifier Windows knows by the text an argument gives, its number or its name, with the other; and with no argument the user's stores of certificates.
+//
+//   oro run examples/win/oid.oro 2.5.4.3 sha256RSA
+use os
+use win/print
+use windows/wincrypt
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { ignore(wincrypt.stores(wincrypt.CERT_SYSTEM_STORE_CURRENT_USER, 0, fn(k, s) { ignore(print.print_str(s)); k })) }
+    loop i = 1 {
+        i >= len(a) -> ()
+        else -> {
+            asked = a[i]
+            n = wincrypt.oids(0, 0, fn(k, id, name, group) {
+                if asked == id || asked == name { ignore(print.print_str(id ++ " " ++ name ++ ", group " ++ decimal(group))); if k < 2^30 { k + 1 } else { k } } else { k }
+            })
+            if n == 0 { ignore(print.print_str(asked ++ ": not known")) }
+            again(i + 1)
+        }
+    }
+}

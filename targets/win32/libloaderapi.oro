@@ -3,6 +3,10 @@
 // be, so TinyRetroPad's call waits on an optional C string; LoadLibraryA(name)
 // loads one (TinyRetroPad's "Msftedit", for RICHEDIT50W), each null on failure.
 module windows/libloaderapi {
+    use llvm
+    use windows/winnt
+    use windows/basetsd
+    use windows/stringapiset
     use windows/minwindef
 
     pub fn GetModuleHandleA(p ∈ String) (r ∈ Option(minwindef.HMODULE)) where nulfree(p) ensure p' ↦ _ { host expr call GetModuleHandleA stdcall lib "kernel32" niche NULL }
@@ -11,6 +15,37 @@ module windows/libloaderapi {
     // the path of a module's file, the program's own under 'none: at most what b holds, cut there, so n = len(b) is a path cut short
     pub fn GetModuleFileNameA(m ∈ Option(minwindef.HMODULE), b ∈ Array(0..255) inout) (n ∈ minwindef.DWORD) where len(b) <= 2^32-1 ensure n <= len(b) {
         host expr call GetModuleFileNameA(m, b, len(b)) stdcall lib "kernel32"
+    }
+
+    // WHAT A PROGRAM'S FILE CARRIES BESIDE ITS CODE, each resource by its type, its name and its language: a type and a name are each a text, or a number below 65536, which is written "#n", as Windows reads one it is given. m 'none is the
+    // program's own file, and one read by LoadLibraryA any other's. step(acc, type), step(acc, name) of a type, and step(acc, language) of a type and a name; what Windows calls with is its own while it calls, and a step is given a copy.
+    set EACH_TYPE = fn(m ∈ basetsd.ULONG_PTR, kind ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
+    repr EACH_TYPE c(m, kind, ctx) stdcall
+    set EACH_RESOURCE = fn(m ∈ basetsd.ULONG_PTR, kind ∈ basetsd.ULONG_PTR, name ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
+    repr EACH_RESOURCE c(m, kind, name, ctx) stdcall
+    set EACH_LANGUAGE = fn(m ∈ basetsd.ULONG_PTR, kind ∈ basetsd.ULONG_PTR, name ∈ basetsd.ULONG_PTR, language ∈ minwindef.WORD) (r ∈ minwindef.BOOL) ordered
+    repr EACH_LANGUAGE c(m, kind, name, language, ctx) stdcall
+    fn EnumResourceTypesExW(m ∈ Option(minwindef.HMODULE), f ∈ EACH_TYPE, flags ∈ minwindef.DWORD, language ∈ winnt.LANGID) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumResourceTypesExW(m, f, ctx(f), flags, language) stdcall lib "kernel32" }
+    fn EnumResourceNamesExW(m ∈ Option(minwindef.HMODULE), kind ∈ Array(0..255), f ∈ EACH_RESOURCE, flags ∈ minwindef.DWORD, language ∈ winnt.LANGID) (r ∈ minwindef.BOOL) where len(kind) >= 2 && len(kind) % 2 == 0 && kind[len(kind)-1] == 0 && kind[len(kind)-2] == 0 ensure f' ↦ _ && kind' == kind { host expr call EnumResourceNamesExW(m, kind, f, ctx(f), flags, language) stdcall lib "kernel32" }
+    fn EnumResourceLanguagesExW(m ∈ Option(minwindef.HMODULE), kind ∈ Array(0..255), name ∈ Array(0..255), f ∈ EACH_LANGUAGE, flags ∈ minwindef.DWORD, language ∈ winnt.LANGID) (r ∈ minwindef.BOOL)
+            where len(kind) >= 2 && len(kind) % 2 == 0 && kind[len(kind)-1] == 0 && kind[len(kind)-2] == 0 && len(name) >= 2 && len(name) % 2 == 0 && name[len(name)-1] == 0 && name[len(name)-2] == 0 ensure f' ↦ _ && kind' == kind && name' == name {
+        host expr call EnumResourceLanguagesExW(m, kind, name, f, ctx(f), flags, language) stdcall lib "kernel32"
+    }
+    fn named(a) { if a < 65536 { "#" ++ decimal(a) } else { stringapiset.read_at(llvm.pointer_of(a)) } }
+    pub fn resource_types(m, z, step) {
+        var acc := z
+        ignore(EnumResourceTypesExW(m, fn(h, t) { ignore(h); acc := step(acc, named(t)); 1 }, 0, 0))
+        acc
+    }
+    pub fn resource_names(m, kind, z, step) {
+        var acc := z
+        ignore(EnumResourceNamesExW(m, kind, fn(h, t, n) { ignore(h); ignore(t); acc := step(acc, named(n)); 1 }, 0, 0))
+        acc
+    }
+    pub fn resource_languages(m, kind, name, z, step) {
+        var acc := z
+        ignore(EnumResourceLanguagesExW(m, kind, name, fn(h, t, n, l) { ignore(h); ignore(t); ignore(n); acc := step(acc, l); 1 }, 0, 0))
+        acc
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
@@ -63,5 +98,5 @@ module windows/libloaderapi {
     pub LOAD_LIBRARY_OS_INTEGRITY_CONTINUITY = 32768
 }
 // left out, it answers an address: GetProcAddress, LockResource
-// left out, it is given a function, and SAL does not say until when the host calls it: EnumResourceLanguagesExA, EnumResourceLanguagesExW, EnumResourceNamesA, EnumResourceNamesExA, EnumResourceNamesExW, EnumResourceNamesW, EnumResourceTypesExA, EnumResourceTypesExW
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumResourceLanguagesExA, EnumResourceNamesA, EnumResourceNamesExA, EnumResourceNamesW, EnumResourceTypesExA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetModuleFileNameW, GetModuleHandleExW, GetModuleHandleW, LoadLibraryExW, LoadLibraryW, LoadStringW

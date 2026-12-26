@@ -2,6 +2,11 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/rectypes {
     use windows/minwindef
+    use windows/winnt
+    pub set CHARACTER_RANGE = record { wcLow ∈ winnt.WCHAR, cChars ∈ minwindef.USHORT }
+    repr CHARACTER_RANGE c(wcLow, cChars)
+    pub set RECO_ATTRS = record { dwRecoCapabilityFlags ∈ minwindef.DWORD, awcVendorName ∈ Array(0..255), awcFriendlyName ∈ Array(0..255), awLanguageId ∈ Array(0..255) }
+    repr RECO_ATTRS c(dwRecoCapabilityFlags, awcVendorName[64], awcFriendlyName[128], awLanguageId[128])
     pub set RECO_GUIDE = record { xOrigin ∈ minwindef.INT, yOrigin ∈ minwindef.INT, cxBox ∈ minwindef.INT, cyBox ∈ minwindef.INT, cxBase ∈ minwindef.INT, cyBase ∈ minwindef.INT, cHorzBox ∈ minwindef.INT, cVertBox ∈ minwindef.INT, cyMid ∈ minwindef.INT }
     repr RECO_GUIDE c(xOrigin, yOrigin, cxBox, cyBox, cxBase, cyBase, cHorzBox, cVertBox, cyMid)
 }

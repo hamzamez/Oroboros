@@ -1,0 +1,34 @@
+// What a program's file carries beside its code: each resource by its kind, its name and its language. #3 is a picture of an icon, #6 a table of texts, #16 a version, #24 a manifest.
+//
+//   oro run examples/win/carried.oro C:\Windows\explorer.exe
+//   oro run examples/win/carried.oro        this program
+//
+// The file is mapped to be read and none of its code is run (LOAD_LIBRARY_AS_DATAFILE and LOAD_LIBRARY_AS_IMAGE_RESOURCE).
+use os
+use win/print
+use windows/libloaderapi
+use windows/processthreadsapi
+use windows/stringapiset
+
+fn told(m) {
+    say = fn(k, s) { ignore(print.print_str(s)); if k < 2^30 { k + 1 } else { k } }
+    n = libloaderapi.resource_types(m, 0, fn(k, kind) {
+        if !nulfree(kind) { k } else {
+            w = stringapiset.wide(kind)
+            libloaderapi.resource_names(m, w, k, fn(k, name) {
+                if !nulfree(name) { k } else { libloaderapi.resource_languages(m, w, stringapiset.wide(name), k, fn(k, l) { say(k, kind ++ " " ++ name ++ " " ++ decimal(l)) }) }
+            })
+        }
+    })
+    ignore(print.print_str(decimal(n) ++ " resources"))
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { told('none) } else if nulfree(a[1]) {
+        case libloaderapi.LoadLibraryExA(a[1], libloaderapi.LOAD_LIBRARY_AS_DATAFILE + libloaderapi.LOAD_LIBRARY_AS_IMAGE_RESOURCE) {
+            'none -> { ignore(print.print_str("carried: cannot read " ++ a[1])); processthreadsapi.ExitProcess(1) }
+            'some(m) -> { told('some(m)); ignore(libloaderapi.FreeLibrary(m)) }
+        }
+    }
+}

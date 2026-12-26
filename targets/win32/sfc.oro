@@ -4,6 +4,9 @@ module windows/sfc {
     use windows/minwindef
     use windows/winnt
     use windows/winreg
+    pub set PROTECTED_FILE_DATA = record { FileName ∈ Array(0..255), FileNumber ∈ minwindef.DWORD }
+    repr PROTECTED_FILE_DATA c(FileName[520], FileNumber)
+    pub fn SfcGetNextProtectedFile(ProtFileData ∈ PROTECTED_FILE_DATA inout) (r ∈ minwindef.BOOL) { host expr call SfcGetNextProtectedFile(NULL, &ProtFileData) stdcall lib "sfc" }
     pub fn SfcIsFileProtected(RpcHandle ∈ winnt.HANDLE, ProtFileName ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(ProtFileName) >= 2 && len(ProtFileName) % 2 == 0 && ProtFileName[len(ProtFileName)-1] == 0 && ProtFileName[len(ProtFileName)-2] == 0 ensure ProtFileName' == ProtFileName && ProtFileName' ↦ _ { host expr call SfcIsFileProtected stdcall lib "sfc" }
     pub fn SfcIsKeyProtected(KeyHandle ∈ minwindef.HKEY, SubKeyName ∈ Array(0..255), KeySam ∈ winreg.REGSAM) (r ∈ minwindef.BOOL) where len(SubKeyName) >= 2 && len(SubKeyName) % 2 == 0 && SubKeyName[len(SubKeyName)-1] == 0 && SubKeyName[len(SubKeyName)-2] == 0 ensure SubKeyName' == SubKeyName && SubKeyName' ↦ _ { host expr call SfcIsKeyProtected stdcall lib "sfc" }
     pub fn SfcIsKeyProtected_null(KeyHandle ∈ minwindef.HKEY, KeySam ∈ winreg.REGSAM) (r ∈ minwindef.BOOL) { host expr call SfcIsKeyProtected(KeyHandle, NULL, KeySam) stdcall lib "sfc" }
@@ -20,4 +23,3 @@ module windows/sfc {
     pub SFC_QUOTA_DEFAULT = 50
     pub SFC_QUOTA_ALL_FILES = 4294967295
 }
-// left out, the header says IN or OUT of it, and not that it is one: SfcGetNextProtectedFile

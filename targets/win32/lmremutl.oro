@@ -1,0 +1,8 @@
+// lmremutl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmremutl.tsv.
+// ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
+module windows/lmremutl {
+    use windows/minwindef
+    pub fn NetRemoteComputerSupports(UncServerName ∈ Array(0..255), OptionsWanted ∈ minwindef.DWORD) (OptionsSupported ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(UncServerName) >= 2 && len(UncServerName) % 2 == 0 && UncServerName[len(UncServerName)-1] == 0 && UncServerName[len(UncServerName)-2] == 0 ensure UncServerName' == UncServerName { host expr call NetRemoteComputerSupports(UncServerName, OptionsWanted, &OptionsSupported) stdcall lib "netapi32" }
+    pub fn NetRemoteComputerSupports_null(OptionsWanted ∈ minwindef.DWORD) (OptionsSupported ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetRemoteComputerSupports(NULL, OptionsWanted, &OptionsSupported) stdcall lib "netapi32" }
+}
+// left out, an address answered through a pointer: NetRemoteTOD

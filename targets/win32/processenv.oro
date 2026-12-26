@@ -1,6 +1,8 @@
 // processenv.h (ADR 0126): THE PROCESS'S ENVIRONMENT, its standard handles,
 // its command line and its variables.
 module windows/processenv {
+    use windows/stringapiset
+    use llvm
     use windows/minwindef
     use windows/winnt
 
@@ -21,6 +23,30 @@ module windows/processenv {
     pub fn GetEnvironmentVariableA(k ∈ String, b ∈ Array(0..255) inout, n ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where nulfree(k) && n <= len(b) ensure k' ↦ _ {
         host expr call GetEnvironmentVariableA stdcall lib "kernel32"
     }
+
+    // THE ENVIRONMENT, every variable of it: GetEnvironmentStringsW answers a block of texts, NAME=value each with its zero and one more zero after the last, which is the program's until
+    // FreeEnvironmentStringsW, and only that block may be given to it. So the two are the target's own, and `environment` is a fold over the texts, step(acc, s) for each, from z, in the
+    // block's order. A drive's directory is one of them too, =C:=C:\here, whose name begins with the =.
+    fn GetEnvironmentStringsW() (p ∈ ptr) { host expr call GetEnvironmentStringsW stdcall lib "kernel32" }
+    fn FreeEnvironmentStringsW(p ∈ ptr) (r ∈ minwindef.BOOL) { host expr call FreeEnvironmentStringsW stdcall lib "kernel32" }
+    pub fn environment(z, step) {
+        p = GetEnvironmentStringsW()
+        if llvm.address(p) == 0 { z } else {
+            r = loop acc = z, at = 0 {
+                at > 2^40 -> acc
+                else -> {
+                    n = winnt.lstrlenW(llvm.offset(p, at))
+                    if n < 1 || n > 500000000 { acc } else {
+                        var b := array { 0 : _ ∈ 0..2 * n + 1 }
+                        ignore(winnt.lstrcpyW(b, llvm.offset(p, at), n + 1))
+                        again(step(acc, stringapiset.narrow(b, n)), at + 2 * n + 2)
+                    }
+                }
+            }
+            ignore(FreeEnvironmentStringsW(p))
+            r
+        }
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/processenv {
@@ -40,8 +66,7 @@ module windows/processenv {
     pub fn SearchPathA_null_lpBuffer(lpPath ∈ String, lpFileName ∈ String, lpExtension ∈ String, nBufferLength ∈ minwindef.DWORD, lpFilePart ∈ Option(ptr)) (r ∈ minwindef.DWORD) where nulfree(lpPath) && nulfree(lpFileName) && nulfree(lpExtension) && nBufferLength == 0 ensure lpPath' ↦ _ && lpFileName' ↦ _ && lpExtension' ↦ _ { host expr call SearchPathA(lpPath, lpFileName, lpExtension, nBufferLength, NULL, lpFilePart) stdcall lib "kernel32" }
     pub fn NeedCurrentDirectoryForExePathA(ExeName ∈ String) (r ∈ minwindef.BOOL) where nulfree(ExeName) ensure ExeName' ↦ _ { host expr call NeedCurrentDirectoryForExePathA stdcall lib "kernel32" }
     pub fn SetEnvironmentStringsW(NewEnvironment ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(NewEnvironment) >= 4 && len(NewEnvironment) % 2 == 0 && NewEnvironment[len(NewEnvironment)-1] == 0 && NewEnvironment[len(NewEnvironment)-2] == 0 && NewEnvironment[len(NewEnvironment)-3] == 0 && NewEnvironment[len(NewEnvironment)-4] == 0 ensure NewEnvironment' == NewEnvironment { host expr call SetEnvironmentStringsW stdcall lib "kernel32" }
-    pub fn FreeEnvironmentStringsW(penv ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(penv) >= 4 && len(penv) % 2 == 0 && penv[len(penv)-1] == 0 && penv[len(penv)-2] == 0 && penv[len(penv)-3] == 0 && penv[len(penv)-4] == 0 ensure penv' == penv { host expr call FreeEnvironmentStringsW stdcall lib "kernel32" }
 }
-// left out, it answers an address: GetEnvironmentStrings, GetEnvironmentStringsW
+// left out, it answers an address: GetEnvironmentStrings
 // left out, memory the host made, given back to it, and a program has none to give: FreeEnvironmentStringsA
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ExpandEnvironmentStringsW, GetCommandLineW, GetCurrentDirectoryW, GetEnvironmentVariableW, NeedCurrentDirectoryForExePathW, SearchPathW, SetCurrentDirectoryW, SetEnvironmentVariableW

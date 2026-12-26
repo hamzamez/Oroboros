@@ -1,0 +1,55 @@
+// The processes a process has started, each with its number and its program's file name, in the order of their numbers; or those of the number an argument says.
+//
+//   oro run examples/win/kin.oro 4
+//
+// The names are read in UTF-16 (Process32FirstW), and parent.oro reads them in the program's own code page. A process that has ended leaves its number in what it started, and Windows may give the number to another: so one of
+// these may be no child of it at all, which only the times of both would tell.
+use llvm/str
+use os
+use win/print
+use windows/handleapi
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/tlhelp32
+
+fn stop(why) { ignore(print.print_str("kin: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn number(s ∈ String) (r ∈ 0..2^32-1) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 {
+        i >= len(b) && i > 0 && n < 2^32 -> n
+        i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^32 -> { stop("no number: " ++ s); 0 }
+        else -> again(i + 1, n * 10 + b[i] - 48)
+    }
+}
+
+// of what p started in a picture, the one of the least number past `after`
+fn next(p, after ∈ -1..2^32-1) {
+    case tlhelp32.CreateToolhelp32Snapshot(tlhelp32.TH32CS_SNAPPROCESS, 0) {
+        'none -> 'none
+        'some(shot) -> {
+            (first, any) = tlhelp32.Process32FirstW(shot)
+            r = loop e = first, more = any, least = 2^32, name = "" {
+                more == 0 -> if least < 2^32 { 'some((least, name)) } else { 'none }
+                else -> {
+                    (f, m) = tlhelp32.Process32NextW(shot)
+                    if e.th32ParentProcessID == p && e.th32ProcessID > after && e.th32ProcessID < least { again(f, m, e.th32ProcessID, stringapiset.narrow(e.szExeFile, stringapiset.units(e.szExeFile))) }
+                    else { again(f, m, least, name) }
+                }
+            }
+            ignore(handleapi.CloseHandle(shot))
+            r
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    p = if len(a) > 1 { number(a[1]) } else { processthreadsapi.GetCurrentProcessId() }
+    loop after = -1 {
+        else -> case next(p, after) {
+            'none -> ()
+            'some(e) -> { (n, name) = e; ignore(print.print_str(decimal(n) ++ " " ++ name)); again(n) }
+        }
+    }
+}

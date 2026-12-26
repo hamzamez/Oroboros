@@ -7,6 +7,7 @@ module windows/uiautomationcore {
     pub set PATTERNID = -2^31..2^31-1
     pub set PROPERTYID = -2^31..2^31-1
     pub set ScrollAmount = -2^31..2^31-1
+    pub set SupportedTextSelection = -2^31..2^31-1
     pub set SynchronizedInputType = -2^31..2^31-1
     pub set TEXTATTRIBUTEID = -2^31..2^31-1
     pub set TextPatternRangeEndpoint = -2^31..2^31-1

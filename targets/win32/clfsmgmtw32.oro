@@ -6,8 +6,9 @@ module windows/clfsmgmtw32 {
     use windows/winnt
     pub fn DeregisterManageableLogClient(hLog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call DeregisterManageableLogClient stdcall lib "clfsw32" }
     pub fn RemoveLogPolicy(hLog ∈ winnt.HANDLE, ePolicyType ∈ clfsmgmt.CLFS_MGMT_POLICY_TYPE) (r ∈ minwindef.BOOL) { host expr call RemoveLogPolicy stdcall lib "clfsw32" }
+    pub fn SetLogFileSizeWithPolicy(hLog ∈ winnt.HANDLE, pDesiredSize ∈ winnt.ULONGLONG inout) (pResultingSize ∈ winnt.ULONGLONG, r ∈ minwindef.BOOL) { host expr call SetLogFileSizeWithPolicy(hLog, &pDesiredSize, &pResultingSize) stdcall lib "clfsw32" }
     pub fn HandleLogFull(hLog ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call HandleLogFull stdcall lib "clfsw32" }
     pub fn LogTailAdvanceFailure(hLog ∈ winnt.HANDLE, dwReason ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call LogTailAdvanceFailure stdcall lib "clfsw32" }
     pub fn RegisterForLogWriteNotification(hLog ∈ winnt.HANDLE, cbThreshold ∈ minwindef.ULONG, fEnable ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) { host expr call RegisterForLogWriteNotification stdcall lib "clfsw32" }
 }
-// left out, the header says IN or OUT of it, and not that it is one: InstallLogPolicy, QueryLogPolicy, ReadLogNotification, RegisterManageableLogClient, SetLogFileSizeWithPolicy
+// left out, the header says IN or OUT of it, and not that it is one: InstallLogPolicy, QueryLogPolicy, ReadLogNotification, RegisterManageableLogClient

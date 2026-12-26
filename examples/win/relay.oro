@@ -1,0 +1,90 @@
+// Memory two processes share, and a wait for more than one: the numbers 1 to N summed by two processes at once, each of a half, in a table both see.
+//
+//   oro run examples/win/relay.oro 1000000
+//
+// The table is a file mapping with no file behind it, which has a name, so a process that knows the name maps it too: a view of eight bytes each, at two places that are 65536 apart, the
+// least there may be between them. The first process waits for both to end, so what it reads is whole. A program of one thread does two things at once so, and no other way here.
+use llvm/str
+use os
+use win/print
+use windows/handleapi
+use windows/memoryapi
+use windows/processthreadsapi
+use windows/view
+use windows/waits
+use windows/winbase
+use windows/winnt
+
+fn stop(why ∈ String) { ignore(print.print_str("relay: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn number(s ∈ String) (r ∈ 0..2^31) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 {
+        i >= len(b) -> n
+        b[i] < 48 || b[i] > 57 || n >= 100000000 -> { stop("no number: " ++ s); 0 }
+        else -> again(i + 1, n * 10 + b[i] - 48)
+    }
+}
+
+fn sum(from ∈ 0..2^31, to ∈ 0..2^31) { loop i = from, s = 0 { i >= to -> s; else -> again(i + 1, s + i + 1) } }
+
+// what a process of its own does: the sum of a half, into its place of the table
+fn half(name ∈ String, n ∈ 0..2^31, second ∈ Bool) where nulfree(name) {
+    expect 'some(m) = winbase.OpenFileMappingA(memoryapi.FILE_MAP_WRITE, 0, name) else "relay: no table of that name"
+    expect 'some(v) = memoryapi.MapViewOfFile(m, memoryapi.FILE_MAP_WRITE, 0, if second { 65536 } else { 0 }, 8) else "relay: not mapped"
+    s = if second { sum(n / 2, n) } else { sum(0, n / 2) }
+    var b := array { 0 : _ ∈ 0..7 }
+    loop i = 0, x = s { i >= 8 -> (); else -> { b[i] := x % 256; again(i + 1, x / 256) } }
+    if view.write(v, b) == 0 { stop("not written") }
+    ignore(memoryapi.UnmapViewOfFile(v))
+    ignore(handleapi.CloseHandle(m))
+}
+
+// one half's process, started
+fn started(program ∈ String, name ∈ String, n ∈ 0..2^31, second ∈ Bool) {
+    line = str.utf8("\"" ++ program ++ "\" " ++ (if second { "second " } else { "first " }) ++ name ++ " " ++ decimal(n))
+    if len(line) > 32766 { stop("too long a line") }
+    var c := array { if i < len(line) { line[i] } else { 0 } : i ∈ 0..len(line) }
+    (p, ok) = processthreadsapi.CreateProcessA_null(c, 'none, 'none, 0, 0, 'none, zero(processthreadsapi.STARTUPINFOA))
+    if ok == 0 { stop("not started") }
+    expect 'some(process) = p.hProcess else "relay: no process"
+    case p.hThread { 'none -> (); 'some(t) -> ignore(handleapi.CloseHandle(t)) }
+    process
+}
+
+// a half's sum, read
+fn written(m, second ∈ Bool) {
+    case memoryapi.MapViewOfFile(m, memoryapi.FILE_MAP_READ, 0, if second { 65536 } else { 0 }, 8) {
+        'none -> { stop("not mapped"); 0 }
+        'some(v) -> {
+            var b := array { 0 : _ ∈ 0..7 }
+            ok = view.read(v, b)
+            ignore(memoryapi.UnmapViewOfFile(v))
+            if ok == 0 { stop("not read") }
+            loop i = 8, x = 0 { i <= 0 || x >= 2^54 -> x; else -> again(i - 1, x * 256 + b[i - 1]) }
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) == 4 {
+        if nulfree(a[2]) { half(a[2], number(a[3]), a[1] == "second") }
+    } else if len(a) != 2 { stop("how many numbers") } else {
+        n = number(a[1])
+        name = "oroboros-relay-" ++ decimal(processthreadsapi.GetCurrentProcessId())
+        expect 'some(m) = winbase.CreateFileMappingA_memory(winnt.PAGE_READWRITE, 0, 131072, name) else "relay: no table"
+        first = started(a[0], name, n, false)
+        second = started(a[0], name, n, true)
+        w = waits.WaitForMultipleObjects_2(record { a : first, b : second }, 1, 60000)
+        if w > 1 { stop("they have not ended") }
+        x = written(m, false)
+        y = written(m, true)
+        ignore(print.print_str("1 to " ++ decimal(n / 2) ++ ": " ++ decimal(x)))
+        ignore(print.print_str("to " ++ decimal(n) ++ ": " ++ decimal(y)))
+        ignore(print.print_str("all: " ++ decimal(x + y)))
+        ignore(handleapi.CloseHandle(first))
+        ignore(handleapi.CloseHandle(second))
+        ignore(handleapi.CloseHandle(m))
+    }
+}

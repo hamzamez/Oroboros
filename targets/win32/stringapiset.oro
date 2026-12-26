@@ -3,6 +3,7 @@
 // A PROGRAM'S TEXT IS UTF-8, and the functions of this family that end in W, with those that have no A, read UTF-16 (ADR 0091): here it is a table of its bytes, the lower of a unit first, whose last unit is
 // zero. These go from one to the other, and are the target's, and no function of Windows'. A text of more than 10^9 bytes is none; a unit alone of a pair of surrogates, which no text has, is U+FFFD.
 module windows/stringapiset {
+    use llvm
     use llvm/str
     use windows/winnt
     use windows/winbase
@@ -36,6 +37,24 @@ module windows/stringapiset {
             var b := array { 0 : _ ∈ 0..2 * n + 1 }
             ignore(winbase.HostWideCopy(b, t, n + 1))
             narrow(b, n)
+        }
+    }
+
+    // read_at is the text of UTF-16 at an address the target has, copied, and bytes_at one of bytes in the program's code page, which is UTF-8: a callback's, a record's
+    pub fn read_at(p ∈ ptr) (String) {
+        n = winnt.lstrlenW(p)
+        if n < 0 || n > 500000000 { "" } else {
+            var b := array { 0 : _ ∈ 0..2 * n + 1 }
+            ignore(winnt.lstrcpyW(b, p, n + 1))
+            narrow(b, n)
+        }
+    }
+    pub fn bytes_at(p ∈ ptr) (String) {
+        n = winnt.lstrlen(p)
+        if n < 0 || n > 500000000 { "" } else {
+            var b := array { 0 : _ ∈ 0..n }
+            ignore(winnt.lstrcpy(b, p, n + 1))
+            if utf8_valid(b[0:n]) { str.text(b[0:n]) } else { "" }
         }
     }
 }

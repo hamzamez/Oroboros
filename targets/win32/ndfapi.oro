@@ -38,6 +38,7 @@ module windows/ndfapi {
     pub fn NdfExecuteDiagnosis(handle ∈ NDFHANDLE, hwnd ∈ Option(windef.HWND)) (r ∈ winnt.HRESULT) { host expr call NdfExecuteDiagnosis stdcall lib "ndfapi" }
     pub fn NdfCloseIncident(handle ∈ NDFHANDLE) (r ∈ winnt.HRESULT) { host expr call NdfCloseIncident stdcall lib "ndfapi" }
     pub fn NdfCancelIncident(Handle ∈ NDFHANDLE) (r ∈ winnt.HRESULT) { host expr call NdfCancelIncident stdcall lib "ndfapi" }
+    pub fn NdfGetTraceFile(Handle ∈ NDFHANDLE) (TraceFileLocation ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call NdfGetTraceFile(Handle, &TraceFileLocation) stdcall lib "ndfapi" }
     pub NDF_INBOUND_FLAG_EDGETRAVERSAL = 1
     pub NDF_INBOUND_FLAG_HEALTHCHECK = 2
     pub NDF_ADD_CAPTURE_TRACE = 1
@@ -45,4 +46,4 @@ module windows/ndfapi {
 }
 // left out, HELPER_ATTRIBUTE: it holds an address, and a program has none to give: NdfCreateIncident
 // left out, RepairInfoEx: its field repair is a RepairInfo: its field UiInfo is a UiInfo: it holds a union no one member of which says it whole: NdfRepairIncident
-// left out, an address answered through a pointer: NdfDiagnoseIncident, NdfGetTraceFile
+// left out, an address answered through a pointer: NdfDiagnoseIncident

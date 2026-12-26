@@ -37,6 +37,9 @@ module windows/winnt {
     pub fn Copy(d ∈ Array(0..255) inout, s ∈ ptr, n ∈ basetsd.SIZE_T) () where n <= len(d) { host stmt call RtlMoveMemory stdcall lib "kernel32" }
     pub fn lstrcpy(d ∈ Array(0..255) inout, s ∈ ptr, n ∈ LONG) (r ∈ LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
     pub fn lstrlen(p ∈ ptr) (r ∈ LONG) { host expr call lstrlenA stdcall lib "kernel32" }
+    // and of UTF-16, n units of it with the zero
+    pub fn lstrcpyW(d ∈ Array(0..255) inout, s ∈ ptr, n ∈ LONG) (r ∈ ptr) where n >= 1 && 2 * n <= len(d) { host expr call lstrcpynW stdcall lib "kernel32" }
+    pub fn lstrlenW(p ∈ ptr) (r ∈ LONG) { host expr call lstrlenW stdcall lib "kernel32" }
     // RtlZeroMemory(destination, length) writes length zero bytes. winnt.h's
     // macro is memset; kernel32's export of the name is a function, so no C
     // runtime's memset is linked.
@@ -60,6 +63,7 @@ module windows/winnt {
     repr ACL c(AclRevision, Sbz1, AclSize, AceCount, Sbz2)
     pub set ADMINISTRATOR_POWER_POLICY = record { MinSleep ∈ SYSTEM_POWER_STATE, MaxSleep ∈ SYSTEM_POWER_STATE, MinVideoTimeout ∈ minwindef.DWORD, MaxVideoTimeout ∈ minwindef.DWORD, MinSpindownTimeout ∈ minwindef.DWORD, MaxSpindownTimeout ∈ minwindef.DWORD }
     repr ADMINISTRATOR_POWER_POLICY c(MinSleep, MaxSleep, MinVideoTimeout, MaxVideoTimeout, MinSpindownTimeout, MaxSpindownTimeout)
+    pub set AUDIT_EVENT_TYPE = -2^31..2^31-1
     pub set BOOLEAN = 0..2^8-1
     pub set CHAR = -2^7..2^7-1
     pub set CORRELATION_VECTOR = record { Version ∈ CHAR, Vector ∈ Array(0..255) }

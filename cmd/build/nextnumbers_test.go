@@ -438,7 +438,7 @@ func TestAMatrixIsItsRowsAndColumns(t *testing.T) {
 
 // TestWhatTheNumbersClaimIsProven changes a claim or a step of its proof, one at a time, and reads the refusal: a claim that is false is refused, and so is a true one whose proof is taken away.
 func TestWhatTheNumbersClaimIsProven(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	if !planted.Due(t) {
 		return
 	}

@@ -9,8 +9,8 @@
 //
 // WHAT IT IS. ℚ, the ordered field of fractions of ℤ: a pair n / d with d ≥ 1 and no number but 1 dividing both. r is p / q where
 // r.n · q = p · r.d, an equation between integers: `of` is proven to answer that, in lowest terms. The operations are the formulas of school, brought
-// to lowest terms by the same algorithm with no claim beside it, since a claim is proven again in each place an operation stands (six in an
-// elimination: 6 s of compiling against 43 s); that they answer the right fraction, and in lowest terms, is tried at random against another
+// to lowest terms by the same algorithm with no claim beside it, since a claim is proven again in each place an operation stands
+// (gauntlet/results/numbers-2026-12-26.md); that they answer the right fraction, and in lowest terms, is tried at random against another
 // implementation (cmd/build/nextnumbers_test.go).
 //
 // THE LANGUAGE HAS ℚ TOO: `1 ÷ 3 + 1 ÷ 6 == 1 ÷ 2` is true with no module, and where what is wanted is a comparison or a rounding that is the one to

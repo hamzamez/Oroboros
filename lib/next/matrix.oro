@@ -13,7 +13,7 @@
 // modulo a prime is the loop one would write for it.
 //
 // IT IS ONE TABLE, row after row. `times` goes i, k, j: along a row of b and a row of the answer, both as they lie. i, j, k jumps a row at each
-// step, and is slower from some hundred rows on (gauntlet/results/numbers-2026-12-26.md).
+// step: 1.4 times the time at 16 rows, 1.9 at 128 (gauntlet/results/numbers-2026-12-26.md). What `of` is given is computed once, and kept.
 use int
 use next/power as p
 
@@ -34,7 +34,7 @@ pub fn at(m, i, j) { assert inside(i, j, m.rows, m.cols); m.t[i * m.cols + j] }
 
 // f(i, j) in row i and column j
 pub fn of(rows, cols, f) {
-    record { rows : rows, cols : cols, t : array { { assert parted(k, rows, cols); f(k / cols, int.rest(k, cols)) } : k ∈ 0..rows * cols - 1 } }
+    record { rows : rows, cols : cols, t : alloc(array { { assert parted(k, rows, cols); f(k / cols, int.rest(k, cols)) } : k ∈ 0..rows * cols - 1 }) }
 }
 fn parted(k ∈ Nat, rows ∈ Nat, cols ∈ Nat) () where k < rows * cols ensure cols >= 1 && 0 <= k / cols && k / cols < rows && 0 <= int.rest(k, cols) && int.rest(k, cols) < cols {
     if cols >= 1 { assert int.euclid(k, cols); assert int.fits(cols, k, rows) } else { assert rows * cols == 0 }

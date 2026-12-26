@@ -270,11 +270,11 @@ next = start(sieve(out))          // and next, told a number later, sends main i
 
 `main` may be told of 3 before 2 as the meaning stands, and never has been. *Recommended: yes*, as the sixth of processes.md §4's laws. It holds on every target today, turns keep it at no cost, and `primes`, `room` and the book's `keep` are then right as they are written, with one answer. What it costs: a later lowering that gathers messages by processor is not allowed; and across two machines it would have to be paid for, which 0270 left out.
 
-**2. On several processors, one processor's run, or any run of the meaning?**
+**2. On several processors, one processor's run, or any run of the meaning?** *One processor's, first; both timed on a real server before that is settled for good (hamza, 2026-12-26; [ADR 0301](decisions/0301-several-processors-give-one-processors-run.md)).*
 
 `rally` prints "ada has won" or does not. *Recommended: one processor's*, by turns. A program does the same thing each time and on each machine, a failure can be run again, and the check compares outputs as it does. What it costs: waiting for the slowest of a turn, 4.4 of a possible 5.9 with eight uneven workers. The *promise* stays the set of runs: a program that needs the order is told by step 2, and is not told that it may rely on it.
 
-**3. Who may take the other processors?**
+**3. Who may take the other processors?** *As recommended (the same).*
 
 ```oro
 export fn main() { … }                             // a program

@@ -39,4 +39,6 @@ hamza, 2026-12-25, asked for a design of the standard library, algebraic and com
 
 ## Consequences
 
+**`files.read` and `files.write` are what is taught, and `os.ReadFile` and `os.WriteFile` stay as they are, "for now"** (hamza, 2026-12-26).
+
 The library asks the language, by dependence, for: a definition decided once; a record of functions with laws, as a set; a part of a record lent and written; a set as a parameter of a header; several bodies chosen by proof, only where the `ensure` has one solution or the bodies are proven equal, a claim never changing an answer (ADR 0049); regular sets of strings. Until then a law is a test's.

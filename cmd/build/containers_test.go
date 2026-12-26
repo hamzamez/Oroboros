@@ -182,7 +182,7 @@ func TestTheContainersAreWhatTheyAreSaidToBe(t *testing.T) {
 		}
 	}
 	// the comparison can fail: each definition a little wrong
-	for _, c := range []struct{ of, to string }{{"k % 10 < m % 10", "k % 10 <= m % 10"}, {"x == all[taken]", "x == all[if taken > 0 { taken - 1 } else { 0 }]"}, {"% 101", "% 50 + 51"}, {"class[k] == q ->", "k != 7 && class[k] == q ->"}} {
+	for _, c := range []struct{ of, to string }{{"k % 10 < m % 10", "k % 10 <= m % 10"}, {"x == all[taken]", "x == all[if taken > 0 { taken - 1 } else { 0 }]"}, {"% 101", "% 50 + 51"}, {"class[k] == q ->", "k % 7 != 0 && class[k] == q ->"}} {
 		if !strings.Contains(src, c.of) {
 			t.Fatalf("the program has no %q", c.of)
 		}

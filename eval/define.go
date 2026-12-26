@@ -794,13 +794,24 @@ func (e *ev) memory(v Val) (out []ir.V) {
 // shown is a condition as a message says it: as written, a result by the name its header gives it (the book's finding 313).
 func (c clo) shown() string {
 	if len(c.said) == 0 {
-		return core.ShowTerm(c.src)
+		return componentsSaid(core.ShowTerm(c.src))
 	}
 	m := map[string]*core.Term{}
 	for k, n := range c.said {
 		m[k] = core.Name(n)
 	}
-	return core.ShowTerm(core.Rename2(c.src, m))
+	return componentsSaid(core.ShowTerm(core.Rename2(c.src, m)))
+}
+
+// componentsSaid says a result of several that the header gives no name, `result#0` to the compiler, by its place.
+func componentsSaid(s string) string {
+	for j := 0; strings.Contains(s, "`"+core.ResultName+"#"); j++ {
+		if j > 99 { // no header has as many
+			return s
+		}
+		s = strings.ReplaceAll(s, "`"+core.ResultComponent(j)+"`", fmt.Sprintf("component %d of its result", j+1))
+	}
+	return s
 }
 
 // nameOf is one of a condition's names as a message says it.

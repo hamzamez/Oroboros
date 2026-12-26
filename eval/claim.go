@@ -852,7 +852,7 @@ func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
 			var at []string
 			for i, n := range c.ns {
 				if i < len(as) && core.Occurs(c.src, n) && e.sortOf(as[i]) != "function" { // a function is not said, the instance saying what it did
-					at = append(at, core.ShowName(c.nameOf(n))+" = "+e.showVal(as[i]))
+					at = append(at, componentsSaid(core.ShowName(c.nameOf(n)))+" = "+e.showVal(as[i]))
 				}
 			}
 			if strings.HasSuffix(c.key, "#where") {

@@ -226,7 +226,6 @@ commdlg.GetFileTitleA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32
 compressapi.SetCompressorInformation	CompressInformation	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/compressapi/nf-compressapi-setcompressorinformation
 consoleapi.WriteConsoleA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi.WriteConsoleW	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
-consoleapi2.SetConsoleTitleA	lpConsoleTitle	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 consoleapi2.SetConsoleTitleW	lpConsoleTitle	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.WriteConsoleInputA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.WriteConsoleInputW	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
@@ -242,11 +241,11 @@ consoleapi3.GetConsoleAliasesLengthA	ExeName	lends	A	https://learn.microsoft.com
 consoleapi3.GetConsoleCommandHistoryA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 consoleapi3.GetConsoleCommandHistoryLengthA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 consoleapi3.SetConsoleNumberOfCommandsA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-datetimeapi.GetDateFormatA	p	before	claimed by hand before this file, its reason not looked for again	-
 datetimeapi.GetDateFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
+datetimeapi.GetDateFormatW	lpFormat	lends	C: formats or compares by a locale	-
 datetimeapi.GetDurationFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
-datetimeapi.GetTimeFormatA	p	before	claimed by hand before this file, its reason not looked for again	-
 datetimeapi.GetTimeFormatEx	lpFormat,lpLocaleName	lends	C: formats or compares by a locale	-
+datetimeapi.GetTimeFormatW	lpFormat	lends	C: formats or compares by a locale	-
 davclnt.DavGetHTTPFromUNCPath	UncPath	lends	C: makes a path or reads one	-
 davclnt.DavGetTheLockOwnerOfTheFile	FileName	lends	C: makes a path or reads one	-
 davclnt.DavGetUNCFromHTTPPath	Url	lends	C: makes a path or reads one	-
@@ -1475,16 +1474,16 @@ winnls.FindNLSString	lpStringSource,lpStringValue	lends	C: formats or compares b
 winnls.FindNLSStringEx	lpLocaleName,lpStringSource,lpStringValue	lends	C: formats or compares by a locale	-
 winnls.FoldStringA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnls.GetCalendarInfoEx	lpLocaleName	lends	C: formats or compares by a locale	-
-winnls.GetCurrencyFormatA	lpValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnls.GetCurrencyFormatEx	lpLocaleName,lpValue	lends	C: formats or compares by a locale	-
+winnls.GetCurrencyFormatW	lpValue	lends	C: formats or compares by a locale	-
 winnls.GetDurationFormat	lpFormat	lends	C: formats or compares by a locale	-
 winnls.GetFileMUIInfo	pcwszFilePath	lends	C: formats or compares by a locale	-
 winnls.GetFileMUIPath	pcwszFilePath	lends	C: formats or compares by a locale	-
 winnls.GetGeoInfoEx	location	lends	C: formats or compares by a locale	-
 winnls.GetLocaleInfoEx	lpLocaleName	lends	C: formats or compares by a locale	-
 winnls.GetNLSVersionEx	lpLocaleName	lends	C: formats or compares by a locale	-
-winnls.GetNumberFormatA	lpValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnls.GetNumberFormatEx	lpLocaleName,lpValue	lends	C: formats or compares by a locale	-
+winnls.GetNumberFormatW	lpValue	lends	C: formats or compares by a locale	-
 winnls.GetStringScripts	lpString	lends	C: formats or compares by a locale	-
 winnls.GetStringTypeA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnls.GetStringTypeExA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1494,10 +1493,9 @@ winnls.IsNormalizedString	lpString	lends	C: formats or compares by a locale	-
 winnls.IsValidLocaleName	lpLocaleName	lends	C: formats or compares by a locale	-
 winnls.IsValidNLSVersion	lpLocaleName	lends	C: formats or compares by a locale	-
 winnls.LCMapStringA	lpSrcStr	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.LCMapStringW	lpSrcStr	lends	C: formats or compares by a locale	-
 winnls.LocaleNameToLCID	lpName	lends	C: formats or compares by a locale	-
 winnls.ResolveLocaleName	lpNameToResolve	lends	C: formats or compares by a locale	-
-winnls.SetCalendarInfoA	lpCalData	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
-winnls.SetLocaleInfoA	lpLCData	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnls.SetProcessPreferredUILanguages	pwszLanguagesBuffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-setprocesspreferreduilanguages
 winnls.SetThreadPreferredUILanguages	pwszLanguagesBuffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-setthreadpreferreduilanguages
 winnls.SetUserGeoName	geoName	lends	P: the registry: it "writes to the registry"	https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-setusergeoname

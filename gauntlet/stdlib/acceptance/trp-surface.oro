@@ -10,7 +10,7 @@
 //                               state 0 (MF_UNCHECKED), then 8 (MF_CHECKED),
 //                               then 2^32 - 1 for an item it lacks, the DWORD's
 //                               −1; destroyed
-//   a date's text               GetDateFormatA's count with the NUL: "yyyy" is 5
+//   a date's text               GetDateFormatW's count with the NUL: "yyyy" is 5
 //   a brush, a library, a name  GetSysColorBrush, LoadLibraryA("Msftedit") for
 //                               RICHEDIT50W, and a registered message in
 //                               0xC000..0xFFFF
@@ -20,6 +20,7 @@
 // each; CheckMenuItem's DWORD is 0..2^32-1, so its −1 prints as 4294967295.
 use windows/datetimeapi
 use windows/libloaderapi
+use windows/stringapiset
 use windows/winuser
 use windows/windef
 use win/print
@@ -59,8 +60,8 @@ export fn main() {
     print.print_int(winuser.CheckMenuItem(m, 99, 8))
     print.print_int(bit(winuser.DestroyMenu(m) != 0))
 
-    var b := array { 0 : _ ∈ 0..15 }
-    n = datetimeapi.GetDateFormatA(127, 0, 'none, "yyyy", b, 16) // LOCALE_INVARIANT
+    var b := array { 0 : _ ∈ 0..31 }
+    n = datetimeapi.GetDateFormatW(127, 0, 'none, stringapiset.wide("yyyy"), b, 16) // LOCALE_INVARIANT
     print.print_int(n)
 
     print.print_int(bit(present(winuser.GetSysColorBrush(5)))) // COLOR_WINDOW

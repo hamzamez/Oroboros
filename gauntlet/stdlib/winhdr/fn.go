@@ -93,7 +93,7 @@ func (m *Model) Draft() {
 	}
 	var alone []Row
 	for _, r := range twins {
-		_, apart := m.claim(r.Header+"."+r.Name, "apart")
+		_, apart := m.claim(r.Header+"."+r.Name, "apart") // `code page`, or `less`
 		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !apart && !(r.Facts["dll"] == "gdi32" && strings.Contains(r.Text, "STR ")) {
 			m.left[r.Header][r.Name] = whyTwin
 			continue
@@ -531,6 +531,16 @@ func (d *decl) text(p string) bool {
 	return slices.Contains(d.m.claimsOf(d.mod+"."+d.row.Name, "text"), p)
 }
 
+// letters is asked where a declaration is to say that a parameter or an answer is a text of the program's, and refuses it of an A form whose page says that its letters are another code page's (`apart code page`, of its W): a
+// `String` there claims of é what is false. Its bytes are bytes in any code page, so a form over them alone stays.
+func (d *decl) letters() {
+	if a, ok := strings.CutSuffix(d.row.Name, "A"); ok {
+		if how, _ := d.m.claim(d.mod+"."+a+"W", "apart"); how == "code page" {
+			out("its page says that its text is in another code page than the program's, and its UTF-16 form is declared")
+		}
+	}
+}
+
 // hostText is the set of a text the host made or keeps, p's: HostText where it is of bytes, HostWide where of UTF-16's units.
 func (d *decl) hostText(n string, p class) string {
 	if _, wide := d.m.charOf(p.To); wide {
@@ -539,6 +549,7 @@ func (d *decl) hostText(n string, p class) string {
 	if q := d.m.classOf(p.To); q.K != cInt || q.Size.S != 1 {
 		out("a claim says %s is a text, and it is none", n)
 	}
+	d.letters()
 	return "HostText"
 }
 
@@ -838,6 +849,7 @@ func (d *decl) parameter(i int) {
 			d.tabOpt = append(d.tabOpt, i)
 		}
 	case narrow && dir.Z && dir.In && !dir.Out:
+		d.letters()
 		d.add(n, "String")
 		d.arg(n)
 		d.say("nulfree(%s)", n)

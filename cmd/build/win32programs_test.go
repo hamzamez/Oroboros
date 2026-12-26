@@ -143,7 +143,7 @@ func TestAPictureIsItsDots(t *testing.T) {
 
 // TestAScreenGivesBackWhatIsWritten writes a console's second buffer, which no one sees, and reads it.
 func TestAScreenGivesBackWhatIsWritten(t *testing.T) {
-	want := fmt.Sprintf("written: 8\nthe cursor's column: 8\nread: oroboros\na box written: 1\na box read: 1\nits letters: %d\nits colors: %d\n", 12*'A'+66, 12*16+66)
+	want := fmt.Sprintf("written: 8\nthe cursor's column: 8\nread: orobéros\na box written: 1\na box read: 1\nits letters: %d\nits colors: %d\n", 12*'A'+66, 12*16+66)
 	for _, target := range bothWindows {
 		if got := ranWinAt(t, "screen", target); got == "no console\n" {
 			t.Skip("no console")

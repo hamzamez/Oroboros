@@ -174,7 +174,9 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"shlwapi", "PathRemoveArgsA", "pszPath ∈ Array(0..255) inout", "how much it may write", "shlwapi.PathRemoveArgsA", "", ""},
 		{"winternl", "RtlInitUnicodeString", "is not the one another header has by that name", "", "", "", ""},
 		{"shlobj_core", "SHGetKnownFolderPath", "held.once(ppszPath, r >= 0, true, held.wide, fn(p) { CoTaskMemFree_block(p) })", "an address answered through a pointer", "shlobj_core.SHGetKnownFolderPath", "", ""},
-		{"winnls", "GetLocaleInfoW", "fn GetLocaleInfoW(", "the UTF-16 form of a function whose other form", "winnls.GetLocaleInfoW apart", "", ""},  // A answers in the language's code page
+		{"winnls", "GetLocaleInfoW", "fn GetLocaleInfoW(", "the UTF-16 form of a function whose other form", "winnls.GetLocaleInfoW apart", "", ""}, // A answers in the language's code page
+		{"consoleapi2", "SetConsoleTitleA", "left out, its page says that its text is in another code page", "lpConsoleTitle ∈ String", "consoleapi2.SetConsoleTitleW apart", "", ""},
+		{"winnls", "GetNumberFormatA", "left out, its page says that its text is in another code page", "lpValue ∈ String", "winnls.GetNumberFormatW apart", "", ""},
 		{"lmuse", "NetUseGetInfo_null_1", "held.once(bufptr, r == 0, false", "nobody says which of its answers", "lmuse.NetUseGetInfo good", "", ""}, // a block read where the call failed
 		{"lmaccess", "NetUserEnum_null_1", "fn NetUserEnum_null_1(", "a count written _Inexpressible_", "lmaccess.NetUserEnum made", "", ""},
 		{"lmshare", "NetShareEnum_null_1", "held.rows(bufptr, r == 0 || r == 234, false, entriesread, 3 * basetsd.POINTER_BYTES", "false, totalentries, 3 *", "", "_When_(level == 1, _Outptr_result_bytebuffer_(*entriesread", "_When_(level == 1, _Outptr_result_bytebuffer_(*totalentries"},

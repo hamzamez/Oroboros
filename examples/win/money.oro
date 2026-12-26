@@ -1,28 +1,26 @@
 // One amount as seven countries write it, a number and a price. Windows knows how: where the digits are cut and by what, and what stands before and after. Each country's name is its own language's.
 use win/print
-use llvm/str
+use windows/stringapiset
 use windows/winnls
 
-// b's first n bytes but the zero that ends them, as a text
-fn text(b, n) (String) {
-    case { n < 1 || n > len(b) -> "?"; utf8_valid(b[0:n-1]) -> str.text(b[0:n-1]); else -> "?" }
-}
+// b's first n units but the zero that ends them, as a text
+fn text(b, n) (String) { if n < 1 || n > 256 || len(b) < 512 { "?" } else { stringapiset.narrow(b, n - 1) } }
 
 export fn main() {
-    amount = "-1234567.891"
-    // in the code page of the program, which is UTF-8, and as the country does it, not as this person changed it
-    how = winnls.LOCALE_USE_CP_ACP + winnls.LOCALE_NOUSEROVERRIDE
+    amount = stringapiset.wide("-1234567.891")
+    // as the country does it, not as this person changed it; and in UTF-16, for the functions' other forms write in the country's code page
+    how = winnls.LOCALE_NOUSEROVERRIDE
     // the United States, France, Germany, Switzerland, Japan, India, Egypt
     places = array { 1033, 1036, 1031, 2055, 1041, 1081, 3073 }
-    var b := array { 0 : k ∈ 0..255 }
+    var b := array { 0 : k ∈ 0..511 }
     loop i = 0 {
         i >= len(places) -> ()
         else -> {
-            l = winnls.GetLocaleInfoA(places[i], how + winnls.LOCALE_SNATIVECOUNTRYNAME, b)
+            l = winnls.GetLocaleInfoW(places[i], how + winnls.LOCALE_SNATIVECOUNTRYNAME, b, 256)
             name = text(b, l)
-            n = winnls.GetNumberFormatA(places[i], how, amount, 'none, b)
+            n = winnls.GetNumberFormatW(places[i], how, amount, 'none, b, 256)
             number = text(b, n)
-            m = winnls.GetCurrencyFormatA(places[i], how, amount, 'none, b)
+            m = winnls.GetCurrencyFormatW(places[i], how, amount, 'none, b, 256)
             ignore(print.print_str(name ++ ": " ++ number ++ " | " ++ text(b, m)))
             again(i + 1)
         }

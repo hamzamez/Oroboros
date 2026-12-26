@@ -2,13 +2,13 @@
 //
 //   oro run examples/win/screen.oro
 //
-// It is run in a console; where there is none it says so. The console shows its first buffer all the while.
-use llvm/str
+// It is run in a console; where there is none it says so. The console shows its first buffer all the while. The word is given in UTF-16: the functions' other forms read its letters in the console's code page, where é is another.
 use win/print
 use windows/winnt
 use windows/handleapi
 use windows/consoleapi
 use windows/consoleapi2
+use windows/stringapiset
 use windows/wincontypes
 
 fn told(what, n) { ignore(print.print_str(what ++ ": " ++ decimal(n))) }
@@ -22,14 +22,14 @@ export fn main() {
     case consoleapi2.CreateConsoleScreenBuffer(winnt.GENERIC_READ + winnt.GENERIC_WRITE, 0, 'none, 1) {
         'none -> { ignore(print.print_str("no console")) }
         'some(h) -> {
-            word = alloc(array { 111, 114, 111, 98, 111, 114, 111, 115 })
-            (n, _) = consoleapi.WriteConsoleA(h, word)
+            word = stringapiset.wide("orobéros")
+            (n, _) = consoleapi.WriteConsoleW(h, word, stringapiset.units(word))
             told("written", n)
             (info, _) = consoleapi2.GetConsoleScreenBufferInfo(h)
             told("the cursor's column", info.dwCursorPosition.X)
-            var line := array { 63 : _ ∈ 0..7 }
-            (m, _) = consoleapi2.ReadConsoleOutputCharacterA(h, line, at(0, 0))
-            if m == 8 && utf8_valid(line[0:8]) { ignore(print.print_str("read: " ++ str.text(line[0:8]))) } else { told("read", m) }
+            var line := array { 63 : _ ∈ 0..15 }
+            (m, _) = consoleapi2.ReadConsoleOutputCharacterW(h, line, 8, at(0, 0))
+            if m == 8 { ignore(print.print_str("read: " ++ stringapiset.narrow(line, 8))) } else { told("read", m) }
             box = alloc(array { cell(k) : k ∈ 0..47 })
             var where_ := record { Left : 2, Top : 1, Right : 5, Bottom : 3 }
             told("a box written", consoleapi2.WriteConsoleOutputA(h, box, at(4, 3), at(0, 0), where_))

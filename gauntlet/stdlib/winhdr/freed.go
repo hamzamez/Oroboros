@@ -340,9 +340,10 @@ func (d *decl) reads(f *freed, h made, at, good string, outs []string) (set, val
 		out("a person says it is a text, and it is none")
 	}
 	if (narrow || wide) && (count == "" || h.typ == "text") && h.typ != "bytes" {
-		read := "held.text"
-		if wide {
-			read = "held.wide"
+		read := "held.wide"
+		if !wide {
+			d.letters()
+			read = "held.text"
 		}
 		return one("String", read)
 	}

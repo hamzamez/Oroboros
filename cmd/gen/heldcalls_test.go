@@ -2,6 +2,7 @@ package gen
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -19,6 +20,9 @@ var (
 	reUseLine  = regexp.MustCompile(`(?m)^    use (windows/\S+)`)
 	reDotted   = regexp.MustCompile(`[\w.]+`)
 )
+
+// a declaration's answers, the function that made them and what it was given, and the term over them
+var reMade = regexp.MustCompile(`\{ (\w+|\([\w, ]+\)) = (\w+_made)(\([^{}]*?\)); (.*) \}`)
 
 type winSets struct{ is, laid map[string]string }
 
@@ -86,8 +90,21 @@ func (w winSets) value(t *testing.T, k string) string {
 	return "record { " + strings.Join(fs, ", ") + " }"
 }
 
-// heldCalls is the program that calls each declaration of a block of one module, and how many it has.
-func heldCalls(t *testing.T, w winSets, mod, text string) (string, int) {
+// heldCall is one declaration's caller, and the modules it names. again, that what it does with the block was another's to ask.
+type heldCall struct {
+	name, src string
+	uses      []string
+	again     bool
+}
+
+// heldCalls are the callers of each declaration of a block of one module, and the module as they are to be asked of it.
+//
+// A FORM'S BODY IS ASKED ONCE. NetUserEnum_1, given a server's name, and NetUserEnum_null_1, given none, are a call each and then one term, `held.rows(bufptr, …)`, whose only names are what the calls answer. The term is asked where
+// it first stands; the next form is asked its header, its `where` and its call, and answers what the call answers. Two are one only where the term, the sets of all it names and the kinds of tables the call may keep are the same:
+// a table the host keeps and an address it answers are the compiler's business together (PowerImportPowerScheme), and one that is lent ends at the call.
+func heldCalls(t *testing.T, w winSets, mod, text string) (out []heldCall, asks string) {
+	seen := map[string]bool{}
+	asks = text
 	own := map[string]bool{}
 	for _, g := range reSetLine.FindAllStringSubmatch(text, -1) {
 		own[g[1]] = true
@@ -100,14 +117,10 @@ func heldCalls(t *testing.T, w winSets, mod, text string) (string, int) {
 			return x
 		})
 	}
-	src := "use windows/" + mod + "\nuse windows/stringapiset\n"
+	uses := []string{"windows/" + mod, "windows/stringapiset"}
 	for _, g := range reUseLine.FindAllStringSubmatch(text, -1) {
-		if g[1] != "windows/"+mod && g[1] != "windows/stringapiset" {
-			src += "use " + g[1] + "\n"
-		}
+		uses = append(uses, g[1])
 	}
-	src += "fn more(n) { if n < 1000 { n + 1 } else { n } }\n"
-	n := 0
 	for l := range strings.Lines(text) {
 		rest, ok := strings.CutPrefix(l, "    pub fn ")
 		if !ok || !strings.Contains(l, "held.") || !strings.Contains(l, "_made(") {
@@ -126,10 +139,32 @@ func heldCalls(t *testing.T, w winSets, mod, text string) (string, int) {
 			}
 		}
 		ps, body := cutList(rest[:end]), rest[end+1:]
+		does := reMade.FindStringSubmatch(body)
+		if does == nil {
+			t.Fatalf("%s.%s: what does it do with its block?", mod, name)
+		}
+		made := regexp.MustCompile(`(?m)^    fn ` + does[2] + `\(.*$`).FindString(text)
+		answers := made[strings.Index(made, ") (")+2:]
+		answers, _, _ = strings.Cut(answers, ") ")
+		answers = regexp.MustCompile(`(, )?\w+' ↦ _`).ReplaceAllString(answers, "")
+		key, kept := does[1]+" "+answers+" "+does[4], map[string]bool{}
+		for _, p := range ps {
+			x, set, _ := strings.Cut(p, " ∈ ")
+			if regexp.MustCompile(`\b` + regexp.QuoteMeta(x) + `\b`).MatchString(does[4]) {
+				key += " " + p
+			}
+			if (strings.Contains(set, "Array(") || strings.Contains(set, "String")) && !strings.Contains(made, x+"' ↦ _") { // it may be kept
+				kept[strings.TrimSuffix(strings.TrimPrefix(set, "Option("), ")")] = true
+			}
+		}
+		key += fmt.Sprint(" ", slices.Sorted(maps.Keys(kept)))
+		again := seen[key]
+		seen[key] = true
 		where := ""
 		if i, b := strings.Index(body, " where "), strings.Index(body, " { "); i >= 0 && i < b {
 			where = body[i:b]
 		}
+		params, claimed := ps, where
 		fold := len(ps) > 1 && slices.Equal(ps[len(ps)-2:], []string{"z", "step"})
 		if fold {
 			ps = ps[:len(ps)-2]
@@ -172,10 +207,66 @@ func heldCalls(t *testing.T, w winSets, mod, text string) (string, int) {
 		if fold {
 			args = append(args, "0", "fn(n, _) { more(n) }")
 		}
-		src += fmt.Sprintf("export fn t%d(%s) (Int)%s {\n%s    r = %s.%s(%s)\n    ignore(r)\n    0\n}\n", n, strings.Join(head, ", "), where, pre, mod, name, strings.Join(args, ", "))
-		n++
+		out = append(out, heldCall{mod + "." + name, fmt.Sprintf("(%s) (Int)%s {\n%s    r = %s.%s(%s)\n    ignore(r)\n    0\n}\n", strings.Join(head, ", "), where, pre, mod, name, strings.Join(args, ", ")), uses, again})
+		if again {
+			short := "    pub fn " + name + "(" + strings.Join(params, ", ") + ")" + claimed + " { " + does[1] + " = " + does[2] + does[3] + "; " + does[1] + " }\n"
+			asks = strings.Replace(asks, l, short, 1)
+		}
 	}
-	return src, n
+	return out, asks
+}
+
+// how many callers a program has: of those whose term is asked, and of those asked for the call alone
+const heldEach, heldAgain = 24, 400
+
+// heldProgram compiles a program that calls some of them.
+func heldProgram(t *testing.T, targets, target string, some []heldCall) error {
+	uses, src := map[string]bool{}, "fn more(n) { if n < 1000 { n + 1 } else { n } }\n"
+	for k, c := range some {
+		src += fmt.Sprintf("export fn t%d", k) + c.src
+		for _, u := range c.uses {
+			uses[u] = true
+		}
+	}
+	head := ""
+	for _, u := range slices.Sorted(maps.Keys(uses)) {
+		head += "use " + u + "\n"
+	}
+	p := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(p, []byte(head+src), 0o666); err != nil {
+		t.Fatal(err)
+	}
+	return Run(Options{Targets: targets, Path: filepath.Join("..", "..", "lib"), Src: p, Target: target, Out: p + ".ll", Name: "h", Package: "p"})
+}
+
+// Two forms are asked as one only where nothing is lost by it: each here differs from the first in one thing, and only the one given no name does the same with its block.
+func TestAFormsTermIsAskedOnce(t *testing.T) {
+	t.Parallel()
+	form := func(name, params, args, lent, answers, term string) string {
+		return "    fn " + name + "_made(" + params + ") (" + answers + lent + ") { host expr call Get" + " lib \"x\" }\n" +
+			"    pub fn " + name + "(" + params + ") { (n, p, r) = " + name + "_made(" + args + "); (" + term + ", r) }\n"
+	}
+	const answers, term = "n ∈ minwindef.DWORD, p ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD", "held.once(p, r == 0, false, A_read, fn(p) { ignore(Free(p)) })"
+	text := form("First", "s ∈ Array(0..255)", "s", ", s' ↦ _", answers, term) +
+		form("Null", "", "", "", answers, term) +
+		form("Read", "", "", "", answers, strings.Replace(term, "A_read", "B_read", 1)) +
+		form("Sets", "", "", "", strings.Replace(answers, "r ∈ minwindef.DWORD", "r ∈ winnt.HRESULT", 1), term) +
+		form("Kept", "s ∈ Array(0..255)", "s", "", answers, term) +
+		form("Named", "k ∈ 0..9", "k", "", answers, strings.Replace(term, "false", "k == 3", 1)) +
+		form("Other", "k ∈ 0..7", "k", "", answers, strings.Replace(term, "false", "k == 3", 1))
+	calls, asks := heldCalls(t, winSets{map[string]string{}, map[string]string{}}, "m", text)
+	var again []string
+	for _, c := range calls {
+		if c.again {
+			again = append(again, c.name)
+		}
+	}
+	if len(calls) != 7 || !slices.Equal(again, []string{"m.Null"}) {
+		t.Errorf("of %d forms, asked for the call alone: %q, want m.Null", len(calls), again)
+	}
+	if want := "    pub fn Null() { (n, p, r) = Null_made(); (n, p, r) }\n"; !strings.Contains(asks, want) || strings.Count(asks, "held.once") != 6 {
+		t.Errorf("the module as it is asked has not\n%s\nor lost another's term:\n%s", want, asks)
+	}
 }
 
 func TestEveryBlockIsDeclaredSoItCompiles(t *testing.T) {
@@ -184,7 +275,13 @@ func TestEveryBlockIsDeclaredSoItCompiles(t *testing.T) {
 	}
 	t.Parallel()
 	targets := filepath.Join("..", "..", "targets")
-	all, dir := 0, t.TempDir()
+	asked := t.TempDir()
+	for _, layer := range []string{"theory", "llvm", "win32", "windows", "windows32"} {
+		if err := os.CopyFS(filepath.Join(asked, layer), os.DirFS(filepath.Join(targets, layer))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	all := 0
 	for _, target := range []string{"windows", "windows32"} {
 		w := winSets{map[string]string{}, map[string]string{}}
 		texts := map[string]string{}
@@ -211,27 +308,37 @@ func TestEveryBlockIsDeclaredSoItCompiles(t *testing.T) {
 				}
 			}
 		}
-		n := 0
-		for _, mod := range slices.Sorted(func(yield func(string) bool) {
-			for m := range texts {
-				if !yield(m) {
-					return
+		var whole, again []heldCall
+		for _, mod := range slices.Sorted(maps.Keys(texts)) {
+			calls, asks := heldCalls(t, w, mod, texts[mod])
+			for _, c := range calls {
+				if c.again {
+					again = append(again, c)
+				} else {
+					whole = append(whole, c)
 				}
 			}
-		}) {
-			src, k := heldCalls(t, w, mod, texts[mod])
-			n += k
-			p := filepath.Join(dir, target+"_"+mod+".oro")
-			if err := os.WriteFile(p, []byte(src), 0o666); err != nil {
-				t.Fatal(err)
+			if target == "windows" { // the family's base, which both load
+				if err := os.WriteFile(filepath.Join(asked, "win32", mod+".oro"), []byte(asks), 0o666); err != nil {
+					t.Fatal(err)
+				}
 			}
-			if err := Run(Options{Targets: targets, Path: filepath.Join("..", "..", "lib"), Src: p, Target: target, Out: p + ".ll", Name: "h", Package: "p"}); err != nil {
-				t.Errorf("%s: %s, %d declarations: %v", target, mod, k, err)
-			}
-			os.Remove(p + ".ll")
 		}
-		all += n
-		t.Logf("%s: %d declarations of blocks in %d modules", target, n, len(texts))
+		all += len(whole) + len(again)
+		for _, g := range []struct {
+			calls []heldCall
+			each  int
+		}{{whole, heldEach}, {again, heldAgain}} {
+			for some := range slices.Chunk(g.calls, g.each) {
+				t.Run(fmt.Sprintf("%s/%s", target, some[0].name), func(t *testing.T) {
+					t.Parallel()
+					if err := heldProgram(t, asked, target, some); err != nil {
+						t.Errorf("of %s to %s: %v", some[0].name, some[len(some)-1].name, err)
+					}
+				})
+			}
+		}
+		t.Logf("%s: %d declarations of blocks in %d modules, %d of them another's but for the call", target, len(whole)+len(again), len(texts), len(again))
 	}
 	if all < 1000 {
 		t.Errorf("%d declarations of blocks, fewer than there are", all)

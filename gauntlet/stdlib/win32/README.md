@@ -1,6 +1,6 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,649 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,644 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
@@ -46,7 +46,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | a union with no member of the whole size, or with members of which none may be an address | its bytes, `u[n]`; where a member may be an address, a record given is left out |
 | a struct | a record and its layout, `repr T c(…)`; its size is no label where a person says which field it is; a union is read as its member of the whole size, an integer first |
 | a handle answered | `Option(HANDLE)`, `niche NULL`, but where a page says `INVALID_HANDLE_VALUE`, `niche -1` |
-| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8); and `FW` too of gdi32's, whose `FA` reads the system's code page and not the program's, and where `prose_twins.tsv` says `apart` of it: its page says that `FA`'s text is in the console's code page or a language's, or that `FA` takes less |
+| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8); and `FW` too of gdi32's, whose `FA` reads the system's code page and not the program's, and where `prose_twins.tsv` says `apart` of it: `code page`, its page says that `FA`'s text is in the console's code page or a language's, and then `FA` is declared only over bytes, a `String` there being a false claim of é; or `less`, `FA` takes less |
 | a `#define` that is an integer constant, an enumerator | a constant, where a function of the header is drafted, and `winerror.h`'s; clang says which are and what each is, and one of two values on two triples is left out |
 
 What SAL does not say is not guessed: the function is left out, in a comment line below its module, with why.

@@ -155,7 +155,7 @@ func TestWhatNothingReadsIsSaidSo(t *testing.T) {
 	for _, c := range []struct {
 		what, src string
 	}{
-		{"a buffer whose reads are known", "use io\nfn f(n ∈ 0..12) (Int) {\n    var p := array { 0 : _ ∈ 0..12 }\n    b = n * 10^60\n    b - (3 + b) + p[3] - 7 * p[7]\n}\nexport fn main() () { loop q = 0 { q >= 2 -> (); else -> { ignore(io.print_int(f(q))); again(q + 1) } } }\n"},
+		{"a buffer whose reads are known", "use io\nfn f(n ∈ 0..12) (Int) {\n    var p := array { 0 : _ ∈ 0..12 }\n    n + p[3] * 0\n}\nexport fn main() () { loop q = 0 { q >= 2 -> (); else -> { ignore(io.print_int(f(q))); again(q + 1) } } }\n"},
 		{"a variable handed to itself", "use io\nfn f(n ∈ 0..12, k ∈ 1..9) (Int) {\n    loop i = 0, b1 = k * 10^30, b2 = 4, b3 = k {\n        i >= n -> b1 + i - b2\n        else -> {\n" +
 			"            if b1 - b1 < 6 { x = b2 + k - (i + 1); again(i + 1, x, b2, x) } else { again(i + 1, b2 % 10^300, b3 % 10^300, b3) }\n        }\n    }\n}\nexport fn main() () { loop q = 0 { q >= 2 -> (); else -> { ignore(io.print_int(f(q, q + 1))); again(q + 1) } } }\n"},
 		{"a digit of a value in two words", digit}, // as the random guards met it

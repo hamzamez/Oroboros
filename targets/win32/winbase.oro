@@ -127,6 +127,23 @@ module windows/winbase {
         where len(user) >= 2 && len(user) % 2 == 0 && user[len(user)-1] == 0 && user[len(user)-2] == 0 && len(domain) >= 2 && len(domain) % 2 == 0 && domain[len(domain)-1] == 0 && domain[len(domain)-2] == 0 && len(password) >= 2 && len(password) % 2 == 0 && password[len(password)-1] == 0 && password[len(password)-2] == 0 && len(command) >= 2 && len(command) % 2 == 0 && command[len(command)-1] == 0 && command[len(command)-2] == 0 {
         start_as(user, domain, password, flags, 'none, command, creation, 'none, 'none, record { dwFlags : 0, wShowWindow : 0 })
     }
+
+    // WHOSE A SID IS, by the SID's own bytes, as an entry of an access list or a row of Windows' holds one: the account's domain, "" where it has none, its name, and what it is, SidTypeUser 1, a group 2, one Windows itself knows 5.
+    // 'none where the bytes are no SID, and where no account is found: one that was deleted, or of a domain that does not answer. Its page: where a buffer is too small the call fails; a name is at most 256 letters, and so 768 bytes.
+    fn account_of(bytes ∈ Array(0..255), Name ∈ Array(0..255) inout, cchName ∈ minwindef.DWORD inout, ReferencedDomainName ∈ Array(0..255) inout, cchReferencedDomainName ∈ minwindef.DWORD inout) (peUse ∈ winnt.SID_NAME_USE, r ∈ minwindef.BOOL)
+        where len(bytes) >= 8 && 8 + 4 * bytes[1] <= len(bytes) && cchName <= len(Name) && cchReferencedDomainName <= len(ReferencedDomainName) ensure bytes' == bytes && bytes' ↦ _ {
+        host expr call LookupAccountSidA(NULL, bytes, Name, &cchName, ReferencedDomainName, &cchReferencedDomainName, &peUse) stdcall lib "advapi32"
+    }
+    pub fn account(sid ∈ Array(0..255)) {
+        if len(sid) < 8 { 'none } else if 8 + 4 * sid[1] > len(sid) { 'none } else {
+            var name := array { 0 : _ ∈ 0..1023 }
+            var domain := array { 0 : _ ∈ 0..1023 }
+            var n := 1024
+            var m := 1024
+            (use, ok) = account_of(sid, name, n, domain, m)
+            if ok == 0 { 'none } else { 'some(record { domain : first_text(domain), name : first_text(name), use : use }) }
+        }
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winbase {

@@ -571,7 +571,7 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 		k := m.classOf(f.Type)
 		switch k.K {
 		case cPtr, cCOM:
-			if reserved(f.Name) {
+			if reserved(f.Name) || m.none(tag, f.Name) {
 				continue
 			}
 			if m.isString(k, f.SAL) {
@@ -587,6 +587,12 @@ func (m *Model) pointers(tag string, deep int) (strs, addrs bool) {
 		}
 	}
 	return
+}
+
+// none says a person says that nothing lies where a field, an address, says: the layout writes NULL, and the record holds no address.
+func (m *Model) none(tag, field string) bool {
+	k := m.classOf(&Type{K: KTag, Name: tag})
+	return slices.Contains(m.claimsOf(k.Mod+"."+k.Name, "zero"), field)
 }
 
 // address says a person says that a field, an integer, holds an address.
@@ -904,7 +910,7 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 			fs = append(fs, leaf{name + " ∈ Array(0..255)", fmt.Sprintf("%s[%d]", name, n*cell), Size{z.S, 1, z.S86, 1}, at, ""}) // what is no byte, as its bytes
 		case cPtr, cCOM, cFunc:
 			switch {
-			case reserved(f.Name):
+			case reserved(f.Name) || slices.Contains(m.claimsOf(c.Mod+"."+c.Name, "zero"), f.Name):
 				given("ptr", "0")
 			case mode == "in" && m.isString(k, f.SAL):
 				add("Option(String)")

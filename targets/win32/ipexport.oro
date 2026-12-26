@@ -1,14 +1,13 @@
 // ipexport.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/ipexport.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ipexport {
-    use windows/basetsd
     use windows/minwindef
     use windows/winnt
     pub set IPAddr = 0..2^32-1
     pub set IPMask = 0..2^32-1
     pub set IP_ADAPTER_INDEX_MAP = record { Index ∈ minwindef.ULONG, Name ∈ Array(0..255) }
     repr IP_ADAPTER_INDEX_MAP c(Index, Name[256])
-    pub set IP_OPTION_INFORMATION = record { Ttl ∈ minwindef.UCHAR, Tos ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR, OptionsSize ∈ minwindef.UCHAR, OptionsData ∈ basetsd.ULONG_PTR }
-    repr IP_OPTION_INFORMATION c(Ttl, Tos, Flags, OptionsSize, OptionsData)
+    pub set IP_OPTION_INFORMATION = record { Ttl ∈ minwindef.UCHAR, Tos ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR }
+    repr IP_OPTION_INFORMATION c(Ttl, Tos, Flags, OptionsSize ∈ minwindef.UCHAR = 0, OptionsData ∈ ptr = 0)
     pub set IP_STATUS = 0..2^32-1
 }

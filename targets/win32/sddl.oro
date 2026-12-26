@@ -1,6 +1,18 @@
 // sddl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/sddl.tsv.
 // SECURITY WRITTEN AS TEXT. A SID is `S-1-5-32-544` or a pair of letters, `BA`; a descriptor `O:owner G:group D:list S:list`. Reading and writing are inverse up to the spelling of a well known SID.
 // Not here: LocalFree of what these answer, which their pages ask for (winnt.HostText says why). A program that asks keeps what it was given until it ends.
+module windows/sddl {
+    // A SID AS TEXT, off its own bytes, as ConvertSidToStringSidA writes it: S, its revision, whose it is to say, six bytes of which the first is the highest, and its parts, each of four, the lowest first. "" where the bytes are no SID.
+    pub fn sid(b ∈ Array(0..255)) (String) {
+        if len(b) < 8 { "" } else if 8 + 4 * b[1] > len(b) { "" } else {
+            who = b[2] * 2^40 + b[3] * 2^32 + b[4] * 2^24 + b[5] * 2^16 + b[6] * 2^8 + b[7]
+            loop i = 0, s = "S-" ++ decimal(b[0]) ++ "-" ++ decimal(who) {
+                i >= b[1] || 4 * i + 12 > len(b) -> s
+                else -> again(i + 1, s ++ "-" ++ decimal(b[4 * i + 8] + b[4 * i + 9] * 2^8 + b[4 * i + 10] * 2^16 + b[4 * i + 11] * 2^24))
+            }
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/sddl {
     use windows/basetsd

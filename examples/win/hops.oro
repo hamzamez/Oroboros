@@ -1,0 +1,80 @@
+// The machines a packet goes through on its way to an address: hops ADDRESS [MOST], each machine a line, and how far the address is.
+//
+//   oro run examples/win/hops.oro 192.168.1.1
+//
+// A packet says how many machines may pass it on, its time to live, and each takes one off; the one that comes to none throws it away and says so. So an echo that may live 1 is answered by the first machine of the way,
+// one that may live 2 by the second, until the address itself answers. A machine that says nothing is asked twice more, and is a `*`.
+use os
+use win/print
+use windows/icmpapi
+use windows/ipexport
+use windows/processthreadsapi
+use windows/ws2def
+use windows/ws2tcpip
+
+well = 0         // IP_SUCCESS, and IP_TTL_EXPIRED_TRANSIT
+ended = 11013
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn stop(why) { says("hops: " ++ why); processthreadsapi.ExitProcess(1) }
+
+fn u32(b ∈ Array(0..255), i ∈ 0..2^20) (r ∈ 0..2^32-1) {
+    if i + 4 > len(b) { 0 } else { b[i] + b[i + 1] * 2^8 + b[i + 2] * 2^16 + b[i + 3] * 2^24 }
+}
+
+// an IPv4 address, its first byte the lowest
+fn dotted(a ∈ 0..2^32-1) { decimal(a mod 256) ++ "." ++ decimal(a / 2^8 mod 256) ++ "." ++ decimal(a / 2^16 mod 256) ++ "." ++ decimal(a / 2^24) }
+
+// who answers an echo to a that may live ttl, and with what status: (0, 0) where nobody does
+fn asked(h, a, ttl ∈ 1..255) {
+    loop left = 3 {
+        left == 0 -> (0, 0)
+        else -> {
+            var r := array { 0 : _ ∈ 0..255 }
+            n = icmpapi.IcmpSendEcho_RequestOptions(h, a, array { 97 + k : k ∈ 0..31 }, zero(ipexport.IP_OPTION_INFORMATION) with { Ttl : ttl }, r, 256, 1000)
+            if n == 0 { again(left - 1) } else { (u32(r, 0), u32(r, 4)) }
+        }
+    }
+}
+
+// the machines of the way, one to a line, and how far a is: 0 where it was not come to
+fn walk(h, a, most ∈ 1..255) {
+    loop ttl = 1 {
+        ttl > most -> 0
+        else -> {
+            (who, status) = asked(h, a, ttl)
+            says(decimal(ttl) ++ " " ++ (if who == 0 { "*" } else { dotted(who) }) ++ (if who == 0 || status == well || status == ended { "" } else { ", status " ++ decimal(status) }))
+            if who == a && status == well { ttl }
+            else if who == 0 || status == ended { again(ttl + 1) }
+            else { 0 } // a machine of the way says that it goes no further
+        }
+    }
+}
+
+// a number of a person's, 30 where it is none from 1 to 255
+fn number(s ∈ String) {
+    b = utf8_encode(s)
+    n = loop i = 0, n = 0 { i >= len(b) || n > 255 -> n; b[i] < 48 || b[i] > 57 -> 0; else -> again(i + 1, 10 * n + b[i] - 48) }
+    if n >= 1 && n <= 255 { n } else { 30 }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { stop("ADDRESS [MOST]") } else {
+        to = a[1]
+        var b := array { 0 : _ ∈ 0..15 }
+        if !nulfree(to) { stop("no address") }
+        else if ws2tcpip.inet_pton(ws2def.AF_INET, to, b) != 1 { stop("no address in numbers: " ++ to) }
+        else {
+            case icmpapi.IcmpCreateFile() {
+                'none -> stop("no echoes here")
+                'some(h) -> {
+                    far = walk(h, u32(b, 0), if len(a) > 2 { number(a[2]) } else { 30 })
+                    ignore(icmpapi.IcmpCloseHandle(h))
+                    if far == 0 { stop("not come to") } else { says(decimal(far) ++ " away") }
+                }
+            }
+        }
+    }
+}

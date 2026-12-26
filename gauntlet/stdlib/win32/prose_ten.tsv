@@ -1,0 +1,15 @@
+# The tenth stage (gauntlet/results/winten-2026-12-26.md): what the programs written by use needed, each function's page read. The words are README.md's.
+ipexport.IP_OPTION_INFORMATION	zero	OptionsData	its page: "A pointer to options data", of OptionsSize bytes, and a record has none
+ipexport.IP_OPTION_INFORMATION	zero	OptionsSize	its page: "The size, in bytes, of IP options data", and a record has none
+wtsapi32.WTSDisconnectSession	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
+wtsapi32.WTSEnumerateProcessesA	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
+wtsapi32.WTSEnumerateProcessesExA	left	Windows answers half of each name	Windows 11 answers half of each name, "Sys" for "System", to a C program too (winten-2026-12-26.md): WTSEnumerateProcessesExW says them whole
+wtsapi32.WTSEnumerateProcessesExW	freed by	ppProcessInfo wtsapi32.WTSFreeMemoryExW(1, @, pCount)	its page: "free it by calling the WTSFreeMemoryEx function"; 1 is WTSTypeProcessInfoLevel1
+wtsapi32.WTSEnumerateProcessesExW	made	ppProcessInfo WTS_PROCESS_INFO_EXW many pCount	its page: "WTS_PROCESS_INFO_EX structures, specify one", and it is asked for one
+wtsapi32.WTSEnumerateProcessesExW	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
+wtsapi32.WTSEnumerateProcessesExW	where	pLevel == 1	its page: 1 for the longer structures
+wtsapi32.WTSEnumerateSessionsExA	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
+wtsapi32.WTSLogoffSession	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
+wtsapi32.WTSSendMessageA	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
+wtsapi32.WTSTerminateProcess	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL
+wtsapi32.WTSWaitSystemEvent	sal	hServer _In_opt_	its page: "specify WTS_CURRENT_SERVER_HANDLE" for this machine, which the header defines as NULL

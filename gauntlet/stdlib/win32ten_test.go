@@ -48,6 +48,7 @@ var handAnswers = map[string][2]string{
 	"windows/wingdi.CreateCompatibleDC":            {"NULL", "its page: NULL where it fails"},
 	"windows/wingdi.CreateFontIndirectA":           {"NULL", "its page: NULL where it fails"},
 	"windows/wingdi.CreatePalette":                 {"NULL", "its page: NULL where it fails"},
+	"windows/wininet.first":                        {"NULL", "FindFirstUrlCacheEntryA's page: NULL where it fails"},
 	"windows/winuser.BeginPaint":                   {"NULL", "its page: NULL where it fails"},
 	"windows/winuser.CreateIcon":                   {"NULL", "its page: NULL where it fails"},
 	"windows/winuser.CreateWindowExA":              {"NULL", "its page: NULL where it fails"},

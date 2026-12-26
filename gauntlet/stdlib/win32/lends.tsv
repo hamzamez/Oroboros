@@ -1212,6 +1212,7 @@ winbase.LoadPackagedLibrary	lpwLibFileName	silent	its page says nothing of how l
 winbase.LogonUserA	lpszDomain,lpszPassword,lpszUsername	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.LogonUserExA	lpszDomain,lpszPassword,lpszUsername	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.LookupAccountNameA	lpAccountName,lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.LookupAccountSidA	bytes	lends	C: looks up	-
 winbase.LookupAccountSidA	lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.LookupPrivilegeDisplayNameA	lpName,lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.LookupPrivilegeNameA	lpSystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

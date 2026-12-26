@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -126,6 +127,19 @@ func jobMemory(job uintptr) uint64 {
 		return 0
 	}
 	return u.now
+}
+
+// jobTime is the processors' time of all the job's processes, those that have ended too (JOBOBJECT_BASIC_ACCOUNTING_INFORMATION).
+func jobTime(job uintptr) time.Duration {
+	const basicAccounting = 1
+	var a struct {
+		user, kernel, periodUser, periodKernel int64
+		faults, processes, active, terminated  uint32
+	}
+	if r, _, _ := queryInformationJobObject.Call(job, basicAccounting, uintptr(unsafe.Pointer(&a)), unsafe.Sizeof(a), 0); r == 0 {
+		return 0
+	}
+	return time.Duration(a.user+a.kernel) * 100
 }
 
 // jobProcesses is what each program running in the job has committed, by its

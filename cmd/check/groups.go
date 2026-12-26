@@ -191,12 +191,27 @@ func lpt(jobs []string, w map[string]float64, k int) ([][]string, []float64) {
 
 // plan is the schedule of every listed test onto m machines.
 func plan(listed map[string][]string, times map[testKey]float64, m int, byList map[string]bool, beside, apart map[testKey]bool) []group {
-	median := medianTime(times)
+	// A TEST NEVER SEEN WEIGHS THE MEDIAN OF ITS PACKAGE'S: of all tests it is a quarter of a second, and a new one of cmd/build takes ten (check-time, 2026-12-25)
+	median := map[string]float64{"": medianTime(times)}
 	weight := func(k testKey) float64 {
 		if t, ok := times[k]; ok {
 			return t
 		}
-		return median
+		x, ok := median[k.pkg]
+		if !ok {
+			own := map[testKey]float64{}
+			for j, t := range times {
+				if j.pkg == k.pkg {
+					own[j] = t
+				}
+			}
+			x = median[""]
+			if len(own) > 0 && !PlantNewTestLight {
+				x = medianTime(own)
+			}
+			median[k.pkg] = x
+		}
+		return x
 	}
 	var pkgs []string
 	total, heaviest := 0.0, 0.0
@@ -262,6 +277,9 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 	}
 	return out
 }
+
+// PlantNewTestLight weighs a test never seen by the median of all tests, as before (TestANewTestWeighsAsItsPackages).
+var PlantNewTestLight bool
 
 func medianTime(times map[testKey]float64) float64 {
 	if len(times) == 0 {

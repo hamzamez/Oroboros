@@ -103,6 +103,7 @@ type checker struct {
 	// memory is the budget of memory.go, 0 for none
 	memory uint64
 	pool   *pool
+	began  time.Time // when its work did
 
 	// What the emission step found, for -accept to act on once every step has run.
 	emitted     []outcome
@@ -321,7 +322,7 @@ func main() {
 	// the timing check runs at its own priority: a compile's time is judged there
 	c.memory = takeMemory(!*timing)
 	if c.memory > 0 {
-		c.pool = newPool(c.memory)
+		c.pool, c.began = newPool(c.memory), time.Now()
 		c.pool.size -= min(c.pool.size/2, ownMemory)
 		c.pool.held = func() uint64 { return jobMemory(0) }
 		go watchMemory(c.memory, c.pool, yields)
@@ -662,6 +663,9 @@ func main() {
 		heldMost.Lock()
 		fmt.Printf("   at %.1f GB: %s\n", float64(heldMost.bytes)/gigabyte, heldMost.by)
 		heldMost.Unlock()
+		if c.pool != nil {
+			fmt.Print(spent(jobTime(0), time.Since(c.began), c.pool.waited, runtime.NumCPU()))
+		}
 	}
 	os.Exit(code)
 }

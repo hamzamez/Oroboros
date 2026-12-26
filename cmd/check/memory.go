@@ -113,6 +113,8 @@ type pool struct {
 	most     uint64
 	waiting  []chan struct{}
 	waitsFor []uint64
+	// waited is the time of all the claims' waits together: what the pool cost the run is said at its end
+	waited time.Duration
 	// held is what the check and all it started hold now: a claim is granted beside that, where it is more than the claims say. Nil where nothing tells.
 	held func() uint64
 }
@@ -133,7 +135,11 @@ func (p *pool) take(n uint64) func() {
 	p.waiting, p.waitsFor = append(p.waiting, granted), append(p.waitsFor, n)
 	p.grant()
 	p.mu.Unlock()
+	began := time.Now()
 	<-granted
+	p.mu.Lock()
+	p.waited += time.Since(began)
+	p.mu.Unlock()
 	return func() {
 		p.mu.Lock()
 		p.running -= n
@@ -342,6 +348,16 @@ var heldMost struct {
 	sync.Mutex
 	bytes uint64
 	by    string
+}
+
+// spent says what a run made of the machine: the share of its processors' time it used, and what its work waited for memory. A run that leaves processors free and waits for memory is longer for its claims, and one that
+// does neither for its longest process.
+func spent(used, wall, waited time.Duration, processors int) string {
+	if used == 0 || wall == 0 {
+		return ""
+	}
+	return fmt.Sprintf("── the machine: %d%% of %d processors' time used, %s of work in %s; its processes waited %s for memory, all together\n",
+		int(100*used/(wall*time.Duration(processors))), processors, used.Round(time.Minute), wall.Round(time.Second), waited.Round(time.Second))
 }
 
 // watchMemory stops a work that can be done again where the process and its job hold more than nine tenths of l, and ends the check where there is none to stop, whose job ends with it.

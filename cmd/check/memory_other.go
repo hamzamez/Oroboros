@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"time"
 )
 
 // The memory budget is built for Windows; elsewhere the check runs as before.
@@ -24,6 +25,8 @@ func closeJob(job uintptr) {}
 func jobMemory(job uintptr) uint64 { return 0 }
 
 func jobProcesses(job uintptr) map[string]holder { return nil }
+
+func jobTime(job uintptr) time.Duration { return 0 }
 
 func peakMemory(job uintptr) uint64 { return 0 }
 

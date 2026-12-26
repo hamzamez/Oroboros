@@ -753,7 +753,8 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 		e.b.Declare(v, u) // the carrier's table of words, not ℤ's (entry's)
 	} else {
 		d := flatTable(u, ty)
-		if d == ty && !PlantOtherNameDeclared { // a host's type under another name of the target's is that type, as everywhere else it is met
+		// A SET UNDER A NAME OF THE TARGET'S IS THAT SET, as everywhere else it is met: `go.Word` is -2^63..2^63-1 and no host type, and declared by its name it reached the IR's verifier as one (W5 at go.wadd, the book's no-add); so is a table of one, and `RAS_SERVER_HANDLE` is winnt.HANDLE.
+		if d == ty && !PlantOtherNameDeclared {
 			d = u
 		}
 		e.b.Declare(v, d)
@@ -1023,9 +1024,6 @@ func flatTable(unfolded, ty string) string {
 	}
 	for _, p := range []string{"array ", "buffer "} {
 		el := strings.TrimPrefix(unfolded, p)
-		if el != unfolded && (el == "int" || strings.HasPrefix(el, "int ")) && unfolded != ty && !PlantTableOfRangeByName { // and a table of one, as a table of its range (below)
-			return unfolded
-		}
 		if el == unfolded || core.ProdTypes(el) == nil && !core.IsRecord(el) {
 			continue
 		}
@@ -1048,11 +1046,6 @@ func flatTable(unfolded, ty string) string {
 			return p + "int"
 		}
 		return p + "int " + lo.String() + " " + hi.String()
-	}
-	// A SET THAT IS A RANGE IS DECLARED AS ITS RANGE: `go.Word` is -2^63..2^63-1, no host type, and declared by its name it
-	// reached the IR's verifier under -checked as one (W5 at go.wadd, the book's no-add). A host type keeps its name.
-	if strings.HasPrefix(unfolded, "int") && unfolded != ty && !PlantRangeByName {
-		return unfolded
 	}
 	return ty
 }
@@ -1082,9 +1075,6 @@ func rowSets(unfolded string) []string {
 
 // PlantFlagEndsTheRow says nothing of a row that has a field of no integers, a Bool or a String, as before (TestAFlagBesideANumberKeepsItsSet).
 var PlantFlagEndsTheRow bool
-
-// PlantRangeByName declares a parameter whose set names a range by the name, as before (TestARefusalSaysWhatTheOldSaid).
-var PlantRangeByName bool
 
 // PlantNoEntryFirst says a program's want of a main before deciding what it says (TestEqualityIsTheDiagonal).
 var PlantNoEntryFirst bool
@@ -1196,9 +1186,6 @@ var PlantExportClaimLost bool
 
 // PlantExportClaimUnasked owes an export's claim at its entry under -checked alone (TestAnExportsClaimIsOwed).
 var PlantExportClaimUnasked bool
-
-// PlantTableOfRangeByName declares a table of a named range by the name, a set nothing is known of (TestANamedRangeIsItsRange).
-var PlantTableOfRangeByName bool
 
 // PlantParameterNamedInside leaves an entry's parameter to the first binder it meets, as before (TestATableHeldInTwoWaysSaysWhoAsks).
 var PlantParameterNamedInside bool

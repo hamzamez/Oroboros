@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
@@ -33,4 +34,23 @@ func TestAProofIsAFunction(t *testing.T) {
 	}
 	logicPlanted(t, &core.PlantSelfCallRefused, "with a function that calls itself refused, as before", odds+square+climb, "recursive")
 	logicPlanted(t, &core.PlantTheoremUnread, "with a theorem read as a function that runs, which may not use itself", odds+square+climb, "recursive")
+}
+
+// AN EXPRESSION IN A PROOF IS NO PROOF (the containers' fifth finding): the blocks of an `if` in an assertion, in a value and in a theorem's argument have values, and were read as steps. A choice of steps is one still.
+func TestAnExpressionInAProofIsNoProof(t *testing.T) {
+	planted.Beside(t)
+	const lemma = `fn size(b ∈ Nat) (Int) { if b == 0 { 1 } else { size(b - 1) + 1 } }
+fn grows(b ∈ Nat) () ensure size(b) >= 1 {
+    c = if b == 0 { 0 } else { b - 1 }
+    if b > 0 { grows(c); assert size(b) == (if b == 0 { 1 } else { size(b - 1) + 1 }) } else { assert size(b) == (if b > 3 { 0 } else { 1 }) }
+}
+fn use_(b ∈ Nat) () ensure size(b) + 1 >= 2 { grows(if b == 0 { 0 } else { b }) }
+export fn f(n ∈ 5..6) (Int) { n }
+`
+	logicAsk(t, []logicCase{
+		{"a value, an assertion and an argument", lemma, ""},
+		{"an assertion that is false", strings.Replace(lemma, "b > 3 { 0 }", "b < 3 { 0 }", 1), "size(b) == (if b < 3 { 0 } else { 1 })"},
+		{"a step that is none", strings.Replace(lemma, "assert size(b) == (if b > 3 { 0 } else { 1 })", "1", 1), "its block has no value"},
+	})
+	logicPlanted(t, &core.PlantProofInExpressions, "its blocks steps", lemma, "its block has no value")
 }

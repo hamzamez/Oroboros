@@ -2591,7 +2591,18 @@ var binary = map[string]int{
 
 var opName = map[string]string{"==": "=", "++": ConcatName, "⇒": ImpliesName, "⇔": IffName}
 
-func (p *parser) expr() (Expr, error) { return p.exprAt(pLowest) }
+// AN EXPRESSION IN A PROOF IS NO PROOF: `assert n == (if b { 1 } else { 2 })` is a step whose blocks have values, where a choice of steps is a
+// tail's. They were read as steps, "its block has no value". PlantProofInExpressions.
+func (p *parser) expr() (Expr, error) {
+	if p.proof && !PlantProofInExpressions {
+		defer func() { p.proof = true }()
+		p.proof = false
+	}
+	return p.exprAt(pLowest)
+}
+
+// PlantProofInExpressions reads the blocks of an expression in a proof as steps, as before (TestAnExpressionInAProofIsNoProof).
+var PlantProofInExpressions bool
 
 // tail reads an expression or a jump.
 func (p *parser) tailUnlined() (Tail, error) {

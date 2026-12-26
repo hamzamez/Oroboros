@@ -30,6 +30,12 @@ process's and ends the program, as an allocation of the program's own does; a st
 `windows/shlwapi.PathStripPathA(b)` answers nothing, so the statement gives back the buffer it was lent. It was read as a new one, and the one lent was never freed. 18 declarations have the form
 (`TestABufferLentToAStatementIsGivenBack`).
 
+## A word whose bytes a function reads
+
+`t = array { x, y }; digest(utf8_encode(x))`, `digest` called as a function, kept t's words for good, in `main` as in a process: 115,328 bytes in 900 rounds. A text whose bytes leave a function as a table may be ended there by one who asks no count, so it is given no share.
+What a function is *lent* does not leave, and the row says which it is. None is lost now (`TestAWordReadByItsBytes`). Of the three that [sentwords](sentwords-2026-12-25.md) left, two stay: a received table joined with one of a map's keys, and one chosen between a table made each
+round and one made before the loop.
+
 ## The tests
 
 `TestAMessageHoldsATableOfNumbersPastTheWord`: nine programs (there and back, one to two and read after, a number kept past its table, a table kept till the next, one sent to a process that ended, one a crash held, one a process

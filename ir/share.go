@@ -354,13 +354,21 @@ func (c *relCtx) asBytes(find func(V) V) map[V]bool {
 	c.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == OCall && c.tg.Prims.At(s.Name).Program {
-				see(s.Args)
+				p := c.tg.Prims.At(s.Name)
+				for j, a := range s.Args { // what it is lent it reads and gives back, and nobody ends it there
+					if p.Lent(j).Keeps || p.Takes[j] || PlantLentBytesLeave {
+						see([]V{a})
+					}
+				}
 				see(s.Res)
 			}
 		}
 	})
 	return is
 }
+
+// PlantLentBytesLeave takes a text whose bytes a function of the program is lent for one that function may end (TestAWordReadByItsBytes: it is never given back).
+var PlantLentBytesLeave bool
 
 // insertShares gives each put a share of its word, made just before it.
 func insertShares(f *Func, c *relCtx, ps []put) {

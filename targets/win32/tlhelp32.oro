@@ -1,8 +1,43 @@
 // tlhelp32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/tlhelp32.tsv.
 //
-// A SNAPSHOT is a list of the processes, threads or modules there were at one moment, walked by First and Next until one answers 0. It is the kernel's object and
+// A SNAPSHOT is a list of the processes, threads or modules there were at one moment, walked by First and Next until one answers 0, at the end and at a failure alike. It is the kernel's object and
 // CloseHandle ends it, no FindClose. A process number may be another's by the time it is used: a parent that has ended leaves its number in its children's
-// entries, so an entry's parent is one only where it began before the child. The heaps' four are left out: their pages do not say what of the entry is read back.
+// entries, so an entry's parent is one only where it began before the child. The four folds below say which it was.
+module windows/tlhelp32 {
+    use windows/errhandlingapi
+    // WHAT A SNAPSHOT HOLDS, in its order: step(acc, e) for each entry e, from z, and `(bad, r)` = 0 and the fold where every one was given, else Windows' error and the fold of those before it. Each page: ERROR_NO_MORE_FILES, 18, where there is no
+    // more, or where the snapshot was not made of such things. BUT a snapshot made with TH32CS_SNAPTHREAD alone and walked by processes: Windows 11 (26300) answers a first one, no process's, and may end the program at the next
+    // (Go's own call too), against its page: give TH32CS_SNAPPROCESS with it. A process's name and a module's are in UTF-16.
+    pub fn processes(shot, z, step) {
+        (e, any) = Process32FirstW(shot)
+        loop e = e, more = any, acc = z {
+            more == 0 -> (errhandlingapi.ended(18), acc)
+            else -> { r = step(acc, e); (f, m) = Process32NextW(shot); again(f, m, r) }
+        }
+    }
+    pub fn threads(shot, z, step) {
+        (e, any) = Thread32First(shot)
+        loop e = e, more = any, acc = z {
+            more == 0 -> (errhandlingapi.ended(18), acc)
+            else -> { r = step(acc, e); (f, m) = Thread32Next(shot); again(f, m, r) }
+        }
+    }
+    pub fn modules(shot, z, step) {
+        (e, any) = Module32FirstW(shot)
+        loop e = e, more = any, acc = z {
+            more == 0 -> (errhandlingapi.ended(18), acc)
+            else -> { r = step(acc, e); (f, m) = Module32NextW(shot); again(f, m, r) }
+        }
+    }
+    pub fn heaps(shot, z, step) {
+        var h := record { th32ProcessID : 0, th32HeapID : 0, dwFlags : 0 }
+        var more := Heap32ListFirst(shot, h)
+        loop acc = z {
+            more == 0 -> (errhandlingapi.ended(18), acc)
+            else -> { r = step(acc, h); more := Heap32ListNext(shot, h); again(r) }
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/tlhelp32 {
     use windows/basetsd
@@ -14,6 +49,8 @@ module windows/tlhelp32 {
     repr HEAPLIST32 c(dwSize ∈ basetsd.SIZE_T = size, th32ProcessID, th32HeapID, dwFlags)
     pub set MODULEENTRY32 = record { th32ModuleID ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, GlblcntUsage ∈ minwindef.DWORD, ProccntUsage ∈ minwindef.DWORD, modBaseAddr ∈ basetsd.ULONG_PTR, modBaseSize ∈ minwindef.DWORD, hModule ∈ Option(minwindef.HMODULE), szModule ∈ Array(0..255), szExePath ∈ Array(0..255) }
     repr MODULEENTRY32 c(dwSize ∈ minwindef.DWORD = size, th32ModuleID, th32ProcessID, GlblcntUsage, ProccntUsage, modBaseAddr, modBaseSize, hModule, szModule[256], szExePath[260])
+    pub set MODULEENTRY32W = record { th32ModuleID ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, GlblcntUsage ∈ minwindef.DWORD, ProccntUsage ∈ minwindef.DWORD, modBaseAddr ∈ basetsd.ULONG_PTR, modBaseSize ∈ minwindef.DWORD, hModule ∈ Option(minwindef.HMODULE), szModule ∈ Array(0..255), szExePath ∈ Array(0..255) }
+    repr MODULEENTRY32W c(dwSize ∈ minwindef.DWORD = size, th32ModuleID, th32ProcessID, GlblcntUsage, ProccntUsage, modBaseAddr, modBaseSize, hModule, szModule[512], szExePath[520])
     pub set PROCESSENTRY32 = record { cntUsage ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, th32DefaultHeapID ∈ basetsd.ULONG_PTR, th32ModuleID ∈ minwindef.DWORD, cntThreads ∈ minwindef.DWORD, th32ParentProcessID ∈ minwindef.DWORD, pcPriClassBase ∈ winnt.LONG, dwFlags ∈ minwindef.DWORD, szExeFile ∈ Array(0..255) }
     repr PROCESSENTRY32 c(dwSize ∈ minwindef.DWORD = size, cntUsage, th32ProcessID, th32DefaultHeapID, th32ModuleID, cntThreads, th32ParentProcessID, pcPriClassBase, dwFlags, szExeFile[260])
     pub set PROCESSENTRY32W = record { cntUsage ∈ minwindef.DWORD, th32ProcessID ∈ minwindef.DWORD, th32DefaultHeapID ∈ basetsd.ULONG_PTR, th32ModuleID ∈ minwindef.DWORD, cntThreads ∈ minwindef.DWORD, th32ParentProcessID ∈ minwindef.DWORD, pcPriClassBase ∈ winnt.LONG, dwFlags ∈ minwindef.DWORD, szExeFile ∈ Array(0..255) }
@@ -32,6 +69,8 @@ module windows/tlhelp32 {
     pub fn Process32Next(hSnapshot ∈ winnt.HANDLE) (lppe ∈ PROCESSENTRY32, r ∈ minwindef.BOOL) { host expr call Process32Next(hSnapshot, &lppe) stdcall lib "kernel32" }
     pub fn Thread32First(hSnapshot ∈ winnt.HANDLE) (lpte ∈ THREADENTRY32, r ∈ minwindef.BOOL) { host expr call Thread32First(hSnapshot, &lpte) stdcall lib "kernel32" }
     pub fn Thread32Next(hSnapshot ∈ winnt.HANDLE) (lpte ∈ THREADENTRY32, r ∈ minwindef.BOOL) { host expr call Thread32Next(hSnapshot, &lpte) stdcall lib "kernel32" }
+    pub fn Module32FirstW(hSnapshot ∈ winnt.HANDLE) (lpme ∈ MODULEENTRY32W, r ∈ minwindef.BOOL) { host expr call Module32FirstW(hSnapshot, &lpme) stdcall lib "kernel32" }
+    pub fn Module32NextW(hSnapshot ∈ winnt.HANDLE) (lpme ∈ MODULEENTRY32W, r ∈ minwindef.BOOL) { host expr call Module32NextW(hSnapshot, &lpme) stdcall lib "kernel32" }
     pub fn Module32First(hSnapshot ∈ winnt.HANDLE) (lpme ∈ MODULEENTRY32, r ∈ minwindef.BOOL) { host expr call Module32First(hSnapshot, &lpme) stdcall lib "kernel32" }
     pub fn Module32Next(hSnapshot ∈ winnt.HANDLE) (lpme ∈ MODULEENTRY32, r ∈ minwindef.BOOL) { host expr call Module32Next(hSnapshot, &lpme) stdcall lib "kernel32" }
     pub MAX_MODULE_NAME32 = 255
@@ -48,4 +87,3 @@ module windows/tlhelp32 {
     pub LF32_FREE = 2
     pub LF32_MOVEABLE = 4
 }
-// left out, a pointer whose direction the header does not say: Module32FirstW, Module32NextW

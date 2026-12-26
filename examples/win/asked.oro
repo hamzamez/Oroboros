@@ -23,19 +23,8 @@ fn letters(b ∈ Array(0..255)) (0..1024) { loop k = 0 { k >= 1024 || k >= len(b
 
 // the heaps a snapshot lists, up to a thousand
 fn heaps(snap) {
-    first = record { th32ProcessID : 0, th32HeapID : 0, dwFlags : 0 }
-    var h := first
-    var more := tlhelp32.Heap32ListFirst(snap, h)
-    var n := 0
-    loop k = 0 {
-        k >= 1000 || more == 0 -> ()
-        else -> {
-            n := k + 1
-            more := tlhelp32.Heap32ListNext(snap, h)
-            again(k + 1)
-        }
-    }
-    n
+    (bad, n) = tlhelp32.heaps(snap, 0, fn(n, h) { if n < 1000 { n + 1 } else { n } })
+    if bad == 0 { n } else { 0-1 }
 }
 
 export fn main() {

@@ -17,6 +17,7 @@
 // callback stops it at the first nation or lets it run through all 250, so its
 // answer does not show the λ's.
 module windows/winnls {
+    use windows/errhandlingapi
     use windows/stringapiset
     use windows/minwindef
     use windows/winnt
@@ -49,15 +50,15 @@ module windows/winnls {
         host expr call GetCalendarInfoA(Locale, Calendar, CalType, NULL, cchData, &lpValue) stdcall lib "kernel32"
     }
 
-    // THE NAMES OF THE LOCALES, "en-US" and the rest, in the system's order: step(acc, name) for each, from z. The text Windows calls with is its own and only while it calls, so the callback is the target's and a step is given a copy.
+    // THE NAMES OF THE LOCALES, "en-US" and the rest, in the system's order: step(acc, name) for each, from z, and `(bad, r)`, bad 0 or Windows' error, as of each list below: ERROR_INVALID_FLAGS 1004, or ERROR_INVALID_PARAMETER 87 for a locale there is none of. The text Windows calls with is its own and only while it calls, so the callback is the target's and a step is given a copy.
     // flags are LOCALE_ALL, 0, or LOCALE_WINDOWS and the like. typedef BOOL (CALLBACK *LOCALE_ENUMPROCEX)(LPWSTR, DWORD, LPARAM); FALSE stops it.
     set EACH_LOCALE = fn(name ∈ winnt.HostWide, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ordered
     repr EACH_LOCALE c(name, flags, ctx) stdcall
     fn EnumSystemLocalesEx(f ∈ EACH_LOCALE, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumSystemLocalesEx(f, flags, ctx(f), NULL) stdcall lib "kernel32" }
     pub fn locales(flags, z, step) {
         var acc := z
-        ignore(EnumSystemLocalesEx(fn(name, k) { ignore(k); acc := step(acc, stringapiset.read(name)); 1 }, flags))
-        acc
+        ok = EnumSystemLocalesEx(fn(name, k) { ignore(k); acc := step(acc, stringapiset.read(name)); 1 }, flags)
+        (errhandlingapi.why(ok), acc)
     }
 
     // A LOCALE'S WAYS of writing a date and an hour, its own choice first: step(acc, picture, calendar) and step(acc, picture). "" is the user's locale. flags are DATE_LONGDATE and the like, or TIME_NOSECONDS, or 0.
@@ -70,13 +71,13 @@ module windows/winnls {
     fn EnumTimeFormatsEx(f ∈ EACH_TEXT, locale ∈ Array(0..255), flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(locale) >= 2 && len(locale) % 2 == 0 && locale[len(locale)-1] == 0 && locale[len(locale)-2] == 0 ensure f' ↦ _ && locale' == locale { host expr call EnumTimeFormatsEx(f, locale, flags, ctx(f)) stdcall lib "kernel32" }
     pub fn date_pictures(locale, flags, z, step) {
         var acc := z
-        ignore(EnumDateFormatsExEx(fn(picture, calendar) { acc := step(acc, stringapiset.read(picture), calendar); 1 }, locale, flags))
-        acc
+        ok = EnumDateFormatsExEx(fn(picture, calendar) { acc := step(acc, stringapiset.read(picture), calendar); 1 }, locale, flags)
+        (errhandlingapi.why(ok), acc)
     }
     pub fn time_pictures(locale, flags, z, step) {
         var acc := z
-        ignore(EnumTimeFormatsEx(fn(picture) { acc := step(acc, stringapiset.read(picture)); 1 }, locale, flags))
-        acc
+        ok = EnumTimeFormatsEx(fn(picture) { acc := step(acc, stringapiset.read(picture)); 1 }, locale, flags)
+        (errhandlingapi.why(ok), acc)
     }
     // what a locale's calendars call a thing, a month or a day, kind being its CALTYPE: step(acc, text, calendar), and calendar ENUM_ALL_CALENDARS for all it has.
     // typedef BOOL (CALLBACK *CALINFO_ENUMPROCEXEX)(LPWSTR, CALID, LPWSTR, LPARAM), whose third is reserved
@@ -85,15 +86,15 @@ module windows/winnls {
     fn EnumCalendarInfoExEx(f ∈ EACH_CALENDAR, locale ∈ Array(0..255), calendar ∈ CALID, kind ∈ CALTYPE) (r ∈ minwindef.BOOL) where len(locale) >= 2 && len(locale) % 2 == 0 && locale[len(locale)-1] == 0 && locale[len(locale)-2] == 0 ensure f' ↦ _ && locale' == locale { host expr call EnumCalendarInfoExEx(f, locale, calendar, NULL, kind, ctx(f)) stdcall lib "kernel32" }
     pub fn calendar_texts(locale, calendar, kind, z, step) {
         var acc := z
-        ignore(EnumCalendarInfoExEx(fn(text, c, reserved) { ignore(reserved); acc := step(acc, stringapiset.read(text), c); 1 }, locale, calendar, kind))
-        acc
+        ok = EnumCalendarInfoExEx(fn(text, c, reserved) { ignore(reserved); acc := step(acc, stringapiset.read(text), c); 1 }, locale, calendar, kind)
+        (errhandlingapi.why(ok), acc)
     }
     // THE LANGUAGES THE SYSTEM SPEAKS, by their names: step(acc, name). typedef BOOL (CALLBACK *UILANGUAGE_ENUMPROCW)(LPWSTR, LONG_PTR); MUI_LANGUAGE_NAME, 8, asks for the names and not the numbers.
     fn EnumUILanguagesW(f ∈ EACH_TEXT, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumUILanguagesW(f, flags, ctx(f)) stdcall lib "kernel32" }
     pub fn languages(z, step) {
         var acc := z
-        ignore(EnumUILanguagesW(fn(name) { acc := step(acc, stringapiset.read(name)); 1 }, 8))
-        acc
+        ok = EnumUILanguagesW(fn(name) { acc := step(acc, stringapiset.read(name)); 1 }, 8)
+        (errhandlingapi.why(ok), acc)
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it

@@ -1,11 +1,12 @@
 // fold FONT WIDTH TEXT…: the words of the texts in lines no wider than WIDTH in FONT, each line after its own width. Both are in 2048ths of the font's height, its em: 20480 is ten ems.
 // Windows measures: a font is chosen in a context that draws nowhere, and asked how much of a text a line holds. A word wider than a line is broken where the line ends.
-// Only a text of ASCII is measured: GDI reads a text in the system's code page, not in the program's UTF-8, so é would be measured as two other characters.
+// The text and the font's name are given in UTF-16: gdi32's other forms read them in the system's code page, where é is two other characters.
 use os
 use llvm/str
 use win/print
 use windows/wingdi
 use windows/windowsx
+use windows/stringapiset
 
 em = 2048
 
@@ -19,31 +20,32 @@ fn number(s ∈ String) {
     }
 }
 
-fn plain(t ∈ Array(0..255)) (Bool) { loop i = 0 { i >= len(t) -> true; t[i] < 32 || t[i] > 126 -> false; else -> again(i + 1) } }
+// a unit of UTF-16 that is the second half of a character
+fn half(t ∈ Array(0..255), i ∈ 0..2^30) (Bool) where 2 * i + 1 < len(t) { t[2 * i + 1] >= 220 && t[2 * i + 1] < 224 }
 
-// where a line of t with room for its first `room` bytes ends, before the space it is broken at, and where the next one begins
-fn line(t ∈ Array(0..255), room) where 0 < len(t) && 0 <= room && room <= len(t) {
+// where a line of the n units of t with room for its first `room` ends, before the space it is broken at, and where the next one begins; no character is cut in two
+fn line(t ∈ Array(0..255), n ∈ 1..2^29, room) where 2 * n <= len(t) && 0 <= room && room <= n {
     case {
-        room == len(t) -> (room, room)
-        room == 0 -> (1, 1)
+        room == n -> (n, n)
+        room == 0 -> if n > 1 && half(t, 1) { (2, 2) } else { (1, 1) }
         else -> loop i = room invariant 0 <= i && i <= room {
-            i == 0 -> (room, room)
-            t[i] == 32 -> (i, i + 1)
+            i == 0 -> { r = if room > 1 && half(t, room) { room - 1 } else { room }; (r, r) }
+            t[2 * i] == 32 && t[2 * i + 1] == 0 -> (i, i + 1)
             else -> again(i - 1)
         }
     }
 }
 
-fn fold(dc, t ∈ Array(0..255), wide ∈ 0..2^30) where len(t) <= 2^28 {
-    loop left = len(t) invariant left <= len(t) {
+fn fold(dc, t ∈ Array(0..255), n ∈ 0..500000000, wide ∈ 0..2^30) where 2 * n <= len(t) {
+    loop left = n invariant left <= n {
         left <= 0 -> ()
         else -> {
-            rest = array { t[len(t) - left + k] : k ∈ 0..left-1 }
-            (room, _, ok) = wingdi.GetTextExtentExPointA(dc, rest, len(rest), wide, 'none)
-            if ok == 0 || room < 0 || room > len(rest) { ignore(print.print_str("not measured")) } else {
-                (end, next) = line(rest, room)
-                (size, _) = wingdi.GetTextExtentPoint32A(dc, rest[0:end])
-                ignore(print.print_str(decimal(size.cx) ++ " " ++ (if utf8_valid(rest[0:end]) { str.text(rest[0:end]) } else { "?" })))
+            rest = array { t[2 * (n - left) + k] : k ∈ 0..2*left-1 }
+            (room, _, ok) = wingdi.GetTextExtentExPointW_null(dc, rest, left, wide)
+            if ok == 0 || room < 0 || room > left { ignore(print.print_str("not measured")) } else {
+                (end, next) = line(rest, left, room)
+                (size, _) = wingdi.GetTextExtentPoint32W(dc, rest, end)
+                ignore(print.print_str(decimal(size.cx) ++ " " ++ stringapiset.narrow(rest, end)))
                 again(left - next)
             }
         }
@@ -58,11 +60,11 @@ export fn main() {
         'some(w) -> {
             expect 'some(dc) = wingdi.CreateCompatibleDC('none) else "no context"
             if !nulfree(av[1]) { () } else {
-                case wingdi.CreateFontA(0 - em, 0, 0, 0, wingdi.FW_NORMAL, 0, 0, 0, wingdi.DEFAULT_CHARSET, wingdi.OUT_TT_ONLY_PRECIS, 0, 0, 0, av[1]) {
+                case wingdi.CreateFontW(0 - em, 0, 0, 0, wingdi.FW_NORMAL, 0, 0, 0, wingdi.DEFAULT_CHARSET, wingdi.OUT_TT_ONLY_PRECIS, 0, 0, 0, stringapiset.wide(av[1])) {
                     'none -> ignore(print.print_str("no font"))
                     'some(font) -> {
                         old = windowsx.SelectFont(dc, font)
-                        loop k = 3 { k >= len(av) -> (); else -> { t = str.utf8(av[k]); if len(t) <= 2^28 && plain(t) { fold(dc, t, w) } else { ignore(print.print_str("not measured: " ++ av[k])) }; again(k + 1) } }
+                        loop k = 3 { k >= len(av) -> (); else -> { if nulfree(av[k]) { t = stringapiset.wide(av[k]); fold(dc, t, stringapiset.units(t), w) } else { () }; again(k + 1) } }
                         case old { 'some(f) -> ignore(windowsx.SelectFont(dc, f)); 'none -> () }
                         ignore(windowsx.DeleteFont(font))
                     }

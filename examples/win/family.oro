@@ -4,6 +4,7 @@
 use llvm/str
 use os
 use win/print
+use windows/errhandlingapi
 use windows/handleapi
 use windows/minwindef
 use windows/processthreadsapi
@@ -41,7 +42,7 @@ fn tell(shot, root ∈ minwindef.DWORD) {
             (born, present, own) = counts(me)
             (first, any) = tlhelp32.Process32First(shot)
             m = loop e = first, more = any, m = n {
-                more == 0 -> m
+                more == 0 -> { bad = errhandlingapi.ended(18); if bad != 0 { ignore(print.print_str("not all: error " ++ decimal(bad))) }; m } // ERROR_NO_MORE_FILES
                 else -> {
                     if e.th32ProcessID == me {
                         name = e.szExeFile[0:end(e.szExeFile)]

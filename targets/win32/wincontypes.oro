@@ -1,4 +1,27 @@
 // wincontypes.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wincontypes.tsv.
+module windows/wincontypes {
+    use windows/minwindef
+    use windows/winnt
+    // WHAT HAPPENED AT A CONSOLE: ReadConsoleInputW writes 20 bytes for each event, an INPUT_RECORD, whose first two say what the rest is. Its page: KEY_EVENT 1, MOUSE_EVENT 2 and
+    // WINDOW_BUFFER_SIZE_EVENT 4 are a program's to read, and the events of a menu and of the focus "should be ignored", which have no reader here. event_kind(b, i) is which it is, and key_at, mouse_at and size_at read it. They are functions and no variant, whose constructors a program does not see where a target's
+    // module declares it. A key's uChar is a unit of UTF-16, 0 where the key is no letter: a letter past 2^16 is two events of a key.
+    pub set KEY_EVENT_RECORD = record { bKeyDown ∈ Bool, wRepeatCount ∈ minwindef.WORD, wVirtualKeyCode ∈ minwindef.WORD, wVirtualScanCode ∈ minwindef.WORD, uChar ∈ winnt.WCHAR, dwControlKeyState ∈ minwindef.DWORD }
+    pub set MOUSE_EVENT_RECORD = record { X ∈ winnt.SHORT, Y ∈ winnt.SHORT, dwButtonState ∈ minwindef.DWORD, dwControlKeyState ∈ minwindef.DWORD, dwEventFlags ∈ minwindef.DWORD }
+    pub set WINDOW_BUFFER_SIZE_RECORD = record { X ∈ winnt.SHORT, Y ∈ winnt.SHORT }
+    fn unit(b ∈ Array(0..255), k) (0..65535) where 0 <= k && k + 1 < len(b) { b[k] + 256 * b[k + 1] }
+    fn short(b ∈ Array(0..255), k) (-32768..32767) where 0 <= k && k + 1 < len(b) { n = unit(b, k); if n < 32768 { n } else { n - 65536 } }
+    fn long(b ∈ Array(0..255), k) (0..2^32-1) where 0 <= k && k + 3 < len(b) { unit(b, k) + 65536 * unit(b, k + 2) }
+    pub fn event_kind(b ∈ Array(0..255), i) (minwindef.WORD) where 0 <= i && 20 * i + 20 <= len(b) { unit(b, 20 * i) }
+    pub fn key_at(b ∈ Array(0..255), i) (KEY_EVENT_RECORD) where 0 <= i && 20 * i + 20 <= len(b) {
+        at = 20 * i
+        record { bKeyDown : long(b, at + 4) != 0, wRepeatCount : unit(b, at + 8), wVirtualKeyCode : unit(b, at + 10), wVirtualScanCode : unit(b, at + 12), uChar : unit(b, at + 14), dwControlKeyState : long(b, at + 16) }
+    }
+    pub fn mouse_at(b ∈ Array(0..255), i) (MOUSE_EVENT_RECORD) where 0 <= i && 20 * i + 20 <= len(b) {
+        at = 20 * i
+        record { X : short(b, at + 4), Y : short(b, at + 6), dwButtonState : long(b, at + 8), dwControlKeyState : long(b, at + 12), dwEventFlags : long(b, at + 16) }
+    }
+    pub fn size_at(b ∈ Array(0..255), i) (WINDOW_BUFFER_SIZE_RECORD) where 0 <= i && 20 * i + 20 <= len(b) { record { X : short(b, 20 * i + 4), Y : short(b, 20 * i + 6) } }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wincontypes {
     use windows/minwindef

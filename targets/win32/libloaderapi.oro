@@ -3,6 +3,7 @@
 // be, so TinyRetroPad's call waits on an optional C string; LoadLibraryA(name)
 // loads one (TinyRetroPad's "Msftedit", for RICHEDIT50W), each null on failure.
 module windows/libloaderapi {
+    use windows/errhandlingapi
     use llvm
     use windows/winnt
     use windows/basetsd
@@ -32,20 +33,23 @@ module windows/libloaderapi {
         host expr call EnumResourceLanguagesExW(m, kind, name, f, ctx(f), flags, language) stdcall lib "kernel32"
     }
     fn named(a) { if a < 65536 { "#" ++ decimal(a) } else { stringapiset.read_at(llvm.pointer_of(a)) } }
+    // a file that has none of what is asked for is an error to Windows, ERROR_RESOURCE_DATA_NOT_FOUND 1812 to ERROR_RESOURCE_LANG_NOT_FOUND 1815, and here it is a list of nothing: `(0, z)`. Another error is told, `(bad, r)`;
+    // of what is no module at all Windows says 1812 too (26300), and that is not told apart.
+    fn unlisted(ok) { x = errhandlingapi.why(ok); if x >= 1812 && x <= 1815 { 0 } else { x } }
     pub fn resource_types(m, z, step) {
         var acc := z
-        ignore(EnumResourceTypesExW(m, fn(h, t) { ignore(h); acc := step(acc, named(t)); 1 }, 0, 0))
-        acc
+        ok = EnumResourceTypesExW(m, fn(h, t) { ignore(h); acc := step(acc, named(t)); 1 }, 0, 0)
+        (unlisted(ok), acc)
     }
     pub fn resource_names(m, kind, z, step) {
         var acc := z
-        ignore(EnumResourceNamesExW(m, kind, fn(h, t, n) { ignore(h); ignore(t); acc := step(acc, named(n)); 1 }, 0, 0))
-        acc
+        ok = EnumResourceNamesExW(m, kind, fn(h, t, n) { ignore(h); ignore(t); acc := step(acc, named(n)); 1 }, 0, 0)
+        (unlisted(ok), acc)
     }
     pub fn resource_languages(m, kind, name, z, step) {
         var acc := z
-        ignore(EnumResourceLanguagesExW(m, kind, name, fn(h, t, n, l) { ignore(h); ignore(t); ignore(n); acc := step(acc, l); 1 }, 0, 0))
-        acc
+        ok = EnumResourceLanguagesExW(m, kind, name, fn(h, t, n, l) { ignore(h); ignore(t); ignore(n); acc := step(acc, l); 1 }, 0, 0)
+        (unlisted(ok), acc)
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it

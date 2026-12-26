@@ -32,10 +32,10 @@ export fn main() {
             if m == 8 { ignore(print.print_str("read: " ++ stringapiset.narrow(line, 8))) } else { told("read", m) }
             box = alloc(array { cell(k) : k ∈ 0..47 })
             var where_ := record { Left : 2, Top : 1, Right : 5, Bottom : 3 }
-            told("a box written", consoleapi2.WriteConsoleOutputA(h, box, at(4, 3), at(0, 0), where_))
+            told("a box written", consoleapi2.WriteConsoleOutputW(h, box, at(4, 3), at(0, 0), where_))
             var back := array { 0 : _ ∈ 0..47 }
             var from := record { Left : 2, Top : 1, Right : 5, Bottom : 3 }
-            told("a box read", consoleapi2.ReadConsoleOutputA(h, back, at(4, 3), at(0, 0), from))
+            told("a box read", consoleapi2.ReadConsoleOutputW(h, back, at(4, 3), at(0, 0), from))
             told("its letters", loop k = 0, s = 0 { k >= 12 -> s; else -> again(k + 1, s + back[4 * k]) })
             told("its colors", loop k = 0, s = 0 { k >= 12 -> s; else -> again(k + 1, s + back[4 * k + 2]) })
             ignore(handleapi.CloseHandle(h))

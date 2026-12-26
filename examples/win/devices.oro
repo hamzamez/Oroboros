@@ -3,6 +3,7 @@
 use win/print
 use llvm/str
 use windows/cfgmgr32
+use windows/errhandlingapi
 use windows/setupapi
 
 problem = 1024 // DN_HAS_PROBLEM, cfg.h's
@@ -23,11 +24,11 @@ export fn main() {
         'some(found) -> {
             var names := array { "" : k ∈ 0..255 }
             var many := array { 0 : k ∈ 0..255 }
-            (all, bad, classes) = loop i = 0, bad = 0, classes = 0 {
-                i >= 65536 -> (i, bad, classes)
+            (all, bad, classes, end) = loop i = 0, bad = 0, classes = 0 {
+                i >= 65536 -> (i, bad, classes, 0)
                 else -> {
                     (d, ok) = setupapi.SetupDiEnumDeviceInfo(found, i)
-                    if ok == 0 { (i, bad, classes) } else {
+                    if ok == 0 { (i, bad, classes, errhandlingapi.ended(259)) } else { // ERROR_NO_MORE_ITEMS
                         name = said(found, d, setupapi.SPDRP_CLASS)
                         (status, which, r) = cfgmgr32.CM_Get_DevNode_Status(d.DevInst, 0)
                         b = if r == cfgmgr32.CR_SUCCESS && (status & problem) != 0 { bad + 1 } else { bad }
@@ -46,6 +47,7 @@ export fn main() {
             ignore(setupapi.SetupDiDestroyDeviceInfoList(found))
             loop j = 0 { j >= classes || j >= 256 -> (); else -> { ignore(print.print_str(decimal(many[j]) ++ " " ++ names[j])); again(j + 1) } }
             ignore(print.print_str(decimal(all) ++ " devices, " ++ decimal(bad) ++ " with a problem"))
+            if end != 0 { ignore(print.print_str("and more, that Windows does not list: error " ++ decimal(end))) }
         }
     }
 }

@@ -25,17 +25,17 @@ module windows/wincrypt {
         }
     }
 
-    // THE CERTIFICATE STORES there are at a place, CERT_SYSTEM_STORE_CURRENT_USER or another with no computer named: step(acc, name), from z.
+    // THE CERTIFICATE STORES there are at a place, CERT_SYSTEM_STORE_CURRENT_USER or another with no computer named: step(acc, name), from z, and `(bad, r)`, bad 0 or Windows' error where there is no such place.
     // typedef BOOL (WINAPI *PFN_CERT_ENUM_SYSTEM_STORE)(const void *pvSystemStore, DWORD dwFlags, PCERT_SYSTEM_STORE_INFO, void *pvReserved, void *pvArg): the first is a text, unless CERT_SYSTEM_STORE_RELOCATE_FLAG was asked for
     set EACH_STORE = fn(name ∈ winnt.HostWide, flags ∈ minwindef.DWORD, info ∈ ptr, reserved ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
     repr EACH_STORE c(name, flags, info, reserved, ctx) stdcall
     fn CertEnumSystemStore(flags ∈ minwindef.DWORD, f ∈ EACH_STORE) (r ∈ minwindef.BOOL) where flags < 2^31 ensure f' ↦ _ { host expr call CertEnumSystemStore(flags, NULL, ctx(f), f) stdcall lib "crypt32" }
     pub fn stores(place, z, step) {
         var acc := z
-        ignore(CertEnumSystemStore(place, fn(name, flags, info, reserved) { ignore(flags); ignore(info); ignore(reserved); acc := step(acc, stringapiset.read(name)); 1 }))
-        acc
+        ok = CertEnumSystemStore(place, fn(name, flags, info, reserved) { ignore(flags); ignore(info); ignore(reserved); acc := step(acc, stringapiset.read(name)); 1 })
+        (errhandlingapi.why(ok), acc)
     }
-    // THE OBJECT IDENTIFIERS WINDOWS KNOWS, of a group or of every one, 0: step(acc, oid, name, group). typedef BOOL (WINAPI *PFN_CRYPT_ENUM_OID_INFO)(PCCRYPT_OID_INFO pInfo, void *pvArg); a CRYPT_OID_INFO holds
+    // THE OBJECT IDENTIFIERS WINDOWS KNOWS, of a group or of every one, 0: step(acc, oid, name, group), and the fold alone: its page has it answer FALSE only where a step stopped it, and none does. typedef BOOL (WINAPI *PFN_CRYPT_ENUM_OID_INFO)(PCCRYPT_OID_INFO pInfo, void *pvArg); a CRYPT_OID_INFO holds
     // the addresses of the identifier and of the name, and its group.
     set CRYPT_OID_INFO = record { cbSize ∈ minwindef.DWORD, pszOID ∈ basetsd.ULONG_PTR, pwszName ∈ basetsd.ULONG_PTR, dwGroupId ∈ minwindef.DWORD, dwValue ∈ minwindef.DWORD, ExtraInfo ∈ CRYPT_INTEGER_BLOB }
     repr CRYPT_OID_INFO c(cbSize, pszOID, pwszName, dwGroupId, dwValue, ExtraInfo)

@@ -3,6 +3,23 @@
 // What is said of a device, its class, its name, its maker, is a property, asked by SetupDiGetDeviceRegistryPropertyA: bytes, with their kind and how many there are, a text with its zero.
 // An .inf file is opened by SetupOpenInfFileA, read a line and a field at a time, and closed by SetupCloseInfFile. Lists, queues and files are handles, each with its own function that gives it back, and an open that fails is 'none, the header's INVALID_HANDLE_VALUE.
 // A function whose name says install, set, create, remove, commit or register changes the machine.
+module windows/setupapi {
+    use windows/errhandlingapi
+    // THE DEVICES OF A LIST, in its order, and the interfaces of a kind it has: step(acc, d), from z, and `(bad, r)` = 0 and the fold where every one was given, else Windows' error and the fold of those before it. Their pages: called until there are no more,
+    // "GetLastError returns ERROR_NO_MORE_ITEMS", 259.
+    pub fn devices(found, z, step) {
+        loop i = 0, acc = z {
+            i >= 2^32 - 1 -> (31, acc)
+            else -> { (d, ok) = SetupDiEnumDeviceInfo(found, i); if ok == 0 { (errhandlingapi.ended(259), acc) } else { again(i + 1, step(acc, d)) } }
+        }
+    }
+    pub fn interfaces(found, kind, z, step) {
+        loop i = 0, acc = z {
+            i >= 2^32 - 1 -> (31, acc)
+            else -> { (d, ok) = SetupDiEnumDeviceInterfaces(found, 'none, kind, i); if ok == 0 { (errhandlingapi.ended(259), acc) } else { again(i + 1, step(acc, d)) } }
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/setupapi {
     use windows/basetsd

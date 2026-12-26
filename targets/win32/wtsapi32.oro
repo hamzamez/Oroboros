@@ -3,13 +3,14 @@
 // WTSOpenServerA fails by a handle that is not valid, which its page does not name: only the next call tells. WTSWaitSystemEvent waits, and says which events came.
 // The processes, the servers and the listeners it lists are blocks of its own that WTSFreeMemory takes, and are not here.
 module windows/wtsapi32 {
+    use windows/errhandlingapi
     use llvm
     use windows/basetsd
     use windows/minwindef
     use windows/stringapiset
 
-    // THE SESSIONS OF THIS MACHINE, and what Windows says of each. The table and the text are blocks Windows makes and WTSFreeMemory frees, copied out here: `sessions` is a fold, step(acc, id, name, state) from z, state one
-    // of WTSActive, WTSConnected, …, and answers whether it could; `said` is what a session's text of a kind is, WTSUserName, WTSDomainName, WTSClientName, WTSWinStationName, …, or "" where there is none.
+    // THE SESSIONS OF THIS MACHINE, and what Windows says of each. The table and the text are blocks Windows makes and WTSFreeMemory frees, copied out here: `sessions` is a fold, step(acc, id, name, state) from z, and `(bad, r)`, bad 0 or Windows' error, state one
+    // of WTSActive, WTSConnected, …; `said` is what a session's text of a kind is, WTSUserName, WTSDomainName, WTSClientName, WTSWinStationName, …, or "" where there is none.
     // A kind that is no text, WTSConnectState or WTSClientProtocolType, is not asked for so.
     fn WTSEnumerateSessionsA(reserved ∈ minwindef.DWORD, version ∈ minwindef.DWORD) (rows ∈ basetsd.ULONG_PTR, n ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WTSEnumerateSessionsA(NULL, reserved, version, &rows, &n) stdcall lib "wtsapi32" }
     fn WTSQuerySessionInformationA(session ∈ minwindef.DWORD, kind ∈ minwindef.INT) (text ∈ basetsd.ULONG_PTR, n ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WTSQuerySessionInformationA(NULL, session, kind, &text, &n) stdcall lib "wtsapi32" }
@@ -19,14 +20,14 @@ module windows/wtsapi32 {
     fn session_at(p ∈ ptr) (e ∈ WTS_SESSION_INFOA) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
     pub fn sessions(z, step) {
         (rows, n, ok) = WTSEnumerateSessionsA(0, 1)
-        if ok == 0 || rows == 0 { (false, z) } else {
+        if ok == 0 || rows == 0 { (errhandlingapi.why(ok), z) } else {
             p = llvm.pointer_of(rows)
             r = loop i = 0, acc = z {
                 i >= n -> acc
                 else -> { e = session_at(llvm.offset(p, i * 3 * basetsd.POINTER_BYTES)); again(i + 1, step(acc, e.SessionId, if e.pWinStationName == 0 { "" } else { stringapiset.bytes_at(llvm.pointer_of(e.pWinStationName)) }, e.State)) }
             }
             WTSFreeMemory(p)
-            (true, r)
+            (0, r)
         }
     }
     pub fn said(session ∈ minwindef.DWORD, kind ∈ minwindef.INT) (String) where kind == 0 || kind == 1 || kind == 2 || kind == 3 || kind == 5 || kind == 6 || kind == 7 || kind == 10 || kind == 11 {

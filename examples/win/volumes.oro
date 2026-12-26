@@ -1,9 +1,8 @@
 // The volumes of this machine by their own names, a volume that no letter stands for among them, each with its file system where it has one.
-// A search of volumes is closed by its own function and by no other, so its handle is of its own kind.
+// Where Windows cannot tell them all, that is said.
 use win/print
 use llvm/str
 use windows/fileapi
-use windows/winbase
 
 fn text(t) (String) {
     n = loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) }
@@ -20,11 +19,6 @@ fn describe(name ∈ String) {
 }
 
 export fn main() {
-    var name := array { 0 : _ ∈ 0..260 }
-    expect 'some(h) = winbase.FindFirstVolumeA(name) else "no volume"
-    loop more = 1 {
-        more == 0 -> ()
-        else -> { describe(text(name)); again(winbase.FindNextVolumeA(h, name)) }
-    }
-    ignore(fileapi.FindVolumeClose(h))
+    (bad, _) = fileapi.volumes(0, fn(k, name) { describe(name); k })
+    if bad != 0 { ignore(print.print_str("not all: error " ++ decimal(bad))) }
 }

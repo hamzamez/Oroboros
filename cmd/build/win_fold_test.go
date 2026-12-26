@@ -53,11 +53,11 @@ func advances(t *testing.T, file string) func(rune) int {
 	}
 }
 
-// LINES FOLDED BY WINDOWS' MEASURE (examples/win/fold.oro) ARE THE FONT FILE'S: a text's extent at 2048 a font's height is the sum of its characters' advances, and the lines are the greedy ones.
+// LINES FOLDED BY WINDOWS' MEASURE (examples/win/fold.oro) ARE THE FONT FILE'S: a text's extent at 2048 a font's height is the sum of its characters' advances, and the lines are the greedy ones. The texts that are not ASCII are what gdi32's UTF-16 forms are for: its other forms measured é as two characters.
 func TestLinesFoldedAreTheFontFilesWidths(t *testing.T) {
 	texts := []string{
 		"The quick brown fox jumps over the lazy dog, and the cafe's kind owner says nothing of it: 1234567890 times (at least).",
-		"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW iiii", "one", "a  b", "", "café"}
+		"WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW iiii", "one", "a  b", "", "café", "Ωμέγα και άλφα", "Съешь ещё этих мягких французских булок, да выпей чаю."}
 	fonts := filepath.Join(os.Getenv("SystemRoot"), "Fonts")
 	for _, target := range []string{"windows", "windows32"} {
 		fold := guiRun(t, "fold", target)
@@ -72,10 +72,6 @@ func TestLinesFoldedAreTheFontFilesWidths(t *testing.T) {
 			for _, wide := range []int{12000, 30000, 1000000} {
 				want := ""
 				for _, s := range texts {
-					if s == "café" { // GDI reads it in the system's code page, so the program does not ask
-						want += "not measured: café\n"
-						continue
-					}
 					for s != "" {
 						room, w := len(s), 0
 						for i, c := range s {

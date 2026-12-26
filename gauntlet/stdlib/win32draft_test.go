@@ -182,6 +182,10 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"lmshare", "NetShareEnum_null_1", "held.rows(bufptr, r == 0 || r == 234, false, entriesread, 3 * basetsd.POINTER_BYTES", "false, totalentries, 3 *", "", "_When_(level == 1, _Outptr_result_bytebuffer_(*entriesread", "_When_(level == 1, _Outptr_result_bytebuffer_(*totalentries"},
 		{"datetimeapi", "GetDateFormatEx_lpDate", "cchDate, NULL)", "pub fn", "datetimeapi.GetDateFormatEx", "", ""},
 		{"urlmon", "FindMimeFromData", "pBuffer ∈ Array(0..255) inout", "pub fn", "urlmon.FindMimeFromData is", "", ""},
+		{"fileapi", "CreateFile2", "niche -1", "niche NULL", "fileapi.CreateFile2 niche", "", ""}, // -1 was a file
+		{"namedpipeapi", "CreateNamedPipeW", "niche -1", "niche NULL", "namedpipeapi.CreateNamedPipeW niche", "", ""},
+		{"wingdi", "ExtTextOutA", "options / 8192 % 2 == 0", "pub fn", "wingdi.ExtTextOutA where", "", ""}, // pairs, of which SAL counts half
+		{"consoleapi3", "GetConsoleAliasesW", "len(AliasBuffer) <= 2^32-1", "2 * AliasBufferLength <= len(AliasBuffer)", "consoleapi3.GetConsoleAliasesW is", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })

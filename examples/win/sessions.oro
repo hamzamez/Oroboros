@@ -17,11 +17,11 @@ fn state(s) {
 fn named(s) { if s == "" { "-" } else { s } }
 
 export fn main() {
-    (ok, n) = wtsapi32.sessions(0, fn(k, id, name, s) {
+    (bad, n) = wtsapi32.sessions(0, fn(k, id, name, s) {
         user = wtsapi32.said(id, wtsapi32.WTSUserName)
         domain = wtsapi32.said(id, wtsapi32.WTSDomainName)
         ignore(print.print_str(decimal(id) ++ " " ++ named(name) ++ " " ++ state(s) ++ " " ++ (if user == "" { "-" } else { domain ++ "\\" ++ user })))
         if k < 2^31 { k + 1 } else { k }
     })
-    if !ok { ignore(print.print_str("sessions: not told")); processthreadsapi.ExitProcess(1) } else { ignore(print.print_str(decimal(n) ++ if n == 1 { " session" } else { " sessions" })) }
+    if bad != 0 { ignore(print.print_str("sessions: not told, error " ++ decimal(bad))); processthreadsapi.ExitProcess(1) } else { ignore(print.print_str(decimal(n) ++ if n == 1 { " session" } else { " sessions" })) }
 }

@@ -7,7 +7,10 @@ use windows/wincrypt
 
 export fn main() {
     a = os.Args()
-    if len(a) < 2 { ignore(wincrypt.stores(wincrypt.CERT_SYSTEM_STORE_CURRENT_USER, 0, fn(k, s) { ignore(print.print_str(s)); k })) }
+    if len(a) < 2 {
+        (bad, _) = wincrypt.stores(wincrypt.CERT_SYSTEM_STORE_CURRENT_USER, 0, fn(k, s) { ignore(print.print_str(s)); k })
+        if bad != 0 { ignore(print.print_str("the stores are not told: error " ++ decimal(bad))) }
+    }
     loop i = 1 {
         i >= len(a) -> ()
         else -> {

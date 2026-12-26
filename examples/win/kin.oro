@@ -2,7 +2,7 @@
 //
 //   oro run examples/win/kin.oro 4
 //
-// The names are read in UTF-16 (Process32FirstW), and parent.oro reads them in the program's own code page. A process that has ended leaves its number in what it started, and Windows may give the number to another: so one of
+// The names are read in UTF-16 (tlhelp32.processes), and parent.oro reads them in the program's own code page. A process that has ended leaves its number in what it started, and Windows may give the number to another: so one of
 // these may be no child of it at all, which only the times of both would tell.
 use llvm/str
 use os
@@ -28,17 +28,14 @@ fn next(p, after ∈ -1..2^32-1) {
     case tlhelp32.CreateToolhelp32Snapshot(tlhelp32.TH32CS_SNAPPROCESS, 0) {
         'none -> 'none
         'some(shot) -> {
-            (first, any) = tlhelp32.Process32FirstW(shot)
-            r = loop e = first, more = any, least = 2^32, name = "" {
-                more == 0 -> if least < 2^32 { 'some((least, name)) } else { 'none }
-                else -> {
-                    (f, m) = tlhelp32.Process32NextW(shot)
-                    if e.th32ParentProcessID == p && e.th32ProcessID > after && e.th32ProcessID < least { again(f, m, e.th32ProcessID, stringapiset.narrow(e.szExeFile, stringapiset.units(e.szExeFile))) }
-                    else { again(f, m, least, name) }
-                }
-            }
+            (bad, found) = tlhelp32.processes(shot, (2^32, ""), fn(found, e) {
+                (least, _) = found
+                if e.th32ParentProcessID == p && e.th32ProcessID > after && e.th32ProcessID < least { (e.th32ProcessID, stringapiset.narrow(e.szExeFile, stringapiset.units(e.szExeFile))) } else { found }
+            })
             ignore(handleapi.CloseHandle(shot))
-            r
+            if bad != 0 { stop("not all are told, error " ++ decimal(bad)) }
+            (least, name) = found
+            if least < 2^32 { 'some((least, name)) } else { 'none }
         }
     }
 }

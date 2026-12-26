@@ -3,16 +3,17 @@
 // MapFileAndCheckSumA answers the checksum a file says it has and the one its bytes have, CHECKSUM_SUCCESS where it read it. None of these functions may run in two threads at a time.
 // Bind, rebase, split and touch change the file they are given.
 module windows/imagehlp {
+    use windows/errhandlingapi
     use windows/stringapiset
 
-    // THE MODULES A PROCESS HAS LOADED, its program among them: step(acc, path, address, bytes), from z. typedef BOOL (CALLBACK *PENUMLOADED_MODULES_CALLBACKW64)(PCWSTR ModuleName, DWORD64 ModuleBase, ULONG ModuleSize, PVOID UserContext)
+    // THE MODULES A PROCESS HAS LOADED, its program among them: step(acc, path, address, bytes), from z, and `(bad, r)`, bad 0 or Windows' error where it could not. typedef BOOL (CALLBACK *PENUMLOADED_MODULES_CALLBACKW64)(PCWSTR ModuleName, DWORD64 ModuleBase, ULONG ModuleSize, PVOID UserContext)
     set EACH_MODULE = fn(name ∈ winnt.HostWide, base ∈ basetsd.DWORD64, bytes ∈ minwindef.ULONG) (r ∈ minwindef.BOOL) ordered
     repr EACH_MODULE c(name, base, bytes, ctx) stdcall
     fn EnumerateLoadedModulesW64(process ∈ winnt.HANDLE, f ∈ EACH_MODULE) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumerateLoadedModulesW64(process, f, ctx(f)) stdcall lib "dbghelp" }
     pub fn modules(process, z, step) {
         var acc := z
-        ignore(EnumerateLoadedModulesW64(process, fn(name, base, bytes) { acc := step(acc, stringapiset.read(name), base, bytes); 1 }))
-        acc
+        ok = EnumerateLoadedModulesW64(process, fn(name, base, bytes) { acc := step(acc, stringapiset.read(name), base, bytes); 1 })
+        (errhandlingapi.why(ok), acc)
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it

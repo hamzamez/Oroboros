@@ -1,0 +1,9 @@
+use lent
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    k = lent.over(line)
+    lent.done(k)
+    io.print_int(lent.next(k))
+}

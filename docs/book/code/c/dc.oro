@@ -1,0 +1,13 @@
+use win/print
+use windows/winuser
+use windows/wingdi
+
+export fn main() {
+    case winuser.GetDC('none) {                    // the screen's device context
+        'some(d) -> {
+            print.print_int(if wingdi.GetDeviceCaps(d, 12) > 0 { 1 } else { 0 })   // BITSPIXEL
+            ignore(winuser.ReleaseDC('none, d))
+        }
+        'none -> ()
+    }
+}

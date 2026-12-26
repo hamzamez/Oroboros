@@ -1,0 +1,13 @@
+use lent
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70                       // F
+    k = lent.over(line)
+    io.print_int(lent.next(k))
+    io.print_int(line[1])               // reading is allowed: nobody writes
+    lent.done(k)
+    line[1] := 73                       // I: the reader is let go, and the line is the program's
+    io.print_int(line[1])
+}

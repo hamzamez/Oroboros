@@ -1,0 +1,14 @@
+use win/print
+use windows/winuser
+use windows/wingdi
+
+export fn main() {
+    case winuser.GetDC('none) {
+        'some(d) -> {
+            if wingdi.GetDeviceCaps(d, 12) < 8 { abandon("too few colours") }
+            ignore(winuser.ReleaseDC('none, d))
+            ignore(print.print_int(1))
+        }
+        'none -> ()
+    }
+}

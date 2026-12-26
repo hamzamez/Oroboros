@@ -406,10 +406,6 @@ export fn main() { io.print_int(once.left(strings.NewReader("tea"))) }
 3
 ```
 
-(The two examples are in folders of their own, `alias` and `named`, and not beside this
-chapter's other programs. A fragment that is refused is refused for every program in the
-folder above it, whether the program names it or not.)
-
 ---
 
 ## 23.4 One name, several hosts

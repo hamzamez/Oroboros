@@ -1,0 +1,13 @@
+use lent
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70                       // F
+    k = lent.over(line)
+    line[1] := 73                       // I, while the reader has the line
+    io.print_int(lent.next(k))
+    io.print_int(lent.next(k))
+    lent.done(k)
+    io.print_int(line[1])
+}

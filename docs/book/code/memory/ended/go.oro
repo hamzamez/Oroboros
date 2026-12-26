@@ -1,0 +1,13 @@
+provides go ended {
+    // Go's Reader: it copies nothing, and reads the table it was made over
+    pub set Reader = host "*bytes.Reader"
+
+    // a reader over b. The answer holds b: Go reads b's own memory until the reader is let go
+    pub fn over(b ∈ Array(0..255)) (k ∈ Reader) ensure k ↦ b && b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
+
+    // the next byte, or 0 where none is left
+    pub fn next(k ∈ Reader) (0..255) ensure k' ↦ _ { host expr "func() int { c, _ := ${k}.ReadByte(); return int(c) }()" }
+
+    // let the reader go. `implicit`: a program need not write this call, the compiler does
+    pub fn done(k ∈ Reader) () implicit where k ↦ _ { host stmt "${k}.Reset(nil)" }
+}

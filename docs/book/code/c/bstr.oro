@@ -1,0 +1,15 @@
+use win/print
+use windows/bstr
+
+export fn main() {
+    case bstr.of(array { 104, 0, 105, 0 }) {           // "hi" in UTF-16: two bytes a unit, the low one first
+        'some(t) -> {
+            n = bstr.size(t)
+            ignore(print.print_int(n))
+            var units := array { 0 : _ ∈ 0..3 }
+            if n >= 4 { bstr.copy(t, units) }
+            ignore(print.print_int(units[2]))
+        }
+        'none -> ()
+    }
+}

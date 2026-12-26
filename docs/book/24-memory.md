@@ -211,6 +211,63 @@ export fn main() {
 Or, if you do want the whole table as it was, say so with `alloc`, and the copy is in your
 program where a reader can see what it costs.
 
+### A buffer put in a table
+
+The same question comes back wearing other clothes when a table holds tables. A program keeps
+its pages in a table, puts the line it is working on in the first of them, and goes on writing
+the line:
+
+<!-- file docs/book/code/memory/no-put.oro -->
+```oro
+use io
+
+export fn main() {
+    var pages := array { array { 0 } : _ ∈ 0..1 }
+    var line := array { 5, 5 }
+    pages[0] := line
+    line[0] := 7
+    kept = pages[0]
+    io.print_int(if len(kept) > 0 { kept[0] } else { 0 })
+    io.print_int(line[0])
+}
+```
+
+What is in `pages[0]`? In most languages the answer is 7. The table holds the line itself and
+not its contents, so a write to one is seen through the other, and a whole family of mistakes
+lives there: the list of rows that turns out to be one row many times, the saved state that
+changes after it was saved. Here a table holds *values*, so `pages[0]` is the line as it was
+when it was put there, which is 5. To make that true the compiler would again have to copy
+behind your back, and again it will not:
+
+<!-- gen go docs/book/code/memory/no-put.oro -->
+```
+oro: main, line 7: a table was put in another before this store into it, and the other is read after: what it holds would change with the store. Put a copy in it, `alloc(…)` of the table (ADR 0205, P3)
+```
+
+Line 7 is the store, and that is where the choice is. Either the line is finished before it is
+put away, and then no store comes after. Or it is not, and the table gets a copy:
+
+<!-- file docs/book/code/memory/put.oro -->
+```oro
+use io
+
+export fn main() {
+    var pages := array { array { 0 } : _ ∈ 0..1 }
+    var line := array { 5, 5 }
+    pages[0] := alloc(line)
+    line[0] := 7
+    kept = pages[0]
+    io.print_int(if len(kept) > 0 { kept[0] } else { 0 })
+    io.print_int(line[0])
+}
+```
+
+<!-- run go docs/book/code/memory/put.oro -->
+```
+5
+7
+```
+
 **Some history.** The idea that a value which may be written should have exactly one name is
 older than any language that enforced it. Philip Wadler's paper of 1990 has the best title in the
 subject, "Linear types can change the world!". Its point was that if the type system counts the
@@ -1011,6 +1068,143 @@ call that takes it.
 Chapter 25 has the same thing for C: a struct whose address Windows keeps is taken by the call,
 `where fr ↦ _`, and it must be a `var` that lives as long as the program does.
 
+### An answer that holds what it was given
+
+Handing on is final, and often it is more than the host needs. Many of a host's objects keep a
+table only *for a while*: a reader over some bytes, a sound that is being played, a request
+whose body is being sent. While the object lives the host reads the table. When the object is
+let go, the table is nobody's but the program's again.
+
+Go's `bytes.NewReader` is one of these. It copies nothing: the reader reads the very slice it
+was made over. A declaration can say exactly that, with a name on the right of the arrow:
+
+<!-- file docs/book/code/memory/lent/go.oro -->
+```oro
+provides go lent {
+    // Go's Reader: it copies nothing, and reads the table it was made over
+    pub set Reader = host "*bytes.Reader"
+
+    // a reader over b. The answer holds b: Go reads b's own memory until the reader is let go
+    pub fn over(b ∈ Array(0..255)) (k ∈ Reader) ensure k ↦ b && b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
+
+    // the next byte, or 0 where none is left
+    pub fn next(k ∈ Reader) (0..255) ensure k' ↦ _ { host expr "func() int { c, _ := ${k}.ReadByte(); return int(c) }()" }
+
+    // let the reader go: after it, the reader reads nothing, and the table is the program's again
+    pub fn done(k ∈ Reader) () where k ↦ _ { host stmt "${k}.Reset(nil)" }
+}
+```
+
+`ensure k ↦ b` reads: *the answer k holds b*. Until now the right of `↦` was always `_`,
+"whatever is in it". A name there says whose memory the new object reads. `b' == b` says the
+host does not write it. And `done` is the call that takes the reader, `where k ↦ _`, as §24.7
+will read it.
+
+So between `over` and `done` two parties have the line, the program and Go, and both only
+read. A write by either would be seen by the other at a moment nobody chose:
+
+<!-- file docs/book/code/memory/no-while.oro -->
+```oro
+use lent
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70                       // F
+    k = lent.over(line)
+    line[1] := 73                       // I, while the reader has the line
+    io.print_int(lent.next(k))
+    io.print_int(lent.next(k))
+    lent.done(k)
+    io.print_int(line[1])
+}
+```
+
+<!-- gen go docs/book/code/memory/no-while.oro -->
+```
+oro: main: what lent.over gives holds the table it was given, `ensure k ↦ b`, and the table is written before lent.done ends that: the host reads it until then. Write it after, or give the call a copy (ADR 0292)
+```
+
+Would the second `next` have answered 105, the `i` that was there when the reader was made, or
+73, the `I` written since? In Go it is 73, and in a language that copied at `over` it would be
+105. The refusal means the question never has to be asked. Write after:
+
+<!-- file docs/book/code/memory/after.oro -->
+```oro
+use lent
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70                       // F
+    k = lent.over(line)
+    io.print_int(lent.next(k))
+    io.print_int(line[1])               // reading is allowed: nobody writes
+    lent.done(k)
+    line[1] := 73                       // I: the reader is let go, and the line is the program's
+    io.print_int(line[1])
+}
+```
+
+<!-- run go docs/book/code/memory/after.oro -->
+```
+70
+105
+73
+```
+
+No copy was made anywhere, and the line was never lost to the program, which is what handing
+on would have cost. The price is that the reader must be let go, once, on every path, and not
+used after. Forget it:
+
+<!-- file docs/book/code/memory/no-forgot.oro -->
+```oro
+use lent
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    k = lent.over(line)
+    io.print_int(lent.next(k))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-forgot.oro -->
+```
+oro: main: what lent.over gives is not given up on every path: lent.done takes it, `where p ↦ _` (ADR 0261)
+```
+
+Or use it after it is gone:
+
+<!-- file docs/book/code/memory/no-twice-done.oro -->
+```oro
+use lent
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    k = lent.over(line)
+    lent.done(k)
+    io.print_int(lent.next(k))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-twice-done.oro -->
+```
+oro: main: what lent.over gives is read after lent.done, which takes it, `where p ↦ _`: it is read before that call, and given up once (ADR 0261)
+```
+
+On Go, forgetting `done` would cost nothing, since the collector takes the reader in the end.
+The rule is the same on every target because on Windows it matters: there the compiler gives
+the table's memory back (§24.8), and with this claim it knows not to do it before the object
+that reads it has ended. Without it, a sound would be played out of memory that was already
+given back. Windows' own functions
+for playing a sound are declared this way, in `windows/wave`.
+
+A function of yours that answers such an object says the same in its own header, `ensure
+k ↦ line`, naming the parameter that is held. One that says only `k ↦ _` is refused: it would
+tell its caller that the answer holds nothing.
+
 ---
 
 ## 24.7 Reading `↦`
@@ -1034,6 +1228,7 @@ who gives and who gets:
 | `x' == x`, x a parameter | x after the call is x before it: the host did not write it | the host may have written it, so only a buffer may be given |
 | `x' ↦ _`, x a parameter | the call gives x's memory back: the host kept no part of it | the host may have kept it, so a buffer given is handed on |
 | `where x ↦ _`, x a parameter | the call *takes* x's memory, and it is not yours after | nothing is taken |
+| `k ↦ x`, k the result, x a parameter | the answer holds x: the host reads x until a call takes k, and you may read it and not write it | a buffer given is handed on, for good |
 
 The third row is said of a function too. `strings.Map`'s `ensure mapping' ↦ _` says that Go has let go
 of the function it was given when the call ends, and a declaration without it may keep the function
@@ -1048,7 +1243,8 @@ pay for a copy, so that every program may use it without thinking. §24.6's `ove
 choice for the same function, no copy and a buffer that is gone. Both are true of what they call.
 The third declaration, `NewReader`, says the reader does not write the table, and does not say
 the reader is new or that the table is given back, because a `Reader` goes on reading `b`'s
-memory for as long as it lives.
+memory for as long as it lives. So a buffer given to it is handed on. §24.6's `lent.over` is the
+same Go function with the fifth row added, and a `done` to end it: the buffer comes back.
 
 ### A declaration is believed
 
@@ -1358,6 +1554,90 @@ formed a stack: when the part of the program that made a region ends, the whole 
 once. It was sound and it needed no collector. What it showed too is how much the compiler must
 know about who can still reach a value, which is why this chapter came before this section.
 
+### A host's object, ended for you
+
+§24.6's reader had to be let go by a call the program wrote, and a program that forgot was
+refused. That is safe, and it is a chore: the compiler knew where the call was missing, so it
+knew where the call belongs. One word in the declaration hands it the chore:
+
+<!-- part docs/book/code/memory/ended/go.oro -->
+```oro
+    // let the reader go. `implicit`: a program need not write this call, the compiler does
+    pub fn done(k ∈ Reader) () implicit where k ↦ _ { host stmt "${k}.Reset(nil)" }
+```
+
+The module is §24.6's with that word added and nothing else changed. Now the program that
+never mentions `done` is accepted:
+
+<!-- file docs/book/code/memory/last-use.oro -->
+```oro
+use ended
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70                       // F
+    k = ended.over(line)
+    io.print_int(ended.next(k))
+    io.print_int(ended.next(k))
+    line[1] := 73                       // I: the reader was used for the last time a line ago
+    io.print_int(line[1])
+}
+```
+
+<!-- run go docs/book/code/memory/last-use.oro -->
+```
+70
+105
+73
+```
+
+And the call is in the Go, where the reader was used for the last time:
+
+<!-- gen go docs/book/code/memory/last-use.oro -->
+```go
+    v23 := int(func() int { c, _ := v18.ReadByte(); return int(c) }())
+    v18.Reset(nil)
+```
+
+*After its last use*, and not at the end of `main`. That is why the store two lines later is
+allowed: by then the reader is gone and the line is the program's. C++ has ended objects for
+its programmers since the 1980s, at the end of the block that made them, and Rust does the
+same. The end of a block is easy to find and is often later than needed. Here the place is the
+earliest one that is right.
+
+Nothing else about the object changed. It is still held, so a store while it lives is still
+refused, and the compiler's call counts as the end:
+
+<!-- file docs/book/code/memory/no-between.oro -->
+```oro
+use ended
+use io
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70                       // F
+    k = ended.over(line)
+    io.print_int(ended.next(k))
+    line[1] := 73                       // I, and the reader is used once more below
+    io.print_int(ended.next(k))
+    io.print_int(line[1])
+}
+```
+
+<!-- gen go docs/book/code/memory/no-between.oro -->
+```
+oro: main: what ended.over gives holds the table it was given, `ensure k ↦ b`, and the table is written before ended.done ends that: the host reads it until then. Write it after, or give the call a copy (ADR 0292)
+```
+
+A program may still write `ended.done(k)` itself, to end the reader earlier than its last
+mention would. Then that call is the end, and a use after it is refused as before.
+
+`implicit` is the word of whoever declares the host, and only the module that owns a kind may
+say how it ends. A value of such a kind may not be put in a table, where the compiler could not
+follow each element. §25.9 has the kind it was built for, a text that Windows makes and a
+program must free.
+
 ---
 
 ## 24.9 The three questions, answered
@@ -1403,6 +1683,7 @@ declaration.
 - **A buffer has one writer.** Lent to a call, it comes back. Two parts lent to one call must
   be apart.
 - **A buffer's old contents are not kept for you.** Keep the value you need, or `alloc` a copy.
+  A buffer put in a table and written after is the same case: put a copy.
 - **A host's answer is a window unless its declaration says `r ↦ _`**, whether the call that
   gave it is pure or not. A window ends at a call that can reach its owner. It may not leave the
   function, and may not be given to its owner.
@@ -1413,6 +1694,8 @@ declaration.
 - **A function the host keeps may run at any call that is not `pure`**, and what it writes ends
   a window there.
 - **A buffer given to a host that does not say `x' ↦ _` is handed on**, and is not yours after.
+- **`ensure k ↦ x` says the answer holds x.** While k lives you read x and do not write it; k is
+  let go once, on every path; then x is yours again.
 - **On a host's declaration, `↦` is a promise you make for the host.** Left out, a correct
   program may be refused. Written falsely, a wrong program is accepted.
 - **On a function of your own, `↦` is proven from its body**, and a false one is refused where
@@ -1420,6 +1703,8 @@ declaration.
   object, a kept function or a process still has it.
 - **There is no `free`.** A host's collector gives memory back, or on windows the compiler does,
   at the last use, and only where it can show there is no other reader.
+- **`implicit` on a host's ending call** has the compiler write that call, after the object's
+  last use.
 
 ---
 
@@ -1457,9 +1742,13 @@ thing that changes ([states-2026-12-25](../../gauntlet/results/states-2026-12-25
 function runs at any later call, came the same way
 ([epochs-2026-12-25](../../gauntlet/results/epochs-2026-12-25.md),
 [oneowner-2026-12-25](../../gauntlet/results/oneowner-2026-12-25.md)): `no-entries.oro` was
-accepted before them, and three false claims of `x' ↦ _` were believed. One thing this chapter
-says is not yet true of every program, and is finding 383 in the [index](README.md): a buffer
-stored as an entry of a table of tables, and written after, is seen changed through the table.
+accepted before them, and three false claims of `x' ↦ _` were believed. §24.2's `no-put.oro`
+was a wrong answer until 2026-12-26, finding 383 in the [index](README.md): it printed 7 where
+it had put 5. What an answer holds, `k ↦ x`, is
+[ADR 0292](../decisions/0292-what-a-view-holds-is-said-and-a-pure-function-may-end-one.md),
+built in [views-2026-12-26](../../gauntlet/results/views-2026-12-26.md) with `implicit`; the
+reading of two parties who both only read is Bornat, Calcagno, O'Hearn and Parkinson's, and
+writing the ending call at the last use is Reinking, Xie, de Moura and Leijen's Perceus (2021).
 
 The sources of the chapter's history: J. McCarthy, "Recursive Functions of Symbolic Expressions
 and Their Computation by Machine, Part I", *Communications of the ACM* 3(4), 1960; R. M. Burstall,
@@ -1467,7 +1756,9 @@ and Their Computation by Machine, Part I", *Communications of the ACM* 3(4), 196
 Intelligence* 7, 1972; P. Wadler, "Linear Types can Change the World!", in *Programming Concepts
 and Methods*, North-Holland, 1990; M. Tofte and J.-P. Talpin, "Region-Based Memory Management",
 *Information and Computation*, 1997; J. C. Reynolds, "Separation Logic: A Logic for Shared Mutable
-Data Structures", *Proc. 17th IEEE Symposium on Logic in Computer Science*, 2002; Red Hat Bugzilla
+Data Structures", *Proc. 17th IEEE Symposium on Logic in Computer Science*, 2002; R. Bornat,
+C. Calcagno, P. O'Hearn and M. Parkinson, "Permission Accounting in Separation Logic", *POPL*,
+2005; Red Hat Bugzilla
 638477, "Strange sound on mp3 flash website", 2010, and Sourceware Bugzilla 12518, "memcpy acts
 randomly (and differently) with overlapping areas", 2011; M. Miller's talk at BlueHat IL,
 February 2019, and the Microsoft Security Response Center's "A proactive approach to more secure

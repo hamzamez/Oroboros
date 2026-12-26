@@ -205,7 +205,9 @@ func (c *checker) ir() result {
 // 4460: examples/processes/total.oro on windows, the length of a line read again where the line is given back, 1 or more by the test of it above (shares-2026-12-25).
 // 4477: examples/big/popcount.oro 15 on windows, its powers made by the program since a constant of more than 2^18 bits is no longer folded, and six programs whose text grows in place 2 each there, the lengths
 // `text-add` writes with `or` over a count (digits-2026-12-25, concat-2026-12-25).
-const mostOwed = 4477
+// 7940: 84 programs of the library's first modules (2026-12-26). examples/processes/tickets.oro brings 3241 of them, 27 processes in one function: the words a scheduler adds and multiplies to
+// find a place, each known to be in its word and by no statement of the text; the rest are parsers' and containers' places. What was proven of a value a process keeps is said since the same day (ir/schedule.go, believes), 275 fewer.
+const mostOwed = 7940
 
 func countEmittedN(outs []outcome) int {
 	n := 0

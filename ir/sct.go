@@ -242,8 +242,23 @@ func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region
 		}
 		return d
 	}
-	ask = func(cr *Region, i, j int) iv {
-		rec := lc.at[cr]
+	// WHAT IS KNOWN AT A BACK EDGE IS SET UP ONCE FOR IT, and every pair of variables is asked there: set up and undone for each pair, it was a third of the compile of a grammar's
+	// program, whose loops carry a dozen variables over a dozen edges (nextrepairs-2026-12-26). So the pairs are asked edge by edge, and what was set up is undone when another is come to.
+	var here *Region
+	var leave []func()
+	left := func() {
+		for k := len(leave) - 1; k >= 0; k-- {
+			leave[k]()
+		}
+		here, leave = nil, nil
+	}
+	defer left()
+	come := func(cr *Region) {
+		if here == cr {
+			return
+		}
+		left()
+		here = cr
 		if on != nil { // an argument's value is what its name is of, and so is every other use of it
 			was := map[V]fact{}
 			for q, v := range cr.Args {
@@ -261,22 +276,25 @@ func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region
 					x = y
 				}
 			}
-			defer func() {
+			leave = append(leave, func() {
 				for x, f := range was {
 					a.fs[x] = f
 				}
-			}()
+			})
 		}
-		pi := a.plThe(body.Params[i])
-		undo := a.atContinue(body.Params, rec[1])
-		base := func(x V) bool { return a.plThe(x) == pi }
+		leave = append(leave, a.atContinue(body.Params, lc.at[cr][1]))
 		a.stepAt = cr
-		defer func() { a.stepAt = nil }()
+		leave = append(leave, func() { a.stepAt = nil })
+	}
+	ask = func(cr *Region, i, j int) iv {
+		rec := lc.at[cr]
+		come(cr)
+		pi := a.plThe(body.Params[i])
+		base := func(x V) bool { return a.plThe(x) == pi }
 		d := a.deltaFrom(cr.Args[j], base, stepDepth)
 		if d == ivTop {
 			d = a.orderedAt(cr, cr.Args[j], base)
 		}
-		undo()
 		to := rec[0][j].v
 		if on != nil {
 			to = meetIV(to, on[j])
@@ -289,11 +307,16 @@ func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region
 	orient := make([]int, n)
 	wavers := make([]bool, n) // it rises across one back edge and falls across another
 	any := false
-	for j := range orient {
-		joined := ivBot
-		for _, cr := range taken {
-			joined = joinIV(joined, step(cr, j, j))
+	across := make([]iv, n)
+	for j := range across {
+		across[j] = ivBot
+	}
+	for _, cr := range taken {
+		for j := range across {
+			across[j] = joinIV(across[j], step(cr, j, j))
 		}
+	}
+	for j, joined := range across {
 		switch {
 		case !joined.bot && !joined.nlo && joined.lo.sign() >= 0 && (joined.phi || joined.hi.sign() > 0):
 			orient[j] = -1

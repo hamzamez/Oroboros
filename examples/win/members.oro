@@ -1,0 +1,33 @@
+// Who may do what on this machine: its groups, what each is for, and who is in each; or the members of the group an argument names.
+//
+//   oro run examples/win/members.oro
+//   oro run examples/win/members.oro Administrators
+use os
+use win/print
+use windows/lmaccess
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/winnt
+
+fn stop(why) { ignore(print.print_str("members: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn kind(k) { case { k == winnt.SidTypeUser -> "a user"; k == winnt.SidTypeGroup -> "a group"; k == winnt.SidTypeWellKnownGroup -> "everyone of a kind"; k == winnt.SidTypeDeletedAccount -> "an account that is gone"; else -> "kind " ++ decimal(k) } }
+
+fn of(group) {
+    if !nulfree(group) { () } else {
+        (bad, n) = lmaccess.members(stringapiset.wide(group), 0, fn(k, name, sort) { ignore(print.print_str("  " ++ name ++ ", " ++ kind(sort))); if k < 2^31 { k + 1 } else { k } })
+        if bad != 0 { ignore(print.print_str("  not told: error " ++ decimal(bad))) } else if n == 0 { ignore(print.print_str("  nobody")) }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) > 1 { of(a[1]) } else {
+        (bad, n) = lmaccess.groups(0, fn(k, name, comment) {
+            ignore(print.print_str(name ++ ": " ++ comment))
+            of(name)
+            if k < 2^31 { k + 1 } else { k }
+        })
+        if bad != 0 { stop("error " ++ decimal(bad)) } else { ignore(print.print_str(decimal(n) ++ if n == 1 { " group" } else { " groups" })) }
+    }
+}

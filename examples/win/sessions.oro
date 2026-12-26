@@ -1,0 +1,27 @@
+// Who is signed in to this machine, at its screen or from another: each session's number, its name, its state and its user.
+//
+//   oro run examples/win/sessions.oro
+//
+// Session 0 has no person: Windows' services are in it.
+use win/print
+use windows/processthreadsapi
+use windows/wtsapi32
+
+fn state(s) {
+    case {
+        s == wtsapi32.WTSActive -> "active"; s == wtsapi32.WTSConnected -> "connected"; s == wtsapi32.WTSConnectQuery -> "connecting"; s == wtsapi32.WTSShadow -> "watching another"; s == wtsapi32.WTSDisconnected -> "disconnected"
+        s == wtsapi32.WTSIdle -> "waiting for a person"; s == wtsapi32.WTSListen -> "listening"; s == wtsapi32.WTSReset -> "being reset"; s == wtsapi32.WTSDown -> "down"; else -> "starting"
+    }
+}
+
+fn named(s) { if s == "" { "-" } else { s } }
+
+export fn main() {
+    (ok, n) = wtsapi32.sessions(0, fn(k, id, name, s) {
+        user = wtsapi32.said(id, wtsapi32.WTSUserName)
+        domain = wtsapi32.said(id, wtsapi32.WTSDomainName)
+        ignore(print.print_str(decimal(id) ++ " " ++ named(name) ++ " " ++ state(s) ++ " " ++ (if user == "" { "-" } else { domain ++ "\\" ++ user })))
+        if k < 2^31 { k + 1 } else { k }
+    })
+    if !ok { ignore(print.print_str("sessions: not told")); processthreadsapi.ExitProcess(1) } else { ignore(print.print_str(decimal(n) ++ if n == 1 { " session" } else { " sessions" })) }
+}

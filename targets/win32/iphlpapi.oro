@@ -70,7 +70,6 @@ module windows/iphlpapi {
     pub fn GetOwnerModuleFromTcp6Entry(pTcpEntry ∈ tcpmib.MIB_TCP6ROW_OWNER_MODULE, Class ∈ iprtrmib.TCPIP_OWNER_MODULE_INFO_CLASS, pBuffer ∈ Array(0..255) inout, pdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where pdwSize <= len(pBuffer) { host expr call GetOwnerModuleFromTcp6Entry(&pTcpEntry, Class, pBuffer, &pdwSize) stdcall lib "iphlpapi" }
     pub fn GetUdp6Table(Udp6Table ∈ Array(0..255) inout, SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer <= len(Udp6Table) { host expr call GetUdp6Table(Udp6Table, &SizePointer, Order) stdcall lib "iphlpapi" }
     pub fn GetUdp6Table_null(SizePointer ∈ minwindef.ULONG inout, Order ∈ minwindef.BOOL) (r ∈ minwindef.ULONG) where SizePointer == 0 { host expr call GetUdp6Table(NULL, &SizePointer, Order) stdcall lib "iphlpapi" }
-    pub fn GetOwnerModuleFromPidAndInfo(ulPid ∈ minwindef.ULONG, pInfo ∈ winnt.ULONGLONG inout, Class ∈ iprtrmib.TCPIP_OWNER_MODULE_INFO_CLASS, pBuffer ∈ Array(0..255) inout, pdwSize ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) where pdwSize <= len(pBuffer) { host expr call GetOwnerModuleFromPidAndInfo(ulPid, &pInfo, Class, pBuffer, &pdwSize) lib "iphlpapi" }
     pub fn GetIpStatistics() (Statistics ∈ ipmib.MIB_IPSTATS_LH, r ∈ minwindef.ULONG) { host expr call GetIpStatistics(&Statistics) stdcall lib "iphlpapi" }
     pub fn GetIcmpStatistics() (Statistics ∈ ipmib.MIB_ICMP, r ∈ minwindef.ULONG) { host expr call GetIcmpStatistics(&Statistics) stdcall lib "iphlpapi" }
     pub fn GetTcpStatistics() (Statistics ∈ tcpmib.MIB_TCPSTATS_LH, r ∈ minwindef.ULONG) { host expr call GetTcpStatistics(&Statistics) stdcall lib "iphlpapi" }
@@ -162,6 +161,7 @@ module windows/iphlpapi {
 // left out, MIB_UDPROW_OWNER_MODULE: its layout is one `repr` cannot say: GetOwnerModuleFromUdpEntry
 // left out, an address answered through a pointer: NhpAllocateAndGetInterfaceInfoFromStack, NotifyIfTimestampConfigChange, RegisterInterfaceTimestampConfigChange
 // left out, it answers an address: GetAdapterOrderMap
+// left out, it reads as many numbers at its pInfo as a table of ports holds of a module, and the header calls it one: GetOwnerModuleFromPidAndInfo
 // left out, notifyOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: CancelIPChangeNotify
 // left out, overlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: NotifyAddrChange, NotifyRouteChange
 // left out, pOverLapped: its OVERLAPPED is the host's until later, and SAL does not say until when: DisableMediaSense

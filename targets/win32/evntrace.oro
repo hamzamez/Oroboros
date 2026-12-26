@@ -19,24 +19,11 @@ module windows/evntrace {
     pub set ETW_PROCESS_TRACE_MODES = -2^31..2^31-1
     pub set EVENT_INSTANCE_INFO = record { RegHandle ∈ Option(winnt.HANDLE), InstanceId ∈ minwindef.ULONG }
     repr EVENT_INSTANCE_INFO c(RegHandle, InstanceId)
-    pub set EVENT_TRACE_PROPERTIES = record { Wnode ∈ wmistr.WNODE_HEADER, BufferSize ∈ minwindef.ULONG, MinimumBuffers ∈ minwindef.ULONG, MaximumBuffers ∈ minwindef.ULONG, MaximumFileSize ∈ minwindef.ULONG, LogFileMode ∈ minwindef.ULONG, FlushTimer ∈ minwindef.ULONG, EnableFlags ∈ minwindef.ULONG, AgeLimit ∈ winnt.LONG, NumberOfBuffers ∈ minwindef.ULONG, FreeBuffers ∈ minwindef.ULONG, EventsLost ∈ minwindef.ULONG, BuffersWritten ∈ minwindef.ULONG, LogBuffersLost ∈ minwindef.ULONG, RealTimeBuffersLost ∈ minwindef.ULONG, LoggerThreadId ∈ Option(winnt.HANDLE), LogFileNameOffset ∈ minwindef.ULONG, LoggerNameOffset ∈ minwindef.ULONG }
-    repr EVENT_TRACE_PROPERTIES c(Wnode, BufferSize, MinimumBuffers, MaximumBuffers, MaximumFileSize, LogFileMode, FlushTimer, EnableFlags, AgeLimit, NumberOfBuffers, FreeBuffers, EventsLost, BuffersWritten, LogBuffersLost, RealTimeBuffersLost, LoggerThreadId, LogFileNameOffset, LoggerNameOffset)
     pub set PROCESSTRACE_HANDLE = 0..2^64-1
     pub set TRACEGUID_HANDLE = 0..2^64-1
     pub set TRACELOGGER_HANDLE = 0..2^64-1
     pub set TRACE_INFO_CLASS = -2^31..2^31-1
     pub set TRACE_QUERY_INFO_CLASS = -2^31..2^31-1
-    pub fn StartTraceA(InstanceName ∈ String, Properties ∈ EVENT_TRACE_PROPERTIES inout) (TraceId ∈ CONTROLTRACE_ID, r ∈ minwindef.ULONG) where nulfree(InstanceName) ensure InstanceName' ↦ _ { host expr call StartTraceA(&TraceId, InstanceName, &Properties) stdcall lib "advapi32" }
-    pub fn StopTraceA(TraceId ∈ CONTROLTRACE_ID, InstanceName ∈ String, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) where nulfree(InstanceName) ensure InstanceName' ↦ _ { host expr call StopTraceA(TraceId, InstanceName, &Properties) stdcall lib "advapi32" }
-    pub fn StopTraceA_null(TraceId ∈ CONTROLTRACE_ID, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) { host expr call StopTraceA(TraceId, NULL, &Properties) stdcall lib "advapi32" }
-    pub fn QueryTraceA(TraceId ∈ CONTROLTRACE_ID, InstanceName ∈ String, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) where nulfree(InstanceName) ensure InstanceName' ↦ _ { host expr call QueryTraceA(TraceId, InstanceName, &Properties) stdcall lib "advapi32" }
-    pub fn QueryTraceA_null(TraceId ∈ CONTROLTRACE_ID, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) { host expr call QueryTraceA(TraceId, NULL, &Properties) stdcall lib "advapi32" }
-    pub fn UpdateTraceA(TraceId ∈ CONTROLTRACE_ID, InstanceName ∈ String, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) where nulfree(InstanceName) ensure InstanceName' ↦ _ { host expr call UpdateTraceA(TraceId, InstanceName, &Properties) stdcall lib "advapi32" }
-    pub fn UpdateTraceA_null(TraceId ∈ CONTROLTRACE_ID, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) { host expr call UpdateTraceA(TraceId, NULL, &Properties) stdcall lib "advapi32" }
-    pub fn FlushTraceA(TraceId ∈ CONTROLTRACE_ID, InstanceName ∈ String, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) where nulfree(InstanceName) ensure InstanceName' ↦ _ { host expr call FlushTraceA(TraceId, InstanceName, &Properties) stdcall lib "advapi32" }
-    pub fn FlushTraceA_null(TraceId ∈ CONTROLTRACE_ID, Properties ∈ EVENT_TRACE_PROPERTIES inout) (r ∈ minwindef.ULONG) { host expr call FlushTraceA(TraceId, NULL, &Properties) stdcall lib "advapi32" }
-    pub fn ControlTraceA(TraceId ∈ CONTROLTRACE_ID, InstanceName ∈ String, Properties ∈ EVENT_TRACE_PROPERTIES inout, ControlCode ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) where nulfree(InstanceName) ensure InstanceName' ↦ _ { host expr call ControlTraceA(TraceId, InstanceName, &Properties, ControlCode) stdcall lib "advapi32" }
-    pub fn ControlTraceA_null(TraceId ∈ CONTROLTRACE_ID, Properties ∈ EVENT_TRACE_PROPERTIES inout, ControlCode ∈ minwindef.ULONG) (r ∈ minwindef.ULONG) { host expr call ControlTraceA(TraceId, NULL, &Properties, ControlCode) stdcall lib "advapi32" }
     pub fn EnableTrace(Enable ∈ minwindef.ULONG, EnableFlag ∈ minwindef.ULONG, EnableLevel ∈ minwindef.ULONG, ControlGuid ∈ guiddef.GUID, TraceId ∈ CONTROLTRACE_ID) (r ∈ minwindef.ULONG) { host expr call EnableTrace(Enable, EnableFlag, EnableLevel, &ControlGuid, TraceId) stdcall lib "advapi32" }
     pub fn EnableTraceEx(ProviderId ∈ guiddef.GUID, SourceId ∈ Option(ptr), TraceId ∈ CONTROLTRACE_ID, IsEnabled ∈ minwindef.ULONG, Level ∈ minwindef.UCHAR, MatchAnyKeyword ∈ winnt.ULONGLONG, MatchAllKeyword ∈ winnt.ULONGLONG, EnableProperty ∈ minwindef.ULONG, EnableFilterDesc ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call EnableTraceEx(&ProviderId, SourceId, TraceId, IsEnabled, Level, MatchAnyKeyword, MatchAllKeyword, EnableProperty, EnableFilterDesc) stdcall lib "advapi32" }
     pub fn EnableTraceEx_SourceId(ProviderId ∈ guiddef.GUID, SourceId ∈ guiddef.GUID, TraceId ∈ CONTROLTRACE_ID, IsEnabled ∈ minwindef.ULONG, Level ∈ minwindef.UCHAR, MatchAnyKeyword ∈ winnt.ULONGLONG, MatchAllKeyword ∈ winnt.ULONGLONG, EnableProperty ∈ minwindef.ULONG, EnableFilterDesc ∈ Option(ptr)) (r ∈ minwindef.ULONG) { host expr call EnableTraceEx(&ProviderId, &SourceId, TraceId, IsEnabled, Level, MatchAnyKeyword, MatchAllKeyword, EnableProperty, EnableFilterDesc) stdcall lib "advapi32" }
@@ -475,6 +462,7 @@ module windows/evntrace {
 // left out, EVENT_TRACE_HEADER: it is the head of a longer one, which the host reads past it: TraceEvent
 // left out, EVENT_TRACE_LOGFILEA: it differs between x86_64 and i686: OpenTraceA
 // left out, EVENT_TRACE_LOGFILEW: it differs between x86_64 and i686: OpenTraceW
+// left out, EVENT_TRACE_PROPERTIES: it is the head of a longer one, which the host reads past it: ControlTraceA, ControlTraceW, FlushTraceA, FlushTraceW, QueryTraceA, QueryTraceW, StartTraceA, StartTraceW, StopTraceA, StopTraceW, UpdateTraceA, UpdateTraceW
 // left out, a pointer to what the header does not say: GetTraceLoggerHandle
 // left out, a table of addresses: EnumerateTraceGuids, QueryAllTracesA, QueryAllTracesW
 // left out, characters, and the header does not say where they end: TraceMessageVa
@@ -482,4 +470,3 @@ module windows/evntrace {
 // left out, it takes any number of arguments: TraceMessage
 // left out, memory the host made, given back to it, and a program has none to give: ProcessTraceBufferDecrementReference, ProcessTraceBufferIncrementReference
 // left out, no DLL of this Windows exports it where the SDK says: TraceConfigureLastBranchRecord
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ControlTraceW, FlushTraceW, QueryTraceW, StartTraceW, StopTraceW, UpdateTraceW

@@ -1,4 +1,45 @@
 // lmaccess.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmaccess.tsv.
+module windows/lmaccess {
+    use llvm
+    use windows/basetsd
+    use windows/minwindef
+    use windows/stringapiset
+
+    // THE GROUPS OF THIS MACHINE AND WHO IS IN EACH. NetLocalGroupEnum and NetLocalGroupGetMembers make a block of rows that hold the addresses of texts in it, which NetApiBufferFree frees, "even if the function fails"; so
+    // each is a fold here, step(acc, …) from z, over texts copied out, and answers the error, 0 for none, and the fold: `groups` gives a group's name and what is said of it, `members` a member's name, DOMAIN\name, and its
+    // kind, winnt's SidTypeUser, SidTypeGroup, … . The page: "it must be repeatedly called until" it is done; each asks for all at once, MAX_PREFERRED_LENGTH, and its answer is then whole.
+    fn NetLocalGroupEnum(level ∈ minwindef.DWORD, most ∈ minwindef.DWORD) (rows ∈ basetsd.ULONG_PTR, read ∈ minwindef.DWORD, all ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetLocalGroupEnum(NULL, level, &rows, most, &read, &all, NULL) stdcall lib "netapi32" }
+    fn NetLocalGroupGetMembers(localgroupname ∈ Array(0..255), level ∈ minwindef.DWORD, most ∈ minwindef.DWORD) (rows ∈ basetsd.ULONG_PTR, read ∈ minwindef.DWORD, all ∈ minwindef.DWORD, r ∈ minwindef.DWORD)
+            where len(localgroupname) >= 2 && len(localgroupname) % 2 == 0 && localgroupname[len(localgroupname)-1] == 0 && localgroupname[len(localgroupname)-2] == 0 ensure localgroupname' == localgroupname && localgroupname' ↦ _ {
+        host expr call NetLocalGroupGetMembers(NULL, localgroupname, level, &rows, most, &read, &all, NULL) stdcall lib "netapi32"
+    }
+    fn NetApiBufferFree(p ∈ ptr) (r ∈ minwindef.DWORD) { host expr call NetApiBufferFree stdcall lib "netapi32" }
+    set LOCALGROUP_INFO_1 = record { lgrpi1_name ∈ basetsd.ULONG_PTR, lgrpi1_comment ∈ basetsd.ULONG_PTR }
+    repr LOCALGROUP_INFO_1 c(lgrpi1_name, lgrpi1_comment)
+    set LOCALGROUP_MEMBERS_INFO_2 = record { lgrmi2_sid ∈ basetsd.ULONG_PTR, lgrmi2_sidusage ∈ minwindef.INT, lgrmi2_domainandname ∈ basetsd.ULONG_PTR }
+    repr LOCALGROUP_MEMBERS_INFO_2 c(lgrmi2_sid, lgrmi2_sidusage, lgrmi2_domainandname)
+    fn group_at(p ∈ ptr) (e ∈ LOCALGROUP_INFO_1) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn member_at(p ∈ ptr) (e ∈ LOCALGROUP_MEMBERS_INFO_2) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn text(at) { if at == 0 { "" } else { stringapiset.read_at(llvm.pointer_of(at)) } }
+    fn over(rows, n, bad, wide, z, step) {
+        if rows == 0 { (bad, z) } else {
+            p = llvm.pointer_of(rows)
+            r = if bad != 0 { z } else { loop i = 0, acc = z { i >= n -> acc; else -> again(i + 1, step(acc, llvm.offset(p, i * wide))) } }
+            ignore(NetApiBufferFree(p))
+            (bad, r)
+        }
+    }
+    pub fn groups(z, step) {
+        (rows, n, all, bad) = NetLocalGroupEnum(1, 2^32 - 1)
+        ignore(all)
+        over(rows, n, bad, 2 * basetsd.POINTER_BYTES, z, fn(acc, p) { e = group_at(p); step(acc, text(e.lgrpi1_name), text(e.lgrpi1_comment)) })
+    }
+    pub fn members(group ∈ Array(0..255), z, step) where len(group) >= 2 && len(group) % 2 == 0 && group[len(group)-1] == 0 && group[len(group)-2] == 0 {
+        (rows, n, all, bad) = NetLocalGroupGetMembers(group, 2, 2^32 - 1)
+        ignore(all)
+        over(rows, n, bad, 3 * basetsd.POINTER_BYTES, z, fn(acc, p) { e = member_at(p); step(acc, text(e.lgrmi2_domainandname), e.lgrmi2_sidusage) })
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lmaccess {
     use windows/bcrypt
@@ -273,5 +314,5 @@ module windows/lmaccess {
 // left out, SAL says _When_ of a pointer, and no more: NetUserAdd
 // left out, a count written _Inexpressible_("varies"): I_NetLogonControl2, NetAccessAdd, NetAccessSetInfo, NetGroupAdd, NetGroupSetInfo, NetGroupSetUsers, NetLocalGroupAdd, NetLocalGroupAddMembers, NetLocalGroupDelMembers, NetLocalGroupSetInfo, NetLocalGroupSetMembers, NetUserModalsSet, NetUserSetGroups, NetUserSetInfo
 // left out, a pointer to what the header does not say: NetValidatePasswordPolicy
-// left out, an address answered through a pointer: NetAccessEnum, NetAccessGetInfo, NetEnumerateServiceAccounts, NetGetAnyDCName, NetGetDCName, NetGroupEnum, NetGroupGetInfo, NetGroupGetUsers, NetLocalGroupEnum, NetLocalGroupGetInfo, NetLocalGroupGetMembers, NetQueryServiceAccount, NetUserEnum, NetUserGetGroups, NetUserGetInfo, NetUserGetLocalGroups, NetUserModalsGet, NetValidatePasswordPolicyFree
+// left out, an address answered through a pointer: NetAccessEnum, NetAccessGetInfo, NetEnumerateServiceAccounts, NetGetAnyDCName, NetGetDCName, NetGroupEnum, NetGroupGetInfo, NetGroupGetUsers, NetLocalGroupGetInfo, NetQueryServiceAccount, NetUserEnum, NetUserGetGroups, NetUserGetInfo, NetUserGetLocalGroups, NetUserModalsGet, NetValidatePasswordPolicyFree
 // left out, the header says IN or OUT of it, and not that it is one: NetQueryDisplayInformation

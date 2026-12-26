@@ -1,0 +1,43 @@
+// A secret kept by Windows for the person, by the name of what it opens, until they sign out: a program that asks for a password once asks Windows for it after.
+//
+//   oro run examples/win/keeper.oro keep NAME USER FILE     the bytes of FILE, 2,560 at most
+//   oro run examples/win/keeper.oro tell NAME FILE          whose they are, and the bytes into FILE
+//   oro run examples/win/keeper.oro forget NAME
+//
+// It is Credential Manager's list, which any program of the same person can read: it hides a secret from other people, and from a backup of the program's files.
+use os
+use result
+use win/print
+use windows/errhandlingapi
+use windows/processthreadsapi
+use windows/wincred
+
+fn stop(why) { ignore(print.print_str("keeper: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn failed() { stop("error " ++ decimal(errhandlingapi.GetLastError())) }
+
+export fn main() {
+    a = os.Args()
+    if len(a) == 5 && a[1] == "keep" {
+        name = a[2]
+        user = a[3]
+        case os.ReadFile(a[4]) {
+            result.'err(e) -> { ignore(e); stop("cannot read " ++ a[4]) }
+            result.'ok(b) -> {
+                if len(b) > 2560 { stop("more than 2560 bytes") } else if !nulfree(name) || !nulfree(user) { stop("a name") }
+                else if wincred.keep(name, user, b, wincred.CRED_PERSIST_SESSION) == 0 { failed() } else { ignore(print.print_str("kept for " ++ user)) }
+            }
+        }
+    } else if len(a) == 4 && a[1] == "tell" {
+        name = a[2]
+        if !nulfree(name) { stop("a name") } else {
+            (ok, user, b) = wincred.kept(name)
+            if !ok { stop("nothing is kept of " ++ name) } else {
+                case os.WriteFile(a[3], b) { result.'ok(u) -> { ignore(u); ignore(print.print_str(decimal(len(b)) ++ " bytes of " ++ user)) }; result.'err(e) -> { ignore(e); stop("cannot write " ++ a[3]) } }
+            }
+        }
+    } else if len(a) == 3 && a[1] == "forget" {
+        name = a[2]
+        if !nulfree(name) { stop("a name") } else if wincred.CredDeleteA(name, wincred.CRED_TYPE_GENERIC, 0) == 0 { failed() } else { ignore(print.print_str("forgotten")) }
+    } else { stop("keep NAME USER FILE, tell NAME FILE, or forget NAME") }
+}

@@ -1,0 +1,33 @@
+// Whether each file given is as its maker signed it, and its maker one this machine trusts.
+//
+//   oro run examples/win/signed.oro C:\Windows\explorer.exe setup.exe
+//
+// Nobody is asked over the network, so a certificate taken back since is not known of. Many of Windows' own files are signed in a catalog and not in themselves, and those are said to have no signature here.
+use os
+use win/print
+use windows/stringapiset
+use windows/winerror
+use windows/wintrust
+
+fn said(r) {
+    case {
+        r == 0 -> "good"
+        r == winerror.TRUST_E_NOSIGNATURE -> "no signature"
+        r == winerror.TRUST_E_BAD_DIGEST -> "changed since it was signed"
+        r == winerror.CERT_E_UNTRUSTEDROOT -> "signed by one this machine does not trust"
+        r == winerror.CERT_E_EXPIRED -> "signed by a certificate that is over"
+        else -> "not good: " ++ decimal(r)
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    loop i = 1 {
+        i >= len(a) -> ()
+        else -> {
+            path = a[i]
+            if nulfree(path) { ignore(print.print_str(path ++ ": " ++ said(wintrust.signed(stringapiset.wide(path))))) }
+            again(i + 1)
+        }
+    }
+}

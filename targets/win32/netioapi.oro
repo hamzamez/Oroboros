@@ -1,4 +1,36 @@
 // netioapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/netioapi.tsv.
+module windows/netioapi {
+    use llvm
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
+    use windows/winerror
+    use windows/ws2def
+
+    // THE TABLES OF THIS MACHINE'S NETWORKS, each a block Windows makes and FreeMibTable frees: how many rows, then the rows, the first of them 8 bytes in, for a row holds a number of eight ("may contain padding for
+    // alignment between the NumEntries member and the first" row). Each is a fold here, step(acc, row) from z, over the rows copied out, and answers the error, 0 for none, and the fold; the block is freed before it does.
+    // `routes`: where what is sent to an address goes first, of a family, or both where it is AF_UNSPEC, 0. A route's Metric is an offset, and Windows adds the interface's to it; a next hop of zeros is no other machine.
+    // `neighbours`: the machines of the same links by their addresses, IP's and the link's. `addresses`: this machine's own, with the bits that are the network's.
+    fn GetIpForwardTable2(family ∈ ws2def.ADDRESS_FAMILY) (table ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call GetIpForwardTable2(family, &table) stdcall lib "iphlpapi" }
+    fn GetIpNetTable2(family ∈ ws2def.ADDRESS_FAMILY) (table ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call GetIpNetTable2(family, &table) stdcall lib "iphlpapi" }
+    fn GetUnicastIpAddressTable(family ∈ ws2def.ADDRESS_FAMILY) (table ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call GetUnicastIpAddressTable(family, &table) stdcall lib "iphlpapi" }
+    fn FreeMibTable(table ∈ ptr) () { host stmt call FreeMibTable stdcall lib "iphlpapi" }
+    fn route(p ∈ ptr) (e ∈ MIB_IPFORWARD_ROW2) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn neighbour(p ∈ ptr) (e ∈ MIB_IPNET_ROW2) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn address(p ∈ ptr) (e ∈ MIB_UNICASTIPADDRESS_ROW) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn over(table, bad, wide, row, z, step) {
+        if bad != 0 { (bad, z) } else {
+            p = llvm.pointer_of(table)
+            n = held.number(p)
+            r = loop i = 0, acc = z { i >= n -> acc; else -> again(i + 1, step(acc, row(llvm.offset(p, 8 + i * wide)))) }
+            FreeMibTable(p)
+            (0, r)
+        }
+    }
+    pub fn routes(family ∈ ws2def.ADDRESS_FAMILY, z, step) { (t, bad) = GetIpForwardTable2(family); over(t, bad, 104, fn(p) { route(p) }, z, step) }
+    pub fn neighbours(family ∈ ws2def.ADDRESS_FAMILY, z, step) { (t, bad) = GetIpNetTable2(family); over(t, bad, 88, fn(p) { neighbour(p) }, z, step) }
+    pub fn addresses(family ∈ ws2def.ADDRESS_FAMILY, z, step) { (t, bad) = GetUnicastIpAddressTable(family); over(t, bad, 80, fn(p) { address(p) }, z, step) }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/netioapi {
     use windows/basetsd
@@ -179,7 +211,6 @@ module windows/netioapi {
 // left out, DNS_SETTINGS: it holds an address, and a program has none to give: FreeDnsSettings, GetDnsSettings, SetDnsSettings
 // left out, MIB_IF_ROW2: its field InterfaceAndOperStatusFlags is a struct of no name: GetIfEntry2, GetIfEntry2Ex
 // left out, MIB_IPPATH_ROW: two of its fields are sin6_family: GetIpPathEntry
-// left out, a pointer to what the header does not say: FreeMibTable
-// left out, an address answered through a pointer: CreateSortedAddressPairs, GetAnycastIpAddressTable, GetFlVirtualInterfaceTable, GetIfStackTable, GetIfTable2, GetIfTable2Ex, GetInvertedIfStackTable, GetIpForwardTable2, GetIpInterfaceTable, GetIpNetTable2, GetIpPathTable, GetMulticastIpAddressTable, GetUnicastIpAddressTable, NotifyStableUnicastIpAddressTable
+// left out, an address answered through a pointer: CreateSortedAddressPairs, GetAnycastIpAddressTable, GetFlVirtualInterfaceTable, GetIfStackTable, GetIfTable2, GetIfTable2Ex, GetInvertedIfStackTable, GetIpInterfaceTable, GetIpPathTable, GetMulticastIpAddressTable, NotifyStableUnicastIpAddressTable
 // left out, it is given a function, and SAL does not say until when the host calls it: NotifyIpInterfaceChange, NotifyNetworkConnectivityHintChange, NotifyRouteChange2, NotifyTeredoPortChange, NotifyUnicastIpAddressChange
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ConvertInterfaceLuidToNameW, ConvertInterfaceNameToLuidW

@@ -4,7 +4,7 @@ module windows/dsgetdc {
     use windows/guiddef
     use windows/minwindef
     use windows/winnt
-    pub fn DsGetSiteNameA(ComputerName ∈ String) (SiteName ∈ Option(winnt.HostText), r ∈ minwindef.DWORD) where nulfree(ComputerName) { host expr call DsGetSiteNameA(ComputerName, &SiteName) stdcall lib "netapi32" }
+    pub fn DsGetSiteNameA(ComputerName ∈ String) (SiteName ∈ Option(winnt.HostText), r ∈ minwindef.DWORD) where nulfree(ComputerName) ensure ComputerName' ↦ _ { host expr call DsGetSiteNameA(ComputerName, &SiteName) stdcall lib "netapi32" }
     pub fn DsGetSiteNameA_null() (SiteName ∈ Option(winnt.HostText), r ∈ minwindef.DWORD) { host expr call DsGetSiteNameA(NULL, &SiteName) stdcall lib "netapi32" }
     pub fn DsValidateSubnetNameA(SubnetName ∈ String) (r ∈ minwindef.DWORD) where nulfree(SubnetName) ensure SubnetName' ↦ _ { host expr call DsValidateSubnetNameA stdcall lib "netapi32" }
     pub fn DsDeregisterDnsHostRecordsA(ServerName ∈ String, DnsDomainName ∈ String, DomainGuid ∈ Option(ptr), DsaGuid ∈ Option(ptr), DnsHostName ∈ String) (r ∈ minwindef.DWORD) where nulfree(ServerName) && nulfree(DnsDomainName) && nulfree(DnsHostName) ensure ServerName' ↦ _ && DnsDomainName' ↦ _ && DnsHostName' ↦ _ { host expr call DsDeregisterDnsHostRecordsA stdcall lib "netapi32" }

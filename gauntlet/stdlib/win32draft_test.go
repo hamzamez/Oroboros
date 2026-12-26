@@ -403,7 +403,7 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 }
 
 // handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
-var handSaid = map[string]string{"COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}
+var handSaid = map[string]string{"Written": "CREDENTIALA", "LastWrittenLow": "LastWritten.dwLowDateTime", "LastWrittenHigh": "LastWritten.dwHighDateTime", "COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}
 
 func constant(mod, name, v string) question {
 	if v[0] == '-' {

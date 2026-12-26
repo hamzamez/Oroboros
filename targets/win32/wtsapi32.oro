@@ -1,7 +1,45 @@
 // wtsapi32.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/wtsapi32.tsv.
 // The sessions of a machine that many may use. The handle of this one is the macro WTS_CURRENT_SERVER_HANDLE, NULL, and no HANDLE here is NULL; WTSOpenServerA's is a named one's, which WTSCloseServer takes.
 // WTSOpenServerA fails by a handle that is not valid, which its page does not name: only the next call tells. WTSWaitSystemEvent waits, and says which events came.
-// The enumerations and WTSQuerySessionInformationA answer the address of what they allocated, which WTSFreeMemory takes: they are not here.
+// The processes, the servers and the listeners it lists are blocks of its own that WTSFreeMemory takes, and are not here.
+module windows/wtsapi32 {
+    use llvm
+    use windows/basetsd
+    use windows/minwindef
+    use windows/stringapiset
+
+    // THE SESSIONS OF THIS MACHINE, and what Windows says of each. The table and the text are blocks Windows makes and WTSFreeMemory frees, copied out here: `sessions` is a fold, step(acc, id, name, state) from z, state one
+    // of WTSActive, WTSConnected, …, and answers whether it could; `said` is what a session's text of a kind is, WTSUserName, WTSDomainName, WTSClientName, WTSWinStationName, …, or "" where there is none.
+    // A kind that is no text, WTSConnectState or WTSClientProtocolType, is not asked for so.
+    fn WTSEnumerateSessionsA(reserved ∈ minwindef.DWORD, version ∈ minwindef.DWORD) (rows ∈ basetsd.ULONG_PTR, n ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WTSEnumerateSessionsA(NULL, reserved, version, &rows, &n) stdcall lib "wtsapi32" }
+    fn WTSQuerySessionInformationA(session ∈ minwindef.DWORD, kind ∈ minwindef.INT) (text ∈ basetsd.ULONG_PTR, n ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WTSQuerySessionInformationA(NULL, session, kind, &text, &n) stdcall lib "wtsapi32" }
+    fn WTSFreeMemory(p ∈ ptr) () { host stmt call WTSFreeMemory stdcall lib "wtsapi32" }
+    set WTS_SESSION_INFOA = record { SessionId ∈ minwindef.DWORD, pWinStationName ∈ basetsd.ULONG_PTR, State ∈ minwindef.INT }
+    repr WTS_SESSION_INFOA c(SessionId, pWinStationName, State)
+    fn session_at(p ∈ ptr) (e ∈ WTS_SESSION_INFOA) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn sessions(z, step) {
+        (rows, n, ok) = WTSEnumerateSessionsA(0, 1)
+        if ok == 0 || rows == 0 { (false, z) } else {
+            p = llvm.pointer_of(rows)
+            r = loop i = 0, acc = z {
+                i >= n -> acc
+                else -> { e = session_at(llvm.offset(p, i * 3 * basetsd.POINTER_BYTES)); again(i + 1, step(acc, e.SessionId, if e.pWinStationName == 0 { "" } else { stringapiset.bytes_at(llvm.pointer_of(e.pWinStationName)) }, e.State)) }
+            }
+            WTSFreeMemory(p)
+            (true, r)
+        }
+    }
+    pub fn said(session ∈ minwindef.DWORD, kind ∈ minwindef.INT) (String) where kind == 0 || kind == 1 || kind == 2 || kind == 3 || kind == 5 || kind == 6 || kind == 7 || kind == 10 || kind == 11 {
+        (at, n, ok) = WTSQuerySessionInformationA(session, kind)
+        ignore(n)
+        if ok == 0 || at == 0 { "" } else {
+            p = llvm.pointer_of(at)
+            s = stringapiset.bytes_at(p)
+            WTSFreeMemory(p)
+            s
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wtsapi32 {
     use windows/basetsd
@@ -13,7 +51,6 @@ module windows/wtsapi32 {
     repr WTSLISTENERCONFIGA c(version, fEnableListener, MaxConnectionCount, fPromptForPassword, fInheritColorDepth, ColorDepth, fInheritBrokenTimeoutSettings, BrokenTimeoutSettings, fDisablePrinterRedirection, fDisableDriveRedirection, fDisableComPortRedirection, fDisableLPTPortRedirection, fDisableClipboardRedirection, fDisableAudioRedirection, fDisablePNPRedirection, fDisableDefaultMainClientPrinter, LanAdapter, PortNumber, fInheritShadowSettings, ShadowSettings, TimeoutSettingsConnection, TimeoutSettingsDisconnection, TimeoutSettingsIdle, SecurityLayer, MinEncryptionLevel, UserAuthentication, Comment[61], LogonUserName[21], LogonDomain[18], WorkDirectory[261], InitialProgram[261])
     pub set WTS_CLOUD_AUTH_HANDLE = host "WTS_CLOUD_AUTH_HANDLE__*"
     pub set WTS_CONFIG_CLASS = -2^31..2^31-1
-    pub set WTS_INFO_CLASS = -2^31..2^31-1
     pub set WTS_SERIALIZED_USER_CREDENTIAL = record { SerializationLength ∈ minwindef.ULONG, Serialization ∈ basetsd.ULONG_PTR }
     repr WTS_SERIALIZED_USER_CREDENTIAL c(SerializationLength, Serialization)
     pub set WTS_TYPE_CLASS = -2^31..2^31-1
@@ -197,6 +234,6 @@ module windows/wtsapi32 {
     pub WTSTypeSerializedUserCredential = 4
 }
 // left out, WTS_SERIALIZED_USER_CREDENTIAL: it holds an address, and a program has none to give: WTSCloudAuthDuplicateSerializedUserCredential, WTSCloudAuthNetworkLogonWithSerializedCredential
-// left out, a pointer to what the header does not say: WTSFreeMemory, WTSFreeMemoryExA, WTSFreeMemoryExW
-// left out, an address answered through a pointer: WTSCloudAuthConvertAssertionToSerializedUserCredential, WTSEnumerateProcessesA, WTSEnumerateProcessesExA, WTSEnumerateProcessesExW, WTSEnumerateProcessesW, WTSEnumerateServersA, WTSEnumerateServersW, WTSEnumerateSessionsA, WTSEnumerateSessionsExA, WTSEnumerateSessionsExW, WTSEnumerateSessionsW, WTSQuerySessionInformationA, WTSQuerySessionInformationW, WTSQueryUserConfigA, WTSQueryUserConfigW, WTSVirtualChannelQuery
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WTSConnectSessionW, WTSCreateListenerW, WTSEnumerateListenersW, WTSGetListenerSecurityW, WTSOpenServerExW, WTSOpenServerW, WTSQueryListenerConfigW, WTSSendMessageW, WTSSetListenerSecurityW, WTSSetUserConfigW, WTSStartRemoteControlSessionW
+// left out, a pointer to what the header does not say: WTSFreeMemoryExA, WTSFreeMemoryExW
+// left out, an address answered through a pointer: WTSCloudAuthConvertAssertionToSerializedUserCredential, WTSEnumerateProcessesA, WTSEnumerateProcessesExA, WTSEnumerateProcessesExW, WTSEnumerateProcessesW, WTSEnumerateServersA, WTSEnumerateServersW, WTSEnumerateSessionsExA, WTSEnumerateSessionsExW, WTSQueryUserConfigA, WTSQueryUserConfigW, WTSVirtualChannelQuery
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): WTSConnectSessionW, WTSCreateListenerW, WTSEnumerateListenersW, WTSEnumerateSessionsW, WTSGetListenerSecurityW, WTSOpenServerExW, WTSOpenServerW, WTSQueryListenerConfigW, WTSQuerySessionInformationW, WTSSendMessageW, WTSSetListenerSecurityW, WTSSetUserConfigW, WTSStartRemoteControlSessionW

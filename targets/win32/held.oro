@@ -1,0 +1,16 @@
+// WHAT LIES AT AN ADDRESS of a block Windows made, which a target's own terms read before they give the block back: an address, a number, and LocalFree, which frees many of them. No header's; and no program calls any of
+// these, for each takes an address and a program has none.
+module windows/held {
+    use windows/basetsd
+    use windows/minwindef
+
+    set Address = record { at ∈ basetsd.ULONG_PTR }
+    repr Address c(at)
+    set Number = record { n ∈ minwindef.DWORD }
+    repr Number c(n)
+    fn address_at(p ∈ ptr) (e ∈ Address) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn number_at(p ∈ ptr) (e ∈ Number) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn address(p ∈ ptr) (basetsd.ULONG_PTR) { address_at(p).at }
+    pub fn number(p ∈ ptr) (minwindef.DWORD) { number_at(p).n }
+    pub fn LocalFree(p ∈ ptr) (r ∈ ptr) { host expr call LocalFree stdcall lib "kernel32" }
+}

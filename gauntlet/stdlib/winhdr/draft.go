@@ -826,6 +826,10 @@ func (m *Model) leaves(c class, rc *Rec, l *rlayout, base [2]int, mode string, s
 				given(set, "size")
 				continue
 			}
+			if slices.Contains(m.claimsOf(c.Mod+"."+c.Name, "zero"), f.Name) { // how many bytes follow the record, or where they lie, and none does
+				given(set, "0")
+				continue
+			}
 			add(set)
 		case cHandle:
 			add("Option(" + m.ref(c.Mod, k.Mod, k.Name) + ")")

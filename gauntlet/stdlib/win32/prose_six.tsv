@@ -1,0 +1,42 @@
+# The sixth stage (gauntlet/results/winsix-2026-12-26.md): what a person read of what the header left unsaid, or said wrong. The words are prose.tsv's.
+authz.AuthzModifySecurityAttributes	where	pOperations == 1	its page: "This array must have only one element if the value of that element is AUTHZ_SECURITY_ATTRIBUTE_OPERATION_REPLACE_ALL", 1; "Otherwise, the array has the same number of elements as the pAttributes array", and a program has none to give
+authz.AuthzModifySids	where	pSidOperations == 1	its page: "the array has the same number of elements as the corresponding PTOKEN_GROUPS", and "must have only one element if the value of that element is AUTHZ_SID_OPERATION_REPLACE_ALL", 1; a program has no groups to give, so one is what there is
+bluetoothapis.BLUETOOTH_DEVICE_INFO_STRUCT	size	dwSize	its page: "Size of the BLUETOOTH_DEVICE_INFO structure, in bytes"
+bluetoothapis.BLUETOOTH_DEVICE_SEARCH_PARAMS	size	dwSize	its page: "The size, in bytes, of the structure"
+bluetoothapis.BLUETOOTH_FIND_RADIO_PARAMS	size	dwSize	its page: "Size of the BLUETOOTH_FIND_RADIO_PARAMS structure, in bytes"
+bluetoothapis.BLUETOOTH_RADIO_INFO	size	dwSize	its page: "Size, in bytes, of the structure"
+cfapi.CF_SYNC_STATUS	zero	DescriptionLength	its page: "The size of the description string, in bytes", which lies at an offset past the structure, and none follows a record
+cfapi.CF_SYNC_STATUS	zero	DescriptionOffset	as DescriptionLength
+cfapi.CF_SYNC_STATUS	zero	DeviceIdLength	its page: "The size of the device id blob, in bytes", which lies at an offset past the structure, and none follows a record
+cfapi.CF_SYNC_STATUS	zero	DeviceIdOffset	as DeviceIdLength
+cfgmgr32.CONFLICT_DETAILS_A	size	CD_ulSize	its page: "Size, in bytes, of the CONFLICT_DETAILS structure"
+clusapi.CLUSTERVERSIONINFO	size	dwVersionInfoSize	GetClusterInformation's page: it "should be set as follows: lpClusterInfo->dwVersionInfoSize = sizeof(CLUSTERVERSIONINFO)"
+evntrace.EVENT_TRACE_PROPERTIES	head		its page: "you must allocate enough memory to include the session name and log file name following the structure", which StartTrace and ControlTrace write at the offsets and up to the size it holds
+imagehlp.SYMSRV_INDEX_INFOW	size	sizeofstruct	its page: "This member must be set to sizeof(SYMSRV_INDEX_INFO) or sizeof(SYMSRV_INDEX_INFOW)"
+iphlpapi.GetOwnerModuleFromPidAndInfo	left	it reads as many numbers at its pInfo as a table of ports holds of a module, and the header calls it one	it has no page; iprtrmib.h: ULONGLONG OwningModuleInfo[TCPIP_OWNING_MODULE_SIZE], 16 of them, in each row it is made for
+ras.RASAUTODIALENTRYW	head		RasGetAutodialAddressW's page: it "receives an array of RASAUTODIALENTRY structures", as long as the size given says
+ras.RASCONNW	head		RasEnumConnectionsW's page: the size given is "the size, in bytes, of the buffer", which receives one after another
+ras.RASCTRYINFO	head		RasGetCountryInfoW's page: it "receives the country/region-specific dialing information followed by additional bytes for a country/region description string". Asked of Windows: it writes that text past the record
+ras.RASDEVINFOW	head		RasEnumDevicesW's page: it "receives an array of RASDEVINFO structures, one for each RAS-capable device", as long as the size given says. Asked of Windows: with one record and a size of 65536 it wrote the others past it
+ras.RASENTRYNAMEW	head		RasEnumEntriesW's page: it "receives an array of RASENTRYNAME structures, one for each phone-book entry", as long as the size given says
+ras.RASENTRYW	head		RasGetEntryPropertiesW's page: "a RASENTRY structure followed by additional bytes for the alternate phone number list"; and its own: dwAlternateOffset is the offset of that list, from the beginning of the structure
+ras.RASSUBENTRYW	head		RasGetSubEntryPropertiesW's page: "the RASSUBENTRY structure followed by additional bytes for the alternate phone number list, if there is one"
+ras.RasGetEapUserDataW	left	the bytes it writes are as many as a count beside them says, which SAL does not tie to them	its page: pdwSizeofEapData "specifies the size of the buffer pointed to by the pbEapData parameter"; the header calls it one byte, as RasGetEapUserDataA's does
+rpcdce.RpcBindingSetAuthInfoExA_SecurityQos	where	SecurityQos.Version == 1	RPC_SECURITY_QOS's page: "This topic documents version 1", and each later version has more fields after these, which would be read past the record
+shlobj_core.CABINETSTATE	size	cLength	its page: "The size of the structure, in bytes"
+stringapiset.GetStringTypeW	is	lpCharType _Out_writes_(cchSrc)	its page: "lpCharType should be an array of words with cchSrc elements"; the header calls it one
+werapi.WER_DUMP_CUSTOM_OPTIONS	size	dwSize	its page: "The size of the structure, in bytes"
+werapi.WER_REPORT_INFORMATION	size	dwSize	its page: "The size of this structure, in bytes"
+winddi.HT_Get8BPPFormatPalette	left	it writes a palette of as many entries as it answers, and is not told how many there is room for	its page: "GDI assumes that it points to valid memory space in which GDI can place the entire 8-bits per pixel halftone palette"; the header calls it one entry
+winddi.HT_Get8BPPMaskPalette	left	it writes a palette of as many entries as it answers, and is not told how many there is room for	its page: "GDI assumes that it points to valid memory space in which GDI can place the entire 8-bits per pixel halftone palette"; the header calls it one entry
+wingdi.DEVMODEA	zero	dmDriverExtra	its page: "the number of bytes of private driver-data that follow this structure", and none follows a record; EnumDisplaySettingsEx writes that many
+wingdi.DEVMODEW	size	dmSize	its page: "Set this member to sizeof (DEVMODE)"
+wingdi.DEVMODEW	zero	dmDriverExtra	its page: "the number of bytes of private driver-data that follow this structure", and none follows a record; EnumDisplaySettingsEx writes that many
+wingdi.LOGCOLORSPACEA	size	lcsSize	its page: "The size of this structure."
+winnetwk.DISCDLGSTRUCTA	size	cbStructure	its page: "The size, in bytes, of the DISCDLGSTRUCT structure. The caller must supply this value"
+winnetwk.NETCONNECTINFOSTRUCT	size	cbStructure	its page: "This is filled in by the caller to indicate the size of the structure passed in"
+winnetwk.NETINFOSTRUCT	size	cbStructure	its page: "The caller must supply this value to indicate the size of the structure passed in"
+winnt.OSVERSIONINFOEXA	size	dwOSVersionInfoSize	its page: "Set this member to sizeof(OSVERSIONINFOEX)"
+winnt.OSVERSIONINFOEXW	size	dwOSVersionInfoSize	its page: "Set this member to sizeof(OSVERSIONINFOEX)"
+winscard.SCardListInterfacesA	is	pguidInterfaces _Out_writes_to_(*pcguidInterfaces, *pcguidInterfaces)	its page: "Array of interface identifiers (GUIDs)"; the header calls it one
+wlanapi.WlanReasonCodeToString	is	pStringBuffer _Out_writes_(dwBufferSize)	its page: "Pointer to a buffer that will receive the string"; the header says it is read

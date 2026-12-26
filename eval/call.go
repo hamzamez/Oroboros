@@ -1730,7 +1730,7 @@ func (e *ev) insert(m, k, x Val) Val {
 	e.keyKind(k)
 	e.stores(t.shape, x, "a map")
 	if t.shape != nil && len(xs) != len(atoms(t.shape)) {
-		panic(reshape{shape: e.shapeOf(x)})
+		panic(reshape{shape: e.shapeOf(x), was: t.shape})
 	}
 	e.stands(t.v)
 	if t.cap != nil {

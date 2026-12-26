@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"math/big"
+	"reflect"
 	"strings"
 
 	"github.com/hamzamez/oroboros/core"
@@ -63,6 +64,7 @@ type ev struct {
 	lenOf       map[ir.V]ir.V // a length's table
 	partOf      map[ir.V]seg  // a length's part of a table (part.go)
 	shape       map[int]Val   // the shape of the buffer a tree makes, once a store has said it
+	builds      []int         // the buffers' scopes being evaluated, innermost last
 	depth       int
 	steps       int
 	// logic is the formula being made, where a tree means one (logic.go)
@@ -151,6 +153,7 @@ type refusal struct {
 type reshape struct {
 	at    ir.V
 	shape Val
+	was   Val // the shape of the buffer stored into, which says whose it is (isAnothers)
 }
 
 func (e *ev) refuse(f string, a ...any) { panic(refusal{msg: fmt.Sprintf(f, a...), line: e.line}) }
@@ -597,10 +600,10 @@ func (e *ev) put(b tab, i, x Val) tab {
 	if _, leaf := b.shape.(dyn); leaf && !PlantRecordOfOneWhole {
 		switch w := e.read(x).(type) {
 		case rec:
-			panic(reshape{shape: e.shapeOf(w)})
+			panic(reshape{shape: e.shapeOf(w), was: b.shape})
 		case tup:
 			if len(w.vs) > 0 {
-				panic(reshape{shape: e.shapeOf(w)})
+				panic(reshape{shape: e.shapeOf(w), was: b.shape})
 			}
 		}
 	}
@@ -620,7 +623,7 @@ func (e *ev) put(b tab, i, x Val) tab {
 	}
 	for _, v := range xs {
 		if n := len(atoms(v)); n != 1 {
-			panic(reshape{shape: e.shapeOf(x)})
+			panic(reshape{shape: e.shapeOf(x), was: b.shape})
 		}
 	}
 	iv := e.atom(i)
@@ -1541,7 +1544,7 @@ func (e *ev) newBuffer(t Build, en *env) Val {
 		return mapv{shape, e.one(ir.Stmt{Op: ir.ONewMap, Args: []ir.V{e.atom(n)}}), true, n}
 	}
 	if !ok {
-		shape = dyn{-1}
+		shape = dyn{unfoundOf(t.id)}
 	}
 	return e.fresh(n, shape)
 }
@@ -1557,6 +1560,8 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 			}
 		}()
 	}
+	e.builds = append(e.builds, t.id)
+	defer func() { e.builds = e.builds[:len(e.builds)-1] }()
 	for {
 		again := false
 		func() {
@@ -1565,6 +1570,9 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 			defer func() {
 				if x := recover(); x != nil {
 					r, ok := x.(reshape)
+					if ok && e.isAnothers(t.id, r.was) {
+						panic(x)
+					}
 					old, known := e.shape[t.id]
 					if !ok || known && len(atoms(old)) == len(atoms(r.shape)) && !saysAddress(old, r.shape) {
 						panic(x)
@@ -1590,6 +1598,26 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 		}
 	}
 }
+
+// isAnothers says that a store into a table or a map of shape was is into another buffer's than id's. The innermost scope took what any store said for its own, so an address put in the outer of two tables made the inner,
+// `array { 0 : _ ∈ 0..3 }`, a table of addresses (servers-2026-12-26 §5). PlantInnermostTakesTheShape.
+func (e *ev) isAnothers(id int, was Val) bool {
+	if PlantInnermostTakesTheShape || was == nil {
+		return false
+	}
+	if d, ok := was.(dyn); ok && d.v <= -1000 {
+		return d.v != unfoundOf(id)
+	}
+	for _, o := range e.builds {
+		if s, ok := e.shape[o]; ok && o != id && reflect.DeepEqual(s, was) {
+			return !reflect.DeepEqual(e.shape[id], was)
+		}
+	}
+	return false
+}
+
+// PlantInnermostTakesTheShape has the innermost buffer's scope take what a store into any buffer says of its elements (TestAnAddressInTheOuterOfTwoTables).
+var PlantInnermostTakesTheShape bool
 
 // PlantShapeOfThePlace keeps a buffer's shape for whatever the same place in the source makes next, as before (TestADefinitionsTableIsOfItsCallsSet).
 var PlantShapeOfThePlace bool

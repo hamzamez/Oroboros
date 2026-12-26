@@ -221,9 +221,6 @@ func (p *printer) hostTy(t string) string {
 		return "[]uint64" // two digits a position (double.go)
 	}
 	if strings.HasPrefix(t, "array ") {
-		if e := core.ArrayElem(t); strings.Contains(e, "prod(") && !strings.HasPrefix(e, "prod(") && !PlantMapInATableUntyped {
-			return "[]" + p.hostTy(e) // a table of maps to products, as a program of processes holds each process's map
-		}
 		return p.hostType(t)
 	}
 	if _, _, ok := core.IntRangeBig(t); ok {
@@ -231,18 +228,6 @@ func (p *printer) hostTy(t string) string {
 	}
 	if t == "any" || t == "" {
 		return "any"
-	}
-	// A MAP'S PRODUCT VALUE (emit/mapprod.go) is a struct, its fields the
-	// components in order: what a hand-written map of records holds.
-	if parts := core.ProdTypes(t); len(parts) >= 2 {
-		fields := make([]string, len(parts))
-		for j, c := range parts {
-			fields[j] = fmt.Sprintf("c%d %s", j, p.hostTy(c))
-		}
-		return "struct{ " + strings.Join(fields, "; ") + " }"
-	}
-	if k, v, ok := core.MapTypes(t); ok && core.IsProd(v) {
-		return "map[" + p.hostTy(k) + "]" + p.hostTy(v)
 	}
 	return p.hostType(t)
 }
@@ -1788,6 +1773,3 @@ var notStatementBuiltin = map[string]bool{"append": true, "cap": true, "complex"
 
 // PlantKeptCapturesVariable lets a kept λ capture a loop's variable, whose value has moved on when the host calls it (TestAFunctionGoKeeps).
 var PlantKeptCapturesVariable bool
-
-// PlantMapInATableUntyped leaves the type of a map to products in a table to the target's own spelling, which has none for a product (TestAProcessKeepsAMapOfProducts).
-var PlantMapInATableUntyped bool

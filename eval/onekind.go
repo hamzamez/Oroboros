@@ -263,8 +263,8 @@ func (e *ev) holdsAddresses(shape, x Val, where string) {
 			continue
 		}
 		l, _ := leaves[i].(dyn)
-		if l.v == -1 {
-			panic(reshape{shape: e.shapeOf(x)})
+		if unfound(l.v) {
+			panic(reshape{shape: e.shapeOf(x), was: shape})
 		}
 		if was, _ := core.AddressOf(e.hostTy[l.v]); isAddress(l) && was != at {
 			e.refuse("%s holds %s, and what is stored in it here is %s: it holds values of one set (data.md)", where, core.ShowSet(e.hostTy[l.v]), core.ShowSet(e.hostTy[d.v]))
@@ -313,13 +313,13 @@ func (e *ev) stores(shape, x Val, where string) {
 	_, parts := s.(tup)
 	_, fields := s.(rec)
 	u, unit := x.(tup)
-	if d, leaf := s.(dyn); !parts && !fields && !(unit && len(u.vs) == 0) && !(leaf && d.v < -1) {
+	if d, leaf := s.(dyn); !parts && !fields && !(unit && len(u.vs) == 0) && !(leaf && madeLeaf(d.v)) {
 		return
 	}
 	if _, gone := x.(absent); gone {
 		return
 	}
-	if d, ok := s.(dyn); ok && d.v < -1 && e.twoSets(s, x) {
+	if d, ok := s.(dyn); ok && madeLeaf(d.v) && e.twoSets(s, x) {
 		for _, m := range madeOf {
 			if m.leaf == d.v {
 				e.refuse("this table is made of %s, and what is stored in it here is %s: make it of a value of that set", m.said, e.armSaid(x))
@@ -378,6 +378,13 @@ func (e *ev) shapeSaid(s Val) string {
 }
 
 // madeOf is what a buffer made of a zero is known to hold: a shape's leaf is a value never placed, and these three have a kind.
+// unfound is the leaf of a shape no store has said yet, and unfoundOf that of the buffer the syntax's node id makes, so that what a store says is said of it and of no other.
+func unfound(v ir.V) bool { return v == -1 || v <= -1000 }
+
+func unfoundOf(id int) ir.V { return ir.V(-1000 - id) }
+
+func madeLeaf(v ir.V) bool { return v < -1 && v > -1000 }
+
 var madeOf = map[string]struct {
 	leaf             ir.V
 	sort, elem, said string
@@ -400,7 +407,7 @@ func (e *ev) zeroParts(v Val, parts string) Val {
 		shape.vs = append(shape.vs, dyn{m.leaf})
 	}
 	if len(w.cols) != len(shape.vs) { // it was made of one column, before anything was said of its elements
-		panic(reshape{shape: shape})
+		panic(reshape{shape: shape, was: w.shape})
 	}
 	if !ir.PlantZerosOfAnyKind {
 		for i, p := range parts {

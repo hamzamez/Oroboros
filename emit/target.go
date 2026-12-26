@@ -4202,6 +4202,9 @@ func (tg *Target) held(set string) string {
 	return tg.ty(set)
 }
 
+// PlantProductUnspelled has no spelling of a product inside another set (TestAProcessKeepsAMapOfProducts).
+var PlantProductUnspelled bool
+
 // PlantFormersApart has no set of sets inside another (TestGosChannels).
 var PlantFormersApart bool
 
@@ -4285,6 +4288,16 @@ func (tg *Target) ty(name string) string {
 		// A target with no types — JavaScript, windows — spells an array
 		// nothing at all, which is why neither declares one.
 		return ""
+	}
+	// A MAP'S PRODUCT VALUE (emit/mapprod.go) is on Go a struct, its fields the components in order, what a hand-written map of records holds: wherever the map stands, a table of a process's state among them
+	if parts := core.ProdTypes(name); len(parts) >= 2 && !PlantProductUnspelled {
+		if b, _ := tg.ResolveBackend(); b == "go" {
+			fields := make([]string, len(parts))
+			for j, c := range parts {
+				fields[j] = fmt.Sprintf("c%d %s", j, tg.held(c))
+			}
+			return "struct{ " + strings.Join(fields, "; ") + " }"
+		}
 	}
 	if name == "" {
 		return "/*unknown*/"

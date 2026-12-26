@@ -1,0 +1,154 @@
+// who: WHO MAY READ WHICH DOCUMENT, where people are in groups and groups are in groups.
+//
+// A POLICY is lines: `ann in editors`, `editors in staff`, and `staff reads handbook`, any of them `until 2027-03-31`, that day with it.
+// Whoever is in a group is in every group that group is in, as far as that goes, and reads what any of them does. The program prints
+// who reads what today, and what would be lost were one line taken out.
+//
+// IT ASKS WHAT DAY IT IS, so what holds is known only when it runs. No line of the policy here ends between 2021 and 2999, so what is printed
+// is the same on every day of those.
+//
+// BOTH WAYS OF WRITING IT ARE HERE. `follows` says the four rules as one says them aloud. `stepped` does the same by relations joined, a round
+// at a time, and what each round has to be careful of is its writer's: that only what is new goes on, and that a round without any ends it. The
+// program asks that they agree. For four rules the rules are the better: what is wrong in a rule can be seen by reading it.
+use io
+use time
+use next/relation as rel
+use next/rules (rules)
+
+policy = "ann in editors\nbob in editors\ncy in contractors\ndee in staff\neve in contractors\n" ++
+    "editors in staff\ncontractors in guests\nstaff in guests\nauditors in staff\nstaff in auditors\n" ++
+    "guests reads map\nstaff reads handbook\neditors reads plans\ncy reads plans until 2020-06-30\neve reads plans until 2999-12-31\ndee reads safe\n"
+
+FULL = "more follows from the policy than there is room for"
+LINES = 1000            // the longest policy, and
+NAMES = 2000            // how many names that is at most, two a line
+
+fn space(c) { c == 32 || c == 10 }
+
+// the day a date is, counted from 1 March of the year 0, and the day it is
+fn day(y ∈ 0..9999, m ∈ 0..99, d ∈ 0..99) (0..3700000) {
+    (u, n) = if m > 2 { (y, m - 3) } else { (if y > 0 { y - 1 } else { 0 }, m + 9) }
+    365 * u + u / 4 - u / 100 + u / 400 + (153 * n + 2) / 5 + d
+}
+fn today() { time.unix() / 86400000 + 719469 }
+
+// The policy read: how many names, where each stands, who is in what and who reads what.
+fn read(src ∈ Array(0..127), now ∈ Int) (from ∈ Array(0..2^20), long ∈ Array(0..2^20), member ∈ rel.Relation, granted ∈ rel.Relation)
+    where len(src) <= 2^20
+    ensure len(long) == len(from) && len(from) <= NAMES && (∀ i ∈ 0..len(from) - 1 : from[i] + long[i] <= len(src))
+{
+    var from := array { 0 : _ ∈ 0..NAMES - 1 }
+    var long := array { 0 : _ ∈ 0..NAMES - 1 }
+    var member := array { 0 : _ ∈ 0..LINES - 1 }
+    var granted := array { 0 : _ ∈ 0..LINES - 1 }
+    var n := 0
+    var m := 0
+    var g := 0
+    word = fn(i) { a = loop a = i { a < len(src) && src[a] == 32 -> again(a + 1); else -> a }; (a, loop b = a { b < len(src) && !space(src[b]) -> again(b + 1); else -> b }) }
+    two = fn(a) { digit = fn(i) { if i < len(src) && src[i] >= 48 && src[i] <= 57 { src[i] - 48 } else { 0 } }; 10 * digit(a) + digit(a + 1) }
+    // the number of the name src[a..b - 1]
+    named = fn(a, b) {
+        i = loop i = 0 {
+            i >= n -> n
+            long[i] == b - a && (loop k = 0 { k >= b - a || from[i] + k >= len(src) || a + k >= len(src) -> true; src[from[i] + k] != src[a + k] -> false; else -> again(k + 1) }) -> i
+            else -> again(i + 1)
+        }
+        if i == n && n < NAMES { from[n] := a; long[n] := b - a; n := n + 1 } else { () }
+        i
+    }
+    loop i = 0, line = 0
+        invariant 0 <= i && 0 <= n && n <= NAMES && 0 <= m && m <= LINES && 0 <= g && g <= LINES && len(from) == NAMES && len(long) == NAMES && len(member) == LINES && len(granted) == LINES &&
+            (∀ j ∈ 0..n - 1 : 0 <= from[j] && 0 <= long[j] && from[j] + long[j] <= len(src))
+    {
+        i >= len(src) || line >= LINES -> ()
+        else -> {
+            (a, b) = word(i)
+            (c, d) = word(b)
+            (e, f) = word(d)
+            (u, v) = word(f)
+            (s, t) = word(v)
+            who = named(a, b)
+            what = named(e, f)
+            holds = v == u || now <= day(100 * two(s) + two(s + 2), two(s + 5), two(s + 8))
+            if !holds { () } else if d == c + 2 { if m < LINES { member[m] := rel.row(who, what); m := m + 1 } else { () } } else { if g < LINES { granted[g] := rel.row(who, what); g := g + 1 } else { () } }
+            again(t + 1, line + 1)
+        }
+    }
+    (array { from[i] : i ∈ 0..n - 1 }, array { long[i] : i ∈ 0..n - 1 }, rel.of(alloc(member[0:m])), rel.of(alloc(granted[0:g])))
+}
+
+// WHO READS WHAT, by rules.
+fn follows(member ∈ rel.Relation, granted ∈ rel.Relation) (rel.Relation) {
+    access = rules {
+        inside(who, g) if member(who, g)
+        inside(who, h) if member(who, g), inside(g, h)
+        reads(who, d)  if granted(who, d)
+        reads(who, d)  if inside(who, g), granted(g, d)
+    }
+    reads = rules.called(access, "reads")
+    given = rules.told(rules.told(rules.nothing, rules.called(access, "member"), member), rules.called(access, "granted"), granted)
+    case rules.follow(access, given, 2^20) {
+        'some(all) -> rules.rows(all, reads)
+        'none -> abandon(FULL)
+    }
+}
+
+// The same by joining: who is inside what after one step more, until a round adds no one.
+fn after(r ∈ rel.Relation, s ∈ rel.Relation) (rel.Relation) { case rel.compose(r, s) { 'some(t) -> t; 'none -> abandon(FULL) } }
+fn stepped(member ∈ rel.Relation, granted ∈ rel.Relation) (rel.Relation) {
+    inside = loop all = member, new = member invariant rel.ordered(all) && rel.ordered(new) {
+        len(new) == 0 -> all
+        else -> { more = rel.minus(after(member, new), all); again(rel.union(all, more), more) }
+    }
+    rel.union(granted, after(inside, granted))
+}
+
+// a name's number, by its letters; NAMES where the policy has no such name
+fn known(src ∈ Array(0..127), from ∈ Array(0..2^20), long ∈ Array(0..2^20), name ∈ String) (0..NAMES)
+    where len(long) == len(from) && len(from) <= NAMES && (∀ i ∈ 0..len(from) - 1 : from[i] + long[i] <= len(src))
+{
+    b = utf8_encode(name)
+    loop i = 0 {
+        i >= len(from) -> NAMES
+        long[i] == len(b) && (loop k = 0 { k >= len(b) || from[i] + k >= len(src) -> true; src[from[i] + k] != b[k] -> false; else -> again(k + 1) }) -> i
+        else -> again(i + 1)
+    }
+}
+
+// each document with the people it is read by; whoever has no one in it is no group
+fn show(src ∈ Array(0..127), from ∈ Array(0..2^20), long ∈ Array(0..2^20), member ∈ rel.Relation, reads ∈ rel.Relation) (String)
+    where len(long) == len(from) && len(from) <= NAMES && (∀ i ∈ 0..len(from) - 1 : from[i] + long[i] <= len(src))
+{
+    text = fn(i) { if i < len(from) { a = from[i]; ascii(src, a, long[i]) } else { "?" } }
+    groups = rel.turned(member)
+    group = fn(i) { k = rel.place(groups, i * 2^23); k < len(groups) && rel.first(groups[k]) == i }
+    by = rel.turned(reads)
+    loop i = 0, line = "" invariant 0 <= i {
+        i >= len(by) -> io.print_line(line)
+        else -> {
+            d = rel.first(by[i])
+            who = rel.second(by[i])
+            begins = i == 0 || rel.first(by[i - 1]) != d
+            if begins && i > 0 { ignore(io.print_line(line)) } else { () }
+            start = if begins { text(d) ++ ":" } else { line }
+            again(i + 1, if group(who) { start } else { start ++ " " ++ text(who) })
+        }
+    }
+}
+
+export fn main() {
+    src = utf8_encode(policy)
+    (from, long, member, granted) = read(src, today())
+    named = fn(name) { known(src, from, long, name) }
+
+    reads = follows(member, granted)
+    ignore(show(src, from, long, member, reads))
+
+    // what would change: without the line `editors in staff`, and by the other way of writing it
+    less = rel.minus(member, rel.of(array { rel.row(named("editors"), named("staff")) }))
+    ignore(io.print_line("without `editors in staff` these are lost:"))
+    ignore(show(src, from, long, member, rel.minus(reads, stepped(less, granted))))
+
+    same = stepped(member, granted)
+    io.print_line(if len(rel.minus(reads, same)) + len(rel.minus(same, reads)) == 0 { "both ways agree" } else { "THE TWO WAYS DO NOT AGREE" })
+}

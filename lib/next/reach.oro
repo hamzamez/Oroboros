@@ -1,0 +1,152 @@
+// reach: WHERE ONE CAN GET TO FROM A PLACE, one step after another, and by which way.
+//
+//   use next/reach
+//   (count, order, place) = reach.from(tail, head, n, s)          place[v] < count where v can be reached from s
+//   (count, order, place, via, back) = reach.traced(tail, head, n, s)
+//   steps = reach.way(tail, head, order, via, back, place[v])     the steps from s to v, one after another
+//
+// WHAT IT IS. A graph of n places, 0 to n - 1, is its steps, tables tail and head: step e goes from tail[e] to head[e], and the
+// steps stand in order of tail. What is reached from s is the least set that has s and, with the place a step leaves, the place it
+// comes to. `order` is every place once, those reached first, in the order they were come to; `place` is where each stands in it.
+//
+// WHAT IS PROVEN, once, of every graph.
+//   Nothing is missed: a step from a place reached comes to a place reached. So whoever walks from s is always at one, however
+//   long the walk (`always`, by induction).
+//   Nothing is made up (`traced`): the i-th place reached, i above 0, is come to by the step via[i], from the place that stands at
+//   back[i], before it. `way` follows them back to s, and what it answers is proven to be a way: its first step leaves s, each
+//   step after it leaves where the one before came to, and the last comes to the place asked for.
+// Not proven, and tried on random graphs: that the way has as few steps as there can be. It has, since the places are looked at in
+// the order they are come to (Moore 1959).
+//
+// WHAT IT COSTS. Each step is looked at once at most: n + m. Whoever wants every pair of places calls it n times, n · (n + m), and
+// needs next/ways' table of n · n numbers only where a way has a length to compare.
+
+set Place = 0..2^26-1
+
+// where the steps from each place begin: those from v are at[v] up to at[v + 1]
+fn starts(tail ∈ Array(0..2^26-1), n ∈ 1..2^26) (at ∈ Array(0..2^26))
+    where len(tail) <= 2^26 && (∀ i ∈ 0..len(tail) - 1 : ∀ j ∈ 0..len(tail) - 1 : i <= j ⇒ tail[i] <= tail[j]) && (∀ e ∈ 0..len(tail) - 1 : tail[e] < n)
+    ensure len(at) == n + 1 && (∀ v ∈ 0..n : 0 <= at[v] && at[v] <= len(tail)) && (∀ v ∈ 0..n - 1 : at[v] <= at[v + 1]) &&
+        (∀ v ∈ 0..n : ∀ e ∈ 0..len(tail) - 1 : e < at[v] ⇔ tail[e] < v)
+{
+    var at := array { 0 : _ ∈ 0..n }
+    loop v = 0, e = 0
+        invariant 0 <= v && v <= n + 1 && len(at) == n + 1 && 0 <= e && e <= len(tail) && (∀ f ∈ 0..e - 1 : tail[f] < v) &&
+            (∀ u ∈ 0..v - 1 : 0 <= at[u] && at[u] <= len(tail)) && (v > 0 ⇒ at[v - 1] <= e) && (∀ u ∈ 0..v - 2 : at[u] <= at[u + 1]) &&
+            (∀ u ∈ 0..v - 1 : ∀ f ∈ 0..len(tail) - 1 : f < at[u] ⇔ tail[f] < u)
+    {
+        v > n -> at
+        e < len(tail) && tail[e] < v -> again(v, e + 1)
+        else -> { at[v] := e; again(v + 1, e) }
+    }
+}
+
+// The walk: `order` is a permutation of the places and `place` its inverse, the first t of it reached and the first h of those done
+// with, so a place is reached where it stands below t, and there is room for one more because it stands at or past t (Briggs and
+// Torczon 1993). `kept` is what is kept of each place come to, and what is known of it.
+fn walk(tail, head, n, s, kept) {
+    at = starts(tail, n)
+    var place := array { v : v ∈ 0..n - 1 }
+    var order := array { v : v ∈ 0..n - 1 }
+    order[0] := s
+    order[s] := 0
+    place[s] := 0
+    place[0] := s
+    t = loop h = 0, e = at[s], end = at[s + 1], t = 1
+        invariant 0 <= h && h < t && t <= n && len(place) == n && len(order) == n && order[0] == s &&
+            end == at[order[h] + 1] && at[order[h]] <= e && e <= end &&
+            (∀ i ∈ 0..n - 1 : 0 <= order[i] && order[i] < n && place[order[i]] == i) &&
+            (∀ v ∈ 0..n - 1 : 0 <= place[v] && place[v] < n && order[place[v]] == v) &&
+            kept.says(order, t) &&
+            kept.done(at, order, place, h, e, t)
+    {
+        e < end -> {
+            v = head[e]
+            j = place[v]
+            if j < t { again(h, e + 1, end, t) } else {
+                assert tail[e] == order[h]
+                kept.come(t, e, h)
+                x = order[t]
+                order[t] := v
+                order[j] := x
+                place[x] := j
+                place[v] := t
+                again(h, e + 1, end, t + 1)
+            }
+        }
+        else -> {
+            kept.turn(at, order, place, h, t)
+            if h + 1 >= t { t } else { w = order[h + 1]; again(h + 1, at[w], at[w + 1], t) }
+        }
+    }
+    (t, order, place)
+}
+
+pub fn from(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s ∈ 0..2^26-1) (count ∈ 1..2^26, order ∈ Array(0..2^26-1), place ∈ Array(0..2^26-1))
+    where s < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ i ∈ 0..len(tail) - 1 : ∀ j ∈ 0..len(tail) - 1 : i <= j ⇒ tail[i] <= tail[j]) &&
+        (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n)
+    ensure count <= n && len(order) == n && len(place) == n && order[0] == s &&
+        (∀ i ∈ 0..n - 1 : 0 <= order[i] && order[i] < n && place[order[i]] == i) && (∀ v ∈ 0..n - 1 : 0 <= place[v] && place[v] < n && order[place[v]] == v) &&
+        (∀ e ∈ 0..len(tail) - 1 : place[tail[e]] < count ⇒ place[head[e]] < count)
+{
+    walk(tail, head, n, s, record {
+        says : fn(order, t) { true },
+        come : fn(t, e, h) { () },
+        done : fn(at, order, place, h, e, t) {
+            (∀ f ∈ 0..len(tail) - 1 : place[tail[f]] < h ⇒ place[head[f]] < t) && (∀ f ∈ at[order[h]]..e - 1 : place[head[f]] < t) },
+        turn : fn(at, order, place, h, t) {
+            u = order[h]
+            assert ∀ f ∈ 0..len(tail) - 1 : tail[f] == u ⇒ at[u] <= f && f < at[u + 1]
+            assert ∀ f ∈ 0..len(tail) - 1 : place[tail[f]] <= h ⇒ place[head[f]] < t
+            ()
+        }
+    })
+}
+
+pub fn traced(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), n ∈ 1..2^26, s ∈ 0..2^26-1)
+    (count ∈ 1..2^26, order ∈ Array(0..2^26-1), place ∈ Array(0..2^26-1), via ∈ Array(0..2^26-1), back ∈ Array(0..2^26-1))
+    where s < n && len(tail) <= 2^26 && len(head) == len(tail) && (∀ i ∈ 0..len(tail) - 1 : ∀ j ∈ 0..len(tail) - 1 : i <= j ⇒ tail[i] <= tail[j]) &&
+        (∀ e ∈ 0..len(tail) - 1 : tail[e] < n) && (∀ e ∈ 0..len(tail) - 1 : head[e] < n)
+    ensure count <= n && len(order) == n && len(place) == n && len(via) == n && len(back) == n && order[0] == s &&
+        (∀ i ∈ 0..n - 1 : 0 <= order[i] && order[i] < n && place[order[i]] == i) && (∀ v ∈ 0..n - 1 : 0 <= place[v] && place[v] < n && order[place[v]] == v) &&
+        (∀ i ∈ 1..count - 1 : 0 <= back[i] && back[i] < i && 0 <= via[i] && via[i] < len(tail) && tail[via[i]] == order[back[i]] && head[via[i]] == order[i])
+{
+    var via := array { 0 : _ ∈ 0..n - 1 }
+    var back := array { 0 : _ ∈ 0..n - 1 }
+    (count, order, place) = walk(tail, head, n, s, record {
+        says : fn(order, t) { len(via) == n && len(back) == n &&
+            (∀ i ∈ 1..t - 1 : 0 <= back[i] && back[i] < i && 0 <= via[i] && via[i] < len(tail) && tail[via[i]] == order[back[i]] && head[via[i]] == order[i]) },
+        come : fn(t, e, h) { via[t] := e; back[t] := h },
+        done : fn(at, order, place, h, e, t) { true },
+        turn : fn(at, order, place, h, t) { () }
+    })
+    (count, order, place, via, back)
+}
+
+// The steps from the start to the place that stands at i, by what `traced` kept: none where i is 0.
+pub fn way(tail ∈ Array(0..2^26-1), head ∈ Array(0..2^26-1), order ∈ Array(0..2^26-1), via ∈ Array(0..2^26-1), back ∈ Array(0..2^26-1), i ∈ 0..2^26-1) (w ∈ Array(0..2^26-1))
+    where len(tail) <= 2^26 && len(head) == len(tail) && i < len(order) && len(via) == len(order) && len(back) == len(order) &&
+        (∀ k ∈ 1..i : 0 <= back[k] && back[k] < k && 0 <= via[k] && via[k] < len(tail) && tail[via[k]] == order[back[k]] && head[via[k]] == order[k])
+    ensure (i > 0 ⇔ len(w) > 0) && (∀ k ∈ 0..len(w) - 1 : 0 <= w[k] && w[k] < len(tail)) && (∀ k ∈ 0..len(w) - 2 : tail[w[k + 1]] == head[w[k]]) &&
+        (len(w) > 0 ⇒ tail[w[0]] == order[0] && head[w[len(w) - 1]] == order[i])
+{
+    var b := array { 0 : _ ∈ 0..i - 1 }
+    // the last d steps, from the place at j
+    d = loop j = i, d = 0
+        invariant 0 <= j && 0 <= d && j + d <= i && len(b) == i && (d == 0 ⇒ j == i) && (d > 0 ⇒ tail[b[i - d]] == order[j] && head[b[i - 1]] == order[i]) &&
+            (∀ k ∈ i - d..i - 1 : 0 <= b[k] && b[k] < len(tail)) && (∀ k ∈ i - d..i - 2 : tail[b[k + 1]] == head[b[k]])
+    {
+        j == 0 -> d
+        else -> { b[i - d - 1] := via[j]; again(back[j], d + 1) }
+    }
+    alloc(array { b[i - d + k] : k ∈ 0..d - 1 })
+}
+
+// Whoever walks from a place reached is always at one: w a walk of any length, step after step.
+pub fn always(tail ∈ Array(Int), head ∈ Array(Int), place ∈ Array(Int), count ∈ Int, w ∈ Array(Int), k ∈ Nat) ()
+    where k < len(w) && len(head) == len(tail) && (∀ i ∈ 0..len(w) - 1 : 0 <= w[i] && w[i] < len(tail)) && (∀ i ∈ 0..len(w) - 2 : tail[w[i + 1]] == head[w[i]]) &&
+        place[tail[w[0]]] < count && (∀ e ∈ 0..len(tail) - 1 : place[tail[e]] < count ⇒ place[head[e]] < count)
+    ensure place[head[w[k]]] < count
+{
+    if k > 0 { always(tail, head, place, count, w, k - 1) }
+}

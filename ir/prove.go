@@ -256,6 +256,10 @@ func (x *prover) rep(v V) V {
 		}
 		if s := x.def[v]; s != nil && (s.Op == OTabulate || !PlantLiteralTwice && (s.Op == OArray || s.Op == OGlobal) || x.pureTable(s)) { // one rule's table, made twice, is one table; and one of constants (litspec-2026-12-19)
 			if w, ok := x.tables[v]; ok {
+				if w != v && !PlantTwinNamedOnce { // that one may have been found another's since: a name is its class's root
+					v = w
+					continue
+				}
 				return w
 			}
 			x.tables[v] = v
@@ -4346,6 +4350,9 @@ func (x *prover) cellRead(s *Stmt) string {
 					n = 2
 				}
 				for _, a := range t.Args {
+					if isTable(x.f.Types[a]) && !PlantCellCountedHalf { // no table is a cell, and its name asks what the reads its rule makes are called, which is this count
+						continue
+					}
 					x.cells[x.rep(a)] += n
 				}
 			}
@@ -4359,6 +4366,10 @@ func (x *prover) cellRead(s *Stmt) string {
 	}
 	return fmt.Sprintf("c%d", r)
 }
+
+// PlantCellCountedHalf names a table while the calls given each cell are being counted, and PlantTwinNamedOnce leaves a table under the name it first had. Either alone is mended by the other: a table's text asked for another's name while the
+// other's was being found, and one table by one rule had two names, by the order of the questions (TestATableHasOneNameWhoeverAsksFirst).
+var PlantCellCountedHalf, PlantTwinNamedOnce bool
 
 // PlantIntervalOfAName says of a table's elements the interval of a name their rule reads (TestAnEntryAnswersATableOfPairs).
 var PlantIntervalOfAName bool

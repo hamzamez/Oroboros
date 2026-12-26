@@ -30,7 +30,7 @@ fn run(db, sql, given) {
 
 // the files put in, how many went in and how many did not
 fn filled(db) {
-    fileapi.search("*", (0, 0), fn(acc, d) {
+    (bad, r) = fileapi.search("*", (0, 0), fn(acc, d) {
         (n, lost) = acc
         name = d.cFileName[0:end(d.cFileName)]
         case {
@@ -49,6 +49,8 @@ fn filled(db) {
             }
         }
     })
+    (n, lost) = r
+    (n, if bad == 0 { lost } else { lost + 1 }) // what is after the one Windows did not give
 }
 
 fn made() {

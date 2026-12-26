@@ -24,7 +24,8 @@ export fn main() {
         else -> {
             at = waiting[i]
             all = at ++ "*"
-            (m, f, b, l) = if !nulfree(all) { (n, files, bytes, lost + 1) } else { fileapi.search(all, (n, files, bytes, lost), fn(acc, d) {
+            (m, f, b, l) = if !nulfree(all) { (n, files, bytes, lost + 1) } else {
+                (bad, r) = fileapi.search(all, (n, files, bytes, lost), fn(acc, d) {
                 (m, f, b, l) = acc
                 name = d.cFileName[0:end(d.cFileName)]
                 case {
@@ -46,7 +47,10 @@ export fn main() {
                         }
                     }
                 }
-            }) }
+            })
+                (m, f, b, l) = r
+                (m, f, b, if bad == 0 { l } else { l + 1 })
+            }
             again(i + 1, m, f, b, l)
         }
     }

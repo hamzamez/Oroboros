@@ -23,8 +23,8 @@ func TestATargetsDefinitionNamesItsSiblingBare(t *testing.T) {
 	}
 	count := func(pattern string) string {
 		return "use win/print\nuse windows/fileapi\n\nexport fn main() {\n" +
-			"    n = fileapi.search(\"" + filepath.ToSlash(filepath.Join(dir, pattern)) + "\", 0, fn(acc, d) { acc + 1 })\n" +
-			"    print.print_int(n)\n    0\n}\n"
+			"    (bad, n) = fileapi.search(\"" + filepath.ToSlash(filepath.Join(dir, pattern)) + "\", 0, fn(acc, d) { acc + 1 })\n" +
+			"    print.print_int(if bad == 0 { n } else { -1 })\n    0\n}\n"
 	}
 	for pattern, want := range map[string]string{"a*.txt": "2", "*.txt": "3", "*.zz": "0"} {
 		got, err := runOn(t, count(pattern), "windows")
@@ -46,6 +46,27 @@ func TestATargetsDefinitionNamesItsSiblingBare(t *testing.T) {
 		_, err := runOn(t, call, "windows")
 		if err == nil || !strings.Contains(err.Error(), "does not make it `pub`") || !strings.Contains(err.Error(), name) {
 			t.Errorf("%s: want it refused as the target's own, got %v", name, err)
+		}
+	}
+}
+
+// A FOLD OVER WHAT WINDOWS ANSWERS SAYS HOW IT ENDED (wrong-answers.md). FindNextFileA is 0 at the end and at a failure, and the search took both for the end: a name of 150 é, 300 bytes of UTF-8 where the record has 260, ended it
+// with nothing said, so a mirror of the folder was without the files after it. Its error is answered, ERROR_MORE_DATA 234; a folder that is not there is an error too, and a pattern of no file is none.
+func TestASearchSaysHowItEnded(t *testing.T) {
+	dir := t.TempDir()
+	for _, f := range []string{"a.txt", "b.txt", "m" + strings.Repeat("é", 150) + ".txt", "z.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, f), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	asked := func(call, pattern string) string {
+		return "use win/print\nuse windows/fileapi\nexport fn main() {\n    (bad, n) = fileapi." + call + "(\"" + filepath.ToSlash(filepath.Join(dir, pattern)) + "\", 0, fn(acc, d) { acc + 1 })\n    print.print_int(bad * 1000 + n)\n    0\n}\n"
+	}
+	for _, c := range []struct{ call, pattern, want string }{
+		{"search", "*.txt", "234002"}, {"searchBasic", "*.txt", "234002"}, {"search", "?.txt", "3"}, {"search", "*.zz", "0"}, {"search", "gone/*", "3000"},
+	} {
+		if got, err := runOn(t, asked(c.call, c.pattern), "windows"); err != nil || got != c.want {
+			t.Errorf("%s %s: got %q, %v; want %s, the error in thousands and the files given", c.call, c.pattern, got, err, c.want)
 		}
 	}
 }

@@ -11,6 +11,7 @@ module windows/fileapi {
     use windows/minwinbase
     use windows/winnt
     use windows/stringapiset
+    use windows/errhandlingapi
 
     // CreateFileA(path, access, share, security, disposition, flags, template)
     // answers a HANDLE, INVALID_HANDLE_VALUE ((HANDLE)−1) on failure, the reason
@@ -67,25 +68,26 @@ module windows/fileapi {
     fn FindClose(h ∈ FIND) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
 
     // A SEARCH IS A FOLD OVER THE FILES A PATTERN MATCHES (win32-audit-2026-12-01 §A option 3, set-aside-2026-12-01 item 1):
-    // step(acc, d) for each file's data d, from z. The search is opened, walked and closed here, once on every path, so its
-    // handle is used by nothing after FindClose (the book's finding 219: FindNextFileA after FindClose crashed) and closed
-    // once. A pattern matching nothing is z.
-    pub fn search(p ∈ String, z, step) where nulfree(p) {
-        (d, h) = FindFirstFileA(p)
-        case h {
-            'none -> z
-            'some(f) -> {
-                r = loop acc = step(z, d), more = 1 {
-                    more == 0 -> acc
-                    else -> {
-                        (e, ok) = FindNextFileA(f)
-                        if ok == 0 { again(acc, 0) } else { again(step(acc, e), 1) }
-                    }
-                }
-                ignore(FindClose(f))
-                r
+    // step(acc, d) for each file's data d, from z, and `(bad, r)` = 0 and the fold where every one was given; else Windows' error, and the fold
+    // of those before it. FindNextFileA answers 0 at the end and at a failure alike, and the last error says which: a name longer
+    // than 259 bytes of UTF-8 is a failure, ERROR_MORE_DATA 234, and was the end of the search, said by nothing, until 2026-12-26.
+    // The search is opened, walked and closed here, once on every path, so its handle is used by nothing after FindClose (the
+    // book's finding 219: FindNextFileA after FindClose crashed) and closed once. A pattern matching nothing is (0, z).
+    fn walked(f ∈ FIND, d, z, step) {
+        (bad, r) = loop acc = step(z, d), more = 1, bad = 0 {
+            more == 0 -> (bad, acc)
+            else -> {
+                (e, ok) = FindNextFileA(f)
+                if ok == 0 { x = errhandlingapi.GetLastError(); again(acc, 0, if x == 18 { 0 } else { x }) } else { again(step(acc, e), 1, 0) } // ERROR_NO_MORE_FILES
             }
         }
+        ignore(FindClose(f))
+        (bad, r)
+    }
+    fn unfound(z) { x = errhandlingapi.GetLastError(); (if x == 2 { 0 } else { x }, z) } // ERROR_FILE_NOT_FOUND, no file is of the pattern
+    pub fn search(p ∈ String, z, step) where nulfree(p) {
+        (d, h) = FindFirstFileA(p)
+        case h { 'none -> unfound(z); 'some(f) -> walked(f, d, z, step) }
     }
 
     // GetFileSizeEx(h, &size): the size, a result the host writes through its
@@ -130,20 +132,7 @@ module windows/fileapi {
     }
     pub fn searchBasic(p ∈ String, z, step) where nulfree(p) {
         (d, h) = FindFirstFileExA_basic(p)
-        case h {
-            'none -> z
-            'some(f) -> {
-                r = loop acc = step(z, d), more = 1 {
-                    more == 0 -> acc
-                    else -> {
-                        (e, ok) = FindNextFileA(f)
-                        if ok == 0 { again(acc, 0) } else { again(step(acc, e), 1) }
-                    }
-                }
-                ignore(FindClose(f))
-                r
-            }
-        }
+        case h { 'none -> unfound(z); 'some(f) -> walked(f, d, z, step) }
     }
 
     // A SEARCH OF VOLUMES, winbase's FindFirstVolumeA, is closed by FindVolumeClose and by no CloseHandle: a kind of its own. Its page: the handle
@@ -166,7 +155,8 @@ module windows/fileapi {
     // A FILE'S OTHER NAMES AND ITS STREAMS, each a search as `search` is one, closed by FindClose and used by nothing after it, so the four are the target's own. Both are asked in UTF-16 alone
     // (stringapiset.wide). links is a fold over the names a file has, `\folder\name` from its volume's root: one, and one more for each hard link. A name is of 32,767 units at most, a path's bound.
     // streams is a fold over its streams, step(acc, name, size): `::$DATA` is what a listing shows, and `:Zone.Identifier:$DATA` where a browser says it is from the web. A WIN32_FIND_STREAM_DATA is a size
-    // of eight bytes, signed, and a name of 296 characters. A file that is not there, or whose volume has none, is z.
+    // of eight bytes, signed, and a name of 296 characters. Each answers `(bad, r)` as `search` does: 0 where every one was given, and else
+    // Windows' error and the fold of those before it. A file with no streams is (0, z).
     fn FindFirstFileNameW(p ∈ Array(0..255), flags ∈ minwindef.DWORD, n ∈ minwindef.DWORD inout, b ∈ Array(0..255) inout) (r ∈ Option(FIND)) where len(p) >= 2 && len(p) % 2 == 0 && p[len(p)-1] == 0 && p[len(p)-2] == 0 && flags == 0 && 2 * n <= len(b) ensure p' == p && b' ↦ _ {
         host expr call FindFirstFileNameW(p, flags, &n, b) stdcall lib "kernel32" niche -1
     }
@@ -176,20 +166,21 @@ module windows/fileapi {
     }
     fn FindNextStreamW(h ∈ FIND, d ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(d) >= 600 ensure d' ↦ _ { host expr call FindNextStreamW stdcall lib "kernel32" }
 
+    fn atEnd() { x = errhandlingapi.GetLastError(); if x == 38 { 0 } else { x } } // ERROR_HANDLE_EOF, there is no more
     pub fn links(p ∈ Array(0..255), z, step) where len(p) >= 2 && len(p) % 2 == 0 && p[len(p)-1] == 0 && p[len(p)-2] == 0 {
         var b := array { 0 : _ ∈ 0..65535 }
         var n := 32768
         h = FindFirstFileNameW(p, 0, n, b)
         case h {
-            'none -> z
+            'none -> (errhandlingapi.GetLastError(), z)
             'some(f) -> {
-                r = loop acc = step(z, stringapiset.narrow(b, stringapiset.units(b))) {
+                (bad, r) = loop acc = step(z, stringapiset.narrow(b, stringapiset.units(b))) {
                     n := 32768
                     more = FindNextFileNameW(f, n, b)
-                    if more == 0 { acc } else { again(step(acc, stringapiset.narrow(b, stringapiset.units(b)))) }
+                    if more == 0 { (atEnd(), acc) } else { again(step(acc, stringapiset.narrow(b, stringapiset.units(b)))) }
                 }
                 ignore(FindClose(f))
-                r
+                (bad, r)
             }
         }
     }
@@ -202,14 +193,14 @@ module windows/fileapi {
         var d := array { 0 : _ ∈ 0..599 }
         h = FindFirstStreamW(p, 0, d, 0)
         case h {
-            'none -> z
+            'none -> (atEnd(), z)
             'some(f) -> {
-                r = loop acc = step(z, streamName(d), streamSize(d)) {
+                (bad, r) = loop acc = step(z, streamName(d), streamSize(d)) {
                     more = FindNextStreamW(f, d)
-                    if more == 0 { acc } else { again(step(acc, streamName(d), streamSize(d))) }
+                    if more == 0 { (atEnd(), acc) } else { again(step(acc, streamName(d), streamSize(d))) }
                 }
                 ignore(FindClose(f))
-                r
+                (bad, r)
             }
         }
     }

@@ -7,6 +7,7 @@
 // CertOpenSystemStoreA(0, "ROOT") is what the person's programs trust, and a name that is none of the system's makes a new store. A handle of the older cryptography is a number, and its hash is made in pieces.
 module windows/wincrypt {
     use llvm
+    use windows/errhandlingapi
     use windows/basetsd
     use windows/stringapiset
     use windows/minwindef
@@ -18,7 +19,7 @@ module windows/wincrypt {
     pub fn certificates(s, z, step) {
         loop c = CertEnumCertificatesInStore(s, 'none), acc = z {
             else -> case c {
-                'none -> acc
+                'none -> { x = errhandlingapi.GetLastError(); (if x == 2148081668 || x == 18 { 0 } else { x }, acc) } // CRYPT_E_NOT_FOUND, or of a store another provider keeps ERROR_NO_MORE_FILES: there is no more
                 'some(x) -> { next = step(acc, x); again(CertEnumCertificatesInStore(s, 'some(x)), next) }
             }
         }

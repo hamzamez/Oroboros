@@ -47,7 +47,6 @@ func TestAnInlineArrayIsTheStructsOwn(t *testing.T) {
 	font := strings.Replace(fontRoundTrip, "LAST", "31", 1)
 	const find = `use win/print
 use windows/fileapi
-use windows/errhandlingapi
 
 fn strlen(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
 
@@ -58,8 +57,9 @@ fn first(acc, d) {
 }
 
 export fn main() {
-    (n, a, b, c, e) = fileapi.search("C:/Windows/System32/kernel32.d*", (0, 0, 0, 0, 0), first)
-    if n == 0 { print.print_int(0 - errhandlingapi.GetLastError()); 0 } else {
+    (bad, r) = fileapi.search("C:/Windows/System32/kernel32.d*", (0, 0, 0, 0, 0), first)
+    (n, a, b, c, e) = r
+    if n == 0 { print.print_int(0 - bad); 0 } else {
         print.print_int(a)
         print.print_int(b)
         print.print_int(c)

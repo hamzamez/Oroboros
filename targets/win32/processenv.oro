@@ -25,13 +25,13 @@ module windows/processenv {
     }
 
     // THE ENVIRONMENT, every variable of it: GetEnvironmentStringsW answers a block of texts, NAME=value each with its zero and one more zero after the last, which is the program's until
-    // FreeEnvironmentStringsW, and only that block may be given to it. So the two are the target's own, and `environment` is a fold over the texts, step(acc, s) for each, from z, in the
+    // FreeEnvironmentStringsW, and only that block may be given to it. So the two are the target's own, and `environment` is whether it answered one, and a fold over the texts, step(acc, s) for each, from z, in the
     // block's order. A drive's directory is one of them too, =C:=C:\here, whose name begins with the =.
     fn GetEnvironmentStringsW() (p ∈ ptr) { host expr call GetEnvironmentStringsW stdcall lib "kernel32" }
     fn FreeEnvironmentStringsW(p ∈ ptr) (r ∈ minwindef.BOOL) { host expr call FreeEnvironmentStringsW stdcall lib "kernel32" }
     pub fn environment(z, step) {
         p = GetEnvironmentStringsW()
-        if llvm.address(p) == 0 { z } else {
+        if llvm.address(p) == 0 { (false, z) } else {
             r = loop acc = z, at = 0 {
                 at > 2^40 -> acc
                 else -> {
@@ -44,7 +44,7 @@ module windows/processenv {
                 }
             }
             ignore(FreeEnvironmentStringsW(p))
-            r
+            (true, r)
         }
     }
 }

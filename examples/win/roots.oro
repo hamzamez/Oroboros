@@ -20,8 +20,8 @@ export fn main() {
     case wincrypt.CertOpenSystemStoreA(0, "ROOT") {
         'none -> ignore(print.print_str("no store"))
         'some(s) -> {
-            n = wincrypt.certificates(s, 0, fn(n, c) { ignore(line(c)); n + 1 })
-            ignore(print.print_str(decimal(n) ++ " certificates"))
+            (bad, n) = wincrypt.certificates(s, 0, fn(n, c) { ignore(line(c)); n + 1 })
+            ignore(print.print_str(decimal(n) ++ " certificates" ++ if bad == 0 { "" } else { ", and not all: error " ++ decimal(bad) }))
             ignore(wincrypt.CertCloseStore('some(s), 0))
         }
     }

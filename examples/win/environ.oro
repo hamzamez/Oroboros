@@ -31,6 +31,6 @@ fn asked(args, s) {
 
 export fn main() {
     a = os.Args()
-    n = processenv.environment(0, fn(k, s) { if len(a) < 2 || asked(a, s) { ignore(print.print_str(s)); if k < 2^31 { k + 1 } else { k } } else { k } })
-    ignore(print.print_str(decimal(n) ++ if n == 1 { " variable" } else { " variables" }))
+    (ok, n) = processenv.environment(0, fn(k, s) { if len(a) < 2 || asked(a, s) { ignore(print.print_str(s)); if k < 2^31 { k + 1 } else { k } } else { k } })
+    ignore(print.print_str(if !ok { "not read" } else { decimal(n) ++ if n == 1 { " variable" } else { " variables" } }))
 }

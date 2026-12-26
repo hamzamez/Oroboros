@@ -15,8 +15,8 @@ export fn main() {
         else -> {
             s = a[i]
             if nulfree(s) {
-                n = shellapi.arguments(stringapiset.wide(s), 0, fn(k, one) { ignore(print.print_str(decimal(k) ++ " [" ++ one ++ "]")); if k < 2^31 { k + 1 } else { k } })
-                ignore(print.print_str(decimal(n) ++ if n == 1 { " part" } else { " parts" }))
+                (bad, n) = shellapi.arguments(stringapiset.wide(s), 0, fn(k, one) { ignore(print.print_str(decimal(k) ++ " [" ++ one ++ "]")); if k < 2^31 { k + 1 } else { k } })
+                ignore(print.print_str(if bad != 0 { "not taken apart: error " ++ decimal(bad) } else { decimal(n) ++ if n == 1 { " part" } else { " parts" } }))
             }
             again(i + 1)
         }

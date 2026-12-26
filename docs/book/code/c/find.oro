@@ -11,6 +11,7 @@ fn first(acc, found) {
 }
 
 export fn main() {
-    (n, w, k) = fileapi.search("C:/Windows/System32/kernel32.d*", (0, 0, 0), first)
-    if n == 0 { print.print_int(0 - 1); 0 } else { print.print_int(w); print.print_int(k); 0 }
+    (bad, r) = fileapi.search("C:/Windows/System32/kernel32.d*", (0, 0, 0), first)
+    (n, w, k) = r
+    if bad != 0 || n == 0 { print.print_int(0 - 1); 0 } else { print.print_int(w); print.print_int(k); 0 }
 }

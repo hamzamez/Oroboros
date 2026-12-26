@@ -8,11 +8,11 @@ use windows/stringapiset
 
 fn said(s ∈ String) where nulfree(s) {
     ignore(print.print_str(s ++ ":"))
-    n = fileapi.streams(stringapiset.wide(s), 0, fn(k, name, size) {
+    (bad, n) = fileapi.streams(stringapiset.wide(s), 0, fn(k, name, size) {
         ignore(print.print_str("  " ++ name ++ " " ++ decimal(size) ++ " bytes" ++ if name == ":Zone.Identifier:$DATA" { ", from the web" } else { "" }))
         if k < 4096 { k + 1 } else { k }
     })
-    if n == 0 { ignore(print.print_str("  no streams")) } else { () }
+    case { bad != 0 -> ignore(print.print_str("  not all were read: error " ++ decimal(bad))); n == 0 -> ignore(print.print_str("  no streams")); else -> () }
 }
 
 export fn main() {

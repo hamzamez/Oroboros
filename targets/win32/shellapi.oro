@@ -53,19 +53,20 @@ module windows/shellapi {
 module windows/shellapi {
     use llvm
     use windows/basetsd
+    use windows/errhandlingapi
     use windows/held
     use windows/stringapiset
 
     // A COMMAND LINE TAKEN APART, as Windows' own programs take theirs: CommandLineToArgvW answers "a block of contiguous memory for pointers to the argument strings, and for the argument strings themselves", freed by one
-    // call of LocalFree. So the two are the target's own, and `arguments` is a fold over them, step(acc, argument) from z, in their order. line is UTF-16 (stringapiset.wide). The first is the program's name, by simpler
+    // call of LocalFree. So the two are the target's own, and `arguments` is Windows' error, 0 for none, and a fold over them, step(acc, argument) from z, in their order. line is UTF-16 (stringapiset.wide). The first is the program's name, by simpler
     // rules: no backslash is anything but itself in it. Of an empty line Windows answers the path of the program that asks, and where a line begins with a space, the first is empty.
     fn CommandLineToArgvW(lpCmdLine ∈ Array(0..255)) (n ∈ minwindef.INT, r ∈ ptr) where len(lpCmdLine) >= 2 && len(lpCmdLine) % 2 == 0 && lpCmdLine[len(lpCmdLine)-1] == 0 && lpCmdLine[len(lpCmdLine)-2] == 0 ensure lpCmdLine' == lpCmdLine && lpCmdLine' ↦ _ { host expr call CommandLineToArgvW(lpCmdLine, &n) stdcall lib "shell32" }
     pub fn arguments(line ∈ Array(0..255), z, step) where len(line) >= 2 && len(line) % 2 == 0 && line[len(line)-1] == 0 && line[len(line)-2] == 0 {
         (n, p) = CommandLineToArgvW(line)
-        if llvm.address(p) == 0 { z } else {
+        if llvm.address(p) == 0 { (errhandlingapi.GetLastError(), z) } else {
             r = loop i = 0, acc = z { i >= n -> acc; else -> again(i + 1, step(acc, stringapiset.read_at(llvm.pointer_of(held.address(llvm.offset(p, basetsd.POINTER_BYTES * i)))))) }
             ignore(held.LocalFree(p))
-            r
+            (0, r)
         }
     }
 }

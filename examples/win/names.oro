@@ -8,8 +8,8 @@ use windows/stringapiset
 
 fn said(s ∈ String) where nulfree(s) {
     ignore(print.print_str(s ++ ":"))
-    n = fileapi.links(stringapiset.wide(s), 0, fn(k, name) { ignore(print.print_str("  " ++ name)); if k < 1024 { k + 1 } else { k } })
-    ignore(print.print_str(case { n == 0 -> "no such file"; n == 1 -> "one name"; else -> decimal(n) ++ " names of one file" }))
+    (bad, n) = fileapi.links(stringapiset.wide(s), 0, fn(k, name) { ignore(print.print_str("  " ++ name)); if k < 1024 { k + 1 } else { k } })
+    ignore(print.print_str(case { bad == 2 || bad == 3 -> "no such file"; bad != 0 -> "not all were read: error " ++ decimal(bad); n == 1 -> "one name"; else -> decimal(n) ++ " names of one file" }))
 }
 
 export fn main() {

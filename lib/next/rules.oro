@@ -76,7 +76,7 @@ pub notation rules(w ∈ String) {
     var na := 0         // how many atoms, this one with them,
     var h := 0          // and which it is
     var k := 0          // how many of its names
-    (bad, why) = if read != 1 { grammar.failure(TEXT, src) } else {
+    (bad, why) = if read != 1 { grammar.fault(TEXT, src) } else {
         // o: where the last thing that opened did
         loop i = 0, o = 0 {
             i >= ne -> (0 - 1, "")

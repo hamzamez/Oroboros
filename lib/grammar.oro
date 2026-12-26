@@ -432,13 +432,21 @@ fn standing(src ∈ Array(0..255), p) (String) {
 // WHERE A TEXT IS NO TEXT OF THE GRAMMAR, AND WHAT IS WRONG THERE: a place of it, the farthest the parse came to, and the words, "expected
 // a value, found `]`". Of a text that `parse` refuses; it costs two runs more, which a text that is right does not pay.
 pub fn failure(g, src ∈ Array(0..255)) (at ∈ Nat, why ∈ String) where len(src) < 2^24 ensure at <= len(src) {
+    (p, full, why) = missed(g, src)
+    (p, if full { why } else { why ++ ", " ++ standing(src, p) })
+}
+
+// the same of a notation's text, for its `'err`: the compiler shows itself what stands at the place, so the words are what was expected and no more
+pub fn fault(g, src ∈ Array(0..255)) (at ∈ Nat, why ∈ String) where len(src) < 2^24 ensure at <= len(src) { (p, _, why) = missed(g, src); (p, why) }
+
+fn missed(g, src ∈ Array(0..255)) (at ∈ Nat, full ∈ Bool, why ∈ String) where len(src) < 2^24 ensure at <= len(src) {
     (far, nw, want, full) = trace(g, src)
     // at a letter's first byte
     p = loop p = far { p > 0 && p < len(src) && src[p] >= 128 && src[p] < 192 -> again(p - 1); else -> p }
-    (p, case {
+    (p, full != 0, case {
         full == 1 -> "it is nested too deep to be read"
         full == 2 -> "it has more parts than there is room for"
-        else -> "expected " ++ expected(g, want, nw) ++ ", " ++ standing(src, p)
+        else -> "expected " ++ expected(g, want, nw)
     })
 }
 

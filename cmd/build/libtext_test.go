@@ -236,8 +236,7 @@ func TestATextsPartsAreGos(t *testing.T) {
 	}
 	src := strings.ReplaceAll(partsProgram, "SEED", fmt.Sprint(seed))
 	relateHolds(t, src, want.String(), "texts.oro",
-		[2]string{"c == 32 || 9 <= c && c <= 13 { c == 32 || 9 <= c && c <= 13 }", "c == 32 || 9 <= c && c <= 12 { c == 32 || 9 <= c && c <= 12 }"},
-		[2]string{"65 <= b[i] && b[i] <= 90", "65 <= b[i] && b[i] < 90"},
+		[2]string{"{ chars.lower(b[i]) : i", "{ chars.upper(b[i]) : i"},
 		[2]string{"{ s } else { part(b, a, h) }", "{ s } else { part(b, a, len(b)) }"},
 		[2]string{"{ host.ends(s, p) }", "{ host.begins(s, p) }"})
 	if !planted.Due(t) {

@@ -374,11 +374,11 @@ func TestARuleThatIsNoneIsRefusedWhereItIsWrong(t *testing.T) {
 		{"a(x) if b(x), c(y)", "nothing the rule asks ties"},
 		{"a(x) if b(x) a(x, y) if b(x), b(y)", "another number of names"},
 		{"a(x) if b(x, y), b(y, z), b(z, w)", "three names at most"},
-		{"a(x)", "in the middle"},
-		{"a(x) when b(x)", "`if` stands"},
+		{"a(x)", "expected `if`"},
+		{"a(x) when b(x)", "`when b(x)`: expected `if`"},
 		{"a(x, y, z) if b(x)", "of one name or of two"},
-		{"", "no rule"},
-		{"a(7) if b(x)", "begins with a letter"},
+		{"", "expected a rule"},
+		{"a(7) if b(x)", "`7) if b(x)`: expected a name"},
 	} {
 		got := relateRun(t, "../../lib", "use next/rules (rules)\nuse io\nexport fn main() {\n    r = rules { "+c[0]+" }\n    io.print_int(rules.called(r, \"a\"))\n}\n", "go")
 		if !strings.HasPrefix(got, "refused: ") || !strings.Contains(got, c[1]) {

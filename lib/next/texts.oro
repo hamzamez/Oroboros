@@ -51,6 +51,6 @@ pub fn trimmed(s ∈ String) (String) {
 // A to Z as a to z
 pub fn small(s ∈ String) (String) {
     b = utf8_encode(s)
-    f = alloc(array { if 65 <= b[i] && b[i] <= 90 { b[i] + 32 } else { b[i] } : i ∈ 0..len(b) - 1 })
+    f = alloc(array { chars.lower(b[i]) : i ∈ 0..len(b) - 1 })
     if utf8_valid(f) { utf8_decode(f) } else { abandon("texts.small: a text that is none") }
 }

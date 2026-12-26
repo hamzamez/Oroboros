@@ -55,7 +55,7 @@ pub fn decode_by(y ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (r ∈ Ar
 
 // the digit's small letter, and its capital
 pub fn letter(d ∈ Digit) (r ∈ 48..102) ensure (d < 10 ⇒ r == 48 + d) && (d >= 10 ⇒ r == 87 + d) { chars.digit_of(d) }
-pub fn capital(d ∈ Digit) (r ∈ 48..70) ensure (d < 10 ⇒ r == 48 + d) && (d >= 10 ⇒ r == 55 + d) { chars.upper(chars.digit_of(d)) }
+pub fn capital(d ∈ Digit) (r ∈ 48..70) ensure (d < 10 ⇒ r == 48 + d) && (d >= 10 ⇒ r == 55 + d) { if d < 10 { 48 + d } else { 55 + d } }
 
 // the digit a letter of either case is, and 16 where the byte is none
 pub fn digit(l ∈ Byte) (0..16) {

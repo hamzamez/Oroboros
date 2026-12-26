@@ -52,7 +52,7 @@
 // name or a number, below 0. A rule is cells too, in an order in which each stands behind all that is in it, so that it is made anew by one pass over them, its
 // unknowns moved. It is made only where the question has an unknown in that place, and compared where it stands otherwise (as Warren's machine does, 1983).
 // What was given to an older unknown is written down, and taken back when another rule is tried.
-use next/chars
+use grammar
 use next/list as lists
 use result
 
@@ -66,9 +66,37 @@ DONE = 4
 FIRST = 5
 NONE = -1           // word(name 0, 0)
 
-// what a name is written with
-fn letter(c) { chars.letter(c) || chars.digit(c) || c == 95 }
-fn ends(src, i) { loop j = i { j < len(src) && letter(src[j]) -> again(j + 1); else -> j } }
+// how the rules are written
+TEXT = grammar.peg {
+    skip <- ([ \t\n\r] / "//" [^\n]*)*
+    rule all <- clause+
+    rule clause "a rule" <- relation (given relation ("," relation)*)?
+    rule relation <- word "(" part ("," part)* ")"
+    rule part "a part" <- thing / number / unknown / list
+    rule thing <- name ("(" part ("," part)* ")")?
+    rule list <- "[" (part ("," part)* ("|" rest)?)? "]"
+    rule rest <- part
+    token given "`if`" <- "if" ![a-zA-Z0-9_]
+    token word "a relation" <- [a-zA-Z_] [a-zA-Z0-9_]*
+    token name "a name" <- "'" [a-zA-Z_] [a-zA-Z0-9_]*
+    token number "a number" <- [0-9]+ ![a-zA-Z_]
+    token unknown "an unknown" <- [a-zA-Z_] [a-zA-Z0-9_]*
+}
+// what the fold of a text is told of, by the rules' numbers, from 2 as they are written: 2 r where rule r opens and 2 r + 1 where it closes
+CLAUSE = 6
+A_CLAUSE = 7
+RELATION = 8
+A_RELATION = 9
+THING = 12
+A_THING = 13
+LIST = 14
+A_LIST = 15
+THE_REST = 17
+A_WORD = 21
+A_NAME = 23
+A_NUMBER = 25
+AN_UNKNOWN = 27
+
 fn among(src, st, ln, from, n, o, e) {
     loop i = from {
         i >= n -> n
@@ -99,10 +127,11 @@ pub notation prolog(w ∈ String) {
     var st := table(L)              // the parts read and not yet closed
     var sl := table(L)
     var ps := 0
-    var fk := table(L)              // what is open: 0 a relation, 1 a thing, 2 a list, 3 a list past its `|`; its name; where its parts begin
-    var fo := table(L)
+    var fo := table(L)              // what is open, a thing or a list, d the innermost: a thing's name, or 1 where a list says what its rest is, where its parts begin, and where it stands
     var fb := table(L)
+    var fp := table(L)
     var d := 0
+    var rel := 0                    // the relation that is read
     var goals := table(L)           // this rule's, the first the head
     var ng := 0
     var head := table(L)            // the rules
@@ -130,77 +159,73 @@ pub notation prolog(w ∈ String) {
         body[nr] := st[0]
         nr := nr + 1
     }
-    (bad, why) = loop i = 0, want = 0 {
-        i >= len(src) -> if want == 4 || want == 6 { done(); (0 - 1, "") } else if want == 0 { (0, "there is no rule") } else { (len(src), "the rules end in the middle of one") }
-        chars.blank(src[i]) && want != 7 -> again(i + 1, want)
-        src[i] == 47 && i + 1 < len(src) && src[i + 1] == 47 && want != 7 -> again(loop j = i { j < len(src) && src[j] != 10 -> again(j + 1); else -> j }, want)
-        want == 1 || want == 7 && src[i] == 40 -> if src[i] == 40 { again(i + 1, 2) } else { (i, "what a relation is of stands in parentheses, `member(x, g)`") }
-        want == 7 -> { d := d - 1; part(name_word(fo[d], 0), nc); again(i, 3) }
-        want == 3 && src[i] == 44 -> if fk[d - 1] == 3 { (i, "a list ends after what stands behind `|`") } else if ps - fb[d - 1] >= ARGS && fk[d - 1] < 2 { (i, "a thing is of 15 parts at most") } else { again(i + 1, 2) }
-        want == 3 && src[i] == 41 && fk[d - 1] < 2 -> {
-            d := d - 1
-            o = fo[d]
-            n = ps - fb[d]
-            close(o, fb[d])
-            if fk[d] == 1 { again(i + 1, 3) } else if many[o] > 0 && many[o] != n { (ns[o], "this relation is of another number of things in another place") } else {
-                many[o] := n
-                goals[ng] := st[ps - 1]
-                ng := ng + 1
-                ps := ps - 1
-                again(i + 1, if ng == 1 { 4 } else { 6 })
-            }
-        }
-        want == 3 && src[i] == 124 && fk[d - 1] == 2 -> { fk[d - 1] := 3; again(i + 1, 2) }
-        src[i] == 93 && (want == 3 && fk[d - 1] >= 2 || want == 8) -> {
-            d := d - 1
-            b = fb[d]
-            if fk[d] == 2 { part(name_word(1, 0), nc) } else { () }
-            // from the last on, each before the rest
-            loop { ps <= b + 1 -> (); else -> { rest = st[ps - 1]; close(2, ps - 2); again() } }
-            again(i + 1, 3)
-        }
-        want == 3 -> (i, if fk[d - 1] == 3 { "a `]` ends the list" } else if fk[d - 1] == 2 { "a `,`, a `|` or a `]` stands after what is in a list" } else { "a `,` or a `)` stands after a part" })
-        want == 6 && src[i] == 44 -> again(i + 1, 5)
-        want == 2 || want == 8 -> {
-            c = src[i]
-            e = ends(src, i)
-            if c == 91 { fk[d] := 2; fb[d] := ps; d := d + 1; again(i + 1, 8) } else if c == 39 {
-                z = ends(src, i + 1)
-                if z == i + 1 || chars.digit(src[i + 1]) { (i, "a name begins with a letter, `'anna`") } else {
-                    o = among(src, ns, nl, FIRST, nn, i + 1, z)
-                    if o == nn { ns[nn] := i + 1; nl[nn] := z - i - 1; nn := nn + 1 } else { () }
-                    fk[d] := 1
-                    fo[d] := o
-                    fb[d] := ps
-                    d := d + 1
-                    again(z, 7)
+    // the number of the name that is src[o..e - 1], a new one where there is none
+    named = fn(o, e) {
+        k = among(src, ns, nl, FIRST, nn, o, e)
+        if k == nn { ns[nn] := o; nl[nn] := e - o; nn := nn + 1 } else { () }
+        k
+    }
+    (read, ne, ev) = grammar.parse(TEXT, src)
+    (bad, why) = if read != 1 { grammar.fault(TEXT, src) } else {
+        // o: where the last thing that opened did
+        loop i = 0, o = 0 {
+            i >= ne -> (0 - 1, "")
+            else -> {
+                x = ev[2 * i]
+                e = ev[2 * i + 1]
+                case {
+                    x == CLAUSE -> { ng := 0; nv := 0; again(i + 1, o) }
+                    x == RELATION -> { ps := 0; d := 0; again(i + 1, o) }
+                    x == A_WORD -> {
+                        rel := named(o, e)
+                        if ng == 0 { made[rel] := made[rel] + 1 } else if asked[rel] == 0 { asked[rel] := o + 1 } else { () }
+                        again(i + 1, o)
+                    }
+                    x == THING || x == LIST -> { d := d + 1; fo[d] := 0; fb[d] := ps; fp[d] := e; again(i + 1, o) }
+                    x == A_NAME -> { fo[d] := named(o + 1, e); again(i + 1, o) }
+                    x == THE_REST -> { fo[d] := 1; again(i + 1, o) }
+                    x == A_NUMBER -> {
+                        n = loop j = o, n = 0 { j >= e || n > 2^40 -> n; else -> again(j + 1, 10 * n + src[j] - 48) }
+                        if n > 2^40 { (o, "a number is 2^40 at most") } else { part(number_word(n), nc); again(i + 1, o) }
+                    }
+                    x == AN_UNKNOWN -> {
+                        // `_` is another unknown each time
+                        one = e == o + 1 && src[o] == 95
+                        v = if one { nv } else { among(src, vs, vl, 0, nv, o, e) }
+                        if v == nv { vs[nv] := o; vl[nv] := if one { 0 } else { e - o }; nv := nv + 1 } else { () }
+                        part(2 * v, nc)
+                        again(i + 1, o)
+                    }
+                    x == A_THING -> {
+                        b = fb[d]
+                        k = fo[d]
+                        if ps - b > ARGS { (fp[d], "a thing is of 15 parts at most") } else {
+                            if ps == b { part(name_word(k, 0), nc) } else { close(k, b) }
+                            d := d - 1
+                            again(i + 1, o)
+                        }
+                    }
+                    x == A_LIST -> {
+                        b = fb[d]
+                        if fo[d] == 0 { part(name_word(1, 0), nc) } else { () }
+                        d := d - 1
+                        // from the last on, each before the rest
+                        loop { ps <= b + 1 -> (); else -> { rest = st[ps - 1]; close(2, ps - 2); again() } }
+                        again(i + 1, o)
+                    }
+                    x == A_RELATION -> {
+                        n = ps
+                        if n > ARGS { (ns[rel], "a relation is of 15 parts at most") } else if many[rel] > 0 && many[rel] != n { (ns[rel], "this relation is of another number of things in another place") } else {
+                            close(rel, 0)
+                            many[rel] := n
+                            goals[ng] := st[0]
+                            ng := ng + 1
+                            again(i + 1, o)
+                        }
+                    }
+                    x == A_CLAUSE -> { done(); again(i + 1, o) }
+                    else -> again(i + 1, e)
                 }
-            } else if chars.digit(c) {
-                n = loop j = i, n = 0 { j >= e || n > 2^40 -> n; chars.digit(src[j]) -> again(j + 1, 10 * n + src[j] - 48); else -> 2^41 }
-                if n == 2^41 { (i, "a number is of digits") } else if n > 2^40 { (i, "a number is 2^40 at most") } else { part(number_word(n), nc); again(e, 3) }
-            } else if letter(c) {
-                // `_` is another unknown each time
-                v = if e == i + 1 && c == 95 { nv } else { among(src, vs, vl, 0, nv, i, e) }
-                if v == nv { vs[nv] := i; vl[nv] := if e == i + 1 && c == 95 { 0 } else { e - i }; nv := nv + 1 } else { () }
-                part(2 * v, nc)
-                again(e, 3)
-            } else { (i, "a part is a letter's word, `x`, for anything, a name, `'anna`, a number, or a list, `[x, y]`") }
-        }
-        !letter(src[i]) || chars.digit(src[i]) -> (i, "a name begins with a letter")
-        else -> {
-            e = ends(src, i)
-            if want == 4 && e == i + 2 && src[i] == 105 && src[i + 1] == 102 { again(e, 5) } else {
-                if want == 4 || want == 6 { done() } else { () }
-                if want != 5 { ng := 0; nv := 0 } else { () }
-                ps := 0
-                o = among(src, ns, nl, FIRST, nn, i, e)
-                if o == nn { ns[nn] := i; nl[nn] := e - i; nn := nn + 1 } else { () }
-                if want != 5 { made[o] := made[o] + 1 } else if asked[o] == 0 { asked[o] := i + 1 } else { () }
-                fk[0] := 0
-                fo[0] := o
-                fb[0] := 0
-                d := 1
-                again(e, 1)
             }
         }
     }

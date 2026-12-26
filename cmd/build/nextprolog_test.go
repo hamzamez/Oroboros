@@ -585,15 +585,15 @@ func TestAPrologTextIsRefusedForWhatIsWrong(t *testing.T) {
 	for _, c := range [][2]string{
 		{"p('a)\n q(x) if p(x), s(x)", "no rule says when this holds"},
 		{"p('a)\n p('a, 'b)", "this relation is of another number of things in another place"},
-		{"p(X y)", "a `,` or a `)` stands after a part"},
-		{"p([x | y, z])", "a list ends after what stands behind `|`"},
-		{"p('f(1, 2)", "the rules end in the middle of one"},
-		{"p(12a)", "a number is of digits"},
+		{"p(X y)", "column 22, `y)`: expected `,` or `)`"},
+		{"p([x | y, z])", "`, z])`: expected `]`"},
+		{"p('f(1, 2)", "the line's end: expected `,` or `)`"},
+		{"p(12a)", "`a)`: expected a digit"},
 		{"p(1099511627777)", "a number is 2^40 at most"},
-		{"p('1)", "a name begins with a letter"},
-		{"p", "the rules end in the middle of one"},
+		{"p('1)", "`1)`: expected `A` to `Z`"},
+		{"p", "expected `(`"},
 		{"p('f(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16))", "a thing is of 15 parts at most"},
-		{" ", "there is no rule"},
+		{" ", "expected a rule"},
 	} {
 		refusedWith(t, c[0], "use next/prolog (prolog)\nuse io\nexport fn main() {\n    r = prolog { "+c[0]+" }\n    io.print_line(decimal(prolog.called(r, \"p\")))\n}\n", nil, c[1])
 	}

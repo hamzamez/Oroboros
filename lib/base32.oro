@@ -260,7 +260,7 @@ pub fn letter(d ∈ Digit, hex ∈ Bool) (Byte) {
 // its inverse on the letters, and 32 of any other byte
 pub fn digit(l ∈ Byte, hex ∈ Bool) (0..32) {
     if hex {
-        case { chars.digit(l) || l >= 65 && l <= 86 -> chars.value(l); else -> 32 }
+        case { chars.digit(l) -> l - 48; l >= 65 && l <= 86 -> l - 55; else -> 32 }
     } else {
         case { chars.capital(l) -> l - 65; l >= 50 && l <= 55 -> l - 24; else -> 32 }
     }

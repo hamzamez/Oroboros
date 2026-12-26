@@ -106,10 +106,11 @@ func (c *canon) bind(vs []V) {
 	}
 }
 
-func (c *canon) use(v V) {
+// renamed is v past what only names it again. It is no x.rep, which decides which of two tables stands for both and so is asked in the prover's own order alone.
+func (c *canon) renamed(v V) V {
 	for {
 		if _, ok := c.at[v]; ok {
-			break
+			return v
 		}
 		if p, ok := c.x.pi[v]; ok {
 			v = p.Of
@@ -119,8 +120,12 @@ func (c *canon) use(v V) {
 			v = s.Args[0]
 			continue
 		}
-		break
+		return v
 	}
+}
+
+func (c *canon) use(v V) {
+	v = c.renamed(v)
 	if k, ok := c.at[v]; ok {
 		fmt.Fprintf(&c.b, " #%d", k)
 		return
@@ -162,7 +167,7 @@ func (c *canon) constant(v V) string {
 			return s.Lit.String()
 		}
 	case OIndex:
-		t, i := c.x.def[c.x.rep(s.Args[0])], c.x.def[s.Args[1]]
+		t, i := c.x.def[c.renamed(s.Args[0])], c.x.def[s.Args[1]]
 		if t == nil || i == nil || i.Op != OConst || i.Lit == nil {
 			return ""
 		}

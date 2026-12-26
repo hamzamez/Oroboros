@@ -2740,6 +2740,9 @@ func setOperatorIn(t *Term) string {
 	return ""
 }
 
+// PlantFieldInClaimUnread leaves p.lo a name nothing binds, as before (TestASetOfRecordsIsAPayload).
+var PlantFieldInClaimUnread bool
+
 // setOperators are J's operators on sets, which D passes through as names
 // wherever they were written; in a term they are refused with what each would
 // be (resolve). Membership as a test is the characteristic function χ_S, not
@@ -2773,6 +2776,7 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 	for _, p := range sig.Params {
 		params[p.Name] = true
 	}
+	var binders [][]string // around the term being read, outermost first
 	var q func(t *Term, bound map[string]bool) *Term
 	q = func(t *Term, bound map[string]bool) *Term {
 		if t == nil {
@@ -2782,6 +2786,18 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 		case KName:
 			if _, own := m.Defs[t.Name]; own && (m.Path != "" || m.apart[t.Name]) && !bound[t.Name] && !params[t.Name] {
 				return Name(m.qualified(t.Name))
+			}
+			// A FIELD OF A NAME THE FORMULA ITSELF BINDS, `p.lo` in the claim of a set inside an `Option`, { p ∈ Pair : p.lo <= p.hi } lifted (lift.go): the binder decides what a.b is, as in a body
+			if i := strings.Index(t.Name, "."); i > 0 && bound[t.Name[:i]] && !PlantFieldInClaimUnread {
+				for d := len(binders) - 1; d >= 0; d-- {
+					if j := slices.Index(binders[d], t.Name[:i]); j >= 0 {
+						r := Bound(len(binders)-1-d, j)
+						for _, l := range strings.Split(t.Name[i+1:], ".") {
+							r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}
+						}
+						return r
+					}
+				}
 			}
 			// AN IMPORTED NAME, `alias.f`, is the alias's module's f, as
 			// `resolve` reads it in a body: a `where` reading llvm/os's
@@ -2802,7 +2818,9 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 			for _, p := range t.Params {
 				inner[p] = true
 			}
+			binders = append(binders, t.Params)
 			body := q(t.Kids[0], inner)
+			binders = binders[:len(binders)-1]
 			if body == t.Kids[0] {
 				return t
 			}

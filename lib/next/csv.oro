@@ -115,7 +115,7 @@ fn parsed(b ∈ Array(Byte), sep ∈ Separator) (r ∈ Read)
 }
 
 // b's table, its fields divided by sep
-pub fn decode_by(b ∈ Array(Byte), sep ∈ Separator) where len(b) <= 2^40 {
+pub fn decode_by(b ∈ Array(Byte), sep ∈ Separator) (result.Result(Table, Fault)) where len(b) <= 2^40 {
     r = parsed(b, sep)
     case {
         r.bad == 1 -> result.'err('open(r.at))
@@ -127,7 +127,7 @@ pub fn decode_by(b ∈ Array(Byte), sep ∈ Separator) where len(b) <= 2^40 {
     }
 }
 
-pub fn decode(b ∈ Array(Byte)) where len(b) <= 2^40 { decode_by(b, 44) }
+pub fn decode(b ∈ Array(Byte)) (result.Result(Table, Fault)) where len(b) <= 2^40 { decode_by(b, 44) }
 
 // --- a table read --------------------------------------------------------------------------------------------------------------------------
 

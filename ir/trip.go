@@ -400,6 +400,9 @@ func (a *intervals) horner(arg, p V) (by iv, fv V, rest lform, side V, ok bool) 
 			rest.terms[v] = c
 		}
 	}
+	if PlantNoHornerBound && !rest.is(lform{k: exactIV(0)}) {
+		return by, fv, rest, side, false
+	}
 	if d := a.def[arg]; d != nil && d.Op == OAdd && len(d.Args) == 2 {
 		for _, m := range d.Args {
 			if rest.is(a.linForm(m, 7)) {

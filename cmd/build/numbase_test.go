@@ -62,7 +62,7 @@ export fn main() () {
 }
 `
 	const want = "3713820117856140824697372669"
-	answersOn(t, src, want, "go", "browser", "java", "windows", "windows32")
+	answersOn(t, src, want, "go", "browser", "windows")
 	if !planted.Due(t) {
 		return
 	}

@@ -1,0 +1,28 @@
+// TREES A PROGRAM MADE, written by a grammar (TestAGrammarWritesAProgramsTree): the events say what is what, and a token's place where its letters are in a text of the program's own.
+use grammar
+use io
+
+lists = grammar.peg {
+    skip <- " "*
+    rule list <- "[" (item ("," item)*)? "]"
+    rule item <- signed / number
+    rule signed <- ("+" / "-") number
+    token number <- [0-9]+
+}
+
+fn written(src, ev, ne, gap) (String) {
+    (ok, n, out) = grammar.unparse(lists, src, ne, ev, gap)
+    if ok == 1 { utf8_decode(out[0:n]) } else { "refused" }
+}
+
+export fn main() {
+    // [12, 7], the 7 of the program's text before the 12
+    src = utf8_encode("7 12")
+    two = array { 4, 0, 6, 0, 10, 2, 11, 4, 7, 0, 6, 0, 10, 0, 11, 1, 7, 0, 5, 0 }
+    ignore(io.print_line(written(src, two, 10, "")))
+    ignore(io.print_line(written(src, two, 10, " ")))
+    // a number that is none, a letter past it; an item without its number; which sign the tree does not say
+    ignore(io.print_line(written(src, array { 4, 0, 6, 0, 10, 0, 11, 2, 7, 0, 5, 0 }, 6, "")))
+    ignore(io.print_line(written(src, array { 4, 0, 6, 0, 8, 0, 9, 0, 7, 0, 5, 0 }, 6, "")))
+    ignore(io.print_line(written(src, array { 4, 0, 6, 0, 8, 0, 10, 0, 11, 1, 9, 0, 7, 0, 5, 0 }, 8, "")))
+}

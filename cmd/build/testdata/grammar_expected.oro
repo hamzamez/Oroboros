@@ -1,0 +1,36 @@
+// A SMALL LANGUAGE WITH EVERY THING A FAILURE SAYS (TestAFailureIsTheJoinOfWhatWasTried): a rule and a token by their names, a text, a class, a not-predicate, spaces with a comment in
+// them, and the end. A line for each argument: `right`, or the failure's sentence.
+use grammar
+use os
+use io
+
+sp = grammar.call(1)
+small = grammar.range(97, 122)
+digits = grammar.many1(grammar.range(48, 57))
+// a thing is a list, a word, a number or `let word = thing`
+thing = grammar.alt(grammar.alt(grammar.call(3), grammar.call(4)), grammar.alt(grammar.call(5),
+    grammar.seq(grammar.text("let"), grammar.seq(sp, grammar.seq(grammar.call(4), grammar.seq(sp, grammar.seq(grammar.byte(61), grammar.seq(sp, grammar.call(2)))))))))
+list = grammar.seq(grammar.byte(40), grammar.seq(grammar.opt(grammar.seq(sp, grammar.seq(grammar.call(2), grammar.many(grammar.seq(sp, grammar.seq(grammar.byte(59), grammar.seq(sp, grammar.call(2)))))))),
+    grammar.seq(sp, grammar.byte(41))))
+word = grammar.seq(grammar.not(grammar.seq(grammar.text("let"), grammar.not(small))), grammar.many1(small))
+number = grammar.seq(grammar.opt(grammar.byte(45)), grammar.seq(digits, grammar.opt(grammar.seq(grammar.byte(46), digits))))
+spaces = grammar.many(grammar.alt(grammar.class(" \n"), grammar.seq(grammar.byte(35), grammar.seq(grammar.many(grammar.alt(grammar.range(0, 9), grammar.range(11, 255))), grammar.byte(10)))))
+
+g1 = grammar.add_token(grammar.add(grammar.empty(), grammar.seq(sp, grammar.seq(grammar.call(2), sp))), "space", spaces)
+g3 = grammar.add(grammar.add_named(g1, "a thing", thing), list)
+lang = grammar.add_token(grammar.add_token(g3, "a word", word), "a number", number)
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            src = utf8_encode(av[i])
+            if len(src) >= 1000 { () } else {
+                (ok, _, _) = grammar.parse(lang, src)
+                if ok == 1 { ignore(io.print_line("right")) } else { ignore(io.print_line(grammar.wrong(lang, src))) }
+            }
+            again(i + 1)
+        }
+    }
+}

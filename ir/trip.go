@@ -1098,22 +1098,15 @@ func (a *intervals) guardsOf(r *Region, v V) []guardOf {
 	return gs
 }
 
-// oneValue is whether two names are one value: of one place, of one constant (a guard's 5 and an arm's 5), or the length of one table, which has one wherever it is asked: `hi = if at < 0 { len(b) } else { lo + at }` where `lo < len(b)`
-// is at least lo, the two `len(b)` written apart, and b[lo:hi] had no proven size (samelen-2026-12-20). PlantLengthsApart.
+// oneValue is whether two names are one value: of one place, which a length asked again has too (PlantComputedAgainApart), or of one constant, a guard's 5 and an arm's 5.
 func (a *intervals) oneValue(u, v V) bool {
 	if a.pl(u) == a.pl(v) {
 		return true
 	}
-	if c, ok := a.constOf(u); ok {
-		d, ok := a.constOf(v)
-		return ok && c == d
-	}
-	s, t := a.def[a.pl(u)], a.def[a.pl(v)]
-	return s != nil && t != nil && s.Op == OLen && t.Op == OLen && a.pl(s.Args[0]) == a.pl(t.Args[0]) && !PlantLengthsApart
+	c, ok := a.constOf(u)
+	d, too := a.constOf(v)
+	return ok && too && c == d
 }
-
-// PlantLengthsApart has a table's length be another value at each place it is asked (TestATableHasOneLength).
-var PlantLengthsApart bool
 
 // PlantGuardOfNamesAlone reads a guard of a step that is a name, and not of a name in it (TestARoundThatGoesOnIsReadBefore).
 var PlantGuardOfNamesAlone bool

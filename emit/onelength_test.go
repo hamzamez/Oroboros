@@ -25,8 +25,8 @@ func TestATableHasOneLength(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantLengthsApart = true
-	defer func() { ir.PlantLengthsApart = false }()
+	ir.PlantComputedAgainApart = true
+	defer func() { ir.PlantComputedAgainApart = false }()
 	if ends("len(b)") {
 		t.Error("with each length another value the loop is still proven: the test sees nothing")
 	}

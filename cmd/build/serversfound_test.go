@@ -131,3 +131,25 @@ export fn main() () receive Said {
 	}
 	withFault(t, &ir.PlantDeadWatchersKept, src, "0 small 5", "go")
 }
+
+// A MESSAGE FOR LATER COMES WHERE OTHERS DO: two that never stop asking and answering, and an alarm is heard among them, the clock being read once in so many messages.
+func TestAMessageForLaterComesWhereOthersDo(t *testing.T) {
+	const src = `use io
+set Ask = 'ask(Address(Said), 0..9) ∪ 'stop
+set Said = 'said(0..9) ∪ 'over
+fn server() () receive Ask { loop { receive { 'ask(who, k) -> { send(who, 'said(k)); again() }; 'stop -> () } } }
+fn alarm(boss ∈ Address(Said)) () receive Bool { send(self, true, 20); receive { _ -> send(boss, 'over) } }
+export fn main() () receive Said {
+    s = start(server())
+    ignore(start(alarm(self)))
+    send(s, 'ask(self, 1))
+    n = loop n = 0 { n >= 20000000 -> n; else -> receive { 'said(_) -> { send(s, 'ask(self, 1)); again(n + 1) }; 'over -> n } }
+    ignore(io.print_line(if n < 20000000 { "came" } else { "never came" }))
+}
+`
+	answersOn(t, src, "came", "go", "windows", "browser")
+	if !planted.Due(t) {
+		return
+	}
+	withFault(t, &ir.PlantClockUnread, src, "came", "go")
+}

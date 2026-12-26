@@ -394,6 +394,14 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		return one(null)
 	case "llvm.eq-bool":
 		return one(cval{b: a(0).b == a(1).b})
+	case "llvm.smul-with-overflow": // the product's word, and whether it is the product (a map's key's place, map_home)
+		full := new(big.Int).Mul(a(0).i, a(1).i)
+		w := big.NewInt(int64(new(big.Int).And(full, new(big.Int).SetUint64(1<<64-1)).Uint64()))
+		in.bind(s.Res[0], cval{i: w})
+		if len(s.Res) > 1 {
+			in.bind(s.Res[1], cval{b: w.Cmp(full) != 0})
+		}
+		return true
 	case "llvm.urem-by": // an unsigned word by a positive one, both as the naturals they are (targets/llvm/instructions.oro)
 		if a(1).i.Sign() <= 0 {
 			panic(outside("a remainder by %s", a(1).i))

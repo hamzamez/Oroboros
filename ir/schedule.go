@@ -651,7 +651,7 @@ func (w *world) write(m *Func) error {
 	}
 	if w.delays {
 		w.timers, w.asked = w.vec("empty", word), w.vec("empty", word)
-		w.push(word, w.asked, w.zero(word))
+		w.push(word, w.asked, w.zero(word), w.zero(word)) // how many were asked for, and how many messages were taken since the clock was read
 	}
 	if w.open {
 		w.opens()

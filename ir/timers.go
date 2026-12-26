@@ -36,10 +36,30 @@ func (w *world) later(p emit.Prim, args []V) {
 	})
 }
 
+// clockEvery is how many messages are taken before the clock is read again while others are on their way: a turn may be of one message, and to read it took longer than the turn (servers-2026-12-26 §3). By messages and not by
+// turns, a turn being as long as what was sent in the one before.
+const clockEvery = 64
+
+// PlantClockUnread never reads it while a message is on its way (TestAMessageForLaterComesWhereOthersDo).
+var PlantClockUnread bool
+
 // falls sends those whose time has come, and waits where that is all there is to do.
 func (w *world) falls() {
 	zero := w.zero(word)
-	w.either(w.op(OEq, w.vec("size", word, w.timers), zero), nil, func() []V { return nil }, func() []V {
+	one := w.num(1)
+	idle := w.either(w.op(OEq, w.vec("size", word, w.timers), zero), []string{"bool"}, func() []V { return []V{w.op(OEq, zero, zero)} }, func() []V {
+		sent := w.vec("size", word, w.next[word])
+		taken := w.op(OAdd, w.vec("at", word, w.asked, one), sent)
+		again := w.either(w.op(OEq, sent, zero), []string{"bool"}, func() []V { return []V{w.op(OEq, zero, one)} }, func() []V {
+			if PlantClockUnread {
+				return []V{w.op(OEq, zero, zero)}
+			}
+			return []V{w.op(OLt, taken, w.num(int64(clockEvery*w.msgs[word])))}
+		})[0]
+		w.either(again, nil, func() []V { w.vec("put", word, w.asked, one, taken); return nil }, func() []V { w.vec("put", word, w.asked, one, zero); return nil })
+		return []V{again}
+	})[0]
+	w.either(idle, nil, func() []V { return nil }, func() []V {
 		w.loop(nil, func([]V) {
 			now := w.call("proc/clock.micros")
 			w.due(now)

@@ -27,9 +27,22 @@ func (q *query) contents() bool {
 	x := q.x
 	before := q.known.Len()
 	var rs []*read
-	for _, n := range x.order {
-		if q.seen[n] {
-			rs = append(rs, x.reads[n])
+	if len(q.seen) < len(x.order) { // THE READS OF THE QUESTION, and not of the program: every question walked them all, a tenth of a program's compile (terms-2026-12-26)
+		var at []int
+		for n := range q.seen {
+			if i, ok := x.at[n]; ok {
+				at = append(at, i)
+			}
+		}
+		sort.Ints(at)
+		for _, i := range at {
+			rs = append(rs, x.reads[x.order[i]])
+		}
+	} else {
+		for _, n := range x.order {
+			if q.seen[n] {
+				rs = append(rs, x.reads[n])
+			}
 		}
 	}
 	// PAST SO MANY READS nothing more is read; at the last attempt more, and those there are are compared first, t[i] and t[j] one value where i = j: a claim
@@ -101,10 +114,7 @@ func (q *query) contents() bool {
 		}
 		// OF PAIRS, ∀ p ∀ q, is for a claim: a candidate of the invariants' search is a bound of one value, asked by the thousand, and `r` in order is
 		// a fact of every two of its elements (a sort's promise kept in scope made freq 2.3 times slower to compile). PlantPairsSearched.
-		if x.quick && !PlantPairsSearched && nested(s.body) {
-			continue
-		}
-		if !q.seen["?"+s.proxy] || q.lawSchema(s) { // a licensed comparator's law: the rank makes its instances needless
+		if !q.seen[s.mark] || x.quick && !PlantPairsSearched && nested(s.body) || q.lawSchema(s) { // a licensed comparator's law: the rank makes its instances needless
 			continue
 		}
 		for _, i := range x.matching(s, rs, syms, old, q.seen) {
@@ -173,7 +183,7 @@ func (q *query) members() {
 				at := key + "@" + strconv.Itoa(depth) + "@" + s.proxy
 				// A FACT OF ONE VARIABLE, and no instance of a fact of several: an order's law, ∀ u ∀ v ∀ w, is met at each pair already, and said again of each member it was 11,000 formulas of sort.by's own proof and a second of every program that sorts by a
 				// comparator, for no claim (postings-2026-12-22). PlantMembersOfPairs.
-				if !q.seen["?"+s.proxy] || s.neg || q.read[at] || len(s.env) > 0 && !PlantMembersOfPairs {
+				if !q.seen[s.mark] || s.neg || q.read[at] || len(s.env) > 0 && !PlantMembersOfPairs {
 					continue
 				}
 				body, ok := x.ofElement(s, t)

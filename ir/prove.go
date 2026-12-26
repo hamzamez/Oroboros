@@ -54,7 +54,8 @@ type prover struct {
 	choices      map[string]*Stmt // a truth value's choice, by its name in a formula
 	reads        map[string]*read
 	order        []string
-	Open         []string // the claims not proven
+	at           map[string]int // a read's place in order
+	Open         []string       // the claims not proven
 	Stats        ProveStats
 	gen, joinsOf int
 	final        bool      // the last attempt
@@ -158,6 +159,7 @@ type pvar struct {
 
 type schema struct {
 	proxy string
+	mark  string // it, as a question has seen it
 	x     string
 	dom   *Prop
 	body  *Prop
@@ -179,7 +181,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{}, place: map[*Region]*known.Place{f.Body: known.Body()},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}}
+		reads: map[string]*read{}, at: map[string]int{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -1463,6 +1465,7 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 	n := fmt.Sprintf("e%d[%s]", t, i)
 	if _, ok := x.reads[n]; !ok {
 		x.reads[n] = &read{name: n, t: t, i: i}
+		x.at[n] = len(x.order)
 		x.order = append(x.order, n)
 	}
 	defer func() { x.vars[n].home = x.home[t] }() // what its elements are is known where it is
@@ -2464,7 +2467,8 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 		return presburger.And(out...)
 	}
 	x.fresh++
-	s := &schema{proxy: fmt.Sprintf("∀%d", x.fresh), x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, goal: x.ofGoal, args: args, env: env, done: map[string]bool{}, state: x.now}
+	proxy := fmt.Sprintf("∀%d", x.fresh)
+	s := &schema{proxy: proxy, mark: "?" + proxy, x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, goal: x.ofGoal, args: args, env: env, done: map[string]bool{}, state: x.now}
 	x.sch = append(x.sch, s)
 	if x.boxed == nil {
 		x.boxed = map[string]*schema{}

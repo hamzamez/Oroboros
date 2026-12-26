@@ -76,8 +76,9 @@ func TestAStoreIntoAValueIsIntoItsCopy(t *testing.T) {
 			t.Fatal(err)
 		}
 		*c.plant = true
+		ir.PlantStorageOwedTheSet = c.target == "windows" // which has a table's width from what was put in it too
 		err := gen.Run(gen.Options{Targets: "../../targets", Path: "../../lib", Src: p, Target: c.target, Name: "p", Package: "gauntlet", Out: p + ".out"})
-		*c.plant = false
+		*c.plant, ir.PlantStorageOwedTheSet = false, false
 		if err == nil || !strings.Contains(err.Error(), c.say) {
 			t.Errorf("planted on %s: want %q, got %v", c.target, c.say, err)
 		}

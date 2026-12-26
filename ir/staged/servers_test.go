@@ -7,7 +7,6 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -68,12 +67,7 @@ func saysOf(t *testing.T, src string, changed map[string]string, seed int64, n i
 		var said [][]int64
 		var w *ir.Processes
 		pick := func(n int) int {
-			links, on := reflect.ValueOf(w).Elem().FieldByName("links"), 0
-			for i := range links.Len() {
-				if links.Index(i).FieldByName("sent").Len() > 0 {
-					on++
-				}
-			}
+			on := w.Arrivals()
 			if !atOnce || on == 0 {
 				return draw.Intn(n)
 			}

@@ -36,7 +36,7 @@ func goNative(t *testing.T) *emit.Target {
 // simply be pasted in because the reader does not round-trip a desugared loop.
 // n ∈ 0..8: at most 8 inserts into a map of capacity 8 (ADR 0121), which the compiler that ships decides; k a word, since an
 // entry's Int is ℤ (ADR 0147) and a map read at a key of any size waits on a trigger (finding 111)
-const mapSrc = "use go\nexport fn run(n ∈ 0..8, k ∈ -2^63..2^63-1) (Int) {\n    m = build_map(8,\n        fn(m) {\n            loop m = m, i = 0 {\n                go.`>=`(i, n) -> m\n                else -> again(insert(m, i, go.`*`(i, 10)), go.`+`(i, 1))\n            }\n        })\n    case m[k] { 'some(v) -> v; 'none -> -1 }\n}\n"
+const mapSrc = "use go\nexport fn run(n ∈ 0..8, k ∈ -2^63..2^63-1) (Int) {\n    var m := map(8)\n    loop i = 0 {\n        go.`>=`(i, n) -> ()\n        else -> { m[i] := go.`*`(i, 10); again(go.`+`(i, 1)) }\n    }\n    case m[k] { 'some(v) -> v; 'none -> -1 }\n}\n"
 
 // decision is what the IR's decision says of a program (ir.Decide, spec §7): the counted integer operations and the proven ones,
 // the loops and the ones proven to terminate, and each unproven operation with its interval (decideSrc, staged by the evaluator).

@@ -814,3 +814,33 @@ func TestAMessageSentForLater(t *testing.T) {
 		t.Error("planted, the times alone, and those of one moment come as they were asked for")
 	}
 }
+
+// A MESSAGE DOES NOT OVERTAKE WHAT CAUSED IT (ADR 0293): main tells a, then b; b, having heard, tells a too, and a hears main first in every run. Of two whose sending has no order, either is first in some run.
+func TestAMessageDoesNotOvertakeItsCause(t *testing.T) {
+	planted.Beside(t)
+	const caused = `use go/fmt
+
+fn hears() () receive Int { receive { n -> { fmt.Println(n); receive { m -> fmt.Println(m) } } } }
+fn passes(a ∈ Address(Int)) () receive Int { receive { _ -> send(a, 2) } }
+
+export fn main() () receive Int {
+    a = start(hears())
+    b = start(passes(a))
+    watch(a, 0)
+    send(a, 1)
+    send(b, 1)
+    receive { _ -> () }
+}
+`
+	apart := strings.Replace(caused, "    send(a, 1)\n    send(b, 1)\n", "    send(b, 1)\n    send(a, 1)\n", 1)
+	only(t, "one caused by the other", runs(t, caused, 200), "1; 2")
+	only(t, "neither caused by the other", runs(t, apart, 200), "1; 2", "2; 1")
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantCauseForgotten = true
+	defer func() { ir.PlantCauseForgotten = false }()
+	if got := runs(t, caused, 200); got["2; 1"] == 0 {
+		t.Errorf("with the cause forgotten no run overtakes it: %v", got)
+	}
+}

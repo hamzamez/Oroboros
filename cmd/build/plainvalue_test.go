@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -135,8 +136,8 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantSelfCompared = true
-	defer func() { eval.PlantSelfCompared = false }()
+	eval.PlantSelfCompared, ir.PlantDiagonalFactByName = true, true // the fact it leaves is dropped by the value since
+	defer func() { eval.PlantSelfCompared, ir.PlantDiagonalFactByName = false, false }()
 	if _, err := buildOnly(t, src, "go"); err == nil {
 		t.Errorf("planted, a text beside itself is no fault of the verifier's")
 	}

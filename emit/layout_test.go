@@ -45,11 +45,16 @@ func TestAStructsLayoutIsTheCCompilers(t *testing.T) {
 		}
 		sort.Strings(names)
 		var b strings.Builder
-		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <mmsystem.h>\n#include <msi.h>\n#include <psapi.h>\n#include <stddef.h>\n" +
+		b.WriteString("#define WIN32_LEAN_AND_MEAN\n#include <winsock2.h>\n#include <ws2tcpip.h>\n#include <windows.h>\n#include <wintrust.h>\n#include <commdlg.h>\n#include <richedit.h>\n#include <shellapi.h>\n#include <commctrl.h>\n#include <mmsystem.h>\n#include <msi.h>\n#include <psapi.h>\n#include <lm.h>\n#include <wincred.h>\n#include <winevt.h>\n#include <wtsapi32.h>\n#include <wlanapi.h>\n#include <stddef.h>\n" +
 			// a WM_COPYDATA's struct as it is sent, its bytes a table, and as it is received, their address
 			"typedef COPYDATASTRUCT COPYDATA;\n" +
+			// what lies at an address, an address and a number (targets/win32/held.oro), which no header names
+			"typedef struct { ULONG_PTR at; } Address;\ntypedef struct { DWORD n; } Number;\n" +
+			// handles one after another, a table's in C (targets/win32/waits.oro), and a credential as it is written, its fields CREDENTIALA's
+			"typedef struct { HANDLE a, b; } HANDLES_2;\ntypedef struct { HANDLE a, b, c; } HANDLES_3;\ntypedef struct { HANDLE a, b, c, d; } HANDLES_4;\n" +
+			"typedef CREDENTIALA Written;\n" +
 			// a hash of four numbers, an array's in C
-			"#define HashPart1 dwData[0]\n#define HashPart2 dwData[1]\n#define HashPart3 dwData[2]\n#define HashPart4 dwData[3]\n")
+			"#define LastWrittenLow LastWritten.dwLowDateTime\n#define LastWrittenHigh LastWritten.dwHighDateTime\n#define HashPart1 dwData[0]\n#define HashPart2 dwData[1]\n#define HashPart3 dwData[2]\n#define HashPart4 dwData[3]\n")
 		for _, n := range names {
 			// the struct's C name, as the header spells it: INIT_ONCE, whose
 			// core name is INIT-ONCE (σ_J's inverse, as each label is)

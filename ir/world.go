@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"maps"
 	"math/big"
 	"strings"
 
@@ -27,7 +28,28 @@ type Processes struct {
 // link is what from has sent to and it has not been given.
 type link struct {
 	from, to int
-	sent     [][]cval
+	sent     []sent
+}
+
+// sent is a message, and what of each process was before it was sent: the k-th sending of process i is before this one where was[i] >= k (a vector clock, Mattern 1989).
+type sent struct {
+	m   []cval
+	by  int // the process that sent it, below 0 where none did
+	was map[int]int
+}
+
+// PlantCauseForgotten lets a message overtake what caused it (TestAMessageDoesNotOvertakeItsCause).
+var PlantCauseForgotten bool
+
+// before says that a's sending is before b's, or is no other's.
+func (a sent) before(b sent) bool {
+	return a.by >= 0 && b.by >= 0 && !PlantCauseForgotten && a.was[a.by] <= b.was[a.by] && a.was[a.by] > 0
+}
+
+// tells is a message of p's, one thing more that p has done.
+func (p *process) tells(m []cval) sent {
+	p.knows[p.id]++
+	return sent{m, p.id, maps.Clone(p.knows)}
 }
 
 type watched struct {
@@ -39,8 +61,9 @@ type watched struct {
 type process struct {
 	w       *Processes
 	id      int
-	waiting [][]cval
-	seen    int // the waiting ones its `receive` has looked at and left
+	waiting []sent
+	knows   map[int]int // how much of what each process has sent is before what it does next
+	seen    int         // the waiting ones its `receive` has looked at and left
 	wants   bool
 	go_     chan bool // true: go on; false: the world has ended
 	did     chan bool // false: it has ended
@@ -77,7 +100,7 @@ func (w *Processes) Run() error {
 			}
 		}
 		for i := range w.links {
-			if len(w.links[i].sent) > 0 {
+			if len(w.links[i].sent) > 0 && w.first(i) {
 				can = append(can, func() error {
 					l := &w.links[i]
 					q := w.procs[l.to]
@@ -99,6 +122,27 @@ func (w *Processes) Run() error {
 	}
 }
 
+// first says that nothing on its way to the same process was sent before what link i has first (ADR 0293): of one sender the order is the link's own.
+func (w *Processes) first(i int) bool {
+	l := &w.links[i]
+	for j := range w.links {
+		if o := &w.links[j]; j != i && o.to == l.to && len(o.sent) > 0 && o.sent[0].before(l.sent[0]) {
+			return false
+		}
+	}
+	return true
+}
+
+// Arrivals is how many messages may arrive next: they are the last of what a chooser chooses among.
+func (w *Processes) Arrivals() (n int) {
+	for i := range w.links {
+		if len(w.links[i].sent) > 0 && w.first(i) {
+			n++
+		}
+	}
+	return n
+}
+
 // errNothing is a world in which nothing can happen, main waiting.
 var errNothing = fmt.Errorf("nothing can happen: every process waits for a message, and none is on its way")
 
@@ -114,7 +158,7 @@ func (w *Processes) step(p *process) error {
 	}
 	for _, x := range w.watch {
 		if x.of == p.id {
-			w.send(p.id, x.who, x.say[p.how()])
+			w.send(p, x.who, x.say[p.how()])
 		}
 	}
 	return nil
@@ -128,22 +172,23 @@ func (p *process) how() int {
 	return 0
 }
 
-func (w *Processes) send(from, to int, m []cval) {
+func (w *Processes) send(by *process, to int, m []cval) {
 	if w.procs[to].did == nil {
 		return
 	}
+	from, said := by.id, by.tells(m)
 	for i := range w.links {
 		if w.links[i].from == from && w.links[i].to == to {
-			w.links[i].sent = append(w.links[i].sent, m)
+			w.links[i].sent = append(w.links[i].sent, said)
 			return
 		}
 	}
-	w.links = append(w.links, link{from, to, [][]cval{m}})
+	w.links = append(w.links, link{from, to, []sent{said}})
 }
 
 func (w *Processes) begin(name string, args []cval) int {
 	f := w.Funcs[name]
-	p := &process{w: w, id: len(w.procs), go_: make(chan bool), did: make(chan bool)}
+	p := &process{w: w, id: len(w.procs), go_: make(chan bool), did: make(chan bool), knows: map[int]int{}}
 	w.procs = append(w.procs, p)
 	did := p.did
 	go func() {
@@ -277,23 +322,25 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 	case core.SelfName:
 		in.bind(s.Res[0], intv(int64(p.id)))
 	case core.StartName:
-		in.bind(s.Res[0], intv(int64(p.w.begin(of, args))))
+		q := p.w.begin(of, args)
+		maps.Copy(p.w.procs[q].knows, p.knows) // what its starter did is before all it does
+		in.bind(s.Res[0], intv(int64(q)))
 		p.happens()
 	case core.SendName:
-		p.w.send(p.id, int(args[0].i.Int64()), args[1:])
+		p.w.send(p, int(args[0].i.Int64()), args[1:])
 		p.happens()
 	case core.WatchName:
 		n := 1 + (len(args)-1)/2
 		x := watched{of: int(args[0].i.Int64()), who: p.id, say: [2][]cval{args[1:n], args[n:]}}
 		if q := p.w.procs[x.of]; q.did == nil {
-			p.w.send(x.of, x.who, x.say[q.how()])
+			p.w.send(q, x.who, x.say[q.how()])
 		} else {
 			p.w.watch = append(p.w.watch, x)
 		}
 		p.happens()
 	case core.AfterName: // on its way by itself: when it arrives is the chooser's, and no other message is in order with it
 		if to := int(args[0].i.Int64()); p.w.procs[to].did != nil {
-			p.w.links = append(p.w.links, link{-1 - len(p.w.links), to, [][]cval{args[1 : len(args)-1]}})
+			p.w.links = append(p.w.links, link{-1 - len(p.w.links), to, []sent{{m: args[1 : len(args)-1], by: -1}}})
 		}
 		p.happens()
 	case core.PassName:
@@ -306,18 +353,23 @@ func (p *process) op(in *interp, s *Stmt, r *Region, i int) (exit, bool) {
 			p.wants = false
 			m := p.waiting[p.seen]
 			for k, v := range s.Res {
-				in.bind(v, m[k])
+				in.bind(v, m.m[k])
 			}
 			at := p.seen
-			p.waiting = append(append([][]cval(nil), p.waiting[:at]...), p.waiting[at+1:]...)
+			p.waiting = append(append([]sent(nil), p.waiting[:at]...), p.waiting[at+1:]...)
+			knew := maps.Clone(p.knows)
+			for q, n := range m.was {
+				p.knows[q] = max(p.knows[q], n)
+			}
 			out, left := p.arms(in, r, i+1)
 			if !left {
 				return out, true
 			}
+			p.knows = knew
 			if PlantPassForgets {
 				continue
 			}
-			p.waiting = append(append(append([][]cval(nil), p.waiting[:at]...), m), p.waiting[at:]...)
+			p.waiting = append(append(append([]sent(nil), p.waiting[:at]...), m), p.waiting[at:]...)
 			p.seen = at + 1
 		}
 	default:

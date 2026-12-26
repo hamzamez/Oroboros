@@ -26,9 +26,8 @@ export fn f(n ∈ Int, k ∈ 0..5) (Int) { ` + body + ` }`
 }
 
 // IR_A CARRIES THEM, on the compiler that ships (ADR 0204: a line owes what it says, where it says it). Staged by the evaluator
-// with nothing decided (stagedOn): an argument that is not a literal leaves a `require` of its claim; a literal at a
-// definition's parameter is decided where it is staged, inside its set leaving nothing and outside it refused there; a literal
-// at a host's parameter leaves its `require`, which the decision proves.
+// with nothing decided (stagedOn): an argument that is not a literal leaves a `require` of its claim; a literal is
+// decided where it is staged, at a definition's parameter and at a host's, inside its set leaving nothing and outside it refused there.
 func TestIRACarriesItsObligations(t *testing.T) {
 	t.Parallel()
 	tg, err := emit.LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
@@ -50,7 +49,6 @@ func TestIRACarriesItsObligations(t *testing.T) {
 		{"bits.Len32(n)", "go/math/bits.Len32", "a host parameter's range"},
 		{"digit(n)", "digit", "a definition's range"},
 		{"half(n)", "half", "a definition's where"},
-		{"bits.Len32(9)", "go/math/bits.Len32", "a host's literal, decided by the decision"},
 	} {
 		f, err := stagedOn(t, tg, hazardProgram(c.body), "")
 		if err != nil {
@@ -68,13 +66,13 @@ func TestIRACarriesItsObligations(t *testing.T) {
 			t.Errorf("%s: a literal outside its contract is refused where it is staged, saying %q; got %v", c.body, c.says, err)
 		}
 	}
-	for _, body := range []string{"digit(7)", "half(4)"} {
+	for _, body := range []string{"digit(7)", "half(4)", "bits.Len32(9)"} {
 		f, err := stagedOn(t, tg, hazardProgram(body), "")
 		if err != nil {
 			t.Fatal(err)
 		}
 		if len(requires(f)) != 0 {
-			t.Errorf("%s: a literal that satisfies a definition's contract left a require: %v", body, requires(f))
+			t.Errorf("%s: a literal that satisfies its contract left a require: %v", body, requires(f))
 		}
 	}
 }

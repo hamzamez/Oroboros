@@ -56,3 +56,25 @@ pub fn compare_strings(s ∈ String, t ∈ String) (r ∈ -1..1)
         (r > 0 ⇒ (∃ k ∈ 0..len(utf8_encode(t)) : k <= len(utf8_encode(s)) && (∀ i ∈ 0..k - 1 : utf8_encode(s)[i] == utf8_encode(t)[i]) &&
             (k == len(utf8_encode(t)) && k < len(utf8_encode(s)) || k < len(utf8_encode(s)) && k < len(utf8_encode(t)) && utf8_encode(t)[k] < utf8_encode(s)[k])))
 { host.compare_strings(s, t) }
+
+// ORDERS MADE OF ORDERS. Each is an order where what it is given are orders, which a call that asks for one proves of the whole:
+//
+//   sort.places(array { i : i ∈ 0..len(t) - 1 },
+//       order.then(order.reversed(order.key(fn(i) { t[i].amount })), order.key(fn(i) { t[i].region })))
+//
+// is the positions by amount, the greatest first, and of one amount by region.
+
+// by what f is of each, an integer: the integers' order pulled back along f. It is their difference, so f's values are any whose
+// difference is inside the target's word, and others are refused where the order is used.
+pub fn key(f) { fn(u, v) { f(u) - f(v) } }
+
+// the other way round
+pub fn reversed(c) { fn(u, v) { c(v, u) } }
+
+// by c, and those beside each other in it by d
+pub fn then(c, d) {
+    fn(u, v) {
+        r = c(u, v)
+        if r != 0 { r } else { d(u, v) }
+    }
+}

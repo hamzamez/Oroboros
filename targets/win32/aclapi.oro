@@ -1,4 +1,30 @@
 // aclapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/aclapi.tsv.
+module windows/aclapi {
+    use windows/accctrl
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
+    use windows/securitybaseapi
+    use windows/winnt
+    use llvm
+
+    // WHO MAY DO WHAT WITH A THING, by its name and its kind: 1 a file or a folder, 2 a service, 4 a key of the registry. `(bad, owner, listed, r)`: bad is Windows' error, 0 where it was told; owner the bytes of the owner's SID;
+    // listed false where there is no list, and then everybody may do everything; and r the fold of the list from z, step(acc, e), in the order Windows reads it, where the first entry that says of a person decides. An entry is what
+    // it does, 0 to allow and 1 to deny, its flags, 16 that it is inherited, 1 and 2 that files and folders below inherit it and 8 that it is of those alone, its mask, a bit for each right, and the bytes of the SID it is of, 'none for an entry of another shape than these two.
+    // GetNamedSecurityInfoA's page: the descriptor is one block, which LocalFree gives back, and the owner and the list lie in it.
+    fn security(pObjectName ∈ String, ObjectType ∈ accctrl.SE_OBJECT_TYPE, SecurityInfo ∈ winnt.SECURITY_INFORMATION) (ppsidOwner ∈ basetsd.ULONG_PTR, ppDacl ∈ basetsd.ULONG_PTR, ppSecurityDescriptor ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) where nulfree(pObjectName) ensure pObjectName' ↦ _ {
+        host expr call GetNamedSecurityInfoA(pObjectName, ObjectType, SecurityInfo, &ppsidOwner, NULL, &ppDacl, NULL, &ppSecurityDescriptor) stdcall lib "advapi32"
+    }
+    pub fn rights(name ∈ String, kind, z, step) where nulfree(name) {
+        (owner, list, block, r) = security(name, kind, 5) // OWNER_SECURITY_INFORMATION and DACL_SECURITY_INFORMATION
+        if r != 0 { (r, 'none, false, z) } else {
+            who = held.sid(owner)
+            acc = if list == 0 { z } else { securitybaseapi.entries(llvm.pointer_of(list), z, step) }
+            if block != 0 { ignore(held.LocalFree(llvm.pointer_of(block))) } else { () }
+            (0, who, list != 0, acc)
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/aclapi {
     use windows/accctrl

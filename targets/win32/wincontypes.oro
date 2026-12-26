@@ -37,4 +37,35 @@ module windows/wincontypes {
     repr INPUT_RECORD c(EventType, bKeyDown, wRepeatCount, wVirtualKeyCode, wVirtualScanCode, uChar, dwControlKeyState)
     pub set SMALL_RECT = record { Left ∈ winnt.SHORT, Top ∈ winnt.SHORT, Right ∈ winnt.SHORT, Bottom ∈ winnt.SHORT }
     repr SMALL_RECT c(Left, Top, Right, Bottom)
+    pub RIGHT_ALT_PRESSED = 1
+    pub LEFT_ALT_PRESSED = 2
+    pub RIGHT_CTRL_PRESSED = 4
+    pub LEFT_CTRL_PRESSED = 8
+    pub SHIFT_PRESSED = 16
+    pub NUMLOCK_ON = 32
+    pub SCROLLLOCK_ON = 64
+    pub CAPSLOCK_ON = 128
+    pub ENHANCED_KEY = 256
+    pub NLS_DBCSCHAR = 65536
+    pub NLS_ALPHANUMERIC = 0
+    pub NLS_KATAKANA = 131072
+    pub NLS_HIRAGANA = 262144
+    pub NLS_ROMAN = 4194304
+    pub NLS_IME_CONVERSION = 8388608
+    pub ALTNUMPAD_BIT = 67108864
+    pub NLS_IME_DISABLE = 536870912
+    pub FROM_LEFT_1ST_BUTTON_PRESSED = 1
+    pub RIGHTMOST_BUTTON_PRESSED = 2
+    pub FROM_LEFT_2ND_BUTTON_PRESSED = 4
+    pub FROM_LEFT_3RD_BUTTON_PRESSED = 8
+    pub FROM_LEFT_4TH_BUTTON_PRESSED = 16
+    pub MOUSE_MOVED = 1
+    pub DOUBLE_CLICK = 2
+    pub MOUSE_WHEELED = 4
+    pub MOUSE_HWHEELED = 8
+    pub KEY_EVENT = 1
+    pub MOUSE_EVENT = 2
+    pub WINDOW_BUFFER_SIZE_EVENT = 4
+    pub MENU_EVENT = 8
+    pub FOCUS_EVENT = 16
 }

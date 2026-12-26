@@ -644,6 +644,9 @@ var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSa
 
 // readByAPerson are functions a person declared off their pages, which say what the prototype's annotations do not: the survey reads those alone, and calls none it cannot.
 var readByAPerson = map[string]string{
+	"DnsQuery_UTF8":                  "a list it makes, which DnsFree gives back, read here record by record",
+	"GetAce":                         "an address in the list it was given, which is read here before the list is given back",
+	"GetNamedSecurityInfoA":          "a block it makes, which LocalFree gives back, and two addresses in it, read here",
 	"waveOutPrepareHeader":           "the header it is given is the driver's from this call to another, which its page says and no annotation does (windows/wave)",
 	"waveOutUnprepareHeader":         "the header it is given is the driver's from this call to another, which its page says and no annotation does (windows/wave)",
 	"waveOutWrite":                   "the header it is given is the driver's from this call to another, which its page says and no annotation does (windows/wave)",

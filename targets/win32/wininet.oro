@@ -4,6 +4,45 @@
 // Both ask nothing of the network. The length is the room and then what was written, the closing 0 not counted, or what is needed where it did not fit, so it is asked against the table.
 // InternetTimeFromSystemTimeA and InternetTimeToSystemTimeA are inverse to the second, HTTP's date.
 // InternetCrackUrlA answers where each part is by addresses into the text, which a program follows none of. A session opened here shares the person's cookies and cache: winhttp.h's does not.
+module windows/wininet {
+    use windows/basetsd
+    use windows/errhandlingapi
+    use windows/held
+    use windows/minwindef
+    use windows/winnt
+
+    // WHAT IS IN THE CACHE: of the pattern "visited:" the history, of "cookie:" the cookies, and of another, "*.*" as its page has it, all that is neither, whatever the text, as asked of Windows 11: step(acc, e), from z, and `(bad, r)`, bad 0 or Windows' error. An entry is its address, the file it is kept in, "" where there is none, its kind,
+    // how often it was used, its bytes, and when it was changed at its source, ends, was last read, and was last asked for again.
+    // The page of FindFirstUrlCacheEntryA: NULL where it fails, and "the application should call FindCloseUrlCache"; of FindNextUrlCacheEntryA: ERROR_NO_MORE_ITEMS, 259, "The enumeration completed." An entry that does not fit answers ERROR_INSUFFICIENT_BUFFER, 122, and no page says
+    // whether it is passed over then: so each has 64 KiB, 16 times the header's MAX_CACHE_ENTRY_INFO_SIZE, and a longer one ends the fold with bad 122.
+    set INTERNET_CACHE_ENTRY_INFOA_told = record { dwStructSize ∈ minwindef.DWORD, lpszSourceUrlName ∈ basetsd.ULONG_PTR, lpszLocalFileName ∈ basetsd.ULONG_PTR, CacheEntryType ∈ minwindef.DWORD, dwUseCount ∈ minwindef.DWORD, dwHitRate ∈ minwindef.DWORD,
+        dwSizeLow ∈ minwindef.DWORD, dwSizeHigh ∈ minwindef.DWORD, LastModifiedTime ∈ minwindef.FILETIME, ExpireTime ∈ minwindef.FILETIME, LastAccessTime ∈ minwindef.FILETIME, LastSyncTime ∈ minwindef.FILETIME,
+        lpHeaderInfo ∈ basetsd.ULONG_PTR, dwHeaderInfoSize ∈ minwindef.DWORD, lpszFileExtension ∈ basetsd.ULONG_PTR, dwReserved ∈ minwindef.DWORD }
+    repr INTERNET_CACHE_ENTRY_INFOA_told c(dwStructSize, lpszSourceUrlName, lpszLocalFileName, CacheEntryType, dwUseCount, dwHitRate, dwSizeLow, dwSizeHigh, LastModifiedTime, ExpireTime, LastAccessTime, LastSyncTime, lpHeaderInfo, dwHeaderInfoSize, lpszFileExtension, dwReserved)
+    fn entry_at(p ∈ ptr) (e ∈ INTERNET_CACHE_ENTRY_INFOA_told) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn first(lpszUrlSearchPattern ∈ String, p ∈ ptr, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ Option(winnt.HANDLE)) where nulfree(lpszUrlSearchPattern) { host expr call FindFirstUrlCacheEntryA(lpszUrlSearchPattern, p, &lpcbCacheEntryInfo) stdcall lib "wininet" niche NULL }
+    fn next(h ∈ winnt.HANDLE, p ∈ ptr, lpcbCacheEntryInfo ∈ minwindef.DWORD inout) (r ∈ minwindef.BOOL) { host expr call FindNextUrlCacheEntryA(h, p, &lpcbCacheEntryInfo) stdcall lib "wininet" }
+    fn entry(p) {
+        e = entry_at(p)
+        record { url : held.told(e.lpszSourceUrlName), file : held.told(e.lpszLocalFileName), kind : e.CacheEntryType, uses : e.dwUseCount, bytes : e.dwSizeHigh * 2^32 + e.dwSizeLow, modified : e.LastModifiedTime, expires : e.ExpireTime, accessed : e.LastAccessTime, synced : e.LastSyncTime }
+    }
+    pub fn cached(pattern ∈ String, z, step) where nulfree(pattern) {
+        held.room(65536, (14, z), fn(p) {
+            var n := 65536
+            case first(pattern, p, n) {
+                'none -> (errhandlingapi.ended(259), z)
+                'some(h) -> {
+                    r = loop acc = z, more = 1 {
+                        more == 0 -> (errhandlingapi.ended(259), acc)
+                        else -> { r = step(acc, entry(p)); n := 65536; again(r, next(h, p, n)) }
+                    }
+                    ignore(FindCloseUrlCache(h))
+                    r
+                }
+            }
+        })
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wininet {
     use windows/basetsd

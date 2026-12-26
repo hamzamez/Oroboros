@@ -1,0 +1,71 @@
+// What the domain system says about a name: its addresses, its servers, who takes its mail, its texts, as nslookup asks for them. `lookup.oro` has a machine's addresses alone, from getaddrinfo.
+//
+//   oro run examples/win/records.oro example.com mx
+//
+// The kinds are a, aaaa, ns, cname, mx, txt, and ptr, for which the name is an address, 192.0.2.7. A kind left out is a. The question goes to the server this machine is told to ask, and its cache is not read.
+use os
+use win/print
+use windows/processthreadsapi
+use windows/windns
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn stop(why) { says("records: " ++ why); processthreadsapi.ExitProcess(1) }
+
+fn kind(s ∈ String) {
+    if s == "a" { 1 } else if s == "ns" { 2 } else if s == "cname" { 5 } else if s == "ptr" { 12 } else if s == "mx" { 15 } else if s == "txt" { 16 } else if s == "aaaa" { 28 } else { 0 }
+}
+
+// an IPv4 address's name in the domain system: its parts from the last, under in-addr.arpa; "" where it is no address
+fn turned(s ∈ String) {
+    b = utf8_encode(s)
+    loop i = 0, n = 0, parts = 0, r = "in-addr.arpa" {
+        i >= len(b) -> if parts == 3 && b[len(b) - 1] != 46 { decimal(n) ++ "." ++ r } else { "" }
+        b[i] == 46 && parts < 3 -> again(i + 1, 0, parts + 1, decimal(n) ++ "." ++ r)
+        b[i] >= 48 && b[i] <= 57 && 10 * n + b[i] - 48 <= 255 -> again(i + 1, 10 * n + b[i] - 48, parts, r)
+        else -> ""
+    }
+}
+
+fn hex(d ∈ 0..15) { ascii(utf8_encode("0123456789abcdef"), d, 1) }
+
+// an address: four numbers, or eight of sixteen bits with the longest run of zeros left out, as RFC 5952 has it
+fn address(b ∈ Array(0..255)) {
+    if len(b) == 4 { decimal(b[0]) ++ "." ++ decimal(b[1]) ++ "." ++ decimal(b[2]) ++ "." ++ decimal(b[3]) }
+    else if len(b) != 16 { "" }
+    else {
+        (at, most) = loop i = 0, run = 0, at = 0, most = 1 {
+            i >= 8 -> (at, most)
+            b[2 * i] == 0 && b[2 * i + 1] == 0 -> if run + 1 > most { again(i + 1, run + 1, i - run, run + 1) } else { again(i + 1, run + 1, at, most) }
+            else -> again(i + 1, 0, at, most)
+        }
+        loop i = 0, s = "" {
+            i >= 8 -> s
+            most > 1 && i >= at && i < at + most -> again(i + 1, if i == at { s ++ "::" } else { s })
+            else -> {
+                n = b[2 * i] * 256 + b[2 * i + 1]
+                t = (if n >= 4096 { hex(n / 4096) } else { "" }) ++ (if n >= 256 { hex(n / 256 mod 16) } else { "" }) ++ (if n >= 16 { hex(n / 16 mod 16) } else { "" }) ++ hex(n mod 16)
+                again(i + 1, s ++ (if i == 0 || most > 1 && i == at + most { "" } else { ":" }) ++ t)
+            }
+        }
+    }
+}
+
+fn answer(e) {
+    what = if e.kind == 1 || e.kind == 28 { address(e.bytes) } else if e.kind == 15 { decimal(e.number) ++ " " ++ (if e.text == "" { "." } else { e.text }) } else if e.kind == 16 { "\"" ++ e.text ++ "\"" } else if e.text == "" { "kind " ++ decimal(e.kind) } else { e.text }
+    says(e.name ++ " " ++ what ++ ", for " ++ decimal(e.ttl) ++ " s" ++ (if e.section == 1 { "" } else { ", beside the answer" }))
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { stop("NAME [a|aaaa|ns|cname|mx|txt|ptr]") } else {
+        k = if len(a) > 2 { kind(a[2]) } else { 1 }
+        name = if k == 12 { turned(a[1]) } else { a[1] }
+        if k == 0 { stop("no kind " ++ (if len(a) > 2 { a[2] } else { "" })) }
+        else if name == "" || !nulfree(name) { stop("no name, or no address") }
+        else {
+            (bad, n) = windns.answers(name, k, 8, 0, fn(n, e) { answer(e); if n < 2^20 { n + 1 } else { n } })
+            if bad == 9003 { stop("no such name: " ++ name) } else if bad == 9501 { stop("nothing of that kind: " ++ name) } else if bad != 0 { stop("not answered, error " ++ decimal(bad)) } else { says(decimal(n) ++ " answers") }
+        }
+    }
+}

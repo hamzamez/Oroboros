@@ -1,6 +1,56 @@
 // windns.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/windns.tsv.
 // Names of the domain system. DnsNameCompare_A is an equivalence: letters whatever their case, a last dot counted for nothing. DnsValidateName_A is whether a text is a name of the form asked for, by
-// its first fault: 0 where it is, and DNS_ERROR_NON_RFC_NAME where it is one but not by the RFC. DnsQuery_A answers a list held by addresses, so a name is not looked up here.
+// its first fault: 0 where it is, and DNS_ERROR_NON_RFC_NAME where it is one but not by the RFC. `answers` looks one up.
+module windows/windns {
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
+    use windows/stringapiset
+    use windows/winnt
+    use llvm
+
+    // WHAT THE DOMAIN SYSTEM ANSWERS ABOUT A NAME: kind is what is asked for, 1 the address of a machine, 28 its IPv6 address, 2 a domain's servers, 5 the name an alias is of, 12 the name of an address, 15 who takes its mail, 16 its texts; options are
+    // DNS_QUERY_STANDARD, 0, and DNS_QUERY_BYPASS_CACHE and the like. `(bad, r)`, bad 0 or Windows' error, DNS_ERROR_RCODE_NAME_ERROR, 9003, where there is no such name and DNS_INFO_NO_RECORDS, 9501, where it has none of the kind; and r the fold of the answer from z, step(acc, e), in its order.
+    // An answer is whose it is, its kind, which part of the message it is of, 1 the answer itself and 3 what was sent beside it, how many seconds it may be kept, and what it says: `bytes` of an address, 4 or 16, the highest first; `text` the name of kinds 2, 5, 12 and 15, with `number` the
+    // preference of 15, "lower values are preferred", and the strings of 16, one after another. Of another kind nothing is said.
+    // DnsQuery_A's page: "DnsQuery_UTF8 (for UTF-8 encoding)"; pExtra and pReserved are reserved and NULL; the list is one that "DnsRecordListFree" gives back, which the header makes DnsFree(p, DnsFreeRecordList). DNS_RECORDA's: pNext, pName, wType, wDataLength, Flags, dwTtl, dwReserved, and the data.
+    fn query(pszName ∈ String, wType ∈ minwindef.WORD, Options ∈ minwindef.DWORD) (ppQueryResults ∈ basetsd.ULONG_PTR, r ∈ winnt.LONG) where nulfree(pszName) {
+        host expr call DnsQuery_UTF8(pszName, wType, Options, NULL, &ppQueryResults, NULL) stdcall lib "dnsapi"
+    }
+    fn DnsFree(pData ∈ Option(ptr), FreeType ∈ minwindef.INT) () { host stmt call DnsFree stdcall lib "dnsapi" }
+    set DNS_RECORDA_head = record { pNext ∈ basetsd.ULONG_PTR, pName ∈ basetsd.ULONG_PTR, wType ∈ minwindef.WORD, wDataLength ∈ minwindef.WORD, Flags ∈ minwindef.DWORD, dwTtl ∈ minwindef.DWORD, dwReserved ∈ minwindef.DWORD }
+    repr DNS_RECORDA_head c(pNext, pName, wType, wDataLength, Flags, dwTtl, dwReserved)
+    fn record_at(p ∈ ptr) (e ∈ DNS_RECORDA_head) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    // DNS_TXT_DATA: how many strings, and then where each is
+    fn strings(d) {
+        n = held.number(d)
+        loop i = 0, s = "" { i >= n || i >= 65536 -> s; else -> again(i + 1, s ++ held.told(held.address(held.past(d, basetsd.POINTER_BYTES * (i + 1))))) }
+    }
+    fn told(p, e) {
+        d = held.past(p, 2 * basetsd.POINTER_BYTES + 16)
+        named = e.wType == 2 || e.wType == 5 || e.wType == 12 || e.wType == 15
+        n = if e.wType == 1 { 4 } else if e.wType == 28 { 16 } else { 0 }
+        var b := array { 0 : _ ∈ 0..n - 1 }
+        if n > 0 { winnt.Copy(b, d, n) } else { () }
+        record {
+            name : held.told(e.pName), kind : e.wType, section : e.Flags mod 4, ttl : e.dwTtl, bytes : b,
+            number : if e.wType == 15 { held.number(held.past(d, basetsd.POINTER_BYTES)) mod 65536 } else { 0 },
+            text : if named { held.told(held.address(d)) } else if e.wType == 16 { strings(d) } else { "" }
+        }
+    }
+    // The page says no number of answers, and a message has 65,535 bytes: more than that is no list.
+    pub fn answers(name ∈ String, kind ∈ minwindef.WORD, options ∈ minwindef.DWORD, z, step) where nulfree(name) {
+        (list, bad) = query(name, kind, options)
+        if bad != 0 || list == 0 { (bad, z) } else {
+            r = loop i = 0, at = list, acc = z {
+                at == 0 || i >= 65536 -> acc
+                else -> { p = llvm.pointer_of(at); e = record_at(p); again(i + 1, e.pNext, step(acc, told(p, e))) }
+            }
+            DnsFree('some(llvm.pointer_of(list)), 1)
+            (0, r)
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/windns {
     use windows/basetsd
@@ -20,7 +70,6 @@ module windows/windns {
     pub set DNS_CONNECTION_PROXY_LIST = record { cProxies ∈ minwindef.DWORD, pProxies ∈ basetsd.ULONG_PTR }
     repr DNS_CONNECTION_PROXY_LIST c(cProxies, pProxies)
     pub set DNS_CONNECTION_PROXY_TYPE = -2^31..2^31-1
-    pub set DNS_FREE_TYPE = -2^31..2^31-1
     pub set DNS_NAME_FORMAT = -2^31..2^31-1
     pub set DNS_PROXY_INFORMATION = record { version ∈ minwindef.ULONG, proxyInformationType ∈ DNS_PROXY_INFORMATION_TYPE, proxyName ∈ basetsd.ULONG_PTR }
     repr DNS_PROXY_INFORMATION c(version, proxyInformationType, proxyName)
@@ -43,7 +92,6 @@ module windows/windns {
     pub fn DnsQueryConfig_null_pwsAdapterName(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pReserved ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen <= len(pBuffer) { host expr call DnsQueryConfig(Config, Flag, NULL, pReserved, pBuffer, &pBufLen) stdcall lib "dnsapi" }
     pub fn DnsQueryConfig_null_pBuffer(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pwsAdapterName ∈ Array(0..255), pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where len(pwsAdapterName) >= 2 && len(pwsAdapterName) % 2 == 0 && pwsAdapterName[len(pwsAdapterName)-1] == 0 && pwsAdapterName[len(pwsAdapterName)-2] == 0 && pBufLen == 0 ensure pwsAdapterName' == pwsAdapterName && pwsAdapterName' ↦ _ { host expr call DnsQueryConfig(Config, Flag, pwsAdapterName, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
     pub fn DnsQueryConfig_null_tables(Config ∈ DNS_CONFIG_TYPE, Flag ∈ minwindef.DWORD, pReserved ∈ Option(ptr), pBufLen ∈ minwindef.DWORD inout) (r ∈ windnsdef.DNS_STATUS) where pBufLen == 0 { host expr call DnsQueryConfig(Config, Flag, NULL, pReserved, NULL, &pBufLen) stdcall lib "dnsapi" }
-    pub fn DnsFree(pData ∈ Option(ptr), FreeType ∈ DNS_FREE_TYPE) () { host stmt call DnsFree stdcall lib "dnsapi" }
     pub fn DnsAcquireContextHandle_A(CredentialFlags ∈ minwindef.DWORD, Credentials ∈ Option(ptr)) (pContext ∈ Option(winnt.HANDLE), r ∈ windnsdef.DNS_STATUS) { host expr call DnsAcquireContextHandle_A(CredentialFlags, Credentials, &pContext) stdcall lib "dnsapi" }
     pub fn DnsReleaseContextHandle(hContext ∈ winnt.HANDLE) () { host stmt call DnsReleaseContextHandle stdcall lib "dnsapi" }
     pub fn DnsModifyRecordsInSet_A(pAddRecords ∈ Option(ptr), pDeleteRecords ∈ Option(ptr), Options ∈ minwindef.DWORD, hCredentials ∈ Option(winnt.HANDLE), pExtraList ∈ Option(ptr), pReserved ∈ Option(ptr)) (r ∈ windnsdef.DNS_STATUS) { host expr call DnsModifyRecordsInSet_A stdcall lib "dnsapi" }

@@ -2,6 +2,7 @@ package stdlib
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
 	"maps"
 	"os"
@@ -145,6 +146,7 @@ func drafted(t *testing.T, row func(*winhdr.Row), keep func(winhdr.Claim) bool) 
 
 // TestWhatADraftDoesNotSay holds the rules that leave a function out, or narrow it, to one function each: what stands is refused or bounded, and with the claim taken away, or the row changed, it is not.
 func TestWhatADraftDoesNotSay(t *testing.T) {
+	const gone = "no such declaration" // of a form that is not there at all once the fault is planted
 	cases := []struct {
 		mod, fn, says string // what its line says, or its reason
 		planted       string // and what it says once the fault is planted
@@ -189,6 +191,9 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"wincrypt", "CryptSetKeyParam", "&& (dwParam == 1 ||", "", "", "", ""},                                                                             // a claim of an or is one conjunct,
 		{"wingdi", "ExtTextOutA", "options / 8192 % 2 == 0", "pub fn", "wingdi.ExtTextOutA where", "", ""},                                                  // pairs, of which SAL counts half
 		{"consoleapi3", "GetConsoleAliasesW", "len(AliasBuffer) <= 2^32-1", "2 * AliasBufferLength <= len(AliasBuffer)", "consoleapi3.GetConsoleAliasesW is", "", ""},
+		{"icmpapi", "IcmpSendEcho_RequestOptions", "&RequestOptions", gone, "ipexport.IP_OPTION_INFORMATION", "", ""}, // an address where nothing lies is NULL, and the record holds none
+		{"wtsapi32", "WTSEnumerateProcessesA", "hServer ∈ Option(winnt.HANDLE)", "hServer ∈ winnt.HANDLE", "wtsapi32.WTSEnumerateProcessesA sal", "", ""},
+		{"wtsapi32", "WTSEnumerateProcessesExA", "left out, Windows answers half of each name", "an address answered through a pointer", "wtsapi32.WTSEnumerateProcessesExA left", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
@@ -213,7 +218,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		if c.planted == "" {
 			continue
 		}
-		if got := faulty(c.mod, c.fn); !strings.Contains(got, c.planted) || strings.Contains(got, c.says) {
+		if got := cmp.Or(faulty(c.mod, c.fn), gone); !strings.Contains(got, c.planted) || strings.Contains(got, c.says) {
 			t.Errorf("planted, %s.%s: %q", c.mod, c.fn, got)
 		}
 	}
@@ -415,13 +420,20 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 			}
 			return s
 		}
-		base = c(base)
+		base, head := c(base), ""
+		if of, ok := handHeads[base]; ok {
+			base, head = of[0], of[1]
+		}
 		labels, offs, size, align, err := tg.FieldLayout(n)
 		if err != nil {
 			t.Fatalf("%s: %v", n, err)
 		}
 		var b strings.Builder
-		fmt.Fprintf(&b, `_Static_assert(sizeof(%s) == %d, "size"); _Static_assert(_Alignof(%s) == %d, "alignment");`, base, size, base, align)
+		if head == "" {
+			fmt.Fprintf(&b, `_Static_assert(sizeof(%s) == %d, "size"); _Static_assert(_Alignof(%s) == %d, "alignment");`, base, size, base, align)
+		} else {
+			fmt.Fprintf(&b, `_Static_assert(__builtin_offsetof(%s, %s) == %d, "size");`, base, head, size)
+		}
 		for i, l := range labels {
 			fmt.Fprintf(&b, ` _Static_assert(__builtin_offsetof(%s, %s) == %d, "%s");`, base, c(l), offs[i], l)
 		}
@@ -442,9 +454,12 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 	return out
 }
 
+// handHeads are the records of a person's that are what comes before a field, a union's, of the header's.
+var handHeads = map[string][2]string{"DNS_RECORDA_head": {"DNS_RECORDA", "Data"}}
+
 // handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
 var handSaid = map[string]string{
-	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "STARTUPINFOW_shown": "STARTUPINFOW",
+	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "INTERNET_CACHE_ENTRY_INFOA_told": "INTERNET_CACHE_ENTRY_INFOA", "STARTUPINFOW_shown": "STARTUPINFOW",
 	"WINHTTP_AUTOPROXY_OPTIONS_network": "WINHTTP_AUTOPROXY_OPTIONS", "WINHTTP_AUTOPROXY_OPTIONS_script": "WINHTTP_AUTOPROXY_OPTIONS",
 	"Written": "CREDENTIALA", "LastWrittenLow": "LastWritten.dwLowDateTime", "LastWrittenHigh": "LastWritten.dwHighDateTime", "COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}
 

@@ -1,0 +1,64 @@
+// Who may do what with a file or a folder: whose it is, and each entry of its access list, a line each, with ` *` after an entry that lets somebody change it. Nothing is changed.
+//
+//   oro run examples/win/allowed.oro C:\Windows\notepad.exe
+//
+// Windows reads the list from its top until an entry says of the person, so one that denies stands before those that allow. The letters are icacls's: F everything, M change, RX read and run, R read, W write,
+// and a right alone by its two, DC, that what is in a folder may be deleted, or GR, whatever reading is; I inherited, OI and CI that the files and the folders below inherit it, IO that it is of those alone, NP of the first alone.
+use os
+use win/print
+use windows/aclapi
+use windows/processthreadsapi
+use windows/sddl
+use windows/winbase
+
+fn says(s) { ignore(print.print_str(s)) }
+
+// an account's name, or its SID where nobody has it
+fn whose(sid ∈ Array(0..255)) {
+    case winbase.account(sid) { 'none -> sddl.sid(sid); 'some(a) -> if a.domain == "" { a.name } else { a.domain ++ "\\" ++ a.name } }
+}
+
+// the rights a mask gives: the largest of icacls's five that lies in it, W beside RX and R, and then each right that is left, by the two letters of its page
+fn rights(mask ∈ 0..2^32-1) {
+    most = if mask & 2032127 == 2032127 { 2032127 } else if mask & 1245631 == 1245631 { 1245631 } else if mask & 1179817 == 1179817 { 1179817 } else if mask & 1179785 == 1179785 { 1179785 } else { 0 }
+    write = if most != 2032127 && most != 1245631 && mask & 1048854 == 1048854 { 1048854 } else { 0 }
+    s = (if most == 2032127 { "F" } else if most == 1245631 { "M" } else if most == 1179817 { "RX" } else if most == 1179785 { "R" } else { "" }) ++ (if write == 0 { "" } else if most == 0 { "W" } else { ",W" })
+    bits = array { 65536, 131072, 262144, 524288, 1048576, 16777216, 33554432, 2147483648, 1073741824, 536870912, 268435456, 1, 2, 4, 8, 16, 32, 64, 128, 256 }
+    names = array { "DE", "RC", "WDAC", "WO", "S", "AS", "MA", "GR", "GW", "GE", "GA", "RD", "WD", "AD", "REA", "WEA", "X", "DC", "RA", "WA" }
+    loop i = 0, s = s {
+        i >= 20 -> if s == "" { "N" } else if mask == 1114112 { "D" } else { s } // D is to delete, and to wait for it
+        mask & bits[i] != 0 && (most | write) & bits[i] == 0 -> again(i + 1, if s == "" { names[i] } else { s ++ "," ++ names[i] })
+        else -> again(i + 1, s)
+    }
+}
+
+fn flag(flags ∈ 0..255, bit ∈ 1..255, s ∈ String) { if flags & bit != 0 { "(" ++ s ++ ")" } else { "" } }
+
+// whether a mask lets a file's bytes, its list or its owner be changed, or it be deleted: FILE_WRITE_DATA, FILE_APPEND_DATA, DELETE, WRITE_DAC, WRITE_OWNER, GENERIC_WRITE, GENERIC_ALL
+fn changes(mask ∈ 0..2^32-1) { mask & 1343029254 != 0 }
+
+fn listed(e) {
+    who = case e.sid { 'none -> "an entry of kind " ++ decimal(e.kind); 'some(s) -> whose(s) }
+    says("  " ++ who ++ ":" ++ flag(e.flags, 16, "I") ++ flag(e.flags, 1, "OI") ++ flag(e.flags, 2, "CI") ++ flag(e.flags, 4, "NP") ++ flag(e.flags, 8, "IO") ++ (if e.kind == 1 { "(DENY)" } else { "" })
+        ++ "(" ++ rights(e.mask) ++ ")" ++ (if e.kind == 0 && changes(e.mask) && e.flags & 8 == 0 { " *" } else { "" }))
+}
+
+fn file(path ∈ String) {
+    if !nulfree(path) { says("allowed: no name"); 1 } else {
+        says(path)
+        (bad, owner, some, n) = aclapi.rights(path, 1, 0, fn(n, e) { listed(e); if n < 2^30 { n + 1 } else { n } })
+        if bad != 0 { says("  not told, error " ++ decimal(bad)); 1 } else {
+            if !some { says("  no list: everybody may do everything") } else if n == 0 { says("  an empty list: nobody may do anything") } else { () }
+            says("  owner " ++ case owner { 'none -> "none"; 'some(s) -> whose(s) })
+            0
+        }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 { says("allowed FILE..."); processthreadsapi.ExitProcess(2) } else {
+        bad = loop i = 1, bad = 0 { i >= len(a) -> bad; else -> { b = file(a[i]); again(i + 1, if b == 0 { bad } else { 1 }) } }
+        processthreadsapi.ExitProcess(bad)
+    }
+}

@@ -5,10 +5,13 @@
 // address (PSID) or the ACL's eight first bytes alone (PACL).
 // Laws: GetLengthSid(s) = 8 + 4n; IsValidSid asks the revision and n; InitializeAcl answers the ACL of no entry, which lets nobody in, and Add… puts an entry last, so
 // a denial belongs before what it denies. What an ACL says is not known once the host has written in it, so a program asks a[2] + 256·a[3] <= len(a) again before the next.
-// Not here, since each answers or keeps an address: AllocateAndInitializeSid, GetAce, and a SECURITY_DESCRIPTOR's parts.
+// Not here, since each answers or keeps an address: AllocateAndInitializeSid and a SECURITY_DESCRIPTOR's parts.
 module windows/securitybaseapi {
+    use windows/basetsd
+    use windows/held
     use windows/minwindef
     use windows/winnt
+    use llvm
     pub fn GetLengthSid(pSid ∈ Array(0..255)) (r ∈ minwindef.DWORD)
             where 8 <= len(pSid) && pSid[1] <= 15 && 8 + 4 * pSid[1] <= len(pSid) ensure pSid' == pSid && pSid' ↦ _ && r == 8 + 4 * pSid[1] {
         host expr call GetLengthSid stdcall lib "advapi32"
@@ -74,6 +77,25 @@ module windows/securitybaseapi {
     pub fn PrivilegeCheck(ClientToken ∈ winnt.HANDLE, RequiredPrivileges ∈ Array(0..255) inout) (pfResult ∈ minwindef.BOOL, r ∈ minwindef.BOOL)
             where len(RequiredPrivileges) >= 8 && RequiredPrivileges[2] == 0 && RequiredPrivileges[3] == 0 && 8 + 12 * (RequiredPrivileges[0] + 256 * RequiredPrivileges[1]) <= len(RequiredPrivileges) {
         host expr call PrivilegeCheck(ClientToken, RequiredPrivileges, &pfResult) stdcall lib "advapi32"
+    }
+
+    // THE ENTRIES OF AN ACCESS LIST Windows holds, at its address, which a target's own terms alone have (windows/aclapi's rights): step(acc, e) from z. ACL's page: its fifth and sixth bytes are how many entries; GetAce's: "A value of zero corresponds to the first ACE";
+    // ACE_HEADER's: a byte what kind, a byte its flags; ACCESS_ALLOWED_ACE's, whose shape ACCESS_DENIED_ACE has: the mask, and then the SID.
+    fn ace(pAcl ∈ ptr, dwAceIndex ∈ minwindef.DWORD) (pAce ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) { host expr call GetAce(pAcl, dwAceIndex, &pAce) stdcall lib "advapi32" }
+    fn sid_at(p) {
+        n = 8 + 4 * (held.number(p) / 256 mod 256)
+        var b := array { 0 : _ ∈ 0..n - 1 }
+        winnt.Copy(b, p, n)
+        b
+    }
+    fn entry(p) {
+        head = held.number(p)
+        kind = head mod 256
+        record { kind : kind, flags : head / 256 mod 256, mask : held.number(held.past(p, 4)), sid : if kind <= 1 { 'some(sid_at(held.past(p, 8))) } else { 'none } }
+    }
+    pub fn entries(list, z, step) {
+        n = held.number(held.past(list, 4)) mod 65536
+        loop i = 0, acc = z { i >= n -> acc; else -> { (at, ok) = ace(list, i); again(i + 1, if ok == 0 || at == 0 { acc } else { step(acc, entry(llvm.pointer_of(at))) }) } }
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it

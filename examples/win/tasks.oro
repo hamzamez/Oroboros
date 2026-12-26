@@ -1,0 +1,68 @@
+// What runs: each process, its number, its session, whose it is, how much memory it uses, its threads, its handles and the seconds it has worked, a line each; and what each account's together use.
+//
+//   oro run examples/win/tasks.oro
+//
+// Windows tells of the caller's own session, and of the others to an administrator alone. A process whose account it does not say is `?`.
+// An account is asked for once, by the bytes of its SID, and not for each process of it: to ask is a word with another process, and a machine has a dozen accounts and hundreds of processes.
+// The names are UTF-16's: WTSEnumerateProcessesExA answers half of each, `Sys` for `System`, on Windows 11.
+use win/print
+use windows/processthreadsapi
+use windows/sddl
+use windows/winbase
+use windows/wtsapi32
+
+fn says(s) { ignore(print.print_str(s)) }
+
+fn whose(sid ∈ Array(0..255)) {
+    case winbase.account(sid) { 'none -> sddl.sid(sid); 'some(a) -> if a.domain == "" { a.name } else { a.domain ++ "\\" ++ a.name } }
+}
+
+fn same(a ∈ Array(0..255), b ∈ Array(0..255), at ∈ 0..2^20) { loop i = 0 { i >= len(a) -> true; at + i >= len(b) || a[i] != b[at + i] -> false; else -> again(i + 1) } }
+
+// the text at the left of w letters, and the number at the right
+fn left(s ∈ String, w ∈ 1..60) { loop s = s, n = len(utf8_encode(s)) { n >= w -> s; else -> again(s ++ " ", n + 1) } }
+fn right(s ∈ String, w ∈ 1..60) { loop s = s, n = len(utf8_encode(s)) { n >= w -> s; else -> again(" " ++ s, n + 1) } }
+
+// a time of Windows', in seconds: its page says milliseconds, and it is in units of 100 nanoseconds, as the answers show
+fn seconds(t) { if t > 0 { t / 10000000 } else { 0 } }
+
+MOST = 256 // accounts, each a row of 68 bytes: a SID is at most 68
+
+export fn main() {
+    var sids := array { 0 : _ ∈ 0..MOST * 68 - 1 }
+    var names := array { "" : _ ∈ 0..MOST - 1 }
+    var memory := array { 0 : _ ∈ 0..MOST - 1 }
+    var many := array { 0 : _ ∈ 0..MOST - 1 }
+    var known := 0
+
+    // the place of a SID among the accounts, a new one's name asked; MOST where there is no more room
+    place = fn(sid) {
+        loop i = 0 {
+            i >= known -> {
+                if known < MOST && len(sid) <= 68 {
+                    loop j = 0 { j >= len(sid) -> (); else -> { sids[known * 68 + j] := sid[j]; again(j + 1) } }
+                    names[known] := whose(sid)
+                    known := known + 1
+                    known - 1
+                } else { MOST }
+            }
+            same(sid, sids, i * 68) -> i
+            else -> again(i + 1)
+        }
+    }
+
+    says(right("pid", 7) ++ right("ses", 4) ++ right("KB", 11) ++ right("thr", 5) ++ right("hnd", 6) ++ right("cpu s", 9) ++ "  " ++ left("account", 34) ++ "  program")
+    var level := 1
+    (n, _, ok) = wtsapi32.WTSEnumerateProcessesExW('none, level, 4294967294, 0, fn(n, e) {
+        k = case e.pUserSid { 'none -> MOST; 'some(s) -> place(s) }
+        who = if k < MOST { names[k] } else { "?" }
+        if k < MOST { memory[k] := memory[k] + e.WorkingSetSize / 1024; many[k] := many[k] + 1 } else { () }
+        says(right(decimal(e.ProcessId), 7) ++ right(decimal(e.SessionId), 4) ++ right(decimal(e.WorkingSetSize / 1024), 11) ++ right(decimal(e.NumberOfThreads), 5) ++ right(decimal(e.HandleCount), 6)
+            ++ right(decimal(seconds(e.UserTime) + seconds(e.KernelTime)), 9) ++ "  " ++ left(who, 34) ++ "  " ++ case e.pProcessName { 'none -> ""; 'some(s) -> s })
+        if n < 2^32 - 1 { n + 1 } else { n }
+    })
+    if ok == 0 { says("tasks: Windows does not tell"); processthreadsapi.ExitProcess(1) } else {
+        says(decimal(n) ++ " processes")
+        loop i = 0 { i >= known -> (); else -> { says(right(decimal(memory[i]), 12) ++ " KB in " ++ decimal(many[i]) ++ " of " ++ names[i]); again(i + 1) } }
+    }
+}

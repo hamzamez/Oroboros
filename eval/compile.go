@@ -67,11 +67,17 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 	}()
 	err = ran(checked, note, func(run map[string]bool) error {
-		us, err = compile(tg, r, prefix, checked, note, true, run, nil)
+		us, err = compile(tg, r, prefix, checked, note, attempt{general: true}, run, nil)
 		var o *ir.OpenClaims
 		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) && !errors.As(err, new(lostClaims)) { // the size dial never changes a verdict (general)
 			ir.ForgetBlocked(tg)
-			us, err = compile(tg, r, prefix, checked, note, false, run, nil)
+			us, err = compile(tg, r, prefix, checked, note, attempt{}, run, nil)
+		}
+		if mayStandAlone(err) {
+			ir.ForgetBlocked(tg)
+			if vs, no := compile(tg, r, prefix, checked, note, attempt{alone: true}, run, nil); no == nil { // refused again, the first refusal is the program's
+				us, err = vs, nil
+			}
 		}
 		if err != nil && byBlocks(tg) {
 			ir.ForgetBlocked(tg)
@@ -80,6 +86,9 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	})
 	return us, err
 }
+
+// attempt is how a program is compiled, of the ways there are: none changes what it means, and one is tried where another refuses. general has a block's integer arguments be values, and alone asks of every definition whether it stands by itself (shared.go).
+type attempt struct{ general, alone bool }
 
 // A LOADING REFUSAL IS THE FILE'S: what the program's environment and the checks before staging refuse (a name no module
 // binds, an address, a spread) is said with the file the program is, as the old route's loading said it; a refusal staging
@@ -150,7 +159,7 @@ var PlantUncanonical bool
 // PlantGeneralVerdict lets the size dial refuse a program that its specialized code would compile.
 var PlantGeneralVerdict bool
 
-func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string), general bool, run map[string]bool, all *refusals) ([]Unit, error) {
+func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string), how attempt, run map[string]bool, all *refusals) ([]Unit, error) {
 	backend, err := tg.ResolveBackend()
 	if err != nil {
 		return nil, err
@@ -184,8 +193,8 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	p.env, p.all, p.prefix = env, all, prefix
 	defer p.noteCounts(note)
-	p.general = p.general && general
-	p.untold = p.untoldWith(general, checked) && all == nil
+	p.general, p.alone = p.general && how.general, how.alone
+	p.untold = p.untoldWith(how.general, checked) && all == nil
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
 		sigs = append(sigs, s)

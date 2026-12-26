@@ -54,6 +54,7 @@ type Program struct {
 	makers     []string        // the definitions whose objects are made while the program runs, in the order they are met (maker.go)
 	started    []string        // the definitions a process is begun with, in the order they are met (process.go)
 	untold     bool            // its refusal is told to nobody (untoldWith)
+	alone      bool            // each definition is asked whether it stands by itself, one called once too (attempt)
 	general    bool            // a block's integer arguments are values (general)
 	blocks     bool            // a definition's call a block of its own (ir.Outline)
 	theory     bool            // a theory's instance (theory.go): its header the plan's carrier as written, no host's interface
@@ -793,11 +794,17 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	var leg *ir.Legality
 	var entry string
 	err := ran(checked, note, func(open map[string]bool) (err error) {
-		f, beside, leg, entry, err = run(tg, r, checked, note, true, open)
+		f, beside, leg, entry, err = run(tg, r, checked, note, attempt{general: true}, open)
 		var o *ir.OpenClaims
 		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
 			ir.ForgetBlocked(tg)
-			f, beside, leg, entry, err = run(tg, r, checked, note, false, open)
+			f, beside, leg, entry, err = run(tg, r, checked, note, attempt{}, open)
+		}
+		if mayStandAlone(err) {
+			ir.ForgetBlocked(tg)
+			if g, others, l, e, no := run(tg, r, checked, note, attempt{alone: true}, open); no == nil {
+				f, beside, leg, entry, err = g, others, l, e, nil
+			}
 		}
 		if err != nil && byBlocks(tg) {
 			ir.ForgetBlocked(tg)
@@ -809,7 +816,7 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 	return f, beside, leg, entry, err
 }
 
-func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), general bool, open map[string]bool) (*ir.Func, []*ir.Func, *ir.Legality, string, error) {
+func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), how attempt, open map[string]bool) (*ir.Func, []*ir.Func, *ir.Legality, string, error) {
 	entry := ""
 	for _, q := range r.Exports {
 		if q == "main" || strings.HasSuffix(q, ".main") {
@@ -844,8 +851,8 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 	p.checked, p.run = checked, open
 	p.led = newLedger(p)
 	p.env, p.prefix = env, "oro"
-	p.general = p.general && general
-	p.untold = p.untoldWith(general, checked)
+	p.general, p.alone = p.general && how.general, how.alone
+	p.untold = p.untoldWith(how.general, checked)
 	if entry == "" {
 		var sigs []*core.Sig
 		for _, s := range r.Sigs {

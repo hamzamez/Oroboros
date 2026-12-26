@@ -75,6 +75,10 @@ func Outline(tg *emit.Target, small int) ([]*Func, error) {
 	}
 	for _, g := range o.made {
 		g.final = true
+		// A FUNCTION MADE OF A BLOCK MAY CALL ANOTHER, made of a block in it, and its guards lose what a program's do: a length the inner one answers is no longer the table's to a π of its arm
+		if !PlantPiOfPartKept && !PlantPiOfMadeKept {
+			dropUnimplied(tg, g)
+		}
 		if err := Verify(tg, &Program{Target: tg.Name, Stage: StageP, Funcs: []*Func{g}}); err != nil {
 			return nil, fmt.Errorf("%s: IR_P does not verify:\n%v", g.Name, err)
 		}
@@ -93,6 +97,9 @@ func Outline(tg *emit.Target, small int) ([]*Func, error) {
 
 // PlantPiOfPartKept leaves a π whose guard is built of what a block made, as before (TestAGuardOfAnOutlinedTest).
 var PlantPiOfPartKept bool
+
+// PlantPiOfMadeKept leaves it in a function made of a block (TestABlockInABlockThatAnswersALength).
+var PlantPiOfMadeKept bool
 
 type outliner struct {
 	tg    *emit.Target

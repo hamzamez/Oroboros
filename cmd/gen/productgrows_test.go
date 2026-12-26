@@ -24,6 +24,8 @@ func TestAProductGrowsWithItsFactor(t *testing.T) {
 		{"export fn f(" + box + ", x ∈ 0..2^16) (Int) where m <= w && x < m { assert (x + 1) * w / m <= w; 1 }", &ir.PlantQuotientAgainstNumbers},
 		{"export fn f(" + box + ", x ∈ 0..2^16) (Int) where m <= w { assert x * w / m < (x + 1) * w / m; 1 }", &ir.PlantQuotientAgainstNumbers},
 		{"export fn f(" + box + ", x ∈ 0..2^16, l ∈ 0..2^16) (Int) where x < m { assert l + x * w / m <= 2^17; 1 }", nil},
+		{"export fn f(x ∈ 0..100, n ∈ 1..10) (Int) { m = x / n; assert m * n <= x && x < m * n + n; 1 }", &ir.PlantQuotientNotUndone},
+		{"export fn f(x ∈ 0..100, n ∈ 0..10) (Int) where n > 0 { assert n * (x / n) <= x; 1 }", &ir.PlantQuotientNotUndone},
 		{host + "h * m <= 2^16 * m; 1 } }", &ir.PlantGuardsBoundNoProduct},
 		{host + "h * m / w <= 2^16; 1 } }", &ir.PlantGuardsBoundNoProduct},
 	}
@@ -47,6 +49,8 @@ func TestAProductGrowsWithItsFactor(t *testing.T) {
 		"export fn f(" + box + ") (Int) { assert h * m / w <= h; 1 }",
 		"export fn f(" + box + ", x ∈ 0..2^16) (Int) { assert x * w / m < (x + 1) * w / m; 1 }",
 		"export fn f(" + box + ", x ∈ 0..2^16) (Int) where m <= w { assert x * w / m + 1 < (x + 1) * w / m; 1 }",
+		"export fn f(x ∈ 0..100, n ∈ 1..10) (Int) { m = x / n; assert m * n < x; 1 }",
+		"export fn f(x ∈ -100..100, n ∈ 1..10) (Int) { m = x / n; assert m * n <= x; 1 }", // the quotient is toward zero
 		host + "h * m <= 2^16 * m - 1; 1 } }",
 	} {
 		if _, err := codeOf(t, "go", src); err == nil || !strings.Contains(err.Error(), "does not follow") && !strings.Contains(err.Error(), "false") {

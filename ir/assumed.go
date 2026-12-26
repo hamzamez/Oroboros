@@ -92,6 +92,9 @@ func (f *Func) claimsToCalls(tg *emit.Target) {
 			if countedOp(s) && s.Type == "" && !PlantClaimNotOfItsMaker {
 				made[s.Res[0]] = s
 			}
+			if s.Op == OThe && s.Name == "" && len(s.Args) == 1 && made[s.Args[0]] != nil { // the value itself, by the name a binding or a header gives it
+				made[s.Res[0]] = made[s.Args[0]]
+			}
 			if s.Op == ORequire && s.Claim != nil && !s.Claim.Asked {
 				of(s.Claim.P, s.Args, func(v V, rel string, n *big.Int) {
 					e, one := known[v], big.NewInt(1)
@@ -116,6 +119,14 @@ func (f *Func) claimsToCalls(tg *emit.Target) {
 					}
 					known[v] = e
 					if by := made[v]; by != nil {
+						if len(by.Shown) == 1 { // said of it by another name
+							if was := by.Shown[0]; was.Lo != nil && (e.lo == nil || was.Lo.Cmp(e.lo) > 0) {
+								e.lo = was.Lo
+							}
+							if was := by.Shown[0]; was.Hi != nil && (e.hi == nil || was.Hi.Cmp(e.hi) < 0) {
+								e.hi = was.Hi
+							}
+						}
 						by.Shown = []Shown{{ofResult, e.lo, e.hi}}
 					}
 				})
@@ -186,7 +197,8 @@ func (f *Func) tellMade(tg *emit.Target) int {
 					x = meetIV(x, iv{hi: at, nlo: true})
 				}
 			}
-			if x != was && !x.bot && x.finite() {
+			// in the target's word, or its representation is still another's to choose: `hi`, known not below 0 and not within the signed word, was held in the unsigned one for it
+			if x != was && !x.bot && x.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
 				s.Lemma, s.Type = true, rangeText(x)
 				n++
 			}

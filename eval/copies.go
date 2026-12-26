@@ -21,7 +21,7 @@ func (e *ev) copyOf(def string, as []Val) func() {
 	}
 	was := e.copy
 	c := ir.Copy{Of: def, In: was}
-	if d := e.p.Defs[def]; d != nil && d.Kind == core.KFn && len(d.Params) == len(as) && e.prog.logicKind(def) == "" && !core.IsLifted(def) && e.prog.paths(def) >= sharedAt {
+	if d := e.p.Defs[def]; d != nil && d.Kind == core.KFn && len(d.Params) == len(as) && e.prog.logicKind(def) == "" && !core.IsLifted(def) && e.prog.paths(def) >= e.prog.asksFrom() {
 		sig := e.p.Sigs[def]
 		for i, a := range as {
 			if sig != nil && len(sig.Params) == len(as) {

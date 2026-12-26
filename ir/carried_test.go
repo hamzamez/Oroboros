@@ -119,9 +119,9 @@ func TestACarriedBodyIsOfItsText(t *testing.T) {
 	}
 }
 
-// WHAT A BODY SAYS OF WHAT IS OUTSIDE IT IS NOT CARRIED. `n < 10` assumed at a loop's head holds from the loop on (holds.go), so `n + n` past it is at most 18, in the first analysis of a function and
-// in the next. (Its variable stays what it was: a second round, evaluated, would say it again.) The record says nothing of n, so an evaluation that narrowed it is of its own analysis alone. Planted: it is kept, and a later analysis has n + n anything.
-func TestACarriedBodyLooksAtNothingElse(t *testing.T) {
+// WHAT A BODY LEARNED OF WHAT IS OUTSIDE IT IS LEARNED AGAIN WHERE IT IS CARRIED. `n < 10` assumed at a loop's head holds from the loop on (holds.go), so `n + n` past it is at most 18, in the first analysis of a function and
+// in the next, which evaluates no body. Planted: the record's evaluation says nothing of n, and a later analysis has it up to 2²⁰.
+func TestACarriedBodyLearnsAgain(t *testing.T) {
 	planted.Beside(t)
 	tg, err := emit.LoadTarget("../targets/go")
 	if err != nil {
@@ -167,9 +167,9 @@ func TestACarriedBodyLooksAtNothingElse(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	PlantCarriedLooksOut = true
-	defer func() { PlantCarriedLooksOut = false }()
+	PlantCarriedUnsaid = true
+	defer func() { PlantCarriedUnsaid = false }()
 	if got := often(); got[0] == got[3] {
-		t.Errorf("PlantCarriedLooksOut: %v still, so this test cannot see it", got)
+		t.Errorf("PlantCarriedUnsaid: %v still, so this test cannot see it", got)
 	}
 }

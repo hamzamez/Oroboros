@@ -4,6 +4,7 @@ module windows/clfs {
     use windows/minwindef
     use windows/winnt
     pub set CLFS_CONTAINER_ID = 0..2^32-1
+    pub set CLFS_IOSTATS_CLASS = -2^31..2^31-1
     pub set CLFS_LOG_ARCHIVE_MODE = -2^31..2^31-1
     pub set CLFS_RECORD_TYPE = 0..2^8-1
     pub set CLFS_SCAN_MODE = 0..2^8-1

@@ -6,6 +6,9 @@
 // CertGetNameStringA answers how many characters it wrote, the closing 0 counted; CertGetCertificateContextProperty leaves in pcbData how many bytes it wrote. Neither says so in its set, since neither page does.
 // CertOpenSystemStoreA(0, "ROOT") is what the person's programs trust, and a name that is none of the system's makes a new store. A handle of the older cryptography is a number, and its hash is made in pieces.
 module windows/wincrypt {
+    use llvm
+    use windows/basetsd
+    use windows/stringapiset
     use windows/minwindef
 
     pub set PCCERT_CONTEXT = host "CERT_CONTEXT__*"
@@ -19,6 +22,34 @@ module windows/wincrypt {
                 'some(x) -> { next = step(acc, x); again(CertEnumCertificatesInStore(s, 'some(x)), next) }
             }
         }
+    }
+
+    // THE CERTIFICATE STORES there are at a place, CERT_SYSTEM_STORE_CURRENT_USER or another with no computer named: step(acc, name), from z.
+    // typedef BOOL (WINAPI *PFN_CERT_ENUM_SYSTEM_STORE)(const void *pvSystemStore, DWORD dwFlags, PCERT_SYSTEM_STORE_INFO, void *pvReserved, void *pvArg): the first is a text, unless CERT_SYSTEM_STORE_RELOCATE_FLAG was asked for
+    set EACH_STORE = fn(name ∈ winnt.HostWide, flags ∈ minwindef.DWORD, info ∈ ptr, reserved ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
+    repr EACH_STORE c(name, flags, info, reserved, ctx) stdcall
+    fn CertEnumSystemStore(flags ∈ minwindef.DWORD, f ∈ EACH_STORE) (r ∈ minwindef.BOOL) where flags < 2^31 ensure f' ↦ _ { host expr call CertEnumSystemStore(flags, NULL, ctx(f), f) stdcall lib "crypt32" }
+    pub fn stores(place, z, step) {
+        var acc := z
+        ignore(CertEnumSystemStore(place, fn(name, flags, info, reserved) { ignore(flags); ignore(info); ignore(reserved); acc := step(acc, stringapiset.read(name)); 1 }))
+        acc
+    }
+    // THE OBJECT IDENTIFIERS WINDOWS KNOWS, of a group or of every one, 0: step(acc, oid, name, group). typedef BOOL (WINAPI *PFN_CRYPT_ENUM_OID_INFO)(PCCRYPT_OID_INFO pInfo, void *pvArg); a CRYPT_OID_INFO holds
+    // the addresses of the identifier and of the name, and its group.
+    set CRYPT_OID_INFO = record { cbSize ∈ minwindef.DWORD, pszOID ∈ basetsd.ULONG_PTR, pwszName ∈ basetsd.ULONG_PTR, dwGroupId ∈ minwindef.DWORD, dwValue ∈ minwindef.DWORD, ExtraInfo ∈ CRYPT_INTEGER_BLOB }
+    repr CRYPT_OID_INFO c(cbSize, pszOID, pwszName, dwGroupId, dwValue, ExtraInfo)
+    set EACH_OID = fn(info ∈ ptr) (r ∈ minwindef.BOOL) ordered
+    repr EACH_OID c(info, ctx) stdcall
+    fn CryptEnumOIDInfo(group ∈ minwindef.DWORD, flags ∈ minwindef.DWORD, f ∈ EACH_OID) (r ∈ minwindef.BOOL) where flags == 0 ensure f' ↦ _ { host expr call CryptEnumOIDInfo(group, flags, ctx(f), f) stdcall lib "crypt32" }
+    fn oid_names(p ∈ ptr) (o ∈ CRYPT_OID_INFO) { host stmt call RtlMoveMemory(&o, p, size(o)) stdcall lib "kernel32" }
+    pub fn oids(group, z, step) {
+        var acc := z
+        ignore(CryptEnumOIDInfo(group, 0, fn(info) {
+            o = oid_names(info)
+            if o.pszOID != 0 && o.pwszName != 0 { acc := step(acc, stringapiset.bytes_at(llvm.pointer_of(o.pszOID)), stringapiset.read_at(llvm.pointer_of(o.pwszName)), o.dwGroupId) }
+            1
+        }))
+        acc
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
@@ -76,8 +107,6 @@ module windows/wincrypt {
     repr CRYPT_KEY_SIGN_MESSAGE_PARA c(cbSize ∈ minwindef.DWORD = size, dwMsgAndCertEncodingType, hCryptProv, dwKeySpec, HashAlgorithm, pvHashAuxInfo, PubKeyAlgorithm)
     pub set CRYPT_KEY_VERIFY_MESSAGE_PARA = record { dwMsgEncodingType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY }
     repr CRYPT_KEY_VERIFY_MESSAGE_PARA c(cbSize ∈ minwindef.DWORD = size, dwMsgEncodingType, hCryptProv)
-    pub set CRYPT_OID_INFO = record { pszOID ∈ basetsd.ULONG_PTR, pwszName ∈ basetsd.ULONG_PTR, dwGroupId ∈ minwindef.DWORD, dwValue ∈ minwindef.DWORD, ExtraInfo ∈ CRYPT_INTEGER_BLOB }
-    repr CRYPT_OID_INFO c(cbSize ∈ minwindef.DWORD = size, pszOID, pwszName, dwGroupId, dwValue, ExtraInfo)
     pub set CRYPT_PKCS8_IMPORT_PARAMS = record { PrivateKey ∈ CRYPT_INTEGER_BLOB, pResolvehCryptProvFunc ∈ basetsd.ULONG_PTR, pVoidResolveFunc ∈ basetsd.ULONG_PTR, pDecryptPrivateKeyFunc ∈ basetsd.ULONG_PTR, pVoidDecryptFunc ∈ basetsd.ULONG_PTR }
     repr CRYPT_PKCS8_IMPORT_PARAMS c(PrivateKey, pResolvehCryptProvFunc, pVoidResolveFunc, pDecryptPrivateKeyFunc, pVoidDecryptFunc)
     pub set CRYPT_SIGN_MESSAGE_PARA = record { dwMsgEncodingType ∈ minwindef.DWORD, pSigningCert ∈ Option(PCCERT_CONTEXT), HashAlgorithm ∈ CRYPT_ALGORITHM_IDENTIFIER, pvHashAuxInfo ∈ basetsd.ULONG_PTR, cMsgCert ∈ minwindef.DWORD, rgpMsgCert ∈ basetsd.ULONG_PTR, cMsgCrl ∈ minwindef.DWORD, rgpMsgCrl ∈ basetsd.ULONG_PTR, cAuthAttr ∈ minwindef.DWORD, rgAuthAttr ∈ basetsd.ULONG_PTR, cUnauthAttr ∈ minwindef.DWORD, rgUnauthAttr ∈ basetsd.ULONG_PTR, dwFlags ∈ minwindef.DWORD, dwInnerContentType ∈ minwindef.DWORD }
@@ -170,6 +199,7 @@ module windows/wincrypt {
     pub fn CryptGetOIDFunctionValue_null_pwszValueName(dwEncodingType ∈ minwindef.DWORD, pszFuncName ∈ String, pszOID ∈ String, pbValueData ∈ Array(0..255) inout, pcbValueData ∈ minwindef.DWORD inout) (pdwValueType ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pszFuncName) && nulfree(pszOID) && pcbValueData <= len(pbValueData) ensure pszFuncName' ↦ _ && pszOID' ↦ _ { host expr call CryptGetOIDFunctionValue(dwEncodingType, pszFuncName, pszOID, NULL, &pdwValueType, pbValueData, &pcbValueData) stdcall lib "crypt32" }
     pub fn CryptGetOIDFunctionValue_null_pbValueData(dwEncodingType ∈ minwindef.DWORD, pszFuncName ∈ String, pszOID ∈ String, pwszValueName ∈ Array(0..255), pcbValueData ∈ minwindef.DWORD inout) (pdwValueType ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pszFuncName) && nulfree(pszOID) && len(pwszValueName) >= 2 && len(pwszValueName) % 2 == 0 && pwszValueName[len(pwszValueName)-1] == 0 && pwszValueName[len(pwszValueName)-2] == 0 && pcbValueData == 0 ensure pwszValueName' == pwszValueName && pszFuncName' ↦ _ && pszOID' ↦ _ && pwszValueName' ↦ _ { host expr call CryptGetOIDFunctionValue(dwEncodingType, pszFuncName, pszOID, pwszValueName, &pdwValueType, NULL, &pcbValueData) stdcall lib "crypt32" }
     pub fn CryptGetOIDFunctionValue_null_tables(dwEncodingType ∈ minwindef.DWORD, pszFuncName ∈ String, pszOID ∈ String, pcbValueData ∈ minwindef.DWORD inout) (pdwValueType ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nulfree(pszFuncName) && nulfree(pszOID) && pcbValueData == 0 ensure pszFuncName' ↦ _ && pszOID' ↦ _ { host expr call CryptGetOIDFunctionValue(dwEncodingType, pszFuncName, pszOID, NULL, &pdwValueType, NULL, &pcbValueData) stdcall lib "crypt32" }
+    pub fn CryptFindLocalizedName(pwszCryptName ∈ Array(0..255)) (r ∈ Option(winnt.HostWide)) where len(pwszCryptName) >= 2 && len(pwszCryptName) % 2 == 0 && pwszCryptName[len(pwszCryptName)-1] == 0 && pwszCryptName[len(pwszCryptName)-2] == 0 ensure pwszCryptName' == pwszCryptName { host expr call CryptFindLocalizedName stdcall lib "crypt32" niche NULL }
     pub fn CryptMsgOpenToDecode(dwMsgEncodingType ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, dwMsgType ∈ minwindef.DWORD, hCryptProv ∈ HCRYPTPROV_LEGACY, pStreamInfo ∈ Option(ptr)) (r ∈ Option(HCRYPTMSG)) { host expr call CryptMsgOpenToDecode(dwMsgEncodingType, dwFlags, dwMsgType, hCryptProv, NULL, pStreamInfo) stdcall lib "crypt32" niche NULL }
     pub fn CryptMsgDuplicate(hCryptMsg ∈ Option(HCRYPTMSG)) (r ∈ Option(HCRYPTMSG)) { host expr call CryptMsgDuplicate stdcall lib "crypt32" niche NULL }
     pub fn CryptMsgClose(hCryptMsg ∈ Option(HCRYPTMSG)) (r ∈ minwindef.BOOL) { host expr call CryptMsgClose stdcall lib "crypt32" }
@@ -2014,7 +2044,6 @@ module windows/wincrypt {
 // left out, CRYPT_INTEGER_BLOB: it holds an address, and a program has none to give: CertCompareCertificateName, CertCompareIntegerBlob, CertCreateSelfSignCertificate, CertFindSubjectInSortedCTL, CertIsRDNAttrsInCertificateName, CertNameToStrA, CertNameToStrW, CertRDNValueToStrA, CertRDNValueToStrW, CryptGetKeyIdentifierProperty, CryptSetKeyIdentifierProperty, PFXExportCertStore, PFXExportCertStoreEx, PFXImportCertStore, PFXIsPFXBlob, PFXVerifyPassword
 // left out, CRYPT_KEY_SIGN_MESSAGE_PARA: it holds an address, and a program has none to give: CryptSignMessageWithKey
 // left out, CRYPT_OID_FUNC_ENTRY: it holds an address, and a program has none to give: CryptInstallOIDFunctionAddress
-// left out, CRYPT_OID_INFO: it holds an address, and a program has none to give: CryptRegisterOIDInfo, CryptUnregisterOIDInfo
 // left out, CRYPT_PKCS8_IMPORT_PARAMS by value, and it holds a pointer: CryptImportPKCS8
 // left out, CRYPT_SIGN_MESSAGE_PARA: it holds an address, and a program has none to give: CryptSignAndEncryptMessage, CryptSignMessage
 // left out, CRYPT_VERIFY_MESSAGE_PARA: it holds an address, and a program has none to give: CryptVerifyDetachedMessageSignature, CryptVerifyMessageSignature
@@ -2026,6 +2055,7 @@ module windows/wincrypt {
 // left out, a table of handles: CertGetValidUsages
 // left out, an address answered through a pointer: CertEnumSubjectInSortedCTL, CertFindCertificateInCRL, CertRetrieveLogoOrBiometricInfo, CertSelectCertificateChains, CryptGetDefaultOIDFunctionAddress, CryptGetOIDFunctionAddress, CryptRetrieveObjectByUrlA, CryptRetrieveObjectByUrlW, CryptRetrieveTimeStamp, CryptVerifyTimeStampSignature
 // left out, bytes, and the header does not say how many: CryptSetHashParam, CryptSetKeyParam, CryptSetProvParam
-// left out, it answers an address: CertCreateContext, CertGetServerOcspResponseContext, CryptFindLocalizedName, CryptMemAlloc, CryptMemRealloc
-// left out, it is given a function, and SAL does not say until when the host calls it: CertEnumSystemStore, CertEnumSystemStoreLocation, CryptEnumKeyIdentifierProperties, CryptEnumOIDFunction, CryptEnumOIDInfo, CryptInstallCancelRetrieval, CryptSetAsyncParam
+// left out, it answers an address: CertCreateContext, CertGetServerOcspResponseContext, CryptMemAlloc, CryptMemRealloc
+// left out, it is given a function, and SAL does not say until when the host calls it: CertEnumSystemStoreLocation, CryptEnumKeyIdentifierProperties, CryptEnumOIDFunction, CryptInstallCancelRetrieval, CryptSetAsyncParam
+// left out, its CRYPT_OID_INFO holds the addresses of two texts, and a program has none to give: CryptRegisterOIDInfo, CryptUnregisterOIDInfo
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): CertAddEncodedCertificateToSystemStoreW, CertGetNameStringW, CertOpenSystemStoreW, CertStrToNameW, CryptAcquireContextW, CryptBinaryToStringW, CryptEnumProviderTypesW, CryptEnumProvidersW, CryptGetDefaultProviderW, CryptSetProviderExW, CryptSetProviderW, CryptSignHashW, CryptStringToBinaryW, CryptVerifySignatureW

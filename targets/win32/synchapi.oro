@@ -37,6 +37,7 @@ module windows/synchapi {
     // dwMilliseconds): WAIT_OBJECT_0, 0, when the object is signalled, a
     // process when it ends; INFINITE is 2³² − 1.
     pub fn WaitForSingleObject(h ∈ winnt.HANDLE, ms ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call WaitForSingleObject stdcall lib "kernel32" }
+
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/synchapi {

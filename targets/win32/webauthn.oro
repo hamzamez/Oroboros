@@ -30,6 +30,7 @@ module windows/webauthn {
     pub fn WebAuthNGetCancellationId() (pCancellationId ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call WebAuthNGetCancellationId(&pCancellationId) stdcall lib "webauthn" }
     pub fn WebAuthNCancelCurrentOperation(pCancellationId ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call WebAuthNCancelCurrentOperation(&pCancellationId) stdcall lib "webauthn" }
     pub fn WebAuthNDeletePlatformCredential(pbCredentialId ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pbCredentialId) <= 2^32-1 ensure pbCredentialId' == pbCredentialId { host expr call WebAuthNDeletePlatformCredential(len(pbCredentialId), pbCredentialId) stdcall lib "webauthn" }
+    pub fn WebAuthNGetErrorName(hr ∈ winnt.HRESULT) (r ∈ Option(winnt.HostWide)) { host expr call WebAuthNGetErrorName stdcall lib "webauthn" niche NULL }
     pub fn WebAuthNGetW3CExceptionDOMError(hr ∈ winnt.HRESULT) (r ∈ winnt.HRESULT) { host expr call WebAuthNGetW3CExceptionDOMError stdcall lib "webauthn" }
     pub WEBAUTHN_API_VERSION_1 = 1
     pub WEBAUTHN_API_VERSION_2 = 2
@@ -184,4 +185,3 @@ module windows/webauthn {
 // left out, WEBAUTHN_GET_CREDENTIALS_OPTIONS: it holds an address, and a program has none to give: WebAuthNGetPlatformCredentialList
 // left out, WEBAUTHN_RP_ENTITY_INFORMATION: it holds an address, and a program has none to give: WebAuthNAuthenticatorMakeCredential
 // left out, an address answered through a pointer: WebAuthNGetAuthenticatorList
-// left out, it answers an address: WebAuthNGetErrorName

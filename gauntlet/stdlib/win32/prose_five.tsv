@@ -1,0 +1,178 @@
+# The fifth stage (gauntlet/results/winfive-2026-12-26.md): what a person read of what the header left unsaid. The words are prose.tsv's.
+tlhelp32.Process32FirstW	is	lppe _Out_	its page: it fills one PROCESSENTRY32W, and of what it is given reads dwSize alone, which the layout writes
+tlhelp32.Process32NextW	is	lppe _Out_	its page: it fills one PROCESSENTRY32W, and of what it is given reads dwSize alone, which the layout writes
+tlhelp32.PROCESSENTRY32W	size	dwSize	its page: "The size of the structure, in bytes", and Process32FirstW's: set before the call
+clfsw32.GetLogIoStatistics	is	pvStatsBuffer _Inout_updates_bytes_(cbStatsBuffer)	its page: [in, out], "a pointer to a buffer to receive the I/O statistics", and cbStatsBuffer its size in bytes
+clfsw32.GetLogIoStatistics	is	pcbStatsWritten _Out_opt_	its page: a pointer to a variable to receive the size of the packet
+clfsw32.SetLogArchiveTail	one	plsnArchiveTail	its page: a pointer to a CLFS_LSN structure
+clfsw32.SetLogArchiveTail	is	pReserved _Reserved_	its page: "This parameter is reserved and should be set to NULL"
+clfsmgmtw32.SetLogFileSizeWithPolicy	one	pDesiredSize	its page: a pointer to a value that specifies the requested log size
+clfsmgmtw32.SetLogFileSizeWithPolicy	one	pResultingSize	its page: a pointer to a ULONGLONG data variable
+msacm.acmMetrics	is	pMetric _Out_writes_bytes_(4)	its page: it "must point to a buffer of a size equal to a DWORD value"
+msacm.ACMDRIVERDETAILSA	size	cbStruct	acmDriverDetails's page: it "must be initialized to the size, in bytes"
+msacm.acmDriverDetailsA	is	padd _Out_	its page: a structure "that will receive the driver details", whose cbStruct the caller sets, which the layout writes
+ktmw32.RenameTransactionManager	one	ExistingTransactionManagerGuid	its page: the current name of the TM, one GUID
+lmaccess.NetGetDisplayInformationIndex	one	Index	its page: a value that receives the index of the requested entry
+lmaccess.NetAccessGetUserPerms	one	Perms	its page: a pointer to an integer that receives the user permissions
+lmremutl.NetRemoteComputerSupports	one	OptionsSupported	its page: a pointer to a value that receives a set of bit flags
+sensapi.IsNetworkAlive	is	lpdwFlags _Out_	its page: [out], the type of network connection that is available
+mssip.CryptSIPRetrieveSubjectGuid	one	pgSubject	its page: [out], a GUID that identifies the subject
+mssip.CryptSIPRetrieveSubjectGuidForCatalogFile	one	pgSubject	its page: [out], a GUID that identifies the subject
+mssip.CryptSIPRemoveProvider	one	pgProv	its page: [in], a pointer to the GUID that identifies the SIP DLL to remove
+rtmv2.RtmGetChangeStatus	one	ChangeStatus	its page: [out], one BOOL
+rtmv2.RtmGetEntityInfo	one	EntityInfo	its page: [out], one RTM_ENTITY_INFO that receives the information
+rtmv2.RtmIsBestRoute	one	BestInViews	its page: [out], it receives the set of views
+rtmv2.RtmIsMarkedForChangeNotification	one	DestMarked	its page: [out], one BOOL
+rtmv2.RtmDeleteRouteToDest	one	ChangeFlags	its page: [out], it receives the flag of a changed best route
+rtmv2.RtmUpdateAndUnlockRoute	one	ChangeFlags	its page: [out], it receives the flag of a changed best route
+resapi.ClusWorkerCheckTerminate	is	lpWorker _In_	its page: [in], one CLUS_WORKER structure describing the thread to check
+resapi.ResUtilSetDwordValue	is	pdwOutValue _Inout_	its page: [in, out], "pointer to where the updated value should be copied"
+wtsapi32.WTSEnumerateListenersA	is	pReserved _Reserved_	its page: "This parameter is reserved. Always set this parameter to NULL"
+wtsapi32.WTSEnumerateListenersA	is	Reserved _Reserved_	its page: "Always set this parameter to zero"
+wofapi.WofSetFileDataLocation	is	ExternalFileInfo _In_reads_bytes_(Length)	its page: [in], the provider's structure, and Length is its size
+sfc.SfcGetNextProtectedFile	is	RpcHandle _Reserved_	its page: "This parameter must be NULL"
+sfc.SfcGetNextProtectedFile	is	ProtFileData _Inout_	its page: [in, out], one structure, whose FileNumber the caller sets to 0 first
+recapis.GetRecoAttributes	is	pRecoAttrs _Out_	its page: the attributes of the recognizer, one RECO_ATTRS
+recapis.LoadCachedAttributes	is	pRecoAttributes _Out_	its page: pointer to the recognizer attributes, one RECO_ATTRS
+recapis.GetResultPropertyList	is	pPropertyCount _Inout_	its page: "On input, the number of GUIDs the pPropertyGuid buffer can hold"
+recapis.GetResultPropertyList	is	pPropertyGuid _Out_writes_opt_(*pPropertyCount)	its page: an array of pPropertyCount GUIDs, or NULL to be told how many
+recapis.GetUnicodeRanges	is	pcRanges _Inout_	its page: "On input, the number of ranges the pcr buffer can hold"
+recapis.GetUnicodeRanges	is	pcr _Out_writes_opt_(*pcRanges)	its page: an array of pcRanges CHARACTER_RANGE structures, or NULL to be told how many
+recapis.SetEnabledUnicodeRanges	is	pcr _In_reads_(cRanges)	its page: an array of cRanges CHARACTER_RANGE structures
+recapis.IsStringSupported	is	pwcString _In_reads_(wcString)	its page: wcString is the count, in wide characters, of pwcString
+recapis.SetFactoid	is	pwcFactoid _In_reads_(cwcFactoid)	its page: cwcFactoid characters, and the string is not null-terminated
+recapis.Process	is	pbPartialProcessing _Inout_	its page: TRUE to process a subset of the ink, and it "performs ink recognition synchronously"
+sspi.SaslGetContextOption	is	Value _Out_writes_bytes_(Size)	its page: Size is the size, in bytes, of the buffer specified by Value
+sspi.SaslSetContextOption	is	Value _In_reads_bytes_(Size)	its page: Size is the size, in bytes, of the buffer specified by Value
+cfapi.CfGetSyncRootInfoByPath	is	InfoBuffer _Out_writes_bytes_(InfoBufferLength)	its page: [out], and InfoBufferLength is its length in bytes
+cfapi.CfGetSyncRootInfoByHandle	is	InfoBuffer _Out_writes_bytes_(InfoBufferLength)	its page: [out], and InfoBufferLength is its length in bytes
+authz.AuthzGetInformationFromContext	is	Buffer _Out_writes_bytes_(BufferSize)	its page: [out], memory that can receive the information, and BufferSize the size of the buffer passed
+winhttp.WinHttpSetCredentials	is	pAuthParams _Reserved_	its page: "This parameter is reserved and must be NULL"
+uiautomationcoreapi.TextRange_Compare	is	pRetVal _Out_	its page: [out], it contains TRUE if the two objects span the same text
+uiautomationcoreapi.TextRange_Move	is	pRetVal _Out_	its page: [out], the number of units actually moved
+uiautomationcoreapi.TextRange_MoveEndpointByUnit	is	pRetVal _Out_	its page: [out], the number of units the endpoint actually moved
+uiautomationcoreapi.TextPattern_get_SupportedTextSelection	is	pRetVal _Out_	its page: [out], it contains one value
+uiautomationcoreapi.WindowPattern_WaitForInputIdle	is	pResult _Out_	its page: [out], TRUE if the window is ready to accept user input
+commctrl.FlatSB_GetScrollProp	is	#3 _Out_	its page: "a pointer to an int that receives the requested data"
+memoryapi.VirtualLock	number	lpAddress	its page: it locks the pages of a region, all of which must be committed, or it fails, and changes nothing of what they hold
+memoryapi.VirtualUnlock	number	lpAddress	its page: it unlocks the pages of a region, or fails, and changes nothing of what they hold
+winbase.AccessCheckByTypeAndAuditAlarmA	number	HandleId	its page: "a pointer to a unique value that represents the client's handle to the object", a value and no memory
+winbase.ObjectOpenAuditAlarmA	number	HandleId	its page: "a pointer to a unique value that represents the client's handle to the object", a value and no memory
+winbase.ObjectCloseAuditAlarmA	number	HandleId	its page: "a pointer to a unique value that represents the client's handle to the object", a value and no memory
+winbase.ObjectDeleteAuditAlarmA	number	HandleId	its page: "a pointer to a unique value that represents the client's handle to the object", a value and no memory
+winbase.AccessCheckAndAuditAlarmA	number	HandleId	its page: "a pointer to a unique value that represents the client's handle to the object", a value and no memory
+oleauto.LHashValOfNameSys	is	szName _In_z_	its page: "the string whose hash value is to be computed"
+adshlp.FreeADsStr	host	pStr	its page: "This string must have been allocated with the AllocADsStr or ReallocADsStr function"
+werapi.WerFreeString	host	pwszStr	its page: it frees the string of a report key that WerStoreGetFirstReportKey or WerStoreGetNextReportKey answered
+resourceindexer.DestroyIndexedResults	host	resourceUri	its page: "Frees the parameters that the IndexFilePath method returned"
+appmodel.GetResolvedPackageFullNameForPackageDependency	text	packageFullName	its page: "The full name of the package to which the dependency has been resolved", freed by HeapFree; NULL where it is not resolved
+appmodel.GetIdForPackageDependencyContext	text	packageDependencyId	its page: "The ID of the package dependency for the specified context handle", freed by HeapFree
+dsgetdc.DsGetSiteNameA	text	SiteName	its page: a null-terminated string, "allocated by the system", freed by NetApiBufferFree
+icm.ColorProfileGetDisplayDefault	text	profileName	its page: "a pointer to the default color profile name", freed by LocalFree
+mprapi.MprAdminGetErrorString	text	lplpwsErrorString	its page: "the text associated with the dwError code on successful return", freed by LocalFree
+ndfapi.NdfGetTraceFile	text	TraceFileLocation	its page: "The location of the trace file"
+setupapi.SetupGetFileCompressionInfoA	text	ActualSourceFileName	its page: "the full path of the file that it has been able to locate", freed by LocalFree
+shellapi.SHEvaluateSystemCommandTemplate	text	ppszApplication	its page: "A pointer to the verified path to the application", freed by CoTaskMemFree
+shlwapi.SHStrDupA	text	ppwsz	its page: "A pointer to an allocated Unicode string that contains the result", freed by CoTaskMemFree
+shlwapi.StrDupA	text		its page: "Returns the address of the string that was copied, or NULL", in a new buffer, freed by LocalFree
+shobjidl_core.SHGetNameFromIDList	text	ppszName	its page: the retrieved display name, freed by CoTaskMemFree
+shobjidl_core.GetCurrentProcessExplicitAppUserModelID	text	AppID	its page: "the address of the AppUserModelID assigned to the process", freed by CoTaskMemFree
+slpublic.SLGenerateOfflineInstallationId	text	ppwszInstallationId	its page: "The Installation ID string", freed by LocalFree
+slpublic.SLGenerateOfflineInstallationIdEx	text	ppwszInstallationId	its page: "The Installation ID string", freed by LocalFree
+slpublic.SLGetReferralInformation	text	ppwszValue	its page: the value of a name, freed by LocalFree
+sspi.SspiGetTargetHostName	text	pszHostName	its page: "The name of the host associated with the target"
+sspi.SspiEncodeAuthIdentityAsStrings	text	ppszUserName	its page: the marshaled user name, freed by SspiFreeAuthIdentity
+sspi.SspiEncodeAuthIdentityAsStrings	text	ppszDomainName	its page: the marshaled domain name, freed by SspiFreeAuthIdentity
+swdevice.SwDeviceInterfaceRegister	text	ppszDeviceInterfaceId	its page: "a pointer to the device interface ID for the interface", freed by SwMemFree
+userenv.GetAppContainerFolderPath	text	ppszPath	its page: "the path of the local folder", freed by CoTaskMemFree
+webauthn.WebAuthNGetErrorName	text		its page: "a null-terminated wide string that contains the W3C error name", which "The caller must not free"
+werapi.WerStoreGetFirstReportKey	text	ppszReportKey	its page: "A pointer to the report key string"
+werapi.WerStoreGetNextReportKey	text	ppszReportKey	its page: a pointer to the report key string
+wincred.CredUIReadSSOCredW	text	ppszUsername	its page: "Pointer to a pointer to a null-terminated string", freed by LocalFree
+wincrypt.CryptFindLocalizedName	text		its page: "a pointer to the localized name is returned", which "must not be freed"; NULL where there is none
+winhttp.WinHttpDetectAutoProxyConfigUrl	text	ppwstrAutoConfigUrl	its page: "a pointer to a null-terminated Unicode string that contains the configuration URL", freed by GlobalFree
+wlanapi.WlanGetProfile	text	pstrProfileXml	its page: "A string that is the XML representation of the queried profile", freed by WlanFreeMemory
+wlanapi.WlanGetSecuritySettings	text	pstrCurrentSDDL	its page: "a pointer to the security descriptor string", freed by WlanFreeMemory
+wtsapi32.WTSCloudAuthGetServerNonce	text	serverNonce	its page: "the generated server nonce", a text by SAL (_Outptr_result_z_), freed by WTSFreeMemoryEx
+http.HttpPrepareUrl	text	PreparedUrl	its page: "a pointer to a string that represents the normalized URL", freed by HeapFree
+resapi.ResUtilDupString	text		its page: "a pointer to a buffer containing the duplicate string", freed by LocalFree; NULL where it fails
+resapi.ResUtilExpandEnvironmentStrings	text		its page: "a pointer to the expanded string", freed by LocalFree; NULL where it fails
+resapi.ResUtilGetSzValue	text		its page: "a pointer to a buffer containing the string value", freed by LocalFree; NULL where it fails
+diagnosticdataquery.DdqGetDiagnosticRecordPayload	text	payload	its page: "a pointer to the payload text"
+mfidl.MFGetLocalId	text	id	its page: "Returned ID string", freed by CoTaskMemFree
+imagehlp.SymSrvStoreFile	text		its page: "a pointer to a null-terminated string", the path of the stored file, in a buffer another function may use again; NULL where it fails
+mprapi.MprAdminGetErrorString	is	lplpwsErrorString _Outptr_	its page: [out], "a pointer to an LPWSTR variable that points to the text"
+setupapi.SetupGetFileCompressionInfoA	is	ActualSourceFileName _Outptr_	its page: it "receives the full path of the file that it has been able to locate"
+diagnosticdataquery.DdqGetDiagnosticRecordPayload	is	payload _Outptr_	its page: [out], a pointer to the payload text
+uiautomationcoreapi.UiaGetPatternProvider	is	phobj _Out_	its page: [out], one of it: it "receives a handle to the control pattern"
+uiautomationcoreapi.GridPattern_GetItem	is	pResult _Out_	its page: [out], one of it: "the node for the cell at the specified location"
+uiautomationcoreapi.MultipleViewPattern_GetViewName	is	ppStr _Out_	its page: [out], one of it: "the string containing the name of the view"
+uiautomationcoreapi.TextPattern_RangeFromChild	is	pRetVal _Out_	its page: [out], one of it: "the text range that the node spans"
+uiautomationcoreapi.TextPattern_get_DocumentRange	is	pRetVal _Out_	its page: [out], one of it: "the text range spanning the entire document contents"
+uiautomationcoreapi.TextRange_Clone	is	pRetVal _Out_	its page: [out], one of it: the copy
+uiautomationcoreapi.TextRange_FindText	is	pRetVal _Out_	its page: [out], one of it: "the text range for the first span of text"
+uiautomationcoreapi.TextRange_GetEnclosingElement	is	pRetVal _Out_	its page: [out], one of it: "the node for the next smallest element that encloses the range"
+uiautomationcoreapi.TextRange_GetText	is	pRetVal _Out_	its page: [out], one of it: "a pointer to the returned text"
+winldap.ldap_delete_ext	is	dn _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_delete_ext_s	is	dn _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_compare_ext	is	dn _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_compare_ext	is	Attr _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_compare_ext	is	Value _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_compare_ext_s	is	dn _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_compare_ext_s	is	Attr _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_compare_ext_s	is	Value _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_extended_operation	is	Oid _In_z_	a text that ends in its zero, as its page says of its A form, which this is by another name
+winldap.ldap_connect	is	timeout _In_opt_	its page: [in], one LDAP_TIMEVAL; "If NULL, the function uses a default timeout value"
+winldap.ldap_delete_extA	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_delete_extA	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_delete_extA	is	MessageNumber _Out_	its page: [out], one message's number
+winldap.ldap_delete_ext_sA	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_delete_ext_sA	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_extA	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_extA	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_extA	is	MessageNumber _Out_	its page: [out], one message's number
+winldap.ldap_compare_extA	is	Data _In_opt_	its page: [in], one berval; "Set to NULL if not used", the value being a text
+winldap.ldap_compare_ext_sA	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_ext_sA	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_ext_sA	is	Data _In_opt_	its page: [in], one berval; "Set to NULL if not used", the value being a text
+winldap.ldap_extended_operationA	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_extended_operationA	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_extended_operationA	is	MessageNumber _Out_	its page: [out], one message's number
+winldap.ldap_extended_operationA	is	Data _In_opt_	its page: [in], one berval; "If NULL, no data is sent to the server"
+winldap.ldap_delete_ext	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_delete_ext	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_delete_ext	is	MessageNumber _Out_	its page: [out], one message's number
+winldap.ldap_delete_ext_s	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_delete_ext_s	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_ext	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_ext	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_ext	is	MessageNumber _Out_	its page: [out], one message's number
+winldap.ldap_compare_ext	is	Data _In_opt_	its page: [in], one berval; "Set to NULL if not used", the value being a text
+winldap.ldap_compare_ext_s	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_ext_s	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_compare_ext_s	is	Data _In_opt_	its page: [in], one berval; "Set to NULL if not used", the value being a text
+winldap.ldap_extended_operation	is	ServerControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_extended_operation	is	ClientControls _In_opt_	its page: [in], a list; "If not used, set this parameter to NULL"
+winldap.ldap_extended_operation	is	MessageNumber _Out_	its page: [out], one message's number
+winldap.ldap_extended_operation	is	Data _In_opt_	its page: [in], one berval; "If NULL, no data is sent to the server"
+winldap.ldap_get_next_page	is	MessageNumber _Out_	its page: [out], one message's number
+recapis.CreateRecognizer	is	pCLSID _In_	its page: the CLSID of the recognizer, one GUID
+recapis.CreateRecognizer	is	phrec _Out_	its page: the handle for the recognizer, answered
+recapis.CreateContext	is	phrc _Out_	its page: a pointer to the recognizer context, answered
+rtmv2.RtmGetNextHopInfo	one	NextHopInfo	its page: [out], it receives one RTM_NEXTHOP_INFO
+rtmv2.RtmReleaseEntityInfo	one	EntityInfo	its page: a pointer to the one to release
+rtmv2.RtmCreateRouteList	one	RouteListHandle	its page: [out], one handle
+rtmv2.RtmCreateRouteListEnum	one	RtmEnumHandle	its page: [out], one handle
+rtmv2.RtmCreateDestEnum	one	RtmEnumHandle	its page: [out], one handle
+rtmv2.RtmCreateDestEnum	one	NetAddress	its page: one RTM_NET_ADDRESS, and NULL with RTM_ENUM_START
+rtmv2.RtmCreateNextHopEnum	one	RtmEnumHandle	its page: [out], one handle
+rtmv2.RtmCreateNextHopEnum	one	NetAddress	its page: one RTM_NET_ADDRESS, and NULL with RTM_ENUM_START
+rtmv2.RtmDeleteNextHop	is	NextHopInfo _In_opt_	its page: [in], one RTM_NEXTHOP_INFO; it "is optional and can be set to NULL"
+msacm.acmDriverAddA	is	phadid _Out_	its page: "Pointer to the buffer that receives a handle"
+adshlp.ADsGetLastError	one	lpError	its page: [out], "the location that receives the error code"
+adshlp.ADsEncodeBinaryData	is	pbSrcData _In_reads_bytes_(dwSrcLen)	its page: [in], the "BLOB to be converted", and dwSrcLen its size in bytes
+adshlp.ADsEncodeBinaryData	text	ppszDestData	its page: "Pointer to a null-terminated Unicode string", freed by FreeADsMem
+resapi.ResUtilStartResourceService	is	pszServiceName _In_z_	its page: a null-terminated string containing the name
+resapi.ResUtilStartResourceService	is	phServiceHandle _Out_	its page: a pointer to a handle, which it answers
+wincrypt.CryptRegisterOIDInfo	left	its CRYPT_OID_INFO holds the addresses of two texts, and a program has none to give	wincrypt.h's own record; it is declared by hand for `oids`, which reads what Windows made
+wincrypt.CryptUnregisterOIDInfo	left	its CRYPT_OID_INFO holds the addresses of two texts, and a program has none to give	wincrypt.h's own record; it is declared by hand for `oids`, which reads what Windows made

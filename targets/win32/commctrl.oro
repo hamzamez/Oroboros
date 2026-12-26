@@ -122,6 +122,7 @@ module windows/commctrl {
     pub fn FlatSB_GetScrollRange(a1 ∈ windef.HWND, code ∈ minwindef.INT) (a3 ∈ minwindef.INT, a4 ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call FlatSB_GetScrollRange(a1, code, &a3, &a4) stdcall lib "comctl32" }
     pub fn FlatSB_GetScrollInfo(a1 ∈ windef.HWND, code ∈ minwindef.INT, a3 ∈ winuser.SCROLLINFO inout) (r ∈ minwindef.BOOL) { host expr call FlatSB_GetScrollInfo(a1, code, &a3) stdcall lib "comctl32" }
     pub fn FlatSB_GetScrollPos(a1 ∈ windef.HWND, code ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call FlatSB_GetScrollPos stdcall lib "comctl32" }
+    pub fn FlatSB_GetScrollProp(a1 ∈ windef.HWND, propIndex ∈ minwindef.INT) (a3 ∈ minwindef.INT, r ∈ minwindef.BOOL) { host expr call FlatSB_GetScrollProp(a1, propIndex, &a3) stdcall lib "comctl32" }
     pub fn FlatSB_SetScrollPos(a1 ∈ windef.HWND, code ∈ minwindef.INT, pos ∈ minwindef.INT, fRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call FlatSB_SetScrollPos stdcall lib "comctl32" }
     pub fn FlatSB_SetScrollInfo(a1 ∈ windef.HWND, code ∈ minwindef.INT, psi ∈ winuser.SCROLLINFO, fRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call FlatSB_SetScrollInfo(a1, code, &psi, fRedraw) stdcall lib "comctl32" }
     pub fn FlatSB_SetScrollRange(a1 ∈ windef.HWND, code ∈ minwindef.INT, min ∈ minwindef.INT, max ∈ minwindef.INT, fRedraw ∈ minwindef.BOOL) (r ∈ minwindef.INT) { host expr call FlatSB_SetScrollRange stdcall lib "comctl32" }
@@ -2231,7 +2232,6 @@ module windows/commctrl {
 // left out, a COM interface: ImageList_Read, ImageList_ReadEx, ImageList_Write, ImageList_WriteEx
 // left out, a count beside it says how many it is, which SAL does not tie to it: CreateMappedBitmap
 // left out, a count written _Inexpressible_(2 + 2n && n >= 1): MenuHelp
-// left out, a pointer whose direction the header does not say: FlatSB_GetScrollProp
 // left out, an address answered through a pointer: HIMAGELIST_QueryInterface
 // left out, it is given a function, and SAL does not say until when the host calls it: RemoveWindowSubclass, SetWindowSubclass
 // left out, its DLL exports it by a number alone: GetWindowSubclass, LoadIconMetric, LoadIconWithScaleDown, TaskDialog

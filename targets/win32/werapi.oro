@@ -44,7 +44,8 @@ module windows/werapi {
     pub fn WerAddExcludedApplication(pwzExeName ∈ Array(0..255), bAllUsers ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(pwzExeName) >= 2 && len(pwzExeName) % 2 == 0 && pwzExeName[len(pwzExeName)-1] == 0 && pwzExeName[len(pwzExeName)-2] == 0 ensure pwzExeName' == pwzExeName { host expr call WerAddExcludedApplication stdcall lib "wer" }
     pub fn WerRemoveExcludedApplication(pwzExeName ∈ Array(0..255), bAllUsers ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(pwzExeName) >= 2 && len(pwzExeName) % 2 == 0 && pwzExeName[len(pwzExeName)-1] == 0 && pwzExeName[len(pwzExeName)-2] == 0 ensure pwzExeName' == pwzExeName { host expr call WerRemoveExcludedApplication stdcall lib "wer" }
     pub fn WerStoreClose(hReportStore ∈ Option(HREPORTSTORE)) () { host stmt call WerStoreClose lib "wer" }
-    pub fn WerFreeString(pwszStr ∈ Array(0..255)) () where len(pwszStr) >= 2 && len(pwszStr) % 2 == 0 && pwszStr[len(pwszStr)-1] == 0 && pwszStr[len(pwszStr)-2] == 0 ensure pwszStr' == pwszStr { host stmt call WerFreeString lib "wer" }
+    pub fn WerStoreGetFirstReportKey(hReportStore ∈ HREPORTSTORE) (ppszReportKey ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call WerStoreGetFirstReportKey(hReportStore, &ppszReportKey) lib "wer" }
+    pub fn WerStoreGetNextReportKey(hReportStore ∈ HREPORTSTORE) (ppszReportKey ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call WerStoreGetNextReportKey(hReportStore, &ppszReportKey) lib "wer" }
     pub fn WerStorePurge() (r ∈ winnt.HRESULT) { host expr call WerStorePurge lib "wer" }
     pub fn WerStoreGetReportCount(hReportStore ∈ HREPORTSTORE) (pdwReportCount ∈ minwindef.DWORD, r ∈ winnt.HRESULT) { host expr call WerStoreGetReportCount(hReportStore, &pdwReportCount) lib "wer" }
     pub fn WerStoreGetSizeOnDisk(hReportStore ∈ HREPORTSTORE) (pqwSizeInBytes ∈ winnt.ULONGLONG, r ∈ winnt.HRESULT) { host expr call WerStoreGetSizeOnDisk(hReportStore, &pqwSizeInBytes) lib "wer" }
@@ -187,4 +188,5 @@ module windows/werapi {
 // left out, WER_REPORT_METADATA_V2: its field Signature is a WER_REPORT_SIGNATURE: its layout is one `repr` cannot say: WerStoreQueryReportMetadataV2
 // left out, WER_REPORT_METADATA_V3: its field Signature is a WER_REPORT_SIGNATURE: its layout is one `repr` cannot say: WerStoreQueryReportMetadataV3
 // left out, a pointer to what the header does not say: WerRegisterExcludedMemoryBlock, WerRegisterMemoryBlock, WerRegisterRuntimeExceptionModule, WerUnregisterExcludedMemoryBlock, WerUnregisterMemoryBlock, WerUnregisterRuntimeExceptionModule
-// left out, an address answered through a pointer: WerStoreGetFirstReportKey, WerStoreGetNextReportKey, WerStoreOpen
+// left out, an address answered through a pointer: WerStoreOpen
+// left out, memory the host made, given back to it, and a program has none to give: WerFreeString

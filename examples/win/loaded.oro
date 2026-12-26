@@ -1,0 +1,37 @@
+// What a process is made of: its program and each library Windows has loaded for it, with where it lies and how long it is.
+//
+//   oro run examples/win/loaded.oro        this process
+//   oro run examples/win/loaded.oro 4711   that one, if it is this user's
+use llvm/str
+use os
+use win/print
+use windows/handleapi
+use windows/imagehlp
+use windows/processthreadsapi
+use windows/winnt
+
+fn stop(why) { ignore(print.print_str("loaded: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn number(s ∈ String) (r ∈ 0..2^32-1) {
+    b = str.utf8(s)
+    loop i = 0, n = 0 {
+        i >= len(b) && i > 0 && n < 2^32 -> n
+        i >= len(b) || b[i] < 48 || b[i] > 57 || n >= 2^32 -> { stop("no number: " ++ s); 0 }
+        else -> again(i + 1, n * 10 + b[i] - 48)
+    }
+}
+
+fn all(process) { imagehlp.modules(process, 0, fn(k, path, base, bytes) { ignore(print.print_str(decimal(if base < 2^63 { base } else { 0 }) ++ " " ++ decimal(bytes) ++ " " ++ path)); if k < 2^30 { k + 1 } else { k } }) }
+
+export fn main() {
+    a = os.Args()
+    if len(a) < 2 {
+        n = all(processthreadsapi.GetCurrentProcess())
+        ignore(print.print_str(decimal(n) ++ " files"))
+    } else {
+        case processthreadsapi.OpenProcess(winnt.PROCESS_QUERY_INFORMATION + winnt.PROCESS_VM_READ, 0, number(a[1])) {
+            'none -> stop("no such process, or not this user's")
+            'some(p) -> { n = all(p); ignore(handleapi.CloseHandle(p)); ignore(print.print_str(decimal(n) ++ " files")) }
+        }
+    }
+}

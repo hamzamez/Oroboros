@@ -1,0 +1,36 @@
+// The environment this process was started with, in Windows' order: every variable, or those whose names the arguments say.
+//
+//   oro run examples/win/environ.oro
+//   oro run examples/win/environ.oro PATH TEMP
+//
+// Windows compares the names without their capitals, and so does this, by its own order of texts and no one's language (CompareStringOrdinal).
+use llvm/str
+use os
+use win/print
+use windows/processenv
+use windows/stringapiset
+use windows/winnls
+
+// how long the name of NAME=value is: a drive's, =C:=C:\here, begins with the =
+fn name(b) { loop i = 1 { i >= len(b) -> len(b); b[i] == 61 -> i; else -> again(i + 1) } }
+
+fn same(a, b) {
+    x = stringapiset.wide(a)
+    y = stringapiset.wide(b)
+    if len(x) > 2^30 || len(y) > 2^30 { false } else { stringapiset.CompareStringOrdinal(x, stringapiset.units(x), y, stringapiset.units(y), 1) == winnls.CSTR_EQUAL }
+}
+
+fn asked(args, s) {
+    u = str.utf8(s)
+    n = name(u)
+    if n > len(u) { false } else if !utf8_valid(u[0:n]) { false } else {
+        w = str.text(u[0:n])
+        if !nulfree(w) { false } else { loop i = 1 { i >= len(args) -> false; else -> if nulfree(args[i]) { if same(args[i], w) { true } else { again(i + 1) } } else { again(i + 1) } } }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    n = processenv.environment(0, fn(k, s) { if len(a) < 2 || asked(a, s) { ignore(print.print_str(s)); if k < 2^31 { k + 1 } else { k } } else { k } })
+    ignore(print.print_str(decimal(n) ++ if n == 1 { " variable" } else { " variables" }))
+}

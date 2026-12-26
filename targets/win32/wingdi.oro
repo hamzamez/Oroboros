@@ -10,6 +10,8 @@
 // measures or draws other text is answered of other characters (examples/win/fold.oro says so instead). The W forms take UTF-16, not declared.
 // NOTHING NEEDS A SCREEN: a memory context with a bitmap in it is drawn on and read back by GetPixel (examples/win/chart.oro).
 module windows/wingdi {
+    use llvm
+    use windows/stringapiset
     use windows/minwindef
     use windows/windef
     use windows/winnt
@@ -134,6 +136,17 @@ module windows/wingdi {
 
     // A palette by its bytes: a version, 0x300, how many colors, each of two bytes, and four bytes a color, as many as it says.
     pub fn CreatePalette(plpal ∈ Array(0..255)) (r ∈ Option(windef.HPALETTE)) where len(plpal) >= 4 && 4 + 4 * (plpal[2] + 256 * plpal[3]) <= len(plpal) ensure plpal' == plpal { host expr call CreatePalette stdcall lib "gdi32" niche NULL }
+
+    // THE FONTS A DEVICE HAS, a family and its character set at a time: step(acc, family, kind), kind being TRUETYPE_FONTTYPE and the like, from z. What the callback is given is a LOGFONTW, whose lfFaceName is 28 bytes in.
+    // charset is DEFAULT_CHARSET for all of them, each family once a set it has, or one set's. typedef int (CALLBACK *FONTENUMPROCW)(const LOGFONTW *, const TEXTMETRICW *, DWORD, LPARAM); zero stops it.
+    set EACH_FONT = fn(font ∈ ptr, metric ∈ ptr, kind ∈ minwindef.DWORD) (r ∈ minwindef.INT) ordered
+    repr EACH_FONT c(font, metric, kind, ctx) stdcall
+    fn EnumFontFamiliesExW(d ∈ windef.HDC, lf ∈ LOGFONTW, f ∈ EACH_FONT, flags ∈ minwindef.DWORD) (r ∈ minwindef.INT) where flags == 0 ensure f' ↦ _ && d' ↦ _ { host expr call EnumFontFamiliesExW(d, &lf, f, ctx(f), flags) stdcall lib "gdi32" }
+    pub fn font_families(d, charset ∈ minwindef.BYTE, z, step) {
+        var acc := z
+        ignore(EnumFontFamiliesExW(d, record { lfHeight : 0, lfWidth : 0, lfEscapement : 0, lfOrientation : 0, lfWeight : 0, lfItalic : 0, lfUnderline : 0, lfStrikeOut : 0, lfCharSet : charset, lfOutPrecision : 0, lfClipPrecision : 0, lfQuality : 0, lfPitchAndFamily : 0, lfFaceName : array { 0 : _ ∈ 0..63 } }, fn(font, metric, kind) { ignore(metric); acc := step(acc, stringapiset.read_at(llvm.offset(font, 28)), kind); 1 }, 0))
+        acc
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/wingdi {
@@ -2091,7 +2104,7 @@ module windows/wingdi {
 // left out, a pointer whose direction the header does not say: wglDescribeLayerPlane, wglGetLayerPaletteEntries
 // left out, a table of what is not read, and a C table here is of bytes: GetCharWidthFloatA, GetCharWidthFloatW
 // left out, it answers an address: wglGetProcAddress
-// left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontFamiliesExW, EnumFontFamiliesW, EnumFontsA, EnumFontsW, EnumICMProfilesA, EnumICMProfilesW, EnumMetaFile, EnumObjects, SetAbortProc
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumEnhMetaFile, EnumFontFamiliesA, EnumFontFamiliesExA, EnumFontFamiliesW, EnumFontsA, EnumFontsW, EnumICMProfilesA, EnumICMProfilesW, EnumMetaFile, EnumObjects, SetAbortProc
 // left out, it is in winspool.drv, and a library's name ends in .dll (ADR 0169): DeviceCapabilitiesA, DeviceCapabilitiesW
 // left out, its function answers nothing, and one a program lends to C answers an integer: LineDDA
 // left out, its points are as many as its counts add to, and SAL says one: CreatePolyPolygonRgn, PolyPolygon, PolyPolyline

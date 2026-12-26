@@ -1,0 +1,22 @@
+// WHAT IS IN A VIEW (memoryapi.oro, MapViewOfFile). No header's: Windows gives an address and leaves the program to read there, and a program here has no address to read at.
+//
+// The bytes are moved by ReadProcessMemory and WriteProcessMemory of this process, whose pseudo handle is -1 (GetCurrentProcess's page), and which answer 0 where a move in place would
+// stop the program: MapViewOfFile's page says that a file whose disk or whose server is gone raises EXCEPTION_IN_PAGE_ERROR, and a view may be of pages reserved and not
+// committed, or not to be written. GetLastError says why.
+module windows/view {
+    use windows/basetsd
+    use windows/memoryapi
+    use windows/minwindef
+    use windows/winnt
+
+    fn this() (winnt.HANDLE) pure { host expr "inttoptr i64 -1 to ptr" }
+    fn taken(p ∈ winnt.HANDLE, v ∈ memoryapi.VIEW, d ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where len(d) <= sup(basetsd.SIZE_T) && len(d) <= memoryapi.extent(v) ensure v' ↦ _ {
+        host expr call ReadProcessMemory(p, v, d, len(d), NULL) stdcall lib "kernel32"
+    }
+    fn put(p ∈ winnt.HANDLE, v ∈ memoryapi.VIEW, s ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(s) <= sup(basetsd.SIZE_T) && len(s) <= memoryapi.extent(v) ensure v' ↦ _ && s' == s && s' ↦ _ {
+        host expr call WriteProcessMemory(p, v, s, len(s), NULL) stdcall lib "kernel32"
+    }
+    // the first len(d) bytes of a view into d, and s over its first len(s)
+    pub fn read(v ∈ memoryapi.VIEW, d ∈ Array(0..255) inout) (minwindef.BOOL) where len(d) <= memoryapi.extent(v) { taken(this(), v, d) }
+    pub fn write(v ∈ memoryapi.VIEW, s ∈ Array(0..255)) (minwindef.BOOL) where len(s) <= memoryapi.extent(v) { put(this(), v, s) }
+}

@@ -17,6 +17,7 @@
 // callback stops it at the first nation or lets it run through all 250, so its
 // answer does not show the λ's.
 module windows/winnls {
+    use windows/stringapiset
     use windows/minwindef
     use windows/winnt
 
@@ -46,6 +47,53 @@ module windows/winnls {
     pub fn calendarNumber(Locale ∈ winnt.LCID, Calendar ∈ CALID, CalType ∈ CALTYPE) (minwindef.DWORD, minwindef.INT) { GetCalendarInfoDefaultA(Locale, Calendar, CalType, 0) }
     fn GetCalendarInfoDefaultA(Locale ∈ winnt.LCID, Calendar ∈ CALID, CalType ∈ CALTYPE, cchData ∈ minwindef.INT) (lpValue ∈ minwindef.DWORD, r ∈ minwindef.INT) where cchData == 0 {
         host expr call GetCalendarInfoA(Locale, Calendar, CalType, NULL, cchData, &lpValue) stdcall lib "kernel32"
+    }
+
+    // THE NAMES OF THE LOCALES, "en-US" and the rest, in the system's order: step(acc, name) for each, from z. The text Windows calls with is its own and only while it calls, so the callback is the target's and a step is given a copy.
+    // flags are LOCALE_ALL, 0, or LOCALE_WINDOWS and the like. typedef BOOL (CALLBACK *LOCALE_ENUMPROCEX)(LPWSTR, DWORD, LPARAM); FALSE stops it.
+    set EACH_LOCALE = fn(name ∈ winnt.HostWide, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ordered
+    repr EACH_LOCALE c(name, flags, ctx) stdcall
+    fn EnumSystemLocalesEx(f ∈ EACH_LOCALE, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumSystemLocalesEx(f, flags, ctx(f), NULL) stdcall lib "kernel32" }
+    pub fn locales(flags, z, step) {
+        var acc := z
+        ignore(EnumSystemLocalesEx(fn(name, k) { ignore(k); acc := step(acc, stringapiset.read(name)); 1 }, flags))
+        acc
+    }
+
+    // A LOCALE'S WAYS of writing a date and an hour, its own choice first: step(acc, picture, calendar) and step(acc, picture). "" is the user's locale. flags are DATE_LONGDATE and the like, or TIME_NOSECONDS, or 0.
+    // typedef BOOL (CALLBACK *DATEFMT_ENUMPROCEXEX)(LPWSTR, CALID, LPARAM); typedef BOOL (CALLBACK *TIMEFMT_ENUMPROCEX)(LPWSTR, LPARAM)
+    set EACH_DATE = fn(picture ∈ winnt.HostWide, calendar ∈ CALID) (r ∈ minwindef.BOOL) ordered
+    repr EACH_DATE c(picture, calendar, ctx) stdcall
+    set EACH_TEXT = fn(text ∈ winnt.HostWide) (r ∈ minwindef.BOOL) ordered
+    repr EACH_TEXT c(text, ctx) stdcall
+    fn EnumDateFormatsExEx(f ∈ EACH_DATE, locale ∈ Array(0..255), flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(locale) >= 2 && len(locale) % 2 == 0 && locale[len(locale)-1] == 0 && locale[len(locale)-2] == 0 ensure f' ↦ _ && locale' == locale { host expr call EnumDateFormatsExEx(f, locale, flags, ctx(f)) stdcall lib "kernel32" }
+    fn EnumTimeFormatsEx(f ∈ EACH_TEXT, locale ∈ Array(0..255), flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(locale) >= 2 && len(locale) % 2 == 0 && locale[len(locale)-1] == 0 && locale[len(locale)-2] == 0 ensure f' ↦ _ && locale' == locale { host expr call EnumTimeFormatsEx(f, locale, flags, ctx(f)) stdcall lib "kernel32" }
+    pub fn date_pictures(locale, flags, z, step) {
+        var acc := z
+        ignore(EnumDateFormatsExEx(fn(picture, calendar) { acc := step(acc, stringapiset.read(picture), calendar); 1 }, locale, flags))
+        acc
+    }
+    pub fn time_pictures(locale, flags, z, step) {
+        var acc := z
+        ignore(EnumTimeFormatsEx(fn(picture) { acc := step(acc, stringapiset.read(picture)); 1 }, locale, flags))
+        acc
+    }
+    // what a locale's calendars call a thing, a month or a day, kind being its CALTYPE: step(acc, text, calendar), and calendar ENUM_ALL_CALENDARS for all it has.
+    // typedef BOOL (CALLBACK *CALINFO_ENUMPROCEXEX)(LPWSTR, CALID, LPWSTR, LPARAM), whose third is reserved
+    set EACH_CALENDAR = fn(text ∈ winnt.HostWide, calendar ∈ CALID, reserved ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
+    repr EACH_CALENDAR c(text, calendar, reserved, ctx) stdcall
+    fn EnumCalendarInfoExEx(f ∈ EACH_CALENDAR, locale ∈ Array(0..255), calendar ∈ CALID, kind ∈ CALTYPE) (r ∈ minwindef.BOOL) where len(locale) >= 2 && len(locale) % 2 == 0 && locale[len(locale)-1] == 0 && locale[len(locale)-2] == 0 ensure f' ↦ _ && locale' == locale { host expr call EnumCalendarInfoExEx(f, locale, calendar, NULL, kind, ctx(f)) stdcall lib "kernel32" }
+    pub fn calendar_texts(locale, calendar, kind, z, step) {
+        var acc := z
+        ignore(EnumCalendarInfoExEx(fn(text, c, reserved) { ignore(reserved); acc := step(acc, stringapiset.read(text), c); 1 }, locale, calendar, kind))
+        acc
+    }
+    // THE LANGUAGES THE SYSTEM SPEAKS, by their names: step(acc, name). typedef BOOL (CALLBACK *UILANGUAGE_ENUMPROCW)(LPWSTR, LONG_PTR); MUI_LANGUAGE_NAME, 8, asks for the names and not the numbers.
+    fn EnumUILanguagesW(f ∈ EACH_TEXT, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call EnumUILanguagesW(f, flags, ctx(f)) stdcall lib "kernel32" }
+    pub fn languages(z, step) {
+        var acc := z
+        ignore(EnumUILanguagesW(fn(name) { acc := step(acc, stringapiset.read(name)); 1 }, 8))
+        acc
     }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
@@ -118,7 +166,7 @@ module windows/winnls {
     pub fn GetUserGeoID(GeoClass ∈ GEOCLASS) (r ∈ GEOID) { host expr call GetUserGeoID stdcall lib "kernel32" }
     pub fn GetUserDefaultGeoName(geoName ∈ Array(0..255) inout, geoNameCount ∈ minwindef.INT) (r ∈ minwindef.INT) where geoNameCount >= 0 && 2 * geoNameCount <= len(geoName) { host expr call GetUserDefaultGeoName stdcall lib "kernel32" }
     pub fn SetUserGeoID(GeoId ∈ GEOID) (r ∈ minwindef.BOOL) { host expr call SetUserGeoID stdcall lib "kernel32" }
-    pub fn SetUserGeoName(geoName ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(geoName) >= 2 && len(geoName) % 2 == 0 && geoName[len(geoName)-1] == 0 && geoName[len(geoName)-2] == 0 ensure geoName' == geoName { host expr call SetUserGeoName stdcall lib "kernel32" }
+    pub fn SetUserGeoName(geoName ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(geoName) >= 2 && len(geoName) % 2 == 0 && geoName[len(geoName)-1] == 0 && geoName[len(geoName)-2] == 0 ensure geoName' == geoName && geoName' ↦ _ { host expr call SetUserGeoName stdcall lib "kernel32" }
     pub fn ConvertDefaultLocale(Locale ∈ winnt.LCID) (r ∈ winnt.LCID) { host expr call ConvertDefaultLocale stdcall lib "kernel32" }
     pub fn GetSystemDefaultUILanguage() (r ∈ winnt.LANGID) { host expr call GetSystemDefaultUILanguage stdcall lib "kernel32" }
     pub fn GetThreadLocale() (r ∈ winnt.LCID) { host expr call GetThreadLocale stdcall lib "kernel32" }
@@ -773,6 +821,6 @@ module windows/winnls {
     pub NormalizationKC = 5
     pub NormalizationKD = 6
 }
-// left out, it is given a function, and SAL does not say until when the host calls it: EnumCalendarInfoA, EnumCalendarInfoExA, EnumCalendarInfoExEx, EnumCalendarInfoExW, EnumCalendarInfoW, EnumDateFormatsA, EnumDateFormatsExA, EnumDateFormatsExEx, EnumDateFormatsExW, EnumDateFormatsW, EnumLanguageGroupLocalesA, EnumLanguageGroupLocalesW, EnumSystemCodePagesA, EnumSystemCodePagesW, EnumSystemGeoNames, EnumSystemLanguageGroupsA, EnumSystemLanguageGroupsW, EnumSystemLocalesA, EnumSystemLocalesEx, EnumSystemLocalesW, EnumTimeFormatsA, EnumTimeFormatsEx, EnumTimeFormatsW, EnumUILanguagesA, EnumUILanguagesW
+// left out, it is given a function, and SAL does not say until when the host calls it: EnumCalendarInfoA, EnumCalendarInfoExA, EnumCalendarInfoExW, EnumCalendarInfoW, EnumDateFormatsA, EnumDateFormatsExA, EnumDateFormatsExW, EnumDateFormatsW, EnumLanguageGroupLocalesA, EnumLanguageGroupLocalesW, EnumSystemCodePagesA, EnumSystemCodePagesW, EnumSystemGeoNames, EnumSystemLanguageGroupsA, EnumSystemLanguageGroupsW, EnumSystemLocalesA, EnumSystemLocalesW, EnumTimeFormatsA, EnumTimeFormatsW, EnumUILanguagesA
 // left out, no DLL of this Windows exports it where the SDK says: RestoreThreadPreferredUILanguages, SetThreadPreferredUILanguages2
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetCPInfoExW, GetCalendarInfoW, GetCurrencyFormatW, GetGeoInfoW, GetLocaleInfoW, GetNumberFormatW, LCMapStringW, SetCalendarInfoW, SetLocaleInfoW

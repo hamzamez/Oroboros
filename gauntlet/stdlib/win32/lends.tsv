@@ -32,8 +32,12 @@ appmodel.VerifyPackageFullName	packageFullName	lends	C: reads a package's name	-
 appmodel.VerifyPackageRelativeApplicationId	packageRelativeApplicationId	lends	C: reads a package's name	-
 atacct.GetNetScheduleAccountInformation	pwszServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 atacct.SetNetScheduleAccountInformation	pwszAccount,pwszPassword,pwszServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+bcrypt.BCryptAddContextFunction	pszContext,pszFunction	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptaddcontextfunction
+bcrypt.BCryptConfigureContext	pszContext	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptconfigurecontext
+bcrypt.BCryptCreateContext	pszContext	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptcreatecontext
 bcrypt.BCryptCreateHash	pbHashObject	keeps until BCryptDestroyHash	the hash lives in it	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptcreatehash
 bcrypt.BCryptDecapsulate	pbCipherText	lends	C: signs, checks, hashes or ciphers into a buffer	-
+bcrypt.BCryptDeleteContext	pszContext	lends	P: the machine's table of CNG's configuration: "from the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptdeletecontext
 bcrypt.BCryptDeriveKey	pwszKDF	lends	C: signs, checks, hashes or ciphers into a buffer	-
 bcrypt.BCryptEnumContextFunctionProviders	pszContext,pszFunction	lends	C: looks up	-
 bcrypt.BCryptEnumContextFunctions	pszContext	lends	C: looks up	-
@@ -47,7 +51,10 @@ bcrypt.BCryptQueryContextConfiguration	pszContext	lends	C: looks up	-
 bcrypt.BCryptQueryContextFunctionConfiguration	pszContext,pszFunction	lends	C: looks up	-
 bcrypt.BCryptQueryContextFunctionProperty	pszContext,pszFunction,pszProperty	lends	C: looks up	-
 bcrypt.BCryptQueryProviderRegistration	pszProvider	lends	C: looks up	-
+bcrypt.BCryptRemoveContextFunction	pszContext,pszFunction	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptremovecontextfunction
 bcrypt.BCryptResolveProviders	pszContext,pszFunction,pszProvider	lends	C: looks up	-
+bcrypt.BCryptSetContextFunctionProperty	pbValue,pszContext,pszFunction,pszProperty	lends	P: the machine's table of CNG's configuration: "in the local-machine configuration table"	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptsetcontextfunctionproperty
+bcrypt.BCryptSetProperty	pbInput,pszProperty	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcryptsetproperty
 bcrypt.BCryptSignHash	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
 bcrypt.BCryptVerifySignature	pbHash,pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
 cfgmgr32.CM_Add_IDA	pszID	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -344,6 +351,7 @@ hidpi.HidP_SetUsages	Report	lends	C: reads or fills a report given beside it	-
 hidpi.HidP_UnsetUsages	Report	lends	C: reads or fills a report given beside it	-
 hidpi.HidP_UsageListDifference	CurrentUsageList,PreviousUsageList	lends	C: reads or fills a report given beside it	-
 hlink.HlinkIsShortcut	pwzFileName	lends	C: makes a path or reads one	-
+http.HttpFindUrlGroupId	FullyQualifiedUrl	lends	C: looks up	-
 http.HttpQueryServiceConfiguration	pInput	lends	page: a query answered in the caller's buffer; its overlapped form is reserved	https://learn.microsoft.com/en-us/windows/win32/api/http/nf-http-httpqueryserviceconfiguration
 icm.CMCheckColorsInGamut	lpaRGBTriple	lends	C: measures	-
 icm.EnumColorProfilesA	pMachineName	lends	C: looks up	-
@@ -581,6 +589,7 @@ namedpipeapi.CallNamedPipeW	lpInBuffer,lpNamedPipeName	lends	page: connects, wri
 namedpipeapi.CreateNamedPipeW	lpName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
 namedpipeapi.TransactNamedPipe	lpInBuffer	silent	a pipe opened for overlapped work may answer before it is done	https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-transactnamedpipe
 namedpipeapi.WaitNamedPipeW	lpNamedPipeName	lends	P: a kernel object's name	https://learn.microsoft.com/en-us/windows/win32/sync/object-names
+ncrypt.NCryptCreatePersistedKey	pszAlgId,pszKeyName	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptcreatepersistedkey
 ncrypt.NCryptDecapsulate	pbCipherText	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptDecrypt	pbInput	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptDeriveKey	pwszKDF	lends	C: signs, checks, hashes or ciphers into a buffer	-
@@ -588,6 +597,9 @@ ncrypt.NCryptEncrypt	pbInput	lends	C: signs, checks, hashes or ciphers into a bu
 ncrypt.NCryptExportKey	pszBlobType	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptGetProperty	pszProperty	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptIsAlgSupported	pszAlgId	lends	C: signs, checks, hashes or ciphers into a buffer	-
+ncrypt.NCryptOpenKey	pszKeyName	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptopenkey
+ncrypt.NCryptOpenStorageProvider	pszProviderName	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptopenstorageprovider
+ncrypt.NCryptSetProperty	pbInput,pszProperty	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptsetproperty
 ncrypt.NCryptSignHash	pbHashValue	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptVerifyClaim	pbClaimBlob	lends	C: signs, checks, hashes or ciphers into a buffer	-
 ncrypt.NCryptVerifySignature	pbHashValue,pbSignature	lends	C: signs, checks, hashes or ciphers into a buffer	-
@@ -697,6 +709,7 @@ playsoundapi.sndPlaySoundA	pszSound	keeps until the sound has played	as PlaySoun
 processenv.GetEnvironmentVariableA	k	before	claimed by hand before this file, its reason not looked for again	-
 processenv.NeedCurrentDirectoryForExePathA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 processenv.SetCurrentDirectoryA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+processenv.SetEnvironmentStringsW	NewEnvironment	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/processenv/nf-processenv-setenvironmentstringsw
 processenv.SetEnvironmentVariableA	lpName,lpValue	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 processthreadsapi.CreateProcessA	lpApplicationName,lpCurrentDirectory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 processthreadsapi.CreateProcessAsUserA	lpApplicationName,lpCurrentDirectory	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -803,6 +816,7 @@ securitybaseapi.AddAce	pAceList	before	claimed by hand before this file, its rea
 securitybaseapi.CheckTokenMembership	SidToCheck	before	claimed by hand before this file, its reason not looked for again	-
 securitybaseapi.CopySid	pSourceSid	before	claimed by hand before this file, its reason not looked for again	-
 securitybaseapi.CreateRestrictedToken	PrivilegesToDelete	lends	P: a kernel object's state	https://learn.microsoft.com/en-us/windows/win32/sysinfo/kernel-objects
+securitybaseapi.CveEventWrite	AdditionalDetails,CveId	lends	P: the event log, by a trace's event	https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-cveeventwrite
 securitybaseapi.EqualSid	pSid1,pSid2	before	claimed by hand before this file, its reason not looked for again	-
 securitybaseapi.GetAclInformation	pAcl	before	claimed by hand before this file, its reason not looked for again	-
 securitybaseapi.GetFileSecurityW	lpFileName	lends	C: looks up	-
@@ -851,6 +865,7 @@ setupapi.SetupDiOpenClassRegKeyExA	MachineName	lends	A	https://learn.microsoft.c
 setupapi.SetupDiOpenDeviceInfoA	DeviceInstanceId	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupDiOpenDeviceInterfaceA	DevicePath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupDiSetClassRegistryPropertyA	MachineName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupDiSetDeviceRegistryPropertyA	PropertyBuffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdisetdeviceregistrypropertya
 setupapi.SetupFindFirstLineA	Key,Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupGetFileCompressionInfoExA	ActualSourceFileNameBuffer,SourceFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupGetInfDriverStoreLocationA	FileName,LocaleName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -982,6 +997,7 @@ shlwapi.StrNCatA	psz2	lends	C: converts a text	-
 shlwapi.UrlFixupW	pcszUrl	lends	C: reads a URL	-
 shlwapi.UrlGetPartA	pszIn	lends	C: reads a URL	-
 shlwapi.UrlHashA	pszUrl	lends	C: reads a URL	-
+shobjidl_core.SetCurrentProcessExplicitAppUserModelID	AppID	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-setcurrentprocessexplicitappusermodelid
 slpublic.SLGetPolicyInformationDWORD	pwszValueName	lends	C: looks up	-
 slpublic.SLGetWindowsInformationDWORD	pwszValueName	lends	C: looks up	-
 slpublic.SLQueryLicenseValueFromApp	valueName	lends	C: looks up	-
@@ -1027,6 +1043,7 @@ urlmon.GetClassFileOrMime	pBuffer,szFilename,szMime	lends	C: reads a URL	-
 urlmon.IsLoggingEnabledA	pszUrl	lends	C: reads a URL	-
 urlmon.IsValidURL	szURL	lends	C: reads a URL	-
 userenv.DeleteProfileA	lpComputerName,lpProfilePath,lpSidString	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+userenv.DeriveAppContainerSidFromAppContainerName	pszAppContainerName	lends	C: looks up	-
 userenv.ExpandEnvironmentStringsForUserA	lpSrc	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 usp10.ScriptApplyLogicalWidth	piAdvance,piDx,psa,psva,pwLogClust	lends	C: breaks and shapes a text	-
 usp10.ScriptBreak	psa,pwcChars	lends	C: breaks and shapes a text	-
@@ -1040,6 +1057,9 @@ usp10.ScriptXtoCP	piAdvance,psa,psva,pwLogClust	lends	C: breaks and shapes a tex
 uxtheme.GetThemeDocumentationProperty	pszPropertyName,pszThemeName	lends	C: looks up	-
 uxtheme.GetThemeTextExtent	pszText	lends	C: measures	-
 uxtheme.SetWindowTheme	pszSubAppName,pszSubIdList	silent	the window keeps the names for its next themes	https://learn.microsoft.com/en-us/windows/win32/api/uxtheme/nf-uxtheme-setwindowtheme
+view.WriteProcessMemory	s	lends	C: copies it into a process's memory	-
+virtdisk.OpenVirtualDisk	Path	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/virtdisk/nf-virtdisk-openvirtualdisk
+virtdisk.SetVirtualDiskMetadata	MetaData	lends	P: the disk's file	https://learn.microsoft.com/en-us/windows/win32/api/virtdisk/nf-virtdisk-setvirtualdiskmetadata
 webservices.WsReadXmlBufferFromBytes	bytes	lends	page: parses the entire contents and stores it into the XML buffer, allocated from the heap	https://learn.microsoft.com/en-us/windows/win32/api/webservices/nf-webservices-wsreadxmlbufferfrombytes
 webservices.WsVerifyXmlNCName	ncNameChars	lends	C: converts a text	-
 winbase.AccessCheckAndAuditAlarmA	ObjectName,ObjectTypeName,SubsystemName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1119,6 +1139,7 @@ winbase.OpenMutexA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win3
 winbase.OpenSemaphoreA	lpName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.OpenWaitableTimerA	lpTimerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.QueryDosDeviceA	lpDeviceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winbase.RegisterApplicationRestart	pwzCommandline	silent	registered for a later crash, and the page does not say the line is copied	https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-registerapplicationrestart
 winbase.RegisterEventSourceA	lpSourceName,lpUNCServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.RemoveDirectoryTransactedA	lpPathName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winbase.ReplaceFileA	lpBackupFileName,lpReplacedFileName,lpReplacementFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1298,15 +1319,29 @@ winhttp.WinHttpQueryHeaders	pwszName	lends	C: looks up	-
 winhttp.WinHttpReadData	lpBuffer	keeps until the read completes	asynchronous, told by its callback	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpreaddata
 winhttp.WinHttpSendRequest	lpOptional	keeps until WinHttpReceiveResponse or WinHttpCloseHandle	the data must be there until the response is received	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpsendrequest
 winhttp.WinHttpTimeToSystemTime	pwszTime	lends	C: converts a text	-
+winhttp.WinHttpWebSocketClose	pvReason	silent	a session may be asynchronous, and the page does not say when the reason has been read	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpwebsocketclose
+winhttp.WinHttpWebSocketShutdown	pvReason	silent	a session may be asynchronous, and the page does not say when the reason has been read	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpwebsocketshutdown
 winhttp.WinHttpWriteData	lpBuffer	keeps until the write completes	asynchronous, told by its callback	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpwritedata
+winhttp.WinHttpWriteData	s	lends	page: a session that is not asynchronous answers when the write is done, and the blocking kind is of such a session alone	https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpwritedata
 wininet.CreateMD5SSOHash	pszChallengeInfo,pwszRealm,pwszTarget	lends	C: reads a URL	-
+wininet.DeleteUrlCacheEntry	lpszUrlName	lends	C: looks up	-
+wininet.DeleteUrlCacheEntryA	lpszUrlName	lends	C: looks up	-
+wininet.FtpCreateDirectoryA	lpszDirectory	silent	a session may be asynchronous, and the page does not say when the text has been read	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-ftpcreatedirectorya
+wininet.FtpDeleteFileA	lpszFileName	silent	a session may be asynchronous, and the page does not say when the text has been read	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-ftpdeletefilea
+wininet.FtpGetFileA	lpszNewFile,lpszRemoteFile	silent	a session may be asynchronous, and the page does not say when the text has been read	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-ftpgetfilea
+wininet.FtpPutFileA	lpszLocalFile,lpszNewRemoteFile	silent	a session may be asynchronous, and the page does not say when the text has been read	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-ftpputfilea
+wininet.FtpRemoveDirectoryA	lpszDirectory	silent	a session may be asynchronous, and the page does not say when the text has been read	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-ftpremovedirectorya
+wininet.FtpRenameFileA	lpszExisting,lpszNew	silent	a session may be asynchronous, and the page does not say when the text has been read	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-ftprenamefilea
+wininet.FtpSetCurrentDirectoryA	lpszDirectory	silent	a session may be asynchronous, and the page does not say when the text has been read	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-ftpsetcurrentdirectorya
 wininet.GetUrlCacheEntryInfoA	lpszUrlName	lends	C: reads a URL	-
 wininet.GetUrlCacheEntryInfoExA	lpszUrl	lends	C: reads a URL	-
 wininet.GopherGetLocatorTypeA	lpszLocator	lends	C: reads a URL	-
+wininet.HttpAddRequestHeadersA	lpszHeaders	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-httpaddrequestheadersa
 wininet.HttpIsHostHstsEnabled	pcwszUrl	lends	C: reads a URL	-
 wininet.InternetCrackUrlA	lpszUrl	keeps until the URL_COMPONENTS is read no more	the components it answers may be addresses in the URL	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetcrackurla
 wininet.InternetGetCookieA	lpszCookieName,lpszUrl	lends	C: reads a URL	-
 wininet.InternetGetPerSiteCookieDecisionA	pchHostName	lends	C: reads a URL	-
+wininet.InternetSetCookieA	lpszCookieData,lpszCookieName,lpszUrl	silent	a cookie of a session is in this process's memory, and the page does not say it is copied	https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetsetcookiea
 wininet.InternetTimeToSystemTime	lpszTime	lends	C: converts a text	-
 wininet.InternetTimeToSystemTimeA	lpszTime	lends	C: converts a text	-
 winineti.IsHostInProxyBypassList	lpszHost	lends	C: reads a URL	-
@@ -1359,6 +1394,9 @@ winnls.LocaleNameToLCID	lpName	lends	C: formats or compares by a locale	-
 winnls.ResolveLocaleName	lpNameToResolve	lends	C: formats or compares by a locale	-
 winnls.SetCalendarInfoA	lpCalData	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winnls.SetLocaleInfoA	lpLCData	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winnls.SetProcessPreferredUILanguages	pwszLanguagesBuffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-setprocesspreferreduilanguages
+winnls.SetThreadPreferredUILanguages	pwszLanguagesBuffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-setthreadpreferreduilanguages
+winnls.SetUserGeoName	geoName	lends	P: the registry: it "writes to the registry"	https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-setusergeoname
 winnls.VerifyScripts	lpLocaleScripts,lpTestScripts	lends	C: formats or compares by a locale	-
 winnt.RtlCompareMemory	Source1,Source2	lends	C: compares or sums bytes	-
 winnt.RtlCrc32	Buffer	lends	C: compares or sums bytes	-
@@ -1394,6 +1432,7 @@ winreg.RegSaveKeyA	lpFile	lends	A	https://learn.microsoft.com/en-us/windows/win3
 winreg.RegSaveKeyExA	lpFile	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winreg.RegSetValueA	lpData,lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winreg.RegUnLoadKeyA	lpSubKey	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+winsafer.SaferRecordEventLogEntry	szTargetPath	lends	P: the event log: it "saves messages to an event log"	https://learn.microsoft.com/en-us/windows/win32/api/winsafer/nf-winsafer-saferrecordeventlogentry
 winsafer.SaferiIsExecutableFileType	szFullPathname	lends	C: makes a path or reads one	-
 winscard.SCardAddReaderToGroupA	szGroupName,szReaderName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 winscard.SCardConnectA	szReader	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1520,6 +1559,7 @@ wldp.WldpGetApplicationSettingStringList	id,setting	lends	C: looks up	-
 wldp.WldpGetApplicationSettingStringSet	id,setting	lends	C: looks up	-
 wofapi.WofIsExternalFile	FilePath	lends	C: makes a path or reads one	-
 ws2spi.WSCGetApplicationCategory	Extra,Path	lends	C: looks up	-
+ws2tcpip.GetAddrInfoW	name,service	lends	C: looks up	-
 ws2tcpip.GetNameInfoW	pSockaddr	lends	C: reads an address's text or writes it	-
 ws2tcpip.getnameinfo	pSockaddr	lends	C: reads an address's text or writes it	-
 wtsapi32.WTSConnectSessionA	pPassword	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1532,3 +1572,4 @@ wtsapi32.WTSSendMessageA	pMessage,pTitle	lends	A	https://learn.microsoft.com/en-
 wtsapi32.WTSSetListenerSecurityA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSSetUserConfigA	pBuffer,pServerName,pUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSStartRemoteControlSessionA	pTargetServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSVirtualChannelWrite	Buffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/nf-wtsapi32-wtsvirtualchannelwrite

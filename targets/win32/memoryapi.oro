@@ -5,9 +5,23 @@
 module windows/memoryapi {
     use windows/basetsd
     use windows/minwindef
+    use windows/winnt
 
     pub fn VirtualAlloc(a ∈ ptr, n ∈ basetsd.SIZE_T, t ∈ minwindef.DWORD, p ∈ minwindef.DWORD) (r ∈ ptr) { host expr call VirtualAlloc stdcall lib "kernel32" }
     pub fn VirtualFree(a ∈ ptr, n ∈ basetsd.SIZE_T, t ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call VirtualFree stdcall lib "kernel32" }
+
+    // A VIEW OF A FILE MAPPING, or of memory two processes share: n bytes of it from an offset, which is a multiple of what GetSystemInfo calls the allocation's granularity,
+    // 65536. The address is the permission (ADR 0261 item 6): MapViewOfFile gives it and UnmapViewOfFile takes it, so a view is read only between the two, given up once, and
+    // on every path. extent(v) is how many bytes it has, a symbol of the logic that MapViewOfFile alone says anything of, and what is read or written is within it. n is 1 or
+    // more: 0 is "to the end of the mapping", and how far that is nobody says.
+    // Its bytes are moved by windows/view's read and write.
+    pub set VIEW = host "VIEW__*"
+    pub fn extent(v ∈ VIEW) (basetsd.SIZE_T)
+    pub fn MapViewOfFile(m ∈ winnt.HANDLE, access ∈ minwindef.DWORD, high ∈ minwindef.DWORD, low ∈ minwindef.DWORD, n ∈ basetsd.SIZE_T) (v ∈ Option(VIEW)) where n >= 1 ensure v ↦ _ && extent(v) == n {
+        host expr call MapViewOfFile stdcall lib "kernel32" niche NULL
+    }
+    pub fn UnmapViewOfFile(v ∈ VIEW) (r ∈ minwindef.BOOL) where v ↦ _ { host expr call UnmapViewOfFile stdcall lib "kernel32" }
+    pub fn FlushViewOfFile(v ∈ VIEW, n ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) where n >= 1 && n <= extent(v) ensure v' ↦ _ { host expr call FlushViewOfFile stdcall lib "kernel32" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/memoryapi {
@@ -25,6 +39,8 @@ module windows/memoryapi {
     pub fn GetProcessWorkingSetSizeEx(hProcess ∈ winnt.HANDLE) (lpMinimumWorkingSetSize ∈ basetsd.ULONG_PTR, lpMaximumWorkingSetSize ∈ basetsd.ULONG_PTR, Flags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetProcessWorkingSetSizeEx(hProcess, &lpMinimumWorkingSetSize, &lpMaximumWorkingSetSize, &Flags) stdcall lib "kernel32" }
     pub fn SetProcessWorkingSetSize(hProcess ∈ winnt.HANDLE, dwMinimumWorkingSetSize ∈ basetsd.SIZE_T, dwMaximumWorkingSetSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) { host expr call SetProcessWorkingSetSize stdcall lib "kernel32" }
     pub fn SetProcessWorkingSetSizeEx(hProcess ∈ winnt.HANDLE, dwMinimumWorkingSetSize ∈ basetsd.SIZE_T, dwMaximumWorkingSetSize ∈ basetsd.SIZE_T, Flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetProcessWorkingSetSizeEx stdcall lib "kernel32" }
+    pub fn VirtualLock(lpAddress ∈ basetsd.ULONG_PTR, dwSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) { host expr call VirtualLock stdcall lib "kernel32" }
+    pub fn VirtualUnlock(lpAddress ∈ basetsd.ULONG_PTR, dwSize ∈ basetsd.SIZE_T) (r ∈ minwindef.BOOL) { host expr call VirtualUnlock stdcall lib "kernel32" }
     pub fn CreateMemoryResourceNotification(NotificationType ∈ MEMORY_RESOURCE_NOTIFICATION_TYPE) (r ∈ Option(winnt.HANDLE)) { host expr call CreateMemoryResourceNotification stdcall lib "kernel32" niche NULL }
     pub fn QueryMemoryResourceNotification(ResourceNotificationHandle ∈ winnt.HANDLE) (ResourceState ∈ minwindef.BOOL, r ∈ minwindef.BOOL) { host expr call QueryMemoryResourceNotification(ResourceNotificationHandle, &ResourceState) stdcall lib "kernel32" }
     pub fn GetSystemFileCacheSize() (lpMinimumFileCacheSize ∈ basetsd.ULONG_PTR, lpMaximumFileCacheSize ∈ basetsd.ULONG_PTR, lpFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetSystemFileCacheSize(&lpMinimumFileCacheSize, &lpMaximumFileCacheSize, &lpFlags) stdcall lib "kernel32" }
@@ -74,7 +90,7 @@ module windows/memoryapi {
 }
 // left out, SAL says _When_ of a pointer, and no more: VirtualFreeEx
 // left out, WIN32_MEMORY_RANGE_ENTRY: it holds an address, and a program has none to give: PrefetchVirtualMemory
-// left out, a pointer to what the header does not say: DiscardVirtualMemory, FlushViewOfFile, GetWriteWatch, MapUserPhysicalPages, OfferVirtualMemory, ReclaimVirtualMemory, ResetWriteWatch, SetProcessValidCallTargets, SetProcessValidCallTargetsForMappedView, UnmapViewOfFile, UnmapViewOfFile2, UnmapViewOfFileEx, UnregisterBadMemoryNotification, VirtualLock, VirtualProtect, VirtualProtectEx, VirtualProtectFromApp, VirtualUnlock, VirtualUnlockEx, WriteProcessMemory
+// left out, a pointer to what the header does not say: DiscardVirtualMemory, GetWriteWatch, MapUserPhysicalPages, OfferVirtualMemory, ReclaimVirtualMemory, ResetWriteWatch, SetProcessValidCallTargets, SetProcessValidCallTargetsForMappedView, UnmapViewOfFile2, UnmapViewOfFileEx, UnregisterBadMemoryNotification, VirtualProtect, VirtualProtectEx, VirtualProtectFromApp, VirtualUnlockEx, WriteProcessMemory
 // left out, a table of ULONG_PTR, and a C table here is of bytes: AllocateUserPhysicalPages, AllocateUserPhysicalPages2, AllocateUserPhysicalPagesNuma, FreeUserPhysicalPages
 // left out, an address answered through a pointer: GetMemoryNumaPerformanceInformation, RegisterBadMemoryNotification
-// left out, it answers an address: MapViewOfFile, MapViewOfFile3, MapViewOfFile3FromApp, MapViewOfFileEx, MapViewOfFileFromApp, MapViewOfFileNuma2, VirtualAlloc2, VirtualAlloc2FromApp, VirtualAllocEx, VirtualAllocExNuma, VirtualAllocFromApp
+// left out, it answers an address: MapViewOfFile3, MapViewOfFile3FromApp, MapViewOfFileEx, MapViewOfFileFromApp, MapViewOfFileNuma2, VirtualAlloc2, VirtualAlloc2FromApp, VirtualAllocEx, VirtualAllocExNuma, VirtualAllocFromApp

@@ -1,6 +1,32 @@
 // winhttp.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/winhttp.tsv.
-// HTTP for a program that is no browser: a session, a connection, a request, each a handle, and WinHttpCloseHandle takes each. Every name it is given is UTF-16, and it has no other form:
-// WinHttpOpen('none, …) opens a session with no agent's name, but WinHttpConnect and WinHttpOpenRequest are not here, so nothing is asked until there is UTF-16 text. A page can be had by winsock2.h's sockets.
+// HTTP for a program that is no browser: a session, a connection, a request, each a handle, and WinHttpCloseHandle takes each. Every name it is given is UTF-16 (stringapiset.wide), and it has no other form.
+// examples/win/fetch.oro asks for a page and sends one.
+module windows/winhttp {
+    use windows/minwindef
+    use windows/wininet
+
+    // WHAT IS WRITTEN BEFORE THE CALL ANSWERS. A session opened with WINHTTP_FLAG_ASYNC has its calls answer at once and write later, and one opened with no flag does each to its end
+    // (WinHttpOpen's page); so WinHttpReadData's memory is the program's again when it answers, in the second alone. blocks(h) says that h is of such a session, a symbol of the logic that
+    // WinHttpOpen_blocking alone says of anything new, and a connection and a request have it of what they are made from. A read of 0 bytes that did not fail is the end.
+    pub fn blocks(h ∈ wininet.HINTERNET) (Bool)
+    pub fn WinHttpOpen_blocking(agent ∈ Array(0..255), access ∈ minwindef.DWORD) (r ∈ Option(wininet.HINTERNET)) where len(agent) >= 2 && len(agent) % 2 == 0 && agent[len(agent)-1] == 0 && agent[len(agent)-2] == 0 ensure agent' == agent && blocks(r) {
+        host expr call WinHttpOpen(agent, access, NULL, NULL, 0) stdcall lib "winhttp" niche NULL
+    }
+    pub fn WinHttpConnect_blocking(h ∈ wininet.HINTERNET, server ∈ Array(0..255), port ∈ wininet.INTERNET_PORT) (r ∈ Option(wininet.HINTERNET)) where blocks(h) && len(server) >= 2 && len(server) % 2 == 0 && server[len(server)-1] == 0 && server[len(server)-2] == 0 ensure server' == server && blocks(r) {
+        host expr call WinHttpConnect(h, server, port, 0) stdcall lib "winhttp" niche NULL
+    }
+    pub fn WinHttpOpenRequest_blocking(h ∈ wininet.HINTERNET, verb ∈ Array(0..255), path ∈ Array(0..255), flags ∈ minwindef.DWORD) (r ∈ Option(wininet.HINTERNET)) where blocks(h) && len(verb) >= 2 && len(verb) % 2 == 0 && verb[len(verb)-1] == 0 && verb[len(verb)-2] == 0 && len(path) >= 2 && len(path) % 2 == 0 && path[len(path)-1] == 0 && path[len(path)-2] == 0
+            ensure verb' == verb && path' == path && blocks(r) {
+        host expr call WinHttpOpenRequest(h, verb, path, NULL, NULL, NULL, flags) stdcall lib "winhttp" niche NULL
+    }
+    pub fn WinHttpQueryDataAvailable(h ∈ wininet.HINTERNET) (n ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where blocks(h) { host expr call WinHttpQueryDataAvailable(h, &n) stdcall lib "winhttp" }
+    pub fn WinHttpReadData(h ∈ wininet.HINTERNET, d ∈ Array(0..255) inout) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where blocks(h) && len(d) <= 2^32-1 ensure got <= len(d) {
+        host expr call WinHttpReadData(h, d, len(d), &got) stdcall lib "winhttp"
+    }
+    pub fn WinHttpWriteData(h ∈ wininet.HINTERNET, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where blocks(h) && len(s) <= 2^32-1 ensure put <= len(s) && s' == s && s' ↦ _ {
+        host expr call WinHttpWriteData(h, s, len(s), &put) stdcall lib "winhttp"
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winhttp {
     use windows/basetsd
@@ -53,6 +79,7 @@ module windows/winhttp {
     pub fn WinHttpAddRequestHeaders(hRequest ∈ wininet.HINTERNET, lpszHeaders ∈ Array(0..255), dwHeadersLength ∈ minwindef.DWORD, dwModifiers ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) where len(lpszHeaders) >= 2 && len(lpszHeaders) % 2 == 0 && lpszHeaders[len(lpszHeaders)-1] == 0 && lpszHeaders[len(lpszHeaders)-2] == 0 ensure lpszHeaders' == lpszHeaders && lpszHeaders' ↦ _ { host expr call WinHttpAddRequestHeaders stdcall lib "winhttp" }
     pub fn WinHttpSendRequest(hRequest ∈ wininet.HINTERNET, lpszHeaders ∈ Array(0..255), dwHeadersLength ∈ minwindef.DWORD, dwOptionalLength ∈ minwindef.DWORD, dwTotalLength ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) where 2 * dwHeadersLength <= len(lpszHeaders) && dwOptionalLength == 0 ensure lpszHeaders' == lpszHeaders { host expr call WinHttpSendRequest(hRequest, lpszHeaders, dwHeadersLength, NULL, dwOptionalLength, dwTotalLength, dwContext) stdcall lib "winhttp" }
     pub fn WinHttpSendRequest_null(hRequest ∈ wininet.HINTERNET, dwHeadersLength ∈ minwindef.DWORD, dwOptionalLength ∈ minwindef.DWORD, dwTotalLength ∈ minwindef.DWORD, dwContext ∈ basetsd.DWORD_PTR) (r ∈ minwindef.BOOL) where dwHeadersLength == 0 && dwOptionalLength == 0 { host expr call WinHttpSendRequest(hRequest, NULL, dwHeadersLength, NULL, dwOptionalLength, dwTotalLength, dwContext) stdcall lib "winhttp" }
+    pub fn WinHttpSetCredentials(hRequest ∈ wininet.HINTERNET, AuthTargets ∈ minwindef.DWORD, AuthScheme ∈ minwindef.DWORD, pwszUserName ∈ Array(0..255), pwszPassword ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(pwszUserName) >= 2 && len(pwszUserName) % 2 == 0 && pwszUserName[len(pwszUserName)-1] == 0 && pwszUserName[len(pwszUserName)-2] == 0 && len(pwszPassword) >= 2 && len(pwszPassword) % 2 == 0 && pwszPassword[len(pwszPassword)-1] == 0 && pwszPassword[len(pwszPassword)-2] == 0 ensure pwszUserName' == pwszUserName && pwszPassword' == pwszPassword { host expr call WinHttpSetCredentials(hRequest, AuthTargets, AuthScheme, pwszUserName, pwszPassword, NULL) stdcall lib "winhttp" }
     pub fn WinHttpQueryAuthSchemes(hRequest ∈ wininet.HINTERNET) (lpdwSupportedSchemes ∈ minwindef.DWORD, lpdwFirstScheme ∈ minwindef.DWORD, pdwAuthTarget ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call WinHttpQueryAuthSchemes(hRequest, &lpdwSupportedSchemes, &lpdwFirstScheme, &pdwAuthTarget) stdcall lib "winhttp" }
     pub fn WinHttpReceiveResponse(hRequest ∈ wininet.HINTERNET) (r ∈ minwindef.BOOL) { host expr call WinHttpReceiveResponse(hRequest, NULL) stdcall lib "winhttp" }
     pub fn WinHttpQueryHeaders(hRequest ∈ wininet.HINTERNET, dwInfoLevel ∈ minwindef.DWORD, pwszName ∈ Array(0..255), lpBuffer ∈ Array(0..255) inout, lpdwBufferLength ∈ minwindef.DWORD inout, lpdwIndex ∈ Option(ptr)) (r ∈ minwindef.BOOL) where len(pwszName) >= 2 && len(pwszName) % 2 == 0 && pwszName[len(pwszName)-1] == 0 && pwszName[len(pwszName)-2] == 0 && lpdwBufferLength <= len(lpBuffer) ensure pwszName' == pwszName && pwszName' ↦ _ { host expr call WinHttpQueryHeaders(hRequest, dwInfoLevel, pwszName, lpBuffer, &lpdwBufferLength, lpdwIndex) stdcall lib "winhttp" }
@@ -63,6 +90,7 @@ module windows/winhttp {
     pub fn WinHttpQueryHeadersEx(hRequest ∈ wininet.HINTERNET, dwInfoLevel ∈ minwindef.DWORD, ullFlags ∈ winnt.ULONGLONG, uiCodePage ∈ minwindef.UINT, pdwIndex ∈ Option(ptr), pHeaderName ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pdwBufferLength ∈ minwindef.DWORD inout, ppHeaders ∈ Option(ptr)) (pdwHeadersCount ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where pdwBufferLength <= len(pBuffer) { host expr call WinHttpQueryHeadersEx(hRequest, dwInfoLevel, ullFlags, uiCodePage, pdwIndex, pHeaderName, pBuffer, &pdwBufferLength, ppHeaders, &pdwHeadersCount) stdcall lib "winhttp" }
     pub fn WinHttpQueryHeadersEx_pdwIndex(hRequest ∈ wininet.HINTERNET, dwInfoLevel ∈ minwindef.DWORD, ullFlags ∈ winnt.ULONGLONG, uiCodePage ∈ minwindef.UINT, pdwIndex ∈ minwindef.DWORD inout, pHeaderName ∈ Option(ptr), pBuffer ∈ Array(0..255) inout, pdwBufferLength ∈ minwindef.DWORD inout, ppHeaders ∈ Option(ptr)) (pdwHeadersCount ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where pdwBufferLength <= len(pBuffer) { host expr call WinHttpQueryHeadersEx(hRequest, dwInfoLevel, ullFlags, uiCodePage, &pdwIndex, pHeaderName, pBuffer, &pdwBufferLength, ppHeaders, &pdwHeadersCount) stdcall lib "winhttp" }
     pub fn WinHttpQueryHeadersEx_null(hRequest ∈ wininet.HINTERNET, dwInfoLevel ∈ minwindef.DWORD, ullFlags ∈ winnt.ULONGLONG, uiCodePage ∈ minwindef.UINT, pdwIndex ∈ Option(ptr), pHeaderName ∈ Option(ptr), pdwBufferLength ∈ minwindef.DWORD inout, ppHeaders ∈ Option(ptr)) (pdwHeadersCount ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where pdwBufferLength == 0 { host expr call WinHttpQueryHeadersEx(hRequest, dwInfoLevel, ullFlags, uiCodePage, pdwIndex, pHeaderName, NULL, &pdwBufferLength, ppHeaders, &pdwHeadersCount) stdcall lib "winhttp" }
+    pub fn WinHttpDetectAutoProxyConfigUrl(dwAutoDetectFlags ∈ minwindef.DWORD) (ppwstrAutoConfigUrl ∈ Option(winnt.HostWide), r ∈ minwindef.BOOL) { host expr call WinHttpDetectAutoProxyConfigUrl(dwAutoDetectFlags, &ppwstrAutoConfigUrl) stdcall lib "winhttp" }
     pub fn WinHttpCreateProxyResolver(hSession ∈ wininet.HINTERNET) (phResolver ∈ Option(wininet.HINTERNET), r ∈ minwindef.DWORD) { host expr call WinHttpCreateProxyResolver(hSession, &phResolver) stdcall lib "winhttp" }
     pub fn WinHttpGetProxyResult(hResolver ∈ wininet.HINTERNET) (pProxyResult ∈ WINHTTP_PROXY_RESULT, r ∈ minwindef.DWORD) { host expr call WinHttpGetProxyResult(hResolver, &pProxyResult) stdcall lib "winhttp" }
     pub fn WinHttpGetProxyResultEx(hResolver ∈ wininet.HINTERNET) (pProxyResultEx ∈ WINHTTP_PROXY_RESULT_EX, r ∈ minwindef.DWORD) { host expr call WinHttpGetProxyResultEx(hResolver, &pProxyResultEx) stdcall lib "winhttp" }
@@ -764,7 +792,6 @@ module windows/winhttp {
     pub WinHttpFastForwardingStateClientSideFailed = 2
     pub WinHttpFastForwardingStateServerSideFailed = 3
 }
-// left out, SAL says _GrouP_ of a pointer, and no more: WinHttpQueryDataAvailable
 // left out, SAL says _When_ of a pointer, and no more: WinHttpSetOption
 // left out, URL_COMPONENTS: it holds an address, and a program has none to give: WinHttpCrackUrl, WinHttpCreateUrl
 // left out, WINHTTP_AUTOPROXY_OPTIONS: it holds an address, and a program has none to give: WinHttpGetProxyForUrlEx, WinHttpGetProxyForUrlEx2
@@ -776,8 +803,8 @@ module windows/winhttp {
 // left out, WINHTTP_PROXY_RESULT_EX: it holds an address, and a program has none to give: WinHttpFreeProxyResultEx
 // left out, WINHTTP_PROXY_SETTINGS: it holds an address, and a program has none to give: WinHttpFreeProxySettings, WinHttpWriteProxySettings
 // left out, WINHTTP_QUERY_CONNECTION_GROUP_RESULT: it holds an address, and a program has none to give: WinHttpFreeQueryConnectionGroupResult
-// left out, a pointer to what the header does not say: WinHttpFreeProxySettingsEx, WinHttpGetProxySettingsResultEx, WinHttpSetCredentials
-// left out, an address answered through a pointer: WinHttpDetectAutoProxyConfigUrl, WinHttpQueryConnectionGroup
+// left out, a pointer to what the header does not say: WinHttpFreeProxySettingsEx, WinHttpGetProxySettingsResultEx
+// left out, an address answered through a pointer: WinHttpQueryConnectionGroup
 // left out, it is given a function, and SAL does not say until when the host calls it: WinHttpRegisterProxyChangeNotification, WinHttpSetStatusCallback
-// left out, memory the host writes after the call has answered: WinHttpReadData, WinHttpReadDataEx, WinHttpWebSocketSend, WinHttpWriteData
+// left out, memory the host writes after the call has answered: WinHttpReadDataEx, WinHttpWebSocketSend
 // left out, the header says IN or OUT of it, and not that it is one: WinHttpGetDefaultProxyConfiguration, WinHttpGetIEProxyConfigForCurrentUser, WinHttpGetProxyForUrl, WinHttpSetDefaultProxyConfiguration

@@ -1,0 +1,27 @@
+// The program a command would run: Windows takes the command apart as the shell does, finds the file, and says its whole path, or refuses a program that is in no place it trusts.
+//
+//   oro run examples/win/whereis.oro "notepad.exe notes.txt" "cmd.exe /c dir"
+//
+// It is what a program that runs a command out of a settings file asks first (SHEvaluateSystemCommandTemplate), and it runs nothing.
+use os
+use win/print
+use windows/shellapi
+use windows/stringapiset
+
+export fn main() {
+    a = os.Args()
+    loop i = 1 {
+        i >= len(a) -> ()
+        else -> {
+            s = a[i]
+            if nulfree(s) {
+                (path, r) = shellapi.SHEvaluateSystemCommandTemplate(stringapiset.wide(s), 'none, 'none)
+                case path {
+                    'some(p) -> if r >= 0 { ignore(print.print_str(s ++ ": " ++ stringapiset.read(p))) } else { ignore(print.print_str(s ++ ": no program")) }
+                    'none -> ignore(print.print_str(s ++ ": no program"))
+                }
+            }
+            again(i + 1)
+        }
+    }
+}

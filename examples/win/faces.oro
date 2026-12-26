@@ -1,0 +1,24 @@
+// The families of fonts the screen can draw a Western text with, one to a line, in Windows' order.
+//
+//   oro run examples/win/faces.oro
+//
+// And where the process stands: the desktops of its window station, a screen's own among them. Nothing is drawn.
+use win/print
+use windows/wingdi
+use windows/winuser
+
+export fn main() {
+    case winuser.GetDC('none) {
+        'none -> ignore(print.print_str("faces: no screen"))
+        'some(d) -> {
+            n = wingdi.font_families(d, wingdi.ANSI_CHARSET, 0, fn(k, family, kind) {
+                ignore(print.print_str(family ++ (if kind / 4 % 2 == 1 { "" } else { ", of points" })))
+                if k < 2^30 { k + 1 } else { k }
+            })
+            ignore(winuser.ReleaseDC('none, d))
+            ignore(print.print_str(decimal(n) ++ " faces"))
+        }
+    }
+    ignore(winuser.window_stations(0, fn(k, s) { ignore(print.print_str("station " ++ s)); k }))
+    ignore(winuser.desktops(0, fn(k, s) { ignore(print.print_str("desktop " ++ s)); k }))
+}

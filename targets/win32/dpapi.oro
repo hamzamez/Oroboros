@@ -1,4 +1,42 @@
 // dpapi.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/dpapi.tsv.
+module windows/dpapi {
+    use llvm
+    use windows/winnt
+    use windows/minwindef
+    use windows/heapapi
+    use windows/basetsd
+
+    // A SECRET KEPT BY THE USER'S OWN KEY, which Windows has and shows to nobody: `protect` makes of bytes others that only this user, on this machine, `unprotect`s, and `salt` is more bytes the two must agree on, or none.
+    // Each is asked for with CRYPTPROTECT_UI_FORBIDDEN, so no window is opened, and answers the bytes and whether it could: none and false otherwise. What is given is copied into the heap first, since C's DATA_BLOB
+    // holds an address, and is freed, as what Windows answers is, by LocalFree. The page: pDataOut's "pbData member" is freed "by calling the LocalFree function".
+    set DATA_BLOB = record { cbData ∈ minwindef.DWORD, pbData ∈ ptr }
+    repr DATA_BLOB c(cbData, pbData)
+    fn CryptProtectData(d ∈ DATA_BLOB, salt ∈ DATA_BLOB, flags ∈ minwindef.DWORD) (out ∈ DATA_BLOB, r ∈ minwindef.BOOL) { host expr call CryptProtectData(&d, NULL, &salt, NULL, NULL, flags, &out) stdcall lib "crypt32" }
+    fn CryptUnprotectData(d ∈ DATA_BLOB, salt ∈ DATA_BLOB, flags ∈ minwindef.DWORD) (out ∈ DATA_BLOB, r ∈ minwindef.BOOL) { host expr call CryptUnprotectData(&d, NULL, &salt, NULL, NULL, flags, &out) stdcall lib "crypt32" }
+    fn LocalFree(p ∈ ptr) (r ∈ ptr) { host expr call LocalFree stdcall lib "kernel32" }
+    fn put(p ∈ ptr, d ∈ Array(0..255), n ∈ basetsd.SIZE_T) () where n <= len(d) ensure d' == d { host stmt call RtlMoveMemory stdcall lib "kernel32" }
+    fn through(d ∈ Array(0..255), salt ∈ Array(0..255), back ∈ Bool) (Array(0..255), Bool) where len(d) < 2^31 && len(salt) < 2^31 {
+        heap = heapapi.GetProcessHeap()
+        p = heapapi.HeapAlloc(heap, 0, len(d) + len(salt) + 1)
+        if llvm.address(p) == 0 { (array { 0 : _ ∈ 0..-1 }, false) } else {
+            put(p, d, len(d))
+            put(llvm.offset(p, len(d)), salt, len(salt))
+            here = record { cbData : len(d), pbData : p }
+            there = record { cbData : len(salt), pbData : llvm.offset(p, len(d)) }
+            (o, ok) = if back { CryptUnprotectData(here, there, 1) } else { CryptProtectData(here, there, 1) }
+            ignore(heapapi.HeapFree(heap, 0, p))
+            if ok == 0 { (array { 0 : _ ∈ 0..-1 }, false) } else {
+                n = if o.cbData < 2147483000 { o.cbData } else { 0 }
+                var b := array { 0 : _ ∈ 0..n - 1 }
+                winnt.Copy(b, o.pbData, n)
+                ignore(LocalFree(o.pbData))
+                (b, true)
+            }
+        }
+    }
+    pub fn protect(d ∈ Array(0..255), salt ∈ Array(0..255)) (Array(0..255), Bool) where len(d) < 2^31 && len(salt) < 2^31 { through(d, salt, false) }
+    pub fn unprotect(d ∈ Array(0..255), salt ∈ Array(0..255)) (Array(0..255), Bool) where len(d) < 2^31 && len(salt) < 2^31 { through(d, salt, true) }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/dpapi {
     use windows/minwindef
@@ -29,4 +67,3 @@ module windows/dpapi {
     pub CRYPTPROTECTMEMORY_CROSS_PROCESS = 1
     pub CRYPTPROTECTMEMORY_SAME_LOGON = 2
 }
-// left out, CRYPT_INTEGER_BLOB: it holds an address, and a program has none to give: CryptProtectData, CryptUnprotectData

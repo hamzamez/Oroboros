@@ -2,7 +2,44 @@
 // Addresses as text. inet_pton and inet_ntop are inverse to each other between the addresses of a family (AF_INET, 4 bytes; AF_INET6, 16; the first byte first) and
 // their usual texts: inet_ntop writes the shortest one, and a closing 0; 16 bytes hold any of IPv4 and 46 any of IPv6. inet_pton answers 1, or 0 where the text is no address, or -1 where the family is none.
 // The table of an address is 16 bytes for both, which is more than IPv4 needs: the claim is one, and the family is a value.
-// Not here: getaddrinfo, which answers a list held by addresses, so a name is not looked up; getnameinfo is its inverse, and is here.
+// getaddrinfo's list is held by addresses, so GetAddrInfoW is `addresses`, a fold over it; getnameinfo, its inverse, is a function.
+module windows/ws2tcpip {
+    use llvm
+    use windows/basetsd
+    use windows/minwindef
+    use windows/ws2def
+
+    // WHERE A NAME IS: GetAddrInfoW answers a list of socket addresses that is freed by FreeAddrInfoW, each entry holding the address of the next, so the two are the target's own and
+    // `addresses` is a fold: step(acc, family, kind, protocol, address) for each, from z, in the order Windows gives them; address is what connect and bind take, of its own length.
+    // It answers the error, 0 for none (ws2tcpip.h's EAI_ are winsock2.h's WSA_), and the fold. name and service are UTF-16 (stringapiset.wide); a service is a name as "http" or a port in
+    // digits; a kind of 0 is any, a family of 0 IPv4 and IPv6. AI_NUMERICHOST, 4, asks nobody: name is an address in digits.
+    fn GetAddrInfoW(name ∈ ptr, service ∈ ptr, hints ∈ ptr, list ∈ ptr) (r ∈ minwindef.INT) { host expr call GetAddrInfoW stdcall lib "ws2_32" }
+    fn resolved(name ∈ Array(0..255), service ∈ Array(0..255), hints ∈ ws2def.ADDRINFOW) (list ∈ basetsd.ULONG_PTR, r ∈ minwindef.INT)
+            where len(name) >= 2 && len(name) % 2 == 0 && name[len(name)-1] == 0 && name[len(name)-2] == 0 && len(service) >= 2 && len(service) % 2 == 0 && service[len(service)-1] == 0 && service[len(service)-2] == 0 ensure name' == name && name' ↦ _ && service' == service && service' ↦ _ {
+        host expr call GetAddrInfoW(name, service, &hints, &list) stdcall lib "ws2_32"
+    }
+    fn FreeAddrInfoW(list ∈ ptr) () { host stmt call FreeAddrInfoW stdcall lib "ws2_32" }
+    fn entry(p ∈ ptr) (e ∈ ws2def.ADDRINFOW) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    fn bytes(d ∈ Array(0..255) inout, p ∈ ptr) () where len(d) <= sup(basetsd.SIZE_T) { host stmt call RtlMoveMemory(d, p, len(d)) stdcall lib "kernel32" }
+    pub fn addresses(name, service, flags ∈ minwindef.INT, family ∈ minwindef.INT, kind ∈ minwindef.INT, z, step) where len(name) >= 2 && len(name) % 2 == 0 && name[len(name)-1] == 0 && name[len(name)-2] == 0 && len(service) >= 2 && len(service) % 2 == 0 && service[len(service)-1] == 0 && service[len(service)-2] == 0 {
+        (list, bad) = resolved(name, service, zero(ws2def.ADDRINFOW) with { ai_flags : flags, ai_family : family, ai_socktype : kind })
+        if bad != 0 { (bad, z) } else {
+            r = loop acc = z, at = list {
+                at == 0 -> acc
+                else -> {
+                    e = entry(llvm.pointer_of(at))
+                    if e.ai_addr == 0 || e.ai_addrlen > 1024 { again(acc, e.ai_next) } else {
+                        var b := array { 0 : _ ∈ 0..e.ai_addrlen-1 }
+                        bytes(b, llvm.pointer_of(e.ai_addr))
+                        again(step(acc, e.ai_family, e.ai_socktype, e.ai_protocol, b), e.ai_next)
+                    }
+                }
+            }
+            FreeAddrInfoW(llvm.pointer_of(list))
+            (0, r)
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ws2tcpip {
     use windows/basetsd
@@ -16,7 +53,6 @@ module windows/ws2tcpip {
     pub fn SetAddrInfoExA_lpNspId(pName ∈ String, pServiceName ∈ String, pAddresses ∈ Option(ptr), dwAddressCount ∈ minwindef.DWORD, lpBlob ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwNameSpace ∈ minwindef.DWORD, lpNspId ∈ guiddef.GUID, timeout ∈ Option(ptr), lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr)) (lpNameHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.INT) where nulfree(pName) && nulfree(pServiceName) { host expr call SetAddrInfoExA(pName, pServiceName, pAddresses, dwAddressCount, lpBlob, dwFlags, dwNameSpace, &lpNspId, timeout, lpOverlapped, lpCompletionRoutine, &lpNameHandle) stdcall lib "ws2_32" }
     pub fn SetAddrInfoExA_timeout(pName ∈ String, pServiceName ∈ String, pAddresses ∈ Option(ptr), dwAddressCount ∈ minwindef.DWORD, lpBlob ∈ Option(ptr), dwFlags ∈ minwindef.DWORD, dwNameSpace ∈ minwindef.DWORD, lpNspId ∈ Option(ptr), timeout ∈ winsock2.timeval, lpOverlapped ∈ Option(ptr), lpCompletionRoutine ∈ Option(ptr)) (lpNameHandle ∈ Option(winnt.HANDLE), r ∈ minwindef.INT) where nulfree(pName) && nulfree(pServiceName) { host expr call SetAddrInfoExA(pName, pServiceName, pAddresses, dwAddressCount, lpBlob, dwFlags, dwNameSpace, lpNspId, &timeout, lpOverlapped, lpCompletionRoutine, &lpNameHandle) stdcall lib "ws2_32" }
     pub fn freeaddrinfo(pAddrInfo ∈ Option(ptr)) () { host stmt call freeaddrinfo stdcall lib "ws2_32" }
-    pub fn FreeAddrInfoW(pAddrInfo ∈ Option(ptr)) () { host stmt call FreeAddrInfoW stdcall lib "ws2_32" }
     pub fn FreeAddrInfoEx(pAddrInfoEx ∈ Option(ptr)) () { host stmt call FreeAddrInfoEx stdcall lib "ws2_32" }
     pub fn FreeAddrInfoExW(pAddrInfoEx ∈ Option(ptr)) () { host stmt call FreeAddrInfoExW stdcall lib "ws2_32" }
     pub fn getnameinfo(pSockaddr ∈ Array(0..255), pNodeBuffer ∈ Array(0..255) inout, pServiceBuffer ∈ Array(0..255) inout, Flags ∈ minwindef.INT) (r ∈ minwindef.INT) where len(pSockaddr) <= 2^31-1 && len(pNodeBuffer) <= 2^32-1 && len(pServiceBuffer) <= 2^32-1 ensure pSockaddr' == pSockaddr && pSockaddr' ↦ _ { host expr call getnameinfo(pSockaddr, len(pSockaddr), pNodeBuffer, len(pNodeBuffer), pServiceBuffer, len(pServiceBuffer), Flags) stdcall lib "ws2_32" }
@@ -47,6 +83,6 @@ module windows/ws2tcpip {
 // left out, SAL says _When_ of a pointer, and no more: InetPtonW
 // left out, a handle of the program's written again through a pointer: GetAddrInfoExCancel
 // left out, a pointer to what the header does not say: InetNtopW
-// left out, an address answered through a pointer: GetAddrInfoExA, GetAddrInfoExW, GetAddrInfoW, getaddrinfo
+// left out, an address answered through a pointer: GetAddrInfoExA, GetAddrInfoExW, getaddrinfo
 // left out, lpOverlapped: its OVERLAPPED is the host's until later, and SAL does not say until when: GetAddrInfoExOverlappedResult
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): SetAddrInfoExW

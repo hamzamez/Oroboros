@@ -1,13 +1,13 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,363 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-24). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,475 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, and `prose_four.tsv` the fourth's |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, and `prose_five.tsv` the fifth's |
 | `lends.tsv` | what a function keeps, once it has answered, of a table or a text it was given: a row a function, "What is lent" below |
 | `unlinked.tsv` | what a header declares and no import library has |
 | `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |
@@ -89,12 +89,14 @@ A rule is a judgement of a person about a family, and weaker than a sentence abo
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose.tsv`. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_five.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s
 go run gauntlet/stdlib/wingen.go -sdk    # the rows too, off the SDK, a minute or two
 ```
+
+**A function that calls back once for each of many, and is done when it answers**, is a fold: the target's own `fn Enum…(f ∈ EACH_X, …)`, whose callback is `ordered`, and `pub fn xs(…, z, step)` that threads `step(acc, …)` through it with each text copied out (`wingdi.font_families`, `winnls.locales`, `imagehlp.modules`). A program never holds what Windows lent.
 
 ## Checked
 
@@ -106,7 +108,9 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWin32DeclarationsAreTheirPrototypes` (`win32hand_test.go`): what a person wrote.
 - `TestWhatWin32IsLentHasItsEvidence` (`win32lends_test.go`): each `P' ↦ _` has its row or its `back`, each row its declaration, and each rule the premises the headers can show. That a function keeps nothing, no test shows.
 - `TestWhatIsLentMayBeTakenAway` (`win32lends_windows_test.go`): twelve functions, the page they were given made inaccessible once they answer, and what they left used. It refutes, and proves nothing.
-- `cmd/build/win32programs_test.go` and `win32four_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
+- `TestWhatFreesTakesNoTable` (`win32five_test.go`): a function whose name says it frees takes no text or table of the program's, which was made on another heap or on none.
+- `TestADraftTakesNoPrivateSet`: a record written by hand for its addresses is given to no drafted function.
+- `cmd/build/win32programs_test.go`, `win32four_test.go` and `win32five_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 
 ## Not read
 

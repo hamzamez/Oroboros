@@ -33,6 +33,7 @@ module windows/authz {
     pub fn AuthzModifyClaims(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, ClaimClass ∈ AUTHZ_CONTEXT_INFORMATION_CLASS, pClaimOperations ∈ AUTHZ_SECURITY_ATTRIBUTE_OPERATION inout, pClaims ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifyClaims(hAuthzClientContext, ClaimClass, &pClaimOperations, pClaims) stdcall lib "authz" }
     pub fn AuthzModifySids(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, SidClass ∈ AUTHZ_CONTEXT_INFORMATION_CLASS, pSidOperations ∈ AUTHZ_SID_OPERATION inout, pSids ∈ Option(ptr)) (r ∈ minwindef.BOOL) { host expr call AuthzModifySids(hAuthzClientContext, SidClass, &pSidOperations, pSids) stdcall lib "authz" }
     pub fn AuthzSetAppContainerInformation(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, pAppContainerSid ∈ winnt.PSID, CapabilityCount ∈ minwindef.DWORD, pCapabilitySids ∈ Option(ptr)) (r ∈ minwindef.BOOL) where CapabilityCount == 0 { host expr call AuthzSetAppContainerInformation stdcall lib "authz" }
+    pub fn AuthzGetInformationFromContext(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE, InfoClass ∈ AUTHZ_CONTEXT_INFORMATION_CLASS, Buffer ∈ Array(0..255) inout) (pSizeRequired ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(Buffer) <= 2^32-1 { host expr call AuthzGetInformationFromContext(hAuthzClientContext, InfoClass, len(Buffer), &pSizeRequired, Buffer) stdcall lib "authz" }
     pub fn AuthzFreeContext(hAuthzClientContext ∈ AUTHZ_CLIENT_CONTEXT_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeContext stdcall lib "authz" }
     pub fn AuthzFreeAuditEvent(hAuditEvent ∈ AUTHZ_AUDIT_EVENT_HANDLE) (r ∈ minwindef.BOOL) { host expr call AuthzFreeAuditEvent stdcall lib "authz" }
     pub fn AuthzUninstallSecurityEventSource(dwFlags ∈ minwindef.DWORD, szEventSourceName ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(szEventSourceName) >= 2 && len(szEventSourceName) % 2 == 0 && szEventSourceName[len(szEventSourceName)-1] == 0 && szEventSourceName[len(szEventSourceName)-2] == 0 ensure szEventSourceName' == szEventSourceName { host expr call AuthzUninstallSecurityEventSource stdcall lib "authz" }
@@ -108,6 +109,6 @@ module windows/authz {
 // left out, AUTHZ_SOURCE_SCHEMA_REGISTRATION: it holds a union no one member of which says it whole: AuthzEnumerateSecurityEventSources, AuthzInstallSecurityEventSource
 // left out, a count beside it says how many it is, which SAL does not tie to it: AuthzAddSidsToContext
 // left out, a handle of the program's written again through a pointer: AuthzUnregisterSecurityEventSource
-// left out, a pointer to what the header does not say: AuthzGetInformationFromContext, AuthzInitializeContextFromAuthzContext
+// left out, a pointer to what the header does not say: AuthzInitializeContextFromAuthzContext
 // left out, it is given a function, and SAL does not say until when the host calls it: AuthzRegisterCapChangeNotification
 // left out, it takes any number of arguments: AuthzInitializeObjectAccessAuditEvent, AuthzInitializeObjectAccessAuditEvent2, AuthzReportSecurityEvent

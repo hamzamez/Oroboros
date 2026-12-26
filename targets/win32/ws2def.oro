@@ -5,6 +5,8 @@
 // The constants are the header's #defines and its enum IPPROTO, written here by hand: the drafts have none of this header's. INADDR_LOOPBACK is
 // the number 127.0.0.1 is read from its first byte down, so the table holds 127, 0, 0, 1. ADDRINFOA, WSABUF and WSAMSG hold addresses, which a program has none of.
 module windows/ws2def {
+    use windows/minwindef
+    use windows/basetsd
     pub AF_UNSPEC = 0
     pub AF_UNIX = 1
     pub AF_INET = 2
@@ -33,6 +35,10 @@ module windows/ws2def {
     pub IPPROTO_UDP = 17
     pub IPPROTO_IPV6 = 41
     pub IPPROTO_ICMPV6 = 58
+
+    // WHERE A NAME IS (ws2tcpip.oro, `addresses`): one of a list, each holding the address of the next, of its socket address and of its name, which the list's owner alone follows.
+    pub set ADDRINFOW = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.SIZE_T, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
+    repr ADDRINFOW c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_next)
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ws2def {
@@ -47,8 +53,6 @@ module windows/ws2def {
     repr ADDRINFOEXA c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_blob, ai_bloblen, ai_provider, ai_next)
     pub set ADDRINFOEXW = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.ULONG_PTR, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_blob ∈ basetsd.ULONG_PTR, ai_bloblen ∈ basetsd.ULONG_PTR, ai_provider ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
     repr ADDRINFOEXW c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_blob, ai_bloblen, ai_provider, ai_next)
-    pub set ADDRINFOW = record { ai_flags ∈ minwindef.INT, ai_family ∈ minwindef.INT, ai_socktype ∈ minwindef.INT, ai_protocol ∈ minwindef.INT, ai_addrlen ∈ basetsd.ULONG_PTR, ai_canonname ∈ basetsd.ULONG_PTR, ai_addr ∈ basetsd.ULONG_PTR, ai_next ∈ basetsd.ULONG_PTR }
-    repr ADDRINFOW c(ai_flags, ai_family, ai_socktype, ai_protocol, ai_addrlen, ai_canonname, ai_addr, ai_next)
     pub set IPPROTO = -2^31..2^31-1
     pub set SCOPE_ID = record { Value ∈ minwindef.ULONG }
     repr SCOPE_ID c(Value)

@@ -1,0 +1,48 @@
+// Where a name is: the addresses this machine's resolver knows it by, in the order Windows would have them tried.
+//
+//   oro run examples/win/lookup.oro localhost http
+//   oro run examples/win/lookup.oro digits 127.0.0.1 443     an address in digits, and nobody is asked
+//
+// The family, the address and the port of each are the bytes connect takes (ws2def.h): the port high byte first, then 4 bytes of IPv4, or after 4 more 16 of IPv6.
+use os
+use win/print
+use windows/processthreadsapi
+use windows/stringapiset
+use windows/winerror
+use windows/winsock2
+use windows/ws2def
+use windows/ws2tcpip
+
+fn stop(why) { ignore(print.print_str("lookup: " ++ why)); processthreadsapi.ExitProcess(1) }
+
+fn digit(k ∈ 0..15) { case { k == 10 -> "a"; k == 11 -> "b"; k == 12 -> "c"; k == 13 -> "d"; k == 14 -> "e"; k == 15 -> "f"; else -> decimal(k) } }
+
+fn hex(n ∈ 0..65535) {
+    (if n >= 4096 { digit(n / 4096) } else { "" }) ++ (if n >= 256 { digit(n / 256 % 16) } else { "" }) ++ (if n >= 16 { digit(n / 16 % 16) } else { "" }) ++ digit(n % 16)
+}
+
+fn told(b ∈ Array(0..255)) {
+    if len(b) >= 16 && len(b) < 28 { decimal(b[4]) ++ "." ++ decimal(b[5]) ++ "." ++ decimal(b[6]) ++ "." ++ decimal(b[7]) ++ " port " ++ decimal(b[2] * 256 + b[3]) }
+    else if len(b) >= 28 { (loop i = 0, s = "" { i >= 8 -> s; else -> again(i + 1, s ++ (if i == 0 { "" } else { ":" }) ++ hex(b[8 + 2 * i] * 256 + b[9 + 2 * i])) }) ++ " port " ++ decimal(b[2] * 256 + b[3]) }
+    else { "an address of " ++ decimal(len(b)) ++ " bytes" }
+}
+
+fn asked(name, service, flags) {
+    if !nulfree(name) || !nulfree(service) { stop("no name") } else {
+        (bad, n) = ws2tcpip.addresses(stringapiset.wide(name), stringapiset.wide(service), flags, 0, ws2def.SOCK_STREAM, 0, fn(k, family, kind, protocol, a) {
+            ignore(family + kind + protocol)
+            ignore(print.print_str(told(a)))
+            if k < 2^31 { k + 1 } else { k }
+        })
+        if bad != 0 { ignore(print.print_str(name ++ ": " ++ (if bad == winerror.WSAHOST_NOT_FOUND { "no such name" } else { "error " ++ decimal(bad) }))) }
+        else { ignore(print.print_str(name ++ ": " ++ decimal(n) ++ if n == 1 { " address" } else { " addresses" })) }
+    }
+}
+
+export fn main() {
+    a = os.Args()
+    var w := array { 0 : _ ∈ 0..407 }
+    if winsock2.WSAStartup(514, w) != 0 { stop("no Winsock 2.2") }
+    if len(a) == 3 { asked(a[1], a[2], 0) } else if len(a) == 4 && a[1] == "digits" { asked(a[2], a[3], 4) } else { stop("NAME SERVICE, or digits ADDRESS PORT") }
+    ignore(winsock2.WSACleanup())
+}

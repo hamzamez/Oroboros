@@ -40,7 +40,7 @@ func TestANotationSaysWhatItsGrammarExpected(t *testing.T) {
 func TestANotationReadsBytesAsText(t *testing.T) {
 	t.Parallel()
 	of := func(body, use string) (string, error) {
-		return surfaceGen(t, "go", map[string]string{"p.oro": "use io\npub notation k(w ∈ String) {\n    b = utf8_encode(w)\n" + body + "\n}\nexport fn main() { r = k {aéb}; ignore(io.print_line(" + use + ")) }\n"})
+		return surfaceGen(t, "go", map[string]string{"p.oro": "use io\npub notation k(w ∈ String) {\n    b = utf8_encode(w)\n" + body + "\n}\nexport fn main() { r = k {aéb}; io.print_line(" + use + ") }\n"})
 	}
 	for _, c := range [][3]string{
 		{"    x = array { b[i] : i ∈ 0..len(b) - 2 }\n    if utf8_valid(x) { utf8_decode(x) } else { \"none\" }", "r", `"a\u00E9"`},

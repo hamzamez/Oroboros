@@ -270,7 +270,7 @@ Three things follow, each a refusal. They use this module, which the next sectio
 ```oro
 // a notation that prints as it reads
 pub notation loud(w ∈ String) (Int) {
-    ignore(io.print_line(w))
+    io.print_line(w)
     len(utf8_encode(w))
 }
 ```
@@ -367,7 +367,7 @@ pub notation numeral(base ∈ 2..36, w ∈ String) (Int) {
 
 // a notation that prints as it reads
 pub notation loud(w ∈ String) (Int) {
-    ignore(io.print_line(w))
+    io.print_line(w)
     len(utf8_encode(w))
 }
 ```
@@ -881,8 +881,8 @@ fn joined(b, of) {
 fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{name} is {decimal(2026 - born)} this year} }
 
 export fn main() {
-    ignore(io.print_line(greet("Ada", 1990)))
-    ignore(io.print_line(greet("Zoé", 2020)))
+    io.print_line(greet("Ada", 1990))
+    io.print_line(greet("Zoé", 2020))
 }
 ```
 
@@ -930,8 +930,8 @@ fn joined(b, of) {
 fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{nam} is {decimal(2026 - born)} this year} }
 
 export fn main() {
-    ignore(io.print_line(greet("Ada", 1990)))
-    ignore(io.print_line(greet("Zoé", 2020)))
+    io.print_line(greet("Ada", 1990))
+    io.print_line(greet("Zoé", 2020))
 }
 ```
 

@@ -28,7 +28,7 @@ fn anagrams(a ∈ Array(0..255), b ∈ Array(0..255)) (r ∈ Bool)
 
 fn say(a ∈ String, b ∈ String) () {
     same = anagrams(utf8_encode(a), utf8_encode(b))
-    ignore(io.print_line(a ++ (if same { " and " } else { " but not " }) ++ b))
+    io.print_line(a ++ (if same { " and " } else { " but not " }) ++ b)
 }
 
 export fn main() () {

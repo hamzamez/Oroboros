@@ -22,7 +22,7 @@ export fn main() () {
     loop i = 1, x = 3, a = slog.Any("k", 0) {
         i > 5 -> ()
         else -> {
-            ignore(io.print_line(go.text(Attr.String(a)) ++ " before " ++ int.decimal(x)))
+            io.print_line(go.text(Attr.String(a)) ++ " before " ++ int.decimal(x))
             b = slog.Any("k", x)
             y = step(x)
             again(i + 1, y, b)
@@ -46,7 +46,7 @@ export fn main() {
         else -> {
             r = held.rest(text(10 + i, 65))
             s = held.rest(text(50 + i, 66))
-            ignore(io.print_line(int.decimal(held.long(r)) ++ " " ++ int.decimal(held.long(s))))
+            io.print_line(int.decimal(held.long(r)) ++ " " ++ int.decimal(held.long(s)))
             again(i + 1)
         }
     }

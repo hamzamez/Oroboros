@@ -19,7 +19,7 @@ export fn main() () {
     s = units.metres(5)
     e = units.seconds(n)
     f = record { k : a, s : units.kilograms(3) }
-    show = fn(q) { ignore(io.print_line(num.decimal(q, 2))) }
+    show = fn(q) { io.print_line(num.decimal(q, 2)) }
     show(surface(a, s).v)
     show(units.in(formula { 90 * MS }, unit { km/h }))
     show(fallen(e).v)
@@ -46,6 +46,6 @@ func TestAFormulaIsRefusedWhereItIsWrong(t *testing.T) {
 		{"unit { m/kgs }", "`kgs`: no unit has this name"},
 		{"unit { }", "expected a unit"},
 	} {
-		answersOn(t, formulaUses+"export fn main() () { l = units.metres(3); t = units.seconds(4); q = "+c[0]+"; ignore(io.print_line(num.decimal(q.v + l.v + t.v, 2))) }\n", "!"+c[1], "go")
+		answersOn(t, formulaUses+"export fn main() () { l = units.metres(3); t = units.seconds(4); q = "+c[0]+"; io.print_line(num.decimal(q.v + l.v + t.v, 2)) }\n", "!"+c[1], "go")
 	}
 }

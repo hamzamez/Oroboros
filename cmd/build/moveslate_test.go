@@ -33,7 +33,7 @@ export fn main() {
         else -> {
             if g.turn == 'over && i % 7 == 0 { g := start(i % 100) }
             if i % 5 != 0 { g := step(g) }
-            if i % 250 == 249 { ignore(io.print_line(decimal(g.a * 1000 + g.b * 100 + g.x))) }
+            if i % 250 == 249 { io.print_line(decimal(g.a * 1000 + g.b * 100 + g.x)) }
             again(i + 1)
         }
     }

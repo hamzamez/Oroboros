@@ -132,7 +132,7 @@ func TestLLVMsFloatingOperationsAnswer(t *testing.T) {
 	}
 	program := "use held\nuse llvm\nuse io\nuse int\nfn bits(x) (Int) { llvm.to_bits(x) }\nexport fn main() {\n" +
 		"  xd = held.d(0.625); ad = held.d(2.75); bd = held.d(-1.5); xf = held.s(0.625); af = held.s(2.75); bf = held.s(-1.5); zero = held.d(0); nan = llvm.from_bits(held.w(9221120237041090560))\n  t = array {\n    " + text +
-		" }\n  loop i = 0 { i < len(t) -> { ignore(io.print_line(int.decimal(t[i]))); again(i + 1) }; else -> io.print_int(0) }\n}\n"
+		" }\n  loop i = 0 { i < len(t) -> { io.print_line(int.decimal(t[i])); again(i + 1) }; else -> io.print_int(0) }\n}\n"
 	for _, target := range []string{"windows", "windows32"} {
 		got := strings.Split(ownedRun(t, target, program, "provides "+target+hidden), "\n")
 		if len(got) != len(asks)+len(ints)+1 {

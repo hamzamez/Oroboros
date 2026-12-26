@@ -104,11 +104,11 @@ export fn main() () receive ToMain {
     ignore(start(orders(3, "", 4, o, p, self)))
     var said := array { "" : _ ∈ 0..9 }
     loop i = 0 { i == 4 -> (); else -> { receive { 'line(k, text) -> { said[k] := text } }; again(i + 1) } }
-    loop i = 0 { i == 4 -> (); else -> { ignore(io.print_line(said[i])); again(i + 1) } }
+    loop i = 0 { i == 4 -> (); else -> { io.print_line(said[i]); again(i + 1) } }
     ignore(start(orders(4, "Eve", 7, o, p, self)))
-    receive { 'line(_, text) -> ignore(io.print_line(text)) }
+    receive { 'line(_, text) -> io.print_line(text) }
     ignore(start(orders(5, "Fay", 1, o, p, self)))
-    receive { 'line(_, text) -> ignore(io.print_line(text)) }
+    receive { 'line(_, text) -> io.print_line(text) }
 }
 
 // ---- the sum of the bookings, for the proof ---------------------------------

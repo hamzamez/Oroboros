@@ -36,9 +36,9 @@ export fn main() () receive ToScreen {
     ignore(start(supervise.keep(3, fn() { worker(j, self) })))
     loop {
         receive {
-            'begun  -> { ignore(io.print_line("a worker begins")); again() }
-            'did(n) -> { ignore(io.print_line("job " ++ int.decimal(n) ++ " is done")); again() }
-            'all    -> ignore(io.print_line("no job is left"))
+            'begun  -> { io.print_line("a worker begins"); again() }
+            'did(n) -> { io.print_line("job " ++ int.decimal(n) ++ " is done"); again() }
+            'all    -> io.print_line("no job is left")
         }
     }
 }

@@ -22,5 +22,5 @@ export fn main() {
             again(n + 1)
         }
     }
-    ignore(io.print_line(decimal(case m[200] { 'some(x) -> x; 'none -> 0 })))
+    io.print_line(decimal(case m[200] { 'some(x) -> x; 'none -> 0 }))
 }

@@ -22,7 +22,7 @@ func TestAnOrderAcrossTheWords(t *testing.T) {
 		"        (if u == k { 16 } else { 0 }) + (if u != k { 32 } else { 0 }) + (if k < u { 64 } else { 0 }) + (if k <= u { 128 } else { 0 }) +\n" +
 		"        (if k > u { 256 } else { 0 }) + (if k >= u { 512 } else { 0 }) + (if k == u { 1024 } else { 0 }) + (if k != u { 2048 } else { 0 })\n}\n\n" +
 		"export fn main() {\n    us = array { " + strings.Join(us, ", ") + " }\n    ks = array { " + strings.Join(ks, ", ") + " }\n" +
-		"    loop i = 0 {\n        i < 25 -> { ignore(io.print_line(decimal(bits(us[i / 5], ks[i % 5])))); again(i + 1) }\n        else -> ()\n    }\n}\n"
+		"    loop i = 0 {\n        i < 25 -> { io.print_line(decimal(bits(us[i / 5], ks[i % 5]))); again(i + 1) }\n        else -> ()\n    }\n}\n"
 	var want []string
 	for _, u := range us {
 		for _, k := range ks {

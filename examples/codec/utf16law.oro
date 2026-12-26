@@ -15,7 +15,7 @@ fn show(s ∈ String) {
     if len(u) > 1000 { abandon("a long text") } else { () }
     l = hex.encode(utf16.little(little_back(u)))
     b = hex.encode(utf16.big(big_back(u)))
-    ignore(io.print_line(ascii(l, 0, len(l)) ++ " " ++ ascii(b, 0, len(b)) ++ " " ++ (case utf16.decode(u) { 'some(t) -> if t == s { t } else { "another text" }; 'none -> "no text" })))
+    io.print_line(ascii(l, 0, len(l)) ++ " " ++ ascii(b, 0, len(b)) ++ " " ++ (case utf16.decode(u) { 'some(t) -> if t == s { t } else { "another text" }; 'none -> "no text" }))
 }
 
 export fn main() () {
@@ -24,6 +24,6 @@ export fn main() () {
         else -> { show(array { "M", "\u{430}", "\u{4E8C}", "\u{10302}", "\u{12345}=Ra" }[k]); again(k + 1) }
     }
     // a surrogate alone, at the end and before a letter
-    ignore(io.print_line(case utf16.decode(array { 0x4D, 0xD800 }) { 'some(t) -> t; 'none -> "no text" }))
-    ignore(io.print_line(case utf16.decode(array { 0xDF02, 0x4D }) { 'some(t) -> t; 'none -> "no text" }))
+    io.print_line(case utf16.decode(array { 0x4D, 0xD800 }) { 'some(t) -> t; 'none -> "no text" })
+    io.print_line(case utf16.decode(array { 0xDF02, 0x4D }) { 'some(t) -> t; 'none -> "no text" })
 }

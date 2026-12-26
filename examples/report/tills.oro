@@ -57,10 +57,10 @@ export fn main() {
                 fold.mapping(fn(k) { amount[k] })(fold.both(fold.both(fold.count(), fold.sum()), fold.both(fold.least(5000), fold.most(0)))))
             (n, sum) = whole
             (least, most) = ends
-            ignore(io.print_line(day(d) ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", from " ++ money(least) ++ " to " ++ money(most)))
+            io.print_line(day(d) ++ ": " ++ decimal(n) ++ " sales, " ++ money(sum) ++ ", from " ++ money(least) ++ " to " ++ money(most))
             again(end)
         }
     }
     since = ordered.first(ledger, fn(i) { minute[i] >= 3 * DAY })
-    ignore(io.print_line("since Thursday: " ++ decimal(len(ledger) - since)))
+    io.print_line("since Thursday: " ++ decimal(len(ledger) - since))
 }

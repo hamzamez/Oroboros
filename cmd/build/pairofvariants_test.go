@@ -22,7 +22,7 @@ export fn main() {
         else -> {
             (p, e) = settle(n)
             (_, k) = count(n)
-            ignore(io.print_line(decimal((case e { 'quiet -> 0; 'melt(k) -> k }) + (case p { 'falling -> 10; 'melting(m) -> m }) + 100 * k)))
+            io.print_line(decimal((case e { 'quiet -> 0; 'melt(k) -> k }) + (case p { 'falling -> 10; 'melting(m) -> m }) + 100 * k))
             again(n + 1)
         }
     }

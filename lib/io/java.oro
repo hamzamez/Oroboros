@@ -34,10 +34,7 @@ provides java io {
     use java/java/lang/System as sys
     use java/java/io/PrintStream as ps
 
-    pub fn print_line(s ∈ String) (String) {
-        ignore(print(s ++ "\n"))
-        s
-    }
+    pub fn print_line(s ∈ String) () { ignore(print(s ++ "\n")) }
 
     // ---- and the same without the newline
     pub fn print(s ∈ String) (String) {
@@ -55,7 +52,7 @@ provides java io {
     // decimal numeral, one function, realized by the value's representation:
     // the host's own formatting in the word, its integer of any size above it.
     pub fn print_int(n ∈ Int) (Int) {
-        ignore(io.print_line(decimal(n)))
+        io.print_line(decimal(n))
         n
     }
 }

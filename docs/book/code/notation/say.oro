@@ -18,6 +18,6 @@ fn joined(b, of) {
 fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{name} is {decimal(2026 - born)} this year} }
 
 export fn main() {
-    ignore(io.print_line(greet("Ada", 1990)))
-    ignore(io.print_line(greet("Zoé", 2020)))
+    io.print_line(greet("Ada", 1990))
+    io.print_line(greet("Zoé", 2020))
 }

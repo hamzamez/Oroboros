@@ -92,7 +92,7 @@ export fn main() {
             'none -> again(false)
             'some(s) -> {
                 q = split.cut(s, "|")
-                if len(q) == 4 { ignore(io.print_line(answer(q[0], q[1], q[2], number(q[3])))) } else { console.complain("what|place|word|number") }
+                if len(q) == 4 { io.print_line(answer(q[0], q[1], q[2], number(q[3]))) } else { console.complain("what|place|word|number") }
                 again(true)
             }
         }
@@ -619,7 +619,7 @@ use next/path
 use os
 use result
 
-fn say(s ∈ String) () { ignore(io.print_line(s)) }
+fn say(s ∈ String) () { io.print_line(s) }
 
 export fn main() {
     a = os.Args()

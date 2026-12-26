@@ -101,7 +101,7 @@ export fn main() () receive Said {
     m = runtime.newMemStats()
     runtime.GC()
     runtime.ReadMemStats(m)
-    ignore(io.print_line(if MemStats.HeapAlloc(m) < 4000000 { "small" } else { "large" }))
+    io.print_line(if MemStats.HeapAlloc(m) < 4000000 { "small" } else { "large" })
     send(s, 'ask(self, 5))
     receive { 'said(n) -> ignore(io.print_int(n)); 'over -> (); 'died -> () }
 }
@@ -144,7 +144,7 @@ export fn main() () receive Said {
     ignore(start(alarm(self)))
     send(s, 'ask(self, 1))
     n = loop n = 0 { n >= 20000000 -> n; else -> receive { 'said(_) -> { send(s, 'ask(self, 1)); again(n + 1) }; 'over -> n } }
-    ignore(io.print_line(if n < 20000000 { "came" } else { "never came" }))
+    io.print_line(if n < 20000000 { "came" } else { "never came" })
 }
 `
 	answersOn(t, src, "came", "go", "windows", "browser")

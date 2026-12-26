@@ -177,7 +177,7 @@ the rules written for each case can go.
    question of arithmetic is asked once on a machine, so `freq` compiles after an edit in 4 seconds and not 12 ([answers](gauntlet/results/answers-2026-12-26.md));
    and a proof looks only at what its claim rests on, so a program over the Prolog of the library compiles in 25 seconds and not 103 ([modular](gauntlet/results/modular-2026-12-26.md)).
 4. **The standard library** is designed ([ADR 0297](docs/decisions/0297-the-librarys-design.md)) and being built: sums and statistics in one pass over a table, files of
-   rows read and written, heaps and other containers with their laws proven, relations asked by rules, the shortest ways of a graph, grammars whose errors a person can read, Prolog with its steps counted. A monoid is now a set, a record of functions with its laws, and a call that gives a wrong one is refused by the law it breaks. Each module enters with a program that needed it.
+   rows read and written, heaps and other containers with their laws proven, relations asked by rules, the shortest ways of a graph, grammars whose errors a person can read, Prolog with its steps counted, texts cut into their parts, dates read, the ring, the matrix and the power said over one module of algebra. A monoid is now a set, a record of functions with its laws, and a call that gives a wrong one is refused by the law it breaks. Each module enters with a program that needed it.
 5. **Beside it**: the platforms' libraries, of which Go's is at 9,307 of 9,439 names, the browser's is done and Windows' has 7,727 functions drafted and 131 by hand; and the
    [book](docs/book/README.md)'s findings as they come.
 

@@ -71,7 +71,7 @@ export fn main() () receive ToMain {
 
     send(w, 'a(3)); send(w, 'b(34))
     loop i = 0 { i >= 30 -> (); else -> { send(w, 'a(i)); again(i + 1) } }
-    receive { 'got(k) -> ignore(io.print_line(int.decimal(k))); 'never -> () }
+    receive { 'got(k) -> io.print_line(int.decimal(k)); 'never -> () }
 }
 `
 	for _, target := range []string{"go", "browser", "windows"} {

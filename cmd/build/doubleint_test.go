@@ -43,7 +43,7 @@ export fn main() {
 export fn main() {
     loop i = 0 {
         i >= 2 -> ()
-        else -> { ignore(io.print_line(decimal(round(Int, round(F64, i * 0.5))))); again(i + 1) }
+        else -> { io.print_line(decimal(round(Int, round(F64, i * 0.5)))); again(i + 1) }
     }
 }
 `

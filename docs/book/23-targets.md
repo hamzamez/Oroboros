@@ -99,12 +99,12 @@ provides go io {
     use io
 …
     use go/fmt
-    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3)
-    pub fn print_line(s ∈ String) (String) { fmt.Println(s); s }
+    // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3). A line said answers nothing (ADR 0297).
+    pub fn print_line(s ∈ String) () { fmt.Println(s); () }
 ```
 
 **`provides go io { … }`** says: on the target `go`, the module `io` has these members. And `print_line` there is an
-ordinary definition: call `fmt.Println`, and be the string. JavaScript's file says the same of `console.log`. The
+ordinary definition: call `fmt.Println`, and answer nothing, `()`. JavaScript's file says the same of `console.log`. The
 text `fmt.Println(…)` is written once, in the file that declares Go's `fmt`:
 
 <!-- part targets/go/fmt.oro -->
@@ -123,7 +123,7 @@ provides js io {
     use io
 …
     pub fn print_int(n ∈ Int) (Int) {
-        ignore(io.print_line(decimal(n)))
+        io.print_line(decimal(n))
         n
     }
 }
@@ -465,10 +465,7 @@ Windows has no `fmt.Println`. What is `io.print_line` there?
 
 <!-- part lib/io/windows.oro -->
 ```oro
-    pub fn print_line(s ∈ String) (String) {
-        ignore(print.print_str(s))
-        s
-    }
+    pub fn print_line(s ∈ String) () { ignore(print.print_str(s)) }
 ```
 
 An ordinary function, written in this language, which calls another module written in this
@@ -1635,7 +1632,7 @@ fn handler(before ∈ String) (slog.Handler) {
     louder = handler(before ++ "!")
     record {
         Enabled : fn(ctx, level) { true },
-        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        Handle : fn(ctx, r) { io.print_line(go.text(Record.Message(r)) ++ before); result.'ok(()) },
         WithAttrs : fn(as) { louder },
         WithGroup : fn(name) { louder }
     }
@@ -1673,7 +1670,7 @@ fn shown(a) { " " ++ go.text(Attr.Key(a)) ++ "=" ++ go.text(Value.String(Attr.Va
 fn handler(before ∈ String) (slog.Handler) {
     record {
         Enabled : fn(ctx, level) { true },
-        Handle : fn(ctx, r) { ignore(io.print_line(go.text(Record.Message(r)) ++ before)); result.'ok(()) },
+        Handle : fn(ctx, r) { io.print_line(go.text(Record.Message(r)) ++ before); result.'ok(()) },
         WithAttrs : fn(as) {
             handler(loop i = 0, t = before { i == len(as) -> t; else -> again(i + 1, t ++ shown(as[i])) })
         },
@@ -1831,8 +1828,8 @@ fn ask(takes ∈ 0..10000) (String) {
 }
 
 export fn main() () {
-    ignore(io.print_line(ask(20)))
-    ignore(io.print_line(ask(900)))
+    io.print_line(ask(20))
+    io.print_line(ask(900))
 }
 ```
 
@@ -2283,11 +2280,11 @@ use result
 
 fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
     case made {
-        result.'err(_) -> ignore(io.print_line("no response"))
+        result.'err(_) -> io.print_line("no response")
         result.'ok(r) -> {
             ignore(io.print_int(Response.status(r)))
-            ignore(io.print_line(Response.statusText(r)))
-            ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
+            io.print_line(Response.statusText(r))
+            io.print_line(if Response.ok(r) { "ok" } else { "not ok" })
         }
     }
 }
@@ -2313,11 +2310,11 @@ use result
 
 fn tell(made ∈ result.Result(browser.Response, js.Error)) () {
     case made {
-        result.'err(_) -> ignore(io.print_line("no response"))
+        result.'err(_) -> io.print_line("no response")
         result.'ok(r) -> {
             ignore(io.print_int(Response.status(r)))
-            ignore(io.print_line(Response.statusText(r)))
-            ignore(io.print_line(if Response.ok(r) { "ok" } else { "not ok" }))
+            io.print_line(Response.statusText(r))
+            io.print_line(if Response.ok(r) { "ok" } else { "not ok" })
         }
     }
 }

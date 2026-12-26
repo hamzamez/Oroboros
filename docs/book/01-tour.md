@@ -859,13 +859,12 @@ Uryyb, Jbeyq
 
 <!-- gen go docs/book/code/tour/rot13.oro -->
 ```go
-func TourMain() string {
+func TourMain() {
     v0 := func(v1h int32) int32 {
         v1 := int(v1h)
 …
-    v43 := (strings.Map(v0, "Hello, World"))
-    fmt.Println(v43)
-    return v43
+    fmt.Println((strings.Map(v0, "Hello, World")))
+    return
 }
 ```
 

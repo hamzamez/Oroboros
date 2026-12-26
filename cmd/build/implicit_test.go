@@ -83,7 +83,7 @@ func TestAKindEndsItself(t *testing.T) {
 	}
 	src.WriteString("export fn main() () {\n    P.begin()\n    n = 5 + (len(os.Args()) - 1) mod 2\n")
 	for i, c := range implicitCases {
-		fmt.Fprintf(&src, "    case%d(n)\n    ignore(io.print_line(int.decimal(P.log()) ++ \" \" ++ int.decimal(P.live())))\n", i)
+		fmt.Fprintf(&src, "    case%d(n)\n    io.print_line(int.decimal(P.log()) ++ \" \" ++ int.decimal(P.live()))\n", i)
 		want.WriteString(c.log + " 0\n")
 	}
 	src.WriteString("}\n")
@@ -190,7 +190,7 @@ export fn main() () {
     a = live()
     s = loop i = 0, s = 0 { i >= 1000 -> s; else -> again(i + 1, (s * 31 + once(i)) mod 1000003) }
     b = live()
-    ignore(io.print_line(int.decimal(s) ++ " " ++ int.decimal(last(5)) ++ (if b - a > 100000 { ", lost" } else { ", kept none" })))
+    io.print_line(int.decimal(s) ++ " " ++ int.decimal(last(5)) ++ (if b - a > 100000 { ", lost" } else { ", kept none" }))
 }
 `
 	run := func(target string) string {

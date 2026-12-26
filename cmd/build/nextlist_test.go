@@ -21,7 +21,7 @@ export fn main() {
                 what = s / 64 % 100
                 k = next(s) / 64 % (n + 1)
                 put = fn(x) { a.push(decimal(x)); b.push(x); c.push(record { x : x * 3, s : "r" ++ decimal(x) }) }
-                if what < 70 { put(s) } else if what < 80 { if n > 0 { x = b.pop(); y = a.pop(); z = c.pop(); ignore(io.print_line(decimal(x) ++ " " ++ y ++ " " ++ z.s)) } else { () } }
+                if what < 70 { put(s) } else if what < 80 { if n > 0 { x = b.pop(); y = a.pop(); z = c.pop(); io.print_line(decimal(x) ++ " " ++ y ++ " " ++ z.s) } else { () } }
                 else if what < 81 { a.cut(k); b.cut(k); c.cut(k) }
                 else if k < n { a.set(k, "at " ++ decimal(i)); b.set(k, i); c.set(k, record { x : i, s : a.at(n - 1 - k) }) } else { () }
                 again(i + 1, next(s))
@@ -30,7 +30,7 @@ export fn main() {
         t = a.table()
         u = b.table()
         v = c.table()
-        loop i = 0 invariant 0 <= i { i >= len(t) || i >= len(u) || i >= len(v) -> (); else -> { ignore(io.print_line(t[i] ++ " " ++ decimal(u[i]) ++ " " ++ decimal(v[i].x) ++ " " ++ v[i].s)); again(i + 1) } }
+        loop i = 0 invariant 0 <= i { i >= len(t) || i >= len(u) || i >= len(v) -> (); else -> { io.print_line(t[i] ++ " " ++ decimal(u[i]) ++ " " ++ decimal(v[i].x) ++ " " ++ v[i].s); again(i + 1) } }
         io.print_line(decimal(len(t)) ++ " " ++ decimal(len(u)) ++ " " ++ decimal(len(v)))
     }) }) })
 }

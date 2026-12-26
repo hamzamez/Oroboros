@@ -75,7 +75,7 @@ func (g *tgen) table(ts []string, deep bool) string {
 }
 
 func say(w string) string {
-	return fmt.Sprintf(`ignore(io.print_line(%s)); ignore(io.print_line("|"))`, w)
+	return fmt.Sprintf(`io.print_line(%s); io.print_line("|")`, w)
 }
 
 func (g *tgen) stmts(ts []string, k int, deep bool) []string {

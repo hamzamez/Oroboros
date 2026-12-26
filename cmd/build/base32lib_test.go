@@ -26,7 +26,7 @@ export fn main() () {
             h = base32.encode_hex(x)
             back = case base32.decode(y) { 'some(b) -> same(b, x); 'none -> false }
             backh = case base32.decode_hex(h) { 'some(b) -> same(b, x); 'none -> false }
-            ignore(io.print_line(text(y) ++ " " ++ text(h) ++ " " ++ (if back && backh { "back" } else { "WRONG" })))
+            io.print_line(text(y) ++ " " ++ text(h) ++ " " ++ (if back && backh { "back" } else { "WRONG" }))
             again(n + 1)
         }
     }

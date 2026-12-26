@@ -103,13 +103,13 @@ func cfloatRun(t *testing.T, target, body string) string {
 
 // A C FUNCTION TAKES AND ANSWERS A FLOAT, C's binary32 (ADR 0291), in each place a prototype has one: an argument, an answer, a struct's field, a place it writes, a function it is given.
 func TestACFunctionTakesAFloat(t *testing.T) {
-	const body = `  ignore(io.print_line(show(held.half(3)) ++ show(held.half(round(F32, 0.1)))))
+	const body = `  io.print_line(show(held.half(3)) ++ show(held.half(round(F32, 0.1))))
   (w, r) = held.split(2.75)
-  ignore(io.print_line(show(w) ++ show(r)))
+  io.print_line(show(w) ++ show(r))
   var x := round(F32, 0.1)
   held.bump(x)
-  ignore(io.print_line(show(x)))
-  ignore(io.print_line(show(held.applied(fn(y) { held.half(y) }, 5))))
+  io.print_line(show(x))
+  io.print_line(show(held.applied(fn(y) { held.half(y) }, 5)))
   io.print_int(0)`
 	const want = "1.5 0.05000000074505806 \n2 0.75 \n0.20000000298023224 \n5.5"
 	for _, target := range []string{"windows", "windows32"} {
@@ -119,7 +119,7 @@ func TestACFunctionTakesAFloat(t *testing.T) {
 	}
 	refused := func(e, why string) {
 		t.Helper()
-		if got := cfloatRun(t, "windows", "  ignore(io.print_line(show("+e+")))\n  io.print_int(0)"); !strings.Contains(got, why) {
+		if got := cfloatRun(t, "windows", "  io.print_line(show("+e+"))\n  io.print_int(0)"); !strings.Contains(got, why) {
 			t.Errorf("%s: want a refusal saying %q, got\n%s", e, why, got)
 		}
 	}
@@ -130,7 +130,7 @@ func TestACFunctionTakesAFloat(t *testing.T) {
 		return
 	}
 	emit.PlantFloatUnowed = true
-	if got := cfloatRun(t, "windows", "  ignore(io.print_line(show(held.half(round(F64, 0.1)))))\n  io.print_int(0)"); strings.HasPrefix(got, "refused") {
+	if got := cfloatRun(t, "windows", "  io.print_line(show(held.half(round(F64, 0.1))))\n  io.print_int(0)"); strings.HasPrefix(got, "refused") {
 		t.Errorf("PlantFloatUnowed: a double given for a float is rounded and nothing says so, and here\n%s", got)
 	}
 	emit.PlantFloatUnowed = false
@@ -144,13 +144,13 @@ func TestACFunctionTakesAFloat(t *testing.T) {
 // A C FUNCTION ANSWERS A STRUCT by its value (ADR 0291): in a register where it is of 1, 2, 4 or 8 bytes, and through a hidden first argument where it is not, on both triples.
 func TestACFunctionAnswersAStruct(t *testing.T) {
 	const body = `  p = held.moved(record { x : 1, y : 2 }, 0.5)
-  ignore(io.print_line(show(p.x) ++ show(p.y)))
+  io.print_line(show(p.x) ++ show(p.y))
   q = held.scaled(record { x : 1, y : 2, z : 3 }, 1.5)
-  ignore(io.print_line(show(q.x) ++ show(q.y) ++ show(q.z)))
+  io.print_line(show(q.x) ++ show(q.y) ++ show(q.z))
   r = held.around(p, 2)
-  ignore(io.print_line(show(r.x) ++ show(r.y) ++ show(r.w) ++ show(r.h)))
+  io.print_line(show(r.x) ++ show(r.y) ++ show(r.w) ++ show(r.h))
   m = held.mixed(record { zoom : 1.25, turns : 41, at : round(F64, 0.1) })
-  ignore(io.print_line(show(m.zoom) ++ show(m.at)))
+  io.print_line(show(m.zoom) ++ show(m.at))
   ignore(io.print_int(m.turns))
   c = held.faded(record { r : 1, g : 2, b : 3, a : 200 }, 0.5)
   io.print_int(c.r * 1000000 + c.g * 10000 + c.b * 1000 + c.a)`
@@ -180,7 +180,7 @@ func TestAPureCallWritesItsCells(t *testing.T) {
 	const body = `  p = held.moved(record { x : 1, y : 2 }, 0.5)
   r = held.around(p, 2)
   (w, _) = held.split(2.75)
-  ignore(io.print_line(show(p.x) ++ show(p.y) ++ show(r.x) ++ show(r.h) ++ show(w)))
+  io.print_line(show(p.x) ++ show(p.y) ++ show(r.x) ++ show(r.h) ++ show(w))
   s = loop i = 0, s = 0 { i < 3 -> { (_, part) = held.split(round(F32, i + 0.25)); again(i + 1, if num.of_double(part) == 'some(0.25) { s + 1 } else { s }) }; else -> s }
   io.print_int(s)`
 	const want = "1.5 1.5 -0.5 4 2 \n3"

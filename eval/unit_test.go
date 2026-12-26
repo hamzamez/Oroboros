@@ -26,6 +26,11 @@ func TestAUnitResultIsAClaim(t *testing.T) {
 	if _, err := compileWith("go", "testdata/unit/value.oro", "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
 		t.Errorf("value.oro: %v; want it refused, %q", err, reason)
 	}
+	// a number no one knows while compiling, by its sort, its line and what to write (the book's finding 389)
+	_, err = compileWith("go", "testdata/unit/ends.oro", "", "gen", false, nil)
+	if want := "line 7: the value it ends in is Int, but () is required here: `ignore(…)`"; err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("ends.oro: %v; want %q", err, want)
+	}
 	eval.PlantUnitClaimUnread = true
 	_, err = compileWith("go", "testdata/unit/value.oro", "", "gen", false, nil)
 	eval.PlantUnitClaimUnread = false

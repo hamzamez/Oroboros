@@ -311,7 +311,7 @@ fn doubler(to ∈ Address(0..2^201)) () receive Ask {
 export fn main() () receive 0..2^201 {
     d = start(doubler(self))
     send(d, 'double(2^199 + 1))
-    receive { x -> ignore(io.print_line(int.decimal(x))) }
+    receive { x -> io.print_line(int.decimal(x)) }
     send(d, 'stop)
 }
 ```
@@ -345,7 +345,7 @@ use int
 
 set Mail = 'letter(0..99) ∪ 'urgent(0..99) ∪ 'go
 
-fn say(what ∈ String, n ∈ 0..99) () { ignore(io.print_line(what ++ " " ++ int.decimal(n))) }
+fn say(what ∈ String, n ∈ 0..99) () { io.print_line(what ++ " " ++ int.decimal(n)) }
 
 export fn main() () receive Mail {
     send(self, 'letter(1))
@@ -392,13 +392,13 @@ fn player(name ∈ String) () receive Ball {
     loop {
         receive {
             'hit(left, from) ->
-                if left == 0 { ignore(io.print_line(name ++ " misses")); send(from, 'won) }
+                if left == 0 { io.print_line(name ++ " misses"); send(from, 'won) }
                 else {
-                    ignore(io.print_line(name ++ " hits, " ++ int.decimal(left) ++ " to go"))
+                    io.print_line(name ++ " hits, " ++ int.decimal(left) ++ " to go")
                     send(from, 'hit(left - 1, self))
                     again()
                 }
-            'won -> ignore(io.print_line(name ++ " has won"))
+            'won -> io.print_line(name ++ " has won")
         }
     }
 }
@@ -489,7 +489,7 @@ export fn main() () receive Int {
     receive { n -> ignore(io.print_int(n)) }
     send(w, 'divide(0))
     send(w, 'divide(5))
-    ignore(io.print_line("main goes on"))
+    io.print_line("main goes on")
 }
 ```
 
@@ -536,8 +536,8 @@ fn report(w ∈ Address(Job)) () receive ToMain {
     loop {
         receive {
             'is(n)            -> { ignore(io.print_int(n)); again() }
-            'ended('crashed)  -> ignore(io.print_line("the worker crashed"))
-            'ended('finished) -> ignore(io.print_line("the worker finished"))
+            'ended('crashed)  -> io.print_line("the worker crashed")
+            'ended('finished) -> io.print_line("the worker finished")
         }
     }
 }
@@ -651,9 +651,9 @@ export fn main() () receive ToScreen {
     ignore(start(supervise.keep(3, fn() { worker(j, self) })))
     loop {
         receive {
-            'begun  -> { ignore(io.print_line("a worker begins")); again() }
-            'did(n) -> { ignore(io.print_line("job " ++ int.decimal(n) ++ " is done")); again() }
-            'all    -> ignore(io.print_line("no job is left"))
+            'begun  -> { io.print_line("a worker begins"); again() }
+            'did(n) -> { io.print_line("job " ++ int.decimal(n) ++ " is done"); again() }
+            'all    -> io.print_line("no job is left")
         }
     }
 }
@@ -747,7 +747,7 @@ use time
 
 export fn main() () receive () {
     time.after(50, self, ())
-    receive { () -> ignore(io.print_line("up")) }
+    receive { () -> io.print_line("up") }
 }
 ```
 
@@ -768,7 +768,7 @@ export fn main() () receive String {
     send(self, "first")
     loop n = 0 {
         n >= 3 -> ()
-        else -> { receive { s -> ignore(io.print_line(s)) }; again(n + 1) }
+        else -> { receive { s -> io.print_line(s) }; again(n + 1) }
     }
 }
 ```
@@ -823,7 +823,7 @@ export fn main() () receive String {
     send(self, "third", 300)
     loop n = 0 {
         n >= 3 -> ()
-        else -> { receive { s -> ignore(io.print_line(s)) }; again(n + 1) }
+        else -> { receive { s -> io.print_line(s) }; again(n + 1) }
     }
 }
 ```
@@ -861,10 +861,10 @@ fn metronome(beats ∈ 0..1000, screen ∈ Address(String)) () receive Beat {
 
 export fn main() () receive String {
     ignore(start(metronome(3, self)))
-    loop n = 0 { n >= 4 -> (); else -> { receive { line -> ignore(io.print_line(line)) }; again(n + 1) } }
+    loop n = 0 { n >= 4 -> (); else -> { receive { line -> io.print_line(line) }; again(n + 1) } }
     m = start(metronome(1000, self))
     send(m, 'stop, 500)
-    loop n = 0 { n >= 3 -> (); else -> { receive { line -> ignore(io.print_line(line)) }; again(n + 1) } }
+    loop n = 0 { n >= 3 -> (); else -> { receive { line -> io.print_line(line) }; again(n + 1) } }
 }
 ```
 
@@ -936,7 +936,7 @@ export fn main() () receive String {
     ignore(start(asks("c", 100, 600, self)))
     loop n = 0 {
         n >= 3 -> ()
-        else -> { receive { line -> ignore(io.print_line(line)) }; again(n + 1) }
+        else -> { receive { line -> io.print_line(line) }; again(n + 1) }
     }
 }
 ```
@@ -1023,7 +1023,7 @@ export fn main() () receive Wake {
     t = time.now()
     send(self, 'up, 50)
     receive { 'up -> (); 'stop -> () }
-    ignore(io.print_line(if since(t) >= 50 { "at least 50" } else { "less than 50" }))
+    io.print_line(if since(t) >= 50 { "at least 50" } else { "less than 50" })
 }
 ```
 
@@ -1112,7 +1112,7 @@ export fn main() () receive Msg {
     loop {
         receive {
             'rang(n) -> { ignore(io.print_int(n)); again() }
-            'closed  -> ignore(io.print_line("closed"))
+            'closed  -> io.print_line("closed")
         }
     }
 }
@@ -1184,8 +1184,8 @@ set Msg = 'rang ∪ 'closed
 export fn main() () receive Msg {
     me = self
     ignore(time.AfterFunc(20000000, fn() { send(me, 'rang) }))
-    receive { 'rang -> ignore(io.print_line("rang")) }
-    receive { 'closed -> ignore(io.print_line("closed")) }
+    receive { 'rang -> io.print_line("rang") }
+    receive { 'closed -> io.print_line("closed") }
 }
 ```
 
@@ -1488,7 +1488,7 @@ export fn main() () receive ToMain {
     receive { 'at(n) -> ignore(io.print_int(n)) }
     send(w, 'walk(3))
     send(w, 'stop)
-    receive { 'ended(_) -> ignore(io.print_line("stopped on its way")) }
+    receive { 'ended(_) -> io.print_line("stopped on its way") }
 }
 ```
 
@@ -1660,10 +1660,10 @@ export fn main() () receive ToMain {
     ignore(start(screen(2, r, self)))
     b = receive { 'at(_, m) -> m }
     send(a, 'typed("hello"))
-    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }; again(i + 1) } }
+    loop i = 0 { i == 2 -> (); else -> { receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }; again(i + 1) } }
     send(a, 'quit)
     send(b, 'typed("anyone?"))
-    receive { 'saw(k, text) -> ignore(io.print_line(int.decimal(k) ++ " " ++ text)) }
+    receive { 'saw(k, text) -> io.print_line(int.decimal(k) ++ " " ++ text) }
 }
 ```
 

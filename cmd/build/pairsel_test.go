@@ -212,7 +212,7 @@ func TestAPairIsRenderedByItsDigits(t *testing.T) {
 	planted.Beside(t)
 	const src = "use io\n\nfn shown(n ∈ 0..1) (String) {\n    x = 2^63 - n\n    y = (x << 2) mod 2^64\n" +
 		"    decimal(y) ++ \" \" ++ decimal(y >> 40) ++ \" \" ++ decimal((x * 3) mod 2^64)\n}\n\nexport fn main() {\n    t = array { 0, 1 }\n" +
-		"    loop i = 0 {\n        i < 2 -> { ignore(io.print_line(shown(t[i]))); again(i + 1) }\n        else -> ()\n    }\n}\n"
+		"    loop i = 0 {\n        i < 2 -> { io.print_line(shown(t[i])); again(i + 1) }\n        else -> ()\n    }\n}\n"
 	const want = "0 0 9223372036854775808 18446744073709551612 16777215 9223372036854775805"
 	for _, tg := range []string{"js", "go", "windows"} {
 		if got, err := runOn(t, src, tg); err != nil || got != want {
@@ -236,7 +236,7 @@ func TestAnOperationThePairHasNotIsTheIntegers(t *testing.T) {
 	planted.Beside(t)
 	const src = "use io\n\nfn shown(n ∈ 0..7) (String) {\n    x = 2^63 - n\n    y = (x << 2) mod 2^64\n" +
 		"    decimal(y % 1000) ++ \" \" ++ decimal(y / 10^16) ++ \" \" ++ decimal(y mod 7) ++ \" \" ++ decimal((y % 10) + (y / 10) % 10)\n}\n\nexport fn main() {\n    t = array { 0, 1, 7 }\n" +
-		"    loop i = 0 {\n        i < 3 -> { ignore(io.print_line(shown(t[i]))); again(i + 1) }\n        else -> ()\n    }\n}\n"
+		"    loop i = 0 {\n        i < 3 -> { io.print_line(shown(t[i])); again(i + 1) }\n        else -> ()\n    }\n}\n"
 	const want = "0 0 0 0 612 1844 5 3 588 1844 2 16"
 	for _, tg := range []string{"js", "go", "windows"} {
 		if got, err := runOn(t, src, tg); err != nil || got != want {

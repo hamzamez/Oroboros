@@ -191,7 +191,7 @@ fn save_with(flags ∈ 0..2^32-1, file ∈ Array(0..255)) (Option(Array(0..255))
     if r ` + answer + ` 0 { 'some(o.lpstrFile) } else { 'none }
 }
 fn need(p ∈ Array(0..255)) (Int) where ∃ i ∈ 0..len(p) - 1 : p[i] == 0 { if len(p) > 0 { p[0] } else { 0 } }
-fn answered(path ∈ Array(0..255)) (Int) where len(path) == 260 { case save_with(1, path) { 'some(p) -> need(p); 'none -> 0 } }
+fn answered(path ∈ Array(0..255)) (Int) where len(path) == 260 { (case save_with(1, path) { 'some(p) -> need(p); 'none -> 0 }) + (case save_with(2, path) { 'some(p) -> need(p); 'none -> 0 }) }
 export fn main(a ∈ Array(0..255), c ∈ Array(0..255)) (Int) where len(a) == 260 && len(c) == 260 { answered(a) + answered(c) }
 `}
 	}

@@ -63,7 +63,7 @@ export fn main() () receive Heard {
                     }
                 }
             }
-            ignore(io.print_line(decimal(k + 1 - FIRST) ++ ": " ++ said))
+            io.print_line(decimal(k + 1 - FIRST) ++ ": " ++ said)
             again(k + 1)
         }
     }
@@ -357,7 +357,7 @@ func TestAPageOfTheWebIsOneOnEveryHost(t *testing.T) {
 	for _, f := range []struct{ target, file, asks, is, was string }{ // each asked of the page it is wrong of
 		{"windows", "web/windows.oro", "/cut", "if n < promised(request) { 5 } else { 0 }", "0"},                                                                        // Windows' silence of a body cut short
 		{"windows", "web/windows.oro", "/hop/20", "four(20)", "four(10)"},                                                                                               // its own number of redirects
-		{"windows", "web/windows.oro", "/drop", "if left(over, ms) < 1 { again(3) } else if ok == 0", "if ok == 0"},                                                     // the time asked of each read alone
+		{"windows", "web/windows.oro", "/drop", "n = over - time.now();", "n = ms;"},                                                                                    // the time asked of each read alone
 		{"windows", "web/windows.oro", "/cookie", "winhttp.WINHTTP_DISABLE_COOKIES + winhttp.WINHTTP_DISABLE_AUTHENTICATION", "winhttp.WINHTTP_DISABLE_AUTHENTICATION"}, // its cookies
 		{"go", "web/go.oro", "/hop/20", "len(via) > 20", "len(via) >= 10"},                                                                                              // Go's own number of redirects
 		{"go", "web/go.oro", "4999|/size/5000", "most + 1", "most"},                                                                                                     // a page cut to what was asked for

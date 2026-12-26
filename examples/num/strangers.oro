@@ -30,7 +30,7 @@ export fn main() {
                     again(i + 1, if own { found } else { found + 1 }, s)
                 }
             }
-            ignore(io.print_line(decimal(n) ++ ": " ++ num.decimal(found ÷ TRIES, 4) ++ " of the shuffles, " ++ decimal(none_own(n)) ++ " of " ++ decimal(factorial(n)) ++ " orders"))
+            io.print_line(decimal(n) ++ ": " ++ num.decimal(found ÷ TRIES, 4) ++ " of the shuffles, " ++ decimal(none_own(n)) ++ " of " ++ decimal(factorial(n)) ++ " orders")
             again(n + 1, s)
         }
     })

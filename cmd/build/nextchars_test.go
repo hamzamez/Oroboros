@@ -15,10 +15,10 @@ fn one(b) (String) { if b { "y" } else { "n" } }
 export fn main() {
     loop i = 0, c = OFF {
         i >= 301 -> ()
-        else -> { ignore(io.print_line(decimal(i) ++ " " ++ one(chars.digit(c)) ++ one(chars.small(c)) ++ one(chars.capital(c)) ++ one(chars.letter(c)) ++ one(chars.blank(c)) ++ " " ++
-                decimal(chars.lower(c)) ++ " " ++ decimal(chars.upper(c)) ++ " " ++ decimal(chars.value(c)))); again(i + 1, c + 1) }
+        else -> { io.print_line(decimal(i) ++ " " ++ one(chars.digit(c)) ++ one(chars.small(c)) ++ one(chars.capital(c)) ++ one(chars.letter(c)) ++ one(chars.blank(c)) ++ " " ++
+                decimal(chars.lower(c)) ++ " " ++ decimal(chars.upper(c)) ++ " " ++ decimal(chars.value(c))); again(i + 1, c + 1) }
     }
-    loop v = 0, s = "" { v > 35 -> ignore(io.print_line(s)); else -> again(v + 1, s ++ string_of(chars.digit_of(v))) }
+    loop v = 0, s = "" { v > 35 -> io.print_line(s); else -> again(v + 1, s ++ string_of(chars.digit_of(v))) }
 }
 `
 
@@ -61,7 +61,7 @@ func TestAUnitIsAParametersSet(t *testing.T) {
 	src := func(body, arg string) string {
 		return "use next/units\nuse num\nuse io\nuse time\nset Cents = set { m ÷ 100 : m ∈ 0..100000 }\nset Speed(S) = units.Of(S, 1, 0, -1)\n" +
 			"fn walked(v ∈ Speed(0..10), t ∈ units.Seconds(Cents)) (units.Metres(set { m ÷ 100 : m ∈ 0..1000000 })) { " + body + " }\n" +
-			"export fn main() { n = if time.unix() < 0 { 4 } else { 3 }; ignore(io.print_line(num.decimal(walked(units.of(n, 1, 0, -1), " + arg + ").v, 2))) }\n"
+			"export fn main() { n = if time.unix() < 0 { 4 } else { 3 }; io.print_line(num.decimal(walked(units.of(n, 1, 0, -1), " + arg + ").v, 2)) }\n"
 	}
 	good, seconds := "units.times(v, t)", "units.seconds(5 ÷ 2)"
 	answersOn(t, src(good, seconds), "7.50", "go", "windows", "browser")

@@ -13,7 +13,7 @@ fn digits(count ∈ 1..100000) () {
             if 4 * q + r - t < e {
                 more = line ++ decimal(d)
                 full = (n + 1) % 50 == 0 || n + 1 == count
-                if full { ignore(io.print_line(more)) } else { () }
+                if full { io.print_line(more) } else { () }
                 again(10 * q, 10 * (r - e), t, k, n + 1, if full { "" } else { more })
             } else {
                 l = 2 * k + 1

@@ -30,9 +30,9 @@ export fn main() () {
             x = alloc(array { f[i] : i ∈ 0..n - 1 })
             y = hex.encode_by(x, fn(d) { hex.capital(d) })
             z = back(x, record { to : fn(d) { hex.letter(d) }, from : fn(l) { hex.digit(l) % 16 } })
-            ignore(io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\""))
+            io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\"")
             again(n + 1)
         }
     }
-    ignore(io.print_line(case hex.decode(utf8_encode("CaFe0")) { 'some(b) -> decimal(len(b)); 'none -> "no encoding" }))
+    io.print_line(case hex.decode(utf8_encode("CaFe0")) { 'some(b) -> decimal(len(b)); 'none -> "no encoding" })
 }

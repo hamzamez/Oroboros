@@ -1830,7 +1830,7 @@ use double
 use io
 use num
 
-fn show(x ∈ num.F32) () { ignore(io.print_line(double.decimal(x))) }
+fn show(x ∈ num.F32) () { io.print_line(double.decimal(x)) }
 
 export fn main() {
     show(16777217)
@@ -1851,7 +1851,7 @@ use double
 use io
 use num
 
-fn show(x ∈ num.F32) () { ignore(io.print_line(double.decimal(x))) }
+fn show(x ∈ num.F32) () { io.print_line(double.decimal(x)) }
 
 export fn main() {
     third = round(num.F32, 1 ÷ 3)

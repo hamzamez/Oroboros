@@ -23,7 +23,7 @@ fn all(n ∈ 1..2) (String) {
     v = case m[n] { 'some(x) -> x; 'none -> 0 }
     concat(int.decimal(n), "x") ++ " " ++ int.decimal(insert(array { n, 2 }, 40) + build(n) + table(n) + let(n) + v) ++ " "
 }
-export fn main() () { ignore(io.print_line(all(1) ++ all(2))) }
+export fn main() () { io.print_line(all(1) ++ all(2)) }
 `
 	for _, target := range []string{"go", "browser", "windows"} {
 		if got, err := runOnMayFail(t, src, target); err != nil || got != "1-x 61 2-x 71" {

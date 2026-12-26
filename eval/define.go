@@ -196,6 +196,7 @@ func (p *Program) decideClaim(name string) status {
 	p.claimed[name] = each
 	defer p.arrows(name)()
 	defer p.led.apart()()
+	defer p.proves(name)()
 	if p.takesFunction(name) && !PlantBodyProvenEachCall {
 		whole := p.theorem(name, p.reads(name), func() bool { return p.proveWhole(name) })
 		if whole {

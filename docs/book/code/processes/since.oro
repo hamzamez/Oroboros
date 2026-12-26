@@ -12,5 +12,5 @@ export fn main() () receive Wake {
     t = time.now()
     send(self, 'up, 50)
     receive { 'up -> (); 'stop -> () }
-    ignore(io.print_line(if since(t) >= 50 { "at least 50" } else { "less than 50" }))
+    io.print_line(if since(t) >= 50 { "at least 50" } else { "less than 50" })
 }

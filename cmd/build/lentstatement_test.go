@@ -38,7 +38,7 @@ export fn main() {
     a = live()
     s = rounds(n, 1000)
     b = live()
-    ignore(io.print_line(int.decimal(w) ++ " " ++ int.decimal(s) ++ (if b - a > 50000 { ", lost" } else { ", kept none" })))
+    io.print_line(int.decimal(w) ++ " " ++ int.decimal(s) ++ (if b - a > 50000 { ", lost" } else { ", kept none" }))
 }
 `
 	sum := func(m int) (s int) {

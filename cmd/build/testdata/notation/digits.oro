@@ -24,6 +24,6 @@ pub notation counts(w ∈ String) (Array(Int)) {
 
 // a notation that prints: no run while compiling makes an effect
 pub notation shout(w ∈ String) (Int) {
-    ignore(io.print_line(w))
+    io.print_line(w)
     1
 }

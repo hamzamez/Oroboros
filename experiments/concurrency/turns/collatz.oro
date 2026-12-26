@@ -13,5 +13,5 @@ fn steps(k ∈ 0..999999) (0..200) {
 export fn main() () {
     t = alloc(array { steps(k) : k ∈ 0..999999 })
     best = loop i = 0, b = 0 { i >= len(t) -> b; else -> again(i + 1, if t[i] > t[b] { i } else { b }) }
-    ignore(io.print_line(int.decimal(best + 1) ++ " takes " ++ int.decimal(t[best])))
+    io.print_line(int.decimal(best + 1) ++ " takes " ++ int.decimal(t[best]))
 }

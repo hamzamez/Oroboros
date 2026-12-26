@@ -2,6 +2,7 @@ package eval
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/ir"
@@ -17,10 +18,24 @@ const sharedAt = 2
 // asksFrom is it for this attempt. A PROOF AMONG ITS CALLER'S FACTS MAY BE LOST IN THEM, there being a most that is asked: `reach.traced`, called once by a program that made its own graph, was refused, and called twice, proven by itself, it passed.
 // So before a program is refused each of its definitions is asked by itself (compile.go). PlantOnceCalledUnasked.
 func (p *Program) asksFrom() int {
+	if p.proving != "" && !PlantProofByItsProgram {
+		return sharedAt
+	}
 	if p.alone {
 		return 1
 	}
 	return sharedAt
+}
+
+// PlantProofByItsProgram proves a definition by how often the program that is compiled calls those it calls, as before (TestAProofIsOfItsTextAlone).
+var PlantProofByItsProgram bool
+
+// proves is what a definition's proof is made in: OF ITS TEXT ALONE, since its verdict is kept for every program that has the text. How often a definition is called was counted from the program's entries, so one that asked a road twice, by itself,
+// was refused after 488 s, and after another program had stored the road's proof it was accepted in 1.6 s (libowed-2026-12-26).
+func (p *Program) proves(name string) (end func()) {
+	was := p.proving
+	p.proving = name
+	return func() { p.proving = was }
 }
 
 // PlantOnceCalledUnasked refuses at the first attempt (TestADefinitionCalledOnceStandsAlone).
@@ -60,10 +75,18 @@ func (p *Program) shared(name string) bool {
 	return p.stands(name)
 }
 
-// paths is how many call paths come to a definition from the program's entries, by its text.
+// paths is how many call paths come to a definition from the program's entries, or from the definition that is being proven, by its text.
 func (p *Program) paths(name string) int {
-	if p.pathsOf == nil {
-		p.pathsOf = map[string]int{}
+	from := p.proving
+	if PlantProofByItsProgram {
+		from = ""
+	}
+	if p.pathsOf[from] == nil {
+		if p.pathsOf == nil {
+			p.pathsOf = map[string]map[string]int{}
+		}
+		paths := map[string]int{}
+		p.pathsOf[from] = paths
 		in := map[string]map[string]int{} // of each definition, how often each other names it
 		for d, t := range p.Defs {
 			var walk func(t *core.Term)
@@ -85,27 +108,25 @@ func (p *Program) paths(name string) int {
 		}
 		var of func(n string) int
 		of = func(n string) int {
-			if c, ok := p.pathsOf[n]; ok {
+			if c, ok := paths[n]; ok {
 				return c
 			}
-			p.pathsOf[n] = 0
+			paths[n] = 0
 			c := 0
-			for _, q := range p.Exports {
-				if q == n {
-					c = 1
-				}
+			if from == n || from == "" && slices.Contains(p.Exports, n) {
+				c = 1
 			}
 			for d, k := range in[n] {
 				c = min(c+k*of(d), 1<<20)
 			}
-			p.pathsOf[n] = c
+			paths[n] = c
 			return c
 		}
 		for n := range p.Defs {
 			of(n)
 		}
 	}
-	return p.pathsOf[name]
+	return p.pathsOf[from][name]
 }
 
 // saysOfEach is whether a definition states what a run would ask of element after element: an invariant of a loop, or a promise. A NOTATION'S APPLICATION IS RUN, and a claim of a run is decided by its numbers, so a proof

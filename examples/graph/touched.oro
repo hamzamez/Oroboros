@@ -38,10 +38,10 @@ export fn main() {
     (from, to) = needs()
     changed = 1000
     (count, order, place, via, back) = reach.traced(from, to, FILES, changed)
-    ignore(io.print_line(decimal(len(from)) ++ " needs among " ++ decimal(FILES) ++ " files"))
-    ignore(io.print_line("file " ++ decimal(changed) ++ " changed: " ++ decimal(count) ++ " are built again"))
+    io.print_line(decimal(len(from)) ++ " needs among " ++ decimal(FILES) ++ " files")
+    io.print_line("file " ++ decimal(changed) ++ " changed: " ++ decimal(count) ++ " are built again")
     last = order[count - 1]
     w = reach.way(from, to, order, via, back, place[last])
-    ignore(io.print_line("one of the farthest is " ++ decimal(last) ++ ", " ++ decimal(len(w)) ++ " needs away:"))
+    io.print_line("one of the farthest is " ++ decimal(last) ++ ", " ++ decimal(len(w)) ++ " needs away:")
     io.print_line(loop i = 0, s = decimal(changed) invariant 0 <= i { i >= len(w) -> s; else -> again(i + 1, s ++ " " ++ decimal(to[w[i]])) })
 }

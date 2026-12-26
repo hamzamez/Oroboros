@@ -26,8 +26,8 @@ fn g(src ∈ Array(0..127), alt ∈ Array(0..127), n ∈ 1..9) (Int) where len(s
         if u[0] == u[1] { 1 } else { 2 }
     }
     fresh = ascii(src, 30, 6)
-    ignore(io.print_line(t[0]))
-    ignore(io.print_line(t[3]))
+    io.print_line(t[0])
+    io.print_line(t[3])
     if t[1] == fresh { r } else { r + 10 }
 }
 export fn main() () { s = alloc(array { 65 + k % 20 : k ∈ 0..63 }); z = alloc(array { 97 + k % 23 : k ∈ 0..63 }); x = loop j = 0, a = 0 { j >= 20 -> a; else -> again(j + 1, (a * 3 + g(s, z, j % 9 + 1)) % 1000007) }; ignore(io.print_int(x)) }
@@ -58,9 +58,9 @@ fn g(src ∈ Array(0..127), n ∈ 1..9) () where len(src) >= 64 {
         pick(u, n)
     }
     b = ascii(src, 30, 5)
-    ignore(io.print_line(a))
-    ignore(io.print_line(r))
-    ignore(io.print_line(b))
+    io.print_line(a)
+    io.print_line(r)
+    io.print_line(b)
 }
 export fn main() () { s = alloc(array { 65 + k % 20 : k ∈ 0..63 }); g(s, 3); g(s, 7) }
 `

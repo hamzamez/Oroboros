@@ -394,6 +394,32 @@ func TestAResultsNameIsItsOwn(t *testing.T) {
 }
 
 // AN `ensure` OF SEVERAL CONJUNCTS SAYS THE ONE THAT FAILS, as a call's `where` does, and that it is false where its negation is proven; the results' own sets are in it, in the order they are written.
+// A REFUSAL NAMES THE PART THAT FAILS where another of the condition's parts says nothing at the call: one true there, and a function's set at a λ, which the logic holds nothing of. `heap.push` with a number too large said three lines (libowed-2026-12-26).
+func TestARefusalNamesThePartThatFails(t *testing.T) {
+	planted.Beside(t)
+	at := func(where, call string) string {
+		return "fn at(n ∈ 1..9, x ∈ Int, f ∈ fn(i ∈ 0..n - 1) (Int)) (Int) where " + where + " { f(0) + x }\nexport fn g(i ∈ 0..200) (Int) { " + call + " }\n"
+	}
+	one := at("n < 8 && x < 100", "at(3, i, fn(k) { k })")
+	for _, c := range []struct{ src, says, not string }{
+		{one, "at requires i < 100, which does not follow here", "3 < 8"},
+		{at("n < 8 && x >= 0 && x < 100 && x != 50", "at(3, i, fn(k) { k })"), "at requires i < 100, which does not follow here", "i >= 0"},
+		{at("n < 8 && x < 300 && x != 50", "at(3, i, fn(k) { k })"), "at requires i != 50, which does not follow here", "300"},
+	} {
+		if _, err := onGo(t, c.src); err == nil || !strings.Contains(err.Error(), c.says) || strings.Contains(err.Error(), c.not) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantPartsByCount = true
+	defer func() { eval.PlantPartsByCount = false }()
+	if _, err := onGo(t, one); err == nil || !strings.Contains(err.Error(), "3 < 8 && i < 100") {
+		t.Errorf("by their count, as before: %v; the test sees nothing", err)
+	}
+}
+
 func TestAnEnsureSaysTheConjunctThatFails(t *testing.T) {
 	planted.Beside(t)
 	of := func(results, ensure, answer string) string {

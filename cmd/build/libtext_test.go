@@ -6,6 +6,9 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/big"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -43,8 +46,8 @@ fn piece(k ∈ 0..15) (String) { case k { 10 -> "-"; 11 -> "."; 12 -> "+"; 13 ->
 fn said(o) (String) { case o { 'some(n) -> decimal(n); 'none -> "none" } }
 fn told(s ∈ String) {
     b = utf8_encode(s)
-    ignore(io.print_line(s ++ "|" ++ said(int.read(s, 0..65535)) ++ "|" ++ said(int.read(s, -9007199254740991..9007199254740990)) ++ "|" ++ said(int.read(s, -20..-3)) ++ "|" ++ said(num.scaled(s, 2, -99999..123456)) ++
-        "|" ++ (if len(b) > 1 { said(int.read_in(b, 1, int.digits_end(b, 1), 0..999)) } else { "" })))
+    io.print_line(s ++ "|" ++ said(int.read(s, 0..65535)) ++ "|" ++ said(int.read(s, -9007199254740991..9007199254740990)) ++ "|" ++ said(int.read(s, -20..-3)) ++ "|" ++ said(num.scaled(s, 2, -99999..123456)) ++
+        "|" ++ (if len(b) > 1 { said(int.read_in(b, 1, int.digits_end(b, 1), 0..999)) } else { "" }))
 }
 export fn main() {
     told("")
@@ -155,7 +158,7 @@ fn two(b ∈ Array(0..255)) (r ∈ Int) where len(b) == 2 && b[0] == 52 && b[1] 
     assert int.said(b, 0, 1) == 4
     case int.read_in(b, 0, 2, 0..99) { 'some(n) -> n; 'none -> -1 }
 }
-export fn main() { ignore(io.print_line(decimal(half(decimal(time.now() mod 2 + 84))) ++ " " ++ decimal(two(array { 52, 50 })))) }
+export fn main() { io.print_line(decimal(half(decimal(time.now() mod 2 + 84))) ++ " " ++ decimal(two(array { 52, 50 }))) }
 `
 	for _, target := range codecTargets() {
 		if got, err := runOnMayFail(t, src, target); err != nil || got != "42 42" {
@@ -185,7 +188,7 @@ export fn main() {
             u = if i % 3 == 0 { p ++ t } else if i % 3 == 1 { t ++ p } else { t }
             w = utf8_encode(u)
             (lo, hi) = texts.inner(w)
-            ignore(io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.small(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u))))
+            io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.small(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u)))
             again(i + 1, next(c))
         }
     }
@@ -257,12 +260,12 @@ fn name(z) (String) { k = z / 64 % 900; if k % 7 == 0 { decimal(k) ++ "é" } els
 export fn main() {
     names.with(fn(ns) {
         loop i = 0, z = SEED, line = "" invariant 0 <= i && ns.ok() {
-            i >= 2500 -> ignore(io.print_line(line))
+            i >= 2500 -> io.print_line(line)
             i % 5 == 4 -> { s = name(z); again(i + 1, next(z), line ++ (case ns.known(s) { 'some(k) -> if ns.name(k) == s { decimal(k) } else { "another's" }; 'none -> "-" }) ++ " ") }
             else -> { s = name(z); k = ns.number(s); again(i + 1, next(z), line ++ (if ns.name(k) == s { decimal(k) } else { "another's" }) ++ " ") }
         }
         t = ns.all()
-        loop i = 0, line = decimal(ns.size()) { i >= len(t) -> ignore(io.print_line(line)); else -> again(i + 1, line ++ " " ++ t[i]) }
+        loop i = 0, line = decimal(ns.size()) { i >= len(t) -> io.print_line(line); else -> again(i + 1, line ++ " " ++ t[i]) }
     })
 }
 `
@@ -306,7 +309,7 @@ func TestANamesNumberIsWhenItCame(t *testing.T) {
 		[2]string{"t := array { if i < n { t[i] } else { \"\" }", "t := array { if i < n - 1 { t[i] } else { \"\" }"},
 		[2]string{"i < n && h[i] == a && t[i] == s", "i < n && h[i] == a"},
 		[2]string{"        n := n + 1\n        n - 1", "        n := n + 1\n        n - 2"})
-	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { names.with(fn(ns) { ignore(ns.number(\"a\")); ignore(io.print_line(ns.name(len(os.Args())))) }) }\n", nil, "requires k < n")
+	refusedWith(t, "a number no name has", "use next/names\nuse io\nuse os\nexport fn main() { names.with(fn(ns) { ignore(ns.number(\"a\")); io.print_line(ns.name(len(os.Args()))) }) }\n", nil, "requires k < n")
 }
 
 // A MOMENT READ IS THE ONE WRITTEN, and a text that is no date, or a day there is not, is none, as Go's time.Parse has it: random moments, days that nearly are, and one letter changed.
@@ -324,7 +327,7 @@ export fn main() {
             j = d / 1024 % 76
             w = utf8_encode(t)
             u = if j < len(w) && w[j] < 128 { ascii(array { if k == j { array { 45, 32, 58, 47, 65, 48 }[d / 64 % 6] } else { w[k] % 128 } : k ∈ 0..len(w) - 1 }, 0, len(w)) } else { t }
-            ignore(io.print_line(u ++ "|" ++ (case calendar.read(u) { 'some(m) -> calendar.text(m) ++ " " ++ decimal(m.weekday) ++ " " ++ decimal(calendar.moment(m)); 'none -> "none" })))
+            io.print_line(u ++ "|" ++ (case calendar.read(u) { 'some(m) -> calendar.text(m) ++ " " ++ decimal(m.weekday) ++ " " ++ decimal(calendar.moment(m)); 'none -> "none" }))
             again(i + 1, next(d))
         }
     }
@@ -365,7 +368,8 @@ func TestADateIsReadAsGoReadsIt(t *testing.T) {
 			layout = time.DateTime
 		}
 		said := "none"
-		if m, err := time.Parse(layout, string(w)); err == nil && m.Year() >= 1601 {
+		// Go reads an hour of one figure, and more spaces than one, so that what it read is asked to be what is written
+		if m, err := time.Parse(layout, string(w)); err == nil && m.Year() >= 1601 && m.Format(layout) == string(w) {
 			days++
 			said = fmt.Sprintf("%s %d %d", m.Format(time.DateTime), (int(m.Weekday())+6)%7+1, m.UnixMilli())
 		} else {
@@ -398,7 +402,7 @@ export fn main() {
             var b := array { 0 : _ ∈ 0..n - 1 }
             z = loop i = 0, z = s invariant 0 <= i { i >= n -> z; else -> { b[i] := z / 64 % 256; again(i + 1, next(z)) } }
             x = alloc(b)
-            ignore(io.print_line(hex.text(x) ++ " " ++ base64.text(x) ++ " " ++ base64.text_url(x) ++ " " ++ base32.text(x) ++ " " ++ base32.text_hex(x)))
+            io.print_line(hex.text(x) ++ " " ++ base64.text(x) ++ " " ++ base64.text_url(x) ++ " " ++ base32.text(x) ++ " " ++ base32.text_hex(x))
             again(n + 1, z)
         }
     }
@@ -423,18 +427,21 @@ func TestBytesAsATextAreGosLetters(t *testing.T) {
 	seen(t, src, want.String(), "../base32.oro", [2]string{"XYZ234567\")", "XYZ123456\")"})
 }
 
-// THE BEST ROAD IS THE BEST, AND A ROAD: on random maps, where some places are not come to, what `best` says a way is worth is Floyd's, by lengths and by what a way bears, and the roads it answers go from the one place
-// to the other, each from where the one before came to, and are worth it one after another.
-const roadProgram = `use next/road
-use io
-` + drawing + `
-fn told(tail, head, n, a, b, w) (String) {
+// what one is told of the way from a to b: what it is worth, where its roads go from the one to the other and are worth it
+const roadTold = `fn told(tail, head, n, a, b, w) (String) {
     (d, way) = road.best(tail, head, n, a, b, w)
     (at, worth) = loop i = 0, at = a, x = w.start invariant 0 <= i { i >= len(way) -> (at, x); else -> { e = way[i]; if tail[e] != at { (-1, x) } else { again(i + 1, head[e], w.along(x, e)) } } }
     good = if d == w.none { len(way) == 0 } else { at == b && worth == d }
     if good { decimal(d) } else { "no way: " ++ decimal(d) }
 }
-export fn main() {
+`
+
+// THE BEST ROAD IS THE BEST, AND A ROAD: on random maps, where some places are not come to, what `best` says a way is worth is Floyd's, by lengths and by what a way bears, and the roads it answers go from the one place
+// to the other, each from where the one before came to, and are worth it one after another.
+const roadProgram = `use next/road
+use io
+` + drawing + `
+` + roadTold + `export fn main() {
     loop k = 0, s0 = SEED invariant 0 <= k {
         k >= 40 -> ()
         else -> {
@@ -449,15 +456,81 @@ export fn main() {
             }
             (t, h, x) = (alloc(tail), alloc(head), alloc(worth))
             line = loop p = 0, line = "" invariant 0 <= p { p >= n * n -> line; else -> again(p + 1, line ++ told(t, h, n, p / n, p % n, road.shortest(x)) ++ "/" ++ told(t, h, n, p / n, p % n, road.widest(x)) ++ " ") }
-            ignore(io.print_line(line))
+            io.print_line(line)
             again(k + 1, s)
         }
     }
 }
 `
 
+// THE SEARCH AND THE LOOK, EACH ALONE. next/road is a search of which nothing is proven and a look at what it found, whose answer is (`from`'s ensure). So a fault of the search is asked of the roads it finds, before anything
+// looks, and a fault of the look of the compiler. Each is a part of the module's own text, cut at its margins: whole, the module is proven again under each fault, and with a look that does not look the proof of `from` alone
+// is 47 s (libowed-2026-12-26).
+//
+// The network is the least that shows every fault of the search, from place 0: two roads to one place, the longer first, and one that gives no way. By a search of all of them: none of fewer roads or fewer places shows all three.
+const searchesProgram = `use next/road0 as r0
+use next/road1 as r1
+use next/road2 as r2
+use next/road3 as r3
+use next/look
+use io
+use os
+fn said(count, got) (String) { loop i = 1, s = "" invariant 1 <= i { i >= count || i >= len(got) -> s; else -> again(i + 1, s ++ " " ++ decimal(got[i])) } }
+export fn main() {
+    k = if len(os.Args()) > 1000 { 1 } else { 0 }
+    (tail, head, x) = (array { 0, 0, 0 }, array { 1, 1, 2 }, array { 1, k, r0.FAR })
+    (c0, g0) = r0.search(tail, head, 3, 0, r0.shortest(x))
+    (c1, g1) = r1.search(tail, head, 3, 0, r1.shortest(x))
+    (c2, g2) = r2.search(tail, head, 3, 0, r2.shortest(x))
+    (c3, g3) = r3.search(tail, head, 3, 0, r3.shortest(x))
+    io.print_line(said(c0, g0) ++ "," ++ said(c1, g1) ++ "," ++ said(c2, g2) ++ "," ++ said(c3, g3))
+    seen = fn(worth) { if look.look(tail, head, 3, look.shortest(x), 2, array { 0, 1, 2 }, worth) { "good" } else { "a better way" } }
+    io.print_line(seen(array { 0, k, k }) ++ ", " ++ seen(array { 0, 1 + k, k }))
+}
+`
+
+// roadsParts is a library where the search of next/road is next/road0, the look next/look, and road1 to road3 the search with one line changed.
+func roadsParts(t *testing.T, faults [3][2]string, look [2]string) string {
+	t.Helper()
+	dir := changedLibrary(t, "road.oro", "\npub fn best(", "\npub fn best(")
+	b, err := os.ReadFile(filepath.Join(dir, "next", "road.oro"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(b)
+	at := func(mark string) int {
+		if strings.Count(text, mark) != 1 {
+			t.Fatalf("road.oro has %q %d times, and is cut there", mark, strings.Count(text, mark))
+		}
+		return strings.Index(text, mark)
+	}
+	find, found, said, from := at("\nfn search("), at("\nfn inverse("), at("\npub fn closed("), at("\npub fn from(")
+	uses := at("use next/heap\nuse next/reach\n") // the look reads neither, and the search the first
+	head := text[:uses] + strings.TrimPrefix(text[uses:find], "use next/heap\nuse next/reach\n")
+	search := "use next/heap\n" + head + strings.Replace(text[find:found], "\nfn search(", "\npub fn search(", 1)
+	put := func(name, text string, f [2]string) {
+		if strings.Count(text, f[0]) != 1 {
+			t.Fatalf("%s has %q %d times, and the fault changes it once", name, f[0], strings.Count(text, f[0]))
+		}
+		if err := os.WriteFile(filepath.Join(dir, "next", name), []byte(strings.Replace(text, f[0], f[1], 1)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("road0.oro", search, [2]string{"pub fn search(", "pub fn search("})
+	for i, f := range faults {
+		put(fmt.Sprintf("road%d.oro", i+1), search, f)
+	}
+	put("look.oro", head+strings.Replace(text[said:from], "\nfn look(", "\npub fn look(", 1), look)
+	return dir
+}
+
+// together runs a part of a test beside its other parts: each builds of files of its own, and none changes the compiler.
+func together(t *testing.T, name string, part func(t *testing.T)) {
+	t.Run(name, func(t *testing.T) { t.Parallel(); part(t) })
+}
+
 func TestTheBestRoadIsTheBest(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := relateSeed(t)
 	const far = 1<<31 - 1
 	var want strings.Builder
@@ -501,9 +574,36 @@ func TestTheBestRoadIsTheBest(t *testing.T) {
 	if none < 100 || some < 400 {
 		t.Fatalf("from %d there are %d ways and %d that are not", seed, some, none)
 	}
-	relateHolds(t, strings.ReplaceAll(roadProgram, "SEED", fmt.Sprint(seed)), want.String(), "road.oro",
-		[2]string{"if key[x] != key[y] { key[x] - key[y] }", "if key[x] != key[y] { key[y] - key[x] }"}, // what is found is looked at, and the program ends
-		[2]string{"then[e - 1] := x;", "then[e - 1] := m;"},
-		[2]string{"come[head[e]] == 1 || a == w.none || k > m", "come[head[e]] == 1 || k > m"},
-		[2]string{"w.rank(worth[j]) <= w.rank(a) { again(e + 1) }", "true { again(e + 1) }"})
+	src := strings.ReplaceAll(roadProgram, "SEED", fmt.Sprint(seed))
+	for _, target := range []string{"go", "windows", "browser"} {
+		together(t, target, func(t *testing.T) {
+			if _, err := exec.LookPath("node"); target == "browser" && err != nil {
+				t.Skip(err)
+			}
+			if got := relateRun(t, "../../lib", src, target); got != want.String() {
+				t.Error(firstDifference(got, want.String()))
+			}
+		})
+	}
+	if !planted.Due(t) {
+		return
+	}
+	faults := [3][2]string{
+		{"if key[x] != key[y] { key[x] - key[y] }", "if key[x] != key[y] { key[y] - key[x] }"}, // the worst first: the longer road
+		{"then[e - 1] := x;", "then[e - 1] := m;"},                                             // one road of each place, and the longer
+		{"come[head[e]] == 1 || a == w.none || k > m", "come[head[e]] == 1 || k > m"},          // the road that is none, taken
+	}
+	together(t, "faults of the search", func(t *testing.T) {
+		const right = " 1, 0, 0, 1 2\ngood, a better way\n"
+		if got := relateRun(t, roadsParts(t, faults, [2]string{"pub fn look(", "pub fn look("}), searchesProgram, "go"); got != right {
+			t.Errorf("the roads found, without a fault and with each, and what the look says of a right answer and a wrong one: %q, and it is to be %q", got, right)
+		}
+	})
+	together(t, "a look that does not look", func(t *testing.T) {
+		dir := roadsParts(t, faults, [2]string{"w.rank(worth[j]) <= w.rank(a) { again(e + 1) }", "true { again(e + 1) }"})
+		src := "use next/look\nuse io\nexport fn main() { io.print_line(if look.look(array { 0 }, array { 1 }, 2, look.shortest(array { 3 }), 2, array { 0, 1 }, array { 0, 9 }) { \"good\" } else { \"a better way\" }) }\n"
+		if got := relateRun(t, dir, src, "go"); !strings.Contains(got, "of module next/look: a loop's invariant does not hold at every iteration") {
+			t.Errorf("a look that does not look is to be refused for its invariant: %q", got)
+		}
+	})
 }

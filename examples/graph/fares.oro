@@ -53,8 +53,8 @@ fn journeys(what, tail, head, worth, w) {
             by = if k > 4 { any } else { matrix.power(m, k, w).t }
             reached = fold.over(array { by[c] : c ∈ 0..CITIES - 1 }, fold.keeping(fn(x) { x != w.plus.unit })(fold.count()))
             best = fold.over(array { by[CITIES - COAST + c] : c ∈ 0..COAST - 1 }, fold.of(w.plus))
-            ignore(io.print_line(what ++ (if k > 4 { ", any number of flights: " } else { ", at most " ++ decimal(k) ++ ": " }) ++ decimal(reached) ++ " cities, to the sea " ++
-                (if best == w.plus.unit { "no way" } else { decimal(best) })))
+            io.print_line(what ++ (if k > 4 { ", any number of flights: " } else { ", at most " ++ decimal(k) ++ ": " }) ++ decimal(reached) ++ " cities, to the sea " ++
+                (if best == w.plus.unit { "no way" } else { decimal(best) }))
             again(k + 1)
         }
     }

@@ -19,10 +19,10 @@ export fn main() {
     // [12, 7], the 7 of the program's text before the 12
     src = utf8_encode("7 12")
     two = array { 4, 0, 6, 0, 10, 2, 11, 4, 7, 0, 6, 0, 10, 0, 11, 1, 7, 0, 5, 0 }
-    ignore(io.print_line(written(src, two, 10, "")))
-    ignore(io.print_line(written(src, two, 10, " ")))
+    io.print_line(written(src, two, 10, ""))
+    io.print_line(written(src, two, 10, " "))
     // a number that is none, a letter past it; an item without its number; which sign the tree does not say
-    ignore(io.print_line(written(src, array { 4, 0, 6, 0, 10, 0, 11, 2, 7, 0, 5, 0 }, 6, "")))
-    ignore(io.print_line(written(src, array { 4, 0, 6, 0, 8, 0, 9, 0, 7, 0, 5, 0 }, 6, "")))
-    ignore(io.print_line(written(src, array { 4, 0, 6, 0, 8, 0, 10, 0, 11, 1, 9, 0, 7, 0, 5, 0 }, 8, "")))
+    io.print_line(written(src, array { 4, 0, 6, 0, 10, 0, 11, 2, 7, 0, 5, 0 }, 6, ""))
+    io.print_line(written(src, array { 4, 0, 6, 0, 8, 0, 9, 0, 7, 0, 5, 0 }, 6, ""))
+    io.print_line(written(src, array { 4, 0, 6, 0, 8, 0, 10, 0, 11, 1, 9, 0, 7, 0, 5, 0 }, 8, ""))
 }

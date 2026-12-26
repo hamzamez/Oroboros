@@ -17,9 +17,9 @@ export fn main() {
     s = b[1]
     b[1] := name(50)
     junk = "another text of the size " ++ int.decimal(len(b)) ++ int.decimal(7)
-    ignore(io.print_line(junk))
-    ignore(io.print_line(s))
-    ignore(io.print_line(b[1]))
+    io.print_line(junk)
+    io.print_line(s)
+    io.print_line(b[1])
 }
 `, "another text of the size 47\nthe text number 1\nthe text number 50"},
 	{"a key read after it is removed", `use io
@@ -35,8 +35,8 @@ export fn main() {
         k = ks[0]
         remove(m, k)
         junk = "another text of the same size " ++ int.decimal(len(m)) ++ int.decimal(7)
-        ignore(io.print_line(junk))
-        ignore(io.print_line(k))
+        io.print_line(junk)
+        io.print_line(k)
     } else { () }
 }
 `, "another text of the same size 37\nthe key number 0"},
@@ -53,8 +53,8 @@ export fn main() {
         'some(v) -> {
             m[2] := name(77)
             junk = "another text of this size " ++ int.decimal(len(m)) ++ int.decimal(7)
-            ignore(io.print_line(junk))
-            ignore(io.print_line(v))
+            io.print_line(junk)
+            io.print_line(v)
         }
     }
 }
@@ -72,8 +72,8 @@ export fn main() {
         'some(v) -> {
             remove(m, 2)
             junk = "another text of this size " ++ int.decimal(len(m)) ++ int.decimal(7)
-            ignore(io.print_line(junk))
-            ignore(io.print_line(v))
+            io.print_line(junk)
+            io.print_line(v)
         }
     }
 }
@@ -119,7 +119,7 @@ export fn main() {
             again(i + 1, z + len(utf8_encode(t[i mod 4])) + len(utf8_encode(s)))
         }
     }
-    ignore(io.print_line(int.decimal(total)))
+    io.print_line(int.decimal(total))
 }
 `, "71280"},
 }

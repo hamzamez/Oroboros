@@ -36,5 +36,5 @@ export fn main() () {
             }
         }
     })
-    ignore(io.print_line(decimal(served) ++ " served, " ++ decimal(away) ++ " turned away, the longest wait " ++ decimal(longest) ++ " s"))
+    io.print_line(decimal(served) ++ " served, " ++ decimal(away) ++ " turned away, the longest wait " ++ decimal(longest) ++ " s")
 }

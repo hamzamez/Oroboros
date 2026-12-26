@@ -34,7 +34,7 @@ export fn main() {
     held.defer(q, fn(x) { Buffer.Reset(b); ignore(Buffer.WriteByte(b, 100)) })
     v = Buffer.Bytes(b)
     held.flush(q)
-    ignore(io.print_line(if len(v) > 0 { int.decimal(v[0]) } else { "none" }))
+    io.print_line(if len(v) > 0 { int.decimal(v[0]) } else { "none" })
 }
 `
 		number = `use io
@@ -49,7 +49,7 @@ export fn main() {
     n = Buffer.Len(b)
     held.flush(q)
     m = Buffer.Len(b)
-    ignore(io.print_line(int.decimal(n) ++ " " ++ int.decimal(m)))
+    io.print_line(int.decimal(n) ++ " " ++ int.decimal(m))
 }
 `
 	)

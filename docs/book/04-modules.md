@@ -829,7 +829,7 @@ its own, only what each target provides for it, written beside the library and n
 provides go io {
     use io
 …
-    pub fn print_line(s ∈ String) (String) { fmt.Println(s); s }
+    pub fn print_line(s ∈ String) () { fmt.Println(s); () }
 ```
 
 `provides go io { … }` says: *on the target `go`, the module `io` has these.* There is one such

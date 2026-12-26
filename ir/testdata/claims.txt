@@ -545,7 +545,7 @@ fn sieve(n ∈ 2..10000000) (t ∈ Array(0..1)) ensure len(t) == n && (∀ i ∈
 
 export fn main() () {
     t = sieve(100)
-    ignore(io.print_line(loop i = 2, s = "" { i >= len(t) -> s; else -> again(i + 1, if t[i] == 1 { s ++ (if i == 2 { "" } else { " " }) ++ decimal(i) } else { s }) }))
+    io.print_line(loop i = 2, s = "" { i >= len(t) -> s; else -> again(i + 1, if t[i] == 1 { s ++ (if i == 2 { "" } else { " " }) ++ decimal(i) } else { s }) })
     u = sieve(1000000)
     ignore(io.print_int(loop i = 2, c = 0 { i >= len(u) -> c; else -> again(i + 1, c + u[i]) }))
 }

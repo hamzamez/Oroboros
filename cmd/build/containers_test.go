@@ -78,7 +78,7 @@ func TestTheSchedulerPlansAFile(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		p := "use sched\nuse io\nexport fn main() () { ignore(io.print_line(sched.plan(alloc(array { " + strings.Trim(strings.Join(strings.Fields(fmt.Sprint(text)), ", "), "[]") + " })))) }\n"
+		p := "use sched\nuse io\nexport fn main() () { io.print_line(sched.plan(alloc(array { " + strings.Trim(strings.Join(strings.Fields(fmt.Sprint(text)), ", "), "[]") + " }))) }\n"
 		path := filepath.Join(dir, "page.oro")
 		if err := os.WriteFile(path, []byte(p), 0o644); err != nil {
 			t.Fatal(err)
@@ -162,7 +162,7 @@ export fn main() () {
             }
         }
     })
-    ignore(io.print_line(decimal(a) ++ " " ++ decimal(b) ++ " " ++ decimal(c) ++ " " ++ decimal(d)))
+    io.print_line(decimal(a) ++ " " ++ decimal(b) ++ " " ++ decimal(c) ++ " " ++ decimal(d))
 }
 `
 
@@ -338,7 +338,7 @@ fn sorted(t ∈ Array(Nat), m ∈ Nat) (r ∈ Array(Nat)) where len(t) <= 1000 &
             (∀ k ∈ 0..n - 1 : i > 0 ⇒ r[i - 1] <= h[k])
     { i < len(t) -> { r[i] := heap.pop(h, n, m, fn(x, y) { x - y }); again(i + 1) }; else -> r }
 }
-export fn main() () { r = sorted(array { 9, 2, 7, 2 }, 10); ignore(io.print_line(decimal(r[0]) ++ decimal(r[1]) ++ decimal(r[2]) ++ decimal(r[3]))) }
+export fn main() () { r = sorted(array { 9, 2, 7, 2 }, 10); io.print_line(decimal(r[0]) ++ decimal(r[1]) ++ decimal(r[2]) ++ decimal(r[3])) }
 `
 	if got, err := runOnMayFail(t, src, "go"); err != nil || got != "2279" {
 		t.Errorf("%v, %q", err, got)

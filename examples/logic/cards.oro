@@ -96,7 +96,7 @@ fn sorted(a ∈ Array(0..999)) (r ∈ Array(0..999))
 }
 
 fn say(t ∈ Array(0..999)) () {
-    ignore(io.print_line(loop i = 0, s = "" { i >= len(t) -> s; else -> again(i + 1, s ++ (if i == 0 { "" } else { " " }) ++ decimal(t[i])) }))
+    io.print_line(loop i = 0, s = "" { i >= len(t) -> s; else -> again(i + 1, s ++ (if i == 0 { "" } else { " " }) ++ decimal(t[i])) })
 }
 
 export fn main() () {

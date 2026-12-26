@@ -1,0 +1,7 @@
+provides go twice {
+    use go/strings as r
+    use go/bytes as r
+
+    // how many bytes a reader has left to give
+    pub fn left(x ∈ r.Reader) (0..2^62) { host expr "${x}.Len()" }
+}

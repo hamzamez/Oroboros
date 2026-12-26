@@ -1,0 +1,16 @@
+use io
+
+// put a copy of a line first in a table of lines: the line itself is given back
+fn first(line ∈ Array(0..255), all ∈ Array(Array(0..255)) inout) () where len(all) > 0 ensure line' ↦ _ {
+    all[0] := alloc(array { line[k] : k ∈ 0..len(line) - 1 })
+}
+
+export fn main() {
+    var all := array { array { 0 } : _ ∈ 0..1 }
+    var line := array { 5, 5 }
+    first(line, all)
+    line[0] := 7                                 // the line is still the caller's to write
+    kept = all[0]
+    io.print_int(if len(kept) > 0 { kept[0] } else { 0 })
+    io.print_int(line[0])
+}

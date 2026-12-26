@@ -659,6 +659,67 @@ SECOND
 after the refill, and sees what the shelf holds now. Asking again is always allowed: it is the
 old answer that may not be read late.
 
+### A window read by a rule
+
+"After" has been easy to see so far: one line stood below another. A table's rule hides it.
+Chapter 14 wrote a rule that does something, and said that its entries are made in order, one
+after the other. So the body of a rule is not one place in the program. It is as many places as
+the table has entries, and what the first entry does comes *before* what the second reads:
+
+<!-- file docs/book/code/memory/no-entries.oro -->
+```oro
+use shelf
+use go/fmt
+
+fn first(t ∈ Array(0..255)) (0..255) { if len(t) > 0 { t[0] } else { 0 } }
+
+export fn main() {
+    a = shelf.new("a")
+    seen = shelf.look(a)
+    t = array { { c = first(seen); shelf.refill(a, "b"); c } : k ∈ 0..3 }
+    fmt.Println(t[0])
+    fmt.Println(t[3])
+}
+```
+
+Read the body once and nothing is wrong with it: `seen` is read, and then the shelf is
+refilled. Read it as four entries. The first reads `seen` and refills. The second reads `seen`
+again, and the shelf it looks into was written by the entry before.
+
+<!-- gen go docs/book/code/memory/no-entries.oro -->
+```
+oro: main: shelf.look is a window into the host's memory, and it is read after shelf.refill, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+```
+
+A loop is read the same way, and for the same reason: a round comes after the round before it.
+The mend is the one this section keeps giving. Ask again, where the answer is needed:
+
+<!-- file docs/book/code/memory/entries.oro -->
+```oro
+use shelf
+use go/fmt
+
+fn first(t ∈ Array(0..255)) (0..255) { if len(t) > 0 { t[0] } else { 0 } }
+
+export fn main() {
+    a = shelf.new("a")
+    t = array { { c = first(shelf.look(a)); shelf.refill(a, "b"); c } : k ∈ 0..3 }
+    fmt.Println(t[0])
+    fmt.Println(t[3])
+}
+```
+
+<!-- run go docs/book/code/memory/entries.oro -->
+```
+97
+98
+```
+
+Each entry looks at the shelf as it is when that entry is made: an `a`, which is 97, for the
+first, and the `b` the first entry left there for the others. This program says what it
+prints. The refused one, run as Go runs it, prints the same 97 and 98, from a text that reads
+as four reads of one `seen` that never changes.
+
 ### A shelf under another name
 
 "A call that can reach its owner" has been easy to read so far, because the owner had one name.
@@ -742,6 +803,127 @@ SECOND
 ```
 
 Read, then write. The window is used while it is still true, and the refill comes after.
+
+### A function the host kept
+
+One more call can reach a shelf, and it does not have the shelf among its arguments at all.
+§23.6 gave a browser a function to keep, to be called at every click. Go can keep one too. Here
+is a list of things to do later, three functions over a slice of Go's:
+
+<!-- file docs/book/code/memory/todo/go.oro -->
+```oro
+provides go todo {
+    // a list of things to do later: Go's slice of functions
+    pub set List = host "*[]func()"
+
+    // a new list, with nothing on it
+    pub fn list() (q ∈ List) ensure q ↦ _ { host expr "new([]func())" }
+
+    // put f at the end of the list: Go keeps it, and nothing is called yet
+    pub fn add(q ∈ List, f ∈ fn() () ordered) () ensure q' ↦ _ { host stmt "*${q} = append(*${q}, ${f})" }
+
+    // call each function on the list, in the order they were put there
+    pub fn do(q ∈ List) () ensure q' ↦ _ { host stmt "for _, f := range *${q} { f() }" }
+}
+```
+
+`add` does not say `ensure f' ↦ _`, so the function is kept (§23.6). The program puts one
+function on the list, looks at a shelf, and then has the list done:
+
+<!-- file docs/book/code/memory/no-kept.oro -->
+```oro
+use todo
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    q = todo.list()
+    todo.add(q, fn() { shelf.refill(a, "SECOND") })
+    seen = shelf.look(a)
+    todo.do(q)                                   // the function runs here, and refills a
+    fmt.Println(go.string_of_bytes(seen))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-kept.oro -->
+```
+oro: main: shelf.look is a window into the host's memory, and it is read after todo.do, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+```
+
+`todo.do(q)` is given a list, and the list is not the shelf. But on the list is a function of
+this program's, and that function refills `a`. So the call reaches the shelf through the
+program's own code. The refill is written on line 9 and happens at line 11, and the window was
+taken between the two.
+
+How does the compiler know that `do` is the call that runs it? It does not, and it does not
+try to. `add`'s declaration says Go keeps the function. No declaration says when Go will call
+it. So from the line where a function is given away to be kept, **any call that is not `pure`
+may be the one that runs it**, and what the function writes may be written at each of them.
+Printing a line is such a call:
+
+<!-- file docs/book/code/memory/no-kept-line.oro -->
+```oro
+use todo
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    q = todo.list()
+    todo.add(q, fn() { shelf.refill(a, "SECOND") })
+    seen = shelf.look(a)
+    fmt.Println("a line, and nothing to do with the list")
+    fmt.Println(go.string_of_bytes(seen))
+    todo.do(q)
+}
+```
+
+<!-- gen go docs/book/code/memory/no-kept-line.oro -->
+```
+oro: main: shelf.look is a window into the host's memory, and it is read after `go/fmt`.Println, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+```
+
+You know that `Println` does not go through somebody's list of functions. The compiler has
+only the declarations, and a host that keeps a function is exactly a host that calls it when
+it likes: at a click, at a timer, when a file has been read. This refusal errs on the side of
+refusing, and it is the browser's ordinary day.
+
+What ends the window is what the kept function *writes*. A function on the list that only
+prints ends no window of the shelf. And the order that works is the old one, look and read in
+one breath:
+
+<!-- file docs/book/code/memory/kept.oro -->
+```oro
+use todo
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    q = todo.list()
+    todo.add(q, fn() { shelf.refill(a, "SECOND") })
+    fmt.Println(go.string_of_bytes(shelf.look(a)))
+    todo.do(q)
+    fmt.Println(go.string_of_bytes(shelf.look(a)))
+}
+```
+
+<!-- run go docs/book/code/memory/kept.oro -->
+```
+first
+SECOND
+```
+
+Java programmers know this fault by a long name. A Java list that is changed while something
+walks over it throws `ConcurrentModificationException`, and the name suggests two threads. Its
+own documentation warns that one thread is enough, and a well-known way to meet it is this
+section's: a list of listeners is being walked to call each one, and a listener, called, takes
+itself off the list. Java finds it when the program runs, if it runs that way. Here the program
+that reads its window after the call is not compiled.
 
 ---
 
@@ -995,6 +1177,61 @@ refused too, but in `main`, as a window read after a `Scan`, three lines away fr
 that caused it. A claim on a function moves the refusal to the function. That matters most for
 code other people call: the author of `line` learns of the mistake, once, and no caller has to.
 
+The other claim, `x' ↦ _` of a parameter, is decided in the body too. It says that when the
+function has answered, nothing holds the table it was given, so the caller may go on as if it
+had never lent it. Here is a function that says so and does the opposite:
+
+<!-- file docs/book/code/memory/no-first.oro -->
+```oro
+// put a line first in a table of lines, and say that the line is given back
+export fn first(line ∈ Array(0..255), all ∈ Array(Array(0..255)) inout) () where len(all) > 0 ensure line' ↦ _ {
+    all[0] := line
+}
+```
+
+<!-- gen go docs/book/code/memory/no-first.oro -->
+```
+oro: first, line 3: the body does not establish its `ensure`, line' ↦ _: it is put in a table the caller has. Put a copy (ADR 0261)
+```
+
+After the call `all[0]` *is* `line`: the caller's table of lines holds it, which is the plainest
+way there is of keeping something. The compiler looks for every keeper, and there are four. A
+table the caller has, as here. An object of the host's made over it, as `bytes.NewBuffer` makes
+one (§24.6). A function the host keeps that reads it (§24.5). And a process it is sent to, which
+is chapter 26's. A body that does any of these with `x` has not given `x` back. What the
+message asks for is one line:
+
+<!-- file docs/book/code/memory/first.oro -->
+```oro
+use io
+
+// put a copy of a line first in a table of lines: the line itself is given back
+fn first(line ∈ Array(0..255), all ∈ Array(Array(0..255)) inout) () where len(all) > 0 ensure line' ↦ _ {
+    all[0] := alloc(array { line[k] : k ∈ 0..len(line) - 1 })
+}
+
+export fn main() {
+    var all := array { array { 0 } : _ ∈ 0..1 }
+    var line := array { 5, 5 }
+    first(line, all)
+    line[0] := 7                                 // the line is still the caller's to write
+    kept = all[0]
+    io.print_int(if len(kept) > 0 { kept[0] } else { 0 })
+    io.print_int(line[0])
+}
+```
+
+<!-- run go docs/book/code/memory/first.oro -->
+```
+5
+7
+```
+
+The table keeps a copy, made in the function, and the line is in nobody's hands when the
+function has answered. So `main` goes on writing its buffer, and the table of lines still says
+5. Whether to pay for the copy is the author's choice, and the claim is how a caller learns
+which choice was made without reading the body.
+
 So the one symbol has two readings, and it is worth keeping them apart:
 
 | where `↦` is written | who answers for it | a false claim |
@@ -1170,11 +1407,16 @@ declaration.
   function, and may not be given to its owner.
 - **What a host hands to your function is anyone's**: it may be something you already hold
   under another name, so a window into it ends at any call that writes a host's memory.
+- **A rule's entries come one after another, as a loop's rounds do**: a window read by every
+  entry ends at what the entry before it wrote.
+- **A function the host keeps may run at any call that is not `pure`**, and what it writes ends
+  a window there.
 - **A buffer given to a host that does not say `x' ↦ _` is handed on**, and is not yours after.
 - **On a host's declaration, `↦` is a promise you make for the host.** Left out, a correct
   program may be refused. Written falsely, a wrong program is accepted.
 - **On a function of your own, `↦` is proven from its body**, and a false one is refused where
-  the function is written.
+  the function is written. A parameter is not given back if a table of the caller's, a host's
+  object, a kept function or a process still has it.
 - **There is no `free`.** A host's collector gives memory back, or on windows the compiler does,
   at the last use, and only where it can show there is no other reader.
 
@@ -1210,7 +1452,13 @@ What is designed and not built is in [ownership-research](../ownership-research.
 leaves in a cell, is anyone's was two faults found in the compiler by naming each state of a
 thing that changes ([states-2026-12-25](../../gauntlet/results/states-2026-12-25.md),
 [ADR 0294](../decisions/0294-a-thing-that-changes-has-a-name-for-each-state.md)): §24.5's
-`no-shown.oro` printed `SECON` before it.
+`no-shown.oro` printed `SECON` before it. That a rule's entries are rounds, and that a kept
+function runs at any later call, came the same way
+([epochs-2026-12-25](../../gauntlet/results/epochs-2026-12-25.md),
+[oneowner-2026-12-25](../../gauntlet/results/oneowner-2026-12-25.md)): `no-entries.oro` was
+accepted before them, and three false claims of `x' ↦ _` were believed. One thing this chapter
+says is not yet true of every program, and is finding 383 in the [index](README.md): a buffer
+stored as an entry of a table of tables, and written after, is seen changed through the table.
 
 The sources of the chapter's history: J. McCarthy, "Recursive Functions of Symbolic Expressions
 and Their Computation by Machine, Part I", *Communications of the ACM* 3(4), 1960; R. M. Burstall,
@@ -1222,8 +1470,9 @@ Data Structures", *Proc. 17th IEEE Symposium on Logic in Computer Science*, 2002
 638477, "Strange sound on mp3 flash website", 2010, and Sourceware Bugzilla 12518, "memcpy acts
 randomly (and differently) with overlapping areas", 2011; M. Miller's talk at BlueHat IL,
 February 2019, and the Microsoft Security Response Center's "A proactive approach to more secure
-code", July 2019; the Chromium project's page "Memory safety", 2020; and Go's own documentation
-of `append`, `bufio.Scanner.Bytes` and `bytes.NewBuffer`.
+code", July 2019; the Chromium project's page "Memory safety", 2020; Go's own documentation
+of `append`, `bufio.Scanner.Bytes` and `bytes.NewBuffer`; and Java's documentation of
+`java.util.ConcurrentModificationException`, for its note that one thread can cause it.
 
 ---
 

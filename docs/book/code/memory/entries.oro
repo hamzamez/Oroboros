@@ -1,0 +1,11 @@
+use shelf
+use go/fmt
+
+fn first(t ∈ Array(0..255)) (0..255) { if len(t) > 0 { t[0] } else { 0 } }
+
+export fn main() {
+    a = shelf.new("a")
+    t = array { { c = first(shelf.look(a)); shelf.refill(a, "b"); c } : k ∈ 0..3 }
+    fmt.Println(t[0])
+    fmt.Println(t[3])
+}

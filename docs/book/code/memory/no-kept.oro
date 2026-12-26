@@ -1,0 +1,13 @@
+use todo
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    q = todo.list()
+    todo.add(q, fn() { shelf.refill(a, "SECOND") })
+    seen = shelf.look(a)
+    todo.do(q)                                   // the function runs here, and refills a
+    fmt.Println(go.string_of_bytes(seen))
+}

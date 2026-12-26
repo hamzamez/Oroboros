@@ -1,0 +1,7 @@
+// n stars, for an n that only the run knows
+export fn stars(n ∈ 0..80) (String) {
+    loop i = 0, s = "" {
+        i < n -> again(i + 1, s ++ "*")
+        else -> s
+    }
+}

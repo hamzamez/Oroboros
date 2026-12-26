@@ -343,6 +343,59 @@ export fn main() {
 []
 ```
 
+Programmers who have used other languages may wince at that loop, and they have a story for why.
+In December 2001 Joel Spolsky wrote of Shlemiel, who paints the dotted line down the middle of
+a road. Each day he paints less than the day before. Asked why, he says that every day he is
+farther from the paint can. C's `strcat` is Shlemiel: to add a piece to a
+text it walks the whole text to find its end, every time, so adding n pieces walks 1 + 2 + … +
+n letters, about n²/2. A text here is a value (chapter 10), and `s ++ "*"` is a new text,
+so the loop above looks like the same painter: each round would copy all the stars so far to
+make room for one more.
+
+It does not, and the compiler's output says why. Here is the same function for an `n` that
+only the run knows, so that the loop cannot be run while compiling:
+
+<!-- file docs/book/code/loop/many-stars.oro -->
+```oro
+// n stars, for an n that only the run knows
+export fn stars(n ∈ 0..80) (String) {
+    loop i = 0, s = "" {
+        i < n -> again(i + 1, s ++ "*")
+        else -> s
+    }
+}
+```
+
+<!-- gen go docs/book/code/loop/many-stars.oro -->
+```go
+func LoopStars(v0 int) string {
+    v3 := (new(strings.Builder))
+    var v5 int = 0
+    var v4 string
+    for ; ; v5 = (v5 + 1) {
+        if (v5 < v0) {
+            v3.WriteString("*")
+            continue
+        }
+        v16 := (v3.String())
+        v4 = v16
+        break
+    }
+    return v4
+}
+```
+
+A `strings.Builder` is what a Go programmer who knows the story writes by hand: one piece of
+memory that grows, and each `WriteString` puts its letters at the end. The compiler chose it
+because of what the loop does with `s`. Each round uses the text it was handed exactly once,
+to make the next one, and nobody else ever sees the old one. So the old text and the new one
+can be the same memory, and nothing can tell. The paint can moves with the painter.
+
+You write the loop that says what you mean, `s ++ "*"`, and the bill is n and not n². It is so
+on Go and on windows; a browser's JavaScript engine already did as much for its own strings. A
+loop that *does* look at an old text after making a longer one is still right, and is copied
+as it always was.
+
 `s` starts as the empty string, chapter 10's "value that changes nothing", and each trip joins
 one more star to it. This is the shape of nearly every loop you will write: one variable that
 counts, and one that **accumulates** an answer, starting from the value that changes nothing
@@ -1425,6 +1478,48 @@ asked; so the compiler gives a loop 4,096 rounds, and one that has not reached i
 or that meets a value it cannot know (a parameter, something read), is written down as a loop,
 exactly as it would have been. Nothing is lost but the work, which is then the machine's.
 
+Rounds are one limit. Size is the other, because a round can be as expensive as you like:
+
+<!-- file docs/book/code/loop/long.oro -->
+```oro
+use io
+
+export fn main() {
+    x = loop i = 0, x = 3 {
+        i == 20 -> x
+        else -> again(i + 1, x * x)
+    }
+    io.print_int(x % 1000)
+}
+```
+
+Twenty rounds, far under 4,096, and everything is known. But each round squares `x`, which
+doubles its length: after twenty rounds it is 3 to the power 1,048,576, a number of about half
+a million decimal digits. Forty-five rounds would ask for a number that fills seven thousand
+gigabytes. So a number that is being computed while compiling may grow to 2¹⁸ bits, some 79,000
+decimal digits, and the product that would pass that is left in the program:
+
+<!-- gen go docs/book/code/loop/long.oro -->
+```go
+    for ; ; v6 = (v6 + 1) {
+        if (v6 == 20) {
+            break
+        }
+        v15 := (v8.Mul(v7, v7))
+        v7, v8 = v15, v7
+        continue
+    }
+```
+
+<!-- run go docs/book/code/loop/long.oro -->
+```
+921
+```
+
+The loop is there in the Go, over Go's integers of any size, and the answer is the one the
+compiler would have reached. Where the work is done changed. What the program means did not,
+which is the rule of this whole section.
+
 What it does with a loop it writes down is go through the body once or twice, with the
 variables unknown, to find out which of them an `again` really changes, and write the loop
 down.
@@ -1503,8 +1598,10 @@ a *claim* rests on a loop must the loop be proven to stop (chapter 20).
   floor. The count "n of m loop(s) proven terminating" is printed. An unproven loop still
   compiles: look at it again.
 - **When no measure exists, make one**: count the steps and give up at a limit.
-- **The compiler runs a loop only when everything in it is known** (§13.10). The others are what is
-  left for the machine.
+- **The compiler runs a loop only when everything in it is known** (§13.10), for 4,096 rounds
+  and until a number passes 2¹⁸ bits. The others are what is left for the machine.
+- **A text built with `++` in a loop is written in place** where each round only adds to it:
+  n pieces cost n, not n².
 
 ## Not built yet, and the decisions
 
@@ -1530,7 +1627,17 @@ parameters are ([0055](../decisions/0055-a-loop-variable-is-bound-by-application
 [0076](../decisions/0076-a-case-in-a-tail-is-a-tail-when-its-arms-are.md),
 [0139](../decisions/0139-a-tuple-pattern-over-a-loop-is-a-let-of-several-names.md)); a loop's
 variable held in the double word
-([0153](../decisions/0153-the-double-word-holds-a-loops-variable.md)).
+([0153](../decisions/0153-the-double-word-holds-a-loops-variable.md)); a text that grows in a
+loop is written in place
+([0295](../decisions/0295-a-text-that-grows-is-written-in-place.md), measured in
+[concat-2026-12-25](../../gauntlet/results/concat-2026-12-25.md): 10,000 rounds of four letters
+took 83 ms on Go before it and 0.07 after). That what a compile computes is bounded by its
+digits as well as its rounds is
+[digits-2026-12-25](../../gauntlet/results/digits-2026-12-25.md): squared forty-five times, a
+constant had the compiler never end.
+
+Shlemiel the painter is from J. Spolsky, "Back to Basics", *Joel on Software*, 11 December
+2001.
 
 ---
 

@@ -14,8 +14,8 @@ import (
 // PEG IS THE COMBINATORS' GRAMMAR (ADR 0251 item 7): testdata/notation/pegjson.oro writes JSON's grammar as a notation, `rule`,
 // `token` and `skip` in Ford's operators, and folds the same semantics as examples/json/peg.oro, values * 1000 + depth * 10 + ok:
 // each answer computed by hand from the documents. pegbad.oro is no grammar and pegname.oro names no rule, each refused in peg's
-// words. eval.PlantRuleGraphForgotten computes a static rule's graph at each read, and the grammar of grammars passes staging's
-// step limit.
+// words. eval.PlantRuleGraphForgotten computes a static rule's graph at each read, and the grammar of grammars, its
+// lexemes unfolded, passes staging's step limit.
 func TestPegIsTheCombinatorsGrammar(t *testing.T) {
 	planted.Beside(t)
 	dir := t.TempDir()
@@ -42,11 +42,17 @@ func TestPegIsTheCombinatorsGrammar(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	// the grammar of grammars with its lexemes unfolded wherever they stand, as it was written until they were rules of their own
+	unfolded := libraryWith(t, "pg_sp = call(2)\npg_ident = call(3)\npg_quoted = call(4)\npg_set = call(5)\n", `pg_sp = pg_spaces
+pg_ident = seq(pg_alpha, many(pg_letter))
+pg_quoted = alt(pg_between(34, 34, pg_but(34)), pg_between(39, 39, pg_but(39)))
+pg_set = pg_between(91, 93, alt(range(0, 91), range(94, 255)))
+`)
 	eval.PlantRuleGraphForgotten = true
-	err = build()
+	err = run("../../targets", "testdata/notation/pegjson.oro", "go", exe, unfolded, false, false, "")
 	eval.PlantRuleGraphForgotten = false
 	if err == nil || !strings.Contains(err.Error(), "step limit") {
-		t.Errorf("under PlantRuleGraphForgotten the grammar of grammars should pass staging's step limit: %v", err)
+		t.Errorf("under PlantRuleGraphForgotten the grammar of grammars, unfolded, should pass staging's step limit: %v", err)
 	}
 }
 

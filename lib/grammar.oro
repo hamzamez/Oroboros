@@ -122,8 +122,9 @@ pub fn capture(r, f) {
 // (code, classes, starts, n, names, at). THE RULES ARE A TOTAL FUNCTION on a call's numbers, 0..255: a number no rule was added for
 // starts at a `fail`, so `starts[r]` is defined at every r a call may hold, and the machine needs no test of it. The code begins with
 // the call of rule 0, the end, and that `fail`. Rule r's name for a reader, "a number", is the bytes names[at[r]..at[r + 1]), none for
-// a rule that is not named, and a byte 1 before them where it is a token.
-pub fn empty() { (array { 'call(0), 'end, 'fail }, array { 0 : _ ∈ 0..-1 }, array { 2 : _ ∈ 0..255 }, 0, array { 0 : _ ∈ 0..-1 }, array { 0 : _ ∈ 0..256 }) }
+// a rule that is not named, and a byte 1 before them where it is a token. Class 0 is no byte at all, so that a grammar that writes no
+// class has a table for the machine to read.
+pub fn empty() { (array { 'call(0), 'end, 'fail }, array { 0 : _ ∈ 0..255 }, array { 2 : _ ∈ 0..255 }, 0, array { 0 : _ ∈ 0..-1 }, array { 0 : _ ∈ 0..256 }) }
 // rule n added: its code, then a return
 pub fn add(g, f) { added(g, utf8_encode(""), f) }
 // rule n added, and what a reader calls it, "a number", which a failure says in place of what the rule is made of
@@ -139,7 +140,7 @@ fn added(g, b, f) {
 }
 
 // --- the machine -----------------------------------------------------------------------------------------------------
-// One loop: pc, the input's position, the stack of returns (a position of -1) and backtrack points, the events written and a
+// One loop: pc, the input's position, the stack of returns (a call of rule r saves -1 - r for a position) and backtrack points, the events written and a
 // failure to unwind. Answers (ok, ne, ev): whether the input is all in the grammar, and its events, 2r + 1 a close, each with its
 // position, ev[2k] and ev[2k + 1]. The stack holds depth stackcap; past it, or past the events' room, the parse is refused.
 // WHAT IT PROMISES of its events (the book's finding 333): at most len(ev) / 2 of them, and each one's position in the text. Its
@@ -608,6 +609,9 @@ fn pg_put(gc inout, gk inout, code, cl, fs, fk, i, nf, ct, kt, pos, kpos) {
 //   E(k) <- E(k + 1) (o E(k + 1))?      `none`: a < b < c is no expression
 //   E(k) <- E(k + 1) o*                 `postfix`
 //   E(n + 1) <- o E(k) / … / operand    each `prefix` operator o of any level k, wherever an operand may stand: nothing else is meant
+//
+// and after such an o E(k) the tails of the levels looser than k alone: E(k) has had the others, and what it left they leave again. But
+// of a level of `none` operators tighter than k, where the ladder would read ~ a < b < c as (~ a < b) < c, and it is no expression.
 //
 // Unfolded into each other, E(k) is the operand and then the tails of the levels n, n - 1, … k, so every E(k) is a beginning of
 // E(1)'s code, and one code serves them all: before each level's tail, `level(k)` returns where the rule called was a tighter one.

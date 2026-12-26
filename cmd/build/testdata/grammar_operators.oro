@@ -1,0 +1,36 @@
+// OPERATORS OF EVERY KIND (TestOperatorsAreTheLadder). For each argument the failure's sentence, or its events, a rule and an end of it to a line; then a point.
+use grammar
+use os
+use io
+
+sums = grammar.peg {
+    skip <- " "*
+    operators sum "an expression" <- number / "(" sum ")" {
+        none less "<" more ">"
+        prefix not "~"
+        left plus "+" minus "-"
+        left times "*"
+        prefix negative "-"
+        right power "^"
+        postfix factorial "!"
+    }
+    token number "a number" <- [0-9]+
+}
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            src = utf8_encode(av[i])
+            if len(src) >= 1000 { () } else {
+                (ok, ne, ev) = grammar.parse(sums, src)
+                if ok == 0 { ignore(io.print_line(grammar.wrong(sums, src))) } else {
+                    loop k = 0 { k >= ne -> (); else -> { ignore(io.print_int(ev[2 * k] * 1000 + ev[2 * k + 1])); again(k + 1) } }
+                }
+            }
+            ignore(io.print_line("."))
+            again(i + 1)
+        }
+    }
+}

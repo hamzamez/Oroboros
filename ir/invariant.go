@@ -780,6 +780,9 @@ func (x *prover) houdini(open []*Stmt) {
 			owe(c, func() bool { return x.follows(in.in, in.at, x.candAt(c, s.Args)) })
 			for _, r := range leaves(body, TContinue) {
 				r := r
+				if x.unmoved(c, r.Args) {
+					continue
+				}
 				oweNext(c, func() bool { return x.follows(r, len(r.Stmts), x.candAt(c, r.Args)) })
 			}
 		}
@@ -790,6 +793,9 @@ func (x *prover) houdini(open []*Stmt) {
 		owe(c, func() bool { return x.keeps(c, in.in, in.at, c.loop.Args) })
 		for _, r := range leaves(body, TContinue) {
 			r := r
+			if x.unmoved(c, r.Args) {
+				continue
+			}
 			oweNext(c, func() bool { return x.keeps(c, r, len(r.Stmts), r.Args) })
 		}
 	}
@@ -838,6 +844,38 @@ func (x *prover) houdini(open []*Stmt) {
 		}
 	}
 }
+
+// unmoved says a next state has c's variables, and its table, as this one has them, so c is so of it because it is so here, and nothing is asked. A machine's loop has a way round for each thing it does, thirty in
+// `next/prolog`, and each moves two or three of its twenty variables: every candidate was asked of every way (terms-2026-12-26). PlantUnmovedAsked asks; PlantMovedTaken takes any next state for this one.
+func (x *prover) unmoved(c *cand, vs []V) bool {
+	if PlantMovedTaken {
+		return true
+	}
+	if PlantUnmovedAsked || c.whole != nil || c.first != nil {
+		return false
+	}
+	st := x.state(c.loop, vs)
+	same := func(v string) bool {
+		w, ok := st[v]
+		return !ok || w.String() == presburger.Var(v).String()
+	}
+	if c.tab != 0 || c.row != nil || c.mod != 0 {
+		if k, ok := x.nth[c.tab]; !ok || x.rep(vs[k]) != x.rep(c.tab) {
+			return false
+		}
+	}
+	if c.row != nil {
+		return same(c.row.w)
+	}
+	for _, xc := range c.l.Terms() {
+		if !same(xc.X) {
+			return false
+		}
+	}
+	return true
+}
+
+var PlantUnmovedAsked, PlantMovedTaken bool
 
 // leaves are the regions below r that end in t.
 func leaves(r *Region, t Term) []*Region {

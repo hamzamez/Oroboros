@@ -125,9 +125,12 @@ func newPool(l uint64) *pool { return &pool{size: granted(l)} }
 func granted(l uint64) uint64 { return l / 100 * 85 }
 
 // take waits for n bytes of the pool and returns what gives them back.
-func (p *pool) take(n uint64) func() {
+func (p *pool) take(n uint64) func() { return p.ask(n)() }
+
+// ask is a place in the pool's queue for n bytes, taken now, and what waits for them and returns what gives them back.
+func (p *pool) ask(n uint64) func() func() {
 	if p == nil || p.size == 0 || n == 0 {
-		return func() {}
+		return func() func() { return func() {} }
 	}
 	n = min(n, p.size)
 	p.mu.Lock()
@@ -136,15 +139,17 @@ func (p *pool) take(n uint64) func() {
 	p.grant()
 	p.mu.Unlock()
 	began := time.Now()
-	<-granted
-	p.mu.Lock()
-	p.waited += time.Since(began)
-	p.mu.Unlock()
-	return func() {
+	return func() func() {
+		<-granted
 		p.mu.Lock()
-		p.running -= n
-		p.grant()
+		p.waited += time.Since(began)
 		p.mu.Unlock()
+		return func() {
+			p.mu.Lock()
+			p.running -= n
+			p.grant()
+			p.mu.Unlock()
+		}
 	}
 }
 

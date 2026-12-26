@@ -37,6 +37,46 @@ func TestARunSaysWhatHeldIt(t *testing.T) {
 	}
 }
 
+// A GROUP IS PLANNED AT THE WIDTH IT REACHED: twelve tests of a minute, six at once, that ran two at once are cut into four groups and not two.
+func TestAGroupIsPlannedAtTheWidthItReached(t *testing.T) {
+	const p = "wide"
+	listed, beside := map[string][]string{p: strings.Fields("a b c d e f g h i j k l")}, map[testKey]bool{}
+	times := widths(map[string]time.Duration{p: 6 * time.Minute}, map[string]float64{p: 720})
+	for _, n := range listed[p] {
+		times[testKey{p, n}], beside[testKey{p, n}] = 60, true
+	}
+	if m := medianTime(times); m != 60 {
+		t.Errorf("the median counts a width: %v", m)
+	}
+	groups := func() int { return len(plan(listed, times, 8, nil, beside, nil)) }
+	if n := groups(); n != 4 {
+		t.Errorf("%d groups, want 4: 720 s of tests, two at once, on eight machines", n)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantWidthAsGiven = true
+	defer func() { PlantWidthAsGiven = false }()
+	if n := groups(); n >= 4 {
+		t.Errorf("planned at the width given, %d groups: this cannot see it", n)
+	}
+}
+
+// THE POOL'S QUEUE IS IN THE ORDER ASKED, whoever waits first.
+func TestAPlaceInThePoolsQueueIsTakenWhenAsked(t *testing.T) {
+	p := newPool(100)
+	give := p.take(80)
+	first, second := p.ask(60), p.ask(60)
+	got := make(chan int, 2)
+	go func() { back := second(); got <- 2; back() }()
+	go func() { time.Sleep(10 * time.Millisecond); back := first(); got <- 1; back() }()
+	time.Sleep(20 * time.Millisecond)
+	give()
+	if a, b := <-got, <-got; a != 1 || b != 2 {
+		t.Errorf("granted %d then %d", a, b)
+	}
+}
+
 // A TEST NEVER SEEN WEIGHS AS ITS PACKAGE'S DO, so that new ones are not all put in one group: the longest process of a run was 18 minutes against the plan's 3 (check-time, 2026-12-25).
 func TestANewTestWeighsAsItsPackages(t *testing.T) {
 	times := map[testKey]float64{{"slow", "A"}: 10, {"slow", "B"}: 10}

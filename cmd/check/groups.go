@@ -201,7 +201,7 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 		if !ok {
 			own := map[testKey]float64{}
 			for j, t := range times {
-				if j.pkg == k.pkg {
+				if j.pkg == k.pkg && j.test != widthKey {
 					own[j] = t
 				}
 			}
@@ -252,7 +252,7 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 					ts, sum = append(ts, t), sum+w[t]
 				}
 			}
-			at := float64(max(wide, 1))
+			at := reached(times, p, wide)
 			parts, loads := lpt(ts, w, max(1, int(math.Ceil(sum/at/tau))))
 			for i, ts := range parts {
 				if len(ts) > 0 {
@@ -278,6 +278,33 @@ func plan(listed map[string][]string, times map[testKey]float64, m int, byList m
 	return out
 }
 
+// widthKey names, among a package's times, how many of its tests ran at once in its groups of those that may.
+const widthKey = "~width"
+
+// reached is how many tests at once a group of p that runs wide of them is planned at: what the last run reached, and not what it was given. Six at once of cmd/build were 2.7, and a group planned at
+// 3 minutes took 18, the run's longest (check-time, 2026-12-25).
+func reached(times map[testKey]float64, p string, wide int) float64 {
+	at := float64(max(wide, 1))
+	if w, ok := times[testKey{p, widthKey}]; ok && wide > 0 && !PlantWidthAsGiven {
+		return min(at, max(w, 1))
+	}
+	return at
+}
+
+// widths are what a run's groups reached, each package's: its tests' seconds over its processes'.
+func widths(took map[string]time.Duration, tests map[string]float64) map[testKey]float64 {
+	out := map[testKey]float64{}
+	for p, t := range took {
+		if t >= time.Minute { // of less, what is seen is the program's start
+			out[testKey{p, widthKey}] = tests[p] / t.Seconds()
+		}
+	}
+	return out
+}
+
+// PlantWidthAsGiven plans a group at the width it was given, as before (TestAGroupIsPlannedAtTheWidthItReached).
+var PlantWidthAsGiven bool
+
 // PlantNewTestLight weighs a test never seen by the median of all tests, as before (TestANewTestWeighsAsItsPackages).
 var PlantNewTestLight bool
 
@@ -286,8 +313,13 @@ func medianTime(times map[testKey]float64) float64 {
 		return 1
 	}
 	var xs []float64
-	for _, t := range times {
-		xs = append(xs, t)
+	for k, t := range times {
+		if k.test != widthKey {
+			xs = append(xs, t)
+		}
+	}
+	if len(xs) == 0 {
+		return 1
 	}
 	sort.Float64s(xs)
 	return xs[len(xs)/2]
@@ -554,8 +586,11 @@ func (c *checker) compilerStep() result {
 	changed := strings.Join(diff, ";") // planted.Nightly
 	asked := c.newAsked()
 	var wg sync.WaitGroup
+	// THE LONGEST ASKS FIRST: three to seven of twenty run at once, and Graham's bound is of a list in that order. Each asked when its goroutine began, in no order
+	sort.SliceStable(groups, func(i, j int) bool { return groups[i].load > groups[j].load })
 	for i, g := range groups {
 		wg.Add(1)
+		place := c.pool.ask(g.claim())
 		go func() {
 			defer wg.Done()
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
@@ -576,7 +611,12 @@ func (c *checker) compilerStep() result {
 			left := g.tests
 			// A GROUP STOPPED FOR THE MEMORY RUNS AGAIN, its claim twice what it was, so that it ends by running alone (memory.go, yielder)
 			once := func(claim uint64) (text string, err error, report map[testKey]testEvent, took time.Duration, stopped bool) {
-				defer c.pool.take(claim)()
+				granted := place
+				if granted == nil {
+					granted = c.pool.ask(claim)
+				}
+				place = nil
+				defer granted()()
 				var reads, opens string // where it says what it read, "" where nobody asks it
 				cmd := exec.Command("go", args...)
 				cmd.Dir = c.root
@@ -749,6 +789,16 @@ func (c *checker) compilerStep() result {
 			weights[k] = t
 		}
 	}
+	wideTook, wideTests := map[string]time.Duration{}, map[string]float64{}
+	for _, r := range runs {
+		if r.g.wide > 0 {
+			wideTook[r.g.pkg] += r.took
+			for _, e := range r.report {
+				wideTests[r.g.pkg] += e.Elapsed
+			}
+		}
+	}
+	maps.Copy(weights, widths(wideTook, wideTests))
 	_ = writeTestTimes(filepath.Join(c.work, c.observedTimes()), weights)
 	rel, _ := filepath.Rel(c.root, logPath)
 	n := 0

@@ -69,7 +69,8 @@ type ev struct {
 	shape       map[int]Val   // the shape of the buffer a tree makes, once a store has said it
 	builds      []int         // the buffers' scopes being evaluated, innermost last
 	depth       int
-	writing     int // how many expressions of notations' texts are being evaluated, each inside the last (written.go)
+	textAt      string // where in a notation's text the name being looked up stands, "" for one of the program's own
+	writing     int    // how many expressions of notations' texts are being evaluated, each inside the last (written.go)
 	steps       int
 	mostSteps   int // what steps may come to in a loop's run (staticLoop), 0 where none is made
 	// logic is the formula being made, where a tree means one (logic.go)
@@ -2050,6 +2051,9 @@ func (e *ev) global(n string) Val {
 		if _, ok := e.tg.Types[w]; ok {
 			return set{w}
 		}
+	}
+	if e.textAt != "" { // a name that a notation's text writes
+		e.refuse("the notation's text is refused%s: %s is not bound: it is not a parameter, not a definition, and not a primitive on this target", e.textAt, core.ShowName(n))
 	}
 	e.refuse("%s is not bound: it is not a parameter, not a definition, and not a primitive on this target", core.ShowName(n))
 	return nil

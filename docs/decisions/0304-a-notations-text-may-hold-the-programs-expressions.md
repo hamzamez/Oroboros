@@ -1,7 +1,7 @@
 # 0304 — A notation's text may hold the program's expressions
 
 Date: 2026-12-26
-Status: Accepted (hamza, 2026-12-26: "operations are run inside the grammar … `{ unit { l * w } }`", and "yes" to a notation's text using the variables around it). Not built. Item 3's spelling is for hamza to read. Extends item 5 of [0251](0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md).
+Status: Accepted (hamza, 2026-12-26: "operations are run inside the grammar … `{ unit { l * w } }`", and "yes" to a notation's text using the variables around it). Built 2026-12-26; item 3's spelling is for hamza to read. Extends item 5 of [0251](0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md).
 
 ## Context
 
@@ -27,7 +27,9 @@ with f the notation's reader, closed and run while compiling as now, g its meani
 2. **`of(a, e)` is the program's expression written at a..e − 1 of the text.** The compiler reads it, with J's reader, in the scope of the block, and never the notation. A name is the least of them. What is no expression, or names nothing in scope, is refused at its line and column in the file.
 3. **Spelled** `pub notation formula(w ∈ String) with value { … }`, `value` a function of the module: `fn value(t, of) { … }`.
 4. **An expression is worked out where the meaning asks for it**, once for each time it is asked, as an argument of an inlined definition is: effects keep the order the meaning has (ADR 0010, 0071), and one asked never is refused, since a reader of the program would think it was.
-5. **A variable used in a block is used.** What asks whether a name is used, or whether a value of a `relevant` set is on every path, asks after the meaning is staged.
+5. **A word of the text that is not asked for is nobody's name**: `kg` in a unit need be nothing in the program, and `fn m() { unit { m } }` calls nothing. One that is asked for inside itself is recursion, and refused.
+
+As it is built: `k { w }` is read as `k#with(⟨k's value⟩, fn(a, e) { ⟨the expression at a..e − 1⟩ })`, a call of a function given a function, so all that is decided of calls holds. The names that the text writes are handed over where the block stands, those that are in scope; the segment is read when it is asked for and closed over them (the core's form is `#written`; `core/written.go`, `eval/written.go`). An `if`, a block and a call may stand in it; a `case` over constructors, a `try` or a block of another notation is not read there yet.
 
 ## Why not
 
@@ -40,6 +42,7 @@ with f the notation's reader, closed and run while compiling as now, g its meani
 
 ## Consequences
 
-- `units` has `formula`, and `unit { kg m/s^2 }` for a unit; `prolog` a question with the program's values in it.
+- `next/formula` has `formula { 1/2 * g * t^2 }` and `unit { kg m/s^2 }`; `prolog` may have a question with the program's values in it.
+- A meaning whose loop holds something known only when the program runs is not run while compiling, so its state is functions, called at the end.
 - **The tools no longer know every use of a name by reading J.** Renaming, colouring and "never used" need the segments, which the compiler has when it has compiled the block. `oro check` may say them.
 - A block in a claim is refused, as it is now.

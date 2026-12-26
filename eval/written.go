@@ -45,7 +45,11 @@ func (e *ev) written(t Written, en *env) Val {
 	defer func() { e.writing-- }()
 	xs := make([]Val, len(over))
 	for i, k := range over {
+		if _, global := t.Xs[k].(Glob); global {
+			e.textAt = placeIn(t.Text, a+int64(max(0, strings.Index(t.Text[a:z], core.ShowName(t.Names[k])))), t.First, t.Indent)
+		}
 		xs[i] = e.eval(t.Xs[k], en)
+		e.textAt = ""
 	}
 	if len(xs) == 0 {
 		return e.eval(e.rd.exp(f.Body()), nil)

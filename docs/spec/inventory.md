@@ -35,11 +35,11 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 207 words of the core**, and j.md §1.4's keywords.
+**Result: 208 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 183 |
+| `specified` — a spec states it | 184 |
 | `recorded` — only research, a result document or code comments | 25 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 4 |
@@ -183,6 +183,7 @@ A target may not declare one, and declaring one is an **error**.
 | `the` | recorded — a range ascribed to a term, erased at emission; J refuses `the`, and writes a binder's claim `b ∈ S = e` (ADR 0069); the construct owes a spec | [ascribe-2026-09-03](../../gauntlet/results/ascribe-2026-09-03.md), [inlining-and-declarations.md](../inlining-and-declarations.md) |
 | `#is` | specified — a typing mark, (#is "S" e body): an unread binding's claim e ∈ S, S no range, kept on the body when β drops the binding; decided by the type checker as (the S e) and erased by ir.Entry before any other pass (ADR 0137) | [ADR 0137](../decisions/0137-an-unread-binders-typing-claim-is-checked.md), [typing-2026-11-19](../../gauntlet/results/typing-2026-11-19.md) |
 | `#notation` | specified — a notation's application, `(#notation first indent (alias.k a… "text"))`: the block's first line, the columns removed from its lines, and the definition applied to its arguments and its text; computed while compiling, staged in a region of its own and run whole by the IR's interpreter where staging does not compute it, its value static | [ADR 0251](../decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md), [j.md §1.3, §2.7](j.md), [state.md](state.md) |
+| `#written` | specified — the program's expression at a..e − 1 of a notation's text, `(#written first indent "text" a e "l" l "w" w …)`: every name the text writes beside what it is where the block stands, those that are nothing there left out; read as J where the notation's meaning asks for it, and closed over them | [ADR 0304](../decisions/0304-a-notations-text-may-hold-the-programs-expressions.md), [j.md §2.7](j.md) |
 
 **Indexing has no word at all.** `t[i]` is an application, because a table *is* a function with a
 known finite domain ([tables.md](tables.md)).

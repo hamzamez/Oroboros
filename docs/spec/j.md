@@ -405,7 +405,7 @@ expr        ::= literal | name | qualified | tag_expr | prime
               | if_expr | case_expr | loop_expr | try_expr | block
               | prefix expr | expr infix expr
               | quantified                             (in a claim position only)
-              | notation ( "(" arg,* ")" )? block      a notation's application (ADR 0251), computed while compiling, whether or not anything reads it; a sum with a success is eliminated there, its failure refused at the byte it names
+              | notation ( "(" arg,* ")" )? block      a notation's application (ADR 0251), computed while compiling, whether or not anything reads it; a sum with a success is eliminated there, its failure refused at the byte it names. One declared `pub notation k(… w ∈ String) … with v { … }`, on one line, is v(⟨its value⟩, of): of(a, e) is the program's expression written at the text's bytes a..e − 1, read in the scope the block stands in, where v asks for it (ADR 0304)
 qualified   ::= ident ( "." member )+                  a module's member, when ident names a module
 notation    ::= ident "." ident | ident                a `pub notation` of a module its first `use` lines name; bare, one a `use` line asks for or the file declares
 path        ::= ident ( "." ident )*

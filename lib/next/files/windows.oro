@@ -5,6 +5,7 @@
 provides win32 next/files/host {
     use result
     use llvm/os as los
+    use next/list as lists
     use next/path
     use os/host as store
     use windows/errhandlingapi
@@ -256,33 +257,25 @@ provides win32 next/files/host {
         case e {
             'some(_) -> e
             'none -> if k != 1 { remove(p) } else {
-                var dirs := array { "" : _ ∈ 0..15 }
-                dirs[0] := marked(p)
-                var n := 1
-                var bad := 0
-                keep = fn(o) { case o { 'some(e) -> if bad == 0 { bad := e } else { () }; 'none -> () } }
-                loop i = 0 invariant 0 <= i {
-                    i >= n || i >= len(dirs) -> ()
-                    else -> {
-                        dir = dirs[i]
-                        (_, e) = scanned(dir, fn(s) { s != "" }, fn() { true }, fn(name, k, _, _) {
-                            q = dir ++ "\\" ++ name
-                            if k != 1 { keep(remove(q)) } else {
-                                if n >= len(dirs) {
-                                    m = len(dirs)
-                                    if m > 2^40 { abandon("files: more than a million million folders") } else { () }
-                                    var g := array { if i < m { dirs[i] } else { "" } : i ∈ 0..2 * m - 1 }
-                                    dirs := g
-                                } else { () }
-                                if n < len(dirs) { dirs[n] := q; n := n + 1 } else { () }
-                            }
-                        })
-                        keep(e)
-                        again(i + 1)
+                lists.with("", fn(dirs) {
+                    dirs.push(marked(p))
+                    var bad := 0
+                    keep = fn(o) { case o { 'some(e) -> if bad == 0 { bad := e } else { () }; 'none -> () } }
+                    loop i = 0 invariant 0 <= i && dirs.ok() {
+                        i >= dirs.size() -> ()
+                        else -> {
+                            dir = dirs.at(i)
+                            (_, e) = scanned(dir, fn(s) { s != "" }, dirs.ok, fn(name, k, _, _) {
+                                q = dir ++ "\\" ++ name
+                                if k != 1 { keep(remove(q)) } else { dirs.push(q) }
+                            })
+                            keep(e)
+                            again(i + 1)
+                        }
                     }
-                }
-                loop i = if n <= len(dirs) { n } else { len(dirs) } { i < 1 || i > len(dirs) -> (); else -> { keep(remove(dirs[i - 1])); again(i - 1) } }
-                if bad == 0 { 'none } else { 'some(bad) }
+                    loop more = true invariant dirs.ok() { !more || dirs.size() < 1 -> (); else -> { keep(remove(dirs.pop())); again(true) } }
+                    if bad == 0 { 'none } else { 'some(bad) }
+                })
             }
         }
     }

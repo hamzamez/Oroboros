@@ -31,6 +31,7 @@
 //   - Where a file stands on the way to a place, as in "a.txt/b", it is 'missing on Windows and 'other on Linux.
 // What one host alone has, who owns a file, its permissions, its other names, is in that host's own modules: go/os, windows/fileapi.
 use next/files/host
+use next/list as lists
 use next/path
 use order
 use result
@@ -167,66 +168,49 @@ fn by_name(names ∈ Array(String)) (p ∈ Array(Int)) ensure len(p) == len(name
 
 // what is in the folder p
 pub fn list(p ∈ String) {
-    var t := array { record { name : "", kind : 'file, size : 0, changed : 0 } : _ ∈ 0..15 }
-    var n := 0
-    q = host.place(p)
-    (unsaid, e) = host.scan(q, fn() { 0 <= n && n <= len(t) }, fn(name, k, size, changed) {
-        // a table that grows is made in a `var` of its own: a store into a `t` that may be an alloc'd table copies it each time (world-2026-12-26 §4)
-        if n >= len(t) {
-            m = len(t)
-            if m > 2^40 { abandon("files: more than a million million names in one folder") } else { () }
-            var g := array { if i < m { t[i] } else { record { name : "", kind : 'file, size : 0, changed : 0 } } : i ∈ 0..2 * m - 1 }
-            t := g
-        } else { () }
-        if n < len(t) { t[n] := record { name : name, kind : kind(k), size : size, changed : changed }; n := n + 1 } else { () }
-    })
-    case e {
-        'some(e) -> result.'err(refused(q, 1, e))
-        'none -> {
-            p = by_name(alloc(array { t[i].name : i ∈ 0..n - 1 }))
-            result.'ok(record { entries : alloc(array { t[p[i]] : i ∈ 0..n - 1 }), unsaid : unsaid })
+    lists.with(record { name : "", kind : 'file, size : 0, changed : 0 }, fn(t) {
+        q = host.place(p)
+        (unsaid, e) = host.scan(q, t.ok, fn(name, k, size, changed) { t.push(record { name : name, kind : kind(k), size : size, changed : changed }) })
+        case e {
+            'some(e) -> result.'err(refused(q, 1, e))
+            'none -> {
+                p = by_name(alloc(array { t.at(i).name : i ∈ 0..t.size() - 1 }))
+                result.'ok(record { entries : alloc(array { t.at(p[i]) : i ∈ 0..t.size() - 1 }), unsaid : unsaid })
+            }
         }
-    }
+    })
 }
 
 // THE FOLDER root AND EVERY FOLDER IN IT, each once: visit(path, place, r) with its path from root, "" for root itself, its place, and what `list` said of it. A folder comes before those in it, and
 // those in their order, which is the order a person reads a tree in. A link is an entry and is not gone into, so the walk ends. What `visit` puts into a folder after its list was made is not visited.
 pub fn folders(root ∈ String, visit) {
-    var wait := array { "" : _ ∈ 0..15 }
-    var n := 1
-    loop more = true invariant 0 <= n && n <= len(wait) {
-        !more || n < 1 -> ()
-        else -> {
-            n := n - 1
-            p = wait[n]
-            place = if path.inside(p) { path.under(root, p) } else { root }
-            r = list(place)
-            // the last is put first, so that the first comes off first
-            case r {
-                result.'ok(l) -> loop i = len(l.entries) invariant 0 <= i && i <= len(l.entries) && 0 <= n && n <= len(wait) {
-                    i < 1 -> ()
-                    else -> {
-                        case l.entries[i - 1].kind {
-                            'folder -> {
-                                if n >= len(wait) {
-                                    m = len(wait)
-                                    if m > 2^40 { abandon("files: more than a million million folders") } else { () }
-                                    var g := array { if i < m { wait[i] } else { "" } : i ∈ 0..2 * m - 1 }
-                                    wait := g
-                                } else { () }
-                                if n < len(wait) { wait[n] := if p == "" { l.entries[i - 1].name } else { p ++ "/" ++ l.entries[i - 1].name }; n := n + 1 } else { () }
+    lists.with("", fn(wait) {
+        wait.push("")
+        loop more = true invariant wait.ok() {
+            !more || wait.size() < 1 -> ()
+            else -> {
+                p = wait.pop()
+                place = if path.inside(p) { path.under(root, p) } else { root }
+                r = list(place)
+                // the last is put first, so that the first comes off first
+                case r {
+                    result.'ok(l) -> loop i = len(l.entries) invariant 0 <= i && i <= len(l.entries) && wait.ok() {
+                        i < 1 -> ()
+                        else -> {
+                            case l.entries[i - 1].kind {
+                                'folder -> wait.push(if p == "" { l.entries[i - 1].name } else { p ++ "/" ++ l.entries[i - 1].name })
+                                else -> ()
                             }
-                            else -> ()
+                            again(i - 1)
                         }
-                        again(i - 1)
                     }
+                    result.'err(_) -> ()
                 }
-                result.'err(_) -> ()
+                visit(p, place, r)
+                again(true)
             }
-            visit(p, place, r)
-            again(true)
         }
-    }
+    })
 }
 
 // --- what is changed -------------------------------------------------------------------------------------------------------------------------

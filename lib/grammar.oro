@@ -481,35 +481,61 @@ pub fn place(src ∈ Array(0..255), at ∈ Nat) (String) where at <= len(src) &&
 //
 // Definitions are `rule NAME <- e` (spaces skipped before each item), `token NAME <- e` (nothing skipped) and `skip <- e` (what a
 // space is, nothing if none); e is Ford's: `/` ordered choice, juxtaposition sequence, `*` `+` `?`, `!` `&`, `"…"` and `'…'`
-// texts with `\n \t \r \\ \"`, `[…]` a class with ranges `a-z`, `.` any byte, `( e )`; `//` comments. Rules are numbered: 0 the
-// start (the first definition, then the spaces after it), 1 `skip`, then each `rule` and `token` in the order written, and the
-// parse's events are each rule's and token's node, open 2r and close 2r + 1.
+// texts, `[…]` a class with ranges `a-z` and `[^…]` every byte but those, `.` any byte, `( e )`; `//` comments. In a text and a
+// class `\n \t \r \\ \"` are what they are elsewhere, and `\x1f` a byte by its two digits. Rules are numbered: 0 the start (the first
+// definition, and the spaces before and after it), 1 `skip`, then each `rule`, `token` and operator in the order written, and the parse's
+// events are each one's node, open 2r and close 2r + 1.
+//
+// A NAME FOR A READER may stand after a rule's or a token's own, `token number "a number" <- [0-9]+`: what a failure says was
+// expected. A token that gives none goes by its own.
+//
+// OPERATORS (pg_climb has their meaning) are a definition of their own, an operand and then the levels, the loosest first:
+//
+//   operators sum <- number / "(" sum ")" {
+//       left plus "+" minus "-"
+//       left times "*" over "/"
+//       prefix negative "-"
+//       right power "^"
+//   }
+//
+// Each is a name and a text, a class or an `( e )`. `left`, `right` and `none` say which way a run of one level leans, or that there is none;
+// `prefix` and `postfix` stand before and after. An operator's node is itself and its right operand, so it closes after both its
+// operands: the closes, in order, are the expression in postfix.
 //
 // THE BOOTSTRAP (META II, Schorre 1964): the text is read by a grammar of grammars written with the combinators above, and its
 // events, in postorder, folded into the combinators' value on a stack of fragments held flat, one table of code and one of
 // classes, each fragment's first instruction and first class beside it. A fragment's class numbers are its own, from 0; joining
 // fragments moves each one's past the classes before it, as seq does.
 
-pg_sp = many(alt(class(" \t\r\n"), seq(text("//"), many(seq(not(byte(10)), anybyte())))))
+// Its lexemes are rules of their own, 2 to 5, called and not unfolded where they are used: the spaces' stand before every item.
+pg_sp = call(2)
+pg_ident = call(3)
+pg_quoted = call(4)
+pg_set = call(5)
+pg_spaces = many(alt(class(" \t\r\n"), seq(text("//"), many(seq(not(byte(10)), anybyte())))))
 pg_alpha = alt(alt(range(97, 122), range(65, 90)), byte(95))
-pg_ident = seq(pg_alpha, many(alt(pg_alpha, range(48, 57))))
-pg_kw = seq(alt(alt(text("rule"), text("token")), alt(text("skip"), text("operators"))), not(alt(pg_alpha, range(48, 57))))
-pg_quoted = alt(seq(byte(34), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(34)), anybyte()))), byte(34))),
-    seq(byte(39), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(39)), anybyte()))), byte(39))))
-pg_set = seq(byte(91), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(93)), anybyte()))), byte(93)))
+pg_letter = alt(pg_alpha, range(48, 57))
+pg_escape = seq(byte(92), anybyte())
+pg_kw = seq(alt(alt(text("rule"), text("token")), alt(text("skip"), text("operators"))), not(pg_letter))
+// a text or a class: its two ends, and between them escapes and every other byte
+fn pg_between(open, shut, but) { seq(byte(open), seq(many(alt(pg_escape, but)), byte(shut))) }
+fn pg_but(c) { alt(range(0, c - 1), if c < 92 { alt(range(c + 1, 91), range(93, 255)) } else { range(c + 1, 255) }) }
 pg_primary = alt(alt(capture(6, seq(not(pg_kw), pg_ident)), capture(7, pg_quoted)),
     alt(alt(capture(8, pg_set), capture(9, byte(46))), seq(seq(byte(40), pg_sp), seq(call(1), seq(pg_sp, byte(41))))))
-pg_suffix = alt(capture(5, seq(pg_primary, seq(pg_sp, class("*+?")))), pg_primary)
+// a suffix's node holds its primary, whether or not the suffix is there: written `primary suffix / primary`, a parenthesis was read
+// twice at each depth of them
+pg_suffix = capture(5, seq(pg_primary, opt(seq(pg_sp, capture(16, class("*+?"))))))
 pg_prefix = alt(capture(4, seq(class("!&"), seq(pg_sp, pg_suffix))), pg_suffix)
 pg_seq = capture(3, many(seq(pg_sp, pg_prefix)))
 pg_alt = capture(2, seq(pg_seq, many(seq(seq(pg_sp, byte(47)), pg_seq))))
-pg_def = capture(1, seq(seq(pg_sp, capture(10, pg_kw)), seq(seq(pg_sp, opt(capture(11, pg_ident))), seq(seq(pg_sp, opt(capture(12, pg_quoted))), seq(seq(pg_sp, text("<-")), seq(call(1), opt(seq(seq(pg_sp, byte(123)), seq(many1(pg_level), seq(pg_sp, byte(125)))))))))))
 // a level of operators, its word and then each operator, a name and its text
-pg_letter = alt(pg_alpha, range(48, 57))
 pg_word = seq(alt(alt(alt(text("left"), text("right")), text("none")), alt(text("prefix"), text("postfix"))), not(pg_letter))
 pg_mark = alt(alt(capture(7, pg_quoted), capture(8, pg_set)), seq(seq(byte(40), pg_sp), seq(call(1), seq(pg_sp, byte(41)))))
 pg_level = seq(seq(pg_sp, capture(14, pg_word)), many1(capture(15, seq(seq(pg_sp, capture(13, pg_ident)), seq(pg_sp, pg_mark)))))
-pg_grammar = add(add(empty(), seq(many(pg_def), pg_sp)), pg_alt)
+pg_def = capture(1, seq(seq(pg_sp, capture(10, pg_kw)), seq(seq(pg_sp, opt(capture(11, pg_ident))), seq(seq(pg_sp, opt(capture(12, pg_quoted))),
+    seq(seq(pg_sp, text("<-")), seq(call(1), opt(seq(seq(pg_sp, byte(123)), seq(many1(pg_level), seq(pg_sp, byte(125)))))))))))
+pg_grammar = add(add(add(add(add(add(empty(), seq(many(pg_def), pg_sp)), pg_alt), pg_spaces), seq(pg_alpha, many(pg_letter))),
+    alt(pg_between(34, 34, pg_but(34)), pg_between(39, 39, pg_but(39)))), pg_between(91, 93, alt(range(0, 91), range(94, 255))))
 
 pg_codecap = 16384
 pg_fragcap = 1024
@@ -542,22 +568,37 @@ fn pg_same(src, a, b, n) {
     }
 }
 
-// a fragment's code written at pos, its class numbers past kpos / 256 classes; its classes at kpos
+// a fragment's code written at pos and its classes at kpos, each class once: one that is there already, `[0-9]` of another rule, is that one
 fn pg_put(gc inout, gk inout, code, cl, fs, fk, i, nf, ct, kt, pos, kpos) {
     lo = fs[i]
     hi = if i + 1 < nf { fs[i + 1] } else { ct }
     klo = fk[i]
     khi = if i + 1 < nf { fk[i + 1] } else { kt }
+    var to := array { 0 : _ ∈ 0..255 }
+    top = loop c = 0, top = kpos / 256 {
+        klo + c * 256 >= khi -> top
+        else -> {
+            e = loop e = 0 {
+                e >= top -> top
+                else -> {
+                    same = loop q = 0 { q >= 256 -> true; gk[e * 256 + q] != cl[klo + c * 256 + q] -> false; else -> again(q + 1) }
+                    if same { e } else { again(e + 1) }
+                }
+            }
+            to[c] := e
+            if e == top { ignore(loop q = 0 { q >= 256 -> 0; else -> { gk[top * 256 + q] := cl[klo + c * 256 + q]; again(q + 1) } }) } else { () }
+            again(c + 1, if e == top { top + 1 } else { top })
+        }
+    }
     ignore(loop q = 0 {
         q >= hi - lo -> 0
         else -> {
             x = code[lo + q]
-            gc[pos + q] := case x { 'set(c) -> 'set(c + kpos / 256); 'span(c) -> 'span(c + kpos / 256); _ -> x }
+            gc[pos + q] := case x { 'set(c) -> 'set(to[c]); 'span(c) -> 'span(to[c]); _ -> x }
             again(q + 1)
         }
     })
-    ignore(loop q = 0 { q >= khi - klo -> 0; else -> { gk[kpos + q] := cl[klo + q]; again(q + 1) } })
-    (pos + hi - lo, kpos + khi - klo)
+    (pos + hi - lo, top * 256)
 }
 
 // AN EXPRESSION'S OPERATORS, by levels 1 to n, the loosest first. The grammar they stand for is the ladder, a rule a level:
@@ -654,8 +695,16 @@ fn pg_climb(gc inout, gk inout, gs inout, code, cl, fs, fk, i, nf, ct, kt, on, o
 // a text's byte, its first or one past it
 fn pg_byte(c, first?) { if first? { 'byte(c) } else { 'next(c) } }
 
-// the byte a text's escape stands for
-fn pg_escaped(c) { if c == 110 { 10 } else { if c == 116 { 9 } else { if c == 114 { 13 } else { c } } } }
+// the byte written at j of a grammar's text or class, by itself or by an escape, and where the next is written
+fn pg_char(src, j) {
+    if src[j] != 92 { (src[j], j + 1) } else {
+        c = src[j + 1]
+        if c == 120 { (pg_hex(src[j + 2]) * 16 + pg_hex(src[j + 3]), j + 4) } else {
+            (if c == 110 { 10 } else { if c == 116 { 9 } else { if c == 114 { 13 } else { c } } }, j + 2)
+        }
+    }
+}
+fn pg_hex(c) { case { c >= 48 && c <= 57 -> c - 48; c >= 97 && c <= 102 -> c - 87; c >= 65 && c <= 70 -> c - 55; else -> 0 } }
 
 // the rule or token the bytes o..p - 1 name, of nn names, or -1; an operator is none
 fn pg_named(src, nst, nln, nop, nn, o, p) {
@@ -742,6 +791,8 @@ fn pg_folded(src, ne, ev) {
     var lv := 0
     var how := 0
     var qn := 2 + nn
+    // the suffix met and not yet put on its primary, or 0
+    var suffix := 0
     // the fold: k the event, nf the fragments, ct and kt the code's and the classes' tops, d the open nodes, kind the definition's
     // (1 rule, 2 token, 3 skip), nr the rules and tokens folded, si skip's fragment
     (nf, ct, kt, si) = loop k = 0, nf = 0, ct = 0, kt = 0, d = 0, kind = 0, nr = 0, si = 0 - 1 {
@@ -789,22 +840,20 @@ fn pg_folded(src, ne, ev) {
                         r == 7 -> {
                             c2 = loop j = o + 1, c = ct {
                                 j >= p - 1 -> c
-                                src[j] == 92 -> { code[c] := pg_byte(pg_escaped(src[j + 1]), c == ct); again(j + 2, c + 1) }
-                                else -> { code[c] := pg_byte(src[j], c == ct); again(j + 1, c + 1) }
+                                else -> { (b, j2) = pg_char(src, j); code[c] := pg_byte(b, c == ct); again(j2, c + 1) }
                             }
                             (c2, kt)
                         }
                         else -> {
-                            // a class: its row of 256, each byte or range of the brackets 1
-                            ignore(loop j = o + 1 {
+                            // a class: its row of 256, each byte or range of the brackets 1; of `[^…]`, its complement, 0
+                            out = if src[o + 1] == 94 { 1 } else { 0 }
+                            ignore(loop x = 0 { x > 255 -> 0; else -> { cl[kt + x] := out; again(x + 1) } })
+                            ignore(loop j = o + 1 + out {
                                 j >= p - 1 -> 0
                                 else -> {
-                                    lo = if src[j] == 92 { pg_escaped(src[j + 1]) } else { src[j] }
-                                    j2 = if src[j] == 92 { j + 2 } else { j + 1 }
-                                    (hi, j3) = if j2 + 1 < p - 1 && src[j2] == 45 {
-                                        if src[j2 + 1] == 92 { (pg_escaped(src[j2 + 2]), j2 + 3) } else { (src[j2 + 1], j2 + 2) }
-                                    } else { (lo, j2) }
-                                    ignore(loop x = lo { x > hi -> 0; else -> { cl[kt + x] := 1; again(x + 1) } })
+                                    (lo, j2) = pg_char(src, j)
+                                    (hi, j3) = if j2 + 1 < p - 1 && src[j2] == 45 { pg_char(src, j2 + 1) } else { (lo, j2) }
+                                    ignore(loop x = lo { x > hi -> 0; else -> { cl[kt + x] := 1 - out; again(x + 1) } })
                                     again(j3)
                                 }
                             })
@@ -816,10 +865,13 @@ fn pg_folded(src, ne, ev) {
                     ct3 = if kind == 1 { pg_open(code, ct, ct2); code[ct] := 'call(1); ct2 + 1 } else { ct2 }
                     again(k + 1, nf + 1, ct3, kt2, d - 1, kind, nr, si)
                 }
+                r == 16 -> { suffix := src[o]; again(k + 1, nf, ct, kt, d - 1, kind, nr, si) }
+                r == 5 && suffix == 0 -> again(k + 1, nf, ct, kt, d - 1, kind, nr, si)
                 r == 5 || r == 4 -> {
                     a = if nf > 0 { fs[nf - 1] } else { 0 }
                     n = ct - a
-                    op = if r == 5 { src[p - 1] } else { src[o] }
+                    op = if r == 5 { suffix } else { src[o] }
+                    suffix := 0
                     ct2 = case {
                         op == 42 && n == 1 && case code[a] { 'set(c) -> 1; _ -> 0 } == 1 -> {
                             code[a] := case code[a] { 'set(c) -> 'span(c); _ -> code[a] }
@@ -918,7 +970,7 @@ fn pg_folded(src, ne, ev) {
             }
         }
     }
-    // THE GRAMMAR, as add would make it, written in its tables: the call of rule 0, the end and a fail; rule 0, the first rule and
+    // THE GRAMMAR, as add would make it, written in its tables: the call of rule 0, the end and a fail; rule 0, the spaces, the first rule and
     // then the spaces; rule 1, skip; then each rule and token, each followed by its return, its classes after those before it
     var gc := array { 'fail : _ ∈ 0..pg_codecap - 1 }
     var gk := array { 0 : _ ∈ 0..pg_codecap * 4 - 1 }
@@ -927,11 +979,12 @@ fn pg_folded(src, ne, ev) {
     gc[1] := 'end
     gc[2] := 'fail
     gs[0] := 3
-    gc[3] := 'call(2)
-    gc[4] := 'call(1)
-    gc[5] := 'ret
-    gs[1] := 6
-    (p1, k1) = if si >= 0 { pg_put(gc, gk, code, cl, fs, fk, si, nf, ct, kt, 6, 0) } else { (6, 0) }
+    gc[3] := 'call(1)
+    gc[4] := 'call(2)
+    gc[5] := 'call(1)
+    gc[6] := 'ret
+    gs[1] := 7
+    (p1, k1) = if si >= 0 { pg_put(gc, gk, code, cl, fs, fk, si, nf, ct, kt, 7, 0) } else { (7, 0) }
     gc[p1] := 'ret
     (pn, kn) = loop i = 0, pos = p1 + 1, kpos = k1 {
         i >= nf -> (pos, kpos)
@@ -962,8 +1015,7 @@ fn pg_folded(src, ne, ev) {
             } else {
                 loop j = ls[r], n = t {
                     j >= le[r] -> n
-                    src[j] == 92 -> { gn[n] := pg_escaped(src[j + 1]); again(j + 2, n + 1) }
-                    else -> { gn[n] := src[j]; again(j + 1, n + 1) }
+                    else -> { (b, j2) = pg_char(src, j); gn[n] := b; again(j2, n + 1) }
                 }
             }
             ga[r + 1] := e

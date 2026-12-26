@@ -1,0 +1,42 @@
+// why: WHY A FILE IS NO JSON, IN WORDS.
+//
+//   why FILE...      for each file, "FILE: right", or where it is wrong and what was expected there
+//
+//   $ why settings.json
+//   settings.json: line 3, column 3: expected `,` or `}`, found `"port": 8080`
+//
+// jlint asks Go's own decoder, which says where it stopped and what letter it met. Here the grammar is RFC 8259's, written once, and the
+// words come from it: the names it gives its rules, "a value", are what a person is told. A name is all that was written for it.
+use grammar
+use os
+use io
+use result
+
+json = grammar.peg {
+    skip <- [ \t\n\r]*
+    rule value "a value" <- object / array / string / number / "true" / "false" / "null"
+    rule object <- "{" (pair ("," pair)*)? "}"
+    rule pair <- string ":" value
+    rule array <- "[" (value ("," value)*)? "]"
+    token string "a string" <- '"' [^"\\\x00-\x1f]* (escape [^"\\\x00-\x1f]*)* '"'
+    token escape "an escape" <- "\\" (["\\/bfnrt] / "u" hex hex hex hex)
+    token hex "a hexadecimal digit" <- [0-9a-fA-F]
+    token number "a number" <- "-"? ("0" / [1-9] [0-9]*) ("." [0-9]+)? ([eE] [+\-]? [0-9]+)?
+}
+
+fn asked(name) (String) {
+    case os.ReadFile(name) {
+        result.'err(e) -> "it cannot be read"
+        result.'ok(src) -> if len(src) >= 2^24 { "it is larger than this reads" } else {
+            (ok, _, _) = grammar.parse(json, src)
+            if ok == 1 { "right" } else { grammar.wrong(json, src) }
+        }
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    if len(av) < 2 { ignore(io.print_line("usage: why FILE...")) } else {
+        loop i = 1 { i >= len(av) -> (); else -> { ignore(io.print_line(av[i] ++ ": " ++ asked(av[i]))); again(i + 1) } }
+    }
+}

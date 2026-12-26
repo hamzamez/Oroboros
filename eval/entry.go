@@ -34,17 +34,18 @@ type Program struct {
 	led        *ledger // the ends of the claims written (ledger.go), nil where no compile asks
 	rd         *reader
 	claimed    map[string]status
-	unfolded   map[string]string   // each set read through its names (denotes)
-	specs      map[string]*ir.Spec // the logic's functions, each with its equation (lemma.go)
-	laws       map[string]*ir.Law  // the host's, each with its promise (logic.go)
-	inProof    map[string]bool     // the lemmas being proven
-	notProven  map[string]refusal  // why a definition's claims were not
-	speaks     map[string]bool     // whether a definition speaks of one
-	standingAt map[string]bool     // whether its body's claims are at its calls' sets (copies.go)
-	standing   map[string]bool     // whether a definition's claim stands with its body's, where asked (logic.go)
-	pathsOf    map[string]int      // how many call paths come to a definition (shared.go)
-	wholes     map[string]bool     // the definitions proven whole, their bodies' claims with them (element.go)
-	owing      bool                // one is being
+	unfolded   map[string]string         // each set read through its names (denotes)
+	specs      map[string]*ir.Spec       // the logic's functions, each with its equation (lemma.go)
+	laws       map[string]*ir.Law        // the host's, each with its promise (logic.go)
+	inProof    map[string]bool           // the lemmas being proven
+	notProven  map[string]refusal        // why a definition's claims were not
+	speaks     map[string]bool           // whether a definition speaks of one
+	standingAt map[string]bool           // whether its body's claims are at its calls' sets (copies.go)
+	standing   map[string]bool           // whether a definition's claim stands with its body's, where asked (logic.go)
+	pathsOf    map[string]map[string]int // how many call paths come to a definition, from the entries and from each definition proven (shared.go)
+	proving    string                    // the definition whose proof this is, "" where it is the program
+	wholes     map[string]bool           // the definitions proven whole, their bodies' claims with them (element.go)
+	owing      bool                      // one is being
 	tags       map[string]string
 	tagOf      map[*core.Term]string
 	env        *core.Env

@@ -19,6 +19,13 @@ module windows/setupapi {
             else -> { (d, ok) = SetupDiEnumDeviceInterfaces(found, 'none, kind, i); if ok == 0 { (errhandlingapi.ended(259), acc) } else { again(i + 1, step(acc, d)) } }
         }
     }
+    // THE DRIVERS OF A DEVICE d of the list, once SetupDiBuildDriverInfoList_DeviceInfoData has made the list of them, of the same kind: SPDIT_CLASSDRIVER 1, SPDIT_COMPATDRIVER 2. SetupDiEnumDriverInfoA's page: until there are no more, ERROR_NO_MORE_ITEMS.
+    pub fn drivers(found, d, kind, z, step) {
+        loop i = 0, acc = z {
+            i >= 2^32 - 1 -> (31, acc)
+            else -> { (e, ok) = SetupDiEnumDriverInfoA_DeviceInfoData(found, d, kind, i); if ok == 0 { (errhandlingapi.ended(259), acc) } else { again(i + 1, step(acc, e)) } }
+        }
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/setupapi {

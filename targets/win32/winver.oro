@@ -2,6 +2,40 @@
 //
 // A FILE'S VERSION is a block of bytes: GetFileVersionInfoSizeA its size, 0 where there is none, and GetFileVersionInfoA the bytes. VerQueryValueA answers an
 // address inside the block, which a program cannot hold, so it is left out: the fixed part is found by its signature, 0xFEEF04BD, in the program's own table.
+module windows/winver {
+    use llvm
+    use llvm/str
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
+    // WHAT A PROGRAM'S FILE SAYS OF ITSELF: the text by a name of it, "FileDescription", "CompanyName", "ProductName", "LegalCopyright", "OriginalFilename"…, in the first language it has. 'none where the file has no such text, no version
+    // at all, or cannot be read. VerQueryValueA answers an address inside what GetFileVersionInfoA wrote, so both are in room of Windows' own; its page: 0 where there is no such name, and `n`, a text's characters, 0 where it has no value.
+    // A language is two WORDs at \VarFileInfo\Translation, its own and its code page's, and a text's path has them in hexadecimal.
+    fn GetFileVersionInfoA_at(path ∈ String, handle ∈ minwindef.DWORD, n ∈ minwindef.DWORD, room ∈ ptr) (r ∈ minwindef.BOOL) where nulfree(path) ensure path' ↦ _ { host expr call GetFileVersionInfoA(path, handle, n, room) stdcall lib "version" }
+    fn VerQueryValueA(room ∈ ptr, name ∈ String) (at ∈ basetsd.ULONG_PTR, n ∈ minwindef.UINT, r ∈ minwindef.BOOL) where nulfree(name) ensure name' ↦ _ { host expr call VerQueryValueA(room, name, &at, &n) stdcall lib "version" }
+    fn hex4(n ∈ 0..65535) (String) {
+        digits = array { 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 67, 68, 69, 70 }
+        str.text(array { digits[n / 4096], digits[n / 256 mod 16], digits[n / 16 mod 16], digits[n mod 16] })
+    }
+    pub fn value(path ∈ String, name ∈ String) (Option(String)) where nulfree(path) && nulfree(name) {
+        (_, size) = GetFileVersionInfoSizeA(path)
+        if size == 0 || size > 2^24 { 'none } else {
+            held.room(size, 'none, fn(p) {
+                if GetFileVersionInfoA_at(path, 0, size, p) == 0 { 'none } else {
+                    (at, n, ok) = VerQueryValueA(p, "\\VarFileInfo\\Translation")
+                    if ok == 0 || at == 0 || n < 4 { 'none } else {
+                        pair = held.number(llvm.pointer_of(at))
+                        where_it_is = "\\StringFileInfo\\" ++ hex4(pair mod 65536) ++ hex4(pair / 65536) ++ "\\" ++ name
+                        if !nulfree(where_it_is) { 'none } else {
+                            (text, m, there) = VerQueryValueA(p, where_it_is)
+                            if there == 0 || m == 0 { 'none } else { held.text(text) }
+                        }
+                    }
+                }
+            })
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winver {
     use windows/minwindef
@@ -14,5 +48,4 @@ module windows/winver {
     pub fn GetFileVersionInfoExA(dwFlags ∈ minwindef.DWORD, lpwstrFilename ∈ String, dwHandle ∈ minwindef.DWORD, lpData ∈ Array(0..255) inout) (r ∈ minwindef.BOOL) where nulfree(lpwstrFilename) && dwHandle == 0 && len(lpData) <= 2^32-1 ensure lpwstrFilename' ↦ _ { host expr call GetFileVersionInfoExA(dwFlags, lpwstrFilename, dwHandle, len(lpData), lpData) stdcall lib "version" }
     pub fn VerLanguageNameA(wLang ∈ minwindef.DWORD, szLang ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(szLang) <= 2^32-1 { host expr call VerLanguageNameA(wLang, szLang, len(szLang)) stdcall lib "kernel32" }
 }
-// left out, a pointer to what the header does not say: VerQueryValueA, VerQueryValueW
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetFileVersionInfoExW, GetFileVersionInfoSizeExW, GetFileVersionInfoSizeW, GetFileVersionInfoW, VerFindFileW, VerInstallFileW, VerLanguageNameW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): GetFileVersionInfoExW, GetFileVersionInfoSizeExW, GetFileVersionInfoSizeW, GetFileVersionInfoW, VerFindFileW, VerInstallFileW, VerLanguageNameW, VerQueryValueW

@@ -2,10 +2,14 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/sensapi {
     use windows/minwindef
+    pub set QOCINFO = record { dwFlags ∈ minwindef.DWORD, dwInSpeed ∈ minwindef.DWORD, dwOutSpeed ∈ minwindef.DWORD }
+    repr QOCINFO c(dwSize ∈ minwindef.DWORD = size, dwFlags, dwInSpeed, dwOutSpeed)
+    pub fn IsDestinationReachableA(lpszDestination ∈ String, lpQOCInfo ∈ Option(ptr)) (r ∈ minwindef.BOOL) where nulfree(lpszDestination) { host expr call IsDestinationReachableA stdcall lib "sensapi" }
+    pub fn IsDestinationReachableA_lpQOCInfo(lpszDestination ∈ String, lpQOCInfo ∈ QOCINFO inout) (r ∈ minwindef.BOOL) where nulfree(lpszDestination) { host expr call IsDestinationReachableA(lpszDestination, &lpQOCInfo) stdcall lib "sensapi" }
     pub fn IsNetworkAlive() (lpdwFlags ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call IsNetworkAlive(&lpdwFlags) stdcall lib "sensapi" }
     pub NETWORK_ALIVE_LAN = 1
     pub NETWORK_ALIVE_WAN = 2
     pub NETWORK_ALIVE_AOL = 4
     pub NETWORK_ALIVE_INTERNET = 8
 }
-// left out, a pointer whose direction the header does not say: IsDestinationReachableA, IsDestinationReachableW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): IsDestinationReachableW

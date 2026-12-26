@@ -151,9 +151,11 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		t.Fatal(err)
 	}
 	evident := map[string]bool{}
+	dll := map[string]string{} // the DLL exports.py found a function in, for one no import library of the SDK's names
 	for _, r := range rows {
 		if r.Kind == "fn" {
 			evident["windows/"+r.Header+"."+r.Name] = true
+			dll["windows/"+r.Header+"."+r.Name] = r.Facts["dll"]
 		}
 	}
 	checked, clangs := 0, 0
@@ -169,6 +171,9 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		case lacksPrototype(tg, n):
 			t.Errorf("%s is declared by hand and the SDK's %s declares no such function", n, moduleOfName(n))
 		default:
+			if g.Lib == "" {
+				g.Lib = dll["windows/"+strings.TrimPrefix(moduleOfName(n), "windows/")+"."+g.CSym]
+			}
 			if err := agreeC(tg, n, prim(n), g); err != nil {
 				t.Error(err)
 			}
@@ -634,45 +639,47 @@ var trpSurface = []string{"1", "5", "1", "3", "1", "1", "1", "0", "8", "42949672
 // returns, this structure contains information about the user's file
 // selection"), written by hand (ADR 0022). The model is held to its own rule
 // there: it must still say not callable, for no other reason than that argument.
-var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSaveFileNameA": "LPOPENFILENAMEA", "ChooseFontA": "LPCHOOSEFONTA",
+var undirected = map[string]string{"GetOpenFileNameA": "LPOPENFILENAMEA", "GetSaveFileNameA": "LPOPENFILENAMEA", "ChooseFontA": "LPCHOOSEFONTA", "ChooseColorA": "LPCHOOSECOLORA",
 	"PageSetupDlgA": "LPPAGESETUPDLGA"}
 
 // readByAPerson are functions a person declared off their pages, which say what the prototype's annotations do not: the survey reads those alone, and calls none it cannot.
 var readByAPerson = map[string]string{
-	"GetMonitorInfoA":             "either of two structs, by the size written in the first field, and the target declares the longer",
-	"LCMapStringA":                "its length is of a second call that asks for it, `_Inexpressible_`",
-	"SCardListReadersA":           "its list allocated by the function or given to it, by the count's value before the call",
-	"PathAddBackslashA":           "it answers an address inside the text it is given, a kind of its own here",
-	"StrCatBuffA":                 "it answers the text it is given, a kind of its own here",
-	"StrNCatA":                    "it answers the text it is given, a kind of its own here",
-	"DrawTextA":                   "its text read, or written where a flag asks, which its annotation says by a condition",
-	"DrawTextExA":                 "its text read, or written where a flag asks, which its annotation says by a condition",
-	"GetDIBits":                   "its header a BITMAPINFO that the annotation reads as a BITMAPINFOHEADER",
-	"SetDIBitsToDevice":           "its header a BITMAPINFO, a struct whose last field is as long as another says",
-	"StretchDIBits":               "its header a BITMAPINFO, a struct whose last field is as long as another says",
-	"ReadConsoleOutputA":          "a table of cells whose count is a product of two fields of a struct given by value",
-	"WriteConsoleOutputA":         "a table of cells whose count is a product of two fields of a struct given by value",
-	"ReadConsoleOutputW":          "a table of cells whose count is a product of two fields of a struct given by value",
-	"WriteConsoleOutputW":         "a table of cells whose count is a product of two fields of a struct given by value",
-	"FindNextVolumeW":             "UTF-16, read here as a table of its bytes and its length",
-	"FindNextFileNameW":           "UTF-16, read here as a table of its bytes and its length",
-	"FindNextStreamW":             "UTF-16, read here as a table of its bytes, its struct's",
-	"lstrcpynW":                   "UTF-16, read here as a table of its bytes (winnt.HostWide)",
-	"lstrlenW":                    "UTF-16, read here as a table of its bytes (winnt.HostWide)",
-	"CryptProtectData":            "its bytes in a struct of a length and an address, which its page says it reads",
-	"EnumCalendarInfoExEx":        "a function it calls for each, whose text its page says is read before it answers",
-	"EnumDateFormatsExEx":         "a function it calls for each, whose text its page says is read before it answers",
-	"EnumSystemLocalesEx":         "a function it calls for each, whose text its page says is read before it answers",
-	"EnumTimeFormatsEx":           "a function it calls for each, whose text its page says is read before it answers",
-	"EnumUILanguagesW":            "a function it calls for each, whose text its page says is read before it answers",
-	"EnumWindowStationsW":         "a function it calls for each, whose text its page says is read before it answers",
-	"WinHttpQueryDataAvailable":   "its handle's type is of a header the survey does not read",
-	"PrivilegeCheck":              "a struct whose last field is as long as another says, taken here as its bytes",
-	"CredReadA":                   "a block it makes, which CredFree gives back, read here at its address",
-	"WTSEnumerateSessionsA":       "a block it makes, which WTSFreeMemory gives back, read here at its address",
-	"WTSQuerySessionInformationA": "a block it makes, which WTSFreeMemory gives back, read here at its address",
-	"EvtNext":                     "handles written one after another, of which the target asks for one",
-	"WinVerifyTrust":              "a struct whose text is behind an address, which its page says it reads",
+	"GetMonitorInfoA":                "either of two structs, by the size written in the first field, and the target declares the longer",
+	"LCMapStringA":                   "its length is of a second call that asks for it, `_Inexpressible_`",
+	"SCardListReadersA":              "its list allocated by the function or given to it, by the count's value before the call",
+	"PathAddBackslashA":              "it answers an address inside the text it is given, a kind of its own here",
+	"StrCatBuffA":                    "it answers the text it is given, a kind of its own here",
+	"StrNCatA":                       "it answers the text it is given, a kind of its own here",
+	"DrawTextA":                      "its text read, or written where a flag asks, which its annotation says by a condition",
+	"DrawTextExA":                    "its text read, or written where a flag asks, which its annotation says by a condition",
+	"GetDIBits":                      "its header a BITMAPINFO that the annotation reads as a BITMAPINFOHEADER",
+	"SetDIBitsToDevice":              "its header a BITMAPINFO, a struct whose last field is as long as another says",
+	"StretchDIBits":                  "its header a BITMAPINFO, a struct whose last field is as long as another says",
+	"ReadConsoleOutputA":             "a table of cells whose count is a product of two fields of a struct given by value",
+	"WriteConsoleOutputA":            "a table of cells whose count is a product of two fields of a struct given by value",
+	"ReadConsoleOutputW":             "a table of cells whose count is a product of two fields of a struct given by value",
+	"WriteConsoleOutputW":            "a table of cells whose count is a product of two fields of a struct given by value",
+	"FindNextVolumeW":                "UTF-16, read here as a table of its bytes and its length",
+	"FindNextFileNameW":              "UTF-16, read here as a table of its bytes and its length",
+	"FindNextStreamW":                "UTF-16, read here as a table of its bytes, its struct's",
+	"lstrcpynW":                      "UTF-16, read here as a table of its bytes (winnt.HostWide)",
+	"lstrlenW":                       "UTF-16, read here as a table of its bytes (winnt.HostWide)",
+	"CryptProtectData":               "its bytes in a struct of a length and an address, which its page says it reads",
+	"EnumCalendarInfoExEx":           "a function it calls for each, whose text its page says is read before it answers",
+	"EnumDateFormatsExEx":            "a function it calls for each, whose text its page says is read before it answers",
+	"EnumSystemLocalesEx":            "a function it calls for each, whose text its page says is read before it answers",
+	"EnumTimeFormatsEx":              "a function it calls for each, whose text its page says is read before it answers",
+	"EnumUILanguagesW":               "a function it calls for each, whose text its page says is read before it answers",
+	"EnumWindowStationsW":            "a function it calls for each, whose text its page says is read before it answers",
+	"WinHttpQueryDataAvailable":      "its handle's type is of a header the survey does not read",
+	"PrivilegeCheck":                 "a struct whose last field is as long as another says, taken here as its bytes",
+	"CredReadA":                      "a block it makes, which CredFree gives back, read here at its address",
+	"WTSEnumerateSessionsA":          "a block it makes, which WTSFreeMemory gives back, read here at its address",
+	"WTSQuerySessionInformationA":    "a block it makes, which WTSFreeMemory gives back, read here at its address",
+	"EvtNext":                        "handles written one after another, of which the target asks for one",
+	"WinVerifyTrust":                 "a struct whose text is behind an address, which its page says it reads",
+	"EnumSystemCodePagesA":           "its page has it call the function for each, and answer after the last",
+	"Wow64DisableWow64FsRedirection": "a value through a pointer to an address, which its page says is nothing but what Wow64RevertWow64FsRedirection is given",
 }
 
 func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {

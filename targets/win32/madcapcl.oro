@@ -5,9 +5,11 @@ module windows/madcapcl {
     pub set IP_ADDR_FAMILY = 0..2^16-1
     pub fn McastApiStartup(Version ∈ minwindef.DWORD inout) (r ∈ minwindef.DWORD) { host expr call McastApiStartup(&Version) stdcall lib "dhcpcsvc" }
     pub fn McastApiCleanup() () { host stmt call McastApiCleanup stdcall lib "dhcpcsvc" }
+    pub fn McastEnumerateScopes(AddrFamily ∈ IP_ADDR_FAMILY, ReQuery ∈ minwindef.BOOL, pScopeList ∈ Array(0..255) inout, pScopeLen ∈ minwindef.DWORD inout) (pScopeCount ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where pScopeLen <= len(pScopeList) { host expr call McastEnumerateScopes(AddrFamily, ReQuery, pScopeList, &pScopeLen, &pScopeCount) stdcall lib "dhcpcsvc" }
+    pub fn McastEnumerateScopes_null(AddrFamily ∈ IP_ADDR_FAMILY, ReQuery ∈ minwindef.BOOL, pScopeLen ∈ minwindef.DWORD inout) (pScopeCount ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where pScopeLen == 0 { host expr call McastEnumerateScopes(AddrFamily, ReQuery, NULL, &pScopeLen, &pScopeCount) stdcall lib "dhcpcsvc" }
     pub MCAST_CLIENT_ID_LEN = 17
     pub MCAST_API_CURRENT_VERSION = 1
     pub MCAST_API_VERSION_0 = 0
     pub MCAST_API_VERSION_1 = 1
 }
-// left out, the header says IN or OUT of it, and not that it is one: McastEnumerateScopes, McastGenUID, McastReleaseAddress, McastRenewAddress, McastRequestAddress
+// left out, the header says IN or OUT of it, and not that it is one: McastGenUID, McastReleaseAddress, McastRenewAddress, McastRequestAddress

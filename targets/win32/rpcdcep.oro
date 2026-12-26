@@ -11,7 +11,6 @@ module windows/rpcdcep {
     repr RPC_MESSAGE c(Handle, DataRepresentation, Buffer, BufferLength, ProcNum, TransferSyntax, RpcInterfaceInformation, ReservedForRuntime ∈ ptr = 0, ManagerEpv, ImportContext, RpcFlags)
     pub fn I_RpcPauseExecution(Milliseconds ∈ minwindef.DWORD) () { host stmt call I_RpcPauseExecution stdcall lib "rpcrt4" }
     pub fn I_RpcGetExtendedError() (r ∈ rpc.RPC_STATUS) { host expr call I_RpcGetExtendedError stdcall lib "rpcrt4" }
-    pub fn I_RpcGetCurrentCallHandle() (r ∈ Option(rpcdce.RPC_BINDING_HANDLE)) { host expr call I_RpcGetCurrentCallHandle stdcall lib "rpcrt4" niche NULL }
     pub fn I_RpcBindingInqWireIdForSnego(Binding ∈ rpcdce.RPC_BINDING_HANDLE) (WireId ∈ minwindef.BYTE, r ∈ rpc.RPC_STATUS) { host expr call I_RpcBindingInqWireIdForSnego(Binding, &WireId) stdcall lib "rpcrt4" }
     pub fn I_RpcNsBindingSetEntryNameA(Binding ∈ rpcdce.RPC_BINDING_HANDLE, EntryNameSyntax ∈ minwindef.DWORD, EntryName ∈ String) (r ∈ rpc.RPC_STATUS) where nulfree(EntryName) ensure EntryName' ↦ _ { host expr call I_RpcNsBindingSetEntryNameA stdcall lib "rpcrt4" }
     pub fn I_RpcServerStartService(Protseq ∈ minwindef.WORD inout, Endpoint ∈ minwindef.WORD inout, IfSpec ∈ rpcdce.RPC_IF_HANDLE) (r ∈ rpc.RPC_STATUS) { host expr call I_RpcServerStartService(&Protseq, &Endpoint, IfSpec) stdcall lib "rpcrt4" }
@@ -103,6 +102,7 @@ module windows/rpcdcep {
 // left out, a pointer to what the header does not say: I_RpcBindingInqSecurityContextKeyInfo, I_RpcFree, I_RpcServerInqLocalConnAddress, I_RpcServerInqRemoteConnAddress, I_RpcServerSubscribeForDisconnectNotification2, I_RpcServerUseProtseq2A, I_RpcServerUseProtseq2W, I_RpcServerUseProtseqEp2A, I_RpcServerUseProtseqEp2W, I_RpcSystemHandleTypeSpecificWork
 // left out, an address answered through a pointer: I_RpcBindingHandleToAsyncHandle, I_RpcBindingInqDynamicEndpointA, I_RpcBindingInqDynamicEndpointW, I_RpcBindingInqMarshalledTargetInfo, I_RpcBindingInqSecurityContext, I_RpcBindingToStaticStringBindingW, I_RpcGetDefaultSD, I_RpcOpenClientProcess, I_RpcRequestMutex, I_RpcServerRegisterForwardFunction, I_RpcServerSetAddressChangeFn
 // left out, an address, I_RPC_MUTEX: I_RpcClearMutex, I_RpcDeleteMutex
+// left out, it answers a handle, and nobody says what it answers where it fails: I_RpcGetCurrentCallHandle
 // left out, it answers an address: I_RpcAllocate, I_RpcServerInqAddressChangeFn
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): I_RpcNsBindingSetEntryNameW
 // left out, the header says IN or OUT of it, and not that it is one: I_RpcBindingCopy, I_RpcBindingInqLocalClientPID, I_RpcBindingInqTransportType, I_RpcBindingIsClientLocal, I_RpcFreeBuffer, I_RpcFreePipeBuffer, I_RpcGetBuffer, I_RpcGetBufferWithObject, I_RpcIfInqTransferSyntaxes, I_RpcNegotiateTransferSyntax, I_RpcNsInterfaceExported, I_RpcNsInterfaceUnexported, I_RpcReceive, I_RpcRecordCalloutFailure, I_RpcSend, I_RpcSendReceive, I_RpcServerInqTransportType, I_UuidCreate

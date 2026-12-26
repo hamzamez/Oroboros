@@ -3,7 +3,6 @@ authz.AuthzModifySecurityAttributes	where	pOperations == 1	its page: "This array
 authz.AuthzModifySids	where	pSidOperations == 1	its page: "the array has the same number of elements as the corresponding PTOKEN_GROUPS", and "must have only one element if the value of that element is AUTHZ_SID_OPERATION_REPLACE_ALL", 1; a program has no groups to give, so one is what there is
 bluetoothapis.BLUETOOTH_DEVICE_INFO_STRUCT	size	dwSize	its page: "Size of the BLUETOOTH_DEVICE_INFO structure, in bytes"
 bluetoothapis.BLUETOOTH_DEVICE_SEARCH_PARAMS	size	dwSize	its page: "The size, in bytes, of the structure"
-bluetoothapis.BLUETOOTH_FIND_RADIO_PARAMS	size	dwSize	its page: "Size of the BLUETOOTH_FIND_RADIO_PARAMS structure, in bytes"
 bluetoothapis.BLUETOOTH_RADIO_INFO	size	dwSize	its page: "Size, in bytes, of the structure"
 cfapi.CF_SYNC_STATUS	zero	DescriptionLength	its page: "The size of the description string, in bytes", which lies at an offset past the structure, and none follows a record
 cfapi.CF_SYNC_STATUS	zero	DescriptionOffset	as DescriptionLength

@@ -1,4 +1,32 @@
 // userenv.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/userenv.tsv.
+module windows/userenv {
+    use llvm
+    use windows/basetsd
+    use windows/errhandlingapi
+    use windows/held
+    use windows/minwindef
+    use windows/stringapiset
+    use windows/winnt
+    // THE ENVIRONMENT A PERSON'S PROGRAMS START WITH, whose token is given, or with 'none the system's alone: step(acc, "NAME=value") for each, from z, and `(bad, r)`, bad 0 or Windows' error. `inherit` other than 0 adds this process's.
+    // CreateEnvironmentBlock's page: "an array of null-terminated Unicode strings. The list ends with two nulls", and DestroyEnvironmentBlock frees it.
+    fn CreateEnvironmentBlock(token ∈ Option(winnt.HANDLE), inherit ∈ minwindef.BOOL) (at ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) { host expr call CreateEnvironmentBlock(&at, token, inherit) stdcall lib "userenv" }
+    fn DestroyEnvironmentBlock(p ∈ ptr) (r ∈ minwindef.BOOL) { host expr call DestroyEnvironmentBlock stdcall lib "userenv" }
+    pub fn environment(token, inherit, z, step) {
+        (at, ok) = CreateEnvironmentBlock(token, inherit)
+        if ok == 0 || at == 0 { (errhandlingapi.why(ok), z) } else {
+            block = llvm.pointer_of(at)
+            r = loop p = block, acc = z, i = 0 {
+                i >= 65536 -> acc
+                else -> {
+                    n = winnt.lstrlenW(p)
+                    if n <= 0 || n > 1000000 { acc } else { again(llvm.offset(p, 2 * n + 2), step(acc, stringapiset.read_at(p)), i + 1) }
+                }
+            }
+            ignore(DestroyEnvironmentBlock(block))
+            (0, r)
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/userenv {
     use windows/basetsd
@@ -100,9 +128,7 @@ module windows/userenv {
 }
 // left out, GROUP_POLICY_OBJECTA: it holds an address, and a program has none to give: FreeGPOListA
 // left out, GROUP_POLICY_OBJECTW: it holds an address, and a program has none to give: FreeGPOListW
-// left out, SAL says _At_ of a pointer, and no more: CreateEnvironmentBlock
 // left out, a COM interface: RsopResetPolicySettingStatus, RsopSetPolicySettingStatus
-// left out, a pointer to what the header does not say: DestroyEnvironmentBlock
 // left out, an address answered through a pointer: GetAppliedGPOListA, GetAppliedGPOListW, GetGPOListA, GetGPOListW
 // left out, an address, PRSOPTOKEN: RsopAccessCheckByType, RsopFileAccessCheck
 // left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): DeleteProfileW, ExpandEnvironmentStringsForUserW, GetAllUsersProfileDirectoryW, GetDefaultUserProfileDirectoryW, GetProfilesDirectoryW, GetUserProfileDirectoryW, LoadUserProfileW

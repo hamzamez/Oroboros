@@ -1,0 +1,481 @@
+# The ninth stage (gauntlet/results/winnine-2026-12-26.md): what each function that answers a handle answers where it fails, and what a person read on the pages of functions the header does not say enough of. The words are README.md's.
+avrt.AvSetMmMaxThreadCharacteristicsA	niche	NULL	its page: 0 where it fails
+avrt.AvSetMmThreadCharacteristicsA	niche	NULL	its page: 0 where it fails
+bluetoothapis.BluetoothFindFirstDevice	is	pbtdi _Out_	its page: the device is written there, and of what it is given it reads dwSize alone, which the layout writes
+bluetoothapis.BluetoothFindFirstDevice	niche	NULL	its page: NULL where it fails
+bluetoothapis.BluetoothFindNextDevice	is	pbtdi _Out_	its page: the device is written there, and of what it is given it reads dwSize alone, which the layout writes
+cfapi.CfGetWin32HandleFromProtectedHandle	niche	NULL	its page has no failure; asked of 0, 0
+clusapi.AddClusterNode	niche	NULL	its page: NULL where it fails
+clusapi.AddClusterNodeEx	niche	NULL	no page; asked of no cluster, 0 and error 6
+clusapi.ClusterGroupOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.ClusterGroupOpenEnumEx	niche	NULL	its page: NULL where it fails
+clusapi.ClusterGroupSetOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.ClusterNetInterfaceOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.ClusterNetworkOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.ClusterNodeOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.ClusterNodeOpenEnumEx	niche	NULL	its page: NULL where it fails
+clusapi.ClusterOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.ClusterOpenEnumEx	niche	NULL	its page: NULL where it fails
+clusapi.ClusterResourceOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.ClusterResourceOpenEnumEx	niche	NULL	its page: NULL where it fails
+clusapi.ClusterResourceTypeOpenEnum	niche	NULL	its page: NULL where it fails
+clusapi.CreateClusterAvailabilitySet	niche	NULL	no page; asked of no cluster, 0 and error 6
+clusapi.CreateClusterGroup	niche	NULL	its page: NULL where it fails
+clusapi.CreateClusterGroupEx	niche	NULL	its page: NULL where it fails
+clusapi.CreateClusterGroupSet	niche	NULL	its page: NULL where it fails
+clusapi.CreateClusterNotifyPort	niche	NULL	its page: NULL where it fails
+clusapi.CreateClusterNotifyPortV2	niche	NULL	its page: NULL where it fails
+clusapi.CreateClusterResource	niche	NULL	its page: NULL where it fails
+clusapi.CreateClusterResourceEx	niche	NULL	no page; asked of no cluster, 0 and error 6
+clusapi.GetClusterFromGroup	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterFromNetInterface	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterFromNetwork	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterFromNode	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterFromResource	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterGroupKey	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterKey	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterNetInterfaceKey	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterNetworkKey	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterNodeKey	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterResourceKey	niche	NULL	its page: NULL where it fails
+clusapi.GetClusterResourceTypeKey	niche	NULL	its page: NULL where it fails
+clusapi.OpenCluster	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterEx	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterGroup	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterGroupEx	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterGroupSet	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterNetInterface	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterNetInterfaceEx	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterNetwork	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterNetworkEx	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterNode	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterNodeById	niche	NULL	no page; asked of no cluster, 0 and error 87
+clusapi.OpenClusterNodeEx	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterResource	niche	NULL	its page: NULL where it fails
+clusapi.OpenClusterResourceEx	niche	NULL	its page: NULL where it fails
+commctrl.CreateStatusWindowA	niche	NULL	its page: NULL where it fails
+commctrl.CreateUpDownControl	niche	NULL	its page: NULL where it fails
+commctrl.ImageList_Create	niche	NULL	its page: NULL where it fails
+commctrl.ImageList_Duplicate	niche	NULL	its page: NULL where it fails
+commctrl.ImageList_GetDragImage	niche	NULL	its page: NULL where it fails; asked where none is dragged, 0
+commctrl.ImageList_GetIcon	niche	NULL	its page: NULL where it fails
+commctrl.ImageList_LoadImageA	niche	NULL	its page: NULL where it fails
+commctrl.ImageList_Merge	niche	NULL	its page: NULL where it fails
+consoleapi3.GetConsoleWindow	niche	NULL	its page: NULL where there is no console
+dciman.DCIOpenProvider	niche	NULL	its page has no failure, and it answers a device context, whose failure is NULL by CreateDC's; asked, a context
+ddeml.DdeAddData	niche	NULL	its page: 0 where it fails
+ddeml.DdeClientTransaction	niche	NULL	its page: 0 where it fails
+ddeml.DdeClientTransaction	where	dwTimeout < 2^32-1	its page: with TIMEOUT_ASYNC, -1, it answers a number that is not 0, and the data comes later
+ddeml.DdeClientTransaction	where	wType == 8368	its page: of XTYP_REQUEST alone, 0x20B0, is what it answers data; of the others it is a number that is not 0, and no handle
+ddeml.DdeConnect	niche	NULL	its page: 0 where it fails
+ddeml.DdeConnectList	niche	NULL	its page: 0 where it fails
+ddeml.DdeCreateDataHandle	niche	NULL	its page: 0 where it fails
+ddeml.DdeCreateStringHandleA	niche	NULL	its page: 0 where it fails
+ddeml.DdeNameService	niche	NULL	its page: 0 where it fails
+ddeml.DdeQueryNextServer	niche	NULL	its page: 0 after the last
+ddeml.DdeReconnect	niche	NULL	its page: 0 where it fails
+dpa_dsa.DPA_Clone	niche	NULL	its page: NULL where it fails
+dpa_dsa.DPA_Create	niche	NULL	its page: NULL where it fails
+dpa_dsa.DPA_CreateEx	niche	NULL	its page: NULL where it fails
+dpa_dsa.DSA_Create	niche	NULL	its page: NULL where it fails
+dsclient.DsGetIcon	niche	NULL	its page: NULL where it fails
+evcoll.EcGetObjectArrayProperty	sal	PropertyValueBuffer _Out_writes_bytes_opt_(PropertyValueBufferSize)	its page: "The user-supplied buffer to store property value into", its size in bytes beside it
+evcoll.EcGetSubscriptionProperty	sal	PropertyValueBuffer _Out_writes_bytes_opt_(PropertyValueBufferSize)	its page: "The user-supplied buffer to store property value into", its size in bytes beside it, and the size needed answered where it is too small
+evcoll.EcGetSubscriptionRunTimeStatus	sal	StatusValueBuffer _Out_writes_bytes_opt_(StatusValueBufferSize)	its page: "The user-supplied buffer that will hold the run time status information", its size in bytes beside it
+evcoll.EcOpenSubscription	niche	NULL	its page: NULL where it fails
+evcoll.EcOpenSubscriptionEnum	niche	NULL	its page: NULL where it fails
+heapapi.HeapCreate	niche	NULL	its page: NULL where it fails
+icm.CreateColorTransformA	niche	NULL	its page: NULL where it fails
+icm.WcsCreateIccProfile	niche	NULL	its page: NULL where it fails
+imagehlp.FindDebugInfoFile	niche	NULL	its page: NULL where it fails
+imagehlp.FindDebugInfoFileEx	niche	NULL	its page: NULL where it fails
+imagehlp.FindDebugInfoFileExW	niche	NULL	its page: NULL where it fails
+imagehlp.FindExecutableImage	niche	NULL	its page: NULL where it fails
+imagehlp.FindExecutableImageEx	niche	NULL	its page: NULL where it fails
+imagehlp.SymFindDebugInfoFile	niche	NULL	its page: NULL where it fails
+imagehlp.SymFindDebugInfoFileW	niche	NULL	its page: NULL where it fails
+imm.ImmAssociateContext	niche	NULL	its page has no failure; asked of no window, 0
+imm.ImmCreateContext	niche	NULL	its page: NULL where it fails
+imm.ImmGetContext	niche	NULL	its page has no failure; asked of no window, 0 and error 1400
+imm.ImmGetDefaultIMEWnd	niche	NULL	its page: NULL where it fails
+imm.ImmInstallIMEA	niche	NULL	its page has no failure; asked of no file, 0 and error 2
+immdev.ImmCreateIMCC	niche	NULL	no page; asked for 4 GB on i686, 0 and error 8
+immdev.ImmCreateSoftKeyboard	niche	NULL	no page; asked for no such keyboard, 0
+immdev.ImmDestroyIMCC	niche	NULL	no page; asked of one, 0, freed as LocalFree is
+immdev.ImmReSizeIMCC	niche	NULL	no page; asked of 0, 0
+ioapiset.CreateIoCompletionPort	niche	NULL	its page: NULL where it fails
+jobapi2.CreateJobObjectW	niche	NULL	its page: NULL where it fails
+jobapi2.OpenJobObjectW	niche	NULL	its page: NULL where it fails
+libloaderapi.AddDllDirectory	niche	NULL	its page: 0 where it fails
+libloaderapi.FindResourceExW	niche	NULL	its page: NULL where it fails
+libloaderapi.FindResourceW	niche	NULL	its page: NULL where it fails
+libloaderapi.LoadLibraryExA	niche	NULL	its page: NULL where it fails
+libloaderapi.LoadResource	niche	NULL	its page: NULL where it fails
+madcapcl.McastEnumerateScopes	one	pScopeCount	its page: "the number of scopes returned"
+madcapcl.McastEnumerateScopes	one	pScopeLen	its page: "a value used to communicate the size of data or buffer space"
+madcapcl.McastEnumerateScopes	sal	pScopeList _Out_writes_bytes_opt_(*pScopeLen)	its page: "a buffer used for storing scope list information", pScopeLen its size in bytes, and NULL asks for the size
+magnification.MagSetColorEffect	is	pEffect _In_opt_	its page: [in], the color transformation matrix, or NULL to remove the current effect
+mciapi.mciGetCreatorTask	niche	NULL	no page; asked of no device, 0
+memoryapi.CreateFileMapping2	niche	NULL	its page: NULL where it fails
+memoryapi.CreateFileMappingFromApp	niche	NULL	its page: NULL where it fails
+memoryapi.CreateFileMappingNumaW	niche	NULL	its page: NULL where it fails
+memoryapi.CreateFileMappingW	niche	NULL	its page: NULL where it fails
+memoryapi.CreateMemoryResourceNotification	niche	NULL	its page: NULL where it fails
+memoryapi.OpenDedicatedMemoryPartition	niche	NULL	no page; asked of no partition, 0 and error 6
+memoryapi.OpenFileMappingFromApp	niche	NULL	its page: NULL where it fails
+memoryapi.OpenFileMappingW	niche	NULL	its page: NULL where it fails
+mmiscapi.DrvGetModuleHandle	niche	NULL	its page: NULL where it fails
+mmiscapi.GetDriverModuleHandle	niche	NULL	its page: NULL where it fails
+mmiscapi.OpenDriver	niche	NULL	its page: NULL where it fails
+mmiscapi.mmioOpenA	niche	NULL	its page: NULL where it fails
+msacm.acmFilterTagDetailsA	is	paftd _Inout_	its page: the structure that receives the details, whose dwFilterTag or index is read first
+msacm.acmFormatTagDetailsA	is	paftd _Inout_	its page: the structure that receives the details, whose dwFormatTag or index is read first
+mscat.CryptCATAdminAddCatalog	niche	NULL	its page: NULL where it fails
+mscat.CryptCATAdminEnumCatalogFromHash	niche	NULL	its page: NULL after the last
+namespaceapi.CreateBoundaryDescriptorW	niche	NULL	its page: NULL where it fails
+objbase.CoLoadLibrary	niche	NULL	its page: NULL where it fails
+ole2.OleDuplicateData	niche	NULL	its page: NULL where it fails
+ole2.OleGetIconOfClass	niche	NULL	its page: NULL where it fails
+ole2.OleGetIconOfFile	niche	NULL	its page: NULL where it fails
+ole2.OleMetafilePictFromIconAndLabel	niche	NULL	its page: NULL where it fails
+oleauto.SysAllocString	niche	NULL	its page: NULL where it fails
+oleauto.SysAllocStringByteLen	niche	NULL	its page: NULL where it fails
+oleauto.SysAllocStringLen	niche	NULL	its page: NULL where it fails
+olectl.OleIconToCursor	niche	NULL	its page: NULL where it fails
+packagevirtualizationcontext.GetCurrentPackageVirtualizationContext	niche	NULL	no page; asked where there is none, 0 and error 203
+processthreadsapi.OpenProcess	niche	NULL	its page: NULL where it fails
+processthreadsapi.OpenThread	niche	NULL	its page: NULL where it fails
+resapi.OpenClusterCryptProvider	niche	NULL	its page has no failure; asked where there is no cluster, 0 and error 87
+resapi.OpenClusterCryptProviderEx	niche	NULL	no page; asked where there is no cluster, 0 and error 87
+resapi.ResUtilGetCoreGroup	niche	NULL	no page; asked of no cluster, 0 and error 6
+resapi.ResUtilGetResourceDependency	niche	NULL	its page: NULL where it fails
+resapi.ResUtilGetResourceDependencyByClass	niche	NULL	its page: NULL where it fails
+resapi.ResUtilGetResourceDependencyByClassEx	niche	NULL	its page: NULL where it fails
+resapi.ResUtilGetResourceDependencyByName	niche	NULL	its page: NULL where it fails
+resapi.ResUtilGetResourceDependencyByNameEx	niche	NULL	its page: NULL where it fails
+resapi.ResUtilGetResourceDependencyEx	niche	NULL	its page: NULL where it fails
+resapi.ResUtilGetResourceNameDependency	niche	NULL	its page: NULL where it fails
+resapi.ResUtilGetResourceNameDependencyEx	niche	NULL	its page: NULL where it fails
+rpcndr.RpcSmGetThreadHandle	niche	NULL	its page has no failure; asked where none is set, 0
+rpcndr.RpcSsGetThreadHandle	niche	NULL	its page has no failure; asked where none is set, 0
+rtutils.RouterLogRegisterA	niche	NULL	no page; asked with no name, 0 and error 87
+securitybaseapi.ObjectCloseAuditAlarmW	number	HandleId	its page: "a pointer to a unique value that represents the client's handle to the object", a value and no memory
+securitybaseapi.ObjectDeleteAuditAlarmW	number	HandleId	its page: "a unique value that represents the client's handle to the object", a value and no memory
+sensapi.IsDestinationReachableA	is	lpQOCInfo _Inout_opt_	its page: [in, out], one QOCINFO, and "You can supply a NULL pointer if you do not want to receive the QOC information"
+sensapi.IsDestinationReachableA	sal	lpszDestination _In_	its page: [in], a null-terminated string that names a destination
+sensapi.QOCINFO	size	dwSize	its page: before the call the caller writes the size of the structure in bytes
+setupapi.SetupCreateDiskSpaceListA	niche	NULL	its page: NULL where it fails
+setupapi.SetupDuplicateDiskSpaceListA	niche	NULL	its page: NULL where it fails
+shellapi.DuplicateIcon	niche	NULL	its page: NULL where it fails
+shellapi.ExtractAssociatedIconA	niche	NULL	its page: NULL where it fails
+shellapi.ExtractAssociatedIconExA	niche	NULL	its page: NULL where it fails
+shellapi.ExtractIconA	niche	NULL	its page: NULL where the file has none, and 1 of a file of another kind; asked of seven such files, 0
+shellapi.ExtractIconA	where	nIconIndex < 2^32-1	its page: of -1 it answers how many icons there are, and no icon; asked of explorer.exe, 23
+shellapi.FindExecutableA	number	-	its page: over 32 where it found a program, and 32 or less says why not; asked of no file, 2
+shlobj.SHCreatePropSheetExtArray	niche	NULL	its page has no failure; asked of no key, 0
+shlobj_core.ILClone	niche	NULL	its page has no failure; asked of NULL, 0
+shlobj_core.ILCloneFirst	niche	NULL	its page: NULL where it fails
+shlobj_core.ILCombine	niche	NULL	its page: NULL where both are
+shlobj_core.ILCreateFromPathA	niche	NULL	its page has no failure; asked of no file, 0
+shlobj_core.ILFindChild	niche	NULL	its page: NULL where it is no child
+shlobj_core.ILFindLastID	niche	NULL	its page has no failure; asked of an empty list, the list itself
+shlobj_core.ILGetNext	niche	NULL	its page: NULL after the last
+shlobj_core.PifMgr_CloseProperties	niche	NULL	its page: NULL where they are closed, and the handle again where they are not
+shlobj_core.PifMgr_OpenProperties	niche	NULL	its page has no failure; asked of no file, 0
+shlobj_core.SHChangeNotification_Lock	niche	NULL	its page has no failure; asked of 0, 0
+shlobj_core.SHCloneSpecialIDList	niche	NULL	its page has no failure; asked for no such folder, 0
+shlwapi.SHAllocShared	niche	NULL	its page: NULL where it fails
+shlwapi.SHCreateShellPalette	niche	NULL	its page: 0 where it fails
+shlwapi.SHRegDuplicateHKey	niche	NULL	its page has no failure; asked of no key, 0
+shobjidl_core.SHSimpleIDListFromPath	niche	NULL	its page: NULL where it fails
+sql.SQLSetStmtAttr	number	Value	its page: a SQLULEN or a SQLUINTEGER for the attributes left, whose length is ignored
+sql.SQLSetStmtAttr	where	Attribute == 0 || Attribute == 1 || Attribute == 2 || Attribute == 3 || Attribute == 6 || Attribute == 7 || Attribute == 8 || Attribute == 11 || Attribute == 12 || Attribute == -1 || Attribute == -2	its page: the attributes whose value is a number and is done with when it answers; ASYNC_ENABLE, 4, would have a later call write what this one was lent
+sqlucode.SQLGetStmtAttrA	sal	pcbValue _Out_opt_	SQLGetStmtAttr's page: [Output], the total number of bytes available to return
+sqlucode.SQLGetStmtAttrA	sal	rgbValue _Out_writes_bytes_(cbValueMax)	SQLGetStmtAttr's page: [Output], a buffer in which to return the value, BufferLength its length
+sqlucode.SQLGetStmtAttrA	where	len(rgbValue) >= 8	SQLGetStmtAttr's page: BufferLength is ignored where the value is an integer, which is of 8 bytes at most
+sqlucode.SQLNativeSqlA	sal	pcbSqlStr _Out_	SQLNativeSql's page: [Output], the total number of characters available to return
+synchapi.CreateEventA	niche	NULL	its page: NULL where it fails
+synchapi.CreateEventExA	niche	NULL	its page: NULL where it fails
+synchapi.CreateMutexA	niche	NULL	its page: NULL where it fails
+synchapi.CreateMutexExA	niche	NULL	its page: NULL where it fails
+synchapi.CreateSemaphoreExW	niche	NULL	its page: NULL where it fails
+synchapi.CreateSemaphoreW	niche	NULL	its page: NULL where it fails
+synchapi.CreateWaitableTimerExW	niche	NULL	its page: NULL where it fails
+synchapi.CreateWaitableTimerW	niche	NULL	its page: NULL where it fails
+synchapi.OpenEventA	niche	NULL	its page: NULL where it fails
+synchapi.OpenMutexW	niche	NULL	its page: NULL where it fails
+synchapi.OpenSemaphoreW	niche	NULL	its page: NULL where it fails
+synchapi.OpenWaitableTimerW	niche	NULL	its page: NULL where it fails
+threadpoolapiset.CreateThreadpool	niche	NULL	its page: NULL where it fails
+threadpoolapiset.CreateThreadpoolCleanupGroup	niche	NULL	its page: NULL where it fails
+threadpoollegacyapiset.CreateTimerQueue	niche	NULL	its page: NULL where it fails
+userenv.EnterCriticalPolicySection	niche	NULL	its page: NULL where it fails
+uxtheme.BeginBufferedAnimation	niche	NULL	its page has no failure; asked of no window, 0
+uxtheme.BeginBufferedPaint	niche	NULL	its page: NULL where it fails
+uxtheme.GetBufferedPaintDC	niche	NULL	its page: NULL where it fails
+uxtheme.GetBufferedPaintTargetDC	niche	NULL	its page: NULL where it fails
+uxtheme.GetThemeSysColorBrush	niche	NULL	its page has no failure; asked for no such colour, 0
+uxtheme.GetWindowTheme	niche	NULL	its page has no failure; asked of no window, 0
+uxtheme.OpenThemeData	niche	NULL	its page: NULL where no class matches
+uxtheme.OpenThemeDataEx	niche	NULL	its page: NULL where it fails
+uxtheme.OpenThemeDataForDpi	niche	NULL	its page sends to OpenThemeData's, NULL where no class matches; asked, 0
+vfw.DrawDibGetPalette	niche	NULL	its page: NULL where it fails
+vfw.DrawDibOpen	niche	NULL	its page: NULL where it fails
+vfw.ICLocate	niche	NULL	its page: 0 where it fails
+vfw.ICOpen	niche	NULL	its page: 0 where it fails
+vfw.MCIWndCreateA	niche	NULL	its page: 0 where it fails
+vfw.capCreateCaptureWindowA	niche	NULL	its page: NULL where it fails
+wct.OpenThreadWaitChainSession	niche	NULL	its page: NULL where it fails
+winbase.BeginUpdateResourceA	niche	NULL	its page: NULL where it fails
+winbase.CreateBoundaryDescriptorA	niche	NULL	its page: NULL where it fails
+winbase.CreateFileMappingA	niche	NULL	its page: NULL where it fails
+winbase.CreateFileMappingNumaA	niche	NULL	its page: NULL where it fails
+winbase.CreateJobObjectA	niche	NULL	its page: NULL where it fails
+winbase.CreateSemaphoreA	niche	NULL	its page: NULL where it fails
+winbase.CreateSemaphoreExA	niche	NULL	its page: NULL where it fails
+winbase.CreateWaitableTimerA	niche	NULL	the page of its UTF-16 form: NULL where it fails
+winbase.CreateWaitableTimerExA	niche	NULL	the page of its UTF-16 form: NULL where it fails
+winbase.FindResourceA	niche	NULL	its page: NULL where it fails
+winbase.FindResourceExA	niche	NULL	its page: NULL where it fails
+winbase.GlobalReAlloc	niche	NULL	its page: NULL where it fails
+winbase.LoadPackagedLibrary	niche	NULL	its page: NULL where it fails
+winbase.LocalAlloc	niche	NULL	its page: NULL where it fails
+winbase.LocalFree	niche	NULL	its page: NULL where it is freed, and the block again where it is not
+winbase.LocalReAlloc	niche	NULL	its page: NULL where it fails
+winbase.OpenBackupEventLogA	niche	NULL	its page: NULL where it fails
+winbase.OpenEventLogA	niche	NULL	its page: NULL where it fails
+winbase.OpenFileMappingA	niche	NULL	its page: NULL where it fails
+winbase.OpenJobObjectA	niche	NULL	its page: NULL where it fails
+winbase.OpenMutexA	niche	NULL	the page of its UTF-16 form: NULL where it fails
+winbase.OpenSemaphoreA	niche	NULL	the page of its UTF-16 form: NULL where it fails
+winbase.OpenWaitableTimerA	niche	NULL	the page of its UTF-16 form: NULL where it fails
+winbase.RegisterEventSourceA	niche	NULL	its page: NULL where it fails
+wincrypt.CertCreateCRLContext	niche	NULL	its page: NULL where it fails
+wincrypt.CertCreateCTLContext	niche	NULL	its page: NULL where it fails
+wincrypt.CertCreateCertificateContext	niche	NULL	its page: NULL where it fails
+wincrypt.CertDuplicateCRLContext	niche	NULL	its page: NULL where it fails
+wincrypt.CertDuplicateCTLContext	niche	NULL	its page: NULL where it fails
+wincrypt.CertDuplicateCertificateChain	niche	NULL	its page: NULL where it fails
+wincrypt.CertDuplicateCertificateContext	niche	NULL	its page: NULL where it fails
+wincrypt.CertDuplicateStore	notnull		its page: the handle it was given, and of NULL no answer
+wincrypt.CertEnumCRLsInStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertEnumCTLsInStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertFindCRLInStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertFindCTLInStore	niche	NULL	its page has no failure value; asked of an empty store, 0 and CRYPT_E_NOT_FOUND
+wincrypt.CertFindCertificateInStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertFindChainInStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertGetCRLFromStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertGetIssuerCertificateFromStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertOpenServerOcspResponse	niche	NULL	its page: NULL where it fails
+wincrypt.CertOpenStore	niche	NULL	its page: NULL where it fails
+wincrypt.CertOpenSystemStoreA	niche	NULL	its page: NULL where it fails
+wincrypt.CryptGetMessageCertificates	niche	NULL	its page: NULL where it fails
+wincrypt.CryptInitOIDFunctionSet	niche	NULL	its page: NULL where it fails
+wincrypt.CryptMsgDuplicate	notnull		its page: the handle it was given
+wincrypt.CryptMsgOpenToDecode	niche	NULL	its page: NULL where it fails
+wincrypt.CryptSetHashParam	sal	pbData _In_reads_bytes_(64)	its page: as many bytes as HP_HASHSIZE says, 64 at most (SHA-512's)
+wincrypt.CryptSetHashParam	where	dwParam == 2	its page: HP_HASHVAL is the hash's bytes, and HP_HMAC_INFO a structure of addresses
+wincrypt.CryptSetKeyParam	sal	pbData _In_reads_bytes_(16)	its page: KP_IV is of as many bytes as the cipher's block, 16 at most here (AES's), and each other value left is a DWORD
+wincrypt.CryptSetKeyParam	where	dwParam == 1 || dwParam == 3 || dwParam == 4 || dwParam == 5 || dwParam == 6 || dwParam == 19	its page: KP_IV, KP_PADDING, KP_MODE, KP_MODE_BITS, KP_PERMISSIONS and KP_EFFECTIVE_KEYLEN are bytes or a DWORD at pbData, and others are addresses
+winddi.EngCreateDeviceBitmap	niche	NULL	its page: 0 where it fails
+winddi.EngCreateDeviceSurface	niche	NULL	its page: 0 where it fails
+winddi.EngCreateSemaphore	niche	NULL	its page: NULL where it fails
+winddi.EngLoadModule	niche	NULL	its page: NULL where it fails
+winevt.EvtCreateBookmark	niche	NULL	its page: NULL where it fails
+winevt.EvtCreateRenderContext	niche	NULL	its page: NULL where it fails
+winevt.EvtNextEventMetadata	niche	NULL	its page: NULL where it fails
+winevt.EvtOpenChannelConfig	niche	NULL	its page: NULL where it fails
+winevt.EvtOpenChannelEnum	niche	NULL	its page: NULL where it fails
+winevt.EvtOpenEventMetadataEnum	niche	NULL	its page: NULL where it fails
+winevt.EvtOpenLog	niche	NULL	its page: NULL where it fails
+winevt.EvtOpenPublisherEnum	niche	NULL	its page: NULL where it fails
+winevt.EvtOpenPublisherMetadata	niche	NULL	its page: NULL where it fails
+winevt.EvtQuery	niche	NULL	its page: NULL where it fails
+winevt.EvtSubscribe	niche	NULL	its page: NULL where it fails
+wingdi.AddFontMemResourceEx	niche	NULL	its page: 0 where it fails
+wingdi.CloseEnhMetaFile	niche	NULL	its page: NULL where it fails
+wingdi.CloseMetaFile	niche	NULL	its page: NULL where it fails
+wingdi.CopyEnhMetaFileA	niche	NULL	its page: NULL where it fails
+wingdi.CopyEnhMetaFileW	niche	NULL	its page: NULL where it fails
+wingdi.CopyMetaFileA	niche	NULL	its page: NULL where it fails
+wingdi.CopyMetaFileW	niche	NULL	its page: NULL where it fails
+wingdi.CreateBrushIndirect	niche	NULL	its page: NULL where it fails
+wingdi.CreateColorSpaceA	niche	NULL	its page: NULL where it fails
+wingdi.CreateColorSpaceW	niche	NULL	its page: NULL where it fails
+wingdi.CreateDCA	niche	NULL	its page: NULL where it fails
+wingdi.CreateDCW	niche	NULL	its page: NULL where it fails
+wingdi.CreateDIBPatternBrush	niche	NULL	its page: NULL where it fails
+wingdi.CreateDIBitmap	niche	NULL	its page: NULL where it fails
+wingdi.CreateDiscardableBitmap	niche	NULL	its page: NULL where it fails
+wingdi.CreateEllipticRgn	niche	NULL	its page: NULL where it fails
+wingdi.CreateEllipticRgnIndirect	niche	NULL	its page: NULL where it fails
+wingdi.CreateEnhMetaFileA	niche	NULL	its page: NULL where it fails
+wingdi.CreateEnhMetaFileW	niche	NULL	its page: NULL where it fails
+wingdi.CreateFontA	niche	NULL	its page: NULL where it fails
+wingdi.CreateFontIndirectExA	niche	NULL	its page: 0 where it fails
+wingdi.CreateFontIndirectExW	niche	NULL	its page: 0 where it fails
+wingdi.CreateFontIndirectW	niche	NULL	its page: NULL where it fails
+wingdi.CreateFontW	niche	NULL	its page: NULL where it fails
+wingdi.CreateHalftonePalette	niche	NULL	its page: 0 where it fails
+wingdi.CreateHatchBrush	niche	NULL	its page: NULL where it fails
+wingdi.CreateICA	niche	NULL	its page: NULL where it fails
+wingdi.CreateICW	niche	NULL	its page: NULL where it fails
+wingdi.CreateMetaFileA	niche	NULL	its page: NULL where it fails
+wingdi.CreateMetaFileW	niche	NULL	its page: NULL where it fails
+wingdi.CreatePatternBrush	niche	NULL	its page: NULL where it fails
+wingdi.CreatePen	niche	NULL	its page: NULL where it fails
+wingdi.CreatePenIndirect	niche	NULL	its page: NULL where it fails
+wingdi.CreatePolygonRgn	niche	NULL	its page: NULL where it fails
+wingdi.CreateRectRgn	niche	NULL	its page: NULL where it fails
+wingdi.CreateRectRgnIndirect	niche	NULL	its page: NULL where it fails
+wingdi.CreateRoundRectRgn	niche	NULL	its page: NULL where it fails
+wingdi.CreateSolidBrush	niche	NULL	its page: NULL where it fails
+wingdi.ExtCreatePen	niche	NULL	its page: 0 where it fails
+wingdi.ExtCreateRegion	niche	NULL	its page: NULL where it fails
+wingdi.GdiGradientFill	sal	pMesh _In_reads_bytes_(12 * nCount)	GradientFill's page: an array of nMesh GRADIENT_TRIANGLE of three ULONGs, or of GRADIENT_RECT of two
+wingdi.GetColorSpace	niche	NULL	its page: NULL where it fails
+wingdi.GetCurrentObject	niche	NULL	its page: NULL where it fails
+wingdi.GetEnhMetaFileA	niche	NULL	its page: NULL where it fails
+wingdi.GetEnhMetaFileW	niche	NULL	its page: NULL where it fails
+wingdi.GetMetaFileA	niche	NULL	its page: NULL where it fails
+wingdi.GetMetaFileW	niche	NULL	its page: NULL where it fails
+wingdi.GetStockObject	niche	NULL	its page: NULL where it fails
+wingdi.GradientFill	sal	pMesh _In_reads_bytes_(12 * nMesh)	its page: an array of nMesh GRADIENT_TRIANGLE of three ULONGs, or of GRADIENT_RECT of two
+wingdi.LAYERPLANEDESCRIPTOR	size	nSize	its page: "Set this value to sizeof(LAYERPLANEDESCRIPTOR)"
+wingdi.PathToRegion	niche	NULL	its page: 0 where it fails
+wingdi.ResetDCA	niche	NULL	its page: NULL where it fails
+wingdi.ResetDCW	niche	NULL	its page: NULL where it fails
+wingdi.SelectObject	niche	NULL	its page: NULL where it fails; of a region it answers no object, but 1 to 3 for its kind and 0 or -1 where it fails: asked, 2 of a rectangle
+wingdi.SelectPalette	niche	NULL	its page: NULL where it fails
+wingdi.SetColorSpace	niche	NULL	its page: NULL where it fails
+wingdi.SetEnhMetaFileBits	niche	NULL	its page: NULL where it fails
+wingdi.SetMetaFileBitsEx	niche	NULL	its page: NULL where it fails
+wingdi.SetWinMetaFileBits	niche	NULL	its page: NULL where it fails
+wingdi.wglCreateContext	niche	NULL	its page: NULL where it fails
+wingdi.wglCreateLayerContext	niche	NULL	its page: NULL where it fails
+wingdi.wglDescribeLayerPlane	is	#5 _Out_	its page: the function "stores layer plane data in a LAYERPLANEDESCRIPTOR structure"
+wingdi.wglDescribeLayerPlane	where	a4 == 32	its page: "Set the value of nBytes to the size of LAYERPLANEDESCRIPTOR", which is 32 (wingdi.h)
+wingdi.wglGetCurrentContext	niche	NULL	its page: NULL where the thread has none
+wingdi.wglGetCurrentDC	niche	NULL	its page: NULL where the thread has none
+winhttp.WinHttpConnect	niche	NULL	its page: NULL where it fails
+winhttp.WinHttpOpen	niche	NULL	its page: NULL where it fails
+winhttp.WinHttpOpenRequest	niche	NULL	its page: NULL where it fails
+winhttp.WinHttpProtocolCompleteUpgrade	niche	NULL	no page; asked of no request, 0 and error 12172
+winhttp.WinHttpWebSocketCompleteUpgrade	niche	NULL	its page: NULL where it fails
+wininet.FindFirstUrlCacheEntryA	niche	NULL	its page: NULL where it fails
+wininet.FindFirstUrlCacheEntryExA	niche	NULL	its page: NULL where it fails
+wininet.FindFirstUrlCacheGroup	niche	NULL	its page: NULL where it fails
+wininet.FtpFindFirstFileA	niche	NULL	its page: NULL where it fails
+wininet.FtpOpenFileA	niche	NULL	its page: NULL where it fails
+wininet.GopherFindFirstFileA	niche	NULL	its page: NULL where it fails
+wininet.GopherOpenFileA	niche	NULL	its page: NULL where it fails
+wininet.HttpOpenRequestA	niche	NULL	its page: NULL where it fails
+wininet.InternetConnectA	niche	NULL	its page: NULL where it fails
+wininet.InternetOpenA	niche	NULL	its page: NULL where it fails
+wininet.InternetOpenUrlA	niche	NULL	its page: NULL where it fails
+wininet.RetrieveUrlCacheEntryStreamA	niche	NULL	its page: NULL where it fails
+winineti.FindFirstUrlCacheContainerA	niche	NULL	no page; asked with no room, 0 and error 122
+winineti.HttpWebSocketCompleteUpgrade	niche	NULL	no page; asked of no request, 0 and error 6
+winldap.cldap_open	niche	NULL	its page: NULL where it fails
+winldap.cldap_openA	niche	NULL	its page: NULL where it fails
+winldap.ldap_conn_from_msg	niche	NULL	its page: NULL where it fails
+winldap.ldap_first_entry	niche	NULL	its page: NULL where there is none
+winldap.ldap_first_reference	niche	NULL	its page: NULL where there is none
+winldap.ldap_init	niche	NULL	its page: NULL where it fails
+winldap.ldap_initA	niche	NULL	its page: NULL where it fails
+winldap.ldap_next_entry	niche	NULL	its page: NULL after the last
+winldap.ldap_next_reference	niche	NULL	its page: NULL after the last
+winldap.ldap_open	niche	NULL	its page: NULL where it fails
+winldap.ldap_openA	niche	NULL	its page: NULL where it fails
+winldap.ldap_sslinit	niche	NULL	its page: NULL where it fails
+winldap.ldap_sslinitA	niche	NULL	its page: NULL where it fails
+winppi.GdiGetDC	niche	NULL	its page: NULL where it fails
+winscard.SCardAccessStartedEvent	niche	NULL	its page: NULL where it fails
+winsock2.WSACreateEvent	niche	NULL	its page: WSA_INVALID_EVENT where it fails, which the header has as NULL
+winsplp.RevertToPrinterSelf	niche	NULL	its page: NULL where the thread is nobody else
+winsvc.CreateServiceA	niche	NULL	its page: NULL where it fails
+winsvc.LockServiceDatabase	niche	NULL	its page: NULL where it fails
+winsvc.OpenSCManagerA	niche	NULL	its page: NULL where it fails
+winsvc.OpenServiceA	niche	NULL	its page: NULL where it fails
+winuser.ActivateKeyboardLayout	niche	NULL	its page: 0 where it fails
+winuser.BeginDeferWindowPos	niche	NULL	its page: NULL where it fails
+winuser.ChildWindowFromPoint	niche	NULL	its page: NULL for a point outside the parent
+winuser.ChildWindowFromPointEx	niche	NULL	its page: NULL where it fails
+winuser.CopyIcon	niche	NULL	its page: NULL where it fails
+winuser.CopyImage	niche	NULL	its page: NULL where it fails
+winuser.CreateAcceleratorTableA	niche	NULL	its page: NULL where it fails
+winuser.CreateDesktopA	niche	NULL	its page: NULL where it fails
+winuser.CreateDesktopExA	niche	NULL	its page: NULL where it fails
+winuser.CreateDialogIndirectParamA	niche	NULL	its page: NULL where it fails
+winuser.CreateDialogParamA	niche	NULL	its page: NULL where it fails
+winuser.CreateIconFromResource	niche	NULL	its page: NULL where it fails
+winuser.CreateIconFromResourceEx	niche	NULL	its page: NULL where it fails
+winuser.CreateIconIndirect	niche	NULL	its page: NULL where it fails
+winuser.CreateMDIWindowA	niche	NULL	its page: NULL where it fails
+winuser.CreateSyntheticPointerDevice	niche	NULL	its page: NULL where it fails
+winuser.CreateSyntheticPointerDevice2	niche	NULL	its page: NULL where it fails; asked with a record of zeros, 0 and error 87
+winuser.CreateWindowStationA	niche	NULL	its page: NULL where it fails
+winuser.DeferWindowPos	niche	NULL	its page: NULL where it fails
+winuser.FindWindowA	niche	NULL	its page: NULL where it fails
+winuser.FindWindowExA	niche	NULL	its page: NULL where it fails
+winuser.GetActiveWindow	niche	NULL	its page: NULL where no window of the thread is active
+winuser.GetAncestor	niche	NULL	its page: NULL where it fails
+winuser.GetCapture	niche	NULL	its page: NULL where no window of the thread has the mouse
+winuser.GetClipboardOwner	niche	NULL	its page: NULL where nobody owns the clipboard
+winuser.GetClipboardViewer	niche	NULL	its page: NULL where there is no viewer
+winuser.GetCursor	niche	NULL	its page: NULL where there is no cursor
+winuser.GetDCEx	niche	NULL	its page: NULL where it fails
+winuser.GetDlgItem	niche	NULL	its page: NULL where it fails
+winuser.GetDpiAwarenessContextForProcess	niche	NULL	its page has no failure; asked of no process, 0 and error 87
+winuser.GetFocus	niche	NULL	its page: NULL where no window of the thread has the focus
+winuser.GetForegroundWindow	niche	NULL	its page: NULL while a window is losing activation
+winuser.GetKeyboardLayout	niche	NULL	its page has no failure; asked of no thread, 0
+winuser.GetLastActivePopup	niche	NULL	its page has no failure; asked of no window, 0 and error 1400
+winuser.GetNextDlgGroupItem	niche	NULL	its page: NULL where it fails
+winuser.GetNextDlgTabItem	niche	NULL	its page: NULL where it fails
+winuser.GetOpenClipboardWindow	niche	NULL	its page: NULL where no window has the clipboard open
+winuser.GetParent	niche	NULL	its page: NULL where it fails
+winuser.GetProcessWindowStation	niche	NULL	its page: NULL where it fails
+winuser.GetPropA	niche	NULL	its page: NULL where the list has no such text
+winuser.GetShellWindow	niche	NULL	its page: NULL where there is no shell
+winuser.GetSubMenu	niche	NULL	its page: NULL where the item opens no menu
+winuser.GetThreadDesktop	niche	NULL	its page: NULL where it fails
+winuser.GetThreadDpiAwarenessContext	niche	NULL	its page has no failure; asked, a context, and 0 is none
+winuser.GetTopWindow	niche	NULL	its page: NULL where it has no child
+winuser.GetWindow	niche	NULL	its page: NULL where there is no such window
+winuser.GetWindowDC	niche	NULL	its page: NULL where it fails
+winuser.GetWindowDpiAwarenessContext	niche	NULL	its page: NULL where the window is not valid
+winuser.LoadAcceleratorsA	niche	NULL	its page: NULL where it fails
+winuser.LoadBitmapA	niche	NULL	its page: NULL where it fails
+winuser.LoadCursorA	niche	NULL	its page: NULL where it fails
+winuser.LoadCursorFromFileA	niche	NULL	its page: NULL where it fails
+winuser.LoadIconA	niche	NULL	its page: NULL where it fails
+winuser.LoadImageA	niche	NULL	its page: NULL where it fails
+winuser.LoadKeyboardLayoutA	niche	NULL	its page: NULL where it fails
+winuser.LoadMenuA	niche	NULL	its page: NULL where it fails
+winuser.MonitorFromPoint	niche	NULL	its page: NULL for a point on no monitor, under MONITOR_DEFAULTTONULL; asked, 0
+winuser.MonitorFromRect	niche	NULL	its page: NULL for a rectangle on no monitor, under MONITOR_DEFAULTTONULL; asked, 0
+winuser.MonitorFromWindow	niche	NULL	its page: NULL for a window on no monitor, under MONITOR_DEFAULTTONULL; asked, 0
+winuser.OpenDesktopA	niche	NULL	its page: NULL where it fails
+winuser.OpenInputDesktop	niche	NULL	its page: NULL where it fails
+winuser.OpenWindowStationA	niche	NULL	its page: NULL where it fails
+winuser.RealChildWindowFromPoint	niche	NULL	its page has no failure; asked of no window, 0 and error 1400
+winuser.RegisterPowerSettingNotification	niche	NULL	its page: NULL where it fails
+winuser.RegisterSuspendResumeNotification	niche	NULL	its page: NULL where it fails
+winuser.RemovePropA	niche	NULL	its page: NULL where the list has no such text
+winuser.SetActiveWindow	niche	NULL	its page: NULL where it fails
+winuser.SetCapture	niche	NULL	its page: NULL where there was none
+winuser.SetClipboardData	niche	NULL	its page: NULL where it fails
+winuser.SetClipboardViewer	niche	NULL	its page: NULL where it fails or there is no other viewer
+winuser.SetCursor	niche	NULL	its page: NULL where there was none
+winuser.SetParent	niche	NULL	its page: NULL where it fails
+winuser.SetThreadDpiAwarenessContext	niche	NULL	its page: NULL where the context is not valid
+winuser.WindowFromDC	niche	NULL	its page: NULL where no window is the context's
+winuser.WindowFromPhysicalPoint	niche	NULL	its page: NULL where no window is there
+winuser.WindowFromPoint	niche	NULL	its page: NULL where no window is there
+wow64apiset.Wow64RevertWow64FsRedirection	number	OlValue	its page: the value obtained from the Wow64DisableWow64FsRedirection function, which is no address a program reads
+wtsapi32.WTSCloudAuthOpen	niche	NULL	its page: NULL where it fails
+wtsapi32.WTSOpenServerA	niche	NULL	its page: a failure is a handle that is not valid, told by the next call alone; asked for ".." and for no name, a handle, neither 0 nor -1
+wtsapi32.WTSOpenServerExA	niche	NULL	its page: a failure is a handle that is not valid, told by the next call alone; asked for "..", a handle, neither 0 nor -1
+wtsapi32.WTSVirtualChannelOpen	niche	NULL	its page: NULL where it fails
+wtsapi32.WTSVirtualChannelOpenEx	niche	NULL	its page: NULL where it fails

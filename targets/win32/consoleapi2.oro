@@ -23,6 +23,10 @@ module windows/consoleapi2 {
         where dwBufferSize.X >= 0 && dwBufferSize.Y >= 0 && dwBufferCoord.X >= 0 && dwBufferCoord.Y >= 0 && 4 * dwBufferSize.X * dwBufferSize.Y <= len(lpBuffer) {
         host expr call ReadConsoleOutputW(hConsoleOutput, lpBuffer, dwBufferSize, dwBufferCoord, &lpReadRegion) stdcall lib "kernel32"
     }
+
+    // THE LARGEST WINDOW a console may have with its font and this screen, in columns and rows: `(x, y)`, and (0, 0) where it fails, by its page. It answers a COORD by value, two SHORTs, which both ABIs give in one register: the first in its lower half.
+    fn GetLargestConsoleWindowSize_pair(h ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call GetLargestConsoleWindowSize(h) stdcall lib "kernel32" }
+    pub fn GetLargestConsoleWindowSize(h ∈ winnt.HANDLE) (0..65535, 0..65535) { r = GetLargestConsoleWindowSize_pair(h); (r mod 65536, r / 65536) }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/consoleapi2 {
@@ -87,5 +91,4 @@ module windows/consoleapi2 {
     pub COMMON_LVB_UNDERSCORE = 32768
     pub COMMON_LVB_SBCSDBCS = 768
 }
-// left out, it answers a struct by value: GetLargestConsoleWindowSize
 // left out, its page says that its text is in another code page than the program's, and its UTF-16 form is declared: SetConsoleTitleA

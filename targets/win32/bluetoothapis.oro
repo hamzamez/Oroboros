@@ -1,4 +1,45 @@
 // bluetoothapis.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/bluetoothapis.tsv.
+module windows/bluetoothapis {
+    use windows/errhandlingapi
+    use windows/handleapi
+    use windows/minwindef
+    use windows/winnt
+    // THE RADIOS OF THIS MACHINE: step(acc, radio), from z, and `(bad, r)`, bad 0 or Windows' error, and each radio's handle closed after its step. Their pages: ERROR_NO_MORE_ITEMS, 259, where there is no more, or none.
+    // BLUETOOTH_FIND_RADIO_PARAMS is its own size and nothing else: 4.
+    fn BluetoothFindFirstRadio(p ∈ minwindef.DWORD inout) (phRadio ∈ Option(winnt.HANDLE), r ∈ Option(HBLUETOOTH_RADIO_FIND)) where p == 4 { host expr call BluetoothFindFirstRadio(&p, &phRadio) stdcall lib "bluetoothapis" niche NULL }
+    pub fn radios(z, step) {
+        var p := 4
+        (first, found) = BluetoothFindFirstRadio(p)
+        case found {
+            'none -> (errhandlingapi.ended(259), z)
+            'some(h) -> {
+                (bad, r) = loop acc = z, radio = first {
+                    else -> {
+                        r = case radio { 'none -> acc; 'some(x) -> { s = step(acc, x); ignore(handleapi.CloseHandle(x)); s } }
+                        (other, ok) = BluetoothFindNextRadio(h)
+                        if ok == 0 { (errhandlingapi.ended(259), r) } else { again(r, other) }
+                    }
+                }
+                ignore(BluetoothFindRadioClose(h))
+                (bad, r)
+            }
+        }
+    }
+    // AND THE DEVICES it knows, sees or is joined to, as `asked` says: step(acc, device), the same way. fIssueInquiry has the radio look round first, for cTimeoutMultiplier times 1.28 seconds.
+    pub fn devices(asked, z, step) {
+        (first, found) = BluetoothFindFirstDevice(asked)
+        case found {
+            'none -> (errhandlingapi.ended(259), z)
+            'some(h) -> {
+                (bad, r) = loop acc = z, d = first {
+                    else -> { r = step(acc, d); (other, ok) = BluetoothFindNextDevice(h); if ok == 0 { (errhandlingapi.ended(259), r) } else { again(r, other) } }
+                }
+                ignore(BluetoothFindDeviceClose(h))
+                (bad, r)
+            }
+        }
+    }
+}
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/bluetoothapis {
     use windows/bthdef
@@ -31,8 +72,8 @@ module windows/bluetoothapis {
     pub fn BluetoothFindNextRadio(hFind ∈ HBLUETOOTH_RADIO_FIND) (phRadio ∈ Option(winnt.HANDLE), r ∈ minwindef.BOOL) { host expr call BluetoothFindNextRadio(hFind, &phRadio) stdcall lib "bluetoothapis" }
     pub fn BluetoothFindRadioClose(hFind ∈ HBLUETOOTH_RADIO_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindRadioClose stdcall lib "bluetoothapis" }
     pub fn BluetoothGetRadioInfo(hRadio ∈ winnt.HANDLE, pRadioInfo ∈ BLUETOOTH_RADIO_INFO inout) (r ∈ minwindef.DWORD) { host expr call BluetoothGetRadioInfo(hRadio, &pRadioInfo) stdcall lib "bluetoothapis" }
-    pub fn BluetoothFindFirstDevice(pbtsp ∈ BLUETOOTH_DEVICE_SEARCH_PARAMS, pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT inout) (r ∈ Option(HBLUETOOTH_DEVICE_FIND)) { host expr call BluetoothFindFirstDevice(&pbtsp, &pbtdi) stdcall lib "bluetoothapis" niche NULL }
-    pub fn BluetoothFindNextDevice(hFind ∈ HBLUETOOTH_DEVICE_FIND, pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT inout) (r ∈ minwindef.BOOL) { host expr call BluetoothFindNextDevice(hFind, &pbtdi) stdcall lib "bluetoothapis" }
+    pub fn BluetoothFindFirstDevice(pbtsp ∈ BLUETOOTH_DEVICE_SEARCH_PARAMS) (pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, r ∈ Option(HBLUETOOTH_DEVICE_FIND)) { host expr call BluetoothFindFirstDevice(&pbtsp, &pbtdi) stdcall lib "bluetoothapis" niche NULL }
+    pub fn BluetoothFindNextDevice(hFind ∈ HBLUETOOTH_DEVICE_FIND) (pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT, r ∈ minwindef.BOOL) { host expr call BluetoothFindNextDevice(hFind, &pbtdi) stdcall lib "bluetoothapis" }
     pub fn BluetoothFindDeviceClose(hFind ∈ HBLUETOOTH_DEVICE_FIND) (r ∈ minwindef.BOOL) { host expr call BluetoothFindDeviceClose stdcall lib "bluetoothapis" }
     pub fn BluetoothGetDeviceInfo(hRadio ∈ Option(winnt.HANDLE), pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT inout) (r ∈ minwindef.DWORD) { host expr call BluetoothGetDeviceInfo(hRadio, &pbtdi) stdcall lib "bluetoothapis" }
     pub fn BluetoothUpdateDeviceRecord(pbtdi ∈ BLUETOOTH_DEVICE_INFO_STRUCT) (r ∈ minwindef.DWORD) { host expr call BluetoothUpdateDeviceRecord(&pbtdi) stdcall lib "bluetoothapis" }
@@ -84,7 +125,6 @@ module windows/bluetoothapis {
     pub BLUETOOTH_MITM_ProtectionRequiredGeneralBonding = 5
     pub BLUETOOTH_MITM_ProtectionNotDefined = 255
 }
-// left out, BLUETOOTH_FIND_RADIO_PARAMS: it has no field a program gives: BluetoothFindFirstRadio
 // left out, a handle of the program's written again through a pointer: BluetoothSdpGetContainerElementData
 // left out, it is given a function, and SAL does not say until when the host calls it: BluetoothSdpEnumAttributes
 // left out, it is in bthprops.cpl, and a library's name ends in .dll (ADR 0169): BluetoothAuthenticateDevice, BluetoothAuthenticateDeviceEx, BluetoothAuthenticateMultipleDevices, BluetoothDisplayDeviceProperties, BluetoothSelectDevices, BluetoothSelectDevicesFree

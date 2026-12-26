@@ -2,6 +2,9 @@
 //
 // WHAT A PROCESS HAS IN MEMORY, by its handle: the counts, its modules, and the processes there are, whose lists come back as the bytes of DWORDs or of addresses, with how many bytes there are.
 module windows/psapi {
+    use llvm
+    use windows/errhandlingapi
+    use windows/held
     use windows/basetsd
     use windows/minwindef
     use windows/winnt
@@ -21,6 +24,18 @@ module windows/psapi {
     pub fn K32GetModuleInformation_info(process ∈ winnt.HANDLE, module ∈ minwindef.HMODULE) (c ∈ MODULEINFO, r ∈ minwindef.BOOL) { host expr call K32GetModuleInformation(process, module, &c, size(c)) stdcall lib "kernel32" }
     fn K32GetPerformanceInfo(c ∈ ptr, cb ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call K32GetPerformanceInfo stdcall lib "kernel32" }
     pub fn K32GetPerformanceInfo_info() (c ∈ PERFORMANCE_INFORMATION, r ∈ minwindef.BOOL) { host expr call K32GetPerformanceInfo(&c, size(c)) stdcall lib "kernel32" }
+
+    // THE PAGE FILES, each by its path: step(acc, path, total, used, peak), in pages, from z, and `(bad, r)`. EnumPageFiles' page: the callback is called for each, and it answers 0 where it fails.
+    // typedef BOOL (CALLBACK *PENUM_PAGE_FILE_CALLBACKA)(LPVOID, PENUM_PAGE_FILE_INFORMATION, LPCSTR); ENUM_PAGE_FILE_INFORMATION is two DWORDs and three SIZE_Ts
+    set EACH_PAGE_FILE = fn(info ∈ basetsd.ULONG_PTR, path ∈ basetsd.ULONG_PTR) (r ∈ minwindef.BOOL) ordered
+    repr EACH_PAGE_FILE c(ctx, info, path) stdcall
+    fn K32EnumPageFilesA(f ∈ EACH_PAGE_FILE) (r ∈ minwindef.BOOL) ensure f' ↦ _ { host expr call K32EnumPageFilesA(f, ctx(f)) stdcall lib "kernel32" }
+    fn size_of(at, k) { held.address(held.past(llvm.pointer_of(at), 8 + k * basetsd.POINTER_BYTES)) }
+    pub fn page_files(z, step) {
+        var acc := z
+        ok = K32EnumPageFilesA(fn(info, path) { acc := step(acc, held.told(path), size_of(info, 0), size_of(info, 1), size_of(info, 2)); 1 })
+        (errhandlingapi.why(ok), acc)
+    }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/psapi {
@@ -53,5 +68,4 @@ module windows/psapi {
     pub LIST_MODULES_ALL = 3
     pub PSAPI_VERSION = 2
 }
-// left out, it is given a function, and SAL does not say until when the host calls it: K32EnumPageFilesA, K32EnumPageFilesW
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): K32GetDeviceDriverBaseNameW, K32GetDeviceDriverFileNameW, K32GetMappedFileNameW, K32GetModuleBaseNameW, K32GetModuleFileNameExW, K32GetProcessImageFileNameW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): K32EnumPageFilesW, K32GetDeviceDriverBaseNameW, K32GetDeviceDriverFileNameW, K32GetMappedFileNameW, K32GetModuleBaseNameW, K32GetModuleFileNameExW, K32GetProcessImageFileNameW

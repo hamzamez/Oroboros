@@ -134,6 +134,12 @@ module windows/commdlg {
     // memory must outlive every one, until Flags holds FR_DIALOGTERM.
     pub fn FindTextA(fr ∈ FINDREPLACEA inout) (r ∈ Option(windef.HWND)) where fr ↦ _ { host expr call FindTextA stdcall lib "comdlg32" niche NULL }
     pub fn ReplaceTextA(fr ∈ FINDREPLACEA inout) (r ∈ Option(windef.HWND)) where fr ↦ _ { host expr call ReplaceTextA stdcall lib "comdlg32" niche NULL }
+
+    // A COLOUR CHOSEN by a person: CHOOSECOLORA, the owner's window, the colour first shown and the one chosen, 0x00BBGGRR, and the sixteen a person keeps of their own, four bytes each, which the dialog reads and writes. ChooseColorA's
+    // page: "a pointer to an array of 16 values"; 0 where the person said no or it failed, and CommDlgExtendedError is 0 for the first. The template and the hook are not given.
+    pub set CHOOSECOLORA = record { hwndOwner ∈ Option(windef.HWND), rgbResult ∈ windef.COLORREF, lpCustColors ∈ Array(0..255), Flags ∈ minwindef.DWORD }
+    repr CHOOSECOLORA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, hInstance ∈ ptr = 0, rgbResult, lpCustColors, Flags, lCustData ∈ minwindef.LPARAM = 0, lpfnHook ∈ ptr = 0, lpTemplateName ∈ ptr = 0) pack(ILP32 : 1)
+    pub fn ChooseColorA(cc ∈ CHOOSECOLORA inout) (r ∈ minwindef.BOOL) where len(cc.lpCustColors) >= 64 { host expr call ChooseColorA stdcall lib "comdlg32" }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/commdlg {
@@ -341,5 +347,4 @@ module windows/commdlg {
 }
 // left out, PRINTDLGEXA: it holds an address, and a program has none to give: PrintDlgExA
 // left out, PRINTDLGEXW: it holds an address, and a program has none to give: PrintDlgExW
-// left out, a pointer whose direction the header does not say: ChooseColorA, ChooseColorW
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChooseFontW, FindTextW, GetFileTitleW, GetOpenFileNameW, GetSaveFileNameW, PageSetupDlgW, PrintDlgW, ReplaceTextW
+// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): ChooseColorW, ChooseFontW, FindTextW, GetFileTitleW, GetOpenFileNameW, GetSaveFileNameW, PageSetupDlgW, PrintDlgW, ReplaceTextW

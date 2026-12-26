@@ -153,7 +153,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 	}{
 		{"synchapi", "InitializeSRWLock", "neither moved nor copied", "pub fn", "winnt.RTL_SRWLOCK", "", ""},
 		{"wingdi", "PolyPolygon", "as many as its counts add to", "pub fn", "wingdi.PolyPolygon", "", ""},
-		{"ktmw32", "CreateTransaction", "niche -1", "niche NULL", "ktmw32.CreateTransaction", "", ""},
+		{"ktmw32", "CreateTransaction", "niche -1", "nobody says what it answers where it fails", "ktmw32.CreateTransaction niche", "", ""},
 		{"mmeapi", "waveOutOpen", "fdwOpen / 65536 % 8 != 3", "pub fn", "mmeapi.waveOutOpen", "", ""},
 		{"processenv", "FreeEnvironmentStringsA", "left out", "pub fn", "processenv.FreeEnvironmentStringsA", "", ""},
 		{"wingdi", "Polygon", "cpt >= 0 && 8 * cpt <= len(apt)", "IN or OUT of it, and not that it is one", "", "_In_reads_(cpt)", "IN"},
@@ -167,7 +167,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"memoryapi", "ReadProcessMemory", "lpBaseAddress ∈ basetsd.ULONG_PTR", "a pointer to what the header does not say", "memoryapi.ReadProcessMemory", "", ""},
 		{"sql", "SQLRowCount", "RowCount ∈ sqltypes.SQLLEN", "differs between x86_64 and i686", "sqltypes.SQLLEN", "", ""},
 		{"tdh", "TdhSetDecodingParameter", "address", "pub fn", "tdh.TDH_CONTEXT", "", ""},
-		{"wingdi", "CreateBrushIndirect", "plbrush.lbStyle <= 3", "pub fn", "wingdi.CreateBrushIndirect", "", ""},
+		{"wingdi", "CreateBrushIndirect", "plbrush.lbStyle <= 3", "pub fn", "wingdi.CreateBrushIndirect where", "", ""},
 		{"shlobj_core", "SHGetFolderPathA", "lib \"shell32\"", "in several DLLs", "shlobj_core.SHGetFolderPathA", "", ""},
 		{"wingdi", "CreateFontW", "pszFaceName[len(pszFaceName)-2] == 0", "", "", "", ""},
 		{"combaseapi", "CLSIDFromString", "lpsz[len(lpsz)-1] == 0 && lpsz[len(lpsz)-2] == 0", "", "", "", ""},
@@ -182,9 +182,12 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"lmshare", "NetShareEnum_null_1", "held.rows(bufptr, r == 0 || r == 234, false, entriesread, 3 * basetsd.POINTER_BYTES", "false, totalentries, 3 *", "", "_When_(level == 1, _Outptr_result_bytebuffer_(*entriesread", "_When_(level == 1, _Outptr_result_bytebuffer_(*totalentries"},
 		{"datetimeapi", "GetDateFormatEx_lpDate", "cchDate, NULL)", "pub fn", "datetimeapi.GetDateFormatEx", "", ""},
 		{"urlmon", "FindMimeFromData", "pBuffer ∈ Array(0..255) inout", "pub fn", "urlmon.FindMimeFromData is", "", ""},
-		{"fileapi", "CreateFile2", "niche -1", "niche NULL", "fileapi.CreateFile2 niche", "", ""}, // -1 was a file
-		{"namedpipeapi", "CreateNamedPipeW", "niche -1", "niche NULL", "namedpipeapi.CreateNamedPipeW niche", "", ""},
-		{"wingdi", "ExtTextOutA", "options / 8192 % 2 == 0", "pub fn", "wingdi.ExtTextOutA where", "", ""}, // pairs, of which SAL counts half
+		{"fileapi", "CreateFile2", "niche -1", "nobody says what it answers where it fails", "fileapi.CreateFile2 niche", "", ""}, // -1 was a file
+		{"namedpipeapi", "CreateNamedPipeW", "niche -1", "nobody says what it answers where it fails", "namedpipeapi.CreateNamedPipeW niche", "", ""},
+		{"shellapi", "FindExecutableA", "(r ∈ basetsd.ULONG_PTR)", "nobody says what it answers where it fails", "shellapi.FindExecutableA number", "", ""}, // 2, an error, was an instance
+		{"shellapi", "ExtractIconA", "nIconIndex < 2^32-1", "niche NULL", "shellapi.ExtractIconA where", "", ""},                                            // of -1 it answers how many there are
+		{"wincrypt", "CryptSetKeyParam", "&& (dwParam == 1 ||", "", "", "", ""},                                                                             // a claim of an or is one conjunct,
+		{"wingdi", "ExtTextOutA", "options / 8192 % 2 == 0", "pub fn", "wingdi.ExtTextOutA where", "", ""},                                                  // pairs, of which SAL counts half
 		{"consoleapi3", "GetConsoleAliasesW", "len(AliasBuffer) <= 2^32-1", "2 * AliasBufferLength <= len(AliasBuffer)", "consoleapi3.GetConsoleAliasesW is", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
 	}
@@ -440,7 +443,10 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 }
 
 // handSaid is what C calls the few names a person gave otherwise: a field of an array's, taken apart.
-var handSaid = map[string]string{"Written": "CREDENTIALA", "LastWrittenLow": "LastWritten.dwLowDateTime", "LastWrittenHigh": "LastWritten.dwHighDateTime", "COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}
+var handSaid = map[string]string{
+	"LOCALGROUP_INFO_1_given": "LOCALGROUP_INFO_1", "ONE_PATH": "struct { LPCWSTR path; }", "STARTUPINFOA_told": "STARTUPINFOA", "STARTUPINFOW_shown": "STARTUPINFOW",
+	"WINHTTP_AUTOPROXY_OPTIONS_network": "WINHTTP_AUTOPROXY_OPTIONS", "WINHTTP_AUTOPROXY_OPTIONS_script": "WINHTTP_AUTOPROXY_OPTIONS",
+	"Written": "CREDENTIALA", "LastWrittenLow": "LastWritten.dwLowDateTime", "LastWrittenHigh": "LastWritten.dwHighDateTime", "COPYDATA": "COPYDATASTRUCT", "HashPart1": "dwData[0]", "HashPart2": "dwData[1]", "HashPart3": "dwData[2]", "HashPart4": "dwData[3]"}
 
 func constant(mod, name, v string) question {
 	if v[0] == '-' {

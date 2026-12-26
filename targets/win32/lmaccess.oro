@@ -39,6 +39,26 @@ module windows/lmaccess {
         ignore(all)
         over(rows, n, bad, 3 * basetsd.POINTER_BYTES, z, fn(acc, p) { e = member_at(p); step(acc, text(e.lgrmi2_domainandname), e.lgrmi2_sidusage) })
     }
+
+    // A USER AND A GROUP MADE ON THIS MACHINE, and who is in one, which an administrator may alone: each answers 0, or an error, ERROR_ACCESS_DENIED 5, NERR_UserExists 2224, NERR_GroupExists 2223, NERR_BadUsername 2202, and which field of what it
+    // was given was wrong. The texts are in UTF-16 (stringapiset.wide). NetUserAdd's page: at level 1 a user's priv is USER_PRIV_USER, 1, and its flags have UF_SCRIPT, 1; and what goes in is read before it answers (Network Management Function Buffers).
+    set USER_INFO_1 = record { usri1_name ∈ Array(0..255), usri1_password ∈ Array(0..255), usri1_priv ∈ minwindef.DWORD, usri1_comment ∈ Array(0..255), usri1_flags ∈ minwindef.DWORD }
+    repr USER_INFO_1 c(usri1_name, usri1_password, usri1_password_age ∈ minwindef.DWORD = 0, usri1_priv, usri1_home_dir ∈ ptr = 0, usri1_comment, usri1_flags, usri1_script_path ∈ ptr = 0)
+    set LOCALGROUP_INFO_1_given = record { lgrpi1_name ∈ Array(0..255), lgrpi1_comment ∈ Array(0..255) }
+    repr LOCALGROUP_INFO_1_given c(lgrpi1_name, lgrpi1_comment)
+    set LOCALGROUP_MEMBERS_INFO_3 = record { lgrmi3_domainandname ∈ Array(0..255) }
+    repr LOCALGROUP_MEMBERS_INFO_3 c(lgrmi3_domainandname)
+    fn user_add(server ∈ Option(ptr), level ∈ minwindef.DWORD, u ∈ USER_INFO_1) (field ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetUserAdd(server, level, &u, &field) stdcall lib "netapi32" }
+    fn group_add(server ∈ Option(ptr), level ∈ minwindef.DWORD, g ∈ LOCALGROUP_INFO_1_given) (field ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetLocalGroupAdd(server, level, &g, &field) stdcall lib "netapi32" }
+    fn member_add(server ∈ Option(ptr), group ∈ Array(0..255), level ∈ minwindef.DWORD, m ∈ LOCALGROUP_MEMBERS_INFO_3, n ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure group' == group && group' ↦ _ { host expr call NetLocalGroupAddMembers(server, group, level, &m, n) stdcall lib "netapi32" }
+    fn member_del(server ∈ Option(ptr), group ∈ Array(0..255), level ∈ minwindef.DWORD, m ∈ LOCALGROUP_MEMBERS_INFO_3, n ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) ensure group' == group && group' ↦ _ { host expr call NetLocalGroupDelMembers(server, group, level, &m, n) stdcall lib "netapi32" }
+    pub fn NetUserAdd_1(name ∈ Array(0..255), password ∈ Array(0..255), comment ∈ Array(0..255), flags ∈ minwindef.DWORD) (minwindef.DWORD, minwindef.DWORD)
+        where len(name) >= 2 && len(name) % 2 == 0 && name[len(name)-1] == 0 && name[len(name)-2] == 0 && len(password) >= 2 && len(password) % 2 == 0 && password[len(password)-1] == 0 && password[len(password)-2] == 0 && len(comment) >= 2 && len(comment) % 2 == 0 && comment[len(comment)-1] == 0 && comment[len(comment)-2] == 0 { user_add('none, 1, record { usri1_name : name, usri1_password : password, usri1_priv : 1, usri1_comment : comment, usri1_flags : flags }) }
+    pub fn NetLocalGroupAdd_1(name ∈ Array(0..255), comment ∈ Array(0..255)) (minwindef.DWORD, minwindef.DWORD)
+        where len(name) >= 2 && len(name) % 2 == 0 && name[len(name)-1] == 0 && name[len(name)-2] == 0 && len(comment) >= 2 && len(comment) % 2 == 0 && comment[len(comment)-1] == 0 && comment[len(comment)-2] == 0 { group_add('none, 1, record { lgrpi1_name : name, lgrpi1_comment : comment }) }
+    // the member's name with its domain's, or this machine's, before it, "MACHINE\\name"; ERROR_MEMBER_IN_ALIAS 1378 where it is in the group already, and _NOT_IN_ALIAS 1377
+    pub fn NetLocalGroupAddMembers_3(group ∈ Array(0..255), member ∈ Array(0..255)) (minwindef.DWORD) where len(group) >= 2 && len(group) % 2 == 0 && group[len(group)-1] == 0 && group[len(group)-2] == 0 && len(member) >= 2 && len(member) % 2 == 0 && member[len(member)-1] == 0 && member[len(member)-2] == 0 { member_add('none, group, 3, record { lgrmi3_domainandname : member }, 1) }
+    pub fn NetLocalGroupDelMembers_3(group ∈ Array(0..255), member ∈ Array(0..255)) (minwindef.DWORD) where len(group) >= 2 && len(group) % 2 == 0 && group[len(group)-1] == 0 && group[len(group)-2] == 0 && len(member) >= 2 && len(member) % 2 == 0 && member[len(member)-1] == 0 && member[len(member)-2] == 0 { member_del('none, group, 3, record { lgrmi3_domainandname : member }, 1) }
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lmaccess {

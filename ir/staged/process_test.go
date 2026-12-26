@@ -13,6 +13,7 @@ import (
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/judge"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -842,5 +843,51 @@ export fn main() () receive Int {
 	defer func() { ir.PlantCauseForgotten = false }()
 	if got := runs(t, caused, 200); got["2; 1"] == 0 {
 		t.Errorf("with the cause forgotten no run overtakes it: %v", got)
+	}
+}
+
+// WHAT WAS PROVEN OF A KEPT VALUE IS SAID in the one function a program is made into: i is 0..2 where the message has come, so `i < 1000` holds and k is 1..3. Kept in a row, i was any integer to a reader of the text, who found k 500 (ir/judge).
+func TestWhatWasProvenOfAKeptValueIsSaid(t *testing.T) {
+	planted.Beside(t)
+	const src = `use go/fmt
+set M = 'more(0..9) ∪ 'stop
+
+fn takes(boss ∈ Address(Bool)) () receive M {
+    loop i = 0 {
+        i >= 3 -> send(boss, true)
+        else -> receive {
+            'more(x) -> { k = if i < 1000 { i + 1 } else { 500 }; fmt.Println(k * 2 + x); again(i + 1) }
+            'stop -> again(3)
+        }
+    }
+}
+
+export fn main() () receive Bool {
+    p = start(takes(self))
+    send(p, 'more(4)); send(p, 'more(5)); send(p, 'stop)
+    receive { _ -> () }
+}
+`
+	wrong := func() []judge.Owed {
+		tg, u, fs := processes(t, src)
+		if err := u.ToP(tg); err != nil {
+			t.Fatal(err)
+		}
+		f, err := ir.Schedule(tg, fs, "main")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return judge.Read(&ir.Program{Target: "go", Stage: ir.StageP, Funcs: []*ir.Func{f}}, judge.HostOf(tg)).Wrong
+	}
+	if w := wrong(); len(w) > 0 {
+		t.Errorf("a range the text denies: %v", w)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantKeptRangeUnsaid = true
+	defer func() { ir.PlantKeptRangeUnsaid = false }()
+	if w := wrong(); len(w) == 0 {
+		t.Error("with nothing said of what is kept, want a range the text denies: the test sees nothing")
 	}
 }

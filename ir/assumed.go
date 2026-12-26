@@ -83,8 +83,15 @@ func (f *Func) claimsToCalls(tg *emit.Target) {
 		for v, e := range above {
 			known[v] = e
 		}
+		made, through := map[V]*Stmt{}, true // the operations of r that every run makes only to come here
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if through = comesPast(tg, s); !through {
+				made = map[V]*Stmt{}
+			}
+			if countedOp(s) && s.Type == "" && !PlantClaimNotOfItsMaker {
+				made[s.Res[0]] = s
+			}
 			if s.Op == ORequire && s.Claim != nil && !s.Claim.Asked {
 				of(s.Claim.P, s.Args, func(v V, rel string, n *big.Int) {
 					e, one := known[v], big.NewInt(1)
@@ -108,6 +115,9 @@ func (f *Func) claimsToCalls(tg *emit.Target) {
 						e.hi = hi
 					}
 					known[v] = e
+					if by := made[v]; by != nil {
+						by.Shown = []Shown{{ofResult, e.lo, e.hi}}
+					}
 				})
 			}
 			if s.Op == OCall {
@@ -129,6 +139,67 @@ func (f *Func) claimsToCalls(tg *emit.Target) {
 	}
 	walk(f.Body, nil)
 }
+
+// ofResult is the Arg of what is shown of a statement's own value.
+const ofResult = -1
+
+// comesPast is whether a run at s always comes to what follows it, by what s is alone. A claim proven is passed; a loop, a choice and a host's call may be where a run ends, and what a claim past one says is not of the value made before it.
+func comesPast(tg *emit.Target, s *Stmt) bool {
+	switch s.Op {
+	case OLoop, OIf:
+		return PlantClaimOfEarlierMaker
+	case OCall:
+		p, ok := tg.Prims.Get(s.Name)
+		return ok && p.Pure || PlantClaimOfEarlierMaker
+	}
+	return true
+}
+
+// tellMade gives each operation what a claim proven of its value says that the intervals do not know, as its lemma, which is a fact wherever the value is read. WHAT IS PROVEN OF A VALUE IS KNOWN OF IT (ascribed-2026-12-26): to[i] - from[i] is proven
+// not below 0 by what is claimed of the two tables, the claim went when it was proven, and the browser's `ascii`, which takes a natural, was given a number of -309..309. It is asked once, after the first decision, whose facts it is met with.
+func (f *Func) tellMade(tg *emit.Target) int {
+	var fs []fact
+	n := 0
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if len(s.Shown) != 1 || s.Shown[0].Arg != ofResult {
+				continue
+			}
+			e := s.Shown[0]
+			s.Shown = nil
+			if !countedOp(s) || s.Type != "" || s.Mode == MWrap || s.Mode == MWrapPair {
+				continue // of another number
+			}
+			if fs == nil {
+				fs = analyse(tg, f)
+			}
+			was := fs[s.Res[0]].v
+			x := was
+			if e.Lo != nil {
+				if at, ok := fromBig(e.Lo); ok {
+					x = meetIV(x, iv{lo: at, phi: true})
+				}
+			}
+			if e.Hi != nil {
+				if at, ok := fromBig(e.Hi); ok {
+					x = meetIV(x, iv{hi: at, nlo: true})
+				}
+			}
+			if x != was && !x.bot && x.finite() {
+				s.Lemma, s.Type = true, rangeText(x)
+				n++
+			}
+		}
+	})
+	if n > 0 {
+		f.facts = nil
+	}
+	return n
+}
+
+// PlantClaimNotOfItsMaker lets what a claim proved of a value go with it, and PlantClaimOfEarlierMaker says it of one made before a statement that may be the run's last (TestWhatIsProvenOfAValueIsKnownOfIt).
+var PlantClaimNotOfItsMaker, PlantClaimOfEarlierMaker bool
 
 // PlantClaimForgotten keeps nothing of a proven claim on the call it was owed for (TestAProvenClaimGoesWithItsCall).
 var PlantClaimForgotten bool

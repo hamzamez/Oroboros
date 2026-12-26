@@ -242,7 +242,7 @@ type Stmt struct {
 	// Digit marks a remainder whose quotient, which nothing computes, the prover says is a natural of the word (fit.go): the one
 	// condition of a host's division of two words by one. Evidence, and written: `(rem digit %x %d)`, which W14 reads (spec §4.4).
 	Digit bool
-	// Shown is what claims proven before a call the target realizes by a term say of its arguments, each between two numbers, kept when the claims go (assumed.go). In memory only.
+	// Shown is what claims proven before a call the target realizes by a term say of its arguments, each between two numbers, kept when the claims go (assumed.go), and of an operation, what they say of its value (ofResult). In memory only.
 	Shown []Shown
 	// heads is a loop's invariant as last found, which the next decision asks (heads.go). In memory only.
 	heads *loopHeads

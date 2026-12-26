@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 924 planted faults, registered so that a memo can key on the active ones.
+// 927 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -37,6 +37,7 @@ func init() {
 		"PlantArmsOperandUnranged":          &PlantArmsOperandUnranged,
 		"PlantArrayEntryUnchecked":          &PlantArrayEntryUnchecked,
 		"PlantAscribeRenumbered":            &PlantAscribeRenumbered,
+		"PlantAscribedApart":                &PlantAscribedApart,
 		"PlantAscriptionDemands":            &PlantAscriptionDemands,
 		"PlantAscriptionNoThreshold":        &PlantAscriptionNoThreshold,
 		"PlantAscriptionOpaque":             &PlantAscriptionOpaque,
@@ -106,7 +107,9 @@ func init() {
 		"PlantClaimErasedAtTheRung":         &PlantClaimErasedAtTheRung,
 		"PlantClaimForgotten":               &PlantClaimForgotten,
 		"PlantClaimLost":                    &PlantClaimLost,
+		"PlantClaimNotOfItsMaker":           &PlantClaimNotOfItsMaker,
 		"PlantClaimNotWhole":                &PlantClaimNotWhole,
+		"PlantClaimOfEarlierMaker":          &PlantClaimOfEarlierMaker,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
 		"PlantClaimUnnamed":                 &PlantClaimUnnamed,
 		"PlantClaimUnprinted":               &PlantClaimUnprinted,

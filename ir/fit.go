@@ -311,6 +311,9 @@ func sizesOfClaims(tg *emit.Target, f, g *Func, sig *core.Sig, checked bool) int
 // decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
 func decideFits(tg *emit.Target, f, claimed *Func, sig *core.Sig, checked bool) *Legality {
 	leg := DecideExpanded(tg, f, checked)
+	if f.tellMade(tg) > 0 {
+		leg = Decide(tg, f, checked)
+	}
 	if (leg.Proven < leg.Ops || len(leg.SizeUnproven) > 0) && askAll(tg, f, sig, leg.Proven == leg.Ops) > 0 { // every operation in a word: one whose interval is not was proven at each of its calls
 		leg = Decide(tg, f, checked)
 	}

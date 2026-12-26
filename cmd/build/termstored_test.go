@@ -25,6 +25,7 @@ func TestATermReadBackBringsItsOwn(t *testing.T) {
 	}
 	ir.PlantTermCalledUnbuilt = true
 	defer func() { ir.PlantTermCalledUnbuilt = false }()
+	_, _ = answeredOn(t, src, "", "windows") // kept under the fault's own key, and read back by the next
 	if got, ok := answeredOn(t, src, "!is not a primitive", "windows"); !ok {
 		t.Errorf("with the terms a term calls left unbuilt: %s", strings.TrimSpace(got))
 	}

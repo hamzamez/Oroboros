@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A GUARD MADE OF A CALL'S TRUTH VALUE is read through the function called (verifycall.go), of a program read back from its text as of one just compiled: a π under it was refused of the text alone, in two programs of 1,435 (reread-2026-12-26).
@@ -30,6 +31,9 @@ func TestAGuardOfACallIsReadBack(t *testing.T) {
 	}
 	if err := reads(); err != nil {
 		t.Errorf("%v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantTextsCalleesUnread = true
 	err := reads()
@@ -61,6 +65,9 @@ func TestAnUnsignedWordsLeastIsSaid(t *testing.T) {
 	}
 	if l := least(); len(l) != 1 || l[0] != [2]int64{3, NoMost} {
 		t.Errorf("of 3 or more, of any, and of an integer: %v", l)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantUnsignedLeastUnsaid = true
 	l := least()

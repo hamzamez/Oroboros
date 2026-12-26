@@ -225,7 +225,7 @@ func startWeb(t *testing.T) *webServer {
 		})
 	}
 	w.Server = httptest.NewServer(http.HandlerFunc(func(a http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.RequestURI, "/asked/") { // before mux, which takes "//" for "/"
+		if strings.HasPrefix(r.RequestURI, "/asked/") { // before mux, which takes two slashes for one
 			io.WriteString(a, r.RequestURI)
 			return
 		}
@@ -513,7 +513,7 @@ func TestTheServerIsAskedForWhatTheAddressSays(t *testing.T) {
 	}
 	hosts := []string{"a", "Z", "0", "1", "9", "255", "256", ".", ".", "-", "_", "0x", "x", "1.2.3.4", " ", "%", "@", "[", "é"}
 	paths := []string{"a", "Z", "0", "/", "/", ".", "..", "/./", "/../", "?", "%20", "%2F", "%2e", "%2E", "%2", "%zz", "%", "!", "$", "&", "(", ")", "*", "+", ",", "-", ":", ";", "=", "@", "_", "~", "'", "\"", "#", "<", "\\", "^", "`", "{", "é", "%C3%A9"}
-	inside := []string{"a", "Z", "0", "/", "//", ".", "..", "...", "?", "??", "%20", "%2F", "%2f", "%00", "%25", "!", "$", "&", "(", ")", "*", "+", ",", "-", ":", ";", "=", "@", "_", "~", "%C3%A9", "%FF", "%5C", "%22"}
+	inside := []string{"a", "Z", "0", "/", "/" + "/", ".", "..", "...", "?", "??", "%20", "%2F", "%2f", "%00", "%25", "!", "$", "&", "(", ")", "*", "+", ",", "-", ":", ";", "=", "@", "_", "~", "%C3%A9", "%FF", "%5C", "%22"}
 	var said strings.Builder // what is owed
 	var questions []string
 	right := 0

@@ -83,6 +83,26 @@ func capJob(budget uint64, lowPriority bool) (uintptr, error) {
 
 const capMargin = 256 << 20
 
+// raiseCap lets the job's processes commit budget and the margin, and says whether it may.
+func raiseCap(job uintptr, budget uint64) bool {
+	var l jobLimits
+	if r, _, _ := queryInformationJobObject.Call(job, jobExtendedLimits, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l), 0); r == 0 {
+		return false
+	}
+	l.jobMemory = uintptr(budget + capMargin)
+	r, _, _ := setInformationJobObject.Call(job, jobExtendedLimits, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l))
+	return r != 0
+}
+
+// capOf is the budget the job's processes have now, 0 where nothing tells.
+func capOf(job uintptr) uint64 {
+	var l jobLimits
+	if r, _, _ := queryInformationJobObject.Call(job, jobExtendedLimits, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l), 0); r == 0 || uint64(l.jobMemory) < capMargin {
+		return 0
+	}
+	return uint64(l.jobMemory) - capMargin
+}
+
 // startIn starts cmd in the job: suspended, so that nothing of it runs or is started outside.
 func startIn(job uintptr, cmd *exec.Cmd) error {
 	const createSuspended, allAccess = 0x4, 0x1FFFFF

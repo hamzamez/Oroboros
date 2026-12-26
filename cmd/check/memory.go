@@ -175,6 +175,17 @@ func (p *pool) again() {
 	p.mu.Unlock()
 }
 
+// grow has the pool hold n bytes more.
+func (p *pool) grow(n uint64) {
+	if p == nil {
+		return
+	}
+	p.mu.Lock()
+	p.size += n
+	p.grant()
+	p.mu.Unlock()
+}
+
 // yielder is the work running that can be stopped and done again, the test groups, in the order it began.
 type yielder struct {
 	mu   sync.Mutex
@@ -184,6 +195,7 @@ type yielder struct {
 type yielding struct {
 	stop    func()
 	stopped bool
+	when    time.Time
 }
 
 // enter has a work running, stopped by stop; leave says it has ended, and whether it was stopped.
@@ -202,6 +214,13 @@ func (y *yielder) leave(w *yielding) bool {
 	return w.stopped
 }
 
+// at is when w was stopped.
+func (y *yielder) at(w *yielding) time.Time {
+	y.mu.Lock()
+	defer y.mu.Unlock()
+	return w.when
+}
+
 // yield stops the work that began last, the least to do again, and is whether there was one beside another: a work alone is not stopped, since alone is how it would run again.
 func (y *yielder) yield() bool {
 	y.mu.Lock()
@@ -216,7 +235,7 @@ func (y *yielder) yield() bool {
 		y.mu.Unlock()
 		return false
 	}
-	last.stopped = true
+	last.stopped, last.when = true, time.Now()
 	y.mu.Unlock()
 	last.stop()
 	return true
@@ -267,6 +286,20 @@ func takeMemory(lowPriority bool) uint64 {
 	return 0
 }
 
+// THE BUDGET GROWS WITH WHAT IS FREE (arms-2026-12-26). It is what was available when the check began, and a check begun beside another's work had 4.9 GB for its two hours, 16 GB free from its first: it stopped nineteen
+// groups for want of memory and then itself. So the guard asks again, and gives it what it would be given now, what it holds counted as available. It never falls: what runs was granted it.
+
+// grown is the budget now of a job that has l and holds held, of a machine of total bytes with avail available.
+func grown(l, total, avail, held uint64) uint64 {
+	if now := memoryBudget(total, avail+held); now > l+l/10 && !PlantBudgetFixed {
+		return now
+	}
+	return l
+}
+
+// PlantBudgetFixed keeps the budget what it was at the start, as before (TestTheBudgetGrowsWithWhatIsFree).
+var PlantBudgetFixed bool
+
 // runCapped runs cmd in a job of the budget l, looking at the job once in each look, and gives its exit code. Where the job reached l it is ended, and
 // over says so: a process may have been refused memory, and one that was may die or hang, so no verdict from there on is worth its wait. A check from
 // scratch waited 40 minutes for two (stdmerge-2026-12-22). The job remembers its peak, so a look that comes late, or after the end, finds it.
@@ -286,7 +319,14 @@ func runCapped(cmd *exec.Cmd, l uint64, lowPriority bool, look time.Duration) (c
 		return fmt.Sprintf("check: it and what it started reached %.1f GB, the most it may use, and what is refused memory may hang: ended (cmd/check/memory.go)\n   %s\n",
 			float64(peakMemory(job))/gigabyte, holders(jobProcesses(job)))
 	}
-	for {
+	for n := 1; ; n++ {
+		if n%200 == 0 { // ten seconds
+			if total, avail, ok := systemMemory(); ok {
+				if now := grown(l, total, avail, jobMemory(job)); now > l && raiseCap(job, now) {
+					l = now
+				}
+			}
+		}
 		select {
 		case err := <-ended:
 			if reached() {
@@ -348,6 +388,11 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 	for n := 0; ; n++ {
 		if n%10 == 0 {
 			p.again()
+		}
+		if now := capOf(0); n%100 == 0 && now > l {
+			fmt.Printf("── memory: at most %.1f GB now, %.1f before\n", float64(now)/gigabyte, float64(l)/gigabyte)
+			p.grow(granted(now) - granted(l))
+			l = now
 		}
 		m := jobMemory(0)
 		if m > most+most/20 {

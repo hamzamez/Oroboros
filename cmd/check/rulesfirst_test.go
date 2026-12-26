@@ -163,3 +163,47 @@ func TestAKilledTestHasNotFailed(t *testing.T) {
 		t.Errorf("planted, %v is run again: the test cannot fail", got)
 	}
 }
+
+// WHAT A GROUP SAYS WHILE IT IS STOPPED IS NO VERDICT: its tree is ended a process at a time, and a test whose program ended first says itself that it failed.
+func TestWhatIsSaidWhileStoppingIsNoVerdict(t *testing.T) {
+	const stream = `{"Time":"2026-12-26T09:00:00Z","Action":"output","Package":"p","Test":"TestA","Output":"--- FAIL: TestA (0.01s)\n"}
+{"Time":"2026-12-26T09:00:00Z","Action":"fail","Package":"p","Test":"TestA","Elapsed":0.01}
+{"Time":"2026-12-26T09:00:05Z","Action":"output","Package":"p","Test":"TestB","Output":"--- FAIL: TestB (0.40s)\n"}
+{"Time":"2026-12-26T09:00:05Z","Action":"fail","Package":"p","Test":"TestB","Elapsed":0.4}
+`
+	left := func() []string {
+		text, report := readTestJSON([]byte(stream))
+		dropAfter(time.Date(2026, 12, 26, 9, 0, 4, 0, time.UTC), report)
+		dropKilled(text, report)
+		return unsaid(group{pkg: "p", tests: []string{"TestA", "TestB"}}, report)
+	}
+	if got := left(); !slices.Equal(got, []string{"TestB"}) {
+		t.Errorf("run again: %v, want TestB, which spoke after the stop", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantSaidWhileStopping = true
+	defer func() { PlantSaidWhileStopping = false }()
+	if got := left(); len(got) != 0 {
+		t.Errorf("planted, %v is run again: the test cannot fail", got)
+	}
+}
+
+// THE BUDGET GROWS WITH WHAT IS FREE, and never falls.
+func TestTheBudgetGrowsWithWhatIsFree(t *testing.T) {
+	const total = 32 * gigabyte
+	l := memoryBudget(total, 13*gigabyte) // 5
+	ask := func(avail, held uint64) uint64 { return grown(l, total, avail*gigabyte, held*gigabyte) / gigabyte }
+	if a, b, c := ask(16, 4), ask(9, 4), ask(2, 4); a != 12 || b != 5 || c != 5 {
+		t.Errorf("of 16 free with 4 held %d, of 9 %d and of 2 %d; want 12, 5 and 5", a, b, c)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantBudgetFixed = true
+	defer func() { PlantBudgetFixed = false }()
+	if a := ask(16, 4); a != 5 {
+		t.Errorf("planted, the budget is %d: the test cannot fail", a)
+	}
+}

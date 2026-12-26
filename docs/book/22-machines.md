@@ -530,7 +530,7 @@ A process that enters without looking at the lock:
 
 <!-- gen go docs/book/code/machines/no-enter.oro -->
 ```
-oro: step, line 18: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical) && result.locked == (result.a == 'critical || result.b == 'critical)
+oro: step, line 18: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
 ```
 
 A machine started with someone inside and the lock free:

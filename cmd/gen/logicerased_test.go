@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -73,5 +74,11 @@ func TestALoopNothingReadsGoes(t *testing.T) {
 	ir.PlantIdleLoopLeft = false
 	if n != 1 {
 		t.Errorf("planted: %d loops, want the filling's", n)
+	}
+	eval.PlantAssignedAtHome = true
+	n = loops(src)
+	eval.PlantAssignedAtHome = false
+	if n == 0 {
+		t.Error("a table given where its place was made, put in a buffer: want the loop that copies it")
 	}
 }

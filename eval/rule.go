@@ -23,7 +23,7 @@ type ruleElem struct {
 // static and its staging wrote nothing down.
 func (e *ev) ruleElement(t rule, i lit) Val {
 	c, isClo := t.f.(clo)
-	if !isClo || e.logic != nil || PlantRuleGraphForgotten || !e.controls(t.f) {
+	if !isClo || e.logic != nil || PlantRuleGraphForgotten || !e.controls(t.f) && !readsAnother(c) {
 		return e.ruleAt(t, i)
 	}
 	key := ruleElem{ruleKey{c.lam.id, c.env, t.at, 0}, i.t.Int}
@@ -40,6 +40,26 @@ func (e *ev) ruleElement(t rule, i lit) Val {
 	}
 	return v
 }
+
+// readsAnother is whether a rule's body applies a name it was given, a table or a function of the place it stands in. A ROUND THAT MAKES A TABLE FROM THE ONE BEFORE, Pascal's row from the row above, reads every table beneath
+// it at each entry: 2^i of them at round i, so a loop of seventy rounds that is run while compiling met staging's step limit, and a right program was refused. PlantRoundsTableAgain.
+func readsAnother(c clo) bool {
+	if PlantRoundsTableAgain {
+		return false
+	}
+	found := false
+	walkExp(c.lam.Body, 0, func(x Exp, _ int) bool {
+		if a, ok := x.(App); ok {
+			_, name := a.F.(Var)
+			found = found || name
+		}
+		return !found
+	})
+	return found
+}
+
+// PlantRoundsTableAgain computes such an entry at each read, as before (TestARunThatCostsTooMuchIsCode).
+var PlantRoundsTableAgain bool
 
 // held is what the places a rule reaches held where it was made.
 type held struct {

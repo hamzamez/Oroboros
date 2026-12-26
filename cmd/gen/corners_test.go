@@ -436,6 +436,19 @@ func cornerRows(tg *emit.Target, words bool) []cornerRow {
 		return big.NewInt(map[bool]int64{true: 100 + v}[v > 4] + map[bool]int64{true: 109}[v > 7])
 	})
 	rows[len(rows)-1].defs = first
+	// and one that is owned beside them is copied, whose storage is used again by a table as long as theirs: it is as long as the copy (PlantZeroCopiedLong)
+	add(slotReused, small(0, 9), nil, func(x, _ *big.Int) *big.Int {
+		v, h, s := x.Int64(), int64(0), int64(0)
+		if v > 7 {
+			h = v
+		}
+		for i := range int64(200000) {
+			s = (s + (h+i*v)%256*((h+(199999-i)*v)%256)) % 1000003
+		}
+		return big.NewInt(s)
+	})
+	rows[len(rows)-1].defs = "fn again200(o ∈ Option(Array(0..255)), a ∈ 0..9) (Int) {\n    h = case o { 'some(p) -> p[0]; 'none -> 0 }\n    var t := array { 0 : k ∈ 0..199999 }\n" +
+		"    loop i = 0 { i >= 200000 -> (); else -> { t[i] := (h + i * a) mod 256; again(i + 1) } }\n    loop i = 0, s = 0 { i >= 200000 -> s; else -> again(i + 1, (s + t[i] * t[199999 - i]) mod 1000003) }\n}\n"
 	// AN ANSWER OF THE UNSIGNED WORD is an integer of any size where the header says no more, so its operations are asked where it says the set
 	kept := rows[:0:0]
 	for _, r := range rows {
@@ -1140,6 +1153,9 @@ func TestEachRowHoldsAtItsCorners(t *testing.T) {
 	}
 }
 
+// slotReused gives a function a table of 200,000 or none, and the function makes one as long.
+const slotReused = "again200(if x > 7 { 'some(array { (k + x) mod 256 : k ∈ 0..199999 }) } else { 'none }, x)"
+
 // EACH WRONG ANSWER OF THIS KIND, PLANTED AGAIN, IS FOUND BY A ROW and by no program made for it: the rows are the test's own, chosen by their terms and sets.
 func TestARowFindsTheWrongAnswers(t *testing.T) {
 	if !planted.Due(t) {
@@ -1152,7 +1168,7 @@ func TestARowFindsTheWrongAnswers(t *testing.T) {
 		terms []string // of the rows asked, each with its sets where it says them
 	}{
 		{"a table's zero is null (2026-12-16)", &llvm.PlantZeroTableNull, 3, []string{"(if x > 4 { first"}},
-		{"an empty slot's copy is as long as the arm's that chose it (2026-12-25)", &ir.PlantZeroCopiedLong, 3, []string{"(if x > 4 { first"}},
+		{"an empty slot's copy is as long as the arm's that chose it (2026-12-25)", &ir.PlantZeroCopiedLong, 3, []string{slotReused}},
 		{"a literal past 2^63 is negative in two words", &llvm.PlantWideLiteralSigned, 3, []string{"((x * y + (18446744073709551615)) mod 2^128) >> 64", "((x * y * (9223372036854775808)) mod 2^128) >> 64"}},
 		{"a residue of an integer past 2^53 is rounded (2026-12-20)", &ir.PlantWrapMadeExact, 2, []string{"(x | y) mod 2^30", "((x * y) mod 2^64 * x) mod 2^32"}},
 		{"a constant past two digits is cut", &ir.PlantConstantInTwoDigits, 3, []string{"((if x > 7 { (2^64 * 73786976294838206463) mod 2^130 } else { x }) >> 50) mod 2^33"}},

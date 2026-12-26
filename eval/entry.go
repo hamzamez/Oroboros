@@ -27,6 +27,7 @@ type Program struct {
 	run        map[string]bool         // -checked: the claims found open when the program was staged before, run now (runclaim.go)
 	plainSlots map[string]string       // the slots whose set nothing says, by name, each with its place's
 	checked    bool                    // -checked: an unproven operation traps at run time (ADR 0217 item 7: no loop is run by staging)
+	costly     map[int]bool            // the loops whose run cost more than staticLoopSteps, left as code since
 	ran        map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish
 	*core.Resolved
 	Target     *emit.Target

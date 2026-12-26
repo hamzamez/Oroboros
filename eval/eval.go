@@ -68,6 +68,7 @@ type ev struct {
 	builds      []int         // the buffers' scopes being evaluated, innermost last
 	depth       int
 	steps       int
+	mostSteps   int // what steps may come to in a loop's run (staticLoop), 0 where none is made
 	// logic is the formula being made, where a tree means one (logic.go)
 	logic  *claimant
 	around *claimant // the claim being made, where its table is made before it too (ruled)
@@ -2353,7 +2354,7 @@ func (e *ev) gather(as []Val, k int) []Val {
 
 // apply is a function's value at arguments.
 func (e *ev) apply(f Val, as []Val) Val {
-	if e.steps++; e.steps > 20_000_000 {
+	if e.steps++; e.steps > 20_000_000 || e.mostSteps > 0 && e.steps > e.mostSteps {
 		e.refuse("staging does not end: the step limit")
 	}
 	// A STRING IS TEXT, NO TABLE (state.md §3, the book's finding 1): its indexing, as its length, is not in the language

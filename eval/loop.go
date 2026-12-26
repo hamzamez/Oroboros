@@ -552,7 +552,7 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 	// UNDER -checked A LOOP IS CODE: an operation the decision does not prove traps where the run leaves the word, and a run by
 	// staging computes in ℤ, so a value that would trap reached its word's sink whole and the program was refused where it ran
 	// and stopped (ADR 0217 item 7)
-	if PlantLoopNeverRun || StaticLoopFuel == 0 || e.logic != nil || e.prog != nil && e.prog.checked || !static(tup{vs: inits}) {
+	if PlantLoopNeverRun || StaticLoopFuel == 0 || e.logic != nil || e.prog != nil && (e.prog.checked || t.node != 0 && e.prog.costly[t.node]) || !static(tup{vs: inits}) {
 		return nil, false
 	}
 	outer := e.nloc
@@ -572,7 +572,25 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 	state := inits
 	store := copyStore(e.store)
 	start := e.snap()
-	fail := func() (Val, bool) { e.undo(start); return nil, false }
+	// A RUN HAS A BUDGET OF STEPS as of rounds: one that costs more is left as code, and what it cost is given back, for a program is not refused for a run it did not ask for. PlantRunWithoutBudget.
+	from, most := e.steps, e.mostSteps
+	if at := from + staticLoopSteps; !PlantRunWithoutBudget && (most == 0 || at < most) {
+		e.mostSteps = at
+	}
+	defer func() { e.mostSteps = most }()
+	fail := func() (Val, bool) {
+		e.undo(start)
+		if !PlantRunWithoutBudget {
+			if e.prog != nil && e.steps > e.mostSteps { // nor is it tried again at another call, or another round of a loop round it
+				if e.prog.costly == nil {
+					e.prog.costly = map[int]bool{}
+				}
+				e.prog.costly[t.node] = true
+			}
+			e.steps = from
+		}
+		return nil, false
+	}
 	for round := 0; round < StaticLoopFuel; round++ {
 		body := &region{Region: &ir.Region{}, many: true}
 		var xs, cs []exit
@@ -696,6 +714,12 @@ var PlantRoundsWriteLost bool
 
 // PlantCellInScopeKeepsALoop leaves as code any loop with a cell in scope whose contents are not known, as before (TestAKnownLoopIsRunBesideACell).
 var PlantCellInScopeKeepsALoop bool
+
+// staticLoopSteps is the applications a loop's run may take: a second or so of work.
+const staticLoopSteps = 500_000
+
+// PlantRunWithoutBudget lets a loop's run spend the whole of staging's steps, as before (TestARunThatCostsTooMuchIsCode).
+var PlantRunWithoutBudget bool
 
 // StaticLoopFuel is the rounds a static loop's run may take at compile time (ADR 0217 item 3); 0 stages every loop as code, for a
 // test of what the decision does with a loop over literals (ORO_STATIC_FUEL says it to a process).

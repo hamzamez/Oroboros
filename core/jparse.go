@@ -639,7 +639,7 @@ func (p *parser) items() ([]Decl, map[string][]string, error) {
 				}
 			}
 			for _, d := range ds {
-				if def, ok := d.(*DefDecl); ok {
+				if def, ok := d.(*DefDecl); ok && (at >= len(p.toks) || p.toks[at].text != "set") { // a set's own value (setValue) is the set
 					n := Spell(def.Name)
 					if kinds[n] == "set" {
 						return nil, nil, fmt.Errorf("line %d: %s is a value here and a set above, in one module: a name is one or the other", p.toks[at].line, n)
@@ -853,6 +853,10 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			p.setDefs = map[string]Expr{}
 		}
 		p.setDefs[jn] = s
+		if v := setValue(s); v != nil && !p.target && !PlantSetNoValue {
+			public(Unspell(jn))
+			return []Decl{&DefDecl{Name: Unspell(jn), Value: v, At: jtok.line}}, marked, nil
+		}
 		return nil, marked, nil
 	case p.is("set") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(" && !isVariantAt(p.toks, p.i+2):
 		// A SET-VALUED FUNCTION, `set F(x̄) = e` (j.md §2.2, ADR 0064 item 7):
@@ -1542,6 +1546,28 @@ func (p *parser) coreFormer(e Expr) error {
 // PlantCoreFormerAccepted reads `cell(T)` and `buffer(V)` at a binder again, as
 // before ADR 0135 (TestACellIsAModeNotASet).
 var PlantCoreFormerAccepted bool
+
+// setValue is the static value a set's definition names (spec/typevalues.md §1: a set may be bound, passed and applied to, and a program names its own), nil for one no term spells: a range, and a set of another name. `set Byte = 0..255` was a set in a header and nothing in a term, so `sup(Byte)` and `codec(Byte, 'le)`
+// were "Byte is not bound", where `Byte = 0..255` was both. PlantSetNoValue.
+func setValue(s Expr) Expr {
+	switch s := s.(type) {
+	case *Var:
+		return s
+	case *Apply:
+		if v, ok := s.Fn.(*Var); ok && v.Name == "int" && len(s.Args) == 2 {
+			for _, a := range s.Args {
+				if l, ok := a.(*Lit); !ok || l.T == nil {
+					return nil
+				}
+			}
+			return &Apply{Fn: &Var{Name: ".."}, Args: s.Args}
+		}
+	}
+	return nil
+}
+
+// PlantSetNoValue leaves a set's name nothing in a term (TestASetsNameIsAValueToo).
+var PlantSetNoValue bool
 
 // toSet reads a set expression back into today's spelling of a set: the
 // language's sets by name (Int is int), a range, a product, a variant's set by

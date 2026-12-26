@@ -4360,6 +4360,9 @@ func (x *prover) cellRead(s *Stmt) string {
 	return fmt.Sprintf("c%d", r)
 }
 
+// PlantIntervalOfAName says of a table's elements the interval of a name their rule reads (TestAnEntryAnswersATableOfPairs).
+var PlantIntervalOfAName bool
+
 // resultSaid is what a result's claim not established says of the result: its interval, as the decision has it, where the
 // claim reads one integer ("; its result is [0, 200]", as the old compiler said it). PlantResultIntervalUnsaid says nothing.
 func resultSaid(f *Func, s *Stmt) string {
@@ -4377,6 +4380,9 @@ func resultSaid(f *Func, s *Stmt) string {
 		return ""
 	}
 	if !strings.HasPrefix(f.Types[s.Args[0]], "int") {
+		return ""
+	}
+	if c.P != nil && c.P.K == PForall && !PlantIntervalOfAName { // a table by a rule: what is asked is a ∀, and the value is a name in it, no element
 		return ""
 	}
 	if strings.Contains(c.Say, " does not establish that its result is in") { // one of a table's or a map's

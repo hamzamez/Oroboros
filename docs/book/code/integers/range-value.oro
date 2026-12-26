@@ -1,1 +1,3 @@
-export fn two_digit_numbers() (Int) { sup(10..99) - inf(10..99) + 1 }
+set TwoDigit = 10..99
+
+export fn two_digit_numbers() (Int) { sup(TwoDigit) - inf(TwoDigit) + 1 }

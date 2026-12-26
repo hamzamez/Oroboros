@@ -6140,6 +6140,9 @@ var PlantDiagonalOfWordsOnly bool
 // the language has no term for Σ*'s, which no portable operation indexes.
 var PlantDiagonalDerivedEverywhere bool
 
+// PlantAliasNoValue leaves a target's set of another name nothing in a term (TestASetsNameIsAValueToo).
+var PlantAliasNoValue bool
+
 // EnvResolved is a resolved program viewed through the target: which names are its own (spec/eval.md).
 func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 	p := r.Program
@@ -6152,6 +6155,11 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 	e.Sets, e.Static = map[string]bool{}, map[string]int{}
 	for n := range tg.Types {
 		e.Sets[n] = true
+	}
+	for n := range tg.Aliases { // a target's own `set SIZE_T = ULONG_PTR`, a static value as its host's types are
+		if !PlantAliasNoValue {
+			e.Sets[n] = true
+		}
 	}
 	e.Formers = map[string]bool{}
 	for n := range tg.Formers {

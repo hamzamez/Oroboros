@@ -295,9 +295,9 @@ func intersectUnion(members []string, r string) ([]string, bool) {
 	return out, len(out) > 0
 }
 
-// rangesByName is a header with each name of a range, and of a table of one, read as its range (ADR 0073): `go.Word` is -2^63..2^63-1 and no type of the host's, and a result declared by it, r ∈ go.Word, was met by no integer. A host's own type keeps its name,
+// RangesByName is a header with each name of a range, and of a table of one, read as its range (ADR 0073): `go.Word` is -2^63..2^63-1 and no type of the host's, and a result declared by it, r ∈ go.Word, was met by no integer. A host's own type keeps its name,
 // which is its representation. PlantRangeNameOpaque.
-func rangesByName(tg *Target, sig *core.Sig) *core.Sig {
+func RangesByName(tg *Target, sig *core.Sig) *core.Sig {
 	if PlantRangeNameOpaque {
 		return sig
 	}
@@ -337,7 +337,7 @@ func EntrySig(tg *Target, sig *core.Sig) *core.Sig {
 	if sig == nil || !sig.Entry || PlantEntryIntIsTheWord {
 		return sig
 	}
-	sig = rangesByName(tg, sig)
+	sig = RangesByName(tg, sig)
 	lo, hi := EntryBounds(tg, sig)
 	return entrySigOf(tg, sig, *sig, lo, hi)
 }

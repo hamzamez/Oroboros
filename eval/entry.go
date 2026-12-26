@@ -224,10 +224,25 @@ func (pr *Program) payloadParts(tys []string) bool {
 	return false
 }
 
+// PlantOtherNameDeclared declares what an entry point is given by the name its header writes, `RAS_SERVER_HANDLE = winnt.HANDLE`, which the verifier has for no handle (TestAnEntryTakesAHandleByAnotherName).
+var PlantOtherNameDeclared bool
+
+// PlantRowsUnflattened declares a table of products that an entry point answers as such, which nothing it yields is (TestAnEntryAnswersATableOfPairs).
+var PlantRowsUnflattened bool
+
+// rowsOf is whether a set is of tables of products.
+func rowsOf(u string) bool {
+	el := core.ArrayElem(u)
+	return el != "" && (core.ProdTypes(el) != nil || core.IsRecord(el))
+}
+
 // resultLeaves are the sets of a result's atoms, in order.
 func (pr *Program) resultLeaves(ty string) []string {
 	ts := pr.parts(ty)
 	if ts == nil {
+		if u := pr.Target.UnfoldType("", ty); rowsOf(u) && !PlantRowsUnflattened { // a table of products leaves as one comes in, its numbers beside each other
+			return []string{flatTable(u, ty)}
+		}
 		return []string{ty}
 	}
 	var out []string
@@ -737,7 +752,11 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	if u := e.tg.UnfoldType("", ty); e.prog.theory && !PlantTheoryHeaderIsHosts && (u == "array int" || u == "buffer int") {
 		e.b.Declare(v, u) // the carrier's table of words, not ℤ's (entry's)
 	} else {
-		e.b.Declare(v, flatTable(u, ty))
+		d := flatTable(u, ty)
+		if d == ty && !PlantOtherNameDeclared { // a host's type under another name of the target's is that type, as everywhere else it is met
+			d = u
+		}
+		e.b.Declare(v, d)
 		e.b.Rows(v, rowSets(u))
 	}
 	e.sorts[v] = sortIn(e.tg.UnfoldType("", ty))

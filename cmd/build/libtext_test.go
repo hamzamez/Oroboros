@@ -161,3 +161,87 @@ export fn main() { ignore(io.print_line(decimal(half(decimal(time.now() mod 2 + 
 	refusedWith(t, "half of a thousand below 500", strings.Replace(src, "0..500)", "0..499)", 1), nil, "<= 499")
 	refusedWith(t, "42 is 43", strings.Replace(src, "r == 42", "r == 43", 1), nil, "does not establish")
 }
+
+// A TEXT'S PARTS ARE WHAT GO'S strings SAYS THEY ARE: trimmed of ASCII's blanks, what it begins and ends with, its small letters, and what `inner` finds taken out by `part`; of texts of blanks, letters of one, two and four bytes, and halves alike.
+const partsProgram = `use next/texts
+use io
+` + drawing + `
+fn piece(k ∈ 0..12) (String) { case k { 0 -> " "; 1 -> "\t"; 2 -> "\n"; 3 -> "\r"; 4 -> "\u{A0}"; 5 -> "é"; 6 -> "è"; 7 -> "𝄞"; 8 -> "Z"; 9 -> "A"; 10 -> "z"; 11 -> "@["; _ -> "a" } }
+// the bytes as a line, for a text here has ends of lines in it
+fn shown(s) (String) { b = utf8_encode(s); loop i = 0, w = "" { i >= len(b) -> w; else -> again(i + 1, w ++ decimal(b[i]) ++ ".") } }
+fn yes(q) (String) { if q { "y" } else { "n" } }
+fn made(s0, n) { loop j = 0, t = "", z = s0 invariant 0 <= j { j >= n -> (t, z); else -> { y = next(z); again(j + 1, t ++ piece(y / 64 % 13), y) } } }
+export fn main() {
+    loop i = 0, s = SEED invariant 0 <= i {
+        i >= 500 -> ()
+        else -> {
+            a = next(s)
+            (t, b) = made(a, a / 64 % 6)
+            (p, c) = made(b, b / 64 % 3)
+            u = if i % 3 == 0 { p ++ t } else if i % 3 == 1 { t ++ p } else { t }
+            w = utf8_encode(u)
+            (lo, hi) = texts.inner(w)
+            ignore(io.print_line(shown(texts.trimmed(u)) ++ " " ++ shown(texts.small(u)) ++ " " ++ shown(texts.part(w, lo, len(w))) ++ " " ++ yes(texts.begins(u, p)) ++ yes(texts.ends(u, p)) ++ yes(texts.begins(p, u)) ++ yes(texts.ends(p, u))))
+            again(i + 1, next(c))
+        }
+    }
+}
+`
+
+func TestATextsPartsAreGos(t *testing.T) {
+	t.Parallel()
+	seed := relateSeed(t)
+	piece := []string{" ", "\t", "\n", "\r", "\u00a0", "é", "è", "𝄞", "Z", "A", "z", "@[", "a"}
+	made := func(z, n int64) (string, int64) {
+		s := ""
+		for range n {
+			z = lehmer(z)
+			s += piece[z/64%13]
+		}
+		return s, z
+	}
+	shown := func(s string) (w string) {
+		for i := range len(s) {
+			w += fmt.Sprint(s[i]) + "."
+		}
+		return w
+	}
+	yes := func(q bool) string {
+		if q {
+			return "y"
+		}
+		return "n"
+	}
+	const blanks = "\t\n\v\f\r "
+	small := strings.NewReplacer("A", "a", "Z", "z")
+	var want strings.Builder
+	s := seed
+	for i := range 500 {
+		a := lehmer(s)
+		u, b := made(a, a/64%6)
+		p, c := made(b, b/64%3)
+		switch i % 3 {
+		case 0:
+			u = p + u
+		case 1:
+			u += p
+		}
+		fmt.Fprintf(&want, "%s %s %s %s\n", shown(strings.Trim(u, blanks)), shown(small.Replace(u)), shown(strings.TrimLeft(u, blanks)),
+			yes(strings.HasPrefix(u, p))+yes(strings.HasSuffix(u, p))+yes(strings.HasPrefix(p, u))+yes(strings.HasSuffix(p, u)))
+		s = lehmer(c)
+	}
+	src := strings.ReplaceAll(partsProgram, "SEED", fmt.Sprint(seed))
+	relateHolds(t, src, want.String(), "texts.oro",
+		[2]string{"c == 32 || 9 <= c && c <= 13 { c == 32 || 9 <= c && c <= 13 }", "c == 32 || 9 <= c && c <= 12 { c == 32 || 9 <= c && c <= 12 }"},
+		[2]string{"65 <= b[i] && b[i] <= 90", "65 <= b[i] && b[i] < 90"},
+		[2]string{"{ s } else { part(b, a, h) }", "{ s } else { part(b, a, len(b)) }"},
+		[2]string{"{ host.ends(s, p) }", "{ host.begins(s, p) }"})
+	if !planted.Due(t) {
+		return
+	}
+	// Windows' cell is a loop of its own
+	lib := changedLibrary(t, "texts/windows.oro", "at(a, b, len(a) - len(b))", "at(a, b, 0)")
+	if relateRun(t, lib, src, "windows") == want.String() {
+		t.Error("an end looked for at the beginning on Windows is not seen")
+	}
+}

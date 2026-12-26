@@ -17,6 +17,7 @@
 //
 // Both laws are tried on random texts (cmd/build/nextcodec_test.go).
 use next/occurs
+use next/texts
 use sort
 
 set Byte = 0..255
@@ -31,12 +32,6 @@ fn here(b ∈ Array(Byte), p ∈ Array(Byte), i ∈ Nat) (Bool) {
 // where p first stands in b, and len(b) where it does not
 fn next(b ∈ Array(Byte), p ∈ Array(Byte)) {
     loop i = 0 { i >= len(b) -> i; here(b, p, i) -> i; else -> again(i + 1) }
-}
-
-// b's bytes a .. h - 1 as a text
-fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
-    f = alloc(b[a:h])
-    if utf8_valid(f) { utf8_decode(f) } else { abandon("split: a text cut inside a character") }
 }
 
 pub fn of(s ∈ String, sep ∈ String) (r ∈ Array(String)) where sep != "" ensure len(r) >= 1 {
@@ -56,11 +51,11 @@ pub fn of(s ∈ String, sep ∈ String) (r ∈ Array(String)) where sep != "" en
     c = occurs.of(cut, 1)
     var t := array { "" : _ ∈ 0..c }
     loop i = 0, a = 0, k = 0 invariant 0 <= a && a <= i && i <= n && len(t) == c + 1 && len(cut) == n && c == sort.count(cut, n, 1) && 0 <= k && k <= sort.count(cut, i, 1) {
-        i >= n -> { assert k <= c; t[k] := part(b, a, n); t }
+        i >= n -> { assert k <= c; t[k] := texts.part(b, a, n); t }
         cut[i] == 1 && i <= n - m && m > 0 -> {
             assert occurs.grows(cut, i + 1, n, 1)
             assert occurs.grows(cut, i + 1, i + m, 1)
-            t[k] := part(b, a, i)
+            t[k] := texts.part(b, a, i)
             again(i + m, i + m, k + 1)
         }
         else -> { assert occurs.grows(cut, i, n, 1); again(i + 1, a, k) }

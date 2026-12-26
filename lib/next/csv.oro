@@ -22,6 +22,7 @@
 // The law is tried on random tables, and against Go's encoding/csv (cmd/build/nextcodec_test.go).
 use next/occurs
 use result
+use next/texts
 use sort
 
 set Byte = 0..255
@@ -139,18 +140,12 @@ fn first(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < len(t.rows) ensure r < 
 
 pub fn width(t ∈ Table, i ∈ Nat) (r ∈ Place) where i < count(t) ensure 1 <= r && first(t, i) + r <= len(t.ends) { t.rows[i] - first(t, i) }
 
-// b's bytes a .. h - 1 as a text
-fn part(b ∈ Array(Byte), a ∈ Nat, h ∈ Nat) (String) where a <= h && h <= len(b) {
-    f = alloc(b[a:h])
-    if utf8_valid(f) { utf8_decode(f) } else { abandon("csv: a text cut inside a character") }
-}
-
 // field j of row i
 pub fn text(t ∈ Table, i ∈ Nat, j ∈ Nat) (String) where i < count(t) && j < width(t, i) {
     k = first(t, i) + j
     lo = if k == 0 { 0 } else { t.ends[k - 1] }
     hi = t.ends[k]
-    part(t.bytes, lo, hi)
+    texts.part(t.bytes, lo, hi)
 }
 
 // the column of the first row whose field is name
@@ -242,8 +237,8 @@ fn field(s ∈ String, sep ∈ Separator) (String) {
     asks = loop i = 0 { i >= n -> false; b[i] == sep || b[i] == 10 || b[i] == 13 || b[i] == 34 -> true; else -> again(i + 1) }
     if !asks { s } else {
         loop i = 0, a = 0, w = "\"" invariant 0 <= a && a <= i && i <= n {
-            i >= n -> w ++ part(b, a, n) ++ "\""
-            b[i] == 34 -> again(i + 1, i, w ++ part(b, a, i) ++ "\"")
+            i >= n -> w ++ texts.part(b, a, n) ++ "\""
+            b[i] == 34 -> again(i + 1, i, w ++ texts.part(b, a, i) ++ "\"")
             else -> again(i + 1, a, w)
         }
     }

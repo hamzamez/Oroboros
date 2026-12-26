@@ -19,6 +19,7 @@ use result
 use next/csv
 use next/format
 use next/split
+use next/texts
 use next/utf16
 
 set Byte = 0..255
@@ -53,25 +54,15 @@ fn cents(s ∈ String) (Option(Cents)) {
 
 fn money(c) (String) { format.grouped(num.decimal(c * 0.01, 2), ",") }
 
-// s with no blanks at its ends
-fn trimmed(s ∈ String) (String) {
-    t = split.of(s, " ")
-    loop i = 0, w = "", gap = "" {
-        i >= len(t) -> w
-        t[i] == "" -> again(i + 1, w, if w == "" { "" } else { gap ++ " " })
-        else -> again(i + 1, w ++ gap ++ t[i], " ")
-    }
-}
-
 // a category as it is written again: `Home / Rent` is Home/Rent
 fn tidy(s ∈ String) (String) {
     t = split.of(s, "/")
-    p = alloc(array { trimmed(t[i]) : i ∈ 0..len(t) - 1 })
+    p = alloc(array { texts.trimmed(t[i]) : i ∈ 0..len(t) - 1 })
     if split.fits(p, "/") { split.join(p, "/") } else { s }
 }
 
 // and its first part, what it is counted under
-fn kind(s ∈ String) (String) { trimmed(split.of(s, "/")[0]) }
+fn kind(s ∈ String) (String) { texts.trimmed(split.of(s, "/")[0]) }
 
 // the place of name among the first m names, or m
 fn place(names, m, name) { loop k = 0 { k >= m || k >= len(names) -> m; names[k] == name -> k; else -> again(k + 1) } }

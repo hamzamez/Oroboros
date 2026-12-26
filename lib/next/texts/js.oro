@@ -1,0 +1,7 @@
+// next/texts on JavaScript. A String of the language has no half of a surrogate pair, so a pair is never cut and the units' beginnings are the characters'.
+provides js next/texts/host {
+    use js/String as text
+
+    pub fn begins(s ∈ String, p ∈ String) (Bool) { text.startsWith(s, p) }
+    pub fn ends(s ∈ String, p ∈ String) (Bool) { text.endsWith(s, p) }
+}

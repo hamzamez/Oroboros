@@ -7,16 +7,36 @@
 module windows/ncrypt {
     use windows/basetsd
     use windows/bcrypt
+    use windows/held
     use windows/minwindef
     use windows/wincrypt
+    pub set NCRYPT_ALLOC_PARA = record { pfnAlloc ∈ basetsd.ULONG_PTR, pfnFree ∈ basetsd.ULONG_PTR }
+    repr NCRYPT_ALLOC_PARA c(cbSize ∈ minwindef.DWORD = size, pfnAlloc, pfnFree)
     pub set NCRYPT_HANDLE = basetsd.ULONG_PTR
     pub set NCRYPT_KEY_HANDLE = basetsd.ULONG_PTR
     pub set NCRYPT_PROV_HANDLE = basetsd.ULONG_PTR
     pub set NCRYPT_SECRET_HANDLE = basetsd.ULONG_PTR
+    pub set NCryptAlgorithmName_told = record { pszName ∈ Option(String), dwClass ∈ minwindef.DWORD, dwAlgOperations ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
+    pub set NCryptAlgorithmName_raw = record { pszName ∈ basetsd.ULONG_PTR, dwClass ∈ minwindef.DWORD, dwAlgOperations ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD }
+    repr NCryptAlgorithmName_raw c(pszName, dwClass, dwAlgOperations, dwFlags)
+    fn NCryptAlgorithmName_at(p ∈ ptr) (e ∈ NCryptAlgorithmName_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn NCryptAlgorithmName_read(p ∈ ptr) (NCryptAlgorithmName_told) { e = NCryptAlgorithmName_at(p); NCryptAlgorithmName_tell(e) }
+    pub fn NCryptAlgorithmName_tell(e ∈ NCryptAlgorithmName_raw) (NCryptAlgorithmName_told) { record { pszName : held.wide(e.pszName), dwClass : e.dwClass, dwAlgOperations : e.dwAlgOperations, dwFlags : e.dwFlags } }
+    fn NCryptFreeBuffer_block(a1 ∈ ptr) (r ∈ SECURITY_STATUS) { host expr call NCryptFreeBuffer stdcall lib "ncrypt" }
+    pub set NCryptProviderName_told = record { pszName ∈ Option(String), pszComment ∈ Option(String) }
+    pub set NCryptProviderName_raw = record { pszName ∈ basetsd.ULONG_PTR, pszComment ∈ basetsd.ULONG_PTR }
+    repr NCryptProviderName_raw c(pszName, pszComment)
+    fn NCryptProviderName_at(p ∈ ptr) (e ∈ NCryptProviderName_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn NCryptProviderName_read(p ∈ ptr) (NCryptProviderName_told) { e = NCryptProviderName_at(p); NCryptProviderName_tell(e) }
+    pub fn NCryptProviderName_tell(e ∈ NCryptProviderName_raw) (NCryptProviderName_told) { record { pszName : held.wide(e.pszName), pszComment : held.wide(e.pszComment) } }
     pub set SECURITY_STATUS = -2^31..2^31-1
     pub fn NCryptOpenStorageProvider(pszProviderName ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (phProvider ∈ NCRYPT_PROV_HANDLE, r ∈ SECURITY_STATUS) where len(pszProviderName) >= 2 && len(pszProviderName) % 2 == 0 && pszProviderName[len(pszProviderName)-1] == 0 && pszProviderName[len(pszProviderName)-2] == 0 ensure pszProviderName' == pszProviderName { host expr call NCryptOpenStorageProvider(&phProvider, pszProviderName, dwFlags) stdcall lib "ncrypt" }
     pub fn NCryptOpenStorageProvider_null(dwFlags ∈ minwindef.DWORD) (phProvider ∈ NCRYPT_PROV_HANDLE, r ∈ SECURITY_STATUS) { host expr call NCryptOpenStorageProvider(&phProvider, NULL, dwFlags) stdcall lib "ncrypt" }
+    fn NCryptEnumAlgorithms_made(hProvider ∈ NCRYPT_PROV_HANDLE, dwAlgOperations ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (pdwAlgCount ∈ minwindef.DWORD, ppAlgList ∈ basetsd.ULONG_PTR, r ∈ SECURITY_STATUS) { host expr call NCryptEnumAlgorithms(hProvider, dwAlgOperations, &pdwAlgCount, &ppAlgList, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptEnumAlgorithms(hProvider ∈ NCRYPT_PROV_HANDLE, dwAlgOperations ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD, z, step) { (pdwAlgCount, ppAlgList, r) = NCryptEnumAlgorithms_made(hProvider, dwAlgOperations, dwFlags); (pdwAlgCount, held.rows(ppAlgList, r == 0, false, pdwAlgCount, 2 * basetsd.POINTER_BYTES + 8, NCryptAlgorithmName_read, fn(p) { ignore(NCryptFreeBuffer_block(p)) }, z, step), r) }
     pub fn NCryptIsAlgSupported(hProvider ∈ NCRYPT_PROV_HANDLE, pszAlgId ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (r ∈ SECURITY_STATUS) where len(pszAlgId) >= 2 && len(pszAlgId) % 2 == 0 && pszAlgId[len(pszAlgId)-1] == 0 && pszAlgId[len(pszAlgId)-2] == 0 ensure pszAlgId' == pszAlgId && pszAlgId' ↦ _ { host expr call NCryptIsAlgSupported stdcall lib "ncrypt" }
+    fn NCryptEnumStorageProviders_made(dwFlags ∈ minwindef.DWORD) (pdwProviderCount ∈ minwindef.DWORD, ppProviderList ∈ basetsd.ULONG_PTR, r ∈ SECURITY_STATUS) { host expr call NCryptEnumStorageProviders(&pdwProviderCount, &ppProviderList, dwFlags) stdcall lib "ncrypt" }
+    pub fn NCryptEnumStorageProviders(dwFlags ∈ minwindef.DWORD, z, step) { (pdwProviderCount, ppProviderList, r) = NCryptEnumStorageProviders_made(dwFlags); (pdwProviderCount, held.rows(ppProviderList, r == 0, false, pdwProviderCount, 2 * basetsd.POINTER_BYTES, NCryptProviderName_read, fn(p) { ignore(NCryptFreeBuffer_block(p)) }, z, step), r) }
     pub fn NCryptOpenKey(hProvider ∈ NCRYPT_PROV_HANDLE, pszKeyName ∈ Array(0..255), dwLegacyKeySpec ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (phKey ∈ NCRYPT_KEY_HANDLE, r ∈ SECURITY_STATUS) where len(pszKeyName) >= 2 && len(pszKeyName) % 2 == 0 && pszKeyName[len(pszKeyName)-1] == 0 && pszKeyName[len(pszKeyName)-2] == 0 ensure pszKeyName' == pszKeyName { host expr call NCryptOpenKey(hProvider, &phKey, pszKeyName, dwLegacyKeySpec, dwFlags) stdcall lib "ncrypt" }
     pub fn NCryptCreatePersistedKey(hProvider ∈ NCRYPT_PROV_HANDLE, pszAlgId ∈ Array(0..255), pszKeyName ∈ Array(0..255), dwLegacyKeySpec ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (phKey ∈ NCRYPT_KEY_HANDLE, r ∈ SECURITY_STATUS) where len(pszAlgId) >= 2 && len(pszAlgId) % 2 == 0 && pszAlgId[len(pszAlgId)-1] == 0 && pszAlgId[len(pszAlgId)-2] == 0 && len(pszKeyName) >= 2 && len(pszKeyName) % 2 == 0 && pszKeyName[len(pszKeyName)-1] == 0 && pszKeyName[len(pszKeyName)-2] == 0 ensure pszAlgId' == pszAlgId && pszKeyName' == pszKeyName { host expr call NCryptCreatePersistedKey(hProvider, &phKey, pszAlgId, pszKeyName, dwLegacyKeySpec, dwFlags) stdcall lib "ncrypt" }
     pub fn NCryptCreatePersistedKey_null(hProvider ∈ NCRYPT_PROV_HANDLE, pszAlgId ∈ Array(0..255), dwLegacyKeySpec ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (phKey ∈ NCRYPT_KEY_HANDLE, r ∈ SECURITY_STATUS) where len(pszAlgId) >= 2 && len(pszAlgId) % 2 == 0 && pszAlgId[len(pszAlgId)-1] == 0 && pszAlgId[len(pszAlgId)-2] == 0 ensure pszAlgId' == pszAlgId { host expr call NCryptCreatePersistedKey(hProvider, &phKey, pszAlgId, NULL, dwLegacyKeySpec, dwFlags) stdcall lib "ncrypt" }
@@ -254,4 +274,4 @@ module windows/ncrypt {
 }
 // left out, a handle of the program's written again through a pointer: NCryptNotifyChangeKey
 // left out, a pointer whose direction the header does not say: NCryptFreeBuffer
-// left out, an address answered through a pointer: NCryptEnumAlgorithms, NCryptEnumKeys, NCryptEnumStorageProviders
+// left out, an address answered through a pointer: NCryptEnumKeys

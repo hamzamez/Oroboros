@@ -1,0 +1,583 @@
+# The seventh stage (gauntlet/results/winseven-2026-12-26.md): who frees the block a function answers in, and what is there. The words `freed by`, `good`, `made`, `list`, `text`, `bytes` and `one` are README.md's.
+adshlp.ADsEncodeBinaryData	freed by	ppszDestData adshlp.FreeADsMem	its page: "call the FreeADsMem function to free the converted Unicode string"
+appmgmt.GetLocalManagedApplications	freed by	prgLocalApps held.LocalFree	its page: "You must call LocalFree to free this array when its contents are no longer"
+appmgmt.GetLocalManagedApplications	good	r == 0	its page: ERROR_SUCCESS, 0
+appmgmt.GetLocalManagedApplications	made	prgLocalApps LOCALMANAGEDAPPLICATION many pdwApps	its page: "an array that contains the list of managed applications", pdwApps of them, each a LOCALMANAGEDAPPLICATION
+appmgmt.GetManagedApplications	freed by	prgManagedApps held.LocalFree	its page: "You must call LocalFree to free the array when they array is no longer"
+appmgmt.GetManagedApplications	good	r == 0	its page: ERROR_SUCCESS, 0
+appmgmt.GetManagedApplications	made	prgManagedApps MANAGEDAPPLICATION many pdwApps	its page: "an array of MANAGEDAPPLICATION structures", pdwApps of them
+bcrypt.BCryptEnumAlgorithms	freed by	ppAlgList bcrypt.BCryptFreeBuffer	its page: "This pointer must be passed to the BCryptFreeBuffer function when it is no longer"
+bcrypt.BCryptEnumAlgorithms	made	ppAlgList BCRYPT_ALGORITHM_IDENTIFIER many pAlgCount	its page: "receive the array of registered algorithm identifiers", pAlgCount of them
+bcrypt.BCryptEnumContextFunctionProviders	freed by	ppBuffer bcrypt.BCryptFreeBuffer null	its page: "when it is no longer needed by passing this pointer to the BCryptFreeBuffer function"
+bcrypt.BCryptEnumContextFunctionProviders	made	ppBuffer CRYPT_CONTEXT_FUNCTION_PROVIDERS	its page: "the address of a pointer to a CRYPT_CONTEXT_FUNCTION_PROVIDERS structure"
+bcrypt.BCryptEnumContextFunctions	freed by	ppBuffer bcrypt.BCryptFreeBuffer null	its page: "when it is no longer needed by passing this pointer to the BCryptFreeBuffer function"
+bcrypt.BCryptEnumContextFunctions	made	ppBuffer CRYPT_CONTEXT_FUNCTIONS	its page: "the address of a pointer to a CRYPT_CONTEXT_FUNCTIONS structure"
+bcrypt.BCryptEnumContexts	freed by	ppBuffer bcrypt.BCryptFreeBuffer null	its page: "when it is no longer needed by passing this pointer to the BCryptFreeBuffer function"
+bcrypt.BCryptEnumContexts	made	ppBuffer CRYPT_CONTEXTS	its page: "the address of a pointer to a CRYPT_CONTEXTS structure"
+bcrypt.BCryptEnumProviders	freed by	ppImplList bcrypt.BCryptFreeBuffer	its page: "when it is no longer needed by passing this pointer to the BCryptFreeBuffer function"
+bcrypt.BCryptEnumProviders	made	ppImplList BCRYPT_PROVIDER_NAME many pImplCount	its page: "The pImplCount parameter receives the number of elements in this array"
+bcrypt.BCryptEnumRegisteredProviders	freed by	ppBuffer bcrypt.BCryptFreeBuffer null	its page: "finished using this memory, free it by passing this pointer to the BCryptFreeBuffer function"
+bcrypt.BCryptEnumRegisteredProviders	made	ppBuffer CRYPT_PROVIDERS	its page: "receives a CRYPT_PROVIDERS structure"
+bcrypt.BCryptQueryContextConfiguration	freed by	ppBuffer bcrypt.BCryptFreeBuffer null	its page: "when it is no longer needed by passing this pointer to the BCryptFreeBuffer function"
+bcrypt.BCryptQueryContextConfiguration	made	ppBuffer CRYPT_CONTEXT_CONFIG	its page: "the address of a pointer to a CRYPT_CONTEXT_CONFIG structure"
+bcrypt.BCryptQueryContextFunctionConfiguration	freed by	ppBuffer bcrypt.BCryptFreeBuffer null	its page: "when it is no longer needed by passing this pointer to the BCryptFreeBuffer function"
+bcrypt.BCryptQueryContextFunctionConfiguration	made	ppBuffer CRYPT_CONTEXT_FUNCTION_CONFIG	its page: "the address of a pointer to a CRYPT_CONTEXT_FUNCTION_CONFIG structure"
+bcrypt.CRYPT_CONTEXTS	list	rgpszContexts cContexts	its page: cContexts, "The number of elements in the rgpszContexts array"
+bcrypt.CRYPT_CONTEXT_FUNCTIONS	list	rgpszFunctions cFunctions	its page: cFunctions, "The number of elements in the rgpszFunctions array"
+bcrypt.CRYPT_CONTEXT_FUNCTION_PROVIDERS	list	rgpszProviders cProviders	its page: cProviders, "The number of elements in the rgpszProviders array"
+bcrypt.CRYPT_PROVIDERS	list	rgpszProviders cProviders	its page: cProviders, "The number of elements in the rgpszProviders array"
+combaseapi.ProgIDFromCLSID	freed by	lplpszProgID combaseapi.CoTaskMemFree	its page: "the returned ProgID when you are finished with it by calling the CoTaskMemFree function"
+combaseapi.StringFromCLSID	freed by	lplpsz combaseapi.CoTaskMemFree	its page: "responsible for freeing the memory allocated for the string by calling the CoTaskMemFree function"
+combaseapi.StringFromIID	freed by	lplpsz combaseapi.CoTaskMemFree	its page: "responsible for freeing the memory allocated for the string by calling the CoTaskMemFree function"
+devquery.DevGetObjects	freed by	ppObjects devquery.DevFreeObjects(pcObjectCount, @)	its page: "Callers must free the pointer using DevFreeObjects"
+dsgetdc.DsEnumerateDomainTrustsA	freed by	Domains lmapibuf.NetApiBufferFree	its page: "caller must free this memory when it is no longer required by calling NetApiBufferFree"
+dsgetdc.DsGetDcNameA	freed by	DomainControllerInfo lmapibuf.NetApiBufferFree	its page: "The caller must free the structure using the NetApiBufferFree function when it is no"
+dsgetdc.DsGetDcSiteCoverageA	freed by	SiteNames lmapibuf.NetApiBufferFree	its page: "To free the returned buffer, call the NetApiBufferFree function"
+dsgetdc.DsGetForestTrustInformationW	freed by	ForestTrustInfo lmapibuf.NetApiBufferFree	its page: "caller must free this structure when it is no longer required by calling NetApiBufferFree"
+dsgetdc.DsGetSiteNameA	freed by	SiteName lmapibuf.NetApiBufferFree	its page: "string is allocated by the system and must be freed using the NetApiBufferFree function"
+dsgetdc.DsGetSiteNameA	good	r == 0	its page: NO_ERROR, 0
+fwpmtypes.FWPM_CALLOUT0	one	providerKey	its page: a pointer to a GUID, "Uniquely identifies the provider associated with the callout"
+fwpmtypes.FWPM_FILTER0	one	providerKey	its page: a pointer to a GUID, "Optional GUID of the policy provider that manages this filter"
+fwpmtypes.FWPM_PROVIDER0	text	serviceName	its page: "Optional name of the Windows service hosting the provider"
+fwpmtypes.FWPM_PROVIDER_CONTEXT0	one	providerKey	its page: a pointer to a GUID, "GUID of the policy provider that manages this object"
+fwpmtypes.FWPM_SUBLAYER0	one	providerKey	its page: a pointer to a GUID, "Uniquely identifies the provider that manages this sublayer"
+fwpmu.FwpmCalloutEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmCalloutEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmCalloutGetById0	freed by	callout fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmCalloutGetById0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmCalloutGetByKey0	freed by	callout fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmCalloutGetByKey0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmCalloutSubscriptionsGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.FwpmCalloutSubscriptionsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmConnectionEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmConnectionEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmConnectionGetById0	freed by	connection fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmConnectionGetById0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmEngineGetOption0	freed by	value fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmEngineGetOption0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmFilterEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmFilterEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmFilterGetById0	freed by	filter fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmFilterGetById0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmFilterGetByKey0	freed by	filter fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmFilterGetByKey0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmFilterSubscriptionsGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.FwpmFilterSubscriptionsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmGetAppIdFromFileName0	freed by	appId fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmGetAppIdFromFileName0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmLayerEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmLayerEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmLayerGetById0	freed by	layer fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmLayerGetById0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmLayerGetByKey0	freed by	layer fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmLayerGetByKey0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmNetEventEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmNetEventEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmNetEventEnum1	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmNetEventEnum1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmNetEventEnum2	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmNetEventEnum2	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmNetEventEnum3	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmNetEventEnum3	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmNetEventEnum4	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the returned array of entries (but not the individual entries themselves) by calling FwpmFreeMemory0"
+fwpmu.FwpmNetEventEnum4	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmNetEventEnum5	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the returned array of entries (but not the individual entries themselves) by calling FwpmFreeMemory0"
+fwpmu.FwpmNetEventEnum5	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmNetEventSubscriptionsGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.FwpmNetEventSubscriptionsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextEnum1	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextEnum1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextEnum2	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextEnum2	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextEnum3	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the returned array of entries (but not the individual entries themselves) by calling FwpmFreeMemory0"
+fwpmu.FwpmProviderContextEnum3	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetById0	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetById0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetById1	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetById1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetById2	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetById2	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetById3	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "You must free the returned object by calling FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetById3	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetByKey0	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetByKey0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetByKey1	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetByKey1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetByKey2	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetByKey2	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextGetByKey3	freed by	providerContext fwpmu.FwpmFreeMemory0	its page: "You must free the returned object by calling FwpmFreeMemory0"
+fwpmu.FwpmProviderContextGetByKey3	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderContextSubscriptionsGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderContextSubscriptionsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderGetByKey0	freed by	provider fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderGetByKey0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmProviderSubscriptionsGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.FwpmProviderSubscriptionsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmSessionEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmSessionEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmSubLayerEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.FwpmSubLayerEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmSubLayerGetByKey0	freed by	subLayer fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object by a call to FwpmFreeMemory0"
+fwpmu.FwpmSubLayerGetByKey0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmSubLayerSubscriptionsGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.FwpmSubLayerSubscriptionsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.FwpmSystemPortsGet0	freed by	sysPorts fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.FwpmSystemPortsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecDospStateEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IPsecDospStateEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecKeyManagersGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IPsecKeyManagersGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecSaContextEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IPsecSaContextEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecSaContextEnum1	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IPsecSaContextEnum1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecSaContextGetById0	freed by	saContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object, saContext , by a call to FwpmFreeMemory0"
+fwpmu.IPsecSaContextGetById0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecSaContextGetById1	freed by	saContext fwpmu.FwpmFreeMemory0	its page: "The caller must free the returned object, saContext , by a call to FwpmFreeMemory0"
+fwpmu.IPsecSaContextGetById1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecSaContextSubscriptionsGet0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "the individual entries in the array) must be freed through a call to FwpmFreeMemory0"
+fwpmu.IPsecSaContextSubscriptionsGet0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecSaEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IPsecSaEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IPsecSaEnum1	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IPsecSaEnum1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IkeextSaEnum0	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IkeextSaEnum0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IkeextSaEnum1	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IkeextSaEnum1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IkeextSaEnum2	freed by	entries fwpmu.FwpmFreeMemory0	its page: "(but not the individual entries themselves) must be freed by a call to FwpmFreeMemory0"
+fwpmu.IkeextSaEnum2	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IkeextSaGetById0	freed by	sa fwpmu.FwpmFreeMemory0	its page: "The caller must free sa by a call to FwpmFreeMemory0"
+fwpmu.IkeextSaGetById0	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IkeextSaGetById1	freed by	sa fwpmu.FwpmFreeMemory0	its page: "The caller must free sa by a call to FwpmFreeMemory0"
+fwpmu.IkeextSaGetById1	good	r == 0	its page: ERROR_SUCCESS, 0
+fwpmu.IkeextSaGetById2	freed by	sa fwpmu.FwpmFreeMemory0	its page: "The caller must free sa by a call to FwpmFreeMemory0"
+fwpmu.IkeextSaGetById2	good	r == 0	its page: ERROR_SUCCESS, 0
+fwptypes.FWPM_DISPLAY_DATA0	text	name	its page: "Optional friendly name"
+fwptypes.FWPM_DISPLAY_DATA0	text	description	its page: "Optional description"
+fwptypes.FWP_BYTE_BLOB	bytes	data size	its page: size, "Number of bytes in the array", and data, the array
+hwreqchkapi.GetHardwareRequirements	freed by	deviceHardwareRequirements combaseapi.CoTaskMemFree	its page: "it is the responsibility of the caller to free the memory using CoTaskMemFree"
+hwreqchkapi.GetHardwareRequirements	made	deviceHardwareRequirements HWREQCHK_DEVICE_HARDWARE_REQUIREMENT many requirementCount	its page: requirementCount, the number of requirements returned
+icm.ColorProfileGetDisplayDefault	freed by	profileName held.LocalFree	its page: the default profile's name, "which must be freed with LocalFree"
+jobapi2.QueryIoRateControlInformationJobObject	freed by	InfoBlocks jobapi2.FreeMemoryJobObject	its page: "the memory for this array by calling the FreeMemoryJobObject function with the address of"
+jobapi2.QueryIoRateControlInformationJobObject	good	r != 0	its page: zero where it fails
+keycredmgr.KeyCredentialManagerGetInformation	freed by	keyCredentialManagerInfo keycredmgr.KeyCredentialManagerFreeInformation	its page: "Pointer to a pointer variable that receives a KeyCredentialManagerFreeInformation function"
+lmaccess.NetEnumerateServiceAccounts	freed by	Accounts lmapibuf.NetApiBufferFree	its page: "you have finished using the names, free the array by calling the NetApiBufferFree function"
+lmaccess.NetGetAnyDCName	freed by	Buffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmaccess.NetGetAnyDCName	made	Buffer WCHAR	its prototype: _At_((LPWSTR *) Buffer, _Outptr_result_z_), a text of UTF-16
+lmaccess.NetGetDCName	freed by	Buffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmaccess.NetGetDCName	made	Buffer WCHAR	its prototype: _At_((LPWSTR *) Buffer, _Outptr_result_z_), a text of UTF-16
+lmaccess.NetGroupEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "You must call the NetApiBufferFree function to deallocate the memory"
+lmaccess.NetGroupEnum	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmaccess.NetGroupEnum	made	bufptr GROUP_INFO_0 many entriesread when level 0	its page: level 0, "an array of GROUP_INFO_0 structures"
+lmaccess.NetGroupEnum	made	bufptr GROUP_INFO_1 many entriesread when level 1	its page: level 1, "an array of GROUP_INFO_1 structures"
+lmaccess.NetGroupEnum	made	bufptr GROUP_INFO_2 many entriesread when level 2	its page: level 2, "an array of GROUP_INFO_2 structures"
+lmaccess.NetGroupEnum	made	bufptr GROUP_INFO_3 many entriesread when level 3	its page: level 3, "an array of GROUP_INFO_3 structures"
+lmaccess.NetGroupGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "You must call the NetApiBufferFree function to deallocate the memory"
+lmaccess.NetGroupGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmaccess.NetGroupGetInfo	made	bufptr GROUP_INFO_0 when level 0	its page: level 0, "a GROUP_INFO_0 structure"
+lmaccess.NetGroupGetInfo	made	bufptr GROUP_INFO_1 when level 1	its page: level 1, "a GROUP_INFO_1 structure"
+lmaccess.NetGroupGetInfo	made	bufptr GROUP_INFO_2 when level 2	its page: level 2, "a GROUP_INFO_2 structure"
+lmaccess.NetGroupGetInfo	made	bufptr GROUP_INFO_3 when level 3	its page: level 3, "a GROUP_INFO_3 structure"
+lmaccess.NetGroupGetUsers	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "You must call the NetApiBufferFree function to deallocate the memory"
+lmaccess.NetGroupGetUsers	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmaccess.NetGroupGetUsers	made	bufptr GROUP_USERS_INFO_0 many entriesread when level 0	its page: level 0, "an array of GROUP_USERS_INFO_0 structures"
+lmaccess.NetGroupGetUsers	made	bufptr GROUP_USERS_INFO_1 many entriesread when level 1	its page: level 1, "an array of GROUP_USERS_INFO_1 structures"
+lmaccess.NetLocalGroupGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmaccess.NetLocalGroupGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmaccess.NetLocalGroupGetInfo	made	bufptr LOCALGROUP_INFO_1 when level 1	its page: level 1, "a LOCALGROUP_INFO_1 structure"
+lmaccess.NetQueryDisplayInformation	freed by	SortedBuffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system, it must be freed using the NetApiBufferFree function"
+lmaccess.NetQueryDisplayInformation	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmaccess.NetQueryDisplayInformation	made	SortedBuffer NET_DISPLAY_USER many ReturnedEntryCount when Level 1	its page: level 1, "an array of NET_DISPLAY_USER structures"
+lmaccess.NetQueryDisplayInformation	made	SortedBuffer NET_DISPLAY_MACHINE many ReturnedEntryCount when Level 2	its page: level 2, "an array of NET_DISPLAY_MACHINE structures"
+lmaccess.NetQueryDisplayInformation	made	SortedBuffer NET_DISPLAY_GROUP many ReturnedEntryCount when Level 3	its page: level 3, "an array of NET_DISPLAY_GROUP structures"
+lmaccess.NetQueryDisplayInformation	one	ReturnedEntryCount	its page: [out], "a value that receives the number of entries in the buffer"
+lmaccess.NetQueryServiceAccount	freed by	Buffer lmapibuf.NetApiBufferFree	its page: "When you have finished using this buffer, free it by calling the NetApiBufferFree function"
+lmaccess.NetQueryServiceAccount	made	Buffer MSA_INFO_0 when InfoLevel 0	its page: level 0, "an MSA_INFO_0 structure"
+lmaccess.NetUserEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "the system and the application must call the NetApiBufferFree function to free the allocated"
+lmaccess.NetUserEnum	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmaccess.NetUserEnum	made	bufptr USER_INFO_0 many entriesread when level 0	its page: level 0, "an array of USER_INFO_0 structures"
+lmaccess.NetUserEnum	made	bufptr USER_INFO_1 many entriesread when level 1	its page: level 1, "an array of USER_INFO_1 structures"
+lmaccess.NetUserEnum	made	bufptr USER_INFO_2 many entriesread when level 2	its page: level 2, "an array of USER_INFO_2 structures"
+lmaccess.NetUserEnum	made	bufptr USER_INFO_3 many entriesread when level 3	its page: level 3, "an array of USER_INFO_3 structures"
+lmaccess.NetUserEnum	made	bufptr USER_INFO_10 many entriesread when level 10	its page: level 10, "an array of USER_INFO_10 structures"
+lmaccess.NetUserEnum	made	bufptr USER_INFO_11 many entriesread when level 11	its page: level 11, "an array of USER_INFO_11 structures"
+lmaccess.NetUserEnum	made	bufptr USER_INFO_20 many entriesread when level 20	its page: level 20, "an array of USER_INFO_20 structures"
+lmaccess.NetUserGetGroups	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmaccess.NetUserGetGroups	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmaccess.NetUserGetGroups	made	bufptr GROUP_USERS_INFO_0 many entriesread when level 0	its page: level 0, "an array of GROUP_USERS_INFO_0 structures"
+lmaccess.NetUserGetGroups	made	bufptr GROUP_USERS_INFO_1 many entriesread when level 1	its page: level 1, "an array of GROUP_USERS_INFO_1 structures"
+lmaccess.NetUserGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmaccess.NetUserGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_0 when level 0	its page: level 0, "a USER_INFO_0 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_1 when level 1	its page: level 1, "a USER_INFO_1 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_2 when level 2	its page: level 2, "a USER_INFO_2 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_3 when level 3	its page: level 3, "a USER_INFO_3 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_4 when level 4	its page: level 4, "a USER_INFO_4 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_10 when level 10	its page: level 10, "a USER_INFO_10 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_11 when level 11	its page: level 11, "a USER_INFO_11 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_20 when level 20	its page: level 20, "a USER_INFO_20 structure"
+lmaccess.NetUserGetInfo	made	bufptr USER_INFO_23 when level 23	its page: level 23, "a USER_INFO_23 structure"
+lmaccess.NetUserGetLocalGroups	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmaccess.NetUserGetLocalGroups	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmaccess.NetUserGetLocalGroups	made	bufptr LOCALGROUP_USERS_INFO_0 many entriesread when level 0	its page: level 0, "an array of LOCALGROUP_USERS_INFO_0 structures"
+lmaccess.NetUserModalsGet	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "the system and the application must call the NetApiBufferFree function to free the allocated"
+lmaccess.NetUserModalsGet	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmaccess.NetUserModalsGet	made	bufptr USER_MODALS_INFO_0 when level 0	its page: level 0, "a USER_MODALS_INFO_0 structure"
+lmaccess.NetUserModalsGet	made	bufptr USER_MODALS_INFO_1 when level 1	its page: level 1, "a USER_MODALS_INFO_1 structure"
+lmaccess.NetUserModalsGet	made	bufptr USER_MODALS_INFO_2 when level 2	its page: level 2, "a USER_MODALS_INFO_2 structure"
+lmaccess.NetUserModalsGet	made	bufptr USER_MODALS_INFO_3 when level 3	its page: level 3, "a USER_MODALS_INFO_3 structure"
+lmat.NetScheduleJobEnum	freed by	PointerToBuffer lmapibuf.NetApiBufferFree	its page: "the system and must be freed using a single call to the NetApiBufferFree function"
+lmat.NetScheduleJobEnum	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmat.NetScheduleJobEnum	made	PointerToBuffer AT_ENUM many EntriesRead	its page: "The return information is an array of AT_ENUM structures"
+lmat.NetScheduleJobEnum	one	EntriesRead	its page: "Pointer to a value", one DWORD
+lmat.NetScheduleJobEnum	one	TotalEntries	its page: "Pointer to a value", one DWORD
+lmat.NetScheduleJobEnum	one	ResumeHandle	its page: "Pointer to a value", one DWORD
+lmat.NetScheduleJobGetInfo	freed by	PointerToBuffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmat.NetScheduleJobGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmat.NetScheduleJobGetInfo	made	PointerToBuffer AT_INFO	its page: "receives the AT_INFO structure describing the specified job"
+lmdfs.NetDfsEnum	freed by	Buffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmdfs.NetDfsEnum	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmdfs.NetDfsGetClientInfo	freed by	Buffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmdfs.NetDfsGetClientInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmdfs.NetDfsGetClientInfo	made	Buffer DFS_INFO_1 when Level 1	its page: level 1, "a DFS_INFO_1 structure"
+lmdfs.NetDfsGetClientInfo	made	Buffer DFS_INFO_2 when Level 2	its page: level 2, "a DFS_INFO_2 structure"
+lmdfs.NetDfsGetClientInfo	made	Buffer DFS_INFO_3 when Level 3	its page: level 3, "a DFS_INFO_3 structure"
+lmdfs.NetDfsGetClientInfo	made	Buffer DFS_INFO_4 when Level 4	its page: level 4, "a DFS_INFO_4 structure"
+lmdfs.NetDfsGetInfo	freed by	Buffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmdfs.NetDfsGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmjoin.NetEnumerateComputerNames	freed by	ComputerNames lmapibuf.NetApiBufferFree	its page: "no longer needs this array, this buffer should be freed by calling NetApiBufferFree function"
+lmjoin.NetEnumerateComputerNames	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmjoin.NetGetAadJoinInformation	freed by	ppJoinInfo lmjoin.NetFreeAadJoinInformation	its page: "You must call the NetFreeAadJoinInformation function to free the memory allocated for this structure"
+lmjoin.NetGetJoinInformation	freed by	lpNameBuffer lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmjoin.NetGetJoinInformation	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmjoin.NetGetJoinableOUs	freed by	OUs lmapibuf.NetApiBufferFree	its page: "the system and must be freed using a single call to the NetApiBufferFree function"
+lmjoin.NetGetJoinableOUs	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmremutl.NetRemoteTOD	freed by	BufferPtr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmremutl.NetRemoteTOD	made	BufferPtr TIME_OF_DAY_INFO	its prototype: _Outptr_result_bytebuffer_(sizeof(TIME_OF_DAY_INFO)), one
+lmserver.NetServerEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmserver.NetServerEnum	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmserver.NetServerEnum	made	bufptr SERVER_INFO_100 many entriesread when level 100	its page: level 100, "an array of SERVER_INFO_100 structures"
+lmserver.NetServerEnum	made	bufptr SERVER_INFO_101 many entriesread when level 101	its page: level 101, "an array of SERVER_INFO_101 structures"
+lmserver.NetServerGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmserver.NetServerTransportEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmshare.NetConnectionEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmshare.NetFileEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmshare.NetFileGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmshare.NetSessionEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmshare.NetSessionGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmshare.NetShareEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmshare.NetShareGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmuse.NetUseEnum	freed by	BufPtr lmapibuf.NetApiBufferFree	its page: "the system and must be freed using the NetApiBufferFree function when the information is"
+lmuse.NetUseEnum	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmuse.NetUseEnum	made	BufPtr USE_INFO_0 many EntriesRead when LevelFlags 0	its page: level 0, "an array of USE_INFO_0 structures"
+lmuse.NetUseEnum	made	BufPtr USE_INFO_1 many EntriesRead when LevelFlags 1	its page: level 1, "an array of USE_INFO_1 structures"
+lmuse.NetUseEnum	made	BufPtr USE_INFO_2 many EntriesRead when LevelFlags 2	its page: level 2, "an array of USE_INFO_2 structures"
+lmuse.NetUseGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmuse.NetUseGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmwksta.NetWkstaGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmwksta.NetWkstaGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmwksta.NetWkstaGetInfo	made	bufptr WKSTA_INFO_100 when level 100	its page: level 100, "a WKSTA_INFO_100 structure"
+lmwksta.NetWkstaGetInfo	made	bufptr WKSTA_INFO_101 when level 101	its page: level 101, "a WKSTA_INFO_101 structure"
+lmwksta.NetWkstaGetInfo	made	bufptr WKSTA_INFO_102 when level 102	its page: level 102, "a WKSTA_INFO_102 structure"
+lmwksta.NetWkstaTransportEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmwksta.NetWkstaTransportEnum	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmwksta.NetWkstaUserEnum	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmwksta.NetWkstaUserEnum	good	r == 0 || r == 234	its page: NERR_Success, 0, or ERROR_MORE_DATA, 234, where the buffer is there too
+lmwksta.NetWkstaUserEnum	made	bufptr WKSTA_USER_INFO_0 many entriesread when level 0	its page: level 0, "an array of WKSTA_USER_INFO_0 structures"
+lmwksta.NetWkstaUserEnum	made	bufptr WKSTA_USER_INFO_1 many entriesread when level 1	its page: level 1, "an array of WKSTA_USER_INFO_1 structures"
+lmwksta.NetWkstaUserGetInfo	freed by	bufptr lmapibuf.NetApiBufferFree	its page: "buffer is allocated by the system and must be freed using the NetApiBufferFree function"
+lmwksta.NetWkstaUserGetInfo	good	r == 0	its page: "If the function succeeds, the return value is NERR_Success", 0
+lmwksta.NetWkstaUserGetInfo	made	bufptr WKSTA_USER_INFO_0 when level 0	its page: level 0, "a WKSTA_USER_INFO_0 structure"
+lmwksta.NetWkstaUserGetInfo	made	bufptr WKSTA_USER_INFO_1 when level 1	its page: level 1, "a WKSTA_USER_INFO_1 structure"
+lmwksta.NetWkstaUserGetInfo	made	bufptr WKSTA_USER_INFO_1101 when level 1101	its page: level 1101, "a WKSTA_USER_INFO_1101 structure"
+lsalookup.LSA_UNICODE_STRING	text	Buffer Length	its page: Length, "the length, in bytes, of the string pointed to by the Buffer member, not including the terminating null character, if any"
+mfidl.MFGetLocalId	freed by	id combaseapi.CoTaskMemFree	its page: "This value must be freed by the caller by calling CoTaskMemFree"
+mprapi.MprAdminConnectionEnum	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "To free this memory, call MprAdminBufferFree"
+mprapi.MprAdminConnectionEnum	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminConnectionEnum	made	lplpbBuffer RAS_CONNECTION_0 many lpdwEntriesRead when dwLevel 0	its page: the level 0's "Structure Format" is RAS_CONNECTION_0
+mprapi.MprAdminConnectionEnum	made	lplpbBuffer RAS_CONNECTION_1 many lpdwEntriesRead when dwLevel 1	its page: the level 1's "Structure Format" is RAS_CONNECTION_1
+mprapi.MprAdminConnectionEnum	made	lplpbBuffer RAS_CONNECTION_2 many lpdwEntriesRead when dwLevel 2	its page: the level 2's "Structure Format" is RAS_CONNECTION_2
+mprapi.MprAdminConnectionEnum	made	lplpbBuffer RAS_CONNECTION_3 many lpdwEntriesRead when dwLevel 3	its page: the level 3's "Structure Format" is RAS_CONNECTION_3
+mprapi.MprAdminConnectionGetInfo	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "To free this memory, call MprAdminBufferFree"
+mprapi.MprAdminConnectionGetInfo	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminConnectionGetInfo	made	lplpbBuffer RAS_CONNECTION_0 when dwLevel 0	its page: the level 0's "Structure Format" is RAS_CONNECTION_0
+mprapi.MprAdminConnectionGetInfo	made	lplpbBuffer RAS_CONNECTION_1 when dwLevel 1	its page: the level 1's "Structure Format" is RAS_CONNECTION_1
+mprapi.MprAdminConnectionGetInfo	made	lplpbBuffer RAS_CONNECTION_2 when dwLevel 2	its page: the level 2's "Structure Format" is RAS_CONNECTION_2
+mprapi.MprAdminConnectionGetInfo	made	lplpbBuffer RAS_CONNECTION_3 when dwLevel 3	its page: the level 3's "Structure Format" is RAS_CONNECTION_3
+mprapi.MprAdminDeviceEnum	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "Free this memory by calling MprAdminBufferFree"
+mprapi.MprAdminDeviceEnum	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminDeviceEnum	made	lplpbBuffer MPR_DEVICE_0 many lpdwTotalEntries when dwLevel 0	its page: "an array of MPR_DEVICE_0 structures", for a dwLevel that "Must be zero"
+mprapi.MprAdminGetErrorString	freed by	lplpwsErrorString held.LocalFree	its page: "Free this memory by calling LocalFree"
+mprapi.MprAdminGetErrorString	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminInterfaceEnum	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "Free this memory buffer by calling MprAdminBufferFree"
+mprapi.MprAdminInterfaceEnum	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminInterfaceEnum	made	lplpbBuffer MPR_INTERFACE_0 many lpdwEntriesRead when dwLevel 0	its page: "an array of MPR_INTERFACE_0 structures", for a dwLevel that "Must be zero"
+mprapi.MprAdminPortEnum	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "Free this memory by calling MprAdminBufferFree"
+mprapi.MprAdminPortEnum	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminPortEnum	made	lplpbBuffer RAS_PORT_0 many lpdwEntriesRead when dwLevel 0	its page: "an array of RAS_PORT_0 structures", for a dwLevel that "Must be zero"
+mprapi.MprAdminPortGetInfo	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "Free this memory by calling MprAdminBufferFree"
+mprapi.MprAdminPortGetInfo	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminPortGetInfo	made	lplpbBuffer RAS_PORT_0 when dwLevel 0	its page: the level 0's "Structure Format" is RAS_PORT_0
+mprapi.MprAdminPortGetInfo	made	lplpbBuffer RAS_PORT_1 when dwLevel 1	its page: the level 1's "Structure Format" is RAS_PORT_1
+mprapi.MprAdminServerGetInfo	freed by	lplpbBuffer mprapi.MprAdminBufferFree	its page: "Free the memory for this buffer using MprAdminBufferFree"
+mprapi.MprAdminServerGetInfo	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprAdminServerGetInfo	made	lplpbBuffer MPR_SERVER_0 when dwLevel 0	its page: the level 0's "Structure Format" is MPR_SERVER_0
+mprapi.MprAdminServerGetInfo	made	lplpbBuffer MPR_SERVER_1 when dwLevel 1	its page: the level 1's "Structure Format" is MPR_SERVER_1
+mprapi.MprAdminServerGetInfo	made	lplpbBuffer MPR_SERVER_2 when dwLevel 2	its page: the level 2's "Structure Format" is MPR_SERVER_2
+mprapi.MprConfigInterfaceEnum	freed by	lplpBuffer mprapi.MprConfigBufferFree	its page: "Free this memory buffer by calling MprConfigBufferFree"
+mprapi.MprConfigInterfaceEnum	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprConfigInterfaceEnum	made	lplpBuffer MPR_INTERFACE_0 many lpdwEntriesRead when dwLevel 0	its page: "an array of MPR_INTERFACE_0 structures", for a dwLevel that "Must be zero"
+mprapi.MprConfigInterfaceTransportEnum	freed by	lplpBuffer mprapi.MprConfigBufferFree	its page: "Free this memory buffer by calling MprConfigBufferFree"
+mprapi.MprConfigInterfaceTransportEnum	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprConfigInterfaceTransportEnum	made	lplpBuffer MPR_IFTRANSPORT_0 many lpdwEntriesRead when dwLevel 0	its page: "an array of MPR_IFTRANSPORT_0 structures", for a dwLevel that "Must be zero"
+mprapi.MprConfigServerGetInfo	freed by	lplpbBuffer mprapi.MprConfigBufferFree	its page: "Free the memory for this buffer using MprConfigBufferFree"
+mprapi.MprConfigServerGetInfo	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprConfigServerGetInfo	made	lplpbBuffer MPR_SERVER_0 when dwLevel 0	its page: the level 0's "Structure Format" is MPR_SERVER_0
+mprapi.MprConfigServerGetInfo	made	lplpbBuffer MPR_SERVER_1 when dwLevel 1	its page: the level 1's "Structure Format" is MPR_SERVER_1
+mprapi.MprConfigServerGetInfo	made	lplpbBuffer MPR_SERVER_2 when dwLevel 2	its page: the level 2's "Structure Format" is MPR_SERVER_2
+mprapi.MprConfigTransportEnum	freed by	lplpBuffer mprapi.MprConfigBufferFree	its page: "Free this memory buffer by calling MprConfigBufferFree"
+mprapi.MprConfigTransportEnum	good	r == 0	its page: NO_ERROR, 0
+mprapi.MprConfigTransportEnum	made	lplpBuffer MPR_TRANSPORT_0 many lpdwEntriesRead when dwLevel 0	its page: "an array of MPR_TRANSPORT_0 structures", for a dwLevel that "Must be zero"
+ncrypt.NCryptEnumAlgorithms	freed by	ppAlgList ncrypt.NCryptFreeBuffer	its page: "longer needed, it must be freed by passing this pointer to the NCryptFreeBuffer function"
+ncrypt.NCryptEnumAlgorithms	good	r == 0	its page: SEC_E_OK or ERROR_SUCCESS, 0
+ncrypt.NCryptEnumStorageProviders	freed by	ppProviderList ncrypt.NCryptFreeBuffer	its page: "is no longer needed, free it by passing this pointer to the NCryptFreeBuffer function"
+ncrypt.NCryptEnumStorageProviders	good	r == 0	its page: SEC_E_OK or ERROR_SUCCESS, 0
+ncryptprotect.NCryptProtectSecret	freed by	ppbProtectedBlob held.LocalFree	its page: with pMemPara NULL, "your application must call LocalFree to release memory", and a program has none to give
+ncryptprotect.NCryptProtectSecret	good	r == 0	its page: SEC_E_OK or ERROR_SUCCESS, 0
+ncryptprotect.NCryptUnprotectSecret	freed by	ppbData held.LocalFree	its page: with pMemPara NULL, "your application must call LocalFree to release memory", and a program has none to give
+ncryptprotect.NCryptUnprotectSecret	good	r == 0	its page: SEC_E_OK or ERROR_SUCCESS, 0
+netfw.NetworkIsolationEnumAppContainers	freed by	ppPublicAppCs netfw.NetworkIsolationFreeAppContainers	its page: "If ppPublicAppCs is not empty, NetworkIsolationFreeAppContainers should be used to free the memory when"
+netfw.NetworkIsolationEnumAppContainers	good	r == 0	its page: ERROR_SUCCESS, 0
+netioapi.GetAnycastIpAddressTable	freed by	Table netioapi.FreeMibTable	its page: "these returned structures are no longer required, free the memory by calling the FreeMibTable"
+netioapi.GetIfStackTable	freed by	Table netioapi.FreeMibTable	its page: "these returned structures are no longer required, free the memory by calling the FreeMibTable"
+netioapi.GetInvertedIfStackTable	freed by	Table netioapi.FreeMibTable	its page: "these returned structures are no longer required, free the memory by calling the FreeMibTable"
+netioapi.GetIpInterfaceTable	freed by	Table netioapi.FreeMibTable	its page: "these returned structures are no longer required, free the memory by calling the FreeMibTable"
+netioapi.GetMulticastIpAddressTable	freed by	Table netioapi.FreeMibTable	its page: "these returned structures are no longer required, free the memory by calling the FreeMibTable"
+netioapi.MIB_ANYCASTIPADDRESS_TABLE	list	Table NumEntries	its page: NumEntries, "in the array", which is Table
+netioapi.MIB_IFSTACK_TABLE	list	Table NumEntries	its page: NumEntries, "in the array", which is Table
+netioapi.MIB_INVERTEDIFSTACK_TABLE	list	Table NumEntries	its page: NumEntries, "in the array", which is Table
+netioapi.MIB_IPINTERFACE_TABLE	list	Table NumEntries	its page: NumEntries, "in the array", which is Table
+netioapi.MIB_MULTICASTIPADDRESS_TABLE	list	Table NumEntries	its page: NumEntries, "in the array", which is Table
+ntdsapi.DS_NAME_RESULTA	list	rItems cItems	its page: cItems "Contains the number of elements in the rItems array"
+ntdsapi.DsGetDomainControllerInfoA	freed by	ppInfo ntdsapi.DsFreeDomainControllerInfoA(InfoLevel, pcOut, @)	its page: "free this array, when it is no longer required, by using the DsFreeDomainControllerInfo function"
+ntdsapi.DsGetDomainControllerInfoA	good	r == 0	its page: ERROR_SUCCESS, 0
+ntdsapi.DsGetSpnA	freed by	prpszSpn ntdsapi.DsFreeSpnArrayA(pcSpn, @)	its page: "This array must be freed with DsFreeSpnArray"
+ntdsapi.DsGetSpnA	good	r == 0	its page: ERROR_SUCCESS, 0
+ntdsapi.DsListDomainsInSiteA	freed by	ppDomains ntdsapi.DsFreeNameResultA	its page: "To free the returned structure, call the DsFreeNameResult function"
+ntdsapi.DsListDomainsInSiteA	good	r == 0	its page: NO_ERROR, 0
+ntdsapi.DsListInfoForServerA	freed by	ppInfo ntdsapi.DsFreeNameResultA	its page: "The returned structure must be deallocated using DsFreeNameResult"
+ntdsapi.DsListInfoForServerA	good	r == 0	its page: NO_ERROR, 0
+ntdsapi.DsListRolesA	freed by	ppRoles ntdsapi.DsFreeNameResultA	its page: "The returned structure must be deallocated using DsFreeNameResult"
+ntdsapi.DsListRolesA	good	r == 0	its page: NO_ERROR, 0
+ntdsapi.DsListServersForDomainInSiteA	freed by	ppServers ntdsapi.DsFreeNameResultA	its page: "The returned structure must be freed using the DsFreeNameResult function"
+ntdsapi.DsListServersForDomainInSiteA	good	r == 0	its page: NO_ERROR, 0
+ntdsapi.DsListServersInSiteA	freed by	ppServers ntdsapi.DsFreeNameResultA	its page: "The returned structure must be freed using the DsFreeNameResult function"
+ntdsapi.DsListServersInSiteA	good	r == 0	its page: NO_ERROR, 0
+ntdsapi.DsListSitesA	freed by	ppSites ntdsapi.DsFreeNameResultA	its page: "The returned structure must be freed using the DsFreeNameResult function"
+ntdsapi.DsListSitesA	good	r == 0	its page: NO_ERROR, 0
+ntdsapi.DsMapSchemaGuidsA	freed by	ppGuidMap ntdsapi.DsFreeSchemaGuidMapA	its page: "This array must be deallocated using DsFreeSchemaGuidMap"
+ntdsapi.DsMapSchemaGuidsA	good	r == 0	its page: ERROR_SUCCESS, 0
+ntdsapi.DsMapSchemaGuidsA	made	ppGuidMap DS_SCHEMA_GUID_MAPA many cGuids	its page: "contain the display names of the objects in rGuids", which are cGuids
+ntsecapi.AuditComputeEffectivePolicyBySid	freed by	ppAuditPolicy ntsecapi.AuditFree	its page: "When you have finished using this buffer, free it by calling the AuditFree function"
+ntsecapi.AuditComputeEffectivePolicyByToken	freed by	ppAuditPolicy ntsecapi.AuditFree	its page: "When you have finished using this buffer, free it by calling the AuditFree function"
+ntsecapi.AuditEnumerateCategories	freed by	ppAuditCategoriesArray ntsecapi.AuditFree	its page: "When you have finished using this buffer, free it by calling the AuditFree function"
+ntsecapi.AuditEnumeratePerUserPolicy	freed by	ppAuditSidArray ntsecapi.AuditFree	its page: "When you have finished using this buffer, free it by calling the AuditFree function"
+ntsecapi.AuditEnumerateSubCategories	freed by	ppAuditSubCategoriesArray ntsecapi.AuditFree	its page: "When you have finished using this buffer, free it by calling the AuditFree function"
+ntsecapi.AuditLookupCategoryNameA	freed by	ppszCategoryName ntsecapi.AuditFree	its page: "When you have finished using this string, free it by calling the AuditFree function"
+ntsecapi.AuditLookupSubCategoryNameA	freed by	ppszSubCategoryName ntsecapi.AuditFree	its page: "When you have finished using this string, free it by calling the AuditFree function"
+ntsecapi.AuditQueryPerUserPolicy	freed by	ppAuditPolicy ntsecapi.AuditFree	its page: "When you have finished using this buffer, free it by calling the AuditFree function"
+ntsecapi.AuditQuerySystemPolicy	freed by	ppAuditPolicy ntsecapi.AuditFree	its page: "When you have finished using this buffer, free it by calling the AuditFree function"
+ntsecapi.LsaEnumerateAccountRights	freed by	UserRights ntsecapi.LsaFreeMemory	its page: "Constants When you no longer need the information, pass the returned pointer to LsaFreeMemory"
+ntsecapi.LsaEnumerateAccountsWithUserRight	freed by	Buffer ntsecapi.LsaFreeMemory	its page: "the information, free the memory by passing the returned pointer to the LsaFreeMemory function"
+ntsecapi.LsaEnumerateAccountsWithUserRight	made	Buffer LSA_ENUMERATION_INFORMATION many CountReturned	its page: "a pointer to an array of LSA_ENUMERATION_INFORMATION structures"
+ntsecapi.LsaEnumerateLogonSessions	freed by	LogonSessionList ntsecapi.LsaFreeReturnBuffer	its page: "When the array is no longer needed, call the LsaFreeReturnBuffer function to free it"
+ntsecapi.LsaEnumerateLogonSessions	made	LogonSessionList LUID many LogonSessionCount	its page: "the first element of an array of logon session identifiers"
+ntsecapi.LsaEnumerateTrustedDomains	freed by	Buffer ntsecapi.LsaFreeMemory	its page: "When you no longer need the information, pass the returned pointer to LsaFreeMemory"
+ntsecapi.LsaEnumerateTrustedDomains	good	r >= 0	an NTSTATUS, whose failures are negative
+ntsecapi.LsaEnumerateTrustedDomains	made	Buffer LSA_TRUST_INFORMATION many CountReturned	its page: "a pointer to an array of LSA_TRUST_INFORMATION structures"
+ntsecapi.LsaEnumerateTrustedDomainsEx	freed by	Buffer ntsecapi.LsaFreeMemory	its page: "application should free this buffer when it is no longer needed by calling LsaFreeMemory"
+ntsecapi.LsaEnumerateTrustedDomainsEx	made	Buffer TRUSTED_DOMAIN_INFORMATION_EX many CountReturned	its page: "a list of TRUSTED_DOMAIN_INFORMATION_EX structures"
+ntsecapi.LsaGetLogonSessionData	freed by	ppLogonSessionData ntsecapi.LsaFreeReturnBuffer	its page: "the information is no longer needed, call the LsaFreeReturnBuffer function to free the memory"
+ntsecapi.LsaQueryInformationPolicy	freed by	Buffer ntsecapi.LsaFreeMemory	its page: "When you no longer need the information, pass the returned pointer to LsaFreeMemory"
+ntsecapi.LsaQueryInformationPolicy	made	Buffer POLICY_AUDIT_EVENTS_INFO when InformationClass 2	its page: the class 2 of POLICY_INFORMATION_CLASS "receives a pointer to a POLICY_AUDIT_EVENTS_INFO structure"
+ntsecapi.LsaQueryInformationPolicy	made	Buffer POLICY_PRIMARY_DOMAIN_INFO when InformationClass 3	its page: the class 3 of POLICY_INFORMATION_CLASS "receives a pointer to a POLICY_PRIMARY_DOMAIN_INFO structure"
+ntsecapi.LsaQueryInformationPolicy	made	Buffer POLICY_ACCOUNT_DOMAIN_INFO when InformationClass 5	its page: the class 5 of POLICY_INFORMATION_CLASS "receives a pointer to a POLICY_ACCOUNT_DOMAIN_INFO structure"
+ntsecapi.LsaQueryInformationPolicy	made	Buffer POLICY_LSA_SERVER_ROLE_INFO when InformationClass 6	its page: the class 6 of POLICY_INFORMATION_CLASS "receives a pointer to a POLICY_LSA_SERVER_ROLE_INFO structure"
+ntsecapi.LsaQueryInformationPolicy	made	Buffer POLICY_MODIFICATION_INFO when InformationClass 9	its page: the class 9 of POLICY_INFORMATION_CLASS "receives a pointer to a POLICY_MODIFICATION_INFO structure"
+ntsecapi.LsaQueryInformationPolicy	made	Buffer POLICY_DNS_DOMAIN_INFO when InformationClass 12	its page: the class 12 of POLICY_INFORMATION_CLASS "receives a pointer to a POLICY_DNS_DOMAIN_INFO structure"
+ntsecapi.POLICY_AUDIT_SID_ARRAY	list	UserSidArray UsersCount	its page: UsersCount, "The number of SID structures in the UserSidArray array"
+ondemandconnroutehelper.GetInterfaceContextTableForHostName	freed by	InterfaceContextTable ondemandconnroutehelper.FreeInterfaceContextTable	its page: "When S_OK is returned, FreeInterfaceContextTable should be called to release the context table"
+ondemandconnroutehelper.NET_INTERFACE_CONTEXT_TABLE	list	InterfaceContextArray NumberOfEntries	its page: NumberOfEntries, "The number of entries in the table"
+pathcch.PathAllocCanonicalize	freed by	ppszPathOut held.LocalFree	its page: "free this resource, when it is no longer needed, by calling the LocalFree function"
+pathcch.PathAllocCombine	freed by	ppszPathOut held.LocalFree	its page: "free this resource, when it is no longer needed, by calling the LocalFree function"
+powersetting.PowerGetActiveScheme	freed by	ActivePolicyGuid held.LocalFree	its page: "Use the LocalFree function to free this memory"
+powersetting.PowerGetActiveScheme	good	r == 0	its page: ERROR_SUCCESS, 0
+powrprof.PowerDuplicateScheme	freed by	DestinationSchemeGuid held.LocalFree null	its page: where it is NULL the function "allocates memory for a new GUID", which "the caller can free" by LocalFree
+powrprof.PowerDuplicateScheme	good	r == 0	its page: ERROR_SUCCESS, 0
+processthreadsapi.GetThreadDescription	freed by	ppszThreadDescription held.LocalFree	its page: "To free the memory for the thread description, call the LocalFree method"
+propsys.PSGetNameFromPropertyKey	freed by	ppszCanonicalName combaseapi.CoTaskMemFree	its page: "the responsibility of the calling application to use CoTaskMemFree to release the string referred"
+resapi.ResUtilDupString	freed by	- held.LocalFree	its page: "using the returned string, callers should deallocate the buffer by calling the function LocalFree"
+resapi.ResUtilExpandEnvironmentStrings	freed by	- held.LocalFree	its page: "To prevent memory leaks, be sure to release the memory with LocalFree"
+resapi.ResUtilFindBinaryProperty	freed by	pbPropertyValue held.LocalFree	its page: "Be sure to call LocalFree on pbPropertyValue to prevent memory leaks"
+resapi.ResUtilFindBinaryProperty	good	r == 0	its page: ERROR_SUCCESS, 0
+resapi.ResUtilFindExpandSzProperty	freed by	pszPropertyValue held.LocalFree	its page: "Be sure to call LocalFree on pszPropertyValue to prevent memory leaks"
+resapi.ResUtilFindExpandSzProperty	good	r == 0	its page: ERROR_SUCCESS, 0
+resapi.ResUtilFindExpandedSzProperty	freed by	pszPropertyValue held.LocalFree	its page: "Be sure to call LocalFree on pszPropertyValue to prevent memory leaks"
+resapi.ResUtilFindExpandedSzProperty	good	r == 0	its page: ERROR_SUCCESS, 0
+resapi.ResUtilFindMultiSzProperty	freed by	pszPropertyValue held.LocalFree	its page: "Be sure to call LocalFree on pbPropertyValue to prevent memory leaks"
+resapi.ResUtilFindMultiSzProperty	good	r == 0	its page: ERROR_SUCCESS, 0
+resapi.ResUtilFindMultiSzProperty	made	pszPropertyValue bytes many pcbPropertyValueSize	its prototype: _Outptr_result_bytebuffer_to_(*pcbPropertyValueSize, …), a list of texts by its bytes
+resapi.ResUtilFindSzProperty	freed by	pszPropertyValue held.LocalFree	its page: "Be sure to call LocalFree on pszPropertyValue to prevent memory leaks"
+resapi.ResUtilFindSzProperty	good	r == 0	its page: ERROR_SUCCESS, 0
+resapi.ResUtilGetBinaryValue	freed by	ppbOutValue held.LocalFree	its page: "finished with the allocated memory, you must call the function LocalFree to release it"
+resapi.ResUtilGetBinaryValue	good	r == 0	its page: ERROR_SUCCESS, 0
+resapi.ResUtilGetSzValue	freed by	- held.LocalFree	its page: "are finished with this memory, you must call the function LocalFree to release it"
+rpcdce.RPC_STATS_VECTOR	list	Stats Count	its page: Count, "Number of statistics values present in the array Stats"
+rpcdce.RpcBindingToStringBindingA	freed by	StringBinding rpcdce.RpcStringFreeA	its page: "In this case, the application does not call the RpcStringFree function"
+rpcdce.RpcBindingToStringBindingA	good	r == 0	its page: "RPC_S_OK", 0, "The call succeeded"
+rpcdce.RpcBindingToStringBindingA	made	StringBinding text	its page: a string of characters, which RpcStringFree frees
+rpcdce.RpcMgmtInqServerPrincNameA	freed by	ServerPrincName rpcdce.RpcStringFreeA	its page: "The application is responsible for calling the RpcStringFree function to release the memory used"
+rpcdce.RpcMgmtInqServerPrincNameA	good	r == 0	its page: "RPC_S_OK", 0, "The call succeeded"
+rpcdce.RpcMgmtInqServerPrincNameA	made	ServerPrincName text	its page: a string of characters, which RpcStringFree frees
+rpcdce.RpcMgmtInqStats	freed by	Statistics rpcdce.RpcMgmtStatsVectorFree	its page: "The application is responsible for calling the RpcMgmtStatsVectorFree function"
+rpcdce.RpcMgmtInqStats	good	r == 0	its page: "RPC_S_OK", 0, "The call succeeded"
+rpcdce.RpcServerInqDefaultPrincNameA	freed by	PrincName rpcdce.RpcStringFreeA	its page: "If the function succeeds, PrincName must be freed using the RpcStringFree function"
+rpcdce.RpcServerInqDefaultPrincNameA	good	r == 0	its page: "RPC_S_OK", 0, "The call succeeded"
+rpcdce.RpcServerInqDefaultPrincNameA	made	PrincName text	its page: a string of characters, which RpcStringFree frees
+rpcdce.RpcStringBindingComposeA	freed by	StringBinding rpcdce.RpcStringFreeA	its page: "In this case, the application does not call RpcStringFree"
+rpcdce.RpcStringBindingComposeA	good	r == 0	its page: "RPC_S_OK", 0, "The call succeeded"
+rpcdce.RpcStringBindingComposeA	made	StringBinding text	its page: a string of characters, which RpcStringFree frees
+rpcdce.RpcStringBindingParseA	freed by	ObjUuid rpcdce.RpcStringFreeA	its page: RpcStringFree is called for each returned string
+rpcdce.RpcStringBindingParseA	freed by	Protseq rpcdce.RpcStringFreeA	its page: RpcStringFree is called for each returned string
+rpcdce.RpcStringBindingParseA	freed by	NetworkAddr rpcdce.RpcStringFreeA	its page: RpcStringFree is called for each returned string
+rpcdce.RpcStringBindingParseA	freed by	Endpoint rpcdce.RpcStringFreeA	its page: RpcStringFree is called for each returned string
+rpcdce.RpcStringBindingParseA	freed by	NetworkOptions rpcdce.RpcStringFreeA	its page: RpcStringFree is called for each returned string
+rpcdce.RpcStringBindingParseA	good	r == 0	its page: "RPC_S_OK", 0, "The call succeeded"
+rpcdce.RpcStringBindingParseA	made	ObjUuid text	its page: "a pointer to a pointer to a null-terminated string"
+rpcdce.RpcStringBindingParseA	made	Protseq text	its page: "a pointer to a pointer to a null-terminated string"
+rpcdce.RpcStringBindingParseA	made	NetworkAddr text	its page: "a pointer to a pointer to a null-terminated string"
+rpcdce.RpcStringBindingParseA	made	Endpoint text	its page: "a pointer to a pointer to a null-terminated string"
+rpcdce.RpcStringBindingParseA	made	NetworkOptions text	its page: "a pointer to a pointer to a null-terminated string"
+rpcdce.UuidToStringA	freed by	StringUuid rpcdce.RpcStringFreeA	its page: "The application is responsible for calling RpcStringFree to deallocate that memory"
+rpcdce.UuidToStringA	good	r == 0	its page: "RPC_S_OK", 0, "The call succeeded"
+rpcdce.UuidToStringA	made	StringUuid text	its page: a string of characters, which RpcStringFree frees
+sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA	freed by	StringSecurityDescriptor held.LocalFree	its page: "To free the returned buffer, call the LocalFree function"
+sddl.ConvertSidToStringSidA	freed by	StringSid held.LocalFree	its page: "To free the returned buffer, call the LocalFree function"
+setupapi.SetupGetFileCompressionInfoA	freed by	ActualSourceFileName held.LocalFree	its page: "The caller can free the pointer with a call to LocalFree"
+setupapi.SetupGetFileCompressionInfoA	good	r == 0	its page: "a system error code", NO_ERROR, 0, where it found the file
+setupapi.SetupQuerySourceListA	freed by	List setupapi.SetupFreeSourceListA(@, Count)	its page: "The caller must free this array with a call to SetupFreeSourceList"
+shellapi.SHEvaluateSystemCommandTemplate	freed by	ppszApplication combaseapi.CoTaskMemFree	its page: "caller to free the resource when it is no longer needed by calling CoTaskMemFree"
+shellapi.SHEvaluateSystemCommandTemplate	freed by	ppszCommandLine combaseapi.CoTaskMemFree	its page: "caller to free the resource when it is no longer needed by calling CoTaskMemFree"
+shellapi.SHEvaluateSystemCommandTemplate	freed by	ppszParameters combaseapi.CoTaskMemFree	its page: "caller to free the resource when it is no longer needed by calling CoTaskMemFree"
+shlobj_core.SHGetKnownFolderPath	freed by	ppszPath combaseapi.CoTaskMemFree also true	its page: freed by CoTaskMemFree "whether SHGetKnownFolderPath succeeds or not"
+shlwapi.SHStrDupA	freed by	ppwsz combaseapi.CoTaskMemFree	its page: "You must free this memory with CoTaskMemFree when it is no longer needed"
+shlwapi.StrDupA	freed by	- held.LocalFree	its page: "application must free this memory by calling the LocalFree function on the pointer returned"
+shobjidl_core.GetCurrentProcessExplicitAppUserModelID	freed by	AppID combaseapi.CoTaskMemFree	its page: "caller is responsible for freeing this string with CoTaskMemFree when it is no longer"
+shobjidl_core.SHGetNameFromIDList	freed by	ppszName combaseapi.CoTaskMemFree	its page: "Call CoTaskMemFree on *ppszName to free the memory"
+slpublic.SLAcquireGenuineTicket	freed by	ppTicketBlob held.LocalFree	its page: "When you have finished using this buffer, free it by calling the LocalFree function"
+slpublic.SLGenerateOfflineInstallationId	freed by	ppwszInstallationId held.LocalFree	its page: "Once you are finished, call the LocalFree function to free the memory"
+slpublic.SLGenerateOfflineInstallationIdEx	freed by	ppwszInstallationId held.LocalFree	its page: "Once you are finished, call the LocalFree function to free the memory"
+slpublic.SLGetApplicationInformation	freed by	ppbValue held.LocalFree	its page: "When finished using the memory, free it by calling the LocalFree function"
+slpublic.SLGetGenuineInformation	freed by	ppbValue held.LocalFree	its page: "When you have finished using this array, free it by calling the LocalFree function"
+slpublic.SLGetLicenseInformation	freed by	ppbValue held.LocalFree	its page: "When finished using the memory, free it by calling the LocalFree function"
+slpublic.SLGetPKeyInformation	freed by	ppbValue held.LocalFree	its page: "When finished using the memory, free it by calling the LocalFree function"
+slpublic.SLGetPolicyInformation	freed by	ppbValue held.LocalFree	its page: "When finished using the memory, free it by calling the LocalFree function"
+slpublic.SLGetProductSkuInformation	freed by	ppbValue held.LocalFree	its page: "When finished using the memory, free it by calling the LocalFree function"
+slpublic.SLGetReferralInformation	freed by	ppwszValue held.LocalFree	its page: "When finished using the memory, free it by calling the LocalFree function"
+slpublic.SLGetServiceInformation	freed by	ppbValue held.LocalFree	its page: "When finished using the memory, free it by calling the LocalFree function"
+slpublic.SLGetWindowsInformation	freed by	ppbValue held.LocalFree	its page: "When you have finished using this array, free it by calling the LocalFree function"
+sspi.EnumerateSecurityPackagesA	freed by	ppPackageInfo sspi.FreeContextBuffer	its page: "you have finished using the array, free the memory by calling the FreeContextBuffer function"
+sspi.EnumerateSecurityPackagesA	good	r == 0	its page: SEC_E_OK or ERROR_SUCCESS, 0
+sspi.EnumerateSecurityPackagesA	made	ppPackageInfo SecPkgInfoA many pcPackages	its page: "a pointer to an array of SecPkgInfo structures"
+sspi.QuerySecurityPackageInfoA	freed by	ppPackageInfo sspi.FreeContextBuffer	its page: "The caller must call the FreeContextBuffer function to free the buffer returned in ppPackageInfo"
+sspi.QuerySecurityPackageInfoA	good	r == 0	its page: SEC_E_OK or ERROR_SUCCESS, 0
+swdevice.SwDeviceInterfaceRegister	freed by	ppszDeviceInterfaceId swdevice.SwMemFree	its page: "The caller must free this value with SwMemFree"
+userenv.GetAppContainerFolderPath	freed by	ppszPath combaseapi.CoTaskMemFree	its page: "free this string when it is no longer needed by calling the CoTaskMemFree function"
+wincred.CredEnumerateA	freed by	Credential wincred.CredFree	its page: "The single returned buffer must be freed by calling CredFree"
+wincred.CredFindBestCredentialA	freed by	Credential wincred.CredFree	its page: "When you have finished using this structure, free it by calling the CredFree function"
+wincred.CredGetTargetInfoA	freed by	TargetInfo wincred.CredFree	its page: "The single returned buffer must be freed by calling CredFree"
+wincred.CredUIReadSSOCredW	freed by	ppszUsername held.LocalFree	its page: "When you have finished using the string, free ppszUsername by calling the LocalFree function"
+wincred.CredUIReadSSOCredW	good	r == 0	its page: ERROR_SUCCESS, 0
+winefs.ENCRYPTION_CERTIFICATE_HASH	one	pHash	its page: "A pointer to an EFS_HASH_BLOB structure"
+winefs.ENCRYPTION_CERTIFICATE_HASH_LIST	list	pUsers nCert_Hash	its page: nCert_Hash, "The number of certificate hashes in the list"
+winefs.QueryRecoveryAgentsOnEncryptedFile	freed by	pRecoveryAgents winefs.FreeEncryptionCertificateHashList	its page: "of recovery agents is no longer needed, free it by calling the FreeEncryptionCertificateHashList function"
+winefs.QueryRecoveryAgentsOnEncryptedFile	good	r == 0	its page: ERROR_SUCCESS, 0
+winefs.QueryUsersOnEncryptedFile	freed by	pUsers winefs.FreeEncryptionCertificateHashList	its page: "of users is no longer needed, call the FreeEncryptionCertificateHashList function to free the list"
+winefs.QueryUsersOnEncryptedFile	good	r == 0	its page: ERROR_SUCCESS, 0
+winfax.FaxEnumGlobalRoutingInfoA	freed by	RoutingInfo winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxEnumGlobalRoutingInfoA	made	RoutingInfo FAX_GLOBAL_ROUTING_INFOA many MethodsReturned	its page: "an array of FAX_GLOBAL_ROUTING_INFO structures", MethodsReturned of them
+winfax.FaxEnumGlobalRoutingInfoA	one	MethodsReturned	its page: [out], one DWORD, the number returned
+winfax.FaxEnumJobsA	freed by	JobEntry winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxEnumJobsA	made	JobEntry FAX_JOB_ENTRYA many JobsReturned	its page: "an array of FAX_JOB_ENTRY structures", JobsReturned of them
+winfax.FaxEnumJobsA	one	JobsReturned	its page: [out], one DWORD, the number returned
+winfax.FaxEnumPortsA	freed by	PortInfo winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxEnumPortsA	made	PortInfo FAX_PORT_INFOA many PortsReturned	its page: "an array of FAX_PORT_INFO structures", PortsReturned of them
+winfax.FaxEnumPortsA	one	PortsReturned	its page: [out], one DWORD, the number returned
+winfax.FaxEnumRoutingMethodsA	freed by	RoutingMethod winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxEnumRoutingMethodsA	made	RoutingMethod FAX_ROUTING_METHODA many MethodsReturned	its page: "an array of FAX_ROUTING_METHOD structures", MethodsReturned of them
+winfax.FaxEnumRoutingMethodsA	one	MethodsReturned	its page: [out], one DWORD, the number returned
+winfax.FaxGetConfigurationA	freed by	FaxConfig winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxGetDeviceStatusA	freed by	DeviceStatus winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxGetJobA	freed by	JobEntry winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxGetLoggingCategoriesA	freed by	Categories winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxGetLoggingCategoriesA	made	Categories FAX_LOG_CATEGORYA many NumberCategories	its page: "an array of FAX_LOG_CATEGORY structures", NumberCategories of them
+winfax.FaxGetLoggingCategoriesA	one	NumberCategories	its page: [out], one DWORD, the number returned
+winfax.FaxGetPortA	freed by	PortInfo winfax.FaxFreeBuffer	its page: "An application must call the FaxFreeBuffer function to deallocate the resources associated with this"
+winfax.FaxGetRoutingInfoA	freed by	RoutingInfoBuffer winfax.FaxFreeBuffer	its page: the memory is freed by FaxFreeBuffer
+winfax.FaxGetRoutingInfoA	made	RoutingInfoBuffer bytes many RoutingInfoBufferSize	its page: "the size of the buffer, in bytes, pointed to by the RoutingInfoBuffer parameter"
+winfax.FaxGetRoutingInfoA	one	RoutingInfoBufferSize	its page: [out], one DWORD, a size in bytes
+winhttp.WinHttpDetectAutoProxyConfigUrl	freed by	ppwstrAutoConfigUrl winbase.GlobalFree	its page: "You must free the string pointed to by ppwszAutoConfigUrl using the GlobalFree function"
+wininet.InternetGetCookieEx2	freed by	ppCookies wininet.InternetFreeCookies(@, pdwCookieCount)	its page: "The returned array must be freed by InternetFreeCookies"
+wininet.InternetGetCookieEx2	good	r == 0	its page: ERROR_SUCCESS, 0
+wininet.InternetGetCookieEx2	made	ppCookies INTERNET_COOKIE2 many pdwCookieCount	its page: "receives an array of INTERNET_COOKIE2 structures", pdwCookieCount of them
+winldap.ldap_get_dn	freed by	- winldap.ldap_memfree	its page: "When the returned name is no longer needed, free the string by calling ldap_memfree"
+winldap.ldap_get_dnA	freed by	- winldap.ldap_memfreeA	its page: "When the returned name is no longer needed, free the string by calling ldap_memfree"
+winldap.ldap_ufn2dn	freed by	pDn winldap.ldap_memfree also true	its page: "free it with a call to ldap_memfree" where it is not NULL
+winldap.ldap_ufn2dn	good	r == 0	its page: LDAP_SUCCESS, 0
+winldap.ldap_ufn2dnA	freed by	pDn winldap.ldap_memfreeA also true	its page: "free it with a call to ldap_memfree" where it is not NULL
+winldap.ldap_ufn2dnA	good	r == 0	its page: LDAP_SUCCESS, 0
+wlanapi.WLAN_AVAILABLE_NETWORK_LIST	list	Network dwNumberOfItems	its page: dwNumberOfItems, the number of items in the Network member
+wlanapi.WLAN_BSS_LIST	list	wlanBssEntries dwNumberOfItems	its page: dwNumberOfItems, the number of items in the wlanBssEntries member
+wlanapi.WLAN_DEVICE_SERVICE_GUID_LIST	list	DeviceService dwNumberOfItems	its page: dwNumberOfItems, the number of items in the DeviceService member
+wlanapi.WLAN_INTERFACE_INFO_LIST	list	InterfaceInfo dwNumberOfItems	its page: dwNumberOfItems, the number of items in the InterfaceInfo member
+wlanapi.WLAN_PROFILE_INFO_LIST	list	ProfileInfo dwNumberOfItems	its page: dwNumberOfItems, the number of items in the ProfileInfo member
+wlanapi.WlanEnumInterfaces	freed by	ppInterfaceList wlanapi.WlanFreeMemory	its page: "ppInterfaceList parameter should be released by calling the WlanFreeMemory function after the buffer is"
+wlanapi.WlanEnumInterfaces	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetAvailableNetworkList	freed by	ppAvailableNetworkList wlanapi.WlanFreeMemory	its page: "ppAvailableNetworkList parameter should be released by calling the WlanFreeMemory function after the buffer is"
+wlanapi.WlanGetAvailableNetworkList	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetInterfaceCapability	freed by	ppCapability wlanapi.WlanFreeMemory	its page: "The caller is responsible for calling the WlanFreeMemory function to free the memory allocated"
+wlanapi.WlanGetInterfaceCapability	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetNetworkBssList	freed by	ppWlanBssList wlanapi.WlanFreeMemory	its page: "ppWlanBssList parameter should be released by calling the WlanFreeMemory function after the buffer is"
+wlanapi.WlanGetNetworkBssList	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetProfile	freed by	pstrProfileXml wlanapi.WlanFreeMemory	its page: "The caller is responsible for calling the WlanFreeMemory function to free the memory allocated"
+wlanapi.WlanGetProfile	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetProfileCustomUserData	freed by	ppData wlanapi.WlanFreeMemory	its page: "allocated for the buffer pointed to by the ppData parameter using the WlanFreeMemory function"
+wlanapi.WlanGetProfileCustomUserData	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetProfileList	freed by	ppProfileList wlanapi.WlanFreeMemory	its page: "is responsible for freeing this memory using the WlanFreeMemory function when this buffer is"
+wlanapi.WlanGetProfileList	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetSecuritySettings	freed by	pstrCurrentSDDL wlanapi.WlanFreeMemory	its page: "security descriptor string should be freed by calling WlanFreeMemory function and passing in the"
+wlanapi.WlanGetSecuritySettings	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanGetSupportedDeviceServices	freed by	ppDevSvcGuidList wlanapi.WlanFreeMemory	its page: "ppDevSvcGuidList, you should release the memory used for it by calling the WlanFreeMemory function"
+wlanapi.WlanGetSupportedDeviceServices	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanHostedNetworkQueryProperty	freed by	ppvData wlanapi.WlanFreeMemory	its page: "is returned should be released by calling the WlanFreeMemory function after the buffer is"
+wlanapi.WlanHostedNetworkQueryProperty	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanHostedNetworkQuerySecondaryKey	freed by	ppucKeyData wlanapi.WlanFreeMemory	its page: "parameter that is returned should be freed after use by calling the WlanFreeMemory function"
+wlanapi.WlanHostedNetworkQuerySecondaryKey	good	r == 0	its page: ERROR_SUCCESS, 0
+wlanapi.WlanQueryInterface	freed by	ppData wlanapi.WlanFreeMemory	its page: "The caller is responsible for using WlanFreeMemory to free the memory allocated for ppData"
+wlanapi.WlanQueryInterface	good	r == 0	its page: ERROR_SUCCESS, 0
+wtsapi32.WTSEnumerateProcessesA	freed by	ppProcessInfo wtsapi32.WTSFreeMemory	its page: "To free the returned buffer, call the WTSFreeMemory function"
+wtsapi32.WTSEnumerateProcessesA	made	ppProcessInfo WTS_PROCESS_INFOA many pCount	its page: "a pointer to an array of WTS_PROCESS_INFO structures"
+wtsapi32.WTSEnumerateProcessesA	one	pCount	its page: [out], "the number of WTS_PROCESS_INFO structures returned"
+wtsapi32.WTSEnumerateServersA	freed by	ppServerInfo wtsapi32.WTSFreeMemory	its page: "After use, the memory used by this buffer should be freed by calling WTSFreeMemory"
+wtsapi32.WTSEnumerateSessionsExA	freed by	ppSessionInfo wtsapi32.WTSFreeMemoryExA(2, @, pCount)	its page: "When you have finished using the array, free it by calling the WTSFreeMemoryEx function"
+wtsapi32.WTSEnumerateSessionsExA	where	pLevel == 1	its page: "Always set this parameter to one"
+wtsapi32.WTSQueryUserConfigA	freed by	ppBuffer wtsapi32.WTSFreeMemory	its page: "To free the returned buffer, call the WTSFreeMemory function"
+wtsapi32.WTSQueryUserConfigA	made	ppBuffer bytes many pBytesReturned	its page: "the size, in bytes, of the data returned in ppBuffer", a text or a number by the class asked for
+wtsapi32.WTSVirtualChannelQuery	freed by	ppBuffer wtsapi32.WTSFreeMemory	its page: "Call the WTSFreeMemory function with the value returned in the ppBuffer parameter to free"
+wtsapi32.WTSVirtualChannelQuery	made	ppBuffer bytes many pBytesReturned	its page: pBytesReturned, "the number of bytes returned in the ppBuffer parameter"
+wtsapi32.WTSVirtualChannelQuery	one	pBytesReturned	its page: [out], one number of bytes

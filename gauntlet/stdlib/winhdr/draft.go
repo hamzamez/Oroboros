@@ -66,6 +66,10 @@ type Model struct {
 	CPath map[string]map[string]string
 	CName map[string]string
 
+	told  map[string]string   // of each record of a block, why it is not told, or nothing
+	Asks  []Asked             // what clang is asked beside the layouts
+	notes map[string][]string // a module's lines on what a form of a function was left out for
+
 	home map[string]string // a set a person declares, to its module: a header that says a typedef again is that header's
 
 	Checked86, Has86 int
@@ -79,6 +83,7 @@ func NewModel(rows []Row, claims []Claim, hand map[string]*Hand) *Model {
 	m := &Model{R: NewReader(), Const: map[string][]Row{}, Value: map[string]string{}, Hand: hand, fd: map[string]*Decl{}, packs: map[string][2]int{}, mod: map[string]string{}, differs: map[string]bool{}, ptrs: map[string]bool{},
 		named: map[string]string{}, layouts: map[string]*rlayout{}, recs: map[string]*recSet{}, inUse: map[string]bool{}, claims: map[string][]Claim{}, Used: map[string]bool{},
 		sets: map[string]map[string]string{}, uses: map[string]map[string]bool{}, fns: map[string][]string{}, left: map[string]map[string]string{}, ok: map[string][]string{}, alln: map[string]map[string]bool{}}
+	m.told, m.notes = map[string]string{}, map[string][]string{}
 	m.CPath, m.CName, m.home = map[string]map[string]string{}, map[string]string{}, map[string]string{}
 	for mod, h := range hand {
 		for s := range h.Sets {
@@ -176,6 +181,11 @@ func (m *Model) Numbers(mod, fn string) (out []int) {
 		}
 	}
 	return
+}
+
+// AnswersABlock says a function's own answer is the address of a block it made, which crosses as an integer of an address's width.
+func (m *Model) AnswersABlock(mod, fn string) bool {
+	return slices.ContainsFunc(m.claimsOf(mod+"."+fn, "freed by"), func(a string) bool { return strings.HasPrefix(a, "- ") })
 }
 
 // claim is a person's sentence of a kind about a name, and marks it asked for.
@@ -713,15 +723,26 @@ func (m *Model) declareRecord(c class, r *recSet) {
 		m.CName[key] = n
 	}
 	leaves := m.leaves(c, rc, l, [2]int{0, 0}, r.mode, seen, "")
+	var sets []string
+	for _, f := range leaves {
+		if f.text != "" {
+			sets = append(sets, f.text)
+		}
+	}
+	if len(sets) == 0 {
+		out("it has no field a program gives")
+	}
+	m.set(c.Mod, c.Name, m.layoutText(c, leaves, l))
+}
+
+// layoutText is a record's set and its layout, of the fields it lies in.
+func (m *Model) layoutText(c class, leaves []leaf, l *rlayout) string {
 	var sets, repr []string
 	for _, f := range leaves {
 		if f.text != "" {
 			sets = append(sets, f.text)
 		}
 		repr = append(repr, f.repr)
-	}
-	if len(sets) == 0 {
-		out("it has no field a program gives")
 	}
 	pack := ""
 	at := func(p int, x86 bool) ([]int, int, int) {
@@ -771,7 +792,7 @@ func (m *Model) declareRecord(c class, r *recSet) {
 			held += "    // " + c.Name + "." + n + ", by its bits: " + f.held + "\n"
 		}
 	}
-	m.set(c.Mod, c.Name, held+"    pub set "+c.Name+" = record { "+strings.Join(sets, ", ")+" }\n    repr "+c.Name+" c("+strings.Join(repr, ", ")+")"+pack+"\n")
+	return held + "    pub set " + c.Name + " = record { " + strings.Join(sets, ", ") + " }\n    repr " + c.Name + " c(" + strings.Join(repr, ", ") + ")" + pack + "\n"
 }
 
 func plusAt(a, b [2]int) [2]int { return [2]int{a[0] + b[0], a[1] + b[1]} }

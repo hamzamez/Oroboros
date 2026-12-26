@@ -18,6 +18,7 @@ module windows/processthreadsapi {
 module windows/processthreadsapi {
     use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/winnt
     pub set LPPROC_THREAD_ATTRIBUTE_LIST = host "_PROC_THREAD_ATTRIBUTE_LIST*"
@@ -116,7 +117,8 @@ module windows/processthreadsapi {
     pub fn SetThreadSelectedCpuSetMasks(Thread ∈ winnt.HANDLE, CpuSetMasks ∈ Option(ptr), CpuSetMaskCount ∈ minwindef.USHORT) (r ∈ minwindef.BOOL) where CpuSetMaskCount == 0 { host expr call SetThreadSelectedCpuSetMasks stdcall lib "kernel32" }
     pub fn GetMachineTypeAttributes(Machine ∈ minwindef.USHORT) (MachineTypeAttributes ∈ MACHINE_ATTRIBUTES, r ∈ winnt.HRESULT) { host expr call GetMachineTypeAttributes(Machine, &MachineTypeAttributes) stdcall lib "kernel32" }
     pub fn SetThreadDescription(hThread ∈ winnt.HANDLE, lpThreadDescription ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(lpThreadDescription) >= 2 && len(lpThreadDescription) % 2 == 0 && lpThreadDescription[len(lpThreadDescription)-1] == 0 && lpThreadDescription[len(lpThreadDescription)-2] == 0 ensure lpThreadDescription' == lpThreadDescription && lpThreadDescription' ↦ _ { host expr call SetThreadDescription stdcall lib "kernel32" }
-    pub fn GetThreadDescription(hThread ∈ winnt.HANDLE) (ppszThreadDescription ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call GetThreadDescription(hThread, &ppszThreadDescription) stdcall lib "kernel32" }
+    fn GetThreadDescription_made(hThread ∈ winnt.HANDLE) (ppszThreadDescription ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call GetThreadDescription(hThread, &ppszThreadDescription) stdcall lib "kernel32" }
+    pub fn GetThreadDescription(hThread ∈ winnt.HANDLE) (ppszThreadDescription ∈ Option(String), r ∈ winnt.HRESULT) { (ppszThreadDescription, r) = GetThreadDescription_made(hThread); (held.once(ppszThreadDescription, r >= 0, false, held.wide, fn(p) { ignore(held.LocalFree(p)) }), r) }
     pub fn GetStartupInfoW() (lpStartupInfo ∈ STARTUPINFOW) { host stmt call GetStartupInfoW(&lpStartupInfo) stdcall lib "kernel32" }
     pub TLS_OUT_OF_INDEXES = 4294967295
     pub PROC_THREAD_ATTRIBUTE_REPLACE_VALUE = 1

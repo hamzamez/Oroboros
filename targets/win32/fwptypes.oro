@@ -2,10 +2,23 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/fwptypes {
     use windows/basetsd
+    use windows/held
     pub set FWPM_DISPLAY_DATA0 = record { name ∈ basetsd.ULONG_PTR, description ∈ basetsd.ULONG_PTR }
     repr FWPM_DISPLAY_DATA0 c(name, description)
+    pub set FWPM_DISPLAY_DATA0_told = record { name ∈ Option(String), description ∈ Option(String) }
+    pub set FWPM_DISPLAY_DATA0_raw = record { name ∈ basetsd.ULONG_PTR, description ∈ basetsd.ULONG_PTR }
+    repr FWPM_DISPLAY_DATA0_raw c(name, description)
+    fn FWPM_DISPLAY_DATA0_at(p ∈ ptr) (e ∈ FWPM_DISPLAY_DATA0_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn FWPM_DISPLAY_DATA0_read(p ∈ ptr) (FWPM_DISPLAY_DATA0_told) { e = FWPM_DISPLAY_DATA0_at(p); FWPM_DISPLAY_DATA0_tell(e) }
+    pub fn FWPM_DISPLAY_DATA0_tell(e ∈ FWPM_DISPLAY_DATA0_raw) (FWPM_DISPLAY_DATA0_told) { record { name : held.wide(e.name), description : held.wide(e.description) } }
     pub set FWP_BYTE_BLOB = record { size_ ∈ basetsd.UINT32, data ∈ basetsd.ULONG_PTR }
     repr FWP_BYTE_BLOB c(size_, data)
+    pub set FWP_BYTE_BLOB_told = record { size_ ∈ basetsd.UINT32, data ∈ Option(Array(0..255)) }
+    pub set FWP_BYTE_BLOB_raw = record { size_ ∈ basetsd.UINT32, data ∈ basetsd.ULONG_PTR }
+    repr FWP_BYTE_BLOB_raw c(size_, data)
+    fn FWP_BYTE_BLOB_at(p ∈ ptr) (e ∈ FWP_BYTE_BLOB_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn FWP_BYTE_BLOB_read(p ∈ ptr) (FWP_BYTE_BLOB_told) { e = FWP_BYTE_BLOB_at(p); FWP_BYTE_BLOB_tell(e) }
+    pub fn FWP_BYTE_BLOB_tell(e ∈ FWP_BYTE_BLOB_raw) (FWP_BYTE_BLOB_told) { record { size_ : e.size_, data : held.table(e.data, e.size_) } }
     pub set FWP_DATA_TYPE = -2^31..2^31-1
     pub set FWP_DIRECTION = -2^31..2^31-1
     pub set FWP_FILTER_ENUM_TYPE = -2^31..2^31-1

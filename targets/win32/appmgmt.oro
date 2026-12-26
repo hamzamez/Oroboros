@@ -3,11 +3,29 @@
 module windows/appmgmt {
     use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
+    use windows/winnt
     pub set APPCATEGORYINFOLIST = record { cCategory ∈ minwindef.DWORD, pCategoryInfo ∈ basetsd.ULONG_PTR }
     repr APPCATEGORYINFOLIST c(cCategory, pCategoryInfo)
     pub set INSTALLSPECTYPE = -2^31..2^31-1
+    pub set LOCALMANAGEDAPPLICATION_told = record { pszDeploymentName ∈ Option(String), pszPolicyName ∈ Option(String), pszProductId ∈ Option(String), dwState ∈ minwindef.DWORD }
+    pub set LOCALMANAGEDAPPLICATION_raw = record { pszDeploymentName ∈ basetsd.ULONG_PTR, pszPolicyName ∈ basetsd.ULONG_PTR, pszProductId ∈ basetsd.ULONG_PTR, dwState ∈ minwindef.DWORD }
+    repr LOCALMANAGEDAPPLICATION_raw c(pszDeploymentName, pszPolicyName, pszProductId, dwState)
+    fn LOCALMANAGEDAPPLICATION_at(p ∈ ptr) (e ∈ LOCALMANAGEDAPPLICATION_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn LOCALMANAGEDAPPLICATION_read(p ∈ ptr) (LOCALMANAGEDAPPLICATION_told) { e = LOCALMANAGEDAPPLICATION_at(p); LOCALMANAGEDAPPLICATION_tell(e) }
+    pub fn LOCALMANAGEDAPPLICATION_tell(e ∈ LOCALMANAGEDAPPLICATION_raw) (LOCALMANAGEDAPPLICATION_told) { record { pszDeploymentName : held.wide(e.pszDeploymentName), pszPolicyName : held.wide(e.pszPolicyName), pszProductId : held.wide(e.pszProductId), dwState : e.dwState } }
+    pub set MANAGEDAPPLICATION_told = record { pszPackageName ∈ Option(String), pszPublisher ∈ Option(String), dwVersionHi ∈ minwindef.DWORD, dwVersionLo ∈ minwindef.DWORD, dwRevision ∈ minwindef.DWORD, GpoId ∈ guiddef.GUID, pszPolicyName ∈ Option(String), ProductId ∈ guiddef.GUID, Language ∈ winnt.LANGID, pszOwner ∈ Option(String), pszCompany ∈ Option(String), pszComments ∈ Option(String), pszContact ∈ Option(String), pszSupportUrl ∈ Option(String), dwPathType ∈ minwindef.DWORD, bInstalled ∈ minwindef.BOOL }
+    pub set MANAGEDAPPLICATION_raw = record { pszPackageName ∈ basetsd.ULONG_PTR, pszPublisher ∈ basetsd.ULONG_PTR, dwVersionHi ∈ minwindef.DWORD, dwVersionLo ∈ minwindef.DWORD, dwRevision ∈ minwindef.DWORD, GpoId ∈ guiddef.GUID, pszPolicyName ∈ basetsd.ULONG_PTR, ProductId ∈ guiddef.GUID, Language ∈ winnt.LANGID, pszOwner ∈ basetsd.ULONG_PTR, pszCompany ∈ basetsd.ULONG_PTR, pszComments ∈ basetsd.ULONG_PTR, pszContact ∈ basetsd.ULONG_PTR, pszSupportUrl ∈ basetsd.ULONG_PTR, dwPathType ∈ minwindef.DWORD, bInstalled ∈ minwindef.BOOL }
+    repr MANAGEDAPPLICATION_raw c(pszPackageName, pszPublisher, dwVersionHi, dwVersionLo, dwRevision, GpoId, pszPolicyName, ProductId, Language, pszOwner, pszCompany, pszComments, pszContact, pszSupportUrl, dwPathType, bInstalled)
+    fn MANAGEDAPPLICATION_at(p ∈ ptr) (e ∈ MANAGEDAPPLICATION_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn MANAGEDAPPLICATION_read(p ∈ ptr) (MANAGEDAPPLICATION_told) { e = MANAGEDAPPLICATION_at(p); MANAGEDAPPLICATION_tell(e) }
+    pub fn MANAGEDAPPLICATION_tell(e ∈ MANAGEDAPPLICATION_raw) (MANAGEDAPPLICATION_told) { record { pszPackageName : held.wide(e.pszPackageName), pszPublisher : held.wide(e.pszPublisher), dwVersionHi : e.dwVersionHi, dwVersionLo : e.dwVersionLo, dwRevision : e.dwRevision, GpoId : e.GpoId, pszPolicyName : held.wide(e.pszPolicyName), ProductId : e.ProductId, Language : e.Language, pszOwner : held.wide(e.pszOwner), pszCompany : held.wide(e.pszCompany), pszComments : held.wide(e.pszComments), pszContact : held.wide(e.pszContact), pszSupportUrl : held.wide(e.pszSupportUrl), dwPathType : e.dwPathType, bInstalled : e.bInstalled } }
     pub fn UninstallApplication(ProductCode ∈ Array(0..255), dwStatus ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(ProductCode) >= 2 && len(ProductCode) % 2 == 0 && ProductCode[len(ProductCode)-1] == 0 && ProductCode[len(ProductCode)-2] == 0 ensure ProductCode' == ProductCode { host expr call UninstallApplication stdcall lib "advapi32" }
+    fn GetManagedApplications_made(pCategory ∈ guiddef.GUID, dwQueryFlags ∈ minwindef.DWORD, dwInfoLevel ∈ minwindef.DWORD) (pdwApps ∈ minwindef.DWORD, prgManagedApps ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call GetManagedApplications(&pCategory, dwQueryFlags, dwInfoLevel, &pdwApps, &prgManagedApps) stdcall lib "advapi32" }
+    pub fn GetManagedApplications(pCategory ∈ guiddef.GUID, dwQueryFlags ∈ minwindef.DWORD, dwInfoLevel ∈ minwindef.DWORD, z, step) { (pdwApps, prgManagedApps, r) = GetManagedApplications_made(pCategory, dwQueryFlags, dwInfoLevel); (pdwApps, held.rows(prgManagedApps, r == 0, false, pdwApps, 10 * basetsd.POINTER_BYTES + 48, MANAGEDAPPLICATION_read, fn(p) { ignore(held.LocalFree(p)) }, z, step), r) }
+    fn GetLocalManagedApplications_made(bUserApps ∈ minwindef.BOOL) (pdwApps ∈ minwindef.DWORD, prgLocalApps ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call GetLocalManagedApplications(bUserApps, &pdwApps, &prgLocalApps) stdcall lib "advapi32" }
+    pub fn GetLocalManagedApplications(bUserApps ∈ minwindef.BOOL, z, step) { (pdwApps, prgLocalApps, r) = GetLocalManagedApplications_made(bUserApps); (pdwApps, held.rows(prgLocalApps, r == 0, false, pdwApps, 4 * basetsd.POINTER_BYTES, LOCALMANAGEDAPPLICATION_read, fn(p) { ignore(held.LocalFree(p)) }, z, step), r) }
     pub fn GetManagedApplicationCategories(dwReserved ∈ minwindef.DWORD) (pAppCategory ∈ APPCATEGORYINFOLIST, r ∈ minwindef.DWORD) where dwReserved == 0 { host expr call GetManagedApplicationCategories(dwReserved, &pAppCategory) stdcall lib "advapi32" }
     pub LOCALSTATE_ASSIGNED = 1
     pub LOCALSTATE_PUBLISHED = 2
@@ -32,4 +50,4 @@ module windows/appmgmt {
 }
 // left out, INSTALLDATA: it holds a union no one member of which says it whole: InstallApplication
 // left out, a table whose length is known only after the call: CommandLineFromMsiDescriptor
-// left out, an address answered through a pointer: GetLocalManagedApplicationData, GetLocalManagedApplications, GetManagedApplications
+// left out, an address answered through a pointer: GetLocalManagedApplicationData

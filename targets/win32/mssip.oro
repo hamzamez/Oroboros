@@ -9,6 +9,31 @@ module windows/mssip {
     pub fn CryptSIPRetrieveSubjectGuid(FileName ∈ Array(0..255), hFileIn ∈ Option(winnt.HANDLE)) (pgSubject ∈ guiddef.GUID, r ∈ minwindef.BOOL) where len(FileName) >= 2 && len(FileName) % 2 == 0 && FileName[len(FileName)-1] == 0 && FileName[len(FileName)-2] == 0 ensure FileName' == FileName { host expr call CryptSIPRetrieveSubjectGuid(FileName, hFileIn, &pgSubject) stdcall lib "crypt32" }
     pub fn CryptSIPRetrieveSubjectGuidForCatalogFile(FileName ∈ Array(0..255), hFileIn ∈ Option(winnt.HANDLE)) (pgSubject ∈ guiddef.GUID, r ∈ minwindef.BOOL) where len(FileName) >= 2 && len(FileName) % 2 == 0 && FileName[len(FileName)-1] == 0 && FileName[len(FileName)-2] == 0 ensure FileName' == FileName { host expr call CryptSIPRetrieveSubjectGuidForCatalogFile(FileName, hFileIn, &pgSubject) stdcall lib "crypt32" }
     pub fn CryptSIPRemoveProvider(pgProv ∈ guiddef.GUID) (r ∈ minwindef.BOOL) { host expr call CryptSIPRemoveProvider(&pgProv) stdcall lib "crypt32" }
+    pub MSSIP_FLAGS_PROHIBIT_RESIZE_ON_CREATE = 65536
+    pub MSSIP_FLAGS_USE_CATALOG = 131072
+    pub MSSIP_FLAGS_MULTI_HASH = 262144
+    pub SPC_INC_PE_RESOURCES_FLAG = 128
+    pub SPC_INC_PE_DEBUG_INFO_FLAG = 64
+    pub SPC_INC_PE_IMPORT_ADDR_TABLE_FLAG = 32
+    pub SPC_EXC_PE_PAGE_HASHES_FLAG = 16
+    pub SPC_INC_PE_PAGE_HASHES_FLAG = 256
+    pub SPC_DIGEST_GENERATE_FLAG = 512
+    pub SPC_DIGEST_SIGN_FLAG = 1024
+    pub SPC_DIGEST_SIGN_EX_FLAG = 16384
+    pub SPC_RELAXED_PE_MARKER_CHECK = 2048
+    pub SPC_MARKER_CHECK_SKIP_SIP_INDIRECT_DATA_FLAG = 1
+    pub SPC_MARKER_CHECK_CURRENTLY_SUPPORTED_FLAGS = 1
+    pub MSSIP_ADDINFO_NONE = 0
+    pub MSSIP_ADDINFO_FLAT = 1
+    pub MSSIP_ADDINFO_CATMEMBER = 2
+    pub MSSIP_ADDINFO_BLOB = 3
+    pub MSSIP_ADDINFO_DETACHEDSIG = 4
+    pub MSSIP_ADDINFO_NONMSSIP = 500
+    pub SIP_CAP_SET_VERSION_2 = 2
+    pub SIP_CAP_SET_VERSION_3 = 3
+    pub SIP_CAP_SET_CUR_VER = 3
+    pub SIP_CAP_FLAG_SEALING = 1
+    pub SIP_MAX_MAGIC_NUMBER = 4
 }
 // left out, SIP_SUBJECTINFO: it holds a union no one member of which says it whole: CryptSIPGetCaps, CryptSIPGetSealedDigest
 // left out, the header says IN or OUT of it, and not that it is one: CryptSIPAddProvider, CryptSIPCreateIndirectData, CryptSIPGetSignedDataMsg, CryptSIPLoad, CryptSIPPutSignedDataMsg, CryptSIPRemoveSignedDataMsg, CryptSIPVerifyIndirectData

@@ -34,7 +34,9 @@ module windows/shlwapi {
 }
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/shlwapi {
+    use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/shtypes
     use windows/windef
@@ -43,6 +45,7 @@ module windows/shlwapi {
     pub set ASSOCF = 0..2^32-1
     pub set ASSOCKEY = -2^31..2^31-1
     pub set ASSOCSTR = -2^31..2^31-1
+    fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set HUSKEY = winnt.HANDLE
     pub set PARSEDURLA = record { pszProtocol ∈ Option(String), cchProtocol ∈ minwindef.UINT, pszSuffix ∈ Option(String), cchSuffix ∈ minwindef.UINT, nScheme ∈ minwindef.UINT }
     repr PARSEDURLA c(cbSize ∈ minwindef.DWORD = size, pszProtocol, cchProtocol, pszSuffix, cchSuffix, nScheme)
@@ -56,7 +59,8 @@ module windows/shlwapi {
     pub fn StrCmpNIA(psz1 ∈ String, psz2 ∈ String, nChar ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(psz1) && nulfree(psz2) ensure psz1' ↦ _ && psz2' ↦ _ { host expr call StrCmpNIA stdcall lib "shlwapi" }
     pub fn StrCSpnA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) ensure pszStr' ↦ _ && pszSet' ↦ _ { host expr call StrCSpnA stdcall lib "shlwapi" }
     pub fn StrCSpnIA(pszStr ∈ String, pszSet ∈ String) (r ∈ minwindef.INT) where nulfree(pszStr) && nulfree(pszSet) ensure pszStr' ↦ _ && pszSet' ↦ _ { host expr call StrCSpnIA stdcall lib "shlwapi" }
-    pub fn StrDupA(pszSrch ∈ String) (r ∈ Option(winnt.HostText)) where nulfree(pszSrch) ensure pszSrch' ↦ _ { host expr call StrDupA stdcall lib "shlwapi" niche NULL }
+    fn StrDupA_made(pszSrch ∈ String) (r ∈ basetsd.ULONG_PTR) where nulfree(pszSrch) ensure pszSrch' ↦ _ { host expr call StrDupA stdcall lib "shlwapi" }
+    pub fn StrDupA(pszSrch ∈ String) (r ∈ Option(String)) where nulfree(pszSrch) { r = StrDupA_made(pszSrch); held.once(r, true, false, held.text, fn(p) { ignore(held.LocalFree(p)) }) }
     pub fn StrFormatByteSizeEx(ull ∈ winnt.ULONGLONG, flags ∈ SFBS_FLAGS, pszBuf ∈ Array(0..255) inout, cchBuf ∈ minwindef.UINT) (r ∈ winnt.HRESULT) where 2 * cchBuf <= len(pszBuf) { host expr call StrFormatByteSizeEx stdcall lib "shlwapi" }
     pub fn StrFormatByteSizeA(dw ∈ minwindef.DWORD, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatByteSizeA(dw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
     pub fn StrFormatByteSize64A(qdw ∈ winnt.LONGLONG, pszBuf ∈ Array(0..255) inout) (r ∈ winnt.LPSTR) where len(pszBuf) <= 2^32-1 { host expr call StrFormatByteSize64A(qdw, pszBuf, len(pszBuf)) stdcall lib "shlwapi" }
@@ -71,7 +75,8 @@ module windows/shlwapi {
     pub fn StrCmpW(psz1 ∈ Array(0..255), psz2 ∈ Array(0..255)) (r ∈ minwindef.INT) where len(psz1) >= 2 && len(psz1) % 2 == 0 && psz1[len(psz1)-1] == 0 && psz1[len(psz1)-2] == 0 && len(psz2) >= 2 && len(psz2) % 2 == 0 && psz2[len(psz2)-1] == 0 && psz2[len(psz2)-2] == 0 ensure psz1' == psz1 && psz2' == psz2 && psz1' ↦ _ && psz2' ↦ _ { host expr call StrCmpW stdcall lib "shlwapi" }
     pub fn StrCmpIW(psz1 ∈ Array(0..255), psz2 ∈ Array(0..255)) (r ∈ minwindef.INT) where len(psz1) >= 2 && len(psz1) % 2 == 0 && psz1[len(psz1)-1] == 0 && psz1[len(psz1)-2] == 0 && len(psz2) >= 2 && len(psz2) % 2 == 0 && psz2[len(psz2)-1] == 0 && psz2[len(psz2)-2] == 0 ensure psz1' == psz1 && psz2' == psz2 && psz1' ↦ _ && psz2' ↦ _ { host expr call StrCmpIW stdcall lib "shlwapi" }
     pub fn ChrCmpIA(w1 ∈ minwindef.WORD, w2 ∈ minwindef.WORD) (r ∈ minwindef.BOOL) { host expr call ChrCmpIA stdcall lib "shlwapi" }
-    pub fn SHStrDupA(psz ∈ String) (ppwsz ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) where nulfree(psz) ensure psz' ↦ _ { host expr call SHStrDupA(psz, &ppwsz) stdcall lib "shlwapi" }
+    fn SHStrDupA_made(psz ∈ String) (ppwsz ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) where nulfree(psz) ensure psz' ↦ _ { host expr call SHStrDupA(psz, &ppwsz) stdcall lib "shlwapi" }
+    pub fn SHStrDupA(psz ∈ String) (ppwsz ∈ Option(String), r ∈ winnt.HRESULT) where nulfree(psz) { (ppwsz, r) = SHStrDupA_made(psz); (held.once(ppwsz, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn StrCmpLogicalW(psz1 ∈ Array(0..255), psz2 ∈ Array(0..255)) (r ∈ minwindef.INT) where len(psz1) >= 2 && len(psz1) % 2 == 0 && psz1[len(psz1)-1] == 0 && psz1[len(psz1)-2] == 0 && len(psz2) >= 2 && len(psz2) % 2 == 0 && psz2[len(psz2)-1] == 0 && psz2[len(psz2)-2] == 0 ensure psz1' == psz1 && psz2' == psz2 && psz1' ↦ _ && psz2' ↦ _ { host expr call StrCmpLogicalW stdcall lib "shlwapi" }
     pub fn StrCatChainW(pszDst ∈ Array(0..255) inout, cchDst ∈ minwindef.DWORD, ichAt ∈ minwindef.DWORD, pszSrc ∈ Array(0..255)) (r ∈ minwindef.DWORD) where 2 * cchDst <= len(pszDst) && len(pszSrc) >= 2 && len(pszSrc) % 2 == 0 && pszSrc[len(pszSrc)-1] == 0 && pszSrc[len(pszSrc)-2] == 0 ensure pszSrc' == pszSrc && pszSrc' ↦ _ { host expr call StrCatChainW stdcall lib "shlwapi" }
     pub fn SHLoadIndirectString(pszSource ∈ Array(0..255), pszOutBuf ∈ Array(0..255) inout, cchOutBuf ∈ minwindef.UINT) (r ∈ winnt.HRESULT) where len(pszSource) >= 2 && len(pszSource) % 2 == 0 && pszSource[len(pszSource)-1] == 0 && pszSource[len(pszSource)-2] == 0 && 2 * cchOutBuf <= len(pszOutBuf) ensure pszSource' == pszSource && pszSource' ↦ _ { host expr call SHLoadIndirectString(pszSource, pszOutBuf, cchOutBuf, NULL) stdcall lib "shlwapi" }

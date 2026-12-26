@@ -1,5 +1,15 @@
 // devquerydef.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/devquerydef.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/devquerydef {
+    use windows/basetsd
+    use windows/held
+    use windows/minwindef
     pub set DEV_OBJECT_TYPE = -2^31..2^31-1
+    // DEV_OBJECT_told has not pProperties: an address, and nobody said of what
+    pub set DEV_OBJECT_told = record { ObjectType ∈ DEV_OBJECT_TYPE, pszObjectId ∈ Option(String), cPropertyCount ∈ minwindef.ULONG }
+    pub set DEV_OBJECT_raw = record { ObjectType ∈ DEV_OBJECT_TYPE, pszObjectId ∈ basetsd.ULONG_PTR, cPropertyCount ∈ minwindef.ULONG, pProperties ∈ basetsd.ULONG_PTR }
+    repr DEV_OBJECT_raw c(ObjectType, pszObjectId, cPropertyCount, pProperties)
+    fn DEV_OBJECT_at(p ∈ ptr) (e ∈ DEV_OBJECT_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn DEV_OBJECT_read(p ∈ ptr) (DEV_OBJECT_told) { e = DEV_OBJECT_at(p); DEV_OBJECT_tell(e) }
+    pub fn DEV_OBJECT_tell(e ∈ DEV_OBJECT_raw) (DEV_OBJECT_told) { record { ObjectType : e.ObjectType, pszObjectId : held.wide(e.pszObjectId), cPropertyCount : e.cPropertyCount } }
 }

@@ -4,4 +4,6 @@ module windows/guiddef {
     use windows/minwindef
     pub set GUID = record { Data1 ∈ minwindef.DWORD, Data2 ∈ minwindef.WORD, Data3 ∈ minwindef.WORD, Data4 ∈ Array(0..255) }
     repr GUID c(Data1, Data2, Data3, Data4[8])
+    fn GUID_at(p ∈ ptr) (e ∈ GUID) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn GUID_read(p ∈ ptr) (GUID) { GUID_at(p) }
 }

@@ -103,6 +103,8 @@ module windows/winnt {
     repr LUID c(LowPart, HighPart)
     pub set LUID_AND_ATTRIBUTES = record { Luid ∈ LUID, Attributes ∈ minwindef.DWORD }
     repr LUID_AND_ATTRIBUTES c(Luid, Attributes)
+    fn LUID_at(p ∈ ptr) (e ∈ LUID) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn LUID_read(p ∈ ptr) (LUID) { LUID_at(p) }
     pub set OSVERSIONINFOA = record { dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, dwBuildNumber ∈ minwindef.DWORD, dwPlatformId ∈ minwindef.DWORD, szCSDVersion ∈ Array(0..255) }
     repr OSVERSIONINFOA c(dwOSVersionInfoSize ∈ minwindef.DWORD = size, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId, szCSDVersion[128])
     pub set OSVERSIONINFOEXA = record { dwMajorVersion ∈ minwindef.DWORD, dwMinorVersion ∈ minwindef.DWORD, dwBuildNumber ∈ minwindef.DWORD, dwPlatformId ∈ minwindef.DWORD, szCSDVersion ∈ Array(0..255), wServicePackMajor ∈ minwindef.WORD, wServicePackMinor ∈ minwindef.WORD, wSuiteMask ∈ minwindef.WORD, wProductType ∈ minwindef.BYTE, wReserved ∈ minwindef.BYTE }

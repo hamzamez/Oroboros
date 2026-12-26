@@ -2,7 +2,7 @@
 //
 //   oro run examples/win/spelled.oro
 //
-// Each text is the host's memory, read by its length and a copy (winnt.HostText).
+// A UUID's text and a binding's are copies, and RPC has its own back; the others are the library's, for as long as the program runs, read by their length and a copy (winnt.HostText).
 use win/print
 use llvm/str
 use windows/winbase
@@ -17,13 +17,14 @@ fn text(t) {
     if n > 0 && n <= len(b) { if utf8_valid(b[0:n]) { str.text(b[0:n]) } else { "?" } } else { "?" }
 }
 
+fn say(what, t) { ignore(print.print_str(what ++ ": " ++ case t { 'none -> "none"; 'some(x) -> x })) }
 fn told(what, t) { case t { 'none -> ignore(print.print_str(what ++ ": none")); 'some(x) -> ignore(print.print_str(what ++ ": " ++ text(x))) } }
 
 export fn main() {
     (u, bad) = rpcdce.UuidFromStringA("6b29fc40-ca47-1067-b31d-00dd010662da")
-    if bad == 0 { (t, _) = rpcdce.UuidToStringA(u); told("a UUID", t) } else { () }
+    if bad == 0 { (t, _) = rpcdce.UuidToStringA(u); say("a UUID", t) } else { () }
     (s, _) = rpcdce.RpcStringBindingComposeA("6b29fc40-ca47-1067-b31d-00dd010662da", "ncacn_ip_tcp", "127.0.0.1", "135", "")
-    told("a binding", s)
+    say("a binding", s)
     told("SHA-256", wincrypt.CertAlgIdToOID(32780))
     told("SHA-1", wincrypt.CertAlgIdToOID(32772))
     told("LDAP's 0", winldap.ldap_err2stringA(0))

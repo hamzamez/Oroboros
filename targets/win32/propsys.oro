@@ -1,10 +1,13 @@
 // propsys.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/propsys.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/propsys {
+    use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/winnt
     use windows/wtypes
+    fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set GETPROPERTYSTOREFLAGS = -2^31..2^31-1
     pub set PCUSERIALIZEDPROPSTORAGE = SERIALIZEDPROPSTORAGE
     pub set PKA_FLAGS = -2^31..2^31-1
@@ -17,7 +20,8 @@ module windows/propsys {
     pub fn PSUnregisterPropertySchema(pszPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszPath) >= 2 && len(pszPath) % 2 == 0 && pszPath[len(pszPath)-1] == 0 && pszPath[len(pszPath)-2] == 0 ensure pszPath' == pszPath { host expr call PSUnregisterPropertySchema stdcall lib "propsys" }
     pub fn PSRefreshPropertySchema() (r ∈ winnt.HRESULT) { host expr call PSRefreshPropertySchema stdcall lib "propsys" }
     pub fn PSGetPropertyKeyFromName(pszName ∈ Array(0..255)) (ppropkey ∈ wtypes.PROPERTYKEY, r ∈ winnt.HRESULT) where len(pszName) >= 2 && len(pszName) % 2 == 0 && pszName[len(pszName)-1] == 0 && pszName[len(pszName)-2] == 0 ensure pszName' == pszName && pszName' ↦ _ { host expr call PSGetPropertyKeyFromName(pszName, &ppropkey) stdcall lib "propsys" }
-    pub fn PSGetNameFromPropertyKey(propkey ∈ wtypes.PROPERTYKEY) (ppszCanonicalName ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call PSGetNameFromPropertyKey(&propkey, &ppszCanonicalName) stdcall lib "propsys" }
+    fn PSGetNameFromPropertyKey_made(propkey ∈ wtypes.PROPERTYKEY) (ppszCanonicalName ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call PSGetNameFromPropertyKey(&propkey, &ppszCanonicalName) stdcall lib "propsys" }
+    pub fn PSGetNameFromPropertyKey(propkey ∈ wtypes.PROPERTYKEY) (ppszCanonicalName ∈ Option(String), r ∈ winnt.HRESULT) { (ppszCanonicalName, r) = PSGetNameFromPropertyKey_made(propkey); (held.once(ppszCanonicalName, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub PKEY_PIDSTR_MAX = 10
     pub GUIDSTRING_MAX = 39
     pub PKEYSTR_MAX = 50

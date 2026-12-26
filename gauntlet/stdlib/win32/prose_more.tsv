@@ -73,24 +73,11 @@ winreg.RegSetKeySecurity	lent	pSecurityDescriptor	its page: [in], what the funct
 winsvc.SetServiceObjectSecurity	lent	lpSecurityDescriptor	its page: [in], what the function reads or copies; no word of keeping or freeing it
 winuser.SetUserObjectSecurity	lent	pSID	its page: [in], what the function reads or copies; no word of keeping or freeing it
 # A C string the host made or keeps, its page saying so: `text P`, what parameter P receives, or `text` alone, the answer.
-sddl.ConvertSidToStringSidA	text	StringSid	its page: a null-terminated SID string, freed by LocalFree
-sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA	text	StringSecurityDescriptor	its page: "a pointer to a null-terminated security descriptor string"
-rpcdce.UuidToStringA	text	StringUuid	its page: a null-terminated string whose memory the run-time library allocates
-rpcdce.RpcBindingToStringBindingA	text	StringBinding	its page: a string whose memory the run-time library allocates
-rpcdce.RpcStringBindingComposeA	text	StringBinding	its page: "a null-terminated string representation of a binding handle"
-rpcdce.RpcMgmtInqServerPrincNameA	text	ServerPrincName	its page: a string whose memory the run-time library allocates
-rpcdce.RpcServerInqDefaultPrincNameA	text	PrincName	its page: a string, freed by RpcStringFree
-ntsecapi.AuditLookupCategoryNameA	text	ppszCategoryName	its page: "a pointer to a null-terminated string that contains the display name"
-ntsecapi.AuditLookupSubCategoryNameA	text	ppszSubCategoryName	its page: "a pointer to a null-terminated string that contains the display name"
 winsock2.inet_ntoa	text		its page: "a character pointer to a static buffer containing the text address", NULL where it fails
 winldap.ldap_err2stringA	text		its page: "a pointer to a null-terminated character string that describes the error"
 winldap.ldap_err2string	text		its page: "a pointer to a null-terminated character string that describes the error"
-winldap.ldap_get_dnA	text		its page: a null-terminated string, freed by ldap_memfree; NULL where it fails
-winldap.ldap_get_dn	text		its page: a null-terminated string, freed by ldap_memfree; NULL where it fails
 winldap.ldap_dn2ufnA	text		its page: a null-terminated string; NULL where it fails
 winldap.ldap_dn2ufn	text		its page: a null-terminated string; NULL where it fails
-winldap.ldap_ufn2dnA	text	pDn	its page: "a pointer to a null-terminated string that contains the resulting distinguished name"
-winldap.ldap_ufn2dn	text	pDn	its page: "a pointer to a null-terminated string that contains the resulting distinguished name"
 wincrypt.CertAlgIdToOID	text		its page: "the null-terminated OID string", NULL where there is none
 rpcdce.RpcStringBindingComposeA	is	StringBinding _Outptr_	its page: NULL only prevents the answer, which is all the function is for
 sddl.ConvertSidToStringSidA	lent	Sid	its page: [in], the SID to convert

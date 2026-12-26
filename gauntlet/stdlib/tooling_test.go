@@ -429,7 +429,7 @@ var published = map[string][]string{
 		// 166 fewer, a pointer no longer a program's value, as an argument or a result
 		// (finding 213, noaddress-2026-12-01); the SDK of hostpin-2026-12-01, and `far`, which meant nothing
 		// the structs of the headers drafted off the SDK's metadata, 921 more; a buffer of MAX_PATH and a struct beside its size, read of the annotations (2026-12-24); the structs of the third round, 63 more (winthree-2026-12-24); of the fourth's and C's floats in layouts, 70 more (winfour, float-2026-12-24)
-		"callable, structs the target declares: 5498 44.2%",
+		"callable, structs the target declares: 5507 44.3%",
 		"callable, every struct the SDK defines: 5966 47.9%",
 		"CALLABLE AND IT LINKS, today's model: 4768 38.3% of the flat API",
 	},

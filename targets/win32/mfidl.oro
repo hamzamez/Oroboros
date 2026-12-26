@@ -4,14 +4,17 @@ module windows/mfidl {
     use windows/audioapotypes
     use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set MFCameraIntrinsic_DistortionModelType = -2^31..2^31-1
     pub set MFSequencerElementId = 0..2^32-1
     pub set MF_TOPOLOGY_TYPE = -2^31..2^31-1
     pub fn MFGetSystemTime() (r ∈ audioapotypes.MFTIME) { host expr call MFGetSystemTime stdcall lib "mfplat" }
-    pub fn MFGetLocalId(verifier ∈ Array(0..255)) (id ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) where len(verifier) <= 2^32-1 ensure verifier' == verifier { host expr call MFGetLocalId(verifier, len(verifier), &id) stdcall lib "mf" }
+    fn MFGetLocalId_made(verifier ∈ Array(0..255)) (id ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) where len(verifier) <= 2^32-1 ensure verifier' == verifier { host expr call MFGetLocalId(verifier, len(verifier), &id) stdcall lib "mf" }
+    pub fn MFGetLocalId(verifier ∈ Array(0..255)) (id ∈ Option(String), r ∈ winnt.HRESULT) where len(verifier) <= 2^32-1 { (id, r) = MFGetLocalId_made(verifier); (held.once(id, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn MFIsContentProtectionDeviceSupported(ProtectionSystemId ∈ guiddef.GUID) (isSupported ∈ minwindef.BOOL, r ∈ winnt.HRESULT) { host expr call MFIsContentProtectionDeviceSupported(&ProtectionSystemId, &isSupported) stdcall lib "mfplat" }
     pub MEDIASINK_FIXED_STREAMS = 1
     pub MEDIASINK_CANNOT_MATCH_CLOCK = 2

@@ -26,15 +26,15 @@ func WriteEvidence(dir, targets string) error {
 	if err != nil {
 		return err
 	}
-	rows, unlinked, macros, err := Gather(units, func(u Unit, t string) (*Header, error) { return ReadUnit(clang, sdk, Triples[t], u) }, lk, lk86)
-	if err != nil {
-		return err
-	}
-	// the constants of the headers a program calls a function of, those a person wrote, and winerror.h's, which are what GetLastError answers
 	claims, err := ReadClaims(dir)
 	if err != nil {
 		return err
 	}
+	rows, unlinked, macros, err := Gather(units, func(u Unit, t string) (*Header, error) { return ReadUnit(clang, sdk, Triples[t], u) }, lk, lk86, TypesSaid(claims))
+	if err != nil {
+		return err
+	}
+	// the constants of the headers a program calls a function of, those a person wrote, and winerror.h's, which are what GetLastError answers
 	hand, err := ReadHand(targets)
 	if err != nil {
 		return err
@@ -56,7 +56,7 @@ func WriteEvidence(dir, targets string) error {
 	rows = append(rows, consts...)
 	old, _ := filepath.Glob(filepath.Join(dir, "*.tsv"))
 	for _, f := range old {
-		if !strings.HasPrefix(filepath.Base(f), "prose") {
+		if b := filepath.Base(f); !strings.HasPrefix(b, "prose") && b != "lends.tsv" { // a person's
 			os.Remove(f)
 		}
 	}

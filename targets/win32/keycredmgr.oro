@@ -1,16 +1,23 @@
 // keycredmgr.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/keycredmgr.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/keycredmgr {
+    use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/windef
     use windows/winnt
+    fn KeyCredentialManagerFreeInformation_block(a1 ∈ ptr) () { host stmt call KeyCredentialManagerFreeInformation lib "keycredmgr" }
     pub set KeyCredentialManagerInfo = record { containerId ∈ guiddef.GUID }
     repr KeyCredentialManagerInfo c(containerId)
+    fn KeyCredentialManagerInfo_at(p ∈ ptr) (e ∈ KeyCredentialManagerInfo) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn KeyCredentialManagerInfo_read(p ∈ ptr) (KeyCredentialManagerInfo) { KeyCredentialManagerInfo_at(p) }
     pub set KeyCredentialManagerOperationErrorStates = -2^31..2^31-1
     pub set KeyCredentialManagerOperationType = -2^31..2^31-1
     pub fn KeyCredentialManagerGetOperationErrorStates(keyCredentialManagerOperationType ∈ KeyCredentialManagerOperationType) (isReady ∈ minwindef.BOOL, keyCredentialManagerOperationErrorStates ∈ KeyCredentialManagerOperationErrorStates, r ∈ winnt.HRESULT) { host expr call KeyCredentialManagerGetOperationErrorStates(keyCredentialManagerOperationType, &isReady, &keyCredentialManagerOperationErrorStates) stdcall lib "keycredmgr" }
     pub fn KeyCredentialManagerShowUIOperation(hWndOwner ∈ windef.HWND, keyCredentialManagerOperationType ∈ KeyCredentialManagerOperationType) (r ∈ winnt.HRESULT) { host expr call KeyCredentialManagerShowUIOperation stdcall lib "keycredmgr" }
+    fn KeyCredentialManagerGetInformation_made() (keyCredentialManagerInfo ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call KeyCredentialManagerGetInformation(&keyCredentialManagerInfo) stdcall lib "keycredmgr" }
+    pub fn KeyCredentialManagerGetInformation() (keyCredentialManagerInfo ∈ Option(KeyCredentialManagerInfo), r ∈ winnt.HRESULT) { (keyCredentialManagerInfo, r) = KeyCredentialManagerGetInformation_made(); (held.once(keyCredentialManagerInfo, r >= 0, false, fn(p) { held.one(p, KeyCredentialManagerInfo_read) }, fn(p) { KeyCredentialManagerFreeInformation_block(p) }), r) }
     pub fn KeyCredentialManagerFreeInformation(keyCredentialManagerInfo ∈ KeyCredentialManagerInfo) () { host stmt call KeyCredentialManagerFreeInformation(&keyCredentialManagerInfo) lib "keycredmgr" }
     pub KeyCredentialManagerOperationErrorStateNone = 0
     pub KeyCredentialManagerOperationErrorStateDeviceJoinFailure = 1
@@ -24,4 +31,3 @@ module windows/keycredmgr {
     pub KeyCredentialManagerPinChange = 1
     pub KeyCredentialManagerPinReset = 2
 }
-// left out, an address answered through a pointer: KeyCredentialManagerGetInformation

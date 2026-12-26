@@ -67,39 +67,17 @@ werapi.WerFreeString	host	pwszStr	its page: it frees the string of a report key 
 resourceindexer.DestroyIndexedResults	host	resourceUri	its page: "Frees the parameters that the IndexFilePath method returned"
 appmodel.GetResolvedPackageFullNameForPackageDependency	text	packageFullName	its page: "The full name of the package to which the dependency has been resolved", freed by HeapFree; NULL where it is not resolved
 appmodel.GetIdForPackageDependencyContext	text	packageDependencyId	its page: "The ID of the package dependency for the specified context handle", freed by HeapFree
-dsgetdc.DsGetSiteNameA	text	SiteName	its page: a null-terminated string, "allocated by the system", freed by NetApiBufferFree
-icm.ColorProfileGetDisplayDefault	text	profileName	its page: "a pointer to the default color profile name", freed by LocalFree
-mprapi.MprAdminGetErrorString	text	lplpwsErrorString	its page: "the text associated with the dwError code on successful return", freed by LocalFree
 ndfapi.NdfGetTraceFile	text	TraceFileLocation	its page: "The location of the trace file"
-setupapi.SetupGetFileCompressionInfoA	text	ActualSourceFileName	its page: "the full path of the file that it has been able to locate", freed by LocalFree
-shellapi.SHEvaluateSystemCommandTemplate	text	ppszApplication	its page: "A pointer to the verified path to the application", freed by CoTaskMemFree
-shlwapi.SHStrDupA	text	ppwsz	its page: "A pointer to an allocated Unicode string that contains the result", freed by CoTaskMemFree
-shlwapi.StrDupA	text		its page: "Returns the address of the string that was copied, or NULL", in a new buffer, freed by LocalFree
-shobjidl_core.SHGetNameFromIDList	text	ppszName	its page: the retrieved display name, freed by CoTaskMemFree
-shobjidl_core.GetCurrentProcessExplicitAppUserModelID	text	AppID	its page: "the address of the AppUserModelID assigned to the process", freed by CoTaskMemFree
-slpublic.SLGenerateOfflineInstallationId	text	ppwszInstallationId	its page: "The Installation ID string", freed by LocalFree
-slpublic.SLGenerateOfflineInstallationIdEx	text	ppwszInstallationId	its page: "The Installation ID string", freed by LocalFree
-slpublic.SLGetReferralInformation	text	ppwszValue	its page: the value of a name, freed by LocalFree
 sspi.SspiGetTargetHostName	text	pszHostName	its page: "The name of the host associated with the target"
 sspi.SspiEncodeAuthIdentityAsStrings	text	ppszUserName	its page: the marshaled user name, freed by SspiFreeAuthIdentity
 sspi.SspiEncodeAuthIdentityAsStrings	text	ppszDomainName	its page: the marshaled domain name, freed by SspiFreeAuthIdentity
-swdevice.SwDeviceInterfaceRegister	text	ppszDeviceInterfaceId	its page: "a pointer to the device interface ID for the interface", freed by SwMemFree
-userenv.GetAppContainerFolderPath	text	ppszPath	its page: "the path of the local folder", freed by CoTaskMemFree
 webauthn.WebAuthNGetErrorName	text		its page: "a null-terminated wide string that contains the W3C error name", which "The caller must not free"
 werapi.WerStoreGetFirstReportKey	text	ppszReportKey	its page: "A pointer to the report key string"
 werapi.WerStoreGetNextReportKey	text	ppszReportKey	its page: a pointer to the report key string
-wincred.CredUIReadSSOCredW	text	ppszUsername	its page: "Pointer to a pointer to a null-terminated string", freed by LocalFree
 wincrypt.CryptFindLocalizedName	text		its page: "a pointer to the localized name is returned", which "must not be freed"; NULL where there is none
-winhttp.WinHttpDetectAutoProxyConfigUrl	text	ppwstrAutoConfigUrl	its page: "a pointer to a null-terminated Unicode string that contains the configuration URL", freed by GlobalFree
-wlanapi.WlanGetProfile	text	pstrProfileXml	its page: "A string that is the XML representation of the queried profile", freed by WlanFreeMemory
-wlanapi.WlanGetSecuritySettings	text	pstrCurrentSDDL	its page: "a pointer to the security descriptor string", freed by WlanFreeMemory
 wtsapi32.WTSCloudAuthGetServerNonce	text	serverNonce	its page: "the generated server nonce", a text by SAL (_Outptr_result_z_), freed by WTSFreeMemoryEx
 http.HttpPrepareUrl	text	PreparedUrl	its page: "a pointer to a string that represents the normalized URL", freed by HeapFree
-resapi.ResUtilDupString	text		its page: "a pointer to a buffer containing the duplicate string", freed by LocalFree; NULL where it fails
-resapi.ResUtilExpandEnvironmentStrings	text		its page: "a pointer to the expanded string", freed by LocalFree; NULL where it fails
-resapi.ResUtilGetSzValue	text		its page: "a pointer to a buffer containing the string value", freed by LocalFree; NULL where it fails
 diagnosticdataquery.DdqGetDiagnosticRecordPayload	text	payload	its page: "a pointer to the payload text"
-mfidl.MFGetLocalId	text	id	its page: "Returned ID string", freed by CoTaskMemFree
 imagehlp.SymSrvStoreFile	text		its page: "a pointer to a null-terminated string", the path of the stored file, in a buffer another function may use again; NULL where it fails
 mprapi.MprAdminGetErrorString	is	lplpwsErrorString _Outptr_	its page: [out], "a pointer to an LPWSTR variable that points to the text"
 setupapi.SetupGetFileCompressionInfoA	is	ActualSourceFileName _Outptr_	its page: it "receives the full path of the file that it has been able to locate"
@@ -171,7 +149,6 @@ rtmv2.RtmDeleteNextHop	is	NextHopInfo _In_opt_	its page: [in], one RTM_NEXTHOP_I
 msacm.acmDriverAddA	is	phadid _Out_	its page: "Pointer to the buffer that receives a handle"
 adshlp.ADsGetLastError	one	lpError	its page: [out], "the location that receives the error code"
 adshlp.ADsEncodeBinaryData	is	pbSrcData _In_reads_bytes_(dwSrcLen)	its page: [in], the "BLOB to be converted", and dwSrcLen its size in bytes
-adshlp.ADsEncodeBinaryData	text	ppszDestData	its page: "Pointer to a null-terminated Unicode string", freed by FreeADsMem
 resapi.ResUtilStartResourceService	is	pszServiceName _In_z_	its page: a null-terminated string containing the name
 resapi.ResUtilStartResourceService	is	phServiceHandle _Out_	its page: a pointer to a handle, which it answers
 wincrypt.CryptRegisterOIDInfo	left	its CRYPT_OID_INFO holds the addresses of two texts, and a program has none to give	wincrypt.h's own record; it is declared by hand for `oids`, which reads what Windows made

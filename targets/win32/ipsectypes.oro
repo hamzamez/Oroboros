@@ -12,6 +12,10 @@ module windows/ipsectypes {
     repr IPSEC_AGGREGATE_SA_STATISTICS0 c(activeSas, pendingSaNegotiations, totalSasAdded, totalSasDeleted, successfulRekeys, activeTunnels, offloadedSas)
     pub set IPSEC_AH_DROP_PACKET_STATISTICS0 = record { invalidSpisOnInbound ∈ basetsd.UINT32, authenticationFailuresOnInbound ∈ basetsd.UINT32, replayCheckFailuresOnInbound ∈ basetsd.UINT32, saNotInitializedOnInbound ∈ basetsd.UINT32 }
     repr IPSEC_AH_DROP_PACKET_STATISTICS0 c(invalidSpisOnInbound, authenticationFailuresOnInbound, replayCheckFailuresOnInbound, saNotInitializedOnInbound)
+    pub set IPSEC_DOSP_STATE0 = record { publicHostV6Addr ∈ Array(0..255), internalHostV6Addr ∈ Array(0..255), totalInboundIPv6IPsecAuthPackets ∈ basetsd.UINT64, totalOutboundIPv6IPsecAuthPackets ∈ basetsd.UINT64, durationSecs ∈ basetsd.UINT32 }
+    repr IPSEC_DOSP_STATE0 c(publicHostV6Addr[16], internalHostV6Addr[16], totalInboundIPv6IPsecAuthPackets, totalOutboundIPv6IPsecAuthPackets, durationSecs)
+    fn IPSEC_DOSP_STATE0_at(p ∈ ptr) (e ∈ IPSEC_DOSP_STATE0) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn IPSEC_DOSP_STATE0_read(p ∈ ptr) (IPSEC_DOSP_STATE0) { IPSEC_DOSP_STATE0_at(p) }
     pub set IPSEC_DOSP_STATE_ENUM_TEMPLATE0 = record { publicV6AddrMask ∈ fwptypes.FWP_V6_ADDR_AND_MASK, internalV6AddrMask ∈ fwptypes.FWP_V6_ADDR_AND_MASK }
     repr IPSEC_DOSP_STATE_ENUM_TEMPLATE0 c(publicV6AddrMask, internalV6AddrMask)
     pub set IPSEC_DOSP_STATISTICS0 = record { totalStateEntriesCreated ∈ basetsd.UINT64, currentStateEntries ∈ basetsd.UINT64, totalInboundAllowedIPv6IPsecUnauthPkts ∈ basetsd.UINT64, totalInboundRatelimitDiscardedIPv6IPsecUnauthPkts ∈ basetsd.UINT64, totalInboundPerIPRatelimitDiscardedIPv6IPsecUnauthPkts ∈ basetsd.UINT64, totalInboundOtherDiscardedIPv6IPsecUnauthPkts ∈ basetsd.UINT64, totalInboundAllowedIPv6IPsecAuthPkts ∈ basetsd.UINT64, totalInboundRatelimitDiscardedIPv6IPsecAuthPkts ∈ basetsd.UINT64, totalInboundOtherDiscardedIPv6IPsecAuthPkts ∈ basetsd.UINT64, totalInboundAllowedICMPv6Pkts ∈ basetsd.UINT64, totalInboundRatelimitDiscardedICMPv6Pkts ∈ basetsd.UINT64, totalInboundAllowedIPv6FilterExemptPkts ∈ basetsd.UINT64, totalInboundRatelimitDiscardedIPv6FilterExemptPkts ∈ basetsd.UINT64, totalInboundDiscardedIPv6FilterBlockPkts ∈ basetsd.UINT64, totalInboundAllowedDefBlockExemptPkts ∈ basetsd.UINT64, totalInboundRatelimitDiscardedDefBlockExemptPkts ∈ basetsd.UINT64, totalInboundDiscardedDefBlockPkts ∈ basetsd.UINT64, currentInboundIPv6IPsecUnauthPerIPRateLimitQueues ∈ basetsd.UINT64 }
@@ -20,15 +24,56 @@ module windows/ipsectypes {
     repr IPSEC_ESP_DROP_PACKET_STATISTICS0 c(invalidSpisOnInbound, decryptionFailuresOnInbound, authenticationFailuresOnInbound, replayCheckFailuresOnInbound, saNotInitializedOnInbound)
     pub set IPSEC_KEY_MANAGER0 = record { keyManagerKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0, flags ∈ basetsd.UINT32, keyDictationTimeoutHint ∈ basetsd.UINT8 }
     repr IPSEC_KEY_MANAGER0 c(keyManagerKey, displayData, flags, keyDictationTimeoutHint)
+    pub set IPSEC_KEY_MANAGER0_told = record { keyManagerKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0_told, flags ∈ basetsd.UINT32, keyDictationTimeoutHint ∈ basetsd.UINT8 }
+    pub set IPSEC_KEY_MANAGER0_raw = record { keyManagerKey ∈ guiddef.GUID, displayData ∈ fwptypes.FWPM_DISPLAY_DATA0_raw, flags ∈ basetsd.UINT32, keyDictationTimeoutHint ∈ basetsd.UINT8 }
+    repr IPSEC_KEY_MANAGER0_raw c(keyManagerKey, displayData, flags, keyDictationTimeoutHint)
+    fn IPSEC_KEY_MANAGER0_at(p ∈ ptr) (e ∈ IPSEC_KEY_MANAGER0_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn IPSEC_KEY_MANAGER0_read(p ∈ ptr) (IPSEC_KEY_MANAGER0_told) { e = IPSEC_KEY_MANAGER0_at(p); IPSEC_KEY_MANAGER0_tell(e) }
+    pub fn IPSEC_KEY_MANAGER0_tell(e ∈ IPSEC_KEY_MANAGER0_raw) (IPSEC_KEY_MANAGER0_told) { record { keyManagerKey : e.keyManagerKey, displayData : fwptypes.FWPM_DISPLAY_DATA0_tell(e.displayData), flags : e.flags, keyDictationTimeoutHint : e.keyDictationTimeoutHint } }
     pub set IPSEC_PFS_GROUP = -2^31..2^31-1
     pub set IPSEC_SA_BUNDLE0 = record { flags ∈ basetsd.UINT32, lifetime ∈ IPSEC_SA_LIFETIME0, idleTimeoutSeconds ∈ basetsd.UINT32, ndAllowClearTimeoutSeconds ∈ basetsd.UINT32, ipsecId ∈ basetsd.ULONG_PTR, napContext ∈ basetsd.UINT32, qmSaId ∈ basetsd.UINT32, numSAs ∈ basetsd.UINT32, saList ∈ basetsd.ULONG_PTR, keyModuleState ∈ basetsd.ULONG_PTR, ipVersion ∈ fwptypes.FWP_IP_VERSION, peerV4PrivateAddress ∈ basetsd.UINT32, mmSaId ∈ basetsd.UINT64, pfsGroup ∈ IPSEC_PFS_GROUP }
     repr IPSEC_SA_BUNDLE0 c(flags, lifetime, idleTimeoutSeconds, ndAllowClearTimeoutSeconds, ipsecId, napContext, qmSaId, numSAs, saList, keyModuleState, ipVersion, peerV4PrivateAddress, mmSaId, pfsGroup)
+    // IPSEC_SA_BUNDLE0_told has not ipsecId, saList, keyModuleState: an address, and nobody said of what
+    pub set IPSEC_SA_BUNDLE0_told = record { flags ∈ basetsd.UINT32, lifetime ∈ IPSEC_SA_LIFETIME0, idleTimeoutSeconds ∈ basetsd.UINT32, ndAllowClearTimeoutSeconds ∈ basetsd.UINT32, napContext ∈ basetsd.UINT32, qmSaId ∈ basetsd.UINT32, numSAs ∈ basetsd.UINT32, ipVersion ∈ fwptypes.FWP_IP_VERSION, peerV4PrivateAddress ∈ basetsd.UINT32, mmSaId ∈ basetsd.UINT64, pfsGroup ∈ IPSEC_PFS_GROUP }
+    pub set IPSEC_SA_BUNDLE0_raw = record { flags ∈ basetsd.UINT32, lifetime ∈ IPSEC_SA_LIFETIME0, idleTimeoutSeconds ∈ basetsd.UINT32, ndAllowClearTimeoutSeconds ∈ basetsd.UINT32, ipsecId ∈ basetsd.ULONG_PTR, napContext ∈ basetsd.UINT32, qmSaId ∈ basetsd.UINT32, numSAs ∈ basetsd.UINT32, saList ∈ basetsd.ULONG_PTR, keyModuleState ∈ basetsd.ULONG_PTR, ipVersion ∈ fwptypes.FWP_IP_VERSION, peerV4PrivateAddress ∈ basetsd.UINT32, mmSaId ∈ basetsd.UINT64, pfsGroup ∈ IPSEC_PFS_GROUP }
+    repr IPSEC_SA_BUNDLE0_raw c(flags, lifetime, idleTimeoutSeconds, ndAllowClearTimeoutSeconds, ipsecId, napContext, qmSaId, numSAs, saList, keyModuleState, ipVersion, peerV4PrivateAddress, mmSaId, pfsGroup)
+    fn IPSEC_SA_BUNDLE0_at(p ∈ ptr) (e ∈ IPSEC_SA_BUNDLE0_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn IPSEC_SA_BUNDLE0_read(p ∈ ptr) (IPSEC_SA_BUNDLE0_told) { e = IPSEC_SA_BUNDLE0_at(p); IPSEC_SA_BUNDLE0_tell(e) }
+    pub fn IPSEC_SA_BUNDLE0_tell(e ∈ IPSEC_SA_BUNDLE0_raw) (IPSEC_SA_BUNDLE0_told) { record { flags : e.flags, lifetime : e.lifetime, idleTimeoutSeconds : e.idleTimeoutSeconds, ndAllowClearTimeoutSeconds : e.ndAllowClearTimeoutSeconds, napContext : e.napContext, qmSaId : e.qmSaId, numSAs : e.numSAs, ipVersion : e.ipVersion, peerV4PrivateAddress : e.peerV4PrivateAddress, mmSaId : e.mmSaId, pfsGroup : e.pfsGroup } }
     pub set IPSEC_SA_BUNDLE1 = record { flags ∈ basetsd.UINT32, lifetime ∈ IPSEC_SA_LIFETIME0, idleTimeoutSeconds ∈ basetsd.UINT32, ndAllowClearTimeoutSeconds ∈ basetsd.UINT32, ipsecId ∈ basetsd.ULONG_PTR, napContext ∈ basetsd.UINT32, qmSaId ∈ basetsd.UINT32, numSAs ∈ basetsd.UINT32, saList ∈ basetsd.ULONG_PTR, keyModuleState ∈ basetsd.ULONG_PTR, ipVersion ∈ fwptypes.FWP_IP_VERSION, peerV4PrivateAddress ∈ basetsd.UINT32, mmSaId ∈ basetsd.UINT64, pfsGroup ∈ IPSEC_PFS_GROUP, saLookupContext ∈ guiddef.GUID, qmFilterId ∈ basetsd.UINT64 }
     repr IPSEC_SA_BUNDLE1 c(flags, lifetime, idleTimeoutSeconds, ndAllowClearTimeoutSeconds, ipsecId, napContext, qmSaId, numSAs, saList, keyModuleState, ipVersion, peerV4PrivateAddress, mmSaId, pfsGroup, saLookupContext, qmFilterId)
+    // IPSEC_SA_BUNDLE1_told has not ipsecId, saList, keyModuleState: an address, and nobody said of what
+    pub set IPSEC_SA_BUNDLE1_told = record { flags ∈ basetsd.UINT32, lifetime ∈ IPSEC_SA_LIFETIME0, idleTimeoutSeconds ∈ basetsd.UINT32, ndAllowClearTimeoutSeconds ∈ basetsd.UINT32, napContext ∈ basetsd.UINT32, qmSaId ∈ basetsd.UINT32, numSAs ∈ basetsd.UINT32, ipVersion ∈ fwptypes.FWP_IP_VERSION, peerV4PrivateAddress ∈ basetsd.UINT32, mmSaId ∈ basetsd.UINT64, pfsGroup ∈ IPSEC_PFS_GROUP, saLookupContext ∈ guiddef.GUID, qmFilterId ∈ basetsd.UINT64 }
+    pub set IPSEC_SA_BUNDLE1_raw = record { flags ∈ basetsd.UINT32, lifetime ∈ IPSEC_SA_LIFETIME0, idleTimeoutSeconds ∈ basetsd.UINT32, ndAllowClearTimeoutSeconds ∈ basetsd.UINT32, ipsecId ∈ basetsd.ULONG_PTR, napContext ∈ basetsd.UINT32, qmSaId ∈ basetsd.UINT32, numSAs ∈ basetsd.UINT32, saList ∈ basetsd.ULONG_PTR, keyModuleState ∈ basetsd.ULONG_PTR, ipVersion ∈ fwptypes.FWP_IP_VERSION, peerV4PrivateAddress ∈ basetsd.UINT32, mmSaId ∈ basetsd.UINT64, pfsGroup ∈ IPSEC_PFS_GROUP, saLookupContext ∈ guiddef.GUID, qmFilterId ∈ basetsd.UINT64 }
+    repr IPSEC_SA_BUNDLE1_raw c(flags, lifetime, idleTimeoutSeconds, ndAllowClearTimeoutSeconds, ipsecId, napContext, qmSaId, numSAs, saList, keyModuleState, ipVersion, peerV4PrivateAddress, mmSaId, pfsGroup, saLookupContext, qmFilterId)
+    fn IPSEC_SA_BUNDLE1_at(p ∈ ptr) (e ∈ IPSEC_SA_BUNDLE1_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn IPSEC_SA_BUNDLE1_read(p ∈ ptr) (IPSEC_SA_BUNDLE1_told) { e = IPSEC_SA_BUNDLE1_at(p); IPSEC_SA_BUNDLE1_tell(e) }
+    pub fn IPSEC_SA_BUNDLE1_tell(e ∈ IPSEC_SA_BUNDLE1_raw) (IPSEC_SA_BUNDLE1_told) { record { flags : e.flags, lifetime : e.lifetime, idleTimeoutSeconds : e.idleTimeoutSeconds, ndAllowClearTimeoutSeconds : e.ndAllowClearTimeoutSeconds, napContext : e.napContext, qmSaId : e.qmSaId, numSAs : e.numSAs, ipVersion : e.ipVersion, peerV4PrivateAddress : e.peerV4PrivateAddress, mmSaId : e.mmSaId, pfsGroup : e.pfsGroup, saLookupContext : e.saLookupContext, qmFilterId : e.qmFilterId } }
+    // IPSEC_SA_CONTEXT0_told has not inboundSa, outboundSa: an address, and nobody said of what
+    pub set IPSEC_SA_CONTEXT0_told = record { saContextId ∈ basetsd.UINT64 }
+    pub set IPSEC_SA_CONTEXT0_raw = record { saContextId ∈ basetsd.UINT64, inboundSa ∈ basetsd.ULONG_PTR, outboundSa ∈ basetsd.ULONG_PTR }
+    repr IPSEC_SA_CONTEXT0_raw c(saContextId, inboundSa, outboundSa)
+    fn IPSEC_SA_CONTEXT0_at(p ∈ ptr) (e ∈ IPSEC_SA_CONTEXT0_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn IPSEC_SA_CONTEXT0_read(p ∈ ptr) (IPSEC_SA_CONTEXT0_told) { e = IPSEC_SA_CONTEXT0_at(p); IPSEC_SA_CONTEXT0_tell(e) }
+    pub fn IPSEC_SA_CONTEXT0_tell(e ∈ IPSEC_SA_CONTEXT0_raw) (IPSEC_SA_CONTEXT0_told) { record { saContextId : e.saContextId } }
     pub set IPSEC_SA_CONTEXT1 = record { saContextId ∈ basetsd.UINT64, inboundSa ∈ basetsd.ULONG_PTR, outboundSa ∈ basetsd.ULONG_PTR }
     repr IPSEC_SA_CONTEXT1 c(saContextId, inboundSa, outboundSa)
+    // IPSEC_SA_CONTEXT1_told has not inboundSa, outboundSa: an address, and nobody said of what
+    pub set IPSEC_SA_CONTEXT1_told = record { saContextId ∈ basetsd.UINT64 }
+    pub set IPSEC_SA_CONTEXT1_raw = record { saContextId ∈ basetsd.UINT64, inboundSa ∈ basetsd.ULONG_PTR, outboundSa ∈ basetsd.ULONG_PTR }
+    repr IPSEC_SA_CONTEXT1_raw c(saContextId, inboundSa, outboundSa)
+    fn IPSEC_SA_CONTEXT1_at(p ∈ ptr) (e ∈ IPSEC_SA_CONTEXT1_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn IPSEC_SA_CONTEXT1_read(p ∈ ptr) (IPSEC_SA_CONTEXT1_told) { e = IPSEC_SA_CONTEXT1_at(p); IPSEC_SA_CONTEXT1_tell(e) }
+    pub fn IPSEC_SA_CONTEXT1_tell(e ∈ IPSEC_SA_CONTEXT1_raw) (IPSEC_SA_CONTEXT1_told) { record { saContextId : e.saContextId } }
     pub set IPSEC_SA_CONTEXT_SUBSCRIPTION0 = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
     repr IPSEC_SA_CONTEXT_SUBSCRIPTION0 c(enumTemplate, flags, sessionKey)
+    // IPSEC_SA_CONTEXT_SUBSCRIPTION0_told has not enumTemplate: an address, and nobody said of what
+    pub set IPSEC_SA_CONTEXT_SUBSCRIPTION0_told = record { flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    pub set IPSEC_SA_CONTEXT_SUBSCRIPTION0_raw = record { enumTemplate ∈ basetsd.ULONG_PTR, flags ∈ basetsd.UINT32, sessionKey ∈ guiddef.GUID }
+    repr IPSEC_SA_CONTEXT_SUBSCRIPTION0_raw c(enumTemplate, flags, sessionKey)
+    fn IPSEC_SA_CONTEXT_SUBSCRIPTION0_at(p ∈ ptr) (e ∈ IPSEC_SA_CONTEXT_SUBSCRIPTION0_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn IPSEC_SA_CONTEXT_SUBSCRIPTION0_read(p ∈ ptr) (IPSEC_SA_CONTEXT_SUBSCRIPTION0_told) { e = IPSEC_SA_CONTEXT_SUBSCRIPTION0_at(p); IPSEC_SA_CONTEXT_SUBSCRIPTION0_tell(e) }
+    pub fn IPSEC_SA_CONTEXT_SUBSCRIPTION0_tell(e ∈ IPSEC_SA_CONTEXT_SUBSCRIPTION0_raw) (IPSEC_SA_CONTEXT_SUBSCRIPTION0_told) { record { flags : e.flags, sessionKey : e.sessionKey } }
     pub set IPSEC_SA_ENUM_TEMPLATE0 = record { saDirection ∈ fwptypes.FWP_DIRECTION }
     repr IPSEC_SA_ENUM_TEMPLATE0 c(saDirection)
     pub set IPSEC_SA_LIFETIME0 = record { lifetimeSeconds ∈ basetsd.UINT32, lifetimeKilobytes ∈ basetsd.UINT32, lifetimePackets ∈ basetsd.UINT32 }

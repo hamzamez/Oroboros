@@ -4,6 +4,7 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/icm {
     use windows/basetsd
+    use windows/held
     use windows/minwindef
     use windows/windef
     use windows/wingdi
@@ -106,7 +107,8 @@ module windows/icm {
     pub fn ColorProfileAddDisplayAssociation(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, profileName ∈ Array(0..255), targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32, setAsDefault ∈ minwindef.BOOL, associateAsAdvancedColor ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(profileName) >= 2 && len(profileName) % 2 == 0 && profileName[len(profileName)-1] == 0 && profileName[len(profileName)-2] == 0 ensure profileName' == profileName { host expr call ColorProfileAddDisplayAssociation stdcall lib "mscms" }
     pub fn ColorProfileRemoveDisplayAssociation(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, profileName ∈ Array(0..255), targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32, dissociateAdvancedColor ∈ minwindef.BOOL) (r ∈ winnt.HRESULT) where len(profileName) >= 2 && len(profileName) % 2 == 0 && profileName[len(profileName)-1] == 0 && profileName[len(profileName)-2] == 0 ensure profileName' == profileName { host expr call ColorProfileRemoveDisplayAssociation stdcall lib "mscms" }
     pub fn ColorProfileSetDisplayDefaultAssociation(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, profileName ∈ Array(0..255), profileType ∈ COLORPROFILETYPE, profileSubType ∈ COLORPROFILESUBTYPE, targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32) (r ∈ winnt.HRESULT) where len(profileName) >= 2 && len(profileName) % 2 == 0 && profileName[len(profileName)-1] == 0 && profileName[len(profileName)-2] == 0 ensure profileName' == profileName { host expr call ColorProfileSetDisplayDefaultAssociation stdcall lib "mscms" }
-    pub fn ColorProfileGetDisplayDefault(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32, profileType ∈ COLORPROFILETYPE, profileSubType ∈ COLORPROFILESUBTYPE) (profileName ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call ColorProfileGetDisplayDefault(scope, targetAdapterID, sourceID, profileType, profileSubType, &profileName) stdcall lib "mscms" }
+    fn ColorProfileGetDisplayDefault_made(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32, profileType ∈ COLORPROFILETYPE, profileSubType ∈ COLORPROFILESUBTYPE) (profileName ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call ColorProfileGetDisplayDefault(scope, targetAdapterID, sourceID, profileType, profileSubType, &profileName) stdcall lib "mscms" }
+    pub fn ColorProfileGetDisplayDefault(scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32, profileType ∈ COLORPROFILETYPE, profileSubType ∈ COLORPROFILESUBTYPE) (profileName ∈ Option(String), r ∈ winnt.HRESULT) { (profileName, r) = ColorProfileGetDisplayDefault_made(scope, targetAdapterID, sourceID, profileType, profileSubType); (held.once(profileName, r >= 0, false, held.wide, fn(p) { ignore(held.LocalFree(p)) }), r) }
     pub fn ColorProfileGetDisplayUserScope(targetAdapterID ∈ winnt.LUID, sourceID ∈ basetsd.UINT32) (scope ∈ WCS_PROFILE_MANAGEMENT_SCOPE, r ∈ winnt.HRESULT) { host expr call ColorProfileGetDisplayUserScope(targetAdapterID, sourceID, &scope) stdcall lib "mscms" }
     pub MAX_COLOR_CHANNELS = 8
     pub INTENT_PERCEPTUAL = 0

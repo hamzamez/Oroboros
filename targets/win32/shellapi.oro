@@ -73,11 +73,13 @@ module windows/shellapi {
 module windows/shellapi {
     use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/windef
     use windows/winnt
     pub set APPBARDATA = record { hWnd ∈ Option(windef.HWND), uCallbackMessage ∈ minwindef.UINT, uEdge ∈ minwindef.UINT, rc ∈ windef.RECT, lParam ∈ minwindef.LPARAM }
     repr APPBARDATA c(cbSize ∈ minwindef.DWORD = size, hWnd, uCallbackMessage, uEdge, rc, lParam) pack(ILP32 : 1)
+    fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set HDROP = host "HDROP__*"
     pub set NOTIFYICONDATAA = record { hWnd ∈ Option(windef.HWND), uID ∈ minwindef.UINT, uFlags ∈ minwindef.UINT, uCallbackMessage ∈ minwindef.UINT, hIcon ∈ Option(windef.HICON), szTip ∈ Array(0..255), dwState ∈ minwindef.DWORD, dwStateMask ∈ minwindef.DWORD, szInfo ∈ Array(0..255), uTimeout ∈ minwindef.UINT, szInfoTitle ∈ Array(0..255), dwInfoFlags ∈ minwindef.DWORD, guidItem ∈ guiddef.GUID, hBalloonIcon ∈ Option(windef.HICON) }
     repr NOTIFYICONDATAA c(cbSize ∈ minwindef.DWORD = size, hWnd, uID, uFlags, uCallbackMessage, hIcon, szTip[128], dwState, dwStateMask, szInfo[256], uTimeout, szInfoTitle[64], dwInfoFlags, guidItem, hBalloonIcon) pack(ILP32 : 1)
@@ -110,7 +112,8 @@ module windows/shellapi {
     pub fn DoEnvironmentSubstA(pszSrc ∈ Array(0..255) inout) (r ∈ minwindef.DWORD) where len(pszSrc) >= 1 && pszSrc[len(pszSrc)-1] == 0 && len(pszSrc) <= 2^32-1 { host expr call DoEnvironmentSubstA(pszSrc, len(pszSrc)) stdcall lib "shell32" }
     pub fn ExtractIconExA(lpszFile ∈ String, nIconIndex ∈ minwindef.INT, phiconLarge ∈ Option(ptr), phiconSmall ∈ Option(ptr), nIcons ∈ minwindef.UINT) (r ∈ minwindef.UINT) where nulfree(lpszFile) ensure lpszFile' ↦ _ { host expr call ExtractIconExA stdcall lib "shell32" }
     pub fn SHFreeNameMappings(hNameMappings ∈ Option(winnt.HANDLE)) () { host stmt call SHFreeNameMappings stdcall lib "shell32" }
-    pub fn SHEvaluateSystemCommandTemplate(pszCmdTemplate ∈ Array(0..255), ppszCommandLine ∈ Option(ptr), ppszParameters ∈ Option(ptr)) (ppszApplication ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) where len(pszCmdTemplate) >= 2 && len(pszCmdTemplate) % 2 == 0 && pszCmdTemplate[len(pszCmdTemplate)-1] == 0 && pszCmdTemplate[len(pszCmdTemplate)-2] == 0 ensure pszCmdTemplate' == pszCmdTemplate { host expr call SHEvaluateSystemCommandTemplate(pszCmdTemplate, &ppszApplication, ppszCommandLine, ppszParameters) stdcall lib "shell32" }
+    fn SHEvaluateSystemCommandTemplate_made(pszCmdTemplate ∈ Array(0..255)) (ppszApplication ∈ basetsd.ULONG_PTR, ppszCommandLine ∈ basetsd.ULONG_PTR, ppszParameters ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) where len(pszCmdTemplate) >= 2 && len(pszCmdTemplate) % 2 == 0 && pszCmdTemplate[len(pszCmdTemplate)-1] == 0 && pszCmdTemplate[len(pszCmdTemplate)-2] == 0 ensure pszCmdTemplate' == pszCmdTemplate { host expr call SHEvaluateSystemCommandTemplate(pszCmdTemplate, &ppszApplication, &ppszCommandLine, &ppszParameters) stdcall lib "shell32" }
+    pub fn SHEvaluateSystemCommandTemplate(pszCmdTemplate ∈ Array(0..255)) (ppszApplication ∈ Option(String), ppszCommandLine ∈ Option(String), ppszParameters ∈ Option(String), r ∈ winnt.HRESULT) where len(pszCmdTemplate) >= 2 && len(pszCmdTemplate) % 2 == 0 && pszCmdTemplate[len(pszCmdTemplate)-1] == 0 && pszCmdTemplate[len(pszCmdTemplate)-2] == 0 { (ppszApplication, ppszCommandLine, ppszParameters, r) = SHEvaluateSystemCommandTemplate_made(pszCmdTemplate); (held.once(ppszApplication, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), held.once(ppszCommandLine, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), held.once(ppszParameters, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn SHQueryRecycleBinA(pszRootPath ∈ String, pSHQueryRBInfo ∈ SHQUERYRBINFO inout) (r ∈ winnt.HRESULT) where nulfree(pszRootPath) ensure pszRootPath' ↦ _ { host expr call SHQueryRecycleBinA(pszRootPath, &pSHQueryRBInfo) stdcall lib "shell32" }
     pub fn SHQueryRecycleBinA_null(pSHQueryRBInfo ∈ SHQUERYRBINFO inout) (r ∈ winnt.HRESULT) { host expr call SHQueryRecycleBinA(NULL, &pSHQueryRBInfo) stdcall lib "shell32" }
     pub fn SHEmptyRecycleBinA(hwnd ∈ Option(windef.HWND), pszRootPath ∈ String, dwFlags ∈ minwindef.DWORD) (r ∈ winnt.HRESULT) where nulfree(pszRootPath) ensure pszRootPath' ↦ _ { host expr call SHEmptyRecycleBinA stdcall lib "shell32" }

@@ -30,6 +30,11 @@ module windows/consoleapi {
     pub fn ResizePseudoConsole(hPC ∈ wincontypes.HPCON, size_ ∈ wincontypes.COORD) (r ∈ winnt.HRESULT) { host expr call ResizePseudoConsole stdcall lib "kernel32" }
     pub fn ClosePseudoConsole(hPC ∈ wincontypes.HPCON) () { host stmt call ClosePseudoConsole stdcall lib "kernel32" }
     pub fn ReleasePseudoConsole(hPC ∈ wincontypes.HPCON) (r ∈ winnt.HRESULT) { host expr call ReleasePseudoConsole stdcall lib "kernel32" }
+    pub fn ReadConsoleInputW(hConsoleInput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, nLength ∈ minwindef.DWORD) (lpNumberOfEventsRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where 20 * nLength <= len(lpBuffer) { host expr call ReadConsoleInputW(hConsoleInput, lpBuffer, nLength, &lpNumberOfEventsRead) stdcall lib "kernel32" }
+    pub fn PeekConsoleInputW(hConsoleInput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, nLength ∈ minwindef.DWORD) (lpNumberOfEventsRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where 20 * nLength <= len(lpBuffer) { host expr call PeekConsoleInputW(hConsoleInput, lpBuffer, nLength, &lpNumberOfEventsRead) stdcall lib "kernel32" }
+    pub fn ReadConsoleW(hConsoleInput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, nNumberOfCharsToRead ∈ minwindef.DWORD, pInputControl ∈ Option(ptr)) (lpNumberOfCharsRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nNumberOfCharsToRead * 2 <= len(lpBuffer) { host expr call ReadConsoleW(hConsoleInput, lpBuffer, nNumberOfCharsToRead, &lpNumberOfCharsRead, pInputControl) stdcall lib "kernel32" }
+    pub fn ReadConsoleW_pInputControl(hConsoleInput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255) inout, nNumberOfCharsToRead ∈ minwindef.DWORD, pInputControl ∈ CONSOLE_READCONSOLE_CONTROL) (lpNumberOfCharsRead ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nNumberOfCharsToRead * 2 <= len(lpBuffer) { host expr call ReadConsoleW(hConsoleInput, lpBuffer, nNumberOfCharsToRead, &lpNumberOfCharsRead, &pInputControl) stdcall lib "kernel32" }
+    pub fn WriteConsoleW(hConsoleOutput ∈ winnt.HANDLE, lpBuffer ∈ Array(0..255), nNumberOfCharsToWrite ∈ minwindef.DWORD) (lpNumberOfCharsWritten ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where nNumberOfCharsToWrite * 2 <= len(lpBuffer) ensure lpBuffer' == lpBuffer && lpBuffer' ↦ _ { host expr call WriteConsoleW(hConsoleOutput, lpBuffer, nNumberOfCharsToWrite, &lpNumberOfCharsWritten, NULL) stdcall lib "kernel32" }
     pub ATTACH_PARENT_PROCESS = 4294967295
     pub ENABLE_PROCESSED_INPUT = 1
     pub ENABLE_LINE_INPUT = 2
@@ -59,4 +64,3 @@ module windows/consoleapi {
     pub ALLOC_CONSOLE_RESULT_NEW_CONSOLE = 1
     pub ALLOC_CONSOLE_RESULT_EXISTING_CONSOLE = 2
 }
-// left out, the UTF-16 form of a function whose other form, A, is declared: a program's text is UTF-8, which is what A takes in it (ADR 0091): PeekConsoleInputW, ReadConsoleInputW, ReadConsoleW, WriteConsoleW

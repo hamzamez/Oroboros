@@ -3,6 +3,7 @@
 module windows/powrprof {
     use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/winnt
     use windows/winreg
@@ -149,6 +150,8 @@ module windows/powrprof {
     pub fn PowerWriteSettingAttributes(SubGroupGuid ∈ Option(ptr), PowerSettingGuid ∈ Option(ptr), Attributes ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call PowerWriteSettingAttributes stdcall lib "powrprof" }
     pub fn PowerWriteSettingAttributes_SubGroupGuid(SubGroupGuid ∈ guiddef.GUID, PowerSettingGuid ∈ Option(ptr), Attributes ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call PowerWriteSettingAttributes(&SubGroupGuid, PowerSettingGuid, Attributes) stdcall lib "powrprof" }
     pub fn PowerWriteSettingAttributes_PowerSettingGuid(SubGroupGuid ∈ Option(ptr), PowerSettingGuid ∈ guiddef.GUID, Attributes ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call PowerWriteSettingAttributes(SubGroupGuid, &PowerSettingGuid, Attributes) stdcall lib "powrprof" }
+    fn PowerDuplicateScheme_made(RootPowerKey ∈ Option(minwindef.HKEY), SourceSchemeGuid ∈ guiddef.GUID) (DestinationSchemeGuid ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call PowerDuplicateScheme(RootPowerKey, &SourceSchemeGuid, &DestinationSchemeGuid) stdcall lib "powrprof" }
+    pub fn PowerDuplicateScheme(RootPowerKey ∈ Option(minwindef.HKEY), SourceSchemeGuid ∈ guiddef.GUID) (DestinationSchemeGuid ∈ Option(guiddef.GUID), r ∈ minwindef.DWORD) { (DestinationSchemeGuid, r) = PowerDuplicateScheme_made(RootPowerKey, SourceSchemeGuid); (held.once(DestinationSchemeGuid, r == 0, false, fn(p) { held.one(p, guiddef.GUID_read) }, fn(p) { ignore(held.LocalFree(p)) }), r) }
     pub fn PowerDeleteScheme(RootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call PowerDeleteScheme(RootPowerKey, &SchemeGuid) stdcall lib "powrprof" }
     pub fn PowerRemovePowerSetting(PowerSettingSubKeyGuid ∈ guiddef.GUID, PowerSettingGuid ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call PowerRemovePowerSetting(&PowerSettingSubKeyGuid, &PowerSettingGuid) stdcall lib "powrprof" }
     pub fn PowerCreateSetting(RootSystemPowerKey ∈ Option(minwindef.HKEY), SubGroupOfPowerSettingsGuid ∈ guiddef.GUID, PowerSettingGuid ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call PowerCreateSetting(RootSystemPowerKey, &SubGroupOfPowerSettingsGuid, &PowerSettingGuid) stdcall lib "powrprof" }
@@ -229,4 +232,4 @@ module windows/powrprof {
     pub ACCESS_ACTIVE_OVERLAY_SCHEME = 27
 }
 // left out, THERMAL_EVENT: it holds an address, and a program has none to give: PowerReportThermalEvent
-// left out, an address answered through a pointer: EnumPwrSchemes, PowerDuplicateScheme, PowerImportPowerScheme
+// left out, an address answered through a pointer: EnumPwrSchemes, PowerImportPowerScheme

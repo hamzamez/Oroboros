@@ -1,15 +1,21 @@
 // devquery.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/devquery.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/devquery {
+    use windows/basetsd
     use windows/devpropdef
     use windows/devquerydef
+    use windows/held
     use windows/minwindef
+    use windows/winnt
+    fn DevFreeObjects_block(a1 ∈ minwindef.ULONG, a2 ∈ ptr) () { host stmt call DevFreeObjects stdcall lib "api-ms-win-devices-query-l1-1-0" }
     pub set HDEVQUERY = host "HDEVQUERY__*"
     pub fn DevCloseObjectQuery(hDevQuery ∈ HDEVQUERY) () { host stmt call DevCloseObjectQuery stdcall lib "api-ms-win-devices-query-l1-1-0" }
+    fn DevGetObjects_made(ObjectType ∈ devquerydef.DEV_OBJECT_TYPE, QueryFlags ∈ minwindef.ULONG, cRequestedProperties ∈ minwindef.ULONG, pRequestedProperties ∈ Option(ptr), cFilterExpressionCount ∈ minwindef.ULONG, pFilter ∈ Option(ptr)) (pcObjectCount ∈ minwindef.ULONG, ppObjects ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) where cRequestedProperties == 0 && cFilterExpressionCount == 0 { host expr call DevGetObjects(ObjectType, QueryFlags, cRequestedProperties, pRequestedProperties, cFilterExpressionCount, pFilter, &pcObjectCount, &ppObjects) stdcall lib "api-ms-win-devices-query-l1-1-0" }
+    pub fn DevGetObjects(ObjectType ∈ devquerydef.DEV_OBJECT_TYPE, QueryFlags ∈ minwindef.ULONG, cRequestedProperties ∈ minwindef.ULONG, pRequestedProperties ∈ Option(ptr), cFilterExpressionCount ∈ minwindef.ULONG, pFilter ∈ Option(ptr), z, step) where cRequestedProperties == 0 && cFilterExpressionCount == 0 { (pcObjectCount, ppObjects, r) = DevGetObjects_made(ObjectType, QueryFlags, cRequestedProperties, pRequestedProperties, cFilterExpressionCount, pFilter); (pcObjectCount, held.rows(ppObjects, r >= 0, false, pcObjectCount, 4 * basetsd.POINTER_BYTES, devquerydef.DEV_OBJECT_read, fn(p) { DevFreeObjects_block(pcObjectCount, p) }, z, step), r) }
 }
 // left out, DEVPROPCOMPKEY: it holds an address, and a program has none to give: DevGetObjectProperties, DevGetObjectPropertiesEx
 // left out, DEVPROPERTY: it holds an address, and a program has none to give: DevFreeObjectProperties
 // left out, DEV_OBJECT: it holds an address, and a program has none to give: DevFreeObjects
-// left out, an address answered through a pointer: DevGetObjects, DevGetObjectsEx
+// left out, an address answered through a pointer: DevGetObjectsEx
 // left out, it answers an address: DevFindProperty
 // left out, it is given a function, and SAL does not say until when the host calls it: DevCreateObjectQuery, DevCreateObjectQueryEx, DevCreateObjectQueryFromId, DevCreateObjectQueryFromIdEx, DevCreateObjectQueryFromIds, DevCreateObjectQueryFromIdsEx

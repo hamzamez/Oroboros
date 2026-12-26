@@ -1,13 +1,13 @@
 # What Win32's declarations are read off
 
-`targets/win32` declares 7,462 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
+`targets/win32` declares 7,649 functions of the Windows SDK's headers off this folder, beside the declarations a person wrote (2026-12-26). This folder is the evidence, a row a name, and what a person says beside it. COM is set aside: no interface, no method.
 
 | file | what it has |
 |---|---|
 | `HEADER.tsv` | a row a function (`fn`), a type it needs (`type`), a constant (`const`): its name, its facts, and for the first two its text as the header writes it, SAL and all, on one line |
 | `headers.txt` | the headers read, in units, each a C file given to clang, with its defines and what is included before |
 | `dlls.txt` | where several DLLs have a function, the one Microsoft's page names |
-| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, `prose_five.tsv` the fifth's, and `prose_six.tsv` the sixth's |
+| `prose.tsv`, `prose_*.tsv` | what SAL does not say and a person read on the function's page: the name, what is said, of what, why. The third stage's are `prose_more.tsv`, `prose_dirs.tsv` where the page alone says which way a pointer goes, `prose_four.tsv` the fourth's, `prose_five.tsv` the fifth's, `prose_six.tsv` the sixth's, and `prose_seven.tsv` the seventh's, who frees what a function answers; `prose_twins.tsv` has the UTF-16 forms that say more than the other |
 | `lends.tsv` | what a function keeps, once it has answered, of a table or a text it was given: a row a function, "What is lent" below |
 | `unlinked.tsv` | what a header declares and no import library has |
 | `exports.py` | asks this Windows' own DLLs, of 64 bits and of 32, for every name a declaration calls: an SDK's library may name a DLL that has not the function |
@@ -46,7 +46,7 @@ A declaration is a function of its row, of the types' rows and of `prose.tsv`, a
 | a union with no member of the whole size, or with members of which none may be an address | its bytes, `u[n]`; where a member may be an address, a record given is left out |
 | a struct | a record and its layout, `repr T c(…)`; its size is no label where a person says which field it is; a union is read as its member of the whole size, an integer first |
 | a handle answered | `Option(HANDLE)`, `niche NULL`, but where a page says `INVALID_HANDLE_VALUE`, `niche -1` |
-| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8); and `FW` too of gdi32's, whose `FA` reads the system's code page and not the program's |
+| `F` and `FA` and `FW` | `FA` (ADR 0091: a program's text is UTF-8); and `FW` too of gdi32's, whose `FA` reads the system's code page and not the program's, and where `prose_twins.tsv` says `apart` of it: its page says that `FA`'s text is in the console's code page or a language's, or that `FA` takes less |
 | a `#define` that is an integer constant, an enumerator | a constant, where a function of the header is drafted, and `winerror.h`'s; clang says which are and what each is, and one of two values on two triples is left out |
 
 What SAL does not say is not guessed: the function is left out, in a comment line below its module, with why.
@@ -61,6 +61,19 @@ declared. `host`, `fixed` and `left` leave a function out. `address F`, a record
 And since the fourth: `within P`, a text the host writes over with no size said: a person read that what it writes is no longer than what it was given. `text` of a text in UTF-16 is `Option(winnt.HostWide)`, read by `stringapiset.read`.
 
 And since the sixth: `zero F`, a record's field `F` says how many bytes follow the record, or where they lie, and none does, so the layout writes 0; and `where` of `F_p`, the form that is given record `p`, says it of a field of `p`.
+And since the seventh, **a block Windows made, which a named function gives back** ([winseven](../../results/winseven-2026-12-26.md)). `freed by P G`: what `P` is answered, or `-` the function's own answer, is an address of a block that `G` frees; `G(2, @, n)` where it takes more than the address, `null` after it where the function is given NULL there and makes the block, and `also E`, that the page has it freed where `E` too.
+`good E`, over `r`, that the call did what it was asked, where neither `_Success_` nor the answer's type says so (an HRESULT, an NTSTATUS and a BOOL do): what is there is read only then. `made P T [many N] [when Q V]`: there is a `T` there, or `N` of them, or bytes or a text, where the parameter `Q` is `V`; SAL often says it itself, `_When_(level == 1, …)`, and is read. Of a type: `list ROWS COUNT`, it begins with how many it holds;
+and of a field that is an address, `text F` or `text F LEN`, a text to its zero or of `LEN` bytes, `bytes F N`, and `one F`, one record.
+
+| what is there | the declaration |
+|---|---|
+| a text, one record, a count of bytes | `Option(String)`, `Option(T)`, `Option(Array(0..255))` in the address's place |
+| many records, many texts | a fold, `F(…, z, step)`, whose value is in the address's place, `step(acc, row)` for each |
+| a record that holds addresses | `T_told`: each address the text, the bytes or the record that is there, `'none` where it is NULL; a comment above it names what is not told |
+| by the level asked for | a function each, `NetUserEnum_1`, and `level` is no parameter |
+
+The declaration that calls Windows is `F_made`, private; the block is copied and freed once by `targets/win32/held.oro`, which a person wrote; and **a program never holds the address**. Where a page does not say who frees, or on which heap, the function stays out.
+
 **A record is as long as it is, and the host is told no more**: a field that is the record's own size is the layout's to write (`size`), and a number beside a record that says how long its memory is leaves the function out (`head`). `TestARecordIsAsLongAsTheHostIsTold` asks both of every declaration.
 
 Four questions the header does not answer, each of which let the host read past what it was given until it was asked: is a record the first field of another in the SDK (`head`); does an integer hold an address (`address`); does another argument, a flag or a field, say that there is more (`where`, `size`); does a function write what its header says it reads (`is`: `FindMimeFromData` puts a zero over the last byte and takes it back, and a table that is a constant is in memory nobody may write).
@@ -92,7 +105,7 @@ A rule is a judgement of a person about a family, and weaker than a sentence abo
 
 ## Writing
 
-A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_six.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
+A person writes above the line `// ---- drafted off …` in `targets/win32/HEADER.oro`, and what is declared there is drafted no more; or adds a row to `prose_seven.tsv`. A module that is no header's, `view` (another process's memory, `winbase`'s mappings seen as a table) and `waits` (a wait for two to four handles) and `held` (what a target's own terms read at an address of a block Windows made), has a file of its own, which no header is asked about. Then
 
 ```
 go run gauntlet/stdlib/wingen.go         # the declarations again, 1 s
@@ -107,13 +120,14 @@ In `gauntlet/stdlib/win32draft_test.go`, each refusing something planted first:
 - `TestWin32sDraftsAreTheirEvidences`: the files are the draft, byte for byte; each function's row is declared or left out; no claim is idle.
 - `TestWhatADraftDoesNotSay`: a rule that leaves a function out, or bounds it, by a function each; with its claim taken away, or its row changed, it does not.
 - `TestWin32sEvidenceIsTheSDKs`: the rows of functions and types are what the headers say.
-- `TestWin32sDraftsAreClangs`: on x86_64 and i686, clang gives each function the signature the loader reads in its declaration, each constant its value, each record its size, its alignment and its fields' offsets. clang reads the headers itself, and none of the generator's work.
+- `TestWin32sDraftsAreClangs`: on x86_64 and i686, clang gives each function the signature the loader reads in its declaration, each constant its value, each record its size, its alignment and its fields' offsets, each length a block is walked by and each place in it a number. clang reads the headers itself, and none of the generator's work.
 - `TestWin32DeclarationsAreTheirPrototypes` (`win32hand_test.go`): what a person wrote.
 - `TestWhatWin32IsLentHasItsEvidence` (`win32lends_test.go`): each `P' ↦ _` has its row or its `back`, each row its declaration, and each rule the premises the headers can show. That a function keeps nothing, no test shows.
 - `TestWhatIsLentMayBeTakenAway` (`win32lends_windows_test.go`): twelve functions, the page they were given made inaccessible once they answer, and what they left used. It refutes, and proves nothing.
 - `TestWhatFreesTakesNoTable` (`win32five_test.go`): a function whose name says it frees takes no text or table of the program's, which was made on another heap or on none.
 - `TestADraftTakesNoPrivateSet`: a record written by hand for its addresses is given to no drafted function.
-- `cmd/build/win32programs_test.go`, `win32four_test.go` and `win32five_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
+- `TestABlockIsGivenBackOnce` (`cmd/build/win32seven_test.go`): a million calls hold no more memory than one; a block not given back, given back twice, and a count read wrongly are each planted and seen. `TestEveryBlockIsDeclaredSoItCompiles`: each declaration of a block is called by a program that compiles.
+- `cmd/build/win32programs_test.go`, and `win32four_test.go` to `win32seven_test.go`: programs of `examples/win`, their answers against Go's or a count by hand, on both targets.
 
 ## Not read
 

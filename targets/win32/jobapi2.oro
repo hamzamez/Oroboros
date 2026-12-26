@@ -26,16 +26,27 @@ module windows/jobapi2 {
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/jobapi2 {
     use windows/basetsd
+    use windows/held
     use windows/minwindef
     use windows/winnt
+    fn FreeMemoryJobObject_block(a1 ∈ ptr) () { host stmt call FreeMemoryJobObject stdcall lib "kernel32" }
     pub set JOBOBJECT_IO_RATE_CONTROL_INFORMATION = record { MaxIops ∈ basetsd.LONG64, MaxBandwidth ∈ basetsd.LONG64, ReservationIops ∈ basetsd.LONG64, VolumeName ∈ basetsd.ULONG_PTR, BaseIoSize ∈ minwindef.ULONG, ControlFlags ∈ minwindef.ULONG }
     repr JOBOBJECT_IO_RATE_CONTROL_INFORMATION c(MaxIops, MaxBandwidth, ReservationIops, VolumeName, BaseIoSize, ControlFlags)
+    pub set JOBOBJECT_IO_RATE_CONTROL_INFORMATION_told = record { MaxIops ∈ basetsd.LONG64, MaxBandwidth ∈ basetsd.LONG64, ReservationIops ∈ basetsd.LONG64, VolumeName ∈ Option(String), BaseIoSize ∈ minwindef.ULONG, ControlFlags ∈ minwindef.ULONG }
+    pub set JOBOBJECT_IO_RATE_CONTROL_INFORMATION_raw = record { MaxIops ∈ basetsd.LONG64, MaxBandwidth ∈ basetsd.LONG64, ReservationIops ∈ basetsd.LONG64, VolumeName ∈ basetsd.ULONG_PTR, BaseIoSize ∈ minwindef.ULONG, ControlFlags ∈ minwindef.ULONG }
+    repr JOBOBJECT_IO_RATE_CONTROL_INFORMATION_raw c(MaxIops, MaxBandwidth, ReservationIops, VolumeName, BaseIoSize, ControlFlags)
+    fn JOBOBJECT_IO_RATE_CONTROL_INFORMATION_at(p ∈ ptr) (e ∈ JOBOBJECT_IO_RATE_CONTROL_INFORMATION_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn JOBOBJECT_IO_RATE_CONTROL_INFORMATION_read(p ∈ ptr) (JOBOBJECT_IO_RATE_CONTROL_INFORMATION_told) { e = JOBOBJECT_IO_RATE_CONTROL_INFORMATION_at(p); JOBOBJECT_IO_RATE_CONTROL_INFORMATION_tell(e) }
+    pub fn JOBOBJECT_IO_RATE_CONTROL_INFORMATION_tell(e ∈ JOBOBJECT_IO_RATE_CONTROL_INFORMATION_raw) (JOBOBJECT_IO_RATE_CONTROL_INFORMATION_told) { record { MaxIops : e.MaxIops, MaxBandwidth : e.MaxBandwidth, ReservationIops : e.ReservationIops, VolumeName : held.wide(e.VolumeName), BaseIoSize : e.BaseIoSize, ControlFlags : e.ControlFlags } }
     pub fn AssignProcessToJobObject(hJob ∈ winnt.HANDLE, hProcess ∈ winnt.HANDLE) (r ∈ minwindef.BOOL) { host expr call AssignProcessToJobObject stdcall lib "kernel32" }
     pub fn TerminateJobObject(hJob ∈ winnt.HANDLE, uExitCode ∈ minwindef.UINT) (r ∈ minwindef.BOOL) { host expr call TerminateJobObject stdcall lib "kernel32" }
+    fn QueryIoRateControlInformationJobObject_made(hJob ∈ Option(winnt.HANDLE), VolumeName ∈ Array(0..255)) (InfoBlocks ∈ basetsd.ULONG_PTR, InfoBlockCount ∈ minwindef.ULONG, r ∈ minwindef.DWORD) where len(VolumeName) >= 2 && len(VolumeName) % 2 == 0 && VolumeName[len(VolumeName)-1] == 0 && VolumeName[len(VolumeName)-2] == 0 ensure VolumeName' == VolumeName { host expr call QueryIoRateControlInformationJobObject(hJob, VolumeName, &InfoBlocks, &InfoBlockCount) stdcall lib "kernel32" }
+    pub fn QueryIoRateControlInformationJobObject(hJob ∈ Option(winnt.HANDLE), VolumeName ∈ Array(0..255), z, step) where len(VolumeName) >= 2 && len(VolumeName) % 2 == 0 && VolumeName[len(VolumeName)-1] == 0 && VolumeName[len(VolumeName)-2] == 0 { (InfoBlocks, InfoBlockCount, r) = QueryIoRateControlInformationJobObject_made(hJob, VolumeName); (held.rows(InfoBlocks, r != 0, false, InfoBlockCount, 40, JOBOBJECT_IO_RATE_CONTROL_INFORMATION_read, fn(p) { FreeMemoryJobObject_block(p) }, z, step), InfoBlockCount, r) }
+    fn QueryIoRateControlInformationJobObject_null_made(hJob ∈ Option(winnt.HANDLE)) (InfoBlocks ∈ basetsd.ULONG_PTR, InfoBlockCount ∈ minwindef.ULONG, r ∈ minwindef.DWORD) { host expr call QueryIoRateControlInformationJobObject(hJob, NULL, &InfoBlocks, &InfoBlockCount) stdcall lib "kernel32" }
+    pub fn QueryIoRateControlInformationJobObject_null(hJob ∈ Option(winnt.HANDLE), z, step) { (InfoBlocks, InfoBlockCount, r) = QueryIoRateControlInformationJobObject_null_made(hJob); (held.rows(InfoBlocks, r != 0, false, InfoBlockCount, 40, JOBOBJECT_IO_RATE_CONTROL_INFORMATION_read, fn(p) { FreeMemoryJobObject_block(p) }, z, step), InfoBlockCount, r) }
     pub fn CreateJobObjectW(lpJobAttributes ∈ Option(ptr), lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName && lpName' ↦ _ { host expr call CreateJobObjectW stdcall lib "kernel32" niche NULL }
     pub fn CreateJobObjectW_null(lpJobAttributes ∈ Option(ptr)) (r ∈ Option(winnt.HANDLE)) { host expr call CreateJobObjectW(lpJobAttributes, NULL) stdcall lib "kernel32" niche NULL }
     pub fn OpenJobObjectW(dwDesiredAccess ∈ minwindef.DWORD, bInheritHandle ∈ minwindef.BOOL, lpName ∈ Array(0..255)) (r ∈ Option(winnt.HANDLE)) where len(lpName) >= 2 && len(lpName) % 2 == 0 && lpName[len(lpName)-1] == 0 && lpName[len(lpName)-2] == 0 ensure lpName' == lpName && lpName' ↦ _ { host expr call OpenJobObjectW stdcall lib "kernel32" niche NULL }
 }
 // left out, JOBOBJECT_IO_RATE_CONTROL_INFORMATION: it holds an address, and a program has none to give: SetIoRateControlInformationJobObject
 // left out, a pointer to what the header does not say: FreeMemoryJobObject
-// left out, an address answered through a pointer: QueryIoRateControlInformationJobObject

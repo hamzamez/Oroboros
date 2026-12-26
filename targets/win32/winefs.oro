@@ -2,13 +2,33 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/winefs {
     use windows/basetsd
+    use windows/held
     use windows/minwindef
+    // EFS_HASH_BLOB_told has not pbData: an address, and nobody said of what
+    pub set EFS_HASH_BLOB_told = record { cbData ∈ minwindef.DWORD }
+    pub set EFS_HASH_BLOB_raw = record { cbData ∈ minwindef.DWORD, pbData ∈ basetsd.ULONG_PTR }
+    repr EFS_HASH_BLOB_raw c(cbData, pbData)
+    fn EFS_HASH_BLOB_at(p ∈ ptr) (e ∈ EFS_HASH_BLOB_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn EFS_HASH_BLOB_read(p ∈ ptr) (EFS_HASH_BLOB_told) { e = EFS_HASH_BLOB_at(p); EFS_HASH_BLOB_tell(e) }
+    pub fn EFS_HASH_BLOB_tell(e ∈ EFS_HASH_BLOB_raw) (EFS_HASH_BLOB_told) { record { cbData : e.cbData } }
     pub set ENCRYPTION_CERTIFICATE = record { cbTotalLength ∈ minwindef.DWORD, pUserSid ∈ basetsd.ULONG_PTR, pCertBlob ∈ basetsd.ULONG_PTR }
     repr ENCRYPTION_CERTIFICATE c(cbTotalLength, pUserSid, pCertBlob)
     pub set ENCRYPTION_CERTIFICATE_HASH_LIST = record { nCert_Hash ∈ minwindef.DWORD, pUsers ∈ basetsd.ULONG_PTR }
     repr ENCRYPTION_CERTIFICATE_HASH_LIST c(nCert_Hash, pUsers)
+    // ENCRYPTION_CERTIFICATE_HASH_told has not pUserSid: an address, and nobody said of what
+    pub set ENCRYPTION_CERTIFICATE_HASH_told = record { cbTotalLength ∈ minwindef.DWORD, pHash ∈ Option(EFS_HASH_BLOB_told), lpDisplayInformation ∈ Option(String) }
+    pub set ENCRYPTION_CERTIFICATE_HASH_raw = record { cbTotalLength ∈ minwindef.DWORD, pUserSid ∈ basetsd.ULONG_PTR, pHash ∈ basetsd.ULONG_PTR, lpDisplayInformation ∈ basetsd.ULONG_PTR }
+    repr ENCRYPTION_CERTIFICATE_HASH_raw c(cbTotalLength, pUserSid, pHash, lpDisplayInformation)
+    fn ENCRYPTION_CERTIFICATE_HASH_at(p ∈ ptr) (e ∈ ENCRYPTION_CERTIFICATE_HASH_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn ENCRYPTION_CERTIFICATE_HASH_read(p ∈ ptr) (ENCRYPTION_CERTIFICATE_HASH_told) { e = ENCRYPTION_CERTIFICATE_HASH_at(p); ENCRYPTION_CERTIFICATE_HASH_tell(e) }
+    pub fn ENCRYPTION_CERTIFICATE_HASH_tell(e ∈ ENCRYPTION_CERTIFICATE_HASH_raw) (ENCRYPTION_CERTIFICATE_HASH_told) { record { cbTotalLength : e.cbTotalLength, pHash : held.one(e.pHash, EFS_HASH_BLOB_read), lpDisplayInformation : held.wide(e.lpDisplayInformation) } }
     pub set ENCRYPTION_CERTIFICATE_LIST = record { nUsers ∈ minwindef.DWORD, pUsers ∈ basetsd.ULONG_PTR }
     repr ENCRYPTION_CERTIFICATE_LIST c(nUsers, pUsers)
+    fn FreeEncryptionCertificateHashList_block(a1 ∈ ptr) () { host stmt call FreeEncryptionCertificateHashList stdcall lib "advapi32" }
+    fn QueryUsersOnEncryptedFile_made(lpFileName ∈ Array(0..255)) (pUsers ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpFileName' == lpFileName { host expr call QueryUsersOnEncryptedFile(lpFileName, &pUsers) stdcall lib "advapi32" }
+    pub fn QueryUsersOnEncryptedFile(lpFileName ∈ Array(0..255), z, step) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 { (pUsers, r) = QueryUsersOnEncryptedFile_made(lpFileName); (held.listed(pUsers, r == 0, false, fn(p) { held.number(held.past(p, 0)) }, fn(p) { held.address(held.past(p, basetsd.POINTER_BYTES)) }, basetsd.POINTER_BYTES, fn(p) { held.there(p, fn(a) { held.one(a, ENCRYPTION_CERTIFICATE_HASH_read) }) }, fn(p) { FreeEncryptionCertificateHashList_block(p) }, z, step), r) }
+    fn QueryRecoveryAgentsOnEncryptedFile_made(lpFileName ∈ Array(0..255)) (pRecoveryAgents ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 ensure lpFileName' == lpFileName { host expr call QueryRecoveryAgentsOnEncryptedFile(lpFileName, &pRecoveryAgents) stdcall lib "advapi32" }
+    pub fn QueryRecoveryAgentsOnEncryptedFile(lpFileName ∈ Array(0..255), z, step) where len(lpFileName) >= 2 && len(lpFileName) % 2 == 0 && lpFileName[len(lpFileName)-1] == 0 && lpFileName[len(lpFileName)-2] == 0 { (pRecoveryAgents, r) = QueryRecoveryAgentsOnEncryptedFile_made(lpFileName); (held.listed(pRecoveryAgents, r == 0, false, fn(p) { held.number(held.past(p, 0)) }, fn(p) { held.address(held.past(p, basetsd.POINTER_BYTES)) }, basetsd.POINTER_BYTES, fn(p) { held.there(p, fn(a) { held.one(a, ENCRYPTION_CERTIFICATE_HASH_read) }) }, fn(p) { FreeEncryptionCertificateHashList_block(p) }, z, step), r) }
     pub fn SetUserFileEncryptionKey(pEncryptionCertificate ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKey stdcall lib "advapi32" }
     pub fn SetUserFileEncryptionKeyEx(pEncryptionCertificate ∈ Option(ptr), dwCapabilities ∈ minwindef.DWORD, dwFlags ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetUserFileEncryptionKeyEx(pEncryptionCertificate, dwCapabilities, dwFlags, NULL) stdcall lib "advapi32" }
     pub fn EncryptionDisable(DirPath ∈ Array(0..255), Disable ∈ minwindef.BOOL) (r ∈ minwindef.BOOL) where len(DirPath) >= 2 && len(DirPath) % 2 == 0 && DirPath[len(DirPath)-1] == 0 && DirPath[len(DirPath)-2] == 0 ensure DirPath' == DirPath && DirPath' ↦ _ { host expr call EncryptionDisable stdcall lib "advapi32" }
@@ -28,5 +48,5 @@ module windows/winefs {
 }
 // left out, ENCRYPTION_CERTIFICATE_HASH_LIST: it holds an address, and a program has none to give: FreeEncryptionCertificateHashList, RemoveUsersFromEncryptedFile
 // left out, ENCRYPTION_CERTIFICATE_LIST: it holds an address, and a program has none to give: AddUsersToEncryptedFile
-// left out, an address answered through a pointer: GetEncryptedFileMetadata, QueryRecoveryAgentsOnEncryptedFile, QueryUsersOnEncryptedFile
+// left out, an address answered through a pointer: GetEncryptedFileMetadata
 // left out, bytes, and the header does not say how many: FreeEncryptedFileMetadata, SetEncryptedFileMetadata

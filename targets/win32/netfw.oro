@@ -2,16 +2,41 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/netfw {
     use windows/basetsd
+    use windows/held
     use windows/minwindef
     use windows/winnt
     pub set INET_FIREWALL_AC_BINARIES = record { count ∈ minwindef.DWORD, binaries ∈ basetsd.ULONG_PTR }
     repr INET_FIREWALL_AC_BINARIES c(count, binaries)
+    // INET_FIREWALL_AC_BINARIES_told has not binaries: an address, and nobody said of what
+    pub set INET_FIREWALL_AC_BINARIES_told = record { count ∈ minwindef.DWORD }
+    pub set INET_FIREWALL_AC_BINARIES_raw = record { count ∈ minwindef.DWORD, binaries ∈ basetsd.ULONG_PTR }
+    repr INET_FIREWALL_AC_BINARIES_raw c(count, binaries)
+    fn INET_FIREWALL_AC_BINARIES_at(p ∈ ptr) (e ∈ INET_FIREWALL_AC_BINARIES_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn INET_FIREWALL_AC_BINARIES_read(p ∈ ptr) (INET_FIREWALL_AC_BINARIES_told) { e = INET_FIREWALL_AC_BINARIES_at(p); INET_FIREWALL_AC_BINARIES_tell(e) }
+    pub fn INET_FIREWALL_AC_BINARIES_tell(e ∈ INET_FIREWALL_AC_BINARIES_raw) (INET_FIREWALL_AC_BINARIES_told) { record { count : e.count } }
     pub set INET_FIREWALL_AC_CAPABILITIES = record { count ∈ minwindef.DWORD, capabilities ∈ basetsd.ULONG_PTR }
     repr INET_FIREWALL_AC_CAPABILITIES c(count, capabilities)
+    // INET_FIREWALL_AC_CAPABILITIES_told has not capabilities: an address, and nobody said of what
+    pub set INET_FIREWALL_AC_CAPABILITIES_told = record { count ∈ minwindef.DWORD }
+    pub set INET_FIREWALL_AC_CAPABILITIES_raw = record { count ∈ minwindef.DWORD, capabilities ∈ basetsd.ULONG_PTR }
+    repr INET_FIREWALL_AC_CAPABILITIES_raw c(count, capabilities)
+    fn INET_FIREWALL_AC_CAPABILITIES_at(p ∈ ptr) (e ∈ INET_FIREWALL_AC_CAPABILITIES_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn INET_FIREWALL_AC_CAPABILITIES_read(p ∈ ptr) (INET_FIREWALL_AC_CAPABILITIES_told) { e = INET_FIREWALL_AC_CAPABILITIES_at(p); INET_FIREWALL_AC_CAPABILITIES_tell(e) }
+    pub fn INET_FIREWALL_AC_CAPABILITIES_tell(e ∈ INET_FIREWALL_AC_CAPABILITIES_raw) (INET_FIREWALL_AC_CAPABILITIES_told) { record { count : e.count } }
     pub set INET_FIREWALL_APP_CONTAINER = record { appContainerSid ∈ basetsd.ULONG_PTR, userSid ∈ basetsd.ULONG_PTR, appContainerName ∈ basetsd.ULONG_PTR, displayName ∈ basetsd.ULONG_PTR, description ∈ basetsd.ULONG_PTR, capabilities ∈ INET_FIREWALL_AC_CAPABILITIES, binaries ∈ INET_FIREWALL_AC_BINARIES, workingDirectory ∈ basetsd.ULONG_PTR, packageFullName ∈ basetsd.ULONG_PTR }
     repr INET_FIREWALL_APP_CONTAINER c(appContainerSid, userSid, appContainerName, displayName, description, capabilities, binaries, workingDirectory, packageFullName)
+    // INET_FIREWALL_APP_CONTAINER_told has not appContainerSid, userSid: an address, and nobody said of what
+    pub set INET_FIREWALL_APP_CONTAINER_told = record { appContainerName ∈ Option(String), displayName ∈ Option(String), description ∈ Option(String), capabilities ∈ INET_FIREWALL_AC_CAPABILITIES_told, binaries ∈ INET_FIREWALL_AC_BINARIES_told, workingDirectory ∈ Option(String), packageFullName ∈ Option(String) }
+    pub set INET_FIREWALL_APP_CONTAINER_raw = record { appContainerSid ∈ basetsd.ULONG_PTR, userSid ∈ basetsd.ULONG_PTR, appContainerName ∈ basetsd.ULONG_PTR, displayName ∈ basetsd.ULONG_PTR, description ∈ basetsd.ULONG_PTR, capabilities ∈ INET_FIREWALL_AC_CAPABILITIES_raw, binaries ∈ INET_FIREWALL_AC_BINARIES_raw, workingDirectory ∈ basetsd.ULONG_PTR, packageFullName ∈ basetsd.ULONG_PTR }
+    repr INET_FIREWALL_APP_CONTAINER_raw c(appContainerSid, userSid, appContainerName, displayName, description, capabilities, binaries, workingDirectory, packageFullName)
+    fn INET_FIREWALL_APP_CONTAINER_at(p ∈ ptr) (e ∈ INET_FIREWALL_APP_CONTAINER_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn INET_FIREWALL_APP_CONTAINER_read(p ∈ ptr) (INET_FIREWALL_APP_CONTAINER_told) { e = INET_FIREWALL_APP_CONTAINER_at(p); INET_FIREWALL_APP_CONTAINER_tell(e) }
+    pub fn INET_FIREWALL_APP_CONTAINER_tell(e ∈ INET_FIREWALL_APP_CONTAINER_raw) (INET_FIREWALL_APP_CONTAINER_told) { record { appContainerName : held.wide(e.appContainerName), displayName : held.wide(e.displayName), description : held.wide(e.description), capabilities : INET_FIREWALL_AC_CAPABILITIES_tell(e.capabilities), binaries : INET_FIREWALL_AC_BINARIES_tell(e.binaries), workingDirectory : held.wide(e.workingDirectory), packageFullName : held.wide(e.packageFullName) } }
     pub set NETISO_ERROR_TYPE = -2^31..2^31-1
+    fn NetworkIsolationFreeAppContainers_block(a1 ∈ ptr) (r ∈ minwindef.DWORD) { host expr call NetworkIsolationFreeAppContainers stdcall lib "api-ms-win-net-isolation-l1-1-0" }
     pub fn NetworkIsolationUnregisterForAppContainerChanges(registrationObject ∈ winnt.HANDLE) (r ∈ minwindef.DWORD) { host expr call NetworkIsolationUnregisterForAppContainerChanges stdcall lib "api-ms-win-net-isolation-l1-1-0" }
+    fn NetworkIsolationEnumAppContainers_made(Flags ∈ minwindef.DWORD) (pdwNumPublicAppCs ∈ minwindef.DWORD, ppPublicAppCs ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call NetworkIsolationEnumAppContainers(Flags, &pdwNumPublicAppCs, &ppPublicAppCs) stdcall lib "api-ms-win-net-isolation-l1-1-0" }
+    pub fn NetworkIsolationEnumAppContainers(Flags ∈ minwindef.DWORD, z, step) { (pdwNumPublicAppCs, ppPublicAppCs, r) = NetworkIsolationEnumAppContainers_made(Flags); (pdwNumPublicAppCs, held.rows(ppPublicAppCs, r == 0, false, pdwNumPublicAppCs, 11 * basetsd.POINTER_BYTES, INET_FIREWALL_APP_CONTAINER_read, fn(p) { ignore(NetworkIsolationFreeAppContainers_block(p)) }, z, step), r) }
     pub fn NetworkIsolationDiagnoseConnectFailureAndGetInfo(wszServerName ∈ Array(0..255)) (netIsoError ∈ NETISO_ERROR_TYPE, r ∈ minwindef.DWORD) where len(wszServerName) >= 2 && len(wszServerName) % 2 == 0 && wszServerName[len(wszServerName)-1] == 0 && wszServerName[len(wszServerName)-2] == 0 ensure wszServerName' == wszServerName { host expr call NetworkIsolationDiagnoseConnectFailureAndGetInfo(wszServerName, &netIsoError) stdcall lib "api-ms-win-net-isolation-l1-1-0" }
     pub NETISO_GEID_FOR_WDAG = 1
     pub NETISO_GEID_FOR_NEUTRAL_AWARE = 2
@@ -41,5 +66,5 @@ module windows/netfw {
 // left out, INET_FIREWALL_APP_CONTAINER: it holds an address, and a program has none to give: NetworkIsolationFreeAppContainers
 // left out, SID_AND_ATTRIBUTES: it holds an address, and a program has none to give: NetworkIsolationSetAppContainerConfig
 // left out, a table of addresses: NetworkIsolationSetupAppContainerBinaries
-// left out, an address answered through a pointer: NetworkIsolationEnumAppContainers, NetworkIsolationGetAppContainerConfig
+// left out, an address answered through a pointer: NetworkIsolationGetAppContainerConfig
 // left out, it is given a function, and SAL does not say until when the host calls it: NetworkIsolationRegisterForAppContainerChanges

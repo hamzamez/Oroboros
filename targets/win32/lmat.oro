@@ -1,9 +1,32 @@
 // lmat.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmat.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lmat {
+    use windows/basetsd
+    use windows/held
     use windows/minwindef
+    pub set AT_ENUM_told = record { JobId ∈ minwindef.DWORD, JobTime ∈ basetsd.DWORD_PTR, DaysOfMonth ∈ minwindef.DWORD, DaysOfWeek ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR, Command ∈ Option(String) }
+    pub set AT_ENUM_raw = record { JobId ∈ minwindef.DWORD, JobTime ∈ basetsd.DWORD_PTR, DaysOfMonth ∈ minwindef.DWORD, DaysOfWeek ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR, Command ∈ basetsd.ULONG_PTR }
+    repr AT_ENUM_raw c(JobId, JobTime, DaysOfMonth, DaysOfWeek, Flags, Command)
+    fn AT_ENUM_at(p ∈ ptr) (e ∈ AT_ENUM_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn AT_ENUM_read(p ∈ ptr) (AT_ENUM_told) { e = AT_ENUM_at(p); AT_ENUM_tell(e) }
+    pub fn AT_ENUM_tell(e ∈ AT_ENUM_raw) (AT_ENUM_told) { record { JobId : e.JobId, JobTime : e.JobTime, DaysOfMonth : e.DaysOfMonth, DaysOfWeek : e.DaysOfWeek, Flags : e.Flags, Command : held.wide(e.Command) } }
+    pub set AT_INFO_told = record { JobTime ∈ basetsd.DWORD_PTR, DaysOfMonth ∈ minwindef.DWORD, DaysOfWeek ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR, Command ∈ Option(String) }
+    pub set AT_INFO_raw = record { JobTime ∈ basetsd.DWORD_PTR, DaysOfMonth ∈ minwindef.DWORD, DaysOfWeek ∈ minwindef.UCHAR, Flags ∈ minwindef.UCHAR, Command ∈ basetsd.ULONG_PTR }
+    repr AT_INFO_raw c(JobTime, DaysOfMonth, DaysOfWeek, Flags, Command)
+    fn AT_INFO_at(p ∈ ptr) (e ∈ AT_INFO_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn AT_INFO_read(p ∈ ptr) (AT_INFO_told) { e = AT_INFO_at(p); AT_INFO_tell(e) }
+    pub fn AT_INFO_tell(e ∈ AT_INFO_raw) (AT_INFO_told) { record { JobTime : e.JobTime, DaysOfMonth : e.DaysOfMonth, DaysOfWeek : e.DaysOfWeek, Flags : e.Flags, Command : held.wide(e.Command) } }
+    fn NetApiBufferFree_block(a1 ∈ ptr) (r ∈ minwindef.DWORD) { host expr call NetApiBufferFree stdcall lib "netapi32" }
     pub fn NetScheduleJobDel(Servername ∈ Array(0..255), MinJobId ∈ minwindef.DWORD, MaxJobId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) where len(Servername) >= 2 && len(Servername) % 2 == 0 && Servername[len(Servername)-1] == 0 && Servername[len(Servername)-2] == 0 ensure Servername' == Servername && Servername' ↦ _ { host expr call NetScheduleJobDel stdcall lib "netapi32" }
     pub fn NetScheduleJobDel_null(MinJobId ∈ minwindef.DWORD, MaxJobId ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call NetScheduleJobDel(NULL, MinJobId, MaxJobId) stdcall lib "netapi32" }
+    fn NetScheduleJobEnum_made(Servername ∈ Array(0..255), PrefferedMaximumLength ∈ minwindef.DWORD, ResumeHandle ∈ minwindef.DWORD inout) (PointerToBuffer ∈ basetsd.ULONG_PTR, EntriesRead ∈ minwindef.DWORD, TotalEntries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(Servername) >= 2 && len(Servername) % 2 == 0 && Servername[len(Servername)-1] == 0 && Servername[len(Servername)-2] == 0 ensure Servername' == Servername { host expr call NetScheduleJobEnum(Servername, &PointerToBuffer, PrefferedMaximumLength, &EntriesRead, &TotalEntries, &ResumeHandle) stdcall lib "netapi32" }
+    pub fn NetScheduleJobEnum(Servername ∈ Array(0..255), PrefferedMaximumLength ∈ minwindef.DWORD, ResumeHandle ∈ minwindef.DWORD inout, z, step) where len(Servername) >= 2 && len(Servername) % 2 == 0 && Servername[len(Servername)-1] == 0 && Servername[len(Servername)-2] == 0 { (PointerToBuffer, EntriesRead, TotalEntries, r) = NetScheduleJobEnum_made(Servername, PrefferedMaximumLength, ResumeHandle); (held.rows(PointerToBuffer, r == 0 || r == 234, false, EntriesRead, 3 * basetsd.POINTER_BYTES + 8, AT_ENUM_read, fn(p) { ignore(NetApiBufferFree_block(p)) }, z, step), EntriesRead, TotalEntries, r) }
+    fn NetScheduleJobEnum_null_made(PrefferedMaximumLength ∈ minwindef.DWORD, ResumeHandle ∈ minwindef.DWORD inout) (PointerToBuffer ∈ basetsd.ULONG_PTR, EntriesRead ∈ minwindef.DWORD, TotalEntries ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetScheduleJobEnum(NULL, &PointerToBuffer, PrefferedMaximumLength, &EntriesRead, &TotalEntries, &ResumeHandle) stdcall lib "netapi32" }
+    pub fn NetScheduleJobEnum_null(PrefferedMaximumLength ∈ minwindef.DWORD, ResumeHandle ∈ minwindef.DWORD inout, z, step) { (PointerToBuffer, EntriesRead, TotalEntries, r) = NetScheduleJobEnum_null_made(PrefferedMaximumLength, ResumeHandle); (held.rows(PointerToBuffer, r == 0 || r == 234, false, EntriesRead, 3 * basetsd.POINTER_BYTES + 8, AT_ENUM_read, fn(p) { ignore(NetApiBufferFree_block(p)) }, z, step), EntriesRead, TotalEntries, r) }
+    fn NetScheduleJobGetInfo_made(Servername ∈ Array(0..255), JobId ∈ minwindef.DWORD) (PointerToBuffer ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) where len(Servername) >= 2 && len(Servername) % 2 == 0 && Servername[len(Servername)-1] == 0 && Servername[len(Servername)-2] == 0 ensure Servername' == Servername { host expr call NetScheduleJobGetInfo(Servername, JobId, &PointerToBuffer) stdcall lib "netapi32" }
+    pub fn NetScheduleJobGetInfo(Servername ∈ Array(0..255), JobId ∈ minwindef.DWORD) (PointerToBuffer ∈ Option(AT_INFO_told), r ∈ minwindef.DWORD) where len(Servername) >= 2 && len(Servername) % 2 == 0 && Servername[len(Servername)-1] == 0 && Servername[len(Servername)-2] == 0 { (PointerToBuffer, r) = NetScheduleJobGetInfo_made(Servername, JobId); (held.once(PointerToBuffer, r == 0, false, fn(p) { held.one(p, AT_INFO_read) }, fn(p) { ignore(NetApiBufferFree_block(p)) }), r) }
+    fn NetScheduleJobGetInfo_null_made(JobId ∈ minwindef.DWORD) (PointerToBuffer ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call NetScheduleJobGetInfo(NULL, JobId, &PointerToBuffer) stdcall lib "netapi32" }
+    pub fn NetScheduleJobGetInfo_null(JobId ∈ minwindef.DWORD) (PointerToBuffer ∈ Option(AT_INFO_told), r ∈ minwindef.DWORD) { (PointerToBuffer, r) = NetScheduleJobGetInfo_null_made(JobId); (held.once(PointerToBuffer, r == 0, false, fn(p) { held.one(p, AT_INFO_read) }, fn(p) { ignore(NetApiBufferFree_block(p)) }), r) }
     pub JOB_RUN_PERIODICALLY = 1
     pub JOB_EXEC_ERROR = 2
     pub JOB_RUNS_TODAY = 4
@@ -12,5 +35,4 @@ module windows/lmat {
     pub JOB_INPUT_FLAGS = 25
     pub JOB_OUTPUT_FLAGS = 23
 }
-// left out, an address answered through a pointer: NetScheduleJobEnum, NetScheduleJobGetInfo
 // left out, the header says IN or OUT of it, and not that it is one: NetScheduleJobAdd

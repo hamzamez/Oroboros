@@ -4,6 +4,7 @@ module windows/shlobj_core {
     use windows/basetsd
     use windows/commctrl
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/prsht
     use windows/shobjidl_core
@@ -13,6 +14,7 @@ module windows/shlobj_core {
     // CABINETSTATE.bits, by its bits: fFullPathTitle 0, fSaveLocalView 1, fNotShell 2, fSimpleDefault 3, fDontShowDescBar 4, fNewWindowMode 5, fShowCompColor 6, fDontPrettyNames 7, fAdminsCreateCommonGroups 8, fUnusedFlags 9..15
     pub set CABINETSTATE = record { nVersion ∈ minwindef.WORD, bits ∈ minwindef.BOOL, fMenuEnumFilter ∈ minwindef.UINT }
     repr CABINETSTATE c(cLength ∈ minwindef.WORD = size, nVersion, bits, fMenuEnumFilter) pack(1)
+    fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set GPFIDL_FLAGS = -2^31..2^31-1
     pub set HPSXA = host "HPSXA__*"
     pub set KNOWN_FOLDER_FLAG = -2^31..2^31-1
@@ -65,7 +67,8 @@ module windows/shlobj_core {
     pub fn SHGetFolderPathAndSubDirA_null(csidl ∈ minwindef.INT, hToken ∈ Option(winnt.HANDLE), dwFlags ∈ minwindef.DWORD, pszPath ∈ Array(0..255) inout) (r ∈ winnt.HRESULT) where len(pszPath) >= 260 { host expr call SHGetFolderPathAndSubDirA(NULL, csidl, hToken, dwFlags, NULL, pszPath) stdcall lib "shell32" }
     pub fn SHGetKnownFolderIDList(rfid ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, hToken ∈ Option(winnt.HANDLE)) (ppidl ∈ Option(shtypes.LPITEMIDLIST), r ∈ winnt.HRESULT) { host expr call SHGetKnownFolderIDList(&rfid, dwFlags, hToken, &ppidl) stdcall lib "shell32" }
     pub fn SHSetKnownFolderPath(rfid ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, hToken ∈ Option(winnt.HANDLE), pszPath ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(pszPath) >= 2 && len(pszPath) % 2 == 0 && pszPath[len(pszPath)-1] == 0 && pszPath[len(pszPath)-2] == 0 ensure pszPath' == pszPath { host expr call SHSetKnownFolderPath(&rfid, dwFlags, hToken, pszPath) stdcall lib "shell32" }
-    pub fn SHGetKnownFolderPath(rfid ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, hToken ∈ Option(winnt.HANDLE)) (ppszPath ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call SHGetKnownFolderPath(&rfid, dwFlags, hToken, &ppszPath) stdcall lib "shell32" }
+    fn SHGetKnownFolderPath_made(rfid ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, hToken ∈ Option(winnt.HANDLE)) (ppszPath ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call SHGetKnownFolderPath(&rfid, dwFlags, hToken, &ppszPath) stdcall lib "shell32" }
+    pub fn SHGetKnownFolderPath(rfid ∈ guiddef.GUID, dwFlags ∈ minwindef.DWORD, hToken ∈ Option(winnt.HANDLE)) (ppszPath ∈ Option(String), r ∈ winnt.HRESULT) { (ppszPath, r) = SHGetKnownFolderPath_made(rfid, dwFlags, hToken); (held.once(ppszPath, r >= 0, true, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn SHLoadInProc(rclsid ∈ guiddef.GUID) (r ∈ winnt.HRESULT) { host expr call SHLoadInProc(&rclsid) stdcall lib "shell32" }
     pub fn SHChangeNotify(wEventId ∈ winnt.LONG, uFlags ∈ minwindef.UINT, dwItem1 ∈ Option(ptr), dwItem2 ∈ Option(ptr)) () { host stmt call SHChangeNotify stdcall lib "shell32" }
     pub fn SHAddToRecentDocs(uFlags ∈ minwindef.UINT, pv ∈ Option(ptr)) () { host stmt call SHAddToRecentDocs stdcall lib "shell32" }

@@ -13,17 +13,10 @@ use windows/winbase
 
 fn text(b, n) { if n > 0 && n <= len(b) { if utf8_valid(b[0:n]) { str.text(b[0:n]) } else { "" } } else { "" } }
 
-// A text the host made, of 4095 characters at most.
-fn hosts(t) {
-    var b := array { 0 : _ ∈ 0..4095 }
-    ignore(winbase.HostTextCopy(b, t, 4096))
-    text(b, winbase.HostTextLength(t))
-}
-
 // A SID as text, `S-1-5-18`.
 fn spelled(sid) {
     (t, _) = sddl.ConvertSidToStringSidA(sid)
-    case t { 'none -> "no SID"; 'some(x) -> hosts(x) }
+    case t { 'none -> "no SID"; 'some(x) -> x }
 }
 
 // The account a SID is of, `DOMAIN\name`, in this machine's own words for it.
@@ -50,7 +43,7 @@ fn said(s ∈ String) where nulfree(s) {
                 (group, _, _) = securitybaseapi.GetSecurityDescriptorGroup(p)
                 case group { 'none -> ignore(print.print_str("group: none")); 'some(g) -> ignore(print.print_str("group: " ++ named(g))) }
                 (again_, _, _) = sddl.ConvertSecurityDescriptorToStringSecurityDescriptorA(p, 1, 7)
-                case again_ { 'none -> (); 'some(t) -> ignore(print.print_str("written: " ++ hosts(t))) }
+                case again_ { 'none -> (); 'some(t) -> ignore(print.print_str("written: " ++ t)) }
             }
         }
     }

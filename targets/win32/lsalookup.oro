@@ -2,6 +2,8 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lsalookup {
     use windows/basetsd
+    use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/winnt
     pub set LSA_OBJECT_ATTRIBUTES = record { Length ∈ minwindef.ULONG, RootDirectory ∈ Option(winnt.HANDLE), ObjectName ∈ basetsd.ULONG_PTR, Attributes ∈ minwindef.ULONG, SecurityDescriptor ∈ basetsd.ULONG_PTR, SecurityQualityOfService ∈ basetsd.ULONG_PTR }
@@ -10,6 +12,30 @@ module windows/lsalookup {
     repr LSA_STRING c(Length, MaximumLength, Buffer)
     pub set LSA_TRUST_INFORMATION = record { Name ∈ LSA_UNICODE_STRING, Sid ∈ Option(winnt.PSID) }
     repr LSA_TRUST_INFORMATION c(Name, Sid)
+    pub set LSA_TRUST_INFORMATION_told = record { Name ∈ LSA_UNICODE_STRING_told, Sid ∈ Option(Array(0..255)) }
+    pub set LSA_TRUST_INFORMATION_raw = record { Name ∈ LSA_UNICODE_STRING_raw, Sid ∈ basetsd.ULONG_PTR }
+    repr LSA_TRUST_INFORMATION_raw c(Name, Sid)
+    fn LSA_TRUST_INFORMATION_at(p ∈ ptr) (e ∈ LSA_TRUST_INFORMATION_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn LSA_TRUST_INFORMATION_read(p ∈ ptr) (LSA_TRUST_INFORMATION_told) { e = LSA_TRUST_INFORMATION_at(p); LSA_TRUST_INFORMATION_tell(e) }
+    pub fn LSA_TRUST_INFORMATION_tell(e ∈ LSA_TRUST_INFORMATION_raw) (LSA_TRUST_INFORMATION_told) { record { Name : LSA_UNICODE_STRING_tell(e.Name), Sid : held.sid(e.Sid) } }
     pub set LSA_UNICODE_STRING = record { Length ∈ minwindef.USHORT, MaximumLength ∈ minwindef.USHORT, Buffer ∈ basetsd.ULONG_PTR }
     repr LSA_UNICODE_STRING c(Length, MaximumLength, Buffer)
+    pub set LSA_UNICODE_STRING_told = record { Length ∈ minwindef.USHORT, MaximumLength ∈ minwindef.USHORT, Buffer ∈ Option(String) }
+    pub set LSA_UNICODE_STRING_raw = record { Length ∈ minwindef.USHORT, MaximumLength ∈ minwindef.USHORT, Buffer ∈ basetsd.ULONG_PTR }
+    repr LSA_UNICODE_STRING_raw c(Length, MaximumLength, Buffer)
+    fn LSA_UNICODE_STRING_at(p ∈ ptr) (e ∈ LSA_UNICODE_STRING_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn LSA_UNICODE_STRING_read(p ∈ ptr) (LSA_UNICODE_STRING_told) { e = LSA_UNICODE_STRING_at(p); LSA_UNICODE_STRING_tell(e) }
+    pub fn LSA_UNICODE_STRING_tell(e ∈ LSA_UNICODE_STRING_raw) (LSA_UNICODE_STRING_told) { record { Length : e.Length, MaximumLength : e.MaximumLength, Buffer : held.units(e.Buffer, e.Length) } }
+    pub set POLICY_ACCOUNT_DOMAIN_INFO_told = record { DomainName ∈ LSA_UNICODE_STRING_told, DomainSid ∈ Option(Array(0..255)) }
+    pub set POLICY_ACCOUNT_DOMAIN_INFO_raw = record { DomainName ∈ LSA_UNICODE_STRING_raw, DomainSid ∈ basetsd.ULONG_PTR }
+    repr POLICY_ACCOUNT_DOMAIN_INFO_raw c(DomainName, DomainSid)
+    fn POLICY_ACCOUNT_DOMAIN_INFO_at(p ∈ ptr) (e ∈ POLICY_ACCOUNT_DOMAIN_INFO_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn POLICY_ACCOUNT_DOMAIN_INFO_read(p ∈ ptr) (POLICY_ACCOUNT_DOMAIN_INFO_told) { e = POLICY_ACCOUNT_DOMAIN_INFO_at(p); POLICY_ACCOUNT_DOMAIN_INFO_tell(e) }
+    pub fn POLICY_ACCOUNT_DOMAIN_INFO_tell(e ∈ POLICY_ACCOUNT_DOMAIN_INFO_raw) (POLICY_ACCOUNT_DOMAIN_INFO_told) { record { DomainName : LSA_UNICODE_STRING_tell(e.DomainName), DomainSid : held.sid(e.DomainSid) } }
+    pub set POLICY_DNS_DOMAIN_INFO_told = record { Name ∈ LSA_UNICODE_STRING_told, DnsDomainName ∈ LSA_UNICODE_STRING_told, DnsForestName ∈ LSA_UNICODE_STRING_told, DomainGuid ∈ guiddef.GUID, Sid ∈ Option(Array(0..255)) }
+    pub set POLICY_DNS_DOMAIN_INFO_raw = record { Name ∈ LSA_UNICODE_STRING_raw, DnsDomainName ∈ LSA_UNICODE_STRING_raw, DnsForestName ∈ LSA_UNICODE_STRING_raw, DomainGuid ∈ guiddef.GUID, Sid ∈ basetsd.ULONG_PTR }
+    repr POLICY_DNS_DOMAIN_INFO_raw c(Name, DnsDomainName, DnsForestName, DomainGuid, Sid)
+    fn POLICY_DNS_DOMAIN_INFO_at(p ∈ ptr) (e ∈ POLICY_DNS_DOMAIN_INFO_raw) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn POLICY_DNS_DOMAIN_INFO_read(p ∈ ptr) (POLICY_DNS_DOMAIN_INFO_told) { e = POLICY_DNS_DOMAIN_INFO_at(p); POLICY_DNS_DOMAIN_INFO_tell(e) }
+    pub fn POLICY_DNS_DOMAIN_INFO_tell(e ∈ POLICY_DNS_DOMAIN_INFO_raw) (POLICY_DNS_DOMAIN_INFO_told) { record { Name : LSA_UNICODE_STRING_tell(e.Name), DnsDomainName : LSA_UNICODE_STRING_tell(e.DnsDomainName), DnsForestName : LSA_UNICODE_STRING_tell(e.DnsForestName), DomainGuid : e.DomainGuid, Sid : held.sid(e.Sid) } }
 }

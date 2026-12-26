@@ -2,6 +2,8 @@ fn	NetScheduleJobAdd	dll=netapi32 x86=12	DWORD __stdcall NetScheduleJobAdd(IN LP
 fn	NetScheduleJobDel	dll=netapi32 x86=12	DWORD __stdcall NetScheduleJobDel(IN LPCWSTR Servername OPTIONAL, IN DWORD MinJobId, IN DWORD MaxJobId)
 fn	NetScheduleJobEnum	dll=netapi32 x86=24	DWORD __stdcall NetScheduleJobEnum(IN LPCWSTR Servername OPTIONAL, OUT LPBYTE *PointerToBuffer, IN DWORD PrefferedMaximumLength, OUT LPDWORD EntriesRead, OUT LPDWORD TotalEntries, IN OUT LPDWORD ResumeHandle)
 fn	NetScheduleJobGetInfo	dll=netapi32 x86=12	DWORD __stdcall NetScheduleJobGetInfo(IN LPCWSTR Servername OPTIONAL, IN DWORD JobId, OUT LPBYTE *PointerToBuffer)
+type	AT_INFO,PAT_INFO,LPAT_INFO		typedef struct _AT_INFO { DWORD_PTR JobTime; DWORD DaysOfMonth; UCHAR DaysOfWeek; UCHAR Flags; LPWSTR Command; } AT_INFO, *PAT_INFO, *LPAT_INFO
+type	AT_ENUM,PAT_ENUM,LPAT_ENUM		typedef struct _AT_ENUM { DWORD JobId; DWORD_PTR JobTime; DWORD DaysOfMonth; UCHAR DaysOfWeek; UCHAR Flags; LPWSTR Command; } AT_ENUM, *PAT_ENUM, *LPAT_ENUM
 const	JOB_RUN_PERIODICALLY	1
 const	JOB_EXEC_ERROR	2
 const	JOB_RUNS_TODAY	4

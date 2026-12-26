@@ -148,6 +148,8 @@ func (r *Reader) IsInterface(tag string) bool {
 	return len(n) > 1 && n[0] == 'I' && n[1] >= 'A' && n[1] <= 'Z' && reInterface.MatchString(n)
 }
 
+var reLevelType = regexp.MustCompile(`_result_bytebuffer_\((?:\*\w+\*)?sizeof\((\w+)\)`)
+
 var reNumbered = regexp.MustCompile(` \d`)
 
 var reInterface = regexp.MustCompile(`[a-z]`)
@@ -197,7 +199,8 @@ func keyOf(d *Decl) string {
 }
 
 // Gather makes the rows of the units read on both triples. The first unit that declares a name is the one it is read from.
-func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Linkage) (rows []Row, unlinked []Row, macros []Macro, err error) {
+// Asked are types no prototype reaches and a person's sentence names: USER_INFO_1, which NetUserEnum's page alone says is there.
+func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Linkage, asked map[string]bool) (rows []Row, unlinked []Row, macros []Macro, err error) {
 	fns, types := map[string]bool{}, map[string]string{} // a type's name to its text where it is first read
 	named := map[string]string{}                         // and each of its names to the same
 	seenMacro := map[string]bool{}
@@ -246,6 +249,14 @@ func Gather(units []Unit, read func(Unit, string) (*Header, error), lk, lk86 *Li
 			at[d] = len(rows)
 			rows = append(rows, r)
 			h.reach(d, need)
+			for _, g := range reLevelType.FindAllStringSubmatch(strings.ReplaceAll(d.Text, " ", ""), -1) { // what SAL alone names, of each level
+				h.reach(h.TypeD[g[1]], need)
+			}
+		}
+		for n := range asked {
+			if d := h.TypeD[n]; d != nil && h.IsSDK[d.File] {
+				h.reach(d, need)
+			}
 		}
 		var ds []*Decl
 		for d := range need {

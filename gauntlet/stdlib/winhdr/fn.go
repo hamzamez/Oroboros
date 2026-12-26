@@ -30,8 +30,10 @@ type decl struct {
 	recOpt []int    // records and cells that may be
 	tabOpt []int    // tables that may be
 
-	form string       // what a form's name has after the function's
-	gone map[int]bool // the tables a form leaves out, NULL where they stood
+	form  string       // what a form's name has after the function's
+	gone  map[int]bool // the tables a form leaves out, NULL where they stood
+	freed []*freed     // the blocks of the host's it answers (freed.go)
+
 	none map[int]bool // the tables no program can make, which may be NULL and whose count was to be their length
 }
 
@@ -77,7 +79,7 @@ func (m *Model) Draft() {
 		first = append(first, r)
 	}
 	m.draftAll(first)
-	// THE W OF AN A THAT IS DECLARED says nothing more, but in gdi32, whose A functions do not take the UTF-8 a program's manifest promises (ADR 0091)
+	// THE W OF AN A THAT IS DECLARED says nothing more, but in gdi32, whose A functions do not take the UTF-8 a program's manifest promises (ADR 0091), and where a page says as much of one, or that A takes less: `apart`
 	done := map[string]bool{}
 	for mod, h := range m.Hand {
 		for f := range h.Fns {
@@ -91,7 +93,8 @@ func (m *Model) Draft() {
 	}
 	var alone []Row
 	for _, r := range twins {
-		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !(r.Facts["dll"] == "gdi32" && strings.Contains(r.Text, "STR ")) {
+		_, apart := m.claim(r.Header+"."+r.Name, "apart")
+		if done[r.Header+"."+strings.TrimSuffix(r.Name, "W")+"A"] && !apart && !(r.Facts["dll"] == "gdi32" && strings.Contains(r.Text, "STR ")) {
 			m.left[r.Header][r.Name] = whyTwin
 			continue
 		}
@@ -182,6 +185,7 @@ func (d *decl) read() {
 		}
 	}
 	d.instead = instead
+	d.blocks()
 	for i, p := range d.fn.Params {
 		n := binder(p.Name)
 		if n == "" {
@@ -283,7 +287,7 @@ func (d *decl) without(form string, gone ...int) string {
 	if d.m.Hand[d.mod].wrote(d.row.Name + form) {
 		return ""
 	}
-	e := &decl{m: d.m, mod: d.mod, row: d.row, fn: d.fn, names: d.names, dirs: d.dirs, cls: d.cls, forced: d.forced, folded: d.folded, form: form, gone: map[int]bool{}}
+	e := &decl{m: d.m, mod: d.mod, row: d.row, fn: d.fn, names: d.names, dirs: d.dirs, cls: d.cls, forced: d.forced, folded: d.folded, form: form, gone: map[int]bool{}, freed: d.freed}
 	for _, i := range gone {
 		e.gone[i] = true
 	}
@@ -296,7 +300,7 @@ func (d *decl) draft() string {
 	ret := &d.fn.Result
 	rc := d.m.classOf(ret.Type)
 	if t := d.parameters(); t >= 0 {
-		e := &decl{m: d.m, mod: d.mod, row: d.row, fn: d.fn, names: d.names, dirs: d.dirs, cls: d.cls, forced: d.forced, folded: map[int]int{}, form: d.form, gone: d.gone, none: map[int]bool{t: true}}
+		e := &decl{m: d.m, mod: d.mod, row: d.row, fn: d.fn, names: d.names, dirs: d.dirs, cls: d.cls, forced: d.forced, folded: map[int]int{}, form: d.form, gone: d.gone, none: map[int]bool{t: true}, freed: d.freed}
 		for k, of := range d.folded {
 			if of != t {
 				e.folded[k] = of
@@ -335,6 +339,11 @@ func (d *decl) draft() string {
 		}
 		outs = append(outs, res+" ∈ "+set)
 	case cPtr:
+		if b := d.block(-1); b != nil { // the address, which C answers where it answers an integer of its width
+			b.at = res
+			outs = append(outs, res+" ∈ "+d.m.ref(d.mod, "basetsd", "ULONG_PTR"))
+			break
+		}
 		if d.text("") { // a text the host made or keeps
 			outs, niche = append(outs, res+" ∈ Option("+d.m.ref(d.mod, "winnt", d.hostText(res, rc))+")"), " niche NULL"
 			break
@@ -392,7 +401,11 @@ func (d *decl) draft() string {
 	}
 	write := func(name string, params, args, where, ensure []string, plain bool) string {
 		var b strings.Builder
-		b.WriteString("    pub fn " + name + "(" + strings.Join(params, ", ") + ") " + result)
+		if len(d.freed) > 0 {
+			b.WriteString("    fn " + name + "_made(" + strings.Join(params, ", ") + ") " + result)
+		} else {
+			b.WriteString("    pub fn " + name + "(" + strings.Join(params, ", ") + ") " + result)
+		}
 		if len(where) > 0 {
 			b.WriteString(" where " + strings.Join(where, " && "))
 		}
@@ -408,6 +421,9 @@ func (d *decl) draft() string {
 			dll = a
 		}
 		b.WriteString(conv + " lib \"" + dll + "\"" + niche + " }\n")
+		if len(d.freed) > 0 {
+			b.WriteString(d.wrapped(name, params, where, outs, res, rd))
+		}
 		return b.String()
 	}
 	text := write(d.row.Name+d.form, d.params, d.args, d.where, d.ensure, d.plain && d.form == "")
@@ -663,6 +679,16 @@ func (d *decl) parameter(i int) {
 	d.bytes86 += 4
 	if dir.Reserved || d.gone[i] {
 		d.arg("NULL")
+		d.plain = false
+		return
+	}
+	if b := d.block(i); b != nil {
+		if dir.In && dir.Out && !b.null {
+			out("its %s is given an address and answers one", n)
+		}
+		b.at = d.answer(n)
+		d.outs = append(d.outs, b.at+" ∈ "+m.ref(d.mod, "basetsd", "ULONG_PTR"))
+		d.arg("&" + b.at)
 		d.plain = false
 		return
 	}
@@ -1177,6 +1203,9 @@ func (m *Model) Files() map[string]string {
 			}
 			for _, f := range m.fns[mod] {
 				b.WriteString(f)
+			}
+			for _, n := range m.notes[mod] {
+				b.WriteString("    // " + n + "\n")
 			}
 			for _, c := range cs {
 				b.WriteString("    pub " + c.Name + " = " + c.Facts["value"] + "\n")

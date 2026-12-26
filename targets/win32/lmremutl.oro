@@ -1,8 +1,28 @@
 // lmremutl.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/lmremutl.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/lmremutl {
+    use windows/basetsd
+    use windows/held
     use windows/minwindef
+    use windows/winnt
+    fn NetApiBufferFree_block(a1 ∈ ptr) (r ∈ minwindef.DWORD) { host expr call NetApiBufferFree stdcall lib "netapi32" }
+    pub set TIME_OF_DAY_INFO = record { tod_elapsedt ∈ minwindef.DWORD, tod_msecs ∈ minwindef.DWORD, tod_hours ∈ minwindef.DWORD, tod_mins ∈ minwindef.DWORD, tod_secs ∈ minwindef.DWORD, tod_hunds ∈ minwindef.DWORD, tod_timezone ∈ winnt.LONG, tod_tinterval ∈ minwindef.DWORD, tod_day ∈ minwindef.DWORD, tod_month ∈ minwindef.DWORD, tod_year ∈ minwindef.DWORD, tod_weekday ∈ minwindef.DWORD }
+    repr TIME_OF_DAY_INFO c(tod_elapsedt, tod_msecs, tod_hours, tod_mins, tod_secs, tod_hunds, tod_timezone, tod_tinterval, tod_day, tod_month, tod_year, tod_weekday)
+    fn TIME_OF_DAY_INFO_at(p ∈ ptr) (e ∈ TIME_OF_DAY_INFO) { host stmt call RtlMoveMemory(&e, p, size(e)) stdcall lib "kernel32" }
+    pub fn TIME_OF_DAY_INFO_read(p ∈ ptr) (TIME_OF_DAY_INFO) { TIME_OF_DAY_INFO_at(p) }
+    fn NetRemoteTOD_made(UncServerName ∈ Array(0..255)) (BufferPtr ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) where len(UncServerName) >= 2 && len(UncServerName) % 2 == 0 && UncServerName[len(UncServerName)-1] == 0 && UncServerName[len(UncServerName)-2] == 0 ensure UncServerName' == UncServerName { host expr call NetRemoteTOD(UncServerName, &BufferPtr) stdcall lib "netapi32" }
+    pub fn NetRemoteTOD(UncServerName ∈ Array(0..255)) (BufferPtr ∈ Option(TIME_OF_DAY_INFO), r ∈ minwindef.DWORD) where len(UncServerName) >= 2 && len(UncServerName) % 2 == 0 && UncServerName[len(UncServerName)-1] == 0 && UncServerName[len(UncServerName)-2] == 0 { (BufferPtr, r) = NetRemoteTOD_made(UncServerName); (held.once(BufferPtr, r == 0, false, fn(p) { held.one(p, TIME_OF_DAY_INFO_read) }, fn(p) { ignore(NetApiBufferFree_block(p)) }), r) }
+    fn NetRemoteTOD_null_made() (BufferPtr ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call NetRemoteTOD(NULL, &BufferPtr) stdcall lib "netapi32" }
+    pub fn NetRemoteTOD_null() (BufferPtr ∈ Option(TIME_OF_DAY_INFO), r ∈ minwindef.DWORD) { (BufferPtr, r) = NetRemoteTOD_null_made(); (held.once(BufferPtr, r == 0, false, fn(p) { held.one(p, TIME_OF_DAY_INFO_read) }, fn(p) { ignore(NetApiBufferFree_block(p)) }), r) }
     pub fn NetRemoteComputerSupports(UncServerName ∈ Array(0..255), OptionsWanted ∈ minwindef.DWORD) (OptionsSupported ∈ minwindef.DWORD, r ∈ minwindef.DWORD) where len(UncServerName) >= 2 && len(UncServerName) % 2 == 0 && UncServerName[len(UncServerName)-1] == 0 && UncServerName[len(UncServerName)-2] == 0 ensure UncServerName' == UncServerName { host expr call NetRemoteComputerSupports(UncServerName, OptionsWanted, &OptionsSupported) stdcall lib "netapi32" }
     pub fn NetRemoteComputerSupports_null(OptionsWanted ∈ minwindef.DWORD) (OptionsSupported ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call NetRemoteComputerSupports(NULL, OptionsWanted, &OptionsSupported) stdcall lib "netapi32" }
+    pub SUPPORTS_REMOTE_ADMIN_PROTOCOL = 2
+    pub SUPPORTS_RPC = 4
+    pub SUPPORTS_SAM_PROTOCOL = 8
+    pub SUPPORTS_UNICODE = 16
+    pub SUPPORTS_LOCAL = 32
+    pub SUPPORTS_ANY = 4294967295
+    pub NO_PERMISSION_REQUIRED = 1
+    pub ALLOCATE_RESPONSE = 2
+    pub USE_SPECIFIC_TRANSPORT = 2147483648
 }
-// left out, an address answered through a pointer: NetRemoteTOD

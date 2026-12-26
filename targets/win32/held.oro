@@ -1,8 +1,16 @@
 // WHAT LIES AT AN ADDRESS of a block Windows made, which a target's own terms read before they give the block back: an address, a number, and LocalFree, which frees many of them. No header's; and no program calls any of
 // these, for each takes an address and a program has none.
+//
+// AND THE BLOCK ITSELF, which is read and given back: each declaration that says `freed by` in gauntlet/stdlib/win32/prose*.tsv is one of `once`, `rows`, `list` and `listed` here, over the function that made it. `at` is its address, 0
+// where there is none; `good`, that the call did what it was asked, so that what is there may be read; `also`, that its page has it freed where the call failed. `free` is called of an address once, after the last read of it, or
+// not at all. What is read is a copy, so nothing of the block is left when it is freed.
 module windows/held {
+    use llvm
+    use llvm/str
     use windows/basetsd
     use windows/minwindef
+    use windows/stringapiset
+    use windows/winnt
 
     set Address = record { at ∈ basetsd.ULONG_PTR }
     repr Address c(at)
@@ -13,4 +21,72 @@ module windows/held {
     pub fn address(p ∈ ptr) (basetsd.ULONG_PTR) { address_at(p).at }
     pub fn number(p ∈ ptr) (minwindef.DWORD) { number_at(p).n }
     pub fn LocalFree(p ∈ ptr) (r ∈ ptr) { host expr call LocalFree stdcall lib "kernel32" }
+
+    pub fn past(p ∈ ptr, n ∈ 0..2^31-1) (ptr) { llvm.offset(p, n) }
+    pub fn count(n) { if n < 0 { 0 } else { n } }
+
+    // WHAT IS AT AN ADDRESS, or 'none where it is 0: a text to its zero, of bytes and of UTF-16's units; a text of n bytes, which no zero ends; n bytes, 'none too where they are 2^31 or near it, more than a table here; a SID, 8
+    // bytes and 4 for each of its parts, whose number is its second byte; and one record
+    pub fn text(at ∈ basetsd.ULONG_PTR) (Option(String)) { if at == 0 { 'none } else { 'some(stringapiset.bytes_at(llvm.pointer_of(at))) } }
+    pub fn wide(at ∈ basetsd.ULONG_PTR) (Option(String)) { if at == 0 { 'none } else { 'some(stringapiset.read_at(llvm.pointer_of(at))) } }
+    pub fn table(at ∈ basetsd.ULONG_PTR, n) {
+        if at == 0 || n >= 2147483000 { 'none } else {
+            var b := array { 0 : _ ∈ 0..n - 1 }
+            winnt.Copy(b, llvm.pointer_of(at), n)
+            'some(b)
+        }
+    }
+    pub fn letters(at ∈ basetsd.ULONG_PTR, n ∈ minwindef.DWORD) (Option(String)) {
+        if at == 0 || n > 1000000000 { 'none } else {
+            var b := array { 0 : _ ∈ 0..n - 1 }
+            winnt.Copy(b, llvm.pointer_of(at), n)
+            'some(if utf8_valid(b) { str.text(b) } else { "" })
+        }
+    }
+    pub fn units(at ∈ basetsd.ULONG_PTR, n ∈ minwindef.DWORD) (Option(String)) {
+        if at == 0 || n > 1000000000 { 'none } else {
+            k = n / 2
+            var b := array { 0 : _ ∈ 0..2 * k - 1 }
+            winnt.Copy(b, llvm.pointer_of(at), 2 * k)
+            'some(stringapiset.narrow(b, k))
+        }
+    }
+    pub fn sid(at ∈ basetsd.ULONG_PTR) (Option(Array(0..255))) { if at == 0 { 'none } else { table(at, 8 + 4 * (number(llvm.pointer_of(at)) / 256 mod 256)) } }
+    pub fn one(at, read) { if at == 0 { 'none } else { 'some(read(llvm.pointer_of(at))) } }
+    pub fn there(p, read) { read(address(p)) }
+
+    pub fn once(at, good, also, read, free) {
+        if at == 0 || !(good || also) { 'none } else {
+            v = if good { read(at) } else { 'none }
+            free(llvm.pointer_of(at))
+            v
+        }
+    }
+    // n rows, each `wide` bytes from the one before: step(acc, row) from z, in their order
+    fn walk(p, n, wide, read, z, step) { loop i = 0, acc = z { i >= n -> acc; else -> again(i + 1, step(acc, read(llvm.offset(p, i * wide)))) } }
+    pub fn rows(at, good, also, n, wide, read, free, z, step) {
+        if at == 0 || !(good || also) { z } else {
+            p = llvm.pointer_of(at)
+            r = if good { walk(p, n, wide, read, z, step) } else { z }
+            free(p)
+            r
+        }
+    }
+    // and of a block that begins with how many they are, and they follow; or is told where they are
+    pub fn list(at, good, also, many, first, wide, read, free, z, step) {
+        if at == 0 || !(good || also) { z } else {
+            p = llvm.pointer_of(at)
+            r = if good { walk(first(p), many(p), wide, read, z, step) } else { z }
+            free(p)
+            r
+        }
+    }
+    pub fn listed(at, good, also, many, first, wide, read, free, z, step) {
+        if at == 0 || !(good || also) { z } else {
+            p = llvm.pointer_of(at)
+            r = if good { a = first(p); if a != 0 { walk(llvm.pointer_of(a), many(p), wide, read, z, step) } else { z } } else { z }
+            free(p)
+            r
+        }
+    }
 }

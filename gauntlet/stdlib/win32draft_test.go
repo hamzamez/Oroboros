@@ -136,6 +136,9 @@ func drafted(t *testing.T, row func(*winhdr.Row), keep func(winhdr.Claim) bool) 
 				return l
 			}
 		}
+		if base, _, form := strings.Cut(fn, "_"); form && m.Left()[mod][base] != "" { // a form of it, and it has none
+			return "left out, " + m.Left()[mod][base]
+		}
 		return ""
 	}
 }
@@ -170,7 +173,11 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 		{"combaseapi", "CLSIDFromString", "lpsz[len(lpsz)-1] == 0 && lpsz[len(lpsz)-2] == 0", "", "", "", ""},
 		{"shlwapi", "PathRemoveArgsA", "pszPath ∈ Array(0..255) inout", "how much it may write", "shlwapi.PathRemoveArgsA", "", ""},
 		{"winternl", "RtlInitUnicodeString", "is not the one another header has by that name", "", "", "", ""},
-		{"shlobj_core", "SHGetKnownFolderPath", "ppszPath ∈ Option(winnt.HostWide)", "address", "shlobj_core.SHGetKnownFolderPath", "", ""},
+		{"shlobj_core", "SHGetKnownFolderPath", "held.once(ppszPath, r >= 0, true, held.wide, fn(p) { CoTaskMemFree_block(p) })", "an address answered through a pointer", "shlobj_core.SHGetKnownFolderPath", "", ""},
+		{"winnls", "GetLocaleInfoW", "fn GetLocaleInfoW(", "the UTF-16 form of a function whose other form", "winnls.GetLocaleInfoW apart", "", ""},  // A answers in the language's code page
+		{"lmuse", "NetUseGetInfo_null_1", "held.once(bufptr, r == 0, false", "nobody says which of its answers", "lmuse.NetUseGetInfo good", "", ""}, // a block read where the call failed
+		{"lmaccess", "NetUserEnum_null_1", "fn NetUserEnum_null_1(", "a count written _Inexpressible_", "lmaccess.NetUserEnum made", "", ""},
+		{"lmshare", "NetShareEnum_null_1", "held.rows(bufptr, r == 0 || r == 234, false, entriesread, 3 * basetsd.POINTER_BYTES", "false, totalentries, 3 *", "", "_When_(level == 1, _Outptr_result_bytebuffer_(*entriesread", "_When_(level == 1, _Outptr_result_bytebuffer_(*totalentries"},
 		{"datetimeapi", "GetDateFormatEx_lpDate", "cchDate, NULL)", "pub fn", "datetimeapi.GetDateFormatEx", "", ""},
 		{"urlmon", "FindMimeFromData", "pBuffer ∈ Array(0..255) inout", "pub fn", "urlmon.FindMimeFromData is", "", ""},
 		{"oleauto", "SysStringLen", "pbstr ∈ Option(wtypes.BSTR)", "", "wtypes.BSTR", "", ""},
@@ -178,7 +185,7 @@ func TestWhatADraftDoesNotSay(t *testing.T) {
 	same := drafted(t, func(*winhdr.Row) {}, func(winhdr.Claim) bool { return true })
 	faulty := drafted(t, func(r *winhdr.Row) {
 		for _, c := range cases {
-			if c.from != "" && r.Kind == "fn" && r.Name == c.fn {
+			if c.from != "" && r.Kind == "fn" && (r.Name == c.fn || strings.HasPrefix(c.fn, r.Name+"_")) {
 				r.Text = strings.Replace(r.Text, c.from, c.to, 1)
 			}
 		}
@@ -257,9 +264,13 @@ func TestWin32sEvidenceIsTheSDKs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	claims, err := winhdr.ReadClaims(win32Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	read, _, _, err := winhdr.Gather(units, func(u winhdr.Unit, on string) (*winhdr.Header, error) {
 		return winhdr.ReadUnit(clang, sdk, winhdr.Triples[on], u)
-	}, lk, lk86)
+	}, lk, lk86, winhdr.TypesSaid(claims))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -299,9 +310,12 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 		t.Fatal(err)
 	}
 	rowed, headered, drafted := map[string]bool{}, map[string]bool{}, map[string]bool{} // the functions and headers read, and the records asked of as drafted
+	header := map[string]string{}                                                       // a function's
 	for _, r := range rows {
 		headered[r.Header] = true
-		rowed[r.Header+"."+r.Name] = r.Kind == "fn"
+		if rowed[r.Header+"."+r.Name] = r.Kind == "fn"; r.Kind == "fn" {
+			header[r.Name] = r.Header
+		}
 	}
 	seen := map[string]bool{}
 	for n, p := range tg.Prims.All() {
@@ -309,6 +323,9 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 			continue
 		}
 		mod, base, _ := strings.Cut(strings.TrimPrefix(n, "windows/"), ".")
+		if strings.HasSuffix(base, "-block") { // what frees a block, declared again where the block is made
+			mod, seen[base] = header[p.CSym], false
+		}
 		if p.CSym == "SendMessageA" && base != "SendMessageA" { // a message's own function: what its LPARAM holds is an address of the message's kind, `&c`, which C casts
 			continue
 		}
@@ -334,7 +351,21 @@ func questions(t *testing.T, target string, tg *emit.Target, m *winhdr.Model) (o
 			}
 			sig = front + "(" + strings.Join(as, ", ") + ")"
 		}
+		if width := map[string]string{"windows": "i64", "windows32": "i32"}[target]; m.AnswersABlock(mod, p.CSym) { // its address, in the register an integer of its width is answered in
+			front, args, _ := strings.Cut(sig, "(")
+			if !strings.HasSuffix(front, " "+width) {
+				t.Errorf("%s: an address is answered as %s, and an address is %s", n, front, width)
+			}
+			sig = strings.TrimSuffix(front, width) + "ptr(" + args
+		}
 		out = append(out, question{mod, p.CSym, "void *a_" + strconv.Itoa(len(out)) + "(void) { return (void *)" + p.CSym + "; }", sig})
+	}
+	for _, a := range m.Asks { // a length a block is walked by, and where a list's count and rows are
+		is := a.Is[0]
+		if target == "windows32" {
+			is = a.Is[1]
+		}
+		out = append(out, question{a.Mod, a.Name, "_Static_assert(" + fmt.Sprintf(a.C, is) + `, "a block's");`, ""})
 	}
 	for _, n := range slices.Sorted(maps.Keys(m.CName)) {
 		in := "windows/" + n[:strings.Index(n, ".")+1] + core.Unspell(n[strings.Index(n, ".")+1:])
@@ -813,6 +844,16 @@ func TestWin32sDraftsAreClangs(t *testing.T) {
 		add("GetTickCount64", swap("i64(", "void("))
 		add("SYSTEM_INFO", swap("== 4", "== 8"))
 		add("SYSTEM_POWER_STATUS", swap(") == 12", ") == 16"))
+		blocks := 0
+		for _, q := range qs {
+			if strings.Contains(q.line, "a block's") {
+				blocks++
+			}
+		}
+		if blocks < 100 {
+			t.Errorf("%s: %d lengths and places of blocks asked of, fewer than there are", target, blocks)
+		}
+		add("WLAN_PROFILE_INFO_LIST", swap("== 0", "== 4"))                                               // where a block says how many it holds
 		add("JOBOBJECT_BASIC_ACCOUNTING_INFORMATION", swap("TotalUserTime) == 0", "TotalUserTime) == 8")) // written by hand
 		plants = append(plants, constant("winerror", "ERROR_FILE_NOT_FOUND", "3"), constant("winnt", "GENERIC_READ", "-2147483648"), constant("winnt", "GENERIC_READER", "1"))
 		want := len(plants)

@@ -3,12 +3,16 @@
 // Not here: LocalFree of what these answer, which their pages ask for (winnt.HostText says why). A program that asks keeps what it was given until it ends.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/sddl {
+    use windows/basetsd
+    use windows/held
     use windows/minwindef
     use windows/winnt
-    pub fn ConvertSidToStringSidA(Sid ∈ winnt.PSID) (StringSid ∈ Option(winnt.HostText), r ∈ minwindef.BOOL) ensure Sid' ↦ _ { host expr call ConvertSidToStringSidA(Sid, &StringSid) stdcall lib "advapi32" }
+    fn ConvertSidToStringSidA_made(Sid ∈ winnt.PSID) (StringSid ∈ basetsd.ULONG_PTR, r ∈ minwindef.BOOL) ensure Sid' ↦ _ { host expr call ConvertSidToStringSidA(Sid, &StringSid) stdcall lib "advapi32" }
+    pub fn ConvertSidToStringSidA(Sid ∈ winnt.PSID) (StringSid ∈ Option(String), r ∈ minwindef.BOOL) { (StringSid, r) = ConvertSidToStringSidA_made(Sid); (held.once(StringSid, r != 0, false, held.text, fn(p) { ignore(held.LocalFree(p)) }), r) }
     pub fn ConvertStringSidToSidA(StringSid ∈ String) (Sid ∈ Option(winnt.PSID), r ∈ minwindef.BOOL) where nulfree(StringSid) ensure StringSid' ↦ _ { host expr call ConvertStringSidToSidA(StringSid, &Sid) stdcall lib "advapi32" }
     pub fn ConvertStringSecurityDescriptorToSecurityDescriptorA(StringSecurityDescriptor ∈ String, StringSDRevision ∈ minwindef.DWORD) (SecurityDescriptor ∈ Option(winnt.PSECURITY_DESCRIPTOR), SecurityDescriptorSize ∈ minwindef.ULONG, r ∈ minwindef.BOOL) where nulfree(StringSecurityDescriptor) ensure StringSecurityDescriptor' ↦ _ { host expr call ConvertStringSecurityDescriptorToSecurityDescriptorA(StringSecurityDescriptor, StringSDRevision, &SecurityDescriptor, &SecurityDescriptorSize) stdcall lib "advapi32" }
-    pub fn ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, RequestedStringSDRevision ∈ minwindef.DWORD, SecurityInformation ∈ winnt.SECURITY_INFORMATION) (StringSecurityDescriptor ∈ Option(winnt.HostText), StringSecurityDescriptorLen ∈ minwindef.ULONG, r ∈ minwindef.BOOL) ensure SecurityDescriptor' ↦ _ { host expr call ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor, RequestedStringSDRevision, SecurityInformation, &StringSecurityDescriptor, &StringSecurityDescriptorLen) stdcall lib "advapi32" }
+    fn ConvertSecurityDescriptorToStringSecurityDescriptorA_made(SecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, RequestedStringSDRevision ∈ minwindef.DWORD, SecurityInformation ∈ winnt.SECURITY_INFORMATION) (StringSecurityDescriptor ∈ basetsd.ULONG_PTR, StringSecurityDescriptorLen ∈ minwindef.ULONG, r ∈ minwindef.BOOL) ensure SecurityDescriptor' ↦ _ { host expr call ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor, RequestedStringSDRevision, SecurityInformation, &StringSecurityDescriptor, &StringSecurityDescriptorLen) stdcall lib "advapi32" }
+    pub fn ConvertSecurityDescriptorToStringSecurityDescriptorA(SecurityDescriptor ∈ winnt.PSECURITY_DESCRIPTOR, RequestedStringSDRevision ∈ minwindef.DWORD, SecurityInformation ∈ winnt.SECURITY_INFORMATION) (StringSecurityDescriptor ∈ Option(String), StringSecurityDescriptorLen ∈ minwindef.ULONG, r ∈ minwindef.BOOL) { (StringSecurityDescriptor, StringSecurityDescriptorLen, r) = ConvertSecurityDescriptorToStringSecurityDescriptorA_made(SecurityDescriptor, RequestedStringSDRevision, SecurityInformation); (held.once(StringSecurityDescriptor, r != 0, false, held.text, fn(p) { ignore(held.LocalFree(p)) }), StringSecurityDescriptorLen, r) }
     pub SDDL_REVISION_1 = 1
     pub SDDL_REVISION = 1
     pub SDDL_ALIAS_SIZE = 2

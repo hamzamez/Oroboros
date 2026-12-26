@@ -1,7 +1,9 @@
 // powersetting.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/powersetting.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/powersetting {
+    use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/winnt
     use windows/winuser
@@ -21,6 +23,8 @@ module windows/powersetting {
     pub fn PowerWriteDCValueIndex(RootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ guiddef.GUID, SubGroupOfPowerSettingsGuid ∈ Option(ptr), PowerSettingGuid ∈ Option(ptr), DcValueIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call PowerWriteDCValueIndex(RootPowerKey, &SchemeGuid, SubGroupOfPowerSettingsGuid, PowerSettingGuid, DcValueIndex) stdcall lib "powrprof" }
     pub fn PowerWriteDCValueIndex_SubGroupOfPowerSettingsGuid(RootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ guiddef.GUID, SubGroupOfPowerSettingsGuid ∈ guiddef.GUID, PowerSettingGuid ∈ Option(ptr), DcValueIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call PowerWriteDCValueIndex(RootPowerKey, &SchemeGuid, &SubGroupOfPowerSettingsGuid, PowerSettingGuid, DcValueIndex) stdcall lib "powrprof" }
     pub fn PowerWriteDCValueIndex_PowerSettingGuid(RootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ guiddef.GUID, SubGroupOfPowerSettingsGuid ∈ Option(ptr), PowerSettingGuid ∈ guiddef.GUID, DcValueIndex ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call PowerWriteDCValueIndex(RootPowerKey, &SchemeGuid, SubGroupOfPowerSettingsGuid, &PowerSettingGuid, DcValueIndex) stdcall lib "powrprof" }
+    fn PowerGetActiveScheme_made(UserRootPowerKey ∈ Option(minwindef.HKEY)) (ActivePolicyGuid ∈ basetsd.ULONG_PTR, r ∈ minwindef.DWORD) { host expr call PowerGetActiveScheme(UserRootPowerKey, &ActivePolicyGuid) stdcall lib "powrprof" }
+    pub fn PowerGetActiveScheme(UserRootPowerKey ∈ Option(minwindef.HKEY)) (ActivePolicyGuid ∈ Option(guiddef.GUID), r ∈ minwindef.DWORD) { (ActivePolicyGuid, r) = PowerGetActiveScheme_made(UserRootPowerKey); (held.once(ActivePolicyGuid, r == 0, false, fn(p) { held.one(p, guiddef.GUID_read) }, fn(p) { ignore(held.LocalFree(p)) }), r) }
     pub fn PowerSetActiveScheme(UserRootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ Option(ptr)) (r ∈ minwindef.DWORD) { host expr call PowerSetActiveScheme stdcall lib "powrprof" }
     pub fn PowerSetActiveScheme_SchemeGuid(UserRootPowerKey ∈ Option(minwindef.HKEY), SchemeGuid ∈ guiddef.GUID) (r ∈ minwindef.DWORD) { host expr call PowerSetActiveScheme(UserRootPowerKey, &SchemeGuid) stdcall lib "powrprof" }
     pub fn PowerSettingRegisterNotification(SettingGuid ∈ guiddef.GUID, Flags ∈ minwindef.DWORD, Recipient ∈ winnt.HANDLE) (RegistrationHandle ∈ Option(winuser.HPOWERNOTIFY), r ∈ minwindef.DWORD) { host expr call PowerSettingRegisterNotification(&SettingGuid, Flags, Recipient, &RegistrationHandle) stdcall lib "powrprof" }
@@ -38,4 +42,4 @@ module windows/powersetting {
     pub EffectivePowerModeMixedReality = 6
 }
 // left out, a pointer to what the header does not say: PowerUnregisterFromEffectivePowerModeNotifications
-// left out, an address answered through a pointer: PowerGetActiveScheme, PowerRegisterForEffectivePowerModeNotifications
+// left out, an address answered through a pointer: PowerRegisterForEffectivePowerModeNotifications

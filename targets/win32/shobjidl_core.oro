@@ -1,19 +1,24 @@
 // shobjidl_core.h (ADR 0126), as the Windows SDK 10.0.26100.0 declares it: each function's prototype is its line of gauntlet/stdlib/win32/shobjidl_core.tsv.
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/shobjidl_core {
+    use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/propsys
     use windows/shtypes
     use windows/winnt
     pub set ASSOC_FILTER = -2^31..2^31-1
+    fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set HTHEME = winnt.HANDLE
     pub set SFGAOF = 0..2^32-1
     pub set SIGDN = -2^31..2^31-1
     pub fn SHSimpleIDListFromPath(pszPath ∈ Array(0..255)) (r ∈ Option(shtypes.LPITEMIDLIST)) where len(pszPath) >= 2 && len(pszPath) % 2 == 0 && pszPath[len(pszPath)-1] == 0 && pszPath[len(pszPath)-2] == 0 ensure pszPath' == pszPath { host expr call SHSimpleIDListFromPath stdcall lib "shell32" niche NULL }
-    pub fn SHGetNameFromIDList(pidl ∈ shtypes.LPCITEMIDLIST, sigdnName ∈ SIGDN) (ppszName ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call SHGetNameFromIDList(pidl, sigdnName, &ppszName) stdcall lib "shell32" }
+    fn SHGetNameFromIDList_made(pidl ∈ shtypes.LPCITEMIDLIST, sigdnName ∈ SIGDN) (ppszName ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call SHGetNameFromIDList(pidl, sigdnName, &ppszName) stdcall lib "shell32" }
+    pub fn SHGetNameFromIDList(pidl ∈ shtypes.LPCITEMIDLIST, sigdnName ∈ SIGDN) (ppszName ∈ Option(String), r ∈ winnt.HRESULT) { (ppszName, r) = SHGetNameFromIDList_made(pidl, sigdnName); (held.once(ppszName, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn SetCurrentProcessExplicitAppUserModelID(AppID ∈ Array(0..255)) (r ∈ winnt.HRESULT) where len(AppID) >= 2 && len(AppID) % 2 == 0 && AppID[len(AppID)-1] == 0 && AppID[len(AppID)-2] == 0 ensure AppID' == AppID { host expr call SetCurrentProcessExplicitAppUserModelID stdcall lib "shell32" }
-    pub fn GetCurrentProcessExplicitAppUserModelID() (AppID ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call GetCurrentProcessExplicitAppUserModelID(&AppID) stdcall lib "shell32" }
+    fn GetCurrentProcessExplicitAppUserModelID_made() (AppID ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call GetCurrentProcessExplicitAppUserModelID(&AppID) stdcall lib "shell32" }
+    pub fn GetCurrentProcessExplicitAppUserModelID() (AppID ∈ Option(String), r ∈ winnt.HRESULT) { (AppID, r) = GetCurrentProcessExplicitAppUserModelID_made(); (held.once(AppID, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub CMF_NORMAL = 0
     pub CMF_DEFAULTONLY = 1
     pub CMF_VERBSONLY = 2

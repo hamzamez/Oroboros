@@ -15,9 +15,9 @@ export fn main() {
         else -> {
             s = a[i]
             if nulfree(s) {
-                (path, r) = shellapi.SHEvaluateSystemCommandTemplate(stringapiset.wide(s), 'none, 'none)
+                (path, _, _, _) = shellapi.SHEvaluateSystemCommandTemplate(stringapiset.wide(s))
                 case path {
-                    'some(p) -> if r >= 0 { ignore(print.print_str(s ++ ": " ++ stringapiset.read(p))) } else { ignore(print.print_str(s ++ ": no program")) }
+                    'some(p) -> ignore(print.print_str(s ++ ": " ++ p))
                     'none -> ignore(print.print_str(s ++ ": no program"))
                 }
             }

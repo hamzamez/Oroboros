@@ -2,6 +2,7 @@
 // ---- drafted off the SDK's header by gauntlet/stdlib/wingen.go: write above this line, and the generator keeps it
 module windows/ncryptprotect {
     use windows/basetsd
+    use windows/held
     use windows/minwindef
     use windows/ncrypt
     use windows/windef
@@ -17,6 +18,10 @@ module windows/ncryptprotect {
     pub fn NCryptQueryProtectionDescriptorName_null(pwszName ∈ Array(0..255), pcDescriptorString ∈ basetsd.SIZE_T inout, dwFlags ∈ minwindef.DWORD) (r ∈ ncrypt.SECURITY_STATUS) where len(pwszName) >= 2 && len(pwszName) % 2 == 0 && pwszName[len(pwszName)-1] == 0 && pwszName[len(pwszName)-2] == 0 && pcDescriptorString == 0 ensure pwszName' == pwszName && pwszName' ↦ _ { host expr call NCryptQueryProtectionDescriptorName(pwszName, NULL, &pcDescriptorString, dwFlags) stdcall lib "ncrypt" }
     pub fn NCryptCreateProtectionDescriptor(pwszDescriptorString ∈ Array(0..255), dwFlags ∈ minwindef.DWORD) (phDescriptor ∈ Option(NCRYPT_DESCRIPTOR_HANDLE), r ∈ ncrypt.SECURITY_STATUS) where len(pwszDescriptorString) >= 2 && len(pwszDescriptorString) % 2 == 0 && pwszDescriptorString[len(pwszDescriptorString)-1] == 0 && pwszDescriptorString[len(pwszDescriptorString)-2] == 0 ensure pwszDescriptorString' == pwszDescriptorString { host expr call NCryptCreateProtectionDescriptor(pwszDescriptorString, dwFlags, &phDescriptor) stdcall lib "ncrypt" }
     pub fn NCryptCloseProtectionDescriptor(hDescriptor ∈ NCRYPT_DESCRIPTOR_HANDLE) (r ∈ ncrypt.SECURITY_STATUS) { host expr call NCryptCloseProtectionDescriptor stdcall lib "ncrypt" }
+    fn NCryptProtectSecret_made(hDescriptor ∈ NCRYPT_DESCRIPTOR_HANDLE, dwFlags ∈ minwindef.DWORD, pbData ∈ Array(0..255), pMemPara ∈ Option(ptr), hWnd ∈ Option(windef.HWND)) (ppbProtectedBlob ∈ basetsd.ULONG_PTR, pcbProtectedBlob ∈ minwindef.ULONG, r ∈ ncrypt.SECURITY_STATUS) where len(pbData) <= 2^32-1 ensure pbData' == pbData { host expr call NCryptProtectSecret(hDescriptor, dwFlags, pbData, len(pbData), pMemPara, hWnd, &ppbProtectedBlob, &pcbProtectedBlob) stdcall lib "ncrypt" }
+    pub fn NCryptProtectSecret(hDescriptor ∈ NCRYPT_DESCRIPTOR_HANDLE, dwFlags ∈ minwindef.DWORD, pbData ∈ Array(0..255), pMemPara ∈ Option(ptr), hWnd ∈ Option(windef.HWND)) (ppbProtectedBlob ∈ Option(Array(0..255)), pcbProtectedBlob ∈ minwindef.ULONG, r ∈ ncrypt.SECURITY_STATUS) where len(pbData) <= 2^32-1 { (ppbProtectedBlob, pcbProtectedBlob, r) = NCryptProtectSecret_made(hDescriptor, dwFlags, pbData, pMemPara, hWnd); (held.once(ppbProtectedBlob, r == 0, false, fn(p) { held.table(p, pcbProtectedBlob) }, fn(p) { ignore(held.LocalFree(p)) }), pcbProtectedBlob, r) }
+    fn NCryptUnprotectSecret_made(dwFlags ∈ minwindef.DWORD, pbProtectedBlob ∈ Array(0..255), pMemPara ∈ Option(ptr), hWnd ∈ Option(windef.HWND)) (phDescriptor ∈ Option(NCRYPT_DESCRIPTOR_HANDLE), ppbData ∈ basetsd.ULONG_PTR, pcbData ∈ minwindef.ULONG, r ∈ ncrypt.SECURITY_STATUS) where len(pbProtectedBlob) <= 2^32-1 ensure pbProtectedBlob' == pbProtectedBlob { host expr call NCryptUnprotectSecret(&phDescriptor, dwFlags, pbProtectedBlob, len(pbProtectedBlob), pMemPara, hWnd, &ppbData, &pcbData) stdcall lib "ncrypt" }
+    pub fn NCryptUnprotectSecret(dwFlags ∈ minwindef.DWORD, pbProtectedBlob ∈ Array(0..255), pMemPara ∈ Option(ptr), hWnd ∈ Option(windef.HWND)) (phDescriptor ∈ Option(NCRYPT_DESCRIPTOR_HANDLE), ppbData ∈ Option(Array(0..255)), pcbData ∈ minwindef.ULONG, r ∈ ncrypt.SECURITY_STATUS) where len(pbProtectedBlob) <= 2^32-1 { (phDescriptor, ppbData, pcbData, r) = NCryptUnprotectSecret_made(dwFlags, pbProtectedBlob, pMemPara, hWnd); (phDescriptor, held.once(ppbData, r == 0, false, fn(p) { held.table(p, pcbData) }, fn(p) { ignore(held.LocalFree(p)) }), pcbData, r) }
     pub fn NCryptStreamUpdate(hStream ∈ NCRYPT_STREAM_HANDLE, pbData ∈ Array(0..255), cbData ∈ basetsd.SIZE_T, fFinal ∈ minwindef.BOOL) (r ∈ ncrypt.SECURITY_STATUS) where cbData <= len(pbData) ensure pbData' == pbData { host expr call NCryptStreamUpdate stdcall lib "ncrypt" }
     pub fn NCryptStreamClose(hStream ∈ NCRYPT_STREAM_HANDLE) (r ∈ ncrypt.SECURITY_STATUS) { host expr call NCryptStreamClose stdcall lib "ncrypt" }
     pub NCRYPT_NAMED_DESCRIPTOR_FLAG = 1
@@ -25,4 +30,4 @@ module windows/ncryptprotect {
 }
 // left out, NCRYPT_PROTECT_STREAM_INFO: it holds an address, and a program has none to give: NCryptStreamOpenToProtect, NCryptStreamOpenToUnprotect
 // left out, NCRYPT_PROTECT_STREAM_INFO_EX: it holds an address, and a program has none to give: NCryptStreamOpenToUnprotectEx
-// left out, an address answered through a pointer: NCryptGetProtectionDescriptorInfo, NCryptProtectSecret, NCryptUnprotectSecret
+// left out, an address answered through a pointer: NCryptGetProtectionDescriptorInfo

@@ -3,10 +3,19 @@
 module windows/iketypes {
     use windows/basetsd
     use windows/fwptypes
+    pub set IKEEXT_AUTHENTICATION_IMPERSONATION_TYPE = -2^31..2^31-1
+    pub set IKEEXT_AUTHENTICATION_METHOD_TYPE = -2^31..2^31-1
+    pub set IKEEXT_CIPHER_ALGORITHM0 = record { algoIdentifier ∈ IKEEXT_CIPHER_TYPE, keyLen ∈ basetsd.UINT32, rounds ∈ basetsd.UINT32 }
+    repr IKEEXT_CIPHER_ALGORITHM0 c(algoIdentifier, keyLen, rounds)
+    pub set IKEEXT_CIPHER_TYPE = -2^31..2^31-1
     pub set IKEEXT_COMMON_STATISTICS0 = record { v4Statistics ∈ IKEEXT_IP_VERSION_SPECIFIC_COMMON_STATISTICS0, v6Statistics ∈ IKEEXT_IP_VERSION_SPECIFIC_COMMON_STATISTICS0, totalPacketsReceived ∈ basetsd.UINT32, totalInvalidPacketsReceived ∈ basetsd.UINT32, currentQueuedWorkitems ∈ basetsd.UINT32 }
     repr IKEEXT_COMMON_STATISTICS0 c(v4Statistics, v6Statistics, totalPacketsReceived, totalInvalidPacketsReceived, currentQueuedWorkitems)
     pub set IKEEXT_COMMON_STATISTICS1 = record { v4Statistics ∈ IKEEXT_IP_VERSION_SPECIFIC_COMMON_STATISTICS1, v6Statistics ∈ IKEEXT_IP_VERSION_SPECIFIC_COMMON_STATISTICS1, totalPacketsReceived ∈ basetsd.UINT32, totalInvalidPacketsReceived ∈ basetsd.UINT32, currentQueuedWorkitems ∈ basetsd.UINT32 }
     repr IKEEXT_COMMON_STATISTICS1 c(v4Statistics, v6Statistics, totalPacketsReceived, totalInvalidPacketsReceived, currentQueuedWorkitems)
+    pub set IKEEXT_DH_GROUP = -2^31..2^31-1
+    pub set IKEEXT_INTEGRITY_ALGORITHM0 = record { algoIdentifier ∈ IKEEXT_INTEGRITY_TYPE }
+    repr IKEEXT_INTEGRITY_ALGORITHM0 c(algoIdentifier)
+    pub set IKEEXT_INTEGRITY_TYPE = -2^31..2^31-1
     pub set IKEEXT_IP_VERSION_SPECIFIC_COMMON_STATISTICS0 = record { totalSocketReceiveFailures ∈ basetsd.UINT32, totalSocketSendFailures ∈ basetsd.UINT32 }
     repr IKEEXT_IP_VERSION_SPECIFIC_COMMON_STATISTICS0 c(totalSocketReceiveFailures, totalSocketSendFailures)
     pub set IKEEXT_IP_VERSION_SPECIFIC_COMMON_STATISTICS1 = record { totalSocketReceiveFailures ∈ basetsd.UINT32, totalSocketSendFailures ∈ basetsd.UINT32 }
@@ -19,6 +28,9 @@ module windows/iketypes {
     repr IKEEXT_KEYMODULE_STATISTICS0 c(v4Statistics, v6Statistics, errorFrequencyTable[388], mainModeNegotiationTime, quickModeNegotiationTime, extendedModeNegotiationTime)
     pub set IKEEXT_KEYMODULE_STATISTICS1 = record { v4Statistics ∈ IKEEXT_IP_VERSION_SPECIFIC_KEYMODULE_STATISTICS1, v6Statistics ∈ IKEEXT_IP_VERSION_SPECIFIC_KEYMODULE_STATISTICS1, errorFrequencyTable ∈ Array(0..255), mainModeNegotiationTime ∈ basetsd.UINT32, quickModeNegotiationTime ∈ basetsd.UINT32, extendedModeNegotiationTime ∈ basetsd.UINT32 }
     repr IKEEXT_KEYMODULE_STATISTICS1 c(v4Statistics, v6Statistics, errorFrequencyTable[388], mainModeNegotiationTime, quickModeNegotiationTime, extendedModeNegotiationTime)
+    pub set IKEEXT_KEY_MODULE_TYPE = -2^31..2^31-1
+    pub set IKEEXT_PROPOSAL0 = record { cipherAlgorithm ∈ IKEEXT_CIPHER_ALGORITHM0, integrityAlgorithm ∈ IKEEXT_INTEGRITY_ALGORITHM0, maxLifetimeSeconds ∈ basetsd.UINT32, dhGroup ∈ IKEEXT_DH_GROUP, quickModeLimit ∈ basetsd.UINT32 }
+    repr IKEEXT_PROPOSAL0 c(cipherAlgorithm, integrityAlgorithm, maxLifetimeSeconds, dhGroup, quickModeLimit)
     pub set IKEEXT_STATISTICS0 = record { ikeStatistics ∈ IKEEXT_KEYMODULE_STATISTICS0, authipStatistics ∈ IKEEXT_KEYMODULE_STATISTICS0, commonStatistics ∈ IKEEXT_COMMON_STATISTICS0 }
     repr IKEEXT_STATISTICS0 c(ikeStatistics, authipStatistics, commonStatistics)
     pub set IKEEXT_STATISTICS1 = record { ikeStatistics ∈ IKEEXT_KEYMODULE_STATISTICS1, authipStatistics ∈ IKEEXT_KEYMODULE_STATISTICS1, ikeV2Statistics ∈ IKEEXT_KEYMODULE_STATISTICS1, commonStatistics ∈ IKEEXT_COMMON_STATISTICS1 }

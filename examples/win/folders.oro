@@ -2,7 +2,7 @@
 //
 //   oro run examples/win/folders.oro
 //
-// The path is the host's text, in UTF-16 (winnt.HostWide).
+// Each path is a copy, and Windows has its own back before the program sees it.
 use win/print
 use windows/combaseapi
 use windows/shlobj_core
@@ -15,7 +15,7 @@ fn at(what ∈ String, id ∈ String) where nulfree(id) {
         (p, no) = shlobj_core.SHGetKnownFolderPath(g, shlobj_core.KF_FLAG_DEFAULT, 'none)
         case p {
             'none -> ignore(print.print_str(what ++ ": nowhere, " ++ decimal(no)))
-            'some(t) -> ignore(print.print_str(what ++ ": " ++ if no == 0 { stringapiset.read(t) } else { "nowhere, " ++ decimal(no) }))
+            'some(t) -> ignore(print.print_str(what ++ ": " ++ t))
         }
     }
 }

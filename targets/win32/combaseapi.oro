@@ -3,12 +3,14 @@
 module windows/combaseapi {
     use windows/basetsd
     use windows/guiddef
+    use windows/held
     use windows/minwindef
     use windows/objidlbase
     use windows/winnt
     pub set AgileReferenceOptions = -2^31..2^31-1
     pub set CO_DEVICE_CATALOG_COOKIE = host "CO_DEVICE_CATALOG_COOKIE__*"
     pub set CO_MTA_USAGE_COOKIE = host "CO_MTA_USAGE_COOKIE__*"
+    fn CoTaskMemFree_block(a1 ∈ ptr) () { host stmt call CoTaskMemFree stdcall lib "ole32" }
     pub set ServerInformation = record { dwServerPid ∈ minwindef.DWORD, dwServerTid ∈ minwindef.DWORD, ui64ServerAddress ∈ basetsd.UINT64 }
     repr ServerInformation c(dwServerPid, dwServerTid, ui64ServerAddress)
     pub fn GetHGlobalFromStream(pstm ∈ Option(ptr)) (phglobal ∈ Option(minwindef.HGLOBAL), r ∈ winnt.HRESULT) { host expr call GetHGlobalFromStream(pstm, &phglobal) stdcall lib "ole32" }
@@ -47,11 +49,14 @@ module windows/combaseapi {
     pub fn CoTestCancel() (r ∈ winnt.HRESULT) { host expr call CoTestCancel stdcall lib "ole32" }
     pub fn CoEnableCallCancellation(pReserved ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoEnableCallCancellation stdcall lib "ole32" }
     pub fn CoDisableCallCancellation(pReserved ∈ Option(ptr)) (r ∈ winnt.HRESULT) { host expr call CoDisableCallCancellation stdcall lib "ole32" }
-    pub fn StringFromCLSID(rclsid ∈ guiddef.GUID) (lplpsz ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call StringFromCLSID(&rclsid, &lplpsz) stdcall lib "ole32" }
+    fn StringFromCLSID_made(rclsid ∈ guiddef.GUID) (lplpsz ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call StringFromCLSID(&rclsid, &lplpsz) stdcall lib "ole32" }
+    pub fn StringFromCLSID(rclsid ∈ guiddef.GUID) (lplpsz ∈ Option(String), r ∈ winnt.HRESULT) { (lplpsz, r) = StringFromCLSID_made(rclsid); (held.once(lplpsz, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn CLSIDFromString(lpsz ∈ Array(0..255)) (pclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(lpsz) >= 2 && len(lpsz) % 2 == 0 && lpsz[len(lpsz)-1] == 0 && lpsz[len(lpsz)-2] == 0 ensure lpsz' == lpsz && lpsz' ↦ _ { host expr call CLSIDFromString(lpsz, &pclsid) stdcall lib "ole32" }
-    pub fn StringFromIID(rclsid ∈ guiddef.GUID) (lplpsz ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call StringFromIID(&rclsid, &lplpsz) stdcall lib "ole32" }
+    fn StringFromIID_made(rclsid ∈ guiddef.GUID) (lplpsz ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call StringFromIID(&rclsid, &lplpsz) stdcall lib "ole32" }
+    pub fn StringFromIID(rclsid ∈ guiddef.GUID) (lplpsz ∈ Option(String), r ∈ winnt.HRESULT) { (lplpsz, r) = StringFromIID_made(rclsid); (held.once(lplpsz, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn IIDFromString(lpsz ∈ Array(0..255)) (lpiid ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(lpsz) >= 2 && len(lpsz) % 2 == 0 && lpsz[len(lpsz)-1] == 0 && lpsz[len(lpsz)-2] == 0 ensure lpsz' == lpsz && lpsz' ↦ _ { host expr call IIDFromString(lpsz, &lpiid) stdcall lib "ole32" }
-    pub fn ProgIDFromCLSID(clsid ∈ guiddef.GUID) (lplpszProgID ∈ Option(winnt.HostWide), r ∈ winnt.HRESULT) { host expr call ProgIDFromCLSID(&clsid, &lplpszProgID) stdcall lib "ole32" }
+    fn ProgIDFromCLSID_made(clsid ∈ guiddef.GUID) (lplpszProgID ∈ basetsd.ULONG_PTR, r ∈ winnt.HRESULT) { host expr call ProgIDFromCLSID(&clsid, &lplpszProgID) stdcall lib "ole32" }
+    pub fn ProgIDFromCLSID(clsid ∈ guiddef.GUID) (lplpszProgID ∈ Option(String), r ∈ winnt.HRESULT) { (lplpszProgID, r) = ProgIDFromCLSID_made(clsid); (held.once(lplpszProgID, r >= 0, false, held.wide, fn(p) { CoTaskMemFree_block(p) }), r) }
     pub fn CLSIDFromProgID(lpszProgID ∈ Array(0..255)) (lpclsid ∈ guiddef.GUID, r ∈ winnt.HRESULT) where len(lpszProgID) >= 2 && len(lpszProgID) % 2 == 0 && lpszProgID[len(lpszProgID)-1] == 0 && lpszProgID[len(lpszProgID)-2] == 0 ensure lpszProgID' == lpszProgID && lpszProgID' ↦ _ { host expr call CLSIDFromProgID(lpszProgID, &lpclsid) stdcall lib "ole32" }
     pub fn StringFromGUID2(rguid ∈ guiddef.GUID, lpsz ∈ Array(0..255) inout, cchMax ∈ minwindef.INT) (r ∈ minwindef.INT) where cchMax >= 0 && 2 * cchMax <= len(lpsz) { host expr call StringFromGUID2(&rguid, lpsz, cchMax) stdcall lib "ole32" }
     pub fn CoCreateGuid() (pguid ∈ guiddef.GUID, r ∈ winnt.HRESULT) { host expr call CoCreateGuid(&pguid) stdcall lib "ole32" }

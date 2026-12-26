@@ -225,11 +225,15 @@ commctrl.ImageList_LoadImageA	lpbmp	lends	A	https://learn.microsoft.com/en-us/wi
 commdlg.GetFileTitleA	a1	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 compressapi.SetCompressorInformation	CompressInformation	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/compressapi/nf-compressapi-setcompressorinformation
 consoleapi.WriteConsoleA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi.WriteConsoleW	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.SetConsoleTitleA	lpConsoleTitle	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi2.SetConsoleTitleW	lpConsoleTitle	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.WriteConsoleInputA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
+consoleapi2.WriteConsoleInputW	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.WriteConsoleOutputA	lpBuffer	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.WriteConsoleOutputAttribute	lpAttribute	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi2.WriteConsoleOutputCharacterA	lpCharacter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+consoleapi2.WriteConsoleOutputCharacterW	lpCharacter	lends	P: the console's server	https://learn.microsoft.com/en-us/windows/console/definitions
 consoleapi3.AddConsoleAliasA	ExeName,Source,Target	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 consoleapi3.ExpungeConsoleCommandHistoryA	ExeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 consoleapi3.GetConsoleAliasA	ExeName,Source	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -283,7 +287,10 @@ dhcpsapi.DhcpV4SetPolicyEnforcement	ServerIpAddress	lends	P: the DHCP server, by
 dhcpsapi.DhcpV6SetStatelessStoreParams	ServerIpAddress	lends	P: the DHCP server, by RPC	https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/69bb809b-b758-4ca8-b6a6-e8c8a292e14c
 diagnosticdataquery.DdqIsDiagnosticRecordSampledIn	eventName,providerName	lends	C: looks up	-
 dsgetdc.DsDeregisterDnsHostRecordsA	DnsDomainName,DnsHostName,ServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsgetdc.DsEnumerateDomainTrustsA	ServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsgetdc.DsGetDcNameA	ComputerName,DomainName,SiteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsgetdc.DsGetDcOpenA	DnsForestName,DnsName,SiteName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+dsgetdc.DsGetDcSiteCoverageA	ServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsgetdc.DsGetSiteNameA	ComputerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsgetdc.DsValidateSubnetNameA	SubnetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 dsparse.DsCrackSpn2A	pszSpn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -482,6 +489,7 @@ lmuse.NetUseDel	UncServerName,UseName	lends	NET	https://learn.microsoft.com/en-u
 lmuse.NetUseEnum	UncServerName	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmwksta.NetWkstaGetInfo	servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmwksta.NetWkstaTransportDel	servername,transportname	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
+lmwksta.NetWkstaTransportEnum	servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lmwksta.NetWkstaUserEnum	servername	lends	NET	https://learn.microsoft.com/en-us/windows/win32/netmgmt/network-management-function-buffers
 lzexpand.GetExpandedNameA	lpszSource	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 lzexpand.LZOpenFileA	lpFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -650,8 +658,15 @@ ntdsapi.DsBindWithCredA	DnsDomainName,DomainControllerName	lends	A	https://learn
 ntdsapi.DsBindWithSpnA	DnsDomainName,DomainControllerName,ServicePrincipalName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsBindWithSpnExA	DnsDomainName,DomainControllerName,ServicePrincipalName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsClientMakeSpnForTargetServerA	ServiceClass,ServiceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsGetDomainControllerInfoA	DomainName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsGetSpnA	ServiceClass,ServiceName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsInheritSecurityIdentityA	DstPrincipal,SrcPrincipal	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsListDomainsInSiteA	site	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsListInfoForServerA	server	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsListServersForDomainInSiteA	domain,site	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsListServersInSiteA	site	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsMakePasswordCredentialsA	Domain,Password,User	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntdsapi.DsMapSchemaGuidsA	rGuids	lends	C: looks up the name of each identifier	-
 ntdsapi.DsRemoveDsDomainA	DomainDN	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsRemoveDsServerA	DomainDN,ServerDN	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsReplicaAddA	NameContext,SourceDsaAddress,SourceDsaDn,TransportDn	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -661,6 +676,9 @@ ntdsapi.DsReplicaSyncA	NameContext	lends	A	https://learn.microsoft.com/en-us/win
 ntdsapi.DsReplicaUpdateRefsA	DsaDest,NameContext	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsReplicaVerifyObjectsA	NameContext	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 ntdsapi.DsServerRegisterSpnA	ServiceClass,UserObjectDN	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+ntsecapi.AuditComputeEffectivePolicyBySid	pSubCategoryGuids	lends	C: computes what the policy says of each subcategory	-
+ntsecapi.AuditComputeEffectivePolicyByToken	pSubCategoryGuids	lends	C: computes what the policy says of each subcategory	-
+ntsecapi.AuditQueryPerUserPolicy	pSubCategoryGuids	lends	C: looks up what the policy says of each subcategory	-
 ntsecapi.AuditSetGlobalSaclA	ObjectTypeName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 objbase.CoLoadLibrary	lpszLibName	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
 objbase.GetClassFile	szFilename	lends	COM	https://learn.microsoft.com/en-us/windows/win32/com/memory-management-rules
@@ -910,6 +928,7 @@ setupapi.SetupDiSetClassRegistryPropertyA	MachineName	lends	A	https://learn.micr
 setupapi.SetupDiSetDevicePropertyW	PropertyBuffer	silent	its page says nothing of how long, nor where it is kept	https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdisetdevicepropertyw
 setupapi.SetupDiSetDeviceRegistryPropertyA	PropertyBuffer	silent	the page does not say	https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdisetdeviceregistrypropertya
 setupapi.SetupFindFirstLineA	Key,Section	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+setupapi.SetupGetFileCompressionInfoA	SourceFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupGetFileCompressionInfoExA	ActualSourceFileNameBuffer,SourceFileName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupGetInfDriverStoreLocationA	FileName,LocaleName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 setupapi.SetupGetInfFileListA	DirectoryPath	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1057,6 +1076,7 @@ sspi.AcquireCredentialsHandleA	pszPackage,pszPrincipal	lends	A	https://learn.mic
 sspi.AddCredentialsA	pszPackage,pszPrincipal	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sspi.AddSecurityPackageA	pszPackageName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sspi.DeleteSecurityPackageA	pszPackageName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+sspi.QuerySecurityPackageInfoA	pszPackageName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sspi.SaslInitializeSecurityContextA	pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 sspi.SspiPromptForCredentialsA	pszPackage,pszTargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 statehelpers.GetRegistryValueWithFallbackW	pwszFallbackSubKey,pwszPrimarySubKey,pwszValue	lends	C: looks up	-
@@ -1240,6 +1260,9 @@ winbase.lstrcmpiA	lpString1,lpString2	lends	A	https://learn.microsoft.com/en-us/
 wincodec.WICMapSchemaToName	pwzSchema	lends	C: converts a text	-
 wincodec.WICMapShortNameToGuid	wzName	lends	C: converts a text	-
 wincred.CredDeleteA	TargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredEnumerateA	Filter	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredFindBestCredentialA	TargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wincred.CredGetTargetInfoA	TargetName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredIsMarshaledCredentialA	MarshaledCredential	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredIsProtectedA	pszProtectedCredentials	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wincred.CredPackAuthenticationBufferA	pszPassword,pszUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
@@ -1653,10 +1676,12 @@ ws2tcpip.GetNameInfoW	pSockaddr	lends	C: reads an address's text or writes it	-
 ws2tcpip.getnameinfo	pSockaddr	lends	C: reads an address's text or writes it	-
 wtsapi32.WTSConnectSessionA	pPassword	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSCreateListenerA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSEnumerateServersA	pDomainName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSGetListenerSecurityA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSOpenServerA	pServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSOpenServerExA	pServerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSQueryListenerConfigA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
+wtsapi32.WTSQueryUserConfigA	pServerName,pUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSSendMessageA	pMessage,pTitle	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSSetListenerSecurityA	pListenerName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings
 wtsapi32.WTSSetUserConfigA	pBuffer,pServerName,pUserName	lends	A	https://learn.microsoft.com/en-us/windows/win32/learnwin32/working-with-strings

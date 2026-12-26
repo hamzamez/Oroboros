@@ -1,2 +1,12 @@
 fn	NetRemoteTOD	dll=netapi32 x86=8	_Check_return_ _Success_(return == 0) DWORD __stdcall NetRemoteTOD(_In_opt_ LPCWSTR UncServerName, _Outptr_result_bytebuffer_(sizeof(TIME_OF_DAY_INFO)) LPBYTE *BufferPtr)
 fn	NetRemoteComputerSupports	dll=netapi32 x86=12	DWORD __stdcall NetRemoteComputerSupports(IN LPCWSTR UncServerName OPTIONAL, IN DWORD OptionsWanted, OUT LPDWORD OptionsSupported)
+type	TIME_OF_DAY_INFO,PTIME_OF_DAY_INFO,LPTIME_OF_DAY_INFO		typedef struct _TIME_OF_DAY_INFO { DWORD tod_elapsedt; DWORD tod_msecs; DWORD tod_hours; DWORD tod_mins; DWORD tod_secs; DWORD tod_hunds; LONG tod_timezone; DWORD tod_tinterval; DWORD tod_day; DWORD tod_month; DWORD tod_year; DWORD tod_weekday; } TIME_OF_DAY_INFO, *PTIME_OF_DAY_INFO, *LPTIME_OF_DAY_INFO
+const	SUPPORTS_REMOTE_ADMIN_PROTOCOL	2
+const	SUPPORTS_RPC	4
+const	SUPPORTS_SAM_PROTOCOL	8
+const	SUPPORTS_UNICODE	16
+const	SUPPORTS_LOCAL	32
+const	SUPPORTS_ANY	4294967295
+const	NO_PERMISSION_REQUIRED	1
+const	ALLOCATE_RESPONSE	2
+const	USE_SPECIFIC_TRANSPORT	2147483648

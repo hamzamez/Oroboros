@@ -1510,6 +1510,9 @@ func (a *intervals) stmt(s *Stmt) {
 			if (ty == core.BigType || p.Kind == emit.ProcessKind && a.tg.ValueType(ty) == core.BigType) && ElemOf(a.tg, a.f.Types[v]) != "" { // and a message's number (heldInMessages)
 				ty = a.f.Types[v]
 			}
+			if p.Kind == emit.ProcessKind && numeralTableType(a.tg, a.f.Types[v]) { // and a message's table of them
+				ty = a.f.Types[v]
+			}
 			a.fs[v] = a.declared(ty)
 			// A MESSAGE'S INTEGER IS IN THE WORD: `send` owes it, being refused what is past it (W5), whatever set it was said to be of
 			if op, _ := opOf(s); op == core.ReceiveName && a.tg.ValueType(ty) == "int" {

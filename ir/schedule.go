@@ -154,6 +154,11 @@ func (w *world) class(ty string) string {
 		}
 		return word
 	}
+	if e, ok := strings.CutPrefix(ty, "array "); ok && !PlantWideTableInTheWords { // and a table of numbers past the word holds them so (heldAs)
+		if c := w.class(e); (c == core.BigType || c == NumeralType(w.tg)) && !strings.HasPrefix(e, "array ") {
+			return "array " + c
+		}
+	}
 	return ty
 }
 

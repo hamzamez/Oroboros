@@ -1496,7 +1496,7 @@ func (c *relCtx) crashed(order []V, owned map[V]bool, plan map[*Region][]relIns)
 	var at []loc
 	c.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OCall && s.Name == "abandon" {
+			if s := &r.Stmts[i]; s.Op == OCall && s.Name == "abandon" && !s.FromTerm {
 				at = append(at, loc{r, i})
 			}
 		}

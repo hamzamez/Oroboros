@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -458,6 +459,14 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				}
 			case OCall:
 				p := tg.Prims.At(s.Name)
+				if held := heldInMessages(tg, p); wideMessage(tg, s) { // a message's table of numbers past the word, whose entries are no limbs yet
+					p.Args = slices.Clone(p.Args)
+					for j, ty := range held.Args {
+						if ty == "array "+core.BigType {
+							p.Args[j] = ty
+						}
+					}
+				}
 				for j, a := range s.Args {
 					// a lending variant's buffer is the λ's, its type the
 					// operand's own: `buffer any` demands nothing (lend.go)

@@ -85,7 +85,7 @@ func (c *cutter) stops(u *procUnit, s *Stmt) bool {
 		return true
 	}
 	if s.Op == OCall && s.Name == "abandon" {
-		return u.name != c.main
+		return u.name != c.main && !s.FromTerm
 	}
 	found := false
 	for _, sub := range s.Sub {

@@ -352,20 +352,28 @@ func heldInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
 	if p.Kind != emit.ProcessKind || PlantWideInTheWords {
 		return p
 	}
-	held := func(ty string) string {
-		if t := tg.ValueType(ty); t == core.BigType || t == core.U64Type && tg.Word.Pair {
-			return core.BigType
-		}
-		return ty
-	}
-	p.Args, p.Results, p.Result = slices.Clone(p.Args), slices.Clone(p.Results), held(p.Result)
+	p.Args, p.Results, p.Result = slices.Clone(p.Args), slices.Clone(p.Results), heldAs(tg, p.Result)
 	for _, tys := range [][]string{p.Args, p.Results} {
 		for i := range tys {
-			tys[i] = held(tys[i])
+			tys[i] = heldAs(tg, tys[i])
 		}
 	}
 	return p
 }
+
+// heldAs is the representation a message holds a value of set ty in, which its set alone chooses since its sender and its receiver are compiled apart; and of a table of numbers its entries' (ADR 0189: ρ([0, n) → S) = [0, n) → ρ(S)).
+func heldAs(tg *emit.Target, ty string) string {
+	if t := tg.ValueType(ty); t == core.BigType || t == core.U64Type && tg.Word.Pair {
+		return core.BigType
+	}
+	if e, ok := strings.CutPrefix(ty, "array "); ok && !strings.HasPrefix(e, "array ") && !PlantWideTableInTheWords && heldAs(tg, e) == core.BigType {
+		return "array " + core.BigType
+	}
+	return ty
+}
+
+// PlantWideTableInTheWords leaves a message's table of numbers past the word to be held as each side would, as before: refused on every target (TestAMessageHoldsATableOfNumbersPastTheWord).
+var PlantWideTableInTheWords bool
 
 // lowered is heldInMessages once the rung is lowered: where the target has no integer of any size of its own, one is K(ℕ*)'s numeral, which says its own length, since two processes may each hold their own in limbs of another width (LowerLimbs).
 func loweredInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
@@ -373,14 +381,19 @@ func loweredInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
 	if p.Kind != emit.ProcessKind || PlantWideInTheWords || tg.HasBig() {
 		return p
 	}
-	if p.Result == core.BigType {
-		p.Result = NumeralType(tg)
+	numeral := func(ty string) string {
+		switch ty {
+		case core.BigType:
+			return NumeralType(tg)
+		case "array " + core.BigType:
+			return "array " + NumeralType(tg)
+		}
+		return ty
 	}
+	p.Result = numeral(p.Result)
 	for _, tys := range [][]string{p.Args, p.Results} { // copies already
-		for i, ty := range tys {
-			if ty == core.BigType {
-				tys[i] = NumeralType(tg)
-			}
+		for i := range tys {
+			tys[i] = numeral(tys[i])
 		}
 	}
 	return p
@@ -389,7 +402,8 @@ func loweredInMessages(tg *emit.Target, p emit.Prim) emit.Prim {
 // wideMessage says a statement is a process's operation one of whose numbers is held in the integers of any size.
 func wideMessage(tg *emit.Target, s *Stmt) bool {
 	p := heldInMessages(tg, tg.Prims.At(s.Name))
-	return p.Kind == emit.ProcessKind && (p.Result == core.BigType || slices.Contains(p.Args, core.BigType) || slices.Contains(p.Results, core.BigType))
+	wide := func(ty string) bool { return ty == core.BigType || ty == "array "+core.BigType }
+	return p.Kind == emit.ProcessKind && (wide(p.Result) || slices.ContainsFunc(p.Args, wide) || slices.ContainsFunc(p.Results, wide))
 }
 
 func hasWideMessage(tg *emit.Target, f *Func) bool {

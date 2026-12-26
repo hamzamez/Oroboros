@@ -33,10 +33,11 @@ const epsilonBase V = 1 << 28
 // tclassOf are a function's classes of integer tables on a target that has an integer of any
 // size to hold an element in.
 type tclassOf struct {
-	parent []V
-	free   map[V]bool // a root whose representation nothing fixes, or fixes at ℤ
-	z      map[V]bool // a root a declaration fixes at the host's integers of any size
-	rows   map[V]V    // a table of tables' root: a member of its rows' class (rowsOf)
+	parent   []V
+	free     map[V]bool // a root whose representation nothing fixes, or fixes at ℤ
+	z        map[V]bool // a root a declaration fixes at the host's integers of any size
+	rows     map[V]V    // a table of tables' root: a member of its rows' class (rowsOf)
+	messages []V        // the tables a message holds in ℤ
 }
 
 // rowsOf is a table of tables' row, a member of the class of every row put into or read out of t's class; -1 where t has none.
@@ -68,6 +69,8 @@ func integerTable(tg *emit.Target, ty string) bool {
 	switch tg.ValueType(e) {
 	case "int", core.BigType:
 		return true
+	case core.U64Type:
+		return tg.Word.Pair && !PlantWideTableInTheWords // whose element is no pair: ℤ's
 	}
 	return false
 }
@@ -164,6 +167,9 @@ func doubleClasses(tg *emit.Target, f *Func) *tclassOf {
 			delete(c.free, c.find(V(v)))
 		}
 	}
+	for _, v := range c.messages { // ℤ's, whatever its numbers are: the other side has it so
+		delete(c.free, c.find(v))
+	}
 	return c
 }
 
@@ -213,6 +219,7 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 			}
 		}
 	}
+	var inMessages []V // the tables a message holds in ℤ
 	fixed := map[V]bool{}
 	fix := func(v V) {
 		if is(v) {
@@ -296,6 +303,19 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 			default:
 				// a host's parameter or result, a callback's, a struct's field, a map's
 				// key list, a comparison of two tables: its representation is another's
+				if s.Op == OCall { // and a message's is its set's (heldAs)
+					p := heldInMessages(tg, tg.Prims.At(s.Name))
+					for j, v := range s.Args {
+						if p.Kind == emit.ProcessKind && j < len(p.Args) && p.Args[j] == "array "+core.BigType {
+							inMessages = append(inMessages, v)
+						}
+					}
+					for j, v := range s.Res {
+						if ty := resultType(p, j); p.Kind == emit.ProcessKind && ty == "array "+core.BigType {
+							inMessages = append(inMessages, v)
+						}
+					}
+				}
 				for _, v := range s.Args {
 					fix(v)
 				}
@@ -371,11 +391,25 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 	// the word, is the rung's own: ε is in B, and what is stored there is demanded
 	c.z = map[V]bool{}
 	for v, ty := range f.Types {
-		if is(V(v)) && tg.ValueType(ElemOf(tg, unbuffer(ty))) == core.BigType {
+		if is(V(v)) && heldAs(tg, ElemOf(tg, unbuffer(ty))) == core.BigType {
 			c.z[c.find(V(v))], c.free[c.find(V(v))] = true, true
 		}
 	}
+	for _, v := range inMessages {
+		if is(v) {
+			c.z[c.find(v)], c.free[c.find(v)] = true, true
+			c.messages = append(c.messages, v)
+		}
+	}
 	return c
+}
+
+// resultType is what p declares its j-th result to be.
+func resultType(p emit.Prim, j int) string {
+	if len(p.Results) >= 2 && j < len(p.Results) {
+		return p.Results[j]
+	}
+	return p.Result
 }
 
 // Δ AT A TABLE HELD IN ℤ IS THE LANGUAGE'S TERM (ADR 0186, 0189). Δ_{Array(S)} = ⋃ₙ Δ_S^n, and a

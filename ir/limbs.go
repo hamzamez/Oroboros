@@ -579,6 +579,15 @@ func inlineInto(f *Func, out []Stmt, callee *Func, args, res []V, ren map[V]V) [
 		return m[v]
 	}
 	body := copyRegion(callee.Body, mv)
+	if !PlantNumeralsCrashAProcess {
+		(&Func{Body: body}).Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Op == OCall && s.Name == "abandon" {
+					s.FromTerm = true
+				}
+			}
+		})
+	}
 	// THE CALLEE'S VERDICTS STAY WITH THE CALLEE: Held is the program's own operation proven before ρ chose (ADR 0210), and a
 	// callee compiled alone was proven under its parameters' sets, which nothing at this site has checked. Its copy is decided
 	// under the site's facts, as before ADR 0210 (a theory's sgn took a magnitude 2^63 and its 0 − q went unchecked)
@@ -619,6 +628,11 @@ func unhold(r *Region) {
 // PlantInlinedHeld keeps an inlined callee's Held: its statements keep the verdicts they had under its own parameters' sets,
 // and the site decides none of them (TestASignedQuotientReachingTheWordsEndIsTheTheorys).
 var PlantInlinedHeld bool
+
+// A CRASH OF THE NUMERALS' OWN IS THE MACHINE'S AND NO PROCESS'S: an integer longer than the largest table is memory that ran out, which ends the program on every target, as Go's and the browser's own integers of any size end it. It is the term's statement (FromTerm), so
+// the cut jumps nowhere for it and the target's crash is what it means (realize.go). Read as the process's own, each sum of two of them was a place the process stops at, and one in a rule was refused.
+// PlantNumeralsCrashAProcess reads it so (TestAMessageHoldsATableOfNumbersPastTheWord).
+var PlantNumeralsCrashAProcess bool
 
 // copyRegion is a deep copy of r with every value mapped by m.
 func copyRegion(r *Region, m func(V) V) *Region {

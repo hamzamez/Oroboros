@@ -96,7 +96,7 @@ func realizeOnly(tg *emit.Target, f *Func, only map[string]bool) (int, error) {
 			// its form the identity and its checked form the restriction, so the
 			// checked term is its meaning, as it is where a target is read by
 			// spelling (realizeSpelled).
-			if s.Op == OCall && s.Name == "abandon" && f.Process && !PlantCrashRealized {
+			if s.Op == OCall && s.Name == "abandon" && f.Process && !s.FromTerm && !PlantCrashRealized {
 				continue
 			}
 			if s.Op == OCall && err == nil {

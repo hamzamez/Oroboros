@@ -1,0 +1,23 @@
+// next/console on Windows. STD_INPUT_HANDLE is -10 and STD_ERROR_HANDLE -12, as a DWORD.
+provides win32 next/console/host {
+    use llvm/os as los
+    use os/host as store
+    use windows/processenv
+
+    // the next byte of the input, and -1 where there is none
+    pub fn byte() (-1..255) {
+        var b := array { 0 : _ ∈ 0..0 }
+        (n, _) = store.readinto(processenv.GetStdHandle(4294967286), b)
+        if n == 1 { b[0] } else { -1 }
+    }
+    pub fn complain(s ∈ String) () { ignore(store.writeall(processenv.GetStdHandle(4294967284), utf8_encode(s ++ "\n"))) }
+
+    // GetEnvironmentVariableA, given room for nothing, answers the room it needs, 1 of an empty value, and 0 where there is no such variable
+    pub fn variable(k ∈ String) (Option(String)) {
+        if nulfree(k) {
+            var b := array { 0 : _ ∈ 0..0 }
+            if processenv.GetEnvironmentVariableA(k, b, 0) == 0 { 'none } else { 'some(store.Getenv(k)) }
+        } else { 'none }
+    }
+    pub fn finish(code ∈ 0..255) (∅) { los.exit(code) }
+}

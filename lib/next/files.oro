@@ -1,0 +1,251 @@
+// files: files and folders, on every host that has them: Go and Windows today. A page has none, and a program that uses this is refused for the browser.
+//
+//   use next/files
+//   case files.read("notes.txt") { result.'ok(b) -> …; result.'err(f) -> io.print_line(files.said(f)) }
+//   files.write("out.bin", b)                                    // result.'ok(()), or why not
+//   files.about(p)                                               // what it is, its size, when it was changed
+//   files.list(dir)                                              // what is in it, sorted by name
+//   files.folders(dir, fn(path, place, r) { … })                 // dir and every folder in it, each with its list
+//   files.reading(p, 65536, fn(b, n) { …; true })                // a file by parts, closed after, whatever happened
+//   files.writing(p, fn(f) { … f.put(b[0:n]) … })                // and writing_new, of a file that is not there yet
+//   files.make(p)  files.remove(p)  files.rename(a, b)
+//   files.temporary(fn(dir) { … })                               // a new folder, gone after
+//
+// WHAT IT IS. A store: from places to what stands there, a file with its bytes, a folder with its names, or a symbolic link. A PLACE is a text as the person wrote it, or as next/path makes it of names. The
+// laws hold where nobody else changes the store between two calls, and each is asked of Go and of Windows (cmd/build/world_test.go):
+//   after write(p, b) is 'ok, read(p) is b, and about(p) says a file of len(b) bytes;
+//   after make(p) is 'ok, list(p) is empty; after remove(p) is 'ok, about(p) is 'missing; after rename(a, b) is 'ok, b is what a was and a is 'missing;
+//   list says each name once, in the order of the names' bytes, and about says of each what list did;
+//   what is opened is closed, on every path.
+// A call that answers a failure has done nothing but for `write`, `writing` and `remove_all`, which may have done a part.
+//
+// WHERE THE HOSTS DIFFER, and it is said:
+//   - THE NAMES. `write`, `writing`, `make` and `rename` ask that the last name of a new place be one the host keeps as it is written, and answer 'no_name where not: Windows takes "a." for
+//     "a" and "nul" for nothing, and says it did as it was told. `path.portable` says of a name whether every host keeps it.
+//   - A name on the disk that is no text, or that this host does not open again under the text it gives, is not in `entries`. How many there are is `unsaid`, and it is not 0 for nothing.
+//   - Windows takes A for a, so the names of one folder differ there in more than their case.
+//   - Windows keeps a file that a program has open from being removed or renamed, and Linux does not: 'other there, with Windows' sentence.
+//   - rename puts a file in the place of a file that is there. Of a folder nothing is promised, and nothing from one disk to another, where it answers 'other.
+//   - Where a file stands on the way to a place, as in "a.txt/b", it is 'missing on Windows and 'other on Linux.
+// What one host alone has, who owns a file, its permissions, its other names, is in that host's own modules: go/os, windows/fileapi.
+use next/files/host
+use next/path
+use order
+use result
+use sort
+
+set Byte = 0..255
+
+// a link is a symbolic one, told and not followed; something else is a device, a pipe, a junction of Windows
+pub set Kind = 'file ∪ 'folder ∪ 'link ∪ 'special
+
+// WHY NOT, each with the host's own error but the last:
+//   'missing     nothing is there, or a folder on the way is not
+//   'exists      something is there already; of `remove`, the folder holds something still
+//   'denied      the host does not allow it
+//   'wrong_kind  a folder where a file is wanted, or a file where a folder is
+//   'other       what else the host says: a full disk, a file another program keeps for itself
+//   'no_name     the place's last name is none here
+pub set Fault = 'missing(error) ∪ 'exists(error) ∪ 'denied(error) ∪ 'wrong_kind(error) ∪ 'other(error) ∪ 'no_name
+
+// size is of a file, and 0 of what is none. changed is in thousandths of a second since 1970 began, UTC, as time.unix is; next/calendar makes a date of it.
+pub set About = record { kind ∈ Kind, size ∈ 0..2^63-1, changed ∈ -2^63..2^63-1 }
+pub set Entry = record { name ∈ String, kind ∈ Kind, size ∈ 0..2^63-1, changed ∈ -2^63..2^63-1 }
+pub set List = record { entries ∈ Array(Entry), unsaid ∈ Nat }
+
+fn kind(k ∈ 0..3) (Kind) { case k { 0 -> 'file; 1 -> 'folder; 2 -> 'link; _ -> 'special } }
+
+fn fault(e ∈ error) (Fault) {
+    if host.missing?(e) { 'missing(e) } else if host.there?(e) { 'exists(e) } else if host.denied?(e) { 'denied(e) } else { 'other(e) }
+}
+
+// what p was asked for as, 0 a file and 1 a folder, and is not
+fn refused(p ∈ String, want ∈ 0..1, e ∈ error) (Fault) {
+    if host.folder(p) == 1 - want { 'wrong_kind(e) } else { fault(e) }
+}
+
+fn done(o ∈ Option(error)) (result.Result((), Fault)) { case o { 'some(e) -> result.'err(fault(e)); 'none -> result.'ok(()) } }
+
+// in our words, one text on every host but where the reason is the host's alone
+pub fn said(f ∈ Fault) (String) {
+    case f {
+        'missing(_) -> "there is none"
+        'exists(_) -> "something is there already"
+        'denied(_) -> "not allowed"
+        'wrong_kind(_) -> "it is not of the kind that was asked for"
+        'other(e) -> host.said(e)
+        'no_name -> "this system keeps no such name"
+    }
+}
+
+// and in the host's own
+pub fn host_said(f ∈ Fault) (String) {
+    case f { 'missing(e) -> host.said(e); 'exists(e) -> host.said(e); 'denied(e) -> host.said(e); 'wrong_kind(e) -> host.said(e); 'other(e) -> host.said(e); 'no_name -> said('no_name) }
+}
+
+// what is at p: of a link, the link itself
+pub fn about(p ∈ String) {
+    (k, size, changed, e) = host.about(p)
+    case e { 'some(e) -> result.'err(fault(e)); 'none -> result.'ok(record { kind : kind(k), size : size, changed : changed }) }
+}
+
+// --- the bytes of a file ---------------------------------------------------------------------------------------------------------------------
+
+pub fn read(p ∈ String) (result.Result(Array(Byte), Fault)) {
+    case host.read(p) { result.'ok(b) -> result.'ok(b); result.'err(e) -> result.'err(refused(p, 0, e)) }
+}
+
+// b as the whole of the file at p, which is made where there is none
+pub fn write(p ∈ String, b ∈ Array(Byte)) (result.Result((), Fault)) {
+    if !host.keeps(p) { result.'err('no_name) } else {
+        case host.write(p, b) { 'none -> result.'ok(()); 'some(e) -> result.'err(refused(p, 0, e)) }
+    }
+}
+
+// A FILE BY PARTS, for one that is not to be in memory whole: visit(b, n) with the next n bytes in b[0:n], 1 <= n <= size, one part after another, until the file ends or `visit` answers false. Each but
+// the last is size bytes. The parts side by side are the file.
+pub fn reading(p ∈ String, size ∈ 1..2^30, visit) {
+    case host.to_read(p) {
+        result.'err(e) -> result.'err(refused(p, 0, e))
+        result.'ok(h) -> {
+            var b := array { 0 : _ ∈ 0..size - 1 }
+            var bad := 'none
+            loop more = true {
+                !more -> ()
+                else -> {
+                    (n, e) = host.fill(h, b)
+                    bad := e
+                    case e { 'some(_) -> again(false); 'none -> if n < 1 { again(false) } else { go = visit(b, n); again(go && n == size) } }
+                }
+            }
+            ignore(host.close(h))
+            case bad { 'some(e) -> result.'err(refused(p, 0, e)); 'none -> result.'ok(()) }
+        }
+    }
+}
+
+// use(f) is run with the file at p open and empty; f.put(b) writes b after what was written. After a failure nothing more is written, f.good() is false, and `writing` answers the failure, that of
+// the closing too, which is where some disks say that they are full.
+pub fn writing(p ∈ String, use) { put_to(p, false, use) }
+
+// the same of a file that is not there yet: where something is, 'exists, and it stays as it was
+pub fn writing_new(p ∈ String, use) { put_to(p, true, use) }
+
+fn put_to(p ∈ String, new, use) {
+    if !host.keeps(p) { result.'err('no_name) } else {
+        case host.to_write(p, new) {
+            result.'err(e) -> result.'err(refused(p, 0, e))
+            result.'ok(h) -> {
+                var bad := 'none
+                r = use(record {
+                    put : fn(b) { case bad { 'some(_) -> (); 'none -> { bad := host.put(h, b) } } },
+                    good : fn() { case bad { 'some(_) -> false; 'none -> true } }
+                })
+                last = host.close(h)
+                case bad {
+                    'some(e) -> { ignore(r); result.'err(fault(e)) }
+                    'none -> case last { 'some(e) -> { ignore(r); result.'err(fault(e)) }; 'none -> result.'ok(r) }
+                }
+            }
+        }
+    }
+}
+
+// --- folders ---------------------------------------------------------------------------------------------------------------------------------
+
+// A set of this file's in a record's field is no set to a header yet (world-2026-12-26 §5), so `more` and `list` state none.
+fn more(t) {
+    if len(t) > 2^40 { abandon("files: more than a million million names in one folder") } else { () }
+    alloc(array { if i < len(t) { t[i] } else { record { name : "", kind : 'file, size : 0, changed : 0 } } : i ∈ 0..2 * len(t) + 15 })
+}
+
+// where the first of the names is, the second, and so on. That they are in order is sort.by's promise; said here it is refused on Windows, and so is `places` (world-2026-12-26 §5).
+fn by_name(names ∈ Array(String)) (p ∈ Array(Int)) ensure len(p) == len(names) && (∀ i ∈ 0..len(p) - 1 : 0 <= p[i] && p[i] < len(names)) {
+    sort.by(array { k : k ∈ 0..len(names) - 1 }, fn(i, j) { order.compare_strings(names[i], names[j]) })
+}
+
+// what is in the folder p
+pub fn list(p ∈ String) {
+    var t := more(array { record { name : "", kind : 'file, size : 0, changed : 0 } : _ ∈ 0..-1 })
+    var n := 0
+    (unsaid, e) = host.scan(p, fn() { 0 <= n && n <= len(t) }, fn(name, k, size, changed) {
+        if n >= len(t) { t := more(t) } else { () }
+        if n < len(t) { t[n] := record { name : name, kind : kind(k), size : size, changed : changed }; n := n + 1 } else { () }
+    })
+    case e {
+        'some(e) -> result.'err(refused(p, 1, e))
+        'none -> {
+            p = by_name(alloc(array { t[i].name : i ∈ 0..n - 1 }))
+            result.'ok(record { entries : alloc(array { t[p[i]] : i ∈ 0..n - 1 }), unsaid : unsaid })
+        }
+    }
+}
+
+fn longer(t) {
+    if len(t) > 2^40 { abandon("files: more than a million million folders") } else { () }
+    alloc(array { if i < len(t) { t[i] } else { "" } : i ∈ 0..2 * len(t) + 15 })
+}
+
+// THE FOLDER root AND EVERY FOLDER IN IT, each once: visit(path, place, r) with its path from root, "" for root itself, its place, and what `list` said of it. A folder comes before those in it, and
+// those in their order, which is the order a person reads a tree in. A link is an entry and is not gone into, so the walk ends. What `visit` puts into a folder after its list was made is not visited.
+pub fn folders(root ∈ String, visit) {
+    var wait := longer(array { "" : _ ∈ 0..-1 })
+    var n := 1
+    loop more = true invariant 0 <= n && n <= len(wait) {
+        !more || n < 1 -> ()
+        else -> {
+            n := n - 1
+            p = wait[n]
+            place = if path.inside(p) { path.under(root, p) } else { root }
+            r = list(place)
+            // the last is put first, so that the first comes off first
+            case r {
+                result.'ok(l) -> loop i = len(l.entries) invariant 0 <= i && i <= len(l.entries) && 0 <= n && n <= len(wait) {
+                    i < 1 -> ()
+                    else -> {
+                        case l.entries[i - 1].kind {
+                            'folder -> {
+                                if n >= len(wait) { wait := longer(wait) } else { () }
+                                if n < len(wait) { wait[n] := if p == "" { l.entries[i - 1].name } else { p ++ "/" ++ l.entries[i - 1].name }; n := n + 1 } else { () }
+                            }
+                            else -> ()
+                        }
+                        again(i - 1)
+                    }
+                }
+                result.'err(_) -> ()
+            }
+            visit(p, place, r)
+            again(true)
+        }
+    }
+}
+
+// --- what is changed -------------------------------------------------------------------------------------------------------------------------
+
+// one new folder, in one that is there
+pub fn make(p ∈ String) (result.Result((), Fault)) { if host.keeps(p) { done(host.make(p)) } else { result.'err('no_name) } }
+
+// a file, a link itself, or a folder that holds nothing
+pub fn remove(p ∈ String) (result.Result((), Fault)) { done(host.remove(p)) }
+
+// p and all that is in it; of a link, the link. What a link in it points to stays. On a failure the rest is removed still, and the first failure answered.
+pub fn remove_all(p ∈ String) (result.Result((), Fault)) {
+    (_, _, _, none) = host.about(p)
+    case none { 'some(e) -> result.'err(fault(e)); 'none -> done(host.remove_all(p)) }
+}
+
+// what is at a is at b, on the same disk. A file that was at b is gone: a program that would keep it asks `about(b)` first, and another program may come between.
+pub fn rename(a ∈ String, b ∈ String) (result.Result((), Fault)) { if host.keeps(b) { done(host.rename(a, b)) } else { result.'err('no_name) } }
+
+// A NEW FOLDER, where this host keeps what does not last, for as long as use(place) runs: its answer is temporary's. The folder is removed with all that is in it, and 'err says that it could not be
+// made, or is not all gone.
+pub fn temporary(use) {
+    case host.fresh() {
+        result.'err(e) -> result.'err(fault(e))
+        result.'ok(p) -> {
+            r = use(p)
+            case host.remove_all(p) { 'some(e) -> { ignore(r); result.'err(fault(e)) }; 'none -> result.'ok(r) }
+        }
+    }
+}

@@ -1,0 +1,11 @@
+// WHAT IS ONE NAME, WHAT EVERY HOST KEEPS, AND WHAT STAYS INSIDE A FOLDER (next/path), the same on a host that has folders and on one that has none: of each text, one 1, windows 2, inside 4,
+// and ten times how many bytes its ending has.
+// inputs: 0 1 2 3 4 5 6 7 8 9 10 11
+// expect: 47 0 5 15 15 4 0 7 0 55 5 45
+// opaque
+use next/path
+fn run(k ∈ 0..11) (Int) {
+    t = array { "a.txt", "", "nul", "..x..", "com1.", "a/b", "../a", "é", "a\\b", "a?.html", "a ", "aux.jpg" }
+    s = t[k]
+    (if path.one(s) { 1 } else { 0 }) + (if path.windows(s) { 2 } else { 0 }) + (if path.inside(s) { 4 } else { 0 }) + 10 * len(utf8_encode(path.ending(s)))
+}

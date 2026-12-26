@@ -37,7 +37,7 @@ func systemMemory() (total, avail uint64, ok bool) {
 	if r, _, _ := globalMemoryStatusEx.Call(uintptr(unsafe.Pointer(&m))); r == 0 {
 		return 0, 0, false
 	}
-	return m.totalPhys, m.availPhys, true
+	return m.totalPhys, min(m.availPhys, m.availPage), true // and what may still be committed: another's 21 GB left 16 available and nothing to commit, and the check died of it (2026-12-26)
 }
 
 // jobLimits is JOBOBJECT_EXTENDED_LIMIT_INFORMATION.

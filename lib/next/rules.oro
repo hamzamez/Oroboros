@@ -23,18 +23,13 @@
 //
 // WHAT IS PROVEN is that it stays in its tables. That it says all that follows and no more is tried, on random facts, against every name in every
 // place (cmd/build/nextrelate_test.go). It is a program's answer and no proof: no claim of the logic rests on it.
-use next/chars
+use grammar
 use next/relation as rel
 use result
 
 WORDS = 32          // how many relations, and
 ASKS = 8            // how many things one rule may ask
 
-// what a name is written with
-fn letter(c) { chars.letter(c) || chars.digit(c) || c == 95 }
-
-// the end of the word that begins at i
-fn ends(src, i) { loop j = i { j < len(src) && letter(src[j]) -> again(j + 1); else -> j } }
 
 // which of the n words at (st, ln) is src[o..e - 1]; n where none is
 fn among(src, st, ln, n, o, e) {
@@ -45,11 +40,27 @@ fn among(src, st, ln, n, o, e) {
     }
 }
 
-// THE NOTATION. Reading it is a machine that looks for one thing at a time; what it answers is where the text is wrong
-// and why, or the rules made into tables, one line for each rule and each thing it asks (`follow` reads them).
+// how the rules are written
+TEXT = grammar.peg {
+    skip <- ([ \t\n\r] / "//" [^\n]*)*
+    rule all <- one+
+    rule one "a rule" <- thing given thing ("," thing)*
+    rule thing <- relation "(" name ("," name)* ")"
+    token given "`if`" <- "if" ![a-zA-Z0-9_]
+    token relation "a relation" <- [a-zA-Z_] [a-zA-Z0-9_]*
+    token name "a name" <- [a-zA-Z_] [a-zA-Z0-9_]*
+}
+// what the fold of a text is told of, by the rules' numbers, from 2 as they are written: 2 r where rule r opens and 2 r + 1 where it closes
+A_RULE = 6
+A_THING = 9
+A_RELATION = 13
+A_NAME = 15
+
+// THE NOTATION: the text's rules, or where it is wrong and why, made into tables, one line for each rule and each thing it asks (`follow` reads them).
 pub notation rules(w ∈ String) {
     src = utf8_encode(w)
-    A = loop i = 0, n = 1 { i >= len(src) -> n; else -> again(i + 1, if src[i] == 40 { n + 1 } else { n }) }
+    (read, ne, ev) = grammar.parse(TEXT, src)
+    A = loop i = 0, n = 1 { i >= ne -> n; else -> again(i + 1, if ev[2 * i] == A_RELATION { n + 1 } else { n }) }
     // an atom, `member(x, g)`, is three numbers, its relation and its two names; `head` says which atom each rule begins with
     var code := array { 0 : _ ∈ 0..3 * A - 1 }
     var pos := array { 0 : _ ∈ 0..3 * A - 1 }       // where each stands in the text
@@ -60,59 +71,53 @@ pub notation rules(w ∈ String) {
     var vs := array { 0 : _ ∈ 0..4 }                // this rule's names
     var vl := array { 0 : _ ∈ 0..4 }
     var np := 0
-    var nr := 0
+    var nr := 0         // how many rules are read, this one with them
     var nv := 0
-    var na := 0         // how many atoms are read, this one with them
-    var m := 0          // how many atoms this rule has with it
-    var k := 0          // how many of its names are read
-    // want: 0 a rule, 1 `(`, 2 a name, 3 `,` or `)`, 4 `if`, 5 an atom, 6 `,` or a rule
-    (bad, why) = loop i = 0, want = 0 {
-        i >= len(src) -> if want == 0 { (0, "there is no rule") } else if want == 6 { (0 - 1, "") } else { (len(src), "the rules end in the middle of one") }
-        chars.blank(src[i]) -> again(i + 1, want)
-        src[i] == 47 && i + 1 < len(src) && src[i + 1] == 47 -> again(loop j = i { j < len(src) && src[j] != 10 -> again(j + 1); else -> j }, want)
-        want == 1 -> if src[i] == 40 { again(i + 1, 2) } else { (i, "a relation's names stand in parentheses, `member(x, g)`") }
-        want == 3 && src[i] == 44 -> if k == 2 { (i, "a relation is of one name or of two") } else { again(i + 1, 2) }
-        want == 3 && src[i] == 41 -> {
-            p = code[3 * na - 3]
-            if pn[p] == 0 { pn[p] := k } else { () }
-            if pn[p] != k { (pos[3 * na - 3], "this relation had another number of names where it was first written") } else {
-                if k == 1 { code[3 * na - 1] := code[3 * na - 2]; pos[3 * na - 1] := pos[3 * na - 2] } else { () }
-                again(i + 1, if m == 0 { 4 } else { 6 })
-            }
-        }
-        want == 3 -> (i, "a `,` or a `)` stands after a name")
-        want == 6 && src[i] == 44 -> again(i + 1, 5)
-        !letter(src[i]) || chars.digit(src[i]) -> (i, "a name begins with a letter")
-        else -> {
-            e = ends(src, i)
-            if want == 4 {
-                if e == i + 2 && src[i] == 105 && src[i + 1] == 102 { again(e, 5) } else { (i, "`if` stands after what a rule makes") }
-            } else if want == 2 {
-                v = among(src, vs, vl, nv, i, e)
-                if v == 3 { (i, "a rule is of three names at most: make a part of it a rule of its own") } else {
-                    if v == nv { vs[nv] := i; vl[nv] := e - i; nv := nv + 1 } else { () }
-                    code[3 * na - 2 + k] := v
-                    pos[3 * na - 2 + k] := i
-                    k := k + 1
-                    again(e, 3)
-                }
-            } else {
-                if want == 6 { nr := nr + 1 } else { () }
-                if want == 5 { m := m + 1 } else { nv := 0; m := 0 }
-                q = among(src, ps, pl, np, i, e)
-                if na == A { (i, "a relation's names stand in parentheses, `member(x, g)`") } else if m > ASKS { (i, "a rule asks 8 things at most") } else if q == WORDS { (i, "there are 32 relations at most") } else {
-                    if q == np { ps[np] := i; pl[np] := e - i; np := np + 1 } else { () }
-                    if m == 0 { head[nr] := na } else { () }
-                    code[3 * na] := q
-                    pos[3 * na] := i
+    var na := 0         // how many atoms, this one with them,
+    var h := 0          // and which it is
+    var k := 0          // how many of its names
+    (bad, why) = if read != 1 { grammar.failure(TEXT, src) } else {
+        // o: where the last thing that opened did
+        loop i = 0, o = 0 {
+            i >= ne -> (0 - 1, "")
+            ev[2 * i] == A_RULE -> { head[nr] := na; nr := nr + 1; nv := 0; again(i + 1, o) }
+            ev[2 * i] == A_RELATION -> {
+                e = ev[2 * i + 1]
+                q = among(src, ps, pl, np, o, e)
+                asked = if nr > 0 { na - head[nr - 1] } else { 0 }
+                if asked > ASKS { (o, "a rule asks 8 things at most") } else if q == WORDS { (o, "there are 32 relations at most") } else {
+                    if q == np { ps[np] := o; pl[np] := e - o; np := np + 1 } else { () }
+                    h := na
+                    code[3 * h] := q
+                    pos[3 * h] := o
                     na := na + 1
                     k := 0
-                    again(e, 1)
+                    again(i + 1, o)
                 }
             }
+            ev[2 * i] == A_NAME -> {
+                e = ev[2 * i + 1]
+                v = among(src, vs, vl, nv, o, e)
+                if k == 2 { (o, "a relation is of one name or of two") } else if v == 3 { (o, "a rule is of three names at most: make a part of it a rule of its own") } else {
+                    if v == nv { vs[nv] := o; vl[nv] := e - o; nv := nv + 1 } else { () }
+                    code[3 * h + 1 + k] := v
+                    pos[3 * h + 1 + k] := o
+                    k := k + 1
+                    again(i + 1, o)
+                }
+            }
+            ev[2 * i] == A_THING -> {
+                p = code[3 * h]
+                if pn[p] == 0 { pn[p] := k } else { () }
+                if pn[p] != k { (pos[3 * h], "this relation had another number of names where it was first written") } else {
+                    if k == 1 { code[3 * h + 2] := code[3 * h + 1]; pos[3 * h + 2] := pos[3 * h + 1] } else { () }
+                    again(i + 1, o)
+                }
+            }
+            else -> again(i + 1, ev[2 * i + 1])
         }
     }
-    n = nr + 1
+    n = nr
     if bad >= 0 { result.'err((bad, why)) } else {
         // THE LINES. A new fact is of the thing asked in place k: its names are 0 and 1, or 0 alone. The others are taken
         // one that has a name known and one not, which is looked up, and those with both known, which are asked at the end.

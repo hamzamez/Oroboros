@@ -24,6 +24,9 @@ import (
 type parser struct {
 	// notations are this file's notations as it writes them, each with the definition it applies, `g.peg` ↦ `g.peg` and, asked for, `peg` ↦ `g.peg` (ADR 0251, 0258)
 	notations map[string]string
+	// mayMean is whether the header in hand is a notation's, and meaning the function its `with` names (ADR 0304)
+	mayMean bool
+	meaning string
 	// imports memoizes what registerSets reads of the modules this source
 	// uses, across the sources of one load (Imports); nil reads them afresh
 	imports *Imports
@@ -793,7 +796,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 	case (p.is("fn") || p.is("notation") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(") && p.peekN(1).text != "(":
 		// A NOTATION IS A DEFINITION (ADR 0251 item 2) whose last parameter is a block's text; what makes it a keyword is the
 		// line `pub notation NAME` an importer reads, so here it is a definition as `fn`'s
-		p.next()
+		notation := p.next().text == "notation"
 		if t := p.peek(); t.kind == tIdent && formWords[t.text] && !PlantFormWordDefined {
 			return nil, nil, p.errorf("a definition named `%s`: the word begins a form of the language, so nothing could call it; choose another name", t.text)
 		}
@@ -802,9 +805,15 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		}
 		name := p.name()
 		claimAt := p.nextAt()
+		p.meaning = ""
+		p.mayMean = notation
 		lam, err := p.lamHeader(false)
 		if err != nil {
 			return nil, nil, err
+		}
+		meaning := p.meaning
+		if meaning != "" && !strings.HasSuffix(p.notations[Spell(name)], MeaningMark) {
+			return nil, nil, p.errorf("the notation %s says `with %s` on another line than its name: a file that uses it reads that line alone", Spell(name), Spell(meaning))
 		}
 		if lam.Claim != nil {
 			lam.Claim.At = claimAt
@@ -813,6 +822,10 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			marked["lemma"] = append(marked["lemma"], name)
 		}
 		public(name)
+		if meaning != "" {
+			public(name + MeaningMark)
+			return []Decl{&DefDecl{Name: name, Value: lam, At: p.nextAt()}, &DefDecl{Name: name + MeaningMark, Value: &Var{Name: meaning}, At: p.nextAt()}}, marked, nil
+		}
 		return []Decl{&DefDecl{Name: name, Value: lam, At: p.nextAt()}}, marked, nil
 	case goneWord[p.peek().text] != "" && p.peekN(1).kind == tIdent:
 		return nil, nil, p.gone()
@@ -1225,6 +1238,11 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 		}
 		break
 	}
+	if p.mayMean && !anon && p.is("with") { // a notation's meaning (ADR 0304)
+		p.next()
+		p.meaning = p.name()
+	}
+	p.mayMean = false
 	var body Tail
 	var err error
 	if !anon && !p.proof && !moded && isTheorem(claim) {
@@ -4454,12 +4472,15 @@ func (p *parser) item() ([]Decl, map[string][]string, error) {
 // first line, the columns removed from each of its lines, and the definition applied to its arguments and its text.
 const NotationName = "#notation"
 
-var declaredNotation = regexp.MustCompile(`(?m)^pub notation ([\p{L}_][\p{L}\p{N}_]*)`)
+var declaredNotation = regexp.MustCompile(`(?m)^pub notation ([\p{L}_][\p{L}\p{N}_]*)([^\n]*\) with [\p{L}_])?`)
 
-// declaredNotations are the notations a module's text declares, each by a line `pub notation NAME`, read without its tokens.
+// declaredNotations are the notations a module's text declares, each by a line `pub notation NAME`, read without its tokens; MeaningMark is after the name of one that has a meaning (ADR 0304).
 func declaredNotations(src string) []string {
 	var out []string
 	for _, m := range declaredNotation.FindAllStringSubmatch(src, -1) {
+		if m[2] != "" {
+			m[1] += MeaningMark
+		}
 		out = append(out, m[1])
 	}
 	return out
@@ -4472,7 +4493,7 @@ type asks struct{ alias, use string }
 var useLine = regexp.MustCompile(`^use\s+([^\s(]+)(?:\s+as\s+([^\s(]+))?\s*(?:\(([^()]*)\))?\s*(?://.*)?$`)
 
 // ownNotation is a line declaring a notation, the file's own, which it writes bare.
-var ownNotation = regexp.MustCompile(`(?m)^(?:pub )?notation ([\p{L}_][\p{L}\p{N}_]*)`)
+var ownNotation = regexp.MustCompile(`(?m)^(?:pub )?notation ([\p{L}_][\p{L}\p{N}_]*)([^\n]*\) with [\p{L}_])?`)
 
 // notationsOf is a file's notations as it writes them, each with the definition it applies (ADR 0251 item 2, ADR 0258): of each module its `use` lines name, before any other line, `m.k` for each k it declares, m its
 // name or its `as`; and bare, k where the line asks for it, `use m (k)`, and where the file declares it. unasked are those it may write only with their module, a bare one's the word to the reader. A module is
@@ -4483,6 +4504,9 @@ func notationsOf(im *Imports, src, dir, root string) (nots map[string]string, un
 	if strings.Contains(src, "notation ") {
 		for _, m := range ownNotation.FindAllStringSubmatch(src, -1) {
 			nots[m[1]] = Unspell(m[1])
+			if m[2] != "" {
+				nots[m[1]] += MeaningMark
+			}
 		}
 	}
 	for i, l := range strings.Split(src, "\n") {
@@ -4515,8 +4539,14 @@ func notationsOf(im *Imports, src, dir, root string) (nots map[string]string, un
 				break
 			}
 		}
-		for _, n := range names {
+		names = slices.Clone(names)
+		for i, n := range names {
+			n, meant := strings.CutSuffix(n, MeaningMark)
+			names[i] = n
 			nots[alias+"."+n] = Unspell(alias) + "." + Unspell(n)
+			if meant {
+				nots[alias+"."+n] += MeaningMark
+			}
 			unasked[n] = append(unasked[n], asks{alias, strings.TrimSpace(strings.SplitN(strings.SplitN(l, "//", 2)[0], "(", 2)[0])})
 		}
 		if u[3] == "" {
@@ -4532,9 +4562,13 @@ func notationsOf(im *Imports, src, dir, root string) (nots map[string]string, un
 				return nil, nil, fmt.Errorf("line %d: %q is no notation of %s, %s; only a notation is asked for by name, any other is written with its module, `%s.name`", i+1, n, path, has, alias)
 			}
 			if was, two := nots[n]; two {
+				was = strings.TrimSuffix(was, MeaningMark)
 				return nil, nil, fmt.Errorf("line %d: %s is written bare already, %s: write this one with its module, `%s.%s { … }`", i+1, n, was, alias, n)
 			}
-			nots[n] = Unspell(alias) + "." + Unspell(n)
+			nots[n] = nots[alias+"."+n]
+			if nots[n] == "" { // of a module that is not there
+				nots[n] = Unspell(alias) + "." + Unspell(n)
+			}
 			delete(unasked, n)
 		}
 	}
@@ -4628,8 +4662,13 @@ func (p *parser) notation(callee string) (Expr, error) {
 	if b.kind != tBlock {
 		return nil, p.errorf("%s is a notation, followed by its block, `%s { … }`", kw.text, kw.text)
 	}
+	callee, meant := strings.CutSuffix(callee, MeaningMark)
 	call := &Apply{Fn: &Var{Name: callee}, Args: append(args, &Lit{T: Str(b.text)})}
-	return &Apply{Fn: &Var{Name: NotationName}, Args: []Expr{&Lit{T: Int(int64(b.first))}, &Lit{T: Int(int64(b.indent))}, call}}, nil
+	read := &Apply{Fn: &Var{Name: NotationName}, Args: []Expr{&Lit{T: Int(int64(b.first))}, &Lit{T: Int(int64(b.indent))}, call}}
+	if meant {
+		return &Apply{Fn: &Var{Name: callee + MeaningMark}, Args: []Expr{read, writtenOf(b.text, b.first, b.indent)}}, nil
+	}
+	return read, nil
 }
 
 // formWords are the words that begin a form wherever they stand, so that a definition so named is called by nothing: `case(3)` reads as a `case`. The words that are Σ_L's own names, `if` and `loop` among them, are refused as such where a module is resolved.

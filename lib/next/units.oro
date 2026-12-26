@@ -19,6 +19,8 @@ pub fn of(v, m, kg, s) { record { v : v, m : m, kg : kg, s : s } }
 
 // the numbers of S with these exponents
 pub set Of(S, m, kg, s) = set { x ∈ record { v ∈ S, m ∈ Int, kg ∈ Int, s ∈ Int } : x.m == m && x.kg == kg && x.s == s }
+// and with u's, a quantity's: `units.Like(0..100, SPEED)` with `SPEED = unit { m/s }` of next/formula
+pub set Like(S, u) = Of(S, u.m, u.kg, u.s)
 pub set Metres(S)    = Of(S, 1, 0, 0)
 pub set Kilograms(S) = Of(S, 0, 1, 0)
 pub set Seconds(S)   = Of(S, 0, 0, 1)
@@ -40,6 +42,11 @@ pub fn minus(a, b) where alike(a, b) { of(a.v - b.v, a.m, a.kg, a.s) }
 pub fn less(a, b) where alike(a, b) { a.v < b.v }
 pub fn times(a, b) { of(a.v * b.v, a.m + b.m, a.kg + b.kg, a.s + b.s) }
 pub fn over(a, b) where b.v != 0 { of(a.v ÷ b.v, a.m - b.m, a.kg - b.kg, a.s - b.s) }
+// a^n, for an n known while compiling, as the unit depends on it
+pub fn power(a, n) {
+    f = loop k = 1, f = fn(x) { x } { k >= n && k >= 0 - n -> f; else -> again(k + 1, fn(x) { times(f(x), x) }) }
+    if n == 0 { number(1) } else if n < 0 { over(number(1), f(a)) } else { f(a) }
+}
 
 // how many of `one` a is: a number, which is where a unit is left
 pub fn in(a, one) where alike(a, one) && one.v != 0 { a.v ÷ one.v }

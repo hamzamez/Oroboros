@@ -112,6 +112,19 @@ func (m *Module) treeResolve(e any, mods []*Module) ([]string, int, error) {
 					}
 				}
 			}
+			if v, ok := x.Fn.(*Var); ok && v.Name == WrittenName && len(x.Args) >= writtenNames { // of the names a text writes, those in scope (written.go)
+				walk(x.Args[3], bound)
+				walk(x.Args[4], bound)
+				for i := writtenNames; i+1 < len(x.Args); i += 2 {
+					if n, ok := x.Args[i+1].(*Var); ok && !bound[n.Name] {
+						if _, err := m.resolveName(Name(n.Name), bound, mods); err != nil {
+							continue
+						}
+					}
+					walk(x.Args[i+1], bound)
+				}
+				return
+			}
 			reflectEach(n, func(k any) { walk(k, bound) })
 		case *Lit, *Claim:
 		case *The:

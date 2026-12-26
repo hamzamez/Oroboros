@@ -69,6 +69,7 @@ type ev struct {
 	shape       map[int]Val   // the shape of the buffer a tree makes, once a store has said it
 	builds      []int         // the buffers' scopes being evaluated, innermost last
 	depth       int
+	writing     int // how many expressions of notations' texts are being evaluated, each inside the last (written.go)
 	steps       int
 	mostSteps   int // what steps may come to in a loop's run (staticLoop), 0 where none is made
 	// logic is the formula being made, where a tree means one (logic.go)
@@ -1084,6 +1085,8 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		return e.the(t, en)
 	case Notation:
 		return e.notation(t, en)
+	case Written:
+		return e.written(t, en)
 	case Round:
 		return e.round(t, en)
 	case Segment:

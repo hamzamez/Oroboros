@@ -1,0 +1,80 @@
+package gen
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
+)
+
+// A NOTATION'S TEXT MAY HOLD THE PROGRAM'S EXPRESSIONS (ADR 0304): its reader says where they are, its meaning asks for their values, and the compiler reads each where the block stands. Here `sum { x; y; … }` adds what stands between its semicolons:
+// a word of the text that is not asked for is nobody's name, one that is asked for is the block's scope's, whatever the notation's own names are, and what is wrong with one is said at its place.
+func TestATextHoldsTheProgramsExpressions(t *testing.T) {
+	planted.Beside(t)
+	const sum = `// a sum of what stands between semicolons, as far as a "|", behind which are words
+pub notation sum(w ∈ String) with value {
+    b = utf8_encode(w)
+    n = loop i = 0 { i >= len(b) || b[i] == 124 -> i; else -> again(i + 1) }
+    record { b : array { b[i] : i ∈ 0..n }, n : n }
+}
+fn value(t, of) {
+    f = loop i = 0, a = 0, f = fn() { 0 } {
+        i > t.n -> f
+        i == t.n || t.b[i] == 59 -> again(i + 1, i + 1, fn() { f() + of(a, i) })
+        else -> again(i + 1, a, f)
+    }
+    f()
+}
+`
+	asked := func(use, body, more string) (string, string) {
+		got, err := surfaceGen(t, "go", map[string]string{"s.oro": sum, "q.oro": "use s (sum)\nTOP = 40\nR = record { m : 7 }\nfn twice(x) { 2 * x }\npub fn own(x) { sum { x; TOP; twice(x); R.m | } }\n",
+			"p.oro": "use s" + use + "\nuse int\nuse q\n" + more + "export fn g(a ∈ 0..100, f ∈ 0..100) (Int) { " + body + " }\n"})
+		if err != nil {
+			return "", err.Error()
+		}
+		return got, ""
+	}
+	for _, c := range [][2]string{
+		{"sum { a; f | }", "return (v0 + v1)"},                        // the meaning's own `a` and `f` are others
+		{"sum { a * f; 3 |}", "return ((v0 * v1) + 3)"},               // an expression, and one of no name
+		{"sum { a | nobody's name, a.b.c, if }", "return v0"},         // words that are not asked for
+		{"sum { r = 2 * a; r |}", "!\"=\" after an expression"},       // no expression
+		{"r = record { v : a }; sum { r.v; f |}", "return (v0 + v1)"}, // a field
+		{"sum { int.abs(a - 5) |}", "(v0 - 5)"},                       // another module's function
+		{"q.own(1)", "return 50"},                                     // a block in a module reads that module's names, hidden or not
+		{"sum { if a < f { a } else { f } |}", "if (v0 < v1)"},
+		{"sum { nobody; a |}", "!nobody is not bound"},
+		{"sum { a; f f |}", "!`f f |`: \"f\" after an expression"},
+		{"sum { a | g }", "return v0"}, // the function's own name, and no call of it
+		{"sum { g(a, f) |}", "!is asked for inside itself: recursion is not in the language"},
+		{"sum { a; |}", "!expression"},
+		{"sum { TOP |}", "!TOP is not bound"}, // q's, and private there
+	} {
+		got, bad := asked(" (sum)", c[0], "")
+		if want, no := strings.CutPrefix(c[1], "!"); no && !strings.Contains(bad, want) || !no && !strings.Contains(got, want) {
+			t.Errorf("%s: want %s, got %s%s", c[0], c[1], got, bad)
+		}
+	}
+	if got, bad := asked("", "s.sum { a; f |}", ""); !strings.Contains(got, "return (v0 + v1)") {
+		t.Errorf("written with its module it is not read: %s%s", got, bad)
+	}
+	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": strings.Replace(sum, ") with value {", ")\n    with value {", 1) + "export fn g(a ∈ 0..9) (Int) { a }\n"}); err == nil || !strings.Contains(err.Error(), "on another line than its name") {
+		t.Errorf("a meaning said on a second line, which a file using the notation does not read, is taken: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantWrittenAllAsked = true
+	_, bad := asked(" (sum)", "sum { a | nobody's name }", "")
+	core.PlantWrittenAllAsked = false
+	if bad == "" {
+		t.Errorf("with every word of a text asked, one that is nobody's is taken all the same, so this test cannot see the rule")
+	}
+	core.PlantWrittenUnresolved = true
+	got, bad := asked(" (sum)", "q.own(1)", "")
+	core.PlantWrittenUnresolved = false
+	if strings.Contains(got, "return 50") {
+		t.Errorf("with a text's names left as they are written a module's own are found all the same, so this test cannot see the rule: %s", bad)
+	}
+}

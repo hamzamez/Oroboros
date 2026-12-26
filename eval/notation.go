@@ -236,16 +236,24 @@ func (e *ev) answered(v Val, t Notation, know func(Val) Val, pass func(Val)) Val
 // placeOf says where byte at of the block's text is in the file, and what stands there to the line's end.
 func (t Notation) placeOf(at int64) string {
 	text, ok := t.text()
-	if !ok || at < 0 || at > int64(len(text)) {
+	if !ok {
+		return ""
+	}
+	return placeIn(text, at, t.First, t.Indent)
+}
+
+// placeIn is the same of a block's text by itself, first the line it begins on and indent what was taken from each of its lines.
+func placeIn(text string, at int64, first, indent int) string {
+	if at < 0 || at > int64(len(text)) {
 		return ""
 	}
 	before := text[:at]
 	start := strings.LastIndexByte(before, '\n') + 1
-	line, col := t.First+strings.Count(before, "\n"), utf8.RuneCountInString(before[start:])+1
-	if t.Indent >= 0 {
-		col += t.Indent
+	line, col := first+strings.Count(before, "\n"), utf8.RuneCountInString(before[start:])+1
+	if indent >= 0 {
+		col += indent
 	} else if start == 0 { // a block on one line: its first line alone begins past the opening
-		col += ^t.Indent
+		col += ^indent
 	}
 	there, _, _ := strings.Cut(text[at:], "\n")
 	if there = strings.TrimSpace(there); there == "" {

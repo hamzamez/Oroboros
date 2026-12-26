@@ -553,6 +553,14 @@ func (r *reader) read(t *core.Term) Exp {
 			x := r.exp(args[2])
 			return Notation{r.any(x), x, int(args[0].Int), int(args[1].Int)}
 		}
+	case core.WrittenName:
+		if w, ok := core.WrittenOf(t); ok {
+			out := Written{r.at(false), w.First, w.Indent, w.Text, r.exp(w.A), r.exp(w.E), w.Names, nil}
+			for _, x := range w.Values {
+				out.Xs = append(out.Xs, r.exp(x))
+			}
+			return out
+		}
 	case core.RoundName:
 		if len(args) >= 3 {
 			x := r.exp(args[1])

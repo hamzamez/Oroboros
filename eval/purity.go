@@ -230,6 +230,8 @@ func walkExp(x Exp, d int, f func(Exp, int) bool) {
 		all(d, t.X)
 	case Notation:
 		all(d, t.X)
+	case Written:
+		all(d, append([]Exp{t.A, t.E}, t.Xs...)...)
 	case Round:
 		all(d, t.X)
 	case MapLit:

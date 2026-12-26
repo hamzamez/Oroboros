@@ -1299,7 +1299,7 @@ var LanguageSignature = map[string]bool{
 	// a range on a term, the discard, and the crash `expect` expands into
 	AscribeName: true, IgnoreName: true, "abandon": true, TypingName: true,
 	// a notation's application, run while compiling (ADR 0251)
-	NotationName: true,
+	NotationName: true, WrittenName: true,
 	// the least and greatest elements of a range, static (ADR 0084's build)
 	"inf": true, "sup": true,
 }
@@ -1445,6 +1445,9 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		return f, nil
 	}
 
+	if IsWritten(t) {
+		return m.resolveWritten(t, bound, mods)
+	}
 	kids := make([]*Term, len(t.Kids))
 	for i, k := range t.Kids {
 		r, err := m.resolve(k, bound, mods)
@@ -1950,6 +1953,9 @@ func called(t *Term) []*Term {
 			return c.Kids[1:]
 		}
 	}
+	if IsWritten(t) && !PlantWrittenAllAsked { // a word of a text is no call, `fn m() { unit { m } }`; one that is asked for is met by the evaluator (eval/written.go)
+		return nil
+	}
 	return t.Kids
 }
 
@@ -2439,6 +2445,9 @@ func (e *Env) unbound(name string, err error) error {
 }
 
 func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
+	if IsWritten(t) && !PlantWrittenAllAsked { // most words of a notation's text are its own, and one it asks for is asked where it is (written.go)
+		return nil
+	}
 	// zero(T)'S ARGUMENT IS A SET, a static value the reducer reads by its name
 	// (a target's C type included, record.go), not a term whose names are bound.
 	if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KName && t.Kids[0].Name == ZeroName &&
@@ -2471,7 +2480,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
 			processNames[t.Name] ||
-			t.Name == CbFnName || t.Name == QedName || t.Name == RemoveName || IsFormulaHead(t.Name) || t.Name == NotationName {
+			t.Name == CbFnName || t.Name == QedName || t.Name == RemoveName || IsFormulaHead(t.Name) || t.Name == NotationName || t.Name == WrittenName {
 			// a callback's state, its slot and a cell parameter's reference
 			// (ADR 0133, core/slot.go); and the logic's four formers (ADR 0145),
 			// which only a claim's condition holds

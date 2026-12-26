@@ -325,6 +325,8 @@ func (u *uses) before(x Exp, n *binders, k bool) bool {
 		return u.before(t.X, n, k)
 	case Notation:
 		return u.before(t.X, n, k)
+	case Written:
+		return u.seq(n, k, append([]Exp{t.A, t.E}, t.Xs...)...)
 	case Round:
 		return u.before(t.X, n, k)
 	case MapLit:

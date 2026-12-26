@@ -2140,5 +2140,14 @@ func notAType(name string, ty *Term) error {
 				"`where`", ShowName(name), set)
 		}
 	}
+	parts := ty.Kids
+	if ty.Kind == KFn { // a tuple's
+		parts = ty.Body().Kids
+	}
+	for _, k := range parts { // a part of it that is none is what to say
+		if k.Kind == KApp && len(k.Kids) == 3 && k.Kids[0].Kind == KName && k.Kids[0].Name == "int" && TypeTerm(k) == "" {
+			return notAType(name, k)
+		}
+	}
 	return fmt.Errorf("%s: %s is not a type", ShowName(name), shown)
 }

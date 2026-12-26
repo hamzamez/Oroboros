@@ -216,3 +216,6 @@ func ranged(s Expr) Expr {
 
 // PlantArrowSeparationErased drops what a function's result is said to be beyond its range, as before (TestAnEndIsATermWhereverASetIsWritten).
 var PlantArrowSeparationErased bool
+
+// PlantHandedBackUncounted counts a header's named results without the places handed back before them, as before (TestAResultsNameIsItsOwn).
+var PlantHandedBackUncounted bool

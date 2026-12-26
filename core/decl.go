@@ -321,12 +321,38 @@ func separated(c *Claim) *Claim {
 		earlier[p.Name] = true
 	}
 	out.laws = laws && out.Pre != nil
+	if a, ok := out.Result.(*Apply); ok {
+		if v, ok := a.Fn.(*Var); ok && v.Name == "tuple" { // OF SEVERAL RESULTS each has its claim, by its own name, and may say the results before it
+			parts := append([]Expr(nil), a.Args...)
+			for i, s := range parts {
+				at, place := lentSet(s)
+				name := ResultComponent(i)
+				if back := c.Back[i]; back != "" { // the place b handed back, b'
+					name = back + "'"
+				}
+				base, claim := lifted(opened(at, earlier, known), &Var{Name: name})
+				if claim != nil {
+					parts[i] = place(base)
+					if !PlantSeparationErased {
+						out.Post = and(claim, out.Post)
+					}
+				}
+				earlier[name], known[name] = true, saidEnds(s, known)
+			}
+			out.Result = &Apply{Pos: a.Pos, Fn: a.Fn, Args: parts, No: a.No}
+		}
+	}
 	if x, s, phi, ok := separation(opened(out.Result, earlier, known)); ok {
 		out.Result = s
 		out.Post = and(renameExpr(phi, map[string]string{x: ResultName}), out.Post)
 	}
-	if s, claim := lifted(opened(out.Result, earlier, known), &Var{Name: ResultName}); claim != nil {
-		out.Result = s
+	at, place := lentSet(out.Result)
+	one := ResultName
+	if back := c.Back[0]; back != "" {
+		one = back + "'"
+	}
+	if s, claim := lifted(opened(at, earlier, known), &Var{Name: one}); claim != nil {
+		out.Result = place(s)
 		if !PlantSeparationErased {
 			out.Post = and(claim, out.Post)
 		}

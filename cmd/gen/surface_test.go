@@ -351,3 +351,35 @@ func TestALentPlaceIsOfItsSetWhenGivenBack(t *testing.T) {
 		t.Errorf("asked at the call alone, as before: %v; the test sees nothing", err)
 	}
 }
+
+// A RESULT'S NAME IS ITS OWN beside a place that is handed back (the wrong answer of ascribed-2026-12-26): `ensure i < 5` was asked of the value before i, and a function that answers 8 was accepted. And a result's set may end at a result before it, and at the parameters.
+func TestAResultsNameIsItsOwn(t *testing.T) {
+	planted.Beside(t)
+	of := func(results, ensure, answer, use string) string {
+		return "fn g(n ∈ 1..9, b ∈ Array(0..9) inout) (" + results + ") " + ensure + " { if len(b) > 0 { b[0] := n }; " + answer + " }\nexport fn f(n ∈ 5..6) (Int) { var t := array { 0 : _ ∈ 0..3 }; " + use + " }\n"
+	}
+	const three = "b' ∈ Array(0..9), c ∈ 0..9, i ∈ 0..9"
+	false_ := of(three, "ensure i < 5", "(b, 3, n)", "(u, c, i) = g(8, t); i")
+	for _, c := range []struct{ src, says string }{
+		{false_, "does not establish its `ensure`, i < 5"},
+		{of(three, "ensure c < 5 && i == n", "(b, 3, n)", "(u, c, i) = g(8, t); assert i == 8; c"), ""},
+		{of("b' ∈ Array(0..9), c ∈ 1..9", "ensure c <= n", "(b, n)", "(u, c) = g(n, t); assert c <= n; c"), ""},
+		{of("c ∈ 1..9, b' ∈ Array(0..9), i ∈ 0..9", "ensure c <= n && i <= c", "(n, b, n - 1)", "(c, u, i) = g(n, t); assert i <= c; c"), ""},
+		{of("b' ∈ Array(0..9), c ∈ 1..n, i ∈ 0..c - 1", "", "(b, n, n - 1)", "(u, c, i) = g(n, t); assert i < c; i"), ""},
+		{of("b' ∈ Array(0..9), c ∈ 1..n, i ∈ 0..c - 1", "", "(b, n, if n < 9 { n } else { 0 })", "(u, c, i) = g(n, t); i"), "i ∈ 0..c - 1"},
+		{of("b' ∈ Array(0..n)", "", "b", "u = g(n, t); u[0]"), "b' ∈ Array(0..n)"},
+		{of("i ∈ 0..c - 1, c ∈ 1..n", "", "(0, n)", "(i, c) = g(n, t); i"), "no end of a range"}, // after it, and not before
+	} {
+		if _, err := onGo(t, c.src); (err == nil) != (c.says == "") || err != nil && !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s\n%v; want %q", c.src, err, c.says)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantHandedBackUncounted = true
+	defer func() { core.PlantHandedBackUncounted = false }()
+	if _, err := onGo(t, false_); err != nil {
+		t.Errorf("the value before it asked, as before: %v; the test sees nothing", err)
+	}
+}

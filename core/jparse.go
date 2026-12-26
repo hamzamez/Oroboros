@@ -1071,7 +1071,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 	if err := distinct(lam.Params, "fn", line); err != nil {
 		return nil, err
 	}
-	results, backs, several := map[string]int{}, 0, false // the named results' places
+	results, several := map[string]int{}, false // the named results' places
 	if p.is("(") {
 		p.next()
 		p.open(true)
@@ -1085,7 +1085,11 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				switch {
 				case p.peek().kind == tIdent && p.peekN(1).text == "∈":
 					rname = p.next().text
-					results[rname] = len(parts) - backs
+					// ITS PLACE AMONG THEM ALL, which is how the loader and the evaluator count. A place handed back before it was left out here, so of `(b' ∈ S, c ∈ T, i ∈ U) ensure i < 5` c was asked, and i was 8 (ascribed-2026-12-26)
+					results[rname] = len(parts)
+					if PlantHandedBackUncounted {
+						results[rname] -= len(claim.Back)
+					}
 					p.next()
 				case p.peek().kind == tIdent && p.peekN(1).kind == tPrime && p.peekN(2).text == "∈":
 					// a primed result, `b' ∈ …`, the parameter b handed back (ADR 0140)
@@ -1116,8 +1120,11 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 					if !containsString(lam.Borrows, Unspell(base)) {
 						return nil, p.errorf("the result %s is primed, so it is the parameter %s handed back, and %s is no `inout` parameter of this definition (ADR 0140)", rname, base, base)
 					}
+					if claim.Back == nil {
+						claim.Back = map[int]string{}
+					}
+					claim.Back[len(parts)] = Unspell(base)
 					parts = append(parts, p.toSet(s, "linear"))
-					backs++
 					if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
 						return nil, err
 					}
@@ -1126,7 +1133,13 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 					}
 					continue
 				}
-				parts = append(parts, p.toSet(s, ""))
+				before := map[string]string{} // a result's set may name the results before it (telescope.go)
+				for n, j := range results {
+					if n != rname {
+						before[Unspell(n)] = ResultComponent(j)
+					}
+				}
+				parts = append(parts, renameExpr(p.toSet(s, ""), before))
 				if err := p.nestedSep(parts[len(parts)-1], true); err != nil {
 					return nil, err
 				}
@@ -1135,7 +1148,13 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 				}
 			}
 			claim.Result = parts[0]
-			several = len(parts)-backs > 1
+			several = len(parts) > 1
+			if several && len(results) > 0 { // each by its name, where a set of theirs is what a refusal says
+				claim.Said = map[string]string{}
+				for n, j := range results {
+					claim.Said[ResultComponent(j)] = Unspell(n)
+				}
+			}
 			if len(parts) > 1 {
 				claim.Result = &Apply{Fn: &Var{Name: "tuple"}, Args: parts}
 			}
@@ -1179,8 +1198,7 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			if err != nil {
 				return nil, err
 			}
-			// A NAMED RESULT is `result`, and one of several its component, by its
-			// place among the results that are no buffer handed back
+			// A NAMED RESULT is `result`, and one of several its component, by its place among them
 			sub := map[string]string{}
 			for n, j := range results {
 				sub[Unspell(n)] = ResultName

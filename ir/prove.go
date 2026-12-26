@@ -50,9 +50,12 @@ type prover struct {
 	sch   []*schema
 	boxed map[string]*schema // by its proxy
 	// answers are the regions a call that answers a truth value is made in, by the proposition its answer is
-	answers      map[string][]*Region
-	choices      map[string]*Stmt // a truth value's choice, by its name in a formula
-	reads        map[string]*read
+	answers map[string][]*Region
+	choices map[string]*Stmt // a truth value's choice, by its name in a formula
+	reads   map[string]*read
+	// rests is the values the claims sought rest on, and restLoops the loops they are variables of; nil where every variable is sought (narrow.go)
+	rests        map[V]bool
+	restLoops    map[*Stmt]bool
 	order        []string
 	at           map[string]int // a read's place in order
 	Open         []string       // the claims not proven
@@ -3581,9 +3584,35 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool, left *int) (*Pr
 		if !fits(func() { x.frames(sought) }) { // what the loops leave as it was, which the invariants are sought with
 			x.quick = false
 		}
-		x.search(sought)
-		if !fits(func() { x.frames(sought) }) {
-			x.quick = false
+		if !PlantVariablesSliceUnread { // by the variables the claims rest on first, and what is left by all there are
+			x.rests, x.restLoops = x.resting(sought)
+			x.search(sought)
+			if !fits(func() { x.frames(sought) }) {
+				x.quick = false
+			}
+			x.rests = nil
+			left := sought[:0:0]
+			for _, s := range sought {
+				at := x.claimAt[s]
+				x.final = true
+				ok := x.holds(at.r, at.at, s.Claim.P, s.Args)
+				x.final = false
+				if ok {
+					x.Stats.Invariant++
+					x.Stats.Open--
+					open = slices.DeleteFunc(open, func(o *Stmt) bool { return o == s })
+				} else {
+					left = append(left, s)
+				}
+			}
+			sought = left
+		}
+		if len(sought) > 0 {
+			SearchesWide.Inc()
+			x.search(sought)
+			if !fits(func() { x.frames(sought) }) {
+				x.quick = false
+			}
 		}
 		var still []*Stmt
 		for _, s := range open {
@@ -3789,6 +3818,9 @@ var PlantExitsUnasked bool
 // PlantStopInLemma.
 // Searches counts the searches for invariants, for a test.
 var Searches tally.N
+
+// SearchesWide counts those of every variable.
+var SearchesWide tally.N
 
 // PlantEveryQuestionSought searches invariants for every question, as before: a library's step asked of two words is then searched for one, and the integers' library on windows took five times as long to build (fitcost-2026-12-15).
 var PlantEveryQuestionSought bool

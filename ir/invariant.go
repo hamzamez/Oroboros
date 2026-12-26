@@ -714,6 +714,9 @@ func (x *prover) houdini(open []*Stmt) {
 	elems := x.elemGoals(open)
 	var loops []*Stmt
 	need := x.sliced(open)
+	if x.rests != nil {
+		need = x.restLoops
+	}
 	x.f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == OLoop && (need == nil || need[s]) {
@@ -725,7 +728,7 @@ func (x *prover) houdini(open []*Stmt) {
 	var tabs []*cand
 	root := bufRoots(x.f)
 	for _, s := range loops {
-		x.inv[s] = append(x.candidates(s, goals), x.claimed(s, open)...)
+		x.inv[s] = x.ofResting(s, append(x.candidates(s, goals), x.claimed(s, open)...))
 	}
 	for round := 0; round < 3; round++ {
 		had := map[string]bool{}
@@ -735,7 +738,7 @@ func (x *prover) houdini(open []*Stmt) {
 		n := len(tabs)
 		for _, s := range loops {
 			for _, c := range x.tableCands(s, goals, elems, root) {
-				if had[fmt.Sprint(c.tab, c.l, c.mod, c.res)] {
+				if had[fmt.Sprint(c.tab, c.l, c.mod, c.res)] || x.rests != nil && !x.rests[c.tab] {
 					continue
 				}
 				x.tabs[c.tab] = append(x.tabs[c.tab], c)

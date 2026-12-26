@@ -7,13 +7,14 @@
 //
 // A PROGRAM THAT NEEDED a matrix's power, over words modulo a prime (next/matrix, next/power).
 use io
+use next/algebra
 use next/matrix
 
 P    = 998244353
 WIDE = 6
 SETS = 64
 
-R = matrix.ring(0, 1, fn(a, b) { (a + b) mod P }, fn(a, b) { a * b mod P }) with { add : fn(c, x, y) { (c + x * y) mod P } }
+R = algebra.modulo(P)
 
 // how many ways to fill a row where the places in `full` are taken already, so that the places in `out` stand into the next: every place is taken, or
 // stands out, or is half of a lying tile, and never two of these

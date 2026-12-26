@@ -333,12 +333,13 @@ func TestRandomNumbersAreXoshirosAndAShuffleKnuths(t *testing.T) {
 		[2]string{"turned(d, 11)", "turned(d, 12)"}, [2]string{"q = 2^32 / n", "q = 2^32 / n / 2 + 1"})
 }
 
-const matrixProgram = `use next/matrix
+const matrixProgram = `use next/algebra
+use next/matrix
 use next/residue
 use io
 ` + wording + `
 P = 10007
-R = matrix.ring(0, 1, fn(a, b) { (a + b) mod P }, fn(a, b) { a * b mod P })
+R = algebra.modulo(P)
 F = matrix.field(R, fn(a) { a == 0 }, fn(c, x, y) { (c + (P - x) * y) mod P }, fn(a, b) { case residue.inverse(b mod P, P) { 'some(x) -> a * x mod P; 'none -> 0 } })
 fn drawn(rows, cols, s0) {
     var t := array { 0 : _ ∈ 0..rows * cols - 1 }

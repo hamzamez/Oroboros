@@ -16,9 +16,10 @@ func TestALibraryAsksForWhatItAnswersOf(t *testing.T) {
 		t.Skip("refuses programs")
 	}
 	matrix := func(a, b, what string) string {
-		return `use next/matrix
+		return `use next/algebra
+use next/matrix
 use io
-R = matrix.ring(0, 1, fn(a, b) { (a + b) mod 97 }, fn(a, b) { a * b mod 97 })
+R = algebra.modulo(97)
 export fn main() {
     a = matrix.of(` + a + `, fn(i, j) { i + j })
     b = matrix.of(` + b + `, fn(i, j) { i + 2 * j })

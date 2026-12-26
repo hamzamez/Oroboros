@@ -511,16 +511,16 @@ func TestTheBestOfAllWays(t *testing.T) {
 	want.WriteString("done\n")
 	relateHolds(t, strings.Replace(waysProgram, "SEED", fmt.Sprint(seed), 1), want.String(), "ways.oro",
 		[2]string{"loop k = 0 invariant", "loop k = 1 invariant"},
-		[2]string{"if p % (n + 1) == 0 { w.here }", "if p % (n + 1) == 1 { w.here }"},
-		[2]string{"w.either(v[head[e]], w.along(v[tail[e]], cost[e]))", "w.either(start[head[e]], w.along(v[tail[e]], cost[e]))"})
+		[2]string{"if p % (n + 1) == 0 { w.times.unit }", "if p % (n + 1) == 1 { w.times.unit }"},
+		[2]string{"w.plus.op(v[head[e]], w.along(v[tail[e]], cost[e]))", "w.plus.op(start[head[e]], w.along(v[tail[e]], cost[e]))"})
 }
 
 func TestAChoiceOfWaysThatHasNoBestIsRefused(t *testing.T) {
 	t.Parallel()
 	// the most over roads that add: round and round is always more, so being here already is not the best of all
-	got := relateRun(t, "../../lib", "use next/ways\nuse io\nexport fn main() { d = ways.close(array { 0 : i ∈ 0..3 }, 2, record { none : 0, here : 0, either : fn(a, b) { if a >= b { a } else { b } }, "+
-		"then : fn(a, b) { if a + b >= ways.FAR { ways.FAR } else { a + b } } }); io.print_int(len(d)) }\n", "go")
-	if !strings.HasPrefix(got, "refused: ") || !strings.Contains(got, "w.either(w.here, a) == w.here") {
+	got := relateRun(t, "../../lib", "use next/algebra\nuse next/ways\nuse io\nexport fn main() { d = ways.close(array { 0 : i ∈ 0..3 }, 2, algebra.semiring(algebra.greatest(0), "+
+		"algebra.monoid(0, fn(a, b) { if a + b >= ways.FAR { ways.FAR } else { a + b } }))); io.print_int(len(d)) }\n", "go")
+	if !strings.HasPrefix(got, "refused: ") || !strings.Contains(got, "w.plus.op(w.times.unit, a) == w.times.unit") {
 		t.Errorf("the longest of ways that go round is taken: %s", got)
 	}
 }

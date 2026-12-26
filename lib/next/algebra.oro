@@ -1,0 +1,138 @@
+// algebra: HOW TWO THINGS ARE PUT TOGETHER, said once, so that what one module is given another can be given too.
+//
+//   use next/algebra
+//   fold.over(t, fold.of(algebra.sum))                      a whole table added up; algebra.product, greatest(lo), least(hi)
+//   fenwick.with(n, 2^32, algebra.modulo(2^32).plus, …)     the first k of one that changes
+//   power.by(x, n, algebra.modulo(1000).times)              one thing with itself, n times
+//   matrix.times(a, b, algebra.numbers)                     and two ways at once, one within the other: + and ·
+//
+// Adding is one way to put two things together, the greater of two is another, one road after another a third. A way is a record of two things, `op`, which does it, and `unit`,
+// which changes nothing: 0 of a sum, 1 of a product. A program says which way it means by giving the record. There are two right ones for almost every set, so none is ever guessed.
+//
+// WHAT CAN BE ASKED OF ONE is a set. A definition that needs it writes `m ∈ algebra.Monoid(S)`, may then rest on its laws, and whoever gives a record owes them where it is given:
+// one for which they do not hold is refused there (ADR 0298). The names are the books':
+//   Monoid(S)        it does not matter which two are put together first, and unit changes nothing
+//   Commutative(S)   nor in which order they stand
+//   Group(S)         and `back(a)` takes a out again
+//   Semiring(S)      two ways: `plus`, in any order, and `times`, which goes into a sum piece by piece; what changes nothing in a sum ends a product.
+//                    `add(c, x, y)` is plus(c, times(x, y)), the one step of all that is made of the two, for where it is had with less work than both
+//   Codec(A, B)      `to` writes an a as a b and `from` reads it back as it was
+// Of an order, order.Preorder says the same. A record may have more labels than are asked for: a group is given where a monoid is asked, and `plus` of a semiring is one too.
+//
+// WHO CAN ASK. A law is asked of whole numbers, all of them or a range, and is decided there of sums, sums with an end, sums modulo n, the greater, the lesser, and products of
+// all numbers; and of products modulo n where n is at most 256, by trying every three. It is not decided of a product modulo a large n, nor of & and |; and matrices and fractions
+// are no set of numbers. So next/power and next/matrix, which are for those, ask nothing, and say so; the records given to them are tried instead (cmd/build/algebra_test.go).
+
+// ---- the sets ---------------------------------------------------------------
+
+// a way with nothing asked of it but that it stays in S
+pub set Way(S) = record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure }
+
+pub set Monoid(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) }
+
+pub set Commutative(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) &&
+    (∀ a ∈ S : ∀ b ∈ S : m.op(a, b) == m.op(b, a)) }
+
+pub set Group(S) = set { m ∈ record { unit ∈ S, op ∈ fn(a ∈ S, b ∈ S) (S) pure, back ∈ fn(a ∈ S) (S) pure } :
+    (∀ a ∈ S : m.op(m.unit, a) == a && m.op(a, m.unit) == a) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) &&
+    (∀ a ∈ S : m.op(m.back(a), a) == m.unit && m.op(a, m.back(a)) == m.unit) }
+
+pub set Semiring(S) = set { r ∈ record { plus ∈ Commutative(S), times ∈ Monoid(S), add ∈ fn(c ∈ S, x ∈ S, y ∈ S) (S) pure } :
+    (∀ a ∈ S : r.times.op(r.plus.unit, a) == r.plus.unit && r.times.op(a, r.plus.unit) == r.plus.unit) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : r.times.op(a, r.plus.op(b, c)) == r.plus.op(r.times.op(a, b), r.times.op(a, c))) &&
+    (∀ a ∈ S : ∀ b ∈ S : ∀ c ∈ S : r.times.op(r.plus.op(a, b), c) == r.plus.op(r.times.op(a, c), r.times.op(b, c))) &&
+    (∀ c ∈ S : ∀ x ∈ S : ∀ y ∈ S : r.add(c, x, y) == r.plus.op(c, r.times.op(x, y))) }
+
+pub set Codec(A, B) = set { c ∈ record { to ∈ fn(a ∈ A) (B) pure, from ∈ fn(b ∈ B) (A) pure } : ∀ a ∈ A : c.from(c.to(a)) == a }
+
+// ---- some of them -----------------------------------------------------------
+
+pub fn monoid(unit, op) { record { unit : unit, op : op } }
+
+pub sum = record { unit : 0, op : fn(a, b) { a + b }, back : fn(a) { -a } }
+pub product = record { unit : 1, op : fn(a, b) { a * b } }
+
+// the greater of two, of numbers from lo on, and the lesser, of numbers up to hi
+pub fn greatest(lo) { record { unit : lo, op : fn(a, b) { if a >= b { a } else { b } } } }
+pub fn least(hi) { record { unit : hi, op : fn(a, b) { if a <= b { a } else { b } } } }
+
+pub fn semiring(plus, times) { record { plus : plus, times : times, add : fn(c, x, y) { plus.op(c, times.op(x, y)) } } }
+
+// + and · of all numbers, and of the numbers 0..n - 1, what n leaves of them, where a sum of products is one remainder and not two
+pub numbers = semiring(sum, product)
+pub fn modulo(n) {
+    record {
+        plus : record { unit : 0, op : fn(a, b) { (a + b) mod n }, back : fn(a) { (n - a) mod n } },
+        times : record { unit : 1 mod n, op : fn(a, b) { a * b mod n } },
+        add : fn(c, x, y) { (c + x * y) mod n }
+    }
+}
+
+// ---- a table put together ---------------------------------------------------
+
+// THE FIRST n OF t PUT TOGETHER, one after another: what a loop over t is claimed to answer.
+pub fn folded(t ∈ Array(Int), n ∈ Nat, m ∈ Way(Int)) (Int) { if n <= 0 { m.unit } else { m.op(folded(t, n - 1, m), t[n - 1]) } }
+// of the first n those in group g alone, group[k] being the group t[k] is in
+pub fn folded_among(t ∈ Array(Int), group ∈ Array(Int), g ∈ Int, n ∈ Nat, m ∈ Way(Int)) (Int) {
+    if n <= 0 { m.unit } else if group[n - 1] == g { m.op(folded_among(t, group, g, n - 1, m), t[n - 1]) } else { folded_among(t, group, g, n - 1, m) }
+}
+
+// and n of them from the k-th on
+pub fn folded_from(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, m ∈ Way(Int)) (Int) { if n <= 0 { m.unit } else { m.op(folded_from(t, k, n - 1, m), t[k + n - 1]) } }
+
+// Tables that agree below n are the same put together.
+pub fn folded_alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat, m ∈ Way(Int)) ()
+    where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
+    ensure ∀ k ∈ 0..n : folded(a, k, m) == folded(b, k, m)
+{
+    if n > 0 { assert folded_alike(a, b, n - 1, m) }
+}
+
+// CUT ANYWHERE: the first k things and the n after them, each put together, are the whole put together, for every way in which grouping does not matter. So two may take a part each.
+pub fn split(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, m ∈ Monoid(Int)) () ensure folded(t, k + n, m) == m.op(folded(t, k, m), folded_from(t, k, n, m)) {
+    if n > 0 { assert split(t, k, n - 1, m) }
+}
+
+// The same of a way whose laws are of the numbers lo..hi alone, and of a table of those; and that what comes out is one of them.
+pub fn split_in(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, lo ∈ Int, hi ∈ Int, m ∈ Monoid(lo..hi)) ()
+    where k + n <= len(t) && (∀ i ∈ 0..len(t) - 1 : lo <= t[i] && t[i] <= hi)
+    ensure folded(t, k + n, m) == m.op(folded(t, k, m), folded_from(t, k, n, m))
+{
+    assert folded_stays(t, k, lo, hi, m)
+    if n > 0 {
+        assert split_in(t, k, n - 1, lo, hi, m)
+        assert from_stays(t, k, n - 1, lo, hi, m)
+        assert one_more(t, k, n, folded(t, k, m), folded_from(t, k, n - 1, m), t[k + n - 1], lo, hi, m)
+    }
+}
+pub fn folded_stays(t ∈ Array(Int), n ∈ Nat, lo ∈ Int, hi ∈ Int, m ∈ Way(lo..hi)) ()
+    where n <= len(t) && (∀ i ∈ 0..len(t) - 1 : lo <= t[i] && t[i] <= hi)
+    ensure lo <= folded(t, n, m) && folded(t, n, m) <= hi
+{
+    if n > 0 { assert folded_stays(t, n - 1, lo, hi, m) }
+}
+fn from_stays(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, lo ∈ Int, hi ∈ Int, m ∈ Way(lo..hi)) ()
+    where k + n <= len(t) && (∀ i ∈ 0..len(t) - 1 : lo <= t[i] && t[i] <= hi)
+    ensure lo <= folded_from(t, k, n, m) && folded_from(t, k, n, m) <= hi
+{
+    if n > 0 { assert from_stays(t, k, n - 1, lo, hi, m) }
+}
+// (p, q and x name what is in the way: the prover asks nothing of them it does not need)
+fn one_more(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, p ∈ Int, q ∈ Int, x ∈ Int, lo ∈ Int, hi ∈ Int, m ∈ Monoid(lo..hi)) ()
+    where 0 < n && k + n <= len(t) && q == folded_from(t, k, n - 1, m) && x == t[k + n - 1] && folded(t, k + n - 1, m) == m.op(p, q) &&
+        lo <= p && p <= hi && lo <= q && q <= hi && lo <= x && x <= hi
+    ensure folded(t, k + n, m) == m.op(p, folded_from(t, k, n, m))
+{
+    assert grouped(p, q, x, lo, hi, m)
+    assert longer(t, k, n, p, q, x, m)
+}
+fn grouped(p ∈ Int, q ∈ Int, x ∈ Int, lo ∈ Int, hi ∈ Int, m ∈ Monoid(lo..hi)) () where lo <= p && p <= hi && lo <= q && q <= hi && lo <= x && x <= hi
+    ensure m.op(m.op(p, q), x) == m.op(p, m.op(q, x)) { }
+fn longer(t ∈ Array(Int), k ∈ Nat, n ∈ Nat, p ∈ Int, q ∈ Int, x ∈ Int, m ∈ Way(Int)) ()
+    where 0 < n && k + n <= len(t) && folded(t, k + n - 1, m) == m.op(p, q) && q == folded_from(t, k, n - 1, m) && x == t[k + n - 1] && m.op(m.op(p, q), x) == m.op(p, m.op(q, x))
+    ensure folded(t, k + n, m) == m.op(p, folded_from(t, k, n, m)) { }

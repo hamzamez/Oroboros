@@ -4,6 +4,7 @@
 //   total         = fold.over(t, fold.sum())
 //   (n, most)     = fold.over(t, fold.both(fold.count(), fold.most(0)))                            one pass, two answers
 //   large         = fold.over(sales, fold.keeping(fn(s) { s.amount > 500 })(fold.count()))         a stage before a fold is a fold
+//   longest       = fold.over(roads, fold.of(algebra.greatest(0)))                           any way to put two together (next/algebra)
 //   by_region     = fold.over(sales, fold.by(8, fn(s) { s.region }, fold.count()))           a fold for each group
 //
 // WHAT IT IS. A fold is a state it starts from, a step that takes an element in, and an answer read off the state. What is done
@@ -26,22 +27,27 @@
 // A FOLD THAT JOINS has a `join`: of the states of two tables it makes the state of the one after the other. That is what lets the
 // whole be had from the groups, `joined`, with no second look at the elements. Every fold here joins but `from`'s and `top`'s.
 
+use next/algebra
+
 // ---- what a fold says ------------------------------------------------------
 
 // t[0] + … + t[n - 1]
-pub fn total(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { total(t, n - 1) + t[n - 1] } }
+pub fn total(t ∈ Array(Int), n ∈ Nat) (Int) { algebra.folded(t, n, algebra.sum) }
 
 // the same of the elements in group g alone, group[k] being the group t[k] is in
-pub fn total_in(t ∈ Array(Int), group ∈ Array(Int), g ∈ Int, n ∈ Nat) (Int) {
-    if n == 0 { 0 } else { total_in(t, group, g, n - 1) + (if group[n - 1] == g { t[n - 1] } else { 0 }) }
-}
+pub fn total_in(t ∈ Array(Int), group ∈ Array(Int), g ∈ Int, n ∈ Nat) (Int) { algebra.folded_among(t, group, g, n, algebra.sum) }
 
 // What a fold has seen, s: the first `upto` of `size` elements, the k-th as it comes to the fold `at(k)`, where `has(k)`, and of
-// those only group g's where the pass is parted in groups.
+// those only group g's where the pass is parted in groups. `sifted` is whether a stage may have left one out.
 
 // f of each element seen, added up
 pub fn added(s, f) {
     if s.parted { total_in(taken(s, f), array { s.group(k) : k ∈ 0..s.size - 1 }, s.g, s.upto) } else { total(taken(s, f), s.upto) }
+}
+// the elements seen, put together by m. What was left out is in no group, -1
+pub fn together(s, m) {
+    v = array { s.at(k) : k ∈ 0..s.size - 1 }
+    if s.parted || s.sifted { algebra.folded_among(v, array { if s.has(k) { s.group(k) } else { -1 } : k ∈ 0..s.size - 1 }, s.g, s.upto, m) } else { algebra.folded(v, s.upto, m) }
 }
 fn taken(s, f) { array { if s.has(k) { f(s.at(k)) } else { 0 } : k ∈ 0..s.size - 1 } }
 
@@ -82,6 +88,10 @@ pub fn from(start, step) {
 fn plain(start, step, join, says) {
     made(record { start : fn() { start }, step : step, join : join, full : fn(a) { false }, holds : fn(a) { true }, says : says, answer : fn(a) { a } })
 }
+
+// Any way to put two together, a record of next/algebra's: from what changes nothing, each element put with those before it. In groups 0..n - 1, and what `keeping` leaves
+// out counts for nothing. Whoever takes the states of two tables together, `joined`, rests on it that grouping does not matter.
+pub fn of(m) { plain(m.unit, m.op, m.op, fn(a, s) { a == together(s, m) }) }
 
 pub fn sum() { plain(0, fn(a, x) { a + x }, fn(a, b) { a + b }, fn(a, s) { a == added(s, fn(x) { x }) }) }
 
@@ -166,10 +176,10 @@ pub fn mapping(f) { fn(m) {
 pub fn keeping(p) { fn(m) {
     m with {
         step : fn(a, x) { if p(x) { m.step(a, x) } else { a } },
-        says : fn(a, s) { m.says(a, s with { has : fn(k) { s.has(k) && p(s.at(k)) } }) },
+        says : fn(a, s) { m.says(a, s with { has : fn(k) { s.has(k) && p(s.at(k)) }, sifted : true }) },
         open : fn(use_it) { m.open(fn(q) { use_it(q with {
             put : fn(x) { if p(x) { q.put(x) } else { () } },
-            says : fn(s) { q.says(s with { has : fn(k) { s.has(k) && p(s.at(k)) } }) }
+            says : fn(s) { q.says(s with { has : fn(k) { s.has(k) && p(s.at(k)) }, sifted : true }) }
         }) }) }
     }
 } }
@@ -224,7 +234,7 @@ pub fn top(k, c) {
 pub fn over(t, m) {
     m.open(fn(a) {
         loop i = 0 invariant 0 <= i && i <= len(t) &&
-            a.says(record { size : len(t), upto : i, at : fn(k) { t[k] }, has : fn(k) { true }, parted : false, group : fn(k) { 0 }, g : 0 })
+            a.says(record { size : len(t), upto : i, at : fn(k) { t[k] }, has : fn(k) { true }, parted : false, sifted : false, group : fn(k) { 0 }, g : 0 })
         {
             i >= len(t) -> a.answer()
             a.full() -> a.answer()

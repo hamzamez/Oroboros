@@ -1,72 +1,75 @@
 // fenwick: THE FIRST k THINGS PUT TOGETHER, asked again and again while the things change.
 //
 //   use next/fenwick
-//   count = record { unit : 0, op : fn(x, y) { (x + y) mod 2^32 } }
-//   fenwick.with(1000, 2^32, count, fn(seen) {            1000 things, each `unit` at first
+//   use next/algebra
+//   fenwick.with(1000, 2^32, algebra.modulo(2^32).plus, fn(seen) {        1000 things, each `unit` at first
 //       seen.add(i, 1)          1 put with thing i
 //       n = seen.upto(k)        things 0 to k - 1 put together, here added up
+//       n = seen.stretch(i, k)  things i to k - 1, where i <= k and what is put in can be taken out
 //   })
 //
 // A table answers the one in a step and the other in k; this answers both in as many steps as k has digits in base 2 that are 1, or
 // n digits in all (Peter M. Fenwick, 1994).
 //
-// THE PROGRAM SAYS WHAT PUTTING TOGETHER IS: `op` on the numbers 0..size - 1, and `unit`. A sum is one modulo size, which is the sum
+// THE PROGRAM SAYS WHAT PUTTING TOGETHER IS: `op` on the numbers 0..size - 1, and `unit`, a record of next/algebra's or of its own. A sum is one modulo size, which is the sum
 // itself while that is below size: a bound is part of what is said, so what the tree holds is known to fit. Also the greatest or
-// the least of two, the greatest common divisor, `&`, `|` and `⊕`. What each operation needs of it is asked, and no more:
-//   - `upto` needs that grouping does not matter and that unit changes nothing (Joined). Order may matter.
-//   - `add` needs that neither grouping nor order matters (Mixed): x goes in the middle of what a node has already put together.
-// So a program that gives `add` an `op` whose order matters is refused. Things i to k - 1 together are had where what is put in can be
-// taken out: of sums, upto(k) - upto(i). Of a greatest they are not.
+// the least of two. (A common divisor, `&` and `|` are such ways too, and are refused: that they are is not decided yet.) What each operation needs of it is asked, and no more:
+//   - `upto` needs that grouping does not matter and that unit changes nothing (algebra.Monoid). Order may matter.
+//   - `add` needs that order does not matter either (algebra.Commutative): x goes in the middle of what a node has already put together.
+//   - `stretch` needs `back`, which takes a thing out again (algebra.Group): a sum has one, a greatest has none.
+// So a program that gives `add` an `op` whose order matters is refused.
 //
-// A loop that uses the tree says `seen.ok()` in its invariant, and there upto(k) is `seen.total(k)`, the fold of the first k one by one.
-
-// ---- the laws ---------------------------------------------------------------
-
-// The numbers 0..size - 1 and a way to put two of them together that gives one of them.
-set Closed(size) = set { m ∈ record { unit ∈ 0..size - 1, op ∈ fn(a ∈ 0..size - 1, b ∈ 0..size - 1) (0..size - 1) pure } : (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : 0 <= m.op(a, b) && m.op(a, b) < size) }
-
-// Put together one after another, however they are grouped; and unit changes nothing.
-pub set Joined(size) = set { m ∈ record { unit ∈ 0..size - 1, op ∈ fn(a ∈ 0..size - 1, b ∈ 0..size - 1) (0..size - 1) pure } : (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : 0 <= m.op(a, b) && m.op(a, b) < size) &&
-    (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : ∀ c ∈ 0..size - 1 : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) && (∀ a ∈ 0..size - 1 : m.op(m.unit, a) == a && m.op(a, m.unit) == a) }
-
-// Put together in any order, however they are grouped.
-pub set Mixed(size) = set { m ∈ record { unit ∈ 0..size - 1, op ∈ fn(a ∈ 0..size - 1, b ∈ 0..size - 1) (0..size - 1) pure } : (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : 0 <= m.op(a, b) && m.op(a, b) < size) &&
-    (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : ∀ c ∈ 0..size - 1 : m.op(m.op(a, b), c) == m.op(a, m.op(b, c))) && (∀ a ∈ 0..size - 1 : ∀ b ∈ 0..size - 1 : m.op(a, b) == m.op(b, a)) }
+// A loop that uses the tree says `seen.ok()` in its invariant, and there upto(k) is `seen.total(k)`, the fold of the first k one by one (algebra.folded).
+use next/algebra
 
 // ---- the tree ---------------------------------------------------------------
 
 // What the nodes of t say of the first k things: node k, t[k - 1], is of those from k & (k - 1) to k - 1, and the nodes before it
 // say the others.
-pub fn before(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, t ∈ Array(Int), k ∈ Nat) (Int) {
-    if k <= 0 { m.unit } else { m.op(before(m, t, k & (k - 1)), t[k - 1]) }
+pub fn before(t ∈ Array(Int), k ∈ Nat, m ∈ algebra.Way(Int)) (Int) {
+    if k <= 0 { m.unit } else { m.op(before(t, k & (k - 1), m), t[k - 1]) }
 }
 
 // The first k things, put together.
-pub fn upto(t ∈ Array(Int), k ∈ Nat, size ∈ Nat, m ∈ Joined(size)) (r ∈ Int)
+pub fn upto(t ∈ Array(Int), k ∈ Nat, size ∈ Nat, m ∈ algebra.Monoid(0..size - 1)) (r ∈ Int)
     where k <= len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
-    ensure r == before(m, t, k) && 0 <= r && r < size
+    ensure r == before(t, k, m) && 0 <= r && r < size
 {
-    assert held(size, m, t, len(t))
-    assert m.op(before(m, t, k), m.unit) == before(m, t, k)
-    loop j = k, a = m.unit invariant 0 <= j && j <= k && 0 <= a && a < size && m.op(before(m, t, j), a) == before(m, t, k) {
+    assert held(t, len(t), size, m)
+    assert m.op(before(t, k, m), m.unit) == before(t, k, m)
+    loop j = k, a = m.unit invariant 0 <= j && j <= k && 0 <= a && a < size && m.op(before(t, j, m), a) == before(t, k, m) {
         j > 0 -> {
-            assert read(size, m, t, j, a)
+            assert read(t, j, a, size, m)
             again(j & (j - 1), m.op(t[j - 1], a))
         }
         else -> a
     }
 }
 
+// Things i to k - 1 put together: the first k with the first i taken out again.
+pub fn stretch(t ∈ Array(Int), i ∈ Nat, k ∈ Nat, size ∈ Nat, m ∈ algebra.Group(0..size - 1)) (r ∈ Int)
+    where i <= k && k <= len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
+    ensure m.op(before(t, i, m), r) == before(t, k, m) && 0 <= r && r < size
+{
+    without(upto(t, i, size, m), upto(t, k, size, m), size, m)
+}
+fn without(p ∈ Int, q ∈ Int, size ∈ Nat, m ∈ algebra.Group(0..size - 1)) (r ∈ Int) where 0 <= p && p < size && 0 <= q && q < size
+    ensure m.op(p, r) == q && 0 <= r && r < size
+{
+    assert m.op(m.op(p, m.back(p)), q) == m.op(p, m.op(m.back(p), q))
+    m.op(m.back(p), q)
+}
+
 // x put with thing i.
-pub fn add(t ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ Mixed(size)) ()
+pub fn add(t ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
     where i < len(t) && x < size && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
     ensure (∀ k ∈ 0..len(t) - 1 : 0 <= t'[k] && t'[k] < size) &&
-        (∀ k ∈ 0..len(t) : before(m, t', k) == (if k > i { m.op(before(m, t, k), x) } else { before(m, t, k) }))
+        (∀ k ∈ 0..len(t) : before(t', k, m) == (if k > i { m.op(before(t, k, m), x) } else { before(t, k, m) }))
 {
     // what t was, and the numbers j & (j - 1): read by the proof alone, so neither is made
     was = alloc(array { t[k] : k ∈ 0..len(t) - 1 })
     d = alloc(array { (k + 1) & k : k ∈ 0..len(t) - 1 })
-    assert alike(m, was, t, len(t))
+    assert alike(was, t, len(t), m)
     loop j = i + 1
         invariant i < j && j & (j - 1) <= i && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size) &&
             (∀ p ∈ 1..len(t) : t[p - 1] == (if p < j && p > i && d[p - 1] <= i { m.op(was[p - 1], x) } else { was[p - 1] }))
@@ -74,98 +77,90 @@ pub fn add(t ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ Mix
         j <= len(t) -> { visit(t, was, d, i, j, x, size, m); again(j + (j - (j & (j - 1)))) }
         else -> ()
     }
-    assert moved(size, m, was, t, i, x, len(t))
+    assert moved(was, t, i, x, len(t), size, m)
     ()
 }
 
 // ---- the tree of a table ----------------------------------------------------
 
-// a's first n things put together, one after another: what a tree is asked to know.
-pub fn total(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), n ∈ Nat) (Int) { if n <= 0 { m.unit } else { m.op(total(m, a, n - 1), a[n - 1]) } }
-
 // A tree whose nodes are all unit is that of a table of units.
-pub fn empty(size ∈ Nat, m ∈ Joined(size), t ∈ Array(Int), n ∈ Nat) ()
+pub fn empty(t ∈ Array(Int), n ∈ Nat, size ∈ Nat, m ∈ algebra.Monoid(0..size - 1)) ()
     where n <= len(t) && (∀ k ∈ 0..len(t) - 1 : t[k] == m.unit)
-    ensure ∀ k ∈ 0..n : before(m, t, k) == m.unit && total(m, t, k) == m.unit
+    ensure ∀ k ∈ 0..n : before(t, k, m) == m.unit && algebra.folded(t, k, m) == m.unit
 {
-    if n > 0 { assert empty(size, m, t, n - 1) }
+    if n > 0 { assert empty(t, n - 1, size, m) }
 }
 
 // b is a with x put with thing i: what add does to a tree, done to the table it is of
-pub fn put(size ∈ Nat, m ∈ Mixed(size), a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat) ()
+fn put_once(a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
     where n <= len(a) && len(b) == len(a) && i < len(a) && x < size && (∀ k ∈ 0..len(a) - 1 : 0 <= a[k] && a[k] < size) &&
         b[i] == m.op(a[i], x) && (∀ k ∈ 0..len(a) - 1 : k != i ⇒ b[k] == a[k])
-    ensure ∀ k ∈ 0..n : 0 <= total(m, a, k) && total(m, a, k) < size && total(m, b, k) == (if k > i { m.op(total(m, a, k), x) } else { total(m, a, k) })
+    ensure ∀ k ∈ 0..n : 0 <= algebra.folded(a, k, m) && algebra.folded(a, k, m) < size && algebra.folded(b, k, m) == (if k > i { m.op(algebra.folded(a, k, m), x) } else { algebra.folded(a, k, m) })
 {
     if n > 0 {
-        assert put(size, m, a, b, i, x, n - 1)
-        assert next(size, m, a, b, i, x, n, total(m, a, n - 1), a[n - 1])
+        assert put_once(a, b, i, x, n - 1, size, m)
+        assert next(a, b, i, x, n, algebra.folded(a, n - 1, m), a[n - 1], size, m)
     }
 }
-fn next(size ∈ Nat, m ∈ Mixed(size), a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, p ∈ Nat, q ∈ Nat) ()
-    where 0 < n && n <= len(a) && len(b) == len(a) && x < size && p < size && q < size && p == total(m, a, n - 1) && q == a[n - 1] &&
-        b[n - 1] == (if n - 1 == i { m.op(q, x) } else { q }) && total(m, b, n - 1) == (if n - 1 > i { m.op(p, x) } else { p })
-    ensure 0 <= total(m, a, n) && total(m, a, n) < size && total(m, b, n) == (if n > i { m.op(total(m, a, n), x) } else { total(m, a, n) })
+fn next(a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, p ∈ Nat, q ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
+    where 0 < n && n <= len(a) && len(b) == len(a) && x < size && p < size && q < size && p == algebra.folded(a, n - 1, m) && q == a[n - 1] &&
+        b[n - 1] == (if n - 1 == i { m.op(q, x) } else { q }) && algebra.folded(b, n - 1, m) == (if n - 1 > i { m.op(p, x) } else { p })
+    ensure 0 <= algebra.folded(a, n, m) && algebra.folded(a, n, m) < size && algebra.folded(b, n, m) == (if n > i { m.op(algebra.folded(a, n, m), x) } else { algebra.folded(a, n, m) })
 {
-    assert turn(size, m, p, q, x)
-    assert longer(m, a, b, i, x, n, p, q)
+    assert turn(p, q, x, size, m)
+    assert longer(a, b, i, x, n, p, q, m)
 }
-fn longer(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, p ∈ Int, q ∈ Int) ()
-    where 0 < n && n <= len(a) && len(b) == len(a) && p == total(m, a, n - 1) && q == a[n - 1] &&
-        b[n - 1] == (if n - 1 == i { m.op(q, x) } else { q }) && total(m, b, n - 1) == (if n - 1 > i { m.op(p, x) } else { p }) &&
+fn longer(a ∈ Array(Int), b ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, p ∈ Int, q ∈ Int, m ∈ algebra.Way(Int)) ()
+    where 0 < n && n <= len(a) && len(b) == len(a) && p == algebra.folded(a, n - 1, m) && q == a[n - 1] &&
+        b[n - 1] == (if n - 1 == i { m.op(q, x) } else { q }) && algebra.folded(b, n - 1, m) == (if n - 1 > i { m.op(p, x) } else { p }) &&
         m.op(m.op(p, x), q) == m.op(m.op(p, q), x) && m.op(p, m.op(q, x)) == m.op(m.op(p, q), x)
-    ensure total(m, a, n) == m.op(p, q) && total(m, b, n) == (if n > i { m.op(total(m, a, n), x) } else { total(m, a, n) }) { }
+    ensure algebra.folded(a, n, m) == m.op(p, q) && algebra.folded(b, n, m) == (if n > i { m.op(algebra.folded(a, n, m), x) } else { algebra.folded(a, n, m) }) { }
 
 // whether t is the tree of the table a
-pub fn ok(m, size, t, a) {
+pub fn ok(t, a, size, m) {
     len(a) == len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size) && (∀ k ∈ 0..len(a) - 1 : 0 <= a[k] && a[k] < size) &&
-        (∀ k ∈ 0..len(t) : before(m, t, k) == total(m, a, k))
+        (∀ k ∈ 0..len(t) : before(t, k, m) == algebra.folded(a, k, m))
 }
 
 // A tree of its own and what it is the tree of.
 pub fn with(n ∈ Nat, size ∈ Nat, m, use_it) {
     var t := array { m.unit : _ ∈ 0..n - 1 }
     var a := array { m.unit : _ ∈ 0..n - 1 }
-    assert empty(size, m, t, n)
-    assert empty(size, m, a, n)
+    assert empty(t, n, size, m)
+    assert empty(a, n, size, m)
     use_it(record {
         add : fn(i, x) { put_in(t, a, i, x, size, m) },
         upto : fn(k) { upto(t, k, size, m) },
-        ok : fn() { len(t) == n && ok(m, size, t, a) },
-        total : fn(k) { total(m, a, k) },
+        stretch : fn(i, k) { stretch(t, i, k, size, m) },
+        ok : fn() { len(t) == n && ok(t, a, size, m) },
+        total : fn(k) { algebra.folded(a, k, m) },
         at : fn(i) { a[i] }
     })
 }
-fn put_in(t ∈ Array(Int) inout, a ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ Mixed(size)) ()
-    where i < len(t) && x < size && ok(m, size, t, a)
-    ensure ok(m, size, t', a') && a'[i] == m.op(a[i], x) && (∀ k ∈ 0..len(a) - 1 : k != i ⇒ a'[k] == a[k])
+fn put_in(t ∈ Array(Int) inout, a ∈ Array(Int) inout, i ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
+    where i < len(t) && x < size && ok(t, a, size, m)
+    ensure ok(t', a', size, m) && a'[i] == m.op(a[i], x) && (∀ k ∈ 0..len(a) - 1 : k != i ⇒ a'[k] == a[k])
 {
     old = alloc(array { a[k] : k ∈ 0..len(a) - 1 })
     was = alloc(array { t[k] : k ∈ 0..len(t) - 1 })
-    assert alike(m, was, t, len(t))
-    assert equal(m, old, a, len(a))
+    assert alike(was, t, len(t), m)
+    assert algebra.folded_alike(old, a, len(a), m)
     add(t, i, x, size, m)
     a[i] := m.op(a[i], x)
-    assert put(size, m, old, a, i, x, len(a))
-    assert both(m, was, t, old, a, i, x, len(a))
+    assert put_once(old, a, i, x, len(a), size, m)
+    assert both(was, t, old, a, i, x, len(a), m)
     ()
 }
-fn both(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, was ∈ Array(Int), t ∈ Array(Int), old ∈ Array(Int), a ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat) ()
-    where (∀ k ∈ 0..n : before(m, was, k) == total(m, old, k)) &&
-        (∀ k ∈ 0..n : before(m, t, k) == (if k > i { m.op(before(m, was, k), x) } else { before(m, was, k) })) &&
-        (∀ k ∈ 0..n : total(m, a, k) == (if k > i { m.op(total(m, old, k), x) } else { total(m, old, k) }))
-    ensure ∀ k ∈ 0..n : before(m, t, k) == total(m, a, k) { }
-fn equal(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) ()
-    where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
-    ensure ∀ k ∈ 0..n : total(m, a, k) == total(m, b, k)
-{
-    if n > 0 { assert equal(m, a, b, n - 1) }
-}
+fn both(was ∈ Array(Int), t ∈ Array(Int), old ∈ Array(Int), a ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, m ∈ algebra.Way(Int)) ()
+    where (∀ k ∈ 0..n : before(was, k, m) == algebra.folded(old, k, m)) &&
+        (∀ k ∈ 0..n : before(t, k, m) == (if k > i { m.op(before(was, k, m), x) } else { before(was, k, m) })) &&
+        (∀ k ∈ 0..n : algebra.folded(a, k, m) == (if k > i { m.op(algebra.folded(old, k, m), x) } else { algebra.folded(old, k, m) }))
+    ensure ∀ k ∈ 0..n : before(t, k, m) == algebra.folded(a, k, m) { }
 
 // ---- why it is so: the nodes that have thing i ------------------------------
 
 // Node j changed: the next that has thing i is j and its lowest digit again, and none between has it.
-fn visit(t ∈ Array(Int) inout, was ∈ Array(Int), d ∈ Array(Int), i ∈ Nat, j ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ Closed(size)) ()
+fn visit(t ∈ Array(Int) inout, was ∈ Array(Int), d ∈ Array(Int), i ∈ Nat, j ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ algebra.Way(0..size - 1)) ()
     where i < j && j <= len(t) && x < size && len(was) == len(t) && len(d) == len(t) && j & (j - 1) <= i &&
         (∀ p ∈ 1..len(d) : d[p - 1] == p & (p - 1)) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size) &&
         (∀ p ∈ 1..len(t) : t[p - 1] == (if p < j && p > i && d[p - 1] <= i { m.op(was[p - 1], x) } else { was[p - 1] }))
@@ -179,24 +174,24 @@ fn visit(t ∈ Array(Int) inout, was ∈ Array(Int), d ∈ Array(Int), i ∈ Nat
 }
 
 // one step of upto's
-fn read(size ∈ Nat, m ∈ Joined(size), t ∈ Array(Int), j ∈ Nat, a ∈ Nat) ()
+fn read(t ∈ Array(Int), j ∈ Nat, a ∈ Nat, size ∈ Nat, m ∈ algebra.Monoid(0..size - 1)) ()
     where 0 < j && j <= len(t) && a < size && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
-    ensure m.op(before(m, t, j & (j - 1)), m.op(t[j - 1], a)) == m.op(before(m, t, j), a) && 0 <= m.op(t[j - 1], a) && m.op(t[j - 1], a) < size
+    ensure m.op(before(t, j & (j - 1), m), m.op(t[j - 1], a)) == m.op(before(t, j, m), a) && 0 <= m.op(t[j - 1], a) && m.op(t[j - 1], a) < size
 {
-    assert held(size, m, t, j)
-    assert grouped(size, m, t, j, a, before(m, t, j & (j - 1)), t[j - 1])
+    assert held(t, j, size, m)
+    assert grouped(t, j, a, before(t, j & (j - 1), m), t[j - 1], size, m)
 }
 // (p and q name what is in the way: the prover asks nothing of them it does not need)
-fn grouped(size ∈ Nat, m ∈ Joined(size), t ∈ Array(Int), j ∈ Nat, a ∈ Nat, p ∈ Nat, q ∈ Nat) ()
-    where 0 < j && j <= len(t) && a < size && p < size && q < size && p == before(m, t, j & (j - 1)) && q == t[j - 1]
-    ensure m.op(p, m.op(q, a)) == m.op(before(m, t, j), a) && 0 <= m.op(q, a) && m.op(q, a) < size
+fn grouped(t ∈ Array(Int), j ∈ Nat, a ∈ Nat, p ∈ Nat, q ∈ Nat, size ∈ Nat, m ∈ algebra.Monoid(0..size - 1)) ()
+    where 0 < j && j <= len(t) && a < size && p < size && q < size && p == before(t, j & (j - 1), m) && q == t[j - 1]
+    ensure m.op(p, m.op(q, a)) == m.op(before(t, j, m), a) && 0 <= m.op(q, a) && m.op(q, a) < size
 {
     assert m.op(m.op(p, q), a) == m.op(p, m.op(q, a))
 }
 
 // ---- and what their change does to each answer ------------------------------
 
-fn turn(size ∈ Nat, m ∈ Mixed(size), a ∈ Nat, b ∈ Nat, x ∈ Nat) () where a < size && b < size && x < size
+fn turn(a ∈ Nat, b ∈ Nat, x ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) () where a < size && b < size && x < size
     ensure m.op(m.op(a, x), b) == m.op(m.op(a, b), x) && m.op(a, m.op(b, x)) == m.op(m.op(a, b), x)
 {
     assert m.op(m.op(a, x), b) == m.op(a, m.op(x, b))
@@ -205,55 +200,55 @@ fn turn(size ∈ Nat, m ∈ Mixed(size), a ∈ Nat, b ∈ Nat, x ∈ Nat) () whe
 }
 
 // (a and b name what is in the way: the prover asks nothing of them it does not need)
-fn join(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, a ∈ Int, b ∈ Int) ()
-    where 0 < n && n <= len(t) && len(was) == len(t) && a == before(m, was, n & (n - 1)) && b == was[n - 1] &&
+fn join(was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, a ∈ Int, b ∈ Int, m ∈ algebra.Way(Int)) ()
+    where 0 < n && n <= len(t) && len(was) == len(t) && a == before(was, n & (n - 1), m) && b == was[n - 1] &&
         t[n - 1] == (if n > i && n & (n - 1) <= i { m.op(b, x) } else { b }) &&
-        before(m, t, n & (n - 1)) == (if n & (n - 1) > i { m.op(a, x) } else { a }) &&
+        before(t, n & (n - 1), m) == (if n & (n - 1) > i { m.op(a, x) } else { a }) &&
         m.op(m.op(a, x), b) == m.op(m.op(a, b), x) && m.op(a, m.op(b, x)) == m.op(m.op(a, b), x)
-    ensure before(m, t, n) == (if n > i { m.op(before(m, was, n), x) } else { before(m, was, n) }) { }
+    ensure before(t, n, m) == (if n > i { m.op(before(was, n, m), x) } else { before(was, n, m) }) { }
 
-fn node(size ∈ Nat, m ∈ Mixed(size), was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, a ∈ Nat, b ∈ Nat) ()
-    where 0 < n && n <= len(t) && len(was) == len(t) && a == before(m, was, n & (n - 1)) && b == was[n - 1] &&
+fn node(was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, a ∈ Nat, b ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
+    where 0 < n && n <= len(t) && len(was) == len(t) && a == before(was, n & (n - 1), m) && b == was[n - 1] &&
         a < size && b < size && x < size &&
         t[n - 1] == (if n > i && n & (n - 1) <= i { m.op(b, x) } else { b }) &&
-        before(m, t, n & (n - 1)) == (if n & (n - 1) > i { m.op(a, x) } else { a })
-    ensure before(m, t, n) == (if n > i { m.op(before(m, was, n), x) } else { before(m, was, n) })
+        before(t, n & (n - 1), m) == (if n & (n - 1) > i { m.op(a, x) } else { a })
+    ensure before(t, n, m) == (if n > i { m.op(before(was, n, m), x) } else { before(was, n, m) })
 {
-    assert turn(size, m, a, b, x)
-    assert join(m, was, t, i, x, n, a, b)
+    assert turn(a, b, x, size, m)
+    assert join(was, t, i, x, n, a, b, m)
 }
 
-fn at(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat) ()
-    where 0 < n && (∀ k ∈ 0..n - 1 : before(m, t, k) == (if k > i { m.op(before(m, was, k), x) } else { before(m, was, k) }))
-    ensure before(m, t, n & (n - 1)) == (if n & (n - 1) > i { m.op(before(m, was, n & (n - 1)), x) } else { before(m, was, n & (n - 1)) }) { }
+fn at(was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Int, n ∈ Nat, m ∈ algebra.Way(Int)) ()
+    where 0 < n && (∀ k ∈ 0..n - 1 : before(t, k, m) == (if k > i { m.op(before(was, k, m), x) } else { before(was, k, m) }))
+    ensure before(t, n & (n - 1), m) == (if n & (n - 1) > i { m.op(before(was, n & (n - 1), m), x) } else { before(was, n & (n - 1), m) }) { }
 
-fn moved(size ∈ Nat, m ∈ Mixed(size), was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat) ()
+fn moved(was ∈ Array(Int), t ∈ Array(Int), i ∈ Nat, x ∈ Nat, n ∈ Nat, size ∈ Nat, m ∈ algebra.Commutative(0..size - 1)) ()
     where n <= len(t) && len(was) == len(t) && x < size && (∀ k ∈ 0..len(was) - 1 : 0 <= was[k] && was[k] < size) &&
         (∀ p ∈ 1..len(t) : t[p - 1] == (if p > i && p & (p - 1) <= i { m.op(was[p - 1], x) } else { was[p - 1] }))
-    ensure ∀ k ∈ 0..n : before(m, t, k) == (if k > i { m.op(before(m, was, k), x) } else { before(m, was, k) })
+    ensure ∀ k ∈ 0..n : before(t, k, m) == (if k > i { m.op(before(was, k, m), x) } else { before(was, k, m) })
 {
     if n > 0 {
-        assert moved(size, m, was, t, i, x, n - 1)
-        assert at(m, was, t, i, x, n)
-        assert held(size, m, was, n)
-        assert node(size, m, was, t, i, x, n, before(m, was, n & (n - 1)), was[n - 1])
+        assert moved(was, t, i, x, n - 1, size, m)
+        assert at(was, t, i, x, n, m)
+        assert held(was, n, size, m)
+        assert node(was, t, i, x, n, before(was, n & (n - 1), m), was[n - 1], size, m)
     }
 }
 
 // every answer is one of 0..size - 1
-fn held(size ∈ Nat, m ∈ Closed(size), t ∈ Array(Int), n ∈ Nat) ()
+fn held(t ∈ Array(Int), n ∈ Nat, size ∈ Nat, m ∈ algebra.Way(0..size - 1)) ()
     where n <= len(t) && (∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] < size)
-    ensure ∀ k ∈ 0..n : 0 <= before(m, t, k) && before(m, t, k) < size
+    ensure ∀ k ∈ 0..n : 0 <= before(t, k, m) && before(t, k, m) < size
 {
-    if n > 0 { assert held(size, m, t, n - 1) }
+    if n > 0 { assert held(t, n - 1, size, m) }
 }
 
 // tables whose nodes are equal say the same
-fn alike(m ∈ record { unit ∈ Int, op ∈ fn(a ∈ Int, b ∈ Int) (Int) pure }, a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) ()
+fn alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat, m ∈ algebra.Way(Int)) ()
     where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
-    ensure ∀ k ∈ 0..n : before(m, a, k) == before(m, b, k)
+    ensure ∀ k ∈ 0..n : before(a, k, m) == before(b, k, m)
 {
-    if n > 0 { assert alike(m, a, b, n - 1) }
+    if n > 0 { assert alike(a, b, n - 1, m) }
 }
 
 // ---- the lowest digit that is 1: j & (j - 1) is j without it, and 2j - (j & (j - 1)) is j and it again ----

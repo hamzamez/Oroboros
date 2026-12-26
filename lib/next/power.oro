@@ -1,27 +1,28 @@
 // power: A THING PUT TOGETHER WITH ITSELF n TIMES, in as many steps as n has digits in base 2.
 //
+//   use next/algebra
 //   use next/power
-//   power.by(7, 10^12, power.of(1, fn(a, b) { a * b mod 1000 }))            the last three digits of 7 · 7 · … · 7
-//   power.by(m, 40, power.of(matrix.one(…), fn(a, b) { matrix.times(a, b, …) }))
+//   power.by(7, 10^12, algebra.modulo(1000).times)            the last three digits of 7 · 7 · … · 7
+//   power.by(m, 40, algebra.monoid(matrix.one(2, Z), fn(a, b) { matrix.times(a, b, Z) }))
 //
-// x ^ n on integers is the language's. This is for all else that can be put together.
+// x ^ n on integers is the language's. This is for all else that can be put together: `m` is a record of next/algebra's, `op` and what changes nothing, `unit`.
 //
-// WHAT IT ASKS. `of(unit, op)`: op(op(a, b), c) is op(a, op(b, c)), and unit with a thing is that thing. Then x · x · x · x is (x · x) · (x · x), and n
+// WHAT IT RESTS ON. op(op(a, b), c) is op(a, op(b, c)), and unit with a thing is that thing. Then x · x · x · x is (x · x) · (x · x), and n
 // things are had from squares: the digits of n say which. Of an op for which that is not so, the answer is something else (a power of a difference,
-// say); nothing here asks it, unless the maker of the op does.
+// say). IT IS NOT ASKED HERE: x may be a matrix or a word modulo a large number, and of those the law cannot be asked (next/algebra says why). Of numbers a program can ask it with a
+// line of its own, `fn lawful(m ∈ algebra.Monoid(0..99)) () { }`, and `lawful(m)`.
 //
-// A MAKER CAN PROVE IT, by saying what the loop keeps, as next/residue does:
+// A MAKER CAN PROVE WHAT COMES OUT, by saying what the loop keeps, and giving that to `proven`, as next/residue does:
 //   within(r, b)     the numbers' bounds, which the machine's words rest on
 //   kept(r, b, k)    that r with k of b more is what was asked for
 //   twice(r, b, k)   b with b, and on the way the proof that `kept` stays so
-use int
-
-pub fn of(unit, op) {
-    record { unit : fn() { unit }, op : op, within : fn(r, b) { true }, kept : fn(r, b, k) { true }, twice : fn(r, b, k) { op(b, b) } }
-}
 
 pub fn by(x, n, m) {
-    loop b = x, k = n, r = m.unit() invariant 0 <= k && m.within(r, b) && m.kept(r, b, k) {
+    proven(x, n, record { unit : m.unit, op : m.op, within : fn(r, b) { true }, kept : fn(r, b, k) { true }, twice : fn(r, b, k) { m.op(b, b) } })
+}
+
+pub fn proven(x, n, m) {
+    loop b = x, k = n, r = m.unit invariant 0 <= k && m.within(r, b) && m.kept(r, b, k) {
         k <= 0 -> r
         else -> {
             next = m.twice(r, b, k)

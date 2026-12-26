@@ -90,8 +90,8 @@ fn meant(k ∈ Nat, u ∈ Nat, b ∈ Nat, n ∈ 1..) () where u < n ensure upon(
 
 pub fn power(a ∈ Word, e ∈ Nat, n ∈ 2..2^63-1) (r ∈ Word) where a < n ensure r < n && r == int.rest(raised(a, e), n) {
     assert meant(e, 1, a, n)
-    p.by(a, e, record {
-        unit : fn() { 1 },
+    p.proven(a, e, record {
+        unit : 1,
         op : fn(x, y) { times(x, y, n) },
         within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n },
         kept : fn(r, b, k) { upon(k, r, b, n) == upon(e, 1, a, n) },
@@ -176,7 +176,7 @@ TRIED = array { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 }
 // n - 1 is 2^s · d, d odd. Of a prime n, a taken d times is 1, or squared fewer than s times it comes to n - 1 (Miller 1976, Rabin 1980).
 // The power is the loop of `power` without what it proves, which would be proven again in each place this stands: a factoring compiles in 2.5 s and not 12.
 fn passes(a ∈ Word, d ∈ Word, s ∈ Word, n ∈ 3..2^63-1) (Bool) where a < n {
-    x = p.by(a, d, p.of(1, fn(x, y) { times(x, y, n) }) with { within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n } })
+    x = p.proven(a, d, record { unit : 1, op : fn(x, y) { times(x, y, n) }, within : fn(r, b) { 0 <= r && r < n && 0 <= b && b < n }, kept : fn(r, b, k) { true }, twice : fn(r, b, k) { times(b, b, n) } })
     if x == 1 { true } else {
         loop i = 1, y = x invariant 0 <= y && y < n {
             y == n - 1 -> true

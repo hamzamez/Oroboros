@@ -3,6 +3,7 @@
 // The things are taken in the first ranking's order, and of each it is asked how many before it come after it in the other. That is a
 // count of a stretch of the other ranking while it fills: a Fenwick tree of counts (lib/next/fenwick.oro), n · log n for n things where
 // asking each pair is n · (n - 1) / 2.
+use next/algebra
 use next/fenwick
 use sort
 use io
@@ -25,8 +26,7 @@ export fn main() () {
     var place := array { 0 : _ ∈ 0..things - 1 }
     loop i = 0 { i < things -> { place[other[i]] := i; again(i + 1) }; else -> () }
     // of each thing in turn, how many before it here are after it there
-    count = record { unit : 0, op : fn(x, y) { (x + y) mod 2^32 } }
-    apart = fenwick.with(things, 2^32, count, fn(seen) {
+    apart = fenwick.with(things, 2^32, algebra.modulo(2^32).plus, fn(seen) {
         loop i = 0, apart = 0 invariant 0 <= i && i <= things && seen.ok() {
             i >= things -> apart
             else -> {

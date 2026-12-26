@@ -2,7 +2,7 @@
 //
 // A road has a length and the weight its weakest bridge bears. The two questions are one: of all the ways between two towns take the best, where
 // a way is its roads one after the other. For lengths the best is the least and one road after another adds; for weights the best is the most, and
-// a way bears what its weakest road does. So one function answers both, and what it asks of `either` and `then` is written with it (next/ways).
+// a way bears what its weakest road does. So one function answers both, and what it asks of the two ways, one after the other and a choice, is written with it (next/ways).
 //
 // The towns and roads are made here, by a generator, so every target prints the same.
 use io

@@ -1,0 +1,67 @@
+// fares: THE CHEAPEST WAY TO FLY BY AT MOST SO MANY FLIGHTS, and how large a group can fly it.
+//
+// Flights have a price and so many free seats. A journey costs what its flights cost together, and as many can take it as there are seats in its fullest flight; of two journeys one
+// takes the cheaper, or the one with more seats. These are two ways to put numbers together, one within the other, and each is said once: ways.shortest and ways.widest, records of
+// next/algebra's kind. ONE SUCH RECORD GOES TO THREE MODULES that know nothing of each other:
+//   next/matrix   the best by at most k flights is the table of the flights k times one after the other, a power
+//   next/ways     the best by any number of flights
+//   next/fold     the best of a row of answers, by the record's `plus` alone
+// So what holds for prices holds for seats, and the program says "at most so many flights" once, for both.
+//
+// A PROGRAM THAT NEEDED next/algebra. The flights are made here, by a generator, so every target prints the same.
+use io
+use next/algebra
+use next/fold
+use next/matrix
+use next/ways
+
+CITIES  = 24
+FLIGHTS = 80
+COAST   = 5      // the last five cities are by the sea, and any of them will do
+
+fn next(s) { s * 48271 mod (2^31 - 1) }
+
+fn flights() {
+    var tail := array { 0 : _ ∈ 0..FLIGHTS - 1 }
+    var head := array { 0 : _ ∈ 0..FLIGHTS - 1 }
+    var price := array { 0 : _ ∈ 0..FLIGHTS - 1 }
+    var seats := array { 0 : _ ∈ 0..FLIGHTS - 1 }
+    loop i = 0, s = 11 {
+        i >= FLIGHTS -> ()
+        else -> {
+            a = next(s)
+            b = next(a)
+            c = next(b)
+            tail[i] := a / 64 % CITIES
+            head[i] := b / 64 % CITIES
+            price[i] := 30 + c / 64 % 300
+            seats[i] := c / 32768 % 40
+            again(i + 1, c)
+        }
+    }
+    (alloc(tail), alloc(head), alloc(price), alloc(seats))
+}
+
+// what the best journey from the first city is worth, by at most 1, 2, 3 and 4 flights and by any number: how many cities it reaches, and the best to one by the sea
+fn journeys(what, tail, head, worth, w) {
+    t = ways.table(CITIES, tail, head, worth, w)
+    any = ways.close(t, CITIES, w)
+    m = record { rows : CITIES, cols : CITIES, t : t }
+    loop k = 1 invariant 1 <= k {
+        k > 5 -> ()
+        else -> {
+            by = if k > 4 { any } else { matrix.power(m, k, w).t }
+            reached = fold.over(array { by[c] : c ∈ 0..CITIES - 1 }, fold.keeping(fn(x) { x != w.plus.unit })(fold.count()))
+            best = fold.over(array { by[CITIES - COAST + c] : c ∈ 0..COAST - 1 }, fold.of(w.plus))
+            ignore(io.print_line(what ++ (if k > 4 { ", any number of flights: " } else { ", at most " ++ decimal(k) ++ ": " }) ++ decimal(reached) ++ " cities, to the sea " ++
+                (if best == w.plus.unit { "no way" } else { decimal(best) })))
+            again(k + 1)
+        }
+    }
+}
+
+export fn main() {
+    (tail, head, price, seats) = flights()
+    journeys("price", tail, head, price, ways.shortest)
+    journeys("seats", tail, head, seats, ways.widest)
+}

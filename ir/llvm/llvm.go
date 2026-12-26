@@ -1028,22 +1028,22 @@ func (p *printer) cell(s *ir.Stmt) {
 	case s.Op == ir.OCellRef && p.own[s.Res[0]]:
 		// A REFERENCE NO HOST RECEIVES (ADR 0143), read and written by the
 		// function and the λs its calls are given, which reach it through the
-		// context word: an alloca of the word in the entry block, written here
-		// with the cell's value. Its type is the word's, not a C type: no C
-		// function reads it.
+		// context word: an alloca in the entry block, written here with the
+		// cell's value. Its type is its value's as the IR holds it, not a C
+		// type: no C function reads it.
 		c := "%" + p.fresh("cell")
-		p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca i64", c))
-		p.line("store i64 %s, ptr %s", p.val(s.Args[0]), c)
+		p.allocas = append(p.allocas, fmt.Sprintf("  %s = alloca %s", c, p.ownTy(s.Res[0])))
+		p.line("store %s %s, ptr %s", p.ownTy(s.Res[0]), p.val(s.Args[0]), c)
 		p.line("%%v%d = getelementptr i8, ptr %s, i64 0", s.Res[0], c)
 		return
 	case s.Op == ir.OCellGet && p.own[p.pl.Res(s.Args[0])]:
-		p.line("%%v%d = load i64, ptr %s", s.Res[0], p.val(s.Args[0]))
+		p.line("%%v%d = load %s, ptr %s", s.Res[0], p.ownTy(p.pl.Res(s.Args[0])), p.val(s.Args[0]))
 		return
 	case s.Op == ir.OCellSet:
 		// A WRITE OF THE CALLER'S CELL from a λ under an `ordered` host (ADR
 		// 0143), through the reference E holds
 		if !PlantCellSetDropped {
-			p.line("store i64 %s, ptr %s", p.val(s.Args[1]), p.val(s.Args[0]))
+			p.line("store %s %s, ptr %s", p.ownTy(p.pl.Res(s.Args[0])), p.val(s.Args[1]), p.val(s.Args[0]))
 		}
 		return
 	}
@@ -1085,6 +1085,17 @@ func (p *printer) cell(s *ir.Stmt) {
 		p.fail("(%s …) is not printed on LLVM", s.Op)
 	}
 }
+
+// ownTy is how a cell of the program's own holds its value: an integer in the word, and a text, a double or a truth value as itself. PlantOwnCellAWord.
+func (p *printer) ownTy(c ir.V) string {
+	if ll := p.llty(core.CellElem(p.f.Types[c])); (ll == "ptr" || ll == "double" || ll == "i1") && !PlantOwnCellAWord {
+		return ll
+	}
+	return "i64"
+}
+
+// PlantOwnCellAWord holds every cell of the program's own in a word, as before (TestATextIsLeftInACellByACallback).
+var PlantOwnCellAWord bool
 
 // PlantCellUnread reads a cell back from a fresh slot holding 0, as if the
 // host's write through the reference were lost: TestAnOutParameterIsACell must

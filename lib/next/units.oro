@@ -1,0 +1,32 @@
+// units: A NUMBER WITH WHAT IT IS A NUMBER OF: metres, kilograms, seconds, and what is made of them.
+//
+//   use next/units
+//   v = units.over(units.metres(100), units.seconds(9))         metres a second
+//   e = units.times(units.kilograms(80), units.times(v, v))     and joules
+//   units.plus(v, e)                                            refused: a speed and an energy are not added
+//   units.in(e, units.joules(1))                                how many joules: a number again
+//
+// WHAT IT IS. A number with three whole exponents, m^a · kg^b · s^c: a product adds them, a quotient takes them away, and a sum is of two that are
+// alike. The exponents are ℤ³, a group, and a formula keeps to it or is refused where it is written.
+//
+// IT COSTS NOTHING: the exponents are known while the program is compiled, so nothing of them is in it, and the numbers are the ones the formula has
+// without them. A loop that changes a unit each time round has none that is known, and `plus` after it is refused.
+pub fn of(v, m, kg, s) { record { v : v, m : m, kg : kg, s : s } }
+
+pub fn number(v)    { of(v, 0, 0, 0) }
+pub fn metres(v)    { of(v, 1, 0, 0) }
+pub fn kilograms(v) { of(v, 0, 1, 0) }
+pub fn seconds(v)   { of(v, 0, 0, 1) }
+pub fn newtons(v)   { of(v, 1, 1, -2) }
+pub fn joules(v)    { of(v, 2, 1, -2) }
+
+pub fn alike(a, b) { a.m == b.m && a.kg == b.kg && a.s == b.s }
+
+pub fn plus(a, b) where alike(a, b) { of(a.v + b.v, a.m, a.kg, a.s) }
+pub fn minus(a, b) where alike(a, b) { of(a.v - b.v, a.m, a.kg, a.s) }
+pub fn less(a, b) where alike(a, b) { a.v < b.v }
+pub fn times(a, b) { of(a.v * b.v, a.m + b.m, a.kg + b.kg, a.s + b.s) }
+pub fn over(a, b) where b.v != 0 { of(a.v ÷ b.v, a.m - b.m, a.kg - b.kg, a.s - b.s) }
+
+// how many of `one` a is: a number, which is where a unit is left
+pub fn in(a, one) where alike(a, one) && one.v != 0 { a.v ÷ one.v }

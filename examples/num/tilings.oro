@@ -1,0 +1,38 @@
+// tilings: IN HOW MANY WAYS CAN A FLOOR 6 WIDE AND n LONG BE COVERED BY TILES 2 BY 1? Modulo a prime, for n of any length.
+//
+// Lay the floor row by row. What the next row must know of this one is which of its 6 places a standing tile already fills: one of 64 sets. So the
+// ways to go from one set to another are a matrix of 64 by 64, the ways to go from one to another in n rows are its n-th power, and the floors with
+// nothing sticking out at either end are its first number. A power is had in as many products as n has binary digits: a floor 10^18 long in 60 or so
+// and as many again, where a row at a time would never end.
+//
+// A PROGRAM THAT NEEDED a matrix's power, over words modulo a prime (next/matrix, next/power).
+use io
+use next/matrix
+
+P    = 998244353
+WIDE = 6
+SETS = 64
+
+R = matrix.ring(0, 1, fn(a, b) { (a + b) mod P }, fn(a, b) { a * b mod P }) with { add : fn(c, x, y) { (c + x * y) mod P } }
+
+// how many ways to fill a row where the places in `full` are taken already, so that the places in `out` stand into the next: every place is taken, or
+// stands out, or is half of a lying tile, and never two of these
+fn ways(full ∈ 0..63, out ∈ 0..63) (0..1) {
+    loop k = 0 invariant 0 <= k {
+        k >= WIDE -> 1
+        else -> {
+            taken = (full >> k) mod 2 + (out >> k) mod 2
+            if taken == 1 { again(k + 1) } else if taken == 2 || k + 1 >= WIDE { 0 } else {
+                if (full >> (k + 1)) mod 2 + (out >> (k + 1)) mod 2 == 0 { again(k + 2) } else { 0 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    row = matrix.of(SETS, SETS, fn(i, j) { ways(i, j) })
+    loop n = 1 invariant 1 <= n && n <= 10^18 {
+        ignore(io.print_line("6 by " ++ decimal(n) ++ ": " ++ decimal(matrix.at(matrix.power(R, row, n), 0, 0))))
+        if n >= 10^18 { () } else if n < 10 { again(n + 1) } else if n <= 10^17 { again(n * 10) } else { again(10^18) }
+    }
+}

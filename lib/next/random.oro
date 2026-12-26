@@ -1,0 +1,92 @@
+// random: NUMBERS THAT LOOK LIKE CHANCE, the same ones on every target.
+//
+//   use next/random
+//   s = random.seed(2026)
+//   (x, s) = random.next(s)             32 bits
+//   (d, s) = random.below(6, s)         0..5, each as likely as another
+//   (p, s) = random.order(52, s)        0..51, shuffled: p[0] is the first card
+//
+// WHAT IT IS. A state and one function of it that gives a number and the next state, so the program holds the state, and what it draws is a function
+// of the seed: a run can be had again, two parts of a program can each have their own, and nothing is hidden. The function is xoshiro128** (Blackman
+// and Vigna, Scrambled linear pseudorandom number generators, 2021): four words of 32 bits, which come back to where they began after 2^128 - 1 steps,
+// for every state but four zeros. It is of 32 bits since those are a word on every target.
+//
+// NOT FOR SECRETS: who sees a few numbers can compute the rest. For a key ask the system.
+use int
+use sort
+
+pub set Bits  = 0..2^32-1
+pub set State = record { a ∈ Bits, b ∈ Bits, c ∈ Bits, d ∈ Bits }
+
+fn turned(x ∈ Bits, k ∈ 1..31) (Bits) { ((x << k) mod 2^32) | (x >> (32 - k)) }
+
+pub fn next(s ∈ State) (x ∈ Bits, t ∈ State) {
+    x = turned(s.b * 5 mod 2^32, 7) * 9 mod 2^32
+    c = s.c ⊕ s.a
+    d = s.d ⊕ s.b
+    (x, record { a : s.a ⊕ d, b : s.b ⊕ c, c : c ⊕ (s.b << 9 mod 2^32), d : turned(d, 11) })
+}
+
+// n's 32 bits stirred: no two numbers come to one (the last steps of MurmurHash3, Appleby)
+fn stirred(x ∈ Bits) (Bits) {
+    a = (x ⊕ (x >> 16)) * 0x85ebca6b mod 2^32
+    b = (a ⊕ (a >> 13)) * 0xc2b2ae35 mod 2^32
+    b ⊕ (b >> 16)
+}
+// A state for a number: for no two the same, and never four zeros, the last being none.
+pub fn seed(n ∈ 0..2^63-1) (State) {
+    low = n mod 2^32
+    high = n / 2^32
+    record { a : stirred(low), b : stirred(high ⊕ 0x9e3779b9), c : stirred(low ⊕ 0x3c6ef372), d : 0xdaa66d2b }
+}
+
+// A number below n. The 2^32 numbers are parted in n shares of q each, and what is left over, fewer than n, is drawn again: so each answer has as many
+// numbers as every other, which is `even`. With a remainder in place of that, x % n, the small ones come more often.
+pub fn below(n ∈ 1..2^32-1, s ∈ State) (x ∈ Bits, t ∈ State) ensure x < n {
+    q = 2^32 / n
+    loop s = s {
+        else -> {
+            (x, s) = next(s)
+            y = x / q
+            if y < n { (y, s) } else { again(s) }
+        }
+    }
+}
+// the numbers that answer y are the q from y · q on, for each y below n, and all are below 2^32
+pub fn even(n ∈ 1.., q ∈ 1.., x ∈ Nat, y ∈ Nat) () where q == 2^32 / n && y < n ensure (x / q == y ⇔ y * q <= x && x < y * q + q) && y * q + q <= 2^32 {
+    assert int.euclid(2^32, n)
+    assert (n - 1 - y) * q >= 0
+    if y * q <= x && x < y * q + q { assert int.only(x, q, y, x - y * q) } else { assert int.euclid(x, q) }
+}
+
+// 0..n - 1 in an order, each of the n! as likely as the numbers drawn allow: Fisher and Yates's, as Knuth's algorithm P (TAOCP vol. 2 §3.4.2)
+pub fn order(n ∈ 1..2^31, s ∈ State) (p ∈ Array(Int), t ∈ State) {
+    var p := array { i : i ∈ 0..n - 1 }
+    s = shuffle(p, s)
+    (p, s)
+}
+
+// t with its elements in another order: each is in it as often as before
+pub fn shuffle(t ∈ Array(Int) inout, s ∈ State) (State) where 1 <= len(t) && len(t) < 2^32 ensure len(t') == len(t) && (∀ x ∈ Int : sort.count(t', len(t), x) == sort.count(t, len(t), x)) {
+    was = alloc(array { t[k] : k ∈ 0..len(t) - 1 })
+    assert sort.alike(was, t, len(t))
+    loop i = len(t) - 1, s = s invariant 0 <= i && i < len(t) && len(t) == len(was) && (∀ x ∈ Int : sort.count(t, len(t), x) == sort.count(was, len(t), x)) {
+        i <= 0 -> s
+        else -> {
+            (j, s) = below(i + 1, s)
+            swap(t, j, i, len(t))
+            again(i - 1, s)
+        }
+    }
+}
+fn swap(a ∈ Array(Int) inout, i ∈ Nat, j ∈ Nat, n ∈ Nat) () where i <= j && j < n && n <= len(a)
+    ensure len(a') == len(a) && (∀ x ∈ Int : sort.count(a', n, x) == sort.count(a, n, x))
+{
+    was = alloc(array { a[k] : k ∈ 0..len(a) - 1 })
+    assert sort.alike(was, a, n)
+    x = a[i]
+    a[i] := a[j]
+    a[j] := x
+    assert sort.exchanged(was, a, i, j, n)
+    ()
+}

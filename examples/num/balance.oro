@@ -1,0 +1,82 @@
+// balance: HOW MANY OF EACH MOLECULE A REACTION TAKES AND GIVES: C3H8 + O2 = CO2 + H2O is balanced as C3H8 + 5 O2 = 3 CO2 + 4 H2O.
+//
+// Each element gives an equation: as many of its atoms go in as come out. So a row for each element, a column for each molecule, what comes out
+// counted below zero, and x is wanted with a · x = 0. The elimination is exact, over fractions: one third is no double, and one rounding would make
+// 5 of 4.9999999. Where the solutions are the multiples of one, that one, brought to whole numbers with nothing in common, is the answer; where there
+// is none but nothing at all the reaction cannot be, and where there are more it is two reactions written as one.
+//
+// A PROGRAM THAT NEEDED fractions kept in a table (next/ratio), and a matrix of them (next/matrix).
+use io
+use next/matrix
+use next/ratio
+
+Q = matrix.field(matrix.ring(ratio.whole(0), ratio.whole(1), fn(a, b) { ratio.plus(a, b) }, fn(a, b) { ratio.times(a, b) }),
+    fn(a) { a.n == 0 }, fn(c, x, y) { ratio.less_times(c, x, y) }, fn(a, b) { ratio.over(a, b) })
+
+MOST = 12       // molecules, and elements, in one reaction
+
+fn upper(c) { c >= 65 && c <= 90 }
+fn lower(c) { c >= 97 && c <= 122 }
+fn digit(c) { c >= 48 && c <= 57 }
+
+// The counts, count[e · MOST + m] of element e in molecule m; how many elements, molecules, and molecules before the `=` there are. A capital begins an element, a number after it is how many,
+// `+` ends a molecule and `=` ends the left side.
+fn read(b ∈ Array(0..255)) {
+    var name := array { 0 : _ ∈ 0..MOST - 1 }
+    var count := array { 0 : _ ∈ 0..MOST * MOST - 1 }
+    (es, ms, left) = loop i = 0, es = 0, m = 0, left = 0 invariant 0 <= i && 0 <= es && es <= MOST && 0 <= m && m < MOST {
+        i >= len(b) -> (es, m + 1, left)
+        b[i] == 43 || b[i] == 61 -> if m + 1 < MOST { again(i + 1, es, m + 1, if b[i] == 61 { m + 1 } else { left }) } else { (es, m + 1, left) }
+        upper(b[i]) -> {
+            two = i + 1 < len(b) && lower(b[i + 1])
+            key = if two { b[i] * 256 + b[i + 1] } else { b[i] }
+            (j, n) = loop j = if two { i + 2 } else { i + 1 }, n = 0 invariant i < j && 0 <= n && n <= 9999 {
+                j < len(b) && digit(b[j]) && n < 1000 -> again(j + 1, n * 10 + (b[j] - 48))
+                else -> (j, if n == 0 { 1 } else { n })
+            }
+            e = loop e = 0 invariant 0 <= e && e <= es { e >= es -> es; name[e] == key -> e; else -> again(e + 1) }
+            if e < MOST {
+                name[e] := key
+                count[e * MOST + m] := (count[e * MOST + m] + n) mod 2^31
+                again(j, if e == es { es + 1 } else { es }, m, left)
+            } else { again(j, es, m, left) }
+        }
+        else -> again(i + 1, es, m, left)
+    }
+    (count, es, ms, left)
+}
+
+fn balanced(s ∈ String) (String) {
+    (count, es, ms, left) = read(utf8_encode(s))
+    (a, rank) = matrix.reduced(Q, matrix.of(es, ms, fn(i, j) { c = count[i * MOST + j]; ratio.whole(if j < left { c } else { -c }) }))
+    if rank >= ms { "cannot be" } else if rank < ms - 1 { "is more than one reaction" } else {
+        // each row begins with a one at its own molecule; the one no row begins at is taken once
+        var x := array { ratio.whole(0) : _ ∈ 0..ms - 1 }
+        free = loop r = 0, j = 0 invariant 0 <= r && 0 <= j && j <= ms {
+            j >= ms -> ms - 1
+            r < es && matrix.at(a, r, j).n != 0 -> again(r + 1, j + 1)
+            else -> j
+        }
+        ignore(loop r = 0, j = 0 invariant 0 <= r && 0 <= j {
+            j >= ms -> ()
+            j == free -> { x[j] := ratio.whole(1); again(r, j + 1) }
+            r < es -> { y = matrix.at(a, r, free); x[j] := record { n : -y.n, d : y.d }; again(r + 1, j + 1) }
+            else -> ()
+        })
+        // times the least number that makes all of them whole: by what is still below the line of each, once those before it are whole
+        all = loop j = 0, l = 1 invariant 0 <= j { j >= ms -> l; else -> again(j + 1, l * ratio.times(x[j], ratio.whole(l)).d) }
+        loop j = 0, w = "" invariant 0 <= j {
+            j >= ms -> w
+            else -> again(j + 1, w ++ (if j > 0 { " " } else { "" }) ++ ratio.text(ratio.times(x[j], ratio.whole(all))))
+        }
+    }
+}
+
+export fn main() {
+    t = array { "C3H8 + O2 = CO2 + H2O", "Fe + O2 = Fe2O3", "KMnO4 + HCl = KCl + MnCl2 + H2O + Cl2", "C2H6 + O2 = CO2 + H2O", "H2 = O2", "C + O2 = CO + CO2",
+        "K4FeC6N6 + KMnO4 + H2SO4 = KHSO4 + Fe2S3O12 + MnSO4 + HNO3 + CO2 + H2O", "C6H12O6 = C2H6O + CO2" }
+    loop i = 0 invariant 0 <= i {
+        i >= len(t) -> ()
+        else -> { ignore(io.print_line(t[i] ++ ": " ++ balanced(t[i]))); again(i + 1) }
+    }
+}

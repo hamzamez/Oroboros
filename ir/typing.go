@@ -316,7 +316,7 @@ func (u *unifier) render(i int, buffer bool) string {
 // lowering found, and results the signature's; the rest are solved for.
 func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 	u := newUnifier(tg)
-	u.process = f.Process
+	u.process = f.Process || !PlantWideTableInTheWords && hasWideMessage(tg, f) // and what a process has received, main's too, is no table of limbs yet
 	nv := f.NV()
 	node := make([]int, nv)
 	for v := range node {

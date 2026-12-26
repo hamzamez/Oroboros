@@ -350,6 +350,22 @@ func dropNumerals(tg *emit.Target, f *Func, out []Stmt, t V) []Stmt {
 		Stmt{Op: OLoop, Args: []V{i0}, Res: []V{all}, Sub: []*Region{body}, FromTerm: true})
 }
 
+// dropNumeralsLast is the same of a table that others may have, a message's: whoever has it last ends its numerals.
+func dropNumeralsLast(tg *emit.Target, f *Func, out []Stmt, t V) []Stmt {
+	fresh := func(ty string) V {
+		f.Types = append(f.Types, ty)
+		return V(len(f.Types) - 1)
+	}
+	p, last := fresh("ptr"), fresh("bool")
+	return append(out,
+		Stmt{Op: OStorage, Args: []V{t}, Res: []V{p}, FromTerm: true},
+		Stmt{Op: OCall, Name: aloneAt, Args: []V{p}, Res: []V{last}, FromTerm: true},
+		Stmt{Op: OIf, Args: []V{last}, Sub: []*Region{{Stmts: dropNumerals(tg, f, nil, t), T: TYield}, {T: TYield}}, FromTerm: true})
+}
+
+// PlantNumbersUnasked ends a message's table's numerals without asking whether another has the table (TestAMessageHoldsATableOfNumbersPastTheWord: W11 refuses it).
+var PlantNumbersUnasked bool
+
 // checkNumerals is W11's part for them, re-derived from the IR: each numeral put in a table is owned and moved there, or the zero; what is read out of one is used before
 // anything writes there; what f answers was not read out of one; and a numeral is freed only where a store writes over it at once, or by its table's drop glue.
 func (c *relCtx) checkNumerals(owned func(V) bool) error {
@@ -383,13 +399,41 @@ func (c *relCtx) checkNumerals(owned func(V) bool) error {
 		}
 	}
 	var err error
-	c.f.Walk(func(r *Region) {
+	shared := c.shared()
+	var last map[V]bool // the tables asked for, that nobody else has
+	var in func(r *Region)
+	in = func(r *Region) {
 		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == OCall && s.Name == "release-numeral" && err == nil && !c.freeAt(r, i) {
-				err = fmt.Errorf("W11: a numeral is freed, and nothing writes over it or drops its table")
+			s := &r.Stmts[i]
+			if s.Op == OCall && s.Name == "release-numeral" && err == nil {
+				if !c.freeAt(r, i) {
+					err = fmt.Errorf("W11: a numeral is freed, and nothing writes over it or drops its table")
+				} else if t := r.Stmts[i-4].Args[0]; !storesNext(r, i) && shared(t) && !last[c.rootOf(t)] {
+					err = fmt.Errorf("W11: %%%d's numbers are ended by one that is not asked whether another has the table", t)
+				}
+			}
+			if s.Op == OIf {
+				if a := c.defOf[s.Args[0]]; a != nil && a.Op == OCall && a.Name == aloneAt {
+					if p := c.defOf[a.Args[0]]; p != nil && p.Op == OStorage {
+						was := last
+						last = map[V]bool{c.rootOf(p.Args[0]): true}
+						in(s.Sub[0])
+						last = was
+						in(s.Sub[1])
+						continue
+					}
+				}
+			}
+			for _, b := range s.Sub {
+				in(b)
 			}
 		}
-	})
+		if r.T == TBranch {
+			in(r.Then)
+			in(r.Else)
+		}
+	}
+	in(c.f.Body)
 	return err
 }
 
@@ -410,9 +454,12 @@ func (c *relCtx) freeAt(r *Region, i int) bool {
 		return false
 	}
 	x := r.Stmts[i-4]
-	if i+1 < len(r.Stmts) && r.Stmts[i+1].Op == OSet {
+	if storesNext(r, i) {
 		s := r.Stmts[i+1]
 		return s.Args[0] == x.Args[0] && s.Args[1] == x.Args[1]
 	}
 	return i == 4 && r.T == TContinue && len(r.Stmts) == i+3 // the glue's turn
 }
+
+// storesNext says the freeing at statement i of r is a store's, and no drop glue's.
+func storesNext(r *Region, i int) bool { return i+1 < len(r.Stmts) && r.Stmts[i+1].Op == OSet }

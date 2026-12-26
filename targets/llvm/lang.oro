@@ -927,6 +927,9 @@ module lang {
     // The same of a table at p that others may have: its last owner ends its words, and then its storage (text_drop).
     fn strs_drop_last(t ∈ Array(String), p ∈ ptr) (Bool) { if shares.alone(p) { strs_drop(t) } else { true } }
 
+    // Whether nobody else has the table at p, asked before the numerals it holds are ended.
+    fn alone_at(p ∈ ptr) (Bool) { shares.alone(p) }
+
     // A NUMERAL A TABLE HELD (ADR 0189 item 6): its storage given back, n digits of w bytes. One digit long is the zero, which every fresh table of numerals holds in
     // each place and is read-only data.
     fn num_free(p ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if n > 1 { release(p, n, w) } else { true } }

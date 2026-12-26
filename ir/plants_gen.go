@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 975 planted faults, registered so that a memo can key on the active ones.
+// 979 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -547,6 +547,8 @@ func init() {
 		"PlantNullsApart":                   &PlantNullsApart,
 		"PlantNumberReturned":               &PlantNumberReturned,
 		"PlantNumbersCostNothing":           &PlantNumbersCostNothing,
+		"PlantNumbersSentKept":              &PlantNumbersSentKept,
+		"PlantNumbersUnasked":               &PlantNumbersUnasked,
 		"PlantNumeralNarrowed":              &PlantNumeralNarrowed,
 		"PlantNumeralOnFixedLimbs":          &PlantNumeralOnFixedLimbs,
 		"PlantNumeralPutUncopied":           &PlantNumeralPutUncopied,
@@ -555,6 +557,7 @@ func init() {
 		"PlantNumeralResultInt":             &PlantNumeralResultInt,
 		"PlantNumeralsApartBySort":          &PlantNumeralsApartBySort,
 		"PlantNumeralsAskedToEnd":           &PlantNumeralsAskedToEnd,
+		"PlantNumeralsCrashAProcess":        &PlantNumeralsCrashAProcess,
 		"PlantNumeralsUnowned":              &PlantNumeralsUnowned,
 		"PlantObjectOfATable":               &PlantObjectOfATable,
 		"PlantObjectsTimeless":              &PlantObjectsTimeless,
@@ -945,6 +948,7 @@ func init() {
 		"PlantWayOutIsARound":               &PlantWayOutIsARound,
 		"PlantWideInTheWords":               &PlantWideInTheWords,
 		"PlantWideLiteralKept":              &PlantWideLiteralKept,
+		"PlantWideTableInTheWords":          &PlantWideTableInTheWords,
 		"PlantWidenedFromOneWord":           &PlantWidenedFromOneWord,
 		"PlantWidthAtKeptCall":              &PlantWidthAtKeptCall,
 		"PlantWidthBeforeCopies":            &PlantWidthBeforeCopies,

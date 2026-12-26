@@ -248,8 +248,11 @@ func ownedInMessages(tg *emit.Target, ty string) bool {
 	if isString(ty) {
 		return true
 	}
-	if PlantTablesSentKept || !termRealized(tg, shareTable) || !strings.HasPrefix(ty, "array ") || numeralTableType(tg, ty) {
+	if PlantTablesSentKept || !termRealized(tg, shareTable) || !strings.HasPrefix(ty, "array ") {
 		return false
+	}
+	if numeralTableType(tg, ty) { // its numerals are its own alone (ownnum.go), ended by whoever has it last (dropNumerals)
+		return termRealized(tg, aloneAt) && !PlantNumbersSentKept
 	}
 	e := ElemOf(tg, ty)
 	if e == "string" {
@@ -257,6 +260,9 @@ func ownedInMessages(tg *emit.Target, ty string) bool {
 	}
 	return e != "" && ElemOf(tg, e) == ""
 }
+
+// PlantNumbersSentKept has a message hold a table of numbers past the word for good (TestAMessageHoldsATableOfNumbersPastTheWord).
+var PlantNumbersSentKept bool
 
 // PlantTablesSentKept has a message hold a table for good, as before (TestWhatAMessageHoldsIsGivenBack).
 var PlantTablesSentKept bool

@@ -16,6 +16,7 @@ module windows/basetsd {
 // ⌊32·log₁₀ 2⌋ + 1. The theory computes the rest of its base from these (theorylibs-research).
 module big/nat {
     dbits = 32
+    pub set Digit = 0..2^32-1 // [0, 2^dbits), named by whoever keeps a numeral (targets/llvm/proc.oro)
     kd = 9
     kdd = 10
 }

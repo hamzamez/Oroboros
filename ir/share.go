@@ -41,6 +41,7 @@ const (
 
 	releaseWords     = "release-strings"
 	releaseWordsLast = "release-strings-last"
+	aloneAt          = "alone"
 )
 
 // put is a word put in a table of texts at a place, and that table's class.

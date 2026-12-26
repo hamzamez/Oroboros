@@ -1442,7 +1442,11 @@ func Release(tg *emit.Target, f *Func) int {
 				// a String is released through its bytes, ρ the identity on its storage (llvm/str.utf8)
 
 				if c.holdsNumerals(v) && !PlantNumeralsUnowned {
-					out = dropNumerals(tg, f, out, v)
+					if shared(v) && termRealized(tg, aloneAt) && !PlantNumbersUnasked {
+						out = dropNumeralsLast(tg, f, out, v)
+					} else {
+						out = dropNumerals(tg, f, out, v)
+					}
 				}
 				if c.dropOf[v] == -1 {
 					if ok := fresh("bool"); shared(v) && !PlantWordsUnasked {

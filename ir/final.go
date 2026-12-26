@@ -737,7 +737,8 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		// A SET IS A CLAIM AND ITS STORAGE HOLDS WHAT WAS PUT IN IT. That the elements are in the set where the claim stands is the claim's, asked of the prover, which
 		// knows a table of zeros that a loop has filled; the storage was zeros before, so what each member's type says is the hull of both, held as the set is.
 		if all := joinIV(rng, rangeE(ei(dlo), ei(dhi))); !PlantStorageOwedTheSet && !rng.bot && all.finite() {
-			if wide := fmt.Sprintf("array int %d %d", all.lo, all.hi); tg.HostType(wide) == tg.HostType(unbuffer(c.fixed)) {
+			// AS THE SET IS HELD is its bytes too, and not the host's type alone, one pointer for every table on Windows. PlantHeldByHostType.
+			if wide := fmt.Sprintf("array int %d %d", all.lo, all.hi); heldAlike(tg, wide, unbuffer(c.fixed)) || PlantHeldByHostType && tg.HostType(wide) == tg.HostType(unbuffer(c.fixed)) {
 				c.fixed = wide
 				continue
 			}
@@ -1108,6 +1109,9 @@ type tableAliasKey struct{ ty string }
 // declared one does: a program ending in a host statement on bytes is refused
 // (TestAnUnstatedResultFixesNothing).
 var PlantUnstatedResultFixes bool
+
+// PlantHeldByHostType takes two tables of one host type for held alike, whatever their bytes (TestATableHandedOnIsReadAtOneWidth).
+var PlantHeldByHostType bool
 
 // PlantStorageOwedTheSet asks of a table's storage, at every time, the set claimed of it at one (TestATablesStorageIsNoClaimOfIt).
 var PlantStorageOwedTheSet bool

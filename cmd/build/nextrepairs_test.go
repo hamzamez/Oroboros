@@ -612,3 +612,42 @@ func TestATableFilledHasItsClaimedSet(t *testing.T) {
 	notWithout(t, two, "22", "go")
 	ir.PlantElementsClaimUntried = false
 }
+
+// A TABLE HANDED TO A FUNCTION IS READ AT THE WIDTH IT WAS WRITTEN. A join's rows were written eight bytes each and given to a kept search reading four, which found none: on Windows every table is a
+// pointer, and the host's type was asked for the width. Both the choice and the verifier know better now, and either alone is enough.
+func TestATableHandedOnIsReadAtOneWidth(t *testing.T) {
+	const src = `use next/relation as rel
+use io
+fn next(s) { s * 48271 % 2147483647 }
+fn some(s0, n) {
+    var t := array { 0 : _ ∈ 0..n - 1 }
+    s = loop i = 0, s = s0 invariant 0 <= i { i >= n -> s; else -> { a = next(s); b = next(a); t[i] := rel.row(a / 64 % 6, b / 64 % 6); again(i + 1, b) } }
+    (s, rel.of(alloc(t)))
+}
+export fn main() {
+    loop k = 0, s0 = 7 {
+        k >= 12 -> io.print_line("done")
+        else -> {
+            (s1, a) = some(s0, k)
+            (s2, b) = some(s1, k + 7)
+            u = rel.turned(b)
+            n = case rel.compose(a, b) { 'some(t) -> len(t); 'none -> 99 }
+            ignore(io.print_int(n * 100 + len(u)))
+            again(k + 1, s2)
+        }
+    }
+}
+`
+	const want = "6 208 207 409 511 912 811 1311 1612 2013 1313 2014 done"
+	answersOn(t, src, want, "go", "windows")
+	if !planted.Due(t) {
+		return
+	}
+	defer func() { ir.PlantHeldByHostType, ir.PlantHandedWidthUnchecked = false, false }()
+	ir.PlantHeldByHostType = true
+	answersOn(t, src, want, "windows") // the verifier refuses the form, and another is taken
+	ir.PlantHandedWidthUnchecked = true
+	notWithout(t, src, want, "windows")
+	ir.PlantHeldByHostType = false
+	answersOn(t, src, want, "windows")
+}

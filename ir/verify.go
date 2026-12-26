@@ -241,6 +241,60 @@ func (v *verifier) rows() {
 	}
 }
 
+// handed is W5 for a table handed to a function of the program, or answered by one: both read it at one width. A host's type does not say the width where every table is a pointer, so a
+// join that wrote its rows eight bytes each gave them to a search reading four, and found none (nextrepairs-2026-12-26). PlantHandedWidthUnchecked.
+func (v *verifier) handed() {
+	if v.p.Stage != StageP || PlantHandedWidthUnchecked {
+		return
+	}
+	of := map[string]*Func{}
+	for _, f := range v.p.Funcs {
+		of[f.Name] = f
+	}
+	apart := func(x V, want string) bool {
+		have := unbuffer(v.f.Types[x])
+		want = unbuffer(want)
+		return ElemOf(v.tg, have) != "" && ElemOf(v.tg, want) != "" && !heldAlike(v.tg, have, want)
+	}
+	v.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OCall {
+				continue
+			}
+			g := of[s.Name]
+			if g == nil { // it is compiled apart, and its declaration says what it reads
+				if p := v.tg.Prims.At(s.Name); p.Program {
+					for j, a := range s.Args {
+						if j < len(p.Args) && apart(a, p.Args[j]) {
+							v.add("W5: %%%d, of type %s, is handed to %s, which reads it as %s", a, v.f.Types[a], s.Name, p.Args[j])
+						}
+					}
+				}
+				continue
+			}
+			for j, a := range s.Args {
+				if j < len(g.Params) && apart(a, g.Types[g.Params[j]]) {
+					v.add("W5: %%%d, of type %s, is handed to %s, which reads it as %s", a, v.f.Types[a], s.Name, g.Types[g.Params[j]])
+				}
+			}
+			for j, a := range s.Res {
+				if len(s.Res) == len(g.Results) && apart(a, g.Results[j]) {
+					v.add("W5: %%%d, of type %s, is answered by %s, which made it as %s", a, v.f.Types[a], s.Name, g.Results[j])
+				}
+			}
+		}
+	})
+}
+
+// heldAlike says two tables' types are of one layout: one host type, and as many bytes an element.
+func heldAlike(tg *emit.Target, a, b string) bool {
+	return tg.HostType(a) == tg.HostType(b) && ElemBytes(tg, a) == ElemBytes(tg, b)
+}
+
+// PlantHandedWidthUnchecked leaves a handed table's width unchecked (TestATableHandedOnIsReadAtOneWidth).
+var PlantHandedWidthUnchecked bool
+
 // PlantRowWidthUnchecked leaves a row's width unchecked (TestATableOfTablesIsReadAtItsRowsWidth).
 var PlantRowWidthUnchecked bool
 
@@ -252,6 +306,7 @@ var PlantRowWidthUnchecked bool
 // word. It re-derives what SelectDouble chose, independently of it.
 func (v *verifier) double() {
 	v.rows()
+	v.handed()
 	v.dbl = Doubles(v.f)
 	// A TABLE'S ELEMENT IN THE DOUBLE WORD is read as one: its read's type is its element's,
 	// two digits that a word's read of the same region would take for one

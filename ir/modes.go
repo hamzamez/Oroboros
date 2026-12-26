@@ -183,9 +183,14 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 		for _, v := range s.Res {
 			answers = answers || c.table(v) && !isText(v) || strings.HasPrefix(c.f.Types[v], "buffer")
 		}
-		if !answers {
+		handed := p.HostCall() && p.Kind == "stmt" && len(s.Res) == 1 && p.Value < len(s.Args) && strings.HasPrefix(c.f.Types[s.Res[0]], "buffer") && c.table(s.Args[p.Value]) && !PlantLentBufferLost
+		if !answers || handed {
 			all(borrows)
 			c.held(s, m)
+		}
+		if handed {
+			// A HOST'S STATEMENT RETURNS NOTHING, so the buffer it answers is the one it was lent, B ⊸ B ⊗ 1 (emit/inplace.go): the storage is the answer's. Read as one the host may have made, it was given back by nobody (views-2026-12-26)
+			m.args[p.Value] = operand{takes, s.Res[0]}
 		}
 		// AND ONE THAT DOES NOT SAY IT GIVES A TABLE BACK MAY KEEP IT (ADR 0261 item 1): a host that holds its address reads whatever the storage is given to next. A text
 		// is asked too: nothing writes it, so no window reads its row, and its bytes are storage given back at its death like any table's.
@@ -206,7 +211,7 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 			}
 		} else if p.HostCall() && !p.Pure && !PlantHostKeepsNothing {
 			for j, a := range s.Args {
-				if c.table(a) && p.Lent(j).Keeps && !(PlantHostKeepsNoText && isText(a)) {
+				if c.table(a) && p.Lent(j).Keeps && !(PlantHostKeepsNoText && isText(a)) { // a lent buffer it keeps, `inout kept`, among them
 					m.args[j] = operand{keeps, -1}
 				}
 			}
@@ -408,3 +413,6 @@ func (c *relCtx) held(s *Stmt, m *modes) {
 }
 
 var PlantAnswerHoldsNothing bool
+
+// PlantLentBufferLost reads a buffer a host's statement was lent as one the host may have made, given back by nobody, as before (TestABufferLentToAStatementIsGivenBack).
+var PlantLentBufferLost bool

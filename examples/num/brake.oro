@@ -1,24 +1,26 @@
 // brake: HOW FAR A CAR GOES BEFORE IT STANDS, and what its brakes take up: the way in the second before the foot is down, and v² / 2a after.
 //
 // A PROGRAM THAT NEEDED units (next/units): a speed in kilometres an hour, a way in metres and an energy in kilojoules, each brought to the other by the
-// formula and by nothing written beside it. Leave the 2a undivided, or add the speed in place of the way, and it does not compile.
+// formula and by nothing written beside it. The formulas are written as in a book (next/formula). Leave the 2a undivided, or add the speed in place of the way, and it does not compile.
 use io
 use num
 use next/units
+use next/formula (formula, unit)
 
-KMH     = units.over(units.metres(1000), units.seconds(3600))
-SLOWING = units.over(units.metres(15 ÷ 2), units.times(units.seconds(1), units.seconds(1)))       // on a dry road
+KMH     = unit { km/h }
+SLOWING = units.of(15 ÷ 2, 1, 0, -2)       // on a dry road, metres a second each second
 
-fn way(v) { units.plus(units.times(v, units.seconds(1)), units.over(units.times(v, v), units.times(units.number(2), SLOWING))) }
+fn way(v) { t = unit { s }; formula { v * t + v^2 / (2 * SLOWING) } }
 
-fn energy(mass, v) { units.times(units.number(1 ÷ 2), units.times(mass, units.times(v, v))) }
+fn energy(mass, v) { formula { 1/2 * mass * v^2 } }
 
 export fn main() {
     loop k = 30 {
         k > 130 -> ()
         else -> {
-            v = units.times(units.number(k), KMH)
-            ignore(io.print_line(decimal(k) ++ " km/h: " ++ num.decimal(units.in(way(v), units.metres(1)), 1) ++ " m, " ++
+            n = units.number(k)
+            v = formula { n * KMH }
+            ignore(io.print_line(decimal(k) ++ " km/h: " ++ num.decimal(units.in(way(v), unit { m }), 1) ++ " m, " ++
                 num.decimal(units.in(energy(units.kilograms(1400), v), units.joules(1000)), 0) ++ " kJ"))
             again(k + 20)
         }

@@ -621,7 +621,7 @@ export fn first(n ∈ 2..1000) (Int) { (big, small) = split(n); big }
 
 <!-- gen go docs/book/code/claims/no-share.oro -->
 ```
-oro: split, line 1: the body does not establish its `ensure`, small ∈ 1..big && big ∈ 1..n - 1
+oro: split, line 1: the body does not establish its `ensure`, small ∈ 1..big
 ```
 
 **Conditions.** In `either`, the `if` splits the facts. In the first branch `n > 50`, so

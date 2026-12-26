@@ -109,7 +109,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-split.oro -->
 ```
-oro: split, line 4: the body does not establish its `ensure`, a <= b && a + b == n
+oro: split, line 4: the body does not establish its `ensure`, a <= b
 ```
 
 The two came in the wrong order, and the claim says so: with `a` the rest and `b` the half, `a <= b` would be
@@ -946,7 +946,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger.oro -->
 ```
-oro: larger, line 6: the body does not establish its `ensure`, c(r, x) >= 0 && c(r, y) >= 0
+oro: larger, line 6: the body does not establish its `ensure`, c(r, x) >= 0
 ```
 
 The `ensure` is decided once, at the definition, for every function the set holds, so the compiler

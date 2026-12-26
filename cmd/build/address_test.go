@@ -24,13 +24,13 @@ func TestAProgramHasNoAddresses(t *testing.T) {
 			"ignore(heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p))\nignore(heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p))", "`windows/heapapi`.Heap"},
 		{"a region released that is none", "ignore(los.release(llvm.offset(llvm.null(), 64), 64))", "`llvm/os`.release has an address (ptr) as its parameter p"},
 		{"a string at an integer", "ignore(print.print_str(str.at(llvm.pointer(1234567))))", "`llvm/str`.at has an address (ptr) as its parameter p"},
-		{"a result written at an integer", "ignore(fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(llvm.pointer(1234567)), 0))", "llvm.pointer has an address (ptr) as its result"},
+		{"a result written at an integer", "expect 'some(out) = processenv.GetStdHandle(1) else \"no output\"\nignore(fileapi.SetFilePointerEx(out, 0, 'some(llvm.pointer(1234567)), 0))", "llvm.pointer has an address (ptr) as its result"},
 		{"the name of NULL", "ignore(llvm.null())", "llvm.null has an address (ptr) as its result"},
 		// and no value of another set is one
-		{"an integer as an optional pointer", "ignore(fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(1234567), 0))", "an integer literal is Int, but ptr is required here"},
-		{"a string as one", "ignore(fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(\"abc\"), 0))", "a string literal is String, but ptr is required here"},
-		{"a handle as one", "h = processenv.GetStdHandle(1)\nignore(fileapi.SetFilePointerEx(h, 0, 'some(h), 0))", "HANDLE, but ptr is required here"},
-		{"the command line as one", "p = processenv.GetCommandLineA()\nignore(fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(p), 0))", "CommandLine, but ptr is required here"},
+		{"an integer as an optional pointer", "expect 'some(out) = processenv.GetStdHandle(1) else \"no output\"\nignore(fileapi.SetFilePointerEx(out, 0, 'some(1234567), 0))", "an integer literal is Int, but ptr is required here"},
+		{"a string as one", "expect 'some(out) = processenv.GetStdHandle(1) else \"no output\"\nignore(fileapi.SetFilePointerEx(out, 0, 'some(\"abc\"), 0))", "a string literal is String, but ptr is required here"},
+		{"a handle as one", "expect 'some(h) = processenv.GetStdHandle(1) else \"no output\"\nignore(fileapi.SetFilePointerEx(h, 0, 'some(h), 0))", "HANDLE, but ptr is required here"},
+		{"the command line as one", "p = processenv.GetCommandLineA()\nexpect 'some(out) = processenv.GetStdHandle(1) else \"no output\"\nignore(fileapi.SetFilePointerEx(out, 0, 'some(p), 0))", "CommandLine, but ptr is required here"},
 		{"an integer as the command line", "print.print_int(winbase.lstrlenA(1234567))", "an integer literal is Int, but `windows/processenv`.CommandLine is required here"},
 		{"the address of a copy as the command line", "var b := array { 0 : _ ∈ 0..31 }\np = winbase.lstrcpynA(b, processenv.GetCommandLineA(), 32)\nprint.print_int(winbase.lstrlenA(p))",
 			"LPSTR, but `windows/processenv`.CommandLine is required here"},
@@ -43,11 +43,11 @@ func TestAProgramHasNoAddresses(t *testing.T) {
 		}
 	}
 	// A SET OF THEM IN A HEADER: an entry point's caller would give one
-	const use = "ignore(fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(%), 0)); 0 }\nexport fn main() { () }\n"
+	const use = "expect 'some(out) = processenv.GetStdHandle(1) else \"no output\"\nignore(fileapi.SetFilePointerEx(out, 0, 'some(%), 0))\n0 }\nexport fn main() { () }\n"
 	for _, c := range []struct{ name, src string }{
-		{"a parameter", "export fn f(p ∈ ptr) (Int) { " + strings.Replace(use, "%", "p", 1)},
-		{"by a set of the program's", "set P = ptr\nexport fn f(p ∈ P) (Int) { " + strings.Replace(use, "%", "p", 1)},
-		{"in a record", "export fn f(r ∈ record { p ∈ ptr }) (Int) { " + strings.Replace(use, "%", "r.p", 1)},
+		{"a parameter", "export fn f(p ∈ ptr) (Int) {\n" + strings.Replace(use, "%", "p", 1)},
+		{"by a set of the program's", "set P = ptr\nexport fn f(p ∈ P) (Int) {\n" + strings.Replace(use, "%", "p", 1)},
+		{"in a record", "export fn f(r ∈ record { p ∈ ptr }) (Int) {\n" + strings.Replace(use, "%", "r.p", 1)},
 	} {
 		const why = "f: its header has ptr, the set of addresses, and a program has none"
 		if _, err := buildOnly(t, addressHead+c.src, "windows"); err == nil || !strings.Contains(err.Error(), why) {
@@ -59,7 +59,7 @@ func TestAProgramHasNoAddresses(t *testing.T) {
 		"    var b := array { 0 : _ ∈ 0..31 }\n    ignore(winbase.lstrcpynA(b, p, 32))\n" +
 		"    print.print_int(if n > 0 && b[0] != 0 { 1 } else { 0 })\n" +
 		"    s = seek('none)\n    print.print_int(if s >= -1 { 0 } else { 2 })\n}\n" +
-		"fn seek(np ∈ Option(ptr)) (Int) { fileapi.SetFilePointerEx(processenv.GetStdHandle(4294967285), 0, np, 1) }\n"
+		"fn seek(np ∈ Option(ptr)) (Int) {\n    expect 'some(out) = processenv.GetStdHandle(4294967285) else \"no output\"\n    fileapi.SetFilePointerEx(out, 0, np, 1)\n}\n"
 	for _, tg := range []string{"windows", "windows32"} {
 		if got, err := runOnMayFail(t, addressHead+ok, tg); err != nil || got != "1 0" {
 			t.Errorf("what stays, on %s: want 1 0, got %q, %v", tg, got, err)
@@ -73,7 +73,7 @@ func TestAProgramHasNoAddresses(t *testing.T) {
 	if err != nil {
 		t.Errorf("planted, the names unread: %v; want it to compile", err)
 	}
-	head := addressHead + "export fn f(p ∈ ptr) (Int) { " + strings.Replace(use, "%", "p", 1)
+	head := addressHead + "export fn f(p ∈ ptr) (Int) {\n" + strings.Replace(use, "%", "p", 1)
 	core.PlantAddressSetFree = true
 	_, err = buildOnly(t, head, "windows")
 	core.PlantAddressSetFree = false

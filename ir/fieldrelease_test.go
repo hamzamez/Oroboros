@@ -13,7 +13,7 @@ import (
 const menuSrc = `use windows/winuser
 
 export fn f(n ∈ 0..100) (Int) {
-    m = winuser.CreateMenu()
+    expect 'some(m) = winuser.CreateMenu() else "no menu"
     ignore(winuser.AppendMenuA(m, 0, 7, "Open"))
     var item := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none,
         hbmpChecked : 'none, hbmpUnchecked : 'none, dwItemData : 0,

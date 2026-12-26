@@ -61,7 +61,8 @@ fn run(command ∈ Array(0..255) inout) (0..2^32-1) where len(command) >= 1 && c
     error = errhandlingapi.GetLastError()
     ignore(handleapi.CloseHandle(into))
     code = if ok == 0 { ignore(print.print_str("numbered: not started, error " ++ decimal(error))); 127 } else {
-        number(from, processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE))
+        expect 'some(out) = processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE) else "numbered: no output"
+        number(from, out)
         expect 'some(process) = p.hProcess else "numbered: no process"
         expect 'some(thread) = p.hThread else "numbered: no thread"
         ignore(synchapi.WaitForSingleObject(process, winbase.INFINITE))

@@ -19,7 +19,7 @@ most = 4096 // of units or of bytes, as many as are asked for
 fn console(h) { (_, ok) = consoleapi.GetConsoleMode(h); ok != 0 }
 
 fn say(s ∈ String) {
-    out = processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE)
+    expect 'some(out) = processenv.GetStdHandle(winbase.STD_OUTPUT_HANDLE) else "typed: no output"
     if console(out) && nulfree(s) { w = stringapiset.wide(s ++ "\n"); ignore(consoleapi.WriteConsoleW(out, w, stringapiset.units(w))) } else { ignore(print.print_str(s)) }
 }
 
@@ -53,7 +53,7 @@ fn given(h) {
 }
 
 export fn main() {
-    h = processenv.GetStdHandle(winbase.STD_INPUT_HANDLE)
+    expect 'some(h) = processenv.GetStdHandle(winbase.STD_INPUT_HANDLE) else "typed: no input"
     (bad, line) = if console(h) { say("a line, please"); typed(h) } else { given(h) }
     if bad != 0 { say("typed: nothing to read, error " ++ decimal(bad)) } else { say(line ++ ": " ++ decimal(characters(line)) ++ " characters") }
 }

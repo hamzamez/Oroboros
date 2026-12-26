@@ -26,7 +26,8 @@ fn show(w ∈ windef.HWND) {
         r > 0 -> {
             print.print_int(r)
             print.print_int(cstrlen(b, r))
-            (put, ok) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), b[0:r])
+            expect 'some(out) = processenv.GetStdHandle(4294967285) else "no output"
+            (put, ok) = fileapi.WriteFile(out, b[0:r])
             ignore(put)
             ignore(ok)
         }

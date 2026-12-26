@@ -15,7 +15,7 @@ func TestAnUnclaimedParameterIsNoAddress(t *testing.T) {
 	build := func(header string) error {
 		p := filepath.Join(dir, "p.oro")
 		src := "use windows/fileapi\nuse windows/processenv\nexport fn f(" + header + ") " +
-			"{ fileapi.SetFilePointerEx(processenv.GetStdHandle(1), 0, 'some(p), 0) }\n"
+			"{\n    expect 'some(out) = processenv.GetStdHandle(1) else \"no output\"\n    fileapi.SetFilePointerEx(out, 0, 'some(p), 0)\n}\n"
 		if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}

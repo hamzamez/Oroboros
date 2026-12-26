@@ -89,8 +89,8 @@ export fn main() {
 // follows its block's one field, so a block is one Windows made, block(Ptr) a symbol it alone gives (ADR 0200).
 func TestAHandleThatIsAnAddressIsAKind(t *testing.T) {
 	t.Parallel()
-	const head = "use win/print\nuse windows/fileapi\nuse windows/winbase\nuse windows/processenv\nuse windows/synchapi\nexport fn main() {\n"
-	const std = "processenv.GetStdHandle(4294967285)"
+	const head = "use win/print\nuse windows/fileapi\nuse windows/winbase\nuse windows/processenv\nuse windows/synchapi\nexport fn main() {\n    expect 'some(out) = processenv.GetStdHandle(4294967285) else \"no output\"\n"
+	const std = "out"
 	for _, c := range []struct{ name, body, why string }{
 		// a search's and a block's raw calls are the target's own since winscope-2026-12-07 (ADR 0078 for targets): refused
 		// one step before their kinds, which the target's own definitions (fileapi.search) still meet

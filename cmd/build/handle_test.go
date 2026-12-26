@@ -75,8 +75,8 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 	refuse("== between two kinds",
 		"use windows/windef\nuse win/print\nfn cmp(w ∈ windef.HWND, d ∈ windef.HDC) (Bool) { w == d }\nexport fn main() { ignore(print.print_int(0)) }\n",
 		"a handle's one operation is equality with a handle of its own kind")
-	nullOpt := strings.Replace(strings.Replace(missing, "128, 'none)", "128, processenv.GetStdHandle(4294967286))", 1),
-		"use windows/fileapi\n", "use windows/fileapi\nuse windows/processenv\n", 1)
+	nullOpt := strings.Replace(strings.Replace(missing, "128, 'none)", "128, some_handle())", 1),
+		"use windows/fileapi\n", "use windows/fileapi\nuse windows/processenv\nfn some_handle() { expect 'some(h) = processenv.GetStdHandle(4294967286) else \"no input\"; h }\n", 1)
 	if _, err := buildOnly(t, nullOpt, "windows"); err != nil { // some of it (ADR 0282)
 		t.Errorf("a handle where an Option is wanted: %v", err)
 	}

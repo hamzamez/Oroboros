@@ -4,7 +4,7 @@ use windows/fileapi
 use windows/processenv
 
 export fn main() {
-    m = winuser.CreateMenu()
+    expect 'some(m) = winuser.CreateMenu() else "no menu"
     ignore(winuser.AppendMenuA(m, 0, 7, "Open"))
     text = alloc(array { 0 : k ∈ 0..15 })
     var item := record { fMask : 64, fType : 0, fState : 0, wID : 0, hSubMenu : 'none,
@@ -14,7 +14,8 @@ export fn main() {
     got = item.dwTypeData
     print.print_int(ok)
     print.print_int(len(got))
-    (put, w) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), got[0:4])
+    expect 'some(out) = processenv.GetStdHandle(4294967285) else "no output"
+    (put, w) = fileapi.WriteFile(out, got[0:4])
     ignore(put)
     ignore(w)
     print.print_str("")

@@ -18,7 +18,7 @@ import (
 
 const (
 	never = "never" // its page tells no failure, so a handle is what is answered
-	lies  = "lies"  // it answers a handle by its declaration, and by its page may answer none: to be mended, and no other may join
+	lies  = "lies"  // it answers a handle by its declaration, and by its page may answer none: it stays for the reason at its line, and no other may join
 )
 
 // handAnswers are the hand declarations that answer a handle: what each says of its failure, and what its page says.
@@ -62,20 +62,22 @@ var handAnswers = map[string][2]string{
 	"windows/shlwapi.StrNCatA":           {never, "its page: a pointer to psz1, and tells no failure"},
 	"windows/winuser.GetDesktopWindow":   {never, "its page: a handle to the desktop window, and tells no failure"},
 
-	"llvm/os.std":                       {lies, "GetStdHandle, below: WriteFile refuses either, and write_err answers false"},
-	"windows/heapapi.GetProcessHeap":    {lies, "its page: NULL where it fails"},
-	"windows/processenv.GetStdHandle":   {lies, "its page: INVALID_HANDLE_VALUE where it fails, and NULL where the program has no standard handles"},
-	"windows/shellapi.ShellExecuteA":    {lies, "its page: no handle at all, a number over 32 where it succeeds, and which error where not"},
-	"windows/shlwapi.PathAddBackslashA": {lies, "its page: NULL where the buffer has no room"},
-	"windows/winbase.HostTextCopy":      {lies, "lstrcpynA's page: NULL where it fails, and then the copy may have no zero"},
-	"windows/winbase.HostWideCopy":      {lies, "lstrcpynW's page: NULL where it fails, and then the copy may have no zero"},
-	"windows/winbase.LockedText":        {lies, "lstrcpynA's page: NULL where it fails, and then the copy may have no zero"},
-	"windows/winbase.lstrcpynA":         {lies, "its page: NULL where it fails, and then the copy may have no zero"},
-	"windows/winnt.lstrcpy":             {lies, "lstrcpynA's page: NULL where it fails, and then the copy may have no zero"},
-	"windows/winuser.CreateMenu":        {lies, "its page: NULL where it fails"},
-	"windows/winuser.CreatePopupMenu":   {lies, "its page: NULL where it fails"},
-	"windows/winuser.GetMenu":           {lies, "its page: NULL where the window has no menu"},
-	"windows/winuser.GetSystemMenu":     {lies, "its page: NULL where it is asked to put the menu back"},
+	// mended after the tenth stage; ShellExecuteA answers no handle, and is drafted
+	"windows/processenv.standard":       {"-1", "GetStdHandle's page: INVALID_HANDLE_VALUE where it fails; NULL, where the program has none, is told apart in GetStdHandle's body"},
+	"windows/shlwapi.PathAddBackslashA": {"NULL", "its page: NULL where the buffer has no room"},
+	"windows/winuser.CreateMenu":        {"NULL", "its page: NULL where it fails"},
+	"windows/winuser.CreatePopupMenu":   {"NULL", "its page: NULL where it fails"},
+	"windows/winuser.GetMenu":           {"NULL", "its page: NULL where the window has no menu"},
+	"windows/winuser.GetSystemMenu":     {"NULL", "its page: NULL where it is asked to put the menu back"},
+
+	// THE SEVEN THAT STAY, each for its reason
+	"llvm/os.std":                    {lies, "GetStdHandle's page, as above; it stays: WriteFile refuses either value, and write_err answers false"},
+	"windows/heapapi.GetProcessHeap": {lies, "its page: NULL where it fails; it stays: a branch at each region would change every program's code"},
+	"windows/winbase.HostTextCopy":   {lies, "lstrcpynA's page: NULL where it fails, and then the copy may have no zero; it stays: every program ignores the answer, and an Option renames what calls it in the emitted text"},
+	"windows/winbase.HostWideCopy":   {lies, "lstrcpynW's page: NULL where it fails, and then the copy may have no zero; it stays: every program ignores the answer, and an Option renames what calls it in the emitted text"},
+	"windows/winbase.LockedText":     {lies, "lstrcpynA's page: NULL where it fails, and then the copy may have no zero; it stays: every program ignores the answer, and an Option renames what calls it in the emitted text"},
+	"windows/winbase.lstrcpynA":      {lies, "its page: NULL where it fails, and then the copy may have no zero; it stays: every program ignores the answer, and an Option renames what calls it in the emitted text"},
+	"windows/winnt.lstrcpy":          {lies, "lstrcpynA's page: NULL where it fails, and then the copy may have no zero; it stays: every program ignores the answer, and an Option renames what calls it in the emitted text"},
 }
 
 // saidOf is each hand declaration that answers a handle, and what it says of a failure: NULL, -1, or "" where it says none.
@@ -148,11 +150,11 @@ func TestAHandDeclarationSaysWhatNoHandleIs(t *testing.T) {
 	for _, d := range slices.Sorted(maps.Keys(handAnswers)) {
 		if handAnswers[d][0] == lies {
 			n++
-			t.Logf("to be mended: %s, %s", d, handAnswers[d][1])
+			t.Logf("it stays: %s, %s", d, handAnswers[d][1])
 		}
 	}
-	if n > 14 {
-		t.Errorf("%d hand declarations hide a failure, and there were 14: a new one is written right and not listed", n)
+	if n > 7 {
+		t.Errorf("%d hand declarations hide a failure, and there were 7: a new one is written right and not listed", n)
 	}
 
 	// planted, each on the target as it is loaded, and each must be the one thing found
@@ -163,11 +165,11 @@ func TestAHandDeclarationSaysWhatNoHandleIs(t *testing.T) {
 		}
 	}
 	unlisted := maps.Clone(handAnswers)
-	delete(unlisted, "windows/winuser.CreateMenu")
-	find("a lie nobody lists", "winuser.CreateMenu answers a handle, and nobody says", written, unlisted)
+	delete(unlisted, "windows/heapapi.GetProcessHeap")
+	find("a lie nobody lists", "heapapi.GetProcessHeap answers a handle, and nobody says", written, unlisted)
 
 	const bogus = "windows/winuser.CreateAcceleratorMenu"
-	tg.SetPrim(bogus, tg.Prims.At("windows/winuser.CreateMenu"))
+	tg.SetPrim(bogus, tg.Prims.At("windows/winuser.GetDesktopWindow"))
 	find("a new declaration that answers always a handle", bogus+" answers a handle, and nobody says", func(d string) bool { return d == bogus || written(d) }, handAnswers)
 	tg.DeletePrim(bogus)
 
@@ -184,12 +186,13 @@ func TestAHandDeclarationSaysWhatNoHandleIs(t *testing.T) {
 	}
 	tg.SetPrim(file, p)
 
-	menu := tg.Prims.At("windows/winuser.GetMenu")
-	mended := menu
+	const stays = "windows/heapapi.GetProcessHeap"
+	heap := tg.Prims.At(stays)
+	mended := heap
 	mended.Niche = "NULL"
-	tg.SetPrim("windows/winuser.GetMenu", mended)
-	find("one that is mended, and still listed", "GetMenu says its failure now", written, handAnswers)
-	tg.SetPrim("windows/winuser.GetMenu", menu)
+	tg.SetPrim(stays, mended)
+	find("one that is mended, and still listed", "GetProcessHeap says its failure now", written, handAnswers)
+	tg.SetPrim(stays, heap)
 	if bad := handleFaults(saidOf(tg, written), handAnswers); len(bad) != 0 {
 		t.Errorf("with the faults taken away: %q", bad)
 	}

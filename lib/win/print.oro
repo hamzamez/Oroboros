@@ -33,8 +33,7 @@ fn write(b ∈ Array(0..255), lo, n) (Bool) {
             case {
                 hi > len(b) -> false
                 else -> {
-                    (w, r) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), b[lo:hi])
-                    r != 0
+                    case processenv.GetStdHandle(4294967285) { 'some(out) -> { (w, r) = fileapi.WriteFile(out, b[lo:hi]); r != 0 }; 'none -> false }
                 }
             }
         }

@@ -22,8 +22,7 @@ provides win32 io {
     pub fn print(s ∈ String) (String) {
         u = str.utf8(s)
         if len(u) <= 2^32 - 1 {
-            (w, r) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), u)
-            ignore(r)
+            case processenv.GetStdHandle(4294967285) { 'some(out) -> { (w, r) = fileapi.WriteFile(out, u); ignore(r) }; 'none -> () }
         }
         s
     }

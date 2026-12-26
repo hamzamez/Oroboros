@@ -14,7 +14,7 @@ module windows/dpapi {
     fn CryptProtectData(d ∈ DATA_BLOB, salt ∈ DATA_BLOB, flags ∈ minwindef.DWORD) (out ∈ DATA_BLOB, r ∈ minwindef.BOOL) { host expr call CryptProtectData(&d, NULL, &salt, NULL, NULL, flags, &out) stdcall lib "crypt32" }
     fn CryptUnprotectData(d ∈ DATA_BLOB, salt ∈ DATA_BLOB, flags ∈ minwindef.DWORD) (out ∈ DATA_BLOB, r ∈ minwindef.BOOL) { host expr call CryptUnprotectData(&d, NULL, &salt, NULL, NULL, flags, &out) stdcall lib "crypt32" }
     fn LocalFree(p ∈ ptr) (r ∈ ptr) { host expr call LocalFree stdcall lib "kernel32" }
-    fn put(p ∈ ptr, d ∈ Array(0..255), n ∈ basetsd.SIZE_T) () where n <= len(d) ensure d' == d { host stmt call RtlMoveMemory stdcall lib "kernel32" }
+    fn put(p ∈ ptr, d ∈ Array(0..255), n ∈ basetsd.SIZE_T) () where n <= len(d) ensure d' == d && d' ↦ _ { host stmt call RtlMoveMemory stdcall lib "kernel32" }
     fn through(d ∈ Array(0..255), salt ∈ Array(0..255), back ∈ Bool) (Array(0..255), Bool) where len(d) < 2^31 && len(salt) < 2^31 {
         heap = heapapi.GetProcessHeap()
         p = heapapi.HeapAlloc(heap, 0, len(d) + len(salt) + 1)

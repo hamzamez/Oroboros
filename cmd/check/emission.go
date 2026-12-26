@@ -511,6 +511,11 @@ func (c *checker) emission() result {
 	if err := silent(outs); err != nil {
 		return result{status: fail, detail: err.Error()}
 	}
+	if list, err := os.ReadFile(filepath.Join(baseDir, "refused.txt")); err == nil {
+		if err := refusals(outs, string(list)); err != nil {
+			return result{status: fail, detail: err.Error()}
+		}
+	}
 
 	// COMPILE TIME, before the outcomes: it has to leave c.times set for -accept
 	// whether or not an outcomes baseline exists yet.

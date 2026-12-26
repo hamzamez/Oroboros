@@ -1,0 +1,14 @@
+# The examples that are refused on a target that has every name they ask for, and why (cmd/check/refused.go). A program, a target, a reason. Any other refusal of an example fails the emission step.
+examples/big/render.oro windows     an entry point's parameter is past every integer type of C, meant
+examples/errors/discard.oro go      a result dropped, meant to be refused
+examples/errors/discard.oro java    the same
+examples/errors/discard.oro windows the same
+examples/hash/random.oro java       the JVM has no unsigned word, and java.decimal-word takes a signed one
+examples/int/collatz.oro go         no bound is known of a Collatz sequence, meant to be refused
+examples/int/fib.oro go             past the word, meant to be refused
+examples/int/power.oro go           past the word, meant to be refused
+examples/native/wordcount-win.oro go  windows' word count, whose hash is unsigned at an entry point
+examples/table/certified.oro go     a claim the prover does not decide, as the file says
+examples/table/certified.oro browser the same
+examples/table/certified.oro java   the same
+examples/table/certified.oro windows the same

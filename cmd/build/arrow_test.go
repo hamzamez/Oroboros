@@ -6,6 +6,7 @@ import (
 
 	"github.com/hamzamez/oroboros/core"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 const arrowLaws = "    where (∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == -c(v, u)) &&\n" +
@@ -98,6 +99,9 @@ func TestAComparatorIsAPureArrow(t *testing.T) {
 		t.Errorf("a claim over an impure arrow: %q, %v; want 7", out, err)
 	}
 	// the codomain is known twice, as a sentence of the `where` and as its applications' range (ADR 0298): the fault is the first's
+	if !planted.Due(t) {
+		return
+	}
 	eval.PlantArrowAnswerUnknown = true
 	defer func() { eval.PlantArrowAnswerUnknown = false }()
 	for _, f := range []struct {

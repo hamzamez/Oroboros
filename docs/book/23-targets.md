@@ -372,10 +372,11 @@ to choose, and then moving a line would change what a declaration means:
 
 <!-- gen go docs/book/code/hosts/alias/no-twice.oro -->
 ```
-oro: r, written in twice, is given by two `use`s on its chain, of go/strings and of go/bytes, so it would mean one silently: give one of them another name, `use … as …` (theories.md §3.4)
+oro: docs/book/code/hosts/alias/no-twice.oro: module twice, which the program uses, binds r to both go/strings and go/bytes: in the target's file of it, give one of them a different alias, `use … as …`
 ```
 
-"On its chain" is the other half of the rule. In a host's files a module may be written
+Only a program that uses `twice` is told; another in the same folder has nothing to do with it.
+And the two lines may be further apart than here. In a host's files a module may be written
 inside another, as `Buffer`'s functions are inside `go/bytes`, and it reads the `use` lines of
 the one around it as well as its own. (A program's own `module` blocks do not: chapter 4.) So
 the two lines need not stand side by side to collide. One short name, one path:

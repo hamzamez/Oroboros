@@ -136,7 +136,7 @@ export fn main() {
 `
 
 func TestATableOfTextsReadsBackAsItWasWritten(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := fmt.Sprint(1 + uint64(planted.Seed(t))%2147483645)
 	src := strings.Replace(csvLaw, "SEED", seed, 1)
 	for _, target := range codecTargets() {
@@ -404,7 +404,7 @@ func textsWrong(out string) string {
 }
 
 func TestTextsInUnitsInPiecesAndInColumns(t *testing.T) {
-	t.Parallel()
+	planted.Beside(t)
 	seed := fmt.Sprint(1 + uint64(planted.Seed(t))%2147483645)
 	src := strings.ReplaceAll(textsTool, "SEED", seed)
 	for _, target := range codecTargets() {

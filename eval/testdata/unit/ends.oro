@@ -1,0 +1,8 @@
+// main answers () and ends in a number that is known only as it runs
+use io
+use os
+export fn main() () {
+    a = os.Args()
+    io.print_line("a")
+    io.print_int(len(a))
+}

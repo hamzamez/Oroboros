@@ -508,7 +508,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			}
 			if s := p.Sigs[name]; s != nil && s.Result == core.UnitType && !e.cur.closed {
 				was := e.asks(s.ResultNo, "")
-				e.in(v, core.UnitType, "", "") // the entry's own `()`, 1 = {()} (claim.go)
+				e.owesResult(c.lam.Body, func() { e.in(v, core.UnitType, "", "") }) // the entry's own `()`, 1 = {()} (claim.go)
 				e.on = was
 			}
 			var back []Val

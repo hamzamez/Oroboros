@@ -518,7 +518,11 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 	// () { n }` compiled. PlantUnitClaimUnread reads no claim there.
 	if ty == core.UnitType && !PlantUnitClaimUnread {
 		if t, ok := e.read(v).(tup); !ok || len(t.vs) != 0 {
-			e.refuse("%s is %s, but () is required here", e.showVal(v), e.setOfVal(v))
+			is := e.hostSetOfVal(v) // "sum is , but () is required here", of a number the program does not know, said no sort and not what to do (the book's finding 389)
+			if def == "" {
+				e.refuse("the value it ends in is %s, but () is required here: `ignore(…)` discards a value", is)
+			}
+			e.refuse("%s is %s, but () is required here", e.showVal(v), is)
 		}
 		e.ended(kind_)
 	}

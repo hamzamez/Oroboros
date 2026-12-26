@@ -63,7 +63,7 @@ func declarationClaims(t *testing.T, target string, layers []string) map[string]
 	// the libraries a promise speaks of (sort.Ints' count, OnesCount64's weight), which a program that uses neither does not load, and then has no claim to read
 	uses := "use sort\nuse hamming\n"
 	if strings.HasPrefix(target, "windows") { // and how wide an address is, which a table of records' length is said by (WSAPoll)
-		uses += "use windows/basetsd\n"
+		uses += "use windows/basetsd\nuse windows/winhttp\n" // and the options one of its functions takes, by their names
 	}
 	tg, err := emit.LoadTargetLayers(target, layers, []string{filepath.Join("..", "lib")})
 	if err != nil {

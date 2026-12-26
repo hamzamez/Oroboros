@@ -123,11 +123,6 @@ refused: "is no constructor of a set in scope"
 fn field(l) { fn(r) { r.l } }
 export fn f(n ∈ 0..9) (Int) { r = record { a : n }; field('a)(r) }
 
-## map-of-pairs-at-an-entry-point go
-A header's `Map(K, A × B)`.
-refused: "is not a type"
-export fn f(m ∈ Map(Int, (0..9, 0..9))) (Int) { case m[3] { 'some(p) -> { (a, b) = p; a + b }; 'none -> 0 } }
-
 ## map-by-bool go
 A map keyed by a truth value (maps.md §2).
 refused: "a map's key is an integer or a string"
@@ -196,11 +191,3 @@ export fn f(k ∈ 0..1) (Int) {
     loop i = 0, t = 0 { i == 16 -> t; else -> again(i + 1, t + (case q[i] { 'some(n) -> g(n); 'none -> 0 })) }
 }
 
-## pair-in-a-message-beside-an-address go
-A pair as what a message of several parts holds (servers-2026-12-26, finding 9).
-refused: "what its process takes is a set"
-use io
-set Reply(A) = 'is(A) ∪ 'late
-set To(Q, A) = 'ask(Q, Address(Reply(A))) ∪ 'stop
-fn serve() () receive To((String, 0..9), Int) { receive { 'ask(q, from) -> { (s, n) = q; send(from, 'is(len(s) + n)) }; 'stop -> () } }
-export fn main() () receive Reply(Int) { c = start(serve()); send(c, 'ask(("abc", 4), self)); receive { 'is(n) -> ignore(io.print_int(n)); 'late -> () } }

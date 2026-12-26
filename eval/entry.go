@@ -230,9 +230,12 @@ var PlantOtherNameDeclared bool
 // PlantRowsUnflattened declares a table of products that an entry point answers as such, which nothing it yields is (TestAnEntryAnswersATableOfPairs).
 var PlantRowsUnflattened bool
 
-// rowsOf is whether a set is of tables of products.
+// rowsOf is whether a set is of tables, or maps to values, that are products.
 func rowsOf(u string) bool {
 	el := core.ArrayElem(u)
+	if _, v, ok := core.MapTypes(u); ok {
+		el = v
+	}
 	return el != "" && (core.ProdTypes(el) != nil || core.IsRecord(el))
 }
 

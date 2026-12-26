@@ -623,26 +623,11 @@ func toForm(t *Term) (Form, error) {
 				}
 			}
 		}
-		// A PRODUCT IS AN ELEMENT TYPE, and a signature is where that is
-		// enforced because a signature is where a type crosses a boundary.
-		//
-		// `(array A B)` has a representation as the ELEMENT of a table — the
-		// flat form, which is currying (products.md §6) — and none on its own.
-		// A bare product parameter has no width the caller and callee could
-		// agree on, and a bare product result duplicates `values`, which is the
-		// negative product and is what that position already has.
-		//
-		// Refused by name rather than left to fail downstream: an unrepresented
-		// product reached the emitter as `/*prod(int, int)?*/` on Go and would
-		// have reached JavaScript, which types nothing, as whatever it liked.
-		for _, pm := range sig.Params {
-			if IsProd(pm.Type) {
-				return Form{}, fmt.Errorf(
-					"sig %s: %s is a product, and a product is an ELEMENT type — "+
-						"a TABLE of them is `(array (tuple %s))`. On its own a product "+
-						"has no representation; a tuple RESULT is several results at a "+
-						"function boundary", t.Kids[1].Name, pm.Type,
-					strings.Join(ProdTypes(pm.Type), " "))
+		if PlantProductIsAnElement {
+			for _, pm := range sig.Params {
+				if IsProd(pm.Type) {
+					return Form{}, fmt.Errorf("sig %s: %s is a product, and a product is an ELEMENT type", t.Kids[1].Name, pm.Type)
+				}
 			}
 		}
 		for _, f := range []*Term{sig.Where, sig.Ensures} {
@@ -1379,11 +1364,8 @@ func TypeName(t *Term) string {
 			e := TypeName(k)
 			// Rule 6 again, and one of its own: a buffer may not be a field,
 			// for the reason it may not be an element — an observation must not
-			// be able to extract an alias (ADR 0020). And a product may not
-			// contain a product yet: flattening is what gives it a
-			// representation, and a nested one would need the layout machinery
-			// products.md §8 puts last.
-			if e == "" || IsProd(e) {
+			// be able to extract an alias (ADR 0020).
+			if e == "" || noFactor(e) {
 				return ""
 			}
 			parts = append(parts, e)
@@ -1438,13 +1420,8 @@ func TypeName(t *Term) string {
 	if t.Kind == KApp && len(t.Kids) == 3 &&
 		t.Kids[0].Kind == KName && t.Kids[0].Name == "map" {
 		k, v := TypeName(t.Kids[1]), TypeName(t.Kids[2])
-		// Rule 6 again: a buffer is not a key and not a value. And a PRODUCT is
-		// not a value either — not because the algebra refuses it, but because
-		// this build gives a product a representation by FLATTENING an array of
-		// them, and a map is not an array. Accepting it emitted
-		// `map[int]/*prod(int, int)?*/`, a Go type that does not exist and that
-		// a host with no types would have taken silently.
-		if k != "" && v != "" && !IsBuffer(k) && !IsBuffer(v) && !IsProd(k) && !IsProd(v) {
+		// Rule 6 again: a buffer is not a key and not a value.
+		if k != "" && v != "" && !IsBuffer(k) && !IsBuffer(v) && !IsProd(k) && !noFactor(v) {
 			return "map " + k + " " + v
 		}
 		return ""
@@ -1553,7 +1530,7 @@ func TypeTerm(t *Term) string {
 			parts := make([]string, 0, len(b.Kids)-1)
 			for _, k := range b.Kids[1:] {
 				e := TypeTerm(k)
-				if e == "" || IsProd(e) {
+				if e == "" || noFactor(e) {
 					return ""
 				}
 				parts = append(parts, e)
@@ -2013,6 +1990,12 @@ func BufferElem(ty string) string {
 	}
 	return ""
 }
+
+// noFactor is whether a set is no factor of a product, nor a map's value: the unit, which holds nothing. A PRODUCT IS A RECORD LABELLED BY PLACE (ADR 0300), so it stands wherever a record does: in another, at a definition's parameter, in a map. PlantProductIsAnElement keeps one to a table's elements, as before (TestAProductStandsWhereARecordDoes).
+func noFactor(ty string) bool { return ty == UnitType || PlantProductIsAnElement && IsProd(ty) }
+
+// PlantProductIsAnElement: see noFactor.
+var PlantProductIsAnElement bool
 
 // IsProd reports whether a type is the n-ary product, and ProdTypes reads its
 // components back. The canonical form is `prod(A, B, …)`; a component never

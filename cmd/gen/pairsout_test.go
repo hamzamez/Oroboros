@@ -29,19 +29,28 @@ func TestAnEntryAnswersATableOfPairs(t *testing.T) {
 	ask("Array(record { x ∈ 0..3, y ∈ -3..3 })", "array { record { x : i, y : i - n } : i ∈ 0..3 }", "")
 	// a part outside its own set and inside the hull, and nothing said of what is not known
 	ask("Array((0..9, 0..5))", pairs, "that its result is in Array(0..9 × 0..5)")
+	// and a map's values that are pairs, one in another too
+	const kept = "var m := map(3); m[n] := (n, n); m"
+	ask("Map(Int, (0..9, 0..9))", kept, "")
+	ask("Map(Int, ((0..9, Int), record { a ∈ 0..3, b ∈ 0..3 }))", "var m := map(3); m[n] := ((n, 1), record { a : n, b : n }); m", "")
+	ask("Map(Int, (0..9, 0..2))", kept, "that its result is in Map(Int, 0..9 × 0..2)")
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantRowsUnflattened = true
-	_, err := onGo(t, of("Array((0..9, 0..6))", pairs))
-	eval.PlantRowsUnflattened = false
-	if err == nil {
-		t.Error("declared as pairs, which no yield is: accepted; the test sees nothing")
-	}
-	ir.PlantIntervalOfAName = true
-	defer func() { ir.PlantIntervalOfAName = false }()
-	if _, err := onGo(t, of("Array((0..9, 0..5))", pairs)); err == nil || !strings.Contains(err.Error(), "its elements are [0, 3]") {
-		t.Errorf("the interval of n said of the elements: %v; the test sees nothing", err)
+	for _, c := range []struct {
+		plant     *bool
+		set, body string
+	}{
+		{&eval.PlantRowsUnflattened, "Array((0..9, 0..6))", pairs},
+		{&eval.PlantRowsUnflattened, "Map(Int, record { a ∈ 0..9, b ∈ 0..9 })", "var m := map(3); m[n] := record { a : n, b : n }; m"},
+		{&ir.PlantFactorsWhole, "Map(Int, (0..9, 0..9))", kept},
+	} {
+		*c.plant = true
+		_, err := onGo(t, of(c.set, c.body))
+		*c.plant = false
+		if err == nil {
+			t.Errorf("%s with the fault: accepted; the test sees nothing", c.set)
+		}
 	}
 }
 

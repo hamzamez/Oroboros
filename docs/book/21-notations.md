@@ -869,13 +869,12 @@ pub notation say(w ∈ String) with joined { utf8_encode(w) }
 fn part(b, a, z) { s = array { b[a + k] : k ∈ 0..z - a - 1 }; if utf8_valid(s) { utf8_decode(s) } else { "" } }
 
 fn joined(b, of) {
-    all = loop i = 0, a = 0, s = fn() { "" } {
-        i >= len(b) -> fn() { s() ++ part(b, a, i) }
-        b[i] == 123 -> again(i + 1, i + 1, fn() { s() ++ part(b, a, i) })   // {
-        b[i] == 125 -> again(i + 1, i + 1, fn() { s() ++ of(a, i) })        // }
+    loop i = 0, a = 0, s = "" {
+        i >= len(b) -> s ++ part(b, a, i)
+        b[i] == 123 -> again(i + 1, i + 1, s ++ part(b, a, i))   // {
+        b[i] == 125 -> again(i + 1, i + 1, s ++ of(a, i))        // }
         else -> again(i + 1, a, s)
     }
-    all()
 }
 
 fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{name} is {decimal(2026 - born)} this year} }
@@ -899,10 +898,11 @@ answered, and `of`. **`of(a, i)` is what the program calls the thing written at 
 whole expression, `decimal(2026 - born)`. The compiler reads it, by the language's own rules, as if
 it stood where the block stands.
 
-`joined` keeps its text so far in a function, `s`, and calls it at the end. The loop goes over the
-notation's text, which is known while compiling, and so it is run there. A loop that held `name` in
-its state would have to wait for the program to run, and then there would be no holes left to ask
-for.
+The loop goes over the notation's text, and so it is run while compiling, `s` and all. `s` holds
+`name`, which nobody knows yet, but how often the loop goes round and which hole it asks for next
+is told by the text alone. What is left of it in the program is the texts put together. If a guard
+asked about `s`, the loop would have to wait for the program to run, there would be no holes left
+to ask for, and it is refused.
 
 **The names are those of the place where the block stands.** `joined` has an `a`, a `b` and an `s`
 of its own, and a program whose variables are called `a`, `b` and `s` may write them in its holes:
@@ -918,13 +918,12 @@ pub notation say(w ∈ String) with joined { utf8_encode(w) }
 fn part(b, a, z) { s = array { b[a + k] : k ∈ 0..z - a - 1 }; if utf8_valid(s) { utf8_decode(s) } else { "" } }
 
 fn joined(b, of) {
-    all = loop i = 0, a = 0, s = fn() { "" } {
-        i >= len(b) -> fn() { s() ++ part(b, a, i) }
-        b[i] == 123 -> again(i + 1, i + 1, fn() { s() ++ part(b, a, i) })   // {
-        b[i] == 125 -> again(i + 1, i + 1, fn() { s() ++ of(a, i) })        // }
+    loop i = 0, a = 0, s = "" {
+        i >= len(b) -> s ++ part(b, a, i)
+        b[i] == 123 -> again(i + 1, i + 1, s ++ part(b, a, i))   // {
+        b[i] == 125 -> again(i + 1, i + 1, s ++ of(a, i))        // }
         else -> again(i + 1, a, s)
     }
-    all()
 }
 
 fn greet(name ∈ String, born ∈ 1900..2100) (String) { say {{nam} is {decimal(2026 - born)} this year} }
@@ -937,7 +936,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/no-say.oro -->
 ```
-oro: greet, line 18: the notation's text is refused at line 18, column 65, `nam} is {decimal(2026 - …`: nam is not bound: it is not a parameter, not a definition, and not a primitive on this target
+oro: greet, line 17: the notation's text is refused at line 17, column 65, `nam} is {decimal(2026 - …`: nam is not bound: it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 The library has a larger one. In `next/formula`, `formula { 1/2 * g * t^2 }` is arithmetic over

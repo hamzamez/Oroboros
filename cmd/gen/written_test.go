@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/planted"
 )
 
@@ -81,5 +82,47 @@ fn value(t, of) {
 	core.PlantWrittenUnresolved = false
 	if strings.Contains(got, "return 50") {
 		t.Errorf("with a text's names left as they are written a module's own are found all the same, so this test cannot see the rule: %s", bad)
+	}
+}
+
+// A LOOP OVER THE TEXT IS RUN, whatever it carries: which expression it asks for, and how often it goes round, is the text's to say. It writes the arithmetic one round after the other, a cell's too, in the order of the
+// text; with a guard of the program's it is refused, and a loop of the meaning that asks for nothing stays a loop.
+func TestALoopOverTheTextIsRun(t *testing.T) {
+	planted.Beside(t)
+	asked := func(meaning, body string) (string, string) {
+		got, err := surfaceGen(t, "go", map[string]string{"p.oro": `pub notation sum(w ∈ String) with value { utf8_encode(w) }
+fn value(b, of) { ` + meaning + ` }
+export fn g(a ∈ 0..100, f ∈ 0..100) (Int) { ` + body + ` }
+`})
+		if err != nil {
+			return "", err.Error()
+		}
+		return got, ""
+	}
+	const (
+		plain = "loop i = 0, a = 0, s = 0 { i == len(b) -> s + of(a, i); b[i] == 59 -> again(i + 1, i + 1, s + of(a, i)); else -> again(i + 1, a, s) }"
+		cell  = "var s := 0; loop i = 0, a = 0 { i == len(b) -> { s := 2 * s + of(a, i) }; b[i] == 59 -> { s := 2 * s + of(a, i); again(i + 1, i + 1) }; else -> again(i + 1, a) }; s"
+		dyn   = "loop i = 0, a = 0, s = 0 { i == len(b) || s > 50 -> s; b[i] == 59 -> again(i + 1, i + 1, s + of(a, i)); else -> again(i + 1, a, s) }"
+		after = "x = " + plain + "; loop k = 0, y = x { k >= 9 -> y; else -> again(k + 1, 3 * y mod 101) }"
+	)
+	for _, c := range [][3]string{
+		{plain, "sum { a; f; a * f }", "return ((v0 + v1) + (v0 * v1))"},
+		{cell, "sum { a; f }", "return ((2 * v0) + v1)"},
+		{dyn, "sum { a; f; }", "!something the program works out has a part in it"},
+		{after, "sum { a; f }", "for ; ; "},
+	} {
+		got, bad := asked(c[0], c[1])
+		if want, no := strings.CutPrefix(c[2], "!"); no && !strings.Contains(bad, want) || !no && !strings.Contains(got, want) {
+			t.Errorf("%s: want %s, got %s%s", c[0], c[2], got, bad)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantTextLoopIsCode = true
+	_, bad := asked(plain, "sum { a; f }")
+	eval.PlantTextLoopIsCode = false
+	if !strings.Contains(bad, "not known while compiling") {
+		t.Errorf("planted, the loop as code: %q, and this test sees nothing", bad)
 	}
 }

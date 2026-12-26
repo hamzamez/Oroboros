@@ -43,6 +43,6 @@ As it is built: `k { w }` is read as `k#with(⟨k's value⟩, fn(a, e) { ⟨the 
 ## Consequences
 
 - `next/formula` has `formula { 1/2 * g * t^2 }` and `unit { kg m/s^2 }`; `prolog` may have a question with the program's values in it.
-- A meaning whose loop holds something known only when the program runs is not run while compiling, so its state is functions, called at the end.
+- A meaning's loop is run while compiling when it asks for the text's expressions, whatever it carries, as long as its guards are the text's (2026-12-27, `textLoop`; before it the state had to be functions, called at the end). One whose guard is a value of the run is refused.
 - **The tools no longer know every use of a name by reading J.** Renaming, colouring and "never used" need the segments, which the compiler has when it has compiled the block. `oro check` may say them.
 - A block in a claim is refused, as it is now.

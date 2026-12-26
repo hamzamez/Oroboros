@@ -181,7 +181,7 @@ fn once(i ∈ 0..999) (0..255) {
 }
 fn last(n ∈ 1..9) (0..255) {
     case bstr.of(array { 65 + k : k ∈ 0..2 * n - 1 }) {
-        'some(b) -> { m = bstr.size(b); if m == 2 * n { var d := array { 0 : k ∈ 0..2 * n - 1 }; bstr.copy(b, d); d[2 * n - 1] } else { 0 } }
+        'some(b) -> { m = bstr.size(b); if m == 2 * n { var d := array { 0 : k ∈ 0..2 * n - 1 }; bstr.copy(b, d, 2 * n); d[2 * n - 1] } else { 0 } }
         'none -> 0
     }
 }

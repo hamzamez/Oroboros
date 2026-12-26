@@ -108,10 +108,11 @@ func WrittenExpr(src string, names []string) (f *Term, over []int, err error) {
 	}
 	t := newDesugarer().term(x)
 	in := map[string]bool{}
+	var said []string // in the order they are written, for one text has one refusal
 	var walk func(t *Term)
 	walk = func(t *Term) {
-		if t.Kind == KName {
-			in[t.Name] = true
+		if t.Kind == KName && !in[t.Name] {
+			in[t.Name], said = true, append(said, t.Name)
 		}
 		for _, k := range t.Kids {
 			walk(k)
@@ -125,11 +126,13 @@ func WrittenExpr(src string, names []string) (f *Term, over []int, err error) {
 			delete(in, n)
 		}
 	}
-	for n := range in {
-		if formWords[n] && n != "again" { // the forms that a program's load expands, which has gone by
+	for _, n := range said {
+		if in[n] && formWords[n] && n != "again" { // the forms that a program's load expands, which has gone by
 			return nil, nil, fmt.Errorf("a `%s` cannot stand in a notation's text: name what it answers before the block, and write the name", n)
 		}
-		if !LanguageSignature[n] && !strings.HasPrefix(n, "#") && n != "again" { // the reader keeps `again` in a loop's tail
+	}
+	for _, n := range said {
+		if in[n] && !LanguageSignature[n] && !strings.HasPrefix(n, "#") && n != "again" { // the reader keeps `again` in a loop's tail
 			return nil, nil, fmt.Errorf("%s is no name in scope here", ShowName(n))
 		}
 	}

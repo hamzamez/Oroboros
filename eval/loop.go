@@ -144,6 +144,9 @@ func (e *ev) loop(t Loop, en *env) Val {
 	if v, ok := e.staticLoop(t, en, inits, inv); ok {
 		return v
 	}
+	if v, ok := e.textLoop(t, en, inits, inv); ok {
+		return v
+	}
 	e.invariant(inv, inits, true, true)
 	was := e.again
 	defer func() { e.again = was }()

@@ -14,6 +14,13 @@ func strayNames(tg *Target) map[string]string {
 	// the language's, and what the loader writes: a quantifier, a segment, a result by its number
 	own := map[string]bool{"..": true, "!=": true, "ne": true, "Int": true, "elems": true, "bytes-of-string": true, "point": true, "pow2": true,
 		"hamming.weight": true, "sort.count": true} // of lib/, a logic's function each
+	for of, fs := range tg.Defs { // a definition the target makes, as how wide an address is
+		for _, f := range fs {
+			if f.Name != "" {
+				own[of+"."+f.Name] = true
+			}
+		}
+	}
 	out := map[string]string{}
 	for name, p := range tg.Prims.All() {
 		params := map[string]bool{"r": true}

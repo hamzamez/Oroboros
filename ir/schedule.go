@@ -1122,7 +1122,7 @@ func (w *world) believes(t *doing) {
 	for _, v := range sorted(t.is) {
 		x := t.is[v]
 		lo, hi, ok := core.IntRangeBig(w.f.Types[v])
-		if !ok || PlantKeptRangeUnsaid {
+		if !ok || PlantKeptRangeUnsaid || w.f.Types[x] != "int" && !strings.HasPrefix(w.f.Types[x], "(int ") { // a comparison is of words: of a big integer and of the unsigned word it would be another
 			continue
 		}
 		if a, b, said := core.IntRangeBig(w.f.Types[x]); said && lo.Cmp(a) <= 0 && b.Cmp(hi) <= 0 {

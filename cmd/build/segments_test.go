@@ -3,12 +3,14 @@ package build
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
 	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // bothTriples builds and runs a program on each windows triple, with declarations of
@@ -184,7 +186,8 @@ export fn main() {
 // THE PROGRAM: a file read by chunks, the unfinished line carried to the front. Its
 // buffer is refilled in place by ReadFile and moved by a definition with a `where`,
 // so its length is known at each iteration by two steps of one theorem, a write in
-// place is its argument's own storage (ADR 0070); each taken away refuses it.
+// place is its argument's own storage (ADR 0070). The two parts of one buffer are given as they
+// are, and without a declaration at both the one that is read is copied first.
 func TestALineIsCarriedToTheFront(t *testing.T) {
 	src, err := os.ReadFile("../../examples/native/tail-win.oro")
 	if err != nil {
@@ -196,15 +199,15 @@ func TestALineIsCarriedToTheFront(t *testing.T) {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, want)
 		}
 	}
-	for name, plant := range map[string]*bool{
-		"no declaration at two table parameters": &emit.PlantNoSegmentPair,
-	} {
-		*plant = true
-		_, err := bothTriples(t, "", string(src), "windows")
-		*plant = false
-		if err == nil {
-			t.Errorf("%s: want the program refused, the fault seen", name)
-		}
+	if !planted.Due(t) {
+		return
+	}
+	made := func(plant string) int {
+		return len(regexp.MustCompile(`call.*allocate`).FindAllString(emittedFor(t, string(src), "windows", plant), -1))
+	}
+	n, m := made(""), made("emit.PlantNoSegmentPair")
+	if m <= n {
+		t.Errorf("with no declaration at two table parameters %d allocations are written and %d without the fault: want the part that is read copied to a table of its own, the fault seen", m, n)
 	}
 }
 
